@@ -7,17 +7,19 @@
 import { dailyPlan } from '../vocabulary/dailyReview.js';
 
 export const HUNGRY_MAX = 70;
+// Russian plural of „слово”: 1 слово, 2–4 слова, 5–20 слов (21 слово …)
+const ruWords = (n) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'слово' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'слова' : 'слов'; };
 const isOwnSentence = (word) => String(word?.translation || '').startsWith('Sinu lause:');
 const LINES = {
   words: {
     et: (n) => `Mul on kõht tühi. Korda minuga ${n} sõna!`,
     en: (n) => `I am hungry. Repeat ${n} ${n === 1 ? 'word' : 'words'} with me!`,
-    ru: (n) => `Я голодный. Повтори со мной слова: ${n}!`,
+    ru: (n) => `Я проголодался. Повтори со мной ${n} ${ruWords(n)}!`,
   },
   sentences: {
     et: () => 'Mul on kõht tühi. Teeme täna laused ära!',
     en: () => 'I am hungry. Let us do today\'s sentences!',
-    ru: () => 'Я голодный. Давай сделаем сегодняшние фразы!',
+    ru: () => 'Я проголодался. Давай сделаем сегодняшние фразы!',
   },
   course: {
     et: () => 'Teeme täna ühe lehe kursusel!',
