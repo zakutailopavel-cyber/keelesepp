@@ -30,7 +30,7 @@ was recorded; the commit is the head of `main` at that moment, not verified agai
 
 | Target | Live since | Commit | How verified |
 | --- | --- | --- | --- |
-| Firestore rules (`firestore.rules`) | 2026-11-28 06:45 | `8289b26` (#1375 legacy teacher-by-name mode removed: `sameTeacherName`, `teacherOwnsStudentData`, `teacherScopeReadEnforced`). Via the Rules API (ruleset `58a88003`); `firebase deploy` failed first on a transient 503. **Compiled size ≈ 253 333 B of 256 000** (room ≈ 2 667 B). The Rules API `:test` call does not check the size; exact numbers come from a release attempt in the empty probe project `rules-size-probe-c1939a` (see `docs/PROJECT_STATE.md` 2026-11-28) | live ruleset content compared with the repo file: equal (210 659 chars) |
+| Firestore rules (`firestore.rules`) | 2026-11-28 19:40 | `0d6c8e7` (#1287 Partnerid: `match /accountingPartners` admin read, no client write; compiled size 253 382 B of 256 000 B measured in `rules-size-probe-c1939a`). From a clean checkout of `origin/main`, „Deploy complete” | `firebase deploy --only firestore:rules` output |
 | Storage rules (`storage.rules`) | 2026-11-28 06:08 | `00e3eae` (#1373 `staffOf(studentId)`: a teacher reads / writes a student's files only when on the student's card — `teacherUid` / `teacherUids`; admin unchanged) | `firebase deploy --only storage` from a clean checkout of `origin/main`: „Deploy complete”. Live ruleset not compared (`deploy-status.mjs` had no gcloud credentials on this machine) |
 | Firestore indexes (`firestore.indexes.json`) | not recorded | — | `firebase firestore:indexes` (read-only) |
 | Hosting — app (Vercel, crm.epkoolitus.ee) | 2026-11-28 10:26 release commit | `89455c3` `[deploy] Release 2026-11-28 10:26 UTC` (#1387 calendar quick mark shows at once) | release commit on main; Vercel status success; site answers 200 |
@@ -41,6 +41,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| financeApi, staffOperationsApi | 2026-11-28 19:41 | `0d6c8e7` (#1287 Partnerid: `/accounting/partners`, `/accounting/partners/customers`, `/accounting/partners/import`; #1197 `/data-quality/relink` no longer 500 — `cleanRelationship`). From a clean checkout of `origin/main`, „Deploy complete” |
 | manualInvoiceApi, invoiceApi, linkpayApi, sendInvoicePaymentReminders | 2026-11-28 09:32 | `da31f2a` (#1370 the invoice e-mail „sending” mark expires after 10 minutes). From a clean checkout of `origin/main`, „Deploy complete” |
 | syncLessonTokens | 2026-11-28 08:00 | `20f84e8` (#1379 a failed lesson-token sync is tried again and recorded in „Vead”). From a clean checkout of `origin/main`, „Deploy complete” |
 | manualInvoiceApi, invoiceApi, linkpayApi, sendInvoicePaymentReminders | 2026-11-27 20:45 | `38766a5` (#1362 „Lisa arve”: `subject` / `noSubject` in `/create`; PDF takes no card subject for a „Muu” invoice). Deployed from the PR branch = `a23f9c1` main + this PR, „Deploy complete” |
@@ -65,6 +66,7 @@ A function changed on main after its row above is **not live** — compare with
 
 Newest first. One line per deploy: date UTC · target(s) · commit · who · note.
 
+- 2026-11-28 19:40–19:41 · Firestore rules + functions financeApi, staffOperationsApi · `0d6c8e7` · Claude (owner: „Сливай готовые, делай то что хотела бухгалтер”) · #1287 Partnerid, #1197; both „Deploy complete”; hosting released after this entry is merged
 - 2026-11-28 10:26 · hosting (release.yml) · `89455c3` · Claude (owner OK „Да, выпускай”) · #1387; the first release through the deploy gate of #1385 — its step logged „Rules and functions on main match the deploy ledger (rules 8289b26, storage 00e3eae)”; Vercel success, site 200. No rules / functions change
 - 2026-11-28 09:56 · Firestore database `(default)` · — · Claude (owner: „включи защиту от удаления”) · delete protection ENABLED (checked after the change); 09:53–10:08 trial restore of backup `84ca3854` into `restore-test`, compared by counts and deleted — docs/BACKUP_RESTORE.md
 - 2026-11-28 09:34 · hosting (release.yml) · `a263291` · Claude (owner OK „Сливай и выпускай, когда CI пройдёт”) · #1369, #1371 (+ #1370 server side below); after the functions deploy; Vercel success, site 200. Earlier the same day releases 07:58, 08:34, 09:01 and 09:20 UTC were not made in this session
