@@ -98,3 +98,21 @@ export function newerPractice(a = {}, b = {}) {
   const pick = score(b) > score(a) ? b : a;
   return { ...a, ...b, today: pick.today, xp: Math.max(int(a.xp), int(b.xp)), learnDays: [...new Set([...(a.learnDays || []), ...(b.learnDays || [])])].sort().slice(-LEARN_DAYS) };
 }
+
+// The week on the student's home and at the end of the day (owner 2026-11-28): the goal is WEEK_GOAL learning days out of
+// seven, so one missed day does not zero anything. Monday first; derived from learnDays only — nothing new is stored.
+export const WEEK_GOAL = 5;
+const WEEK_LETTERS = ['E', 'T', 'K', 'N', 'R', 'L', 'P'];
+const WEEK_NAMES = ['esmaspäev', 'teisipäev', 'kolmapäev', 'neljapäev', 'reede', 'laupäev', 'pühapäev'];
+export function weekOf(learnDays = [], today = localDate()) {
+  const at = Date.parse(`${today}T12:00:00`);
+  if (Number.isNaN(at)) return { days: [], done: 0, goal: WEEK_GOAL, reached: false, left: WEEK_GOAL };
+  const monday = at - ((new Date(at).getDay() + 6) % 7) * DAY_MS;
+  const learned = new Set(learnDays);
+  const days = WEEK_LETTERS.map((letter, index) => {
+    const date = localDate(new Date(monday + index * DAY_MS));
+    return { date, letter, name: WEEK_NAMES[index], done: learned.has(date), today: date === today, future: date > today };
+  });
+  const done = days.filter((day) => day.done).length;
+  return { days, done, goal: WEEK_GOAL, reached: done >= WEEK_GOAL, left: Math.max(0, WEEK_GOAL - done) };
+}

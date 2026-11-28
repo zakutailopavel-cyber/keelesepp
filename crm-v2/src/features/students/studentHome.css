@@ -96,3 +96,51 @@
   .sh-sections__head { grid-column: 1 / -1; }
   .sh-sections .sh-plan { margin-top: 0; padding-top: 6px; padding-left: 24px; border-top: 0; border-left: 1px solid #eef3f1;border-left:1px solid light-dark(#eef3f1,#2e353c); }
 }
+
+/* ── The first screen of 2026-11-28 (owner, mockup 1): one big step, the pet's request, the week, two short rows ── */
+.sh-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.sh-top .sh-hello { min-width: 0; font-size: 1.5rem; }
+.sh-top .sh-streak { flex: none; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: var(--radius-pill); background: var(--warning-soft); color: var(--warning-text); font-size: .95rem; font-weight: 800; }
+.sh-side { display: grid; gap: 14px; min-width: 0; align-content: start; }
+.sh-step--practice { gap: 6px; padding: 20px; }
+.sh-step--practice strong { font: 800 1.6rem/1.15 Manrope, 'DM Sans', sans-serif; letter-spacing: -.01em; }
+.sh-step--practice > span { font-size: 1.02rem; }
+.sh-step__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
+.sh-step__chips span { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, .16); font-size: .9rem; font-weight: 700; }
+.sh-step--practice a { justify-self: stretch; justify-content: center; min-height: 56px; margin-top: 12px; border-radius: var(--radius-xl); font-size: 1.15rem; }
+
+.sh-week { display: grid; gap: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); }
+.sh-week header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
+.sh-week h2 { margin: 0; font-size: 1.05rem; }
+.sh-week header span { color: var(--muted); font-size: .88rem; }
+
+.sh-rows { padding: 2px 16px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); }
+.sh-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 54px; color: inherit; text-decoration: none; cursor: pointer; list-style: none; }
+.sh-row::-webkit-details-marker { display: none; }
+.sh-row > svg:first-child { color: #0f5f4c;color:light-dark(#0f5f4c,#8bd2bb); }
+.sh-row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-row b { font-weight: 700; }
+.sh-row small { color: var(--muted); font-size: .9rem; }
+.sh-row em { min-width: 28px; padding: 3px 9px; border-radius: var(--radius-pill); background: #0f5f4c; color: #fff; font-size: .82rem; font-style: normal; font-weight: 800; text-align: center; }
+.sh-row > svg:last-child { color: #0f5f4c;color:light-dark(#0f5f4c,#8bd2bb); transition: transform .15s; }
+.sh-rows > * + * { border-top: 1px solid var(--border-faint); }
+.sh-rows .sh-plan { margin: 0; padding: 0; border-left: 0; }
+.sh-rows details[open] > summary > svg:last-child, .sh-more[open] > summary > svg { transform: rotate(180deg); }
+.sh-rows .sh-lesson { padding: 0 0 6px 34px; }
+.sh-rows .sh-plan__more { padding: 0 0 8px 34px; }
+.sh-plan__more h3 { margin: 4px 0; color: var(--muted); font-size: .82rem; font-weight: 700; }
+.sh-row:focus-visible, .sh-more > summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--green) 35%, transparent); outline-offset: 2px; border-radius: var(--radius-md); }
+
+.sh-more > summary { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; color: var(--muted); font-weight: 700; cursor: pointer; list-style: none; }
+.sh-more > summary::-webkit-details-marker { display: none; }
+.sh-more > summary svg { transition: transform .15s; }
+.sh-more .sh-sections { margin-top: 4px; }
+@media (min-width: 1200px) {
+  .sh { max-width: 1180px; }
+  .sh-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .sh-step--practice { padding: 26px 28px; }
+  .sh-step--practice strong { font-size: 1.9rem; }
+  .sh-step--practice a { justify-self: start; min-width: 280px; }
+  .sh-more .sh-sections { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .sh-row > svg:last-child, .sh-more > summary svg { transition: none; } }

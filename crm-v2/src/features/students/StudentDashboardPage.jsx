@@ -1,4 +1,4 @@
-import { CalendarClock, CalendarDays, Check, ChevronRight, Flame, Languages, ListTodo, Megaphone, MessageSquareText, PawPrint, PenLine, SpellCheck, TrendingUp, WalletCards } from 'lucide-react';
+import { CalendarClock, CalendarDays, Check, ChevronDown, ChevronRight, Flame, Languages, ListTodo, Megaphone, MessageSquareText, PawPrint, PenLine, Play, Sparkles, SpellCheck, TrendingUp, WalletCards } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext.jsx';
@@ -16,9 +16,14 @@ import { isAbsenceOnly, requestFor } from '../calendar/rescheduleModel.js';
 import RescheduleDialog from './RescheduleDialog.jsx';
 import { readDone } from '../self-study/reviewStore.js';
 import PetLoop from '../pet/PetLoop.jsx';
+import { petNeeds } from '../pet/petCare.js';
+import { langOf } from '../pet/petLoop.js';
+import { petRequest } from '../pet/petRequest.js';
 import { nextLesson as firstLessonAhead } from '../pet/petLife.js';
 import { studentMonologuesService } from '../../services/firebase/studentMonologues.js';
 import { monologueLevel, monologueTask } from '../monologue/monologueModel.js';
+import { LESSON_SIZE } from '../practice/engine/lesson.js';
+import { DAILY_XP_CAP, weekOf } from '../practice/progress.js';
 import { sentencesAvailable } from '../practice/studentPractice.js';
 import { usePracticeProgress } from '../practice/usePracticeProgress.js';
 import { occurrencesForDates, shiftDate, toIsoDate } from '../calendar/calendarView.js';
@@ -30,7 +35,9 @@ import RecordingConsentPrompt from '../lesson-recording/RecordingConsentPrompt.j
 import { useStudentWords } from '../vocabulary/useStudentWords.js';
 import SubjectSwitcher from './SubjectSwitcher.jsx';
 import { itemSubject, onlySubject, subjectsOf } from './subjects.js';
-import { feedbackSeenAt, homeNotes, homeSections, newFeedback, nextStep, openWork } from './nextStep.js';
+import { dailyPlan } from '../vocabulary/dailyReview.js';
+import { feedbackSeenAt, homeNotes, homeSections, newFeedback, nextStep, ownWords, PRACTICE_PATH, todaySteps } from './nextStep.js';
+import WeekDots from './WeekDots.jsx';
 import LessonSoonPrefetch from '../live-classroom/LessonSoonPrefetch.jsx';
 import './studentHome.css';
 
@@ -49,10 +56,18 @@ function dateLabel(value) {
 }
 
 const firstName = (name) => String(name || '').trim().split(/\s+/)[0] || 'õpilane';
+// the next lesson in a few characters: „täna 16:00”, „T 16:00” within a week, else „3. dets 16:00”
+function lessonWhen(lesson, today) {
+  if (lesson.occurrenceDate === today) return `täna ${lesson.time}`;
+  const date = new Date(`${lesson.occurrenceDate}T12:00:00`);
+  const days = Math.round((date.getTime() - new Date(`${today}T12:00:00`).getTime()) / 86400000);
+  if (Number.isNaN(days) || days > 6) return `${dateLabel(lesson.occurrenceDate)} ${lesson.time}`;
+  return `${date.toLocaleDateString('et-EE', { weekday: 'short' })} ${lesson.time}`;
+}
 const NOTE_ICON = { feedback: MessageSquareText, announcement: Megaphone, invoice: WalletCards, availability: CalendarClock };
 const SECTION_ICON = { tasks: ListTodo, words: Languages, mistakes: SpellCheck, boards: PenLine, progress: TrendingUp };
 
-// while the first data loads: the greeting, the next step beside the pet, and the „Minu õppimine” rows
+// while the first data loads: the greeting, the next step beside the pet, the week and the short rows
 function StudentHomeSkeleton() {
   return <SkeletonScreen className="page-content sh-page" label="Laen sinu õpinguid…">
     <Skeleton lines={1} className="skeleton--heading" />
@@ -147,7 +162,8 @@ export default function StudentDashboardPage({
   if (state.error) return <ErrorState message={state.error.message} onRetry={state.reload} />;
 
   const { students, submissions, invoices, sheets, pet } = state.data;
-  const hello = <h1 className="sh-hello">Tere, {firstName(user.displayName)}!</h1>;
+  const greeting = <h1 className="sh-hello">Tere, {firstName(user.displayName)}!</h1>;
+  const hello = <header className="sh-top">{greeting}{practice.streak ? <span className="sh-streak" title="Õppimise päevi järjest"><Flame size={17} aria-hidden="true" /> {practice.streak} {practice.streak === 1 ? 'päev' : 'päeva'}</span> : null}</header>;
   if (!students.length) {
     return <div className="page-content sh-page"><div className="sh">{hello}<Card><EmptyState title="Õpilase profiil ei ole kontoga seotud" description="Palu administraatoril siduda õpilase kaart sinu kontoga. Nime või e-posti põhjal profiili automaatselt ei seostata." /></Card></div></div>;
   }
@@ -165,41 +181,107 @@ export default function StudentDashboardPage({
 
   // the one decider (nextStep.js): with the monologue and practice; practice leads to the „Harjuta” tab
   const tasks = state.data.tasks;
-  const sentences = sentencesAvailable({ student: students.find((student) => !student.isSelfStudent) || students[0], words });
+  const main = students.find((student) => !student.isSelfStudent) || students[0];
+  const sentences = sentencesAvailable({ student: main, words });
   const step = nextStep({ occurrences, homework, assignments, tasks, words, sentences, done: practice.today.done, today });
-  // a wide screen has room for the open work itself under the next step (hidden on a phone, where the first screen stays one step)
-  const todo = openWork({ homework, assignments, tasks }).slice(0, 5);
+  // the day's practice and the teacher's next task, exactly as „Harjuta” shows them (todaySteps)
+  const plan = todaySteps({ occurrences: occurrences.filter((item) => item.occurrenceDate <= shiftDate(today, 1)), homework, assignments, submissions, tasks, words, sentences, selfStudent: students.some((student) => student.isSelfStudent), done: practice.today.done, today });
   const sections = homeSections({ homework, assignments, submissions, tasks, words, mistakesDoneToday: reviewedToday, done: practice.today.done, today });
   const upcoming = occurrences.filter((item) => item.status !== 'Tühistatud').slice(0, 5);
   // one progress meter: the pet's level counts the practice XP; the streak is days with a „Harjuta” step done
   const { streak } = practice;
+  const learnDays = practice.practice.learnDays || [];
+  const week = weekOf(learnDays, today);
   const offerPet = !preview && !pet?.optedOut && !pet?.kind;
   const unpaid = invoices.filter((invoice) => invoice.status !== 'Tühistatud' && invoiceBalanceCents(invoice) > 0);
   const unpaidCents = unpaid.reduce((sum, invoice) => sum + invoiceBalanceCents(invoice), 0);
   const notes = homeNotes({ feedback: newFeedback(submissions, feedbackSeenAt(user.uid)), announcements: preview ? [] : pendingNotes, unpaidCents, money });
+
+  // the first screen (owner 2026-11-28, mockup 1): ONE big step. While the day's practice waits it is „Tänane harjutus”
+  // (how much, about how long, XP, the day of the streak); otherwise the one next step of nextStep.js as before.
+  const practiceNext = step.key === 'review' || step.key === 'sentences';
+  const wordStep = plan.steps.find((item) => item.key === 'words');
+  const sentenceStep = plan.steps.find((item) => item.key === 'sentences');
+  const cardCount = wordStep?.state === 'todo' ? dailyPlan(ownWords(words), { today }).count : 0;
+  const sentencesLeft = sentenceStep?.state === 'todo';
+  const practiceParts = [cardCount ? `${cardCount} sõna` : '', sentencesLeft ? (cardCount ? 'laused' : 'Laused ja grammatika') : ''].filter(Boolean).join(' ja ');
+  const practiceMinutes = Math.max(1, plan.steps.filter((item) => item.state === 'todo' && item.key !== 'course').reduce((sum, item) => sum + item.minutes, 0));
+  const xpLeft = Math.max(0, Math.min(DAILY_XP_CAP - practice.today.xp, cardCount + (sentencesLeft ? LESSON_SIZE : 0)));
+  const streakDay = learnDays.includes(today) ? streak : streak + 1;
+  const begun = plan.steps.some((item) => item.state === 'done');
+  // the pet's one request of the day: the day's practice itself (petRequest.js), with „Kõht”
+  const hasPet = Boolean(pet?.kind && !pet.optedOut);
+  const ask = hasPet ? petRequest({ plan, words, today, lang: langOf(chosen || main?.subject || ''), needs: petNeeds({ words, homework: state.data.homework, submissions, lessons: state.data.lessons, playedAt: pet.playedAt }) }) : null;
+  const task = plan.task;
+  const planOpen = step.to === '#tunniplaan' || Boolean(nextRequest);
 
   return <div className="page-content sh-page"><div className="sh">
     {hello}
     {!preview?.studentId ? <RecordingConsentPrompt students={students} user={user} role="student" {...(consentService ? { service: consentService } : {})} /> : null}
     <SubjectSwitcher subjects={subjects} value={subject} onChange={setSubject} label="Minu õppeained" />
 
-    {/* the first screen (owner 2026-11-01): exactly one next step and one request of the pet, nothing else */}
+    {/* the first screen (owner 2026-11-28, mockup 1): one big step, the pet's one request, the week; the rest is short */}
     <div className="sh-hero">
       <div className="sh-main">
-        <section className={`sh-step ${step.key === 'done' ? 'is-done' : ''}`} aria-label="Järgmine samm">
+        {practiceNext ? <section className="sh-step sh-step--practice" aria-label="Järgmine samm">
+          <small>Järgmine samm <span lang="ru">· следующий шаг</span></small>
+          <strong>Tänane harjutus</strong>
+          <span>{practiceParts} · umbes {practiceMinutes} {practiceMinutes === 1 ? 'minut' : 'minutit'}</span>
+          <p className="sh-step__chips">
+            {xpLeft ? <span><Sparkles size={15} aria-hidden="true" /> kuni +{xpLeft} XP</span> : null}
+            <span><Flame size={15} aria-hidden="true" /> {streakDay}. päev järjest</span>
+          </p>
+          <Link to={`${PRACTICE_PATH}?alusta=1`}><Play size={18} aria-hidden="true" /> {begun ? 'Jätka' : 'Alusta'}</Link>
+        </section> : <section className={`sh-step ${step.key === 'done' ? 'is-done' : ''}`} aria-label="Järgmine samm">
           <small>Järgmine samm <span lang="ru">· следующий шаг</span></small>
           <strong>{step.title}</strong>
           <span>{step.detail}</span>
           {step.to.startsWith('#') ? <a href={step.to}>{step.button} <ChevronRight size={17} aria-hidden="true" /></a> : <Link to={step.to}>{step.button} <ChevronRight size={17} aria-hidden="true" /></Link>}
+        </section>}
+        <section className="sh-week" aria-label="See nädal">
+          <header><h2>See nädal</h2><span>eesmärk: {week.goal} päeva · tehtud {week.done}</span></header>
+          <WeekDots week={week} />
         </section>
-        {todo.length > 1 ? <section className="sh-todo" aria-label="Ülesanded">
-          <h2>Ülesanded <small lang="ru">· задания</small></h2>
-          <ul>{todo.map((task) => <li key={task.id}><Link to="/homework"><ListTodo size={17} aria-hidden="true" /><b>{task.title}</b>{task.due ? <small className={task.due < today ? 'is-late' : ''}>{task.due < today ? 'tähtaeg oli ' : ''}{dateLabel(task.due)}</small> : <small />}<ChevronRight size={16} aria-hidden="true" /></Link></li>)}</ul>
-        </section> : null}
       </div>
-      {pet?.kind && !pet.optedOut ? <PetLoop user={user} studentId={students[0].id} pet={pet} readOnly={Boolean(preview)} lessons={state.data.lessons} submissions={submissions} homework={state.data.homework} assignments={sheets} words={words} subject={chosen || students[0].subject || ''}
-        practiceXp={practice.xp} streak={streak} ready={step.to === '/student/harjuta'} repository={petRepository} /> : null}
-      {offerPet ? <Link className="sh-pet" to="/student/lemmik"><i style={{ display: 'grid', placeItems: 'center' }}><PawPrint size={40} aria-hidden="true" /></i><span><strong>Vali endale sõber</strong><small>Õppesõber kasvab koos sinuga</small></span></Link> : null}
+      <div className="sh-side">
+        {hasPet ? <PetLoop user={user} studentId={students[0].id} pet={pet} readOnly={Boolean(preview)} lessons={state.data.lessons} submissions={submissions} homework={state.data.homework} assignments={sheets} words={words} subject={chosen || students[0].subject || ''}
+          practiceXp={practice.xp} streak={streak} ask={ask} repository={petRepository} /> : null}
+        {offerPet ? <Link className="sh-pet" to="/student/lemmik"><i style={{ display: 'grid', placeItems: 'center' }}><PawPrint size={40} aria-hidden="true" /></i><span><strong>Vali endale sõber</strong><small>Õppesõber kasvab koos sinuga</small></span></Link> : null}
+
+        {/* what the teacher gave and the next lesson: one short row each (nothing is lost: the rows open the same pages / lines) */}
+        <section className="sh-rows" aria-label="Õpetaja ja tunnid">
+          {task ? <Link className="sh-row" to="/homework">
+            <ListTodo size={20} aria-hidden="true" />
+            <span><b>Õpetaja ülesanne</b> <small>· {task.kind === 'overdue' ? 'hilinenud' : task.due ? `tähtaeg ${dateLabel(task.due)}` : task.title}</small></span>
+            <em aria-label={`${task.count} ootel`}>{task.count}</em>
+          </Link> : null}
+          <details className="sh-plan" id="tunniplaan" open={planOpen || undefined}>
+            <summary className="sh-row">
+              <CalendarDays size={20} aria-hidden="true" />
+              <span><b>Järgmine tund</b> <small>· {lessonAhead ? <>{lessonWhen(lessonAhead, today)}{subjects.length > 1 ? ` · ${itemSubject(lessonAhead, studentOf(lessonAhead))}` : ''}</> : 'tunde ei ole plaanis'}</small></span>
+              <ChevronDown size={18} aria-hidden="true" />
+            </summary>
+            {lessonAhead && !preview ? <LessonSoonPrefetch lesson={lessonAhead} /> : null}
+            <div className="sh-lesson">
+              <span>{lessonAhead
+                ? <>Järgmine tund: <strong>{lessonAhead.occurrenceDate === today ? 'täna' : dateLabel(lessonAhead.occurrenceDate)} {lessonAhead.time}</strong>{lessonAhead.teacher ? ` · ${lessonAhead.teacher}` : ''}</>
+                : 'Tunde ei ole plaanis'}</span>
+              {lessonAhead && !preview ? (nextRequest?.status === 'pending' ? <p className="form-hint" role="status">{isAbsenceOnly(nextRequest) ? 'Teade, et sa ei tule, on õpetajale saadetud.' : 'Palve tund üle viia on saadetud. Tund jääb oma kohale, kuni õpetaja vastab.'} <button type="button" className="link-button" onClick={cancelRequest}>Võta palve tagasi</button></p>
+                : nextRequest?.status === 'accepted' && isAbsenceOnly(nextRequest) ? <p className="form-hint" role="status">Õpetaja märkis, et sa sellesse tundi ei tule.</p>
+                : nextRequest?.status === 'declined' ? <p className="form-hint" role="status">Õpetaja ei saanud tundi üle viia{nextRequest.teacherNote ? `: ${nextRequest.teacherNote}` : ''}. Tund jääb samale ajale. <button type="button" className="link-button" onClick={() => setRescheduling(true)}>Küsi uuesti</button></p>
+                  : <button type="button" className="link-button" onClick={() => setRescheduling(true)}>Ei saa tulla?</button>) : null}
+              {lessonAhead && !preview ? <Link className="link-button" to="/kontroll">Kontrolli seadet <span lang="ru">· проверить камеру и звук</span></Link> : null}
+            </div>
+            {upcoming.length > 1 ? <div className="sh-plan__more">
+              <h3>Järgmised tunnid ({upcoming.length})</h3>
+              <ul>{upcoming.map((item) => <li key={`${item.id}-${item.occurrenceDate}-${item.time}`}>
+                <b>{item.occurrenceDate === today ? 'täna' : dateLabel(item.occurrenceDate)} {item.time}</b>
+                <span>{[subjects.length > 1 ? itemSubject(item, studentOf(item)) : '', item.teacher].filter(Boolean).join(' · ')}</span>
+              </li>)}</ul>
+            </div> : null}
+          </details>
+        </section>
+      </div>
     </div>
 
     {notes.length ? <ul className="sh-notes" aria-label="Sulle on uudiseid">{notes.map((note) => {
@@ -208,43 +290,21 @@ export default function StudentDashboardPage({
       return <li key={note.key}><Link to={note.to}><Icon size={17} aria-hidden="true" /> {note.text} <ChevronRight size={15} aria-hidden="true" /></Link></li>;
     })}</ul> : null}
 
-    {/* below the first screen: every section one tap away, with a small count instead of a long block */}
-    <section className="sh-sections" aria-label="Minu õppimine">
-      <header className="sh-sections__head">
-        <h2>Minu õppimine <small lang="ru">· моя учёба</small></h2>
-        {streak ? <span className="sh-streak" title="Õppimise päevi järjest"><Flame size={15} aria-hidden="true" /> {streak} {streak === 1 ? 'päev' : 'päeva'} järjest</span> : null}
-      </header>
-      <ul>{sections.map((item) => {
-        const Icon = SECTION_ICON[item.key];
-        return <li key={item.key} className={item.done ? 'is-done' : ''}><Link to={item.to}>
-          <Icon size={18} aria-hidden="true" />
-          <b>{item.label}</b>
-          <small>{item.detail}</small>
-          {item.count ? <em>{item.count}</em> : item.done ? <Check size={16} className="sh-sections__done" aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
-        </Link></li>;
-      })}</ul>
-      <div className="sh-plan" id="tunniplaan">
-        {lessonAhead && !preview ? <LessonSoonPrefetch lesson={lessonAhead} /> : null}
-        <h3><CalendarDays size={18} aria-hidden="true" /> Tunniplaan</h3>
-        <div className="sh-lesson">
-          <span>{lessonAhead
-            ? <>Järgmine tund: <strong>{lessonAhead.occurrenceDate === today ? 'täna' : dateLabel(lessonAhead.occurrenceDate)} {lessonAhead.time}</strong>{subjects.length > 1 ? ` · ${itemSubject(lessonAhead, studentOf(lessonAhead))}` : ''}</>
-            : 'Tunde ei ole plaanis'}</span>
-          {lessonAhead && !preview ? (nextRequest?.status === 'pending' ? <p className="form-hint" role="status">{isAbsenceOnly(nextRequest) ? 'Teade, et sa ei tule, on õpetajale saadetud.' : 'Palve tund üle viia on saadetud. Tund jääb oma kohale, kuni õpetaja vastab.'} <button type="button" className="link-button" onClick={cancelRequest}>Võta palve tagasi</button></p>
-            : nextRequest?.status === 'accepted' && isAbsenceOnly(nextRequest) ? <p className="form-hint" role="status">Õpetaja märkis, et sa sellesse tundi ei tule.</p>
-            : nextRequest?.status === 'declined' ? <p className="form-hint" role="status">Õpetaja ei saanud tundi üle viia{nextRequest.teacherNote ? `: ${nextRequest.teacherNote}` : ''}. Tund jääb samale ajale. <button type="button" className="link-button" onClick={() => setRescheduling(true)}>Küsi uuesti</button></p>
-              : <button type="button" className="link-button" onClick={() => setRescheduling(true)}>Ei saa tulla?</button>) : null}
-          {lessonAhead && !preview ? <Link className="link-button" to="/kontroll">Kontrolli seadet <span lang="ru">· проверить камеру и звук</span></Link> : null}
-        </div>
-        {upcoming.length > 1 ? <details className="sh-plan__more">
-          <summary>Järgmised tunnid ({upcoming.length})</summary>
-          <ul>{upcoming.map((item) => <li key={`${item.id}-${item.occurrenceDate}-${item.time}`}>
-            <b>{item.occurrenceDate === today ? 'täna' : dateLabel(item.occurrenceDate)} {item.time}</b>
-            <span>{[subjects.length > 1 ? itemSubject(item, studentOf(item)) : '', item.teacher].filter(Boolean).join(' · ')}</span>
-          </li>)}</ul>
-        </details> : null}
-      </div>
-    </section>
+    {/* everything else stays one tap away, folded: one short row per section with a small count */}
+    <details className="sh-more">
+      <summary>Kõik muu: sõnad, vead, areng <ChevronDown size={18} aria-hidden="true" /></summary>
+      <section className="sh-sections" aria-label="Minu õppimine">
+        <ul>{sections.map((item) => {
+          const Icon = SECTION_ICON[item.key];
+          return <li key={item.key} className={item.done ? 'is-done' : ''}><Link to={item.to}>
+            <Icon size={18} aria-hidden="true" />
+            <b>{item.label}</b>
+            <small>{item.detail}</small>
+            {item.count ? <em>{item.count}</em> : item.done ? <Check size={16} className="sh-sections__done" aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
+          </Link></li>;
+        })}</ul>
+      </section>
+    </details>
     {rescheduling && lessonAhead ? <RescheduleDialog lesson={lessonAhead} student={studentMap.get(lessonAhead.studentId) || students[0]} user={user} role="student"
       busy={occurrences.slice(0, 6).map((item) => ({ date: item.occurrenceDate, time: item.time, duration: item.duration }))} requests={changeRequests}
       onClose={() => setRescheduling(false)} onSent={() => { setRescheduling(false); state.reload(); }} /> : null}

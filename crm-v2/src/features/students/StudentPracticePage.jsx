@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext.jsx';
 import { Card, EmptyState, ErrorState, LoadingState, PageHeader } from '../../components/ui/index.js';
 import { useAsyncData } from '../../hooks/useAsyncData.js';
@@ -13,15 +13,18 @@ import { studentWordsService } from '../../services/firebase/studentWords.js';
 import { occurrencesForDates, shiftDate, toIsoDate } from '../calendar/calendarView.js';
 import { monologueLevel, monologueTask } from '../monologue/monologueModel.js';
 import PetLoop from '../pet/PetLoop.jsx';
+import { petNeeds } from '../pet/petCare.js';
 import { petProgress } from '../pet/petModel.js';
-import { langOf } from '../pet/petLoop.js';
+import { langOf, nextReward } from '../pet/petLoop.js';
+import { petRequest } from '../pet/petRequest.js';
 import { fullSentence } from '../practice/engine/items.js';
 import { loadStudentPractice, sentencesAvailable } from '../practice/studentPractice.js';
 import { usePracticeProgress } from '../practice/usePracticeProgress.js';
 import { useStudentWords } from '../vocabulary/useStudentWords.js';
 import { hasWordAudio, loadWordAudio } from '../vocabulary/wordAudio.js';
 import { COURSE_LOADERS } from '../worksheet-generator/admin/course/courseLoaders.js';
-import { todaySteps } from './nextStep.js';
+import { dailyPlan } from '../vocabulary/dailyReview.js';
+import { ownWords, todaySteps } from './nextStep.js';
 import PracticeFlow, { TeacherTaskCard } from './PracticeFlow.jsx';
 import WordTaskCard from './WordTaskCard.jsx';
 
@@ -29,6 +32,8 @@ import WordTaskCard from './WordTaskCard.jsx';
  * „Harjuta” (owner 2026-11-09): the student's daily practice in its own tab after „Täna” — one button runs homework,
  * the words due today, one sentence & grammar lesson (with his own wrong sentences) and, on a self-study card, the
  * course; the pet thanks at the end. nextStep.js decides the steps; „Täna” points here when practice is next.
+ * Since 2026-11-28: home's „Alusta” opens `?alusta=1` and the run starts at once on the whole screen; its „Valmis”
+ * leads back home. The pet card carries the day's one request (pet/petRequest.js).
  */
 export default function StudentPracticePage({
   studentRepository = studentsService, homeworkRepository = homeworkService, scheduleRepository = scheduleService,
@@ -59,7 +64,10 @@ export default function StudentPracticePage({
   const [reaction, setReaction] = useState('');
   // „Ava kaardid” on a teacher's word task in „Ülesanded” (?kaardid=<homeworkId>): that task's cards first
   const location = useLocation();
-  const wordTaskId = new globalThis.URLSearchParams(location.search).get('kaardid') || '';
+  const query = new globalThis.URLSearchParams(location.search);
+  const wordTaskId = query.get('kaardid') || '';
+  const autoStart = query.get('alusta') === '1';
+  const navigate = useNavigate();
 
   if (state.loading) return <div className="page-content"><LoadingState label="Laen tänast harjutust…" /></div>;
   if (state.error) return <div className="page-content"><ErrorState message={state.error.message} onRetry={state.reload} /></div>;
@@ -84,7 +92,17 @@ export default function StudentPracticePage({
     return loadStudentPractice({ student: main, lessons, words, stats: stats || [], loaders: courseLoaders, seed: `${user.uid}|${today}`, canListen: (item) => hasWordAudio(fullSentence(item)) });
   };
   const wordTask = wordTaskId ? homework.find((item) => item.id === wordTaskId) || null : null;
-  const petStage = petProgress({ lessons, submissions, homework, words, practiceXp: progress.xp }).stage;
+  const petGrowth = petProgress({ lessons, submissions, homework, words, practiceXp: progress.xp });
+  const petStage = petGrowth.stage;
+  const hasPet = Boolean(pet?.kind && !pet.optedOut);
+  const lang = langOf(main?.subject || '');
+  const needs = petNeeds({ words, homework, submissions, lessons, playedAt: pet?.playedAt });
+  const ask = hasPet ? petRequest({ plan, words, today, lang, needs }) : null;
+  // the end of the day: the fed pet's thanks, the nearest reward, and the cards that come back tomorrow
+  const fedLine = hasPet ? petRequest({ plan: { steps: [{ key: 'words', state: 'done' }] }, lang }) : null;
+  const reward = hasPet ? nextReward({ progress: petGrowth, pet }) : null;
+  const tomorrowDay = shiftDate(today, 1);
+  const tomorrow = dailyPlan(ownWords(words), { now: new Date(`${tomorrowDay}T12:00:00`).getTime(), today: tomorrowDay }).count;
 
   return <div className="page-content">
     {header}
@@ -92,14 +110,16 @@ export default function StudentPracticePage({
       <div className="pf-column">
         {wordTask ? <WordTaskCard key={wordTask.id} homework={wordTask} words={words} language={main?.preferredLanguage || ''} wordsService={wordsService} repository={homeworkRepository}
           readOnly={Boolean(preview)} onTick={(key) => progress.save({ done: [key] })} onDone={() => { setReaction('words'); state.reload(); }} /> : null}
-        <PracticeFlow plan={plan} today={progress.today} streak={progress.streak} pet={pet} petStage={petStage} lang={langOf(main?.subject || '')} language={main?.preferredLanguage || ''}
+        <PracticeFlow plan={plan} today={progress.today} streak={progress.streak} pet={pet} petStage={petStage} lang={lang} language={main?.preferredLanguage || ''}
           words={words} wordsService={wordsService} readOnly={Boolean(preview)} loadPractice={loadPractice}
+          autoStart={autoStart && !wordTask} onLeave={autoStart ? () => navigate('/student') : undefined}
+          learnDays={progress.practice.learnDays || []} reward={reward} tomorrow={tomorrow} thanks={fedLine}
           onTick={(key) => progress.save({ done: [key] })} onReact={setReaction} />
         {/* the teacher's next task: after the practice, never its first step (owner + review 2026-11-11) */}
         <TeacherTaskCard task={plan.task} hidden={Boolean(wordTask && plan.task?.id === `homework-${wordTask.id}`)} />
       </div>
-      {pet?.kind && !pet.optedOut ? <PetLoop user={user} studentId={students[0].id} pet={pet} readOnly={Boolean(preview)} lessons={lessons} submissions={submissions} homework={homework} assignments={sheets} words={words}
-        subject={main?.subject || ''} practiceXp={progress.xp} streak={progress.streak} reaction={reaction === 'finished' ? '' : reaction} ready={plan.todo.length > 0} repository={petRepository} /> : null}
+      {hasPet ? <PetLoop user={user} studentId={students[0].id} pet={pet} readOnly={Boolean(preview)} lessons={lessons} submissions={submissions} homework={homework} assignments={sheets} words={words}
+        subject={main?.subject || ''} practiceXp={progress.xp} streak={progress.streak} reaction={reaction === 'finished' ? '' : reaction} ready={plan.todo.length > 0} ask={ask} repository={petRepository} /> : null}
     </div>
   </div>;
 }
