@@ -19,9 +19,12 @@ export function useAsyncData(loader, dependencies = []) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, dependencies);
 
-  // change the loaded data in place (what the user just saved), without a round trip; no-op before the first load
-  const mutate = useCallback((update) => {
-    setState((current) => (current.data === null ? current : { ...current, data: update(current.data) }));
+  // change the loaded data in place (what the user just saved), without a round trip; no-op before the first load.
+  // `dropPending`: a load already on its way was read before this change and would bring the older data back — it is
+  // thrown away; the caller then owes a later `reload` (calendar marks reload once the tapping has stopped)
+  const mutate = useCallback((update, { dropPending = false } = {}) => {
+    if (dropPending) latest.current += 1;
+    setState((current) => (current.data === null ? current : { ...current, ...(dropPending ? { loading: false } : {}), data: update(current.data) }));
   }, []);
 
   useEffect(() => { reload(); }, [reload]);

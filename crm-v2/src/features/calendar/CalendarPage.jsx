@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext.jsx';
 import { Badge, Button, EmptyState, ErrorState, Input, LoadingState, Modal } from '../../components/ui/index.js';
 import { useAsyncData } from '../../hooks/useAsyncData.js';
+import { useLaterReload } from '../../hooks/useLaterReload.js';
 import { isSameTeacher } from '../../utils/teachers.js';
 import { financeApi } from '../../services/firebase/financeApi.js';
 import { classroomsService } from '../../services/firebase/classrooms.js';
@@ -226,6 +227,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
   // a lesson marked or fixed in the side drawer over the calendar (a student's card → „Tunnid”): the calendar reads its
   // journal again in place — it stays on screen (see below), the week, filters and scroll are kept
   useEntityChanged('lesson', () => { state.reload(); });
+  const reloadLater = useLaterReload(state.reload);
   // the students' „Sobivad ajad” (studentAvailability): an administrator reads all, a teacher their own students' cards
   const scopedStudentIds = teacherOnly && state.data ? state.data[1].items.map((student) => student.id).join(',') : '';
   const studentTimesState = useAsyncData(async () => {
@@ -685,6 +687,14 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     await state.reload();
   };
 
+  // a mark shows at once from the record just written (calendar/markInPlace.js); the full reload is not waited for
+  // and runs once, a moment after the last mark of a row — a load already on its way is older than the mark and is
+  // dropped. A mark without a record to show is reloaded straight away.
+  const showMark = (record, item) => {
+    if (!record?.id) { state.reload(); return; }
+    state.mutate((data) => withMarkedLesson(data, record, item), { dropPending: true });
+    reloadLater();
+  };
   // ── lesson panel actions ─────────────────────────────────────
   const markDone = async (details) => {
     if (!panelItem) return;
@@ -692,9 +702,11 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     try {
       // the same path as the side drawer's lesson panel (lessonActions.js): the mark, „kooli kulul” (Oleksiy
       // 2026-10-19), the homework
-      await markOccurrence({ lessonRepository, financeRepository, libraryRepository }, panelItem, user, details, studentMap.get(panelItem.studentId));
+      const item = panelItem;
+      const record = await markOccurrence({ lessonRepository, financeRepository, libraryRepository }, item, user, details, studentMap.get(item.studentId));
       setPanelKey('');
-      await state.reload();
+      // like the quick mark: shown at once from the saved record, the reload is not waited for
+      showMark(record, item);
       return true;
     } catch (error) {
       if (error.marked) await state.reload();
@@ -710,12 +722,6 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
       await state.reload();
       return true;
     } catch (error) { setPanelError(error.message || 'Muudatust ei saanud salvestada.'); return false; } finally { setPanelSaving(false); }
-  };
-  // a quick mark shows at once from the record just written; the full reload follows in the background and is not
-  // waited for, so the next lesson can be tapped straight away (calendar/markInPlace.js)
-  const showMark = (record, item) => {
-    if (record?.id) state.mutate((data) => withMarkedLesson(data, record, item));
-    state.reload();
   };
   const quickDone = async (item) => {
     if (quickCompleting) return;

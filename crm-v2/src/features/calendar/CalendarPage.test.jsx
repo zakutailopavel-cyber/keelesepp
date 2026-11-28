@@ -245,6 +245,22 @@ describe('calendar v2', () => {
     await waitFor(() => expect(props.libraryRepository.assign).toHaveBeenCalledWith(expect.objectContaining({ students: [expect.objectContaining({ id: 's1' })] })));
   });
 
+  // audit 2026-11-28, point 11: the panel's „Tund toimus” closes and shows the mark without waiting for the reload
+  it('the lesson panel closes at once after „Tund toimus”, before any reload answers', async () => {
+    const props = renderCalendar({ events: [lesson()] });
+    await waitFor(() => expect(props.libraryRepository.list).toHaveBeenCalled());
+    const block = await screen.findByRole('button', { name: /10:00 Mari Maas/ });
+    fireEvent.pointerDown(block, { button: 0, clientX: 5, clientY: 100, pointerId: 1 });
+    fireEvent.pointerUp(block, { clientX: 5, clientY: 100, pointerId: 1 });
+    const panel = await screen.findByRole('dialog', { name: 'Tund: Mari Maas' });
+    fireEvent.click(await within(panel).findByRole('button', { name: 'Ilma teemata' }));
+    const loads = props.lessonRepository.listForCalendar.mock.calls.length;
+    props.lessonRepository.listForCalendar.mockReturnValue(new Promise(() => {}));
+    fireEvent.click(within(panel).getByRole('button', { name: /Tund toimus/ }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Tund: Mari Maas' })).not.toBeInTheDocument());
+    expect(props.lessonRepository.listForCalendar.mock.calls.length).toBe(loads);
+  });
+
   it('without a topic the lesson is saved as "Individuaalne tund"', async () => {
     const props = renderCalendar({ events: [lesson()] });
     await waitFor(() => expect(props.libraryRepository.list).toHaveBeenCalled());
