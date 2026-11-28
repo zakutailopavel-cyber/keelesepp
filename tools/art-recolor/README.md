@@ -33,7 +33,7 @@ default 90), `--json` (dry-run).
 
 ## Known limits
 
-- WebP is lossy: `--write` encodes the picture a second time (q90, files ≈ +25 % against the q80 originals).
+- (Stage 2 done 2026-11-28, variant B.) WebP is lossy: `--write` encodes the picture a second time (q90, files ≈ +25 % against the q80 originals).
 - Things that were lime because they are green in life (leaves, an apple leaf, a sprout) become blue too.
 - Pictures uploaded to Storage or pasted into a sheet by hand are not in the repo and are not touched.
 - The lime of the page design (CSS: `--tb-lime`, `--book-lime`, the kids board) is a separate change.

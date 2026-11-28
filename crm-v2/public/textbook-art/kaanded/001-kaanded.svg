@@ -3,9 +3,9 @@
 <rect width="900" height="750" fill="#fff"/>
 <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1E1E1E"/></marker></defs>
 <g font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
-<ellipse cx="450" cy="380" rx="410" ry="300" fill="#E8F9B0"/>
+<ellipse cx="450" cy="380" rx="410" ry="300" fill="#E4EEFF"/>
 <text x="450" y="44" font-size="30" font-weight="700" text-anchor="middle" fill="#1E1E1E">14 käänet: üks sõna, palju vorme</text>
-<circle cx="450" cy="335" r="58" fill="#C9F03D" stroke="#1E1E1E" stroke-width="3"/>
+<circle cx="450" cy="335" r="58" fill="#5B93EE" stroke="#1E1E1E" stroke-width="3"/>
 <text x="450" y="330" font-size="30" font-weight="700" text-anchor="middle" fill="#1E1E1E">maja</text>
 <text x="450" y="356" font-size="16" text-anchor="middle" fill="#1E1E1E">14 vormi</text>
 <rect x="40" y="80" width="360" height="190" rx="14" fill="#fff" stroke="#1E1E1E" stroke-width="3"/>

@@ -80,7 +80,7 @@ export default [
 ];
 
 // Planned picture (round 2, 2026-11-17): a new 013 image that fits the lesson's case, per docs/TEXTBOOK_ART_BIBLE.md
-// (line art, one lime accent, no cast). When public/textbook-art/b2/b1b2-013/b1b2-013-avasta-1.webp is redrawn from this
+// (line art, one blue accent, no cast). When public/textbook-art/b2/b1b2-013/b1b2-013-avasta-1.webp is redrawn from this
 // brief, replace the 013 entry above with it; art/textbookArt.test.js needs the file, so the brief waits here until then.
 // Tone (owner's coordinator 2026-11-17): waiting and time, not a fight — no aimed weapons, no violence, no flags.
 export const PLANNED = [

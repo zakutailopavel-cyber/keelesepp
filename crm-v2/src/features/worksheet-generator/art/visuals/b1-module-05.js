@@ -2,7 +2,7 @@
 // Methodology v5 rewrite (2026-11-25): one learning visual per teaching lesson (021 the team's week on a whiteboard with
 // done / not done marks, 022 two weekends side by side, 023 a festival map with the learner's walk and times, 024 a
 // four-picture story). They are line drawings the content agent made from hand-written SVG (not generated) as working
-// pictures in the palette of TEXTBOOK_ART_BIBLE.md §2 (black line, white, one lime accent, pale-lime blob, grey); Codex
+// pictures in the palette of TEXTBOOK_ART_BIBLE.md §2 (black line, white, one blue accent, pale-blue blob, grey); Codex
 // may redraw them from the same briefs. The places and people are made up and are not the continuing story's cast. The
 // earlier pictures (Codex, built-in image generation; cast scenes) are in RETIRED below; their files stay in public/.
 export default [
@@ -11,7 +11,7 @@ export default [
     phase: "transfer",
     format: "scene",
     cast: [],
-    scene: "Kontori valge tahvel, ülal laimiroheline riba pealkirjaga „MEIE NÄDAL”. Viis veergu E, T, K, N, R; igas veerus ikoon, üks sõna ja ringis märk: E inimene „uus kolleeg” linnukesega; T koosolekulaud toolidega „koosolek” ristiga; K printer „printer” linnukesega; N tort küünlaga „sünnipäev” linnukesega; R paber ridadega „aruanne” ristiga. Lauseid pildil ei ole: mis juhtus ja mis jäi tegemata, sõnastab õppija ise.",
+    scene: "Kontori valge tahvel, ülal sinine riba pealkirjaga „MEIE NÄDAL”. Viis veergu E, T, K, N, R; igas veerus ikoon, üks sõna ja ringis märk: E inimene „uus kolleeg” linnukesega; T koosolekulaud toolidega „koosolek” ristiga; K printer „printer” linnukesega; N tort küünlaga „sünnipäev” linnukesega; R paber ridadega „aruanne” ristiga. Lauseid pildil ei ole: mis juhtus ja mis jäi tegemata, sõnastab õppija ise.",
     accent: "the board's title strip",
     text: ["MEIE NÄDAL", "E", "T", "K", "N", "R", "uus kolleeg", "koosolek", "printer", "sünnipäev", "aruanne"],
     learningJob: "muuta linnukesed ja ristid lihtminevikuks: mis juhtus ja mida tehti (uus kolleeg alustas, printer parandati, tähistasime sünnipäeva) ning mida ei tehtud (koosolek jäi ära, me ei lõpetanud aruannet) ja kirjutada sellest kaaslasele",
@@ -25,7 +25,7 @@ export default [
     phase: "transfer",
     format: "scene",
     cast: [],
-    scene: "Kaks pikka rida, ülal veerud „LAUPÄEV hommik”, „LAUPÄEV päev”, „LAUPÄEV õhtu”, „PÜHAPÄEV”. Vasakul laimirohelised nimesildid TOOMAS ja KAIA. Toomase rida: saabas ja puu „matk rabas”, jalgratas „rattasõit”, noot „kontsert”, kaks tassi kandikul „sõbrad külas”. Kaia rida: voodi ja „z z” „pikk uni”, lahtine raamat „raamat”, auruga saunamaja „saun”, teetass „tee ja film”. Kellaaegu ega lauseid ei ole: jutustuse ja ajasõnad teeb õppija.",
+    scene: "Kaks pikka rida, ülal veerud „LAUPÄEV hommik”, „LAUPÄEV päev”, „LAUPÄEV õhtu”, „PÜHAPÄEV”. Vasakul sinised nimesildid TOOMAS ja KAIA. Toomase rida: saabas ja puu „matk rabas”, jalgratas „rattasõit”, noot „kontsert”, kaks tassi kandikul „sõbrad külas”. Kaia rida: voodi ja „z z” „pikk uni”, lahtine raamat „raamat”, auruga saunamaja „saun”, teetass „tee ja film”. Kellaaegu ega lauseid ei ole: jutustuse ja ajasõnad teeb õppija.",
     accent: "the name badges TOOMAS and KAIA",
     text: ["LAUPÄEV", "hommik", "päev", "õhtu", "PÜHAPÄEV", "TOOMAS", "KAIA", "matk rabas", "rattasõit", "kontsert", "sõbrad külas", "pikk uni", "raamat", "saun", "tee ja film"],
     learningJob: "jutustada kellegi nädalavahetus järjekorras, alustades lauset ajasõnaga ja pannes tegusõna teisele kohale (Laupäeva hommikul käis Toomas rabas matkamas, pärast seda sõitis ta rattaga), ning arutada, kumb nädalavahetus oli parem puhkus",
@@ -39,7 +39,7 @@ export default [
     phase: "transfer",
     format: "scene",
     cast: [],
-    scene: "Festivali kaart heleroheline laigu peal, pealkiri „FESTIVALI KAART”. Täpiline tee numbritega 1–5 ja kellaaegadega: 1 VÄRAV kaarega 13.00, 2 SÖÖGITELK 13.30 (telgi ees pink, pingil laimiroheline kott), 3 SUUR LAVA noodiga 14.30, 4 MÄNGUPLATS kiigega 15.30, 5 KÄSITÖÖ telk 16.30. Teest eemal paremal üleval INFOTELK i-tähega. Lauseid ei ole.",
+    scene: "Festivali kaart helesinine laigu peal, pealkiri „FESTIVALI KAART”. Täpiline tee numbritega 1–5 ja kellaaegadega: 1 VÄRAV kaarega 13.00, 2 SÖÖGITELK 13.30 (telgi ees pink, pingil sinine kott), 3 SUUR LAVA noodiga 14.30, 4 MÄNGUPLATS kiigega 15.30, 5 KÄSITÖÖ telk 16.30. Teest eemal paremal üleval INFOTELK i-tähega. Lauseid ei ole.",
     accent: "the bag on the bench in the food tent",
     text: ["FESTIVALI KAART", "1", "2", "3", "4", "5", "13.00", "13.30", "14.30", "15.30", "16.30", "VÄRAV", "SÖÖGITELK", "SUUR LAVA", "MÄNGUPLATS", "KÄSITÖÖ", "INFOTELK", "i"],
     learningJob: "jutustada telefonis oma tee festivalil lihtmineviku erandvormidega (tulin väravast sisse kell üks, läksin söögitelki, sõin, panin koti pingile, nägin kontserti) ja öelda, kus kott võis maha jääda",
@@ -53,7 +53,7 @@ export default [
     phase: "transfer",
     format: "scene",
     cast: [],
-    scene: "Neli kasti numbrite ja kellaaegadega. 1 (8.00): inimene uksel, käes võtmed. 2 (8.30): POOD, riiul, ostukäru, põrandal valged võtmed. 3 (9.15): sama inimene suletud ukse ees, pea kohal suur küsimärk. 4 (9.30): naaber (valge kuju) annab inimesele laimirohelised võtmed, taga naabri uks. Sõnu ega lauseid ei ole peale „POOD”.",
+    scene: "Neli kasti numbrite ja kellaaegadega. 1 (8.00): inimene uksel, käes võtmed. 2 (8.30): POOD, riiul, ostukäru, põrandal valged võtmed. 3 (9.15): sama inimene suletud ukse ees, pea kohal suur küsimärk. 4 (9.30): naaber (valge kuju) annab inimesele sinised võtmed, taga naabri uks. Sõnu ega lauseid ei ole peale „POOD”.",
     accent: "the keys in the last picture",
     text: ["1", "2", "3", "4", "8.00", "8.30", "9.15", "9.30", "POOD"],
     learningJob: "jutustada piltide järgi lugu nelja osaga (algus, probleem, mis edasi juhtus, lõpp) ja loo sõnadega (kõigepealt, äkki, õnneks, lõpuks, kui) ning kirjutada see võistlusele",
