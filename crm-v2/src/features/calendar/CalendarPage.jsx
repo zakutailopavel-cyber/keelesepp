@@ -3,7 +3,7 @@ import { CalendarCheck, CalendarClock, CalendarRange, ChevronLeft, ChevronRight,
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext.jsx';
-import { Badge, Button, EmptyState, ErrorState, Input, LoadingState, Modal } from '../../components/ui/index.js';
+import { Badge, Button, EmptyState, ErrorState, Input, Modal, PageSkeleton } from '../../components/ui/index.js';
 import { useAsyncData } from '../../hooks/useAsyncData.js';
 import { useLaterReload } from '../../hooks/useLaterReload.js';
 import { isSameTeacher } from '../../utils/teachers.js';
@@ -223,7 +223,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     groupRepository.list(teacherOnly ? { teacherUid: user.uid, teacherName: user.displayName, includeFormer: true } : {}),
     lessonRepository.listForCalendar(teacherOnly ? { teacherUid: user.uid } : {}),
     studentRepository.list({ status: 'archived', pageSize: 500, exhaustive: true, ...(teacherOnly ? { scopeTeacherUid: user.uid } : {}) }).then((result) => result.items || []).catch(() => []),
-  ]), [groupRepository, lessonRepository, scheduleRepository, studentRepository, teacherOnly, user.displayName, user.uid]);
+  ]), [groupRepository, lessonRepository, scheduleRepository, studentRepository, teacherOnly, user.displayName, user.uid], { cacheKey: `calendar:${user.uid}:${teacherOnly ? 'own' : 'all'}` });
   // a lesson marked or fixed in the side drawer over the calendar (a student's card → „Tunnid”): the calendar reads its
   // journal again in place — it stays on screen (see below), the week, filters and scroll are kept
   useEntityChanged('lesson', () => { state.reload(); });
@@ -283,7 +283,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
   // the whole page turned into „Laen kalendrit…” after every „Kohal” click, so the click looked lost)
   if (!state.data) {
     if (state.error) return <ErrorState message={state.error.message} onRetry={state.reload} />;
-    return <LoadingState label="Laen kalendrit…" />;
+    return <PageSkeleton label="Laen kalendrit…" kpis={0} />;
   }
   const [scheduleEvents, students, groups, lessonRecords] = state.data;
   const studentMap = new Map(students.items.map((student) => [student.id, student]));
@@ -944,6 +944,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     </div>
     {narrow && (teacherOnly || isAdmin) && unmarkedCount ? <Link className="button button--primary cal2-mark-cta" to="/calendar/markimata"><CalendarCheck size={18} /> Märgi tunnid ({unmarkedCount})</Link> : null}
     <ChangeRequestsPanel requests={changeRequestList} focusId={searchParams.get('request') || ''} busy={requestBusy} onAccept={acceptChangeRequest} onDecline={declineChangeRequest} onAbsent={absentChangeRequest} />
+    {state.stale ? <p className="page-refreshing" role="status">Uuendan andmeid…</p> : null}
     <div className="calendar-filter-summary cal2-summary" aria-live="polite">
       <span><strong>{occurrences.length}</strong> tundi valitud perioodil</span>
       {filters.student ? <button type="button" className="cal2-chip" onClick={() => setFilters({ ...filters, student: '' })}>Õpilane: {studentMap.get(filters.student)?.name || filters.student} <X size={13} /></button> : null}
