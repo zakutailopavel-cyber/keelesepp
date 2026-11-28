@@ -3,7 +3,7 @@
 // read: syllables / words the child reads aloud; gaps: a missing letter in a word („[m]aja”).
 
 export const PROGRAM_67 = {
-  id: 'k67', level: 'Kooliks valmis 6–7 a', title: 'Kooliks valmis pühapäeviti (6–7-aastased)', minutes: 60,
+  id: 'k67', level: 'Kooliks valmis 6–7 a', title: 'Kooliks valmis pühapäeviti (6–7-aastased)', minutes: 90,
   goal: 'Laps loeb silpe ja lühikesi sõnu, kirjutab oma nime ja trükitähti, saab aru vähemalt 20 klassi korraldusest ja vastab tervete lausetega.',
   lessons: [
     {

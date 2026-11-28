@@ -21,11 +21,11 @@ const art = (pic) => ({ src: `/kids-art/${pic}.svg` });
 export const lessonIdOf = (program, index) => `${program.id}-${pad(index + 1)}`;
 
 // the three sheets of a children's lesson (their own names instead of Avasta / Harjuta / Kasuta)
-// owner 2026-11-28: a Sunday meeting is two lessons of 45 minutes, and the teacher did not know which sheet to open —
-// the sheets are named after the lesson they belong to and each starts with the teacher's plan in minutes
+// owner 2026-11-28: one Sunday = ONE lesson of one topic in two parts of 45 minutes with a snack between („считаем
+// это как один урок, одна тема за раз, но более широко”) — sheet 1 is part 1, sheet 2 part 2, each with the teacher's plan
 export const KIDS_PHASES = {
-  discover: { label: '1 Tund 1 · 45 min', slot: 1, subtitle: 'Tund 1: laulame, kuulame ja õpime uusi sõnu.' },
-  practice: { label: '2 Tund 2 · 45 min', slot: 2, subtitle: 'Tund 2: mängime, värvime ja kirjutame.' },
+  discover: { label: '1. osa · 45 min', slot: 1, subtitle: 'Tunni 1. osa: laulame, kuulame ja õpime uusi sõnu.' },
+  practice: { label: '2. osa · 45 min', slot: 2, subtitle: 'Tunni 2. osa: mängime, värvime ja kirjutame.' },
   transfer: { label: '3 Kodus vanemaga', slot: 3, subtitle: 'Kordame kodus koos emme või issiga.' },
 };
 
@@ -92,10 +92,10 @@ const bodyLabels = (id) => block(id, 'scenelabel', 'sky', 'g_vocab', {
 // the teacher's plan on top of a lesson sheet (Russian, like the lesson plan in the CRM): steps with minutes, the
 // flexible step takes what is left of the 45 minutes, so the plan always adds up
 const nameOf = (text) => (String(text || '').match(/«([^»]+)»/) || [])[1] || '';
-export function teacherPlan(id, steps, { before = '', after = '', total = 45 } = {}) {
+export function teacherPlan(id, steps, { part = 1, before = '', after = '', total = 45 } = {}) {
   const fixed = steps.reduce((sum, step) => sum + (step.flex ? 0 : step.min), 0);
   const lines = steps.map((step, i) => `**${i + 1}. ${step.name}** — ${step.flex ? Math.max(step.min, total - fixed) : step.min} мин${step.how ? `: ${step.how}` : ''}`);
-  return B.notice(id, `Õpetajale · план урока (${total} мин)`, [...(before ? [before] : []), ...lines, ...(after ? [after] : [])], 'full', 'g_use');
+  return B.notice(id, `Õpetajale · ${part}-я часть урока (${total} мин)`, [...(before ? [before] : []), ...lines, ...(after ? [after] : [])], 'full', 'g_use');
 }
 
 function youngLesson(program, lesson, index) {
@@ -111,6 +111,8 @@ function youngLesson(program, lesson, index) {
     { name: 'Новые слова', min: 10, how: `картинки, хором и по одному; ${lesson.ask || '«Mis see on?» — «See on …»'}` },
     ...(lesson.intro ? [{ name: 'Loenda', min: 5 }] : []),
     { name: `Игра${nameOf(lesson.game) ? ` «${nameOf(lesson.game)}»` : ''}`, min: 8, flex: true },
+    // the second game takes the topic wider (owner 2026-11-28: one topic per Sunday, but broader)
+    ...(lesson.game2 ? [{ name: `Игра «${nameOf(lesson.game2) || 'вторая'}»`, min: 8 }] : []),
   ]);
   const plan2 = teacherPlan(`${id}_p_plan`, [
     { name: 'Подвижная минутка', min: 5, how: nameOf(lesson.move) ? `«${nameOf(lesson.move)}»` : '' },
@@ -120,8 +122,8 @@ function youngLesson(program, lesson, index) {
     { name: 'Kirjuta järele', min: 7 },
     ...(reader && lesson.gaps?.length ? [{ name: 'Kirjuta puuduv täht', min: 5 }] : []),
     { name: lesson.task?.type === 'letterhunt' ? `Leia täht ${lesson.task.target}` : 'Loenda', min: 5 },
-    { name: 'Итог', min: 5, how: '2 новых слова, наклейка Kriksu; лист 3 — домой' },
-  ], { before: '**Перед уроком — söögipaus** (10–15 мин): «Head isu!», «Aitäh!»' });
+    { name: 'Итог', min: 5, how: 'каждый говорит 2 слова темы, наклейка Kriksu; лист 3 — домой' },
+  ], { part: 2, before: '**Перед 2-й частью — söögipaus** (10–15 мин): «Head isu!», «Aitäh!»' });
   const discover = [
     // the plan and the chant side by side: lesson 1 of the little ones fits on one page (owner 2026-11-28)
     { ...plan1, width: 'half', span: 6 },
@@ -229,9 +231,9 @@ function schoolLesson(program, lesson, index) {
 // owner 2026-11-28 („слишком много листов, не понимают какой смотреть”): sheet 1 is lesson 1, sheet 2 is lesson 2,
 // sheet 3 the cards the teacher prints and cuts before the meeting; each lesson sheet opens with the plan in minutes
 export const CLUB_PHASES = {
-  discover: { label: '1 Tund 1 · 45 min', slot: 1, subtitle: 'Tund 1: koomiks, sõnad, dialoog ja paaristöö.' },
-  practice: { label: '2 Tund 2 · 45 min', slot: 2, subtitle: 'Söögipaus, „Leia keegi”, mäng, rollid ja minut rääkimist.' },
-  transfer: { label: '3 Kaardid · prindi enne tundi', slot: 3, subtitle: 'Õpetajale: prindi ja lõika enne tundi — kaardid tundideks 1 ja 2.' },
+  discover: { label: '1. osa · 45 min', slot: 1, subtitle: 'Tunni 1. osa: sõnad, fraasid, paaristöö, dialoog ja koomiks.' },
+  practice: { label: '2. osa · 45 min', slot: 2, subtitle: 'Tunni 2. osa: söögipaus, „Leia keegi”, mäng, rollid ja minut rääkimist.' },
+  transfer: { label: '3. Kaardid · prindi enne tundi', slot: 3, subtitle: 'Õpetajale: prindi ja lõika enne tundi — kaardid tundideks 1 ja 2.' },
 };
 const CLUB_GOALS = {
   g_vocab: 'Laps teab ja ütleb tunni sõnu.',
@@ -332,7 +334,7 @@ function clubLesson(program, lesson, index) {
     { name: `Rollid${nameOf(lesson.game2) ? ` «${nameOf(lesson.game2)}»` : ''}`, min: 10, flex: true, how: `карточки «${roleTitle}» и «${extraTitle}» с листа 3` },
     { name: 'Минута рассказа', min: 10, how: 'заполнить план, потом каждый говорит минуту (таймер)' },
     { name: 'Ma oskan', min: 2, how: 'записка родителям — домой' },
-  ], { before: '**Перед уроком — söögipaus** (10–15 мин): фразы в рамке ниже, только по-эстонски' });
+  ], { part: 2, before: '**Перед 2-й частью — söögipaus** (10–15 мин): фразы в рамке ниже, только по-эстонски' });
   // no opener on the lesson sheets (owner 2026-11-28: no empty half pages) — the plan opens the sheet
   // the plan and the words side by side: the comic still fits on page 1 under them
   const discover = [

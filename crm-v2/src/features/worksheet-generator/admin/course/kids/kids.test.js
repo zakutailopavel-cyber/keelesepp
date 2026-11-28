@@ -89,7 +89,7 @@ describe('children’s courses 5–6, 6–7, 8–9 and the speaking club 10–12
   it('speaking club 10–12: sheet 1 = lesson 1, sheet 2 = lesson 2, sheet 3 = cards (owner 2026-11-28)', () => {
     const mod = KIDS_MODULES.find((m) => m.MODULE.id === 'k11-module-01');
     Object.entries(moduleSheets(mod)).forEach(([lessonId, { discover, practice, transfer }]) => {
-      expect([discover, practice, transfer].map((d) => d.meta.displayLabel)).toEqual(['1 Tund 1 · 45 min', '2 Tund 2 · 45 min', '3 Kaardid · prindi enne tundi']);
+      expect([discover, practice, transfer].map((d) => d.meta.displayLabel)).toEqual(['1. osa · 45 min', '2. osa · 45 min', '3. Kaardid · prindi enne tundi']);
       const types = (doc) => doc.blocks.map((b) => b.type);
       // each lesson sheet opens with the teacher's plan, and its minutes add up to 45
       [discover, practice].forEach((doc) => {

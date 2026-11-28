@@ -4,7 +4,7 @@
 // words: [word, picture id in kidsPictures.js | ''], trace: rows for „Kirjuta järele”, color: [picture, colours by region].
 
 export const PROGRAM_56 = {
-  id: 'k56', level: 'Eelkool 5–6 a', title: 'Eelkool pühapäeviti (5–6-aastased)', minutes: 45,
+  id: 'k56', level: 'Eelkool 5–6 a', title: 'Eelkool pühapäeviti (5–6-aastased)', minutes: 90,
   goal: 'Laps saab aru lihtsatest korraldustest, ütleb enda kohta lihtsa lause, teab umbes 120 sõna, loeb kümneni ja tunneb tähti.',
   lessons: [
     {
@@ -34,6 +34,8 @@ export const PROGRAM_56 = {
       chant: ['Punane on õun ja pall,', 'kollane on päike.', 'Roheline on suur puu,', 'sinine on taevas!'],
       game: '«Найди цвет»: учитель говорит «Leia midagi punast!» — дети бегут к предмету этого цвета в классе и говорят «See on punane!».',
       move: '«Светофор»: punane — стоим, kollane — готовимся, roheline — шагаем на месте, must — садимся, valge — руки вверх.',
+      // owner 2026-11-28: the whole Sunday is one topic, wider — colours of things around us, of clothes and of fruit
+      game2: '«Värviline kott»: в мешке игрушки и фрукты разных цветов; ребёнок достаёт вещь и говорит «See on punane pall.», группа повторяет. Потом «Kellel on punane?» — у кого на одежде этот цвет, тот встаёт и говорит «Minul on punane!».',
       color: ['balloons', ['punane', 'kollane', 'sinine']], color2: 'ball',
       trace: [['P', 6], ['p', 6], ['pall', 3]],
       task: { type: 'counting', items: [['🔴', 3], ['🔵', 2], ['🟡', 4], ['🟢', 1]] },

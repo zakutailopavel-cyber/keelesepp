@@ -6,6 +6,7 @@
 // „Leia keegi, kes …”, games and a one-minute talk; reading and writing only support the talk.
 // kids/sheets.js clubLesson turns every meeting into three sheets:
 //   1 Kaardid       — word cards with pictures, question cards, role cards (and extra cards): print and cut;
+//   (2026-11-28: sheets reordered — 1. osa, 2. osa, 3. Kaardid; see sheets.js)
 //   2 Tund 1        — the words with Russian, the phrases (ask / answer), a model dialogue, matching, gaps,
 //                     „Leia keegi, kes …”;
 //   3 Tund 2        — the snack phrases, word order, a crossword, a plan and the one-minute talk, „Ma oskan”, the
