@@ -25,4 +25,20 @@ describe('useAsyncData', () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.data).toEqual(['newest']);
   });
+
+  it('mutate with dropPending throws away a load already on its way and stops the loading state', async () => {
+    const pending = [];
+    const { result } = renderHook(() => useAsyncData(() => new Promise((resolve) => { pending.push(resolve); }), []));
+    await act(async () => { pending[0](['first']); });
+    let slow;
+    act(() => { slow = result.current.reload(); });
+    act(() => result.current.mutate((data) => [...data, 'mark'], { dropPending: true }));
+    expect(result.current.loading).toBe(false);
+    await act(async () => { pending[1](['stale']); await slow; });
+    expect(result.current.data).toEqual(['first', 'mark']);
+    let next;
+    act(() => { next = result.current.reload(); });
+    await act(async () => { pending[2](['server']); await next; });
+    expect(result.current.data).toEqual(['server']);
+  });
 });

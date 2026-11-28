@@ -1,3 +1,14 @@
+## 2026-11-28 — Kalender: paneelist märkimine ei oota laadimist; üks laadimine pärast märkimiste rida (agent/calendar-panel-mark)
+
+- Main kontrollitud: 0ea507f (2026-11-28, #1390). Haru `agent/calendar-panel-mark`, draft-PR. Deploy'd ega production'i kasutust pole. UI välimus ei muutu.
+- Eesmärk (audit 2026-11-28 p 11 järg, omaniku eesmärk „tunni märkimine 10 sekundiga”): (1) tunni paneeli „Tund toimus” ootas endiselt täit uuesti laadimist; (2) iga kiirmärge käivitas oma täislaadimise (tunniplaan, kaks õpilaste nimekirja, grupid, kõik märgitud tunnid) — kolm märget järjest = kolm täislugemist.
+- Tehtud: `CalendarPage.jsx` `markDone` kasutab sama `showMark` teed mis kiirmärge (paneel sulgub ja märge paistab salvestatud kirjest). `showMark` ei laadi enam kohe: uus `hooks/useLaterReload.js` käivitab ühe laadimise 2,5 s pärast rea viimast märget. `useAsyncData.mutate(update, { dropPending: true })` viskab ära juba teel oleva laadimise (see loeti enne märget ja tooks nupu tagasi). Kirjeta märge (`record.id` puudub) laaditakse kohe nagu enne.
+- Failid: `crm-v2/src/hooks/useAsyncData.js`, uus `hooks/useLaterReload.js`, `features/calendar/CalendarPage.jsx` + testid (`useAsyncData.test.jsx`, `useLaterReload.test.jsx`, `CalendarPage.agenda.test.jsx`, `CalendarPage.test.jsx`).
+- Kontrollid: `npx vitest run` → 652 faili, 5708 testi läbi (12 vahele jäetud nagu enne); `npx eslint src --quiet` puhas; `npm run build` läbi. Päris telefonis ega päris andmetega EI mõõdetud.
+- Riskid: kuni 2,5 s + laadimise aeg näitab kalender brauseri pandud kirjet (serveri lisatud väljad, nt paketi mahaarvamine, tulevad laadimisega). Ühe märke lugemiste arv on sama mis enne — võit on ainult mitme märke reas. „Kooli kulul” ebaõnnestumisel (`error.marked`) laaditakse kohe nagu enne.
+- Tegemata: ühe märke lugemiste vähendamine (laadida ainult `lessons`, mitte kõiki viit päringut); grupitunni „kõik olid kohal” (enne makett).
+- Järgmine samm: omaniku läbivaatus → ühendamine → release; siis telefonis kolm tundi järjest.
+
 ## 2026-11-28 — Audit fix: Estonian slips in course instructions (agent/audit-course-language-slips)
 
 - Main checked: feaf08d (2026-11-27). Branch `agent/audit-course-language-slips`, draft PR. No deploy, no production writes. Text only; no lesson structure, keys, audio or baselines changed. (Course rewriting stays paused; this is a correction of errors, owner 2026-11-28: fix without waiting.)
