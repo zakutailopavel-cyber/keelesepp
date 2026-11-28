@@ -1,3 +1,55 @@
+## 2026-11-28 — Partnerid (#1287) main'iga kooskõlas, valmis deploy'ks (agent/accounting-partners-all)
+
+- Main kontrollitud: `306c632` (2026-11-28, #1394). Haru `agent/accounting-partners-all`, PR #1287. Omanik 2026-11-28: „делай то что хотела бухгалтер” (raamatupidaja soov 19.11, punkt 1: üks partnerite register). Disain on sama mis 19.11 kirjes allpool; uusi funktsioone ei lisatud.
+- Tehtud: `origin/main` ühendatud harusse (haru oli ~425 commit'i taga). Ainus konflikt `crm-v2/src/features/accounting/JournalGrid.jsx` partneri lahtris: jäid mõlemad — selle haru „pole partnerite seas” + kolme tüübi silt (`PARTNER_TYPE_LABELS`) ja main'i nupp „Lisa partner: <tarnija>” (2110 / 1350 read). Main'i hiirega valimise parandus (`[role="listbox"], [role="option"]` `onCellMouseDown`-is) ühines automaatselt ja töötab ka Ostja / Muu valikuga.
+- Kaks väikest järelparandust ühendamise tõttu: (1) `journalGrid.js` `suggestedSupplier` pakub ainult Tarnijad-kaarte (`partnerType` puudub või `supplier`), sest päevaraamatu partnerite nimekirjas on nüüd ka Ostjad ja Muud — muidu võiks „Lisa partner” pakkuda 2110 reale ostjat või peita tarnija, kui samanimeline ostja on olemas (+ test); (2) main'i test `partnerOldEntries.test.jsx` otsib nimekirja nimega „Sobivad partnerid” (enne „Sobivad tarnijad”).
+- Reeglite suurus (tühi probe-projekt `rules-size-probe-c1939a`, release'i katse `firebase deploy --only firestore:rules --debug`, täitereeglid à 58 B kuni piiri ületamiseni, „actual: N bytes” miinus täide): main `306c632` = 253 243 B; see haru (main + `match /accountingPartners`) = 253 382 B; reegel maksab 139 B; piir 256 000 B, varu jääb 2 618 B. Mahub, reeglit ei olnud vaja vähendada. Production'i projekti ei puudutatud.
+- Kontrollid (2026-11-28, kohapeal): `cd crm-v2 && npx vitest run src/features/accounting src/features/purchases` — 15 faili, 145/145; `npx eslint src/features/accounting src/services/firebase/accounting.js src/services/firebase/financeApi.js` — puhas; `cd functions && npm test` — 697/697; emulaator (JDK 21, `firebase-tools@15.22.3 emulators:exec --project demo-keelesepp-finance --only auth,firestore,functions`, kogu `finance-emulator.integration.js`) — 53/53, sh „Partnerid: „Muu” partners via financeApi only …”. Ülejäänud emulaatorifailid jooksevad CI-s.
+- Ekraanipildid tehti võltsandmetega ajutiselt lab-lehelt (vite dev, ilma sisselogimise ja Firebase'ita; ajutised failid kustutatud, repos neid pole): register Kõik / Tarnijad / Ostjad / Muud, päevaraamatu partneri lahtri pakkumised (Tarnija / Ostja / Muu märgiga), hiirega valitud ostja jääb lahtrisse.
+- Riskid ja väravad: deploy järjekord on kohustuslik — (1) `firestore.rules`, (2) `functions:financeApi`, (3) mõlemal „Deploy complete” → veebi release; kirje `docs/DEPLOY_LEDGER.md`-sse. Enne serveri deploy'd laguneb leht pehmelt (Muud tühi, Ostjad „ei saanud laadida”). Eeltäidetud registrikoodid (MTA 70000349, Töötukassa 70009770, LHV 10539549) on mälu järgi — kontrollida üks kord. Päris andmetega brauseris pole proovitud.
+- Tegemata: raamatupidaja 19.11 kirja ülejäänud punktid ei kuulu sellesse PR-i.
+- Järgmine ohutu samm: omanik ühendab PR-i → reeglite deploy → `financeApi` deploy → release; seejärel lisab raamatupidaja „Lisa kiiresti” nuppudega Maksu- ja Tolliameti / osaniku.
+
+## 2026-11-19 · agent/accounting-partners-all — Raamatupidamine: Partnerid — ostjad, tarnijad ja muud · finance UI + financeApi + firestore rules
+
+- Base: `origin/main` 212d4dd (release 2026-11-19 14:55 UTC), checked 2026-11-19. Draft PR „Raamatupidamine:
+  Partnerid — ostjad, tarnijad ja muud” (link in the PR list). Not merged, no deploy, no production reads or writes.
+- Goal: the accountant „Партнёров нет в бухгалтерии, есть только tarnijad” — a journal line's partner can now be a
+  Tarnija, an Ostja (client company / payer from the CRM invoices) or Muu (Maksu- ja Tolliamet, Töötukassa, osanik,
+  töötaja, pank …), like Merit's Kliendid + Tarnijad.
+- Design: Ostjad are **derived on every load, not stored** (financeApi `/accounting/partners/customers`, admin; company
+  invoices only, FIE / excluded out; company = name + registry code, private payer = name only; nothing else leaves the
+  server). Muu partners are stored in the new `accountingPartners` collection (admin read, financeApi write only); no
+  seed — one-click „Lisa” presets in the UI.
+- Done: `functions/accounting-partners-core.js` (otherPartnerRecord, otherPartnerImportPlan, customersFromInvoices,
+  PARTNER_PRESETS, maskCode); `accounting-core` PARTNER_TYPES + `other`, `validateEntry(…, { others })` checks an
+  „other” card exists and takes its name, customer kept by name, message „vali partner nimekirjast (Partnerid)”;
+  `index.js` `partnerCards` (suppliers + accountingPartners on the lines), routes `/accounting/partners`,
+  `/accounting/partners/import`, `/accounting/partners/customers` (after the admin gate, audit like suppliers);
+  `firestore.rules` match `accountingPartners`. Client: `PartnersRegister.jsx` (tab + header button „Partnerite
+  register”, replaces the „Tarnijad” tab; views Kõik | Tarnijad (SuppliersPanel as before) | Ostjad | Muud),
+  `OtherPartnersGrid.jsx`, `partnerRegister.js`; `PartnerInput` suggests all three kinds with a type badge; Partnerid
+  report: Tüüp filter, badge, Reg-kood for all kinds, customers grouped by name (`partnerKey`); Excel Tüüp column
+  (`partnersWorkbook`, new `partnerRegisterWorkbook`); Pearaamat partner filter shows the type; personal codes masked.
+  Ostuarved page unchanged.
+- Docs: `docs/ACCOUNTING.md` „Partnerid” (three kinds, register, line field, report), Data and API.
+- Checks: `cd crm-v2 && npx vitest run src/features/accounting src/features/purchases` 14 files / 140 tests green (new
+  `partnerRegister.test.jsx`, 9 tests; partners / journalGrid tests updated for the new texts); eslint clean on
+  `src/features/accounting` + the two services; `cd functions && npm test` 677/677 green (new
+  `accounting-partners-core.test.js`, 6 tests); emulator (JDK 21, `firebase emulators:exec --only
+  auth,firestore,functions --project demo-keelesepp-finance`, pattern „Partnerid|partners on entry lines”) 2/2 green
+  incl. the new route test (create / 409 duplicate / import all-or-nothing + idempotent / customers without e-mail and
+  without FIE / other + customer partners on a manual entry / client write 403 / teacher 403). Not tried in a browser
+  against real data.
+- Deploy needed (owner, in this order): `firebase deploy --only firestore:rules` and `firebase deploy --only
+  functions:financeApi` → both „Deploy complete” → hosting release; log in `docs/DEPLOY_LEDGER.md`. Before the deploy
+  the page still works: Muud is empty (read denied → empty list) and Ostjad shows „ei saanud laadida”.
+- Limits: the preset registry codes (MTA 70000349, Töötukassa 70009770, LHV 10539549) were typed from memory — check them
+  once in the register; Ostjad are not editable (they follow the invoices); a customer partner is not checked against
+  the invoices on the server (kept by name, as the sales entries do); a parent with a personal code in `payerRegCode`
+  becomes a private customer without the code.
+- Next safe step: owner reviews the draft PR, deploys rules + financeApi, releases hosting, and the accountant adds
+  Maksu- ja Tolliamet / osanik with „Lisa kiiresti” and picks them on the tasaarvestus lines.
 ## 2026-11-10 · agent/fix-clean-relationship — `/data-quality/relink`: undefined `cleanRelationship` · ⚠ functions:staffOperationsApi needs deploy
 
 - Base: `origin/main` b0b88d9, checked 2026-11-10. Branch `agent/fix-clean-relationship`, draft PR. ESLint `no-undef`: `cleanRelationship` used in `functions/index.js` `relinkDataQualityRecord` but not defined there.
