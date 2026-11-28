@@ -1,15 +1,15 @@
-import { Check, ChevronRight, Flame, GraduationCap, Languages, ListTodo, MessageSquareQuote, Pause, Play, SkipForward, Sparkles, Video } from 'lucide-react';
-import { Suspense, useMemo, useState } from 'react';
+import { Check, ChevronRight, GraduationCap, Languages, ListTodo, MessageSquareQuote, Play, SkipForward, Video } from 'lucide-react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { lazyComponent } from '../../app/lazyComponent.js';
 import { Badge, Button, Card } from '../../components/ui/index.js';
 import FlashcardSession from '../vocabulary/FlashcardSession.jsx';
 import { dailyPlan, rateWord } from '../vocabulary/dailyReview.js';
-import { petSvg } from '../pet/petArt.js';
 import { thanksLine } from '../pet/petLoop.js';
-import { seasonalWear } from '../pet/petLife.js';
 import { petReact } from '../pet/petEvents.js';
+import { DAILY_XP_CAP, weekOf } from '../practice/progress.js';
 import { ownWords, PRACTICE_PATH } from './nextStep.js';
+import { DayFinale, PetFace, SessionShell } from './PracticeSession.jsx';
 import './practiceFlow.css';
 
 // the practice lesson (tiles, drag and drop) loads when the sentences step starts, not with the page
@@ -19,12 +19,6 @@ const ICON = { words: Languages, sentences: MessageSquareQuote, course: Graduati
 const skipKey = (date) => `ks-harjuta-skip-${date}`;
 const readSkipped = (date) => { try { return JSON.parse(globalThis.sessionStorage?.getItem(skipKey(date)) || '[]'); } catch { return []; } };
 const writeSkipped = (date, list) => { try { globalThis.sessionStorage?.setItem(skipKey(date), JSON.stringify(list)); } catch { /* private mode */ } };
-
-function PetFace({ pet, stage = 1, mood = 'happy' }) {
-  if (!pet?.kind || pet.optedOut) return <span className="pf-pet pf-pet--none" aria-hidden="true"><Sparkles size={30} /></span>;
-  const { bg: _bg, ...worn } = pet.wearing || {};
-  return <span className="pf-pet" aria-hidden="true" dangerouslySetInnerHTML={{ __html: petSvg(pet.kind, mood, stage, seasonalWear(worn)) }} />;
-}
 
 /** The pet between two steps and at the end: its thanks (the pet's own bubble), then one button on. */
 function PetMoment({ pet, stage, kind, lang, title, children }) {
@@ -37,16 +31,6 @@ function PetMoment({ pet, stage, kind, lang, title, children }) {
       {children}
     </div>
   </div>;
-}
-
-/** Step N of M while the flow runs; pause goes back to the list. */
-function RunHead({ steps, current, onPause }) {
-  const index = steps.findIndex((item) => item.key === current);
-  const step = steps[index];
-  return <header className="pf-run__head">
-    <div><span className="eyebrow">Samm {index + 1} / {steps.length}</span><h2>{step?.label}</h2></div>
-    <Button variant="secondary" onClick={onPause}><Pause size={16} aria-hidden="true" /> Paus</Button>
-  </header>;
 }
 
 /**
@@ -75,7 +59,12 @@ export function TeacherTaskCard({ task, hidden = false }) {
 /**
  * „Harjuta” (owner 2026-11-09): ONE button runs the day's practice in order (students/nextStep.js todaySteps), each step
  * ticked when done; empty steps are skipped; the pet reacts after each step and thanks at the end. The cabinet's own
- * Card / Button / Badge look; no text links. Props:
+ * Card / Button / Badge look; no text links. Since 2026-11-28 (owner, mockups 3 and 4) the run takes the whole screen
+ * (PracticeSession.jsx): one top bar with the day's progress and today's XP, „N õiget järjest”, the pet in the corner of
+ * the feedback, and the day ends with „Täna on tehtud!” (three numbers, the week's new tick, tomorrow, the reminder).
+ *   autoStart   begin at once (home's „Alusta”); onLeave() = the finale's „Valmis” (default: back to the list)
+ *   learnDays   practice.learnDays (the week's ticks); reward = pet/petLoop.js nextReward() or null; tomorrow = cards due
+ * Props:
  *   plan        todaySteps() result; today: { date, done, xp } (practice/progress.js); streak
  *   onTick(key) a step was really finished (stored by the page); loadPractice() → Promise<{ items }> for the sentences step
  *   words / wordsService  his words and the service that moves them on their schedule; readOnly = staff preview
@@ -83,7 +72,7 @@ export function TeacherTaskCard({ task, hidden = false }) {
  */
 export default function PracticeFlow({
   plan, today, streak = 0, pet = null, petStage = 1, lang = 'et', language = '', words = [], wordsService, readOnly = false,
-  loadPractice, onTick, onReact,
+  loadPractice, onTick, onReact, autoStart = false, onLeave, learnDays = [], reward = null, tomorrow = 0, thanks = null,
 }) {
   const active = useMemo(() => plan.steps.filter((step) => step.state !== 'empty'), [plan]);
   const [mode, setMode] = useState('overview'); // overview | run | between | finale
@@ -92,6 +81,15 @@ export default function PracticeFlow({
   const [skipped, setSkipped] = useState(() => readSkipped(today.date));
   const [cards, setCards] = useState(null);
   const [practice, setPractice] = useState(null); // { loading, items, error }
+  // this visit's run: right answers (XP on screen), right answers in a row, the current step's progress, the answers
+  const [live, setLive] = useState({ gained: 0, run: 0, part: 0 });
+  const [baseXp, setBaseXp] = useState(today.xp);
+  const [seen, setSeen] = useState({ asked: 0, right: 0, words: 0, sentences: 0 });
+  const count = (more) => setSeen((now) => ({ asked: now.asked + (more.asked || 0), right: now.right + (more.right || 0), words: now.words + (more.words || 0), sentences: now.sentences + (more.sentences || 0) }));
+  const answered = useCallback((right) => setLive((now) => ({ ...now, gained: now.gained + (right ? 1 : 0), run: right ? now.run + 1 : 0 })), []);
+  const onLessonStep = useCallback(({ progress, verdict, retry }) => {
+    setLive((now) => ({ ...now, part: progress, ...(verdict && !retry ? { gained: now.gained + (verdict === 'correct' ? 1 : 0), run: verdict === 'correct' ? now.run + 1 : verdict === 'wrong' ? 0 : now.run } : {}) }));
+  }, []);
 
   const todo = plan.steps.filter((step) => step.state === 'todo');
   const nextTodo = (after = '') => todo.find((step) => step.key !== after && !skipped.includes(step.key)) || null;
@@ -102,6 +100,8 @@ export default function PracticeFlow({
     if (!target) { setMode(doneCount ? 'finale' : 'overview'); return; }
     setCurrent(target.key);
     setJustDone('');
+    setLive((now) => ({ ...now, part: 0 }));
+    if (mode === 'overview') { setBaseXp(today.xp); setLive({ gained: 0, run: 0, part: 0 }); }
     if (target.key === 'words') setCards(dailyPlan(ownWords(words)).cards);
     if (target.key === 'sentences') {
       setPractice({ loading: true, items: [] });
@@ -134,50 +134,68 @@ export default function PracticeFlow({
     onReact?.('finished');
     petReact('streak');
   };
+  // after a step inside the run: the pet's moment before the next step, straight to the finale after the last one
+  const afterStep = (key) => {
+    setJustDone(key);
+    if (nextTodo(key)) setMode('between'); else { setMode('finale'); onReact?.('finished'); petReact('streak'); }
+  };
+
+  // home's „Alusta” (?alusta=1): begin once, as soon as there is something to do
+  const started = useRef(false);
+  const firstTodo = nextTodo();
+  useEffect(() => {
+    if (!autoStart || started.current || !firstTodo || mode !== 'overview') return;
+    started.current = true;
+    begin(firstTodo);
+  }, [autoStart, firstTodo?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+
 
   // a step finished somewhere else (homework submitted, a course sheet done) shows as done at once: the pet's moment
   const autoDone = mode === 'run' && step?.state === 'done' && current !== 'words' && current !== 'sentences';
   if (autoDone && justDone !== current) setJustDone(current);
   const shownMode = autoDone ? 'between' : mode;
 
+  const xpNow = Math.min(DAILY_XP_CAP, Math.max(today.xp, baseXp + live.gained));
+  const progressNow = active.length ? Math.min(1, (doneCount + (step?.state === 'todo' && shownMode === 'run' ? live.part : 0)) / active.length) : 0;
+  const pause = () => setMode('overview');
+
   if (shownMode === 'finale') {
-    return <Card className="pf" aria-label="Harjuta">
-      <PetMoment pet={pet} stage={petStage} kind="finished" lang={lang} title="Täna on tehtud!">
-        <div className="pf-badges">
-          <Badge tone="success"><Check size={14} aria-hidden="true" /> {doneCount} / {active.length} sammu</Badge>
-          {today.xp ? <Badge tone="info"><Sparkles size={14} aria-hidden="true" /> +{today.xp} XP</Badge> : null}
-          {streak ? <Badge tone="neutral"><Flame size={14} aria-hidden="true" /> {streak} {streak === 1 ? 'päev' : 'päeva'} järjest</Badge> : null}
-        </div>
-        <Button onClick={() => setMode('overview')}>Valmis</Button>
-      </PetMoment>
-    </Card>;
+    return <DayFinale pet={pet} petStage={petStage} readOnly={readOnly} reward={reward} tomorrow={tomorrow}
+      thanks={thanks || thanksLine('finished', lang)} week={weekOf([...learnDays, today.date], today.date)}
+      stats={{ xp: xpNow, streak, accuracy: seen.asked ? Math.round((seen.right / seen.asked) * 100) : null, words: seen.words, sentences: seen.sentences }}
+      onDone={() => { setMode('overview'); onLeave?.(); }} />;
   }
 
   if (shownMode === 'between') {
     const next = nextTodo(justDone);
-    return <Card className="pf" aria-label="Harjuta">
-      <PetMoment pet={pet} stage={petStage} kind={justDone} lang={lang}>
-        <Button onClick={goOn}>{next ? <>Edasi: {next.label} <ChevronRight size={16} aria-hidden="true" /></> : 'Lõpeta päev'}</Button>
-      </PetMoment>
-    </Card>;
+    return <SessionShell label="Harjuta" progress={progressNow} xp={xpNow} onClose={pause}>
+      <div className="hs__center">
+        <PetMoment pet={pet} stage={petStage} kind={justDone} lang={lang}>
+          <Button className="hs__next" onClick={goOn}>{next ? <>Edasi: {next.label} <ChevronRight size={16} aria-hidden="true" /></> : 'Lõpeta päev'}</Button>
+        </PetMoment>
+      </div>
+    </SessionShell>;
   }
 
   if (shownMode === 'run' && step) {
-    return <Card className="pf pf--run" aria-label={`Harjuta: ${step.label}`}>
-      <RunHead steps={active} current={step.key} onPause={() => setMode('overview')} />
-      {step.key === 'words' ? <div className="pf-step">
-        {cards?.length ? <FlashcardSession key={`words-${today.date}`} cards={cards} language={language}
-          onRate={readOnly ? undefined : (item, rating, nextSide) => rateWord(wordsService, words, item, rating, nextSide)}
-          onFinish={() => finishStep('words')} onClose={() => { setJustDone('words'); setMode('between'); }} closeLabel="Edasi" />
+    return <SessionShell label={`Harjuta: ${step.label}`} progress={progressNow} xp={xpNow} run={live.run} onClose={pause}>
+      {step.key === 'words' ? <div className="pf-step hs__words">
+        {cards?.length ? <FlashcardSession key={`words-${today.date}`} cards={cards} language={language} hideProgress
+          onProgress={({ done, total }) => setLive((now) => ({ ...now, part: total ? done / total : 0 }))}
+          onRate={(item, rating, nextSide) => { answered(rating !== 'again'); return readOnly ? undefined : rateWord(wordsService, words, item, rating, nextSide); }}
+          onFinish={(stats) => { count({ asked: stats?.firstTry, right: stats?.correctFirst, words: new Set((cards || []).map((card) => card.word?.id || card.id)).size || stats?.cards }); finishStep('words'); }}
+          onClose={() => afterStep('words')} closeLabel="Edasi" />
           : <div className="pf-actions"><p>Täna pole ühtegi kaarti. Tubli!</p><Button onClick={skip}>Edasi</Button></div>}
       </div> : null}
-      {step.key === 'sentences' ? <div className="pf-step">
+      {step.key === 'sentences' ? <div className="pf-step hs__lesson">
         {practice?.loading ? <p className="form-hint" role="status">Teen sulle harjutuse valmis…</p>
           : practice?.error ? <div className="pf-actions"><p role="alert">{practice.error}</p><Button onClick={skip}>Edasi</Button></div>
             : practice?.items?.length ? <Suspense fallback={<p className="form-hint" role="status">Laen…</p>}>
-              <PracticeLesson key={`sentences-${today.date}`} items={practice.items} lang={lang === 'en' ? 'en' : 'ru'} onExit={() => setMode('overview')}
-                onDone={() => { setJustDone('sentences'); setMode('between'); }} doneLabel="Edasi"
+              <PracticeLesson key={`sentences-${today.date}`} items={practice.items} lang={lang === 'en' ? 'en' : 'ru'} bare gain onStep={onLessonStep}
+                aside={pet?.kind && !pet.optedOut ? <PetFace pet={pet} stage={petStage} mood="happy" /> : null}
+                onExit={pause} onDone={() => afterStep('sentences')}
                 onFinish={(summary, results) => {
+                  count({ asked: summary?.total, right: summary?.correct, sentences: summary?.total });
                   finishStep('sentences');
                   if (readOnly) return;
                   results.forEach(({ item, verdict }) => {
@@ -187,7 +205,7 @@ export default function PracticeFlow({
                 }} />
             </Suspense> : null}
       </div> : null}
-      {step.key === 'course' ? <div className="pf-step">
+      {step.key === 'course' ? <div className="pf-step hs__center">
         <p><b>{step.detail}</b></p>
         <p className="form-hint">Tee kursusel üks leht ja tule tagasi — samm märgitakse ise tehtuks.</p>
         <div className="pf-actions">
@@ -195,7 +213,7 @@ export default function PracticeFlow({
           <Button variant="secondary" onClick={skip}><SkipForward size={16} aria-hidden="true" /> Hiljem</Button>
         </div>
       </div> : null}
-    </Card>;
+    </SessionShell>;
   }
 
   // overview: the day's steps and the one button

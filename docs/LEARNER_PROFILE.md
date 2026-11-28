@@ -63,8 +63,11 @@ Progress: `users/{uid}.practice.today { date, day, done, xp }`, `practice.xp`, `
 (`practice/progress.js`, `presence.saveToday`; rules `validPracticeToday`: ≤ 30 XP a day, total only grows by the
 day's gain, day never backwards nor > 1 day ahead of the server). XP = right word cards / sentence items from
 `announcePractice` (`PracticeRecorder` in AppShell), homework XP stays derived (`petModel.js`). One progress meter: the
-pet's level (`petProgress({ practiceXp })`); the streak = days in `learnDays`. The pet asks for nothing any more
-(`petRequest` removed); Lemmik keeps care, wardrobe and topic games, „Toida” uses `FlashcardSession` and „Paranda” the
+pet's level (`petProgress({ practiceXp })`); the streak = days in `learnDays`. Since 2026-11-28 (owner,
+replacing the 2026-11-09 „the pet asks for nothing”) the pet asks for ONE thing a day and it is always the day's
+practice decided by `nextStep.js` (`pet/petRequest.js`: „Korda minuga N sõna” / „Teeme täna laused” / thanks; the
+„Kõht” bar = petCare food while the day is open, 100 % once done — derived, nothing stored). The week on home and at
+the end of the day = `weekOf(learnDays)` with the goal 5 of 7 days (`WEEK_GOAL`); the strict streak is unchanged. Lemmik keeps care, wardrobe and topic games, „Toida” uses `FlashcardSession` and „Paranda” the
 practice lesson. „Minu vead” is the merged list + the same practice lesson; „Sõnad” is the library (no own „Täna”
 hero; the daily reminder is in „Seaded” and opens „Täna”).
 

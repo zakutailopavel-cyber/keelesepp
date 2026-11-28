@@ -194,3 +194,23 @@
   .pr-builder__line,.pr-builder__bank{transition:none}
   .pr-tile--overlay{transform:none}
 }
+
+/* inside the full-screen day session (students/PracticeSession.jsx): no frame of its own; the task scrolls if it must,
+   the answer button stays at the bottom of the screen */
+.pr-lesson--bare{flex:1;min-height:0;max-width:none;border:0;border-radius:0;box-shadow:none;background:transparent}
+.pr-lesson--bare .pr-lesson__top{padding:var(--space-2) var(--space-4) 0}
+.pr-lesson--bare .pr-card{min-height:0;overflow-y:auto;gap:var(--space-4);padding:var(--space-3) var(--space-4) var(--space-4)}
+.pr-lesson--bare .pr-prompt__task strong{font-size:1.45rem}
+.pr-lesson--bare .pr-foot{flex:none;padding:var(--space-3) var(--space-4) max(var(--space-4),env(safe-area-inset-bottom))}
+.pr-lesson--bare .pr-builder__line{min-height:110px}
+.pr-feedback.has-aside{grid-template-columns:minmax(0,1fr) 64px;column-gap:var(--space-3)}
+.pr-feedback.has-aside>*{grid-column:1}
+.pr-feedback.has-aside>.pr-feedback__aside{grid-column:2;grid-row:1 / span 2;align-self:start;width:64px;overflow:hidden}
+.pr-feedback.has-aside>.pr-feedback__rule,.pr-feedback.has-aside>.pr-reveal{grid-column:1 / -1}
+.pr-feedback__aside .pf-pet{display:block;width:64px;max-width:64px;height:auto;margin:0}
+.pr-feedback__aside svg{display:block;width:100%;height:auto}
+.pr-feedback__xp{font-weight:800}
+.pr-feedback__meaning{color:var(--muted);font-size:1rem}
+.pr-feedback__rule{margin-top:4px!important;padding:8px 10px;border-radius:var(--radius-md);background:color-mix(in srgb,var(--surface) 80%,transparent)}
+.pr-feedback__rule span{color:var(--muted)}
+@media (max-width:480px){.pr-lesson--bare{min-height:0}}

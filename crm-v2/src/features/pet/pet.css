@@ -309,3 +309,19 @@
   .pl__reward .link-button { min-height: 40px; }
   .pet-item__price { font-size: 12px; }
 }
+
+/* the home card with the day's one request (PetLoop `ask`, owner 2026-11-28): name, level, the request, „Kõht” */
+.pl--ask { grid-template-columns: 96px minmax(0, 1fr); align-items: center; padding: 14px 16px; }
+.pl--ask .pl__art { width: 96px; }
+.pl--ask .pl__head { align-items: center; }
+.pl--ask .pl__head strong { font-size: 1.05rem; }
+.pl__head a.pl__open { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -10px -10px auto; border-radius: 50%; text-decoration: none; }
+.pl__head a.pl__open:hover { background: color-mix(in srgb, var(--green) 10%, transparent); }
+.pl--ask .pl__bubble p { font-size: 1.02rem; font-weight: 700; }
+.pl--ask .pl__bubble small { font-size: .84rem; }
+.pl__belly { grid-column: 2; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: .86rem; font-weight: 700; }
+.pl__belly-bar { height: 10px; border-radius: var(--radius-pill); background: var(--gray-100); overflow: hidden; }
+.pl__belly-bar i { display: block; height: 100%; min-width: 6px; border-radius: inherit; background: var(--amber); transition: width .9s ease-out; }
+.pl__belly.is-full .pl__belly-bar i { background: var(--green); }
+.pl__belly b { color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .pl__belly-bar i { transition: none; } }
