@@ -3,7 +3,7 @@
 // read: syllables / words the child reads aloud; gaps: a missing letter in a word („[m]aja”).
 
 export const PROGRAM_67 = {
-  id: 'k67', level: 'Kooliks valmis 6–7 a', title: 'Kooliks valmis pühapäeviti (6–7-aastased)', minutes: 60,
+  id: 'k67', level: 'Kooliks valmis 6–7 a', title: 'Kooliks valmis pühapäeviti (6–7-aastased)', minutes: 90,
   goal: 'Laps loeb silpe ja lühikesi sõnu, kirjutab oma nime ja trükitähti, saab aru vähemalt 20 klassi korraldusest ja vastab tervete lausetega.',
   lessons: [
     {
@@ -13,6 +13,9 @@ export const PROGRAM_67 = {
       phrases: ['Istu!', 'Tõuse püsti!', 'Kuula!', 'Vaata!', 'Kirjuta!', 'Ava vihik!', 'Pane raamat kinni!'],
       chant: ['Hommikul ma lähen kooli,', 'seljakotis vihik, pliiats.', 'Õpetaja ütleb: „Kuula!”', 'ja ma kuulan, kuulan ka!'],
       game: '«Учитель говорит»: учитель даёт команды (Istu! Tõuse! Vaata aknasse! Võta pliiats!); ребёнок-учитель продолжает.',
+      move: '«Kus on …?»: учитель говорит «Jookse laua juurde! Puuduta tooli! Näita raamatut!» — дети бегут и показывают вещь в классе.',
+      // owner 2026-11-28: the whole Sunday is one topic, wider
+      game2: '«Mis on seljakotis?»: в рюкзаке школьные вещи; ребёнок достаёт вещь и говорит «See on vihik.», группа повторяет; добавляем цвет и число — «See on punane pliiats.», «Kaks raamatut.». Потом «Pane kotti!»: учитель говорит «Pane pliiats kotti!», «Pane vihik lauale!» — ребёнок выполняет и говорит «Palun!».',
       read: ['KOOL', 'LAUD', 'TOOL'], gaps: ['[K]ool', '[L]aud', '[T]ool', '[V]ihik'],
       trace: [['K  k', 4], ['kool', 3], ['Minu nimi on', 1]],
       task: { type: 'counting', items: [['✏️', 3], ['📕', 2], ['🎒', 1], ['✂️', 2]] },
@@ -26,6 +29,9 @@ export const PROGRAM_67 = {
       phrases: ['Hommikul ma ärkan.', 'Päeval ma mängin.', 'Õhtul ma pesen hambaid.', 'Öösel ma magan.'],
       chant: ['Hommikul ma ärkan üles,', 'päeval mängin õues ma.', 'Õhtul pesen hambad puhtaks,', 'öösel magan — head ööd!'],
       game: '«Мой день по картинкам»: дети раскладывают карточки дня по порядку и рассказывают «Hommikul ma …».',
+      move: '«Minu hommik»: показываем движениями и говорим хором — «Ma ärkan!» (тянемся), «Ma pesen!» (умываемся), «Ma söön!» (едим), «Ma magan!» (спим); учитель ускоряет темп.',
+      // owner 2026-11-28: the whole Sunday is one topic, wider
+      game2: '«Pantomiim»: ребёнок тянет карточку (ärkan, söön, mängin, pesen, magan) и показывает без слов; группа угадывает слово, он отвечает полной фразой: «Jah, ma magan.». Потом «Millal?»: учитель называет действие, дети бегут к карточке hommik / päev / õhtu / öö и говорят: «Õhtul ma pesen hambaid.».',
       read: ['MA', 'MAGAN', 'SÖÖN'], gaps: ['[h]ommik', '[õ]htu', '[m]agan', '[p]äev'],
       trace: [['M  m', 4], ['ma', 4], ['magan', 3]],
       task: { type: 'letterhunt', target: 'M', grid: 'M A m S M\nL m T M A\nm O M E m\nA M U m L' },
@@ -39,6 +45,9 @@ export const PROGRAM_67 = {
       phrases: ['Mis häälikuga algab sõna?', 'Auto algab A-ga.', 'Mitu häälikut on sõnas?'],
       chant: ['A-A-A on auto tuututab,', 'E-E-E ema naeratab.', 'I-I-I isa kiigutab,', 'O ja U on uksel ka!'],
       game: '«Звук в начале»: учитель говорит слово, дети поднимают карточку с первой буквой.',
+      move: '«Tähed kehaga»: изображаем буквы телом — A (ноги врозь, руки вместе), I (стоим ровно), O (руки кольцом), U (руки вверх); учитель называет звук, дети показывают.',
+      // owner 2026-11-28: the whole Sunday is one topic, wider
+      game2: '«Tähepood»: на столе картинки (auto, ema, isa, onu, uks, orav); покупатель просит «Palun pilt A-ga!» и получает auto: «Auto algab A-ga.». Потом «Mitu häälikut?»: хлопаем на каждый звук слова (e-m-a — три хлопка) и кладём столько же фишек; сравниваем короткие и длинные слова.',
       read: ['A  E  I  O  U', 'AU  EI  OU', 'AI  IA  UI'], gaps: ['[a]uto', '[e]ma', '[i]sa', '[o]nu', '[u]ks'],
       trace: [['A  E  I  O  U', 3], ['a  e  i  o  u', 3]],
       task: { type: 'letterhunt', target: 'O', grid: 'O A o U E\nI O E o A\no U A O I\nE o I U O' },
@@ -52,6 +61,9 @@ export const PROGRAM_67 = {
       phrases: ['M ja A on MA.', 'Loe: MA-JA.', 'See on maja.'],
       chant: ['MA ja LA ja SA ja TA,', 'MA-JA, SA-I, TA-SKU ka.', 'Kui me loeme silphaaval,', 'saame sõnad kätte ka!'],
       game: '«Слоговое лото»: дети складывают карточку согласной с гласной и читают слог; кто прочитал — забирает карточку.',
+      move: '«Silbiplaks»: хлопаем слоги — MA-JA (два хлопка), LILL (один), TAS-KU (два); на каждый слог ещё и прыжок.',
+      // owner 2026-11-28: the whole Sunday is one topic, wider
+      game2: '«Silbihüpped»: на полу карточки слогов MA, LA, SA, TA, JA, LI; учитель говорит слово (MA-JA, SA-LA, TA-LI), ребёнок прыгает по слогам и читает их вслух, группа повторяет слово целиком. Потом «Leia pilt»: к прочитанному слову находим картинку и говорим фразу: «See on maja. Maja on suur.».',
       read: ['MA  ME  MI  MO  MU', 'LA  LE  LI  LO  LU', 'SA  SE  SI  TA  TE', 'MA-JA   LI-LL   SA-I'], gaps: ['[m]aja', '[l]ill', '[s]ai', '[t]ool', 'e[m]a', 'i[s]a'],
       trace: [['M  L  S  T', 3], ['ma  la  sa  ta', 2], ['maja', 3]],
       task: { type: 'letterhunt', target: 'L', grid: 'L M l S T\nA L T l M\nl S L A L\nT l M S l' },
@@ -65,6 +77,9 @@ export const PROGRAM_67 = {
       phrases: ['Loe sõna!', 'Kirjuta sõna!', 'Mitu tähte on sõnas?'],
       chant: ['Kala ujub, karu magab,', 'kass on köögis, pall on all.', 'Nukk ja rong on mänguasjad —', 'loen ja kirjutan ma neid!'],
       game: '«Собери слово»: буквы-магниты лежат вперемешку, дети собирают слово по картинке (K-A-L-A).',
+      move: '«Kala, karu, kass»: на «kala» плывём руками, на «karu» топаем, на «kass» крадёмся, на «rong» едем паровозиком, на «pall» прыгаем.',
+      // owner 2026-11-28: the whole Sunday is one topic, wider
+      game2: '«Kadunud täht»: учитель выкладывает слово магнитами (KALA) и, пока дети закрыли глаза, убирает одну букву; «Mis täht on puudu?» — ребёнок возвращает букву и читает слово. Потом «Mitu tähte?»: считаем буквы в словах kala, pall, nukk, rong, porgand и ставим слова от короткого к длинному; с каждым — фраза «See on …».',
       read: ['KA  PA  NA  RA', 'KA-LA   KA-RU   PA-LL', 'NUKK   RONG   KASS'], gaps: ['[k]ala', '[p]all', '[n]ukk', '[r]ong', 'ka[r]u', 'ka[s]s'],
       trace: [['K  P  N  R', 3], ['kala', 3], ['karu', 3]],
       task: { type: 'counting', items: [['🐟', 4], ['⚽', 2], ['🧸', 3], ['🚂', 1]] },
@@ -78,6 +93,9 @@ export const PROGRAM_67 = {
       phrases: ['Õ nagu õun.', 'Ä nagu jänes.', 'Ö nagu öö.', 'Ü nagu üks.'],
       chant: ['Õun on õunapuu peal,', 'jänes hüppab metsa sees.', 'Öö on pime, tähed säravad,', 'üks, kaks, kolm — me tunneme neid!'],
       game: '«Какая точка?»: учитель произносит пару (o — õ, a — ä, u — ü), дети показывают нужную карточку.',
+      move: '«Täpid»: на буквы с точками и волной (Õ, Ä, Ö, Ü) прыгаем вверх, на A, O, U приседаем; учитель называет звуки вперемешку.',
+      // owner 2026-11-28: the whole Sunday is one topic, wider
+      game2: '«Täpitähtede jaht»: по классу спрятаны картинки (õun, jänes, öö, üks, käärid, müts, sõber); ребёнок находит картинку, называет слово и кладёт её к букве Õ, Ä, Ö или Ü: «Müts — Ü nagu müts.». Потом «Peegel»: в парах говорим пары o — õ, a — ä, u — ü, глядя на губы друг друга, и читаем слова с карточки ещё раз.',
       read: ['Õ  Ä  Ö  Ü', 'ÕUN   ÖÖ   ÜKS', 'JÄ-NES   MÜTS   SÕ-BER'], gaps: ['[õ]un', 'j[ä]nes', '[ö]ö', '[ü]ks', 'm[ü]ts', 's[õ]ber'],
       trace: [['Õ  Ä  Ö  Ü', 3], ['õ  ä  ö  ü', 3], ['õun', 3]],
       task: { type: 'letterhunt', target: 'Ä', grid: 'Ä A ä Õ A\nä Ö Ä U ä\nA Ä Ü ä O\nÕ ä A Ä Ü' },
@@ -91,10 +109,14 @@ export const PROGRAM_67 = {
       phrases: ['Kaks pluss kaks on neli.', 'Viis miinus üks on neli.', 'Siin on rohkem.', 'Siin on vähem.'],
       chant: ['Üks ja üks on kaks,', 'kaks ja kaks on neli.', 'Neli ja üks on viis —', 'kõik on õige, tubli!'],
       game: '«Магазин с монетками»: товары стоят 1–10 центов, дети «покупают» и считают сдачу по-эстонски.',
+      move: '«Hüppa ja loe»: «Hüppa viis korda! Plaksuta kaksteist korda!» — считаем хором до названного числа; потом считаем шаги до двери — до двадцати.',
+      // owner 2026-11-28: the whole Sunday is one topic, wider
+      game2: '«Rohkem või vähem?»: две кучки кубиков; дети считают обе и говорят «Siin on rohkem.», «Siin on vähem.». Потом «Täringumäng»: ребёнок бросает два кубика, говорит пример «Kolm pluss neli on seitse.» и берёт столько фишек; в конце считаем все фишки до 20 хором и по одному.',
       read: ['1 + 1 = 2', '2 + 3 = 5', '5 − 1 = 4', '10  11  12  …  20'], gaps: ['üks pluss üks on [kaks]', 'kaks pluss kaks on [neli]', 'viis miinus üks on [neli]', 'kümme pluss üks on [üksteist]'],
       trace: [['11  12  13  14  15', 2], ['16  17  18  19  20', 2]],
       task: { type: 'counting', items: [['🍎', 12], ['⭐', 15], ['🐞', 11], ['🎈', 20]] },
-      color: ['clock', ['punane', 'valge']],
+      color: ['clock', ['punane', 'valge']], single: true, letter: 'Ü',
+      draw: ['Joonista ja loenda.', 'Joonista kaks korvi õuntega: ühes on rohkem, teises vähem. Loenda ja ütle: „Siin on rohkem. Siin on vähem.”'],
       home: 'Считать до 20 на прогулке (шаги, машины). Решать устно «Kaks pluss kolm on …».',
     },
     {
@@ -104,10 +126,14 @@ export const PROGRAM_67 = {
       phrases: ['Täna on pühapäev.', 'Homme on esmaspäev.', 'Eile oli laupäev.'],
       chant: ['Esmaspäev ja teisipäev,', 'kolmapäev ja neljapäev,', 'reede, laupäev, pühapäev —', 'nädal läbi, hurraa!'],
       game: '«Живой календарь»: каждый ребёнок — день недели, по команде «Täna on …» выстраиваются по порядку.',
+      move: '«Nädalaring»: идём по кругу, на каждый шаг — день недели хором; на «laupäev» и «pühapäev» прыгаем и хлопаем.',
+      // owner 2026-11-28: the whole Sunday is one topic, wider
+      game2: '«Minu nädal»: на полу семь карточек дней; учитель говорит «Esmaspäeval ma ujun.» — дети встают на этот день и показывают действие; потом каждый о себе: «Laupäeval ma mängin.». В конце «Eile — täna — homme»: ребёнок встаёт на день («Täna on reede.»), сосед слева говорит «Eile oli neljapäev.», справа — «Homme on laupäev.».',
       read: ['E  T  K  N  R  L  P', 'TÄ-NA   HOM-ME   EI-LE'], gaps: ['Täna on [pühapäev].', 'Pärast esmaspäeva tuleb [teisipäev].', 'Nädala viimane päev on [pühapäev].'],
       trace: [['E  T  K  N  R  L  P', 2], ['täna', 3]],
       task: { type: 'counting', items: [['📅', 7], ['☀️', 2], ['🌙', 5]] },
-      color: ['sun', ['kollane']],
+      color: ['sun', ['kollane']], orderCount: 2,
+      draw: ['Joonista oma nädal.', 'Joonista, mida sa teed laupäeval ja pühapäeval. Näita sõbrale ja ütle: „Laupäeval ma …”'],
       home: 'Каждое утро спрашивать «Mis päev täna on?» и отмечать день в календаре.',
     },
     {
@@ -117,6 +143,9 @@ export const PROGRAM_67 = {
       phrases: ['Talvel sajab lund.', 'Suvel on soe.', 'Sügisel sajab vihma.', 'Kevadel õitsevad lilled.'],
       chant: ['Talvel lumi, kevadel lill,', 'suvel päike, sügisel vihm.', 'Neli aega aastas on —', 'kõik on ilusad nii!'],
       game: '«Что надеть?»: учитель называет время года, дети выбирают карточки одежды: «Talvel ma panen mütsi pähe».',
+      move: '«Ilm»: päike — тянемся вверх, vihm — стучим пальцами по коленям, lumi — кружимся, tuul — качаемся; учитель называет время года и погоду.',
+      // owner 2026-11-28: the whole Sunday is one topic, wider
+      game2: '«Neli nurka»: в углах класса картинки talv, kevad, suvi, sügis; учитель говорит фразу («Sajab lund.», «On soe.», «Õitsevad lilled.», «Sajab vihma.») — дети бегут в нужный угол и хором говорят «Talvel sajab lund.». Потом каждый называет любимое время года: «Mulle meeldib suvi. Suvel on soe.».',
       read: ['TALV   KEVAD   SUVI   SÜGIS', 'LU-MI   VIHM   SOE'], gaps: ['Talvel sajab [lund].', 'Suvel on [soe].', 'Sügisel sajab [vihma].', 'Kevadel õitsevad [lilled].'],
       trace: [['talv', 3], ['suvi', 3], ['lumi', 3]],
       task: { type: 'letterhunt', target: 'S', grid: 'S A s U V\nI S T s L\ns U S E I\nT s V S A' },
@@ -131,6 +160,9 @@ export const PROGRAM_67 = {
       story: 'Jänes leidis aiast suure porgandi. Ta tõmbas ja tõmbas, aga porgand ei tulnud välja. Jänes kutsus karu. Karu tõmbas jänest, jänes tõmbas porgandit. Porgand ei tulnud ikka välja. Siis tuli väike hiir. Hiir tõmbas karu, karu tõmbas jänest, jänes tõmbas porgandit — ja porgand tuli välja! Kõik sõid koos porgandit ja olid rõõmsad.',
       chant: ['Tõmba, tõmba, jänes, tõmba,', 'porgand on nii suur!', 'Karu, hiir ja jänes koos —', 'nüüd on porgand väljas, hurraa!'],
       game: 'Инсценировка сказки: дети — заяц, медведь, мышь — тянут «морковку» (шарф) и говорят свои реплики.',
+      move: '«Tõmbame porgandit»: встаём цепочкой, держимся за плечи и тянем — «Tõmba, tõmba!»; на «Hopsti!» все приседаем: морковка вытащена.',
+      // owner 2026-11-28: the whole Sunday is one topic, wider
+      game2: '«Pane pildid ritta»: картинки сказки (jänes, porgand, karu, hiir) перемешаны; дети раскладывают их по порядку и говорят к каждой фразу: «Jänes tõmbab. Karu aitab. Hiir aitab.». Потом «Suur või väike?»: сравниваем героев — «Karu on suur. Hiir on väike.» — и придумываем, кто ещё пришёл помогать: «Tuli kass.».',
       read: ['JÄ-NES   POR-GAND   KA-RU   HIIR', 'Jänes tõmbab.', 'Porgand on suur.'], gaps: ['[J]änes leidis porgandi.', 'Porgand oli [suur].', 'Väike [hiir] aitas.'],
       trace: [['jänes', 3], ['hiir', 3]],
       task: { type: 'counting', items: [['🥕', 1], ['🐰', 1], ['🐻', 1], ['🐭', 1]] },
@@ -144,6 +176,9 @@ export const PROGRAM_67 = {
       phrases: ['Pildil on maja.', 'Maja on punane.', 'Puu on suur.', 'Koer on väike.'],
       chant: ['Pildil on maja ja puu,', 'päike paistab, koer teeb auh.', 'Lill on väike, maja suur —', 'nii ma pilti kirjeldan!'],
       game: '«Рисуем по описанию»: учитель описывает картинку («Pildil on suur maja ja väike koer»), дети рисуют; потом ребёнок описывает, а учитель рисует.',
+      move: '«Suur ja väike»: «suur» — встаём на носочки и тянем руки, «väike» — приседаем; учитель называет «suur maja», «väike koer», «suur puu» — дети показывают и повторяют.',
+      // owner 2026-11-28: the whole Sunday is one topic, wider
+      game2: '«Leia erinevus»: две похожие картинки (или два детских рисунка); дети по очереди говорят, чем они отличаются: «Siin on maja punane, seal on maja kollane.», «Siin on koer, seal ei ole.». Потом «Minu pilt»: каждый показывает свой рисунок из первой игры и описывает тремя фразами — что на картинке, какого цвета, большое или маленькое.',
       read: ['PIL-DIL ON MA-JA.', 'MA-JA ON PU-NA-NE.', 'PUU ON SUUR.'], gaps: ['Pildil on [maja].', 'Maja on [punane].', 'Puu on [suur].', 'Koer on [väike].'],
       trace: [['Pildil on maja.', 1], ['Puu on suur.', 1]],
       task: { type: 'counting', items: [['🏠', 1], ['🌳', 2], ['🌼', 4], ['🐕', 1]] },
@@ -157,6 +192,9 @@ export const PROGRAM_67 = {
       phrases: ['See on minu raamat.', 'Mina olen …', 'Minu pere on …', 'Mulle meeldib …'],
       chant: ['Ma oskan lugeda ja kirjutada,', 'ma oskan rääkida ka.', 'Minu esimene raamat —', 'loen selle teile ette ma!'],
       game: 'Презентация книжек: каждый ребёнок читает свою книжку родителям, родители задают один вопрос по-эстонски.',
+      move: '«Meie lemmikud»: дети сами выбирают 2–3 стишка-разминки курса; родители повторяют движения за детьми.',
+      // owner 2026-11-28: the whole Sunday is one topic, wider
+      game2: '«Raamatupood»: готовые книжки лежат на «прилавке»; автор показывает свою: «See on minu raamat. Raamatus on minu pere.», гость выбирает и говорит «Mulle meeldib see raamat.». Потом «Autogramm»: каждый пишет своё имя на последней странице и читает вслух одну фразу из книжки друга.',
       read: ['MINA OLEN …', 'MINU PERE ON …', 'MULLE MEELDIB …'], gaps: ['Mina [olen] Mia.', 'Minu pere on [suur].', 'Mulle [meeldib] koer.'],
       trace: [['Minu raamat', 2], ['Mina olen', 2]],
       task: { type: 'counting', items: [['📖', 1], ['⭐', 5], ['❤️', 3]] },

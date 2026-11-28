@@ -133,9 +133,9 @@ export default function DashboardPage({
   now = () => new Date(),
 }) {
   const { user } = useAuth();
-  const state = useAsyncData(() => loadDashboardData(user, repositories, now), [repositories, user]);
+  const state = useAsyncData(() => loadDashboardData(user, repositories, now), [repositories, user], { cacheKey: `dashboard:${user?.uid || ''}:${(user?.roles || []).join(',')}` });
 
-  if (state.loading) return <DashboardSkeleton roles={user?.roles} />;
+  if (state.loading && !state.data) return <DashboardSkeleton roles={user?.roles} />;
   if (state.error) return <ErrorState message={state.error.message} onRetry={state.reload} />;
   return <CalmDashboard data={state.data} user={user} repositories={repositories} now={now} />;
 }

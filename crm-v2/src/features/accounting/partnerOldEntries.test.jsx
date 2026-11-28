@@ -39,7 +39,7 @@ const KIRSI = { type: 'supplier', id: kirsi.id, name: 'Kirsi Residents' };
 const pickByClick = (target, typed, name) => {
   fireEvent.mouseDown(target);
   fireEvent.change(screen.getByLabelText('Partner (muuda)'), { target: { value: typed } });
-  fireEvent.mouseDown(within(screen.getByRole('listbox', { name: 'Sobivad tarnijad' })).getByRole('option', { name: new RegExp(name) }));
+  fireEvent.mouseDown(within(screen.getByRole('listbox', { name: 'Sobivad partnerid' })).getByRole('option', { name: new RegExp(name) }));
 };
 
 describe('partner on old entries (the accountant 2026-11-19)', () => {
