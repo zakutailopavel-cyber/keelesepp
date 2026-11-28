@@ -1,3 +1,13 @@
+## 2026-11-28 — Lehed mäletavad eelmist vaadet; laadimisel lehe karkass, mitte spinner (agent/instant-pages)
+
+- Main kontrollitud: 0ea507f (2026-11-28). Haru `agent/instant-pages`, draft-PR, **virnas #1393 peal** (mõlemad muudavad `useAsyncData.js`). Deploy'd ega production'i kasutust pole. Omanik kiitis maketi heaks 2026-11-28 („Все три”, muudatus 1).
+- Eesmärk: live-saidil avanes Kalender ~3 s ja Kodutööd kauem tühja lehe ja spinneriga — igal külastusel.
+- Tehtud: (1) `hooks/useAsyncData.js` — valikuline `{ cacheKey }`: viimati laaditud andmed jäävad mällu (ainult selle brauserikaardi mälu, mitte kettale); järgmisel külastusel on leht kohe ees (`stale: true`), värske laadimine asendab andmed. Ebaõnnestunud laadimine unustab mäletatu. `clearAsyncDataCache()` — `app/AuthContext.jsx` tühjendab konto või eelvaate vahetusel, `test/setup.js` iga testi järel. (2) uus `PageSkeleton` (`components/ui/Skeleton.jsx`) — esimesel laadimisel lehe karkass. (3) Kasutusel: Kalender, Kodutööd, Õppevara, Töölaud (Töölaud ja Õppevara näitasid varem ka igal uuesti laadimisel laadimisvaadet — nüüd ainult esimesel). Kalendris `stale` ajal olemasolev märk „Uuendan andmeid…” (`.page-refreshing`).
+- Failid: `crm-v2/src/hooks/useAsyncData.js` (+ test), `components/ui/Skeleton.jsx`, `components/ui/index.js`, `app/AuthContext.jsx`, `test/setup.js`, `features/calendar/CalendarPage.jsx`, `features/homework/HomeworkPage.jsx`, `features/library/LibraryPage.jsx`, `features/dashboard/DashboardPage.jsx`.
+- Kontrollid: `npx eslint src --quiet` puhas; `npx vitest run` → 5709 läbi, 1 kukkus (`LiveRoom.typing.test.jsx`, 2,2 s test täiskoormusel; eraldi käivitades 3 korda 8/8 — ei puuduta seda muudatust). Live-andmetega EI proovitud.
+- Riskid: (1) kuni värske laadimine vastab, on ees eelmise külastuse andmed (teise inimese vahepealne muudatus ilmub sekundi-paari pärast). (2) Mälu: kalendri andmed (~kõik tunnid) jäävad kaardi mällu kuni väljalogimiseni. (3) Esimene avamine pärast saidi laadimist on sama aeglane kui enne — kiirem on ainult tagasitulek. Õpilased, Finantsid: oma laadijad, puutumata.
+- Järgmine samm: omaniku läbivaatus → #1393 ja see PR ühendada järjest → release.
+
 ## 2026-11-28 — Kalender: paneelist märkimine ei oota laadimist; üks laadimine pärast märkimiste rida (agent/calendar-panel-mark)
 
 - Main kontrollitud: 0ea507f (2026-11-28, #1390). Haru `agent/calendar-panel-mark`, draft-PR. Deploy'd ega production'i kasutust pole. UI välimus ei muutu.
