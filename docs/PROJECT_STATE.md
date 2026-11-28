@@ -1,3 +1,12 @@
+## 2026-11-28 — Kalendri päis ühes reas; grupitunnis „Kõik olid kohal” (agent/calendar-header-group-all)
+
+- Main kontrollitud: 0ea507f (2026-11-28). Haru `agent/calendar-header-group-all`, draft-PR, **virnas #1394 peal** (mis on #1393 peal) — kõik kolm muudavad `CalendarPage.jsx`. Deploy'd ega production'i kasutust pole. Omanik kiitis maketi heaks 2026-11-28 („Все три”, muudatused 2 ja 3).
+- Tehtud: (1) päises jäävad otsing, õpetaja filter, „Märkimata tunnid”, Google'i nupp, „Lisa tund”; „Värvid”, „Kabinetid”, „Planeerija”, „Sobivad ajad”, „Õpetaja ajad” on nupu „Veel” taga (rida avaneb päise all; sisse lülitatud tööriist hoiab rea nähtaval); märkide ja tunniliikide selgitus on nupu „Selgitus” taga. Mõlemad valikud jäävad seadmes meelde (`localStorage` `cal2.moreTools`, `cal2.legend`). Midagi ei eemaldatud. (2) grupitunni paneelis nupp „Kõik olid kohal”: iga märkimata liige saab „Kohal” (järjest, sama `groups.setAttendance`), juba tehtud märked jäävad, lõpus üks laadimine; nupp on nähtav, kui liikmeid on ≥ 2 ja mõni on märkimata. Vea korral teade „n / m märgitud”.
+- Failid: `crm-v2/src/features/calendar/CalendarPage.jsx`, `calendarV2.css`, `CalendarPage.test.jsx` (6 vana testi avavad nüüd „Veel” / „Selgitus”; 2 uut), `test/setup.js` (testide vahel `cal2.*` võtmed puhtaks).
+- Kontrollid: `npx eslint src --quiet` puhas; `npx vitest run` → 652 faili, 5712 testi läbi (12 vahele jäetud); `npm run build` läbi. Brauseris proovitud kohaliku eelvaatega väljamõeldud andmetel (päis, „Veel”, „Selgitus”, grupi nupp: 3 märgitud, „Puudub” jäi) — päris andmetega ja telefonis EI proovitud.
+- Riskid: õpetajad peavad harjumuspärased nupud esimesel korral „Veel” alt leidma. „Kõik olid kohal” teeb n järjestikust kirjutust; katkemisel jääb osa märgitud (teade ütleb mitu).
+- Järgmine samm: omaniku läbivaatus → #1393 → #1394 → see PR järjest ühendada → release → telefonis proov.
+
 ## 2026-11-28 — Lehed mäletavad eelmist vaadet; laadimisel lehe karkass, mitte spinner (agent/instant-pages)
 
 - Main kontrollitud: 0ea507f (2026-11-28). Haru `agent/instant-pages`, draft-PR, **virnas #1393 peal** (mõlemad muudavad `useAsyncData.js`). Deploy'd ega production'i kasutust pole. Omanik kiitis maketi heaks 2026-11-28 („Все три”, muudatus 1).
