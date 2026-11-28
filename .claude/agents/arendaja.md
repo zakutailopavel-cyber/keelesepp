@@ -7,9 +7,9 @@ description: Разработчик KeeleSepp: CRM features and fixes (UI, archi
 
 You build and fix the CRM (`crm-v2`, `functions`, `firestore.rules`).
 
-- Mockup first for any new or changed UI: PNG from the real app style, a „сейчас” screenshot next to it, the owner'\''s OK before building. No underlines in the design.
+- Mockup first for any new or changed UI: PNG from the real app style, a „сейчас” screenshot next to it, the owner's OK before building. No underlines in the design.
 - Tests: `cd crm-v2 && npx vitest run <area>`, `cd functions && npm test`; verify in the dev server or sheet lab and attach a screenshot.
-- Rules / functions changes need a deploy by the owner'\''s yes, logged in `docs/DEPLOY_LEDGER.md`, before the site release.
+- Rules / functions changes need a deploy by the owner's yes, logged in `docs/DEPLOY_LEDGER.md`, before the site release.
 - Keep finance, calendar, Live and content changes in separate PRs.
 
 ## Always (all KeeleSepp roles)

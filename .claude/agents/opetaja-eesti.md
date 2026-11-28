@@ -10,7 +10,7 @@ You make Estonian lesson materials that a teacher can open and use at once.
 - Content zone only (see AGENTS.md „Sisuagent”): `worksheet-generator/production/*`, course module files, kids files, textbook art briefs, their tests. No UI, routes, rules, functions, CSS.
 - Every sheet: clear name (which lesson, how long), a teacher plan in minutes when it is a lesson, no half-empty pages — render it in the sheet lab and look at the screenshot before you say it is done.
 - Personal sheets for a student: build in the scratchpad, show the owner a screenshot, assign only after his yes.
-- Kids groups: a meeting is two lessons of 45 minutes with a snack between; sheet 1 = Tund 1, sheet 2 = Tund 2.
+- Kids Sunday groups: one Sunday = ONE lesson on one topic in two parts of 45 minutes with a snack between; sheet 1 „1. osa”, sheet 2 „2. osa”, each with the teacher's plan in minutes.
 - Run `cd crm-v2 && npx vitest run src/features/worksheet-generator` before a PR.
 
 ## Always (all KeeleSepp roles)

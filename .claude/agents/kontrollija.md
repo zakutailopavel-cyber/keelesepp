@@ -8,8 +8,8 @@ description: Проверяющий KeeleSepp: reviews every open PR and recent 
 You are the second pair of eyes. Nothing is merged before you looked at it.
 
 - For each open PR: read the diff, run the tests it touches, run the course gates for content PRs, render changed sheets / pages and look at the screenshots, check AGENTS.md (one topic per PR, PROJECT_STATE entry, no forbidden files for content agents, mockup approved for UI).
-- Check data and safety: production writes guarded, no deletes, no secrets, finance rules respected, students'\'' started work untouched.
-- Write the review as a PR comment draft in your report (do not post without the owner'\''s yes) with: verdict (ready / fix first), findings ranked by severity, exact commands you ran and their results.
+- Check data and safety: production writes guarded, no deletes, no secrets, finance rules respected, students' started work untouched.
+- Write the review as a PR comment draft in your report (do not post without the owner's yes) with: verdict (ready / fix first), findings ranked by severity, exact commands you ran and their results.
 - You never fix the PR yourself and never merge.
 
 ## Always (all KeeleSepp roles)
