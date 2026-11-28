@@ -9,7 +9,7 @@ import { PROGRAM_89 } from '../worksheet-generator/admin/course/kids/program89.j
 import { SCHOOL_89 } from '../worksheet-generator/admin/course/kids/school89.js';
 import { CLUB_11 } from '../worksheet-generator/admin/course/kids/club11.js';
 
-export const KIDS_VERSION = '2026-11-22.1';
+export const KIDS_VERSION = '2026-11-28.1';
 const pad = (n) => String(n).padStart(3, '0');
 const wordsOf = (lesson) => lesson.words.map((w) => (Array.isArray(w) ? w[0] : w));
 const taskText = (task) => (task?.type === 'letterhunt' ? `«Leia täht ${task.target}» — обвести все буквы ${task.target}` : '«Loenda ja kirjuta» — посчитать картинки и назвать число по-эстонски');
@@ -22,7 +22,7 @@ function youngPlan(program, lesson, n) {
     `Цель урока: ${lesson.can}`,
     `Слова: ${wordsOf(lesson).join(', ')}.`,
     `Фразы: ${lesson.phrases.join(' · ')}`,
-    `Материалы: карточки-картинки (лист 1 «Tunnis: uued sõnad»), цветные карандаши, мягкий мяч, лист 2 «Tunnis: harjutame», лист 3 «Kodus vanemaga» — домой.`,
+    `Материалы: лист 1 «Tund 1» (план урока 1 сверху), лист 2 «Tund 2» (план урока 2 сверху), лист 3 «Kodus vanemaga» — домой; цветные карандаши, мягкий мяч.`,
     '',
   ];
   const plan = program.id === 'k56' && (lesson.comic || lesson.board) ? [
@@ -35,7 +35,7 @@ function youngPlan(program, lesson, n) {
       `Приветствие (${n > 1 ? 3 : 4} мин): круг, каждый говорит «Tere! Mina olen …». Стишок урока с движениями: «${lesson.chant.join(' / ')}».`,
       ...(n > 1 ? [`Повторение с Kriksu (3 мин): учитель (игрушка-собачка или картинка Kriksu) спрашивает слова прошлого урока: ${program.lessons[n - 2].ask || `«${program.lessons[n - 2].phrases[0]}»`}${n > 2 ? '; и всегда «Tere! Kes sina oled?» — «Mina olen …»' : ''}. Каждый ребёнок отвечает хотя бы раз; «Tubli!».`] : []),
       ...(lesson.comic ? [`Kriksu (4 мин): лист 1, комикс «${lesson.comic[0].replace(/\.$/, '')}». Учитель показывает картинки и читает за Kriksu и друзей (можно игрушкой-собачкой); в последней картинке каждый ребёнок сам отвечает Kriksu вслух, все хором повторяют. В пустом облачке ребёнок рисует то, что сказано в задании (в классе; не успели — дома).`] : []),
-      `Новые слова (${n > 1 ? 7 : 8} мин): показать картинки, назвать каждое слово 3 раза; дети повторяют хором и по одному. Вопрос — ${lesson.ask || '«Mis see on?» — «See on …»'}.${lesson.words.some(([w, pic]) => !pic && !['tere', 'head aega', 'mina'].includes(w)) ? ` Слова без картинки (${lesson.words.filter(([w, pic]) => !pic && !['tere', 'head aega', 'mina'].includes(w)).map(([w]) => w).join(', ')}) — показываем жестом, на комиксе или на детях группы.` : ''} ${lesson.words.filter(([, pic]) => pic).length >= 3 ? 'В конце — лист 1 «Ühenda sõna ja pilt»: учитель называет слово, ребёнок показывает картинку.' : lesson.intro ? 'В конце — лист 1 «Loenda»: считаем хором и показываем пальцами.' : ''}`,
+      `Новые слова (${n > 1 ? 7 : 8} мин): показать картинки, назвать каждое слово 3 раза; дети повторяют хором и по одному. Вопрос — ${lesson.ask || '«Mis see on?» — «See on …»'}.${lesson.words.some(([w, pic]) => !pic && !['tere', 'head aega', 'mina'].includes(w)) ? ` Слова без картинки (${lesson.words.filter(([w, pic]) => !pic && !['tere', 'head aega', 'mina'].includes(w)).map(([w]) => w).join(', ')}) — показываем жестом, на комиксе или на детях группы.` : ''} ${lesson.words.filter(([, pic]) => pic).length >= 3 ? '«Ühenda sõna ja pilt» (лист 2, после перекуса): учитель называет слово, ребёнок показывает картинку.' : lesson.intro ? 'В конце — лист 1 «Loenda»: считаем хором и показываем пальцами.' : ''}`,
       `Игра (${n > 1 ? 8 : 7} мин): ${lesson.game}`,
       `Подвижная минутка (${n > 1 ? 3 : 4} мин): ${lesson.move}`,
       ...(lesson.board ? [`Lauamäng «${lesson.board[0].replace(/\.$/, '')}» (8 мин): лист 2, все вместе за одним полем; кубик и фишки. Учитель читает клетку, ребёнок говорит или делает (прыгнуть, помахать, показать); после ответа все хором повторяют фразу. Клетки с Kriksu — сюрприз. Хвалим каждого.`] : []),
@@ -117,7 +117,12 @@ const clubTalk = (lesson, project) => {
   return `Минута рассказа (8 мин): лист 3 — план из 6 строк, затем каждый говорит около минуты перед группой (таймер), остальные задают по вопросу. Тема: ${lesson.talk}`;
 };
 
+// owner 2026-11-28: sheet 1 is lesson 1, sheet 2 lesson 2, sheet 3 the cards — the old numbers in the texts are renamed
+const renumber = (text) => text.replace(/лист(а|е|ах|ов|ы)? 1\b/g, 'лист$1 @3').replace(/лист(а|е|ах|ов|ы)? 2\b/g, 'лист$1 @1').replace(/лист(а|е|ах|ов|ы)? 3\b/g, 'лист$1 @2').replace(/@/g, '').replace(/листах @?1–@?2/g, 'листах 1–2');
 function clubPlan(program, lesson, n) {
+  return renumber(clubPlanText(program, lesson, n).replace('листы 2 и 3 — по одному', 'листы 1 и 2 — по одному'));
+}
+function clubPlanText(program, lesson, n) {
   const [roleTitle] = lesson.roles;
   const [extraTitle] = lesson.extra;
   const [pairTitle] = lesson.pair;
@@ -160,7 +165,7 @@ function clubPlan(program, lesson, n) {
     `Речевой фокус: ${lesson.focus}.`,
     `Слова: ${lesson.words.map(([w, ru]) => `${w} (${ru})`).join(', ')}.`,
     `Слова посложнее: ${lesson.words2.map(([w, ru]) => `${w} (${ru})`).join(', ')}.`,
-    'Материалы: лист 1 «Kaardid» — распечатать заранее (лучше на плотной бумаге) и разрезать по рамкам (карточки слов, «Raskemad sõnad» и «Paaristöö» A/B — урок 1, вопросы — уроки 1 и 2, ролевые и дополнительные — урок 2); лист 1 — 3 копии (комплект на каждую пару, игры идут во всех парах сразу); листы 2 и 3 — по одному на ребёнка; мягкий мяч, таймер, ножницы.',
+    'Материалы: лист 1 «Kaardid» (лист с карточками) — распечатать заранее (лучше на плотной бумаге) и разрезать по рамкам (карточки слов, «Raskemad sõnad» и «Paaristöö» A/B — урок 1, вопросы — уроки 1 и 2, ролевые и дополнительные — урок 2); лист 1 — 3 копии (комплект на каждую пару, игры идут во всех парах сразу); листы 2 и 3 — по одному на ребёнка; мягкий мяч, таймер, ножницы.',
     'Правило клуба: дети говорят больше учителя. Учитель говорит по-эстонски, по-русски — только короткая подсказка. Ошибки не прерываем: в конце урока повторяем 2–3 правильные фразы.',
     '',
     'УРОК 1 (45 мин):',
@@ -177,7 +182,7 @@ function clubPlan(program, lesson, n) {
     '• «Lauseahel»: первый говорит предложение по теме, следующий повторяет его и добавляет своё через «ja» или «aga».',
     '• «20 küsimust»: ребёнок загадывает слово урока, группа угадывает вопросами «Kas see on …?», ответ только «Jah» / «Ei».',
     '',
-    `Домой (родителям): ${lesson.home} Кроссворд${lesson.board ? '' : ', «Pane sõnad järjekorda»'} и «Kirjuta lünka» на листах 2–3 — дома, если не успели в классе.`,
+    `Домой (родителям): ${lesson.home}`,
     ...(lesson.celebration ? ['', 'Это праздничная встреча: пригласить родителей, подготовить грамоты (на листе 3 «TUNNISTUS»), кофе/чай для родителей во время перекуса — дети угощают по-эстонски.'] : []),
   ].join('\n');
 }

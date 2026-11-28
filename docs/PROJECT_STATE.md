@@ -5,6 +5,13 @@
 - Checks: `cd crm-v2 && npx vitest run src/features/worksheet-generator` → 89 files passed, 1 skipped; 1850 tests passed, 12 skipped.
 - Known limit: found by sampling. There is still no automatic language check in CI (`tools/course-audit/language.py` is not wired in), so other slips can exist. Lessons already copied into a student's lesson or edited by hand in the CRM keep their old text.
 - Next step: owner review → merge → release; then wire the speller into CI.
+## 2026-11-28 — children's groups: sheet = lesson (Tund 1 / Tund 2), teacher's plan on the sheet (agent/kids-one-sheet-per-lesson)
+
+- Main checked: 0ea507f. Owner: „для детей слишком много листов, не понимают какой смотреть и учитель тоже … два урока по 45 минут”, and „свободное место опять” (half-empty pages).
+- `kids/sheets.js`: Eelkool / Kooliks valmis sheets are „1 Tund 1 · 45 min”, „2 Tund 2 · 45 min”, „3 Kodus vanemaga”; the club 10–12: „1 Tund 1 · 45 min”, „2 Tund 2 · 45 min”, „3 Kaardid · prindi enne tundi” (cards moved from sheet 1 to sheet 3). Every lesson sheet opens with `teacherPlan` („Õpetajale · план урока”, steps in minutes that add up to 45). Club: no free-layer openers on the lesson sheets, one word list, phrases + sentence frames in one frame, „Kirjuta lünka”, crossword and the separate „Räägi minut” block dropped (talk instruction joined to the plan); each lesson sheet is 2 filled pages (k11-003: 92/87, 85/83 %). Eelkool lesson 1 fits one page (plan | chant side by side), „Ühenda sõna ja pilt” moved to lesson 2.
+- `kidsCurriculum.js` (`KIDS_VERSION 2026-11-28.1`): the CRM plan text follows the new sheet numbers (`renumber`).
+- Tests: kids.test.js club contract rewritten; `npx vitest run src/features/worksheet-generator src/features/curriculum src/features/library` → all pass.
+- Production: only after the owner's OK on screenshots, republish k11-003 and k56-002 (next versions, old ones kept); other lessons change when republished.
 ## 2026-11-28 — two oral pair exam lessons in Õppevara (production data, owner's yes)
 
 - Main checked: dc762dd. Data only, no code. Owner: „да, положи устные уроки в Õppevara”.

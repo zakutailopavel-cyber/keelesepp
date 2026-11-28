@@ -86,35 +86,33 @@ describe('children’s courses 5–6, 6–7, 8–9 and the speaking club 10–12
     })));
   });
 
-  it('speaking club 10–12: cards to print, lesson 1, lesson 2 (owner 2026-11-15)', () => {
+  it('speaking club 10–12: sheet 1 = lesson 1, sheet 2 = lesson 2, sheet 3 = cards (owner 2026-11-28)', () => {
     const mod = KIDS_MODULES.find((m) => m.MODULE.id === 'k11-module-01');
     Object.entries(moduleSheets(mod)).forEach(([lessonId, { discover, practice, transfer }]) => {
-      expect(discover.meta.displayLabel).toBe('1 Kaardid');
+      expect([discover, practice, transfer].map((d) => d.meta.displayLabel)).toEqual(['1 Tund 1 · 45 min', '2 Tund 2 · 45 min', '3 Kaardid · prindi enne tundi']);
       const types = (doc) => doc.blocks.map((b) => b.type);
-      expect(types(discover), lessonId).toEqual(expect.arrayContaining(['profiles', 'rolecards']));
-      const words = discover.blocks.find((b) => b.id.endsWith('_d_words'));
-      expect(words.data.people.length + (discover.blocks.find((b) => b.id.endsWith('_d_more'))?.data.people.length || 0), lessonId).toBe(12);
-      expect(words.data.people.filter((p) => p.img?.src).length, `${lessonId} pictures`).toBeGreaterThanOrEqual(6);
-      expect(discover.blocks.find((b) => b.id.endsWith('_d_questions')).data.people.length, lessonId).toBe(8);
-      expect(types(practice), lessonId).toEqual(expect.arrayContaining(['vocab', 'dialogue', 'gaps', 'table']));
-      // teacher 2026-11-16: harder words, sentence frames and an information-gap pair task (cards on sheet 1, answers on sheet 2)
-      expect(discover.blocks.find((b) => b.id.endsWith('_d_hard')).data.people.length, lessonId).toBe(8);
-      expect(discover.blocks.some((b) => b.id.endsWith('_d_pair') && b.type === 'rolecards'), lessonId).toBe(true);
-      expect(practice.blocks.some((b) => b.id.endsWith('_p_frames')), lessonId).toBe(true);
-      expect(practice.blocks.some((b) => b.id.endsWith('_p_pair')), lessonId).toBe(true);
-      const hard = discover.blocks.find((b) => b.id.endsWith('_d_hard')).data.people.map((p) => p.name);
-      const gapText = practice.blocks.find((b) => b.id.endsWith('_p_gaps')).data;
-      expect(hard.filter((w) => JSON.stringify(gapText).includes(w.slice(0, Math.max(3, w.length - 3)))).length, `${lessonId} harder words in the gaps`).toBeGreaterThanOrEqual(2);
-      // textbook openers on the free layer, inside the reserved first block (lesson → snack → lesson)
-      [discover, practice, transfer].forEach((doc) => {
-        expect(doc.blocks[0].minHeightMm, lessonId).toBeGreaterThan(60);
-        expect(doc.free.length, lessonId).toBeGreaterThanOrEqual(5);
-        expect(doc.free.every((it) => it.page === 0 && it.y >= 75 && it.y + (it.h || 0) <= 102 + doc.blocks[0].minHeightMm + 2), lessonId).toBe(true);
+      // each lesson sheet opens with the teacher's plan, and its minutes add up to 45
+      [discover, practice].forEach((doc) => {
+        const plan = doc.blocks[0];
+        expect(plan.type, lessonId).toBe('notice');
+        const minutes = JSON.stringify(plan.data).match(/— (\d+) мин/g).map((m) => Number(m.match(/\d+/)[0]));
+        expect(minutes.reduce((a, b) => a + b, 0), lessonId).toBe(45);
       });
-      expect(transfer.blocks[1].type, lessonId).toBe('phrasebank'); // the snack between the lessons opens sheet 3
-      expect(types(transfer), lessonId).toEqual(expect.arrayContaining(['crossword', 'planning', 'speaking', 'selfcheck']));
-      // the word order, or the board game (owner 2026-11-21: game sheets) in its place
-      expect(types(transfer).some((t) => t === 'wordorder' || t === 'boardgame'), lessonId).toBe(true);
+      // the cards to cut: questions, word cards (12 words), harder words, pair cards and role cards
+      expect(types(transfer), lessonId).toEqual(expect.arrayContaining(['profiles', 'rolecards']));
+      const words = transfer.blocks.find((b) => b.id.endsWith('_d_words'));
+      expect(words.data.people.length + (transfer.blocks.find((b) => b.id.endsWith('_d_more'))?.data.people.length || 0), lessonId).toBe(12);
+      expect(words.data.people.filter((p) => p.img?.src).length, `${lessonId} pictures`).toBeGreaterThanOrEqual(6);
+      expect(transfer.blocks.find((b) => b.id.endsWith('_d_questions')).data.people.length, lessonId).toBe(8);
+      expect(transfer.blocks.find((b) => b.id.endsWith('_d_hard')).data.people.length, lessonId).toBe(8);
+      expect(transfer.blocks.some((b) => b.id.endsWith('_d_pair') && b.type === 'rolecards'), lessonId).toBe(true);
+      // lesson 1: words, phrases with the sentence frames, pair work, dialogue
+      expect(types(discover), lessonId).toEqual(expect.arrayContaining(['vocab', 'notice', 'table', 'dialogue']));
+      expect(JSON.stringify(discover.blocks.find((b) => b.id.endsWith('_p_focus')).data), lessonId).toContain('Lauseehitaja');
+      // lesson 2: the snack, „Leia keegi”, the minute talk, „Ma oskan”
+      expect(practice.blocks[1].type, lessonId).toBe('phrasebank');
+      expect(types(practice), lessonId).toEqual(expect.arrayContaining(['table', 'planning', 'selfcheck']));
+      [discover, practice, transfer].forEach((doc) => expect(doc.free || [], lessonId).toEqual([]));
     });
   });
 });

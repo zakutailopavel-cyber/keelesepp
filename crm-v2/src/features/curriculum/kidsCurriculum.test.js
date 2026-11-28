@@ -37,12 +37,12 @@ describe('children’s courses in Õppevara', () => {
 
 describe('speaking club variety (owner 2026-11-21: „давай разбавим”)', () => {
   const club = kidsCurriculumRecords().filter((r) => r.id.startsWith('k11-'));
-  it('every meeting has two movement breaks, a „Leia keegi” format, no stickers and the crossword at home', () => {
+  it('every meeting has two movement breaks, a „Leia keegi” format, no stickers; sheets 1–2 are the lessons, 3 the cards', () => {
     for (const r of club) {
       expect(r.description.match(/Разминка-движение \(3 мин\)/g)?.length, r.id).toBe(2);
       expect(r.description, r.id).toMatch(/— сегодня (подписи|бинго|репортёр|наперегонки)/);
       expect(r.description, r.id).not.toMatch(/наклейк|Паспорт клуба/); // owner 2026-11-22: no stickers for 9–11
-      expect(r.description, r.id).toMatch(/Кроссворд.* дома/);
+      expect(r.description, r.id).toMatch(/лист 3 «Kaardid»/);
     }
   });
   it('neighbouring meetings differ: other breaks, other „Leia keegi” format, other start of lesson 1', () => {
