@@ -28,7 +28,7 @@ export const MODULE_3 = {
       ],
       frames: ['Minu lemmikaine on …, sest see on huvitav.', 'Minu jaoks on … raske, aga … on lihtne.', 'Kõigepealt on mul …, siis …', 'Ma unustasin koju …, aga mul on …'],
       questions: ['Mis kell sinu kool algab?', 'Mis on sinu lemmikaine? Miks?', 'Mis aine on sinu jaoks kõige raskem?', 'Mida sa vahetunnis teed?', 'Mida sa koolis lõunaks sööd?', 'Mitu tundi sul täna oli?', 'Miks on vaja koolis käia?', 'Kumb on parem: pikk vahetund või lühem koolipäev? Miks?'],
-      find: ['armastab matemaatikat', 'sõidab kooli bussiga', 'käib kooli jala', 'mängib vahetunnis palli', 'õpib koolis inglise keelt', 'kannab sinist seljakotti', 'sööb koolis iga päev lõunat', 'armastab kehalist kasvatust'],
+      find: ['armastab matemaatikat', 'sõidab kooli bussiga', 'käib koolis jala', 'mängib vahetunnis palli', 'õpib koolis inglise keelt', 'kannab sinist seljakotti', 'sööb koolis iga päev lõunat', 'armastab kehalist kasvatust'],
       roles: ['Unustasin pinali koju!', 'Tund algab kohe. Ühel õpilasel ei ole pinalit.', [
         'Sa unustasid pinali koju. Sul on vaja pliiatsit, kustutuskummi ja joonlauda. Küsi klassikaaslaselt. Ütle, mis värvi pliiatsit sa tahad. Ütle aitäh.',
         ['Vabandust, kas sul on pliiats?', 'Kas sul on ka kustutuskumm?', 'Ma tahan sinist pliiatsit.', 'Ma annan pärast tagasi. Aitäh!'],

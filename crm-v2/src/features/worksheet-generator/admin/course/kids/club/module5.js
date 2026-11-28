@@ -52,7 +52,7 @@ export const MODULE_5 = {
         ['A', 'Kas sul on [palavik]?'], ['B', 'Jah, natuke.'],
         ['A', 'Puhka kodus ja joo palju [teed].'], ['B', 'Aitäh, doktor!'],
       ],
-      gaps: ['Mul on [köha], sest ma olin eile kaua õues.', 'Võta seda [ravimit] kolm korda päevas, ütles arst.', 'Pärast pikka treeningut olen ma alati väga [väsinud].', 'Meie meeskond sai eile [võistlusel] esimese koha.', 'Õun on [tervislik] suupiste, sest seal on vitamiine.'],
+      gaps: ['Mul on [köha], sest ma olin eile kaua õues.', 'Võta seda [ravimit] kolm korda päevas, ütles arst.', 'Pärast pikka treeningut olen ma alati väga [väsinud].', 'Meie meeskond sai eile [võistlusel] esimese koha.', 'Õun on [tervislik] suupiste, sest selles on vitamiine.'],
       bank: ['köha', 'ravimit', 'väsinud', 'võistlusel', 'tervislik', 'nohu'],
       order: ['Mis sul viga on?', 'Kas sul on palavik?', 'Ma ei lähe trenni, sest mul on köha.'],
       // the order of the cards on sheet 3 that fills its pages (measured in the sheet lab)
@@ -150,7 +150,7 @@ export const MODULE_5 = {
       ],
       frames: ['Ma tahaksin sõita …, sest seal on …', 'Kõigepealt me sõitsime …, siis …', 'Me ööbisime … ja hommikul läksime …', 'Eesti kõige ilusam vaatamisväärsus on …, sest …'],
       questions: ['Kus sa suvel käisid?', 'Mis on Eesti kõige ilusam koht?', 'Kas sa oled saarel käinud?', 'Millega sulle meeldib sõita?', 'Kuhu sa tahaksid sõita?', 'Mida sa võtad reisile kaasa?', 'Kas sulle meeldib rohkem sõita rongiga või autoga? Miks?', 'Mis Eesti linna sa soovitaksid külalisele ja miks?'],
-      find: ['on käinud Tartus', 'ujus suvel meres', 'on sõitnud lennukiga', 'on käinud Saaremaal', 'käis suvel maal', 'on käinud teises riigis', 'sõitis sel aastal rongiga', 'oskab nimetada viis Eesti linna'],
+      find: ['on käinud Tartus', 'ujus suvel meres', 'on sõitnud lennukiga', 'on käinud Saaremaal', 'käis suvel maal', 'on käinud teises riigis', 'sõitis sel aastal rongiga', 'oskab nimetada viit Eesti linna'],
       roles: ['Jaamas', 'Reisija on jaamas ja tahab sõita Tartusse. Ainult kassapidaja teab rongiaegu ja hindu.', [
         'Sa oled reisija. Sul on 12 eurot. Sa tahad olla Tartus enne kella 13, sest kell 13 ootab sind sõber AHHAA keskuse ees. Osta pilet. Küsi, mis kell rong läheb, kui palju pilet maksab ja millal rong Tartus on.',
         ['Tere! Üks pilet Tartusse, palun.', 'Mis kell rong läheb?', 'Kui palju see maksab?', 'Millal rong Tartus on?'],
@@ -174,7 +174,7 @@ export const MODULE_5 = {
         ['A', 'Millega te [sõitsite]?'], ['B', 'Autoga ja siis praamiga.'],
         ['A', 'Kuhu sa [tahaksid] veel sõita?'], ['B', 'Ma tahaksin sõita Tartusse, AHHAA keskusesse.'],
       ],
-      gaps: ['Suvel me sõitsime autoga ja siis [praamiga] Saaremaale.', 'Vaata [sõiduplaanist], mis kell viimane buss Tartusse läheb.', 'Me peame kiirustama, muidu me [hilineme] rongile.', 'Pärnus me mängisime terve päeva liivasel [rannas].', 'Me [ööbisime] kaks ööd vanaema juures maal.'],
+      gaps: ['Suvel me sõitsime autoga ja siis [praamiga] Saaremaale.', 'Vaata [sõiduplaanist], mis kell viimane buss Tartusse läheb.', 'Me peame kiirustama, muidu me [hilineme] rongile.', 'Pärnus me mängisime terve päeva liivases [rannas].', 'Me [ööbisime] kaks ööd vanaema juures maal.'],
       bank: ['praamiga', 'sõiduplaanist', 'hilineme', 'rannas', 'ööbisime', 'pakkisin'],
       order: ['Kuhu sa tahaksid sõita?', 'Mis kell rong läheb?', 'Ma ei saa tulla, sest rong hilineb.'],
       cross: [['поезд', 'rong'], ['билет', 'pilet'], ['море', 'meri'], ['паром', 'praam'], ['пляж', 'rand'], ['расписание', 'sõiduplaan']],
