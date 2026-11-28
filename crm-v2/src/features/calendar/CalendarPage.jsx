@@ -3,8 +3,9 @@ import { CalendarCheck, CalendarClock, CalendarRange, ChevronLeft, ChevronRight,
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext.jsx';
-import { Badge, Button, EmptyState, ErrorState, Input, LoadingState, Modal } from '../../components/ui/index.js';
+import { Badge, Button, EmptyState, ErrorState, Input, Modal, PageSkeleton } from '../../components/ui/index.js';
 import { useAsyncData } from '../../hooks/useAsyncData.js';
+import { useLaterReload } from '../../hooks/useLaterReload.js';
 import { isSameTeacher } from '../../utils/teachers.js';
 import { financeApi } from '../../services/firebase/financeApi.js';
 import { classroomsService } from '../../services/firebase/classrooms.js';
@@ -31,8 +32,9 @@ import { canQuickCompleteLesson, isPastLesson, tallinnClock } from './quickAtten
 import { scheduleOverlaps } from '../../services/firebase/schedule.js';
 import { ROLES } from '../../utils/roles.js';
 import { LESSON_MARKS, LESSON_STATE_LABELS, datesForView, filterCalendarEvents, withoutArchivedFuture, groupCalendarEvents, lessonState, occurrencesForDates, withCurrentStudentNames, withLessonSubjects, resolveOccurrenceRecord, shiftDate, startOfWeek, toIsoDate } from './calendarView.js';
-import { calendarTones, canMove, cleanPersonalColors, planDelete, planMove, planSubstitute, teacherTone, toClock, toMinutes } from './calendarGrid.js';
+import { calendarTones, canMove, cleanPersonalColors, excludeDateOps, planDelete, planMove, planSubstitute, teacherTone, toClock, toMinutes } from './calendarGrid.js';
 import CalendarColors from './CalendarColors.jsx';
+import { withMarkedLesson } from './markInPlace.js';
 import { buildTopicCatalog, suggestTopic, topicFields, topicLine } from './lessonTopic.js';
 import TimeGrid, { LessonKindsLegend } from './TimeGrid.jsx';
 import { unplannedStudents } from './unplannedStudents.js';
@@ -221,10 +223,11 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     groupRepository.list(teacherOnly ? { teacherUid: user.uid, teacherName: user.displayName, includeFormer: true } : {}),
     lessonRepository.listForCalendar(teacherOnly ? { teacherUid: user.uid } : {}),
     studentRepository.list({ status: 'archived', pageSize: 500, exhaustive: true, ...(teacherOnly ? { scopeTeacherUid: user.uid } : {}) }).then((result) => result.items || []).catch(() => []),
-  ]), [groupRepository, lessonRepository, scheduleRepository, studentRepository, teacherOnly, user.displayName, user.uid]);
+  ]), [groupRepository, lessonRepository, scheduleRepository, studentRepository, teacherOnly, user.displayName, user.uid], { cacheKey: `calendar:${user.uid}:${teacherOnly ? 'own' : 'all'}` });
   // a lesson marked or fixed in the side drawer over the calendar (a student's card → „Tunnid”): the calendar reads its
   // journal again in place — it stays on screen (see below), the week, filters and scroll are kept
   useEntityChanged('lesson', () => { state.reload(); });
+  const reloadLater = useLaterReload(state.reload);
   // the students' „Sobivad ajad” (studentAvailability): an administrator reads all, a teacher their own students' cards
   const scopedStudentIds = teacherOnly && state.data ? state.data[1].items.map((student) => student.id).join(',') : '';
   const studentTimesState = useAsyncData(async () => {
@@ -280,7 +283,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
   // the whole page turned into „Laen kalendrit…” after every „Kohal” click, so the click looked lost)
   if (!state.data) {
     if (state.error) return <ErrorState message={state.error.message} onRetry={state.reload} />;
-    return <LoadingState label="Laen kalendrit…" />;
+    return <PageSkeleton label="Laen kalendrit…" kpis={0} />;
   }
   const [scheduleEvents, students, groups, lessonRecords] = state.data;
   const studentMap = new Map(students.items.map((student) => [student.id, student]));
@@ -601,7 +604,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
       return created;
     }
     for (const op of ops) {
-      if (op.op === 'patch') await scheduleRepository.patch(op.id, op.fields);
+      if (op.op === 'patch') await (op.delta ? scheduleRepository.patch(op.id, op.fields, op.delta) : scheduleRepository.patch(op.id, op.fields));
       else if (op.op === 'create') created[op.key] = (await scheduleRepository.create(op.data)).id;
       else if (op.op === 'remove' && created[op.key]) await scheduleRepository.remove(created[op.key]);
       else if (op.op === 'delete') await scheduleRepository.remove(op.id);
@@ -684,6 +687,14 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     await state.reload();
   };
 
+  // a mark shows at once from the record just written (calendar/markInPlace.js); the full reload is not waited for
+  // and runs once, a moment after the last mark of a row — a load already on its way is older than the mark and is
+  // dropped. A mark without a record to show is reloaded straight away.
+  const showMark = (record, item) => {
+    if (!record?.id) { state.reload(); return; }
+    state.mutate((data) => withMarkedLesson(data, record, item), { dropPending: true });
+    reloadLater();
+  };
   // ── lesson panel actions ─────────────────────────────────────
   const markDone = async (details) => {
     if (!panelItem) return;
@@ -691,9 +702,11 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     try {
       // the same path as the side drawer's lesson panel (lessonActions.js): the mark, „kooli kulul” (Oleksiy
       // 2026-10-19), the homework
-      await markOccurrence({ lessonRepository, financeRepository, libraryRepository }, panelItem, user, details, studentMap.get(panelItem.studentId));
+      const item = panelItem;
+      const record = await markOccurrence({ lessonRepository, financeRepository, libraryRepository }, item, user, details, studentMap.get(item.studentId));
       setPanelKey('');
-      await state.reload();
+      // like the quick mark: shown at once from the saved record, the reload is not waited for
+      showMark(record, item);
       return true;
     } catch (error) {
       if (error.marked) await state.reload();
@@ -715,8 +728,8 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     setQuickCompleting(item.occurrenceId); setActionError('');
     try {
       const suggestion = catalog ? suggestTopic(catalog, { studentLevel: studentMap.get(item.studentId)?.level || '', history: historyOf(item.studentId), plan: studentMap.get(item.studentId)?.studyPlan }) : null;
-      await lessonRepository.completeFromSchedule(item, user, topicFields(suggestion));
-      await state.reload();
+      const record = await lessonRepository.completeFromSchedule(item, user, topicFields(suggestion));
+      showMark(record, item);
     } catch (error) { setActionError(error.message || 'Tunni arvestamine ebaõnnestus.'); } finally { setQuickCompleting(''); }
   };
   // the phone agenda's inline „Toimus ✓” / „Puudus ▾”: the same path as quickDone (completeFromSchedule with the
@@ -738,7 +751,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
         const unmark = async () => { await lessonRepository.removeMark(record, user, { scheduleRecurring: Boolean(item.recurring) }); await state.reload(); };
         setMarkUndo(toimusUndo({ item, label, unmark, cash, paidCents, offerCash: cashable }));
       }
-      await state.reload();
+      showMark(record, item);
     } catch (error) { setActionError(fixMarkError(error)); } finally { setInlineBusy(''); }
   };
   const substituteOccurrence = async (teacher) => {
@@ -761,9 +774,9 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     setPanelSaving(true); setPanelError('');
     try {
       if (item.recurring) {
-        const excluded = item.excludedDates || [];
-        await scheduleRepository.patch(item.id, { excludedDates: [...new Set([...excluded, item.occurrenceDate])] });
-        setUndo({ label: `${item.studentName} tühistatud ${item.occurrenceDate}`, plan: { undo: [{ op: 'patch', id: item.id, fields: { excludedDates: excluded } }] }, created: {}, item });
+        const exclude = excludeDateOps(item, item.occurrenceDate);
+        await scheduleRepository.patch(item.id, exclude.apply.fields, exclude.apply.delta);
+        setUndo({ label: `${item.studentName} tühistatud ${item.occurrenceDate}`, plan: { undo: [exclude.undo] }, created: {}, item });
       } else {
         await scheduleRepository.cancel(item.id, item);
         setUndo({ label: `${item.studentName} tühistatud ${item.occurrenceDate}`, plan: { undo: [{ op: 'patch', id: item.id, fields: { status: item.status || 'Planeeritud' } }] }, created: {}, item });
@@ -931,6 +944,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     </div>
     {narrow && (teacherOnly || isAdmin) && unmarkedCount ? <Link className="button button--primary cal2-mark-cta" to="/calendar/markimata"><CalendarCheck size={18} /> Märgi tunnid ({unmarkedCount})</Link> : null}
     <ChangeRequestsPanel requests={changeRequestList} focusId={searchParams.get('request') || ''} busy={requestBusy} onAccept={acceptChangeRequest} onDecline={declineChangeRequest} onAbsent={absentChangeRequest} />
+    {state.stale ? <p className="page-refreshing" role="status">Uuendan andmeid…</p> : null}
     <div className="calendar-filter-summary cal2-summary" aria-live="polite">
       <span><strong>{occurrences.length}</strong> tundi valitud perioodil</span>
       {filters.student ? <button type="button" className="cal2-chip" onClick={() => setFilters({ ...filters, student: '' })}>Õpilane: {studentMap.get(filters.student)?.name || filters.student} <X size={13} /></button> : null}

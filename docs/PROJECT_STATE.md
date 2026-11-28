@@ -1,3 +1,175 @@
+## 2026-11-28 — Lehed mäletavad eelmist vaadet; laadimisel lehe karkass, mitte spinner (agent/instant-pages)
+
+- Main kontrollitud: 0ea507f (2026-11-28). Haru `agent/instant-pages`, draft-PR, **virnas #1393 peal** (mõlemad muudavad `useAsyncData.js`). Deploy'd ega production'i kasutust pole. Omanik kiitis maketi heaks 2026-11-28 („Все три”, muudatus 1).
+- Eesmärk: live-saidil avanes Kalender ~3 s ja Kodutööd kauem tühja lehe ja spinneriga — igal külastusel.
+- Tehtud: (1) `hooks/useAsyncData.js` — valikuline `{ cacheKey }`: viimati laaditud andmed jäävad mällu (ainult selle brauserikaardi mälu, mitte kettale); järgmisel külastusel on leht kohe ees (`stale: true`), värske laadimine asendab andmed. Ebaõnnestunud laadimine unustab mäletatu. `clearAsyncDataCache()` — `app/AuthContext.jsx` tühjendab konto või eelvaate vahetusel, `test/setup.js` iga testi järel. (2) uus `PageSkeleton` (`components/ui/Skeleton.jsx`) — esimesel laadimisel lehe karkass. (3) Kasutusel: Kalender, Kodutööd, Õppevara, Töölaud (Töölaud ja Õppevara näitasid varem ka igal uuesti laadimisel laadimisvaadet — nüüd ainult esimesel). Kalendris `stale` ajal olemasolev märk „Uuendan andmeid…” (`.page-refreshing`).
+- Failid: `crm-v2/src/hooks/useAsyncData.js` (+ test), `components/ui/Skeleton.jsx`, `components/ui/index.js`, `app/AuthContext.jsx`, `test/setup.js`, `features/calendar/CalendarPage.jsx`, `features/homework/HomeworkPage.jsx`, `features/library/LibraryPage.jsx`, `features/dashboard/DashboardPage.jsx`.
+- Kontrollid: `npx eslint src --quiet` puhas; `npx vitest run` → 5709 läbi, 1 kukkus (`LiveRoom.typing.test.jsx`, 2,2 s test täiskoormusel; eraldi käivitades 3 korda 8/8 — ei puuduta seda muudatust). Live-andmetega EI proovitud.
+- Riskid: (1) kuni värske laadimine vastab, on ees eelmise külastuse andmed (teise inimese vahepealne muudatus ilmub sekundi-paari pärast). (2) Mälu: kalendri andmed (~kõik tunnid) jäävad kaardi mällu kuni väljalogimiseni. (3) Esimene avamine pärast saidi laadimist on sama aeglane kui enne — kiirem on ainult tagasitulek. Õpilased, Finantsid: oma laadijad, puutumata.
+- Järgmine samm: omaniku läbivaatus → #1393 ja see PR ühendada järjest → release.
+
+## 2026-11-28 — Kalender: paneelist märkimine ei oota laadimist; üks laadimine pärast märkimiste rida (agent/calendar-panel-mark)
+
+- Main kontrollitud: 0ea507f (2026-11-28, #1390). Haru `agent/calendar-panel-mark`, draft-PR. Deploy'd ega production'i kasutust pole. UI välimus ei muutu.
+- Eesmärk (audit 2026-11-28 p 11 järg, omaniku eesmärk „tunni märkimine 10 sekundiga”): (1) tunni paneeli „Tund toimus” ootas endiselt täit uuesti laadimist; (2) iga kiirmärge käivitas oma täislaadimise (tunniplaan, kaks õpilaste nimekirja, grupid, kõik märgitud tunnid) — kolm märget järjest = kolm täislugemist.
+- Tehtud: `CalendarPage.jsx` `markDone` kasutab sama `showMark` teed mis kiirmärge (paneel sulgub ja märge paistab salvestatud kirjest). `showMark` ei laadi enam kohe: uus `hooks/useLaterReload.js` käivitab ühe laadimise 2,5 s pärast rea viimast märget. `useAsyncData.mutate(update, { dropPending: true })` viskab ära juba teel oleva laadimise (see loeti enne märget ja tooks nupu tagasi). Kirjeta märge (`record.id` puudub) laaditakse kohe nagu enne.
+- Failid: `crm-v2/src/hooks/useAsyncData.js`, uus `hooks/useLaterReload.js`, `features/calendar/CalendarPage.jsx` + testid (`useAsyncData.test.jsx`, `useLaterReload.test.jsx`, `CalendarPage.agenda.test.jsx`, `CalendarPage.test.jsx`).
+- Kontrollid: `npx vitest run` → 652 faili, 5708 testi läbi (12 vahele jäetud nagu enne); `npx eslint src --quiet` puhas; `npm run build` läbi. Päris telefonis ega päris andmetega EI mõõdetud.
+- Riskid: kuni 2,5 s + laadimise aeg näitab kalender brauseri pandud kirjet (serveri lisatud väljad, nt paketi mahaarvamine, tulevad laadimisega). Ühe märke lugemiste arv on sama mis enne — võit on ainult mitme märke reas. „Kooli kulul” ebaõnnestumisel (`error.marked`) laaditakse kohe nagu enne.
+- Tegemata: ühe märke lugemiste vähendamine (laadida ainult `lessons`, mitte kõiki viit päringut); grupitunni „kõik olid kohal” (enne makett).
+- Järgmine samm: omaniku läbivaatus → ühendamine → release; siis telefonis kolm tundi järjest.
+
+## 2026-11-28 — Audit fix: Estonian slips in course instructions (agent/audit-course-language-slips)
+
+- Main checked: feaf08d (2026-11-27). Branch `agent/audit-course-language-slips`, draft PR. No deploy, no production writes. Text only; no lesson structure, keys, audio or baselines changed. (Course rewriting stays paused; this is a correction of errors, owner 2026-11-28: fix without waiting.)
+- Done: „Küsi paarilisel” → „Küsi paariliselt” (küsima kelleLT) in pair-task titles and instructions of B1 modules 4–13 (37 lines; archive untouched); „Mille eest sa täna ütled?” → „Mille eest sa tänad?” (`a2/module14.js`, `a2/module15.js`); teie / sina mixed in one sentence → „teie vastuväidet” (`c1/module05.js`).
+- Checks: `cd crm-v2 && npx vitest run src/features/worksheet-generator` → 89 files passed, 1 skipped; 1850 tests passed, 12 skipped.
+- Known limit: found by sampling. There is still no automatic language check in CI (`tools/course-audit/language.py` is not wired in), so other slips can exist. Lessons already copied into a student's lesson or edited by hand in the CRM keep their old text.
+- Next step: owner review → merge → release; then wire the speller into CI.
+## 2026-11-28 — two oral pair exam lessons in Õppevara (production data, owner's yes)
+
+- Main checked: dc762dd. Data only, no code. Owner: „да, положи устные уроки в Õppevara”.
+- Created (create-only, nothing overwritten): `curriculumLessons/suuline-eksam-b2-paaris` („Suuline eksam B2 (paaris)”, level B2, 14 blocks) and `curriculumLessons/suuline-eksam-9kl-paaris` („Suuline eksam 9. klass (paaris)”, level B1, 9 blocks), each with `worksheetVersions/<id>_studio_v1`. Same fields as `worksheetDocsService.save` for a new published material; `topic: "__exam__rääkimine"`, `examPart: "rääkimine"` → Õppevara section „Eksamiks harjutamine”. Sheets are the ones given to the students earlier, names removed from id / subtitle.
+- Checked with the app's `libraryModel`: both published, found by search „suuline”. Students' existing assignments untouched.
+- Next step: none needed; a teacher assigns them from Õppevara.
+## 2026-11-28 — forms-lookup „stops at totalMs” test in virtual time (agent/forms-lookup-virtual-time)
+
+- Main checked: b5d8d54 (2026-11-28). Branch `agent/forms-lookup-virtual-time`. Test only; `functions/index.js` unchanged, no deploy, no production writes.
+- Why: the test still flaked on CI after #1315 widened the margins (financial-core on `fbfb4e2`, 2026-11-28: 4 calls made, `fake.calls.length < 4` failed). It used real timers.
+- Done: the approach of the never-merged #1217 brought onto main — node:test mock timers (`setTimeout`, `Date`) passed into `index.js` with rewire `__set__`, driven 1 virtual ms at a time by `settleInVirtualTime`. Checks: 504, ends at 100–101 virtual ms, searches at 0 / 40 / 80 ms, exactly 3 calls. #1217 closed as superseded.
+- Checks: `cd functions && npm test` → 691/691; the test 15/15 with 6 busy CPU loops; mutation (totalMs 100000) makes it fail.
+- Next step: if another real-timer test in `forms-lookup.test.js` flakes, move it to `settleInVirtualTime` the same way.
+## 2026-11-28 — Kalender: kiirmärge paistab kohe, uuesti laadimine taustal (agent/calendar-mark-speed)
+
+- Main kontrollitud: 234a4ab (2026-11-28, #1386). Haru `agent/calendar-mark-speed`, draft-PR „Calendar: a quick mark shows at once; the reload runs in the background”. Deploy'd ega production'i kasutust pole.
+- Eesmärk (audit 2026-11-28 p 11; omaniku eesmärk 4. detsembriks „tunni märkimine 10 sekundiga”): telefoni päevakavas ootas iga „Toimus ✓” / „Puudus” täit uuesti laadimist — tunniplaan, kaks õpilaste nimekirja, grupid ja kõik kunagi märgitud tunnid — ja alles siis sai järgmist tundi puudutada.
+- Tehtud: (1) `hooks/useAsyncData.js` — uus `mutate(update)` (laaditud andmete muutmine kohapeal) ja „ainult uusim laadimine kirjutab olekut” (hiljem vastav vanem laadimine ei too vanu andmeid tagasi); (2) uus `features/calendar/markInPlace.js` `withMarkedLesson` — äsja salvestatud tunnikirje pannakse kalendri andmetesse (ühekordsel tunnil ka `schedule` kirje staatus); (3) `CalendarPage.jsx` `inlineMark` ja `quickDone`: märge paistab kohe, `state.reload()` käivitub taustal ja seda ei oodata. Kirjutamine ise (Firestore'i transaktsioon) ja „Võta tagasi” on endised. UI välimus ei muutu.
+- Failid: `crm-v2/src/hooks/useAsyncData.js` (+ uus test), `crm-v2/src/features/calendar/markInPlace.js` (+ test), `CalendarPage.jsx`, `CalendarPage.agenda.test.jsx`.
+- Kontrollid: `npx vitest run` → 651 faili, 5704 testi läbi (12 vahele jäetud nagu enne); `npx eslint --quiet src/hooks src/features/calendar` puhas; `npx vite build` läbi. Uus test: puudutus → märge paistab ja järgmine nupp on vaba, kuigi uuesti laadimine ei ole vastanud. Päris telefonis ega päris andmetega EI mõõdetud — kiiruse võit on koodist tuletatud, mitte mõõdetud.
+- Riskid: (1) `useAsyncData` on kogu rakenduse konks — „uusim võidab” on käitumise muutus kõigil lehtedel (kõik testid läbi). (2) Kuni taustalaadimine vastab, näitab kalender brauseri pandud kirjet; serveri lisatud väljad (nt paketi mahaarvamine) tulevad laadimisega. (3) Lugemiste arv Firestore'is ei vähenenud — iga märge laeb endiselt kõik uuesti; see on järgmine samm.
+- Tegemata (sama auditi punkt): laadida pärast märget ainult muutunu (või kuulata `lessons` muutusi) — vähem lugemisi; grupitunnis „kõik olid kohal” üks nupp; paneelist märkimine (`markDone`) ootab endiselt täit laadimist.
+- Olek 2026-11-28 10:26 UTC: #1387 ühendatud (`6550885`, CI roheline), release `89455c3` omaniku loal; Vercel success, sait 200. Esimene release läbi #1385 värava — samm logis „Rules and functions on main match the deploy ledger”. Päris telefonis veel proovimata.
+- Järgmine samm: omanik märgib telefonis kolm tundi järjest; siis sama auditi punkti järg (ainult muutunu laadimine, paneelist märkimine, grupi „kõik olid kohal”).
+
+## 2026-11-28 — Varukoopiad ja taastamise juhend (agent/backup-restore-doc)
+
+- Main kontrollitud: db153bf (2026-11-28, #1385). Haru `agent/backup-restore-doc`, draft-PR „docs: backups and restore”. Ainult dokumentatsioon; production'ist loeti ainult seadeid (varukoopiate nimekiri ja graafik, andmebaasi ja bucket'i seaded), midagi ei muudetud ega taastatud.
+- Eesmärk (audit 2026-11-28 p 5; omanik: „пиши инструкцию восстановления”): repos ei olnud ei graafikut, taastamise juhendit ega proovitaastamist.
+- Tehtud: uus `docs/BACKUP_RESTORE.md` — mis on kopeeritud ja mis mitte, stsenaarium A (üksikud kirjed: taastamine kõrvalandmebaasi + valikuline tagasikopeerimine), stsenaarium B (kogu andmebaas), failid, kontod, omaniku otsused.
+- Faktid 28.11 (loetud live-projektist): Firestore `(default)` `europe-west3`; graafikud iga päev (14 päeva) ja pühapäeviti (8 nädalat), 16 koopiat `READY`, uusim 2026-11-27 21:01 UTC; point-in-time recovery VÄLJAS, kustutuskaitse VÄLJAS. Storage `keelesepp-5136b.firebasestorage.app` (`us-east1`): versioonimist pole, soft delete 7 päeva (auditi „koopiaid pole” täpsustus: kustutatud fail on 7 päeva taastatav). Auth'i kontodest ja Secret Manageri saladustest koopiat pole. `gcloud` ei ole omaniku Macis paigaldatud.
+- Proovitaastamine 2026-11-28 (omaniku loal „Да, пробуй”): koopia 27.11 21:01 UTC taastati samas projektis kõrvalandmebaasi `restore-test` (09:53 UTC), stabiilselt loetav ~12–13 minuti pärast; 112 kollektsiooni mõlemas, `students` / `invoices` / `payments` / `users` arvud võrdsed, 15 kollektsiooni erinesid täpselt pärast koopiat kirjutatu võrra; võrreldi ainult arve, mitte sisu ega alamkollektsioone. `restore-test` kustutatud 10:08 UTC, alles ainult `(default)`. Samal päeval omaniku käsul („включи защиту от удаления”) `(default)` kustutuskaitse SEES (kontrollitud). Proovimata: kirjete tagasikopeerimine, stsenaarium B, failide ja kontode taastamine.
+- Riskid: taastatud andmebaasis on päris isikuandmed ja reegleid ei ole (brauser ei loe, Admin SDK loeb) — kustutada kohe pärast tööd.
+- Tegemata (omaniku otsused, osa tasulised): PITR, bucket'i versioonimine, kontode eksport, `gcloud`, koopia vanuse kontroll CI-s.
+- Järgmine samm: omaniku otsus PITR-i ja failide versioonimise kohta; audit p 11 (tunni märkimise kiirus kalendris).
+
+## 2026-11-28 — Release ootab reeglite ja funktsioonide deploy'd (agent/release-deploy-check)
+
+- Main kontrollitud: bf24a0e (2026-11-28, #1384). Haru `agent/release-deploy-check`, draft-PR „Release gate: no release while rules / functions on main are newer than the deploy ledger”. Deploy'd ega production'i kasutust pole.
+- Eesmärk (audit 2026-11-28 p 4; omanik: „делай все подряд”): veebi release võis minna välja enne reegleid / funktsioone, millest ta sõltub (juhtus 2026-11-10). 28.11 oli kuus release'i ja viis reeglite / funktsioonide deploy'd mitmest sessioonist.
+- Tehtud: `tools/deploy-status/release-deploy-gate.mjs` — võrdleb checkout'i `docs/DEPLOY_LEDGER.md`-ga, pilve volitusi ei vaja: (1) `firestore.rules` ja `storage.rules` peavad olema samad mis tabelis nimetatud commit'il; (2) funktsioonide lähtekoodi (ilma testide ja fixture'iteta) uusim muudatus peab sisalduma mõnes „Cloud Functions” tabeli commit'is. Muidu `exit 1` ja selge teade. `release.yml`: uus samm enne CI-väravat; käsitsi käivitusel sisend `skip_deploy_check` (hoiatusega). `DEPLOY_LEDGER.md`: lõik „Release gate”.
+- Leping: järjekord on nüüd deploy → `DEPLOY_LEDGER.md` rida ühendatud → release. Tabeli kolmanda veeru esimene asi peab olema commit backtick'ides.
+- Failid: `tools/deploy-status/release-deploy-gate.mjs` (+ `.test.mjs`), `.github/workflows/release.yml`, `docs/DEPLOY_LEDGER.md`.
+- Kontrollid: `node --test tools/deploy-status/` → 10 läbi; skript tänasel `main`-il → läbi; harul `agent/live-invitation-server` (deploy'mata funktsioon) → peatab release'i õige teatega. `release.yml` YAML loetav. Töövoogu ennast GitHubis käivitatud ei ole (käivitus teeb päris release'i).
+- Piirangud: (1) värav usaldab ledger'it — kas deploy päriselt toimus, näitab ainult `deploy-status.mjs` (volitustega). (2) Ei tea, MILLISEID funktsioone deploy kattis: ühe funktsiooni rida katab ka teise funktsiooni muudatuse. (3) PR, mis lisab funktsiooni koodi enne plaanitud deploy'd (nt #1377), peatab ajastatud release'id kuni deploy'ni — kas deploy'da kohe või käivitada release käsitsi `skip_deploy_check`-iga. (4) `[deploy]` / `[hotfix]` commit'i sõnumiga merge läheb väravast mööda nagu enne. (5) `tools/deploy-status` teste CI ei käivita.
+- Järgmine samm: omaniku luba → merge → järgmine ajastatud release (05:00 / 14:00 UTC) näitab sammu logis; siis audit p 5 (varukoopiate taastamise juhend).
+
+## 2026-11-28 — Auditi parandused #1368–#1371 ühendatud ja väljas (agent/audit-fixes-released)
+
+- Main kontrollitud: a263291 (2026-11-28, release 09:34 UTC). Haru `agent/audit-fixes-released`, ainult dokumentatsioon.
+- Tehtud (omanik 2026-11-28: „Сливай и выпускай, когда CI пройдёт”): #1368 (üks võla reegel, Tallinna kuupäev), #1369 (kalendri erandid lisatakse kohapeal), #1370 (arve e-kirja „saadan” märge aegub 10 minutiga), #1371 (B1 / C1 juhiste keelevead) ühendatud järjest — iga PR kõigepealt värske `main`-iga kokku, CI roheline just sellel commit'il, siis merge. Vahepeal ühendati `main`-i ka #1365, #1383, #1363 (teised sessioonid), seepärast kolm ringi.
+- Deploy: `invoiceApi`, `manualInvoiceApi`, `linkpayApi`, `sendInvoicePaymentReminders` 09:32 UTC puhtast `origin/main`-ist (`da31f2a`), „Deploy complete”; seejärel `release.yml` → `a263291`, Vercel success, sait vastab 200. Reeglid muutmata. Kirjed `docs/DEPLOY_LEDGER.md`-s.
+- Kontrollimata: päris arve e-kirja pärast deploy'd ei saadetud; võla summasid päris lehel üle ei vaadatud (pärast #1368 võivad mõnes kohas olla väiksemad — tühistatud / krediteeritud / käsitsi „Makstud” arved ei loe enam võlaks).
+- Märkus „Ülevaade” kohta (omaniku küsimus 28.11, ainult lugemine production'ist): november „Laekunud” 2 326 € vs oktoober samal ajal 3 685 € ei ole viga — oktoobris laekus 1 529 € vanade (juuli, september) arvete eest, novembris 125 €. Võimalik täiendus (makett enne): „Laekunud” all jaotus „selle kuu arved / varasemad arved”.
+- Järgmine samm: audit p 4 — `release.yml` kontrollib enne release'i, et reeglid ja funktsioonid on live (`tools/deploy-status`).
+
+## 2026-11-28 — Audit fix: the invoice e-mail „sending” mark expires after 10 minutes (agent/audit-invoice-email-lock)
+
+- Main checked: feaf08d (2026-11-27, #1367 merged). Branch `agent/audit-invoice-email-lock`, draft PR. **Not deployed**; no production writes.
+- Why (audit 2026-11-28): before sending, `functions/index.js` marks the invoice `emailStatus: "sending"`. If the function timed out or crashed between the mark and the result (a batch sends one by one), the mark stayed for ever: every later try answered 409 „Invoice email is already being sent” and the invoice counted as sent (`invoice-cancellation-core.js wasSent`).
+- Done: `functions/invoice-email-lock-core.js invoiceEmailSendLocked(invoice, nowIso)` — the mark blocks only for 10 minutes from `emailUpdatedAt` (longer than any function timeout); `index.js` uses it in the send transaction. Test `invoice-email-lock-core.test.js`.
+- Checks: `cd functions && npm test` → 687/687. Emulator tests not run locally (CI).
+- Risks and gates: needs a functions deploy (the functions that send invoice e-mails: `financeApi`, `staffOperationsApi`, the reminder schedule) — owner's permission, `docs/DEPLOY_LEDGER.md`. No web release needed. Invoices already stuck in „sending” in production (if any) become sendable again after the deploy; nothing is rewritten.
+- Next step: owner review → merge → functions deploy.
+## 2026-11-28 — Audit fix: calendar exclusions are added in place, a stale tab cannot wipe another device's move (agent/audit-calendar-exclusions)
+
+- Main checked: feaf08d (2026-11-27, #1367 merged). Branch `agent/audit-calendar-exclusions`, draft PR. No deploy, no production writes. Client only; no rules change (the field `excludedDates` is the same list).
+- Why (audit 2026-11-28, owner: fix without waiting): moving, substituting, cancelling or deleting ONE lesson of a weekly 1:1 series rewrote the whole `excludedDates` list from the browser's copy (the calendar reads with `getDocs`, not live). A tab opened hours ago then wiped a date another device had excluded: that lesson showed twice (the series date + its moved copy), counted twice in planned lessons and could be marked twice.
+- Done: `services/firebase/schedule.js patch(id, fields, delta)` — with `delta { excludeAdd | excludeRemove }` the date is written with `arrayUnion` / `arrayRemove`. `calendarGrid.js excludeDateOps(item, date)` builds the apply / undo operations for `planMove`, `planSubstitute`, `planDelete`; `CalendarPage.jsx` (`runOps`, „Tühista tund”) and `unmarkedLessons.js cancel` pass the delta. Group lessons are unchanged (they already save in a transaction).
+- Files: `crm-v2/src/services/firebase/schedule.js`, `schedulePatch.test.js` (new), `unmarkedLessons.js` (+ test), `features/calendar/calendarGrid.js` (+ test), `CalendarPage.jsx` (+ 2 tests).
+- Checks: `npx vitest run src/features/calendar src/services/firebase src/features/dashboard src/features/teachers` → 86 files, 596 tests pass; eslint clean. Not checked in the browser or with two real devices.
+- Not done (same audit finding, larger): a plan is still two separate writes (exclude the date, then create the copy) — if the second fails the lesson is gone until undo; „Muuda tundi” still saves the whole record from the tab's copy (`schedule.js update`).
+- Next step: owner review → merge → release; then one batch per plan and field-level save in „Muuda tundi”.
+## 2026-11-27 — „Kuu võrdlus”: kuu raha võrdlus ühe ekraanina (agent/month-reconciliation)
+
+- Main kontrollitud: f332a57 (2026-11-27, release 21:17 UTC). Haru `agent/month-reconciliation`, draft-PR „Kuu võrdlus: month reconciliation screen for the admin”. Deploy'd ega production'i kirjutusi ei tehtud; `firestore.rules` ja `functions/` on muutmata.
+- Eesmärk (omanik kinnitas maketi 2026-11-26: „только красиво сделай, не перегружаем слишком много функций”; 2026-11-27 valis ülesande ise): administraator näeb ühe numbrina, mitme õpilase kuu raha on veel kontrollimata, lühikest nimekirja ainult nendest, kus midagi ei klapi, ja ühte nuppu rea kohta.
+- Tehtud: uus leht `/kuu-vordlus` („Kuu võrdlus”, menüü „Suhtlus ja raha”, ainult admin). Kuu valik; suur number „Jäänud kontrollida”, edenemisriba, „Klapib X / Y · kontrollimata summa”; nimekiri (nimi, üks põhjus, summa); kõik klappivad õpilased ühe kokkuvolditud reana. Rea nupp: arve tasumata / osaliselt / üle tähtaja → „Märgi” (Makstud ülekandega · Makstud sularahas · Saada meeldetuletus); kaart „Maksab sularahas” toimunud tundidega → „Sain kätte”; toimunud tunnid ilma arveta → „Märgi” (Sain sularahas kätte · Koosta arve · Ava õpilase kaart). „Laadi väljavõte” avab olemasoleva pangaväljavõtte paneeli (firma LHV konto).
+- Arvutus (`features/finance/monthReconciliation.js`, puhas funktsioon, midagi ei salvesta): kuu arved (`planMonth`, muidu arve kuupäev; tühistatud ja täielikult krediteeritud välja), ilma arveta toimunud tasulised tunnid kaardi hinnaga (lisaaine oma hind ja pikkus), tunni märge „Makstud sularahas” ja selle kuu „Sain sularaha” kirjed. Pere koondarve katab kõik selle kaardid; režiim „pärast toimunud tunde” loetakse kaetuks järgmise kuu arvega. FIE arved ainult omanikule (`useIsOwner`).
+- Failid: `crm-v2/src/features/finance/monthReconciliation.js` (+ test), `MonthReconciliationPage.jsx` (+ test), `monthReconciliation.css`, `PaymentDialog.jsx` (uus valikuline `initialMethod`), `app/routes.jsx`, `app/accessPolicy.js` (+ test), `app/navigation.js`, `ARCHITECTURE.md`. Uusi kollektsioone, reegleid ega serveri otspunkte ei ole.
+- Kirjutused ainult olemasolevate operatsioonidega: `financeApi.recordPayment`, `financeApi.recordTeacherCash` (raamatutest väljas, salvestaja „Minu kassasse”), `invoiceDeliveryApi.remind`, `financeApi.allocateBankTransaction` (olemasolev paneel).
+- Kontrollid: `npx vitest run src/features/finance src/features/cash src/app` → 69 faili, 428 testi läbi (sh 8 mudeli- ja 6 lehetesti); `npx eslint` muudetud failidel ja `src/app` puhas; `npx vite build` läbi. Brauseris ajutise eelvaatelehega väljamõeldud andmetel (töölaud ja 375 px): number, nimekiri, „Märgi” aken, makse registreerimine (rida kadus, number 5 → 4), „Sain kätte” aken, kokkuvolditud „Klapib”. Päris andmetel ja sisselogitud CRM-is EI kontrollitud; emulaatoriteste ei käivitatud (serveri kood muutmata).
+- Piirangud ja riskid: (1) isiklike kontode ja Swedbanki väljavõtteid EI impordita — olemasolev import loob firma pangatehingu (`bankTransactions`), isiklik raha ei tohi sinna sattuda; selline makse märgitakse käsitsi („Makstud ülekandega” → makseviis „Muu”) — vajab omaniku otsust. (2) Maketi valikud „Tundi ei toimunud”, „Ei käi enam” ja hinna valik on asendatud lingiga õpilase kaardile (need muudavad tunde ja kaarti). (3) „Sain kätte” paneb sularaha selle admini kassasse, kes nuppu vajutab, ja kuupäev peab olema võrreldavas kuus (server lubab kuni 30 päeva tagasi). (4) Leht loeb kogu `lessons`, `invoices` ja `cashLedger` kollektsiooni nagu finantsleht. (5) Kuu keskel on „pärast toimunud tunde” kaardid nimekirjas kuni arve koostamiseni.
+- Tegemata: kirje „Mis uut” lehel; isiklike kontode väljavõtted; „ära arvesta seda õpilast” märge.
+- Järgmine samm: omanik vaatab ekraani ja PR-i; pärast „jah” ühendamine ja release (`[deploy]`), reegleid ega funktsioone välja panna ei ole vaja.
+## 2026-11-28 — Audit fix: one rule for an invoice's unpaid balance; finance dates by the Tallinn day (agent/audit-one-balance-rule)
+
+- Main checked: feaf08d (2026-11-27, #1367 merged). Branch `agent/audit-one-balance-rule`, draft PR. No deploy, no production writes. Client only.
+- Why (owner 2026-11-28: find the weak spots and fix them without waiting): the audit found the unpaid balance computed by different rules. The invoice list (`financeRows.js financeRowState`) treated a cancelled, a credited and an old hand-marked „Makstud” invoice as owing nothing; `students/studentFinance.js invoiceBalanceCents` did not, and it feeds the home page debt, the student card, the parent page, the bell and bank matching. So such an invoice was „Makstud” in the list and a debt elsewhere (#1366 fixed only the server „Võlgade vanus”).
+- Done: `studentFinance.js` — `invoiceIsCancelled`, `invoiceIsCredited`, `invoiceIsLegacyPaid`; `invoiceBalanceCents` returns 0 for them. `financeRows.js` uses the same two helpers (behaviour unchanged). Finance dialogs take „today” from `tallinnToday()` instead of the UTC date (`PaymentDialog.jsx`, `FinancePage.jsx`, `paymentEntry.js paymentDateCheck`, `FinancialAnalyticsPanel.jsx`): between 00:00 and 02:00–03:00 Tallinn time the default payment date was yesterday (on the 1st: last month).
+- Checks: `npx vitest run src/features/finance src/features/students src/features/parents src/features/payments src/features/dashboard src/features/notifications` → 104 files, 709 tests pass; `npx eslint --quiet src/features/finance src/features/students` clean. Not checked in the browser.
+- Risks: totals of debt on the home page, student card and parent page can go DOWN after release (invoices that the list already showed as paid stop counting as debt) — that is the intent. Server copies of the rule remain separate: `functions/financial-analytics-core.js`, `functions/staff-operations-core.js`.
+- Next step: owner review → merge → release (no rules or functions deploy needed).
+## 2026-11-28 — CI kiiremaks: vitest 4 osaks, paralleelsed tööd, vahemälu (agent/ci-speed)
+
+- Main kontrollitud: 6982d20 (2026-11-28). Haru `agent/ci-speed`, PR #1383 (draft, omanik ühendab ise). Deploy'd ega production'i kutseid ei tehtud.
+- Eesmärk (omaniku luba 2026-11-28): `CRM v2` töövoo `verify` võttis 10–13 min (lint ~1 min, build ~20 s, `npm test` 9–12 min järjest), iga muudatus kaks korda (PR + main).
+- Tehtud (`.github/workflows/crm-v2.yml`):
+  - `verify` jagati: `lint`, `build` (+ bundle-size hoiatus), `test (1/4)…(4/4)` (`npm test -- --shard=i/4`, blob-aruanne) jooksevad korraga.
+  - Lõpptöö nimega täpselt `verify`: `needs: [lint, build, test]`, `if: !cancelled()`, punane kui ükski neist pole `success`; ühendab 4 blob-aruannet (`vitest --merge-reports`), kirjutab testide arvu run'i kokkuvõttesse. Lõpeb alles siis, kui kogu töö on tehtud.
+  - `node_modules` vahemälu (`actions/cache`, võti: OS + node22 + `package-lock.json` räsi); puudumisel `npm ci`. `setup-node` npm-vahemälu jääb.
+  - `security-regression`, `sheet-layout`, `financial-core` muutmata. `.github/scripts/release-ci-gate.sh`: ainult kommentaar (loeb kogu run'i, töö nimed ei loe).
+- Kontrollid (PR #1383):
+  - run 46126294645 (külm vahemälu): kogu run 4 min 29 s, `verify` valmis 4:29; run 46126866170 (soe): 3 min 59 s.
+  - Testid ühendatult: 647 faili (646 + 1 vahele jäetud), 5682 testi: 5670 läbi, 12 vahele jäetud — sama mis main 6982d20 vana `verify` (run 46125417925: 5670 / 12, 647 faili, `npm test` 10,5 min).
+  - zizmor (Security): leide pole; gitleaks, npm-audit rohelised. actionlint'i lokaalselt polnud.
+- Piirangud: osad on ebaühtlased (soe run 124–187 s osa kohta); vitest jagab faile, mitte aega. Kui üks osa kasvab üle ~4 min, tõsta osade arv 6-le (`matrix.shard` + `--shard=i/N` + `-eq N`).
+- Omaniku release-skript: check-run'id `verify` ja `financial-core` on alles samade nimedega; uued check-run'id `lint`, `build`, `test (i/4)` lisanduvad — skripti muuta pole vaja.
+- Järgmine samm: omanik ühendab PR #1383; esimese main'i run'i järel kontrollida, et `verify` on roheline ja release-skript leiab selle.
+
+## 2026-11-28 — Täna: tühistatud ja puudutud tunnid ei ole „Käib” (agent/today-cancelled-lessons)
+
+- Main kontrollitud: 42e971a (2026-11-28). Haru `agent/today-cancelled-lessons`, PR „Täna: cancelled lessons are not shown as running”. Deploy'd ega production'i kirjutusi ei tehtud; Firestore'i loeti ainult lugemiseks (tänased `lessons` ja `schedule` read).
+- Viga (omanik 2026-11-28): kalendris olid Olivia 10:00 ja Aleksandra 11:00 (Yelyzaveta) märgitud puudumiseks, avalehe „Täna · kõik õpetajad” näitas Oliviat „Käib” + „Alusta tundi”.
+- Põhjus: õpetaja märkis tunnid ette tunnipäevikusse (`lessons/schedule_<id>_2026-11-28_<õpilane>`, `status: 'Puudus_p'`); sarja `schedule` dokumendil `occurrenceStatuses` tänast kirjet ei ole. Kalender lahendab iga toimumise päeviku järgi (`calendarView.js resolveOccurrenceRecord` + `lessonState`), „Täna” (`todayModel.js todayLessons`) vaatas ainult toimumise `status`-t ega päevikut.
+- Tehtud: `todayLessons({ …, records })` kasutab samu `resolveOccurrenceRecord` + `lessonState` (päevik otsustab esimesena); faas `cancelled` (Tühistatud) või uus `absent` (Puudus_p / Puudus_eta, kalendri „Õpilane puudus”); väli `statusLabel` = kalendri nurgamärgi tekst (`LESSON_MARKS`). `useTodaySignals.js` annab juba laaditud päeviku (`data.lessons`). `calmModel.js timelineSplit`: `absent` nagu `cancelled` — volditud „Läbi” alla, mitte loendis. `TodayPanel.jsx`: `absent` märk = kalendri olemasolev märk (warning, „Õpilane puudus”), nupp peidetud nagu tühistatul; `today.css` sama tuhm rida. Uut kujundust ei ole.
+- Teine samm (omanik 2026-11-28 „fix the other places too”), sama haru ja PR: uus `todayModel.js journalState(item, records)` = `lessonState(resolveOccurrenceRecord(…))` ja `todayLessonCount(lessons)`.
+  - „Tunnid täna” (DashboardPage): arv = `todayLessonCount(signals.lessonsToday)` — ainult antavad tunnid (mitte tühistatud ega õpilane puudub); laaduri `todayCount` (ainult `status !== 'Tühistatud'`) eemaldatud. Muutus: ka `occurrenceStatuses`-ega märgitud puudumine ei ole enam arvus.
+  - „Vajab kõnet” (`needsCall`): tund ees loeb broneeritud ainult kui `journalState` ei ole `cancelled` ega `absent` (päevik tänasest edasi).
+  - „Makstud tunnid lõppemas” (`lessonsRunningOut`): „kuu lõpuni plaanis” = `journalState === 'planned'` (oli `status === 'Planeeritud'`) ja selle päeva päevikukirjet pole (endine kaitse jääb).
+- Kontrollid: `npx eslint --quiet src` → puhas; `npx vitest run src/features/dashboard src/features/calendar` → 38 faili, 313 testi läbi (uued: sarja toimumine tühistatud `occurrenceStatuses`-ega, päeviku „Tühistatud”, „Puudus_p”/„Puudus_eta”, grupi tühistamine, paneel ilma „Käib”/„Alusta tundi”, `todayLessonCount`, „Tunnid täna” paan DashboardPage'il, `needsCall` päeviku tühistamise/puudumisega, `lessonsRunningOut` ette märgitud puudumisega).
+- Piirangud: enne päeviku laadimist (mõni sekund) näevad rida ja „Tunnid täna” vana plaani; grupi õpilase isiklik puudumine (attendance) ei mõjuta `needsCall`-i broneeringut.
+- Järgmine ohutu samm: pärast ühendamist ja release'i avada avaleht päeval, kus õpetaja on puudumise ette märkinud, ja kontrollida, et rida on „Läbi” all märgiga „Õpilane puudus”.
+## 2026-11-28 — „Käänded lauses” v2: rohkem harjutust igas tunnis (agent/kaanded-more-practice)
+
+- Main kontrollitud: 42e971a (2026-11-28, release 07:58 UTC; #1376 main'is). Haru `agent/kaanded-more-practice`, PR „Käänded lauses: more practice per topic”. Deploy'd ega production'i kirjutusi ei tehtud.
+- Eesmärk (omanik pärast v1 avaldamist: „заданий мало по каждой теме, очень”): rohkem harjutust igas tunnis.
+- Tehtud:
+  - Uus `kaanded/practice.js`. Igas Harjutas on nüüd 9 ülesannet, 8–12 osa ülesandes, järjestus: tuvasta → vali → moodusta. Ülesanded: sorteerimine, sobitamine, valik, tabel, vormid, vormitekst, teisendus, vigade parandus, tõlge RU → ET (õpetaja kontrollib; näidisvastused õpetaja märkuses).
+  - Avastas lisandus näidete tabel, Kasutas teine suuline ülesanne.
+  - Vanad plokid alles (sama id), mitmes on rohkem osi.
+  - Plokke tunnis (Avasta / Harjuta / Kasuta): enne 5–6 / 4–5 / 6–10, nüüd 6–7 / 10 / 7–11.
+  - Hilisemad tunnid kordavad varasemaid käändeid.
+- Lisaks `tools/kaanded-publish/publish.mjs` (sisaldab #1378 skripti):
+  - `--update`: lehtede uus versioon nagu „Avalda tund”; v1 jääb `worksheetVersions`-isse.
+  - `--assignments <studentId>`: alustamata ülesanded saavad uue lehe; varukoopia enne kirjutamist.
+- Kontrollid:
+  - vitest (worksheet-generator, curriculum, library, self-study, practice, worksheet-studio, pet) → 225 faili, 2926 testi läbi; uus test: 9 harjutust × 8–12 osa.
+  - eslint 0.
+  - Vabamorf: 334 vastust on algvormi vormid. `language.py` leidis tundmatuid ainult tehnilisi väärtusi; tõlgete näidisvastustes vigu pole.
+  - Sheet lab: 18 lehte, vigu 0; ekraanipildid `mock/kaanded/v2-*`.
+  - Production'i kuivkäivitus (ainult lugemine): 18 lehte v1 → v2. Sasha (FYAyhzV7yj8L0RRHfFWZ) 18 ülesannet on alustamata ja praegu v1.
+- Järgmine samm: ühendamine + release → `--update --write` → `--assignments FYAyhzV7yj8L0RRHfFWZ --write` (omaniku otsene kinnitus).
+
 ## 2026-11-28 — Audit: tunni krediidi mahaarvamise viga ei kao enam vaikselt (agent/audit-token-sync-retry)
 
 - Main kontrollitud: e7d4cb7 (2026-11-28, #1376). Haru `agent/audit-token-sync-retry`, draft-PR „Audit fix: a failed lesson-token sync is retried and shown in Vead”. Deploy'd ega production'i kirjutusi/lugemisi ei tehtud.
@@ -78,7 +250,8 @@
 - Tähelepanekud arvutuste kohta (ei muudetud, omanikule öeldud): ülemine tundide arv loeb tasulisi tunde (ka tasuline puudumine), „Ärinäitajad” ainult toimunuid; järgmise kuu tundide arv erineb hinnata õpilaste võrra; tulu võrdlus eelmise kuuga loeb jooksva kuu koos kalendris olevate tundidega.
 - Riskid: andme- ega turvariski pole (plokki näeb ainult administraator, nagu enne). Teine `businessReport` kutse teeb esimese arvutuse umbes kaks korda pikemaks; suure ajalooga võib see olla tuntav — mõõtmata.
 - Tegemata (omanikuga kokku lepitud järgmised PR-id): filtrid õpetaja / aine / tunni tüübi järgi; stsenaariumid „Mis siis, kui…”; kirje „Mis uut” lehel.
-- Järgmine samm: omanik vaatab PR-i pilti; pärast luba ühendamine ja release, siis päris lehe ülevaatus ja filtrite PR.
+- **Ühendatud ja release 2026-11-27 (omaniku „Сливай и выпускай”):** PR #1367 CI roheline (9/9), ühendatud main'i `feaf08d` (22:11 UTC); `release.yml` käsitsi → `[deploy]` commit `711f78a` (22:21 UTC). Reegleid ega funktsioone ei deploy'tud (ei muutunud).
+- Järgmine samm: omanik vaatab päris lehte crm.epkoolitus.ee/finance (päris andmetega pole agent seda näinud); seejärel filtrite PR — omanik ootab enne süsteemi ja kursuste auditi tulemust.
 
 ## 2026-11-27 — Finantsid: „Peida” arvete nimekirjal ja FIE arvete ploki kujundus (agent/finance-list-hide)
 
@@ -112,6 +285,7 @@
 - Riskid ja väravad: leht vajab enne release'i `firestore.rules` deploy'd (omaniku luba; `docs/DEPLOY_LEDGER.md`) — ilma selleta annab leht õiguste vea. Õppijate tulemused on isikuandmed: loeb ainult admin. Dokumendi number arvutatakse brauseris (kaks adminni samal ajal võiksid saada sama numbri).
 - **Reeglite deploy 2026-11-27 20:34–20:43 UTC EI õnnestunud (live reeglid muutmata, = main `821b85d`):** Firestore „Total size of compiled executables must be smaller than 256000 bytes (actual: 256050 bytes)” — 50 baiti üle. `firebase deploy` näitas seda kui 503 / 409 (PATCH releases ebaõnnestub, CLI proovib POST → „already exists”); tegelik viga tuli nähtavale Rules API release PATCH-iga. Mõõdetud: muutuja `{courseId}` → `{c}` annab 256043 (−7). Uue kollektsiooni reegel ei mahu ilma mujalt ruumi vabastamata. Variandid omanikule: (1) eemaldada faili lõpust neli üleliigset `allow read, write: if false` rida (`interactiveAssignments`, `lessonDrafts`, `lessonVersions`, `publishedLessons`) — vaikimisi keeld ja lõpu `match /{document=**}` katavad need niikuinii, ligipääs ei muutu; (2) kirjutada `trainingCourses` läbi Cloud Functioni (admin SDK), ilma reeglita. **PR-i ei tohi ühendada enne, kui reegel on live** — muidu annab leht õiguste vea.
 - **Reeglid live 2026-11-27 20:52 UTC (commit `d024acb`, ruleset `fa91f7cc`):** omanik valis variandi 1 („Да, убирай”) — neli üleliigset `if false` rida eemaldatud, `match /trainingCourses` lisatud; avaldatud Rules API kaudu (CLI moodulid, `updateRelease`), live reeglite sisu võrreldud failiga: võrdne. `docs/DEPLOY_LEDGER.md` uuendatud. Enne seda haru ühendatud värske main'iga (9b46ec6, #1362).
+- **Ühendatud ja väljas 2026-11-27:** PR #1361 kõik 10 kontrolli rohelised (sh `verify` koos reeglite emulaatoritestiga `training-courses-rules-emulator.integration.js`), ühendatud 21:06 UTC (`36cb033`, omaniku „Да, выпускай”); release `f332a57` 21:17 UTC, Vercel success 21:18. Kontrollitud omaniku Chrome'is: `https://crm.epkoolitus.ee/taienduskoolitus` avaneb adminile, õiguste viga ei ole, „Kursusi ei ole veel”. Production'i andmeid ei kirjutatud (testkursust ei loodud). Järgmine samm: sisestada 2026. aasta kursused; õpilastelt koguda täisnimi ja isikukood / sünniaeg.
 - Tegemata: tunnistuse PDF; isikukood / sünniaeg õpilase kaardil; kinnitatud õppekavade ja õppekorralduse dokumentide avaldamine veebilehel (mustandid on omaniku arvutis kaustades `ehis-oppekavad/` ja `tegevusluba-b1/`, repositooriumis neid ei ole); kirje „Mis uut” lehel.
 - Järgmine samm: omanik vaatab PR-i; pärast luba `firestore.rules` deploy, siis ühendamine ja release; seejärel sisestada 2026. aasta kursused.
 ## 2026-11-27 — „Lisa arve”: väli „Mille eest” — teine aine või „Muu” (agent/manual-invoice-subject)

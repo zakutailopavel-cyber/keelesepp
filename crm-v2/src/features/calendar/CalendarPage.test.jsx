@@ -245,6 +245,22 @@ describe('calendar v2', () => {
     await waitFor(() => expect(props.libraryRepository.assign).toHaveBeenCalledWith(expect.objectContaining({ students: [expect.objectContaining({ id: 's1' })] })));
   });
 
+  // audit 2026-11-28, point 11: the panel's „Tund toimus” closes and shows the mark without waiting for the reload
+  it('the lesson panel closes at once after „Tund toimus”, before any reload answers', async () => {
+    const props = renderCalendar({ events: [lesson()] });
+    await waitFor(() => expect(props.libraryRepository.list).toHaveBeenCalled());
+    const block = await screen.findByRole('button', { name: /10:00 Mari Maas/ });
+    fireEvent.pointerDown(block, { button: 0, clientX: 5, clientY: 100, pointerId: 1 });
+    fireEvent.pointerUp(block, { clientX: 5, clientY: 100, pointerId: 1 });
+    const panel = await screen.findByRole('dialog', { name: 'Tund: Mari Maas' });
+    fireEvent.click(await within(panel).findByRole('button', { name: 'Ilma teemata' }));
+    const loads = props.lessonRepository.listForCalendar.mock.calls.length;
+    props.lessonRepository.listForCalendar.mockReturnValue(new Promise(() => {}));
+    fireEvent.click(within(panel).getByRole('button', { name: /Tund toimus/ }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Tund: Mari Maas' })).not.toBeInTheDocument());
+    expect(props.lessonRepository.listForCalendar.mock.calls.length).toBe(loads);
+  });
+
   it('without a topic the lesson is saved as "Individuaalne tund"', async () => {
     const props = renderCalendar({ events: [lesson()] });
     await waitFor(() => expect(props.libraryRepository.list).toHaveBeenCalled());
@@ -275,7 +291,7 @@ describe('calendar v2', () => {
     fireEvent.pointerMove(block, { clientX: 5000, clientY: 133, pointerId: 1 }); // +30 min
     fireEvent.pointerUp(block, { clientX: 5000, clientY: 133, pointerId: 1 });
     fireEvent.click(await screen.findByRole('button', { name: 'Ainult see tund' }));
-    await waitFor(() => expect(props.scheduleRepository.patch).toHaveBeenCalledWith('schedule-1', { excludedDates: [today] }));
+    await waitFor(() => expect(props.scheduleRepository.patch).toHaveBeenCalledWith('schedule-1', { excludedDates: [today] }, { excludeAdd: [today] }));
     expect(props.scheduleRepository.create).toHaveBeenCalledWith(expect.objectContaining({ date: today, time: '10:30', recurring: false, movedFromSeriesId: 'schedule-1' }));
   });
 
@@ -319,7 +335,7 @@ describe('calendar v2', () => {
     fireEvent.click(await screen.findByRole('button', { name: /10:00 Mari Maas/ }));
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Tund: Mari Maas' })).getByRole('button', { name: /Kustuta/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Ainult see tund' }));
-    await waitFor(() => expect(props.scheduleRepository.patch).toHaveBeenCalledWith('schedule-1', { excludedDates: [today] }));
+    await waitFor(() => expect(props.scheduleRepository.patch).toHaveBeenCalledWith('schedule-1', { excludedDates: [today] }, { excludeAdd: [today] }));
     expect(props.scheduleRepository.remove).not.toHaveBeenCalled();
   });
 
@@ -578,7 +594,7 @@ describe('calendar v2', () => {
     fireEvent.change(select, { target: { value: 't9' } });
     fireEvent.click(within(panel).getByRole('button', { name: 'Kinnita asendus' }));
     await waitFor(() => expect(props.scheduleRepository.create).toHaveBeenCalledWith(expect.objectContaining({ teacher: 'Jegor', teacherUid: 't9', substituteFor: { teacher: 'Pavel', teacherUid: 't1' }, date: today, time: '10:00', recurring: false, movedFromSeriesId: 'schedule-1' })));
-    expect(props.scheduleRepository.patch).toHaveBeenCalledWith('schedule-1', { excludedDates: [today] });
+    expect(props.scheduleRepository.patch).toHaveBeenCalledWith('schedule-1', { excludedDates: [today] }, { excludeAdd: [today] });
   });
 
   it('a teacher clicks an empty cell: busy for this day only, then a new lesson from the same menu', async () => {
