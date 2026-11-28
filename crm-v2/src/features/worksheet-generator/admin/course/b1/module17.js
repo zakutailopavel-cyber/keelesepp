@@ -69,7 +69,7 @@ export const LESSONS = withShapes({
     title: 'Teated trepikojas',
     canDo: 'Ma loen maja ja tänava teateid, seletan neid uuele naabrile ning helistan värvifirmasse ja küsin umbisikulise vormiga, millal ja kuidas töid tehakse.',
     discover: [
-      B.review('081_d_review', [['Millised kolm ettepanekut olid Männi 8 elanikel hoovi jaoks?', 'a2b1-079'], ['Mitu kirja plaanis Sofia enne märtsi lõppu Maretile saata?', 'a2b1-074'], 'Milliseid teateid sa viimati oma majas või töö juures lugesid?']),
+      B.review('081_d_review', [['Mida tahtsid naabrid hoovi rahaga teha ja milline kompromiss sulle sobis?', 'a2b1-079'], ['Mis oli Tõnu plaaniga valesti ja mida sa talle soovitaksid?', 'a2b1-074'], 'Milliseid teateid sa viimati oma majas või töö juures lugesid?']),
       B.topicOpener('081_d_open', 'Teema avaleht: asjaajamine Eestis', [
         'Eestis saab suure osa asjadest riigi ja linnaga ajada internetis. Riigiportaali eesti.ee esimesed kasutajad logisid sisse 2003. aastal ja portaali haldab Riigi Infosüsteemi Amet. Portaali sisenetakse ID-kaardi, mobiil-ID või Smart-ID-ga. Seal saab vaadata oma andmeid, esitada taotlusi ja leida teiste asutuste e-teenuseid. Paljudel asutustel on ka oma iseteenindus, näiteks Sotsiaalkindlustusametil, kus vaadatakse ja hallatakse pensioni ja peretoetusi.',
         'Riik saadab inimesele ka ise teateid. Alates 2021. aastast saadab eesti.ee teavituse e-posti aadressile või telefoninumbrile, mis on rahvastikuregistris kirjas. Nii antakse teada näiteks sellest, et juhiluba hakkab aeguma. Seepärast tasub oma kontaktandmed aeg-ajalt üle vaadata. Riigiportaali postkasti kirju saab suunata ka oma tavalisele e-posti aadressile.',
@@ -447,7 +447,7 @@ export const LESSONS = withShapes({
     title: 'Eksam ja e-teenused',
     canDo: 'Ma saan raadiosaatest ja telefonikõnest aru, kuidas keeleeksamile registreerida ja riigi e-teenust turvaliselt kasutada, annan kuuldu edasi ning koostan ja tutvustan koos naabritega uue elaniku meelespea.',
     discover: [
-      B.review('083_d_review', [['Mida pidi ühistu linnaosa valitsusele saatma, et toetuse taotlus läbi vaadataks?', 'a2b1-082'], ['Millise plaani valisid Viktor ja Ülo Peipsi-äärseks sõiduks?', 'a2b1-072'], 'Kas sa oled kunagi mõnele eksamile või kursusele registreerinud? Kuidas see käis?']),
+      B.review('083_d_review', [['Mida pidi ühistu linnaosa valitsusele saatma, et toetuse taotlus läbi vaadataks?', 'a2b1-082'], ['Mida tähendab aia korras „ärgu segagu” ja kuidas ütled seda lihtsalt?', 'a2b1-072'], 'Kas sa oled kunagi mõnele eksamile või kursusele registreerinud? Kuidas see käis?']),
       B.text('083_d_hook', 'Eksam on ka riigi teenus', 'On märtsi lõpp. Sofia registreerib end Harno B1 eksamile ja ka Ruslan mõtleb eksamile. Eesti keele tasemeeksam on riigi teenus nagu iga teinegi: on registreerimine, tähtaeg, reeglid ja elektrooniline tunnistus. Hommikul bussis kuulab Sofia raadiosaadet „Päevateema”, kus räägitakse, kuidas eksamile registreerida. Täna kuulad saadet ja Ruslani kõnet Sotsiaalkindlustusametisse, annad edasi, mida kuulsid, ning koostad koos naabritega uue elaniku meelespea.'),
       B.examListen('083_d_radio', 'Raadio „Päevateema”: eksamiks valmis?', 'Kuula raadiosaadet kaks korda ja vali iga küsimuse juurde õige vastus.', 'choice', [
         'Ülle: Tere päevast! Stuudios on keeleõppe nõustaja Merit Kask. Merit, kevadel registreerib end eksamile palju inimesi. Kust alustada?',
@@ -699,7 +699,7 @@ export const LESSONS = withShapes({
     title: 'Teade majale, kiri sõbrale',
     canDo: 'Ma kirjutan majale 50-sõnalise teate talgutest ja sõbrale 90–110-sõnalise kirja ning toimetan oma kirja rubriigi järgi.',
     discover: [
-      B.review('084_d_review', [['Mis kuupäeval on Sofia eksami kirjalik osa ja mida tuleb sinna kaasa võtta?', 'a2b1-083'], ['Kelle käpajäljed olid tegelikult Männi 8 värskelt värvitud trepil?', 'a2b1-063'], 'Kellele sa viimati kirja või pika sõnumi kirjutasid ja miks?']),
+      B.review('084_d_review', [['Mis kuupäeval on Sofia eksami kirjalik osa ja mida tuleb sinna kaasa võtta?', 'a2b1-083'], ['Miks oli Kooli tänava pagariäri tegelikult kinni?', 'a2b1-063'], 'Kellele sa viimati kirja või pika sõnumi kirjutasid ja miks?']),
       B.text('084_d_hook', 'Teade ja kiri', 'On aprilli keskpaik. Valgevase 7 maja on uue värviga ja tellingud võetakse maha. Tiina tahab laupäeval, 22. aprillil teha hoovis talgud ja palub Sofial kirjutada majale teate: „Sa kirjutad ju eksamiks, harjuta päris tekstiga!” Samal nädalal sai Sofia pika kirja oma sõbrannalt Lenalt Berliinist. Täna kuulad raadiost, kuidas head teadet ja kirja kirjutada, ning kirjutad mõlemad.'),
       B.vocab('084_d_vocab', 'Tunni sõnad.', ['kiri — письмо', 'sõnum — сообщение', 'tervitus — приветствие', 'sisu — содержание', 'lause — предложение', 'parandama — исправлять', 'viisakas — вежливый', 'talgud — субботник', 'kutsuma — приглашать', 'kirjeldama — описывать', 'teema — тема', 'osalema — участвовать']),
       B.examListen('084_d_radio', 'Raadio: kuidas kirjutada head teadet ja kirja?', 'Kuula intervjuud kaks korda. Otsusta iga väite kohta, kas see on õige või vale.', 'truefalse', [

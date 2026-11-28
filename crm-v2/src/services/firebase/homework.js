@@ -156,7 +156,9 @@ export function sanitizeSubmissionAnnotations(annotations = []) {
 const PHASE_LABEL = { discover: 'Avasta', practice: 'Harjuta', transfer: 'Kasuta', opik: 'Õpik' };
 function withPhase(title, data) {
   const phase = data.phase || data.worksheetDoc?.meta?.phase || '';
-  const label = PHASE_LABEL[phase] || '';
+  // a course that names its own sheets („Täiskasvanu” / „Laps”, lesson phaseLabels) keeps the name on the sheet's meta
+  const own = typeof data.worksheetDoc?.meta?.phaseLabel === 'string' ? data.worksheetDoc.meta.phaseLabel.trim() : '';
+  const label = own || PHASE_LABEL[phase] || '';
   return label && !String(title).includes(label) ? `${title} · ${label}` : title;
 }
 
@@ -539,6 +541,15 @@ export const homeworkService = {
     const payload = { liveRoomKey: roomKey, liveOpenedAt: new Date().toISOString() };
     await updateDoc(doc(db, 'worksheetAssignments', assignmentId), payload);
     return payload;
+  },
+  // Home page „Täna” (owner 2026-11-24): the sheets already put on the student's board for the next lesson
+  // (preparation room `prep_<student>`), newest first — the same query the room runs
+  async listPreparedWorksheets(studentId) {
+    if (!studentId) return [];
+    const { db } = requireFirebaseClient();
+    const snapshot = await getDocs(query(collection(db, 'worksheetAssignments'), where('studentId', '==', studentId), where('liveRoomKey', '==', `prep_${studentId}`)));
+    return snapshot.docs.map((d) => normalizeWorksheetAssignment(d.id, d.data()))
+      .sort((a, b) => String(b.liveOpenedAt || '').localeCompare(String(a.liveOpenedAt || '')));
   },
   // Staff only: worksheets the teacher put on the board while preparing (room key `prep_<student>`) move into the
   // lesson room that has just started.

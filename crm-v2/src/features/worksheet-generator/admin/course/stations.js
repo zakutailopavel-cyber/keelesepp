@@ -19,8 +19,12 @@ export { EXIT_ITEMS, EXTENSION_MINUTES, FINAL_KINDS, exitCheck, extension, fallb
 export { isTaskDesign } from '../../../worksheet-studio/didactics/stations.js';
 
 export const ST = Object.freeze({
-  stations: [4, 6], minutes: [8, 15], blocks: 16, textWords: 120, audioWords: 320, dialogueLines: [4, 8],
+  stations: [4, 6], minutes: [8, 15], v5Minutes: [5, 25], v5TextWords: 150, blocks: 16, textWords: 120, audioWords: 320, dialogueLines: [4, 8],
   items: STATION_ITEMS, purposeWords: 6,
+  // methodology v5 in the B2 course (docs/METHODOLOGY_B1_B2_V5.md §3, methodV5.js G1 / G3 / G4): the one input is a reading
+  // of 400–600 words or a recording of 3–4 min (≈ 128 words a minute) with 8–12 items; the language station holds the
+  // rule, two form tasks of 8–10 items and one register task; the exit is the self-check with three success criteria
+  v5B2: { textWords: 600, audioWords: 560, items: [5, 12], closedPerStation: 3 },
   // design v4 „task-based” (§7, owner 2026-11-17): exactly 4 stations, ≤ 75 station minutes of a 90-min lesson (room for the
   // hook, the exit check and slack), one exit check (2–3 items) + one self-check on Kasuta
   taskStations: [4, 4], taskMinutes: 75, dependsMax: 1, coreStations: 3, coreMinutes: [35, 50], errorsMin: 2, goalChars: 200, scriptLines: 2,
@@ -31,7 +35,9 @@ const lines = (v) => String(v || '').split('\n').map((x) => x.trim()).filter(Boo
 const gapsIn = (v) => (String(typeof v === 'string' ? v : JSON.stringify(v || '')).match(/\[[^\]]*\]/g) || []).length;
 // every block type the course uses is a task except the content blocks (stationBlocks.js NOT_TASKS = engine `task: false`)
 const isTask = (b) => Boolean(b?.type) && !NOT_TASKS.has(b.type);
-const own = (doc) => (doc?.blocks || []).filter((b) => !b.data?.artFor && !b.data?.artId && !b.data?.review);
+// a „Mäletad?” tip (B.review) is no station block; `review` on a vocab block is the v6 list of old words (methodV6.js G18)
+const isReviewTip = (b) => b?.type === 'tip' && Boolean(b.data?.review);
+const own = (doc) => (doc?.blocks || []).filter((b) => !b.data?.artFor && !b.data?.artId && !isReviewTip(b));
 
 // ---------- the stations of a lesson ----------
 // lesson: { discover: [blocks], practice: [...], transfer: [...] } (module file) or { phase: doc } (built sheets)
@@ -41,7 +47,7 @@ export function stationsOf(lesson) {
   for (const phase of PHASES) {
     let cur = null;
     for (const b of blocksOfPhase(lesson?.[phase] || [])) {
-      if (b.data?.artFor || b.data?.artId || b.data?.review) continue;
+      if (b.hidden || b.data?.artFor || b.data?.artId || isReviewTip(b)) continue;
       if (b.data?.station) { cur = { ...b.data.station, phase, blocks: [] }; out.push(cur); }
       if (cur && cur.phase === phase) cur.blocks.push(b);
       else (out.orphans ||= []).push({ phase, id: b.id });
@@ -127,6 +133,12 @@ export const scriptLines = (b) => learnerCard(b).filter((line) => SCRIPT_LINE.te
 // the student's text of a block without its purpose line (the purpose is checked on its own)
 const taskText = (b) => studentText({ ...b, data: { ...b.data, purpose: '' } });
 const inputWords = (b) => words(mainText(b));
+// methodology v5 B1 (docs/METHODOLOGY_B1_B2_V5.md §3, methodV5.js G3): the one text's ceiling grows with the stage —
+// lessons 001–040 150 words (as before), 041–060 (A2+/B1-) 220, 061–090 (B1) 300
+const v5B1TextWords = (lessonId) => {
+  const n = Number(String(lessonId).match(/-(\d{3})$/)?.[1]) || 0;
+  return n > 60 ? 300 : n > 40 ? 220 : ST.v5TextWords;
+};
 
 export function lessonStationProblems(lessonId, phases) {
   const docs = Object.entries(phases || {});
@@ -154,15 +166,23 @@ export function lessonStationProblems(lessonId, phases) {
     if (!printed) add(s.phase, 'st-depends', `jaam ${s.n}: asenduskaart („Kui jätsid jaama … vahele”) ei ole lehel`);
   });
 
+  // methodology v5 (meta.methodV5, docs/METHODOLOGY_B1_B2_V5.md §3): the 75-min core is 5 + 15 + 20 + 25 + 5 min, so a
+  // station may take 5–25 min there (the lesson's total is G1 in methodV5.js)
+  const v5 = docs.some(([, d]) => d?.meta?.methodV5);
+  const v5b2 = v5 && /^b1b2-/.test(String(lessonId));
+  const items = v5b2 ? ST.v5B2.items : ST.items;
   for (const s of list) {
-    const [mlo, mhi] = ST.minutes;
+    const [mlo, mhi] = v5 ? ST.v5Minutes : ST.minutes;
     if (!(s.minutes >= mlo && s.minutes <= mhi)) add(s.phase, 'st-minutes', `jaam ${s.n} „${s.title}”: ${s.minutes} min (${mlo}–${mhi})`);
     const closed = s.blocks.filter((b) => isClosed(b, v4) && !(v4 && isExitCheck(b)));
-    if (closed.length > 1) add(s.phase, 'st-closed', `jaam ${s.n}: ${closed.length} suletud ülesannet (${closed.map((b) => b.id).join(', ')}; kuni 1 ühe sisendi kohta)`);
+    if (closed.length > (v5b2 ? ST.v5B2.closedPerStation : 1)) add(s.phase, 'st-closed', `jaam ${s.n}: ${closed.length} suletud ülesannet (${closed.map((b) => b.id).join(', ')}; kuni 1 ühe sisendi kohta)`);
     for (const b of s.blocks) {
       if (b.data?.opener) continue; // the module's front page (docs/COURSE_DESIGN_COMMUNICATIVE.md §13.2) is its own genre
-      if (TEXT_INPUT.includes(b.type) && inputWords(b) > ST.textWords) add(s.phase, 'st-input', `${b.id}: tekst ${inputWords(b)} sõna (kuni ${ST.textWords})`);
-      if (AUDIO_INPUT.includes(b.type) && inputWords(b) > ST.audioWords) add(s.phase, 'st-input', `${b.id}: helitekst ${inputWords(b)} sõna (kuni ${ST.audioWords}, ≈ 2,5 min)`);
+      // methodology v5: the lesson's one text keeps the stage's ceiling (methodV5.js G3, A2: 150 words)
+      const textMax = v5b2 ? ST.v5B2.textWords : v5 ? v5B1TextWords(lessonId) : ST.textWords;
+      const audioMax = v5b2 ? ST.v5B2.audioWords : ST.audioWords;
+      if (TEXT_INPUT.includes(b.type) && inputWords(b) > textMax) add(s.phase, 'st-input', `${b.id}: tekst ${inputWords(b)} sõna (kuni ${textMax})`);
+      if (AUDIO_INPUT.includes(b.type) && inputWords(b) > audioMax) add(s.phase, 'st-input', `${b.id}: helitekst ${inputWords(b)} sõna (kuni ${audioMax}, ≈ ${Math.round(audioMax / 128 * 2) / 2} min)`);
       if (b.type === 'dialogue') {
         const n = (b.data?.lines || []).length;
         if (n < ST.dialogueLines[0] || n > ST.dialogueLines[1]) add(s.phase, 'st-input', `${b.id}: dialoogis ${n} repliiki (${ST.dialogueLines.join('–')})`);
@@ -176,9 +196,15 @@ export function lessonStationProblems(lessonId, phases) {
       if (p.split(/\s+/).filter(Boolean).length < ST.purposeWords) add(phase, 'st-purpose', `${b.id}: eesmärgirida puudub või on liiga lühike (purpose(block, 'kes, kellele, mis tulemus'))`);
       const n = closedItems(b, v4);
       if (v4 && isExitCheck(b)) {
-        if (phase !== 'transfer' || n < EXIT_ITEMS[0] || n > EXIT_ITEMS[1]) add(phase, 'st-exit', `${b.id}: väljumiskontroll on Kasuta lehel ja sellel on ${EXIT_ITEMS.join('–')} punkti (praegu ${n})`);
-      } else if (n && b.type !== 'insertion' && (n < ST.items[0] || n > ST.items[1])) add(phase, 'st-items', `${b.id}: ${n} punkti (suletud ülesanne: ${ST.items.join('–')})`);
-      if (GROUP.test(taskText(b))) add(phase, 'st-group', `${b.id}: rühmatöö või „küsi mitmelt” — tund on üks-ühele, õpetaja on partner päris põhjusega`);
+        // v5 B2: the exit may be the self-check „Ma oskan …” with three success criteria (no scored items); methodology v6
+        // (docs/METHODOLOGY_V6.md §2 a, methodV6.js G14): the exit is a mini-performance — 30–60 s of speech or one line of
+        // writing — with no scored items
+        const selfExit = v5b2 && b.type === 'selfcheck';
+        const performExit = v5 && ['speaking', 'writing'].includes(b.type);
+        if (phase !== 'transfer' || (!selfExit && !performExit && (n < EXIT_ITEMS[0] || n > EXIT_ITEMS[1]))) add(phase, 'st-exit', `${b.id}: väljumiskontroll on Kasuta lehel ja sellel on ${EXIT_ITEMS.join('–')} punkti (praegu ${n})`);
+      } else if (n && b.type !== 'insertion' && (n < items[0] || n > items[1])) add(phase, 'st-items', `${b.id}: ${n} punkti (suletud ülesanne: ${items.join('–')})`);
+      // v6 G25: the module's peer exchange (data.peerReply) happens after the lesson; it is not group work in the 1:1 lesson
+      if (!b.data?.peerReply && GROUP.test(taskText(b))) add(phase, 'st-group', `${b.id}: rühmatöö või „küsi mitmelt” — tund on üks-ühele, õpetaja on partner päris põhjusega`);
       if (scriptLines(b) > ST.scriptLines) add(phase, 'st-script', `${b.id}: õppija rollikaart on stsenaarium (${scriptLines(b)} rida „Ütle / Küsi / Selgita …”) — anna olukord, eesmärk ja piirangud; info ja takistused on õpetaja kaardil`);
       if (SPEAK.includes(b.type) && REPEAT.test(taskText(b))) add(phase, 'st-repeat', `${b.id}: sama monoloog uuesti („kaks korda”, „uuesti” …)`);
     }
@@ -224,6 +250,9 @@ export function stationProblems(sheets) {
   // variety: no two lessons open with the same two stations, and the final task kinds rotate
   const openings = new Map();
   lists.forEach(([id, list]) => {
+    // methodology v5 (meta.methodV5): every lesson has the same 4-station shape by design (quality.js skips the sequence
+    // and neighbour rules too); its input alternates between reading and listening (methodV5.js G4)
+    if (Object.values(sheets[id]).some((d) => d?.meta?.methodV5)) return;
     const key = list.slice(0, 2).map(signature).join(' | ');
     if (openings.has(key)) add('st-opening', `algab samade jaamadega kui ${openings.get(key)} (${key})`, id);
     else openings.set(key, id);

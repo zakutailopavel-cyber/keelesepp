@@ -17,7 +17,6 @@ import { studentsService } from '../../services/firebase/students.js';
 import { groupCalendarEvents } from '../calendar/calendarView.js';
 import { unplannedStudents } from '../calendar/unplannedStudents.js';
 import { groupStudentPeople } from '../../services/firebase/students.js';
-import { occurrencesForDates } from '../calendar/calendarView.js';
 import { ROLES } from '../../utils/roles.js';
 import { invoiceBalanceCents, isInvoiceOverdue } from '../students/studentFinance.js';
 import { isHomeworkOpen } from '../homework/homeworkStatus.js';
@@ -29,9 +28,12 @@ import UnmarkedNudge from './UnmarkedNudge.jsx';
 import CashOnHandLine from '../cash/CashOnHandLine.jsx';
 import { BalancePanel, CallsPanel, HomeworkPanel, LeadsPanel, TodayTimeline } from './today/TodayPanel.jsx';
 import { todayApi, useTodaySignals } from './today/useTodaySignals.js';
-import { tallinnDay } from './today/todayModel.js';
+import { tallinnDay, todayLessonCount } from './today/todayModel.js';
 import { attentionItems, lateReviews, lessonsSoon } from './calmModel.js';
 import './calm.css';
+import TranscriberPanel from '../lesson-recording/TranscriberPanel.jsx';
+import { transcriberTileMeta, transcriptionQueue, useTranscriberStatus, useTranscriptionQueue } from '../lesson-recording/transcriberStatus.js';
+import '../lesson-recording/lessonRecording.css';
 
 const money = (cents) => new Intl.NumberFormat('et-EE', { style: 'currency', currency: 'EUR' }).format(cents / 100);
 const defaultRepositories = {
@@ -92,7 +94,6 @@ async function loadDashboardData(user, repositories, now) {
   const activeStudents = studentsResult.items.filter((item) => item.active);
   const current = tallinnDay(now());
   const events = [...schedule, ...groupCalendarEvents(groups)];
-  const todayCount = occurrencesForDates(events, [current]).filter((item) => item.status !== 'Tühistatud').length;
   const overdue = invoices.filter(isInvoiceOverdue);
   const studentIds = new Set(studentsResult.items.map((item) => item.id));
   const openHomework = homework.filter((item) => isHomeworkOpen(item) && (!studentIds.size || studentIds.has(item.studentId)));
@@ -109,7 +110,6 @@ async function loadDashboardData(user, repositories, now) {
     current,
     activeStudents,
     activePeople,
-    todayCount,
     allTeachers: !teacherOnly,
     overdue,
     openHomework,
@@ -133,9 +133,9 @@ export default function DashboardPage({
   now = () => new Date(),
 }) {
   const { user } = useAuth();
-  const state = useAsyncData(() => loadDashboardData(user, repositories, now), [repositories, user]);
+  const state = useAsyncData(() => loadDashboardData(user, repositories, now), [repositories, user], { cacheKey: `dashboard:${user?.uid || ''}:${(user?.roles || []).join(',')}` });
 
-  if (state.loading) return <DashboardSkeleton roles={user?.roles} />;
+  if (state.loading && !state.data) return <DashboardSkeleton roles={user?.roles} />;
   if (state.error) return <ErrorState message={state.error.message} onRetry={state.reload} />;
   return <CalmDashboard data={state.data} user={user} repositories={repositories} now={now} />;
 }
@@ -206,6 +206,9 @@ function CalmDashboard({ data, user, repositories, now }) {
 
   const attention = attentionItems({
     soon: data.canViewLearning ? lessonsSoon(signals.lessonsToday, signals.clock) : [],
+    clock: signals.clock,
+    unmarkedNames: (signals.unmarked || []).map((item) => item.studentName),
+    unplannedNames: data.unplanned.map((item) => item.student?.name || item.name || ''),
     showTeacher: data.allTeachers,
     unmarked: signals.unmarked ? signals.unmarked.length : null,
     reviewsLate: data.canViewLearning ? lateReviews(data.submissions, now().getTime()) : null,
@@ -222,7 +225,7 @@ function CalmDashboard({ data, user, repositories, now }) {
   const metrics = [
     ...(data.canViewLearning ? [
       { label: 'Aktiivsed õpilased', value: data.activePeople.length, meta: data.allTeachers ? 'kõik õpetajad' : 'minu õpilased', icon: GraduationCap, tone: 'green' },
-      { label: 'Tunnid täna', value: data.todayCount, meta: `${signals.lessonsToday.filter((item) => item.phase === 'now' || item.phase === 'later').length} veel ees · ${data.allTeachers ? 'kõik õpetajad' : 'minu'}`, icon: CalendarDays, tone: 'blue' },
+      { label: 'Tunnid täna', value: todayLessonCount(signals.lessonsToday), meta: `${signals.lessonsToday.filter((item) => item.phase === 'now' || item.phase === 'later').length} veel ees · ${data.allTeachers ? 'kõik õpetajad' : 'minu'}`, icon: CalendarDays, tone: 'blue' },
       { label: 'Kodutööd pooleli', value: data.openHomework.length, meta: `ootab tegemist · ${data.pendingReviews} ootab kontrolli`, icon: CircleAlert, tone: 'purple' },
     ] : []),
     ...(data.canViewFinance ? [
@@ -230,6 +233,9 @@ function CalmDashboard({ data, user, repositories, now }) {
     ] : []),
   ];
   const count = (value) => (value == null ? '…' : String(value));
+  // „Tundide tekst” (owner 2026-11-24): the lessons transcribed on the owner's Mac, live
+  const transcriber = useTranscriberStatus({ service: repositories.recordings, enabled: isAdmin && !preview });
+  const transcription = useTranscriptionQueue({ service: repositories.recordings, enabled: isAdmin && !preview });
   const tiles = [
     ...(isAdmin ? [{ key: 'calls', title: 'Vajab kõnet', meta: `${count(signals.calls?.list.length)} õpilast`, render: () => <CallsPanel calls={signals.calls} user={user} onCalled={signals.addCall} save={(input, actor) => (repositories.today || todayApi).addFollowup(input, actor)} /> }] : []),
     ...(canViewBalance ? [{ key: 'balance', title: 'Makstud tunnid lõppevad', meta: `${count(signals.runningOut?.length)} õpilast`, render: () => <BalancePanel runningOut={signals.runningOut} isAdmin={isAdmin} journalMissing={Boolean(signals.data && !signals.data.lessons)} /> }] : []),
@@ -246,6 +252,7 @@ function CalmDashboard({ data, user, repositories, now }) {
     ] : []),
     ...(isAdmin ? [
       { key: 'load', title: 'Õpetajate koormus', meta: 'Tunnid, vabad ajad, töötasu', to: '/teachers/koormus' },
+      { key: 'transcription', title: 'Tundide tekst', meta: transcriberTileMeta(transcriber, transcription.list ? transcriptionQueue(transcription.list) : null), render: () => <TranscriberPanel state={transcriber} queueState={transcription} /> },
       { key: 'errors', title: 'Vead saidil', meta: `${count(signals.errors?.length)} uut (24 h)`, to: '/vead' },
     ] : []),
     ...(data.canViewFinance ? [{ key: 'invoices', title: 'Arved', meta: `${data.overdue.length} tähtaja ületanud`, to: '/finance?status=overdue' }] : []),
@@ -289,7 +296,7 @@ function CalmDashboard({ data, user, repositories, now }) {
       </nav> : null}
       <div className={`calm-top${data.canViewLearning ? '' : ' calm-top--single'}`}>
         <AttentionCard attention={attention} loading={signals.loading} onOpen={setPanel} />
-        {data.canViewLearning ? <TodayTimeline lessons={signals.lessonsToday} allTeachers={data.allTeachers} /> : null}
+        {data.canViewLearning ? <TodayTimeline lessons={signals.lessonsToday} allTeachers={data.allTeachers} user={preview ? null : user} {...(repositories.boardSheets ? { sheetsService: repositories.boardSheets } : {})} {...(repositories.markLesson ? { markService: repositories.markLesson } : {})} /> : null}
       </div>
       <section className="calm-overviews" aria-label="Ülevaated">
         <h2 className="calm-overviews__title">Ülevaated</h2>

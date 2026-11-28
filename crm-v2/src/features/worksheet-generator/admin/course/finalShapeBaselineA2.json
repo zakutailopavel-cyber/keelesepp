@@ -1,9 +1,59 @@
 {
+ "a2-module-01": [
+  "*|*|V3-skill-R",
+  "*|*|V4-type-speaking",
+  "a2-002|*|V11-input",
+  "a2-003|*|V11-input",
+  "a2-004|*|V11-input"
+ ],
  "a2-module-02": [
-  "*|*|V14-topic"
+  "*|*|V14-topic",
+  "*|*|V4-type-speaking",
+  "a2-006|*|V11-input",
+  "a2-007|*|V11-input",
+  "a2-008|*|V11-input",
+  "a2-009|*|V11-input"
+ ],
+ "a2-module-03": [
+  "a2-011|*|V11-input",
+  "a2-012|*|V11-input",
+  "a2-013|*|V11-input",
+  "a2-014|*|V11-input"
+ ],
+ "a2-module-04": [
+  "a2-016|*|V11-input",
+  "a2-017|*|V11-input",
+  "a2-018|*|V11-input",
+  "a2-019|*|V11-input"
+ ],
+ "a2-module-05": [
+  "a2-021|*|V11-input",
+  "a2-022|*|V11-input",
+  "a2-023|*|V11-input"
  ],
  "a2-module-06": [
-  "a2-026|transfer|V2"
+  "a2-026|*|V11-input",
+  "a2-027|*|V12-corner-minutes",
+  "a2-028|*|V11-input",
+  "a2-028|*|V12-corner-minutes",
+  "a2-029|*|V11-input",
+  "a2-029|*|V12-corner-minutes"
+ ],
+ "a2-module-07": [
+  "a2-031|*|V12-corner-minutes",
+  "a2-032|*|V11-input",
+  "a2-032|*|V12-corner-minutes",
+  "a2-033|*|V11-input",
+  "a2-034|*|V11-input",
+  "a2-034|*|V12-corner-minutes"
+ ],
+ "a2-module-08": [
+  "a2-036|*|V12-corner-minutes",
+  "a2-037|*|V11-input",
+  "a2-037|*|V12-corner-minutes",
+  "a2-038|*|V11-input",
+  "a2-039|*|V11-input",
+  "a2-039|*|V12-corner-minutes"
  ],
  "course": [
   "*|*|V6-gap-L1"
