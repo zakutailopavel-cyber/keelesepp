@@ -10,7 +10,7 @@ export default [
     accent: "the repaired path joining all three service improvements",
     text: [],
     learningJob: "Eristada teenuse fakte ja kliendikogemust ning sõnastada professionaalne vastus konkreetsete muudatustega.",
-    alt: "Liis ja Markus parandavad keelekooli kolmest probleemist koosnevat klienditeekonda; lime rada ühendab lahendused.",
+    alt: "Liis ja Markus parandavad keelekooli kolmest probleemist koosnevat klienditeekonda; sinine rada ühendab lahendused.",
     caption: "Hea teenusevastus tunnistab vea ja seob selle mõõdetava parandusega.",
     // the questions beside the picture (owner 2026-10-18)
     prompts: ["Millised kolm kokkupuutepunkti on pildil katki ja kuidas neid parandatakse?", "Milline neist mõjutaks sinu kui kliendi kogemust kõige rohkem?", "Kuidas saaks keelekool mõõta, kas parandused töötasid?"],

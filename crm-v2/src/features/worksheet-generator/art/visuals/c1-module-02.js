@@ -80,7 +80,7 @@ export default [
     accent: "the shared-interest overlap at the centre of the stakeholder map",
     text: [],
     learningJob: "Koondada eri osapoolte seisukohad neutraalseks ülevaateks ning eristada fakte hinnangutest.",
-    alt: "Anna juhib Markuse ja Jüri arutelu pargi, elamute ja lasteaia üle; lime rõhutab osapoolte ühist huvi.",
+    alt: "Anna juhib Markuse ja Jüri arutelu pargi, elamute ja lasteaia üle; sinine rõhutab osapoolte ühist huvi.",
     caption: "Eri seisukohtade ühisosa aitab juhtida neutraalset kohalikku arutelu.",
     // the questions beside the picture (owner 2026-10-18)
     prompts: ["Milliseid kolme vaadet pargi tulevikule pildil esitatakse?", "Millised huvid on kõigil osapooltel ühised?", "Kuidas kirjutada neist vaadetest kokkuvõte nii, et keegi ei tunneks end ebaõiglaselt koheldud?"],
@@ -108,7 +108,7 @@ export default [
     accent: "the flowing link from familiar topic to new information",
     text: [],
     learningJob: "Mõista, kuidas sõnajärg ja teema-reema jaotus loovad tekstis selge infovoo.",
-    alt: "Anna ja Igor järjestavad aastaaruande infokaardid sidusaks ahelaks; lime näitab liikumist tuttavalt infolt uuele.",
+    alt: "Anna ja Igor järjestavad aastaaruande infokaardid sidusaks ahelaks; sinine näitab liikumist tuttavalt infolt uuele.",
     caption: "Sõnajärg juhib lugeja tuttavalt teemalt uue info juurde.",
     // the questions beside the picture (owner 2026-10-18)
     prompts: ["Mis vahe on pildi vasaku ja parema poole infokaartidel?", "Kuidas viib tuttav teema lugeja uue infoni?", "Miks on hästi järjestatud tekst lugejale kergem kui sama info suvalises järjekorras?"],

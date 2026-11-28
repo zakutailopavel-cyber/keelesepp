@@ -1,16 +1,17 @@
 # KeeleSepp textbook art bible
 
-Status: active visual contract (owner choice 2026-10-07)
+Status: active visual contract (owner choice 2026-10-07; accent changed from lime to **blue** by the owner 2026-11-28)
 Extends: `docs/TEXTBOOK_VISUAL_STYLE.md` (purpose rules, level progression, visual QA gate stay in force).
 Applies to: every illustration in Avasta / Harjuta / Kasuta sheets and in Õpik.
 
 ## 1. The style in one sentence
 
-Modern flat line-art: confident black outline, white figures, **one lime accent**, a soft lime blob behind the scene,
+Modern flat line-art: confident black outline, white figures, **one blue accent**, a soft pale-blue blob behind the scene,
 simple plants and floating objects (books, papers, icons) around it — friendly, adult, uncluttered.
 
 Reference the owner picked: Pinterest-style "girl reading on a stack of books" line illustration (black line, white
-fill, lime clothing and blob, grey secondary books, leafy plants at the base).
+fill, coloured clothing and blob, grey secondary books, leafy plants at the base). The reference is lime; since 2026-11-28
+our accent is blue (§2).
 
 ## 2. Palette (fixed)
 
@@ -18,9 +19,16 @@ fill, lime clothing and blob, grey secondary books, leafy plants at the base).
 |---|---|---|
 | Line | `#1E1E1E` | all outlines, hair, dark trousers, screens |
 | Paper | `#FFFFFF` | skin, most surfaces (skin is never coloured) |
-| Accent | `#C9F03D` (lime) | ONE focus per image: the key person's clothing, the key object, leaves |
-| Blob | `#E8F9B0` (pale lime) | one organic background shape behind the scene |
+| Accent | `#5B93EE` (calm blue, variant B) | ONE focus per image: the key person's clothing, the key object, leaves |
+| Blob | `#E4EEFF` (pale blue) | one organic background shape behind the scene |
 | Secondary | `#D9D9D9` (light grey) | second-level objects, other people's clothes |
+
+**Blue, not lime (owner 2026-11-28: „чёрный, белый и синий… делаем сразу нормально все”).** The owner chose variant B
+„спокойный” on 2026-11-28: accent `#5B93EE`, blob `#E4EEFF` (variant A, `#175CD3` / `#DCE9FF`, was not chosen). Until
+2026-11-28 the accent was lime `#C9F03D` with the blob `#E8F9B0`. All 638 lime pictures were recoloured in place by
+`tools/art-recolor/recolor.mjs --write --variant B` (SVG by colour value, WebP pixel by pixel; black, white and grey
+unchanged; `words/a2/kilo.webp` and `kohv.webp` have no lime and were not touched). Never generate a new lime picture;
+the visuals' prompts (`art/visuals/*`) and `crm-v2/scripts/kids-art.mjs` now say blue.
 
 No other colours, no gradients, no shading, no textures, no photographic detail. Text inside the image only when it is
 the learning content (a timetable, a sign, a price tag) and then short, Estonian, legible.
@@ -41,7 +49,7 @@ the learning content (a timetable, a sign, a price tag) and then short, Estonian
 
 | Name | Age | Look (always) | Typical role |
 |---|---|---|---|
-| **Anna** | 28 | long dark hair, round glasses, lime top | main learner, new in Tallinn, office job |
+| **Anna** | 28 | long dark hair, round glasses, blue top | main learner, new in Tallinn, office job |
 | **Markus** | 34 | short hair, beard, work jacket | warehouse worker, practical problems |
 | **Liis** | 45 | bob haircut, cardigan, lanyard | teacher / official / service desk |
 | **Viktor** | 63 | hat, moustache, coat, walking stick optional | neighbour, older generation, pensioner |
@@ -49,7 +57,7 @@ the learning content (a timetable, a sign, a price tag) and then short, Estonian
 | **Jaan** | 38 | curly hair, apron or sweater, dog (Muki) | café owner / neighbour / father |
 
 **Children's speaking club (k11) mascot — Kriksu** (owner 2026-11-21): a one-year-old puppy, white with one black ear,
-a lime scarf; new in the club, the children help him. Files `crm-v2/public/kids-art/kriksu-{wave,think,oops,happy}.svg`
+a blue scarf; new in the club, the children help him. Files `crm-v2/public/kids-art/kriksu-{wave,think,oops,happy}.svg`
 (kids-art line style, 300×300). He opens every meeting in a comic (`comic` block) and marks the surprise squares of the
 board game (`boardgame` block); the club children are Mia (kids-art `girl`) and Mark (`boy`), the child is „Sina” (`child`).
 
@@ -88,10 +96,10 @@ to every later request so faces stay the same.
 
 ```
 Flat modern line-art illustration for an adult Estonian language textbook.
-Style: bold uniform black outlines (#1E1E1E), white fills, white skin, ONE lime accent colour (#C9F03D) used only on
-{accent}, one soft pale-lime organic blob (#E8F9B0) behind the scene, light grey (#D9D9D9) for secondary objects,
+Style: bold uniform black outlines (#1E1E1E), white fills, white skin, ONE blue accent colour (#5B93EE) used only on
+{accent}, one soft pale-blue organic blob (#E4EEFF) behind the scene, light grey (#D9D9D9) for secondary objects,
 a few simple leafy plants and 2–3 small floating topic objects, generous white margin, no gradients, no shading,
-no texture, no other colours. Adult proportions, simple friendly faces.
+no texture, no other colours (no green, no lime, no yellow). Adult proportions, simple friendly faces.
 Characters (keep exactly as in the attached cast sheet): {cast descriptions}.
 Scene: {scene}. Text in the image, exactly and only: {text}.
 Format: {3:2 landscape | 1:1 square | 2:3 portrait}, white background.
