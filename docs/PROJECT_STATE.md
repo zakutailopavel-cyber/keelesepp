@@ -10,6 +10,17 @@
 - Risks: WebP is encoded a second time (q90, files ≈ +25 %, textbook-art 40 MB → ≈ 50 MB); green-in-life things (leaves, sprout) turn blue; black inner lines are weaker on the saturated blue A; published sheets use the same URLs, so they change at the site release, and blue pictures will sit on pages whose design is still lime until the CSS follows; pictures in Storage / pasted by hand are not touched.
 - Next safe step: the owner picks A or B on the sample grid → stage 2 in this branch: `--write --variant <A|B>`, art bible fixed to the chosen values, spot check of ~40 pictures, then a separate PR for the lime of the page design (mockup first).
 
+## 2026-11-20 · agent/b1eksp-installed — B1 eksperimentaalkursus in production · docs only
+
+- Checked main: 6eefa3f (2026-11-20 release, includes #1291 phase labels + versions card fix, #1292 course b1eksp).
+- Owner 2026-11-20 „Да, сливай и выкладывай курс”: created (create-only, from the export of fresh main 50d9f90)
+  `curriculumLessons/b1eksp-001` „Markus bussis” and `b1eksp-002` „Markuse pere” (level „B1 eksperimentaalkursus”,
+  `phaseLabels: { discover: 'Täiskasvanu', practice: 'Laps' }`), each with published sheets `worksheets/discover`
+  (Täiskasvanu) and `worksheets/practice` (Laps), version 1, plus `worksheetVersions/{id}_{phase}_studio_v1`.
+  Nothing existing was changed; nothing is assigned to students.
+- #1291 follow-up commit: a lesson in versions is done with one sheet on the board; the room card offers
+  „Täiskasvanu” / „Laps” as two buttons instead of placing both.
+- Next safe step: lesson 3 of module „Tutvus” (owner to choose: Markus's day, home or town); real art for Markus.
 ## 2026-11-28 — children's courses: every Sunday lesson in two 45-min parts, wider topic, full pages (agent/kids-all-lessons)
 
 - Main checked: 306c632 (2026-11-28). Branch `agent/kids-all-lessons`, draft PR #1397 „Kids courses: every Sunday lesson in two 45-min parts, wider topic, full pages”; it is built on `agent/kids-one-sheet-per-lesson` (PR #1391) and supersedes it. No deploy, no production writes, nothing published.
