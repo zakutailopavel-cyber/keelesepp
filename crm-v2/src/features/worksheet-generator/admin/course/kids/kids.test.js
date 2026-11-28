@@ -86,6 +86,33 @@ describe('children’s courses 5–6, 6–7, 8–9 and the speaking club 10–12
     })));
   });
 
+  it('5–6 and 6–7: one Sunday = one lesson in two 45-min parts, a second game widens the topic (owner 2026-11-28)', () => {
+    KIDS_PROGRAMS.filter((p) => ['k56', 'k67'].includes(p.id)).forEach((program) => {
+      const mod = KIDS_MODULES.find((m) => m.MODULE.id === `${program.id}-module-01`);
+      const sheets = moduleSheets(mod);
+      program.lessons.forEach((lesson, i) => {
+        const lessonId = `${program.id}-${String(i + 1).padStart(3, '0')}`;
+        const { discover, practice, transfer } = sheets[lessonId];
+        expect([discover, practice, transfer].map((d) => d.meta.displayLabel), lessonId).toEqual(['1. osa · 45 min', '2. osa · 45 min', '3 Kodus vanemaga']);
+        // the second game and the movement break have a name the plan can print
+        expect(lesson.game2, lessonId).toMatch(/^«[^»]+»: .{80,}/);
+        expect(lesson.move, lessonId).toBeTruthy();
+        [discover, practice].forEach((doc) => {
+          const plan = doc.blocks[0];
+          expect(plan.type, lessonId).toBe('notice');
+          const minutes = plan.data.lines.match(/— (\d+) мин/g).map((m) => Number(m.match(/\d+/)[0]));
+          expect(minutes.reduce((a, b) => a + b, 0), lessonId).toBe(45);
+          expect(minutes.every((m) => m >= 4), `${lessonId} a step under 4 minutes`).toBe(true);
+        });
+        expect(discover.blocks[0].data.lines.match(/Игра/g).length, lessonId).toBe(2);
+        // part 2 always colours and writes; the home sheet has the parents' note first
+        expect(practice.blocks.map((b) => b.type), lessonId).toEqual(expect.arrayContaining(['coloring', 'tracing']));
+        expect(practice.blocks.find((b) => b.type === 'tracing').data.rows.length, lessonId).toBeLessThanOrEqual(3);
+        expect(transfer.blocks[0].data.heading, lessonId).toMatch(/Vanemale/);
+      });
+    });
+  });
+
   it('speaking club 10–12: sheet 1 = lesson 1, sheet 2 = lesson 2, sheet 3 = cards (owner 2026-11-28)', () => {
     const mod = KIDS_MODULES.find((m) => m.MODULE.id === 'k11-module-01');
     Object.entries(moduleSheets(mod)).forEach(([lessonId, { discover, practice, transfer }]) => {
@@ -112,6 +139,8 @@ describe('children’s courses 5–6, 6–7, 8–9 and the speaking club 10–12
       // lesson 2: the snack, „Leia keegi”, the minute talk, „Ma oskan”
       expect(practice.blocks[1].type, lessonId).toBe('phrasebank');
       expect(types(practice), lessonId).toEqual(expect.arrayContaining(['table', 'planning', 'selfcheck']));
+      // page 2 of part 1 is never the dialogue alone: the comic, or two short written tasks read aloud
+      expect(types(discover).includes('comic') || (types(discover).includes('gaps') && types(discover).includes('wordorder')), lessonId).toBe(true);
       [discover, practice, transfer].forEach((doc) => expect(doc.free || [], lessonId).toEqual([]));
     });
   });
