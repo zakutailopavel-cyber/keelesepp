@@ -66,6 +66,7 @@ A function changed on main after its row above is **not live** — compare with
 
 Newest first. One line per deploy: date UTC · target(s) · commit · who · note.
 
+- 2026-11-28 20:2x · data: curriculumLessons k56-001…012, k67-001…012, k11-001…020 · `00d36d1` · Claude (owner: „Делай” after the screenshots of #1397) · 132 sheets republished as the next version (old versions kept in `worksheetVersions`), 44 lesson plan texts (`description`, `roadmapVersion 2026-11-28.2`) updated; no sheet had someone else's edits; no site release needed
 - 2026-11-28 19:40–19:41 · Firestore rules + functions financeApi, staffOperationsApi · `0d6c8e7` · Claude (owner: „Сливай готовые, делай то что хотела бухгалтер”) · #1287 Partnerid, #1197; both „Deploy complete”; hosting released after this entry is merged
 - 2026-11-28 10:26 · hosting (release.yml) · `89455c3` · Claude (owner OK „Да, выпускай”) · #1387; the first release through the deploy gate of #1385 — its step logged „Rules and functions on main match the deploy ledger (rules 8289b26, storage 00e3eae)”; Vercel success, site 200. No rules / functions change
 - 2026-11-28 09:56 · Firestore database `(default)` · — · Claude (owner: „включи защиту от удаления”) · delete protection ENABLED (checked after the change); 09:53–10:08 trial restore of backup `84ca3854` into `restore-test`, compared by counts and deleted — docs/BACKUP_RESTORE.md
