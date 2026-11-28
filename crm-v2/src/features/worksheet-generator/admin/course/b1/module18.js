@@ -23,7 +23,7 @@ export const LESSONS = withShapes({
     title: 'Plaan läks katki',
     canDo: 'Ma saan häälsõnumist ja raadiointervjuust aru, mis muutus, helistan keelekooli, selgitan viisakalt oma probleemi ja lepin kokku uue lahenduse.',
     discover: [
-      B.review('086_d_review', [['Mida pidi Sofia teates naabritele talgute kohta kindlasti kirjutama?', 'a2b1-084'], ['Millised päevad on Tuul Logistikas märtsist kõigi ühised kontoripäevad?', 'a2b1-077'], 'Millal läks sinu plaan viimati viimasel hetkel katki?']),
+      B.review('086_d_review', [['Mida pidi Sofia teates naabritele talgute kohta kindlasti kirjutama?', 'a2b1-084'], ['Mida sa juhile soovitasid: töötada kodus või kontoris? Miks?', 'a2b1-077'], 'Millal läks sinu plaan viimati viimasel hetkel katki?']),
       B.topicOpener('086_d_open', 'Teema avaleht: pühad ja tähtpäevad Eestis', [
         'Eestis on üks rahvuspüha ja üksteist riigipüha. Rahvuspüha on iseseisvuspäev ehk Eesti Vabariigi aastapäev 24. veebruaril. Riigipühad on uusaasta 1. jaanuaril, suur reede, ülestõusmispühade esimene püha, kevadpüha 1. mail, nelipühade esimene püha, võidupüha 23. juunil, jaanipäev 24. juunil, taasiseseisvumispäev 20. augustil ning jõululaupäev, esimene ja teine jõulupüha 24.–26. detsembril. Seaduse järgi on kõik need päevad puhkepäevad. Jõululaupäev lisati riigipühade hulka 2005. aastal.',
         'Osa pühi on igal aastal samal kuupäeval, teised on liikuvad pühad. Ülestõusmispühad algavad esimesel täiskuu pühapäeval pärast kevadist pööripäeva, nii et ka suur reede ja nelipühad on igal aastal eri kuupäeval. Lisaks pühadele on Eestis kuusteist riiklikku tähtpäeva, näiteks emakeelepäev 14. märtsil, emadepäev mai teisel pühapäeval ja isadepäev novembri teisel pühapäeval. Tähtpäevad ei ole vabad päevad. Pidulikke riiklikke üritusi korraldatakse iseseisvuspäeval, võidupühal ja taasiseseisvumispäeval; jõulude, lihavõtete ja jaanipäeva tähistamist riik ei korralda.',
@@ -402,7 +402,7 @@ export const LESSONS = withShapes({
     title: 'Kuidas me tähistame?',
     canDo: 'Ma loen pere sõnumeid ja teksti võidupühast ja jaanipäevast, avaldan arvamust, lepin perega kokku, kus ja kuidas suurt pidu tähistada, ning tutvustan oma kodumaa püha.',
     discover: [
-      B.review('088_d_review', [['Mis oli Igori jutus pööre ja kuidas lugu lõppes?', 'a2b1-087'], ['Mis tingimusel võib Oskar juulis jalgpallilaagrisse minna?', 'a2b1-073'], 'Milline püha on sinu peres kõige tähtsam?']),
+      B.review('088_d_review', [['Mis oli Igori jutus pööre ja kuidas lugu lõppes?', 'a2b1-087'], ['Millise plaani A ja plaani B te naabrite laupäevaks valisite?', 'a2b1-073'], 'Milline püha on sinu peres kõige tähtsam?']),
       B.text('088_d_hook', 'Suur uudis', 'Esmaspäeva õhtul, 15. mail tuli pere grupivestlusse suur uudis: Jaanist saab augustist Kase kooli köögijuhataja. Kõik tahavad tähistada, aga igaühel on oma mõte, kus, millal ja kuidas. Jaanipäevani on veel viis nädalat, aga suvised pidupäevad lepitakse Eestis kokku aegsasti. Täna loed pere sõnumeid, saad teada, kuidas Eesti suve suurimaid pühi tähistatakse, ja lepid perega kokku suure peo.'),
       tag(B.reading('088_d_chat', 'Pere grupivestlus.', 'Loe pere sõnumeid. Vasta küsimustele oma sõnadega; viimasele küsimusele vasta oma arvamusega.', 'Grupp „Metsad ja sugulased”', [
         'Jaan: Suur uudis! Direktor Aivar kutsus mind täna enda juurde. Kase kooli köök tehakse suvel suuremaks, sest sügisest söövad meie sööklas ka naaberlasteaia lapsed. Augustist olen ma köögijuhataja ja minu alluvuses on kaks uut kokka!',
