@@ -183,7 +183,7 @@ export default function PracticeFlow({
         {cards?.length ? <FlashcardSession key={`words-${today.date}`} cards={cards} language={language} hideProgress
           onProgress={({ done, total }) => setLive((now) => ({ ...now, part: total ? done / total : 0 }))}
           onRate={(item, rating, nextSide) => { answered(rating !== 'again'); return readOnly ? undefined : rateWord(wordsService, words, item, rating, nextSide); }}
-          onFinish={(stats) => { count({ asked: stats?.firstTry, right: stats?.correctFirst, words: stats?.cards || stats?.firstTry }); finishStep('words'); }}
+          onFinish={(stats) => { count({ asked: stats?.firstTry, right: stats?.correctFirst, words: new Set((cards || []).map((card) => card.word?.id || card.id)).size || stats?.cards }); finishStep('words'); }}
           onClose={() => afterStep('words')} closeLabel="Edasi" />
           : <div className="pf-actions"><p>Täna pole ühtegi kaarti. Tubli!</p><Button onClick={skip}>Edasi</Button></div>}
       </div> : null}

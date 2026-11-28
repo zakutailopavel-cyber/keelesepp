@@ -205,8 +205,9 @@
 .pr-lesson--bare .pr-builder__line{min-height:110px}
 .pr-feedback.has-aside{grid-template-columns:minmax(0,1fr) 64px;column-gap:var(--space-3)}
 .pr-feedback.has-aside>*{grid-column:1}
-.pr-feedback.has-aside>.pr-feedback__aside{grid-column:2;grid-row:1 / span 3;align-self:start;width:64px}
+.pr-feedback.has-aside>.pr-feedback__aside{grid-column:2;grid-row:1 / span 2;align-self:start;width:64px;overflow:hidden}
 .pr-feedback.has-aside>.pr-feedback__rule,.pr-feedback.has-aside>.pr-reveal{grid-column:1 / -1}
+.pr-feedback__aside .pf-pet{display:block;width:64px;max-width:64px;height:auto;margin:0}
 .pr-feedback__aside svg{display:block;width:100%;height:auto}
 .pr-feedback__xp{font-weight:800}
 .pr-feedback__meaning{color:var(--muted);font-size:1rem}

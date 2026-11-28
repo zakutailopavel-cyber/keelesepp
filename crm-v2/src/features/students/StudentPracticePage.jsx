@@ -20,7 +20,7 @@ import { petRequest } from '../pet/petRequest.js';
 import { fullSentence } from '../practice/engine/items.js';
 import { loadStudentPractice, sentencesAvailable } from '../practice/studentPractice.js';
 import { usePracticeProgress } from '../practice/usePracticeProgress.js';
-import { useStudentWords } from '../vocabulary/useStudentWords.js';
+import { useStudentWordsState } from '../vocabulary/useStudentWords.js';
 import { hasWordAudio, loadWordAudio } from '../vocabulary/wordAudio.js';
 import { COURSE_LOADERS } from '../worksheet-generator/admin/course/courseLoaders.js';
 import { dailyPlan } from '../vocabulary/dailyReview.js';
@@ -59,7 +59,7 @@ export default function StudentPracticePage({
     const monologue = monologueCard && Array.isArray(monologues) ? monologueTask({ student: monologueCard, monologues }) : null;
     return { students, pet: pet || null, sheets, homework, submissions, schedule: scheduleLists.flat(), lessons: lessonLists.flat(), tasks: monologue ? [{ ...monologue, to: '/student/monoloog' }] : [] };
   }, [homeworkRepository, lessonRepository, preview?.studentId, scheduleRepository, studentRepository, user.uid]);
-  const words = useStudentWords((state.data?.students || []).map((student) => student.id), wordsService);
+  const { words, loaded: wordsLoaded } = useStudentWordsState((state.data?.students || []).map((student) => student.id), wordsService);
   const progress = usePracticeProgress(user, { readOnly: Boolean(preview), ...(practiceService ? { service: practiceService } : {}) });
   const [reaction, setReaction] = useState('');
   // „Ava kaardid” on a teacher's word task in „Ülesanded” (?kaardid=<homeworkId>): that task's cards first
@@ -102,7 +102,7 @@ export default function StudentPracticePage({
   const fedLine = hasPet ? petRequest({ plan: { steps: [{ key: 'words', state: 'done' }] }, lang }) : null;
   const reward = hasPet ? nextReward({ progress: petGrowth, pet }) : null;
   const tomorrowDay = shiftDate(today, 1);
-  const tomorrow = dailyPlan(ownWords(words), { now: new Date(`${tomorrowDay}T12:00:00`).getTime(), today: tomorrowDay }).count;
+  const tomorrow = dailyPlan(ownWords(words), { now: new Date(`${tomorrowDay}T12:00:00`).getTime(), today: tomorrowDay }).words.length;
 
   return <div className="page-content">
     {header}
@@ -112,7 +112,7 @@ export default function StudentPracticePage({
           readOnly={Boolean(preview)} onTick={(key) => progress.save({ done: [key] })} onDone={() => { setReaction('words'); state.reload(); }} /> : null}
         <PracticeFlow plan={plan} today={progress.today} streak={progress.streak} pet={pet} petStage={petStage} lang={lang} language={main?.preferredLanguage || ''}
           words={words} wordsService={wordsService} readOnly={Boolean(preview)} loadPractice={loadPractice}
-          autoStart={autoStart && !wordTask} onLeave={autoStart ? () => navigate('/student') : undefined}
+          autoStart={autoStart && !wordTask && wordsLoaded} onLeave={autoStart ? () => navigate('/student') : undefined}
           learnDays={progress.practice.learnDays || []} reward={reward} tomorrow={tomorrow} thanks={fedLine}
           onTick={(key) => progress.save({ done: [key] })} onReact={setReaction} />
         {/* the teacher's next task: after the practice, never its first step (owner + review 2026-11-11) */}

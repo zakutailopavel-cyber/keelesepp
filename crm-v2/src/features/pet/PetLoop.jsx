@@ -100,9 +100,9 @@ export default function PetLoop({
   else if (ready && variant === 'home') line = thanksLine('ready', lang);
   else line = petGreeting({ petName: pet.name, progress: { ...progress, mood: 'calm' }, pendingHomework, lessonToday, subject, lastSpeech: speech[0] || null, now });
   const feeling = moodLabel({ mood, done: Boolean(reaction) || done });
-  // the day's one request: shown instead of the greeting until something else happens (a reaction, „glad you're back”)
+  // the day's one request: it wins over the greeting and „glad you're back” — only a reaction to a finished step speaks first
   const asking = Boolean(ask) && variant === 'home';
-  if (asking && !reaction && !back) line = { text: ask.text, hint: ask.hint, lang: ask.lang || lang };
+  if (asking && !reaction) line = { text: ask.text, hint: ask.hint, lang: ask.lang || lang };
   const belly = asking ? Math.max(0, Math.min(100, Math.round(reaction === 'finished' ? 100 : ask.belly))) : 0;
 
   return (

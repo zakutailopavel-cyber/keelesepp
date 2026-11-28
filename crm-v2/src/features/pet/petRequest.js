@@ -46,7 +46,7 @@ export function petRequest({ plan, needs = {}, words = [], lang = 'et', today, n
   const active = steps.filter((step) => step.state !== 'empty');
   const first = todo[0]?.key || '';
   const key = !active.length ? 'none' : !todo.length ? 'done' : LINES[first] ? first : 'none';
-  const count = key === 'words' ? dailyPlan(words.filter((word) => !isOwnSentence(word)), { now, ...(today ? { today } : {}) }).count : 0;
+  const count = key === 'words' ? dailyPlan(words.filter((word) => !isOwnSentence(word)), { now, ...(today ? { today } : {}) }).words.length : 0;
   const food = Math.max(0, Math.min(100, Math.round(Number(needs.food ?? 100))));
   const done = key === 'done' || key === 'none';
   const row = LINES[key];

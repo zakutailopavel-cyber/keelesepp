@@ -144,3 +144,11 @@
   .sh-more .sh-sections { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { .sh-row > svg:last-child, .sh-more > summary svg { transition: none; } }
+/* a phone (mockup 1): one column in the order step → pet → week → teacher / lesson rows */
+@media (max-width: 760px) {
+  .sh-main, .sh-side { display: contents; }
+  .sh-main > .sh-step { order: 1; }
+  .sh-side > .pl, .sh-side > .sh-pet { order: 2; }
+  .sh-main > .sh-week { order: 3; }
+  .sh-side > .sh-rows { order: 4; }
+}

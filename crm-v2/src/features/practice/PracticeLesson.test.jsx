@@ -101,3 +101,25 @@ describe('PracticeLesson', () => {
     expect(input).toHaveValue('kõ');
   });
 });
+
+describe('PracticeLesson inside the full-screen day session (bare, owner 2026-11-28)', () => {
+  it('no own ✕ or bar; a right answer shows +1 XP, the whole sentence and the pet; the end goes straight on', () => {
+    const onStep = vi.fn();
+    const onDone = vi.fn();
+    const onFinish = vi.fn();
+    render(<PracticeLesson items={[choice]} lang="ru" bare gain onStep={onStep} onDone={onDone} onFinish={onFinish} aside={<span data-testid="pet" />} />);
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Lõpeta harjutus' })).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: /seepärast/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kontrolli' }));
+    const feedback = feedbackStatus();
+    expect(feedback).toHaveTextContent('+1 XP');
+    expect(within(feedback).getByText('Ta õppis öösel, seepärast oli ta väsinud.')).toBeInTheDocument();
+    expect(within(feedback).getByTestId('pet')).toBeInTheDocument();
+    expect(onStep).toHaveBeenLastCalledWith(expect.objectContaining({ verdict: 'correct', retry: false }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edasi' }));
+    expect(onFinish).toHaveBeenCalled();
+    expect(onDone).toHaveBeenCalled();
+    expect(screen.queryByText(/Valmis/)).toBeNull();
+  });
+});

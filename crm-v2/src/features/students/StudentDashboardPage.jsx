@@ -202,9 +202,12 @@ export default function StudentDashboardPage({
   const practiceNext = step.key === 'review' || step.key === 'sentences';
   const wordStep = plan.steps.find((item) => item.key === 'words');
   const sentenceStep = plan.steps.find((item) => item.key === 'sentences');
-  const cardCount = wordStep?.state === 'todo' ? dailyPlan(ownWords(words), { today }).count : 0;
+  // „N sõna” counts words; XP is one per card (a word can come both ways round)
+  const wordPlan = wordStep?.state === 'todo' ? dailyPlan(ownWords(words), { today }) : null;
+  const wordCount = wordPlan?.words.length || 0;
+  const cardCount = wordPlan?.count || 0;
   const sentencesLeft = sentenceStep?.state === 'todo';
-  const practiceParts = [cardCount ? `${cardCount} sõna` : '', sentencesLeft ? (cardCount ? 'laused' : 'Laused ja grammatika') : ''].filter(Boolean).join(' ja ');
+  const practiceParts = [wordCount ? `${wordCount} sõna` : '', sentencesLeft ? (wordCount ? 'laused' : 'Laused ja grammatika') : ''].filter(Boolean).join(' ja ');
   const practiceMinutes = Math.max(1, plan.steps.filter((item) => item.state === 'todo' && item.key !== 'course').reduce((sum, item) => sum + item.minutes, 0));
   const xpLeft = Math.max(0, Math.min(DAILY_XP_CAP - practice.today.xp, cardCount + (sentencesLeft ? LESSON_SIZE : 0)));
   const streakDay = learnDays.includes(today) ? streak : streak + 1;
