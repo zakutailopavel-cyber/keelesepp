@@ -99,6 +99,13 @@
 - Checks: `cd crm-v2 && npx vitest run src/features/worksheet-generator` → 89 files passed, 1 skipped; 1850 tests passed, 12 skipped.
 - Known limit: found by sampling. There is still no automatic language check in CI (`tools/course-audit/language.py` is not wired in), so other slips can exist. Lessons already copied into a student's lesson or edited by hand in the CRM keep their old text.
 - Next step: owner review → merge → release; then wire the speller into CI.
+## 2026-11-28 — agent roles for the „office” (agent/office-roles)
+
+- Main checked: 0ea507f. Owner: „сделаем агентов которые будут выполнять роли: методист, учителя по предметам, фин аналитик и все остальные … чтобы работа всегда шла и было кому проверить”.
+- Added `.claude/agents/`: `metodist`, `opetaja-eesti`, `opetaja-inglise`, `opetaja-matemaatika`, `finantsanalyytik` (read-only), `kontrollija` (reviews every PR, never merges), `arendaja`. Each file carries the common hard limits of AGENTS.md (no deploy / production writes / client messages without the owner, mockup first, separate PRs, report format).
+- Use: `claude --agent <name>` in a worktree, or a role folder with `.claude/settings.local.json` `{"agent": "<name>"}`. The local Pixel Agents office (npm `pixel-agents` 1.6.0 in `~/.keelesepp-helpers/pixel-agents`, `127.0.0.1:3100`) shows each running role as a character; it is a local tool, not part of the site.
+- No code change, no deploy, no production data.
+- Next step: the owner decides which roles run on a schedule (cost) — nothing runs by itself yet.
 ## 2026-11-28 — children's groups: one Sunday = one lesson of one topic in two 45-min parts (agent/kids-one-sheet-per-lesson)
 
 - Main checked: 0ea507f. Owner: „для детей слишком много листов, не понимают какой смотреть и учитель тоже … два урока по 45 минут”, and „свободное место опять” (half-empty pages).
