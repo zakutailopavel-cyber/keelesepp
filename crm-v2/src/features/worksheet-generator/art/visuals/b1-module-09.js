@@ -3,7 +3,7 @@
 // 042 an office board „who is where” with a message pad, 043 two job ads, 044 an interview card with the employer's five
 // questions, „claim → example → link” and three questions to ask). They are line drawings the content agent made from
 // hand-written SVG (not generated) as working pictures in the palette of TEXTBOOK_ART_BIBLE.md §2 (black line, white, one
-// lime accent, pale-lime blob, grey); Codex may redraw them from the same briefs. No people of the continuing story. Each
+// blue accent, pale-blue blob, grey); Codex may redraw them from the same briefs. No people of the continuing story. Each
 // picture stands directly above the task that uses it (`place` = that task's id), so the picture and its task share a
 // page. The earlier pictures (Codex, built-in image generation; cast scenes) are in RETIRED below; their files stay in
 // public/ (b2-module-06.js reuses a2b1-045-avasta-1).
@@ -13,7 +13,7 @@ export default [
     phase: "transfer",
     format: "diagram",
     cast: [],
-    scene: "Kuus ametikaarti kahes reas heleroheline laigu peal; esimese kaardi päis laimirohelisena. Iga kaart: päis ameti nimega, ikoon ja kolm rida. „KOKK” pann: „kus: köök”, „vastutab: toit”, „E–R 7–15”. „ÕDE” rist: „kus: haigla”, „hoolitseb: haiged”, „ka öösel”. „KULLER” pakk: „kus: auto”, „vastutab: pakid”, „ka laupäeval”. „RAAMATUPIDAJA” kalkulaator: „kus: kontor”, „tegeleb: arved”, „9–17”. „ÕPETAJA” tahvel: „kus: kool”, „tegeleb: lapsed”, „8–15”. „EHITAJA” kiiver: „kus: ehitus”, „vastutab: maja”, „7–16”. Lauseid ei ole: vormid (kokana, toidu eest, arvetega) teeb õppija ise.",
+    scene: "Kuus ametikaarti kahes reas helesinine laigu peal; esimese kaardi päis sinisena. Iga kaart: päis ameti nimega, ikoon ja kolm rida. „KOKK” pann: „kus: köök”, „vastutab: toit”, „E–R 7–15”. „ÕDE” rist: „kus: haigla”, „hoolitseb: haiged”, „ka öösel”. „KULLER” pakk: „kus: auto”, „vastutab: pakid”, „ka laupäeval”. „RAAMATUPIDAJA” kalkulaator: „kus: kontor”, „tegeleb: arved”, „9–17”. „ÕPETAJA” tahvel: „kus: kool”, „tegeleb: lapsed”, „8–15”. „EHITAJA” kiiver: „kus: ehitus”, „vastutab: maja”, „7–16”. Lauseid ei ole: vormid (kokana, toidu eest, arvetega) teeb õppija ise.",
     accent: "the first card header",
     text: ["KOKK", "ÕDE", "KULLER", "RAAMATUPIDAJA", "ÕPETAJA", "EHITAJA", "kus: köök", "vastutab: toit", "E–R 7–15", "kus: haigla", "hoolitseb: haiged", "ka öösel", "kus: auto", "vastutab: pakid", "ka laupäeval", "kus: kontor", "tegeleb: arved", "9–17", "kus: kool", "tegeleb: lapsed", "8–15", "kus: ehitus", "vastutab: maja", "7–16"],
     learningJob: "mängida „Arva ära amet”: kirjeldada ametit nime ütlemata (töötab kokana, vastutab toidu eest, tegeleb arvetega, hoolitseb haigete eest) ja küsida, kuni paariline arvab ära; siis rääkida oma tööst",
@@ -27,7 +27,7 @@ export default [
     phase: "transfer",
     format: "diagram",
     cast: [],
-    scene: "Kontori tahvel heleroheline laigu peal, laimirohelise päisega „KES KUS ON? · neljapäev”. Veerud: kes, kus? mida teeb?, tagasi. Read ikooniga: käepigistus „juhataja” „kliendiga kohtumas” „kell 13”; tass „raamatupidaja” „lõunal söömas” „kell 13.30”; kast „logistik” „laos kaupa kontrollimas” „kell 11”; rong „müügijuht” „Tartus koolitusel” „reedel”; kraadiklaas „IT-tugi” „haige” „esmaspäeval”. All telefon „Sõnum: kes? number? mida öelda?” ja tühi märkmeplokk kolme reaga.",
+    scene: "Kontori tahvel helesinine laigu peal, sinise päisega „KES KUS ON? · neljapäev”. Veerud: kes, kus? mida teeb?, tagasi. Read ikooniga: käepigistus „juhataja” „kliendiga kohtumas” „kell 13”; tass „raamatupidaja” „lõunal söömas” „kell 13.30”; kast „logistik” „laos kaupa kontrollimas” „kell 11”; rong „müügijuht” „Tartus koolitusel” „reedel”; kraadiklaas „IT-tugi” „haige” „esmaspäeval”. All telefon „Sõnum: kes? number? mida öelda?” ja tühi märkmeplokk kolme reaga.",
     accent: "the board header",
     text: ["KES KUS ON? · neljapäev", "kes", "kus? mida teeb?", "tagasi", "juhataja", "kliendiga kohtumas", "kell 13", "raamatupidaja", "lõunal söömas", "kell 13.30", "logistik", "laos kaupa kontrollimas", "kell 11", "müügijuht", "Tartus koolitusel", "reedel", "IT-tugi", "haige", "esmaspäeval", "Sõnum:", "kes? number? mida öelda?"],
     learningJob: "vastata töö juures telefonile: öelda tahvli järgi, kus kolleeg on ja millal ta tagasi tuleb (on kohtumas, on söömas, tuleb söömast, läks kontrollima), kirjutada sõnum üles ja reageerida helistaja varjatud infole (õpetaja kaardil)",
@@ -41,7 +41,7 @@ export default [
     phase: "transfer",
     format: "diagram",
     cast: [],
-    scene: "Kaks töökuulutust kõrvuti heleroheline laigu peal. A, laimirohelise päisega „KOKA ABI”, „TÖÖPAKKUMINE · lasteaed Mesimumm”, pann: „E–R 7.00–15.30”, „köögikogemus: vähemalt 1 aasta”, „eesti keel: suhtlustase”, „pakume: tasuta lõuna, koolitus”, „CV + kiri 15. märtsiks”. B, valge päisega „KLIENDITEENINDAJA”, „TÖÖPAKKUMINE · spordikeskus Laine”, telefon: „vahetustega, ka laupäeval”, „vastad telefonile ja kirjadele”, „arvutioskus”, „pakume: tasuta ujula”, „CV + kiri 20. märtsiks”.",
+    scene: "Kaks töökuulutust kõrvuti helesinine laigu peal. A, sinise päisega „KOKA ABI”, „TÖÖPAKKUMINE · lasteaed Mesimumm”, pann: „E–R 7.00–15.30”, „köögikogemus: vähemalt 1 aasta”, „eesti keel: suhtlustase”, „pakume: tasuta lõuna, koolitus”, „CV + kiri 15. märtsiks”. B, valge päisega „KLIENDITEENINDAJA”, „TÖÖPAKKUMINE · spordikeskus Laine”, telefon: „vahetustega, ka laupäeval”, „vastad telefonile ja kirjadele”, „arvutioskus”, „pakume: tasuta ujula”, „CV + kiri 20. märtsiks”.",
     accent: "the header of ad A",
     text: ["KOKA ABI", "KLIENDITEENINDAJA", "TÖÖPAKKUMINE · lasteaed Mesimumm", "TÖÖPAKKUMINE · spordikeskus Laine", "E–R 7.00–15.30", "köögikogemus: vähemalt 1 aasta", "eesti keel: suhtlustase", "pakume: tasuta lõuna, koolitus", "CV + kiri 15. märtsiks", "vahetustega, ka laupäeval", "vastad telefonile ja kirjadele", "arvutioskus", "pakume: tasuta ujula", "CV + kiri 20. märtsiks", "A", "B"],
     learningJob: "kirjutada ühele kuulutusele 60–90-sõnaline kandideerimiskiri: millisele kohale kandideerin, mida olen harjunud tegema ja oskan teha (ma- või da-vorm), miks töö sobib ja millal saan alustada",
@@ -55,7 +55,7 @@ export default [
     phase: "transfer",
     format: "diagram",
     cast: [],
-    scene: "Töövestluse kaart heleroheline laigu peal, kolm kasti. Vasakul „TÖÖANDJA KÜSIB”: viis nummerdatud küsimust „Rääkige endast.”, „Kus te varem töötasite?”, „Mis on teie tugevus?”, „Mis on teie nõrkus?”, „Miks just meie?”. Paremal üleval „HEA VASTUS”: kolm ühendatud pilli „väide” „Olen täpne.”, laimiroheline „näide” „Näiteks …”, „seos” „Seepärast …”. Paremal all „KÜSI ISE”: „juhendaja?”, „vahetused?”, „katseaeg?” ja hall inimese siluett.",
+    scene: "Töövestluse kaart helesinine laigu peal, kolm kasti. Vasakul „TÖÖANDJA KÜSIB”: viis nummerdatud küsimust „Rääkige endast.”, „Kus te varem töötasite?”, „Mis on teie tugevus?”, „Mis on teie nõrkus?”, „Miks just meie?”. Paremal üleval „HEA VASTUS”: kolm ühendatud pilli „väide” „Olen täpne.”, sinine „näide” „Näiteks …”, „seos” „Seepärast …”. Paremal all „KÜSI ISE”: „juhendaja?”, „vahetused?”, „katseaeg?” ja hall inimese siluett.",
     accent: "the „näide” pill",
     text: ["TÖÖANDJA KÜSIB", "1", "2", "3", "4", "5", "Rääkige endast.", "Kus te varem töötasite?", "Mis on teie tugevus?", "Mis on teie nõrkus?", "Miks just meie?", "HEA VASTUS", "väide", "Olen täpne.", "näide", "Näiteks …", "seos", "Seepärast …", "KÜSI ISE", "juhendaja?", "vahetused?", "katseaeg?"],
     learningJob: "teha paaris töövestlus: tööandja küsib viis küsimust, kandidaat vastab 3–4 lausega (väide, näide, seos), küsib ise kaks küsimust ja tööandja otsustab, kas võtab ta tööle",

@@ -6,7 +6,7 @@
 // süüa), the four steps of 038 are what the learner tells a new neighbour in the teie form (Valige arst,
 // täitke vorm …), the three people and three packages of 039 are the pair's decision within 45 €.
 // Line drawings the content agent made from hand-written SVG (not generated) in the palette of TEXTBOOK_ART_BIBLE.md §2,
-// one lime accent each; Codex may redraw them from the same briefs. No cast character is drawn or named. The control (040)
+// one blue accent each; Codex may redraw them from the same briefs. No cast character is drawn or named. The control (040)
 // has no picture. The earlier cast scenes (Codex, built-in image generation) are in RETIRED below and their files stay in
 // public/.
 export default [
@@ -15,7 +15,7 @@ export default [
     phase: 'transfer',
     format: 'scene',
     cast: [],
-    scene: 'Nädala kalender raamis, veerud E T K N R. Rida ARVUTIABI: T 10.00 KINNI, 11.00 VABA, 13.00 KINNI; N 10.00 VABA, 12.00 KINNI, 13.30 VABA; teistel päevadel kriips. Rida RÜHMATUBA 15–17: E VABA, T KINNI, K VABA, N KINNI, R VABA. Rida EKSKURSIOON: R 16.00 VABA. VABA lahtrid laimirohelised, KINNI hallid. All legend: VABA = saab broneerida, KINNI.',
+    scene: 'Nädala kalender raamis, veerud E T K N R. Rida ARVUTIABI: T 10.00 KINNI, 11.00 VABA, 13.00 KINNI; N 10.00 VABA, 12.00 KINNI, 13.30 VABA; teistel päevadel kriips. Rida RÜHMATUBA 15–17: E VABA, T KINNI, K VABA, N KINNI, R VABA. Rida EKSKURSIOON: R 16.00 VABA. VABA lahtrid sinised, KINNI hallid. All legend: VABA = saab broneerida, KINNI.',
     accent: 'the title and the VABA cells',
     text: ['RAAMATUKOGU: SEE NÄDAL', 'E', 'T', 'K', 'N', 'R', 'ARVUTIABI', 'RÜHMATUBA', 'EKSKURSIOON', '10.00', '11.00', '12.00', '13.00', '13.30', '15–17', '16.00', 'VABA', 'KINNI', 'VABA = saab broneerida'],
     learningJob: 'küsitlus enne põhiülesannet: õppija küsib kahelt, mis aeg neile sobib (Kas teile sobib kolmapäeval pärast kella nelja?), ja vaatab kalendrist, millal rühmatuba on vaba (See on kinni, aga kolmapäeval on vaba); pildil on ainult kellaajad ja VABA / KINNI, lause koos aja vormiga teeb õppija ise; leitud aeg läheb sõnumisse raamatukogule',
@@ -29,7 +29,7 @@ export default [
     phase: 'transfer',
     format: 'scene',
     cast: [],
-    scene: 'Kuus ruudukujulist silti kahes reas, igaühel number laimirohelises ringis ja üks sõna algvormis: 1 järjekorraautomaat ja pilet nr 17 — „number”; 2 ekraan „NR 17 → 4” — „ekraan”; 3 wifi märk — „wifi tasuta”; 4 pangakaart — „kaart”; 5 läbikriipsutatud taldrik toiduga — „söök”; 6 läbikriipsutatud helisev telefon — „telefon valjusti”. All küsimus „Mida siin peab tegema? Mida võib? Mida ei tohi?”.',
+    scene: 'Kuus ruudukujulist silti kahes reas, igaühel number sinises ringis ja üks sõna algvormis: 1 järjekorraautomaat ja pilet nr 17 — „number”; 2 ekraan „NR 17 → 4” — „ekraan”; 3 wifi märk — „wifi tasuta”; 4 pangakaart — „kaart”; 5 läbikriipsutatud taldrik toiduga — „söök”; 6 läbikriipsutatud helisev telefon — „telefon valjusti”. All küsimus „Mida siin peab tegema? Mida võib? Mida ei tohi?”.',
     accent: 'the title and the six sign numbers',
     text: ['TEENINDUSKESKUS: SILDID', '1', '2', '3', '4', '5', '6', '17', 'NR 17 → 4', 'number', 'ekraan', 'wifi tasuta', 'kaart', 'söök', 'telefon valjusti', 'Mida siin peab tegema? Mida võib? Mida ei tohi?'],
     learningJob: 'Kasuta algus ja juhendi plaan: õppija ütleb iga sildi kohta lause modaalverbiga (Kõigepealt peab võtma numbri. Peab ootama, kuni number tuleb ekraanile. Wifi võib kasutada tasuta. Maksta saab ainult kaardiga. Siin ei tohi süüa. Telefoniga ei tohi valjusti rääkida.) — pildil on ainult nimisõnad, ma- või da-vormi valib õppija ise; siis ütleb paar, mis reeglid on koolis samad ja mis teised (juhendi märksõnad)',
@@ -43,7 +43,7 @@ export default [
     phase: 'transfer',
     format: 'scene',
     cast: [],
-    scene: 'Neli raami, igaühel number laimirohelises ringis ja sina-käsk: 1 „vali arst” — kaks arstikaarti dr Tamm, dr Kask; 2 „täida vorm” — vorm lahtritega NIMI, ISIKUKOOD, AADRESS, TELEFON ja „A B C — trükitähed”; 3 „kirjuta alla” — ALLKIRI rida ja pliiats; 4 „anna vorm” — registraator laua taga, silt REGISTRATUUR. All riba „tasuta · vastus SMS-iga 2 nädala jooksul”.',
+    scene: 'Neli raami, igaühel number sinises ringis ja sina-käsk: 1 „vali arst” — kaks arstikaarti dr Tamm, dr Kask; 2 „täida vorm” — vorm lahtritega NIMI, ISIKUKOOD, AADRESS, TELEFON ja „A B C — trükitähed”; 3 „kirjuta alla” — ALLKIRI rida ja pliiats; 4 „anna vorm” — registraator laua taga, silt REGISTRATUUR. All riba „tasuta · vastus SMS-iga 2 nädala jooksul”.',
     accent: 'the title and the four step numbers',
     text: ['PEREARST: NELI SAMMU', '1', '2', '3', '4', 'vali arst', 'täida vorm', 'kirjuta alla', 'anna vorm', 'dr Tamm', 'dr Kask', 'NIMI', 'ISIKUKOOD', 'AADRESS', 'TELEFON', 'A B C — trükitähed', 'ALLKIRI', 'REGISTRATUUR', 'tasuta · vastus SMS-iga 2 nädala jooksul'],
     learningJob: 'põhiülesanne (esitlus): õppija räägib vanemale naabrile neli sammu teie-vormis — pildil on sina-käsk (vali, täida, kirjuta alla, anna), teie-vormi (valige, täitke, kirjutage alla, andke, ärge unustage) teeb õppija ise; naaber küsib, kas see maksab ja millal vastus tuleb (riba all)',

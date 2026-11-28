@@ -1,8 +1,8 @@
 // Visual briefs of a2b1 module 03; images in crm-v2/public/textbook-art/<level>/<lessonId>/<id>.webp.
 // Methodology v5 rewrite (2026-11-25): one learning visual per teaching lesson (011 two floor plans, 012 the new flat,
 // 013 the empty lot, 014 the way from the station). They are line drawings the content agent made from hand-written SVG
-// (not generated) as working pictures in the palette of TEXTBOOK_ART_BIBLE.md §2 (black line, white, one lime accent,
-// pale-lime blob, grey); Codex may redraw them from the same briefs. The places and people are made up and are not the
+// (not generated) as working pictures in the palette of TEXTBOOK_ART_BIBLE.md §2 (black line, white, one blue accent,
+// pale-blue blob, grey); Codex may redraw them from the same briefs. The places and people are made up and are not the
 // continuing story's cast. The earlier pictures (Codex, built-in image generation; cast scenes) are in RETIRED below;
 // their files stay in public/.
 export default [

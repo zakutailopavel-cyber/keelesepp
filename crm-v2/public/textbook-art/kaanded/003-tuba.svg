@@ -3,7 +3,7 @@
 <rect width="900" height="600" fill="#fff"/>
 <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1E1E1E"/></marker></defs>
 <g font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
-<ellipse cx="450" cy="330" rx="430" ry="250" fill="#E8F9B0"/>
+<ellipse cx="450" cy="330" rx="430" ry="250" fill="#E4EEFF"/>
 <rect x="30" y="30" width="840" height="540" fill="none" stroke="#1E1E1E" stroke-width="4"/>
 <line x1="30" y1="480" x2="870" y2="480" stroke="#1E1E1E" stroke-width="3"/>
 <rect x="60" y="170" width="120" height="310" fill="#fff" stroke="#1E1E1E" stroke-width="3"/>
@@ -15,8 +15,8 @@
 <line x1="300" y1="340" x2="470" y2="340" stroke="#1E1E1E" stroke-width="3"/>
 <path d="M300 200 L265 225 L265 455 L300 480" fill="#D9D9D9" stroke="#1E1E1E" stroke-width="3"/>
 <text x="385" y="185" font-size="24" font-weight="700" text-anchor="middle" fill="#1E1E1E">KAPP</text>
-<ellipse cx="385" cy="318" rx="38" ry="20" fill="#C9F03D" stroke="#1E1E1E" stroke-width="3"/>
-<circle cx="415" cy="292" r="15" fill="#C9F03D" stroke="#1E1E1E" stroke-width="3"/>
+<ellipse cx="385" cy="318" rx="38" ry="20" fill="#5B93EE" stroke="#1E1E1E" stroke-width="3"/>
+<circle cx="415" cy="292" r="15" fill="#5B93EE" stroke="#1E1E1E" stroke-width="3"/>
 <path d="M405 280 L407 266 L415 278 M419 278 L427 266 L428 282" fill="none" stroke="#1E1E1E" stroke-width="3"/>
 <line x1="510" y1="330" x2="700" y2="330" stroke="#1E1E1E" stroke-width="6"/>
 <line x1="525" y1="330" x2="525" y2="480" stroke="#1E1E1E" stroke-width="3"/>
