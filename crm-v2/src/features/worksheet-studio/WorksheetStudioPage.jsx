@@ -40,8 +40,13 @@ import { withHeight, withSpan } from './engine/layout.js';
 import GoalEvidence from './GoalEvidence.jsx';
 import { applyPrintA4 } from './printPage.js';
 import './engine/sheet.css';
+// „Suur tekst” draws the sheet as the phone / tablet column
+import './engine/sheetFlow.css';
 import './worksheetStudio.css';
 import { addItem } from './engine/addItem.js';
+import { KIND_LABEL as FREE_KIND_LABEL, MAX_ITEMS as MAX_FREE, CLIP_KEY as FREE_CLIP_KEY, PRESET_KEYS as FREE_PRESETS, PRESET_LABEL as FREE_PRESET_LABEL, presetItems, PAGE_W as FREE_PAGE_W, alignMany, clipOf, copyToPages, pasteClip, freeItemsOf, itemsInFrame, moveItem, moveMany, newFreeItem, restack, restackMany, spreadMany } from './engine/freeLayer.js';
+import FreeFields, { FreeGroupFields } from './editor/FreeFields.jsx';
+import { FIGURE_TEXT, MAX_FIGURES, figureParagraphs, figuresOf, figuresPatch, newFigure } from './engine/figureFloat.js';
 import { MARK_KINDS, addMark } from './engine/marksModel.js';
 import { VARIANTS, makeVariant } from './engine/variants.js';
 import { setPath } from './engine/inlineEdit.js';
@@ -57,6 +62,7 @@ import { formalLetterDocument } from './engine/templates.js';
 import { CopyMoveDialog, TemplateDialog } from './editor/ReuseDialogs.jsx';
 import { applyLessonTemplate, applySheetTemplate, lessonTemplatePlan, PHASE_SHEETS, phaseLabel } from './sheetReuse.js';
 import { LoadingState } from '../../components/ui/index.js';
+import { TABLET_QUERY, initialColumnView, rememberColumnView, screenMatches, useKeyboardSafeArea } from './editor/touchEditing.js';
 
 // „Uus mallist”: the hard-coded sheets stay available next to the templates staff saved
 const BUILT_IN_TEMPLATES = [
@@ -112,7 +118,7 @@ function PaletteItem({ id, onClick, title, theme = '', children }) {
   );
 }
 
-export default function WorksheetStudioPage({ repository = worksheetDocsService, templates = worksheetTemplatesService, sheetTemplates = worksheetSheetTemplatesService, reuse = sheetReuseService, lessonSheets = lessonWorksheetsService, mediaBank = mediaBankService, speech = languageToolsService, resultsSource = homeworkService, backTo = '/library', backLabel = 'Õppevara', allowCopy = true, allowAssign = true, draftId = '', editorBase = '/library/worksheets', privateFor = '', renderTop = null, initialMode = 'edit' }) {
+export default function WorksheetStudioPage({ repository = worksheetDocsService, templates = worksheetTemplatesService, sheetTemplates = worksheetSheetTemplatesService, reuse = sheetReuseService, lessonSheets = lessonWorksheetsService, mediaBank = mediaBankService, speech = languageToolsService, resultsSource = homeworkService, backTo = '/library', backLabel = 'Õppevara', allowCopy = true, allowAssign = true, draftId = '', editorBase = '/library/worksheets', privateFor = '', renderTop = null, initialMode = 'edit', publishLock = null }) {
   // worksheetId: the lesson's Avasta / Harjuta / Kasuta sheet (/library/lessons/:lessonId/worksheets/:worksheetId)
   const { lessonId, worksheetId } = useParams();
   const isNew = !lessonId || lessonId === 'new';
@@ -137,6 +143,17 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   const [saveError, setSaveError] = useState('');
   const [mode, setMode] = useState(initialMode);
   const [selectedId, setSelectedId] = useState(null);
+  // „Vaba kiht” (Õpik only): the selected free item of the page (engine/freeLayer.js); a block and a free item are
+  // never selected at the same time
+  const [selectedFreeId, setSelectedFreeId] = useState(null);
+  // more free items selected with it (Shift / Ctrl + tap, or „Vali mitu” on a touch screen)
+  const [extraFreeIds, setExtraFreeIds] = useState([]);
+  const [multiTap, setMultiTap] = useState(false);
+  // „Muuda tausta”: the back layer (items behind the blocks) comes over the blocks to be moved and sized
+  const [backFront, setBackFront] = useState(false);
+  // how many free items wait on the free-layer clipboard (kept in the browser, shared by all lessons)
+  const [clipCount, setClipCount] = useState(() => { try { return JSON.parse(globalThis.localStorage?.getItem(FREE_CLIP_KEY) || '[]').length || 0; } catch { return 0; } });
+  const [pageCount, setPageCount] = useState(1);
   const [answers, setAnswers] = useState({});
   const [results, setResults] = useState({});
   const [evidence, setEvidence] = useState(null);
@@ -144,7 +161,12 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   const [original, setOriginal] = useState([]);
   const [leftTab, setLeftTab] = useState('blocks');
   // the left drawer (blocks, bank, sheet, results) opens from the icon rail; a second click on the icon closes it
-  const [leftOpen, setLeftOpen] = useState(true);
+  // on a tablet it starts closed, so the page gets the screen's width (editor/touchEditing.js)
+  const [leftOpen, setLeftOpen] = useState(() => !screenMatches(TABLET_QUERY));
+  // „Suur tekst”: edit the sheet as one column at its real text size (a tablet) instead of the shrunken A4 page
+  const [column, setColumn] = useState(initialColumnView);
+  const toggleColumn = () => setColumn((value) => { rememberColumnView(!value); return !value; });
+  const studioRef = useRef(null);
   // the selected block's content panel; closed with ×, opened again with „Sisu” on the block's bar
   const [panelOpen, setPanelOpen] = useState(true);
   // the selected block's settings float next to it (no fixed right column); the side can be switched
@@ -158,7 +180,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   // Floating UI: the panel sits beside the page at the height of the selected block (a virtual reference = the page's
   // left / right edges and the block's top / bottom), flips to the other side when there is no room, follows scrolling
   const { refs, floatingStyles, isPositioned } = useFloating({
-    open: Boolean(selectedId),
+    open: Boolean(selectedId || selectedFreeId),
     strategy: 'fixed',
     placement: popSide === 'right' ? 'right-start' : 'left-start',
     middleware: [
@@ -170,7 +192,8 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
     whileElementsMounted: autoUpdate,
   });
   useLayoutEffect(() => {
-    const card = selectedId ? globalThis.document?.querySelector(`.ws-page [data-block="${selectedId}"]`) : null;
+    const card = selectedId ? globalThis.document?.querySelector(`.ws-page [data-block="${selectedId}"]`)
+      : selectedFreeId ? globalThis.document?.querySelector(`.ws-page [data-free="${selectedFreeId}"]`) : null;
     if (!card) { refs.setPositionReference(null); return; }
     const page = card.closest('.ws-page') || card;
     refs.setPositionReference({
@@ -181,7 +204,14 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
         return { x: p.left, y: c.top, left: p.left, right: p.right, top: c.top, bottom: c.bottom, width: p.width, height: c.height };
       },
     });
-  }, [selectedId, doc?.blocks, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [selectedId, selectedFreeId, doc?.blocks, doc?.free, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  // a tablet: the block's settings open as a sheet over the lower half of the screen — a block tapped there moves up
+  useEffect(() => {
+    if (!selectedId || !panelOpen || mode !== 'edit' || !screenMatches(TABLET_QUERY)) return;
+    const id = globalThis.CSS?.escape ? globalThis.CSS.escape(selectedId) : selectedId;
+    const card = globalThis.document?.querySelector(`.st-canvas [data-block="${id}"]`);
+    if (card && card.getBoundingClientRect().top > (globalThis.innerHeight || 0) * 0.42) card.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+  }, [selectedId, panelOpen, mode]);
   // hidden until placed, or it flashes in the top-left corner for a moment
   const popStyle = { ...floatingStyles, opacity: isPositioned ? 1 : 0 };
   const [cut, setCut] = useState({ busy: false, error: '' });
@@ -212,6 +242,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   const [focus, setFocus] = useState(() => { try { return window.localStorage.getItem('ks-studio-focus') !== 'off'; } catch { return true; } });
   const toggleFocus = () => setFocus((value) => { try { window.localStorage.setItem('ks-studio-focus', value ? 'off' : 'on'); } catch { /* storage may be disabled */ } return !value; });
   useUnsavedGuard(dirty);
+  useKeyboardSafeArea(studioRef, doc !== null);
   // the EKI level vocabularies for the didactic check, loaded lazily (≈290 kB)
   const [levelForms, setLevelForms] = useState(null);
   // only the vocabulary levels the sheet's level may use (A2: A1 + A2)
@@ -305,7 +336,12 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   useEffect(() => {
     const el = canvasRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return undefined;
-    const fit = () => setScale(Math.max(0.3, Math.min(1, (el.clientWidth - 32) / (270 * MM))));
+    // the canvas's own side padding is left free, or the page runs a few px past it and the canvas scrolls sideways
+    const fit = () => {
+      const css = globalThis.getComputedStyle?.(el);
+      const sides = css ? (parseFloat(css.paddingLeft) || 0) + (parseFloat(css.paddingRight) || 0) : 0;
+      setScale(Math.max(0.3, Math.min(1, (el.clientWidth - Math.max(32, sides + 4)) / (270 * MM))));
+    };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
@@ -372,6 +408,8 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
     lastPush.current = 0;
     setDoc(step.doc); setHistory(step.history); setDirty(true); setNotice('');
     if (!step.doc.blocks.some((b) => b.id === selectedId)) setSelectedId(null);
+    if (!(step.doc.free || []).some((f) => f?.id === selectedFreeId)) clearFree();
+    else setExtraFreeIds(extraFreeIds.filter((id) => (step.doc.free || []).some((f) => f?.id === id)));
   };
   const redo = () => {
     const step = redoHistory(history, doc);
@@ -379,11 +417,155 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
     lastPush.current = 0;
     setDoc(step.doc); setHistory(step.history); setDirty(true); setNotice('');
     if (!step.doc.blocks.some((b) => b.id === selectedId)) setSelectedId(null);
+    if (!(step.doc.free || []).some((f) => f?.id === selectedFreeId)) clearFree();
+    else setExtraFreeIds(extraFreeIds.filter((id) => (step.doc.free || []).some((f) => f?.id === id)));
   };
   const closeMenu = () => { if (menuRef.current) menuRef.current.open = false; };
   const setBlocks = (blocks) => change({ ...doc, blocks });
   const selected = doc.blocks.find((b) => b.id === selectedId);
   const updateBlock = (nb) => setBlocks(doc.blocks.map((b) => (b.id === nb.id ? nb : b)));
+  // the free layer (Õpik): add / change / restack / copy / delete; every change is one undoable change of doc.free
+  const freeItems = freeItemsOf(doc);
+  const selectedFree = freeItems.find((item) => item.id === selectedFreeId) || null;
+  const canFree = worksheetId === 'opik' || freeItems.length > 0;
+  const setFree = (items) => change({ ...doc, free: items.length ? items : null });
+  const freeSel = selectedFreeId ? [selectedFreeId, ...extraFreeIds.filter((id) => id !== selectedFreeId && freeItems.some((it) => it.id === id))] : [];
+  const freeGroup = freeSel.length > 1 ? freeItems.filter((it) => freeSel.includes(it.id)) : [];
+  function clearFree() { setSelectedFreeId(null); setExtraFreeIds([]); }
+  const selectBlock = (id) => { setSelectedId(id); if (id) clearFree(); };
+  // `additive`: add the item to the selection, or take it out if it is in
+  const selectFree = (id, additive = false) => {
+    setSelectedId(null); setPanelOpen(true);
+    if (additive && selectedFreeId) {
+      if (freeSel.includes(id)) { const rest = freeSel.filter((x) => x !== id); setSelectedFreeId(rest[0] || null); setExtraFreeIds(rest.slice(1)); }
+      else setExtraFreeIds([...freeSel.slice(1), id]);
+      return;
+    }
+    setSelectedFreeId(id); setExtraFreeIds([]);
+  };
+  // Selection frame (2026-11-14): Shift + drag on the page (or any drag with „Vali mitu” on, or a drag that starts on
+  // the bare page) draws a frame; every free item of that page it touches joins the selection.
+  const startFrame = (event) => {
+    if (mode !== 'edit' || !canFree || event.button > 0 || isTextTarget(event.target)) return;
+    const page = event.target.closest?.('.ws-page');
+    if (!page || event.target.closest('[data-free], button, a, input, select, textarea, [contenteditable="true"]')) return;
+    if (!(event.shiftKey || multiTap || event.target === page)) return;
+    event.preventDefault(); event.stopPropagation();
+    const pages = [...(canvasRef.current?.querySelectorAll('.ws-page') || [])];
+    const pageIndex = pages.indexOf(page);
+    const rect = page.getBoundingClientRect();
+    const perPx = FREE_PAGE_W / Math.max(1, rect.width);
+    const at = (e) => ({ x: (e.clientX - rect.left) * perPx, y: (e.clientY - rect.top) * perPx });
+    const start = at(event);
+    const band = globalThis.document.createElement('div');
+    band.className = 'ws-free-band';
+    page.appendChild(band);
+    const draw = (end) => Object.assign(band.style, { left: `${Math.min(start.x, end.x)}mm`, top: `${Math.min(start.y, end.y)}mm`, width: `${Math.abs(end.x - start.x)}mm`, height: `${Math.abs(end.y - start.y)}mm` });
+    draw(start);
+    const onMove = (e) => draw(at(e));
+    const onUp = (e) => {
+      globalThis.removeEventListener('pointermove', onMove);
+      globalThis.removeEventListener('pointerup', onUp);
+      globalThis.removeEventListener('pointercancel', onUp);
+      band.remove();
+      if (e.type !== 'pointerup') return;
+      const end = at(e);
+      if (Math.abs(end.x - start.x) + Math.abs(end.y - start.y) < 2) return; // a tap, not a frame
+      const caught = itemsInFrame(freeItems, pageIndex, pages.length, { x0: start.x, y0: start.y, x1: end.x, y1: end.y });
+      if (!caught.length) return;
+      const all = [...freeSel, ...caught.filter((id) => !freeSel.includes(id))];
+      setSelectedId(null); setPanelOpen(true);
+      setSelectedFreeId(all[0]); setExtraFreeIds(all.slice(1));
+    };
+    globalThis.addEventListener('pointermove', onMove);
+    globalThis.addEventListener('pointerup', onUp);
+    globalThis.addEventListener('pointercancel', onUp);
+  };
+  const groupChange = (items) => { lastPush.current = 0; setFree(items); };
+  const moveGroup = (dx, dy) => groupChange(moveMany(freeItems, freeSel, dx, dy));
+  const alignGroup = (how) => groupChange(alignMany(freeItems, freeSel, how));
+  const spreadGroup = (axis) => groupChange(spreadMany(freeItems, freeSel, axis));
+  const restackGroup = (how) => groupChange(restackMany(freeItems, freeSel, how));
+  const duplicateGroup = () => {
+    if (freeItems.length + freeGroup.length > MAX_FREE) { setNotice(`Vabas kihis võib olla kuni ${MAX_FREE} elementi.`); return; }
+    let top = Math.max(...freeItems.map((i) => i.z));
+    const copies = [...freeGroup].sort((a, b) => a.z - b.z).map((it) => ({ ...moveItem(it, 6, 6), id: newFreeItem(it.kind).id, z: (top += 1), locked: false }));
+    groupChange([...freeItems, ...copies]);
+    lastPush.current = 0;
+    setSelectedFreeId(copies[0].id); setExtraFreeIds(copies.slice(1).map((c) => c.id));
+  };
+  const deleteGroup = () => {
+    const gone = freeGroup.filter((it) => !it.locked).map((it) => it.id);
+    groupChange(freeItems.filter((it) => !gone.includes(it.id)));
+    const kept = freeSel.filter((id) => !gone.includes(id));
+    setSelectedFreeId(kept[0] || null); setExtraFreeIds(kept.slice(1));
+  };
+  const changeFree = (id, next) => { lastPush.current = 0; setFree(freeItems.map((item) => (item.id === id ? { ...item, ...next } : item))); };
+  const patchFree = (patch) => selectedFree && setFree(freeItems.map((item) => (item.id === selectedFree.id ? { ...item, ...patch } : item)));
+  // a new item goes on the page in the middle of the screen
+  const pageInView = () => {
+    const pages = [...(canvasRef.current?.querySelectorAll('.ws-page') || [])];
+    const mid = (globalThis.innerHeight || 0) / 2;
+    const index = pages.findIndex((page) => { const r = page.getBoundingClientRect(); return r.top <= mid && r.bottom >= mid; });
+    return Math.max(0, index);
+  };
+  const addFree = (kind, patch = {}) => {
+    if (freeItems.length >= MAX_FREE) { setNotice(`Vabas kihis võib olla kuni ${MAX_FREE} elementi.`); return; }
+    const item = newFreeItem(kind, pageInView(), freeItems, patch);
+    lastPush.current = 0;
+    setFree([...freeItems, item]);
+    lastPush.current = 0; // the next edit of it is its own undo step
+    selectFree(item.id);
+    setNotice('Lohista element lehel paika, suurus nurgast. Plokid selle alt ei liigu.');
+  };
+  // copies on other pages of this sheet; the clipboard for another page or another lesson's Õpik
+  const selectMany = (ids) => { if (!ids.length) return; setSelectedId(null); setPanelOpen(true); setSelectedFreeId(ids[0]); setExtraFreeIds(ids.slice(1)); };
+  const copyFreeToPage = (to) => {
+    const made = copyToPages(freeItems, freeSel, to, pageCount);
+    if (!made.ids.length) { setNotice(`Vabas kihis võib olla kuni ${MAX_FREE} elementi.`); return; }
+    groupChange(made.items);
+    lastPush.current = 0;
+    selectMany(made.ids);
+    setNotice(`${made.ids.length === 1 ? 'Koopia on' : `${made.ids.length} koopiat on`} ${to === 'all' ? 'teistel lehtedel' : `${to + 1}. lehel`} samas kohas.${made.full ? ` Kõik ei mahtunud: kuni ${MAX_FREE} elementi.` : ''}`);
+  };
+  const clipFree = () => {
+    const clip = clipOf(freeItems, freeSel);
+    if (!clip.length) return;
+    try { globalThis.localStorage?.setItem(FREE_CLIP_KEY, JSON.stringify(clip)); } catch { setNotice('Lõikelauale ei saanud kopeerida (brauser ei luba).'); return; }
+    setClipCount(clip.length);
+    setNotice(`${clip.length === 1 ? 'Element' : `${clip.length} elementi`} lõikelaual. Kleebi: vali leht ja vajuta „Kleebi” (või Ctrl+V) — ka teise tunni Õpikus.`);
+  };
+  const pasteFree = () => {
+    let clip = [];
+    try { clip = JSON.parse(globalThis.localStorage?.getItem(FREE_CLIP_KEY) || '[]'); } catch { clip = []; }
+    if (!Array.isArray(clip) || !clip.length) { setNotice('Lõikelaud on tühi.'); return; }
+    const made = pasteClip(freeItems, clip, pageInView());
+    if (!made.ids.length) { setNotice(`Vabas kihis võib olla kuni ${MAX_FREE} elementi.`); return; }
+    groupChange(made.items);
+    lastPush.current = 0;
+    selectMany(made.ids);
+    setNotice(made.full ? `Kõik ei mahtunud: vabas kihis võib olla kuni ${MAX_FREE} elementi.` : 'Kleebitud lehele, mis on ekraani keskel.');
+  };
+  const duplicateFree = () => {
+    if (!selectedFree || freeItems.length >= MAX_FREE) return;
+    const copy = { ...moveItem(selectedFree, 6, 6), id: newFreeItem(selectedFree.kind).id, z: Math.max(...freeItems.map((i) => i.z)) + 1, locked: false };
+    lastPush.current = 0;
+    setFree([...freeItems, copy]);
+    lastPush.current = 0;
+    selectFree(copy.id);
+  };
+  const deleteFree = () => { if (!selectedFree) return; lastPush.current = 0; setFree(freeItems.filter((item) => item.id !== selectedFree.id)); clearFree(); };
+  const restackFree = (how) => { if (!selectedFree) return; lastPush.current = 0; setFree(restack(freeItems, selectedFree.id, how)); };
+  const addPreset = (key) => {
+    const made = presetItems(key, pageInView(), freeItems);
+    if (!made.length) { setNotice(`Vabas kihis võib olla kuni ${MAX_FREE} elementi.`); return; }
+    groupChange([...freeItems, ...made]);
+    lastPush.current = 0;
+    selectMany(made.map((it) => it.id));
+    setNotice('Kujundus on lehel ja valitud: lohista see paika, siis vali üks element ja muuda (pildil „Vaheta foto”, tekstil topeltklõps).');
+  };
+  const behindGroup = (on) => groupChange(freeItems.map((it) => (freeSel.includes(it.id) ? { ...it, behind: on } : it)));
+  const freeEdit = { selectedId: selectedFreeId, selectedIds: freeSel, multi: multiTap, backFront, onSelect: selectFree, onChange: changeFree, onMoveMany: moveGroup };
   // text changed directly on the sheet: a block field, or the sheet header when blockId is null
   const editText = (blockId, path, text) => {
     if (!blockId) { change({ ...doc, meta: setPath(doc.meta, path, text) }); return; }
@@ -435,6 +617,14 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
     } finally {
       setRegenerating(false);
     }
+  };
+  // a block's own data changed on the sheet (a picture in a text moved, resized or locked): one undo step
+  const patchBlockData = (id, patch) => {
+    const block = doc.blocks.find((b) => b.id === id);
+    if (!block) return;
+    lastPush.current = 0;
+    updateBlock({ ...block, data: { ...block.data, ...patch } });
+    setSelectedId(id);
   };
   const resizeBlock = (id, patch) => {
     const block = doc.blocks.find((b) => b.id === id);
@@ -745,6 +935,25 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   // „Määra õpilastele” opens Õppevara with the published sheet; the block bar's „Määra” sends one task of it (&plokk=)
   const canAssign = allowAssign && !isNew && worksheetStatus === 'published' && !dirty;
   const assignUrl = `/library?assign=${encodeURIComponent(lessonId)}${worksheetId ? `&leht=${encodeURIComponent(worksheetId)}` : ''}`;
+  // „Teksti sisse”: a picture block next to a text or a reading text (the next one, else the one before) becomes one of
+  // its pictures (up to MAX_FIGURES)
+  const wrapTarget = (block) => {
+    if (block.type !== 'image') return null;
+    const i = doc.blocks.findIndex((b) => b.id === block.id);
+    return [doc.blocks[i + 1], doc.blocks[i - 1]].find((b) => b && FIGURE_TEXT[b.type] && figuresOf(b.data).length < MAX_FIGURES) || null;
+  };
+  const wrapIntoText = (block) => {
+    const target = wrapTarget(block);
+    if (!target) return;
+    const before = doc.blocks.indexOf(target) < doc.blocks.indexOf(block);
+    const d = block.data || {};
+    const figures = figuresOf(target.data);
+    const figure = { ...newFigure(d.img || null), caption: d.caption || '', alt: d.alt || '', shape: d.shape || 'rect', border: d.border || 'none', side: figures.length % 2 ? 'left' : 'right', at: before ? Math.max(0, figureParagraphs(target.type, target.data).length - 1) : 0 };
+    lastPush.current = 0;
+    setBlocks(doc.blocks.filter((b) => b.id !== block.id).map((b) => (b.id === target.id ? { ...b, data: { ...b.data, ...figuresPatch([...figures, figure]) } } : b)));
+    setSelectedId(target.id);
+    setNotice('Pilt on teksti sees. Lohista seda ✥-st, laius nurgast, 🔓 lukustab. „Võta tagasi” toob ploki tagasi.');
+  };
   const renderToolbar = (block) => {
     const index = doc.blocks.findIndex((b) => b.id === block.id);
     const flipping = variants?.blockId === block.id;
@@ -756,6 +965,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
           onStyleAll={() => { setBlocks(styleSameType(doc.blocks, block)); setNotice(`Sama stiil kõigil „${BLOCKS[block.type]?.label || 'sama tüüpi'}” plokkidel.`); }} />
         <span className="ws-bar-sep" aria-hidden="true" />
         <button type="button" onClick={() => { setSelectedId(block.id); setPanelOpen(true); }} title="Ploki sisu ja ülesande seaded"><Icons.SlidersHorizontal aria-hidden="true" /> Sisu</button>
+        {wrapTarget(block) ? <button type="button" onClick={() => wrapIntoText(block)} title="Pane pilt kõrvaloleva teksti sisse — tekst voolab pildi ümber"><Icons.WrapText aria-hidden="true" /> Teksti sisse</button> : null}
         <button type="button" onClick={() => duplicateBlock(block.id)} title="Kopeeri (Ctrl+D)" aria-label="Kopeeri"><Icons.Copy aria-hidden="true" /></button>
         {reuse && !privateFor ? <button type="button" onClick={() => setCopying(block)} title="Kopeeri või teisalda tunni teisele lehele" aria-label="Teisalda või kopeeri teisele lehele…"><Icons.FolderInput aria-hidden="true" /></button> : null}
         {canAssign && BLOCKS[block.type]?.task ? <button type="button" onClick={() => navigate(`${assignUrl}&plokk=${encodeURIComponent(block.id)}`)} title="Määra ainult see ülesanne õpilastele"><Icons.Send aria-hidden="true" /> Määra</button> : null}
@@ -785,6 +995,28 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
     if (mode !== 'edit' || isTextTarget(event.target)) return;
     if ((event.ctrlKey || event.metaKey) && key === 'z') { event.preventDefault(); if (event.shiftKey) redo(); else undo(); return; }
     if ((event.ctrlKey || event.metaKey) && key === 'y') { event.preventDefault(); redo(); return; }
+    if ((event.ctrlKey || event.metaKey) && key === 'c' && freeSel.length && !globalThis.getSelection?.()?.toString()) { event.preventDefault(); clipFree(); return; }
+    if ((event.ctrlKey || event.metaKey) && key === 'v' && canFree && clipCount) { event.preventDefault(); pasteFree(); return; }
+    if (freeGroup.length) {
+      if (key === 'delete' || key === 'backspace') { event.preventDefault(); deleteGroup(); return; }
+      if ((event.ctrlKey || event.metaKey) && key === 'd') { event.preventDefault(); duplicateGroup(); return; }
+      if (key === 'escape') { clearFree(); return; }
+      if (!event.ctrlKey && !event.metaKey && key.startsWith('arrow')) {
+        event.preventDefault();
+        const step = event.shiftKey ? 10 : 1;
+        moveGroup(key === 'arrowleft' ? -step : key === 'arrowright' ? step : 0, key === 'arrowup' ? -step : key === 'arrowdown' ? step : 0);
+        return;
+      }
+    }
+    if ((key === 'delete' || key === 'backspace') && selectedFree && !selectedFree.locked) { event.preventDefault(); deleteFree(); return; }
+    if ((event.ctrlKey || event.metaKey) && key === 'd' && selectedFree) { event.preventDefault(); duplicateFree(); return; }
+    if (key === 'escape' && selectedFreeId) { clearFree(); return; }
+    if (!event.ctrlKey && !event.metaKey && key.startsWith('arrow') && selectedFree && !selectedFree.locked) {
+      event.preventDefault();
+      const step = event.shiftKey ? 10 : 1;
+      changeFree(selectedFree.id, moveItem(selectedFree, key === 'arrowleft' ? -step : key === 'arrowright' ? step : 0, key === 'arrowup' ? -step : key === 'arrowdown' ? step : 0));
+      return;
+    }
     if ((key === 'delete' || key === 'backspace') && selectedId) { event.preventDefault(); deleteBlock(selectedId); return; }
     if ((event.ctrlKey || event.metaKey) && key === 'd' && selectedId) { event.preventDefault(); duplicateBlock(selectedId); return; }
     if (event.altKey && (key === 'arrowup' || key === 'arrowdown') && selectedId) { event.preventDefault(); moveBlock(selectedId, key === 'arrowup' ? -1 : 1); return; }
@@ -893,6 +1125,8 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
     change({ ...formalLetterDocument(), id: doc.id }); setSelectedId(null);
   };
 
+  const columnView = column && mode === 'edit';
+  const touchHint = screenMatches('(pointer: coarse)');
   const statusText = saving ? 'salvestan…' : dirty ? 'salvestamata' : savedAt ? `salvestatud ${new Date(savedAt).toLocaleTimeString('et-EE', { hour: '2-digit', minute: '2-digit' })}` : worksheetStatus === 'published' ? 'avaldatud' : 'mustand';
   const showResults = !isNew && typeof resultsSource?.listWorksheetResults === 'function';
   // the icon rail: one click opens the drawer on that tab, a click on the open tab closes it
@@ -909,7 +1143,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
 
   return (
     <AssetContext.Provider value={assets}>
-      <div className={`ws-studio st-skin mode-${mode} ${focus ? 'is-focus' : ''}`}>
+      <div ref={studioRef} className={`ws-studio st-skin mode-${mode} ${focus ? 'is-focus' : ''} ${mode === 'edit' && selected && panelOpen ? 'has-panel' : ''} ${columnView ? 'is-column' : ''}`}>
         <header className="st-bar">
           <Link className="st-back" to={backTo} title={backTo.startsWith('/library/lessons/') ? 'Tunni töölehed' : backLabel} aria-label={backTo.startsWith('/library/lessons/') ? 'Tunni töölehed' : backLabel}><Icons.ArrowLeft size={18} aria-hidden="true" /></Link>
           <div className="st-title"><span className="st-kicker">Töölehe konstruktor</span><b title={doc.meta.title}>{doc.meta.title}</b><span className={`st-status ${dirty ? 'is-dirty' : ''}`}>{statusText}{version ? ` · v${version}` : ''}</span></div>
@@ -924,7 +1158,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
             {mode === 'interactive' && <button type="button" className="st-btn primary" onClick={check}>Kontrolli vastuseid</button>}
             {mode === 'interactive' && <button type="button" className="st-btn" onClick={() => { setAnswers({}); setResults({}); setEvidence(null); }}>Tühjenda</button>}
             <details className={`st-quality ${quality.ready ? 'ready' : ''}`}>
-              <summary className="st-chip" title="Kvaliteedikontroll">{quality.ready ? <Icons.CircleCheck size={15} aria-hidden="true" /> : <Icons.CircleAlert size={15} aria-hidden="true" />}<span>{quality.ready ? 'Avaldamiseks valmis' : `${quality.errors.length} viga · ${quality.warnings.length} hoiatust`}</span>{quality.tips.length ? <em>{quality.tips.length}</em> : null}</summary>
+              <summary className="st-chip" title="Kvaliteedikontroll">{quality.ready ? <Icons.CircleCheck size={15} aria-hidden="true" /> : <Icons.CircleAlert size={15} aria-hidden="true" />}<span className="st-chip-text">{quality.ready ? 'Avaldamiseks valmis' : `${quality.errors.length} viga · ${quality.warnings.length} hoiatust`}</span>{quality.tips.length ? <em>{quality.tips.length}</em> : null}</summary>
               <div className="st-quality-pop">
                 <b>{quality.ready ? `Avaldamiseks valmis · versioon ${version || 'uus'} · ${worksheetStatus === 'published' ? 'avaldatud' : 'mustand'}` : 'Kvaliteedikontroll'}</b>
                 {quality.didactics ? <p className="st-didactic"><span>Didaktika · tase {quality.didactics.label}</span><b>{quality.didactics.score}%</b><i style={{ width: `${quality.didactics.score}%` }} /></p> : null}
@@ -932,6 +1166,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
                 {quality.issues.length ? <ul>{quality.issues.map((issue) => <li className={issue.level} key={issue.code}><button type="button" className="st-issue" onClick={() => showIssue(issue)}>{issue.text}</button></li>)}</ul> : <p>Kõik kohustuslikud kontrollid on läbitud.</p>}
               </div>
             </details>
+            {mode === 'edit' && <button type="button" className="st-btn st-icon st-column-toggle" aria-pressed={column} aria-label="Suur tekst" onClick={toggleColumn} title={column ? 'Lehe plokid ühes veerus, tekst loetavas suuruses. Vajuta, et näha A4 lehte nagu trükis.' : 'Näita lehte ühes veerus suure tekstiga (tahvel)'}><Icons.ALargeSmall size={18} aria-hidden="true" /></button>}
             {mode === 'edit' && <span className="st-group-btns">
               <button type="button" className="st-btn st-icon" disabled={!history.past.length} onClick={undo} title="Võta tagasi (Ctrl+Z)" aria-label="Võta tagasi"><Icons.Undo2 size={16} /></button>
               <button type="button" className="st-btn st-icon" disabled={!history.future.length} onClick={redo} title="Tee uuesti (Ctrl+Shift+Z)" aria-label="Tee uuesti"><Icons.Redo2 size={16} /></button>
@@ -956,7 +1191,10 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
             <button type="button" className="st-btn st-icon" onClick={toggleFocus} aria-pressed={focus} title={focus ? 'Näita CRM-i menüüd' : 'Konstruktor kogu aknas'} aria-label={focus ? 'Näita menüüd' : 'Täisekraan'}>{focus ? <Icons.Minimize2 size={16} aria-hidden="true" /> : <Icons.Maximize2 size={16} aria-hidden="true" />}</button>
             <button type="button" className="st-btn" disabled={saving || (!dirty && !isNew)} onClick={() => save('draft')}>{saving ? 'Salvestan…' : 'Salvesta'}</button>
             {canAssign ? <Link className="st-btn" to={assignUrl}>Määra õpilastele</Link> : null}
-            <button type="button" className="st-btn primary" disabled={saving || !quality.ready || (!dirty && worksheetStatus === 'published')} onClick={() => save('published')}>{privateFor ? 'Määra õpilasele' : 'Avalda'}</button>
+            {/* `publishLock` (the Õpik page for a teacher, owner 2026-11-11): „Salvesta” sends the change to the admin, who publishes */}
+            {publishLock
+              ? <span className="st-chip st-publish-lock" title={publishLock.title}>{publishLock.label}</span>
+              : <button type="button" className="st-btn primary" disabled={saving || !quality.ready || (!dirty && worksheetStatus === 'published')} onClick={() => save('published')}>{privateFor ? 'Määra õpilasele' : 'Avalda'}</button>}
           </div>
         </header>
         {renderTop ? renderTop({
@@ -964,6 +1202,8 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
           doc,
           insertBlocks,
           // a generated sheet shown in the editor first: nothing is saved until „Salvesta” (or autosave), Ctrl+Z undoes it
+          // the Õpik review: the admin sees the waiting change against what students see now (the versions comparison)
+          compareWith: (entry) => setComparing(entry),
           replaceDocument: (next, nextGeneration) => {
             change({ ...next, id: doc.id });
             if (nextGeneration) setGeneration(nextGeneration);
@@ -986,6 +1226,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
               <strong>Versioon {comparing.version} võrreldes praegusega:</strong>
               {rows.length ? <ul>{rows.map(({ block, state }) => <li key={block.id}><span>{state === 'removed' ? 'Kustutatud' : 'Muudetud'}: {block.data?.title || BLOCKS[block.type]?.label || 'plokk'}</span> <button type="button" className="st-btn" onClick={() => restoreTask(block)}>Too see ülesanne tagasi</button></li>)}</ul> : <span> ülesanded on samad.</span>}
               <button type="button" className="st-btn" onClick={async () => { if (await askConfirm(`Taasta kogu versioon ${comparing.version} uue mustandina?`, { confirmLabel: 'Taasta' })) { change({ ...structuredClone(comparing.worksheetDoc), id: doc.id }); setVersions([]); setComparing(null); setNotice(`Versioon ${comparing.version} laaditi redigeerimiseks. Salvesta see uue versioonina.`); } }}>Taasta kogu leht</button>
+              <button type="button" className="st-btn" onClick={() => setComparing(null)}>Sulge võrdlus</button>
             </div>
           );
         })()}
@@ -1008,7 +1249,29 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
               : leftTab === 'bank' ? <MediaBankPanel level={doc?.meta?.level || ''} service={mediaBank} isAdmin={Boolean(user?.roles?.includes?.('admin'))}
                 onImage={pickBankImage} onText={pickBankText} onWebImage={pickWebImage} onAudio={pickBankAudio} onVideo={pickBankVideo}
                 onIndex={(onProgress) => mediaBank.indexCurriculum({ library: libraryService, lessonWorksheets: lessonWorksheetsService, user, onProgress })} />
-              : leftTab === 'original' && original.length > 0 ? <OriginalPanel files={original} onCut={cutPhoto} busy={cut.busy} error={cut.error} /> : <><div className="st-palette-search"><input ref={searchRef} className="ed-input" type="search" value={paletteQuery} onChange={(e) => setPaletteQuery(e.target.value)} placeholder="Otsi plokki…" aria-label="Otsi plokki" /></div><p className="st-palette-hint" title="Kiirklahvid: Ctrl+S salvesta, Ctrl+D kopeeri, Alt+↑/↓ liiguta, ↑/↓ vali, Delete kustuta, Esc."><Icons.MousePointerClick size={14} aria-hidden="true" /> Lohista plokk lehele. Topeltklõps lehel muudab teksti.</p>{myTemplates.length ? (
+              : leftTab === 'original' && original.length > 0 ? <OriginalPanel files={original} onCut={cutPhoto} busy={cut.busy} error={cut.error} /> : <><div className="st-palette-search"><input ref={searchRef} className="ed-input" type="search" value={paletteQuery} onChange={(e) => setPaletteQuery(e.target.value)} placeholder="Otsi plokki…" aria-label="Otsi plokki" /></div><p className="st-palette-hint" title="Kiirklahvid: Ctrl+S salvesta, Ctrl+D kopeeri, Alt+↑/↓ liiguta, ↑/↓ vali, Delete kustuta, Esc."><Icons.MousePointerClick size={14} aria-hidden="true" /> {touchHint ? 'Puuduta plokki, et see lisada. Lehel: puuduta plokki, siis selle teksti, et teksti muuta.' : 'Lohista plokk lehele. Topeltklõps lehel muudab teksti.'}</p>{canFree ? (
+                <div className="st-group st-free">
+                  <div className="st-group-title">Vaba kiht (Õpik)</div>
+                  <p className="st-palette-hint">Pane pilt, kujund, tekst, joon või nool ükskõik kuhu lehel — kihiti üksteise peale.</p>
+                  <div className="st-free-add">
+                    <button type="button" className="ed-btn" onClick={() => addFree('image')}><Icons.Image size={14} aria-hidden="true" /> Pilt</button>
+                    <button type="button" className="ed-btn" onClick={() => addFree('shape')}><Icons.Circle size={14} aria-hidden="true" /> Kujund</button>
+                    <button type="button" className="ed-btn" onClick={() => addFree('text')}><Icons.Type size={14} aria-hidden="true" /> Tekstikast</button>
+                    <button type="button" className="ed-btn" onClick={() => addFree('line')}><Icons.Minus size={14} aria-hidden="true" /> Joon</button>
+                    <button type="button" className="ed-btn" onClick={() => addFree('line', { heads: 'end' })}><Icons.MoveRight size={14} aria-hidden="true" /> Nool</button>
+                    <button type="button" className="ed-btn" onClick={() => addFree('text', { shape: 'bubble', fill: 'white', border: 'ink', bold: false, text: 'Tere!', x: 90, w: 90, h: 50, align: 'center' })}><Icons.MessageCircle size={14} aria-hidden="true" /> Jutumull</button>
+                    <button type="button" className="ed-btn" onClick={() => addFree('text', { shape: 'burst', fill: 'lime', text: 'Uus!', x: 105, w: 60, h: 60, size: 16, font: 'head' })}><Icons.Sparkles size={14} aria-hidden="true" /> Kleeps</button>
+                    <button type="button" className="ed-btn" onClick={() => addFree('text', { shape: 'ribbon', fill: 'navy', text: 'Pealkiri', x: 65, w: 140, h: 24, size: 16, font: 'head', align: 'center' })}><Icons.Bookmark size={14} aria-hidden="true" /> Lint</button>
+                  </div>
+                  <div className="st-group-title st-free-presets-title">Valmis kujundused</div>
+                  <div className="st-free-add st-free-presets">
+                    {FREE_PRESETS.map((key) => <button key={key} type="button" className="ed-btn" onClick={() => addPreset(key)}>{FREE_PRESET_LABEL[key]}</button>)}
+                  </div>
+                  <button type="button" className="ed-btn st-free-multi" aria-pressed={multiTap} onClick={() => setMultiTap(!multiTap)} title="Sees olles lisab iga puudutus elemendi valikusse ja lohistus lehel joonistab valikuraami (arvutis: Shift + klõps, Shift + lohista)"><Icons.SquareDashed size={14} aria-hidden="true" /> Vali mitu{multiTap ? ': sees' : ''}</button>
+                  {freeItems.some((it) => it.behind) ? <button type="button" className="ed-btn st-free-multi" aria-pressed={backFront} onClick={() => setBackFront(!backFront)} title="Teksti taga olevad elemendid tulevad plokkide peale, et neid liigutada; uuesti vajutades lähevad tagasi"><Icons.Layers size={14} aria-hidden="true" /> Muuda tausta{backFront ? ': sees' : ''}</button> : null}
+                  {clipCount ? <button type="button" className="ed-btn st-free-multi" onClick={pasteFree} title="Kleebi lõikelaualt lehele, mis on ekraani keskel (Ctrl+V)"><Icons.ClipboardPaste size={14} aria-hidden="true" /> Kleebi ({clipCount})</button> : null}
+                </div>
+              ) : null}{myTemplates.length ? (
                 <div className="st-group st-templates">
                   <div className="st-group-title">Mallid</div>
                   <ul>{myTemplates.filter((t) => !paletteQuery || t.title.toLowerCase().includes(paletteQuery.toLowerCase())).map((t) => (
@@ -1036,14 +1299,27 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
             </aside>
           )}
 
-          <main className="st-canvas" ref={canvasRef}>
+          {/* „Suur tekst”: the column of sheetFlow.css (`ws-narrow`), the same blocks at their real text size */}
+          <main className={`st-canvas ${columnView ? 'ws-narrow' : ''} ${multiTap && canFree && mode === 'edit' ? 'is-free-multi' : ''}`} ref={canvasRef} onPointerDownCapture={columnView ? undefined : startFrame}>
             {/* the answer key is a plain page at its own size, not the A4 sheet scaled to the canvas */}
-            <div className="st-zoom" style={{ zoom: mode === 'key' ? 1 : scale }}>
-              {mode === 'key' ? <AnswerKeyView doc={doc} /> : <Sheet doc={doc} mode={mode} answers={answers} setAnswer={setAnswer} results={results} selectedId={selectedId} onSelect={setSelectedId} dnd dropHint={dropHint} onResize={resizeBlock} onAddItem={addItemTo} onMarks={setMarks} onEditText={editText} renderToolbar={renderToolbar} onInsertAfter={insertAfter} transcripts={STAFF_TRANSCRIPTS} />}
+            <div className="st-zoom" style={{ zoom: mode === 'key' || columnView ? 1 : scale, '--st-scale': mode === 'key' || columnView ? 1 : scale }}>
+              {mode === 'key' ? <AnswerKeyView doc={doc} /> : <Sheet doc={doc} mode={mode} answers={answers} setAnswer={setAnswer} results={results} selectedId={selectedId} onSelect={(id) => { selectBlock(id); if (!id) clearFree(); }} dnd dropHint={dropHint} onResize={columnView ? undefined : resizeBlock} onAddItem={addItemTo} onMarks={setMarks} onEditText={editText} renderToolbar={renderToolbar} onInsertAfter={insertAfter} transcripts={STAFF_TRANSCRIPTS} flow={columnView} onPatch={patchBlockData} freeEdit={freeEdit} onPageCount={setPageCount} />}
             </div>
             {evidence && <GoalEvidence doc={doc} evidence={evidence} />}
           </main>
 
+          {mode === 'edit' && selectedFree && panelOpen ? (
+            <aside ref={refs.setFloating} className={`st-inspector is-floating is-${popSide}`} aria-label="Vaba elemendi seaded" style={popStyle} onClick={(e) => e.stopPropagation()}>
+              <div className="st-pop-head"><b>Vaba kiht · {freeGroup.length ? `${freeGroup.length} valitud` : FREE_KIND_LABEL[selectedFree.kind]}</b>
+                <button type="button" className="ed-btn" onClick={() => setPopSide(popSide === 'right' ? 'left' : 'right')} title="Vii paneel teisele poole" aria-label="Vii paneel teisele poole"><Icons.ArrowLeftRight size={15} aria-hidden="true" /></button>
+                <button type="button" className="ed-btn" onClick={() => setPanelOpen(false)} aria-label="Sulge seaded"><Icons.X size={15} aria-hidden="true" /></button>
+              </div>
+              {freeGroup.length ? <FreeGroupFields items={freeGroup} pages={pageCount} onBehind={behindGroup} onToPage={copyFreeToPage} onClip={clipFree} onAlign={alignGroup} onSpread={spreadGroup} onLayer={restackGroup} onDuplicate={duplicateGroup} onDelete={deleteGroup} onClear={clearFree} />
+                : <FreeFields key={selectedFree.id} item={selectedFree} pages={pageCount} set={patchFree}
+                  onLayer={restackFree}
+                  onDuplicate={duplicateFree} onDelete={deleteFree} onToPage={copyFreeToPage} onClip={clipFree} />}
+            </aside>
+          ) : null}
           {mode === 'edit' && (
             selected && panelOpen ? <aside ref={refs.setFloating} className={`st-inspector is-floating is-${popSide}`} aria-label="Seaded" style={popStyle} onClick={(e) => e.stopPropagation()}>
               <div className="st-pop-head"><b>{BLOCKS[selected.type]?.label || 'Plokk'}</b>

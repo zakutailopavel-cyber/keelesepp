@@ -8,7 +8,7 @@ const MIN_GAMES = 2;
 function courseLessons() {
   return COURSE_MODULES.filter((mod) => (mod.MODULE.language || 'et') === 'et').flatMap((mod) => {
     const sheets = moduleSheets(mod);
-    return Object.keys(mod.LESSONS).filter((id) => !mod.LESSONS[id].assessment).map((id) => ({ id, phases: sheets[id] }));
+    return Object.keys(mod.LESSONS).filter((id) => !mod.LESSONS[id].assessment && !mod.LESSONS[id].noGames).map((id) => ({ id, phases: sheets[id] }));
   });
 }
 
@@ -37,5 +37,15 @@ describe('pet games on the real course', () => {
     const [id] = Object.keys(en.LESSONS);
     const doc = Object.values(moduleSheets(en)[id])[0];
     expect(sheetLanguage(doc, id)).toBe('en');
+  });
+});
+
+describe('pet games read the v5 form-gap texts', () => {
+  it('a formtext passage gives gap rows', async () => {
+    const { sheetItems } = await import('./petGames.js');
+    const items = sheetItems({ blocks: [{ type: 'formtext', data: { passage: 'Eelmisel kuul [kolisime](kolima) uude korterisse. Kõige raskem oli [raamatute](raamat) pakkimine. Nüüd elame [kesklinnas](kesklinn).' } }] });
+    const all = JSON.stringify(items);
+    expect(all).toContain('kolisime');
+    expect(all).toContain('raamatute');
   });
 });

@@ -167,6 +167,18 @@ textarea.ed-input { resize: vertical; }
 
 /* Textbook export */
 .ws-book-studio .st-body { grid-template-columns: 320px 1fr; }
+/* the settings folded away (owner 2026-11-11): the book takes the whole width */
+.ws-book-studio.is-side-closed .st-body { grid-template-columns: minmax(0, 1fr); }
+.ws-book-studio .ws-book-side-toggle, .ws-book-studio .ws-book-muuda { display: inline-flex; align-items: center; gap: 6px; }
+/* dark theme: the chosen way („Õppekava järgi”) and the „Etapid” legend were dim on the dark panel */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ws-book-studio .st-seg button[aria-pressed="true"] { color: #5eead4; }
+  :root:not([data-theme="light"]) .ws-book-phases legend { color: var(--st-muted); }
+  /* the constructor: the current sheet tab, the „ready” chip and „Suur tekst” were dark green on dark green */
+  :root:not([data-theme="light"]) .st-skin .lgb-tabs a[aria-current="page"],
+  :root:not([data-theme="light"]) .st-skin .st-quality.ready .st-chip,
+  :root:not([data-theme="light"]) .ws-studio .st-column-toggle[aria-pressed="true"] { color: #5eead4; }
+}
 .ws-book-side { display: flex; flex-direction: column; gap: 8px; }
 .ws-book-order { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .ws-book-order li { display: grid; grid-template-columns: 1fr auto auto auto; gap: 2px; align-items: center; padding: 5px 6px; border: 1px solid var(--st-line); border-radius: 8px; font-size: 12.5px; }
@@ -831,7 +843,7 @@ textarea.ed-input { resize: vertical; }
 /* „Ei hinnata”: a task done in the lesson does not count in the result (owner 2026-10-27) */
 .ed-check { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: .85rem; font-weight: 600; }
 .room-sheet-picker__list li small.room-sheet-picker__hint{color:#475467}
-.room-sheet-picker__more{border:0;background:none;padding:6px 0;color:#0b5c4d;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;text-decoration:underline}
+.room-sheet-picker__more{border:0;background:none;padding:6px 0;color:#0b5c4d;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;text-decoration: none}
 
 /* ---- media: crop / rotate, voice recording, video preview, bank sounds and videos ---- */
 .ws-studio .ed-crop { display: grid; gap: 8px; padding: 8px; border: 1px solid var(--st-line); border-radius: 10px; background: var(--st-bg); }
@@ -895,3 +907,97 @@ textarea.ed-input { resize: vertical; }
 .ws-ansfont-opt.is-large span { font-size: 21px; }
 .ws-flow-bar .ws-ansfont-btn { height: 32px; min-width: 36px; }
 @media print { .ws-ansfont { display: none !important; } }
+
+/* ===== „Õpik”: teachers save, the admin publishes (owner 2026-11-11; LessonWorksheetStudioPage ReviewBanner) ===== */
+.ws-studio .st-review { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0; border-radius: 0; background: #eef4ff; color: #1d3f72; border: 0; border-bottom: 1px solid var(--st-line); }
+.ws-studio .st-review.is-pending { background: #fff7e6; color: #7a4b00; }
+.ws-studio .st-review.is-rejected { background: #fff0ee; color: #a9281f; }
+.ws-studio .st-review-hint { font-size: 12px; opacity: .85; }
+.ws-studio .st-publish-lock { background: #fff7e6; color: #7a4b00; white-space: nowrap; }
+.ws-book-waiting > summary em { font-style: normal; font-weight: 800; padding: 0 6px; border-radius: 99px; background: #fde7c2; color: #7a4b00; }
+.ws-book-waiting .st-menu { right: 0; left: auto; min-width: 280px; max-height: 60vh; overflow: auto; }
+.ws-book-waiting .st-menu a { display: grid; gap: 2px; padding: 8px 10px; border-radius: 8px; color: inherit; text-decoration: none; min-height: 44px; }
+.ws-book-waiting .st-menu a:hover { background: var(--st-field, #f2f4f7); }
+.ws-book-waiting .st-menu small { color: var(--st-muted); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ws-studio .st-review { background: #142033; color: #b9d3ff; }
+  :root:not([data-theme="light"]) .ws-studio .st-review.is-pending, :root:not([data-theme="light"]) .ws-studio .st-publish-lock { background: #2a2110; color: #f5c66b; }
+  :root:not([data-theme="light"]) .ws-studio .st-review.is-rejected { background: #2a1614; color: #fc9e90; }
+  :root:not([data-theme="light"]) .ws-book-waiting > summary em { background: #3a2b10; color: #f5c66b; }
+}
+
+/* ===== The constructor on a tablet (owner 2026-11-11: „editing the Õpik is awkward, especially on a tablet”;
+   editor/touchEditing.js). A finger: targets of 44 px, no hover, the keyboard over the lower ~40 % of the screen. ===== */
+@media screen {
+  /* „Suur tekst”: the sheet as one column (sheetFlow.css `ws-narrow` on the canvas) — the A4 paper parts stay hidden */
+  .ws-studio .st-canvas.ws-narrow { padding: 12px; }
+  /* the column's page takes the column's width. Stronger than `.ws-studio .st-zoom { width: fit-content }` above on
+     purpose: the studio now loads sheetFlow.css too, so the order of the two files is no longer fixed, and with
+     fit-content the student's column (an inline-size container) collapsed to 0 px on a phone */
+  .ws-studio .st-canvas.ws-narrow .st-zoom, .ws-studio.ws-narrow .st-zoom, .ws-narrow .ws-studio .st-zoom { width: auto; }
+  .ws-studio.ws-narrow .st-evidence { margin: 8px 6px; font-size: 15px; }
+  /* the page always takes the last (widest) column, also while the block drawer is closed */
+  .st-skin .st-body > .st-canvas { grid-column: -2 / -1; }
+  .st-skin .st-actions .st-btn { white-space: nowrap; }
+  .ws-studio .st-canvas.ws-narrow .ws-root { max-width: 860px; }
+  .ws-studio .st-canvas.ws-narrow .ws-card { position: relative; }
+  .ws-studio .st-column-toggle[aria-pressed="true"] { background: var(--st-accent-soft); border-color: transparent; color: var(--st-accent-dark); }
+  /* a block brought into view stops below its own tool bar */
+  .ws-studio .st-canvas [data-block] { scroll-margin-top: 72px; }
+}
+@media (max-width: 1180px), (pointer: coarse) {
+  /* the block's settings: a sheet at the bottom, lifted over the on-screen keyboard (--st-kb), never over the top bar */
+  .ws-studio .st-inspector.is-floating { left: 8px !important; right: 8px !important; top: auto !important; bottom: calc(8px + var(--st-kb, 0px)); width: auto; max-height: min(50dvh, calc(100dvh - var(--st-kb, 0px) - 120px)) !important; }
+  .ws-studio.has-panel .st-canvas { padding-bottom: 52dvh; }
+  .ws-studio.has-keyboard .st-toast { display: none; }
+  /* a compact top bar: the quality chip keeps its icon and count (the list opens on a tap), „Suur tekst” its icon */
+  .st-skin .st-chip-text { display: none; }
+}
+@media (pointer: coarse) {
+  .ws-studio { touch-action: manipulation; }
+  .ws-studio .st-btn, .st-skin .st-btn, .st-skin .st-back, .st-skin .st-btn.st-icon { min-height: 44px; min-width: 44px; }
+  .st-skin .st-seg button { min-height: 44px; min-width: 44px; justify-content: center; }
+  .st-skin .st-chip { min-height: 44px; }
+  .st-skin .lgb-tabs a, .st-skin .lgb-actions .st-btn, .st-skin .lgb-actions select { min-height: 44px; }
+  .st-skin .st-rail button { min-height: 44px; min-width: 44px; }
+  .st-skin .st-menu button { min-height: 44px; }
+  .st-skin .st-pop-head .ed-btn { width: 44px; height: 44px; }
+  /* iOS zooms the page into a field whose text is under 16 px */
+  .ws-studio .ed-input, .st-skin .ed-input, .ws-studio .st-inspector select, .ws-float-edit { font-size: 16px; }
+  .ws-tiptap .ProseMirror { font-size: max(16px, 1em); }
+  .ws-tiptap-bar button { min-width: 40px; height: 40px; }
+  /* the block's bar sits inside the page, which is shrunk to the screen (zoom = --st-scale): its buttons are sized back
+     up to a finger, and it wraps over two rows instead of running past the page */
+  .ws-toolbar { flex-wrap: wrap; max-width: calc(100% - 4mm); }
+  .ws-toolbar button { min-height: calc(44px / var(--st-scale, 1)); min-width: calc(44px / var(--st-scale, 1)); justify-content: center; font-size: calc(13px / var(--st-scale, 1)); }
+  .ws-toolbar svg { width: calc(18px / var(--st-scale, 1)); height: calc(18px / var(--st-scale, 1)); }
+  .ws-toolbar select { min-height: calc(40px / var(--st-scale, 1)); font-size: calc(14px / var(--st-scale, 1)); }
+  .ws-insert { width: calc(40px / var(--st-scale, 1)); height: calc(40px / var(--st-scale, 1)); line-height: calc(40px / var(--st-scale, 1)); font-size: calc(22px / var(--st-scale, 1)); }
+}
+
+/* free layer settings (editor/FreeFields.jsx) */
+.ed-free-layer, .ed-free-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.ed-free-layer .ed-label { width: 100%; }
+.ed-free-layer .ed-btn[aria-pressed="true"] { background: var(--st-navy, #0b2a4f); color: #fff; border-color: var(--st-navy, #0b2a4f); }
+.ed-btn.ed-danger { color: #b42318; border-color: #f3c3bd; }
+.st-free-add { display: flex; flex-wrap: wrap; gap: 6px; }
+.st-free-multi { margin-top: 8px; }
+.st-free-presets-title { margin-top: 10px; }
+.st-canvas.is-free-multi .ws-page { touch-action: none; cursor: crosshair; }
+.ws-studio .st-free-multi[aria-pressed="true"] { background: var(--st-navy, #0b2a4f); color: #fff; border-color: var(--st-navy, #0b2a4f); }
+
+/* „Vead ja selgitused” after hand-in (MistakesPanel.jsx, engine/mistakes.js) */
+.ws-mistakes { margin: 0 20px 16px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); display: grid; gap: 12px; }
+.ws-mistakes > header { display: flex; align-items: center; gap: 10px; }
+.ws-mistakes > header > svg { color: var(--amber); flex: 0 0 auto; }
+.ws-mistakes > header > div { display: grid; gap: 3px; }
+.ws-mistakes > header span { color: var(--muted); font-size: .8rem; }
+.ws-mistakes-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.ws-mistakes-task { display: block; margin-bottom: 6px; font: 800 .9rem Manrope, sans-serif; }
+.ws-mistakes-list ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.ws-mistake { display: grid; gap: 4px; padding: 10px 12px; border-left: 3px solid var(--danger-text); border-radius: 8px; background: var(--surface-alt); line-height: 1.5; }
+.ws-mistake-prompt { color: var(--muted); }
+.ws-mistake-given { color: var(--danger-text); }
+.ws-mistake-right { color: var(--success-text); font-weight: 700; }
+.ws-mistake-why { color: var(--text, inherit); }
+@media (max-width: 700px) { .ws-mistakes { margin: 0 14px 14px; } }

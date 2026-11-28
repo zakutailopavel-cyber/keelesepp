@@ -25,7 +25,8 @@ const nodemailer = require("nodemailer");
 const { runInvoiceReminderBatch } = require("./invoice-reminder-batch-core");
 const { hasSubjectBilling, planForSubjectBilling } = require("./subject-billing-core");
 const { mainSubject } = require("./student-enrollments-core");
-const { lessonTakesToken, lessonTokenCost, creditBlocker, tokenPackageId, tokenPackageRecord, tokenInvoiceParts, isCombinedTokenInvoice, isTokenInvoice, packageForOwedLesson, tokenBacklogLessonIds, tokenSubjectKey, lessonSubject, packageTiersForLesson } = require("./lesson-tokens-core");
+const { lessonTakesToken, lessonTokenCost, creditBlocker, tokenPackageId, tokenPackageRecord, tokenInvoiceParts, isCombinedTokenInvoice, isTokenInvoice, packageForOwedLesson, tokenBacklogLessonIds, tokenSubjectKey, lessonSubject } = require("./lesson-tokens-core");
+const { lessonFormat, packageTiersForFormat } = require("./direction-format-core");
 const crypto = require("crypto");
 const {
   buildCreditNotePdf,
@@ -67,7 +68,9 @@ const {
   creditAfterRestoration,
   financialPeriodReviewSnapshot,
   invoiceAfterLessonCredit,
+  creditedInvoicePaymentError,
   invoiceFinancialPatch,
+  invoiceIsFullyCredited,
   invoiceOriginalAmountCents,
   lessonBillingDispositionPatch,
   lessonIsBillable,
@@ -143,6 +146,7 @@ const {
   normalizedLessonStatus,
   scheduleStatusForLesson,
   isRecurringSchedule,
+  lessonRemovalPlan,
   stableLessonDocumentId,
 } = require("./lesson-record-core");
 const { planTeacherScopeBackfill } = require("./teacher-scope-core");
@@ -1074,6 +1078,7 @@ async function creditInvoiceTokens({ actor, invoiceId }) {
         ...(combined ? { sourceInvoiceLine: part.index } : {}),
         creditsDelta: credits, balanceBefore: 0, balanceAfter: credits,
         ...(studentPackage.tokenSubject ? { tokenSubject: studentPackage.tokenSubject } : {}),
+        ...(studentPackage.tokenFormat ? { tokenFormat: studentPackage.tokenFormat } : {}),
         reason: `Paid lesson package invoice ${invoice.num || cleanInvoiceId}${combined ? ` line ${part.index + 1}` : ""}`, actor: actorData, createdAt: nowIso, requestId: packageId,
       });
       transaction.create(db.collection(issuerCore.collectionFor("financialAudit", issuerCore.invoiceIssuer(invoice))).doc(`credit_${packageId}`.slice(0, 150)), {
@@ -1082,6 +1087,7 @@ async function creditInvoiceTokens({ actor, invoiceId }) {
         invoiceId: cleanInvoiceId, invoiceNum: invoice.num || "", creditsDelta: credits, balanceBefore: 0, balanceAfter: credits,
         ...(combined ? { sourceInvoiceLine: part.index } : {}),
         ...(studentPackage.tokenSubject ? { tokenSubject: studentPackage.tokenSubject } : {}),
+        ...(studentPackage.tokenFormat ? { tokenFormat: studentPackage.tokenFormat } : {}),
         actor: actorData, reason: "Lesson package credited after payment", createdAt: nowIso, requestId: packageId,
       });
       return { id: packageId, ...studentPackage };
@@ -1117,8 +1123,9 @@ async function consumeTokenBacklog(studentPackage) {
   const card = studentSnap?.exists ? studentSnap.data() : {};
   const states = new Map(statesSnap.docs.map(doc => [doc.id, doc.data()]));
   const owedLessonIds = statesSnap.docs.filter(doc => doc.data().status === "needs_attention").map(doc => doc.id);
-  const lessons = lessonsSnap.docs.map(doc => ({ id: doc.id, date: doc.data().date, ...(subjectKey ? { subjectKey: tokenSubjectKey(lessonSubject(doc.data(), card)) } : {}) }));
-  const lessonIds = tokenBacklogLessonIds({ lessons, issuedAt: studentPackage.issuedAt, owedLessonIds, subjectKey });
+  // a group direction's package (tokenFormat 'group', 2026-11-18) takes only group lessons
+  const lessons = lessonsSnap.docs.map(doc => ({ id: doc.id, date: doc.data().date, format: lessonFormat(doc.data()), ...(subjectKey ? { subjectKey: tokenSubjectKey(lessonSubject(doc.data(), card)) } : {}) }));
+  const lessonIds = tokenBacklogLessonIds({ lessons, issuedAt: studentPackage.issuedAt, owedLessonIds, subjectKey, format: studentPackage.tokenFormat || "" });
   let consumed = 0;
   for (const lessonId of lessonIds) {
     if (states.get(lessonId)?.status === "consumed") continue;
@@ -1139,6 +1146,9 @@ async function syncLessonPackageConsumption({
   actor,
   lessonId,
   requestId,
+  // deleteLessonJournal has already checked that this actor may remove the lesson (the deleted lesson's state may not
+  // carry the teacher, so the check below could refuse the teacher who just removed it)
+  actorAlreadyAuthorized = false,
 }) {
   const mutationId = cleanRequestId(requestId);
   const cleanLessonId = String(lessonId || "").trim();
@@ -1195,7 +1205,7 @@ async function syncLessonPackageConsumption({
       plan = planForSubjectBilling(cardPlan, lessonSubject(lesson, card), mainSubject(card));
       billedMonthly = plan.billingMode !== "package";
     }
-    if (!lessonActorCanWrite(actor, { lesson })) {
+    if (!actorAlreadyAuthorized && !lessonActorCanWrite(actor, { lesson })) {
       throw httpError(403, "Lesson belongs to another teacher");
     }
     const state = stateSnap.exists ? stateSnap.data() : {};
@@ -1284,7 +1294,10 @@ async function syncLessonPackageConsumption({
       const subjectScoped = packages.some(item => String(item.tokenSubject || "").trim());
       const studentSnap = subjectScoped ? await transaction.get(db.collection("students").doc(cleanStudentId)) : null;
       const subject = subjectScoped ? lessonSubject(lesson, studentSnap?.exists ? studentSnap.data() : {}) : "";
-      const tiers = packageTiersForLesson(packages, tokenSubjectKey(subject));
+      // individual / group (2026-11-18, direction-format-core packageTiersForFormat): with a group package on the card a
+      // group lesson takes its subject's group packages and an individual lesson never does; a card without group
+      // packages takes exactly as before. formatFallback: a group lesson paid from an individual package (no group one).
+      const { tiers, fallback: formatFallback } = packageTiersForFormat(packages, tokenSubjectKey(subject), lessonFormat(lesson));
       if (!tiers) {
         // the card's packages are all for other subjects: this subject is not on packages (nothing taken, nothing owed)
         const result = {
@@ -1386,6 +1399,8 @@ async function syncLessonPackageConsumption({
         balanceBefore: movement.balanceBefore,
         balanceAfter: movement.balanceAfter,
         reason: lessonCredits === 1 ? "Completed lesson consumed one package credit" : `Completed lesson consumed ${lessonCredits} package credits`,
+        // a group lesson paid from an individual package: the card has no group package of that subject (2026-11-18)
+        ...(formatFallback ? { formatFallback: true } : {}),
         actor: actorData,
         createdAt: nowIso,
         requestId: mutationId,
@@ -1914,7 +1929,31 @@ async function saveLessonJournal({ actor, lessonId, scheduleId, sourceKey, value
   return saved;
 }
 
+// Removes a lesson mark (the lesson is planned again). A lesson that took a package credit (or is owed one) is removed
+// too (Fable review T2, 2026-11-12): the credit comes back through the package ledger right after
+// (syncLessonPackageConsumption on the deleted lesson: a `lesson_restoration` entry, or the owed state cleared).
 async function deleteLessonJournal({ actor, lessonId, requestId }) {
+  const mutationId = cleanRequestId(requestId);
+  const result = await deleteLessonJournalEntry({ actor, lessonId, requestId: mutationId });
+  if (!result.packageMovement) return result;
+  try {
+    const packageSync = await syncLessonPackageConsumption({
+      actor,
+      lessonId: result.lessonId,
+      requestId: `${mutationId.slice(0, 110)}_package`,
+      actorAlreadyAuthorized: true,
+    });
+    return { ...result, packageSync: { status: packageSync.status, changed: Boolean(packageSync.changed), balanceAfter: packageSync.balanceAfter ?? null } };
+  } catch (error) {
+    // 404: the lesson tokens trigger (syncLessonTokens, CRM v2 marks) already gave the credit back
+    if (error.status === 404) return { ...result, packageSync: { status: "already_settled", changed: false, balanceAfter: null } };
+    // the mark is removed; the credit is still out — syncLessonTokens / an admin sync gives it back (logged, shown)
+    console.error(`Lesson ${result.lessonId} removed but its package credit was not restored:`, error.message);
+    return { ...result, packageSync: { status: "needs_attention", changed: false, reason: error.message } };
+  }
+}
+
+async function deleteLessonJournalEntry({ actor, lessonId, requestId }) {
   const mutationId = cleanRequestId(requestId);
   const cleanLessonId = String(lessonId || "").trim();
   if (!cleanLessonId || cleanLessonId.includes("/")) throw httpError(400, "Valid lessonId required");
@@ -1940,6 +1979,9 @@ async function deleteLessonJournal({ actor, lessonId, requestId }) {
     }
     if (!lessonSnap.exists) throw httpError(404, "Lesson not found");
     const lesson = lessonSnap.data();
+    const packageStateRef = db.collection("lessonPackageStates").doc(cleanLessonId);
+    const packageStateSnap = await transaction.get(packageStateRef);
+    const packageState = packageStateSnap.exists ? packageStateSnap.data() : {};
     const studentRef = lesson.studentId && lesson.studentId !== "ext"
       ? db.collection("students").doc(lesson.studentId)
       : null;
@@ -1955,18 +1997,12 @@ async function deleteLessonJournal({ actor, lessonId, requestId }) {
     if (!lessonActorCanWrite(actor, { lesson, schedule, student })) {
       throw httpError(403, "Lesson belongs to another teacher");
     }
-    if (lesson.invoiceId || lesson.billingStatus) {
-      throw httpError(409, "Lesson has a financial status and cannot be deleted");
-    }
-    if (["consumed", "needs_attention"].includes(lesson.packageConsumptionStatus)) {
-      throw httpError(409, "Lesson package movement must be resolved before deletion");
-    }
+    // invoiced / paid in cash: refused; a package credit taken (or owed) goes back through the ledger after this
+    // transaction (deleteLessonJournal); CRM v2 marks never moved the card's legacy counters (lesson-record-core)
+    const plan = lessonRemovalPlan(lesson, packageState, scheduleSnap?.exists ? schedule : null);
+    if (plan.refusal) throw httpError(plan.refusal.status, plan.refusal.message);
     await assertFinancialDateOpen(transaction, lesson.date);
-
-    const counterDelta = lesson.status === "Toimunud"
-      && lesson.packageAccountingSource !== "package_ledger_v1"
-      ? -1
-      : 0;
+    const { packageMovement, counterDelta } = plan;
     if (studentRef && studentSnap?.exists && counterDelta) {
       transaction.set(studentRef, {
         packageUsed: Math.max(0, (Number(student.packageUsed) || 0) + counterDelta),
@@ -1974,7 +2010,7 @@ async function deleteLessonJournal({ actor, lessonId, requestId }) {
         lessonAccountingUpdatedAt: nowIso,
       }, { merge: true });
     }
-    if (scheduleRef && scheduleSnap?.exists) {
+    if (scheduleRef && plan.touchSchedule) {
       if (isRecurringSchedule(schedule) && lesson.date) {
         const occurrenceStatuses = { ...(schedule.occurrenceStatuses || {}) };
         delete occurrenceStatuses[lesson.date];
@@ -1994,6 +2030,7 @@ async function deleteLessonJournal({ actor, lessonId, requestId }) {
       lessonId: cleanLessonId,
       scheduleId: lesson.scheduleId || "",
       counterDelta,
+      packageMovement,
     };
     transaction.create(auditRef, {
       entityType: "lesson",
@@ -2005,10 +2042,25 @@ async function deleteLessonJournal({ actor, lessonId, requestId }) {
       lessonStatus: lesson.status || "",
       scheduleId: lesson.scheduleId || "",
       actor: actorData,
-      reason: "Unbilled diary entry deleted",
+      reason: packageMovement ? "Unbilled diary entry deleted; its package credit movement is reversed through the ledger" : "Unbilled diary entry deleted",
       createdAt: nowIso,
       requestId: mutationId,
     });
+    // the same activity line as a mark removed in the calendar (crm-v2 lessons.removeMark)
+    if (lesson.accountingSource === "crm_v2") {
+      transaction.set(db.collection("activityLog").doc(), {
+        type: "lesson.mark_removed",
+        label: `${lesson.studentName || "Õpilane"} tunni märge eemaldatud`,
+        studentId: lesson.studentId || "",
+        studentName: lesson.studentName || "",
+        byUid: actorData.uid || "",
+        byName: actorData.name || "",
+        byRole: actorData.role || "",
+        createdAt: nowIso,
+        date: lesson.date || "",
+        meta: { lessonId: cleanLessonId, scheduleId: lesson.scheduleId || "", from: lesson.status || "", packageMovement },
+      });
+    }
     transaction.create(requestRef, {
       creationSignature: signature,
       requestId: mutationId,
@@ -3150,6 +3202,8 @@ async function recordInvoicePayment({ actor, invoiceId, amount, paidAt, method, 
     if (!invoiceSnap.exists) throw httpError(404, "Invoice not found");
     const invoice = invoiceSnap.data();
     if (invoice.status === "Tühistatud") throw httpError(409, "Cancelled invoice cannot receive payments");
+    // a fully credited invoice owes nothing: a payment would put it back to „Ootel” and into the reminders (Д6)
+    if (invoiceIsFullyCredited(invoice)) throw httpError(409, creditedInvoicePaymentError(invoice));
     const payments = await activeInvoicePayments(transaction, invoiceRef.id, fie ? "fie" : "company");
     const guard = !entryGuards ? null : paymentGuards.assertPaymentAllowed({
       invoice, payments, amountCents, paidAt: paymentDate, method: cleanText(method, 40) || "bank", nowIso, allowOverpayment,
@@ -4292,6 +4346,7 @@ async function allocateBankTransaction({
       // the company's bank money and advances never pay an FIE invoice (owner 2026-11-09)
       assertCompanyInvoice(actor, snap.data(), "Ettevõtte raha ei saa siduda FIE arvega — FIE arve makstakse FIE kontole.");
       if (snap.data().status === "Tühistatud") throw httpError(409, `Invoice ${sortedAllocations[index].invoiceId} is cancelled`);
+      if (invoiceIsFullyCredited(snap.data())) throw httpError(409, creditedInvoicePaymentError(snap.data()));
     });
     const lessonRefs = sortedLessonAllocations.map(allocation =>
       db.collection("lessons").doc(allocation.lessonId),
@@ -4597,6 +4652,7 @@ async function applyPayerCredit({ actor, creditId, allocations, lessonAllocation
       // the company's bank money and advances never pay an FIE invoice (owner 2026-11-09)
       assertCompanyInvoice(actor, snap.data(), "Ettevõtte raha ei saa siduda FIE arvega — FIE arve makstakse FIE kontole.");
       if (snap.data().status === "Tühistatud") throw httpError(409, `Invoice ${sortedAllocations[index].invoiceId} is cancelled`);
+      if (invoiceIsFullyCredited(snap.data())) throw httpError(409, creditedInvoicePaymentError(snap.data()));
     });
     if (credit.studentId) {
       invoiceSnaps.forEach((snap, index) => {
@@ -4781,41 +4837,183 @@ async function applyPayerCredit({ actor, creditId, allocations, lessonAllocation
 // Cash box (owner 2026-10-18; functions/cash-core.js): any staff member records cash they took and hands it over;
 // an administrator links a receipt to an invoice (an ordinary payment with method „cash”) or voids an entry.
 const cashCore = require("./cash-core");
+const { invoiceEmailSendLocked } = require("./invoice-email-lock-core");
 
 function cashActor(actor) {
   return {
     uid: actor.decoded.uid,
     name: actor.profile.displayName || actor.decoded.name || actor.decoded.email || "",
     isAdmin: isSuperAdmin(actor.decoded) || actor.roles.has("admin"),
+    // owner 2026-11-11: Kassa is for the admin and the accountant (finance role, read only); teachers never see it
+    canSeeAll: isSuperAdmin(actor.decoded) || actor.roles.has("admin") || actor.roles.has("finance"),
   };
 }
 
-async function cashStaffPeople() {
+// every staff account, also those who left (a teacher who left keeps their cash on the admin's list): { uid, name, active, isAdmin }
+async function cashPeopleAll() {
   const snap = await db.collection("users").get();
   return snap.docs
     .map(doc => ({ uid: doc.id, profile: doc.data() }))
-    .filter(({ profile }) => !isDisabledProfile(profile) && [...collectTrustedRoles(profile, { roles: profile.roles })].some(role => STAFF_ROLES.has(role)))
-    .map(({ uid, profile }) => ({ uid, name: profile.displayName || profile.email || uid }))
-    .sort((left, right) => left.name.localeCompare(right.name, "et"));
+    .map(({ uid, profile }) => ({ uid, profile, roles: [...collectTrustedRoles(profile, { roles: profile.roles })] }))
+    .filter(({ roles }) => roles.some(role => STAFF_ROLES.has(role)))
+    .map(({ uid, profile, roles }) => ({ uid, name: profile.displayName || profile.email || uid, active: !isDisabledProfile(profile), isAdmin: roles.includes("admin") }));
+}
+
+// „Kassa vastuvõtjad” (owner 2026-11-11): cashSettings/receivers, else the defaults (cash-core DEFAULT_CASH_RECEIVERS)
+async function cashReceiverList(people = null) {
+  const [settingsSnap, everyone] = await Promise.all([db.collection("cashSettings").doc("receivers").get(), people ? Promise.resolve(people) : cashPeopleAll()]);
+  return cashCore.cashReceivers({ settings: settingsSnap.exists ? settingsSnap.data() : null, people: everyone });
+}
+
+// one person's own cash entries (they hold, give or get money) — three single-field queries, in a transaction when given
+async function readOwnCash(uid, transaction = null) {
+  const read = (query) => (transaction ? transaction.get(query) : query.get());
+  const ledger = db.collection("cashLedger");
+  const snaps = await Promise.all([read(ledger.where("holderUid", "==", uid)), read(ledger.where("fromUid", "==", uid)), read(ledger.where("toUid", "==", uid))]);
+  const byId = new Map();
+  snaps.forEach(snap => snap.docs.forEach(doc => byId.set(doc.id, { id: doc.id, ...doc.data() })));
+  return [...byId.values()];
 }
 
 async function cashSummary({ actor }) {
   const who = cashActor(actor);
-  const snap = await db.collection("cashLedger").get();
-  const all = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+  if (!who.canSeeAll) throw httpError(403, "Kassa on ainult administraatorile ja raamatupidajale.");
+  const [snap, everyone] = await Promise.all([db.collection("cashLedger").get(), cashPeopleAll()]);
+  const all = snap.docs.map(doc => cashCore.withOffBooks({ id: doc.id, ...doc.data() }));
   const balances = cashCore.cashBalances(all);
-  const entries = cashCore.visibleEntries(all, who).sort((left, right) => String(right.createdAt || "").localeCompare(String(left.createdAt || "")));
+  const entries = all.sort((left, right) => String(right.createdAt || "").localeCompare(String(left.createdAt || "")));
+  const byUid = new Map(everyone.map(person => [person.uid, person]));
   return {
     isAdmin: who.isAdmin,
     entries,
-    balances: who.isAdmin ? Object.values(balances).filter(row => row.cents !== 0) : [balances[who.uid] || { uid: who.uid, name: who.name, cents: 0 }],
-    people: await cashStaffPeople(),
+    // „Minu kassa” (owner 2026-11-11): a pending hand-over is still the giver's; a teacher who left stays on the list
+    balances: Object.values(balances).filter(row => row.cents !== 0).map(row => ({
+      ...row,
+      pendingOutCents: cashCore.cashPosition(all, row.uid).pendingOutCents,
+      inactive: !byUid.get(row.uid)?.active,
+    })),
+    people: everyone.filter(person => person.active).map(({ uid, name }) => ({ uid, name })).sort((left, right) => left.name.localeCompare(right.name, "et")),
+    receivers: await cashReceiverList(everyone),
+  };
+}
+
+// „Minu kassa” (owner 2026-11-11): any staff member's own cash — what they hold, what waits for a receiver, their
+// hand-overs, hand-overs waiting for their „Sain kätte”, and the receivers they can give to. Nobody else's data.
+async function myCash({ actor }) {
+  const who = cashActor(actor);
+  const [own, receivers] = await Promise.all([readOwnCash(who.uid), cashReceiverList()]);
+  return {
+    ...cashCore.myCashView(own, who.uid),
+    receivers: receivers.filter(receiver => receiver.uid !== who.uid).map(({ uid, name }) => ({ uid, name })),
+    isReceiver: receivers.some(receiver => receiver.uid === who.uid),
+  };
+}
+
+async function requestCashHandover({ actor, values = {}, requestId }) {
+  const id = cleanRequestId(requestId);
+  const who = cashActor(actor);
+  const ref = db.collection("cashLedger").doc(id);
+  const nowIso = new Date().toISOString();
+  const receivers = await cashReceiverList();
+  return db.runTransaction(async transaction => {
+    const existing = await transaction.get(ref);
+    if (existing.exists) return { entry: { id, ...existing.data() }, idempotent: true };
+    const toUid = String(values.toUid || "");
+    const [own, toSnap] = await Promise.all([readOwnCash(who.uid, transaction), toUid ? transaction.get(db.collection("users").doc(toUid)) : null]);
+    if (!toSnap?.exists) throw httpError(400, "Vali, kellele raha andsid.");
+    let entry;
+    try {
+      entry = cashCore.handoverRequestEntry({
+        actor: who, from: { uid: who.uid, name: who.name }, to: { uid: toUid, name: toSnap.data().displayName || toSnap.data().email || "" },
+        receivers, position: cashCore.cashPosition(own, who.uid), itemIds: values.itemIds, values, nowIso,
+      });
+    } catch (error) {
+      throw httpError(error.status || 400, error.message);
+    }
+    transaction.create(ref, { ...entry, requestId: id });
+    transaction.create(db.collection("financialAudit").doc(`cashbox_${id}`), {
+      entityType: "cash", entityId: id, action: "cash.handover_requested", amountCents: entry.amountCents, amount: centsToAmount(entry.amountCents),
+      fromUid: entry.fromUid, toUid: entry.toUid, actor: actorSnapshot(actor), reason: entry.note || "Andsin raha üle (ootab kinnitust)", createdAt: nowIso, requestId: id,
+    });
+    return { entry: { id, ...entry }, idempotent: false };
+  });
+}
+
+async function answerCashHandover({ actor, values = {} }) {
+  const who = cashActor(actor);
+  const ref = db.collection("cashLedger").doc(String(values.entryId || "x"));
+  const nowIso = new Date().toISOString();
+  return db.runTransaction(async transaction => {
+    const snap = await transaction.get(ref);
+    let patch;
+    try {
+      patch = cashCore.handoverAnswerPatch({ actor: who, entry: snap.exists ? snap.data() : null, decision: String(values.decision || ""), note: values.note, nowIso });
+    } catch (error) {
+      throw httpError(error.status || 400, error.message);
+    }
+    if (!patch) return { entryId: ref.id, status: snap.data().status, idempotent: true };
+    const entry = snap.data();
+    transaction.set(ref, patch, { merge: true });
+    transaction.create(db.collection("financialAudit").doc(`cashbox_answer_${ref.id}`.slice(0, 150)), {
+      entityType: "cash", entityId: ref.id, action: patch.status === "active" ? "cash.handover_confirmed" : "cash.handover_rejected",
+      amountCents: entry.amountCents, amount: centsToAmount(entry.amountCents), fromUid: entry.fromUid, toUid: entry.toUid,
+      actor: actorSnapshot(actor), reason: patch.rejectNote || "Sain kätte", createdAt: nowIso,
+    });
+    return { entryId: ref.id, status: patch.status, idempotent: false };
+  });
+}
+
+async function cancelCashHandover({ actor, values = {} }) {
+  const who = cashActor(actor);
+  const ref = db.collection("cashLedger").doc(String(values.entryId || "x"));
+  const nowIso = new Date().toISOString();
+  return db.runTransaction(async transaction => {
+    const snap = await transaction.get(ref);
+    const entry = snap.exists ? snap.data() : null;
+    if (entry && entry.status === "void" && entry.fromUid === who.uid) return { entryId: ref.id, idempotent: true };
+    const refusal = cashCore.handoverCancelRefusal({ actor: who, entry });
+    if (refusal) throw httpError(!entry ? 404 : entry.fromUid !== who.uid ? 403 : 409, refusal);
+    transaction.set(ref, { status: "void", voidedAt: nowIso, voidedBy: actorSnapshot(actor), voidReason: "Andja võttis üleandmise tagasi" }, { merge: true });
+    transaction.create(db.collection("financialAudit").doc(`cashbox_void_${ref.id}`.slice(0, 150)), {
+      entityType: "cash", entityId: ref.id, action: "cash.handover_cancelled", amountCents: entry.amountCents, amount: centsToAmount(entry.amountCents),
+      fromUid: entry.fromUid, toUid: entry.toUid, actor: actorSnapshot(actor), reason: "Andja võttis üleandmise tagasi", createdAt: nowIso,
+    });
+    return { entryId: ref.id, idempotent: false };
+  });
+}
+
+// Kassa → „Kassa vastuvõtjad” (admin): read or save who can receive teachers' cash
+async function cashReceiverSettings({ actor, save = null }) {
+  const ref = db.collection("cashSettings").doc("receivers");
+  const everyone = await cashPeopleAll();
+  if (save) {
+    let uids;
+    try {
+      uids = cashCore.cleanReceiverUids(save.uids, everyone);
+    } catch (error) {
+      throw httpError(error.status || 400, error.message);
+    }
+    const nowIso = new Date().toISOString();
+    const before = await ref.get();
+    await ref.set({ uids, updatedAt: nowIso, updatedBy: actorSnapshot(actor) });
+    await db.collection("financialAudit").add({
+      entityType: "cash", entityId: "receivers", action: "cash.receivers_updated", uids, previousUids: before.exists ? before.data().uids || [] : null,
+      actor: actorSnapshot(actor), reason: "Kassa vastuvõtjad muudetud", createdAt: nowIso,
+    });
+  }
+  const snap = await ref.get();
+  return {
+    receivers: cashCore.cashReceivers({ settings: snap.exists ? snap.data() : null, people: everyone }),
+    saved: snap.exists,
+    people: everyone.filter(person => person.active).map(({ uid, name, isAdmin }) => ({ uid, name, isAdmin })).sort((left, right) => left.name.localeCompare(right.name, "et")),
   };
 }
 
 async function recordCashReceipt({ actor, values = {}, requestId }) {
   const id = cleanRequestId(requestId);
   const who = cashActor(actor);
+  // owner 2026-11-11: Kassa is the admin's; a teacher's cash comes only from „Toimus · makstud sularahas” on a lesson
+  if (!who.isAdmin) throw httpError(403, "Kassasse kirjutab ainult administraator.");
   const ref = db.collection("cashLedger").doc(id);
   const nowIso = new Date().toISOString();
   return db.runTransaction(async transaction => {
@@ -4838,9 +5036,82 @@ async function recordCashReceipt({ actor, values = {}, requestId }) {
   });
 }
 
+// „Sain sularaha” in „Minu kassa” (owner 2026-11-26; cash-core.js teacherReceiptEntry): any staff member records cash
+// they got from their own student (an admin: any student) or another payer — create, edit or cancel (void). The entry
+// is off the books (never linked to an invoice) and does not touch the lesson balance or the next invoice.
+//   create: { action: "create", requestId, studentId | payerName, amount, receivedAt, purpose, lessons, note }
+//   edit:   { action: "edit", entryId, ...the fields that change }      void: { action: "void", entryId, reason }
+async function teacherCashReceipt({ actor, values = {} }) {
+  const who = cashActor(actor);
+  const action = String(values.action || "create");
+  const nowIso = new Date().toISOString();
+  const studentIdOf = (value) => String(value || "").trim() || null;
+  if (action === "create") {
+    const id = cleanRequestId(values.requestId);
+    const ref = db.collection("cashLedger").doc(id);
+    return db.runTransaction(async transaction => {
+      const existing = await transaction.get(ref);
+      if (existing.exists) {
+        if (existing.data().createdBy?.uid !== who.uid) throw httpError(409, "Kirje on juba olemas.");
+        return { entry: cashCore.withOffBooks({ id, ...existing.data() }), idempotent: true };
+      }
+      const studentId = studentIdOf(values.studentId);
+      const studentSnap = studentId ? await transaction.get(db.collection("students").doc(studentId)) : null;
+      const entry = cashCore.teacherReceiptEntry({ actor: who, isAdmin: who.isAdmin, values, studentId, student: studentSnap?.exists ? studentSnap.data() : null, nowIso });
+      transaction.create(ref, { ...entry, requestId: id });
+      transaction.create(db.collection("financialAudit").doc(`cashbox_${id}`), {
+        entityType: "cash", entityId: id, action: "cash.teacher_receipt", amountCents: entry.amountCents, amount: centsToAmount(entry.amountCents),
+        studentId: entry.studentId, payerName: entry.payerName, holderUid: entry.holderUid, purpose: entry.purpose, lessons: entry.lessons,
+        actor: actorSnapshot(actor), reason: entry.note || "Sularaha vastu võetud (Minu kassa)", createdAt: nowIso, requestId: id,
+      });
+      return { entry: cashCore.withOffBooks({ id, ...entry }), idempotent: false };
+    });
+  }
+  if (action !== "edit" && action !== "void") throw httpError(400, "Tundmatu toiming.");
+  const ref = db.collection("cashLedger").doc(String(values.entryId || "x"));
+  return db.runTransaction(async transaction => {
+    const snap = await transaction.get(ref);
+    if (!snap.exists) throw httpError(404, "Kirjet ei leitud.");
+    const entry = snap.data();
+    if (action === "void" && entry.status === "void" && entry.source === "teacher") return { entryId: ref.id, idempotent: true };
+    // how much of it is still with the holder (pending and confirmed hand-overs take it), and a pending hand-over naming it
+    const own = entry.holderUid ? await readOwnCash(String(entry.holderUid), transaction) : [];
+    const position = cashCore.cashPosition(own, String(entry.holderUid || ""));
+    const inPendingHandover = own.some(item => item.type === "handover" && item.status === "pending" && (item.items || []).some(line => line && line.id === ref.id));
+    const refusal = cashCore.teacherReceiptChangeRefusal({ actor: who, isAdmin: who.isAdmin, entry, remainingCents: position.remaining[ref.id], inPendingHandover });
+    if (refusal) throw httpError(refusal === "Kirjet ei leitud." ? 404 : refusal === "See ei ole sinu kirje." ? 403 : 409, refusal);
+    if (action === "void") {
+      const reason = cleanText(values.reason) || "Kirje tühistatud";
+      transaction.set(ref, { status: "void", voidedAt: nowIso, voidedBy: actorSnapshot(actor), voidReason: reason }, { merge: true });
+      const round = Number(entry.revision) > 1 ? `_r${Number(entry.revision)}` : "";
+      transaction.create(db.collection("financialAudit").doc(`cashbox_void_${ref.id}${round}`.slice(0, 150)), {
+        entityType: "cash", entityId: ref.id, action: "cash.voided", amountCents: entry.amountCents, amount: centsToAmount(entry.amountCents),
+        source: "teacher", previous: { status: entry.status }, actor: actorSnapshot(actor), reason, createdAt: nowIso,
+      });
+      return { entryId: ref.id, idempotent: false };
+    }
+    const hasStudent = Object.prototype.hasOwnProperty.call(values, "studentId");
+    const studentId = hasStudent ? studentIdOf(values.studentId) : undefined;
+    const studentSnap = studentId && studentId !== (entry.studentId || null) ? await transaction.get(db.collection("students").doc(studentId)) : null;
+    const change = cashCore.teacherReceiptEditPatch({ actor: who, isAdmin: who.isAdmin, entry, values, studentId, student: studentSnap?.exists ? studentSnap.data() : null, nowIso });
+    if (!change) return { entry: cashCore.withOffBooks({ id: ref.id, ...entry }), idempotent: true };
+    transaction.set(ref, change.patch, { merge: true });
+    // the old values stay in the audit trail (financialAudit is append-only)
+    transaction.create(db.collection("financialAudit").doc(), {
+      entityType: "cash", entityId: ref.id, action: "cash.teacher_receipt_edited", amountCents: change.patch.amountCents ?? entry.amountCents,
+      amount: centsToAmount(change.patch.amountCents ?? entry.amountCents), previous: change.previous,
+      next: Object.fromEntries(Object.keys(change.previous).map(field => [field, change.patch[field]])), revision: change.patch.revision,
+      actor: actorSnapshot(actor), reason: cleanText(values.reason) || "Kirje parandatud", createdAt: nowIso,
+    });
+    return { entry: cashCore.withOffBooks({ id: ref.id, ...entry, ...change.patch }), idempotent: false };
+  });
+}
+
 async function recordCashHandover({ actor, values = {}, requestId }) {
   const id = cleanRequestId(requestId);
   const who = cashActor(actor);
+  // owner 2026-11-11: the admin records hand-overs („Sain kätte” in Kassa); teachers do not see Kassa
+  if (!who.isAdmin) throw httpError(403, "Kassasse kirjutab ainult administraator.");
   const ref = db.collection("cashLedger").doc(id);
   const nowIso = new Date().toISOString();
   return db.runTransaction(async transaction => {
@@ -4859,12 +5130,13 @@ async function recordCashHandover({ actor, values = {}, requestId }) {
     if (isDisabledProfile(toProfile) || ![...collectTrustedRoles(toProfile, { roles: toProfile.roles })].some(role => STAFF_ROLES.has(role))) {
       throw httpError(409, "Raha saab anda ainult koolitöötajale.");
     }
-    const balances = cashCore.cashBalances(ledgerSnap.docs.map(doc => doc.data()));
+    // what the person can still give: their cash minus hand-overs waiting for a receiver („Minu kassa”, 2026-11-11)
+    const position = cashCore.cashPosition(ledgerSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })), fromUid);
     const entry = cashCore.handoverEntry({
       actor: who, isAdmin: who.isAdmin, values, nowIso,
       from: { uid: fromUid, name: fromSnap.data().displayName || fromSnap.data().email || "" },
       to: { uid: toUid, name: toProfile.displayName || toProfile.email || "" },
-      balanceCents: balances[fromUid]?.cents || 0,
+      balanceCents: position.availableCents,
     });
     transaction.create(ref, { ...entry, requestId: id });
     transaction.create(db.collection("financialAudit").doc(`cashbox_${id}`), {
@@ -4881,6 +5153,9 @@ async function allocateCashReceipt({ actor, receiptId, invoiceId }) {
   if (!snap.exists || snap.data().type !== "receipt") throw httpError(404, "Sularaha kirjet ei leitud.");
   const receipt = snap.data();
   if (receipt.status === "void") throw httpError(409, "Kirje on tühistatud.");
+  // owner 2026-11-10: cash a teacher took for a lesson does not go to the accountant — it never becomes an invoice payment
+  // owner 2026-11-26: the same for cash a teacher recorded in „Minu kassa” — cash-core OFF_BOOKS_SOURCES is the one list
+  if (cashCore.isOffBooks(receipt)) throw httpError(409, "Õpetaja saadud sularaha ei seota arvega (see ei lähe raamatupidamisse).");
   if (receipt.status === "allocated" && receipt.invoiceId !== String(invoiceId || "")) throw httpError(409, "Raha on juba teise arvega seotud.");
   const result = await recordInvoicePayment({
     actor, invoiceId, amount: centsToAmount(receipt.amountCents), paidAt: receipt.receivedAt, method: "cash", reference: "Sularaha",
@@ -4902,12 +5177,228 @@ async function voidCashEntry({ actor, entryId, reason }) {
     const entry = snap.data();
     if (entry.status === "void") return { entryId: ref.id, idempotent: true };
     if (entry.type === "receipt" && entry.status === "allocated") throw httpError(409, "Raha on arvega seotud: tühista kõigepealt makse.");
+    // „Minu kassa”: a receipt inside a hand-over that waits for „Sain kätte” — that hand-over is voided first
+    const pendingSnap = entry.type === "receipt" && entry.holderUid
+      ? await transaction.get(db.collection("cashLedger").where("fromUid", "==", entry.holderUid).where("status", "==", "pending"))
+      : null;
+    if (pendingSnap && pendingSnap.docs.some(doc => (doc.data().items || []).some(item => item && item.id === ref.id))) {
+      throw httpError(409, "See raha on üleandmises, mis ootab kinnitust. Tühista enne see üleandmine.");
+    }
+    // a lesson's cash mark voided by the admin: the lesson is billable again
+    const lessonSnap = entry.source === "lesson" && entry.lessonId ? await transaction.get(db.collection("lessons").doc(String(entry.lessonId))) : null;
     transaction.set(ref, { status: "void", voidedAt: nowIso, voidedBy: actorSnapshot(actor), voidReason: cleanReason }, { merge: true });
-    transaction.create(db.collection("financialAudit").doc(`cashbox_void_${ref.id}`.slice(0, 150)), {
+    if (lessonSnap?.exists && lessonSnap.data().cashPaid?.receiptId === ref.id) transaction.update(lessonSnap.ref, { cashPaid: FieldValue.delete() });
+    // a lesson's cash mark keeps its id when it is marked again after a void: each round has its own audit line
+    const round = Number(entry.revision) > 1 ? `_r${Number(entry.revision)}` : "";
+    transaction.create(db.collection("financialAudit").doc(`cashbox_void_${ref.id}${round}`.slice(0, 150)), {
       entityType: "cash", entityId: ref.id, action: "cash.voided", amountCents: entry.amountCents, amount: centsToAmount(entry.amountCents),
       actor: actorSnapshot(actor), reason: cleanReason, createdAt: nowIso,
     });
     return { entryId: ref.id, idempotent: false };
+  });
+}
+
+// ---- „Makstud sularahas” on a lesson (owner 2026-11-10; cash-core.js lessonCashEntry, docs/ACCOUNTING.md „Sularaha”) ----
+// The teacher's lesson marking offers „Makstud sularahas”: one cash-box receipt per lesson, held by the teacher until
+// the admin presses „Sain kätte” (a handover). It is never linked to an invoice, so the accountant never sees it.
+const liveAutoMarkCore = require("./live-auto-mark-core");
+
+function lessonCashKey(values = {}) {
+  const scheduleId = String(values.scheduleId || "").trim();
+  const studentId = String(values.studentId || "").trim();
+  const occurrenceDate = String(values.occurrenceDate || "").trim();
+  if (!scheduleId || !studentId || !/^\d{4}-\d{2}-\d{2}$/.test(occurrenceDate) || scheduleId.includes("/") || studentId.includes("/")) throw httpError(400, "Tunni seos on vigane.");
+  const lessonId = liveAutoMarkCore.lessonDocumentId(scheduleId, occurrenceDate, studentId);
+  return { scheduleId, studentId, occurrenceDate, lessonId, receiptId: cashCore.lessonCashId(lessonId) };
+}
+
+// everything the checks need, read inside a transaction (all reads first)
+async function readLessonCashContext(transaction, key) {
+  const [entrySnap, lessonSnap, studentSnap, receiptSnap, issuerSnap, fieSnap, planSnap] = await Promise.all([
+    transaction.get(db.collection("schedule").doc(key.scheduleId)),
+    transaction.get(db.collection("lessons").doc(key.lessonId)),
+    transaction.get(db.collection("students").doc(key.studentId)),
+    transaction.get(db.collection("cashLedger").doc(key.receiptId)),
+    transaction.get(db.collection("studentInvoiceIssuers").doc(key.studentId)),
+    transaction.get(db.collection("invoiceIssuers").doc(issuerCore.FIE_SETTINGS_ID)),
+    transaction.get(db.collection("studentRevenuePlans").doc(key.studentId)),
+  ]);
+  const entry = entrySnap.exists ? entrySnap.data() : null;
+  const lesson = lessonSnap.exists ? lessonSnap.data() : null;
+  const student = studentSnap.exists ? studentSnap.data() : null;
+  const plan = planSnap.exists ? planSnap.data() : null;
+  const teacherUid = cashCore.lessonTeacherUid({ entry: entry || {}, lesson });
+  // FIE only when the card bills through the owner's FIE and the owner taught this lesson (invoice-issuer.js lessonLine)
+  const fieOwner = fieSnap.exists ? String(fieSnap.data().ownerUid || "") : "";
+  const issuer = issuerSnap.exists && issuerSnap.data().issuer === "fie" && fieOwner && teacherUid === fieOwner ? "fie" : "company";
+  // the lesson's subject as the card bills it, and its price for the lesson's length (the cash amount, owner 2026-11-11)
+  const subject = entry ? lessonSubject({ subject: (lesson && lesson.subject) || entry.subject, teacherUid, teacher: (lesson && lesson.teacher) || entry.teacher }, student || {}) : "";
+  const minutes = Number((lesson && lesson.duration) || (entry && entry.duration)) || 0;
+  return {
+    entry, lesson, teacherUid, issuer, student, plan, subject,
+    // a group lesson (groupId on the lesson record) at the subject's group price (2026-11-18, direction-format-core)
+    priceCents: cashCore.lessonCashPriceCents(plan, subject, minutes, lessonFormat(lesson || entry || {})),
+    priceFallback: cashCore.directionCashPrice(plan || {}, subject, lessonFormat(lesson || entry || {})).fallback,
+    occurs: entry ? liveAutoMarkCore.occursOn(entry, key.occurrenceDate) : false,
+    receipt: receiptSnap.exists ? { id: receiptSnap.id, ...receiptSnap.data() } : null,
+  };
+}
+
+// „Makstud sularahas” dialog: the default amount (the card's lesson price for the lesson's subject, scaled to the
+// lesson's length) and the current mark. Only the lesson's own teacher (or an admin) gets the price.
+async function lessonCashInfo({ actor, values = {} }) {
+  const who = cashActor(actor);
+  const key = lessonCashKey(values);
+  const context = await db.runTransaction(transaction => readLessonCashContext(transaction, key));
+  if (!context.entry) throw httpError(404, "Tundi ei leitud.");
+  if (!who.isAdmin && context.teacherUid !== who.uid) throw httpError(403, "See ei ole sinu tund.");
+  const receipt = context.receipt && context.receipt.status !== "void" ? context.receipt : null;
+  return {
+    lessonId: key.lessonId,
+    priceCents: context.priceCents,
+    // a group lesson without a group price is priced at the individual price: the admin is told (2026-11-18)
+    ...(who.isAdmin && context.priceFallback ? { groupPriceMissing: true } : {}),
+    subject: context.subject,
+    paysCash: cashCore.paysCashFor(context.plan || {}, context.subject),
+    fie: context.issuer === "fie",
+    mark: receipt ? { id: receipt.id, amountCents: receipt.amountCents, status: receipt.status, receivedAt: receipt.receivedAt, note: receipt.note || "", holderName: receipt.holderName || "" } : null,
+  };
+}
+
+async function recordLessonCash({ actor, values = {} }) {
+  const who = cashActor(actor);
+  const key = lessonCashKey(values);
+  const ref = db.collection("cashLedger").doc(key.receiptId);
+  const nowIso = new Date().toISOString();
+  return db.runTransaction(async transaction => {
+    const context = await readLessonCashContext(transaction, key);
+    const holderSnap = await transaction.get(db.collection("users").doc(who.uid));
+    if (context.receipt && context.receipt.status !== "void") {
+      if (context.receipt.createdBy?.uid !== who.uid && !who.isAdmin) throw httpError(409, "Selle tunni sularaha on juba märgitud.");
+      return { entry: context.receipt, idempotent: true };
+    }
+    // the lesson leaves the monthly invoice (its flag): never in a closed period; an invoice of that month already made
+    // is not edited, the receipt names it („makstud sularahas pärast arvet”)
+    await assertFinancialDateOpen(transaction, key.occurrenceDate);
+    const [ownInvoices, sharedInvoices] = await Promise.all([
+      transaction.get(db.collection("invoices").where("studentId", "==", key.studentId)),
+      transaction.get(db.collection("invoices").where("studentIds", "array-contains", key.studentId)),
+    ]);
+    const invoicedBefore = cashCore.invoicesCoveringLesson([...ownInvoices.docs, ...sharedInvoices.docs].map(doc => ({ id: doc.id, ...doc.data() })), key);
+    const holder = { uid: who.uid, name: (holderSnap.exists && (holderSnap.data().displayName || holderSnap.data().email)) || who.name };
+    const entry = cashCore.lessonCashEntry({
+      actor: who, isAdmin: who.isAdmin, values: { ...values, scheduleId: key.scheduleId, occurrenceDate: key.occurrenceDate },
+      entry: context.entry, occurs: context.occurs, lesson: context.lesson, lessonId: key.lessonId, studentId: key.studentId,
+      student: context.student, issuer: context.issuer, holder, invoicedBefore, nowIso,
+      // owner 2026-11-11: always the card's price for this subject and length — a typed amount is ignored; the admin
+      // corrects it in Kassa (/cash/lesson/amount)
+      amountCents: context.priceCents,
+    });
+    // marked again after a void: same id, next round (the void stays in financialAudit)
+    const revision = context.receipt ? (Number(context.receipt.revision) || 1) + 1 : 1;
+    transaction.set(ref, { ...entry, revision, requestId: ref.id });
+    // the flag monthly billing reads (crm-v2 finance/monthlyBilling.js isChargeable); clients cannot write it (rules)
+    transaction.set(db.collection("lessons").doc(key.lessonId), { cashPaid: cashCore.lessonCashFlag(ref.id, entry, nowIso) }, { merge: true });
+    transaction.create(db.collection("financialAudit").doc(`cashbox_${ref.id}${revision > 1 ? `_r${revision}` : ""}`.slice(0, 150)), {
+      entityType: "cash", entityId: ref.id, action: "cash.lesson_receipt", amountCents: entry.amountCents, amount: centsToAmount(entry.amountCents),
+      studentId: key.studentId, lessonId: key.lessonId, holderUid: holder.uid, actor: actorSnapshot(actor),
+      reason: entry.note || "Tund makstud sularahas", createdAt: nowIso, requestId: ref.id,
+    });
+    transaction.create(db.collection("activityLog").doc(), {
+      type: "lesson.cash_paid", label: `${entry.studentName || "Õpilane"}: tund makstud sularahas`, studentId: key.studentId, studentName: entry.studentName,
+      byUid: who.uid, byName: who.name, createdAt: nowIso, date: key.occurrenceDate, meta: { lessonId: key.lessonId, scheduleId: key.scheduleId, receiptId: ref.id },
+    });
+    return { entry: { id: ref.id, ...entry, revision }, idempotent: false };
+  });
+}
+
+async function undoLessonCash({ actor, values = {} }) {
+  const who = cashActor(actor);
+  const key = lessonCashKey(values);
+  const ref = db.collection("cashLedger").doc(key.receiptId);
+  const nowIso = new Date().toISOString();
+  return db.runTransaction(async transaction => {
+    const [snap, ledgerSnap, lessonSnap] = await Promise.all([transaction.get(ref), transaction.get(db.collection("cashLedger")), transaction.get(db.collection("lessons").doc(key.lessonId))]);
+    if (!snap.exists) throw httpError(404, "Märget ei leitud.");
+    const entry = snap.data();
+    if (entry.status === "void") return { entryId: ref.id, idempotent: true };
+    // „Minu kassa” (2026-11-11): the teacher undoes only while none of it is in a hand-over (pending or confirmed)
+    const position = cashCore.cashPosition(ledgerSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })), entry.holderUid);
+    const refusal = cashCore.lessonCashUndoRefusal({ actor: who, isAdmin: who.isAdmin, entry, balanceCents: position.availableCents, remainingCents: position.remaining[ref.id] || 0, nowIso });
+    if (refusal) throw httpError(refusal === "Märget ei leitud." ? 404 : 409, refusal);
+    const reason = cleanText(values.reason) || "Õpetaja võttis märke tagasi";
+    transaction.set(ref, { status: "void", voidedAt: nowIso, voidedBy: actorSnapshot(actor), voidReason: reason }, { merge: true });
+    // the lesson is billable again
+    if (lessonSnap.exists && lessonSnap.data().cashPaid?.receiptId === ref.id) transaction.update(lessonSnap.ref, { cashPaid: FieldValue.delete() });
+    const round = Number(entry.revision) > 1 ? `_r${Number(entry.revision)}` : "";
+    transaction.create(db.collection("financialAudit").doc(`cashbox_void_${ref.id}${round}`.slice(0, 150)), {
+      entityType: "cash", entityId: ref.id, action: "cash.voided", amountCents: entry.amountCents, amount: centsToAmount(entry.amountCents),
+      lessonId: key.lessonId, actor: actorSnapshot(actor), reason, createdAt: nowIso,
+    });
+    return { entryId: ref.id, idempotent: false };
+  });
+}
+
+// a teacher's own lesson-cash marks for the marking screens (lessonId → mark), no amounts of anyone else
+async function lessonCashMine({ actor }) {
+  const who = cashActor(actor);
+  const nowIso = new Date().toISOString();
+  const snap = await db.collection("cashLedger").get();
+  const all = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+  const position = cashCore.cashPosition(all, who.uid);
+  return {
+    marks: cashCore.lessonCashMarks(cashCore.visibleEntries(all, who), { uid: who.uid, isAdmin: who.isAdmin, balanceCents: position.availableCents, remaining: position.remaining, nowIso }),
+    payers: await lessonCashPayers(who),
+  };
+}
+
+// „Maksab sularahas” cards (owner 2026-11-11) the actor marks lessons for: studentId → { all, subjects, mainSubject,
+// main, prices } (cash-core lessonCashPayer). A teacher gets only the cards they teach (the price of their own students'
+// lessons, which the lesson's own cash mark shows anyway); an admin every card.
+async function lessonCashPayers(who) {
+  const plansSnap = await db.collection("studentRevenuePlans").select("cashSubjects", "lessonPriceCents", "lessonMinutes", "subjectPrices").get();
+  const plans = plansSnap.docs.filter(doc => cashCore.cashSubjectsOf(doc.data().cashSubjects).length);
+  if (!plans.length) return {};
+  const cards = await db.getAll(...plans.map(doc => db.collection("students").doc(doc.id)));
+  const out = {};
+  plans.forEach((doc, index) => {
+    const card = cards[index].exists ? cards[index].data() : null;
+    if (!card || card.active === false || card.mergedInto) return;
+    if (!who.isAdmin && !cashCore.studentTeacherUids(card).includes(who.uid)) return;
+    const payer = cashCore.lessonCashPayer(doc.data(), mainSubject(card));
+    if (payer) out[doc.id] = payer;
+  });
+  return out;
+}
+
+// Kassa (admin): the amount of a lesson's cash mark is corrected — the receipt and the lesson's flag change together,
+// with an audit line. Only an open receipt (not voided, never linked to an invoice: lesson cash never is).
+async function correctLessonCashAmount({ actor, values = {} }) {
+  const who = cashActor(actor);
+  if (!who.isAdmin) throw httpError(403, "Summat parandab ainult administraator.");
+  const ref = db.collection("cashLedger").doc(String(values.entryId || ""));
+  let amountCents;
+  try {
+    amountCents = cashCore.amountToCents(values.amount);
+  } catch (error) {
+    throw httpError(error.status || 400, error.message);
+  }
+  const reason = cleanText(values.reason) || "Summa parandatud";
+  const nowIso = new Date().toISOString();
+  return db.runTransaction(async transaction => {
+    const snap = await transaction.get(ref);
+    if (!snap.exists || snap.data().source !== "lesson") throw httpError(404, "Tunni sularaha kirjet ei leitud.");
+    const entry = snap.data();
+    if (entry.status !== "open") throw httpError(409, "Kirje on tühistatud — märgi tund uuesti.");
+    const lessonSnap = entry.lessonId ? await transaction.get(db.collection("lessons").doc(String(entry.lessonId))) : null;
+    if (amountCents === entry.amountCents) return { entryId: ref.id, amountCents, idempotent: true };
+    transaction.set(ref, { amountCents, amountCorrectedAt: nowIso, amountCorrectedBy: actorSnapshot(actor), previousAmountCents: entry.amountCents }, { merge: true });
+    if (lessonSnap?.exists && lessonSnap.data().cashPaid?.receiptId === ref.id) transaction.update(lessonSnap.ref, { "cashPaid.amountCents": amountCents });
+    transaction.create(db.collection("financialAudit").doc(), {
+      entityType: "cash", entityId: ref.id, action: "cash.amount_corrected", amountCents, amount: centsToAmount(amountCents),
+      previousAmountCents: entry.amountCents, lessonId: entry.lessonId || "", actor: actorSnapshot(actor), reason, createdAt: nowIso,
+    });
+    return { entryId: ref.id, amountCents, idempotent: false };
   });
 }
 
@@ -5762,7 +6253,8 @@ async function sendInvoiceMessage(invoiceId, { type = "invoice", actor = null } 
   await db.runTransaction(async transaction => {
     const current = await transaction.get(invoice.ref);
     if (!current.exists || current.data().status === "Tühistatud") throw httpError(409, "Cancelled invoice cannot be sent");
-    if (current.data().emailStatus === "sending") throw httpError(409, "Invoice email is already being sent");
+    // the mark expires after 10 minutes: a send that died half-way must not block the invoice for ever
+    if (invoiceEmailSendLocked(current.data(), nowIso)) throw httpError(409, "Invoice email is already being sent");
     transaction.update(invoice.ref, { emailStatus: "sending", emailUpdatedAt: nowIso, emailLastType: type });
   });
 
@@ -6022,6 +6514,8 @@ async function sendCreditNoteMessage(creditNoteId, { actor = null } = {}) {
 
 function shouldSendDue10Reminder(invoice, todayIso, force = false) {
   if (invoice.status === "Makstud") return false;
+  // a credited invoice is never reminded, even one a payment put back to „Ootel” before the Д6 fix
+  if (invoiceIsFullyCredited(invoice)) return false;
   if (force) return true;
   const day = Number(todayIso.slice(8, 10));
   const due = String(invoice.due || "");
@@ -6035,6 +6529,7 @@ function shouldSendDue10Reminder(invoice, todayIso, force = false) {
 
 function shouldSendOverdueReminder(invoice, todayIso, force = false) {
   if (invoice.status === "Makstud") return false;
+  if (invoiceIsFullyCredited(invoice)) return false;
   if (force) return true;
   const due = String(invoice.due || "");
   if (!due || due >= todayIso) return false;
@@ -10297,6 +10792,37 @@ async function attachPurchaseDocument({ actor, purchaseInvoiceId, document, requ
   });
 }
 
+// a source document (the supplier's invoice, a receipt) on any accounting entry, manual or automatic (the accountant
+// 2026-11-19, docs/ACCOUNTING.md „Fail kandele”). The file is uploaded by the client to
+// financial/accounting-entries/{entryId}/{documentId} (storage.rules); here only its metadata joins the entry's
+// `documents`. No figure changes, so a closed period (accountingSettings/lock, a closed finance month) does not stop it.
+async function attachAccountingEntryDocument({ actor, entryId, document, requestId }) {
+  const mutationId = cleanRequestId(requestId);
+  const nowIso = new Date().toISOString();
+  let normalized;
+  try {
+    normalized = accountingCore.entryDocumentRecord({ entryId, documentId: mutationId, ...document, uploadedAt: nowIso });
+  } catch (error) {
+    throw httpError(error.status || 400, error.message);
+  }
+  const ref = accountingEntryRef(normalized.entryId);
+  const actorData = actorSnapshot(actor);
+  return db.runTransaction(async transaction => {
+    const snap = await transaction.get(ref);
+    const entry = snap.exists ? { id: snap.id, ...snap.data() } : null;
+    let patch;
+    try {
+      patch = accountingCore.entryDocumentPatch(entry, normalized, { actorData, nowIso });
+    } catch (error) {
+      throw httpError(error.status || 400, error.message);
+    }
+    if (!patch) return { entry, idempotent: true };
+    transaction.update(ref, patch);
+    transaction.create(db.collection("financialAudit").doc(mutationId), { entityType: "accountingEntry", entityId: ref.id, action: "accounting.entry.document_attached", number: entry.number || "", document: normalized, createdAt: nowIso, createdBy: actorData, requestId: mutationId });
+    return { entry: { ...entry, ...patch }, document: normalized };
+  });
+}
+
 // ---------- INF 3: training costs paid by private persons (functions/inf3-core.js, docs/INF3.md) ----------
 // taxIdentities/{studentId}: { studentCode, payerName, payerCode, trainingType, source: "admin" | "form", updatedAt }
 // — personal codes, admin-only (teachers can read student cards, so the codes are kept apart).
@@ -10671,7 +11197,8 @@ exports.financeApi = functions.runWith({ memory: "1GB" }).https.onRequest(async 
       return;
     }
     if (req.path === "/cash/summary") {
-      res.json(await cashSummary({ actor: await requireStaffUser(req) }));
+      // owner 2026-11-11: Kassa = admin + accountant (finance role, read only); a teacher gets 403
+      res.json(await cashSummary({ actor: await requireAccountingUser(req) }));
       return;
     }
     if (req.path === "/cash/receipts") {
@@ -10682,6 +11209,52 @@ exports.financeApi = functions.runWith({ memory: "1GB" }).https.onRequest(async 
     if (req.path === "/cash/handover") {
       const result = await recordCashHandover({ actor: await requireStaffUser(req), values: req.body, requestId: req.body?.requestId });
       res.status(result.idempotent ? 200 : 201).json(result);
+      return;
+    }
+    // „Minu kassa” (owner 2026-11-11): every staff member's own cash and hand-overs to a cash receiver — checked inside
+    if (req.path === "/cash/mine") {
+      res.json(await myCash({ actor: await requireStaffUser(req) }));
+      return;
+    }
+    if (req.path === "/cash/handover/request") {
+      const result = await requestCashHandover({ actor: await requireStaffUser(req), values: req.body, requestId: req.body?.requestId });
+      res.status(result.idempotent ? 200 : 201).json(result);
+      return;
+    }
+    // „Sain sularaha” (owner 2026-11-26): own cash from own student / another payer; create, edit, void — checked inside
+    if (req.path === "/cash/teacher-receipt") {
+      const result = await teacherCashReceipt({ actor: await requireStaffUser(req), values: req.body || {} });
+      res.status(result.idempotent === false && String(req.body?.action || "create") === "create" ? 201 : 200).json(result);
+      return;
+    }
+    if (req.path === "/cash/handover/answer") {
+      res.json(await answerCashHandover({ actor: await requireStaffUser(req), values: req.body }));
+      return;
+    }
+    if (req.path === "/cash/handover/cancel") {
+      res.json(await cancelCashHandover({ actor: await requireStaffUser(req), values: req.body }));
+      return;
+    }
+    // „Makstud sularahas” on a lesson (owner 2026-11-10): the lesson's teacher (or an admin) only — checked inside
+    if (req.path === "/cash/lesson/info") {
+      res.json(await lessonCashInfo({ actor: await requireStaffUser(req), values: req.body }));
+      return;
+    }
+    if (req.path === "/cash/lesson/mine") {
+      res.json(await lessonCashMine({ actor: await requireStaffUser(req) }));
+      return;
+    }
+    if (req.path === "/cash/lesson") {
+      const result = await recordLessonCash({ actor: await requireStaffUser(req), values: req.body });
+      res.status(result.idempotent ? 200 : 201).json(result);
+      return;
+    }
+    if (req.path === "/cash/lesson/undo") {
+      res.json(await undoLessonCash({ actor: await requireStaffUser(req), values: req.body }));
+      return;
+    }
+    if (req.path === "/cash/lesson/amount") {
+      res.json(await correctLessonCashAmount({ actor: await requireAdminUser(req), values: req.body }));
       return;
     }
     const actor = await requireAdminUser(req);
@@ -10766,6 +11339,11 @@ exports.financeApi = functions.runWith({ memory: "1GB" }).https.onRequest(async 
     }
     if (req.path === "/accounting/entries/restore") {
       res.status(201).json(await restoreAccountingEntry({ actor, entryId: req.body?.entryId, requestId: req.body?.requestId }));
+      return;
+    }
+    if (req.path === "/accounting/entries/documents") {
+      const result = await attachAccountingEntryDocument({ actor, entryId: req.body?.entryId, document: { storagePath: req.body?.storagePath, fileName: req.body?.fileName, contentType: req.body?.contentType, size: req.body?.size }, requestId: req.body?.requestId });
+      res.status(result.idempotent ? 200 : 201).json(result);
       return;
     }
     if (req.path === "/accounting/entries/undo-storno") {
@@ -11002,6 +11580,10 @@ exports.financeApi = functions.runWith({ memory: "1GB" }).https.onRequest(async 
     }
     if (req.path === "/cash/void") {
       res.json(await voidCashEntry({ actor, entryId: req.body?.entryId, reason: req.body?.reason }));
+      return;
+    }
+    if (req.path === "/cash/settings") {
+      res.json(await cashReceiverSettings({ actor, save: req.body?.save || null }));
       return;
     }
     if (req.path === "/payments") {
@@ -13180,12 +13762,18 @@ exports.syncLessonTokens = functions.firestore
     const after = change.after.exists ? change.after.data() : null;
     // „Kooli kulul” (billingStatus school_covered) changes whether the lesson takes a credit, so it is part of the mark
     // the length decides how many credits it takes (lesson-tokens-core lessonTokenCost)
-    const markOf = (lesson) => (lesson ? JSON.stringify([lesson.status || "", lesson.studentId || "", lesson.date || "", Boolean(lesson.billingWaived), lesson.billingStatus === "school_covered", Number(lesson.duration) || 0]) : "deleted");
+    // paid in cash at the lesson (cashPaid, written only by the server) takes no credit: marking it gives the credit back,
+    // undoing it takes the credit again (lesson-tokens-core lessonTakesToken, review D1 2026-11-11)
+    const markOf = (lesson) => (lesson ? JSON.stringify([lesson.status || "", lesson.studentId || "", lesson.date || "", Boolean(lesson.billingWaived), lesson.billingStatus === "school_covered", Number(lesson.duration) || 0, Boolean(lesson.cashPaid && lesson.cashPaid.receiptId)]) : "deleted");
     if (markOf(before) === markOf(after)) return null;
     // only CRM v2 marks (calendar / lesson panel); the server lesson journal syncs packages itself
     if ((after || before)?.accountingSource !== "crm_v2") return null;
     const lessonId = context.params.lessonId;
+    // a temporary error is tried again (idempotent by requestId); a sync that still fails is not lost: it lands in
+    // „Vead” (clientErrors → the admin's page and the 07:00 digest), audit 2026-11-28 (lesson-tokens-retry-core.js)
+    const tokensRetry = require("./lesson-tokens-retry-core");
     try {
+     await tokensRetry.runTokenSyncWithRetry(async () => {
       const stateSnap = await db.collection("lessonPackageStates").doc(lessonId).get();
       const consumed = stateSnap.exists && stateSnap.data().status === "consumed";
       const owed = stateSnap.exists && stateSnap.data().status === "needs_attention";
@@ -13200,8 +13788,24 @@ exports.syncLessonTokens = functions.firestore
       if (after && first?.status === "restored" && first.changed) {
         await syncLessonPackageConsumption({ actor: LESSON_TOKENS_ACTOR, lessonId, requestId: `lesson-tokens-${context.eventId}-again`.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 120) });
       }
+      return null;
+     });
     } catch (error) {
       console.error(`Lesson tokens sync failed for ${lessonId}:`, error.message);
+      try {
+        const failure = tokensRetry.tokenSyncFailureRecord({ lessonId, error });
+        const ref = db.collection("clientErrors").doc(failure.id);
+        const known = await ref.get();
+        const stamp = admin.firestore.FieldValue.serverTimestamp();
+        await ref.set({
+          ...failure.data,
+          count: Math.min(1000, (known.exists ? Number(known.data().count) || 0 : 0) + 1),
+          firstAt: known.exists && known.data().firstAt ? known.data().firstAt : stamp,
+          lastAt: stamp,
+        });
+      } catch (recordError) {
+        console.error(`Lesson tokens failure not recorded for ${lessonId}:`, recordError.message);
+      }
     }
     return null;
   });

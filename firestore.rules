@@ -63,52 +63,10 @@ service cloud.firestore {
         || !exists(/databases/$(database)/documents/financialLockedDates/$(value));
     }
 
-    function teacherName(userId) {
-      return hasUserDoc(userId)
-        ? get(userPath(userId)).data.get('displayName', '')
-        : '';
-    }
-
-    function sameTeacherName(left, right) {
-      return left is string
-        && right is string
-        && (
-          left.lower() == right.lower()
-          || (
-            left.lower().matches('^pavel( .*)?$')
-            && right.lower().matches('^pavel( .*)?$')
-          )
-          || (
-            left.lower().matches('^(jelena|elena)( .*)?$')
-            && right.lower().matches('^(jelena|elena)( .*)?$')
-          )
-          || (
-            left.lower().matches('^(elizaveta|yelyzaveta)( .*)?$')
-            && right.lower().matches('^(elizaveta|yelyzaveta)( .*)?$')
-          )
-          || (
-            left.lower().matches('^(angelina|anhelina)( .*)?$')
-            && right.lower().matches('^(angelina|anhelina)( .*)?$')
-          )
-        );
-    }
-
-    function teacherOwnsStudentData(data) {
-      return isTeacher()
-        && sameTeacherName(data.get('teacher', ''), teacherName(uid()));
-    }
-
-    function teacherScopeReadEnforced() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/securityMigrations/teacherUidV1)
-        && get(/databases/$(database)/documents/securityMigrations/teacherUidV1).data.get('readEnforced', false) == true;
-    }
-
     function teacherCanRead(data) {
       return isTeacher()
         && (
-          !teacherScopeReadEnforced()
-          || data.get('teacherUid', '') == uid()
+          data.get('teacherUid', '') == uid()
           || data.get('teacherUids', []).hasAny([uid()])
         );
     }
@@ -117,11 +75,6 @@ service cloud.firestore {
       return isTeacher()
         && (
           data.get('teacherUid', '') == uid()
-          || (
-            !teacherScopeReadEnforced()
-            && data.get('teacherUid', '') == ''
-            && teacherOwnsStudentData(data)
-          )
         );
     }
 
@@ -131,13 +84,6 @@ service cloud.firestore {
           (
             before.get('teacherUid', '') == uid()
             && after.get('teacherUid', '') == uid()
-          )
-          || (
-            !teacherScopeReadEnforced()
-            && before.get('teacherUid', '') == ''
-            && after.get('teacherUid', '') == ''
-            && teacherOwnsStudentData(before)
-            && teacherOwnsStudentData(after)
           )
         );
     }
@@ -188,18 +134,13 @@ service cloud.firestore {
           && (
             studentDoc(studentId).get('teacherUid', '') == uid()
             || studentDoc(studentId).get('teacherUids', []).hasAny([uid()])
-            || (
-              !teacherScopeReadEnforced()
-              && teacherOwnsStudentData(studentDoc(studentId))
-            )
           )
         );
     }
 
     // Homework, submissions and messages of a student: the administrator, or a teacher of that student's card
-    // (teacherUid / teacherUids; by name while teacher scope is not enforced). Owner decision 2026-10-11:
+    // (teacherUid / teacherUids; the by-name mode of the 2026-08 rollout is gone). Owner decision 2026-10-11:
     // a teacher sees only their own students' correspondence and homework.
-    // Cheap uid checks first, the name comparison last: these rules also run inside large Live Classroom batches.
     function staffCanAccessStudent(studentId) {
       return isAdmin()
         || (
@@ -210,7 +151,6 @@ service cloud.firestore {
           && (
             studentDoc(studentId).get('teacherUid', '') == uid()
             || studentDoc(studentId).get('teacherUids', []).hasAny([uid()])
-            || (!teacherScopeReadEnforced() && teacherOwnsStudentData(studentDoc(studentId)))
           )
         );
     }
@@ -811,6 +751,40 @@ service cloud.firestore {
         'directPaidAt',
         'bankTransactionId',
         'sourceCreditId',
+        'financialUpdatedAt',
+        // „Makstud sularahas” (owner 2026-11-10): written and cleared only by financeApi /cash/lesson(/undo)
+        'cashPaid'
+      ]);
+    }
+
+    // the same keys as changesLessonBillingSource (except cashPaid, checked on its own): no lesson is created already
+    // billed, invoiced, credited or paid — only the server (Admin SDK) writes them
+    function createsNoLessonBillingSource() {
+      return !request.resource.data.keys().hasAny([
+        'billingStatus',
+        'invoiceId',
+        'invoiceNum',
+        'invoiceLineIndex',
+        'billedAmount',
+        'billedAmountCents',
+        'pricingSource',
+        'billedTariffId',
+        'billedTariffName',
+        'billedTariffAssignmentId',
+        'invoicedAt',
+        'billingUpdatedAt',
+        'billingDispositionReason',
+        'billingUpdatedBy',
+        'creditNoteId',
+        'creditNoteNum',
+        'creditedAt',
+        'creditReason',
+        'directPaymentId',
+        'directPaymentAmount',
+        'directPaymentAmountCents',
+        'directPaidAt',
+        'bankTransactionId',
+        'sourceCreditId',
         'financialUpdatedAt'
       ]);
     }
@@ -1217,6 +1191,12 @@ service cloud.firestore {
       allow read: if isAdmin() || (resource == null && isStaff()) || teacherCanRead(resource.data) || ownsStudent(resource.data.studentId);
       allow create: if (isAdmin() || teacherCanCreate(request.resource.data))
         && createsNoLessonPackageSource()
+        // „Makstud sularahas”: only the server marks a lesson paid in cash
+        && !request.resource.data.keys().hasAny(['cashPaid'])
+        // the billing fields that an update may not change may not be preset on create either (review 2026-11-11);
+        // „don't charge” and „held and checked” are admin decisions on create as on update
+        && createsNoLessonBillingSource()
+        && (isAdmin() || !request.resource.data.keys().hasAny(['billingWaived', 'billingWaivedBy', 'billingWaivedAt', 'verified', 'verifiedAt', 'verifiedByUid', 'verifiedByName']))
         && financialDateOpen(request.resource.data.get('date', ''));
       allow update: if (isAdmin() || teacherCanUpdate(resource.data, request.resource.data))
         && financialDateOpen(resource.data.get('date', ''))
@@ -1242,10 +1222,13 @@ service cloud.firestore {
               !resource.data.keys().hasAny(['billingStatus'])
               || resource.data.billingStatus == ''
             )
+            // a lesson paid in cash keeps its mark until the cash mark is taken back (financeApi /cash/lesson/undo)
+            && !resource.data.keys().hasAny(['cashPaid'])
           )
         );
       allow delete: if (isAdmin() || teacherCanUpdate(resource.data, resource.data))
         && financialDateOpen(resource.data.get('date', ''))
+        && !resource.data.keys().hasAny(['cashPaid'])
         && (
           !resource.data.keys().hasAny(['invoiceId'])
           || resource.data.invoiceId == ''
@@ -1477,8 +1460,20 @@ service cloud.firestore {
     match /taxFormTokens/{token} {
       allow read, create, update, delete: if false;
     }
-    // cash box (functions/cash-core.js): written only by financeApi; teachers see their own part through /cash/summary
+    // cash box (functions/cash-core.js): written only by financeApi. „Minu kassa” (owner 2026-11-11): a teacher reads
+    // only the entries where they hold, give or get the money (a query must filter on holderUid / fromUid / toUid =
+    // their uid); the whole box (every holder, totals) stays admin-only here and admin + accountant via /cash/summary.
     match /cashLedger/{entryId} {
+      allow read: if isAdmin()
+        || (isStaff() && (
+          resource.data.get('holderUid', '') == uid()
+          || resource.data.get('fromUid', '') == uid()
+          || resource.data.get('toUid', '') == uid()
+        ));
+      allow create, update, delete: if false;
+    }
+    // „Kassa vastuvõtjad” (cashSettings/receivers): written only by financeApi /cash/settings (admin)
+    match /cashSettings/{settingId} {
       allow read: if isAdmin();
       allow create, update, delete: if false;
     }
@@ -1598,7 +1593,9 @@ service cloud.firestore {
           'validFrom',
           'priceHistory',
           'subjectPrices',
+          'groupPrices',
           'subjectBilling',
+          'cashSubjects',
           'priceTerms',
           'hourlyRateCents',
           'discountReason',
@@ -1623,9 +1620,15 @@ service cloud.firestore {
           && request.resource.data.priceTermsChangedByUid is string))
         // the price of a second subject of the card (owner 2026-10-20): { "Matemaatika": { lessonPriceCents, lessonMinutes } }
         && (!('subjectPrices' in request.resource.data) || (request.resource.data.subjectPrices is map && request.resource.data.subjectPrices.size() <= 8))
+        // the group price of a subject (2026-11-18, „Õppesuunad: individuaalne / grupp”): { "Eesti keel": { lessonPriceCents,
+        // lessonMinutes } }; a group lesson without it is billed at the subject's individual price (direction-format-core.js)
+        && (!('groupPrices' in request.resource.data) || (request.resource.data.groupPrices is map && request.resource.data.groupPrices.size() <= 8))
         // billing per subject (owner 2026-11-06): { "Inglise keel": { billingMode, weeklyLessons, chargeNoShow } }; a field
         // left out is the card's value. The invoices read it with functions/subject-billing-core.js (invalid values = card's)
         && (!('subjectBilling' in request.resource.data) || (request.resource.data.subjectBilling is map && request.resource.data.subjectBilling.size() <= 8))
+        // „Maksab sularahas” (owner 2026-11-11): the subjects paid in cash at the lesson, ["*"] = every subject; the
+        // server reads it (functions/cash-core.js paysCashFor) for the teacher's „Toimus · makstud sularahas”
+        && (!('cashSubjects' in request.resource.data) || (request.resource.data.cashSubjects is list && request.resource.data.cashSubjects.size() <= 9))
         && request.resource.data.keys().hasAll([
           'studentId',
           'studentName',
@@ -1700,21 +1703,22 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
-    // lesson tokens (functions/lesson-tokens-core.js): finance and the card's own student / parent see the balance
+    // lesson tokens (functions/lesson-tokens-core.js): only admin and finance see the balance — owner 2026-11-02:
+    // lessons left are not shown to students or parents (no student / parent read, review 2026-11-11)
     match /studentPackages/{packageId} {
-      allow read: if isAdmin() || isFinance() || ownsStudent(resource.data.studentId);
+      allow read: if isAdmin() || isFinance();
       allow create, update, delete: if false;
     }
 
     match /packageLedger/{entryId} {
-      allow read: if isAdmin() || isFinance() || ownsStudent(resource.data.studentId);
+      allow read: if isAdmin() || isFinance();
       allow create, update, delete: if false;
     }
 
-    // finance and the card's own student / parent read it too: a lesson held with no credits left is owed (status
-    // needs_attention) and the package views count it (docs/LESSON_TOKENS.md)
+    // admin and finance only: a lesson held with no credits left is owed (status needs_attention) and the package
+    // views count it (docs/LESSON_TOKENS.md); students / parents never read lessons left (owner 2026-11-02)
     match /lessonPackageStates/{lessonId} {
-      allow read: if isAdmin() || isFinance() || ownsStudent(resource.data.studentId);
+      allow read: if isAdmin() || isFinance();
       allow create, update, delete: if false;
     }
 
@@ -3263,8 +3267,11 @@ service cloud.firestore {
       }
     }
 
+    // the company's invoice number counter: only financeApi (Admin SDK) moves it (review 2026-11-11: any teacher could
+    // overwrite it); admin / finance may read it
     match /meta/invoiceCounter {
-      allow read, write: if isStaff();
+      allow read: if isAdmin() || isFinance();
+      allow write: if false;
     }
 
     // „Õppesuunad” (owner 2026-10-24: „самому ставить учебные направления”): the school's list of study directions,
@@ -3388,6 +3395,11 @@ service cloud.firestore {
         && request.resource.data.createdByUid == resource.data.createdByUid
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if false;
+    }
+    // „Kursused ja EHIS” (owner 2026-11-27): course runs, participants' results and numbered certificates. Admin only;
+    // no delete. Kept to one line: the compiled rules are at Firestore's 256 kB limit; the client validates the fields.
+    match /trainingCourses/{courseId} {
+      allow read, create, update: if isAdmin();
     }
     match /plannerBatches/{batchId} {
       allow read: if isAdmin();
@@ -3539,8 +3551,16 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
+    // finance entries (finance.* / invoice.* / payment.* / expense.* / accounting.*) are read by admin / finance only
+    // (review 2026-11-11: old finance.revenue_plan_updated entries carry lesson prices); the rest by staff. No client
+    // lists activityLog; a staff query must not return a finance entry (rules are not filters).
+    function financeActivity(data) {
+      return data.get('type', '') is string
+        && data.get('type', '').matches('^(finance|invoice|payment|expense|accounting)[.].*');
+    }
+
     match /activityLog/{entryId} {
-      allow read: if isStaff();
+      allow read: if isAdmin() || (isFinance() && financeActivity(resource.data)) || (isStaff() && !financeActivity(resource.data));
       allow create: if signedIn()
         && request.resource.data.byUid == uid()
         && request.resource.data.type is string
@@ -3581,6 +3601,19 @@ service cloud.firestore {
           && get(userPath(uid())).data.get('linkedStudentIds', []).size() > 0);
     }
 
+    // a teacher's save of the Õpik page: a draft waiting for the admin („Ootab avaldamist”); what students see (the
+    // published copy) stays exactly as it was, and only an admin can mark a change turned down
+    function opikTeacherSave() {
+      let next = request.resource.data;
+      let before = resource == null ? {} : resource.data;
+      return next.get('worksheetDocStatus', 'draft') == 'draft'
+        && next.get('publishedWorksheetDoc', null) == before.get('publishedWorksheetDoc', null)
+        && next.get('publishedWorksheetDocVersion', null) == before.get('publishedWorksheetDocVersion', null)
+        && next.get('publishedWorksheetDocUpdatedAt', null) == before.get('publishedWorksheetDocUpdatedAt', null)
+        && next.get('review', {}).get('state', 'pending') == 'pending'
+        && next.get('review', {}).get('byUid', uid()) == uid();
+    }
+
     match /curriculumLessons/{lessonId} {
       allow read: if courseReader();
       allow write: if isStaff();
@@ -3589,7 +3622,10 @@ service cloud.firestore {
       // The legacy worksheetDoc fields on the lesson stay a separate contract.
       match /worksheets/{worksheetId} {
         allow read: if courseReader();
-        allow create, update, delete: if isStaff();
+        // „Õpik” (owner 2026-11-11): teachers edit and save the textbook page, only an admin publishes it to students
+        // or turns a change down. The other sheets (Avasta / Harjuta / Kasuta, focus sheets) stay staff-published.
+        allow create, update: if isStaff() && (worksheetId != 'opik' || isAdmin() || opikTeacherSave());
+        allow delete: if isStaff() && (worksheetId != 'opik' || isAdmin());
       }
     }
 
@@ -3777,7 +3813,7 @@ service cloud.firestore {
         && (
           data.type != 'text'
           || (
-            data.keys().hasOnly(['type', 'x', 'y', 'w', 'h', 'text', 'spans', 'color', 'fontSize', 'fontFamily', 'updatedAt', 'updatedByUid', 'updatedByName', 'lastClientId', 'revision', 'byStaff'])
+            data.keys().hasOnly(['type', 'x', 'y', 'w', 'h', 'text', 'spans', 'color', 'fontSize', 'fontFamily', 'fills', 'updatedAt', 'updatedByUid', 'updatedByName', 'lastClientId', 'revision', 'byStaff'])
             // rich text (2026-11-04): styled runs of `text`; the client checks each run
             && (!('spans' in data) || (data.spans is list && data.spans.size() <= 400))
             && data.x is number && data.y is number
@@ -3871,8 +3907,7 @@ service cloud.firestore {
           teacher
           && exists(studentPath(studentId))
           && (
-            !teacherScopeReadEnforced()
-            || studentDoc(studentId).get('teacherUid', '') == uid()
+            studentDoc(studentId).get('teacherUid', '') == uid()
             || studentDoc(studentId).get('teacherUids', []).hasAny([uid()])
           )
         )
@@ -3933,7 +3968,7 @@ service cloud.firestore {
         && after.type == before.type
         && after.get('byStaff', false) == before.get('byStaff', false)
         && after.get('byStudent', false) == before.get('byStudent', false)
-        && (staff || ((!(before.type in ['image', 'pdf']) || before.get('byStudent', false) == true) && before.get('byStaff', false) != true))
+        && (staff || ((!(before.type in ['image', 'pdf']) || before.get('byStudent', false) == true) && before.get('byStaff', false) != true) || after.diff(before).affectedKeys().hasOnly(['fills', 'updatedAt', 'updatedByUid', 'updatedByName', 'lastClientId', 'revision']))
         && (
           !(after.type in ['image', 'pdf'])
           || (
@@ -4179,12 +4214,9 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Cloud lesson content is accessed only through the authenticated trusted API.
-    match /interactiveAssignments/{assignmentId} { allow read, write: if false; }
-    match /lessonDrafts/{id} { allow read, write: if false; }
-    match /lessonVersions/{id} { allow read, write: if false; }
-    match /publishedLessons/{id} { allow read, write: if false; }
-
+    // Cloud lesson content (interactiveAssignments, lessonDrafts, lessonVersions, publishedLessons) is accessed only
+    // through the authenticated trusted API: no rule names them, so the deny below applies (their explicit „if false”
+    // lines were dropped 2026-11-27, owner OK, to keep the compiled rules under Firestore's 256 kB limit).
     match /{document=**} {
       allow read, write: if false;
     }

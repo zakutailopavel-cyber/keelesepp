@@ -82,6 +82,11 @@ async function postInvoice(path, body) {
   return data;
 }
 
+// a calendar lesson as the server's lesson-cash routes name it (a marking row: id = the calendar entry)
+export function lessonCashKey(lesson = {}) {
+  return { scheduleId: lesson.scheduleId || lesson.id || "", occurrenceDate: lesson.occurrenceDate || lesson.date || "", studentId: lesson.studentId || "" };
+}
+
 export const financeApi = {
   // „Arve väljastaja” (owner only, docs/ACCOUNTING.md „FIE arved”): the FIE's name + IBAN and the cards set to FIE
   fieSettings(save = null) {
@@ -198,6 +203,10 @@ export const financeApi = {
   },
   voidPurchaseInvoice(purchaseInvoiceId, reason) {
     return post("/purchase-invoices/void", { purchaseInvoiceId, reason, requestId: financeRequestId("purchase_void") });
+  },
+  // a source document on an accounting entry (docs/ACCOUNTING.md „Fail kandele”); requestId = the Storage document id
+  attachAccountingEntryDocument(entryId, document) {
+    return post("/accounting/entries/documents", { entryId, ...document });
   },
   attachPurchaseDocument(purchaseInvoiceId, document) {
     return post("/purchase-invoices/documents", { purchaseInvoiceId, ...document });
@@ -321,6 +330,33 @@ export const financeApi = {
   cashSummary() {
     return post("/cash/summary", {});
   },
+  // „Minu kassa” (owner 2026-11-11): own cash, hand-over to a cash receiver, the receiver's answer
+  cashMine() {
+    return post("/cash/mine", {});
+  },
+  requestCashHandover({ toUid, itemIds = [], note = "", requestId } = {}) {
+    return post("/cash/handover/request", { toUid, itemIds, note, requestId: requestId || financeRequestId("cash_handover_request") });
+  },
+  answerCashHandover(entryId, decision, note = "") {
+    return post("/cash/handover/answer", { entryId, decision, note });
+  },
+  cancelCashHandover(entryId) {
+    return post("/cash/handover/cancel", { entryId });
+  },
+  // Kassa → „Kassa vastuvõtjad” (admin): read, or save { uids }
+  // „Sain sularaha” (owner 2026-11-26): own cash from own student / another payer — off the books; create, edit, void
+  recordTeacherCash(values = {}) {
+    return post("/cash/teacher-receipt", { ...values, action: "create", requestId: values.requestId || financeRequestId("cash_teacher") });
+  },
+  editTeacherCash(entryId, values = {}) {
+    return post("/cash/teacher-receipt", { ...values, action: "edit", entryId });
+  },
+  voidTeacherCash(entryId, reason = "") {
+    return post("/cash/teacher-receipt", { action: "void", entryId, reason });
+  },
+  cashReceiverSettings(save = null) {
+    return post("/cash/settings", save ? { save } : {});
+  },
   recordCashReceipt(values) {
     return post("/cash/receipts", { ...values, requestId: values.requestId || financeRequestId("cash_receipt") });
   },
@@ -332,6 +368,24 @@ export const financeApi = {
   },
   voidCashEntry(entryId, reason) {
     return post("/cash/void", { entryId, reason });
+  },
+  // „Makstud sularahas” on a lesson (owner 2026-11-10): lesson = { scheduleId, occurrenceDate, studentId }
+  lessonCashInfo(lesson) {
+    return post("/cash/lesson/info", lessonCashKey(lesson));
+  },
+  lessonCashMine() {
+    return post("/cash/lesson/mine", {});
+  },
+  // owner 2026-11-11: the amount is the server's (the card's price for this subject and length), never typed
+  recordLessonCash(lesson) {
+    return post("/cash/lesson", lessonCashKey(lesson));
+  },
+  undoLessonCash(lesson) {
+    return post("/cash/lesson/undo", lessonCashKey(lesson));
+  },
+  // Kassa (admin): correct the amount of a lesson's cash mark
+  correctLessonCashAmount(entryId, amount, reason = "") {
+    return post("/cash/lesson/amount", { entryId, amount, reason });
   },
   allocateBankTransaction(transaction) {
     const amount = Number(transaction.amountCents) / 100;

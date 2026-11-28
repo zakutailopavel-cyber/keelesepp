@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
+import { clearAsyncDataCache } from '../hooks/useAsyncData.js';
 
 // Node 26 has its own experimental global localStorage (undefined without --localstorage-file) that hides jsdom's
 // storage: tests use the page's storage, as the browser does (CI runs Node 24, where this changes nothing)
@@ -22,6 +23,13 @@ if (typeof window !== 'undefined' && window.document) {
 // so retaining a prior document makes accessible queries target stale UI.
 afterEach(() => {
   cleanup();
+  // the worksheet players keep a device copy of the answers (localAnswers.js); many tests reuse the same assignment id
+  try {
+    const storage = globalThis.localStorage;
+    const keys = [];
+    for (let i = 0; i < (storage?.length || 0); i += 1) keys.push(storage.key(i));
+    keys.filter((key) => String(key).startsWith('keelesepp.worksheetAnswers.')).forEach((key) => storage.removeItem(key));
+  } catch { /* no storage in this environment */ }
 });
 
 // Tests never call our production servers (2026-10-14: every test run woke the live TURN function in production —
@@ -35,3 +43,6 @@ globalThis.fetch = (input, init) => {
   }
   return realFetch ? realFetch(input, init) : Promise.reject(new Error('fetch unavailable'));
 };
+
+// pages remember their last data in memory (hooks/useAsyncData.js): one test must not hand its data to the next
+afterEach(() => { clearAsyncDataCache(); });

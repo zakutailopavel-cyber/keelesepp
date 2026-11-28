@@ -10,14 +10,18 @@ import { examBlocks } from './blocks/exam.jsx';
 import { chart } from './blocks/chart.jsx';
 import { harnoBlocks } from './blocks/harno.jsx';
 import { kidsBlocks } from './blocks/kids.jsx';
+import { clubBlocks } from './blocks/club.jsx';
 import { video } from './blocks/video.jsx';
+import { mathBlocks } from './blocks/math.jsx';
+import { geofigure } from './blocks/geofigure.jsx';
 import { newId } from './schema.js';
 import { provideScoreChecker } from './storedScore.js';
+import { isMetaKey } from './metaKeys.js';
 
 // One registry = one source of truth for every host (Õppevara builder, homework player, Live Classroom, print).
-export const BLOCKS = { text, notice, tip, image, vocab, wordstrip, ...taskBlocks, ...examBlocks, ...harnoBlocks, ...pictureBlocks, ...extraBlocks, video, ...productiveBlocks, ...advancedBlocks, diagram, chart, ...kidsBlocks };
+export const BLOCKS = { text, notice, tip, image, vocab, wordstrip, ...taskBlocks, ...examBlocks, ...harnoBlocks, ...pictureBlocks, ...extraBlocks, video, ...productiveBlocks, ...advancedBlocks, diagram, chart, ...kidsBlocks, ...clubBlocks, ...mathBlocks, geofigure };
 
-export const GROUPS = ['Grammatika ja sõnavara', 'Skeemid', 'Teemad', 'Tekst ja heli', 'Pildid', 'Kõne ja kirjutamine', 'Lastele', 'Kujundus'];
+export const GROUPS = ['Grammatika ja sõnavara', 'Skeemid', 'Teemad', 'Tekst ja heli', 'Pildid', 'Kõne ja kirjutamine', 'Lastele', 'Matemaatika', 'Kujundus'];
 
 // A palette key is a block type, or `type:variant` for a block that offers ready variants (the scheme kinds).
 const splitKey = (key) => String(key || '').split(':');
@@ -63,7 +67,8 @@ export function numberTasks(blocks) {
 // картину”). `block.ungraded` (Inspector „Ei hinnata”) keeps a block out of the score always, and so does a pair task
 // done in the lesson (engine/inLesson.js).
 const filled = (value) => value !== undefined && value !== null && String(value).trim() !== '';
-export const blockAnswered = (block, answers = {}) => Object.keys(answers).some((key) => key.startsWith(`${block.id}:`) && filled(answers[key]));
+// a bookkeeping value (metaKeys.js: the part's clock, the plays of a recording) is no answer
+export const blockAnswered = (block, answers = {}) => Object.keys(answers).some((key) => key.startsWith(`${block.id}:`) && !isMetaKey(key) && filled(answers[key]));
 
 export function scoreDocument(doc, answers = {}) {
   const perBlock = {};
@@ -117,7 +122,7 @@ export function unmatchedAnswers(doc, answers = {}) {
   const ids = new Set((doc?.blocks || []).map((block) => String(block.id)));
   return Object.keys(answers || {}).filter((key) => {
     const at = key.indexOf(':');
-    return at > 0 && filled(answers[key]) && !key.endsWith(':error') && !ids.has(key.slice(0, at));
+    return at > 0 && filled(answers[key]) && !key.endsWith(':error') && !isMetaKey(key) && !ids.has(key.slice(0, at));
   });
 }
 
@@ -125,7 +130,8 @@ export function unmatchedAnswers(doc, answers = {}) {
 export function answerProgress(doc, answers = {}) {
   const { results, speak } = checkDocument(doc, answers);
   // a pair task is done in the lesson: the learner at home is not asked for it
-  const home = new Set(doc.blocks.filter((block) => isInLesson(block)).map((block) => block.id));
+  // …and the teacher's own fields (an exam rubric's points, def.staffOnly) are not asked of the learner either
+  const home = new Set(doc.blocks.filter((block) => isInLesson(block) || BLOCKS[block.type]?.staffOnly).map((block) => block.id));
   const openKeys = doc.blocks.filter((block) => !home.has(block.id)).flatMap((block) => {
     const def = BLOCKS[block.type];
     return typeof def?.answerKeys === 'function' ? def.answerKeys(block.data || {}).map((key) => `${block.id}:${key}`) : [];

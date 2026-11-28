@@ -221,6 +221,147 @@ Pure logic: `crm-v2/src/features/worksheet-studio/sheetReuse.js` (+ `sheetReuse.
   `updatedAt`; delete denied. Emulator test `functions/worksheet-sheet-templates-emulator.integration.js` (in
   `npm run test:emulator`). Needs `firebase deploy --only firestore:rules` before templates can be saved.
 
+## Tablet editing and the Õpik book (2026-11-11, agent/opik-edit-tablet)
+
+- Touch / pen: the first tap selects a block, a second tap on its text opens the in-place editor (a mouse keeps the
+  double click). Table rows are edited as their source line (`data-edit="rows#i"`).
+- „Suur tekst” (Aa in the top bar): the sheet as the `sheetFlow.css` column at 16 px; default on for touch tablets and
+  screens under 1024 px (`editor/touchEditing.js`, `localStorage ks-studio-column`). The A4 view stays for layout.
+- Tablet (`(max-width: 1180px), (pointer: coarse)`): drawer starts closed; block settings are a bottom sheet lifted over
+  the on-screen keyboard (`--st-kb`); 44 px targets; inputs 16 px. On the Õpik sheet the generator strip shows only tabs.
+- Book (`/library/worksheets/book`): the settings panel folds (`ks-book-side`); „Muuda” opens the sheet on the screen in
+  the same tab, „← Õpik” returns to the same place (`bookPlace.js`, `sessionStorage ks-book-return`).
+
+## Picture inside a text, picture frames (2026-11-11, agent/opik-layout)
+
+- Data (optional, backward compatible): text block `data.figure = { mode: 'float', img, caption, alt, side: left |
+  right | center, width: 20–100 (% of the text column), at: paragraph index, shape: rect | rounded | circle | oval,
+  border: none | ink | lime, locked }`; picture block `data.shape`, `data.border`. Model and checks:
+  `engine/figureFloat.js` (`normalizeFigure`, `figureProblem` used by `validateWorksheetDoc`); drawing / tools:
+  `engine/FloatFigure.jsx`; inspector: `editor/FigureFields.jsx`.
+- Layout is flow, not coordinates: CSS float + `shape-outside` (circle / ellipse / rounded inset; a caption keeps the
+  wrap rectangular), frames by `border-radius` and a border. A text block is never split by `pageSplit.js`, so the
+  picture stays with its text on one page; print uses the same CSS without the tools. The phone column
+  (`sheetFlow.css`) stacks it above its paragraph; a tablet column (≥ 560 px container) wraps again (≥ ⅓ width).
+- Editing: inspector „Pilt teksti sees” (picture, caption, alt, side, width, paragraph, shape, border, lock, remove);
+  on the sheet ✥ drags it (third of the column → side, height → paragraph), the corner drags its width (snaps to 25 /
+  33 / 50 / 100, else 5 %), 🔓 locks it (no move / resize tools; text editing unaffected). Buttons of 36 px (44 px on
+  touch) whatever the page's zoom; each change is one undo step (`Sheet onPatch` → `ctx.patch`). The picture block's
+  bar has „Teksti sisse” (into the next or previous text block without a picture). Tapping the picture is not a text
+  edit; its caption is (`inlineEdit.findEditable` skips `[data-noedit]` and the figure's text).
+- Several pictures and the reading text (2026-11-13, agent/figure-everywhere): `data.figures` = up to 3 such objects
+  (`MAX_FIGURES`), each before its own paragraph; a block with the older single `data.figure` reads as a list of one
+  (`figuresOf`), and the first change writes `figures` and sets `figure: null` (`figuresPatch`). Blocks that take
+  pictures: `text` (field `text`) and `reading` (field `passage`, empty paragraphs dropped) — `FIGURE_TEXT`. Both draw
+  through `FigureFlow` (`engine/FloatFigure.jsx`, column marked `data-figure-column`). A reading split over two pages
+  (`pageSplit.js`) keeps the whole list and gets `figureFrom` / `figureLast`: a part draws only the pictures of its own
+  paragraphs and stores a change against the whole text. „Teksti sisse” works into a text or reading text that has
+  fewer than 3 pictures (a second picture goes to the left, by the last paragraph when the text is above). Notice / tip /
+  dialogue blocks take no picture yet.
+- Phase 3 is built as a separate free layer (below), not as `figure.mode: 'free'`; `figureProblem` still refuses
+  unknown figure modes.
+
+## „Vaba kiht” — free layer of the Õpik page (2026-11-13, agent/opik-free-layer)
+
+- Data (optional, backward compatible): `doc.free = [{ id, kind: image | shape | text, page, x, y, w, h (mm on the
+  270 mm design page), z, rotate, locked, img, alt, shape: rect | rounded | circle | oval, fill: none | lime | cream |
+  sky | peach | navy, border: none | ink | lime, text (≤ 600), size (pt), bold }]`, ≤ 40 items. Model and checks:
+  `engine/freeLayer.js` (`normalizeFreeItem`, `itemsOnPage`, `flowItems`, `moveItem`, `resizeItem`, `restack`,
+  `freeProblem` used by `validateWorksheetDoc`).
+- Drawing: `engine/FreeLayer.jsx` — an absolute layer over each `.ws-page` (`Sheet.jsx`), items in mm, so print, zoom
+  and the book draw the same; an item of a missing page stands on the last page. The blocks do not move out of its
+  way (decoration / illustration on top). Outside the constructor the items take no pointer (answer fields under
+  them stay usable). Phone column (`flow`): pictures and text boxes after the blocks in page / top order, shapes left
+  out (`FreeFlow`, `.ws-free-flow` order 3).
+- Lines and arrows (2026-11-13, agent/opik-free-lines): `kind: 'line'` with two ends `x, y` → `x2, y2` (mm, kept on the
+  page) instead of a box, `color: ink | navy | green | lime | red`, `stroke` (mm), `heads: none | end | both`, `dash`.
+  Drawn as an 8 mm strip turned around its start with an SVG in mm (`LineItem`); dragging the strip moves both ends,
+  the two round handles move one end (`moveEnd`). Lines are left out of the phone column. Palette: „Joon”, „Nool”.
+- Text typed on the sheet (2026-11-14, agent/free-text-inline): a double click on a text box, or one more tap on a
+  selected one, opens a textarea in the box (`TextEditor` in `engine/FreeLayer.jsx`, same letter size, ≤ 600 marks,
+  Markdown kept). Leaving it (tap elsewhere, Ctrl/Cmd+Enter) writes the text as one undo step; Esc gives the old text
+  back; keys typed there never reach the constructor's shortcuts. Works on a locked box too (lock = place and size).
+- Text box letters (2026-11-14, agent/free-text-style): optional `font: body | head | hand` (Nunito Sans / Nunito /
+  Caveat), `align: left | center | right` (missing: left, a circle or oval centres), `color: auto | ink | navy | green |
+  red | white` (auto: white on navy, ink elsewhere). One inline style `textStyle(item)` (freeLayer.js) draws the page,
+  the typing box and the phone column alike; `freeProblem` refuses unknown values. Settings: Kiri, Joondus, Teksti värv.
+- Snapping (2026-11-14, agent/free-snap): while an item or a line is dragged, `snapItem(item, others)` pulls its edge
+  or middle (a line: its ends) onto the page edge, margin (9 / 11 mm) or middle, or onto another item's edge or middle
+  on the same page, within `SNAP_MM` = 2 mm; a pink guide (`.ws-free-guide`, never printed) shows it during the drag
+  only. Alt while dragging = no snapping. Resizing and the arrow keys do not snap. No data change.
+- „Lehel”, see-through, shadow (2026-11-14, agent/free-place): settings buttons Vasakule / Keskele ↔ / Paremale /
+  Üles / Keskele ↕ / Alla (`placeOnPage`: page middle or margins 9 / 11 / 9 mm; lines move both ends); optional
+  `opacity` 0.2…1 („Läbipaistvus”) and `shadow` („Vari”, a soft drop shadow) on every kind, drawn by `lookStyle`
+  on the page and in the phone column; `freeProblem` refuses an opacity outside 0.2…1.
+- Several items at once (2026-11-14, agent/free-multi): Shift / Ctrl / ⌘ + tap, or the palette toggle „Vali mitu”
+  (touch), adds an item to the selection or takes it out (studio state `selectedFreeId` + `extraFreeIds`). Dragging
+  one selected item moves all (others follow by CSS `translate`, one undo step `moveMany`); a tap on one of them
+  selects it alone. Arrows / Delete / Ctrl+D / Esc act on the whole selection. Panel `FreeGroupFields`: „Joonda
+  omavahel” (`alignMany`: edges / middles of the common box), „Võrdsed vahed” for 3+ (`spreadMany`), layer top /
+  bottom keeping order (`restackMany`), copy all, delete all, unselect. Locked items stay put. No data change.
+- Selection frame (2026-11-14, agent/free-frame): Shift + drag on a page, any drag on a page while „Vali mitu” is on
+  (the page then takes the finger instead of scrolling), or a drag that starts on the bare page draws a pink dashed
+  frame (`.ws-free-band`, studio `startFrame`, pointerdown capture on the canvas); every free item of that page it
+  touches joins the selection (`itemsInFrame`). A tap (< 2 mm) is not a frame. Not in the phone column view.
+- Copies to other pages and the clipboard (2026-11-14, agent/free-copy-page): settings „Kopeeri samasse kohta lehele”
+  1. / 2. / … / „Kõikidele lehtedele” (`copyToPages`: same place and look, on top, unlocked, new ids, ≤ MAX_ITEMS).
+  „Lõikelauale” / Ctrl+C keeps the selection without ids / page / layer / lock in the browser (`localStorage`
+  `ks.freeLayerClipboard`, `clipOf`); „Kleebi (N)” in the palette / Ctrl+V pastes it on the page in the middle of the
+  screen (`pasteClip`, normalized; shifted 6 mm when the same things already stand there) — also in another lesson's
+  Õpik. The clipboard is per browser, not shared between devices.
+- Drawn shapes (2026-11-14, agent/free-shapes): `shape` also `bubble | star | burst | ribbon` for shapes and text boxes
+  (pictures keep rect / rounded / circle / oval, `IMAGE_SHAPES`); a bubble has `tail: bl | br | tl | tr`. Drawn as an
+  SVG outline (`SHAPE_ART`, `ShapeArt`) in the item's fill and frame colours; the text sits in the body (bubble: 80 %,
+  star / burst: the middle, ribbon: between the notches). New fill `white`. Palette: „Jutumull”, „Kleeps”, „Lint”.
+  The phone column shows drawn text boxes as a plain cream box.
+- Cropping a picture (2026-11-14, agent/free-crop): optional `zoom` 1…4 on an image item; the photo is enlarged in
+  its frame around `img.focus` (`cropStyle`: object-position + transform-origin + scale, inside `.ws-free-crop` with
+  overflow hidden). Double click on the picture → crop mode (`is-cropping`): a drag pans the focus (`panFocus`, one
+  undo step), − / + zoom by 25 %, „Valmis” / Esc / Enter ends; the frame itself does not move. Settings: „Suurendus”
+  slider, „Tühista kadreerimine”. Nothing is cut from the file. The phone column keeps the frame's proportions.
+- „Teksti taha” (2026-11-14, agent/free-behind): optional `behind: true` draws the item in a back layer
+  (`.ws-free.is-behind`, z-index −1 inside the page, which is `isolation: isolate`) under the blocks — a coloured
+  panel behind tasks, a photo behind a title. Settings checkbox „Teksti taha”; group buttons „Teksti taha / ette”.
+  Palette toggle „Muuda tausta” (only when the sheet has back items) lifts the back layer over the blocks
+  (`is-lifted`, pink dashed outlines) to move and size it; off again puts it back.
+- Ready layouts (2026-11-14, agent/free-behind): palette „Valmis kujundused” — Peatüki avaleht, Dialoog (2 tegelast),
+  Sõnapildid 3 × 2, Taustapaneel teksti taha, Pea meeles! (`presetItems(key, page, items)`, ≤ MAX_ITEMS). The set
+  lands on the page in view, selected together; pictures are empty frames to fill.
+- Constructor (`WorksheetStudioPage.jsx`): only on the Õpik sheet (`worksheetId === 'opik'`, or any sheet that
+  already has a layer) the palette shows „Vaba kiht (Õpik)”: Pilt / Kujund / Tekstikast (added on the page in the
+  middle of the screen, selected, settings open). On the sheet: tap selects, drag moves, the corner resizes (pictures
+  and circles keep proportions); arrows nudge 1 mm (Shift 10), Delete removes, Ctrl+D copies, Esc deselects. Settings
+  `editor/FreeFields.jsx` (picture / alt, text / size / bold, shape, colour, frame, page, turn, layer: Kõige peale /
+  Üles / Alla / Kõige alla, lock, copy, delete) in the same floating panel as a block's. Each change is one undo step.
+
+
+## Page filling (2026-11-25, agent/sheet-page-fill)
+
+Owner: printed / A4 pages must not end half empty. `engine/Sheet.jsx` measures every row in a hidden layer and
+`engine/pageSplit.js packPages` packs them; the page bottom is „worth filling” from 35 mm and 10 % of the page
+(`MIN_FREE_MM`, `MIN_FREE_SHARE`). Nothing below applies in edit mode or on the continuous exam screen.
+
+- **Split tasks** (`SPLITTABLE`, alone in their row): the list tasks, reading, listening, writing / letter (paper only),
+  and now `speaking` (its questions; the phrase tip and recorder go with the last part — `noRecorder` on the others; a
+  speaking task with a picture beside it is not split) and `selfcheck` (one item = one line of two statements, the
+  stamp on the last part, `min: 1`). A part keeps `MIN_ITEMS` (2) items, or one item ≥ `MIN_PART_MM` (25 mm: a
+  multiple-choice question with its options, a paragraph). Answer keys of a part are shifted by its start
+  (`shiftKey`); a continued part shows „(järg)”. `match` / `manymatch` are not split: their answers are lettered and
+  shuffled over the whole list.
+- **Stacked pair** (`canStack`): two list tasks side by side (gaps, choice, truefalse, match, writing, speaking without
+  picture, …) whose row does not fit while the page has room are drawn one under the other, each over the whole width
+  (page entry `{ row, member, from?, to? }`); the first fills the room (split if needed), order is unchanged. Pictures,
+  schemes, tips and vocabulary boxes are never stacked (full width would change their size).
+- **Smaller picture** (`canShrink`): a row with one `image` block (alone or beside a tip/notice) that misses the page
+  by little is drawn with the picture down to 70 % of its width (`MIN_PIC_SCALE`, entry `{ row, scale }`, CSS
+  `.ws-row.is-pic-fit`), when the blocks beside it fit as they are.
+- **A picture stays with its task** (`engine/examMode.js keepsWithNext`): a row of an `image` (alone or with its tip /
+  notice) keeps with the next row when that row has a task — both fit, or the task's first part fits under it, or
+  both move to the next page. A smaller picture is used only when its task fits after it as well. A speaking / writing
+  task with its own picture is one block (a speaking task with a picture is not split; a writing task's picture stays
+  with its first part).
+- No block is ever moved past another (no reordering). Known gap: a vocabulary + scheme pair still moves whole.
+
 ## Not in this slice
 
 1. (done in slice 2)

@@ -14,6 +14,15 @@ import { EN_B2_LESSON_GOALS } from './en/b2/lessonGoals.js';
 import { withSheetLanguage } from './sheetLanguage.js';
 import { COURSE_NAMES, ENGLISH_COURSE_NAME } from '../../../curriculum/courseNames.js';
 import { STATIONS_DESIGN, teacherPage } from './stations.js';
+import STRICT_V5 from './strictModulesV5.json' with { type: 'json' };
+
+// methodology v5 „lesson budget” (docs/METHODOLOGY_B1_B2_V5.md): the B1 / B2 modules listed in strictModulesV5.json are
+// checked by gates G1–G13 (methodV5.js); their sheets carry `meta.methodV5`, so the older sheet norms that v5 replaces
+// (40–55 min per sheet, 6–18 / 5–9 blocks, ≥ 25 min of closed drills, quality.js / depth.js) are not applied to them
+export const isMethodV5 = (mod) => (STRICT_V5[mod?.MODULE?.course] || []).includes(mod?.MODULE?.id);
+// a block removed from the lesson by a rewrite is hidden, not deleted (`hidden: true`, blocks.js hide()): its id and the
+// learners' answers stay, but it is on no sheet, in no gate and in no count
+export const visibleBlocks = (blocks = []) => blocks.filter((b) => !b?.hidden);
 
 
 // display names by the target level (curriculum/courseNames.js, owner 2026-10-29): `label` = name · subtitle (admin
@@ -26,6 +35,12 @@ export const COURSES = {
   // (docs/A2B1_COURSE_BLUEPRINT.md §8), lesson design v3 stations; a separate course next to „Eesti keel B1”, so the
   // learners of the current course keep their sheets. Staff see it in „Kursuse tootmine”; nobody is assigned to it.
   b1noor: { label: 'B1 noorkeele õppija · noored ja 9. klass', name: 'B1 noorkeele õppija', badge: 'KeeleSepp · B1 noorkeele õppija' },
+  // „B1 eksperimentaalkursus” (owner 2026-11-20): an experimental A2 → B1 course, a chain of neighbouring topics with one
+  // character (Markus); every lesson has two sheets — adult („Täiskasvanu”, phase discover) and school pupil („Laps”,
+  // phase practice). Staff see it in „Kursuse tootmine”; nobody is assigned to it automatically.
+  b1eksp: { label: 'B1 eksperimentaalkursus · täiskasvanud ja noored', name: 'B1 eksperimentaalkursus', badge: 'KeeleSepp · B1 eksperimentaalkursus' },
+  // mini-course „Käänded lauses” (owner 2026-11-28): six lessons on the noun cases for A2–B1, a supplement assigned by hand
+  kaanded: { label: 'Käänded lauses · minikursus A2–B1', name: 'Käänded lauses', badge: 'KeeleSepp · minikursus' },
   b2: named('b2'),
   c1: named('c1'),
   // the course to the Harno C1 exam (docs/COURSE_FINAL_SHAPE_C1.md, docs/B2_C1_CURRICULUM.md); no modules yet
@@ -41,6 +56,9 @@ export const COURSES = {
   enb2: named('enB2'),
   // the Sunday children's groups 5–6, 6–7, 8–9 (kids/sheets.js; not in COURSE_MODULES: adult level gates do not apply)
   kids: { label: 'Lasterühmad 5–9 a', name: 'Lasterühmad 5–9 a', badge: 'KeeleSepp lastele' },
+  // mathematics (math/sheets.js, owner 2026-11-16): the kitsas state exam first; not in COURSE_MODULES — the Estonian
+  // language gates do not apply to a maths sheet
+  math: { label: 'Matemaatika 10.–12. klass', name: 'Matemaatika', badge: 'KeeleSepp' },
 };
 
 export const PHASES = {
@@ -88,7 +106,8 @@ export function moduleNumber(mod) { return Number(String(mod.MODULE.id).split('-
 // the author put it; the gates (finalShape.js V1/V2) check that consecutive lessons do not repeat one rhythm.
 const RANK = { rubric: 4, examrubric: 4, selfcheck: 5 };
 export function lessonOrder(blocks = []) {
-  return blocks.map((b, i) => ({ b, i, r: RANK[b.type] || 1 })).sort((x, y) => x.r - y.r || x.i - y.i).map((x) => x.b);
+  // a control may keep a rubric next to its task (data.keepPlace: the scoring sits under the text it scores)
+  return blocks.map((b, i) => ({ b, i, r: b.data?.keepPlace ? 1 : RANK[b.type] || 1 })).sort((x, y) => x.r - y.r || x.i - y.i).map((x) => x.b);
 }
 
 // the mother-tongue course (9. / 12. klass) checks commas, capitals and letters: its gap, fix and rewrite tasks are
@@ -145,26 +164,41 @@ export function buildCourseSheet(mod, lessonId, phase) {
     id: `ws_${lessonId}_${phase}`,
     meta: {
       title: lesson.title,
-      subtitle: (mod.MODULE.phases?.[phase] || PHASES[phase]).subtitle,
+      // a lesson may carry its own phase labels (a mock exam, math/sheets.js MOCK_PHASES) before the module's
+      subtitle: (lesson.phases?.[phase] || mod.MODULE.phases?.[phase] || PHASES[phase]).subtitle,
       level: lesson.level || mod.MODULE.level,
       module: mod.MODULE.title,
       canDo: LESSON_GOALS[lessonId]?.canDo || lesson.canDo,
       goals: LESSON_GOALS[lessonId]?.goals || lesson.goals || GOALS,
       phase,
-      displayLabel: (mod.MODULE.phases?.[phase] || PHASES[phase]).label,
+      displayLabel: (lesson.phases?.[phase] || mod.MODULE.phases?.[phase] || PHASES[phase]).label,
+      // a course that names its own sheets (MODULE.phaseLabels, owner 2026-11-20: „B1 eksperimentaalkursus” — discover =
+      // „Täiskasvanu”, practice = „Laps”): the name travels with the sheet into Õppevara, the room and the homework title
+      ...(mod.MODULE.phaseLabels?.[phase] ? { phaseLabel: mod.MODULE.phaseLabels[phase] } : {}),
       // modules written before the 40–55 min rule are marked until they are expanded (docs/B1_B2_COURSE_PRODUCTION.md)
       // a lesson may mark its own short sheets: `shortSheet: true` (every phase) or a list of phases — a spaced-review sheet
       // or a short use task of a supplement (a2/lihtminevik.js), 10–30 min by design
       ...(mod.MODULE.shortSheets || lesson.shortSheet === true || (Array.isArray(lesson.shortSheet) && lesson.shortSheet.includes(phase)) ? { shortSheet: true } : {}),
       // a diagnostic check (`diagnostic: true`, a2/kohakaanded.js): closed scored tasks, a baseline and a parallel re-test;
-      // quality.js skips the lesson-shape rules for it
-      ...(lesson.diagnostic ? { diagnostic: true, shortSheet: true } : {}),
+      // quality.js skips the lesson-shape rules for it. A list of phases marks only those sheets (a mock test as the
+      // Kasuta sheet of a review pack, a2/kontrolltoo.js: `diagnostic: ['transfer']`)
+      ...(lesson.diagnostic === true || (Array.isArray(lesson.diagnostic) && lesson.diagnostic.includes(phase)) ? { diagnostic: true, shortSheet: true } : {}),
       // a speaking lesson (`oral: true`, suuline.js): one sheet, five claims on the same scheme; quality.js skips the lesson-shape rules
       ...(lesson.oral ? { oral: true, shortSheet: true } : {}),
+      // a theory sheet (`theory: ['discover']`, b2/kaanded.js b1b2-k04): an explanation to read alone and come back to, a
+      // block per type and a summary table; quality.js allows it more blocks and no 40–55 min norm
+      ...(Array.isArray(lesson.theory) && lesson.theory.includes(phase) ? { theory: true, shortSheet: true } : {}),
       // a check lesson (Kontroll): its Kasuta sheet is the exam's writing and speaking part (gates.js / depth.js)
       ...(lesson.assessment ? { assessment: true } : {}),
+      // an exam sheet (`exam: 'E9'`, the 9th-grade e-exam mocks, docs/EXAM_9KL_E_EKSAM.md): the real exam's format —
+      // item 0 numbered 0, and the lesson norms that would bend the format are not checked (engine/examMode.js)
+      ...(lesson.exam ? { exam: lesson.exam } : {}),
+      // design v4 „task-based” (docs/COURSE_DESIGN_STATIONS.md §7): the lesson's format; its presence switches on the v4 station rules
+      ...(lesson.format ? { format: lesson.format } : {}),
       // design v2 (docs/COURSE_DESIGN_COMMUNICATIVE.md): its own variety and depth norms
       ...(design ? { design } : {}),
+      // methodology v5 (strictModulesV5.json): the lesson budget replaces the sheet-minute and drill-minute norms
+      ...(isMethodV5(mod) ? { methodV5: true } : {}),
       // the sheet's language (default Estonian): Estonian-only checks (EKI word lists) skip other languages
       ...(mod.MODULE.language ? { language: mod.MODULE.language } : {}),
       // lesson template v3 (owner 2026-10-18, §11): 5–9 full tasks a sheet in a fixed lesson shape
@@ -181,12 +215,16 @@ export function buildCourseSheet(mod, lessonId, phase) {
       slogan: 'Rohkem kui lihtsalt keel!',
       footer: { tagline: 'Targem suhtlus. Suurem maailm.', url: 'www.epkoolitus.ee' },
     },
-    blocks: withSheetLanguage(withHarnoExam(withExplanations(strictSpelling(withListeningAudio(lessonOrder(withLessonGoals(lesson[phase], LESSON_GOALS[lessonId])), lessonId), lesson.level || mod.MODULE.level), mod.EXPLAIN), mod.MODULE.course), mod.MODULE.language),
+    blocks: withSheetLanguage(withHarnoExam(withExplanations(strictSpelling(withListeningAudio(lessonOrder(withLessonGoals(visibleBlocks(lesson[phase]), LESSON_GOALS[lessonId])), lessonId), lesson.level || mod.MODULE.level), mod.EXPLAIN), mod.MODULE.course), mod.MODULE.language),
+    // the Õpik free layer (engine/freeLayer.js) a lesson may carry per phase: `free: { discover: [items] }` (the speaking
+    // club's textbook openers, kids/sheets.js)
+    ...(lesson.free?.[phase]?.length ? { free: lesson.free[phase] } : {}),
   }, lessonId, phase), lessonId, phase, undefined, Object.keys(mod.LESSONS));
 }
 
-// every sheet a module produces: { [lessonId]: { [phase]: doc } }
+const hasSheet = (list) => Boolean(list) && (!Array.isArray(list) || !list.length || visibleBlocks(list).length > 0);
+// every sheet a module produces: { [lessonId]: { [phase]: doc } }; a phase whose blocks are all hidden is no sheet
 export function moduleSheets(mod) {
   return Object.fromEntries(Object.keys(mod.LESSONS).map((lessonId) => [lessonId,
-    Object.fromEntries(Object.keys(PHASES).filter((p) => mod.LESSONS[lessonId][p]).map((p) => [p, buildCourseSheet(mod, lessonId, p)]))]));
+    Object.fromEntries(Object.keys(PHASES).filter((p) => hasSheet(mod.LESSONS[lessonId][p])).map((p) => [p, buildCourseSheet(mod, lessonId, p)]))]));
 }

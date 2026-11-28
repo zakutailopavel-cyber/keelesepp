@@ -7,6 +7,9 @@ import { SHEET_MINUTES, blockMinutes, sheetMinutes } from '../../../worksheet-st
 import { harnoFor } from '../../../worksheet-studio/didactics/levels.js';
 import BASELINE from './qualityBaseline.json';
 import { isStationSheet, stationProblems } from './stations.js';
+import { isExamSheet } from '../../../worksheet-studio/engine/examMode.js';
+
+export { isExamSheet };
 
 export const MIN_DIDACTIC_SCORE = 85;
 const FORM = ['gaps', 'wordforms', 'table', 'transformation', 'dictation', 'translation'];
@@ -36,6 +39,11 @@ export const isDiagnostic = (doc) => Boolean(doc?.meta?.diagnostic);
 // a speaking lesson (meta.oral, suuline.js): the same scheme on five claims on purpose, one sheet of speaking tasks plus a
 // written homework. The lesson-shape rules do not apply either; the constructor's errors and the level norms still do.
 export const isOral = (doc) => Boolean(doc?.meta?.oral);
+// a theory sheet (meta.theory, b2/kaanded.js b1b2-k04 Avasta): an explanation the learner reads alone and comes back to —
+// a block per declension type (an example table with one row to fill), the rules, a summary table. It keeps the phase's
+// jobs, the constructor's errors, the level norms and the keys; it may have up to V3.theoryBlocks blocks, and its example
+// tables are reference, not drills: the lesson's drill balance and „a drill type once a lesson” count the other sheets.
+export const isTheory = (doc) => Boolean(doc?.meta?.theory);
 const lessonDiagnostic = (phases) => Object.values(phases || {}).some((doc) => isDiagnostic(doc) || isOral(doc));
 const overlap = (a, b) => { const A = typeSet(a); const Bs = typeSet(b); const inter = [...A].filter((t) => Bs.has(t)).length; return inter / Math.max(1, new Set([...A, ...Bs]).size); };
 
@@ -56,6 +64,11 @@ export function sheetProblems(doc) {
     if (!tasks(doc).length) out.push({ code: 'diagnostic-empty', text: 'kontroll: lehel pole ülesandeid' });
     return out;
   }
+  // an exam sheet (meta.exam, the 9th-grade e-exam mocks, docs/EXAM_9KL_E_EKSAM.md): one part of the real exam in its own
+  // format (owner 2026-11-18: „the exam must match the real format exactly”) — not a lesson, so the lesson-shape rules
+  // (block count, 40–55 min, task variety, how it ends, the phase jobs) do not apply; the constructor's errors, the
+  // didactic check with its exam exemptions (didacticCheck.js EXAM_EXEMPT) and the ids still do
+  if (isExamSheet(doc)) return out;
   if (isOral(doc)) {
     if (!(doc.blocks || []).some((b) => b.type === 'speaking')) out.push({ code: 'oral-empty', text: 'suuline tund: lehel pole rääkimisülesandeid' });
     return out;
@@ -66,18 +79,27 @@ export function sheetProblems(doc) {
   // the constructor's errors and level norms above, the one-to-one note of pair work, long texts in paragraphs and the
   // picture's own questions.
   if (isStationSheet(doc)) return [...out, ...fullerProblems(doc), ...oneToOneProblems(doc)];
+  // methodology v5 „lesson budget” (meta.methodV5, strictModulesV5.json): a lesson is one fixed shape of 3 / 4 / 5 blocks
+  // (docs/METHODOLOGY_B1_B2_V5.md §3) checked by methodV5.js G1–G13, so the sheet's own shape rules of v2–v4 (types per
+  // sheet, how it ends, review / notice / talk on Avasta, a use task on Harjuta, a situation first in Kasuta) are not
+  // applied; kept: the constructor's errors and level norms above, the one-to-one note, paragraphs, picture questions
+  if (doc.meta?.methodV5) return [...out, ...fullerProblems(doc), ...oneToOneProblems(doc)];
   // a word strip is added to the sheet (art/wordStrips.js), it is not a block of the lesson's shape
   const n = doc.blocks.filter((b) => b.type !== 'wordstrip').length;
   // lesson template v3 (docs/COURSE_DESIGN_COMMUNICATIVE.md §11, owner 2026-10-18: „столько блоков не надо”): 5–9 full
   // tasks a sheet; the textbook picture added to the sheet is not counted
   const v3 = fullerTemplate(doc.meta) && !doc.meta?.assessment;
-  const own = (doc.blocks || []).filter((b) => !b.data?.artFor && !b.data?.artId && !b.data?.review).length;
+  const own = (doc.blocks || []).filter((b) => !b.data?.artFor && !b.data?.artId && !(b.type === 'tip' && b.data?.review)).length;
   // a sheet is a whole lesson (owner 2026-10-10: 60 min lesson, 40–55 min of work on the sheet)
-  if (v3 ? own < V3.blocks[0] || own > V3.blocks[1] : n < 6 || n > 18) out.push({ code: 'length', text: v3 ? `${own} plokki (v3: ${V3.blocks[0]}–${V3.blocks[1]})` : `${n} plokki (lubatud 6–18)` });
+  const maxOwn = isTheory(doc) ? V3.theoryBlocks : V3.blocks[1];
+  // methodology v5 (meta.methodV5, strictModulesV5.json): the lesson budget (methodV5.js G1) replaces the block count
+  // and the 40–55 min per sheet
+  const v5 = Boolean(doc.meta?.methodV5);
+  if (!v5 && (v3 ? own < V3.blocks[0] || own > maxOwn : n < 6 || n > 18)) out.push({ code: 'length', text: v3 ? `${own} plokki (${isTheory(doc) ? 'teooria' : 'v3'}: ${V3.blocks[0]}–${maxOwn})` : `${n} plokki (lubatud 6–18)` });
   const minutes = sheetMinutes(doc);
   // an exam lesson's sheet is the exam part itself (Harno's written part takes 2–3 hours): no upper bound there
   const maxMinutes = doc.meta?.assessment ? Infinity : SHEET_MINUTES.max;
-  if (!doc.meta?.shortSheet && (minutes < SHEET_MINUTES.min || minutes > maxMinutes)) out.push({ code: 'minutes', text: `tööaeg ≈ ${minutes} min (terve tund ${SHEET_MINUTES.min}–${SHEET_MINUTES.max} min)` });
+  if (!v5 && !doc.meta?.shortSheet && (minutes < SHEET_MINUTES.min || minutes > maxMinutes)) out.push({ code: 'minutes', text: `tööaeg ≈ ${minutes} min (terve tund ${SHEET_MINUTES.min}–${SHEET_MINUTES.max} min)` });
   const minTypes = v3 ? V3.types : 5;
   if (typeSet(doc).size < minTypes) out.push({ code: 'variety', text: `ainult ${typeSet(doc).size} erinevat ülesandetüüpi (vähemalt ${minTypes})` });
   const last = doc.blocks[doc.blocks.length - 1]?.type;
@@ -111,7 +133,7 @@ export function sheetProblems(doc) {
 // Lesson template v3 (§11): every phase has its fixed jobs — Avasta: a text to think about, the language noticed in it,
 // one full language task, a conversation; Harjuta: the exam's text tasks and a monologue; Kasuta: a situation with
 // arguments, a speech, a letter or an essay, a rubric.
-export const V3 = { blocks: [5, 9], types: 4, moduleTypes: 12, neighbour: 0.85, drillShare: 0.4, useShare: 0.25 };
+export const V3 = { blocks: [5, 9], theoryBlocks: 16, types: 4, moduleTypes: 12, neighbour: 0.85, drillShare: 0.4, useShare: 0.25 };
 const V3_EXAM_TEXT = ['insertion', 'listening', 'choice', 'manymatch', 'truefalse'];
 function fullerProblems(doc) {
   const out = [];
@@ -198,11 +220,11 @@ function v4Problems(doc, phase) {
 // dictation are spice, not the staple (exam lessons are not counted)
 export function v4ModuleProblems(sheets) {
   const out = [];
-  const lessons = Object.entries(sheets).filter(([, phases]) => !lessonDiagnostic(phases) && Object.values(phases).some((d) => d.meta?.template === 'v4' && !d.meta?.assessment));
+  const lessons = Object.entries(sheets).filter(([, phases]) => !lessonDiagnostic(phases) && Object.values(phases).some((d) => d.meta?.template === 'v4' && !d.meta?.assessment && !d.meta?.methodV5));
   if (!lessons.length) return out;
   const count = {};
   for (const [lessonId, phases] of lessons) {
-    const types = Object.values(phases).flatMap((d) => tasks(d).map((b) => b.type));
+    const types = Object.values(phases).filter((d) => !isTheory(d)).flatMap((d) => tasks(d).map((b) => b.type));
     types.forEach((t) => { count[t] = (count[t] || 0) + 1; });
     const twice = [...new Set(types.filter((t, i) => DRILLS.includes(t) && types.indexOf(t) !== i))];
     if (twice.length) out.push({ lessonId, phase: '*', code: 'v4-lesson-repeat', text: `sama harjutus tunni mitmes etapis (${twice.join(', ')})` });
@@ -228,7 +250,8 @@ export function moduleProblems(sheets) {
   }
   // the parallel versions of a diagnostic check have the same structure on purpose: the module rules skip them; a station
   // lesson (v3-stations) is checked by its own variety rules (stations.js: openings, final kinds), not by sheet sequences
-  const lessonIds = Object.keys(sheets).filter((id) => !lessonDiagnostic(sheets[id]) && !Object.values(sheets[id]).some(isStationSheet));
+  // a v5 lesson (meta.methodV5) has the same 3 / 4 / 5 shape in every lesson by design: no sequence or neighbour rules
+  const lessonIds = Object.keys(sheets).filter((id) => !lessonDiagnostic(sheets[id]) && !Object.values(sheets[id]).some(isStationSheet) && !Object.values(sheets[id]).some((d) => d.meta?.methodV5));
   for (const lessonId of lessonIds) {
     const docs = Object.values(sheets[lessonId]);
     if (new Set(docs.map((d) => tasks(d).map((b) => b.type).join('|'))).size !== docs.length) out.push({ lessonId, phase: '*', code: 'phases-same', text: 'tunni etappidel on sama ülesannete jada' });
@@ -290,7 +313,7 @@ const DRILL = [...FORM, ...SENTENCE, 'choice', 'match', 'manymatch', 'categorize
 export function balanceProblems(sheets) {
   const out = [];
   for (const [lessonId, phases] of Object.entries(sheets)) {
-    const docs = Object.values(phases);
+    const docs = Object.values(phases).filter((d) => !isTheory(d));
     if (docs.some((d) => d.meta?.assessment || isDiagnostic(d)) || !docs.some((d) => fullerTemplate(d.meta))) continue;
     const minutes = (pick) => docs.reduce((n, d) => n + (d.blocks || []).filter(pick).reduce((m, b) => m + blockMinutes(b, d.meta?.level, d.meta?.design, d.meta?.template), 0), 0);
     const all = minutes(() => true) || 1;

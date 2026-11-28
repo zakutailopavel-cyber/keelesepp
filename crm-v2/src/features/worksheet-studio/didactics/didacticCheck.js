@@ -5,9 +5,10 @@ import { groupItems } from '../engine/schema.js';
 // speaking amounts, scaffolding (word bank, solved example), recognition vs production, instruction length.
 // Returns { level, label, checks[], score, issues[] } — issues never block publishing (warning / tip only).
 import { BLOCKS } from '../engine/registry.js';
-import { HARNO, LEVELS, PHASE_TASKS, harnoFor, levelKey } from './levels.js';
+import { isExamSheet } from '../engine/examMode.js';
+import { HARNO, LEVELS, LEVEL_ORDER, PHASE_TASKS, harnoFor, levelKey } from './levels.js';
 import { VOCABULARY_FOR, wordLevel } from './levelVocabulary.js';
-import { isStationSheet } from './stations.js';
+import { dialogueGaps, isExitCheck, isListeningRow, isStationSheet, isTaskDesign } from './stations.js';
 
 const lines = (value) => String(value || '').split('\n').map((x) => x.trim()).filter(Boolean);
 // „Ma ärkan [hommikul|varakult] kell 7.” → the sentence as the learner will read it once solved
@@ -130,7 +131,8 @@ export function measureBlock(block) {
     // Harno R1: the situations are the items (the ads are short notices, not task sentences)
     case 'adsmatch': (d.situations || []).forEach((x) => s.push(x.text)); items = (d.situations || []).length; break;
     // exam listening: like its choice / true-false / matching items
-    case 'examlisten': (d.questions || []).forEach((q) => s.push(q.q)); (d.statements || []).forEach((st) => s.push(st.text)); items = (d.questions || []).length + (d.statements || []).length + (d.pairs || []).length; break;
+    // (mode 'speakers': one answer per speaker, the statements are the options)
+    case 'examlisten': (d.questions || []).forEach((q) => s.push(q.q)); (d.statements || []).forEach((st) => s.push(st.text)); items = (d.questions || []).length + (d.statements || []).length + (d.pairs || []).length + (d.mode === 'speakers' ? (d.speakers || []).length : 0); break;
     default: break;
   }
   return { sentences: s.filter((x) => wordsIn(x) >= 2), items };
@@ -147,21 +149,49 @@ export function sheetPhase(doc) {
   return found.length === 1 ? found[0] : 'full';
 }
 
+// An exam sheet (meta.exam, engine/examMode.js isExamSheet — the 9th-grade e-exam mocks, docs/EXAM_9KL_E_EKSAM.md) is the
+// real exam's format, which the owner wants exactly (2026-11-18): 6–13 items a task, item 0 solved, word banks, only
+// closed tasks on the listening and reading parts, B1 and B2 texts side by side, the exam's own instructions. The lesson
+// norms of the level that would bend it are not checked there; the solvability checks (enough options, no give-away
+// answer, …) and the constructor's own errors still are. Older sheets (no meta.exam) are checked as before.
+export const EXAM_EXEMPT = ['items', 'example', 'bank', 'closed-share', 'productive', 'progression', 'instruction', 'reading-len', 'reading-inf', 'sentence-avg', 'sentence-max', 'vocabulary'];
+
+// methodology v5 in the B2 course (meta.methodV5 on a b1b2-* sheet, docs/METHODOLOGY_B1_B2_V5.md §3, methodV5.js G3):
+// every lesson keeps the B2 exam lengths (reading 400–600 words, writing ~140 / ~180, a 1-min talk after 2 min of
+// preparation), so a sheet of the B1 / B1+ stage is read with the B2- norms
+export const v5B2Level = (doc) => {
+  const level = doc?.meta?.level;
+  if (!doc?.meta?.methodV5 || !/^ws_b1b2-/.test(String(doc?.id || ''))) return level;
+  return LEVEL_ORDER.indexOf(levelKey(level)) < LEVEL_ORDER.indexOf('B2-') ? 'B2-' : level;
+};
+
 // `forms`: the EKI level vocabularies (levelVocabulary.js loadLevelForms); without them the vocabulary is not checked
-export function didacticCheck(doc, { level = doc?.meta?.level, phase = sheetPhase(doc), forms = null } = {}) {
+export function didacticCheck(doc, { level = v5B2Level(doc), phase = sheetPhase(doc), forms = null } = {}) {
   const key = levelKey(level);
   const norm = LEVELS[key];
   const tasks = (doc?.blocks || []).filter((b) => BLOCKS[b.type]?.task);
   const checks = [];
   const issues = [];
+  // an exam sheet follows the real exam's format, not the lesson norms of its level (EXAM_EXEMPT below)
+  const exam = isExamSheet(doc);
   const add = (code, label, ok, { detail = '', severity = 'tip', blockId = '' } = {}) => {
+    const rule = blockId && code.endsWith(`-${blockId}`) ? code.slice(0, -(blockId.length + 1)) : code;
+    if (exam && EXAM_EXEMPT.includes(rule)) return;
     checks.push({ code, label, ok, detail, blockId });
     if (!ok) issues.push({ level: severity, code: blockId ? `${blockId}:did-${code}` : `did-${code}`, text: `Tase ${norm.label}: ${detail || label}` });
   };
   const name = (b) => `${tasks.indexOf(b) + 1}. ${BLOCKS[b.type]?.label || b.type}`;
 
   // sentence length over all tasks
-  const measured = tasks.map((b) => ({ b, ...measureBlock(b) }));
+  // design v4 (docs/COURSE_DESIGN_STATIONS.md §7.3): a short listening row is not a sentence of the level, and a chat
+  // without gaps is an input, not a closed task
+  const v4 = isTaskDesign(doc);
+  const measured = tasks.map((b) => {
+    const m = measureBlock(b);
+    if (v4 && isListeningRow(b)) return { b, ...m, sentences: [] };
+    if (v4 && b.type === 'dialogue') return { b, ...m, items: dialogueGaps(b.data) };
+    return { b, ...m };
+  });
   const all = measured.flatMap((m) => m.sentences);
   if (all.length >= 3) {
     const avg = all.reduce((n, x) => n + wordsIn(x), 0) / all.length;
@@ -175,7 +205,8 @@ export function didacticCheck(doc, { level = doc?.meta?.level, phase = sheetPhas
   }
 
   // items per closed task
-  measured.filter((m) => m.items && !PHASE_TASKS.productive.includes(m.b.type) && m.b.type !== 'reading').forEach(({ b, items }) => {
+  // design v4: the lesson's exit check (2–3 quick items, docs/COURSE_DESIGN_STATIONS.md §7) is short on purpose
+  measured.filter((m) => m.items && !PHASE_TASKS.productive.includes(m.b.type) && m.b.type !== 'reading' && !isExitCheck(m.b)).forEach(({ b, items }) => {
     const [min, rawMax] = norm.items;
     // sorting words into groups is quick per word: only the minimum counts
     const max = b.type === 'categorize' ? Infinity : rawMax;
@@ -188,7 +219,10 @@ export function didacticCheck(doc, { level = doc?.meta?.level, phase = sheetPhas
   // admin/course/stations.js), so the level's one long reading text is not a sheet norm there
   tasks.filter((b) => b.type === 'reading' && !isStationSheet(doc)).forEach((b) => {
     const n = wordsIn(b.data?.passage);
-    const [min, max] = norm.reading.words;
+    const [min, levelMax] = norm.reading.words;
+    // a check lesson of the B2 course (B1+ / B2- / B2) reads the Harno B2 opinion article: 500–600 words of text, and the
+    // sheet count adds paragraph letters and numbers (owner 2026-11-14, b1b2-005 holds the module's article)
+    const max = doc?.meta?.assessment && ['B1+', 'B2-', 'B2'].includes(key) ? Math.max(levelMax, 650) : levelMax;
     add(`reading-len-${b.id}`, `${name(b)}: teksti pikkus`, n >= min && n <= max,
       { detail: `${name(b)}: tekstis on ${n} sõna, tasemel ${norm.label} sobib ${min}–${max}.`, severity: 'warning', blockId: b.id });
     const q = lines(b.data?.questions);
@@ -213,7 +247,9 @@ export function didacticCheck(doc, { level = doc?.meta?.level, phase = sheetPhas
     add(`letter-${b.id}`, `${name(b)}: kirja pikkus`, lo >= want[0] * 0.8 && hi <= want[1] * 1.2,
       { detail: `${name(b)}: ${lo}–${hi} sõna, tasemel ${norm.label} sobib ${want[0]}–${want[1]}.`, blockId: b.id });
   });
-  tasks.filter((b) => b.type === 'speaking').forEach((b) => {
+  // a v4 home task (data.home: the 1-minute voice message after the lesson) is the Harno B2 one-minute talk, not the
+  // level's in-class monologue
+  tasks.filter((b) => b.type === 'speaking' && !b.data?.home).forEach((b) => {
     const [lo, hi] = norm.speaking;
     const min = Number(b.data?.minSec) || 0; const max = Number(b.data?.maxSec) || min;
     add(`speaking-${b.id}`, `${name(b)}: rääkimise aeg`, min >= lo * 0.75 && max <= hi * 1.25,
@@ -245,12 +281,15 @@ export function didacticCheck(doc, { level = doc?.meta?.level, phase = sheetPhas
       { detail: `${closed} ülesannet ${tasks.length}-st on äratundmine (õige/vale, ühendamine, valik). Tasemel ${norm.label} peaks õpilane rohkem ise moodustama.`, severity: 'warning' });
     const productive = tasks.filter((b) => PHASE_TASKS.productive.includes(b.type));
     const advanced = ['A2+', 'B1-', 'B1', 'B1+', 'B2-', 'B2', 'C1'].includes(key) || phase === 'transfer';
-    if (phase === 'full' || phase === 'transfer') add('productive', 'Lehel on rääkimine või kirjutamine', productive.length > 0,
+    // a diagnostic check or mock test (meta.diagnostic, admin/course/quality.js) is closed and scored by the player on purpose
+    if ((phase === 'full' || phase === 'transfer') && !doc?.meta?.diagnostic) add('productive', 'Lehel on rääkimine või kirjutamine', productive.length > 0,
       { detail: 'lehel pole rääkimist ega kirjutamist — lisa „Räägi”, „Rollikaardid” või „Kirjuta”, et õpilane kasutaks keelt ise.', severity: advanced ? 'warning' : 'tip' });
     const firstProductive = tasks.findIndex((b) => PHASE_TASKS.productive.includes(b.type));
-    const lastControlled = tasks.map((b) => PHASE_TASKS.controlled.includes(b.type)).lastIndexOf(true);
+    // the v4 exit check closes the lesson after the product on purpose: it is not the controlled practice the order means
+    const controlled = (b) => PHASE_TASKS.controlled.includes(b.type) && !isExitCheck(b);
+    const lastControlled = tasks.map(controlled).lastIndexOf(true);
     if (firstProductive >= 0 && lastControlled >= 0) {
-      add('progression', 'Järjestus: kõigepealt harjutamine, siis kasutamine', firstProductive > tasks.findIndex((b) => PHASE_TASKS.controlled.includes(b.type)),
+      add('progression', 'Järjestus: kõigepealt harjutamine, siis kasutamine', firstProductive > tasks.findIndex(controlled),
         { detail: 'iseseisev rääkimine/kirjutamine on enne kontrollitud harjutamist. Pane harjutused ette, kasutamine lõppu.' });
     }
   }

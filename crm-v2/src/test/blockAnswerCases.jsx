@@ -14,10 +14,12 @@ import { crosswordLayout } from '../features/worksheet-studio/engine/crosswordLa
 
 // a new answerable block must be added here (and get a case below) — a missing one fails the first test
 export const EXPECTED = [
+  'comic',
   'gaps', 'choice', 'truefalse', 'match', 'pictures', 'clock', 'cloze', 'formtext', 'insertion', 'picmatch', 'scenelabel', 'profiles', 'picrows',
   'dialogue', 'reading', 'listening', 'table', 'categorize', 'wordorder', 'writing', 'wordforms', 'errorfix',
   'transformation', 'dictation', 'translation', 'crossword', 'planning', 'guidedletter', 'rubric', 'diagram',
   'adsmatch', 'examlisten', 'examwriting', 'examrubric', 'coloring', 'counting', 'letterhunt', 'video',
+  'mathtask',
 ];
 
 export const doc = (blocks) => ({ ...sampleDocument(), blocks });
@@ -85,6 +87,7 @@ export const CASES = {
     right: () => ({ 0: '2', 1: '1', 2: '3' }),
   },
   clock: { right: () => ({ 0: 'Kell on seitse.', 1: 'pool üheksa', 2: '12.00' }) },
+  mathtask: { right: () => ({ p0: 'x = 3; x = 1', p1: '(2; -1)' }) },
   cloze: {
     drive: (card, block, { wrong = false } = {}) => {
       [...card().querySelectorAll('select.ws-cloze-sel')].forEach((sel, gi) => {
@@ -205,6 +208,7 @@ export const CASES = {
     review: (card, block) => block.data.rows.forEach((row, i) => expect(crosswordCells(card, block, i).map((x) => x.textContent || x.value).join('').toLowerCase()).toBe(row.answer)),
   },
   planning: { right: () => (key) => `Plaan ${key}` },
+  comic: { right: () => (key) => `Jutumull ${key}` },
   guidedletter: { right: () => ({ text: 'Lugupeetud esindaja, kirjutan teile pargi pärast.' }) },
   rubric: {
     drive: (card) => [...card().querySelectorAll('.ws-rubric input[type="checkbox"]')].forEach((_, i) => fireEvent.click(card().querySelectorAll('.ws-rubric input[type="checkbox"]')[i])),
@@ -278,13 +282,16 @@ export const inputKeys = (b) => {
   return typeof def.answerKeys === 'function' ? def.answerKeys(b.data) : def.score(b.data, () => undefined, b).map((i) => i.key);
 };
 
+// an exam rubric's points are given only by a teacher (harno.jsx examrubric): the host is staff for that block alone
+export const staffOnly = (block) => (block.type === 'examrubric' ? { role: 'staff' } : null);
+
 export function mount(block) {
   const store = { answers: {} };
   const d = doc([block]);
   function Student() {
     const [answers, setAnswers] = useState({});
     const setAnswer = (k, v) => setAnswers((a) => { const next = { ...a, [k]: v }; store.answers = next; return next; });
-    return <Sheet doc={d} mode="interactive" answers={answers} setAnswer={setAnswer} />;
+    return <Sheet doc={d} mode="interactive" answers={answers} setAnswer={setAnswer} transcripts={staffOnly(block)} />;
   }
   const utils = render(<Student />);
   return { ...utils, store, doc: d, card: () => utils.container.querySelector(`.ws-page [data-block="${block.id}"]`) };
@@ -296,7 +303,8 @@ export function mountPart(block, part) {
   function Student() {
     const [answers, setAnswers] = useState({});
     const set = (key, v) => setAnswers((a) => { const next = { ...a, [key]: v }; store.answers = next; return next; });
-    const ctx = (id) => ({ interactive: true, review: false, get: (k) => answers[`${id}:${k}`], set: (k, v) => set(`${id}:${k}`, v), state: () => undefined, focus: {}, setFocus: () => {} });
+    // staff: an exam rubric's points are given only by a teacher (harno.jsx examrubric); no other block reads it
+    const ctx = (id) => ({ interactive: true, review: false, staff: true, get: (k) => answers[`${id}:${k}`], set: (k, v) => set(`${id}:${k}`, v), state: () => undefined, focus: {}, setFocus: () => {} });
     return <div className="ws-root"><div className="ws-page"><SheetCard block={block} num={1} mode="interactive" ctx={ctx} part={part} /></div></div>;
   }
   const utils = render(<Student />);

@@ -197,6 +197,30 @@ test("finance role can read invoices without gaining student or mutation access"
   assert.equal((await planWithSubjects({ stringValue: "package" })).status, 403, "subjectBilling must be a map");
   const financeSubjectsWrite = await firestoreDocumentRequest(financeToken, "PATCH", "studentRevenuePlans/admin-forecast-student?updateMask.fieldPaths=subjectBilling", { fields: { subjectBilling: subjectMap(1) } });
   assert.equal(financeSubjectsWrite.status, 403, "the finance role cannot change per-subject billing");
+  // group price per subject (2026-11-18, „Õppesuunad: individuaalne / grupp”): groupPrices is a map of at most 8 subjects
+  const planWithGroupPrices = (groupPrices) => firestoreDocumentRequest(adminToken, "PATCH", "studentRevenuePlans/admin-forecast-student", {
+    fields: {
+      studentId: { stringValue: "admin-forecast-student" }, studentName: { stringValue: "Admin Forecast Student" },
+      lessonPriceCents: { integerValue: "2500" }, weeklyLessons: { doubleValue: 1 }, currency: { stringValue: "EUR" },
+      active: { booleanValue: true }, updatedAt: { stringValue: "2026-11-18T12:00:00.000Z" }, updatedBy: { stringValue: "Admin" },
+      updatedByUid: { stringValue: tokenUid(adminToken) }, billingMode: { stringValue: "advance" }, groupPrices,
+    },
+  });
+  const groupMap = (count) => ({ mapValue: { fields: Object.fromEntries(Array.from({ length: count }, (_, index) => [`Aine ${index}`, { mapValue: { fields: { lessonPriceCents: { integerValue: "1200" }, lessonMinutes: { integerValue: "60" } } } }])) } });
+  assert.equal((await planWithGroupPrices(groupMap(1))).status, 200, "groupPrices map");
+  assert.equal((await planWithGroupPrices(groupMap(9))).status, 403, "more than 8 group prices");
+  assert.equal((await planWithGroupPrices({ integerValue: "1200" })).status, 403, "groupPrices must be a map");
+  const financeGroupWrite = await firestoreDocumentRequest(financeToken, "PATCH", "studentRevenuePlans/admin-forecast-student?updateMask.fieldPaths=groupPrices", { fields: { groupPrices: groupMap(1) } });
+  assert.equal(financeGroupWrite.status, 403, "the finance role cannot change group prices");
+  // only an admin (the owner is one) sets a group price: a teacher, a parent or a student cannot write or read the plan
+  for (const [email, role] of [["group-price-teacher@example.com", "teacher"], ["group-price-parent@example.com", "parent"], ["group-price-student@example.com", "student"]]) {
+    const token = await createUserToken(email);
+    await db.collection("users").doc(tokenUid(token)).set({ role, roles: [role], email });
+    const write = await firestoreDocumentRequest(token, "PATCH", "studentRevenuePlans/admin-forecast-student?updateMask.fieldPaths=groupPrices", { fields: { groupPrices: groupMap(1) } });
+    assert.equal(write.status, 403, `${role} cannot change group prices`);
+    const read = await firestoreDocumentRequest(token, "GET", "studentRevenuePlans/admin-forecast-student");
+    assert.equal(read.status, 403, `${role} cannot read the plan`);
+  }
   // price terms (2026-10-29): general = standard rate, no reason; discount = own rate + a reason of 1–300 characters
   const planWithTerms = (priceTerms, discountReason, hourlyRateCents = 2000) => firestoreDocumentRequest(adminToken, "PATCH", "studentRevenuePlans/admin-forecast-student", {
     fields: {
@@ -854,6 +878,7 @@ test("student writes keep teachers inside their assigned scope", async () => {
       fields: {
         name: { stringValue: "Teacher Owned" },
         teacher: { stringValue: "Pavel" },
+        teacherUid: { stringValue: teacherUid },
         active: { booleanValue: true },
       },
     },
@@ -868,11 +893,21 @@ test("student writes keep teachers inside their assigned scope", async () => {
       fields: {
         name: { stringValue: "Foreign Create" },
         teacher: { stringValue: "Elena" },
+        teacherUid: { stringValue: otherTeacherUid },
         active: { booleanValue: true },
       },
     },
   );
   assert.equal(foreignCreate.status, 403, JSON.stringify(foreignCreate.body));
+
+  // the teacher's name alone is not ownership (the by-name mode left the rules 2026-11-28)
+  const nameOnlyCreate = await firestoreDocumentRequest(
+    teacherToken,
+    "PATCH",
+    "students/name-only-create-student",
+    { fields: { name: { stringValue: "Name Only" }, teacher: { stringValue: "Pavel" }, active: { booleanValue: true } } },
+  );
+  assert.equal(nameOnlyCreate.status, 403, JSON.stringify(nameOnlyCreate.body));
 
   const adminCreate = await firestoreDocumentRequest(
     adminToken,
@@ -882,6 +917,7 @@ test("student writes keep teachers inside their assigned scope", async () => {
       fields: {
         name: { stringValue: "Other Teacher Student" },
         teacher: { stringValue: "Elena Zakutailo" },
+        teacherUid: { stringValue: otherTeacherUid },
         linkedParentId: { stringValue: parentUid },
         active: { booleanValue: true },
       },
@@ -900,8 +936,8 @@ test("student writes keep teachers inside their assigned scope", async () => {
   const reassignment = await firestoreDocumentRequest(
     teacherToken,
     "PATCH",
-    "students/teacher-owned-student?updateMask.fieldPaths=teacher",
-    { fields: { teacher: { stringValue: "Elena" } } },
+    "students/teacher-owned-student?updateMask.fieldPaths=teacherUid",
+    { fields: { teacherUid: { stringValue: otherTeacherUid } } },
   );
   assert.equal(reassignment.status, 403, JSON.stringify(reassignment.body));
 
@@ -1084,7 +1120,7 @@ test("teacher UID migration API is admin-only and preview is non-mutating", asyn
   assert.equal(after.exists, false);
 });
 
-test("teacher scope flag preserves legacy reads and then enforces teacher ownership", async () => {
+test("teacher scope: ownership by uid with or without the rollout flag", async () => {
   requireSafeEmulatorEnvironment();
   if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT_ID });
   const db = admin.firestore();
@@ -1109,8 +1145,9 @@ test("teacher scope flag preserves legacy reads and then enforces teacher owners
   ]);
 
   try {
-    const legacyForeign = await firestoreDocumentRequest(teacherToken, "GET", "students/scope-foreign");
-    assert.equal(legacyForeign.status, 200, JSON.stringify(legacyForeign.body));
+    const unflaggedForeign = await firestoreDocumentRequest(teacherToken, "GET", "students/scope-foreign");
+    // no rollout flag yet: still scoped (the legacy „every teacher reads every student” mode left the rules 2026-11-28)
+    assert.equal(unflaggedForeign.status, 403, JSON.stringify(unflaggedForeign.body));
 
     await db.collection("securityMigrations").doc("teacherUidV1").set({
       version: 1,
@@ -2481,6 +2518,75 @@ test("completed lessons consume one package credit and reversals append restorat
     "lessonPackageStates/lesson-package-cycle",
   );
   assert.equal(nonAdminStateRead.status, 403, JSON.stringify(nonAdminStateRead.body));
+
+  // Fable review T2: the rules keep a package-consumed lesson from a direct delete; the server removes it and the
+  // credit comes back through the ledger. Another teacher may not; its own teacher may.
+  const otherTeacherToken = await createUserToken("package-other-teacher@example.com");
+  await db.collection("users").doc(tokenUid(otherTeacherToken)).set({ role: "teacher", displayName: "Other Package Teacher", email: "package-other-teacher@example.com" });
+  const foreignDelete = await financeRequest(otherTeacherToken, "/lessons/journal/delete", { lessonId: "lesson-package-cycle", requestId: "emulator_lesson_package_delete_foreign_0001" });
+  assert.equal(foreignDelete.status, 403, JSON.stringify(foreignDelete.body));
+  const packageDeletePayload = { lessonId: "lesson-package-cycle", requestId: "emulator_lesson_package_delete_0001" };
+  const packageDelete = await financeRequest(teacherToken, "/lessons/journal/delete", packageDeletePayload);
+  assert.equal(packageDelete.status, 201, JSON.stringify(packageDelete.body));
+  assert.equal(packageDelete.body.deleted, true);
+  assert.equal(packageDelete.body.packageMovement, true);
+  assert.equal(packageDelete.body.packageSync.status, "restored");
+  assert.equal(packageDelete.body.packageSync.balanceAfter, 1);
+  const [deletedLessonSnap, afterDeletePackageSnap, afterDeleteStateSnap, deleteAuditSnap, afterDeleteStudentSnap] = await Promise.all([
+    db.collection("lessons").doc("lesson-package-cycle").get(),
+    db.collection("studentPackages").doc(issuePayload.requestId).get(),
+    db.collection("lessonPackageStates").doc("lesson-package-cycle").get(),
+    db.collection("financialAudit").doc(packageDeletePayload.requestId).get(),
+    db.collection("students").doc("student-package-lesson").get(),
+  ]);
+  assert.equal(deletedLessonSnap.exists, false);
+  assert.equal(afterDeletePackageSnap.data().balanceCredits, 1);
+  assert.equal(afterDeleteStateSnap.data().status, "restored");
+  assert.equal(deleteAuditSnap.data().action, "lesson.deleted");
+  assert.equal(deleteAuditSnap.data().actor.role, "teacher");
+  const restoreEntry = await db.collection("packageLedger").doc(afterDeleteStateSnap.data().restorationEntryId).get();
+  assert.equal(restoreEntry.data().entryType, "lesson_restoration");
+  assert.equal(restoreEntry.data().creditsDelta, 1);
+  assert.equal(restoreEntry.data().restoresLedgerEntryId, secondCycle.body.ledgerEntryId);
+  // the legacy counters are not touched by a ledger lesson
+  assert.equal(afterDeleteStudentSnap.data().packageUsed, 2);
+  const packageDeleteRetry = await financeRequest(teacherToken, "/lessons/journal/delete", packageDeletePayload);
+  assert.equal(packageDeleteRetry.status, 200, JSON.stringify(packageDeleteRetry.body));
+  assert.equal(packageDeleteRetry.body.idempotent, true);
+  assert.equal((await db.collection("studentPackages").doc(issuePayload.requestId).get()).data().balanceCredits, 1);
+
+  // an owed lesson (no credits when held) is removed and is no longer owed
+  const owedDelete = await financeRequest(adminToken, "/lessons/journal/delete", { lessonId: "lesson-package-no-credit", requestId: "emulator_lesson_package_delete_owed_0001" });
+  assert.equal(owedDelete.status, 201, JSON.stringify(owedDelete.body));
+  assert.equal(owedDelete.body.packageSync.status, "cleared");
+  assert.equal((await db.collection("lessons").doc("lesson-package-no-credit").get()).exists, false);
+  assert.equal((await db.collection("lessonPackageStates").doc("lesson-package-no-credit").get()).data().status, "cleared");
+
+  // the calendar path (CRM v2 mark): the lesson tokens trigger takes the credit, „Võta tagasi” goes to the server
+  const waitFor = async (check) => {
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      if (await check()) return true;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    return false;
+  };
+  const stateOf = async (id) => (await db.collection("lessonPackageStates").doc(id).get()).data()?.status || "";
+  await db.collection("lessons").doc("lesson-package-crm-v2").set({
+    studentId: "student-package-lesson", studentName: "Lesson Package Student", teacher: "Package Teacher", teacherUid: teacherClaims.user_id,
+    date: "2026-07-29", status: "Toimunud", duration: 60, accountingSource: "crm_v2",
+  });
+  assert.equal(await waitFor(async () => (await stateOf("lesson-package-crm-v2")) === "consumed"), true, "the trigger takes the credit");
+  assert.equal((await db.collection("studentPackages").doc(issuePayload.requestId).get()).data().balanceCredits, 0);
+  const crmDelete = await financeRequest(teacherToken, "/lessons/journal/delete", { lessonId: "lesson-package-crm-v2", requestId: "emulator_lesson_package_delete_crm_0001" });
+  assert.equal(crmDelete.status, 201, JSON.stringify(crmDelete.body));
+  assert.equal(crmDelete.body.counterDelta, 0);
+  assert.equal((await db.collection("lessons").doc("lesson-package-crm-v2").get()).exists, false);
+  assert.equal(await waitFor(async () => (await stateOf("lesson-package-crm-v2")) === "restored"), true, "the credit comes back");
+  // given back once, whether the server call or the trigger got there first
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  assert.equal((await db.collection("studentPackages").doc(issuePayload.requestId).get()).data().balanceCredits, 1);
+  const crmActivity = await db.collection("activityLog").where("meta.lessonId", "==", "lesson-package-crm-v2").get();
+  assert.equal(crmActivity.docs.some((item) => item.data().type === "lesson.mark_removed"), true);
 });
 
 test("Live Classroom keeps the teacher desk private and scopes student interaction", async () => {
@@ -3797,6 +3903,59 @@ test("lesson tokens: a package for one subject pays only that subject's lessons 
   assert.equal((await packageRef.get()).data().balanceCredits, 3);
 });
 
+test("lesson tokens: a group package pays only the group lessons of its subject (individual / grupp, 2026-11-18)", async () => {
+  requireSafeEmulatorEnvironment();
+  if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT_ID });
+  const db = admin.firestore();
+  const studentId = "tokens-format-student";
+  await Promise.all([
+    db.collection("students").doc(studentId).set({
+      name: "Grupi Õpilane", subject: "Eesti keel", active: true, parentName: "Grupi Ema", parentEmail: "grupp@example.com",
+      enrollments: [{ subject: "Eesti keel", teacher: "Pavel", teacherUid: "t-est" }, { subject: "Eesti keel", teacher: "Pavel", teacherUid: "t-est", format: "group", groupId: "g-format" }],
+    }),
+    db.collection("studentRevenuePlans").doc(studentId).set({ studentId, studentName: "Grupi Õpilane", lessonPriceCents: 2500, lessonMinutes: 60, groupPrices: { "Eesti keel": { lessonPriceCents: 1500, lessonMinutes: 90 } }, weeklyLessons: 2, billingMode: "package", currency: "EUR", active: true, updatedAt: "2026-09-01T00:00:00.000Z", updatedByUid: "seed-admin" }),
+  ]);
+  const adminToken = await createAdminToken();
+  await db.collection("users").doc(tokenUid(adminToken)).set({ roles: ["admin"], role: "admin", email: "zakutailo.pavel@gmail.com" }, { merge: true });
+  const post = (fn, path, body) => fetch(`http://${FUNCTIONS_EMULATOR}/${PROJECT_ID}/us-central1/${fn}${path}`, {
+    method: "POST", headers: { Authorization: `Bearer ${adminToken}`, "Content-Type": "application/json" }, body: JSON.stringify(body),
+  }).then(async (response) => ({ status: response.status, body: await response.json() }));
+  const waitFor = async (read, check, label) => {
+    for (let i = 0; i < 60; i += 1) {
+      const value = await read();
+      if (check(value)) return value;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    throw new Error(`timed out: ${label}`);
+  };
+  const pay = (id, cents) => db.collection("invoices").doc(id).set({ date: "2031-11-01", status: "Makstud", paymentStatus: "paid", paidAmountCents: cents, balanceDueCents: 0 }, { merge: true });
+
+  // one family invoice: Eesti keel individually (25 €) and in the group (15 € / 90 min), each line its own package
+  const created = await post("manualInvoiceApi", "/create-tokens-combined", { items: [{ studentId, subject: "Eesti keel", lessons: 2 }, { studentId, subject: "Eesti keel", format: "group", lessons: 3 }], due: "2031-12-31", requestId: "tokens-format-both" });
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  assert.deepEqual(created.body.invoice.lines.map((line) => line.description), ["Tunnipakett (Eesti keel): 2 × 60 min × 25,00 €", "Tunnipakett (Eesti keel · grupp): 3 × 90 min × 15,00 €"]);
+  assert.equal(created.body.invoice.amountCents, 2 * 2500 + 3 * 1500);
+  await pay("tokens-format-both", 9500);
+  const credited = await post("financeApi", "/invoices/tokens/credit", { invoiceId: "tokens-format-both" });
+  assert.equal(credited.status, 201, JSON.stringify(credited.body));
+  const individualRef = db.collection("studentPackages").doc("tokens_tokens-format-both_0");
+  const groupRef = db.collection("studentPackages").doc("tokens_tokens-format-both_1");
+  assert.equal((await individualRef.get()).data().tokenFormat, undefined);
+  assert.equal((await groupRef.get()).data().tokenFormat, "group");
+
+  const stateOf = async (lessonId) => (await db.collection("lessonPackageStates").doc(lessonId).get()).data();
+  const held = (id, date, extra) => db.collection("lessons").doc(id).set({ studentId, studentName: "Grupi Õpilane", date, status: "Toimunud", accountingSource: "crm_v2", teacherUid: "t-est", teacher: "Pavel", subject: "Eesti keel", ...extra });
+  // a calendar group's lesson takes from the group package, an individual lesson from the individual one
+  await held("tokens-format-group-1", "2031-11-03", { groupId: "g-format", duration: 90 });
+  const groupState = await waitFor(() => stateOf("tokens-format-group-1"), (s) => s?.status === "consumed", "group lesson consumed");
+  assert.equal(groupState.studentPackageId, "tokens_tokens-format-both_1");
+  await held("tokens-format-ind-1", "2031-11-04", { duration: 60 });
+  const individualState = await waitFor(() => stateOf("tokens-format-ind-1"), (s) => s?.status === "consumed", "individual lesson consumed");
+  assert.equal(individualState.studentPackageId, "tokens_tokens-format-both_0");
+  assert.equal((await groupRef.get()).data().balanceCredits, 2);
+  assert.equal((await individualRef.get()).data().balanceCredits, 1);
+});
+
 test("lesson tokens: one package invoice for a family, a package per line on its own card (owner 2026-11-04)", async () => {
   requireSafeEmulatorEnvironment();
   if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT_ID });
@@ -3926,25 +4085,39 @@ test("cash box: a teacher takes cash, hands it over, an admin links it to the in
     }),
   ]);
 
-  // a teacher of another student cannot record cash for this one
-  const foreign = await financeRequest(otherToken, "/cash/receipts", { studentId: "cash-student", amount: 60, receivedAt: "2026-10-15", requestId: "emulator_cash_foreign_0001" });
-  assert.equal(foreign.status, 403, JSON.stringify(foreign.body));
+  // owner 2026-11-11: Kassa is the admin's (and the accountant's, read only) — a teacher neither reads nor writes it
+  const teacherReceipt = await financeRequest(teacherToken, "/cash/receipts", { studentId: "cash-student", amount: 60, receivedAt: "2026-10-15", requestId: "emulator_cash_foreign_0001" });
+  assert.equal(teacherReceipt.status, 403, JSON.stringify(teacherReceipt.body));
+  const teacherSummary = await financeRequest(teacherToken, "/cash/summary", {});
+  assert.equal(teacherSummary.status, 403, JSON.stringify(teacherSummary.body));
+  const teacherHandover = await financeRequest(teacherToken, "/cash/handover", { toUid: adminUid, amount: 1, requestId: "emulator_cash_handover_teacher" });
+  assert.equal(teacherHandover.status, 403, JSON.stringify(teacherHandover.body));
 
-  const receipt = await financeRequest(teacherToken, "/cash/receipts", { studentId: "cash-student", amount: 60, receivedAt: "2026-10-15", note: "oktoober", requestId: "emulator_cash_receipt_0001" });
+  // the admin records cash the teacher took
+  const receipt = await financeRequest(adminToken, "/cash/receipts", { studentId: "cash-student", amount: 60, receivedAt: "2026-10-15", note: "oktoober", holderUid: teacherUid, requestId: "emulator_cash_receipt_0001" });
   assert.equal(receipt.status, 201, JSON.stringify(receipt.body));
-  const again = await financeRequest(teacherToken, "/cash/receipts", { studentId: "cash-student", amount: 60, receivedAt: "2026-10-15", requestId: "emulator_cash_receipt_0001" });
+  const again = await financeRequest(adminToken, "/cash/receipts", { studentId: "cash-student", amount: 60, receivedAt: "2026-10-15", holderUid: teacherUid, requestId: "emulator_cash_receipt_0001" });
   assert.equal(again.status, 200);
 
-  // the teacher sees only their part; cannot hand over more than they hold
-  let mine = await financeRequest(teacherToken, "/cash/summary", {});
-  assert.equal(mine.status, 200, JSON.stringify(mine.body));
-  assert.equal(mine.body.balances[0].cents, 6000);
-  const tooMuch = await financeRequest(teacherToken, "/cash/handover", { toUid: adminUid, amount: 70, requestId: "emulator_cash_handover_0000" });
+  // nobody hands over more than the person holds; „Sain kätte” = the teacher's cash to the admin
+  let summary = await financeRequest(adminToken, "/cash/summary", {});
+  assert.equal(summary.status, 200, JSON.stringify(summary.body));
+  assert.equal(summary.body.balances.find(row => row.uid === teacherUid).cents, 6000);
+  const tooMuch = await financeRequest(adminToken, "/cash/handover", { fromUid: teacherUid, toUid: adminUid, amount: 70, requestId: "emulator_cash_handover_0000" });
   assert.equal(tooMuch.status, 409, JSON.stringify(tooMuch.body));
-  const handover = await financeRequest(teacherToken, "/cash/handover", { toUid: adminUid, amount: 60, handedAt: "2026-10-16", requestId: "emulator_cash_handover_0001" });
+  const handover = await financeRequest(adminToken, "/cash/handover", { fromUid: teacherUid, toUid: adminUid, amount: 60, handedAt: "2026-10-16", requestId: "emulator_cash_handover_0001" });
   assert.equal(handover.status, 201, JSON.stringify(handover.body));
-  mine = await financeRequest(teacherToken, "/cash/summary", {});
-  assert.equal(mine.body.balances[0].cents, 0);
+  summary = await financeRequest(adminToken, "/cash/summary", {});
+  assert.equal(summary.body.balances.find(row => row.uid === teacherUid), undefined);
+  // the accountant (finance role) sees Kassa but writes nothing
+  const financeToken = await createUserToken("cash-finance@example.com");
+  await db.collection("users").doc(tokenUid(financeToken)).set({ role: "finance", displayName: "Cash Finance", email: "cash-finance@example.com" });
+  const financeSummary = await financeRequest(financeToken, "/cash/summary", {});
+  assert.equal(financeSummary.status, 200, JSON.stringify(financeSummary.body));
+  assert.equal(financeSummary.body.isAdmin, false);
+  assert.ok(financeSummary.body.entries.some(entry => entry.id === "emulator_cash_receipt_0001"));
+  const financeReceipt = await financeRequest(financeToken, "/cash/receipts", { studentId: "cash-student", amount: 1, requestId: "emulator_cash_finance_0001" });
+  assert.equal(financeReceipt.status, 403, JSON.stringify(financeReceipt.body));
 
   // the teacher cannot link money to an invoice; the admin can
   const teacherAllocate = await financeRequest(teacherToken, "/cash/allocate", { receiptId: "emulator_cash_receipt_0001", invoiceId: "cash-invoice" });
@@ -3974,6 +4147,252 @@ test("cash box: a teacher takes cash, hands it over, an admin links it to the in
   // clients never write the ledger
   const clientWrite = await firestoreDocumentRequest(adminToken, "PATCH", "cashLedger/emulator_cash_receipt_0001?updateMask.fieldPaths=amountCents", { fields: { amountCents: { integerValue: "1" } } });
   assert.equal(clientWrite.status, 403);
+});
+
+test("„Makstud sularahas”: a teacher marks own lesson paid in cash, undoes it, the admin gets it; never on an invoice", async () => {
+  requireSafeEmulatorEnvironment();
+  if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT_ID });
+  const db = admin.firestore();
+  const adminToken = await createAdminToken();
+  const adminUid = tokenUid(adminToken);
+  const teacherToken = await createUserToken("lessoncash-teacher@example.com");
+  const teacherUid = tokenUid(teacherToken);
+  const otherToken = await createUserToken("lessoncash-other@example.com");
+  const otherUid = tokenUid(otherToken);
+  const day = (offset) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Tallinn" }).format(new Date(Date.now() + offset * 86400000));
+  const lessonDay = day(-1);
+  const lesson = { scheduleId: "lessoncash-entry", studentId: "lessoncash-student", occurrenceDate: lessonDay };
+  await Promise.all([
+    db.collection("users").doc(adminUid).set({ role: "admin", displayName: "Pavel Admin", email: "zakutailo.pavel@gmail.com" }, { merge: true }),
+    db.collection("users").doc(teacherUid).set({ role: "teacher", displayName: "Lesson Teacher", email: "lessoncash-teacher@example.com" }),
+    db.collection("users").doc(otherUid).set({ role: "teacher", displayName: "Other Teacher", email: "lessoncash-other@example.com" }),
+    db.collection("students").doc("lessoncash-student").set({ name: "Sula Õpilane", parentName: "Sula Vanem", teacherUid, active: true }),
+    db.collection("studentRevenuePlans").doc("lessoncash-student").set({ studentId: "lessoncash-student", lessonPriceCents: 2400, lessonMinutes: 60, subjectPrices: { Matemaatika: { lessonPriceCents: 3000, lessonMinutes: 45 } }, active: true }),
+    db.collection("schedule").doc("lessoncash-entry").set({ date: lessonDay, studentId: "lessoncash-student", studentName: "Sula Õpilane", teacherUid, teacher: "Lesson Teacher", subject: "Eesti keel", time: "16:00", duration: 90, status: "Planeeritud" }),
+    db.collection("schedule").doc("lessoncash-future").set({ date: day(2), studentId: "lessoncash-student", teacherUid, subject: "Eesti keel", time: "16:00", duration: 60, status: "Planeeritud" }),
+  ]);
+
+  // only the lesson's teacher gets the default price (the card's price, 90 min of a 60 min price)
+  const foreignInfo = await financeRequest(otherToken, "/cash/lesson/info", lesson);
+  assert.equal(foreignInfo.status, 403, JSON.stringify(foreignInfo.body));
+  const info = await financeRequest(teacherToken, "/cash/lesson/info", lesson);
+  assert.equal(info.status, 200, JSON.stringify(info.body));
+  assert.equal(info.body.priceCents, 3600);
+  assert.equal(info.body.mark, null);
+
+  // another teacher, a future lesson: refused
+  const foreign = await financeRequest(otherToken, "/cash/lesson", { ...lesson, amount: 36 });
+  assert.equal(foreign.status, 403, JSON.stringify(foreign.body));
+  const future = await financeRequest(teacherToken, "/cash/lesson", { ...lesson, scheduleId: "lessoncash-future", occurrenceDate: day(2), amount: 36 });
+  assert.equal(future.status, 400, JSON.stringify(future.body));
+  // owner 2026-11-10: the lesson leaves the monthly invoice through a flag on its record → it has to be marked first
+  const unmarked = await financeRequest(teacherToken, "/cash/lesson", { ...lesson, amount: "36" });
+  assert.equal(unmarked.status, 409, JSON.stringify(unmarked.body));
+  const lessonDocId = `schedule_lessoncash-entry_${lessonDay}_lessoncash-student`;
+  const lessonRef = db.collection("lessons").doc(lessonDocId);
+  await lessonRef.set({ scheduleId: "lessoncash-entry", occurrenceDate: lessonDay, date: lessonDay, studentId: "lessoncash-student", studentName: "Sula Õpilane", teacherUid, teacher: "Lesson Teacher", subject: "Eesti keel", duration: 90, status: "Toimunud", accountingSource: "crm_v2", createdAt: new Date().toISOString() });
+  // that month's monthly invoice already exists: it is named, never edited
+  await db.collection("invoices").doc("lessoncash-before").set({ num: "KS-LC-000", planMonth: lessonDay.slice(0, 7), date: lessonDay, amountCents: 7200, amount: 72, balanceDueCents: 7200, balanceDue: 72, status: "Ootel", studentId: "lessoncash-student" });
+
+  // owner 2026-11-11: the amount is the server's (the card's price for 90 min); a typed amount is ignored
+  const marked = await financeRequest(teacherToken, "/cash/lesson", { ...lesson, amount: "1", note: "isa maksis" });
+  assert.equal(marked.status, 201, JSON.stringify(marked.body));
+  const receiptId = marked.body.entry.id;
+  let receipt = (await db.collection("cashLedger").doc(receiptId).get()).data();
+  assert.equal(receipt.source, "lesson");
+  assert.equal(receipt.holderUid, teacherUid);
+  assert.equal(receipt.status, "open");
+  assert.equal(receipt.amountCents, 3600);
+  assert.equal(receipt.receivedAt, day(0));
+  assert.deepEqual(receipt.invoicedBefore, [{ id: "lessoncash-before", num: "KS-LC-000" }]);
+  let flagged = (await lessonRef.get()).data();
+  assert.equal(flagged.cashPaid.receiptId, receiptId);
+  assert.deepEqual(flagged.cashPaid.invoicedBefore, ["KS-LC-000"]);
+  assert.equal(flagged.status, "Toimunud");
+  assert.equal((await db.collection("invoices").doc("lessoncash-before").get()).data().amountCents, 7200);
+  const twice = await financeRequest(teacherToken, "/cash/lesson", { ...lesson, amount: "36" });
+  assert.equal(twice.status, 200, JSON.stringify(twice.body));
+
+  // rules: the flag is the server's; a cash-paid lesson keeps its mark and cannot be deleted from the browser
+  const lessonPath = `lessons/${lessonDocId}`;
+  const topicPatch = await firestoreDocumentRequest(teacherToken, "PATCH", `${lessonPath}?updateMask.fieldPaths=topic`, { fields: { topic: { stringValue: "Teema" } } });
+  assert.equal(topicPatch.status, 200, JSON.stringify(topicPatch.body));
+  const statusPatch = await firestoreDocumentRequest(teacherToken, "PATCH", `${lessonPath}?updateMask.fieldPaths=status`, { fields: { status: { stringValue: "Puudus_p" } } });
+  assert.equal(statusPatch.status, 403, JSON.stringify(statusPatch.body));
+  const flagPatch = await firestoreDocumentRequest(teacherToken, "PATCH", `${lessonPath}?updateMask.fieldPaths=cashPaid`, {});
+  assert.equal(flagPatch.status, 403, JSON.stringify(flagPatch.body));
+  const adminFlagPatch = await firestoreDocumentRequest(adminToken, "PATCH", `${lessonPath}?updateMask.fieldPaths=cashPaid`, {});
+  assert.equal(adminFlagPatch.status, 403, JSON.stringify(adminFlagPatch.body));
+  const teacherDelete = await firestoreDocumentRequest(teacherToken, "DELETE", lessonPath);
+  assert.equal(teacherDelete.status, 403, JSON.stringify(teacherDelete.body));
+  const forged = await firestoreDocumentRequest(teacherToken, "PATCH", `lessons/schedule_lessoncash-forged_${lessonDay}_lessoncash-student`, { fields: {
+    scheduleId: { stringValue: "lessoncash-forged" }, date: { stringValue: lessonDay }, studentId: { stringValue: "lessoncash-student" }, teacherUid: { stringValue: teacherUid },
+    status: { stringValue: "Toimunud" }, accountingSource: { stringValue: "crm_v2" }, cashPaid: { mapValue: { fields: { receiptId: { stringValue: "fake" } } } },
+  } });
+  assert.equal(forged.status, 403, JSON.stringify(forged.body));
+
+  // the teacher's own marks; the other teacher sees none
+  const mine = await financeRequest(teacherToken, "/cash/lesson/mine", {});
+  assert.equal(mine.body.marks[receipt.lessonId].canUndo, true);
+  const theirs = await financeRequest(otherToken, "/cash/lesson/mine", {});
+  assert.deepEqual(theirs.body.marks, {});
+
+  // same-day undo by the teacher, then marked again (same id, next round)
+  const otherUndo = await financeRequest(otherToken, "/cash/lesson/undo", lesson);
+  assert.equal(otherUndo.status, 409, JSON.stringify(otherUndo.body));
+  const undone = await financeRequest(teacherToken, "/cash/lesson/undo", lesson);
+  assert.equal(undone.status, 200, JSON.stringify(undone.body));
+  assert.equal((await db.collection("cashLedger").doc(receiptId).get()).data().status, "void");
+  // undone: the lesson is billable again
+  assert.equal((await lessonRef.get()).data().cashPaid, undefined);
+  const again = await financeRequest(teacherToken, "/cash/lesson", { ...lesson, amount: "36" });
+  assert.equal(again.status, 201, JSON.stringify(again.body));
+  receipt = (await db.collection("cashLedger").doc(receiptId).get()).data();
+  assert.equal(receipt.revision, 2);
+  assert.equal(receipt.status, "open");
+  flagged = (await lessonRef.get()).data();
+  assert.equal(flagged.cashPaid.receiptId, receiptId);
+
+  // lesson cash is never linked to an invoice (owner 2026-11-10: it does not go to the accountant)
+  await db.collection("invoices").doc("lessoncash-invoice").set({ num: "KS-LC-001", date: lessonDay, amountCents: 3600, amount: 36, balanceDueCents: 3600, balanceDue: 36, status: "Ootel", studentId: "lessoncash-student" });
+  const allocate = await financeRequest(adminToken, "/cash/allocate", { receiptId, invoiceId: "lessoncash-invoice" });
+  assert.equal(allocate.status, 409, JSON.stringify(allocate.body));
+
+  // „Sain kätte”: the admin takes the teacher's cash (a handover); after it the teacher can no longer undo
+  const taken = await financeRequest(adminToken, "/cash/handover", { fromUid: teacherUid, toUid: adminUid, amount: 36, requestId: "emulator_lessoncash_handover_0001" });
+  assert.equal(taken.status, 201, JSON.stringify(taken.body));
+  const late = await financeRequest(teacherToken, "/cash/lesson/undo", lesson);
+  assert.equal(late.status, 409, JSON.stringify(late.body));
+  // owner 2026-11-11: the teacher never sees Kassa totals
+  const teacherSummary = await financeRequest(teacherToken, "/cash/summary", {});
+  assert.equal(teacherSummary.status, 403, JSON.stringify(teacherSummary.body));
+  const adminSummary = await financeRequest(adminToken, "/cash/summary", {});
+  assert.equal(adminSummary.body.balances.find(row => row.uid === teacherUid), undefined);
+
+  // clients never write the ledger directly, a teacher not even their own receipt
+  const teacherWrite = await firestoreDocumentRequest(teacherToken, "PATCH", `cashLedger/${receiptId}?updateMask.fieldPaths=status`, { fields: { status: { stringValue: "void" } } });
+  assert.equal(teacherWrite.status, 403);
+  // „Minu kassa” (owner 2026-11-11): the teacher reads their own entry, another teacher does not
+  const teacherRead = await firestoreDocumentRequest(teacherToken, "GET", `cashLedger/${receiptId}`);
+  assert.equal(teacherRead.status, 200, JSON.stringify(teacherRead.body));
+  const otherRead = await firestoreDocumentRequest(otherToken, "GET", `cashLedger/${receiptId}`);
+  assert.equal(otherRead.status, 403);
+
+  // the admin voids the cash mark in Kassa: the lesson is billable again (second round → own audit line)
+  const adminVoid = await financeRequest(adminToken, "/cash/void", { entryId: receiptId, reason: "vale õpilane" });
+  assert.equal(adminVoid.status, 200, JSON.stringify(adminVoid.body));
+  assert.equal((await lessonRef.get()).data().cashPaid, undefined);
+  assert.ok((await db.collection("financialAudit").doc(`cashbox_void_${receiptId}_r2`).get()).exists);
+});
+
+test("„Toimus · makstud sularahas” (owner 2026-11-11): cash payer card, server amount, D1 in every billing mode", async () => {
+  requireSafeEmulatorEnvironment();
+  if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT_ID });
+  const db = admin.firestore();
+  const adminToken = await createAdminToken();
+  const adminUid = tokenUid(adminToken);
+  const teacherToken = await createUserToken("cash2-teacher@example.com");
+  const teacherUid = tokenUid(teacherToken);
+  const otherToken = await createUserToken("cash2-other@example.com");
+  const otherUid = tokenUid(otherToken);
+  const day = (offset) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Tallinn" }).format(new Date(Date.now() + offset * 86400000));
+  const lessonDay = day(-1);
+  await Promise.all([
+    db.collection("users").doc(adminUid).set({ role: "admin", roles: ["admin"], displayName: "Pavel Admin", email: "zakutailo.pavel@gmail.com" }, { merge: true }),
+    db.collection("users").doc(teacherUid).set({ role: "teacher", displayName: "Cash2 Teacher", email: "cash2-teacher@example.com" }),
+    db.collection("users").doc(otherUid).set({ role: "teacher", displayName: "Cash2 Other", email: "cash2-other@example.com" }),
+  ]);
+  const waitFor = async (read, check, label) => {
+    for (let i = 0; i < 60; i += 1) {
+      const value = await read();
+      if (check(value)) return value;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    throw new Error(`timed out: ${label}`);
+  };
+  // one card per billing mode, a 60-minute lesson yesterday taught by the teacher
+  const card = async (studentId, billingMode, extra = {}) => {
+    await Promise.all([
+      db.collection("students").doc(studentId).set({ name: `Sula ${billingMode}`, subject: "Eesti keel", parentName: "Vanem", teacherUid, active: true }),
+      db.collection("studentRevenuePlans").doc(studentId).set({ studentId, studentName: `Sula ${billingMode}`, lessonPriceCents: 2500, lessonMinutes: 60, weeklyLessons: 1, billingMode, currency: "EUR", active: true, updatedAt: "2026-09-01T00:00:00.000Z", updatedByUid: "seed-admin", ...extra }),
+      db.collection("schedule").doc(`${studentId}-entry`).set({ date: lessonDay, studentId, studentName: `Sula ${billingMode}`, teacherUid, teacher: "Cash2 Teacher", subject: "Eesti keel", time: "15:00", duration: 60, status: "Planeeritud" }),
+    ]);
+    const key = { scheduleId: `${studentId}-entry`, studentId, occurrenceDate: lessonDay };
+    const ref = db.collection("lessons").doc(`schedule_${studentId}-entry_${lessonDay}_${studentId}`);
+    const hold = () => ref.set({ scheduleId: key.scheduleId, occurrenceDate: lessonDay, date: lessonDay, studentId, studentName: `Sula ${billingMode}`, teacherUid, teacher: "Cash2 Teacher", subject: "Eesti keel", duration: 60, status: "Toimunud", billingStatus: "unbilled", accountingSource: "crm_v2", createdAt: new Date().toISOString() });
+    return { key, ref, hold };
+  };
+
+  // the card setting „Maksab sularahas” → the teacher's screens learn it (only for their own students) with the price
+  const advance = await card("cash2-advance", "advance", { cashSubjects: ["*"] });
+  const mine = await financeRequest(teacherToken, "/cash/lesson/mine", {});
+  assert.equal(mine.status, 200, JSON.stringify(mine.body));
+  assert.equal(mine.body.payers["cash2-advance"].all, true);
+  assert.deepEqual(mine.body.payers["cash2-advance"].main, { unitCents: 2500, minutes: 60 });
+  const theirs = await financeRequest(otherToken, "/cash/lesson/mine", {});
+  assert.equal(theirs.body.payers["cash2-advance"], undefined);
+  const info = await financeRequest(teacherToken, "/cash/lesson/info", advance.key);
+  assert.equal(info.body.paysCash, true);
+  assert.equal(info.body.priceCents, 2500);
+
+  // monthly in advance: Toimus + cash in one flow; the lesson leaves billing; a typed amount is ignored
+  await advance.hold();
+  const paid = await financeRequest(teacherToken, "/cash/lesson", { ...advance.key, amount: "99" });
+  assert.equal(paid.status, 201, JSON.stringify(paid.body));
+  assert.equal(paid.body.entry.amountCents, 2500);
+  assert.equal((await advance.ref.get()).data().cashPaid.amountCents, 2500);
+  const perLesson = await financeRequest(adminToken, "/invoices/from-lessons", { studentId: "cash2-advance", lessonIds: [advance.ref.id], due: day(10), requestId: "emulator_cash2_invoice_advance" });
+  assert.equal(perLesson.status, 409, JSON.stringify(perLesson.body));
+  // Kassa: only the admin corrects the amount; the receipt and the lesson flag change together
+  const teacherFix = await financeRequest(teacherToken, "/cash/lesson/amount", { entryId: paid.body.entry.id, amount: "20" });
+  assert.equal(teacherFix.status, 403, JSON.stringify(teacherFix.body));
+  const fixed = await financeRequest(adminToken, "/cash/lesson/amount", { entryId: paid.body.entry.id, amount: "20", reason: "soodustus" });
+  assert.equal(fixed.status, 200, JSON.stringify(fixed.body));
+  assert.equal((await db.collection("cashLedger").doc(paid.body.entry.id).get()).data().amountCents, 2000);
+  assert.equal((await advance.ref.get()).data().cashPaid.amountCents, 2000);
+  // undo (the toast): billable again
+  const undone = await financeRequest(teacherToken, "/cash/lesson/undo", advance.key);
+  assert.equal(undone.status, 200, JSON.stringify(undone.body));
+  assert.equal((await advance.ref.get()).data().cashPaid, undefined);
+
+  // monthly after the lessons: cash-paid → no per-lesson invoice, no bank payment; undone → billable, invoiced; then
+  // an invoiced lesson cannot be paid in cash any more
+  const actual = await card("cash2-actual", "actual");
+  await actual.hold();
+  const rare = await financeRequest(teacherToken, "/cash/lesson", actual.key);
+  assert.equal(rare.status, 201, JSON.stringify(rare.body));
+  assert.equal(rare.body.entry.amountCents, 2500);
+  const bank = await financeRequest(adminToken, "/bank-transactions/allocate", {
+    externalId: "CASH2-BANK-001", paidAt: lessonDay, payerName: "Vanem", reference: "tund", amount: 25, allocations: [],
+    lessonAllocations: [{ lessonId: actual.ref.id, amount: 25 }], requestId: "emulator_cash2_bank_0001",
+  });
+  assert.equal(bank.status, 409, JSON.stringify(bank.body));
+  const refused = await financeRequest(adminToken, "/invoices/from-lessons", { studentId: "cash2-actual", lessonIds: [actual.ref.id], due: day(10), requestId: "emulator_cash2_invoice_actual_0" });
+  assert.equal(refused.status, 409, JSON.stringify(refused.body));
+  assert.equal((await financeRequest(teacherToken, "/cash/lesson/undo", actual.key)).status, 200);
+  const invoiced = await financeRequest(adminToken, "/invoices/from-lessons", { studentId: "cash2-actual", lessonIds: [actual.ref.id], due: day(10), requestId: "emulator_cash2_invoice_actual_1" });
+  assert.equal(invoiced.status, 201, JSON.stringify(invoiced.body));
+  const afterInvoice = await financeRequest(teacherToken, "/cash/lesson", actual.key);
+  assert.equal(afterInvoice.status, 409, JSON.stringify(afterInvoice.body));
+
+  // lesson package: the credit the held lesson took comes back when it is paid in cash, and is taken again on undo
+  const pack = await card("cash2-package", "package", { cashSubjects: ["Eesti keel"] });
+  const post = (fn, path, body) => fetch(`http://${FUNCTIONS_EMULATOR}/${PROJECT_ID}/us-central1/${fn}${path}`, {
+    method: "POST", headers: { Authorization: `Bearer ${adminToken}`, "Content-Type": "application/json" }, body: JSON.stringify(body),
+  }).then(async (response) => ({ status: response.status, body: await response.json() }));
+  const created = await post("manualInvoiceApi", "/create-tokens", { studentId: "cash2-package", lessons: 4, due: day(10), requestId: "cash2-tokens-0001" });
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  await db.collection("invoices").doc("cash2-tokens-0001").set({ status: "Makstud", paymentStatus: "paid", paidAmountCents: 10000, balanceDueCents: 0 }, { merge: true });
+  assert.equal((await post("financeApi", "/invoices/tokens/credit", { invoiceId: "cash2-tokens-0001" })).status, 201);
+  const balance = async () => (await db.collection("studentPackages").doc("tokens_cash2-tokens-0001").get()).data()?.balanceCredits;
+  assert.equal(await balance(), 4);
+  await pack.hold();
+  await waitFor(balance, (value) => value === 3, "held package lesson consumed");
+  const packPaid = await financeRequest(teacherToken, "/cash/lesson", pack.key);
+  assert.equal(packPaid.status, 201, JSON.stringify(packPaid.body));
+  await waitFor(balance, (value) => value === 4, "cash-paid lesson gives the credit back");
+  assert.equal((await financeRequest(teacherToken, "/cash/lesson/undo", pack.key)).status, 200);
+  await waitFor(balance, (value) => value === 3, "undone cash takes the credit again");
 });
 
 test("„Kooli kulul”: an admin marks a package lesson as paid by the school and the credit comes back", async () => {
@@ -4417,6 +4836,30 @@ test("suppliers and purchase invoices book OA / VM entries; corrections keep a h
   assert.equal(lockedEdit.status, 409, JSON.stringify(lockedEdit.body));
   const lockedDelete = await financeRequest(adminToken, "/accounting/entries/delete", { entryId: manualId, reason: "x", requestId: "acc_delete_0002" });
   assert.equal(lockedDelete.status, 409, JSON.stringify(lockedDelete.body));
+  // „Fail kandele” (the accountant 2026-11-19): a source document joins the entry in the closed period too — admin only,
+  // only into the entry's own Storage folder, and no figure, number or history of the entry changes
+  const entryBefore = (await db.collection("accountingEntries").doc(manualId).get()).data();
+  const entryDocId = "entry_document_locked_0001";
+  const entryDocPayload = { entryId: manualId, requestId: entryDocId, storagePath: `financial/accounting-entries/${manualId}/${entryDocId}`, fileName: "palgaleht-03.pdf", contentType: "application/pdf", size: 2048 };
+  const financeReaderToken = await createUserToken("entry-document-finance@example.com");
+  await db.collection("users").doc(tokenUid(financeReaderToken)).set({ role: "finance", email: "entry-document-finance@example.com" });
+  const notAdmin = await financeRequest(financeReaderToken, "/accounting/entries/documents", entryDocPayload);
+  assert.equal(notAdmin.status, 403, JSON.stringify(notAdmin.body));
+  const otherFolder = await financeRequest(adminToken, "/accounting/entries/documents", { ...entryDocPayload, storagePath: `financial/accounting-entries/auto_purchase-invoice_${invoiceId}/${entryDocId}` });
+  assert.equal(otherFolder.status, 400, JSON.stringify(otherFolder.body));
+  const missingEntry = await financeRequest(adminToken, "/accounting/entries/documents", { ...entryDocPayload, entryId: "manual_missing", storagePath: `financial/accounting-entries/manual_missing/${entryDocId}` });
+  assert.equal(missingEntry.status, 404, JSON.stringify(missingEntry.body));
+  const entryDoc = await financeRequest(adminToken, "/accounting/entries/documents", entryDocPayload);
+  assert.equal(entryDoc.status, 201, JSON.stringify(entryDoc.body));
+  const entryAfter = (await db.collection("accountingEntries").doc(manualId).get()).data();
+  assert.equal(entryAfter.documentCount, 1);
+  assert.equal(entryAfter.documents[0].storagePath, entryDocPayload.storagePath);
+  assert.equal(entryAfter.documents[0].uploadedBy.email, "zakutailo.pavel@gmail.com");
+  ["number", "date", "documentRef", "description", "lines", "totalCents", "history", "updatedAt"].forEach((field) => assert.deepEqual(entryAfter[field], entryBefore[field], field));
+  assert.equal((await db.collection("financialAudit").doc(entryDocId).get()).get("action"), "accounting.entry.document_attached");
+  const entryDocRetry = await financeRequest(adminToken, "/accounting/entries/documents", entryDocPayload);
+  assert.equal(entryDocRetry.status, 200, JSON.stringify(entryDocRetry.body));
+  assert.equal((await db.collection("accountingEntries").doc(manualId).get()).get("documentCount"), 1, "a retry adds nothing");
   const lockedInvoice = await financeRequest(adminToken, "/purchase-invoices", { purchaseInvoice: { ...invoiceValues, documentNumber: "1576" }, requestId: "purchase_create_0004" });
   assert.equal(lockedInvoice.status, 409, JSON.stringify(lockedInvoice.body));
   const correction = await financeRequest(adminToken, "/accounting/entries/reverse", { entryId: manualId, date: "2027-04-01", reason: "palk oli vale", requestId: "acc_reverse_2027_0001" });
@@ -4845,5 +5288,188 @@ test("Pangapõhine raamatupidamine: LHV import → sure matches paid with the ba
     assert.equal(balance.status, 200, JSON.stringify(balance.body));
   } finally {
     await db.collection("accountingSettings").doc("bankBooks").delete();
+  }
+});
+
+// „Minu kassa” (owner 2026-11-11): a teacher's own cash box, a hand-over to a listed receiver that waits for „Sain kätte”
+async function tokenForUid(uid, email) {
+  try { await admin.auth().createUser({ uid, email, password: "emulator-only-password" }); } catch (error) { if (error.code !== "auth/uid-already-exists" && error.code !== "auth/email-already-exists") throw error; }
+  const response = await fetch(`http://${AUTH_EMULATOR}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-key`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password: "emulator-only-password", returnSecureToken: true }),
+  });
+  const body = await response.json();
+  if (!response.ok || !body.idToken) throw new Error(`Unable to sign in ${email}: ${response.status} ${JSON.stringify(body)}`);
+  return body.idToken;
+}
+
+test("„Minu kassa”: teacher hands cash to a listed receiver, receiver confirms or refuses, rules keep everyone to their own", async () => {
+  requireSafeEmulatorEnvironment();
+  if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT_ID });
+  const db = admin.firestore();
+  const adminToken = await createAdminToken();
+  const adminUid = tokenUid(adminToken);
+  const oleksiyUid = "FVHgmNRM0hPFtbeb1ifELilcaWm1";
+  const oleksiyToken = await tokenForUid(oleksiyUid, "box-oleksiy@example.com");
+  const teacherToken = await createUserToken("box-teacher@example.com");
+  const teacherUid = tokenUid(teacherToken);
+  const otherToken = await createUserToken("box-other@example.com");
+  const otherUid = tokenUid(otherToken);
+  const financeToken = await createUserToken("box-finance@example.com");
+  const day = (offset) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Tallinn" }).format(new Date(Date.now() + offset * 86400000));
+  const lessonDay = day(-1);
+  const lessonIds = ["a", "b", "c"].map((key) => `schedule_box-${key}_${lessonDay}_box-student`);
+  await db.collection("cashSettings").doc("receivers").delete();
+  await Promise.all([
+    db.collection("users").doc(adminUid).set({ role: "admin", displayName: "Pavel Admin", email: "zakutailo.pavel@gmail.com" }, { merge: true }),
+    db.collection("users").doc(oleksiyUid).set({ role: "admin", displayName: "Oleksiy Skoryk", email: "box-oleksiy@example.com" }),
+    db.collection("users").doc(teacherUid).set({ role: "teacher", displayName: "Box Teacher", email: "box-teacher@example.com" }),
+    db.collection("users").doc(otherUid).set({ role: "teacher", displayName: "Box Other", email: "box-other@example.com" }),
+    db.collection("users").doc(tokenUid(financeToken)).set({ role: "finance", displayName: "Box Finance", email: "box-finance@example.com" }),
+    db.collection("students").doc("box-student").set({ name: "Kassa Õpilane", parentName: "Kassa Vanem", teacherUid, active: true }),
+    db.collection("studentRevenuePlans").doc("box-student").set({ studentId: "box-student", lessonPriceCents: 2500, lessonMinutes: 60, active: true }),
+    ...["a", "b", "c"].map((key, index) => db.collection("schedule").doc(`box-${key}`).set({ date: lessonDay, studentId: "box-student", studentName: "Kassa Õpilane", teacherUid, teacher: "Box Teacher", subject: "Eesti keel", time: `1${index}:00`, duration: 60, status: "Planeeritud" })),
+    ...["a", "b", "c"].map((key, index) => db.collection("lessons").doc(lessonIds[index]).set({ scheduleId: `box-${key}`, occurrenceDate: lessonDay, date: lessonDay, studentId: "box-student", studentName: "Kassa Õpilane", teacherUid, teacher: "Box Teacher", subject: "Eesti keel", duration: 60, status: "Toimunud", accountingSource: "crm_v2", createdAt: new Date().toISOString() })),
+  ]);
+  const lessonKey = (key) => ({ scheduleId: `box-${key}`, studentId: "box-student", occurrenceDate: lessonDay });
+  for (const key of ["a", "b", "c"]) {
+    const marked = await financeRequest(teacherToken, "/cash/lesson", lessonKey(key));
+    assert.equal(marked.status, 201, JSON.stringify(marked.body));
+  }
+  const receiptA = `lessoncash_${lessonIds[0]}`;
+  const receiptB = `lessoncash_${lessonIds[1]}`;
+
+  // the teacher's own box: 75 € on hand, three entries, receivers by default = Oleksiy's exact uid (the owner's real uid is not in the emulator)
+  let mine = await financeRequest(teacherToken, "/cash/mine", {});
+  assert.equal(mine.status, 200, JSON.stringify(mine.body));
+  assert.equal(mine.body.onHandCents, 7500);
+  assert.equal(mine.body.availableCents, 7500);
+  assert.equal(mine.body.items.length, 3);
+  assert.deepEqual(mine.body.receivers.map((row) => row.uid), [oleksiyUid]);
+  assert.equal((await financeRequest(otherToken, "/cash/mine", {})).body.onHandCents, 0);
+
+  // receivers are a setting: only the admin saves them (teacher 403), only active staff
+  const teacherSettings = await financeRequest(teacherToken, "/cash/settings", { save: { uids: [teacherUid] } });
+  assert.equal(teacherSettings.status, 403, JSON.stringify(teacherSettings.body));
+  const badSettings = await financeRequest(adminToken, "/cash/settings", { save: { uids: ["no-such-user"] } });
+  assert.equal(badSettings.status, 400, JSON.stringify(badSettings.body));
+  const saved = await financeRequest(adminToken, "/cash/settings", { save: { uids: [adminUid, oleksiyUid] } });
+  assert.equal(saved.status, 200, JSON.stringify(saved.body));
+  assert.deepEqual(saved.body.receivers.map((row) => row.uid), [adminUid, oleksiyUid]);
+  const settingsRead = await firestoreDocumentRequest(teacherToken, "GET", "cashSettings/receivers");
+  assert.equal(settingsRead.status, 403);
+  const settingsWrite = await firestoreDocumentRequest(adminToken, "PATCH", "cashSettings/receivers", { fields: { uids: { arrayValue: { values: [{ stringValue: teacherUid }] } } } });
+  assert.equal(settingsWrite.status, 403);
+
+  // a hand-over: only to a listed receiver; one entry first (25 €) to Oleksiy
+  const toStranger = await financeRequest(teacherToken, "/cash/handover/request", { toUid: otherUid, requestId: "emulator_box_handover_000" });
+  assert.equal(toStranger.status, 409, JSON.stringify(toStranger.body));
+  const first = await financeRequest(teacherToken, "/cash/handover/request", { toUid: oleksiyUid, itemIds: [receiptA], note: "esmaspäeval", requestId: "emulator_box_handover_001" });
+  assert.equal(first.status, 201, JSON.stringify(first.body));
+  assert.equal(first.body.entry.status, "pending");
+  assert.equal(first.body.entry.amountCents, 2500);
+  mine = (await financeRequest(teacherToken, "/cash/mine", {})).body;
+  assert.equal(mine.onHandCents, 7500);
+  assert.equal(mine.pendingOutCents, 2500);
+  assert.equal(mine.availableCents, 5000);
+  assert.equal(mine.handovers[0].status, "pending");
+
+  // the receipt in a pending hand-over: the teacher cannot undo it, the admin cannot void it before the hand-over
+  const undoPending = await financeRequest(teacherToken, "/cash/lesson/undo", lessonKey("a"));
+  assert.equal(undoPending.status, 409, JSON.stringify(undoPending.body));
+  const voidPending = await financeRequest(adminToken, "/cash/void", { entryId: receiptA, reason: "proov" });
+  assert.equal(voidPending.status, 409, JSON.stringify(voidPending.body));
+  // the other lessons can still be undone the same day
+  assert.equal((await financeRequest(teacherToken, "/cash/lesson/mine", {})).body.marks[lessonIds[1]].canUndo, true);
+  assert.equal((await financeRequest(teacherToken, "/cash/lesson/mine", {})).body.marks[lessonIds[0]].canUndo, false);
+
+  // only Oleksiy answers: the teacher, another teacher and Pavel (also an admin) get 403
+  for (const token of [teacherToken, otherToken, adminToken]) {
+    const wrong = await financeRequest(token, "/cash/handover/answer", { entryId: "emulator_box_handover_001", decision: "confirm" });
+    assert.equal(wrong.status, 403, JSON.stringify(wrong.body));
+  }
+  const oleksiyBox = (await financeRequest(oleksiyToken, "/cash/mine", {})).body;
+  assert.deepEqual(oleksiyBox.incoming.map((row) => row.id), ["emulator_box_handover_001"]);
+  assert.equal(oleksiyBox.isReceiver, true);
+  const confirmed = await financeRequest(oleksiyToken, "/cash/handover/answer", { entryId: "emulator_box_handover_001", decision: "confirm" });
+  assert.equal(confirmed.status, 200, JSON.stringify(confirmed.body));
+  assert.equal(confirmed.body.status, "active");
+  assert.equal((await financeRequest(oleksiyToken, "/cash/handover/answer", { entryId: "emulator_box_handover_001", decision: "confirm" })).body.idempotent, true);
+  assert.equal((await financeRequest(oleksiyToken, "/cash/handover/answer", { entryId: "emulator_box_handover_001", decision: "reject", note: "x" })).status, 409);
+  assert.ok((await db.collection("financialAudit").doc("cashbox_answer_emulator_box_handover_001").get()).exists);
+  mine = (await financeRequest(teacherToken, "/cash/mine", {})).body;
+  assert.equal(mine.onHandCents, 5000);
+  assert.equal((await financeRequest(oleksiyToken, "/cash/mine", {})).body.onHandCents, 2500);
+  // confirmed: still no undo for the teacher; the admin may correct
+  assert.equal((await financeRequest(teacherToken, "/cash/lesson/undo", lessonKey("a"))).status, 409);
+
+  // the rest (50 €) to Pavel: cannot be given twice while pending; „Ei saanud” gives it back to the teacher
+  const second = await financeRequest(teacherToken, "/cash/handover/request", { toUid: adminUid, requestId: "emulator_box_handover_002" });
+  assert.equal(second.status, 201, JSON.stringify(second.body));
+  assert.equal(second.body.entry.amountCents, 5000);
+  const twice = await financeRequest(teacherToken, "/cash/handover/request", { toUid: oleksiyUid, requestId: "emulator_box_handover_003" });
+  assert.equal(twice.status, 409, JSON.stringify(twice.body));
+  const noNote = await financeRequest(adminToken, "/cash/handover/answer", { entryId: "emulator_box_handover_002", decision: "reject" });
+  assert.equal(noNote.status, 400, JSON.stringify(noNote.body));
+  const refused = await financeRequest(adminToken, "/cash/handover/answer", { entryId: "emulator_box_handover_002", decision: "reject", note: "sain ainult 25 €" });
+  assert.equal(refused.body.status, "rejected");
+  mine = (await financeRequest(teacherToken, "/cash/mine", {})).body;
+  assert.equal(mine.availableCents, 5000);
+  assert.equal(mine.handovers.find((row) => row.id === "emulator_box_handover_002").rejectNote, "sain ainult 25 €");
+
+  // a new hand-over to the wrong person: the teacher takes it back while it waits; then hands it to Pavel, who confirms
+  const wrongOne = await financeRequest(teacherToken, "/cash/handover/request", { toUid: oleksiyUid, itemIds: [receiptB], requestId: "emulator_box_handover_004" });
+  assert.equal(wrongOne.status, 201, JSON.stringify(wrongOne.body));
+  assert.equal((await financeRequest(otherToken, "/cash/handover/cancel", { entryId: "emulator_box_handover_004" })).status, 403);
+  const cancelled = await financeRequest(teacherToken, "/cash/handover/cancel", { entryId: "emulator_box_handover_004" });
+  assert.equal(cancelled.status, 200, JSON.stringify(cancelled.body));
+  const toPavel = await financeRequest(teacherToken, "/cash/handover/request", { toUid: adminUid, requestId: "emulator_box_handover_005" });
+  assert.equal(toPavel.body.entry.amountCents, 5000);
+  assert.equal((await financeRequest(teacherToken, "/cash/handover/cancel", { entryId: "emulator_box_handover_001" })).status, 409);
+
+  // the receiver hands on: Oleksiy → Pavel, Pavel confirms
+  const onward = await financeRequest(oleksiyToken, "/cash/handover/request", { toUid: adminUid, requestId: "emulator_box_handover_006" });
+  assert.equal(onward.status, 201, JSON.stringify(onward.body));
+  assert.equal(onward.body.entry.amountCents, 2500);
+  assert.equal((await financeRequest(adminToken, "/cash/handover/answer", { entryId: "emulator_box_handover_006", decision: "confirm" })).status, 200);
+  assert.equal((await financeRequest(oleksiyToken, "/cash/mine", {})).body.onHandCents, 0);
+
+  // Kassa (admin): pending shows on the teacher's row; the admin's direct „Sain kätte” cannot take what waits for Pavel
+  let summary = (await financeRequest(adminToken, "/cash/summary", {})).body;
+  const row = summary.balances.find((item) => item.uid === teacherUid);
+  assert.equal(row.cents, 5000);
+  assert.equal(row.pendingOutCents, 5000);
+  assert.deepEqual(summary.receivers.map((item) => item.uid), [adminUid, oleksiyUid]);
+  const direct = await financeRequest(adminToken, "/cash/handover", { fromUid: teacherUid, toUid: adminUid, amount: 50, requestId: "emulator_box_direct_0001" });
+  assert.equal(direct.status, 409, JSON.stringify(direct.body));
+  assert.equal((await financeRequest(adminToken, "/cash/handover/answer", { entryId: "emulator_box_handover_005", decision: "confirm" })).status, 200);
+  summary = (await financeRequest(adminToken, "/cash/summary", {})).body;
+  assert.equal(summary.balances.find((item) => item.uid === teacherUid), undefined);
+  // a teacher who left still shows with their balance
+  await db.collection("cashLedger").doc("emulator_box_left_receipt").set({ type: "receipt", holderUid: otherUid, holderName: "Box Other", amountCents: 1000, receivedAt: lessonDay, status: "open", createdAt: new Date().toISOString() });
+  await db.collection("users").doc(otherUid).set({ disabled: true }, { merge: true });
+  summary = (await financeRequest(adminToken, "/cash/summary", {})).body;
+  assert.equal(summary.balances.find((item) => item.uid === otherUid).inactive, true);
+  // the accountant reads Kassa (read only) and cannot answer or save receivers
+  const financeSummary = await financeRequest(financeToken, "/cash/summary", {});
+  assert.equal(financeSummary.status, 200, JSON.stringify(financeSummary.body));
+  assert.equal((await financeRequest(financeToken, "/cash/settings", {})).status, 403);
+
+  // rules: a teacher reads their own entries by query, never another person's, never the whole ledger, never writes
+  const ownQuery = await firestoreFieldQueryRequest(teacherToken, "cashLedger", "holderUid", "EQUAL", { stringValue: teacherUid });
+  assert.equal(ownQuery.status, 200, JSON.stringify(ownQuery.body));
+  assert.equal(ownQuery.body.filter((item) => item.document).length, 3);
+  const ownHandovers = await firestoreFieldQueryRequest(teacherToken, "cashLedger", "fromUid", "EQUAL", { stringValue: teacherUid });
+  assert.equal(ownHandovers.status, 200, JSON.stringify(ownHandovers.body));
+  const foreignQuery = await firestoreFieldQueryRequest(teacherToken, "cashLedger", "holderUid", "EQUAL", { stringValue: oleksiyUid });
+  assert.equal(foreignQuery.status, 403, JSON.stringify(foreignQuery.body));
+  const wholeLedger = await firestoreQueryRequest(teacherToken, "cashLedger");
+  assert.equal(wholeLedger.status, 403, JSON.stringify(wholeLedger.body));
+  const confirmByWrite = await firestoreDocumentRequest(oleksiyToken, "PATCH", "cashLedger/emulator_box_handover_004?updateMask.fieldPaths=status", { fields: { status: { stringValue: "active" } } });
+  assert.equal(confirmByWrite.status, 403);
+  const forgeHandover = await firestoreDocumentRequest(teacherToken, "PATCH", "cashLedger/emulator_box_forged", { fields: { type: { stringValue: "handover" }, fromUid: { stringValue: teacherUid }, toUid: { stringValue: adminUid }, status: { stringValue: "active" } } });
+  assert.equal(forgeHandover.status, 403);
+  // every step is audited
+  for (const id of ["cashbox_emulator_box_handover_001", "cashbox_answer_emulator_box_handover_002", "cashbox_void_emulator_box_handover_004"]) {
+    assert.ok((await db.collection("financialAudit").doc(id).get()).exists, id);
   }
 });

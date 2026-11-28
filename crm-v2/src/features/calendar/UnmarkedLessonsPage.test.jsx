@@ -44,9 +44,19 @@ describe('UnmarkedLessonsPage (phone-first, owner 2026-11-09)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Toimus: Ott' }));
     await waitFor(() => expect(document.querySelector('.qm-toast')?.textContent).toMatch(/Ott .*: Toimus/));
     await act(async () => {});
-    await act(async () => { vi.advanceTimersByTime(5100); });
+    await act(async () => { vi.advanceTimersByTime(8100); }); // the Toimus toast with „Maksis sularahas” stays 8 s (owner 2026-11-11)
     expect(document.querySelector('.qm-toast')).toBeNull();
     vi.useRealTimers();
+  });
+
+  it('a lesson someone else had marked already: no „Võta tagasi” that would remove their mark (Fable T6)', async () => {
+    const repository = repo({ mark: vi.fn(async (item) => ({ id: `rec-${item.id}`, accountingSource: 'crm_v2', alreadyMarked: true })) });
+    renderPage(repository);
+    fireEvent.click(await screen.findByRole('button', { name: 'Toimus: Mia' }));
+    await waitFor(() => expect(repository.mark).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByText(/^10:00 · Mia$/)).not.toBeInTheDocument());
+    expect(document.querySelector('.qm-toast')).toBeNull();
+    expect(repository.unmark).not.toHaveBeenCalled();
   });
 
   it('„Puudus ▾” opens the two absences; the billable one is never the default', async () => {
@@ -182,5 +192,50 @@ describe('UnmarkedLessonsPage (phone-first, owner 2026-11-09)', () => {
     await waitFor(() => expect(screen.queryByText(/Ott/)).not.toBeInTheDocument());
     expect(filter).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByText('Otsin märkimata tunde…')).not.toBeInTheDocument();
+  });
+
+  it('„Maksab sularahas” card (owner 2026-11-11): one tap marks the lesson held and records the cash; undo reverts both', async () => {
+    const repository = repo();
+    const cashApi = {
+      lessonCashMine: vi.fn().mockResolvedValue({ marks: {}, payers: { s1: { all: true, subjects: [], mainSubject: 'Eesti keel', main: { unitCents: 2500, minutes: 60 }, prices: {} } } }),
+      recordLessonCash: vi.fn().mockResolvedValue({ entry: { id: 'lessoncash_c', amountCents: 2500, status: 'open' } }),
+      undoLessonCash: vi.fn().mockResolvedValue({}),
+    };
+    const auth = { user: { uid: 't1', displayName: 'Anna', roles: ['teacher'] }, signOut: vi.fn() };
+    render(<AuthContext.Provider value={auth}><MemoryRouter><UnmarkedLessonsPage repository={repository} cashApi={cashApi} today="2026-11-05" /></MemoryRouter></AuthContext.Provider>);
+    // no separate cash buttons any more
+    await screen.findByText(/Ott/);
+    expect(screen.queryByRole('button', { name: /^Makstud sularahas/ })).not.toBeInTheDocument();
+    const button = await screen.findByRole('button', { name: 'Toimus · makstud sularahas 25 €: Ott' });
+    fireEvent.click(button);
+    await waitFor(() => expect(cashApi.recordLessonCash).toHaveBeenCalledWith(items[0]));
+    expect(repository.mark).toHaveBeenCalledWith(items[0], expect.objectContaining({ uid: 't1' }), 'Toimunud');
+    expect((await screen.findAllByText(/Ott .*: Toimus · makstud sularahas 25 €/)).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /Võta tagasi/ }));
+    await waitFor(() => expect(repository.unmark).toHaveBeenCalled());
+    expect(cashApi.undoLessonCash).toHaveBeenCalledWith(items[0]);
+    expect(cashApi.undoLessonCash.mock.invocationCallOrder[0]).toBeLessThan(repository.unmark.mock.invocationCallOrder[0]);
+  });
+
+  it('other cards: plain „Toimus ✓”, then the undo strip offers „Maksis sularahas” (same server call)', async () => {
+    const repository = repo();
+    const cashApi = {
+      lessonCashMine: vi.fn().mockResolvedValue({ marks: {}, payers: {} }),
+      recordLessonCash: vi.fn().mockResolvedValue({ entry: { id: 'lessoncash_c', amountCents: 2500, status: 'open' } }),
+    };
+    const auth = { user: { uid: 't1', displayName: 'Anna', roles: ['teacher'] }, signOut: vi.fn() };
+    render(<AuthContext.Provider value={auth}><MemoryRouter><UnmarkedLessonsPage repository={repository} cashApi={cashApi} today="2026-11-05" /></MemoryRouter></AuthContext.Provider>);
+    fireEvent.click(await screen.findByRole('button', { name: 'Toimus: Ott' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Maksis sularahas/ }));
+    await waitFor(() => expect(cashApi.recordLessonCash).toHaveBeenCalledWith(items[0]));
+    expect(await screen.findByText(/Toimus · makstud sularahas 25 €/)).toBeInTheDocument();
+  });
+
+  it('another teacher’s lesson: no cash in the tap or the strip', async () => {
+    const cashApi = { lessonCashMine: vi.fn().mockResolvedValue({ marks: {}, payers: { s1: { all: true, subjects: [], main: { unitCents: 2500, minutes: 60 }, prices: {} } } }) };
+    const auth = { user: { uid: 't9', displayName: 'Muu', roles: ['teacher'] }, signOut: vi.fn() };
+    render(<AuthContext.Provider value={auth}><MemoryRouter><UnmarkedLessonsPage repository={repo()} cashApi={cashApi} today="2026-11-05" /></MemoryRouter></AuthContext.Provider>);
+    await screen.findByText(/Ott/);
+    expect(screen.queryByRole('button', { name: /sularahas/ })).not.toBeInTheDocument();
   });
 });

@@ -1,4 +1,4 @@
-import { publishedWorksheetDoc } from '../library/libraryModel.js';
+import { lessonPhaseLabel, publishedWorksheetDoc } from '../library/libraryModel.js';
 import { displayDate } from '../finance/finance.js';
 
 // What a teacher can put on the lesson board as a clickable worksheet: the student's own open worksheets (homework
@@ -49,14 +49,16 @@ export function curriculumSheetChoices(lessons = []) {
     if (!lesson || lesson.__placeholder) continue;
     const module = lesson.roadmapModuleTitle || '';
     const number = Number(lesson.roadmapLessonNumber) || Number(lesson.order) || 0;
-    const base = { level: lesson.level || '', module, lessonId: lesson.id, lessonTitle: lesson.title || '', number, subject: lesson.subject || '', topic: lesson.topic || '', about: norm(aboutText(lesson)), hint: lessonHint(lesson) };
+    const base = { level: lesson.level || '', module, lessonId: lesson.id, ...(lesson.phaseLabels && Object.values(lesson.phaseLabels).some((v) => typeof v === 'string' && v.trim()) ? { versions: true } : {}), lessonTitle: lesson.title || '', number, subject: lesson.subject || '', topic: lesson.topic || '', about: norm(aboutText(lesson)), hint: lessonHint(lesson) };
     let hasPhase = false;
     for (const phase of PHASES) {
       const summary = lesson.worksheetPhases?.[phase.id];
       if (!(Number(summary?.publishedVersion) > 0)) continue;
       hasPhase = true;
-      const title = summary.title || `${lesson.title} — ${phase.label}`;
-      choices.push({ ...base, key: `phase:${lesson.id}:${phase.id}`, kind: 'phase', phase: phase.id, phaseLabel: phase.label, title, detail: `${number ? `${number}. ` : ''}${lesson.title} · ${phase.label}`, search: norm(`${title} ${lesson.title} ${module} ${lesson.level} ${phase.label}`) });
+      // a course may name its sheets (phaseLabels: „Täiskasvanu” / „Laps”)
+      const label = lessonPhaseLabel(lesson, phase.id, phase.label);
+      const title = summary.title || `${lesson.title} — ${label}`;
+      choices.push({ ...base, key: `phase:${lesson.id}:${phase.id}`, kind: 'phase', phase: phase.id, phaseLabel: label, title, detail: `${number ? `${number}. ` : ''}${lesson.title} · ${label}`, search: norm(`${title} ${lesson.title} ${module} ${lesson.level} ${label}`) });
     }
     const legacy = publishedWorksheetDoc(lesson);
     if (!hasPhase && legacy?.blocks?.length) {
@@ -143,6 +145,23 @@ export function nextLessonSuggestion({ curriculum = [], lessonRecords = [], assi
     // lessons) must not move the course forward (owner 2026-10-12: „5. Kontroll 1” suggested after lesson 1)
     ...assignments.filter((item) => item.liveRoomKey && index.has(item.lessonId)).map((item) => ({ id: item.lessonId, at: time(item.completedAt || item.assignedAt) })),
   ].sort((a, b) => b.at - a.at || index.get(b.id) - index.get(a.id));
+  // the sheets of a lesson often share a title, so a sheet on the board is known by its phase
+  const onBoardOf = (lessonId) => {
+    const placed = assignments.filter((item) => roomKey && item.liveRoomKey === roomKey && item.lessonId === lessonId);
+    return (choice) => placed.some((item) => (item.phase && choice.phase ? item.phase === choice.phase : item.title === choice.title));
+  };
+  // a lesson begun on this board stays the suggestion until all its sheets are there (owner 2026-11-20: after Avasta the
+  // card offered the next lesson and Harjuta / Kasuta of the same lesson had to be searched for)
+  const current = roomKey ? assignments.filter((item) => item.liveRoomKey === roomKey && index.has(item.lessonId))
+    .sort((a, b) => time(b.assignedAt) - time(a.assignedAt))[0] : null;
+  // a lesson whose sheets are versions of one lesson (phaseLabels: „Täiskasvanu” / „Laps”) is done with one of them
+  const versionsOf = (lessonId) => curriculum.some((choice) => choice.lessonId === lessonId && choice.versions);
+  if (current && !versionsOf(current.lessonId)) {
+    const onBoard = onBoardOf(current.lessonId);
+    const left = curriculum.filter((choice) => choice.lessonId === current.lessonId && !onBoard(choice));
+    const lesson = order[index.get(current.lessonId)];
+    if (left.length) return { lessonId: lesson.lessonId, lessonTitle: lesson.lessonTitle, level: lesson.level, module: lesson.module, number: lesson.number, choices: left, continuing: true };
+  }
   let next = null;
   if (seen.length) {
     const last = order[index.get(seen[0].id)];
@@ -153,11 +172,10 @@ export function nextLessonSuggestion({ curriculum = [], lessonRecords = [], assi
     next = order.find((choice) => !level || choice.level === level) || null;
   }
   if (!next) return null;
-  // the sheets of a lesson often share a title, so a sheet on the board is known by its phase
-  const placed = assignments.filter((item) => roomKey && item.liveRoomKey === roomKey && item.lessonId === next.lessonId);
-  const onBoard = (choice) => placed.some((item) => (item.phase && choice.phase ? item.phase === choice.phase : item.title === choice.title));
+  const onBoard = onBoardOf(next.lessonId);
   return {
     lessonId: next.lessonId, lessonTitle: next.lessonTitle, level: next.level, module: next.module, number: next.number,
     choices: curriculum.filter((choice) => choice.lessonId === next.lessonId && !onBoard(choice)),
+    ...(versionsOf(next.lessonId) ? { versions: true } : {}),
   };
 }

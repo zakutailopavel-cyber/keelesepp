@@ -2,7 +2,7 @@ import { BarChart3, BookCopy, BookOpen, ChevronDown, ClipboardCheck, ClipboardLi
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext.jsx';
-import { Badge, Button, Card, EmptyState, ErrorState, Input, LoadingState, Modal, PageHeader, Select } from '../../components/ui/index.js';
+import { Badge, Button, Card, EmptyState, ErrorState, Input, LoadingState, Modal, PageHeader, PageSkeleton, Select } from '../../components/ui/index.js';
 import { askConfirm } from '../../components/ui/ConfirmHost.jsx';
 import { useAsyncData } from '../../hooks/useAsyncData.js';
 import { curriculumInstallerService } from '../../services/firebase/curriculumInstaller.js';
@@ -11,6 +11,8 @@ import { lessonWorksheetsService } from '../../services/firebase/lessonWorksheet
 import { libraryService } from '../../services/firebase/library.js';
 import { studentsService } from '../../services/firebase/students.js';
 import { lessonSheetChoices } from '../../services/firebase/library.js';
+import RepeatAssignmentChoice from '../homework/RepeatAssignmentChoice.jsx';
+import { REPEAT_CHOICE } from '../homework/assignmentRepeats.js';
 import { studentAccess } from '../../services/firebase/students.js';
 import { ROLES } from '../../utils/roles.js';
 import { A2_LESSON_COUNT, a2InstalledCount } from '../curriculum/a2Curriculum.js';
@@ -20,17 +22,20 @@ import {
   LIBRARY_TYPES,
   matchesPhaseFilter,
   modulePhaseProgress,
+  lessonPhaseLabel,
   PHASE_FILTERS,
   levelFacets,
   moduleFacets,
   searchLibrary,
+  moduleChange,
   sectionsByModule,
+  sectionsByRecentModule,
   sortLibrary,
   typeFacets,
   subjectFacets,
   subjectOfLevel,
 } from './libraryModel.js';
-import { publishedPhaseDoc } from '../worksheet-studio/bookProgram.js';
+import { pendingTextbookChanges, publishedPhaseDoc } from '../worksheet-studio/bookProgram.js';
 import MaterialPreview from './MaterialPreview.jsx';
 import { grammarTopics } from './grammarIndex.js';
 import MaterialEditor from './MaterialEditor.jsx';
@@ -73,7 +78,7 @@ const SHEET_LABEL = { discover: 'Avasta', practice: 'Harjuta', transfer: 'Kasuta
 // one published sheet of a lesson (Avasta / Harjuta / Kasuta) as an assignable worksheet: the student gets the sheet,
 // not the teacher's lesson plan
 export function phaseSheetItem(item, sheetId, doc) {
-  const label = SHEET_LABEL[sheetId] || sheetId;
+  const label = lessonPhaseLabel(item.source, sheetId, SHEET_LABEL[sheetId]);
   return {
     // the sheet's own level (a2b1 control lessons are A2 sheets in the B1 course)
     ...item, type: 'worksheet', phase: sheetId, title: `${item.title} · ${label}`, level: doc.meta?.level || item.level,
@@ -102,6 +107,9 @@ function AssignmentModal({ item, user, repository, studentRepository, groupRepos
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  // a lesson sheet some chosen students still have open (assignmentRepeats.js): the teacher answers before anything is written
+  const [repeat, setRepeat] = useState(null);
+  const [repeatBusy, setRepeatBusy] = useState('');
   const unpublished = isUnpublishedWorksheet(item.source);
   // a course lesson: the student gets its published Avasta / Harjuta / Kasuta sheets, the teacher picks which
   const sheetChoices = lessonSheetChoices(item);
@@ -135,18 +143,22 @@ function AssignmentModal({ item, user, repository, studentRepository, groupRepos
       setSelectedIds((group.students || []).filter((studentId) => visibleStudentIds.has(studentId)));
     }
   };
-  const assign = async () => {
+  const assign = async (repeats = REPEAT_CHOICE.ASK) => {
     if (!selectedIds.length) return;
     setSaving(true);
     setError('');
+    if (repeats !== REPEAT_CHOICE.ASK) setRepeatBusy(repeats);
     try {
       const selectedStudents = students.filter((student) => selectedIds.includes(student.id));
-      const result = await repository.assign({ item, students: selectedStudents, dueDate, note: note.trim(), user, ...(sheetChoices.length ? { sheets } : {}) });
+      const result = await repository.assign({ item, students: selectedStudents, dueDate, note: note.trim(), user, repeats, ...(sheetChoices.length ? { sheets } : {}) });
+      setRepeat(null);
       onAssigned(result);
     } catch (assignmentError) {
-      setError(assignmentError.message || 'Materjali määramine ebaõnnestus.');
+      if (assignmentError?.code === 'assignment/repeat') setRepeat(assignmentError);
+      else setError(assignmentError.message || 'Materjali määramine ebaõnnestus.');
     } finally {
       setSaving(false);
+      setRepeatBusy('');
     }
   };
 
@@ -155,13 +167,15 @@ function AssignmentModal({ item, user, repository, studentRepository, groupRepos
       open
       title={`Määra: ${item.title}`}
       onClose={onClose}
-      footer={<><Button variant="secondary" disabled={saving} onClick={onClose}>Tühista</Button>{unpublished ? <Link className="button button--primary" to={`/library/worksheets/${item.sourceId}`}>Ava konstruktoris ja avalda</Link> : <Button loading={saving} disabled={!selectedIds.length || lessonWithoutSheets || (sheetChoices.length > 0 && !sheets.length)} onClick={assign}>Määra {selectedIds.length || ''} õpilasele</Button>}</>}
+      footer={<><Button variant="secondary" disabled={saving} onClick={onClose}>Tühista</Button>{unpublished ? <Link className="button button--primary" to={`/library/worksheets/${item.sourceId}`}>Ava konstruktoris ja avalda</Link> : <Button loading={saving} disabled={!selectedIds.length || lessonWithoutSheets || (sheetChoices.length > 0 && !sheets.length) || Boolean(repeat)} onClick={() => assign()}>Määra {selectedIds.length || ''} õpilasele</Button>}</>}
     >
       <div className="assignment-form">
         <p className="form-hint">{item.type === 'worksheet' || sheetChoices.length ? 'Tööleht ilmub õpilase kabinetti ja tulemus salvestatakse õpetajale.' : 'Materjal lisatakse õpilase kodutööde hulka.'}</p>
         {sheetChoices.length ? <fieldset className="assignment-sheets"><legend>Töölehed</legend>{sheetChoices.map((choice) => <label key={choice.id}><input type="checkbox" checked={sheets.includes(choice.id)} onChange={() => toggleSheet(choice.id)} /> {choice.label}</label>)}<small>Iga valitud leht on õpilasel eraldi töö.</small></fieldset> : null}
         {lessonWithoutSheets ? <p role="status">Sellel tunnil pole veel avaldatud töölehti (Avasta, Harjuta, Kasuta). Avalda leht enne õpilasele määramist.</p> : null}
         {error ? <div className="action-error" role="alert">{error}</div> : null}
+        {repeat ? <RepeatAssignmentChoice message={repeat.message} repeats={repeat.repeats} busy={repeatBusy}
+          onContinue={() => assign(REPEAT_CHOICE.CONTINUE)} onNew={() => assign(REPEAT_CHOICE.NEW)} onCancel={() => setRepeat(null)} /> : null}
         {unpublished ? <p role="status">See tööleht on mustand ja sellel pole avaldatud versiooni. Avalda see konstruktoris enne õpilasele määramist.</p> : null}
         {state.loading ? <LoadingState label="Laen õpilasi…" /> : state.error ? <ErrorState message={state.error.message} onRetry={state.reload} /> : (
           <>
@@ -189,6 +203,16 @@ function AssignmentModal({ item, user, repository, studentRepository, groupRepos
   );
 }
 
+// „Muudetud 19.11.2026” on the module row; the tooltip names the lessons changed that day
+function ModuleChanged({ results }) {
+  const change = moduleChange(results);
+  if (!change.day) return null;
+  const shown = change.lessons.slice(0, 12);
+  const more = change.lessons.length - shown.length;
+  const title = `${shortDate(change.day)} muudeti: ${shown.join('; ')}${more > 0 ? ` ja veel ${more}` : ''}`;
+  return <time className="lib2-module-changed" dateTime={change.at} title={title}>Muudetud {shortDate(change.day)}</time>;
+}
+
 export default function LibraryPage({ repository = defaultRepository, studentRepository = defaultStudentRepository, groupRepository = defaultGroupRepository, curriculumInstaller = defaultCurriculumInstaller, worksheetRepository = lessonWorksheetsService }) {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -209,7 +233,7 @@ export default function LibraryPage({ repository = defaultRepository, studentRep
   const [limit, setLimit] = useState(PAGE);
   const [favorites, setFavorites] = useState(() => loadFavorites(user?.uid));
   const searchRef = useRef(null);
-  const state = useAsyncData(() => repository.list(), [repository]);
+  const state = useAsyncData(() => repository.list(), [repository], { cacheKey: `library:${user?.uid || ''}` });
   const a2Count = a2InstalledCount(state.data?.curriculumLessons || []);
   const a2Complete = a2Count >= A2_LESSON_COUNT;
 
@@ -293,7 +317,8 @@ export default function LibraryPage({ repository = defaultRepository, studentRep
     return new Map([...byModule].map(([key, list]) => [key, modulePhaseProgress(list)]));
   }, [results]);
 
-  if (state.loading) return <LoadingState label="Laen õppevara…" />;
+  // only the first load shows placeholders; a later reload keeps the page (and the place in the list) on screen
+  if (state.loading && !state.data) return <PageSkeleton label="Laen õppevara…" kpis={0} />;
   if (state.error) return <ErrorState message={state.error.message} onRetry={state.reload} />;
 
   const installA2Curriculum = async () => {
@@ -312,6 +337,7 @@ export default function LibraryPage({ repository = defaultRepository, studentRep
 
   // admin: write the lesson plan into every installed curriculum lesson that does not have one yet
   const isAdmin = user.roles.includes(ROLES.ADMIN);
+  const textbookWaiting = isAdmin ? pendingTextbookChanges(state.data?.curriculumLessons || []).length : 0;
   const plansMissing = (state.data?.curriculumLessons || []).filter((lesson) => /^(a2|a2b1|b1b2)-\d{3}$|^est-c1-\d{3}$/.test(String(lesson.id || '')) && lesson.descriptionSource !== 'lesson-plan-v1').length;
   const refreshLessonPlans = async () => {
     setRefreshingPlans(true);
@@ -388,7 +414,7 @@ export default function LibraryPage({ repository = defaultRepository, studentRep
     : `/library/worksheets/${encodeURIComponent(item.sourceId)}`);
   const openPhase = (item, phaseId) => navigate(`/library/lessons/${encodeURIComponent(item.sourceId)}/worksheets/${phaseId}`);
   const shown = results.slice(0, limit);
-  const sections = sort === 'toc' ? sectionsByModule(shown) : [{ key: 'all', label: '', results: shown }];
+  const sections = sort === 'toc' ? sectionsByModule(shown) : sort === 'recent' ? sectionsByRecentModule(shown) : [{ key: 'all', label: '', results: shown }];
   const filtersOn = Boolean(q || module || module || type || onlyFav || onlyMine || phaseFilter);
   // „Grammatika” first in a level (owner 2026-10-21): the level's grammar topics with their lessons and Õpik sheets
   const grammar = level && !q && !module && !onlyFav && !onlyMine && !phaseFilter ? grammarTopics(level, items) : [];
@@ -423,7 +449,8 @@ export default function LibraryPage({ repository = defaultRepository, studentRep
         eyebrow="Õppetöö"
         title="Õppevara"
         actions={<>
-          <Button variant="secondary" onClick={() => navigate('/library/worksheets/book')}><BookCopy size={17} /> Õpik</Button>
+          {/* admin: the Õpik pages teachers changed wait for „Avalda” (owner 2026-11-11) — the list is in the book */}
+          <Button variant="secondary" onClick={() => navigate('/library/worksheets/book')} title={isAdmin && textbookWaiting ? `${textbookWaiting} õpiku muudatust ootab avaldamist` : undefined}><BookCopy size={17} /> Õpik{isAdmin && textbookWaiting ? <span className="badge badge--danger" aria-label={`${textbookWaiting} ootab avaldamist`}>{textbookWaiting}</span> : null}</Button>
           <Button variant="secondary" onClick={() => navigate('/library/raamatukogu')}><Library size={17} /> Raamatukogu</Button>
           <details className="lib2-menu">
             <summary className="button button--primary"><Plus size={17} /> Loo uus <ChevronDown size={15} /></summary>
@@ -541,7 +568,7 @@ export default function LibraryPage({ repository = defaultRepository, studentRep
           ) : null}
           {results.length ? sections.map((section) => (
             <div className="lib2-section" key={section.key}>
-              {section.label ? <h3>{section.level ? <span>{section.level}</span> : null}{section.label}<small>{section.results.length}</small>{moduleProgress.get(section.key) ? <em className="lib2-module-progress">{moduleProgress.get(section.key)}</em> : null}{isAdmin && moduleProgress.get(section.key) ? <button type="button" className="lib2-module-drafts" disabled={Boolean(moduleDrafts.key)} onClick={() => prepareModuleSheets(section)} title="Loob puuduvad lehed, lisab tunni pildid ja avaldab kvaliteedikontrolli läbinud lehed">{moduleDrafts.key === section.key ? moduleDrafts.text || 'Töötan…' : 'Valmista moodul ette'}</button> : null}</h3> : null}
+              {section.label ? <h3>{section.level ? <span>{section.level}</span> : null}{section.label}<small>{section.results.length}</small>{moduleProgress.get(section.key) ? <em className="lib2-module-progress">{moduleProgress.get(section.key)}</em> : null}<ModuleChanged results={section.results} />{isAdmin && moduleProgress.get(section.key) ? <button type="button" className="lib2-module-drafts" disabled={Boolean(moduleDrafts.key)} onClick={() => prepareModuleSheets(section)} title="Loob puuduvad lehed, lisab tunni pildid ja avaldab kvaliteedikontrolli läbinud lehed">{moduleDrafts.key === section.key ? moduleDrafts.text || 'Töötan…' : 'Valmista moodul ette'}</button> : null}</h3> : null}
               <ul className="lib2-list">{section.results.map(row)}</ul>
             </div>
           )) : <Card><EmptyState title="Midagi ei leitud" description={onlyFav ? 'Lemmikuid pole veel — märgi materjal tärniga.' : 'Proovi teist sõna või tühjenda filtrid.'} /></Card>}
@@ -563,7 +590,9 @@ export default function LibraryPage({ repository = defaultRepository, studentRep
       {assigning ? <AssignmentModal item={assigning} user={user} repository={repository} studentRepository={studentRepository} groupRepository={groupRepository} onClose={() => setAssigning(null)} onAssigned={(result) => {
         const live = assigning.source?.worksheetDoc?.blocks?.length || result.sheets?.length ? (result.assignments || []).slice(0, 6) : [];
         setAssigning(null);
-        setSuccess(<>„{assigning.title}”{result.sheets?.length ? ` (${result.sheets.join(', ')})` : ''} määrati {result.count} õpilasele.{live.length ? <span className="assign-live-links"> Jälgi tunnis otse: {live.map((a) => <Link key={a.id} to={`/library/worksheets/live/${a.id}`}>{a.studentName || 'õpilane'}</Link>)}</span> : null}</>);
+        // „Jätka olemasolevat”: no new sheet for those students, they go on with the open one
+        const given = result.continued ? `: uusi töid ${result.created || 0}, olemasolevat jätkatakse ${result.continued}` : ` määrati ${result.count} õpilasele`;
+        setSuccess(<>„{assigning.title}”{result.sheets?.length ? ` (${result.sheets.join(', ')})` : ''}{given}.{live.length ? <span className="assign-live-links"> Jälgi tunnis otse: {live.map((a) => <Link key={a.id} to={`/library/worksheets/live/${a.id}`}>{a.studentName || 'õpilane'}</Link>)}</span> : null}</>);
       }} /> : null}
     </div>
   );

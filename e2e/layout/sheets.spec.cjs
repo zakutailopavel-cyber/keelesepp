@@ -57,7 +57,7 @@ test.describe('phone 375, everything else', () => {
     expect(breaks(await page.evaluate(`(${measureInPage.toString()})()`)).filter((line) => !/targets under/.test(line))).toEqual([]);
   });
   // A2, B1 with an exam-format listening, B2, a module exam, the old template v3 copy, a teacher's own sheet, a converted v1 sheet
-  for (const set of ['course:a2-013:practice', 'course:a2b1-011:discover', 'course:a2b1-015:practice', 'course:b1b2-001:transfer', 'course:b1b2-005:practice', 'course:b1b2-001:practice:v3', 'personal', 'legacy-converted']) {
+  for (const set of ['course:a2-013:practice', 'course:a2b1-011:discover', 'course:a2b1-015:discover', 'course:b1b2-001:transfer', 'course:b1b2-005:discover', 'course:b1b2-001:practice:v3', 'personal', 'legacy-converted']) {
     test(set, async ({ page }) => {
       await open(page, `set=${encodeURIComponent(set)}`);
       expect(breaks(await page.evaluate(`(${measureInPage.toString()})()`))).toEqual([]);
@@ -193,5 +193,131 @@ test.describe('filling in on a phone', () => {
     const answers = await page.evaluate(() => globalThis.__lab.log.drafts.at(-1).answers);
     const ink = Object.entries(answers).find(([key]) => key.includes('ink0'))[1];
     expect(Number(ink.split(' ')[0].split(',')[0])).toBeGreaterThan(360);
+  });
+});
+
+// the 9th-grade e-exam's interactions (docs/E_EXAM_ENGINE.md): they fit a phone, a chip goes into a gap by tapping (phone)
+// and by dragging (mouse), and a part whose time is over is locked and handed in by itself
+test.describe('e-exam sheets', () => {
+  for (const set of ['eexam-w', 'eexam-l', 'eexam-r']) {
+    test(`${set} fits a phone`, async ({ browser }) => {
+      const context = await browser.newContext(phone(375));
+      const page = await context.newPage();
+      await open(page, `set=${set}`);
+      expect(breaks(await page.evaluate(`(${measureInPage.toString()})()`))).toEqual([]);
+      await context.close();
+    });
+  }
+  test('every statement, speaker row, chat turn and chip can be scrolled to, clear of the sticky bars (phone)', async ({ browser }) => {
+    const context = await browser.newContext(phone(375));
+    const page = await context.newPage();
+    for (const [set, id, sel] of [['eexam-l', 'ee_l_11', '.ws-speakers-claims tr, .ws-speaker'], ['eexam-r', 'ee_r_21', '.ws-chat-turn:visible, .ws-dropchip:visible']]) {
+      await open(page, `set=${set}`);
+      const items = page.locator(`.ws-page [data-block="${id}"]`).locator(sel);
+      const covered = [];
+      for (let i = 0; i < await items.count(); i += 1) {
+        const free = await items.nth(i).evaluate(async (el) => {
+          el.scrollIntoView({ block: 'nearest' });
+          await new Promise((r) => { setTimeout(r, 60); });
+          const box = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(box.left + box.width / 2, box.top + Math.min(box.height / 2, 12));
+          return Boolean(hit && el.contains(hit));
+        });
+        if (!free) covered.push(i);
+      }
+      expect(await items.count()).toBeGreaterThan(10);
+      expect(covered).toEqual([]);
+    }
+    await context.close();
+  });
+  test('tap a chip, then a gap (phone)', async ({ browser }) => {
+    const context = await browser.newContext(phone(375));
+    const page = await context.newPage();
+    await open(page, 'set=eexam-r');
+    const card = page.locator('.ws-page [data-block="ee_r_22"]');
+    await expect(card.locator('[data-drop-gap="0"]')).toBeDisabled();
+    await card.locator('button.ws-dropchip', { hasText: 'kõrval' }).tap();
+    await card.locator('[data-drop-gap="3"]').tap();
+    await expect(card.locator('[data-drop-gap="3"]')).toContainText('kõrval');
+    await expect(card.locator('button.ws-dropchip', { hasText: 'kõrval' })).toBeHidden();
+    await card.locator('[data-drop-gap="3"]').tap();
+    await expect(card.locator('button.ws-dropchip', { hasText: 'kõrval' })).toBeVisible();
+    await context.close();
+  });
+  test('drag a reply into the conversation (mouse)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, 'set=eexam-r');
+    const card = page.locator('.ws-page [data-block="ee_r_21"]');
+    const chip = card.locator('button.ws-dropchip', { hasText: 'Hea mõte' });
+    await chip.scrollIntoViewIfNeeded();
+    const from = await chip.boundingBox();
+    const to = await card.locator('[data-drop-gap="1"]').boundingBox();
+    await page.mouse.move(from.x + 10, from.y + 8);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 40, from.y + 30, { steps: 4 });
+    await page.mouse.move(to.x + 20, to.y + to.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await expect(card.locator('[data-drop-gap="1"]')).toContainText('Hea mõte');
+    await page.waitForTimeout(900);
+    const answers = await page.evaluate(() => globalThis.__lab.log.drafts.at(-1).answers);
+    expect(answers['ee_r_21:1']).toBe(1);
+    expect(Number(answers['ee_r_part:$startedAt'])).toBeGreaterThan(0);
+  });
+  test('on a desktop an exam sheet is one continuous page; the chart stands right above its task (mock 1)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open(page, 'set=course:a2b1-ee1-w:discover');
+    expect(await page.locator('.ws-page').count()).toBe(1);
+    expect(await page.locator('.ws-page .ws-ftr').count()).toBe(1);
+    const gap = await page.evaluate(() => {
+      const chart = document.querySelector('.ws-page [data-block="ee1_w_chart"]').getBoundingClientRect();
+      const task = document.querySelector('.ws-page [data-block="ee1_w_2"]').getBoundingClientRect();
+      return task.top - chart.bottom;
+    });
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThan(60);
+    // printing still gives A4 pages
+    await page.emulateMedia({ media: 'print' });
+    await page.evaluate(() => globalThis.dispatchEvent(new Event('beforeprint')));
+    await expect.poll(() => page.locator('.ws-page').count()).toBeGreaterThan(1);
+  });
+  test('the oral part (mock 1) is one continuous page too; the learner cannot give rubric points', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open(page, 'set=course:a2b1-ee1-s:discover');
+    expect(await page.locator('.ws-page').count()).toBe(1);
+    const rubric = page.locator('.ws-page [data-block="ee1_s_rubric"]');
+    expect(await rubric.locator('.ws-pt').count()).toBe(22);
+    expect(await rubric.locator('button').count()).toBe(0);
+    await expect(rubric.locator('.ws-examrubric-total')).toContainText('vähemalt 12 (60 %)');
+  });
+  test('1.3: every clip has its own player (mock 1)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open(page, 'set=course:a2b1-ee1-l:discover');
+    const clips = page.locator('.ws-page [data-block="ee1_l_13"] .ws-clip');
+    expect(await clips.count()).toBe(8);
+    for (let i = 0; i < 8; i += 1) expect(await clips.nth(i).locator('.ws-clip-sit button, .ws-clip-sit audio').count(), `clip ${i}`).toBeGreaterThan(0);
+    const srcs = await page.evaluate(() => [...document.querySelectorAll('.ws-page [data-block="ee1_l_13"] .ws-clip audio')].map((a) => a.getAttribute('src')));
+    expect(srcs.filter((s) => /ee1_l_13_\d\.mp3$/.test(s || '')).length).toBe(8);
+  });
+  test('2.5: numbered sentence beginnings, an ending tapped into the gap (mock 1, phone)', async ({ browser }) => {
+    const context = await browser.newContext(phone(375));
+    const page = await context.newPage();
+    await open(page, 'set=course:a2b1-ee1-r:discover');
+    const card = page.locator('.ws-page [data-block="ee1_r_25"]');
+    expect(await card.locator('.ws-ads-num').allTextContents()).toEqual(['0.', '1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.', '9.', '10.']);
+    await expect(card.locator('[data-drop-gap="0"]')).toBeDisabled();
+    await card.locator('button.ws-dropchip', { hasText: 'kuigi vahemaa' }).tap();
+    await card.locator('[data-drop-gap="1"]').tap();
+    await expect(card.locator('[data-drop-gap="1"]')).toContainText('kuigi vahemaa');
+    await page.waitForTimeout(900);
+    const answers = await page.evaluate(() => globalThis.__lab.log.drafts.at(-1).answers);
+    expect(answers['ee1_r_25:1']).toBe('E');
+    await context.close();
+  });
+  test('a part whose time is over is locked and handed in', async ({ page }) => {
+    const answers = { 'ee_r_part:$startedAt': Date.now() - 96 * 60000, 'ee_r_26:1': 0 };
+    await open(page, `set=eexam-r&answers=${encodeURIComponent(JSON.stringify(answers))}`);
+    await expect.poll(() => page.evaluate(() => globalThis.__lab.log.submits.length), { timeout: 10000 }).toBe(1);
+    await expect(page.locator('.worksheet-result')).toContainText('punkti');
+    expect(await page.locator('.ws-page button.ws-dropchip').count()).toBe(0);
   });
 });

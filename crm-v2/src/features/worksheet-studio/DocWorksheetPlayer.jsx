@@ -1,9 +1,11 @@
 import { askConfirm } from '../../components/ui/ConfirmHost.jsx';
 /* global fetch, setTimeout, clearTimeout */
 import { CheckCircle2, Clock3, Send, Star } from 'lucide-react';
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AuthContext } from '../../app/AuthContext.jsx';
 import { studentWordsService } from '../../services/firebase/studentWords.js';
+import { browserOffline, isOfflineError, SAVE_OFFLINE_MESSAGE, SUBMIT_OFFLINE_MESSAGE } from '../../services/firebase/offlineWrite.js';
+import { cleanAnswers, clearLocalAnswers, saveLocalAnswers, startAnswers } from './localAnswers.js';
 import { errorCards } from './engine/errorCards.js';
 import { copyWithMark, markLabel, OWNER, watermarkStyle } from './contentMark.js';
 import { Badge, Button, Modal, Select } from '../../components/ui/index.js';
@@ -22,7 +24,12 @@ import { useWordLookup } from './WordLookup.jsx';
 import { rightAnswers, shownResults, stepView } from './engine/liveLesson.js';
 import { blockAnswerKey } from './engine/answerKey.js';
 import BlockKeyPanel from './BlockKeyPanel.jsx';
+import MistakesPanel from './MistakesPanel.jsx';
+import { mistakesOf } from './engine/mistakes.js';
 import AnswerFontMenu from './AnswerFontMenu.jsx';
+import { announcePractice } from '../practice/events.js';
+import { START_KEY, examLockBlock, formatClock, partScore } from './engine/examMode.js';
+import { useSecondsLeft } from './engine/blocks/harno.jsx';
 
 // A teacher's read-only look at a sheet: a click on a task opens its answers under it (never for a learner).
 function useTeacherKey(doc, enabled) {
@@ -65,6 +72,30 @@ export function FlowBar({ answered, total, state = 'idle', time = '', saved = fa
   );
 }
 
+// The exam part's clock over the sheet (exam mode, engine/examMode.js): sticky, red in the last 5 minutes
+export function ExamClockBar({ left, preview = false, over = false }) {
+  const low = typeof left === 'number' && left <= 300;
+  return (
+    <div className={`ws-exam-clock ${low ? 'is-low' : ''} ${over ? 'is-over' : ''}`} role="timer" aria-live={low ? 'polite' : 'off'}>
+      <Clock3 size={16} aria-hidden="true" />
+      <span>{over ? 'Aeg on läbi' : <>Aega jäänud <b>{formatClock(left ?? 0)}</b></>}</span>
+      {preview ? <small>eelvaade: õpetajale leht ei lukustu</small> : null}
+    </div>
+  );
+}
+
+// the part's points in the result (35 items → 20 p, 65 → 40 p; engine/examMode.js partScore)
+const decimal = (n) => String(n).replace('.', ',');
+export function PartPoints({ part }) {
+  const [, share] = part.rule?.levels?.[0] || [];
+  return (
+    <span className="ws-part-points">
+      <b>{part.part || 'Osa'}: {decimal(part.points)} / {part.max} punkti</b> ({part.correct}/{part.items} õiget)
+      {share ? ` · B1-taseme tunnistuseks on vaja vähemalt ${Math.round(share * 100)} % kogu eksami punktidest ja ükski osa ei tohi olla 0 punkti.` : ''}
+    </span>
+  );
+}
+
 // Student player for a structured worksheet (assignment.worksheetDoc): the same sheet, the same design,
 // the answers kept on the assignment. Teachers open it read-only and see the marks and the per-goal result.
 
@@ -81,7 +112,9 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   const isStaff = !isStudent && Boolean(authUser?.roles?.some((role) => role === 'admin' || role === 'teacher'));
   // the teacher may correct a task during the live lesson: the sheet follows the assignment document
   const [doc, setDoc] = useState(assignment.worksheetDoc);
-  const [answers, setAnswers] = useState(assignment.answers || {});
+  // the device copy of the answers (localAnswers.js) when it is newer than the stored ones: saved again below
+  const [start] = useState(() => startAnswers(assignment, { readOnly }));
+  const [answers, setAnswers] = useState(start.answers);
   const [submitted, setSubmitted] = useState(assignment.status === 'done');
   // an old stored score that counted unanswered or unmatched tasks as wrong is shown checked again (storedScore.js)
   const [score, setScore] = useState(() => effectiveScore({ score: assignment.score, worksheetDoc: assignment.worksheetDoc, answers: assignment.answers, status: assignment.status }).score);
@@ -103,11 +136,24 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   const zoomStyle = flow ? undefined : { zoom: scale };
   const setCanvas = useCallback((node) => { canvasRef.current = node; fitRef(node); }, [fitRef]);
 
-  const review = submitted || readOnly;
-  // a teacher opening the learner's sheet read-only clicks a task to see its answers
-  const teacherKey = useTeacherKey(doc, readOnly && !isStudent);
+  // Exam mode (an exam part header with `lock`, engine/examMode.js): the learner starts the part's clock (or her first
+  // answer does); the start is kept with the answers, so a reload goes on counting; at 0 the sheet locks and is handed
+  // in. Staff previewing the sheet and a read-only look see no lock.
+  const lockBlock = useMemo(() => examLockBlock(doc), [doc]);
+  const lockOn = Boolean(lockBlock) && !readOnly && !isStaff;
+  const startKey = lockBlock ? `${lockBlock.id}:${START_KEY}` : '';
+  const startedAt = lockBlock ? Number(answers[startKey]) || 0 : 0;
+  const secondsLeft = useSecondsLeft(lockBlock && startedAt && !submitted ? startedAt + Number(lockBlock.data.minutes) * 60000 : 0);
+  const timeUp = lockOn && secondsLeft === 0;
+  const review = submitted || readOnly || timeUp;
+  // a teacher opening the learner's sheet read-only clicks a task to see its answers; a parent opening the child's
+  // sheet read-only never gets the key (staff only)
+  const teacherKey = useTeacherKey(doc, readOnly && isStaff);
   const checked = useMemo(() => (submitted ? checkDocument(doc, answers) : null), [doc, answers, submitted]);
   const progress = useMemo(() => answerProgress(doc, answers), [doc, answers]);
+  // after hand-in the learner (and a parent) sees her mistakes with the right answer and why (engine/mistakes.js);
+  // a teacher reading the sheet has the key on a click instead
+  const mistakes = useMemo(() => (checked && !(readOnly && isStaff) ? mistakesOf(doc, answers, checked.results) : null), [checked, readOnly, isStaff, doc, answers]);
 
   const [focusId, setFocusId] = useState(assignment.liveFocus?.blockId || '');
   const [teacherMarks, setTeacherMarks] = useState(assignment.annotations || []);
@@ -120,11 +166,19 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   const [saveState, setSaveState] = useState('idle');
   const [retry, setRetry] = useState(0);
   useFlowKeyboard(flow && !review);
-  const edited = useRef(false);
+  // a restored device copy counts as the learner's own edit: autosaved, never replaced by the older stored answers
+  const edited = useRef(start.restored);
+  // the submit was finished once (a late write after a timeout and a retry both report success)
+  const finished = useRef(false);
 
   // double-click a word: forms + translation, and the word goes into the learner's own word list
   const words = useWordLookup({ studentId: assignment.studentId, enabled: !readOnly, ...(wordService ? { service: wordService } : {}) });
-  const setAnswer = (key, value) => { edited.current = true; setAnswers((a) => ({ ...a, [key]: value })); setDraftSaved(false); setSaveState('saving'); };
+  // in exam mode the first answer (or a play of a recording) starts the part's clock if the learner did not press start
+  const setAnswer = (key, value) => {
+    edited.current = true;
+    setAnswers((a) => ({ ...a, [key]: value, ...(lockOn && startKey && !a[startKey] && key !== startKey ? { [startKey]: Date.now() } : {}) }));
+    setDraftSaved(false); setSaveState('saving');
+  };
 
   // the cabinet pet stays silent while a worksheet is open; it celebrates after the student is back
   useEffect(() => {
@@ -140,6 +194,22 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   const submitting = useRef(false);
   const lastSaveRun = useRef(0);
   const retryTimer = useRef(null);
+  // the sheet was submitted elsewhere (another device, an old tab) or a late write landed: show the submitted work and
+  // stop autosaving (Fable review U5)
+  // (a ref: the autosave and the subscription below do not restart when the teacher corrects the sheet)
+  const adopt = useRef(() => {});
+  useLayoutEffect(() => {
+    adopt.current = (stored) => {
+      clearLocalAnswers(assignment.id);
+      if (stored.answers && typeof stored.answers === 'object') setAnswers(stored.answers);
+      setScore(effectiveScore({ score: stored.score, worksheetDoc: doc, answers: stored.answers, status: 'done' }).score);
+      setSubmitted(true);
+    };
+  }, [assignment.id, doc]);
+  // every change is kept on the device too, so no network never loses the work
+  useEffect(() => {
+    if (!review && edited.current) saveLocalAnswers(assignment.id, answers);
+  }, [answers, review, assignment.id]);
   useEffect(() => {
     if (review || !edited.current) return undefined;
     const wait = Math.max(AUTOSAVE_MIN_DELAY_MS, AUTOSAVE_EVERY_MS - (Date.now() - lastAutosave.current));
@@ -147,9 +217,11 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
     const timer = setTimeout(() => {
       if (submitting.current) return;
       lastAutosave.current = Date.now();
-      const clean = Object.fromEntries(Object.entries(answers).filter(([k, v]) => !k.endsWith(':error') && !(typeof v === 'string' && v.startsWith('blob:'))));
+      const clean = cleanAnswers(answers);
       repository.saveWorksheetDraft({ assignmentId: assignment.id, answers: clean })
-        .then(() => { setAutosaved(new Date().toLocaleTimeString('et-EE', { hour: '2-digit', minute: '2-digit' })); setSaveState((state) => (lastSaveRun.current === run ? 'saved' : state)); })
+        .then((saved) => {
+          if (saved?.skipped && saved.status === 'done') { if (!submitting.current) adopt.current(saved); return; }
+          setAutosaved(new Date().toLocaleTimeString('et-EE', { hour: '2-digit', minute: '2-digit' })); setSaveState((state) => (lastSaveRun.current === run ? 'saved' : state)); })
         .catch(() => { setAutosaved(''); if (lastSaveRun.current === run) { setSaveState('failed'); retryTimer.current = setTimeout(() => setRetry((n) => n + 1), AUTOSAVE_RETRY_MS); } });
     }, wait);
     return () => { clearTimeout(timer); clearTimeout(retryTimer.current); };
@@ -160,6 +232,8 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
     if (typeof repository.subscribeWorksheetAssignment !== 'function') return undefined;
     return repository.subscribeWorksheetAssignment(assignment.id, (next) => {
       if (next.worksheetDoc?.blocks) setDoc(next.worksheetDoc);
+      // submitted from another device or an old tab: this copy shows the submitted work and stops autosaving (U5)
+      if (!review && next.status === 'done') adopt.current(next);
       // opened from an older copy (a list loaded before the last autosave): start from the stored answers, never
       // autosave the old, emptier ones over them; once the student types, her own answers lead
       if (!review && !edited.current && next.answers && typeof next.answers === 'object') setAnswers(next.answers);
@@ -195,33 +269,65 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   const saveDraft = async () => {
     setSavingDraft(true); setError('');
     try {
+      // no network: say so at once (the answers are on this device), do not wait for the upload or the write
+      if (browserOffline()) throw new Error(SAVE_OFFLINE_MESSAGE);
       const stored = await persistRecordings({ doc, answers, assignment, repository });
-      await repository.saveWorksheetDraft({ assignmentId: assignment.id, answers: stored });
+      const saved = await repository.saveWorksheetDraft({ assignmentId: assignment.id, answers: stored });
+      if (saved?.skipped && saved.status === 'done') { adopt.current(saved); onSubmitted?.(); return; }
       setAnswers(stored); setDraftSaved(true); setSaveState('saved'); onSubmitted?.();
     } catch (saveError) { setError(saveError.message || 'Töölehe salvestamine ebaõnnestus.'); }
     finally { setSavingDraft(false); }
   };
 
-  const submit = async () => {
-    if (progress.answered < progress.total && !(await askConfirm(`Vastatud ${progress.answered}/${progress.total}. Kas esitad töölehe ikkagi?`))) return;
+  // What a successful submit does, once: also when the write lands only after the timeout and a retry succeeds too.
+  const finishSubmit = ({ stored, result, errorLog, saved }) => {
+    if (finished.current) return;
+    finished.current = true;
+    clearLocalAnswers(assignment.id);
+    // already submitted (a second device, or the first try landed late): show what is stored, no second celebration
+    if (saved?.alreadyDone) { adopt.current(saved); onSubmitted?.(); return; }
+    if (isStudent && !readOnly) announcePractice({ kind: 'worksheet' }); // the day streak (Fable U2)
+    // the student's wrong sentences come back as his review cards („Minu vead”, „Päeva 5 minutit”)
+    if (isStudent && !readOnly) {
+      const cards = errorCards(doc, errorLog);
+      if (cards.length) Promise.resolve().then(() => (wordService || studentWordsService).addSheetErrors?.({ studentId: assignment.studentId, cards, user: authUser })).catch(() => {});
+    }
+    setAnswers(stored); setScore(result.score); setSubmitted(true); setError(''); onSubmitted?.();
+    const goals = Object.entries(result.perGoal || {}).filter(([id, g]) => id !== '_none' && g.total > 0 && g.ok === g.total).length;
+    petCelebrate({ xp: 15 + goals * 5, goals });
+  };
+
+  // `auto`: the exam part's time is over — handed in as it is, without asking
+  const submit = async ({ auto = false } = {}) => {
+    if (!auto && progress.answered < progress.total && !(await askConfirm(`Vastatud ${progress.answered}/${progress.total}. Kas esitad töölehe ikkagi?`))) return;
     setSaving(true); setError(''); submitting.current = true;
     try {
+      // no network: say so at once (the answers are on this device), do not wait for the upload or the write
+      if (browserOffline()) throw new Error(SUBMIT_OFFLINE_MESSAGE);
       const stored = await persistRecordings({ doc, answers, assignment, repository });
       const result = checkDocument(doc, stored);
       const errorLog = Object.entries(result.results).filter(([, v]) => v === 'bad').slice(0, 20)
         .map(([key]) => ({ key, answer: String(stored[key] ?? '') }));
-      await repository.submitWorksheet({ assignmentId: assignment.id, answers: stored, score: result.score, errorLog });
-      // the student's wrong sentences come back as his review cards („Minu vead”, „Päeva 5 minutit”)
-      if (isStudent && !readOnly) {
-        const cards = errorCards(doc, errorLog);
-        if (cards.length) Promise.resolve().then(() => (wordService || studentWordsService).addSheetErrors?.({ studentId: assignment.studentId, cards, user: authUser })).catch(() => {});
+      try {
+        const saved = await repository.submitWorksheet({ assignmentId: assignment.id, answers: stored, score: result.score, errorLog });
+        finishSubmit({ stored, result, errorLog, saved });
+      } catch (writeError) {
+        // the write timed out but may still land: then the sheet is submitted after all
+        if (isOfflineError(writeError) && writeError.pending) writeError.pending.then((saved) => finishSubmit({ stored, result, errorLog, saved })).catch(() => {});
+        throw writeError;
       }
-      setAnswers(stored); setScore(result.score); setSubmitted(true); onSubmitted?.();
-      const goals = Object.entries(result.perGoal || {}).filter(([id, g]) => id !== '_none' && g.total > 0 && g.ok === g.total).length;
-      petCelebrate({ xp: 15 + goals * 5, goals });
     } catch (submitError) { submitting.current = false; setError(submitError.message || 'Töölehe esitamine ebaõnnestus.'); }
     finally { setSaving(false); }
   };
+
+  // the exam part's time is over: hand in once (a failed hand-in leaves the „Esita” button, the answers stay locked)
+  const handedIn = useRef(false);
+  useEffect(() => {
+    if (!timeUp || submitted || handedIn.current) return;
+    handedIn.current = true;
+    submit({ auto: true });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the time runs out
+  }, [timeUp, submitted]);
 
   const saveAssessment = async () => {
     setSaving(true); setError('');
@@ -230,11 +336,17 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
     finally { setSaving(false); }
   };
 
-  const footer = !review
+  const footer = timeUp && !submitted
+    ? <><span className="worksheet-progress">Aeg on läbi · vastuseid enam muuta ei saa</span><Button loading={saving} onClick={() => submit({ auto: true })}><Send size={17} /> Esita tööleht</Button></>
+    : !review
     ? <>{flow ? null : <span className="worksheet-progress">{progress.answered}/{progress.total} vastust{saveState === 'failed' ? ' · ei salvestunud, proovin uuesti' : draftSaved ? ' · Salvestatud' : autosaved ? ` · automaatselt salvestatud ${autosaved}` : ''}</span>}<Button variant="secondary" loading={savingDraft} onClick={saveDraft}>Salvesta</Button>{onClose && !flow ? <Button variant="secondary" onClick={onClose}>Sulge</Button> : null}<Button loading={saving} onClick={submit}><Send size={17} /> Esita tööleht</Button></>
     : onClose ? <>{flow ? <AnswerFontMenu className="is-up" /> : null}<Button variant="secondary" onClick={onClose}>Sulge</Button></> : null;
   // „Kiri” (AnswerFontMenu): in the header on a page, in the thin top bar of a phone's column (its header is hidden)
-  const flowBar = flow && !review ? <FlowBar answered={progress.answered} total={progress.total} state={saveState} time={autosaved} saved={draftSaved} tools={<AnswerFontMenu />} /> : null;
+  // the exam part's clock, always in sight (sticky); a teacher's preview shows it without the lock
+  const clockOn = Boolean(lockBlock) && !readOnly && !submitted && Boolean(startedAt);
+  const examClock = clockOn ? <ExamClockBar left={secondsLeft} preview={isStaff} over={timeUp} /> : null;
+  const flowBar = flow && !review ? <FlowBar answered={progress.answered} total={progress.total} state={saveState} time={autosaved} saved={draftSaved} tools={<>{examClock}<AnswerFontMenu /></>} /> : null;
+  const part = useMemo(() => (submitted && score ? partScore(doc, answers) : null), [submitted, score, doc, answers]);
 
   // whose screen: a student's sheet carries his name as a faint watermark and on copied text (staff see none)
   const mark = markLabel(useContext(AuthContext)?.user);
@@ -249,9 +361,11 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   const body = (
     <article className={`worksheet-player ws-studio ws-doc-player ${inline ? 'is-inline' : ''} ${mark ? 'is-marked' : ''} ${flow ? 'ws-narrow' : ''}`} style={watermarkStyle(mark)} onCopy={onCopy}>
       {flowBar}
+      {flow ? null : examClock}
       <header><div><span className="eyebrow">{assignment.subject || 'Õppetöö'} · {assignment.level || doc.meta?.level || 'Tööleht'}</span><p>{assignment.topic || assignment.note || doc.meta?.canDo || 'Õpetaja määratud tööleht'}</p></div><div className="ws-player-tools"><AnswerFontMenu />{submitted ? <Badge tone="success">Esitatud</Badge> : readOnly ? <Badge tone="neutral">Ainult vaatamiseks</Badge> : <Badge tone="info">Täitmisel</Badge>}</div></header>
       {assignment.note ? <div className="worksheet-note"><strong>Õpetaja märkus</strong><p>{assignment.note}</p></div> : null}
-      {submitted && score ? <div className="worksheet-result"><CheckCircle2 size={24} /><div><strong>{score.pct}% · {score.correct}/{score.total} õiget</strong><span>{score.pct >= 80 ? 'Suurepärane töö!' : score.pct >= 50 ? 'Tubli! Vaata vead üle.' : 'Harjuta veel ja küsi õpetajalt abi.'}</span></div></div> : null}
+      {submitted && score ? <div className="worksheet-result"><CheckCircle2 size={24} /><div><strong>{score.pct}% · {score.correct}/{score.total} õiget{mistakes?.points ? ` · ${mistakes.points.got}/${mistakes.points.max} punkti` : ''}</strong><span>{score.pct >= 80 ? 'Suurepärane töö!' : score.pct >= 50 ? 'Tubli! Vaata vead üle.' : 'Harjuta veel ja küsi õpetajalt abi.'}</span>{part ? <PartPoints part={part} /> : null}</div></div> : null}
+      {timeUp && !submitted ? <div className="worksheet-readonly ws-exam-over" role="alert"><Clock3 size={19} /><p>Aeg on läbi. Vastused on lukus{saving ? ' ja esitatakse…' : '.'}</p></div> : null}
       {error ? <div className="action-error" role="alert">{error}<button onClick={() => setError('')}>×</button></div> : null}
       {readOnly && !submitted ? <div className="worksheet-readonly"><Clock3 size={19} /><p>Õpilane ei ole seda töölehte veel esitanud.</p></div> : null}
       {stepped.hidden > 0 ? <div className="ws-live-wait" role="status"><Clock3 size={17} aria-hidden="true" /> Õpetaja avab ülesandeid ükshaaval. Järgmine tuleb peagi.</div> : null}
@@ -262,6 +376,7 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
         </div>
         </SheetAnnotations>
       </div>
+      <MistakesPanel mistakes={mistakes} />
       {checked ? <GoalEvidence doc={doc} evidence={checked} learner /> : null}
       {words.popup}
       {markLine}
@@ -301,7 +416,8 @@ const SUBMITTED_TRANSCRIPTS = { role: 'student', submitted: true };
 // Teacher review inside the homework submission dialog: the sheet with the learner's answers and marks.
 // annotations: teacher marks on the sheet (SheetAnnotations); editable for staff.
 // answerKey: staff only — a click on a task shows its answers under it.
-export function DocWorksheetSubmissionPreview({ worksheetDoc, answers = {}, annotations = [], editable = false, onAnnotationsChange, answerKey = false }) {
+// explain: the learner's own look at a checked sheet — her mistakes with the right answer and why (MistakesPanel)
+export function DocWorksheetSubmissionPreview({ worksheetDoc, answers = {}, annotations = [], editable = false, onAnnotationsChange, answerKey = false, explain = false }) {
   const [fitRef, scale] = useFitScale();
   const teacherKey = useTeacherKey(worksheetDoc, answerKey);
   const checked = useMemo(() => checkDocument(worksheetDoc, answers), [worksheetDoc, answers]);
@@ -314,6 +430,7 @@ export function DocWorksheetSubmissionPreview({ worksheetDoc, answers = {}, anno
         </div>
       </SheetAnnotations>
     </div>
+    {explain ? <MistakesPanel mistakes={mistakesOf(worksheetDoc, answers, checked.results)} /> : null}
     <GoalEvidence doc={worksheetDoc} evidence={checked} learner />
   </div>;
 }

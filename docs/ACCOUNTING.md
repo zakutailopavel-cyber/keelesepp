@@ -159,6 +159,17 @@ lock, D = K per entry, immutable entry numbers, no client writes.
   stays red („pole tarnijate seas”) and the entry is not saved. A line on 2110 / 1350 without a supplier shows
   „Puudub: partner”; a manual (PR) entry is not saved without it, an automatic entry only shows the hint. Filter
   „Partner” above the grid; the header „Partner” sorts by it.
+  Old entries (2026-11-19, the accountant: „К старым проводкам не привязать поставщиков”): any editable entry —
+  an old manual one without `updatedAt` / `history`, the opening entry, an automatic one — takes a partner the same
+  way; a partner-only change is an ordinary correction (`/accounting/entries/update`, history „Muudetud” / „Read
+  parandatud”, `financialAudit`). Bug fixed then: a supplier picked with the mouse in the list bubbled to the cell's
+  mousedown, which reopened the cell with its old (empty) text, and the next click wrote that back — the partner was
+  lost and nothing was sent (Enter / Tab worked). The grid now ignores mousedowns from the list (`role=listbox /
+  option`). **„Lisa partner: <Tarnija>”** on a 2110 / 1350 line without a partner, when exactly one active supplier's
+  name (case, punctuation and the legal form ignored, whole words) or registry code (6+ digits) is in the entry's
+  content, document or line notes (`journalGrid.suggestedSupplier`, the same rule as `accounting-partner-core
+  manualPartnerSuggestions`): one click saves that line's partner as a normal correction (undo with Ctrl+Z); nothing
+  is set without her click. Not shown in a closed period or on a storno / deleted entry.
 - **Copy and paste.** Shift+click or Shift+arrows select cells; Ctrl/Cmd+C copies them as tab separated text (for
   Excel). Ctrl/Cmd+V of rows from Excel: into an entry at the active cell over the grid columns (missing lines are
   added); into a new manual entry („Lisa kanne”): Konto | Kirjeldus | Deebet | Kreedit | Partner (optional; a
@@ -292,6 +303,34 @@ when, by whom and why (§ 10), and nothing is destroyed for seven years (§ 12).
 - Limit: the sync still books automatic entries of sales documents on their own date even in a locked period (the
   document exists; the finance month close prevents such documents). An override of a purchase entry's amounts in the
   päevaraamat does not change the purchase invoice — correct amounts on the Ostuarved page.
+
+## Fail kandele — source document on an entry (the accountant 2026-11-19: „Мне не добавить в уже существующий документ поставщика”)
+
+The accountant books supplier invoices directly in the Päevaraamat as manual entries (e.g. „ostuarve 1010331811, Zone
+Media”, partner on a line), not through Ostuarved, so the supplier's file had nowhere to go. Now any entry — manual,
+automatic, opening, storno — can carry its source documents (RPS § 6–7: the entry refers to its source document).
+
+- UI (`JournalGrid.jsx`, the entry's header row, right side): „**fail**” opens the file picker (`Lisa fail kandele
+  <number>`); after the upload the notice says „Fail „x” lisati kandele 2026-0732.”. Every attached file is shown by
+  name with an eye icon; a click opens it in a new tab (`getDownloadURL`). Several files per entry (max 20). The same
+  checks as an ostuarve file (`validatePaymentDocument`): PDF, JPEG, PNG, WebP, ≤ 10 MB. Read-only viewers (phone,
+  non-admin) see the names but get no „fail” control. The control is outside the cells: a click on it opens no cell
+  editor and the grid keys (arrows, Enter, Ctrl+Z …) work as before.
+- **Allowed in a closed period and while the entry is being edited**: attaching a file changes no figure — not the
+  date, lines, amounts, number, history or `updatedAt` — so `accountingSettings/lock` and `financialLockedDates` do not
+  stop it, and a pending working copy of the entry stays as it is. Not allowed on a deleted entry (tombstone): restore
+  it first. Files are never replaced or removed (no update / delete in Storage, nothing in the API).
+- Flow: the client uploads to Storage `financial/accounting-entries/{entryId}/{documentId}` (`documentId` = a
+  `financeRequestId('entry_document')`), then financeApi `/accounting/entries/documents` `{ entryId, requestId,
+  storagePath, fileName, contentType, size }` (admin only) checks the path is exactly that entry's folder and the
+  type / size (`accounting-core.js` `entryDocumentRecord`), and appends `{ id, kind: "source_document", entryId,
+  storagePath, fileName, contentType, size, uploadedAt, uploadedBy }` to the entry's `documents` with `documentCount`
+  and `documentsUpdatedAt` (`entryDocumentPatch`), plus `financialAudit/{requestId}` action
+  `accounting.entry.document_attached`. A retry with the same `requestId` returns 200 and writes nothing.
+- The Excel export is unchanged (it follows the accountant's own template).
+- Deploy order: Storage rules (`firebase deploy --only storage`) and `functions:financeApi` first, wait for „Deploy
+  complete” of both, then the hosting release; log each in `docs/DEPLOY_LEDGER.md`. Without the rules the upload is
+  refused by Storage; without the function the file lands in Storage but is not linked to the entry.
 
 ## Ei kuulu raamatupidamisse (the accountant, confirmed by the owner 2026-10-30)
 
@@ -559,6 +598,120 @@ creates after `since` is set, for documents dated on or after `since`.
 4. „Ootab panka”: typed payments without bank money — ask the administrator (FIE account, cash, a typo).
 5. „Kuu kontroll”: type the bank's closing balance, clear the red rows, then „Sulge periood kuni <month end>”.
 
+## Sularaha tunni eest — „Toimus · makstud sularahas” (owner 2026-11-10, one flow since 2026-11-11)
+
+**Owner decision 2026-11-10: this cash does NOT go to the accountant's books.** It is never linked to an invoice, so it
+never becomes a payment, never reaches the accounting sync, the bank-books review, the period close or any export.
+**Owner 2026-11-11: Kassa is seen only by the admin and the accountant** (finance role, read only: `/kassa` route,
+menu and `/cash/summary` = admin + finance; `/cash/receipts`, `/cash/handover`, `/cash/allocate`, `/cash/void`,
+`/cash/lesson/amount` = admin). Teachers never open Kassa and see no cash totals — they have „Minu kassa” (below).
+
+### „Minu kassa” — teacher's own cash and hand-over to a receiver (owner 2026-11-11)
+
+„сделаем кассу для учителей, они могут принять наличку, потом передать мне или Олексию”. Same `cashLedger` model, extended:
+
+- **Hand-over states:** `handover.status` = `pending` („ootab kinnitust”) → `active` (receiver pressed „Sain kätte”) or
+  `rejected` („Ei saanud”, note required, money stays with the giver) or `void` (giver took it back while pending, or the
+  admin voided it). Only `active` (and old entries without status) move money (`cash-core handoverCounts`,
+  `cashBalances`). A pending hand-over names its entries: `items: [{ id, cents }]`.
+- **Position** (`cash-core cashPosition`): incoming = own receipts + confirmed hand-overs received; outgoing = own active +
+  pending hand-overs (named items first, then amount-only ones such as the admin's „Sain kätte”, oldest money first).
+  `onHandCents` (officially with them), `pendingOutCents`, `availableCents` (= on hand − pending; what can still be given),
+  `remaining` per entry.
+- **Receivers** („Kassa vastuvõtjad”): `cashSettings/receivers { uids, updatedAt, updatedBy }`, written only by
+  financeApi `/cash/settings` (admin; audit `cash.receivers_updated`). No document = defaults: owner uid
+  `2ai5mVQCmjSGjsy7t53JrqKgZdX2` + Oleksiy Skoryk `FVHgmNRM0hPFtbeb1ifELilcaWm1`. Only active staff are offered.
+- **Server** (financeApi, staff; checks inside): `/cash/mine` (own view `myCashView` + receivers, nobody else's data),
+  `/cash/handover/request` (own cash only, listed receiver only, everything available or chosen entries, 0 € → 409,
+  what is pending cannot be given twice; audit `cash.handover_requested`), `/cash/handover/answer` (only the addressed
+  receiver — not even another admin; `confirm` / `reject` + note; audit `cashbox_answer_<id>`), `/cash/handover/cancel`
+  (giver, while pending; audit `cash.handover_cancelled`). The admin's direct `/cash/handover` („Sain kätte” in Kassa)
+  can take only `availableCents`. `/cash/void` refuses a receipt inside a pending hand-over (void the hand-over first).
+- **Undo of a lesson-cash mark** (`/cash/lesson/undo`): a teacher no longer can once any of the receipt is in a hand-over,
+  pending or confirmed (`lessonCashUndoRefusal remainingCents`); the admin still can (Kassa void / amount fix).
+- **Rules:** `cashLedger` read = admin, or staff for entries where `holderUid` / `fromUid` / `toUid` is their uid (queries
+  must filter on one of them); writes: nobody. `cashSettings`: read admin, write nobody.
+- **UI:** `/kassa/minu` (`MyCashPage`, ACCESS.STAFF): „Sinu käes 75 € · sellest 25 € ootab kinnitust”, „Andsin raha üle”
+  dialog (receiver radio, „Kõik, mis on käes” or „Valin kirjed”), „Käes, üle andmata”, „Minu üleandmised” (status,
+  refusal note, take back while pending), „Ootab sinu kinnitust” for a receiver, „Said kolleegidelt”. Menu item only for a
+  teacher who ever had a cash entry or has a hand-over to answer (`AppShell onlyWith: 'myCash'`, client reads of own
+  entries). Badge „ootab sinu kinnitust”: on Kassa for an admin, on Minu kassa for a teacher (live query `toUid == me,
+  status == pending`); bell item category „Sularaha”. „Sinu käes sularaha: 50 € · Anna üle” line on the teacher's
+  dashboard and „Märkimata tunnid” (`CashOnHandLine`). Kassa (admin): „Ootab sinu kinnitust”, „Minu käes” + hand-over
+  (e.g. Oleksiy → Pavel), „Kassa vastuvõtjad” editor, teacher rows show „X € ootab kinnitust” and „lahkunud” for a
+  disabled account (balance kept).
+- **Accountant:** unchanged — reads Kassa (sees pending / rejected hand-overs with their status); no books entry.
+
+### „Sain sularaha” — cash the teacher records in „Minu kassa” (owner 2026-11-26)
+
+A teacher (any staff member) presses **„Sain sularaha”** on `/kassa/minu` when they got cash outside a lesson mark — e.g.
+a parent paid four lessons ahead. Dialog (`TeacherCashDialog`): **Kellelt** = a search of the teacher's own students
+(an admin: any active student) or „Muu maksja” with a required name; **Summa**; **Kuupäev** today − 30 days … today;
+**Mille eest** „Tunnid” (optional lesson count) or „Muu”; optional note. Server: `financeApi /cash/teacher-receipt`
+(`action: create | edit | void`, `functions/cash-core.js teacherReceiptEntry / teacherReceiptEditPatch /
+teacherReceiptChangeRefusal`) writes a cashLedger receipt `{ type: "receipt", source: "teacher", holderUid: <actor>,
+studentId | null, studentName, payerName, amountCents, receivedAt, purpose: "lessons" | "other", lessons, note, status:
+"open", requestId }` + `financialAudit` (`cash.teacher_receipt`, `cash.teacher_receipt_edited` with `previous` / `next`
+values, `cash.voided`). It shows under „Käes, üle andmata” as „Mari Tamm · 4 tundi · sularaha” + „lisasid ise” and is
+handed over like lesson cash. The teacher edits or cancels it only while none of it is in a hand-over (pending or
+confirmed); after that only an admin (Kassa → pencil, or the usual void). Cancel = `status: "void"` + `voidedAt`,
+`voidedBy`, `voidReason`; never deleted. **Owner decisions:** (1) it does not change the student's lesson balance or the
+next invoice — the lesson count is information only; (2) it is off the books exactly like lesson cash. The one list of
+off-books sources is `cash-core.js OFF_BOOKS_SOURCES = ["lesson", "teacher"]`: `/cash/allocate` refuses them, and
+`/cash/summary` + `/cash/mine` send `offBooks: true` on such entries, which the browser (`cashModel.isOffBooksCash`)
+uses to hide „Seo arvega” and the „Arvega sidumata” to-do. Kassa shows them with the badge „õpetaja märkis” and
+„Raamatupidamisest väljas”. The menu item „Minu kassa” is now shown to every teacher (it was hidden until the first cash).
+
+- **Student card (admin):** Arveldus → per subject tab „Maksab sularahas” → `studentRevenuePlans/<card>.cashSubjects`
+  (`["*"]` on a card with one subject = all its lessons, else subject names; rules: list ≤ 9; only admins write plans).
+- **Teacher** (phone agenda in Kalender and „Märkimata tunnid”, `QuickMarkButtons`): for a „Maksab sularahas” card the
+  one tap is **„Toimus · makstud sularahas 25 €”** — the lesson is marked held through the usual path, then the cash is
+  recorded (`/cash/lesson`). The amount is always the server's: the card's price for the lesson's subject
+  (`subjectPrices`, else the card's) scaled to the lesson's length (`cash-core lessonCashPriceCents`); a typed amount
+  is ignored; no price on the card → 409. `/cash/lesson/mine` returns `payers` (only cards the teacher teaches; an
+  admin all) so the button can show the sum. Any other lesson: „Toimus ✓” as before; the undo strip after it (8 s)
+  offers **„Maksis sularahas”** (same server call, same fixed amount). „Võta tagasi” in the strip takes back the cash
+  first, then the mark. There are no separate cash buttons any more (the old „Sularahas” / „Toimus ja makstud” dialog
+  is gone). A paid lesson shows „sularahas 25 €” in the agenda. Teacher undo: same day, while the money is still with
+  them; later only the admin (Kassa: void, or „Paranda summa” = `/cash/lesson/amount`, receipt + lesson flag + audit).
+- **Review D1 (2026-11-11), the server respects `cashPaid`:** `finance-core lessonIsBillable` → false (so never on a
+  per-lesson invoice, never paid by a bank payment's lesson allocation or by an advance), `lesson-tokens-core
+  lessonTakesToken` → false (a package credit the lesson took comes back; `syncLessonTokens` watches the flag, undo
+  takes the credit again). `/cash/lesson` refuses a lesson already on a per-lesson invoice, paid directly, free /
+  written off / „Kooli kulul” (`lessonSettledRefusal`). crm-v2 `lessonAccounting.lessonIsBillable` mirrors it.
+- **Data:** (1) `cashLedger` (server writes only): an ordinary cash-box receipt with `source: "lesson"`, id
+  `lessoncash_<lesson document id>` (one per lesson; marked again after a void → same id, `revision` + 1),
+  `lessonId, scheduleId, occurrenceDate, subject, lessonTime, teacherUid, holderUid` (= the teacher), `receivedAt` = the
+  day it was marked, `status: "open"`, `invoicedBefore: [{ id, num }]` (a monthly invoice of that month that already
+  existed). `financialAudit` `cashbox_<id>` (`cash.lesson_receipt`), `activityLog` `lesson.cash_paid`.
+  (2) the lesson record `lessons/<id>.cashPaid = { receiptId, amountCents, at, byUid, invoicedBefore: [num] }` — the
+  flag billing reads. **`firestore.rules`:** no client (admin included) creates, changes or removes `cashPaid`; a
+  lesson with `cashPaid` cannot change `status / date / duration / studentId` or be deleted from the browser (undo the
+  cash mark first). The client says the same (`lessons.changeMark / removeMark`).
+- **Server** (`functions/cash-core.js` `lessonCashEntry`, `lessonCashUndoRefusal`, `lessonCashMarks`;
+  `functions/index.js` financeApi, staff): `/cash/lesson/info`, `/cash/lesson`, `/cash/lesson/undo`,
+  `/cash/lesson/mine`. Refused: another teacher's lesson (403), a future lesson, a day the entry does not occur, a
+  student not in the lesson, a notified absence, an archived card, an FIE lesson (card billed through the FIE and
+  taught by the owner — the school's cash box never takes FIE money), a lesson not marked yet (409 „Märgi tund enne
+  toimunuks”), a closed financial period. `/cash/allocate` refuses `source: "lesson"` (409); „Seo arvega” stays for the
+  other Kassa receipts (owner 2026-11-10). Undo by a teacher: own mark, same day, and the teacher's cash box still holds
+  the amount. Undo and the admin's `/cash/void` remove the lesson's `cashPaid` in the same transaction.
+- **Hand-over:** the existing cash-box handover. Kassa (admin) → „Õpetajate käes sularaha” → „Sain kätte” = a handover
+  of that person's available balance to the admin. Since 2026-11-11 the teacher can also hand it over themselves
+  („Minu kassa” above). After any hand-over of it the teacher can no longer undo.
+- **Chart:** Finantsid „Laekunud” (admin only) — total + „Ülekanded” (payments method bank / linkpay / card) +
+  „Sularaha” (payments method cash + open cash-box receipts, by `receivedAt`); a receipt linked to an invoice is counted
+  once, as its payment. The bookkeeper's view of the chart is unchanged.
+- **Monthly invoice (owner 2026-11-10):** a cash-paid lesson is not chargeable (`crm-v2 finance/monthlyBilling.js
+  isChargeable` → false when `cashPaid`), the same path as lessons not held: billed ahead (`advance` / `current`) it is
+  not „used”, so the paid balance gives −1 on the next invoice's correction line („Eelmise kuu tasaarveldus: −1 tundi
+  (1 makstud sularahas)”) and lessons left stay; billed after the lessons (`actual`) it is not on the invoice. Undo →
+  chargeable again. **An invoice already made is never edited:** the receipt / flag name it, Kassa shows „Makstud
+  sularahas pärast arvet KS-…” (billed ahead the next correction still takes it off; billed after the lessons the admin
+  fixes it by hand, e.g. a credit line). Lesson packages: since 2026-11-11 (review D1) a cash-paid package lesson
+  takes no credit (see above). The accountant's books logic is unchanged (the monthly invoice is an
+  ordinary sales document with fewer units).
+
 ## Sisemine märkus (invoice internal note, team 2026-10-29)
 
 „Создать внутреннюю заметку к выставляемым счетам”: the administrator or the bookkeeper writes what exactly an invoice
@@ -584,7 +737,8 @@ was for. Staff only — never printed (PDF), never e-mailed, never shown to the 
   `supplierPayment`), `documentRef`, `sourceKey`, `origin` (`auto` | `manual` | `reversal` | `opening`),
   `lines[{ account, debitCents, creditCents, note, partner? { type: supplier | customer, id, name } }]`, `totalCents`, `reversalOf` / `reversedBy`, `reason`,
   `createdAt`, `createdBy`; corrections: `history[]`, `override`, `original`, `deleted`, `deletedAt`, `deletedBy`,
-  `deleteReason`, `excludedInvoiceId`, `updatedAt`, `updatedBy`; purchase entries: `purchaseInvoiceId`.
+  `deleteReason`, `excludedInvoiceId`, `updatedAt`, `updatedBy`; purchase entries: `purchaseInvoiceId`; source
+  documents („Fail kandele”): `documents[]`, `documentCount`, `documentsUpdatedAt`.
 - `accountingSettings/lock`: `{ lockedThrough, reason, updatedAt, updatedBy }`.
 - `suppliers/{id}`: `name`, `regCode`, `vatNumber`, `address`, `email`, `iban`, `defaultAccount`, `active`; imported ones also `importId` (id `<requestId>_<row>`).
 - `purchaseInvoices/{id}`: `supplierId`, `supplierName`, `supplierRegCode`, `documentNumber`, `date`, `dueDate`,
@@ -595,7 +749,7 @@ was for. Staff only — never printed (PDF), never e-mailed, never shown to the 
 - financeApi (admin and finance): `/accounting/invoices/exclude`, `/accounting/invoices/include`.
 - financeApi (admin only): `/invoices/credit-full`, `/invoices/correct` (documents above), `/accounting/sync`,
   `/accounting/entries`, `/accounting/entries/reverse`, `/accounting/entries/update`, `/accounting/entries/delete`,
-  `/accounting/entries/replace-account`,
+  `/accounting/entries/replace-account`, `/accounting/entries/documents` (a source document; allowed in a closed period),
   `/accounting/lock`, `/accounting/opening`, `/accounting/accounts`, `/suppliers`, `/suppliers/import` (rows, all or
   nothing), `/purchase-invoices` (create, or
   update with `purchaseInvoiceId`), `/purchase-invoices/pay`, `/purchase-invoices/payment/remove`,
@@ -603,8 +757,8 @@ was for. Staff only — never printed (PDF), never e-mailed, never shown to the 
   and closed months
   (`financialLockedDates`).
 - Firestore rules: admins read `accountingEntries`, `accountingAccounts`, `accountingSettings`, `suppliers`,
-  `purchaseInvoices`; nobody writes them from the client. Storage: `financial/purchase-invoices/**` admin read and
-  create (PDF / images < 10 MB), no update or delete.
+  `purchaseInvoices`; nobody writes them from the client. Storage: `financial/purchase-invoices/**` and
+  `financial/accounting-entries/**` admin read and create (PDF / images < 10 MB), no update or delete.
 
 ## TSD (owner 2026-10-30: „сделать аналог TSD декларации в бухгалтерии”)
 

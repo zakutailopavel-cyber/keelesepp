@@ -5,6 +5,7 @@
 // „Õpetaja võti”); the student's player never renders it.
 import { BLOCKS, numberTasks } from './registry.js';
 import { groupItems } from './schema.js';
+import { LISTEN_MODES } from './blocks/harno.jsx';
 
 const lines = (v) => String(v || '').split('\n').map((x) => x.trim()).filter(Boolean);
 const blank = (text) => String(text || '').replace(/\[[^\]]*\]/g, '___').replace(/\{[^}]*\}/g, '___').trim();
@@ -17,6 +18,8 @@ const perGap = (answers, source) => answers.map(({ key, accept }) => ({ prompt: 
 function itemsOf(block) {
   const d = block.data || {};
   const def = BLOCKS[block.type];
+  // a block that lists its own key items (math task: prompt, answer and the worked solution per part)
+  if (typeof def?.keyItems === 'function') return def.keyItems(d, block);
   switch (block.type) {
     case 'gaps': {
       const byLine = new Map();
@@ -57,7 +60,9 @@ function itemsOf(block) {
       return (d.situations || []).map((s) => ({ prompt: s.text, answer: String(s.answer || '').split(/[|,/]/).map((x) => x.trim().toUpperCase()).filter(Boolean)
         .map((l) => { const ad = (d.ads || [])['ABCDEFGHIJKLMN'.indexOf(l)]; return ad?.title ? `${l} (${ad.title})` : l; }).join(' / ') }));
     // exam listening: the items of its choice / true-false / matching task
+    // (the e-exam's speakers ↔ statements: one item per speaker, the letter with its statement)
     case 'examlisten':
+      if (d.mode === 'speakers') return LISTEN_MODES.speakers.keyItems(d);
       return itemsOf({ ...block, type: ['choice', 'truefalse', 'match'].includes(d.mode) ? d.mode : 'choice' });
     default:
       if (typeof def?.answers !== 'function') return [];
@@ -73,7 +78,7 @@ function itemsOf(block) {
 // partner (docs/METHODOLOGY_STANDARD.md §3); course files: teach(block, note)
 function taskKey(b, num) {
   const why = lines(b.data?.explain);
-  const items = itemsOf(b).filter((it) => it.answer || it.prompt).map((it, i) => ({ n: i + 1, ...it, why: why[i] || '' }));
+  const items = itemsOf(b).filter((it) => it.answer || it.prompt).map((it, i) => ({ n: i + 1, ...it, why: why[i] || it.why || '' }));
   // the listening script: always in the teacher's key; the learner sees it only after checking (transcript.js)
   const transcript = String(b.data?.transcript || '').trim();
   return { id: b.id, num, type: b.type, title: b.data?.title || BLOCKS[b.type]?.label || b.type, instruction: b.data?.instruction || '', note: String(b.data?.teacher || '').trim(), transcript, items };

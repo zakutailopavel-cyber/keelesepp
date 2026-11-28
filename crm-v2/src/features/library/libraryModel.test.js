@@ -4,6 +4,8 @@ import {
   moduleFacets,
   searchLibrary,
   sectionsByModule,
+  sectionsByRecentModule,
+  moduleChange,
   sortLibrary,
   curriculumType,
   filterLibraryItems,
@@ -116,6 +118,26 @@ describe('lesson phases', () => {
     expect(matchesPhaseFilter(phases, 'ready')).toBe(true);
     expect(matchesPhaseFilter(phases, 'drafts')).toBe(false);
   });
+  it('a course with its own sheet names (phaseLabels) lists only those sheets, under those names', async () => {
+    const { lessonPhases, lessonPhaseLabel, matchesPhaseFilter, modulePhaseProgress } = await import('./libraryModel.js');
+    const published = { status: 'published', version: 1, publishedVersion: 1 };
+    const phaseLabels = { discover: 'Täiskasvanu', practice: 'Laps' };
+    const own = lessonPhases({ phaseLabels, worksheetPhases: { discover: published } });
+    expect(own.map((phase) => [phase.id, phase.label, phase.state])).toEqual([['discover', 'Täiskasvanu', 'published'], ['practice', 'Laps', 'none']]);
+    // „Kasuta” is not a missing sheet of such a lesson
+    expect(matchesPhaseFilter(lessonPhases({ phaseLabels, worksheetPhases: { discover: published, practice: published } }), 'ready')).toBe(true);
+    expect(lessonPhaseLabel({ phaseLabels }, 'practice')).toBe('Laps');
+    expect(lessonPhaseLabel({}, 'practice')).toBe('Harjuta');
+    expect(lessonPhaseLabel({ phaseLabels }, 'opik')).toBe('Õpik');
+    // an empty or foreign phaseLabels keeps the three core phases
+    expect(lessonPhases({ phaseLabels: {} }).map((phase) => phase.label)).toEqual(['Avasta', 'Harjuta', 'Kasuta']);
+    expect(lessonPhases({ phaseLabels: { other: 'X' } }).map((phase) => phase.label)).toEqual(['Avasta', 'Harjuta', 'Kasuta']);
+    const item = (source) => ({ withPhases: true, phases: lessonPhases(source) });
+    expect(modulePhaseProgress([item({ phaseLabels, worksheetPhases: { discover: published, practice: published } }), item({ phaseLabels, worksheetPhases: { discover: published } })]))
+      .toBe('Täiskasvanu 2/2 · Laps 1/2');
+    // the default heading is unchanged
+    expect(modulePhaseProgress([item({ worksheetPhases: { discover: published } }), item({})])).toBe('Avasta 1/2 · Harjuta 0/2 · Kasuta 0/2');
+  });
   it('shows the newest date even when the lesson keeps updatedAt as a Firestore Timestamp', async () => {
     const { isoDate } = await import('./libraryModel.js');
     expect(isoDate({ toDate: () => new Date('2026-09-14T10:00:00Z') })).toBe('2026-09-14T10:00:00.000Z');
@@ -133,5 +155,19 @@ describe('subjects', () => {
     expect(['Eelkool 5–6 a', 'Kooliks valmis 6–7 a', '2.–3. klass 8–9 a'].map(subjectOfLevel)).toEqual(['kids', 'kids', 'kids']);
     expect(['5. klass matemaatika', '10. klass matemaatika lai', 'English 5. klass', '5. klass emakeel'].map(subjectOfLevel)).toEqual(['ma', 'ma', 'en', 'ek']);
     expect(subjectFacets([{ level: 'A2' }, { level: 'B2' }, { level: 'English B1' }]).map((f) => [f.key, f.count])).toEqual([['et', 2], ['en', 1]]);
+  });
+});
+
+describe('module change date', () => {
+  const lesson = (n, moduleKey, updatedAt) => ({ item: { lessonNumber: n, title: `T${n}`, moduleKey, level: 'B1', kind: 'curriculum', updatedAt } });
+  it('shows the newest change of a module and the lessons changed that day', () => {
+    const results = [lesson(26, 'm6', '2026-11-04T10:00:00Z'), lesson(27, 'm6', '2026-11-19T09:00:00Z'), lesson(28, 'm6', '2026-11-19T11:00:00Z'), lesson(29, 'm6', '')];
+    expect(moduleChange(results)).toEqual({ at: '2026-11-19T11:00:00Z', day: '2026-11-19', lessons: ['27. T27', '28. T28'] });
+    expect(moduleChange([lesson(1, 'm1', '')]).day).toBe('');
+  });
+  it('„Viimati muudetud” keeps a module in one section, the latest changed module first', () => {
+    const results = [lesson(51, 'm11', '2026-11-19T09:00:00Z'), lesson(26, 'm6', '2026-11-18T09:00:00Z'), lesson(52, 'm11', '2026-11-04T09:00:00Z')];
+    const sections = sectionsByRecentModule(results);
+    expect(sections.map((s) => [s.key, s.results.length])).toEqual([['m11', 2], ['m6', 1]]);
   });
 });

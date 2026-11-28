@@ -30,6 +30,7 @@ const CalendarPage = lazyComponent(() => import('../features/calendar/CalendarPa
 const UnmarkedLessonsPage = lazyComponent(() => import('../features/calendar/UnmarkedLessonsPage.jsx'));
 const FinanceWorkspacePage = lazyComponent(() => import('../features/finance/FinanceWorkspacePage.jsx'));
 const FinanceMonthPage = lazyComponent(() => import('../features/finance/FinanceMonthPage.jsx'));
+const MonthReconciliationPage = lazyComponent(() => import('../features/finance/MonthReconciliationPage.jsx'));
 const FinanceSettingsPage = lazyComponent(() => import('../features/finance/FinanceSettingsPage.jsx'));
 const AccountingPage = lazyComponent(() => import('../features/accounting/AccountingPage.jsx'));
 const PurchasesPage = lazyComponent(() => import('../features/purchases/PurchasesPage.jsx'));
@@ -48,6 +49,7 @@ const BookPage = lazyComponent(() => import('../features/worksheet-studio/BookPa
 const LiveWorksheetPage = lazyComponent(() => import('../features/worksheet-studio/LiveWorksheetPage.jsx'));
 const ParentsPage = lazyComponent(() => import('../features/parents/ParentsPage.jsx'));
 const CashPage = lazyComponent(() => import('../features/cash/CashPage.jsx'));
+const MyCashPage = lazyComponent(() => import('../features/cash/MyCashPage.jsx'));
 const PayrollPage = lazyComponent(() => import('../features/payroll/PayrollPage.jsx'));
 const StudentsPage = lazyComponent(() => import('../features/students/StudentsPage.jsx'));
 const StudentProfilePage = lazyComponent(() => import('../features/students/StudentProfilePage.jsx'));
@@ -60,6 +62,7 @@ const TeacherLoadPage = lazyComponent(() => import('../features/teachers/Teacher
 const TrashPage = lazyComponent(() => import('../features/trash/TrashPage.jsx'));
 const AnnouncementsAdminPage = lazyComponent(() => import('../features/announcements/AnnouncementsAdminPage.jsx'));
 const CampaignsPage = lazyComponent(() => import('../features/campaigns/CampaignsPage.jsx'));
+const TrainingPage = lazyComponent(() => import('../features/training/TrainingPage.jsx'));
 // „Minu areng”: the course and all results load only when the student opens them, not with his home page
 const StudentProgressPage = lazyComponent(() => import('../features/students/StudentProgressPage.jsx'));
 const LiveObserverPage = lazyComponent(() => import('../features/live-classroom/LiveObserverPage.jsx'));
@@ -121,6 +124,8 @@ export default function AppRoutes() {
             <Route path="students/:studentId/worksheets/:lessonId" element={generatorPage(<StudentWorksheetStudioPage />)} />
             <Route path="calendar" element={staffPage(<CalendarPage />)} />
             <Route path="calendar/markimata" element={staffPage(<UnmarkedLessonsPage />)} />
+            {/* „Minu kassa” (owner 2026-11-11): a staff member's own cash only; the full Kassa stays admin + accountant */}
+            <Route path="kassa/minu" element={staffPage(<MyCashPage />)} />
             <Route path="tasks" element={staffPage(<TasksPage />)} />
             <Route path="groups" element={staffPage(<GroupsPage />)} />
             <Route path="library" element={staffPage(<LibraryPage />)} />
@@ -134,7 +139,6 @@ export default function AppRoutes() {
             <Route path="library/lessons/:lessonId/worksheets/:worksheetId" element={generatorPage(<LessonWorksheetStudioPage />)} />
             <Route path="library/worksheets/:lessonId" element={generatorPage(<WorksheetStudioPage />)} />
             <Route path="parents" element={staffPage(<ParentsPage />)} />
-            <Route path="kassa" element={staffPage(<CashPage />)} />
             <Route path="board/:studentId" element={staffPage(<BoardPage />)} />
             <Route path="leads" element={staffPage(<LeadsPage />)} />
           </Route>
@@ -162,6 +166,7 @@ export default function AppRoutes() {
             <Route path="messages/teated" element={staffPage(<AnnouncementsAdminPage />)} />
             {/* „Kampaaniad” (owner 2026-10-27): offers, ad campaigns and events prepared here, posted by hand */}
             <Route path="kampaaniad" element={staffPage(<CampaignsPage />)} />
+            <Route path="taienduskoolitus" element={staffPage(<TrainingPage />)} />
             {/* the ChatGPT plugin „KeeleSepp AI” asks the administrator for access (OAuth, functions/keelesepp-ai-mcp.js) */}
             <Route path="ai/connect" element={staffPage(<AiConnectPage />)} />
           </Route>
@@ -195,6 +200,8 @@ export default function AppRoutes() {
             <Route path="finance" element={staffPage(<FinanceMonthPage />)} />
             <Route path="finance/seaded" element={staffPage(<FinanceSettingsPage />)} />
             <Route path="finance/vana" element={staffPage(<FinanceWorkspacePage />)} />
+            {/* „Kassa” (owner 2026-11-11): admin + accountant (read only); teachers never see it */}
+            <Route path="kassa" element={staffPage(<CashPage />)} />
           </Route>
           <Route element={<ProtectedRoute roles={ACCESS.ADMIN} />}>
             <Route path="finance/payroll" element={staffPage(<PayrollPage />)} />
@@ -202,6 +209,7 @@ export default function AppRoutes() {
             <Route path="finance/raamatupidamine" element={staffPage(<AccountingPage />)} />
             <Route path="finance/ostuarved" element={staffPage(<PurchasesPage />)} />
             <Route path="finance/inf3" element={staffPage(<Inf3Page />)} />
+            <Route path="kuu-vordlus" element={staffPage(<MonthReconciliationPage />)} />
           </Route>
         </Route>
       </Route>

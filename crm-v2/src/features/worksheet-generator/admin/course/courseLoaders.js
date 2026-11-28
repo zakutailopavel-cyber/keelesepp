@@ -3,11 +3,13 @@ export const COURSE_LOADERS = {
   a2: () => import('./courseModules.a2.js'),
   b1: () => import('./courseModules.b1.js'),
   b1noor: () => import('./courseModules.b1noor.js'),
+  b1eksp: () => import('./courseModules.b1eksp.js'),
   b2: () => import('./courseModules.b2.js'),
   c1: () => import('./courseModules.c1.js'),
   ek9: () => import('./courseModules.ek9.js'),
   en: () => import('./courseModules.en.js'),
   enb2: () => import('./courseModules.enb2.js'),
+  kaanded: () => import('./courseModules.kaanded.js'),
 };
 
 // courses registered before their first module (docs/COURSE_FINAL_SHAPE_EN_B2.md §9): they have a loader, but no admin

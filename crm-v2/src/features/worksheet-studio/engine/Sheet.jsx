@@ -1,10 +1,14 @@
 /* global ResizeObserver */
 import { IN_LESSON_LABEL, isInLesson } from './inLesson.js';
-import { Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import FreeLayer, { FreeFlow } from './FreeLayer.jsx';
+import { flowItems, freeItemsOf, itemsOnPage } from './freeLayer.js';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { lazyComponent } from '../../../app/lazyComponent.js';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { dragId, dropId, lastBlockOf } from './dragIds.js';
 import { BLOCKS, exampleAnswers, numberTasks } from './registry.js';
+import { isExamSheet, keepsWithNext, onScreenContinuous } from './examMode.js';
 import { TONES } from './schema.js';
 import { Md, Target } from './ui.jsx';
 import { COLUMNS, rowsOf, snapSpan, spanOf } from './layout.js';
@@ -17,7 +21,7 @@ import { courseBadge } from '../../curriculum/courseNames.js';
 // Tiptap is loaded only when a teacher opens a text for formatting (students never download it)
 const RichInlineEditor = lazyComponent(() => import('./RichInlineEditor.jsx'));
 import { themeClass, themedTone } from './look.js';
-import { SPLITTABLE, canSplit, itemCount, packPages, shiftKey, sliceBlock } from './pageSplit.js';
+import { SPLITTABLE, canShrink, canSplit, canStack, itemCount, minItemsOf, packPages, shiftKey, sliceBlock, stackedBlock } from './pageSplit.js';
 import { focusNextField } from '../sheetFlow.js';
 import { answerFontClass, useAnswerFont } from '../answerFont.js';
 import { TranscriptContext, hasCheck, hasTranscript } from './transcript.js';
@@ -87,7 +91,8 @@ function Card({ block, num, mode, ctx, theme = '', selected, hovered = false, on
   const addLabel = mode === 'edit' && selected && onAddItem ? addItemLabel(block) : null;
   // the tools show on hover as well as on the selected block
   const active = mode === 'edit' && (selected || hovered);
-  // the solved example is read-only and shown in every mode (edit, print, student)
+  // the solved example is read-only and shown in every mode (edit, print, student); on an exam sheet (meta.exam) it is
+  // item 0 and the items count from 1 after it, as in the e-exam (engine/examMode.js)
   const blockCtx = hasExample || opts.shuffle || opts.keepOrder ? {
     ...base,
     shuffle: Boolean(opts.shuffle),
@@ -95,6 +100,8 @@ function Card({ block, num, mode, ctx, theme = '', selected, hovered = false, on
     get: (k) => (k in example ? example[k] : base.get(k)),
     set: (k, v) => { if (!(k in example)) base.set(k, v); },
     state: (k) => (k in example ? undefined : base.state(k)),
+    isExample: (k) => k in example,
+    ...(hasExample && whole.exam ? { numFrom: 0 } : {}),
   } : base;
   // data-entity / data-block-id: the marks other tools attach to (the book's right-click menu); not on the hidden
   // measuring copy, so a lookup by block id finds the drawn card
@@ -119,7 +126,7 @@ function Card({ block, num, mode, ctx, theme = '', selected, hovered = false, on
         <div className="ws-ch">
           <div className="ws-num" style={{ background: accent || tone.badge }}>{num}</div>
           <div>
-            <h3>{LookIcon ? <LookIcon className="ws-look-icon" aria-hidden="true" /> : null}{d.title}{d.titleMore ? <span> {d.titleMore}</span> : null}{continued ? <span className="ws-cont"> (järg)</span> : null}</h3>
+            <h3>{LookIcon ? <LookIcon className="ws-look-icon" aria-hidden="true" /> : null}{/* a title stays plain text (edited in place on the sheet) unless it holds a formula */}{String(d.title || '').includes('$') ? <Md text={d.title} /> : d.title}{d.titleMore ? <span> {d.titleMore}</span> : null}{continued ? <span className="ws-cont"> (järg)</span> : null}</h3>
             {d.instruction && !continued && <p><Md text={d.instruction} /></p>}
             {isInLesson(block) && !continued ? <p className="ws-inlesson">👥 {IN_LESSON_LABEL}</p> : null}
           </div>
@@ -231,26 +238,34 @@ function ResizeHandles({ block, onResize }) {
   );
 }
 
-export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnswer, results = {}, selectedId, onSelect, dropHint = null, dnd = false, onResize, onAddItem, onMarks, onEditText, renderToolbar, onInsertAfter, startPage, onPageCount, focusId, onPick, blockNotes = null, blockPopovers = null, blockBadges = null, blockClasses = null, flow = false, running = null, lead = null, transcripts = null }) {
+export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnswer, results = {}, selectedId, onSelect, dropHint = null, dnd = false, onResize, onAddItem, onMarks, onEditText, renderToolbar, onInsertAfter, startPage, onPageCount, focusId, onPick, blockNotes = null, blockPopovers = null, blockBadges = null, blockClasses = null, flow = false, running = null, lead = null, transcripts = null, onPatch = null, freeEdit = null }) {
   // bumped after an inline edit so React redraws the text the browser changed in place
   const [rev, setRev] = useState(0);
   // „Kiri”: the viewer's own font for typed answers (answerFont.js); plain by default
   const [answerFont] = useAnswerFont();
   const fontClass = answerFontClass(answerFont);
   const nums = useMemo(() => numberTasks(doc.blocks), [doc.blocks]);
+  // „Vaba kiht” (freeLayer.js): pictures, shapes and text boxes placed freely on the pages
+  const freeItems = useMemo(() => freeItemsOf(doc), [doc]);
   const [focus, setFocusState] = useState({});
   const interactive = mode === 'interactive';
   const showAnswers = mode === 'interactive' || mode === 'review';
+  const examSheet = isExamSheet(doc);
   const ctx = (id) => ({
     interactive,
     flow,
+    exam: examSheet,
     review: mode === 'review',
+    // a teacher or admin looks (the player's role, the studio): the points of an exam rubric are theirs to give
+    staff: transcripts?.role === 'staff',
     // answers are only shown to the learner (and in teacher review); print and edit stay blank
     get: (k) => (showAnswers ? answers[`${id}:${k}`] : undefined),
     set: (k, v) => setAnswer?.(`${id}:${k}`, v),
     state: (k) => (showAnswers ? results[`${id}:${k}`] : undefined),
     focus,
     setFocus: (bid, v) => setFocusState((f) => ({ ...f, [bid]: v })),
+    // the constructor: a block changes its own data from the sheet (a picture in a text dragged or resized), undoable
+    patch: mode === 'edit' && onPatch ? (dataPatch) => onPatch(id, dataPatch) : null,
   });
 
   const [hoverId, setHoverId] = useState(null);
@@ -357,6 +372,23 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
     flip.current = { key: orderKey, rects };
   });
 
+  // An exam sheet on screen is one continuous A4-wide page (examMode.js onScreenContinuous): no page breaks and page
+  // footers between the tasks. Printing redraws it as A4 pages first (beforeprint), so paper keeps its pagination.
+  const [printing, setPrinting] = useState(false);
+  const continuous = onScreenContinuous(doc, mode) && !printing;
+  const continuousCapable = onScreenContinuous(doc, mode);
+  useEffect(() => {
+    if (!continuousCapable) return undefined;
+    const before = () => flushSync(() => setPrinting(true));
+    const after = () => setPrinting(false);
+    globalThis.addEventListener?.('beforeprint', before);
+    globalThis.addEventListener?.('afterprint', after);
+    return () => {
+      globalThis.removeEventListener?.('beforeprint', before);
+      globalThis.removeEventListener?.('afterprint', after);
+    };
+  }, [continuousCapable]);
+
   // --- pagination: measure rows in a hidden layer, then pack them into A4 pages ---
   const rows = useMemo(() => rowsOf(doc.blocks), [doc.blocks]);
   const measureRef = useRef(null);
@@ -364,6 +396,8 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
   // pages whose content is taller than A4 (one very long reading): they grow instead of clipping the text
   const [tallPages, setTallPages] = useState([]);
   useLayoutEffect(() => {
+    // a continuous page needs no measuring (shownPages below)
+    if (continuous) return undefined;
     const el = measureRef.current;
     if (!el) return undefined;
     const run = () => {
@@ -377,23 +411,55 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
       const nextCap = PAGE_H_MM - PAD_TOP - PAD_BOTTOM - FOOTER - RUNHEAD;
       // a list task alone in its row may continue on the next page (pageSplit.js); not while editing, where a text is
       // edited by its line number in the whole block
+      const splitOf = (block, holder) => {
+        const spec = SPLITTABLE[block.type];
+        if (!holder) return null;
+        const box = holder.getBoundingClientRect();
+        const scale = holder.offsetHeight ? box.height / holder.offsetHeight : 1;
+        const at = (y) => (y - box.top) / (scale || 1) / mm;
+        const card = holder.querySelector('.ws-card');
+        const raw = typeof spec.items === 'function' ? spec.items(card, block) : [...holder.querySelectorAll(spec.items)].map((it) => it.getBoundingClientRect());
+        const items = raw.map((b) => ({ top: at(b.top), bottom: at(b.bottom) }));
+        if (!items.length || items.length !== itemCount(block)) return null;
+        return { head: items[0].top, tail: holder.offsetHeight / mm - items[items.length - 1].bottom, items, min: minItemsOf(block) };
+      };
       const measured = rowEls.map((r, i) => {
         const h = r.offsetHeight / mm;
-        const row = { h, breakBefore: Boolean(rows[i]?.[0]?.pageBreakBefore), keepWithNext: rows[i]?.[0]?.type === 'wordstrip' };
+        const row = { h, breakBefore: Boolean(rows[i]?.[0]?.pageBreakBefore), keepWithNext: keepsWithNext({ meta: doc.meta }, rows[i], rows[i + 1]) };
+        // side by side tasks: each also measured alone over the whole width, to be placed one under the other when
+        // their row does not fit (pageSplit.js canStack)
+        if (canStack(rows[i], mode)) {
+          const stack = rows[i].map((b, k) => {
+            const m = el.querySelector(`.ws-measure-member[data-row="${i}"][data-member="${k}"]`);
+            if (!m) return null;
+            const wide = stackedBlock(b);
+            const split = canSplit(wide, mode) && !SPLITTABLE[b.type].stacked ? splitOf(wide, m) : null;
+            return { h: m.offsetHeight / mm, ...(split ? { split } : {}) };
+          });
+          return stack.every(Boolean) ? { ...row, stack } : row;
+        }
+        // a row with a picture: the picture's height and the natural height of the blocks beside it (a card is
+        // stretched to its row, so its content is measured)
+        if (canShrink(rows[i], mode)) {
+          const cards = [...r.querySelectorAll(':scope > .ws-row > .ws-card')];
+          const photo = r.querySelector(':scope > .ws-row > .ws-card[data-type="image"] .ws-photo');
+          const natural = (card) => {
+            const top = card.getBoundingClientRect().top;
+            const bottom = Math.max(top, ...[...card.children].map((c) => c.getBoundingClientRect().bottom));
+            const css = globalThis.getComputedStyle?.(card);
+            const pad = css ? (parseFloat(css.paddingBottom) || 0) + (parseFloat(css.borderBottomWidth) || 0) : 0;
+            const scale = card.offsetHeight ? card.getBoundingClientRect().height / card.offsetHeight : 1;
+            return ((bottom - top) / (scale || 1) + pad) / mm;
+          };
+          const others = cards.filter((c) => c.dataset.type !== 'image').map(natural);
+          if (photo) return { ...row, shrink: { photo: photo.offsetHeight / mm, others: Math.max(0, ...others) } };
+          return row;
+        }
         const block = rows[i]?.length === 1 ? rows[i][0] : null;
         if (!block || !canSplit(block, mode)) return row;
-        const spec = SPLITTABLE[block.type];
         // a reading is split in its one-column form, drawn once more for measuring
-        const el2 = spec.stacked ? el.querySelector(`.ws-measure-stack[data-row="${i}"]`) : r;
-        if (!el2) return row;
-        const box = el2.getBoundingClientRect();
-        const scale = el2.offsetHeight ? box.height / el2.offsetHeight : 1;
-        const at = (y) => (y - box.top) / (scale || 1) / mm;
-        const card = el2.querySelector('.ws-card');
-        const raw = typeof spec.items === 'function' ? spec.items(card, block) : [...el2.querySelectorAll(spec.items)].map((it) => it.getBoundingClientRect());
-        const items = raw.map((b) => ({ top: at(b.top), bottom: at(b.bottom) }));
-        if (!items.length || items.length !== itemCount(block)) return row;
-        return { ...row, split: { head: items[0].top, tail: el2.offsetHeight / mm - items[items.length - 1].bottom, items } };
+        const split = splitOf(block, SPLITTABLE[block.type].stacked ? el.querySelector(`.ws-measure-stack[data-row="${i}"]`) : r);
+        return split ? { ...row, split } : row;
       });
       const { pages: out, tall } = packPages(measured, { firstCap, nextCap, gap });
       setPages(out);
@@ -404,9 +470,12 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
     const ro = new ResizeObserver(run);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [rows, doc.meta, mode, flow, fontClass]);
+  }, [rows, doc.meta, mode, flow, fontClass, continuous]);
 
-  useLayoutEffect(() => { onPageCount?.(pages.length); }, [pages.length, onPageCount]);
+  // the continuous screen page: every row on one page that grows with its tasks
+  const shownPages = useMemo(() => (continuous ? [rows.map((_, i) => i)] : pages), [continuous, rows, pages]);
+  const shownTall = continuous ? [true] : tallPages;
+  useLayoutEffect(() => { onPageCount?.(shownPages.length); }, [shownPages.length, onPageCount]);
 
   // Edit mode: double-click a text on the sheet to change it in place (Enter or click away saves, Esc cancels).
   const editInline = (event) => {
@@ -477,22 +546,58 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
     el.addEventListener('blur', finish);
   };
 
-  const rowView = (row, key, measuring = false, part = null) => (
-    <div className="ws-row" key={key}>
+  // Touch (owner 2026-11-11: „editing the Õpik on a tablet is awkward”): a double tap zooms the page on a tablet, so a
+  // finger edits with two single taps — the first selects the block (its bar and settings), a second tap on a text of
+  // the selected block (or on the sheet's title) opens the same in-place editor a double click opens with a mouse.
+  const pointerKind = useRef('mouse');
+  const notePointer = (event) => { pointerKind.current = event.pointerType || 'mouse'; };
+  const tapToEdit = (event) => {
+    if (mode !== 'edit' || !onEditText || pointerKind.current === 'mouse') return;
+    if (event.target.closest?.('button, input, select, textarea, a, [role="toolbar"], .ws-resize, [contenteditable]')) return;
+    const card = event.target.closest?.('[data-block]');
+    if (card ? card.dataset.block !== selectedId : !event.target.closest?.('.ws-hdr, .ws-title')) return;
+    // the on-screen keyboard takes the lower ~40 %: a text below the middle first moves up, then the editor opens on it
+    const view = globalThis.visualViewport?.height || globalThis.innerHeight || 0;
+    const box = event.target.getBoundingClientRect?.();
+    if (view && box && box.bottom > view * 0.55) event.target.scrollIntoView?.({ block: 'start' });
+    editInline(event);
+  };
+  const editProps = mode === 'edit' ? { onPointerDownCapture: notePointer, onClickCapture: tapToEdit, onDoubleClick: editInline } : {};
+
+  // scale: a row drawn with its picture smaller to fit the page (pageSplit.js canShrink)
+  const rowView = (row, key, measuring = false, part = null, scale = 0) => (
+    <div className={`ws-row${scale ? ' is-pic-fit' : ''}`} key={key} style={scale ? { '--ws-pic-scale': scale } : undefined}>
       {row.map((b, i) => { const C = dnd && mode === 'edit' && !measuring ? DndCard : Card; return <C key={`${b.id}:${rev}`} block={b} num={nums[b.id]} mode={mode} ctx={ctx} theme={doc.meta.theme || ''} selected={!measuring && selectedId === b.id} hovered={!measuring && hoverId === b.id} onHover={mode === 'edit' && !measuring ? setHoverId : undefined} dropHint={dropHint?.id === b.id ? dropHint.side : ''} onSelect={onSelect} focused={focusId === b.id} onPick={onPick} onResize={onResize} onAddItem={onAddItem} onMarks={onMarks} note={blockNotes?.[b.id] || null} pop={measuring ? null : popFor(b.id)} badge={blockBadges?.[b.id] || null} extraClass={blockClasses?.[b.id] || ''} toolbar={!measuring && (selectedId === b.id || hoverId === b.id) && renderToolbar ? renderToolbar(b) : null} barSide={i === 0 ? 'left' : 'right'} onInsertAfter={onInsertAfter} flow={flow} joinedBefore={i > 0 && Boolean(b.joined)} joinedAbove={i === 0 && Boolean(b.joined)} joinedAfter={Boolean(row[i + 1]?.joined)} part={part} entity={!measuring} />; })}
     </div>
   );
+
+  // a page entry (pageSplit.js packPages): a row, a part of a split row, or one block of a stacked row (whole or a part)
+  const entryView = (e) => {
+    if (typeof e === 'number') return rows[e] && rowView(rows[e], e);
+    const row = rows[e.row];
+    if (!row) return null;
+    if (e.scale) return rowView(row, e.row, false, null, e.scale);
+    if (e.member === undefined) return rowView(row, `${e.row}:${e.from}`, false, e);
+    const block = row[e.member];
+    return block && rowView([stackedBlock(block)], `${e.row}.${e.member}:${e.from ?? ''}`, false, e.from === undefined ? null : e);
+  };
+
+  const richEditor = rich ? <Suspense fallback={null}><RichInlineEditor key={`${rich.blockId}:${rich.path.join('.')}`} rect={rich.rect} value={rich.value} multiline={rich.multiline} textStyle={rich.textStyle}
+    onCommit={(next) => { rich.el.classList.remove('ws-rich-hidden'); setRich(null); onEditText?.(rich.blockId, rich.path, next); }}
+    onCancel={() => { rich.el.classList.remove('ws-rich-hidden'); setRich(null); }} /></Suspense> : null;
 
   // the column: every block in its order on one long page; nothing to measure, nothing to split
   if (flow) {
     return (
       <TranscriptContext.Provider value={transcriptValue}>
-      <div ref={rootRef} className={`ws-root is-flow mode-${mode} ${themeClass(doc.meta.theme)} ${densityClass(doc.meta)} ${fontClass}`} onKeyDown={mode === 'interactive' ? focusNextField : undefined} onFocus={popIds.length ? trackTyping : undefined}>
+      <div ref={rootRef} className={`ws-root is-flow mode-${mode} ${themeClass(doc.meta.theme)} ${densityClass(doc.meta)} ${fontClass}`} onKeyDown={mode === 'interactive' ? focusNextField : undefined} onFocus={popIds.length ? trackTyping : undefined} onClick={mode === 'edit' ? () => onSelect?.(null) : undefined} {...editProps}>
         <div className="ws-page">
           {lead}
           <Header meta={doc.meta} />
           <div className="ws-flow">{rows.map((row, i) => rowView(row, i))}</div>
+          <FreeFlow items={flowItems(freeItems)} />
         </div>
+        {richEditor}
       </div>
       </TranscriptContext.Provider>
     );
@@ -500,30 +605,30 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
 
   return (
     <TranscriptContext.Provider value={transcriptValue}>
-    <div ref={rootRef} className={`ws-root mode-${mode} ${themeClass(doc.meta.theme)} ${densityClass(doc.meta)} ${fontClass}`} onFocus={popIds.length ? trackTyping : undefined} onClick={mode === 'edit' ? () => onSelect?.(null) : undefined} onDoubleClick={mode === 'edit' ? editInline : undefined}>
+    <div ref={rootRef} className={`ws-root mode-${mode} ${themeClass(doc.meta.theme)} ${densityClass(doc.meta)} ${fontClass}`} onFocus={popIds.length ? trackTyping : undefined} onClick={mode === 'edit' ? () => onSelect?.(null) : undefined} {...editProps}>
       {/* hidden measuring layer: a page of its own (same width, padding, font and theme as the real pages), grown to
           its content, so a row is measured exactly as it will be drawn */}
-      <div className="ws-measure" ref={measureRef} aria-hidden="true"><div className="ws-page-measure">
+      {continuous ? null : <div className="ws-measure" ref={measureRef} aria-hidden="true"><div className="ws-page-measure">
         <div className="ws-measure-head">{running ? <RunHead meta={doc.meta} running={running} /> : null}{lead}<Header meta={doc.meta} /></div>
         {rows.map((row, i) => <div className="ws-measure-row" key={i}>{rowView(row, i, true)}</div>)}
         {rows.map((row, i) => (row.length === 1 && SPLITTABLE[row[0].type]?.stacked && canSplit(row[0], mode)
           ? <div className="ws-measure-stack" data-row={i} key={`s${i}`}>{rowView(row, `s${i}`, true, { from: 0, to: itemCount(row[0]) })}</div> : null))}
-      </div></div>
-      {pages.map((idxs, p) => (
-        <div className={`ws-page${tallPages[p] ? ' is-tall' : ''}`} key={p}>
+        {rows.map((row, i) => (canStack(row, mode) ? row.map((b, k) => <div className="ws-measure-member" data-row={i} data-member={k} key={`m${i}:${k}`}>{rowView([stackedBlock(b)], `m${i}:${k}`, true)}</div>) : null))}
+      </div></div>}
+      {shownPages.map((idxs, p) => (
+        <div className={`ws-page${shownTall[p] ? ' is-tall' : ''}${continuous ? ' is-continuous' : ''}`} key={p}>
           {p === 0
             ? <>{running ? <RunHead meta={doc.meta} running={running} /> : null}{lead}<Header key={`head:${rev}`} meta={doc.meta} /></>
             : <RunHead meta={doc.meta} running={running} />}
-          <div className="ws-flow">{idxs.map((e) => (typeof e === 'number' ? rows[e] && rowView(rows[e], e) : rows[e.row] && rowView(rows[e.row], `${e.row}:${e.from}`, false, e)))}</div>
+          <div className="ws-flow">{idxs.map(entryView)}</div>
           {mode === 'edit' && idxs.length === 0 && (dnd ? <EmptyDrop /> : <div className="ws-empty">Lisa vasakult esimene plokk.</div>)}
           {dnd && mode === 'edit' && idxs.length > 0 ? <PageTailDrop page={p} lastId={lastBlockOf(rows, idxs)} /> : null}
-          <Footer meta={doc.meta} page={p + 1} pages={pages.length} bookPage={startPage ? startPage + p : undefined} running={running} />
+          <Footer meta={doc.meta} page={p + 1} pages={shownPages.length} bookPage={startPage ? startPage + p : undefined} running={running} />
+          <FreeLayer items={itemsOnPage(freeItems, p, shownPages.length)} edit={mode === 'edit' ? freeEdit : null} />
         </div>
       ))}
       {/* fallback={null}: the inline text editor floats over the text being edited, which stays on screen meanwhile */}
-      {rich ? <Suspense fallback={null}><RichInlineEditor key={`${rich.blockId}:${rich.path.join('.')}`} rect={rich.rect} value={rich.value} multiline={rich.multiline} textStyle={rich.textStyle}
-        onCommit={(next) => { rich.el.classList.remove('ws-rich-hidden'); setRich(null); onEditText?.(rich.blockId, rich.path, next); }}
-        onCancel={() => { rich.el.classList.remove('ws-rich-hidden'); setRich(null); }} /></Suspense> : null}
+      {richEditor}
     </div>
     </TranscriptContext.Provider>
   );

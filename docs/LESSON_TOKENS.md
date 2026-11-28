@@ -24,6 +24,11 @@ the package is used up — how many lessons are owed (to be invoiced and paid).
    a held lesson (`Toimunud`) and a no-show without notice (`Puudus_eta`, unless the plan has `chargeNoShow: false` or
    the lesson `billingWaived`) take one credit; another mark or a removed mark (the lesson is deleted) gives it back.
    Runs only for CRM v2 marks (`accountingSource: crm_v2`; the server lesson journal syncs packages itself), for cards with a package or lessons that took a credit.
+   A failed sync is not lost (audit 2026-11-28, `functions/lesson-tokens-retry-core.js`): a temporary error (contention,
+   unavailable, timeout) is tried again twice in the same run — the sync is idempotent by `requestId` — and a sync
+   that still fails writes one record per lesson to „Vead” (`clientErrors/lesson-tokens-<lessonId>`, route
+   `/server/syncLessonTokens`, lesson id only), so the admin sees it on the page and in the 07:00 digest. Repair: mark
+   the lesson again (remove the mark and set it) — the trigger runs once more.
 5. **Owed lessons („võlg”)**: a chargeable lesson held when no package has credits gets `lessonPackageStates/{lessonId}`
    `status: 'needs_attention'` (+ `lessonDate`) and the lesson `packageConsumptionStatus: 'needs_attention'`. A mark
    that no longer charges (notified absence, „Kooli kulul”, invoiced separately) or a removed lesson sets the state to
@@ -40,8 +45,9 @@ the package is used up — how many lessons are owed (to be invoiced and paid).
    - finance month view: under a token invoice „Tunnipakett · 8 tundi · peetud 5 · alles 3” (or „läbi”), before
      crediting „tunnid lisatakse pärast makset”; the student's newest token invoice of the month adds „võlg N tundi
      (uus arve)”.
-   - parent / student dashboard: the compact card with one line „Paketist alles N tundi” or „Pakett on läbi · N tundi
-     ootab tasumist”.
+   - parent / student: nothing. Owner 2026-11-02: lessons left are seen only by admin and the accountant; since the
+     review 2026-11-11 the rules no longer let the card's student / parent read packages, ledger or owed lessons (the
+     compact `LessonTokensCard` line is not mounted anywhere for them).
 
 ## One subject per package (Oleksiy 2026-11-03)
 
@@ -100,7 +106,7 @@ one number, one PDF, one e-mail, one payment — like the combined monthly / man
   runs its own backlog (`consumeTokenBacklog`: its card's lessons since the invoice date and owed lessons, of its subject).
   Response: `studentPackage` (first), `studentPackages`, `backlog { consumed, packages: [{ studentPackageId, studentId,
   consumed }] }`.
-- **Views**: student card „Tunnipakett”, parent / student line and Täna „Makstud tunnid lõppevad” read packages by
+- **Views**: student card „Tunnipakett” (finance tab, admin / finance) and Täna „Makstud tunnid lõppevad” read packages by
   `studentId`, so every line appears on its own card. Finance month view: `tokenInvoiceUsageLines` — „Ühine tunnipakett ·
   N tundi” and a line per card and subject („Mari · Eesti keel: 8 tundi · peetud 1 · alles 7”); owed lessons of a card
   once, on its newest token invoice (a combined invoice counts for each of its cards). `packagesForInvoices` returns an
@@ -146,10 +152,39 @@ linked automatically (no invoice reference is stored).
   lesson journal call the sync a second time after such a restore). An owed lesson owes its credits; the views count
   owed credits. A single credit left in an older package is not split with the next package: a 2-credit lesson takes a
   package with ≥ 2 left, the single credit waits for a 1-credit lesson or a correction.
-- `lessonPackageStates`: read by admin, finance and the card's own student / parent (the owed lessons); written only by
-  the server.
-- `studentPackages` / `packageLedger`: read by admin, finance and the card's own student / parent; written only by the server.
+- `lessonPackageStates`: read by admin and finance only (the owed lessons); written only by the server.
+- `studentPackages` / `packageLedger`: read by admin and finance only (not the card's student / parent since 2026-11-11);
+  written only by the server.
 - A credited token invoice cannot be cancelled (correct the package: financeApi `/student-packages/adjust`).
+
+## Individual / group packages (team 2026-11-18)
+
+„Õppesuunad: individuaalne / grupp” (ARCHITECTURE.md „Direction format”): a card may take Eesti keel individually and
+in a calendar group; each direction has its own price and its own lessons left.
+
+- **Owner 2026-11-18**: groups are billed month to month (group lessons on the normal monthly invoice, line „<aine> ·
+  grupp”). Group packages stay in the code for a subject that is on packages, but the UI does not push them.
+- **Invoice**: the „Tunnipakett” dialog shows „Vorm” (Individuaalne / Grupp) only when the subject is itself on lesson
+  packages and has a group direction or a group price (`tokenInvoiceRows.js tokenRowState`, `directionFormat.js formatsFor`). A group line sends `format: 'group'` (`/create-tokens`, and per item in
+  `/create-tokens-combined`; one family invoice may hold Eesti keel and Eesti keel · grupp). The server prices it with
+  `combined-invoice-core planForDirection` (`groupPrices[subject]`, none → the individual price; the dialog warns „Grupi
+  hind puudub …” before it is made), the line reads „Tunnipakett (Eesti keel · grupp): N × min × €”, the invoice /
+  `cardParts[i]` store `format: 'group'`. `lesson-tokens-core tokenInvoiceInput` keeps only `'group'`.
+- **Package**: `tokenPackageRecord` writes `tokenFormat: 'group'` (with `tokenSubject`); the grant ledger entry and the
+  audit carry it. A package without `tokenFormat` is individual — every package made before.
+- **Consumption** (`direction-format-core packageTiersForFormat`, in `syncLessonPackageConsumption`):
+  - no group package on the card → exactly the old tiers (subject packages, then the shared pool);
+  - a group lesson (`groupId`) → its subject's group packages; none → the old tiers without group packages, and the
+    consumption ledger entry gets `formatFallback: true` (Tunnipakett shows „grupitund individuaalsest paketist”);
+  - an individual lesson → the old tiers without group packages; only group packages on the card → not on packages
+    (`not_applicable`, takes nothing, owes nothing).
+  A group package's backlog („Lisa tunnid”) takes only group lessons (`tokenBacklogLessonIds format`).
+- **Views** (admin / finance only, as before): the Tunnipakett table shows a format badge next to the subject; a group
+  direction without a group package shows „Eesti keel · grupp: grupi tunnipaketti pole — grupitunnid võetakse selle aine
+  individuaalsest paketist. Grupid arveldatakse tavaliselt kuuarvega”. `subjectBalance(packages, subject, format)` counts what a lesson of that format can take.
+  Parents and students still see nothing.
+- Tests: `functions/direction-format-core.test.js`, `finance-emulator.integration.js` („lesson tokens: a group package
+  pays only the group lessons of its subject …”), `crm-v2/src/features/students/directionFormat.ui.test.jsx`.
 
 ## Open owner questions
 

@@ -1,4 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
+import { addDoc, arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
 import { requireFirebaseClient } from './client.js';
 import { shareInFlight } from './shareInFlight.js';
 import { canonicalTeacherName } from '../../utils/teachers.js';
@@ -11,6 +11,10 @@ function sort(items) {
   return items.sort((a, b) => `${a.date || a.startDate || '9999'} ${a.time || ''}`.localeCompare(`${b.date || b.startDate || '9999'} ${b.time || ''}`, 'et'));
 }
 
+const DAY_IDS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+// 'YYYY-MM-DD' → 'Mon'…, parsed at local noon so the weekday cannot shift with the time zone
+const dayOfDate = (date) => (/^\d{4}-\d{2}-\d{2}$/.test(date) ? DAY_IDS[new Date(`${date}T12:00:00`).getDay()] : '');
+
 export function payload(data, current = {}) {
   const now = new Date().toISOString();
   const date = String(data.date || current.date || '').trim();
@@ -20,7 +24,8 @@ export function payload(data, current = {}) {
     ...data,
     teacher: canonicalTeacherName(data.teacher || current.teacher),
     date,
-    day: data.day || current.day || ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(`${date}T12:00:00`).getDay()],
+    // a new date moves the weekday too (a weekly series follows its new start date); an explicit day still wins
+    day: data.day || dayOfDate(String(data.date || '').trim()) || current.day || dayOfDate(date),
     time: String(data.time || current.time || '09:00'),
     duration: Math.max(5, Number(data.duration || current.duration || 60)),
     recurring,
@@ -102,9 +107,15 @@ export const scheduleService = {
     return normalizeScheduleEvent(id, value);
   },
   // exact field changes for drag and drop (no recalculation of other fields)
-  async patch(id, fields) {
+  // `delta` = { excludeAdd: [dates] } or { excludeRemove: [dates] }: one date goes into or out of a weekly series'
+  // `excludedDates` without rewriting the whole list, so a tab that was opened hours ago cannot wipe a date another
+  // device excluded in the meantime (audit 2026-11-28). `fields.excludedDates` is then only the caller's local view.
+  async patch(id, fields, delta) {
     const { db } = requireFirebaseClient();
-    await updateDoc(doc(db, 'schedule', id), { ...fields, updatedAtIso: new Date().toISOString() });
+    const value = { ...fields, updatedAtIso: new Date().toISOString() };
+    if (delta?.excludeAdd?.length) value.excludedDates = arrayUnion(...delta.excludeAdd);
+    else if (delta?.excludeRemove?.length) value.excludedDates = arrayRemove(...delta.excludeRemove);
+    await updateDoc(doc(db, 'schedule', id), value);
     return { id, ...fields };
   },
   // Undo of a delete: the same record comes back under the same id (Google Calendar gets it again too).

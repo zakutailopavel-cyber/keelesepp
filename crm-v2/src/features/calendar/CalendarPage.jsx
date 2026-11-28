@@ -3,8 +3,9 @@ import { CalendarCheck, CalendarClock, CalendarRange, ChevronLeft, ChevronRight,
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext.jsx';
-import { Badge, Button, EmptyState, ErrorState, Input, LoadingState, Modal } from '../../components/ui/index.js';
+import { Badge, Button, EmptyState, ErrorState, Input, Modal, PageSkeleton } from '../../components/ui/index.js';
 import { useAsyncData } from '../../hooks/useAsyncData.js';
+import { useLaterReload } from '../../hooks/useLaterReload.js';
 import { isSameTeacher } from '../../utils/teachers.js';
 import { financeApi } from '../../services/firebase/financeApi.js';
 import { classroomsService } from '../../services/firebase/classrooms.js';
@@ -14,6 +15,7 @@ import { lessonNotesService } from '../../services/firebase/lessonNotes.js';
 import { lessonsService } from '../../services/firebase/lessons.js';
 import { libraryService } from '../../services/firebase/library.js';
 import { liveLessonInvitationsService } from '../../services/firebase/liveLessonInvitations.js';
+import { liveGuestService } from '../../services/firebase/liveGuest.js';
 import { scheduleService } from '../../services/firebase/schedule.js';
 import { studentAvailabilityService } from '../../services/firebase/studentAvailability.js';
 import { studentsService } from '../../services/firebase/students.js';
@@ -23,20 +25,24 @@ import { websiteLeadsService } from '../../services/firebase/websiteLeads.js';
 import { timesFromLeads, withLeadTimes } from './leadTimes.js';
 import ChangeRequestsPanel from './ChangeRequestsPanel.jsx';
 import { studentAccountUid } from '../live-classroom/invitationModel.js';
+import StudentForm from '../students/StudentForm.jsx';
 import { isLessonKey, looseLessonKey, parseHeld, rememberLessonLink, rememberLessonTiming } from '../live-classroom/lessonLink.js';
 import { handoffFields, handoffTopic, takeLessonHandoff } from '../live-classroom/lessonHandoff.js';
 import { canQuickCompleteLesson, isPastLesson, tallinnClock } from './quickAttendance.js';
 import { scheduleOverlaps } from '../../services/firebase/schedule.js';
 import { ROLES } from '../../utils/roles.js';
 import { LESSON_MARKS, LESSON_STATE_LABELS, datesForView, filterCalendarEvents, withoutArchivedFuture, groupCalendarEvents, lessonState, occurrencesForDates, withCurrentStudentNames, withLessonSubjects, resolveOccurrenceRecord, shiftDate, startOfWeek, toIsoDate } from './calendarView.js';
-import { calendarTones, canMove, cleanPersonalColors, planDelete, planMove, planSubstitute, teacherTone, toClock, toMinutes } from './calendarGrid.js';
+import { calendarTones, canMove, cleanPersonalColors, excludeDateOps, planDelete, planMove, planSubstitute, teacherTone, toClock, toMinutes } from './calendarGrid.js';
 import CalendarColors from './CalendarColors.jsx';
+import { withMarkedLesson } from './markInPlace.js';
 import { buildTopicCatalog, suggestTopic, topicFields, topicLine } from './lessonTopic.js';
 import TimeGrid, { LessonKindsLegend } from './TimeGrid.jsx';
 import { unplannedStudents } from './unplannedStudents.js';
 import { markingSplit } from './unmarkedLessons.js';
 import QuickMarkButtons, { MarkUndoToast } from './QuickMarkButtons.jsx';
 import { MARK_LABELS, useMarkUndo } from './quickMark.js';
+import { canMarkLessonCash, euroShort, lessonCashLessonId, toimusUndo } from '../cash/lessonCash.js';
+import { useLessonCash } from '../cash/useLessonCashMarks.js';
 import { unmarkedLessonsService } from '../../services/firebase/unmarkedLessons.js';
 import { DAY_IDS, bandsOn, cellStatus, paintSlot, setCellStatus, slotsOn } from './availabilityModel.js';
 import CellStatusMenu from './CellStatusMenu.jsx';
@@ -90,7 +96,7 @@ function periodLabel(anchor, view, dates) {
 }
 
 
-function StudentCombobox({ students, value, onChange }) {
+function StudentCombobox({ students, value, onChange, onNew }) {
   const selected = students.find((student) => student.id === value);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -115,7 +121,7 @@ function StudentCombobox({ students, value, onChange }) {
     if (event.key === 'Escape') setOpen(false);
   };
 
-  return <label className="student-combobox form-grid__wide"><span className="field__label">Õpilane</span><div className="student-combobox__control"><Search size={17} /><input role="combobox" aria-expanded={open} aria-controls="lesson-student-options" aria-autocomplete="list" placeholder="Kirjuta õpilase nimi…" value={inputValue} onFocus={() => { setQuery(selected?.name || ''); setOpen(true); }} onBlur={() => window.setTimeout(() => setOpen(false), 120)} onKeyDown={keyDown} onChange={(event) => { setQuery(event.target.value); onChange(''); setActiveIndex(0); setOpen(true); }} required /></div>{open ? <div className="student-combobox__options" id="lesson-student-options" role="listbox">{matches.length ? matches.map((student, index) => <button type="button" role="option" aria-selected={student.id === value} className={index === activeIndex ? 'is-active' : ''} key={student.id} onMouseDown={(event) => event.preventDefault()} onClick={() => choose(student)}><strong>{student.name}</strong><small>{[student.teacher, student.phone || student.email].filter(Boolean).join(' · ') || 'Kontakt puudub'}</small></button>) : <div className="student-combobox__empty">Ühtegi õpilast ei leitud.</div>}</div> : null}</label>;
+  return <label className="student-combobox form-grid__wide"><span className="field__label">Õpilane</span><div className="student-combobox__control"><Search size={17} /><input role="combobox" aria-expanded={open} aria-controls="lesson-student-options" aria-autocomplete="list" placeholder="Kirjuta õpilase nimi…" value={inputValue} onFocus={() => { setQuery(selected?.name || ''); setOpen(true); }} onBlur={() => window.setTimeout(() => setOpen(false), 120)} onKeyDown={keyDown} onChange={(event) => { setQuery(event.target.value); onChange(''); setActiveIndex(0); setOpen(true); }} required /></div>{open ? <div className="student-combobox__options" id="lesson-student-options" role="listbox">{matches.length ? matches.map((student, index) => <button type="button" role="option" aria-selected={student.id === value} className={index === activeIndex ? 'is-active' : ''} key={student.id} onMouseDown={(event) => event.preventDefault()} onClick={() => choose(student)}><strong>{student.name}</strong><small>{[student.teacher, student.phone || student.email].filter(Boolean).join(' · ') || 'Kontakt puudub'}</small></button>) : <div className="student-combobox__empty">Ühtegi õpilast ei leitud.</div>}{onNew ? <button type="button" className="student-combobox__new" onMouseDown={(event) => event.preventDefault()} onClick={() => { setOpen(false); onNew(inputValue.trim()); }}><strong><Plus size={14} /> {inputValue.trim() ? `Uus õpilane: „${inputValue.trim()}”` : 'Uus õpilane'}</strong><small>Proovitund või esimene tund: kaart luuakse kohe, kontot pole vaja</small></button> : null}</div> : null}</label>;
 }
 
 function LessonButton({ item, compact = false, onClick, onComplete, completing }) {
@@ -143,7 +149,7 @@ function RunOnce({ run }) {
   return null;
 }
 
-export default function CalendarPage({ markingRepository = unmarkedLessonsService, scheduleRepository = scheduleService, studentRepository = studentsService, groupRepository = groupsService, lessonRepository = lessonsService, libraryRepository = libraryService, googleCalendarRepository, teacherRepository = teachersService, liveRepository = liveLessonInvitationsService, availabilityRepository = teacherAvailabilityService, changeRequests = lessonChangeRequestsService, takeHandoff = takeLessonHandoff, noteRepository = lessonNotesService, roomRepository = classroomsService, financeRepository = financeApi, studentTimesRepository = studentAvailabilityService, leadsRepository = websiteLeadsService }) {
+export default function CalendarPage({ markingRepository = unmarkedLessonsService, scheduleRepository = scheduleService, studentRepository = studentsService, groupRepository = groupsService, lessonRepository = lessonsService, libraryRepository = libraryService, googleCalendarRepository, teacherRepository = teachersService, liveRepository = liveLessonInvitationsService, guestRepository = liveGuestService, availabilityRepository = teacherAvailabilityService, changeRequests = lessonChangeRequestsService, takeHandoff = takeLessonHandoff, noteRepository = lessonNotesService, roomRepository = classroomsService, financeRepository = financeApi, studentTimesRepository = studentAvailabilityService, leadsRepository = websiteLeadsService }) {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -199,6 +205,12 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
   const [dragging, setDragging] = useState(null); // the lesson being dragged in the grid (its student's times show)
   const [plannerOpen, setPlannerOpen] = useState(() => searchParams.get('planeerija') === '1');
   const isAdmin = user.roles.includes(ROLES.ADMIN);
+  // a trial lesson for a person who has no card yet (owner 2026-11-21): „Uus tund” → „Uus õpilane” creates the card
+  // in place and picks it; no login account is needed. A free trial is marked „Kooli kulul” (reason: proovitund).
+  const [newStudent, setNewStudent] = useState(null);
+  // „Makstud sularahas” on the phone agenda (owner 2026-11-10): the teacher's own lesson-cash marks
+  // cash at the lesson (owner 2026-11-11): one flow with „Toimus” (features/cash/lessonCash.js toimusUndo)
+  const cash = useLessonCash(financeRepository, Boolean(user?.uid));
   useEffect(() => {
     if (!changeRequests?.subscribePending || !user?.uid) return undefined;
     try { return changeRequests.subscribePending({ teacherUid: user.uid, all: isAdmin }, setChangeRequestList, () => setChangeRequestList([])); } catch { return undefined; }
@@ -211,10 +223,11 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     groupRepository.list(teacherOnly ? { teacherUid: user.uid, teacherName: user.displayName, includeFormer: true } : {}),
     lessonRepository.listForCalendar(teacherOnly ? { teacherUid: user.uid } : {}),
     studentRepository.list({ status: 'archived', pageSize: 500, exhaustive: true, ...(teacherOnly ? { scopeTeacherUid: user.uid } : {}) }).then((result) => result.items || []).catch(() => []),
-  ]), [groupRepository, lessonRepository, scheduleRepository, studentRepository, teacherOnly, user.displayName, user.uid]);
+  ]), [groupRepository, lessonRepository, scheduleRepository, studentRepository, teacherOnly, user.displayName, user.uid], { cacheKey: `calendar:${user.uid}:${teacherOnly ? 'own' : 'all'}` });
   // a lesson marked or fixed in the side drawer over the calendar (a student's card → „Tunnid”): the calendar reads its
   // journal again in place — it stays on screen (see below), the week, filters and scroll are kept
   useEntityChanged('lesson', () => { state.reload(); });
+  const reloadLater = useLaterReload(state.reload);
   // the students' „Sobivad ajad” (studentAvailability): an administrator reads all, a teacher their own students' cards
   const scopedStudentIds = teacherOnly && state.data ? state.data[1].items.map((student) => student.id).join(',') : '';
   const studentTimesState = useAsyncData(async () => {
@@ -270,7 +283,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
   // the whole page turned into „Laen kalendrit…” after every „Kohal” click, so the click looked lost)
   if (!state.data) {
     if (state.error) return <ErrorState message={state.error.message} onRetry={state.reload} />;
-    return <LoadingState label="Laen kalendrit…" />;
+    return <PageSkeleton label="Laen kalendrit…" kpis={0} />;
   }
   const [scheduleEvents, students, groups, lessonRecords] = state.data;
   const studentMap = new Map(students.items.map((student) => [student.id, student]));
@@ -591,7 +604,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
       return created;
     }
     for (const op of ops) {
-      if (op.op === 'patch') await scheduleRepository.patch(op.id, op.fields);
+      if (op.op === 'patch') await (op.delta ? scheduleRepository.patch(op.id, op.fields, op.delta) : scheduleRepository.patch(op.id, op.fields));
       else if (op.op === 'create') created[op.key] = (await scheduleRepository.create(op.data)).id;
       else if (op.op === 'remove' && created[op.key]) await scheduleRepository.remove(created[op.key]);
       else if (op.op === 'delete') await scheduleRepository.remove(op.id);
@@ -674,6 +687,14 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     await state.reload();
   };
 
+  // a mark shows at once from the record just written (calendar/markInPlace.js); the full reload is not waited for
+  // and runs once, a moment after the last mark of a row — a load already on its way is older than the mark and is
+  // dropped. A mark without a record to show is reloaded straight away.
+  const showMark = (record, item) => {
+    if (!record?.id) { state.reload(); return; }
+    state.mutate((data) => withMarkedLesson(data, record, item), { dropPending: true });
+    reloadLater();
+  };
   // ── lesson panel actions ─────────────────────────────────────
   const markDone = async (details) => {
     if (!panelItem) return;
@@ -681,9 +702,11 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     try {
       // the same path as the side drawer's lesson panel (lessonActions.js): the mark, „kooli kulul” (Oleksiy
       // 2026-10-19), the homework
-      await markOccurrence({ lessonRepository, financeRepository, libraryRepository }, panelItem, user, details, studentMap.get(panelItem.studentId));
+      const item = panelItem;
+      const record = await markOccurrence({ lessonRepository, financeRepository, libraryRepository }, item, user, details, studentMap.get(item.studentId));
       setPanelKey('');
-      await state.reload();
+      // like the quick mark: shown at once from the saved record, the reload is not waited for
+      showMark(record, item);
       return true;
     } catch (error) {
       if (error.marked) await state.reload();
@@ -705,8 +728,8 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     setQuickCompleting(item.occurrenceId); setActionError('');
     try {
       const suggestion = catalog ? suggestTopic(catalog, { studentLevel: studentMap.get(item.studentId)?.level || '', history: historyOf(item.studentId), plan: studentMap.get(item.studentId)?.studyPlan }) : null;
-      await lessonRepository.completeFromSchedule(item, user, topicFields(suggestion));
-      await state.reload();
+      const record = await lessonRepository.completeFromSchedule(item, user, topicFields(suggestion));
+      showMark(record, item);
     } catch (error) { setActionError(error.message || 'Tunni arvestamine ebaõnnestus.'); } finally { setQuickCompleting(''); }
   };
   // the phone agenda's inline „Toimus ✓” / „Puudus ▾”: the same path as quickDone (completeFromSchedule with the
@@ -718,10 +741,17 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
       const suggestion = status === 'Toimunud' && catalog ? suggestTopic(catalog, { studentLevel: studentMap.get(item.studentId)?.level || '', history: historyOf(item.studentId), plan: studentMap.get(item.studentId)?.studyPlan }) : null;
       const record = await lessonRepository.completeFromSchedule(item, user, { ...topicFields(suggestion), status });
       const label = `${item.studentName || 'Õpilane'} ${item.time || ''}: ${MARK_LABELS[status]}`;
-      if (record?.id && lessonRepository.removeMark) {
-        setMarkUndo({ label, run: async () => { await lessonRepository.removeMark(record, user, { scheduleRecurring: Boolean(item.recurring) }); await state.reload(); } });
+      const cashable = status === 'Toimunud' && canMarkLessonCash(item, { uid: user.uid, isAdmin });
+      // a „Maksab sularahas” card: the same tap records the cash (the server's amount for this subject and length)
+      let paidCents = 0;
+      if (cashable && cash.priceFor(item) > 0) {
+        try { paidCents = await cash.record(item); } catch (error) { setActionError(`Tund on märgitud, sularaha jäi märkimata: ${error.message || 'proovi „Maksis sularahas”.'}`); }
       }
-      await state.reload();
+      if (record?.id && !record.alreadyMarked && lessonRepository.removeMark) {
+        const unmark = async () => { await lessonRepository.removeMark(record, user, { scheduleRecurring: Boolean(item.recurring) }); await state.reload(); };
+        setMarkUndo(toimusUndo({ item, label, unmark, cash, paidCents, offerCash: cashable }));
+      }
+      showMark(record, item);
     } catch (error) { setActionError(fixMarkError(error)); } finally { setInlineBusy(''); }
   };
   const substituteOccurrence = async (teacher) => {
@@ -744,9 +774,9 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     setPanelSaving(true); setPanelError('');
     try {
       if (item.recurring) {
-        const excluded = item.excludedDates || [];
-        await scheduleRepository.patch(item.id, { excludedDates: [...new Set([...excluded, item.occurrenceDate])] });
-        setUndo({ label: `${item.studentName} tühistatud ${item.occurrenceDate}`, plan: { undo: [{ op: 'patch', id: item.id, fields: { excludedDates: excluded } }] }, created: {}, item });
+        const exclude = excludeDateOps(item, item.occurrenceDate);
+        await scheduleRepository.patch(item.id, exclude.apply.fields, exclude.apply.delta);
+        setUndo({ label: `${item.studentName} tühistatud ${item.occurrenceDate}`, plan: { undo: [exclude.undo] }, created: {}, item });
       } else {
         await scheduleRepository.cancel(item.id, item);
         setUndo({ label: `${item.studentName} tühistatud ${item.occurrenceDate}`, plan: { undo: [{ op: 'patch', id: item.id, fields: { status: item.status || 'Planeeritud' } }] }, created: {}, item });
@@ -786,7 +816,11 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     try {
       const title = `${item.subject || student.subject || 'Õppetund'} · ${item.time}`;
       // the link lets the server mark this lesson held when the room closes, on any device (functions/live-auto-mark.js)
-      const invitation = await liveRepository.create({ student, title, lesson: { scheduleId: item.id, occurrenceDate: item.occurrenceDate } }, user);
+      // a student without a login (a trial lesson, owner 2026-11-21): a lesson link instead of an invitation
+      // (functions/live-guest.js) — the room shows the link to send; the teacher marks the lesson as usual
+      const invitation = studentAccountUid(student)
+        ? await liveRepository.create({ student, title, lesson: { scheduleId: item.id, occurrenceDate: item.occurrenceDate } }, user)
+        : { id: (await guestRepository.createLink({ studentId: student.id, title })).invitationId };
       rememberLessonLink(invitation.id, `${item.occurrenceId}|${item.occurrenceDate}`);
       rememberLessonTiming(invitation.id, { date: item.occurrenceDate, time: item.time, duration: item.duration });
       navigate(`/live-classroom?invitation=${encodeURIComponent(invitation.id)}`);
@@ -866,13 +900,20 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
         const past = isPastLesson(item, today, nowClock);
         const markable = past && canQuickCompleteLesson(item);
         const groupOpen = past && item.isGroup && lessonState(item) === 'planned';
+        // cash at the lesson (owner 2026-11-11): a „Maksab sularahas” card's „Toimus” records the cash too; a paid
+        // lesson shows the sum (no separate cash button any more)
+        const cashCents = markable && canMarkLessonCash(item, { uid: user.uid, isAdmin }) ? cash.priceFor(item) : 0;
+        const cashMark = past ? cash.marks[lessonCashLessonId(item)] || null : null;
         return <div className={`cal-agenda__row tone-${teacherTone(item.teacherUid || item.teacher, tones)}${markable || groupOpen ? ' has-actions' : ''}`} key={item.occurrenceId}>
           <button type="button" className="cal-agenda__open" onClick={() => openPanel(item)}>
             <time>{item.time}</time>
             <span><strong>{item.online ? <Badge tone="info">veeb</Badge> : null} <SubjectTag subject={item.subject} />{item.studentName}{item.adminNote ? <StickyNote className="cal-note-icon" size={14} aria-label="Admini märkus" /> : null}</strong><small>{item.recordTopic || [item.isGroup ? 'Grupp' : '', item.teacher, `${item.duration} min`].filter(Boolean).join(' · ')}</small></span>
             {lessonState(item) === 'planned' ? (markable ? <Badge tone="warning">Märkimata</Badge> : null) : <Badge tone={{ done: 'success', absent: 'warning', cancelled: 'danger' }[lessonState(item)]}>{LESSON_STATE_LABELS[lessonState(item)]}</Badge>}
+            {cashMark && lessonState(item) !== 'planned' ? <Badge tone="info">sularahas {euroShort(cashMark.amountCents)}</Badge> : null}
           </button>
-          {markable ? <div className="cal-agenda__actions"><QuickMarkButtons item={item} busy={inlineBusy.startsWith(`${item.occurrenceId}|`) ? inlineBusy.split('|')[1] : ''} disabled={Boolean(inlineBusy)} onMark={inlineMark} /></div> : null}
+          {markable ? <div className="cal-agenda__actions">
+            <QuickMarkButtons item={item} busy={inlineBusy.startsWith(`${item.occurrenceId}|`) ? inlineBusy.split('|')[1] : ''} disabled={Boolean(inlineBusy)} onMark={inlineMark} cashCents={cashCents} />
+          </div> : null}
           {groupOpen ? <div className="cal-agenda__actions"><button type="button" className="qm__btn" onClick={() => openPanel(item)}>Kohalolu</button></div> : null}
         </div>;
       })}
@@ -903,6 +944,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     </div>
     {narrow && (teacherOnly || isAdmin) && unmarkedCount ? <Link className="button button--primary cal2-mark-cta" to="/calendar/markimata"><CalendarCheck size={18} /> Märgi tunnid ({unmarkedCount})</Link> : null}
     <ChangeRequestsPanel requests={changeRequestList} focusId={searchParams.get('request') || ''} busy={requestBusy} onAccept={acceptChangeRequest} onDecline={declineChangeRequest} onAbsent={absentChangeRequest} />
+    {state.stale ? <p className="page-refreshing" role="status">Uuendan andmeid…</p> : null}
     <div className="calendar-filter-summary cal2-summary" aria-live="polite">
       <span><strong>{occurrences.length}</strong> tundi valitud perioodil</span>
       {filters.student ? <button type="button" className="cal2-chip" onClick={() => setFilters({ ...filters, student: '' })}>Õpilane: {studentMap.get(filters.student)?.name || filters.student} <X size={13} /></button> : null}
@@ -1072,7 +1114,8 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
           teachers={substitutes}
           onStartLive={startLive}
           startingLive={startingLive}
-          liveBlocked={panelItem.isGroup ? '' : !studentMap.get(panelItem.studentId) ? 'Õpilase kaarti ei leitud.' : studentAccountUid(studentMap.get(panelItem.studentId)) ? '' : 'Õpilasel pole veel sisselogimiskontot: seo konto õpilase kaardil, siis saab tunni alustada.'}
+          liveBlocked={panelItem.isGroup ? '' : !studentMap.get(panelItem.studentId) ? 'Õpilase kaarti ei leitud.' : ''}
+          liveHint={!panelItem.isGroup && studentMap.get(panelItem.studentId) && !studentAccountUid(studentMap.get(panelItem.studentId)) ? 'Õpilasel pole kontot: tekib tunnilink, mille saadad õpilasele (kehtib tänase päeva lõpuni).' : ''}
           today={today}
         >
           {/* a group lesson opens on the attendance (owner 2026-11-09: groups stay manual, but one tap away) */}
@@ -1090,7 +1133,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
       ) : null}
     </div>
 
-    <MarkUndoToast undo={markUndo} onClose={() => setMarkUndo(null)} onError={(error) => setActionError(fixMarkError(error))} />
+    <MarkUndoToast undo={markUndo} onClose={() => setMarkUndo(null)} onReplace={setMarkUndo} onError={(error) => setActionError(fixMarkError(error))} />
     {undo ? <div className="cal2-toast" role="status"><span>{undo.label}</span><button type="button" onClick={undoMove}><Undo2 size={15} /> Tühista</button><button type="button" aria-label="Sulge" onClick={() => setUndo(null)}><X size={15} /></button></div> : null}
 
     <Modal open={Boolean(moveAsk)} title={moveAsk?.item.recurring ? 'Korduv tund' : 'Tõsta tund?'} onClose={() => setMoveAsk(null)} footer={moveAsk?.item.recurring
@@ -1106,6 +1149,12 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
       {deleteAsk ? <p>Kustutada <b>{deleteAsk.studentName || 'õpilase'}</b> tund {new Date(`${deleteAsk.occurrenceDate}T12:00:00`).toLocaleDateString('et-EE', { weekday: 'long', day: 'numeric', month: 'long' })} kell {deleteAsk.time}? Tund kaob kalendrist ja Google Calendarist; kohe pärast saad selle tagasi võtta.{deleteAsk.recurring ? ' Tund kordub igal nädalal: vali, kas kustutada ainult see kuupäev või ka kõik järgmised.' : ''}</p> : null}
     </Modal>
 
-    <Modal open={modal} title={editing ? 'Muuda tundi' : 'Uus tund'} onClose={closeModal} footer={<>{editing && !editing.recurring ? <Button variant="danger" disabled={saving || Boolean(editing.lessonRecordId)} onClick={async () => { if (!(await askConfirm('Kas tühistada see tund?'))) return; setSaving(true); try { await scheduleRepository.cancel(editing.id, editing); setUndo({ label: `${editing.studentName} tühistatud ${editing.occurrenceDate || editing.date}`, plan: { undo: [{ op: 'patch', id: editing.id, fields: { status: editing.status || 'Planeeritud' } }] }, created: {}, item: editing }); setModal(false); setEditing(null); setPanelKey(''); await state.reload(); } catch (error) { setActionError(error.message); } finally { setSaving(false); } }}><XCircle size={17} /> Tühista tund</Button> : null}{editing?.recurring && editing.occurrenceDate ? <Button variant="danger" disabled={saving} onClick={() => { setModal(false); setDeleteAsk(editing); }}><XCircle size={17} /> Lõpeta või kustuta…</Button> : null}<span className="modal__footer-spacer" /><Button variant="secondary" onClick={closeModal}>Loobu</Button><Button loading={saving} type="submit" form="lesson-form">{formWindowAsk ? 'Salvesta ikkagi' : editing ? 'Salvesta muudatused' : 'Salvesta tund'}</Button></>}><form id="lesson-form" className="form-grid" onSubmit={submit}>{actionError && modal ? <p className="form-error form-grid__wide" role="alert">{actionError}</p> : null}<StudentCombobox students={students.items} value={form.studentId} onChange={(studentId) => setForm({ ...form, studentId, subject: '' })} />{formTracks.length > 1 ? <div className="field form-grid__wide"><label className="field__label" htmlFor="lesson-track">Õppesuund</label><select id="lesson-track" className="cal2-select" value={lessonSubject(formStudent, formTeacher.teacherUid)} onChange={(event) => { const track = formTracks.find((item) => item.subject === event.target.value); setForm({ ...form, subject: event.target.value, ...(isAdmin && track?.teacherUid ? { teacherUid: track.teacherUid } : {}) }); }}>{formTracks.map((track) => <option value={track.subject} key={track.id || track.subject}>{track.subject}{track.teacher ? ` · ${track.teacher}` : ''}</option>)}</select></div> : null}{isAdmin && (teacherState.data || []).length ? <div className="field form-grid__wide"><label className="field__label" htmlFor="lesson-teacher">Õpetaja</label><select id="lesson-teacher" className="cal2-select" value={form.teacherUid} onChange={(event) => setForm({ ...form, teacherUid: event.target.value })}><option value="">{studentMap.get(form.studentId)?.teacher ? `Õpilase õpetaja (${studentMap.get(form.studentId).teacher})` : 'Õpilase õpetaja'}</option>{teacherState.data.map((teacher) => <option value={teacher.id} key={teacher.id}>{teacher.name}</option>)}</select></div> : null}<Input label="Kuupäev" type="date" value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} required /><Input label="Kellaaeg" type="time" value={form.time} onChange={(event) => setForm({ ...form, time: event.target.value })} required /><Input label="Kestus minutites" type="number" min="5" step="5" value={form.duration} onChange={(event) => setForm({ ...form, duration: event.target.value })} required />{editing ? null : <label className="checkbox-field"><input type="checkbox" checked={form.recurring} onChange={(event) => setForm({ ...form, recurring: event.target.checked })} /><span>Kordub igal nädalal</span></label>}<label className="checkbox-field"><input type="checkbox" checked={Boolean(form.online)} onChange={(event) => setForm({ ...form, online: event.target.checked })} /><span>Veebitund (online)</span></label>{formRoomChoices.length ? <div className="field form-grid__wide"><label className="field__label" htmlFor="lesson-room">Kabinet</label><select id="lesson-room" className="cal2-select" value={form.roomId || ''} onChange={(event) => setForm({ ...form, roomId: event.target.value })}><option value="">{formRoomChoices.some((room) => !room.takenOn) ? 'Vaba kabinet automaatselt' : 'Kõik kabinetid on hõivatud'}</option>{formRoomChoices.map((room) => <option key={room.id} value={room.id} disabled={Boolean(room.takenOn)}>{room.name}{room.takenOn ? ` — hõivatud${form.recurring ? ` (${room.takenOn})` : ''}` : ''}</option>)}</select>{formRoomChoices.every((room) => room.takenOn) ? <p className="form-error" role="alert">Kõik kabinetid on sel ajal hõivatud: märgi tund veebitunniks või vali teine aeg.</p> : null}</div> : null}{formWindowAsk ? <p className="form-grid__wide cal2-window-ask" role="alert">{formWindowAsk} Kas salvestan tunni ikkagi? Vajuta „Salvesta ikkagi”.</p> : null}{formWarnings.some((text) => text !== formWindowAsk) ? <ul className="form-grid__wide cal2-warnings" role="status" aria-label="Hoiatused">{formWarnings.filter((text) => text !== formWindowAsk).map((text) => <li key={text}>{text}</li>)}</ul> : null}{formStudent && !formNoTimes ? <div className="form-grid__wide cal2-form-times" role="group" aria-label="Õpilase sobivad vabad ajad"><span className="field__label">{formStudent.name}: sobivad vabad ajad</span>{formSuggestions.length ? <div className="cal2-form-times__list">{formSuggestions.map((item) => { const on = form.date === item.date && form.time === item.time; return <button type="button" key={`${item.date} ${item.time}`} aria-pressed={on} className={`cal2-form-time${on ? ' is-on' : ''}${item.student === 'best' ? ' is-best' : ''}`} onClick={() => setForm({ ...form, date: item.date, time: item.time })}>{new Date(`${item.date}T12:00:00`).toLocaleDateString('et-EE', { weekday: 'short', day: 'numeric', month: 'numeric' })} {item.time}{item.student === 'best' ? ' ★' : ''}</button>; })}</div> : <small className="form-hint">Järgmise kahe nädala sobivad ajad on hõivatud{timesLine(studentTimes.get(formStudent.id)) ? ` · õpilase ajad: ${timesLine(studentTimes.get(formStudent.id))}` : ''}.</small>}</div> : null}{formNoTimes ? <p className="form-grid__wide form-hint">{formStudent.name}: sobivad ajad puuduvad — <Link to={`/students/${formStudent.id}#sobivad-ajad`}>ava kaart</Link> või saada õpilasele link /ajad.</p> : null}{parallel.length ? <p className="form-grid__wide form-hint cal2-parallel" role="status">Samal ajal on ka: {parallel.map((item) => `${item.time} ${item.studentName || 'tund'}`).join(', ')}. Tunnid toimuvad paralleelselt.</p> : null}{editing?.recurring ? <p className="form-grid__wide form-hint">Siin muudetud aeg kehtib kogu sarjale. Ühe tunni muutmiseks lohista see kalendris.</p> : null}</form></Modal>
+    <Modal open={modal} title={editing ? 'Muuda tundi' : 'Uus tund'} onClose={closeModal} footer={<>{editing && !editing.recurring ? <Button variant="danger" disabled={saving || Boolean(editing.lessonRecordId)} onClick={async () => { if (!(await askConfirm('Kas tühistada see tund?'))) return; setSaving(true); try { await scheduleRepository.cancel(editing.id, editing); setUndo({ label: `${editing.studentName} tühistatud ${editing.occurrenceDate || editing.date}`, plan: { undo: [{ op: 'patch', id: editing.id, fields: { status: editing.status || 'Planeeritud' } }] }, created: {}, item: editing }); setModal(false); setEditing(null); setPanelKey(''); await state.reload(); } catch (error) { setActionError(error.message); } finally { setSaving(false); } }}><XCircle size={17} /> Tühista tund</Button> : null}{editing?.recurring && editing.occurrenceDate ? <Button variant="danger" disabled={saving} onClick={() => { setModal(false); setDeleteAsk(editing); }}><XCircle size={17} /> Lõpeta või kustuta…</Button> : null}<span className="modal__footer-spacer" /><Button variant="secondary" onClick={closeModal}>Loobu</Button><Button loading={saving} type="submit" form="lesson-form">{formWindowAsk ? 'Salvesta ikkagi' : editing ? 'Salvesta muudatused' : 'Salvesta tund'}</Button></>}><form id="lesson-form" className="form-grid" onSubmit={submit}>{actionError && modal ? <p className="form-error form-grid__wide" role="alert">{actionError}</p> : null}<StudentCombobox students={students.items} value={form.studentId} onChange={(studentId) => setForm({ ...form, studentId, subject: '' })} onNew={editing ? undefined : (name) => setNewStudent({ name, contactNotes: `Proovitund ${form.date.split('-').reverse().join('.')}` })} />{formTracks.length > 1 ? <div className="field form-grid__wide"><label className="field__label" htmlFor="lesson-track">Õppesuund</label><select id="lesson-track" className="cal2-select" value={lessonSubject(formStudent, formTeacher.teacherUid)} onChange={(event) => { const track = formTracks.find((item) => item.subject === event.target.value); setForm({ ...form, subject: event.target.value, ...(isAdmin && track?.teacherUid ? { teacherUid: track.teacherUid } : {}) }); }}>{formTracks.map((track) => <option value={track.subject} key={track.id || track.subject}>{track.subject}{track.teacher ? ` · ${track.teacher}` : ''}</option>)}</select></div> : null}{isAdmin && (teacherState.data || []).length ? <div className="field form-grid__wide"><label className="field__label" htmlFor="lesson-teacher">Õpetaja</label><select id="lesson-teacher" className="cal2-select" value={form.teacherUid} onChange={(event) => setForm({ ...form, teacherUid: event.target.value })}><option value="">{studentMap.get(form.studentId)?.teacher ? `Õpilase õpetaja (${studentMap.get(form.studentId).teacher})` : 'Õpilase õpetaja'}</option>{teacherState.data.map((teacher) => <option value={teacher.id} key={teacher.id}>{teacher.name}</option>)}</select></div> : null}<Input label="Kuupäev" type="date" value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} required /><Input label="Kellaaeg" type="time" value={form.time} onChange={(event) => setForm({ ...form, time: event.target.value })} required /><Input label="Kestus minutites" type="number" min="5" step="5" value={form.duration} onChange={(event) => setForm({ ...form, duration: event.target.value })} required />{editing ? null : <label className="checkbox-field"><input type="checkbox" checked={form.recurring} onChange={(event) => setForm({ ...form, recurring: event.target.checked })} /><span>Kordub igal nädalal</span></label>}<label className="checkbox-field"><input type="checkbox" checked={Boolean(form.online)} onChange={(event) => setForm({ ...form, online: event.target.checked })} /><span>Veebitund (online)</span></label>{formRoomChoices.length ? <div className="field form-grid__wide"><label className="field__label" htmlFor="lesson-room">Kabinet</label><select id="lesson-room" className="cal2-select" value={form.roomId || ''} onChange={(event) => setForm({ ...form, roomId: event.target.value })}><option value="">{formRoomChoices.some((room) => !room.takenOn) ? 'Vaba kabinet automaatselt' : 'Kõik kabinetid on hõivatud'}</option>{formRoomChoices.map((room) => <option key={room.id} value={room.id} disabled={Boolean(room.takenOn)}>{room.name}{room.takenOn ? ` — hõivatud${form.recurring ? ` (${room.takenOn})` : ''}` : ''}</option>)}</select>{formRoomChoices.every((room) => room.takenOn) ? <p className="form-error" role="alert">Kõik kabinetid on sel ajal hõivatud: märgi tund veebitunniks või vali teine aeg.</p> : null}</div> : null}{formWindowAsk ? <p className="form-grid__wide cal2-window-ask" role="alert">{formWindowAsk} Kas salvestan tunni ikkagi? Vajuta „Salvesta ikkagi”.</p> : null}{formWarnings.some((text) => text !== formWindowAsk) ? <ul className="form-grid__wide cal2-warnings" role="status" aria-label="Hoiatused">{formWarnings.filter((text) => text !== formWindowAsk).map((text) => <li key={text}>{text}</li>)}</ul> : null}{formStudent && !formNoTimes ? <div className="form-grid__wide cal2-form-times" role="group" aria-label="Õpilase sobivad vabad ajad"><span className="field__label">{formStudent.name}: sobivad vabad ajad</span>{formSuggestions.length ? <div className="cal2-form-times__list">{formSuggestions.map((item) => { const on = form.date === item.date && form.time === item.time; return <button type="button" key={`${item.date} ${item.time}`} aria-pressed={on} className={`cal2-form-time${on ? ' is-on' : ''}${item.student === 'best' ? ' is-best' : ''}`} onClick={() => setForm({ ...form, date: item.date, time: item.time })}>{new Date(`${item.date}T12:00:00`).toLocaleDateString('et-EE', { weekday: 'short', day: 'numeric', month: 'numeric' })} {item.time}{item.student === 'best' ? ' ★' : ''}</button>; })}</div> : <small className="form-hint">Järgmise kahe nädala sobivad ajad on hõivatud{timesLine(studentTimes.get(formStudent.id)) ? ` · õpilase ajad: ${timesLine(studentTimes.get(formStudent.id))}` : ''}.</small>}</div> : null}{formNoTimes ? <p className="form-grid__wide form-hint">{formStudent.name}: sobivad ajad puuduvad — <Link to={`/students/${formStudent.id}#sobivad-ajad`}>ava kaart</Link> või saada õpilasele link /ajad.</p> : null}{parallel.length ? <p className="form-grid__wide form-hint cal2-parallel" role="status">Samal ajal on ka: {parallel.map((item) => `${item.time} ${item.studentName || 'tund'}`).join(', ')}. Tunnid toimuvad paralleelselt.</p> : null}{editing?.recurring ? <p className="form-grid__wide form-hint">Siin muudetud aeg kehtib kogu sarjale. Ühe tunni muutmiseks lohista see kalendris.</p> : null}</form></Modal>
+
+    {newStudent ? <StudentForm open initial={newStudent} teachers={teachers.map((teacher) => teacher.name)} canAssignTeacher={isAdmin} defaultTeacher={isAdmin ? '' : user.displayName} existingStudents={students.items} onClose={() => setNewStudent(null)} onSubmit={async (values) => {
+      const created = await studentRepository.create(isAdmin ? values : { ...values, teacher: user.displayName });
+      await state.reload();
+      if (created?.id) setForm((current) => ({ ...current, studentId: created.id, subject: '' }));
+    }} /> : null}
   </div>;
 }

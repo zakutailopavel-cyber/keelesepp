@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&family=Caveat:wght@600;700&family=Rubik:wght@400;500;600;700&family=Josefin+Sans:wght@500;600;700&family=Lora:ital,wght@0,500;0,600;1,500&display=swap');
+@import './examSheet.css';
 /* ===== KeeleSepp worksheet design system — fixed house style (approved 2026-09-28) ===== */
 .ws-root {
   --ks-navy: #0b2a4f; --ks-navy-2: #173a63; --ks-green: #267743; --ks-green-2: #2f7d4c; --ks-brown: #7f582a;
@@ -23,11 +24,15 @@
   font-family: var(--font-body); font-size: 12.6pt; line-height: 1.35; position: relative; overflow: hidden;
 }
 .ws-page.is-tall { height: auto; min-height: 381.86mm; overflow: visible; }
+/* an exam sheet on screen (examMode.js onScreenContinuous): one page as long as its tasks, no A4 minimum */
+.ws-page.is-continuous { min-height: 0; }
 /* the hidden measuring page (Sheet.jsx): the page's padding, font and theme, but it grows with its rows */
 .ws-page-measure { height: auto; overflow: visible; box-shadow: none; }
 .ws-page *, .ws-measure * { box-sizing: border-box; }
 .ws-flow { display: flex; flex-direction: column; gap: 4mm; }
 .ws-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4mm; align-items: stretch; }
+/* a picture drawn smaller so its row still fits the page (pageSplit.js canShrink); its height follows the aspect */
+.ws-row.is-pic-fit > .ws-card[data-type="image"] .ws-photo { width: calc(var(--ws-pic-scale, 1) * 100%); margin-inline: auto; }
 
 /* header */
 .ws-hdr { display: grid; grid-template-columns: 1fr 84mm 33mm; gap: 4mm; align-items: stretch; }
@@ -668,6 +673,8 @@
 .ws-profiles { display: grid; gap: 3mm; }
 .ws-profile { border: .3mm solid var(--ks-line); border-radius: 3mm; padding: 2.5mm; background: rgba(255,255,255,.75); display: flex; flex-direction: column; gap: 1.5mm; min-width: 0; }
 .ws-profile > .ws-photo { width: 62%; align-self: center; border-radius: 50%; }
+/* four cards a row (the club's word cards): a smaller picture, so two rows fit under the page opener */
+.ws-profiles[style*="repeat(4"] .ws-profile > .ws-photo { width: 50%; }
 .ws-profile-name { text-align: center; font: 900 11.5pt var(--font-head); color: var(--ks-navy); text-transform: uppercase; letter-spacing: .4pt; }
 .ws-profile-facts { margin: 0; padding-left: 4.5mm; font-size: .9em; }
 .ws-profile-sentences { margin: 0; padding-left: 5mm; font-size: .9em; display: grid; gap: 1.2mm; }
@@ -892,6 +899,45 @@ button.ws-pt { cursor: pointer; }
 .ws-coloring.is-solo { grid-template-columns: 1fr; }
 .ws-coloring.is-solo .ws-coloring-side { display: none; }
 .ws-readcard { display: grid; gap: 2.5mm; }
+/* the speaking club's comic with the mascot Kriksu and its board game (blocks/club.jsx) */
+.ws-comic { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3mm; }
+.ws-comic--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ws-comic-panel { position: relative; border: 2px solid #1e1e1e; border-radius: 3mm; padding: 3mm; display: grid; grid-template-rows: auto 1fr; gap: 2mm; min-height: 46mm; background: #fff; break-inside: avoid; }
+.ws-comic-panel img { width: 100%; max-height: 34mm; object-fit: contain; align-self: end; }
+.ws-comic-num { position: absolute; top: -2.5mm; left: -2.5mm; width: 6mm; height: 6mm; border-radius: 50%; background: #1e1e1e; color: #fff; font: 700 .8em/6mm Arial, sans-serif; text-align: center; }
+.ws-comic-bubble { position: relative; border: 2px solid #1e1e1e; border-radius: 4mm; padding: 2mm 3mm; background: #fff; font-size: .95em; line-height: 1.3; }
+.ws-comic-bubble::after { content: ''; position: absolute; left: 8mm; bottom: -2.6mm; width: 4mm; height: 4mm; background: #fff; border-right: 2px solid #1e1e1e; border-bottom: 2px solid #1e1e1e; transform: rotate(45deg); }
+.ws-comic-bubble b { margin-right: 1mm; }
+.ws-comic-bubble.is-empty { background: #f4fbdf; border-style: dashed; }
+.ws-comic-bubble.is-empty::after { background: #f4fbdf; border-style: none dashed dashed none; }
+.ws-comic-bubble textarea { display: block; width: 100%; min-height: 12mm; border: 0; border-bottom: 1px solid #9aa; background: transparent; font: inherit; resize: none; }
+.ws-board { display: grid; gap: 1.5mm; }
+.ws-board-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.5mm; }
+.ws-board-row.is-back { direction: rtl; }
+.ws-board-row.is-back > * { direction: ltr; }
+.ws-board-cell { position: relative; min-height: 24mm; border: 2px solid #1e1e1e; border-radius: 2.5mm; padding: 2mm; display: grid; align-content: center; text-align: center; font-size: .82em; line-height: 1.25; background: #fff; break-inside: avoid; }
+.ws-board-cell.is-start, .ws-board-cell.is-finish { background: #b7e33b; font: 800 1.15em/1.1 Arial, sans-serif; letter-spacing: .04em; }
+.ws-board-cell.is-mascot { background: #f4fbdf; padding-left: 12mm; text-align: left; }
+.ws-board-cell.is-mascot img { position: absolute; left: 1mm; top: 50%; width: 11mm; transform: translateY(-50%); }
+.ws-board-n { position: absolute; top: .8mm; right: 1.5mm; font: 700 .8em Arial, sans-serif; color: #666; }
+.ws-board-rules { margin: 1mm 0 0; font-size: .9em; }
+.ws-board-dice { display: flex; flex-wrap: wrap; align-items: center; gap: 3mm; padding: 2mm 3mm; border: 2px solid #1e1e1e; border-radius: 2.5mm; background: #f4fbdf; }
+.ws-board-turn { margin: 0; flex: 1 1 12em; font-size: max(16px, 1em); }
+.ws-pawn { color: #1b4a8a; }
+.ws-board-roll, .ws-board-reset { font: inherit; font-size: max(16px, 1em); min-height: 44px; border-radius: 99px; cursor: pointer; padding: 1.5mm 4mm; border: 2px solid #1e1e1e; }
+.ws-board-roll { background: #b7e33b; font-weight: 800; }
+.ws-board-roll:disabled { opacity: .55; cursor: default; }
+.ws-board-reset { background: #fff; }
+.ws-die { display: inline-grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: 34px; height: 34px; padding: 4px; box-sizing: border-box; background: #fff; border: 2px solid #1e1e1e; border-radius: 7px; }
+.ws-die i { border-radius: 50%; }
+.ws-die i.is-on { background: #1e1e1e; }
+.is-spin .ws-die { animation: ws-die-spin .45s linear; }
+@keyframes ws-die-spin { to { transform: rotate(360deg); } }
+.ws-board-pawns { position: absolute; left: 1mm; bottom: 1mm; display: flex; gap: 1mm; }
+.ws-pawn { display: grid; place-items: center; width: 6.5mm; height: 6.5mm; border-radius: 50%; border: 2px solid currentColor; background: #fff; font: 800 .8em/1 Arial, sans-serif; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+@media print { .ws-board-dice, .ws-board-pawns { display: none; } }
+.ws-narrow .ws-root :is(.ws-board-turn, .ws-board-turn b, .ws-board-roll, .ws-board-reset, .ws-pawn) { font-size: 16px; }
+@media (max-width: 640px) { .ws-comic, .ws-comic--3 { grid-template-columns: 1fr; } .ws-board-row { grid-template-columns: repeat(2, minmax(0, 1fr)); direction: ltr; } }
 .ws-readcard p { margin: 0; font: 700 2em/1.25 Verdana, 'Avenir Next', Arial, sans-serif; letter-spacing: .06em; color: #1e1e1e; }
 .ws-hunt-cell { font-family: Verdana, 'Avenir Next', Arial, sans-serif; }
 
@@ -1062,3 +1108,156 @@ button.ws-pt { cursor: pointer; }
   .ws-video-screen { display: none; }
   .ws-video-paper.is-print-only { display: flex; }
 }
+
+/* ===== A picture inside a text, the text wrapping around it; picture frames (figureFloat.js, FloatFigure.jsx;
+   owner 2026-11-11). Screen and paper alike; the phone column stacks it (sheetFlow.css). ===== */
+[data-figure-column].has-figure::after { content: ''; display: block; clear: both; }
+.ws-ffig { position: relative; margin: .6mm 0 2mm; break-inside: avoid; shape-margin: 3mm; }
+.ws-ffig.is-left { float: left; margin-right: 4mm; }
+.ws-ffig.is-right { float: right; margin-left: 4mm; }
+.ws-ffig.is-center { clear: both; margin: 1mm auto 3mm; }
+.ws-ffig figcaption { font-size: 10pt; color: var(--ks-muted); text-align: center; margin-top: 1.2mm; }
+/* the text follows the picture's outline (a caption keeps the wrap rectangular, or the caption would be cut) */
+.ws-ffig.shape-circle:not(.has-caption) { shape-outside: circle(50%); }
+.ws-ffig.shape-oval:not(.has-caption) { shape-outside: ellipse(50% 50%); }
+.ws-ffig.shape-rounded:not(.has-caption) { shape-outside: inset(0 round 4mm); }
+.ws-root :is(.ws-ffig, .ws-figure).shape-rounded .ws-photo { border-radius: 4mm; }
+.ws-root :is(.ws-ffig, .ws-figure).shape-circle .ws-photo { border-radius: 50%; }
+.ws-root :is(.ws-ffig, .ws-figure).shape-oval .ws-photo { border-radius: 50% / 50%; }
+/* the textbook's line (docs/TEXTBOOK_ART_BIBLE.md: black line, white, one lime accent) */
+.ws-root :is(.ws-ffig, .ws-figure).border-ink .ws-photo { border: .6mm solid var(--ks-ink); }
+.ws-root :is(.ws-ffig, .ws-figure).border-lime .ws-photo { border: 1mm solid #c6f432; }
+/* the constructor's tools on the picture: a finger's size on the screen whatever the page's zoom (--st-scale) */
+.ws-ffig-handle { position: absolute; z-index: 4; display: none; place-items: center; width: calc(36px / var(--st-scale, 1)); height: calc(36px / var(--st-scale, 1)); padding: 0; border: 0; border-radius: 50%; background: #111827; color: #fff; font: 700 calc(16px / var(--st-scale, 1)) / 1 system-ui, sans-serif; box-shadow: 0 4px 12px rgba(17, 24, 39, .3); cursor: pointer; touch-action: none; }
+.mode-edit .ws-card.selected .ws-ffig-handle, .mode-edit .ws-card:hover .ws-ffig-handle, .ws-ffig-handle:focus-visible { display: grid; }
+.ws-ffig-handle.is-move { left: 2mm; top: 2mm; cursor: grab; }
+.ws-ffig-handle.is-lock { right: 2mm; top: 2mm; background: #fff; color: #111827; }
+.ws-ffig-handle.is-size { right: -2mm; bottom: -2mm; cursor: nwse-resize; }
+.ws-ffig.is-right .ws-ffig-handle.is-size { right: auto; left: -2mm; cursor: nesw-resize; }
+.ws-ffig.is-locked .ws-ffig-handle.is-lock { display: grid; background: #fff7e6; }
+/* a round picture: the tools sit on the picture, not in the corners the text flows into */
+.ws-ffig:is(.shape-circle, .shape-oval) .ws-ffig-handle.is-move { left: calc(50% - 1mm - 36px / var(--st-scale, 1)); top: 4mm; }
+.ws-ffig:is(.shape-circle, .shape-oval) .ws-ffig-handle.is-lock { right: auto; left: calc(50% + 1mm); top: 4mm; }
+@media (pointer: coarse) {
+  .ws-ffig:is(.shape-circle, .shape-oval) .ws-ffig-handle.is-move { left: calc(50% - 1mm - 44px / var(--st-scale, 1)); }
+}
+.ws-ffig[data-size]::after { content: attr(data-size); position: absolute; left: 50%; bottom: 2mm; transform: translateX(-50%); padding: 1mm 2mm; border-radius: 2mm; background: #111827; color: #fff; font: 700 10pt system-ui, sans-serif; }
+@media (pointer: coarse) { .ws-ffig-handle { width: calc(44px / var(--st-scale, 1)); height: calc(44px / var(--st-scale, 1)); } }
+@media print { .ws-ffig-handle { display: none !important; } .ws-ffig[data-size]::after { display: none; } }
+
+/* ---- „Vaba kiht”: pictures, shapes and text boxes placed freely on an Õpik page (freeLayer.js, FreeLayer.jsx) ---- */
+.ws-free { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.ws-page { isolation: isolate; }
+.ws-free.is-behind { z-index: -1; }
+.ws-free.is-behind.is-lifted { z-index: 4; }
+.mode-edit .ws-free.is-behind.is-lifted .ws-free-item { outline: .4mm dashed #e0368a; outline-offset: .4mm; }
+.ws-free-band { position: absolute; z-index: 1000; pointer-events: none; border: 0.4mm dashed #e0368a; background: rgba(224, 54, 138, 0.08); box-sizing: border-box; }
+.ws-free-guide { position: absolute; z-index: 999; pointer-events: none; background: #e0368a; }
+.ws-free-guide.is-x { top: 0; bottom: 0; width: 0.35mm; margin-left: -0.175mm; }
+.ws-free-guide.is-y { left: 0; right: 0; height: 0.35mm; margin-top: -0.175mm; }
+@media print { .ws-free-guide { display: none; } }
+.ws-free-item { position: absolute; box-sizing: border-box; pointer-events: none; overflow: hidden; display: grid; }
+.mode-edit .ws-free-item { pointer-events: auto; cursor: move; touch-action: none; overflow: visible; }
+.mode-edit .ws-free-item.is-locked { cursor: pointer; }
+.ws-free-crop { width: 100%; height: 100%; overflow: hidden; border-radius: inherit; }
+.ws-free-crop > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mode-edit .ws-free-item.is-cropping { cursor: grab; outline: .6mm dashed #e0368a; outline-offset: .8mm; }
+.mode-edit .ws-free-item.is-cropping:active { cursor: grabbing; }
+.ws-free-croptools { position: absolute; left: 50%; bottom: calc(-52px / var(--st-scale, 1)); transform: translateX(-50%); display: flex; align-items: center; gap: calc(6px / var(--st-scale, 1)); padding: calc(5px / var(--st-scale, 1)); border-radius: calc(22px / var(--st-scale, 1)); background: #111827; color: #fff; font: 700 calc(14px / var(--st-scale, 1)) / 1 system-ui, sans-serif; box-shadow: 0 4px 12px rgba(17, 24, 39, .3); white-space: nowrap; z-index: 2; cursor: default; }
+.ws-free-croptools button { min-width: calc(36px / var(--st-scale, 1)); height: calc(36px / var(--st-scale, 1)); border: 0; border-radius: calc(18px / var(--st-scale, 1)); background: #374151; color: #fff; font: inherit; cursor: pointer; padding: 0 calc(10px / var(--st-scale, 1)); }
+.ws-free-croptools button:disabled { opacity: .4; cursor: default; }
+.ws-free-croptools button.is-done { background: #3a7d5c; }
+@media print { .ws-free-croptools { display: none !important; } }
+.ws-free-empty { display: grid; place-items: center; width: 100%; height: 100%; background: #f3f4f6; color: #6b7280; font: 700 11pt var(--font-head); border-radius: inherit; }
+.ws-free-text { padding: 2mm 3mm; line-height: 1.25; color: var(--ks-ink); align-self: center; overflow-wrap: anywhere; }
+.ws-free-text p { margin: 0; }
+.ws-free-input { box-sizing: border-box; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 2mm 3mm; border: 0; outline: 0.6mm solid var(--ks-lime, #a3d10f); outline-offset: -0.6mm; background: rgba(255, 255, 255, 0.85); color: var(--ks-ink); font: inherit; line-height: 1.25; resize: none; border-radius: inherit; cursor: text; touch-action: auto; }
+.mode-edit .ws-free-item.is-typing { cursor: text; }
+:is(.ws-free-item, .ws-free-flowitem).shape-rounded { border-radius: 4mm; }
+:is(.ws-free-item, .ws-free-flowitem).shape-circle, :is(.ws-free-item, .ws-free-flowitem).shape-oval { border-radius: 50%; }
+.ws-free-item.shape-circle .ws-free-text, .ws-free-item.shape-oval .ws-free-text { text-align: center; padding: 3mm 5mm; }
+.ws-free-item.is-image .ws-free-empty { overflow: hidden; }
+.ws-free-item.is-image:is(.shape-rounded, .shape-circle, .shape-oval) .ws-free-crop { border-radius: inherit; }
+:is(.ws-free-item, .ws-free-flowitem).fill-white { background: #fff; }
+:is(.ws-free-item, .ws-free-flowitem).fill-lime { background: #c6f432; }
+:is(.ws-free-item, .ws-free-flowitem).fill-cream { background: #fbf6e9; }
+:is(.ws-free-item, .ws-free-flowitem).fill-sky { background: #e3f1fb; }
+:is(.ws-free-item, .ws-free-flowitem).fill-peach { background: #fde8dc; }
+:is(.ws-free-item, .ws-free-flowitem).fill-navy { background: var(--ks-navy, #1d2b4a); }
+:is(.ws-free-item, .ws-free-flowitem).fill-navy .ws-free-text { color: #fff; }
+:is(.ws-free-item, .ws-free-flowitem).border-ink { border: .6mm solid var(--ks-ink, #111827); }
+:is(.ws-free-item, .ws-free-flowitem).border-lime { border: 1mm solid #c6f432; }
+/* drawn shapes: the SVG carries fill and frame; the box itself stays bare */
+.ws-free-item.is-drawn { background: none; border: 0; border-radius: 0; }
+.ws-free-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ws-free-item.is-drawn .ws-free-body { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: grid; }
+.ws-free-item.shape-bubble .ws-free-body.tail-bl, .ws-free-item.shape-bubble .ws-free-body.tail-br { bottom: 20%; }
+.ws-free-item.shape-bubble .ws-free-body.tail-tl, .ws-free-item.shape-bubble .ws-free-body.tail-tr { top: 20%; }
+.ws-free-item.shape-ribbon .ws-free-body { left: 12%; right: 12%; top: 12%; bottom: 12%; }
+.ws-free-item:is(.shape-star, .shape-burst) .ws-free-body { left: 25%; right: 25%; top: 28%; bottom: 25%; }
+.ws-free-item.is-drawn .ws-free-text { text-align: center; position: relative; }
+.ws-free-item.is-drawn.fill-navy .ws-free-text { color: #fff; }
+.ws-free-item.is-drawn .ws-free-input { position: relative; }
+.ws-free-flowitem.is-drawn { background: #fbf6e9; border-radius: 4mm; }
+.ws-free-flowitem.is-drawn .ws-free-art { display: none; }
+.mode-edit .ws-free-item:hover { outline: .4mm dashed #3a7d5c; outline-offset: .6mm; }
+.mode-edit .ws-free-item.is-selected { outline: .6mm solid #3a7d5c; outline-offset: .8mm; }
+.ws-free-size { position: absolute; right: calc(-18px / var(--st-scale, 1)); bottom: calc(-18px / var(--st-scale, 1)); width: calc(36px / var(--st-scale, 1)); height: calc(36px / var(--st-scale, 1)); display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #111827; color: #fff; font: 700 calc(16px / var(--st-scale, 1)) / 1 system-ui, sans-serif; box-shadow: 0 4px 12px rgba(17, 24, 39, .3); cursor: nwse-resize; touch-action: none; }
+@media (pointer: coarse) { .ws-free-size { width: calc(44px / var(--st-scale, 1)); height: calc(44px / var(--st-scale, 1)); right: calc(-22px / var(--st-scale, 1)); bottom: calc(-22px / var(--st-scale, 1)); } }
+@media print { .ws-free-size { display: none !important; } .ws-free-item { outline: none !important; } }
+/* the student's column (no pages): pictures and text boxes after the blocks, shapes left out */
+.ws-free-flow { display: grid; gap: 4mm; margin-top: 4mm; order: 3; }
+.ws-free-flowitem { justify-self: center; max-width: 100%; overflow: hidden; }
+.ws-free-flowitem.is-image .ws-free-crop { border-radius: inherit; }
+.ws-free-flowitem.is-image .ws-free-crop > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ws-free-flowitem.is-text { justify-self: stretch; }
+.ws-free-flowitem.is-image { width: min(100%, 110mm); }
+/* a line / arrow of the free layer: a strip turned around its start, the SVG inside in mm (FreeLayer.jsx LineItem) */
+.ws-free-item.is-line { display: block; overflow: visible; transform-origin: 0 50%; background: none; }
+.ws-free-line { display: block; overflow: visible; }
+.mode-edit .ws-free-item.is-line:hover, .mode-edit .ws-free-item.is-line.is-selected { outline: none; background: rgba(58, 125, 92, .14); border-radius: 4mm; }
+.ws-free-end { position: absolute; top: 50%; width: calc(28px / var(--st-scale, 1)); height: calc(28px / var(--st-scale, 1)); margin: calc(-14px / var(--st-scale, 1)) 0 0 calc(-14px / var(--st-scale, 1)); padding: 0; border: calc(3px / var(--st-scale, 1)) solid #fff; border-radius: 50%; background: #3a7d5c; box-shadow: 0 2px 8px rgba(17, 24, 39, .35); cursor: crosshair; touch-action: none; }
+.ws-free-end.is-start { left: 0; }
+.ws-free-end.is-end { left: 100%; }
+@media (pointer: coarse) { .ws-free-end { width: calc(44px / var(--st-scale, 1)); height: calc(44px / var(--st-scale, 1)); margin: calc(-22px / var(--st-scale, 1)) 0 0 calc(-22px / var(--st-scale, 1)); } }
+@media print { .ws-free-end { display: none !important; } }
+
+/* formulas (math.jsx, KaTeX): inline ones follow the text size; $$…$$ sits on its own centred line */
+.ws-math .katex { font-size: 1.08em; }
+/* an uppercase task title must not turn γ into Γ: formulas keep their own letter case */
+.ws-math { text-transform: none; }
+.ws-math--display { display: block; margin: 6px 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+.ws-math--display .katex-display { margin: 0; }
+
+/* „Matemaatika ülesanne” (blocks/math.jsx): exam-booklet look — parts with points, squared paper for the solution */
+.ws-mathtask { position: relative; }
+.ws-math-total { display: table; margin: 0 0 4px auto; font-weight: 800; color: #0b2a4f; border: 1.5px solid #0b2a4f; border-radius: 6px; padding: 0 6px; font-size: 0.9em; }
+.ws-math-context { margin: 0 0 6px; }
+.ws-math-parts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ws-math-q { display: flex; gap: 6px; align-items: baseline; }
+.ws-math-letter { color: #267743; min-width: 1.6em; }
+.ws-math-text { flex: 1; }
+.ws-math-pts { color: #5b6b7b; font-size: 0.9em; white-space: nowrap; }
+.ws-math-space { margin: 4px 0 2px; border: 1px solid #c9d3dc; border-radius: 4px; }
+.ws-math-space--grid { background-image: linear-gradient(#e3e9ee 1px, transparent 1px), linear-gradient(90deg, #e3e9ee 1px, transparent 1px); background-size: 5mm 5mm; }
+.ws-math-space--lines { background-image: linear-gradient(transparent calc(7.5mm - 1px), #c9d3dc 1px); background-size: 100% 7.5mm; border: 0; }
+.ws-math-answer { display: flex; gap: 8px; align-items: baseline; font-weight: 700; }
+@media print { .ws-math-space--grid, .ws-math-space--lines { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* „Koordinaattasand” */
+.ws-graph { margin: 0; }
+.ws-graph-svg { width: 100%; height: auto; display: block; }
+.ws-graph-tick { font-size: 9px; fill: #5b6b7b; font-family: Nunito, sans-serif; }
+.ws-graph-axis { font-size: 11px; font-style: italic; fill: #0b2a4f; font-family: Georgia, serif; }
+.ws-graph-label { font-size: 11px; font-weight: 800; fill: #0b2a4f; font-family: Nunito, sans-serif; }
+.ws-graph figcaption { text-align: center; font-size: 0.92em; color: #5b6b7b; margin-top: 2px; }
+
+/* „Geomeetriline joonis” (blocks/geofigure.jsx): exam-style figure, black lines, one green accent */
+.ws-geo { margin: 0; }
+.ws-geo-svg { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 auto; }
+.ws-geo-label { font-size: 13px; fill: #1a1a1a; font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; }
+.ws-geo-label--vertex { font-size: 14px; font-weight: 700; }
+.ws-geo-label--tick { font-size: 11px; fill: #5b6b7b; font-family: Nunito, sans-serif; }
+.ws-geo-label--axis { font-size: 13px; font-style: italic; fill: #0b2a4f; }
+.ws-geo figcaption { text-align: center; font-size: 0.92em; color: #5b6b7b; margin-top: 2px; }
+.ed-geo-measure { display: grid; gap: 4px; min-width: 120px; }

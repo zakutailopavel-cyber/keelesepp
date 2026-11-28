@@ -41,7 +41,10 @@ export const ROUTE_ACCESS = Object.freeze({
   '/library/lessons/:lessonId/worksheets/:worksheetId': ACCESS.STAFF,
   '/library/worksheets/:lessonId': ACCESS.STAFF,
   '/parents': ACCESS.STAFF,
-  '/kassa': ACCESS.STAFF,
+  // owner 2026-11-11: Kassa only for the admin and the accountant (finance role, read only)
+  '/kassa': ACCESS.FINANCE,
+  // „Minu kassa” (owner 2026-11-11): every teacher's own cash (server and rules return only their own)
+  '/kassa/minu': ACCESS.STAFF,
   '/live-classroom': ACCESS.LIVE_CLASSROOM,
   '/live-classroom/vaatle/:invitationId': ACCESS.ADMIN,
   '/teachers': ACCESS.ADMIN,
@@ -55,6 +58,7 @@ export const ROUTE_ACCESS = Object.freeze({
   '/messages': ACCESS.MESSAGES,
   '/messages/teated': ACCESS.ADMIN,
   '/kampaaniad': ACCESS.ADMIN,
+  '/taienduskoolitus': ACCESS.ADMIN,
   '/board': ACCESS.BOARD,
   '/board/:studentId': ACCESS.STAFF,
   '/leads': ACCESS.LEADS,
@@ -75,6 +79,8 @@ export const ROUTE_ACCESS = Object.freeze({
   '/finance/raamatupidamine': ACCESS.ADMIN,
   '/finance/ostuarved': ACCESS.ADMIN,
   '/finance/inf3': ACCESS.ADMIN,
+  // „Kuu võrdlus” (owner 2026-11-26): the month's money against invoices, lessons and cash — admin only
+  '/kuu-vordlus': ACCESS.ADMIN,
   '/ai/connect': ACCESS.ADMIN,
 });
 

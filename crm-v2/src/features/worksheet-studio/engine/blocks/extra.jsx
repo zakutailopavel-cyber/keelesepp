@@ -11,6 +11,9 @@ import VoiceRecorder, { canRecord } from '../../editor/VoiceRecorder.jsx';
 import { Mic } from 'lucide-react';
 import { AudioBar } from '../ui.jsx';
 import { ListenAudio, ListenTranscript } from '../ListenTranscript.jsx';
+import { playLimit } from '../metaKeys.js';
+import { FigureFlow } from '../FloatFigure.jsx';
+import { TextFigureFields } from '../../editor/FigureFields.jsx';
 
 // Second wave: dialogue, reading, listening, table and sorting into groups.
 
@@ -73,7 +76,7 @@ export const reading = {
   View: ({ data, ctx }) => (
     <div className="ws-reading">
       {data.audio?.src ? <AudioBar audio={data.audio} interactive={ctx.interactive || ctx.review} label="Kuula teksti" /> : null}
-      <div className="ws-passage">{data.passageTitle && <h4>{data.passageTitle}</h4>}{String(data.passage || '').split(/\n{2,}/).filter((p) => p.trim()).map((p, i) => <p key={i}><Md text={p} /></p>)}</div>
+      <FigureFlow className="ws-passage" heading={data.passageTitle ? <h4>{data.passageTitle}</h4> : null} paragraphs={String(data.passage || '').split(/\n{2,}/).filter((p) => p.trim())} data={data} patch={ctx.patch || null} offset={data.figureFrom || 0} last={data.figureLast !== false} />
       <ol className="ws-rq" start={(ctx.start || 0) + 1}>
         {String(data.questions || '').split('\n').filter((q) => q.trim()).map((q, i) => {
           const m = q.match(/^(.*?)\s*\[([^\]]*)\]\s*$/);
@@ -102,6 +105,7 @@ export const reading = {
     <>
       <Text label="Teksti pealkiri" value={data.passageTitle} onChange={(v) => set({ passageTitle: v })} />
       <Area label="Tekst" rows={8} value={data.passage} onChange={(v) => set({ passage: v })} hint="Tühi rida = uus lõik." />
+      <TextFigureFields type="reading" data={data} set={set} />
       <AudioPick value={data.audio} onChange={(audio) => set({ audio })} />
       <SpeakPanel type="reading" data={data} set={set} />
       <Area label="Küsimused (iga rida eraldi)" rows={5} value={data.questions} onChange={(v) => set({ questions: v })} hint="Õige vastus rea lõpus nurksulgudes: Mis kell? [seitse|7]. Ilma sulgudeta küsimust hindab õpetaja." />
@@ -132,14 +136,29 @@ export function AudioPick({ value, onChange }) {
     </div>
   );
 }
+// the exam's „heard twice”: the learner's player gives the recording `plays` times, without pause or seeking
+export function PlaysFields({ data, set }) {
+  return (
+    <>
+      <label className="ed-check"><input type="checkbox" checked={Boolean(data.lockPlays)} onChange={(e) => set({ lockPlays: e.target.checked, ...(e.target.checked && !data.plays ? { plays: 2 } : {}) })} /> Eksami kuulamine: salvestust saab kuulata ainult määratud arv kordi (ilma pausi ja kerimiseta)</label>
+      {data.lockPlays ? (
+        <div className="ed-row">
+          <Text label="Mitu korda" value={String(data.plays ?? 2)} onChange={(v) => set({ plays: Math.max(1, Math.min(5, Number(v) || 1)) })} />
+          <Text label="Paus kuulamiste vahel (s)" value={String(data.playGap ?? 10)} onChange={(v) => set({ playGap: Math.max(0, Math.min(60, Number(v) || 0)) })} />
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 export const listening = {
   type: 'listening', label: 'Kuulamine + küsimused', group: 'Tekst ja heli', icon: 'Headphones', task: true, width: 'half', tone: 'sky',
   create: () => ({ title: 'Kuula.', instruction: 'Kuula ja täida laused.', audio: null, sentences: 'Mari ärkab kell [seitse|7].\nTa joob [kohvi].', transcript: '' }),
   View: ({ data, ctx, id }) => (
     <div className="ws-listen">
-      {data.partOf ? null : data.audio?.src ? <ListenAudio id={id} audio={data.audio} interactive={ctx.interactive || ctx.review} label="Kuula" /> : <div className="ws-hint">Helifail puudub.</div>}
+      {data.partOf ? null : data.audio?.src ? <ListenAudio id={id} audio={data.audio} interactive={ctx.interactive || ctx.review} label="Kuula" limit={ctx.interactive ? playLimit(data, ctx) : null} /> : <div className="ws-hint">Helifail puudub.</div>}
       <ListenTranscript id={id} type="listening" data={data} ctx={ctx} />
-      <ol className="ws-gaps" start={(ctx.start || 0) + 1}>{String(data.sentences || '').split('\n').filter((l) => l.trim()).map((l, i) => <li key={i} data-edit={`sentences#${i}`}><GapText text={l} ctx={ctx} prefix={`${i}`} /></li>)}</ol>
+      <ol className="ws-gaps" start={(ctx.start || 0) + (ctx.numFrom ?? 1)}>{String(data.sentences || '').split('\n').filter((l) => l.trim()).map((l, i) => <li key={i} data-edit={`sentences#${i}`}><GapText text={l} ctx={ctx} prefix={`${i}`} /></li>)}</ol>
     </div>
   ),
   answers: (data) => String(data.sentences || '').split('\n').filter((l) => l.trim()).flatMap((l, i) => gapKeys(l, `${i}`)),
@@ -148,6 +167,7 @@ export const listening = {
   Editor: ({ data, set }) => (
     <>
       <AudioPick value={data.audio} onChange={(audio) => set({ audio })} />
+      <PlaysFields data={data} set={set} />
       <Area label="Laused (lünk nurksulgudes)" rows={5} value={data.sentences} onChange={(v) => set({ sentences: v })} />
       <Area label="Kuulamise tekst" rows={3} value={data.transcript} onChange={(v) => set({ transcript: v })} hint={TRANSCRIPT_HINT} />
       <SpeakPanel type="listening" data={data} set={set} />
@@ -182,9 +202,10 @@ export const table = {
     const input = (key, width) => <Line interactive={ctx.interactive} value={ctx.get(key)} onChange={(v) => ctx.set(key, v)} state={ctx.state(key)} width={width} label="Lahter" />;
     return (
       <table className="ws-table">
-        <thead><tr>{heads.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
+        <thead><tr>{heads.map((h, i) => <th key={i}><Md text={h} /></th>)}</tr></thead>
         <tbody>{rows.map((r, ri) => (
-          <tr key={ri}>{heads.map((_, ci) => {
+          // data-edit: in the constructor a tap / double click on a row edits its source line („a | [b] | c”) in place
+          <tr key={ri} data-edit={`rows#${ri}`}>{heads.map((_, ci) => {
             const c = r[ci] || '';
             const key = `${ri}.${ci}`;
             // data-label: the column's name, shown above the cell when a phone stacks the table
@@ -299,7 +320,7 @@ export const wordorder = {
   type: 'wordorder', label: 'Sõnajärg (moodusta lause)', group: 'Grammatika ja sõnavara', icon: 'ArrowDownUp', task: true, width: 'half', tone: 'sky',
   create: () => ({ title: 'Moodusta lause.', instruction: 'Pane sõnad õigesse järjekorda.', sentences: 'Ma ärkan tavaliselt kell seitse.\nÕhtul ma vaatan filmi.' }),
   View: ({ data, ctx }) => (
-    <ol className="ws-order" start={(ctx.start || 0) + 1}>
+    <ol className="ws-order" start={(ctx.start || 0) + (ctx.numFrom ?? 1)}>
       {String(data.sentences || '').split('\n').filter((l) => l.trim()).map((s, i) => (
         <li key={i}>
           <div className="ws-chips" data-edit={`sentences#${i}`} title="Topeltklõps: muuda õiget lauset">{ctx.flow && ctx.interactive ? <TapWords words={scramble(s)} value={ctx.get(`${i}`)} onChange={(v) => ctx.set(`${i}`, v)} /> : scramble(s).map((w, k) => <span key={k} className="ws-chip">{w}</span>)}</div>

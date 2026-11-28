@@ -74,4 +74,25 @@ describe('application shell', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sulge' }));
     expect(screen.getByText('Dialoog suletud')).toBeInTheDocument();
   });
+
+  // „Minu kassa”: every teacher (2026-11-26: „Sain sularaha” lives there); the admin has Kassa with the waiting count
+  it('shows „Minu kassa” to every teacher; the admin gets the waiting count on Kassa', async () => {
+    const shell = (roles, entries, pending = 0) => render(
+      <AuthContext.Provider value={{ user: { uid: 'u1', displayName: 'X', roles }, signOut: vi.fn() }}>
+        <MemoryRouter initialEntries={['/']}><Routes><Route path="*" element={<AppShell approvals={{}} messages={{}} unmarked={{}}
+          cashBox={{ ownEntries: vi.fn().mockResolvedValue(entries) }}
+          cashPending={{ subscribePendingIncoming: vi.fn((uid, onItems) => { onItems(Array.from({ length: pending }, (_, index) => ({ id: `h${index}` }))); return () => {}; }) }} />}>
+          <Route path="*" element={<LocationProbe />} /></Route></Routes></MemoryRouter>
+      </AuthContext.Provider>,
+    );
+    let view = shell(['teacher'], []);
+    expect(await screen.findByRole('link', { name: /Minu kassa/ })).toHaveAttribute('href', '/kassa/minu');
+    view.unmount();
+    view = shell(['teacher'], [], 1);
+    expect(await screen.findByLabelText('1 ootab sinu kinnitust')).toBeInTheDocument();
+    view.unmount();
+    shell(['admin'], [], 2);
+    expect(screen.queryByRole('link', { name: /Minu kassa/ })).toBeNull();
+    expect(screen.getByLabelText('2 ootab sinu kinnitust')).toHaveTextContent('2');
+  });
 });
