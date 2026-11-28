@@ -80,21 +80,27 @@ describe('phone calendar agenda: inline marking', () => {
     await waitFor(() => expect(repos.lessonRepository.completeFromSchedule).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.objectContaining({ status: 'Puudus_p' })));
   });
 
-  // audit 2026-11-28: the next lesson can be tapped at once — the mark shows from the saved record, the full reload
-  // (here: one that never answers) runs in the background
-  it('a tap shows the mark and frees the next lesson without waiting for the reload', async () => {
+  // audit 2026-11-28: the next lesson can be tapped at once — the mark shows from the saved record; the full reload is
+  // not waited for and comes once, after the last mark of a row
+  it('two taps in a row show both marks and cost one reload afterwards', async () => {
     const repos = renderPhone({ events: [lesson(), lesson({ id: 'schedule-2', studentName: 'Mari Maas', time: '12:00' })] });
-    repos.lessonRepository.completeFromSchedule.mockResolvedValue({ id: 'lesson-1', accountingSource: 'crm_v2', scheduleId: 'schedule-1', studentId: 's1', date: yesterday, occurrenceDate: yesterday, status: 'Toimunud' });
+    const saved = (n) => ({ id: `lesson-${n}`, accountingSource: 'crm_v2', scheduleId: `schedule-${n}`, studentId: 's1', date: yesterday, occurrenceDate: yesterday, status: 'Toimunud' });
+    repos.lessonRepository.completeFromSchedule.mockResolvedValueOnce(saved(1)).mockResolvedValueOnce(saved(2));
     await toYesterdaysWeek();
     const buttons = await screen.findAllByRole('button', { name: 'Toimus: Mari Maas' });
     expect(buttons).toHaveLength(2);
     const loads = repos.lessonRepository.listForCalendar.mock.calls.length;
-    repos.lessonRepository.listForCalendar.mockReturnValue(new Promise(() => {}));
+    repos.lessonRepository.listForCalendar.mockResolvedValue([saved(1), saved(2)]);
     fireEvent.click(buttons[0]);
     await waitFor(() => expect(screen.getAllByRole('button', { name: 'Toimus: Mari Maas' })).toHaveLength(1));
-    // the reload was started but has not answered
-    expect(repos.lessonRepository.listForCalendar.mock.calls.length).toBe(loads + 1);
     expect(screen.getByRole('button', { name: 'Toimus: Mari Maas' })).not.toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Toimus: Mari Maas' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Toimus: Mari Maas' })).not.toBeInTheDocument());
+    // nothing was read again while tapping
+    expect(repos.lessonRepository.listForCalendar.mock.calls.length).toBe(loads);
+    await waitFor(() => expect(repos.lessonRepository.listForCalendar.mock.calls.length).toBe(loads + 1), { timeout: 4000 });
+    await new Promise((resolve) => { globalThis.setTimeout(resolve, 300); });
+    expect(repos.lessonRepository.listForCalendar.mock.calls.length).toBe(loads + 1);
   });
 
   it('a marked lesson shows its state and no buttons', async () => {

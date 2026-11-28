@@ -1,4 +1,5 @@
 import { createContext, startTransition, useContext, useEffect, useMemo, useState } from 'react';
+import { clearAsyncDataCache } from '../hooks/useAsyncData.js';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { authService } from '../services/firebase/auth.js';
 import { isFirebaseConfigured } from '../services/firebase/client.js';
@@ -22,6 +23,9 @@ export function AuthProvider({ children, service = authService }) {
       (error) => setState({ loading: false, user: null, error }),
     );
   }, [configured, service]);
+
+  // pages' remembered data belongs to one person's view: forget it when the account or the preview changes
+  useEffect(() => clearAsyncDataCache, [state.user?.uid, preview]);
 
   // error reports carry the signed-in person's uid + role (the real account, not a preview); never name or e-mail
   useEffect(() => { clientErrors.setIdentity(state.user ? { uid: state.user.uid, roles: state.user.roles } : null); }, [state.user]);

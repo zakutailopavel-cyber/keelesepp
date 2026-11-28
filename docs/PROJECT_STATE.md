@@ -9,6 +9,89 @@
 - Page fill measured in the sheet lab for all 132 sheets (table in the PR): before — 53 of 71 measured k56 / k67 sheets and 48 of 60 club sheets had a page under the rule (≥ 75 % a page, ≥ 60 % the last page of a part, the last page of the cards sheet free); after — none. The last page of a part is 65–73 % full in 21 sheets (rule ≥ 60 %).
 - Limits: fill is measured on the screen layout of the sheet lab, not on a printed PDF; several pages are 93–95 % full, so a longer text typed in the CRM editor can push a block to the next page. Lessons already published or edited by hand in the CRM (k11-003, k56-002 and others) keep their stored version until republished. The drawing box and the picture cards are new blocks on the sheets — a teacher has not tried them in class yet.
 - Next step: owner looks at the screenshots → merge (closing #1391) → republish the kids lessons to production with the owner's yes (`KIDS_VERSION` changed, so the Õppevara plan texts update too).
+## 2026-11-28 — Partnerid (#1287) main'iga kooskõlas, valmis deploy'ks (agent/accounting-partners-all)
+
+- Main kontrollitud: `306c632` (2026-11-28, #1394). Haru `agent/accounting-partners-all`, PR #1287. Omanik 2026-11-28: „делай то что хотела бухгалтер” (raamatupidaja soov 19.11, punkt 1: üks partnerite register). Disain on sama mis 19.11 kirjes allpool; uusi funktsioone ei lisatud.
+- Tehtud: `origin/main` ühendatud harusse (haru oli ~425 commit'i taga). Ainus konflikt `crm-v2/src/features/accounting/JournalGrid.jsx` partneri lahtris: jäid mõlemad — selle haru „pole partnerite seas” + kolme tüübi silt (`PARTNER_TYPE_LABELS`) ja main'i nupp „Lisa partner: <tarnija>” (2110 / 1350 read). Main'i hiirega valimise parandus (`[role="listbox"], [role="option"]` `onCellMouseDown`-is) ühines automaatselt ja töötab ka Ostja / Muu valikuga.
+- Kaks väikest järelparandust ühendamise tõttu: (1) `journalGrid.js` `suggestedSupplier` pakub ainult Tarnijad-kaarte (`partnerType` puudub või `supplier`), sest päevaraamatu partnerite nimekirjas on nüüd ka Ostjad ja Muud — muidu võiks „Lisa partner” pakkuda 2110 reale ostjat või peita tarnija, kui samanimeline ostja on olemas (+ test); (2) main'i test `partnerOldEntries.test.jsx` otsib nimekirja nimega „Sobivad partnerid” (enne „Sobivad tarnijad”).
+- Reeglite suurus (tühi probe-projekt `rules-size-probe-c1939a`, release'i katse `firebase deploy --only firestore:rules --debug`, täitereeglid à 58 B kuni piiri ületamiseni, „actual: N bytes” miinus täide): main `306c632` = 253 243 B; see haru (main + `match /accountingPartners`) = 253 382 B; reegel maksab 139 B; piir 256 000 B, varu jääb 2 618 B. Mahub, reeglit ei olnud vaja vähendada. Production'i projekti ei puudutatud.
+- Kontrollid (2026-11-28, kohapeal): `cd crm-v2 && npx vitest run src/features/accounting src/features/purchases` — 15 faili, 145/145; `npx eslint src/features/accounting src/services/firebase/accounting.js src/services/firebase/financeApi.js` — puhas; `cd functions && npm test` — 697/697; emulaator (JDK 21, `firebase-tools@15.22.3 emulators:exec --project demo-keelesepp-finance --only auth,firestore,functions`, kogu `finance-emulator.integration.js`) — 53/53, sh „Partnerid: „Muu” partners via financeApi only …”. Ülejäänud emulaatorifailid jooksevad CI-s.
+- Ekraanipildid tehti võltsandmetega ajutiselt lab-lehelt (vite dev, ilma sisselogimise ja Firebase'ita; ajutised failid kustutatud, repos neid pole): register Kõik / Tarnijad / Ostjad / Muud, päevaraamatu partneri lahtri pakkumised (Tarnija / Ostja / Muu märgiga), hiirega valitud ostja jääb lahtrisse.
+- Riskid ja väravad: deploy järjekord on kohustuslik — (1) `firestore.rules`, (2) `functions:financeApi`, (3) mõlemal „Deploy complete” → veebi release; kirje `docs/DEPLOY_LEDGER.md`-sse. Enne serveri deploy'd laguneb leht pehmelt (Muud tühi, Ostjad „ei saanud laadida”). Eeltäidetud registrikoodid (MTA 70000349, Töötukassa 70009770, LHV 10539549) on mälu järgi — kontrollida üks kord. Päris andmetega brauseris pole proovitud.
+- Tegemata: raamatupidaja 19.11 kirja ülejäänud punktid ei kuulu sellesse PR-i.
+- Järgmine ohutu samm: omanik ühendab PR-i → reeglite deploy → `financeApi` deploy → release; seejärel lisab raamatupidaja „Lisa kiiresti” nuppudega Maksu- ja Tolliameti / osaniku.
+
+## 2026-11-19 · agent/accounting-partners-all — Raamatupidamine: Partnerid — ostjad, tarnijad ja muud · finance UI + financeApi + firestore rules
+
+- Base: `origin/main` 212d4dd (release 2026-11-19 14:55 UTC), checked 2026-11-19. Draft PR „Raamatupidamine:
+  Partnerid — ostjad, tarnijad ja muud” (link in the PR list). Not merged, no deploy, no production reads or writes.
+- Goal: the accountant „Партнёров нет в бухгалтерии, есть только tarnijad” — a journal line's partner can now be a
+  Tarnija, an Ostja (client company / payer from the CRM invoices) or Muu (Maksu- ja Tolliamet, Töötukassa, osanik,
+  töötaja, pank …), like Merit's Kliendid + Tarnijad.
+- Design: Ostjad are **derived on every load, not stored** (financeApi `/accounting/partners/customers`, admin; company
+  invoices only, FIE / excluded out; company = name + registry code, private payer = name only; nothing else leaves the
+  server). Muu partners are stored in the new `accountingPartners` collection (admin read, financeApi write only); no
+  seed — one-click „Lisa” presets in the UI.
+- Done: `functions/accounting-partners-core.js` (otherPartnerRecord, otherPartnerImportPlan, customersFromInvoices,
+  PARTNER_PRESETS, maskCode); `accounting-core` PARTNER_TYPES + `other`, `validateEntry(…, { others })` checks an
+  „other” card exists and takes its name, customer kept by name, message „vali partner nimekirjast (Partnerid)”;
+  `index.js` `partnerCards` (suppliers + accountingPartners on the lines), routes `/accounting/partners`,
+  `/accounting/partners/import`, `/accounting/partners/customers` (after the admin gate, audit like suppliers);
+  `firestore.rules` match `accountingPartners`. Client: `PartnersRegister.jsx` (tab + header button „Partnerite
+  register”, replaces the „Tarnijad” tab; views Kõik | Tarnijad (SuppliersPanel as before) | Ostjad | Muud),
+  `OtherPartnersGrid.jsx`, `partnerRegister.js`; `PartnerInput` suggests all three kinds with a type badge; Partnerid
+  report: Tüüp filter, badge, Reg-kood for all kinds, customers grouped by name (`partnerKey`); Excel Tüüp column
+  (`partnersWorkbook`, new `partnerRegisterWorkbook`); Pearaamat partner filter shows the type; personal codes masked.
+  Ostuarved page unchanged.
+- Docs: `docs/ACCOUNTING.md` „Partnerid” (three kinds, register, line field, report), Data and API.
+- Checks: `cd crm-v2 && npx vitest run src/features/accounting src/features/purchases` 14 files / 140 tests green (new
+  `partnerRegister.test.jsx`, 9 tests; partners / journalGrid tests updated for the new texts); eslint clean on
+  `src/features/accounting` + the two services; `cd functions && npm test` 677/677 green (new
+  `accounting-partners-core.test.js`, 6 tests); emulator (JDK 21, `firebase emulators:exec --only
+  auth,firestore,functions --project demo-keelesepp-finance`, pattern „Partnerid|partners on entry lines”) 2/2 green
+  incl. the new route test (create / 409 duplicate / import all-or-nothing + idempotent / customers without e-mail and
+  without FIE / other + customer partners on a manual entry / client write 403 / teacher 403). Not tried in a browser
+  against real data.
+- Deploy needed (owner, in this order): `firebase deploy --only firestore:rules` and `firebase deploy --only
+  functions:financeApi` → both „Deploy complete” → hosting release; log in `docs/DEPLOY_LEDGER.md`. Before the deploy
+  the page still works: Muud is empty (read denied → empty list) and Ostjad shows „ei saanud laadida”.
+- Limits: the preset registry codes (MTA 70000349, Töötukassa 70009770, LHV 10539549) were typed from memory — check them
+  once in the register; Ostjad are not editable (they follow the invoices); a customer partner is not checked against
+  the invoices on the server (kept by name, as the sales entries do); a parent with a personal code in `payerRegCode`
+  becomes a private customer without the code.
+- Next safe step: owner reviews the draft PR, deploys rules + financeApi, releases hosting, and the accountant adds
+  Maksu- ja Tolliamet / osanik with „Lisa kiiresti” and picks them on the tasaarvestus lines.
+## 2026-11-10 · agent/fix-clean-relationship — `/data-quality/relink`: undefined `cleanRelationship` · ⚠ functions:staffOperationsApi needs deploy
+
+- Base: `origin/main` b0b88d9, checked 2026-11-10. Branch `agent/fix-clean-relationship`, draft PR. ESLint `no-undef`: `cleanRelationship` used in `functions/index.js` `relinkDataQualityRecord` but not defined there.
+- Cause: commit 4942391 (2026-11-06, „Parents: link an archived student…”) put the same `linkCardRefusal(…, cleanRelationship)` line into both `linkAccountToStudent` (where the variable exists) and `relinkDataQualityRecord` (where it does not). Since then every real `POST /data-quality/relink` (staffOperationsApi, admin) on an existing record threw `ReferenceError` → 500, nothing written. Not reached from the UI: no crm-v2 code or script calls `/data-quality/relink` (only `/data-quality/preview` and `/invoice-due`), so only direct API calls failed. Account linking, signup and parent invites were not affected.
+- Fix: the record check uses `linkCardRefusal(card, "student")` — a lesson / invoice / homework / worksheet assignment moves only to an active card (as before 06.11), and now also never to a card in the trash or merged away. No other helper was needed (`parent-invite-core.js` already has it).
+- Files: `functions/index.js` (1 line + comment), new `functions/data-quality-relink.test.js` (rewire, in-memory transaction).
+- Checks: new test fails on old main with `ReferenceError: cleanRelationship is not defined` (2/2) and passes with the fix; `cd functions && npm test` → 620/620 passed.
+- ⚠ Needs deploy: `firebase deploy --only functions:staffOperationsApi` (from fresh main after merge). Not deployed.
+- Next safe step: owner reviews and merges the PR; deploy `functions:staffOperationsApi` with the next functions release.
+
+## 2026-11-28 — Lehed mäletavad eelmist vaadet; laadimisel lehe karkass, mitte spinner (agent/instant-pages)
+
+- Main kontrollitud: 0ea507f (2026-11-28). Haru `agent/instant-pages`, draft-PR, **virnas #1393 peal** (mõlemad muudavad `useAsyncData.js`). Deploy'd ega production'i kasutust pole. Omanik kiitis maketi heaks 2026-11-28 („Все три”, muudatus 1).
+- Eesmärk: live-saidil avanes Kalender ~3 s ja Kodutööd kauem tühja lehe ja spinneriga — igal külastusel.
+- Tehtud: (1) `hooks/useAsyncData.js` — valikuline `{ cacheKey }`: viimati laaditud andmed jäävad mällu (ainult selle brauserikaardi mälu, mitte kettale); järgmisel külastusel on leht kohe ees (`stale: true`), värske laadimine asendab andmed. Ebaõnnestunud laadimine unustab mäletatu. `clearAsyncDataCache()` — `app/AuthContext.jsx` tühjendab konto või eelvaate vahetusel, `test/setup.js` iga testi järel. (2) uus `PageSkeleton` (`components/ui/Skeleton.jsx`) — esimesel laadimisel lehe karkass. (3) Kasutusel: Kalender, Kodutööd, Õppevara, Töölaud (Töölaud ja Õppevara näitasid varem ka igal uuesti laadimisel laadimisvaadet — nüüd ainult esimesel). Kalendris `stale` ajal olemasolev märk „Uuendan andmeid…” (`.page-refreshing`).
+- Failid: `crm-v2/src/hooks/useAsyncData.js` (+ test), `components/ui/Skeleton.jsx`, `components/ui/index.js`, `app/AuthContext.jsx`, `test/setup.js`, `features/calendar/CalendarPage.jsx`, `features/homework/HomeworkPage.jsx`, `features/library/LibraryPage.jsx`, `features/dashboard/DashboardPage.jsx`.
+- Kontrollid: `npx eslint src --quiet` puhas; `npx vitest run` → 5709 läbi, 1 kukkus (`LiveRoom.typing.test.jsx`, 2,2 s test täiskoormusel; eraldi käivitades 3 korda 8/8 — ei puuduta seda muudatust). Live-andmetega EI proovitud.
+- Riskid: (1) kuni värske laadimine vastab, on ees eelmise külastuse andmed (teise inimese vahepealne muudatus ilmub sekundi-paari pärast). (2) Mälu: kalendri andmed (~kõik tunnid) jäävad kaardi mällu kuni väljalogimiseni. (3) Esimene avamine pärast saidi laadimist on sama aeglane kui enne — kiirem on ainult tagasitulek. Õpilased, Finantsid: oma laadijad, puutumata.
+- Järgmine samm: omaniku läbivaatus → #1393 ja see PR ühendada järjest → release.
+
+## 2026-11-28 — Kalender: paneelist märkimine ei oota laadimist; üks laadimine pärast märkimiste rida (agent/calendar-panel-mark)
+
+- Main kontrollitud: 0ea507f (2026-11-28, #1390). Haru `agent/calendar-panel-mark`, draft-PR. Deploy'd ega production'i kasutust pole. UI välimus ei muutu.
+- Eesmärk (audit 2026-11-28 p 11 järg, omaniku eesmärk „tunni märkimine 10 sekundiga”): (1) tunni paneeli „Tund toimus” ootas endiselt täit uuesti laadimist; (2) iga kiirmärge käivitas oma täislaadimise (tunniplaan, kaks õpilaste nimekirja, grupid, kõik märgitud tunnid) — kolm märget järjest = kolm täislugemist.
+- Tehtud: `CalendarPage.jsx` `markDone` kasutab sama `showMark` teed mis kiirmärge (paneel sulgub ja märge paistab salvestatud kirjest). `showMark` ei laadi enam kohe: uus `hooks/useLaterReload.js` käivitab ühe laadimise 2,5 s pärast rea viimast märget. `useAsyncData.mutate(update, { dropPending: true })` viskab ära juba teel oleva laadimise (see loeti enne märget ja tooks nupu tagasi). Kirjeta märge (`record.id` puudub) laaditakse kohe nagu enne.
+- Failid: `crm-v2/src/hooks/useAsyncData.js`, uus `hooks/useLaterReload.js`, `features/calendar/CalendarPage.jsx` + testid (`useAsyncData.test.jsx`, `useLaterReload.test.jsx`, `CalendarPage.agenda.test.jsx`, `CalendarPage.test.jsx`).
+- Kontrollid: `npx vitest run` → 652 faili, 5708 testi läbi (12 vahele jäetud nagu enne); `npx eslint src --quiet` puhas; `npm run build` läbi. Päris telefonis ega päris andmetega EI mõõdetud.
+- Riskid: kuni 2,5 s + laadimise aeg näitab kalender brauseri pandud kirjet (serveri lisatud väljad, nt paketi mahaarvamine, tulevad laadimisega). Ühe märke lugemiste arv on sama mis enne — võit on ainult mitme märke reas. „Kooli kulul” ebaõnnestumisel (`error.marked`) laaditakse kohe nagu enne.
+- Tegemata: ühe märke lugemiste vähendamine (laadida ainult `lessons`, mitte kõiki viit päringut); grupitunni „kõik olid kohal” (enne makett).
+- Järgmine samm: omaniku läbivaatus → ühendamine → release; siis telefonis kolm tundi järjest.
+
 ## 2026-11-28 — Audit fix: Estonian slips in course instructions (agent/audit-course-language-slips)
 
 - Main checked: feaf08d (2026-11-27). Branch `agent/audit-course-language-slips`, draft PR. No deploy, no production writes. Text only; no lesson structure, keys, audio or baselines changed. (Course rewriting stays paused; this is a correction of errors, owner 2026-11-28: fix without waiting.)
@@ -176,7 +259,7 @@
 - Reeglid, andmeskeem, klient: muutmata (server kirjutab admin SDK-ga; `clientErrors` kuju sama).
 - Kontrollid: `cd functions && npm test` → 688 pass, 0 fail (uus fail eraldi: 4/4). Emulaatoriga ega production'is triggerit ei käivitatud; „Vead” lehte selle kirjega brauseris ei vaadatud.
 - Piirangud: trigger ei kasuta platvormi kordust (failurePolicy) — kui funktsioon ise ei käivitu või aegub, kirjet ei teki. Varasemaid vahele jäänud tunde see ei leia ega paranda.
-- Käsitsi värav: `firebase deploy --only functions:syncLessonTokens` ainult omaniku loal; seejärel `docs/DEPLOY_LEDGER.md`.
+- **Ühendatud ja live:** #1379 ühendatud (`20f84e8`, CI roheline), `syncLessonTokens` deploy'tud 2026-11-28 08:00 UTC puhtast `origin/main`-ist omaniku loal („Да, выкладывай”): „Deploy complete”; kirje `docs/DEPLOY_LEDGER.md`-s. Päris tunni märkimist pärast deploy'd pole veel logis nähtud.
 - Järgmine ohutu samm: pärast ühendamist ja deploy'd märkida üks pakettõpilase tund ja kontrollida, et krediit liigub ja „Vead” on tühi.
 
 ## 2026-11-28 — Minikursus „Käänded lauses”: 6 tundi (agent/minicourse-kaanded)
@@ -248,7 +331,8 @@
 - Tähelepanekud arvutuste kohta (ei muudetud, omanikule öeldud): ülemine tundide arv loeb tasulisi tunde (ka tasuline puudumine), „Ärinäitajad” ainult toimunuid; järgmise kuu tundide arv erineb hinnata õpilaste võrra; tulu võrdlus eelmise kuuga loeb jooksva kuu koos kalendris olevate tundidega.
 - Riskid: andme- ega turvariski pole (plokki näeb ainult administraator, nagu enne). Teine `businessReport` kutse teeb esimese arvutuse umbes kaks korda pikemaks; suure ajalooga võib see olla tuntav — mõõtmata.
 - Tegemata (omanikuga kokku lepitud järgmised PR-id): filtrid õpetaja / aine / tunni tüübi järgi; stsenaariumid „Mis siis, kui…”; kirje „Mis uut” lehel.
-- Järgmine samm: omanik vaatab PR-i pilti; pärast luba ühendamine ja release, siis päris lehe ülevaatus ja filtrite PR.
+- **Ühendatud ja release 2026-11-27 (omaniku „Сливай и выпускай”):** PR #1367 CI roheline (9/9), ühendatud main'i `feaf08d` (22:11 UTC); `release.yml` käsitsi → `[deploy]` commit `711f78a` (22:21 UTC). Reegleid ega funktsioone ei deploy'tud (ei muutunud).
+- Järgmine samm: omanik vaatab päris lehte crm.epkoolitus.ee/finance (päris andmetega pole agent seda näinud); seejärel filtrite PR — omanik ootab enne süsteemi ja kursuste auditi tulemust.
 
 ## 2026-11-27 — Finantsid: „Peida” arvete nimekirjal ja FIE arvete ploki kujundus (agent/finance-list-hide)
 
