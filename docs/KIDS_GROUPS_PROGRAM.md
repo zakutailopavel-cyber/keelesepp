@@ -118,3 +118,12 @@ and 4 backup speaking games without writing (Seleta sõna, Kuum tool, Lauseahel,
 
 - `curriculumLessons/k56-001…012, k67-001…012, k89-001…012` and their three sheets (published) — installed 2026-10-28 with create-only records.
 - `curriculumLessons/k11-001…020` and their three sheets (published) — 001…012 installed 2026-11-15 (create-only), rewritten the same day to the 5-module order before any use (no assignments, no teacher edits); 013…020 created.
+
+## Rules after the methodist's review (2026-11-28)
+
+- A word stands next to a picture only when the picture shows exactly that word. No picture — the word is shown by gesture or a real thing and is listed in the teacher's plan („Слова без картинки”). The test `kids.test.js` keeps an allow-list.
+- 5–6: the lesson's words are picture cards (not a word list) when the lesson has at least three pictures; tracing rows are big letters and strokes only (no word in lessons 1–4, later one short word in capitals); no syllables, no small letters; lessons 10–11 are sounds and big letters, lesson 11 also reviews lessons 1–9 by stations.
+- 6–7: lessons 1–2 are oral (`oral`); letters are taught in the order 3 vowels → 4 M L S T → 5 K P N R → 6 Õ Ä Ö Ü → 8 H V → 9 D G → 10 J B (`newLetters`); a reading card has only letters already taught; a one-syllable word is never split (LILL, SAI, PALL; two syllables: TAS-KU, KE-VAD); the child fills in one letter, a number, or a short word from a box (lessons 11–12); the home word order task starts in lesson 8. Three new classroom commands a lesson (`COMMANDS_67` in `kids/plans.js`).
+- Part 2 of 5–6 and 6–7: movement → paper (≤ 10 min) → the second game on the carpet → paper (≤ 10 min) → round-up; colouring at most 8 minutes (the rest at home). Part 1 has the first game only.
+- Club 10–12: five steps a part with real minutes; what is printed under the plan as „Если останется время (или домой)” has no minutes. A meeting whose pair work needs the past tense has the line „Minevik” in the phrase frame (`lesson.past`, k11-008).
+- New optional lesson fields: `oral`, `newLetters`, `letters` (a row of big letters to point at), `traceTitle`, `gapsTitle`, `gapsHow`, `gapsBank`, `draw1` (a drawing box in part 1), `ask`, `past` (club).

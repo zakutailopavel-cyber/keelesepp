@@ -34,7 +34,7 @@ export const MODULE_2 = {
       find: ['kannab täna midagi sinist', 'kannab prille', 'kannab täna kampsunit', 'tuli täna klubisse saabastega', 'armastab vihma', 'armastab talve rohkem kui suve', 'ei kanna talvel mütsi', 'võtab vihmaga alati vihmavarju kaasa'],
       roles: ['Riidepoes', 'Ostja otsib uut talvejopet. Müüja teab, mis poes on.', [
         'Sa oled ostja. Sa otsid sinist või musta talvejopet, suurus 152. Sul on 50 eurot. Küsi ja otsusta: kas ostad?',
-        ['Kas teil on sinist jopet?', 'Minu suurus on 152.', 'Kui palju see maksab?', 'Ma võtan selle. / Aitäh, ei.'],
+        ['Kas teil on sinist jopet?', 'Minu suurus on 152.', 'Kui palju see maksab?', 'Ma võtan selle. / Ei, aitäh.'],
       ], [
         'Sa oled müüja. Poes on: punane jope (152) — 35 €, sinine jope (ainult 140) — 40 €, must jope (152) — 55 €. Küsi ja paku.',
         ['Mis värvi jopet te soovite?', 'Mis suurus teil on?', 'Sinine jope on ainult suuruses 140.', 'See maksab … eurot.'],
@@ -202,7 +202,9 @@ export const MODULE_2 = {
     {
       title: 'Projekt: Klubi talvepidu', ru: 'Проект «Зимний праздник клуба» и повторение',
       can: 'Laps valmistab koos teistega klubi talvepeo (kutse, menüü, mäng, esinemine), kordab mooduli sõnu ja esineb peol.',
-      focus: 'Kordamine: Täna on külm · Tule meie peole! · Head uut aastat!',
+      focus: 'Kordamine ja minevik: Täna on külm · Tule meie peole! · Mida sa vaheajal tegid?',
+      // the pair work „Vaheaja uudised” is in the past tense: its forms stand in the phrase frame (review 2026-11-28)
+      past: 'ma olen → ma **olin** · ma käin → ma **käisin** · ma saan → ma **sain** · ma teen → ma **tegin** · ma näen → ma **nägin**; sa olid, käisid …; ta oli, käis …',
       words: [
         ['talv', 'зима', 'snowflake'], ['lumememm', 'снеговик', 'snowman'], ['kuusk', 'ёлка', 'christmastree'], ['täht', 'звезда', 'star'],
         ['jope', 'куртка', 'jacket'], ['müts', 'шапка', 'hat'], ['kindad', 'варежки, перчатки', 'mittens'], ['kingitus', 'подарок', 'gift'],
@@ -218,11 +220,10 @@ export const MODULE_2 = {
         ['Tule meie talvepeole!', 'Aitäh, ma tulen hea meelega!'],
         ['Mida me peol teeme?', 'Me laulame, mängime ja sööme kooki.'],
         ['Mida sa jõuludeks said?', 'Ma sain uue raamatu.'],
-        ['Kes esineb esimesena?', 'Mina! Ma loen salmi.'],
       ],
       frames: ['Vaheajal ma …, aga …', 'Ma pakun, et me …, sest …', 'Kõigepealt me kaunistame …, siis …', 'Minu arvates oli pidu …, sest …'],
       questions: ['Mis ilm täna on?', 'Mida sa talvel selga paned?', 'Mida sa jõuludeks said?', 'Mida sa vaheajal tegid?', 'Mis kuus on sinu sünnipäev?', 'Mida me peol teeme?', 'Mis oli sinu vaheajal kõige toredam? Miks?', 'Kas sulle meeldib peol esineda? Miks?'],
-      find: ['oskab mõnda talvelaulu', 'tahab peol esineda', 'joonistab hästi', 'tegi vaheajal lumememme', 'käis vaheajal uisutamas', 'teab viis riietesõna', 'oskab öelda kõik kaksteist kuud', 'tahab teha kaunistusi'],
+      find: ['oskab mõnda talvelaulu', 'tahab peol esineda', 'joonistab hästi', 'tegi vaheajal lumememme', 'käis vaheajal uisutamas', 'teab viit riideeseme nimetust', 'oskab öelda kõik kaksteist kuud', 'tahab teha kaunistusi'],
       roles: ['Peo korraldajad', 'Klubi teeb talvepeo. Kaks korraldajat lepivad kokku päeva, söögi ja mängu.', [
         'Sa oled korraldaja A. Sa tahad teha peo reedel kell 16. Sa tahad süüa pitsat ja mängida „Lumepalli”. Paku oma ideid, küsi teise arvamust ja leppige kokku.',
         ['Teeme peo reedel!', 'Me võiksime süüa pitsat.', 'Mängime „Lumepalli”!', 'Mis sa arvad?'],

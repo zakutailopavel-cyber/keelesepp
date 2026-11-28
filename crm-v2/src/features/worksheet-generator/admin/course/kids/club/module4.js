@@ -142,7 +142,7 @@ export const MODULE_4 = {
         ['tänav', 'улица'], ['valgusfoor', 'светофор'], ['ülekäigurada', 'пешеходный переход'], ['keerama', 'поворачивать'],
         ['ületama', 'переходить (улицу)'], ['vastas', 'напротив'], ['haigla', 'больница'], ['väljak', 'площадь'],
       ],
-      frames: ['Kõigepealt mine otse, siis keera …', 'Minu kodu lähedal on …, aga ei ole …', 'Ületa tänavat valgusfoori juures, siis …', 'Minu linnas on kõige ilusam …, sest …'],
+      frames: ['Kõigepealt mine otse, siis keera …', 'Minu kodu lähedal on …, aga ei ole …', 'Ületa tänav valgusfoori juures, siis …', 'Minu linnas on kõige ilusam …, sest …'],
       pair: ['Pool kaarti', 'Teil on sama linnakaart, aga kumbki teab ainult kolme koha asukohta.', [
         'Sa tead: haigla on valgusfoori juures, muuseum on väljakul, apteek on kooli vastas. Küsi sõbralt, kus on kino, kohvik ja raamatukogu, ja kirjuta vastused tabelisse.',
         ['Kus on kino?', 'Mis on kohviku kõrval?', 'Kas raamatukogu on kaugel?', 'Kas ma pean tänava ületama?'],

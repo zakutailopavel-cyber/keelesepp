@@ -9,9 +9,9 @@ import { PROGRAM_67 } from '../worksheet-generator/admin/course/kids/program67.j
 import { PROGRAM_89 } from '../worksheet-generator/admin/course/kids/program89.js';
 import { SCHOOL_89 } from '../worksheet-generator/admin/course/kids/school89.js';
 import { CLUB_11 } from '../worksheet-generator/admin/course/kids/club11.js';
-import { clubParts, planLines, youngParts } from '../worksheet-generator/admin/course/kids/plans.js';
+import { clubParts, extraLine, planLines, youngParts } from '../worksheet-generator/admin/course/kids/plans.js';
 
-export const KIDS_VERSION = '2026-11-28.2';
+export const KIDS_VERSION = '2026-11-28.3';
 const pad = (n) => String(n).padStart(3, '0');
 const wordsOf = (lesson) => lesson.words.map((w) => (Array.isArray(w) ? w[0] : w));
 // the 5–6 and 6–7 groups: the same steps and minutes as the plans printed on the sheets (kids/plans.js)
@@ -30,7 +30,7 @@ function youngPlan(program, lesson, n) {
     '1-я ЧАСТЬ (45 мин):',
     ...planLines(part1),
     '',
-    `ПЕРЕКУС (10–15 мин): за столом говорим по-эстонски — ${snack}, «Palun!».`,
+    `ПЕРЕКУС (10–15 мин): за столом говорим по-эстонски — ${snack}.`,
     '',
     '2-я ЧАСТЬ (45 мин):',
     ...planLines(part2),
@@ -69,9 +69,9 @@ function schoolPlan(program, lesson, n) {
 // minutes are those of the plans printed on the sheets (kids/plans.js): sheet 1 is part 1, sheet 2 part 2, sheet 3
 // the cards (owner 2026-11-28).
 function clubPlan(program, lesson, n) {
-  const { part1, part2, project } = clubParts(program, lesson, n - 1);
+  const { part1, part2, extra1, extra2, project } = clubParts(program, lesson, n - 1);
   return [
-    `Курс: ${program.title} — одна встреча = один урок, одна тема: 2 части по 45 минут с перекусом между ними, группа детей 9–12 лет, уровень A1–A2. Тот же план коротко — вверху листов «1. osa» и «2. osa».`,
+    `Курс: ${program.title} — одна встреча = один урок, одна тема: 2 части по 45 минут с перекусом между ними, группа детей 9–12 лет, уровень A1–A2. Тот же план коротко — вверху листов «1. osa» и «2. osa»: в каждой части пять шагов, остальное — «если останется время».`,
     `Модуль ${lesson.module} «${lesson.moduleTitle}», встреча ${lesson.inModule} из 4 (всего ${n} из ${program.lessons.length}): ${lesson.title} (${lesson.ru}).`,
     ...(project ? ['Это встреча-проект модуля: повторение всего модуля и общий проект. Подготовить: листы А3, клей, фломастеры, ножницы; части проекта с листа 3 — по копии на ребёнка, разрезать заранее.'] : []),
     `Цель: ${lesson.can}`,
@@ -83,11 +83,13 @@ function clubPlan(program, lesson, n) {
     '',
     '1-я ЧАСТЬ (45 мин):',
     ...planLines(part1),
+    extraLine(extra1),
     '',
     `ПЕРЕКУС (10–15 мин): говорим только по-эстонски — фразы в рамке «Söögipaus» в начале листа 2: ${[...lesson.snack].join(' ')} Учитель хвалит тех, кто попросил по-эстонски.`,
     '',
     '2-я ЧАСТЬ (45 мин):',
     ...planLines(part2),
+    extraLine(extra2),
     '',
     'ЕСЛИ ОСТАЛОСЬ ВРЕМЯ — запасные разговорные игры (без письма):',
     '• «Seleta sõna»: ребёнок тянет карточку «Raskemad sõnad» и объясняет слово по-эстонски, не называя его; кто угадал — объясняет следующее.',
