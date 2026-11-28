@@ -59,7 +59,7 @@ describe('speaking club variety (owner 2026-11-21: „давай разбави�
     const byId = Object.fromEntries(club.map((r) => [r.id, r.description]));
     expect(byId['k11-002']).toMatch(/Рассказ в парах/);
     expect(byId['k11-010']).toMatch(/Рассказ в тройках/);
-    expect(byId['k11-018']).toMatch(/Минута рассказа \(8 мин\)/);
+    expect(byId['k11-018']).toMatch(/Минута рассказа и «Ma oskan» \(13 мин\)/);
   });
 });
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildCourseSheet, moduleSheets } from '../registry.js';
 import { KIDS_MODULES, KIDS_PROGRAMS } from './sheets.js';
+import { COLOUR_MAX, PAPER_MAX, clubParts, pictured, youngParts } from './plans.js';
 import { keysProblems } from '../../../../worksheet-studio/didactics/gates.js';
 import { validateWorksheetDoc } from '../../../../../services/firebase/worksheetDocs.js';
 import { BLOCKS, scoreDocument } from '../../../../worksheet-studio/engine/registry.js';
@@ -104,13 +105,118 @@ describe('children’s courses 5–6, 6–7, 8–9 and the speaking club 10–12
           expect(minutes.reduce((a, b) => a + b, 0), lessonId).toBe(45);
           expect(minutes.every((m) => m >= 4), `${lessonId} a step under 4 minutes`).toBe(true);
         });
-        expect(discover.blocks[0].data.lines.match(/Игра/g).length, lessonId).toBe(2);
+        // the first game is in part 1, the second one on the carpet in the middle of part 2 (review 2026-11-28)
+        expect(discover.blocks[0].data.lines.match(/Игра/g).length, lessonId).toBe(1);
+        expect(practice.blocks[0].data.lines.match(/Игра/g).length, lessonId).toBe(1);
         // part 2 always colours and writes; the home sheet has the parents' note first
         expect(practice.blocks.map((b) => b.type), lessonId).toEqual(expect.arrayContaining(['coloring', 'tracing']));
         expect(practice.blocks.find((b) => b.type === 'tracing').data.rows.length, lessonId).toBeLessThanOrEqual(3);
         expect(transfer.blocks[0].data.heading, lessonId).toMatch(/Vanemale/);
       });
     });
+  });
+
+  // methodist's review 2026-11-28
+  it('5–6 and 6–7, part 2: at most 10 minutes of paper in a row, colouring at most 8, the second game between the paper', () => {
+    KIDS_PROGRAMS.filter((p) => ['k56', 'k67'].includes(p.id)).forEach((program) => program.lessons.forEach((lesson, i) => {
+      const id = `${program.id}-${i + 1}`;
+      const { part1, part2 } = youngParts(program, lesson, i);
+      expect(part1.some((s) => s.paper), id).toBe(false);
+      let run = 0;
+      let longest = 0;
+      part2.forEach((step) => { run = step.paper ? run + step.min : 0; longest = Math.max(longest, run); });
+      expect(longest, `${id} paper in a row`).toBeLessThanOrEqual(PAPER_MAX);
+      expect(part2.find((s) => s.colour).min, id).toBeLessThanOrEqual(COLOUR_MAX);
+      const game = part2.findIndex((s) => /^Игра/.test(s.name));
+      expect(part2.slice(0, game).some((s) => s.paper) && part2.slice(game + 1).some((s) => s.paper), `${id} game between the paper`).toBe(true);
+      // one game is not stretched over a quarter of an hour in part 1
+      expect(part1.find((s) => /^Игра/.test(s.name)).min, `${id} game 1`).toBeLessThanOrEqual(14);
+    }));
+  });
+
+  it('5–6 and 6–7: a word stands next to a picture only when the picture shows that word', () => {
+    const allowed = {
+      school: ['kool'], mother: ['ema'], father: ['isa'], girl: ['tüdruk'], boy: ['poiss'], grandmother: ['vanaema'], grandfather: ['vanaisa'], baby: ['beebi'],
+      house: ['maja'], tree: ['puu'], flower: ['lill'], sun: ['päike'], star: ['täht'], heart: ['süda'], sock: ['sokk'], shirt: ['särk'], snowflake: ['lumi'], snowman: ['lumememm'],
+      bear: ['karu', 'kaisukaru'], bread: ['leib', 'sai'], balloons: ['õhupall'], child: [], toothbrush: ['hambahari'], bed: ['voodi'], ball: ['pall'],
+    };
+    KIDS_PROGRAMS.filter((p) => ['k56', 'k67'].includes(p.id)).forEach((program) => program.lessons.forEach((lesson, i) => {
+      lesson.words.forEach(([word, pic]) => { if (pic && allowed[pic]) expect(allowed[pic], `${program.id}-${i + 1}: ${word} ≠ ${pic}`).toContain(word); });
+      // every word of the lesson that has a picture is on the cards (no ninth word left without one)
+      expect(lesson.words.filter(([, pic]) => pic).length, `${program.id}-${i + 1}`).toBe(pictured(lesson).length);
+    }));
+  });
+
+  it('6–7: no wrong syllables, the reading cards use only letters already taught, lessons 1–2 are oral', () => {
+    const program = KIDS_PROGRAMS.find((p) => p.id === 'k67');
+    const vowels = 'AEIOUÕÄÖÜ';
+    const taught = new Set();
+    const NEW = { 3: 'AEIOU', 4: 'MLST', 5: 'KPNR', 6: 'ÕÄÖÜ', 8: 'HV', 9: 'DG', 10: 'JB' };
+    const sheets = moduleSheets(KIDS_MODULES.find((m) => m.MODULE.id === 'k67-module-01'));
+    program.lessons.forEach((lesson, i) => {
+      const n = i + 1;
+      [...(NEW[n] || '')].forEach((ch) => taught.add(ch));
+      const { discover, transfer } = sheets[`k67-${String(n).padStart(3, '0')}`];
+      if (n <= 2) {
+        expect(lesson.oral, `k67-${n}`).toBe(true);
+        expect(discover.blocks.some((b) => ['readcard', 'gaps'].includes(b.type)), `k67-${n} reads`).toBe(false);
+      }
+      // the word order task at home only when the letters are known
+      expect(transfer.blocks.some((b) => b.type === 'wordorder'), `k67-${n} word order at home`).toBe(n >= 8 && !lesson.celebration);
+      const text = [...(lesson.read || []), ...lesson.chant].join(' ');
+      // a syllable has a vowel: LI-LL, SA-I, TA-SKU are not syllables
+      (text.match(/\p{Lu}+(?:-\p{Lu}+)+/gu) || []).forEach((word) => word.split('-').forEach((syllable) => {
+        expect([...syllable].some((ch) => vowels.includes(ch)), `k67-${n}: ${word}`).toBe(true);
+        expect(/^[^AEIOUÕÄÖÜ]{2,}[AEIOUÕÄÖÜ]/.test(syllable) && word.indexOf(syllable) > 0, `k67-${n}: ${word} — a syllable inside a word starts with one consonant`).toBe(false);
+      }));
+      if (n >= 3 && n <= 10) (lesson.read || []).join(' ').replace(/[^\p{L}]/gu, '').split('').forEach((ch) => expect(taught.has(ch.toUpperCase()), `k67-${n}: letter ${ch} on the reading card is not taught yet`).toBe(true));
+      // a child fills in one letter, a number or a short word from a box — never a long word from memory
+      (lesson.gaps || []).forEach((gap) => { const answer = gap.match(/\[([^\]]+)\]/)[1]; expect(answer.length === 1 || /^\d+$/.test(answer) || (lesson.gapsBank || '').includes(answer), `k67-${n}: ${gap}`).toBe(true); });
+    });
+    expect([...taught].sort().join('')).toBe([...'ABDEGHIJKLMNOPRSTUVÕÄÖÜ'].sort().join(''));
+  });
+
+  it('5–6: picture cards instead of a word list, big letters only in the tracing rows', () => {
+    const program = KIDS_PROGRAMS.find((p) => p.id === 'k56');
+    const sheets = moduleSheets(KIDS_MODULES.find((m) => m.MODULE.id === 'k56-module-01'));
+    program.lessons.forEach((lesson, i) => {
+      const id = `k56-${String(i + 1).padStart(3, '0')}`;
+      const { discover, practice } = sheets[id];
+      // (a lesson with fewer than three pictures keeps the list: k56-001, -003, -009)
+      if (pictured(lesson).length >= 3) {
+        expect(discover.blocks.some((b) => b.type === 'vocab'), `${id} word list`).toBe(false);
+        expect(discover.blocks.find((b) => b.id.endsWith('_d_words')).data.people.every((p) => p.img?.src), id).toBe(true);
+      }
+      lesson.trace.forEach(([text]) => expect(text, `${id} tracing`).toBe(text.toUpperCase()));
+      // nothing to read by oneself: no word is traced in lessons 1–4, at most one short word later
+      expect(lesson.trace.filter(([text]) => text.length > 1).length, id).toBeLessThanOrEqual(i < 4 ? 0 : 2);
+      expect(JSON.stringify(practice.blocks), id).not.toMatch(/Kirjuta sõna kõrvale|MA {2}LA {2}SA/);
+      expect(lesson.can, id).not.toMatch(/silp/);
+    });
+  });
+
+  it('every tracing row has something to trace (a model and at least one dotted copy)', () => {
+    KIDS_MODULES.filter((m) => /^k(56|67)/.test(m.MODULE.id)).forEach((mod) => Object.entries(mod.LESSONS).forEach(([lessonId, lesson]) => [...lesson.practice, ...lesson.transfer].filter((b) => b.type === 'tracing').forEach((b) => b.data.rows.forEach((row) => {
+      const step = Math.max(row.text.length * 92 * 0.68 + 34, 86);
+      expect(Math.min(row.repeat, Math.floor(980 / step)), `${lessonId} „${row.text}”`).toBeGreaterThanOrEqual(2);
+    }))));
+  });
+
+  it('club: five steps a part with real minutes, the rest „if there is time”; the past tense frame where the pair work needs it', () => {
+    const club = KIDS_PROGRAMS.find((p) => p.id === 'k11');
+    const sheets = moduleSheets(KIDS_MODULES.find((m) => m.MODULE.id === 'k11-module-01'));
+    club.lessons.forEach((lesson, i) => {
+      const id = `k11-${String(i + 1).padStart(3, '0')}`;
+      const { part1, part2, extra1 } = clubParts(club, lesson, i);
+      [part1, part2].forEach((part) => expect(part.length, id).toBeLessThanOrEqual(5));
+      expect(part1.find((s) => /^Paaristöö/.test(s.name)).min, id).toBeGreaterThanOrEqual(10);
+      expect(part2[part2.length - 1].min, id).toBeGreaterThanOrEqual(13);
+      expect(extra1.join(' '), id).toMatch(/диалог/);
+      [sheets[id].discover, sheets[id].practice].forEach((doc) => expect(doc.blocks[0].data.lines, id).toMatch(/Если останется время/));
+    });
+    const winter = sheets['k11-008'].discover.blocks.find((b) => b.id.endsWith('_p_focus'));
+    expect(JSON.stringify(winter.data)).toMatch(/Minevik[^"]*ma \*\*käisin\*\*[^"]*ta oli/);
+    expect(JSON.stringify(club.lessons)).not.toMatch(/riietesõna|nagu sina|Aitäh, ei|käib kooli jala|Ületa tänavat valgusfoori|sest seal on vitamiine|liivasel \[rannas|viis Eesti linna/);
   });
 
   it('speaking club 10–12: sheet 1 = lesson 1, sheet 2 = lesson 2, sheet 3 = cards (owner 2026-11-28)', () => {

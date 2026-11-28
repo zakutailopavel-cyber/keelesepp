@@ -240,13 +240,13 @@ export const MODULE_1 = {
         ['Kas teil on küsimusi?', 'Jah! Mis su lemmikvärv on?'],
       ],
       questions: ['Mis su nimi on?', 'Kui vana sa oled?', 'Kas sul on vend või õde?', 'Kas sul on lemmikloom?', 'Milline on sinu sõber?', 'Mis värvi juuksed sul on?', 'Mis on sinu unistus ja miks?', 'Mis sulle oma plakatil kõige rohkem meeldib ja miks?'],
-      find: ['elab samas linnaosas nagu sina', 'on peres kõige noorem laps', 'tahab lemmiklooma', 'kannab prille', 'mängib jalgpalli', 'joonistab hästi', 'on sündinud suvel', 'teab kõigi klubi laste nimesid'],
+      find: ['elab samas linnaosas, kus sina', 'on peres kõige noorem laps', 'tahab lemmiklooma', 'kannab prille', 'mängib jalgpalli', 'joonistab hästi', 'on sündinud suvel', 'teab kõigi klubi laste nimesid'],
       roles: ['Laagris: uus toakaaslane', 'Suvelaagris on kaks uut last ühes toas. Küsige teineteiselt ja leidke kolm asja, mis on teil sarnased.', [
         'Sa oled Karl: 11 aastat vana, elad Tallinnas. Peres on ema, isa ja õde. Sul on kass Miisu. Sulle meeldib mängida jalgpalli ja joonistada.',
         ['Tere! Mina olen Karl. Ja sina?', 'Kes on sinu peres?', 'Kas sul on lemmikloom?', 'Mis sulle meeldib teha?', 'Mulle ka!'],
       ], [
         'Sa oled Oskar: 11 aastat vana, elad Narvas. Peres on ema, vend ja õde. Sul on koer Muri. Sulle meeldib mängida jalgpalli ja lugeda.',
-        ['Mina olen Oskar. Ma olen …', 'Minu peres on …', 'Mul on kass. Tema nimi on …', 'Mulle meeldib …', 'Mulle ka!'],
+        ['Mina olen Oskar. Ma olen …', 'Minu peres on …', 'Mul on koer. Tema nimi on …', 'Mulle meeldib …', 'Mulle ka!'],
       ]],
       extra: ['Plakati osad', 'Lõika kaardid välja ja kleebi oma plakatile. Kirjuta iga kaardi juurde 1–2 lauset.', [
         ['MINA', ['nimi, vanus', 'kus ma elan']],
