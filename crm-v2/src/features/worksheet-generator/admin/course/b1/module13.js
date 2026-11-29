@@ -294,7 +294,7 @@ const OLD = {
     canDo: 'Ma saan kuuldust aru ja helistan hotelli: palun ja küsin tingiva kõneviisiga viisakalt (sooviksin, kas te saaksite, kas oleks võimalik) ning lahendan broneeringu probleemi.',
     discover: [
       B.review('062_d_review', [['Mida naabrid Karli ja Roki jaoks kokku leppisid?', 'a2b1-061'], ['Kus ööbisid Anna ja Markus Riia töölähetusel ja miks just seal?', 'a2b1-047'], 'Kus sa oled puhkusel ööbinud: hotellis, telgis või sõprade juures?']),
-      B.text('062_d_hook', 'Teel Saaremaale', 'On juuli lõpp. Jaan, Kadri, Oskar, Mia ja Muki sõidavad kolmapäeval neljaks ööks Saaremaale. Kadri on broneerinud Kuressaares hotellis „Merekivi” pere toa, kuhu võib võtta ka koera. Teel juhtub aga nii mõndagi. Kuula teateid sadamas ja Kadri kõnet hotelli. Märka, kuidas Kadri viisakalt palub ja küsib: sooviksin, kas te saaksite, kas oleks võimalik.'),
+      B.text('062_d_hook', 'Teel Saaremaale', 'On juuli lõpp. Jaan, Kadri, Oskar, Mia ja Muki sõidavad kolmapäeval neljaks ööks Saaremaale. Kadri on broneerinud Kuressaares hotellis „Merekivi” peretoa, kuhu võib võtta ka koera. Teel juhtub aga nii mõndagi. Kuula teateid sadamas ja Kadri kõnet hotelli. Märka, kuidas Kadri viisakalt palub ja küsib: sooviksin, kas te saaksite, kas oleks võimalik.'),
       tag(B.examListen('062_d_port', 'Teel ja Virtsu sadamas.', 'Pere kuuleb teel raadiost ja sadamas kümme lühikest teadet ja sõnumit. Kuula ja vali iga teate juurde õige vastus.', 'choice', [
         'Esimene teade. Head reisijad! Kell üksteist väljuv praam Kuivastusse hilineb umbes pool tundi, sest hommikul oli merel tugev tuul.',
         'Teine teade. Tähelepanu! Autode järjekord sadamas on täna väga pikk. Kui teil on pilet olemas, sõitke vasakpoolsesse ritta.',
@@ -321,8 +321,8 @@ const OLD = {
       B.vocab('062_d_vocab', 'Tunni sõnad.', ['broneerima — бронировать', 'tuba — комната / номер', 'vastuvõtt — ресепшен', 'administraator — администратор', 'praam — паром', 'järjekord — очередь', 'sadam — порт', 'pilet — билет', 'hommikusöök — завтрак', 'vabandama — извиняться', 'võimalik — возможный', 'allahindlus — скидка']),
       B.listening('062_d_call', 'Kadri helistab hotelli.', 'Kuula Kadri kõnet hotelli administraatoriga kaks korda. Kirjuta lünka sõna, mida kõnes kuulsid; märka viisakaid palveid.', [
         'Kätlin: Hotell Merekivi, Kätlin kuuleb. Tere!',
-        'Kadri: Tere! Siin Kadri Mets. Mul on teie hotellis broneeritud pere tuba neljaks ööks, alates tänasest. Me oleme praegu Virtsu sadamas. Ma sooviksin teada, kas tuba on kella kolmeks valmis.',
-        'Kätlin: Tere, proua Mets! Kahjuks pean teile ütlema halva uudise. Öösel läks pere toa vannitoas toru katki ja tuba on praegu remondis.',
+        'Kadri: Tere! Siin Kadri Mets. Mul on teie hotellis broneeritud peretuba neljaks ööks, alates tänasest. Me oleme praegu Virtsu sadamas. Ma sooviksin teada, kas tuba on kella kolmeks valmis.',
+        'Kätlin: Tere, proua Mets! Kahjuks pean teile ütlema halva uudise. Öösel läks peretoa vannitoas toru katki ja tuba on praegu remondis.',
         'Kadri: Oi! Mis me nüüd teeme? Meil on kaks last ja koer.',
         'Kätlin: Me saame pakkuda kahte väiksemat tuba. Üks on teisel ja teine kolmandal korrusel.',
         'Kadri: Kas oleks võimalik saada kaks tuba kõrvuti? Lapsed on väikesed ja nad ei tahaks võõras kohas üksi magada.',
@@ -331,19 +331,19 @@ const OLD = {
         'Kätlin: Selle üle pean juhatajaga rääkima. Kas te oleksite nõus, kui hommikusöök oleks teile kõigil päevadel tasuta?',
         'Kadri: See oleks väga tore. Ja veel üks palve: me jõuame hotelli alles kella nelja paiku. Kas me võiksime viimasel päeval toast lahkuda hiljem, näiteks kell kaksteist?',
         'Kätlin: Muidugi, see pole probleem. Kas teil oleks veel mingeid soove?',
-        'Kadri: Ma tahaksin teada, kas pere tuba saab enne meie lahkumist korda. Siis võiksime viimastel öödel sinna kolida.',
+        'Kadri: Ma tahaksin teada, kas peretuba saab enne meie lahkumist korda. Siis võiksime viimastel öödel sinna kolida.',
         'Kätlin: Juhataja Hannes helistab teile õhtul ja ütleb täpsemalt. Vabandame veel kord!',
         'Kadri: Aitäh, et aitasite! Näeme õhtul.',
       ], [
         'Kadri ütleb: „Ma [sooviksin] teada, kas tuba on kella kolmeks valmis.”',
         'Pere toa vannitoas läks öösel katki üks [toru].',
-        'Hotell pakub perele pere toa asemel kahte [väiksemat] tuba.',
+        'Hotell pakub perele peretoa asemel kahte [väiksemat] tuba.',
         'Kadri küsib: „Kas [oleks] võimalik saada kaks tuba kõrvuti?”',
         'Koer võib olla teisel korrusel ainult [ühes] toas.',
         'Kadri palub: „Kas te [saaksite] meile natuke hinnast alla teha?”',
         'Hinna asemel pakub Kätlin perele tasuta [hommikusööki].',
         'Kadri küsib: „Kas me [võiksime] viimasel päeval toast hiljem lahkuda?”',
-        'Kadri ütleb: „Ma [tahaksin] teada, kas pere tuba saab enne lahkumist korda.”',
+        'Kadri ütleb: „Ma [tahaksin] teada, kas peretuba saab enne lahkumist korda.”',
         'Õhtul helistab Kadrile hotelli juhataja [Hannes].',
       ]),
       B.notice('062_d_notice', 'Märka: tingiv kõneviis teeb palve pehmeks', [
@@ -367,7 +367,7 @@ const OLD = {
     ],
     practice: [
       B.formtext('062_p_mail', 'Juhataja kiri Kadrile.', 'Hotelli juhataja Hannes kirjutab Kadrile. Pane sulgudes olev tegusõna tingivasse kõneviisi või muusse sobivasse vormi.', 'Tere, proua Mets!', [
-        'Vabandan veel kord, et teie pere tuba ei olnud valmis. Ma [sooviksin] (soovima) teile pakkuda tasuta hommikusööki kõigil neljal päeval.',
+        'Vabandan veel kord, et teie peretuba ei olnud valmis. Ma [sooviksin] (soovima) teile pakkuda tasuta hommikusööki kõigil neljal päeval.',
         '',
         'Kas teile [sobiks] (sobima), kui kolite pere tuppa laupäeva lõunal? Siis [saaksite] (saama) viimase öö veeta suures toas.',
         '',
@@ -866,7 +866,7 @@ const OLD = {
       B.choice('065_d_quiz', 'Mida sa moodulist mäletad?', 'Need küsimused on mooduli lugudest ja vormidest. Vali igale küsimusele üks õige vastus kolmest.', [
         ['Mis kuupäevaks pidi Männi 8 maja remont valmis saama?', '27. augustiks', '30. juuliks', '15. augustiks'],
         ['Kus sai Karl juulis remondi ajal päeval magada?', 'ühistu koosolekuruumis', 'Taavi garaažis', 'Jaani korteris'],
-        ['Miks ei olnud hotelli Merekivi pere tuba valmis?', 'vannitoas läks toru katki', 'tuba oli antud teisele perele', 'koristaja jäi haigeks'],
+        ['Miks ei olnud hotelli Merekivi peretuba valmis?', 'vannitoas läks toru katki', 'tuba oli antud teisele perele', 'koristaja jäi haigeks'],
         ['Kes jättis Männi 8 värskele trepile käpajäljed?', 'Helju kass Nurr', 'Karli koer Roki', 'Taavi koer'],
         ['Kust tuli öösel kell kolm vali muusika?', 'parklas seisnud autost', 'Karli korterist', 'Taavi rõdult'],
         ['Kus istus Kristjan augustis kaks nädalat?', 'Anna laua taga', 'Liisi kabinetis', 'kodus köögilaua taga'],
@@ -1145,7 +1145,7 @@ export const LESSONS = withShapes({
       plan: [
         '0–10: пункт 1 — холодный старт «Üks palve» 120–180 с без помощи; три заметки учителя; Eksaminurk R1 (доска объявлений дома, 6 объявлений, 8 человек, ~6 мин) — первые просьбы и предложения',
         '10–25: пункт 2 — слова (2 мин), колонка советов из газеты (письмо читательницы и ответ консультанта, ≈ 255 слов), 8 вопросов (один на вывод), в паре письменно 6 строк «что сказать» по тексту',
-        '25–45: пункт 3 — заметить → правило (paluma / keelama / lubama kellel + da, soovitama kellele + da; nõus / valmis olema + ma; kahjuks + põhjus + aga) → 8 преобразований → в паре «попроси и откажи» по таблице → 8–10 своих предложений',
+        '25–45: пункт 3 — заметить → правило (paluma / keelama / lubama kellel + da, soovitama kellele / kellel + da; nõus / valmis olema + ma; kahjuks + põhjus + aga) → 8 преобразований → в паре «попроси и откажи» по таблице → 8–10 своих предложений',
         '45–70: пункт 4 — разговор у двери по картинке «Kolimispäev» (карточка-идеи): A просит о помощи, у B свои ограничения (скрытая информация у учителя); вторая попытка без фраз — своя настоящая ситуация, партнёр отказывает в первый раз (в классе в паре, дома — запись)',
         '70–75: проверка на выходе (3 пункта), «Ma oskan …», домашнее задание (запись второй попытки 2–3 мин, записка соседу 60–80 слов, слова урока в «Harjuta → Sõnad»)',
         'Kui aega jääb (10 мин, только в плане учителя): как просят и отказывают у ученика на родине — прямо или через намёк',
@@ -1155,7 +1155,7 @@ export const LESSONS = withShapes({
       groups: 'Пункт 4 в паре: A — сосед, который переезжает, B — сосед, который заранее придумывает два своих препятствия; потом смена ролей. Один на один вы — сосед B со скрытой информацией.',
       errors: [
         '«palub minule aidata» / «palub mind aidata» вместо «palub mul aidata» (paluma kellel? + da).',
-        '«soovitab mul puhata» — разговорно, правило: «soovitab mulle puhata» (soovitama kellele?).',
+        '«soovitab mind puhata» вместо «soovitab mulle / mul puhata» (soovitama kellele? или kellel? — оба верны).',
         '«olen nõus aidata» вместо «olen nõus aitama» (nõus / valmis olema + ma).',
         'Голое «Ei!» без причины и нового предложения: «Kahjuks ma ei saa, sest … , aga ma võin …».',
       ],
@@ -1166,7 +1166,7 @@ export const LESSONS = withShapes({
     },
     discover: [
       station(teach(tag(purpose(half(B.speaking('061_d_meet', 'Külm start: üks palve', 'Räägi 2–3 minutit ilma abita ja ilma märkmeteta. Vead on lubatud.', [
-        'Räägi ühest korrast, kui sa pidid kedagi millegi kohta paluma või kellelegi „ei” ütlema: naabrile, kolleegile või sõbrale. Mis oli olukord, mida sa ütlesid, mida teine vastas ja kuidas see lõppes?',
+        'Räägi ühest korrast, kui sa pidid kelleltki midagi paluma või kellelegi „ei” ütlema: naabrile, kolleegile või sõbrale. Mis oli olukord, mida sa ütlesid, mida teine vastas ja kuidas see lõppes?',
       ], [120, 180])), 'Tunnis 65 on sarnane ülesanne: siis näed, kui palju rohkem sa oskad.'), { task: 'S02', level: 4, fluency: true }),
       'Külm ülesanne (mooduli 13 algus, ilma toeta). Ära aita, ära paranda, ära küsi lisaküsimusi. Märgi õpilase kaardile kolm asja: 1) mitu lauset ta ütles; 2) kas laused on seotud (sest, aga, kui, kuigi); 3) vormid: palve edasi (palusin teda aidata, ta palus mul tulla), nõus / valmis + ma, viisakas keeldumine (kahjuks … , aga …). Hoia märkmed alles: tunnis 65 on paralleelne uus ülesanne ja te võrdlete.'), 1, 10),
       tag(half(B.vocab('061_d_vocab', 'Tunni sõnad.', ['paluma — просить', 'soovitama — советовать', 'keelama — запрещать', 'lubama — разрешать / обещать', 'keelduma — отказываться', 'nõus olema — быть согласным', 'valmis olema — быть готовым', 'ettepanek — предложение', 'vastu võtma — принимать', 'kokku leppima — договариваться'], '2')), {}),
@@ -1244,7 +1244,7 @@ export const LESSONS = withShapes({
     practice: [
       station(B.notice('061_d_notice', 'Märka: palun, soovitan, olen nõus', [
         'Tekstist: naaber **palub mul** leiba **tuua** · ma **soovitan teil** kokku **leppida** · naabrid **on nõus aitama** · ma **olen valmis** poes **käima**',
-        'Palve edasi + **-da**: **paluma / keelama / lubama** kellel? (**mul**, Marjul) · **soovitama** kellele? (**mulle**, Marjule) — Ta palub mul aidata. Arst soovitab mulle puhata. Ühistu keelab rattaid trepikotta panna.',
+        'Palve edasi + **-da**: **paluma / keelama / lubama** kellel? (**mul**, Marjul) · **soovitama** kellele? või kellel? (**mulle** / **mul**, Marjule) — Ta palub mul aidata. Arst soovitab mulle (ka: mul) puhata. Ühistu keelab rattaid trepikotta panna.',
         '**nõus / valmis olema** + **-ma**: Ma olen nõus aita**ma**. Naaber on valmis tule**ma**. (mitte: nõus aidata)',
         'Viisakas „ei”: **Kahjuks ma ei saa**, sest … , **aga** ma võin … · ettepanek: **Teeme nii, et** … · **Mul on ettepanek:** … · **Kas see sobib?**',
       ], 'full'), 3, 15),
@@ -1259,12 +1259,12 @@ export const LESSONS = withShapes({
         ['Majaomanik: „Ärge suitsetage rõdul.”', 'keelab', 'Majaomanik keelab rõdul suitsetada.|Majaomanik keelab meil rõdul suitsetada.|Majaomanik keelab elanikel rõdul suitsetada.'],
       ]), [
         'paluma kellel? → mul + da: jalutada.',
-        'soovitama kellele? → mulle + da: puhata.',
+        'soovitama kellele / kellel? → mulle (mul) + da: puhata.',
         'keelama + da: panna (ärge pange → keelab panna).',
         'lubama kellel? → mul + da: minna.',
         'nõus olema + ma: aitama.',
         'valmis olema + ma: kastma.',
-        'soovitama kellele? → meile + da: lugeda.',
+        'soovitama kellele / kellel? → meile (meil) + da: lugeda.',
         'keelama + da: suitsetada.',
       ]), 'Kaheksa lauset näitavad, kas palve edasiandmine on käes: kellel või kellele, da või ma.'), { task: 'G05' }),
       teach(tag(purpose(B.speaking('061_d_ask', 'Paaris: palu ja keeldu.', 'A palub tabeli järgi abi. B keeldub viisakalt ja pakub midagi muud. A teeb uue ettepaneku. Siis vahetage.', [
@@ -1291,8 +1291,8 @@ export const LESSONS = withShapes({
       tag(exitCheck(why(purpose(B.gaps('061_t_exit', 'Kontrolli end: kolm lauset.', 'Kirjuta sulgudes olev sõna õiges vormis.', [
         'Naaber palub mul laupäeval diivanit [kanda] (kandma).',
         'Ma olen nõus sind pärastlõunal [aitama] (aidata).',
-        'Arst soovitab [mulle] kaks päeva kodus puhata (mina).',
-      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas palve vormid on käes.'), ['paluma + da: kanda.', 'nõus olema + ma: aitama.', 'soovitama kellele? → mulle.'])), {}),
+        'Arst soovitab [mulle|mul] kaks päeva kodus puhata (mina).',
+      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas palve vormid on käes.'), ['paluma + da: kanda.', 'nõus olema + ma: aitama.', 'soovitama kellele / kellel? → mulle (mul).'])), {}),
       purpose(B.selfcheck('061_t_self', ['Ma palun konkreetselt: mida, millal ja kui kaua.', 'Ma keeldun viisakalt: kahjuks + põhjus + uus pakkumine.', 'Ma annan palve edasi: palub mul aidata, soovitab mulle puhata, on nõus aitama.', 'Ma lepin naabriga kokku, kes mida teeb.'], 'Abi palutud', 'Ma oskan …'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.'),
       teach(tag(homeTask(purpose(B.speaking('061_t_rec', 'Teine katse: sinu päris palve', 'Tunnis paaris, kodus salvesta 2–3 minutit ilma fraasideta: keda sa palud, mida pakud vastu ja milles te kokku leppisite.', [
         'Keda sa palud ja mida täpselt (mida, millal, kui kaua)?',
@@ -1451,10 +1451,10 @@ export const LESSONS = withShapes({
         ]], ['Administraator (B)', [
           'Pere tube täna õhtul vabu ei ole.',
           'Sa saad pakkuda lisavoodit või kaks tuba kõrvuti.',
-          'Homme kell 12 vabaneb pere tuba merevaatega.',
+          'Homme kell 12 vabaneb peretuba merevaatega.',
           'Raha tagasi maksmise üle otsustab juhataja.',
         ]], [180, 300])), 'Pärast kõnet on sul lahendus: kus te täna magate, mis saab homme ja mida hotell pakub.'), { task: 'S10', main: true, level: 4 }),
-      'Telefonikõne nagu Harno B1 rääkimise 2. osas. Üks-ühele: sina oled administraator. Varjatud info: pere tube täna vabu ei ole; teisel korrusel on kaks tuba kõrvuti (üks on väike); lisavoodi maksab 15 eurot, aga selle võid pakkuda tasuta, kui külaline on viisakas; homme kell 12 vabaneb pere tuba merevaatega; raha tagasi maksmise üle otsustab juhataja, kes helistab esmaspäeval. Takistused (ükshaaval, oota õpilase reaktsiooni): 1) „Kahjuks on kõik pere toad täis.”; 2) „Lisavoodi maksab 15 eurot.”; 3) „Raha tagasi ma maksta ei saa.” Õnnestunud, kui õpilane ütleb oma nime ja probleemi, palub vähemalt kaks korda tingiva kõneviisiga (Kas te saaksite … , Kas oleks võimalik …), reageerib „ei”-le uue palvega ja kordab kokkuleppe üle. Teine katse ilma fraasideta on järgmine ülesanne.'), 4, 25, { final: 'complain' }),
+      'Telefonikõne nagu Harno B1 rääkimise 2. osas. Üks-ühele: sina oled administraator. Varjatud info: peretube täna vabu ei ole; teisel korrusel on kaks tuba kõrvuti (üks on väike); lisavoodi maksab 15 eurot, aga selle võid pakkuda tasuta, kui külaline on viisakas; homme kell 12 vabaneb peretuba merevaatega; raha tagasi maksmise üle otsustab juhataja, kes helistab esmaspäeval. Takistused (ükshaaval, oota õpilase reaktsiooni): 1) „Kahjuks on kõik peretoad täis.”; 2) „Lisavoodi maksab 15 eurot.”; 3) „Raha tagasi ma maksta ei saa.” Õnnestunud, kui õpilane ütleb oma nime ja probleemi, palub vähemalt kaks korda tingiva kõneviisiga (Kas te saaksite … , Kas oleks võimalik …), reageerib „ei”-le uue palvega ja kordab kokkuleppe üle. Teine katse ilma fraasideta on järgmine ülesanne.'), 4, 25, { final: 'complain' }),
       teach(tag(purpose(B.speaking('062_t_rec', 'Päris kõne: eesti keele vestlusring', 'Leia lehelt integratsioon.ee (https://www.integratsioon.ee) üks eesti keele vestlusring oma linnas. Harjuta kõnet korraldajale 2–3 minutit ilma fraasideta; paariline on korraldaja.', [
         'Kes sa oled ja mida sa tahaksid teada (aeg, koht, tase, hind)?',
         'Kas sa saaksid tulla? Millal?',

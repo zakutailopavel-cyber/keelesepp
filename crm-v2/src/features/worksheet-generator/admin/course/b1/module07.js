@@ -916,7 +916,7 @@ export const LESSONS = withShapes({
     practice: [
       station(B.notice('033_d_notice', 'Märka: pane — pange, ära pane — ärge pange', [
         'Tekstist: **Minge** magama samal ajal · **Ärge jooge** õhtul kohvi · **Pange** telefon ära · **Ärge tehke** rasket trenni',
-        'Sina (sõber, pereliige): ma-tegevusnimi ilma **-ma**-ta → **mine**, **pane**, **joo**, **tee**, **jaluta** · eitus: **ära** + sama vorm → **ära mine**, **ära joo**',
+        'Sina (sõber, pereliige): olevik ilma **-n**-ta → pane-n → **pane**, joo-n → **joo**, tee-n → **tee**, jaluta-n → **jaluta**; erand: lähen → **mine** · eitus: **ära** + sama vorm → **ära mine**, **ära joo**',
         'Teie (viisakalt või mitu inimest): **minge**, **pange**, **jooge**, **jalutage**, aga **tehke**, **võtke** · eitus: **ärge** + sama vorm → **ärge minge**, **ärge jooge**',
         'Kogu asi käsus on nimetavas: **Pane telefon ära!** (mitte telefoni) · **Tee aken lahti!**',
         'Pehmem nõu: **Proovi** õhtul jalutada. · **Võiksid** varem magama minna. · **Ära** joo kohvi, **parem** joo teed.',
@@ -1458,7 +1458,7 @@ export const LESSONS = withShapes({
       ], [
         'Mis päeval on esimene treening? [esmaspäeval]',
         'Mis kell algab esimene treening? [18|kaheksateist|kell kuus]',
-        'Mis tehakse enne esimest treeningut? [tervisekontroll|lühike tervisekontroll]',
+        'Mida tehakse enne esimest treeningut? [tervisekontroll|lühike tervisekontroll]',
         'Mida ei pea kaasa võtma? [rätikut]',
         'Mis kuulajal vahel valutab? [selg]',
         'Kui palju maksab kuukaart? [nelikümmend eurot|40 eurot|40]',
