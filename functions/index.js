@@ -9152,6 +9152,42 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
       }
       return;
     }
+    // „Link õpilasele” (functions/sheet-link.js, docs/SHEET_LINK.md): staff make / cancel the shared link of a course
+    // lesson's published sheet, see the works and tie one to a student card …
+    if (req.path.startsWith("/sheet-link/staff/")) {
+      const actor = await requireStaffUser(req);
+      const sheetLink = require("./sheet-link");
+      const staff = { uid: actor.decoded.uid, name: actor.profile.displayName || actor.decoded.name || "", isAdmin: isSuperAdmin(actor.decoded) || actor.roles.has("admin") };
+      const base = { db, Timestamp: admin.firestore.Timestamp, FieldValue: admin.firestore.FieldValue, actor: staff };
+      const body = req.body || {};
+      const action = req.path.slice("/sheet-link/staff/".length);
+      if (action === "create") res.json(await sheetLink.createSheetLink({ ...base, lessonId: body.lessonId, phase: body.phase, origin: req.get("Origin") || body.origin || "", originAllowed: (origin) => originAllowed(origin, allowedCorsOrigins()) }));
+      else if (action === "cancel") res.json(await sheetLink.cancelSheetLink({ ...base, lessonId: body.lessonId, phase: body.phase }));
+      else if (action === "status") res.json(await sheetLink.sheetLinkStatus({ db, lessonId: body.lessonId }));
+      else if (action === "work") res.json(await sheetLink.staffWorkView({ db, workId: body.workId }));
+      else if (action === "link-student") res.json(await sheetLink.linkWorkToStudent({ ...base, workId: body.workId, studentId: body.studentId }));
+      else res.status(404).json({ error: "Not found" });
+      return;
+    }
+    // … and whoever has the link (no account): the token opens the sheet, the work secret on the device opens one work.
+    // Bodies are never logged (sendError logs only server errors, not the request).
+    if (req.path.startsWith("/sheet-link/guest/")) {
+      res.set("Cache-Control", "no-store");
+      const sheetLink = require("./sheet-link");
+      const body = req.body || {};
+      const bucket = () => admin.storage().bucket();
+      const recordingPrefix = (workId) => sheetLink.recordingPrefixOf(bucket().name, workId);
+      const work = { db, token: body.token, workId: String(body.workId || ""), secret: String(body.secret || "") };
+      const action = req.path.slice("/sheet-link/guest/".length);
+      if (action === "open") res.json(await sheetLink.openSheetLink(work));
+      else if (action === "start") res.json(await sheetLink.startGuestWork({ db, FieldValue: admin.firestore.FieldValue, token: body.token, name: body.name }));
+      else if (action === "save") res.json(await sheetLink.saveGuestWork({ ...work, answers: body.answers, recordingPrefix }));
+      else if (action === "submit") res.json(await sheetLink.submitGuestWork({ ...work, answers: body.answers, score: body.score, errorLog: body.errorLog, recordingPrefix }));
+      else if (action === "assess") res.json(await sheetLink.assessGuestWork({ ...work, difficulty: body.difficulty, comment: body.comment }));
+      else if (action === "recording") res.json(await sheetLink.uploadGuestRecording({ ...work, bucket: bucket(), blockId: body.blockId, contentType: body.contentType, data: body.data }));
+      else res.status(404).json({ error: "Not found" });
+      return;
+    }
     // E-mails to students and parents (functions/learner-email-service.js, docs/EMAIL_NOTIFICATIONS.md). The recipient's
     // own page /e-kirjad/<token> (no login: the signed link is the permission, one address only) and the one-click
     // unsubscribe that mail programs POST to (List-Unsubscribe-Post). Invoices and payment reminders are not affected.
