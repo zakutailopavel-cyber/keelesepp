@@ -374,7 +374,7 @@ const LESSONS_A = {
         '',
         'Linnavalitsus kaalub mitut lahendust. Üks võimalus on {*rajada|rajama|rajades} rannale looduslikud luited, mis neelavad lainete energiat. Teine võimalus on {*tugevdada|tugevdama|tugevdades} kaldaid kividega, kuid see muudaks ranna välimust.',
         '',
-        'Kõige olulisem on eksperdite hinnangul tegutseda {*varakult|varane|varakule}, sest hiljem kahjude parandamine {*läheb|läks|minema} märksa kallimaks kui ennetamine.',
+        'Kõige olulisem on ekspertide hinnangul tegutseda {*varakult|varane|varakule}, sest hiljem kahjude parandamine {*läheb|läks|minema} märksa kallimaks kui ennetamine.',
       ], 'g_vocab'),
       B.formtext('c1_064_p_formtext', 'Pane sõnad õigesse vormi.', 'Kirjuta sulgudes olev sõna lünka sellises vormis, nagu lause nõuab.', 'Kaluri tähelepanekud', [
         'Kalur Rein on Läänemerel [püüdnud] (püüdma) kala üle neljakümne aasta. Tema sõnul [oli] (olema) meri varem igal talvel jääs.',

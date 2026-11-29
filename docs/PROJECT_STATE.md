@@ -1,3 +1,14 @@
+## 2026-11-29 — C1: 17 language errors from the methodist's audit fixed (agent/c1-fix-errors)
+
+- Base: `origin/main` 0b59df2, checked 2026-11-29. Source: methodist's audit `audit-c1-en/report.md` part 1 §3 + „Задачи учителям” (office log). Content only, no lesson rebuilt.
+- Done (lesson · block · was → now): 003 `c1_003_d_read` ääneldatud → välja öeldud (key alternative → „sõnastatud”); 013 `c1_013_p_radio` key [veaks|vigaks] → [veaks]; 014 `c1_014_p_gaps` kõige vajajamad → need, kes abi kõige rohkem vajavad; 017 `c1_017_p_formtext` hint (konstruktiiv) → (konstruktiivsus); 019 `c1_019_d_read` käändetega/käändetel → käänetega/käänetel; 022 `c1_022_d_read` kaks sajat → kakssada; 024 `c1_024_d_choice` te sain → te saite; 043 `c1_043_d_say` õpieluis → õpielus; 046 `c1_046_t_read` leppiksime → lepiksime; 064 `c1_064_p_cloze` eksperdite → ekspertide; 066 `c1_066_p_choice` linnude → lindude; 067 `c1_067_d_read` portsjone → portsjoneid; 068 `c1_068_d_read` siditeta → sidenditeta; 071 `c1_071_d_trans` teemu → teemasid; 080 `c1_080_p_read` murresse → muresse; 081 `c1_081_p_listen` ühtki uut andmet → mingeid uusi andmeid; 100 `c1_100_d_l3` mitut keelet → mitut keelt; 099 `c1_099_d_l3` gap lines lost their typed „1.–6.” (sheet showed „1. 1.”).
+- Every form checked in EKI Sõnaveeb (paradigms): none of the 17 was doubtful, nothing left for a native speaker.
+- Audio: Neurokõne rebuilt for the two changed transcripts only (`build.mjs --only est-c1-081:c1_081_p_listen`, `--only est-c1-100:c1_100_d_l3`), manifest hashes updated; after that no listening block differs from the manifest.
+- Files: `admin/course/c1/module01, 02, 02b, 03, 05, 05b, 07, 07b, 08, 08b, 09, 10b.js`, `admin/course/listeningAudio.json`, `public/audio/est-c1-081/c1_081_p_listen.mp3`, `public/audio/est-c1-100/c1_100_d_l3.mp3`.
+- Checks: `npx vitest run src/features/worksheet-generator` → 87 files passed, 2 failed by timeout under load (`LessonWorksheetStudioPage.test.jsx`, `.review.test.jsx`: 4 tests > 20 s); both files alone → 2/2 files, 10/10 tests passed. Sheet lab 1400 px `course:est-c1-099:discover` and `course:est-c1-100:discover`: 0 page errors, 099 gap list numbered once.
+- Limits: sheets already stored in Firestore (published or edited by hand in the CRM) keep their old text until republished — not touched here. Word-choice errors that a spell check does not catch still need a native editor (audit).
+- Next safe step: `kontrollija` reviews the PR, then merge.
+
 ## 2026-11-29 — B1 proovieksam (e-eksami vormis) 2 · I Kirjutamine (agent/e9-proov-02)
 
 - Base: `origin/main` db0e566, checked 2026-11-29. Owner: „еще один вариант электронного экзамена для 9 класса, письмо и диаграмма … добавь в Õppevara”.
