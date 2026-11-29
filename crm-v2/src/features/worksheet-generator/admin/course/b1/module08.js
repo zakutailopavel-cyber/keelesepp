@@ -492,7 +492,7 @@ export const LESSONS = withShapes({
       'Üks-ühele: räägi kõigepealt, kuidas sina mõnda keelt õppisid (2–3 lauset), siis küsi õpilaselt üks lisaküsimus („Mis aitab sind kõige rohkem?”). Ära paranda.'), 1, 8),
       station(tag(half(B.vocab('037_d_vocab', 'Tunni sõnad.', ['eesmärk — цель', 'tase — уровень', 'eksam — экзамен', 'sooritama — сдавать', 'kursus — курс', 'kordama — повторять', 'harjutama — упражняться', 'meelde jätma — запоминать', 'julgelt — смело', 'grammatika — грамматика'], '1')), { topic: ['eesmärk', 'sooritama'] }), 2, 17),
       teach(tag(purpose(B.dialogue('037_d_model', 'Enne kuulamist: kuidas plaanist rääkida?', 'Loe paarilisega rollides. Leia tegusõnapaarid ja sorteeri: kus on ma-vorm, kus da-vorm?', 'Sõber A', 'Sõber B', [
-        ['A', 'Kuidas sinu eesti keel läheb?'],
+        ['A', 'Kuidas sul eesti keelega läheb?'],
         ['B', 'Hästi! Mais pean eksami sooritama. Käin nüüd kaks korda nädalas kursusel.'],
         ['A', 'Mida sa veel teed?'],
         ['B', 'Igal õhtul proovin kümme uut sõna meelde jätta. Ja laupäeval hakkan keelekohvikus käima.'],
@@ -800,7 +800,7 @@ export const LESSONS = withShapes({
         'Ütle ilma märkmeteta: mida sa pead ja mida tahad sel nädalal õppida?',
       ], [60, 90])), 'Sinu põhjused on tänase tunni algus: lõpus arutate, kuidas on kõige parem õppida.'), { task: 'S02', harno: 'S1a', fluency: true }),
       'Eksaminurk (Harno B1 rääkimine 1, teemaküsimus põhjendusega): õpilane vastab 2–4 lausega ja ütleb miks. Üks-ühele: õpilane küsib sinult ja sina vastad oma päris põhjustega (2–3 lauset), siis küsid sina. Ära paranda.'), 1, 8),
-      station(tag(half(B.vocab('038_d_vocab', 'Tunni sõnad.', ['põhjus — причина', 'tagajärg — следствие', 'sest — потому что', 'kuna — так как', 'seepärast — поэтому', 'rühm — группа', 'üksi — одному / одна', 'võimalus — возможность', 'keelesõber — языковой партнёр', 'mugav — удобный'], '2')), { topic: ['põhjus', 'keelesõber'] }), 2, 17),
+      station(tag(half(B.vocab('038_d_vocab', 'Tunni sõnad.', ['põhjus — причина', 'tagajärg — следствие', 'sest — потому что', 'kuna — так как', 'seepärast — поэтому', 'rühm — группа', 'üksi — один / одна, в одиночку', 'võimalus — возможность', 'keelesõber — языковой партнёр', 'mugav — удобный'], '2')), { topic: ['põhjus', 'keelesõber'] }), 2, 17),
       tag(purpose(why(ownText(twice(B.listening('038_d_radio', 'Raadiosaade: kuidas täiskasvanu kõige paremini õpib?', 'Loe enne laused läbi. Siis kuula kaks korda ja kirjuta igasse lünka üks sõna.', [
         'Saatejuht: Tere, kuulajad! Täna on stuudios keeleõpetaja Pille Kask. Pille, kuidas täiskasvanu kõige paremini keelt õpib?',
         'Pille: Kõige parem on kasutada mitut võimalust. Kursus on hea, sest seal on õpetaja ja rühm. Kuna tund on kindlal ajal, ei jää õppimine ära.',
@@ -1245,7 +1245,7 @@ export const LESSONS = withShapes({
     practice: [
       station(B.notice('039_d_notice', 'Märka: puudusin tunnist, keskendun tegusõnadele', [
         'E-kirjast: sa **puudusid** kahest **tunnist** · **muretsen** sinu **pärast** · **valmistuma kontrolltööks** · sa **jõuad** veel **järele** · **keskendu tegusõnadele**',
-        '**puuduma** millest? (-st) — puudusin **tunnist** · **maha jääma** millest? — jäin **kursusest** maha · **järele jõudma** keda? — jõuan **teised** järele',
+        '**puuduma** millest? (-st) — puudusin **tunnist** · **maha jääma** millest? — jäin **kursusest** maha · **järele jõudma** kellele? — jõuan **teistele** järele',
         '**keskenduma** millele? (-le) — keskendun **grammatikale** · **paluma** abi **kellelt?** (-lt) — palun abi **õpetajalt** · **tänama** mille eest? — tänan **abi eest**',
         'Viisakas palve (tund 27): **Kas te saaksite** mulle materjalid saata? · **Kas ma võiksin** kodutöö esmaspäeval tuua? · **Oleksin tänulik**, kui …',
       ], 'full'), 3, 15),
