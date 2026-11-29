@@ -1,3 +1,14 @@
+## 2026-11-29 — B1 (A2→B1): keelevead metoodiku auditist parandatud (agent/b1-fix-errors)
+
+- Main checked: 0b59df2 / 3a1e83b (2026-11-29; release commit only, no file change). Branch `agent/b1-fix-errors`, one draft PR. Source: office audit `audit-b1/report.md`, appendix A §1–3; owner 2026-11-29: do what the methodist proposed, a repair, not a rewrite.
+- Done: ~100 point fixes in `admin/course/b1/module01–18.js`, `eeksam.js`, `eeksam2.js`, `eeksamHarjutus.js`, `suuline.js` and 3 art briefs (`art/visuals/b1-module-05/11/12.js`): wrong rules (imperative from the present stem, järele jõudma kellele, käin + -mas, kodu → koju is the exception, sada – saada – saada instead of „saaada” / „tulli”, soovitama kellele / kellel both accepted, selleks, et + da-vorm allowed, näiteks does not force V2, nii et → et for purpose), errors in graded texts, keys and audio scripts, lesson texts. Block ids unchanged; keys widened only (`061_t_exit` [mulle|mul]). Modules 17–18: point fixes only (PR #1355 stays paused).
+- Audio: 10 listening blocks re-recorded with Neurokõne (`tools/listening-audio/build.mjs --only …`): 042_d_calls, 045_t_l2, 058_d_radio, 062_d_call, 067_d_pod, 075_p_l2, 076_p_poll, 080_p_l3, 084_p_clips, 086_t_olena; `listeningAudio.json` updated.
+- Not changed (native speaker / owner to decide, list in the PR): „Registreerida saab” (045, 083, 085, 090), „ostis kahekümne euroga” (080_p_l2; comitative of price is standard), „on hinnas” outside 030_p_r1, „magama jääma” = проспать (colloquial; gloss widened only), „… on käes” in exit blocks, „Vabandame ebamugavuse pärast” outside 084.
+- Picture `public/textbook-art/b1/a2b1-058/a2b1-058-kasuta-2.webp` still shows „vee pump” (the brief now says „veepump”); needs a redraw by the art role.
+- Checks: `npx vitest run src/features/worksheet-generator` → see PR; `node tools/course-audit/method-v5.mjs --course b1` and `method-v6.mjs --course b1` → output identical to main (no new violations). Sheet lab: a2b1-033 and a2b1-078 practice render.
+- Republish in Õppevara after merge: lessons 002–005, 010, 015, 021, 023, 027, 030, 033, 035, 037–039, 041, 042, 044–046, 049–052, 054, 058, 059, 061, 062, 066, 067, 069, 071, 072, 074–080, 082, 084, 086, 087, 089, 090, ee1-w, ee2-w, eeharjutus-12, suuline.
+- Next safe step: kontrollija reviews the PR; after merge the owner republishes the listed sheets.
+
 ## 2026-11-29 — B1 proovieksam (e-eksami vormis) 2 · I Kirjutamine (agent/e9-proov-02)
 
 - Base: `origin/main` db0e566, checked 2026-11-29. Owner: „еще один вариант электронного экзамена для 9 класса, письмо и диаграмма … добавь в Õppevara”.

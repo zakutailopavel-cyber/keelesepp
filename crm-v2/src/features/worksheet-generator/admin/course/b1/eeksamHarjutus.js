@@ -223,7 +223,7 @@ const WRITE = {
         B.planning('eep_w_plan', 'Plaan enne kirjutamist (ei hinnata).', 'Kirjuta igaks lõiguks paar märksõna.', ['Mida diagramm näitab? (kõige rohkem, kõige vähem)', 'Miks teevad inimesed mõnda asja harvem?', 'Mida mina teen ja miks?', 'Mida võiks kool või linn teha?'], 2),
         B.examWriting('eep_w_2', '2. Kirjuta kokkuvõte.', 'Vaata diagrammi ja kirjuta selle põhjal tekst. Umbes 160 sõna.', 'kokkuvote', {
           situation: 'Kooli keskkonnaring küsis 400 inimeselt, mida nad keskkonna heaks teevad. Iga vastaja võis valida mitu vastust. Kirjuta tulemuste põhjal tekst, milles:',
-          points: ['tee tulemustest kokkuvõte;', 'analüüsi, miks kasutatud asju ostetakse harvem kui prügi sorteeritakse;', 'kirjuta, mida sina keskkonna heaks teed;', 'arutle, kuidas saaks rohkem inimesi keskkonda hoidma.'],
+          points: ['teed tulemustest kokkuvõtte;', 'analüüsid, miks kasutatud asju ostetakse harvem kui prügi sorteeritakse;', 'kirjutad, mida sina keskkonna heaks teed;', 'arutled, kuidas saaks rohkem inimesi keskkonda hoidma panna.'],
           words: [130, 190],
         }),
         rubric9('eep_w_r2', 'Hindamine: kokkuvõte (10 punkti).', 'kokkuvõte, analüüs, oma tegevus ja ettepanek'),
