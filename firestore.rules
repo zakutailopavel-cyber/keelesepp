@@ -2483,9 +2483,11 @@ service cloud.firestore {
     // „Tasememõõt” (owner 2026-11-29, docs/LEVEL_MEASUREMENT.md): the teacher's 4 × 0–5 points of one measurement
     // (algus / keskel / lopp) of one subject. Only the card's staff read the points; the student reads only the colours
     // in `levelSignals` (no numbers, not even over the network), the parents nothing. Never deleted.
+    // update: studentId / subject / point stay, so a teacher cannot pull another card's document over to his own
+    function lvKeep(k) { return resource == null || !request.resource.data.diff(resource.data).affectedKeys().hasAny(k); }
     match /levelMeasurements/{id} {
       allow read: if staffCanAccessStudent(resource.data.studentId);
-      allow create, update: if staffCanAccessStudent(request.resource.data.studentId)
+      allow create, update: if staffCanAccessStudent(request.resource.data.studentId) && lvKeep(['studentId', 'subject', 'point'])
         && request.resource.data.keys().hasOnly(['studentId', 'subject', 'level', 'point', 'date', 'scores', 'by', 'byName', 'at'])
         && request.resource.data.point in ['algus', 'keskel', 'lopp']
         && request.resource.data.scores.size() == 4 && request.resource.data.scores.hasOnly([0, 1, 2, 3, 4, 5])
@@ -2494,7 +2496,7 @@ service cloud.firestore {
     // one per card and subject: `lights` = algus, keskel, lopp as r / y / g / -, `months` = 'YYYY-MM,YYYY-MM,' (3 slots)
     match /levelSignals/{id} {
       allow read: if staffCanAccessStudent(resource.data.studentId) || studentAccountOwns(resource.data.studentId, uid());
-      allow create, update: if staffCanAccessStudent(request.resource.data.studentId)
+      allow create, update: if staffCanAccessStudent(request.resource.data.studentId) && lvKeep(['studentId', 'subject'])
         && request.resource.data.keys().hasOnly(['studentId', 'subject', 'lights', 'months', 'at'])
         && request.resource.data.lights.matches('^[-ryg]{3}$')
         && request.resource.data.months.matches('^[0-9,-]{2,23}$');

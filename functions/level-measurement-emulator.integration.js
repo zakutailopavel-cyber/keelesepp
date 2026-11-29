@@ -42,7 +42,14 @@ async function commit(who, writes) {
 }
 const create = (path, data) => ({ update: { name: name(path), fields: fields(data) }, currentDocument: { exists: false } });
 const change = (path, data) => ({ update: { name: name(path), fields: fields(data) }, updateMask: { fieldPaths: Object.keys(data) }, currentDocument: { exists: true } });
+const overwrite = (path, data) => ({ update: { name: name(path), fields: fields(data) } });
 const remove = (path) => ({ delete: name(path) });
+// another teacher's own learner B: he may not pull learner A's document over to B by changing `studentId`
+async function otherCard(db, teacher, prefix) {
+  const id = `${prefix}-b-${Math.random().toString(36).slice(2)}`;
+  await db.doc(`students/${id}`).set({ name: "Mart", teacherUid: teacher.uid, teacherUids: [teacher.uid], active: true });
+  return id;
+}
 async function read(who, path) {
   return (await fetch(`http://${DB}/v1/projects/${PROJECT_ID}/databases/(default)/documents/${path}`, { headers: { Authorization: `Bearer ${who.token}` } })).status;
 }
@@ -81,6 +88,11 @@ test("levelMeasurements: only the card's staff write and read the points; the st
   assert.equal(await commit(teacher, [create(`levelMeasurements/e-${studentId}`, measurement(teacher, studentId, { extra: "x" }))]), 403, "no extra fields");
   assert.equal(await commit(teacher, [change(algus, { scores: [4, 3, 2, 2], by: teacher.uid, at: "2026-10-06T10:00:00.000Z" })]), 200, "the teacher corrects it");
   assert.equal(await commit(otherTeacher, [change(algus, { scores: [0, 0, 0, 0], by: otherTeacher.uid })]), 403);
+  const theirs = await otherCard(db, otherTeacher, "lm");
+  assert.equal(await commit(otherTeacher, [change(algus, { studentId: theirs, by: otherTeacher.uid })]), 403, "no taking A's measurement over to B");
+  assert.equal(await commit(otherTeacher, [overwrite(algus, measurement(otherTeacher, theirs))]), 403, "not by a full overwrite either");
+  assert.equal(await commit(teacher, [change(algus, { point: "lopp", by: teacher.uid })]), 403, "the point stays");
+  assert.equal(await commit(teacher, [change(algus, { subject: "Inglise keel", by: teacher.uid })]), 403, "the subject stays");
   assert.equal(await commit(teacher, [remove(algus)]), 403, "never deleted");
   assert.equal(await commit(boss, [remove(algus)]), 403, "not even by the admin");
 
@@ -107,6 +119,10 @@ test("levelSignals: the colours only — the student reads them, the parents and
   assert.equal(await commit(teacher, [create(`levelSignals/x-${studentId}`, signal(studentId, { total: 13 }))]), 403, "no extra fields");
   assert.equal(await commit(student, [change(path, { lights: "ggg" })]), 403, "the student never writes");
   assert.equal(await commit(otherTeacher, [change(path, { lights: "rrr" })]), 403);
+  const theirs = await otherCard(db, otherTeacher, "ls");
+  assert.equal(await commit(otherTeacher, [change(path, { studentId: theirs })]), 403, "no taking A's colours over to B");
+  assert.equal(await commit(otherTeacher, [overwrite(path, signal(theirs))]), 403, "not by a full overwrite either");
+  assert.equal(await commit(teacher, [change(path, { subject: "Inglise keel" })]), 403, "the subject stays");
   assert.equal(await commit(parent, [change(path, { lights: "ggg" })]), 403);
 
   assert.equal(await read(student, path), 200, "the student reads her colours");
