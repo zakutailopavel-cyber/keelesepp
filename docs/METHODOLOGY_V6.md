@@ -341,3 +341,22 @@ another agent has open (check `gh pr list`); the 23 concrete errors of the audit
 
 When a module reaches 0: add it to `strictModulesV6.json`, run `--retrofit --write-baseline` (its baseline entry drops
 out of the ratchet because strict modules are checked to 0), note it in `docs/PROJECT_STATE.md`.
+
+## 5. Published sheets vs code vs v6 (`tools/course-audit/published-drift.mjs`)
+
+Owner 2026-11-29: „надо следить, чтобы выпущенные курсы всегда совпадали с новой методикой”. The gates above read the
+code; learners get the sheet **published** in Õppevara. The runner compares the two for every course (`courseModules.*.js`
++ kids + maths), lesson and phase, and runs the v6 gates (report mode) on the published sheets too:
+
+```
+GOOGLE_APPLICATION_CREDENTIALS=<service account json> node tools/course-audit/published-drift.mjs   # → ~/.keelesepp-helpers/office/log/published-drift-<date>.md
+  … --out report.md | --json | --course a2,b1 | --owner-uid <uid> | --no-v6
+```
+
+READ-ONLY: collection group `worksheets` (selected fields), no writes, never publishes. Classes (`publishedDrift.js`,
+compared without `updatedAt / updatedBy / version / status`, as „Kursuste tervis”): *совпадает*; *код новее* (differs, last
+published by the owner or a script); *ручная правка учителя* (published by someone else, or a newer draft waits —
+`worksheetDocVersion` > `publishedWorksheetDocVersion`); *нет в Õppevara* (no published sheet); *в Õppevara, но нет в
+коде* (a published phase of a course lesson series that no module writes). A lesson takes its most urgent sheet. v6 is
+counted for a2 / b1 / b2 (target) and c1 / en / enb2 (review list), lesson passes = no v6 problem of its own. Fixing
+drift is a publish by the owner in „Kursuse tootmine”; a teacher's manual edit is reviewed first, never overwritten blindly.

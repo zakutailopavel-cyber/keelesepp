@@ -1,3 +1,10 @@
+## 2026-11-29 — Published vs code vs v6: read-only drift report (agent/published-drift)
+
+- Main checked: `fd545bb` (2026-11-29). Branch `agent/published-drift`, draft PR. Owner 2026-11-29: „надо следить, чтобы выпущенные курсы всегда совпадали с новой методикой”. No deploy, no UI, no writes; production read only.
+- Done: pure `admin/course/publishedDrift.js` (`classifySheet`, `driftReport`, `courseIndex`, `v6PassingLessons`, `formatDriftMarkdown`; reuses `health.js sheetBody`) + tests `publishedDrift.test.js` (14); runner `tools/course-audit/published-drift.mjs` (collection group `worksheets`, selected fields; every `COURSE_LOADERS` course + kids + math; v6 report mode on code and on published sheets for a2/b1/b2/c1/en/enb2); docs `METHODOLOGY_V6.md` §5. Owner uid as in `tools/kaanded-publish`; empty author = script; `--owner-uid` adds more.
+- Checks and first run: see the PR description (report in `~/.keelesepp-helpers/office/log/published-drift-2026-11-29.md`, outside the repo).
+- Limits: „код новее” cannot tell whether the code or the published sheet is the better one — only that they differ; a teacher who republished the code text unchanged counts as „совпадает”; old lesson-level `worksheetDoc` (no subcollection) is not read; v6 on published sheets measures only lessons with ≥ 1 published phase.
+- Next safe step: `kontrollija` review → merge; then the owner decides, course by course, what to publish from the report (publishing is not part of this tool).
 ## 2026-11-29 — Tõlkekeel: word translation language is a student setting (agent/translation-language)
 
 - Base: `origin/main` 3a1e83b, checked 2026-11-29. Branch `agent/translation-language`, draft PR. Owner 2026-11-29: mockup OK „строй так, только дизайн подгони” (vene / ukraina / inglise / ilma tõlketa). Full contract: `docs/TRANSLATION_LANGUAGE.md`.
