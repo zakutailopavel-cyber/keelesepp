@@ -9,7 +9,7 @@
 export const KAANDED_CURRICULUM_ID = 'est-kaanded-mini-v1';
 export const KAANDED_CURRICULUM_TITLE = 'KeeleSepp minikursus: Käänded lauses (A2–B1)';
 export const KAANDED_LEVEL = 'Käänded lauses';
-export const KAANDED_VERSION = '2026-11-28.1';
+export const KAANDED_VERSION = '2026-11-29.1';
 export const KAANDED_MINUTES = 60;
 
 const pad = (n, size = 2) => String(n).padStart(size, '0');

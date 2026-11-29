@@ -11,7 +11,7 @@ import { SCHOOL_89 } from '../worksheet-generator/admin/course/kids/school89.js'
 import { CLUB_11 } from '../worksheet-generator/admin/course/kids/club11.js';
 import { clubParts, extraLine, planLines, youngParts } from '../worksheet-generator/admin/course/kids/plans.js';
 
-export const KIDS_VERSION = '2026-11-28.3';
+export const KIDS_VERSION = '2026-11-29.1';
 const pad = (n) => String(n).padStart(3, '0');
 const wordsOf = (lesson) => lesson.words.map((w) => (Array.isArray(w) ? w[0] : w));
 // the 5–6 and 6–7 groups: the same steps and minutes as the plans printed on the sheets (kids/plans.js)

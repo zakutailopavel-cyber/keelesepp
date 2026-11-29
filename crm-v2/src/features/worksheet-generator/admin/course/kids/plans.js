@@ -5,6 +5,7 @@
 // A step: { name, min, how — the short hint on the sheet, detail — the full text for the CRM, flex — takes what is
 // left of the 45 minutes }. The steps follow the sheet from top to bottom.
 import { COLORING_PICTURES } from '../../../../worksheet-studio/engine/blocks/kidsPictures.js';
+import { KIDS_ART_ONLY } from '../../../../worksheet-studio/engine/blocks/kidsArt.js';
 
 export const PART_MINUTES = 45;
 export const nameOf = (text) => (String(text || '').match(/«([^»]+)»/) || [])[1] || '';
@@ -23,7 +24,7 @@ export function timed(steps, total = PART_MINUTES) {
 // the words that have a picture (each picture once): picture matching and picture cards
 export const pictured = (lesson) => {
   const seen = new Set();
-  return lesson.words.filter((w) => Array.isArray(w) && w[1] && COLORING_PICTURES[w[1]] && !seen.has(w[1]) && seen.add(w[1])).slice(0, 8);
+  return lesson.words.filter((w) => Array.isArray(w) && w[1] && (COLORING_PICTURES[w[1]] || KIDS_ART_ONLY.has(w[1])) && !seen.has(w[1]) && seen.add(w[1])).slice(0, 8);
 };
 
 // the classroom commands of the 6–7 group, three new ones a lesson (course goal: the child follows at least 20

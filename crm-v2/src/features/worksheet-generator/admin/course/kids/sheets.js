@@ -14,9 +14,11 @@
 // What a lesson has and the plan's steps and minutes come from plans.js (the CRM plan text uses the same steps).
 // The 8–9 group has full school-style sheets instead (1 Loeme, 2 Harjutame keelt, 3 Kirjutame ja räägime; owner
 // 2026-11-06): content in school89.js, built by schoolLesson below.
-// Pictures: public/kids-art/<id>.svg (scripts/kids-art.mjs) from engine/blocks/kidsPictures.js.
+// Pictures: public/kids-art/<id>.webp (new line art, owner 2026-11-29) or the old <id>.svg (scripts/kids-art.mjs) until
+// its WebP is approved — engine/blocks/kidsArt.js decides.
 import { B } from '../blocks.js';
 import { COLORING_PICTURES } from '../../../../worksheet-studio/engine/blocks/kidsPictures.js';
+import { kidsArtSrc } from '../../../../worksheet-studio/engine/blocks/kidsArt.js';
 import { PROGRAM_56 } from './program56.js';
 import { PROGRAM_67 } from './program67.js';
 import { PROGRAM_89 } from './program89.js';
@@ -26,7 +28,7 @@ import { EXTRA_SHORT, clubParts, pictured, youngParts } from './plans.js';
 
 const pad = (n) => String(n).padStart(3, '0');
 const block = (id, type, tone, goal, data, width = 'full') => ({ id, type, width, span: width === 'full' ? 12 : 6, tone, goal, data });
-const art = (pic) => ({ src: `/kids-art/${pic}.svg` });
+const art = (pic) => ({ src: kidsArtSrc(pic) });
 export const lessonIdOf = (program, index) => `${program.id}-${pad(index + 1)}`;
 
 // the three sheets of a children's lesson (their own names instead of Avasta / Harjuta / Kasuta)

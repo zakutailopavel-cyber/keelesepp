@@ -9,8 +9,8 @@
 // Module 1 „Tutvus” (b1eksp-001…002), stage A2. Each sheet has the same six steps:
 //   1) picture + text  2) questions  3) words to the picture's numbers  4) the rule (+ gaps)
 //   5) „Ja sina? Räägi” — about the learner, not about Markus  6) „Kirjuta endast” — 4–5 sentences
-// Pictures: black-line placeholders in crm-v2/public/textbook-art/b1eksp/<nnn>-<adult|kid>.svg with the numbered markers
-// the word task uses; the final art replaces the files under the same names. No dictation (B1–C1 rule).
+// Pictures: line art (owner 2026-11-29) in crm-v2/public/textbook-art/b1eksp/<nnn>-<adult|kid>.webp, 1536×1024, with the
+// numbered markers the word task uses (the old .svg placeholders stay for published sheets). No dictation (B1–C1 rule).
 import { B, teach } from '../blocks.js';
 
 export const MODULE = {
@@ -29,9 +29,9 @@ export const MODULE = {
   shortSheets: true,
 };
 
-// a placeholder picture of the lesson inside the opening text (figureFloat.js: data.figures), full width above the text
+// the picture of the lesson inside the opening text (figureFloat.js: data.figures), full width above the text
 const picture = (file, alt) => ({
-  mode: 'float', img: { src: `/textbook-art/b1eksp/${file}.svg`, width: 900, height: 600, focus: { x: 50, y: 50 } },
+  mode: 'float', img: { src: `/textbook-art/b1eksp/${file}.webp`, width: 1536, height: 1024, focus: { x: 50, y: 50 } },
   caption: '', alt, side: 'center', width: 100, at: 0, shape: 'rect', border: 'none', locked: false,
 });
 const withPicture = (block, file, alt) => ({ ...block, data: { ...block.data, figures: [picture(file, alt)] } });
@@ -105,7 +105,7 @@ const LESSONS = {
     practice: sheet('001_k', {
       title: 'Markus bussis',
       file: '001-kid',
-      alt: 'Markus istub bussis akna all. Tal on kapuutsiga pusa ja seljakott. Aknast paistavad majad, päike ja ratturist sõber. Silt: Buss nr 17 · Kool.',
+      alt: 'Markus istub bussis akna all. Tal on kapuutsiga pusa, seljakott on istmel. Aknast paistavad majad, päike ja ratturist sõber. Silt: Buss nr 17 · Kool.',
       text: [
         'Tere! Minu nimi on Markus. Ma olen 13-aastane ja käin seitsmendas klassis. Praegu istun ma bussis ja vaatan aknast välja. Ma sõidan kooli.',
         'Kool algab kell kaheksa, aga buss on alati natuke hiljem, sest hommikul on palju autosid. Sõit kestab viisteist minutit. Bussis ma kordan sõnu, sest täna on eesti keele kontrolltöö. Aknast näen ma oma sõpra Karlit, kes sõidab rattaga. Ta on alati kiirem kui buss!',
@@ -127,7 +127,7 @@ const LESSONS = {
     discover: sheet('002_a', {
       title: 'Markuse pere',
       file: '002-adult',
-      alt: 'Markus, tema naine Kati, tütar Mia ja koer Muri seisavad koos.',
+      alt: 'Markus tuleb õhtul koju: naine Kati, tütar Mia ja koer Muri on esikus.',
       text: [
         'Õhtul sõidab Markus bussiga koju. Kodus ootab teda pere. Markuse naine on Kati. Ta on 32-aastane. Ta on medõde ja töötab haiglas. Markuse ja Kati tütar on Mia. Mia on kuueaastane ja käib lasteaias.',
         'Peres on veel üks liige — koer Muri. Muri on vana ja laisk, aga väga sõbralik. Õhtul söövad nad koos õhtusööki ja räägivad, kuidas päev läks. Mia räägib alati kõige rohkem. Pärast sööki läheb Markus Muriga õue.',
@@ -146,7 +146,7 @@ const LESSONS = {
     practice: sheet('002_k', {
       title: 'Markuse pere',
       file: '002-kid',
-      alt: 'Markuse pere: isa, ema, Markus, väike õde Lisa ja vanaema.',
+      alt: 'Markuse pere õhtusöögilauas: isa, ema, Markus, väike õde Lisa ja vanaema.',
       text: [
         'Pärast kooli sõidab Markus bussiga koju. Kodus on isa, ema ja väike õde Lisa. Markuse isa on bussijuht! Mõnikord sõidab Markus isa bussiga kooli. Markuse ema töötab raamatukogus.',
         'Lisa on seitsmeaastane ja käib esimeses klassis. Ta küsib Markuselt kogu aeg midagi. Nendega koos elab ka vanaema. Vanaema teeb kõige paremaid pannkooke. Õhtul söövad nad kõik koos ja räägivad, kuidas päev läks.',

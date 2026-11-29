@@ -7,6 +7,7 @@ import { validateWorksheetDoc } from '../../../../../services/firebase/worksheet
 import { BLOCKS, scoreDocument } from '../../../../worksheet-studio/engine/registry.js';
 import { COLORING_PICTURES } from '../../../../worksheet-studio/engine/blocks/kidsPictures.js';
 import { coloringKey } from '../../../../worksheet-studio/engine/blocks/kids.jsx';
+import { KIDS_WEBP, kidsArtSrc } from '../../../../worksheet-studio/engine/blocks/kidsArt.js';
 import fs from 'node:fs';
 
 describe('children’s courses 5–6, 6–7, 8–9 and the speaking club 10–12', () => {
@@ -249,5 +250,34 @@ describe('children’s courses 5–6, 6–7, 8–9 and the speaking club 10–12
       expect(types(discover).includes('comic') || (types(discover).includes('gaps') && types(discover).includes('wordorder')), lessonId).toBe(true);
       [discover, practice, transfer].forEach((doc) => expect(doc.free || [], lessonId).toEqual([]));
     });
+  });
+});
+
+describe('children’s word pictures in WebP (owner 2026-11-29)', () => {
+  it('every listed WebP exists within the word budget, every WebP file is listed, and the sheets use it', () => {
+    KIDS_WEBP.forEach((id) => {
+      const file = `public/kids-art/${id}.webp`;
+      expect(fs.existsSync(file), file).toBe(true);
+      expect(fs.statSync(file).size, file).toBeLessThanOrEqual(60 * 1024);
+    });
+    fs.readdirSync('public/kids-art').filter((f) => f.endsWith('.webp')).forEach((f) => expect(KIDS_WEBP.has(f.slice(0, -5)), f).toBe(true));
+    ['bread', 'house'].forEach((id) => expect(kidsArtSrc(id)).toBe(`/kids-art/${id}.svg`));
+    const srcs = KIDS_MODULES.flatMap((mod) => Object.keys(mod.LESSONS).flatMap((lessonId) => ['discover', 'practice', 'transfer']
+      .flatMap((phase) => buildCourseSheet(mod, lessonId, phase).blocks
+        .flatMap((b) => [b.data.img, ...(Array.isArray(b.data.items) ? b.data.items : []).map((i) => i.img)])
+        .map((img) => img?.src).filter((src) => src?.startsWith('/kids-art/')))));
+    expect(srcs.some((src) => src.endsWith('.webp'))).toBe(true);
+    srcs.filter((src) => src.endsWith('.svg')).forEach((src) => expect(['/kids-art/bread.svg', '/kids-art/house.svg'], src).toContain(src));
+  });
+
+  it('the toy „kaisukaru” is the teddy picture, the forest „karu” stays the bear', () => {
+    const toys = KIDS_PROGRAMS.find((p) => p.id === 'k56').lessons.find((l) => l.words.some(([w]) => w === 'kaisukaru'));
+    expect(pictured(toys).find(([w]) => w === 'kaisukaru')[1]).toBe('teddy');
+  });
+
+  it('the cast sheets and the new scenes stay within the sheet budget', () => {
+    ['kids-art/cast/cast-kids', 'kids-art/cast/cast-kids-family', 'textbook-art/cast/cast-adult-blue', 'textbook-art/b1eksp/cast-adult',
+      'textbook-art/b1eksp/cast-kid', 'textbook-art/kaanded/003-tuba', 'textbook-art/kaanded/004-linn']
+      .forEach((f) => expect(fs.statSync(`public/${f}.webp`).size, f).toBeLessThanOrEqual(150 * 1024));
   });
 });

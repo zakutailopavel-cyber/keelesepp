@@ -37,9 +37,11 @@ export const MODULE = {
 const ART = '/textbook-art/kaanded';
 const SIZES = {
   '001-kaanded': [900, 750], '002-sihitis': [900, 700], '003-sees': [900, 580], '004-peal': [900, 640],
-  '005-viis': [900, 560], '006-tegusona': [900, 600], '003-tuba': [900, 600], '004-linn': [900, 600],
+  '005-viis': [900, 560], '006-tegusona': [900, 600], '003-tuba': [1536, 1024], '004-linn': [1536, 1024],
 };
-const img = (file) => ({ src: `${ART}/${file}.svg`, width: SIZES[file][0], height: SIZES[file][1], focus: { x: 50, y: 50 }, aspect: 'orig' });
+// the room and the town map are drawn line art (WebP, owner 2026-11-29); the grammar schemes stay vector
+const WEBP = new Set(['003-tuba', '004-linn']);
+const img = (file) => ({ src: `${ART}/${file}.${WEBP.has(file) ? 'webp' : 'svg'}`, width: SIZES[file][0], height: SIZES[file][1], focus: { x: 50, y: 50 }, aspect: 'orig' });
 // the lesson's scheme: a text block with the line-art picture full width above the text (figureFloat.js)
 const scheme = (id, heading, file, alt, text) => ({
   ...B.text(id, heading, text),
@@ -382,7 +384,7 @@ const BASE = {
       help('k4_p_help', 'peal, inimene, aeg ja omamine — -le, -l, -lt. Hoone sees — -sse, -s, -st.', 'kirjuta 4 lauset sõnadega mulle, mul, minult ja talle: Anna helistas mulle …'),
     ],
     transfer: [
-      scheme('k4_t_picture', 'Kaart: väike linn', '004-linn', 'Linna kaart: kodu, kool, pood, turg, töö, park, raamatukogu, haigla, kino, staadion, bussijaam, kohvik; meres on saar. Turg, töö, staadion ja saar on rohelised.', 'Rohelised kohad: -le, -l, -lt (turule, turul, turult). Teised: -sse, -s, -st.'),
+      scheme('k4_t_picture', 'Kaart: väike linn', '004-linn', 'Linna kaart: kodu, kool, pood, turg, töö, park, raamatukogu, haigla, kino, staadion, bussijaam, kohvik; meres on saar. Turg, töö, staadion ja saar on sinised.', 'Sinised kohad: -le, -l, -lt (turule, turul, turult). Teised: -sse, -s, -st.'),
       teach(aid(B.speaking('k4_t_map', 'Paaris: minu päev linnas.', 'Vali kaardil 5 kohta. Räägi oma teest. Paariline näitab kaardil.', [
         'Kust sa hommikul lähed?', 'Kuhu sa kõigepealt lähed?', 'Kus sa lõunal oled?', 'Kust sa õhtul koju tuled?', 'Kellele sa päeval helistad?',
       ], [120, 240]), ['Hommikul lähen kodust …-le / …-sse.', 'Seal ma …', 'Siis lähen …-st / …-lt …'], 'kasuta ka aega ja inimest: Esmaspäeval helistan õele.', 'narrative'),

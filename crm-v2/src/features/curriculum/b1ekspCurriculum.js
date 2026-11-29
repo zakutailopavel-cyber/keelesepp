@@ -13,7 +13,7 @@
 export const B1EKSP_CURRICULUM_ID = 'est-b1-eksp-v1';
 export const B1EKSP_CURRICULUM_TITLE = 'KeeleSepp B1 eksperimentaalkursus (täiskasvanud ja noored)';
 export const B1EKSP_LEVEL = 'B1 eksperimentaalkursus';
-export const B1EKSP_VERSION = '2026-11-20.1';
+export const B1EKSP_VERSION = '2026-11-29.1';
 // the course's two sheets per lesson (the module files carry the same, MODULE.phaseLabels)
 export const B1EKSP_PHASE_LABELS = Object.freeze({ discover: 'Täiskasvanu', practice: 'Laps' });
 

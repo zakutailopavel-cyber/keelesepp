@@ -84,7 +84,7 @@ export const PROGRAM_56 = {
     {
       title: 'Mänguasjad', ru: 'Игрушки',
       can: 'Laps nimetab mänguasju ja ütleb, mis talle meeldib.',
-      words: [['pall', 'ball'], ['nukk', 'doll'], ['kaisukaru', 'bear'], ['auto', 'car'], ['klotsid', 'blocks'], ['rong', 'train'], ['õhupall', 'balloons']],
+      words: [['pall', 'ball'], ['nukk', 'doll'], ['kaisukaru', 'teddy'], ['auto', 'car'], ['klotsid', 'blocks'], ['rong', 'train'], ['õhupall', 'balloons']],
       phrases: ['Mul on auto.', 'Mulle meeldib nukk.', 'Anna mulle pall, palun!', 'Aitäh!'],
       chant: ['Mul on pall ja mul on auto,', 'nukk ja kaisukaru ka.', 'Rong teeb tuut ja klotsid kukuvad —', 'mängime nüüd koos, sõbrake!'],
       game: '«Волшебный мешок»: дети на ощупь ищут игрушку в мешке, достают и говорят «Mul on …». Кто назвал правильно — получает фишку.',

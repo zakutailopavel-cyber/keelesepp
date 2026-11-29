@@ -14,7 +14,7 @@
 // The teacher's plan minute by minute (Russian): the steps are in plans.js (clubParts) — printed on the sheets and
 // written into the CRM lesson by curriculum/kidsCurriculum.js (clubPlan).
 //
-// Fields: words [[word, Russian, picture]] — picture 'dog' = public/kids-art/dog.svg, 'a2:sober' =
+// Fields: words [[word, Russian, picture]] — picture 'dog' = public/kids-art/dog.webp (kidsArt.js), 'a2:sober' =
 // public/textbook-art/words/a2/sober.webp; phrases [[question, answer]] (the model answers); questions — 8 question
 // cards (the last 2 need an answer with „sest”); words2 — 8 harder words [word, Russian] (teacher 2026-11-16: the
 // picture words were too easy); frames — 4 sentence builders (sest / aga / siis); pair — an information-gap pair task,

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Text } from '../../editor/fields.jsx';
+import { kidsArtSrc } from './kidsArt.js';
 
 // Game sheets for the children's speaking club (owner 2026-11-21: „давай делай талисмана и листы-игры”): a comic strip
 // with the club mascot Kriksu, where the children write or say the empty speech bubble, and a board game to print and
@@ -12,7 +13,7 @@ export const comicPanels = (data) => lines(data.panels).map((line) => {
   const [pic = '', who = '', ...rest] = line.split('|').map((part) => part.trim());
   return { pic, who, text: rest.join('|').trim() };
 });
-const picSrc = (pic) => (!pic ? '' : /^(\/|https?:)/.test(pic) ? pic : `/kids-art/${pic}.svg`);
+const picSrc = (pic) => (!pic ? '' : /^(\/|https?:)/.test(pic) ? pic : kidsArtSrc(pic));
 
 export const comic = {
   type: 'comic', label: 'Koomiks (jutumullid)', group: 'Lastele', icon: 'MessageSquare', task: true, width: 'full', tone: 'white',
@@ -113,7 +114,7 @@ export const boardgame = {
             {row.map((cell, c) => (
               <div key={c} className={`ws-board-cell is-${cell.kind}`}>
                 {cell.n ? <span className="ws-board-n">{cell.n}</span> : null}
-                {cell.kind === 'mascot' ? <img src="/kids-art/kriksu-happy.svg" alt="" /> : null}
+                {cell.kind === 'mascot' ? <img src={kidsArtSrc('kriksu-happy')} alt="" /> : null}
                 <span className="ws-board-text">{cell.label}</span>
                 {cell.pos === here ? <span className="ws-board-pawns"><span className="ws-pawn" title="Sinu nupp">●</span></span> : null}
               </div>

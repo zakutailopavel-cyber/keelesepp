@@ -52,10 +52,10 @@ describe('B1 eksperimentaalkursus (course b1eksp)', () => {
     const kid = buildCourseSheet(MODULES[0], 'b1eksp-001', 'practice');
     expect(adult.blocks[0].data.passage).toMatch(/^Tere! Minu nimi on Markus\. Ma olen 34-aastane\./);
     expect(kid.blocks[0].data.passage).toMatch(/Ta on alati kiirem kui buss!$/);
-    expect(adult.blocks[0].data.figures[0].img.src).toBe('/textbook-art/b1eksp/001-adult.svg');
-    expect(kid.blocks[0].data.figures[0].img.src).toBe('/textbook-art/b1eksp/001-kid.svg');
-    expect(buildCourseSheet(MODULES[0], 'b1eksp-002', 'discover').blocks[0].data.figures[0].img.src).toBe('/textbook-art/b1eksp/002-adult.svg');
-    expect(buildCourseSheet(MODULES[0], 'b1eksp-002', 'practice').blocks[0].data.figures[0].img.src).toBe('/textbook-art/b1eksp/002-kid.svg');
+    expect(adult.blocks[0].data.figures[0].img.src).toBe('/textbook-art/b1eksp/001-adult.webp');
+    expect(kid.blocks[0].data.figures[0].img.src).toBe('/textbook-art/b1eksp/001-kid.webp');
+    expect(buildCourseSheet(MODULES[0], 'b1eksp-002', 'discover').blocks[0].data.figures[0].img.src).toBe('/textbook-art/b1eksp/002-adult.webp');
+    expect(buildCourseSheet(MODULES[0], 'b1eksp-002', 'practice').blocks[0].data.figures[0].img.src).toBe('/textbook-art/b1eksp/002-kid.webp');
     // the word task names the picture's numbers: adult portfell, kid seljakott
     expect(adult.blocks[1].data.sentences).toMatch(/Number 5 on \[portfell\]/);
     expect(kid.blocks[1].data.sentences).toMatch(/Number 5 on \[seljakott\]/);

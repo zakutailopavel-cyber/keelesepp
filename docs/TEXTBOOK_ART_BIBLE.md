@@ -57,9 +57,17 @@ the learning content (a timetable, a sign, a price tag) and then short, Estonian
 | **Jaan** | 38 | curly hair, apron or sweater, dog (Muki) | café owner / neighbour / father |
 
 **Children's speaking club (k11) mascot — Kriksu** (owner 2026-11-21): a one-year-old puppy, white with one black ear,
-a blue scarf; new in the club, the children help him. Files `crm-v2/public/kids-art/kriksu-{wave,think,oops,happy}.svg`
-(kids-art line style, 300×300). He opens every meeting in a comic (`comic` block) and marks the surprise squares of the
+a blue scarf; new in the club, the children help him. Files `crm-v2/public/kids-art/kriksu-{wave,think,oops,happy}.webp`
+(kids-art line style, 800×800; old .svg kept). He opens every meeting in a comic (`comic` block) and marks the surprise squares of the
 board game (`boardgame` block); the club children are Mia (kids-art `girl`) and Mark (`boy`), the child is „Sina” (`child`).
+
+**Cast sheets** (owner 2026-11-29, reference only — never placed on a sheet; give them to the image model with every
+new picture): adults `crm-v2/public/textbook-art/cast/cast-adult-blue.webp`; children's courses
+`crm-v2/public/kids-art/cast/cast-kids.webp` (Kriksu, Mia 11, Mark 11, „Sina”) and `cast-kids-family.webp` (ema, isa,
+vanaema, vanaisa, beebi); b1eksp `crm-v2/public/textbook-art/b1eksp/cast-adult.webp` (Markus in the office, Kati 32,
+Mia 6, the dog Muri) and `cast-kid.webp` (Markus 13, isa the bus driver, ema, Lisa 7, vanaema). Since 2026-11-29 the
+children's word pictures and Kriksu are WebP line art (`engine/blocks/kidsArt.js` lists which; `bread` and `house`
+still SVG); palette §2.
 
 Rules: the cast returns across modules (lexical/visual recycling). A new extra person is drawn plainly in grey.
 Names, ages and looks never change; clothes may change by situation but keep the identity mark.
