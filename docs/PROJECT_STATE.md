@@ -1,3 +1,11 @@
+## 2026-11-29 — Tõlkekeel: explanations for Russian speakers only on the Russian sheet (agent/translation-hide-ru)
+
+- Base: `origin/agent/translation-language` 33761f8 (PR #1416, under review — its commits untouched); `origin/main` 3a1e83b. Branch `agent/translation-hide-ru`, draft PR with base `agent/translation-language`. Owner 2026-11-29: hide, do not translate; shown only for ru (uk / en / none hidden).
+- Done: `features/curriculum/ruOnlyExplanations.json` marks by block id the 16 L1-contrast lines „Vene keeles „…” — eesti keeles …” (a2-021…039) and the 6 „По-русски” explanations (`l05_d_rule`, `kt01_d_r1`…`r4`, column of `kt01_d_t5`); `translationLanguage.js` drops them for every language but ru (only the line / column; an emptied box goes whole; a column with a gap or a ragged table is never cut). Same path as word translations → assigning and the „Prindi” window behave alike. Contract: `docs/TRANSLATION_LANGUAGE.md` „Explanations only for Russian speakers”.
+- Checks: vitest curriculum + students + services/firebase + self-study + worksheet-studio + homework 218 files: 1522 passed, 4 failed under load (studentWorksheetFlow, WorksheetStudioPage ×2, freeStudio); worksheet-generator 1862 passed, 1 failed under load (LessonWorksheetStudioPage.review); those 4 files alone 44/44 passed. eslint on changed files: clean.
+- Limits: a hand-edited line no longer matches the mark and stays; B1 / B2 lines not marked; stored assignments unchanged. No rules / functions change, no production use.
+- Next safe step: kontrollija reviews this PR after #1416.
+
 ## 2026-11-29 — Published vs code vs v6: read-only drift report (agent/published-drift)
 
 - Main checked: `fd545bb` (2026-11-29). Branch `agent/published-drift`, draft PR #1421. Owner 2026-11-29: „надо следить, чтобы выпущенные курсы всегда совпадали с новой методикой”. No deploy, no UI, no writes; production read only.

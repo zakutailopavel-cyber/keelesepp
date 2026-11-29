@@ -8,8 +8,10 @@
 // word frames (`vocab` blocks, lines „sõna — перевод”) and the sources of its translation tasks (`translation` blocks).
 // Russian returns the sheet unchanged (the same object); a missing Ukrainian / English translation falls back to the
 // Russian one already on the sheet and is listed by `translationGaps` for the developer — never an empty line.
-// „Ilma tõlketa”: the words without translation, the translation tasks off the sheet.
+// „Ilma tõlketa”: the words without translation, the translation tasks off the sheet. The explanations written for
+// Russian speakers (`ruOnlyExplanations.json`) are on the sheet only in Russian.
 import { CYRILLIC, DASH, vocabItems } from './translationItems.js';
+import RU_ONLY from './ruOnlyExplanations.json';
 
 export { vocabItems };
 
@@ -105,12 +107,62 @@ function translationBlock(block, language, dictionary, gaps) {
   return { ...block, data: { ...block.data, rows, instruction: swap(block.data.instruction), title: swap(block.data.title) } };
 }
 
+// Explanations written for Russian speakers (owner 2026-11-29): the L1-contrast lines „Vene keeles „…” — eesti keeles …”
+// and the „По-русски” notes / table column of the A2 sheets. Shown only when the learner's translation language is
+// Russian; for Ukrainian, English and „ilma tõlketa” they are off the sheet. Marked by data (`ruOnlyExplanations.json`:
+// block id → its exact notice lines / table column headers), not guessed from the text, and the block ids stay; a line
+// edited since no longer matches and stays on the sheet (the test of the JSON fails when the course text changes).
+const listCells = (text) => String(text || '').split(/[,;\n]/).map(clean).filter(Boolean); // as the table block reads its headers
+const lineList = (text) => String(text || '').split('\n');
+const tableRowCells = (data) => lineList(data?.rows).filter((row) => row.trim()).map((row) => row.split('|'));
+
+function ruOnlyMark(block, marks = RU_ONLY.blocks) {
+  const mark = block?.id ? marks?.[block.id] : null;
+  if (!mark) return null;
+  if (block.type === 'notice') {
+    const marked = new Set((mark.lines || []).map(clean));
+    const at = lineList(block.data?.lines).map((line, i) => (marked.has(clean(line)) ? i : -1)).filter((i) => i >= 0);
+    return at.length ? { lines: at } : null;
+  }
+  if (block.type === 'table') {
+    const marked = new Set((mark.columns || []).map(clean));
+    const headers = listCells(block.data?.headers);
+    const rows = tableRowCells(block.data);
+    // a row with another number of cells than headers: the columns cannot be told apart, the table stays whole
+    if (rows.some((row) => row.length !== headers.length)) return null;
+    // a column that holds a task (a [gap]) is never taken off: its answers would go with it
+    const at = headers.map((head, i) => (marked.has(head) && !rows.some((row) => row[i].includes('[')) ? i : -1)).filter((i) => i >= 0);
+    return at.length && at.length < headers.length ? { columns: at } : null;
+  }
+  return null;
+}
+
+// the block without its Russian-only part; null when nothing of it is left (a notice of only such lines)
+function withoutRuOnly(block, mark) {
+  if (mark.lines) {
+    const drop = new Set(mark.lines);
+    const kept = lineList(block.data.lines).filter((line, i) => !drop.has(i));
+    if (!kept.some((line) => line.trim())) return null;
+    return { ...block, data: { ...block.data, lines: kept.join('\n') } };
+  }
+  const drop = new Set(mark.columns);
+  const keep = (cells) => cells.map(clean).filter((cell, i) => !drop.has(i));
+  const rows = lineList(block.data.rows).map((row) => (row.trim() ? keep(row.split('|')).join(' | ') : row));
+  return { ...block, data: { ...block.data, headers: keep(listCells(block.data.headers)).join(', '), rows: rows.join('\n') } };
+}
+
 function translate(doc, language, dictionary) {
   const gaps = [];
   const code = normalizeTranslationLanguage(language);
   if (!doc?.blocks?.length || code === 'ru' || !hasTranslatableContent(doc)) return { doc, gaps };
   const blocks = [];
   doc.blocks.forEach((block) => {
+    const ruOnly = ruOnlyMark(block); // not Russian here: the Russian-only explanations go
+    if (ruOnly) {
+      const kept = withoutRuOnly(block, ruOnly);
+      if (kept) blocks.push(kept);
+      return;
+    }
     if (block?.type === 'translation' && hasCyrillicRows(block)) {
       // „ilma tõlketa”: a task from a language the learner did not choose is not on his sheet
       if (code !== 'none') blocks.push(translationBlock(block, code, dictionary, gaps));
@@ -131,10 +183,24 @@ export function translationGaps(doc, language, { dictionary = null } = {}) {
   return translate(doc, language, dictionary).gaps;
 }
 
-/** Does the language choice change anything on this sheet (a word frame with translations, a translation task)? */
+/** Does the language choice change anything on this sheet (a word frame with translations, a translation task, a
+ * Russian-only explanation)? */
 export function hasTranslatableContent(doc) {
   return Boolean(doc?.blocks?.some((block) => (block?.type === 'vocab' && vocabItems(block.data?.words).some((item) => item.translation))
-    || (block?.type === 'translation' && hasCyrillicRows(block))));
+    || (block?.type === 'translation' && hasCyrillicRows(block)) || ruOnlyMark(block)));
+}
+
+/** Only the Russian-only explanations taken off (uk / en / none); Russian: the same sheet. */
+export function withoutRuOnlyExplanations(doc, language) {
+  const code = normalizeTranslationLanguage(language);
+  if (code === 'ru' || !doc?.blocks?.some((block) => ruOnlyMark(block))) return doc;
+  const blocks = doc.blocks.flatMap((block) => {
+    const mark = ruOnlyMark(block);
+    if (!mark) return [block];
+    const kept = withoutRuOnly(block, mark);
+    return kept ? [kept] : [];
+  });
+  return { ...doc, blocks, meta: { ...(doc.meta || {}), translationLanguage: code } };
 }
 
 /** The sheet for one learner, the dictionary loaded when the language needs it (a failed download: the Russian sheet). */
@@ -142,7 +208,8 @@ export async function sheetForLanguage(doc, language) {
   const code = normalizeTranslationLanguage(language);
   if (code === 'ru' || !hasTranslatableContent(doc)) return doc;
   const dictionary = code === 'none' ? null : await loadTranslationDictionary().catch(() => null);
-  if (code !== 'none' && !dictionary) return doc;
+  // the dictionary did not download: the Russian words stay, the Russian-only explanations still go
+  if (code !== 'none' && !dictionary) return withoutRuOnlyExplanations(doc, code);
   const { doc: next, gaps } = translate(doc, code, dictionary);
   // the developer's report: the words still shown in Russian (docs/TRANSLATION_LANGUAGE.md „Puuduvad tõlked”)
   if (gaps.length && globalThis.console?.info) globalThis.console.info(`[tõlkekeel ${code}] ${gaps.length} tõlget puudub, näidatud vene keeles`, gaps.map((gap) => gap.text));
