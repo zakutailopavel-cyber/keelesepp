@@ -6,6 +6,13 @@
 - Limits: a hand-edited line no longer matches the mark and stays; B1 / B2 lines not marked; stored assignments unchanged. No rules / functions change, no production use.
 - Next safe step: kontrollija reviews this PR after #1416.
 
+## 2026-11-29 — Published vs code vs v6: read-only drift report (agent/published-drift)
+
+- Main checked: `fd545bb` (2026-11-29). Branch `agent/published-drift`, draft PR #1421. Owner 2026-11-29: „надо следить, чтобы выпущенные курсы всегда совпадали с новой методикой”. No deploy, no UI, no writes; production read only.
+- Done: pure `admin/course/publishedDrift.js` (`classifySheet`, `driftReport`, `courseIndex`, `v6PassingLessons`, `formatDriftMarkdown`; reuses `health.js sheetBody`) + tests `publishedDrift.test.js` (14); runner `tools/course-audit/published-drift.mjs` (collection group `worksheets`, selected fields; every `COURSE_LOADERS` course + kids + math; v6 report mode on code and on published sheets for a2/b1/b2/c1/en/enb2); docs `METHODOLOGY_V6.md` §5. Owner uid as in `tools/kaanded-publish`; empty author = script; `--owner-uid` adds more.
+- Checks: vitest `publishedDrift` + `health` 2 files, 17/17 passed; eslint clean. First run 2026-11-29 (production read only, commit f8d9501): 2279 records, 806 code lessons — совпадает 273, код новее 511 (en: 96 of 97 only the header badge), ручные правки 1 (k89-001), нет в Õppevara 21, в Õppevara без кода 39 (mostly old practice/transfer of a2/b1/b2 control lessons); v6 lessons passing published / code: a2 4/100 vs 27/100, b1 4/90 vs 19/90, b2 6/90 vs 25/90. Report outside the repo: `~/.keelesepp-helpers/office/log/published-drift-2026-11-29.md`.
+- Limits: „код новее” cannot tell whether the code or the published sheet is the better one — only that they differ; a teacher who republished the code text unchanged counts as „совпадает”; old lesson-level `worksheetDoc` (no subcollection) is not read; v6 on published sheets measures only lessons with ≥ 1 published phase.
+- Next safe step: `kontrollija` review → merge; then the owner decides, course by course, what to publish from the report (publishing is not part of this tool).
 ## 2026-11-29 — tasemetöö mock „6. klass, eesti keel teise keelena (A2)” + key (agent/tasemetoo-6-proovitoo)
 
 - Main checked: `29decb6` (2026-11-29). Branch `agent/tasemetoo-6-proovitoo`, draft PR. Content only: `crm-v2/src/features/worksheet-generator/fixtures/tasemetoo6.js` + `tasemetoo6.test.js`. NOT in `COURSE_MODULES`, nothing published, no production reads or writes, no deploy.
