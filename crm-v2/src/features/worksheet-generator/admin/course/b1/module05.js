@@ -315,7 +315,7 @@ export const LESSONS = withShapes({
     ],
     transfer: [
       station(teach(tag(purpose(B.examWriting('021_t_letter', 'Sõnum kaaslasele: mis sel nädalal juhtus?', 'Sinu kolleeg või kursusekaaslane oli nädal aega haige. Kirjuta talle 50–80 sõna oma tööst või kursusest või pildi „Meie nädal” järgi (pilt on allpool). Algus ja lõpp on sinu oma.', 'kiri', {
-        situation: 'Kaaslane küsib: „Mis seal minu ajal juhtus?”',
+        situation: 'Kaaslane küsib: „Mis seal vahepeal juhtus?”',
         points: ['mis sel nädalal juhtus (kaks asja)', 'mida te tegite', 'mida te veel ei teinud ja miks'],
         words: [50, 80],
       }), 'Sinu kaaslane teab, mis juhtus, ja tuleb rahulikult tagasi.'), { task: 'W04', main: true, level: 4 }),

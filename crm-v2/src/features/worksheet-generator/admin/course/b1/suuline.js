@@ -66,7 +66,7 @@ export const LESSONS = {
     model: ['Videokõned on perekonna jaoks väga kasulikud.', 'Inimesed saavad üksteist näha ka siis, kui nad elavad eri riikides.', 'Näiteks räägin ma iga pühapäev videokõne kaudu oma emaga.', 'Seega aitab tehnoloogia lähedastega sidet hoida.'],
     claims: [
       { text: 'Telefon on muutnud perede suhtlemist.', q: ['mis on peres teistmoodi kui varem?', 'milline olukord on sulle tuttav?', 'millised reeglid võiksid aidata?'], words: 'õhtusöök, tähelepanu, sõnum', counter: 'Aga kas telefon ei hoia ka peret ühenduses?' },
-      { text: 'Internetis ei saa tõelisi sõpru leida.', q: ['mis on sõpruses kõige tähtsam?', 'kas tead vastupidist lugu?', 'mida peab internetis ettevaatlikult tegema?'], words: 'usaldus, kohtumine, huvid', counter: 'Aga kui inimesel on samad huvid ja nad räägivad iga päev?' },
+      { text: 'Internetis ei saa tõelisi sõpru leida.', q: ['mis on sõpruses kõige tähtsam?', 'kas tead vastupidist lugu?', 'mida peab internetis ettevaatlikult tegema?'], words: 'usaldus, kohtumine, huvid', counter: 'Aga kui inimestel on samad huvid ja nad räägivad iga päev?' },
       { text: 'Lastel ei tohiks enne kümnendat eluaastat nutitelefoni olla.', words: 'turvalisus, sõltuvus, helistama', counter: 'Aga kuidas laps siis vanematele helistab?' },
       { text: 'Veebipoed ohustavad väikeseid poode.', words: 'hind, klienditeenindus, kesklinn', counter: 'Aga kas väike pood ei saa ka ise veebis müüa?' },
       { text: 'Reisimine muudab inimest avatumaks.', counter: 'Aga kas kõik reisijad tahavad midagi uut näha?' },

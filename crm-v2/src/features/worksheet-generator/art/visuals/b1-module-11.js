@@ -33,7 +33,7 @@ export default [
     place: "052_t_advice",
     alt: "Kaks pesumasinat. Laine: 380 eurot, 6 kilo pesu, 40 sentimeetrit lai, valjem, elekter aastas 60 eurot, garantii 2 aastat, kohal homme. Vahu: 450 eurot, 8 kilo pesu, 60 sentimeetrit lai, vaikne, elekter aastas 40 eurot, garantii 5 aastat, kohal kahe nädala pärast. Kohaletoomine on tasuta, vana masina äravedu maksab 15 eurot.",
     caption: "Kaks pesumasinat.",
-    prompts: ["Kumb on odavam ja kui palju võrra?", "Mille poolest on Vahu parem?", "Kumma sina sõbrale soovitad?"],
+    prompts: ["Kumb on odavam ja mille võrra?", "Mille poolest on Vahu parem?", "Kumma sina sõbrale soovitad?"],
   },
   {
     id: "a2b1-053-kasuta-2",

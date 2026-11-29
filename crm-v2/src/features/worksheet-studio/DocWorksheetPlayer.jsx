@@ -30,6 +30,7 @@ import AnswerFontMenu from './AnswerFontMenu.jsx';
 import { announcePractice } from '../practice/events.js';
 import { START_KEY, examLockBlock, formatClock, partScore } from './engine/examMode.js';
 import { useSecondsLeft } from './engine/blocks/harno.jsx';
+import { useLearnerSheetLanguage } from './useLearnerSheetLanguage.js';
 
 // A teacher's read-only look at a sheet: a click on a task opens its answers under it (never for a learner).
 function useTeacherKey(doc, enabled) {
@@ -252,7 +253,9 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
     else if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [focusId, board, flow]);
 
-  const stepped = useMemo(() => (review ? { doc, hidden: 0 } : stepView(doc, liveStep)), [doc, liveStep, review]);
+  // „Õpi ise”: the sheet in the learner's translation language (useLearnerSheetLanguage.js); other sheets as stored
+  const shownDoc = useLearnerSheetLanguage(doc, assignment);
+  const stepped = useMemo(() => (review ? { doc: shownDoc, hidden: 0 } : stepView(shownDoc, liveStep)), [shownDoc, liveStep, review]);
   const shownMarks = useMemo(() => (review ? {} : shownResults(doc, answers, liveShown)), [doc, answers, liveShown, review]);
   const answerNotes = useMemo(() => {
     if (review || !liveShown.length) return null;
