@@ -19,5 +19,7 @@ import * as b2m17 from './b2/module17.js';
 import * as b2m18 from './b2/module18.js';
 import * as b2kaanded from './b2/kaanded.js';
 import * as b2suuline from './b2/suuline.js';
+// „Tasememõõt” (owner 2026-11-29): three level measurements + the teacher's guide (b2/tasememoot.js)
+import * as b2tasememoot from './b2/tasememoot.js';
 
-export const MODULES = [b2m01, b2m02, b2m03, b2m04, b2m05, b2m06, b2m07, b2m08, b2m09, b2m10, b2m11, b2m12, b2m13, b2m14, b2m15, b2m16, b2m17, b2m18, b2kaanded, b2suuline];
+export const MODULES = [b2m01, b2m02, b2m03, b2m04, b2m05, b2m06, b2m07, b2m08, b2m09, b2m10, b2m11, b2m12, b2m13, b2m14, b2m15, b2m16, b2m17, b2m18, b2kaanded, b2suuline, b2tasememoot];

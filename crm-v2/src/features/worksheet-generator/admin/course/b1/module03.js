@@ -1218,7 +1218,7 @@ export const LESSONS = withShapes({
         'Rääkimine (10 punkti) |  |  | ',
         'Kirjutamine (8 punkti) |  |  | ',
         'Rääkimine ilma abita (tund 11 → tund 15) |  |  | ',
-      ])), 'Õpetajale: viimane rida on tunni 11 külma starti ja selle tunni rääkimise 1 võrdlus (kolm märget). Kui mõni osa jääb alla 60 %, anna selle osa tund kodutööks uuesti (kuulamine → tund 12 või 13, rääkimine → tunnid 13–14, kirjutamine → tund 12).'),
+      ])), 'Õpetajale: viimane rida on tunni 11 külma stardi ja selle tunni rääkimise 1 võrdlus (kolm märget). Kui mõni osa jääb alla 60 %, anna selle osa tund kodutööks uuesti (kuulamine → tund 12 või 13, rääkimine → tunnid 13–14, kirjutamine → tund 12).'),
       hide(B.vocab('015_d_vocab', 'Mooduli võtmesõnad.', ['üür — арендная плата', 'leping — договор', 'ruumikas — просторный', 'ohutu — безопасный', 'kolima — переезжать', 'trepikoda — подъезд', 'linnaosa — район', 'elanik — житель', 'ristmik — перекрёсток', 'rike — поломка']), V5_CUT),
       hide(B.choice('015_d_quiz', 'Mida sa mäletad?', 'Vasta küsimustele Sofia kolimise loo kohta: vali kolmest variandist üks õige.', [
         ['Miks pidi Sofia Malle juurest ära kolima?', 'Malle lapselaps vajas tuba', 'Malle müüs korteri', 'Sofia leidis uue töö'],
