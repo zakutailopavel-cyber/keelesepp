@@ -1,5 +1,6 @@
 /* global ResizeObserver, IntersectionObserver, Blob, setTimeout, clearTimeout, structuredClone */
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { printFileTitle, usePrintTitle } from './printTitle.js';
 import { lazyComponent } from '../../app/lazyComponent.js';
 import { autoUpdate, flip, offset, shift, size, useFloating } from '@floating-ui/react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -133,6 +134,8 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   const focusedBlock = useRef('');
 
   const [doc, setDoc] = useState(null);
+  // „Save as PDF” is named after the sheet: „A2-003 Olen, elan, räägin — 2 Harjuta” (owner 2026-11-29)
+  usePrintTitle(printFileTitle({ lessonId: isNew ? '' : lessonId, title: doc?.meta?.title, phase: worksheetId || doc?.meta?.phase, phaseLabel: doc?.meta?.phaseLabel || doc?.meta?.displayLabel }));
   const [source, setSource] = useState('');
   const [loadError, setLoadError] = useState('');
   const [dirty, setDirty] = useState(false);
