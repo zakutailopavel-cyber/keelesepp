@@ -48,7 +48,7 @@ export const PROGRAM_67 = {
       home: 'Вечером спрашивать «Mida sa täna tegid?» — ребёнок отвечает «Hommikul ma …, päeval ma …».',
     },
     {
-      title: 'Häälikud ja tähed: A, E, I, O, U', ru: 'Звуки и буквы: A, E, I, O, U',
+      snackMm: 46, title: 'Häälikud ja tähed: A, E, I, O, U', ru: 'Звуки и буквы: A, E, I, O, U',
       can: 'Laps eristab täishäälikuid, kuuleb neid sõna alguses ja kirjutab trükitähti.',
       words: [['auto', 'car'], ['ema', 'mother'], ['isa', 'father'], ['onu', ''], ['uks', ''], ['orav', ''], ['ilus', '']],
       phrases: ['Mis häälikuga algab sõna?', 'Auto algab A-ga.', 'Mitu häälikut on sõnas?'],
@@ -98,7 +98,7 @@ export const PROGRAM_67 = {
       home: 'Составлять слова из магнитных букв: KALA, KARU, PALL. Ребёнок читает их родителям.',
     },
     {
-      title: 'Eesti tähed Õ, Ä, Ö, Ü', ru: 'Эстонские буквы Õ, Ä, Ö, Ü',
+      snackMm: 46, title: 'Eesti tähed Õ, Ä, Ö, Ü', ru: 'Эстонские буквы Õ, Ä, Ö, Ü',
       can: 'Laps hääldab ja kirjutab õigesti Õ, Ä, Ö, Ü ning loeb sõnu õun, öö, üks, müts.',
       ask: '«Mis see on?» — «See on õun.»; ämber — показываем настоящее ведёрко, öö — закрываем глаза, sõber — показываем на соседа',
       // Ä at the start of a word: ämber (jänes has it inside); no pictures for öö and sõber (star ≠ öö, boy ≠ sõber)
@@ -133,7 +133,7 @@ export const PROGRAM_67 = {
       home: 'Считать до 20 на прогулке (шаги, машины). Решать устно «Kaks pluss kolm on …».',
     },
     {
-      title: 'Nädalapäevad: täna, homme, eile', ru: 'Дни недели: сегодня, завтра, вчера',
+      snackMm: 58, title: 'Nädalapäevad: täna, homme, eile', ru: 'Дни недели: сегодня, завтра, вчера',
       can: 'Laps nimetab nädalapäevi ja ütleb, mis päev on täna.',
       words: [['esmaspäev', ''], ['teisipäev', ''], ['kolmapäev', ''], ['neljapäev', ''], ['reede', ''], ['laupäev', ''], ['pühapäev', ''], ['täna', ''], ['homme', ''], ['eile', '']],
       phrases: ['Täna on pühapäev.', 'Homme on esmaspäev.', 'Eile oli laupäev.'],
@@ -153,7 +153,7 @@ export const PROGRAM_67 = {
       home: 'Каждое утро спрашивать «Mis päev täna on?» и отмечать день в календаре.',
     },
     {
-      title: 'Aastaajad ja ilm', ru: 'Времена года и погода',
+      snackMm: 46, title: 'Aastaajad ja ilm', ru: 'Времена года и погода',
       can: 'Laps nimetab aastaaegu ja kirjeldab ilma: talvel sajab lund, suvel on soe.',
       ask: '«Mis aastaaeg see on?» — «See on talv.» — по картинкам времён года учителя (календарь, фото); «Mis see on?» — «See on lumi / vihm / päike.»',
       // the seasons have no pictures of their own (a tree is not „sügis”, a flower not „kevad”) — only the weather words

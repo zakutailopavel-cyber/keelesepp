@@ -11,8 +11,8 @@
 //                     talk, „Ma oskan”, the parents' note (Russian) and — without a board game — the home crossword;
 //   3. Kaardid      — question cards, harder words, extra cards, word cards with pictures, pair and role cards:
 //                     print and cut before the meeting (`cardOrder` — a lesson's own order that fills the pages).
-// The teacher's plan minute by minute (Russian): the steps are in plans.js (clubParts) — printed on the sheets and
-// written into the CRM lesson by curriculum/kidsCurriculum.js (clubPlan).
+// The teacher's plan minute by minute (Russian): the steps are in plans.js (clubParts) — written only
+// into the CRM lesson by curriculum/kidsCurriculum.js (clubPlan).
 //
 // Fields: words [[word, Russian, picture]] — picture 'dog' = public/kids-art/dog.svg, 'a2:sober' =
 // public/textbook-art/words/a2/sober.webp; phrases [[question, answer]] (the model answers); questions — 8 question

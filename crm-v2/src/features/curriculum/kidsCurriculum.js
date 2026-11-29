@@ -3,7 +3,7 @@
 // curriculumLessons/{id} (Õppevara: Eesti keel → level → course); the sheets come from
 // worksheet-generator/admin/course/kids/sheets.js. The lesson description is the teacher's plan minute by minute
 // (Russian, like the other courses' plans); for the 5–6, 6–7 groups and the club it is built from the same steps as
-// the plan printed on the sheets (kids/plans.js).
+// the steps of the sheets (kids/plans.js); the sheets themselves carry no teacher's plan (owner 2026-11-29).
 import { PROGRAM_56 } from '../worksheet-generator/admin/course/kids/program56.js';
 import { PROGRAM_67 } from '../worksheet-generator/admin/course/kids/program67.js';
 import { PROGRAM_89 } from '../worksheet-generator/admin/course/kids/program89.js';
@@ -11,14 +11,14 @@ import { SCHOOL_89 } from '../worksheet-generator/admin/course/kids/school89.js'
 import { CLUB_11 } from '../worksheet-generator/admin/course/kids/club11.js';
 import { clubParts, extraLine, planLines, youngParts } from '../worksheet-generator/admin/course/kids/plans.js';
 
-export const KIDS_VERSION = '2026-11-28.3';
+export const KIDS_VERSION = '2026-11-29.1';
 const pad = (n) => String(n).padStart(3, '0');
 const wordsOf = (lesson) => lesson.words.map((w) => (Array.isArray(w) ? w[0] : w));
-// the 5–6 and 6–7 groups: the same steps and minutes as the plans printed on the sheets (kids/plans.js)
+// the 5–6 and 6–7 groups: the steps and minutes of kids/plans.js, which follow the blocks of the sheets
 function youngPlan(program, lesson, n) {
   const { part1, part2, shape, snack } = youngParts(program, lesson, n - 1);
   return [
-    `Курс: ${program.title} — воскресенье, один урок = одна тема: 2 части по 45 минут с перекусом между ними, группа до 5 детей. Тот же план коротко — вверху листов «1. osa» и «2. osa».`,
+    `Курс: ${program.title} — воскресенье, один урок = одна тема: 2 части по 45 минут с перекусом между ними, группа до 5 детей. План учителя — только здесь, в CRM: на листах детей его нет (владелец 29.11).`,
     `Урок ${n} из 12: ${lesson.title} (${lesson.ru}).`,
     `Цель урока: ${lesson.can}`,
     `Слова: ${wordsOf(lesson).join(', ')}.`,
@@ -66,12 +66,12 @@ function schoolPlan(program, lesson, n) {
 
 
 // the speaking club 10–12 (owner 2026-11-15): one meeting = part 1 (45 min) + snack + part 2 (45 min). The steps and
-// minutes are those of the plans printed on the sheets (kids/plans.js): sheet 1 is part 1, sheet 2 part 2, sheet 3
+// minutes are those of kids/plans.js (not printed on the sheets since 2026-11-29): sheet 1 is part 1, sheet 2 part 2, sheet 3
 // the cards (owner 2026-11-28).
 function clubPlan(program, lesson, n) {
   const { part1, part2, extra1, extra2, project } = clubParts(program, lesson, n - 1);
   return [
-    `Курс: ${program.title} — одна встреча = один урок, одна тема: 2 части по 45 минут с перекусом между ними, группа детей 9–12 лет, уровень A1–A2. Тот же план коротко — вверху листов «1. osa» и «2. osa»: в каждой части пять шагов, остальное — «если останется время».`,
+    `Курс: ${program.title} — одна встреча = один урок, одна тема: 2 части по 45 минут с перекусом между ними, группа детей 9–12 лет, уровень A1–A2. План учителя — только здесь, в CRM: на листах детей его нет (владелец 29.11). В каждой части пять шагов, остальное — «если останется время».`,
     `Модуль ${lesson.module} «${lesson.moduleTitle}», встреча ${lesson.inModule} из 4 (всего ${n} из ${program.lessons.length}): ${lesson.title} (${lesson.ru}).`,
     ...(project ? ['Это встреча-проект модуля: повторение всего модуля и общий проект. Подготовить: листы А3, клей, фломастеры, ножницы; части проекта с листа 3 — по копии на ребёнка, разрезать заранее.'] : []),
     `Цель: ${lesson.can}`,

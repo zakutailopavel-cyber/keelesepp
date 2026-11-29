@@ -87,6 +87,17 @@ describe('children’s courses 5–6, 6–7, 8–9 and the speaking club 10–12
     })));
   });
 
+  // owner 2026-11-29: „то, что написано Õpetajale, не должно быть на листах учеников”
+  it('no teacher\'s plan or teacher-only text on any kids sheet the children get', () => {
+    KIDS_MODULES.forEach((mod) => Object.entries(moduleSheets(mod)).forEach(([lessonId, docs]) => {
+      Object.values(docs).forEach((doc) => {
+        const text = JSON.stringify([doc.blocks, doc.meta]);
+        expect(text, lessonId).not.toMatch(/Õpetajale|часть урока|\d+ мин\b|Если останется время/);
+        expect(doc.blocks.some((b) => b.type === 'notice' && /_plan$/.test(b.id)), lessonId).toBe(false);
+      });
+    }));
+  });
+
   it('5–6 and 6–7: one Sunday = one lesson in two 45-min parts, a second game widens the topic (owner 2026-11-28)', () => {
     KIDS_PROGRAMS.filter((p) => ['k56', 'k67'].includes(p.id)).forEach((program) => {
       const mod = KIDS_MODULES.find((m) => m.MODULE.id === `${program.id}-module-01`);
@@ -98,16 +109,18 @@ describe('children’s courses 5–6, 6–7, 8–9 and the speaking club 10–12
         // the second game and the movement break have a name the plan can print
         expect(lesson.game2, lessonId).toMatch(/^«[^»]+»: .{80,}/);
         expect(lesson.move, lessonId).toBeTruthy();
-        [discover, practice].forEach((doc) => {
-          const plan = doc.blocks[0];
-          expect(plan.type, lessonId).toBe('notice');
-          const minutes = plan.data.lines.match(/— (\d+) мин/g).map((m) => Number(m.match(/\d+/)[0]));
+        // the teacher's plan is in the CRM, not on the sheets (owner 2026-11-29); its parts add up to 45 minutes
+        const { part1, part2 } = youngParts(program, lesson, i);
+        [part1, part2].forEach((part) => {
+          const minutes = part.map((step) => step.min);
           expect(minutes.reduce((a, b) => a + b, 0), lessonId).toBe(45);
           expect(minutes.every((m) => m >= 4), `${lessonId} a step under 4 minutes`).toBe(true);
         });
         // the first game is in part 1, the second one on the carpet in the middle of part 2 (review 2026-11-28)
-        expect(discover.blocks[0].data.lines.match(/Игра/g).length, lessonId).toBe(1);
-        expect(practice.blocks[0].data.lines.match(/Игра/g).length, lessonId).toBe(1);
+        expect(part1.filter((step) => /^Игра/.test(step.name)).length, lessonId).toBe(1);
+        expect(part2.filter((step) => /^Игра/.test(step.name)).length, lessonId).toBe(1);
+        // part 2 opens at the snack table with the snack phrases in Estonian
+        expect(practice.blocks[0].type, lessonId).toBe('phrasebank');
         // part 2 always colours and writes; the home sheet has the parents' note first
         expect(practice.blocks.map((b) => b.type), lessonId).toEqual(expect.arrayContaining(['coloring', 'tracing']));
         expect(practice.blocks.find((b) => b.type === 'tracing').data.rows.length, lessonId).toBeLessThanOrEqual(3);
@@ -212,7 +225,6 @@ describe('children’s courses 5–6, 6–7, 8–9 and the speaking club 10–12
       expect(part1.find((s) => /^Paaristöö/.test(s.name)).min, id).toBeGreaterThanOrEqual(10);
       expect(part2[part2.length - 1].min, id).toBeGreaterThanOrEqual(13);
       expect(extra1.join(' '), id).toMatch(/диалог/);
-      [sheets[id].discover, sheets[id].practice].forEach((doc) => expect(doc.blocks[0].data.lines, id).toMatch(/Если останется время/));
     });
     const winter = sheets['k11-008'].discover.blocks.find((b) => b.id.endsWith('_p_focus'));
     expect(JSON.stringify(winter.data)).toMatch(/Minevik[^"]*ma \*\*käisin\*\*[^"]*ta oli/);
@@ -224,13 +236,13 @@ describe('children’s courses 5–6, 6–7, 8–9 and the speaking club 10–12
     Object.entries(moduleSheets(mod)).forEach(([lessonId, { discover, practice, transfer }]) => {
       expect([discover, practice, transfer].map((d) => d.meta.displayLabel)).toEqual(['1. osa · 45 min', '2. osa · 45 min', '3. Kaardid · prindi enne tundi']);
       const types = (doc) => doc.blocks.map((b) => b.type);
-      // each lesson sheet opens with the teacher's plan, and its minutes add up to 45
-      [discover, practice].forEach((doc) => {
-        const plan = doc.blocks[0];
-        expect(plan.type, lessonId).toBe('notice');
-        const minutes = JSON.stringify(plan.data).match(/— (\d+) мин/g).map((m) => Number(m.match(/\d+/)[0]));
-        expect(minutes.reduce((a, b) => a + b, 0), lessonId).toBe(45);
-      });
+      // the teacher's plan is in the CRM, not on the sheets (owner 2026-11-29); its parts add up to 45 minutes
+      const club = KIDS_PROGRAMS.find((p) => p.id === 'k11');
+      const index = Number(lessonId.slice(-3)) - 1;
+      const { part1, part2 } = clubParts(club, club.lessons[index], index);
+      [part1, part2].forEach((part) => expect(part.reduce((a, step) => a + step.min, 0), lessonId).toBe(45));
+      expect(types(discover)[0], lessonId).toBe('vocab');
+      expect(types(practice)[0], lessonId).toBe('phrasebank');
       // the cards to cut: questions, word cards (12 words), harder words, pair cards and role cards
       expect(types(transfer), lessonId).toEqual(expect.arrayContaining(['profiles', 'rolecards']));
       const words = transfer.blocks.find((b) => b.id.endsWith('_d_words'));
@@ -243,7 +255,7 @@ describe('children’s courses 5–6, 6–7, 8–9 and the speaking club 10–12
       expect(types(discover), lessonId).toEqual(expect.arrayContaining(['vocab', 'notice', 'table', 'dialogue']));
       expect(JSON.stringify(discover.blocks.find((b) => b.id.endsWith('_p_focus')).data), lessonId).toContain('Lauseehitaja');
       // lesson 2: the snack, „Leia keegi”, the minute talk, „Ma oskan”
-      expect(practice.blocks[1].type, lessonId).toBe('phrasebank');
+      expect(practice.blocks[0].type, lessonId).toBe('phrasebank');
       expect(types(practice), lessonId).toEqual(expect.arrayContaining(['table', 'planning', 'selfcheck']));
       // page 2 of part 1 is never the dialogue alone: the comic, or two short written tasks read aloud
       expect(types(discover).includes('comic') || (types(discover).includes('gaps') && types(discover).includes('wordorder')), lessonId).toBe(true);

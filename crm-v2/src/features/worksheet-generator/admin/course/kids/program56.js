@@ -8,7 +8,7 @@ export const PROGRAM_56 = {
   goal: 'Laps saab aru lihtsatest korraldustest, ütleb enda kohta lihtsa lause, teab umbes 100 sõna, loeb kümneni ning kuuleb ja tunneb ära esimesi tähti.',
   lessons: [
     {
-      title: 'Tere! Mina olen …', ru: 'Привет! Я …',
+      snackMm: 46, title: 'Tere! Mina olen …', ru: 'Привет! Я …',
       ask: '«Kes see on?» — «See on poiss / tüdruk.»; ema и isa — на фото или на своих карточках учителя; tere и head aega — с жестом (машем), mina — показываем на себя',
       comic: ["Kriksu ütleb tere.", "Õpetaja loeb. Viimases pildis räägid sina: ütle Kriksule „Tere! Mina olen …”. Joonista ennast.", [["kriksu-wave", "Kriksu", "Tere! Mina olen Kriksu."], ["girl", "Mia", "Tere, Kriksu! Mina olen Mia."], ["kriksu-think", "Kriksu", "Kes sina oled?"], ["child", "Sina", ""]]],
       board: ["Tere-mäng.", ["Ütle: „Tere!”", "Hüppa 2 korda!", "Ütle: „Mina olen …”", "Kriksu leidis palli! Mine 2 ruutu edasi.", "Näita kaardil: kes on poiss?", "Lehvita ja ütle: „Head aega!”", "Ütle naabrile: „Tere!”", "Kriksu jäi magama. Jää üks kord vahele.", "Näita kaardil: kes on tüdruk?", "Küsi naabrilt: „Kes sina oled?”", "Plaksuta 3 korda!", "Ütle: „ema” ja „isa”.", "Kriksu ütleb: „Tubli!” Mine 1 ruut edasi."]],
@@ -163,7 +163,7 @@ export const PROGRAM_56 = {
       draw: ['Joonista oma nägu.', 'Joonista silmad, nina, suu ja kõrvad. Näita sõbrale ja ütle: „See on minu nina. Mul on kaks silma.”'],
     },
     {
-      title: 'Kuulame häälikuid: A, E, I, O, U', ru: 'Слушаем звуки: A, E, I, O, U',
+      snackMm: 46, title: 'Kuulame häälikuid: A, E, I, O, U', ru: 'Слушаем звуки: A, E, I, O, U',
       can: 'Laps kuuleb häälikut sõna alguses ja tunneb ära tähed A, E, I, O, U.',
       ask: '«Mis häälikuga algab?» — «A nagu auto.»; orav и uks — показываем жестом и на двери класса',
       // „uks” without a picture (the house picture is not a door), õun left for the next lesson (Õ)

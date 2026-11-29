@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { kidsCurriculumRecords } from './kidsCurriculum.js';
-import { KIDS_MODULES } from '../worksheet-generator/admin/course/kids/sheets.js';
+import { KIDS_MODULES, KIDS_PROGRAMS } from '../worksheet-generator/admin/course/kids/sheets.js';
+import { clubParts, youngParts } from '../worksheet-generator/admin/course/kids/plans.js';
 
 describe('children’s courses in Õppevara', () => {
   const records = kidsCurriculumRecords();
@@ -63,21 +64,27 @@ describe('speaking club variety (owner 2026-11-21: „давай разбави�
   });
 });
 
-// review of PR 1391: the plan in the CRM and the plan printed on the sheets were two different plans
-describe('5–6, 6–7 and the club: the CRM plan is the plan printed on the sheets', () => {
+// review of PR 1391: one plan for the CRM and the sheets. Owner 2026-11-29: the plan is no longer printed on the
+// sheets — the CRM plan is exactly the steps of plans.js, which also order the blocks of the sheets
+describe('5–6, 6–7 and the club: the CRM plan is the plan of plans.js, and it is not on the sheets', () => {
   const records = kidsCurriculumRecords().filter((r) => /^k(56|67|11)-/.test(r.id));
   const sheets = Object.assign({}, ...KIDS_MODULES.map((mod) => mod.LESSONS));
   const crmSteps = (description, part) => [...description.split(`${part}-я ЧАСТЬ (45 мин):\n`)[1].split('\n\n')[0].matchAll(/^\d+\. (.+?) \((\d+) мин\): \S/gm)].map((m) => `${m[1]} — ${m[2]}`);
-  const sheetSteps = (block) => [...block.data.lines.matchAll(/\*\*\d+\. (.+?)\*\* — (\d+) мин/g)].map((m) => `${m[1]} — ${m[2]}`);
+  const partsOf = (id) => {
+    const program = KIDS_PROGRAMS.find((p) => p.id === id.slice(0, 3));
+    const index = Number(id.slice(-3)) - 1;
+    return (program.id === 'k11' ? clubParts : youngParts)(program, program.lessons[index], index);
+  };
+  const planSteps = (steps) => steps.map((step) => `${step.name} — ${step.min}`);
   it('56 lessons: the same steps in the same order with the same minutes, 45 + 45 with the snack between', () => {
     expect(records).toHaveLength(44);
     for (const r of records) {
       expect(r.description, r.id).toMatch(/1-я ЧАСТЬ \(45 мин\):[\s\S]*ПЕРЕКУС \(10–15 мин\)[\s\S]*2-я ЧАСТЬ \(45 мин\):/);
       ['discover', 'practice'].forEach((phase, i) => {
-        const plan = sheets[r.id][phase][0];
-        expect(plan.type, `${r.id} ${phase}`).toBe('notice');
+        expect(JSON.stringify(sheets[r.id][phase]), `${r.id} ${phase}`).not.toMatch(/Õpetajale|часть урока/);
         const steps = crmSteps(r.description, i + 1);
-        expect(steps, `${r.id} ${phase}`).toEqual(sheetSteps(plan));
+        const parts = partsOf(r.id);
+        expect(steps, `${r.id} ${phase}`).toEqual(planSteps(i ? parts.part2 : parts.part1));
         expect(steps.length, `${r.id} ${phase}`).toBeGreaterThanOrEqual(5);
         expect(steps.reduce((sum, step) => sum + Number(step.split(' — ').pop()), 0), `${r.id} ${phase}`).toBe(45);
       });
@@ -85,7 +92,7 @@ describe('5–6, 6–7 and the club: the CRM plan is the plan printed on the she
       expect(r.description, r.id).not.toMatch(/^\d+\. .*мин\): *$/m);
       const text = JSON.stringify(sheets[r.id]);
       ['Kirjuta lünka', 'Pane sõnad järjekorda', 'кроссворд', 'Lauamäng', 'Ühenda sõna ja pilt', 'Pildikaardid', 'Joonista ja räägi'].forEach((task) => {
-        if (r.description.includes(task)) expect(text.toLowerCase().includes(task === 'кроссворд' ? 'ristsõna' : task.toLowerCase()), `${r.id}: ${task}`).toBe(true);
+        if (r.description.includes(task)) expect(text.toLowerCase().includes({ кроссворд: 'ristsõna', Lauamäng: 'boardgame', 'Joonista ja räägi': 'joonista' }[task] || task.toLowerCase()), `${r.id}: ${task}`).toBe(true);
       });
     }
   });
