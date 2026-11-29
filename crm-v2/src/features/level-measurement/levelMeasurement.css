@@ -1,0 +1,81 @@
+/* „Tasememõõt” (docs/LEVEL_MEASUREMENT.md): the card's three measurements and curve, „Hinda”, the learner's colours,
+   the admin's „Kas kursus õpetab?”. The colours are the ones of „Kuu sammud” (learner.css .ms-lights). */
+.lm-card { display: grid; gap: 12px; min-width: 0; }
+.lm-card .section-heading { margin-bottom: 0; flex-wrap: wrap; }
+.lm-card .section-heading small { color: var(--muted); font-size: .8rem; }
+.lm-subject { margin: 0; font-size: .86rem; font-weight: 700; }
+.lm-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.lm-slot { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 10px 12px; border: 1px solid transparent; border-radius: var(--radius-lg); background: var(--surface-alt); font-size: .84rem; text-align: left; color: inherit; font-family: inherit; }
+.lm-slot > span { color: var(--muted); }
+.lm-slot > strong { font: 800 1.45rem Manrope, sans-serif; font-variant-numeric: tabular-nums; }
+.lm-slot > strong small { color: var(--muted); font: 600 .84rem Manrope, sans-serif; }
+.lm-slot > em { font-style: normal; font-size: .78rem; color: var(--muted); }
+.lm-slot > em b.is-up { color: var(--success-text); }
+.lm-slot > em b.is-down { color: var(--warning-text); }
+button.lm-slot { cursor: pointer; }
+button.lm-slot:hover { border-color: var(--border); }
+.lm-slot.is-empty { border: 1px dashed #98a2b3; border: 1px dashed light-dark(#98a2b3, #4b5560); background: transparent; }
+.lm-slot.is-empty > strong { color: var(--muted); }
+.lm-slot .button { justify-self: start; min-height: 32px; margin-top: 4px; padding: 0 12px; font-size: .8rem; }
+.lm-chart svg { display: block; width: 100%; overflow: visible; }
+.lm-base { stroke: #b9c8c1; stroke: light-dark(#b9c8c1, #3b4f46); stroke-width: 1; }
+.lm-harno { stroke: #1f8a5b; stroke-width: 1.2; stroke-dasharray: 4 4; }
+.lm-line { fill: none; stroke: #1b7a62; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.lm-dot { fill: #1b7a62; stroke: var(--surface); stroke-width: 2; }
+.lm-dot.is-rubric { fill: var(--surface); stroke: #b25e12; stroke-width: 2.5; }
+.lm-axis { fill: #7d8d86; font-size: 11px; }
+.lm-value { fill: #10231c; fill: light-dark(#10231c, #d3ded9); font-size: 11px; font-weight: 700; }
+.lm-note { margin: 0; color: var(--muted); font-size: .78rem; }
+.lm-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: .76rem; }
+.lm-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.lm-legend i { width: 9px; height: 9px; border-radius: 50%; background: #1b7a62; }
+.lm-legend i.is-rubric { background: var(--surface); border: 2px solid #b25e12; box-sizing: border-box; }
+.lm-legend i.is-harno { width: 16px; height: 0; border-radius: 0; border-top: 2px dashed #1f8a5b; background: none; }
+
+/* „Hinda” */
+.modal--measure { width: min(620px, 100%); }
+.lm-form { display: grid; gap: 14px; }
+.lm-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.lm-fields label { display: grid; gap: 3px; font-size: .8rem; color: var(--muted); }
+.lm-fields input, .lm-fields select { min-height: 40px; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); font: inherit; color: var(--text, inherit); background: var(--surface); }
+.lm-rows { display: grid; gap: 10px; }
+.lm-row { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; font-size: .88rem; }
+.lm-row > span { font-weight: 700; }
+.lm-scale { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.lm-scale button { width: 34px; height: 34px; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: inherit; font: 700 .86rem Manrope, sans-serif; cursor: pointer; }
+.lm-scale button:hover { border-color: var(--green); }
+.lm-scale button[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: #fff; }
+.lm-sample { padding: 4px 10px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: transparent; color: var(--green-text); font-size: .76rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+.lm-sample-note { grid-column: 1 / -1; margin: 0; padding: 8px 10px; border-radius: var(--radius-md); background: var(--surface-alt); color: var(--muted); font-size: .8rem; }
+.lm-total { margin: 0; font-size: .9rem; }
+.lm-total strong { font: 800 1.1rem Manrope, sans-serif; }
+
+/* the learner: „Sinu areng” */
+.lm-learner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; }
+.lm-learner h2 { margin: 0 0 2px; font-size: 1.05rem; }
+.lm-learner p { margin: 0; color: var(--muted); font-size: .88rem; }
+.lm-lights { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: .8rem; }
+.lm-lights li { display: inline-flex; align-items: center; gap: 5px; }
+.lm-lights li + li::before { content: '→'; margin-right: 1px; color: #9aaba4; }
+.lm-light { display: inline-block; width: 14px; height: 14px; border-radius: 50%; }
+.lm-light.is-g { background: #1f8a5b; }
+.lm-light.is-y { background: #d99a1e; }
+.lm-light.is-r { background: #c2563a; }
+.lm-light.is-none { border: 1.5px dashed #9aaba4; box-sizing: border-box; }
+
+/* the admin: „Kas kursus õpetab?” */
+.lm-growth { width: 100%; border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.lm-growth th, .lm-growth td { padding: 8px 6px; border-top: 1px solid var(--border-faint, #eef3f1); text-align: left; }
+.lm-growth thead th { border-top: 0; color: var(--muted); font-weight: 600; font-size: .78rem; }
+.lm-growth .is-success { color: var(--success-text); font-weight: 700; }
+.lm-growth .is-warning { color: var(--warning-text); font-weight: 700; }
+.lm-growth .is-muted { color: var(--muted); }
+.lm-growth-scroll { overflow-x: auto; }
+
+@media (max-width: 560px) {
+  .lm-slots { gap: 6px; }
+  .lm-slot { padding: 8px; font-size: .76rem; }
+  .lm-slot > strong { font-size: 1.2rem; }
+  .lm-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .lm-row .lm-scale { grid-column: 1 / -1; grid-row: 2; }
+}

@@ -1,3 +1,13 @@
+## 2026-11-29 — Tasememõõt: algus / keskel / lõpp, 4 × 0–5 = 20 (agent/level-measurement)
+
+- Main checked: 3a1e83b (2026-11-29). Branch `agent/level-measurement`, draft PR. Owner approved the mockup 2026-11-29 („да, строй так”). No deploy, no production reads or writes. **Needs a rules deploy (owner's yes) before the site release.**
+- Done: new collections `levelMeasurements` (points, staff of the card only, never deleted) and `levelSignals` (colours r / y / g + months for the learner, no numbers; the parents read neither) — schema, rules and screens in `docs/LEVEL_MEASUREMENT.md`. Screens: card „Tasememõõt” (3 slots, change, „Hinda”, curve with rubric marks + Harno 60 % line), „Hinda” dialog (4 rows of 0–5 circles, „näidis” placeholder, one „Salvesta”), the learner's „Sinu areng” on `/student/areng`, the admin's „Kas kursus õpetab?” on „Kursuste tervis”. Multi-subject: one measurement per subject; a teacher sees his own subject(s) (UI, as the rest of the card).
+- Files: `firestore.rules` (+2 matches), `functions/level-measurement-emulator.integration.js` (+ `package.json test:emulator`), `crm-v2/src/services/firebase/levelMeasurements.js`, `crm-v2/src/features/level-measurement/*` (card, dialog, learner card, admin card, computations, css, tests), `StudentProfilePage.jsx`, `StudentProgressPage.jsx`, `CourseHealthPage.jsx`, lab `crm-v2/measure-lab.html` + `src/test/measureLab/main.jsx`, docs `LEVEL_MEASUREMENT.md`, `ARCHITECTURE.md`, screenshots `docs/screenshots/level-measurement/`.
+- Rules size (probe `rules-size-probe-c1939a`): main ≈ 253 382 B → ≈ 254 964 B (+1 582 B) of 256 000 B; ~1 kB left until PR #1377.
+- Rubric points: the curve uses the `examrubric` points a teacher clicked on the learner's own sheet (`answers['<block>:<i>']`, only fully scored); in the submission review the rubric is read-only, so most works have none — production not checked (no access), the curve may show only the measurements for now.
+- Checks (2026-11-29, local): emulator (firebase-tools 15.22.3, Java 21) `level-measurement-emulator.integration.js` 2/2 + `progress-points` 1/1; `cd crm-v2 && npx vitest run` → 658 files, 5760 passed, 12 skipped; `npx eslint src --quiet` clean; `npm run build` ok; `cd functions && npm test` → 699/699. Screenshots from the lab (fake data) in `docs/screenshots/level-measurement/`; not tried with real data or a real login.
+- Next safe step: `kontrollija` review → owner's yes → rules deploy → DEPLOY_LEDGER → merge → release.
+
 ## 2026-11-29 — B1 proovieksam (e-eksami vormis) 2 · I Kirjutamine (agent/e9-proov-02)
 
 - Base: `origin/main` db0e566, checked 2026-11-29. Owner: „еще один вариант электронного экзамена для 9 класса, письмо и диаграмма … добавь в Õppevara”.

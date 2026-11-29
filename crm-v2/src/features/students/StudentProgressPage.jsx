@@ -14,6 +14,7 @@ import LessonBoardsCard from '../board/LessonBoardsCard.jsx';
 import WordGrowthCard from '../vocabulary/WordGrowthCard.jsx';
 import { useStudentWords } from '../vocabulary/useStudentWords.js';
 import ProficiencyCard from '../progress-points/ProficiencyCard.jsx';
+import LearnerGrowthCard from '../level-measurement/LearnerGrowthCard.jsx';
 import { targetLevelOf } from '../progress-points/levelCurve.js';
 import './studentHome.css';
 import { subjectsOf } from './subjects.js';
@@ -33,6 +34,7 @@ export default function StudentProgressPage({
   announcementService,
   pointsService,
   goalsLoader,
+  measureService,
 }) {
   const { user, preview } = useAuth();
   const [subject, setSubject] = useState('');
@@ -69,6 +71,8 @@ export default function StudentProgressPage({
     {/* „Minu areng” follows the Estonian course; another subject has its own teacher's plan */}
     {/* „Sinu B1 keeleoskus” (owner 2026-11-04): the same curve the parents see, at the top of „Minu areng” (not on the home screen) */}
     {!chosen || chosen === 'Eesti keel' ? <ProficiencyCard audience="student" studentIds={students.map((student) => student.id)} assignments={sheets} targetLevel={targetLevelOf(students[0])} {...(pointsService ? { service: pointsService } : {})} {...(goalsLoader ? { loadGoals: goalsLoader } : {})} {...(wordsService ? { wordsService } : {})} /> : null}
+    {/* „Sinu areng” (owner 2026-11-29): the level measurements as traffic lights and one sentence, never the points */}
+    <LearnerGrowthCard studentIds={students.map((student) => student.id)} subject={chosen} {...(measureService ? { service: measureService } : {})} />
     <WordGrowthCard words={words} />
     {/* „Kuu sammud” for the learner: traffic lights with the curve's „Oskan” rule, no percentages (owner 2026-11-04) */}
     <MonthStepsCard assignments={sheets} lights />
