@@ -8,6 +8,15 @@
 - Checks: `npx vitest run src/features/worksheet-generator` → 87 files passed, 2 failed by timeout under load (`LessonWorksheetStudioPage.test.jsx`, `.review.test.jsx`: 4 tests > 20 s); both files alone → 2/2 files, 10/10 tests passed. Sheet lab 1400 px `course:est-c1-099:discover` and `course:est-c1-100:discover`: 0 page errors, 099 gap list numbered once.
 - Limits: sheets already stored in Firestore (published or edited by hand in the CRM) keep their old text until republished — not touched here. Word-choice errors that a spell check does not catch still need a native editor (audit).
 - Next safe step: `kontrollija` reviews the PR, then merge.
+## 2026-11-29 — B1 assessment spine: plan for controls, mocks, rubric levels, samples, oral sets (agent/b1-assessment-spine)
+
+- Main checked: 0b59df2 (2026-11-29). Branch `agent/b1-assessment-spine`, draft PR. **Document only**: no lesson, test or data changed; no deploy, no production reads or writes.
+- Goal: owner 2026-11-29 „делаем то, что методист предложил” — the B1 audit's ideas А (assessment spine) and И (oral sets), written so `opetaja-eesti` can build them without questions.
+- Done: `docs/B1_ASSESSMENT_SPINE.md` — one 45-min four-skill blueprint for controls 005…075 (W1 / W2 time variants, 4 × 25 weighting, 20 % review items, A2-form label for 005–015), a row per control (formats and item counts), 085 as the only exception (full R + W); mocks 060 (rebuilt), 080, 089 and final 090: what changes, the unfamiliar-material test, two sittings ≤ 90 min (reading at home, timed), conversion table; level descriptors for W1b, W1a, W2, speaking; sample requirements + one finished W2b reference set (12 / 9 / 7 of 12); oral sets s01–s10 in Harno B1 form (S0, S1a, S1b idea card with a hidden card, two S2 phone pairs) with topics and situations; batches 0–7 with files, order and what may run beside `agent/b1-fix-errors`.
+- It replaces for B1: `METHODOLOGY_V6.md` §2 g row „B1” (2 skills alternating) and `A2B1_COURSE_BLUEPRINT.md` §5.2 table.
+- Checks: none run (document only). Word counts of the three samples counted with `wc -w` (107 / 97 / 72, greeting and name included); conversion table computed from raw / max × 25.
+- Risks: the Estonian of the samples is not checked by a native editor (owner decision pending); reading-at-home in mocks is a default the owner may change (§9).
+- Next safe step: `kontrollija` reviews this PR; then batch 1 (`admin/course/b1/assessmentKit.js`, new files) may start at once, beside the fix-errors PR.
 
 ## 2026-11-29 — B1 proovieksam (e-eksami vormis) 2 · I Kirjutamine (agent/e9-proov-02)
 
