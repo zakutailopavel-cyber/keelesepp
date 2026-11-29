@@ -6,7 +6,7 @@ export const loadAppShell = () => import('../components/layout/AppShell.jsx');
 
 const SIGN_IN = /^\/(login|registreeru)\/?$/;
 // the routes.jsx paths outside the shell
-const NO_SHELL = [/^\/(login|registreeru|register|forbidden|ajad|kontroll)\/?$/, /^\/(tund|maksa|maksuandmed|e-kirjad)\//];
+const NO_SHELL = [/^\/(login|registreeru|register|forbidden|ajad|kontroll)\/?$/, /^\/(tund|l|maksa|maksuandmed|e-kirjad)\//];
 
 export function shellPrefetchMode(pathname = '/') {
   if (SIGN_IN.test(pathname)) return 'idle';

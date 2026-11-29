@@ -41,6 +41,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| staffOperationsApi | 2026-11-29 21:02 | `d1ccb42` (#1418 Link õpilasele: `/sheet-link/staff/*`, `/sheet-link/guest/*`; also covers b931ade = package.json test script only). From a clean checkout of `origin/main`, „Deploy complete” |
 | financeApi, staffOperationsApi | 2026-11-28 19:41 | `0d6c8e7` (#1287 Partnerid: `/accounting/partners`, `/accounting/partners/customers`, `/accounting/partners/import`; #1197 `/data-quality/relink` no longer 500 — `cleanRelationship`). From a clean checkout of `origin/main`, „Deploy complete” |
 | manualInvoiceApi, invoiceApi, linkpayApi, sendInvoicePaymentReminders | 2026-11-28 09:32 | `da31f2a` (#1370 the invoice e-mail „sending” mark expires after 10 minutes). From a clean checkout of `origin/main`, „Deploy complete” |
 | syncLessonTokens | 2026-11-28 08:00 | `20f84e8` (#1379 a failed lesson-token sync is tried again and recorded in „Vead”). From a clean checkout of `origin/main`, „Deploy complete” |
@@ -66,6 +67,9 @@ A function changed on main after its row above is **not live** — compare with
 
 Newest first. One line per deploy: date UTC · target(s) · commit · who · note.
 
+- 2026-11-29 21:02 · functions:staffOperationsApi · `d1ccb42` · Claude (owner: „Давай”) · #1418 shared sheet link without login (quick version, parts 1–2)
+- 2026-11-29 20:16–20:40 · data: curriculumLessons, all courses synced to code · `023fcf3` · Claude (owner: „Первично курсы должны совпадать с кодом”) · 1349 sheets a2/b1/b2/b1noor/ek9/c1/en + 34 math sheets republished as the next version (old versions kept, started work untouched); published-drift after: 761/806 match
+- 2026-11-29 19:xx · data: curriculumLessons/tt6-proov-01 (create-only) · after #1407 · Claude (owner: „1407 проверяем и выпускаем”) · tasemetöö mock 6. klass, A2 curriculum, 2 sheets
 - 2026-11-29 14:5x · hosting (release.yml, skip_deploy_check) · `48d3955` · Claude (owner: „да, правила тоже деплой”) · #1415 Tasememõõt + #1416 Tõlkekeel after the rules deploy `2c0cc98`; the gate stopped on functions source b931ade, which is only `functions/package.json` `test:emulator` (two emulator test files added) — no runtime change, so no functions deploy. Scheduled releases stay stopped by the gate until the next real functions deploy row (sheet-link PR)
 - 2026-11-29 14:40 · firestore:rules · `2c0cc98` · Claude (owner: „да, правила тоже деплой”) · #1415 Tasememõõt + #1416 Tõlkekeel; ≈590 B of rules space left — free space (#1377) before the next rules change
 - 2026-11-28 23:4x · hosting (release.yml) · `3ff472f` · Claude (owner: „Да” to all three) · #1399 all pictures black-white-blue (variant B #5B93EE / #E4EEFF), #1400 kids course fixes after the methodist review, #1402 Harjuta stage 1; no rules / functions change
