@@ -226,6 +226,29 @@ test("a recording goes under the work, audio only, size capped, and its url pass
   await assert.rejects(sheetLink.uploadGuestRecording({ db, bucket, token, workId, secret: "x", blockId: "b5", contentType: "audio/webm", data, nowMs: NOW }), (e) => e.status === 403);
 });
 
+test("recordings are capped per work: count, total size and rate; always 429", async () => {
+  const data = Buffer.from("RIFFaudio").toString("base64");
+  const up = (db, ctx, extra = {}, nowMs = NOW) => sheetLink.uploadGuestRecording({ db, bucket: { name: "bkt", file: () => ({ save: async () => {} }) }, ...ctx, blockId: "b5", contentType: "audio/webm", data, nowMs, ...extra });
+  const patch = async (db, workId, v) => db.store.set(`guestSheetWorks/${workId}`, { ...db.store.get(`guestSheetWorks/${workId}`), ...v });
+  const db = world();
+  const ctx = await started(db);
+  for (let i = 0; i < 10; i++) await up(db, ctx);
+  await assert.rejects(up(db, ctx), (e) => e.status === 429); // 11th in a minute
+  await up(db, ctx, {}, NOW + 61_000); // a new minute is fine
+  await patch(db, ctx.workId, { recCount: 30, recWindowCount: 0 });
+  await assert.rejects(up(db, ctx, {}, NOW + 200_000), (e) => e.status === 429); // count
+  await patch(db, ctx.workId, { recCount: 1, recBytes: 60 * 1024 * 1024 });
+  await assert.rejects(up(db, ctx, {}, NOW + 300_000), (e) => e.status === 429); // total size
+});
+
+test("a work without secretHash is refused with 403, not 500", async () => {
+  const db = world();
+  const ctx = await started(db);
+  const { secretHash, ...rest } = db.store.get(`guestSheetWorks/${ctx.workId}`);
+  db.store.set(`guestSheetWorks/${ctx.workId}`, rest);
+  await assert.rejects(sheetLink.saveGuestWork({ db, token: ctx.token, workId: ctx.workId, secret: ctx.secret, answers: {}, nowMs: NOW }), (e) => e.status === 403);
+});
+
 test("a course's own sheet name travels with the link to the guest page", async () => {
   const db = world();
   db.store.set("curriculumLessons/L1", { ...db.store.get("curriculumLessons/L1"), phaseLabels: { discover: "Täiskasvanu", practice: "Laps" } });

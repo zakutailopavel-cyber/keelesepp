@@ -29,6 +29,9 @@ const MAX_NAME = 60;
 const MAX_ANSWER_KEYS = 2000;
 const MAX_ANSWERS_BYTES = 400_000;
 const MAX_RECORDING_BYTES = 6 * 1024 * 1024;
+const MAX_RECORDINGS_PER_WORK = 30;
+const MAX_RECORDING_BYTES_PER_WORK = 60 * 1024 * 1024;
+const MAX_UPLOADS_PER_MINUTE = 10;
 const WORK_LIST_LIMIT = 200;
 
 const newToken = () => crypto.randomBytes(TOKEN_BYTES).toString("base64url");
@@ -302,7 +305,7 @@ async function openWork(db, link, workId, secret) {
   const snap = await ref.get();
   const work = snap.exists ? snap.data() : null;
   // a wrong secret and a work of another link look the same: no hint which works exist
-  if (!work || work.linkId !== link.linkId || !crypto.timingSafeEqual(Buffer.from(work.secretHash), Buffer.from(sha256(secret)))) throw fail(403, "Töö ei ole selles seadmes.");
+  if (!work || !work.secretHash || work.linkId !== link.linkId || !crypto.timingSafeEqual(Buffer.from(work.secretHash), Buffer.from(sha256(secret)))) throw fail(403, "Töö ei ole selles seadmes.");
   return { ref, work };
 }
 
@@ -407,13 +410,23 @@ async function assessGuestWork({ db, token, workId, secret, difficulty, comment,
 // a speaking task's recording: into Storage under the work (no client Storage rule — the url's download token reads it)
 async function uploadGuestRecording({ db, bucket, token, workId, secret, blockId, contentType, data, nowMs = Date.now() }) {
   const { link } = await linkByToken(db, token, nowMs);
-  const { work } = await openWork(db, link, workId, secret);
+  const { ref, work } = await openWork(db, link, workId, secret);
   if (work.status === "done") throw fail(409, "Töö on juba esitatud.");
   const type = String(contentType || "").split(";")[0];
   if (!/^audio\/[a-z0-9.+-]+$/.test(type)) throw fail(400, "Salvestus ei ole helifail.");
   const bytes = Buffer.from(String(data || ""), "base64");
   if (!bytes.length) throw fail(400, "Salvestus on tühi.");
   if (bytes.length > MAX_RECORDING_BYTES) throw fail(413, "Salvestus on liiga pikk. Salvesta lühem vastus.");
+  // reserve the quota before storing: count, total size and rate per work; over any of them -> 429, no hint
+  await db.runTransaction(async (tx) => {
+    const current = (await tx.get(ref)).data();
+    const sameMinute = nowMs - (Number(current.recWindowStart) || 0) < 60_000;
+    const inWindow = sameMinute ? (Number(current.recWindowCount) || 0) : 0;
+    const count = Number(current.recCount) || 0;
+    const total = Number(current.recBytes) || 0;
+    if (inWindow >= MAX_UPLOADS_PER_MINUTE || count >= MAX_RECORDINGS_PER_WORK || total + bytes.length > MAX_RECORDING_BYTES_PER_WORK) throw fail(429, "Liiga palju salvestusi. Oota hetk.");
+    tx.update(ref, { recCount: count + 1, recBytes: total + bytes.length, recWindowStart: sameMinute ? current.recWindowStart : nowMs, recWindowCount: inWindow + 1 });
+  });
   const extension = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
   const safeBlock = String(blockId || "plokk").replace(/[^\w-]+/g, "-").slice(0, 40);
   const path = `guestSheetWorks/${workId}/rec_${safeBlock}_${nowMs}.${extension}`;
