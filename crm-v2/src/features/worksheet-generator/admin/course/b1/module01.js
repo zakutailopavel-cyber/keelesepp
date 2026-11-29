@@ -369,7 +369,7 @@ export const LESSONS = withShapes({
         'Mida sa eelmises tunnis enda kohta kirjutasid? Ütle üks lause ilma märkmeteta.',
       ], [45, 60]), 'Sinu enda lugu on tänase tunni algus: sellest kirjutad lõpus päris sõnumi.'), { task: 'S07', fluency: true }),
       'Üks-ühele: õpetaja on paariline ja räägib kõigepealt oma päris hilinemise loo (2–3 lauset), siis küsib õpilaselt ühe lisaküsimuse („Mis siis edasi juhtus?”). Ära paranda.'), 1, 8),
-      station(tag(B.vocab('002_d_vocab', 'Tunni sõnad.', ['hiljaks jääma — опоздать', 'maha jääma — не успеть (на транспорт)', 'magama jääma — проспать', 'hilinema — опаздывать', 'ühistransport — общественный транспорт', 'sõiduplaan — расписание', 'peatus — остановка', 'ummik — пробка', 'õnneks — к счастью', 'kahjuks — к сожалению']), { topic: ['ühistransport', 'sõiduplaan', 'ummik'] }), 2, 17),
+      station(tag(B.vocab('002_d_vocab', 'Tunni sõnad.', ['hiljaks jääma — опоздать', 'maha jääma — не успеть (на транспорт)', 'magama jääma — заснуть; разг. проспать (= sisse magama)', 'hilinema — опаздывать', 'ühistransport — общественный транспорт', 'sõiduplaan — расписание', 'peatus — остановка', 'ummik — пробка', 'õnneks — к счастью', 'kahjuks — к сожалению']), { topic: ['ühistransport', 'sõiduplaan', 'ummik'] }), 2, 17),
       B.topicOpener('002_d_topic', 'Moodul 1. Hommik, mis läks teisiti', [
         'Irina (34) töötab Tallinnas raamatupidajana. Ta kirjutas kolleegide vestlusgruppi:',
         '„Eile oli minu kõige halvem hommik. Äratus ei helisenud, sest telefon läks öösel tühjaks. Ärkasin alles kell pool kaheksa. Ma ei söönud hommikust ega joonud kohvi. Jooksin trammipeatusesse, aga tramm sõitis just minema. Järgmine tramm tuli alles viieteistkümne minuti pärast.',
@@ -448,9 +448,9 @@ export const LESSONS = withShapes({
     practice: [
       station(B.notice('002_p_notice', 'Märka: täna ja eile', [
         'Täna **ärkan** kell kuus. → Eile **ärkasin** kell seitse.',
-        'Buss **tuleb** õigel ajal. → Eile buss **tuli** hiljem. · Ma **jään** hiljaks. → Ma **jäin** hiljaks.',
+        'Buss **tuleb** õigel ajal. → Eile **tuli** buss hiljem. · Ma **jään** hiljaks. → Ma **jäin** hiljaks.',
         'Eitus kõigil isikutel: ma ei **ärganud**, buss ei **tulnud**, me ei **jõudnud** (ei + **nud**).',
-        'Ajasõna ees, tegusõna teisel kohal: **Eile jäin** ma magama. **Siis võtsin** ma takso.',
+        'Ajasõna ees, tegusõna teisel kohal: **Eile magasin** ma sisse. **Siis võtsin** ma takso.',
       ], 'full'), 3, 15),
       purpose(why(B.formtext('002_p_story', 'Haiglaõe hommik Narvas.', 'Kirjuta sulgudes olevad tegusõnad lihtminevikku.', 'Eilne hommik', [
         'Eile ärkasin kell kuus nagu alati. Kõigepealt [jõin] (jooma) kohvi ja [sõin] (sööma) võileiba.',
@@ -584,7 +584,7 @@ export const LESSONS = withShapes({
       errors: [
         '«Ma joon kohv» вместо «Ma joon kohvi» (что? → partitiiv).',
         '«Ma ei söö kook» вместо «Ma ei söö kooki» (в отрицании объект всегда в partitiiv).',
-        '«Ma pean liikuda» вместо «Ma pean liikuma» (pean, hakkan, käin + ma-vorm).',
+        '«Ma pean liikuda» вместо «Ma pean liikuma» (pean, hakkan + ma-vorm; käin + -mas: käin ujumas).',
         '«Mulle meeldib jooksma» вместо «Mulle meeldib joosta» (meeldib, tahan, on vaja + da-vorm).',
       ],
       notes: [
@@ -667,7 +667,7 @@ export const LESSONS = withShapes({
       station(B.notice('003_p_notice', 'Märka: mida ja mida teha?', [
         'Mida? → osastav: Ma joon **kohvi**. Ma söön **putru**. Ma teen **sporti**.',
         'Eitus → alati osastav: Ma **ei joo kohvi**. Mul **ei ole aega**.',
-        '**pean, hakkan, käin** + **ma**-vorm: Ma pean rohkem liiku**ma**. Ma hakkan trepist käi**ma**.',
+        '**pean, hakkan** + **ma**-vorm: Ma pean rohkem liiku**ma**. Ma hakkan trepist käi**ma**. · **käin** + **mas**-vorm: Ma käin uju**mas**.',
         '**tahan, proovin, meeldib, on vaja** + **da**-vorm: Ma tahan joos**ta**. Mul on vaja puha**ta**.',
       ], 'full'), 3, 15),
       purpose(why(B.cloze('003_p_reply', 'Pärnu mehe nõuanne.', 'Rein (54) vastab foorumis küsimusele „Kuidas hakata liikuma?”. Vali igasse lünka õige vorm.', 'Alusta väikesest', [
@@ -845,7 +845,7 @@ export const LESSONS = withShapes({
         'Kui jääte tundi hiljaks või ei saa tulla, saatke oma õpetajale sõnum.',
         'Aitäh, et ootasite! Kohe vastab teile esimene vaba administraator.',
       ], [
-        ['Miks kool helistajatele teatab?', 'Kursuste aeg ja koht muutuvad.', 'Kool suletakse igaveseks.', 'Kursuse hind tõuseb.'],
+        ['Mida kool helistajatele teatab?', 'Kursuste aeg ja koht muutuvad.', 'Kool suletakse igaveseks.', 'Kursuse hind tõuseb.'],
         ['Miks muutuvad tundide aeg ja koht?', 'Koolimaja läheb remonti.', 'Õpetaja on haige.', 'Õppijaid on liiga palju.'],
         ['Mis päeval on neljapäeva tunnid nüüd?', 'teisipäeval', 'kolmapäeval', 'esmaspäeval'],
         ['Kus on tunnid nüüd?', 'raamatukogu teisel korrusel', 'koolimajas', 'õpetaja kodus'],
@@ -933,7 +933,7 @@ export const LESSONS = withShapes({
       ])), [
         'Kuhu? töö → tööle.',
         'Kuhu? jõusaal → jõusaali (ka jõusaalisse).',
-        'Kus? Erand: kodu → kodus.',
+        'Kus? kodu → kodus (erand on kuhu?: koju).',
         'Kust? koosolek → koosolekult.',
         'Kus? ujula → ujulas.',
         'Kust? maa → maalt.',
@@ -1116,7 +1116,7 @@ export const LESSONS = withShapes({
         'Lugemine (%) |  |  | ',
         'Kirjutamine (%) |  |  | ',
         'Rääkimine ilma abita (tund 1 → tund 4) |  |  | ',
-      ])), 'Õpetajale: võta tunni 1 profiil ja kirjuta mõlemad tulemused kõrvuti; rääkimise rida on tunni 1 külma starti ja tunni 4 paralleelse ülesande võrdlus (kolm märget). Kui mõni osa jääb alla 60 %, anna selle osa tund kodutööks uuesti.'),
+      ])), 'Õpetajale: võta tunni 1 profiil ja kirjuta mõlemad tulemused kõrvuti; rääkimise rida on tunni 1 külma stardi ja tunni 4 paralleelse ülesande võrdlus (kolm märget). Kui mõni osa jääb alla 60 %, anna selle osa tund kodutööks uuesti.'),
       hide(why(B.match('005_d_notes', 'Lugemine 2. Teated.', 'Mida tähendab iga teade trepikojas või poes? Ühenda.', [
         ['Vesi on homme 9–12 kinni', 'Hommikul ei tule kraanist vett.'], ['Prügi viiakse ära neljapäeviti', 'Prügiauto tuleb kord nädalas.'], ['Koerad rihma otsas!', 'Koer ei tohi vabalt joosta.'],
         ['Jalgrattad keldrisse', 'Ratast ei tohi jätta trepikotta.'], ['Avatud ka pühapäeviti', 'Pood töötab ka nädalavahetusel.'], ['Ainult sularaha', 'Kaardiga siin maksta ei saa.'],
