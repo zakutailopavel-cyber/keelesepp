@@ -1,3 +1,11 @@
+## 2026-11-29 — B1 proovieksam (e-eksami vormis) 2 · I Kirjutamine (agent/e9-proov-02)
+
+- Base: `origin/main` db0e566, checked 2026-11-29. Owner: „еще один вариант электронного экзамена для 9 класса, письмо и диаграмма … добавь в Õppevara”.
+- Done: `admin/course/b1/eeksam2.js` (supplement `a2b1-eeksam2-18`, last in `courseModules.b1.js`; id ends in 18 because `moduleNumber` reads the id's tail and `-02` clashed with module 2), lesson `a2b1-ee2-w`: letter to Mia about a „heategevuslaat” with four notes (80–120 words) + pie chart „Mida teevad 9. klassi õpilased vabal ajal kõige rohkem?” summary (130–190 words), `rubric9` ×2, 70 min, 20 p.
+- Production (create-only, owner's words): `curriculumLessons/a2b1-ee2-w` (order 1032, same shape as `a2b1-ee1-w`), its `worksheets/discover` v1 published, `worksheetVersions/a2b1-ee2-w_discover_studio_v1`. Polina got assignment `svkb0lqWjU7Ozd0Oi2fo` (lessonId `e9-proov-02-w`, made before the lesson id existed) on the live room of 29.11; a paper copy was printed for another pupil.
+- Checks: `npx vitest run src/features/worksheet-generator` 89 files passed, 1 failed by timeout under load (`LessonWorksheetStudioPage.review.test.jsx`, green alone).
+- Next safe step: merge; the module then shows in „Kursuse tootmine” too.
+
 ## 2026-11-28 — Kalendri päis ühes reas; grupitunnis „Kõik olid kohal” (agent/calendar-header-group-all)
 
 - Main kontrollitud: 0ea507f (2026-11-28). Haru `agent/calendar-header-group-all`, draft-PR, **virnas #1394 peal** (mis on #1393 peal) — kõik kolm muudavad `CalendarPage.jsx`. Deploy'd ega production'i kasutust pole. Omanik kiitis maketi heaks 2026-11-28 („Все три”, muudatused 2 ja 3).
