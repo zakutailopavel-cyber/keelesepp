@@ -9,6 +9,7 @@ import { LOADABLE_COURSES, loadCourseModules } from '../admin/course/courseLoade
 import { courseReadiness, GATE_LABEL } from '../admin/course/readiness.js';
 import { TEXTBOOK_SHEETS } from '../admin/course/textbook/index.js';
 import { HEALTH_STATE, healthCounts, lessonHealth } from '../admin/course/health.js';
+import CourseGrowthCard from '../../level-measurement/CourseGrowthCard.jsx';
 
 // „Kursuste tervis” (owner 2026-10-22): is a course whole? For each lesson: do its sheets pass the quality gates (code),
 // and does Õppevara hold the same published sheets as the code — or is a sheet missing, only a draft, or different
@@ -19,7 +20,7 @@ const chip = (tone) => ({ display: 'inline-flex', alignItems: 'center', gap: 4, 
 const CONCURRENCY = 6;
 
 // `modules` (tests) replaces loading: the page otherwise downloads only the chosen course.
-export default function CourseHealthPage({ repository = lessonWorksheetsService, modules, textbookSheets = TEXTBOOK_SHEETS }) {
+export default function CourseHealthPage({ repository = lessonWorksheetsService, modules, textbookSheets = TEXTBOOK_SHEETS, measureService }) {
   const { user } = useAuth();
   const isAdmin = user?.roles?.includes(ROLES.ADMIN);
   const courses = useMemo(() => (modules ? [...new Set(modules.map((m) => m.MODULE.course))] : LOADABLE_COURSES).filter((key) => COURSES[key]), [modules]);
@@ -79,6 +80,8 @@ export default function CourseHealthPage({ repository = lessonWorksheetsService,
   return (
     <div className="page-stack" data-theme-scope="light">
       <PageHeader eyebrow="Õppevara · kursused" title="Kursuste tervis" description="Kas kursus on terviklik: kas iga tunni lehed läbivad kvaliteedikontrolli ja kas Õppevaras on avaldatud samad lehed, mis koodis. Leht ainult loeb — midagi ei muudeta." />
+      {/* „Kas kursus õpetab?” (owner 2026-11-29): the learners' growth in the level measurements, per course */}
+      <CourseGrowthCard {...(measureService ? { service: measureService } : {})} />
       <Card>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }} role="radiogroup" aria-label="Kursus">
           {courses.map((key) => <Button key={key} variant={key === course ? 'primary' : 'secondary'} role="radio" aria-checked={key === course} onClick={() => setCourse(key)}>{COURSES[key].name}</Button>)}

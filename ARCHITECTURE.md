@@ -663,6 +663,15 @@ Never shown to parents: lesson balance / package lessons left, lesson analysis, 
 notes / analysis, the skill-estimate card, per-goal percentages. Demo page for screenshots (dev only, fake data):
 `crm-v2/parent-lab.html` (`?family=two|empty`, `?view=staff`) + `src/test/parentLab/`.
 
+„Tasememõõt” (2026-11-29, `docs/LEVEL_MEASUREMENT.md`): the same letter (~120 words) + 1 minute of speech at algus /
+keskel / lõpp, 4 × 0–5 = 20 points. `levelMeasurements/{studentId}__{subjectKey}__{point}` { studentId, subject, level,
+point, date, scores[4], by, byName, at } — read / written only by the card's staff, never deleted;
+`levelSignals/{studentId}__{subjectKey}` { studentId, subject, lights r|y|g|- ×3, months, at } — the learner's colours,
+read by her own account (not the parents). Both written in one batch (`services/firebase/levelMeasurements.js`).
+Screens in `features/level-measurement/`: the card's „Tasememõõt” + „Hinda”, the learner's „Sinu areng” on
+`/student/areng`, the admin's „Kas kursus õpetab?” on „Kursuste tervis”. Emulator test
+`functions/level-measurement-emulator.integration.js`; lab `crm-v2/measure-lab.html`.
+
 Study directions (2026-10-24): `studyDirections/{id}` `{ name, shortLabel, color, levels[], aliases[], status:
 active|archived, order }` — admin writes (validated keys, no delete), staff and finance read. Seaded → „Õppesuunad”
 (`features/settings/StudyDirectionsCard.jsx`). Until saved, the built-in list (`studyDirections.js

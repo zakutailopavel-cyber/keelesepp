@@ -44,7 +44,9 @@ import LearnerSnapshotCard from '../learner/LearnerSnapshotCard.jsx';
 import MonthlyReportCard from '../learner/MonthlyReportCard.jsx';
 import SkillEstimateCard from './SkillEstimateCard.jsx';
 import ProgressPointsCard from '../progress-points/ProgressPointsCard.jsx';
+import LevelMeasureCard from '../level-measurement/LevelMeasureCard.jsx';
 import StudentTopicsCard from '../vocabulary/StudentTopicsCard.jsx';
+import TranslationLanguageCard from './TranslationLanguageCard.jsx';
 import { lessonRecordingsService } from '../../services/firebase/lessonRecordings.js';
 import InitialAssessmentPanel from '../initial-assessment/InitialAssessmentPanel.jsx';
 import PlacementCard from '../placement/PlacementCard.jsx';
@@ -77,7 +79,7 @@ const PROFILE_TABS = [
 // the works tab opens the sheet viewer: downloaded when the tab is opened, not with every card
 const StudentWorksPanel = lazyComponent(() => import('./StudentWorksPanel.jsx'));
 
-export default function StudentProfilePage({ parentApi, directionsApi, studentApi = studentsService, lessonApi = lessonsService, invoiceApi = invoicesService, scheduleApi = scheduleService, planApi = revenuePlansService, assessmentApi = initialAssessmentsService, homeworkApi = homeworkService, recordingApi = lessonRecordingsService, studyPlanApi, accountApi, tokensApi, petApi, monologueApi, teacherApi, topicsApi, actor, learnerRepository, placementApi, reportApi, trashApi, estimateApi, progressApi, mergeApi, studentId: shownId = '', embedded = false }) {
+export default function StudentProfilePage({ parentApi, directionsApi, studentApi = studentsService, lessonApi = lessonsService, invoiceApi = invoicesService, scheduleApi = scheduleService, planApi = revenuePlansService, assessmentApi = initialAssessmentsService, homeworkApi = homeworkService, recordingApi = lessonRecordingsService, studyPlanApi, accountApi, tokensApi, petApi, monologueApi, teacherApi, topicsApi, actor, learnerRepository, placementApi, reportApi, trashApi, estimateApi, progressApi, measureApi, mergeApi, studentId: shownId = '', embedded = false }) {
   // `embedded` (owner 2026-11-09): the card opens in the side drawer over any page (EntityDrawer.jsx) — it gets the id
   // as a prop and keeps its tabs in its own state, so the page under the drawer keeps its address and filters
   const params = useParams();
@@ -236,6 +238,8 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
             {/* „Kuu kokkuvõte vanemale” (owner 2026-10-23 / 2026-11-04): drafted per month in the parent's language; the admin copies it and marks it sent */}
             {currentUser?.roles?.includes(ROLES.ADMIN) ? <MonthlyReportCard student={student} user={currentUser} {...(reportApi ? { repository: reportApi } : {})} /> : null}
             <LearnerSnapshotCard studentId={student.id} studentName={student.name} {...(learnerRepository ? { repository: learnerRepository } : {})} />
+            {/* „Tasememõõt” (owner 2026-11-29): algus / keskel / lõpp, 4 × 0–5 points, staff only; the learner sees colours */}
+            <LevelMeasureCard student={student} user={currentUser} subjects={chosen ? [chosen] : subjects} keep={keepWork} {...(measureApi ? { service: measureApi } : {})} />
             {/* „Teekond sihttasemeni” (owner 2026-11-04): admin only — an estimate per skill, not for teachers, students or parents */}
             {currentUser?.roles?.includes(ROLES.ADMIN) ? <SkillEstimateCard student={student} lessons={state.lessons} {...(estimateApi ? { repository: estimateApi } : {})} {...(progressApi ? { pointsService: progressApi } : {})} user={currentUser} /> : null}
             {/* „Keeleoskus tasemele” (owner 2026-11-04): measured points the student and parents see as a curve */}
@@ -285,6 +289,7 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
             <MonologuesCard student={student} user={currentUser} className="profile-wide" {...(monologueApi ? { service: monologueApi } : {})} />
             {/* the student's „Sõnavara → Teemad”, read only; topicsApi: { catalogApi, wordsApi, loadWords } (tests) */}
             <StudentTopicsCard student={student} {...(topicsApi || {})} />
+            <TranslationLanguageCard key={student.id} student={student} onChanged={refreshStudent} />
           </div>
         ) : null}
 
