@@ -22,7 +22,7 @@ import { PROGRAM_67 } from './program67.js';
 import { PROGRAM_89 } from './program89.js';
 import { SCHOOL_89 } from './school89.js';
 import { CLUB_11, CLUB_SNACK } from './club11.js';
-import { EXTRA_SHORT, clubParts, pictured, youngParts } from './plans.js';
+import { pictured, youngParts } from './plans.js';
 
 const pad = (n) => String(n).padStart(3, '0');
 const block = (id, type, tone, goal, data, width = 'full') => ({ id, type, width, span: width === 'full' ? 12 : 6, tone, goal, data });
@@ -92,12 +92,9 @@ const bodyLabels = (id) => block(id, 'scenelabel', 'sky', 'g_vocab', {
   pins: [{ x: 50, y: 22, answer: 'pea' }, { x: 22, y: 57, answer: 'käsi' }, { x: 41, y: 84, answer: 'jalg' }, { x: 50, y: 52, answer: 'kõht' }],
 });
 
-// the teacher's plan on top of a lesson sheet (Russian, the short form of the lesson plan in the CRM): the steps of
-// plans.js with their minutes — a part always adds up to 45
-export function teacherPlan(id, steps, { part = 1, before = '', after = '', total = 45 } = {}) {
-  const lines = steps.map((step, i) => `**${i + 1}. ${step.name}** — ${step.min} мин${step.how ? `: ${step.how}` : ''}`);
-  return B.notice(id, `Õpetajale · ${part}-я часть урока (${total} мин)`, [...(before ? [before] : []), ...lines, ...(after ? [after] : [])], 'full', 'g_use');
-}
+// The teacher's plan is NOT on the sheets (owner 2026-11-29: „то, что написано Õpetajale, не должно быть на листах
+// учеников”): the sheets are printed for the children and assigned to them. The plan minute by minute is the lesson's
+// description in the CRM (curriculum/kidsCurriculum.js, built from plans.js), which only the staff sees.
 
 // a letter hunt made from the letter alone (the second task of a lesson): 4 rows of 5 letters, the letter 7 times
 function huntGrid(target, seed) {
@@ -125,15 +122,12 @@ function youngLesson(program, lesson, index) {
   const second = !hasSecond ? null : hunt ? counting(`${id}_p_task2`, lesson.count2 || [['⭐', 4], ['❤️', 2]], fingers) : letterhunt(`${id}_p_task2`, letter, huntGrid(letter, index));
   const draw = lesson.draw || ['Joonista ja räägi.', `Joonista üks pilt tunni teemal „${lesson.title}”. Näita sõbrale ja ütle, mis pildil on: „${lesson.phrases[0]}”`];
   const gapsBlock = gapsIn ? B.gaps(`${id}_p_gaps`, lesson.gapsTitle || 'Kirjuta puuduv täht.', lesson.gapsHow || 'Ütle sõna valjusti ja kirjuta puuduv täht.', lesson.gaps, lesson.gapsBank || '', 'half', 'g_notice') : null;
-  const plan1 = teacherPlan(`${id}_d_plan`, plan.part1);
-  const plan2 = teacherPlan(`${id}_p_plan`, plan.part2, { part: 2, before: `**Перед 2-й частью — söögipaus** (10–15 мин): ${plan.snack}` });
   const phrases = B.text(`${id}_d_say`, 'Räägime nii', lesson.phrases.join('\n\n'));
   const readcard = reads && lesson.read?.length ? block(`${id}_d_read`, 'readcard', 'cream', 'g_read', { title: 'Loe valjusti.', instruction: 'Loe rida haaval. Näita sõrmega, mida loed.', lines: lesson.read.join('\n') }) : null;
   const discover = [
-    // the plan and the chant side by side: lesson 1 of the little ones fits on one page (owner 2026-11-28); without a
-    // comic the lesson's phrases stand under the chant
-    half(plan1),
-    half(B.text(`${id}_d_chant`, 'Laul ja luuletus', [...lesson.chant, ...(lesson.comic || readcard || wordCards ? [] : ['**Räägime nii:**', ...lesson.phrases])].join('\n\n'))),
+    // the chant opens the sheet (the teacher's plan is in the CRM, not here); without a comic the lesson's phrases
+    // stand under the chant
+    full(B.text(`${id}_d_chant`, 'Laul ja luuletus', [...lesson.chant, ...(lesson.comic || readcard || wordCards ? [] : ['**Räägime nii:**', ...lesson.phrases])].join('\n\n'))),
     // the mascot Kriksu for the little ones too (owner 2026-11-21): the teacher reads, the child answers in the last bubble
     ...(lesson.comic ? [block(`${id}_d_comic`, 'comic', 'white', 'g_read', { title: lesson.comic[0], instruction: lesson.comic[1], panels: lesson.comic[2].map((panel) => panel.join(' | ')).join('\n') })] : []),
     // 5–6 do not read (review 2026-11-28): the lesson's words are pictures with the word under them, not a word list
@@ -161,8 +155,12 @@ function youngLesson(program, lesson, index) {
   // the two small tasks side by side
   const tasks = [...(gapsIn === 'practice' ? [gapsBlock] : []), task, ...(second ? [second] : [])];
   const taskRow = tasks.length === 1 ? [full(tasks[0])] : tasks.map(half);
+  // part 2 opens at the snack table (where the teacher's plan stood before 2026-11-29): the snack phrases of the lesson
+  // in Estonian, as on the club's sheet — the teacher points, the children say them at the table
+  const snackPhrases = [...plan.snack.matchAll(/«([^»]+)»/g)].map((m) => m[1]);
   const practice = [
-    plan2,
+    // `snackMm`: a taller card where page 1 would stay under 75 % (the next block does not fit there)
+    { ...B.phrasebank(`${id}_p_snack`, [['Söögipaus: enne sööki', ['Peseme käed!', 'Head isu!']], ['Laua taga ütleme', snackPhrases.filter((x) => x !== 'Head isu!')]]), ...(lesson.snackMm ? { minHeightMm: lesson.snackMm } : {}) },
     ...(lesson.board ? [block(`${id}_p_board`, 'boardgame', 'white', 'g_vocab', { title: lesson.board[0], instruction: 'Mängime koos: viska täringut, liigu edasi. Õpetaja loeb ruudu ette — sina ütled või teed.', squares: lesson.board[1].join('\n'), rules: '' })] : []),
     ...(introIn === 'practice' ? [counting(`${id}_d_count`, lesson.intro, 'Mitu on? Loeme koos ja näitame sõrmedega.')] : []),
     // the picture matching repeats part 1's words after the snack
@@ -258,7 +256,7 @@ function schoolLesson(program, lesson, index) {
 export const CLUB_PHASES = {
   discover: { label: '1. osa · 45 min', slot: 1, subtitle: 'Tunni 1. osa: sõnad, fraasid, paaristöö ja dialoog.' },
   practice: { label: '2. osa · 45 min', slot: 2, subtitle: 'Tunni 2. osa: söögipaus, „Leia keegi”, mäng, rollid ja minut rääkimist.' },
-  transfer: { label: '3. Kaardid · prindi enne tundi', slot: 3, subtitle: 'Õpetajale: prindi ja lõika enne tundi — kaardid tundideks 1 ja 2.' },
+  transfer: { label: '3. Kaardid · prindi enne tundi', slot: 3, subtitle: 'Kaardid tundideks 1 ja 2: prindi ja lõika enne tundi.' },
 };
 const CLUB_GOALS = {
   g_vocab: 'Laps teab ja ütleb tunni sõnu.',
@@ -289,7 +287,6 @@ function clubLesson(program, lesson, index) {
   const [roleTitle, situation, [roleA, phrasesA], [roleB, phrasesB]] = lesson.roles;
   const [extraTitle, extraInstruction, extraCards] = lesson.extra;
   const [pairTitle, pairSituation, [pairA, pairPhrasesA], [pairB, pairPhrasesB]] = lesson.pair;
-  const plan = clubParts(program, lesson, index);
   // the cards to cut (sheet 3, for the teacher): nothing for the children to fill in. The small cards first, then
   // the picture cards with the pair cards, the role cards last — the pages fill up (owner 2026-11-28: no half-empty pages)
   const questions = cards(`${id}_d_questions`, 'Küsimuste kaardid', 'Võta kaart, loe küsimus ette ja küsi sõbralt. Sõber vastab terve lausega ja küsib järgmise.', lesson.questions.map((q, i) => [`Küsimus ${i + 1}`, [q]]), 2, 'g_read');
@@ -303,13 +300,9 @@ function clubLesson(program, lesson, index) {
   const extra = cards(`${id}_d_extra`, extraTitle, extraInstruction, extraCards.map(([name, facts]) => [name, facts]), extraColumns(extraCards));
   const byKey = { questions: [questions], words: [wordCards], more, hard: [hard], pair: [pairCards], roles: [roleCards], extra: [extra] };
   const transfer = (lesson.cardOrder || CARD_ORDER).flatMap((key) => byKey[key]);
-  const plan1 = teacherPlan(`${id}_p_plan`, plan.part1, { after: EXTRA_SHORT[0] });
-  const plan2 = teacherPlan(`${id}_t_plan`, plan.part2, { part: 2, after: EXTRA_SHORT[1], before: `**Перед 2-й частью — söögipaus** (10–15 мин): ${plan.snack}` });
-  // no opener on the lesson sheets (owner 2026-11-28: no empty half pages) — the plan opens the sheet
-  // the plan and the words side by side
+  // no opener on the lesson sheets (owner 2026-11-28: no empty half pages) — the words open the sheet in two columns
   const discover = [
-    half(plan1),
-    half(B.vocab(`${id}_p_words`, 'Tunni sõnad · слова урока', lesson.words.map(([word, ru]) => `${word} — ${ru.replace(/\s*,\s*/g, ' / ')}`).join('\n'), '1')),
+    B.vocab(`${id}_p_words`, 'Tunni sõnad · слова урока', lesson.words.map(([word, ru]) => `${word} — ${ru.replace(/\s*,\s*/g, ' / ')}`).join('\n'), '2'),
     // the phrases and the sentence frames (sest / aga / siis) in one frame
     B.notice(`${id}_p_focus`, `Räägime nii: ${lesson.focus}`, [...lesson.phrases.map(([q, a]) => `**${q}** — ${a}`), ...(lesson.past ? [`**Minevik (eile, vaheajal):** ${lesson.past}`] : []), `**Lauseehitaja:** ${lesson.frames.join(' · ')}`], 'full', 'g_notice'),
     B.table(`${id}_p_pair`, `Paaristöö: ${pairTitle}`, lesson.pairSheet || 'Võta lehelt 3 kaart A või B. Ära näita kaarti! Küsi paariliselt ja kirjuta vastused. Siis vahetage: nüüd küsib tema.', 'Minu küsimus, Paarilise vastus', ['1. | ', '2. | ', '3. | ', '4. | '], 'g_use'),
@@ -325,9 +318,9 @@ function clubLesson(program, lesson, index) {
   ];
   const note = parentsNote(`${id}_t_parents`, { ...lesson, words: lesson.words.map(([w]) => w), phrases: lesson.phrases.slice(0, 2).map(([q, a]) => `${q} — ${a}`) });
   const practice = [
-    plan2,
     B.phrasebank(`${id}_t_snack`, [['Söögipaus (10–15 min): laua taga', CLUB_SNACK.slice(0, 3)], ['Küsi ja paku', [...CLUB_SNACK.slice(3), ...lesson.snack]]]),
-    B.table(`${id}_t_find`, lesson.findTitle || 'Leia keegi, kes …', `Käi klassis ringi ja küsi: „${/kellel/.test(lesson.findTitle || '') ? 'Kas sul on …' : 'Kas sa …'}?” Kui sõber ütleb „Jah!”, kirjuta tema nimi. Küsi igalt sõbralt ainult üks küsimus.`, `${/kellel/.test(lesson.findTitle || '') ? 'Kellel …?' : 'Kes …?'}, Nimi`, lesson.find.map((f) => `… ${f} | `), 'g_use'),
+    // the table takes the room the teacher's plan had (owner 2026-11-29): taller rows to write a friend's name, page 1 over 75 %
+    { ...B.table(`${id}_t_find`, lesson.findTitle || 'Leia keegi, kes …', `Käi klassis ringi ja küsi: „${/kellel/.test(lesson.findTitle || '') ? 'Kas sul on …' : 'Kas sa …'}?” Kui sõber ütleb „Jah!”, kirjuta tema nimi. Küsi igalt sõbralt ainult üks küsimus.`, `${/kellel/.test(lesson.findTitle || '') ? 'Kellel …?' : 'Kes …?'}, Nimi`, lesson.find.map((f) => `… ${f} | `), 'g_use'), minHeightMm: lesson.findMm || 142 },
     ...(lesson.board
       ? [block(`${id}_t_board`, 'boardgame', 'white', 'g_use', { title: lesson.board[0], instruction: 'Mängige 2–4 kaupa: viska täringut, liigu edasi ja täida ruudu ülesanne eesti keeles — terve lausega. Kui ei oska, jää paigale. Kes jõuab esimesena FINIŠisse, võidab.', squares: lesson.board[1].join('\n'), rules: '' })]
       : []),

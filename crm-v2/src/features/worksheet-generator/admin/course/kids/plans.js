@@ -1,6 +1,6 @@
-// The teacher's plan of a Sunday lesson, once for both places (review of PR 1391: the plan in the CRM and the plan
-// printed on the sheets differed): sheets.js prints the short form on top of „1. osa” and „2. osa”, and
-// curriculum/kidsCurriculum.js writes the long form into the lesson's description. One Sunday = one lesson of one
+// The teacher's plan of a Sunday lesson: curriculum/kidsCurriculum.js writes it into the lesson's description in the
+// CRM (staff only). It is NOT printed on the sheets (owner 2026-11-29: „то, что написано Õpetajale, не должно быть на
+// листах учеников”); sheets.js uses `shape` to build the blocks in the same order as the steps. One Sunday = one lesson of one
 // topic: part 1 (45 min), a snack, part 2 (45 min) (owner 2026-11-28).
 // A step: { name, min, how — the short hint on the sheet, detail — the full text for the CRM, flex — takes what is
 // left of the 45 minutes }. The steps follow the sheet from top to bottom.
@@ -229,8 +229,6 @@ export function clubParts(program, lesson, index) {
 
 // what is done only when there is time left (or goes home): one line under a part's plan
 export const extraLine = (items) => `Если останется время (или домой): ${items.join('; ')}.`;
-// the short form printed on the sheets
-export const EXTRA_SHORT = ['**Если останется время (или домой):** стр. 2 — диалог и письменное задание / комикс.', '**Если останется время:** запасные игры «Seleta sõna», «Kuum tool» — описание в плане урока в CRM.'];
 
 // the long form for the CRM: numbered steps with minutes
 export const planLines = (steps) => steps.map((step, i) => `${i + 1}. ${step.name} (${step.min} мин): ${step.detail || step.how}`);
