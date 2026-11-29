@@ -59,6 +59,7 @@ the English teacher fills them on `agent/a2-translations`.
 |---|---|---|---|
 | `vocab` with „sõna — перевод” lines | unchanged (same object) | translation from the dictionary, missing → Russian | the words only |
 | `translation` with Russian sources | unchanged | sentences from the dictionary, missing → Russian row; „vene keelest / vene lause” in the instruction → „ukraina / inglise …” only when every row is translated | the block is off the sheet |
+| a Russian-only explanation (`ruOnlyExplanations.json`) | unchanged | the line / the column off the sheet | the line / the column off the sheet |
 | everything else | unchanged | unchanged | unchanged |
 
 Missing translations: `translationGaps(doc, language)` lists them; `sheetForLanguage` writes them to the browser console
@@ -84,10 +85,33 @@ only when a sheet is made in uk / en (`loadTranslationDictionary`, a separate ch
 - Student cabinet → „Kõik muu” → „Seaded” (`StudentTranslationLanguage`): the languages in their own names (Русский,
   Українська, English, Ilma tõlketa), the hint in the chosen language; the admin's cabinet preview is read only.
 
+## Explanations only for Russian speakers
+
+Owner decision 2026-11-29: the A2 explanations written for Russian speakers are **shown only when the translation
+language is `ru`**; for `uk`, `en` and `none` they are off the sheet — not translated, no separate explanations.
+
+- What: the L1-contrast lines „Vene keeles „…” — eesti keeles …” (16, rule boxes `0NN_d_notice` of lessons a2-021…039,
+  modules 5–8) and the „По-русски” explanations (6: the notes `l05_d_rule`, `kt01_d_r1`…`r4` and the column „По-русски”
+  of the table `kt01_d_t5`).
+- Marked by data, not by guessing the text: `crm-v2/src/features/curriculum/ruOnlyExplanations.json` — block id →
+  `lines` (the exact notice lines) or `columns` (the table headers). Block ids do not change. A line edited by hand
+  since no longer matches and stays on the sheet.
+- Applied by the same `withTranslationLanguage` / `sheetForLanguage` as the word translations, so assigning (each
+  student's copy) and printing from Õppevara (the window „Prindi”) behave the same. Such a sheet counts as translatable
+  (`hasTranslatableContent`): the print window asks the language even without a word frame. A failed dictionary
+  download still hides them (`withoutRuOnlyExplanations`).
+- Only the marked line goes; the rest of the rule box stays with its title. A box of nothing but such lines goes whole
+  (no empty box, no orphan title). A table loses only the marked column: the other columns, rows and gaps stay; the
+  answer keys are read from the new table, so they match. A column holding a gap `[…]`, or a table whose rows do not
+  match its headers, is never cut.
+- Assignments already made (and started sheets) are stored copies and do not change.
+- Test `curriculum/ruOnlyExplanations.test.js`: every mark is on a shown A2 block; a new „Vene keeles „” / „По-русски”
+  line on an A2 sheet without a mark fails the test (add it to the JSON).
+- B1 / B2 have such lines too (b1 modules 14–16, b2 modules 12–14); they are not marked — the translation language is
+  an A2 setting so far.
+
 ## Not covered (next steps)
 
-- Grammar explanations with Russian („По-русски: …” notices, the „По-русски” column of `kontrolltoo.js` tables,
-  „Vene keeles „…” — eesti keeles …” L1-contrast lines): not word translations; they stay Russian. A content decision.
 - Harjuta and the vocabulary cards use `translationRu` / `preferredLanguage` (unchanged).
 - Russian in a translation task's title (`Tõlgi: где что стоит?`, hidden blocks only) is not translated.
 - Pictures for „ilma tõlketa”: word frames have no pictures; the picture strips (`wordstrip`) already show them.

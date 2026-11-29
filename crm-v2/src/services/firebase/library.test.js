@@ -199,6 +199,23 @@ describe('libraryService', () => {
     expect(firestore.getDoc).toHaveBeenCalledTimes(1);
   });
 
+  it('the explanations for Russian speakers: only on the Russian sheet; the published sheet keeps them', async () => {
+    const worksheetDoc = { schema: 'keelesepp.worksheet/2', meta: { title: 'Linnas' }, blocks: [
+      { id: '021_d_notice', type: 'notice', data: { title: 'Märka', lines: 'lähen poodi leiba ostma\nVene keeles „иду купить” — eesti keeles lähen ostma (-ma, mitte -da).' } },
+    ] };
+    const item = { kind: 'curriculum', type: 'worksheet', sourceId: 'a2-021', title: 'Linnas', source: { worksheetDoc } };
+    await libraryService.assign({ item, students: ['ru', 'uk', 'en', 'none'].map((language) => ({ id: `ro-${language}`, name: language, enrollments: [], translationLanguage: language })),
+      user: { uid: 'teacher-1', displayName: 'Õpetaja', roles: ['teacher'] } });
+    const written = Object.fromEntries(firestore.batch.set.mock.calls.filter(([ref]) => ref === 'worksheetAssignments-new-document').map(([, data]) => [data.studentId, data]));
+    expect(written['ro-ru'].worksheetDoc).toBe(worksheetDoc);
+    ['uk', 'en', 'none'].forEach((language) => {
+      expect(written[`ro-${language}`].translationLanguage).toBe(language);
+      expect(written[`ro-${language}`].worksheetDoc.blocks[0]).toMatchObject({ id: '021_d_notice', data: { title: 'Märka', lines: 'lähen poodi leiba ostma' } });
+    });
+    // the published sheet itself keeps the line
+    expect(worksheetDoc.blocks[0].data.lines).toContain('Vene keeles');
+  });
+
   it('a sheet without word translations is assigned as before (no language read, no field)', async () => {
     const worksheetDoc = { schema: 'keelesepp.worksheet/2', meta: { title: 'B1' }, blocks: [{ id: 'v1', type: 'vocab', data: { words: 'kodu, töö' } }] };
     const item = { kind: 'curriculum', type: 'worksheet', sourceId: 'b1-001', title: 'B1', source: { worksheetDoc } };

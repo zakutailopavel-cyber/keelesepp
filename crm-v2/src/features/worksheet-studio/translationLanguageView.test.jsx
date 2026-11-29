@@ -44,6 +44,33 @@ describe('print window (Õppevara)', () => {
   });
 });
 
+describe('print window: the explanations for Russian speakers (ruOnlyExplanations.json)', () => {
+  const kt = {
+    meta: { title: 'Kontrolltöö' },
+    blocks: [
+      { id: 'kt01_d_r2', type: 'notice', data: { title: 'Täisminevik', lines: 'ma olen käinud\nПо-русски: täisminevik — «у меня есть такой опыт», «уже / ещё не». Kas sa oled … käinud? = Ты когда-нибудь был …?' } },
+      { id: 'kt01_d_t5', type: 'table', data: { headers: 'Küsisõna, По-русски, Näide', rows: 'kes? | кто? | Kes [käis] Teletornis?' } },
+    ],
+  };
+  it('a sheet with them asks the language; vene prints them, ukraina / inglise / ilma tõlketa print without them', async () => {
+    const print = vi.fn();
+    const { result } = renderHook(() => usePrintLanguage(kt));
+    act(() => result.current.start(print));
+    expect(result.current.asking).toBe(true);
+    await act(() => result.current.choose('ru', print));
+    expect(result.current.shown('print')).toBe(kt);
+    for (const language of ['uk', 'en', 'none']) {
+      await act(() => result.current.choose(language, print));
+      const [notice, table] = result.current.shown('print').blocks;
+      expect(notice.data.lines).toBe('ma olen käinud');
+      expect(table.data.headers).toBe('Küsisõna, Näide');
+      expect(table.data.rows).toBe('kes? | Kes [käis] Teletornis?');
+    }
+    expect(print).toHaveBeenCalledTimes(4);
+    expect(result.current.shown('edit')).toBe(kt);
+  });
+});
+
 describe('„Õpi ise”: the learner\'s language when the sheet is shown', () => {
   it('only a self-study sheet with translations, not yet in a language', () => {
     expect(needsShownLanguage({ source: 'self_study' }, doc)).toBe(true);
