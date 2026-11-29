@@ -5,12 +5,14 @@
 // a module is its project / review meeting. Content per module in kids/club/module1…5.js. The children talk most of the time: cards, questions, role play,
 // „Leia keegi, kes …”, games and a one-minute talk; reading and writing only support the talk.
 // kids/sheets.js clubLesson turns every meeting into three sheets:
-//   1 Kaardid       — word cards with pictures, question cards, role cards (and extra cards): print and cut;
-//   2 Tund 1        — the words with Russian, the phrases (ask / answer), a model dialogue, matching, gaps,
-//                     „Leia keegi, kes …”;
-//   3 Tund 2        — the snack phrases, word order, a crossword, a plan and the one-minute talk, „Ma oskan”, the
-//                     parents' note (Russian).
-// The teacher's plan minute by minute (Russian) is in curriculum/kidsCurriculum.js (clubPlan).
+//   1. osa · 45 min — the plan next to the words with Russian, the phrases and sentence frames, the pair-work
+//                     table; page 2: the dialogue and the Kriksu comic, or (no comic) gaps and word order;
+//   2. osa · 45 min — the plan, the snack phrases, „Leia keegi, kes …”, (board game,) the plan of the one-minute
+//                     talk, „Ma oskan”, the parents' note (Russian) and — without a board game — the home crossword;
+//   3. Kaardid      — question cards, harder words, extra cards, word cards with pictures, pair and role cards:
+//                     print and cut before the meeting (`cardOrder` — a lesson's own order that fills the pages).
+// The teacher's plan minute by minute (Russian): the steps are in plans.js (clubParts) — printed on the sheets and
+// written into the CRM lesson by curriculum/kidsCurriculum.js (clubPlan).
 //
 // Fields: words [[word, Russian, picture]] — picture 'dog' = public/kids-art/dog.svg, 'a2:sober' =
 // public/textbook-art/words/a2/sober.webp; phrases [[question, answer]] (the model answers); questions — 8 question

@@ -20,3 +20,19 @@ export function dailyReminderIcs({ time = '19:00', url = '', today = localDate()
     'END:VEVENT', 'END:VCALENDAR', '',
   ].join('\r\n');
 }
+
+// the browser's memory of the chosen time, and the download itself — shared by „Seaded” (DailyReminder.jsx) and the end
+// of the day in „Harjuta” (owner 2026-11-28)
+export const REMINDER_STORE = 'keelesepp.dailyReminder';
+export const REMINDER_FILE = 'keelesepp-paeva-5-minutit.ics';
+export function savedReminderTime() { try { return globalThis.localStorage?.getItem(REMINDER_STORE) || ''; } catch { return ''; } }
+export function rememberReminderTime(time) { try { globalThis.localStorage?.setItem(REMINDER_STORE, time); } catch { /* private mode */ } }
+export function downloadIcs(name, text) {
+  const blob = new globalThis.Blob([text], { type: 'text/calendar;charset=utf-8' });
+  const href = globalThis.URL.createObjectURL(blob);
+  const link = Object.assign(globalThis.document.createElement('a'), { href, download: name });
+  globalThis.document.body.append(link);
+  link.click();
+  link.remove();
+  globalThis.setTimeout(() => globalThis.URL.revokeObjectURL(href), 1000);
+}

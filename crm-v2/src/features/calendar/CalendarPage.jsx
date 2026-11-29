@@ -1,10 +1,11 @@
 import { askConfirm } from '../../components/ui/ConfirmHost.jsx';
-import { CalendarCheck, CalendarClock, CalendarRange, ChevronLeft, ChevronRight, DoorOpen, Plus, Search, StickyNote, Undo2, UserRoundX, UsersRound, X, XCircle } from 'lucide-react';
+import { CalendarCheck, CalendarClock, CalendarRange, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, DoorOpen, Plus, Search, StickyNote, Undo2, UserRoundX, UsersRound, X, XCircle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext.jsx';
-import { Badge, Button, EmptyState, ErrorState, Input, LoadingState, Modal } from '../../components/ui/index.js';
+import { Badge, Button, EmptyState, ErrorState, Input, Modal, PageSkeleton } from '../../components/ui/index.js';
 import { useAsyncData } from '../../hooks/useAsyncData.js';
+import { useLaterReload } from '../../hooks/useLaterReload.js';
 import { isSameTeacher } from '../../utils/teachers.js';
 import { financeApi } from '../../services/firebase/financeApi.js';
 import { classroomsService } from '../../services/firebase/classrooms.js';
@@ -31,8 +32,9 @@ import { canQuickCompleteLesson, isPastLesson, tallinnClock } from './quickAtten
 import { scheduleOverlaps } from '../../services/firebase/schedule.js';
 import { ROLES } from '../../utils/roles.js';
 import { LESSON_MARKS, LESSON_STATE_LABELS, datesForView, filterCalendarEvents, withoutArchivedFuture, groupCalendarEvents, lessonState, occurrencesForDates, withCurrentStudentNames, withLessonSubjects, resolveOccurrenceRecord, shiftDate, startOfWeek, toIsoDate } from './calendarView.js';
-import { calendarTones, canMove, cleanPersonalColors, planDelete, planMove, planSubstitute, teacherTone, toClock, toMinutes } from './calendarGrid.js';
+import { calendarTones, canMove, cleanPersonalColors, excludeDateOps, planDelete, planMove, planSubstitute, teacherTone, toClock, toMinutes } from './calendarGrid.js';
 import CalendarColors from './CalendarColors.jsx';
+import { withMarkedLesson } from './markInPlace.js';
 import { buildTopicCatalog, suggestTopic, topicFields, topicLine } from './lessonTopic.js';
 import TimeGrid, { LessonKindsLegend } from './TimeGrid.jsx';
 import { unplannedStudents } from './unplannedStudents.js';
@@ -147,6 +149,9 @@ function RunOnce({ run }) {
   return null;
 }
 
+const readFlag = (key) => { try { return globalThis.localStorage?.getItem(key) === '1'; } catch { return false; } };
+const writeFlag = (key, on) => { try { globalThis.localStorage?.setItem(key, on ? '1' : '0'); } catch { /* private window: not remembered */ } };
+
 export default function CalendarPage({ markingRepository = unmarkedLessonsService, scheduleRepository = scheduleService, studentRepository = studentsService, groupRepository = groupsService, lessonRepository = lessonsService, libraryRepository = libraryService, googleCalendarRepository, teacherRepository = teachersService, liveRepository = liveLessonInvitationsService, guestRepository = liveGuestService, availabilityRepository = teacherAvailabilityService, changeRequests = lessonChangeRequestsService, takeHandoff = takeLessonHandoff, noteRepository = lessonNotesService, roomRepository = classroomsService, financeRepository = financeApi, studentTimesRepository = studentAvailabilityService, leadsRepository = websiteLeadsService }) {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
@@ -179,6 +184,12 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
   const [panelError, setPanelError] = useState('');
   const [panelSaving, setPanelSaving] = useState(false);
   const [attendanceSaving, setAttendanceSaving] = useState('');
+  // the calendar's header in one row (owner 2026-11-28): the rarer tools sit behind „Veel”, the colour key behind
+  // „Selgitus” — both remembered on this device
+  const [moreTools, setMoreTools] = useState(() => readFlag('cal2.moreTools'));
+  const [legendOpen, setLegendOpen] = useState(() => readFlag('cal2.legend'));
+  const toggleMoreTools = () => setMoreTools((value) => { writeFlag('cal2.moreTools', !value); return !value; });
+  const toggleLegend = () => setLegendOpen((value) => { writeFlag('cal2.legend', !value); return !value; });
   const [moveAsk, setMoveAsk] = useState(null);
   const [deleteAsk, setDeleteAsk] = useState(null);
   const [undo, setUndo] = useState(null);
@@ -221,10 +232,11 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     groupRepository.list(teacherOnly ? { teacherUid: user.uid, teacherName: user.displayName, includeFormer: true } : {}),
     lessonRepository.listForCalendar(teacherOnly ? { teacherUid: user.uid } : {}),
     studentRepository.list({ status: 'archived', pageSize: 500, exhaustive: true, ...(teacherOnly ? { scopeTeacherUid: user.uid } : {}) }).then((result) => result.items || []).catch(() => []),
-  ]), [groupRepository, lessonRepository, scheduleRepository, studentRepository, teacherOnly, user.displayName, user.uid]);
+  ]), [groupRepository, lessonRepository, scheduleRepository, studentRepository, teacherOnly, user.displayName, user.uid], { cacheKey: `calendar:${user.uid}:${teacherOnly ? 'own' : 'all'}` });
   // a lesson marked or fixed in the side drawer over the calendar (a student's card → „Tunnid”): the calendar reads its
   // journal again in place — it stays on screen (see below), the week, filters and scroll are kept
   useEntityChanged('lesson', () => { state.reload(); });
+  const reloadLater = useLaterReload(state.reload);
   // the students' „Sobivad ajad” (studentAvailability): an administrator reads all, a teacher their own students' cards
   const scopedStudentIds = teacherOnly && state.data ? state.data[1].items.map((student) => student.id).join(',') : '';
   const studentTimesState = useAsyncData(async () => {
@@ -280,7 +292,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
   // the whole page turned into „Laen kalendrit…” after every „Kohal” click, so the click looked lost)
   if (!state.data) {
     if (state.error) return <ErrorState message={state.error.message} onRetry={state.reload} />;
-    return <LoadingState label="Laen kalendrit…" />;
+    return <PageSkeleton label="Laen kalendrit…" kpis={0} />;
   }
   const [scheduleEvents, students, groups, lessonRecords] = state.data;
   const studentMap = new Map(students.items.map((student) => [student.id, student]));
@@ -601,7 +613,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
       return created;
     }
     for (const op of ops) {
-      if (op.op === 'patch') await scheduleRepository.patch(op.id, op.fields);
+      if (op.op === 'patch') await (op.delta ? scheduleRepository.patch(op.id, op.fields, op.delta) : scheduleRepository.patch(op.id, op.fields));
       else if (op.op === 'create') created[op.key] = (await scheduleRepository.create(op.data)).id;
       else if (op.op === 'remove' && created[op.key]) await scheduleRepository.remove(created[op.key]);
       else if (op.op === 'delete') await scheduleRepository.remove(op.id);
@@ -684,6 +696,14 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     await state.reload();
   };
 
+  // a mark shows at once from the record just written (calendar/markInPlace.js); the full reload is not waited for
+  // and runs once, a moment after the last mark of a row — a load already on its way is older than the mark and is
+  // dropped. A mark without a record to show is reloaded straight away.
+  const showMark = (record, item) => {
+    if (!record?.id) { state.reload(); return; }
+    state.mutate((data) => withMarkedLesson(data, record, item), { dropPending: true });
+    reloadLater();
+  };
   // ── lesson panel actions ─────────────────────────────────────
   const markDone = async (details) => {
     if (!panelItem) return;
@@ -691,9 +711,11 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     try {
       // the same path as the side drawer's lesson panel (lessonActions.js): the mark, „kooli kulul” (Oleksiy
       // 2026-10-19), the homework
-      await markOccurrence({ lessonRepository, financeRepository, libraryRepository }, panelItem, user, details, studentMap.get(panelItem.studentId));
+      const item = panelItem;
+      const record = await markOccurrence({ lessonRepository, financeRepository, libraryRepository }, item, user, details, studentMap.get(item.studentId));
       setPanelKey('');
-      await state.reload();
+      // like the quick mark: shown at once from the saved record, the reload is not waited for
+      showMark(record, item);
       return true;
     } catch (error) {
       if (error.marked) await state.reload();
@@ -715,8 +737,8 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     setQuickCompleting(item.occurrenceId); setActionError('');
     try {
       const suggestion = catalog ? suggestTopic(catalog, { studentLevel: studentMap.get(item.studentId)?.level || '', history: historyOf(item.studentId), plan: studentMap.get(item.studentId)?.studyPlan }) : null;
-      await lessonRepository.completeFromSchedule(item, user, topicFields(suggestion));
-      await state.reload();
+      const record = await lessonRepository.completeFromSchedule(item, user, topicFields(suggestion));
+      showMark(record, item);
     } catch (error) { setActionError(error.message || 'Tunni arvestamine ebaõnnestus.'); } finally { setQuickCompleting(''); }
   };
   // the phone agenda's inline „Toimus ✓” / „Puudus ▾”: the same path as quickDone (completeFromSchedule with the
@@ -738,7 +760,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
         const unmark = async () => { await lessonRepository.removeMark(record, user, { scheduleRecurring: Boolean(item.recurring) }); await state.reload(); };
         setMarkUndo(toimusUndo({ item, label, unmark, cash, paidCents, offerCash: cashable }));
       }
-      await state.reload();
+      showMark(record, item);
     } catch (error) { setActionError(fixMarkError(error)); } finally { setInlineBusy(''); }
   };
   const substituteOccurrence = async (teacher) => {
@@ -761,9 +783,9 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     setPanelSaving(true); setPanelError('');
     try {
       if (item.recurring) {
-        const excluded = item.excludedDates || [];
-        await scheduleRepository.patch(item.id, { excludedDates: [...new Set([...excluded, item.occurrenceDate])] });
-        setUndo({ label: `${item.studentName} tühistatud ${item.occurrenceDate}`, plan: { undo: [{ op: 'patch', id: item.id, fields: { excludedDates: excluded } }] }, created: {}, item });
+        const exclude = excludeDateOps(item, item.occurrenceDate);
+        await scheduleRepository.patch(item.id, exclude.apply.fields, exclude.apply.delta);
+        setUndo({ label: `${item.studentName} tühistatud ${item.occurrenceDate}`, plan: { undo: [exclude.undo] }, created: {}, item });
       } else {
         await scheduleRepository.cancel(item.id, item);
         setUndo({ label: `${item.studentName} tühistatud ${item.occurrenceDate}`, plan: { undo: [{ op: 'patch', id: item.id, fields: { status: item.status || 'Planeeritud' } }] }, created: {}, item });
@@ -865,6 +887,25 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     } catch (error) { setPanelError(error.message || 'Kohalolu märkimine ebaõnnestus.'); } finally { setAttendanceSaving(''); }
   };
 
+  // „Kõik olid kohal” (owner 2026-11-28): every member without a mark gets „Kohal”, one after another (the marks of
+  // one lesson live in one group document); marks already made stay; one reload at the end
+  const markAllPresent = async () => {
+    if (!panelGroup || !panelItem?.occurrenceDate || attendanceSaving) return;
+    const item = panelItem;
+    const open = panelMembers.filter((student) => !item.attendance?.[`${student.id}_${item.occurrenceDate}`]?.status);
+    if (!open.length) return;
+    setAttendanceSaving('all'); setPanelError('');
+    let saved = 0;
+    try {
+      for (const student of open) {
+        await groupRepository.setAttendance(panelGroup, item.groupLessonId, item.occurrenceDate, student.id, 'coming', user, student.name || '');
+        saved += 1;
+      }
+    } catch (error) {
+      setPanelError(`${saved} / ${open.length} märgitud. ${error.message || 'Kohalolu märkimine ebaõnnestus.'}`);
+    } finally { await state.reload(); setAttendanceSaving(''); }
+  };
+
   // ── columns ──────────────────────────────────────────────────
   const dayColumns = (() => {
     const daily = occurrences.filter((item) => item.occurrenceDate === anchor);
@@ -907,6 +948,9 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     </section>
   ))}</div> : <EmptyState title={hasActiveFilters ? 'Filtritele vastavaid tunde ei leitud' : 'Valitud perioodil tunde ei ole'} action={hasActiveFilters ? <Button variant="secondary" onClick={() => setFilters(emptyFilters())}>Tühjenda filtrid</Button> : null} />);
 
+  // a tool that is switched on stays visible even when „Veel” is closed
+  const moreActive = plannerOpen || fitOpen || Boolean(paint) || Boolean(weekEditor && paintTeacher);
+  const moreShown = moreTools || moreActive;
   return <div className="page-content cal2">
     <div className="cal2-bar">
       <div className="cal2-nav">
@@ -919,18 +963,23 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
       <div className="cal2-tools">
         <label className="cal2-search"><Search size={16} /><input aria-label="Otsi kalendrist" placeholder="Otsi õpilast või õpetajat" value={filters.search} onChange={(event) => setFilters({ ...filters, search: event.target.value })} /></label>
         {teacherOnly ? null : <select className="cal2-select" aria-label="Filtreeri õpetaja järgi" value={filters.teacher} onChange={(event) => setFilters({ ...filters, teacher: event.target.value })}><option value="">Kõik õpetajad</option>{teachers.map((teacher) => <option value={teacher.id} key={teacher.id}>{teacher.name}</option>)}</select>}
+        {(teacherOnly || isAdmin) && unmarkedCount && !narrow ? <Link className="button button--secondary cal2-unmarked-link" to="/calendar/markimata"><CalendarCheck size={17} /> Märkimata tunnid <b className="nav-count" aria-label={`${unmarkedCount} märkimata`}>{unmarkedCount}</b></Link> : null}
+        {teacherOnly || isAdmin ? <Button variant="secondary" className={`cal2-more-toggle${moreActive ? ' is-active' : ''}`} aria-expanded={moreShown} aria-controls="cal2-more-tools" onClick={toggleMoreTools}>Veel <ChevronDown size={15} className={moreShown ? 'is-up' : ''} /></Button> : null}
+        <Button variant="secondary" className="cal2-legend-toggle" aria-expanded={legendOpen} aria-controls="cal2-legend" onClick={toggleLegend}><CircleHelp size={16} /> Selgitus</Button>
+        <CalendarGoogleChip user={user} onSynced={state.reload} {...(googleCalendarRepository ? { repository: googleCalendarRepository } : {})} />
+        <Button onClick={() => openCreate()}><Plus size={17} /> Lisa tund</Button>
+      </div>
+      {(teacherOnly || isAdmin) && moreShown ? <div className="cal2-tools cal2-tools--more" id="cal2-more-tools" role="group" aria-label="Veel tööriistu">
         {teacherOnly || isAdmin ? <CalendarColors people={colorPeople} tones={tones} personal={personalColors} saving={colorsSaving} onChange={changeColors} /> : null}
         {isAdmin ? <Button variant="secondary" onClick={() => setRoomsOpen(true)}><DoorOpen size={17} /> Kabinetid{activeRooms.length ? ` (${activeRooms.length})` : ''}</Button> : null}
         {teacherOnly || isAdmin ? <Button variant={plannerOpen ? 'primary' : 'secondary'} aria-pressed={plannerOpen} onClick={() => { setPlannerOpen((value) => !value); setPanelKey(''); }}><UsersRound size={17} /> Planeerija</Button> : null}
         {teacherOnly || isAdmin ? <Button variant={fitOpen ? 'primary' : 'secondary'} aria-pressed={fitOpen} onClick={() => setFitOpen((value) => !value)}><CalendarClock size={17} /> Sobivad ajad</Button> : null}
         {teacherOnly || isAdmin ? <Button variant={paint || (weekEditor && paintTeacher) ? 'primary' : 'secondary'} aria-pressed={Boolean(weekEditor && paintTeacher)} onClick={() => { setPaint(null); if (!paintTeacher) { setActionError('Vali enne õpetaja, kelle aegu soovid märkida.'); return; } setActionError(''); setWeekEditor(true); }}><CalendarRange size={17} /> {teacherOnly ? 'Minu ajad' : 'Õpetaja ajad'}</Button> : null}
-        {(teacherOnly || isAdmin) && unmarkedCount && !narrow ? <Link className="button button--secondary cal2-unmarked-link" to="/calendar/markimata"><CalendarCheck size={17} /> Märkimata tunnid <b className="nav-count" aria-label={`${unmarkedCount} märkimata`}>{unmarkedCount}</b></Link> : null}
-        <CalendarGoogleChip user={user} onSynced={state.reload} {...(googleCalendarRepository ? { repository: googleCalendarRepository } : {})} />
-        <Button onClick={() => openCreate()}><Plus size={17} /> Lisa tund</Button>
-      </div>
+      </div> : null}
     </div>
     {narrow && (teacherOnly || isAdmin) && unmarkedCount ? <Link className="button button--primary cal2-mark-cta" to="/calendar/markimata"><CalendarCheck size={18} /> Märgi tunnid ({unmarkedCount})</Link> : null}
     <ChangeRequestsPanel requests={changeRequestList} focusId={searchParams.get('request') || ''} busy={requestBusy} onAccept={acceptChangeRequest} onDecline={declineChangeRequest} onAbsent={absentChangeRequest} />
+    {state.stale ? <p className="page-refreshing" role="status">Uuendan andmeid…</p> : null}
     <div className="calendar-filter-summary cal2-summary" aria-live="polite">
       <span><strong>{occurrences.length}</strong> tundi valitud perioodil</span>
       {filters.student ? <button type="button" className="cal2-chip" onClick={() => setFilters({ ...filters, student: '' })}>Õpilane: {studentMap.get(filters.student)?.name || filters.student} <X size={13} /></button> : null}
@@ -938,8 +987,8 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
       {unplanned.length ? <button type="button" className={`cal2-unplanned-chip ${showUnplanned ? 'is-open' : ''}`} aria-expanded={showUnplanned} onClick={() => setShowUnplanned((value) => !value)}><UserRoundX size={15} /> {unplanned.length} {unplanned.length === 1 ? 'õpilane' : 'õpilast'} ilma tulevase tunnita</button> : null}
       <span className="cal2-hint">{narrow ? '' : 'Lohista tundi, et muuta aega · tõmba alumisest servast, et muuta kestust'}</span>
       {/* what the marks in the corner of a lesson mean (owner 2026-10-29) */}
-      <span className="cal2-marks" aria-label="Märgid tunni nurgas">{Object.entries(LESSON_MARKS).map(([key, mark]) => <span key={key}><i className={`tg-mark is-${key}`} aria-hidden="true">{mark.symbol}</i>{mark.label}</span>)}</span>
-      <LessonKindsLegend />
+      {legendOpen ? <span className="cal2-legend" id="cal2-legend"><span className="cal2-marks" aria-label="Märgid tunni nurgas">{Object.entries(LESSON_MARKS).map(([key, mark]) => <span key={key}><i className={`tg-mark is-${key}`} aria-hidden="true">{mark.symbol}</i>{mark.label}</span>)}</span>
+      <LessonKindsLegend /></span> : null}
     </div>
     {heldStudent && (heldState === 'done' || !heldMarked) ? <div className="cal2-held" role="status">
       {heldState === 'done' ? <span>Tund on kalendris ja märgitud {heldAbsent ? '„Puudus (ei teatanud)”' : 'toimunuks'}{heldHandoff?.notes ? ' koos märkusega' : ''}. Kui midagi on valesti, ava tund ja paranda.</span> : <>
@@ -1108,6 +1157,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
           {panelItem.isGroup ? (
             <div className="attendance-sheet lp-attendance">
               {panelMembers.length ? null : <p className="lp-hint">Selles tunnis ei ole õpilasi.</p>}
+              {panelMembers.length > 1 && panelMembers.some((student) => !panelItem.attendance?.[`${student.id}_${panelItem.occurrenceDate}`]?.status) ? <Button className="lp-all-present" loading={attendanceSaving === 'all'} disabled={Boolean(attendanceSaving)} onClick={markAllPresent}><CheckCheck size={17} /> Kõik olid kohal</Button> : null}
               {panelMembers.map((student) => {
                 const current = panelItem.attendance?.[`${student.id}_${panelItem.occurrenceDate}`]?.status || '';
                 return <section key={student.id}><div><strong>{student.name} {student.active === false ? <Badge tone="warning">Arhiveeritud</Badge> : null}</strong><small>{student.level || 'Tase puudub'}</small></div><div><Button variant={current === 'coming' ? 'primary' : 'secondary'} aria-pressed={current === 'coming'} disabled={Boolean(attendanceSaving)} onClick={() => setAttendance(student.id, 'coming')}>Kohal</Button><Button variant={current === 'absent' ? 'danger' : 'secondary'} aria-pressed={current === 'absent'} disabled={Boolean(attendanceSaving)} onClick={() => setAttendance(student.id, 'absent')}>Puudub</Button><Button variant={current === 'warned' ? 'primary' : 'secondary'} aria-pressed={current === 'warned'} disabled={Boolean(attendanceSaving)} onClick={() => setAttendance(student.id, 'warned')}>Teatas</Button>{current ? <Button variant="secondary" disabled={Boolean(attendanceSaving)} onClick={() => setAttendance(student.id, 'clear')}>Tühista märge</Button> : null}</div></section>;

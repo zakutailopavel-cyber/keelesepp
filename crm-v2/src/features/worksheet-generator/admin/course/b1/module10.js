@@ -118,7 +118,7 @@ export const LESSONS = withShapes({
     },
     discover: [
       station(teach(tag(purpose(half(B.speaking('046_d_cold', 'Külm start: üks reis', 'Räägi 90–120 sekundit ilma abita ja ilma märkmeteta. Vead on lubatud.', [
-        'Räägi ühest reisist, mida sa oled teinud: kuhu ja millega sa sõitsid, kust sa väljusid ja kuhu jõudsid, kui kaua sõit kestis ning mis oli teel hea või halb?',
+        'Räägi ühest reisist, mida sa oled teinud: kuhu ja millega sa sõitsid, kust sa sõitu alustasid ja kuhu jõudsid, kui kaua sõit kestis ning mis oli teel hea või halb?',
       ], [90, 120])), 'Nii räägid sa reisist mooduli alguses. Kontrollis (tund 50) on sarnane ülesanne: siis näed, kui palju rohkem sa oskad.'), { task: 'S02', level: 4, fluency: true }),
       'Külm ülesanne (mooduli 10 algus, ilma toeta). Ära aita, ära paranda, ära küsi lisaküsimusi. Märgi õpilase kaardile kolm asja: 1) mitu lauset ta ütles; 2) kas laused on seotud (ja, aga, sest, kui); 3) kohavormid: kust (Tallinnast), kus (Tapal), kuhu (Tartusse). Hoia märkmed alles: tunnis 50 on paralleelne uus ülesanne ja te võrdlete.'), 1, 8),
       station(tag(half(B.vocab('046_d_vocab', 'Tunni sõnad.', ['väljuma — отправляться', 'saabuma — прибывать', 'ümber istuma — пересесть', 'perroon — перрон', 'sõiduplaan — расписание', 'ühendus — рейс', 'ära jääma — отменяться', 'asendusbuss — замена', 'pagasiruum — багажник', 'edasi-tagasi — туда-обратно'], '2')), { topic: ['väljuma', 'ümber istuma', 'perroon', 'asendusbuss', 'pagasiruum'] }), 2, 17),
@@ -159,7 +159,7 @@ export const LESSONS = withShapes({
         'Teenindaja: „Ratta saab panna bussi pagasiruumi, kui seal on ruumi.”',
         'Teenindaja: „Viimane buss väljub Pärnust tagasi kell kümme õhtul.”',
       ]), 'Enne kui sa ise sõiduinfot annad, kuuled, kuidas reisiinfo töötaja ütleb, kust ja kuhu sõidetakse. Eksamil (Harno B1 kuulamine 3b) on sama ülesanne.'), { task: 'L04', harno: 'L3b' }),
-      teach(tag(purpose(B.speaking('046_d_retell', 'Kuidas sinna saab? Küsi paarilisel.', 'Küsi paarilisel kõnede järgi. B vastab terve lausega. Siis vahetage.', [
+      teach(tag(purpose(B.speaking('046_d_retell', 'Kuidas sinna saab? Küsi paariliselt.', 'Küsi paariliselt kõnede järgi. B vastab terve lausega. Siis vahetage.', [
         'Kust ja mis kell väljub otserong? Mis kell see Tartusse jõuab?',
         'Miks Merle bussi ei olnud ja kust väljub asendusbuss?',
         'Millega sina kõige meelsamini teise linna sõidad? Miks?',
@@ -494,7 +494,7 @@ export const LESSONS = withShapes({
         'Viies lõik: „Auto on hea, kui sõidab neli inimest”.',
         'Viimane lõik: „pigem buss, kui raha on vähe”.',
       ]), 'Enne kui sa ise valid, loed, mis on iga reisiviisi pluss ja miinus.'), { task: 'R15' }),
-      teach(tag(purpose(B.speaking('047_d_retell', 'Pluss ja miinus. Küsi paarilisel.', 'Küsi paarilisel teksti järgi. B vastab terve lausega. Siis vahetage.', [
+      teach(tag(purpose(B.speaking('047_d_retell', 'Pluss ja miinus. Küsi paariliselt.', 'Küsi paariliselt teksti järgi. B vastab terve lausega. Siis vahetage.', [
         'Mis on bussi pluss ja mis on miinus?',
         'Miks valib keegi rongi, kuigi see on aeglasem?',
         'Kas lennuk on sinu arvates Riiga sõiduks hea mõte? Miks?',
@@ -769,7 +769,7 @@ export const LESSONS = withShapes({
         'Tiit: „üks talu pakkus meile ööbimiseks väikest saunamaja” — mitte hotell.',
         'Tiit: „matkarada, mida me kaardil polnud näinud”.',
       ]), 'Enne kui sa ise jutustad, kuuled, kuidas üks reisilugu räägib, mis juhtus enne ja mis pärast. Eksamil (Harno B1 kuulamine 4) on sama ülesanne.'), { task: 'L05', harno: 'L4' }),
-      teach(tag(purpose(B.speaking('048_d_retell', 'Mis oli enne juhtunud? Küsi paarilisel.', 'Küsi paarilisel raadioloo järgi. B vastab terve lausega. Siis vahetage.', [
+      teach(tag(purpose(B.speaking('048_d_retell', 'Mis oli enne juhtunud? Küsi paariliselt.', 'Küsi paariliselt raadioloo järgi. B vastab terve lausega. Siis vahetage.', [
         'Mis oli juhtunud, kui pere sadamasse jõudis?',
         'Mis selgus saarel ja miks see juhtus?',
         'Kas sinuga on reisil midagi sarnast juhtunud?',
@@ -1001,7 +1001,7 @@ export const LESSONS = withShapes({
         '',
         'Reedel soovitan sõita rongiga. Otserong väljub Tallinnast kell 17.08 ja jõuab Tartusse kell 19.10. Pilet maksab umbes 12 eurot. Ma tulen sulle jaama vastu. Ööbida saad minu juures, mul on külalistele diivan, nii et hotelli ei ole vaja.',
         '',
-        'Laupäeval läheme hommikul Eesti Rahva Muuseumi. Seal tasub vaadata näitust „Uurali kaja”, see on väga huvitav. Pärast seda jalutame Toomemäel ja sööme raekoja platsil lõunat. Õhtul võime minna jõe äärde, seal on suvel palju inimesi ja tänavamuusikuid.',
+        'Laupäeval läheme hommikul Eesti Rahva Muuseumi. Seal tasub vaadata näitust „Uurali kaja”, see on väga huvitav. Pärast seda jalutame Toomemäel ja sööme Raekoja platsil lõunat. Õhtul võime minna jõe äärde, seal on suvel palju inimesi ja tänavamuusikuid.',
         '',
         'Pühapäeval saad ise valida: kas teaduskeskus AHHAA või kohvik ja raamatupood. Kui ilm on ilus, võime ka rattad laenutada. Tagasi sõidad pühapäeva õhtul.',
         '',
@@ -1027,11 +1027,11 @@ export const LESSONS = withShapes({
         'Teine lõik: „jõuab Tartusse kell 19.10”.',
         'Teine lõik: „Ööbida saad minu juures”.',
         'Kolmas lõik: „Seal tasub vaadata näitust „Uurali kaja””.',
-        'Kolmas lõik: „Pärast seda jalutame Toomemäel ja sööme raekoja platsil lõunat.”',
+        'Kolmas lõik: „Pärast seda jalutame Toomemäel ja sööme Raekoja platsil lõunat.”',
         'Viies lõik: „Olime unustanud, et esmaspäeval on muuseumid kinni!”',
         'Kuues lõik: „sest Tartus kõnnime palju”.',
       ]), 'Enne kui sa ise kirjutad, näed, kuidas sõbrale plaani ja nõuandeid kirjutatakse.'), { task: 'R12' }),
-      teach(tag(purpose(B.speaking('049_d_retell', 'Mis plaanis on? Küsi paarilisel.', 'Küsi paarilisel kirja järgi. B vastab terve lausega. Siis vahetage.', [
+      teach(tag(purpose(B.speaking('049_d_retell', 'Mis plaanis on? Küsi paariliselt.', 'Küsi paariliselt kirja järgi. B vastab terve lausega. Siis vahetage.', [
         'Kuidas Elina Tartusse sõidab ja kus ta ööbib?',
         'Mida nad laupäeval teevad?',
         'Mis juhtus eelmisel korral ja mida Kristiina sellest õppis?',
@@ -1121,7 +1121,7 @@ export const LESSONS = withShapes({
         'Enne meie jõudmist → olid + -nud: lahkunud.',
         'Eitus: polnud + -nud: käinud.',
       ]), 'Kaheksa lauset näitavad, kas nõuande ja hoiatuse vormid on käes.'), { task: 'G02' }),
-      tag(purpose(rows(B.writing('049_p_sent', 'Kirjuta terved laused.', 'Kirjuta 8–10 lauset oma linna kohta külalisele: mida tasub vaadata, kuhu soovitad minna, mida ära unustada ja üks hoiatus (eelmisel korral olin …).', [8, 10]), 7), 'Neid lauseid kasutad hiljem oma kirjas.'), { task: 'W11' }),
+      tag(purpose(rows(B.writing('049_p_sent', 'Kirjuta terved laused.', 'Kirjuta 8–10 lauset oma linna kohta külalisele: mida tasub vaadata, kuhu soovitad minna, mida mitte unustada ja üks hoiatus (eelmisel korral olin …).', [8, 10]), 7), 'Neid lauseid kasutad hiljem oma kirjas.'), { task: 'W11' }),
       hide(B.choice('049_p_tense', 'Mis juhtus enne?', 'Loe lauseid Markuse loost ja Lena reisist. Vali vorm, mis näitab õigesti, mis juhtus enne.', [
         ['Kui buss Viljandisse jõudis, … Tartu buss juba läinud.', 'oli', 'olid', 'ole'],
         ['Eile … me Pärnust Viljandisse peaaegu kolm tundi.', 'sõitsime', 'sõitma', 'sõitnud'],
@@ -1256,7 +1256,7 @@ export const LESSONS = withShapes({
         ['Praamid saartele', 'Praam Virtsust Muhusse iga tunni järel. Autoga reisija peab koha ette broneerima, jalgsi reisija ostab pileti kohapeal. Lemmikloomad sõidavad tasuta.'],
         ['Hostel Rändaja', 'Tartu kesklinnas, bussijaamast 3 minuti kaugusel. Voodi 6-kohalises toas 18 €, kahene tuba 45 €. Köök on kõigile külalistele vabalt kasutada.'],
         ['Bussiekskursioon Lahemaale', 'Laupäeviti kell 9 Tallinna Vabaduse väljakult. Neli mõisat ja raba matkarada, tagasi kell 18. Hind 45 €, lõuna on hinnas.'],
-        ['Autorent Kiirtee', 'Väikesed ja suured autod alates 30 € päevas. Auto saab kätte lennujaamas ja ära tuua igas Eesti linnas. Juhil peab olema juhiluba vähemalt kaks aastat.'],
+        ['Autorent Kiirtee', 'Väikesed ja suured autod alates 30 € päevas. Auto saab kätte lennujaamast ja selle võib tagastada igas Eesti linnas. Juhil peab olema juhiluba vähemalt kaks aastat.'],
       ], [
         ['Turist tahab terve nädala rattaga mööda Tallinna sõita.', 'A'],
         ['Kristi tahab jätta kohvri päevaks jaama ja minna linna vaatama.', 'B'],
@@ -1272,7 +1272,7 @@ export const LESSONS = withShapes({
         'C: „Autoga reisija peab koha ette broneerima”.',
         'D: „Voodi 6-kohalises toas 18 € … Köök on kõigile külalistele vabalt kasutada.”',
         'E: „Neli mõisat ja raba matkarada … lõuna on hinnas.”',
-        'F: „Auto saab kätte lennujaamas ja ära tuua igas Eesti linnas.”',
+        'F: „Auto saab kätte lennujaamast ja selle võib tagastada igas Eesti linnas.”',
         'A: „Lastele on rattatoolid ja väikesed rattad.”',
         'C: „jalgsi reisija ostab pileti kohapeal. Lemmikloomad sõidavad tasuta.”',
       ]), { harno: 'R1', task: 'R01' }),

@@ -2,7 +2,7 @@ import { BarChart3, BookCopy, BookOpen, ChevronDown, ClipboardCheck, ClipboardLi
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext.jsx';
-import { Badge, Button, Card, EmptyState, ErrorState, Input, LoadingState, Modal, PageHeader, Select } from '../../components/ui/index.js';
+import { Badge, Button, Card, EmptyState, ErrorState, Input, LoadingState, Modal, PageHeader, PageSkeleton, Select } from '../../components/ui/index.js';
 import { askConfirm } from '../../components/ui/ConfirmHost.jsx';
 import { useAsyncData } from '../../hooks/useAsyncData.js';
 import { curriculumInstallerService } from '../../services/firebase/curriculumInstaller.js';
@@ -233,7 +233,7 @@ export default function LibraryPage({ repository = defaultRepository, studentRep
   const [limit, setLimit] = useState(PAGE);
   const [favorites, setFavorites] = useState(() => loadFavorites(user?.uid));
   const searchRef = useRef(null);
-  const state = useAsyncData(() => repository.list(), [repository]);
+  const state = useAsyncData(() => repository.list(), [repository], { cacheKey: `library:${user?.uid || ''}` });
   const a2Count = a2InstalledCount(state.data?.curriculumLessons || []);
   const a2Complete = a2Count >= A2_LESSON_COUNT;
 
@@ -317,7 +317,8 @@ export default function LibraryPage({ repository = defaultRepository, studentRep
     return new Map([...byModule].map(([key, list]) => [key, modulePhaseProgress(list)]));
   }, [results]);
 
-  if (state.loading) return <LoadingState label="Laen õppevara…" />;
+  // only the first load shows placeholders; a later reload keeps the page (and the place in the list) on screen
+  if (state.loading && !state.data) return <PageSkeleton label="Laen õppevara…" kpis={0} />;
   if (state.error) return <ErrorState message={state.error.message} onRetry={state.reload} />;
 
   const installA2Curriculum = async () => {

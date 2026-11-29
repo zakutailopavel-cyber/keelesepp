@@ -160,7 +160,7 @@ export const LESSONS = withShapes({
         'Kuues lõik: „ilma tšekita ei saa kaupa tagastada ega vahetada”.',
         'Kuues lõik: „Kasutamata kauba võib tagastada 30 päeva jooksul.”',
       ]), 'Enne kui sa ise poes ostad, loed, mis on soodushinnaga ja mis tingimustel.'), { task: 'R07' }),
-      teach(tag(purpose(B.speaking('051_d_ask', 'Mis on soodsam? Küsi paarilisel.', 'Küsi paarilisel teksti järgi. B vastab terve lausega. Siis vahetage.', [
+      teach(tag(purpose(B.speaking('051_d_ask', 'Mis on soodsam? Küsi paariliselt.', 'Küsi paariliselt teksti järgi. B vastab terve lausega. Siis vahetage.', [
         'Kui palju maksab talvejope sel nädalal? Arvutage koos.',
         'Mis on poole hinnaga ja millel soodustust ei ole?',
         'Kas sina ostad sel nädalal Kodupoest midagi? Mida ja miks?',
@@ -286,7 +286,7 @@ export const LESSONS = withShapes({
         'Olukord: sinu sõbral on homme sünnipäev ja sul on kingituse jaoks 60 eurot.\nEesmärk: küsi müüjalt hinda, soodustust, värvi või suurust ja garantiid; vali kingitus, mis mahub eelarvesse, ütle, kui palju see kokku teeb, ja maksa.\nSiis uus olukord: ostad midagi endale ja räägid ilma fraasideta.',
         'Müüja kaart on õpetajal: mida poes on ja mida ei ole. Vasta kliendile ja paku kliendikaarti.',
         ['Kui palju see maksab?', 'Kas seda on ka …-na?', 'Kas sellele on soodustust?'], []), 'Pärast ostu tead, mida sa kingid ja kui palju see kokku maksis.'), { task: 'S05', main: true, level: 4 }),
-      'Infolünk nagu Harno B1 rääkimise 2. osas. Üks-ühele, õpetaja on müüja. Varjatud info: rohelist salli ei ole enam, alles on ainult hall; kõrvaklappide soodushind kehtib ainult täna kella 18-ni (praegu on kell 17.40); kliendikaardi saab kassast tasuta, aga selleks on vaja telefoninumbrit; kingipakk on raamatu juures tasuta, teiste asjade juures 2 eurot. Takistused (ükshaaval, oota õpilase reaktsiooni): 1) „Rohelist salli kahjuks enam ei ole.” 2) „Kõrvaklappide hind kehtib ainult kahekümne minuti.” 3) „Kas teil on kliendikaart?” 4) „Kingipakk maksab kaks eurot.” Õnnestunud, kui õpilane küsib hinda, soodustust ja värvi või suurust (Kas seda on ka hallina?), arvutab kokku eelarve piires (nt kõrvaklapid 20 € + raamat 25,20 € + kruus 15 € = 60,20 €, kliendikaardiga −5 % ≈ 57,19 €) ja kordab ostu üle. Teine katse ilma fraasideta (lehel „uus olukord”): õpilane ostab midagi endale. Varjatud info: tema suurust ei ole poes, aga laos on; see tuuakse homseks. Õnnestunud, kui õpilane küsib üle, millal ja kuhu kaup tuuakse ja kas siis saab maksta.'), 4, 25, { final: 'negotiate' }),
+      'Infolünk nagu Harno B1 rääkimise 2. osas. Üks-ühele, õpetaja on müüja. Varjatud info: rohelist salli ei ole enam, alles on ainult hall; kõrvaklappide soodushind kehtib ainult täna kella 18-ni (praegu on kell 17.40); kliendikaardi saab kassast tasuta, aga selleks on vaja telefoninumbrit; kingipakk on raamatu juures tasuta, teiste asjade juures 2 eurot. Takistused (ükshaaval, oota õpilase reaktsiooni): 1) „Rohelist salli kahjuks enam ei ole.” 2) „Kõrvaklappide hind kehtib veel ainult kakskümmend minutit.” 3) „Kas teil on kliendikaart?” 4) „Kingipakk maksab kaks eurot.” Õnnestunud, kui õpilane küsib hinda, soodustust ja värvi või suurust (Kas seda on ka hallina?), arvutab kokku eelarve piires (nt kõrvaklapid 20 € + raamat 25,20 € + kruus 15 € = 60,20 €, kliendikaardiga −5 % ≈ 57,19 €) ja kordab ostu üle. Teine katse ilma fraasideta (lehel „uus olukord”): õpilane ostab midagi endale. Varjatud info: tema suurust ei ole poes, aga laos on; see tuuakse homseks. Õnnestunud, kui õpilane küsib üle, millal ja kuhu kaup tuuakse ja kas siis saab maksta.'), 4, 25, { final: 'negotiate' }),
       tag(exitCheck(why(purpose(B.gaps('051_t_exit', 'Kontrolli end: kolm lauset.', 'Kirjuta sulgudes olev sõna õiges vormis.', [
         'Rohelist salli enam ei ole, aga kas seda on ka [hallina] (hall)?',
         'Kõrvaklapid on täna kella kuueni poole [hinnaga] (hind).',
@@ -397,7 +397,7 @@ export const LESSONS = withShapes({
         'Tarmo: „Vahul viis aastat.”',
         'Tarmo: „Vahu tuleb alles kahe nädala pärast.”',
       ]), 'Enne kui sa ise nõu annad, kuuled, kuidas müüja kahte masinat võrdleb. Eksamil (Harno B1 kuulamine 3b) on sama ülesanne.'), { task: 'L04' }),
-      teach(tag(purpose(B.speaking('052_d_retell', 'Kumb on parem? Küsi paarilisel.', 'Küsi paarilisel kõne järgi. B vastab terve lausega. Siis vahetage.', [
+      teach(tag(purpose(B.speaking('052_d_retell', 'Kumb on parem? Küsi paariliselt.', 'Küsi paariliselt kõne järgi. B vastab terve lausega. Siis vahetage.', [
         'Mille poolest on Vahu Lainest parem?',
         'Miks võiks klient ikkagi Laine valida?',
         'Kumma sina valid ja miks?',
@@ -706,7 +706,7 @@ export const LESSONS = withShapes({
         'kehtima | ',
       ], 'g_notice'), 'Leiad tekstist ise vormi, mida kaebuses vajad: nii jääb reegel paremini meelde.'), { task: 'G02' }),
       'Õpilane otsib pärast lugemist tekstist kuus kesksõna (3 min) ja ütleb siis ise reegli: mis on tehtud → -tud / -dud; mis kehtib praegu → -v. Üks-ühele: õpilane leiab, sina küsid „Kas see sõna muutub?”.'),
-      teach(tag(purpose(B.speaking('053_d_retell', 'Mida teha? Küsi paarilisel.', 'Küsi paarilisel teksti järgi. B vastab terve lausega. Siis vahetage.', [
+      teach(tag(purpose(B.speaking('053_d_retell', 'Mida teha? Küsi paariliselt.', 'Küsi paariliselt teksti järgi. B vastab terve lausega. Siis vahetage.', [
         'Mida tuleb teha, kui tellitud jope suurus on vale?',
         'Kes maksab saatmise eest ja miks?',
         'Kas need tingimused on sinu arvates head? Miks?',
@@ -995,7 +995,7 @@ export const LESSONS = withShapes({
         'Heli: Arvustus aitab teisi kliente, aga mitte teid ennast. Kirjutage ausalt ja ilma solvanguteta. Ja kui pood probleemi lahendas, kirjutage ka see üles. Hea teenindus väärib kiitust.',
         'Ülle: Aitäh, Heli!',
       ], [
-        ['Heli Paju arvates aitab kliendil kõige rohkem, kui ta räägib valjult.', false],
+        ['Heli Paju arvates aitab klienti kõige rohkem, kui ta räägib valjult.', false],
         ['Kui tšekk on kadunud, sobib ka pangakonto väljavõte.', true],
         ['Paljud kliendid ei ütle selgelt, mida nad poelt tahavad.', true],
         ['Suuline jutt on kaebuse puhul parem tõend kui kiri.', false],

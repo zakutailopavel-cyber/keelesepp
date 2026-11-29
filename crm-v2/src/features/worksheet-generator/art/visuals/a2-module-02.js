@@ -41,7 +41,7 @@ export default [
     phase: 'practice',
     format: 'scene',
     cast: [],
-    scene: 'Bussijaam, ülal silt „BUSSIJAAM · PÄRNU – TALLINN 14.00”. Kuus nummerdatud inimest reas: 1 pikk mees habemega, seljakott; 2 lühike naine pikkade juustega, pikk mantel, kott; 3 pikk naine pikkade juustega ja prillidega, pikk mantel, kohver; 4 väike laps; 5 lühike naine lühikeste hallide juustega, suured prillid, pikk mantel (lime), kott käes — Kerli ema; 6 lühike naine hallide juustega ja prillidega, lühike jope, kohver.',
+    scene: 'Bussijaam, ülal silt „BUSSIJAAM · PÄRNU – TALLINN 14.00”. Kuus nummerdatud inimest reas: 1 pikk mees habemega, seljakott; 2 lühike naine pikkade juustega, pikk mantel, kott; 3 pikk naine pikkade juustega ja prillidega, pikk mantel, kohver; 4 väike laps; 5 lühike naine lühikeste hallide juustega, suured prillid, pikk mantel (sinine), kott käes — Kerli ema; 6 lühike naine hallide juustega ja prillidega, lühike jope, kohver.',
     accent: "the long coat of person 5 (Kerli's mother)",
     text: ['BUSSIJAAM · PÄRNU – TALLINN 14.00', '1', '2', '3', '4', '5', '6'],
     learningJob: 'pildi kirjeldus (Harno A2 rääkimise 1. ülesanne): üks kirjeldab inimest (ta on lühike, tal on lühikesed hallid juuksed ja prillid, tal on seljas pikk mantel), teine arvab numbri; häälsõnumi järgi leida Kerli ema (5) ja öelda, miks 6 ei ole tema (lühike jope)',

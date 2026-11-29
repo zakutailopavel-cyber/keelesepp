@@ -32,7 +32,9 @@
     "b1b2-module-17",
     "b1b2-module-18",
     "b1b2-module-11",
-    "b1b2-module-12"
+    "b1b2-module-12",
+    "b1b2-module-13",
+    "b1b2-module-14"
   ],
   "a2": [
     "a2-module-01",
@@ -40,6 +42,8 @@
     "a2-module-03",
     "a2-module-04",
     "a2-module-05",
-    "a2-module-06"
+    "a2-module-06",
+    "a2-module-07",
+    "a2-module-08"
   ]
 }

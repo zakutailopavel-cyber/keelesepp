@@ -1,6 +1,8 @@
 // The pet on the home page „Täna” (owner 2026-11-01 „make the pet the reason to come back”; 2026-11-09 one daily flow):
-// it no longer asks for tasks of its own — nextStep.js decides what to do — the pet only REWARDS: it reacts after each
-// step of „Täna”, thanks at the end of the day, a small surprise, and a reward that is always in sight. Pure.
+// it has no tasks of its own — nextStep.js decides what to do — and it REWARDS: it reacts after each step of „Täna”,
+// thanks at the end of the day, a small surprise, and a reward that is always in sight. Pure.
+// Since 2026-11-28 (owner) it also asks for ONE thing a day — the day's practice itself (petRequest.js); the rule of
+// 2026-11-09 „the pet asks for nothing” is withdrawn.
 // Growth is derived from real learning (petModel.js) plus the capped practice XP of „Täna” (practice/progress.js);
 // nothing here gives XP or stars.
 import { localDate } from '../../utils/localDate.js';

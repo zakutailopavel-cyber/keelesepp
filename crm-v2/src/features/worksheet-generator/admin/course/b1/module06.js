@@ -135,7 +135,7 @@ export const LESSONS = withShapes({
         'Lõpp: „küsime kõigepealt, kes mida ei söö. Siis arvutame kogused inimeste arvu järgi.”',
         'Mõtle ise: enne umbes kuussada, nüüd umbes viissada eurot — vahe on sada.',
       ]), 'Enne kui sa ise nimekirja kirjutad, näed, kuidas pere koguseid kirja paneb.'), { task: 'R13' }),
-      teach(tag(purpose(B.speaking('026_d_retell', 'Mida ja kui palju? Küsi paarilisel.', 'Küsi paarilisel teksti järgi. B vastab terve lausega ja ütleb koguse. Siis vahetage.', [
+      teach(tag(purpose(B.speaking('026_d_retell', 'Mida ja kui palju? Küsi paariliselt.', 'Küsi paariliselt teksti järgi. B vastab terve lausega ja ütleb koguse. Siis vahetage.', [
         'Mida pere enne poodi teeb?',
         'Mis on nende nimekirjas? Too kaks näidet kogusega.',
         'Mida nad ostavad turult ja miks?',
@@ -461,7 +461,7 @@ export const LESSONS = withShapes({
         'Teenindaja: „meil on kõrvitsasupp ja köögiviljavokk”.',
         'Teenindaja: „Šokolaadikoogis on pähklid.”',
       ]), 'Enne kui sa ise helistad, kuuled, kuidas klient viisakalt lauda broneerib ja toidu kohta küsib.'), { task: 'L01', harno: 'L1' }),
-      teach(tag(purpose((B.speaking('027_d_retell', 'Mida klient broneeris? Küsi paarilisel.', 'Küsi paarilisel kõne järgi. B vastab terve lausega. Siis vahetage.', [
+      teach(tag(purpose((B.speaking('027_d_retell', 'Mida klient broneeris? Küsi paariliselt.', 'Küsi paariliselt kõne järgi. B vastab terve lausega. Siis vahetage.', [
         'Mis päevaks ja mitmele inimesele klient laua broneeris?',
         'Miks nad ei saa tulla kell seitse?',
         'Mida saab tellida kliendi õde? Aga poeg magustoiduks?',
@@ -623,7 +623,7 @@ export const LESSONS = withShapes({
         ['Tere! Ma sooviksin …', 'Kas teil on …?', 'Kas … sobiks?'], []), 'Pärast kõnet on sinu seltskonnal laud ja igaüks saab süüa seda, mida ta tohib.'), { task: 'S04', main: true, level: 4 }),
       'Üks-ühele, õpetaja kaart (restorani teenindaja). Varjatud info: reedel ja laupäeval kell 18–20 on saal täis, vabad on kell 17.00 või 20.30; kaheksale on vaba ainult pikk laud terrassil (tekid on olemas); köögiviljavokk on täna otsas, taimetoit on kõrvitsasupp ja ahjuköögiviljad (neid menüüs ei ole); šokolaadikoogis on pähklid, jäätis ja marjakook on pähkliteta; üle kuue inimese seltskond maksab ette 20 eurot. Takistused (ükshaaval, oota õpilase reaktsiooni): 1) „Kell seitse on kahjuks täis.” 2) „Kaheksale on vaba ainult terrass.” 3) „Vokk on täna otsas.” 4) „Suurem seltskond maksab ette 20 eurot.” Õnnestunud, kui õpilane ütleb, mitu inimest ja millal, küsib taimetoidu ja pähklite kohta, reageerib takistustele (pakub teise aja, küsib, mis taimetoit veel on) ja kordab kokkuleppe üle (päev, kell, nimi). Teine katse ilma fraasideta (lehel „uus olukord”): sina oled kohviku teenindaja. Varjatud info: päevapraad on kana riisiga (9 €), päeva supp on seljanka (lihaga), kontorisse toomine maksab 3 €, alates 40 eurost on see tasuta; toit tuleb kell 12.30, mitte varem. Õnnestunud, kui õpilane tellib neljale, küsib hinna ja aja ning saab teada, millal toomine on tasuta.'), 4, 25, { final: 'negotiate' }),
       tag(exitCheck(why(purpose(B.gaps('027_t_exit', 'Kontrolli end: kolm vormi.', 'Kirjuta sulgudes olev sõna viisakas vormis või -ks-vormis.', [
-        'Ma [sooviksin] (soovima) laua neljale.',
+        'Ma [sooviksin] (soovima) lauda neljale.',
         'Kas ma [saaksin] (saama) arve?',
         'Ma võtan [magustoiduks] (magustoit) jäätise.',
       ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas viisakas palve ja -ks on käes.'), ['viisakas: soovin → sooviksin.', 'viisakas: saan → saaksin.', 'mis rooga? → -ks: magustoiduks.'])), {}),
@@ -705,7 +705,7 @@ export const LESSONS = withShapes({
       ],
     },
     discover: [
-      station(teach(tag(purpose(half(B.speaking('028_d_warm', 'Mida sa eile õhtul sõid?', 'Küsi paarilisel. Siis vahetage. Kes sõi kõige huvitavamat toitu?', [
+      station(teach(tag(purpose(half(B.speaking('028_d_warm', 'Mida sa eile õhtul sõid?', 'Küsi paariliselt. Siis vahetage. Kes sõi kõige huvitavamat toitu?', [
         'Mida sa eile õhtul sõid? Kas sõid kõik ära või jäi midagi üle? Miks?',
         'Ütle ilma märkmeteta üks viisakas lause, millega tellid restoranis joogi.',
       ], [60, 90])), 'Sinu eilne õhtusöök on tänase tunni algus: lõpus arutad, kuidas vähem toitu ära visata.'), { task: 'S02', harno: 'S1a', fluency: true }),
@@ -744,7 +744,7 @@ export const LESSONS = withShapes({
         'Pühapäev: „Tegin pehmetest tomatitest kastme.”',
         'Pühapäev: „Järgmisel nädalal teen väiksema poti suppi!” — supp jäi üle ja läks hapuks.',
       ]), 'Enne kui sa ise räägid, näed, kuidas pere nädala jooksul toitu ostab, sööb ja ära viskab.'), { task: 'R15' }),
-      teach(tag(purpose(B.speaking('028_d_retell', 'Mis supiga juhtus? Küsi paarilisel.', 'Küsi paarilisel päeviku järgi. B vastab terve lausega: mida nad sõid ära ja mida mitte. Siis vahetage.', [
+      teach(tag(purpose(B.speaking('028_d_retell', 'Mis supiga juhtus? Küsi paariliselt.', 'Küsi paariliselt päeviku järgi. B vastab terve lausega: mida nad sõid ära ja mida mitte. Siis vahetage.', [
         'Mida kirjutaja esmaspäeval ostis ja tegi?',
         'Kas nad sõid supi ära? Mis supiga lõpuks juhtus?',
         'Mida poeg kolmapäeval ära sõi ja jõi?',
@@ -1019,7 +1019,7 @@ export const LESSONS = withShapes({
         'Teenindaja: „Raha tuleb teie kaardile kolme tööpäeva jooksul.”',
         'Teenindaja: „teie järgmine tellimus on kümme protsenti odavam”.',
       ]), 'Enne kui sa ise kirjutad, kuuled, kuidas klient rahulikult ja viisakalt kaebab.'), { task: 'L07' }),
-      teach(tag(purpose(half(B.speaking('029_d_retell', 'Mis juhtus? Küsi paarilisel.', 'Küsi paarilisel kõne järgi. B vastab terve lausega. Siis vahetage.', [
+      teach(tag(purpose(half(B.speaking('029_d_retell', 'Mis juhtus? Küsi paariliselt.', 'Küsi paariliselt kõne järgi. B vastab terve lausega. Siis vahetage.', [
         'Mida klient tellis ja mida ta sai?',
         'Mis veel valesti läks?',
         'Mida klient palus?',
@@ -1264,7 +1264,7 @@ export const LESSONS = withShapes({
         ['Restoran Kask', 'Kohalik toit ja suur saal. Lastele on oma menüü, kõik lasteroad on pähkliteta. Laua saab broneerida telefonis.'],
         ['Kohvik Lusikas', 'Päevapraad tööpäeviti kell 11–15, hind 8 eurot. Pühapäeval on kohvik suletud.'],
         ['Peolaud', 'Toome peotoidu koju või kontorisse kuni sajale inimesele. Ka taimetoit. Tellimus vähemalt kolm päeva ette.'],
-        ['Kokakool', 'Laupäeval õpime tegema leiba ja suppi. Kursus on täiskasvanutele, toiduained on hinnas.'],
+        ['Kokakool', 'Laupäeval õpime tegema leiba ja suppi. Kursus on täiskasvanutele, toiduained on hinna sees.'],
         ['Turu talupood', 'Talunike piim, juust ja munad. Tellimuse saab ette teha telefonis ja võtta poest valmis kotiga.'],
         ['Jagamiskapp', 'Too toitu, mida sa ise ära ei söö, ja võta, mida vajad. Ainult kinnises pakendis toit.'],
       ], [
@@ -1324,7 +1324,7 @@ export const LESSONS = withShapes({
         'Sina helistad. Eesmärk: tellimus, mis sobib kõigile (üks kolleeg ei söö piimatooteid), hind ja kohaletoomise aeg.',
         'Sina oled kohviku teenindaja. Vasta ja küsi, mis nimele tellimus kirja panna.',
         [], []), { harno: 'S2' }),
-      'Õpetaja on teenindaja ja küsib kolm küsimust, üks neist ootamatu („Reedel kella kümneni me kahjuks ei jõua. Kas kell üksteist sobiks?”). Punktid 0–5: palub ja küsib viisakalt (sooviksin, kas … sobiks) 0–2, reageerib ootamatule küsimusele 0–1, kogus + osastav (kaheksale inimesele, kaks kooki, liiter mahla) 0–1, kordab kokkuleppe üle 0–1.'),
+      'Õpetaja on teenindaja ja küsib kolm küsimust, üks neist ootamatu („Reedel kella kümneks me kahjuks ei jõua. Kas kell üksteist sobiks?”). Punktid 0–5: palub ja küsib viisakalt (sooviksin, kas … sobiks) 0–2, reageerib ootamatule küsimusele 0–1, kogus + osastav (kaheksale inimesele, kaks kooki, liiter mahla) 0–1, kordab kokkuleppe üle 0–1.'),
       half(B.examPart('030_t_wpart', 'W', { part: 'Kirjutamine', minutes: 15, points: 8, tasks: 1, target: 60, note: 'Üks sõnum, 50–70 sõna, kõigist neljast punktist.' })),
       tag(teach(half(B.examWriting('030_t_w1', 'Kirjutamine. Sõnum naabrile.', 'Kirjuta naabrile sõnum 50–70 sõnaga. Kirjuta kõigist neljast punktist.', 'sõnum', {
         situation: 'Sinu naaber on haige. Sa käisid tema eest poes ja panid toidu tema ukse taha.',

@@ -158,7 +158,7 @@ export const LESSONS = withShapes({
         'Kolmas lõik: „võib ta abi paluda õpetajalt”.',
         'Kolmas lõik: „Hinne sõltub sageli sellest, kui palju laps kodus harjutab.”',
       ]), 'Enne kui sa ise huvijuhile helistad, tead, kuidas kool ja huviringid Eestis käivad.'), { task: 'R13' }),
-      teach(tag(purpose(B.speaking('036_d_retell', 'Kuidas Eesti koolis on? Küsi paarilisel.', 'Küsi paarilisel teksti järgi. B vastab terve lausega. Siis vahetage.', [
+      teach(tag(purpose(B.speaking('036_d_retell', 'Kuidas Eesti koolis on? Küsi paariliselt.', 'Küsi paariliselt teksti järgi. B vastab terve lausega. Siis vahetage.', [
         'Mis hinded on Eesti koolis ja mis on kõige parem?',
         'Mida teeb klassijuhataja ja mida teeb huvijuht?',
         'Kellelt saab laps abi paluda ja millest sõltub hinne?',
@@ -492,7 +492,7 @@ export const LESSONS = withShapes({
       'Üks-ühele: räägi kõigepealt, kuidas sina mõnda keelt õppisid (2–3 lauset), siis küsi õpilaselt üks lisaküsimus („Mis aitab sind kõige rohkem?”). Ära paranda.'), 1, 8),
       station(tag(half(B.vocab('037_d_vocab', 'Tunni sõnad.', ['eesmärk — цель', 'tase — уровень', 'eksam — экзамен', 'sooritama — сдавать', 'kursus — курс', 'kordama — повторять', 'harjutama — упражняться', 'meelde jätma — запоминать', 'julgelt — смело', 'grammatika — грамматика'], '1')), { topic: ['eesmärk', 'sooritama'] }), 2, 17),
       teach(tag(purpose(B.dialogue('037_d_model', 'Enne kuulamist: kuidas plaanist rääkida?', 'Loe paarilisega rollides. Leia tegusõnapaarid ja sorteeri: kus on ma-vorm, kus da-vorm?', 'Sõber A', 'Sõber B', [
-        ['A', 'Kuidas sinu eesti keel läheb?'],
+        ['A', 'Kuidas sul eesti keelega läheb?'],
         ['B', 'Hästi! Mais pean eksami sooritama. Käin nüüd kaks korda nädalas kursusel.'],
         ['A', 'Mida sa veel teed?'],
         ['B', 'Igal õhtul proovin kümme uut sõna meelde jätta. Ja laupäeval hakkan keelekohvikus käima.'],
@@ -532,7 +532,7 @@ export const LESSONS = withShapes({
         'Tõnu: „Neljapäeviti lähen keelekohvikusse rääkima.”',
         'Tõnu: „Pool tundi iga päev on parem kui kolm tundi kord nädalas.”',
       ]), 'Enne kui sa ise kirjutad, kuuled, kuidas teised oma õppimisest räägivad. Eksamil (Harno B1 kuulamine 2) on sama ülesanne.'), { task: 'L02', harno: 'L2' }),
-      teach(tag(purpose(B.speaking('037_d_retell', 'Kuidas nad õpivad? Küsi paarilisel.', 'Küsi paarilisel saate järgi. B vastab terve lausega. Siis vahetage.', [
+      teach(tag(purpose(B.speaking('037_d_retell', 'Kuidas nad õpivad? Küsi paariliselt.', 'Küsi paariliselt saate järgi. B vastab terve lausega. Siis vahetage.', [
         'Mida Irina peab tegema ja mida ta tahab?',
         'Kuidas Irina õpib ja mis on talle raske?',
         'Miks Tõnu õpib ja kuhu ta neljapäeviti läheb?',
@@ -795,12 +795,12 @@ export const LESSONS = withShapes({
       ],
     },
     discover: [
-      station(teach(tag(purpose(half(B.speaking('038_d_warm', 'Miks sa eesti keelt õpid?', 'Küsi paarilisel. Siis vahetage. Kellel on kõige rohkem põhjusi?', [
+      station(teach(tag(purpose(half(B.speaking('038_d_warm', 'Miks sa eesti keelt õpid?', 'Küsi paariliselt. Siis vahetage. Kellel on kõige rohkem põhjusi?', [
         'Miks sa eesti keelt õpid? Ütle kaks põhjust.',
         'Ütle ilma märkmeteta: mida sa pead ja mida tahad sel nädalal õppida?',
       ], [60, 90])), 'Sinu põhjused on tänase tunni algus: lõpus arutate, kuidas on kõige parem õppida.'), { task: 'S02', harno: 'S1a', fluency: true }),
       'Eksaminurk (Harno B1 rääkimine 1, teemaküsimus põhjendusega): õpilane vastab 2–4 lausega ja ütleb miks. Üks-ühele: õpilane küsib sinult ja sina vastad oma päris põhjustega (2–3 lauset), siis küsid sina. Ära paranda.'), 1, 8),
-      station(tag(half(B.vocab('038_d_vocab', 'Tunni sõnad.', ['põhjus — причина', 'tagajärg — следствие', 'sest — потому что', 'kuna — так как', 'seepärast — поэтому', 'rühm — группа', 'üksi — одному / одна', 'võimalus — возможность', 'keelesõber — языковой партнёр', 'mugav — удобный'], '2')), { topic: ['põhjus', 'keelesõber'] }), 2, 17),
+      station(tag(half(B.vocab('038_d_vocab', 'Tunni sõnad.', ['põhjus — причина', 'tagajärg — следствие', 'sest — потому что', 'kuna — так как', 'seepärast — поэтому', 'rühm — группа', 'üksi — один / одна, в одиночку', 'võimalus — возможность', 'keelesõber — языковой партнёр', 'mugav — удобный'], '2')), { topic: ['põhjus', 'keelesõber'] }), 2, 17),
       tag(purpose(why(ownText(twice(B.listening('038_d_radio', 'Raadiosaade: kuidas täiskasvanu kõige paremini õpib?', 'Loe enne laused läbi. Siis kuula kaks korda ja kirjuta igasse lünka üks sõna.', [
         'Saatejuht: Tere, kuulajad! Täna on stuudios keeleõpetaja Pille Kask. Pille, kuidas täiskasvanu kõige paremini keelt õpib?',
         'Pille: Kõige parem on kasutada mitut võimalust. Kursus on hea, sest seal on õpetaja ja rühm. Kuna tund on kindlal ajal, ei jää õppimine ära.',
@@ -832,7 +832,7 @@ export const LESSONS = withShapes({
         'Pille: „Aju vajab kordamist ja und.”',
         'Pille: „Vead on õppimise osa.”',
       ]), 'Enne kui sa ise arutad, kuuled, kuidas keeleõpetaja põhjendab: sest, kuna, seepärast.'), { task: 'L04', voice: 'popsci' }),
-      teach(tag(purpose(B.speaking('038_d_retell', 'Miks? Küsi paarilisel.', 'Küsi paarilisel. B vastab terve lausega: sest … või kuna … Siis vahetage.', [
+      teach(tag(purpose(B.speaking('038_d_retell', 'Miks? Küsi paariliselt.', 'Küsi paariliselt. B vastab terve lausega: sest … või kuna … Siis vahetage.', [
         'Miks on kursus hea ja miks on äpp mugav?',
         'Miks on parem õppida iga päev natuke?',
         'Mis sa arvad, kas vigu tasub karta? Miks?',
@@ -1245,7 +1245,7 @@ export const LESSONS = withShapes({
     practice: [
       station(B.notice('039_d_notice', 'Märka: puudusin tunnist, keskendun tegusõnadele', [
         'E-kirjast: sa **puudusid** kahest **tunnist** · **muretsen** sinu **pärast** · **valmistuma kontrolltööks** · sa **jõuad** veel **järele** · **keskendu tegusõnadele**',
-        '**puuduma** millest? (-st) — puudusin **tunnist** · **maha jääma** millest? — jäin **kursusest** maha · **järele jõudma** keda? — jõuan **teised** järele',
+        '**puuduma** millest? (-st) — puudusin **tunnist** · **maha jääma** millest? — jäin **kursusest** maha · **järele jõudma** kellele? — jõuan **teistele** järele',
         '**keskenduma** millele? (-le) — keskendun **grammatikale** · **paluma** abi **kellelt?** (-lt) — palun abi **õpetajalt** · **tänama** mille eest? — tänan **abi eest**',
         'Viisakas palve (tund 27): **Kas te saaksite** mulle materjalid saata? · **Kas ma võiksin** kodutöö esmaspäeval tuua? · **Oleksin tänulik**, kui …',
       ], 'full'), 3, 15),

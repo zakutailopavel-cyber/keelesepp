@@ -64,7 +64,12 @@ by `courseBadge()` in `Sheet.jsx`. Display only: ids (`est-a2-b1-roadmap-v1`, `a
 `features/students/nextStep.js` is the only place that decides what a student does next: home „Täna” (its next-step
 card and rows, unchanged look), the „Harjuta” tab (`/student/harjuta`: one button runs homework → words on SRS → one
 practice-engine lesson with his own wrong sentences → self-study course; `PracticeFlow.jsx`) and the walking pet's hint.
-The pet only rewards. Day progress and practice XP live on `users/{uid}.practice` (`today`, `xp`, `learnDays`; rules
+Since 2026-11-28 (owner, mockups 1/3/4): home's first screen is one big „Tänane harjutus” step (→
+`/student/harjuta?alusta=1`, which starts the run once the words have loaded), the pet's ONE request of the day
+(`pet/petRequest.js`, always the practice nextStep.js chose) with a „Kõht” bar, the week goal 5/7 (`practice/progress.js
+weekOf`, from `learnDays`), short rows „Õpetaja ülesanne” / „Järgmine tund” and the rest folded under „Kõik muu”. The run
+is full-screen (`students/PracticeSession.jsx`: top bar with progress, today's XP, „N õiget järjest”; `PracticeLesson
+bare`) and ends with `DayFinale` (three numbers, the week, „Homme”, the reminder .ics). Day progress and practice XP live on `users/{uid}.practice` (`today`, `xp`, `learnDays`; rules
 `validPracticeToday`, ≤ 30 XP a day). One card UI (`FlashcardSession`) and one practice UI (`PracticeLesson`) serve
 „Harjuta”, „Sõnad”, „Minu vead” and „Lemmik”. Details: docs/LEARNER_PROFILE.md „Where the student sees it”.
 
@@ -461,6 +466,26 @@ tokens follow the direction + format. One card may hold Eesti keel individually 
   - card merge (`student-card-merge-core groupPricesMerge`): the other card's group prices join the kept plan for the
     subjects it has none for; a different price for the same subject is a conflict (`group_price`, the kept one stays).
 
+### Month reconciliation („Kuu võrdlus”)
+
+`/kuu-vordlus` (administrator only; menu „Suhtlus ja raha”) answers one question per month: is every student's
+money in? `features/finance/monthReconciliation.js` is a pure read model over existing data — the month's invoices
+(`planMonth`, else the invoice date), held chargeable lessons without an invoice at the card's price, a lesson's
+„Makstud sularahas” flag and „Sain sularaha” receipts (`cashLedger`, `source: "teacher"`) dated in the month. It
+stores nothing and adds no collection or rule. A card with „Maksab sularahas” is never listed as a debtor: it waits
+for „Sain kätte”. FIE invoices are counted only for the owner (`useIsOwner`). Every action on the screen is an
+existing operation: `financeApi.recordPayment` (through `PaymentDialog`), `financeApi.recordTeacherCash` (off the
+books, in the recorder's own cash box), `invoiceDeliveryApi.remind`, and the company bank statement through
+`BankReconciliationPanel` (`/bank-transactions/allocate`). Statements of personal accounts are not imported.
+
+### Continuing education courses and EHIS figures
+
+`/taienduskoolitus` („Kursused ja EHIS”, administrator only) keeps one `trainingCourses` document per run of a
+confirmed curriculum: volume in academic hours, dates, teacher and up to 40 participants with attendance, the final
+test and the numbered certificate or statement. Attendance can be read from the existing `lessons` marks (read only).
+The yearly EHIS activity indicators are computed in the browser from the finished courses of the chosen year and are
+never written back. Records are archived, not deleted. Contract: `docs/TRAINING_COURSES.md`.
+
 ### Staff operations
 
 Teacher-facing navigation is task-oriented. `haldus.html` is the daily start surface and keeps the common
@@ -637,6 +662,15 @@ curve); the admin's „Teekond sihttasemeni” has „Salvesta punkt” (kind es
 Never shown to parents: lesson balance / package lessons left, lesson analysis, teacher notes, call notes, monologue
 notes / analysis, the skill-estimate card, per-goal percentages. Demo page for screenshots (dev only, fake data):
 `crm-v2/parent-lab.html` (`?family=two|empty`, `?view=staff`) + `src/test/parentLab/`.
+
+„Tasememõõt” (2026-11-29, `docs/LEVEL_MEASUREMENT.md`): the same letter (~120 words) + 1 minute of speech at algus /
+keskel / lõpp, 4 × 0–5 = 20 points. `levelMeasurements/{studentId}__{subjectKey}__{point}` { studentId, subject, level,
+point, date, scores[4], by, byName, at } — read / written only by the card's staff, never deleted;
+`levelSignals/{studentId}__{subjectKey}` { studentId, subject, lights r|y|g|- ×3, months, at } — the learner's colours,
+read by her own account (not the parents). Both written in one batch (`services/firebase/levelMeasurements.js`).
+Screens in `features/level-measurement/`: the card's „Tasememõõt” + „Hinda”, the learner's „Sinu areng” on
+`/student/areng`, the admin's „Kas kursus õpetab?” on „Kursuste tervis”. Emulator test
+`functions/level-measurement-emulator.integration.js`; lab `crm-v2/measure-lab.html`.
 
 Study directions (2026-10-24): `studyDirections/{id}` `{ name, shortLabel, color, levels[], aliases[], status:
 active|archived, order }` — admin writes (validated keys, no delete), staff and finance read. Seaded → „Õppesuunad”

@@ -174,6 +174,58 @@ describe('libraryService', () => {
     expect(firestore.batch.set.mock.calls[0][1]).toMatchObject({ lessonId: 'lesson-9', worksheetDoc, studentId: 'student-1', status: 'new' });
   });
 
+  it('gives each student the sheet in his translation language; Russian keeps the published sheet', async () => {
+    const worksheetDoc = { schema: 'keelesepp.worksheet/2', meta: { title: 'Tutvume' }, blocks: [
+      { id: 'v1', type: 'vocab', data: { title: 'Tunni sõnad.', words: 'nimi — имя, keel — язык' } },
+      { id: 't1', type: 'translation', data: { title: 'Tõlgi eesti keelde.', instruction: 'Tõlgi laused vene keelest eesti keelde.', rows: [{ source: 'Я живу в Таллине.', hint: '' }] } },
+    ] };
+    const item = { kind: 'curriculum', type: 'worksheet', sourceId: 'a2-002', title: 'Tutvume', source: { worksheetDoc } };
+    // a bare { id, name } (the lesson room): the card is read once
+    firestore.getDoc.mockResolvedValue({ exists: () => true, data: () => ({ translationLanguage: 'none' }) });
+    await libraryService.assign({ item, students: [
+      { id: 'tl-ru', name: 'Mari', enrollments: [] },
+      { id: 'tl-en', name: 'John', enrollments: [], translationLanguage: 'en' },
+      { id: 'tl-bare', name: 'Olena' },
+    ], user: { uid: 'teacher-1', displayName: 'Õpetaja', roles: ['teacher'] } });
+    const written = Object.fromEntries(firestore.batch.set.mock.calls.filter(([ref]) => ref === 'worksheetAssignments-new-document').map(([, data]) => [data.studentId, data]));
+    expect(written['tl-ru'].worksheetDoc).toBe(worksheetDoc);
+    expect(written['tl-ru'].translationLanguage).toBe('ru');
+    expect(written['tl-en'].translationLanguage).toBe('en');
+    // no English in the dictionary yet: the Russian stays (never an empty line), one word a line
+    expect(written['tl-en'].worksheetDoc.blocks[0].data.words).toBe('nimi — имя\nkeel — язык');
+    expect(written['tl-bare'].translationLanguage).toBe('none');
+    expect(written['tl-bare'].worksheetDoc.blocks.map((block) => block.id)).toEqual(['v1']);
+    expect(written['tl-bare'].worksheetDoc.blocks[0].data.words).toBe('nimi\nkeel');
+    expect(firestore.getDoc).toHaveBeenCalledTimes(1);
+  });
+
+  it('the explanations for Russian speakers: only on the Russian sheet; the published sheet keeps them', async () => {
+    const worksheetDoc = { schema: 'keelesepp.worksheet/2', meta: { title: 'Linnas' }, blocks: [
+      { id: '021_d_notice', type: 'notice', data: { title: 'Märka', lines: 'lähen poodi leiba ostma\nVene keeles „иду купить” — eesti keeles lähen ostma (-ma, mitte -da).' } },
+    ] };
+    const item = { kind: 'curriculum', type: 'worksheet', sourceId: 'a2-021', title: 'Linnas', source: { worksheetDoc } };
+    await libraryService.assign({ item, students: ['ru', 'uk', 'en', 'none'].map((language) => ({ id: `ro-${language}`, name: language, enrollments: [], translationLanguage: language })),
+      user: { uid: 'teacher-1', displayName: 'Õpetaja', roles: ['teacher'] } });
+    const written = Object.fromEntries(firestore.batch.set.mock.calls.filter(([ref]) => ref === 'worksheetAssignments-new-document').map(([, data]) => [data.studentId, data]));
+    expect(written['ro-ru'].worksheetDoc).toBe(worksheetDoc);
+    ['uk', 'en', 'none'].forEach((language) => {
+      expect(written[`ro-${language}`].translationLanguage).toBe(language);
+      expect(written[`ro-${language}`].worksheetDoc.blocks[0]).toMatchObject({ id: '021_d_notice', data: { title: 'Märka', lines: 'lähen poodi leiba ostma' } });
+    });
+    // the published sheet itself keeps the line
+    expect(worksheetDoc.blocks[0].data.lines).toContain('Vene keeles');
+  });
+
+  it('a sheet without word translations is assigned as before (no language read, no field)', async () => {
+    const worksheetDoc = { schema: 'keelesepp.worksheet/2', meta: { title: 'B1' }, blocks: [{ id: 'v1', type: 'vocab', data: { words: 'kodu, töö' } }] };
+    const item = { kind: 'curriculum', type: 'worksheet', sourceId: 'b1-001', title: 'B1', source: { worksheetDoc } };
+    await libraryService.assign({ item, students: [{ id: 'tl-plain', name: 'Mari' }], user: { uid: 'teacher-1', displayName: 'Õpetaja', roles: ['teacher'] } });
+    const data = firestore.batch.set.mock.calls[0][1];
+    expect(data.worksheetDoc).toBe(worksheetDoc);
+    expect('translationLanguage' in data).toBe(false);
+    expect(firestore.getDoc).not.toHaveBeenCalled();
+  });
+
   it('a Kontrolltöö with a constructor worksheet is still assigned as an interactive worksheet', async () => {
     const worksheetDoc = { schema: 'keelesepp.worksheet/2', meta: { title: 'Test' }, blocks: [{ id: 'b1', type: 'choice', data: {} }] };
     const item = { kind: 'curriculum', type: 'test', sourceId: 'test-1', title: 'Kontrolltöö', source: { type: 'test', worksheetDoc } };

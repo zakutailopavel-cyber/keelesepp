@@ -61,7 +61,7 @@ const WRITING = [
   B.chart('ee1_w_chart', 'Kuidas jõuad tavaliselt kooli või tööle?', { kind: 'pie', unit: '%', rows: ['Bussi või trammiga | 31', 'Autoga | 29', 'Jala | 26', 'Ratta või tõukerattaga | 11', 'Muul viisil | 3'], source: 'kohaliku ajalehe küsitlus, 1200 vastajat (väljamõeldud andmed)' }),
   withData(B.examWriting('ee1_w_2', '2. ülesanne. Kirjuta kokkuvõte.', 'Loe ülesannet ja kirjuta kõrvale lahtrisse kokkuvõte.', 'kokkuvote', {
     situation: 'Kohalik ajaleht korraldas küsitluse, milles osales 1200 inimest. Näed küsitluse tulemusi diagrammil. Kirjuta nende tulemuste põhjal tekst, milles',
-    points: ['tee vastustest kokkuvõte;', 'analüüsi, miks nii paljud sõidavad autoga;', 'kirjuta, kuidas sina eelistad liikuda ja miks;', 'arutle, kuidas võiks linn saada rohkem inimesi rattaga sõitma.'],
+    points: ['teed vastustest kokkuvõtte;', 'analüüsid, miks nii paljud sõidavad autoga;', 'kirjutad, kuidas sina eelistad liikuda ja miks;', 'arutled, kuidas võiks linn saada rohkem inimesi rattaga sõitma.'],
     words: [130, 190],
   }), { about: 'u 160 sõna' }),
   rubric9('ee1_w_r1', 'Hindamine: 1. ülesanne (10 punkti).', 'vastus kõigile neljale märkmele, kirja vorm'),
