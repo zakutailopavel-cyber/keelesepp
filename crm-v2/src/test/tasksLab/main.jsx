@@ -24,10 +24,12 @@ import '../../styles/index.css';
 //   &pet=1                                  with a demo pet („Miku”); &days=4 — that many learning days before today
 //   /tasks-lab.html?view=harjuta&alusta=1   „Harjuta” started from home's „Alusta”: the full-screen session, then the finale
 //   &theme=dark                             the dark theme
+//   &tolge=uk|en|none                       the demo card's translation language (home → „Kõik muu” → „Seaded”)
 const params = new URLSearchParams(globalThis.location.search);
 if (params.get('theme')) document.documentElement.dataset.theme = params.get('theme');
 const today = localDate();
 const data = demoTasks(today, { repeats: params.get('scenario') === 'repeats' });
+if (params.get('tolge')) data.student = { ...data.student, translationLanguage: params.get('tolge') };
 const learnDays = Array.from({ length: Number(params.get('days')) || 0 }, (_, index) => shift(today, -(index + 1)));
 const student = { uid: 'demo-student', displayName: 'Test Õpilane', roles: ['student'], profile: { practice: { learnDays, xp: learnDays.length * 9 } } };
 const demoPet = params.get('pet') ? { kind: 'rebane', name: 'Miku', owned: [], wearing: {} } : null;

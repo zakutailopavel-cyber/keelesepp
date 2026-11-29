@@ -40,6 +40,8 @@ import { BlockInspector, SheetInspector } from './editor/Inspector.jsx';
 import { withHeight, withSpan } from './engine/layout.js';
 import GoalEvidence from './GoalEvidence.jsx';
 import { applyPrintA4 } from './printPage.js';
+import { PrintLanguageDialog } from './PrintLanguageDialog.jsx';
+import { usePrintLanguage } from './usePrintLanguage.js';
 import './engine/sheet.css';
 // „Suur tekst” draws the sheet as the phone / tablet column
 import './engine/sheetFlow.css';
@@ -145,6 +147,8 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   const [notice, setNotice] = useState('');
   const [saveError, setSaveError] = useState('');
   const [mode, setMode] = useState(initialMode);
+  // „PDF / Prindi”: the translation language of the printed copy (PrintLanguageDialog.jsx, docs/TRANSLATION_LANGUAGE.md)
+  const printLanguage = usePrintLanguage(doc);
   const [selectedId, setSelectedId] = useState(null);
   // „Vaba kiht” (Õpik only): the selected free item of the page (engine/freeLayer.js); a block and a free item are
   // never selected at the same time
@@ -1031,7 +1035,8 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
     }
     if (key === 'escape' && selectedId) setSelectedId(null);
   };
-  const switchMode = (m) => { setMode(m); setEvidence(null); setResults({}); if (m !== 'edit') setSelectedId(null); };
+  const switchMode = (m) => { setMode(m); setEvidence(null); setResults({}); if (m !== 'edit') setSelectedId(null); if (m !== 'print') printLanguage.reset(); };
+  const printNow = () => { switchMode('print'); setTimeout(() => window.print(), 300); };
 
   const check = () => {
     const res = checkDocument(doc, answers);
@@ -1177,7 +1182,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
             <details className="st-more" ref={menuRef}>
               <summary className="st-btn">Fail <Icons.ChevronDown size={14} aria-hidden="true" /></summary>
               <div className="st-menu">
-                <button type="button" onClick={() => { closeMenu(); switchMode('print'); setTimeout(() => window.print(), 300); }}><Icons.Printer size={15} aria-hidden="true" /> PDF / Prindi</button>
+                <button type="button" onClick={() => { closeMenu(); printLanguage.start(printNow); }}><Icons.Printer size={15} aria-hidden="true" /> PDF / Prindi</button>
                 <button type="button" onClick={loadSample}>Laadi näidisleht „Minu päev”</button>
                 <button type="button" onClick={loadFormalLetter}>Mall „Kiri linnavalitsusele”</button>
                 {sheetTemplates ? <button type="button" onClick={() => { closeMenu(); setPickTemplate(true); }}>Uus mallist…</button> : null}
@@ -1190,6 +1195,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
                 <button type="button" onClick={() => { closeMenu(); fileRef.current?.click(); }}>Ava failist…</button>
               </div>
             </details>
+            {printLanguage.asking ? <PrintLanguageDialog onClose={printLanguage.close} onPrint={(language) => printLanguage.choose(language, printNow)} /> : null}
             <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => { if (e.target.files?.[0]) importJson(e.target.files[0]); e.target.value = ''; }} />
             <button type="button" className="st-btn st-icon" onClick={toggleFocus} aria-pressed={focus} title={focus ? 'Näita CRM-i menüüd' : 'Konstruktor kogu aknas'} aria-label={focus ? 'Näita menüüd' : 'Täisekraan'}>{focus ? <Icons.Minimize2 size={16} aria-hidden="true" /> : <Icons.Maximize2 size={16} aria-hidden="true" />}</button>
             <button type="button" className="st-btn" disabled={saving || (!dirty && !isNew)} onClick={() => save('draft')}>{saving ? 'Salvestan…' : 'Salvesta'}</button>
@@ -1306,7 +1312,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
           <main className={`st-canvas ${columnView ? 'ws-narrow' : ''} ${multiTap && canFree && mode === 'edit' ? 'is-free-multi' : ''}`} ref={canvasRef} onPointerDownCapture={columnView ? undefined : startFrame}>
             {/* the answer key is a plain page at its own size, not the A4 sheet scaled to the canvas */}
             <div className="st-zoom" style={{ zoom: mode === 'key' || columnView ? 1 : scale, '--st-scale': mode === 'key' || columnView ? 1 : scale }}>
-              {mode === 'key' ? <AnswerKeyView doc={doc} /> : <Sheet doc={doc} mode={mode} answers={answers} setAnswer={setAnswer} results={results} selectedId={selectedId} onSelect={(id) => { selectBlock(id); if (!id) clearFree(); }} dnd dropHint={dropHint} onResize={columnView ? undefined : resizeBlock} onAddItem={addItemTo} onMarks={setMarks} onEditText={editText} renderToolbar={renderToolbar} onInsertAfter={insertAfter} transcripts={STAFF_TRANSCRIPTS} flow={columnView} onPatch={patchBlockData} freeEdit={freeEdit} onPageCount={setPageCount} />}
+              {mode === 'key' ? <AnswerKeyView doc={doc} /> : <Sheet doc={printLanguage.shown(mode)} mode={mode} answers={answers} setAnswer={setAnswer} results={results} selectedId={selectedId} onSelect={(id) => { selectBlock(id); if (!id) clearFree(); }} dnd dropHint={dropHint} onResize={columnView ? undefined : resizeBlock} onAddItem={addItemTo} onMarks={setMarks} onEditText={editText} renderToolbar={renderToolbar} onInsertAfter={insertAfter} transcripts={STAFF_TRANSCRIPTS} flow={columnView} onPatch={patchBlockData} freeEdit={freeEdit} onPageCount={setPageCount} />}
             </div>
             {evidence && <GoalEvidence doc={doc} evidence={evidence} />}
           </main>
