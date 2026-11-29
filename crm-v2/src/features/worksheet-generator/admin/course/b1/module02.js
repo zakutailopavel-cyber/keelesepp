@@ -1280,7 +1280,7 @@ export const LESSONS = withShapes({
         'Rääkimine (10 punkti) |  |  | ',
         'Kirjutamine (8 punkti) |  |  | ',
         'Rääkimine ilma abita (tund 6 → tund 10) |  |  | ',
-      ])), 'Õpetajale: viimane rida on tunni 6 külma starti ja selle tunni rääkimise 1 võrdlus (kolm märget). Kui mõni osa jääb alla 60 %, anna selle osa tund kodutööks uuesti (kuulamine → tund 9, rääkimine → tunnid 7–9, kirjutamine → tund 8).'),
+      ])), 'Õpetajale: viimane rida on tunni 6 külma stardi ja selle tunni rääkimise 1 võrdlus (kolm märget). Kui mõni osa jääb alla 60 %, anna selle osa tund kodutööks uuesti (kuulamine → tund 9, rääkimine → tunnid 7–9, kirjutamine → tund 8).'),
       hide(B.vocab('010_d_vocab', 'Mooduli võtmesõnad.', ['sugulane — родственник', 'nõbu — двоюродный брат / сестра', 'iseloom — характер', 'kannatlik — терпеливый', 'usaldama — доверять', 'armuma — влюбляться', 'tülli minema — поссориться', 'ära leppima — помириться', 'kaotama — терять', 'ettepanek — предложение', 'kokkulepe — договорённость', 'üllatus — сюрприз']), V5_CUT),
       hide(B.choice('010_d_quiz', 'Mooduli viktoriin.', 'Mida sa moodulist mäletad? Vali õige vastus.', [
         ['Kes on Maie Helgile?', 'nõbu', 'õde', 'tädi'],

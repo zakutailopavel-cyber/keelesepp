@@ -30,7 +30,7 @@ const WRITING = [
   B.chart('ee2_w_chart', 'Mida teevad 9. klassi õpilased vabal ajal kõige rohkem?', { kind: 'pie', unit: '%', rows: ['Telefonis ja sotsiaalmeedias | 38', 'Trennis või spordiga | 24', 'Sõpradega kohtudes | 18', 'Arvutimänge mängides | 14', 'Lugedes | 6'], source: 'kooli õpilasesinduse küsitlus, 300 vastajat (väljamõeldud andmed)' }),
   withData(B.examWriting('ee2_w_2', '2. ülesanne. Kirjuta kokkuvõte.', 'Loe ülesannet ja kirjuta kõrvale lahtrisse kokkuvõte.', 'kokkuvote', {
     situation: 'Kooli õpilasesindus korraldas küsitluse, milles osales 300 õpilast. Näed küsitluse tulemusi diagrammil. Kirjuta nende tulemuste põhjal tekst, milles',
-    points: ['tee vastustest kokkuvõte;', 'analüüsi, miks veedavad nii paljud noored vaba aega telefonis;', 'kirjuta, mida sina vabal ajal eelistad teha ja miks;', 'arutle, kuidas võiks kool aidata noortel rohkem liikuda ja sõpradega kohtuda.'],
+    points: ['teed vastustest kokkuvõtte;', 'analüüsid, miks veedavad nii paljud noored vaba aega telefonis;', 'kirjutad, mida sina vabal ajal eelistad teha ja miks;', 'arutled, kuidas võiks kool aidata noortel rohkem liikuda ja sõpradega kohtuda.'],
     words: [130, 190],
   }), { about: 'u 160 sõna' }),
   rubric9('ee2_w_r1', 'Hindamine: 1. ülesanne (10 punkti).', 'vastus kõigile neljale märkmele, kirja vorm'),

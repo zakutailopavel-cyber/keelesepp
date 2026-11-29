@@ -1286,7 +1286,7 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(B.notice('071_d_notice', 'Märka: kuidas räägime tulevikust?', [
-        'Saatest: Rahvaülikool **algab** jaanuaris. · Keelekohvik **hakkab** toimuma … · Tunnid hakkavad toimuma õhtuti.',
+        'Saatest: Kursus **algab** jaanuaris. · Keelekohvik **hakkab** toimuma … · Tunnid hakkavad toimuma õhtuti.',
         'Eesti keeles ei ole eraldi tulevikuvormi. Tulevikku näitab aeg + olevik: Jaanuaris **algab** kursus. Homme helistan kooli.',
         'Uus tegevus algab ja kestab: hakkama + ma-vorm — Ma hakkan kursusel **käima**. · Plaan: kavatsema / plaanima + da-vorm — Ma **kavatsen** eksami **teha**.',
         'Muutus: muutuma + -ks — Kuulamine **muutub** **lihtsamaks**. · Tähtaeg (mis ajaks?): **reedeks**, jaanuari lõpuks, **20. detsembriks**.',
@@ -1405,7 +1405,7 @@ export const LESSONS = withShapes({
         '',
         '**Vaikus.** Aias on lubatud töötada iga päev kella 8-st 21-ni. Õhtul ärgu keegi segagu naabreid valju muusikaga.',
         '',
-        'Kui keegi ei saa mõnel nädalal aias käia, andku ta sellest naabrile või aiaseltsile teada. Olgu peale, kui midagi ununeb: aed on meie kõigi oma ja koos saame hakkama.',
+        'Kui keegi ei saa mõnel nädalal aias käia, andku ta sellest naabrile või aiaseltsile teada. Pole hullu, kui midagi ununeb: aed on meie kõigi oma ja koos saame hakkama.',
       ], [
         ['Mis kuupäevaks tuleb peenra avaldus saata?', '15. märtsiks'],
         ['Mitu peenart saab üks pere?', 'ühe|ühe peenra|üks'],
@@ -1468,7 +1468,7 @@ export const LESSONS = withShapes({
         'pargi – parki (Auto on pargi ees. – Lähme parki.)',
         'koti – kotti (koti sees – pane kotti)',
         'kapi – kappi (kapi uks – pane kappi)',
-        'sada – saada – saaada (kolm pikkust)',
+        'sada – saada – saada! (sada eurot · tahan raha saada · saada mulle kiri!)',
         'Ütle koos õpetajaga: „Las koer jääb aia taha, seal on selleks konks.”',
       ], 'full'), 'välted'),
       'Hääldusnurk (≈ 5 min). Loe iga paar aeglaselt: pargi – parki, koti – kotti, kapi – kappi (teine ja kolmas välde; omastav ja osastav või sisseütlev). Õpilane ütleb, kumba kuulis (1 või 2), ja kordab. Rida 5: kolm väldet. Viimane rida: varjutamine — loe lause, õpilane ütleb samal ajal, siis üksi. Märgi üks sõna, kus pikkus oli vale; see läheb kodutöösse.'),
@@ -1652,9 +1652,9 @@ export const LESSONS = withShapes({
       groups: 'Пункт 4: каждый пишет свой план; потом пары — один «наставник», другой показывает план, потом смена. Один на один: вы — наставник (см. заметку у карточки). Домашний план идёт другому ученику того же уровня (с согласия обоих), учитель передаёт.',
       errors: [
         '«alates jaanuar», «kuni juuni» вместо «alates jaanuarist», «kuni juunini» (-st и -ni).',
-        '«hiljemalt märtsis» вместо «hiljemalt märtsiks», когда это срок (mis ajaks?).',
+        '«hiljemalt märts» вместо «hiljemalt märtsiks / märtsis» (без падежа нельзя; märtsiks = к марту, märtsis = в марте).',
         '«iga teisipäeval» вместо «igal teisipäeval» (iga → igal вместе с -l).',
-        '«selleks, et ma õppida» вместо «selleks, et ma õpin / õpiksin» (после et — полное предложение).',
+        '«selleks, et ma õppida» вместо «selleks, et ma õpiksin» или «selleks, et õppida» (с подлежащим — полное предложение, без подлежащего — da-vorm).',
       ],
       notes: [
         'План — продукт модуля: пять частей шаблона (цель и срок, зачем, шаги со сроками, план B, кто помогает), 80–100 слов, минимум три выражения времени. Связан с уроками 71 (цель) и 73 (план B).',
@@ -1706,7 +1706,7 @@ export const LESSONS = withShapes({
       station(B.notice('074_d_notice', 'Märka: plaani keel', [
         'Sõnumitest: proovieksami teen **hiljemalt märtsiks** · **Igal teisipäeval** ja neljapäeval lähen ujuma.',
         'Aeg: **alates jaanuarist** (-st) · **kuni juunini** (-ni) · tähtaeg **hiljemalt märtsiks** (-ks) · **igal teisipäeval**, iga nädal',
-        'Miks?: **selleks, et** + terve lause — Kuulan raadiot, selleks, et kuulamine muutuks lihtsamaks.',
+        'Miks?: **selleks, et** + terve lause või **da**-vorm — Kuulan raadiot selleks, et kuulamine muutuks lihtsamaks. · Õpin keelt selleks, et tööl hakkama saada.',
         'Plaan B: **kui** see ei õnnestu, **siis** … — Kui üks nädal ei õnnestu, siis teen tunni veebis järele.',
         'Vene keeles „с января до июня” — eesti keeles kaks lõppu: jaanuarist juunini (-st … -ni).',
       ], 'full'), 3, 20),
@@ -1721,7 +1721,7 @@ export const LESSONS = withShapes({
         'Kui eksam ei õnnestu, [siis teen selle sügisel uuesti]. Juunis teen kokkuvõtte ja kirjutan oma järeldused mentorile. Natalja',
       ], ['mais tahan teha B1 eksami', 'selleks, et seal hakkama saada', 'alates jaanuarist', 'Igal teisipäeval', 'hiljemalt märtsiks', 'kuni juunini', 'kui ma mõnel nädalal kursusele ei jõua', 'siis teen selle sügisel uuesti', 'eelmisel aastal käisin kursusel', 'kuigi eksam on tasuta'], 'full', 'g_notice'), [
         'Eesmärk: mis ja millal → mais tahan teha eksami.',
-        'Miks keel on vajalik? → selleks, et + lause.',
+        'Miks keel on vajalik? → selleks, et + da-vorm (hakkama saada).',
         'millest alates? → alates jaanuarist (-st).',
         'kui tihti? → igal teisipäeval.',
         'mis ajaks? → hiljemalt märtsiks (-ks).',
@@ -1822,7 +1822,7 @@ export const LESSONS = withShapes({
         'Esimene põhjus on see, et lubadus on liiga suur. Kes pole kunagi jooksnud, ei jookse jaanuaris kohe kümme kilomeetrit. Parem on alustada väikese sammuga: kaks korda nädalas pool tundi kõndimist.',
         'Teine põhjus: lubadusel ei ole aega ega kohta. „Hakkan sporti tegema” ei ütle, millal ja kus. „Igal esmaspäeval ja neljapäeval kell seitse lähen pärast tööd ujulasse” — see on juba plaan. Pange see kalendrisse nagu tähtis kohtumine.',
         'Kolmas põhjus: me ei mõtle ette, mis võib segada. Kui tööl on kiire või sajab vihma, jääb trenn ära. Seepärast kirjutage kohe üles oma plaan B: kui sajab, teen trenni kodus.',
-        'Neljas põhjus on üksindus. Kes räägib oma plaanist sõbrale, peab seda sagedamini kinni. Sõber võib küsida: „Noh, kuidas läheb?” — ja see aitab rohkem, kui arvate.',
+        'Neljas põhjus on üksindus. Kes räägib oma plaanist sõbrale, peab sellest sagedamini kinni. Sõber võib küsida: „Noh, kuidas läheb?” — ja see aitab rohkem, kui arvate.',
         'Viies põhjus: me unustame end kiita. Kui olete kuu aega oma plaani järgi elanud, tähistage seda väikese asjaga, näiteks uue raamatu või hea õhtusöögiga. Väike rõõm annab jõudu edasi minna. Ja kui üks nädal läheb halvasti, ärge jätke kõike pooleli: alustage järgmisel esmaspäeval uuesti.',
         'Mina olen proovinud mitu korda hommikuti joosta ja alati loobunud. Eelmisel aastal leidsin endale jooksukaaslase. Alguses oli raske, sest hommikul tahtsin magada, aga sõber ootas mind maja ees. Nüüd jookseme koos juba kümnendat kuud. Nii et minu soovitus on lihtne: üks väike lubadus, selge aeg, plaan B ja üks sõber. Head uut aastat!',
       ], [
@@ -1831,16 +1831,16 @@ export const LESSONS = withShapes({
         ['Kuidas soovitab saatejuht alustada, kui inimene pole kunagi jooksnud?', 'väikese sammuga', 'kõige raskema asjaga', 'kohe kümne kilomeetriga'],
         ['Mis puudub saatejuhi arvates lubadusest „Hakkan sporti tegema”?', 'aeg ja koht', 'põhjus', 'sõber'],
         ['Mida soovitab saatejuht kohe paberile üles kirjutada?', 'plaani B', 'kõik oma lubadused', 'trenni hinna'],
-        ['Miks tasub saatejuhi sõnul oma plaanist sõbrale rääkida?', 'siis peab plaani sagedamini kinni', 'siis ei pea ise midagi tegema', 'sõber teeb plaani valmis'],
+        ['Miks tasub saatejuhi sõnul oma plaanist sõbrale rääkida?', 'siis peab plaanist sagedamini kinni', 'siis ei pea ise midagi tegema', 'sõber teeb plaani valmis'],
         ['Mida on saatejuht ise mitu korda proovinud ja pooleli jätnud?', 'hommikuti joosta', 'ujumas käia', 'raha koguda'],
-        ['Mis aitas saatejuhti lõpuks oma plaani kinni pidada?', 'jooksukaaslane', 'uus töö', 'kallis treener'],
+        ['Mis aitas saatejuhti lõpuks oma plaanist kinni pidada?', 'jooksukaaslane', 'uus töö', 'kallis treener'],
       ]))), [
         'Raadiolugu: „Miks?” — kogu lugu räägib, miks lubadused ei õnnestu.',
         'Raadiolugu: „veebruariks on suurem osa lubadustest juba unustatud”.',
         'Raadiolugu: „Parem on alustada väikese sammuga”.',
         'Raadiolugu: „ei ütle, millal ja kus” = aeg ja koht.',
         'Raadiolugu: „kirjutage kohe üles oma plaan B”.',
-        'Raadiolugu: „Kes räägib oma plaanist sõbrale, peab seda sagedamini kinni.”',
+        'Raadiolugu: „Kes räägib oma plaanist sõbrale, peab sellest sagedamini kinni.”',
         'Raadiolugu: „Mina olen proovinud mitu korda hommikuti joosta” (täisminevik, moodul 14).',
         'Raadiolugu: „leidsin endale jooksukaaslase”.',
       ]), { harno: 'L2', task: 'L02' })),

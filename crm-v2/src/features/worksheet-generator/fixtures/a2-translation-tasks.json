@@ -1,0 +1,1898 @@
+{
+  "_about": "A2 „Tõlgi eesti keelde” tasks: the Russian source sentences (ru = as on the sheet now) with Ukrainian and English versions, and the sheet title/instruction for each language. (polite) / (to a friend) / (to several people) in en says whether the Estonian answer needs teie or sina, because English has one „you”. Merge: agent/translation-language. Coverage: a2Translations.test.js.",
+  "tasks": [
+    {
+      "lesson": "a2-007",
+      "phase": "practice",
+      "block": "007_p_tr",
+      "title": {
+        "ru": "Tõlgi: чей?",
+        "uk": "Tõlgi: чий?",
+        "en": "Tõlgi: whose?"
+      },
+      "instruction": {
+        "ru": "Kirjuta eesti keeles. Kasuta kelle-vormi.",
+        "uk": "Kirjuta eesti keeles. Kasuta kelle-vormi.",
+        "en": "Kirjuta eesti keeles. Kasuta kelle-vormi."
+      },
+      "rows": [
+        {
+          "ru": "Чьи это перчатки?",
+          "uk": "Чиї це рукавички?",
+          "en": "Whose gloves are these?"
+        },
+        {
+          "ru": "Это ключ моего брата.",
+          "uk": "Це ключ мого брата.",
+          "en": "This is my brother’s key."
+        },
+        {
+          "ru": "Это не моя шапка.",
+          "uk": "Це не моя шапка.",
+          "en": "This isn’t my hat."
+        },
+        {
+          "ru": "Дети моей сестры живут в Тарту.",
+          "uk": "Діти моєї сестри живуть у Тарту.",
+          "en": "My sister’s children live in Tartu."
+        },
+        {
+          "ru": "Это твой телефон?",
+          "uk": "Це твій телефон?",
+          "en": "Is this your phone? (to a friend)"
+        },
+        {
+          "ru": "Это наша квартира.",
+          "uk": "Це наша квартира.",
+          "en": "This is our flat."
+        },
+        {
+          "ru": "Где сумка Софии?",
+          "uk": "Де сумка Софії?",
+          "en": "Where is Sofia’s bag?"
+        },
+        {
+          "ru": "Собака сына спит на диване.",
+          "uk": "Собака сина спить на дивані.",
+          "en": "My son’s dog is sleeping on the sofa."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-010",
+      "phase": "discover",
+      "block": "010_d_tr",
+      "title": {
+        "ru": "Tõlgi eesti keelde.",
+        "uk": "Tõlgi eesti keelde.",
+        "en": "Tõlgi eesti keelde."
+      },
+      "instruction": {
+        "ru": "Tõlgi laused eesti keelde. Mõtle pere sõnadele.",
+        "uk": "Tõlgi laused eesti keelde. Mõtle pere sõnadele.",
+        "en": "Tõlgi laused eesti keelde. Mõtle pere sõnadele."
+      },
+      "rows": [
+        {
+          "ru": "Это мой двоюродный брат.",
+          "uk": "Це мій двоюрідний брат.",
+          "en": "This is my cousin."
+        },
+        {
+          "ru": "Мой дядя живёт в Тарту.",
+          "uk": "Мій дядько живе в Тарту.",
+          "en": "My uncle lives in Tartu."
+        },
+        {
+          "ru": "Сестра похожа на маму.",
+          "uk": "Сестра схожа на маму.",
+          "en": "My sister looks like our mother."
+        },
+        {
+          "ru": "Чья это фотография?",
+          "uk": "Чия це фотографія?",
+          "en": "Whose photo is this?"
+        },
+        {
+          "ru": "У меня большая семья.",
+          "uk": "У мене велика родина.",
+          "en": "I have a big family."
+        },
+        {
+          "ru": "Мой брат выше, чем я.",
+          "uk": "Мій брат вищий за мене.",
+          "en": "My brother is taller than me."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-010",
+      "phase": "practice",
+      "block": "010_p_tr",
+      "title": {
+        "ru": "Keel. Tõlgi eesti keelde.",
+        "uk": "Keel. Tõlgi eesti keelde.",
+        "en": "Keel. Tõlgi eesti keelde."
+      },
+      "instruction": {
+        "ru": "Kirjuta vene lause eesti keeles. Kasuta õiget vormi.",
+        "uk": "Kirjuta ukrainakeelne lause eesti keeles. Kasuta õiget vormi.",
+        "en": "Kirjuta ingliskeelne lause eesti keeles. Kasuta õiget vormi."
+      },
+      "rows": [
+        {
+          "ru": "У меня два брата.",
+          "uk": "У мене два брати.",
+          "en": "I have two brothers."
+        },
+        {
+          "ru": "Это машина моего отца.",
+          "uk": "Це машина мого батька.",
+          "en": "This is my father’s car."
+        },
+        {
+          "ru": "У неё тёмные волосы.",
+          "uk": "У неї темне волосся.",
+          "en": "She has dark hair."
+        },
+        {
+          "ru": "Он моложе, чем я.",
+          "uk": "Він молодший за мене.",
+          "en": "He is younger than me."
+        },
+        {
+          "ru": "Чья это сумка?",
+          "uk": "Чия це сумка?",
+          "en": "Whose bag is this?"
+        }
+      ]
+    },
+    {
+      "lesson": "a2-015",
+      "phase": "discover",
+      "block": "015_d_tr",
+      "title": {
+        "ru": "Tõlgi eesti keelde.",
+        "uk": "Tõlgi eesti keelde.",
+        "en": "Tõlgi eesti keelde."
+      },
+      "instruction": {
+        "ru": "Tõlgi iga lause eesti keelde.",
+        "uk": "Tõlgi iga lause eesti keelde.",
+        "en": "Tõlgi iga lause eesti keelde."
+      },
+      "rows": [
+        {
+          "ru": "Мой рабочий день начинается в восемь.",
+          "uk": "Мій робочий день починається о восьмій.",
+          "en": "My working day starts at eight."
+        },
+        {
+          "ru": "Обед в двенадцать.",
+          "uk": "Обід о дванадцятій.",
+          "en": "Lunch is at twelve."
+        },
+        {
+          "ru": "Я иногда хожу в сауну.",
+          "uk": "Я іноді ходжу в сауну.",
+          "en": "I sometimes go to the sauna."
+        },
+        {
+          "ru": "В субботу я сплю долго.",
+          "uk": "У суботу я довго сплю.",
+          "en": "On Saturday I sleep late."
+        },
+        {
+          "ru": "Сначала я убираю, потом отдыхаю.",
+          "uk": "Спочатку я прибираю, потім відпочиваю.",
+          "en": "First I clean, then I rest."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-015",
+      "phase": "practice",
+      "block": "015_p_tr",
+      "title": {
+        "ru": "Keel. Tõlgi eesti keelde.",
+        "uk": "Keel. Tõlgi eesti keelde.",
+        "en": "Keel. Tõlgi eesti keelde."
+      },
+      "instruction": {
+        "ru": "Kirjuta need laused eesti keeles.",
+        "uk": "Kirjuta need laused eesti keeles.",
+        "en": "Kirjuta need laused eesti keeles."
+      },
+      "rows": [
+        {
+          "ru": "Который час? Четверть пятого.",
+          "uk": "Котра година? Чверть на п’яту.",
+          "en": "What time is it? A quarter past four."
+        },
+        {
+          "ru": "Я работаю с восьми до четырёх.",
+          "uk": "Я працюю з восьмої до четвертої.",
+          "en": "I work from eight to four."
+        },
+        {
+          "ru": "Я редко хожу в кино.",
+          "uk": "Я рідко ходжу в кіно.",
+          "en": "I rarely go to the cinema."
+        },
+        {
+          "ru": "В субботу мы отдыхаем.",
+          "uk": "У суботу ми відпочиваємо.",
+          "en": "On Saturday we rest."
+        },
+        {
+          "ru": "Сначала я ем, потом иду на работу.",
+          "uk": "Спочатку я їм, потім іду на роботу.",
+          "en": "First I eat, then I go to work."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-016",
+      "phase": "practice",
+      "block": "016_p_tr",
+      "title": {
+        "ru": "Tõlgi: где что стоит?",
+        "uk": "Tõlgi: де що стоїть?",
+        "en": "Tõlgi: where is what?"
+      },
+      "instruction": {
+        "ru": "Kirjuta lause eesti keeles. Mõtle kus-vormile (-s).",
+        "uk": "Kirjuta lause eesti keeles. Mõtle kus-vormile (-s).",
+        "en": "Kirjuta lause eesti keeles. Mõtle kus-vormile (-s)."
+      },
+      "rows": [
+        {
+          "ru": "В моей комнате есть кровать и стол.",
+          "uk": "У моїй кімнаті є ліжко і стіл.",
+          "en": "There is a bed and a table in my room."
+        },
+        {
+          "ru": "Холодильник на кухне.",
+          "uk": "Холодильник на кухні.",
+          "en": "The fridge is in the kitchen."
+        },
+        {
+          "ru": "В ванной нет окна.",
+          "uk": "У ванній немає вікна.",
+          "en": "There is no window in the bathroom."
+        },
+        {
+          "ru": "В шкафу мои платья.",
+          "uk": "У шафі мої сукні.",
+          "en": "My dresses are in the wardrobe."
+        },
+        {
+          "ru": "В прихожей висит зеркало.",
+          "uk": "У передпокої висить дзеркало.",
+          "en": "There is a mirror in the hall."
+        },
+        {
+          "ru": "В квартире три комнаты.",
+          "uk": "У квартирі три кімнати.",
+          "en": "The flat has three rooms."
+        },
+        {
+          "ru": "В гостиной стоит новый диван.",
+          "uk": "У вітальні стоїть новий диван.",
+          "en": "There is a new sofa in the living room."
+        },
+        {
+          "ru": "Мои книги в коробке.",
+          "uk": "Мої книжки в коробці.",
+          "en": "My books are in the box."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-020",
+      "phase": "discover",
+      "block": "020_d_tr",
+      "title": {
+        "ru": "Tõlgi eesti keelde.",
+        "uk": "Tõlgi eesti keelde.",
+        "en": "Tõlgi eesti keelde."
+      },
+      "instruction": {
+        "ru": "Tõlgi kodu ja ümbruse laused vene keelest eesti keelde.",
+        "uk": "Tõlgi kodu ja ümbruse laused ukraina keelest eesti keelde.",
+        "en": "Tõlgi kodu ja ümbruse laused inglise keelest eesti keelde."
+      },
+      "rows": [
+        {
+          "ru": "Я иду домой.",
+          "uk": "Я йду додому.",
+          "en": "I’m going home."
+        },
+        {
+          "ru": "Ключи на столе.",
+          "uk": "Ключі на столі.",
+          "en": "The keys are on the table."
+        },
+        {
+          "ru": "Магазин рядом с банком.",
+          "uk": "Магазин поруч із банком.",
+          "en": "The shop is next to the bank."
+        },
+        {
+          "ru": "Он приходит с работы в шесть.",
+          "uk": "Він приходить з роботи о шостій.",
+          "en": "He comes home from work at six."
+        },
+        {
+          "ru": "Дети во дворе.",
+          "uk": "Діти надворі.",
+          "en": "The children are outside."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-020",
+      "phase": "practice",
+      "block": "020_p_tr",
+      "title": {
+        "ru": "Keel 5. Tõlgi eesti keelde.",
+        "uk": "Keel 5. Tõlgi eesti keelde.",
+        "en": "Keel 5. Tõlgi eesti keelde."
+      },
+      "instruction": {
+        "ru": "Tõlkige korteri laused eesti keelde.",
+        "uk": "Tõlkige korteri laused eesti keelde.",
+        "en": "Tõlkige korteri laused eesti keelde."
+      },
+      "rows": [
+        {
+          "ru": "Я живу на втором этаже.",
+          "uk": "Я живу на другому поверсі.",
+          "en": "I live on the second floor."
+        },
+        {
+          "ru": "Остановка напротив дома.",
+          "uk": "Зупинка навпроти будинку.",
+          "en": "The stop is opposite the house."
+        },
+        {
+          "ru": "Я иду на работу.",
+          "uk": "Я йду на роботу.",
+          "en": "I’m going to work."
+        },
+        {
+          "ru": "Книги на полке.",
+          "uk": "Книжки на полиці.",
+          "en": "The books are on the shelf."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-020",
+      "phase": "transfer",
+      "block": "020_t_tr",
+      "title": {
+        "ru": "Tõlgi eesti keelde.",
+        "uk": "Tõlgi eesti keelde.",
+        "en": "Tõlgi eesti keelde."
+      },
+      "instruction": {
+        "ru": "Need laused tahad kirjutada Tõnisele. Kirjuta need eesti keeles.",
+        "uk": "Need laused tahad kirjutada Tõnisele. Kirjuta need eesti keeles.",
+        "en": "Need laused tahad kirjutada Tõnisele. Kirjuta need eesti keeles."
+      },
+      "rows": [
+        {
+          "ru": "Школа напротив дома.",
+          "uk": "Школа навпроти будинку.",
+          "en": "The school is opposite the house."
+        },
+        {
+          "ru": "Я езжу в центр на автобусе.",
+          "uk": "Я їжджу в центр автобусом.",
+          "en": "I go to the centre by bus."
+        },
+        {
+          "ru": "Парк недалеко.",
+          "uk": "Парк недалеко.",
+          "en": "The park is not far."
+        },
+        {
+          "ru": "Вечером здесь тихо.",
+          "uk": "Увечері тут тихо.",
+          "en": "It is quiet here in the evening."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-024",
+      "phase": "practice",
+      "block": "024_p_tr",
+      "title": {
+        "ru": "Tõlgi silt.",
+        "uk": "Tõlgi silt.",
+        "en": "Tõlgi silt."
+      },
+      "instruction": {
+        "ru": "Kirjuta sildi tekst eesti keeles.",
+        "uk": "Kirjuta sildi tekst eesti keeles.",
+        "en": "Kirjuta sildi tekst eesti keeles."
+      },
+      "rows": [
+        {
+          "ru": "Открыто с девяти до пяти.",
+          "uk": "Відчинено з дев’ятої до п’ятої.",
+          "en": "Open from nine to five."
+        },
+        {
+          "ru": "В субботу закрыто.",
+          "uk": "У суботу зачинено.",
+          "en": "Closed on Saturday."
+        },
+        {
+          "ru": "Обед с часу до двух.",
+          "uk": "Обідня перерва з першої до другої.",
+          "en": "Lunch break from one to two."
+        },
+        {
+          "ru": "Вход со стороны парковки.",
+          "uk": "Вхід з боку парковки.",
+          "en": "Entrance from the car park side."
+        },
+        {
+          "ru": "Касса на втором этаже.",
+          "uk": "Каса на другому поверсі.",
+          "en": "The checkout is on the second floor."
+        },
+        {
+          "ru": "Вернусь через десять минут.",
+          "uk": "Повернуся за десять хвилин.",
+          "en": "Back in ten minutes."
+        },
+        {
+          "ru": "Аптека открыта каждый день.",
+          "uk": "Аптека відчинена щодня.",
+          "en": "The pharmacy is open every day."
+        },
+        {
+          "ru": "Парковка три часа бесплатно.",
+          "uk": "Парковка безкоштовна три години.",
+          "en": "Parking is free for three hours."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-025",
+      "phase": "discover",
+      "block": "025_d_tr",
+      "title": {
+        "ru": "Tõlgi eesti keelde.",
+        "uk": "Tõlgi eesti keelde.",
+        "en": "Tõlgi eesti keelde."
+      },
+      "instruction": {
+        "ru": "Tõlkige laused vene keelest eesti keelde.",
+        "uk": "Tõlkige laused ukraina keelest eesti keelde.",
+        "en": "Tõlkige laused inglise keelest eesti keelde."
+      },
+      "rows": [
+        {
+          "ru": "Извините, где находится вокзал?",
+          "uk": "Вибачте, де вокзал?",
+          "en": "Excuse me, where is the station?"
+        },
+        {
+          "ru": "Идите прямо и поверните налево.",
+          "uk": "Ідіть прямо й поверніть ліворуч.",
+          "en": "Go straight on and turn left. (polite)"
+        },
+        {
+          "ru": "Не ждите меня!",
+          "uk": "Не чекайте мене!",
+          "en": "Don’t wait for me! (to several people)"
+        },
+        {
+          "ru": "Аптека открыта до восьми.",
+          "uk": "Аптека відчинена до восьмої.",
+          "en": "The pharmacy is open until eight."
+        },
+        {
+          "ru": "Я иду на почту.",
+          "uk": "Я йду на пошту.",
+          "en": "I’m going to the post office."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-025",
+      "phase": "practice",
+      "block": "025_p_tr",
+      "title": {
+        "ru": "Keel 5. Tõlgi eesti keelde.",
+        "uk": "Keel 5. Tõlgi eesti keelde.",
+        "en": "Keel 5. Tõlgi eesti keelde."
+      },
+      "instruction": {
+        "ru": "Tõlkige silt või lause eesti keelde.",
+        "uk": "Tõlkige silt või lause eesti keelde.",
+        "en": "Tõlkige silt või lause eesti keelde."
+      },
+      "rows": [
+        {
+          "ru": "Где ближайшая аптека?",
+          "uk": "Де найближча аптека?",
+          "en": "Where is the nearest pharmacy?"
+        },
+        {
+          "ru": "Поверните направо.",
+          "uk": "Поверніть праворуч.",
+          "en": "Turn right. (polite)"
+        },
+        {
+          "ru": "В воскресенье закрыто.",
+          "uk": "У неділю зачинено.",
+          "en": "Closed on Sunday."
+        },
+        {
+          "ru": "Не забудь билет!",
+          "uk": "Не забудь квиток!",
+          "en": "Don’t forget your ticket! (to a friend)"
+        }
+      ]
+    },
+    {
+      "lesson": "a2-028",
+      "phase": "practice",
+      "block": "028_p_tr",
+      "title": {
+        "ru": "Tõlgi eesti keelde.",
+        "uk": "Tõlgi eesti keelde.",
+        "en": "Tõlgi eesti keelde."
+      },
+      "instruction": {
+        "ru": "Kuidas öelda seda kohvikus eesti keeles? Tõlgi lause.",
+        "uk": "Kuidas öelda seda kohvikus eesti keeles? Tõlgi lause.",
+        "en": "Kuidas öelda seda kohvikus eesti keeles? Tõlgi lause."
+      },
+      "rows": [
+        {
+          "ru": "Что в этом супе?",
+          "uk": "Що в цьому супі?",
+          "en": "What is in this soup?"
+        },
+        {
+          "ru": "У вас есть что-нибудь вегетарианское?",
+          "uk": "У вас є щось вегетаріанське?",
+          "en": "Do you have anything vegetarian?"
+        },
+        {
+          "ru": "Я хочу куриный суп и стакан воды.",
+          "uk": "Я хочу курячий суп і склянку води.",
+          "en": "I would like chicken soup and a glass of water."
+        },
+        {
+          "ru": "Рыба сегодня закончилась.",
+          "uk": "Риба сьогодні закінчилася.",
+          "en": "The fish is sold out today."
+        },
+        {
+          "ru": "Мне не нравится свинина.",
+          "uk": "Я не люблю свинину.",
+          "en": "I don’t like pork."
+        },
+        {
+          "ru": "Пожалуйста, без сливок: у меня аллергия.",
+          "uk": "Будь ласка, без вершків: у мене алергія.",
+          "en": "No cream, please: I have an allergy."
+        },
+        {
+          "ru": "Можно заплатить картой?",
+          "uk": "Можна заплатити карткою?",
+          "en": "Can I pay by card?"
+        },
+        {
+          "ru": "Мне, пожалуйста, большой чай без сахара.",
+          "uk": "Мені, будь ласка, великий чай без цукру.",
+          "en": "A large tea without sugar for me, please."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-030",
+      "phase": "discover",
+      "block": "030_d_tr",
+      "title": {
+        "ru": "Tõlgi eesti keelde.",
+        "uk": "Tõlgi eesti keelde.",
+        "en": "Tõlgi eesti keelde."
+      },
+      "instruction": {
+        "ru": "Kordamine: ütle vene lause eesti keeles.",
+        "uk": "Kordamine: ütle ukrainakeelne lause eesti keeles.",
+        "en": "Kordamine: ütle ingliskeelne lause eesti keeles."
+      },
+      "rows": [
+        {
+          "ru": "Я не ем рыбу.",
+          "uk": "Я не їм рибу.",
+          "en": "I don’t eat fish."
+        },
+        {
+          "ru": "Литр молока и пачку масла, пожалуйста.",
+          "uk": "Літр молока і пачку масла, будь ласка.",
+          "en": "A litre of milk and a packet of butter, please."
+        },
+        {
+          "ru": "У вас есть суп?",
+          "uk": "У вас є суп?",
+          "en": "Do you have soup?"
+        },
+        {
+          "ru": "Кофе без сахара, пожалуйста.",
+          "uk": "Каву без цукру, будь ласка.",
+          "en": "Coffee without sugar, please."
+        },
+        {
+          "ru": "Сколько это стоит?",
+          "uk": "Скільки це коштує?",
+          "en": "How much does it cost?"
+        },
+        {
+          "ru": "Всего десять евро.",
+          "uk": "Усього десять євро.",
+          "en": "Ten euros in total."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-030",
+      "phase": "practice",
+      "block": "030_p_tr",
+      "title": {
+        "ru": "Keel. Tõlgi eesti keelde.",
+        "uk": "Keel. Tõlgi eesti keelde.",
+        "en": "Keel. Tõlgi eesti keelde."
+      },
+      "instruction": {
+        "ru": "Tõlkige kohviku lause vene keelest eesti keelde.",
+        "uk": "Tõlkige kohviku lause ukraina keelest eesti keelde.",
+        "en": "Tõlkige kohviku lause inglise keelest eesti keelde."
+      },
+      "rows": [
+        {
+          "ru": "Мне, пожалуйста, суп и чай.",
+          "uk": "Мені, будь ласка, суп і чай.",
+          "en": "Soup and tea for me, please."
+        },
+        {
+          "ru": "Я не пью молоко.",
+          "uk": "Я не п’ю молоко.",
+          "en": "I don’t drink milk."
+        },
+        {
+          "ru": "Счёт, пожалуйста.",
+          "uk": "Рахунок, будь ласка.",
+          "en": "The bill, please."
+        },
+        {
+          "ru": "Сколько стоит кофе?",
+          "uk": "Скільки коштує кава?",
+          "en": "How much is the coffee?"
+        }
+      ]
+    },
+    {
+      "lesson": "a2-035",
+      "phase": "discover",
+      "block": "035_d_tr",
+      "title": {
+        "ru": "Tõlgi eesti keelde.",
+        "uk": "Tõlgi eesti keelde.",
+        "en": "Tõlgi eesti keelde."
+      },
+      "instruction": {
+        "ru": "Kordamine: öelge vene lause eesti keeles ja kirjutage see.",
+        "uk": "Kordamine: öelge ukrainakeelne lause eesti keeles ja kirjutage see.",
+        "en": "Kordamine: öelge ingliskeelne lause eesti keeles ja kirjutage see."
+      },
+      "rows": [
+        {
+          "ru": "Я ищу зимние сапоги.",
+          "uk": "Я шукаю зимові чоботи.",
+          "en": "I’m looking for winter boots."
+        },
+        {
+          "ru": "Это стоит сорок пять евро.",
+          "uk": "Це коштує сорок п’ять євро.",
+          "en": "It costs forty-five euros."
+        },
+        {
+          "ru": "У вас есть размер поменьше?",
+          "uk": "У вас є менший розмір?",
+          "en": "Do you have a smaller size?"
+        },
+        {
+          "ru": "Синяя сумка дороже.",
+          "uk": "Синя сумка дорожча.",
+          "en": "The blue bag is more expensive."
+        },
+        {
+          "ru": "Скидка действует до воскресенья.",
+          "uk": "Знижка діє до неділі.",
+          "en": "The discount is valid until Sunday."
+        },
+        {
+          "ru": "Молния сломана, я хочу деньги обратно.",
+          "uk": "Блискавка зламана, я хочу повернути гроші.",
+          "en": "The zip is broken, I want my money back."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-035",
+      "phase": "practice",
+      "block": "035_p_tr",
+      "title": {
+        "ru": "Keel. Tõlgi eesti keelde.",
+        "uk": "Keel. Tõlgi eesti keelde.",
+        "en": "Keel. Tõlgi eesti keelde."
+      },
+      "instruction": {
+        "ru": "Keel: tõlkige poes öeldud lause eesti keelde.",
+        "uk": "Keel: tõlkige poes öeldud lause eesti keelde.",
+        "en": "Keel: tõlkige poes öeldud lause eesti keelde."
+      },
+      "rows": [
+        {
+          "ru": "Сколько стоит эта куртка?",
+          "uk": "Скільки коштує ця куртка?",
+          "en": "How much is this jacket?"
+        },
+        {
+          "ru": "Можно это примерить?",
+          "uk": "Можна це приміряти?",
+          "en": "Can I try this on?"
+        },
+        {
+          "ru": "Чёрная сумка дешевле.",
+          "uk": "Чорна сумка дешевша.",
+          "en": "The black bag is cheaper."
+        },
+        {
+          "ru": "Сохраните чек.",
+          "uk": "Збережіть чек.",
+          "en": "Keep the receipt. (polite)"
+        }
+      ]
+    },
+    {
+      "lesson": "a2-039",
+      "phase": "practice",
+      "block": "039_p_tr",
+      "title": {
+        "ru": "Kuidas öelda telefonis?",
+        "uk": "Kuidas öelda telefonis?",
+        "en": "Kuidas öelda telefonis?"
+      },
+      "instruction": {
+        "ru": "Kuidas sa seda telefonis eesti keeles ütled? Tõlgi lause.",
+        "uk": "Kuidas sa seda telefonis eesti keeles ütled? Tõlgi lause.",
+        "en": "Kuidas sa seda telefonis eesti keeles ütled? Tõlgi lause."
+      },
+      "rows": [
+        {
+          "ru": "Я звоню по поводу счёта.",
+          "uk": "Я телефоную щодо рахунку.",
+          "en": "I’m calling about my bill."
+        },
+        {
+          "ru": "Повторите, пожалуйста, ещё раз.",
+          "uk": "Повторіть, будь ласка, ще раз.",
+          "en": "Could you repeat that, please? (polite)"
+        },
+        {
+          "ru": "Говорите, пожалуйста, медленнее.",
+          "uk": "Говоріть, будь ласка, повільніше.",
+          "en": "Please speak more slowly. (polite)"
+        },
+        {
+          "ru": "Моя фамилия по буквам: М, Е, Т, С.",
+          "uk": "Моє прізвище по літерах: М, Е, Т, С.",
+          "en": "My surname letter by letter: M, E, T, S."
+        },
+        {
+          "ru": "У меня не работает интернет.",
+          "uk": "У мене не працює інтернет.",
+          "en": "My internet isn’t working."
+        },
+        {
+          "ru": "Соедините меня, пожалуйста, с техником.",
+          "uk": "З’єднайте мене, будь ласка, з техніком.",
+          "en": "Please put me through to a technician. (polite)"
+        },
+        {
+          "ru": "Когда вы мне перезвоните?",
+          "uk": "Коли ви мені передзвоните?",
+          "en": "When will you call me back? (polite)"
+        },
+        {
+          "ru": "Спасибо, больше вопросов нет.",
+          "uk": "Дякую, більше питань немає.",
+          "en": "Thank you, I have no more questions."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-040",
+      "phase": "discover",
+      "block": "040_d_tr",
+      "title": {
+        "ru": "Tõlgi eesti keelde.",
+        "uk": "Tõlgi eesti keelde.",
+        "en": "Tõlgi eesti keelde."
+      },
+      "instruction": {
+        "ru": "Kuidas öelda seda teeninduses? Kirjuta lause eesti keeles.",
+        "uk": "Kuidas öelda seda teeninduses? Kirjuta lause eesti keeles.",
+        "en": "Kuidas öelda seda teeninduses? Kirjuta lause eesti keeles."
+      },
+      "rows": [
+        {
+          "ru": "Я хочу записаться к врачу.",
+          "uk": "Я хочу записатися до лікаря.",
+          "en": "I would like to make a doctor’s appointment."
+        },
+        {
+          "ru": "Можно прийти раньше?",
+          "uk": "Можна прийти раніше?",
+          "en": "Can I come earlier?"
+        },
+        {
+          "ru": "Здесь нельзя есть.",
+          "uk": "Тут не можна їсти.",
+          "en": "You may not eat here."
+        },
+        {
+          "ru": "Заполните бланк печатными буквами.",
+          "uk": "Заповніть бланк друкованими літерами.",
+          "en": "Fill in the form in capital letters. (polite)"
+        },
+        {
+          "ru": "Подождите, пожалуйста, я вас соединяю.",
+          "uk": "Зачекайте, будь ласка, я вас з’єдную.",
+          "en": "Please hold, I’m putting you through. (polite)"
+        }
+      ]
+    },
+    {
+      "lesson": "a2-040",
+      "phase": "practice",
+      "block": "040_p_tr",
+      "title": {
+        "ru": "Keel 5. Tõlgi eesti keelde.",
+        "uk": "Keel 5. Tõlgi eesti keelde.",
+        "en": "Keel 5. Tõlgi eesti keelde."
+      },
+      "instruction": {
+        "ru": "Kirjutage teeninduse laused eesti keeles.",
+        "uk": "Kirjutage teeninduse laused eesti keeles.",
+        "en": "Kirjutage teeninduse laused eesti keeles."
+      },
+      "rows": [
+        {
+          "ru": "Можно записаться на пятницу?",
+          "uk": "Можна записатися на п’ятницю?",
+          "en": "Can I book an appointment for Friday?"
+        },
+        {
+          "ru": "Вы должны взять с собой паспорт.",
+          "uk": "Ви повинні взяти із собою паспорт.",
+          "en": "You have to bring your passport. (polite)"
+        },
+        {
+          "ru": "Здесь нельзя громко говорить.",
+          "uk": "Тут не можна голосно говорити.",
+          "en": "You may not talk loudly here."
+        },
+        {
+          "ru": "Напишите имя печатными буквами.",
+          "uk": "Напишіть ім’я друкованими літерами.",
+          "en": "Write your name in capital letters. (polite)"
+        },
+        {
+          "ru": "Я перезвоню вам завтра.",
+          "uk": "Я передзвоню вам завтра.",
+          "en": "I will call you back tomorrow. (polite)"
+        }
+      ]
+    },
+    {
+      "lesson": "a2-040",
+      "phase": "transfer",
+      "block": "040_t_tr",
+      "title": {
+        "ru": "Tõlgi eesti keelde.",
+        "uk": "Tõlgi eesti keelde.",
+        "en": "Tõlgi eesti keelde."
+      },
+      "instruction": {
+        "ru": "Kirjutage kolimise laused eesti keeles.",
+        "uk": "Kirjutage kolimise laused eesti keeles.",
+        "en": "Kirjutage kolimise laused eesti keeles."
+      },
+      "rows": [
+        {
+          "ru": "Я переехал в новую квартиру.",
+          "uk": "Я переїхав у нову квартиру.",
+          "en": "I have moved into a new flat."
+        },
+        {
+          "ru": "Мне нужно зарегистрировать место жительства.",
+          "uk": "Мені потрібно зареєструвати місце проживання.",
+          "en": "I need to register my place of residence."
+        },
+        {
+          "ru": "Мне нужен интернет.",
+          "uk": "Мені потрібен інтернет.",
+          "en": "I need internet."
+        },
+        {
+          "ru": "Техник может прийти в субботу?",
+          "uk": "Технік може прийти в суботу?",
+          "en": "Can the technician come on Saturday?"
+        },
+        {
+          "ru": "В подъезде нельзя курить.",
+          "uk": "У під’їзді не можна курити.",
+          "en": "Smoking is not allowed in the stairwell."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-043",
+      "phase": "practice",
+      "block": "043_p_tr",
+      "title": {
+        "ru": "Öelge eesti keeles.",
+        "uk": "Öelge eesti keeles.",
+        "en": "Öelge eesti keeles."
+      },
+      "instruction": {
+        "ru": "Arst räägib vene patsiendiga. Ütle iga lause eesti keeles ja kirjuta üles.",
+        "uk": "Arst räägib ukraina patsiendiga. Ütle iga lause eesti keeles ja kirjuta üles.",
+        "en": "Arst räägib ingliskeelse patsiendiga. Ütle iga lause eesti keeles ja kirjuta üles."
+      },
+      "rows": [
+        {
+          "ru": "Что у вас болит?",
+          "uk": "Що у вас болить?",
+          "en": "Where does it hurt? (polite)"
+        },
+        {
+          "ru": "Когда началась боль?",
+          "uk": "Коли почався біль?",
+          "en": "When did the pain start?"
+        },
+        {
+          "ru": "Как долго у вас температура?",
+          "uk": "Як довго у вас температура?",
+          "en": "How long have you had a fever? (polite)"
+        },
+        {
+          "ru": "Отдыхайте дома три дня.",
+          "uk": "Відпочивайте вдома три дні.",
+          "en": "Rest at home for three days. (polite)"
+        },
+        {
+          "ru": "Пейте много воды.",
+          "uk": "Пийте багато води.",
+          "en": "Drink a lot of water. (polite)"
+        },
+        {
+          "ru": "Не ходите на работу.",
+          "uk": "Не ходіть на роботу.",
+          "en": "Don’t go to work. (polite)"
+        },
+        {
+          "ru": "Не поднимайте ничего тяжёлого.",
+          "uk": "Не піднімайте нічого важкого.",
+          "en": "Don’t lift anything heavy. (polite)"
+        },
+        {
+          "ru": "Приходите через неделю.",
+          "uk": "Приходьте через тиждень.",
+          "en": "Come back in a week. (polite)"
+        }
+      ]
+    },
+    {
+      "lesson": "a2-045",
+      "phase": "discover",
+      "block": "045_d_tr",
+      "title": {
+        "ru": "Vene keelest eesti keelde.",
+        "uk": "Ukraina keelest eesti keelde.",
+        "en": "Inglise keelest eesti keelde."
+      },
+      "instruction": {
+        "ru": "Kordamine: ütle iga lause eesti keeles ja kirjuta see üles.",
+        "uk": "Kordamine: ütle iga lause eesti keeles ja kirjuta see üles.",
+        "en": "Kordamine: ütle iga lause eesti keeles ja kirjuta see üles."
+      },
+      "rows": [
+        {
+          "ru": "У меня болит горло.",
+          "uk": "У мене болить горло.",
+          "en": "I have a sore throat."
+        },
+        {
+          "ru": "У меня нет температуры.",
+          "uk": "У мене немає температури.",
+          "en": "I don’t have a fever."
+        },
+        {
+          "ru": "Когда началась боль?",
+          "uk": "Коли почався біль?",
+          "en": "When did the pain start?"
+        },
+        {
+          "ru": "Принимайте две таблетки в день.",
+          "uk": "Приймайте дві таблетки на день.",
+          "en": "Take two tablets a day. (polite)"
+        },
+        {
+          "ru": "Мне нужно отменить приём.",
+          "uk": "Мені потрібно скасувати прийом.",
+          "en": "I need to cancel my appointment."
+        },
+        {
+          "ru": "У ребёнка болят уши.",
+          "uk": "У дитини болять вуха.",
+          "en": "The child has an earache."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-048",
+      "phase": "practice",
+      "block": "048_p_tr",
+      "title": {
+        "ru": "Kuidas öelda eesti keeles?",
+        "uk": "Kuidas öelda eesti keeles?",
+        "en": "Kuidas öelda eesti keeles?"
+      },
+      "instruction": {
+        "ru": "Sofia tahab need laused eesti keeles öelda. Tõlgi iga lause.",
+        "uk": "Sofia tahab need laused eesti keeles öelda. Tõlgi iga lause.",
+        "en": "Sofia tahab need laused eesti keeles öelda. Tõlgi iga lause."
+      },
+      "rows": [
+        {
+          "ru": "В пятницу я иду с друзьями в кино.",
+          "uk": "У п’ятницю я йду з друзями в кіно.",
+          "en": "On Friday I’m going to the cinema with friends."
+        },
+        {
+          "ru": "Хочешь пойти со мной в театр?",
+          "uk": "Хочеш піти зі мною в театр?",
+          "en": "Do you want to go to the theatre with me? (to a friend)"
+        },
+        {
+          "ru": "К сожалению, я не могу, потому что я на работе.",
+          "uk": "На жаль, я не можу, бо я на роботі.",
+          "en": "Unfortunately I can’t, because I’m at work."
+        },
+        {
+          "ru": "Спасибо за приглашение!",
+          "uk": "Дякую за запрошення!",
+          "en": "Thank you for the invitation!"
+        },
+        {
+          "ru": "Как насчёт воскресенья?",
+          "uk": "Як щодо неділі?",
+          "en": "What about Sunday?"
+        },
+        {
+          "ru": "Встречаемся в пять часов перед кинотеатром.",
+          "uk": "Зустрічаємося о п’ятій перед кінотеатром.",
+          "en": "Let’s meet at five in front of the cinema."
+        },
+        {
+          "ru": "В субботу ко мне в гости придёт сестра.",
+          "uk": "У суботу до мене в гості прийде сестра.",
+          "en": "On Saturday my sister is coming to visit me."
+        },
+        {
+          "ru": "С удовольствием! Во сколько начинается концерт?",
+          "uk": "Із задоволенням! О котрій починається концерт?",
+          "en": "With pleasure! What time does the concert start?"
+        }
+      ]
+    },
+    {
+      "lesson": "a2-052",
+      "phase": "practice",
+      "block": "052_p_tr",
+      "title": {
+        "ru": "Vene keelest eesti keelde.",
+        "uk": "Ukraina keelest eesti keelde.",
+        "en": "Inglise keelest eesti keelde."
+      },
+      "instruction": {
+        "ru": "Ütle iga lause eesti keeles ja kirjuta see üles.",
+        "uk": "Ütle iga lause eesti keeles ja kirjuta see üles.",
+        "en": "Ütle iga lause eesti keeles ja kirjuta see üles."
+      },
+      "rows": [
+        {
+          "ru": "В Пярну теплее, чем на хуторе.",
+          "uk": "У Пярну тепліше, ніж на хуторі.",
+          "en": "It is warmer in Pärnu than at the farm."
+        },
+        {
+          "ru": "Хутор дешевле, чем спа.",
+          "uk": "Хутір дешевший, ніж спа.",
+          "en": "The farm is cheaper than the spa."
+        },
+        {
+          "ru": "Дорога на хутор короче.",
+          "uk": "Дорога на хутір коротша.",
+          "en": "The road to the farm is shorter."
+        },
+        {
+          "ru": "Какое из двух мест лучше?",
+          "uk": "Яке з двох місць краще?",
+          "en": "Which of the two places is better?"
+        },
+        {
+          "ru": "Сегодня погода хуже, чем вчера.",
+          "uk": "Сьогодні погода гірша, ніж учора.",
+          "en": "The weather is worse today than yesterday."
+        },
+        {
+          "ru": "У моря ветер сильнее.",
+          "uk": "Біля моря вітер сильніший.",
+          "en": "The wind is stronger by the sea."
+        },
+        {
+          "ru": "В лесу тише, чем в городе.",
+          "uk": "У лісі тихіше, ніж у місті.",
+          "en": "It is quieter in the forest than in the city."
+        },
+        {
+          "ru": "По-моему, Таллин красивее.",
+          "uk": "На мою думку, Таллінн гарніший.",
+          "en": "In my opinion, Tallinn is more beautiful."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-055",
+      "phase": "discover",
+      "block": "055_d_tr",
+      "title": {
+        "ru": "Vene keelest eesti keelde.",
+        "uk": "Ukraina keelest eesti keelde.",
+        "en": "Inglise keelest eesti keelde."
+      },
+      "instruction": {
+        "ru": "Kordamine: tõlgi iga lause eesti keelde ja kirjuta see vihikusse.",
+        "uk": "Kordamine: tõlgi iga lause eesti keelde ja kirjuta see vihikusse.",
+        "en": "Kordamine: tõlgi iga lause eesti keelde ja kirjuta see vihikusse."
+      },
+      "rows": [
+        {
+          "ru": "Вчера шёл снег и дул ветер.",
+          "uk": "Учора йшов сніг і дув вітер.",
+          "en": "Yesterday it snowed and the wind was blowing."
+        },
+        {
+          "ru": "Сегодня теплее, чем вчера.",
+          "uk": "Сьогодні тепліше, ніж учора.",
+          "en": "It is warmer today than yesterday."
+        },
+        {
+          "ru": "Ночью температура падает.",
+          "uk": "Уночі температура падає.",
+          "en": "At night the temperature falls."
+        },
+        {
+          "ru": "Надень шапку, потому что холодно!",
+          "uk": "Вдягни шапку, бо холодно!",
+          "en": "Put on a hat, it’s cold! (to a friend)"
+        },
+        {
+          "ru": "Моё любимое время года — лето.",
+          "uk": "Моя улюблена пора року — літо.",
+          "en": "My favourite season is summer."
+        },
+        {
+          "ru": "Эта куртка лучше, чем та.",
+          "uk": "Ця куртка краща, ніж та.",
+          "en": "This jacket is better than that one."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-059",
+      "phase": "practice",
+      "block": "059_p_tr",
+      "title": {
+        "ru": "Kuidas öelda eesti keeles?",
+        "uk": "Kuidas öelda eesti keeles?",
+        "en": "Kuidas öelda eesti keeles?"
+      },
+      "instruction": {
+        "ru": "Sofia räägib vene keeles sõbrale. Ütle kõik sama eesti keeles ja kirjuta üles.",
+        "uk": "Sofia räägib ukraina keeles sõbrale. Ütle kõik sama eesti keeles ja kirjuta üles.",
+        "en": "Sofia räägib inglise keeles sõbrale. Ütle kõik sama eesti keeles ja kirjuta üles."
+      },
+      "rows": [
+        {
+          "ru": "Вчера я была в Тарту.",
+          "uk": "Учора я була в Тарту.",
+          "en": "Yesterday I was in Tartu."
+        },
+        {
+          "ru": "На прошлой неделе мы ездили в Ригу.",
+          "uk": "Минулого тижня ми їздили в Ригу.",
+          "en": "Last week we went to Riga."
+        },
+        {
+          "ru": "Дорога заняла два часа.",
+          "uk": "Дорога зайняла дві години.",
+          "en": "The journey took two hours."
+        },
+        {
+          "ru": "Мы ночевали в гостинице.",
+          "uk": "Ми ночували в готелі.",
+          "en": "We stayed the night in a hotel."
+        },
+        {
+          "ru": "Домой я приехала поздно вечером.",
+          "uk": "Додому я приїхала пізно ввечері.",
+          "en": "I got home late in the evening."
+        },
+        {
+          "ru": "В прошлую субботу я была в Пярну.",
+          "uk": "Минулої суботи я була в Пярну.",
+          "en": "Last Saturday I was in Pärnu."
+        },
+        {
+          "ru": "Автобус отправился в семь часов.",
+          "uk": "Автобус відправився о сьомій.",
+          "en": "The bus left at seven."
+        },
+        {
+          "ru": "Мы не успели на последний автобус.",
+          "uk": "Ми не встигли на останній автобус.",
+          "en": "We missed the last bus."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-063",
+      "phase": "practice",
+      "block": "063_p_tr",
+      "title": {
+        "ru": "Vene keelest eesti keelde.",
+        "uk": "Ukraina keelest eesti keelde.",
+        "en": "Inglise keelest eesti keelde."
+      },
+      "instruction": {
+        "ru": "Sofia sõbrannad küsivad vene keeles, mis töö see on. Kirjuta iga mõte eesti keeles.",
+        "uk": "Sofia sõbrannad küsivad ukraina keeles, mis töö see on. Kirjuta iga mõte eesti keeles.",
+        "en": "Sofia sõbrannad küsivad inglise keeles, mis töö see on. Kirjuta iga mõte eesti keeles."
+      },
+      "rows": [
+        {
+          "ru": "Рабочий день с девяти до пяти.",
+          "uk": "Робочий день з дев’ятої до п’ятої.",
+          "en": "The working day is from nine to five."
+        },
+        {
+          "ru": "Для этой работы нужен опыт.",
+          "uk": "Для цієї роботи потрібен досвід.",
+          "en": "This job requires experience."
+        },
+        {
+          "ru": "Я работаю в две смены.",
+          "uk": "Я працюю у дві зміни.",
+          "en": "I work in two shifts."
+        },
+        {
+          "ru": "Какая зарплата в месяц?",
+          "uk": "Яка зарплата на місяць?",
+          "en": "What is the monthly salary?"
+        },
+        {
+          "ru": "Срок подачи заявки — конец мая.",
+          "uk": "Заявку можна подати до кінця травня.",
+          "en": "The application deadline is the end of May."
+        },
+        {
+          "ru": "Мне больше подходит утренняя смена.",
+          "uk": "Мені більше підходить ранкова зміна.",
+          "en": "The morning shift suits me better."
+        },
+        {
+          "ru": "Хозяин ищет нового работника.",
+          "uk": "Власник шукає нового працівника.",
+          "en": "The owner is looking for a new employee."
+        },
+        {
+          "ru": "В субботу я не должна работать.",
+          "uk": "У суботу мені не треба працювати.",
+          "en": "I don’t have to work on Saturday."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-065",
+      "phase": "discover",
+      "block": "065_d_tr",
+      "title": {
+        "ru": "Vene keelest eesti keelde.",
+        "uk": "Ukraina keelest eesti keelde.",
+        "en": "Inglise keelest eesti keelde."
+      },
+      "instruction": {
+        "ru": "Mooduli kordus: tõlgi iga lause eesti keelde ja kirjuta see vihikusse.",
+        "uk": "Mooduli kordus: tõlgi iga lause eesti keelde ja kirjuta see vihikusse.",
+        "en": "Mooduli kordus: tõlgi iga lause eesti keelde ja kirjuta see vihikusse."
+      },
+      "rows": [
+        {
+          "ru": "Я работаю водителем.",
+          "uk": "Я працюю водієм.",
+          "en": "I work as a driver."
+        },
+        {
+          "ru": "Мой брат работает в больнице.",
+          "uk": "Мій брат працює в лікарні.",
+          "en": "My brother works in a hospital."
+        },
+        {
+          "ru": "Мне не нужно работать в воскресенье.",
+          "uk": "Мені не треба працювати в неділю.",
+          "en": "I don’t have to work on Sunday."
+        },
+        {
+          "ru": "Ты умеешь водить машину?",
+          "uk": "Ти вмієш водити машину?",
+          "en": "Can you drive a car? (to a friend)"
+        },
+        {
+          "ru": "Зарплата — девятьсот евро в месяц.",
+          "uk": "Зарплата — дев’ятсот євро на місяць.",
+          "en": "The salary is nine hundred euros a month."
+        },
+        {
+          "ru": "Не забудь ключ!",
+          "uk": "Не забудь ключ!",
+          "en": "Don’t forget the key! (to a friend)"
+        }
+      ]
+    },
+    {
+      "lesson": "a2-066",
+      "phase": "practice",
+      "block": "066_p_tr",
+      "title": {
+        "ru": "Vene keelest: minu kursus.",
+        "uk": "Ukraina keelest: minu kursus.",
+        "en": "Inglise keelest: minu kursus."
+      },
+      "instruction": {
+        "ru": "Kuidas Olga seda eesti keeles ütleb? Kirjuta laused vihikusse.",
+        "uk": "Kuidas Olga seda eesti keeles ütleb? Kirjuta laused vihikusse.",
+        "en": "Kuidas Olga seda eesti keeles ütleb? Kirjuta laused vihikusse."
+      },
+      "rows": [
+        {
+          "ru": "Я хожу на курс эстонского языка.",
+          "uk": "Я ходжу на курс естонської мови.",
+          "en": "I go to an Estonian language course."
+        },
+        {
+          "ru": "Уроки по вторникам и пятницам.",
+          "uk": "Уроки по вівторках і п’ятницях.",
+          "en": "The lessons are on Tuesdays and Fridays."
+        },
+        {
+          "ru": "Я иду на урок после работы.",
+          "uk": "Я йду на урок після роботи.",
+          "en": "I go to the lesson after work."
+        },
+        {
+          "ru": "В группе семь учеников.",
+          "uk": "У групі сім учнів.",
+          "en": "There are seven learners in the group."
+        },
+        {
+          "ru": "Домашнее задание есть каждую неделю.",
+          "uk": "Домашнє завдання є щотижня.",
+          "en": "There is homework every week."
+        },
+        {
+          "ru": "Два раза в месяц у нас тест.",
+          "uk": "Двічі на місяць у нас тест.",
+          "en": "We have a test twice a month."
+        },
+        {
+          "ru": "Я учу эстонский, потому что хочу говорить с соседями.",
+          "uk": "Я вчу естонську, бо хочу говорити із сусідами.",
+          "en": "I’m learning Estonian because I want to talk to my neighbours."
+        },
+        {
+          "ru": "Мне больше всего нравится говорить.",
+          "uk": "Найбільше мені подобається говорити.",
+          "en": "I like speaking best."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-070",
+      "phase": "discover",
+      "block": "070_d_tr",
+      "title": {
+        "ru": "Vene keelest eesti keelde.",
+        "uk": "Ukraina keelest eesti keelde.",
+        "en": "Inglise keelest eesti keelde."
+      },
+      "instruction": {
+        "ru": "Enne kontrolli: kuidas sa seda eesti keeles ütled? Kirjuta vihikusse.",
+        "uk": "Enne kontrolli: kuidas sa seda eesti keeles ütled? Kirjuta vihikusse.",
+        "en": "Enne kontrolli: kuidas sa seda eesti keeles ütled? Kirjuta vihikusse."
+      },
+      "rows": [
+        {
+          "ru": "Я хожу на курс два раза в неделю.",
+          "uk": "Я ходжу на курс двічі на тиждень.",
+          "en": "I go to the course twice a week."
+        },
+        {
+          "ru": "Уроки по средам и пятницам.",
+          "uk": "Уроки по середах і п’ятницях.",
+          "en": "The lessons are on Wednesdays and Fridays."
+        },
+        {
+          "ru": "Я не понял это слово.",
+          "uk": "Я не зрозумів це слово.",
+          "en": "I didn’t understand this word."
+        },
+        {
+          "ru": "Говорите, пожалуйста, медленнее.",
+          "uk": "Говоріть, будь ласка, повільніше.",
+          "en": "Please speak more slowly. (polite)"
+        },
+        {
+          "ru": "Я хочу сдать экзамен.",
+          "uk": "Я хочу скласти іспит.",
+          "en": "I want to pass the exam."
+        },
+        {
+          "ru": "Каждый вечер я повторяю слова.",
+          "uk": "Щовечора я повторюю слова.",
+          "en": "Every evening I revise the words."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-075",
+      "phase": "discover",
+      "block": "075_d_tr",
+      "title": {
+        "ru": "Vene keelest eesti keelde.",
+        "uk": "Ukraina keelest eesti keelde.",
+        "en": "Inglise keelest eesti keelde."
+      },
+      "instruction": {
+        "ru": "Kordamine: kuidas Tom seda eesti keeles ütleb? Kirjuta vihikusse.",
+        "uk": "Kordamine: kuidas Tom seda eesti keeles ütleb? Kirjuta vihikusse.",
+        "en": "Kordamine: kuidas Tom seda eesti keeles ütleb? Kirjuta vihikusse."
+      },
+      "rows": [
+        {
+          "ru": "Заходите, садитесь!",
+          "uk": "Заходьте, сідайте!",
+          "en": "Come in, sit down! (polite)"
+        },
+        {
+          "ru": "Хотите чаю?",
+          "uk": "Хочете чаю?",
+          "en": "Would you like some tea? (polite)"
+        },
+        {
+          "ru": "Вы можете мне помочь?",
+          "uk": "Ви можете мені допомогти?",
+          "en": "Can you help me? (polite)"
+        },
+        {
+          "ru": "Спасибо за приглашение.",
+          "uk": "Дякую за запрошення.",
+          "en": "Thank you for the invitation."
+        },
+        {
+          "ru": "К сожалению, я не могу, потому что я работаю.",
+          "uk": "На жаль, я не можу, бо я працюю.",
+          "en": "Unfortunately I can’t, because I’m working."
+        },
+        {
+          "ru": "Мне пора идти.",
+          "uk": "Мені час іти.",
+          "en": "I have to go now."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-078",
+      "phase": "practice",
+      "block": "078_p_tr",
+      "title": {
+        "ru": "Vene keelest: Sofia lugu.",
+        "uk": "Ukraina keelest: Sofia lugu.",
+        "en": "Inglise keelest: Sofia lugu."
+      },
+      "instruction": {
+        "ru": "Sofia räägib emale vene keeles. Kuidas ta ütleb eesti keeles? Kirjuta vihikusse.",
+        "uk": "Sofia räägib emale ukraina keeles. Kuidas ta ütleb eesti keeles? Kirjuta vihikusse.",
+        "en": "Sofia räägib inglise keeles sõbrannale. Kuidas ta ütleb eesti keeles? Kirjuta vihikusse."
+      },
+      "rows": [
+        {
+          "ru": "Я работала в книжном магазине в Тарту.",
+          "uk": "Я працювала в книгарні в Тарту.",
+          "en": "I worked in a bookshop in Tartu."
+        },
+        {
+          "ru": "Однажды утром в магазин пришёл старый мужчина.",
+          "uk": "Одного ранку в магазин прийшов старий чоловік.",
+          "en": "One morning an old man came into the shop."
+        },
+        {
+          "ru": "Он принёс две коробки книг.",
+          "uk": "Він приніс дві коробки книжок.",
+          "en": "He brought two boxes of books."
+        },
+        {
+          "ru": "Вечером я нашла в книге письмо.",
+          "uk": "Увечері я знайшла в книжці лист.",
+          "en": "In the evening I found a letter in a book."
+        },
+        {
+          "ru": "На следующий день я позвонила ему.",
+          "uk": "Наступного дня я йому зателефонувала.",
+          "en": "The next day I called him."
+        },
+        {
+          "ru": "Он не взял телефон.",
+          "uk": "Він не взяв слухавку.",
+          "en": "He didn’t answer the phone."
+        },
+        {
+          "ru": "Его жена начала смеяться.",
+          "uk": "Його дружина почала сміятися.",
+          "en": "His wife started to laugh."
+        },
+        {
+          "ru": "Я не взяла за книгу деньги.",
+          "uk": "Я не взяла грошей за книжку.",
+          "en": "I didn’t take any money for the book."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-082",
+      "phase": "practice",
+      "block": "082_p_tr",
+      "title": {
+        "ru": "Vene keelest eesti keelde.",
+        "uk": "Ukraina keelest eesti keelde.",
+        "en": "Inglise keelest eesti keelde."
+      },
+      "instruction": {
+        "ru": "Sergei kirjutas sõnumid kõigepealt vene keeles. Kirjuta iga lause eesti keeles.",
+        "uk": "Sergei kirjutas sõnumid kõigepealt ukraina keeles. Kirjuta iga lause eesti keeles.",
+        "en": "Sergei kirjutas sõnumid kõigepealt inglise keeles. Kirjuta iga lause eesti keeles."
+      },
+      "rows": [
+        {
+          "ru": "Тебе подходит суббота?",
+          "uk": "Тобі підходить субота?",
+          "en": "Does Saturday suit you? (to a friend)"
+        },
+        {
+          "ru": "К сожалению, в пятницу я не могу.",
+          "uk": "На жаль, у п’ятницю я не можу.",
+          "en": "Unfortunately I can’t on Friday."
+        },
+        {
+          "ru": "Где мы встретимся?",
+          "uk": "Де ми зустрінемося?",
+          "en": "Where shall we meet?"
+        },
+        {
+          "ru": "Встречаемся в четыре часа у вокзала.",
+          "uk": "Зустрічаємося о четвертій біля вокзалу.",
+          "en": "Let’s meet at four at the station."
+        },
+        {
+          "ru": "Может быть, в воскресенье?",
+          "uk": "Може, у неділю?",
+          "en": "Maybe on Sunday?"
+        },
+        {
+          "ru": "У меня в понедельник нет времени.",
+          "uk": "У понеділок у мене немає часу.",
+          "en": "I have no time on Monday."
+        },
+        {
+          "ru": "Возьми с собой тёплую одежду.",
+          "uk": "Візьми із собою теплий одяг.",
+          "en": "Take warm clothes with you. (to a friend)"
+        },
+        {
+          "ru": "Я подтверждаю нашу встречу.",
+          "uk": "Я підтверджую нашу зустріч.",
+          "en": "I confirm our meeting."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-085",
+      "phase": "discover",
+      "block": "085_d_tr",
+      "title": {
+        "ru": "Vene keelest eesti keelde.",
+        "uk": "Ukraina keelest eesti keelde.",
+        "en": "Inglise keelest eesti keelde."
+      },
+      "instruction": {
+        "ru": "Kordamine: kuidas Sofia seda ütleb? Kirjuta iga lause vihikusse.",
+        "uk": "Kordamine: kuidas Sofia seda ütleb? Kirjuta iga lause vihikusse.",
+        "en": "Kordamine: kuidas Sofia seda ütleb? Kirjuta iga lause vihikusse."
+      },
+      "rows": [
+        {
+          "ru": "Завтра я пойду к врачу.",
+          "uk": "Завтра я піду до лікаря.",
+          "en": "Tomorrow I will go to the doctor."
+        },
+        {
+          "ru": "Тебе подходит суббота?",
+          "uk": "Тобі підходить субота?",
+          "en": "Does Saturday suit you? (to a friend)"
+        },
+        {
+          "ru": "Если пойдёт дождь, мы останемся дома.",
+          "uk": "Якщо піде дощ, ми залишимося вдома.",
+          "en": "If it rains, we will stay at home."
+        },
+        {
+          "ru": "Где мы встретимся?",
+          "uk": "Де ми зустрінемося?",
+          "en": "Where shall we meet?"
+        },
+        {
+          "ru": "К сожалению, я не могу прийти.",
+          "uk": "На жаль, я не можу прийти.",
+          "en": "Unfortunately I can’t come."
+        },
+        {
+          "ru": "Автобус придёт в одиннадцать вместо девяти.",
+          "uk": "Автобус прийде об одинадцятій замість дев’ятої.",
+          "en": "The bus will come at eleven instead of nine."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-089",
+      "phase": "practice",
+      "block": "089_p_tr",
+      "title": {
+        "ru": "Infokaart vene keeles.",
+        "uk": "Infokaart ukraina keeles.",
+        "en": "Infokaart inglise keeles."
+      },
+      "instruction": {
+        "ru": "Natalja saatis oma küsimused vene keeles. Kirjuta need eesti keeles vihikusse.",
+        "uk": "Natalja saatis oma küsimused ukraina keeles. Kirjuta need eesti keeles vihikusse.",
+        "en": "Natalja saatis oma küsimused inglise keeles. Kirjuta need eesti keeles vihikusse."
+      },
+      "rows": [
+        {
+          "ru": "Курсы начинаются восьмого ноября.",
+          "uk": "Курси починаються восьмого листопада.",
+          "en": "The course starts on the eighth of November."
+        },
+        {
+          "ru": "Занятия в шесть часов.",
+          "uk": "Заняття о шостій.",
+          "en": "Classes are at six."
+        },
+        {
+          "ru": "Класс на третьем этаже.",
+          "uk": "Клас на третьому поверсі.",
+          "en": "The classroom is on the third floor."
+        },
+        {
+          "ru": "Скажите, пожалуйста, по буквам.",
+          "uk": "Скажіть, будь ласка, по літерах.",
+          "en": "Could you spell it, please? (polite)"
+        },
+        {
+          "ru": "Я правильно понял: 5234 1188?",
+          "uk": "Я правильно зрозумів: 5234 1188?",
+          "en": "Did I get it right: 5234 1188?"
+        },
+        {
+          "ru": "Повторите, пожалуйста.",
+          "uk": "Повторіть, будь ласка.",
+          "en": "Could you repeat that, please? (polite)"
+        },
+        {
+          "ru": "Говорите медленнее, пожалуйста.",
+          "uk": "Говоріть повільніше, будь ласка.",
+          "en": "Please speak more slowly. (polite)"
+        },
+        {
+          "ru": "Встреча четвёртого ноября.",
+          "uk": "Зустріч четвертого листопада.",
+          "en": "The meeting is on the fourth of November."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-090",
+      "phase": "discover",
+      "block": "090_d_tr",
+      "title": {
+        "ru": "Enne kontrolli: vene keelest.",
+        "uk": "Enne kontrolli: ukraina keelest.",
+        "en": "Enne kontrolli: inglise keelest."
+      },
+      "instruction": {
+        "ru": "Kordamine: kuidas seda eesti keeles öeldakse? Kirjuta vihikusse.",
+        "uk": "Kordamine: kuidas seda eesti keeles öeldakse? Kirjuta vihikusse.",
+        "en": "Kordamine: kuidas seda eesti keeles öeldakse? Kirjuta vihikusse."
+      },
+      "rows": [
+        {
+          "ru": "Внимание! Поезд опаздывает на пять минут.",
+          "uk": "Увага! Потяг запізнюється на п’ять хвилин.",
+          "en": "Attention! The train is five minutes late."
+        },
+        {
+          "ru": "Просим подождать в зале ожидания.",
+          "uk": "Просимо зачекати в залі очікування.",
+          "en": "Please wait in the waiting room."
+        },
+        {
+          "ru": "Сначала нажмите кнопку.",
+          "uk": "Спочатку натисніть кнопку.",
+          "en": "First press the button. (polite)"
+        },
+        {
+          "ru": "Не забудьте закрыть дверь.",
+          "uk": "Не забудьте зачинити двері.",
+          "en": "Don’t forget to close the door. (polite)"
+        },
+        {
+          "ru": "Встреча седьмого декабря.",
+          "uk": "Зустріч сьомого грудня.",
+          "en": "The meeting is on the seventh of December."
+        },
+        {
+          "ru": "Участие бесплатное для всех.",
+          "uk": "Участь безкоштовна для всіх.",
+          "en": "Participation is free for everyone."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-093",
+      "phase": "practice",
+      "block": "093_p_tr",
+      "title": {
+        "ru": "Vene keelest: Natalja sõnum.",
+        "uk": "Ukraina keelest: Natalja sõnum.",
+        "en": "Inglise keelest: Natalja sõnum."
+      },
+      "instruction": {
+        "ru": "Natalja kirjutas kõigepealt vene keeles. Kuidas see on eesti keeles? Kirjuta vihikusse.",
+        "uk": "Natalja kirjutas kõigepealt ukraina keeles. Kuidas see on eesti keeles? Kirjuta vihikusse.",
+        "en": "Natalja kirjutas kõigepealt inglise keeles. Kuidas see on eesti keeles? Kirjuta vihikusse."
+      },
+      "rows": [
+        {
+          "ru": "Сначала я поехала на автобусе.",
+          "uk": "Спочатку я поїхала автобусом.",
+          "en": "First I went by bus."
+        },
+        {
+          "ru": "Я не поняла ни одного слова.",
+          "uk": "Я не зрозуміла жодного слова.",
+          "en": "I didn’t understand a single word."
+        },
+        {
+          "ru": "Я очень нервничала, потому что это был первый урок.",
+          "uk": "Я дуже нервувала, бо це був перший урок.",
+          "en": "I was very nervous because it was the first lesson."
+        },
+        {
+          "ru": "Моя карта была старая, поэтому я пошла не в тот класс.",
+          "uk": "Моя карта була стара, тому я пішла не в той клас.",
+          "en": "My map was old, so I went to the wrong classroom."
+        },
+        {
+          "ru": "После этого все засмеялись.",
+          "uk": "Після цього всі засміялися.",
+          "en": "After that everyone laughed."
+        },
+        {
+          "ru": "Наконец я пришла в нужный класс.",
+          "uk": "Нарешті я прийшла в потрібний клас.",
+          "en": "Finally I got to the right classroom."
+        },
+        {
+          "ru": "Дома я очень испугалась.",
+          "uk": "Удома я дуже злякалася.",
+          "en": "At home I got a real fright."
+        },
+        {
+          "ru": "Обычно я не опаздываю.",
+          "uk": "Зазвичай я не запізнююся.",
+          "en": "I’m usually not late."
+        }
+      ]
+    },
+    {
+      "lesson": "a2-099",
+      "phase": "discover",
+      "block": "099_d_tr",
+      "title": {
+        "ru": "Olga mõtted.",
+        "uk": "Olga mõtted.",
+        "en": "Olga mõtted."
+      },
+      "instruction": {
+        "ru": "Olga mõtleb vene keeles. Ütle sama eesti keeles.",
+        "uk": "Olga mõtleb ukraina keeles. Ütle sama eesti keeles.",
+        "en": "Olga mõtleb inglise keeles. Ütle sama eesti keeles."
+      },
+      "rows": [
+        {
+          "ru": "Во второй раз было легче.",
+          "uk": "Удруге було легше.",
+          "en": "The second time it was easier."
+        },
+        {
+          "ru": "Я получила на пять баллов больше.",
+          "uk": "Я отримала на п’ять балів більше.",
+          "en": "I got five points more."
+        },
+        {
+          "ru": "Я делаю меньше ошибок.",
+          "uk": "Я роблю менше помилок.",
+          "en": "I make fewer mistakes."
+        },
+        {
+          "ru": "Мне нужно ещё тренироваться.",
+          "uk": "Мені треба ще тренуватися.",
+          "en": "I still need to practise."
+        },
+        {
+          "ru": "Аудирование сложнее, чем чтение.",
+          "uk": "Аудіювання складніше, ніж читання.",
+          "en": "Listening is harder than reading."
+        },
+        {
+          "ru": "Каждый день я слушаю радио.",
+          "uk": "Щодня я слухаю радіо.",
+          "en": "I listen to the radio every day."
+        }
+      ]
+    }
+  ]
+}

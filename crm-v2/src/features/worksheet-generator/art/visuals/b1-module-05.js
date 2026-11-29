@@ -46,7 +46,7 @@ export default [
     place: "023_t_office",
     alt: "Festivali kaart: tee väravast (kell 13.00) söögitelki (13.30, pingil roheline kott), suure lava juurde (14.30), mänguplatsile (15.30) ja käsitöötelki (16.30); eraldi infotelk.",
     caption: "Festivali kaart.",
-    prompts: ["Kuhu sa kõigepealt läksid ja mis kell?", "Kus sa sõid ja mida sa laval nägid?", "Kus jäi sinu kott maha?"],
+    prompts: ["Kuhu sa kõigepealt läksid ja mis kell?", "Kus sa sõid ja mida sa laval nägid?", "Kuhu sinu kott jäi?"],
   },
   {
     id: "a2b1-024-kasuta-2",
