@@ -17,6 +17,21 @@ describe('assignmentItems: every scored, answered item of one sheet', () => {
   });
 });
 
+describe('the prompt belongs to its item', () => {
+  it('a categorize task: the key lists words by group, the score alphabetically — no wrong prompt is borrowed', () => {
+    const cat = { blocks: [{ id: 'k', type: 'categorize', data: { groups: [{ name: 'Osastav', words: 'tass kohvi, kolm kasti' }, { name: 'Omastav', words: 'Kadri ema' }] } }] };
+    const rows = assignmentItems(cat, { 'k:w0': '1', 'k:w1': '0', 'k:w2': '0' });
+    rows.forEach((r) => expect(r.prompt === '' || r.right.startsWith(r.prompt)).toBe(true));
+    expect(rows.map((r) => r.right)).toEqual(['Kadri ema → Omastav', 'kolm kasti → Osastav', 'tass kohvi → Osastav']);
+    expect(rows.every((r) => r.ok)).toBe(true);
+  });
+
+  it('a gaps task keeps its sentence as the prompt when the key matches', () => {
+    const rows = assignmentItems(doc, { 'g:0.0': 'elan', 'g:1.0': 'õpib' });
+    expect(rows.map((r) => r.right)).toEqual(['elan', 'õpib']);
+  });
+});
+
 describe('aggregateItemStats: shares, frequent wrong answers and flags', () => {
   const records = [
     rec('s1', { 'g:0.0': 'elan', 'g:1.0': 'õpin', 'c:0': 1 }),

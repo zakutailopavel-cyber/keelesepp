@@ -54,7 +54,11 @@ export function assignmentItems(doc, answers = {}) {
       if (isMetaKey(full)) continue;
       const raw = answers[full];
       const answered = Array.isArray(raw) ? raw.length > 0 : filled(raw);
-      const item = itemFor(block, it.key, keyItems);
+      const right = def?.expectedText?.(block.data || {}, it.key) || expectedAnswer(block, it.key) || '';
+      // the key item by position is the right one only when its answer is this item's answer: a categorize key lists
+      // the words by group, its score alphabetically
+      const found = itemFor(block, it.key, keyItems);
+      const item = found && (!right || normAnswer(right).split(/\s*[/|]\s*/).includes(normAnswer(found.answer).split(/\s*[/|]\s*/)[0])) ? found : null;
       out.push({
         blockId: block.id,
         type: block.type,
@@ -64,7 +68,7 @@ export function assignmentItems(doc, answers = {}) {
         ok: Boolean(it.ok),
         answered,
         given: answered ? givenAnswer(block, it.key, Array.isArray(raw) ? raw.join(',') : raw) : '',
-        right: def?.expectedText?.(block.data || {}, it.key) || expectedAnswer(block, it.key) || item?.answer || '',
+        right: right || item?.answer || '',
         prompt: item?.prompt || '',
       });
     }
