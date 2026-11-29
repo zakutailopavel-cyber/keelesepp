@@ -9153,7 +9153,7 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
       return;
     }
     // „Link õpilasele” (functions/sheet-link.js, docs/SHEET_LINK.md): staff make / cancel the shared link of a course
-    // lesson's published sheet, see the works and tie one to a student card …
+    // lesson's published sheet and see it with its number of works …
     if (req.path.startsWith("/sheet-link/staff/")) {
       const actor = await requireStaffUser(req);
       const sheetLink = require("./sheet-link");
@@ -9164,8 +9164,6 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
       if (action === "create") res.json(await sheetLink.createSheetLink({ ...base, lessonId: body.lessonId, phase: body.phase, origin: req.get("Origin") || body.origin || "", originAllowed: (origin) => originAllowed(origin, allowedCorsOrigins()) }));
       else if (action === "cancel") res.json(await sheetLink.cancelSheetLink({ ...base, lessonId: body.lessonId, phase: body.phase }));
       else if (action === "status") res.json(await sheetLink.sheetLinkStatus({ db, lessonId: body.lessonId }));
-      else if (action === "work") res.json(await sheetLink.staffWorkView({ db, workId: body.workId }));
-      else if (action === "link-student") res.json(await sheetLink.linkWorkToStudent({ ...base, workId: body.workId, studentId: body.studentId }));
       else res.status(404).json({ error: "Not found" });
       return;
     }

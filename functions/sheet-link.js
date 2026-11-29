@@ -3,7 +3,9 @@
 // „Link õpilasele” (owner 2026-11-29, docs/SHEET_LINK.md): a teacher in Õppevara makes a shared link to one published
 // sheet (Avasta / Harjuta / Kasuta) of a course lesson. Whoever opens crm.epkoolitus.ee/l/<token> writes a name and
 // fills the sheet without a login; the teacher sees the works on the lesson and may tie a work to a student card (an
-// ordinary worksheetAssignments document, source 'guest_link').
+// ordinary worksheetAssignments document, source 'guest_link') — that third part („Tööd lingi kaudu”, „Ava töö”, „Seo
+// õpilasega”) is the next PR; a work already keeps everything it needs (name, answers, score, status, times, lesson/phase,
+// link). A first draft of it is in the git history of agent/sheet-link (commit 8c66d96).
 //
 // Everything goes through staffOperationsApi with the Admin SDK — no Firestore rule changes. The three collections have
 // no client rules, so the browser can never read or write them:
@@ -15,7 +17,6 @@
 // liveLessonInvitations.guestUrl of the Live guest link (functions/live-guest.js).
 
 const crypto = require("crypto");
-const { teacherMayInvite } = require("./live-guest");
 
 const TOKEN_BYTES = 24;
 const LIFETIME_MS = 30 * 86_400_000;
@@ -162,6 +163,7 @@ function checkLessonPhase(lessonId, phase) {
 
 const publicLink = (link, nowMs) => ({
   phase: link.phase,
+  phaseLabel: link.phaseLabel || PHASE_LABELS[link.phase] || "",
   url: link.url,
   expiresAt: millis(link.expiresAt),
   createdByName: link.createdByName || "",
@@ -184,6 +186,8 @@ async function createSheetLink({ db, Timestamp, FieldValue, actor, lessonId, pha
     linkId,
     lessonId: id,
     phase,
+    // a course may name its sheets itself (curriculumLessons.phaseLabels, e.g. „Täiskasvanu” / „Laps”)
+    phaseLabel: cleanText(lesson.phaseLabels && lesson.phaseLabels[phase], 60) || PHASE_LABELS[phase],
     lessonTitle: cleanText(lesson.title, 200) || "Tund",
     subject: cleanText(lesson.subject, 80) || "Eesti keel",
     level: cleanText(lesson.level, 40),
@@ -240,7 +244,7 @@ const workRow = (id, work) => ({
   linkedAssignmentId: work.linkedAssignmentId || "",
 });
 
-// the lesson's links and works for the Õppevara preview (any staff: the course library is shared)
+// the lesson's active links for the Õppevara preview (any staff: the course library is shared), with the number of works
 async function sheetLinkStatus({ db, lessonId, nowMs = Date.now() }) {
   const id = cleanText(lessonId, 200);
   if (!validId(id)) throw fail(400, "Tund puudub.");
@@ -252,82 +256,6 @@ async function sheetLinkStatus({ db, lessonId, nowMs = Date.now() }) {
     links: links.filter((snap) => snap.exists && linkState(snap.data(), nowMs) === "active").map((snap) => publicLink(snap.data(), nowMs)),
     works: works.docs.map((doc) => workRow(doc.id, doc.data())).sort((a, b) => b.createdAt - a.createdAt),
   };
-}
-
-// „Ava töö”: the sheet and the answers, read-only
-async function staffWorkView({ db, workId }) {
-  if (!validId(workId)) throw fail(400, "Tööd ei leitud.");
-  const snap = await db.collection("guestSheetWorks").doc(workId).get();
-  if (!snap.exists) throw fail(404, "Tööd ei leitud.");
-  const work = snap.data();
-  const sheet = await db.collection("sheetLinkSheets").doc(work.linkId).get();
-  return { work: { ...workRow(snap.id, work), answers: work.answers || {}, errorLog: work.errorLog || [], selfAssessment: work.selfAssessment || null }, worksheetDoc: sheet.exists ? sheet.data().worksheetDoc : null, lessonTitle: work.lessonTitle || "" };
-}
-
-// „Seo õpilasega”: an ordinary worksheetAssignments document for the card, with the work's answers and score. Only a
-// new document (create-only); the work is marked as tied, a second tie is refused. A teacher ties to her own students.
-async function linkWorkToStudent({ db, FieldValue, actor, workId, studentId, nowMs = Date.now() }) {
-  if (!validId(workId)) throw fail(400, "Tööd ei leitud.");
-  const sid = cleanText(studentId, 200);
-  if (!sid) throw fail(400, "Vali õpilane.");
-  const studentSnap = await db.collection("students").doc(sid).get();
-  if (!studentSnap.exists) throw fail(404, "Õpilast ei leitud.");
-  const student = studentSnap.data();
-  if (student.active === false || student.mergedInto) throw fail(409, "Õpilane on arhiveeritud.");
-  if (!teacherMayInvite(student, actor)) throw fail(403, "Õpilane ei ole sulle määratud.");
-  const workRef = db.collection("guestSheetWorks").doc(workId);
-  const assignmentRef = db.collection("worksheetAssignments").doc();
-  return db.runTransaction(async (tx) => {
-    const workSnap = await tx.get(workRef);
-    if (!workSnap.exists) throw fail(404, "Tööd ei leitud.");
-    const work = workSnap.data();
-    if (work.linkedAssignmentId) throw fail(409, `Töö on juba seotud õpilasega ${work.linkedStudentName || ""}.`.trim());
-    const sheetSnap = await tx.get(db.collection("sheetLinkSheets").doc(work.linkId));
-    const link = sheetSnap.exists ? sheetSnap.data() : null;
-    const worksheetDoc = link?.worksheetDoc;
-    if (!worksheetDoc?.blocks?.length) throw fail(409, "Töö leht ei ole enam alles.");
-    const nowIso = new Date(nowMs).toISOString();
-    const done = work.status === "done";
-    const lessonTitle = work.lessonTitle || link?.lessonTitle || "Tund";
-    tx.create(assignmentRef, {
-      lessonId: work.lessonId,
-      lessonTitle,
-      phase: work.phase,
-      subject: (link && link.subject) || student.subject || "Eesti keel",
-      level: (link && link.level) || student.level || "",
-      topic: lessonTitle,
-      curriculumId: link?.curriculumId || "",
-      curriculumTitle: link?.curriculumTitle || "",
-      worksheetDoc,
-      files: [],
-      studentId: sid,
-      studentName: cleanText(student.name) || "",
-      assignedBy: actor.uid,
-      assignedByName: cleanText(actor.name) || "",
-      assignedAt: nowIso,
-      dueDate: "",
-      note: `Tehtud lingi kaudu: ${work.name || "külaline"}`,
-      status: done ? "done" : "in_progress",
-      score: done ? (work.score || null) : null,
-      completedAt: done ? (work.completedAt || nowIso) : null,
-      answers: work.answers || {},
-      errorLog: work.errorLog || [],
-      ...(work.selfAssessment ? { selfAssessment: { ...work.selfAssessment, submittedAt: work.selfAssessment.submittedAt || nowIso } } : {}),
-      seenByTeacher: true,
-      updatedAt: nowIso,
-      source: "guest_link",
-      guestWorkId: workRef.id,
-      guestName: work.name || "",
-    });
-    tx.update(workRef, {
-      linkedAssignmentId: assignmentRef.id,
-      linkedStudentId: sid,
-      linkedStudentName: cleanText(student.name) || "",
-      linkedBy: actor.uid,
-      linkedAt: FieldValue.serverTimestamp(),
-    });
-    return { assignmentId: assignmentRef.id, studentId: sid, studentName: cleanText(student.name) || "" };
-  });
 }
 
 // ---- the guest (no account): the token opens the link, the work secret opens one work
@@ -350,7 +278,7 @@ async function linkByToken(db, token, nowMs) {
 const guestSheet = (link, sheet) => ({
   lessonTitle: link.lessonTitle,
   phase: link.phase,
-  phaseLabel: PHASE_LABELS[link.phase] || "",
+  phaseLabel: link.phaseLabel || PHASE_LABELS[link.phase] || "",
   subject: link.subject,
   level: link.level,
   worksheetDoc: sheet?.worksheetDoc || null,
@@ -501,6 +429,6 @@ function recordingPrefixOf(bucketName, workId) {
 module.exports = {
   LIFETIME_MS, MAX_NAME, MAX_NEW_WORKS_PER_HOUR, MAX_SAVES_PER_MINUTE, MAX_WORKS_PER_LINK, PHASES,
   assessGuestWork, cancelSheetLink, cleanAnswers, cleanErrorLog, cleanName, cleanScore, createSheetLink, linkKey,
-  linkWorkToStudent, newToken, openSheetLink, recordingPrefixOf, saveGuestWork, sha256, sheetLinkStatus, sheetUrl,
-  staffWorkView, startGuestWork, submitGuestWork, uploadGuestRecording, validTokenShape,
+  newToken, openSheetLink, recordingPrefixOf, saveGuestWork, sha256, sheetLinkStatus, sheetUrl,
+  startGuestWork, submitGuestWork, uploadGuestRecording, validTokenShape,
 };

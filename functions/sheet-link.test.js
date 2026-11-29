@@ -63,8 +63,6 @@ function world() {
     "curriculumLessons/L1": { title: "Linnas", level: "B1", subject: "Eesti keel" },
     "curriculumLessons/L1/worksheets/practice": { publishedWorksheetDoc: SHEET, publishedWorksheetDocVersion: 3, worksheetDoc: { blocks: [{ id: "draft" }] } },
     "curriculumLessons/L1/worksheets/transfer": { worksheetDoc: { blocks: [{ id: "only-draft" }] } },
-    "students/s1": { name: "Anna", teacherUids: ["t1"], subject: "Eesti keel", level: "B1" },
-    "students/s2": { name: "Boris", teacherUid: "t2" },
   });
 }
 
@@ -137,8 +135,8 @@ test("the link expires after 30 days and dies when cancelled (only by its maker 
   const again = await create(db);
   assert.equal(again.reused, false);
   assert.notEqual(tokenOf(again.url), token);
-  const view = await sheetLink.staffWorkView({ db, workId });
-  assert.deepEqual(view.worksheetDoc, SHEET);
+  const work = db.store.get(`guestSheetWorks/${workId}`);
+  assert.deepEqual(db.store.get(`sheetLinkSheets/${work.linkId}`).worksheetDoc, SHEET);
 });
 
 test("save keeps only clean answers; a foreign audio url and device notes are dropped; oversize is refused", async () => {
@@ -213,35 +211,6 @@ test("the teacher sees the works of the lesson with name, status and percent", a
   assert.deepEqual(status.works.map((w) => [w.name, w.status, w.pct]), [["Pooleli", "in_progress", null], ["Kati Kask", "done", 50]]);
 });
 
-test("tie to a student: a new worksheetAssignments doc (source guest_link) with the answers and score, once; teacher only her own students", async () => {
-  const db = world();
-  const { token, workId, secret } = await started(db);
-  await sheetLink.submitGuestWork({ db, token, workId, secret, answers: { "b2:0": "läheb" }, score: { correct: 1, total: 2 }, nowMs: NOW });
-  await assert.rejects(sheetLink.linkWorkToStudent({ db, FieldValue, actor: teacher, workId, studentId: "s2", nowMs: NOW }), (e) => e.status === 403);
-  const tied = await sheetLink.linkWorkToStudent({ db, FieldValue, actor: teacher, workId, studentId: "s1", nowMs: NOW });
-  const assignment = db.store.get(`worksheetAssignments/${tied.assignmentId}`);
-  assert.equal(assignment.source, "guest_link");
-  assert.equal(assignment.studentId, "s1");
-  assert.equal(assignment.status, "done");
-  assert.deepEqual(assignment.answers, { "b2:0": "läheb" });
-  assert.equal(assignment.score.correct, 1);
-  assert.deepEqual(assignment.worksheetDoc, SHEET);
-  assert.equal(assignment.phase, "practice");
-  assert.equal(assignment.guestWorkId, workId);
-  assert.equal(db.store.get(`guestSheetWorks/${workId}`).linkedAssignmentId, tied.assignmentId);
-  // a second tie is refused (also by an admin to another card)
-  await assert.rejects(sheetLink.linkWorkToStudent({ db, FieldValue, actor: admin, workId, studentId: "s2", nowMs: NOW }), (e) => e.status === 409);
-  // create-only: an existing assignment id is never overwritten
-  const db2 = world();
-  const other = await started(db2);
-  const originalDoc = db2.collection("worksheetAssignments").doc;
-  db2.collection = ((base) => (name) => (name === "worksheetAssignments" ? { ...base(name), doc: () => base(name).doc("taken") } : base(name)))(db2.collection);
-  db2.store.set("worksheetAssignments/taken", { studentId: "s9", answers: { keep: true } });
-  await assert.rejects(sheetLink.linkWorkToStudent({ db: db2, FieldValue, actor: admin, workId: other.workId, studentId: "s1", nowMs: NOW }), /ALREADY_EXISTS/);
-  assert.deepEqual(db2.store.get("worksheetAssignments/taken").answers, { keep: true });
-  assert.ok(originalDoc);
-});
-
 test("a recording goes under the work, audio only, size capped, and its url passes the answer check", async () => {
   const db = world();
   const { token, workId, secret } = await started(db);
@@ -255,4 +224,24 @@ test("a recording goes under the work, audio only, size capped, and its url pass
   assert.deepEqual(sheetLink.cleanAnswers({ "b5:audioUrl": url }, { recordingPrefix: sheetLink.recordingPrefixOf("bkt", workId) }), { "b5:audioUrl": url });
   await assert.rejects(sheetLink.uploadGuestRecording({ db, bucket, token, workId, secret, blockId: "b5", contentType: "text/html", data, nowMs: NOW }), (e) => e.status === 400);
   await assert.rejects(sheetLink.uploadGuestRecording({ db, bucket, token, workId, secret: "x", blockId: "b5", contentType: "audio/webm", data, nowMs: NOW }), (e) => e.status === 403);
+});
+
+test("a course's own sheet name travels with the link to the guest page", async () => {
+  const db = world();
+  db.store.set("curriculumLessons/L1", { ...db.store.get("curriculumLessons/L1"), phaseLabels: { discover: "Täiskasvanu", practice: "Laps" } });
+  const link = await create(db);
+  assert.equal(link.phaseLabel, "Laps");
+  const opened = await sheetLink.openSheetLink({ db, token: tokenOf(link.url), nowMs: NOW });
+  assert.equal(opened.sheet.phaseLabel, "Laps");
+  assert.deepEqual(opened.sheet.worksheetDoc, SHEET);
+  assert.equal(opened.work, null);
+});
+
+test("staffOperationsApi: the staff actions need a staff sign-in first; the guest actions never log the body", () => {
+  const source = require("fs").readFileSync(require("path").join(__dirname, "index.js"), "utf8");
+  const staff = source.slice(source.indexOf('if (req.path.startsWith("/sheet-link/staff/"))'));
+  assert.match(staff.slice(0, 200), /const actor = await requireStaffUser\(req\);/);
+  const guest = source.slice(source.indexOf('if (req.path.startsWith("/sheet-link/guest/"))'), source.indexOf('if (req.path.startsWith("/sheet-link/guest/"))') + 2500);
+  assert.doesNotMatch(guest, /console\.(log|info|warn|error)/);
+  assert.doesNotMatch(staff.slice(0, 1500), /work"|link-student/); // „Ava töö” / „Seo õpilasega” come in the next PR
 });

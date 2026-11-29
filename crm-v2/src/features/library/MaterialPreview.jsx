@@ -4,6 +4,7 @@ import { lazyComponent } from '../../app/lazyComponent.js';
 import { Badge, Button, EmptyState, LoadingState, Modal } from '../../components/ui/index.js';
 import { isUnpublishedWorksheet, LIBRARY_TYPES, publishedWorksheetDoc } from './libraryModel.js';
 import { lessonWorksheetsService } from '../../services/firebase/lessonWorksheets.js';
+import SheetLinkPanel from '../sheet-link/SheetLinkPanel.jsx';
 
 const StudioSheetPreview = lazyComponent(() => import('./StudioSheetPreview.jsx'));
 
@@ -115,11 +116,13 @@ function PhaseSheets({ item, repository }) {
   );
 }
 
-export default function MaterialPreview({ item, onClose, onEditWorksheet, onOpenPhase, worksheetRepository = lessonWorksheetsService }) {
+export default function MaterialPreview({ item, onClose, onEditWorksheet, onOpenPhase, worksheetRepository = lessonWorksheetsService, sheetLinkService }) {
   if (item.withPhases && item.sourceId) {
     return (
       <Modal open title={`Eelvaade: ${item.title}`} onClose={onClose} className="modal--preview" footer={onOpenPhase ? <Button variant="secondary" onClick={() => onOpenPhase(item, 'discover')}><FilePenLine size={16} /> Ava konstruktoris</Button> : null}>
         <article className="material-preview">
+          {/* „Link õpilasele”: a published sheet for anyone with the link, no login (functions/sheet-link.js) */}
+          <SheetLinkPanel lessonId={item.sourceId} phases={item.phases} {...(sheetLinkService ? { service: sheetLinkService } : {})} />
           <PhaseSheets item={item} repository={worksheetRepository} />
         </article>
       </Modal>

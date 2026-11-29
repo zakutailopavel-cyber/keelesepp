@@ -1031,6 +1031,10 @@ inside the open window (`role="alert"`), not behind it.
 - `missingDataSettings` (administrator) and `missingDataSubmissions` (server-written audit, administrator marks seen) —
   „Puuduvad andmed”, see above; learners reach them only through `staffOperationsApi /missing-data/*`.
 
+- `sheetLinks`, `sheetLinkSheets`, `sheetLinkTokens`, `guestSheetWorks` (server only, no client rules) — „Link
+  õpilasele”: a shared link to a published course-lesson sheet, filled without a login at `/l/<token>`; staff and
+  guests reach them only through `staffOperationsApi /sheet-link/*` (`functions/sheet-link.js`, docs/SHEET_LINK.md).
+
 - `emailSettings/learner` (administrator), `emailLog` (administrator reads, server writes), `learnerEmailJobs`,
   `learnerEmailRuns`, `emailPreferences`, `serverConfig` (server only) — e-mails to students and parents, see above.
 - financial collections — governed by the financial core and its immutable audit model.

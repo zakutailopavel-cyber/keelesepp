@@ -15,6 +15,17 @@
 - Checks: `npx vitest run src/features/worksheet-generator/fixtures/a2Translations.test.js` 4/4 passed; `npx vitest run src/features/worksheet-generator` 89 files passed, 1 failed by timeout under load (`LessonWorksheetStudioPage.review.test.jsx`, green alone; known, see the entry below), 1866 tests passed.
 - Not changed: the sheets themselves (still Russian; the merge belongs to the developer's format). Still Russian-only on A2 sheets: 24 „Vene keeles „…” — eesti keeles …” contrast lines (modules 05–08) and 6 „По-русски” grammar notes (kontrolltoo, lihtminevik) — they explain Russian-speaker errors and need a decision (hide for uk / en or write uk / en contrasts). Translations were made by the content agent, not checked by a native Ukrainian or English speaker. No production, no deploy.
 - Next safe step: when `agent/translation-language` has its PR, map these rows into its `{ ru, uk, en }` format (key = Estonian word + Russian text as on the sheet).
+## 2026-11-29 — „Link õpilasele”: a lesson sheet by a shared link, no login (agent/sheet-link)
+
+- Main checked: 7d7f6fa (2026-11-29). Branch `agent/sheet-link`, draft PR. Owner 2026-11-29: mockup approved, „сначала быстрая версия” — parts 1 and 2 only.
+- Done: in the Õppevara lesson preview a „Link õpilasele” button → pick a published Avasta / Harjuta / Kasuta → the server makes (or shows again) the one 30-day link of (lesson, phase), it is copied; „Tühista” ends it. `/l/<token>`: „Sinu nimi” → „Alusta” → the same DocWorksheetPlayer as the cabinet (snapshot of the published sheet at link time), audio, autosave, „Esita tööleht” with the automatic check, read-only result after; the same device continues its work (id + secret in localStorage). noindex (meta + `X-Robots-Tag`).
+- Server: `functions/sheet-link.js` behind `staffOperationsApi /sheet-link/staff/*` (requireStaffUser) and `/sheet-link/guest/*` (token + work secret). New server-only collections `sheetLinks`, `sheetLinkSheets`, `sheetLinkTokens`, `guestSheetWorks`; Storage `guestSheetWorks/{workId}/`. **No rule change.** Contract: `docs/SHEET_LINK.md`; ARCHITECTURE „Firestore ownership” line.
+- Not built (part 3, next PR): „Tööd lingi kaudu (N)”, „Ava töö”, „Seo õpilasega”. Works already keep name, answers, score, status, times, lesson/phase, link; `status` returns them. Draft of the server side in commit 8c66d96.
+- Files: `functions/sheet-link.js`, `functions/sheet-link.test.js`, `functions/index.js`; `crm-v2/src/features/sheet-link/{GuestSheetPage,SheetLinkPanel}.jsx` + tests + `guestSheet.css`, `crm-v2/src/services/firebase/sheetLink.js`, `library/MaterialPreview.jsx`, `app/routes.jsx`, `app/shellPrefetch.js`, `client-errors/clientErrorReporter.js`, `crm-v2/vercel.json`, `docs/SHEET_LINK.md`, `ARCHITECTURE.md`.
+- Checks: see the PR (functions `npm test`, vitest sheet-link + library + app + client-errors, dev stand with the real `sheet-link.js` and B1 lesson a2b1-004 Avasta with listening).
+- Release gate: **functions deploy (`staffOperationsApi`) before the site release**, then `docs/DEPLOY_LEDGER.md`. Rules unchanged.
+- Next safe step: `kontrollija` reviews the PR; after merge the owner says yes to the functions deploy, then the site release.
+
 ## 2026-11-29 — B1 (A2→B1): keelevead metoodiku auditist parandatud (agent/b1-fix-errors)
 
 - Main checked: 0b59df2 / 3a1e83b (2026-11-29; release commit only, no file change). Branch `agent/b1-fix-errors`, draft PR #1412. Source: office audit `audit-b1/report.md`, appendix A §1–3; owner 2026-11-29: do what the methodist proposed, a repair, not a rewrite.

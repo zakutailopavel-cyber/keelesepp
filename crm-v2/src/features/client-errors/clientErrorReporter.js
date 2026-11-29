@@ -33,8 +33,8 @@ export function sanitizeText(value, max = LIMITS.message) {
     .slice(0, max);
 }
 
-// path segments after these words are ids or link tokens (guest lesson link, invoice payment, tax form, e-mail settings)
-const ID_AFTER = new Set(['tund', 'maksa', 'maksuandmed', 'e-kirjad', 'students', 'teachers', 'board', 'vaatle', 'lessons', 'live']);
+// path segments after these words are ids or link tokens (guest lesson link, sheet link /l/, invoice payment, tax form, e-mail settings)
+const ID_AFTER = new Set(['tund', 'l', 'maksa', 'maksuandmed', 'e-kirjad', 'students', 'teachers', 'board', 'vaatle', 'lessons', 'live']);
 
 export function sanitizeRoute(pathname) {
   const path = String(pathname || '/').split(/[?#]/)[0] || '/';
