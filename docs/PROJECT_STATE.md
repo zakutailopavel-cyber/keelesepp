@@ -17,7 +17,7 @@
 - Next safe step: when `agent/translation-language` has its PR, map these rows into its `{ ru, uk, en }` format (key = Estonian word + Russian text as on the sheet).
 ## 2026-11-29 — „Link õpilasele”: a lesson sheet by a shared link, no login (agent/sheet-link)
 
-- Main checked: 7d7f6fa (2026-11-29). Branch `agent/sheet-link`, draft PR. Owner 2026-11-29: mockup approved, „сначала быстрая версия” — parts 1 and 2 only.
+- Main checked: 7d7f6fa (2026-11-29). Branch `agent/sheet-link`, draft PR #1418. Owner 2026-11-29: mockup approved, „сначала быстрая версия” — parts 1 and 2 only.
 - Done: in the Õppevara lesson preview a „Link õpilasele” button → pick a published Avasta / Harjuta / Kasuta → the server makes (or shows again) the one 30-day link of (lesson, phase), it is copied; „Tühista” ends it. `/l/<token>`: „Sinu nimi” → „Alusta” → the same DocWorksheetPlayer as the cabinet (snapshot of the published sheet at link time), audio, autosave, „Esita tööleht” with the automatic check, read-only result after; the same device continues its work (id + secret in localStorage). noindex (meta + `X-Robots-Tag`).
 - Server: `functions/sheet-link.js` behind `staffOperationsApi /sheet-link/staff/*` (requireStaffUser) and `/sheet-link/guest/*` (token + work secret). New server-only collections `sheetLinks`, `sheetLinkSheets`, `sheetLinkTokens`, `guestSheetWorks`; Storage `guestSheetWorks/{workId}/`. **No rule change.** Contract: `docs/SHEET_LINK.md`; ARCHITECTURE „Firestore ownership” line.
 - Not built (part 3, next PR): „Tööd lingi kaudu (N)”, „Ava töö”, „Seo õpilasega”. Works already keep name, answers, score, status, times, lesson/phase, link; `status` returns them. Draft of the server side in commit 8c66d96.
