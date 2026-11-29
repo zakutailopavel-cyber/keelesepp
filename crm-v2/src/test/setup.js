@@ -28,7 +28,7 @@ afterEach(() => {
     const storage = globalThis.localStorage;
     const keys = [];
     for (let i = 0; i < (storage?.length || 0); i += 1) keys.push(storage.key(i));
-    keys.filter((key) => String(key).startsWith('keelesepp.worksheetAnswers.')).forEach((key) => storage.removeItem(key));
+    keys.filter((key) => String(key).startsWith('keelesepp.worksheetAnswers.') || String(key).startsWith('cal2.')).forEach((key) => storage.removeItem(key));
   } catch { /* no storage in this environment */ }
 });
 

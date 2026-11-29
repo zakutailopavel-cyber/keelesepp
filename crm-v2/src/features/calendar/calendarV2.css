@@ -548,3 +548,11 @@ button.cal2-colors__swatch { cursor: pointer; }
 .cal2-marks { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 4px 0 0; color: var(--gray-500); font-size: .76rem; }
 .cal2-marks > span { display: inline-flex; align-items: center; gap: 5px; }
 .cal2-marks .tg-mark { position: static; border-radius: 6px; }
+
+/* header in one row (owner 2026-11-28): rarer tools behind „Veel”, the colour key behind „Selgitus” */
+.cal2-tools--more { flex-basis: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-soft); }
+.cal2-more-toggle svg { transition: transform .15s ease; }
+.cal2-more-toggle svg.is-up { transform: rotate(180deg); }
+.cal2-more-toggle.is-active { border-color: var(--green); color: var(--green-text); }
+.cal2-legend { flex-basis: 100%; display: grid; gap: 2px; }
+.lp-all-present { width: 100%; }
