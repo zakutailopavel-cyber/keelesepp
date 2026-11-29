@@ -1,0 +1,753 @@
+et	ru	uk	en	note	lessons	sheet	source
+nimi	имя	ім’я	name		a2-001 a2-002		course
+aastat vana	... лет (о возрасте)	... років (про вік)	... years old		a2-001		course
+pärit	родом	родом (з)	from (origin)	ma olen pärit … -st	a2-001 a2-009		course
+keel	язык	мова	language		a2-001 a2-002 a2-070		course
+emakeel	родной язык	рідна мова	mother tongue		a2-001		course
+kursus	курс	курс	course		a2-001 a2-066		course
+küsimus	вопрос	питання	question		a2-001 a2-009 a2-067 a2-094 a2-095		course
+vastus	ответ	відповідь	answer		a2-001 a2-073		course
+tutvuma	знакомиться	знайомитися	to get to know (someone)		a2-001		course
+tere tulemast	добро пожаловать	ласкаво просимо	welcome		a2-001		course
+pärit olema	быть родом	бути родом (з)	to be from		a2-002		course
+elama	жить	жити	to live		a2-002		course
+rääkima	говорить	говорити	to speak		a2-002		course
+õppima	учиться	учитися	to study, to learn		a2-002 a2-003 a2-070		course
+rühm	группа	група	group		a2-002		course
+õpetaja	учитель	учитель, учителька	teacher		a2-002 a2-066 a2-l03		course
+sina / teie	ты / вы	ти / ви	you (informal) / you (formal, plural)	sina — informal, teie — polite or plural	a2-002		course
+meeldiv tutvuda	приятно познакомиться	приємно познайомитися	nice to meet you		a2-002		course
+töö	работа	робота	work, job		a2-003 a2-018		course
+tööd otsima	искать работу	шукати роботу	to look for a job		a2-003		course
+pensionär	пенсионер	пенсіонер, пенсіонерка	pensioner, retired person		a2-003 a2-009		course
+üliõpilane	студент	студент, студентка	university student		a2-003		course
+korrus	этаж	поверх	floor, storey		a2-003 a2-019 a2-020 a2-089 a2-090		course
+praegu	сейчас	зараз	now		a2-003		course
+natuke	немного	трохи	a little		a2-003 a2-027		course
+hästi	хорошо	добре	well		a2-003		course
+kiiresti	быстро	швидко	quickly, fast		a2-003		course
+eesnimi	имя	ім’я	first name		a2-004		course
+perekonnanimi	фамилия	прізвище	surname, last name		a2-004 a2-089		course
+sünniaeg	дата рождения	дата народження	date of birth		a2-004		course
+aadress	адрес	адреса	address		a2-004 a2-038 a2-082 a2-089 a2-092		course
+telefon	телефон	телефон	phone		a2-004 a2-075 a2-095 a2-l04		course
+e-post	электронная почта	електронна пошта	email		a2-004		course
+kodakondsus	гражданство	громадянство	citizenship		a2-004		course
+allkiri	подпись	підпис	signature		a2-004 a2-038		course
+number	номер	номер	number		a2-004 a2-037 a2-089 a2-090		course
+tähthaaval	по буквам	по літерах	letter by letter (spelling)		a2-004 a2-089		course
+ankeet	анкета	анкета	form, questionnaire		a2-005	questionnaire	course
+pärit olema	быть родом	бути родом (з)	to be from		a2-005	to be from	course
+elukoht	место жительства	місце проживання	place of residence		a2-005	place of residence	course
+sünniaeg	дата рождения	дата народження	date of birth		a2-005	date of birth	course
+perekonnanimi	фамилия	прізвище	surname		a2-005	surname	course
+kordama	повторять	повторювати	to repeat		a2-005	repeat	course
+tutvuma	знакомиться	знайомитися	to get acquainted		a2-005	get acquainted	course
+õpetaja	учитель	учитель, учителька	teacher		a2-005	teacher	course
+kursus	курс	курс	course		a2-005	course	course
+vastama	отвечать	відповідати	to answer		a2-005	answer	course
+pere	семья	сім’я	family		a2-006 a2-069		course
+vanemad	родители	батьки	parents		a2-006		course
+laps	ребёнок	дитина	child		a2-006		course
+poeg	сын	син	son		a2-006		course
+tütar	дочь	донька	daughter		a2-006		course
+vend	брат	брат	brother		a2-006		course
+õde	сестра	сестра	sister		a2-006		course
+abikaasa	муж / жена	чоловік / дружина	husband / wife, spouse		a2-006		course
+vanaema	бабушка	бабуся	grandmother		a2-006 a2-080		course
+tädi	тётя	тітка	aunt		a2-006 a2-010		course
+kelle	чей	чий	whose		a2-007		course
+oma	свой	свій	own (one’s own)		a2-007		course
+asi	вещь	річ	thing		a2-007		course
+võti	ключ	ключ	key		a2-007 a2-017 a2-072		course
+kott	сумка	сумка	bag		a2-007 a2-017		course
+prillid	очки	окуляри	glasses		a2-007		course
+sall	шарф	шарф	scarf		a2-007 a2-031 a2-054		course
+müts	шапка	шапка	hat, cap		a2-007 a2-031 a2-054		course
+kaotama	терять	губити	to lose		a2-007 a2-060 a2-074 a2-076		course
+leitud	найденный	знайдений	found	lost and found	a2-007 a2-086		course
+välimus	внешность	зовнішність	appearance, looks		a2-008		course
+iseloom	характер	характер	character, personality		a2-008		course
+pikk	высокий / длинный	високий / довгий	tall / long		a2-008		course
+lühike	низкий / короткий	низький / короткий	short	про людину й про річ	a2-008		course
+juuksed	волосы	волосся	hair		a2-008		course
+silmad	глаза	очі	eyes		a2-008		course
+hele	светлый	світлий	light, fair		a2-008		course
+tume	тёмный	темний	dark		a2-008		course
+rahulik	спокойный	спокійний	calm		a2-008		course
+sõbralik	дружелюбный	привітний	friendly		a2-008		course
+vanus	возраст	вік	age		a2-009		course
+amet	профессия	професія	profession, occupation		a2-009 a2-061		course
+huvi	интерес	захоплення, інтерес	interest		a2-009		course
+abielus	женат / замужем	одружений / заміжня	married		a2-009		course
+tutvustama	представлять	представляти (когось)	to introduce		a2-009		course
+naaber	сосед	сусід, сусідка	neighbour		a2-009 a2-072 a2-080		course
+rõõmus	радостный	радісний	cheerful, glad		a2-009		course
+foto	фотография	фотографія	photo		a2-010		course
+perekond	семья	родина	family		a2-010		course
+sugulane	родственник	родич, родичка	relative		a2-010		course
+onu	дядя	дядько	uncle		a2-010		course
+nõbu	двоюродный брат / сестра	двоюрідний брат / двоюрідна сестра	cousin		a2-010		course
+lõbus	весёлый	веселий	fun, cheerful		a2-010 a2-047		course
+tõsine	серьёзный	серйозний	serious		a2-010		course
+sarnane	похожий	схожий	similar, alike		a2-010		course
+hommikul	утром	уранці	in the morning		a2-011		course
+päeval	днём	удень	in the daytime		a2-011		course
+õhtul	вечером	увечері	in the evening		a2-011		course
+öösel	ночью	уночі	at night		a2-011		course
+ärkama	просыпаться	прокидатися	to wake up		a2-011 a2-076		course
+magama minema	ложиться спать	лягати спати	to go to bed		a2-011		course
+hommikusöök	завтрак	сніданок	breakfast		a2-011 a2-015 a2-l05		course
+lõuna	обед	обід	lunch		a2-011 a2-015 a2-024 a2-065 a2-085		course
+tööpäev	рабочий день	робочий день	working day		a2-011 a2-015 a2-024 a2-061 a2-085		course
+kõigepealt	сначала	спочатку	first		a2-011 a2-093		course
+kell	часы / время	годинник / час	clock, watch / time	Mis kell on? — Котра година? / What time is it?	a2-012		course
+pool	половина	половина	half		a2-012 a2-027		course
+veerand	четверть	чверть	quarter		a2-012		course
+kolmveerand	три четверти	три чверті	three quarters		a2-012		course
+algama	начинаться	починатися	to begin, to start		a2-012 a2-043		course
+lõppema	заканчиваться	закінчуватися	to end, to finish		a2-012		course
+kestma	длиться	тривати	to last		a2-012 a2-043 a2-097		course
+avatud	открыто	відчинено	open		a2-012 a2-025		course
+kinni	закрыто	зачинено	closed		a2-012 a2-092		course
+vaba aeg	свободное время (запись)	вільний час (запис)	free time (entry)		a2-012		course
+alati	всегда	завжди	always		a2-013		course
+tavaliselt	обычно	зазвичай	usually		a2-013 a2-093		course
+tihti	часто	часто	often		a2-013		course
+mõnikord	иногда	іноді	sometimes		a2-013		course
+harva	редко	рідко	rarely		a2-013		course
+mitte kunagi	никогда	ніколи	never		a2-013		course
+iga päev	каждый день	щодня	every day		a2-013		course
+kord nädalas	раз в неделю	раз на тиждень	once a week		a2-013		course
+harjumus	привычка	звичка	habit		a2-013		course
+koristama	убирать	прибирати	to clean, to tidy up		a2-013 a2-015 a2-076		course
+esmaspäev	понедельник	понеділок	Monday		a2-014		course
+teisipäev	вторник	вівторок	Tuesday		a2-014		course
+kolmapäev	среда	середа	Wednesday		a2-014		course
+neljapäev	четверг	четвер	Thursday		a2-014		course
+reede	пятница	п’ятниця	Friday		a2-014		course
+laupäev	суббота	субота	Saturday		a2-014		course
+pühapäev	воскресенье	неділя	Sunday		a2-014		course
+nädalavahetus	выходные	вихідні	weekend		a2-014 a2-l01		course
+järgmine nädal	следующая неделя	наступний тиждень	next week		a2-014		course
+vaba	свободный	вільний	free		a2-014 a2-036 a2-073 a2-082		course
+vaba aeg	свободное время	вільний час	free time		a2-015 a2-046		course
+vara	рано	рано	early		a2-015		course
+hilja	поздно	пізно	late		a2-015 a2-l02		course
+kiire	быстрый / занятый	швидкий / зайнятий	fast / busy	mul on kiire — я поспішаю, I’m busy	a2-015		course
+puhkama	отдыхать	відпочивати	to rest		a2-015 a2-043		course
+tuba	комната	кімната	room		a2-016		course
+köök	кухня	кухня	kitchen		a2-016		course
+vannituba	ванная	ванна кімната	bathroom		a2-016		course
+esik	прихожая	передпокій	hall, entrance hall		a2-016		course
+elutuba	гостиная	вітальня	living room		a2-016 a2-020		course
+magamistuba	спальня	спальня	bedroom		a2-016 a2-020		course
+rõdu	балкон	балкон	balcony		a2-016		course
+voodi	кровать	ліжко	bed		a2-016 a2-045		course
+kapp	шкаф	шафа	cupboard, wardrobe		a2-016		course
+peegel	зеркало	дзеркало	mirror		a2-016 a2-094		course
+kodus	дома	удома	at home		a2-017		course
+koju	домой	додому	home (to home)		a2-017		course
+kodust	из дома	з дому	from home		a2-017		course
+pood	магазин	магазин	shop		a2-017 a2-025 a2-078		course
+raamatukogu	библиотека	бібліотека	library		a2-017		course
+kelder	подвал	підвал	cellar, basement		a2-017		course
+saun	сауна	сауна	sauna		a2-017		course
+sahtel	ящик	шухляда	drawer		a2-017		course
+laud	стол	стіл	table		a2-018		course
+sein	стена	стіна	wall		a2-018		course
+põrand	пол	підлога	floor		a2-018		course
+aken	окно	вікно	window		a2-018		course
+riiul	полка	полиця	shelf		a2-018 a2-020 a2-065		course
+rätik	полотенце	рушник	towel		a2-018		course
+turg	рынок	ринок	market		a2-018		course
+külaline	гость	гість, гостя	guest		a2-018 a2-071 a2-075 a2-080 a2-091		course
+prügi	мусор	сміття	rubbish, trash		a2-018		course
+asuma	находиться	знаходитися	to be located		a2-019		course
+lähedal	рядом, близко	поруч, близько	near, nearby		a2-019		course
+kõrval	рядом с	поруч із, біля	next to		a2-019		course
+vastas	напротив	навпроти	opposite		a2-019		course
+ees	перед	перед	in front of		a2-019		course
+taga	за	за	behind		a2-019		course
+lift	лифт	ліфт	lift, elevator		a2-019		course
+parkla	парковка	парковка	car park, parking		a2-019		course
+üür	арендная плата	орендна плата	rent		a2-019		course
+korter	квартира	квартира	flat, apartment		a2-020		course
+trepp	лестница	сходи	stairs		a2-020 a2-093		course
+kool	школа	школа	school		a2-020 a2-070 a2-l03		course
+park	парк	парк	park		a2-020		course
+buss	автобус	автобус	bus		a2-020 a2-052 a2-085 a2-l02		course
+vaikne	тихий	тихий	quiet		a2-020		course
+apteek	аптека	аптека	pharmacy		a2-021 a2-044		course
+postkontor	почта	пошта	post office		a2-021		course
+pank	банк	банк	bank		a2-021		course
+kino	кино	кіно	cinema		a2-021 a2-048 a2-l05		course
+muuseum	музей	музей	museum		a2-021		course
+juuksur	парикмахер	перукар	hairdresser		a2-021		course
+rohi	лекарство	ліки	medicine		a2-021 a2-042		course
+pakk	посылка	посилка	parcel		a2-021 a2-064		course
+saatma	отправлять	відправляти	to send		a2-021 a2-064		course
+kesklinn	центр города	центр міста	city centre		a2-021 a2-056		course
+otse	прямо	прямо	straight on		a2-022 a2-058		course
+paremale	направо	праворуч	to the right		a2-022		course
+vasakule	налево	ліворуч	to the left		a2-022		course
+ristmik	перекрёсток	перехрестя	crossroads, junction		a2-022		course
+nurk	угол	ріг (вулиці)	corner		a2-022		course
+sild	мост	міст	bridge		a2-022		course
+kirik	церковь	церква	church		a2-022		course
+pöörama	поворачивать	повертати	to turn		a2-022 a2-025		course
+kaugel	далеко	далеко	far		a2-022		course
+jalgsi	пешком	пішки	on foot		a2-022 a2-056		course
+pilet	билет	квиток	ticket		a2-023 a2-049 a2-050 a2-060		course
+ühiskaart	проездная карта	проїзна картка	travel card	у Таллінні ühiskaart	a2-023		course
+kaart	карта	картка	card	bussis: ühiskaart või pangakaart	a2-023		course
+peatus	остановка	зупинка	stop (bus, tram)		a2-023 a2-025 a2-056		course
+tramm	трамвай	трамвай	tram		a2-023 a2-056		course
+ekraan	экран	екран	screen		a2-023 a2-037 a2-088		course
+valima	выбирать	вибирати	to choose		a2-023 a2-038 a2-047 a2-063 a2-088		course
+maksma	платить	платити	to pay		a2-023 a2-058		course
+väljuma	выходить	виходити	to get off, to exit		a2-023		course
+unustama	забывать	забувати	to forget		a2-023 a2-054 a2-068 a2-078 a2-l02		course
+lahti	открыто	відчинено	open		a2-024		course
+avama	открывать	відчиняти	to open		a2-024		course
+sulgema	закрывать	зачиняти	to close		a2-024 a2-088		course
+suletud	закрыто	зачинено	closed		a2-024 a2-025		course
+puhkepäev	выходной	вихідний (день)	day off		a2-024		course
+järjekord	очередь	черга	queue		a2-024 a2-058		course
+kassa	касса	каса	checkout, cash desk		a2-024 a2-049 a2-058 a2-060		course
+kuni	до	до	until, up to	kuni kella viieni	a2-024		course
+linn	город	місто	town, city		a2-025		course
+koht	место	місце	place		a2-025 a2-052		course
+tänav	улица	вулиця	street		a2-025		course
+jaam	вокзал / станция	вокзал / станція	station		a2-025		course
+sõitma	ехать	їхати	to go (by transport), to ride		a2-025 a2-059		course
+leib	хлеб	хліб	bread		a2-026		course
+juust	сыр	сир	cheese		a2-026		course
+piim	молоко	молоко	milk		a2-026		course
+liha	мясо	м’ясо	meat		a2-026		course
+kala	рыба	риба	fish		a2-026		course
+puder	каша	каша	porridge		a2-026		course
+köögiviljad	овощи	овочі	vegetables		a2-026		course
+puuviljad	фрукты	фрукти	fruit		a2-026		course
+jook	напиток	напій	drink		a2-026		course
+maitsema	нравиться на вкус	смакувати (подобатися на смак)	to taste good, to like (food)	mulle maitseb — мені смакує / I like (the taste)	a2-026		course
+kilo	килограмм	кілограм	kilogram, kilo		a2-027		course
+liiter	литр	літр	litre		a2-027		course
+pakk	пачка	пачка	packet, pack	pakk võid — пачка масла	a2-027		course
+pudel	бутылка	пляшка	bottle		a2-027		course
+purk	банка	банка	jar, can		a2-027		course
+tükk	штука	штука	piece		a2-027		course
+odav	дешёвый	дешевий	cheap		a2-027 a2-052		course
+kallis	дорогой	дорогий	expensive		a2-027 a2-052		course
+menüü	меню	меню	menu		a2-028		course
+soovima	желать	бажати, хотіти	to wish, would like	Ma soovin… — Я б хотів… / I would like…	a2-028		course
+tellima	заказывать	замовляти	to order		a2-028 a2-092		course
+supp	суп	суп	soup		a2-028		course
+magustoit	десерт	десерт	dessert		a2-028		course
+kook	пирог	пиріг	cake, pie		a2-028 a2-075 a2-095		course
+klaas	стакан	склянка	glass		a2-028		course
+tass	чашка	чашка	cup		a2-028		course
+otsas	закончился	закінчився	sold out, run out	kook on otsas	a2-028 a2-092		course
+tasuta	бесплатно	безкоштовно	free (of charge)		a2-028 a2-049 a2-050 a2-086 a2-090 a2-091		course
+euro	евро	євро	euro		a2-029		course
+sent	цент	цент	cent		a2-029		course
+kokku	всего	разом, усього	in total		a2-029		course
+arve	счёт	рахунок	bill		a2-029 a2-062 a2-092		course
+viga	ошибка	помилка	mistake		a2-029 a2-070 a2-093 a2-096		course
+suhkur	сахар	цукор	sugar		a2-029		course
+sidrun	лимон	лимон	lemon		a2-029		course
+koor	сливки	вершки	cream		a2-029		course
+ilma	без	без	without		a2-029		course
+muutma	изменять	змінювати	to change		a2-029		course
+kingitus	подарок	подарунок	present, gift		a2-031 a2-071 a2-075		course
+sünnipäev	день рождения	день народження	birthday		a2-031 a2-080 a2-l04		course
+otsima	искать	шукати	to look for		a2-031 a2-063 a2-086		course
+vaja	нужно	потрібно	needed	mul on vaja — мені потрібно / I need	a2-031 a2-042		course
+värv	цвет	колір	colour		a2-031		course
+sinine	синий	синій	blue		a2-031		course
+soe	тёплый	теплий	warm		a2-031 a2-045 a2-051 a2-083		course
+osakond	отдел	відділ	department		a2-031		course
+hind	цена	ціна	price		a2-032 a2-052 a2-092		course
+soodustus	скидка	знижка	discount		a2-032		course
+protsent	процент	відсоток	per cent		a2-032 a2-097		course
+eest	за	за (ціною)	for (a price)	kümne euro eest — за десять євро / for ten euros	a2-032		course
+raha	деньги	гроші	money		a2-032 a2-058 a2-065 a2-083		course
+sularaha	наличные	готівка	cash		a2-032		course
+rahakott	кошелёк	гаманець	wallet, purse		a2-032 a2-060 a2-074		course
+paar	пара	пара	pair		a2-032		course
+müüja	продавец	продавець, продавчиня	shop assistant		a2-032		course
+ostja	покупатель	покупець	customer, buyer		a2-032		course
+jope	куртка	куртка	jacket		a2-033 a2-054		course
+kampsun	свитер	светр	sweater, jumper		a2-033 a2-054		course
+suurus	размер	розмір	size		a2-033		course
+proovima	примерять	приміряти	to try on		a2-033		course
+sobima	подходить	пасувати, підходити	to fit, to suit		a2-033 a2-063 a2-073 a2-082		course
+kasutatud	подержанный	уживаний, секонд-хенд	second-hand, used		a2-033		course
+kerge	лёгкий	легкий	light		a2-033		course
+paks	толстый	товстий	thick	про одяг	a2-033 a2-055		course
+kitsas	узкий	вузький	narrow, tight		a2-033		course
+parem	лучше	кращий, краще	better		a2-033 a2-052		course
+kviitung	чек	чек	receipt		a2-034		course
+tagastama	возвращать (товар)	повертати (товар)	to return (goods)		a2-034		course
+vahetama	обменивать	обмінювати	to exchange		a2-034		course
+katki	сломан	зламаний	broken		a2-034 a2-084		course
+garantii	гарантия	гарантія	guarantee, warranty		a2-034		course
+jooksul	в течение	протягом	within, during	kahe nädala jooksul	a2-034		course
+karp	коробка	коробка	box		a2-034 a2-044		course
+veekeetja	чайник	чайник	kettle		a2-034		course
+tagasi	обратно	назад	back		a2-034 a2-059 a2-060 a2-078		course
+parandama	чинить	ремонтувати, лагодити	to repair, to fix		a2-034		course
+broneerima	бронировать	бронювати	to book		a2-036		course
+aeg	время, приём	час, запис (на прийом)	time, appointment		a2-036		course
+kinni	занят, закрыт	зайнятий, зачинений	busy, closed		a2-036		course
+varem	раньше	раніше	earlier		a2-036 a2-057		course
+hiljem	позже	пізніше	later		a2-036 a2-057 a2-081		course
+enne	до, перед	до, перед	before		a2-036		course
+pärast	после	після	after		a2-036		course
+kalender	календарь	календар	calendar		a2-036 a2-069 a2-081		course
+kinnitama	подтверждать	підтверджувати	to confirm		a2-036 a2-082 a2-088 a2-092		course
+silt	табличка, знак	табличка, знак	sign		a2-037		course
+pidama	быть должным	бути повинним, мусити	to have to, must		a2-037 a2-062		course
+võima	мочь, можно	могти, можна	can, may		a2-037		course
+tohtima	сметь, разрешено	сміти, мати дозвіл	to be allowed	ei tohi — не можна / must not	a2-037		course
+lubatud	разрешено	дозволено	allowed		a2-037		course
+ootama	ждать	чекати	to wait		a2-037 a2-044 a2-059		course
+dokument	документ	документ	document		a2-037 a2-074 a2-096		course
+foto	фото	фото	photo		a2-037		course
+vorm	бланк, форма	бланк, форма	form		a2-038		course
+täitma	заполнять	заповнювати	to fill in		a2-038		course
+andmed	данные	дані	details, data		a2-038		course
+perearst	семейный врач	сімейний лікар	family doctor, GP		a2-038 a2-045		course
+registreerima	регистрировать	реєструвати	to register		a2-038		course
+isikukood	личный код	особистий код	personal ID code		a2-038		course
+alla kirjutama	подписать	підписати	to sign		a2-038		course
+pakett	пакет услуг	пакет послуг	plan, package		a2-039		course
+leping	договор	договір	contract		a2-039 a2-063		course
+klient	клиент	клієнт, клієнтка	customer, client		a2-039 a2-061		course
+kõne	звонок	дзвінок	call		a2-039		course
+lõpetama	заканчивать	закінчувати, припиняти	to end, to cancel	lepingut lõpetama	a2-039 a2-064		course
+kuus	в месяц	на місяць	per month		a2-039		course
+internet	интернет	інтернет	internet		a2-039		course
+firma	фирма	фірма	company, firm		a2-039 a2-061 a2-084		course
+minut	минута	хвилина	minute		a2-039 a2-069		course
+teade	объявление	оголошення	notice, announcement		a2-039 a2-091		course
+pea	голова	голова	head		a2-041		course
+kurk	горло	горло	throat		a2-041		course
+kõht	живот	живіт	stomach		a2-041		course
+selg	спина	спина	back		a2-041		course
+jalg	нога	нога	leg, foot		a2-041		course
+palavik	температура	температура	fever, temperature		a2-041		course
+köha	кашель	кашель	cough		a2-041		course
+nohu	насморк	нежить	runny nose		a2-041		course
+haige	больной	хворий	ill, sick		a2-041 a2-l02		course
+valutama	болеть	боліти	to hurt, to ache		a2-041		course
+terve	здоровый	здоровий	healthy, well		a2-042		course
+külm	холодный	холодний	cold		a2-042 a2-051 a2-083		course
+hammas	зуб	зуб	tooth		a2-042		course
+kõrv	ухо	вухо	ear		a2-042		course
+silm	глаз	око	eye		a2-042		course
+tervis	здоровье	здоров’я	health		a2-042 a2-075		course
+nädal	неделя	тиждень	week		a2-042 a2-069 a2-085		course
+magama	спать	спати	to sleep		a2-042		course
+arst	врач	лікар, лікарка	doctor		a2-043		course
+tõstma	поднимать	піднімати	to lift		a2-043		course
+soovitama	советовать	радити	to advise		a2-043 a2-kt01		course
+retsept	рецепт	рецепт	prescription	у лікаря, не кулінарний	a2-043		course
+keha	тело	тіло	body		a2-043		course
+lihas	мышца	м’яз	muscle		a2-043		course
+valu	боль	біль	pain		a2-043		course
+võtma	принимать	приймати (ліки)	to take (medicine)		a2-044		course
+tablett	таблетка	таблетка	tablet, pill		a2-044		course
+kord	раз	раз	time (once, twice)	kolm korda päevas	a2-044 a2-069 a2-079		course
+kabinet	кабинет	кабінет	surgery room, office		a2-044 a2-089		course
+vastuvõtt	приём	прийом (у лікаря)	appointment		a2-044		course
+sööma	есть	їсти	to eat		a2-044		course
+põlv	колено	коліно	knee		a2-044		course
+käsi	рука	рука	hand, arm		a2-045		course
+õde	медсестра	медсестра	nurse		a2-045		course
+vesi	вода	вода	water		a2-045		course
+tee	чай	чай	tea		a2-045		course
+kodu	дом	дім	home		a2-045		course
+väljas	на улице	надворі	outside		a2-045		course
+helistama	звонить	дзвонити	to call, to phone		a2-045 a2-064 a2-076 a2-084		course
+hobi	хобби	хобі	hobby		a2-046 a2-050		course
+trenn	тренировка	тренування	training, workout		a2-046 a2-l01		course
+ring	кружок	гурток	club, hobby group		a2-046 a2-050		course
+proovima	пробовать	пробувати	to try		a2-046 a2-068 a2-079		course
+male	шахматы	шахи	chess		a2-046		course
+laulma	петь	співати	to sing		a2-046		course
+jooksma	бегать	бігати	to run		a2-046		course
+koor	хор	хор	choir		a2-046		course
+mäng	игра	гра	game		a2-046		course
+sport	спорт	спорт	sport		a2-046		course
+meeldima	нравиться	подобатися	to like	mulle meeldib — мені подобається / I like	a2-047 a2-050		course
+eriti	особенно	особливо	especially		a2-047		course
+üldse	совсем	зовсім (не)	(not) at all		a2-047		course
+lemmik	любимый	улюблений	favourite		a2-047 a2-050		course
+igav	скучный	нудний	boring		a2-047		course
+huvitav	интересный	цікавий	interesting		a2-047		course
+taim	растение	рослина	plant		a2-047		course
+partii	партия	партія (гри)	game, match	malepartii	a2-047		course
+kutse	приглашение	запрошення	invitation		a2-048 a2-071 a2-091		course
+kutsuma	приглашать	запрошувати	to invite		a2-048 a2-050 a2-075 a2-091		course
+kontsert	концерт	концерт	concert		a2-048		course
+laul	песня	пісня	song		a2-048 a2-069		course
+teater	театр	театр	theatre		a2-048		course
+kahjuks	к сожалению	на жаль	unfortunately		a2-048 a2-050 a2-073 a2-077 a2-091		course
+mõte	мысль / идея	думка / ідея	idea	Hea mõte! — Гарна ідея! / Good idea!	a2-048		course
+kohtuma	встречаться	зустрічатися	to meet		a2-048 a2-082		course
+külla	в гости	у гості	(to go) visiting		a2-048		course
+üritus	мероприятие	захід, подія	event		a2-049 a2-050		course
+näitus	выставка	виставка	exhibition		a2-049		course
+algus	начало	початок	start, beginning		a2-049		course
+sissepääs	вход	вхід	entrance; admission		a2-049		course
+soovitama	рекомендовать	рекомендувати	to recommend		a2-049 a2-050		course
+soovitus	рекомендация	рекомендація	recommendation		a2-049		course
+kava	программа	програма	programme		a2-049 a2-083		course
+ilm	погода	погода	weather		a2-051 a2-083		course
+päike	солнце	сонце	sun		a2-051 a2-083		course
+vihm	дождь	дощ	rain		a2-051 a2-083 a2-l04		course
+lumi	снег	сніг	snow		a2-051		course
+tuul	ветер	вітер	wind		a2-051 a2-083		course
+sadama	идти (о дожде)	іти (про дощ, сніг)	to rain, to snow (fall)	vihma sajab — іде дощ / it is raining	a2-051		course
+kevad	весна	весна	spring		a2-051		course
+sügis	осень	осінь	autumn		a2-051		course
+võrdlema	сравнивать	порівнювати	to compare		a2-052		course
+halb	плохой	поганий	bad		a2-052		course
+talu	хутор	хутір	farm (in the countryside)		a2-052		course
+meri	море	море	sea		a2-052		course
+ilmateade	прогноз погоды	прогноз погоди	weather forecast		a2-053		course
+temperatuur	температура	температура	temperature		a2-053		course
+kraad	градус	градус	degree		a2-053		course
+tõusma	подниматься	підвищуватися	to rise		a2-053		course
+langema	падать	знижуватися	to fall, to drop		a2-053		course
+torm	буря	буря	storm		a2-053		course
+libe	скользкий	слизький	slippery		a2-053		course
+mets	лес	ліс	forest		a2-053		course
+kuulama	слушать	слухати	to listen		a2-053 a2-068		course
+hääl	голос / звук	голос / звук	voice / sound		a2-053		course
+kindad	перчатки	рукавички	gloves		a2-054		course
+saapad	сапоги	чоботи	boots		a2-054		course
+vihmavari	зонт	парасолька	umbrella		a2-054 a2-080		course
+panema	класть / надевать	класти / вдягати	to put / to put on		a2-054		course
+võtma	брать	брати	to take		a2-054		course
+aastaaeg	время года	пора року	season		a2-055		course
+õues	на улице	надворі	outdoors		a2-055		course
+riided	одежда	одяг	clothes		a2-055		course
+kuiv	сухой	сухий	dry		a2-055		course
+märg	мокрый	мокрий	wet		a2-055		course
+õhuke	тонкий	тонкий	thin		a2-055		course
+kevadel	весной	навесні	in spring		a2-055		course
+tugev	сильный	сильний	strong		a2-055		course
+nõrk	слабый	слабкий	weak		a2-055		course
+laev	корабль	корабель	ship, ferry		a2-056		course
+sadam	порт	порт	port, harbour		a2-056 a2-060 a2-kt01		course
+rong	поезд	потяг	train		a2-056 a2-085		course
+sõit	поездка	поїздка	journey, ride		a2-056		course
+kohver	чемодан	валіза	suitcase		a2-056 a2-087		course
+takso	такси	таксі	taxi		a2-056		course
+väljuma	отправляться	відправлятися	to depart, to leave		a2-057 a2-060 a2-087		course
+saabuma	прибывать	прибувати	to arrive		a2-057 a2-060 a2-087		course
+hilinema	опаздывать	запізнюватися	to be late, to be delayed		a2-057 a2-077 a2-087 a2-090		course
+platvorm	платформа	платформа	platform		a2-057 a2-060		course
+sõiduplaan	расписание	розклад	timetable		a2-057		course
+reis	поездка / рейс	поїздка / рейс	trip / service (bus, flight)		a2-057		course
+plaan	план	план	plan		a2-057 a2-068 a2-081 a2-098		course
+jaam	станция	станція	station		a2-057 a2-074 a2-078		course
+sooduspilet	льготный билет	пільговий квиток	reduced-fare ticket		a2-058		course
+vahetama	менять	змінювати, міняти	to change		a2-058 a2-084		course
+õpilane	ученик	учень, учениця	pupil, student		a2-058 a2-070		course
+kiri	письмо	лист	letter		a2-058 a2-065 a2-070 a2-078		course
+palun	пожалуйста	будь ласка	please		a2-058		course
+jõudma	добираться	дістатися, доїхати	to get to, to reach		a2-059		course
+eelmine	прошлый	минулий	last, previous	eelmisel nädalal	a2-059 a2-076		course
+nägema	видеть	бачити	to see		a2-059		course
+lugema	читать	читати	to read		a2-059		course
+jalutama	гулять	гуляти	to go for a walk		a2-059 a2-l05		course
+eile	вчера	учора	yesterday		a2-059 a2-l03		course
+tulema	приходить	приходити	to come		a2-059		course
+lennujaam	аэропорт	аеропорт	airport		a2-060		course
+töökoht	место работы	місце роботи	workplace		a2-061		course
+kolleeg	коллега	колега	colleague		a2-061 a2-072 a2-080		course
+ülesanne	задание	завдання	task	на роботі	a2-061 a2-066 a2-096		course
+vastutama	отвечать за	відповідати за	to be responsible for		a2-061		course
+palk	зарплата	зарплата	salary, pay		a2-061		course
+juhataja	заведующий	завідувач, керівник	manager		a2-061		course
+oskama	уметь	уміти	to be able to, can		a2-062		course
+juhtima	водить / руководить	водити / керувати	to drive / to manage	autot juhtima, firmat juhtima	a2-062		course
+kontrollima	проверять	перевіряти	to check		a2-062 a2-069 a2-098		course
+vastama	отвечать	відповідати	to answer		a2-062 a2-075 a2-091		course
+aitama	помогать	допомагати	to help		a2-062 a2-072		course
+töötaja	работник	працівник, працівниця	employee, worker		a2-062		course
+kandma	носить	носити	to carry; to wear		a2-062		course
+täpne	точный	точний, акуратний	accurate, punctual		a2-062 a2-082		course
+vahetus	смена	зміна	shift		a2-063		course
+hommikune	утренний	ранковий	morning (adj.)	hommikune vahetus — morning shift	a2-063		course
+kogemus	опыт	досвід	experience		a2-063 a2-079		course
+vajalik	необходимый	необхідний	necessary, required		a2-063		course
+pakkuma	предлагать	пропонувати	to offer		a2-063 a2-071 a2-084		course
+kuulutus	объявление	оголошення	advertisement, job ad		a2-063		course
+alustama	начинать	починати	to start		a2-064		course
+tooma	приносить	приносити	to bring		a2-064		course
+viima	относить	відносити, відвозити	to take (somewhere)		a2-064		course
+uudis	новость	новина	news		a2-064 a2-069		course
+kohe	сразу	одразу	at once, right away		a2-064		course
+juhis	инструкция	інструкція	instruction		a2-064 a2-088 a2-090		course
+teade	сообщение	повідомлення	message		a2-065		course
+oskus	умение	уміння, навичка	skill		a2-065 a2-066		course
+kaup	товар	товар	goods		a2-065		course
+kontor	офис	офіс	office		a2-065		course
+arvuti	компьютер	комп’ютер	computer		a2-065		course
+kast	коробка	коробка, ящик	box		a2-065		course
+tund	урок	урок	lesson		a2-066 a2-l03		course
+test	тест	тест	test		a2-066		course
+õpik	учебник	підручник	textbook		a2-066 a2-095		course
+eksam	экзамен	іспит	exam		a2-066 a2-096		course
+kodutöö	домашняя работа	домашня робота	homework		a2-066		course
+tunniplaan	расписание уроков	розклад уроків	timetable (of lessons)		a2-066		course
+aru saama	понимать	розуміти	to understand		a2-067		course
+kordama	повторять	повторювати	to repeat		a2-067 a2-089 a2-090 a2-096		course
+tähendama	значить	означати	to mean		a2-067		course
+näide	пример	приклад	example		a2-067		course
+aeglaselt	медленно	повільно	slowly		a2-067 a2-089		course
+sõna	слово	слово	word		a2-067		course
+lause	предложение	речення	sentence		a2-067 a2-098		course
+küsima	спрашивать	питати	to ask		a2-067		course
+paluma	просить	просити	to ask (for), to request		a2-067 a2-072		course
+eesmärk	цель	мета	goal		a2-068		course
+hakkama	начинать	починати (щось робити)	to start (doing)	hakkan õppima	a2-068		course
+harjutama	упражняться	вправлятися, тренуватися	to practise		a2-068 a2-096		course
+sooritama	сдавать	складати (іспит)	to take (an exam)	eksamit sooritama	a2-068		course
+raadio	радио	радіо	radio		a2-068		course
+kaart	карта / карточка	карта / картка	map / card		a2-068		course
+ajaleht	газета	газета	newspaper		a2-069		course
+iga	каждый	кожен	every, each		a2-069		course
+vihik	тетрадь	зошит	exercise book		a2-070 a2-095 a2-l02		course
+lehekülg	страница	сторінка	page		a2-070		course
+sõber	друг	друг, подруга	friend		a2-070 a2-l05		course
+ruum	помещение	приміщення	room		a2-070		course
+külla	в гости (куда)	у гості (куди)	(to go) visiting		a2-071		course
+külas	в гостях	у гостях	visiting (at someone’s place)		a2-071		course
+tänama	благодарить	дякувати	to thank		a2-071		course
+kaasa	с собой	із собою	with you, along		a2-071 a2-082		course
+tükk	кусок	шматок	piece, slice		a2-071		course
+võõrustaja	хозяин дома	господар, господиня	host		a2-071		course
+palve	просьба	прохання	request		a2-072 a2-091		course
+kastma	поливать	поливати	to water		a2-072		course
+luba	разрешение	дозвіл	permission		a2-072		course
+tohtima	сметь, иметь право	сміти, мати право	to be allowed		a2-072		course
+postkast	почтовый ящик	поштова скринька	letterbox, mailbox		a2-072		course
+nõus	согласен	згоден, згодна	agreed, OK with		a2-073		course
+jõudma	успевать	встигати	to make it (in time)		a2-073		course
+põhjus	причина	причина	reason		a2-073		course
+kokku saama	встречаться	зустрічатися	to meet up		a2-073		course
+äkki	может быть, вдруг	може, раптом	maybe	äkki tuled ka? — може, ти теж прийдеш?	a2-073		course
+jaanipäev	Иванов день	Іванів день (свято Івана Купала)	Midsummer Day (St John’s Day)	24 червня / 24 June	a2-073		course
+sõnum	сообщение	повідомлення	message, text		a2-074 a2-085 a2-091 a2-095 a2-l04		course
+leidma	находить	знаходити	to find		a2-074 a2-077 a2-086		course
+lõpp	конец	кінець	end		a2-074		course
+tervitama	приветствовать	вітати	to greet		a2-074		course
+lõke	костёр	багаття	bonfire		a2-074		course
+rohi	трава	трава	grass		a2-074		course
+õhtu	вечер	вечір	evening		a2-075 a2-076 a2-085 a2-095		course
+lill	цветок	квітка	flower		a2-075		course
+naabrid	соседи	сусіди	neighbours		a2-075		course
+jõudma	добираться / успевать	дістатися / встигати	to get to / to make it in time		a2-076		course
+puhkus	отпуск	відпустка	holiday, vacation		a2-076		course
+pilt	картинка	картинка	picture		a2-076		course
+lugu	история	історія	story		a2-076		course
+juhtuma	случаться	траплятися	to happen		a2-077		course
+äkki	вдруг	раптом	suddenly		a2-077		course
+õnneks	к счастью	на щастя	luckily, fortunately		a2-077		course
+lõpuks	наконец	нарешті	finally, at last		a2-077 a2-093 a2-098		course
+kukkuma	падать	падати	to fall		a2-077		course
+koosolek	совещание	нарада	meeting		a2-077		course
+kiire	срочный / быстрый	терміновий / швидкий	urgent / busy	mul on kiire — I’m in a hurry	a2-077		course
+mälestus	воспоминание	спогад	memory		a2-078		course
+raamat	книга	книжка	book		a2-078		course
+naerma	смеяться	сміятися	to laugh		a2-078 a2-093		course
+vana	старый	старий	old		a2-078		course
+aasta	год	рік	year		a2-078		course
+kunagi	когда-нибудь	колись	ever	Kas sa oled kunagi…? — Ти колись…? / Have you ever…?	a2-079		course
+juba	уже	уже	already		a2-079		course
+veel	ещё	ще	still; yet		a2-079		course
+käima	ходить / бывать	ходити / бувати	to go, to visit	käisin Tartus — I went to (visited) Tartu	a2-079		course
+ujuma	плавать	плавати	to swim		a2-079		course
+lendama	летать	літати	to fly		a2-079		course
+reis	поездка	поїздка	trip		a2-079		course
+kaust	папка	папка	folder		a2-080		course
+saal	зал	зал	hall		a2-080		course
+jutustama	рассказывать	розповідати	to tell, to narrate		a2-080		course
+mäletama	помнить	пам’ятати	to remember		a2-080		course
+homme	завтра	завтра	tomorrow		a2-081		course
+ülehomme	послезавтра	післязавтра	the day after tomorrow		a2-081		course
+varsti	скоро	скоро	soon		a2-081		course
+kavatsema	намереваться	мати намір, збиратися	to intend, to plan		a2-081		course
+järgmine	следующий	наступний	next		a2-081		course
+tähtis	важный	важливий	important		a2-081 a2-094 a2-098		course
+täna	сегодня	сьогодні	today		a2-081		course
+kokkulepe	договорённость	домовленість	arrangement, agreement		a2-082		course
+kohtumine	встреча	зустріч	meeting, appointment		a2-082		course
+muutma	менять	змінювати	to change		a2-082		course
+retk	поездка / поход	поїздка / похід	outing, hike		a2-083		course
+otsus	решение	рішення	decision		a2-083		course
+muutus	изменение	зміна	change		a2-084		course
+asemel	вместо	замість	instead of		a2-084		course
+ära jääma	отменяться	скасовуватися	to be cancelled		a2-084		course
+lahendus	решение	рішення, розв’язання	solution		a2-084		course
+probleem	проблема	проблема	problem		a2-084		course
+kuu	месяц	місяць	month		a2-085		course
+hommik	утро	ранок	morning		a2-085		course
+tund	урок / час	урок / година	lesson / hour		a2-085		course
+teade	объявление, сообщение	оголошення, повідомлення	notice, announcement		a2-086 a2-090		course
+kuulutus	объявление (частное)	оголошення (приватне)	ad, classified ad		a2-086 a2-090		course
+elanik	житель	мешканець, мешканка	resident		a2-086		course
+lisainfo	дополнительная информация	додаткова інформація	further information		a2-086		course
+müüa	продаётся	продається	for sale		a2-086		course
+kadunud	пропавший	зниклий	missing, lost		a2-086		course
+teadaanne	объявление (по радио)	оголошення (по радіо, на вокзалі)	announcement (public address)		a2-087 a2-090		course
+tähelepanu	внимание	увага	attention		a2-087		course
+perroon	платформа	платформа, перон	platform		a2-087		course
+värav	выход, ворота	вихід, ворота	gate	lennujaamas	a2-087		course
+jääb ära	отменяется	скасовується	is cancelled		a2-087		course
+vabandama	извиняться	вибачатися	to apologise		a2-087		course
+esmalt	сначала	спочатку	first (of all)		a2-088		course
+seejärel	затем	потім, після цього	then, next		a2-088		course
+lõpuks	в конце	наприкінці, нарешті	finally		a2-088		course
+masin	машина, аппарат	апарат, автомат	machine	piletimasin	a2-088		course
+samm	шаг	крок	step		a2-088 a2-090		course
+kaart	карточка	картка	card		a2-089 a2-093		course
+kell	часы, время	годинник, час	clock, time		a2-089		course
+kohtumiseni	до встречи	до зустрічі	see you		a2-091		course
+pagariäri	пекарня	пекарня	bakery		a2-092		course
+hoopis	вместо этого	натомість	instead		a2-092		course
+kohale tooma	доставлять	доставляти	to deliver		a2-092		course
+muutuma	меняться	змінюватися	to change		a2-092		course
+närvis	нервничает	нервує	nervous		a2-093 a2-096		course
+võõras	чужой	чужий, незнайомий	strange, unfamiliar		a2-093		course
+pärast seda	после этого	після цього	after that		a2-093		course
+kõne	речь	промова, виступ	speech, talk		a2-094 a2-095		course
+teema	тема	тема	topic		a2-094		course
+kokkuvõtteks	в заключение	на завершення	in conclusion		a2-094		course
+teiseks	во-вторых	по-друге	secondly		a2-094		course
+kolmandaks	в-третьих	по-третє	thirdly		a2-094		course
+näiteks	например	наприклад	for example		a2-094		course
+julgema	осмеливаться	наважуватися	to dare		a2-094		course
+klass	класс	клас	classroom; class		a2-095		course
+tool	стул	стілець	chair		a2-095		course
+osa	часть	частина	part		a2-096		course
+tulemus	результат	результат	result		a2-096		course
+pass	паспорт	паспорт	passport		a2-097		course
+pastakas	ручка	ручка	pen		a2-097		course
+rahul	доволен	задоволений	satisfied, happy (with)		a2-097		course
+tööl	на работе	на роботі	at work		a2-097		course
+tekst	текст	текст	text		a2-098		course
+parandama	исправлять	виправляти	to correct		a2-098		course
+vorm	форма	форма	form		a2-098		course
+võistlus	соревнование	змагання	competition		a2-l01		course
+meeskond	команда	команда	team		a2-l01		course
+treener	тренер	тренер	coach		a2-l01		course
+värav	ворота / гол	ворота / гол	goal		a2-l01		course
+poolaeg	тайм	тайм	half (of a match)		a2-l01		course
+eelmisel nädalal	на прошлой неделе	минулого тижня	last week		a2-l01		course
+kodutöö	домашнее задание	домашнє завдання	homework		a2-l02		course
+kontrolltöö	контрольная работа	контрольна робота	test		a2-l02		course
+vabandust	извините	вибачте	sorry, excuse me		a2-l02		course
+söökla	столовая	їдальня	canteen		a2-l03		course
+vahetund	перемена	перерва (у школі)	break (between lessons)		a2-l03		course
+tort	торт	торт	cake		a2-l04		course
+laadima	заряжать	заряджати	to charge	telefoni laadima	a2-l04		course
+vaba päev	свободный день	вихідний день	day off		a2-l05		course
+kaua magama	долго спать	довго спати	to sleep in		a2-l05		course
+hilja ärkama	поздно проснуться	пізно прокинутися	to wake up late		a2-l05		course
+kohvik	кафе	кафе	café		a2-l05		course
+seriaal	сериал	серіал	series, TV series		a2-l05		course
+rattaga sõitma	кататься на велосипеде	кататися на велосипеді	to ride a bike		a2-l05		course
+väsinud	уставший	утомлений	tired		a2-l05 a2-097		course
+lõbus	весело	весело	fun	oli lõbus — було весело / it was fun	a2-l05		course
+vaatamisväärsus	достопримечательность	пам’ятка, визначне місце	sight, place of interest		a2-kt01		course
+vanalinn	старый город	старе місто	old town		a2-kt01		course
+linnus	крепость	фортеця	castle, fortress		a2-kt01		course
+torn	башня	вежа	tower		a2-kt01		course
+plats	площадь	площа	square		a2-kt01		course
+mägi	гора (холм)	гора (пагорб)	hill		a2-kt01		course
+rand	пляж	пляж	beach		a2-kt01		course
+loss	дворец (замок)	палац (замок)	palace, manor		a2-kt01		course
+ekskursioon	экскурсия	екскурсія	tour, excursion		a2-kt01		course
+käima	бывать (съездить)	бувати (з’їздити)	to visit, to go (and come back)		a2-kt01		course
+varuma	запасать	запасатися	to stock up		a2-086		course
+registreeruma	регистрироваться	реєструватися	to register		a2-086		course
+reisija	пассажир	пасажир, пасажирка	passenger		a2-087		course
+vajutama	нажимать	натискати	to press		a2-088		course
+sisestama	вводить	вводити	to enter (data)		a2-088		course
+nupp	кнопка	кнопка	button		a2-088		course
+kuupäev	дата	дата	date		a2-089		course
+kellaaeg	время	час (котра година)	time (of day)		a2-089		course
+infokaart	информационная карточка	інформаційна картка	information card		a2-089		course
+tellimus	заказ	замовлення	order		a2-092		course
+seepärast	поэтому	тому	that’s why, so		a2-093		course
+võimatu	невозможно	неможливо	impossible		a2-093		course
+üllatunult	удивлённо	здивовано	in surprise		a2-093		course
+ehmatama	испугаться	злякатися	to get a fright		a2-093		course
+märksõna	ключевое слово	ключове слово	keyword		a2-094		course
+mure	забота	турбота, клопіт	worry		a2-096		course
+hetk	миг	мить	moment		a2-096		course
+punkt	балл	бал	point (score)		a2-096		course
+paariline	партнёр	партнер, партнерка	partner		a2-096		course
+sõnaraamat	словарь	словник	dictionary		a2-096		course
+ideekaart	карточка с идеями	картка з ідеями	idea card, mind map		a2-096		course
+isikutunnistus	удостоверение личности	посвідчення особи	ID card		a2-097		course
+paus	перерыв	перерва	break		a2-097		course
+telefoninumber	номер телефона	номер телефону	phone number		a2-module-01		generator
+elukoht	место жительства	місце проживання	place of residence		a2-module-01		generator
+töötama	работать	працювати	to work		a2-module-01		generator
+minema	идти / ехать	іти / їхати	to go		a2-module-03		generator
+tulema	приходить / приезжать	приходити / приїжджати	to come		a2-module-03		generator
+päev	день	день	day		a2-module-03		generator
+postkontor	почтовое отделение	поштове відділення	post office		a2-module-05		generator
+polikliinik	поликлиника	поліклініка	health centre, clinic		a2-module-05		generator
+keskus	центр	центр	centre		a2-module-05		generator
+marsruut	маршрут	маршрут	route		a2-module-05		generator
+väljapääs	выход	вихід	exit		a2-module-05		generator
+ületama	переходить / пересекать	переходити (вулицю)	to cross		a2-module-05		generator
+jalanõud	обувь	взуття	shoes, footwear		a2-module-07		generator
+allahindlus	скидка	знижка	discount, sale		a2-module-07		generator
+soodustus	льгота / скидка	пільга / знижка	discount, concession		a2-module-07		generator
+tagastus	возврат	повернення (товару)	return, refund		a2-module-07		generator
+vahetus	обмен	обмін	exchange		a2-module-07		generator
+proovima	примерять / пробовать	приміряти / пробувати	to try on / to try		a2-module-07		generator
+palavik	температура / жар	температура, жар	fever		a2-module-09		generator
+väsimus	усталость	утома	tiredness		a2-module-09		generator
+ravim	лекарство	ліки	medicine		a2-module-09		generator
+mõõtma	измерять	вимірювати, міряти	to measure	palavikku mõõtma — to take a temperature	a2-module-09		generator
+ema	мама	мама	mother, mum		a2-module-02		generator
+isa	папа	тато	father, dad		a2-module-02		generator
+abikaasa	супруг / супруга	чоловік / дружина	spouse, husband / wife		a2-module-02		generator
+vanem	родитель	один із батьків	parent		a2-module-02		generator
+aktiivne	активный	активний	active		a2-module-02		generator
+lühike	короткий / невысокий	короткий / невисокий	short		a2-module-02		generator
+noor	молодой	молодий	young		a2-module-02		generator
+vana	старый / пожилой	старий / літній	old, elderly		a2-module-02		generator
+vannituba	ванная комната	ванна кімната	bathroom		a2-module-04		generator
+diivan	диван	диван	sofa		a2-module-04		generator
+bussipeatus	автобусная остановка	автобусна зупинка	bus stop		a2-module-04		generator
+asuma	находиться / располагаться	знаходитися, розташовуватися	to be located		a2-module-04		generator
+liikuma	двигаться / перемещаться	рухатися, пересуватися	to move, to get around		a2-module-04		generator
+köögivili	овощи	овоч, овочі	vegetable		a2-module-06		generator
+puuvili	фрукты	фрукт, фрукти	fruit		a2-module-06		generator
+salat	салат	салат	salad		a2-module-06		generator
+kohv	кофе	кава	coffee		a2-module-06		generator
+maksma	платить / стоить	платити / коштувати	to pay / to cost		a2-module-06		generator
+aeg	время / запись	час / запис (на прийом)	time / appointment		a2-module-08		generator
+broneering	бронирование / запись	бронювання / запис	booking, reservation		a2-module-08		generator
+kellaaeg	время по часам	час (котра година)	time (of day)		a2-module-08		generator
+teenus	услуга	послуга	service		a2-module-08		generator
+avaldus	заявление	заява	application (form)		a2-module-08		generator
+vorm	форма / бланк	форма, бланк	form		a2-module-08		generator
+teenindaja	сотрудник обслуживания	працівник обслуговування	customer service assistant		a2-module-08		generator
+küsimus	вопрос / причина обращения	питання / причина звернення	question / reason for the visit		a2-module-08		generator
+esitama	предоставлять / подавать	подавати (документи)	to submit		a2-module-08		generator
+muusika	музыка	музика	music		a2-module-10		generator
+jalutamine	прогулка	прогулянка	walk, walking		a2-module-10		generator
+lugemine	чтение	читання	reading		a2-module-10		generator
+registreerimine	регистрация	реєстрація	registration		a2-module-10		generator

@@ -222,12 +222,12 @@ export const LESSONS_B = {
         'Neljandaks, ja minu meelest kõige olulisem: haavatavad rühmad. Kuumus ohustab eelkõige üksi elavaid eakaid, kroonilisi haigeid ja väikelapsi. Pariisis loodi pärast 2003. aasta kuumalainet register, kuhu üksi elavad eakad saavad end vabatahtlikult kanda. Kuumahoiatuse ajal helistavad sotsiaaltöötajad neile iga päev. Selline süsteem on odav, kuid nõuab head koostööd omavalitsuse, perearstide ja vabatahtlike vahel. Samuti tuleks hooldekodudes ja lasteaedades varakult läbi mõelda, kuidas ruume jahedana hoida, sest kliimaseadme paigaldamine keset kuumalainet on tavaliselt hiline.',
         'Lõpetuseks tahan rõhutada, et kohanemine ei tähenda ainult tehnilisi lahendusi. Linnad, kus inimesed tunnevad oma naabreid, saavad kuumalainetest paremini üle, sest keegi märkab, kui eakas naaber pole mitu päeva uksest välja tulnud. Minu soovitus linnaplaneerijatele on seega lihtne: planeerige rohelust ja varju, kuid ärge unustage kogukonda. Kuumalained ei ole enam erand, vaid osa meie suvest, ja linnad, mis valmistuvad nendeks juba praegu, säästavad hiljem nii raha kui ka inimelusid.',
       ], [
-        '1. Soojussaare tõttu võib kesklinnas olla öösel kuni [viis kraadi|5 kraadi] soojem kui linna ääres.',
-        '2. Tervisele on kõige ohtlikumad just soojad [ööd], sest keha ei saa siis jahtuda.',
-        '3. Rohekatus peab kinni ka [sademevett|vihmavett], mis vähendab paduvihmade ajal kanalisatsiooni koormust.',
-        '4. Lektor nimetab puid linna kõige odavamaks [kliimaseadmeks|kliimaseadeks].',
-        '5. Lõuna-Euroopas algavad välitööd kuumaperioodil juba kell [kuus|6] hommikul.',
-        '6. Pariisis saavad üksi elavad eakad end vabatahtlikult kanda spetsiaalsesse [registrisse].',
+        'Soojussaare tõttu võib kesklinnas olla öösel kuni [viis kraadi|5 kraadi] soojem kui linna ääres.',
+        'Tervisele on kõige ohtlikumad just soojad [ööd], sest keha ei saa siis jahtuda.',
+        'Rohekatus peab kinni ka [sademevett|vihmavett], mis vähendab paduvihmade ajal kanalisatsiooni koormust.',
+        'Lektor nimetab puid linna kõige odavamaks [kliimaseadmeks|kliimaseadeks].',
+        'Lõuna-Euroopas algavad välitööd kuumaperioodil juba kell [kuus|6] hommikul.',
+        'Pariisis saavad üksi elavad eakad end vabatahtlikult kanda spetsiaalsesse [registrisse].',
       ]),
       B.categorize('c1_099_d_sort', 'Osa 3: fakt, hinnang või soovitus?', 'Mida lektor väljendab? Sorteeri loengu mõtted.', [
         ['Fakt', ['Asfalt neelab päeval soojust', 'Pariisis loodi eakate register', 'Lõunamaal algab välitöö kell kuus']],
@@ -514,7 +514,7 @@ export const LESSONS_B = {
         ['Milline väide võtab kogu raadiosaate kõige paremini kokku, kui arvestada kõigi kolme osaleja seisukohti?', 'Mõtet peetakse heaks, kuid igaüks näeb selle teostuses eri riske.', 'Osalejad leiavad üksmeelselt, et vabatahtlik töö on tööajast raiskamine.', 'Kõik kolm osalejat nõuavad, et riik hüvitaks vabatahtlikud päevad.', 'Osalejate arvates peaksid seda võimalust pakkuma ainult suurfirmad.'],
       ], 'full', 'g_read'),
       B.listening('c1_100_d_l3', 'Osa 3: loeng (märkmed).', 'Kuula loengut üks kord ja tee märkmeid. Lüngad on toeks, neid ei hinnata.', [
-        'Tere päevast! Tänases loengus räägime sellest, mis toimub ajus, kui inimene õpib või kasutab mitut keelet, ning püüame eraldada teadusandmed levinud müütidest. Kõigepealt vaatame levinud uskumusi, seejärel uuringuandmeid ja lõpuks praktilisi järeldusi täiskasvanud õppijale.',
+        'Tere päevast! Tänases loengus räägime sellest, mis toimub ajus, kui inimene õpib või kasutab mitut keelt, ning püüame eraldada teadusandmed levinud müütidest. Kõigepealt vaatame levinud uskumusi, seejärel uuringuandmeid ja lõpuks praktilisi järeldusi täiskasvanud õppijale.',
         'Alustan kõige visamast uskumusest, et pärast teatud vanust on uue keele omandamine lootusetu. Seda mõtet toetab nn kriitilise perioodi hüpotees. Ometi ei ole selle perioodi piir uuringutes kuigi selge: ühed paigutavad selle viie, teised viieteistkümne aasta vanusesse ning mõne uurija arvates järsku piiri polegi, vaid võime väheneb aeglaselt kogu elu. Tõsi on see, et lapsepõlves omandatud keeles on hääldus tavaliselt emakeelelähedane ja täiskasvanud õppijal jääb sageli kuulda aktsent. Kuid hääldus on vaid üks keeleoskuse osa. Sõnavara ja grammatika poolest jõuavad täiskasvanud mitmes uuringus algul edasi isegi kiiremini kui lapsed, sest nad oskavad õppida teadlikult ja toetuda oma emakeele teadmistele.',
         'Teine müüt väidab, et mitu keelt korraga ajab lapse segadusse ja aeglustab tema arengut. Kakskeelse lapse sõnavara võib kummaski keeles eraldi olla veidi väiksem, kuid kui mõlemad keeled kokku liita, ei jää ta eakaaslastest maha. Ka keelte segamine ehk koodivahetus ei ole märk segadusest, vaid näitab, et laps valib olukorrale sobiva vahendi.',
         'Mis siis ajus tegelikult muutub? Aju säilitab plastilisuse kogu elu. Pildiuuringud on näidanud, et intensiivse keeleõppe järel muutub täiskasvanutel ajukoore paksus nendes piirkondades, mis on seotud kuulmise ja mäluga. Üks Rootsi uuring jälgis näiteks noori sõjaväetõlke, kes õppisid kolme kuu jooksul intensiivselt uut keelt, ja võrdles neid sama koormusega meditsiini õppinud üliõpilastega. Muutused ilmnesid just keeleõppijatel. See ei tähenda, et paksem ajukoor oleks iseenesest eesmärk, kuid see näitab, et ka täiskasvanu aju reageerib õppimisele nähtavalt.',
