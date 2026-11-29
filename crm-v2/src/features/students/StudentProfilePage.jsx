@@ -45,6 +45,7 @@ import MonthlyReportCard from '../learner/MonthlyReportCard.jsx';
 import SkillEstimateCard from './SkillEstimateCard.jsx';
 import ProgressPointsCard from '../progress-points/ProgressPointsCard.jsx';
 import StudentTopicsCard from '../vocabulary/StudentTopicsCard.jsx';
+import TranslationLanguageCard from './TranslationLanguageCard.jsx';
 import { lessonRecordingsService } from '../../services/firebase/lessonRecordings.js';
 import InitialAssessmentPanel from '../initial-assessment/InitialAssessmentPanel.jsx';
 import PlacementCard from '../placement/PlacementCard.jsx';
@@ -285,6 +286,7 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
             <MonologuesCard student={student} user={currentUser} className="profile-wide" {...(monologueApi ? { service: monologueApi } : {})} />
             {/* the student's „Sõnavara → Teemad”, read only; topicsApi: { catalogApi, wordsApi, loadWords } (tests) */}
             <StudentTopicsCard student={student} {...(topicsApi || {})} />
+            <TranslationLanguageCard key={student.id} student={student} onChanged={refreshStudent} />
           </div>
         ) : null}
 

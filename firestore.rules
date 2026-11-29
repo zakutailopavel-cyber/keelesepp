@@ -1095,6 +1095,8 @@ service cloud.firestore {
             'parentEmail',
             'contactEmail',
             'guardianEmail',
+            // the word translation language of his sheets (docs/TRANSLATION_LANGUAGE.md)
+            'translationLanguage',
             'updatedAt'
           ])
           // the skill map is the teacher's assessment (checked works, lessons): a student or parent cannot change it

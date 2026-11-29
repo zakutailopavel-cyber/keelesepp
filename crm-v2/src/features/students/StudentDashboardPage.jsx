@@ -40,6 +40,7 @@ import { feedbackSeenAt, homeNotes, homeSections, newFeedback, nextStep, ownWord
 import WeekDots from './WeekDots.jsx';
 import LessonSoonPrefetch from '../live-classroom/LessonSoonPrefetch.jsx';
 import './studentHome.css';
+import { StudentTranslationLanguage } from './TranslationLanguageCard.jsx';
 
 function unique(items) {
   return [...new Map(items.map((item) => [item.id, item])).values()];
@@ -307,6 +308,7 @@ export default function StudentDashboardPage({
           </Link></li>;
         })}</ul>
       </section>
+      {main ? <StudentTranslationLanguage key={main.id} student={main} readOnly={Boolean(preview)} /> : null}
     </details>
     {rescheduling && lessonAhead ? <RescheduleDialog lesson={lessonAhead} student={studentMap.get(lessonAhead.studentId) || students[0]} user={user} role="student"
       busy={occurrences.slice(0, 6).map((item) => ({ date: item.occurrenceDate, time: item.time, duration: item.duration }))} requests={changeRequests}
