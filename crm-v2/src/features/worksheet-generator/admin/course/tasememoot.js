@@ -89,6 +89,8 @@ export function measureModule(spec) {
     title: `Tasememõõt ${spec.levelName} · Õpetajale: hindamisjuhend ja näidised`,
     canDo: `Õpetaja hindab tasememõõdu neli kriteeriumi ${spec.levelName}-taseme kirjelduste ja näidiste järgi.`,
     level: spec.level, shortSheet: true, exam: MEASURE_EXAM,
+    // the teacher's marking guide, not a lesson and not a measurement itself: nothing for the pet's games (petGamesCourse.test.js)
+    noGames: true,
     phases: { discover: { label: 'Õpetajale · hindamisjuhend', slot: 1, subtitle: `Mida tähendab 0–${MEASURE_MAX} igas kriteeriumis ja kolm hinnatud kirja (2, 3 ja 5 punkti).` } },
     goals,
     discover: guideSheet(spec),
