@@ -22,4 +22,11 @@ describe('loading one course at a time', () => {
       expect(await loadCourseModules(course), `${course} has modules: remove it from PENDING_COURSES`).toEqual([]);
     }
   });
+
+  // the English course has two stages: the admin pages list its modules in this order (methodist audit 2026-11-29)
+  it('lists English A2 modules 1–10 before English B1 modules 1–10', async () => {
+    const ids = (await loadCourseModules('en')).map((mod) => mod.MODULE.id);
+    const stage = (level) => Array.from({ length: 10 }, (_, i) => `en-${level}-module-${String(i + 1).padStart(2, '0')}`);
+    expect(ids).toEqual([...stage('a2'), ...stage('b1')]);
+  });
 });

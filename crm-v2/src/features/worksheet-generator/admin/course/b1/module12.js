@@ -335,7 +335,7 @@ const PILOT = {
         '',
         'Päästjad said öö jooksul üle saja väljakutse. Kuna maanteel Aegviidu lähedal lebas suur kuusk, oli liiklus kaks tundi suletud.',
         '',
-        'Päästjad soovitavad tormi järel mitte minna metsa ja mitte puudutada mahakukkunud elektrijuhtmeid. Kui elektrit ei ole, tasub külmiku ust võimalikult harva avada, nii et toit püsiks kauem külm.',
+        'Päästjad soovitavad tormi järel mitte minna metsa ja mitte puudutada mahakukkunud elektrijuhtmeid. Kui elektrit ei ole, tasub külmiku ust võimalikult harva avada, et toit püsiks kauem külm.',
       ], [
         ['Miks murdusid puud?', 'tugeva tuule tõttu|tuul oli väga tugev|tormi tõttu'],
         ['Miks kulub rikete parandamiseks vähemalt ööpäev?', 'paljud teed on veel kinni|teed on kinni'],
@@ -343,7 +343,7 @@ const PILOT = {
         ['Mida ei tohi tormi järel teha?', 'minna metsa ja puudutada elektrijuhtmeid|minna metsa|puudutada mahakukkunud elektrijuhtmeid'],
         ['Miks tasub külmiku ust harva avada?', 'et toit püsiks kauem külm|nii püsib toit kauem külm'],
       ]), 'Sinu naaber ei loe eesti keeles uudiseid ja küsib hommikul, mis öösel juhtus ja kas täna saab tööle sõita. Leia vastused, et saaksid talle selgitada.'), { voice: 'news', task: 'R19' }), 2, 12),
-      tag(B.vocab('058_d_vocab', 'Tunni sõnad.', ['torm — буря / шторм', 'kask — берёза', 'katus — крыша', 'elekter — электричество', 'rike — авария / поломка', 'sügavkülmik — морозильник', 'kahju — ущерб', 'kindlustus — страховка', 'põhjus — причина', 'tagajärg — последствие', 'tõttu — из-за', 'seepärast — поэтому']), { topic: ['sügavkülmik'] }),
+      tag(B.vocab('058_d_vocab', 'Tunni sõnad.', ['torm — буря / шторм', 'kask — берёза', 'katus — крыша', 'elekter — электричество', 'rike — неисправность / поломка', 'sügavkülmik — морозильник', 'kahju — ущерб', 'kindlustus — страховка', 'põhjus — причина', 'tagajärg — последствие', 'tõttu — из-за', 'seepärast — поэтому']), { topic: ['sügavkülmik'] }),
       teach(tag(purpose(B.speaking('058_d_ready', 'Kas oled elektrikatkestuseks valmis?', 'Õpetaja on kolleeg, kes kolis maale. Vasta tema küsimustele kolm minutit järjest, ütle oma arvamus ja põhjenda.', [
         'Mida peaks iga pere elektrikatkestuseks kodus hoidma? Miks?',
         'Kas küünlad või taskulamp? Mis on sinu arvates parem?',
@@ -447,7 +447,7 @@ const PILOT = {
         ['Kilekott rikub kogu komposti, sest see ei lagune.', true],
         ['Ka terved ja puhtad vanad riided tuleb visata segaprügisse.', false],
       ]), 'Sinu majas vaieldakse, kas biojäätmeid peab eraldi koguma. Kuula, mida ütleb jäätmenõustaja, et saaksid naabritele õiget infot anda.'), { voice: 'interview' }), 1, 10),
-      tag(B.vocab('059_d_vocab', 'Tunni sõnad.', ['keskkond — окружающая среда', 'keskkonnasõbralik — экологичный', 'prügi — мусор', 'sorteerima — сортировать', 'konteiner — контейнер', 'ettepanek — предложение', 'arvamus — мнение', 'kokkulepe — договорённость', 'hoolima millest — заботиться о чём', 'loobuma millest — отказываться от чего', 'osalema millel — участвовать в чём', 'nõustuma millega — соглашаться с чем']), { topic: ['sorteerima', 'konteiner'] }),
+      tag(B.vocab('059_d_vocab', 'Tunni sõnad.', ['keskkond — окружающая среда', 'keskkonnasõbralik — экологичный', 'prügi — мусор', 'sorteerima — сортировать', 'konteiner — контейнер', 'ettepanek — предложение', 'arvamus — мнение', 'kokkulepe — договорённость', 'hoolima millest — дорожить чем, быть неравнодушным к чему', 'loobuma millest — отказываться от чего', 'osalema millel — участвовать в чём', 'nõustuma millega — соглашаться с чем']), { topic: ['sorteerima', 'konteiner'] }),
       station(B.notice('059_d_notice', 'Märka: arvamus, põhjus, näide', [
         'Arvamus: **Minu arvates** … · **Ma arvan, et** … · **Mulle tundub, et** …',
         'Põhjus ja näide: …, **sest** … · **Näiteks** meie majas …',
@@ -1135,7 +1135,7 @@ export const LESSONS = withShapes({
         'Üks lause eelmisest tunnist: mis juhtus, kui välk lõi?',
       ], [70, 90])), 'Sinu kogemus on tunni algus: lõpus helistad kindlustusse.'), { task: 'S14', fluency: true }),
       'Üks-ühele: räägi kõigepealt oma kogemusest elektrikatkestusega (2–3 lauset), siis küsi õpilaselt üks lisaküsimus („Mida sa siis tegid?”). Ära paranda.'), 1, 8),
-      station(tag(half(B.vocab('058_d_vocab', 'Tunni sõnad.', ['torm — буря', 'elekter — электричество', 'rike — авария', 'kahju — ущерб', 'kindlustus — страховка', 'hüvitama — возмещать', 'põhjus — причина', 'tagajärg — последствие'], '2')), { topic: ['hüvitama', 'rike'] }), 2, 17),
+      station(tag(half(B.vocab('058_d_vocab', 'Tunni sõnad.', ['torm — буря', 'elekter — электричество', 'rike — неисправность', 'kahju — ущерб', 'kindlustus — страховка', 'hüvitama — возмещать', 'põhjus — причина', 'tagajärg — последствие'], '2')), { topic: ['hüvitama', 'rike'] }), 2, 17),
       tag(purpose(why(ownText(B.examListen('058_d_radio', 'Raadiouudised: öine torm.', 'Kuula kaks korda. Märgi, kas väide on õige või vale.', 'truefalse', [
         'Diktor: Head kuulajad, kell on seitse ja algavad uudised. Öösel jõudis Läänemerelt Eestisse tugev torm. Meie reporter Kaarel Mänd on Lääne-Virumaal.',
         'Reporter: Tere! Siin oli öösel väga tuuline. Tuulepuhangud ulatusid rannikul kahekümne viie meetrini sekundis. Tugeva tuule tõttu murdusid paljud puud ja kukkusid teedele ning elektriliinidele.',
@@ -1146,7 +1146,7 @@ export const LESSONS = withShapes({
         'Diktor: Kuidas on lood liiklusega?',
         'Reporter: Maanteel Rakvere lähedal lebas suur kuusk, seepärast oli tee kaks tundi suletud. Mitu bussi jäi hiljaks. Ka praamid ei sõitnud öösel tormi tõttu.',
         'Diktor: Mida päästjad soovitavad?',
-        'Reporter: Täna ei tasu metsa minna, sest puud võivad veel kukkuda. Mahakukkunud elektrijuhtmeid ei tohi puudutada. Kui elektrit ei ole, avage külmiku ust võimalikult harva, nii et toit püsiks kauem külm.',
+        'Reporter: Täna ei tasu metsa minna, sest puud võivad veel kukkuda. Mahakukkunud elektrijuhtmeid ei tohi puudutada. Kui elektrit ei ole, avage külmiku ust võimalikult harva, et toit püsiks kauem külm.',
         'Diktor: Aitäh, Kaarel! Õhtuks tuul nõrgeneb.',
       ], [
         ['Tugev torm jõudis Eestisse öösel.', true],
@@ -1165,7 +1165,7 @@ export const LESSONS = withShapes({
         'Reporter: „Õnneks mitte.”',
         'Reporter: „lebas suur kuusk, seepärast oli tee kaks tundi suletud”.',
         'Reporter: „Täna ei tasu metsa minna”.',
-        'Reporter: „nii et toit püsiks kauem külm”.',
+        'Reporter: „Kui elektrit ei ole, avage külmiku ust võimalikult harva”.',
       ]), 'Kuuled, mis tormis juhtus ja miks (Harno B1 kuulamine 4).'), { task: 'L05', harno: 'L4', voice: 'news' }),
       teach(tag(purpose(B.table('058_d_why', 'Paaris: põhjus ja tagajärg.', 'Kirjutage põhjus (tõttu, sest) või tagajärg (seepärast, nii et).', 'Mis juhtus?, Põhjus või tagajärg', [
         'Puud kukkusid elektriliinidele. | ',
@@ -1177,7 +1177,7 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(B.notice('058_d_notice', 'Märka: põhjus ja tagajärg', [
-        'Uudisest: **tugeva tuule tõttu** murdusid puud · tee oli suletud, **seepärast** jäid bussid hiljaks · parandamine võtab aega, **sest** teed on kinni · avage ust harva, **nii et** toit püsiks külm',
+        'Uudisest: **tugeva tuule tõttu** murdusid puud · tee oli suletud, **seepärast** jäid bussid hiljaks · parandamine võtab aega, **sest** teed on kinni · avage ust harva, **et** toit püsiks külm (eesmärk → **et**)',
         'Põhjus + lause: **sest** / **kuna**: **Kuna** tee oli kinni, **jäi** buss hiljaks. (pärast kuna-lauset tegusõna kohe)',
         'Põhjus + omastav: **tugeva tuule tõttu** · **tormi pärast** (omastav + tõttu / pärast)',
         'Tagajärg: **seepärast** / **seetõttu** + tegusõna kohe: …, seepärast **jäid** bussid hiljaks. · **nii et** + tavaline sõnajärg: …, nii et toit läks halvaks.',
@@ -1190,7 +1190,7 @@ export const LESSONS = withShapes({
         'Parandamine võtab aega, [sest|kuna] paljud teed on veel kinni.',
         'Praamid ei sõitnud öösel [tormi] [tõttu|pärast] (torm).',
         'Pump läks katki, [seepärast|seetõttu] ostsime uue.',
-        'Avage külmiku ust harva, [nii et] toit püsiks kauem külm.',
+        'Avasime külmiku ust harva, [nii et] toit püsis kauem külm.',
       ], '', 'full', 'g_notice'), [
         'Põhjus on nimisõna → omastav + tõttu: tugeva tuule tõttu.',
         'Põhjus lause alguses → kuna (sest ei alusta lauset); pärast kuna-lauset tegusõna kohe: jäid.',
@@ -1199,7 +1199,7 @@ export const LESSONS = withShapes({
         'Põhjus on terve lause (teed on kinni) → sest või kuna.',
         'Põhjus on nimisõna → omastav + tõttu: tormi tõttu.',
         'Tagajärg ja tegusõna kohe (ostsime) → seepärast / seetõttu.',
-        'Eesmärk või tagajärg, tavaline sõnajärg → nii et.',
+        'Tagajärg, tavaline sõnajärg (toit püsis) → nii et.',
       ]), 'Kaheksa lauset näitavad, kas sa valid õige sidesõna.'), { task: 'G13' }),
       tag(purpose(rows(B.writing('058_t_helgi', 'Kirjuta terved laused.', 'Sõber ei olnud öösel Eestis. Kirjuta talle 6–8 lauset: mis tormis juhtus ja miks. Igas lauses põhjus või tagajärg.', [6, 8]), 8), 'Neid lauseid kasutad tunni lõpus kõnes.'), { task: 'W12' }),
       retire('058_d_fix', V5_DRILL),
@@ -1280,7 +1280,7 @@ export const LESSONS = withShapes({
         'Ütle ilma märkmeteta üks lause eelmisest tunnist: mis juhtus tormi tõttu?',
       ], [70, 90])), 'Sinu kodu on tänase tunni algus: lõpus lepid naabritega kokku, mida hoovis teha.'), { task: 'S11', fluency: true }),
       'Üks-ühele: räägi kõigepealt oma kodu ümbrusest (2–3 lauset), siis küsi õpilaselt üks lisaküsimus („Mida sa muudaksid?”). Ära paranda.'), 1, 8),
-      station(tag(half(B.vocab('059_d_vocab', 'Tunni sõnad.', ['ettepanek — предложение', 'arvamus — мнение', 'kokkulepe — договорённость', 'eelarve — бюджет', 'keskkond — окружающая среда', 'talgud — толока', 'nõustuma millega — соглашаться с чем', 'loobuma millest — отказываться от чего', 'osalema millel — участвовать в чём', 'hoolima millest — заботиться о чём'], '2')), { topic: ['talgud'] }), 2, 17),
+      station(tag(half(B.vocab('059_d_vocab', 'Tunni sõnad.', ['ettepanek — предложение', 'arvamus — мнение', 'kokkulepe — договорённость', 'eelarve — бюджет', 'keskkond — окружающая среда', 'talgud — толока', 'nõustuma millega — соглашаться с чем', 'loobuma millest — отказываться от чего', 'osalema millel — участвовать в чём', 'hoolima millest — дорожить чем, быть неравнодушным к чему'], '2')), { topic: ['talgud'] }), 2, 17),
       tag(purpose(why(ownText(B.reading('059_d_forum', 'Maja foorum.', 'Loe teksti. Vasta igale küsimusele 1–5 sõnaga.', 'Kase 12: 300 eurot hoovi jaoks', [
         'Juhatus: Head naabrid! Meie korteriühistul on suveks 300 eurot hoovi jaoks ja üks talgupäev. Kirjutage oma ettepanek siia reedeni.',
         '',
@@ -1371,7 +1371,7 @@ export const LESSONS = withShapes({
       tag(homeTask(purpose(B.speaking('059_t_rec', 'Kodus: vasta nagu eksamil.', 'Vasta igale küsimusele kahe-kolme lausega ja salvesta kokku 90–120 sekundit.', [
         'Mida võiks muuta sinu maja hoovis, tänaval või töökohas?',
         'Miks see on sinu arvates vajalik?',
-        'Too üks näide: kellele see aitab?',
+        'Too üks näide: keda see aitab?',
         'Kas su naabrid on sellega nõus? Miks?',
         'Kas talgud on sinu arvates hea mõte? Miks?',
         'Mida saab üks pere teha, et keskkonda hoida?',
