@@ -66,6 +66,7 @@ A function changed on main after its row above is **not live** — compare with
 
 Newest first. One line per deploy: date UTC · target(s) · commit · who · note.
 
+- 2026-11-29 14:5x · hosting (release.yml, skip_deploy_check) · `48d3955` · Claude (owner: „да, правила тоже деплой”) · #1415 Tasememõõt + #1416 Tõlkekeel after the rules deploy `2c0cc98`; the gate stopped on functions source b931ade, which is only `functions/package.json` `test:emulator` (two emulator test files added) — no runtime change, so no functions deploy. Scheduled releases stay stopped by the gate until the next real functions deploy row (sheet-link PR)
 - 2026-11-29 14:40 · firestore:rules · `2c0cc98` · Claude (owner: „да, правила тоже деплой”) · #1415 Tasememõõt + #1416 Tõlkekeel; ≈590 B of rules space left — free space (#1377) before the next rules change
 - 2026-11-28 23:4x · hosting (release.yml) · `3ff472f` · Claude (owner: „Да” to all three) · #1399 all pictures black-white-blue (variant B #5B93EE / #E4EEFF), #1400 kids course fixes after the methodist review, #1402 Harjuta stage 1; no rules / functions change
 - 2026-11-28 23:5x · data: curriculumLessons k56/k67/k11 (44 lessons) · `0f63031` · Claude (same „Да”) · 132 sheets republished as the next version after #1400 (old versions kept), plan texts `roadmapVersion 2026-11-28.3`
