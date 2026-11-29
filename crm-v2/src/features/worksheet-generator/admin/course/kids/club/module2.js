@@ -34,7 +34,7 @@ export const MODULE_2 = {
       find: ['kannab täna midagi sinist', 'kannab prille', 'kannab täna kampsunit', 'tuli täna klubisse saabastega', 'armastab vihma', 'armastab talve rohkem kui suve', 'ei kanna talvel mütsi', 'võtab vihmaga alati vihmavarju kaasa'],
       roles: ['Riidepoes', 'Ostja otsib uut talvejopet. Müüja teab, mis poes on.', [
         'Sa oled ostja. Sa otsid sinist või musta talvejopet, suurus 152. Sul on 50 eurot. Küsi ja otsusta: kas ostad?',
-        ['Kas teil on sinist jopet?', 'Minu suurus on 152.', 'Kui palju see maksab?', 'Ma võtan selle. / Aitäh, ei.'],
+        ['Kas teil on sinist jopet?', 'Minu suurus on 152.', 'Kui palju see maksab?', 'Ma võtan selle. / Ei, aitäh.'],
       ], [
         'Sa oled müüja. Poes on: punane jope (152) — 35 €, sinine jope (ainult 140) — 40 €, must jope (152) — 55 €. Küsi ja paku.',
         ['Mis värvi jopet te soovite?', 'Mis suurus teil on?', 'Sinine jope on ainult suuruses 140.', 'See maksab … eurot.'],
@@ -65,7 +65,7 @@ export const MODULE_2 = {
       snack: ['Kas sul on külm? Kas sa tahad sooja teed?'],
       plan: ['Täna on … ilm.', 'Homme on … kraadi, sajab … / paistab päike.', 'Mul on täna seljas … ja jalas …', 'Kui on külm, siis ma panen selga …', 'Minu lemmikaastaaeg on …, sest …', 'Mulle meeldib, kui …'],
       talk: 'Ole ilmateadustaja: räägi umbes üks minut homsest ilmast ja ütle, mida selga panna.',
-      game1: '«Одеваемся по погоде» (эстафета): две команды; для каждой — свой комплект карточек слов (лист 1 распечатать дважды), комплекты лежат на столах в другом конце класса. Учитель берёт карточку погоды (лист 1) и объявляет: «Täna on jahe ja puhub tuul!» Первый игрок каждой команды бежит, берёт 2–3 нужные карточки и, вернувшись, говорит: «Ma panen selga kampsuni ja kaela salli, sest puhub tuul!» Верная фраза — очко, карточки возвращаются на стол. 6–8 раундов; с 4-го раунда погоду объявляет ребёнок.',
+      game1: '«Одеваемся по погоде» (эстафета): две команды; для каждой — свой комплект карточек слов (лист 3 распечатать дважды), комплекты лежат на столах в другом конце класса. Учитель берёт карточку погоды (лист 3) и объявляет: «Täna on jahe ja puhub tuul!» Первый игрок каждой команды бежит, берёт 2–3 нужные карточки и, вернувшись, говорит: «Ma panen selga kampsuni ja kaela salli, sest puhub tuul!» Верная фраза — очко, карточки возвращаются на стол. 6–8 раундов; с 4-го раунда погоду объявляет ребёнок.',
       game2: 'Ролевая игра «Riidepoes»: все пары играют одновременно (8 мин) — у покупателя и продавца разные данные (цвет, размер, цена), договариваются, купит ли покупатель куртку; потом 2 пары показывают сценку, остальные отвечают учителю: «Kas ta ostis jope? Mis värvi? Kui palju see maksis?» Сценку можно повторить, поменявшись ролями.',
       home: 'Утром перед школой ребёнок говорит по-эстонски, какая погода и что он надевает: «Täna on külm, panen pähe mütsi ja kätte kindad».',
       self: ['Ma ütlen, mis ilm täna on.', 'Ma kirjeldan oma riideid: seljas, jalas, peas.', 'Ma ütlen, mida panna selga.'],
@@ -128,7 +128,7 @@ export const MODULE_2 = {
       plan: ['Talvel meeldib mulle …', 'Jõulude või uue aasta ajal meie pere …', 'Me sööme …', 'Jõuluvana / päkapikk toob …', 'Ma soovin …', 'Häid jõule ja head uut aastat!'],
       talk: 'Räägi umbes üks minut: mida sa talvel teed, kuidas sinu pere jõule või uut aastat tähistab ja mida sa soovid.',
       game1: '«Мешок желаний» (цепочка): учитель пишет на доске формы подарков: uut raamatut / telefoni / mängu / palli, uusi uiske / kindaid, kelku, kommi. Дети сидят в кругу, по кругу идёт мешок (или шапка). Первый говорит: «Ma soovin jõuludeks uut telefoni.» Следующий сначала пересказывает соседа, потом говорит о себе: «Anna soovib uut telefoni. Mina soovin kelku.» Второй круг — без доски и с причиной: «… soovib kelku. Mina soovin suuski, sest mulle meeldib suusatada.»; третий — «чемпионы памяти» (желающие) называют желания всех: «Anna soovib telefoni, Mark soovib kelku …» Мешок дошёл до учителя — все хором: «Häid jõule!»',
-      game2: '«Jõuluvana külas»: сначала все хором 2–3 раза читают salm с листа 1 (2 мин). Учитель — jõuluvana (шапка, мешок с тремя карточками-подарками: uisud, raamat, kelk). Каждый ребёнок подходит, говорит salm и просит подарок; если его нет в мешке — jõuluvana предлагает другой (6 мин). Затем пары играют по карточкам ролей, ребёнок-jõuluvana задаёт свои вопросы (7 мин). Открытки — дома (см. записку родителям).',
+      game2: '«Jõuluvana külas»: сначала все хором 2–3 раза читают salm с листа 3 (2 мин). Учитель — jõuluvana (шапка, мешок с тремя карточками-подарками: uisud, raamat, kelk). Каждый ребёнок подходит, говорит salm и просит подарок; если его нет в мешке — jõuluvana предлагает другой (6 мин). Затем пары играют по карточкам ролей, ребёнок-jõuluvana задаёт свои вопросы (7 мин). Открытки — дома (см. записку родителям).',
       home: 'Эстонская традиция: в декабре дети ставят тапочек на окно, и päkapikud (гномики) кладут туда конфету. Вместе подпишите открытку по-эстонски для бабушки, учителя или друга: «Kallis …! Häid jõule ja head uut aastat! Soovin sulle …» — ребёнок читает её вслух и рассказывает выученный в клубе стишок (salm).',
       self: ['Ma soovin: Häid jõule! Head uut aastat!', 'Ma räägin, mida meie pere pühade ajal teeb.', 'Ma ütlen: Ma soovin …', 'Ma ütlen jõuluvanale salmi.'],
     },
@@ -187,12 +187,14 @@ export const MODULE_2 = {
       gaps: ['Ma [kutsun] oma sünnipäevale kõik klassikaaslased.', 'Mina [sündisin] mais, aga minu vend sündis jaanuaris.', 'Sünnipäevalaps [puhub] koogil kõik küünlad ära.', 'Ära ütle emale midagi, kingitus on [üllatus]!', 'Mida sa oma parimale sõbrale sünnipäevaks [kingid]?'],
       bank: ['kutsun', 'sündisin', 'puhub', 'üllatus', 'kingid', 'külaline'],
       order: ['Palju õnne sünnipäevaks!', 'Mis kuus sa sündisid?', 'Kui vanaks sa said?', 'Ma ei saa tulla, sest mul on trenn.'],
-      cross: [['торт', 'kook'], ['подарок', 'kingitus'], ['дарить', 'kinkima'], ['свеча', 'küünal'], ['гость', 'külaline'], ['сюрприз', 'üllatus']],
+      // the order of the cards on sheet 3 that fills its pages (measured in the sheet lab)
+      cardOrder: ['questions', 'pair', 'hard', 'more', 'extra', 'words', 'roles'],
+      cross: [['торт', 'kook'], ['подарок', 'kingitus'], ['дарить', 'kinkima'], ['свеча', 'küünal'], ['гость', 'külaline']],
       snack: ['Kas sa tahad tükki kooki?', 'Jah, palun väikest tükki!'],
       plan: ['Minu sünnipäev on … (mis kuus?)', 'Siis on tavaliselt … ilm.', 'Ma kutsun …', 'Me sööme … ja teeme …', 'Ma soovin …', 'Kõige parem kingitus oli …'],
       talk: 'Räägi umbes üks minut oma sünnipäevast: mis kuus see on, kuidas sa seda tähistad, keda sa kutsud ja mida sa soovid.',
-      game1: '«Календарь дней рождения»: дети ходят по классу и только по-эстонски спрашивают друг друга «Mis kuus sa sündisid?», затем молча встают в ряд от jaanuar до detsember (карточки «Kuud» с листа 1 — подсказка). Учитель проверяет ряд: каждый говорит «Ma sündisin …s», сосед повторяет «Tema sündis …s». Второй круг: в парах спрашивают о днях рождения родных («Mis kuus on sinu ema sünnipäev?») и рассказывают группе.',
-      game2: 'Ролевая игра «Helistame vanaemale»: пары садятся спиной друг к другу («телефон»), все играют одновременно (6 мин), затем меняются ролями; 2 пары показывают звонок, класс отвечает учителю: «Kui vanaks vanaema sai? Mis kingitusi ta sai?» В конце каждый пишет на листочке приглашение по образцу KUTSE (лист 1), отдаёт соседу, тот читает его вслух и отвечает: «Aitäh, ma tulen!»',
+      game1: '«Календарь дней рождения»: дети ходят по классу и только по-эстонски спрашивают друг друга «Mis kuus sa sündisid?», затем молча встают в ряд от jaanuar до detsember (карточки «Kuud» с листа 3 — подсказка). Учитель проверяет ряд: каждый говорит «Ma sündisin …s», сосед повторяет «Tema sündis …s». Второй круг: в парах спрашивают о днях рождения родных («Mis kuus on sinu ema sünnipäev?») и рассказывают группе.',
+      game2: 'Ролевая игра «Helistame vanaemale»: пары садятся спиной друг к другу («телефон»), все играют одновременно (6 мин), затем меняются ролями; 2 пары показывают звонок, класс отвечает учителю: «Kui vanaks vanaema sai? Mis kingitusi ta sai?» В конце каждый пишет на листочке приглашение по образцу KUTSE (лист 3), отдаёт соседу, тот читает его вслух и отвечает: «Aitäh, ma tulen!»',
       home: 'Вместе отметьте в календаре дни рождения родных и назовите их по-эстонски: «Ema sünnipäev on märtsis». Ребёнок подписывает поздравление родственнику: «Palju õnne sünnipäevaks! Soovin sulle …».',
       self: ['Ma ütlen, mis kuus on minu sünnipäev.', 'Ma kutsun sõbra peole.', 'Ma soovin palju õnne ja tänan kingituse eest.'],
     },
@@ -200,7 +202,9 @@ export const MODULE_2 = {
     {
       title: 'Projekt: Klubi talvepidu', ru: 'Проект «Зимний праздник клуба» и повторение',
       can: 'Laps valmistab koos teistega klubi talvepeo (kutse, menüü, mäng, esinemine), kordab mooduli sõnu ja esineb peol.',
-      focus: 'Kordamine: Täna on külm · Tule meie peole! · Head uut aastat!',
+      focus: 'Kordamine ja minevik: Täna on külm · Tule meie peole! · Mida sa vaheajal tegid?',
+      // the pair work „Vaheaja uudised” is in the past tense: its forms stand in the phrase frame (review 2026-11-28)
+      past: 'ma olen → ma **olin** · ma käin → ma **käisin** · ma saan → ma **sain** · ma teen → ma **tegin** · ma näen → ma **nägin**; sa olid, käisid …; ta oli, käis …',
       words: [
         ['talv', 'зима', 'snowflake'], ['lumememm', 'снеговик', 'snowman'], ['kuusk', 'ёлка', 'christmastree'], ['täht', 'звезда', 'star'],
         ['jope', 'куртка', 'jacket'], ['müts', 'шапка', 'hat'], ['kindad', 'варежки, перчатки', 'mittens'], ['kingitus', 'подарок', 'gift'],
@@ -216,11 +220,10 @@ export const MODULE_2 = {
         ['Tule meie talvepeole!', 'Aitäh, ma tulen hea meelega!'],
         ['Mida me peol teeme?', 'Me laulame, mängime ja sööme kooki.'],
         ['Mida sa jõuludeks said?', 'Ma sain uue raamatu.'],
-        ['Kes esineb esimesena?', 'Mina! Ma loen salmi.'],
       ],
       frames: ['Vaheajal ma …, aga …', 'Ma pakun, et me …, sest …', 'Kõigepealt me kaunistame …, siis …', 'Minu arvates oli pidu …, sest …'],
       questions: ['Mis ilm täna on?', 'Mida sa talvel selga paned?', 'Mida sa jõuludeks said?', 'Mida sa vaheajal tegid?', 'Mis kuus on sinu sünnipäev?', 'Mida me peol teeme?', 'Mis oli sinu vaheajal kõige toredam? Miks?', 'Kas sulle meeldib peol esineda? Miks?'],
-      find: ['oskab mõnda talvelaulu', 'tahab peol esineda', 'joonistab hästi', 'tegi vaheajal lumememme', 'käis vaheajal uisutamas', 'teab viis riietesõna', 'oskab öelda kõik kaksteist kuud', 'tahab teha kaunistusi'],
+      find: ['oskab mõnda talvelaulu', 'tahab peol esineda', 'joonistab hästi', 'tegi vaheajal lumememme', 'käis vaheajal uisutamas', 'teab viit riideeseme nimetust', 'oskab öelda kõik kaksteist kuud', 'tahab teha kaunistusi'],
       roles: ['Peo korraldajad', 'Klubi teeb talvepeo. Kaks korraldajat lepivad kokku päeva, söögi ja mängu.', [
         'Sa oled korraldaja A. Sa tahad teha peo reedel kell 16. Sa tahad süüa pitsat ja mängida „Lumepalli”. Paku oma ideid, küsi teise arvamust ja leppige kokku.',
         ['Teeme peo reedel!', 'Me võiksime süüa pitsat.', 'Mängime „Lumepalli”!', 'Mis sa arvad?'],

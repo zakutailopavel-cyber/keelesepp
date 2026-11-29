@@ -6,6 +6,138 @@
 - Kontrollid: `npx eslint src --quiet` puhas; `npx vitest run` → 652 faili, 5712 testi läbi (12 vahele jäetud); `npm run build` läbi. Brauseris proovitud kohaliku eelvaatega väljamõeldud andmetel (päis, „Veel”, „Selgitus”, grupi nupp: 3 märgitud, „Puudub” jäi) — päris andmetega ja telefonis EI proovitud.
 - Riskid: õpetajad peavad harjumuspärased nupud esimesel korral „Veel” alt leidma. „Kõik olid kohal” teeb n järjestikust kirjutust; katkemisel jääb osa märgitud (teade ütleb mitu).
 - Järgmine samm: omaniku läbivaatus → #1393 → #1394 → see PR järjest ühendada → release → telefonis proov.
+## 2026-11-28 — Harjuta stage 1: one next step, pet request, week goal, full-screen session, finale (agent/harjuta-phase1)
+
+- Main checked: `5049b6d` (2026-11-28). Branch `agent/harjuta-phase1`, draft PR „Harjuta stage 1: one next step, pet request, week goal, full-screen session, finale”. No deploy, no production reads or writes, no new rules / fields / collections.
+- Goal (owner 2026-11-28, „не хуже, чем Duolingo”; approved mockups 1, 3, 4 in the office task folder): home overloaded, the pet asked for nothing, the streak was small grey text, no XP in the session, the session squeezed inside the page, a poor finale, an unstyled „Edasi” after the words.
+- Done: home (`StudentDashboardPage.jsx`, `studentHome.css`) — one big „Tänane harjutus” step (N words / sentences, ~minutes, „kuni +N XP”, „N. päev järjest”, „Alusta” → `/student/harjuta?alusta=1`), the pet card with ONE request (`pet/petRequest.js`) and a „Kõht” bar, the week with ticks and goal 5/7 (`practice/progress.js weekOf`, `WeekDots.jsx`), short rows „Õpetaja ülesanne” and „Järgmine tund” (opens „Ei saa tulla?”, device check, the next lessons), the sections folded under „Kõik muu”; phone order step → pet → week → rows. Session (`PracticeSession.jsx`, `PracticeFlow.jsx`, `PracticeLesson.jsx bare`) — full screen, top bar (pause, day progress, today's XP), „N õiget järjest”, after a right answer „+1 XP”, the whole sentence, the translation where the data has one, „Märka:” rule, the pet in the corner; „Edasi” styled. Finale `DayFinale` — fed pet, XP / days / % right, the week with the new tick, Kõht 100 %, nearest reward, „Homme: N sõna”, „Valmis”, „Tuleta meelde iga päev kell 19:00” (existing `vocabulary/dailyReminder.js` .ics).
+- Fixes found while checking: „N sõna” counted cards (both directions) instead of words — fixed on home, in the pet's request, „Homme” and the finale; home's „Alusta” started before the words had loaded (the sentences step started alone and fell back to the list) — `useStudentWordsState` (`loaded`) and the auto-start waits for it; the pet's request now wins over „Tore, et sa tagasi oled!”.
+- Decision withdrawn: 2026-11-09 „the pet asks for nothing” — comments in `petLoop.js`, `PetLoop.jsx`, `nextStep.js`, `ARCHITECTURE.md`, `docs/LEARNER_PROFILE.md` updated.
+- Checks (2026-11-28, local): `cd crm-v2 && npx vitest run src/features/practice src/features/pet src/features/students src/features/vocabulary` → 81 files, 551/551 passed (new: `weekOf.test.js`, `petRequest.test.js`, `PracticeSession.test.jsx`, bare `PracticeLesson`, auto-start waits for words; old home / Harjuta tests rewritten for the new layout). `npx eslint` on the changed files → 0 errors, 12 warnings (old, `PetLoop.jsx`, same as main). No e2e for the student cabinet exists. Screenshots 390 / 1280 px and dark from the lab `/tasks-lab.html?view=home&pet=1&days=4` and `?view=harjuta&alusta=1&pet=1&days=4&kursus=1` (fake data, no login) in the PR.
+- Limits: the streak stays strict (a miss zeroes the flame); the week goal 5/7 is the forgiving measure. The finale scrolls ~60 px on a 390×844 phone (reminder button below the fold); a normal task fits without scrolling. Course sentences mostly have no translation (content, stage 2). The pet's face is calm, no tear (owner 2026-11-01 „never sad”). Not tried by a real student on a phone yet.
+- Not done (stage 2): the path (mockup 2), the teacher view (mockup 5).
+- Next step: owner looks at the screenshots in the PR → `kontrollija` review → merge; it ships with the next batched release (no rules / functions deploy needed).
+## 2026-11-28 — children's courses: fixes after the methodist's review (agent/kids-fixes-1)
+
+- Main checked: 003e499 (2026-11-28). Branch `agent/kids-fixes-1`, draft PR #1400 „Kids courses: fixes after the methodist's review (k56, k67, k11)”. Content only (kids data, `kids/sheets.js`, `kids/plans.js`, `kidsCurriculum.js`, tests, docs). No deploy, no production writes, nothing published.
+- Goal: the review `metodist-kids-review-2026-11-28.md` (k56 5.5/10, k67 5/10, k11 8/10) — the first-priority list.
+- k67 (6–7): no wrong syllables (LI-LL, SA-I, PA-LL, TA-SKU gone; one-syllable words are never split); lessons 1–2 oral (`oral`: no reading card, no gaps, no word order); letter order 3 vowels → 4 M L S T → 5 K P N R → 6 Õ Ä Ö Ü → 8 H V → 9 D G → 10 J B (`newLetters`), a reading card has only letters already taught; gaps are one letter (a number in lesson 7, a short word from a box in 11–12) — no „teisipäev / pühapäev” to write; home word order only from lesson 8; fairy tale in the present tense with the heroes' pictures under it; „Команды класса” — 3 new commands a lesson (`COMMANDS_67`, 22 in all).
+- Pictures (k56, k67): a word has a picture only when the picture shows that word (test with an allow-list). Removed pairs: õpetaja–mother, kool–house (now the school picture), onu–grandfather, uks–house, tasku–shirt, sügis–tree, kevad–flower, talv–snowflake, suvi–sun, hommik / päev–sun, öö–star, mängin–ball, magan–bed, pesen–toothbrush, sõber–boy, aed–tree, pea–child, pere / loomad / toit / mänguasjad / värvid in k56-012, ema / isa in k56-001 (the four people pictures look alike). Missing pictures are listed in the PR.
+- Part 2 of 5–6 and 6–7 (`youngParts`): movement → paper ≤ 10 min → the second game on the carpet (moved from part 1, takes the flexible minutes) → paper ≤ 10 min → round-up; colouring 6 min (`COLOUR_MAX` 8); 45 minutes a part. Part 1 of 5–6 has no paper task and ends with „Итог 1-й части” (hands, snack phrase); the snack phrase grows with the course (`snackOf`).
+- k56 (5–6): the word list is picture cards with the word under the picture (lessons with ≥ 3 pictures; k56-001, -003, -009 keep the list), phrases in their own block; tracing rows are big letters / strokes only (no word in lessons 1–4, one short word in capitals later); every tracing row has a dotted copy; k56-010 „Kuulame häälikuid: A, E, I, O, U” and k56-011 „Eesti tähed Õ, Ä, Ö, Ü ja kordamine” — sounds and big letters, no M / L / S, no syllables, a review of lessons 1–9 by stations („Jaamad”); 8 words in k56-006, -007, -008.
+- k11 (club, `clubParts`): five steps a part with real minutes (circle + words 12, phrases 7, break 3, pair work 10, game 13; part 2: find someone 8, cards / board 4–10, break 3, roles 11–15, talk + „Ma oskan” 13–17); the dialogue and the written tasks of page 2 are „Если останется время (или домой)” — a line under the plan, without minutes. k11-008: the past tense line „Minevik” in the phrase frame (`lesson.past`).
+- Language: all 23 items of the review's list (k56 8, k67 6, k11 9) fixed.
+- `KIDS_VERSION` 2026-11-28.3.
+- Checks: `cd crm-v2 && npx vitest run src/features/worksheet-generator src/features/curriculum src/features/library` → 105 files passed, 1 skipped; 1974 tests passed, 12 skipped. `npx eslint src/features/worksheet-generator/admin/course/kids src/features/curriculum` clean. Page fill in the sheet lab (1400 px, all 132 sheets of k56 / k67 / k11): no page under the rule (≥ 75 % a page, ≥ 60 % the last page of a part, the last page of the cards sheet free); lowest: k56-010 part 1 80 %, k56-012 part 2 last page 67 %.
+- Limits: the Estonian was checked by the author, not by a native philologist; fill is measured on the screen layout, not on a printed PDF; lessons already published keep their stored version until republished. Not done from the review (next round): the teacher's sheet „Õpetajale” + cards to cut for k56 / k67, Russian plan off the children's sheets, home sheet with translations and audio, progress check, splitting k67-007, club „core and ★”, key words instead of ready questions on the pair cards.
+- Next step: `kontrollija` reviews the PR → owner looks at the screenshots (`~/.keelesepp-helpers/office/log/kids-fixes-1/`) → merge → the main session republishes the kids lessons with the owner's yes.
+
+## 2026-11-28 — art: blue, stage 2 — 638 pictures recoloured, variant B (agent/art-blue)
+
+- Main checked: `5049b6d` (2026-11-28), merged into `agent/art-blue`. PR „Art: black-white-blue palette”, ready for `kontrollija`. No deploy, no production, not merged.
+- Owner chose variant **B** (accent `#5B93EE`, blob `#E4EEFF`). Done: `node tools/art-recolor/recolor.mjs --write --variant B` — 638 of 640 files changed (74 `kids-art` SVG, 12 `textbook-art` SVG, 552 WebP); `words/a2/kilo.webp` and `kohv.webp` have no lime, untouched. Repeat `--dry-run`: 0 lime. `crm-v2/public/textbook-art` 40 840 → 49 156 KB, `kids-art` 296 → 296 KB.
+- Size budgets (`textbookArt.test.js` 150 KB, `words.test.js` 60 KB) were broken by 41 WebP at q90; those 41 were recoloured again from the original at lower quality (q86 … q66, list in the PR; 3 at q66–70) until they fit. Visually checked `b1b2-006` (q66): no artefacts.
+- Generators: `art/visuals/*.js` prompts (23 files: „one lime accent”, „pale-lime blob”, „laimiroheline”, „heleroheline laigu”) now say blue / sinine / helesinine; `crm-v2/scripts/kids-art.mjs` blob `#E4EEFF`. `docs/TEXTBOOK_ART_BIBLE.md` §2 and the §7 prompt carry B's values. `scripts/campaign-covers.mjs` (advertising, PNG) NOT changed.
+- Checks: `tools/art-recolor` `npm test` 12/12; `cd crm-v2 && npx vitest run src/features/worksheet-generator src/features/worksheet-studio` → 184 files passed (1 skipped), 2621 tests passed (12 skipped), 0 failed (first run under load: 14 failed — 2 size budgets, fixed as above, 6 UI tests timed out; second run clean). Sheet lab (1400 px) rendered `course:a2b1-016:transfer`, `course:a2-018:transfer`, `course:b1b2-006:discover`: all images load, 0 page errors; screenshots `docs/screenshots/art-blue/stage2-*.png`. e2e layout not run (no change to layout; images only).
+- Not changed, listed for the owner's decision (separate PR with a mockup): the lime of the sheet design — `engine/sheet.css` (`--tb-lime`, `--tb-lime-soft` of `.ws-root.theme-klassika`: task numbers, „Märka!”, word bank, picture captions; `.border-lime`, `.fill-lime`, `.ws-brush.on`, `.ws-free-input`; kids board `.ws-board-cell.is-start/.is-finish/.is-mascot`, `.ws-board-roll`, `.ws-board-dice`, `.ws-comic-bubble.is-empty`), `worksheetStudio.css` (`.ws-book`, `.ws-book-blob::after`, `.ws-lesson-head`), `freeLayer.js` / `figureFloat.js` („Laimiroheline” fill and frame). Until then blue pictures stand next to lime plaques (seen in the sheet-lab screenshots).
+- Risks: published sheets change at once after the site release (same URLs); pictures in Storage / pasted by hand stay lime; green-in-life things (leaves) are blue now; the WebP were encoded a second time.
+- Next safe step: `kontrollija` reviews the PR; after the owner's OK merge and release; then the mockup for the lime of the sheet design.
+
+## 2026-11-28 — art: black · white · blue, sample stage (agent/art-blue)
+
+- Main checked: `003e499` (2026-11-28, #1392). Branch `agent/art-blue`, draft PR „Art: black-white-blue palette (sample stage)”. No deploy, no production, **no picture replaced**.
+- Goal (owner 2026-11-28): the art style is black, white and BLUE instead of lime, for ALL existing pictures („делаем сразу нормально все”). Stage 1 = tool + sample + rules; stage 2 = the recolour itself after the owner's OK.
+- Inventory (`node tools/art-recolor/recolor.mjs --dry-run`): 640 pictures — `crm-v2/public/kids-art` 74 SVG; `crm-v2/public/textbook-art` 12 SVG (`b1eksp` 4, `kaanded` 8) + 554 WebP (`a2` 98, `b1` 112, `b2` 88, `c1` 100, `words` 156). 638 have lime; `words/a2/kilo.webp` and `kohv.webp` have none. SVG lime values: `#E8F9B0` ×82, `#C9F03D` ×24, `#B7E33B` ×9 (Kriksu's scarf), `#97C459` ×4 (`b1eksp`). `words/a2/diivan.webp` also has a sky-blue window (kept as is).
+- Done: `tools/art-recolor/` (`recolor.mjs` — `--dry-run`, `--sample N --out <dir>`, `--write --variant A|B`; `palette.mjs` — the colour maths; `palette.test.mjs`; `README.md`; own `package.json` with `sharp`, crm-v2 does not depend on it). `docs/TEXTBOOK_ART_BIBLE.md`: palette, cast and generation prompt say blue (variant A values; B noted). Sample: `docs/screenshots/art-blue/sample-grid.png` (12 pictures × было / A / B) and `sample-zoom-edges.png` (WebP edges ×3).
+- Two blues: A „насыщенный” accent `#175CD3` (site `--info-text`), blob `#DCE9FF`; B „спокойный” accent `#5B93EE`, blob `#E4EEFF`.
+- Checks: `cd tools/art-recolor && npm test` — 12/12; dry-run over 640 files — 638 with lime; sample grid and edge zoom looked at by eye: no lime fringe, lines smooth.
+- Not in this PR, listed only: the lime of the page design — `sheet.css` (`.ws-root.theme-klassika` `--tb-lime` / `--tb-lime-soft`, `.ws-board-cell.is-start/.is-finish/.is-mascot`, `.ws-board-roll`, `.ws-board-dice`, `.ws-comic-bubble.is-empty`, `.border-lime`, `.fill-lime`), `worksheetStudio.css` (`.ws-book` `--book-lime` / `--book-blob`, `.ws-book-blob::after`, `.ws-lesson-head`), `freeLayer.js` / `figureFloat.js` (fill / border „lime”). The kids pictures carry their pale blob inside the SVG, not in CSS.
+- Risks: WebP is encoded a second time (q90, files ≈ +25 %, textbook-art 40 MB → ≈ 50 MB); green-in-life things (leaves, sprout) turn blue; black inner lines are weaker on the saturated blue A; published sheets use the same URLs, so they change at the site release, and blue pictures will sit on pages whose design is still lime until the CSS follows; pictures in Storage / pasted by hand are not touched.
+- Next safe step: the owner picks A or B on the sample grid → stage 2 in this branch: `--write --variant <A|B>`, art bible fixed to the chosen values, spot check of ~40 pictures, then a separate PR for the lime of the page design (mockup first).
+
+## 2026-11-20 · agent/b1eksp-installed — B1 eksperimentaalkursus in production · docs only
+
+- Checked main: 6eefa3f (2026-11-20 release, includes #1291 phase labels + versions card fix, #1292 course b1eksp).
+- Owner 2026-11-20 „Да, сливай и выкладывай курс”: created (create-only, from the export of fresh main 50d9f90)
+  `curriculumLessons/b1eksp-001` „Markus bussis” and `b1eksp-002` „Markuse pere” (level „B1 eksperimentaalkursus”,
+  `phaseLabels: { discover: 'Täiskasvanu', practice: 'Laps' }`), each with published sheets `worksheets/discover`
+  (Täiskasvanu) and `worksheets/practice` (Laps), version 1, plus `worksheetVersions/{id}_{phase}_studio_v1`.
+  Nothing existing was changed; nothing is assigned to students.
+- #1291 follow-up commit: a lesson in versions is done with one sheet on the board; the room card offers
+  „Täiskasvanu” / „Laps” as two buttons instead of placing both.
+- Next safe step: lesson 3 of module „Tutvus” (owner to choose: Markus's day, home or town); real art for Markus.
+## 2026-11-28 — children's courses: every Sunday lesson in two 45-min parts, wider topic, full pages (agent/kids-all-lessons)
+
+- Main checked: 306c632 (2026-11-28). Branch `agent/kids-all-lessons`, draft PR #1397 „Kids courses: every Sunday lesson in two 45-min parts, wider topic, full pages”; it is built on `agent/kids-one-sheet-per-lesson` (PR #1391) and supersedes it. No deploy, no production writes, nothing published.
+- Goal (owner 2026-11-28): one Sunday = ONE lesson of ONE topic, two parts of 45 min with a snack, the topic wider; no half-empty pages — for ALL lessons of Eelkool (k56), Kooliks valmis (k67) and the club (k11), not only k56-002 and k11-003.
+- Done, content: `game2` (a second game on the same topic) for all 24 k56 / k67 lessons; `move` (movement break) for the 12 k67 lessons (they had none); k56-003: task of 4 groups (6–10), number counting moved to part 2; k56-009: the numbered body picture moved to part 2, „Joonista oma nägu” in part 1; three club crosswords (k11-007, -010, -011) cut to 5 words to fit the page; sheet numbers in the club texts renamed in the data (1 = part 1, 2 = part 2, 3 = cards) instead of the `renumber` hack.
+- Done, builders (`kids/sheets.js`): k56 / k67 part 1 gets picture cards (and the phrases under the chant / next to the reading card), part 2 gets the two small tasks side by side (counting + a generated letter hunt, or gaps + task), at most three tracing rows, a framed drawing box where there are no pictures to match; home sheet of the readers: tracing next to word order; party lessons: certificate instead of home tracing. Club: page 2 of part 1 has the comic or (meetings 5–20) „Kirjuta lünka” + „Pane sõnad järjekorda”; part 2 without a board game has the home crossword next to the parents' note; cards sheet reordered (`CARD_ORDER`, per-meeting `cardOrder` for 8 meetings). Unused `clubOpeners` (and TOP / reserve / f / IMG) removed — eslint clean.
+- New `kids/plans.js`: the plan's steps and minutes are written once (`youngParts`, `clubParts`); the sheets print the short form, `kidsCurriculum.js` (`KIDS_VERSION 2026-11-28.2`) writes the long form into the CRM lesson: «1-я ЧАСТЬ (45 мин)» · «ПЕРЕКУС» · «2-я ЧАСТЬ (45 мин)» for k56, k67 and k11. The club's 3-minute movement breaks are now on the sheet plans too. The 8–9 group (k89) is untouched except its plan header, back to „Ход урока (60 мин)”.
+- Tests: `kids.test.js` (labels, 45 minutes a part, two games, ≤ 3 tracing rows; club part 1 has the comic or the two written tasks), `kidsCurriculum.test.js` (CRM steps = sheet steps for all 44 lessons, 45 + 45, no task named that is not on the sheets). `cd crm-v2 && npx vitest run src/features/worksheet-generator src/features/curriculum src/features/library` → 105 files passed, 1 skipped; 1968 tests passed, 12 skipped. `npx eslint src/features/worksheet-generator/admin/course/kids src/features/curriculum` clean.
+- Page fill measured in the sheet lab for all 132 sheets (table in the PR): before — 53 of 71 measured k56 / k67 sheets and 48 of 60 club sheets had a page under the rule (≥ 75 % a page, ≥ 60 % the last page of a part, the last page of the cards sheet free); after — none. The last page of a part is 65–73 % full in 21 sheets (rule ≥ 60 %).
+- Limits: fill is measured on the screen layout of the sheet lab, not on a printed PDF; several pages are 93–95 % full, so a longer text typed in the CRM editor can push a block to the next page. Lessons already published or edited by hand in the CRM (k11-003, k56-002 and others) keep their stored version until republished. The drawing box and the picture cards are new blocks on the sheets — a teacher has not tried them in class yet.
+- Next step: owner looks at the screenshots → merge (closing #1391) → republish the kids lessons to production with the owner's yes (`KIDS_VERSION` changed, so the Õppevara plan texts update too).
+## 2026-11-28 — Partnerid (#1287) main'iga kooskõlas, valmis deploy'ks (agent/accounting-partners-all)
+
+- Main kontrollitud: `306c632` (2026-11-28, #1394). Haru `agent/accounting-partners-all`, PR #1287. Omanik 2026-11-28: „делай то что хотела бухгалтер” (raamatupidaja soov 19.11, punkt 1: üks partnerite register). Disain on sama mis 19.11 kirjes allpool; uusi funktsioone ei lisatud.
+- Tehtud: `origin/main` ühendatud harusse (haru oli ~425 commit'i taga). Ainus konflikt `crm-v2/src/features/accounting/JournalGrid.jsx` partneri lahtris: jäid mõlemad — selle haru „pole partnerite seas” + kolme tüübi silt (`PARTNER_TYPE_LABELS`) ja main'i nupp „Lisa partner: <tarnija>” (2110 / 1350 read). Main'i hiirega valimise parandus (`[role="listbox"], [role="option"]` `onCellMouseDown`-is) ühines automaatselt ja töötab ka Ostja / Muu valikuga.
+- Kaks väikest järelparandust ühendamise tõttu: (1) `journalGrid.js` `suggestedSupplier` pakub ainult Tarnijad-kaarte (`partnerType` puudub või `supplier`), sest päevaraamatu partnerite nimekirjas on nüüd ka Ostjad ja Muud — muidu võiks „Lisa partner” pakkuda 2110 reale ostjat või peita tarnija, kui samanimeline ostja on olemas (+ test); (2) main'i test `partnerOldEntries.test.jsx` otsib nimekirja nimega „Sobivad partnerid” (enne „Sobivad tarnijad”).
+- Reeglite suurus (tühi probe-projekt `rules-size-probe-c1939a`, release'i katse `firebase deploy --only firestore:rules --debug`, täitereeglid à 58 B kuni piiri ületamiseni, „actual: N bytes” miinus täide): main `306c632` = 253 243 B; see haru (main + `match /accountingPartners`) = 253 382 B; reegel maksab 139 B; piir 256 000 B, varu jääb 2 618 B. Mahub, reeglit ei olnud vaja vähendada. Production'i projekti ei puudutatud.
+- Kontrollid (2026-11-28, kohapeal): `cd crm-v2 && npx vitest run src/features/accounting src/features/purchases` — 15 faili, 145/145; `npx eslint src/features/accounting src/services/firebase/accounting.js src/services/firebase/financeApi.js` — puhas; `cd functions && npm test` — 697/697; emulaator (JDK 21, `firebase-tools@15.22.3 emulators:exec --project demo-keelesepp-finance --only auth,firestore,functions`, kogu `finance-emulator.integration.js`) — 53/53, sh „Partnerid: „Muu” partners via financeApi only …”. Ülejäänud emulaatorifailid jooksevad CI-s.
+- Ekraanipildid tehti võltsandmetega ajutiselt lab-lehelt (vite dev, ilma sisselogimise ja Firebase'ita; ajutised failid kustutatud, repos neid pole): register Kõik / Tarnijad / Ostjad / Muud, päevaraamatu partneri lahtri pakkumised (Tarnija / Ostja / Muu märgiga), hiirega valitud ostja jääb lahtrisse.
+- Riskid ja väravad: deploy järjekord on kohustuslik — (1) `firestore.rules`, (2) `functions:financeApi`, (3) mõlemal „Deploy complete” → veebi release; kirje `docs/DEPLOY_LEDGER.md`-sse. Enne serveri deploy'd laguneb leht pehmelt (Muud tühi, Ostjad „ei saanud laadida”). Eeltäidetud registrikoodid (MTA 70000349, Töötukassa 70009770, LHV 10539549) on mälu järgi — kontrollida üks kord. Päris andmetega brauseris pole proovitud.
+- Tegemata: raamatupidaja 19.11 kirja ülejäänud punktid ei kuulu sellesse PR-i.
+- Järgmine ohutu samm: omanik ühendab PR-i → reeglite deploy → `financeApi` deploy → release; seejärel lisab raamatupidaja „Lisa kiiresti” nuppudega Maksu- ja Tolliameti / osaniku.
+
+## 2026-11-19 · agent/accounting-partners-all — Raamatupidamine: Partnerid — ostjad, tarnijad ja muud · finance UI + financeApi + firestore rules
+
+- Base: `origin/main` 212d4dd (release 2026-11-19 14:55 UTC), checked 2026-11-19. Draft PR „Raamatupidamine:
+  Partnerid — ostjad, tarnijad ja muud” (link in the PR list). Not merged, no deploy, no production reads or writes.
+- Goal: the accountant „Партнёров нет в бухгалтерии, есть только tarnijad” — a journal line's partner can now be a
+  Tarnija, an Ostja (client company / payer from the CRM invoices) or Muu (Maksu- ja Tolliamet, Töötukassa, osanik,
+  töötaja, pank …), like Merit's Kliendid + Tarnijad.
+- Design: Ostjad are **derived on every load, not stored** (financeApi `/accounting/partners/customers`, admin; company
+  invoices only, FIE / excluded out; company = name + registry code, private payer = name only; nothing else leaves the
+  server). Muu partners are stored in the new `accountingPartners` collection (admin read, financeApi write only); no
+  seed — one-click „Lisa” presets in the UI.
+- Done: `functions/accounting-partners-core.js` (otherPartnerRecord, otherPartnerImportPlan, customersFromInvoices,
+  PARTNER_PRESETS, maskCode); `accounting-core` PARTNER_TYPES + `other`, `validateEntry(…, { others })` checks an
+  „other” card exists and takes its name, customer kept by name, message „vali partner nimekirjast (Partnerid)”;
+  `index.js` `partnerCards` (suppliers + accountingPartners on the lines), routes `/accounting/partners`,
+  `/accounting/partners/import`, `/accounting/partners/customers` (after the admin gate, audit like suppliers);
+  `firestore.rules` match `accountingPartners`. Client: `PartnersRegister.jsx` (tab + header button „Partnerite
+  register”, replaces the „Tarnijad” tab; views Kõik | Tarnijad (SuppliersPanel as before) | Ostjad | Muud),
+  `OtherPartnersGrid.jsx`, `partnerRegister.js`; `PartnerInput` suggests all three kinds with a type badge; Partnerid
+  report: Tüüp filter, badge, Reg-kood for all kinds, customers grouped by name (`partnerKey`); Excel Tüüp column
+  (`partnersWorkbook`, new `partnerRegisterWorkbook`); Pearaamat partner filter shows the type; personal codes masked.
+  Ostuarved page unchanged.
+- Docs: `docs/ACCOUNTING.md` „Partnerid” (three kinds, register, line field, report), Data and API.
+- Checks: `cd crm-v2 && npx vitest run src/features/accounting src/features/purchases` 14 files / 140 tests green (new
+  `partnerRegister.test.jsx`, 9 tests; partners / journalGrid tests updated for the new texts); eslint clean on
+  `src/features/accounting` + the two services; `cd functions && npm test` 677/677 green (new
+  `accounting-partners-core.test.js`, 6 tests); emulator (JDK 21, `firebase emulators:exec --only
+  auth,firestore,functions --project demo-keelesepp-finance`, pattern „Partnerid|partners on entry lines”) 2/2 green
+  incl. the new route test (create / 409 duplicate / import all-or-nothing + idempotent / customers without e-mail and
+  without FIE / other + customer partners on a manual entry / client write 403 / teacher 403). Not tried in a browser
+  against real data.
+- Deploy needed (owner, in this order): `firebase deploy --only firestore:rules` and `firebase deploy --only
+  functions:financeApi` → both „Deploy complete” → hosting release; log in `docs/DEPLOY_LEDGER.md`. Before the deploy
+  the page still works: Muud is empty (read denied → empty list) and Ostjad shows „ei saanud laadida”.
+- Limits: the preset registry codes (MTA 70000349, Töötukassa 70009770, LHV 10539549) were typed from memory — check them
+  once in the register; Ostjad are not editable (they follow the invoices); a customer partner is not checked against
+  the invoices on the server (kept by name, as the sales entries do); a parent with a personal code in `payerRegCode`
+  becomes a private customer without the code.
+- Next safe step: owner reviews the draft PR, deploys rules + financeApi, releases hosting, and the accountant adds
+  Maksu- ja Tolliamet / osanik with „Lisa kiiresti” and picks them on the tasaarvestus lines.
+## 2026-11-10 · agent/fix-clean-relationship — `/data-quality/relink`: undefined `cleanRelationship` · ⚠ functions:staffOperationsApi needs deploy
+
+- Base: `origin/main` b0b88d9, checked 2026-11-10. Branch `agent/fix-clean-relationship`, draft PR. ESLint `no-undef`: `cleanRelationship` used in `functions/index.js` `relinkDataQualityRecord` but not defined there.
+- Cause: commit 4942391 (2026-11-06, „Parents: link an archived student…”) put the same `linkCardRefusal(…, cleanRelationship)` line into both `linkAccountToStudent` (where the variable exists) and `relinkDataQualityRecord` (where it does not). Since then every real `POST /data-quality/relink` (staffOperationsApi, admin) on an existing record threw `ReferenceError` → 500, nothing written. Not reached from the UI: no crm-v2 code or script calls `/data-quality/relink` (only `/data-quality/preview` and `/invoice-due`), so only direct API calls failed. Account linking, signup and parent invites were not affected.
+- Fix: the record check uses `linkCardRefusal(card, "student")` — a lesson / invoice / homework / worksheet assignment moves only to an active card (as before 06.11), and now also never to a card in the trash or merged away. No other helper was needed (`parent-invite-core.js` already has it).
+- Files: `functions/index.js` (1 line + comment), new `functions/data-quality-relink.test.js` (rewire, in-memory transaction).
+- Checks: new test fails on old main with `ReferenceError: cleanRelationship is not defined` (2/2) and passes with the fix; `cd functions && npm test` → 620/620 passed.
+- ⚠ Needs deploy: `firebase deploy --only functions:staffOperationsApi` (from fresh main after merge). Not deployed.
+- Next safe step: owner reviews and merges the PR; deploy `functions:staffOperationsApi` with the next functions release.
 
 ## 2026-11-28 — Lehed mäletavad eelmist vaadet; laadimisel lehe karkass, mitte spinner (agent/instant-pages)
 
@@ -35,6 +167,21 @@
 - Checks: `cd crm-v2 && npx vitest run src/features/worksheet-generator` → 89 files passed, 1 skipped; 1850 tests passed, 12 skipped.
 - Known limit: found by sampling. There is still no automatic language check in CI (`tools/course-audit/language.py` is not wired in), so other slips can exist. Lessons already copied into a student's lesson or edited by hand in the CRM keep their old text.
 - Next step: owner review → merge → release; then wire the speller into CI.
+## 2026-11-28 — agent roles for the „office” (agent/office-roles)
+
+- Main checked: 0ea507f. Owner: „сделаем агентов которые будут выполнять роли: методист, учителя по предметам, фин аналитик и все остальные … чтобы работа всегда шла и было кому проверить”.
+- Added `.claude/agents/`: `metodist`, `opetaja-eesti`, `opetaja-inglise`, `opetaja-matemaatika`, `finantsanalyytik` (read-only), `kontrollija` (reviews every PR, never merges), `arendaja`. Each file carries the common hard limits of AGENTS.md (no deploy / production writes / client messages without the owner, mockup first, separate PRs, report format).
+- Use: `claude --agent <name>` in a worktree, or a role folder with `.claude/settings.local.json` `{"agent": "<name>"}`. The local Pixel Agents office (npm `pixel-agents` 1.6.0 in `~/.keelesepp-helpers/pixel-agents`, `127.0.0.1:3100`) shows each running role as a character; it is a local tool, not part of the site.
+- No code change, no deploy, no production data.
+- Next step: the owner decides which roles run on a schedule (cost) — nothing runs by itself yet.
+## 2026-11-28 — children's groups: one Sunday = one lesson of one topic in two 45-min parts (agent/kids-one-sheet-per-lesson)
+
+- Main checked: 0ea507f. Owner: „для детей слишком много листов, не понимают какой смотреть и учитель тоже … два урока по 45 минут”, and „свободное место опять” (half-empty pages).
+- `kids/sheets.js`: Eelkool / Kooliks valmis sheets are „1 Tund 1 · 45 min”, „2 Tund 2 · 45 min”, „3 Kodus vanemaga”; the club 10–12: „1 Tund 1 · 45 min”, „2 Tund 2 · 45 min”, „3 Kaardid · prindi enne tundi” (cards moved from sheet 1 to sheet 3). Every lesson sheet opens with `teacherPlan` („Õpetajale · план урока”, steps in minutes that add up to 45). Club: no free-layer openers on the lesson sheets, one word list, phrases + sentence frames in one frame, „Kirjuta lünka”, crossword and the separate „Räägi minut” block dropped (talk instruction joined to the plan); each lesson sheet is 2 filled pages (k11-003: 92/87, 85/83 %). Eelkool lesson 1 fits one page (plan | chant side by side), „Ühenda sõna ja pilt” moved to lesson 2.
+- Owner (later the same day): „одно воскресенье — 2 урока по 45 минут, но считаем как один урок, одна тема за раз, но шире”. Sheets renamed „1. osa · 45 min”, „2. osa · 45 min” (club: „3. Kaardid · prindi enne tundi”); plans titled „1-я / 2-я часть урока”; `program56` / `program67` minutes 90; optional `lesson.game2` widens the topic (k56-002 Värvid: „Värviline kott”).
+- `kidsCurriculum.js` (`KIDS_VERSION 2026-11-28.1`): the CRM plan text follows the new sheet numbers (`renumber`) and says „1-я ЧАСТЬ / 2-я ЧАСТЬ”.
+- Tests: kids.test.js club contract rewritten; `npx vitest run src/features/worksheet-generator src/features/curriculum src/features/library` → all pass.
+- Production: only after the owner's OK on screenshots, republish k11-003 and k56-002 (next versions, old ones kept); other lessons change when republished.
 ## 2026-11-28 — two oral pair exam lessons in Õppevara (production data, owner's yes)
 
 - Main checked: dc762dd. Data only, no code. Owner: „да, положи устные уроки в Õppevara”.
@@ -187,7 +334,7 @@
 - Reeglid, andmeskeem, klient: muutmata (server kirjutab admin SDK-ga; `clientErrors` kuju sama).
 - Kontrollid: `cd functions && npm test` → 688 pass, 0 fail (uus fail eraldi: 4/4). Emulaatoriga ega production'is triggerit ei käivitatud; „Vead” lehte selle kirjega brauseris ei vaadatud.
 - Piirangud: trigger ei kasuta platvormi kordust (failurePolicy) — kui funktsioon ise ei käivitu või aegub, kirjet ei teki. Varasemaid vahele jäänud tunde see ei leia ega paranda.
-- Käsitsi värav: `firebase deploy --only functions:syncLessonTokens` ainult omaniku loal; seejärel `docs/DEPLOY_LEDGER.md`.
+- **Ühendatud ja live:** #1379 ühendatud (`20f84e8`, CI roheline), `syncLessonTokens` deploy'tud 2026-11-28 08:00 UTC puhtast `origin/main`-ist omaniku loal („Да, выкладывай”): „Deploy complete”; kirje `docs/DEPLOY_LEDGER.md`-s. Päris tunni märkimist pärast deploy'd pole veel logis nähtud.
 - Järgmine ohutu samm: pärast ühendamist ja deploy'd märkida üks pakettõpilase tund ja kontrollida, et krediit liigub ja „Vead” on tühi.
 
 ## 2026-11-28 — Minikursus „Käänded lauses”: 6 tundi (agent/minicourse-kaanded)
@@ -259,7 +406,8 @@
 - Tähelepanekud arvutuste kohta (ei muudetud, omanikule öeldud): ülemine tundide arv loeb tasulisi tunde (ka tasuline puudumine), „Ärinäitajad” ainult toimunuid; järgmise kuu tundide arv erineb hinnata õpilaste võrra; tulu võrdlus eelmise kuuga loeb jooksva kuu koos kalendris olevate tundidega.
 - Riskid: andme- ega turvariski pole (plokki näeb ainult administraator, nagu enne). Teine `businessReport` kutse teeb esimese arvutuse umbes kaks korda pikemaks; suure ajalooga võib see olla tuntav — mõõtmata.
 - Tegemata (omanikuga kokku lepitud järgmised PR-id): filtrid õpetaja / aine / tunni tüübi järgi; stsenaariumid „Mis siis, kui…”; kirje „Mis uut” lehel.
-- Järgmine samm: omanik vaatab PR-i pilti; pärast luba ühendamine ja release, siis päris lehe ülevaatus ja filtrite PR.
+- **Ühendatud ja release 2026-11-27 (omaniku „Сливай и выпускай”):** PR #1367 CI roheline (9/9), ühendatud main'i `feaf08d` (22:11 UTC); `release.yml` käsitsi → `[deploy]` commit `711f78a` (22:21 UTC). Reegleid ega funktsioone ei deploy'tud (ei muutunud).
+- Järgmine samm: omanik vaatab päris lehte crm.epkoolitus.ee/finance (päris andmetega pole agent seda näinud); seejärel filtrite PR — omanik ootab enne süsteemi ja kursuste auditi tulemust.
 
 ## 2026-11-27 — Finantsid: „Peida” arvete nimekirjal ja FIE arvete ploki kujundus (agent/finance-list-hide)
 

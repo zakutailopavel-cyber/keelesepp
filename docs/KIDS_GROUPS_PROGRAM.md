@@ -2,10 +2,11 @@
 
 Owner 2026-10-28: three Sunday groups (up to 5 children) with a full lesson plan, colouring pages, tracing and home tasks.
 Source of truth in code: `crm-v2/src/features/worksheet-generator/admin/course/kids/program56.js`, `program67.js`, `program89.js` (content), `kids/sheets.js` (three sheets a lesson), `crm-v2/src/features/curriculum/kidsCurriculum.js` (Õppevara records and the teacher's plan minute by minute). Campaigns: `features/campaigns/kidsCampaigns.js`.
-Sheets per lesson: 1 „Tunnis: uued sõnad” (chant, words with pictures), 2 „Tunnis: harjutame” (colouring by numbers, tracing, counting / letter hunt), 3 „Kodus vanemaga” (parents' note in Russian, colouring, tracing). For 8–9: 1 „Loeme”, 2 „Harjutame keelt”, 3 „Kirjutame ja räägime” — full sheets since 2026-11-06 (content `kids/school89.js`): 1 = before reading, words with forms + Russian, words with pictures, text (~85 words in lesson 1 → ~145 by lesson 10–12) with 5 short-answer questions, true/false, choice, „Keelekast” (the lesson's focus with a Russian hint), a first use; 2 = rule, „Mäletad?”, 7–8 auto-checked exercises (easy → harder); 3 = model text, sentence starters, plan, writing 5–7 sentences, one-minute talk with prompts, parents' note, „Ma oskan”.
+Owner 2026-11-28 (5–6, 6–7 and the club): one Sunday = ONE lesson of ONE topic in two parts of 45 minutes with a snack between them, the topic taken wider (every lesson has a second game `game2` on the same topic); no half-empty pages. The plan's steps and minutes are written once, in `kids/plans.js` (`youngParts`, `clubParts`): `kids/sheets.js` prints the short form on top of „1. osa” and „2. osa”, `kidsCurriculum.js` writes the long form into the CRM lesson — the two always agree (test in `kidsCurriculum.test.js`).
+Sheets per lesson (5–6, 6–7): „1. osa · 45 min” (the teacher's plan next to the chant, the Kriksu comic in k56 lessons 1–4, the words, picture cards; 6–7: the reading card next to the phrases), „2. osa · 45 min” (the plan, board game in k56 1–4, picture matching, counting + a letter hunt side by side, colouring by numbers, tracing — at most three rows; lessons without pictures to match get a framed drawing box), „3 Kodus vanemaga” (parents' note in Russian, colouring, tracing; 6–7: tracing next to a word-order task; the party lesson: the certificate). Optional lesson fields for the layout: `letter`, `count2`, `single`, `introIn`, `wordColumns`, `orderCount`, `draw`, `drawMm`. Page fill is measured in the sheet lab (`/sheet-lab.html?set=course:<id>:<phase>`); the rule is ≥ ~75 % a page, ≥ ~60 % the last page of a part. For 8–9: 1 „Loeme”, 2 „Harjutame keelt”, 3 „Kirjutame ja räägime” — full sheets since 2026-11-06 (content `kids/school89.js`): 1 = before reading, words with forms + Russian, words with pictures, text (~85 words in lesson 1 → ~145 by lesson 10–12) with 5 short-answer questions, true/false, choice, „Keelekast” (the lesson's focus with a Russian hint), a first use; 2 = rule, „Mäletad?”, 7–8 auto-checked exercises (easy → harder); 3 = model text, sentence starters, plan, writing 5–7 sentences, one-minute talk with prompts, parents' note, „Ma oskan”.
 Blocks used: `coloring`, `tracing`, `counting`, `letterhunt`, `readcard` (engine/blocks/kids.jsx); pictures `public/kids-art/*.svg` (`node scripts/kids-art.mjs`).
 
-## Eelkool pühapäeviti (5–6-aastased) — 45 min, Eelkool 5–6 a
+## Eelkool pühapäeviti (5–6-aastased) — 2 × 45 min söögipausiga, Eelkool 5–6 a
 
 Goal: Laps saab aru lihtsatest korraldustest, ütleb enda kohta lihtsa lause, teab umbes 120 sõna, loeb kümneni ja tunneb tähti.
 
@@ -24,7 +25,7 @@ Goal: Laps saab aru lihtsatest korraldustest, ütleb enda kohta lihtsa lause, te
 | 11 | Tähed ja häälikud: Õ, Ä, Ö, Ü ja M, L, S | Laps tunneb eesti tähti Õ, Ä, Ö, Ü, loeb esimesi silpe (MA, LA, SA) ja kirjutab järele. | õun, jänes, öö, üks, maja, lill, sokk |
 | 12 | Pidu: näitame, mida oskame | Laps esineb vanematele: tervitab, ütleb luuletuse ja nimetab sõnu piltide järgi. | tere, pere, loomad, toit, mänguasjad, värvid, täht, süda |
 
-## Kooliks valmis pühapäeviti (6–7-aastased) — 60 min, Kooliks valmis 6–7 a
+## Kooliks valmis pühapäeviti (6–7-aastased) — 2 × 45 min söögipausiga, Kooliks valmis 6–7 a
 
 Goal: Laps loeb silpe ja lühikesi sõnu, kirjutab oma nime ja trükitähti, saab aru vähemalt 20 klassi korraldusest ja vastab tervete lausetega.
 
@@ -66,18 +67,20 @@ Goal: Laps loeb umbes 150-sõnalist teksti ja vastab küsimustele, kirjutab 5–
 
 Owner 2026-11-15: a speaking club for ~11-year-olds (start 16.11); then „5 модулей по 4 урока, урок = одна встреча 2 по 45”,
 each meeting checked separately three times (methodology + visual). Content: `kids/club/module1…5.js` (composed by
-`kids/club11.js`, field reference there); sheets `kids/sheets.js` clubLesson + clubOpeners; teacher's plan
-`kidsCurriculum.js` clubPlan (lesson 1 · snack · lesson 2, Russian, minute by minute; project meetings: 12 min talks).
+`kids/club11.js`, field reference there); sheets `kids/sheets.js` clubLesson; teacher's plan: steps in `kids/plans.js`
+clubParts, CRM text `kidsCurriculum.js` clubPlan (part 1 · snack · part 2, Russian, minute by minute; a 3-minute movement
+break in each part; project meetings: 12 min talks).
 Records `k11-001…020`, level „Klubi 10–12 a”, modules `k11-module-01…05`; meeting 4 of a module = Projekt
 (roadmapTag „Projekt”), meeting 20 = Pidu with parents.
-Sheets per meeting (each opens with a textbook opener on the Õpik free layer: the club children in circles with speech
-bubbles, ribbon „TUND 1 / TUND 2 · 45 min”, burst with the meeting number, word pictures):
-1 „Kaardid” — print and cut: question cards, extra cards (identity, menu, weather, price lists, stations …), word cards
-with pictures, „Veel sõnu”, role cards A/B with an information gap;
-2 „Tund 1: räägime” — words with Russian, „Räägime nii”, dialogue with gaps, question ↔ answer, gaps, „Leia keegi,
-kes / kellel …”, the snack box at the end (lesson 1 → snack → lesson 2);
-3 „Tund 2: mängime ja esineme” — crossword (Russian → Estonian), word order (one natural order each), plan + one-minute
-talk, „Ma oskan” and the parents' note side by side, certificate on 020.
+Sheets per meeting since 2026-11-28 (no free-layer openers any more; sheet numbers in all texts: 1 = part 1, 2 = part 2,
+3 = cards):
+„1. osa · 45 min” — the plan next to the words with Russian, „Räägime nii” with the sentence frames, the pair-work
+table; page 2: the dialogue with gaps and the Kriksu comic (meetings 1–4) or „Kirjuta lünka” + „Pane sõnad järjekorda”
+(meetings 5–20);
+„2. osa · 45 min” — the plan, the snack box, „Leia keegi, kes / kellel …”, the board game (meetings 1–3), the plan of
+the one-minute talk, „Ma oskan”, the parents' note and — without a board game — the home crossword; certificate on 020;
+„3. Kaardid · prindi enne tundi” — question cards, „Raskemad sõnad”, extra cards, „Veel sõnu”, word cards with
+pictures, pair cards and role cards A/B; a meeting may set `cardOrder` so that the pages fill up.
 Pictures: kids-art (new: cake, gift, glasses, school, newspaper, film, money) and A2 word pictures (`a2:kook` is köök!).
 
 Teacher feedback after meeting 1 (2026-11-16): the pair speaking tasks worked best and took the most time; building a
@@ -115,3 +118,12 @@ and 4 backup speaking games without writing (Seleta sõna, Kuum tool, Lauseahel,
 
 - `curriculumLessons/k56-001…012, k67-001…012, k89-001…012` and their three sheets (published) — installed 2026-10-28 with create-only records.
 - `curriculumLessons/k11-001…020` and their three sheets (published) — 001…012 installed 2026-11-15 (create-only), rewritten the same day to the 5-module order before any use (no assignments, no teacher edits); 013…020 created.
+
+## Rules after the methodist's review (2026-11-28)
+
+- A word stands next to a picture only when the picture shows exactly that word. No picture — the word is shown by gesture or a real thing and is listed in the teacher's plan („Слова без картинки”). The test `kids.test.js` keeps an allow-list.
+- 5–6: the lesson's words are picture cards (not a word list) when the lesson has at least three pictures; tracing rows are big letters and strokes only (no word in lessons 1–4, later one short word in capitals); no syllables, no small letters; lessons 10–11 are sounds and big letters, lesson 11 also reviews lessons 1–9 by stations.
+- 6–7: lessons 1–2 are oral (`oral`); letters are taught in the order 3 vowels → 4 M L S T → 5 K P N R → 6 Õ Ä Ö Ü → 8 H V → 9 D G → 10 J B (`newLetters`); a reading card has only letters already taught; a one-syllable word is never split (LILL, SAI, PALL; two syllables: TAS-KU, KE-VAD); the child fills in one letter, a number, or a short word from a box (lessons 11–12); the home word order task starts in lesson 8. Three new classroom commands a lesson (`COMMANDS_67` in `kids/plans.js`).
+- Part 2 of 5–6 and 6–7: movement → paper (≤ 10 min) → the second game on the carpet → paper (≤ 10 min) → round-up; colouring at most 8 minutes (the rest at home). Part 1 has the first game only.
+- Club 10–12: five steps a part with real minutes; what is printed under the plan as „Если останется время (или домой)” has no minutes. A meeting whose pair work needs the past tense has the line „Minevik” in the phrase frame (`lesson.past`, k11-008).
+- New optional lesson fields: `oral`, `newLetters`, `letters` (a row of big letters to point at), `traceTitle`, `gapsTitle`, `gapsHow`, `gapsBank`, `draw1` (a drawing box in part 1), `ask`, `past` (club).

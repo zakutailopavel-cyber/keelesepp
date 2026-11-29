@@ -2,7 +2,7 @@
 // Methodology v5 rewrite (2026-11-25): one learning visual per teaching lesson (016 two Saturdays on a time axis, 017 the
 // kitchen rules board, 018 the week's to-do list with three boxes, 019 my week's calendar). They are line drawings the
 // content agent made from hand-written SVG (not generated) as working pictures in the palette of TEXTBOOK_ART_BIBLE.md §2
-// (black line, white, one lime accent, pale-lime blob, grey); Codex may redraw them from the same briefs. The places and
+// (black line, white, one blue accent, pale-blue blob, grey); Codex may redraw them from the same briefs. The places and
 // people are made up and are not the continuing story's cast. The earlier pictures (Codex, built-in image generation;
 // cast scenes) are in RETIRED below; their files stay in public/.
 export default [
@@ -11,7 +11,7 @@ export default [
     phase: "transfer",
     format: "scene",
     cast: [],
-    scene: "Laupäeva ajatelg kella üheksast kella üheksateistkümneni (tunninumbrid ja poolttunni kriipsud, kellaaegu kastidel ei ole). Rida A (laimirohelise tähega): hall kast „tööl” sülearvutiga 9–11 ja „pood” ostukäruga 14–15. Rida B: „lapse trenn” palliga 10–12.30 ja „vanaema juures” majakesega 16–18. All KULTUURIMAJA valged kastid samal teljel: meisterdamine 10.30–11.30, tantsutund 12–13, kokk 13.15–13.45, kontsert 15–16.30, koor 16.45–17.45 ning pikk riba „kohvik” 11–17. Paremal üleval väike kell.",
+    scene: "Laupäeva ajatelg kella üheksast kella üheksateistkümneni (tunninumbrid ja poolttunni kriipsud, kellaaegu kastidel ei ole). Rida A (sinise tähega): hall kast „tööl” sülearvutiga 9–11 ja „pood” ostukäruga 14–15. Rida B: „lapse trenn” palliga 10–12.30 ja „vanaema juures” majakesega 16–18. All KULTUURIMAJA valged kastid samal teljel: meisterdamine 10.30–11.30, tantsutund 12–13, kokk 13.15–13.45, kontsert 15–16.30, koor 16.45–17.45 ning pikk riba „kohvik” 11–17. Paremal üleval väike kell.",
     accent: "the letter badges A and B",
     text: ["LAUPÄEV", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "A", "B", "tööl", "pood", "lapse trenn", "vanaema juures", "KULTUURI-", "MAJA", "meister-", "damine", "tantsu-", "tund", "kokk", "kontsert", "koor", "kohvik"],
     learningJob: "lugeda kellaaeg teljelt ja öelda see sõnadega (kella kaheteistkümnest kella üheni, kell veerand kaks, kestab poolteist tundi), leida kahe inimese ühine vaba aeg ja leppida kokku laupäeva plaan",
@@ -25,7 +25,7 @@ export default [
     phase: "transfer",
     format: "scene",
     cast: [],
-    scene: "Kohviku köögi seinatahvel, ülal laimiroheline riba pealkirjaga „KÖÖGI REEGLID”. Kuus kaarti kahes reas: kell ja „7.00” — VAHETUS algab; pestavad käed ja veetilgad, linnuke — ENNE TÖÖD; telefon, rist ringis — KÖÖGIS; aurav tass, linnuke — KOHV JA TEE tasuta; põll, linnuke — PÕLL JA MÜTS iga päev; taldrik, nuga ja kahvel, rist ringis — LETI TAGA. Lauseid pildil ei ole: reegli sõnastab õppija ise.",
+    scene: "Kohviku köögi seinatahvel, ülal sinine riba pealkirjaga „KÖÖGI REEGLID”. Kuus kaarti kahes reas: kell ja „7.00” — VAHETUS algab; pestavad käed ja veetilgad, linnuke — ENNE TÖÖD; telefon, rist ringis — KÖÖGIS; aurav tass, linnuke — KOHV JA TEE tasuta; põll, linnuke — PÕLL JA MÜTS iga päev; taldrik, nuga ja kahvel, rist ringis — LETI TAGA. Lauseid pildil ei ole: reegli sõnastab õppija ise.",
     accent: "the board's title strip",
     text: ["KÖÖGI REEGLID", "7.00", "VAHETUS", "algab", "ENNE TÖÖD", "KÖÖGIS", "KOHV JA TEE", "tasuta", "PÕLL JA MÜTS", "iga päev", "LETI TAGA"],
     learningJob: "muuta märgid reegliteks: kohustus (pead tulema kell seitse, pead käed pesema, pead kandma põlle), luba (võid kohvi juua) ja keeld (köögis ei tohi telefoni kasutada, leti taga ei tohi süüa) ning seletada neid sõbrale",
@@ -39,7 +39,7 @@ export default [
     phase: "transfer",
     format: "scene",
     cast: [],
-    scene: "Vasakul külmkapi uks, magnetiga kinnitatud paber „NIMEKIRI”: kaheksa rida tühja ruuduga, ikooni ja kahe sõnaga — elektriarve (tähtaeg homme), kooli kiri (õpetaja ootab vastust), vanaema sünnipäev (laupäeval), garaaž (koristada), pesu (pesta), kino sõbraga (neljapäeval), aknad (pesta), auto ülevaatus (järgmisel kuul). Paremal kolm tühjade joontega kasti: TÄNA (laimiroheline päis), VÕIB OODATA ja JÄÄB ÄRA (hallid päised).",
+    scene: "Vasakul külmkapi uks, magnetiga kinnitatud paber „NIMEKIRI”: kaheksa rida tühja ruuduga, ikooni ja kahe sõnaga — elektriarve (tähtaeg homme), kooli kiri (õpetaja ootab vastust), vanaema sünnipäev (laupäeval), garaaž (koristada), pesu (pesta), kino sõbraga (neljapäeval), aknad (pesta), auto ülevaatus (järgmisel kuul). Paremal kolm tühjade joontega kasti: TÄNA (sinine päis), VÕIB OODATA ja JÄÄB ÄRA (hallid päised).",
     accent: "the header of the box TÄNA",
     text: ["NIMEKIRI", "elektriarve", "tähtaeg homme", "kooli kiri", "õpetaja ootab vastust", "vanaema sünnipäev", "laupäeval", "garaaž", "koristada", "pesu", "pesta", "kino sõbraga", "neljapäeval", "aknad", "auto ülevaatus", "järgmisel kuul", "TÄNA", "VÕIB OODATA", "JÄÄB ÄRA"],
     learningJob: "otsustada paarilisega, mis on täna kiire, mis võib oodata ja mis jääb ära, ning öelda see ühendverbidega (arve tuleb ära maksta, kirja peab läbi lugema, garaaži koristamise lükkame edasi, kino jääb ära)",
@@ -53,7 +53,7 @@ export default [
     phase: "transfer",
     format: "scene",
     cast: [],
-    scene: "Nädala kalender „MINU NÄDAL”: veerud E, T, K, N, R, vasakul kellaajad 8–18. Hallid kastid: E TÖÖ 8–16; T TÖÖ 8–12 ja KURSUS 16–18; K TÖÖ 8–16; N TÖÖ 12–18; R TÖÖ 8–14. Neljapäeval kell 10–11 laimiroheline kast „arst” ristiga (aeg jäi ära). Paremal üleval väike kell.",
+    scene: "Nädala kalender „MINU NÄDAL”: veerud E, T, K, N, R, vasakul kellaajad 8–18. Hallid kastid: E TÖÖ 8–16; T TÖÖ 8–12 ja KURSUS 16–18; K TÖÖ 8–16; N TÖÖ 12–18; R TÖÖ 8–14. Neljapäeval kell 10–11 sinine kast „arst” ristiga (aeg jäi ära). Paremal üleval väike kell.",
     accent: "the cancelled appointment card",
     text: ["MINU NÄDAL", "E", "T", "K", "N", "R", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "TÖÖ", "KURSUS", "arst"],
     learningJob: "teada oma vabu aegu ja telefonis reageerida ajale, mis ei sobi (kahjuks ma ei saa, sest olen tööl / kursusel), küsida ise teist aega (kas teil oleks midagi reedel pärast kahte?) ja leppida see kokku",
