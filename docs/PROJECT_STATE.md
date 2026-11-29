@@ -6,6 +6,11 @@
 - Kontrollid: `npx eslint src --quiet` puhas; `npx vitest run` → 652 faili, 5712 testi läbi (12 vahele jäetud); `npm run build` läbi. Brauseris proovitud kohaliku eelvaatega väljamõeldud andmetel (päis, „Veel”, „Selgitus”, grupi nupp: 3 märgitud, „Puudub” jäi) — päris andmetega ja telefonis EI proovitud.
 - Riskid: õpetajad peavad harjumuspärased nupud esimesel korral „Veel” alt leidma. „Kõik olid kohal” teeb n järjestikust kirjutust; katkemisel jääb osa märgitud (teade ütleb mitu).
 - Järgmine samm: omaniku läbivaatus → #1393 → #1394 → see PR järjest ühendada → release → telefonis proov.
+## 2026-11-29 — PDF file of a sheet is named after the sheet (agent/print-file-name)
+
+- Main checked: 29decb6. Owner: „хочу чтобы при скачивании названия листа и фаза сразу писалась”.
+- `worksheet-studio/printTitle.js`: `printFileTitle` („A2-003 Olen, elan, räägin — 2 Harjuta”) + `usePrintTitle` (sets `document.title` on `beforeprint`, restores on `afterprint`); used in `WorksheetStudioPage.jsx`, so the menu „PDF / Prindi” and Cmd/Ctrl+P both suggest that file name. Test `printTitle.test.js`.
+- Checks: `npx vitest run src/features/worksheet-studio` → 770/770; eslint: 0 errors (3 old warnings). No data, no rules.
 ## 2026-11-28 — Harjuta stage 1: one next step, pet request, week goal, full-screen session, finale (agent/harjuta-phase1)
 
 - Main checked: `5049b6d` (2026-11-28). Branch `agent/harjuta-phase1`, draft PR „Harjuta stage 1: one next step, pet request, week goal, full-screen session, finale”. No deploy, no production reads or writes, no new rules / fields / collections.
