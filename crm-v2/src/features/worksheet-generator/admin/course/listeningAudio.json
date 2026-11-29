@@ -3841,8 +3841,8 @@
   },
   "est-c1-081:c1_081_p_listen": {
     "src": "/audio/est-c1-081/c1_081_p_listen.mp3",
-    "seconds": 167,
-    "hash": "50851d739442e91d2a0968f9e44e663deaa6314e"
+    "seconds": 176.9,
+    "hash": "b08760d2ebcba5e1c3e454b410ee014fd019ba5c"
   },
   "est-c1-090:c1_090_p_listen": {
     "src": "/audio/est-c1-090/c1_090_p_listen.mp3",
@@ -3881,7 +3881,7 @@
   },
   "est-c1-100:c1_100_d_l3": {
     "src": "/audio/est-c1-100/c1_100_d_l3.mp3",
-    "seconds": 218.1,
-    "hash": "7351279b8c7cf48b823a264bbe99a1450e666e47"
+    "seconds": 222.9,
+    "hash": "d358bbafd52d6dfff4492e1ccff795ba374d9466"
   }
 }
