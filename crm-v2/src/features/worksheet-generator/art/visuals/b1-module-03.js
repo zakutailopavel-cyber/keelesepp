@@ -62,6 +62,22 @@ export default [
     caption: "Jaamast majani.",
     prompts: ["Kuidas minna jaamast majani number 7?", "Kuidas minna bussipeatusest 80 majani?", "Kuhu jätta auto ja miks?"],
   },
+  // v6 retrofit 2026-11-30: control 3 (B1_ASSESSMENT_SPINE row 015) speaks about two flat pictures (Harno A2-T1);
+  // a hand-written SVG line drawing in the blue palette (TEXTBOOK_ART_BIBLE.md §2), like the four above.
+  {
+    id: "a2b1-015-avasta-2",
+    phase: "discover",
+    format: "scene",
+    cast: [],
+    scene: "Kaks kaarti kõrvuti, ülal sinised tähed A ja B. A „Korter kesklinnas”, all „5. korrus · lift”: tuba suure aknaga, aknast paistavad kõrged majad, akna kõrval müra kaared; diivan, laud ja lamp; all tänav kahe autoga ja kiri „tänav maja ees”. B „Maja aiaga”, all „äärelinn · buss 40 min”: väike maja, kaks puud, kiik, jalgratas, aed ja kiri „oma aed”.",
+    accent: "the letter badges A and B",
+    text: ["A", "B", "Korter kesklinnas", "5. korrus · lift", "tänav maja ees", "Maja aiaga", "äärelinn · buss 40 min", "oma aed"],
+    learningJob: "kirjeldada üht kodu liitega omadussõnadega (valgusküllane, lärmakas, ruumikas, rahulik), võrrelda kahte kodu ja põhjendada, kumb sobib perele, kellel on väike laps",
+    place: "015_t_s1",
+    alt: "Kaks kodu: A on korter kesklinnas viiendal korrusel, suure aknaga, tänaval on autod ja müra; B on maja äärelinnas, aias on puud, kiik ja jalgratas, bussiga on kesklinna 40 minutit.",
+    caption: "Kaks kodu.",
+    prompts: ["Milline on kodu A? Aga kodu B?", "Kumb sobib perele, kellel on väike laps? Miks?", "Kus sina tahaksid elada?"],
+  },
 ];
 
 // Retired from the sheets in the methodology v5 rewrite (2026-11-25): cast scenes that did not carry the new lessons'
