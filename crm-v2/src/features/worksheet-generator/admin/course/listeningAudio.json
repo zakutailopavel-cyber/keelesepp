@@ -1974,10 +1974,20 @@
     "seconds": 61.2,
     "hash": "ecf6f242e85c575ec553a43dad8006d1071a680d"
   },
+  "a2b1-040:040_p_l1a": {
+    "src": "/audio/a2b1-040/040_p_l1a.mp3",
+    "seconds": 29.5,
+    "hash": "8c1d1a6a3f86eef552c3436b0959a927b91d85b3"
+  },
   "a2b1-040:040_p_l2": {
     "src": "/audio/a2b1-040/040_p_l2.mp3",
     "seconds": 110.3,
     "hash": "a9750bc116e2252ab5bee0a44ad24853d3ce82b1"
+  },
+  "a2b1-040:040_p_l2a": {
+    "src": "/audio/a2b1-040/040_p_l2a.mp3",
+    "seconds": 92.6,
+    "hash": "3fed3f0b712a7314407d00c18f72c0942191e604"
   },
   "a2b1-040:040_p_l3": {
     "src": "/audio/a2b1-040/040_p_l3.mp3",
