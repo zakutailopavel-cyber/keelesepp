@@ -5,6 +5,7 @@ import EnrollmentManager from '../../features/students/EnrollmentManager.jsx';
 import BillingSettingsCard from '../../features/students/BillingSettingsCard.jsx';
 import LessonTokensCard from '../../features/students/LessonTokensCard.jsx';
 import { DEFAULT_DIRECTIONS } from '../../features/students/studyDirections.js';
+import TranslationLanguageCard from '../../features/students/TranslationLanguageCard.jsx';
 import '../../styles/index.css';
 import '../../features/students/studentFinancePanel.css';
 
@@ -13,6 +14,7 @@ import '../../features/students/studentFinancePanel.css';
 //   /directions-lab.html                 card „Õppesuunad”, Arveldus (group price) and Tunnipakett
 //   /directions-lab.html?view=window     the „Õppesuunad” window with the format choice
 //   /directions-lab.html?price=none      the group direction without a group price (warnings)
+//   /directions-lab.html?view=tolkekeel  card „Tõlkekeel” next to „Õppesuunad” (docs/TRANSLATION_LANGUAGE.md)
 const params = new URLSearchParams(globalThis.location.search);
 const groups = [{ id: 'g1', name: 'Eesti A2 õhtugrupp', subject: 'Eesti keel', students: ['demo'], active: true }];
 const student = {
@@ -40,7 +42,14 @@ const tokens = { listByStudent: async () => packages, ledgerByStudent: async () 
 const service = { updateEnrollment: async () => { throw new Error('Demo: ei salvesta.'); }, addEnrollment: async () => { throw new Error('Demo: ei salvesta.'); } };
 const noop = () => {};
 
-createRoot(document.getElementById('root')).render(params.get('view') === 'window'
+const languageService = { set: async (_id, code) => code };
+
+createRoot(document.getElementById('root')).render(params.get('view') === 'tolkekeel'
+  ? <main className="page-content" style={{ maxWidth: 1000 }}><div className="profile-grid">
+    <StudentDirectionsCard student={student} schedule={schedule} lessons={lessons} plan={plan} directions={DEFAULT_DIRECTIONS} groups={groups} canEdit canViewFinance service={service} onEdit={noop} />
+    <TranslationLanguageCard student={{ ...student, translationLanguage: params.get('tolge') || undefined }} service={languageService} />
+  </div></main>
+  : params.get('view') === 'window'
   ? <EnrollmentManager student={{ ...student, enrollments: [{ id: 'et', subject: 'Eesti keel', teacher: 'Pavel Zakutailo', level: 'A2', targetLevel: 'B1', active: true }] }} teachers={['Pavel Zakutailo', 'Yelyzaveta']} service={service} directions={DEFAULT_DIRECTIONS} groups={groups} onClose={noop} onChanged={noop} />
   : <main className="page-content" style={{ maxWidth: 1000, display: 'grid', gap: 16 }}>
     <StudentDirectionsCard student={student} schedule={schedule} lessons={lessons} plan={plan} directions={DEFAULT_DIRECTIONS} groups={groups} canEdit canViewFinance service={service} onEdit={noop} />

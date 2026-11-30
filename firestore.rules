@@ -63,52 +63,10 @@ service cloud.firestore {
         || !exists(/databases/$(database)/documents/financialLockedDates/$(value));
     }
 
-    function teacherName(userId) {
-      return hasUserDoc(userId)
-        ? get(userPath(userId)).data.get('displayName', '')
-        : '';
-    }
-
-    function sameTeacherName(left, right) {
-      return left is string
-        && right is string
-        && (
-          left.lower() == right.lower()
-          || (
-            left.lower().matches('^pavel( .*)?$')
-            && right.lower().matches('^pavel( .*)?$')
-          )
-          || (
-            left.lower().matches('^(jelena|elena)( .*)?$')
-            && right.lower().matches('^(jelena|elena)( .*)?$')
-          )
-          || (
-            left.lower().matches('^(elizaveta|yelyzaveta)( .*)?$')
-            && right.lower().matches('^(elizaveta|yelyzaveta)( .*)?$')
-          )
-          || (
-            left.lower().matches('^(angelina|anhelina)( .*)?$')
-            && right.lower().matches('^(angelina|anhelina)( .*)?$')
-          )
-        );
-    }
-
-    function teacherOwnsStudentData(data) {
-      return isTeacher()
-        && sameTeacherName(data.get('teacher', ''), teacherName(uid()));
-    }
-
-    function teacherScopeReadEnforced() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/securityMigrations/teacherUidV1)
-        && get(/databases/$(database)/documents/securityMigrations/teacherUidV1).data.get('readEnforced', false) == true;
-    }
-
     function teacherCanRead(data) {
       return isTeacher()
         && (
-          !teacherScopeReadEnforced()
-          || data.get('teacherUid', '') == uid()
+          data.get('teacherUid', '') == uid()
           || data.get('teacherUids', []).hasAny([uid()])
         );
     }
@@ -117,11 +75,6 @@ service cloud.firestore {
       return isTeacher()
         && (
           data.get('teacherUid', '') == uid()
-          || (
-            !teacherScopeReadEnforced()
-            && data.get('teacherUid', '') == ''
-            && teacherOwnsStudentData(data)
-          )
         );
     }
 
@@ -131,13 +84,6 @@ service cloud.firestore {
           (
             before.get('teacherUid', '') == uid()
             && after.get('teacherUid', '') == uid()
-          )
-          || (
-            !teacherScopeReadEnforced()
-            && before.get('teacherUid', '') == ''
-            && after.get('teacherUid', '') == ''
-            && teacherOwnsStudentData(before)
-            && teacherOwnsStudentData(after)
           )
         );
     }
@@ -188,18 +134,13 @@ service cloud.firestore {
           && (
             studentDoc(studentId).get('teacherUid', '') == uid()
             || studentDoc(studentId).get('teacherUids', []).hasAny([uid()])
-            || (
-              !teacherScopeReadEnforced()
-              && teacherOwnsStudentData(studentDoc(studentId))
-            )
           )
         );
     }
 
     // Homework, submissions and messages of a student: the administrator, or a teacher of that student's card
-    // (teacherUid / teacherUids; by name while teacher scope is not enforced). Owner decision 2026-10-11:
+    // (teacherUid / teacherUids; the by-name mode of the 2026-08 rollout is gone). Owner decision 2026-10-11:
     // a teacher sees only their own students' correspondence and homework.
-    // Cheap uid checks first, the name comparison last: these rules also run inside large Live Classroom batches.
     function staffCanAccessStudent(studentId) {
       return isAdmin()
         || (
@@ -210,7 +151,6 @@ service cloud.firestore {
           && (
             studentDoc(studentId).get('teacherUid', '') == uid()
             || studentDoc(studentId).get('teacherUids', []).hasAny([uid()])
-            || (!teacherScopeReadEnforced() && teacherOwnsStudentData(studentDoc(studentId)))
           )
         );
     }
@@ -1155,6 +1095,8 @@ service cloud.firestore {
             'parentEmail',
             'contactEmail',
             'guardianEmail',
+            // the word translation language of his sheets (docs/TRANSLATION_LANGUAGE.md)
+            'translationLanguage',
             'updatedAt'
           ])
           // the skill map is the teacher's assessment (checked works, lessons): a student or parent cannot change it
@@ -1500,6 +1442,12 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
     match /suppliers/{supplierId} {
+      allow read: if isAdmin();
+      allow create, update, delete: if false;
+    }
+    // Partnerid „Muu” (functions/accounting-partners-core.js): Maksu- ja Tolliamet, Töötukassa, osanik, töötaja, pank …
+    // admin read, written only by financeApi (/accounting/partners, /accounting/partners/import), like suppliers
+    match /accountingPartners/{partnerId} {
       allow read: if isAdmin();
       allow create, update, delete: if false;
     }
@@ -2534,6 +2482,28 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // „Tasememõõt” (owner 2026-11-29, docs/LEVEL_MEASUREMENT.md): the teacher's 4 × 0–5 points of one measurement
+    // (algus / keskel / lopp) of one subject. Only the card's staff read the points; the student reads only the colours
+    // in `levelSignals` (no numbers, not even over the network), the parents nothing. Never deleted.
+    // update: studentId / subject / point stay, so a teacher cannot pull another card's document over to his own
+    function lvKeep(k) { return resource == null || !request.resource.data.diff(resource.data).affectedKeys().hasAny(k); }
+    match /levelMeasurements/{id} {
+      allow read: if staffCanAccessStudent(resource.data.studentId);
+      allow create, update: if staffCanAccessStudent(request.resource.data.studentId) && lvKeep(['studentId', 'subject', 'point'])
+        && request.resource.data.keys().hasOnly(['studentId', 'subject', 'level', 'point', 'date', 'scores', 'by', 'byName', 'at'])
+        && request.resource.data.point in ['algus', 'keskel', 'lopp']
+        && request.resource.data.scores.size() == 4 && request.resource.data.scores.hasOnly([0, 1, 2, 3, 4, 5])
+        && request.resource.data.by == uid();
+    }
+    // one per card and subject: `lights` = algus, keskel, lopp as r / y / g / -, `months` = 'YYYY-MM,YYYY-MM,' (3 slots)
+    match /levelSignals/{id} {
+      allow read: if staffCanAccessStudent(resource.data.studentId) || studentAccountOwns(resource.data.studentId, uid());
+      allow create, update: if staffCanAccessStudent(request.resource.data.studentId) && lvKeep(['studentId', 'subject'])
+        && request.resource.data.keys().hasOnly(['studentId', 'subject', 'lights', 'months', 'at'])
+        && request.resource.data.lights.matches('^[-ryg]{3}$')
+        && request.resource.data.months.matches('^[0-9,-]{2,23}$');
+    }
+
     // „Keeleoskus” curve (owner 2026-11-04): one measured point of the learner's proficiency toward a level, in %.
     // `progressPoints/{id}` { studentId, date 'YYYY-MM-DD', level, percent 0–100, kind estimate|exam|teacher, label,
     // createdBy, createdByName, createdAt, updatedAt }. Written only by an admin or the student's own teacher (the
@@ -3456,6 +3426,11 @@ service cloud.firestore {
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if false;
     }
+    // „Kursused ja EHIS” (owner 2026-11-27): course runs, participants' results and numbered certificates. Admin only;
+    // no delete. Kept to one line: the compiled rules are at Firestore's 256 kB limit; the client validates the fields.
+    match /trainingCourses/{courseId} {
+      allow read, create, update: if isAdmin();
+    }
     match /plannerBatches/{batchId} {
       allow read: if isAdmin();
       allow create: if isAdmin()
@@ -3962,8 +3937,7 @@ service cloud.firestore {
           teacher
           && exists(studentPath(studentId))
           && (
-            !teacherScopeReadEnforced()
-            || studentDoc(studentId).get('teacherUid', '') == uid()
+            studentDoc(studentId).get('teacherUid', '') == uid()
             || studentDoc(studentId).get('teacherUids', []).hasAny([uid()])
           )
         )
@@ -4270,12 +4244,9 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Cloud lesson content is accessed only through the authenticated trusted API.
-    match /interactiveAssignments/{assignmentId} { allow read, write: if false; }
-    match /lessonDrafts/{id} { allow read, write: if false; }
-    match /lessonVersions/{id} { allow read, write: if false; }
-    match /publishedLessons/{id} { allow read, write: if false; }
-
+    // Cloud lesson content (interactiveAssignments, lessonDrafts, lessonVersions, publishedLessons) is accessed only
+    // through the authenticated trusted API: no rule names them, so the deny below applies (their explicit „if false”
+    // lines were dropped 2026-11-27, owner OK, to keep the compiled rules under Firestore's 256 kB limit).
     match /{document=**} {
       allow read, write: if false;
     }

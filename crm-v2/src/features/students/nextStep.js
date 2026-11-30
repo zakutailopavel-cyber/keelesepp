@@ -1,7 +1,8 @@
 // The ONE decider of what a student does next (owner 2026-11-09 „Täna”: one clear daily flow, so a student never wonders
 // what to do). Everything that asks „what now?” reads this file: the home page „Täna” (its one next-step card and the
-// section rows), the „Harjuta” tab (its steps and the one button) and the walking pet's hint (companionModel.js); the
-// pet itself only rewards, it asks for nothing.
+// section rows), the „Harjuta” tab (its steps and the one button) and the walking pet's hint (companionModel.js). The
+// pet has no tasks of its own: since 2026-11-28 it asks for one thing a day, and that is the practice decided here
+// (pet/petRequest.js reads todaySteps); the 2026-11-09 rule „the pet asks for nothing” is withdrawn.
 //
 // Today's steps, in this order (todaySteps). Since 2026-11-11 (owner + review): the daily practice is the 10-minute
 // habit and starts with words, never with an overdue homework; the teacher's next task is a separate card (`task`)

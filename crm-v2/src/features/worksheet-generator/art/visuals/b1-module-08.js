@@ -2,8 +2,8 @@
 // Methodology v5 rewrite (2026-11-25): one learning visual per teaching lesson (036 a school's hobby-club table, 037 a
 // learner's week with a goal and three notes, 038 three ways to learn on three cards, 039 a course attendance card with
 // the missed lessons, the homework and the test). They are line drawings the content agent made from hand-written SVG
-// (not generated) as working pictures in the palette of TEXTBOOK_ART_BIBLE.md §2 (black line, white, one lime accent,
-// pale-lime blob, grey); Codex may redraw them from the same briefs. No people of the continuing story. Each picture
+// (not generated) as working pictures in the palette of TEXTBOOK_ART_BIBLE.md §2 (black line, white, one blue accent,
+// pale-blue blob, grey); Codex may redraw them from the same briefs. No people of the continuing story. Each picture
 // stands directly above the task that uses it (`place` = that task's id), so the picture and its task share a page. The
 // earlier pictures (Codex, built-in image generation; cast scenes) are in RETIRED below; their files stay in public/.
 export default [
@@ -12,7 +12,7 @@ export default [
     phase: "transfer",
     format: "scene",
     cast: [],
-    scene: "Kooli huviringide tabel heleroheline laigu peal, laimirohelise päisega „KOOLI HUVIRINGID”. Veerud: ring, päev, kell, vanus, hind. Read ikooniga: hammasratas „robootika” E 15.00 9–12 „20 € kuus”, pintsel „kunst” T 14.30 7–12 „tasuta”, malenupp „male” K 15.30 8–15 „tasuta”, noot „tants” N 16.00 7–10 „15 € kuus”, pall „korvpall” R 15.00 10–15 „10 € kuus”. All telefon „huvijuht: E–R 9–16” ja „kirja saab kuni reedeni”. Lauseid ei ole.",
+    scene: "Kooli huviringide tabel helesinine laigu peal, sinise päisega „KOOLI HUVIRINGID”. Veerud: ring, päev, kell, vanus, hind. Read ikooniga: hammasratas „robootika” E 15.00 9–12 „20 € kuus”, pintsel „kunst” T 14.30 7–12 „tasuta”, malenupp „male” K 15.30 8–15 „tasuta”, noot „tants” N 16.00 7–10 „15 € kuus”, pall „korvpall” R 15.00 10–15 „10 € kuus”. All telefon „huvijuht: E–R 9–16” ja „kirja saab kuni reedeni”. Lauseid ei ole.",
     accent: "the table header",
     text: ["KOOLI HUVIRINGID", "ring", "päev", "kell", "vanus", "hind", "robootika", "kunst", "male", "tants", "korvpall", "E", "T", "K", "N", "R", "15.00", "14.30", "15.30", "16.00", "9–12", "7–12", "8–15", "7–10", "10–15", "20 € kuus", "tasuta", "15 € kuus", "10 € kuus", "huvijuht: E–R 9–16", "kirja saab kuni reedeni"],
     learningJob: "helistada huvijuhile, öelda, millest laps huvitub ja milles ta osaleda tahab (huvitub robootikast, osaleb tantsuringis), küsida päeva, kellaaega ja hinda ning reageerida, kui tabelis olev ring on täis või muutunud (varjatud info õpetaja kaardil)",
@@ -26,7 +26,7 @@ export default [
     phase: "transfer",
     format: "scene",
     cast: [],
-    scene: "Nädalaplaan „MINU ÕPPIMISNÄDAL” heleroheline laigu peal, paremal üleval laimirohelise sildiga „eesmärk: eksam mais”. Seitse päevaveergu hallide päistega E–P: raamat „kursus 18.00”, telefon „sõnad 15 min”, raadio „raadio bussis”, raamat „kursus 18.00”, „z z” „puhkus”, teler „film eesti keeles”, tass „keelekohvik 14.00”. All kolm märget: „pean: kodutöö iga nädal”, „tahan: julgemalt rääkida”, „raske: telefonis rääkida”.",
+    scene: "Nädalaplaan „MINU ÕPPIMISNÄDAL” helesinine laigu peal, paremal üleval sinise sildiga „eesmärk: eksam mais”. Seitse päevaveergu hallide päistega E–P: raamat „kursus 18.00”, telefon „sõnad 15 min”, raadio „raadio bussis”, raamat „kursus 18.00”, „z z” „puhkus”, teler „film eesti keeles”, tass „keelekohvik 14.00”. All kolm märget: „pean: kodutöö iga nädal”, „tahan: julgemalt rääkida”, „raske: telefonis rääkida”.",
     accent: "the goal badge",
     text: ["MINU ÕPPIMISNÄDAL", "eesmärk: eksam mais", "E", "T", "K", "N", "R", "L", "P", "kursus", "18.00", "sõnad", "15 min", "raadio", "bussis", "puhkus", "film", "eesti keeles", "keelekohvik", "14.00", "pean:", "kodutöö iga nädal", "tahan:", "julgemalt rääkida", "raske:", "telefonis rääkida"],
     learningJob: "kirjutada sõbrale oma õppimisplaanist ja kasutada õiget vormi (pean tegema kodutööd, hakkan käima, tahan julgemalt rääkida, proovin kuulata, on raske telefonis rääkida)",
@@ -40,7 +40,7 @@ export default [
     phase: "transfer",
     format: "scene",
     cast: [],
-    scene: "Kolm kaarti kõrvuti heleroheline laigu peal. „KURSUS”: tahvel ja kolm inimest, „2× nädalas”, „õpetaja ja rühm”, „+ reeglid”, „– kindel aeg”. „ÄPP”: telefon, „iga päev 15 min”, „üksi”, „+ bussis, pausil”, „– vähe rääkimist”. Laimirohelise päisega „KEELESÕBER”: kaks tassi ja kaks jutumulli, „1× nädalas”, „kohvik või veeb”, „+ päris vestlus”, „– tuleb leida”. Lauseid ei ole: põhjendused sõnastab õppija ise.",
+    scene: "Kolm kaarti kõrvuti helesinine laigu peal. „KURSUS”: tahvel ja kolm inimest, „2× nädalas”, „õpetaja ja rühm”, „+ reeglid”, „– kindel aeg”. „ÄPP”: telefon, „iga päev 15 min”, „üksi”, „+ bussis, pausil”, „– vähe rääkimist”. Sinise päisega „KEELESÕBER”: kaks tassi ja kaks jutumulli, „1× nädalas”, „kohvik või veeb”, „+ päris vestlus”, „– tuleb leida”. Lauseid ei ole: põhjendused sõnastab õppija ise.",
     accent: "the KEELESÕBER header",
     text: ["KURSUS", "ÄPP", "KEELESÕBER", "2× nädalas", "õpetaja ja rühm", "+ reeglid", "– kindel aeg", "iga päev 15 min", "üksi", "+ bussis, pausil", "– vähe rääkimist", "1× nädalas", "kohvik või veeb", "+ päris vestlus", "– tuleb leida"],
     learningJob: "võrrelda kolme õppimisviisi ja põhjendada (sest, kuna, seepärast), mis sobib paarilisele ja endale, ning leppida kokku, mida järgmisel nädalal proovida",
@@ -54,7 +54,7 @@ export default [
     phase: "transfer",
     format: "scene",
     cast: [],
-    scene: "Kursuse kaart „EESTI KEELE KURSUS · 8 tundi” heleroheline laigu peal. Kaheksa ruutu: 1–3 linnuke, 4 ja 5 hall rist „haige”, 6 hall rist „tööreis”, 7 linnuke, 8 „?”. All kolm rida ikooniga: raamat „kodutöö: harjutused 20–25, reedeks”, tahvel „materjalid: kursuse lehel, 3. nädal”, kaks inimest „konsultatsioon: teisipäeval kell 17”. Laimirohelisel sildil „kontrolltöö: 2 nädala pärast”, paremal ümbrik „e-kiri õpetajale?”.",
+    scene: "Kursuse kaart „EESTI KEELE KURSUS · 8 tundi” helesinine laigu peal. Kaheksa ruutu: 1–3 linnuke, 4 ja 5 hall rist „haige”, 6 hall rist „tööreis”, 7 linnuke, 8 „?”. All kolm rida ikooniga: raamat „kodutöö: harjutused 20–25, reedeks”, tahvel „materjalid: kursuse lehel, 3. nädal”, kaks inimest „konsultatsioon: teisipäeval kell 17”. Sinisel sildil „kontrolltöö: 2 nädala pärast”, paremal ümbrik „e-kiri õpetajale?”.",
     accent: "the test badge",
     text: ["EESTI KEELE KURSUS · 8 tundi", "1", "2", "3", "4", "5", "6", "7", "8", "haige", "tööreis", "kodutöö:", "harjutused 20–25, reedeks", "materjalid:", "kursuse lehel, 3. nädal", "konsultatsioon:", "teisipäeval kell 17", "kontrolltöö: 2 nädala pärast", "e-kiri õpetajale?"],
     learningJob: "kirjutada kursuse õpetajale viisakas e-kiri: miks puudusin tundidest (haiguse ja tööreisi pärast), mis jäi tegemata ja millist abi palun (Kas te saaksite …? Kas ma võiksin …?)",

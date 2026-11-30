@@ -192,6 +192,17 @@ export const financeApi = {
   importSuppliers(rows) {
     return post("/suppliers/import", { rows, requestId: financeRequestId("supplier_import") });
   },
+  // Partnerid „Muu” (functions/accounting-partners-core.js): Maksu- ja Tolliamet, Töötukassa, osanik, töötaja, pank …
+  saveAccountingPartner(partnerId, partner) {
+    return post("/accounting/partners", { partnerId: partnerId || "", partner, requestId: financeRequestId("accounting_partner") });
+  },
+  importAccountingPartners(rows) {
+    return post("/accounting/partners/import", { rows, requestId: financeRequestId("accounting_partner_import") });
+  },
+  // Ostjad derived from the company's invoices on the server (name + registry code only, nothing stored)
+  accountingCustomers() {
+    return post("/accounting/partners/customers", {});
+  },
   savePurchaseInvoice(purchaseInvoiceId, purchaseInvoice, { paidNow = null, reason = "" } = {}) {
     return post("/purchase-invoices", { purchaseInvoiceId: purchaseInvoiceId || "", purchaseInvoice, paidNow, reason, requestId: financeRequestId("purchase_invoice") });
   },
@@ -344,6 +355,16 @@ export const financeApi = {
     return post("/cash/handover/cancel", { entryId });
   },
   // Kassa → „Kassa vastuvõtjad” (admin): read, or save { uids }
+  // „Sain sularaha” (owner 2026-11-26): own cash from own student / another payer — off the books; create, edit, void
+  recordTeacherCash(values = {}) {
+    return post("/cash/teacher-receipt", { ...values, action: "create", requestId: values.requestId || financeRequestId("cash_teacher") });
+  },
+  editTeacherCash(entryId, values = {}) {
+    return post("/cash/teacher-receipt", { ...values, action: "edit", entryId });
+  },
+  voidTeacherCash(entryId, reason = "") {
+    return post("/cash/teacher-receipt", { action: "void", entryId, reason });
+  },
   cashReceiverSettings(save = null) {
     return post("/cash/settings", save ? { save } : {});
   },

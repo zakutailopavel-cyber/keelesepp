@@ -96,6 +96,13 @@ describe('the gates on a synthetic B1 module', () => {
     expect(edit((l) => { l['a2b1-075'].sheets.practice = sheet('practice', [B.notice('c', 'a', ['a'])], { assessment: true }); })).toContain('G1-control-sheets');
     expect(edit((l) => sheetOf(l, 'a2b1-075', 'discover').blocks.push(...Array.from({ length: 7 }, (_, i) => B.notice(`c${i}`, 'a', ['a']))))).toContain('G1-control-blocks');
   });
+  it('G1: a B1 control with all four parts (B1_ASSESSMENT_SPINE §1.1) is one sheet of ≤ 14 blocks', () => {
+    const parts = ['R', 'L', 'W', 'S'].map((skill) => B.examPart(`p${skill}`, skill, { minutes: 5, points: 8 }));
+    const fill = (n) => Array.from({ length: n }, (_, i) => B.notice(`f${i}`, 'a', ['a']));
+    expect(edit((l) => sheetOf(l, 'a2b1-075', 'discover').blocks.push(...parts, ...fill(6)))).not.toContain('G1-control-blocks');
+    expect(edit((l) => sheetOf(l, 'a2b1-075', 'discover').blocks.push(...parts, ...fill(7)))).toContain('G1-control-blocks');
+    expect(edit((l) => sheetOf(l, 'a2b1-075', 'discover').blocks.push(...parts.slice(0, 3), ...fill(7)))).toContain('G1-control-blocks');
+  });
   it('the textbook picture, word strips and hidden blocks do not count', () => {
     expect(edit((l) => sheetOf(l, 'a2b1-071', 'discover').blocks.push(
       { id: 'art', type: 'image', data: { artId: 'a' } }, { id: 'artq', type: 'notice', data: { artFor: 'a' } }, { id: 'ws', type: 'wordstrip', data: {} }, hide(B.notice('h1', 'a', ['a'])), hide(B.notice('h2', 'a', ['a'])), hide(B.notice('h3', 'a', ['a']))))).toEqual([]);
@@ -296,7 +303,7 @@ describe('G2: the old sheet norms are off for a v5 sheet', () => {
     expect(isMethodV5({ MODULE: { id: 'a2b1-module-01', course: 'b1' } })).toBe(STRICT_V5.b1.includes('a2b1-module-01'));
     expect(isMethodV5({ MODULE: { id: 'a2-module-01', course: 'a2' } })).toBe(STRICT_V5.a2.includes('a2-module-01'));
     expect(isMethodV5({ MODULE: { id: 'a2-module-02', course: 'a2' } })).toBe(STRICT_V5.a2.includes('a2-module-02'));
-    expect(isMethodV5({ MODULE: { id: 'a2-module-08', course: 'a2' } })).toBe(false);
+    expect(isMethodV5({ MODULE: { id: 'a2-module-09', course: 'a2' } })).toBe(false);
   });
 });
 

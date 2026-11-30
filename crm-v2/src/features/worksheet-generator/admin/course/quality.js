@@ -44,7 +44,9 @@ export const isOral = (doc) => Boolean(doc?.meta?.oral);
 // jobs, the constructor's errors, the level norms and the keys; it may have up to V3.theoryBlocks blocks, and its example
 // tables are reference, not drills: the lesson's drill balance and „a drill type once a lesson” count the other sheets.
 export const isTheory = (doc) => Boolean(doc?.meta?.theory);
-const lessonDiagnostic = (phases) => Object.values(phases || {}).some((doc) => isDiagnostic(doc) || isOral(doc));
+// the parallel versions of a fixed format — a diagnostic check, a speaking lesson, an exam sheet (meta.exam: a mock exam,
+// the level measurement „Tasememõõt” algus / keskel / lõpp, tasememoot.js) — have the same structure on purpose
+const lessonDiagnostic = (phases) => Object.values(phases || {}).some((doc) => isDiagnostic(doc) || isOral(doc) || isExamSheet(doc));
 const overlap = (a, b) => { const A = typeSet(a); const Bs = typeSet(b); const inter = [...A].filter((t) => Bs.has(t)).length; return inter / Math.max(1, new Set([...A, ...Bs]).size); };
 
 // one sheet: [{ code, text }]

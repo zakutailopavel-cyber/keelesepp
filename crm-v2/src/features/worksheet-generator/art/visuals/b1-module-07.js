@@ -2,8 +2,8 @@
 // Methodology v5 rewrite (2026-11-25): one learning visual per teaching lesson (031 three days of an illness beside the
 // doctor's note and the week's work, 032 a health centre's free times for one week, 033 two evenings on two clocks,
 // 034 a 30-day habit tracker with notes for each week). They are line drawings the content agent made from hand-written
-// SVG (not generated) as working pictures in the palette of TEXTBOOK_ART_BIBLE.md §2 (black line, white, one lime
-// accent, pale-lime blob, grey); Codex may redraw them from the same briefs. The people are made up and are not the
+// SVG (not generated) as working pictures in the palette of TEXTBOOK_ART_BIBLE.md §2 (black line, white, one blue
+// accent, pale-blue blob, grey); Codex may redraw them from the same briefs. The people are made up and are not the
 // continuing story's cast. Each picture stands directly above the task that uses it (`place` = that task's id), so the
 // picture and its task share a page. The earlier pictures (Codex, built-in image generation; cast scenes) are in RETIRED
 // below; their files stay in public/.
@@ -13,7 +13,7 @@ export default [
     phase: "transfer",
     format: "scene",
     cast: [],
-    scene: "Kolm päevakaarti kõrvuti: ESMASPÄEV (termomeeter „37,2°”, kurgu ikoon „kurk valutab”), laimirohelise päisega TEISIPÄEV („38,9°”, „palavik”, „köha”), KOLMAPÄEV („38,0°”, „köha”, „nohu”). Paremal kaks kaarti: PEREARST „kodus reedeni”, „haigusleht”; TÖÖ: sülearvuti „N kell 10 koosolek”, „R: aruanne”. All riba: voodi „puhkus”, tass „soe tee”, telefon „juht?”. Lauseid pildil ei ole: mis muutus ja mida juhile öelda, sõnastab õppija ise.",
+    scene: "Kolm päevakaarti kõrvuti: ESMASPÄEV (termomeeter „37,2°”, kurgu ikoon „kurk valutab”), sinise päisega TEISIPÄEV („38,9°”, „palavik”, „köha”), KOLMAPÄEV („38,0°”, „köha”, „nohu”). Paremal kaks kaarti: PEREARST „kodus reedeni”, „haigusleht”; TÖÖ: sülearvuti „N kell 10 koosolek”, „R: aruanne”. All riba: voodi „puhkus”, tass „soe tee”, telefon „juht?”. Lauseid pildil ei ole: mis muutus ja mida juhile öelda, sõnastab õppija ise.",
     accent: "the TEISIPÄEV header (the day the fever went high)",
     text: ["ESMASPÄEV", "TEISIPÄEV", "KOLMAPÄEV", "37,2°", "38,9°", "38,0°", "kurk valutab", "palavik", "köha", "nohu", "PEREARST", "kodus", "reedeni", "haigusleht", "TÖÖ", "N kell 10", "koosolek", "R: aruanne", "puhkus", "soe tee", "juht?"],
     learningJob: "jutustada kolme päeva järgi, mis muutus (kurk hakkas valutama, palavik läks kõrgeks, jäin haigeks), ja kirjutada juhile, kui kauaks jääd koju ja mis töö võib oodata või kes selle teeb",
@@ -27,7 +27,7 @@ export default [
     phase: "transfer",
     format: "scene",
     cast: [],
-    scene: "Perearstikeskuse nädalatabel heleroheline laigu peal. Ülal „PEREARSTIKESKUS”, all „vabad ajad sel nädalal”. Veerud E, T, K, N, R; read „perearst” (täis, täis, täis, laimiroheline „8.20”, „10.00”) ja „pereõde” („14.00”, „9.40”, täis, täis, „13.00”); hallid kastid = täis. All telefon „registratuur: E–R 8–16” ja kaart „kaasa: ID-kaart”. Lauseid ei ole.",
+    scene: "Perearstikeskuse nädalatabel helesinine laigu peal. Ülal „PEREARSTIKESKUS”, all „vabad ajad sel nädalal”. Veerud E, T, K, N, R; read „perearst” (täis, täis, täis, sinine „8.20”, „10.00”) ja „pereõde” („14.00”, „9.40”, täis, täis, „13.00”); hallid kastid = täis. All telefon „registratuur: E–R 8–16” ja kaart „kaasa: ID-kaart”. Lauseid ei ole.",
     accent: "the doctor's free time on Thursday (8.20)",
     text: ["PEREARSTIKESKUS", "vabad ajad sel nädalal", "E", "T", "K", "N", "R", "perearst", "pereõde", "täis", "8.20", "10.00", "14.00", "9.40", "13.00", "registratuur: E–R 8–16", "kaasa: ID-kaart"],
     learningJob: "küsida telefonis aega, öelda, kuidas haigus on muutunud (köha muutus tugevamaks, läks hullemaks), ja reageerida, kui pildil vaba aeg tegelikult ei sobi või on juba kinni (varjatud info õpetaja kaardil)",
@@ -41,7 +41,7 @@ export default [
     phase: "transfer",
     format: "scene",
     cast: [],
-    scene: "Kaks veergu. Vasakul laimirohelise nimesildiga „ÕHTU A”: kellad ja ikoonid „21.00 kohv”, „22.30 arvuti”, „00.30 telefon voodis”, „07.00 väsinud” (kurb nägu). Paremal valge sildiga „ÕHTU B”: „19.30 jalutuskäik” (king), „21.00 taimetee” (aurav tass), „22.00 raamat”, „22.30 magama” (voodi). Lauseid ei ole: nõuanded sõnastab õppija ise.",
+    scene: "Kaks veergu. Vasakul sinise nimesildiga „ÕHTU A”: kellad ja ikoonid „21.00 kohv”, „22.30 arvuti”, „00.30 telefon voodis”, „07.00 väsinud” (kurb nägu). Paremal valge sildiga „ÕHTU B”: „19.30 jalutuskäik” (king), „21.00 taimetee” (aurav tass), „22.00 raamat”, „22.30 magama” (voodi). Lauseid ei ole: nõuanded sõnastab õppija ise.",
     accent: "the name badge ÕHTU A",
     text: ["ÕHTU A", "21.00", "kohv", "22.30", "arvuti", "00.30", "telefon voodis", "07.00", "väsinud", "ÕHTU B", "19.30", "jalutuskäik", "21.00", "taimetee", "22.00", "raamat", "22.30", "magama"],
     learningJob: "võrrelda kaht õhtut ja anda käskivas kõneviisis nõu (ära joo õhtul kohvi, pane telefon ära, mine varem magama, jaluta pärast tööd) ning leppida kokku nädala plaan",
@@ -55,7 +55,7 @@ export default [
     phase: "transfer",
     format: "scene",
     cast: [],
-    scene: "Harjumuste kalender laimirohelise päisega „MINU 30 PÄEVA”. Ülal „Harjumus:” ja kolm valikut ikooniga: trepp „trepist”, lained „ujumas”, komm „magusast loobuda”. Vasakul 30 ruutu (5 rida × 6), linnukesega peale päevade 10, 11 ja 12. Paremal neli märget: „1. nädal: raske, jalad valutasid”, „2. nädal: kolm päeva vahele”, „3. nädal: läks lihtsamaks”, „4. nädal: uni läks paremaks”.",
+    scene: "Harjumuste kalender sinise päisega „MINU 30 PÄEVA”. Ülal „Harjumus:” ja kolm valikut ikooniga: trepp „trepist”, lained „ujumas”, komm „magusast loobuda”. Vasakul 30 ruutu (5 rida × 6), linnukesega peale päevade 10, 11 ja 12. Paremal neli märget: „1. nädal: raske, jalad valutasid”, „2. nädal: kolm päeva vahele”, „3. nädal: läks lihtsamaks”, „4. nädal: uni läks paremaks”.",
     accent: "the calendar header",
     text: ["MINU 30 PÄEVA", "Harjumus:", "trepist", "ujumas", "magusast loobuda", "1. nädal", "raske, jalad valutasid", "2. nädal", "kolm päeva vahele", "3. nädal", "läks lihtsamaks", "4. nädal", "uni läks paremaks"],
     learningJob: "valida harjumus ja kirjutada infolehte lugu, mis kuu ajaga muutus (hakkasin trepist käima, käin ujumas, loobusin magusast, läks lihtsamaks, uni läks paremaks)",
