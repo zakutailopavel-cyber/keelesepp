@@ -83,8 +83,7 @@
  ],
  "a2b1-module-12": [
   "*|*|V4-type-speaking",
-  "*|*|V5-pairs",
-  "a2b1-057|*|V11-input"
+  "*|*|V5-pairs"
  ],
  "a2b1-module-13": [
   "*|*|V4-type-speaking"
@@ -101,11 +100,5 @@
  "a2b1-module-16": [
   "*|*|V3-min-S04"
  ],
- "course": [
-  "*|*|V6-exam-R4",
-  "*|*|V6-exam-S1b",
-  "*|*|V6-gap-L1",
-  "*|*|V6-gap-L2",
-  "*|*|V6-total-S1b"
- ]
+ "course": []
 }

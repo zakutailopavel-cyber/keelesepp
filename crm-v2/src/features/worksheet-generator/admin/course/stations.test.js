@@ -194,13 +194,13 @@ describe('old sheet rules are skipped only for station sheets', () => {
   });
 });
 
-describe('b1 module 12 — the former pilot, now a methodology v5 module (design v4 on the station engine)', () => {
+describe('b1 module 12 — the former pilot, now a methodology v6 module (design v4 on the station engine)', () => {
   const mod = COURSE_MODULES.find((m) => m.MODULE.id === 'a2b1-module-12');
   const built = moduleSheets(mod);
-  it('is a station module; its control is one exam sheet', () => {
+  it('is a station module; its last lesson is Mock 1 on three sheets (B1_ASSESSMENT_SPINE §3.2)', () => {
     expect(mod.MODULE.design).toBe('v3-stations');
     expect(buildCourseSheet(mod, 'a2b1-056', 'discover').meta).toMatchObject({ design: 'v3-stations', format: 'infogap' });
-    expect(Object.keys(built['a2b1-060'])).toEqual(['discover']);
+    expect(Object.keys(built['a2b1-060'])).toEqual(['discover', 'practice', 'transfer']);
     expect(buildCourseSheet(mod, 'a2b1-060', 'discover').meta).toMatchObject({ format: 'exam', assessment: true });
   });
   it('passes every station gate', () => {
