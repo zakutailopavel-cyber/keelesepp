@@ -1679,6 +1679,16 @@
     "seconds": 144.3,
     "hash": "e3bf76dc9639fd9704573af7f37d82131974c48c"
   },
+  "a2b1-020:020_d_clips": {
+    "src": "/audio/a2b1-020/020_d_clips.mp3",
+    "seconds": 55.4,
+    "hash": "adc86b65ea6e10116c0f2786ff1b7a9b389bc02e"
+  },
+  "a2b1-020:020_d_dialog": {
+    "src": "/audio/a2b1-020/020_d_dialog.mp3",
+    "seconds": 68.7,
+    "hash": "38b76f57437bdec91db7f2ead17fee4713021ce3"
+  },
   "a2b1-020:020_p_clips": {
     "src": "/audio/a2b1-020/020_p_clips.mp3",
     "seconds": 90.7,
