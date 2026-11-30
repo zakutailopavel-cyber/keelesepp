@@ -1581,8 +1581,8 @@
   },
   "a2b1-012:012_d_msg": {
     "src": "/audio/a2b1-012/012_d_msg.mp3",
-    "seconds": 66.4,
-    "hash": "314fe87acd00a12f8a8c33086027c39dc5c7a2f7"
+    "seconds": 66.1,
+    "hash": "57f014c16b28d8a6f9ec5db52c92ea301ff007f0"
   },
   "a2b1-012:012_d_plan": {
     "src": "/audio/a2b1-012/012_d_plan.mp3",
@@ -1592,7 +1592,7 @@
   "a2b1-013:013_d_voices": {
     "src": "/audio/a2b1-013/013_d_voices.mp3",
     "seconds": 75,
-    "hash": "938e56555aef691b0deba5ae657b7f12fa02ff28"
+    "hash": "b74c9283bcf945082b996c2d055304b87788996f"
   },
   "a2b1-013:013_d_walk": {
     "src": "/audio/a2b1-013/013_d_walk.mp3",
@@ -1609,6 +1609,11 @@
     "seconds": 93,
     "hash": "b10cde50cc51dc7eb5c1414d07bd003d8faac206"
   },
+  "a2b1-015:015_d_clips": {
+    "src": "/audio/a2b1-015/015_d_clips.mp3",
+    "seconds": 32.3,
+    "hash": "14f79daa7411639b3339c472a63fe73397076852"
+  },
   "a2b1-015:015_p_l1": {
     "src": "/audio/a2b1-015/015_p_l1.mp3",
     "seconds": 62.7,
@@ -1621,8 +1626,8 @@
   },
   "a2b1-015:015_p_l3": {
     "src": "/audio/a2b1-015/015_p_l3.mp3",
-    "seconds": 43.5,
-    "hash": "e6763e5c9bc5a64a27c5ba2a7380b72a4117f7c6"
+    "seconds": 51.4,
+    "hash": "e0fd3d9ac4afa97b11b665e22378cd2d7e8eace2"
   },
   "a2b1-015:015_p_l4": {
     "src": "/audio/a2b1-015/015_p_l4.mp3",
