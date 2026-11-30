@@ -45,6 +45,30 @@
 // B1 grammar here (METHODOLOGY_STANDARD §7, grammarPlan.js): shop questions with the essive -na and percentages (051);
 // comparison consolidated — elative comparison, võrra, mitte nii … kui (052); participles as attributes -tud / -v
 // (053, used again in 054) next to the teie-imperative -ge / -ke (054).
+// Methodology v6 retrofit (docs/METHODOLOGY_V6.md, 2026-11-30; strictModulesV6.json), on the model of modules 5–10 (the
+// lesson notes above describe the v5 shape; what changed): the exit is a short performance of the lesson's skill
+// (051_t_say, 052_t_say, 054_t_say 30 s; 053_t_line one corrected line of the complaint; the old 05X_t_exit hidden
+// V6_CUT); the rule boxes bold only the endings and forms the form tasks make the learner produce, one L1 line each
+// (051: the form task 051_p_forms is back on the sheet, its last item now asks for odavam; 052_p_more rewritten — the
+// hints are help, not the answer: -st, võrra, palju / veidi, kaks korda, mõlemad, kumbki; 054: the bold forms are the
+// ones 054_p_polite produces); main tasks roleplay (051) / debate (052) / message with peer reply (053, `peerReply`) /
+// phone (054), each with Abikaart + Lisaväljakutse; a pronunciation corner each lesson (051 stress incl. garanTII, 052
+// shadowing, 053 õ ä ö ü, 054 välted sada – saada – saada!); review words in every vocabulary box (051 tasuta/kahjuks/
+// klient, 052 odav/ruum/soovitama, 053 muretsema/kahjuks/sõnum, 054 kahjuks/arve/tähtaeg), the input or card uses them;
+// Harjuta in every home task; self-check 3 criteria 0–1–2 + own sentence; media log 052_t_homework (Hinnavaatlus.ee, the
+// real page of 052_t_rec); station rhythm of 053 6/19/15/25; instruction + purpose ≤ 25 words. 051: the shop text is
+// now the module's topic opener 051_d_shop (200 words, ≤ 8 numbers, 3 „Mõtle kaasa” questions, one about the home
+// country; 7 oral questions in its teacher note), the R3b corner 051_p_bank follows it in station 2 (one closed task a
+// station: the form task 051_p_forms is in station 3), the pair questions 051_d_ask read the offers as a price list
+// (R08); the guess table 051_d_guess is off the sheet (V6_PAGE), the pronunciation corner is on the Harjuta sheet.
+// Control 055 follows
+// docs/B1_ASSESSMENT_SPINE.md row 055 (W1 variant, all parts Harno B1 form): R 10 (R3b a letter ≈ 200 words, 10 gaps,
+// bank of 12, 4 review gaps from modules 9–10), L 8 (L4: the interview 055_p_l4 revived — recording and script unchanged,
+// 8 new true / false statements, the last one an attitude; spine asks L3b, but without this L4 the course falls to 9 L4
+// practices and 5 in exam lessons, final shape V6-total-L4 / V6-exam-L4, owner's decision #1430), W 8 (W1b a note to an
+// e-shop 40–60 words), S 20 (S1a two questions: the parallel of 051's cold task + one from module 10; S2 a call to an
+// e-shop with a hidden card), one scoring table for W + S, result 4 × 25, one self-check. No course characters on the
+// sheets. #1412 fixes kept.
 import { B, hide, tag, teach, why, withShapes } from '../blocks.js';
 import { exitCheck, homeTask, purpose, station } from '../stationBlocks.js';
 
@@ -59,9 +83,6 @@ const grammar = (text) => ({
   practice: { label: '2 Harjuta', slot: 2, subtitle: text },
   transfer: { label: '3 Kasuta', slot: 3, subtitle: text },
 });
-// the home task card at the end of every lesson
-const homework = (id, items) => B.phrasebank(id, [['Kodutöö', items]]);
-const WORDS_HOME = 'Tunni sõnad: Harjuta → Sõnad (moodul 11). Korda neid seal iga päev paar minutit.';
 const NO_RECORDING = 'Kui salvestada ei saa, räägi see järgmise tunni alguses õpetajale.';
 // one line for every block taken off the sheets by the v5 rewrite
 const V5_CUT = 'v5 (2026-11-25): lehelt maha — tunni eelarve, üks sisend, tegelased, eksamirubriik ainult kontrollis';
@@ -78,6 +99,38 @@ const rows = (block, n) => ({ ...block, data: { ...block.data, lines: n } });
 const ownText = (block) => ({ ...block, data: { ...block.data, source: 'KeeleSepa õppetekst' } });
 // the thresholds, named one way everywhere (§2.9)
 const THRESHOLDS = 'Harno: eksam on sooritatud alates 60 %-st ja ükski osa ei tohi olla 0 punkti. KeeleSepp: eksamiks valmis alates 70 %-st, meie sertifikaat alates 80 %-st (sisemine lävi).';
+// ---- methodology v6 (docs/METHODOLOGY_V6.md, 2026-11-30 retrofit; strictModulesV6.json) — the helpers of modules 5–10
+const V6_CUT = 'v6 (2026-11-30): lehelt maha — väljumine on nüüd tunni oskuse sooritus, vormiküsimused on Harjutas';
+const V6_PAGE = 'v6 (2026-11-30): lehe eelarve — vormiülesanne ja hääldusnurk tulid asemele (≤ 5 / 4 / 5 plokki)';
+const V6_CONTROL = 'v6 + B1_ASSESSMENT_SPINE (2026-11-30): kontroll 11 on neli osa (R3b, L3b, W1b, S1a + S2), W1 variant, Harno B1 vormis';
+const HARJUTA_HOME = 'Harjuta → moodul 11: tunni sõnad ja vormid (10 min). Kirjuta oma parandatud lause „Minu vigade” alla.';
+const homeCard = (id, items) => homeTask(B.phrasebank(id, [['Kodutöö', items]]));
+// the main task's support card (Abikaart: 2–3 sentence starters) and stretch line (Lisaväljakutse), printed on the card
+const aid = (block, support, stretch, taskType) => ({ ...block, data: { ...block.data, support, stretch, taskType } });
+const aidLines = (support, stretch) => `Abikaart: ${support.join(' · ')} · Lisaväljakutse: ${stretch}`;
+const pron = (block, focus) => ({ ...block, data: { ...block.data, pronunciation: focus } });
+// ≥ 3 old words (3–15 lessons back) that the lesson's input or card uses again
+const review = (block, words) => ({ ...block, data: { ...block.data, review: words } });
+const selfCheck = (id, criteria, stamp) => {
+  const b = B.selfcheck(id, [...criteria.map((c) => `${c} (0 – 1 – 2)`), 'Minu lause tõendiks: …'], stamp, 'Ma oskan …');
+  return purpose({ ...b, data: { ...b.data, instruction: 'Hinda iga punkti: 0, 1 või 2. Kirjuta üks oma lause.', criteria, evidence: true } }, 'Näed, mida juba oskad ja mida harjutada.');
+};
+const networkLog = (block, source) => ({ ...block, data: { ...block.data, mediaLog: true, realAddressee: source } });
+const peer = (block) => ({ ...block, data: { ...block.data, peerReply: true } });
+const keep = (block) => ({ ...block, data: { ...block.data, keepPlace: true } });
+// the block starts a new printed page (the lesson's last page then holds the exit check, the home task and „Ma oskan”)
+const newPage = (block) => ({ ...block, pageBreakBefore: true });
+// rubric level descriptors on the control sheet (B1_ASSESSMENT_SPINE §4.1 W1b, §4.4 speaking; short Estonian lines)
+const W1B_LEVELS = [
+  { name: 'Sisu', max: 4, hint: '4: kõik neli punkti, igaüks lausega (e-pood teab, mida teha) · 3: üks punkt lühike või ebaselge · 2: üks punkt puudu · 1: kaks punkti puudu · 0: ülesanne tegemata' },
+  { name: 'Keel ja vorm', max: 4, hint: '4: teie-vorm, viisakas algus ja lõpp, laused seotud, vead harva, 40–60 sõna · 3: mõni viga, ei sega · 2: vigu palju, aga mõte on selge, või pikkus ± 20 % väljas, või sina ja teie segamini · 1: paljudest lausetest on raske aru saada · 0: arusaamatu' },
+];
+const SPEAKING_B1 = [
+  { name: 'Ülesanne ja suhtlus', max: 5, hint: 'arendab vastust (põhjus, näide); kõnes küsib ja ütleb kõik kaardi punktid, reageerib ootamatule infole, alustab ja lõpetab viisakalt, kordab kokkuleppe' },
+  { name: 'Sujuvus ja sidusus', max: 5, hint: 'räägib edasi ka pausidega, seob mõtted (ja, aga, sest, kui, siis, seepärast)' },
+  { name: 'Sõnavara', max: 5, hint: 'hind, soodustus, tellimus, pakk, tšekk, garantii, tagastama; ütleb teisiti, kui sõna puudub' },
+  { name: 'Grammatika ja hääldus', max: 5, hint: 'protsent + osastav (20 protsenti soodustust), -na (sinisena), võrdlus (-st odavam, … võrra), kesksõna (tellitud pakk), teie-käsk (saatke); vead ei sega mõistmist' },
+];
 
 export const LESSONS = withShapes({
   // ---------------------------------------------------------------- 051 infogap: in a shop (-na, percentages)
@@ -90,14 +143,14 @@ export const LESSONS = withShapes({
     teacherPage: {
       goal: 'Ученик понимает рекламу магазина и сам покупает подарок в пределах бюджета: спрашивает цену, скидку, цвет и размер (Kas seda on ka sinisena? suuruses M, 30 % odavam, poole hinnaga).',
       core: [1, 2, 4], alt: 3,
-      short: 'Пункт 1 (холодный старт, 90–120 секунд) → текст «Kodupoe nädala pakkumised» и 8 вопросов → пункт 4: покупка подарка на 60 евро по картинке «Hinnasildid», учитель-продавец со скрытой информацией. Пункт 3 — дома в «Harjuta».',
+      short: 'Пункт 1 (холодный старт, 90–120 секунд) → тематическая страница «Kodupoe nädala pakkumised», устные вопросы и письмо с банком слов (R3b) → пункт 4: покупка подарка на 60 евро по картинке «Hinnasildid», учитель-продавец со скрытой информацией. Пункт 3 — дома в «Harjuta».',
       hook: 'Пункт 1 — ХОЛОДНАЯ задача модуля 11: ученик 90–120 секунд без помощи рассказывает об одной покупке: что и где купил, сколько стоило, была ли скидка, как платил, доволен ли. Не помогайте и не исправляйте; запишите три заметки (сколько предложений, связки ja / aga / sest / kui, формы: hinnaga, protsenti, -na). Контроль (урок 55) начнётся параллельной задачей — сравните.',
       plan: [
         '0–8: пункт 1 — холодный старт «Üks ost» 90–120 с без помощи; три заметки учителя',
-        '8–25: пункт 2 — слова (2 мин), догадка до чтения (4 вопроса), текст «Kodupoe nädala pakkumised», 8 вопросов, в паре: «Mis on poole hinnaga? Kui palju maksab jope?»',
-        '25–40: пункт 3 — заметить → правило (Kas seda on ka + -na: sinisena, mustana; suuruses M; 30 % odavam, poole hinnaga, 40 euro asemel; kokku teeb) → 8 форм → Eksaminurk R3b (письмо подруге, банк слов) → 8–10 своих предложений',
+        '8–25: пункт 2 — слова (2 мин), тематическая страница «Kodupoe nädala pakkumised» (текст, 7 устных вопросов из заметки учителя, «Mõtle kaasa» в паре), Eksaminurk R3b (письмо подруге, банк слов, ~8 мин)',
+        '25–40: пункт 3 — заметить → правило (-na: sinisena; suuruses M; 30 % odavam, protsenti soodustust, poole hinnaga; -ga, ilma … -ta) → 8 форм (ученик сам пишет форму, в скобках только слово) → 8–10 своих предложений → уголок произношения (ударение, 5 мин)',
         '40–65: пункт 4 — покупка подарка на 60 евро по картинке «Hinnasildid»; учитель-продавец со скрытой информацией (зелёного шарфа нет, цена наушников до 18 часов, для клиентской карты нужен телефон); вторая попытка без фраз — ученик покупает что-то для себя',
-        '65–72: проверка на выходе (3 пункта), «Ma oskan …», домашнее задание',
+        '65–72: выход (v6): ученик за 30 секунд без карточки говорит одну покупку — что, какого цвета или размера, скидка и сумма; самопроверка по трём критериям, домашнее задание',
         'Kui aega jääb (10 мин, только в плане учителя): ученик рассказывает, как и где дешевле всего покупать у него на родине и что в Эстонии иначе',
         '72–90: запас',
       ],
@@ -117,17 +170,53 @@ export const LESSONS = withShapes({
     discover: [
       station(teach(tag(purpose(half(B.speaking('051_d_best', 'Külm start: üks ost', 'Räägi 90–120 sekundit ilma abita ja ilma märkmeteta. Vead on lubatud.', [
         'Räägi ühest asjast, mille sa hiljuti ostsid: mida ja kust sa ostsid, kui palju see maksis, kas sellel oli soodustust, kuidas sa maksid ja kas oled ostuga rahul?',
-      ], [90, 120])), 'Nii räägid sa ostust mooduli alguses. Kontrollis (tund 55) on sarnane ülesanne: siis näed, kui palju rohkem sa oskad.'), { task: 'S02', level: 4, fluency: true }),
+      ], [90, 120])), 'Kontrollis (tund 55) räägid jälle ühest ostust ja võrdled.'), { task: 'S02', level: 4, fluency: true }),
       'Külm ülesanne (mooduli 11 algus, ilma toeta). Ära aita, ära paranda, ära küsi lisaküsimusi. Märgi õpilase kaardile kolm asja: 1) mitu lauset ta ütles; 2) kas laused on seotud (ja, aga, sest, kui); 3) vormid: hind ja protsent (20 protsenti soodustust, poole hinnaga), värv või suurus (-na, suuruses). Hoia märkmed alles: tunnis 55 on paralleelne uus ülesanne ja te võrdlete.'), 1, 8),
-      station(tag(half(B.vocab('051_d_vocab', 'Tunni sõnad.', ['hind — цена', 'soodustus — скидка', 'pakkumine — предложение', 'eelarve — бюджет', 'suurus — размер', 'garantii — гарантия', 'tšekk — чек', 'maksma — платить', 'tagastama — возвращать', 'kokku — итого'], '2')), { topic: ['soodustus', 'tšekk', 'tagastama'] }), 2, 17),
-      teach(tag(purpose(B.table('051_d_guess', 'Enne lugemist: arva ära.', 'Kirjuta kõigepealt oma arvamus. Pärast lugemist kirjuta, mida ütleb tekst.', 'Küsimus, Minu arvamus, Tekstis', [
+      station(review(tag(half(B.vocab('051_d_vocab', 'Tunni sõnad.', ['hind — цена', 'soodustus — скидка', 'pakkumine — предложение', 'eelarve — бюджет', 'suurus — размер', 'garantii — гарантия', 'tšekk — чек', 'maksma — платить', 'tagastama — возвращать', 'kokku — итого'], '2')), { topic: ['soodustus', 'tšekk', 'tagastama'] }), ['tasuta', 'kahjuks', 'klient']), 2, 17),
+      hide(teach(tag(purpose(B.table('051_d_guess', 'Enne lugemist: arva ära.', 'Kirjuta kõigepealt oma arvamus. Pärast lugemist kirjuta, mida ütleb tekst.', 'Küsimus, Minu arvamus, Tekstis', [
         'Mis on sel nädalal poole hinnaga? |  | ',
         'Kui palju soodustust annab kliendikaart? |  | ',
         'Kui kaua võib kauba tagastada? |  | ',
         'Kuidas saab maksta? |  | ',
       ], 'g_read'), 'Arvad enne lugemist, siis loed ja kontrollid: nii märkad hinnad ja tingimused kiiremini.'), { task: 'R13' }),
-      'Õpilane täidab veeru „Minu arvamus” 1–2 minutiga enne lugemist (üks-kaks sõna), pärast lugemist veeru „Tekstis”. Küsi: „Mis sind üllatas?” Üks-ühele: arvake mõlemad, siis võrrelge.'),
-      tag(purpose(why(ownText(B.reading('051_d_ad', 'Kodupoe pakkumised.', 'Loe teksti. Vasta igale küsimusele 1–4 sõnaga.', 'Kodupoe nädala pakkumised', [
+      'Õpilane täidab veeru „Minu arvamus” 1–2 minutiga enne lugemist (üks-kaks sõna), pärast lugemist veeru „Tekstis”. Küsi: „Mis sind üllatas?” Üks-ühele: arvake mõlemad, siis võrrelge.'), V6_PAGE),
+      teach(tag(B.topicOpener('051_d_shop', 'Kodupoe nädala pakkumised', [
+        'Sel nädalal on Kodupoes suur sooduskampaania. Pakkumised kehtivad esmaspäevast pühapäevani või seni, kuni kaupa jätkub. Tule varakult, sest head asjad lõpevad kiiresti!',
+        'Talvejope maksab tavaliselt üheksakümmend eurot, aga sel nädalal on see 30 % odavam. Jopet on mustana, sinisena ja rohelisena, suurustes S kuni XL. Rohelist jopet on kahjuks alles ainult suuruses M. Jope on soe ja kerge ning sobib nii linna kui ka matkale.',
+        'Kõrvaklapid on poole hinnaga: neljakümne euro asemel maksavad need ainult kakskümmend eurot. Neid saab enne ostu poes proovida ja neil on terve aasta garantiid. Kohvimasinal soodustust ei ole, aga iga ostja saab kingituseks paki kohvi.',
+        'Kliendikaardiga saab igalt ostult veel viis protsenti soodustust. Kliendikaardi saab kassast tasuta, vaja on ainult telefoninumbrit. Iga klient saab kaardiga ka sünnipäeva kuul väikese kingituse. Kaardi omanikud saavad e-kirjaga teada kõigist pakkumistest enne teisi.',
+        'Maksta saab kaardiga, telefoniga või sularahas. Kui ostu summa on suur, võib maksta ka mitmes osas. Hoidke tšekk alles: ilma tšekita ei saa kaupa tagastada ega vahetada. Kasutamata kauba võib tagastada kuu aja jooksul.',
+        'Kingituse pakime tasuta. Kui te ei leia sobivat suurust, küsige müüjalt: vahel on kaupa ka laos. Ja pidage meeles: hea pakkumine on see, mida sul tõesti vaja on, mitte see, mis on lihtsalt odav.',
+      ], 'KeeleSepa õppetekst', [
+        'Mis sind üllatas?',
+        'Kuidas sa ise maksad?',
+        'Kas kodumaal kaubeldakse poes?',
+      ]), { task: 'R15' }),
+      'Teema avaleht = tunni ainus sisend (≈ 200 sõna). Õpilane loeb vaikselt (4 min), siis küsi suuliselt, vastus 1–4 sõnaga: 1) Mitu protsenti odavam on talvejope? (30 %) 2) Mis värvi jopet on alles ainult suuruses M? (rohelist) 3) Mis on poole hinnaga? (kõrvaklapid) 4) Mida saab kohvimasina ostja? (paki kohvi) 5) Mida on vaja kliendikaardiks? (telefoninumbrit) 6) Miks hoida tšekk alles? (ilma selleta ei saa tagastada) 7) Mida tahab tekst lõpuks öelda? (osta seda, mida tõesti vaja on). Siis „Mõtle kaasa” küsimused paaris. Üks-ühele: õpilane küsib sinult kaks küsimust teksti järgi.'),
+      teach(tag(purpose(why(ownText(B.bankText('051_p_bank', 'Eksaminurk: kiri sõbrale (Harno B1 lugemine 3)', 'Loe kirja. Kirjuta igasse lünka sobiv sõna; kaks sõna jääb üle.', 'Tere, Kati!', [
+        'Käisin eile Kodupoes, sest seal oli suur [[soodusmüük]]. Talvejope oli 30 protsenti [[odavam]] ja ma maksin ainult 63 eurot. Tahtsin rohelist, aga seda oli alles ainult [[suuruses]] M. Lõpuks võtsin jope [[sinisena]].',
+        '',
+        'Müüja ütles, et [[kliendikaardiga]] saan veel viis protsenti soodustust. Kaart oli tasuta! Maksin [[kaardiga]] ja hoidsin [[tšeki]] alles, sest ilma selleta ei saa jopet [[tagastada]].',
+        '',
+        'Kas tuled laupäeval kaasa? Kõrvaklapid on poole hinnaga! Mari',
+      ], ['kallim', 'suurusega'], 'g_read')), [
+        'Mis oli poes? → soodusmüük.',
+        'Võrdlus: 30 protsenti odavam.',
+        'suurus → suuruses M.',
+        'Variant: -na → sinisena.',
+        'Millega soodustust? → kliendikaardiga.',
+        'Kuidas maksin? → kaardiga.',
+        'Mida alles hoida? → tšeki.',
+        'ei saa + da-vorm → tagastada.',
+      ]), 'Neid sõnu on sul poes vaja.'), { task: 'R04', harno: 'R3' }),
+      'Eksaminurk (Harno B1 lugemine 3b, sõnapangaga lünktekst, ~8 min). Strateegia: 1) loe kõigepealt kogu kiri; 2) iga lünga juures küsi: kas siia sobib tegusõna, nimisõna või omadussõna, mis vormis?; 3) kontrolli, et üle jäänud kaks sõna on tõesti valed (kallim, suurusega). Üks-ühele: esimese lünga lahendab õpetaja valjusti mõeldes, ülejäänud õpilane ise.'),
+      teach(tag(purpose(B.speaking('051_d_ask', 'Mis on soodsam? Küsi paariliselt.', 'Küsi paariliselt teksti järgi. B vastab terve lausega. Siis vahetage.', [
+        'Kui palju maksab talvejope sel nädalal? Arvutage koos.',
+        'Mis on poole hinnaga ja millel soodustust ei ole?',
+        'Kas sina ostad sel nädalal Kodupoest midagi? Mida ja miks?',
+      ], [70, 100], '', 'g_read'), 'Ütled teksti järgi, mis on odavam ja kuidas maksta.'), { task: 'R08' }),
+      'Üks-ühele: sina küsid kaks küsimust, siis küsib õpilane sinult kaks. Teisel ringil ütled sa ühe vea („Jope on sel nädalal poole hinnaga”) ja õpilane parandab sind teksti järgi.'),
+      hide(tag(purpose(why(ownText(B.reading('051_d_ad', 'Kodupoe pakkumised.', 'Loe teksti. Vasta igale küsimusele 1–5 sõnaga.', 'Kodupoe nädala pakkumised', [
         'Sel nädalal on Kodupoes suur sooduskampaania. Pakkumised kehtivad esmaspäevast pühapäevani või seni, kuni kaupa jätkub.',
         '',
         'Talvejope maksab tavaliselt 90 eurot, aga sel nädalal on see 30 % odavam. Jopet on mustana, sinisena ja rohelisena, suurustes S kuni XL. Rohelist jopet on kahjuks alles ainult suuruses M. Jope on soe ja kerge ning sobib nii linna kui ka matkale.',
@@ -159,13 +248,7 @@ export const LESSONS = withShapes({
         'Kuues lõik: „Kui ostu summa on üle 100 euro, võib maksta ka kolmes osas.”',
         'Kuues lõik: „ilma tšekita ei saa kaupa tagastada ega vahetada”.',
         'Kuues lõik: „Kasutamata kauba võib tagastada 30 päeva jooksul.”',
-      ]), 'Enne kui sa ise poes ostad, loed, mis on soodushinnaga ja mis tingimustel.'), { task: 'R07' }),
-      teach(tag(purpose(B.speaking('051_d_ask', 'Mis on soodsam? Küsi paariliselt.', 'Küsi paariliselt teksti järgi. B vastab terve lausega. Siis vahetage.', [
-        'Kui palju maksab talvejope sel nädalal? Arvutage koos.',
-        'Mis on poole hinnaga ja millel soodustust ei ole?',
-        'Kas sina ostad sel nädalal Kodupoest midagi? Mida ja miks?',
-      ], [70, 100], '', 'g_read'), 'Ütled teksti järgi, mis on odavam, mis värvi ja suuruses kaupa on ja kuidas maksta.'), { task: 'S09', fluency: true }),
-      'Üks-ühele: sina küsid kaks küsimust, siis küsib õpilane sinult kaks. Teisel ringil ütled sa ühe vea („Jope on sel nädalal poole hinnaga”) ja õpilane parandab sind teksti järgi.'),
+      ]), 'Enne kui sa ise poes ostad, loed, mis on soodushinnaga ja mis tingimustel.'), { task: 'R07' }), 'v6 (2026-11-30): tekst on nüüd mooduli teema avaleht 051_d_shop (av-opener), küsimused 051_d_read'),
       hide(B.review('051_d_review', [['Mida tasub sõbral Pärnus vihma korral teha ja mida ta ei tohi randa minnes unustada?', 'a2b1-049'], ['Mis oli juhtunud, kui raadioloo kuulaja sadamasse jõudis?', 'a2b1-048'], 'Mida sa viimati ostsid, mis maksis üle 50 euro?']), V5_DRILL),
       hide(B.topicOpener('051_d_open', 'Teema avaleht: raha ja ostlemine Eestis', [
         'Eesti raha on euro. Euro tuli Eestisse 1. jaanuaril 2011 ja asendas Eesti krooni: üks euro oli 15,6466 krooni.',
@@ -207,12 +290,13 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(B.notice('051_d_notice', 'Märka: poes küsin ja arvutan', [
-        'Tekstist: jope on **30 % odavam** · kõrvaklapid on **poole hinnaga** · **40 euro asemel** 20 eurot · jopet on **mustana, sinisena** · **suuruses** M',
-        '**Kas seda on ka** + **-na**: sinine → **sinisena** · must → **mustana** · **suuruses** 38 / M',
-        '**Protsent**: 90 € **−30 %** = 63 € · **20 protsenti soodustust** (arv + osastav) · **poole hinnaga** = 50 % odavam',
-        '**Kui palju** see maksab? · Kokku **teeb** 83 eurot. · **Ma võtan** selle. · **Ma maksan** kaardiga / sularahas.',
+        'Tekstist: jope on 30 % odavam · kõrvaklapid on poole hinnaga · 40 euro asemel 20 eurot · jopet on mustana, sinisena · suuruses M',
+        'Kas seda on ka …? → **-na**: sinine → sinisena · must → mustana · suurus → **suuruses** 38 / M',
+        'Hind: 90 € − 30 % = 63 € · jope on 30 % **odavam** · arv + osastav: 20 **protsenti soodustust** · **poole hinnaga** = 50 % odavam',
+        'Millega? → **-ga**: kaardiga, telefoniga · ilma + **-ta**: ilma tšekita · Kui palju see maksab? Kokku teeb 83 eurot. Ma võtan selle.',
+        'Vene keeles: синего цвета → sinisena, в размере M → suuruses M, на 30 % дешевле → 30 % odavam, за полцены → poole hinnaga.',
       ], 'full'), 3, 15),
-      hide(tag(purpose(why(B.gaps('051_p_forms', 'Poes: õige vorm.', 'Kirjuta sulgudes olev sõna õiges vormis.', [
+      tag(purpose(why(B.gaps('051_p_forms', 'Poes: õige vorm.', 'Kirjuta sulgudes olev sõna õiges vormis. Mõtle: mis värvi, kui palju, millega?', [
         'Kas seda jopet on ka [mustana] (must)?',
         'Kas need saapad on olemas ka [suuruses] 39 (suurus)?',
         'Sel nädalal on kõik kõrvaklapid poole [hinnaga] (hind).',
@@ -220,7 +304,7 @@ export const LESSONS = withShapes({
         'Kas teil on seda kleiti ka [punasena] (punane)?',
         'Ma tahaksin maksta [kaardiga] (kaart).',
         'Kahjuks ei saa ilma [tšekita] kaupa tagastada (tšekk).',
-        'Jope on sel nädalal kolmkümmend [protsenti] odavam (protsent).',
+        'Talvejope on sel nädalal kolmkümmend protsenti [odavam] (odav).',
       ], '', 'full', 'g_notice'), [
         'Variant: Kas seda on ka … → -na: mustana.',
         'suurus → kus? → suuruses.',
@@ -229,26 +313,15 @@ export const LESSONS = withShapes({
         'Variant: -na: punasena.',
         'Millega? → -ga: kaardiga.',
         'ilma + -ta: tšekita.',
-        'arv + osastav: kolmkümmend protsenti.',
-      ]), 'Kaheksa lauset näitavad, kas poe küsimused on käes.'), { task: 'G08' }), V5_DRILL),
-      teach(tag(purpose(why(ownText(B.bankText('051_p_bank', 'Eksaminurk: kiri sõbrale (Harno B1 lugemine 3)', 'Loe kirja. Kirjuta igasse lünka sobiv sõna; kaks sõna jääb üle.', 'Tere, Kati!', [
-        'Käisin eile Kodupoes, sest seal oli suur [[soodusmüük]]. Talvejope oli 30 protsenti [[odavam]] ja ma maksin ainult 63 eurot. Tahtsin rohelist, aga seda oli alles ainult [[suuruses]] M. Lõpuks võtsin jope [[sinisena]].',
-        '',
-        'Müüja ütles, et [[kliendikaardiga]] saan veel viis protsenti soodustust. Kaart oli tasuta! Maksin [[kaardiga]] ja hoidsin [[tšeki]] alles, sest ilma selleta ei saa jopet [[tagastada]].',
-        '',
-        'Kas tuled laupäeval kaasa? Kõrvaklapid on poole hinnaga! Mari',
-      ], ['kallim', 'suurusega'], 'g_notice')), [
-        'Mis oli poes? → soodusmüük.',
-        'Võrdlus: 30 protsenti odavam.',
-        'suurus → suuruses M.',
-        'Variant: -na → sinisena.',
-        'Millega soodustust? → kliendikaardiga.',
-        'Kuidas maksin? → kaardiga.',
-        'Mida alles hoida? → tšeki.',
-        'ei saa + da-vorm → tagastada.',
-      ]), 'Neid sõnu on sul poes vaja.'), { task: 'R04', harno: 'R3' }),
-      'Eksaminurk (Harno B1 lugemine 3b, sõnapangaga lünktekst, ~8 min). Strateegia: 1) loe kõigepealt kogu kiri; 2) iga lünga juures küsi: kas siia sobib tegusõna, nimisõna või omadussõna, mis vormis?; 3) kontrolli, et üle jäänud kaks sõna on tõesti valed (kallim, suurusega). Üks-ühele: esimese lünga lahendab õpetaja valjusti mõeldes, ülejäänud õpilane ise.'),
+        'Võrdlus: odav → odavam.',
+      ]), 'Kaheksa lauset näitavad, kas poe vormid on käes.'), { task: 'G08' }),
       tag(purpose(rows(B.writing('051_d_write', 'Kirjuta terved laused.', 'Kirjuta 8–10 lauset: mida tahad poest osta, mis see soodushinnaga maksab, mis värvi või suuruses ja kuidas maksad.', [8, 10]), 3), 'Neid lauseid kasutad hiljem poes ostes.'), { task: 'W02' }),
+      teach(pron(B.tip('051_d_pron', 'Hääldusnurk: rõhk (5 min)', [
+        'Eesti sõnas on rõhk esimesel silbil: SOOdustus · PAKkumine · EELarve · TAgastama · KOKku.',
+        'Võõrsõnas on pikk viimane silp rõhuline: garanTII · büROO · šokoLAAD.',
+        'Loe kaks korda: „Kõrvaklapid on poole hinnaga ja neil on üks aasta garantiid. Kas seda jopet on ka sinisena?”',
+      ], 'full'), 'rõhk'),
+      'Hääldusnurk (≈ 5 min), rõhk. Vene keele kõneleja paneb rõhu sageli teisele silbile (soodUStus, eelARve). 1) Ütle iga sõna kaks korda, õpilane kordab ja koputab rõhulise silbi ajal lauale. 2) garantii, büroo, šokolaad: pikk viimane silp on rõhuline. 3) Loe lauseid koos, siis õpilane üksi; küsimus „Kas seda on ka sinisena?” tõuseb lõpus.'),
       hide(tag(B.examListen('051_p_mall', 'Teadaanded kaubanduskeskuses.', 'Ülemiste keskuses kõlab kümme lühikest teadet. Kuula ja vali iga teate kohta õige vastus.', 'choice', [
         'Esimene teade. Head kliendid! Täna kella kuueni on kõik kõrvaklapid poes Nutikas kolmkümmend protsenti odavamad.',
         'Teine teade. Spordipood Värav ootab teid teisel korrusel. Laste jalgpallisaapad on nädala lõpuni soodushinnaga.',
@@ -282,23 +355,28 @@ export const LESSONS = withShapes({
       hide(B.wordorder('051_p_order', 'Viisakas küsimus müüjale.', 'Sofia küsib müüjalt viisakalt. Pane sõnad õigesse järjekorda ja kirjuta küsimus või palve.', ['Kas teil on seda telefoni ka rohelisena?', 'Palun pakkige need kõrvaklapid mulle kingiks.', 'Ma maksan täna sularahas, mitte kaardiga.', 'Kas seda telefoni saab hiljem tagasi tuua?', 'Ma võtan selle rohelise telefoni, palun.', 'Kas kahe toote ostjale on ka soodustust?', 'Kui palju see kõik kokku maksab?', 'Kas teil on neid saapaid suuremas suuruses?', 'Kas ma võin seda telefoni enne ostmist proovida?', 'Palun pange tšekk kotti kaasa.'], 'full'), V5_DRILL),
     ],
     transfer: [
-      station(teach(tag(purpose(B.rolecards('051_p_gap', 'Poes: kingitus 60 euro eest', 'A on klient, B on müüja. Vaata hinnasilte üleval. Klient ostab sõbrale kingituse ja tal on 60 eurot.',
-        'Olukord: sinu sõbral on homme sünnipäev ja sul on kingituse jaoks 60 eurot.\nEesmärk: küsi müüjalt hinda, soodustust, värvi või suurust ja garantiid; vali kingitus, mis mahub eelarvesse, ütle, kui palju see kokku teeb, ja maksa.\nSiis uus olukord: ostad midagi endale ja räägid ilma fraasideta.',
+      station(teach(tag(purpose(aid(B.rolecards('051_p_gap', 'Poes: kingitus 60 euro eest', 'A on klient, B on müüja. Vaata hinnasilte üleval ja osta sõbrale kingitus.',
+        `Olukord: sõbral on homme sünnipäev, sul on kingituseks 60 eurot.\nEesmärk: küsi hinda, soodustust, värvi või suurust; vali kingitus eelarve piires, ütle summa ja maksa.\nSiis: osta midagi endale ilma fraasideta.\n${aidLines(['Kui palju see maksab? Kas sellele on soodustust?', 'Kas seda on ka …-na? Kas see on suuruses …?', 'Ma võtan selle. Kokku teeb … eurot.'], 'küsi kahe asja soodustust ja jäta alles vähemalt 5 eurot.')}`,
         'Müüja kaart on õpetajal: mida poes on ja mida ei ole. Vasta kliendile ja paku kliendikaarti.',
-        ['Kui palju see maksab?', 'Kas seda on ka …-na?', 'Kas sellele on soodustust?'], []), 'Pärast ostu tead, mida sa kingid ja kui palju see kokku maksis.'), { task: 'S05', main: true, level: 4 }),
-      'Infolünk nagu Harno B1 rääkimise 2. osas. Üks-ühele, õpetaja on müüja. Varjatud info: rohelist salli ei ole enam, alles on ainult hall; kõrvaklappide soodushind kehtib ainult täna kella 18-ni (praegu on kell 17.40); kliendikaardi saab kassast tasuta, aga selleks on vaja telefoninumbrit; kingipakk on raamatu juures tasuta, teiste asjade juures 2 eurot. Takistused (ükshaaval, oota õpilase reaktsiooni): 1) „Rohelist salli kahjuks enam ei ole.” 2) „Kõrvaklappide hind kehtib veel ainult kakskümmend minutit.” 3) „Kas teil on kliendikaart?” 4) „Kingipakk maksab kaks eurot.” Õnnestunud, kui õpilane küsib hinda, soodustust ja värvi või suurust (Kas seda on ka hallina?), arvutab kokku eelarve piires (nt kõrvaklapid 20 € + raamat 25,20 € + kruus 15 € = 60,20 €, kliendikaardiga −5 % ≈ 57,19 €) ja kordab ostu üle. Teine katse ilma fraasideta (lehel „uus olukord”): õpilane ostab midagi endale. Varjatud info: tema suurust ei ole poes, aga laos on; see tuuakse homseks. Õnnestunud, kui õpilane küsib üle, millal ja kuhu kaup tuuakse ja kas siis saab maksta.'), 4, 25, { final: 'negotiate' }),
-      tag(exitCheck(why(purpose(B.gaps('051_t_exit', 'Kontrolli end: kolm lauset.', 'Kirjuta sulgudes olev sõna õiges vormis.', [
+        [], []), ['Kui palju see maksab? Kas sellele on soodustust?', 'Kas seda on ka …-na? Kas see on suuruses …?', 'Ma võtan selle. Kokku teeb … eurot.'], 'küsi kahe asja soodustust ja jäta alles vähemalt 5 eurot.', 'roleplay'), 'Pärast ostu tead, mida kingid ja mis see kokku maksis.'), { task: 'S05', main: true, level: 4 }),
+      'Infolünk nagu Harno B1 rääkimise 2. osas. Üks-ühele, õpetaja on müüja. Varjatud info: rohelist salli ei ole enam, alles on ainult hall; kõrvaklappide soodushind kehtib ainult täna kella 18-ni (praegu on kell 17.40); kliendikaardi saab kassast tasuta, aga selleks on vaja telefoninumbrit; kingipakk on raamatu juures tasuta, teiste asjade juures 2 eurot. Takistused (ükshaaval, oota õpilase reaktsiooni): 1) „Rohelist salli kahjuks enam ei ole.” 2) „Kõrvaklappide hind kehtib veel ainult kakskümmend minutit.” 3) „Kas teil on kliendikaart?” 4) „Kingipakk maksab kaks eurot.” Õnnestunud, kui õpilane küsib hinda, soodustust ja värvi või suurust (Kas seda on ka hallina?), arvutab kokku eelarve piires (nt kõrvaklapid 20 € + raamat 25,20 € + kruus 15 € = 60,20 €, kliendikaardiga −5 % ≈ 57,19 €) ja kordab ostu üle. Teine katse ilma fraasideta (lehel „uus olukord”): õpilane ostab midagi endale. Varjatud info: tema suurust ei ole poes, aga laos on; see tuuakse homseks. Õnnestunud, kui õpilane küsib üle, millal ja kuhu kaup tuuakse ja kas siis saab maksta. Abikaart on kaardi lõpus: kata see alguses kinni, vaata ainult siis, kui õpilane jääb kinni (märgi, kas vaatas). Edukriteeriumid (samad mis enesekontrollis): 1) kingitus on ostetud ja mahub 60 euro sisse; 2) hind ja soodustus õiges vormis (20 protsenti soodustust, poole hinnaga, 30 % odavam); 3) värv või suurus õiges vormis (Kas seda on ka hallina? suuruses M) ja ost on üle korratud.'), 4, 25, { final: 'negotiate' }),
+      teach(exitCheck(tag(purpose(B.speaking('051_t_say', 'Väljumine: üks ost', 'Ütle 30 sekundiga: mida ostad, mis värvi või suuruses, mis on soodustus ja kui palju kokku.', [
+        'Mida sa ostaksid sel nädalal Kodupoest?',
+      ], [20, 40]), 'Õpetaja kuuleb, kas hind ja värv on õiges vormis.'), { task: 'S02', level: 3 })),
+      'Väljumine (v6, ≈ 3 min): 30 sekundit ilma kaardita. Õnnestunud, kui õpilane ütleb ühe -na-vormi (sinisena, hallina) või suuruses, ühe soodustuse (poole hinnaga, 20 protsenti soodustust, 30 % odavam) ja summa (kokku teeb …).'),
+      hide(tag(exitCheck(why(purpose(B.gaps('051_t_exit', 'Kontrolli end: kolm lauset.', 'Kirjuta sulgudes olev sõna õiges vormis.', [
         'Rohelist salli enam ei ole, aga kas seda on ka [hallina] (hall)?',
         'Kõrvaklapid on täna kella kuueni poole [hinnaga] (hind).',
         'Kliendikaardiga saad igalt ostult veel viis protsenti [soodustust] (soodustus).',
-      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas poe vormid on käes.'), ['Variant: -na → hallina.', 'poole + -ga: hinnaga.', 'arv + osastav: soodustust.'])), {}),
-      purpose(B.selfcheck('051_t_self', ['Ma küsin varianti: Kas seda on ka sinisena? Kas see on suuruses M?', 'Ma ütlen soodustust: 30 % odavam, poole hinnaga, 20 protsenti soodustust.', 'Ma saan aru poe pakkumistest.', 'Ma ostan poes eelarve piires ja ütlen, kui palju ost kokku teeb.'], 'Kingitus ostetud', 'Ma oskan …'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.'),
+      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas poe vormid on käes.'), ['Variant: -na → hallina.', 'poole + -ga: hinnaga.', 'arv + osastav: soodustust.'])), {}), V6_CUT),
+      teach(selfCheck('051_t_self', ['Kingitus on ostetud ja mahub 60 euro sisse.', 'Hind ja soodustus on õiges vormis: poole hinnaga, 20 protsenti soodustust.', 'Värv või suurus on õiges vormis: Kas seda on ka hallina? Ost on üle korratud.'], 'Kingitus ostetud'),
+      'Enesekontroll (v6): samad kolm kriteeriumi mis põhiülesandel, igaüks 0–1–2; õpilane kirjutab ühe oma lause ostust tõendiks.'),
       tag(homeTask(purpose(B.speaking('051_t_rec', 'Kodus: minu ost.', 'Salvesta 60–90 sekundit.', [
         'Mida sa tunnis ostsid ja miks?',
         'Kui palju see maksis ja kas sellel oli soodustust?',
         'Mida sa tahaksid järgmisena osta?',
       ], [60, 90]), 'Õpetaja ütleb, kas hind ja soodustus tulid õiges vormis.')), { task: 'S15', fluency: true }),
-      homework('051_t_homework', ['1. Kirjuta tunni ost puhtalt üles: mida, mis värvi või suuruses, kui palju kokku.', '2. Salvesta oma ost (ülesanne üleval).', '3. Kirjuta vihikusse viis värvi nii: sinine — sinisena, must — mustana.', '4. Vaata oma lähima poe pakkumisi ja kirjuta üles kaks: mis on mitu protsenti odavam.', `5. ${WORDS_HOME}`, NO_RECORDING]),
+      homeCard('051_t_homework', ['1. Kirjuta tunni ost puhtalt üles: mida, mis värvi või suuruses, kui palju kokku.', `2. Salvesta oma ost (ülesanne lehel). ${NO_RECORDING}`, '3. Vaata oma lähima poe pakkumisi ja kirjuta üles kaks: mis on mitu protsenti odavam.', `4. ${HARJUTA_HOME}`]),
       hide(B.text('051_t_sit', 'Jalgpallisaapad Oskarile', 'Oskari vanad jalgpallisaapad on väikseks jäänud ja laupäeval on võistlus. Kadri on haiglas valves, seepärast lähevad Jaan ja Oskar pärast kooli spordipoodi Värav. Oskari jalg on suuruses 34 ja eelarve on 60 eurot. Loe kolme saapapaari kaarte, lepi Oskariga kokku, mida osta, arutle, kui palju tasub lapse hobile kulutada, ja kirjuta Kadrile sõnum.'), V5_CUT),
       hide(tag(B.profiles('051_t_boots', 'Kolm paari saapaid.', 'Loe spordipoe kaarte. Täienda lauseid: mis sobib Oskarile ja kas raha jätkub?', [
         ['Sprint, 55 €', ['nädala lõpuni 20 % odavam', 'kõige kergemad, ainult kunstmurule', 'suurused 30–38', 'vahetus 30 päeva, kui karp ja tšekk on alles'],
@@ -339,7 +417,7 @@ export const LESSONS = withShapes({
         '8–25: пункт 2 — слова, звонок в магазин «Kodutehnika» (2 раза; сравнение в контексте), 8 предложений с пропусками (Harno L3b), в паре: «Mille poolest on Vahu parem?»',
         '25–40: пункт 3 — заметить → правило (odavam kui Vahu = Vahust odavam; 70 euro võrra; palju / veidi; ei ole nii … kui; mõlemad, kumbki) → 8 форм → 8–10 своих предложений',
         '40–65: пункт 4 — совет другу по картинке «Kaks pesumasinat» (маленькая квартира, 400 евро, семья из четырёх); вторая попытка без фраз — ученик советует о своей покупке',
-        '65–72: проверка на выходе, «Ma oskan …», домашнее задание (настоящий сайт Hinnavaatlus.ee)',
+        '65–72: выход (v6): ученик за 30 секунд без карточки советует, что купить, с одной формой -st, одной võrra и причиной; самопроверка по трём критериям, домашнее задание (настоящий сайт Hinnavaatlus.ee — «Minu eesti keele võrgustik»)',
         'Kui aega jääb (10 мин, только в плане учителя): ученик сравнивает цены в Эстонии и у себя на родине (что дороже, на сколько)',
         '72–90: запас',
       ],
@@ -362,8 +440,8 @@ export const LESSONS = withShapes({
         'Ütle ilma märkmeteta: kuidas küsid poes, kas seda on ka teist värvi?',
       ], [70, 90])), 'Sinu harjumus on tänase tunni algus: lõpus annad sõbrale nõu.'), { task: 'S11', fluency: true }),
       'Üks-ühele: räägi kõigepealt, mida sina viimati kodu jaoks ostsid ja kuidas valisid (2–3 lauset), siis küsi õpilaselt üks lisaküsimus („Kas hind oli kõige tähtsam?”). Ära paranda.'), 1, 8),
-      station(tag(half(B.vocab('052_d_vocab', 'Tunni sõnad.', ['pesumasin — стиральная машина', 'pakkumine — предложение', 'võrra — на (сколько)', 'vaikne — тихий', 'lai — широкий', 'kitsas — узкий', 'elekter — электричество', 'ladu — склад', 'tooma — привозить', 'mõlemad — оба'], '2')), { topic: ['võrra', 'mõlemad'] }), 2, 17),
-            tag(purpose(why(ownText(twice(B.listening('052_p_call', 'Kõne poodi: kaks pesumasinat.', 'Loe enne laused läbi. Siis kuula kaks korda ja kirjuta igasse lünka üks sõna või number.', [
+      station(review(tag(half(B.vocab('052_d_vocab', 'Tunni sõnad.', ['pesumasin — стиральная машина', 'pakkumine — предложение', 'võrra — на (сколько)', 'vaikne — тихий', 'lai — широкий', 'kitsas — узкий', 'elekter — электричество', 'ladu — склад', 'tooma — привозить', 'mõlemad — оба'], '2')), { topic: ['võrra', 'mõlemad'] }), ['odav', 'ruum', 'soovitama']), 2, 17),
+            tag(purpose(why(ownText(twice(B.listening('052_p_call', 'Kõne poodi: kaks pesumasinat.', 'Loe laused läbi. Kuula kaks korda, kirjuta igasse lünka üks sõna või number.', [
         'Tarmo: Kodutehnika, tere! Tarmo kuuleb.',
         'Eha: Tere! Ma valin pesumasinat ja teie e-poes on kaks pakkumist, Laine ja Vahu. Mis vahe neil on?',
         'Tarmo: Laine maksab kolmsada kaheksakümmend eurot ja Vahu nelisada viiskümmend. Laine on seega seitsmekümne euro võrra odavam.',
@@ -396,7 +474,7 @@ export const LESSONS = withShapes({
         'Tarmo: „see on kitsam, ainult nelikümmend sentimeetrit”.',
         'Tarmo: „Vahul viis aastat.”',
         'Tarmo: „Vahu tuleb alles kahe nädala pärast.”',
-      ]), 'Enne kui sa ise nõu annad, kuuled, kuidas müüja kahte masinat võrdleb. Eksamil (Harno B1 kuulamine 3b) on sama ülesanne.'), { task: 'L04' }),
+      ]), 'Kuuled, kuidas müüja kahte masinat võrdleb.'), { task: 'L04' }),
       teach(tag(purpose(B.speaking('052_d_retell', 'Kumb on parem? Küsi paariliselt.', 'Küsi paariliselt kõne järgi. B vastab terve lausega. Siis vahetage.', [
         'Mille poolest on Vahu Lainest parem?',
         'Miks võiks klient ikkagi Laine valida?',
@@ -444,30 +522,30 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(B.notice('052_d_notice', 'Märka: kahe pakkumise võrdlus', [
-        'Kõnest: Laine on **seitsmekümne euro võrra odavam** · Vahu on **Lainest palju vaiksem** · Laine **ei ole nii vaikne** · **Mõlemad** toome koju tasuta',
-        'Kaks võimalust: Laine on **odavam kui Vahu** = Laine on **Vahust odavam** (-st + -m, siis ilma sõnata kui)',
-        '**Kui palju?** **70 euro võrra** odavam (omastav + võrra) · **palju** vaiksem · **veidi** kallim · **kaks korda** suurem',
-        '**ei ole nii** + põhivorm **kui**: Laine **ei ole nii vaikne kui** Vahu · **sama** hea **kui**',
-        '**mõlemad** (mõlemad masinad on head) · **kumbki** (kumbki ei ole odav)',
+        'Kõnest: Laine on seitsmekümne euro võrra odavam · Vahu on Lainest palju vaiksem · Laine ei ole nii vaikne · Mõlemad toome koju tasuta',
+        'Kaks võimalust: Laine on odavam kui Vahu = Laine on **Vahust** odavam (**-st** + -m, siis ilma sõnata kui)',
+        'Kui palju? 70 **euro** võrra odavam (omastav + võrra) · **palju** vaiksem · **veidi** kallim · **kaks korda** suurem',
+        'ei ole nii + põhivorm + kui: Laine ei ole nii **vaikne** kui Vahu',
+        '**mõlemad** masinad on head (kaks koos) · **kumbki** ei ole odav (ei üks ega teine). Vene keeles: на 70 евро дешевле → 70 euro võrra odavam, оба → mõlemad.',
       ], 'full'), 3, 15),
-      tag(purpose(why(B.gaps('052_p_more', 'Võrdle teisiti.', 'Kirjuta sulgudes olev sõna õiges vormis.', [
-        'Pesumasin Laine on [Vahust] seitsmekümne euro võrra odavam (Vahu).',
-        'Vahu on [Lainest] palju vaiksem (Laine).',
-        'Minu vana telefon oli [uuest] veidi raskem (uus).',
-        'Internetis on hind [poe] hinnast viie euro võrra madalam (pood).',
-        'Sel nädalal on jope kahekümne [euro] võrra odavam (euro).',
-        'Kitsas masin ei ole nii [vaikne] kui lai (vaikne).',
-        'Mõlemad masinad on head, aga Vahu on [parem] (hea).',
-        'Rong on [bussist] mugavam, aga ka kallim (buss).',
+      tag(purpose(why(B.gaps('052_p_more', 'Võrdle teisiti.', 'Kirjuta lünka sobiv sõna või vorm. Sulgudes on abi, mitte vastus.', [
+        'Pesumasin Laine on [Vahust] odavam (Vahu).',
+        'Laine on Vahust seitsmekümne [euro] võrra odavam (70 €).',
+        'Vahu on [Lainest] [palju] vaiksem (Laine; suur vahe).',
+        'Laine on Vahust [veidi] kitsam (väike vahe: 10 cm).',
+        'Uus kohvimasin maksab 120 eurot, kasutatud 60 eurot: uus on [kaks korda] kallim (2 ×).',
+        'Laine ei ole nii [vaikne] kui Vahu (vaiksem).',
+        '[Mõlemad] masinad toome koju tasuta (Laine + Vahu).',
+        '[Kumbki] masin ei ole odav: ei Laine ega Vahu (ei üks ega teine).',
       ], '', 'full', 'g_notice'), [
         '-st + -m: Vahust odavam.',
-        '-st + -m: Lainest vaiksem.',
-        '-st + -m: uuest raskem.',
-        'Kelle hinnast? → omastav: poe hinnast.',
         'omastav + võrra: euro võrra.',
+        '-st + -m: Lainest; suur vahe → palju vaiksem.',
+        'väike vahe → veidi kitsam.',
+        '2 × → kaks korda kallim.',
         'ei ole nii + põhivorm: vaikne.',
-        'hea → parem.',
-        '-st + -m: bussist mugavam.',
+        'kaks koos → mõlemad (mitmus).',
+        'ei üks ega teine → kumbki + eitus.',
       ]), 'Kaheksa lauset näitavad, kas uus võrdlus on käes.'), { task: 'G05' }),
       hide(tag(purpose(why(B.choice('052_p_forms', 'Kumb vorm sobib?', 'Vali igasse lausesse vorm, mis sobib.', [
         ['Laine on Vahust … odavam.', '70 euro võrra', '70 eurot võrra', '70 eurot'],
@@ -489,6 +567,12 @@ export const LESSONS = withShapes({
         '-st + -m: poe hinnast madalam.',
       ]), 'Kaheksa valikut näitavad, kas kumb, mõlemad ja võrra on käes.'), { task: 'G13' }), V5_DRILL),
       tag(purpose(rows(B.writing('052_p_sent', 'Kirjuta terved laused.', 'Kirjuta 8–10 lauset: võrdle kahte asja, mille vahel valid — mis on millest odavam, kui palju ja mida valid.', [8, 10]), 7), 'Neid lauseid kasutad hiljem oma nõuandes.'), { task: 'W09' }),
+      teach(pron(B.tip('052_p_pron', 'Hääldusnurk: varjutamine (5 min)', [
+        'Kuula ja ütle samal ajal õpetajaga: „Laine on Vahust seitsmekümne euro võrra odavam.”',
+        '„Vahu on Lainest palju vaiksem, aga Laine ei ole nii vaikne kui Vahu.”',
+        '„Mõlemad on head. Mina soovitan Vahut, sest sellel on viis aastat garantiid.”',
+      ], 'full'), 'varjutamine'),
+      'Hääldusnurk (≈ 5 min), varjutamine. 1) Loe iga lause tavalise kiirusega; õpilane ütleb samal ajal sinuga, mitte pärast sind. 2) Rõhk on esimesel silbil (SEITsmekümne, VAIKsem, MÕlemad); kesksõna võrra ja kui on lühikesed ja nõrgad. 3) Kolmas kord õpilane üksi; kuula, kas pikad numbrid tulevad ühe hingetõmbega.'),
       hide(B.adsmatch('052_p_ads', 'Kuulutused ja ostjad.', 'Vali iga ostja jaoks sobiv kuulutus ja kirjuta selle täht. Üks kuulutus võib sobida mitmele ostjale.', [
         ['Toyota Yaris hübriid, 2015', 'Punane, viieukseline, läbisõit 165 000 km. Linnas 4 liitrit sajale kilomeetrile, väga lihtne parkida. Uued talverehvid on hinnas. 6500 €, proovisõit Mustamäel nädalavahetusel. Helistage Raulile.'],
         ['Škoda Octavia universaal, 2018', 'Hall, diisel, läbisõit 120 000 km. Väga suur pagasiruum ja soojendusega istmed. Hooldusraamat on olemas. 8200 €, hinnas saab rääkida. Rae vald, helistage Karinile.'],
@@ -575,23 +659,28 @@ export const LESSONS = withShapes({
       'Eksaminurk (Harno B1 kirjutamine 1, küsimustik, ~9 min). Strateegia: 1) vasta igale küsimusele, ka siis, kui vastus on lühike; 2) miks-küsimusele vasta sest- või kuna-lausega; 3) kasuta küsimuse sõnu oma vastuses (Kõige tähtsam on minu jaoks…); 4) kontrolli lõpus, et ükski küsimus ei jäänud vahele. Üks-ühele: õpetaja loeb vastused ja märgib, mitu miks-vastust olid põhjendatud (eesmärk kolm kolmest).'), V5_CUT),
     ],
     transfer: [
-      station(teach(tag(purpose(B.ideaCard('052_t_advice', 'Nõuanne sõbrale: kumb masin?', 'Vaata pilti üleval. A on sõber, kes küsib nõu, B annab nõu ja põhjendab. Siis vahetage rollid.',
+      station(teach(tag(purpose(aid(B.ideaCard('052_t_advice', 'Nõuanne sõbrale: kumb masin?', 'Vaata pilti üleval. A küsib nõu, B annab nõu ja põhjendab. Siis vahetage.',
         'Sõbra pesumasin läks eile katki. Tal on väike korter ja väike vannituba, peres on neli inimest ja raha on 400 eurot.',
-        ['Laine: odavam, kitsam, homme kohal', 'Vahu: suurem, vaiksem, 5 aastat garantiid', 'elekter: Vahuga 20 € aastas vähem', 'kas pesu saab kaks nädalat oodata?', 'kas 50 € juurde on mõistlik?'],
-        'Mida sa sõbrale soovitad ja miks? Teine ring ilma fraasideta: soovita paarilisele midagi oma elust (telefon, ratas, pood).', [120, 180]), 'Pärast nõuannet teab sõber, kumma masina ta ostab ja miks.'), { task: 'S03', harno: 'S1b', main: true, level: 4 }),
-      'Kokkulepe ideekaardiga nagu Harno B1 rääkimise 1b osas. Üks-ühele: sina oled sõber ja tahad alguses kõige odavamat („Laine on ju odavam, eks?”); õpilane võrdleb pildi järgi (Vahu on Lainest 70 euro võrra kallim, aga …; Laine ei ole nii vaikne kui Vahu), küsib sinu olukorra kohta üle (kas pesu saab oodata, kas vannitoas on ruumi) ja annab ühe selge nõuande koos põhjusega. Õnnestunud, kui nõuandes on kolm võrdlusvormi ja üks põhjus, miks teine masin ei sobi. Teine ring ilma fraasideta: õpilane soovitab sulle midagi oma elust; sina küsid kaks küsimust („Kui palju kallim?”, „Kumb on vastupidavam?”).'), 4, 25, { final: 'advise' }),
-      tag(exitCheck(why(purpose(B.gaps('052_t_exit', 'Kontrolli end: kolm lauset.', 'Kirjuta sulgudes olev sõna õiges vormis.', [
+        ['Laine: odavam, kitsam, homme kohal', 'Vahu: suurem, vaiksem, 5 aastat garantiid', 'elekter: Vahuga 20 € aastas vähem', 'kas vannitoas on ruumi laiale masinale?', 'kas pesu saab kaks nädalat oodata?', 'kas 50 € juurde on mõistlik?'],
+        `Mida sa sõbrale soovitad ja miks? Teine ring ilma fraasideta: soovita paarilisele midagi oma elust (telefon, ratas, pood).\n${aidLines(['Ma soovitan sulle …, sest …', '… on …-st … euro võrra odavam, aga …', '… ei ole nii … kui …'], 'ütle ka, mida sa ei soovita ja miks, ning küsi sõbralt üks lisaküsimus.')}`, [120, 180]), ['Ma soovitan sulle …, sest …', '… on …-st … euro võrra odavam, aga …', '… ei ole nii … kui …'], 'ütle ka, mida sa ei soovita ja miks, ning küsi sõbralt üks lisaküsimus.', 'debate'), 'Pärast nõuannet teab sõber, kumma masina ta ostab ja miks.'), { task: 'S03', harno: 'S1b', main: true, level: 4 }),
+      'Kokkulepe ideekaardiga nagu Harno B1 rääkimise 1b osas. Üks-ühele: sina oled sõber ja tahad alguses kõige odavamat („Laine on ju odavam, eks?”); õpilane võrdleb pildi järgi (Vahu on Lainest 70 euro võrra kallim, aga …; Laine ei ole nii vaikne kui Vahu), küsib sinu olukorra kohta üle (kas pesu saab oodata, kas vannitoas on ruumi) ja annab ühe selge nõuande koos põhjusega. Õnnestunud, kui nõuandes on kolm võrdlusvormi ja üks põhjus, miks teine masin ei sobi. Teine ring ilma fraasideta: õpilane soovitab sulle midagi oma elust; sina küsid kaks küsimust („Kui palju kallim?”, „Kumb on vastupidavam?”). Abikaart on kaardi lõpus: kata see alguses kinni. Edukriteeriumid (samad mis enesekontrollis): 1) sõber teab, kumba osta ja miks; 2) võrdlus kahel viisil (odavam kui Vahu = Vahust odavam); 3) kui palju: 70 euro võrra, palju / veidi, ei ole nii … kui.'), 4, 25, { final: 'advise' }),
+      teach(newPage(exitCheck(tag(purpose(B.speaking('052_t_say', 'Väljumine: minu nõuanne', 'Ütle 30 sekundiga: kumba soovitad, mille võrra see on odavam või parem ja miks.', [
+        'Kumba pesumasinat sa soovitad sõbrale, kellel on väike vannituba?',
+      ], [20, 40]), 'Õpetaja kuuleb, kas võrdlus on õige.'), { task: 'S02', level: 3 }))),
+      'Väljumine (v6, ≈ 3 min): 30 sekundit ilma kaardita. Õnnestunud, kui õpilane ütleb ühe -st-võrdluse (Lainest vaiksem), ühe võrra-vormi (70 euro võrra) ja ühe põhjuse (sest …).'),
+      hide(tag(exitCheck(why(purpose(B.gaps('052_t_exit', 'Kontrolli end: kolm lauset.', 'Kirjuta sulgudes olev sõna õiges vormis.', [
         'Sõbra arvates on väike Laine [Vahust] palju parem valik (Vahu).',
         'Vahu on küll kallim, aga Lainest palju [vaiksem] (vaikne).',
         'Laine ei ole nii [vaikne] kui Vahu, aga see on kitsam (vaikne).',
-      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas uus võrdlus on käes.'), ['-st + -m: Vahust parem.', 'palju + -m: vaiksem.', 'ei ole nii + põhivorm: vaikne.'])), {}),
-      purpose(B.selfcheck('052_t_self', ['Ma võrdlen kahel viisil: odavam kui Vahu = Vahust odavam.', 'Ma ütlen, kui palju: 70 euro võrra, palju vaiksem, veidi kallim.', 'Ma saan aru, kui müüja telefonis kahte pakkumist võrdleb.', 'Ma annan sõbrale nõu ja põhjendan, kumb osta.'], 'Nõu antud', 'Ma oskan …'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.'),
-      tag(homeTask(purpose(B.speaking('052_t_rec', 'Kodus: päris hinnavõrdlus.', 'Ava Hinnavaatlus.ee (https://www.hinnavaatlus.ee) ja otsi üks asi, mida tahaksid osta. Võrdle kahe poe hinda ja salvesta 60–90 sekundit.', [
+      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas uus võrdlus on käes.'), ['-st + -m: Vahust parem.', 'palju + -m: vaiksem.', 'ei ole nii + põhivorm: vaikne.'])), {}), V6_CUT),
+      teach(selfCheck('052_t_self', ['Sõber teab, kumba osta ja miks.', 'Võrdlen kahel viisil: odavam kui Vahu = Vahust odavam.', 'Ütlen, kui palju: 70 euro võrra, palju vaiksem, ei ole nii vaikne kui.'], 'Nõu antud'),
+      'Enesekontroll (v6): samad kolm kriteeriumi mis põhiülesandel, igaüks 0–1–2; õpilane kirjutab ühe oma lause nõuandest tõendiks.'),
+      tag(homeTask(purpose(B.speaking('052_t_rec', 'Kodus: päris hinnavõrdlus.', 'Ava Hinnavaatlus.ee (https://www.hinnavaatlus.ee), võrdle ühe asja hinda kahes poes. Salvesta 60–90 sekundit.', [
         'Mida sa otsisid ja millistest poodidest?',
         'Kus on see odavam ja mille võrra?',
         'Kust sa ostaksid ja miks?',
       ], [60, 90]), 'Päris leht: loed eesti keeles päris hindu ja võrdled neid.')), { task: 'S15', fluency: true }),
-      homework('052_t_homework', ['1. Kirjuta tunni nõuanne üles: kumb masin, kolm võrdlust ja üks põhjus.', '2. Ava Hinnavaatlus.ee, võrdle kahe poe hinda ja salvesta 60–90 sekundit (ülesanne üleval).', '3. Kirjuta vihikusse viis lauset kahel viisil: Buss on odavam kui rong = Buss on rongist odavam.', `4. ${WORDS_HOME}`, NO_RECORDING]),
+      networkLog(homeCard('052_t_homework', ['1. Kirjuta tunni nõuanne üles: kumb masin, kolm võrdlust ja üks põhjus.', `2. Minu eesti keele võrgustik: Hinnavaatlus.ee — võrdle päris hindu, räägi ja salvesta (ülesanne lehel). Kirjuta kolm rida: mis asi, kus odavam ja mille võrra, üks uus sõna. ${NO_RECORDING}`, `3. ${HARJUTA_HOME}`]), 'Hinnavaatlus.ee, https://www.hinnavaatlus.ee'),
       hide(B.text('052_t_sit', 'Laupäeval Rae vallas', 'Laupäeval kell üksteist on Jaanil proovisõit. Reede õhtul saatis Karin talle e-kirja. Loe kirja, kauple Kariniga hinna üle, räägi perele, mida otsustasid, ja kirjuta Helgile kiri: Helgi küsis, kumma auto te lõpuks valisite.'), V5_CUT),
       hide(B.insertion('052_t_mail', 'Karini e-kiri.', 'Mõned lauseosad on Karini kirjast kadunud. Leia igale lüngale sobiv osa; kaks osa on üleliigsed.', 'Proovisõit laupäeval', [
         'Tere, Jaan! Aitäh eilse kõne eest. Mul oli hea meel kuulda, et teie pere otsib just sellist autot. Saadan teile proovisõidu info, [[nii et laupäeval ei pea te midagi otsima]].',
@@ -638,11 +727,11 @@ export const LESSONS = withShapes({
       short: 'Пункт 1 → догадка до чтения, текст «Lastepoe tagastamise tingimused» и 8 вопросов → пункт 4: жалоба в интернет-магазин по картинке «Tellimus ja pakk», без данного начала. Пункт 3 — дома в «Harjuta».',
       hook: '«Kas sa oled kunagi midagi poodi tagasi viinud?» Сначала ответьте сами (2–3 предложения), потом ученик. Вопрос из урока 52 без записей: сравни два магазина двумя способами (odavam kui … = …-st odavam).',
       plan: [
-        '0–8: пункт 1 — опыт возврата; одно сравнение -st + -m (повторение урока 52)',
-        '8–25: пункт 2 — слова, догадка до чтения, текст «Lastepoe tagastamise tingimused» (причастия в контексте), 8 вопросов, в паре: «Mida tuleb teha, kui suurus on vale?»',
+        '0–6: пункт 1 — опыт возврата; одно сравнение -st + -m (повторение урока 52)',
+        '6–25: пункт 2 — слова, текст «Lastepoe tagastamise tingimused» (причастия в контексте), 8 вопросов, в паре: «Mida tuleb teha, kui suurus on vale?»',
         '25–40: пункт 3 — заметить → правило (-tud / -dud: tellitud, makstud, avatud — не изменяется; -v: kehtiv garantii → kehtiva garantiiga — изменяется) → 8 форм → 8–10 своих предложений',
         '40–65: пункт 4 — жалоба 60–90 слов по картинке «Tellimus ja pakk» или о своей покупке, без данного начала (15 мин), чтение партнёру, вторая попытка: добавить точное требование и срок',
-        '65–72: проверка на выходе, «Ma oskan …», домашнее задание',
+        '65–72: выход (v6): ученик переписывает одно подчёркнутое предложение своей жалобы правильно; самопроверка по трём критериям, домашнее задание',
         'Kui aega jääb (10 мин, только в плане учителя): ученик рассказывает, как возвращают товар у него на родине',
         '72–90: запас',
       ],
@@ -664,12 +753,12 @@ export const LESSONS = withShapes({
         'Kas sa oled kunagi midagi poodi tagasi viinud või e-poodi tagasi saatnud? Mis juhtus?',
         'Ütle ilma märkmeteta: kumb on sinu arvates odavam, pood või e-pood? Võrdle kahel viisil.',
       ], [70, 90])), 'Sinu kogemus on tänase tunni algus: lõpus kirjutad e-poele kaebuse.'), { task: 'S01', fluency: true }),
-      'Üks-ühele: räägi kõigepealt oma kogemusest tagastamisega (2–3 lauset), siis küsi õpilaselt üks lisaküsimus („Kas raha tuli tagasi?”). Ära paranda.'), 1, 8),
-      station(tag(half(B.vocab('053_d_vocab', 'Tunni sõnad.', ['tellima — заказывать', 'tellimus — заказ', 'pakk — посылка', 'sobima — подходить', 'kandma — носить', 'täitma — заполнять', 'tagastama — возвращать', 'vahetama — обменивать', 'katki — сломан', 'kehtiv — действующий'], '2')), { topic: ['tellimus', 'kehtiv'] }), 2, 17),
+      'Üks-ühele: räägi kõigepealt oma kogemusest tagastamisega (2–3 lauset), siis küsi õpilaselt üks lisaküsimus („Kas raha tuli tagasi?”). Ära paranda.'), 1, 6),
+      station(review(tag(half(B.vocab('053_d_vocab', 'Tunni sõnad.', ['tellima — заказывать', 'tellimus — заказ', 'pakk — посылка', 'sobima — подходить', 'kandma — носить', 'täitma — заполнять', 'tagastama — возвращать', 'vahetama — обменивать', 'katki — сломан', 'kehtiv — действующий'], '2')), { topic: ['tellimus', 'kehtiv'] }), ['muretsema', 'kahjuks', 'sõnum']), 2, 19),
             tag(purpose(why(ownText(B.reading('053_p_terms', 'Lastepoe tingimused.', 'Loe teksti. Vasta igale küsimusele 1–4 sõnaga.', 'Lastepood: tagastamine ja vahetamine', [
         'Kas tellitud toode ei sobi? Ära muretse: selle saab tagastada või vahetada. Enamasti ei pea sa selleks isegi poodi tulema.',
         '',
-        'Kasutamata kauba võid tagastada 14 päeva jooksul ja põhjust ei pea ütlema. Toode peab olema puhas ja originaalpakendis. Avatud pakend ei ole probleem, aga kantud riideid me tagasi ei võta.',
+        'Kasutamata kauba võid tagastada 14 päeva jooksul ja põhjust ei pea ütlema. Toode peab olema puhas ja originaalpakendis. Avatud pakend ei ole probleem, aga kantud riideid me kahjuks tagasi ei võta.',
         '',
         'Tagastamiseks täida meie kodulehel tagastamise vorm. Kingituseks ostetud toote võib tagastada ka kingi saaja, kui tal on ostutšekk. Lisa tellimuse number ja kirjuta, kas soovid raha tagasi või teist suurust. Pane toode koos täidetud vormiga pakki ja vii see pakiautomaati. Kui sul ei ole printerit, kirjuta tellimuse number lihtsalt paberile.',
         '',
@@ -677,7 +766,7 @@ export const LESSONS = withShapes({
         '',
         'Kui toode on katki või sellel on viga, kirjuta meile kahe aasta jooksul. Lisa pilt katkisest tootest ja ostutšekk. Kehtiv garantii on kirjas iga toote juures. Parandatud või vahetatud tootele hakkab kehtima uus garantii.',
         '',
-        'Kõikidele kirjadele vastame kolme tööpäeva jooksul. Telefonil vastame tööpäeviti kella üheksast viieni. Pakiautomaadi koodi saadame sulle e-postiga kohe pärast seda, kui oleme sinu vormi kätte saanud.',
+        'Kõikidele kirjadele vastame kolme tööpäeva jooksul. Telefonil vastame tööpäeviti kella üheksast viieni. Pakiautomaadi koodi saadame sulle sõnumiga kohe pärast seda, kui oleme sinu vormi kätte saanud.',
       ], [
         ['Kui kaua võib kasutamata kauba tagastada?', '14 päeva|14 päeva jooksul|kaks nädalat|neliteist päeva'],
         ['Milliseid riideid pood tagasi ei võta?', 'kantud riideid|kantud'],
@@ -689,7 +778,7 @@ export const LESSONS = withShapes({
         ['Kui kiiresti pood kirjadele vastab?', 'kolme tööpäeva jooksul|kolm tööpäeva|3 tööpäeva'],
       ])), [
         'Teine lõik: „Kasutamata kauba võid tagastada 14 päeva jooksul”.',
-        'Teine lõik: „kantud riideid me tagasi ei võta”.',
+        'Teine lõik: „kantud riideid me kahjuks tagasi ei võta”.',
         'Kolmas lõik: „Lisa tellimuse number”.',
         'Kolmas lõik: „vii see pakiautomaati”.',
         'Neljas lõik: „Makstud raha kanname sinu pangakontole 14 päeva jooksul”.',
@@ -819,6 +908,12 @@ export const LESSONS = withShapes({
         'kehtima → kehtiv.',
       ]), 'Nii vastab pood kaebusele: kesksõnad on igas lõigus.'), { task: 'G03', harno: 'R3' }), V5_DRILL),
       tag(purpose(rows(B.writing('053_p_sent', 'Kirjuta terved laused.', 'Kirjuta 8–10 lauset ostust, mis ei sobinud: mida tellisid, mis juhtus, mida soovid (tellitud, makstud, kehtiv).', [8, 10]), 7), 'Neid lauseid kasutad hiljem oma kaebuses.'), { task: 'W10' }),
+      teach(pron(B.tip('053_p_pron', 'Hääldusnurk: õ, ä, ö, ü (5 min)', [
+        'Kuula ja korda: õ — õige, kõrvaklapid · ä — täidetud, väike · ö — töökoda, tööpäev · ü — müüja, ümbrik',
+        'Paarid: tellitud – täidetud · makstud – müüdud · kõik – köök',
+        'Loe kaks korda: „Tellitud jope on liiga väike. Täidetud vorm on pakis. Müüja ütles, et õige suurus tuleb kahe tööpäeva jooksul.”',
+      ], 'full'), 'õ ä ö ü'),
+      'Hääldusnurk (≈ 5 min), õ ä ö ü. Vene keele kõneleja ütleb õ sageli ы või о, ä sageli э, ü sageli у. 1) Ütle iga rida kaks korda, õpilane kordab; näita suu kuju (ä: suu lahti, ü: huuled ümarad nagu u, keel ees nagu i). 2) Paarides kuula, kas õpilane teeb vahet (tellitud – täidetud). 3) Loe lauset koos, siis õpilane üksi.'),
       hide(B.wordforms('053_p_forms', 'Tegusõnast kesksõna.', 'Moodusta tegusõnast kesksõna ja kirjuta see lausesse nimisõna ette.', [
         ['ostma', 'Kõik … kaubad saab tagastada 14 päeva jooksul.', 'ostetud'],
         ['maksma', 'Pood kannab … summa tagasi viie tööpäeva jooksul.', 'makstud'],
@@ -881,23 +976,27 @@ export const LESSONS = withShapes({
       'Üks-ühele: õpetaja on teenindaja ja ütleb kõigepealt „ei”; õpilane selgitab kesksõnadega (ostetud, makstud, kehtiv) ja küsib uuesti. Siis vahetage.'), V5_CUT),
     ],
     transfer: [
-      station(teach(tag(purpose(rows(B.examWriting('053_t_mail', 'Minu kaebus e-poele', 'Kirjuta e-poele 60–90 sõna: mida ja millal tellisid, mis on valesti, mida soovid. Algus ja lõpp on sinu oma.', 'kiri', {
+      station(teach(tag(purpose(peer(aid(rows(B.examWriting('053_t_mail', 'Minu kaebus e-poele', 'Kirjuta e-poele 60–90 sõna: mida ja millal tellisid, mis on valesti, mida soovid.', 'kiri', {
+        points: ['mida ja millal tellisid, mis on valesti, mida soovid ja mis ajaks; algus ja lõpp on sinu oma (abi: Tere! … tellisin teie e-poest … · Kahjuks oli tellitud … · Palun saatke …)'],
         words: [60, 90],
-      }), 6), 'Pood saab kirjast aru, mis juhtus ja mida sa soovid.'), { task: 'W08', harno: 'W2b', main: true, level: 4 }),
-      'Eksaminurk (Harno B1 kirjutamine 2b, siin kaebus 60–90 sõna). Õpilane kirjutab tunnis 15 minutit ilma abita (pildi „Tellimus ja pakk” järgi — tellimus 4127, roheline talvejope suuruses 128, 59 €, makstud kaardiga, pakis suurus 110 ja katkine lukk — või oma ost), siis loeb paarilisele (või sulle) ette; kuulaja on e-pood, küsib ühe küsimuse („Kas soovite teist suurust või raha tagasi?”) ja ütleb, kas soov on selge. Teine katse: õpilane lisab täpse soovi ja tähtaja („Palun saatke õige suurus nädala jooksul” / „Palun kandke makstud raha tagasi”). Parandatud versioon on kodutöö. Kontrolli: mida ja millal tellis, mis on valesti, üks täpne soov, vähemalt kolm kesksõna (tellitud, makstud, saadetud, kehtiv), viisakas algus ja lõpp.'), 4, 25, { final: 'complain' }),
-      tag(exitCheck(why(purpose(B.gaps('053_t_exit', 'Kontrolli end: kolm lauset.', 'Kirjuta sulgudes olev tegusõna kesksõna vormis.', [
+      }), 5), ['Tere! … tellisin teie e-poest … (tellimus nr …).', 'Kahjuks oli tellitud … liiga … / katki.', 'Palun saatke … / Palun kandke makstud raha …'], 'lisa tähtaeg ja üks küsimus poele (Kas tagasisaatmine on tasuta?).', 'message')), 'Pood saab kirjast aru, mis juhtus ja mida sa soovid.'), { task: 'W08', harno: 'W2b', main: true, level: 4 }),
+      'Eksaminurk (Harno B1 kirjutamine 2b, siin kaebus 60–90 sõna). Õpilane kirjutab tunnis 15 minutit ilma abita (pildi „Tellimus ja pakk” järgi — tellimus 4127, roheline talvejope suuruses 128, 59 €, makstud kaardiga, pakis suurus 110 ja katkine lukk — või oma ost), siis loeb paarilisele (või sulle) ette; kuulaja on e-pood, küsib ühe küsimuse („Kas soovite teist suurust või raha tagasi?”) ja ütleb, kas soov on selge. Teine katse: õpilane lisab täpse soovi ja tähtaja („Palun saatke õige suurus nädala jooksul” / „Palun kandke makstud raha tagasi”). Parandatud versioon on kodutöö. Kontrolli: mida ja millal tellis, mis on valesti, üks täpne soov, vähemalt kolm kesksõna (tellitud, makstud, saadetud, kehtiv), viisakas algus ja lõpp. Kaaslase vastus (v6): paariline loeb kaebust e-poe töötajana ja kirjutab alla 2–3 rida vastust („Vabandame! Palun …”); kaebuse kirjutaja kontrollib, kas pood sai tema soovist aru. Abi on punktirea sulgudes: kata see alguses kinni. Edukriteeriumid (samad mis enesekontrollis): 1) pood teab, mida, millal ja mis on valesti; 2) üks täpne soov ja tähtaeg, viisakas teie-vorm; 3) vähemalt kolm kesksõna nimisõna ees (tellitud jope, makstud raha, kehtiv garantii).'), 4, 25, { final: 'complain' }),
+      teach(exitCheck(tag(purpose(half(rows(B.writing('053_t_line', 'Väljumine: üks parem lause', 'Kirjuta alla joonitud lause uuesti: kesksõna või viisakas palve õigesti.', [1, 2]), 2)), 'Parandad oma kaebuses ühe vea ise.'), { task: 'G06', level: 3 })),
+      'Väljumine (v6, ≈ 3 min): üks rida tootest, ümber kirjutatud tagasiside järgi. Joonista kaebuses alla lause, kus kesksõna või palve on vale (tellinud jope → tellitud jope; makstud rahat → makstud raha; kehtiv garantiiga → kehtiva garantiiga; Ma tahan raha! → Palun kandke makstud raha …). Õnnestunud, kui parandatud lauses on õige vorm.'),
+      hide(tag(exitCheck(why(purpose(B.gaps('053_t_exit', 'Kontrolli end: kolm lauset.', 'Kirjuta sulgudes olev tegusõna kesksõna vormis.', [
         'Kahjuks oli e-poest [tellitud] jope minu pojale liiga väike (tellima).',
         'Palun kandke [makstud] raha kahe nädala jooksul minu pangakontole tagasi (maksma).',
         'Minu pesumasinal on veel peaaegu aasta [kehtiv] garantii (kehtima).',
-      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas kesksõnad on käes.'), ['tellima → tellitud.', 'maksma → makstud.', 'kehtima → kehtiv.'])), {}),
-      purpose(B.selfcheck('053_t_self', ['Ma kasutan kesksõna nimisõna ees: tellitud jope, makstud raha, avatud pakend.', 'Ma tean, et kehtiv garantii muutub: kehtiva garantiiga.', 'Ma saan aru e-poe tagastamise tingimustest.', 'Ma kirjutan e-poele kaebuse oma sooviga.'], 'Kaebus saadetud', 'Ma oskan …'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.'),
+      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas kesksõnad on käes.'), ['tellima → tellitud.', 'maksma → makstud.', 'kehtima → kehtiv.'])), {}), V6_CUT),
+      teach(selfCheck('053_t_self', ['Pood teab, mida ja millal tellisin ja mis on valesti.', 'Kirjas on üks täpne soov ja tähtaeg, viisakalt: Palun saatke …', 'Kesksõna on nimisõna ees õige: tellitud jope, makstud raha, kehtiva garantiiga.'], 'Kaebus saadetud'),
+      'Enesekontroll (v6): samad kolm kriteeriumi mis põhiülesandel, igaüks 0–1–2; õpilane kirjutab ühe oma lause kaebusest tõendiks.'),
       tag(homeTask(purpose(B.speaking('053_t_rec', 'Kodus: minu kaebus.', 'Salvesta 60–90 sekundit: räägi sõbrale, mida sa e-poele kirjutasid.', [
         'Mida ja millal sa e-poest tellisid?',
         'Mis tellitud tootega juhtus?',
         'Mida sa soovid ja millal?',
         'Mida sa järgmisel korral teisiti teed, kui tellid e-poest?',
       ], [60, 90]), 'Õpetaja ütleb, kas kesksõnad tulid õigesti.')), { task: 'S15', fluency: true }),
-      homework('053_t_homework', ['1. Paranda kaebus ja saada see õpetajale.', '2. Salvesta oma jutt kaebusest (ülesanne üleval).', '3. Kirjuta vihikusse kuus kesksõna: tellima — tellitud jope, maksma — makstud raha …', '4. Loe oma e-poe või poe tagastamise tingimused ja leia sealt kolm kesksõna.', `5. ${WORDS_HOME}`, NO_RECORDING]),
+      homeCard('053_t_homework', ['1. Paranda kaebus kaaslase vastuse ja õpetaja märkuste järgi ning kirjuta see puhtalt.', `2. Salvesta oma jutt kaebusest (ülesanne lehel). ${NO_RECORDING}`, '3. Loe oma e-poe või poe tagastamise tingimused ja leia sealt kolm kesksõna.', `4. ${HARJUTA_HOME}`]),
       hide(B.text('053_t_sit', 'Vale pakk', 'Kadri tellis e-poest Lasteriie Oskarile kevadjope suuruses 140. Pakk hilines kaks päeva, karp oli katki ja sees oli jope suuruses 128. Nüüd oskad kesksõnadega lühidalt öelda, mis juhtus. Kuula, mida pood vastab, helista klienditeenindusse ja kirjuta poele kaebus.'), V5_CUT),
       hide(tag(B.listening('053_t_answer', 'Lasteriie vastus.', 'Kuula, mida Martin Kadrile telefonis selgitab. Kirjuta lünka, mida Kadri peab tegema või mis sellest järgneb.', [
         'Martin: Lasteriie klienditeenindus, Martin kuuleb. Tere!',
@@ -957,7 +1056,7 @@ export const LESSONS = withShapes({
         '8–25: пункт 2 — слова, радио «Kuidas kaevata nii, et see aitab?» (2 раза; teie-käsk в контексте), 8 вопросов (Harno L2), в паре устно 3 вопроса: «Mida peab klient kõigepealt tegema ja miks? Mida teha, kui töökoda ütleb, et telefon on märg? Kumb on sinu meelest parem: helistada või kirjutada?»',
         '25–40: пункт 3 — заметить → правило (teie-käsk: da-vorm − da + -ge / -ke: rääkige, öelge, saatke, parandage; ärge + -ge / -ke; вежливо и твёрдо: Palun …, Ma soovin, et …, Ma ootan vastust …) → 8 форм → 8–10 своих предложений',
         '40–65: пункт 4 — звонок руководителю мастерской по картинке «Remondileht» (телефон один раз отремонтирован, «niiskuskahjustus», 89 €); вторая попытка без фраз — своя проблема с услугой',
-        '65–72: проверка на выходе, «Ma oskan …», домашнее задание',
+        '65–72: выход (v6): ученик за 30 секунд без карточки говорит мастерской проблему, один факт и одну просьбу в teie-käsk; самопроверка по трём критериям, домашнее задание',
         'Kui aega jääb (10 мин, только в плане учителя): ученик рассказывает, куда у него на родине жалуются, если магазин не помогает',
         '72–90: запас',
       ],
@@ -980,8 +1079,8 @@ export const LESSONS = withShapes({
         'Ütle ilma märkmeteta üks lause oma kaebusest (tellitud …).',
       ], [70, 90])), 'Sinu kogemus on tänase tunni algus: lõpus helistad töökotta.'), { task: 'S07', fluency: true }),
       'Üks-ühele: räägi kõigepealt oma kogemusest teenindusega (2–3 lauset), siis küsi õpilaselt üks lisaküsimus („Kas probleem lahenes?”). Ära paranda.'), 1, 8),
-      station(tag(half(B.vocab('054_d_vocab', 'Tunni sõnad.', ['töökoda — мастерская', 'remont — ремонт', 'parandama — чинить', 'juhataja — руководитель', 'tõend — доказательство', 'kokkulepe — договорённость', 'rahulik — спокойный', 'lahendus — решение'], '2')), { topic: ['töökoda', 'tõend'] }), 2, 17),
-            tag(purpose(why(ownText(B.examListen('054_p_radio', 'Raadio: kuidas kaevata nii, et see aitab?', 'Loe enne väited läbi. Siis kuula kaks korda ja märgi, kas väide on õige või vale.', 'truefalse', [
+      station(review(tag(half(B.vocab('054_d_vocab', 'Tunni sõnad.', ['töökoda — мастерская', 'remont — ремонт', 'parandama — чинить', 'juhataja — руководитель', 'tõend — доказательство', 'kokkulepe — договорённость', 'rahulik — спокойный', 'lahendus — решение'], '2')), { topic: ['töökoda', 'tõend'] }), ['kahjuks', 'arve', 'tähtaeg']), 2, 17),
+            tag(purpose(why(ownText(B.examListen('054_p_radio', 'Raadio: kuidas kaevata nii, et see aitab?', 'Loe väited läbi. Kuula kaks korda ja märgi: õige või vale.', 'truefalse', [
         'Ülle: Tere, kuulajad! „Päevateema” stuudios on taas tarbijanõustaja Heli Paju. Täna räägime sellest, kuidas poele kaevata nii, et see ka aitab.',
         'Heli: Tere! Esimene nõuanne on lihtne: jääge rahulikuks ja viisakaks. Kui klient karjub, ei taha teenindaja teda aidata, isegi kui kliendil on õigus.',
         'Heli: Teiseks: rääkige faktidest. Öelge, mida, kus ja millal te ostsite, ja näidake tšekki. Kui tšekki ei ole, sobib ka pangakonto väljavõte.',
@@ -1012,7 +1111,13 @@ export const LESSONS = withShapes({
         'Heli: „Selle eest tuleb küll maksta, aga tõend on väga tähtis.”',
         'Heli: „Avalduse saab esitada internetis ja see on tasuta.”',
         'Heli: „Arvustus aitab teisi kliente, aga mitte teid ennast.”',
-      ]), 'Enne kui sa ise töökotta helistad, kuuled, kuidas kaevata nii, et see aitab. Eksamil (Harno B1 kuulamine 4) on sama vorm: õige või vale.'), { task: 'L05' }),
+      ]), 'Kuuled, kuidas kaevata nii, et see aitab (Harno B1 kuulamine 4: õige või vale).'), { task: 'L05' }),
+      teach(pron(B.tip('054_d_pron', 'Hääldusnurk: välted (5 min)', [
+        'Kuula ja korda: sada (100) – saada (получить) – saada! (отправь!)',
+        'Sina → teie: saada! → saatke! · vasta! → vastake! · paranda! → parandage!',
+        'Loe kaks korda: „Palun saatke mulle remondiakt. Ma tahan saada vastuse reedeks. Esimene remont maksis sada eurot.”',
+      ], 'full'), 'välted'),
+      'Hääldusnurk (≈ 5 min), välted. Vene keele kõneleja ei kuule sageli II ja III välte vahet. 1) Ütle sada – saada – saada! kaks korda, õpilane kordab; siis ütle üks sõna, õpilane näitab sõrmedega 1, 2 või 3. 2) saada! (III välde, käsk) → saatke!; õpilane ütleb teise rea käsud teie-vormis. 3) Loe lauset koos, siis õpilane üksi: kindel, aga rahulik toon.'),
       // pair talk after the radio lives in the teacher plan (the sheet stays one page): see teacherPage.plan 8–25
       hide(B.review('054_d_review', [['Mida sa e-poele kaebuses soovisid ja milliseid kesksõnu kasutasid?', 'a2b1-053'], ['Mille poolest on pesumasin Vahu Lainest parem?', 'a2b1-052'], 'Kas sa oled kunagi poele kaebuse esitanud?']), V5_DRILL),
       hide(B.text('054_d_hook', 'Jälle sama viga', 'Sofia sai parandatud telefoni 8. mail kätte. Kaks nädalat hiljem lõpetas telefon jälle laadimise. Ilma telefonita ei saa Sofia isegi internetipanka minna, sest tema Smart-ID on telefonis. Ta viis telefoni uuesti poodi ja täna helistati talle töökojast. Kuula sõnumit. Mis on probleem ja mida Sofia nüüd teeb? Proovi kõigepealt ise otsustada, siis õpid, kuidas kaevata nii, et see aitab.'), V5_CUT),
@@ -1092,11 +1197,11 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(B.notice('054_d_notice', 'Märka: viisakas, aga kindel', [
-        'Raadiost: **jääge** rahulikuks · **rääkige** faktidest · **öelge** selgelt · **näidake** tšekki · **kirjutage** · **hoidke** koopia alles · **küsige** remondiakti',
-        '**teie-käsk**: da-vorm − **da** + **-ge / -ke**: rääkida → **rääkige** · öelda → **öelge** · parandada → **parandage** · saata → **saatke** · vastata → **vastake**',
-        '**Ärge** + **-ge / -ke**: **ärge võtke** raha · **ärge saatke** telefoni tagasi',
-        'Viisakas ja kindel: **Palun** parandage telefon tasuta. · **Ma soovin**, et … · **Kas te saaksite** …? · **Ma ootan** vastust reedeni.',
-        'Kesksõna kaebuses: **parandatud** telefon · **makstud** summa · **lisatud** pildid',
+        'Raadiost: jääge rahulikuks · rääkige faktidest · öelge selgelt · näidake tšekki · hoidke koopia alles · küsige remondiakti',
+        'teie-käsk: da-vorm − da + **-ge / -ke**: parandada → **parandage** · kontrollida → **kontrollige** · saata → **saatke** · vastata → **vastake** · näidata → **näidake**',
+        'Keeld: **ärge** + -ge / -ke: **ärge võtke** raha · ärge saatke telefoni tagasi',
+        'Viisakas ja kindel: **Palun** parandage telefon tasuta. · **Ma soovin**, et … · **Kas te saaksite** …? · Ma ootan vastust reedeni.',
+        'Kesksõna kaebuses: parandatud telefon · makstud summa. Vene keeles: почините, пожалуйста → palun parandage; не берите → ärge võtke.',
       ], 'full'), 3, 15),
       hide(tag(purpose(why(B.gaps('054_p_forms', 'Palun tehke nii!', 'Kirjuta sulgudes olev tegusõna teie-käsu vormis.', [
         'Palun [parandage] telefon garantii korras (parandama).',
@@ -1188,10 +1293,10 @@ export const LESSONS = withShapes({
         'Üks-ühele: õpetaja küsib nagu eksamineerija; esimesel ringil vastab õpilane pikalt, teisel ringil igale küsimusele 30 sekundiga. Õpetaja loeb kokku, mitu vastust olid põhjuse või näitega.'), V5_CUT),
     ],
     transfer: [
-      station(teach(tag(purpose(B.phoneCards('054_t_call', 'Kõne töökotta: telefon ei lae jälle', 'Vaata remondilehte üleval. A helistab töökoja juhatajale, B on juhataja. Siis vahetage ja räägi oma probleemist ilma fraasideta.',
-        'Sinu telefon parandati 2. oktoobril garantii korras tasuta. Nüüd ei lae see jälle. Töökoda ütleb, et telefon on saanud märjaks ja remont maksab 89 eurot. Sina tead, et telefon ei ole märg olnud.',
+      station(teach(tag(purpose(aid(B.phoneCards('054_t_call', 'Kõne töökotta: telefon ei lae jälle', 'Vaata remondilehte üleval. A helistab töökoja juhatajale, B on juhataja. Siis vahetage.',
+        `Sinu telefon parandati 2. oktoobril garantii korras tasuta. Nüüd ei lae see kahjuks jälle. Töökoda ütleb, et telefon on saanud märjaks ja remont maksab 89 eurot. Sina tead, et telefon ei ole märg olnud. Teine ring: räägi oma probleemist ilma fraasideta.\n${aidLines(['Tere, mul on probleem: … (remondileht nr …).', 'Palun kontrollige … / Palun saatke mulle …', 'Kas me lepime kokku, et …?'], 'paku ise kaks lahendust ja küsi tähtaega; kui juhataja ei nõustu, ütle rahulikult, mida teed edasi.')}`,
         ['Klient', [
-          'Sinu remondileht: nr 2291.',
+          'Sinu remondileht ja arve: nr 2291.',
           'Esimene remont: 2. oktoober, garantii korras ja tasuta.',
           'Sina tead: telefon ei ole märg olnud.',
           'Sinu soov: tasuta remont või uus telefon.',
@@ -1199,15 +1304,20 @@ export const LESSONS = withShapes({
           'Töökoja otsus: telefonis on niiskus, remont 89 €.',
           'Pilte ega remondiakti töökojal ei ole.',
           'Võimalik lahendus: teine kontroll tasuta.',
-          'Vastus kliendile: kolme tööpäeva jooksul.',
-        ]], [120, 180]), 'Pärast kõnet on teil kokkulepe: mis edasi saab ja millal.'), { task: 'S04', main: true, level: 4 }),
-      'Telefonikõne nagu Harno B1 rääkimise 2. osas. Üks-ühele: sina oled juhataja ja jääd alguses oma juurde („Meie töökoda leidis niiskust, remont maksab 89 eurot.”); vaata, kas õpilane jääb rahulikuks, räägib faktidest (remondileht 2291, esimene remont 2. oktoobril, telefon ei ole märg olnud), küsib remondiakti ja pilte ning ütleb selge soovi teie-käsuga (Palun kontrollige telefoni veel kord. Saatke mulle pildid.). Varjatud info: pilte töökojal tegelikult ei ole ja telefon oli esimese remondi järel garantii all; kui õpilane küsib tõendit, nõustu uue tasuta kontrolliga. Õnnestunud, kui õpilane ütleb probleemi, fakti, ühe selge soovi ja kordab kokkuleppe üle. Teine ring ilma fraasideta: õpilane räägib oma päris või mõeldud probleemist teenusega (pank, internet, juuksur); sina oled teenindaja ja küsid kaks küsimust.'), 4, 25, { final: 'explain' }),
-      tag(exitCheck(why(purpose(B.gaps('054_t_exit', 'Kontrolli end: kolm lauset.', 'Kirjuta sulgudes olev tegusõna õiges vormis.', [
+          'Vastus kliendile: tähtaeg kolm tööpäeva.',
+        ]], [120, 180]), ['Tere, mul on probleem: … (remondileht nr …).', 'Palun kontrollige … / Palun saatke mulle …', 'Kas me lepime kokku, et …?'], 'paku ise kaks lahendust ja küsi tähtaega; kui juhataja ei nõustu, ütle rahulikult, mida teed edasi.', 'phone'), 'Pärast kõnet on teil kokkulepe: mis edasi saab ja millal.'), { task: 'S04', main: true, level: 4 }),
+      'Telefonikõne nagu Harno B1 rääkimise 2. osas. Üks-ühele: sina oled juhataja ja jääd alguses oma juurde („Meie töökoda leidis niiskust, remont maksab 89 eurot.”); vaata, kas õpilane jääb rahulikuks, räägib faktidest (remondileht 2291, esimene remont 2. oktoobril, telefon ei ole märg olnud), küsib remondiakti ja pilte ning ütleb selge soovi teie-käsuga (Palun kontrollige telefoni veel kord. Saatke mulle pildid.). Varjatud info: pilte töökojal tegelikult ei ole ja telefon oli esimese remondi järel garantii all; kui õpilane küsib tõendit, nõustu uue tasuta kontrolliga. Õnnestunud, kui õpilane ütleb probleemi, fakti, ühe selge soovi ja kordab kokkuleppe üle. Teine ring ilma fraasideta: õpilane räägib oma päris või mõeldud probleemist teenusega (pank, internet, juuksur); sina oled teenindaja ja küsid kaks küsimust. Abikaart on kaardi lõpus: kata see alguses kinni. Edukriteeriumid (samad mis enesekontrollis): 1) kokkulepe on olemas ja üle korratud (mis edasi saab ja millal); 2) faktid: remondileht, kuupäev, telefon ei ole märg olnud; 3) palve teie-käsuga, viisakalt, aga kindlalt (Palun kontrollige …, ärge võtke …).'), 4, 25, { final: 'explain' }),
+      teach(exitCheck(tag(purpose(B.speaking('054_t_say', 'Väljumine: üks kindel palve', 'Ütle 30 sekundiga töökojale: mis on katki, üks fakt ja üks viisakas, aga kindel palve.', [
+        'Sinu pesumasin ei tööta kaks nädalat pärast remonti. Helista töökotta.',
+      ], [20, 40]), 'Õpetaja kuuleb, kas teie-käsk on õige.'), { task: 'S04', level: 3 })),
+      'Väljumine (v6, ≈ 3 min): 30 sekundit ilma kaardita. Õnnestunud, kui õpilane ütleb probleemi, ühe fakti (kuupäev, remondileht) ja ühe teie-käsu (Palun parandage …, Saatke …, Ärge võtke …).'),
+      hide(tag(exitCheck(why(purpose(B.gaps('054_t_exit', 'Kontrolli end: kolm lauset.', 'Kirjuta sulgudes olev tegusõna õiges vormis.', [
         'Garantii kehtib veel, nii et palun [parandage] telefon tasuta (parandama).',
         'Palun [saatke] mulle remondiakt ja pildid e-postiga homseks (saatma).',
         'See on juba üks kord teie töökojas [parandatud] telefon (parandama).',
-      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas viisakas käsk ja kesksõna on käes.'), ['parandada → parandage.', 'saata → saatke.', 'parandama → parandatud.'])), {}),
-      purpose(B.selfcheck('054_t_self', ['Ma palun viisakalt, aga kindlalt: parandage, saatke, vastake, ärge võtke.', 'Ma räägin faktidest: millal, mis juhtus, mis on remondilehel.', 'Ma saan aru raadio nõuannetest kaebuse kohta.', 'Ma helistan töökotta ja lepin kokku lahenduse.'], 'Kokkulepe tehtud', 'Ma oskan …'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.'),
+      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas viisakas käsk ja kesksõna on käes.'), ['parandada → parandage.', 'saata → saatke.', 'parandama → parandatud.'])), {}), V6_CUT),
+      teach(selfCheck('054_t_self', ['Kokkulepe on olemas ja üle korratud: mis edasi saab ja millal.', 'Räägin faktidest: remondileht, kuupäev, mis juhtus.', 'Palun teie-käsuga, viisakalt, aga kindlalt: palun kontrollige, ärge võtke.'], 'Kokkulepe tehtud'),
+      'Enesekontroll (v6): samad kolm kriteeriumi mis põhiülesandel, igaüks 0–1–2; õpilane kirjutab ühe oma lause kõnest tõendiks.'),
       tag(homeTask(purpose(B.speaking('054_t_rec', 'Kodus: vasta nagu eksamil.', 'Vasta igale küsimusele kahe-kolme lausega ja salvesta kokku 90–120 sekundit.', [
         'Millist teenust sa kasutad iga kuu ja miks just seda?',
         'Kas sa oled kunagi poele kaevanud ja mis siis juhtus?',
@@ -1216,7 +1326,7 @@ export const LESSONS = withShapes({
         'Mida peaks hea töökoda kliendi heaks tegema?',
         'Kumb on sinu meelest parem: helistada või kirjutada?',
       ], [90, 120]), 'Nii küsib eksamineerija teenuste kohta: õpetaja ütleb, kas põhjendus ja teie-käsk tulid õigesti.')), { task: 'S02', fluency: true }),
-      homework('054_t_homework', ['1. Kirjuta tunni kokkulepe üles: mis on probleem, mida sa palusid ja mis edasi saab.', '2. Vasta eksami küsimustele ja salvesta (ülesanne üleval).', '3. Kirjuta vihikusse kuus palvet teie-käsus: parandada — parandage, saata — saatke …', `4. ${WORDS_HOME}`, NO_RECORDING]),
+      homeCard('054_t_homework', ['1. Kirjuta tunni kokkulepe üles: mis on probleem, mida sa palusid ja mis edasi saab.', `2. Vasta eksami küsimustele ja salvesta (ülesanne lehel). ${NO_RECORDING}`, `3. ${HARJUTA_HOME}`]),
       hide(B.text('054_t_sit', 'Kõne juhatajale', 'Sofia ei ole 89 euroga nõus. Ta loeb veel kord remondiakte ja garantiitingimusi ning helistab siis poe juhatajale Kristo Arule. Õhtul salvestab ta Annale kokkuvõtte ja kirjutab poe kodulehele arvustuse. Nüüd teed sa sama.'), V5_CUT),
       hide(tag(B.reading('054_t_docs', 'Remondiaktid ja tingimused.', 'Loe remondiakte ja tingimusi. Vasta küsimustele: kas Sofia nõue on põhjendatud ja millega ta seda tõestab?', 'Sofia dokumendid', [
         'Remondiakt nr 1 (Nutika töökoda, 7. mai). Klient Sofia Mets tõi meile telefoni Nova 5, mis on ostetud 4. aprillil. Kliendi sõnul ei lae telefon enam üldse. Töökoda vahetas telefonil laadimispesa ja kontrollis üle ka aku. Telefoni seest ei leitud niiskuse jälgi. Tegemist on garantiiremondiga, seega maksab remont kliendile 0 eurot.',
@@ -1251,11 +1361,108 @@ export const LESSONS = withShapes({
     title: 'Kontroll 11: raha, ostlemine ja teenused',
     format: 'exam',
     assessment: true,
-    canDo: 'Ma saan aru lühikestest teadetest ja raadioloost, räägin ilma abita ühest ostust, vahetan poes kingituse ja kirjutan sõbrale nõuande.',
+    canDo: 'Ma leian kirjas õige sõna ja vormi, saan aru raadiointervjuust poe juhatajaga, kirjutan e-poele teate, räägin ilma abita ühest ostust ja lahendan telefonis probleemi e-poega.',
     discover: [
-      half(B.text('055_d_intro', 'Kontroll 11', `See on mooduli 11 kontroll: kuulamine 15 minutit, rääkimine 15 minutit ja kirjutamine 15 minutit, ilma sõnaraamatuta. Rääkimise esimene ülesanne on paralleelne tunni 51 külma stardiga: lõpus võrdled. ${THRESHOLDS}`)),
-      half(B.examPart('055_p_lpart', 'L', { part: 'Kuulamine', minutes: 15, points: 16, tasks: 2, target: 60, note: 'Iga salvestist kuulad kaks korda. Loe enne ülesanded läbi.' })),
-      tag(why(locked(B.examListen('055_p_l1', 'Kuulamine 1. Lühikesed tekstid.', 'Kuulake kaheksat lühikest teksti. Iga tekst kõlab kaks korda. Ühendage iga tekst sellega, mida see ütleb.', 'match', [
+      // ---- Lugemine (12 min, 10 p, B1 vorm): R3b a connected letter ≈ 200 words, 10 gaps, a bank of 12 words (2 review gaps)
+      teach(B.examPart('055_p_rpart', 'R', { exam: 'B1', part: 'Lugemine', minutes: 12, points: 10, tasks: 1, target: 60, note: `Harno B1 eksami vormis, lühendatud: lugemine 12, kuulamine 10, kirjutamine 12 ja rääkimine 9 minutit, kokku 45 minutit, ilma sõnaraamatuta. Rääkimise esimene küsimus on paralleelne tunni 51 külma stardiga. ${THRESHOLDS}` }),
+      'Kontroll 11 (B1_ASSESSMENT_SPINE.md §1–2, rida 055, W1 variant): 2 min sissejuhatus + 45 min neli osa (R 12 · L 10 · W 12 · S 9), siis 15 min tagasisidet = 60 min. Kõik osad Harno B1 vormis: R3b sidus kiri sõbrale (≈ 200 sõna, 10 lünka, pangas 12 sõna, kaks jääb üle), L4 raadiointervjuu poe juhatajaga (105 s, 8 väidet õige / vale, 8. küsib suhtumist), W1b teade e-poele (40–60 sõna, 4 punkti), S1a kaks küsimust (1. = tunni 51 külma stardi paralleel, 2. moodulist 10) + S2 kõne e-poe klienditeenindusse (sinul on varjatud kaart ootamatu infoga). Kordamine: R3b lüngad 1 (moodul 9: töötan müüjana), 2 (moodul 9: olen harjunud liikuma), 4 (moodul 10: sõitsin Tallinnasse) ja 5 (moodul 10: eelistan rongi bussile) — 4 / 18 suletud küsimusest; rääkimise 2. küsimus on moodulist 10 (reisimine). Mooduli rõhk: -na ja protsent + osastav (tund 51), võrdlus -st + -m, … võrra, kaks korda (52), kesksõna nimisõna ees (53), teie-käsk (54). **Kõrvalekalded spine\'ist**: kuulamine on L4 (spine: L3b 8 lauset) — L3b-ga langeks L4 kursusel 9-le ja eksamitundides 5-le (final shape V6-total-L4 / V6-exam-L4; omaniku otsus #1430, baasjoont laiendada ei tohi); salvestus 105 s (spine moodulid 9–18: 2–3 min) — vana salvestus jäi samaks, et uut heli ei peaks tegema. Kirjutamise ja rääkimise hindamine on üks tabel (kontrolli plokkide piir 14, nagu kontrollides 8–10). Rühmas: paarid räägivad õpetajaga, teised kirjutavad samal ajal.'),
+      tag(why(ownText(B.bankText('055_p_r3b', 'Lugemine. Kiri sõbrale.', 'Loe kirja. Kirjuta igasse lünka sobiv sõna pangast; kaks sõna jääb üle.', 'Tere, Ragne!', [
+        'Kirjutan sulle, sest eelmisel nädalal juhtus minuga üks naljakas lugu. Nagu sa tead, töötan ma nüüd [[müüjana]] ühes Tartu raamatupoes. Linnas liigun ainult rattaga, sest olen harjunud iga päev [[liikuma]]. Kahjuks läks minu vana ratas katki. Uus ratas maksab poes 600 eurot ja see on minu jaoks liiga kallis. Seepärast otsisin internetist kasutatud ratast.',
+        '',
+        'Leidsin ühe hea kuulutuse: ratas oli ainult aasta vana ja maksis 250 eurot. See on uuest rattast rohkem kui kaks [[korda]] odavam! Müüja elas Tallinnas, nii et laupäeval sõitsin rongiga [[Tallinnasse]] tema juurde. Buss on odavam, aga ma eelistan rongi [[bussile]], sest rongis saab lugeda. Ratas oli ilus, aga pidurid ei töötanud hästi. Müüja ütles: „Ärge [[muretsege]]! Ma annan teile pidurite pärast 20 eurot [[soodustust]].”',
+        '',
+        'Maksin ülekandega ja sain ratta kohe kätte. Kodus lugesin müüja [[saadetud]] e-kirja. Selgus, et ratas oli ostetud poest ja sellel on veel aasta [[kehtiv]] garantii. Järgmisel päeval viisin ratta poodi ja ütlesin: „Palun [[kontrollige]] pidureid.” Töö oli garantii korras tasuta!',
+        '',
+        'Pidurid on nüüd korras ja ratas on nagu uus. Kas tuled mulle külla? Siis teeme koos rattasõidu! Kallistades, Triinu',
+      ], ['liikuda', 'Tallinnas'], 'g_read')), [
+        'töötama kellena? → -na: müüjana. (kordamine: moodul 9)',
+        'olema harjunud + ma-vorm: harjunud liikuma. („liikuda” on vale: da-vorm ei käi harjunud järel.) (kordamine: moodul 9)',
+        'Võrdlus, kui palju: kaks korda odavam (600 → 250).',
+        'sõitma kuhu? → -sse: Tallinnasse. („Tallinnas” on kus?, mitte kuhu?) (kordamine: moodul 10)',
+        'eelistama mida? millele? → -le: eelistan rongi bussile. (kordamine: moodul 10)',
+        'teie-käsk, keeld: ärge + -ge: ärge muretsege.',
+        'arv + osastav: 20 eurot soodustust.',
+        'kesksõna nimisõna ees: müüja saadetud e-kiri (saatma → saadetud).',
+        '-v-kesksõna: kehtiv garantii (praegu kehtib).',
+        'viisakas palve, teie-käsk: palun kontrollige.',
+      ]), { harno: 'R3b', task: 'R04' }),
+      // ---- Kuulamine (10 min, 8 p, B1 vorm): L4 an interview ≈ 1,8 min, 8 true / false (the recording 055_p_l4.mp3 unchanged)
+      teach(B.examPart('055_p_lpart', 'L', { exam: 'B1', part: 'Kuulamine', minutes: 10, points: 8, tasks: 1, target: 60, note: 'Intervjuu kõlab kaks korda. Enne kuulamist loe väited läbi.' }),
+      'Kuulamine (≈ 10 min): L4 raadiointervjuu elektroonikapoe juhatajaga (105 s, kõlab kaks korda, lukus), 8 väidet õige / vale; iga õige vastus 1 p. Võtmed: V Õ V Õ Õ V Õ V (4 õiget, kõrvuti kuni 2 sama). Valed väited muudavad teksti ühte detaili (kaheksa aastat poes ↔ juhataja kolm aastat; pool müügist ↔ poole hinnast). 8. väide küsib suhtumist (halb arvustus ja kiitus). Salvestus ja tekst on samad mis varem (kontrolli vana kuulamine 4); väited on uued.'),
+      tag(why(ownText(locked(B.examListen('055_p_l4', 'Kuulamine. Intervjuu.', 'Kuula intervjuud kaks korda. Märgi iga väite juurde: õige või vale.', 'truefalse', [
+
+        'Ülle: Tere! Täna on stuudios elektroonikapoe Nutikas juhataja Kristo Aru. Kristo, kui kaua te olete poes töötanud?',
+        'Kristo: Tere! Olen poes töötanud kaheksa aastat, juhataja olen olnud viimased kolm.',
+        'Ülle: Millega kliendid kõige sagedamini teie juurde tulevad?',
+        'Kristo: Kõige rohkem küsitakse telefonide kohta. Teisel kohal on kõrvaklapid ja kolmandal arvutid.',
+        'Ülle: Kas inimesed ostavad nüüd rohkem internetist?',
+        'Kristo: Jah, peaaegu pool meie müügist tuleb e-poest. Aga telefoni tahavad paljud enne ostmist käes hoida, seepärast tullakse ikka poodi.',
+        'Ülle: Mis on teie töö kõige raskem osa?',
+        'Kristo: Kaebused. Enamik kliente on viisakad, aga kui telefon läheb katki, on inimene pahane. Ma saan sellest aru, sest telefon on meie elus väga tähtis.',
+        'Ülle: Kas pood teeb ka vigu?',
+        'Kristo: Muidugi. Hiljuti ütles meie töökoda ühele kliendile, et tema telefon on saanud märjaks. Kui me telefoni uuesti kontrollisime, selgus, et viga oli hoopis akus. Klient sai uue telefoni ja me vabandasime.',
+        'Ülle: Mida te sellest õppisite?',
+        'Kristo: Nüüd lisame igale remondiaktile pildid. Siis näeb klient ise, mida töökoda leidis.',
+        'Ülle: Kas arvustused internetis on teile tähtsad?',
+        'Kristo: Väga. Loen neid iga hommik. Halb arvustus teeb haiget, aga sageli on sellest rohkem kasu kui kiitusest.',
+        'Ülle: Mida te klientidele soovitate?',
+        'Kristo: Hoidke tšekk alles ja tulge probleemiga kohe meie juurde. Mida varem, seda lihtsam on aidata.',
+      ], [
+        ['Kristo on olnud poe juhataja kaheksa aastat.', false],
+        ['Kõige rohkem küsivad kliendid poes telefonide kohta.', true],
+        ['Telefoni ostavad kliendid nüüd ainult internetist.', false],
+        ['Kristo arvates on kaebused töö kõige raskem osa.', true],
+        ['Töökoja viga leiti alles siis, kui telefoni uuesti kontrolliti.', true],
+        ['Klient pidi uue telefoni eest poole hinnast maksma.', false],
+        ['Nüüd lisab töökoda igale remondiaktile pildid.', true],
+        ['Kristo arvates on kiitusest alati rohkem kasu kui halvast arvustusest.', false],
+      ]))), [
+        'Kristo: „Olen poes töötanud kaheksa aastat, juhataja olen olnud viimased kolm.”',
+        'Kristo: „Kõige rohkem küsitakse telefonide kohta.”',
+        'Kristo: „telefoni tahavad paljud enne ostmist käes hoida, seepärast tullakse ikka poodi.” (E-poest tuleb pool müügist, mitte kõik.)',
+        'Ülle küsib, mis on kõige raskem; Kristo: „Kaebused.”',
+        'Kristo: „Kui me telefoni uuesti kontrollisime, selgus, et viga oli hoopis akus.”',
+        'Kristo: „Klient sai uue telefoni ja me vabandasime.” (Pool on müügist, mitte hinnast.)',
+        'Kristo: „Nüüd lisame igale remondiaktile pildid.”',
+        'Suhtumine, Kristo: „Halb arvustus teeb haiget, aga sageli on sellest rohkem kasu kui kiitusest.” — vastupidi.',
+      ]), { harno: 'L4', task: 'L05' }),
+      // ---- Kirjutamine (12 min, 8 p, B1 vorm): W1b a note to an e-shop
+      teach(half(B.examPart('055_t_wpart', 'W', { exam: 'B1', part: 'Kirjutamine', minutes: 12, points: 8, tasks: 1, target: 60, note: 'Üks teade e-poele, 40–60 sõna, kõigist neljast punktist (Harno B1 kirjutamise 1. ülesande vorm).' })),
+      'Kirjutamine (≈ 12 min), hindamine (spine §4.1, W1b 8 p: sisu 0–4 + keel ja vorm 0–4; tasemed on hindamise tabelis lehe lõpus). Piiril näidis (5/8, „harjutan”): „Tere! Ma tellisin kõrvaklapid 3. märtsil. Üks kõrvaklapp ei mängi ja karp katki. Ma tahan uus kõrvaklapid. Helista mulle 5123 4567. Aitäh, Olga” — sisu 3/4 (neli punkti olemas, aga tähtaeg ja tellimuse number puuduvad), keel ja vorm 2/4 (vead ei sega, aga karp oli katki, uued kõrvaklapid, teie-vorm: helistage; sina ja teie segamini). Kindel (7/8): kõik neli punkti, tellitud kõrvaklapid, palun saatke uued nädala jooksul, viisakas lõpp; üks käändeviga.'),
+      tag(rows(B.examWriting('055_t_w1b', 'Kirjutamine. Teade e-poele.', 'Kirjuta e-poele teade 40–60 sõnaga. Kirjuta kõigist neljast punktist.', 'teade', {
+        situation: 'Sa tellisid e-poest kõrvaklapid. Pakk tuli eile, aga üks kõrvaklapp ei mängi ja karp oli katki.',
+        points: ['mida ja millal sa tellisid (tellimuse number)', 'mis on valesti', 'mida sa soovid ja mis ajaks', 'kuidas sinuga ühendust võtta'],
+        words: [40, 60], opening: 'Tere!',
+      }), 4), { harno: 'W1b' }),
+      // ---- Rääkimine (9 min, 20 p, B1 vorm): S1a two questions (1 = parallel of 051's cold task) + S2 a call to an e-shop
+      teach(B.examPart('055_t_spart', 'S', { exam: 'B1', part: 'Rääkimine', minutes: 9, points: 20, tasks: 2, target: 60, note: 'Õpetajaga üks-ühele või paaris: kaks küsimust, siis telefonikõne e-poodi.' }),
+      'Rääkimine (≈ 9 min), hindamine (spine §4.4, 4 kriteeriumi × 0–5): 5 = arendab vastust (põhjus või näide mõlemas vastuses), kõnes küsib ja ütleb kõik kaardi punktid, reageerib ootamatule infole, alustab ja lõpetab viisakalt, kordab kokkuleppe, sidesõnad, vead ei sega · 3 = vastab 1–2 lausega, üks kaardi punkt puudub, pausid · 1 = sõna või fraas, õpetaja aitab tihti · 0 = ei tee ülesannet. Esimene küsimus on paralleelne uus ülesanne (tunni 51 külm start): ära aita ega paranda, märgi samad kolm asja (mitu lauset; ja / aga / sest / kui; vormid: hind ja protsent, -na, võrdlus) ja kirjuta tulemuse plokki võrdlus. Teine küsimus on moodulist 10 (reisimine).'),
+      teach(tag(B.speaking('055_t_s1', 'Rääkimine 1. Kaks küsimust.', 'Vasta mõlemale küsimusele. Esimesele vasta 60–90 sekundit ilma abita.', [
+        'Räägi ühest asjast, mille sa hiljuti ostsid või tellisid: mida ja kust, kui palju see maksis, kas sellel oli soodustust ja kas oled ostuga rahul?',
+        'Kuidas sa tavaliselt teise Eesti linna sõidad ja miks just nii?',
+      ], [60, 90]), { harno: 'S1a', level: 4 }),
+      'Paralleelne uus ülesanne (tunni 51 külm start) on esimene küsimus: sama hindamine, sarnane teema. Teine küsimus 30–40 sekundit, kordamine (moodul 10: reisimine).'),
+      teach(tag(B.rolecards('055_t_call', 'Rääkimine 2. Pakk ei tulnud.', 'Helista e-poe klienditeenindusse ja lepi kokku lahendus.',
+        'Sina helistad: tellisid e-poest kümme päeva tagasi jalanõud (suurus 39, 49 €, makstud kaardiga). E-pood lubas paki kolme tööpäevaga, aga sinu pakiautomaati pole midagi tulnud. Selgita probleemi, küsi, kus pakk on, ja lepi kokku lahendus. Korda kokkulepe üle.',
+        'Sina oled e-poe klienditeenindaja. Vasta küsimustele oma kaardi järgi.',
+        [], []), { harno: 'S2', task: 'S04' }),
+      'S2 (≈ 5 min). Õpetaja on e-poe klienditeenindaja, VARJATUD kaart (ütle ainult küsimise peale): pakk saadeti kogemata Tartu pakiautomaati ja tuli eile laost tagasi; uut pakki saab saata homme, tasuta. Ootamatu info: „Kahjuks ei ole suurust 39 enam laos. Saame saata suuruse 40 või kanda makstud raha tagasi 14 päeva jooksul.” Õnnestunud, kui õpilane selgitab probleemi (tellimus, kuupäev, makstud summa), küsib, kus pakk on, reageerib ootamatule infole (küsib, kas suurus 40 on väga suur, valib raha tagasi või teise suuruse), palub teie-käsuga (Palun saatke … / Palun kandke …) ja kordab kokkuleppe üle.'),
+      // ---- one scoring table for the open parts (W1b 8 + S 20): the control's 14-block budget
+      keep({ ...B.rubricSpeaking('055_t_rs'), data: { ...B.rubricSpeaking('055_t_rs').data, title: 'Hindamine: kirjutamine (8) ja rääkimine (20 punkti).', instruction: 'Kirjutamine: kaks kriteeriumi, igaüks 0–4. Rääkimine: neli kriteeriumi, igaüks 0–5.', scale: 'custom', criteria: [...W1B_LEVELS.map((c) => ({ ...c, name: `Kirjutamine: ${c.name.toLocaleLowerCase('et')}` })), ...SPEAKING_B1.map((c) => ({ ...c, name: `Rääkimine: ${c.name.toLocaleLowerCase('et')}` }))] } }),
+      // ---- feedback (15 min): the result 4 × 25, one self-check, „Paranda kolm viga”
+      teach(B.table('055_t_profile', 'Minu tulemus.', 'Kirjuta iga osa punktid ja protsent. × 25 = punktid jagatud maksimumiga, korda 25.', 'Osa, Punktid, %, × 25, Tase', [
+        'Tase: 70 % ja üle oskan · 50–69 % harjutan · alla 50 % kordame |  |  |  | ',
+        'Lugemine (10) |  |  |  | ',
+        'Kuulamine (8) |  |  |  | ',
+        'Kirjutamine (8) |  |  |  | ',
+        'Rääkimine (20) |  |  |  | ',
+        'Kokku (100) — ükski osa ei tohi olla 0 punkti |  |  |  | ',
+        'Rääkimine ilma abita: tund 51 → tund 55 (mis paranes?) |  |  |  | ',
+        'Paranda kolm viga: kirjuta kolm alla joonitud vastust õigesti. |  |  |  | ',
+      ]), 'Tagasiside (15 min). Osa punktid → × 25 (üks koht pärast koma), näiteks R 7/10 = 17,5, L 5/8 = 15,6. Kokku 100 nagu Harno skaalal. Kui osa on 0 punkti, kontroll ei ole sooritatud. Alla 50 % osas: üks järeletöö kodus selle oskuse kohta (Harjuta → moodul 11 või mooduli leht: lugemine → tunnid 51 ja 53, kuulamine → tunnid 52 ja 54, kirjutamine → tund 53, rääkimine → tunnid 51 ja 54) ja nõrgem lõppülesanne järgmise tunni esimeseks jaamaks; moodulit ei korrata. Rääkimise võrdlusrida: tunni 51 külm start ja selle tunni esimene küsimus (kolm märget).'),
+      B.selfcheck('055_t_self', ['Ma leian kirjas õige sõna ja vormi ning saan aru intervjuust poe juhatajaga.', 'Ma kirjutan e-poele teate kõigist neljast punktist.', 'Ma räägin ilma abita ühest ostust ja lahendan telefonis probleemi e-poega.'], 'Moodul 11 tehtud'),
+      hide(B.text('055_d_intro', 'Kontroll 11', `See on mooduli 11 kontroll: kuulamine 15 minutit, rääkimine 15 minutit ja kirjutamine 15 minutit, ilma sõnaraamatuta. Rääkimise esimene ülesanne on paralleelne tunni 51 külma stardiga: lõpus võrdled. ${THRESHOLDS}`), V6_CONTROL),
+      hide(tag(why(locked(B.examListen('055_p_l1', 'Kuulamine 1. Lühikesed tekstid.', 'Kuulake kaheksat lühikest teksti. Iga tekst kõlab kaks korda. Ühendage iga tekst sellega, mida see ütleb.', 'match', [
         'Esimene tekst. Head kliendid! Täna kella kaheksani on kõik talvesaapad poole hinnaga. Pakkumine kehtib ainult kingapoes teisel korrusel.',
         'Teine tekst. Tere, siin pakiautomaatide teenindus. Teie pakk ootab automaadis veel kolm päeva. Pärast seda saadetakse see tagasi.',
         'Kolmas tekst. Tere, siin Kodutehnika. Teie tellitud pesumasin tuuakse koju neljapäeval kella kümne ja kahe vahel. Palun olge kodus.',
@@ -1282,8 +1489,8 @@ export const LESSONS = withShapes({
         'Kuues tekst: „kümme protsenti soodustust”.',
         'Seitsmes tekst: „kolme tööpäeva jooksul”.',
         'Kaheksas tekst: „Ülehomme oleme jälle avatud”.',
-      ]), { harno: 'L1', task: 'L01' }),
-      tag(why(locked(B.examListen('055_p_l2', 'Kuulamine 2. Raadiolugu.', 'Kuulake raadiolugu kasutatud asjade ostmisest kaks korda. Märkige, kas väide on õige või vale.', 'truefalse', [
+      ]), { harno: 'L1', task: 'L01' }), V6_CONTROL),
+      hide(tag(why(locked(B.examListen('055_p_l2', 'Kuulamine 2. Raadiolugu.', 'Kuulake raadiolugu kasutatud asjade ostmisest kaks korda. Märkige, kas väide on õige või vale.', 'truefalse', [
         'Diktor: Head kuulajad! Kasutatud asjade ostmine on Eestis populaarne. Näiteks Uuskasutuskeskus loodi kahe tuhande neljandal aastal ja selle esimene pood oli Tallinnas Paide tänaval. Kahe tuhande kahekümne viiendal aastal oli sellel juba kaheksateist poodi üheksas linnas ja ka e-pood.',
         'Diktor: Miks inimesed ostavad kasutatud asju? Kõige sagedamini on põhjuseks hind. Kasutatud lasteriided on palju odavamad kui uued, aga lapsed kasvavad neist välja sama kiiresti.',
         'Diktor: Teine põhjus on loodus. Kui ostame kasutatud jope, ei pea tehas uut tegema. Nii kulub vähem vett ja energiat.',
@@ -1309,28 +1516,12 @@ export const LESSONS = withShapes({
         'Viies lõik: „kasutatud asjale ei anta tavaliselt pikka garantiid”.',
         'Kuues lõik: „anda asi ostjale alles siis, kui raha on kontol”.',
         'Viimane lõik: „Vanad riided ei käi tavalisse prügikasti.”',
-      ]), { harno: 'L4', task: 'L05' }),
-      half(B.examPart('055_t_spart', 'S', { part: 'Rääkimine', minutes: 15, points: 10, tasks: 2, target: 60, note: 'Üks-ühele. Ülesanne 1 on ilma abita; ülesanne 2 on vestlus poes õpetajaga.' })),
-      teach(tag(half(B.speaking('055_t_s1', 'Rääkimine 1. Üks ost või teenus.', 'Räägi 90–120 sekundit ilma abita ja ilma märkmeteta.', [
-        'Räägi ühest ostust või teenusest, millega sa olid väga rahul või üldse mitte rahul: mis see oli, kui palju see maksis, mis juhtus ja mida sa teistele soovitad?',
-      ], [90, 120])), { harno: 'S1a', level: 4 }),
-      'Paralleelne uus ülesanne (tunni 51 külm start): sama hindamine, sarnane teema. Ära aita ega paranda. Märgi samad kolm asja (mitu lauset, sidesõnad, vormid: hind ja protsent, -na, võrdlus, kesksõna, teie-käsk) ja võrdle tunni 51 märkmetega. Punktid 0–5: sisu ja seotus 0–2, sõnavara 0–1, vormid 0–2.'),
-      teach(tag(half(B.rolecards('055_t_call', 'Rääkimine 2. Poes: vahetan kingituse.', 'Sa said kingituseks kampsuni, aga see on liiga väike. Mine poodi ja vaheta see.',
-        'Olukord: kampsun on suuruses S, sul on vaja suurust L. Tšekk on sõbra käes.\nEesmärk: selgita probleemi, küsi teist suurust või raha tagasi, reageeri müüja vastusele ja lepi kokku lahendus.',
-        'Müüja kaart on õpetajal.', [], [])), { harno: 'S2', task: 'S10' }),
-      'Õpetaja on müüja (kampsun maksab 35 €, vahetada saab 30 päeva jooksul) ja ütleb ühe ootamatu asja: „Tšekita me raha tagasi ei anna, aga vahetada saab. Suurus L on kahjuks alles ainult hallina.” Punktid 0–5: selgitab probleemi ja küsib lahendust 0–2, reageerib ootamatule infole (Kas seda on ka …-na? Kas te saaksite tellida?) 0–1, vormid (suuruses L, -na, teie-käsk: palun vahetage) 0–1, kordab kokkuleppe üle 0–1.'),
-      half(B.examPart('055_t_wpart', 'W', { part: 'Kirjutamine', minutes: 15, points: 8, tasks: 1, target: 60, note: 'Üks sõnum, 60–80 sõna, kõigist neljast punktist.' })),
-      tag(teach(half(rows(B.examWriting('055_t_w1', 'Kirjutamine. Nõuanne sõbrale.', 'Kirjuta sõbrale sõnum 60–80 sõnaga. Kirjuta kõigist neljast punktist.', 'teade', {
+      ]), { harno: 'L4', task: 'L05' }), V6_CONTROL),
+      hide(tag(teach(half(rows(B.examWriting('055_t_w1', 'Kirjutamine. Nõuanne sõbrale.', 'Kirjuta sõbrale sõnum 60–80 sõnaga. Kirjuta kõigist neljast punktist.', 'teade', {
         situation: 'Sõber tahab osta uut telefoni ja küsib sinult nõu.',
         points: ['mida sa soovitad osta ja miks', 'kus see on odavam ja mille võrra', 'millele poes tähelepanu pöörata (garantii, tšekk)', 'üks hoiatus oma kogemusest'],
         words: [60, 80], opening: 'Tere!',
-      }), 10)), 'Punktid: iga sisupunkt 1 (kokku 4), keel ja vorm 0–4 (võrdlus: odavam kui / -st odavam, … võrra; kesksõna või teie-käsk, kui sobib; selge sõnum).'), { harno: 'W1b' }),
-      teach(half(B.table('055_t_profile', 'Minu tulemus.', 'Lävendid: Harno 60 %, KeeleSepp 70 % / 80 %. Kirjuta punktid ja protsent ning võrdle rääkimist tunniga 51.', 'Osa, Minu punktid, Minu %, Mis paranes?', [
-        'Kuulamine (16 p) |  |  | ',
-        'Rääkimine (10 p) |  |  | ',
-        'Kirjutamine (8 p) |  |  | ',
-        'Rääkimine 1 ja tund 51 |  |  | ',
-      ])), 'Õpetajale: viimane rida on tunni 51 külma stardi ja selle tunni rääkimise 1 võrdlus (kolm märget). Kui mõni osa jääb alla 60 %, anna selle osa tund kodutööks uuesti (kuulamine → tunnid 52 ja 54, rääkimine → tunnid 51 ja 54, kirjutamine → tund 53).'),
+      }), 10)), 'Punktid: iga sisupunkt 1 (kokku 4), keel ja vorm 0–4 (võrdlus: odavam kui / -st odavam, … võrra; kesksõna või teie-käsk, kui sobib; selge sõnum).'), { harno: 'W1b' }), V6_CONTROL),
       hide(B.vocab('055_d_vocab', 'Mooduli võtmesõnad.', ['soodustus — скидка', 'garantii — гарантия', 'tšekk — чек', 'kasutatud — подержанный', 'kauplema — торговаться', 'tagastama — возвращать (товар)', 'parandama — чинить', 'tellimus — заказ', 'kaebus — жалоба', 'nõudma — требовать', 'tõend — доказательство', 'arvustus — отзыв']), V5_CUT),
       hide(B.choice('055_d_quiz', 'Mida sa moodulist mäletad?', 'Need küsimused on mooduli lugudest ja vormidest. Vali igale küsimusele üks õige vastus.', [
         ['Kui palju maksis Sofia uus telefon koos ümbrise ja kaitseklaasiga?', '271 eurot', '256 eurot', '320 eurot'],
@@ -1414,7 +1605,6 @@ export const LESSONS = withShapes({
         'Üks-ühele: õpetaja küsib nagu eksamineerija ega aita; vahel küsib ta lisaks „Miks?” või „Kas näiteks…?”. Lõpus küsib õpilane õpetajalt kaks küsimust samal teemal.'), V5_CUT),
     ],
     practice: [
-      hide(B.examPart('055_p_rpart', 'R', { minutes: 50, points: 33, tasks: 4, note: 'Lugemisosa on Harno B1 vormis ja täispikkuses: neli ülesannet, 33 punkti. Eesmärk on vähemalt 27 punkti (80 %).' }), V5_CUT),
       hide(tag(B.adsmatch('055_p_r1', 'Lugemine 1. Teenused.', 'Lugege olukordi ja teenuste kuulutusi. Kirjutage iga olukorra juurde sobiva kuulutuse täht; mõnda kuulutust võib kasutada mitu korda.', [
         ['Telefoniparandus Kiire Käsi', 'Vahetame ekraani ja aku sama päeva jooksul. Hinnapakkumine on tasuta. Kõikidele töödele kuuekuuline garantii. Avatud iga päev 10–19, ka pühapäeval.'],
         ['Taaskasutuspood Teine Ring', 'Võtame vastu puhtaid riideid, raamatuid ja mänguasju. Müüme kasutatud mööblit ja lasteriideid kuni 70 % odavamalt. Ostetud mööbli toome koju 10 euro eest.'],
@@ -1503,34 +1693,6 @@ export const LESSONS = withShapes({
         'Sõnum blokeeritud kaardi kohta oli [petise] sõnum.',
         'Viktori pangakaart kehtib kuni järgmise aasta [maini|maikuuni].',
       ]), { harno: 'L3b' }), V5_CUT),
-      hide(tag(B.examListen('055_p_l4', 'Kuulamine 4. Intervjuu.', 'Kuulake intervjuud poe juhatajaga. Otsustage iga väite kohta, kas see on õige või vale.', 'truefalse', [
-        'Ülle: Tere! Täna on stuudios elektroonikapoe Nutikas juhataja Kristo Aru. Kristo, kui kaua te olete poes töötanud?',
-        'Kristo: Tere! Olen poes töötanud kaheksa aastat, juhataja olen olnud viimased kolm.',
-        'Ülle: Millega kliendid kõige sagedamini teie juurde tulevad?',
-        'Kristo: Kõige rohkem küsitakse telefonide kohta. Teisel kohal on kõrvaklapid ja kolmandal arvutid.',
-        'Ülle: Kas inimesed ostavad nüüd rohkem internetist?',
-        'Kristo: Jah, peaaegu pool meie müügist tuleb e-poest. Aga telefoni tahavad paljud enne ostmist käes hoida, seepärast tullakse ikka poodi.',
-        'Ülle: Mis on teie töö kõige raskem osa?',
-        'Kristo: Kaebused. Enamik kliente on viisakad, aga kui telefon läheb katki, on inimene pahane. Ma saan sellest aru, sest telefon on meie elus väga tähtis.',
-        'Ülle: Kas pood teeb ka vigu?',
-        'Kristo: Muidugi. Hiljuti ütles meie töökoda ühele kliendile, et tema telefon on saanud märjaks. Kui me telefoni uuesti kontrollisime, selgus, et viga oli hoopis akus. Klient sai uue telefoni ja me vabandasime.',
-        'Ülle: Mida te sellest õppisite?',
-        'Kristo: Nüüd lisame igale remondiaktile pildid. Siis näeb klient ise, mida töökoda leidis.',
-        'Ülle: Kas arvustused internetis on teile tähtsad?',
-        'Kristo: Väga. Loen neid iga hommik. Halb arvustus teeb haiget, aga sageli on sellest rohkem kasu kui kiitusest.',
-        'Ülle: Mida te klientidele soovitate?',
-        'Kristo: Hoidke tšekk alles ja tulge probleemiga kohe meie juurde. Mida varem, seda lihtsam on aidata.',
-      ], [
-        ['Kristo on olnud poe juhataja kaheksa aastat.', false],
-        ['Kõige rohkem küsivad kliendid poes telefonide kohta.', true],
-        ['Peaaegu pool poe müügist tuleb e-poest.', true],
-        ['Telefoni ostavad kliendid nüüd ainult internetist.', false],
-        ['Kristo arvates on kaebused töö kõige raskem osa.', true],
-        ['Töökoja viga leiti alles siis, kui telefoni uuesti kontrolliti.', true],
-        ['Klient pidi uue telefoni eest poole hinnast maksma.', false],
-        ['Nüüd lisab töökoda igale remondiaktile pildid.', true],
-        ['Kristo ei loe internetis kirjutatud arvustusi.', false],
-      ]), { harno: 'L4' }), V5_CUT),
       hide(B.rubric('055_p_rcheck', 'Lugemise strateegiad: mis aitas?', 'Märgi pärast lugemisosa, mida sa tegid. Mida teed järgmisel korral teisiti?', ['Lugesin enne teksti olukorrad või küsimused ja jooni alla võtmesõnad.', 'Leidsin tekstist sama mõtte teiste sõnadega.', 'Jälgisin aega: lugemisele kokku 50 minutit.', 'Jätsin raske lünga vahele ja tulin hiljem tagasi.']), V5_CUT),
       hide(B.rubric('055_p_lcheck', 'Kuulamise strateegiad: mis aitas?', 'Märgi pärast kuulamisosa, mida sa tegid. Mida teed järgmisel korral teisiti?', ['Lugesin enne kuulamist küsimused ja valikud läbi.', 'Esimesel kuulamisel märkisin vastuse, teisel kontrollisin.', 'Kirjutasin numbrid ja nimed kohe üles.', 'Kui vastus jäi kuulmata, läksin edasi järgmise küsimuse juurde.']), V5_CUT),
       hide(B.rubric('055_p_points', 'Minu punktid: lugemine ja kuulamine.', 'Kirjuta oma punktid osade kaupa ja võrdle neid eesmärgiga.', ['Lugemine: … / 33 (eesmärk 27)', 'Kuulamine: … / 30 (eesmärk 24)', 'Kõige raskem ülesanne oli: …', 'Kordan enne järgmist moodulit: …']), V5_CUT),
@@ -1552,9 +1714,7 @@ export const LESSONS = withShapes({
         'Pesumasin maksab 15 € nädalas, kolm nädalat kokku 40 €.', 'Masina toome koju järgmisel tööpäeval kell 9–12.', 'Paigaldamine on tasuta.', 'Maksta saab kaardiga või arvega.', 'Küsige helistaja nime ja aadressi.',
       ]]), { harno: 'S2' }),
       'Üks-ühele: õpetaja on rendifirma töötaja (eksamineerija roll), siis vahetage. Hinda: kas kõik kaardi küsimused said küsitud ja vastatud.'), V5_CUT),
-      hide(B.rubricSpeaking('055_t_rs', 'Hindamine: rääkimine (20 punkti).'), V5_CUT),
       hide(B.rubric('055_t_points', 'Minu punktid: kirjutamine ja rääkimine.', 'Kirjuta kirjutamise ja rääkimise punktid ning võrdle neid eesmärgiga.', ['Kirjutamine: … / 20 (eesmärk 16)', 'Rääkimine: … / 20 (eesmärk 16)', 'Kõige parem õnnestus mul: …', 'Järgmisel korral teen teisiti: …']), V5_CUT),
-      hide(B.selfcheck('055_t_self', ['Ma saan aru kuulutustest, artiklitest, teadetest ja intervjuudest raha ja teenuste kohta.', 'Ma kasutan õigesti võrdlust, kesksõnu ja teie-käsku.', 'Ma kirjutan teate ja jutu etteantud pealkirjaga.', 'Ma vastan teemaküsimustele, lepin kokku ja teen telefonikõne.'], 'Moodul 11 eksam tehtud'), V5_CUT),
     ],
   },
 }, {
