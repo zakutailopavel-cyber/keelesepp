@@ -53,6 +53,9 @@ const homework = (id, items) => B.phrasebank(id, [['Kodutöö', items]]);
 const WORDS_HOME = 'Tunni sõnad: Harjuta → Sõnad (moodul 5). Korda neid seal iga päev paar minutit.';
 const NO_RECORDING = 'Kui salvestada ei saa, räägi see järgmise tunni alguses õpetajale.';
 // one line for every block taken off the sheets by the v5 rewrite
+// more writing lines than the card's default (a half-width card holds fewer words a line)
+const rows = (block, n) => ({ ...block, data: { ...block.data, lines: n } });
+const V6_W2 = 'B1_ASSESSMENT_SPINE §1 (2026-11-30): kontroll 5 on W2 variant — lühisõnumi asemel lugu pealkirja järgi (W2a), üks kirjutamisülesanne';
 const V5_CUT = 'v5 (2026-11-25): lehelt maha — tunni eelarve, üks sisend, tegelased, eksamirubriik ainult kontrollis';
 const V5_DRILL = 'v5 (2026-11-25): drill Harjutasse — lehelt maha, ülesanded jäävad Harjuta harjutusteks';
 // a block beside another one on the page (two columns)
@@ -1190,10 +1193,10 @@ export const LESSONS = withShapes({
     title: 'Kontroll 5: minevik ja kogemused',
     format: 'exam',
     assessment: true,
-    canDo: 'Ma saan aru, kui inimesed räägivad sellest, mis juhtus, räägin ilma abita ühest erilisest päevast, jutustan sõbrale, mis juhtus, ja kirjutan lühikese sõnumi minevikus.',
+    canDo: 'Ma saan aru, kui inimesed räägivad sellest, mis juhtus, räägin ilma abita ühest erilisest päevast, jutustan sõbrale, mis juhtus, ja kirjutan pealkirja järgi loo minevikus.',
     discover: [
-      half(B.text('025_d_intro', 'Kontroll 5', `See on mooduli 5 kontroll Harno A2 eksami vormis: kuulamine 15 minutit, rääkimine 15 minutit ja kirjutamine 15 minutit, ilma sõnaraamatuta. Rääkimise esimene ülesanne on paralleelne tunni 21 külma stardiga: lõpus võrdled. ${THRESHOLDS}`)),
-      half(B.examPart('025_p_lpart', 'L', { part: 'Kuulamine', minutes: 15, points: 14, tasks: 2, target: 60, note: `Iga salvestist kuulad kaks korda. ${THRESHOLDS}` })),
+      half(B.text('025_d_intro', 'Kontroll 5', `See on mooduli 5 kontroll Harno A2 eksami vormis: kuulamine 13 minutit, rääkimine 12 minutit ja kirjutamine 20 minutit, ilma sõnaraamatuta. Rääkimise esimene ülesanne on paralleelne tunni 21 külma stardiga: lõpus võrdled. ${THRESHOLDS}`)),
+      half(B.examPart('025_p_lpart', 'L', { part: 'Kuulamine', minutes: 13, points: 14, tasks: 2, target: 60, note: `Iga salvestist kuulad kaks korda. ${THRESHOLDS}` })),
       tag(why(locked(B.examListen('025_p_l2', 'Kuulamine 1. Raadiointervjuu.', 'Kuula intervjuud kaks korda. Märgi, kas väide on õige või vale.', 'truefalse', [
         'Saatejuht: Tere, kuulajad! Stuudios on Ene Kask, kes käis suvel jalgsi Tallinnast Tartusse. Tere, Ene!',
         'Ene: Tere! Jah, ma kõndisin peaaegu kaks nädalat.',
@@ -1239,7 +1242,7 @@ export const LESSONS = withShapes({
         '„läksime sõpradega kohvikusse ja sõime kooki”.',
         '„Ma ostsin sulle plaadi.”',
       ]), { harno: 'L3a', task: 'L07' }),
-      half(B.examPart('025_t_spart', 'S', { part: 'Rääkimine', minutes: 15, points: 10, tasks: 2, target: 60, note: 'Üks-ühele või paaris. Ülesanne 1 on ilma abita; ülesanne 2 on jutustus ja küsimused.' })),
+      half(B.examPart('025_t_spart', 'S', { part: 'Rääkimine', minutes: 12, points: 10, tasks: 2, target: 60, note: 'Üks-ühele või paaris. Ülesanne 1 on ilma abita; ülesanne 2 on jutustus ja küsimused.' })),
       teach(tag(half(B.speaking('025_t_s1', 'Rääkimine 1. Üks eriline päev.', 'Räägi 60–90 sekundit ilma abita ja ilma märkmeteta.', [
         'Räägi ühest päevast sel aastal, mis oli sinu jaoks eriline. Kus sa olid, mida sa tegid ja mis juhtus?',
       ], [60, 90])), { harno: 'S1a', level: 4 }),
@@ -1249,16 +1252,17 @@ export const LESSONS = withShapes({
         'Sina ei saanud väljasõidule tulla. Küsi sõbralt vähemalt kolm küsimust: kus te käisite, mida te sõite, mis oli kõige toredam. Ütle, kas sa tahad järgmisel korral tulla.',
         [], []), { harno: 'S2' }),
       'Õpetaja on B ja küsib kolm küsimust, üks neist ootamatu („Miks te nii hilja tagasi tulite?”). Punktid 0–5: jutustus järjekorras (loo sõnad) 0–2, vastab küsimustele 0–1, lihtminevik ja eitus 0–1, ajasõna ees → tegusõna teisel kohal 0–1.'),
-      half(B.examPart('025_t_wpart', 'W', { part: 'Kirjutamine', minutes: 15, points: 8, tasks: 1, target: 60, note: 'Üks sõnum, 50–70 sõna, kõigist neljast punktist.' })),
-      tag(teach(half(B.examWriting('025_t_w1', 'Kirjutamine. Sõnum: minu nädalavahetus.', 'Kirjuta sõbrale sõnum 50–70 sõnaga. Kirjuta kõigist neljast punktist.', 'kiri', {
-        situation: 'Sõber küsib: „Kuidas su nädalavahetus möödus? Kas sa käisid laadal?”',
-        points: ['kus sa laupäeval käisid ja kellega', 'mida sa seal nägid või ostsid', 'mida sa ei jõudnud teha ja miks', 'mida sa järgmisel nädalavahetusel teed'],
-        words: [50, 70], opening: 'Tere!',
-      })), 'Punktid: iga sisupunkt 1 (kokku 4), keel ja vorm 0–4 (lihtminevik -si- / -s- ja erandid, eitus ei …-nud + osastav, ajasõna ees → tegusõna teisel kohal, loo sõnad).'), { harno: 'W1b' }),
+      half(B.examPart('025_t_wpart', 'W', { part: 'Kirjutamine', minutes: 20, points: 12, tasks: 1, target: 60, note: 'Üks lugu pealkirja järgi, 60–80 sõna, kõigist neljast punktist.' })),
+      teach(tag(half(rows(B.examWriting('025_t_w2', 'Kirjutamine. Lugu pealkirja järgi.', 'Kirjuta lugu 60–80 sõnaga. Kirjuta kõigist neljast punktist ja kasuta minevikku.', 'jutt', {
+        situation: 'Kirjuta lugu pealkirjaga „Päev, mil kõik läks teisiti”.',
+        points: ['kus ja millal see oli', 'mis plaan sul oli', 'mis äkki juhtus ja mida sa tegid', 'kuidas päev lõppes ja mida sa tundsid'],
+        words: [60, 80],
+      }), 12)), { harno: 'W2a' }),
+      'Harno W2a (B1_ASSESSMENT_SPINE §1, rida 025: W2 variant; pikkus 60–80 sõna, A2+ tase). Punktid 12 = 4 kriteeriumi × 0–3: ülesande täitmine (kõik neli punkti, pealkiri) · ülesehitus ja seotus · sõnavara · vormid ja lauseehitus (§4.3). Jälgi lihtminevikku (-si- / -s- ja erandid läksin / nägin / sõin), eitust ei …-nud + osastav, ajasõna ees → tegusõna teisel kohal ja loo sõnu (kõigepealt, siis, äkki, õnneks, lõpuks). Alla 50 sõna: ülesande täitmine kuni 1 punkt.'),
       teach(half(B.table('025_t_profile', 'Minu tulemus.', 'Arvuta iga osa punktid ja protsent ning võrdle rääkimist ilma abita tunni 21 külma stardiga. Lävendid: Harno 60 %, KeeleSepp 70 % / 80 %.', 'Osa, Minu punktid, Minu %, Mis paranes?', [
         'Kuulamine (14 punkti) |  |  | ',
         'Rääkimine (10 punkti) |  |  | ',
-        'Kirjutamine (8 punkti) |  |  | ',
+        'Kirjutamine (12 punkti) |  |  | ',
         'Rääkimine ilma abita (tund 21 → tund 25) |  |  | ',
       ])), 'Õpetajale: viimane rida on tunni 21 külma stardi ja selle tunni rääkimise 1 võrdlus (kolm märget). Kui mõni osa jääb alla 60 %, anna selle osa tund kodutööks uuesti (kuulamine → tund 22 või 24, rääkimine → tunnid 22 ja 23, kirjutamine → tund 21 või 24).'),
       hide(B.vocab('025_d_vocab', 'Mooduli võtmesõnad.', ['ärkama — просыпаться', 'otsima — искать', 'ülemus — начальник', 'eelmisel nädalal — на прошлой неделе', 'kõigepealt — сначала', 'vabatahtlik — волонтёр', 'järjekord — очередь', 'äkki — вдруг', 'õnneks — к счастью', 'ootamatu — неожиданный']), V5_CUT),
@@ -1415,13 +1419,13 @@ export const LESSONS = withShapes({
       hide(B.rubric('025_p_points', 'Minu punktid.', 'Arvuta punktid. Eesmärk on vähemalt 80 % igas osas.', ['Lugemine 1–5: … / 31 (eesmärk 25)', 'Kuulamine 1–4: … / 27 (eesmärk 22)', 'B1 ülesanded (lugemine 5, kuulamine 1): … / 15', 'Kordan enne järgmist moodulit: …']), V5_CUT),
     ],
     transfer: [
-      hide(tag(B.examWriting('025_t_w2', 'Kirjutamine 2 (B1). Lugu.', 'Kirjutage lugu 70–90 sõnaga. Kirjutage kõigist punktidest ja kasutage minevikku.', 'jutt', {
-        situation: 'Kirjutage lugu pealkirjaga „Päev, mil kõik läks teisiti”.',
-        points: ['kus ja millal see oli', 'mis plaan teil oli', 'mis äkki juhtus ja mida te tegite', 'kuidas päev lõppes ja mida te tundsite'],
-        words: [70, 90],
-      }), { harno: 'W2a' }), V5_CUT),
+      hide(tag(teach(half(B.examWriting('025_t_w1', 'Kirjutamine. Sõnum: minu nädalavahetus.', 'Kirjuta sõbrale sõnum 50–70 sõnaga. Kirjuta kõigist neljast punktist.', 'kiri', {
+        situation: 'Sõber küsib: „Kuidas su nädalavahetus möödus? Kas sa käisid laadal?”',
+        points: ['kus sa laupäeval käisid ja kellega', 'mida sa seal nägid või ostsid', 'mida sa ei jõudnud teha ja miks', 'mida sa järgmisel nädalavahetusel teed'],
+        words: [50, 70], opening: 'Tere!',
+      })), 'Punktid: iga sisupunkt 1 (kokku 4), keel ja vorm 0–4 (lihtminevik -si- / -s- ja erandid, eitus ei …-nud + osastav, ajasõna ees → tegusõna teisel kohal, loo sõnad).'), { harno: 'W1b' }), V6_W2),
+      hide(B.rubricW2('025_t_rw2', 'Hindamine: kirjutamine 2 (12 punkti).'), 'v6 (2026-11-30): kriteeriumid on kirjutamise õpetaja märkuses — kontrollis ≤ 10 plokki'),
       hide(B.rubricW1('025_t_rw1', ['miks ei saa tulla', 'mida eile tegi', 'mida Annalt palub', 'millal kohtuvad'], 'Hindamine: kirjutamine 1 (8 punkti).'), V5_CUT),
-      hide(B.rubricW2('025_t_rw2', 'Hindamine: kirjutamine 2 (12 punkti).'), V5_CUT),
       hide(tag(B.speaking('025_t_s0', 'Rääkimine. Tutvumine.', 'Vastake eksamineerija küsimustele lühidalt, kahe-kolme lausega.', ['Kuidas teid kutsutakse ja kus te elate?', 'Mida te eile pärast tööd või kooli tegite?', 'Kus te käisite viimati reisil?'], [45, 60]), { harno: 'S0' }), V5_CUT),
       hide(teach(tag(B.phoneCards('025_t_s2', 'Rääkimine 2 (B1). Telefonikõne.', 'A helistab Linnalehe toimetusse, B on toimetaja. Siis vahetage kaardid.', 'Te tahate minna lugude õhtule, aga teil on küsimusi.', ['Helistaja', ['Tervitage ja öelge, miks helistate.', 'Küsige, millal ja kus lugude õhtu on.', 'Küsige, kas pilet maksab midagi.', 'Küsige, kas võib kaasa võtta sõbra.', 'Küsige, kus saab autot parkida.']], ['Toimetaja', ['Õhtu on neljapäeval kell 18 Tähe tänav 8.', 'Sissepääs on tasuta, aga registreerida tuleb.', 'Kohti on 40, kaks on veel vabad.', 'Sõbra võib kaasa võtta, kui ta registreerub.', 'Parkla on maja taga, esimene tund tasuta.']]), { harno: 'S2' }),
       'Üks-ühele: õpetaja on toimetaja ja annab info ainult küsimise peale; siis vahetage kaardid. Hinda hindamisjuhendiga, vähemalt 16 punkti 20-st.'), V5_CUT),

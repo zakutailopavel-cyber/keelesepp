@@ -2,7 +2,7 @@
 // line drawings the content agent made from hand-written SVG (not generated) as working pictures in the
 // palette of TEXTBOOK_ART_BIBLE.md §2; Codex may redraw them from the same briefs.
 // (methodology v5 rewrite 2026-11-25: the cast stays in the drawings, captions, alt texts and
-// questions name no cast character — the module does not use the continuing story; the two controls (001, 005) are one sheet each without a picture: their briefs point at a phase they do not have, so the pictures stay for the textbook only); images in crm-v2/public/textbook-art/<level>/<lessonId>/<id>.webp.
+// questions name no cast character — the module does not use the continuing story; control 001 is one sheet without a picture, its brief points at a phase it does not have, so that picture stays for the textbook only). v6 retrofit 2026-11-30: control 005's picture moves to its speaking part (005_d_speak, Harno A2 picture task); no brief names a cast character any more; images in crm-v2/public/textbook-art/<level>/<lessonId>/<id>.webp.
 // Briefs and pictures made by Codex (built-in image generation) per docs/TEXTBOOK_ART_BIBLE.md, imported by KeeleSeppArt/import_art.py.
 export default [
   {
@@ -51,7 +51,7 @@ export default [
     id: "a2b1-001-avasta-1",
     phase: "practice",
     format: "scene",
-    cast: ["Anna"],
+    cast: [],
     scene: "Tallinna korteri argihommiku kolm järjestikust hetke: Anna ärkab, joob hommikusöögi juures vett ning võtab seejärel koti ja mantli, et bussiga kontorisse minna.",
     accent: "Anna's top",
     text: [],
@@ -62,13 +62,14 @@ export default [
   },
   {
     id: "a2b1-005-kasuta-1",
-    phase: "practice",
+    phase: "discover",
     format: "scene",
-    cast: ["Anna", "Viktor"],
-    scene: "Anna ja Viktor seisavad tühja nädalakalendri ees; Anna näitab sobivat kohtumisaega, Viktor vaatab kella ja selgitab, miks varasem aeg ei sobi.",
+    cast: [],
+    scene: "Noor naine ja vanem mees seisavad tühja nädalakalendri ees; naine näitab sobivat kohtumisaega, mees vaatab kella ja selgitab, miks varasem aeg ei sobi.",
     accent: "the selected calendar cell",
     text: [],
-    learningJob: "toetada kontrolli kirja ettepanekut: sobiva kohtumisaja leidmine kalendrist",
+    learningJob: "kontrolli rääkimisosa (Harno A2 pilt ja küsimused): kirjeldada, kes on pildil ja mida nad teevad, ning rääkida oma nädalast ja vabast ajast",
+    place: "005_d_speak",
     alt: "Naine pakub kalendris kohtumisaega ja vanem mees vaatab oma käekella.",
     caption: "Pilt 1. Sobiva aja otsimine.",
     prompts: ["Mis aega naine pakub?", "Miks mees kella vaatab?", "Millal sina järgmisel nädalal vaba oled?"],

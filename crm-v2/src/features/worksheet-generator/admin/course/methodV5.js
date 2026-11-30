@@ -34,6 +34,10 @@ export const V5 = Object.freeze({
   diagnostic: { sheets: 1, blocks: 10, minutes: 35 },
   // G1 / §5: a module control is one sheet, 45 min, ≤ 10 blocks (the estimate may run 10 % over)
   control: { sheets: 1, blocks: 10, minutes: 50 },
+  // G1, B1 only: a control with all four parts (docs/B1_ASSESSMENT_SPINE.md §1.1, 2026-11-29: R, L, W and S in 45 min +
+  // 15 min feedback on the sheet) — still one sheet; four part headers, two tasks each for R and L, one task + rubric
+  // for W and S, the result block and one self-check = 14 blocks
+  spineControl: { sheets: 1, blocks: 14, minutes: 62 },
   // §5: full mock exams only at these lesson numbers (their exam format is not a lesson budget)
   mocks: { b1: [60, 80, 89, 90], b2: [20, 40, 60, 80, 89, 90], a2: [97, 99, 100] },
   // G3: B1 lengths with a floor and a ceiling by lesson number (§3); „~50 + ~100” words = 45–110
@@ -264,10 +268,12 @@ export function methodV5Problems(input) {
       const minutes = phases.reduce((m, p) => m + sheetMinutes(sheets[p]), 0);
       if (minutes > lessonMinutes) add('G1', 'G1-minutes', lessonId, '*', `tunni töö ≈ ${minutes} min (≤ ${lessonMinutes}: ${a2 ? '50 min tuum 60-minutilises tunnis' : '75 min tuum'} + puhver)`);
     } else if (kind === 'control') {
-      if (phases.length > V5.control.sheets) add('G1', 'G1-control-sheets', lessonId, '*', `kontrollis ${phases.length} lehte (üks leht, 45 min)`);
-      if (all.length > V5.control.blocks) add('G1', 'G1-control-blocks', lessonId, '*', `kontrollis ${all.length} plokki (≤ ${V5.control.blocks})`);
+      const fourParts = course === 'b1' && ['R', 'L', 'W', 'S'].every((skill) => all.some(({ b }) => b.type === 'exampart' && b.data?.skill === skill));
+      const limit = fourParts ? V5.spineControl : V5.control;
+      if (phases.length > limit.sheets) add('G1', 'G1-control-sheets', lessonId, '*', `kontrollis ${phases.length} lehte (üks leht, 45 min)`);
+      if (all.length > limit.blocks) add('G1', 'G1-control-blocks', lessonId, '*', `kontrollis ${all.length} plokki (≤ ${limit.blocks})`);
       const minutes = phases.reduce((m, p) => m + sheetMinutes(sheets[p]), 0);
-      if (minutes > V5.control.minutes) add('G1', 'G1-control-minutes', lessonId, '*', `kontroll ≈ ${minutes} min (45 min)`);
+      if (minutes > limit.minutes) add('G1', 'G1-control-minutes', lessonId, '*', `kontroll ≈ ${minutes} min (${fourParts ? '45 min + 15 min tagasisidet' : '45 min'})`);
     } else if (kind === 'diagnostic') {
       // A2: a true placement diagnostic — one short sheet, the learner's own first attempt without models
       if (phases.length > V5.diagnostic.sheets) add('G1', 'G1-diag-sheets', lessonId, '*', `diagnostikas ${phases.length} lehte (üks leht)`);
