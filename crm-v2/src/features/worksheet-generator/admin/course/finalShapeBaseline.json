@@ -108,11 +108,13 @@
  ],
  "course": [
   "*|*|V6-exam-L2",
+  "*|*|V6-exam-L4",
   "*|*|V6-exam-R3",
   "*|*|V6-exam-R4",
   "*|*|V6-exam-S1b",
   "*|*|V6-gap-L1",
   "*|*|V6-gap-L2",
+  "*|*|V6-total-L4",
   "*|*|V6-total-S1b"
  ]
 }
