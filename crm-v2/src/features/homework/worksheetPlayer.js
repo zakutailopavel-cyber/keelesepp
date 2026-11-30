@@ -116,10 +116,11 @@ export function mergeWorksheetResults(...results) {
 
 // A bracket that is a task for the learner, not the answer: „[vastus — põhjenda]”, „[jätka teemat …]”, or a long hint.
 // It is an open answer: a big box, the hint as placeholder, never scored (Jaroslav 2026-11-30: „0/14 õiget” on a talk sheet).
-const OPEN_BLANK = /^(vastus|vasta|jätka|tõstata|küsi|kirjuta|kirjelda|räägi|too|anna|sinu|oma|vaba)\b/i;
+const OPEN_BLANK = /^(jätka|tõstata|küsi|kirjuta|kirjelda|räägi|põhjenda)\s/i;
 export function isOpenBlank(answer = '') {
   const text = String(answer).trim();
-  return OPEN_BLANK.test(text) || /\s[—–-]\s/.test(text) || text.split(/\s+/).length > 5;
+  // only an explicitly marked prompt: „[vastus]”, „[vastus — …]”, „[jätka teemat …]”; a real gap like „[oma]” stays scored
+  return /^vastus\b/i.test(text) || /\s[—–]\s/.test(text) || OPEN_BLANK.test(text);
 }
 
 export function parseFillText(text = '') {

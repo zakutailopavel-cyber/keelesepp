@@ -15,11 +15,18 @@ describe('open dialogue answers (Jaroslav 2026-11-30)', () => {
     expect(isOpenBlank('vastus')).toBe(true);
     expect(isOpenBlank('läksin')).toBe(false);
     expect(isOpenBlank('olen käinud')).toBe(false);
+    expect(isOpenBlank('oma')).toBe(false);
+    expect(isOpenBlank('sinu')).toBe(false);
+    expect(isOpenBlank('tõstata uus aspekt')).toBe(true);
     expect(parseFillText('Eile ma [läksin] kooli.')[1]).toMatchObject({ type: 'blank', answer: 'läksin', open: false });
   });
   it('does not score a talk sheet but still counts it as answered', () => {
     expect(calculateWorksheetResult([talk], { d_1_0: 'Jah, sest…' }).score).toBe(null);
     expect(worksheetProgress([talk], { d_1_0: 'Jah' })).toMatchObject({ total: 3 });
+  });
+  it('scores „Ma võtan [oma] raamatu.” as before (Dot, 2026-11-30)', () => {
+    const fill = { id: 'f', type: 'fill', text: 'Ma võtan [oma] raamatu.' };
+    expect(calculateWorksheetResult([fill], { f_0: 'oma' }).score).toEqual({ correct: 1, total: 1, pct: 100 });
   });
   it('still scores real gaps next to open ones', () => {
     const mixed = { id: 'm', type: 'dialogue', lines: [{ speaker: 'A', text: 'Eile ma [läksin] kinno.' }, { speaker: 'B', text: '[vastus]' }] };
