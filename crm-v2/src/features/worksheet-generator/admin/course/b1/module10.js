@@ -1421,7 +1421,7 @@ export const LESSONS = withShapes({
       // ---- Kuulamine (8 min, 6 p, B1 vorm): L4 an interview ≈ 2 min, 6 true / false (1 review, 1 attitude)
       teach(B.examPart('050_p_lpart', 'L', { exam: 'B1', part: 'Kuulamine', minutes: 8, points: 6, tasks: 1, target: 60, note: 'Intervjuu kõlab kaks korda. Enne kuulamist loe väited läbi.' }),
       'Kuulamine (≈ 8 min): L4 raadiointervjuu reisibüroo juhatajaga (≈ 2 min, kõlab kaks korda, lukus), 6 väidet õige / vale; iga õige vastus 1 p. Võtmed: Õ V V Õ V Õ (3 õiget, kõrvuti kuni 2 sama). Valed väited muudavad teksti ühte detaili (mai ↔ jaanuar, juhataja ↔ müüja). 6. väide küsib suhtumist.'),
-      tag(why(ownText(locked(B.examListen('050_p_l4', 'Kuulamine. Intervjuu.', 'Kuula intervjuud kaks korda. Märgi iga väite juurde: õige või vale.', 'truefalse', [
+      tag(why(ownText(locked(B.examListen('050_p_l4b', 'Kuulamine. Intervjuu.', 'Kuula intervjuud kaks korda. Märgi iga väite juurde: õige või vale.', 'truefalse', [
         'Ülle: Tere! Täna on stuudios reisibüroo juhataja Annika Kuusk. Annika, kuhu eestlased sel suvel reisivad?',
         'Annika: Tere! Eestlased on hakanud rohkem Eestis reisima. Kõige populaarsemad on Saaremaa ja Lõuna-Eesti. Välismaal on esikohal endiselt Kreeka.',
         'Ülle: Kas reisid on kallimaks läinud?',
