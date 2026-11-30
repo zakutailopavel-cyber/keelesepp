@@ -2514,6 +2514,11 @@
     "seconds": 115.7,
     "hash": "d40283f806d28b4706bb12a8d780001ab54a9f56"
   },
+  "a2b1-086:086_d_radio": {
+    "src": "/audio/a2b1-086/086_d_radio.mp3",
+    "seconds": 115.5,
+    "hash": "8e6d5089019d5c0a299d9fcb3b591317b44efc23"
+  },
   "a2b1-086:086_d_voice": {
     "src": "/audio/a2b1-086/086_d_voice.mp3",
     "seconds": 82.7,
@@ -2534,10 +2539,25 @@
     "seconds": 117.2,
     "hash": "8c82336f93ac24e52d94341bc6968bcd62ed2ee9"
   },
+  "a2b1-088:088_d_voices": {
+    "src": "/audio/a2b1-088/088_d_voices.mp3",
+    "seconds": 109.4,
+    "hash": "8e0a7de55801c0ea7379098b9fc5069b0df3ce95"
+  },
   "a2b1-088:088_p_clips": {
     "src": "/audio/a2b1-088/088_p_clips.mp3",
     "seconds": 148.2,
     "hash": "1f719235e9da8fe6564198c3b64ba237cd42aa04"
+  },
+  "a2b1-089:089_p_clips": {
+    "src": "/audio/a2b1-089/089_p_clips.mp3",
+    "seconds": 115.4,
+    "hash": "5340444115ed0ca334a77b8efad22beb8c05c9c3"
+  },
+  "a2b1-089:089_p_flat": {
+    "src": "/audio/a2b1-089/089_p_flat.mp3",
+    "seconds": 129.5,
+    "hash": "10451b51174e6165f104300a089acf0beab0e6aa"
   },
   "a2b1-089:089_p_l1": {
     "src": "/audio/a2b1-089/089_p_l1.mp3",
@@ -2559,6 +2579,21 @@
     "seconds": 147,
     "hash": "d0ffb5e006a0ae6126ac6fcd407ebe404efe0f6d"
   },
+  "a2b1-089:089_p_nurse": {
+    "src": "/audio/a2b1-089/089_p_nurse.mp3",
+    "seconds": 126.3,
+    "hash": "159dd229f6e7fe72719224cde588e81c02200b07"
+  },
+  "a2b1-089:089_p_radio": {
+    "src": "/audio/a2b1-089/089_p_radio.mp3",
+    "seconds": 129.6,
+    "hash": "5c22e1406d9ac0fd6f866f8800fe4d489ec359e2"
+  },
+  "a2b1-090:090_p_clips": {
+    "src": "/audio/a2b1-090/090_p_clips.mp3",
+    "seconds": 101.4,
+    "hash": "58ca401fbf783f7195c62ef727958b7dc24abfaf"
+  },
   "a2b1-090:090_p_l1": {
     "src": "/audio/a2b1-090/090_p_l1.mp3",
     "seconds": 100.6,
@@ -2578,6 +2613,21 @@
     "src": "/audio/a2b1-090/090_p_l4.mp3",
     "seconds": 126,
     "hash": "a0ee54793eaf3b3f117f90212d73588ea21f31a7"
+  },
+  "a2b1-090:090_p_radio": {
+    "src": "/audio/a2b1-090/090_p_radio.mp3",
+    "seconds": 126.1,
+    "hash": "b6f5475b6067e59784b12a2f77b3c293f32345b1"
+  },
+  "a2b1-090:090_p_rescue": {
+    "src": "/audio/a2b1-090/090_p_rescue.mp3",
+    "seconds": 133.7,
+    "hash": "c68ed8323d105be166bf06a360e3c9fcf3b697b5"
+  },
+  "a2b1-090:090_p_work": {
+    "src": "/audio/a2b1-090/090_p_work.mp3",
+    "seconds": 102.3,
+    "hash": "2d989f473556e09cb49241b5de96e43dc1b2d890"
   },
   "a2b1-ee-p-l:eep_l_1": {
     "src": "/audio/a2b1-ee-p-l/eep_l_1.mp3",
