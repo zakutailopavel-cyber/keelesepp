@@ -2994,10 +2994,20 @@
     "seconds": 94.7,
     "hash": "f4fc7fe0368f34a9c1f1f29b66f1cdc6e52b6188"
   },
+  "b1b2-025:025_p_listenb": {
+    "src": "/audio/b1b2-025/025_p_listenb.mp3",
+    "seconds": 167.2,
+    "hash": "0987193a0bcca8e4dd470b3407f960c43f7c3a7d"
+  },
   "b1b2-025:025_p_notes": {
     "src": "/audio/b1b2-025/025_p_notes.mp3",
     "seconds": 50.7,
     "hash": "a21517257845ce068799f1d41ab955cb33924c6b"
+  },
+  "b1b2-025:025_p_notesb": {
+    "src": "/audio/b1b2-025/025_p_notesb.mp3",
+    "seconds": 58.3,
+    "hash": "f14d41ada6bb52654b3eef0ce69b066991d6ff82"
   },
   "b1b2-026:026_d_listen": {
     "src": "/audio/b1b2-026/026_d_listen.mp3",
