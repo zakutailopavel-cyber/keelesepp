@@ -16,7 +16,7 @@ export default [
     scene: "Töömehe riietes mees loeb kohviku töökuulutust, saadab arvutist CV, räägib töövestlusel ja teenindab lõpuks kohvikus klienti; nooled ühendavad sammud üheks teeks.",
     accent: "the path from the job ad to the first working day",
     text: [],
-    place: "026_t_rubric",
+    place: "026_t_interview",
     learningJob: "kirjeldada tööotsimise samme (kuulutus, CV, töövestlus, uus töö) ja oma teed tööni",
     alt: "Mees loeb töökuulutust, saadab CV, käib töövestlusel ja alustab kohvikus uut tööd.",
     caption: "Pilt 1. Kuulutusest esimese tööpäevani.",
@@ -38,14 +38,16 @@ export default [
   },
   {
     id: "b1b2-028-kasuta-1",
-    // v5 (2026-11-25): moved to Harjuta before the register task (chat → letter to the manager); the id keeps its old name
-    phase: "practice",
+    // v5 (2026-11-25): moved to Harjuta before the register task (chat → letter to the manager); the id keeps its old name.
+    // v6 (2026-12-01): the register task went to the Harjuta engine; the picture stands in Avasta before the radio programme
+    // (the teacher's note of 028_d_listen asks about it before listening: the clock, the folder, the empty sheet)
+    phase: "discover",
     format: "scene",
     cast: ["Anna", "Markus"],
     scene: "Kontori rahulikus vestlusnurgas räägivad kaks kolleegi korduvast hilinemisest. Üks osutab laual olevale töökaustale, teine kuulab ja mõtleb; seinal on suur kell, laual tühi leht kokkuleppe jaoks.",
     accent: "the central wall clock",
     text: [],
-    place: "028_p_register",
+    place: "028_d_listen",
     learningJob: "rääkida tülist faktidega, küsida põhjust ja leppida kokku lahendus",
     alt: "Kaks kolleegi räägivad laua taga rahulikult; seinal on kell, laual töökaust ja tühi leht.",
     caption: "Pilt 1. Fakt, mitte süüdistus.",
@@ -62,7 +64,7 @@ export default [
     scene: "Vasakul töötab naine kodus sülearvutiga, paremal räägib inimene laua taga nõustajaga; nende vahel on kalender kodu ja kontori sümbolitega.",
     accent: "the central home-and-office calendar",
     text: [],
-    place: "029_t_rubric",
+    place: "029_t_pitch",
     learningJob: "kaaluda, kas ja kus oma oskusest väikest äri teha",
     alt: "Vasakul töötab naine kodus arvutiga, paremal räägib inimene nõustajaga; keskel on kalender kodu ja kontoriga.",
     caption: "Pilt 1. Kodus ise endale või kontoris kellelegi teisele?",

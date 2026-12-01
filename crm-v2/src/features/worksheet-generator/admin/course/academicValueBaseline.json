@@ -27,11 +27,8 @@
     "*|*|av-opener"
   ],
   "b1b2-module-06": [
-    "*|*|av-examiner",
     "*|*|av-kasuta",
-    "*|*|av-opener",
-    "b1b2-026|*|av-know",
-    "b1b2-028|*|av-know"
+    "*|*|av-opener"
   ],
   "b1b2-module-07": [
     "*|*|av-article",
