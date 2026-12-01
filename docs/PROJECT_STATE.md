@@ -1,3 +1,14 @@
+## 2026-12-01 — Turvaaudit: reeglid — profiilita konto ja `testStudent` (agent/sec-rules-holes)
+
+- Main kontrollitud: 5d1720f. Haru `agent/sec-rules-holes`, draft-PR. Deploy'd ega production'i kirjutusi pole.
+- Probleem 1: `signedIn()` lubas Firebase Authi konto ilma `users` profiilita. Igaüks internetist sai registreeruda ja lugeda kõik `exercises`, `securityConfig/teacherDirectoryV1` (õpetajate nimed → uid), `securityMigrations` ning kirjutada `activityLog`-i.
+- Parandus: uus `member()` = `signedIn()` + profiil olemas; kasutusel ainult neis neljas kohas. `signedIn()` ise jääb (profiilita Live-külalised ja omanik vajavad seda — globaalne muudatus murdis `client-errors`, `invoice-issuer-fie` emulaatoritestid).
+- Probleem 2: õpetaja võis panna õpilase kaardile `testStudent: true` → võis Live-kutse õpilase eest vastu võtta. Nüüd `testStudent` on õpetajale keelatud väli (nagu facebook/instagram); klient seda ei kirjuta.
+- Jäeti tegemata (vajab omaniku otsust): õpetaja tund/kalender teise õpetaja õpilasele — prod-lugemine 01.12: alates 01.10 30+ tundi on loonud õpetaja, kes pole kaardil (asendused) → reegli kitsendamine murraks tavatöö. Õpetaja `parentEmail`/`teacherUids` muutmine on tavatöö (StudentForm, õppesuunad); lapsevanema konto sidumine vajab nagunii admini kinnitust.
+- Suurus `rules-size-probe-c1939a`: main 255 406 B → 255 579 B (+173 B, piir 256 000).
+- Kontrollid: emulaatoris kogu `npm run test:emulator` + `security-access`, `account-approval`, `account-link-review`, `vaheta-roll`, `student-words`, `homework-rules`, `storage-rules`, `live-guest`, `client-errors`, `invoice-issuer-fie-rules` → kõik läbi (150 + 48 + 16); uued testid `security-access-emulator.integration.js`.
+- Käsitsi värav: ⚠ vajab `firebase deploy --only firestore:rules` omaniku loal (kanne `docs/DEPLOY_LEDGER.md`).
+- Järgmine ohutu samm: ülevaatus → rules deploy (koos või pärast #1477).
 ## 2026-12-01 — Reeglite ruum: surnud `firestore.rules` plokid eemaldatud (≈ 19,2 kB vabaks) (agent/sec-rules-dead)
 
 - Main kontrollitud: a364e97. Haru `agent/sec-rules-dead`, draft-PR. Omanik 01.12 („как сделать так, чтобы у нас было место?”). Deploy'd ega production'i kirjutusi pole.

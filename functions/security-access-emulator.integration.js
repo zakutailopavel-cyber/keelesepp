@@ -278,3 +278,33 @@ test("a student writes their own available times; only the administrator marks t
   const adminReview = await documentRequest(await adminToken(), "PATCH", "studentAvailability/sec-avail-card?updateMask.fieldPaths=reviewedAt&updateMask.fieldPaths=reviewedByName", { fields: { reviewedAt: str("2026-10-21T11:00:00.000Z"), reviewedByName: str("Admin") } });
   assert.equal(adminReview.status, 200, JSON.stringify(adminReview.body));
 });
+
+// Security audit 2026-12-01: an Auth account without a users profile is signed out (it read every exercise, the
+// teacher directory and wrote activityLog). Live guests (no profile) keep their own paths (signedIn()).
+test("a bare Auth sign-up without a profile reads no exercises, no teacher directory and writes no activity log", async () => {
+  requireSafeEmulatorEnvironment();
+  await db().collection("exercises").doc("sec-exercise-1").set({ title: "Harjutus", level: "A2" });
+  const { token: learnerToken } = await student("sec-ex-learner@example.com", "sec-ex-learner");
+  const learnerRead = await documentRequest(learnerToken, "GET", "exercises/sec-exercise-1");
+  assert.equal(learnerRead.status, 200, "an approved student still reads exercises");
+
+  const bare = await signUp(`sec-bare-${Date.now()}@example.com`);
+  const bareUid = tokenUid(bare);
+  assert.equal((await documentRequest(bare, "GET", "exercises/sec-exercise-1")).status, 403, "no profile, no exercises");
+  assert.equal((await documentRequest(bare, "GET", "securityConfig/teacherDirectoryV1")).status, 403, "no teacher directory");
+  const log = await documentRequest(bare, "PATCH", "activityLog/sec-bare-log", {
+    fields: { byUid: str(bareUid), type: str("message.sent"), label: str("x"), createdAt: str("2026-12-01T10:00:00Z"), date: str("2026-12-01") },
+  });
+  assert.equal(log.status, 403, "no activity log entries");
+});
+
+test("a teacher cannot mark their student a test student (that lets them accept Live invitations for the child)", async () => {
+  requireSafeEmulatorEnvironment();
+  const teacherToken = await account("sec-test-teacher@example.com", { role: "teacher", roles: ["teacher"] });
+  const teacherUid = tokenUid(teacherToken);
+  await db().collection("students").doc("sec-test-flag").set({ name: "Flag Student", teacherUid, teacherUids: [teacherUid], active: true });
+  const phone = await documentRequest(teacherToken, "PATCH", "students/sec-test-flag?updateMask.fieldPaths=phone", { fields: { phone: str("+3725550000") } });
+  assert.equal(phone.status, 200, JSON.stringify(phone.body));
+  const flag = await documentRequest(teacherToken, "PATCH", "students/sec-test-flag?updateMask.fieldPaths=testStudent", { fields: { testStudent: { booleanValue: true } } });
+  assert.equal(flag.status, 403, JSON.stringify(flag.body));
+});
