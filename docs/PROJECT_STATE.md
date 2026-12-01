@@ -8,7 +8,7 @@
   - ainult `if false`: `calendarConnections`, `calendarGroupEventLinks`, `calendarSyncOutbox`, `liveGuestLinks`, `oauthStates`, `staffProgramPresence`, `taxFormTokens`, `websiteLeadThrottle`, `workSessionOpen`;
   - ainult admini lugemine, klient ei loe: `assistantAlerts`, `creditApplications`, `financialPeriodClosures`, `financialPeriodCorrections`, `financialPeriodExports`, `financialPeriodReviews`, `invoiceNumberRepairs`, `lessonPackageSyncRequests`, `overpaymentResolutions`, `taxIdentities`, `taxPayers`, `workTimeAudit` (admin näeb neid Firebase'i konsoolis nagu enne).
 - Jäeti alles: kogud, mida emulaatoritestid admini/kasutaja lugemisena kontrollivad (`tariffs`, `packageProducts`, `cashSettings`, FIE kogud jne).
-- Testid: `finance-emulator.integration.js` — vana Live Classroomi test asendatud testiga „retired liveClassrooms ja serveri kogud on igale brauserile suletud”. `ARCHITECTURE.md`: `liveClassrooms` märgitud lõpetatuks.
+- Kontrollid: emulaatoris kogu `npm run test:emulator` + security-access, account-approval, live-guest, interactive-lesson, lesson-drafts, announcements → 210/210. `finance-emulator.integration.js` — vana Live Classroomi test asendatud testiga „retired liveClassrooms ja serveri kogud on igale brauserile suletud”. `ARCHITECTURE.md`: `liveClassrooms` märgitud lõpetatuks.
 - Käsitsi värav: ⚠ vajab `firebase deploy --only firestore:rules` omaniku loal (kanne `docs/DEPLOY_LEDGER.md`). Sait ei muutu.
 - Järgmine ohutu samm: ülevaatus → rules deploy; pärast seda on #1377 (Live kutsed serverisse) ruumi pärast vabatahtlik.
 ## 2026-12-01 — Turvaaudit: keeleteenused ainult aktiivsele kontole (agent/sec-language-api)
