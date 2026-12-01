@@ -154,8 +154,8 @@ async function authorizedStudent(actor, studentId) {
   const student = snap.data() || {};
   if (!actor.isAdmin) {
     const teacherUid = clean(student.teacherUid, 160);
-    const assigned = teacherUid === actor.uid
-      || (!teacherUid && teacherNameMatches(student.teacher, actor.name));
+    // by uid only (security audit 2026-12-01): a self-editable display name never grants a student
+    const assigned = Boolean(teacherUid) && teacherUid === actor.uid;
     if (!assigned) throw httpError(403, 'Student is outside teacher scope');
   }
   return { ...student, id: snap.id };

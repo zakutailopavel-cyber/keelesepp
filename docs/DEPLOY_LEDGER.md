@@ -41,6 +41,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| languageApi | 2026-12-01 11:33 | `5d1720f` (#1464 security: language routes only for an existing active school account). From a clean checkout of `origin/main`, „Deploy complete” |
 | interactiveLessonApi | 2026-12-01 11:18 | `d778aea` (#1447 Vaheta roll: `asStudent` → staff gets a student's rights only on his own linked card). From a clean checkout of `origin/main`, „Deploy complete” |
 | staffOperationsApi | 2026-11-29 21:02 | `d1ccb42` (#1418 Link õpilasele: `/sheet-link/staff/*`, `/sheet-link/guest/*`; also covers b931ade = package.json test script only). From a clean checkout of `origin/main`, „Deploy complete” |
 | financeApi, staffOperationsApi | 2026-11-28 19:41 | `0d6c8e7` (#1287 Partnerid: `/accounting/partners`, `/accounting/partners/customers`, `/accounting/partners/import`; #1197 `/data-quality/relink` no longer 500 — `cleanRelationship`). From a clean checkout of `origin/main`, „Deploy complete” |
@@ -68,6 +69,7 @@ A function changed on main after its row above is **not live** — compare with
 
 Newest first. One line per deploy: date UTC · target(s) · commit · who · note.
 
+- 2026-12-01 11:33 · functions:languageApi · `5d1720f` · Claude (owner 2026-12-01: „Исправь всю безопасность”) · #1464 EKI/TartuNLP routes no longer open to bare Firebase Auth sign-ups
 - 2026-12-01 11:18 · firestore:rules + storage + functions:interactiveLessonApi · `d778aea` · Claude (owner 2026-12-01: „Моего разрешения ни на что не нужно”) · #1447 Vaheta roll (staff studies in own student card); rules size unchanged
 - 2026-11-29 21:02 · functions:staffOperationsApi · `d1ccb42` · Claude (owner: „Давай”) · #1418 shared sheet link without login (quick version, parts 1–2)
 - 2026-11-29 20:16–20:40 · data: curriculumLessons, all courses synced to code · `023fcf3` · Claude (owner: „Первично курсы должны совпадать с кодом”) · 1349 sheets a2/b1/b2/b1noor/ek9/c1/en + 34 math sheets republished as the next version (old versions kept, started work untouched); published-drift after: 761/806 match
