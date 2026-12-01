@@ -164,9 +164,9 @@ service firebase.storage {
     }
 
     // „Kuu monoloog” (2026-11-04): one audio file per month, written (and re-recorded) only by the student's own account
-    // (role student, linked to the card; parents have no access); the student's teachers and the administrator listen. Never deleted from the client.
+    // (linked to the card as the student, also staff in „Vaheta roll”; parents have no access); the student's teachers and the administrator listen. Never deleted from the client.
     function monologueStudent(studentId) {
-      return signedIn() && role() == 'student'
+      return signedIn() && role() != 'parent'
         && firestore.exists(/databases/(default)/documents/students/$(studentId))
         && (
           firestore.get(/databases/(default)/documents/students/$(studentId)).data.get('linkedUserId', '') == request.auth.uid
