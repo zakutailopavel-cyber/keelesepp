@@ -52,8 +52,7 @@
   ],
   "b1b2-module-18": [
     "*|*|av-examiner",
-    "*|*|av-opener",
-    "b1b2-086|*|av-know"
+    "*|*|av-opener"
   ],
   "course:enb2": [
     "*|*|av-topics"
