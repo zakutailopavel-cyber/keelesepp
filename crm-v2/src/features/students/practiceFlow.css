@@ -111,3 +111,38 @@
 @keyframes hf-in { from { opacity: 0; transform: translateY(10px) scale(.9); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hs__bar i { transition: none; } .hf__pet { animation: none; } }
 @media (max-height: 700px) { .hf { gap: 9px; } .hf__pet { width: 84px; } .hf__title h2 { font-size: 1.4rem; } .hf__stats div { padding: 8px 6px; } }
+
+/* ── Wide screen (owner 2026-12-01, mockup „Harjuta: сейчас и предложение”): the step as one card in the middle, the pet
+   on the left, the day's steps on the right — answers, „Kontrolli” and „Õige!” right under the task, not at the bottom
+   of the screen. A phone keeps the card alone. Colours stay the app's own. */
+.hs__stage { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.hs__main { flex: 1; min-height: 0; display: flex; flex-direction: column; min-width: 0; }
+.hs__rail { display: none; }
+@media (min-width: 1100px) and (min-height: 600px) {
+  .hs__top { max-width: 1180px; padding-left: 24px; padding-right: 24px; }
+  .hs__body { max-width: 1180px; }
+  .hs__stage.has-rails { display: grid; grid-template-columns: 190px minmax(0, 720px) 190px; justify-content: center; align-items: center; gap: 32px; padding: 16px 24px 32px; }
+  .hs__stage.has-rails .hs__main { flex: none; max-height: 100%; }
+  .hs__rail { display: grid; gap: 12px; align-content: center; grid-row: 1; }
+  .hs__rail--pet { grid-column: 1; }
+  .hs__stage.has-rails .hs__main { grid-column: 2; grid-row: 1; }
+  .hs__rail--plan { grid-column: 3; }
+  .hs__rail--pet { justify-items: center; text-align: center; }
+  .hs__rail--pet .pf-pet { width: 120px; }
+  .hs__rail--pet .pf-pet--none { height: 120px; }
+  .hs__left { margin: 0; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); font-weight: 600; }
+  .hs__rail--plan ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 1.02rem; }
+  .hs__rail--plan li { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; gap: 6px; color: var(--muted); }
+  .hs__rail--plan li.is-done { color: var(--success-text); }
+  .hs__rail--plan li.is-now { color: var(--ink); font-weight: 800; }
+  /* the lesson becomes one card: task, answers, the check button and the verdict together */
+  .has-rails .hs__lesson { flex: none; }
+  .has-rails .pr-lesson--bare { flex: none; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-sm); }
+  .has-rails .pr-lesson--bare .pr-card { flex: none; padding: var(--space-5) var(--space-5) var(--space-4); }
+  .has-rails .pr-lesson--bare .pr-foot { padding: var(--space-4) var(--space-5) var(--space-5); }
+  .has-rails .pr-options { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .has-rails .pr-feedback__aside { display: none; }
+  .has-rails .pr-feedback.has-aside { grid-template-columns: minmax(0, 1fr); }
+  .has-rails .hs__words { flex: none; }
+  .has-rails .hs__run { margin: 0 0 10px; }
+}
