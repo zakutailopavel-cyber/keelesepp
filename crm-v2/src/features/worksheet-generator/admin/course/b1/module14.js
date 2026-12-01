@@ -1271,10 +1271,10 @@ export const LESSONS = withShapes({
         'Naaber ehitas kapi valmis. – Naaber ehitas kappi.',
         'Lapsed sõid koogi ära. – Lapsed sõid kooki.',
         'Ma lugesin raamatu läbi. – Ma lugesin raamatut.',
-        'sada – saada – saaada (kolm pikkust)',
+        'sada – saada – saada! (sada eurot · tahan raha saada · saada mulle kiri!)',
         'Ütle koos õpetajaga: „Ta tuli kolmeks päevaks, tegi ahju valmis ja sõi iga päev terve koogi ära.”',
       ], 'full'), 'välted'),
-      'Hääldusnurk (≈ 5 min). Loe iga paar aeglaselt: kapi – kappi, koogi – kooki (teine ja kolmas välde). Õpilane ütleb, kumba kuulis, ja kordab. Rida 4: sada – saada – saaada (kolm väldet). Viimane rida: varjutamine — loe lause, õpilane ütleb samal ajal sinuga (ilma pausita), siis üksi. Märgi üks sõna, kus pikkus oli vale; see läheb kodutöösse.'),
+      'Hääldusnurk (≈ 5 min). Loe iga paar aeglaselt: kapi – kappi, koogi – kooki (teine ja kolmas välde). Õpilane ütleb, kumba kuulis, ja kordab. Rida 4: sada (сто) – saada (получить, II välde) – saada! (отправь!, III välde). Viimane rida: varjutamine — loe lause, õpilane ütleb samal ajal sinuga (ilma pausita), siis üksi. Märgi üks sõna, kus pikkus oli vale; see läheb kodutöösse.'),
       teach(tag(purpose(rows(B.writing('066_p_sent', 'Kaheksa minutit järjest.', 'Kirjuta 8 minutit järjest, ära peatu: mis sai kodus või tööl valmis, mis jäi pooleli ja miks.', [6, 8]), 26), 'Need laused aitavad sul hiljem lugu kirjutada.'), { task: 'W02', fluency: true }),
       'Sujuvuskirjutamine (8 min, Nation 4. haru): õpilane ei kustuta ega paranda, vaid kirjutab edasi. Pärast loeb ta laused läbi ja joonib alla kaks kohta, kus on ära / läbi / valmis.'),
     ],
@@ -1342,7 +1342,7 @@ export const LESSONS = withShapes({
         'Saatejuht: Ja kuidas oli?',
         'Liina: Esimesi sekundeid ma ei mäletagi. Siis avanes langevari ja kõik oli vaikne ja ilus. Pärast seda olen hüpanud veel kaks korda.',
         'Saatejuht: Kas sa olid enne seda midagi sarnast proovinud?',
-        'Liina: Ei, kunagi. Ma olin ainult paar korda lennukiga lennanud. Aga nüüd ma tean, et hirm ei ole põhjus, miks mitte proovida.',
+        'Liina: Ei, mitte kunagi. Ma olin ainult paar korda lennukiga lennanud. Aga nüüd ma tean, et hirm ei ole põhjus, miks mitte proovida.',
         'Saatejuht: Aivar, kas sina oled kunagi midagi nii julget teinud?',
         'Aivar: Ei, langevarjuga ma ei ole kunagi hüpanud. Aga ma olen elanud pool aastat ilma telefonita. See oli 2022. aastal, kui ma töötasin ühes talus Lõuna-Eestis.',
         'Saatejuht: Pool aastat! Mis oli kõige raskem?',
@@ -1628,10 +1628,10 @@ export const LESSONS = withShapes({
       sources: 'Запись «Lugude õhtu» (пункт 2), упражнение со связками и картинка «Loo neli osa» — учебные, люди выдуманы; проверять не нужно (владелец 2026-11-25).',
       groups: 'Пункт 4 в паре: A рассказывает, B задаёт два вопроса и пишет «две звезды и одно пожелание», потом смена. Один на один: ученик записывает историю, учитель отправляет запись другому ученику того же уровня (с согласия обоих), тот отвечает звёздами и пожеланием; если это невозможно, отвечаете вы.',
       errors: [
-        '«Siis me läksime» вместо «Siis läksime me» / «Siis läksime» (после связки-наречия глагол на втором месте).',
+        '«Siis Sofia läks» вместо «Siis läks Sofia» (после связки-наречия глагол на втором месте; с местоимением можно и «Siis me läksime»).',
         '«Ma olin väsinud, seepärast ma jäin koju» — правильно; «…, sest ma jäin koju» — неправильно: sest = причина, seepärast = следствие.',
         '«Kuigi oli külm, aga me läksime» — после kuigi не нужно aga.',
-        '«Äkki ma sain aru» вместо «Äkki sain ma aru».',
+        '«Äkki ema sai aru» вместо «Äkki sai ema aru».',
       ],
       notes: [
         'История — продукт урока: четыре части (событие, чувство, причина, вывод), минимум четыре связки, ответы на два вопроса слушателя. Ссылка на картинку «Loo neli osa» над заданием.',
@@ -1703,7 +1703,7 @@ export const LESSONS = withShapes({
     practice: [
       station(B.notice('069_d_notice', 'Märka: loo sidesõnad', [
         'Loost: **Kõigepealt** sõitsin bussiga. · **Siis** märkasin … · **Äkki** sain aru … · **Lõpuks** koputasin uksele.',
-        'Pärast kõigepealt, siis, äkki, lõpuks tuleb tegusõna: Siis läksime (mitte: Siis me läksime).',
+        'Pärast kõigepealt, siis, äkki, lõpuks tuleb tegusõna: Siis läks Sofia koju (mitte: Siis Sofia läks). Asesõnaga sobivad mõlemad: Siis läksime me / Siis me läksime.',
         'Põhjus: … , **sest** … · Tagajärg: … , **seepärast** … · Vastand: **Kuigi** ta ei tundnud mind, kutsus ta mind sisse.',
         'Vene keeles „потом мы пошли” — eesti keeles pärast „siis” kohe tegusõna: Siis läksime.',
       ], 'full'), 3, 20),

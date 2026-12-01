@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext.jsx';
 import LearnerTasksPage from './LearnerTasksPage.jsx';
 import TaskAnswerForm from './TaskAnswerForm.jsx';
-import { Badge, Button, Card, EmptyState, ErrorState, Input, LoadingState, Modal, PageHeader, Select } from '../../components/ui/index.js';
+import { Badge, Button, Card, EmptyState, ErrorState, Input, Modal, PageHeader, PageSkeleton, Select } from '../../components/ui/index.js';
 import PeopleOverview from '../../components/PeopleOverview.jsx';
 import { useAsyncData } from '../../hooks/useAsyncData.js';
 import { homeworkService } from '../../services/firebase/homework.js';
@@ -99,7 +99,7 @@ function StaffHomeworkPage({ repository = homeworkService, studentRepository = s
       students: studentResult,
       submissions: submissions.map((item) => ({ ...item, studentName: item.studentName || studentNames.get(item.studentId) || 'Õpilane' })),
     };
-  }, [repository, studentRepository, teacherOnly, user.uid]);
+  }, [repository, studentRepository, teacherOnly, user.uid], { cacheKey: `homework:${user.uid}:${teacherOnly ? 'own' : 'all'}` });
 
   // Interactive lessons assigned in CRM v1: students finish them here, teachers send feedback. Nothing new is assigned
   // in v2, so the card disappears once the old assignments are done. A failing API only hides the card.
@@ -121,7 +121,7 @@ function StaffHomeworkPage({ repository = homeworkService, studentRepository = s
 
   // A reload after saving or submitting keeps the page (and an open worksheet) on screen: unmounting the
   // player would reopen it from the old copy and hide the result.
-  if (state.loading && !state.data) return <LoadingState label="Laen kodutöid…" />;
+  if (state.loading && !state.data) return <PageSkeleton label="Laen kodutöid…" />;
   if (state.error && !state.data) return <ErrorState message={state.error.message} onRetry={state.reload} />;
   const { students } = state.data;
   const today = localDate();

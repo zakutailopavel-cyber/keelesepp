@@ -114,10 +114,19 @@ export function mergeWorksheetResults(...results) {
   };
 }
 
+// A bracket that is a task for the learner, not the answer: „[vastus — põhjenda]”, „[jätka teemat …]”, or a long hint.
+// It is an open answer: a big box, the hint as placeholder, never scored (Jaroslav 2026-11-30: „0/14 õiget” on a talk sheet).
+const OPEN_BLANK = /^(jätka|tõstata|küsi|kirjuta|kirjelda|räägi|põhjenda)\s/i;
+export function isOpenBlank(answer = '') {
+  const text = String(answer).trim();
+  // only an explicitly marked prompt: „[vastus]”, „[vastus — …]”, „[jätka teemat …]”; a real gap like „[oma]” stays scored
+  return /^vastus\b/i.test(text) || /\s[—–]\s/.test(text) || OPEN_BLANK.test(text);
+}
+
 export function parseFillText(text = '') {
   let blankIndex = 0;
   return String(text).split(/\[([^\]]+)\]/g).map((value, index) => (
-    index % 2 === 0 ? { type: 'text', value } : { type: 'blank', answer: value, index: blankIndex++ }
+    index % 2 === 0 ? { type: 'text', value } : { type: 'blank', answer: value, index: blankIndex++, open: isOpenBlank(value) }
   ));
 }
 
@@ -160,7 +169,7 @@ export function calculateWorksheetResult(blocks = [], answers = {}) {
   };
 
   blocks.forEach((block) => {
-    if (block.type === 'fill') parseFillText(block.text).filter((part) => part.type === 'blank').forEach((part) => check({ block, key: answerKey(block, part.index), expected: part.answer, type: 'fill' }));
+    if (block.type === 'fill') parseFillText(block.text).filter((part) => part.type === 'blank' && !part.open).forEach((part) => check({ block, key: answerKey(block, part.index), expected: part.answer, type: 'fill' }));
     else if (['choice', 'reading'].includes(block.type)) questions(block).forEach((question, index) => {
       const expectedIndex = Number(question.correct ?? 0);
       const selected = answers[answerKey(block, index)];
@@ -169,7 +178,7 @@ export function calculateWorksheetResult(blocks = [], answers = {}) {
       else errorLog.push({ type: block.type, blockLabel: block.label || block.instruction || 'Valikvastus', question: question.q || question.question || '', correct: options(question)[expectedIndex] || '', given: options(question)[Number(selected)] || '(vastamata)' });
     });
     else if (block.type === 'match') (block.pairs || []).forEach((pair, index) => check({ block, key: answerKey(block, index), expected: pair.r || pair.right, type: 'match', question: pair.l || pair.left }));
-    else if (block.type === 'dialogue') (block.lines || []).forEach((line, lineIndex) => parseFillText(line.text).filter((part) => part.type === 'blank').forEach((part) => check({ block, key: answerKey(block, lineIndex, part.index), expected: part.answer, type: 'dialogue' })));
+    else if (block.type === 'dialogue') (block.lines || []).forEach((line, lineIndex) => parseFillText(line.text).filter((part) => part.type === 'blank' && !part.open).forEach((part) => check({ block, key: answerKey(block, lineIndex, part.index), expected: part.answer, type: 'dialogue' })));
     else if (block.type === 'error_correction') (block.sentences || []).forEach((sentence, index) => check({ block, key: answerKey(block, index), expected: sentence.correct, type: 'error_correction', question: sentence.wrong }));
     else if (block.type === 'translate') (block.items || block.pairs || []).forEach((pair, index) => check({ block, key: answerKey(block, index), expected: pair.to || pair.r || pair.right, type: 'translate', question: pair.from || pair.l || pair.left }));
     else if (block.type === 'order' && block.sentence) check({ block, key: block.id, expected: block.sentence, type: 'order' });

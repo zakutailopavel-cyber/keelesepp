@@ -83,13 +83,17 @@ describe('StudentDashboardPage', () => {
     expect(row(/Minu vead/)).toHaveTextContent('1');
     expect(row(/Tunni tahvlid/)).toHaveAttribute('href', '/board');
     expect(row(/Minu areng/)).toHaveAttribute('href', '/student/areng');
-    expect(within(sections).getByRole('heading', { name: /Tunniplaan/ })).toBeInTheDocument();
-    expect(within(sections).getByText(/Järgmine tund:/)).toBeInTheDocument();
-    expect(within(sections).getByRole('button', { name: 'Ei saa tulla?' })).toBeInTheDocument();
     expect(within(sections).queryByText(/Mängi|sõber/)).not.toBeInTheDocument();
+    // the sections are folded under „Kõik muu”; the teacher's task and the next lesson stay one short row each
+    expect(sections.closest('details.sh-more')).not.toBeNull();
+    const rows = screen.getByRole('region', { name: 'Õpetaja ja tunnid' });
+    expect(within(rows).getByRole('link', { name: /Õpetaja ülesanne/ })).toHaveAttribute('href', '/homework');
+    expect(within(rows).getByText(/Järgmine tund:/)).toBeInTheDocument();
+    expect(within(rows).getByRole('button', { name: 'Ei saa tulla?' })).toBeInTheDocument();
+    expect(within(rows).getByRole('link', { name: /Kontrolli seadet/ })).toHaveAttribute('href', '/kontroll');
   });
 
-  it('the first screen is the next step first and the pet with its mood — the pet asks for nothing of its own (2026-11-09)', async () => {
+  it('the first screen is the next step first and the pet with ONE request of the day and „Kõht” (owner 2026-11-28)', async () => {
     const ago = (days) => new Date(Date.now() - days * 86400000).toISOString();
     const words = ['koer', 'kass', 'maja'].map((id) => ({ id, word: id, translation: `t-${id}`, box: 1, reviews: 2, dueAt: ago(1), reviewedAt: ago(4) }));
     const data = repositories(undefined, {
@@ -100,10 +104,18 @@ describe('StudentDashboardPage', () => {
     const pet = await screen.findByRole('region', { name: 'Okki' });
     const hero = container.querySelector('.sh-hero');
     // the left column starts with the next step (the open work under it is shown only on a wide screen)
-    expect([hero.querySelector('.sh-main').firstElementChild, hero.children[1]].map((node) => node.getAttribute('aria-label'))).toEqual(['Järgmine samm', 'Okki']);
-    expect(within(pet).getByText(/Tuju:/)).toBeInTheDocument();
+    expect([hero.querySelector('.sh-main').firstElementChild, hero.querySelector('.sh-side').firstElementChild].map((node) => node.getAttribute('aria-label'))).toEqual(['Järgmine samm', 'Okki']);
+    // the request is the day's practice itself (3 due words), never a task of its own; the belly is not full yet
+    await waitFor(() => expect(within(pet).getByText('Mul on kõht tühi. Korda minuga 3 sõna!')).toBeInTheDocument());
+    const belly = within(pet).getByRole('meter', { name: 'Kõht' });
+    expect(Number(belly.getAttribute('aria-valuenow'))).toBeLessThan(100);
+    expect(within(pet).queryByText(/Tuju:/)).toBeNull();
     expect(within(pet).queryByRole('button', { name: /Kordame|Mängime|Parandame/ })).toBeNull();
-    expect(within(hero).queryByText(/Järgmine tund:/)).not.toBeInTheDocument();
+    // the next step is „Tänane harjutus” with the week (goal 5 of 7) beside it
+    const step = within(hero).getByRole('region', { name: 'Järgmine samm' });
+    expect(within(step).getByText('Tänane harjutus')).toBeInTheDocument();
+    expect(within(step).getByRole('link', { name: /Alusta/ })).toHaveAttribute('href', '/student/harjuta?alusta=1');
+    expect(within(hero).getByRole('region', { name: 'See nädal' })).toHaveTextContent('eesmärk: 5 päeva');
   });
 
   it('a lesson later today is the next step when no homework is close, and its button leads to the timetable', async () => {
@@ -145,8 +157,10 @@ describe('StudentDashboardPage', () => {
     expect(container.querySelectorAll('.sh-sections li em')).toHaveLength(0);
     // nothing given by the teacher: the next step is the day's practice in „Harjuta”
     const step = screen.getByRole('region', { name: 'Järgmine samm' });
-    expect(within(step).getByText('Laused ja grammatika')).toBeInTheDocument();
-    expect(within(step).getByRole('link', { name: /Harjuta/ })).toHaveAttribute('href', '/student/harjuta');
+    expect(within(step).getByText('Tänane harjutus')).toBeInTheDocument();
+    expect(within(step).getByText(/^Laused ja grammatika · umbes \d+ minutit?$/)).toBeInTheDocument();
+    expect(within(step).getByText(/1\. päev järjest/)).toBeInTheDocument();
+    expect(within(step).getByRole('link', { name: /Alusta/ })).toHaveAttribute('href', '/student/harjuta?alusta=1');
   });
 
   it('new teacher feedback and an open announcement get one line each; the teacher\'s text is not repeated or made up', async () => {
@@ -223,8 +237,9 @@ describe('StudentDashboardPage', () => {
     data.homeworkRepository.listByStudentIds.mockResolvedValue([]);
     renderPage(data);
     const step = await screen.findByRole('region', { name: 'Järgmine samm' });
-    await waitFor(() => expect(within(step).getByText('Korda sõnu')).toBeInTheDocument());
-    expect(within(step).getByRole('link', { name: /Harjuta/ })).toHaveAttribute('href', '/student/harjuta');
+    await waitFor(() => expect(within(step).getByText(/^2 sõna ja laused/)).toBeInTheDocument());
+    expect(within(step).getByText(/kuni \+\d+ XP/)).toBeInTheDocument();
+    expect(within(step).getByRole('link', { name: /Alusta/ })).toHaveAttribute('href', '/student/harjuta?alusta=1');
     const sections = screen.getByRole('region', { name: 'Minu õppimine' });
     expect(within(sections).getByRole('link', { name: /Sõnad/ })).toHaveAttribute('href', '/student/harjuta');
   });

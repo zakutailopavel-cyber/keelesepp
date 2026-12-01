@@ -5,7 +5,7 @@
 // flyer of 032 is what the learner explains to a neighbour (mediation), the two jackets of 033 open Kasuta with the S1 corner and
 // the comparatives (odavam, soojem, kas teil on suuremat?), the four frames of 034 are the picture story the learner writes.
 // Line drawings the content agent made from hand-written SVG (not generated) in the palette of TEXTBOOK_ART_BIBLE.md §2,
-// one lime accent each; Codex may redraw them from the same briefs. No cast character is drawn or named. The control (035)
+// one blue accent each; Codex may redraw them from the same briefs. No cast character is drawn or named. The control (035)
 // has no picture. The earlier cast scenes (Codex, built-in image generation) are in RETIRED below and their files stay in
 // public/.
 export default [

@@ -4,7 +4,7 @@
 // street interview, 077 the data card of two work arrangements for the recommendation, 078 five town topics and the
 // four-part argument for the opinion piece, 079 the courtyard plan with three proposals and their prices for the
 // residents' meeting. Diagrams the content agent made from hand-written SVG (not generated) as working pictures in the
-// palette of TEXTBOOK_ART_BIBLE.md §2 (black line, white, one lime accent, pale-lime blob, grey); Codex may redraw them
+// palette of TEXTBOOK_ART_BIBLE.md §2 (black line, white, one blue accent, pale-blue blob, grey); Codex may redraw them
 // from the same briefs. No people of the continuing story; the earlier version of module 16 had no registered visuals.
 export default [
   {
@@ -12,7 +12,7 @@ export default [
     phase: 'transfer',
     format: 'diagram',
     cast: [],
-    scene: 'Laimirohelise päisega „RAADIO „PERE JA KOOL” KÜSIB” heleroheline laigu peal. Vasakul laimiroheline mikrofon, paremal valge kaart küsimusega „Mis vanuses võiks laps saada oma nutitelefoni? Miks?”. All rida „Kui kindel sa oled?” ja neli kaarti noolega skaalal kindel → ei ole kindel: „Ma olen kindel, et …” (laimiroheline), „Ma arvan, et …”, „Mulle tundub, et …”, „Ma kahtlen, kas …”. Rida „Vali roll:” kolme kaardiga (lapsevanem, vanavanem, õpetaja) ja all riba „Arvamus + põhjus (sest …, kuna …) + näide (näiteks meie peres …) · Minu arvates on …”.',
+    scene: 'Sinise päisega „RAADIO „PERE JA KOOL” KÜSIB” helesinine laigu peal. Vasakul sinine mikrofon, paremal valge kaart küsimusega „Mis vanuses võiks laps saada oma nutitelefoni? Miks?”. All rida „Kui kindel sa oled?” ja neli kaarti noolega skaalal kindel → ei ole kindel: „Ma olen kindel, et …” (sinine), „Ma arvan, et …”, „Mulle tundub, et …”, „Ma kahtlen, kas …”. Rida „Vali roll:” kolme kaardiga (lapsevanem, vanavanem, õpetaja) ja all riba „Arvamus + põhjus (sest …, kuna …) + näide (näiteks meie peres …) · Minu arvates on …”.',
     accent: 'the header, the microphone and the most certain opinion phrase',
     text: ['RAADIO „PERE JA KOOL” KÜSIB', 'Mis vanuses võiks laps saada oma nutitelefoni? Miks?', 'Kui kindel sa oled?', 'Ma olen kindel, et …', 'Ma arvan, et …', 'Mulle tundub, et …', 'Ma kahtlen, kas …', 'kindel', 'ei ole kindel', 'Vali roll:', 'lapsevanem', 'vanavanem', 'õpetaja', 'Arvamus + põhjus (sest …, kuna …) + näide (näiteks meie peres …)', 'Minu arvates on …'],
     learningJob: 'anda raadioreporterile intervjuu: öelda arvamus koos kindlusega (olen kindel, et / mulle tundub, et / kahtlen, kas), põhjendada (sest, kuna) ja tuua näide oma rollis',
@@ -26,7 +26,7 @@ export default [
     phase: 'transfer',
     format: 'diagram',
     cast: [],
-    scene: 'Laimirohelise päisega „UUS TÖÖKORD MÄRTSIST: A VÕI B?” heleroheline laigu peal. Tabel kolme veeruga: hall „Mis?”, laimiroheline „Variant A · kontor + kodu”, valge „Variant B · kodus”. Read: Kontoris — 3 päeva nädalas / 1 päev kuus; Sõit tööle — ≈ 6 tundi nädalas / ≈ 1 tund kuus; Koosolekud — silmast silma / videos; Laudu kontoris — 25 / 10; Kulu firmale — 4000 € kuus / 2500 € kuus; Töötajate küsitlus — 58 % poolt / 42 % poolt. All valge riba „Sinu soovitus juhile: variant … , sest …”.',
+    scene: 'Sinise päisega „UUS TÖÖKORD MÄRTSIST: A VÕI B?” helesinine laigu peal. Tabel kolme veeruga: hall „Mis?”, sinine „Variant A · kontor + kodu”, valge „Variant B · kodus”. Read: Kontoris — 3 päeva nädalas / 1 päev kuus; Sõit tööle — ≈ 6 tundi nädalas / ≈ 1 tund kuus; Koosolekud — silmast silma / videos; Laudu kontoris — 25 / 10; Kulu firmale — 4000 € kuus / 2500 € kuus; Töötajate küsitlus — 58 % poolt / 42 % poolt. All valge riba „Sinu soovitus juhile: variant … , sest …”.',
     accent: 'the header and the column of variant A',
     text: ['UUS TÖÖKORD MÄRTSIST: A VÕI B?', 'Mis?', 'Variant A', 'kontor + kodu', 'Variant B', 'kodus', 'Kontoris', '3 päeva nädalas', '1 päev kuus', 'Sõit tööle', '≈ 6 tundi nädalas', '≈ 1 tund kuus', 'Koosolekud', 'silmast silma', 'videos', 'Laudu kontoris', '25', '10', 'Kulu firmale', '4000 € kuus', '2500 € kuus', 'Töötajate küsitlus', '58 % poolt', '42 % poolt', 'Sinu soovitus juhile: variant … , sest …'],
     learningJob: 'kirjutada juhile 70–90-sõnaline soovitus: võrrelda kahte varianti vähemalt kolme rea järgi (keskvõrre + kui, kõige, sama … kui, võrreldes, erinevalt) ja soovitada üht põhjusega',
@@ -40,7 +40,7 @@ export default [
     phase: 'transfer',
     format: 'diagram',
     cast: [],
-    scene: 'Laimirohelise päisega „LINNAOSA LEHT · ELANIK ARVAB” heleroheline laigu peal. Kuus kaarti kahes reas: „30 km/h kesklinnas” (laimiroheline), „tasuta bussid”, „uued rattateed”, „autovaba pühapäev”, „park parkla asemel” ja hall „Vali üks teema ja kirjuta 80–100 sõna”. All neli noolega ühendatud kaarti: „1 ARVAMUS · Minu arvates …”, „2 PÕHJUS · sest … / kuna …”, „3 NÄIDE · Näiteks juhtus …”, „4 JÄRELDUS · Seepärast / Seega …”. Kõige all valge riba „Pealkiri: ……” ja „Inimesed, kes … · tänav, mis … · naaber, kelle …”.',
+    scene: 'Sinise päisega „LINNAOSA LEHT · ELANIK ARVAB” helesinine laigu peal. Kuus kaarti kahes reas: „30 km/h kesklinnas” (sinine), „tasuta bussid”, „uued rattateed”, „autovaba pühapäev”, „park parkla asemel” ja hall „Vali üks teema ja kirjuta 80–100 sõna”. All neli noolega ühendatud kaarti: „1 ARVAMUS · Minu arvates …”, „2 PÕHJUS · sest … / kuna …”, „3 NÄIDE · Näiteks juhtus …”, „4 JÄRELDUS · Seepärast / Seega …”. Kõige all valge riba „Pealkiri: ……” ja „Inimesed, kes … · tänav, mis … · naaber, kelle …”.',
     accent: 'the header and the topic of the listening (30 km/h)',
     text: ['LINNAOSA LEHT · ELANIK ARVAB', '30 km/h kesklinnas', 'tasuta bussid', 'uued rattateed', 'autovaba pühapäev', 'park parkla asemel', 'Vali üks teema', 'ja kirjuta 80–100 sõna', '1 ARVAMUS', 'Minu arvates …', '2 PÕHJUS', 'sest … / kuna …', '3 NÄIDE', 'Näiteks juhtus …', '4 JÄRELDUS', 'Seepärast / Seega …', 'Pealkiri: ……', 'Inimesed, kes … · tänav, mis … · naaber, kelle …'],
     learningJob: 'valida linnateema ja kirjutada linnaosa lehele 80–100-sõnaline arvamuslugu neljas osas (arvamus, põhjus, näide, järeldus) seepärast / seega + tegusõna ja ühe kes- või mis-lausega',
@@ -54,7 +54,7 @@ export default [
     phase: 'transfer',
     format: 'diagram',
     cast: [],
-    scene: 'Laimirohelise päisega „PARGI 5 HOOV · 8000 €” heleroheline laigu peal. Vasakul hoovi plaan: üleval hall riba „MAJA”, all hall ruut „liivakast + vana kiik”, katkendjoonega ruudud „muru” ja „prügikastid · tühi koht”. Paremal viis kaarti hindadega: „A Uus mänguväljak 6000 €”, „B 4 parkimiskohta 7000 €”, laimiroheline „C Väiksem mänguväljak 4000 €”, „+ rattakuur 3500 €”, „+ pink 500 €”. All valge riba „Teie kompromiss: …… kokku …… €”, „Minu tingimus on, et …”, „Olen osaliselt nõus, aga … · Kas me võiksime …?”.',
+    scene: 'Sinise päisega „PARGI 5 HOOV · 8000 €” helesinine laigu peal. Vasakul hoovi plaan: üleval hall riba „MAJA”, all hall ruut „liivakast + vana kiik”, katkendjoonega ruudud „muru” ja „prügikastid · tühi koht”. Paremal viis kaarti hindadega: „A Uus mänguväljak 6000 €”, „B 4 parkimiskohta 7000 €”, sinine „C Väiksem mänguväljak 4000 €”, „+ rattakuur 3500 €”, „+ pink 500 €”. All valge riba „Teie kompromiss: …… kokku …… €”, „Minu tingimus on, et …”, „Olen osaliselt nõus, aga … · Kas me võiksime …?”.',
     accent: 'the header and the compromise proposal C',
     text: ['PARGI 5 HOOV · 8000 €', 'MAJA', 'liivakast', '+ vana kiik', 'muru', 'prügikastid · tühi koht', 'A Uus mänguväljak', '6000 €', 'B 4 parkimiskohta', '7000 €', 'C Väiksem mänguväljak', '4000 €', '+ rattakuur', '3500 €', '+ pink', '500 €', 'Teie kompromiss: …… kokku …… €', 'Minu tingimus on, et …', 'Olen osaliselt nõus, aga … · Kas me võiksime …?'],
     learningJob: 'leppida elanike koosolekul kokku üks kompromiss, mis mahub 8000 euro sisse ja arvestab mõlema poole tingimust ning õpetaja varjatud infot, öeldes arvamuse viisakalt tingivas kõneviisis',

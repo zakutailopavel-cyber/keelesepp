@@ -43,7 +43,7 @@ const LESSONS_A = {
         'Saatejuht: Mida arvavad ametnikud, kelle töö oli seni taotlusi menetleda?',
         'Kask: Kui te küsite, kas keegi jääb tööta, siis ei jää. Nende aeg läheb nüüd keerulistele juhtumitele, kus perel on näiteks mitu elukohta või laps on lapsendatud. Need on olukorrad, kus masin ei aita ja vaja on inimese otsust.',
         'Saatejuht: Aga andmekaitse? Paljud ei taha, et riik nende kohta liiga palju teaks.',
-        'Kask: Riik ei kogu ühtki uut andmet. Me kasutame ainult seda, mis on registrites niigi olemas, ja iga inimene näeb riigiportaalis, kes ja millal tema andmeid vaatas.',
+        'Kask: Riik ei kogu mingeid uusi andmeid. Me kasutame ainult seda, mis on registrites niigi olemas, ja iga inimene näeb riigiportaalis, kes ja millal tema andmeid vaatas.',
         'Saatejuht: Mis saab neist peredest, kelle laps sündis teises riigis?',
         'Kask: Need on just sellised juhtumid, kus süsteem iseseisvalt ei tööta, sest andmed ei jõua meie registritesse automaatselt. Sellisel juhul peab vanem ikkagi taotluse esitama, aga me oleme taotlusvormi lühendanud kahelt leheküljelt ühele ja selle saab täita ka inglise keeles.',
         'Saatejuht: Kas sama loogika jõuab ka teistesse teenustesse?',

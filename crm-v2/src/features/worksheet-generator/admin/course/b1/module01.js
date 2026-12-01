@@ -14,7 +14,17 @@
 //   004 infogap „Uus tunniaeg” — learning: a language school's answering machine. Station 1 is the PARALLEL NEW TASK of
 //             001's cold task (same criteria, new content). Outcome: a phone call with a hidden-information card. Grammar:
 //             kus / kuhu / kust and the polite conditional. Link task at home: a real source (Integratsiooni Sihtasutus).
-//   005 EKS   Control 1 (one sheet): reading and writing in Harno B1 form at A2 level (the header names the B1 exam), parallel to 001; thresholds named one way.
+//   005 EKS   Control 1 (one sheet, B1_ASSESSMENT_SPINE row 005): reading, listening, writing and speaking in Harno A2 form,
+//             comparable with 001 (its cold task and profile); thresholds named one way, „no part 0 points”.
+// v6 retrofit 2026-11-30 (docs/METHODOLOGY_V6.md; strictModulesV6.json): exits are a short performance in the main task's
+// skill (002 one rewritten line of the message, 003 30 s to the friend, 004 a 30-s voicemail); the form tasks make the
+// learner write the rule box's forms with the dictionary form as hint (002_p_story, 004_p_place) or, where the rule is a
+// choice (osastav or nimetav, ma- or da-vorm), leave the choice open in three-option gaps (003_p_reply, v6 §2 b); main tasks
+// message / roleplay / phone with Abikaart + Lisaväljakutse; a 5-min Hääldusnurk a lesson (vokaalid, välted, intonatsioon);
+// review words in every vocab block; „Harjuta → moodul 1” in every home card; peer reply 002_t_msg, media log
+// 003_t_homework (Vikerraadio); one L1-contrast line per rule box. Control 1 (005) is rebuilt to B1_ASSESSMENT_SPINE.md
+// §1–2: four parts in Harno A2 form (R 10 · L 8 · W 8 · S 20), 45 min + 15 min feedback, results 4 × 25, 4 / 18 review
+// items; entry 001 got its writing rubric (G20).
 // The continuing story (Sofia, Anna, Markus …) is not used in this module. Drills (crossword, matching, sorting, word
 // order, „Mäletad?”) are off the sheets: the removed blocks stay in this file as hide(block, why) — ids and learners'
 // answers are kept, and the practice engine (practice/engine/extract.js) still builds Harjuta items from their form tasks.
@@ -39,15 +49,14 @@ const grammar = (text) => ({
   practice: { label: '2 Harjuta', slot: 2, subtitle: text },
   transfer: { label: '3 Kasuta', slot: 3, subtitle: text },
 });
-// the home task card at the end of every lesson
-const homework = (id, items) => B.phrasebank(id, [['Kodutöö', items]]);
-const WORDS_HOME = 'Tunni sõnad: Harjuta → Sõnad (moodul 1). Korda neid seal iga päev paar minutit.';
 const NO_RECORDING = 'Kui salvestada ei saa, räägi see järgmise tunni alguses õpetajale.';
 // one line for every block taken off the sheets by the v5 rewrite
 const V5_CUT = 'v5 (2026-11-25): lehelt maha — tunni eelarve, üks sisend, tegelased, eksamirubriik ainult kontrollis';
 const V5_DRILL = 'v5 (2026-11-25): drill Harjutasse — lehelt maha, ülesanded jäävad Harjuta harjutusteks';
 // a block beside another one on the page (two columns)
 const half = (block) => ({ ...block, width: 'half', span: 6 });
+// the writing lines of a free task
+const rows = (block, n) => ({ ...block, data: { ...block.data, lines: n } });
 // a real addressee (methodV5.js G13): the learner sends the text to a real person
 const toAddressee = (block, who) => ({ ...block, data: { ...block.data, realAddressee: who } });
 // the thresholds, named one way everywhere (§2.9)
@@ -56,6 +65,43 @@ const THRESHOLDS = 'Harno: eksam on sooritatud alates 60 %-st ja ükski osa ei t
 // language 0–4 by level
 const W1_LANG = '4: vead ei sega, algus ja lõpp sobivad, pikkus on õige · 3: mõni viga, kõik on arusaadav · 2: vead segavad kohati või tekst on palju lühem · 1: palju vigu, raske aru saada · 0: sõnumist ei saa aru';
 const withW1Levels = (b) => ({ ...b, data: { ...b.data, instruction: 'Iga sisupunkt: 1 = on kirjas ja arusaadav, 0 = puudub. Keel ja vorm: 0–4 punkti.', criteria: b.data.criteria.map((c) => (c.name === 'Keel ja vorm' ? { ...c, hint: W1_LANG } : c)) } });
+
+// ---- methodology v6 (docs/METHODOLOGY_V6.md, retrofit 2026-11-30; the helpers of modules 14–18) ----
+const V6_CUT = 'v6 (2026-11-30): lehelt maha — väljumine on nüüd tunni oskuse sooritus, vormiküsimused on Harjutas';
+const V6_CONTROL = 'v6 + B1_ASSESSMENT_SPINE (2026-11-30): kontroll 1 on neli osa (R, L, W, S), üks kirjutamisülesanne';
+// v6 §2 i (G24): the main task's „Abikaart” (2–3 sentence starters) and „Lisaväljakutse” (one line) and its type (G17)
+const aid = (block, support, stretch, taskType) => ({ ...block, data: { ...block.data, support, stretch, taskType } });
+// the same two lines printed on the card, so the learner sees them on the sheet
+const aidLines = (support, stretch) => `Abikaart (kui vaja): ${support.join(' · ')}\nLisaväljakutse: ${stretch}`;
+// v6 §2 l (G23): the 5-min pronunciation corner — `focus` välted | vokaalid | varjutamine | intonatsioon
+const pron = (block, focus) => ({ ...block, data: { ...block.data, pronunciation: focus } });
+// v6 §2 f (G18): three old words that this lesson's input or card uses again
+const review = (block, words) => ({ ...block, data: { ...block.data, review: words } });
+// v6 §2 i (G24): the self-check rates the task's three success criteria 0–1–2 and quotes one own sentence as evidence
+const selfCheck = (id, criteria, stamp) => {
+  const b = B.selfcheck(id, [...criteria.map((c) => `${c} (0 – 1 – 2)`), 'Minu lause tõendiks: …'], stamp, 'Ma oskan …');
+  return purpose({ ...b, data: { ...b.data, instruction: 'Hinda iga punkti: 0, 1 või 2. Kirjuta üks oma lause.', criteria, evidence: true } }, 'Näed, mida juba oskad ja mida harjutada.');
+};
+// v6 §2 k (G25): „Minu eesti keele võrgustik” — the learner's media log with a real source (title + https URL)
+const networkLog = (block, source) => ({ ...block, data: { ...block.data, mediaLog: true, realAddressee: source } });
+// v6 §2 k (G25): one peer exchange a module — a classmate reads the product and answers with one question
+const peer = (block) => ({ ...block, data: { ...block.data, peerReply: true } });
+// a rubric stays under the task it scores (courseSheet.js lessonOrder, data.keepPlace)
+const keep = (block) => ({ ...block, data: { ...block.data, keepPlace: true } });
+// a recording in a control: heard twice, the play count locked (G6)
+const locked = (block) => ({ ...block, data: { ...block.data, plays: 2, lockPlays: true } });
+// control 1's speaking rubric: Harno's four criteria × 0–5 with A2-level hints (no „pausideta”, G12; spine §4.4)
+const SPEAKING_A2 = [
+  { name: 'Ülesanne ja suhtlus', max: 5, hint: 'vastab igale küsimusele, ütleb põhjuse või näite' },
+  { name: 'Sujuvus ja sidusus', max: 5, hint: 'räägib edasi ka pausidega, seob mõtted (ja, aga, sest, siis)' },
+  { name: 'Sõnavara', max: 5, hint: 'sõnad sobivad päeva, nädala ja pildi kohta; ütleb teisiti, kui sõna puudub' },
+  { name: 'Grammatika ja hääldus', max: 5, hint: 'minevik, kohavormid ja tegusõna teisel kohal; vead ei sega mõistmist' },
+];
+// a made-up text or recording names its source like the readings
+const ownText = (block) => ({ ...block, data: { ...block.data, source: 'KeeleSepa õppetekst' } });
+// the home task card at the end of every lesson, with the Harjuta link (G18)
+const homeCard = (id, items) => homeTask(B.phrasebank(id, [['Kodutöö', items]]));
+const HARJUTA_HOME = 'Harjuta → moodul 1: tunni sõnad ja vormid (10 min). Kirjuta oma parandatud lause „Minu vigade” alla.';
 
 export const LESSONS = withShapes({
   // ---------------------------------------------------------------- 001 entry check: one sheet, cold task first
@@ -90,7 +136,7 @@ export const LESSONS = withShapes({
         'Haigele soovitakse: „Saa ruttu terveks!”',
         'Vale numbri korral vabandatakse.',
       ]),
-      tag(why(B.reading('001_d_langs', 'Lugemine 2. Mitu keelt on Eestis?', 'Loe teksti ja vasta igale küsimusele ühe-kahe sõna või arvuga.', 'Eesti keeled numbrites', [
+      tag(why(B.reading('001_d_langs', 'Lugemine 2. Mitu keelt on Eestis?', 'Loe teksti ja vasta igale küsimusele lühidalt.', 'Eesti keeled numbrites', [
         'Eestis elab umbes 1,3 miljonit inimest. Nad räägivad kodus ja tööl väga erinevaid keeli. Eestis on üle kahesaja emakeele.',
         '',
         'Eesti keelt oskab enamik inimesi. Paljudel on eesti keel emakeel. Paljud on õppinud eesti keele hiljem: koolis, kursusel või tööl.',
@@ -135,16 +181,17 @@ export const LESSONS = withShapes({
         'Viisakas palve: Kas te saaksite …? Tingiv kõneviis — tund 4.',
       ]),
       B.examPart('001_t_wpart', 'W', { part: 'Kirjutamine', minutes: 15, points: 8, tasks: 1, target: 60, note: `Üks lühike sõnum, 30–50 sõna. ${THRESHOLDS}` }),
-      tag(B.examWriting('001_t_note', 'Kirjutamine. Sõnum õpetajale.', 'Kirjuta õpetajale 30–50 sõna, kõigist neljast punktist. Algus ja lõpp on sinu oma.', 'teade', {
+      tag(rows(B.examWriting('001_t_note', 'Kirjutamine. Sõnum õpetajale.', 'Kirjuta õpetajale 30–50 sõna, kõigist neljast punktist. Algus ja lõpp on sinu oma.', 'teade', {
         situation: 'Sa alustad eesti keele kursust. Sinu õpetaja palus kõigil endast kirjutada.', points: ['kes sa oled ja kus sa elad', 'miks sa eesti keelt õpid', 'mis on eesti keeles sinu jaoks kõige raskem', 'millal sa ei saa tundi tulla ja miks'], words: [30, 50],
-      }), { harno: 'W1b' }),
-      teach(B.table('001_t_profile', 'Minu lähtepunkt.', 'Kirjuta punktid ja protsent. Lävendid: Harno 60 %, KeeleSepp 70 % / 80 %.', 'Osa, Minu punktid, Minu %, Mida harjutada?', [
+      }), 6), { harno: 'W1b' }),
+      half(keep(withW1Levels(B.rubricW1('001_t_r1note', ['kes ja kus', 'miks õpid', 'mis on raske', 'millal ei saa tulla'], 'Hindamine: kirjutamine (8 punkti).')))),
+      teach(half(B.table('001_t_profile', 'Minu lähtepunkt.', 'Kirjuta punktid ja protsent. Lävendid: Harno 60 %, KeeleSepp 70 % / 80 %.', 'Osa, Minu punktid, Minu %, Mida harjutada?', [
         'Rääkimine ilma abita (õpetaja märkmed) |  |  | ',
         'Lugemine 1–2 (14 punkti) |  |  | ',
         'Keel (8 punkti) |  |  | ',
         'Kirjutamine (8 punkti) |  |  | ',
-      ]), 'Õpetajale: vastuste võtmes on iga keeleülesande juures kirjas, mis vormi see kontrollib ja millises tunnis seda harjutatakse (tund 2: lihtminevik; tund 3: osastav, ma/da; tund 4: kus/kuhu/kust, tingiv). Täida profiil koos õpilasega ja kirjuta see õpilase kaardile. Rääkimise kolm märget (laused, sidesõnad, vormid) jäävad tunni 4 võrdluseks.'),
-      B.selfcheck('001_d_self', ['Ma tean, kust ma alustan: rääkimine, lugemine, keel ja kirjutamine.', 'Ma tean, millist vormi pean kõige rohkem harjutama ja millises tunnis.', 'Ma tean lävendeid: Harno 60 %, KeeleSepp 70 % ja 80 %.'], 'Lähtepunkt leitud'),
+      ])), 'Õpetajale: vastuste võtmes on iga keeleülesande juures kirjas, mis vormi see kontrollib ja millises tunnis seda harjutatakse (tund 2: lihtminevik; tund 3: osastav, ma/da; tund 4: kus/kuhu/kust, tingiv). Täida profiil koos õpilasega ja kirjuta see õpilase kaardile. Rääkimise kolm märget (laused, sidesõnad, vormid) jäävad tunni 4 võrdluseks.'),
+      hide(B.selfcheck('001_d_self', ['Ma tean, kust ma alustan: rääkimine, lugemine, keel ja kirjutamine.', 'Ma tean, millist vormi pean kõige rohkem harjutama ja millises tunnis.', 'Ma tean lävendeid: Harno 60 %, KeeleSepp 70 % ja 80 %.'], 'Lähtepunkt leitud'), 'v6 (2026-11-30): kirjutamise 8 punkti vajavad lehel hindamisjuhendit (G20); leht ≤ 10 plokki, profiil „Mida harjutada?” teeb enesehinnangu töö'),
       hide(B.vocab('001_d_vocab', 'Testi sõnad.', ['ülesanne — задание', 'lünk — пропуск', 'vastus — ответ', 'õige — правильный', 'vale — неправильный', 'punkt — балл', 'tulemus — результат', 'harjutama — упражняться']), V5_CUT),
       hide(B.match('001_d_signs', 'Lugemine 1. Sildid.', 'Mida tähendab iga silt maja, poe või kontori juures? Ühenda silt ja selgitus.', [
         ['Kassa suletud', 'Siin ei saa praegu maksta.'], ['Ära toida linde!', 'Lindudele ei tohi süüa anda.'], ['Lift ei tööta', 'Üles tuleb minna trepist.'],
@@ -343,9 +390,9 @@ export const LESSONS = withShapes({
       plan: [
         '0–8: пункт 1 — крючок: последнее опоздание; вопрос из урока 1 без записей',
         '8–25: пункт 2 — слова (2 мин), сообщение Ирины «Hommik, mis läks teisiti» (прошедшее и отрицание в контексте), 8 вопросов (суть, детали, «почему»), пересказ по комиксу «Irina hommik» в паре (смена ролей)',
-        '25–40: пункт 3 — заметить → правило → текст из 8 форм → 3 своих предложения',
-        '40–65: пункт 4 — сообщение учителю (10–12 мин без помощи), чтение вслух, вопрос партнёра, исправленная версия, короткая версия коллеге (другой адресат)',
-        '65–72: проверка на выходе (3 пункта), «Ma oskan …», домашнее задание',
+        '25–42: пункт 3 — заметить → правило (L1: «не пришла» = ei tulnud) → текст из 10 форм (ученик пишет сам, в скобках ma-vorm) → Hääldusnurk: sõin – söön, jäin – jään (5 мин) → 4–5 своих предложений',
+        '42–65: пункт 4 — сообщение учителю (10–12 мин; Abikaart только если застрял), чтение вслух, вопрос партнёра (peer reply модуля), исправленная версия; Lisaväljakutse — та же история коллеге',
+        '65–72: выход — одна подчёркнутая строка сообщения, переписанная (3 мин); самооценка 0–1–2 + своё предложение; домашнее задание (Harjuta → moodul 1)',
         'Kui aega jääb (10 мин, только в плане учителя): ролевая игра «звонок перевозчику» — ученик сам рассказывает, что случилось вчера',
         '72–90: запас',
       ],
@@ -363,13 +410,13 @@ export const LESSONS = withShapes({
       ],
     },
     discover: [
-      station(teach(tag(purpose(B.speaking('002_d_hook', 'Kas sa oled kunagi hiljaks jäänud?', 'Vasta paarilisele kahe-kolme lausega. Siis vahetage: paariline räägib, sina küsid.', [
+      station(teach(tag(purpose(B.speaking('002_d_hook', 'Kas sa oled kunagi hiljaks jäänud?', 'Vasta paarilisele 2–3 lausega. Siis vahetage.', [
         'Millal sa viimati hiljaks jäid ja miks?',
         'Kellele sa siis kirjutasid või helistasid?',
         'Mida sa eelmises tunnis enda kohta kirjutasid? Ütle üks lause ilma märkmeteta.',
-      ], [45, 60]), 'Sinu enda lugu on tänase tunni algus: sellest kirjutad lõpus päris sõnumi.'), { task: 'S07', fluency: true }),
+      ], [45, 60]), 'Sellest loost kirjutad tunni lõpus sõnumi.'), { task: 'S07', fluency: true }),
       'Üks-ühele: õpetaja on paariline ja räägib kõigepealt oma päris hilinemise loo (2–3 lauset), siis küsib õpilaselt ühe lisaküsimuse („Mis siis edasi juhtus?”). Ära paranda.'), 1, 8),
-      station(tag(B.vocab('002_d_vocab', 'Tunni sõnad.', ['hiljaks jääma — опоздать', 'maha jääma — не успеть (на транспорт)', 'magama jääma — проспать', 'hilinema — опаздывать', 'ühistransport — общественный транспорт', 'sõiduplaan — расписание', 'peatus — остановка', 'ummik — пробка', 'õnneks — к счастью', 'kahjuks — к сожалению']), { topic: ['ühistransport', 'sõiduplaan', 'ummik'] }), 2, 17),
+      station(review(tag(B.vocab('002_d_vocab', 'Tunni sõnad.', ['hiljaks jääma — опоздать', 'maha jääma — не успеть (на транспорт)', 'magama jääma — заснуть; разг. проспать (= sisse magama)', 'hilinema — опаздывать', 'ühistransport — общественный транспорт', 'sõiduplaan — расписание', 'peatus — остановка', 'ummik — пробка', 'õnneks — к счастью', 'kahjuks — к сожалению']), { topic: ['ühistransport', 'sõiduplaan', 'ummik'] }), ['äratus', 'tramm', 'koosolek']), 2, 17),
       B.topicOpener('002_d_topic', 'Moodul 1. Hommik, mis läks teisiti', [
         'Irina (34) töötab Tallinnas raamatupidajana. Ta kirjutas kolleegide vestlusgruppi:',
         '„Eile oli minu kõige halvem hommik. Äratus ei helisenud, sest telefon läks öösel tühjaks. Ärkasin alles kell pool kaheksa. Ma ei söönud hommikust ega joonud kohvi. Jooksin trammipeatusesse, aga tramm sõitis just minema. Järgmine tramm tuli alles viieteistkümne minuti pärast.',
@@ -380,7 +427,7 @@ export const LESSONS = withShapes({
         'Mida peaks Irina järgmisel korral teisiti tegema? Miks?',
         'Kuidas sõidavad inimesed tööle mõnes teises riigis, mida sa hästi tead?',
       ]),
-      tag(purpose(why(B.choice('002_d_read', 'Mis Irinaga juhtus?', 'Loe Irina sõnumit ja vali õige vastus.', [
+      tag(purpose(why(B.choice('002_d_read', 'Mis Irinaga juhtus?', 'Loe kõigepealt küsimused, siis Irina sõnum. Vali õige vastus.', [
         ['Millest Irina kirjutab?', 'hommikust, kui ta tööle hiljaks jäi', 'oma uuest töökohast', 'trammi uuest sõiduplaanist'],
         ['Miks äratus ei helisenud?', 'Telefon läks öösel tühjaks.', 'Irina unustas äratuse panna.', 'Telefon jäi tööle.'],
         ['Mida Irina hommikul ei teinud?', 'Ta ei söönud ega joonud kohvi.', 'Ta ei pannud riideid selga.', 'Ta ei kirjutanud ülemusele.'],
@@ -396,13 +443,13 @@ export const LESSONS = withShapes({
         'Kolmas lõik: „pole hullu” — ülemus ei olnud pahane.',
         'Kolmas lõik: ilma kaardita ei lastud sisse.',
         'Neljas lõik: laadis telefoni õhtul, kaks äratust.',
-      ]), 'Sinu kolleeg jäi hiljaks; enne kui sa oma sõnumi kirjutad, saad aru, mis temaga juhtus ja miks.'), { task: 'R12' }),
-      teach(tag(purpose((B.speaking('002_d_think', 'Jutusta pildi järgi.', 'Vaata koomiksit „Irina hommik” ja jutusta paarilisele, mis Irinaga juhtus. Kasuta minevikku. Siis vahetage: paariline jutustab, sina kontrollid järjekorda.', [
+      ]), 'Saad aru, mis kolleegiga hommikul juhtus.'), { task: 'R12' }),
+      teach(tag(purpose((B.speaking('002_d_think', 'Jutusta pildi järgi.', 'Jutusta koomiksi järgi paarilisele, mis Irinaga juhtus. Siis vahetage.', [
         'Mis juhtus kell 7.30?',
         'Mida Irina ei teinud?',
         'Mis juhtus trammipeatuses?',
         'Miks valvur ei lasknud Irinat sisse?',
-      ], [45, 60], '', 'g_read')), 'Jutustad loo minevikus nii, et paariline saab järjekorrast aru.'), { task: 'S06', fluency: true }),
+      ], [45, 60], '', 'g_read')), 'Jutustad loo minevikus, paariline kontrollib järjekorda.'), { task: 'S06', fluency: true }),
       'Üks-ühele: õpilane jutustab sulle neli pilti; sina küsid pärast iga pilti „Ja siis?”. Teisel korral jutustad sina ühe vea (vale järjekord või vale vorm) ja õpilane parandab sind.'),
       hide(B.review('002_d_review', [['Millise testi osaga said sa kõige paremini hakkama?', 'a2b1-001'], ['Kuhu sa eelmisel nädalavahetusel sõitsid ja millega?', 'a2-059'], 'Mis kell sa tavaliselt ärkad?']), V5_DRILL),
       hide(B.topicOpener('002_d_open', 'Moodul 1. Igapäevaelu Eestis: aeg, töö ja keel', [
@@ -447,28 +494,40 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(B.notice('002_p_notice', 'Märka: täna ja eile', [
-        'Täna **ärkan** kell kuus. → Eile **ärkasin** kell seitse.',
-        'Buss **tuleb** õigel ajal. → Eile buss **tuli** hiljem. · Ma **jään** hiljaks. → Ma **jäin** hiljaks.',
-        'Eitus kõigil isikutel: ma ei **ärganud**, buss ei **tulnud**, me ei **jõudnud** (ei + **nud**).',
-        'Ajasõna ees, tegusõna teisel kohal: **Eile jäin** ma magama. **Siis võtsin** ma takso.',
+        'Täna ärkan kell kuus. → Eile **ärkasin** kell seitse.',
+        'Buss tuleb õigel ajal. → Eile **tuli** buss hiljem. · Ma jään hiljaks. → Ma **jäin** hiljaks.',
+        'Eitus kõigil isikutel: ei + nud-vorm — ma ei **ärganud**, buss ei **tulnud**, me ei **jõudnud**.',
+        'Ajasõna ees, tegusõna teisel kohal: Eile **magasin** ma sisse. Siis **võtsin** ma takso.',
+        'Vene keeles „я не пришёл / она не пришла / мы не пришли” — eesti keeles kõigil sama: ei tulnud.',
       ], 'full'), 3, 15),
-      purpose(why(B.formtext('002_p_story', 'Haiglaõe hommik Narvas.', 'Kirjuta sulgudes olevad tegusõnad lihtminevikku.', 'Eilne hommik', [
-        'Eile ärkasin kell kuus nagu alati. Kõigepealt [jõin] (jooma) kohvi ja [sõin] (sööma) võileiba.',
+      teach(purpose(why(B.formtext('002_p_story', 'Haiglaõe hommik Narvas.', 'Kirjuta sulgudes olevad tegusõnad lihtminevikku.', 'Eilne hommik', [
+        'Eile oli halb hommik. Äratus ei helisenud ja ma [magasin] (magama) sisse. Ma [ärkasin] (ärkama) kell seitse.',
         '',
-        'Kell seitse [läksin] (minema) bussipeatusesse, aga buss ei [tulnud] (tulema). Ma [ootasin] (ootama) kakskümmend minutit.',
+        'Hommikust ma ei [söönud] (sööma). Kell pool kaheksa olin bussipeatuses, aga buss ei [tulnud] (tulema).',
         '',
-        'Siis [helistasin] (helistama) haiglasse ja [võtsin] (võtma) takso. Tööle jõudsin pool tundi hiljem, aga õnneks ei [olnud] (olema) keegi pahane.',
+        'Järgmine buss [tuli] (tulema) kahekümne minuti pärast. Siis [võtsin] (võtma) takso, aga ma [jäin] (jääma) ikkagi hiljaks.',
+        '',
+        'Õigel ajal ma tööle ei [jõudnud] (jõudma). Õnneks ootas kolleeg mind ja aitas.',
       ]), [
-        'jooma → jõin (ma-vorm lihtminevikus).',
-        'sööma → sõin.',
-        'minema → läksin (ebareeglipärane).',
-        'Eitus: ei + nud-vorm → ei tulnud.',
-        'ootama → ootasin (-si-).',
-        'helistama → helistasin.',
+        'magama → magasin (sisse magama = проспать).',
+        'ärkama → ärkasin.',
+        'Eitus: ei + nud-vorm → ei söönud.',
+        'Eitus: ei tulnud (kõigil isikutel sama).',
+        'Jaatus: tuli (mitte „tulis”).',
         'võtma → võtsin.',
-        'Eitus: ei olnud.',
-      ]), 'Haiglaõde Narvast kirjutab oma hommikust; sinu vormid teevad tema loo selgeks.'),
-      tag(purpose(B.writing('002_p_sent', 'Kirjuta terved laused.', 'Kirjuta oma eilsest päevast neli-viis lauset: üks jaatav, üks eitav (ma ei …-nud), üks lause sõnaga „siis” ja üks sõnaga „õnneks” või „kahjuks”.', [4, 5]), 'Neid lauseid kasutad hiljem oma sõnumis.'), { task: 'W05' }),
+        'jääma → jäin.',
+        'Eitus: ei jõudnud.',
+      ]), 'Haiglaõde Narvast kirjutab oma halvast hommikust.'),
+      'Vormiülesanne (≈ 6 min, 8 vormi). Sulgudes on alati sõnaraamatu vorm (ma-vorm), vastus on lihtminevik. Kui õpilane kirjutab „ei tulid”, näita reeglikasti viimast rida (vene keeles „не пришла”, eesti keeles ei tulnud). Üks-ühele: õpilane loeb loo pärast ette, sina küsid „Ja siis?”.'),
+      teach(pron(B.tip('002_p_pron', 'Hääldusnurk: täna ja eile (5 min)', [
+        'Kuula paari ja korda. Täishäälik näitab, kas see on täna või eile:',
+        'söön (täna) – sõin (eile) · joon (täna) – jõin (eile)',
+        'jään (täna) – jäin (eile) · tulen (täna) – tulin (eile)',
+        'Õpetaja ütleb ühe sõna, sina ütled: täna või eile?',
+        'Ütle koos õpetajaga: „Eile jäin ma bussist maha, sest äratus ei helisenud.”',
+      ], 'full'), 'vokaalid'),
+      'Hääldusnurk (≈ 5 min), täishäälikud õ / ö / ä. Loe iga paar aeglaselt kaks korda. Siis ütle ühe sõna paarist (sõin või söön) — õpilane ütleb, kas see on täna või eile. Viimane rida: varjutamine — loe lause, õpilane ütleb samal ajal, siis üksi. Vene keele kõnelejal on õ raske: õ ei ole ы ega о, keel on taga ja huuled ei ole ümarad.'),
+      tag(purpose(B.writing('002_p_sent', 'Kirjuta terved laused.', 'Kirjuta eilsest 4–5 lauset: üks eitav, üks „siis” ja üks „õnneks”.', [4, 5], ['õnneks', 'kahjuks', 'hiljaks'], 1, 'g_vocab'), 'Need laused lähevad hiljem sinu sõnumisse.'), { task: 'W05' }),
       hide(B.choice('002_p_jaama', 'Jäi magama või jäi maha?', 'Loe lauset ja vali sobiv väljend.', [
         ['Äratus ei helisenud ja Anna …', 'jäi magama', 'jäi maha', 'jäi koju'], ['Buss sõitis minema ja Anna …', 'jäi bussist maha', 'jäi bussi magama', 'jäi bussiga hiljaks'],
         ['Koosolek algas kell üheksa, aga Anna tuli kell üheksa kümme. Ta …', 'jäi hiljaks', 'jäi magama', 'jäi haigeks'], ['Anna nägi, et arvuti oli kodus. Ta oli selle …', 'koju unustanud', 'koju jäänud magama', 'koju kiirustanud'],
@@ -512,22 +571,24 @@ export const LESSONS = withShapes({
         ['Mida Anna kell … tegi?', 'Miks ta…?', 'Kas ta …?'], ['Kell … ta …', 'Ta ei … , sest …', 'Ma kordan: …']), 'Üks-ühele: õpetaja on B ja vastab pärastlõuna kohta; siis vahetage kaardid. Õpilane kirjutab kõik kaheksa tegevust lihtminevikus.'), V5_CUT),
     ],
     transfer: [
-      station(teach(tag(purpose(toAddressee(B.examWriting('002_t_msg', 'Sõnum sinu õpetajale.', 'Kirjuta oma õpetajale 30–60 sõna. Algus ja lõpp on sinu oma, valmis fraase ei ole.', 'teade', {
-        situation: 'Sa jäid tundi või tööle hiljaks (eile või mõnel teisel päeval). Sinu õpetaja tahab teada, mis juhtus. Kui sõnum on valmis, kirjuta sama lugu 2–3 lausega ka kolleegile, kes ootab sind koosolekul.',
+      station(teach(tag(purpose(peer(aid(toAddressee(B.examWriting('002_t_msg', 'Sõnum sinu õpetajale.', 'Kirjuta oma õpetajale 30–60 sõna. Algus ja lõpp on sinu oma.', 'teade', {
+        situation: `Sa jäid tundi või tööle hiljaks (eile või mõnel teisel päeval). Sinu õpetaja tahab teada, mis juhtus.\n${aidLines(['Vabandust, eile jäin … hiljaks, sest …', 'Ma jõudsin kohale kell …', 'Järgmisel korral ma …'], 'kirjuta sama lugu 2–3 lausega ka kolleegile, kes ootas sind koosolekul.')}`,
         points: ['mis juhtus ja miks', 'mis kell sa kohale jõudsid', 'mida sa järgmisel korral teisiti teed'], words: [30, 60],
-      }), 'sinu õpetaja'), 'Sinu õpetaja saab selle sõnumi päriselt ja vastab sulle ühe küsimusega.'), { harno: 'W1b', task: 'W02', main: true, level: 4 }),
-      'Õpilane kirjutab tunnis 10–12 minutit ilma abita, siis loeb sõnumi paarilisele (või sulle) ette; kuulaja küsib ühe küsimuse („Miks sa ei helistanud?”). Teine versioon: õpilane parandab sõnumi tagasiside järgi ja saadab selle sulle päriselt (KeeleSepa sõnum või e-post). Vasta päriselt ühe küsimusega. Kontrolli: kolm sisupunkti, lihtminevik ja eitus (ei tulnud), ajasõna järel tegusõna teisel kohal.'), 4, 25, { final: 'explain' }),
-      tag(exitCheck(why(purpose(B.transformation('002_t_exit', 'Kontrolli end: kolm lauset eilsest.', 'Kirjuta lause uuesti nii, nagu vihje ütleb.', [
-        ['Täna jään ma bussist maha.', 'eile', 'Eile jäin ma bussist maha.|Eile jäin bussist maha.|Ma jäin eile bussist maha.'],
-        ['Buss tuleb õigel ajal.', 'eile, ei', 'Eile ei tulnud buss õigel ajal.|Buss ei tulnud eile õigel ajal.'],
-        ['Siis võtan ma takso.', 'eile', 'Eile võtsin ma takso.|Eile võtsin takso.|Ma võtsin eile takso.'],
-      ], 'full', 'g_vocab'), 'Kolm lauset näitavad, kas mineviku vorm ja sõnajärg on käes.'), ['eile → jäin; tegusõna teisel kohal.', 'Eitus: ei tulnud.', 'eile → võtsin.'])), {}),
-      purpose(B.selfcheck('002_t_self', ['Ma kirjutan õpetajale, miks ma hiljaks jäin.', 'Ma ütlen, mis kell ma kohale jõudsin ja mida teen järgmisel korral teisiti.', 'Ma kasutan lihtminevikku ja eitust (jäin, ei tulnud).', 'Ma jutustan pildi järgi, mis juhtus ja mis järjekorras.'], 'Sõnum saadetud', 'Ma oskan …'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.'),
+      }), 'sinu õpetaja'), ['Vabandust, eile jäin … hiljaks, sest …', 'Ma jõudsin kohale kell …', 'Järgmisel korral ma …'], 'kirjuta sama lugu 2–3 lausega ka kolleegile, kes ootas sind koosolekul.', 'message')), 'Sinu õpetaja saab selle sõnumi päriselt.'), { harno: 'W1b', task: 'W02', main: true, level: 4 }),
+      'Õpilane kirjutab tunnis 10–12 minutit, Abikaarti vaatab ainult siis, kui jääb kinni (märgi, kas vaatas). Siis loeb ta sõnumi paarilisele ette; paariline vastab ühe küsimusega („Miks sa ei helistanud?”) — see on mooduli kaaslase vastus (peer reply). Üks-ühele oled paariline sina. Teine versioon: õpilane parandab sõnumi tagasiside järgi ja saadab selle sulle päriselt (KeeleSepa sõnum või e-post). Vasta päriselt ühe küsimusega. Edukriteeriumid (samad mis enesekontrollis): 1) kolm sisupunkti; 2) lihtminevik ja eitus (jäin, ei tulnud); 3) ajasõna järel tegusõna teisel kohal (Eile jäin …).'), 4, 25, { final: 'explain' }),
+      teach(exitCheck(tag(purpose(rows(B.writing('002_t_line', 'Väljumine: üks parem lause', 'Õpetaja joonis su sõnumis ühe lause alla. Kirjuta see parandatult uuesti.', [1, 2]), 3), 'Näitad, et oskad oma lauset parandada.'), { task: 'G06', level: 3 })),
+      'Väljumine (v6, ≈ 3 min): üks rida tootest, ümber kirjutatud tagasiside järgi. Joonista alla lause, kus on minevikuvormi või sõnajärje viga (Eile ma jäin → Eile jäin ma; buss ei tulid → buss ei tulnud). Õnnestunud, kui parandatud lauses on õige lihtminevik või eitus ja tegusõna on teisel kohal.'),
+      selfCheck('002_t_self', ['Minu sõnumis on kõik kolm punkti: mis juhtus, millal jõudsin, mida teen teisiti.', 'Ma kasutan lihtminevikku ja eitust (jäin, ei tulnud).', 'Pärast „eile” või „siis” on tegusõna teisel kohal.'], 'Sõnum saadetud'),
       tag(homeTask(purpose(B.speaking('002_t_home', 'Kodus: räägi 45–60 sekundit.', 'Salvesta 45–60 sekundit: üks päev, mis läks teisiti, kui plaanisid.', [
         'Mis juhtus?',
         'Mida sa siis tegid?',
-      ], [45, 60]), 'Õpetaja kuulab sinu loo enne järgmist tundi ja annab ühe nõu.')), { task: 'S15', fluency: true }),
-      homework('002_t_homework', ['1. Saada parandatud sõnum oma õpetajale (KeeleSepa sõnum või e-post).', '2. Räägi 45–60 sekundit ja salvesta (ülesanne lehel).', `3. ${WORDS_HOME}`, NO_RECORDING]),
+      ], [45, 60]), 'Õpetaja kuulab ja annab ühe nõu.')), { task: 'S15', fluency: true }),
+      homeCard('002_t_homework', ['1. Saada parandatud sõnum oma õpetajale (KeeleSepa sõnum või e-post).', '2. Räägi 45–60 sekundit ja salvesta (ülesanne lehel).', `3. ${HARJUTA_HOME}`, NO_RECORDING]),
+      hide(tag(exitCheck(why(purpose(B.transformation('002_t_exit', 'Kontrolli end: kolm lauset eilsest.', 'Kirjuta lause uuesti nii, nagu vihje ütleb.', [
+        ['Täna jään ma bussist maha.', 'eile', 'Eile jäin ma bussist maha.|Eile jäin bussist maha.|Ma jäin eile bussist maha.'],
+        ['Buss tuleb õigel ajal.', 'eile, ei', 'Eile ei tulnud buss õigel ajal.|Buss ei tulnud eile õigel ajal.'],
+        ['Siis võtan ma takso.', 'eile', 'Eile võtsin ma takso.|Eile võtsin takso.|Ma võtsin eile takso.'],
+      ], 'full', 'g_vocab'), 'Kolm lauset näitavad, kas mineviku vorm ja sõnajärg on käes.'), ['eile → jäin; tegusõna teisel kohal.', 'Eitus: ei tulnud.', 'eile → võtsin.'])), {}), V6_CUT),
       hide(B.text('002_t_sit', 'Pärast halba neljapäeva', 'Reede hommik. Anna leiab telefonist Liisi häälsõnumi. Homme kell pool üksteist on tähtis kliendikohtumine. Anna tahab ka bussifirmale helistada, sest eile tuli järgmine buss sõiduplaanist kümme minutit hiljem. Õhtul kirjutab ta sõbrannale, kuidas nädal läks.'), V5_CUT),
       hide(tag(B.listening('002_t_voice', 'Liisi häälsõnum.', 'Kuula Liisi häälsõnumit Annale ja kirjuta lühike märge: üks sõna või number lünka.', [
         'Tere, Anna! Siin Liis. Ära muretse eilse pärast, kõigiga juhtub.',
@@ -573,9 +634,9 @@ export const LESSONS = withShapes({
       plan: [
         '0–8: пункт 1 — крючок: как ты сегодня добрался, сколько ходил вчера; вопрос из урока 2 без записей',
         '8–25: пункт 2 — слова, текст-совет (рекомендации TAI, ma-/da-vorm и partitiiv в контексте), 7 вопросов (суть, детали, «почему»), «Mõtle kaasa» (4–5 предложений, партнёр даёт совет)',
-        '25–40: пункт 3 — заметить → правило → письмо из 8 форм → 4 своих предложения',
-        '40–65: пункт 4 — друг хочет больше двигаться (у учителя скрытая информация); вторая попытка без фраз — новая ситуация на карточке (таксист в ночную смену)',
-        '65–70: проверка на выходе, «Ma oskan …», домашнее задание',
+        '25–42: пункт 3 — правило (L1: «я пью кофе» = joon kohvi) → письмо Рейна: 8 пропусков по 3 формы — выбор падежа и инфинитива оставлен ученику (v6 §2 b) → Hääldusnurk: koogi – kooki, sada – saada (5 мин) → 4–5 своих предложений',
+        '42–65: пункт 4 — друг хочет больше двигаться (у учителя скрытая информация); вторая попытка без фраз — таксист в ночную смену; Abikaart и Lisaväljakutse на карточке',
+        '65–72: выход — 30 секунд другу без карточки; самооценка 0–1–2 + своё предложение; домашнее задание (Minu eesti keele võrgustik, Harjuta → moodul 1)',
         'Kui aega jääb (10 мин, только в плане учителя): ученик рассказывает, какой совет из текста он сам попробует и почему',
         '70–90: запас',
       ],
@@ -584,7 +645,7 @@ export const LESSONS = withShapes({
       errors: [
         '«Ma joon kohv» вместо «Ma joon kohvi» (что? → partitiiv).',
         '«Ma ei söö kook» вместо «Ma ei söö kooki» (в отрицании объект всегда в partitiiv).',
-        '«Ma pean liikuda» вместо «Ma pean liikuma» (pean, hakkan, käin + ma-vorm).',
+        '«Ma pean liikuda» вместо «Ma pean liikuma» (pean, hakkan + ma-vorm; käin + -mas: käin ujumas).',
         '«Mulle meeldib jooksma» вместо «Mulle meeldib joosta» (meeldib, tahan, on vaja + da-vorm).',
       ],
       notes: [
@@ -599,26 +660,27 @@ export const LESSONS = withShapes({
         'Miks sa eelmisel korral hiljaks jäid või miks sa ei jäänud? Ütle üks lause minevikus.',
       ], [45, 60]), 'Sinu enda päev on tänase tunni algus: lõpus annad sõbrale nõu.'), { task: 'S11', fluency: true }),
       'Üks-ühele: õpetaja vastab samadele küsimustele enda kohta ausalt, siis küsib õpilaselt. Ära paranda; märgi ainult, kas sihitis tuleb osastavas (joon kohvi).'), 1, 8),
-      station(tag(B.vocab('003_d_vocab', 'Tunni sõnad.', ['liikuma — двигаться', 'tihti — часто', 'harjumus — привычка', 'soovitus — рекомендация', 'tervislik — здоровый', 'trepp — лестница', 'kõndima — ходить пешком', 'vähemalt — по крайней мере', 'piisavalt — достаточно', 'istuma — сидеть']), { topic: ['soovitus'] }), 2, 17),
+      station(review(tag(B.vocab('003_d_vocab', 'Tunni sõnad.', ['liikuma — двигаться', 'tihti — часто', 'harjumus — привычка', 'soovitus — рекомендация', 'tervislik — здоровый', 'trepp — лестница', 'kõndima — ходить пешком', 'vähemalt — по крайней мере', 'piisavalt — достаточно', 'istuma — сидеть']), { topic: ['soovitus'] }), ['jalutama', 'lift', 'ujuma']), 2, 17),
       B.text('003_d_facts', 'Kas sa liigud piisavalt?', [
         'Liikumine on tervisele väga tähtis. Aga paljud inimesed istuvad terve päeva: tööl, autos ja kodus teleri ees. Siis jääb liikumiseks vähe aega.',
         '',
-        'Arstid ütlevad: väike liikumine on parem kui mitte midagi. Sa ei pea kohe jõusaali minema. Alusta väikesest. Ära sõida liftiga, käi trepist. Kui sa istud tööl, tõuse iga tunni järel püsti ja jaluta natuke. Lõuna ajal võid minna õue jalutama. Kõndimine, rattasõit ja aiatöö on ka liikumine. Ka lühike jalutuskäik on hea.',
+        'Arstid ütlevad: väike liikumine on parem kui mitte midagi. Sa ei pea kohe jõusaali minema. Alusta väikesest. Ära sõida liftiga, käi trepist. Kui sa istud tööl, tõuse iga tunni järel üles ja jaluta natuke. Lõuna ajal võid minna õue jalutama. Kõndimine, rattasõit ja aiatöö on ka liikumine. Ka kümme minutit on hea.',
         '',
         'Kaks korda nädalas tasub teha ka jõuharjutusi. Neid võib teha kodus, näiteks hommikul enne tööd.',
         '',
-        'Kui sulle meeldib joosta, alusta aeglaselt. Kui jooksmine ei meeldi, proovi ujumist, rattasõitu või tantsimist. Kõige tähtsam on leida liikumine, mida sa tahad teha iga nädal. Liikumine teeb tuju paremaks ja öösel on uni parem.',
+        'Kui sulle meeldib joosta, alusta aeglaselt. Kui jooksmine ei meeldi, proovi ujumist, rattasõitu või tantsu. Leia liikumine, mida sa tahad teha iga nädal. Pärast liikumist on päev rõõmus ja öösel on uni parem.',
         '',
-        'Allikas: Tervise Arengu Instituudi nõuannete põhjal, lihtsustatud.',
+        'Allikas: Tervise Arengu Instituut.',
       ].join('\n')),
-      tag(purpose(why(B.choice('003_d_read', 'Mida tekst soovitab?', 'Loe teksti ja vali õige vastus.', [
+      tag(purpose(why(B.choice('003_d_read', 'Mida tekst soovitab?', 'Loe tekst kiiresti läbi. Siis vali õige vastus.', [
         ['Mis on teksti peamine mõte?', 'Liikuda tasub iga nädal, ka ilma jõusaalita.', 'Kõik peavad käima jõusaalis.', 'Jooksmine on ainus hea sport.'],
         ['Miks liiguvad paljud inimesed vähe?', 'Nad istuvad terve päeva.', 'Nad elavad maal.', 'Nad sõidavad palju rattaga.'],
         ['Kuidas tasub alustada?', 'väikesest', 'kohe jõusaalist', 'pika jooksuga'],
         ['Mida tasub tööl teha?', 'tõusta iga tunni järel püsti ja jalutada', 'sõita liftiga', 'juua rohkem kohvi'],
         ['Kui tihti tasub teha jõuharjutusi?', 'kaks korda nädalas', 'iga päev kaks tundi', 'kord kuus'],
         ['Miks ei pea kohe jõusaali minema?', 'Väike liikumine on parem kui mitte midagi.', 'Jõusaal on liiga kallis.', 'Tekst ei soovita sporti.'],
-        ['Mida teha, kui jooksmine ei meeldi?', 'proovida ujumist, rattasõitu või tantsimist', 'joosta ikkagi iga päev', 'üldse mitte liikuda'],
+        ['Mida teha, kui jooksmine ei meeldi?', 'proovida ujumist, rattasõitu või tantsu', 'joosta ikkagi iga päev', 'üldse mitte liikuda'],
+        ['Mis on teksti järgi kõige tähtsam?', 'leida liikumine, mida tahad teha iga nädal', 'joosta võimalikult kiiresti', 'käia iga päev jõusaalis'],
       ], 'full', 'g_read'), [
         'Kogu tekst: liikumine on tähtis ja võib olla väike.',
         'Esimene lõik: inimesed istuvad terve päeva.',
@@ -626,9 +688,10 @@ export const LESSONS = withShapes({
         'Teine lõik: tõuse iga tunni järel ja jaluta.',
         'Kolmas lõik: kaks korda nädalas.',
         'Teine lõik: väike liikumine on parem kui mitte midagi.',
-        'Neljas lõik: proovi ujumist, rattasõitu või tantsimist.',
-      ]), 'Su sõber küsib, kuidas rohkem liikuda; nüüd tead, mida nõuanded ütlevad ja miks.'), { task: 'R02', harno: 'R2' }),
-      teach(tag(purpose(B.writing('003_d_think', 'Mõtle kaasa.', 'Kirjuta 4–5 lauset: kas sina liigud piisavalt? Mida sa pead tegema rohkem? Loe laused paarilisele, paariline annab ühe nõu.', [4, 5], [], 0, 'g_read'), 'Võrdled ennast tekstiga ja tead, kust oma muutust alustada.'), { task: 'W08' }),
+        'Neljas lõik: proovi ujumist, rattasõitu või tantsu.',
+        'Neljas lõik: „Leia liikumine, mida sa tahad teha iga nädal.”',
+      ]), 'Saad teada, mida arstid liikumise kohta soovitavad.'), { task: 'R02', harno: 'R2' }),
+      teach(tag(purpose(B.writing('003_d_think', 'Mõtle kaasa.', 'Kirjuta 4–5 lauset: kas sa liigud piisavalt? Paariline annab ühe nõu.', [4, 5], [], 0, 'g_read'), 'Võrdled ennast tekstiga ja saad paarilt nõu.'), { task: 'W08' }),
       'Üks-ühele: õpilane loeb laused sulle; sina oled paariline ja annad ühe nõu („Sa võiksid …”), õpilane ütleb, kas see sobib ja miks.'),
       hide(B.review('003_d_review', [['Mis juhtus Annaga neljapäeva hommikul?', 'a2b1-002'], ['Mida sa hommikul sööd ja jood?', 'a2-026'], ['Mida sa pead täna veel tegema?', 'a2-062']]), V5_DRILL),
       hide(B.text('003_d_hook', 'Kontori tervisenädal', 'Liis kuulutas välja kontori tervisenädala. Enne seda tahab ta teada, millised harjumused meeskonnal on. Anna küsitleb kolleege. Täna kuulad raadiouudist, loed Markuse blogi ja lepid lõpuks kokku kolm uut harjumust.'), V5_CUT),
@@ -666,16 +729,17 @@ export const LESSONS = withShapes({
     practice: [
       station(B.notice('003_p_notice', 'Märka: mida ja mida teha?', [
         'Mida? → osastav: Ma joon **kohvi**. Ma söön **putru**. Ma teen **sporti**.',
-        'Eitus → alati osastav: Ma **ei joo kohvi**. Mul **ei ole aega**.',
-        '**pean, hakkan, käin** + **ma**-vorm: Ma pean rohkem liiku**ma**. Ma hakkan trepist käi**ma**.',
-        '**tahan, proovin, meeldib, on vaja** + **da**-vorm: Ma tahan joos**ta**. Mul on vaja puha**ta**.',
+        'Eitus → alati osastav: Ma ei söö **kooki**. Mul ei ole **aega**.',
+        'pean, hakkan + ma-vorm: Ma pean rohkem **liikuma**. Ma hakkan trepist **käima**. · käin + mas-vorm: Ma käin **ujumas**.',
+        'tahan, proovin, meeldib, on vaja + da-vorm: Ma tahan **joosta**. Mul on vaja **puhata**.',
+        'Vene keeles „я пью кофе” — eesti keeles osastav: joon kohvi (mitte „joon kohv”).',
       ], 'full'), 3, 15),
-      purpose(why(B.cloze('003_p_reply', 'Pärnu mehe nõuanne.', 'Rein (54) vastab foorumis küsimusele „Kuidas hakata liikuma?”. Vali igasse lünka õige vorm.', 'Alusta väikesest', [
-        'Tere! Mina hakkasin liikuma alles viiekümneselt. Varem jõin päevas viis tassi {*kohvi|kohv|kohvist} ja sõin igal õhtul {*kooki|kook|koogist}. Spordiks ei olnud mul {*aega|aeg|ajast}.',
+      teach(purpose(why(B.cloze('003_p_reply', 'Pärnu mehe nõuanne.', 'Rein (54) vastab foorumis: „Kuidas hakata liikuma?” Vali õige vorm.', 'Alusta väikesest', [
+        'Tere! Mina hakkasin liikuma viiekümneselt. Varem jõin päevas viis tassi {*kohvi|kohv|kohvist} ja sõin igal õhtul {*kooki|kook|koogist}. Spordiks ei olnud mul {*aega|aeg|ajast}.',
         '',
         'Siis ütles arst, et ma pean rohkem {*liikuma|liikuda|liigun}. Nüüd käin igal hommikul {*ujumas|ujuma|ujuda} ja pärast tööd jalutan koeraga. Mulle meeldib ka rannas {*joosta|jooksma|jooksen}.',
         '',
-        'Minu nõuanne: alusta väikesest. Ära {*proovi|proovida|proovima} kõike korraga. Kui sul on vaja {*puhata|puhkama|puhkan}, siis puhka!',
+        'Minu nõuanne: alusta väikesest. Hakka kõigepealt trepist {*käima|käia|käin}. Kui sul on vaja {*puhata|puhkama|puhkan}, siis puhka!',
       ], 'g_notice'), [
         'tass + osastav: viis tassi kohvi.',
         'Mida sõin? → osastav: kooki.',
@@ -683,10 +747,18 @@ export const LESSONS = withShapes({
         'pean + ma-vorm: pean liikuma.',
         'käin + mas-vorm: käin ujumas.',
         'meeldib + da-vorm: meeldib joosta.',
-        'Eitav käsk: ära proovi.',
+        'hakka + ma-vorm: hakka käima.',
         'on vaja + da-vorm: on vaja puhata.',
-      ]), 'Pärnu mees jagab oma kogemust; õiged vormid teevad tema nõu selgeks ka sulle.'),
-      tag(purpose(B.writing('003_p_sent', 'Kirjuta terved laused.', 'Kirjuta oma harjumustest neli-viis lauset: mida sa jood või sööd, mida sa ei tee, mida sa pead tegema ja mida sa tahad proovida.', [4, 5]), 'Neid lauseid kasutad hiljem oma nõuandes.'), { task: 'G08' }),
+      ]), 'Pärnu mees Rein jagab oma kogemust.'),
+      'Vormiülesanne (≈ 6 min). Selle tunni grammatika on valik (osastav või nimetav, ma- või da-vorm), seepärast jätab iga lünk valiku õppijale (v6 §2 b, nagu 079): kolm vormi, sama sõna. Iga õige vorm 1 p. Pärast küsi kahe lünga juures „Miks?” (pean → ma-vorm, meeldib → da-vorm). Kui õpilane valib „kohv”, näita reeglikasti viimast rida.'),
+      teach(pron(B.tip('003_p_pron', 'Hääldusnurk: välted (5 min)', [
+        'Kuula paari ja ütle, kumba kuulsid. Osastavas on sõna tugevam ja pikem:',
+        'koogi tükk – ma ei söö kooki · leiva viil – ma ostan leiba · pudru kauss – ma söön putru',
+        'sada – saada – saada! (sada eurot · tahan raha saada · saada mulle kiri!)',
+        'Ütle koos õpetajaga: „Ma ei joo enam kohvi, aga ma pean rohkem liikuma.”',
+      ], 'full'), 'välted'),
+      'Hääldusnurk (≈ 5 min), välted. Loe iga paar aeglaselt: koogi (II välde) – kooki (III välde, pikk ja tugev k). Ütle siis ainult üks sõna paarist, õpilane ütleb, kumba kuulis, ja kordab. sada (сто) – saada (получить, II) – saada! (отправь!, III). Viimane rida: varjutamine — loe lause, õpilane ütleb samal ajal, siis üksi.'),
+      tag(purpose(B.writing('003_p_sent', 'Kirjuta terved laused.', 'Kirjuta 4–5 lauset oma harjumustest. Kasuta kaht sõna: tihti, vähemalt, piisavalt.', [4, 5], ['tihti', 'vähemalt', 'piisavalt'], 2, 'g_vocab'), 'Need laused lähevad hiljem sinu nõuandesse.'), { task: 'G08' }),
       hide(B.wordforms('003_p_words', 'Uued sõnad vanadest.', 'Moodusta sõna. Vihje ütleb, mis sõna on vaja.', [
         ['jooksma', 'tegevus: … on hea sport', 'jooksmine'], ['lugema', 'tegevus: … enne magamist', 'lugemine'], ['ujuma', 'tegevus: … on mu lemmiksport', 'ujumine'], ['magama', 'tegevus: … on tervisele tähtis', 'magamine'],
         ['tervis', 'omadussõna: … toit', 'tervislik'], ['päike', 'omadussõna: … ilm', 'päikeseline'], ['sport', 'omadussõna: … inimene', 'sportlik'], ['rõõm', 'omadussõna: … tuju', 'rõõmus'],
@@ -752,26 +824,32 @@ export const LESSONS = withShapes({
       ], [60, 120], ['Ma pean…', 'Ma ei taha…, sest…', 'Mulle meeldib…']), 'Üks-ühele: õpetaja küsib ja küsib iga vastuse järel „Miks?”; siis küsib õpilane õpetajalt samad küsimused.'), V5_CUT),
     ],
     transfer: [
-      station(teach(tag(purpose(B.rolecards('003_t_advice', 'Sõber tahab rohkem liikuda.', 'Sina annad nõu, õpetaja on sinu sõber. Mida ja kuidas öelda, otsusta ise.',
-        'Olukord: sinu sõber istub tööl terve päeva ja tunneb end õhtul väsinuna.\nSinu eesmärk: anda talle kaks nõu, mis sobivad just tema päeva, ja leppida kokku üks esimene samm.\nPiirang: sõbral on vähe aega ja vähe raha.\nSiis uus olukord: sõber töötab öösiti taksojuhina. Mis nõu sobib nüüd?',
+      station(teach(tag(purpose(aid(B.rolecards('003_t_advice', 'Sõber tahab rohkem liikuda.', 'Sina annad nõu, õpetaja on sinu sõber. Otsusta ise, mida öelda.',
+        `Olukord: sinu sõber istub tööl terve päeva, sõidab liftiga ja tunneb end õhtul väsinuna.\nSinu eesmärk: anda talle kaks nõu, mis sobivad just tema päeva, ja leppida kokku üks esimene samm.\nPiirang: sõbral on vähe aega ja vähe raha.\nSiis uus olukord: sõber töötab öösiti taksojuhina. Mis nõu sobib nüüd?\n${aidLines(['Kas sa oled proovinud …?', 'Sa võiksid …', 'Mulle tundub, et …'], 'anna kolmas nõu, mis ei maksa midagi ja võtab alla kümne minuti päevas.')}`,
         'Sõbra kaart on õpetajal: tal on oma harjumused ja oma takistused. Küsi ja kuula.',
-        ['Kas sa oled proovinud …?', 'Sa võiksid …', 'Mulle tundub, et …'], []), 'Sinu nõu aitab sõbral leida liikumise, mis sobib tema päeva.'), { task: 'S12', main: true, level: 4 }),
+        ['Kas sa oled proovinud …?', 'Sa võiksid …', 'Mulle tundub, et …'], []), ['Kas sa oled proovinud …?', 'Sa võiksid …', 'Mulle tundub, et …'], 'anna kolmas nõu, mis ei maksa midagi ja võtab alla kümne minuti päevas.', 'roleplay'), 'Leiad sõbrale liikumise, mis sobib tema päeva.'), { task: 'S12', main: true, level: 4 }),
       'Üks-ühele, õpetaja kaart (sõber, 45 a, raamatupidaja Tartus). Varjatud info: ärkab 6.30, tööl kell 8–17, istub peaaegu üheksa tundi päevas; õhtul on laps trennis kuni kella seitsmeni; joob neli tassi kohvi päevas; põlv valutab joostes; ostis eelmisel aastal jõusaali kaardi ja käis seal kaks korda. Takistused (ükshaaval, oota õpilase reaktsiooni): 1) „Joosta ma ei saa, põlv valutab.” 2) „Jõusaal on kallis ja ma ei käinud seal niikuinii.” 3) „Õhtul pole mul aega.” Õnnestunud, kui õpilane küsib sõbra päeva kohta, annab kaks sobivat nõu (näiteks kõndida tööle, käia trepist, jalutada lapse trenni ajal), kasutab osastavat ja ma/da-vormi ning te lepite kokku ühe esimese sammu. Teine katse ilma fraasideta (lehel „uus olukord”): taksojuht öövahetuses. Varjatud info: magab päeval kella 9–15, istub autos kümme tundi, tahab olla rohkem lastega; takistus: „Päeval ma magan, öösel ma töötan.” Õnnestunud, kui nõu sobib tema päeva (näiteks jalutada lastega pärast und, teha pausi ajal autost väljas paar harjutust).'), 4, 25, { final: 'advise' }),
-      tag(exitCheck(why(purpose(B.choice('003_t_exit', 'Kontrolli end: kolm vormi.', 'Vali vorm, mis sobib lausesse.', [
-        ['Ma ei söö õhtul enam …', 'kooki', 'kook', 'koogi'],
-        ['Ma tahan lõuna ajal …', 'jalutada', 'jalutama', 'jalutan'],
-        ['Ma hakkan homsest trepist …', 'käima', 'käia', 'käin'],
-      ], 'full', 'g_vocab'), 'Kolm lauset näitavad, kas osastav ning ma- ja da-vorm on käes.'), ['Eitus → osastav: kooki.', 'tahan + da-vorm: jalutada.', 'hakkan + ma-vorm: käima.'])), {}),
-      purpose(B.selfcheck('003_t_self', ['Ma räägin oma liikumisharjumustest.', 'Ma annan sõbrale kaks nõu, mis sobivad tema päeva.', 'Ma kasutan osastavat (joon kohvi, ei söö kooki).', 'Ma valin ma- või da-vormi (pean liikuma, tahan joosta).'], 'Nõu antud', 'Ma oskan …'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.'),
-      tag(homeTask(purpose(B.speaking('003_t_home', 'Kodus: eksamineerija küsib tervise kohta.', 'Vali kolm küsimust ja vasta igale kahe-kolme lausega. Salvesta kokku 45–60 sekundit.', [
+      teach(exitCheck(tag(purpose(B.speaking('003_t_line', 'Väljumine: 30 sekundit sõbrale', 'Ütle 30 sekundiga: üks nõu, miks see sobib, esimene samm.', [
+        'Mida sa soovitad?',
+        'Miks see sobib just tema päeva?',
+        'Mis on esimene samm homme?',
+      ], [20, 40]), 'Näitad, et oskad sõbrale lühidalt nõu anda.'), { task: 'S12', level: 3 })),
+      'Väljumine (v6, ≈ 3 min): 30 sekundit kõnet, sama olukord nagu rollimängus, ilma kaardita. Õnnestunud, kui nõu sobib sõbra päeva (mitte „käi jõusaalis”), on üks põhjus ja üks esimene samm; kuula ka üht osastavat (joo vett, söö puuvilja) või ma / da-vormi (pead kõndima, proovi joosta).'),
+      selfCheck('003_t_self', ['Ma küsin sõbra päeva kohta, enne kui nõu annan.', 'Minu kaks nõu sobivad tema päeva ja takistustega.', 'Ma kasutan osastavat ja ma- või da-vormi (joon vett, pean liikuma, tahan joosta).'], 'Nõu antud'),
+      tag(homeTask(purpose(B.speaking('003_t_home', 'Kodus: eksamineerija küsib tervise kohta.', 'Vali kolm küsimust ja vasta igale 2–3 lausega. Salvesta 45–60 sekundit.', [
         'Kui palju sa nädalas liigud?',
         'Mida sa hommikul sööd ja jood?',
         'Millise uue harjumuse sa järgmisel nädalal proovid? Miks?',
         'Mis sinu arvates takistab inimestel rohkem liikumast?',
         'Kas tööandja peaks maksma töötaja spordi eest? Mis sa arvad?',
         'Kas inimesed liiguvad mõnes teises riigis, mida sa hästi tead, rohkem kui Eestis?',
-      ], [45, 60]), 'Harjutad eksami teemaküsimusi; õpetaja kuulab ja ütleb, milline vastus oli kõige selgem.')), { task: 'S02', fluency: true }),
-      homework('003_t_homework', ['1. Vasta kolmele küsimusele ja salvesta 45–60 sekundit (ülesanne lehel).', '2. Proovi oma uut harjumust nädal aega.', `3. ${WORDS_HOME}`, NO_RECORDING]),
+      ], [45, 60]), 'Harjutad eksami küsimusi ja salvestad oma vastuse.')), { task: 'S02', fluency: true }),
+      networkLog(homeCard('003_t_homework', ['1. Vasta kolmele küsimusele ja salvesta 45–60 sekundit (ülesanne lehel).', '2. Proovi oma uut harjumust nädal aega.', '3. Minu eesti keele võrgustik: kuula üht eestikeelset saadet (Vikerraadio, https://vikerraadio.err.ee). Kirjuta kolm rida: mida kuulasid, üks uus sõna, üks lause saatest.', `4. ${HARJUTA_HOME}`, NO_RECORDING]), 'Vikerraadio, https://vikerraadio.err.ee'),
+      hide(tag(exitCheck(why(purpose(B.choice('003_t_exit', 'Kontrolli end: kolm vormi.', 'Vali vorm, mis sobib lausesse.', [
+        ['Ma ei söö õhtul enam …', 'kooki', 'kook', 'koogi'],
+        ['Ma tahan lõuna ajal …', 'jalutada', 'jalutama', 'jalutan'],
+        ['Ma hakkan homsest trepist …', 'käima', 'käia', 'käin'],
+      ], 'full', 'g_vocab'), 'Kolm lauset näitavad, kas osastav ning ma- ja da-vorm on käes.'), ['Eitus → osastav: kooki.', 'tahan + da-vorm: jalutada.', 'hakkan + ma-vorm: käima.'])), {}), V6_CUT),
       hide(B.text('003_t_sit', 'Tervisenädala otsus', 'Anna küsitlus on valmis. Liis palub meeskonnal valida järgmiseks nädalaks kolm uut harjumust, mida kõik proovivad. Markus kirjutas rühmavestlusse: „Trepp on minu jaoks liiga palju. Kas me peame kõike tegema?”'), V5_CUT),
       hide(B.know('003_t_know', 'Eestis võib tööandja maksta töötaja spordi ja tervise eest ilma maksudeta kuni 400 eurot aastas. Näiteks võib ta maksta jõusaali, ujula või spordiklubi pileti eest. See summa on iga töötaja kohta. Kui inimesel on kaks tööandjat, võib kumbki maksta kuni 400 eurot.', 'Maksu- ja Tolliamet, „Tervise- ja spordikulud” (2026)'), V5_CUT),
       hide(tag(B.profiles('003_t_cards', 'Neli kolleegi.', 'Loe Anna küsitluse kaarte ja täienda laused.', [
@@ -808,14 +886,14 @@ export const LESSONS = withShapes({
       hook: 'Пункт 1 — параллельная новая задача к «холодному старту» урока 1: ученик 30–60 секунд без помощи рассказывает о своей неделе. Сначала не помогайте, потом сравните с заметками урока 1.',
       plan: [
         '0–8: пункт 1 — минута без помощи о своей неделе; сравнение с уроком 1 (три заметки)',
-        '8–25: пункт 2 — слова, автоответчик школы (2 раза; kus/kuhu/kust и tingiv в контексте), 7 вопросов (суть, детали, «почему»), «Mõtle kaasa», факт о Keeleklikk',
-        '25–40: пункт 3 — чат-образец, правило, 8 предложений, 3 свои вежливые просьбы',
-        '40–65: пункт 4 — звонок администратору (у учителя скрытая информация); вторая попытка без фраз — новая ситуация на карточке (звонок в спортклуб)',
-        '65–70: проверка на выходе, «Ma oskan …», домашнее задание со ссылкой',
+        '8–27: пункт 2 — слова (три старых: raamatukogu, remont, hind), «Mõtle kaasa», автоответчик школы (2 раза; kus/kuhu/kust, tingiv, факт о бесплатном e-kursus Keeletee), 7 вопросов, Hääldusnurk: интонация kas-вопроса (5 мин)',
+        '27–40: пункт 3 — чат-образец, правило (L1: на работе / на работу / с работы = tööl / tööle / töölt), 8 предложений, 4–5 своих вежливых просьб',
+        '40–65: пункт 4 — звонок администратору (у учителя скрытая информация); вторая попытка без фраз — спортклуб; Abikaart и Lisaväljakutse на карточке',
+        '65–72: выход — 30-секундное голосовое сообщение школе; самооценка 0–1–2 + своё предложение; домашнее задание со ссылкой (Harjuta → moodul 1)',
         'Kui aega jääb (10 мин, только в плане учителя): ученик рассказывает, какое время и место учёбы он нашёл бы в своём городе',
         '70–90: запас',
       ],
-      sources: 'Автоответчик (пункт 2) и чат (пункт 3) — учебный сценарий школы, не реальные данные. Факт о e-курсах — keeleklikk.ee (Keeleklikk 0–A2, Keeletee B1, Keelelend B2), проверено 25.11.2026. Домашняя ссылка — Integratsiooni Sihtasutus, „Ülevaade õppevõimalustest” (https://www.integratsioon.ee/ulevaade-oppevoimalustest), проверено 25.11.2026.',
+      sources: 'Автоответчик (пункт 2) и чат (пункт 3) — учебный сценарий школы, не реальные данные; одна фраза автоответчика — реальный факт: бесплатный e-kursus «Keeletee» (уровень B1), keeleklikk.ee (Keeleklikk 0–A2, Keeletee B1, Keelelend B2), проверено 25.11.2026. Домашняя ссылка — Integratsiooni Sihtasutus, „Ülevaade õppevõimalustest” (https://www.integratsioon.ee/ulevaade-oppevoimalustest), проверено 25.11.2026.',
       groups: 'Пункт 4 в паре: B получает карточку администратора (копия вашей), A её не видит; потом смена с карточкой спортклуба. Вы слушаете по очереди.',
       errors: [
         '«Ma tulen kodus» вместо «Ma tulen kodust» (откуда? → -st; kodus — где, koju — куда).',
@@ -833,26 +911,27 @@ export const LESSONS = withShapes({
         'Milline on sinu tavaline nädal ja mis on sel nädalal teisiti?',
       ], [45, 60]), 'Sinu minut näitab, mis on pärast kolme tundi paremaks läinud.'), { task: 'S01', level: 4, fluency: true }),
       'Paralleelne uus ülesanne (tunni 1 külm start): sama hindamine, uus teema. Ära aita ega paranda. Märgi samad kolm asja (mitu lauset, sidesõnad, vormid) ja võrdle tunni 1 märkmetega; ütle õpilasele üks asi, mis läks paremaks, ja üks, mida edasi harjutada.'), 1, 8),
-      station(tag(B.vocab('004_d_vocab', 'Tunni sõnad.', ['tund — урок', 'kursus — курс', 'sobima — подходить', 'muutma — менять', 'vaba koht — свободное место', 'registreeruma — записаться', 'administraator — администратор', 'internetis — онлайн', 'nädal — неделя', 'kokku leppima — договориться']), { topic: ['registreeruma'] }), 2, 17),
-      tag(purpose(B.writing('004_d_think', 'Mõtle kaasa.', 'Enne kuulamist kirjuta 4–5 lauset: millal sul on nädalas aega õppida ja millal mitte? Miks?', [4, 5], [], 0, 'g_read'), 'Kui kuulad teadet, tead juba, mis aeg sulle sobib.'), { task: 'W11' }),
+      station(review(tag(B.vocab('004_d_vocab', 'Tunni sõnad.', ['tund — урок', 'kursus — курс', 'sobima — подходить', 'muutma — менять', 'vaba koht — свободное место', 'registreeruma — записаться', 'administraator — администратор', 'internetis — онлайн', 'nädal — неделя', 'kokku leppima — договориться']), { topic: ['registreeruma'] }), ['raamatukogu', 'remont', 'hind']), 2, 17),
+      tag(purpose(B.writing('004_d_think', 'Mõtle kaasa.', 'Kirjuta 4–5 lauset: millal sul on aega õppida ja millal mitte?', [4, 5], [], 0, 'g_read'), 'Tead enne kuulamist, mis aeg sulle sobib.'), { task: 'W11' }),
       hide(B.know('004_d_know', 'Eesti keelt saab õppida ka kodus internetis. E-kursus „Keeleklikk” on algajale (kuni tasemeni A2), „Keeletee” tasemele B1 ja „Keelelend” tasemele B2. Neid saab teha oma ajal.', 'keeleklikk.ee (vaadatud 25.11.2026)'), '„Kas teadsid?” that no task uses (v5 §4; audit 2026-11-25): the e-courses are in the link task 004_t_home'),
-      tag(purpose(why(B.examListen('004_d_info', 'Keelekooli infotelefon.', 'Kuula kaks korda ja vali õige vastus.', 'choice', [
+      tag(purpose(why(ownText(B.examListen('004_d_info', 'Keelekooli infotelefon.', 'Enne kuulamist loe küsimused. Kuula kaks korda ja vali õige vastus.', 'choice', [
         'Tere! Olete helistanud keelekooli infotelefonile. Kõik administraatorid on praegu hõivatud, seepärast kuulake palun meie uudiseid.',
         'Meie koolimaja läheb remonti. Seepärast toimuvad neljapäeva õhtukursused alates järgmisest nädalast teisipäeval. Tunnid ei ole enam koolimajas, vaid linna raamatukogus teisel korrusel. Tunniaeg jääb samaks: kell kuus kuni pool kaheksa.',
         'Kui teisipäev teile ei sobi, võiksite tulla kolmapäeva hommikukursusele kell üheksa või õppida esmaspäeva õhtul internetis, kodust välja minemata.',
+        'Iseseisvalt saab õppida ka tasuta e-kursusel „Keeletee”. See viib tasemele B1 ja seda saab teha oma ajal.',
         'Kursuse hind ei muutu.',
         'Kui te sooviksite kursust vahetada, helistage meile tööpäeviti kella kümnest neljani. Kursust saab vahetada ainult telefoni teel, sest administraator vaatab koos teiega, kus on veel vabu kohti.',
         'Kui jääte tundi hiljaks või ei saa tulla, saatke oma õpetajale sõnum.',
         'Aitäh, et ootasite! Kohe vastab teile esimene vaba administraator.',
       ], [
-        ['Miks kool helistajatele teatab?', 'Kursuste aeg ja koht muutuvad.', 'Kool suletakse igaveseks.', 'Kursuse hind tõuseb.'],
+        ['Mida kool helistajatele teatab?', 'Kursuste aeg ja koht muutuvad.', 'Kool suletakse igaveseks.', 'Kursuse hind tõuseb.'],
         ['Miks muutuvad tundide aeg ja koht?', 'Koolimaja läheb remonti.', 'Õpetaja on haige.', 'Õppijaid on liiga palju.'],
         ['Mis päeval on neljapäeva tunnid nüüd?', 'teisipäeval', 'kolmapäeval', 'esmaspäeval'],
         ['Kus on tunnid nüüd?', 'raamatukogu teisel korrusel', 'koolimajas', 'õpetaja kodus'],
         ['Mis jääb samaks?', 'tunniaeg ja hind', 'tundide koht', 'tundide päev'],
         ['Mida saab teha, kui teisipäev ei sobi?', 'minna hommikukursusele või õppida internetis', 'tulla ikka neljapäeval', 'saata õpetajale sõnum'],
         ['Kuidas saab kursust vahetada?', 'ainult telefoni teel', 'e-postiga', 'kodulehel'],
-      ], 'g_read', 2), [
+      ], 'g_read', 2)), [
         'Kogu teade: aeg ja koht muutuvad.',
         'Teine lõik: koolimaja läheb remonti.',
         'Teine lõik: neljapäeva kursused on teisipäeval.',
@@ -860,7 +939,14 @@ export const LESSONS = withShapes({
         'Teine lõik ja neljas lõik: tunniaeg ja hind ei muutu.',
         'Kolmas lõik: hommikukursus või internetis.',
         'Viies lõik: ainult telefoni teel.',
-      ]), 'Sinu kursuse aeg ja koht muutuvad; pärast kuulamist tead, mis on vaba ja kuidas vahetada.'), { task: 'L02' }),
+      ]), 'Saad teada, mis keelekoolis muutub ja miks.'), { task: 'L02', voice: 'news' }),
+      teach(pron(B.tip('004_d_pron', 'Hääldusnurk: viisakas küsimus (5 min)', [
+        'Kuula ja korda. Kas-küsimus lõpeb eesti keeles tavaliselt madalalt, mitte kõrgelt:',
+        'Kas te saaksite mind registreerida? · Kas teisipäev sobiks? · Kas hind jääb samaks?',
+        'Kus tunnid nüüd on? · Kuhu ma pean minema? · Kust ma lingi saan?',
+        'Ütle koos salvestusega: „Tunniaeg jääb samaks: kell kuus kuni pool kaheksa.”',
+      ], 'full'), 'intonatsioon'),
+      'Hääldusnurk (≈ 5 min), intonatsioon. Vene keeles tõuseb jah/ei-küsimus lõpus („Вы могли бы?↗”), eesti keeles kas-küsimus tavaliselt langeb: kas-sõna ise näitab, et see on küsimus. Loe iga küsimus, õpilane kordab; siis loeb õpilane, sina ütled, kas lõpp oli kõrge või madal. Viimane rida: varjutamine — mängi salvestusest see lause, õpilane ütleb samal ajal, siis üksi.'),
       hide(B.review('004_d_review', [['Milliseid harjumusi te kontoris valisite?', 'a2b1-003'], ['Kus sa käid trennis või ujumas?', 'a2-017'], ['Kuidas sa palud viisakalt abi?', 'a2-072']]), V5_DRILL),
       hide(B.text('004_d_problem', 'Probleem', 'Sofia sai keelekoolist kirja: alates järgmisest nädalast on teisipäeva tund neljapäeval kell kuus. Aga neljapäeval käivad Sofia ja Anna ujumas ja reedel on Sofial kontoris pikk päev. Mida teha? Proovi kõigepealt ise lahendust leida.'), V5_CUT),
       hide(B.dialogue('004_d_chat', 'Sofia ja Anna sõnumid.', 'Loe sõnumeid ja kirjuta lünka sobiv sõna.', 'Sofia', 'Anna', [
@@ -908,39 +994,40 @@ export const LESSONS = withShapes({
       hide(tag(B.writing('004_d_formal', 'Sõnum õpetajale.', 'Kirjuta Sofia mure Maretile viisakalt teie-vormis: 7–9 lauset, kaks palvet tingivas kõneviisis.', [7, 9], ['kas te saaksite', 'ma tahaksin', 'neljapäeval', 'rühma'], 2), { task: 'W12', level: 3 }), V5_CUT),
     ],
     practice: [
-      station(tag(purpose(half(B.dialogue('004_p_chat', 'Sõnumid keelekoolile.', 'Loe vestlust ja märka, kuidas õppija ütleb, kus ta on ja kuhu ta läheb, ning kuidas ta palub.', 'Õppija', 'Keelekool', [
+      station(tag(purpose(half(B.dialogue('004_p_chat', 'Sõnumid keelekoolile.', 'Loe vestlust. Märka: kus, kuhu ja kuidas õppija palub.', 'Õppija', 'Keelekool', [
         ['A', 'Tere! Ma käin neljapäeva õhtukursusel, aga teisipäeval ma ei saa tulla.'],
         ['B', 'Tere! Kus te teisipäeviti olete?'],
         ['A', 'Olen kuni seitsmeni tööl ja siis lähen lapsele trenni järele.'],
         ['B', 'Saan aru. Kas esmaspäev internetis sobiks?'],
         ['A', 'Jah, see sobiks hästi. Kas te saaksite mind sinna registreerida?'],
         ['B', 'Muidugi. Lingi saadame teile e-postiga.'],
-      ])), 'Päris vestlus näitab, kuidas viisakas palve ja kohavormid koos töötavad.'), { task: 'G02' }), 3, 15),
+      ])), 'Näed, kuidas palve ja kohavormid koos töötavad.'), { task: 'G02' }), 3, 15),
       B.notice('004_p_notice', 'Märka: kus? kuhu? kust? ja viisakas palve', [
-        'Kus? kodu**s**, töö**l**, Tartu**s**, internetis · Kuhu? **koju**, töö**le**, Tartu**sse**, trenni · Kust? kodu**st**, töö**lt**, Tartu**st**',
-        'Viisakas palve: Kas te **saaksite** …? Kas **sobiks** …? Ma **sooviksin** … · sõbrale: Kas sa **saaksid** …?',
-        'Tingiv kõneviis: tüvi + **ksi** / **ks**: saa**ksite**, sobi**ks**, soovi**ksin**; pärast „saaksite” tuleb **da**-vorm: saaksite registreeri**da**.',
+        'Kus? **kodus**, **tööl**, Tartus, internetis · Kuhu? **koju**, **tööle**, **jõusaali** · Kust? **kodust**, **töölt**, **koosolekult**',
+        'Viisakas palve: Kas te **saaksite** …? Kas **sobiks** …? Ma **sooviksin** … · sõbrale: Kas sa saaksid …?',
+        'Tingiv kõneviis: tüvi + ksi / ks (saa-ksite, sobi-ks); pärast „saaksite” tuleb da-vorm: saaksite registreerida.',
+        'Vene keeles „на работе / на работу / с работы” — eesti keeles üks sõna kolmes vormis: tööl, tööle, töölt.',
       ], 'half'),
       purpose(why(half(B.gaps('004_p_place', 'Minu nädal ja palved.', 'Kirjuta sulgudes olev sõna õiges vormis.', [
         'Esmaspäeval sõidan ma bussiga [tööle] (töö).',
         'Pärast tööd lähen otse [jõusaali|jõusaalisse] (jõusaal).',
         'Teisipäeva õhtul olen ma [kodus] (kodu).',
         'Kolmapäeval tulen ma [koosolekult] (koosolek) väga väsinuna.',
-        'Neljapäeva õhtul ujun ma [ujulas] (ujula) pool tundi.',
-        'Pühapäeva õhtul tulen ma [maalt] (maa) tagasi.',
+        'Neljapäeval olen ma kuni seitsmeni [tööl] (töö).',
+        'Reedel lähen ma pärast tööd otse [koju] (kodu).',
         'Kas te [saaksite] (saama) mulle uue tunniaja öelda?',
         'Kas teile [sobiks] (sobima) esmaspäev kell kuus?',
       ])), [
         'Kuhu? töö → tööle.',
         'Kuhu? jõusaal → jõusaali (ka jõusaalisse).',
-        'Kus? Erand: kodu → kodus.',
+        'Kus? kodu → kodus (erand on kuhu?: koju).',
         'Kust? koosolek → koosolekult.',
-        'Kus? ujula → ujulas.',
-        'Kust? maa → maalt.',
+        'Kus? töö → tööl.',
+        'Kuhu? kodu → koju (erand).',
         'Viisakas palve: te saaksite.',
         'Viisakas küsimus: kas sobiks.',
-      ]), 'Sinu nädala laused ja palved on kõne jaoks valmis.'),
-      tag(purpose(half(B.writing('004_p_sent', 'Kirjuta terved laused.', 'Kirjuta neli-viis viisakat palvet oma elust: arstile, naabrile, keelekoolile ja tööl.', [4, 5])), 'Oma palved aitavad sul kõnes viisakalt küsida.'), { task: 'W12' }),
+      ]), 'Laused ja palved on kõneks valmis.'),
+      tag(purpose(half(B.writing('004_p_sent', 'Kirjuta terved laused.', 'Kirjuta 4–5 viisakat palvet oma elust. Kasuta sõnu: sobima, muutma, registreeruma.', [4, 5], ['sobima', 'muutma', 'registreeruma'], 2, 'g_vocab')), 'Need palved lähevad hiljem sinu kõnesse.'), { task: 'W12' }),
       hide(B.crossword('004_p_cross', 'Ristsõna: kohad ja nädal.', 'Loe vihjet ja kirjuta sõna.', [
         ['koht, kus ujutakse', 'ujula'], ['koht, kus tõstetakse raskusi', 'jõusaal'], ['õppijad, kes on koos ühes tunnis', 'rühm'], ['inimene, kes võtab vastu kõnesid ja registreerib', 'administraator'],
         ['nädala esimene päev', 'esmaspäev'], ['päev pärast reedet', 'laupäev'], ['mitte kinni', 'vaba'], ['kui midagi ei toimu, see jääb …', 'ära'],
@@ -1002,23 +1089,29 @@ export const LESSONS = withShapes({
       ]), 'Üks-ühele: õpetaja on eksamineerija ja küsib; õpilane vastab igale küsimusele 2–4 lausega ja põhjendab. Õpetaja märgib kus-, kuhu- ja kust-vormid ning tingiva kõneviisi.'), V5_CUT),
     ],
     transfer: [
-      station(teach(tag(purpose(B.rolecards('004_t_phone', 'Kõne keelekooli: uus tunniaeg.', 'Sina helistad keelekooli, õpetaja on administraator. Mida ja kuidas öelda, otsusta ise.',
-        'Olukord: sinu kursus kolib neljapäevalt teisipäevale, aga teisipäeviti oled sa kuni seitsmeni tööl.\nSinu eesmärk: leida uus tunniaeg, mis sobib sinu nädalasse, ja panna see kirja.\nPiirang: sa tahad õppida vähemalt kahel päeval nädalas ja hind ei tohi tõusta.\nSiis uus olukord: helistad spordiklubisse, sest sinu trenniaeg muutub.',
+      station(teach(tag(purpose(aid(B.rolecards('004_t_phone', 'Kõne keelekooli: uus tunniaeg.', 'Sina helistad keelekooli, õpetaja on administraator. Otsusta ise, mida öelda.',
+        `Olukord: sinu kursus kolib neljapäevalt teisipäevale, aga teisipäeviti oled sa kuni seitsmeni tööl.\nSinu eesmärk: leida uus tunniaeg, mis sobib sinu nädalasse, ja panna see kirja.\nPiirang: sa tahad õppida vähemalt kahel päeval nädalas ja hind ei tohi tõusta.\nSiis uus olukord: helistad spordiklubisse, sest sinu trenniaeg muutub.\n${aidLines(['Kas te saaksite …?', 'Kas sobiks …?', 'Ma sooviksin …'], 'küsi ka, kas esimest tundi saab tasuta proovida, ja korda lõpus kokkulepe üle.')}`,
         'Administraatori kaart on õpetajal: vabad kohad, hind ja üks probleem. Küsi ja kuula.',
-        ['Kas te saaksite …?', 'Kas sobiks …?', 'Ma sooviksin …'], []), 'Pärast kõnet on sul uus tunniaeg kalendris ja sa tead, kuhu ja mis kell minna.'), { task: 'S04', harno: 'S2', main: true, level: 4 }),
+        ['Kas te saaksite …?', 'Kas sobiks …?', 'Ma sooviksin …'], []), ['Kas te saaksite …?', 'Kas sobiks …?', 'Ma sooviksin …'], 'küsi ka, kas esimest tundi saab tasuta proovida, ja korda lõpus kokkulepe üle.', 'phone'), 'Pärast kõnet on sul uus tunniaeg.'), { task: 'S04', harno: 'S2', main: true, level: 4 }),
       'Üks-ühele, õpetaja kaart (administraator). Varjatud info: esmaspäeva internetikursusel on vaba ainult üks koht; kolmapäeva hommikukursus kell 9 on täis kuni järgmise kuuni; teisipäeval kell 19.30 algab uus kursus, kus on veel kaks kohta, hind on sama, aga õpik maksab eraldi 25 eurot. Takistus (oota, et õpilane küsib): „Esmaspäeval saab ainult siis, kui te registreerute täna.” Õnnestunud, kui õpilane selgitab probleemi (kus ta teisipäeval on), palub tingivas kõneviisis, küsib hinna ja õpiku kohta ning kordab lõpus kokkulepitud päeva ja kellaaja. Teine katse ilma fraasideta (lehel „uus olukord”): sina oled spordiklubi administraator. Varjatud info: teisipäeva õhtune trenn kolib kella 20-le; vaba on neljapäeval kell 18 või laupäeval kell 10; vahetus on tasuta ainult selle kuu lõpuni. Õnnestunud, kui õpilane selgitab ilma fraasideta, kus ta mis ajal on, ja lepib uue aja kokku.'), 4, 25, { final: 'negotiate' }),
-      tag(exitCheck(why(purpose(B.gaps('004_t_exit', 'Kontrolli end: kolm vormi.', 'Kirjuta sulgudes olev sõna õiges vormis.', [
-        'Teisipäeviti olen ma kuni seitsmeni [tööl]. (töö)',
-        'Pärast tööd lähen ma otse [koju]. (kodu)',
-        'Kas te [saaksite] mind esmaspäevasele kursusele panna? (saama)',
-      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas kohavormid ja viisakas palve on käes.'), ['Kus? töö → tööl.', 'Kuhu? kodu → koju.', 'Viisakas palve: saaksite.'])), {}),
-      purpose(B.selfcheck('004_t_self', ['Ma helistan ja selgitan, miks tunniaeg mulle ei sobi.', 'Ma ütlen, kus ma olen, kuhu lähen ja kust tulen.', 'Ma palun viisakalt (Kas te saaksite …? Kas sobiks …?).', 'Ma räägin minuti ilma abita oma nädalast.'], 'Aeg kokku lepitud', 'Ma oskan …'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.'),
-      tag(homeTask(purpose(B.speaking('004_t_home', 'Kodus: leia päris võimalus ja räägi.', 'Ava Integratsiooni Sihtasutuse leht „Ülevaade õppevõimalustest” (https://www.integratsioon.ee/ulevaade-oppevoimalustest). Vali üks võimalus eesti keelt õppida või rääkida. Salvesta 45–60 sekundit: mida sa valisid, kus ja millal see toimub ja miks see sulle sobib.', [
+      teach(exitCheck(tag(purpose(B.speaking('004_t_line', 'Väljumine: häälsõnum keelekoolile', 'Jäta keelekoolile 30-sekundiline häälsõnum: mis aeg sulle sobib ja miks.', [
+        'Mis aeg sulle ei sobi ja miks (kus sa siis oled)?',
+        'Mis aeg sobiks?',
+        'Mida sa palud (Kas te saaksite …?)',
+      ], [20, 40]), 'Näitad, et oskad viisakalt aega muuta.'), { task: 'S04', level: 3 })),
+      'Väljumine (v6, ≈ 3 min): 30 sekundit kõnet, uus olukord ilma kaardita (õpilane räägib „automaatvastajale”). Õnnestunud, kui on probleem (kus ta mis ajal on: tööl, koolis), sobiv aeg ja üks viisakas palve tingivas kõneviisis.'),
+      selfCheck('004_t_self', ['Ma selgitan, miks tunniaeg ei sobi (kus ma siis olen).', 'Ma palun viisakalt (Kas te saaksite …? Kas sobiks …?).', 'Kõne lõpus on uus aeg kokku lepitud ja ma kordan selle üle.'], 'Aeg kokku lepitud'),
+      tag(homeTask(purpose(B.speaking('004_t_home', 'Kodus: leia päris võimalus ja räägi.', 'Ava leht „Ülevaade õppevõimalustest” (https://www.integratsioon.ee/ulevaade-oppevoimalustest). Vali üks võimalus. Salvesta sellest 45–60 sekundit.', [
         'Mida sa valisid?',
         'Kus ja millal see toimub?',
         'Miks see sulle sobib?',
-      ], [45, 60]), 'Sinu leid on päris võimalus; järgmises tunnis küsib õpetaja selle kohta ühe küsimuse.')), { task: 'S15', fluency: true }),
-      homework('004_t_homework', ['1. Ava leht „Ülevaade õppevõimalustest” ja vali üks võimalus (ülesanne lehel).', '2. Räägi 45–60 sekundit ja salvesta.', `3. ${WORDS_HOME}`, NO_RECORDING]),
+      ], [45, 60]), 'Leiad päris võimaluse eesti keelt õppida.')), { task: 'S15', fluency: true }),
+      homeCard('004_t_homework', ['1. Ava leht „Ülevaade õppevõimalustest” ja vali üks võimalus (ülesanne lehel).', '2. Räägi 45–60 sekundit ja salvesta.', `3. ${HARJUTA_HOME}`, NO_RECORDING]),
+      hide(tag(exitCheck(why(purpose(B.gaps('004_t_exit', 'Kontrolli end: kolm vormi.', 'Kirjuta sulgudes olev sõna õiges vormis.', [
+        'Teisipäeviti olen ma kuni seitsmeni [tööl]. (töö)',
+        'Pärast tööd lähen ma otse [koju]. (kodu)',
+        'Kas te [saaksite] mind esmaspäevasele kursusele panna? (saama)',
+      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas kohavormid ja viisakas palve on käes.'), ['Kus? töö → tööl.', 'Kuhu? kodu → koju.', 'Viisakas palve: saaksite.'])), {}), V6_CUT),
       hide(B.text('004_t_sit', 'Lahendus tuleb', 'Maret saatis Sofiale kirja, kus on kaks võimalust. Sofia loeb ka artiklit, kus ja kuidas saab Eestis veel eesti keelt õppida. Nüüd peab Sofia valima, leppima Annaga kokku uue nädalaplaani ja helistama keelekooli administraatorile.'), V5_CUT),
       hide(teach(tag(B.bankText('004_t_mail', 'Mareti kiri.', 'Loe Mareti kirja Sofiale. Pane igasse lünka sobiv lause. Kaks lauset ei sobi.', 'Uus aeg', [
         'Tere, Sofia!',
@@ -1056,67 +1149,119 @@ export const LESSONS = withShapes({
     title: 'Kontroll 1: minu igapäevaelu',
     format: 'exam',
     assessment: true,
-    canDo: 'Ma loen lühikesi igapäevaseid tekste ja silte, kirjutan sõnumi ja kirja ning võrdlen tulemust lähtepunktiga.',
+    canDo: 'Ma loen ja kuulan lühikesi igapäevaseid tekste, kirjutan sõnumi, räägin endast ja pildist ning võrdlen tulemust lähtepunktiga.',
     discover: [
-      B.text('005_d_intro', 'Kontroll 1', `See on mooduli 1 kontroll: lugemine 20 minutit ja kirjutamine 25 minutit, ilma sõnaraamatuta. Ülesanded on Harno B1 eksami vormis, aga lühemad ja kursuse alguse tasemel (A2). Lõpus võrdled tulemust tunni 1 lähtepunktiga. ${THRESHOLDS}`, 'half'),
-      hide(B.vocab('005_d_vocab', 'Kontrolli sõnad.', ['kontroll — проверка', 'osa — часть', 'eesmärk — цель', 'võrdlema — сравнивать', 'täitma — заполнять', 'parandama — исправлять', 'kordama — повторять', 'edasi — дальше'], '1', 'half'), 'audit 2026-11-25: a word list on a control sheet; its place goes to the writing-1 rubric 005_t_r1note (control ≤ 10 blocks, v5 §5)'),
-      B.examPart('005_d_part', 'R', { part: 'Lugemine', minutes: 20, points: 14, tasks: 2, target: 60, note: THRESHOLDS }),
+      // ---- Lugemine (12 min, 10 p): A2-T1 everyday replies 5 MC + A2-T4 text, 5 short answers
+      teach(B.examPart('005_d_part', 'R', { exam: 'A2', part: 'Lugemine', minutes: 12, points: 10, tasks: 2, target: 60, note: `Harno A2 eksami vormis: neli osa, kokku 45 minutit, ilma sõnaraamatuta. ${THRESHOLDS}` }),
+      'Kontroll 1 (B1_ASSESSMENT_SPINE.md §1–2, rida 005): 45 min neli osaosa (R 12 · L 10 · W 12 · S 9) + 2 min sissejuhatus, siis 15 min tagasisidet = 60 min. Kõik osad on Harno A2 vormis (võrreldav lähtepunktiga, tund 1). Kordamine: küsimused R1-4, R1-5, R2-2 ja L1-3 (lähtepunkt tund 1, A2 põhi: tingiv palve, lihtminevik, kohakäänded) — 4 / 18 suletud küsimusest. Rühmas: paarid räägivad õpetajaga, teised kirjutavad samal ajal.'),
       why(B.choice('005_d_reply', 'Lugemine 1. Sobiv vastus.', 'Mida vastad? Vali iga repliigi juurde sobiv vastus.', [
         ['„Kas sa tuled homme trenni?”', 'Kahjuks ei saa, mul on kursus.', 'Palun, võta heaks!', 'Jah, eile oli väga külm.'],
-        ['„Suur aitäh abi eest!”', 'Pole tänu väärt.', 'Head isu!', 'Tere tulemast!'],
         ['„Vabandust, kus on lähim apteek?”', 'Otse ja siis vasakule.', 'Kell kaks päeval.', 'Ei, ma ei ole haige.'],
         ['„Kas see koht on vaba?”', 'Jah, palun istuge.', 'Ei, ma ei söö liha.', 'See maksab viis eurot.'],
-        ['„Millal sa eile koju jõudsid?”', 'Alles kell kümme.', 'Homme õhtul.', 'Bussiga.'],
         ['„Kas te saaksite natuke aeglasemalt rääkida?”', 'Muidugi, vabandust.', 'Ei, ma ei saa tulla.', 'Jah, ma elan siin.'],
         ['„Mida sa nädalavahetusel tegid?”', 'Käisin maal vanaema juures.', 'Lähen maale vanaema juurde.', 'Käin tavaliselt ujumas.'],
-        ['„Kas sulle meeldib hommikul joosta?”', 'Ei, ma eelistan õhtul joosta.', 'Ei, ma ei joo kohvi.', 'Jah, ma jooksin eile koju.'],
       ]), [
         'Kutsele vastatakse ja põhjus öeldakse.',
-        'Tänule vastatakse: „Pole tänu väärt.”',
         'Kus? → vastus ütleb koha ja suuna.',
         'Kas koht on vaba? → „Jah, palun istuge.”',
-        'Millal? + eile → vastus ütleb aja minevikus.',
-        'Viisakale palvele vastatakse: „Muidugi.”',
-        'Mida tegid? → lihtminevik: käisin.',
-        'joosta ≠ juua: vastus räägib jooksmisest.',
+        'Viisakale palvele vastatakse: „Muidugi.” (kordamine: lähtepunkt tund 1, tingiv palve)',
+        'Mida tegid? → lihtminevik: käisin. (kordamine: lähtepunkt tund 1, lihtminevik)',
       ]),
       tag(why(B.reading('005_d_learn', 'Lugemine 2. Eesti keele maja.', 'Loe teksti. Vasta lühidalt, mõne sõnaga.', 'Kus saab eesti keelt õppida?', [
         'Kes tahab Eestis eesti keelt õppida, võib minna eesti keele majja. Selliseid maju on kaks: üks on Tallinnas ja teine Narvas.',
         '',
-        'Eesti keele majas on kursused täiskasvanutele. Kursused on eri tasemetel ja need on tasuta. Kursusele võib tulla inimene, kes on vähemalt 18-aastane. Keelemajas saab ka nõu. Töötajad räägivad õppijaga aeglaselt ja selgelt. Õppija räägib nõustajaga. Koos leiavad nad kursuse, mis sobib just talle.',
+        'Eesti keele majas on kursused täiskasvanutele. Kursused on eri tasemetel ja need on tasuta. Tunnid on hommikul, päeval või õhtul, nii et kursusel saab käia ka töö kõrvalt. Kursusele võib tulla inimene, kes on vähemalt 18-aastane. Keelemajas saab ka nõu. Õppija räägib nõustajaga ja koos leiavad nad kursuse, mis sobib just talle.',
         '',
-        'Keelemajas on ka muid tegevusi, kus saab eesti keelt kuulata ja rääkida. Seal on näiteks keelekohvik ja filmiõhtud.',
+        'Keelemajas on ka muid tegevusi, kus saab eesti keelt kuulata ja rääkida. Seal on näiteks keelekohvik ja filmiõhtud. Keelekohvikus räägivad inimesed oma tööst, perest ja vabast ajast.',
         '',
-        'Kes ei saa keelemajja tulla, võib alustada ka internetis. Algajatele on e-kursus „Keeleklikk”. Seda saab teha kodus, oma ajal ja oma tempos. Paljud alustavad internetis ja tulevad hiljem keelemajja. Nii saab õppida kodus ja rääkida koos teistega.',
+        'Kes ei saa keelemajja tulla, võib alustada ka internetis. Algajatele on e-kursus „Keeleklikk”. Seda saab teha kodus, oma ajal ja oma tempos. Paljud alustavad internetis ja tulevad hiljem keelemajja.',
         '',
         'Allikas: Integratsiooni Sihtasutuse info põhjal, lihtsustatud.',
       ], [
-        ['Kellele on tekst kirjutatud?', 'õppijatele|eesti keele õppijatele|täiskasvanutele|inimestele, kes tahavad eesti keelt õppida'],
-        ['Mitu eesti keele maja on Eestis ja kus?', 'kaks, Tallinnas ja Narvas|kaks|Tallinnas ja Narvas'],
-        ['Kui palju kursused maksavad?', 'tasuta|need on tasuta|ei maksa midagi|mitte midagi'],
-        ['Kui vana peab õppija vähemalt olema?', '18|18-aastane|kaheksateist'],
-        ['Mida saab keelemajas peale kursuste?', 'nõu|nõustamist|keelekohvik|filmiõhtud|muid tegevusi|nõu ja muid tegevusi'],
-        ['Mida leiavad õppija ja nõustaja koos?', 'sobiva kursuse|kursuse|sobiva kursuse õppijale|kursuse, mis sobib'],
+        ['Millest tekst räägib?', 'kus saab eesti keelt õppida|eesti keele õppimisest|kus ja kuidas saab eesti keelt õppida|eesti keele majast|eesti keele majadest'],
+        ['Kus on eesti keele majad?', 'Tallinnas ja Narvas|Tallinn ja Narva|Tallinnas, Narvas'],
+        ['Kui vana peab õppija vähemalt olema?', '18|18-aastane|kaheksateist|kaheksateistaastane|18 aastat'],
+        ['Mida leiavad õppija ja nõustaja koos?', 'sobiva kursuse|kursuse|kursuse, mis sobib|sobiva kursuse õppijale'],
+        ['Miks sobib e-kursus inimesele, kes ei saa keelemajja tulla?', 'saab õppida kodus|kodus|oma ajal|kodus oma ajal|saab õppida oma ajal|kodus, oma ajal ja oma tempos'],
       ]), [
-        'Kogu tekst: kus ja kuidas saab eesti keelt õppida.',
-        'Esimene lõik: kaks maja, Tallinnas ja Narvas.',
-        'Teine lõik: „need on tasuta”.',
+        'Kogu tekst: kus ja kuidas saab eesti keelt õppida (peamine mõte).',
+        'Esimene lõik: Tallinnas ja Narvas. (kordamine: lähtepunkt tund 1, kus? -s ja keeled Eestis)',
         'Teine lõik: vähemalt 18-aastane.',
-        'Teine lõik: nõu; kolmas lõik: keelekohvik ja filmiõhtud.',
-        'Teine lõik: „Koos leiavad nad kursuse, mis sobib just talle.”',
+        'Teine lõik: „koos leiavad nad kursuse, mis sobib just talle”.',
+        'Neljas lõik: „Seda saab teha kodus, oma ajal ja oma tempos.”',
       ]), { task: 'R19' }),
-      half(B.examPart('005_t_wpart', 'W', { part: 'Kirjutamine', minutes: 25, points: 20, tasks: 2, target: 60, note: `Ülesanne 1: sõnum (25–40 sõna). Ülesanne 2: kiri sõbrale (40–60 sõna). ${THRESHOLDS}` })),
-      tag(half(B.examWriting('005_t_note', 'Kirjutamine 1. Sõnum kursuse administraatorile.', 'Kirjuta 25–40 sõna. Kirjuta kõigist neljast punktist.', 'teade', {
-        situation: 'Sa ei saa järgmisel nädalal tundi tulla.', points: ['miks sa ei saa tulla', 'millal sa jälle tuled', 'üks viisakas palve (Kas te saaksite …?)', 'kuidas sinuga ühendust saada'], words: [25, 40],
-      })), { harno: 'W1b' }),
-      half(withW1Levels(B.rubricW1('005_t_r1note', ['miks ei saa tulla', 'millal tuled jälle', 'viisakas palve', 'kuidas ühendust saada'], 'Hindamine: kirjutamine 1 (8 punkti).'))),
-      tag(half(B.letter('005_t_mail', 'Kirjutamine 2. Kiri sõbrale teise linna.', 'Kirjuta 40–60 sõna: sinu nädal, uus harjumus, eesti keele õpe, ettepanek kohtumiseks.', '', '', [40, 60])), { harno: 'W2b' }),
-      half(B.rubricW2('005_t_r2')),
-      teach(half(B.table('005_t_result', 'Võrdle lähtepunktiga.', 'Kirjuta punktid ja protsent. Võrdle tunniga 1. Lävendid: Harno 60 %, KeeleSepp 70 % / 80 %.', 'Osa, Tund 1, Kontroll 1, Mis paranes?', [
-        'Lugemine (%) |  |  | ',
-        'Kirjutamine (%) |  |  | ',
-        'Rääkimine ilma abita (tund 1 → tund 4) |  |  | ',
-      ])), 'Õpetajale: võta tunni 1 profiil ja kirjuta mõlemad tulemused kõrvuti; rääkimise rida on tunni 1 külma starti ja tunni 4 paralleelse ülesande võrdlus (kolm märget). Kui mõni osa jääb alla 60 %, anna selle osa tund kodutööks uuesti.'),
+      // ---- Kuulamine (10 min, 8 p): A2-T1 four short texts, 3-option MC + A2-T3 a monologue, 4 short answers
+      teach(B.examPart('005_p_part', 'L', { exam: 'A2', part: 'Kuulamine', minutes: 10, points: 8, tasks: 2, target: 60, note: 'Iga salvestist kuulad kaks korda.' }),
+      'Kuulamine (≈ 10 min): kaks salvestist, kumbki kõlab kaks korda (lukus). Iga õige vastus 1 p. Lühivastuses on õige iga vorm, mis näitab arusaamist (rattaga / jalgrattaga, 20 / kakskümmend), aga mitte vale vorm, mida moodul õpetab.'),
+      tag(why(ownText(locked(B.examListen('005_d_clips', 'Kuulamine 1. Neli lühikest teksti.', 'Kuula nelja lühikest teksti. Vali igale küsimusele õige vastus.', 'choice', [
+        'Esimene tekst. Tere! Siin perearsti keskus. Teie analüüsid on valmis ja arst tahab teiega rääkida. Tulge palun reedel kell kaks. Kui reede teile ei sobi, helistage meile tagasi. Analüüside tulemusi näete ka internetis.',
+        'Teine tekst. Head reisijad! Buss number viis ei sõida täna kesklinna, sest tänaval on remont. Kesklinna saab täna trammiga number kaks. Trammipeatus on bussipeatuse kõrval, raamatukogu ees. Homme sõidab buss jälle tavaliselt.',
+        'Kolmas tekst. Tere, siin Kati! Ma ei ole veel kodus, ma olen praegu poes. Kohvikusse ma täna ei jõua, sest bussid ei sõida. Ma ostan leiba ja piima ja lähen siis jala koju. Kas sa võiksid mulle õhtul helistada?',
+        'Neljas tekst. Ilmateade. Homme hommikul on pilves ja sajab vihma. Päeval vihm lõpeb ja tuleb päike. Sooja on kuni kümme kraadi. Õhtul puhub tugev tuul. Ülehomme läheb jälle külmaks ja võib tulla lund.',
+      ], [
+        ['Mida peab patsient tegema, kui reede ei sobi?', 'keskusesse tagasi helistama', 'tulema reedel kell kaks', 'tulema kell kaheksa'],
+        ['Kuidas saab täna kesklinna?', 'trammiga number kaks', 'bussiga number viis', 'ainult jala'],
+        ['Kus Kati praegu on?', 'poes', 'kodus', 'kohvikus'],
+        ['Milline ilm on homme päeval?', 'päikeseline', 'vihmane', 'tuuline'],
+      ]))), [
+        'Esimene tekst: „Kui reede teile ei sobi, helistage meile palun tagasi.”',
+        'Teine tekst: „Kesklinna saab täna trammiga number kaks.”',
+        'Kolmas tekst: „ma olen praegu poes”. (kordamine: lähtepunkt tund 1, kus? kuhu? — kodus, poes, kohvikusse)',
+        'Neljas tekst: „Päeval vihm lõpeb ja tuleb päike.”',
+      ]), { task: 'L01' }),
+      tag(why(ownText(locked(B.listening('005_d_mono', 'Kuulamine 2. Kuidas ma tööle sõidan.', 'Kuula, kuidas üks inimene tööle sõidab. Kirjuta lünka üks-kaks sõna või arv.', [
+        'Tere! Ma elan Tallinnas ja töötan kontoris.',
+        'Varem sõitsin igal hommikul tööle autoga. Teel oli alati ummik ja ma jäin tihti hiljaks.',
+        'Eelmisel kevadel ostsin jalgratta. Nüüd sõidan tööle rattaga. See võtab kakskümmend minutit, autoga võttis tee pool tundi.',
+        'Talvel ma rattaga ei sõida. Siis lähen bussiga ja kõnnin viimased kaks peatust jala.',
+        'Alguses naersid kolleegid ja küsisid, miks ma autoga ei sõida. Nüüd sõidab ka üks kolleeg rattaga tööle.',
+        'Raha kulub ka vähem, sest bensiini ma enam iga nädal ei osta.',
+        'Ma liigun nüüd palju rohkem ja öösel on uni parem. Ainult vihmaga ei ole rattasõit kerge.',
+      ], [
+        'Varem oli teel alati [ummik|ummikud].',
+        'Nüüd sõidab ta tööle [rattaga|jalgrattaga].',
+        'Rattaga võtab tee [kakskümmend minutit|20 minutit|kakskümmend|20].',
+        'Talvel sõidab ta [bussiga|bussiga tööle] ja kõnnib kaks peatust jala.',
+      ]))), [
+        'Teine lõik: „Teel oli alati ummik.”',
+        'Kolmas lõik: „Nüüd sõidan tööle rattaga.”',
+        'Kolmas lõik: kakskümmend minutit (autoga pool tundi).',
+        'Neljas lõik: „Siis lähen bussiga.”',
+      ]), { task: 'L03', voice: 'interview' }),
+      // ---- Kirjutamine (12 min, 8 p): A2-T2 a message of 35–50 words, 4 points
+      teach(B.examPart('005_t_wpart', 'W', { exam: 'A2', part: 'Kirjutamine', minutes: 12, points: 8, tasks: 1, target: 60, note: 'Üks sõnum, 35–50 sõna.' }),
+      'Kirjutamine (≈ 12 min), hindamine (spine §4.1, A2 pikkus 35–50 sõna): iga sisupunkt 1 = on kirjas ja nii selge, et lugeja saab tegutseda, 0 = puudub. Keel ja vorm 0–4: 4 = õige adressaat ja teie-vorm, algus ja lõpp sobivad, vead ei sega · 3 = mõni viga, kõik arusaadav · 2 = vead segavad kohati või pikkus ±20 % üle · 1 = lugeja peab arvama, alguse või lõputa · 0 = ei saa aru. Piiril näidis (5/8, „harjutan”): „Tere! Ma ei saa järgmine nädal tundi tulla, sest mul on tööl palju tööd. Ma tulen jälle 15. märtsil. Kas te saaksite mulle kodutöö saata? Aitäh, Olga” — sisu 3/4 (puudub, kuidas ühendust saada), keel 2/4 (järgmine nädal → järgmisel nädalal; lühike, 33 sõna). Joonista kolm viga alla: need on tagasiside „Paranda kolm viga”.'),
+      tag(rows(B.examWriting('005_t_note', 'Kirjutamine. Sõnum kursuse administraatorile.', 'Kirjuta 35–50 sõna. Kirjuta kõigist neljast punktist.', 'teade', {
+        situation: 'Sa ei saa järgmisel nädalal tundi tulla.', points: ['miks sa ei saa tulla', 'millal sa jälle tuled', 'üks viisakas palve (Kas te saaksite …?)', 'kuidas sinuga ühendust saada'], words: [35, 50],
+      }), 6), { harno: 'W1b' }),
+      keep(withW1Levels(B.rubricW1('005_t_r1note', ['miks ei saa tulla', 'millal tuled jälle', 'viisakas palve', 'kuidas ühendust saada'], 'Hindamine: kirjutamine (8 punkti).'))),
+      // ---- Rääkimine (9 min, 20 p): S0 + A2-T1 a picture and questions
+      teach(B.examPart('005_t_spart', 'S', { exam: 'A2', part: 'Rääkimine', minutes: 9, points: 20, tasks: 2, target: 60, note: 'Õpetajaga üks-ühele või paaris.' }),
+      'Rääkimine (≈ 9 min), hindamine (spine §4.4, 4 kriteeriumi × 0–5): 5 = arendab vastust (põhjus või näide), ladus, sidesõnad, vead ei sega · 3 = vastab 1–2 lausega, pausid, kordab sõnu, vead ei takista mõistmist · 1 = sõna või fraas, õpetaja aitab tihti · 0 = ei tee ülesannet. Küsimus „Mida sa eelmisel nädalavahetusel tegid?” on kordamine (lähtepunkt tund 1, lihtminevik). Märgi samad kolm asja nagu tunnis 1 ja 4 (mitu lauset, sidesõnad, vormid) ja kirjuta tulemuse plokki võrdlus.'),
+      teach(tag(B.speaking('005_d_speak', 'Rääkimine. Sina ja pilt.', 'Räägi õpetajaga: tutvusta ennast, kirjelda pilti ja vasta. Iga vastus 30–60 sekundit.', [
+        'Kes sa oled? Kus sa elad ja mida sa teed?',
+        'Kes on pildil ja mida nad teevad?',
+        'Mis aega naine pakub? Miks mees kella vaatab?',
+        'Millal sina järgmisel nädalal vaba oled?',
+        'Mida sa eelmisel nädalavahetusel tegid?',
+        'Kuidas sa tavaliselt tööle või kooli sõidad ja miks?',
+      ], [30, 60]), { task: 'S01' }),
+      'Üks-ühele: õpetaja küsib, õpilane vastab; ära aita esimese 10 sekundi jooksul. Kui vastus on üks sõna, küsi „Miks?” või „Räägi veel.”. Paaris: A kirjeldab pilti, B küsib kaks küsimust, siis vahetage.'),
+      keep({ ...B.rubricSpeaking('005_t_rs'), data: { ...B.rubricSpeaking('005_t_rs').data, criteria: SPEAKING_A2 } }),
+      // ---- feedback (15 min): the result 4 × 25, one self-check, „Paranda kolm viga”
+      teach(B.table('005_t_result', 'Minu tulemus.', 'Kirjuta punktid ja protsent. Osa punktid / maksimum × 25. Tase: ≥ 70 % oskan, 50–69 % harjutan, alla 50 % kordame.', 'Osa, Punktid, %, × 25, Tase, Tund 1 (%)', [
+        'Lugemine (10) |  |  |  |  | ',
+        'Kuulamine (8) |  |  |  |  | ',
+        'Kirjutamine (8) |  |  |  |  | ',
+        'Rääkimine (20) |  |  |  |  | ',
+        'Kokku (100) — ükski osa ei tohi olla 0 punkti |  |  |  |  | ',
+        'Paranda kolm viga: kirjuta kolm alla joonitud lauset õigesti. |  |  |  |  | ',
+      ]), 'Tagasiside (15 min). Osa punktid → × 25 (üks koht pärast koma), näiteks R 7/10 = 17,5. Kokku 100 nagu Harno skaalal. Kui osa on 0 punkti, kontroll ei ole sooritatud. Alla 50 % osas: üks järeletöö kodus selle oskuse kohta (Harjuta → moodul 1 või mooduli leht) ja nõrgem lõppülesanne järgmise tunni esimeseks jaamaks; moodulit ei korrata. Tunni 1 veerg: lähtepunkti protsendid (kuulamist tunnis 1 ei olnud — kriips). Rääkimise rida: võrdle tunni 1 külma starti ja tunni 4 paralleelset ülesannet.'),
+      B.selfcheck('005_t_self', ['Ma saan aru lühikestest igapäevastest tekstidest ja teadetest.', 'Ma kirjutan sõnumi, kus on kõik neli punkti.', 'Ma räägin endast ja oma nädalast ilma abita.'], 'Moodul 1 tehtud'),
+      hide(B.text('005_d_intro', 'Kontroll 1', `See on mooduli 1 kontroll: lugemine 20 minutit ja kirjutamine 25 minutit, ilma sõnaraamatuta. Ülesanded on Harno B1 eksami vormis, aga lühemad ja kursuse alguse tasemel (A2). Lõpus võrdled tulemust tunni 1 lähtepunktiga. ${THRESHOLDS}`, 'half'), V6_CONTROL),
+hide(B.vocab('005_d_vocab', 'Kontrolli sõnad.', ['kontroll — проверка', 'osa — часть', 'eesmärk — цель', 'võrdlema — сравнивать', 'täitma — заполнять', 'parandama — исправлять', 'kordama — повторять', 'edasi — дальше'], '1', 'half'), 'audit 2026-11-25: a word list on a control sheet; its place goes to the writing-1 rubric 005_t_r1note (control ≤ 10 blocks, v5 §5)'),
+      hide(tag(half(B.letter('005_t_mail', 'Kirjutamine 2. Kiri sõbrale teise linna.', 'Kirjuta 40–60 sõna: sinu nädal, uus harjumus, eesti keele õpe, ettepanek kohtumiseks.', '', '', [40, 60])), { harno: 'W2b' }), V6_CONTROL),
+      hide(B.rubricW2('005_t_r2'), V6_CONTROL),
       hide(why(B.match('005_d_notes', 'Lugemine 2. Teated.', 'Mida tähendab iga teade trepikojas või poes? Ühenda.', [
         ['Vesi on homme 9–12 kinni', 'Hommikul ei tule kraanist vett.'], ['Prügi viiakse ära neljapäeviti', 'Prügiauto tuleb kord nädalas.'], ['Koerad rihma otsas!', 'Koer ei tohi vabalt joosta.'],
         ['Jalgrattad keldrisse', 'Ratast ei tohi jätta trepikotta.'], ['Avatud ka pühapäeviti', 'Pood töötab ka nädalavahetusel.'], ['Ainult sularaha', 'Kaardiga siin maksta ei saa.'],
@@ -1186,7 +1331,6 @@ export const LESSONS = withShapes({
       ]), ['Lihtminevik: ajasõna eile → sõitsin (tund 2).', 'Kohakääne: kus? → talus (tund 4).', 'Ma- või da-vorm: saaksite + da-vorm (tund 3).', 'Osastav eitavas lauses: kiivrit (tund 3).', 'Da-vorm: meeldib + sõita (tund 3).', 'Kohakääne: kust? → töökojast (tund 4).', 'Lihtmineviku eitus: ei parandanud (tund 2).', 'Sihitis: osta uue keti / uut ketti (tund 3).']), V5_DRILL),
     ],
     practice: [
-      hide(B.examPart('005_p_part', 'L', { part: 'Kuulamine ja keel', minutes: 45, points: 64, tasks: 8, target: 60, note: 'Iga salvestist kuulad kaks korda. Ülesanded 5–8 on keel.' }), V5_CUT),
       hide(B.examListen('005_p_clips', 'Kuulamine 1. Lühikesed sõnumid.', 'Kuula kaheksat lühikest sõnumit kaks korda ja märgi õige vastus.', 'choice', [
         'Sõnum üks.', 'Anna: Viktor, siin Anna. Ma tulen ratta järele mitte reedel, vaid laupäeval kell kümme. Reedel on mul tööl pikk päev.',
         'Sõnum kaks.', 'Teadustaja: Kallid kliendid! Kauplus suletakse kümne minuti pärast. Palun minge kassasse. Homme oleme avatud kella kaheksast.',
@@ -1294,16 +1438,13 @@ export const LESSONS = withShapes({
       hide(tag(B.examWriting('005_t_letter', 'Kirjutamine 2. Kiri sõbrale.', 'Kirjuta sõbrale umbes 70 sõna oma nädalast. Kirjuta kõigist neljast punktist.', 'kiri', {
         situation: 'Sinu sõber elab teises linnas ja küsis, kuidas sul läheb.', points: ['mida sa sel nädalal tegid', 'üks uus harjumus', 'mis muutus sinu nädalaplaanis', 'ettepanek kohtumiseks'], words: [60, 80], opening: 'Tere!', closing: 'Kirjuta varsti!',
       }), { harno: 'W2b' }), V5_CUT),
-      hide(B.examPart('005_t_spart', 'S', { part: 'Rääkimine', minutes: 15, points: 20, tasks: 2, target: 60, note: 'Õpetajaga üks-ühele või paaris.' }), V5_CUT),
       hide(teach(tag(B.speaking('005_t_pic', 'Rääkimine 1. Pilt ja küsimused.', 'Kirjelda pilti. Siis vasta küsimustele oma nädala kohta.', [
         'Kes on pildil ja mida nad teevad?', 'Mis sinu arvates juhtus enne seda hetke?', 'Mida sa eelmisel nädalal tegid?', 'Kuhu sa pärast tööd tavaliselt lähed?', 'Millest sa tahaksid loobuda ja miks?', 'Mida sa järgmisel nädalal teisiti teeksid?',
       ], [60, 120]), { harno: 'S1a' }), 'Üks-ühele: õpetaja küsib, õpilane vastab; õpetaja märgib rubriigis vastuste pikkuse ja vormid (minevik, kohavormid, ma/da, osastav, tingiv).'), V5_CUT),
       hide(teach(tag(B.ideaCard('005_t_agree', 'Rääkimine 2. Leppige kokku aeg.', 'Te tahate kohtuda, aga nädal on kiire. Leppige kokku päev, kellaaeg ja koht.', 'Sina ja sõber tahate järgmisel nädalal koos midagi teha.',
         ['ujula laupäeva hommikul', 'kohvik pärast tööd', 'jalutuskäik pargis', 'kino reede õhtul', 'rattasõit pühapäeval', 'keelekohvik kolmapäeval'], 'Mida, millal ja kus te koos teete?'), { harno: 'S1b' }),
       'Üks-ühele: õpetaja on sõber, kellel on kiire nädal; õpilane pakub viisakalt aegu (Kas sa saaksid…? Me võiksime…). Lõpus on kokkulepe.'), V5_CUT),
-      hide(B.rubricSpeaking('005_t_rs'), V5_CUT),
       hide(B.text('005_t_next', 'Edasi: moodul 2', 'Moodulis 2 tutvud Sofia vennaga Jaaniga ja tema perega. Räägid oma perest ja lähedastest, kirjeldad inimesi ja lepid pereüritusel kokku. Selle mooduli vormid tulevad seal kogu aeg tagasi.'), V5_CUT),
-      hide(B.selfcheck('005_t_self', ['Ma kirjutan, mis eile juhtus.', 'Ma räägin oma harjumustest.', 'Ma ütlen, kus ma olen, kuhu lähen ja kust tulen.', 'Ma palun ja pakun viisakalt (Kas te saaksite…?).', 'Ma tean, mida pean veel harjutama.'], 'Moodul 1 tehtud'), V5_CUT),
     ],
   },
 }, {

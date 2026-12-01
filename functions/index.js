@@ -47,6 +47,7 @@ const { expenseDocumentRecord, expenseRecord } = require("./expenses-core");
 const { DEFAULT_ACCOUNTS } = require("./accounting-chart");
 const accountingCore = require("./accounting-core");
 const purchasesCore = require("./purchases-core");
+const accountingPartnersCore = require("./accounting-partners-core");
 const invoiceCorrectionCore = require("./invoice-correction-core");
 const inf3Core = require("./inf3-core");
 const {
@@ -127,7 +128,7 @@ const {
   payAmountCents,
   workDurationMinutes,
 } = require("./staff-operations-core");
-const { collectTrustedRoles, isDisabledProfile } = require("./auth-core");
+const { collectTrustedRoles, isDisabledProfile, hasActiveProfile } = require("./auth-core");
 const { originAllowed } = require("./cors-origin-core");
 const {
   accountCardTeacher,
@@ -454,6 +455,15 @@ function configValue(...values) {
 function configBool(value, fallback = false) {
   if (value === undefined || value === null || String(value).trim() === "") return fallback;
   return ["1", "true", "yes", "y", "on"].includes(String(value).trim().toLowerCase());
+}
+
+// any approved, active school account (student, parent, staff); the super-admin always passes
+async function requireActiveUser(req) {
+  const decoded = await requireFirebaseUser(req);
+  if (isSuperAdmin(decoded)) return decoded;
+  const snap = await db.collection("users").doc(decoded.uid).get();
+  if (!hasActiveProfile(snap.exists, snap.exists ? snap.data() : {})) throw httpError(403, "Account not active");
+  return decoded;
 }
 
 async function requireStaffUser(req) {
@@ -4838,6 +4848,7 @@ async function applyPayerCredit({ actor, creditId, allocations, lessonAllocation
 // Cash box (owner 2026-10-18; functions/cash-core.js): any staff member records cash they took and hands it over;
 // an administrator links a receipt to an invoice (an ordinary payment with method „cash”) or voids an entry.
 const cashCore = require("./cash-core");
+const { invoiceEmailSendLocked } = require("./invoice-email-lock-core");
 
 function cashActor(actor) {
   return {
@@ -6253,7 +6264,8 @@ async function sendInvoiceMessage(invoiceId, { type = "invoice", actor = null } 
   await db.runTransaction(async transaction => {
     const current = await transaction.get(invoice.ref);
     if (!current.exists || current.data().status === "Tühistatud") throw httpError(409, "Cancelled invoice cannot be sent");
-    if (current.data().emailStatus === "sending") throw httpError(409, "Invoice email is already being sent");
+    // the mark expires after 10 minutes: a send that died half-way must not block the invoice for ever
+    if (invoiceEmailSendLocked(current.data(), nowIso)) throw httpError(409, "Invoice email is already being sent");
     transaction.update(invoice.ref, { emailStatus: "sending", emailUpdatedAt: nowIso, emailLastType: type });
   });
 
@@ -8250,9 +8262,8 @@ async function relinkDataQualityRecord({ actor, entityType, entityId, studentId,
     ]);
     if (existingAudit.exists) return { idempotent: true, entityId: cleanEntityId, studentId: cleanStudentId };
     if (!entitySnap.exists) throw httpError(404, "Record not found");
-    // a parent may be linked to an archived card, never to one in the trash or merged away; a student's own login
-    // only to an active card (parent-invite-core.js linkCardRefusal, Oleksiy 2026-11-06)
-    const refusal = require("./parent-invite-core").linkCardRefusal(studentSnap.exists ? { id: studentSnap.id, ...studentSnap.data() } : null, cleanRelationship);
+    // a record moves only to an active card, never to one in the trash or merged away (linkCardRefusal as "student")
+    const refusal = require("./parent-invite-core").linkCardRefusal(studentSnap.exists ? { id: studentSnap.id, ...studentSnap.data() } : null, "student");
     if (refusal) throw httpError(refusal.status, refusal.message);
     const entity = entitySnap.data();
     if (type === "lesson" && entity.date) await assertFinancialDateOpen(transaction, entity.date);
@@ -9149,6 +9160,40 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
         if (String(error?.code || "").includes("insufficient-permission")) throw httpError(503, "Serveril puudub õigus sisselogimisvõtit luua: anna teenusekontole keelesepp-5136b@appspot.gserviceaccount.com roll „Service Account Token Creator” (Google Cloud → IAM).");
         throw error;
       }
+      return;
+    }
+    // „Link õpilasele” (functions/sheet-link.js, docs/SHEET_LINK.md): staff make / cancel the shared link of a course
+    // lesson's published sheet and see it with its number of works …
+    if (req.path.startsWith("/sheet-link/staff/")) {
+      const actor = await requireStaffUser(req);
+      const sheetLink = require("./sheet-link");
+      const staff = { uid: actor.decoded.uid, name: actor.profile.displayName || actor.decoded.name || "", isAdmin: isSuperAdmin(actor.decoded) || actor.roles.has("admin") };
+      const base = { db, Timestamp: admin.firestore.Timestamp, FieldValue: admin.firestore.FieldValue, actor: staff };
+      const body = req.body || {};
+      const action = req.path.slice("/sheet-link/staff/".length);
+      if (action === "create") res.json(await sheetLink.createSheetLink({ ...base, lessonId: body.lessonId, phase: body.phase, origin: req.get("Origin") || body.origin || "", originAllowed: (origin) => originAllowed(origin, allowedCorsOrigins()) }));
+      else if (action === "cancel") res.json(await sheetLink.cancelSheetLink({ ...base, lessonId: body.lessonId, phase: body.phase }));
+      else if (action === "status") res.json(await sheetLink.sheetLinkStatus({ db, lessonId: body.lessonId }));
+      else res.status(404).json({ error: "Not found" });
+      return;
+    }
+    // … and whoever has the link (no account): the token opens the sheet, the work secret on the device opens one work.
+    // Bodies are never logged (sendError logs only server errors, not the request).
+    if (req.path.startsWith("/sheet-link/guest/")) {
+      res.set("Cache-Control", "no-store");
+      const sheetLink = require("./sheet-link");
+      const body = req.body || {};
+      const bucket = () => admin.storage().bucket();
+      const recordingPrefix = (workId) => sheetLink.recordingPrefixOf(bucket().name, workId);
+      const work = { db, token: body.token, workId: String(body.workId || ""), secret: String(body.secret || "") };
+      const action = req.path.slice("/sheet-link/guest/".length);
+      if (action === "open") res.json(await sheetLink.openSheetLink(work));
+      else if (action === "start") res.json(await sheetLink.startGuestWork({ db, FieldValue: admin.firestore.FieldValue, token: body.token, name: body.name }));
+      else if (action === "save") res.json(await sheetLink.saveGuestWork({ ...work, answers: body.answers, recordingPrefix }));
+      else if (action === "submit") res.json(await sheetLink.submitGuestWork({ ...work, answers: body.answers, score: body.score, errorLog: body.errorLog, recordingPrefix }));
+      else if (action === "assess") res.json(await sheetLink.assessGuestWork({ ...work, difficulty: body.difficulty, comment: body.comment }));
+      else if (action === "recording") res.json(await sheetLink.uploadGuestRecording({ ...work, bucket: bucket(), blockId: body.blockId, contentType: body.contentType, data: body.data }));
+      else res.status(404).json({ error: "Not found" });
       return;
     }
     // E-mails to students and parents (functions/learner-email-service.js, docs/EMAIL_NOTIFICATIONS.md). The recipient's
@@ -10133,14 +10178,19 @@ async function syncAccountingEntries({ actor }) {
   return { created, total: desired.length, exclusionConflicts: accountingCore.exclusionBookConflicts(sources), bankBooksSince, waiting };
 }
 
-// the supplier cards named as partners on the lines of an entry (accounting-core validateEntry checks they exist)
-async function partnerSuppliers(lines) {
+// the supplier and „other” partner cards named on the lines of an entry (accounting-core validateEntry checks they exist;
+// a customer is kept with its name — Ostjad are derived from the invoices)
+async function partnerCardsOf(lines, type, collection) {
   const ids = [...new Set((Array.isArray(lines) ? lines : [])
-    .map(line => (line?.partner?.type === "supplier" ? String(line.partner.id || "").trim() : ""))
+    .map(line => (line?.partner?.type === type ? String(line.partner.id || "").trim() : ""))
     .filter(id => /^[A-Za-z0-9_-]{1,160}$/.test(id)))].slice(0, 200);
   if (!ids.length) return new Map();
-  const snaps = await db.getAll(...ids.map(id => db.collection("suppliers").doc(id)));
+  const snaps = await db.getAll(...ids.map(id => db.collection(collection).doc(id)));
   return new Map(snaps.filter(snap => snap.exists).map(snap => [snap.id, { id: snap.id, ...snap.data() }]));
+}
+async function partnerCards(lines) {
+  const [suppliers, others] = await Promise.all([partnerCardsOf(lines, "supplier", "suppliers"), partnerCardsOf(lines, "other", "accountingPartners")]);
+  return { suppliers, others };
 }
 
 async function createAccountingEntry({ actor, values, requestId }) {
@@ -10150,7 +10200,7 @@ async function createAccountingEntry({ actor, values, requestId }) {
   try {
     // a new manual entry: a line on a supplier account (2110, 1350) needs its supplier (the accountant 2026-10-24)
     // a supplier account line may stay without a partner: the bookkeeper links partners herself later (owner 2026-10-26)
-    normalized = accountingCore.validateEntry(values, accounts, { suppliers: await partnerSuppliers(values?.lines) });
+    normalized = accountingCore.validateEntry(values, accounts, await partnerCards(values?.lines));
   } catch (error) {
     throw httpError(error.status || 400, error.message);
   }
@@ -10293,7 +10343,7 @@ async function updateAccountingEntry({ actor, entryId, values, reason, requestId
   const nowIso = new Date().toISOString();
   const actorData = actorSnapshot(actor);
   const cleanReason = cleanText(reason, 300);
-  const suppliers = await partnerSuppliers(values?.lines);
+  const cards = await partnerCards(values?.lines);
   return db.runTransaction(async transaction => {
     const [auditSnap, snap, lockedThrough] = await Promise.all([transaction.get(auditRef), transaction.get(ref), readAccountingLock(transaction)]);
     if (auditSnap.exists) return { entry: { id: snap.id, ...snap.data() }, idempotent: true };
@@ -10301,7 +10351,7 @@ async function updateAccountingEntry({ actor, entryId, values, reason, requestId
     const entry = { id: snap.id, ...snap.data() };
     let corrected;
     try {
-      corrected = accountingCore.correctedEntry(entry, values || {}, accounts, { suppliers });
+      corrected = accountingCore.correctedEntry(entry, values || {}, accounts, cards);
     } catch (error) {
       throw httpError(error.status || 400, error.message);
     }
@@ -10670,6 +10720,69 @@ async function importSuppliers({ actor, rows, requestId }) {
   batch.create(auditRef, { entityType: "supplier", action: "supplier.imported", count: ids.length, supplierIds: ids, createdAt: nowIso, createdBy: actorData, requestId: mutationId });
   await batch.commit();
   return { created: ids };
+}
+
+// Partnerid „Muu” (docs/ACCOUNTING.md „Partnerid”): accountingPartners/{id} — Maksu- ja Tolliamet, Töötukassa, osanik,
+// töötaja, pank … A duplicate (the same code, or the same name without a different code) is refused like a supplier.
+async function saveAccountingPartner({ actor, partnerId, values, requestId }) {
+  let record;
+  try {
+    record = accountingPartnersCore.otherPartnerRecord(values || {});
+  } catch (error) {
+    throw httpError(error.status || 400, error.message);
+  }
+  const existingId = String(partnerId || "").trim();
+  if (existingId && !/^[A-Za-z0-9_-]{1,160}$/.test(existingId)) throw httpError(400, "Partneri id on vigane.");
+  const ref = db.collection("accountingPartners").doc(existingId || cleanRequestId(requestId));
+  const nowIso = new Date().toISOString();
+  const actorData = actorSnapshot(actor);
+  const all = await db.collection("accountingPartners").get();
+  const duplicate = purchasesCore.supplierDuplicate(record, all.docs.map(doc => ({ id: doc.id, ...doc.data() })), ref.id);
+  if (duplicate) throw httpError(409, accountingPartnersCore.partnerDuplicateMessage(record, duplicate));
+  return db.runTransaction(async transaction => {
+    const snap = await transaction.get(ref);
+    if (existingId && !snap.exists) throw httpError(404, "Partnerit ei leitud.");
+    if (!existingId && snap.exists) return { partner: { id: snap.id, ...snap.data() }, idempotent: true };
+    const partner = snap.exists ? { ...record, updatedAt: nowIso, updatedBy: actorData } : { ...record, createdAt: nowIso, createdBy: actorData, updatedAt: nowIso };
+    transaction.set(ref, partner, { merge: true });
+    transaction.create(db.collection("financialAudit").doc(), { entityType: "accountingPartner", entityId: ref.id, action: snap.exists ? "accounting.partner.updated" : "accounting.partner.created", before: snap.exists ? snap.data() : null, after: record, createdAt: nowIso, createdBy: actorData });
+    return { partner: { id: ref.id, ...(snap.exists ? snap.data() : {}), ...partner } };
+  });
+}
+
+async function importAccountingPartners({ actor, rows, requestId }) {
+  const mutationId = cleanRequestId(requestId);
+  const auditRef = db.collection("financialAudit").doc(mutationId);
+  const nowIso = new Date().toISOString();
+  const actorData = actorSnapshot(actor);
+  const done = await auditRef.get();
+  if (done.exists) return { created: done.get("partnerIds") || [], idempotent: true };
+  const all = await db.collection("accountingPartners").get();
+  let plan;
+  try {
+    plan = accountingPartnersCore.otherPartnerImportPlan(rows, all.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+  } catch (error) {
+    throw httpError(error.status || 400, error.message);
+  }
+  if (plan.problems.length) {
+    throw httpError(409, `Importi ei tehtud. ${plan.problems.slice(0, 10).map(p => `Rida ${p.row}: ${p.message}`).join(" ")}${plan.problems.length > 10 ? ` Ja veel ${plan.problems.length - 10} rida.` : ""}`);
+  }
+  const batch = db.batch();
+  const ids = plan.records.map((record, index) => {
+    const ref = db.collection("accountingPartners").doc(`${mutationId}_${index + 1}`.slice(0, 160));
+    batch.create(ref, { ...record, createdAt: nowIso, createdBy: actorData, updatedAt: nowIso, importId: mutationId });
+    return ref.id;
+  });
+  batch.create(auditRef, { entityType: "accountingPartner", action: "accounting.partner.imported", count: ids.length, partnerIds: ids, createdAt: nowIso, createdBy: actorData, requestId: mutationId });
+  await batch.commit();
+  return { created: ids };
+}
+
+// Ostjad: derived from the company's invoices on every call (nothing stored); only name, registry code (companies),
+// invoice count and the last invoice date leave the server — no e-mail, address, personal code or student data
+async function accountingCustomers() {
+  const snap = await db.collection("invoices").get();
+  return { customers: accountingPartnersCore.customersFromInvoices(issuerCore.companyOnly(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })))) };
 }
 
 const purchaseEntryRef = (sourceKey) => db.collection("accountingEntries").doc(purchasesCore.entryIdOf(sourceKey));
@@ -11466,6 +11579,20 @@ exports.financeApi = functions.runWith({ memory: "1GB" }).https.onRequest(async 
     if (req.path === "/suppliers/import") {
       const result = await importSuppliers({ actor, rows: req.body?.rows, requestId: req.body?.requestId });
       res.status(result.idempotent ? 200 : 201).json(result);
+      return;
+    }
+    if (req.path === "/accounting/partners") {
+      const result = await saveAccountingPartner({ actor, partnerId: req.body?.partnerId, values: req.body?.partner, requestId: req.body?.requestId });
+      res.status(result.idempotent ? 200 : 201).json(result);
+      return;
+    }
+    if (req.path === "/accounting/partners/import") {
+      const result = await importAccountingPartners({ actor, rows: req.body?.rows, requestId: req.body?.requestId });
+      res.status(result.idempotent ? 200 : 201).json(result);
+      return;
+    }
+    if (req.path === "/accounting/partners/customers") {
+      res.json(await accountingCustomers());
       return;
     }
     if (req.path === "/purchase-invoices") {
@@ -13590,8 +13717,8 @@ exports.languageApi = functions.runWith({ secrets: ["EKILEX_API_KEY"], timeoutSe
   try {
     // the student double-clicks a word on a worksheet (owner, 2026-10-10): forms + translation, saved to their Sõnad
     if (req.path === "/key-forms") {
-      // the three key forms of the words on a student's cards (any signed-in user; EKI answers are cached)
-      await requireFirebaseUser(req);
+      // the three key forms of the words on a student's cards (any active school account; EKI answers are cached)
+      await requireActiveUser(req);
       const { keyFormsRequest, threeKeyForms } = require("./language-core");
       const words = keyFormsRequest(req.body || {});
       const forms = {};
@@ -13607,19 +13734,19 @@ exports.languageApi = functions.runWith({ secrets: ["EKILEX_API_KEY"], timeoutSe
     }
     if (req.path === "/analyze") {
       // „Lause lahti” (owner 2026-10-19): any signed-in user; only the sentence is sent out (EKI etLex morphology and
-      // TartuNLP translation, both public); the whole answer is cached by the sentence
-      await requireFirebaseUser(req);
+      // TartuNLP translation, both public); the whole answer is cached by the sentence. Active school accounts only.
+      await requireActiveUser(req);
       res.json(await analyzeSentence(req.body || {}));
       return;
     }
     if (req.path === "/own-word") {
-      // „Lisa oma sõna”: any signed-in user (the student, a parent, staff), quota per user, nothing saved here
-      const decoded = await requireFirebaseUser(req);
+      // „Lisa oma sõna”: any active school account (the student, a parent, staff), quota per user, nothing saved here
+      const decoded = await requireActiveUser(req);
       res.json(await checkOwnWord({ decoded, body: req.body }));
       return;
     }
     if (req.path === "/student-word") {
-      const decoded = await requireFirebaseUser(req);
+      const decoded = await requireActiveUser(req);
       res.json(await studentWordLookup({ decoded, studentId: req.body?.studentId, word: req.body?.word, tgt: req.body?.tgt }));
       return;
     }

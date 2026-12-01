@@ -5,7 +5,7 @@
 // role play with the price signs (the seller's hidden information changes them), the three customers of 028 the guided
 // ordering (Ma soovin … / Palun mulle üks …), the order and the bill of 029 the error hunt (two errors, the right total).
 // Line drawings the content agent made from hand-written SVG (not generated) in the palette of TEXTBOOK_ART_BIBLE.md §2,
-// one lime accent each; Codex may redraw them from the same briefs. No cast character is drawn or named. The control (030)
+// one blue accent each; Codex may redraw them from the same briefs. No cast character is drawn or named. The control (030)
 // has no picture. The earlier cast scenes (Codex, built-in image generation) are in RETIRED below and their files stay in
 // public/.
 export default [

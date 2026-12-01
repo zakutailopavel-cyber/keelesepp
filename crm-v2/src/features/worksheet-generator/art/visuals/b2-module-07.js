@@ -21,18 +21,21 @@ export default [
   },
   {
     id: "b1b2-032-avasta-1",
-    // 2026-11-25 (v5): the input is one radio show; the picture moved to Harjuta (before the register task) so that no picture stands alone on an Avasta page
-    phase: "practice",
+    // 2026-11-25 (v5): the input is one radio show; the picture moved to Harjuta (before the register task) so that no picture stands alone on an Avasta page.
+    // v6 (2026-12-01): the register task went to the Harjuta engine; the picture stands on the Kasuta sheet before the main
+    // task 032_t_explain (in Avasta it stood alone on a page: the radio does not fit next to it) — the learner shows with it
+    // what works: one book open and read again, the other closed and the cards used to recall
+    phase: "transfer",
     format: "scene",
     cast: ["Sofia", "Liis"],
     scene: "Raamatukogu õppelaual on vasakul mitu korda avatud ja alla joonitud raamat, paremal suletud raamat ning küsimuskaartide komplekt, mille abil noor naine meenutab õpitut ilma vihjeta. Teine naine osutab küsimuskaartidelt edasi selgele tulemuse märgile.",
     accent: "the self-testing question-card set",
     text: [],
-    place: "032_p_register",
+    place: "032_t_explain",
     learningJob: "võrrelda ülelugemist ja enda kontrollimist ning öelda, kumb jätab rohkem meelde",
     alt: "Laual on alla joonitud raamat ja küsimuskaardid; üks inimene kontrollib end kaartidega.",
     caption: "Pilt 1. Raamat lahti või raamat kinni?",
-    prompts: ["Mida teeb noor naine küsimuskaartidega ja miks on raamat kinni?", "Kumb aitab sinu arvates rohkem: üle lugeda või end kaartidega kontrollida? Kontrolli raadiost.", "Kuidas sina õpid sõnu: raamat lahti või kinni?"],
+    prompts: ["Mida teeb noor naine küsimuskaartidega ja miks on raamat kinni?", "Kumb aitab uurija sõnul rohkem: üle lugeda või end kaartidega kontrollida? Miks?", "Kuidas sina õpid sõnu: raamat lahti või kinni?"],
   },
   {
     id: "b1b2-033-avasta-1",

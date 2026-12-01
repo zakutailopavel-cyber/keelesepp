@@ -36,7 +36,9 @@ describe.each(V4.map((m) => [m.MODULE.id, m]))('design v4 task-based: %s', (_, m
   it('format: every lesson from the menu, no two neighbours alike, teaching lessons all different', () => {
     const formats = ids.map((id) => mod.LESSONS[id].format);
     formats.forEach((f, i) => expect(TASK_FORMATS, ids[i]).toContain(f));
-    formats.slice(1).forEach((f, i) => expect(f, `${ids[i]} → ${ids[i + 1]}`).not.toBe(formats[i]));
+    // the course's last module ends with Mock 3 and the Final in a row (docs/B1_ASSESSMENT_SPINE.md §3.4–3.5): two exams
+    const twoMocks = (i) => formats[i] === 'exam' && mod.LESSONS[ids[i]].assessment && mod.LESSONS[ids[i + 1]].assessment;
+    formats.slice(1).forEach((f, i) => { if (!twoMocks(i)) expect(f, `${ids[i]} → ${ids[i + 1]}`).not.toBe(formats[i]); });
     expect(new Set(teaching.map((id) => mod.LESSONS[id].format)).size).toBe(teaching.length);
   });
 

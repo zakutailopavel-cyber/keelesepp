@@ -119,7 +119,14 @@ async function start() {
   if (set === 'overlay') assignment = { ...base, files: overlayFiles(), worksheetData: { blocks: [] } };
   else if (set === 'legacy') assignment = { ...base, worksheetData: legacyWorksheetData() };
   else {
-    const doc = await loadDoc(set);
+    // &tolge=uk|en|none: the sheet in that translation language (docs/TRANSLATION_LANGUAGE.md); the lab adds a few sample
+    // uk / en words of a2-002 to the real dictionary (its uk / en are still empty), so the screenshot shows them
+    const language = params.get('tolge');
+    const loaded = await loadDoc(set);
+    const doc = language ? await (async () => {
+      const [{ withTranslationLanguage, loadTranslationDictionary }, { withLabTranslations }] = await Promise.all([import('../../features/curriculum/translationLanguage.js'), import('./translationSample.js')]);
+      return withTranslationLanguage(loaded, language, { dictionary: withLabTranslations(await loadTranslationDictionary()) });
+    })() : loaded;
     const theme = params.get('theme');
     const density = params.get('density');
     assignment = { ...base, title: doc.meta?.title || base.title, worksheetDoc: { ...doc, meta: { ...doc.meta, ...(theme ? { theme } : {}), ...(density ? { density } : {}) } } };

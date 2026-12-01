@@ -121,8 +121,10 @@ function EndScreen({ session, missed, nextDueAt, onAgain, onClose, onAddMissed, 
  * cards: [{ id, key, dir: 'r' | 'p', front, back, hint, word?, side?, example?, pos?, audio?, meanings? }]
  * onRate(item, rating, nextSide) after every answer (the page saves the student's own words; course words stay in memory).
  * onFinish(stats) once at the end (after the practice event); closeLabel names the end screen's way on („Edasi” in „Täna”).
+ * In the full-screen day session (students/PracticeFlow.jsx): `onProgress({ done, total })` after every card and
+ * `hideProgress` — the session's own top bar shows the progress.
  */
-export default function FlashcardSession({ cards = [], dictionary = {}, language = '', onRate, onAddMissed, onClose, onFinish, closeLabel = '', nextDueAt = '', now = () => new Date(), synth = globalThis.speechSynthesis }) {
+export default function FlashcardSession({ cards = [], dictionary = {}, language = '', onRate, onAddMissed, onClose, onFinish, closeLabel = '', nextDueAt = '', now = () => new Date(), synth = globalThis.speechSynthesis, onProgress, hideProgress = false }) {
   const [session, setSession] = useState(() => startSession(cards, now()));
   const [flipped, setFlipped] = useState(false);
   const [drag, setDrag] = useState(null);
@@ -157,6 +159,8 @@ export default function FlashcardSession({ cards = [], dictionary = {}, language
     onRate?.(item, rating, result.side);
   };
   const flip = () => { if (item) setFlipped((value) => !value); };
+  const finishedCount = session.finished.length;
+  useEffect(() => { onProgress?.({ done: finishedCount, total: session.total }); }, [finishedCount, session.total]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const onKey = (event) => {
@@ -217,7 +221,7 @@ export default function FlashcardSession({ cards = [], dictionary = {}, language
 
   return (
     <div className="fc" aria-label="Kaardid">
-      <div className="fc-top">
+      <div className="fc-top" hidden={hideProgress}>
         <div className="fc-bar" role="progressbar" aria-label="Seansi edenemine" aria-valuemin={0} aria-valuemax={session.total} aria-valuenow={done}><i style={{ width: `${percent}%` }} /></div>
         <span className="fc-count">{done}/{session.total}</span>
       </div>

@@ -1,0 +1,182 @@
+{
+  "schema": "keelesepp.ru-only/1",
+  "about": "Russian-only explanations on the A2 sheets (owner 2026-11-29): shown only when the learner's translation language is ru; hidden for uk, en and none (ilma tõlketa). Key = block id; lines = exact notice lines; columns = table headers. docs/TRANSLATION_LANGUAGE.md",
+  "blocks": {
+    "021_d_notice": {
+      "lessons": [
+        "a2-021"
+      ],
+      "lines": [
+        "Vene keeles „иду купить” — eesti keeles lähen ostma (-ma, mitte -da)."
+      ]
+    },
+    "022_d_notice": {
+      "lessons": [
+        "a2-022"
+      ],
+      "lines": [
+        "Vene keeles „до перекрёстка” — eesti keeles üks sõna: ristmikuni."
+      ]
+    },
+    "023_d_notice": {
+      "lessons": [
+        "a2-023"
+      ],
+      "lines": [
+        "Vene keeles „не забудь” ja „не забудьте” — eesti keeles ära unusta ja ärge unustage."
+      ]
+    },
+    "024_d_notice": {
+      "lessons": [
+        "a2-024"
+      ],
+      "lines": [
+        "Vene keeles „с девяти до шести” — eesti keeles kella üheksast kuueni."
+      ]
+    },
+    "026_d_notice": {
+      "lessons": [
+        "a2-026"
+      ],
+      "lines": [
+        "Vene keeles „я ем хлеб” — eesti keeles ma söön leiba (osastav, mitte „söön leib”)."
+      ]
+    },
+    "027_d_notice": {
+      "lessons": [
+        "a2-027"
+      ],
+      "lines": [
+        "Vene keeles „два литра молока” — eesti keeles kaks liitrit piima (osastav)."
+      ]
+    },
+    "028_d_notice": {
+      "lessons": [
+        "a2-028"
+      ],
+      "lines": [
+        "Vene keeles „мне, пожалуйста, чай” — eesti keeles palun mulle üks tee (nimetav)."
+      ]
+    },
+    "029_d_notice": {
+      "lessons": [
+        "a2-029"
+      ],
+      "lines": [
+        "Vene keeles „без сахара” — eesti keeles ilma suhkruta (lõpus -ta)."
+      ]
+    },
+    "031_d_notice": {
+      "lessons": [
+        "a2-031"
+      ],
+      "lines": [
+        "Vene keeles „ищу шарф” (nagu nimetav) — eesti keeles ma otsin salli (osastav)."
+      ]
+    },
+    "032_d_notice": {
+      "lessons": [
+        "a2-032"
+      ],
+      "lines": [
+        "Vene keeles „за два евро” — eesti keeles kahe euro eest."
+      ]
+    },
+    "033_d_notice": {
+      "lessons": [
+        "a2-033"
+      ],
+      "lines": [
+        "Vene keeles „дешевле, чем” — eesti keeles odavam kui (mitte „odavam mis”)."
+      ]
+    },
+    "034_d_notice": {
+      "lessons": [
+        "a2-034"
+      ],
+      "lines": [
+        "Vene keeles „в течение недели” — eesti keeles nädala jooksul."
+      ]
+    },
+    "036_d_notice": {
+      "lessons": [
+        "a2-036"
+      ],
+      "lines": [
+        "Vene keeles „после двух” — eesti keeles pärast kella kahte (osastav)."
+      ]
+    },
+    "037_d_notice": {
+      "lessons": [
+        "a2-037"
+      ],
+      "lines": [
+        "Vene keeles „должен ждать” ja „можно ждать” (üks vorm) — eesti keeles pean ootama, aga võin oodata."
+      ]
+    },
+    "038_d_notice": {
+      "lessons": [
+        "a2-038"
+      ],
+      "lines": [
+        "Vene keeles „заполните” — eesti keeles täitke (lõpus -ke või -ge)."
+      ]
+    },
+    "039_d_notice": {
+      "lessons": [
+        "a2-039"
+      ],
+      "lines": [
+        "Vene keeles „хочу узнать” ja „пойду узнать” (üks vorm) — eesti keeles tahan teada, aga lähen küsima."
+      ]
+    },
+    "l05_d_rule": {
+      "lessons": [
+        "a2-l05"
+      ],
+      "lines": [
+        "По-русски: эти 12 глаголов — исключения, у них нет **-s-**. Запомни форму «он / она» (ta **tuli**) и добавь **-n** → ma **tulin**. Отрицание для всех лиц: **ei + -nud** (ma ei tulnud, nad ei tulnud)."
+      ]
+    },
+    "kt01_d_r1": {
+      "lessons": [
+        "a2-kt01"
+      ],
+      "lines": [
+        "По-русски: глагол меняется по лицам: ma läksin — я пошёл, nad läksid — они пошли. Отрицание одно для всех лиц: ei läinud — не пошёл / не пошли."
+      ]
+    },
+    "kt01_d_r2": {
+      "lessons": [
+        "a2-kt01"
+      ],
+      "lines": [
+        "По-русски: täisminevik — «у меня есть такой опыт», «уже / ещё не». Kas sa oled … käinud? = Ты когда-нибудь был …?"
+      ]
+    },
+    "kt01_d_r3": {
+      "lessons": [
+        "a2-kt01"
+      ],
+      "lines": [
+        "По-русски: majade vahel — между домами, laste jaoks — для детей, linnade nimed — названия городов."
+      ]
+    },
+    "kt01_d_r4": {
+      "lessons": [
+        "a2-kt01"
+      ],
+      "lines": [
+        "По-русски: «я съездил в Таллинн» = **käisin Tallinnas** (где?), не „käisin Tallinna”. käima = побывать где-то и вернуться."
+      ]
+    },
+    "kt01_d_t5": {
+      "lessons": [
+        "a2-kt01"
+      ],
+      "columns": [
+        "По-русски"
+      ]
+    }
+  }
+}

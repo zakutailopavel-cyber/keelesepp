@@ -51,7 +51,6 @@
   "*|*|V3-skill-L",
   "*|*|V4-type-speaking",
   "a2b1-031|*|V11-input",
-  "a2b1-032|*|V11-output",
   "a2b1-034|*|V11-input"
  ],
  "a2b1-module-08": [
@@ -59,18 +58,14 @@
   "*|*|V4-type-speaking",
   "a2b1-036|*|V11-input",
   "a2b1-037|*|V11-input",
-  "a2b1-038|*|V11-output",
   "a2b1-039|*|V11-output"
  ],
  "a2b1-module-09": [
-  "*|*|V3-skill-G",
   "*|*|V3-skill-L",
   "*|*|V4-type-speaking",
   "*|*|V5-pairs",
-  "a2b1-042|*|V11-input",
-  "a2b1-043|*|V11-input",
-  "a2b1-043|*|V12-washback",
-  "a2b1-044|*|V11-input"
+  "a2b1-041|*|V11-input",
+  "a2b1-043|*|V12-washback"
  ],
  "a2b1-module-10": [
   "*|*|V3-skill-L",
@@ -83,14 +78,12 @@
   "*|*|V4-type-speaking",
   "*|*|V5-pairs",
   "a2b1-052|*|V11-input",
-  "a2b1-052|*|V11-output",
   "a2b1-053|*|V11-input",
   "a2b1-054|*|V11-input"
  ],
  "a2b1-module-12": [
   "*|*|V4-type-speaking",
-  "*|*|V5-pairs",
-  "a2b1-057|*|V11-input"
+  "*|*|V5-pairs"
  ],
  "a2b1-module-13": [
   "*|*|V4-type-speaking"
@@ -107,16 +100,5 @@
  "a2b1-module-16": [
   "*|*|V3-min-S04"
  ],
- "course": [
-  "*|*|V6-corner-R3",
-  "*|*|V6-exam-L1",
-  "*|*|V6-exam-L2",
-  "*|*|V6-exam-R3",
-  "*|*|V6-exam-R4",
-  "*|*|V6-exam-S1b",
-  "*|*|V6-gap-L1",
-  "*|*|V6-gap-L2",
-  "*|*|V6-total-R3",
-  "*|*|V6-total-S1b"
- ]
+ "course": []
 }

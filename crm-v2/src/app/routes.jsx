@@ -30,6 +30,7 @@ const CalendarPage = lazyComponent(() => import('../features/calendar/CalendarPa
 const UnmarkedLessonsPage = lazyComponent(() => import('../features/calendar/UnmarkedLessonsPage.jsx'));
 const FinanceWorkspacePage = lazyComponent(() => import('../features/finance/FinanceWorkspacePage.jsx'));
 const FinanceMonthPage = lazyComponent(() => import('../features/finance/FinanceMonthPage.jsx'));
+const MonthReconciliationPage = lazyComponent(() => import('../features/finance/MonthReconciliationPage.jsx'));
 const FinanceSettingsPage = lazyComponent(() => import('../features/finance/FinanceSettingsPage.jsx'));
 const AccountingPage = lazyComponent(() => import('../features/accounting/AccountingPage.jsx'));
 const PurchasesPage = lazyComponent(() => import('../features/purchases/PurchasesPage.jsx'));
@@ -40,6 +41,7 @@ const TaxFormPage = lazyComponent(() => import('../features/tax/TaxFormPage.jsx'
 const ExpensesPage = lazyComponent(() => import('../features/expenses/ExpensesPage.jsx'));
 const GroupsPage = lazyComponent(() => import('../features/groups/GroupsPage.jsx'));
 const LibraryPage = lazyComponent(() => import('../features/library/LibraryPage.jsx'));
+const GuestSheetPage = lazyComponent(() => import('../features/sheet-link/GuestSheetPage.jsx'));
 const AvailabilityPollPage = lazyComponent(() => import('../features/availability-poll/AvailabilityPollPage.jsx'));
 const RaamatukoguPage = lazyComponent(() => import('../features/library/raamatukogu/RaamatukoguPage.jsx'));
 const AiConnectPage = lazyComponent(() => import('../features/settings/AiConnectPage.jsx'));
@@ -103,6 +105,8 @@ export default function AppRoutes() {
       <Route path="/tund/:token" element={staffPage(<GuestLessonPage />)} />
       {/* LHV LinkPay: public pay link from the invoice PDF / e-mail and the bank's return page */}
       <Route path="/maksa/:invoiceId" element={staffPage(<PayInvoicePage />)} />
+      {/* „Link õpilasele”: a lesson's sheet for whoever has the link — a name, no login (functions/sheet-link.js) */}
+      <Route path="/l/:token" element={publicPage(<GuestSheetPage />)} />
       {/* „Sobivad ajad”: a public page the school sends to a learner to mark every hour that really suits a lesson */}
       <Route path="/ajad" element={publicPage(<AvailabilityPollPage />)} />
       {/* parents' INF 3 form (docs/INF3.md): no login, a one-time link from the school */}
@@ -208,6 +212,7 @@ export default function AppRoutes() {
             <Route path="finance/raamatupidamine" element={staffPage(<AccountingPage />)} />
             <Route path="finance/ostuarved" element={staffPage(<PurchasesPage />)} />
             <Route path="finance/inf3" element={staffPage(<Inf3Page />)} />
+            <Route path="kuu-vordlus" element={staffPage(<MonthReconciliationPage />)} />
           </Route>
         </Route>
       </Route>

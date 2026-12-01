@@ -56,5 +56,5 @@ export function demoTasks(today, { repeats = false } = {}) {
     id: `a2-07-practice-${daysAgo}`, studentId, studentName: 'Test Õpilane', lessonId: 'a2-07', lessonTitle: 'Tee küsimine ja juhatamine', title: 'Tee küsimine ja juhatamine · Harjuta', phase: 'practice', subject: 'Eesti keel',
     source: 'learning_library', status: 'new', completedAt: '', answers: {}, assignedAt: stamp(shift(today, -daysAgo)), dueDate: '', worksheetDoc: doc('Tee küsimine ja juhatamine · Harjuta', 'Ma oskan teed küsida ja juhatada.'),
   }));
-  return { student: { id: studentId, name: 'Test Õpilane', subject: 'Eesti keel', level: 'A2', targetLevel: 'B1' }, sheets, homework, submissions, words };
+  return { student: { id: studentId, name: 'Test Õpilane', subject: 'Eesti keel', level: 'A2', targetLevel: 'B1', recordingConsent: true }, sheets, homework, submissions, words };
 }

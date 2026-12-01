@@ -11,7 +11,7 @@ const variants = (v) => String(v || '').split('|').map((x) => x.trim()).filter(B
 
 // the key item (prompt, why) that belongs to a scoring key: a math part p<i> is item i; otherwise the n-th scoring key
 // is the n-th item when the task has as many items as scoring keys
-function itemFor(block, key, items) {
+export function itemFor(block, key, items) {
   const part = /^p(\d+)$/.exec(String(key));
   if (part && typeof BLOCKS[block.type]?.keyItems === 'function') return items[Number(part[1])] || null;
   const keys = (BLOCKS[block.type].score?.(block.data || {}, () => '', block) || []).map((it) => String(it.key));
