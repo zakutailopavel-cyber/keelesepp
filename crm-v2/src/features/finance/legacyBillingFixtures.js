@@ -9,7 +9,7 @@ export const students = [
   { id: 's2', name: 'Jaan', active: true },
   { id: 's4', name: 'Pakett', active: true, subject: 'Inglise keel' },
   { id: 's5', name: 'Toimunud', active: true, payerEmail: 'toim@example.com' },
-  { id: 'st', name: 'Stefania', active: true, subject: 'Eesti keel', parentEmail: 'ema@example.com', enrollments: [
+  { id: 'st', name: 'Marta', active: true, subject: 'Eesti keel', parentEmail: 'ema@example.com', enrollments: [
     { subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1' }, { subject: 'Matemaatika', teacher: 'Yelyzaveta', teacherUid: 'y1' }] },
 ];
 

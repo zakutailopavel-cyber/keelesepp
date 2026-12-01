@@ -58,8 +58,8 @@ test("price: the other card's price becomes its subject's price; the same subjec
 
 test("conflicts list names, parents, prices, teachers, levels, documents, pets and accounts", () => {
   const list = core.mergeConflicts({
-    keep: { name: "Milan", subject: "Eesti keel", teacher: "Pavel", level: "A2", linkedUserId: "u1" },
-    source: { name: "Milan G", enrollments: [{ subject: "Eesti keel", teacher: "Elena" }, { subject: "Inglise keel", teacher: "Anna" }], linkedUserId: "u2" },
+    keep: { name: "Marek", subject: "Eesti keel", teacher: "Pavel", level: "A2", linkedUserId: "u1" },
+    source: { name: "Marek G", enrollments: [{ subject: "Eesti keel", teacher: "Elena" }, { subject: "Inglise keel", teacher: "Anna" }], linkedUserId: "u2" },
     parents: { differ: true },
     plan: { action: "conflict", subject: "Eesti keel", keepCents: 2000, sourceCents: 2500 },
     singletons: [{ collection: "studentAvailability", action: "keep" }, { collection: "studentRevenuePlans", action: "keep" }, { collection: "whiteboards", action: "copy" }],
@@ -73,7 +73,7 @@ test("conflicts list names, parents, prices, teachers, levels, documents, pets a
 
 test("input: two different cards required", () => {
   assert.throws(() => core.normalizedInput({ keepId: "a", sourceId: "a" }), /Two different/);
-  assert.deepEqual(core.normalizedInput({ keepId: " a ", sourceId: "b", keepName: " Milan " }), { keepId: "a", sourceId: "b", keepName: "Milan" });
+  assert.deepEqual(core.normalizedInput({ keepId: " a ", sourceId: "b", keepName: " Marek " }), { keepId: "a", sourceId: "b", keepName: "Marek" });
 });
 
 test("archived cards: the merged card is active when either card was, unless chosen; the choice is shown", () => {
@@ -107,15 +107,15 @@ test("the tracks of an archived other card come over as ended; its teacher gets 
   assert.equal(core.sourceForTracks(source, false), source);
 });
 
-// incident 2026-11-09: two different girls named Stefania were merged
-test("different-person signals: the two Stefanias give signals for grade and subject + teacher", () => {
-  const math = { name: "Stefania", grade: "10", subject: "Matemaatika", teacher: "Yelyzaveta Lukiianchuk", teacherUid: "y1", level: "10. klass" };
-  const estonian = { name: "Stefania", grade: "12. klass", subject: "Eesti keel", teacher: "Pavel", teacherUid: "p1", level: "C1", parentName: "Jelena Shabanova", parentEmail: "jelena@example.com", linkedParentId: "par-j" };
+// incident 2026-11-09: two different girls named Marta were merged
+test("different-person signals: the two Martas give signals for grade and subject + teacher", () => {
+  const math = { name: "Marta", grade: "10", subject: "Matemaatika", teacher: "Teacher Y", teacherUid: "y1", level: "10. klass" };
+  const estonian = { name: "Marta", grade: "12. klass", subject: "Eesti keel", teacher: "Pavel", teacherUid: "p1", level: "C1", parentName: "Jelina Shokolova", parentEmail: "jelena@example.com", linkedParentId: "par-j" };
   const signals = core.differentPersonSignals(math, estonian);
   assert.deepEqual(signals.map((s) => s.code), ["grade", "subject_teacher"], "no parent on one card is no parent signal; no surname to compare");
   const labels = signals.map((s) => s.label).join(" | ");
   assert.match(labels, /10\. klass ja 12\. klass/);
-  assert.match(labels, /Matemaatika \(Yelyzaveta Lukiianchuk\) ja Eesti keel \(Pavel\)/);
+  assert.match(labels, /Matemaatika \(Teacher Y\) ja Eesti keel \(Pavel\)/);
 });
 
 test("different-person signals: surname, parents, birth year; the same child gives none", () => {
@@ -123,7 +123,7 @@ test("different-person signals: surname, parents, birth year; the same child giv
   assert.deepEqual(sig({ name: "Mari Maasikas" }, { name: "Mari Tamm" }), ["surname"]);
   assert.deepEqual(sig({ name: "Mari Maasikas" }, { name: "Mari" }), [], "one card has only a first name");
   assert.deepEqual(sig({ name: "Mari Maasikas (B1)" }, { name: "mari maasikas" }), []);
-  assert.deepEqual(sig({ name: "Vlad Povzhik" }, { name: "Влад Повжик" }), [], "different alphabets are not compared");
+  assert.deepEqual(sig({ name: "Vlad Zhukov" }, { name: "Влад Жуков" }), [], "different alphabets are not compared");
   assert.deepEqual(sig({ name: "Ann Kask", nameAliases: ["Ann Tamm"] }, { name: "Ann Tamm" }), [], "an old name counts");
   assert.deepEqual(sig({ name: "A", linkedParentId: "p1" }, { name: "A", parentUid: "p2" }), ["parent"]);
   assert.deepEqual(sig({ name: "A", parentEmail: "ema@x.ee" }, { name: "A", parentEmail: "EMA@x.ee" }), []);
@@ -157,8 +157,8 @@ test("undo records restore only what still holds the merge's value", () => {
   assert.equal(core.revertFields({ studentId: "third" }, entry).status, "conflict", "moved elsewhere since: left alone");
   assert.equal(core.revertFields(null, entry).status, "missing");
   // a field changed after the merge stays and is reported
-  const named = core.undoEntry("lessons/l2", { studentId: "src", studentName: "Stefania M" }, { studentId: "keep", studentName: "Stefania" }, "studentId");
-  const partly = core.revertFields({ studentId: "keep", studentName: "Stefania Uus" }, named);
+  const named = core.undoEntry("lessons/l2", { studentId: "src", studentName: "Marta M" }, { studentId: "keep", studentName: "Marta" }, "studentId");
+  const partly = core.revertFields({ studentId: "keep", studentName: "Marta Uus" }, named);
   assert.deepEqual(partly.set, { studentId: "src" });
   assert.deepEqual(partly.skipped, ["studentName"]);
   // id lists: the kept id leaves only when the record did not have it before

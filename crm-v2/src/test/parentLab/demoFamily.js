@@ -1,5 +1,5 @@
 // FAKE demo family for the parent lab page (screenshots) and tests — invented names and numbers, no real data.
-// Aleksandr (Eesti keel A1 → B1): months of lessons, homework, goals and a „Keeleoskus” curve B1 43 % → 62 % with a
+// Artur (Eesti keel A1 → B1): months of lessons, homework, goals and a „Keeleoskus” curve B1 43 % → 62 % with a
 // mock exam. Sofia (A2): started this month, one measured point. `empty`: a child with nothing yet. Dates are built from `today` so the pictures always show the last months.
 import { B1_LESSON_GOALS } from '../../features/worksheet-generator/admin/course/b1/lessonGoals.js';
 
@@ -21,8 +21,8 @@ export function demoFamily(today, family = 'two') {
   const students = family === 'empty'
     ? [{ id: 'demo-lena', name: 'Lena Kask', level: 'A2', subject: 'Eesti keel', teacher: 'Kadri Õpetaja', linkedParentId: 'demo-parent', recordingConsent: true, recordingConsentAt: '2026-10-01', enrollments: [{ id: 'e-lena', subject: 'Eesti keel', level: 'A2', targetLevel: 'B1', teacher: 'Kadri Õpetaja' }] }]
     : [
-      { id: 'demo-aleksandr', name: 'Aleksandr Smirnov', level: 'A1', targetLevel: 'B1', subject: 'Eesti keel', teacher: 'Kadri Õpetaja', linkedParentId: 'demo-parent', recordingConsent: true, recordingConsentAt: '2026-07-01', enrollments: [{ id: 'e-al', subject: 'Eesti keel', level: 'A1', targetLevel: 'B1', teacher: 'Kadri Õpetaja' }] },
-      ...(family === 'two' ? [{ id: 'demo-sofia', name: 'Sofia Smirnova', level: 'A2', subject: 'Eesti keel', teacher: 'Jaan Õpetaja', linkedParentId: 'demo-parent', recordingConsent: true, recordingConsentAt: '2026-11-01', enrollments: [{ id: 'e-sofia', subject: 'Eesti keel', level: 'A2', targetLevel: 'B1', teacher: 'Jaan Õpetaja' }] }] : []),
+      { id: 'demo-aleksandr', name: 'Artur Petrov', level: 'A1', targetLevel: 'B1', subject: 'Eesti keel', teacher: 'Kadri Õpetaja', linkedParentId: 'demo-parent', recordingConsent: true, recordingConsentAt: '2026-07-01', enrollments: [{ id: 'e-al', subject: 'Eesti keel', level: 'A1', targetLevel: 'B1', teacher: 'Kadri Õpetaja' }] },
+      ...(family === 'two' ? [{ id: 'demo-sofia', name: 'Sofia Petrova', level: 'A2', subject: 'Eesti keel', teacher: 'Jaan Õpetaja', linkedParentId: 'demo-parent', recordingConsent: true, recordingConsentAt: '2026-11-01', enrollments: [{ id: 'e-sofia', subject: 'Eesti keel', level: 'A2', targetLevel: 'B1', teacher: 'Jaan Õpetaja' }] }] : []),
     ];
   const lessons = [];
   const homework = [];
@@ -36,7 +36,7 @@ export function demoFamily(today, family = 'two') {
     return { students, lessons, homework, assignments, words, schedule, invoices, progressPoints: [], submissions: [] };
   }
 
-  // Aleksandr: lessons per month (5 months back → this month), with a few missed ones
+  // Artur: lessons per month (5 months back → this month), with a few missed ones
   const perMonth = [[4, 1], [6, 0], [7, 1], [8, 0], [2, 0]];
   let topic = 0;
   perMonth.forEach(([held, missed], index) => {
@@ -45,10 +45,10 @@ export function demoFamily(today, family = 'two') {
       const date = back === 0 ? shift(today, -(n * 2 + 1)) : at(today, back, 3 + n * 3);
       const [title, module] = MIA_TOPICS[Math.min(MIA_TOPICS.length - 1, Math.floor(topic))];
       topic += 0.45;
-      lessons.push({ id: `l-al-${index}-${n}`, studentId: 'demo-aleksandr', studentName: 'Aleksandr Smirnov', date, time: '16:00', teacher: 'Kadri Õpetaja', status: n < held ? 'Toimunud' : 'Puudus_p', topic: n < held ? title : '', topicLevel: 'A2', topicModule: module });
+      lessons.push({ id: `l-al-${index}-${n}`, studentId: 'demo-aleksandr', studentName: 'Artur Petrov', date, time: '16:00', teacher: 'Kadri Õpetaja', status: n < held ? 'Toimunud' : 'Puudus_p', topic: n < held ? title : '', topicLevel: 'A2', topicModule: module });
     }
   });
-  // Aleksandr: homework with deadlines, mostly on time, better over the months
+  // Artur: homework with deadlines, mostly on time, better over the months
   const onTime = [[3, 2], [4, 3], [5, 4], [6, 6], [2, 2]];
   onTime.forEach(([count, good], index) => {
     const back = 4 - index;
@@ -60,13 +60,13 @@ export function demoFamily(today, family = 'two') {
   });
   homework.push({ id: 'h-al-open-1', studentId: 'demo-aleksandr', task: 'Loe töökuulutust ja vasta küsimustele', due: shift(today, 2), status: 'Ootel' });
   homework.push({ id: 'h-al-open-2', studentId: 'demo-aleksandr', task: 'Kirjuta 5 lauset oma tööpäevast', due: shift(today, 5), status: 'Ootel' });
-  // Aleksandr: words — 35, 70, 120, 180, 205 at the months' ends
+  // Artur: words — 35, 70, 120, 180, 205 at the months' ends
   [35, 35, 50, 60, 25].forEach((count, index) => {
     const back = 4 - index;
     for (let n = 0; n < count; n += 1) words.push({ id: `w-al-${index}-${n}`, studentId: 'demo-aleksandr', word: `sõna ${index}-${n}`, translation: 'слово', box: n % 3 === 0 ? 3 : 1, createdAt: stamp(back === 0 ? shift(today, -(n % 3)) : at(today, back, 1 + (n % 27))) });
   });
   words.push({ id: 'w-al-sentence', studentId: 'demo-aleksandr', word: 'Ma lähen tööle.', translation: 'Sinu lause: Ma lähen tööl.', box: 1, createdAt: stamp(shift(today, -3)) });
-  // Aleksandr: the B1 course (a2b1) sheets he handed in from 11 July: each lesson's Avasta + Harjuta, auto-checked per
+  // Artur: the B1 course (a2b1) sheets he handed in from 11 July: each lesson's Avasta + Harjuta, auto-checked per
   // goal (teacher-graded g_use left out). Enough goals reach „Oskan” (≥ 70 % in ≥ 2 sheets) for the level curve to go
   // from the start 43 % (11.07) to 62 % (3.11): 43 + 57 × mastered / all goals.
   const courseIds = Object.keys(B1_LESSON_GOALS);
@@ -100,19 +100,19 @@ export function demoFamily(today, family = 'two') {
   }
 
   // Sofia: started this month — one lesson, a few words, one homework
-  lessons.push({ id: 'l-sofia-1', studentId: 'demo-sofia', studentName: 'Sofia Smirnova', date: shift(today, -2), time: '17:00', teacher: 'Jaan Õpetaja', status: 'Toimunud', topic: 'Tutvustan ennast', topicLevel: 'A2', topicModule: 'Mina ja minu pere' });
+  lessons.push({ id: 'l-sofia-1', studentId: 'demo-sofia', studentName: 'Sofia Petrova', date: shift(today, -2), time: '17:00', teacher: 'Jaan Õpetaja', status: 'Toimunud', topic: 'Tutvustan ennast', topicLevel: 'A2', topicModule: 'Mina ja minu pere' });
   for (let n = 0; n < 14; n += 1) words.push({ id: `w-sofia-${n}`, studentId: 'demo-sofia', word: `sõna ${n}`, translation: 'слово', box: 0, createdAt: stamp(shift(today, -2)) });
   homework.push({ id: 'h-sofia-1', studentId: 'demo-sofia', task: 'Kirjuta 5 lauset endast', due: shift(today, 3), status: 'Ootel' });
 
   // next lessons
-  [1, 3, 8, 10].forEach((days, n) => schedule.push({ id: `sch-al-${n}`, studentId: 'demo-aleksandr', studentName: 'Aleksandr Smirnov', teacher: 'Kadri Õpetaja', date: shift(today, days), time: '16:00', duration: 60, status: 'Planeeritud' }));
-  schedule.push({ id: 'sch-sofia', studentId: 'demo-sofia', studentName: 'Sofia Smirnova', teacher: 'Jaan Õpetaja', date: shift(today, 2), time: '17:00', duration: 45, status: 'Planeeritud' });
+  [1, 3, 8, 10].forEach((days, n) => schedule.push({ id: `sch-al-${n}`, studentId: 'demo-aleksandr', studentName: 'Artur Petrov', teacher: 'Kadri Õpetaja', date: shift(today, days), time: '16:00', duration: 60, status: 'Planeeritud' }));
+  schedule.push({ id: 'sch-sofia', studentId: 'demo-sofia', studentName: 'Sofia Petrova', teacher: 'Jaan Õpetaja', date: shift(today, 2), time: '17:00', duration: 45, status: 'Planeeritud' });
   // one unpaid invoice (a family invoice, money only — never lessons left)
-  invoices.push({ id: 'inv-1', num: 'KS-2026-311', studentId: 'demo-aleksandr', studentName: 'Aleksandr Smirnov', amountCents: 20000, paidAmountCents: 0, status: 'Ootel', date: at(today, 0, 1), due: shift(today, 10), desc: 'November' });
+  invoices.push({ id: 'inv-1', num: 'KS-2026-311', studentId: 'demo-aleksandr', studentName: 'Artur Petrov', amountCents: 20000, paidAmountCents: 0, status: 'Ootel', date: at(today, 0, 1), due: shift(today, 10), desc: 'November' });
   // and one past its due date (the red line of „Arve ootab tasumist”)
-  if (family === 'two') invoices.push({ id: 'inv-2', num: 'KS-2026-298', studentId: 'demo-sofia', studentName: 'Sofia Smirnova', amountCents: 24000, paidAmountCents: 0, status: 'Ootel', date: at(today, 1, 20), due: shift(today, -3), desc: 'Oktoober' });
-  invoices.push({ id: 'inv-0', num: 'KS-2026-270', studentId: 'demo-aleksandr', studentName: 'Aleksandr Smirnov', amountCents: 20000, paidAmountCents: 20000, status: 'Makstud', date: at(today, 1, 1), desc: 'Oktoober' });
-  // „Keeleoskus” points (progressPoints): Aleksandr's start 43 % on 11.07 („Algus”, teacher) and a mock exam 64 % on
+  if (family === 'two') invoices.push({ id: 'inv-2', num: 'KS-2026-298', studentId: 'demo-sofia', studentName: 'Sofia Petrova', amountCents: 24000, paidAmountCents: 0, status: 'Ootel', date: at(today, 1, 20), due: shift(today, -3), desc: 'Oktoober' });
+  invoices.push({ id: 'inv-0', num: 'KS-2026-270', studentId: 'demo-aleksandr', studentName: 'Artur Petrov', amountCents: 20000, paidAmountCents: 20000, status: 'Makstud', date: at(today, 1, 1), desc: 'Oktoober' });
+  // „Keeleoskus” points (progressPoints): Artur's start 43 % on 11.07 („Algus”, teacher) and a mock exam 64 % on
   // 23.10 (a marker only); Sofia's start 35 % today. The rest of the curve is computed from the sheets above.
   const point = (studentId, date, level, percent, kind, label) => ({ id: `pp-${studentId}-${date}-${kind}`, studentId, date, level, percent, kind, label, createdBy: 'demo-teacher', createdByName: 'Kadri Õpetaja', createdAt: `${date}T10:00:00.000Z` });
   const progressPoints = [

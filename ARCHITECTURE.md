@@ -610,7 +610,7 @@ enne liitmist” — its purge would anonymise the merged history. The dialog's 
 earlier name (`nameAliases`), e-mail, phone or parent (`duplicateCandidates.js matchesMergeSearch`); „Võimalikud
 topeltkaardid” also proposes two archived cards (after the pairs with an active card).
 
-Guard and undo (2026-11-09, after two different girls named Stefania were merged). The preview returns
+Guard and undo (2026-11-09, after two different girls named Marta were merged). The preview returns
 `differentPerson: [{ code, label }]` (`student-card-merge-core.js differentPersonSignals`): `surname` (both cards
 have one, same alphabet, no shared surname incl. `nameAliases`), `grade` (`grade` field / „N. klass” track levels with
 nothing in common), `parent` (parent uids, e-mails or names both present and disjoint), `subject_teacher` (both cards

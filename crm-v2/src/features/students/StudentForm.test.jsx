@@ -72,17 +72,17 @@ describe('student form business options', () => {
   });
 
   it('warns before a second card for a child who already has one (Oleksiy 2026-10-24)', () => {
-    const existing = [{ id: 'm1', name: 'Milan Grozovski', active: true, subject: 'Eesti keel', teacher: 'Pavel Zakutailo' }];
+    const existing = [{ id: 'm1', name: 'Marek Kask', active: true, subject: 'Eesti keel', teacher: 'Pavel Zakutailo' }];
     render(<MemoryRouter><StudentForm {...baseProps} canAssignTeacher existingStudents={existing} /></MemoryRouter>);
     expect(screen.queryByText(/Sama nimega õpilane on juba olemas/)).toBeNull();
-    fireEvent.change(screen.getByLabelText('Õpilase nimi *'), { target: { value: 'Milan' } });
+    fireEvent.change(screen.getByLabelText('Õpilase nimi *'), { target: { value: 'Marek' } });
     expect(screen.getByText(/Sama nimega õpilane on juba olemas/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Milan Grozovski' })).toHaveAttribute('href', '/students/m1?enrollments=1');
+    expect(screen.getByRole('link', { name: 'Marek Kask' })).toHaveAttribute('href', '/students/m1?enrollments=1');
   });
 
   it('on a card with two subjects it says the form edits the main subject only', () => {
-    const student = { id: 's1', name: 'Milan', subject: 'Eesti keel', teacher: 'Pavel Zakutailo', enrollments: [{ subject: 'Eesti keel', teacher: 'Pavel Zakutailo' }, { subject: 'Inglise keel', teacher: 'Anhelina Korotka' }] };
-    render(<MemoryRouter><StudentForm {...baseProps} canAssignTeacher student={student} existingStudents={[{ id: 'x', name: 'Milan', active: true }]} /></MemoryRouter>);
+    const student = { id: 's1', name: 'Marek', subject: 'Eesti keel', teacher: 'Pavel Zakutailo', enrollments: [{ subject: 'Eesti keel', teacher: 'Pavel Zakutailo' }, { subject: 'Inglise keel', teacher: 'Anhelina Korotka' }] };
+    render(<MemoryRouter><StudentForm {...baseProps} canAssignTeacher student={student} existingStudents={[{ id: 'x', name: 'Marek', active: true }]} /></MemoryRouter>);
     expect(screen.getByText(/Teised ained: Inglise keel – Anhelina Korotka/)).toBeInTheDocument();
     expect(screen.queryByText(/Sama nimega õpilane/)).toBeNull();
   });

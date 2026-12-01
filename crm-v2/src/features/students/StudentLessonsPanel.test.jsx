@@ -29,13 +29,13 @@ it('a weekly series that started weeks ago still shows its next lessons (owner 2
 it('a renamed card still lists its next lessons, which carry the old name', () => {
   const now = localDate();
   const schedule = [{ id: 'one', studentId: 's', studentName: 'Agata', recurring: false, date: shiftDate(now, 2), time: '16:00', status: 'Planeeritud', teacher: 'Mari' }];
-  render(<MemoryRouter><StudentLessonsPanel student={{ id: 's', name: 'Agata Kuzina' }} lessons={[]} schedule={schedule} /></MemoryRouter>);
+  render(<MemoryRouter><StudentLessonsPanel student={{ id: 's', name: 'Aita Kuusk' }} lessons={[]} schedule={schedule} /></MemoryRouter>);
   expect(screen.getByText(`${displayDate(shiftDate(now, 2))} · 16:00`)).toBeInTheDocument();
 });
 
 it('a card with two subjects says the subject of each next lesson', () => {
   const now = localDate();
-  const student = { id: 's', name: 'Milan', subject: 'Eesti keel', teacher: 'Pavel', enrollments: [{ subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p' }, { subject: 'Inglise keel', teacher: 'Anna', teacherUid: 'a' }] };
+  const student = { id: 's', name: 'Marek', subject: 'Eesti keel', teacher: 'Pavel', enrollments: [{ subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p' }, { subject: 'Inglise keel', teacher: 'Anna', teacherUid: 'a' }] };
   const schedule = [
     { id: 'et', studentId: 's', date: shiftDate(now, 1), time: '15:00', teacher: 'Pavel', teacherUid: 'p' },
     { id: 'en', studentId: 's', date: shiftDate(now, 2), time: '17:00', teacher: 'Anna', teacherUid: 'a', subject: 'Inglise keel' },

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import StudentAccountCard from './StudentAccountCard.jsx';
 
-const childCard = { id: 'misha', name: 'Mihhail Smirnov', parentEmail: 'mum@example.ee', email: 'mum@example.ee', linkedParentIds: ['mum'] };
+const childCard = { id: 'misha', name: 'Mihkel Petrov', parentEmail: 'mum@example.ee', email: 'mum@example.ee', linkedParentIds: ['mum'] };
 
 describe('student account card', () => {
   it('invites a student who logs in with the parent account: the parent e-mail is not suggested', async () => {

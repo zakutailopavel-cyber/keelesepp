@@ -119,7 +119,7 @@ test("write access is enabled only for Google Calendar write scopes", () => {
 });
 
 test("calendar student names support one-word, accented and Cyrillic titles", () => {
-  assert.equal(normalizeCalendarName("  Jekaterina ŠMIRNOVA! "), "jekaterina smirnova");
+  assert.equal(normalizeCalendarName("  Katrin PETROVA! "), "katrin petrova");
   assert.equal(normalizeCalendarName("Людмила"), "людмила");
   assert.equal(extractCalendarStudentName("Ljudmila"), "Ljudmila");
   assert.equal(extractCalendarStudentName("Урок — Людмила Иванова"), "Людмила Иванова");

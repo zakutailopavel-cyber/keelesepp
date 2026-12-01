@@ -185,7 +185,7 @@ export function accountKey(value) {
   return String(value || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 34);
 }
 
-// "SMIRNOVA JEKATERINA" = "Jekaterina Smirnova": the name's words, sorted
+// "PETROVA KATRIN" = "Katrin Petrova": the name's words, sorted
 export function nameKeyOf(value) {
   return String(value || "").toLocaleLowerCase("et").split(/[^a-z0-9äöõüšžа-яё]+/i).filter((word) => word.length >= 2).sort().join(" ");
 }
@@ -196,7 +196,7 @@ function matchKey(value) {
     .replace(/[^a-z0-9äöõüšž]/g, "");
 }
 
-// „SMIRNOVA JEKATERINA” and „Jekaterina Smirnova”: the same words in another order
+// „PETROVA KATRIN” and „Katrin Petrova”: the same words in another order
 function sameWords(left, rightKey) {
   const words = String(left || "").toLocaleLowerCase("et").split(/[^a-z0-9äöõüšž]+/).filter((word) => word.length >= 3);
   return words.length >= 2 && words.every((word) => rightKey.includes(word));

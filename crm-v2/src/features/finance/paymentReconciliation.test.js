@@ -30,7 +30,7 @@ describe('payment reconciliation', () => {
       pay('h', 'void', 10000, '2026-09-07', '2026-09-07T10:00:00Z'),
       pay('x', 'gone', 2000, '2026-09-08', '2026-09-08T10:00:00Z', { invoiceNum: 'KS-2026-099' }),
     ];
-    const transactions = [{ id: 't1', payerName: 'LESNIKOVA JEKATERINA', paidAt: '2026-05-07', unappliedAmountCents: 18500 }, { id: 't2', unappliedAmountCents: 0 }];
+    const transactions = [{ id: 't1', payerName: 'LEPIKOVA JELENA', paidAt: '2026-05-07', unappliedAmountCents: 18500 }, { id: 't2', unappliedAmountCents: 0 }];
     const { issues, count, invoicedCents, recordedCents } = reconcilePayments({ invoices, payments, transactions });
     expect(issues.duplicate.map((item) => [item.label, item.duplicates.map((p) => p.id)])).toEqual([['KS-2026-066', ['b']]]);
     expect(issues.overpaid.map((item) => [item.label, item.overCents])).toEqual([['KS-2026-070', 2000]]);

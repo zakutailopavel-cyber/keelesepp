@@ -301,14 +301,14 @@ describe('FinanceMonthPage', () => {
   it('cancels an e-mailed unpaid invoice (wrong address) only after the administrator confirms it was sent', async () => {
     const value = props();
     value.invoiceRepository.list.mockResolvedValue([
-      { id: 'i2', planMonth: '2031-10', billingMode: 'manual_charge_v1', status: 'Ootel', studentName: 'Mykyta', num: 'KS-94', amountCents: 7500, due: '2031-10-20', emailStatus: 'sent', emailSentAt: '2031-10-14T18:18:00Z', emailRecipient: 'raninyana9@gmail.com' },
+      { id: 'i2', planMonth: '2031-10', billingMode: 'manual_charge_v1', status: 'Ootel', studentName: 'Mikk', num: 'KS-94', amountCents: 7500, due: '2031-10-20', emailStatus: 'sent', emailSentAt: '2031-10-14T18:18:00Z', emailRecipient: 'nora.petrova@example.com' },
     ]);
     renderPage(value);
     fireEvent.click(await screen.findByRole('button', { name: 'Tühista arve KS-94' }));
     const dialog = screen.getByRole('dialog');
     fireEvent.change(within(dialog).getByLabelText('Tühistamise põhjus'), { target: { value: 'Vale e-post, arve ei jõudnud kohale' } });
     expect(within(dialog).getByRole('button', { name: 'Tühista arve' })).toBeDisabled();
-    fireEvent.click(within(dialog).getByRole('checkbox', { name: /aadressile raninyana9@gmail.com/ }));
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: /aadressile nora.petrova@example.com/ }));
     await act(async () => { fireEvent.click(within(dialog).getByRole('button', { name: 'Tühista arve' })); });
     expect(value.manualInvoiceRepository.cancel).toHaveBeenCalledWith('i2', 'Vale e-post, arve ei jõudnud kohale', { afterSending: true });
   });

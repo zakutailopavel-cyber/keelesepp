@@ -2,8 +2,8 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import ParentInviteDialog from './ParentInviteDialog.jsx';
 
 const students = [
-  { id: 'misha', name: 'Mihhail Smirnov', subject: 'Eesti keel', parentName: 'Olga Smirnova', parentEmail: 'olga@example.ee' },
-  { id: 'anna', name: 'Anna Smirnova', subject: 'Inglise keel' },
+  { id: 'misha', name: 'Mihkel Petrov', subject: 'Eesti keel', parentName: 'Olga Petrova', parentEmail: 'olga@example.ee' },
+  { id: 'anna', name: 'Anna Petrova', subject: 'Inglise keel' },
 ];
 
 describe('parent invite dialog', () => {
@@ -11,16 +11,16 @@ describe('parent invite dialog', () => {
     const service = { inviteParent: vi.fn().mockResolvedValue({ uid: 'p1', email: 'olga@example.ee', created: true, mailed: true, link: 'https://x.test/l' }) };
     const onDone = vi.fn();
     render(<ParentInviteDialog open students={students} service={service} onDone={onDone} />);
-    fireEvent.change(screen.getByLabelText('Otsi last'), { target: { value: 'mihh' } });
-    fireEvent.click(screen.getByRole('button', { name: /\+ Mihhail Smirnov/ }));
-    expect(screen.getByLabelText('Lapsevanema nimi')).toHaveValue('Olga Smirnova');
+    fireEvent.change(screen.getByLabelText('Otsi last'), { target: { value: 'mihk' } });
+    fireEvent.click(screen.getByRole('button', { name: /\+ Mihkel Petrov/ }));
+    expect(screen.getByLabelText('Lapsevanema nimi')).toHaveValue('Olga Petrova');
     expect(screen.getByLabelText('E-post (kasutajanimi)')).toHaveValue('olga@example.ee');
     fireEvent.change(screen.getByLabelText('Otsi last'), { target: { value: 'anna' } });
-    fireEvent.click(screen.getByRole('button', { name: /\+ Anna Smirnova/ }));
+    fireEvent.click(screen.getByRole('button', { name: /\+ Anna Petrova/ }));
     fireEvent.change(screen.getByLabelText('Telefon'), { target: { value: '+372 555' } });
     fireEvent.click(screen.getByRole('button', { name: /Loo ja saada kutse/ }));
     await waitFor(() => expect(service.inviteParent).toHaveBeenCalledWith(expect.objectContaining({
-      displayName: 'Olga Smirnova', email: 'olga@example.ee', phone: '+372 555', studentIds: ['misha', 'anna'], requestId: expect.stringMatching(/^invite-parent-/),
+      displayName: 'Olga Petrova', email: 'olga@example.ee', phone: '+372 555', studentIds: ['misha', 'anna'], requestId: expect.stringMatching(/^invite-parent-/),
     })));
     expect(await screen.findByText(/Konto loodud: olga@example.ee/)).toBeInTheDocument();
     expect(screen.getByText(/Kiri on saadetud/)).toBeInTheDocument();
@@ -30,7 +30,7 @@ describe('parent invite dialog', () => {
   it('says when the login existed and offers the link when the e-mail is not confirmed', async () => {
     const service = { inviteParent: vi.fn().mockResolvedValue({ uid: 'p1', email: 'olga@example.ee', created: false, mailed: false, link: 'https://x.test/l' }) };
     render(<ParentInviteDialog open students={students} service={service} initial={{ displayName: 'Olga', email: 'olga@example.ee', studentIds: ['misha'] }} />);
-    expect(screen.getByRole('button', { name: /Eemalda Mihhail Smirnov/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Eemalda Mihkel Petrov/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Loo ja saada kutse/ }));
     expect(await screen.findByText(/oli juba olemas/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Kopeeri link/ })).toBeInTheDocument();
@@ -69,11 +69,11 @@ describe('parent invite dialog', () => {
   });
 
   it('„Seo arhiveerituna” links the archived card and restores nothing', async () => {
-    const pool = [{ id: 'liisa', name: 'Liisa Vana', parentName: 'Olga Smirnova', active: false }];
+    const pool = [{ id: 'liisa', name: 'Liisa Vana', parentName: 'Olga Petrova', active: false }];
     const service = { inviteParent: vi.fn().mockResolvedValue({ uid: 'p1', email: 'olga@example.ee', created: true, mailed: true, link: '' }) };
     const studentRepository = { restore: vi.fn() };
     render(<ParentInviteDialog open students={pool} service={service} studentRepository={studentRepository} initial={{ displayName: 'Olga', email: 'olga@example.ee' }} />);
-    fireEvent.change(screen.getByLabelText('Otsi last'), { target: { value: 'smirnova' } });
+    fireEvent.change(screen.getByLabelText('Otsi last'), { target: { value: 'Petrova' } });
     fireEvent.click(screen.getByRole('button', { name: /\+ Liisa Vana/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Seo arhiveerituna' }));
     expect(screen.getByRole('button', { name: /Eemalda Liisa Vana/ })).toHaveTextContent('arhiveeritud');

@@ -5,8 +5,8 @@ import { UNMERGE_LEGACY_HINT, canUnmerge, unmergeMessage } from './mergeHistory.
 
 const preview = {
   applied: false,
-  keep: { id: 'est', name: 'Stefania' },
-  source: { id: 'mat', name: 'Stefania' },
+  keep: { id: 'est', name: 'Marta' },
+  source: { id: 'mat', name: 'Marta' },
   revert: { lessons: 12, schedule: 1, invoices: 2 },
   accounts: 1,
   conflicts: [{ path: 'lessons/l1', fields: ['studentName'] }],
@@ -30,12 +30,12 @@ describe('„Võta ühendamine tagasi”', () => {
 
   it('on the kept card: lists merged cards; asks, then reverses; an old merge shows the button disabled with the hint', async () => {
     const students = { getById: vi.fn(async (id) => (id === 'mat'
-      ? { id: 'mat', name: 'Stefania', mergedInto: 'est', mergeUndoVersion: 1, mergedAt: '2026-11-09T09:00:00.000Z' }
+      ? { id: 'mat', name: 'Marta', mergedInto: 'est', mergeUndoVersion: 1, mergedAt: '2026-11-09T09:00:00.000Z' }
       : { id: 'old', name: 'Eva', mergedInto: 'est' })) };
     const service = { unmergeStudents: vi.fn(async ({ apply }) => ({ ...preview, applied: Boolean(apply) })) };
     const confirm = vi.spyOn(globalThis, 'confirm').mockReturnValue(true);
     const onUnmerged = vi.fn();
-    render(<MergeHistoryCard student={{ id: 'est', name: 'Stefania', mergedStudentIds: ['mat', 'old'] }} students={students} service={service} onUnmerged={onUnmerged} />);
+    render(<MergeHistoryCard student={{ id: 'est', name: 'Marta', mergedStudentIds: ['mat', 'old'] }} students={students} service={service} onUnmerged={onUnmerged} />);
     expect(await screen.findByText(/„Eva” on liidetud sellesse kaarti/)).toBeInTheDocument();
     const buttons = screen.getAllByRole('button', { name: /Võta ühendamine tagasi/ });
     expect(buttons).toHaveLength(2);
@@ -52,8 +52,8 @@ describe('„Võta ühendamine tagasi”', () => {
   it('on the merged-away card; cancelling the question writes nothing', async () => {
     const service = { unmergeStudents: vi.fn(async () => preview) };
     vi.spyOn(globalThis, 'confirm').mockReturnValue(false);
-    render(<MergeHistoryCard student={{ id: 'mat', name: 'Stefania', mergedInto: 'est', mergedIntoStudentName: 'Stefania (Eesti keel)', mergeUndoVersion: 1 }} students={{ getById: vi.fn() }} service={service} />);
-    expect(screen.getByText(/See kaart on liidetud kaardiga „Stefania \(Eesti keel\)”/)).toBeInTheDocument();
+    render(<MergeHistoryCard student={{ id: 'mat', name: 'Marta', mergedInto: 'est', mergedIntoStudentName: 'Marta (Eesti keel)', mergeUndoVersion: 1 }} students={{ getById: vi.fn() }} service={service} />);
+    expect(screen.getByText(/See kaart on liidetud kaardiga „Marta \(Eesti keel\)”/)).toBeInTheDocument();
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Võta ühendamine tagasi/ })); });
     expect(service.unmergeStudents).toHaveBeenCalledTimes(1);
   });

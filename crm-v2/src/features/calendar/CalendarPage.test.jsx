@@ -488,13 +488,13 @@ describe('calendar v2', () => {
   });
 
   describe('a student with two subjects and two teachers', () => {
-    const milan = { id: 's3', name: 'Milan Mets', teacher: 'Pavel', teacherUid: 't1', teacherUids: ['t1', 't9'], subject: 'Eesti keel', enrollments: [
+    const Marek = { id: 's3', name: 'Marek Mets', teacher: 'Pavel', teacherUid: 't1', teacherUids: ['t1', 't9'], subject: 'Eesti keel', enrollments: [
       { id: 'e1', subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 't1', active: true },
       { id: 'e2', subject: 'Inglise keel', teacher: 'Jegor', teacherUid: 't9', active: true },
     ] };
     const setup = () => {
       const props = repositories();
-      props.studentRepository.list.mockResolvedValue({ items: [milan] });
+      props.studentRepository.list.mockResolvedValue({ items: [Marek] });
       props.teacherRepository = { list: vi.fn().mockResolvedValue([{ id: 't1', name: 'Pavel', role: 'teacher' }, { id: 't9', name: 'Jegor', role: 'teacher' }]) };
       render(<MemoryRouter initialEntries={['/calendar']}><Routes><Route path="/calendar" element={<CalendarPage {...props} />} /></Routes></MemoryRouter>);
       return props;
@@ -505,7 +505,7 @@ describe('calendar v2', () => {
       const props = setup();
       fireEvent.click(await screen.findByRole('button', { name: /Lisa tund/ }));
       fireEvent.focus(screen.getByRole('combobox', { name: /Õpilane/ }));
-      fireEvent.click(await screen.findByRole('option', { name: /Milan Mets/ }));
+      fireEvent.click(await screen.findByRole('option', { name: /Marek Mets/ }));
       fireEvent.change(await screen.findByLabelText('Õppesuund'), { target: { value: 'Inglise keel' } });
       fireEvent.click(screen.getByRole('button', { name: 'Salvesta tund' }));
       await waitFor(() => expect(props.scheduleRepository.create).toHaveBeenCalledWith(expect.objectContaining({ studentId: 's3', teacher: 'Jegor', teacherUid: 't9', subject: 'Inglise keel' })));
@@ -516,7 +516,7 @@ describe('calendar v2', () => {
       const props = setup();
       fireEvent.click(await screen.findByRole('button', { name: /Lisa tund/ }));
       fireEvent.focus(screen.getByRole('combobox', { name: /Õpilane/ }));
-      fireEvent.click(await screen.findByRole('option', { name: /Milan Mets/ }));
+      fireEvent.click(await screen.findByRole('option', { name: /Marek Mets/ }));
       expect(screen.queryByLabelText('Õppesuund')).not.toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: 'Salvesta tund' }));
       await waitFor(() => expect(props.scheduleRepository.create).toHaveBeenCalledWith(expect.objectContaining({ studentId: 's3', teacher: 'Jegor', teacherUid: 't9', subject: 'Inglise keel' })));

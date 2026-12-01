@@ -1,6 +1,6 @@
 "use strict";
 
-// „Saada kutse” on the student card (owner, 2026-10-14, Mihhail Smirnov had no login of his own): the administrator
+// „Saada kutse” on the student card (owner, 2026-10-14, Mihkel Petrov had no login of his own): the administrator
 // gives a student an account without a password; the student gets an e-mail with a link where they set the password.
 // Pure helpers; the route (/accounts/invite in staffOperationsApi) creates the account and links the card.
 

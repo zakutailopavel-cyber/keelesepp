@@ -5,8 +5,8 @@ const { linkCardRefusal, parentInviteInput, parentInvitePlan, parentCardPatch } 
 const { composeInviteEmail } = require("./student-invite-core");
 
 test("name and e-mail are required; the e-mail is lower-cased; cards are unique and at most 10", () => {
-  assert.deepEqual(parentInviteInput({ email: " Mum@Mail.RU ", displayName: " Olga  Smirnova ", phone: "+372 5", studentIds: ["a", "a", "b", ""] }),
-    { email: "mum@mail.ru", displayName: "Olga Smirnova", phone: "+372 5", studentIds: ["a", "b"] });
+  assert.deepEqual(parentInviteInput({ email: " Mum@Mail.RU ", displayName: " Olga  Petrova ", phone: "+372 5", studentIds: ["a", "a", "b", ""] }),
+    { email: "mum@mail.ru", displayName: "Olga Petrova", phone: "+372 5", studentIds: ["a", "b"] });
   assert.throws(() => parentInviteInput({ email: "mum@mail.ru" }), /nimi/);
   assert.throws(() => parentInviteInput({ email: "mum", displayName: "O" }), { status: 400 });
   assert.throws(() => parentInviteInput({ email: "m@x.ee", displayName: "O", studentIds: Array.from({ length: 11 }, (_, i) => `s${i}`) }), /10/);

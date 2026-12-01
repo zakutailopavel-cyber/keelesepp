@@ -332,7 +332,7 @@ async function mergeStudentCards(db, { FieldValue, keepId: rawKeep, sourceId: ra
   }
 }
 
-// „Võta ühendamine tagasi” (incident 2026-11-09: two different girls named Stefania were merged). Reverses a merge
+// „Võta ühendamine tagasi” (incident 2026-11-09: two different girls named Marta were merged). Reverses a merge
 // from its record (studentCardMerges/{sourceId}.undo + the undo subcollection written in the same batches as the
 // moves): every moved record gets its old card id and fields back, the accounts their old card lists, both cards their
 // old fields, the other card is active again. Nothing is deleted. A field someone changed after the merge is left as
