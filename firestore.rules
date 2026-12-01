@@ -1134,10 +1134,33 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Substitutes (owner 2026-12-01): only the administrator assigns one (calendar „Asendab” → the date's schedule entry
+    // gets the substitute's teacherUid). A teacher writes a lesson or a calendar entry only for a card they teach, or
+    // from a schedule entry assigned to them (`ref`: lessons.scheduleId, schedule.movedFromSeriesId), or for their group.
+    // Records without a student card (ext, old imports) stay as before.
+    function assignedEntry(ref, s) {
+      return ref is string && ref != ''
+        && get(/databases/$(database)/documents/schedule/$(ref)).data.get('teacherUid', '') == uid()
+        && get(/databases/$(database)/documents/schedule/$(ref)).data.get('studentId', '') == s;
+    }
+
+    function mayTeach(d, ref) {
+      let s = d.get('studentId', '');
+      return !(s is string && s != '' && exists(studentPath(s)))
+        || staffCanAccessStudent(s)
+        || assignedEntry(ref, s)
+        || (d.get('groupId', '') is string && d.get('groupId', '') != ''
+          && get(/databases/$(database)/documents/groups/$(d.groupId)).data.get('teacherUid', '') == uid());
+    }
+
+    function keepsStudent(ref) {
+      return request.resource.data.get('studentId', '') == resource.data.get('studentId', '') || mayTeach(request.resource.data, ref);
+    }
+
     match /schedule/{scheduleId} {
       allow read: if isAdmin() || teacherCanRead(resource.data) || ownsStudent(resource.data.studentId);
-      allow create: if isAdmin() || teacherCanCreate(request.resource.data);
-      allow update: if isAdmin() || teacherCanUpdate(resource.data, request.resource.data);
+      allow create: if isAdmin() || (teacherCanCreate(request.resource.data) && mayTeach(request.resource.data, request.resource.data.get('movedFromSeriesId', '')));
+      allow update: if isAdmin() || (teacherCanUpdate(resource.data, request.resource.data) && keepsStudent(''));
       allow delete: if isAdmin() || teacherCanUpdate(resource.data, resource.data);
     }
 
@@ -1173,7 +1196,7 @@ service cloud.firestore {
       // marking a lesson first reads its id (the transaction makes sure it is not marked twice): a teacher reading a
       // lesson that does not exist yet is allowed, not an evaluation error (owner 2026-10-14, Yelyzaveta Lukiianchuk)
       allow read: if isAdmin() || (resource == null && isStaff()) || teacherCanRead(resource.data) || ownsStudent(resource.data.studentId);
-      allow create: if (isAdmin() || teacherCanCreate(request.resource.data))
+      allow create: if (isAdmin() || (teacherCanCreate(request.resource.data) && mayTeach(request.resource.data, request.resource.data.get('scheduleId', ''))))
         && createsNoLessonPackageSource()
         // „Makstud sularahas”: only the server marks a lesson paid in cash
         && !request.resource.data.keys().hasAny(['cashPaid'])
@@ -1182,7 +1205,7 @@ service cloud.firestore {
         && createsNoLessonBillingSource()
         && (isAdmin() || !request.resource.data.keys().hasAny(['billingWaived', 'billingWaivedBy', 'billingWaivedAt', 'verified', 'verifiedAt', 'verifiedByUid', 'verifiedByName']))
         && financialDateOpen(request.resource.data.get('date', ''));
-      allow update: if (isAdmin() || teacherCanUpdate(resource.data, request.resource.data))
+      allow update: if (isAdmin() || (teacherCanUpdate(resource.data, request.resource.data) && keepsStudent(request.resource.data.get('scheduleId', ''))))
         && financialDateOpen(resource.data.get('date', ''))
         && financialDateOpen(request.resource.data.get('date', ''))
         && !changesLessonBillingSource()
