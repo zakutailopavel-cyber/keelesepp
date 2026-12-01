@@ -1,3 +1,13 @@
+## 2026-12-01 — Turvaaudit: väikesed parandused (saidi päised, /gcal vead, Storage SVG/HTML) (agent/sec-lowfix)
+
+- Main kontrollitud: d778aea. Haru `agent/sec-lowfix`, draft-PR. Deploy'd ega production'i kirjutusi pole.
+- `vercel.json` (avalik sait epkoolitus.ee): lisatud `Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests` (skripte ei piira — lehtedel on inline-skriptid), `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, HSTS. CRM-i (`crm-v2/vercel.json`) ei muudetud.
+- `functions/index.js` `/gcal/sync`, `/gcal/disconnect`: 500-vea korral `sendError` („Internal error”, tekst logisse), mitte Google'i/sisemine veatekst.
+- `storage.rules`: uus `notActive()` — `image/svg*`, `text/html*`, `application/xhtml*` ei laeta üles (`safeContent`, `safeDidacticContent`, õpilase tahvlipildid); `eesti_soned.json` ainult `application/json`, < 5 MB. PNG/JPG/PDF jne nagu enne. SVG üleslaadimine on nüüd keelatud ka õpetajal (harv; skript käivituks faili lingi avamisel).
+- Jäeti tegemata: localhost CORS-i nimekirjas jääb — kohalik arendus (`npm run dev`) kutsub production-funktsioone; risk väike (Bearer token, mitte küpsis).
+- Kontrollid: `cd functions && npm test` läbi; emulaatoris `storage-rules-emulator`, `homework-rules-emulator`, `media-bank-rules-emulator` 4/4 (uus test: SVG/HTML 403, foto/PDF 200, sõnaloend JSON).
+- Käsitsi värav: ⚠ vajab deploy'd `storage` reeglid ja `functions:gcalApi` omaniku loal; `vercel.json` läheb välja koos saidi väljalaskega.
+- Järgmine ohutu samm: ülevaatus → omaniku loal deploy.
 ## 2026-12-01 — „Vaheta roll”: töötaja oma õpilase kaardiga samas kontos õpilase rollis (agent/vaheta-roll)
 
 - Main kontrollitud: 6922bc9 (#1433). Haru `agent/vaheta-roll` (worktree `keelesepp-office/vaheta-roll`), draft-PR „Vaheta roll”. Omanik 2026-11-30/12-01: üks konto, menüüs „Vaheta roll” → õpilane õpilase õigustega; makett OK („делай как логичнее”). Production'it ei puudutatud, deploy'd pole.
