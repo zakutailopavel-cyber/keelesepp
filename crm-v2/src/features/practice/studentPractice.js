@@ -1,5 +1,5 @@
 // „Täna” step „Laused ja grammatika” (owner 2026-11-09): one practice lesson for the student — course sentences and
-// grammar of his level and current module (engine/, docs/PRACTICE_ENGINE.md) plus his own wrong sentences from both
+// grammar of his level and current module, only from lessons already held (coveredPool, owner 2026-12-01) (engine/, docs/PRACTICE_ENGINE.md) plus his own wrong sentences from both
 // mistake sources (engine/ownSentences.js). The course file of his level loads only when the step starts.
 import { coursePath } from '../students/levelProgress.js';
 import { mainSubject } from '../students/subjects.js';
@@ -30,6 +30,20 @@ export function currentModule(items = [], lessons = []) {
   if (held) return byLesson.get(held.topicLessonId).moduleId;
   const first = items.filter((item) => !item.supplement).sort((a, b) => a.moduleIndex - b.moduleIndex)[0];
   return first?.moduleId || '';
+}
+
+// what he has already had in class (owner 2026-12-01: „Harjuta ei lähe edasi” — it repeats only the words and grammar of
+// lessons held with the teacher): the course's lessons up to the furthest lesson held, in course order, plus any held
+// supplement lesson; nothing from the course when no held lesson names a course lesson
+export function coveredPool(items = [], lessons = []) {
+  const held = new Set(lessons
+    .filter((lesson) => lesson?.topicLessonId && (!lesson.status || lesson.status === 'Toimunud'))
+    .map((lesson) => lesson.topicLessonId));
+  if (!held.size) return [];
+  const order = [...new Set(items.filter((item) => !item.supplement).map((item) => item.lessonId))];
+  const furthest = order.reduce((max, id, index) => (held.has(id) ? index : max), -1);
+  const covered = new Set([...order.slice(0, furthest + 1), ...held]);
+  return items.filter((item) => covered.has(item.lessonId));
 }
 
 // whether the step has something to do, without loading the course: a course for his level, or own sentences
@@ -74,7 +88,8 @@ export async function loadStudentPractice({ student, lessons = [], words = [], s
   if (course && loaders?.[course]) {
     try {
       const file = await loaders[course]();
-      const pool = extractCourseItems(course, file.MODULES);
+      const pool = coveredPool(extractCourseItems(course, file.MODULES), lessons);
+      if (!pool.length) throw new Error('nothing held yet');
       moduleId = currentModule(pool, lessons);
       const moduleLessons = [...new Set(pool.filter((item) => item.moduleId === moduleId).map((item) => item.lessonId))];
       const pictures = await picturesFor(words, moduleLessons, loadMeanings);
