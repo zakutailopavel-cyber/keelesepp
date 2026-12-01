@@ -1,3 +1,10 @@
+## 2026-12-01 — Harjuta: laial ekraanil üks kaart keskel (agent/harjuta-wide)
+
+- Omanik 01.12: harjutuse sees „liiga palju tühja ruumi”; makett „Harjuta: сейчас и предложение” kinnitatud („цвета наши оставь”).
+- Tehtud: `SessionShell` (students/PracticeSession.jsx) sai `pet`, `petStage`, `steps`, `current`; laial ekraanil (≥1100×600) vasakul lemmikloom + „Tubli! Veel N sammu.”, keskel samm ühe kaardina (ülesanne, vastused, „Kontrolli” ja „Õige!” kohe all), paremal „Täna” sammud. PracticeFlow annab need run-režiimis. Telefon ja kitsas ekraan muutumatud. Värvid rakenduse omad (practiceFlow.css lõpp).
+- Kontrollid: vitest src/features/students src/features/practice 341/341; eslint puhas; brauseris 1440×900 (enne/pärast vastust) ja 375×812.
+- Järgmine samm: vaadata päris õpilasega, kas sõnakaartide samm vajab sama kaarti.
+
 ## 2026-12-01 — Polina „Eksam 2” vana kuulamisaudio tagasi (agent/polina-old-audio)
 
 - Põhjus: B1 mooduli 2 v6 (e833270, 30.11) kirjutas üle `a2b1-010/010_p_l2.mp3` (64,4 s → 80,8 s, sisu muutus). Polina 05.11 antud ja alustamata ülesanne „Eksam 2 — pere ja suhted” küsib vana audio küsimusi.
