@@ -1,3 +1,11 @@
+## 2026-12-01 — Turvaaudit: keeleteenused ainult aktiivsele kontole (agent/sec-language-api)
+
+- Main kontrollitud: d778aea (#1447). Haru `agent/sec-language-api`, draft-PR. Omanik 01.12: „Исправь всю безопасность”. Production'it ei puudutatud, deploy'd pole.
+- Probleem: `languageApi` `/key-forms`, `/analyze`, `/own-word`, `/student-word` nõudsid ainult Firebase ID tokenit. Igaüks internetist sai Firebase Authis konto teha (ilma `users` profiilita) ja kutsuda EKI Ekilexit (kooli `EKILEX_API_KEY`), etLexi ja TartuNLP-d piiramatult (+ `languageCache` kirjed) — võtme blokeerimise ja kulude oht. Ka `pending`/`rejected`/`disabled` kontod pääsesid.
+- Tehtud: `functions/auth-core.js` `hasActiveProfile(exists, profile)`; `functions/index.js` `requireActiveUser(req)` (profiil olemas ja aktiivne, super-admin alati) neljal marsruudil. Seaduslikele kasutajatele (õpilane, lapsevanem, töötaja) käitumine sama.
+- Kontrollid: `cd functions && npm test` → 716/716 läbi (uus test `auth-core.test.js`).
+- Käsitsi värav: ⚠ vajab deploy'd `functions:languageApi` omaniku loal, kanne `docs/DEPLOY_LEDGER.md`-sse.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; omaniku loal deploy `functions:languageApi`.
 ## 2026-12-01 — „Vaheta roll”: töötaja oma õpilase kaardiga samas kontos õpilase rollis (agent/vaheta-roll)
 
 - Main kontrollitud: 6922bc9 (#1433). Haru `agent/vaheta-roll` (worktree `keelesepp-office/vaheta-roll`), draft-PR „Vaheta roll”. Omanik 2026-11-30/12-01: üks konto, menüüs „Vaheta roll” → õpilane õpilase õigustega; makett OK („делай как логичнее”). Production'it ei puudutatud, deploy'd pole.
