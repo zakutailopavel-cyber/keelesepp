@@ -1,36 +1,41 @@
 // B2 course (B1 → B2 roadmap), module 3 „Minevik ja kogemused” (b1b2-011…015), stage B1+.
-// Methodology v5 „lesson budget” (docs/METHODOLOGY_B1_B2_V5.md, strictModulesV5.json) on the v3 station engine with the
-// v4 task formats (docs/COURSE_DESIGN_STATIONS.md §7), built like modules 1 and 2 (b2/module01.js, b2/module02.js): one
-// real communicative outcome a lesson, ONE input, ≤ 4 / 4 / 5 blocks a sheet and ≤ 14 a lesson, a 75-min core in 4 stations.
-//   Avasta  (4): station 1 one statement to answer at once (011: the module's cold task, a 5-minute WRITING without help —
-//                module 2 measured speaking, module 3 measures writing), station 2 the lesson's words, one explanatory
-//                scheme and the ONE input — reading 450–520 words with ≥ 3 inference questions (011, 013) or listening
-//                ~3.5 min with 2 voices and 10 items (012, 014).
-//   Harjuta (4): station 3 the rule (the A2/B1 form as a one-line review, then the B2 step), two form tasks of 8–10 items
-//                without a word bank (one of them in a coherent text) and one register task (spoken → written).
-//   Kasuta  (5): station 4 the plan, the product (a radio interview with hidden information, a call to the hike leader with
-//                hidden information, explaining 1991 to a child with hidden information, a debate with keyword cards), the
-//                home writing of ~140 or ~180 words with the 1-min voice message, the analytic Harno B2 rubric (a borderline
-//                sample in the teacher's note) and the exit „Ma oskan …” with three success criteria.
-//   011 project „Mis oli sinu lapsepõlve pühadelaual?”   family   reading „Peolaud räägib, kes me oleme”   impersonal past (söödi, tehti)
-//   012 infogap „Kas sa oled kunagi rabas käinud?”       nature   radio talk with a hike guide, 2 voices   experience as an argument
-//   013 case    „Teletorn, 21. august 1991 …”            culture  reading „Neli päeva, mis muutsid kõike”  order of events (selleks ajaks …)
-//   014 debate  „Viga, millest ma õppisin”               money    radio talk on a phone scam, 2 voices     past conditional (oleksin pidanud)
-//   015 exam    Kontroll 3: one sheet, 45 min, reading + writing (module 2: listening + speaking), raw points, thresholds.
-// The A2–B1 grammar of the v4 lessons (lihtminevik as a whole lesson in 011, olen käinud / käisin in 012) is now the
-// one-line review of each rule; every lesson lifts it to B2 use (audit 2026-11-25, docs/review/B1-B2-plaan-2026-11-25.md).
-// Module requirements (v5 §2): cold task 011_d_cold (5-min opinion in writing, no phrases, no opening) ↔ parallel new task
-// 015_t_cold (same conditions, new statement); a speech without phrases in every station 1 (012–014); hidden-information
-// cards 011_t_talk, 012_t_talk, 013_t_child („Varjatud info:”); link tasks 012_t_reply (a real trail on loodusegakoos.ee)
-// and 013_t_explain (a real source: teletorn.ee, ERR archive); one scheme a teaching lesson (011 compare, 012 formula,
-// 013 timeline, 014 flow); the pictures (art/visuals/b2-module-03.js) stand before the input and ask what the input needs;
-// texts are adapted learning texts without exact statistics („KeeleSepp õppetekst”, owner 2026-11-25); no story cast, no
-// dictation, no „Kas teadsid?”.
+// Methodology v5 „lesson budget” (docs/METHODOLOGY_B1_B2_V5.md, strictModulesV5.json) AND methodology v6
+// (docs/METHODOLOGY_V6.md, gates G14–G25, strictModulesV6.json) — the v6 retrofit of 2026-12-01 on the pattern of
+// b2/module01.js, b2/module02.js and b2/module11.js … module16.js. On the v3 station engine with the v4 task formats: one
+// real communicative outcome a lesson, ONE input, ≤ 5 / 4 / 5 blocks a sheet and ≤ 15 a lesson, a 75-min core in 4 stations.
+//   Avasta  (4): station 1 — 011 the module's COLD TASK (a 5-minute opinion in WRITING without help; module 2 measured
+//                speaking, module 3 measures writing; its parallel is 015_t_cold), 012–014 the 5-min „Parandatud versioon”
+//                of the previous lesson's draft (data.revisionOf, v6 G16); station 2 the words (10 + 3 review words,
+//                data.review, v6 G18), one scheme and the ONE input — reading 450–520 words with ≥ 3 inference questions
+//                (011, 013) or listening ≈ 3.5 min, 2 voices, 10 items (012, 014).
+//   Harjuta (4): the rule box (one L1 line „Vene keeles …”; bold only the forms the form task produces, v6 G15), ONE form
+//                task in a coherent text without a bank (the hint is the dictionary form, never the answer), the
+//                pronunciation corner („Hääldusnurk”, 5 min, one focus: 011 vowel length söödi / sõi, 012 õ and ö in nature
+//                words, 013 the pause before the kui-clause, 014 shadowing the radio guest) and the 10-min DRAFT of the home
+//                text in class (v6 G16). The second form task and the register table went to the Harjuta practice engine.
+//   Kasuta  (5): the main task — four types, one each (v6 G17): 011 interview (a radio journalist, hidden information),
+//                012 phone (a call to the hike leader, hidden information), 013 mediation (explain 1991 to a child, hidden
+//                information), 014 debate (keyword cards) — each with an „Abikaart” and a „Lisaväljakutse” (data.support /
+//                data.stretch, v6 G24); the EXIT 30 s of speech (v6 G14); the self-check with 3 criteria rated 0–1–2 and
+//                one own sentence; the home text (finish the draft, ~140 / ~180 words, „Harjuta → moodul 3”); the analytic
+//                Harno B2 rubric with a borderline sample.
+//   011 project „Mis oli sinu lapsepõlve pühadelaual?”   family   reading „Peolaud räägib, kes me oleme”   impersonal past (söödi, tehti)   interview
+//   012 infogap „Kas sa oled kunagi rabas käinud?”       nature   radio talk with a hike guide, 2 voices   experience as an argument       phone
+//   013 case    „Teletorn, 21. august 1991 …”            culture  reading „Neli päeva, mis muutsid kõike”  order of events (selleks ajaks …) mediation
+//   014 debate  „Viga, millest ma õppisin”               money    radio talk on a phone scam, 2 voices     past conditional (oleksin pidanud) debate
+//   015 exam    Kontroll 3: one sheet, 45 min, reading + writing (module 2: listening + speaking): reading 18 points (the
+//               cloze is the new 015_p_clozeb: 6 gaps from module 3 + 2 from modules 1–2, ≈ 20 % earlier material),
+//               writing 18 points = the true parallel of the cold task 015_t_cold (its rubric 015_t_coldrubric, 3 rows ×
+//               0–2 = 6) + the letter (12-point rubric); thresholds named one way, „ükski osa ei tohi olla 0 punkti”.
+// Real network (v6 G25): the link tasks 012_t_reply (a real trail on loodusegakoos.ee) and 013_t_explain (teletorn.ee, the
+// ERR archive; also the media log „Minu eesti keele võrgustik”), the peer exchange 014_t_story (a classmate answers the
+// opinion). Texts are adapted learning texts without exact statistics („KeeleSepp õppetekst”, owner 2026-11-25); no story
+// cast, no dictation, no „Kas teadsid?”.
 // Removed blocks stay in the file as hide(block, why) (blocks.js): off every sheet, ids and learners' answers kept; their
 // closed drills still feed the Harjuta practice engine (practice/engine/extract.js), with their old explanations.
-// The v4 file of 2026-11-17 is in git history (before this commit).
+// Audio: no mp3 was changed or removed (no listening text changed).
 import { B, hide, tag, teach, why, withShapes } from '../blocks.js';
-import { exitCheck, extension, homeTask, purpose, station } from '../stationBlocks.js';
+import { exitCheck, extension, homeTask, station } from '../stationBlocks.js';
 
 // a talk with the teacher as the partner, done in the lesson (engine/inLesson.js), not a home recording
 const inLesson = (block) => ({ ...block, inLesson: true });
@@ -48,6 +53,46 @@ const NO_RECORDING = 'Kui salvestada ei saa, räägi see järgmise tunni alguses
 // the home voice message of v5 (§3): one line at the end of the home writing (a learner who cannot record says it in class)
 const VOICE_HOME = 'Salvesta ka 1-minutiline häälsõnum samal teemal.';
 
+// ---- v6 helpers (the same mechanisms as b2/module01.js, b2/module02.js and b2/module11.js … b2/module16.js) ---------
+// the purpose line is the teacher's (data.purpose), not part of the printed instruction (v6 G22: B2 instruction ≤ 25 words)
+const purpose = (b, text) => ({ ...b, data: { ...b.data, purpose: String(text || '').trim() } });
+// G18: the vocab block brings back three old words; they are named on the sheet and used in the lesson
+const withReview = (b, review) => ({ ...b, data: { ...b.data, title: `${b.data.title} Kordamiseks: ${review.join(', ')}.`, review } });
+// G17 / G24: the main task of Kasuta — its type, the „Abikaart” (2–3 sentence starters) and the „Lisaväljakutse” line
+const mainTask = (b, taskType, support, stretch, tags = {}) => tag({ ...b, data: { ...b.data, taskType, support, stretch } }, { main: true, level: 4, ...tags });
+// G16: the 5-min „Parandatud versioon” that opens lessons 012–014 (replaces the warm-up statement, not an extra block)
+const revision = (id, of, instruction) => {
+  const b = B.writing(id, 'Parandatud versioon.', instruction, [3, 4]);
+  return teach(tag({ ...b, data: { ...b.data, revisionOf: of } }, { task: 'W10' }),
+    '„Parandatud versioon” (5 minutit, v6): õppija kirjutab ümber kolm lauset, mille sa eelmise tunni mustandis või kodutekstis märkisid (ainult märgi, ära paranda ise), ja ütleb ühe reaga, mis muutus. Kontrolli kohe: kas viga on parandatud? Korduv viga läheb õppija „Minu vead” nimekirja Harjutas. Kui õppija kodutööd ei teinud, parandab ta tunni mustandi kolm lauset. Seejärel üks küsimus tunni teemal (vt õpetaja lehe avaküsimust).');
+};
+// G16: the in-class draft of the home text's first paragraph (≈ 10 min, feedback on one rubric criterion)
+const draft = (id, title, instruction, criterion, keywords = [], range = [8, 12]) => teach(tag(B.writing(id, `Mustand tunnis: ${title} (10 minutit).`, instruction, range, keywords, keywords.length ? 2 : 0), { task: 'W11', level: 3 }),
+  `Mustand tunnis, 10 minutit (v6): see on kodutöö esimene lõik. Tagasiside ainult ühele kriteeriumile — ${criterion}. Märgi kolm lauset (ära paranda): järgmise tunni alguses kirjutab õppija need ümber („Parandatud versioon”). Paaris: kaaslane loeb ja ütleb hindamisjuhendi selle rea järgi üht head ja üht parandust. Kui aega jääb vähe, piisab kolmest lausest.`);
+// G14: the exit — 30–60 s of speech performing the lesson's can-do (the main task's skill), done in class
+const exitTalk = (id, instruction, questions, note, task = 'S11', fluency = true) => teach(purpose(tag(exitCheck(inLesson(B.speaking(id, 'Väljumine: 30 sekundit.', instruction, questions, [30, 60]))), { task, fluency }), 'Näitad 30 sekundiga õpetajale, mida sa tunnis õppisid.'),
+  `Väljumiskontroll (v6 G14), 3 minutit: üks sooritus tunni oskusest, mitte vormiküsimused. Kuula, ära sega vahele. ${note} Lõpus üks tugevus ja üks parandus.`);
+// G24: the self-check — three success criteria rated 0–1–2 and one own sentence as evidence
+const selfCheck = (id, criteria, stamp, titleMore) => {
+  const b = B.selfcheck(id, criteria, stamp, titleMore);
+  return { ...b, data: { ...b.data, instruction: 'Hinda iga rida: 0 — veel mitte, 1 — osaliselt, 2 — jah. Kirjuta alla üks oma lause, mis seda tõendab.', criteria, evidence: true } };
+};
+// the pronunciation corner („Hääldusnurk”, ≈ 5 min, one focus: välted, vokaalid, varjutamine, intonatsioon)
+const voiceCorner = (id, title, instruction, lines, focus, note) => {
+  const b = B.speaking(id, `Hääldusnurk: ${title}`, instruction, lines, [60, 90], '', 'g_notice');
+  return teach(purpose(tag({ ...b, data: { ...b.data, pronunciation: focus } }, { task: 'G01' }), 'Sinu eesti keel kõlab selgemalt ja kuulaja saab sinust kohe aru.'), note);
+};
+// G25: the module's peer exchange (a classmate reads the product and answers) and media log („Minu eesti keele võrgustik”)
+const peerReply = (b) => ({ ...b, data: { ...b.data, peerReply: 'Kursusekaaslane loeb teksti ja vastab: kaks tähte (mis oli hea), üks soov ja üks vastuargument.', realAddressee: 'kursusekaaslane' } });
+const mediaLog = (b) => ({ ...b, data: { ...b.data, mediaLog: true } });
+// the self-check stays directly under the tasks it rates (courseSheet.js lessonOrder)
+const keepPlace = (b) => ({ ...b, data: { ...b.data, keepPlace: true } });
+// two blocks side by side on one row (the sheet's page balance)
+const half = (b) => ({ ...b, width: 'half', span: 6 });
+// the home text with the 1-min voice message (v5 §3, v4Tasks.test.js) and the Harjuta link (v6 G18)
+const HOME_REC = 'Salvesta 1-minutiline häälsõnum.';
+const HARJUTA = 'Harjuta → moodul 3.';
+
 // why a block left the sheet (v5 §4)
 const CUT_INPUT = 'second input of the lesson (v5: one input per lesson)';
 const CUT_DRILL = 'closed drill / exit gaps → Harjuta (v5 §4: drills off the lesson sheet)';
@@ -58,6 +103,11 @@ const CUT_A2 = 'A2–B1 grammar drill or sound game: below B2 (audit 2026-11-25)
 const CUT_STATS = 'exact statistics (owner 2026-11-25: adapted texts, no exact numbers) and a second input';
 const CUT_TIP = '„Kas teadsid?” (v5 §4: cut unless the task uses it)';
 const CUT_CONTROL = 'control is one sheet ≤ 10 blocks, reading + writing (v5 §5)';
+const CUT_V6_HOOK = 'v6 G16: station 1 of lessons 012–014 is the 5-min „Parandatud versioon” of the previous draft; the warm-up statement is the teacher\'s opening question (teacher page „hook”)';
+const CUT_V6_REGISTER = 'v6: Harjuta holds one form task, the pronunciation corner and the 10-min draft in class (G16); the register table goes to the Harjuta practice engine';
+const CUT_V6_FORM = 'v5 B2 budget (Harjuta ≤ 4) + v6: one form task in a coherent text, the pronunciation corner and the 10-min draft; the second form task goes to the Harjuta practice engine';
+const CUT_V6_PLAN = 'v6 G24: the planning block became the main task\'s „Abikaart” (data.support) and „Lisaväljakutse” (data.stretch)';
+const CUT_V6_CLOZE = 'v6 (control ≈ 20 % earlier material): the cloze is the new block 015_p_clozeb with 2 gaps from modules 1–2; this one, its keys and learners\' answers stay unchanged';
 
 // the analytic Harno B2 writing rubric (v5 G10): four criteria, 0–3 points each, with level descriptors; the teacher's
 // note holds a borderline sample with its scoring (the same rubric as modules 1, 2, 17 and 18)
@@ -331,10 +381,10 @@ export const LESSONS = withShapes({
       hook: '«Väide: pühad on tänapäeval rohkem poodlemine kui pere traditsioon.» 5 минут, ученик пишет 5–7 предложений сам: позиция, причина с примером, что сказал бы несогласный. Это холодная задача модуля: не помогайте, не давайте фраз и начала, не исправляйте. Листок сохраните до урока 015.',
       plan: [
         '0–5: станция 1 — холодная задача письменно (5–7 предложений, без помощи); листок сохраните до 015 (015_t_cold)',
-        '5–25: станция 2 — 10 слов (2 мин), схема «раньше — сейчас» и картинка (3 мин), текст «Peolaud räägib, kes me oleme» (8 мин), 7 вопросов, из них 3 на вывод (7 мин)',
-        '25–45: станция 3 — lihtminevik одной строкой, безличное прошедшее для обычая, 8 преобразований, текст сборника с 10 пропусками без банка, регистр: семейный разговор → текст для сборника',
-        '45–70: станция 4 — план (3 мин), радиоинтервью со скрытой информацией (6–8 мин), разбор по трём критериям, начало истории',
-        '70–75: выход: три критерия и «Ma oskan …»; домашнее задание: история для сборника 140 слов и голосовое 1 мин',
+        '5–25: станция 2 — 10 слов и 3 слова на повтор из модулей 1–2 (2 мин), схема «раньше — сейчас» и картинка (3 мин), текст «Peolaud räägib, kes me oleme» (8 мин), 7 вопросов, из них 3 на вывод (7 мин)',
+        '25–45: станция 3 — правило: lihtminevik одной строкой, безличное прошедшее для обычая (3 мин), текст сборника с 10 пропусками без банка (5 мин), уголок произношения: долгий и краткий гласный söödi — sõi (3 мин), черновик истории (9–10 мин, обратная связь — только безличное прошедшее, отметьте три предложения)',
+        '45–68: станция 4 — радиоинтервью со скрытой информацией (8–10 мин; абикарта — слабому, Lisaväljakutse — сильному), разбор: одна сильная сторона и одна поправка',
+        '68–75: выход: 30 секунд — как в семье раньше готовили праздничное блюдо и что теперь иначе; самооценка 0–1–2 + своё предложение; домашнее задание: закончить историю для сборника (140–160 слов), запись 1 мин, Harjuta → moodul 3',
         'Kui aega jääb (75–90): «Kaks tõde ja üks vale» — ученик говорит три предложения о еде своего детства (одно ложное), вы угадываете, потом наоборот',
       ],
       sources: 'Текст — учебный KeeleSepp (адаптирован к B2, без точной статистики; блюда и общая картина советского дефицита — общеизвестные). Радиосаалка «Toit, mis meenutab kodu» и сборник библиотеки — учебный сценарий.',
@@ -346,17 +396,17 @@ export const LESSONS = withShapes({
         '«Vanasti tehakse» → «tehti»; «nüüd tehti» → «tehakse» (время в безличной форме тоже меняется).',
       ],
       notes: [
-        'Холодная задача — исходная точка модуля по письму (модуль 2 мерил речь). Отметьте: позиция в первом предложении, причина и пример, контраргумент, связки, 2–3 повторяющиеся ошибки. В уроке 015 (015_t_cold) ученик пишет параллельную задачу на новую тему в тех же условиях, вы сравниваете.',
+        'Холодная задача — исходная точка модуля по письму (модуль 2 мерил речь). Слова на повтор (kohanema, eelistama, võrreldes) — в карточке интервью и в абикарте. Отметьте: позиция в первом предложении, причина и пример, контраргумент, связки, 2–3 повторяющиеся ошибки. В уроке 015 (015_t_cold) ученик пишет параллельную задачу на новую тему в тех же условиях, вы сравниваете.',
         'Lihtminevik (A2) здесь только повтор одной строкой; цель урока B2 — рассказ об обычае без конкретного деятеля (söödi, tehti) и контраст «vanasti — nüüd». Слабому ученику дайте больше опоры в той же задаче (схема на столе), а не другую задачу.',
         'Обратная связь, 2–3 цели: безличное прошедшее (söödi, tehti, peeti), смена времени vanasti → nüüd, глагол на 2-м месте после «Meie peres …». В интервью не перебивайте, не больше трёх замечаний в конце.',
       ],
     },
     discover: [
-      station(teach(tag(purpose(B.writing('011_d_cold', 'Külm algus: viis minutit ilma abita.', 'Väide: „Pühad on tänapäeval rohkem poodlemine kui pere traditsioon.” Kirjuta 5 minutiga 5–7 lauset: kas oled nõus, üks põhjus ja näide oma elust ning mida ütleks keegi, kes arvab teisiti. Abifraase ega algust ei anta.', [5, 7], [], 0, 'g_use'), 'Õpetaja hoiab sinu teksti alles: mooduli lõpus kirjutad samas olukorras uuesti ja näed, kuidas su kirjutamine on muutunud.'), { task: 'W14', level: 3 }),
+      station(teach(tag(purpose(B.writing('011_d_cold', 'Külm algus: viis minutit ilma abita.', 'Väide: „Pühad on tänapäeval rohkem poodlemine kui pere traditsioon.” Kirjuta 5 minutiga 5–7 lauset: seisukoht, põhjus näitega, vastuargument. Abi ei anta.', [5, 7], [], 0, 'g_use'), 'Õpetaja hoiab sinu teksti alles: mooduli lõpus kirjutad samas olukorras uuesti ja näed, kuidas su kirjutamine on muutunud.'), { task: 'W14', level: 3 }),
       'Mooduli külm ülesanne (algtase), 5 minutit, kirjalikult. Ära aita, ära anna fraase ega algust, ära paranda. Märgi üles: kas seisukoht on esimeses lauses, mitu põhjust, kas on näide, kas vastuargument tuleb, mitu sidendit (seetõttu, samas …) ja 2–3 korduvat viga. Hoia leht alles: tunnis b1b2-015 kirjutab õppija paralleelse ülesande samades tingimustes (kontrolli kirjutamise 1. osa) ja te võrdlete.'), 1, 5),
-      station(tag(B.vocab('011_d_vocab', 'Tunni sõnad.', ['traditsioon — традиция', 'peolaud — праздничный стол', 'valmistama — готовить', 'rikkalik — обильный', 'puudus — нехватка, дефицит', 'järjekord — очередь', 'valmistoit — готовая еда', 'harjumus — привычка', 'kaduma minema — пропадать', 'mälestus — воспоминание']), { topic: ['peolaud', 'valmistoit'] }), 2, 20),
-      purpose(B.diagram('011_d_scheme', 'compare', { title: 'Skeem: peolaud vanasti ja nüüd.', instruction: 'Vaata skeemi enne lugemist. Lugedes lisa kummalegi poolele üks asi tekstist ja ütle, mis vormis on tegusõna: vanasti söödi, nüüd süüakse.', left: 'Vanasti (umbisikuline minevik)', right: 'Nüüd (umbisikuline olevik)', leftItems: 'söödi seda, mis oli oma talust\ntoitu valmistati mitu päeva\npühade ajal käidi üksteisel külas', rightItems: 'suur osa ostetakse valmis\nise tehakse üks-kaks lemmikrooga\nretseptid pannakse kirja' }, 'full', 'g_read'), 'Skeem näitab, kuidas sama komme kõlab vanasti ja nüüd.'),
-      why(teach(tag(purpose(B.reading('011_d_text', 'Loe teksti.', 'Loe teksti (umbes 8 minutit) ja vasta küsimustele. Küsimustele 5–7 ei ole vastust tekstis sõna-sõnalt: järelda ja näita lauset, millele vastus toetub.', 'Peolaud räägib, kes me oleme', [
+      station(withReview(tag(B.vocab('011_d_vocab', 'Tunni sõnad.', ['traditsioon — традиция', 'peolaud — праздничный стол', 'valmistama — готовить', 'rikkalik — обильный', 'puudus — нехватка, дефицит', 'järjekord — очередь', 'valmistoit — готовая еда', 'harjumus — привычка', 'kaduma minema — пропадать', 'mälestus — воспоминание']), { topic: ['peolaud', 'valmistoit'] }), ['kohanema', 'eelistama', 'võrreldes']), 2, 20),
+      purpose(B.diagram('011_d_scheme', 'compare', { title: 'Skeem: peolaud vanasti ja nüüd.', instruction: 'Vaata skeemi. Lugedes lisa kummalegi poolele üks asi tekstist: vanasti söödi, nüüd süüakse.', left: 'Vanasti (umbisikuline minevik)', right: 'Nüüd (umbisikuline olevik)', leftItems: 'söödi seda, mis oli oma talust\ntoitu valmistati mitu päeva\npühade ajal käidi üksteisel külas', rightItems: 'suur osa ostetakse valmis\nise tehakse üks-kaks lemmikrooga\nretseptid pannakse kirja' }, 'full', 'g_read'), 'Skeem näitab, kuidas sama komme kõlab vanasti ja nüüd.'),
+      why(teach(tag(purpose(B.reading('011_d_text', 'Loe teksti.', 'Loe teksti (8 minutit) ja vasta. Küsimused 5–7 nõuavad järeldust: näita lauset, millele vastus toetub.', 'Peolaud räägib, kes me oleme', [
         'Kui küsida inimestelt, mida nad lapsepõlve pühadest kõige paremini mäletavad, räägivad paljud mitte kingitustest, vaid toidust. Meenub vanaema köök, kus juba päev enne pühi lõhnas värske leiva ja praetud liha järele, ja suur laud, mille ümber mahtus terve suguvõsa. Toit on mälestus, mida saab maitsta. Seepärast hoitakse mõnda retsepti nagu perekonna aaret, isegi kui keegi seda toitu tavalisel päeval ei sööks.',
         'Eesti talus söödi pühade ajal seda, mis oli oma põllult ja laudast saadud. Jõuludeks tehti verivorsti ja sülti, hapukapsas oli juba sügisel tünni pandud. Toitu valmistati mitu päeva ja see pidi jätkuma ka külalistele, sest pühade ajal käidi üksteisel külas. Rikkalik laud tähendas, et ka tulev aasta tuleb hea. Kes pakkus vähe, selle kohta võidi öelda, et ta on kitsi. Pühade toidul oli ka oma järjekord: jõululaupäeval söödi teisiti kui jõulupühal ja mõni roog tehti ainult kord aastas.',
         'Nõukogude ajal oli pilt teistsugune. Poes ei olnud alati seda, mida taheti, ja peolaua jaoks tuli toiduaineid mitu nädalat koguda. Mõni hea asi saadi tuttava kaudu, teise pärast seisti tunde järjekorras. Paljud mäletavad, kuidas apelsinid ilmusid poodi alles aasta lõpus ja kuidas emad mõtlesid välja uusi retsepte sellest, mis parajasti olemas oli. Nii sündis mitu „traditsioonilist” salatit, mida tegelikult ei olnud keegi varem teinud.',
@@ -418,13 +468,14 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(teach(B.notice('011_p_notice', 'Märka: kes tegi? — tehti, söödi.', [
-        'Tekstist: Eesti talus **söödi** seda, mis oli oma põllult saadud. · Jõuludeks **tehti** verivorsti. · Pühade ajal **käidi** üksteisel külas. · Hapukapsas **oli** juba sügisel tünni **pandud**.',
-        'Kordamine (B1): lihtminevik — kindel inimene, üks sündmus: vanaema **tegi**, me **sõime**, ma **ei saanud** · B2: **umbisikuline minevik** — tegija ei ole tähtis, räägime kombest: **-ti / -di**',
-        'Vorm tuleb da-tegevusnimest: süüa → **söödi**, teha → **tehti**, pidada → **peeti**, tuua → **toodi**, käia → **käidi**, panna → **pandi**',
-        'Eitus: **ei** + **-tud / -dud**: poest **ei ostetud** midagi, kala **ei söödud** · varasem komme: **oli** + **-tud / -dud**: kapsas **oli** sügisel tünni **pandud**',
-        'Muutus: **vanasti** + umbisikuline minevik, **nüüd** + umbisikuline olevik: Vanasti **tehti** kõik ise, nüüd **ostetakse** palju valmis.',
-      ], 'full'), 'Kordamine ühe minutiga (lihtminevik: tegi, sõi, tõi). Siis B2 samm: kombest räägime ilma tegijata (söödi, tehti). Küsi iga lause juures: „Kas on tähtis, kes seda tegi?” Kui ei, siis umbisikuline vorm. Lase õpilasel leida tekstist kolm näidet ja öelda üks lause oma pere kohta (Meie peres tehti …).'), 3, 20),
-      why(purpose(B.transformation('011_p_trans', 'Räägi kombest: tegija ei ole tähtis.', 'Kirjuta lause ümber umbisikulises vormis. Alusta märksõnas antud sõnadega.', [
+        'Tekstist: Eesti talus **söödi** seda, mis oli oma põllult saadud. · Jõuludeks tehti verivorsti. · Hapukapsas oli juba sügisel tünni pandud.',
+        'Kordamine (B1): lihtminevik — kindel inimene, üks kord: vanaema **tegi**, ma **panin**, ma **tulin** · B2: umbisikuline minevik — tegija ei ole tähtis, räägime kombest: -ti / -di',
+        'Vorm tuleb da-tegevusnimest: süüa → söödi, pidada → **peeti**, panna → **pandi**, teha → tehti, tuua → toodi, käia → käidi',
+        'Eitus: ei + -tud / -dud: poest **ei ostetud** midagi, pirukaid ära ei **visatud** · varasem tegevus: oli + -tud: retsept oli vihikusse **kirjutatud**',
+        'Muutus: vanasti + umbisikuline minevik, nüüd + umbisikuline olevik: Vanasti tehti kõik ise, nüüd ostetakse palju valmis.',
+        'Vene keeles „раньше ели, делали” (без подлежащего) — eesti keeles üks vorm ilma tegijata: söödi, tehti; mitte „me söödi”.',
+      ], 'full'), 'Kordamine ühe minutiga (lihtminevik: tegi, sõi, tõi). Siis B2 samm: kombest räägime ilma tegijata (söödi, tehti). Küsi iga lause juures: „Kas on tähtis, kes seda tegi?” Kui ei, siis umbisikuline vorm. Rõhutatud on ainult vormid, mida õppija kogumiku loos ise kirjutab. L1 rida: vene „ели” ilma tegijata = eesti „söödi”. Lase õpilasel öelda üks lause oma pere kohta (Meie peres tehti …).'), 3, 20),
+      hide(why(purpose(B.transformation('011_p_trans', 'Räägi kombest: tegija ei ole tähtis.', 'Kirjuta lause ümber umbisikulises vormis. Alusta märksõnas antud sõnadega.', [
         ['Minu vanaema küpsetas jõuludeks alati piparkooke ja verivorsti.', 'Meie peres …', 'Meie peres küpsetati jõuludeks alati piparkooke ja verivorsti.'],
         ['Meie külas sõid kõik inimesed jaanipäeval lõkke ääres suitsukala.', 'Meie külas …', 'Meie külas söödi jaanipäeval lõkke ääres suitsukala.'],
         ['Inimesed käisid pühade ajal üksteisel külas ja tõid kaasa kingitusi.', 'Pühade ajal …', 'Pühade ajal käidi üksteisel külas ja toodi kaasa kingitusi.'],
@@ -442,8 +493,8 @@ export const LESSONS = withShapes({
         'tuua → toodi; kuusk on nüüd lause alguses (nimetav).',
         'Varasem komme: oli + -tud / -dud: oli pandud.',
         'seista → seisti.',
-      ]),
-      why(purpose(B.formtext('011_p_letter', 'Kogumiku lugu: kes tegi ja mis oli komme?', 'Loe lugu raamatukogu kogumikust ja kirjuta sulgudes olev tegusõna sobivas vormis. Mõtle: kas räägitakse ühest inimesest ja korrast (lihtminevik) või kombest (umbisikuline minevik)? Panka ei ole.', 'Vanaema pirukad', [
+      ]), CUT_V6_FORM),
+      why(purpose(B.formtext('011_p_letter', 'Kogumiku lugu: kes tegi ja mis oli komme?', 'Kirjuta sulgudes olev tegusõna sobivas vormis: üks inimene ja kord (lihtminevik) või komme (umbisikuline minevik)? Panka ei ole.', 'Vanaema pirukad', [
         'Minu lapsepõlve külas [peeti] (pidama) kõiki pühi suure perega. Igal laupäeval [tegi] (tegema) vanaema pirukataigna ja kogu maja lõhnas pärmi järele.',
         'Pirukatesse [pandi] (panema) seda, mis aias parajasti kasvas: kapsast, mune või õunu. Poest [ei ostetud] (ostma) peaaegu midagi, sest kõik vajalik kasvas oma aias.',
         'Kui ma olin kaheksa-aastane, [lubas] (lubama) vanaema mul esimest korda ise pirukaid teha. Ma [panin] (panema) sisse liiga palju täidist ja pooled pirukad läksid ahjus lahti.',
@@ -461,7 +512,7 @@ export const LESSONS = withShapes({
         'ma + üks kord → lihtminevik: tulin.',
         'Varasem tegevus, tegija pole tähtis: oli kirjutatud.',
       ]),
-      why(purpose(tag(B.table('011_p_register', 'Pere jutt või kogumiku tekst?', 'Vasakul on lause pere jutust. Paremas veerus on sama mõte kogumiku tekstis, kus tegija ei ole tähtis. Kirjuta lünka puuduv sõna.', 'Pere jutt, Kogumiku tekst', [
+      hide(why(purpose(tag(B.table('011_p_register', 'Pere jutt või kogumiku tekst?', 'Vasakul on lause pere jutust. Paremas veerus on sama mõte kogumiku tekstis, kus tegija ei ole tähtis. Kirjuta lünka puuduv sõna.', 'Pere jutt, Kogumiku tekst', [
         'Vanaema tegi alati sülti. | Meie peres [valmistati] alati sülti.',
         'Me sõime kõik koos. | Pühade ajal [söödi] koos.',
         'Keegi ei ostnud poest midagi. | Poest ei [ostetud] midagi.',
@@ -479,7 +530,14 @@ export const LESSONS = withShapes({
         'Nüüd → umbisikuline olevik: ostetakse.',
         'rääkis → räägiti.',
         'ei tea enam keegi → on kaduma läinud.',
-      ]),
+      ]), CUT_V6_REGISTER),
+      voiceCorner('011_p_voice', 'pikk ja lühike täishäälik.', 'Kuula õpetajat ja loe järele. Pikk täishäälik muudab vormi: söödi — sõi, toodi — tõi.', [
+        'Vanasti söödi pühade ajal seda, mida oma talus kasvatati.',
+        'Vanaema tõi pirukad lauale, aga kuusk toodi metsast alles hommikul.',
+        'Pühade ajal peeti suurt pidu ja käidi üksteisel külas.',
+        'Poest ei ostetud midagi, sest kõik tehti kodus ise.',
+      ], 'välted', 'Hääldusnurk (v6 §2 l), 5 minutit, üks fookus — täishääliku pikkus. Umbisikulise mineviku vormis on täishäälik sageli pikk ja teistsugune kui lihtminevikus: söödi (pikk öö) — sõi, toodi (pikk oo) — tõi, peeti (pikk ee) — pidi. Kui pikkus kaob, kuuleb kuulaja vale vormi või ei saa aru. Loe iga rida ette, õppija loeb järele, siis üksi; sina ütled, kas pikk häälik oli pikk. Sama hääldus aitab jaamas 4 raadiointervjuus.'),
+      purpose(draft('011_p_draft', 'pere toidulugu', 'Kirjuta loo algus, vähemalt 8 lauset: mis toitu sinu peres tehti ja kuidas. Kasuta umbisikulist minevikku: tehti, pandi, söödi.', 'grammatika (umbisikuline minevik kombe jaoks: tehti, pandi, söödi; lihtminevik ühe korra jaoks)'), 'Loo algus on valmis ja õpetaja märgib kolm lauset.'),
       hide(why(purpose(B.errorfix('011_p_fix', 'Paranda pere lugu.', 'Naabri tütar kirjutas loo vanaema köögist. Paranda tegusõna vorm ja kirjuta lause õigesti.', [
         ['Lapsena minesin ma igal suvel vanaema juurde maale.', 'Lapsena läksin ma igal suvel vanaema juurde maale.|Lapsena läksin igal suvel vanaema juurde maale.'],
         ['Vanaema tegis jõulude ajal alati verivorsti ja hapukapsast.', 'Vanaema tegi jõulude ajal alati verivorsti ja hapukapsast.'],
@@ -490,19 +548,22 @@ export const LESSONS = withShapes({
       ], 'full', 'g_notice'), 'Õige vorm teeb loo selgeks: kuulaja teab, et see juhtus ja on läbi.'), OLD_WHY['011_p_fix']), CUT_A2),
     ],
     transfer: [
-      station(purpose(B.planning('011_t_plan', 'Raadiointervjuu: plaan (3 minutit).', 'Raadiosaade „Toit, mis meenutab kodu” kogub kuulajate lugusid. Kirjuta märksõnad oma pere ühe pühadetoidu kohta. Edukriteeriumid: 1) ütled, kuidas seda sinu peres tehti (umbisikuline minevik: tehti, pandi, söödi); 2) jutustad ühest korrast, mis jäi meelde (lihtminevik); 3) ütled, mis on nüüd teisiti.', ['Toit ja püha: mis, millal, kelle juures?', 'Kuidas seda tehti? (tehti, pandi, söödi)', 'Üks kord, mis jäi meelde:', 'Mis on nüüd teisiti ja miks see toit on mulle tähtis?'], 1), 'Plaan aitab sul rääkida selgelt ka siis, kui ajakirjanik küsib midagi ootamatut.'), 4, 25, { final: 'present' }),
-      teach(tag(purpose(B.rolecards('011_t_talk', 'Raadiointervjuu: sinu pere toit (6–8 minutit).', 'Õpetaja on raadioajakirjanik ja salvestab sinu loo saate jaoks. Vasta tema küsimustele, jutusta üks kord, mis jäi meelde, ja reageeri, kui ajakirjanik küsib midagi ootamatut.',
-        'Olukord: raadiosaade „Toit, mis meenutab kodu” salvestab kuulajate lugusid.\nSinu eesmärk: kuulaja saab teada, mis toit see on, kuidas seda sinu peres tehti ja miks see on sulle tähtis.\nPiirang: saade on lühike; räägi selgelt ja ära loe paberilt.',
+      hide(station(purpose(B.planning('011_t_plan', 'Raadiointervjuu: plaan (3 minutit).', 'Raadiosaade „Toit, mis meenutab kodu” kogub kuulajate lugusid. Kirjuta märksõnad oma pere ühe pühadetoidu kohta. Edukriteeriumid: 1) ütled, kuidas seda sinu peres tehti (umbisikuline minevik: tehti, pandi, söödi); 2) jutustad ühest korrast, mis jäi meelde (lihtminevik); 3) ütled, mis on nüüd teisiti.', ['Toit ja püha: mis, millal, kelle juures?', 'Kuidas seda tehti? (tehti, pandi, söödi)', 'Üks kord, mis jäi meelde:', 'Mis on nüüd teisiti ja miks see toit on mulle tähtis?'], 1), 'Plaan aitab sul rääkida selgelt ka siis, kui ajakirjanik küsib midagi ootamatut.'), 4, 25, { final: 'present' }), CUT_V6_PLAN),
+      station(teach(mainTask(purpose(B.rolecards('011_t_talk', 'Raadiointervjuu: sinu pere toit (8–10 minutit).', 'Õpetaja on raadioajakirjanik. Vasta küsimustele, jutusta üks kord, mis jäi meelde, ja reageeri ootamatule küsimusele.',
+        'Olukord: raadiosaade „Toit, mis meenutab kodu” salvestab lugusid inimestelt, kes on Eestis kohanenud, kuid hoiavad oma pere toidukombeid.\nSinu eesmärk: kuulaja saab teada, mis toit see on, kuidas seda sinu peres tehti ja miks see on sulle tähtis.\nPiirang: saade on lühike; räägi selgelt ja ära loe paberilt.\nAbikaart: Meie peres tehti … · Võrreldes minu lapsepõlvega … · Nüüd eelistame …\nLisaväljakutse: lõpus ütle ühe lausega, mida sa sellest toidust oma lastele edasi annad.',
         'Ajakirjaniku kaart on õpetajal: mida ta peab saates kindlasti küsima ja mis muutub ootamatult.',
-        ['Meie peres tehti …', 'Mäletan ühte korda, kui …'], ['Kas ma sain õigesti aru, et …?', 'Kuidas seda vanasti tehti?']), 'Kuulaja näeb sinu pere lauda sinu sõnade kaudu.'), { task: 'S13', main: true, level: 4 }),
-      'Õpetaja kaart (raadioajakirjanik). Varjatud info: sa ei ole seda toitu kunagi söönud ega tea, mis see on; toimetaja palus viimasel hetkel küsida ka, kas seda tehakse veel praegu; saateaega on 3 minutit, mitte 10. Ütle seda ainult siis, kui õpilane küsib, või kasuta takistustena ükshaaval: 1) „Vabandust, ma ei tea seda toitu üldse — kuidas see välja näeb ja mis seal sees on?” (õpilane kirjeldab võõrale); 2) „Toimetaja palus küsida: kas teie lapsed teevad seda ka praegu?” (vanasti tehti …, nüüd tehakse …); 3) „Meil on jäänud ainult üks minut — mis on kõige tähtsam?” (õpilane teeb kokkuvõtte ühe-kahe lausega). Õnnestunud, kui: vähemalt neli umbisikulise mineviku vormi (tehti, pandi, söödi, peeti), üks kord lihtminevikus, toit on võõrale selgitatud, muutus on öeldud ja lõpus on kokkuvõte. Seejärel üks tugevus ja üks parandus.'),
-      tag(homeTask(homeLines(purpose(B.examWriting('011_t_story', 'Kodus: minu pere toidulugu kogumikku (umbes 140 sõna).', `Kirjuta raamatukogu kogumikku „Toit, mis meenutab kodu” 140–160 sõna: mis toitu sinu peres pühade ajal tehti ja kuidas seda valmistati, üks kord, mis jäi meelde, mis on nüüd teisiti ja miks see toit on sulle tähtis. ${VOICE_HOME}`, 'jutt', {
+        [], []), 'Kuulaja näeb sinu pere lauda sinu sõnade kaudu.'), 'interview',
+      ['Meie peres tehti …', 'Võrreldes minu lapsepõlvega …', 'Nüüd eelistame …'],
+      'Lõpus ütle ühe lausega, mida sa sellest toidust oma lastele edasi annad.', { task: 'S13', fluency: true }),
+      'Raadiointervjuu (v6 §2 d, interview). Abikaarti võib kasutada; märgi, kas õppija vajas seda. Lisaväljakutse on tugevale õppijale. Õpetaja kaart (raadioajakirjanik). Varjatud info: sa ei ole seda toitu kunagi söönud ega tea, mis see on; toimetaja palus viimasel hetkel küsida ka, kas seda tehakse veel praegu; saateaega on 3 minutit, mitte 10. Ütle seda ainult siis, kui õpilane küsib, või kasuta takistustena ükshaaval: 1) „Vabandust, ma ei tea seda toitu üldse — kuidas see välja näeb ja mis seal sees on?” (õpilane kirjeldab võõrale); 2) „Toimetaja palus küsida: kas teie lapsed teevad seda ka praegu?” (vanasti tehti …, nüüd tehakse …); 3) „Meil on jäänud ainult üks minut — mis on kõige tähtsam?” (õpilane teeb kokkuvõtte ühe-kahe lausega). Õnnestunud, kui: vähemalt neli umbisikulise mineviku vormi (tehti, pandi, söödi, peeti), üks kord lihtminevikus, toit on võõrale selgitatud, muutus on öeldud ja lõpus on kokkuvõte. Seejärel üks tugevus ja üks parandus.'), 4, 25, { final: 'present' }),
+      exitTalk('011_t_say', 'Ütle 30 sekundiga, kuidas sinu peres üht pühadetoitu vanasti tehti ja mis on nüüd teisiti.', ['Mis toit see on?', 'Kuidas seda tehti?', 'Mis on nüüd teisiti?'], 'Kas õppija kasutab vähemalt kahte umbisikulise mineviku vormi (tehti, söödi) ja ütleb muutuse (nüüd tehakse …)?', 'S02', false),
+      keepPlace(purpose(selfCheck('011_t_self', ['Leidsin tekstist, kuidas peolaud on muutunud, ja järeldasin autori hoiaku.', 'Rääkisin kombest umbisikulises minevikus: söödi, tehti, peeti; vanasti tehti …, nüüd tehakse …', 'Jutustasin intervjuus oma pere toidust ka siis, kui ajakirjanik küsis ootamatult.'], 'Pere lugu jutustatud', 'Ma oskan pere kombest jutustada'), 'Hindad ise, mida sa tunnis õppisid, ja tõendad seda oma lausega.')),
+      tag(homeTask(homeLines(purpose(B.examWriting('011_t_story', 'Kodus: minu pere toidulugu kogumikku (umbes 140 sõna).', `Lõpeta tunni mustand: lugu kogumikku „Toit, mis meenutab kodu”, 140–160 sõna. ${HOME_REC} ${HARJUTA}`, 'jutt', {
         situation: 'Lugu raamatukogu kogumikku „Toit, mis meenutab kodu”: sinu pere toit, komme ja üks kord, mis jäi meelde.',
         points: ['mis toitu peres tehti ja kuidas seda valmistati (umbisikuline minevik)', 'üks kord, mis jäi meelde (lihtminevik)', 'mis on nüüd teisiti', 'miks see toit on sulle tähtis'],
         words: [140, 160],
       }), 'Sinu lugu võib jõuda kogumikku ja raadiosse.'), 6)), { task: 'W05', main: true, level: 4 }),
       writingRubric('011_t_rubric', 'Hindamisjuhend: pere toidulugu (12 punkti).', 'Piiripealne näidis (lühendatud, terve tekst on umbes 140 sõna; 7/12 ≈ 58 %, veel mitte 60 %): „Minu pere toit on pelmeenid. Vanasti me tehti pelmeenid alati uue aasta ajal. Kõik inimesed tegid koos köögis. Ükskord ma tegin pelmeen ja ta oli väga suur. Kõik naersid. Nüüd me ostame pelmeenid poest, see on kahju. Pelmeenid on mulle tähtis, sest see on minu lapsepõlv.” Hinnang: ülesanne 2 (kõik neli punkti on olemas, kuid valmistamisest ja sellest, miks toit on tähtis, on vaid üks lause), ülesehitus 2 (järjekord on selge, kuid lõike ja sidendeid peaaegu ei ole), sõnavara 2 („inimesed”, „tegid” korduvad, „see on kahju” → kahjuks), grammatika 1 („me tehti” → tehti või me tegime; „tegin pelmeen” → tegin pelmeeni; „Kõik inimesed tegid koos köögis” → kombe jaoks: Kõik tehti koos köögis). Kui õppija parandab umbisikulised vormid, lisab ühe lõigu valmistamisest ja ühe sidendi, saab ta 9/12 (75 %).', true),
-      exitCheck(purpose(B.selfcheck('011_t_self', ['Ma leian tekstist, kuidas peolaud on muutunud, ja järeldan autori hoiaku.', 'Ma räägin kombest umbisikulises minevikus: söödi, tehti, peeti; vanasti tehti …, nüüd tehakse …', 'Ma jutustan intervjuus oma pere toidust ka siis, kui ajakirjanik küsib ootamatult.'], 'Pere lugu jutustatud', 'Ma oskan pere kombest jutustada'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.')),
       hide(station(B.text('011_t_call', 'Kuulutus: raamatukogu kogub perede toidulugusid', 'Linnaraamatukogu koostab kogumikku „Toit, mis meenutab kodu”. Kirjutage eesti keeles 120–150 sõna: mis toitu teie peres tehti ja kes seda tegi, üks mälestus ühest korrast ja miks see toit on teile tähtis. Lisage lühike retsept.\n\nLugu võib tuua raamatukogu teenindusletti või saata e-postiga. Tähtaeg on 15. detsember. Lugu avaldame ainult teie nõusolekul.'), 4, 15, { final: 'present' }), 'the library advert: its situation is in the plan 011_t_plan and the home task 011_t_story'),
       hide(tag(purpose(B.writing('011_t_start', 'Tunnis: loo algus.', 'Räägi plaan õpetajale, siis kirjuta loo algus: neli kuni viis lauset lihtminevikus.', [4, 5], [], 0, 'g_use'), 'Kui algus on tunnis valmis, on kodus lihtne edasi kirjutada.'), { task: 'W05', level: 3 }), CUT_EXTRA),
       hide(extension(teach(tag(purpose(B.speaking('011_t_more', 'Mäng: kaks tõde ja üks vale', 'Ütle kolm lauset oma lapsepõlve toidust või esimesest päevast Eestis. Üks lause on vale. Õpetaja arvab, milline.', [
@@ -554,11 +615,11 @@ export const LESSONS = withShapes({
       short: 'План Б: утверждение (3 мин); радио — один раз и вопросы 1–6; станция 3 — правило и 5 реплик чата; звонок без третьего препятствия.',
       hook: '«Väide: Eesti loodust tunneb paremini see, kes on siin sündinud.» Ученик сразу говорит, согласен ли он, и одну причину; потом минуту — о своём опыте в эстонской природе. Вы не спорите и не исправляете.',
       plan: [
-        '0–5: станция 1 — утверждение и одна минута о своём опыте',
-        '5–25: станция 2 — 10 слов (2 мин), формула «опыт = аргумент» и картинка (3 мин), радио дважды (8 мин), 10 вопросов, из них 4 на вывод (7 мин)',
-        '25–45: станция 3 — olen käinud / käisin одной строкой, опыт до сегодняшнего дня и один доказательный случай, чат группы (10 реплик), блог с 9 пропусками без банка, регистр: другу → гиду',
-        '45–70: станция 4 — план (3 мин), звонок гиду со скрытой информацией (6–8 мин), разбор, начало ответа',
-        '70–75: выход: три критерия и «Ma oskan …»; домашнее задание: ответ гиду 140 слов с настоящей тропой (loodusegakoos.ee) и голосовое 1 мин',
+        '0–5: станция 1 — «Parandatud versioon»: ученик переписывает три предложения, отмеченные в черновике или истории урока 011, и говорит одной строкой, что изменилось; потом утверждение-вопрос урока (см. выше) одной фразой',
+        '5–25: станция 2 — 10 слов и 3 слова на повтор из модуля 2 (2 мин), формула «опыт = аргумент» и картинка (3 мин), радио дважды (8 мин), 10 вопросов, из них 4 на вывод (7 мин)',
+        '25–45: станция 3 — правило: olen käinud / käisin одной строкой, опыт до сегодняшнего дня и один доказательный случай (3 мин), блог с 9 пропусками без банка (5 мин), уголок произношения: õ, ö, ü (3 мин), черновик ответа гиду (9–10 мин, обратная связь — только выбор времени, отметьте три предложения)',
+        '45–68: станция 4 — звонок гиду со скрытой информацией (8–10 мин; абикарта — слабому, Lisaväljakutse — сильному), разбор: одна сильная сторона и одна поправка',
+        '68–75: выход: 30 секунд — посоветовать тропу и подкрепить совет опытом; самооценка 0–1–2 + своё предложение; домашнее задание: закончить ответ гиду (140–160 слов) с настоящей тропой (loodusegakoos.ee), запись 1 мин, Harjuta → moodul 3',
         'Kui aega jääb (75–90): игра «Mina pole kunagi …» — кто это делал, получает очко и рассказывает один случай (millal, kus, mis juhtus)',
       ],
       sources: 'Радиобеседа и гид — учебный текст KeeleSepp, вымышленный человек; общие правила (право каждого ходить по лесу и собирать ягоды и грибы, костёр только в подготовленном месте и не при пожароопасности, прививка от клещевого энцефалита) — по мотивам RMK loodusegakoos.ee и Terviseamet, без точных цифр. Для домашнего письма — настоящая страница троп: https://loodusegakoos.ee.',
@@ -576,12 +637,13 @@ export const LESSONS = withShapes({
       ],
     },
     discover: [
-      station(inLesson(teach(tag(purpose(B.speaking('012_d_talk', 'Väide: loodust tunneb paremini see, kes on siin sündinud.', 'Väide: „Eesti loodust tunneb paremini see, kes on siin sündinud.” Ütle kohe, kas oled nõus, ja üks põhjus. Siis räägi umbes minut oma kogemusest Eesti looduses.', [
+      station(half(purpose(revision('012_d_revise', 'b1b2-011', 'Kirjuta ümber kolm lauset, mille õpetaja sinu pere toidulookus märkis. Ütle ühe reaga, mis muutus.'), 'Sinu pere toidulugu kogumikku saab paremaks ja sa näed oma vigu.')), 1, 5),
+      hide(inLesson(teach(tag(purpose(B.speaking('012_d_talk', 'Väide: loodust tunneb paremini see, kes on siin sündinud.', 'Väide: „Eesti loodust tunneb paremini see, kes on siin sündinud.” Ütle kohe, kas oled nõus, ja üks põhjus. Siis räägi umbes minut oma kogemusest Eesti looduses.', [
         'Kas oled väitega nõus? Miks?',
         'Kus oled Eesti looduses juba käinud ja mis jäi ühest korrast eriti meelde?',
       ], [60, 90]), 'Sinu enda kogemus on tunni esimene argument.'), { task: 'S02', fluency: true }),
-      'Üks-ühele: räägi ka ise ühest oma matkast. Ära paranda; lõpus ütle, kas õpilane ütles mõne kogemuse täisminevikus (olen käinud) ja mõne korra lihtminevikus (käisin eelmisel suvel). Pensionärile: „Kus sa lapsena metsas käisid?”; lapsevanemale: „Kuhu sa oma lapsega oled läinud?”')), 1, 5),
-      station(tag(B.vocab('012_d_vocab', 'Tunni sõnad.', ['raba — верховое болото', 'laudtee — дощатая тропа', 'vaatetorn — смотровая башня', 'matk — поход', 'eksima — заблудиться', 'lõkkekoht — место для костра', 'keelatud — запрещено', 'puuk — клещ', 'kogemus — опыт', 'seni — до сих пор']), { topic: ['laudtee', 'lõkkekoht', 'vaatetorn'] }), 2, 20),
+      'Üks-ühele: räägi ka ise ühest oma matkast. Ära paranda; lõpus ütle, kas õpilane ütles mõne kogemuse täisminevikus (olen käinud) ja mõne korra lihtminevikus (käisin eelmisel suvel). Pensionärile: „Kus sa lapsena metsas käisid?”; lapsevanemale: „Kuhu sa oma lapsega oled läinud?”')), CUT_V6_HOOK),
+      station(half(withReview(tag(B.vocab('012_d_vocab', 'Tunni sõnad.', ['raba — верховое болото', 'laudtee — дощатая тропа', 'vaatetorn — смотровая башня', 'matk — поход', 'eksima — заблудиться', 'lõkkekoht — место для костра', 'keelatud — запрещено', 'puuk — клещ', 'kogemus — опыт', 'seni — до сих пор']), { topic: ['laudtee', 'lõkkekoht', 'vaatetorn'] }), ['täpsustama', 'sobima', 'kinnitama'])), 2, 20),
       purpose(B.diagram('012_d_scheme', 'formula', { title: 'Skeem: kogemus on argument.', instruction: 'Vaata valemit enne kuulamist. Kuulates märgi, millise valemi osa matkajuht oma vastustes kasutab ja mis ajavormis see on.', nodes: 'Soovitus | Soovitan alustada laudteest,\nKogemus (täisminevik) | sest olen ise seal mitu korda käinud.\nTõestav kord (lihtminevik + aeg) | Eelmisel kevadel nägin seal kurgi.\nMis kestab praeguseni | Sellest ajast saadik olen võtnud kaasa paberkaardi.\nJäreldus | Seega sobib see rada ka algajale.', note: 'Soovitan laudteed, sest olen seal mitu korda käinud. Eelmisel kevadel nägin seal kurgi. Seega sobib see ka algajale.' }, 'full', 'g_read'), 'Valem näitab, kuidas kogemusest saab veenev soovitus.'),
       why(teach(tag(purpose(B.examListen('012_d_listen', 'Kuulamine: matkajuht vastab kuulajatele.', 'Raadiosaates vastab matkajuht kuulajate küsimustele. Loe enne küsimused läbi. Kuula saadet kaks korda ja vali igale küsimusele õige vastus.', 'choice', [
         'Saatejuht: Tere õhtust! Saates „Õues” vastab täna kuulajate küsimustele matkajuht Rein, kes on Eesti metsades ja rabades matku juhtinud juba üle kahekümne aasta. Rein, esimene kuulaja kirjutab: „Elan Eestis kümme aastat, aga ma pole kunagi rabas käinud. Kas ma olen midagi kaotanud?”',
@@ -666,14 +728,14 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(teach(B.notice('012_p_notice', 'Märka: kogemus on argument.', [
-        'Saatest: Olen **sellest ajast saadik** peaaegu igal aastal tagasi **läinud**. · **Viimasel ajal on** suved **olnud** kuivad. · **Olen juhtinud** matku ka algajatele. · Mina **käisin** esimest korda rabas koolipoisina.',
-        'Kordamine (B1): kogemus ilma ajata → **täisminevik**: Ma **olen** rabas **käinud**. · kindel aeg → **lihtminevik**: **Eelmisel suvel käisin** rabas.',
-        'B2: kogemus, mis kestab praeguseni: **juba aastaid**, **seni**, **siiani**, **sellest ajast saadik**, **viimasel ajal** + täisminevik: **Seni ei ole** ma kordagi **eksinud**.',
-        'Tõestav kord: üldine kogemus + üks kindel kord: **Olen** rabas mitu korda **käinud**; **eelmisel kevadel nägin** seal kurgi.',
-        'Eitus: ma **ei ole** / **pole** kunagi **telkinud** · ma **pole** seda **veel proovinud**',
-        'Pärast nägema, kuulma, proovima → osastav: olen **näinud põtra**, olen **proovinud kama**',
-      ], 'full'), 'Kordamine ühe minutiga: olen käinud (kogemus) või käisin (kindel aeg) — B1. Siis B2 samm: kogemus argumendina. Küsi: „Kas see kestab praeguseni? Kas aeg on öeldud?” Lase õpilasel öelda valemi järgi üks soovitus: kogemus + üks tõestav kord.'), 3, 20),
-      why(purpose(tag(B.gaps('012_p_chat', 'Matkagrupi vestlus: kogemus või kindel kord?', 'Vasta matkagrupi küsimustele. Kirjuta sulgudes oleva tegusõna vorm: kas see on kogemus praeguseni või üks kindel kord? Panka ei ole.', [
+        'Saatest: Olen sellest ajast saadik peaaegu igal aastal tagasi läinud. · Viimasel ajal on suved olnud kuivad. · Mina käisin esimest korda rabas koolipoisina.',
+        'Kordamine (B1): kogemus ilma ajata → täisminevik: Ma **olen** rabas **käinud**. · kindel aeg → lihtminevik: Ühel laupäeval sõber **kutsus** mind ja me **kõndisime** viis kilomeetrit.',
+        'B2: kogemus, mis kestab praeguseni: juba aastaid, seni, sellest ajast saadik, viimasel ajal + täisminevik: Viimasel ajal olen kaasa **võtnud** ka lapsed.',
+        'Tõestav kord: üldine kogemus + üks kindel kord: **Olen näinud** palju järvi; eelmisel sügisel **ronisime** vaatetorni.',
+        'Eitus: telkimist **ei ole** / **pole** ma veel proovinud · mitu korda praeguseni: **oleme teinud** lõkkel suppi · üks kord: alguses **kartsin**',
+        'Vene keeles „я был на болоте” — eesti keeles kaks vormi: kogemus = olen käinud, kindel kord = käisin (eelmisel kevadel).',
+      ], 'full'), 'Kordamine ühe minutiga: olen käinud (kogemus) või käisin (kindel aeg) — B1. Siis B2 samm: kogemus argumendina. Küsi: „Kas see kestab praeguseni? Kas aeg on öeldud?” Rõhutatud on ainult vormid, mida õppija blogis ise kirjutab. L1 rida: vene „был” = eesti kaks vormi. Lase õpilasel öelda valemi järgi üks soovitus: kogemus + üks tõestav kord.'), 3, 20),
+      hide(why(purpose(tag(B.gaps('012_p_chat', 'Matkagrupi vestlus: kogemus või kindel kord?', 'Vasta matkagrupi küsimustele. Kirjuta sulgudes oleva tegusõna vorm: kas see on kogemus praeguseni või üks kindel kord? Panka ei ole.', [
         '— Kas oled kunagi rabas matkanud? — Jah, olen rabas [matkanud] juba aastaid. (matkama)',
         '— Millal sa seal viimati olid? — [Käisin] rabas eelmisel kevadel, suurvee ajal. (käima)',
         '— Kas oled kunagi metsas eksinud? — Seni [ei ole|pole] ma kordagi eksinud. (olema, eitus)',
@@ -695,8 +757,8 @@ export const LESSONS = withShapes({
         'viimasel ajal → täisminevik: on olnud.',
         'veel kunagi → täisminevik, eitus: ei ole / pole teinud.',
         'Kindel kord → lihtminevik: kõndisime.',
-      ]),
-      why(purpose(B.formtext('012_p_post', 'Matkablogi: kuidas ma rappa jõudsin.', 'Loe matkablogi ja kirjuta sulgudes olev tegusõna sobivas vormis. Mõtle: kogemus praeguseni (täisminevik) või kindel kord (lihtminevik)? Panka ei ole.', 'Minu esimene raba', [
+      ]), CUT_V6_FORM),
+      why(tag(purpose(B.formtext('012_p_post', 'Matkablogi: kuidas ma rappa jõudsin.', 'Kirjuta sulgudes olev tegusõna sobivas vormis: kogemus praeguseni (täisminevik) või kindel kord (lihtminevik)? Panka ei ole.', 'Minu esimene raba', [
         'Elan Eestis juba kaheksa aastat. Selle aja jooksul [olen näinud] (nägema) palju järvi ja randu, aga rappa jõudsin alles eelmisel sügisel.',
         '',
         'Sõber [kutsus] (kutsuma) mind ühel septembri laupäeval rabamatkale. Me [kõndisime] (kõndima) laudteel viis kilomeetrit ja [ronisime] (ronima) vaatetorni.',
@@ -706,7 +768,7 @@ export const LESSONS = withShapes({
         'Telkimist [ei ole|pole] (olema, eitus) ma veel proovinud, aga lõkkekohas [oleme teinud] (tegema) mitu korda suppi.',
         '',
         'Kui keegi küsib, kas raba sobib algajale, vastan: jah. Ka mina [kartsin] (kartma) alguses, et ei jaksa.',
-      ]), 'Samamoodi kirjutad kodus matkajuhile oma kogemusest.'), [
+      ]), 'Samamoodi kirjutad kodus matkajuhile oma kogemusest.'), { task: 'G13' }), [
         'Selle aja jooksul (praeguseni) → täisminevik: olen näinud.',
         'Kindel päev (ühel laupäeval) → lihtminevik: kutsus.',
         'Sama kord → lihtminevik: kõndisime.',
@@ -717,7 +779,7 @@ export const LESSONS = withShapes({
         'mitu korda praeguseni → täisminevik: oleme teinud.',
         'alguses (kindel kord minevikus) → lihtminevik: kartsin.',
       ]),
-      why(purpose(tag(B.table('012_p_register', 'Sõbrale või matkajuhile?', 'Vasakul on lause sõbrale. Paremas veerus on sama mõte kirjas matkajuhile. Kirjuta lünka puuduv sõna.', 'Sõbrale, Kirjas matkajuhile', [
+      hide(why(purpose(tag(B.table('012_p_register', 'Sõbrale või matkajuhile?', 'Vasakul on lause sõbrale. Paremas veerus on sama mõte kirjas matkajuhile. Kirjuta lünka puuduv sõna.', 'Sõbrale, Kirjas matkajuhile', [
         'Ma olen seal mitu korda käinud. | Mul on sellel rajal matkamise [kogemus].',
         'Pole kunagi telkinud. | Mul [puudub] telkimise kogemus.',
         'Ma jaksan küll kaua käia. | Olen [harjunud] pikkade matkadega.',
@@ -735,18 +797,28 @@ export const LESSONS = withShapes({
         'võib tulla → sobib (kellele?).',
         'Ütle → viisakas te-vorm: täpsustage.',
         'Kirjuta tagasi → ootan teie vastust (osastav).',
-      ]),
+      ]), CUT_V6_REGISTER),
+      voiceCorner('012_p_voice', 'õ, ö ja ü.', 'Kuula õpetajat ja loe järele. Hoia õ, ö ja ü selgelt lahus: kõndisime, öösel, üle.', [
+        'Me kõndisime laudteel viis kilomeetrit ja ronisime vaatetorni.',
+        'Öösel oli rabas külm, aga hommikul tõusis rabalt udu.',
+        'Ma olen näinud põtra, aga ma pole kunagi telgis ööbinud.',
+        'Sellest ajast saadik võtan alati kaasa paberkaardi ja taskulambi.',
+      ], 'õ/ä/ö/ü', 'Hääldusnurk (v6 §2 l), 5 minutit, üks fookus — õ, ö ja ü. Vene keele harjumusega kõlab õ sageli nagu ы või э ja ö nagu ё; põder, kõndima ja öö muutuvad siis raskesti äratuntavaks. Loe iga rida ette, õppija loeb järele, siis üksi; sina ütled, kas õ ja ö olid selged. Sama hääldus aitab jaamas 4 telefonikõnes, kus kuulaja ei näe sinu nägu.'),
+      purpose(draft('012_p_draft', 'vastus matkajuhile', 'Kirjuta vastuse algus, vähemalt 8 lauset: sinu kogemus looduses ja üks kindel kord. Kasuta täisminevikku ja lihtminevikku.', 'grammatika (täisminevik kogemuse jaoks, lihtminevik kindla korra jaoks)'), 'Vastuse algus on valmis ja õpetaja märgib kolm lauset.'),
     ],
     transfer: [
-      station(purpose(B.planning('012_t_plan', 'Kõne matkajuhile: plaan (3 minutit).', 'Matkagrupi postitus: „Laupäeval rabamatkale! 7 km rada, kogunemine kell 9 parklas, lõuna lõkkekohas, tagasi umbes kell 14. Sobib ka algajale. Kohti on 12. — Matkajuht Kaia.” Kirjuta märksõnad. Edukriteeriumid: 1) räägid oma kogemusest (täisminevik) ja ühest kindlast korrast (lihtminevik); 2) küsid vähemalt kolm küsimust; 3) lepite kokku raja, aja ja varustuse.', ['Minu kogemus looduses (olen …, pole kunagi …):', 'Üks kindel kord (millal, kus, mis juhtus):', 'Kolm küsimust matkajuhile:', 'Mida ma pean kaasa võtma?'], 1), 'Plaan aitab sul helistada rahulikult ka siis, kui midagi muutub.'), 4, 25, { final: 'negotiate' }),
-      teach(tag(purpose(B.rolecards('012_t_talk', 'Kõne matkajuhile (6–8 minutit).', 'Helista matkajuhile ja lepi kokku, kas ja kuidas sa matkale tuled. Räägi ausalt oma kogemusest.',
-        'Olukord: nägid matkagrupi postitust ja tahad laupäeval tulla.\nSinu eesmärk: saada teada, kas matk sobib sulle, ja leppida kokku rada, aeg ja varustus.\nPiirang: räägi ausalt oma kogemusest — mida oled teinud ja mida mitte.',
+      hide(station(purpose(B.planning('012_t_plan', 'Kõne matkajuhile: plaan (3 minutit).', 'Matkagrupi postitus: „Laupäeval rabamatkale! 7 km rada, kogunemine kell 9 parklas, lõuna lõkkekohas, tagasi umbes kell 14. Sobib ka algajale. Kohti on 12. — Matkajuht Kaia.” Kirjuta märksõnad. Edukriteeriumid: 1) räägid oma kogemusest (täisminevik) ja ühest kindlast korrast (lihtminevik); 2) küsid vähemalt kolm küsimust; 3) lepite kokku raja, aja ja varustuse.', ['Minu kogemus looduses (olen …, pole kunagi …):', 'Üks kindel kord (millal, kus, mis juhtus):', 'Kolm küsimust matkajuhile:', 'Mida ma pean kaasa võtma?'], 1), 'Plaan aitab sul helistada rahulikult ka siis, kui midagi muutub.'), 4, 25, { final: 'negotiate' }), CUT_V6_PLAN),
+      station(teach(mainTask(purpose(B.rolecards('012_t_talk', 'Kõne matkajuhile (8–10 minutit).', 'Helista matkajuhile ja lepi kokku, kas ja kuidas sa matkale tuled. Räägi ausalt oma kogemusest.',
+        'Olukord: nägid matkagrupi postitust: „Laupäeval rabamatkale! 7 km rada, kogunemine kell 9 parklas, lõuna lõkkekohas, tagasi umbes kell 14. Sobib ka algajale. Kohti on 12. — Matkajuht Kaia.”\nSinu eesmärk: saada teada, kas matk sobib sulle, täpsustada rada, aeg ja varustus ning kinnitada oma osalemine.\nPiirang: räägi ausalt oma kogemusest — mida oled teinud ja mida mitte.\nAbikaart: Ma olen … käinud, aga ma pole kunagi … · Kas ma võin täpsustada …? · Kas see rada sobib ka …?\nLisaväljakutse: too üks kindel kord oma kogemusest (millal, kus, mis juhtus) ja küsi, mida see matkal muudab.',
         'Matkajuhi kaart on õpetajal: rada, üks tingimus ja üks probleem.',
-        ['Ma olen … käinud, aga ma pole kunagi …', 'Kas ma võin täpsustada: …?'], ['Kas olete varem rabas käinud?', 'Sel juhul soovitan …']), 'Tulemus: selge kokkulepe — tead, kas matk sobib sulle ja mida kaasa võtta.'), { task: 'S05', main: true, level: 4 }),
-      'Õpetaja kaart (matkajuht Kaia). Ütle ainult seda, mida küsitakse. Varjatud info: 7 km rada on pärast vihma märg, vaja on kummikuid; perele ja algajale on 3 km laudtee, kus saab ka lapsega; puugid on aktiivsed; bussiga sinna ei saa, autoga saab tulla koos teistega. Küsi õpilaselt: „Kas olete varem rabas käinud? Millal?”, „Kas olete kunagi 7 km järjest kõndinud?” Takistused ükshaaval: 1) „7 km matkale on kohad täis — kas 3 km sobiks?”; 2) „Kas teil on kummikud?”; 3) „Kuidas te parklasse jõuate?” Õnnestunud, kui õpilane räägib oma kogemusest (täisminevik) ja ühest kindlast korrast (lihtminevik), küsib vähemalt kolm küsimust ning lepib kokku raja, aja ja varustuse. Seejärel üks tugevus ja üks parandus.'),
-      tag(homeTask(homeLines(purpose(B.letter('012_t_reply', 'Kodus: vastus matkajuhile (umbes 140 sõna).', `Kirjuta matkajuhile 140–160 sõna: sinu kogemus looduses (täisminevik) ja üks kindel kord (lihtminevik), mille kokku leppisite, kaks küsimust ja üks ettepanek järgmiseks matkaks. Leia RMK lehelt https://loodusegakoos.ee üks päris matkarada, mida sa tahaksid järgmisena läbida, ja lisa kirja raja nimi ja link. ${VOICE_HOME}`, 'Tere, Kaia!', 'Parimate soovidega\n(sinu nimi)', [140, 160]), 'Matkajuht paneb sinu nime nimekirja ja saab sinu ettepanekust uue matka idee.'), 6)), { task: 'W08', main: true, level: 4 }),
+        [], []), 'Tulemus: selge kokkulepe — tead, kas matk sobib sulle ja mida kaasa võtta.'), 'phone',
+      ['Ma olen … käinud, aga ma pole kunagi …', 'Kas ma võin täpsustada …?', 'Kas see rada sobib ka …?'],
+      'Too üks kindel kord oma kogemusest (millal, kus, mis juhtus) ja küsi, mida see matkal muudab.', { task: 'S05', fluency: true }),
+      'Kõne matkajuhile (v6 §2 d, phone). Abikaarti võib kasutada; märgi, kas õppija vajas seda. Lisaväljakutse on tugevale õppijale. Õpetaja kaart (matkajuht Kaia). Ütle ainult seda, mida küsitakse. Varjatud info: 7 km rada on pärast vihma märg, vaja on kummikuid; perele ja algajale on 3 km laudtee, kus saab ka lapsega; puugid on aktiivsed; bussiga sinna ei saa, autoga saab tulla koos teistega. Küsi õpilaselt: „Kas olete varem rabas käinud? Millal?”, „Kas olete kunagi 7 km järjest kõndinud?” Takistused ükshaaval: 1) „7 km matkale on kohad täis — kas 3 km sobiks?”; 2) „Kas teil on kummikud?”; 3) „Kuidas te parklasse jõuate?” Õnnestunud, kui õpilane räägib oma kogemusest (täisminevik) ja ühest kindlast korrast (lihtminevik), küsib vähemalt kolm küsimust ning lepib kokku raja, aja ja varustuse. Seejärel üks tugevus ja üks parandus.'), 4, 25, { final: 'negotiate' }),
+      exitTalk('012_t_say', 'Soovita 30 sekundiga sõbrale üht matkarada ja toeta soovitust oma kogemusega.', ['Mis rada sa soovitad ja miks?', 'Mis kogemus sul on?', 'Üks kindel kord: millal ja mis juhtus?'], 'Kas õppija toetab soovitust kogemusega (olen käinud …, seni ei ole …) ja ühe kindla korraga lihtminevikus?', 'S02', false),
+      keepPlace(purpose(selfCheck('012_t_self', ['Sain saatest aru, mida matkajuht soovitab ja millele ta oma soovituse toetab.', 'Toetasin soovitust kogemusega: olen … käinud, seni ei ole …; eelmisel kevadel nägin …', 'Leppisin matkajuhiga kokku raja, aja ja varustuse, kuigi midagi muutus.'], 'Kokkulepe tehtud', 'Ma oskan kogemusega soovitust toetada'), 'Hindad ise, mida sa tunnis õppisid, ja tõendad seda oma lausega.')),
+      tag(homeTask(homeLines(purpose(B.letter('012_t_reply', 'Kodus: vastus matkajuhile (umbes 140 sõna).', `Lõpeta tunni mustand, 140–160 sõna: kokkulepe, kaks küsimust ja üks päris rada lingiga (https://loodusegakoos.ee). ${HOME_REC} ${HARJUTA}`, 'Tere, Kaia!', 'Parimate soovidega\n(sinu nimi)', [140, 160]), 'Matkajuht paneb sinu nime nimekirja ja saab sinu ettepanekust uue matka idee.'), 6)), { task: 'W08', main: true, level: 4 }),
       writingRubric('012_t_rubric', 'Hindamisjuhend: vastus matkajuhile (12 punkti).', 'Piiripealne näidis (lühendatud, terve tekst on umbes 140 sõna; 7/12 ≈ 58 %, veel mitte 60 %): „Tere, Kaia! Ma tahan tulla matkale. Ma olen käinud rabas eelmisel suvel. See oli väga ilus. Ma pole kunagi telkinud. Mul on kummikud. Kas lapsed võivad tulla? Kus me kohtume? Järgmine matk võiks olla Viru raba. Link: loodusegakoos.ee. Aitäh!” Hinnang: ülesanne 2 (kogemus, küsimused ja ettepanek on olemas, kuid kokkulepe puudub ja link on ilma raja nimeta), ülesehitus 2 (järjekord on selge, kuid laused on loetelu ilma sidenditeta), sõnavara 2 („väga ilus” on üldine, „tahan tulla” → soovin osaleda), grammatika 1 („olen käinud … eelmisel suvel” → Eelmisel suvel käisin …; aeg on öeldud, seega lihtminevik). Kui õppija parandab ajavormid, lisab kokkuleppe ja raja nime koos lingiga, saab ta 9/12 (75 %).', true),
-      exitCheck(purpose(B.selfcheck('012_t_self', ['Ma saan raadiosaatest aru, mida matkajuht soovitab ja millele ta oma soovituse toetab.', 'Ma toetan oma soovitust kogemusega: olen … käinud, seni ei ole …; eelmisel kevadel nägin …', 'Ma lepin matkajuhiga kokku raja, aja ja varustuse ka siis, kui midagi muutub.'], 'Kokkulepe tehtud', 'Ma oskan kogemusega soovitust toetada'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.')),
       hide(station(B.text('012_t_post', 'Matkagrupi postitus', '**Laupäeval rabamatkale!** Läheme Soomaa rahvuspargis 7 km matkarajale. Pärast üleujutust võib rada olla märg. Kogunemine kell 9 parklas, lõunat teeme lõkkekohas, tagasi umbes kell 14. Sobib ka algajale. Võta kaasa vahend puukide vastu. Koha broneerimiseks kirjuta mulle: kas oled varem rabas käinud ja mis sul kaasas on. Kohti on 12. — Matkajuht Kaia'), 4, 15, { final: 'negotiate' }), 'the hike post: its facts are in the plan 012_t_plan (v5: Kasuta ≤ 5 blocks)'),
       hide(B.know('012_t_know', 'Looduslikus rabas kasvab turbakiht keskmiselt ainult umbes 0,9 millimeetrit aastas. Meetri paksune turbakiht on seega tekkinud rohkem kui tuhande aasta jooksul. Laudteed ehitatakse selleks, et matkajad ei tallaks õrna samblavaipa katki.', 'Kliimaministeerium, „Turvas pakub huvi ka meditsiinitööstusele” (2021); Tartu Ülikool, õppematerjal „Turvas”', 'Kas teadsid? Raba kasvab aeglaselt'), CUT_TIP),
       hide(tag(purpose(B.writing('012_t_start', 'Tunnis: vastuse algus.', 'Pärast kõnet kirjuta matkajuhile vastuse kaks-kolm esimest lauset: sinu kogemus ja üks kindel kord.', [2, 3], [], 0, 'g_use'), 'Kõne järel on kõik veel meeles: algus on kohe kirjas.'), { task: 'W08', level: 3 }), CUT_EXTRA),
@@ -780,11 +852,11 @@ export const LESSONS = withShapes({
       short: 'План Б: утверждение (3 мин); текст — абзацы 1, 3, 4, 5 и вопросы 1, 2, 4; станция 3 — правило и 4 соединения; объяснение без третьего препятствия.',
       hook: '«Väide: ajalugu tuleb õppida perelugudest, mitte õpikust.» Ученик сразу говорит, согласен ли он, и одну причину; потом минуту — что его семья рассказывала о каком-то важном дне. Без оценок: у учеников разный опыт этого времени. Если тема неприятна, ученик рассказывает о любом важном дне своей семьи.',
       plan: [
-        '0–5: станция 1 — утверждение и одна минута о семейной истории',
-        '5–25: станция 2 — 10 слов (2 мин), ajajoon четырёх дней и картинка (3 мин), текст «Neli päeva, mis muutsid kõike» (8 мин), 5 вопросов, из них 3 на вывод (7 мин)',
-        '25–45: станция 3 — enneminevik одной строкой, связки порядка событий, 8 соединений, рассказ деда с 10 пропусками без банка, регистр: семейный рассказ → текст по истории',
-        '45–70: станция 4 — план (3 мин), объяснение «ребёнку» со скрытой информацией (6–8 мин), разбор, начало текста',
-        '70–75: выход: три критерия и «Ma oskan …»; домашнее задание: объяснение 140 слов с настоящим источником (teletorn.ee или arhiiv.err.ee) и голосовое 1 мин',
+        '0–5: станция 1 — «Parandatud versioon»: ученик переписывает три предложения, отмеченные в черновике или ответе гиду (урок 012), и говорит одной строкой, что изменилось; потом утверждение-вопрос урока (см. выше) одной фразой',
+        '5–25: станция 2 — 10 слов и 3 слова на повтор из модуля 2 (2 мин), ajajoon четырёх дней и картинка (3 мин), текст «Neli päeva, mis muutsid kõike» (8 мин), 5 вопросов, из них 3 на вывод (7 мин)',
+        '25–48: станция 3 — правило: enneminevik одной строкой, связки порядка событий (4 мин), рассказ деда с 10 пропусками без банка (6 мин), уголок произношения: пауза перед kui-предложением (3 мин), черновик объяснения ребёнку (10 мин, обратная связь — только enneminevik и связки, отметьте три предложения)',
+        '48–68: станция 4 — объяснение «ребёнку» со скрытой информацией (8–10 мин; абикарта — слабому, Lisaväljakutse — сильному), разбор: одна сильная сторона и одна поправка',
+        '68–75: выход: 30 секунд — почему 20 августа праздник и что было до этого; самооценка 0–1–2 + своё предложение; домашнее задание: закончить объяснение (140–160 слов) с настоящим источником (teletorn.ee или arhiiv.err.ee), запись 1 мин, Harjuta → moodul 3',
         'Kui aega jääb (75–90): моя ajajoon — пять точек жизни; вы спрашиваете «Mis oli selleks ajaks juba juhtunud, kui …?», потом ученик спрашивает вас',
       ],
       sources: 'Текст — учебный KeeleSepp: порядок событий 19–22 августа 1991 по общеизвестной истории (путч в Москве, решение Верховного Совета 20.08 поздно вечером, утром 21.08 десантники у телебашни, защитники заперлись наверху, вечером путч провалился, Исландия первой признала), упрощено, без точных цифр. Спичечные коробки в дверях лифта — рассказ, который передают («räägitakse»), не документ. Для домашнего задания — настоящие источники: https://www.teletorn.ee (история башни), https://arhiiv.err.ee (архив ERR).',
@@ -802,14 +874,15 @@ export const LESSONS = withShapes({
       ],
     },
     discover: [
-      station(inLesson(teach(tag(purpose(B.speaking('013_d_talk', 'Väide: ajalugu tuleb õppida perelugudest.', 'Väide: „Ajalugu tuleb õppida perelugudest, mitte õpikust.” Ütle kohe, kas oled nõus, ja üks põhjus. Siis räägi umbes minut, mida sinu pere on rääkinud ühest tähtsast päevast.', [
+      station(half(purpose(revision('013_d_revise', 'b1b2-012', 'Kirjuta ümber kolm lauset, mille õpetaja sinu vastuses matkajuhile märkis. Ütle ühe reaga, mis muutus.'), 'Sinu vastus matkajuhile saab paremaks ja sa näed oma vigu.')), 1, 5),
+      hide(inLesson(teach(tag(purpose(B.speaking('013_d_talk', 'Väide: ajalugu tuleb õppida perelugudest.', 'Väide: „Ajalugu tuleb õppida perelugudest, mitte õpikust.” Ütle kohe, kas oled nõus, ja üks põhjus. Siis räägi umbes minut, mida sinu pere on rääkinud ühest tähtsast päevast.', [
         'Kas oled väitega nõus? Miks?',
         'Millisest tähtsast päevast on sinu pere rääkinud ja mis oli selleks ajaks juba juhtunud?',
       ], [60, 90]), 'Sinu pere lugu on ajaloo algus: õiget ega valet mälestust ei ole.'), { task: 'S02', fluency: true }),
-      'Üks-ühele: räägi ka ise üks perelugu. Ära hinda ega vaidle; kui teema on õpilasele ebamugav, küsi tema kõige varasemat mälestust. Lõpus ütle, kas õpilane ütles mõne enneminevikuvormi (oli juhtunud, olid tulnud).')), 1, 5),
-      station(tag(B.vocab('013_d_vocab', 'Tunni sõnad.', ['iseseisvus — независимость', 'taastama — восстанавливать', 'riigipööre — переворот', 'võimu haarama — захватить власть', 'otsus — решение', 'vabatahtlik — доброволец', 'lukustama — запирать', 'läbi kukkuma — провалиться', 'tunnustama — признавать', 'riigipüha — государственный праздник']), { topic: ['riigipööre', 'riigipüha'] }), 2, 20),
+      'Üks-ühele: räägi ka ise üks perelugu. Ära hinda ega vaidle; kui teema on õpilasele ebamugav, küsi tema kõige varasemat mälestust. Lõpus ütle, kas õpilane ütles mõne enneminevikuvormi (oli juhtunud, olid tulnud).')), CUT_V6_HOOK),
+      station(half(withReview(tag(B.vocab('013_d_vocab', 'Tunni sõnad.', ['iseseisvus — независимость', 'taastama — восстанавливать', 'riigipööre — переворот', 'võimu haarama — захватить власть', 'otsus — решение', 'vabatahtlik — доброволец', 'lukustama — запирать', 'läbi kukkuma — провалиться', 'tunnustama — признавать', 'riigipüha — государственный праздник']), { topic: ['riigipööre', 'riigipüha'] }), ['otsustama', 'teatama', 'julgema'])), 2, 20),
       purpose(B.diagram('013_d_scheme', 'timeline', { title: 'Skeem: neli päeva augustis.', instruction: 'Vaata ajajoont enne lugemist. Lugedes kirjuta iga punkti juurde, mis oli selleks ajaks juba juhtunud (enneminevik).', nodes: '19. august | Moskvas püütakse võimu haarata\n20. august, hilisõhtu | Toompeal võetakse vastu otsus iseseisvuse taastamisest\n21. august, hommik | sõdurid jõuavad teletorni juurde\n21. august, õhtu | riigipööre on läbi kukkunud, sõdurid lahkuvad\n22. august | esimene riik tunnustab Eesti iseseisvust' }, 'full', 'g_read'), 'Ajajoon näitab, mis juhtus enne ja mis pärast.'),
-      why(teach(tag(purpose(B.reading('013_d_text', 'Loe teksti.', 'Loe teksti (umbes 8 minutit) ja vasta küsimustele. Küsimustele 3–5 ei ole vastust tekstis sõna-sõnalt: järelda ja näita lauset, millele vastus toetub.', 'Neli päeva, mis muutsid kõike', [
+      why(teach(tag(purpose(B.reading('013_d_text', 'Loe teksti.', 'Loe teksti umbes 8 minutit. Pane sündmused ajajoonele; küsimustes 3–5 järelda ja näita lauset tekstist.', 'Neli päeva, mis muutsid kõike', [
         'Kui küsida, mis juhtus 20. augustil 1991, saab sageli lühikese vastuse: „Eesti taastas iseseisvuse.” See on õige, kuid päev ise oli palju segasem, kui ajalooõpikust paista võib. Õhtul, kui otsus lõpuks vastu võeti, ei teadnud keegi, kas järgmine hommik toob vabaduse või sõdurid. Selleks ajaks olid inimesed juba kaks päeva raadiot kuulanud ja oodanud. Paljud ei olnud öösel peaaegu üldse maganud. Need neli päeva tasub seepärast jutustada mitte ühe lausega, vaid samm-sammult, nagu need tol ajal inimeste jaoks kulgesid.',
         'Kõik oli alanud 19. augusti hommikul Moskvas. Grupp Nõukogude Liidu juhte oli püüdnud võimu enda kätte haarata. Telerist näidati terve päeva balletti „Luikede järv” ja uudiseid peaaegu ei olnud. Paljud mäletavad, et just see ballett oli kõige hirmutavam märk: kui teles ei räägita midagi, siis on juhtunud midagi suurt. Eestis kuulati samal ajal raadiot, helistati sugulastele ja küsiti üksteiselt, kas keegi teab rohkem.',
         'Eestis said poliitikud kiiresti aru, et kui nüüd ei tegutseta, võib võimalus kaduda aastateks. Ülemnõukogu kogunes Toompeale ja arutas terve päeva. Kõik ei olnud ühel meelel: mõni kartis, et kiire otsus toob kaasa veel suurema ohu, teine leidis, et ootamine on ohtlikum. Alles hilisõhtul, pärast seda, kui oli leitud piisavalt toetajaid, võeti vastu otsus Eesti riikliku iseseisvuse kohta. Selleks ajaks olid paljud inimesed juba Toompea lossi juurde tulnud, et seda vajaduse korral kaitsta.',
@@ -862,12 +935,13 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(teach(B.notice('013_p_notice', 'Märka: mis oli selleks ajaks juba juhtunud?', [
-        'Tekstist: **Selleks ajaks olid** inimesed juba kaks päeva raadiot **kuulanud**. · **Alles hilisõhtul, pärast seda, kui oli leitud** piisavalt toetajaid, **võeti** otsus vastu. · **Niipea kui selgus**, et riigipööre **oli läbi kukkunud**, **lahkusid** sõdurid.',
-        'Kordamine (B1): enneminevik = **olema** lihtminevikus + **-nud**: ma **olin** teinud; eitus: ma **ei olnud** kuulnud · B2: kaks minevikusündmust ühes lauses — varasem enneminevikus, hilisem lihtminevikus: **Kui** sõdurid **jõudsid**, **olid** kaitsjad end juba **lukustanud**.',
-        'Sidendid: **selleks ajaks, kui** …; **pärast seda, kui** … **oli** + -nud; **niipea kui** + lihtminevik (kohe pärast); **alles siis, kui** … (mitte varem); **enne kui** + lihtminevik',
-        'Umbisikuline enneminevik: otsus **oli** juba **vastu võetud** · sõnajärg: **Kui** ma Eestisse tulin, **olin** ma juba …',
-      ], 'full'), 'Kordamine ühe minutiga (olin teinud, oli tulnud) — B1. Siis B2 samm: sidendid, mis näitavad järjekorda. Joonista tahvlile kaks punkti ajajoonel ja küsi iga lause juures: „Mis juhtus enne?” Lase õpilasel öelda üks lause oma elust iga sidendiga.'), 3, 20),
-      why(teach(purpose(B.transformation('013_p_join', 'Minu ajajoone laused.', 'Need on õppijate ajajoonte märkmed. Tee kahest lausest üks antud sidendiga; varasem sündmus läheb enneminevikku.', [
+        'Tekstist: Selleks ajaks olid inimesed juba kaks päeva raadiot kuulanud. · Alles hilisõhtul, pärast seda, kui oli leitud piisavalt toetajaid, võeti otsus vastu. · Niipea kui selgus, et riigipööre oli läbi kukkunud, lahkusid sõdurid.',
+        'Kordamine (B1): enneminevik = olema lihtminevikus + -nud: ma olin teinud; eitus: ta **ei olnud** varem näinud · B2: kaks minevikusündmust ühes lauses — varasem enneminevikus, hilisem lihtminevikus: Kui vanaisa koju **jõudis**, **oli** vanaema juba tunde raadiot kuulanud.',
+        'Sidendid: selleks ajaks, kui … — naabrid **olid** juba kogunenud · pärast seda, kui … oli + -nud · niipea kui + lihtminevik: niipea kui ta tööle **läks** … · alles siis, kui … — alles siis **said** nad magama minna · enne kui + lihtminevik',
+        'Umbisikuline enneminevik: otsus oli juba vastu **võetud** · hilisem sündmus lihtminevikus: raadiost **kuulsid** nad uudist · sõnajärg: Kui ma Eestisse tulin, olin ma juba …',
+        'Vene keeles „когда он пришёл, она уже слушала радио” — eesti keeles varasem asi enneminevikus: oli juba kuulanud.',
+      ], 'full'), 'Kordamine ühe minutiga (olin teinud, oli tulnud) — B1. Siis B2 samm: sidendid, mis näitavad järjekorda. Joonista tahvlile kaks punkti ajajoonel ja küsi iga lause juures: „Mis juhtus enne?” Rõhutatud on ainult vormid, mida õppija vanaisa loos ise kirjutab. L1 rida: vene keeles üks minevik, eesti keeles varasem asi enneminevikus.'), 3, 23),
+      hide(why(teach(purpose(B.transformation('013_p_join', 'Minu ajajoone laused.', 'Need on õppijate ajajoonte märkmed. Tee kahest lausest üks antud sidendiga; varasem sündmus läheb enneminevikku.', [
         ['Ma tulin Eestisse. Enne seda lõpetasin ma ülikooli.', 'kui … juba', 'Kui ma Eestisse tulin, olin ma juba ülikooli lõpetanud.|Kui ma Eestisse tulin, olin juba ülikooli lõpetanud.'],
         ['Ma alustasin kursusega. Enne seda töötasin ma kaks aastat Narvas.', 'enne kui', 'Enne kui ma kursusega alustasin, olin ma kaks aastat Narvas töötanud.|Enne kui ma kursusega alustasin, olin kaks aastat Narvas töötanud.'],
         ['Mu tütar sündis. Me olime juba Tartusse kolinud.', 'selleks ajaks, kui', 'Selleks ajaks, kui mu tütar sündis, olime me juba Tartusse kolinud.|Selleks ajaks, kui mu tütar sündis, olime juba Tartusse kolinud.'],
@@ -886,7 +960,7 @@ export const LESSONS = withShapes({
         'alles siis, kui + enneminevik: olin kuulnud; hilisem → sain aru.',
         'Varasem sündmus (lukustasid) → enneminevik: olid lukustanud.',
         'Tegija pole tähtis → umbisikuline enneminevik: olid kinni pandud.',
-      ]),
+      ]), CUT_V6_FORM),
       why(purpose(B.formtext('013_p_story', 'Vanaisa lugu: 20. august meie peres.', 'Loe pere lugu ja kirjuta sulgudes olev tegusõna sobivas vormis. Mõtle: mis juhtus enne (enneminevik) ja mis pärast (lihtminevik)? Panka ei ole.', '20. august meie köögis', [
         'Minu vanaisa töötas 1991. aastal Tartus bussijuhina. Kui ta 20. augusti õhtul koju [jõudis] (jõudma), [oli] (olema) vanaema raadiot kuulanud juba mitu tundi.',
         'Nad ei teadnud, mis homme juhtub. Selleks ajaks [olid] (olema) naabrid juba nende kööki kogunenud, sest kellelgi teisel ei olnud head raadiot.',
@@ -905,7 +979,7 @@ export const LESSONS = withShapes({
         'pärast seda, kui + enneminevik: olid (lahkunud).',
         'Hilisem sündmus → lihtminevik: said.',
       ]),
-      why(purpose(tag(B.table('013_p_register', 'Pere jutt või ajalootekst?', 'Vasakul on lause pere jutust. Paremas veerus on sama mõte ajalootekstis. Kirjuta lünka puuduv sõna.', 'Pere jutt, Ajalootekst', [
+      hide(why(purpose(tag(B.table('013_p_register', 'Pere jutt või ajalootekst?', 'Vasakul on lause pere jutust. Paremas veerus on sama mõte ajalootekstis. Kirjuta lünka puuduv sõna.', 'Pere jutt, Ajalootekst', [
         'Moskvas tahtsid mõned juhid võimu endale. | Moskvas püüti võimu [haarata].',
         'Toompeal otsustati, et Eesti on jälle vaba. | Toompeal võeti vastu [otsus] iseseisvuse kohta.',
         'Sõdurid tulid torni juurde. | Nõukogude sõdurid [jõudsid] teletorni juurde.',
@@ -923,22 +997,32 @@ export const LESSONS = withShapes({
         'ütles, et on riik → tunnustas (mida?) iseseisvust.',
         'ei saanud surma → ei hukkunud.',
         'vaba päev → riigipüha.',
-      ]),
+      ]), CUT_V6_REGISTER),
+      voiceCorner('013_p_voice', 'paus enne kui-lauset.', 'Kuula õpetajat ja loe järele. Pikas lauses tee koma juures väike paus; hääl jääb enne pausi üles.', [
+        'Kui vanaisa koju jõudis, oli vanaema raadiot kuulanud juba mitu tundi.',
+        'Selleks ajaks, kui sõdurid kohale jõudsid, olid kaitsjad end juba lukustanud.',
+        'Niipea kui selgus, et riigipööre oli läbi kukkunud, lahkusid sõdurid.',
+        'Alles siis, kui kõik oli läbi, said inimesed rahulikult magama minna.',
+      ], 'intonatsioon', 'Hääldusnurk (v6 §2 l), 5 minutit, üks fookus — intonatsioon pikas lauses. Kui-lause või selleks ajaks, kui … lõpus jääb hääl üles ja tuleb väike paus; alles pealause lõpus langeb hääl. Nii kuuleb kuulaja, et lugu jätkub, ja saab aru, mis juhtus enne. Loe iga rida ette, õppija loeb järele, siis üksi; sina ütled, kas paus ja hääle tõus olid õiges kohas. Sama intonatsioon aitab jaamas 4 lapsele selgitades.'),
+      purpose(draft('013_p_draft', 'selgitus lapsele', 'Kirjuta selgituse algus, vähemalt 8 lühikest lauset: mis juhtus 1991. aasta augustis ja mis oli juhtunud enne.', 'grammatika (enneminevik varasema sündmuse jaoks; sidendid selleks ajaks, kui … ja pärast seda, kui …)'), 'Selgituse algus on valmis ja õpetaja märgib kolm lauset.'),
     ],
     transfer: [
-      station(purpose(B.planning('013_t_plan', 'Selgitus lapsele: plaan (3 minutit).', 'Sõbra kümneaastane laps küsib: „Miks me 20. augustil koolis ei käi? Mis siis juhtus?” Kirjuta märksõnad. Edukriteeriumid: 1) sündmused on õiges järjekorras; 2) vähemalt kolm korda ütled, mis oli juhtunud enne (enneminevik); 3) laused on lühikesed ja raske sõna on selgitatud.', ['Mis juhtus Moskvas ja Toompeal?', 'Mis oli juhtunud enne, kui sõdurid teletorni jõudsid?', 'Kuidas kõik lõppes ja miks see päev on riigipüha?', 'Üks pere mälestus (või minu ajajoon):'], 1), 'Plaan aitab sul selgitada lihtsalt ka siis, kui laps küsib midagi ootamatut.'), 4, 25, { final: 'explain' }),
-      teach(tag(purpose(B.rolecards('013_t_child', 'Laps küsib (6–8 minutit).', 'Õpetaja on kümneaastane laps. Selgita talle, mis juhtus 1991. aasta augustis ja miks 20. august on riigipüha. Kontrolli lõpus, kas laps sai aru.',
-        'Olukord: sõbra kümneaastane laps küsib: „Miks me 20. augustil koolis ei käi? Mis siis juhtus?”\nSinu eesmärk: laps saab aru, mis juhtus ja mis oli juhtunud enne, ning kuuleb ühte pere mälestust.\nPiirang: laps on kümneaastane — kasuta lühikesi lauseid ja selgita iga rasket sõna.',
+      hide(station(purpose(B.planning('013_t_plan', 'Selgitus lapsele: plaan (3 minutit).', 'Sõbra kümneaastane laps küsib: „Miks me 20. augustil koolis ei käi? Mis siis juhtus?” Kirjuta märksõnad. Edukriteeriumid: 1) sündmused on õiges järjekorras; 2) vähemalt kolm korda ütled, mis oli juhtunud enne (enneminevik); 3) laused on lühikesed ja raske sõna on selgitatud.', ['Mis juhtus Moskvas ja Toompeal?', 'Mis oli juhtunud enne, kui sõdurid teletorni jõudsid?', 'Kuidas kõik lõppes ja miks see päev on riigipüha?', 'Üks pere mälestus (või minu ajajoon):'], 1), 'Plaan aitab sul selgitada lihtsalt ka siis, kui laps küsib midagi ootamatut.'), 4, 25, { final: 'explain' }), CUT_V6_PLAN),
+      station(teach(mainTask(purpose(B.rolecards('013_t_child', 'Laps küsib (8–10 minutit).', 'Õpetaja on kümneaastane laps. Selgita, mis juhtus 1991. aasta augustis ja miks 20. august on riigipüha. Kontrolli, kas laps sai aru.',
+        'Olukord: sõbra kümneaastane laps küsib: „Miks me 20. augustil koolis ei käi? Mis siis juhtus?”\nSinu eesmärk: laps saab aru, mis juhtus ja mis oli juhtunud enne, ning kuuleb ühte pere mälestust.\nPiirang: laps on kümneaastane — kasuta lühikesi lauseid ja selgita iga rasket sõna.\nAbikaart: Kõigepealt otsustati Toompeal … · Selleks ajaks olid inimesed … · Raadios teatati, et …\nLisaväljakutse: räägi üks pere mälestus ja ütle, miks inimesed julgesid torni alla minna.',
         'Lapse kaart on õpetajal: mida ta juba „teab” ja mida ta valesti arvab.',
-        ['Kõigepealt …', 'Selleks ajaks olid …'], ['Aga miks …?', 'Mis see … on?']), 'Laps jutustab sinu loo homme klassis edasi.'), { task: 'S13', main: true, level: 4 }),
-      'Õpetaja kaart (kümneaastane laps). Varjatud info: oled koolis kuulnud, et „20. augustil sai Eesti esimest korda riigiks” (vale: iseseisvus taastati, riik oli olnud ka enne); sa ei tea, mis on riigipööre ega Ülemnõukogu; vanaisa on rääkinud tikutoosidest, aga sina arvad, et sõdurid tulistasid. Ütle seda ainult siis, kui õpilane küsib, või kasuta takistustena ükshaaval: 1) „Aga õpetaja ütles, et Eesti sündis siis!” (õpilane parandab: taastas iseseisvuse, riik oli olnud ka varem); 2) „Mis on riigipööre?” (õpilane selgitab lihtsalt); 3) „Kas sõdurid tulistasid?” (ei, keegi ei saanud surma; nad lahkusid, kui …). Õnnestunud, kui: sündmused on õiges järjekorras, vähemalt kolm enneminevikuvormi (oli juhtunud, olid lukustanud …), raske sõna on selgitatud ja õpilane kontrollib lõpus, kas laps sai aru. Seejärel üks tugevus ja üks parandus.'),
-      tag(homeTask(homeLines(purpose(B.examWriting('013_t_explain', 'Kodus: selgitus lapsele (umbes 140 sõna) koos päris allikaga.', `Kirjuta lapsele 140–160 sõna lihtsate lausetega. Võta üks fakt päris allikast (Tallinna Teletorn https://www.teletorn.ee või ERR-i arhiiv https://arhiiv.err.ee) ja kirjuta lõppu allika pealkiri ja link. ${VOICE_HOME}`, 'vastus', {
+        [], []), 'Laps jutustab sinu loo homme klassis edasi.'), 'mediation',
+      ['Kõigepealt otsustati Toompeal …', 'Selleks ajaks olid inimesed …', 'Raadios teatati, et …'],
+      'Räägi üks pere mälestus ja ütle, miks inimesed julgesid torni alla minna.', { task: 'S13', fluency: true }),
+      'Selgitus lapsele (v6 §2 d, mediation: tekstist saadud teadmine läheb inimesele, kes seda ei tea). Abikaarti võib kasutada; märgi, kas õppija vajas seda. Lisaväljakutse on tugevale õppijale. Õpetaja kaart (kümneaastane laps). Varjatud info: oled koolis kuulnud, et „20. augustil sai Eesti esimest korda riigiks” (vale: iseseisvus taastati, riik oli olnud ka enne); sa ei tea, mis on riigipööre ega Ülemnõukogu; vanaisa on rääkinud tikutoosidest, aga sina arvad, et sõdurid tulistasid. Ütle seda ainult siis, kui õpilane küsib, või kasuta takistustena ükshaaval: 1) „Aga õpetaja ütles, et Eesti sündis siis!” (õpilane parandab: taastas iseseisvuse, riik oli olnud ka varem); 2) „Mis on riigipööre?” (õpilane selgitab lihtsalt); 3) „Kas sõdurid tulistasid?” (ei, keegi ei saanud surma; nad lahkusid, kui …). Õnnestunud, kui: sündmused on õiges järjekorras, vähemalt kolm enneminevikuvormi (oli juhtunud, olid lukustanud …), raske sõna on selgitatud ja õpilane kontrollib lõpus, kas laps sai aru. Seejärel üks tugevus ja üks parandus.'), 4, 22, { final: 'explain' }),
+      exitTalk('013_t_say', 'Ütle 30 sekundiga lapsele, miks 20. august on riigipüha. Ütle ka, mis oli juhtunud enne.', ['Mis juhtus 20. augustil?', 'Mis oli juhtunud enne?', 'Kuidas kõik lõppes?'], 'Kas sündmused on õiges järjekorras ja kas on vähemalt üks enneminevikuvorm (oli juhtunud, olid lukustanud)?', 'S13', false),
+      keepPlace(purpose(selfCheck('013_t_self', ['Panin tekstist sündmused ajajoonele ja järeldasin, mis oli juhtunud enne.', 'Näitasin järjekorda: selleks ajaks, kui …; pärast seda, kui … oli …; niipea kui …; enne kui …', 'Selgitasin lapsele lihtsalt, mis juhtus 1991. aasta augustis, ka siis, kui ta arvas valesti.'], 'Ajajoon valmis', 'Ma oskan sündmuste järjekorda selgitada'), 'Hindad ise, mida sa tunnis õppisid, ja tõendad seda oma lausega.')),
+      tag(homeTask(homeLines(mediaLog(purpose(B.examWriting('013_t_explain', 'Kodus: selgitus lapsele (umbes 140 sõna) koos päris allikaga.', `Lõpeta tunni mustand: selgitus lapsele, 140–160 sõna, üks fakt päris allikast lingiga (https://www.teletorn.ee või https://arhiiv.err.ee). ${HOME_REC} ${HARJUTA}`, 'vastus', {
         situation: 'Selgitus kümneaastasele lapsele: miks 20. august on Eestis riigipüha.',
         points: ['mis juhtus 20. ja 21. augustil 1991', 'mis oli juhtunud enne (Moskva)', 'mis juhtus pärast', 'pere mälestus ja fakt allikast koos lingiga'],
         words: [140, 160],
-      }), 'Laps saab sinu selgitusest aru ja allikast saab ta ise edasi lugeda.'), 4)), { task: 'W12', main: true, level: 4 }),
+      }), 'Laps saab sinu selgitusest aru ja allikast saab ta ise edasi lugeda.')), 4)), { task: 'W12', main: true, level: 4 }),
       writingRubric('013_t_rubric', 'Hindamisjuhend: selgitus lapsele (12 punkti).', 'Piiripealne näidis (lühendatud, terve tekst on umbes 140 sõna; 7/12 ≈ 58 %, veel mitte 60 %): „1991. aastal Moskvas oli riigipööre. Siis Eesti võttis otsuse, et on vaba. Hommikul sõdurid tulid teletorni, aga inimesed juba lukustasid uksed. Õhtul sõdurid läksid ära. Minu vanaema oli siis Narvas ja ta kartis. Allikas: teletorn.ee.” Hinnang: ülesanne 2 (kõik osad on olemas, kuid raske sõna „riigipööre” on lapsele selgitamata ja allikal pole pealkirja), ülesehitus 2 (järjekord on õige, kuid sidendeid on vähe: siis, hommikul, õhtul), sõnavara 2 („võttis otsuse” → võttis vastu otsuse; „läksid ära” → lahkusid), grammatika 1 („inimesed juba lukustasid” → olid juba lukustanud — varasem sündmus; „Siis Eesti võttis” → Siis võttis Eesti; „Hommikul sõdurid tulid” → Hommikul tulid sõdurid). Kui õppija parandab enneminevikku ja sõnajärge ning selgitab ühe raske sõna, saab ta 9/12 (75 %).', true),
-      exitCheck(purpose(B.selfcheck('013_t_self', ['Ma panen tekstist sündmused ajajoonele ja järeldan, mis oli juhtunud enne.', 'Ma näitan järjekorda: selleks ajaks, kui …; pärast seda, kui … oli …; niipea kui …; enne kui …', 'Ma selgitan lapsele lihtsalt, mis juhtus 1991. aasta augustis, ka siis, kui ta arvab valesti.'], 'Ajajoon valmis', 'Ma oskan sündmuste järjekorda selgitada'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.')),
       hide(station(B.text('013_t_ask', 'Laps küsib', 'Sõbra kümneaastasel lapsel (või sinu lapselapsel) on palve: „Räägi mulle, miks me 20. augustil koolis ei käi. Mis siis juhtus?” Ta tahab lühikest ja selget vastust, mis juhtus — ja kuulda ka sinu pere mälestust sellest ajast.'), 4, 15, { final: 'explain' }), 'the child\'s question: it is in the plan 013_t_plan and the role card 013_t_child (v5: Kasuta ≤ 5 blocks)'),
       hide(tag(purpose(B.writing('013_t_start', 'Tunnis: selgituse algus.', 'Räägi plaan õpetajale, siis kirjuta selgituse kaks-kolm esimest lauset lapsele arusaadavalt.', [2, 3], [], 0, 'g_use'), 'Esimesed laused näitavad, kas laps saab aru, mis juhtus enne ja mis pärast.'), { task: 'W12', level: 3 }), CUT_EXTRA),
       hide(extension(teach(tag(purpose(B.speaking('013_t_more', 'Minu ajajoon', 'Joonista oma elu ajajoon viie punktiga. Õpetaja küsib: „Mis oli selleks ajaks juba juhtunud, kui …?”', [
@@ -972,11 +1056,11 @@ export const LESSONS = withShapes({
       short: 'План Б: утверждение (3 мин); радио — один раз и утверждения 1–6; станция 3 — правило и 4 преобразования; дебаты по 2 аргумента без нового обстоятельства.',
       hook: '«Väide: inimene õpib ainult oma vigadest, mitte teiste omadest.» Ученик сразу говорит, согласен ли он, и одну причину; потом минуту — об одной своей ошибке, из которой он чему-то научился (деньги, язык, работа, поездка). Вы рассказываете свою последним. Скажите вслух: жертвы мошенников — не «глупые», мошенники работают профессионально.',
       plan: [
-        '0–5: станция 1 — утверждение и одна минута о своей ошибке',
-        '5–25: станция 2 — 10 слов (2 мин), схема мошеннического звонка и картинка (3 мин), радиобеседа дважды (8 мин), 10 утверждений, ложные исправить (7 мин)',
-        '25–45: станция 3 — tingiv kõneviis одной строкой, прошедшее условное (oleksin pidanud, poleks tohtinud, oleks võinud), 8 преобразований, история соседа с 10 пропусками без банка, регистр: семейный чат → письмо в банк',
-        '45–70: станция 4 — план аргументов (4 мин), дебаты с карточками (до 4 мин) + новое обстоятельство, общее предложение одной фразой, начало текста',
-        '70–75: выход: три критерия и «Ma oskan …»; домашнее задание: мнение 180 слов и голосовое 1 мин',
+        '0–5: станция 1 — «Parandatud versioon»: ученик переписывает три предложения, отмеченные в черновике или объяснении ребёнку (урок 013), и говорит одной строкой, что изменилось; потом утверждение-вопрос урока (см. выше) одной фразой',
+        '5–25: станция 2 — 10 слов и 3 слова на повтор из модуля 2 (2 мин), схема мошеннического звонка и картинка (3 мин), радиобеседа дважды (8 мин), 10 утверждений, ложные исправить (7 мин)',
+        '25–45: станция 3 — правило: tingiv kõneviis одной строкой, прошедшее условное (oleksin pidanud, poleks tohtinud) (3 мин), история соседа с 10 пропусками без банка (5 мин), уголок произношения: shadowing за гостьей радио (3 мин), черновик мнения (9–10 мин, обратная связь — только прошедшее условное, отметьте три предложения)',
+        '45–68: станция 4 — дебаты с карточками (до 4 мин) + новое обстоятельство, общее предложение одной фразой (абикарта — слабому, Lisaväljakutse — сильному), разбор: одна сильная сторона и одна поправка',
+        '68–75: выход: 30 секунд — что надо было сделать иначе и кто должен нести ущерб; самооценка 0–1–2 + своё предложение; домашнее задание: закончить мнение (170–190 слов) — его читает и отвечает однокурсник, запись 1 мин, Harjuta → moodul 3',
         'Kui aega jääb (75–90): «Hoiatuslugu» — ученик за 2 минуты рассказывает свою ошибку «члену семьи» пятью шагами (фон, событие, что было до, чему научился, oleksin pidanud), вы задаёте два вопроса',
       ],
       sources: 'Радиобеседа и Tiina — учебный текст KeeleSepp, вымышленный человек; схема звонка (посылка → «отдел безопасности банка» → «полиция», просьба подтвердить Smart-ID, запрет перезванивать и рассказывать) — по общему описанию полиции и банков, без точных сумм. Советы: https://pettuseinfo.ee.',
@@ -994,12 +1078,13 @@ export const LESSONS = withShapes({
       ],
     },
     discover: [
-      station(inLesson(teach(tag(purpose(B.speaking('014_d_talk', 'Väide: inimene õpib ainult oma vigadest.', 'Väide: „Inimene õpib ainult oma vigadest, mitte teiste omadest.” Ütle kohe, kas oled nõus, ja üks põhjus. Siis räägi umbes minut ühest veast, millest sa midagi õppisid.', [
+      station(half(purpose(revision('014_d_revise', 'b1b2-013', 'Kirjuta ümber kolm lauset, mille õpetaja sinu selgituses lapsele märkis. Ütle ühe reaga, mis muutus.'), 'Sinu selgitus lapsele saab paremaks ja sa näed oma vigu.')), 1, 5),
+      hide(inLesson(teach(tag(purpose(B.speaking('014_d_talk', 'Väide: inimene õpib ainult oma vigadest.', 'Väide: „Inimene õpib ainult oma vigadest, mitte teiste omadest.” Ütle kohe, kas oled nõus, ja üks põhjus. Siis räägi umbes minut ühest veast, millest sa midagi õppisid.', [
         'Kas oled väitega nõus? Miks?',
         'Mis juhtus, mida sa sellest õppisid ja mida teeksid nüüd teisiti?',
       ], [60, 90]), 'Sinu enda viga on tunni esimene näide.'), { task: 'S07', fluency: true }),
-      'Üks-ühele: räägi enne ise lühidalt üks oma viga (näiteks keeleviga, mis tegi kõigile nalja). Ära paranda; lõpus küsi: „Mida sa oleksid pidanud tegema teisiti?” ja kuula, kas tuleb tingiva kõneviisi minevik.')), 1, 5),
-      station(tag(B.vocab('014_d_vocab', 'Tunni sõnad.', ['petis — мошенник', 'pettus — обман', 'kahju — ущерб', 'hüvitama — возмещать', 'kaotama — терять', 'kinnitama — подтверждать', 'kahtlane — подозрительный', 'toru ära panema — положить трубку', 'kahetsema — сожалеть', 'vastutama — отвечать (за что)']), { topic: ['hüvitama'] }), 2, 20),
+      'Üks-ühele: räägi enne ise lühidalt üks oma viga (näiteks keeleviga, mis tegi kõigile nalja). Ära paranda; lõpus küsi: „Mida sa oleksid pidanud tegema teisiti?” ja kuula, kas tuleb tingiva kõneviisi minevik.')), CUT_V6_HOOK),
+      station(half(withReview(tag(B.vocab('014_d_vocab', 'Tunni sõnad.', ['petis — мошенник', 'pettus — обман', 'kahju — ущерб', 'hüvitama — возмещать', 'kaotama — терять', 'kinnitama — подтверждать', 'kahtlane — подозрительный', 'toru ära panema — положить трубку', 'kahetsema — сожалеть', 'vastutama — отвечать (за что)']), { topic: ['hüvitama'] }), ['õiglane', 'nõudma', 'süüdistus'])), 2, 20),
       purpose(B.diagram('014_d_scheme', 'flow', { title: 'Skeem: petukõne viis sammu.', instruction: 'Vaata skeemi enne kuulamist. Kuulates märgi, mis sammus oleks helistatav võinud kõne katkestada.', nodes: 'Hirm: „Teie kontolt tehakse kahtlast makset!”\nKiirustamine: „Iga minut on tähtis.”\nUsaldus: „Me oleme teie poolel. Kohe helistab ka politsei.”\nKinnitus: „Kinnitage päring oma PIN-koodiga.”\nSaladus: „Ärge rääkige sellest kellelegi.”' }, 'full', 'g_read'), 'Skeem näitab, kuidas petukõne on üles ehitatud ja kus seda saab katkestada.'),
       why(teach(tag(purpose(B.examListen('014_d_listen', 'Kuulamine: viga, millest räägitakse harva.', 'Raadiosaates räägib naine, kuidas ta langes telefonipettuse ohvriks. Loe enne väited läbi. Kuula saadet kaks korda ja märgi, kas väide on õige või vale.', 'truefalse', [
         'Saatejuht: Tere! Saates „Rahakott” räägime täna vigadest, mida on teinud paljud, aga millest räägitakse harva. Stuudios on Tiina, kes kaotas eelmisel aastal petturitele oma säästud. Tiina, aitäh, et tulite. Mis juhtus?',
@@ -1069,14 +1154,14 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(teach(B.notice('014_p_notice', 'Märka: mida oleks pidanud tegema?', [
-        'Saatest: **Oleksin pidanud** aru saama juba siis, kui ta mind kiirustas. · Ma **poleks tohtinud** lingile vajutada. · Pank **oleks võinud** makse vähemalt peatada.',
-        'Kordamine (B1): tingiv kõneviis olevikus — ma **peaksin**, sa **võiksid**, ta **oleks** · loos: helistas (sündmus), **olin** just palga **saanud** (enne)',
-        'B2: tingiva kõneviisi minevik = **oleks** (+ isikulõpp) + **-nud**: ma **oleksin teinud**, ta **oleks teinud**, me **oleksime teinud** · eitus: ma **ei oleks** / **poleks** teinud',
-        'Kahetsus ja kriitika: **oleksin pidanud** + **-ma** (kohustus, mis jäi täitmata) · **poleks tohtinud** + **-da** (keeld) · **oleks võinud** + **-da** (võimalus, mida ei kasutatud)',
-        'Mõeldud minevik: **Kui** ma **oleksin** kohe toru ära **pannud**, **ei oleks** raha **kadunud**. (kui-lause järel tegusõna kohe)',
-        'Nõuanne teisele: Ma **oleksin pidanud** kohe ise pangale helistama. → **Pane** sina toru kohe ära ja **helista** ise.',
-      ], 'full'), 'Kordamine ühe minutiga: tingiv kõneviis olevikus (peaksin). Siis B2 samm: minevikus — mida jäi tegemata. Küsi iga lause juures: „Kas see juhtus? Kas see on kahetsus, keeld või kasutamata võimalus?” Pea meeles tegevusnime: pidama + -ma, tohtima ja võima + -da.'), 3, 20),
-      why(purpose(B.transformation('014_p_regret', 'Mida oleks pidanud tegema teisiti?', 'Kirjuta lause ümber antud sõnadega tingiva kõneviisi minevikus. Mõtle, kas see on kahetsus, keeld või kasutamata võimalus.', [
+        'Saatest: Oleksin pidanud aru saama juba siis, kui ta mind kiirustas. · Ma poleks tohtinud lingile vajutada. · Pank oleks võinud makse vähemalt peatada.',
+        'Kordamine (B1): tingiv kõneviis olevikus — ma peaksin, sa võiksid · loos: taust ja sündmus lihtminevikus (naaber **vaatas** telerit, telefon **helises**, ta **kinnitas** päringu), varasem asi enneminevikus (ta **oli** pangast kirja **saanud**; raha oli juba **kadunud**)',
+        'B2: tingiva kõneviisi minevik = oleks (+ isikulõpp) + -nud: ma oleksin teinud, ta oleks teinud, me oleksime teinud · eitus: ma ei oleks / poleks teinud',
+        'Kahetsus ja kriitika: **oleksin pidanud** + -ma (kohustus, mis jäi täitmata) · **poleks tohtinud** + -da (keeld) · oleks võinud + -da (võimalus, mida ei kasutatud)',
+        'Mõeldud minevik: Kui ma **oleksin** kohe ise **helistanud**, oleks raha alles. (kui-lause järel tegusõna kohe) · mis kestab praeguseni: sellest ajast saadik **on** ta kõiki **hoiatanud**',
+        'Vene keeles „надо было положить трубку” — eesti keeles: oleksin pidanud toru ära panema (pidama + ma-tegevusnimi).',
+      ], 'full'), 'Kordamine ühe minutiga: tingiv kõneviis olevikus (peaksin). Siis B2 samm: minevikus — mida jäi tegemata. Küsi iga lause juures: „Kas see juhtus? Kas see on kahetsus, keeld või kasutamata võimalus?” Pea meeles tegevusnime: pidama + -ma, tohtima ja võima + -da. Rõhutatud on ainult vormid, mida õppija naabri loos ise kirjutab.'), 3, 20),
+      hide(why(purpose(B.transformation('014_p_regret', 'Mida oleks pidanud tegema teisiti?', 'Kirjuta lause ümber antud sõnadega tingiva kõneviisi minevikus. Mõtle, kas see on kahetsus, keeld või kasutamata võimalus.', [
         ['Ma ei pannud toru kohe ära. (kahetsus)', 'oleksin pidanud', 'Ma oleksin pidanud toru kohe ära panema.|Oleksin pidanud toru kohe ära panema.'],
         ['Ma vajutasin võõrale lingile. (keeld)', 'poleks tohtinud', 'Ma poleks tohtinud võõrale lingile vajutada.|Ma ei oleks tohtinud võõrale lingile vajutada.'],
         ['Pank ei peatanud suurt makset. (võimalus)', 'oleks võinud', 'Pank oleks võinud suure makse peatada.'],
@@ -1094,8 +1179,8 @@ export const LESSONS = withShapes({
         'sa-vorm: sa poleks(id) tohtinud + anda.',
         'ta-vorm: oleks võinud + kontrollida.',
         'Kui-lause järel tegusõna kohe: ei oleks ma (poleks ma) kinnitanud.',
-      ]),
-      why(purpose(tag(B.gaps('014_p_story', 'Naabri lugu: vali vorm.', 'Kirjuta sulgudes oleva tegusõna vorm. Mõtle: taust, sündmus, mis oli enne, kahetsus või see, mis kestab praeguseni? Panka ei ole.', [
+      ]), CUT_V6_FORM),
+      why(purpose(tag(B.gaps('014_p_story', 'Naabri lugu: vali vorm.', 'Kirjuta sulgudes oleva tegusõna vorm: taust, sündmus, varasem asi, kahetsus või see, mis kestab praeguseni? Panka ei ole.', [
         'Oli reede õhtu ja naaber [vaatas] telerit. (vaatama)',
         'Äkki [helises] tema telefon ja ekraanil oli võõras number. (helisema)',
         'Ta [oli saanud] samal päeval pangast kirja uue kaardi kohta. (saama)',
@@ -1118,7 +1203,7 @@ export const LESSONS = withShapes({
         'Mõeldud minevik → kui oleksin helistanud.',
         'sellest ajast saadik → täisminevik: on (ta) hoiatanud.',
       ]),
-      why(purpose(tag(B.table('014_p_register', 'Pere jututoas või kirjas pangale?', 'Vasakul on lause pere jututoast. Paremas veerus on sama mõte ametlikus kirjas pangale. Kirjuta lünka puuduv sõna.', 'Pere jututoas, Kirjas pangale', [
+      hide(why(purpose(tag(B.table('014_p_register', 'Pere jututoas või kirjas pangale?', 'Vasakul on lause pere jututoast. Paremas veerus on sama mõte ametlikus kirjas pangale. Kirjuta lünka puuduv sõna.', 'Pere jututoas, Kirjas pangale', [
         'Mingi tüüp helistas ja ütles, et ta on pangast. | Mulle helistas isik, kes [esitles] end pangatöötajana.',
         'Ma vajutasin lollilt nupule. | Kahjuks [kinnitasin] ma päringu.',
         'Raha on läinud! | Minu kontolt on [kadunud] mitusada eurot.',
@@ -1136,22 +1221,32 @@ export const LESSONS = withShapes({
         'paanikas → ehmunud.',
         'läksin politseisse → olen teatanud (millest?) pettusest politseile.',
         'Kirjutage kiiresti → ootan teie vastust (osastav).',
-      ]),
+      ]), CUT_V6_REGISTER),
+      voiceCorner('014_p_voice', 'räägi koos saatega.', 'Kuula õpetajat ja räägi samal ajal kaasa: sama tempo, sama rõhk ja samad pausid.', [
+        'Kõige rohkem kahetsen, et ma ei pannud toru kohe ära.',
+        'Oleksin pidanud aru saama juba siis, kui ta mind kiirustas.',
+        'Ma poleks tohtinud vajutada kulleri lingile.',
+        'Kui keegi helistab ja tekitab hirmu, pange toru ära ja helistage ise.',
+      ], 'varjutamine', 'Hääldusnurk (v6 §2 l), 5 minutit, üks fookus — varjutamine (shadowing). Loe rida saatekülalise tempos, õppija räägib samal ajal kaasa, mitte pärast; siis loeb ta üksi. Kuula pikki vorme: o-lek-sin pi-da-nud, po-leks toh-ti-nud — need ei tohi kokku sulada. Teine kord võib mängida saate lõiku (014_d_listen) ja peatada iga lause järel. Sama tempo aitab jaamas 4 väitluses.'),
+      purpose(draft('014_p_draft', 'arvamus', 'Kirjuta arvamuse algus, vähemalt 8 lauset: seisukoht ja esimene argument näitega. Kasuta tingiva kõneviisi minevikku.', 'grammatika (tingiva kõneviisi minevik: oleks pidanud, poleks tohtinud, oleks võinud)'), 'Arvamuse algus on valmis ja õpetaja märgib kolm lauset.'),
     ],
     transfer: [
-      station(purpose(B.planning('014_t_plan', 'Väitluse plaan (4 minutit).', 'Teema: kes peab kandma pettuse kahju — pank või klient? Vali pool ja kirjuta märksõnad; kasuta saadet ja oma kogemust. Edukriteeriumid: 1) seisukoht on esimeses lauses; 2) igal argumendil on näide; 3) vähemalt kaks korda tingiva kõneviisi minevikku (pank oleks võinud …, klient poleks tohtinud …).', ['Minu seisukoht:', 'Kaks argumenti ja nende näited:', 'Vastaspoole tugevaim argument ja minu vastus:', 'Mida peaks pank või klient edaspidi tegema (üks lause):'], 1), 'Hea plaan teeb sinu väitluse selgeks ja veenvaks.'), 4, 25, { final: 'decide' }),
-      teach(tag(purpose(B.rolecards('014_t_more', 'Väitlus märksõnakaartidega (kuni 4 minutit).', 'Kes peab kandma pettuse kahju — pank või klient? Vali pool, õpetaja võtab teise. Kumbki ütleb 30 sekundiga oma seisukoha, siis vaielge kaartide ja näidetega. Lõpus sõnastage ühe lausega ühine ettepanek.',
-        'Kaart A (pank hüvitab): märksõnad, ehita neist ise argument ja too näide. 1) suur makse välismaale — süsteem märkab; 2) osav petis — hirm; 3) eakad kliendid — kaitse.',
-        'Kaart B (klient vastutab): märksõnad, ehita neist ise argument ja too näide. 1) PIN-kood — ise kinnitas; 2) hoiatused — kõikjal; 3) pank maksab alati — petistel lihtsam.',
-        ['Pank oleks võinud …', 'Kui …, ei oleks …'], ['Klient poleks tohtinud …', 'Kas võiksime kokku leppida, et …?']), 'Tulemus: ühine ettepanek, mille saad kohe oma arvamusse kirjutada.'), { task: 'S17', main: true, harno: 'S2' }),
-      'Õpetaja kaitseb poolt, mida õpilane ei valinud. Ütle enne kolm edukriteeriumi. Väitluse keskel too uus asjaolu, mida kaardil ei ole: „Pank oli kliendile kaks nädalat varem saatnud sõnumi: meie turvaosakond ei helista teile kunagi ega küsi PIN-koodi.” Õpilane reageerib ja pakub kompromissi (näiteks: pank peatab suure välismakse, kuni klient on ise helistanud). Õnnestunud, kui: seisukoht esimeses lauses, kaks argumenti näitega, vastus vastuargumendile, vähemalt kaks tingiva kõneviisi mineviku vormi, ühine ettepanek ühe lausega. Aeg 4 minutit; siis 1 minut tagasisidet: üks tugevus, üks parandus.'),
-      tag(homeTask(homeLines(purpose(B.examWriting('014_t_story', 'Kodus: arvamus (umbes 180 sõna).', `Kirjuta 170–190 sõna, kasuta vähemalt kolm korda tingiva kõneviisi minevikku (oleks pidanud, poleks tohtinud, oleks võinud). ${VOICE_HOME}`, 'vastus', {
+      hide(station(purpose(B.planning('014_t_plan', 'Väitluse plaan (4 minutit).', 'Teema: kes peab kandma pettuse kahju — pank või klient? Vali pool ja kirjuta märksõnad; kasuta saadet ja oma kogemust. Edukriteeriumid: 1) seisukoht on esimeses lauses; 2) igal argumendil on näide; 3) vähemalt kaks korda tingiva kõneviisi minevikku (pank oleks võinud …, klient poleks tohtinud …).', ['Minu seisukoht:', 'Kaks argumenti ja nende näited:', 'Vastaspoole tugevaim argument ja minu vastus:', 'Mida peaks pank või klient edaspidi tegema (üks lause):'], 1), 'Hea plaan teeb sinu väitluse selgeks ja veenvaks.'), 4, 25, { final: 'decide' }), CUT_V6_PLAN),
+      station(teach(mainTask(purpose(B.rolecards('014_t_more', 'Väitlus märksõnakaartidega (kuni 4 minutit).', 'Kes peab kandma pettuse kahju — pank või klient? Vali pool, õpetaja võtab teise. Vaielge kaartide ja näidetega, lõpus sõnastage ühine ettepanek.',
+        'Kaart A (pank hüvitab): märksõnad, ehita neist ise argument ja too näide. 1) suur makse välismaale — süsteem märkab; 2) osav petis — hirm; 3) eakad kliendid — kaitse; 4) ohvri süüdistamine — ei ole õiglane.',
+        'Kaart B (klient vastutab): märksõnad, ehita neist ise argument ja too näide. 1) PIN-kood — ise kinnitas; 2) hoiatused — kõikjal; 3) pank maksab alati — petistel lihtsam; 4) pank võib nõuda — ettevaatlikkust.',
+        [], []), 'Tulemus: ühine ettepanek, mille saad kohe oma arvamusse kirjutada.'), 'debate',
+      ['Minu seisukoht on, et …', 'Pank oleks võinud …', 'Klient poleks tohtinud …'],
+      'Vasta õpetaja uuele asjaolule ja paku kompromiss, mis on mõlemale poolele õiglane.', { task: 'S17', harno: 'S2', fluency: true }),
+      'Väitlus (v6 §2 d, debate). Abikaarti võib kasutada; märgi, kas õppija vajas seda. Lisaväljakutse on tugevale õppijale. Enne väitlust 2 minutit märksõnu: seisukoht, kaks argumenti näitega, vastaspoole tugevaim argument. Õpetaja kaitseb poolt, mida õpilane ei valinud. Ütle enne kolm edukriteeriumi. Väitluse keskel too uus asjaolu, mida kaardil ei ole: „Pank oli kliendile kaks nädalat varem saatnud sõnumi: meie turvaosakond ei helista teile kunagi ega küsi PIN-koodi.” Õpilane reageerib ja pakub kompromissi (näiteks: pank peatab suure välismakse, kuni klient on ise helistanud). Õnnestunud, kui: seisukoht esimeses lauses, kaks argumenti näitega, vastus vastuargumendile, vähemalt kaks tingiva kõneviisi mineviku vormi, ühine ettepanek ühe lausega. Aeg 4 minutit; siis 1 minut tagasisidet: üks tugevus, üks parandus.'), 4, 25, { final: 'decide' }),
+      exitTalk('014_t_say', 'Ütle 30 sekundiga, mida oleks petukõne ajal pidanud tegema teisiti ja kes peaks kahju kandma.', ['Mida oleks pidanud tegema teisiti?', 'Kes peaks kahju kandma?', 'Miks?'], 'Kas õppija kasutab tingiva kõneviisi minevikku (oleks pidanud, poleks tohtinud) ja põhjendab oma seisukohta?', 'S11', false),
+      keepPlace(purpose(selfCheck('014_t_self', ['Sain saatest aru, kuidas petukõne käis ja mida ohver hiljem kahetses.', 'Ütlesin tingiva kõneviisi minevikus, mida oleks pidanud tegema teisiti: oleksin pidanud, poleks tohtinud, oleks võinud.', 'Väitlesin märksõnadega, vastasin vastuargumendile ja jõudsin ühise ettepanekuni.'], 'Õppetund kirjas', 'Ma oskan vigadest järeldusi teha'), 'Hindad ise, mida sa tunnis õppisid, ja tõendad seda oma lausega.')),
+      tag(homeTask(homeLines(peerReply(purpose(B.examWriting('014_t_story', 'Kodus: arvamus (umbes 180 sõna).', `Lõpeta tunni mustand: arvamus lugejarubriiki, 170–190 sõna, vähemalt kolm tingiva kõneviisi mineviku vormi. ${HOME_REC} ${HARJUTA}`, 'vastus', {
         situation: 'Arvamus kohaliku ajalehe lugejarubriiki: kes peab kandma telefonipettuse kahju?',
         points: ['seisukoht esimeses lõigus', 'kaks argumenti näitega (saatest või oma kogemusest)', 'vastuargument ja sinu vastus', 'ettepanek, mida pank või klient edaspidi teeb'],
         words: [170, 190],
-      }), 'Lugejad saavad sinu tekstist hoiatuse ja arutlevad sinu ettepaneku üle.'), 4)), { task: 'W14', main: true }),
+      }), 'Lugejad saavad sinu tekstist hoiatuse ja arutlevad sinu ettepaneku üle.')), 4)), { task: 'W14', main: true }),
       writingRubric('014_t_rubric', 'Hindamisjuhend: arvamus (12 punkti).', 'Piiripealne näidis (lühendatud, terve tekst on umbes 180 sõna; 7/12 ≈ 58 %, veel mitte 60 %): „Minu arvates pank peab maksma. Esiteks, petis on väga osav ja inimene on hirmul. Teiseks, pank näeb kõiki makseid. Mõned ütlevad, et klient kinnitas ise. Jah, see on tõsi. Aga pank oleks pidanud näha, et makse on kahtlane. Kokkuvõttes pank peab maksma.” Hinnang: ülesanne 2 (seisukoht ja kaks argumenti on olemas, kuid vastuargumendile vastatakse nõrgalt ja ettepanek puudub), ülesehitus 2 (esiteks / teiseks, kuid järeldus kordab algust), sõnavara 2 („maksma” → hüvitama kahju; „väga osav” kordub), grammatika 1 („Minu arvates pank peab” → Minu arvates peab pank; „oleks pidanud näha” → oleks pidanud nägema või oleks võinud näha; „Kokkuvõttes pank peab” → Kokkuvõttes peab pank). Kui õppija parandab sõnajärje ja tingiva kõneviisi mineviku ning lisab ettepaneku, saab ta 9/12 (75 %).', true),
-      exitCheck(purpose(B.selfcheck('014_t_self', ['Ma saan saatest aru, kuidas petukõne käis.', 'Ma ütlen, mida oleks pidanud tegema teisiti.', 'Ma väitlen märksõnadega ja jõuan ettepanekuni.'], 'Õppetund kirjas', 'Ma oskan vigadest järeldusi teha'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.')),
       hide(station(B.text('014_t_project', 'Projekt: hoiatuslugu', 'Sinu pere, sõbrad või maja jututuba ootavad lugu, mis aitab neil viga vältida. Jutusta oma viga (raha, keel, töö või reis — vali ise) viie sammuga: 1) taust, 2) mis juhtus, 3) mis oli enne juhtunud, 4) mida oled sellest õppinud, 5) mida oleksid pidanud tegema teisiti. Lõpus ütle lahendus ja õppetund ning anna üks nõuanne. Pea meeles: kui keegi hakkab telefonis PIN-koodi nõudma, on see petis. Kui pettus juba juhtus, helista kohe oma pangale ja pöördu siis politseisse.'), 4, 15, { final: 'advise' }), 'the project card: the five steps are in the teacher plan („Kui aega jääb”) and the debate 014_t_more (v5: Kasuta ≤ 5 blocks)'),
       hide(inLesson(teach(tag(purpose(B.speaking('014_t_tell', 'Hoiatuslugu perele', 'Jutusta oma viga 2 minutiga viie sammuga. Õpetaja on sinu pereliige ja küsib kaks küsimust.', [
         'Mis oli taust ja mis juhtus?',
@@ -1182,7 +1277,7 @@ export const LESSONS = withShapes({
     // (011_d_cold): the same conditions (5 minutes, 5–7 sentences, no phrases, no opening), a new statement.
     discover: [
       B.text('015_d_intro', 'Kontroll 3: lugemine ja kirjutamine (45 minutit)', 'Kontrollis on kaks osaoskust. Lugemine (umbes 20 minutit): artikkel laulupeost, 2 järeldusküsimust, 8 valikküsimust ja lünktekst — kokku 18 punkti. Kirjutamine (umbes 25 minutit): viie minutiga arvamus (6 punkti) ja kiri raamatukogule umbes 140 sõna (12 punkti) — kokku 18 punkti. Kokku 36 punkti. Harno: sooritatud alates 60 % (vähemalt 22 punkti) ja ükski osa ei tohi olla 0 punkti. KeeleSepp: eksamiks valmis alates 70 % (26 punkti), meie tunnistus alates 80 % (29 punkti) — see on sisemine lävi. Sõnaraamatut ei kasutata.'),
-      PART('015_p_rpart', 'R', { minutes: 20, points: 18, tasks: 3, note: 'Artikkel (2 järeldusküsimust, 2 punkti), valikküsimused (8 punkti) ja lünktekst (8 punkti). Harno: sooritatud alates 60 %. KeeleSepp: eksamiks valmis alates 70 %, tunnistus alates 80 % (sisemine lävi).' }),
+      PART('015_p_rpart', 'R', { minutes: 20, points: 18, tasks: 3, note: 'Artikkel (2 järeldusküsimust, 2 punkti), valikküsimused (8 punkti) ja lünktekst (8 punkti; kaks lünka kordavad mooduleid 1 ja 2). Harno: sooritatud alates 60 %. KeeleSepp: eksamiks valmis alates 70 %, tunnistus alates 80 % (sisemine lävi).' }),
       why(B.reading('015_p_read', 'Lugemine 1: artikkel (2 punkti).', 'Lugege artiklit ja vastake lühidalt kahele küsimusele. Mõlemad nõuavad järeldust. Seejärel tehke osa 2.', 'Laul, mis on kestnud üle 150 aasta', [
         '(A) Kui küsida Eesti inimestelt, milline sündmus neid kõige rohkem ühendab, nimetavad paljud laulupidu. Üldlaulupidu toimub tavaliselt iga viie aasta tagant ja siis tulevad Tallinna lauluväljakule kümned tuhanded lauljad, tantsijad ja kuulajad. Paljude perede jaoks ei ole see lihtsalt kontsert, vaid kohtumine: siin lauldi kunagi koos vanavanematega ja siin laulavad nüüd lapsed. Kuidas sai ühest muusikaüritusest nii tähtis traditsioon?',
         '(B) Esimene üldlaulupidu toimus 1869. aastal Tartus. Laulsid ainult mehed ja kõik laulud olid eesti keeles. Tol ajal elas suurem osa eestlasi maal ning paljud talupojad ei olnud varem nii suurt rahvahulka näinud. Pärast seda, kui pidu oli lõppenud, rääkisid osalejad sellest oma kodukülas veel aastaid. Nii sündis traditsioon, mis kestab tänaseni.',
@@ -1217,7 +1312,21 @@ export const LESSONS = withShapes({
         'Lõik A: „ei ole see lihtsalt kontsert, vaid kohtumine: siin lauldi kunagi koos vanavanematega ja siin laulavad nüüd lapsed”.',
         'Lõik B: „Pärast seda, kui pidu oli lõppenud, rääkisid osalejad sellest oma kodukülas veel aastaid.”',
       ]),
-      why(tag(B.cloze('015_p_cloze', 'Osa 3: vali lünka sobiv vorm (8 punkti).', 'Lugege õppija lugu. Valige igasse lünka üks neljast vormist.', 'Minu esimene koor', [
+      why(tag(B.cloze('015_p_clozeb', 'Osa 3: vali lünka sobiv vorm (8 punkti).', 'Lugege õppija lugu. Valige igasse lünka üks neljast vormist.', 'Minu esimene koor', [
+        'Kui ma {*tulin|tulen|olin tulnud|tuldi} Eestisse, ei osanud ma eesti keelt peaaegu üldse. Naaber, kes {*oli|on|oleks|olid} kooris laulnud juba kakskümmend aastat, kutsus mind proovi. Alguses ma ei julgenud.',
+        'Teisel aastal läksin siiski kaasa ja pöördusin kohe {*dirigendi poole|dirigendile|dirigendist|dirigendis}: „Kas te {*saaksite|saate|said|saaks} mulle näidata, kus ma seisan?” Selleks ajaks {*olin|olen|oleksin|oli} ma kursusel juba palju sõnu õppinud. Proovis {*harjutati|harjutas|harjutatakse|harjutanud} sama laulu kümme korda ja keegi ei naernud mu häälduse üle.',
+        'Nüüd {*olen|olin|oleksin|oli} ma kooris laulnud viis aastat. Ainult üht ma kahetsen: ma {*oleksin pidanud|olin pidanud|pidasin|oleks pidama} kooriga liituma juba esimesel aastal.',
+      ].join('\n\n')), { harno: 'R3' }), [
+        'Üks kord minevikus → lihtminevik: tulin.',
+        'Naabri kogemus enne seda (juba kakskümmend aastat) → enneminevik: oli laulnud.',
+        'Moodul 2: pöörduma + omastav + poole → dirigendi poole.',
+        'Moodul 1: viisakas küsimus tingivas kõneviisis, te-vorm → saaksite.',
+        'selleks ajaks → enneminevik: olin õppinud.',
+        'Tegija pole tähtis → umbisikuline minevik: harjutati.',
+        'Kestab praeguseni (nüüd … viis aastat) → täisminevik: olen laulnud.',
+        'Kahetsus → tingiva kõneviisi minevik: oleksin pidanud (+ liituma).',
+      ]),
+      hide(why(tag(B.cloze('015_p_cloze', 'Osa 3: vali lünka sobiv vorm (8 punkti).', 'Lugege õppija lugu. Valige igasse lünka üks neljast vormist.', 'Minu esimene koor', [
         'Kui ma {*tulin|tulen|olin tulnud|tuldi} Eestisse, ei osanud ma eesti keelt peaaegu üldse. Naaber, kes {*oli|on|oleks|olid} kooris laulnud juba kakskümmend aastat, kutsus mind proovi. Alguses ma ei {*julgenud|julge|julgema|julgeks}.',
         'Teisel aastal {*läksin|lähen|olin läinud|mindi} siiski kaasa. Selleks ajaks {*olin|olen|oleksin|oli} ma kursusel juba palju sõnu õppinud. Proovis {*harjutati|harjutas|harjutatakse|harjutanud} sama laulu kümme korda ja keegi ei naernud mu häälduse üle.',
         'Nüüd {*olen|olin|oleksin|oli} ma kooris laulnud viis aastat. Ainult üht ma kahetsen: ma {*oleksin pidanud|olin pidanud|pidasin|oleks pidama} kooriga liituma juba esimesel aastal.',
@@ -1230,12 +1339,17 @@ export const LESSONS = withShapes({
         'Tegija pole tähtis → umbisikuline minevik: harjutati.',
         'Kestab praeguseni (nüüd … viis aastat) → täisminevik: olen laulnud.',
         'Kahetsus → tingiva kõneviisi minevik: oleksin pidanud (+ liituma).',
-      ]),
-      PART('015_t_wpart', 'W', { minutes: 25, points: 18, tasks: 2, note: 'Kirjutamine 1 (5 minutit, 6 punkti): sisu ja ülesehitus 0–3, keel 0–3 — samad tingimused nagu mooduli külmas alguses. Kirjutamine 2 (umbes 20 minutit, 12 punkti): analüütiline juhend, neli kriteeriumi 0–3. Kontrolli tulemus: lugemine … / 18 + kirjutamine … / 18 = … / 36.' }),
-      teach(tag(B.writing('015_t_cold', 'Kirjutamine 1: arvamus viie minutiga (6 punkti).', 'Väide: „Mälestusi hoiab paremini foto kui kirjutatud lugu.” Kirjuta 5 minutiga 5–7 lauset: kas oled nõus, üks põhjus ja näide oma elust ning mida ütleks keegi, kes arvab teisiti. Abifraase ega algust ei anta.', [5, 7], [], 0, 'g_use'), { task: 'W14', harno: 'W2b' }),
-      'Mooduli paralleelne lõpuülesanne: samad tingimused nagu mooduli külmas alguses tunnis b1b2-011 (5 minutit, 5–7 lauset, fraase ega algust ei ole), uus väide. Hinda 0–3 sisu ja ülesehituse eest (seisukoht esimeses lauses, põhjus näitega, vastuargument) ja 0–3 keele eest (sidendid, mineviku vormid, sõnajärg). Võrdle külma alguse lehega: ütle õppijale üks konkreetne areng ja üks järgmine samm.'),
-      tag(homeLines(B.letter('015_t_letter', 'Kirjutamine 2: kiri raamatukogule (umbes 140 sõna, 12 punkti).', 'Linnaraamatukogu kogub lugusid kogumikku „Minu esimene aasta Eestis”. Kirjuta raamatukogule 130–150 sõna: tutvusta ennast, jutusta üks kord oma esimesest aastast Eestis (mis juhtus ja mis oli juhtunud enne), mida oled sellest ajast saadik õppinud või mida teeksid nüüd teisiti, ja küsi üks küsimus kogumiku kohta.', 'Lugupeetud raamatukogu töötaja!', 'Lugupidamisega\n(sinu nimi)', [130, 150]), 14), { task: 'W13', harno: 'W1' }),
-      writingRubric('015_t_rubric', 'Hindamine: kiri raamatukogule (12 punkti).', 'Hinda kirja nelja kriteeriumi järgi (0–3). Sisupunktid: tutvustus, üks kord esimesest aastast koos sellega, mis oli juhtunud enne, mida on sellest ajast saadik õppinud või teeks teisiti, üks küsimus. Mineviku ajad on grammatika kriteeriumi osa: lihtminevik sündmuse, enneminevik varasema, täisminevik praeguseni kestva ja tingiva kõneviisi minevik kahetsuse jaoks. Kontrolli tulemus = lugemine … / 18 + kirjutamine 1 … / 6 + kirjutamine 2 … / 12.'),
+      ]), CUT_V6_CLOZE),
+      PART('015_t_wpart', 'W', { minutes: 25, points: 18, tasks: 2, note: 'Kirjutamine 1 (5 minutit, 6 punkti): hindamisjuhend 3 rida × 0–2 — samad tingimused nagu mooduli külmas alguses. Kirjutamine 2 (umbes 20 minutit, 12 punkti): analüütiline juhend, neli kriteeriumi 0–3. Kontrolli tulemus: lugemine … / 18 + kirjutamine … / 18 = … / 36.' }),
+      teach(tag(B.writing('015_t_cold', 'Kirjutamine 1: arvamus viie minutiga (6 punkti).', 'Uus väide: „Mälestusi hoiab paremini foto kui kirjutatud lugu.” Viis minutit, 5–7 lauset: seisukoht, põhjus näitega, vastuargument. Abifraase ei ole.', [5, 7], [], 0, 'g_use'), { task: 'W14', harno: 'W2b' }),
+      'Mooduli paralleelne lõpuülesanne: samad tingimused nagu mooduli külmas alguses tunnis b1b2-011 (5 minutit, 5–7 lauset, fraase ega algust ei ole), uus väide, sama juhis. Hinda juhendi 015_t_coldrubric järgi (3 rida × 0–2 = 6). Võrdle külma alguse lehega (011_d_cold): ütle õppijale üks konkreetne areng ja üks järgmine samm.'),
+      keepPlace(B.rubric('015_t_coldrubric', 'Hindamine: arvamus viie minutiga (6 punkti).', 'Iga rida 0–2 punkti.', [
+        'Seisukoht ja põhjus: 2 — seisukoht on esimeses lauses, põhjusel on näide; 1 — üks neist puudub või on ebaselge; 0 — seisukohta ei ole',
+        'Vastuargument: 2 — teise poole mõte ja sinu vastus sellele; 1 — ainult teise poole mõte; 0 — puudub',
+        'Keel: 2 — vähemalt kaks sidendit, mineviku vormid enamasti õiged; 1 — üks sidend või palju vigu; 0 — vead takistavad mõistmist',
+      ])),
+      tag(homeLines(B.letter('015_t_letter', 'Kirjutamine 2: kiri raamatukogule (umbes 140 sõna, 12 punkti).', 'Linnaraamatukogu kogub lugusid kogumikku „Minu esimene aasta Eestis”. Kirjuta raamatukogule 130–150 sõna: tutvusta ennast, jutusta üks kord oma esimesest aastast Eestis (mis juhtus ja mis oli juhtunud enne), mida oled sellest ajast saadik õppinud või mida teeksid nüüd teisiti, ja küsi üks küsimus kogumiku kohta.', 'Lugupeetud raamatukogu töötaja!', 'Lugupidamisega\n(sinu nimi)', [130, 150]), 10), { task: 'W13', harno: 'W1' }),
+      writingRubric('015_t_rubric', 'Hindamine: kiri raamatukogule (12 punkti).', 'Hinda kirja nelja kriteeriumi järgi (0–3). Sisupunktid: tutvustus, üks kord esimesest aastast koos sellega, mis oli juhtunud enne, mida on sellest ajast saadik õppinud või teeks teisiti, üks küsimus. Mineviku ajad on grammatika kriteeriumi osa: lihtminevik sündmuse, enneminevik varasema, täisminevik praeguseni kestva ja tingiva kõneviisi minevik kahetsuse jaoks. Kontrolli tulemus = lugemine … / 18 + kirjutamine 1 … / 6 + kirjutamine 2 … / 12.', true),
       hide(B.vocab('015_d_vocab', 'Mooduli 3 põhisõnad', ['mälestus — воспоминание', 'kogemus — опыт', 'sajand — век', 'iseseisvus — независимость', 'tunnustama — признавать', 'selleks ajaks — к тому времени', 'sellest ajast saadik — с тех пор', 'kahetsema — сожалеть', 'järeldus — вывод', 'pühad — праздники'], '2'), CUT_CONTROL),
       hide(why(B.diagram('015_d_line', 'timeline', { title: 'Ajajoon: laulupidu 1869–2019.', instruction: 'Kirjuta sulgudes oleva tegusõna vorm õiges ajas.', nodes: '1869 | Tartus [toimus] (toimuma) esimene üldlaulupidu\n1947 | esimest korda [kõlas] (kõlama) Ernesaksa laul „Mu isamaa on minu arm”\n1960 | laul [oli] kavast välja [võetud] (võtma), aga koorid laulsid seda ikkagi\n2003 | UNESCO [kuulutas] (kuulutama) laulu- ja tantsupeo traditsiooni inimkonna pärandi meistriteoseks\nnüüd | laulupidu [on toimunud] (toimuma) juba üle 150 aasta' }, 'full', 'g_use'), OLD_WHY['015_d_line']), CUT_CONTROL),
       hide(why(B.reading('015_d_read', 'Lugemisosa.', 'Loe õppija lugu ja vasta lühidalt. Mõned küsimused nõuavad järeldust.', 'Minu esimene laulupidu (õppija lugu)',
