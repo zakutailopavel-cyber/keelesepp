@@ -12,6 +12,11 @@
 
 /* a student's menu: one line under each item says what it is for */
 .nav-hint { display: block; margin-top: 1px; font-size: .72rem; font-weight: 400; line-height: 1.2; opacity: .72; white-space: normal; }
+/* „Vaheta roll” (owner 2026-11-30): a button that looks like the menu items; without a student card it only explains */
+.nav-item--switch { width: 100%; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.nav-item--switch svg { flex: none; }
+.nav-item--switch.is-unavailable { cursor: default; opacity: .62; padding-block: 6px; }
+.nav-item--switch.is-unavailable:hover { background: transparent; transform: none; }
 
 /* „Teema” (ThemeMenu.jsx): a small button beside „Logi välja”, the three choices open upwards over the side menu */
 .theme-menu { position: relative; }

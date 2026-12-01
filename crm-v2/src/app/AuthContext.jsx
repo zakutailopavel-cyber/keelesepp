@@ -4,6 +4,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { authService } from '../services/firebase/auth.js';
 import { isFirebaseConfigured } from '../services/firebase/client.js';
 import { clientErrors } from '../features/client-errors/clientErrorReporter.js';
+import { setStudentRoleRequests } from '../services/firebase/studentRoleMode.js';
+import { asStudentRole, maySwitchToStudent, rememberStudentRole, rememberedStudentRole } from './studentRole.js';
 
 const AuthContext = createContext(null);
 
@@ -15,6 +17,16 @@ export function AuthProvider({ children, service = authService }) {
   const configured = isFirebaseConfigured();
   const [state, setState] = useState({ loading: configured, user: null, error: null });
   const [preview, setPreview] = useState(null);
+  // „Vaheta roll”: the uid that chose the student role; undefined = what this device remembers (studentRole.js), read
+  // during the first render so a reload on /student does not pass through the staff role and /forbidden
+  const [studentRoleUid, setStudentRoleUid] = useState(undefined);
+  const realUser = state.user;
+  const chosenUid = studentRoleUid === undefined ? (rememberedStudentRole(realUser?.uid) ? realUser?.uid : null) : studentRoleUid;
+  const studentRole = Boolean(realUser?.uid) && chosenUid === realUser.uid && maySwitchToStudent(realUser.roles);
+
+  // server calls that differ by role ask for the student side while the student role is on; set during render (a plain
+  // module flag, idempotent) so a page's first request after a reload already carries it
+  setStudentRoleRequests(studentRole);
 
   useEffect(() => {
     if (!configured) return undefined;
@@ -25,16 +37,17 @@ export function AuthProvider({ children, service = authService }) {
   }, [configured, service]);
 
   // pages' remembered data belongs to one person's view: forget it when the account or the preview changes
-  useEffect(() => clearAsyncDataCache, [state.user?.uid, preview]);
+  useEffect(() => clearAsyncDataCache, [state.user?.uid, preview, studentRole]);
 
   // error reports carry the signed-in person's uid + role (the real account, not a preview); never name or e-mail
   useEffect(() => { clientErrors.setIdentity(state.user ? { uid: state.user.uid, roles: state.user.roles } : null); }, [state.user]);
 
   const value = useMemo(() => ({
     ...state,
-    user: preview?.user || state.user,
+    user: preview?.user || (studentRole ? asStudentRole(state.user) : state.user),
     adminUser: state.user,
     preview,
+    studentRole,
     configured,
     signIn: async (email, password) => {
       setState((current) => ({ ...current, loading: true, error: null }));
@@ -69,7 +82,7 @@ export function AuthProvider({ children, service = authService }) {
       setState((current) => ({ ...current, user, error: null }));
       return user;
     },
-    signOut: () => { setPreview(null); return service.signOut(); },
+    signOut: () => { setPreview(null); setStudentRoleUid(undefined); return service.signOut(); },
     startPreview: (target) => {
       // an admin opens anyone's view; a teacher his own student's (owner 2026-10-27: „учитель видит всё, что и ученик”) —
       // read only, and the teacher's own data rights stay (Firestore rules)
@@ -78,13 +91,25 @@ export function AuthProvider({ children, service = authService }) {
       setPreview({ ...target, readOnly: true });
     },
     stopPreview: () => setPreview(null),
+    // „Vaheta roll”: only staff switch, only to themselves (the card is found by this uid; the AppShell shows the item
+    // only when listSelf(uid) finds one)
+    startStudentRole: () => {
+      if (!maySwitchToStudent(state.user?.roles)) throw new Error('Rolli saab vahetada ainult õpetaja või administraator.');
+      setPreview(null);
+      rememberStudentRole(state.user.uid, true);
+      setStudentRoleUid(state.user.uid);
+    },
+    stopStudentRole: () => {
+      rememberStudentRole(state.user?.uid, false);
+      setStudentRoleUid(null);
+    },
     updateProfile: async (values) => {
       const user = await service.updateProfile(values);
       setState((current) => ({ ...current, user, error: null }));
       return user;
     },
     sendPasswordReset: () => service.sendPasswordReset(),
-  }), [configured, preview, service, state]);
+  }), [configured, preview, service, state, studentRole]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
@@ -115,6 +140,17 @@ export function usePreviewNavigation() {
       auth.stopPreview();
       navigate(back);
     }),
+  };
+}
+
+// „Vaheta roll” moves between the staff and the student side: role and address change in one transition (as above),
+// so neither side's routes refuse the other role on the way. The student side opens on „Täna”, the staff side on „Ülevaade”.
+export function useStudentRoleNavigation() {
+  const auth = useContext(AuthContext);
+  const navigate = useNavigate();
+  return {
+    start: () => startTransition(() => { auth.startStudentRole(); navigate('/student'); }),
+    stop: () => startTransition(() => { auth.stopStudentRole(); navigate('/'); }),
   };
 }
 

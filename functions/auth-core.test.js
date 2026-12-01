@@ -39,3 +39,13 @@ test("self-registered accounts stay blocked until an administrator approves them
   assert.equal(isPendingApproval({ approvalStatus: "pending" }), true);
   assert.equal(isPendingApproval({}), false);
 });
+
+test("language routes need an existing, active profile (not a bare Auth sign-up)", () => {
+  const { hasActiveProfile } = require("./auth-core");
+  assert.equal(hasActiveProfile(false, {}), false);
+  assert.equal(hasActiveProfile(true, { approvalStatus: "pending" }), false);
+  assert.equal(hasActiveProfile(true, { approvalStatus: "rejected" }), false);
+  assert.equal(hasActiveProfile(true, { disabled: true }), false);
+  assert.equal(hasActiveProfile(true, { role: "student" }), true);
+  assert.equal(hasActiveProfile(true, { role: "parent", approvalStatus: "approved" }), true);
+});
