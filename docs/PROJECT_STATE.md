@@ -1,3 +1,12 @@
+## 2026-12-01 — Harjuta kordab ainult toimunud tundide materjali (agent/harjuta-held-only)
+
+- Omanik 01.12: Harjuta on eraldi iseõppimise koht, mis ei lähe põhikursusest ette — kordab ainult tunnis läbitud sõnu ja grammatikat (peamiselt grammatikat).
+- Enne: `loadStudentPractice` võttis kogu jooksva mooduli, ka veel toimumata tunnid.
+- Tehtud: `coveredPool` (practice/studentPractice.js) — kursuse tunnid kuni kaugeima toimunud tunnini + toimunud lisatunnid; kui ükski toimunud tund ei nimeta kursuse tundi, kursusest ei tule midagi (ainult oma laused ja sõnapildid). docs/PRACTICE_ENGINE.md „Only what was held”.
+- Andmed (prod, ainult lugemine): alates 01.09 566 tundi, 90 õpilast, 68-l on vähemalt üks teemaga tund, 22-l mitte — neil jääb lausete samm oma lausete peale, kuni õpetaja märgib tunni teema.
+- Kontrollid: vitest practice + students 342/342, eslint puhas.
+- Järgmine samm: õpilase vastuste salvestamine („Minu vead”, teemade tugevus) — makett „Harjuta с идеями Duolingo”.
+
 ## 2026-12-01 — Polina „Eksam 2” vana kuulamisaudio tagasi (agent/polina-old-audio)
 
 - Põhjus: B1 mooduli 2 v6 (e833270, 30.11) kirjutas üle `a2b1-010/010_p_l2.mp3` (64,4 s → 80,8 s, sisu muutus). Polina 05.11 antud ja alustamata ülesanne „Eksam 2 — pere ja suhted” küsib vana audio küsimusi.
