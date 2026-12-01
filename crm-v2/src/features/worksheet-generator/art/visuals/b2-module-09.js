@@ -49,7 +49,8 @@ export default [
     scene: "Vaikses kohvikunurgas räägivad kaks inimest väsimusest. Laual on hallid sümbolid pikkade päevade, hilise e-kirja ja kadunud vaba aja kohta; need koondatakse kesksele kaardile, kus on mõned teostatavad muudatused.",
     accent: "the feasible change-plan card",
     text: [],
-    place: "043_d_scheme",
+    // 2026-12-01 (v6): before the article as a pre-reading question (after the scheme it stood alone on a half-empty last page)
+    place: "043_d_text",
     learningJob: "leida väitluse lõpus kompromiss: mida väsinud inimene pigem teeb ja millest loobub",
     alt: "Kaks inimest koondavad väsimuse põhjused laual ühele teostatavate muudatuste kaardile.",
     caption: "Pilt 1. Väsimusest kompromissini.",
@@ -65,8 +66,9 @@ export default [
     scene: "Nõustamislaua juures koostavad kaks inimest kolme kuu plaani. Hallid algseisu kaardid näitavad pikka istumist, hilist magamaminekut ja kiirtoitu; nende juurest viib samm-sammuline rada kõnni, regulaarse une ja koduse toiduni ning lõpuks energilisema enesetundeni.",
     accent: "the connected step-by-step lifestyle route",
     text: [],
-    // 2026-11-25 (v5): right before the radio show (the formula stands before it; 044_d_radio is hidden)
-    place: "044_d_show",
+    // 2026-11-25 (v5): right before the radio show (the formula stands before it; 044_d_radio is hidden); 2026-12-01 (v6):
+    // the show is re-voiced as 044_d_showb (audit language fixes), 044_d_show is hidden
+    place: "044_d_showb",
     learningJob: "siduda algseis, eesmärk, väikesed sammud ja oodatav tulemus üheks plaaniks",
     alt: "Rada viib istumise, hilise une ja kiirtoidu kaartidelt väikeste sammude kaudu parema enesetundeni.",
     caption: "Pilt 1. Väikeste sammudega harjumuseni.",
