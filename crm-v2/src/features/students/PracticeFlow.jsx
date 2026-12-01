@@ -178,7 +178,8 @@ export default function PracticeFlow({
   }
 
   if (shownMode === 'run' && step) {
-    return <SessionShell label={`Harjuta: ${step.label}`} progress={progressNow} xp={xpNow} run={live.run} onClose={pause}>
+    return <SessionShell label={`Harjuta: ${step.label}`} progress={progressNow} xp={xpNow} run={live.run} onClose={pause}
+      pet={pet} petStage={petStage} steps={active} current={current}>
       {step.key === 'words' ? <div className="pf-step hs__words">
         {cards?.length ? <FlashcardSession key={`words-${today.date}`} cards={cards} language={language} hideProgress
           onProgress={({ done, total }) => setLive((now) => ({ ...now, part: total ? done / total : 0 }))}

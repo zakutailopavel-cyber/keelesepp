@@ -39,8 +39,11 @@ function Overlay({ label, className = '', onEscape, children }) {
 /**
  * progress 0–1 of the whole day's practice; xp = today's practice XP so far; run = right answers in a row (shown from 2).
  * onClose pauses (back to the list; what is answered stays answered).
+ * On a wide screen (owner 2026-12-01, mockup „Harjuta: сейчас и предложение”) the step stands in the middle as one card,
+ * the pet on its left, the day's steps (`steps` [{ key, label, state }], `current` = the open one) on its right; a phone
+ * shows the card alone.
  */
-export function SessionShell({ label, progress = 0, xp = 0, run = 0, onClose, children }) {
+export function SessionShell({ label, progress = 0, xp = 0, run = 0, onClose, pet = null, petStage = 1, steps = null, current = '', children }) {
   const pct = Math.max(0, Math.min(100, Math.round(progress * 100)));
   return <Overlay label={label} onEscape={onClose}>
     <header className="hs__top">
@@ -49,10 +52,35 @@ export function SessionShell({ label, progress = 0, xp = 0, run = 0, onClose, ch
       <span className="hs__xp" aria-label={`Täna ${xp} XP`}><Sparkles size={18} aria-hidden="true" /> {xp}</span>
     </header>
     <div className="hs__body">
-      {run >= 2 ? <p className="hs__run" role="status"><Flame size={16} aria-hidden="true" /> {run} õiget järjest</p> : null}
-      {children}
+      <div className={`hs__stage${steps ? ' has-rails' : ''}`}>
+        {steps ? <SideRails pet={pet} petStage={petStage} steps={steps} current={current} /> : null}
+        <div className="hs__main">
+          {run >= 2 ? <p className="hs__run" role="status"><Flame size={16} aria-hidden="true" /> {run} õiget järjest</p> : null}
+          {children}
+        </div>
+      </div>
     </div>
   </Overlay>;
+}
+
+// the two side columns of a wide screen: the pet with how many steps are left, and the day's plan
+function SideRails({ pet, petStage, steps, current }) {
+  const left = steps.filter((item) => item.state !== 'done').length;
+  return <>
+    <aside className="hs__rail hs__rail--pet" aria-hidden="true">
+      <PetFace pet={pet} stage={petStage} mood="happy" />
+      <p className="hs__left">{left ? `Tubli! Veel ${left} ${left === 1 ? 'samm' : 'sammu'}.` : 'Tubli!'}</p>
+    </aside>
+    <aside className="hs__rail hs__rail--plan" aria-label="Täna">
+      <span className="eyebrow">Täna</span>
+      <ul>{steps.map((item) => {
+        const done = item.state === 'done';
+        return <li key={item.key} className={done ? 'is-done' : item.key === current ? 'is-now' : ''}>
+          <span aria-hidden="true">{done ? <Check size={15} strokeWidth={3} /> : item.key === current ? '●' : '○'}</span>{item.label}
+        </li>;
+      })}</ul>
+    </aside>
+  </>;
 }
 
 const days = (n) => `${n} ${n === 1 ? 'päev' : 'päeva'}`;

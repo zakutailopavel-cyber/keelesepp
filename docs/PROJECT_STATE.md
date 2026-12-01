@@ -6,6 +6,12 @@
 - Andmed (prod, ainult lugemine): alates 01.09 566 tundi, 90 õpilast, 68-l on vähemalt üks teemaga tund, 22-l mitte — neil jääb lausete samm oma lausete peale, kuni õpetaja märgib tunni teema.
 - Kontrollid: vitest practice + students 342/342, eslint puhas.
 - Järgmine samm: õpilase vastuste salvestamine („Minu vead”, teemade tugevus) — makett „Harjuta с идеями Duolingo”.
+## 2026-12-01 — Harjuta: laial ekraanil üks kaart keskel (agent/harjuta-wide)
+
+- Omanik 01.12: harjutuse sees „liiga palju tühja ruumi”; makett „Harjuta: сейчас и предложение” kinnitatud („цвета наши оставь”).
+- Tehtud: `SessionShell` (students/PracticeSession.jsx) sai `pet`, `petStage`, `steps`, `current`; laial ekraanil (≥1100×600) vasakul lemmikloom + „Tubli! Veel N sammu.”, keskel samm ühe kaardina (ülesanne, vastused, „Kontrolli” ja „Õige!” kohe all), paremal „Täna” sammud. PracticeFlow annab need run-režiimis. Telefon ja kitsas ekraan muutumatud. Värvid rakenduse omad (practiceFlow.css lõpp).
+- Kontrollid: vitest src/features/students src/features/practice 341/341; eslint puhas; brauseris 1440×900 (enne/pärast vastust) ja 375×812.
+- Järgmine samm: vaadata päris õpilasega, kas sõnakaartide samm vajab sama kaarti.
 
 ## 2026-12-01 — Polina „Eksam 2” vana kuulamisaudio tagasi (agent/polina-old-audio)
 
