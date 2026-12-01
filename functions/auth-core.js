@@ -32,4 +32,10 @@ function isDisabledProfile(profile = {}) {
   return profile.disabled === true || isPendingApproval(profile);
 }
 
-module.exports = { collectTrustedRoles, isDisabledProfile, isPendingApproval };
+// Routes that spend an outside service's quota (EKI, TartuNLP) serve only real school accounts: a users profile must
+// exist and be active. A bare Firebase Auth sign-up (no profile yet) or a pending/rejected/disabled one gets nothing.
+function hasActiveProfile(profileExists, profile = {}) {
+  return profileExists === true && !isDisabledProfile(profile || {});
+}
+
+module.exports = { collectTrustedRoles, isDisabledProfile, isPendingApproval, hasActiveProfile };

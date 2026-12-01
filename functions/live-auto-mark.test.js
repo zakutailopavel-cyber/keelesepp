@@ -134,3 +134,11 @@ test("occurrence rules match the calendar's", () => {
   assert.equal(core.statusOn({ recurring: true, status: "Toimunud", lessonOccurrenceDate: "2026-11-02" }, "2026-11-09"), "Planeeritud");
   assert.deepEqual(core.tallinnLocal("2026-11-03T08:02:00.000Z"), { date: "2026-11-03", time: "10:02" });
 });
+
+test("a linked calendar lesson of another teacher (or without a teacher) is never marked", async () => {
+  const other = fakeDb(seed({ "schedule/e1": { ...entry, teacherUid: "t2" } }));
+  assert.equal((await autoMarkClosedRoom({ db: other, invitationId: "inv1", ...closing(), now: NOW })).reason, "other-teacher");
+  const legacy = fakeDb(seed({ "schedule/e1": { ...entry, teacherUid: "" } }));
+  assert.equal((await autoMarkClosedRoom({ db: legacy, invitationId: "inv1", ...closing(), now: NOW })).reason, "other-teacher");
+  assert.ok(![...other.store.keys(), ...legacy.store.keys()].some((path) => path.startsWith("lessons/")));
+});

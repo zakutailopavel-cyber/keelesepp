@@ -127,7 +127,7 @@ const {
   payAmountCents,
   workDurationMinutes,
 } = require("./staff-operations-core");
-const { collectTrustedRoles, isDisabledProfile } = require("./auth-core");
+const { collectTrustedRoles, isDisabledProfile, hasActiveProfile } = require("./auth-core");
 const { originAllowed } = require("./cors-origin-core");
 const {
   accountCardTeacher,
@@ -454,6 +454,15 @@ function configValue(...values) {
 function configBool(value, fallback = false) {
   if (value === undefined || value === null || String(value).trim() === "") return fallback;
   return ["1", "true", "yes", "y", "on"].includes(String(value).trim().toLowerCase());
+}
+
+// any approved, active school account (student, parent, staff); the super-admin always passes
+async function requireActiveUser(req) {
+  const decoded = await requireFirebaseUser(req);
+  if (isSuperAdmin(decoded)) return decoded;
+  const snap = await db.collection("users").doc(decoded.uid).get();
+  if (!hasActiveProfile(snap.exists, snap.exists ? snap.data() : {})) throw httpError(403, "Account not active");
+  return decoded;
 }
 
 async function requireStaffUser(req) {
@@ -1620,12 +1629,8 @@ function lessonActorCanWrite(actor, { lesson = {}, schedule = {}, student = {} }
   const assignedUids = [lesson.teacherUid, schedule.teacherUid, student.teacherUid]
     .map(value => String(value || "").trim())
     .filter(Boolean);
-  if (assignedUids.length) return assignedUids.includes(actorUid);
-  const actorName = String(actor.profile.displayName || actor.decoded.name || "").trim().toLowerCase();
-  const teacherNames = [lesson.teacher, schedule.teacher, student.teacher]
-    .map(value => String(value || "").trim().toLowerCase())
-    .filter(Boolean);
-  return Boolean(actorName) && teacherNames.some(name => name === actorName);
+  // by uid only (security audit 2026-12-01): the display name is self-editable, so it never grants ownership
+  return Boolean(actorUid) && assignedUids.includes(actorUid);
 }
 
 function cleanLessonJournalInput(values = {}) {
@@ -13604,8 +13609,8 @@ exports.languageApi = functions.runWith({ secrets: ["EKILEX_API_KEY"], timeoutSe
   try {
     // the student double-clicks a word on a worksheet (owner, 2026-10-10): forms + translation, saved to their Sõnad
     if (req.path === "/key-forms") {
-      // the three key forms of the words on a student's cards (any signed-in user; EKI answers are cached)
-      await requireFirebaseUser(req);
+      // the three key forms of the words on a student's cards (any active school account; EKI answers are cached)
+      await requireActiveUser(req);
       const { keyFormsRequest, threeKeyForms } = require("./language-core");
       const words = keyFormsRequest(req.body || {});
       const forms = {};
@@ -13621,19 +13626,19 @@ exports.languageApi = functions.runWith({ secrets: ["EKILEX_API_KEY"], timeoutSe
     }
     if (req.path === "/analyze") {
       // „Lause lahti” (owner 2026-10-19): any signed-in user; only the sentence is sent out (EKI etLex morphology and
-      // TartuNLP translation, both public); the whole answer is cached by the sentence
-      await requireFirebaseUser(req);
+      // TartuNLP translation, both public); the whole answer is cached by the sentence. Active school accounts only.
+      await requireActiveUser(req);
       res.json(await analyzeSentence(req.body || {}));
       return;
     }
     if (req.path === "/own-word") {
-      // „Lisa oma sõna”: any signed-in user (the student, a parent, staff), quota per user, nothing saved here
-      const decoded = await requireFirebaseUser(req);
+      // „Lisa oma sõna”: any active school account (the student, a parent, staff), quota per user, nothing saved here
+      const decoded = await requireActiveUser(req);
       res.json(await checkOwnWord({ decoded, body: req.body }));
       return;
     }
     if (req.path === "/student-word") {
-      const decoded = await requireFirebaseUser(req);
+      const decoded = await requireActiveUser(req);
       res.json(await studentWordLookup({ decoded, studentId: req.body?.studentId, word: req.body?.word, tgt: req.body?.tgt }));
       return;
     }

@@ -2309,6 +2309,7 @@ test("completed lessons consume one package credit and reversals append restorat
     studentId: "student-package-lesson",
     studentName: "Lesson Package Student",
     teacher: "Package Teacher",
+    teacherUid: teacherClaims.user_id,
     topic: "Package ledger lesson",
     date: "2026-07-28",
     status: "Toimunud",
@@ -2459,6 +2460,7 @@ test("completed lessons consume one package credit and reversals append restorat
     studentId: "student-package-lesson",
     studentName: "Lesson Package Student",
     teacher: "Package Teacher",
+    teacherUid: teacherClaims.user_id,
     topic: "No credit lesson",
     date: "2026-07-28",
     status: "Toimunud",
@@ -2472,6 +2474,21 @@ test("completed lessons consume one package credit and reversals append restorat
     },
   );
   assert.equal(noCredit.status, 201, JSON.stringify(noCredit.body));
+
+  // security audit 2026-12-01: a lesson without teacherUid is never owned by a matching display name
+  await db.collection("lessons").doc("lesson-package-name-only").set({
+    studentId: "student-package-lesson",
+    studentName: "Lesson Package Student",
+    teacher: "Package Teacher",
+    topic: "Name only lesson",
+    date: "2026-07-28",
+    status: "Toimunud",
+  });
+  const nameOnly = await financeRequest(teacherToken, "/lessons/package-consumption/sync", {
+    lessonId: "lesson-package-name-only",
+    requestId: "emulator_lesson_package_name_only_0001",
+  });
+  assert.equal(nameOnly.status, 403, JSON.stringify(nameOnly.body));
   assert.equal(noCredit.body.changed, false);
   assert.equal(noCredit.body.status, "needs_attention");
   assert.match(noCredit.body.reason, /No eligible/);
