@@ -19,6 +19,12 @@ service cloud.firestore {
       return request.auth.uid;
     }
 
+    // a school account: signed in AND has a users profile (audit 2026-12-01: a bare Auth sign-up read exercises).
+    // signedIn() alone stays for profile-less Live guests and the owner.
+    function member() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
     function email() {
       return request.auth.token.email != null
         ? request.auth.token.email.lower()
@@ -1084,7 +1090,7 @@ service cloud.firestore {
           && !changesCardTrash()
           && resource.data.get('deletedAt', null) == null
           // the student's Facebook / Instagram contact is kept by the admin
-          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['facebook', 'instagram'])
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['facebook', 'instagram', 'testStudent'])
         )
         || (
           ownsStudent(studentId)
@@ -3591,7 +3597,7 @@ service cloud.firestore {
 
     match /activityLog/{entryId} {
       allow read: if isAdmin() || (isFinance() && financeActivity(resource.data)) || (isStaff() && !financeActivity(resource.data));
-      allow create: if signedIn()
+      allow create: if member()
         && request.resource.data.byUid == uid()
         && request.resource.data.type is string
         && request.resource.data.type.size() > 0
@@ -3778,7 +3784,7 @@ service cloud.firestore {
     }
 
     match /exercises/{exerciseId} {
-      allow read: if signedIn();
+      allow read: if member();
       allow write: if isStaff();
     }
 
@@ -4235,12 +4241,12 @@ service cloud.firestore {
     // The browser may observe rollout state and the canonical name directory,
     // but only trusted migration functions may change either document.
     match /securityMigrations/{migrationId} {
-      allow read: if signedIn();
+      allow read: if member();
       allow write: if false;
     }
 
     match /securityConfig/{configId} {
-      allow read: if signedIn() && configId == 'teacherDirectoryV1';
+      allow read: if member() && configId == 'teacherDirectoryV1';
       allow write: if false;
     }
 
