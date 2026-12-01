@@ -8,7 +8,7 @@
 - Suurus `rules-size-probe-c1939a`: main 255 406 B → 255 579 B (+173 B, piir 256 000).
 - Kontrollid: emulaatoris kogu `npm run test:emulator` + `security-access`, `account-approval`, `account-link-review`, `vaheta-roll`, `student-words`, `homework-rules`, `storage-rules`, `live-guest`, `client-errors`, `invoice-issuer-fie-rules` → kõik läbi (150 + 48 + 16); uued testid `security-access-emulator.integration.js`.
 - Käsitsi värav: ⚠ vajab `firebase deploy --only firestore:rules` omaniku loal (kanne `docs/DEPLOY_LEDGER.md`).
-- Järgmine ohutu samm: ülevaatus → rules deploy (koos või pärast #sec-rules-dead).
+- Järgmine ohutu samm: ülevaatus → rules deploy (koos või pärast #1477).
 ## 2026-12-01 — Turvaaudit: keeleteenused ainult aktiivsele kontole (agent/sec-language-api)
 
 - Main kontrollitud: d778aea (#1447). Haru `agent/sec-language-api`, draft-PR. Omanik 01.12: „Исправь всю безопасность”. Production'it ei puudutatud, deploy'd pole.
