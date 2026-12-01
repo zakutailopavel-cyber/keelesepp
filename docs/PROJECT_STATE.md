@@ -1,3 +1,10 @@
+## 2026-12-01 — Polina „Eksam 2” vana kuulamisaudio tagasi (agent/polina-old-audio)
+
+- Põhjus: B1 mooduli 2 v6 (e833270, 30.11) kirjutas üle `a2b1-010/010_p_l2.mp3` (64,4 s → 80,8 s, sisu muutus). Polina 05.11 antud ja alustamata ülesanne „Eksam 2 — pere ja suhted” küsib vana audio küsimusi.
+- Tehtud: vana fail (1dc1e82) uue nimega `crm-v2/public/audio/a2b1-010/010_p_l2_old.mp3`; ükski kursuse plokk sellele ei viita. Pärast väljalaset: ainult selle ühe ülesande audio-URL valvatud uuendusega `…_old.mp3`-le (vana väärtus jäetakse ülesandele `audioFixBefore` väljale).
+- Reegel (30.11): mp3 faile ei kirjutata üle; uus salvestus = uus ploki id sufiksiga b (modpub.sh valvur peatab ülekirjutuse).
+- Kontrollid: ainult lisatud fail, testid ei skaneeri audio kausta. Järgmine samm: väljalase, siis Polina ülesande URL.
+
 ## 2026-12-01 — B2 moodul 7 metoodika v6 järgi (retrofit v5 → v6, agent/b2-m7-v6)
 
 - Main kontrollitud: 5a05f61 (#1444 moodul 6 ühendatud). Haru `agent/b2-m7-v6` värskest `origin/main`-ist (worktree `/private/tmp/claude-501/b2m7v6`; `/private/tmp/claude-501/b2m7` oli vana git-ita kaust), draft-PR „B2 module 7 to methodology v6”. Deploy'd ega production'i kirjutusi pole. Heli: ükski mp3, kuulamise tekst ega `listeningAudio.json` ei muutunud, TartuNLP-d ei kutsutud. Uusi pilte ei tellitud.
