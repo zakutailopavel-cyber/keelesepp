@@ -4,6 +4,13 @@
 - Tehtud: `practice/WhySheet.jsx` (leht tumendatud tausta peal; „Sinu vastus”, „Õige: …” õige osa rõhutatud, „Miks?” et + õppija keel, skeem: ahel + tabel + „Veel:” näited; nupp „Loe rahulikult… N” → „Sain aru · edasi” 15 s pärast; Enter/numbrid lehe taga ei tööta). `engine/whyOf.js` (ülesande oma võtmerida esimesena, siis grammatikapunkti kaart), `engine/ruleCards.js` (tühi — kaardid kirjutab metodist, ülesanne harjuta-rule-cards). „Peaaegu” (ainult täpitähed) lehte ei ava. PracticeLesson: alumine „Edasi” on lehe ajal suletud.
 - Kontrollid: vitest practice + students 343/343; eslint puhas; brauseris 375×812 ja 1440×900.
 - Järgmine samm: metodisti `RULE_CARDS` (39 punkti) — siis on igal veal skeem.
+## 2026-12-01 — Harjuta „Miks?” reeglikaardid, 39 grammatikapunkti (agent/harjuta-rule-cards)
+
+- Omanik 01.12: pärast valet vastust peab õpilane nägema õiget vastust, lihtsat põhjendust ja skeemi (makett `printimiseks/harjuta-miks-maket.png`). Main kontrollitud: 9357c08.
+- Tehtud: uus `crm-v2/src/features/practice/engine/ruleCards.js` — `RULE_CARDS[grammarId] = { et, ru, en, chain?, table?, example }` iga `GRAMMAR_POINTS` id kohta (39); skeem näitab mehhanismi (signaal → küsimus → vorm), ilma tegelasteta. Eesti sõnad Vabamorfi õigekirjakontrolliga (EstNLTK 1.7.5): tundmatud ainult lõpud (-ks, -sse, nud …).
+- Test `ruleCards.test.js`: igal id-l kaart, et ≤ 25 sõna, chain (2–4, ≤ 6 sõna) või table (2–5 rida, lahter ≤ 4 sõna), näide lõpeb märgiga.
+- Kontrollid: `npx vitest run src/features/practice` → 13 faili, 131/131.
+- Liidest ei ole: kaarte veel ei näidata. Järgmine samm: arendaja ühendab `RULE_CARDS` Harjuta vale vastuse paneeliga maketi järgi (grammatikapunkt tuleb `detectGrammar`/item'i `grammar` väljast).
 
 ## 2026-12-01 — Harjuta: laial ekraanil üks kaart keskel (agent/harjuta-wide)
 
