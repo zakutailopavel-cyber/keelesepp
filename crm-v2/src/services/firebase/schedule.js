@@ -68,6 +68,17 @@ export function hasScheduleConflict(items, candidate, excludeId = '') {
   });
 }
 
+// Substitutes are assigned by the administrator (owner 2026-12-01, firestore.rules mayTeach): a teacher creating a
+// calendar entry for a card they do not teach is refused — said in the teacher's words, not as a generic error
+export const SUBSTITUTE_BY_ADMIN = 'Asendust määrab administraator.';
+export function substituteRefusal(error) {
+  if (error?.code !== 'permission-denied') return error;
+  const refusal = new Error(SUBSTITUTE_BY_ADMIN);
+  // no `code`: firebaseErrorMessage would show its generic text for permission-denied
+  refusal.cause = error;
+  return refusal;
+}
+
 export const scheduleService = {
   async list(filters = {}) {
     const { db } = requireFirebaseClient();
@@ -94,7 +105,8 @@ export const scheduleService = {
   async create(data) {
     const { db } = requireFirebaseClient();
     const value = { ...payload(data), createdAt: data.date, createdAtIso: new Date().toISOString() };
-    const reference = await addDoc(collection(db, 'schedule'), value);
+    let reference;
+    try { reference = await addDoc(collection(db, 'schedule'), value); } catch (error) { throw substituteRefusal(error); }
     return normalizeScheduleEvent(reference.id, value);
   },
   async update(id, data, current = {}) {

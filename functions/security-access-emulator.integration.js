@@ -333,3 +333,52 @@ test("only the administrator changes a card's parent e-mail; the teacher edits t
   assert.equal(byAdmin.status, 200, `administrator changes it: ${JSON.stringify(byAdmin.body)}`);
   assert.equal((await db().collection("students").doc("sec-pe-card").get()).data().parentEmail, "new-parent@example.com");
 });
+
+// Substitutes (owner 2026-12-01): only the administrator assigns one (calendar „Asendab”: the date's schedule entry gets
+// the substitute's teacherUid). A teacher writes lessons / calendar entries for their own cards or from an entry assigned
+// to them (or their group); a lesson for another teacher's student „from scratch” is refused; the administrator writes all.
+test("lessons and calendar: own student yes, assigned substitute yes, another teacher's student no, admin all", async () => {
+  requireSafeEmulatorEnvironment();
+  const own = await account("sec-sub-own@example.com", { role: "teacher", roles: ["teacher"], displayName: "Own Teacher" });
+  const sub = await account("sec-sub-sub@example.com", { role: "teacher", roles: ["teacher"], displayName: "Sub Teacher" });
+  const boss = await adminToken();
+  const ownUid = tokenUid(own);
+  const subUid = tokenUid(sub);
+  const date = new Date().toISOString().slice(0, 10);
+  await Promise.all([
+    db().collection("students").doc("sec-sub-card").set({ name: "Sub Child", teacher: "Own Teacher", teacherUid: ownUid, teacherUids: [ownUid], active: true }),
+    db().collection("schedule").doc("sec-sub-own-slot").set({ studentId: "sec-sub-card", teacherUid: ownUid, teacher: "Own Teacher", date, recurring: false, status: "Planeeritud" }),
+    db().collection("groups").doc("sec-sub-group").set({ name: "Sub Group", teacherUid: subUid, teacher: "Sub Teacher" }),
+    db().collection("groups").doc("sec-sub-own-group").set({ name: "Own Group", teacherUid: ownUid, teacher: "Own Teacher" }),
+  ]);
+  const slot = (teacherUid, extra = {}) => ({ fields: { studentId: str("sec-sub-card"), teacherUid: str(teacherUid), teacher: str("T"), date: str(date), time: str("10:00"), recurring: { booleanValue: false }, status: str("Planeeritud"), ...extra } });
+  const lesson = (teacherUid, extra = {}) => ({ fields: { studentId: str("sec-sub-card"), teacherUid: str(teacherUid), teacher: str("T"), date: str(date), status: str("Toimunud"), accountingSource: str("crm_v2"), ...extra } });
+
+  // own student: calendar entry and a lesson
+  assert.equal((await documentRequest(own, "PATCH", "schedule/sec-sub-own-new", slot(ownUid))).status, 200, "own student: calendar entry");
+  assert.equal((await documentRequest(own, "PATCH", "lessons/sec-sub-own-lesson", lesson(ownUid))).status, 200, "own student: lesson");
+
+  // another teacher's student without an assignment: refused (calendar, lesson from scratch, lesson on the other's entry)
+  assert.equal((await documentRequest(sub, "PATCH", "schedule/sec-sub-foreign", slot(subUid))).status, 403, "foreign student: no calendar entry");
+  assert.equal((await documentRequest(sub, "PATCH", "lessons/sec-sub-foreign-lesson", lesson(subUid))).status, 403, "foreign student: no lesson from scratch");
+  assert.equal((await documentRequest(sub, "PATCH", "lessons/sec-sub-foreign-on-own", lesson(subUid, { scheduleId: str("sec-sub-own-slot") }))).status, 403, "not on the other teacher's entry");
+  assert.equal((await documentRequest(sub, "PATCH", "schedule/sec-sub-moved", slot(subUid, { movedFromSeriesId: str("sec-sub-own-slot") }))).status, 403, "not moved out of the other's entry");
+  // moving a lesson to another card is refused too
+  assert.equal((await documentRequest(sub, "PATCH", "lessons/sec-sub-moved-card", lesson(subUid, { studentId: str("no-card-ext") }))).status, 200, "a record without a card stays as before");
+  assert.equal((await documentRequest(sub, "PATCH", "lessons/sec-sub-moved-card?updateMask.fieldPaths=studentId", { fields: { studentId: str("sec-sub-card") } })).status, 403, "cannot move a lesson onto a foreign card");
+
+  // the administrator assigns the substitute („Asendab”): the date's entry gets the substitute's uid
+  const assigned = await documentRequest(boss, "PATCH", "schedule/sec-sub-assigned", slot(subUid, { substituteFor: { mapValue: { fields: { teacher: str("Own Teacher"), teacherUid: str(ownUid) } } } }));
+  assert.equal(assigned.status, 200, `admin assigns: ${JSON.stringify(assigned.body)}`);
+  const marked = await documentRequest(sub, "PATCH", "lessons/sec-sub-marked", lesson(subUid, { scheduleId: str("sec-sub-assigned"), occurrenceDate: str(date) }));
+  assert.equal(marked.status, 200, `the substitute marks the assigned lesson: ${JSON.stringify(marked.body)}`);
+  assert.equal((await documentRequest(sub, "PATCH", "schedule/sec-sub-assigned?updateMask.fieldPaths=status", { fields: { status: str("Toimunud") } })).status, 200, "and its calendar status");
+
+  // groups: the group's teacher marks attendance, another teacher does not
+  assert.equal((await documentRequest(sub, "PATCH", "lessons/sec-sub-group-lesson", lesson(subUid, { groupId: str("sec-sub-group") }))).status, 200, "own group");
+  assert.equal((await documentRequest(sub, "PATCH", "lessons/sec-sub-group-other", lesson(subUid, { groupId: str("sec-sub-own-group") }))).status, 403, "another teacher's group");
+
+  // the administrator writes everything
+  assert.equal((await documentRequest(boss, "PATCH", "lessons/sec-sub-admin", lesson(subUid))).status, 200, "admin: lesson for anyone");
+  assert.equal((await documentRequest(boss, "PATCH", "schedule/sec-sub-admin-slot", slot(subUid))).status, 200, "admin: calendar for anyone");
+});
