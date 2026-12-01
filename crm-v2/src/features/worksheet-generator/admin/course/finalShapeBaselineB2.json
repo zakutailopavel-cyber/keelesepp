@@ -472,6 +472,19 @@
   "b1b2-074|practice|V2",
   "b1b2-075|discover|V7"
  ],
+ "b1b2-module-16": [
+  "*|*|V14-known",
+  "*|*|V3-min-S17",
+  "*|*|V4-id-W11",
+  "*|*|V4-max-W10",
+  "*|*|V4-max-W11",
+  "*|*|V4-type-writing",
+  "b1b2-076|*|V12-washback",
+  "b1b2-076|practice|V2",
+  "b1b2-078|discover|V2",
+  "b1b2-079|*|V12-washback",
+  "b1b2-079|discover|V2"
+ ],
  "b1b2-module-17": [
   "*|*|V14-topic",
   "*|*|V3-skill-L",
@@ -491,7 +504,6 @@
   "b1b2-081|discover|V13-review",
   "b1b2-081|practice|V10-goal",
   "b1b2-081|practice|V10-ladder",
-  "b1b2-081|practice|V2",
   "b1b2-081|transfer|V16-home-voice",
   "b1b2-082|*|V11-fluency",
   "b1b2-082|*|V12-corner-minutes",
@@ -557,7 +569,6 @@
  ],
  "course": [
   "*|*|V6-corner-L1",
-  "*|*|V6-corner-R1",
   "*|*|V6-corner-R4",
   "*|*|V6-exam-L2",
   "*|*|V6-gap-L1",
