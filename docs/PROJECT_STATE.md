@@ -9,6 +9,16 @@
 - Piirangud: moodul on endiselt disainis v2 (pole jaamu ega õpetaja lehte minutiplaaniga — plaan on plokkide õpetaja märkustes); moodulid 1–16 on v3-stations. 081 Avasta viimane leht 56 % (nagu enne), 081 Harjuta viimane 67 %, 082 Avasta esimene 74 %. Pildid on laimirohelised (ümbervärvimine eraldi skriptiga); 083 pildi lähteülesanne (noorte vaba aeg) ei vasta enam tunni teemale (maa tühjenemine) — vajab uut pilti. Uusi pilte ei tellitud.
 - Järgmine samm: kontrollija vaatab PR-i üle; pärast ühendamist avaldab peasessioon mooduli 17 Õppevaras.
 
+## 2026-12-01 — Lapsevanema e-posti kaardil muudab ainult admin (agent/sec-parent-email)
+
+- Omaniku otsus 01.12: õpilase kaardil lapsevanema e-posti muudab AINULT administraator. Main kontrollitud: bf984ae. Haru `agent/sec-parent-email`, draft-PR. Deploy'd ega production'i kirjutusi pole.
+- Miks: `functions/account-bootstrap-core.js` `parentEmails()` seob lapsevanema konto lapsega väljade `parentEmail`, `guardianEmail` ja `parentContacts[].email` järgi (+ lapse nimi; `parentName`/`parentPhone` sidumises ei osale). Õpetaja võis panna sinna oma teise aadressi.
+- `firestore.rules` `students` update: õpetajale keelatud `parentEmail`, `guardianEmail`, `parentContacts` (nagu facebook/instagram/testStudent); kaardi enda õpilase/vanema kontole eemaldatud `parentEmail` ja `guardianEmail` lubatud väljade loendist (klient neid sealt ei kirjutanud). Uue kaardi loomine õpetaja poolt muutmata. `teacherUids` muutmata (õppesuunad on õpetaja töö).
+- UI `crm-v2/src/features/students/StudentForm.jsx`: olemasoleva kaardi „Lapsevanema e-post (arved)” on õpetajale `readOnly` + vihje „Muudab administraator” (`.form-hint`); admin ja uue õpilase lisamine nagu enne.
+- Suurus `rules-size-probe-c1939a`: main 236 375 B → 236 393 B (+18 B).
+- Kontrollid: `npx vitest run src/features/students` 38 faili / 252 testi läbi (uued `StudentForm.test.jsx`); eslint puhas; emulaatoris security-access, account-link-review, card-trash, parent-link-archived, security-finance, student-merge, account-approval, finance → 100/100 (uus test: õpetaja/kaardi konto parentEmail → 403, õpetaja parentName/phone → 200, admin → 200).
+- Käsitsi värav: ⚠ vajab `firebase deploy --only firestore:rules` omaniku loal (kanne `docs/DEPLOY_LEDGER.md`), siis saidi väljalase.
+- Järgmine ohutu samm: ülevaatus → rules deploy → sait.
 ## 2026-12-01 — B2 moodul 10 metoodika v6 järgi (retrofit v5 → v6, agent/b2-m10-v6)
 
 - Main kontrollitud: 94e555e (2026-12-01 14:17 UTC release, sisaldab #1475 moodul 9). Haru `agent/b2-m10-v6` värskest `origin/main`-ist (worktree `/private/tmp/claude-501/b2m10v6`; `/private/tmp/claude-501/b2m10` oli vana git-ita kaust), draft-PR „B2 module 10 to methodology v6”. Deploy'd ega production'i kirjutusi pole. Heli: TartuNLP Neurokõne (lubatud) uutele salvestustele `049_d_radiob` (232 s), `050_p_talk` (154 s) ja `050_p_clipsb#0–7` (32–39 s), `listeningAudio.json` + 10 uut võtit; ükski olemasolev mp3 ega võti ei muutunud (vanad `049_d_radio`, `050_p_clips`, `050_p_listen` on peidetud, failid alles).

@@ -308,3 +308,28 @@ test("a teacher cannot mark their student a test student (that lets them accept 
   const flag = await documentRequest(teacherToken, "PATCH", "students/sec-test-flag?updateMask.fieldPaths=testStudent", { fields: { testStudent: { booleanValue: true } } });
   assert.equal(flag.status, 403, JSON.stringify(flag.body));
 });
+
+// owner 2026-12-01: the parent's e-mails on a card link a parent's account to the child — only the administrator
+// changes them; the teacher keeps editing every other field, the card's own student/parent account no longer either
+test("only the administrator changes a card's parent e-mail; the teacher edits the rest as before", async () => {
+  requireSafeEmulatorEnvironment();
+  const teacherToken = await account("sec-pe-teacher@example.com", { role: "teacher", roles: ["teacher"] });
+  const teacherUid = tokenUid(teacherToken);
+  const boss = await adminToken();
+  const { token: learnerToken } = await student("sec-pe-learner@example.com", "sec-pe-card");
+  await db().collection("students").doc("sec-pe-card").set({ teacherUid, teacherUids: [teacherUid], parentEmail: "old-parent@example.com" }, { merge: true });
+  const patch = (token, field, value) => documentRequest(token, "PATCH", `students/sec-pe-card?updateMask.fieldPaths=${field}`, { fields: { [field]: value } });
+
+  assert.equal((await patch(teacherToken, "parentEmail", str("teacher-own@example.com"))).status, 403, "teacher: parentEmail refused");
+  assert.equal((await patch(teacherToken, "guardianEmail", str("teacher-own@example.com"))).status, 403, "teacher: guardianEmail refused");
+  assert.equal((await patch(teacherToken, "parentContacts", { arrayValue: { values: [{ mapValue: { fields: { email: str("teacher-own@example.com") } } }] } })).status, 403, "teacher: parentContacts refused");
+  assert.equal((await patch(learnerToken, "parentEmail", str("someone@example.com"))).status, 403, "the card's own account: refused");
+  const teacherOther = await patch(teacherToken, "parentName", str("Uus Nimi"));
+  assert.equal(teacherOther.status, 200, `teacher still edits other fields: ${JSON.stringify(teacherOther.body)}`);
+  assert.equal((await patch(teacherToken, "phone", str("+3725551111"))).status, 200, "teacher still edits the phone");
+  const learnerPhone = await patch(learnerToken, "phone", str("+3725552222"));
+  assert.equal(learnerPhone.status, 200, `the card's own account still edits its phone: ${JSON.stringify(learnerPhone.body)}`);
+  const byAdmin = await patch(boss, "parentEmail", str("new-parent@example.com"));
+  assert.equal(byAdmin.status, 200, `administrator changes it: ${JSON.stringify(byAdmin.body)}`);
+  assert.equal((await db().collection("students").doc("sec-pe-card").get()).data().parentEmail, "new-parent@example.com");
+});
