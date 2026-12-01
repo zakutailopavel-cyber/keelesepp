@@ -214,3 +214,41 @@
 .pr-feedback__rule{margin-top:4px!important;padding:8px 10px;border-radius:var(--radius-md);background:color-mix(in srgb,var(--surface) 80%,transparent)}
 .pr-feedback__rule span{color:var(--muted)}
 @media (max-width:480px){.pr-lesson--bare{min-height:0}}
+
+/* „Miks?” after a wrong answer (owner 2026-12-01): a sheet over the task that cannot be skipped for 15 s */
+.pr-why{position:fixed;inset:0;z-index:400;display:flex;align-items:flex-end;justify-content:center}
+.pr-why__dim{position:absolute;inset:0;background:color-mix(in srgb,var(--ink) 48%,transparent);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:pr-fade .2s ease-out}
+.pr-why__sheet{position:relative;width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;display:grid;gap:12px;padding:12px 18px max(18px,env(safe-area-inset-bottom));
+  background:var(--surface);color:var(--ink);border-radius:24px 24px 0 0;box-shadow:0 -12px 40px rgba(16,24,40,.22);animation:pr-sheet .28s var(--ease-out)}
+@keyframes pr-sheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pr-fade{from{opacity:0}to{opacity:1}}
+.pr-why__grip{justify-self:center;width:42px;height:4px;border-radius:99px;background:var(--border)}
+.pr-why__sheet p{margin:0}
+.pr-why__given{color:var(--danger);font-weight:800}
+.pr-why__given s{text-decoration-thickness:2px}
+.pr-why__right{margin:0;font:800 1.3rem/1.3 Manrope,'DM Sans',sans-serif;color:var(--ink)}
+.pr-why__meaning{color:var(--muted)}
+.pr-why__reason{display:grid;gap:4px;font-size:1.05rem;line-height:1.45}
+.pr-why__local{color:var(--muted);font-size:.95rem}
+.pr-why__scheme{display:grid;gap:10px;padding:12px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface-soft)}
+.pr-why__rule{font-weight:600}
+.pr-why__chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;padding:0;list-style:none}
+.pr-why__chain li{display:inline-flex;align-items:center;gap:6px}
+.pr-why__chain b{padding:6px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-weight:800}
+.pr-why__arrow{color:var(--green-text);font-weight:800}
+.pr-why__mark{background:transparent;color:var(--green-text);text-decoration:underline 3px color-mix(in srgb,var(--green) 40%,transparent);text-underline-offset:4px}
+.pr-why__table{width:100%;border-collapse:collapse;font-size:.98rem}
+.pr-why__table td{padding:7px 8px;border-top:1px solid var(--border)}
+.pr-why__table tr:first-child td{border-top:0}
+.pr-why__table td:first-child{font-weight:800}
+.pr-why__table td:last-child{color:var(--muted)}
+.pr-why__example b,.pr-why__example{font-size:.98rem}
+.pr-why__go{position:relative;overflow:hidden;min-height:54px;border:0;border-radius:var(--radius-lg);background:var(--surface-soft);color:var(--muted);font:800 1.05rem 'DM Sans',sans-serif}
+.pr-why__go i{position:absolute;inset:0 auto 0 0;width:100%;background:color-mix(in srgb,var(--green) 18%,transparent);transform-origin:left;animation:pr-wait var(--pr-wait,15s) linear both}
+.pr-why__go span{position:relative;display:inline-flex;align-items:center;gap:8px}
+.pr-why__go.is-open{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark);cursor:pointer}
+.pr-why__go.is-open i{display:none}
+@keyframes pr-wait{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.pr-why__later{text-align:center;color:var(--muted);font-size:.85rem}
+@media (min-width:700px){.pr-why{align-items:center}.pr-why__sheet{border-radius:24px;padding:18px 22px 22px}}
+@media (prefers-reduced-motion:reduce){.pr-why__sheet,.pr-why__dim{animation:none}.pr-why__go i{animation:none;transform:none}}

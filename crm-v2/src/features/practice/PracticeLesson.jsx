@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, RotateCcw, X } from 'lucide-react';
 import { ItemPrompt, WordReveal } from './PracticeItem.jsx';
 import SentenceBuilder from './SentenceBuilder.jsx';
+import WhySheet from './WhySheet.jsx';
 import { OptionChoice, PictureChoice, TypedAnswer } from './AnswerInputs.jsx';
 import { fullSentence, inputOf, tileSet } from './engine/items.js';
 import { ALMOST_HINT } from './engine/compare.js';
@@ -30,6 +31,8 @@ export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = on
   const [session, setSession] = useState(() => createSession(items));
   const [draft, setDraft] = useState(emptyDraft);
   const [feedback, setFeedback] = useState(null);
+  // after a wrong answer the „Miks?” sheet over the task (owner 2026-12-01); `given` = what the learner answered
+  const [why, setWhy] = useState(null);
   const [startedAt] = useState(() => now());
   const [endedAt, setEndedAt] = useState(0);
   const announced = useRef(false);
@@ -54,6 +57,7 @@ export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = on
     const result = submitAnswer(session, response);
     setSession(result.session);
     setFeedback(result.feedback);
+    if (result.feedback?.verdict === 'wrong') setWhy({ given: response.tiles ? response.tiles.join(' ') : response.option || response.text || '' });
     onStep?.({ progress: progressOf(result.session), verdict: result.feedback?.verdict || '', retry: isRetry(result.session) });
   }, [item, feedback, ready, input, draft, tiles, session, onStep]);
   // after a check the button („Edasi”) takes the focus: Enter / Space goes on
@@ -63,6 +67,7 @@ export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = on
     if (following.phase === 'done') setEndedAt(now());
     setSession(following);
     setFeedback(null);
+    setWhy(null);
     setDraft(emptyDraft());
     onStep?.({ progress: progressOf(following), verdict: '', retry: isRetry(following) });
   }, [session, now, onStep]);
@@ -118,10 +123,11 @@ export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = on
 
       <footer className={`pr-foot${feedback ? ` is-${feedback.verdict}` : ''}`}>
         {feedback ? <Feedback feedback={feedback} item={item} lang={lang} aside={aside} gain={gain && !isRetry(session)} /> : null}
-        <button ref={cta} type="button" className="pr-cta" onClick={feedback ? next : check} disabled={!feedback && !ready}>
+        <button ref={cta} type="button" className="pr-cta" onClick={feedback ? next : check} disabled={(!feedback && !ready) || Boolean(why)}>
           {feedback ? 'Edasi' : 'Kontrolli'}
         </button>
       </footer>
+      {why && feedback ? <WhySheet item={item} given={why.given} lang={lang} onDone={next} /> : null}
     </section>
   );
 }
