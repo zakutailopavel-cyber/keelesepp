@@ -30,8 +30,8 @@ was recorded; the commit is the head of `main` at that moment, not verified agai
 
 | Target | Live since | Commit | How verified |
 | --- | --- | --- | --- |
-| Firestore rules (`firestore.rules`) | 2026-11-29 14:40 | `2c0cc98` (#1415 Tasememõõt levelMeasurements/levelSignals with update lock on studentId/subject/point, #1416 translation language; compiled ≈255 407 B of 256 000 B, measured in `rules-size-probe-c1939a`). From a clean checkout of `origin/main`, deploy complete, live ruleset = repo file | `firebase deploy --only firestore:rules` + Rules API compare |
-| Storage rules (`storage.rules`) | 2026-11-28 06:08 | `00e3eae` (#1373 `staffOf(studentId)`: a teacher reads / writes a student's files only when on the student's card — `teacherUid` / `teacherUids`; admin unchanged) | `firebase deploy --only storage` from a clean checkout of `origin/main`: „Deploy complete”. Live ruleset not compared (`deploy-status.mjs` had no gcloud credentials on this machine) |
+| Firestore rules (`firestore.rules`) | 2026-12-01 11:18 | `d778aea` (#1447 Vaheta roll: `monologueStudent` = not parent + `studentAccountOwns`; compiled size unchanged ≈255 406 B of 256 000 B). From a clean checkout of `origin/main`, deploy complete, live ruleset = repo file | `firebase deploy --only firestore:rules` + Admin SDK ruleset compare |
+| Storage rules (`storage.rules`) | 2026-12-01 11:18 | `d778aea` (#1447 Vaheta roll: monologue upload = not parent + linked to the card). From a clean checkout of `origin/main`, „Deploy complete”, live ruleset = repo file | `firebase deploy --only storage` + Admin SDK ruleset compare |
 | Firestore indexes (`firestore.indexes.json`) | not recorded | — | `firebase firestore:indexes` (read-only) |
 | Hosting — app (Vercel, crm.epkoolitus.ee) | 2026-11-28 10:26 release commit | `89455c3` `[deploy] Release 2026-11-28 10:26 UTC` (#1387 calendar quick mark shows at once) | release commit on main; Vercel status success; site answers 200 |
 
@@ -41,6 +41,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| interactiveLessonApi | 2026-12-01 11:18 | `d778aea` (#1447 Vaheta roll: `asStudent` → staff gets a student's rights only on his own linked card). From a clean checkout of `origin/main`, „Deploy complete” |
 | staffOperationsApi | 2026-11-29 21:02 | `d1ccb42` (#1418 Link õpilasele: `/sheet-link/staff/*`, `/sheet-link/guest/*`; also covers b931ade = package.json test script only). From a clean checkout of `origin/main`, „Deploy complete” |
 | financeApi, staffOperationsApi | 2026-11-28 19:41 | `0d6c8e7` (#1287 Partnerid: `/accounting/partners`, `/accounting/partners/customers`, `/accounting/partners/import`; #1197 `/data-quality/relink` no longer 500 — `cleanRelationship`). From a clean checkout of `origin/main`, „Deploy complete” |
 | manualInvoiceApi, invoiceApi, linkpayApi, sendInvoicePaymentReminders | 2026-11-28 09:32 | `da31f2a` (#1370 the invoice e-mail „sending” mark expires after 10 minutes). From a clean checkout of `origin/main`, „Deploy complete” |
@@ -67,6 +68,7 @@ A function changed on main after its row above is **not live** — compare with
 
 Newest first. One line per deploy: date UTC · target(s) · commit · who · note.
 
+- 2026-12-01 11:18 · firestore:rules + storage + functions:interactiveLessonApi · `d778aea` · Claude (owner 2026-12-01: „Моего разрешения ни на что не нужно”) · #1447 Vaheta roll (staff studies in own student card); rules size unchanged
 - 2026-11-29 21:02 · functions:staffOperationsApi · `d1ccb42` · Claude (owner: „Давай”) · #1418 shared sheet link without login (quick version, parts 1–2)
 - 2026-11-29 20:16–20:40 · data: curriculumLessons, all courses synced to code · `023fcf3` · Claude (owner: „Первично курсы должны совпадать с кодом”) · 1349 sheets a2/b1/b2/b1noor/ek9/c1/en + 34 math sheets republished as the next version (old versions kept, started work untouched); published-drift after: 761/806 match
 - 2026-11-29 19:xx · data: curriculumLessons/tt6-proov-01 (create-only) · after #1407 · Claude (owner: „1407 проверяем и выпускаем”) · tasemetöö mock 6. klass, A2 curriculum, 2 sheets
