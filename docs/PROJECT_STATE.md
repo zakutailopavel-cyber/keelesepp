@@ -1,3 +1,11 @@
+## 2026-12-01 — Turvaaudit: Live-tunni automaatne „Tund toimus” ainult oma kalendritunnile (agent/sec-automark)
+
+- Main kontrollitud: d778aea. Haru `agent/sec-automark`, draft-PR. Production'it ei puudutatud, deploy'd pole.
+- Probleem: `functions/live-auto-mark-core.js` `resolveOccurrence` kontrollis seotud kalendrikirje (`scheduleId`) puhul ainult õpilast. Kaardi kaasõpetaja võis kutsesse panna teise õpetaja `scheduleId` ja sulgeda toa „märgi toimunuks” → server kirjutas teise õpetaja nimele toimunud tunni (arve, palk, paketid).
+- Tehtud: seotud kirje `teacherUid` peab võrduma kutse `teacherUid`-ga, muidu `reason: "other-teacher"` ja midagi ei kirjutata (asendaja märgib kalendris käsitsi). Prod-lugemine 01.12: kõigil 900 `schedule` kirjel on `teacherUid`.
+- Kontrollid: `cd functions && npm test` → kõik läbi (uus test `live-auto-mark.test.js`).
+- Käsitsi värav: ⚠ vajab deploy'd — `functions:autoMarkLiveLesson` omaniku loal, kanne `docs/DEPLOY_LEDGER.md`-sse.
+- Järgmine ohutu samm: ülevaatus → omaniku loal functions deploy.
 ## 2026-12-01 — Turvaaudit: keeleteenused ainult aktiivsele kontole (agent/sec-language-api)
 
 - Main kontrollitud: d778aea (#1447). Haru `agent/sec-language-api`, draft-PR. Omanik 01.12: „Исправь всю безопасность”. Production'it ei puudutatud, deploy'd pole.
