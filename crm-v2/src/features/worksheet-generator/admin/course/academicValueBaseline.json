@@ -1,10 +1,7 @@
 {
   "b1b2-module-01": [
-    "*|*|av-article",
     "*|*|av-kasuta",
-    "*|*|av-opener",
-    "b1b2-002|*|av-know",
-    "b1b2-004|*|av-know"
+    "*|*|av-opener"
   ],
   "b1b2-module-02": [
     "*|*|av-kasuta",
