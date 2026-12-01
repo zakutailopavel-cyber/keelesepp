@@ -48,7 +48,8 @@ describe('„Harjuta” — the daily practice tab', () => {
     expect(within(flow).getAllByRole('button')).toHaveLength(1);
     expect(within(flow).getByRole('button', { name: /Alusta tänast/ })).toHaveClass('button', 'button--primary');
     expect(flow.querySelector('.link-button')).toBeNull();
-    expect(data.courseLoaders.a2).not.toHaveBeenCalled();
+    // the course file is not needed for the page: it loads only for the grammar card under the practice (owner
+    // 2026-12-01), once that card comes near the screen (jsdom has no IntersectionObserver: right after the page)
     expect(data.petRepository.lessonStats).not.toHaveBeenCalled();
     // the teacher's next task: a separate card below the practice, opening that very task
     const task = screen.getByRole('region', { name: 'Õpetaja ülesanne' });
@@ -174,6 +175,7 @@ describe('„Harjuta” — the daily practice tab', () => {
     await screen.findByRole('region', { name: 'Harjuta' });
     // no words yet: nothing starts (before the fix the sentences step started alone, found nothing and fell back)
     expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(deliver).toBeTypeOf('function')); // the words subscription is set after the first render
     deliver();
     expect(await screen.findByRole('dialog', { name: 'Harjuta: Sõnad' })).toBeInTheDocument();
   });

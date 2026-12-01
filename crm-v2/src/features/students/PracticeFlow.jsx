@@ -69,10 +69,11 @@ export function TeacherTaskCard({ task, hidden = false }) {
  *   onTick(key) a step was really finished (stored by the page); loadPractice() → Promise<{ items }> for the sentences step
  *   words / wordsService  his words and the service that moves them on their schedule; readOnly = staff preview
  *   onReact(kind)  tells the pet card what just happened
+ *   onGrammar(results, { kind, types })  the sentence lesson's first answers, stored per grammar point (owner 2026-12-01)
  */
 export default function PracticeFlow({
   plan, today, streak = 0, pet = null, petStage = 1, lang = 'et', language = '', words = [], wordsService, readOnly = false,
-  loadPractice, onTick, onReact, autoStart = false, onLeave, learnDays = [], reward = null, tomorrow = 0, thanks = null,
+  loadPractice, onTick, onReact, onGrammar, autoStart = false, onLeave, learnDays = [], reward = null, tomorrow = 0, thanks = null,
 }) {
   const active = useMemo(() => plan.steps.filter((step) => step.state !== 'empty'), [plan]);
   const [mode, setMode] = useState('overview'); // overview | run | between | finale
@@ -107,7 +108,7 @@ export default function PracticeFlow({
       setPractice({ loading: true, items: [] });
       Promise.resolve().then(() => loadPractice?.()).then((result) => {
         const items = result?.items || [];
-        setPractice({ loading: false, items });
+        setPractice({ loading: false, items, types: result?.types || [] });
         if (!items.length) skipStep('sentences'); // nothing to practise after all
       }).catch((error) => setPractice({ loading: false, items: [], error: error?.message || 'Harjutust ei saanud avada.' }));
     }
@@ -197,6 +198,7 @@ export default function PracticeFlow({
                 onFinish={(summary, results) => {
                   count({ asked: summary?.total, right: summary?.correct, sentences: summary?.total });
                   finishStep('sentences');
+                  onGrammar?.(results, { kind: 'lesson', types: practice.types });
                   if (readOnly) return;
                   results.forEach(({ item, verdict }) => {
                     const word = item.wordId ? words.find((entry) => entry.id === item.wordId) : null;

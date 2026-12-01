@@ -90,7 +90,8 @@ export function pictureItems(pictures = [], { listenable = () => false, recent =
 
 // pool: extracted items (extract.js). history (optional, phase 3 stores it): { wrong: { grammarId: n }, recent: [sentenceKey] }
 // pictures: pictureWordsFor() (pictures.js) — up to PICTURE_MAX of the lesson's places become picture items
-export function buildLesson({ pool = [], level = '', moduleId = '', grammarFocus = '', studentHistory = {}, size = LESSON_SIZE, canListen = false, pictures = [], seed = 'lesson' } = {}) {
+// lastTypes: the item types of his last lesson — other types come first this time (owner 2026-12-01: no learning by heart)
+export function buildLesson({ pool = [], level = '', moduleId = '', grammarFocus = '', studentHistory = {}, size = LESSON_SIZE, canListen = false, pictures = [], seed = 'lesson', lastTypes = [] } = {}) {
   const random = createSeededRandom(`${seed}|${level}|${moduleId}|${grammarFocus}`);
   const total = Math.max(LESSON_MIN, Math.min(LESSON_MAX, size));
   const recent = new Set(studentHistory?.recent || []);
@@ -129,7 +130,8 @@ export function buildLesson({ pool = [], level = '', moduleId = '', grammarFocus
   // 2–3 types: the ones the focus has most of
   const byType = new Map();
   shuffle(focus, random).forEach((it) => byType.set(it.type, [...(byType.get(it.type) || []), it]));
-  const types = [...byType.keys()].sort((a, b) => byType.get(b).length - byType.get(a).length).slice(0, 3);
+  const usedLast = (type) => (lastTypes.includes(type) ? 1 : 0);
+  const types = [...byType.keys()].sort((a, b) => usedLast(a) - usedLast(b) || byType.get(b).length - byType.get(a).length).slice(0, 3);
   const spacedWanted = spacedSorted.length ? Math.round(target * SPACED_SHARE) : 0;
   const focusWanted = target - spacedWanted;
 
