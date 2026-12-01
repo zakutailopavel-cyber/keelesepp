@@ -83,6 +83,13 @@ Plan points with fewer than 16 items (gaps — fill in the course, not here):
 
 The staff page shows these numbers live per course.
 
+### Only what was held (owner 2026-12-01)
+
+Harjuta never goes ahead of the main course: it repeats only words and grammar of lessons already held with the
+teacher, mostly grammar. `studentPractice.js` `coveredPool(items, lessons)` keeps the course's lessons up to the
+furthest held lesson (calendar `topicLessonId`, status Toimunud), in course order, plus held supplement lessons; with no
+held course lesson the course gives nothing and the step is his own sentences and word pictures only.
+
 ## Lesson (`engine/lesson.js`)
 
 `buildLesson({ pool, level, moduleId, grammarFocus, studentHistory, size = 10, canListen, seed })` →

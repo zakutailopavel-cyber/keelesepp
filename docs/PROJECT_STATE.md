@@ -1,3 +1,11 @@
+## 2026-12-01 — Harjuta kordab ainult toimunud tundide materjali (agent/harjuta-held-only)
+
+- Omanik 01.12: Harjuta on eraldi iseõppimise koht, mis ei lähe põhikursusest ette — kordab ainult tunnis läbitud sõnu ja grammatikat (peamiselt grammatikat).
+- Enne: `loadStudentPractice` võttis kogu jooksva mooduli, ka veel toimumata tunnid.
+- Tehtud: `coveredPool` (practice/studentPractice.js) — kursuse tunnid kuni kaugeima toimunud tunnini + toimunud lisatunnid; kui ükski toimunud tund ei nimeta kursuse tundi, kursusest ei tule midagi (ainult oma laused ja sõnapildid). docs/PRACTICE_ENGINE.md „Only what was held”.
+- Andmed (prod, ainult lugemine): alates 01.09 566 tundi, 90 õpilast, 68-l on vähemalt üks teemaga tund, 22-l mitte — neil jääb lausete samm oma lausete peale, kuni õpetaja märgib tunni teema.
+- Kontrollid: vitest practice + students 342/342, eslint puhas.
+- Järgmine samm: õpilase vastuste salvestamine („Minu vead”, teemade tugevus) — makett „Harjuta с идеями Duolingo”.
 ## 2026-12-01 — Harjuta „Miks?” reeglikaardid, 39 grammatikapunkti (agent/harjuta-rule-cards)
 
 - Omanik 01.12: pärast valet vastust peab õpilane nägema õiget vastust, lihtsat põhjendust ja skeemi (makett `printimiseks/harjuta-miks-maket.png`). Main kontrollitud: 9357c08.
