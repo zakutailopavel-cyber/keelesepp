@@ -23,6 +23,18 @@ describe('SessionShell — the day practice on the whole screen (owner 2026-11-2
     unmount();
     expect(document.body.style.overflow).toBe('');
   });
+
+  it('wide screen (owner 2026-12-01): the pet with the steps left and the day plan beside the card', () => {
+    const steps = [{ key: 'words', label: 'Sõnad', state: 'done' }, { key: 'sentences', label: 'Laused', state: 'todo' }, { key: 'course', label: 'Kursus', state: 'todo' }];
+    const { container, unmount } = render(<SessionShell label="Harjuta: Laused" pet={pet} steps={steps} current="sentences" onClose={() => {}}><p>kaart</p></SessionShell>);
+    const box = screen.getByRole('dialog', { name: 'Harjuta: Laused' });
+    expect(within(box).getByText('Tubli! Veel 2 sammu.')).toBeInTheDocument();
+    const plan = within(box).getByRole('complementary', { name: 'Täna' });
+    expect(within(plan).getAllByRole('listitem').map((li) => li.className)).toEqual(['is-done', 'is-now', '']);
+    expect(document.body.querySelector('.hs__stage.has-rails .hs__main')).toHaveTextContent('kaart');
+    unmount();
+    expect(container).toBeEmptyDOMElement();
+  });
 });
 
 describe('DayFinale — „Täna on tehtud!” (mockup 4)', () => {
