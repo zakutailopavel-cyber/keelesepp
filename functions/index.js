@@ -12153,7 +12153,7 @@ exports.gcalApi = functions.runWith({ memory: "1GB" }).https.onRequest(async (re
       } catch (statusError) {
         console.error("Could not persist Google Calendar sync error:",statusError);
       }
-      res.status(500).json({ error: e.message });
+      sendError(res, e);
     }
     return;
   }
@@ -12199,7 +12199,7 @@ exports.gcalApi = functions.runWith({ memory: "1GB" }).https.onRequest(async (re
       }
       res.json({ success: true, removed: 0, kept: 0, importEnabled: false });
     } catch (e) {
-      res.status(500).json({ error: e.message });
+      sendError(res, e);
     }
     return;
   }
