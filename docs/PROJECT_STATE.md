@@ -1,3 +1,10 @@
+## 2026-12-01 — Harjuta: „Miks?” leht vale vastuse järel (agent/harjuta-why-sheet)
+
+- Omanik 01.12: vale vastuse järel näidata ülesande PEAL õige vastus ja miks, lihtne seletus skeemiga; „Sain aru” alles 15 s pärast, et ei hüpataks üle.
+- Tehtud: `practice/WhySheet.jsx` (leht tumendatud tausta peal; „Sinu vastus”, „Õige: …” õige osa rõhutatud, „Miks?” et + õppija keel, skeem: ahel + tabel + „Veel:” näited; nupp „Loe rahulikult… N” → „Sain aru · edasi” 15 s pärast; Enter/numbrid lehe taga ei tööta). `engine/whyOf.js` (ülesande oma võtmerida esimesena, siis grammatikapunkti kaart), `engine/ruleCards.js` (tühi — kaardid kirjutab metodist, ülesanne harjuta-rule-cards). „Peaaegu” (ainult täpitähed) lehte ei ava. PracticeLesson: alumine „Edasi” on lehe ajal suletud.
+- Kontrollid: vitest practice + students 343/343; eslint puhas; brauseris 375×812 ja 1440×900.
+- Järgmine samm: metodisti `RULE_CARDS` (39 punkti) — siis on igal veal skeem.
+
 ## 2026-12-01 — Harjuta: laial ekraanil üks kaart keskel (agent/harjuta-wide)
 
 - Omanik 01.12: harjutuse sees „liiga palju tühja ruumi”; makett „Harjuta: сейчас и предложение” kinnitatud („цвета наши оставь”).
