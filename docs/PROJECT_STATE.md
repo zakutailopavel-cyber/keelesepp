@@ -6,6 +6,14 @@
 - Andmed (prod, ainult lugemine): alates 01.09 566 tundi, 90 õpilast, 68-l on vähemalt üks teemaga tund, 22-l mitte — neil jääb lausete samm oma lausete peale, kuni õpetaja märgib tunni teema.
 - Kontrollid: vitest practice + students 342/342, eslint puhas.
 - Järgmine samm: õpilase vastuste salvestamine („Minu vead”, teemade tugevus) — makett „Harjuta с идеями Duolingo”.
+## 2026-12-01 — Harjuta „Miks?” reeglikaardid, 39 grammatikapunkti (agent/harjuta-rule-cards)
+
+- Omanik 01.12: pärast valet vastust peab õpilane nägema õiget vastust, lihtsat põhjendust ja skeemi (makett `printimiseks/harjuta-miks-maket.png`). Main kontrollitud: 9357c08.
+- Tehtud: uus `crm-v2/src/features/practice/engine/ruleCards.js` — `RULE_CARDS[grammarId] = { et, ru, en, chain?, table?, example }` iga `GRAMMAR_POINTS` id kohta (39); skeem näitab mehhanismi (signaal → küsimus → vorm), ilma tegelasteta. Eesti sõnad Vabamorfi õigekirjakontrolliga (EstNLTK 1.7.5): tundmatud ainult lõpud (-ks, -sse, nud …).
+- Test `ruleCards.test.js`: igal id-l kaart, et ≤ 25 sõna, chain (2–4, ≤ 6 sõna) või table (2–5 rida, lahter ≤ 4 sõna), näide lõpeb märgiga.
+- Kontrollid: `npx vitest run src/features/practice` → 13 faili, 131/131.
+- Liidest ei ole: kaarte veel ei näidata. Järgmine samm: arendaja ühendab `RULE_CARDS` Harjuta vale vastuse paneeliga maketi järgi (grammatikapunkt tuleb `detectGrammar`/item'i `grammar` väljast).
+
 ## 2026-12-01 — Harjuta: laial ekraanil üks kaart keskel (agent/harjuta-wide)
 
 - Omanik 01.12: harjutuse sees „liiga palju tühja ruumi”; makett „Harjuta: сейчас и предложение” kinnitatud („цвета наши оставь”).
