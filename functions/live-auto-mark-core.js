@@ -78,6 +78,9 @@ function resolveOccurrence({ invitationId, before = {}, after = {}, entries = []
   if (after.scheduleId) {
     const entry = entries.find((item) => item.id === after.scheduleId);
     if (!own(entry) || !isoDate(after.occurrenceDate)) return { ok: false, reason: "no-link" };
+    // only the teacher's own calendar lesson (security audit 2026-12-01: a co-teacher of the card could link another
+    // teacher's scheduleId and get that lesson marked held and billed); a substitute marks it in the calendar by hand
+    if (!entry.teacherUid || entry.teacherUid !== after.teacherUid) return { ok: false, reason: "other-teacher" };
     if (!plannedOn(entry, after.occurrenceDate)) return { ok: false, reason: "not-planned" };
     return { ok: true, entry, occurrenceDate: after.occurrenceDate };
   }

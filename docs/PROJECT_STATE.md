@@ -1,3 +1,11 @@
+## 2026-12-01 — Turvaaudit: Live-tunni automaatne „Tund toimus” ainult oma kalendritunnile (agent/sec-automark)
+
+- Main kontrollitud: d778aea. Haru `agent/sec-automark`, draft-PR. Production'it ei puudutatud, deploy'd pole.
+- Probleem: `functions/live-auto-mark-core.js` `resolveOccurrence` kontrollis seotud kalendrikirje (`scheduleId`) puhul ainult õpilast. Kaardi kaasõpetaja võis kutsesse panna teise õpetaja `scheduleId` ja sulgeda toa „märgi toimunuks” → server kirjutas teise õpetaja nimele toimunud tunni (arve, palk, paketid).
+- Tehtud: seotud kirje `teacherUid` peab võrduma kutse `teacherUid`-ga, muidu `reason: "other-teacher"` ja midagi ei kirjutata (asendaja märgib kalendris käsitsi). Prod-lugemine 01.12: kõigil 900 `schedule` kirjel on `teacherUid`.
+- Kontrollid: `cd functions && npm test` → kõik läbi (uus test `live-auto-mark.test.js`).
+- Käsitsi värav: ⚠ vajab deploy'd — `functions:autoMarkLiveLesson` omaniku loal, kanne `docs/DEPLOY_LEDGER.md`-sse.
+- Järgmine ohutu samm: ülevaatus → omaniku loal functions deploy.
 ## 2026-12-01 — „Vaheta roll”: töötaja oma õpilase kaardiga samas kontos õpilase rollis (agent/vaheta-roll)
 
 - Main kontrollitud: 6922bc9 (#1433). Haru `agent/vaheta-roll` (worktree `keelesepp-office/vaheta-roll`), draft-PR „Vaheta roll”. Omanik 2026-11-30/12-01: üks konto, menüüs „Vaheta roll” → õpilane õpilase õigustega; makett OK („делай как логичнее”). Production'it ei puudutatud, deploy'd pole.
