@@ -30,7 +30,7 @@ was recorded; the commit is the head of `main` at that moment, not verified agai
 
 | Target | Live since | Commit | How verified |
 | --- | --- | --- | --- |
-| Firestore rules (`firestore.rules`) | 2026-12-01 14:48 | `da78535` (#1477 29 dead rule blocks removed −19.2 kB, #1476 no-profile accounts and testStudent holes closed; compiled ≈236.4 kB of 256 kB). From a clean checkout of `origin/main`, deploy complete, live ruleset = repo file | `firebase deploy --only firestore:rules` + Admin SDK ruleset compare |
+| Firestore rules (`firestore.rules`) | 2026-12-01 15:48 | `82cbdb8` (#1480 parent e-mail fields of a student card: only admin changes them; compiled ≈236.4 kB of 256 kB). From a clean checkout of `origin/main`, deploy complete, live ruleset = repo file | `firebase deploy --only firestore:rules` + Admin SDK ruleset compare |
 | Storage rules (`storage.rules`) | 2026-12-01 14:48 | `da78535` (#1474 no SVG/HTML uploads, eesti_soned.json JSON ≤ 5 MB). From a clean checkout of `origin/main`, „Deploy complete”, live ruleset = repo file | `firebase deploy --only storage` + Admin SDK ruleset compare |
 | Firestore indexes (`firestore.indexes.json`) | not recorded | — | `firebase firestore:indexes` (read-only) |
 | Hosting — app (Vercel, crm.epkoolitus.ee) | 2026-11-28 10:26 release commit | `89455c3` `[deploy] Release 2026-11-28 10:26 UTC` (#1387 calendar quick mark shows at once) | release commit on main; Vercel status success; site answers 200 |
@@ -70,6 +70,7 @@ A function changed on main after its row above is **not live** — compare with
 
 Newest first. One line per deploy: date UTC · target(s) · commit · who · note.
 
+- 2026-12-01 15:48 · firestore:rules · `82cbdb8` · Claude (owner 2026-12-01: „Только админ менять может”) · #1480 parentEmail / guardianEmail / parentContacts only admin
 - 2026-12-01 14:48 · functions (8) + firestore:rules + storage · `da78535` · Claude (owner 2026-12-01: „Исправь всю безопасность”, „делай”) · security round 1: #1472 #1473 #1474 #1476 #1477
 - 2026-12-01 11:33 · functions:languageApi · `5d1720f` · Claude (owner 2026-12-01: „Исправь всю безопасность”) · #1464 EKI/TartuNLP routes no longer open to bare Firebase Auth sign-ups
 - 2026-12-01 11:18 · firestore:rules + storage + functions:interactiveLessonApi · `d778aea` · Claude (owner 2026-12-01: „Моего разрешения ни на что не нужно”) · #1447 Vaheta roll (staff studies in own student card); rules size unchanged
