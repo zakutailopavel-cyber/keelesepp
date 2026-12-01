@@ -48,11 +48,13 @@ export default [
     scene: "Kaks inimest räägivad laua taga ühest arusaamatusest. Nende kohal on kolmeosaline skeem: vasakul sündmus (kalender), keskel tunne (kurb nägu) ja paremal reaktsioon (nimekiri järgmistest sammudest).",
     accent: "the cause-emotion-reaction chain",
     text: [],
-    place: "048_p_summary",
+    // 2026-12-01 (v6): 048_p_summary went to the Harjuta engine; the picture stands before the in-class draft of the
+    // summary for the board 048_p_draft (what happened → what people felt → what they agreed)
+    place: "048_p_draft",
     learningJob: "kirjeldada naabritüli erapooletult: mis juhtus, mida keegi tundis ja milles lepiti kokku",
     alt: "Kaks inimest laua taga; nende kohal skeem: sündmus, tunne ja reaktsioon.",
     caption: "Pilt 1. Sündmus → tunne → kokkulepe.",
-    prompts: ["Mida näitavad skeemi kolm osa?", "Mis oli naabritülis sündmus, mida tundis Ljudmila ja mida ülemine pere?", "Milles naabrid lõpuks kokku leppisid?"],
+    prompts: ["Mida näitavad skeemi kolm osa?", "Mis oli naabritülis sündmus, mida tundis Ljudmila ja mida ülemine pere?", "Milles naabrid koosolekul kokku leppisid?"],
   },
   {
     id: "b1b2-049-kasuta-1",
@@ -64,7 +66,8 @@ export default [
     scene: "Pere laua ääres osutavad kolm inimest kolmele soovikaardile: meri, matk ja linn. Laual olevale kaardile on joonistatud üks marsruut, mis ühendab kõik kolm soovi.",
     accent: "the balanced compromise itinerary",
     text: [],
-    place: "049_d_radio",
+    // 2026-12-01 (v6): the radio is re-voiced as 049_d_radiob (audit language fixes), 049_d_radio is hidden
+    place: "049_d_radiob",
     learningJob: "selgitada kolme osapoole huvisid ja koostada konkreetne kompromiss",
     alt: "Kolm pereliiget ühendavad mere, matka ja linna üheks suveplaaniks.",
     caption: "Pilt 1. Kolm soovi, üks plaan.",
