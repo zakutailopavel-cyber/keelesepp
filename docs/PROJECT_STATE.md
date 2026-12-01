@@ -1,3 +1,16 @@
+## 2026-12-01 — Reeglite ruum: surnud `firestore.rules` plokid eemaldatud (≈ 19,2 kB vabaks) (agent/sec-rules-dead)
+
+- Main kontrollitud: a364e97. Haru `agent/sec-rules-dead`, draft-PR. Omanik 01.12 („как сделать так, чтобы у нас было место?”). Deploy'd ega production'i kirjutusi pole.
+- Mõõdetud `rules-size-probe-c1939a`-s (kompileeritud, piir 256 000 B): main **255 406 B** → see haru **236 202 B** (−19 204 B).
+- Eemaldatud (crm-v2 ei loe ega kirjuta neid; ainult Admin SDK või üldse mitte; vaikimisi keeld `match /{document=**}` jääb):
+  - vana Live Classroom `liveClassrooms/**` (scenes, responses, presence, signals; ~250 rida) + abifunktsioonid `liveClassroomPath`, `liveClassroomData`, `ownsLiveClassroom`, `hostsLiveClassroom` — crm-v2 pole seda kunagi kasutanud (Live = `liveLessonInvitations` / `liveGroupRooms`);
+  - kasutamata: `taxPersonProfiles`, `didacticLibrary`, `reconciliation`;
+  - ainult `if false`: `calendarConnections`, `calendarGroupEventLinks`, `calendarSyncOutbox`, `liveGuestLinks`, `oauthStates`, `staffProgramPresence`, `taxFormTokens`, `websiteLeadThrottle`, `workSessionOpen`;
+  - ainult admini lugemine, klient ei loe: `assistantAlerts`, `creditApplications`, `financialPeriodClosures`, `financialPeriodCorrections`, `financialPeriodExports`, `financialPeriodReviews`, `invoiceNumberRepairs`, `lessonPackageSyncRequests`, `overpaymentResolutions`, `taxIdentities`, `taxPayers`, `workTimeAudit` (admin näeb neid Firebase'i konsoolis nagu enne).
+- Jäeti alles: kogud, mida emulaatoritestid admini/kasutaja lugemisena kontrollivad (`tariffs`, `packageProducts`, `cashSettings`, FIE kogud jne).
+- Testid: `finance-emulator.integration.js` — vana Live Classroomi test asendatud testiga „retired liveClassrooms ja serveri kogud on igale brauserile suletud”. `ARCHITECTURE.md`: `liveClassrooms` märgitud lõpetatuks.
+- Käsitsi värav: ⚠ vajab `firebase deploy --only firestore:rules` omaniku loal (kanne `docs/DEPLOY_LEDGER.md`). Sait ei muutu.
+- Järgmine ohutu samm: ülevaatus → rules deploy; pärast seda on #1377 (Live kutsed serverisse) ruumi pärast vabatahtlik.
 ## 2026-12-01 — Turvaaudit: keeleteenused ainult aktiivsele kontole (agent/sec-language-api)
 
 - Main kontrollitud: d778aea (#1447). Haru `agent/sec-language-api`, draft-PR. Omanik 01.12: „Исправь всю безопасность”. Production'it ei puudutatud, deploy'd pole.

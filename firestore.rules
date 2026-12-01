@@ -376,29 +376,6 @@ service cloud.firestore {
         && data.version == 1;
     }
 
-    function liveClassroomPath(classroomId) {
-      return /databases/$(database)/documents/liveClassrooms/$(classroomId);
-    }
-
-    function liveClassroomData(classroomId) {
-      return get(liveClassroomPath(classroomId)).data;
-    }
-
-    function ownsLiveClassroom(classroomId) {
-      return signedIn()
-        && exists(liveClassroomPath(classroomId))
-        && ownsStudent(liveClassroomData(classroomId).studentId);
-    }
-
-    function hostsLiveClassroom(classroomId) {
-      return isAdmin()
-        || (
-          signedIn()
-          && exists(liveClassroomPath(classroomId))
-          && liveClassroomData(classroomId).teacherUid == uid()
-        );
-    }
-
     function validLiveSceneSource(source) {
       return source is map
         && source.keys().hasOnly(['kind', 'id', 'type'])
@@ -1455,19 +1432,6 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow create, update, delete: if false;
     }
-    // personal codes for INF 3 (functions/inf3-core.js): admin read only, written by financeApi and taxFormApi
-    match /taxIdentities/{studentId} {
-      allow read: if isAdmin();
-      allow create, update, delete: if false;
-    }
-    // a parent's payer code for INF 3, shared by all their children (functions/inf3-core.js payerKeyOf)
-    match /taxPayers/{payerKey} {
-      allow read: if isAdmin();
-      allow create, update, delete: if false;
-    }
-    match /taxFormTokens/{token} {
-      allow read, create, update, delete: if false;
-    }
     // cash box (functions/cash-core.js): written only by financeApi. „Minu kassa” (owner 2026-11-11): a teacher reads
     // only the entries where they hold, give or get the money (a query must filter on holderUid / fromUid / toUid =
     // their uid); the whole box (every holder, totals) stays admin-only here and admin + accountant via /cash/summary.
@@ -1486,32 +1450,7 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
-    match /invoiceNumberRepairs/{repairId} {
-      allow read: if isAdmin();
-      allow create, update, delete: if false;
-    }
-
     match /financialPeriods/{monthId} {
-      allow read: if isAdmin();
-      allow create, update, delete: if false;
-    }
-
-    match /financialPeriodReviews/{reviewId} {
-      allow read: if isAdmin();
-      allow create, update, delete: if false;
-    }
-
-    match /financialPeriodExports/{exportId} {
-      allow read: if isAdmin();
-      allow create, update, delete: if false;
-    }
-
-    match /financialPeriodClosures/{closureId} {
-      allow read: if isAdmin();
-      allow create, update, delete: if false;
-    }
-
-    match /financialPeriodCorrections/{correctionId} {
       allow read: if isAdmin();
       allow create, update, delete: if false;
     }
@@ -1552,17 +1491,7 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
-    match /creditApplications/{applicationId} {
-      allow read: if isAdmin();
-      allow create, update, delete: if false;
-    }
-
     match /creditNotes/{creditNoteId} {
-      allow read: if isAdmin();
-      allow create, update, delete: if false;
-    }
-
-    match /overpaymentResolutions/{resolutionId} {
       allow read: if isAdmin();
       allow create, update, delete: if false;
     }
@@ -1670,42 +1599,6 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Personal codes used for annual tax declarations are intentionally kept
-    // outside ordinary student/user profiles. They are visible only to admins.
-    match /taxPersonProfiles/{profileId} {
-      allow read: if isAdmin();
-      allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly([
-          'entityType',
-          'entityId',
-          'displayName',
-          'personalCode',
-          'updatedAt',
-          'updatedByUid',
-          'updatedByName'
-        ])
-        && request.resource.data.keys().hasAll([
-          'entityType',
-          'entityId',
-          'displayName',
-          'personalCode',
-          'updatedAt',
-          'updatedByUid'
-        ])
-        && request.resource.data.entityType in ['student', 'user', 'payer']
-        && request.resource.data.entityId is string
-        && request.resource.data.entityId.size() > 0
-        && request.resource.data.entityId.size() <= 320
-        && request.resource.data.displayName is string
-        && request.resource.data.displayName.size() > 0
-        && request.resource.data.displayName.size() <= 160
-        && request.resource.data.personalCode is string
-        && request.resource.data.personalCode.matches('^[0-9]{11}$')
-        && request.resource.data.updatedAt is string
-        && request.resource.data.updatedByUid == uid();
-      allow delete: if false;
-    }
-
     match /packageProducts/{productId} {
       allow read: if isAdmin();
       allow create, update, delete: if false;
@@ -1727,11 +1620,6 @@ service cloud.firestore {
     // views count it (docs/LESSON_TOKENS.md); students / parents never read lessons left (owner 2026-11-02)
     match /lessonPackageStates/{lessonId} {
       allow read: if isAdmin() || isFinance();
-      allow create, update, delete: if false;
-    }
-
-    match /lessonPackageSyncRequests/{requestId} {
-      allow read: if isAdmin();
       allow create, update, delete: if false;
     }
 
@@ -1852,10 +1740,6 @@ service cloud.firestore {
       allow update: if isStaff()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'contactOwner', 'contactLastAt', 'contactNotes']);
       allow create, delete: if false;
-    }
-
-    match /websiteLeadThrottle/{throttleId} {
-      allow read, write: if false;
     }
 
     // „Täna” → „Vajab kõnet” → „Helistasin” (2026-11-04): the admin's call log. Admin only — the note may say why a
@@ -3037,264 +2921,9 @@ service cloud.firestore {
       }
     }
 
-    // guest links and grants are written only by the server (functions/live-guest.js); a guest reads its own grant
-    match /liveGuestLinks/{tokenHash} {
-      allow read, write: if false;
-    }
-
     match /liveGuestGrants/{guestUid} {
       allow read: if signedIn() && guestUid == uid();
       allow write: if false;
-    }
-
-    match /liveClassrooms/{classroomId} {
-      allow read: if isAdmin()
-        || (signedIn() && resource.data.teacherUid == uid())
-        || ownsStudent(resource.data.studentId);
-      allow create: if isStaff()
-        && request.resource.data.teacherUid == uid()
-        && request.resource.data.studentId is string
-        && request.resource.data.studentId != ''
-        && exists(studentPath(request.resource.data.studentId))
-        && request.resource.data.status == 'waiting'
-        && request.resource.data.sceneVersion == 1
-        && request.resource.data.accessVersion == 1
-        && request.resource.data.title is string
-        && request.resource.data.title.size() > 0
-        && request.resource.data.title.size() <= 160
-        && request.resource.data.activeScene.type == 'welcome'
-        && validLiveScene(request.resource.data.activeScene, 1)
-        && validLiveScreenShare(request.resource.data.screenShare)
-        && request.resource.data.screenShare.status == 'idle';
-      allow update: if (
-          isAdmin()
-          || (
-            isStaff()
-            && resource.data.teacherUid == uid()
-          )
-        )
-        && request.resource.data.teacherUid == resource.data.teacherUid
-        && request.resource.data.studentId == resource.data.studentId
-        && request.resource.data.accessVersion == resource.data.accessVersion
-        && request.resource.data.status in ['waiting', 'live', 'ended']
-        && (resource.data.status != 'ended' || request.resource.data.status == 'ended')
-        && (
-          request.resource.data.status != 'ended'
-          || (
-            (
-              (
-                request.resource.data.summaryVersion == 1
-                && validLiveLessonSummaryV1(request.resource.data.lessonSummary)
-              )
-              || (
-                request.resource.data.summaryVersion == 2
-                && validLiveLessonSummaryV2(request.resource.data.lessonSummary)
-                && liveLessonProgressMatches(
-                  classroomId,
-                  resource.data.studentId,
-                  request.resource.data.lessonSummary
-                )
-              )
-            )
-            && liveLessonHomeworkMatches(
-              classroomId,
-              resource.data.studentId,
-              request.resource.data.lessonSummary
-            )
-          )
-        )
-        && (
-          request.resource.data.status == 'ended'
-          || !request.resource.data.diff(resource.data).affectedKeys().hasAny([
-            'lessonSummary',
-            'summaryVersion'
-          ])
-        )
-        && (
-          resource.data.status != 'ended'
-          || (
-            request.resource.data.lessonSummary == resource.data.lessonSummary
-            && request.resource.data.summaryVersion == resource.data.summaryVersion
-          )
-        )
-        && request.resource.data.sceneVersion == resource.data.sceneVersion + 1
-        && validLiveScene(
-          request.resource.data.activeScene,
-          request.resource.data.sceneVersion
-        )
-        && validLiveScreenShare(request.resource.data.screenShare)
-        && (
-          (
-            request.resource.data.activeScene.type == 'screen'
-            && request.resource.data.screenShare.status == 'active'
-          )
-          || (
-            request.resource.data.activeScene.type != 'screen'
-            && request.resource.data.screenShare.status == 'idle'
-          )
-        )
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'activeScene',
-          'sceneVersion',
-          'status',
-          'startedAt',
-          'endedAt',
-          'lessonSummary',
-          'summaryVersion',
-          'screenShare',
-          'updatedAt'
-        ]);
-      allow delete: if isAdmin();
-
-      match /scenes/{sceneId} {
-        allow read: if hostsLiveClassroom(classroomId) || ownsLiveClassroom(classroomId);
-        allow create: if hostsLiveClassroom(classroomId)
-          && request.resource.data.keys().hasOnly([
-            'classroomId',
-            'sceneVersion',
-            'eventType',
-            'scene',
-            'studentId',
-            'studentName',
-            'teacherUid',
-            'teacherName',
-            'createdAt',
-            'createdAtIso'
-          ])
-          && request.resource.data.keys().hasAll([
-            'classroomId',
-            'sceneVersion',
-            'eventType',
-            'scene',
-            'studentId',
-            'studentName',
-            'teacherUid',
-            'teacherName',
-            'createdAt',
-            'createdAtIso'
-          ])
-          && request.resource.data.classroomId == classroomId
-          && request.resource.data.sceneVersion is int
-          && request.resource.data.sceneVersion > 1
-          && request.resource.data.sceneVersion
-            == getAfter(liveClassroomPath(classroomId)).data.sceneVersion
-          && request.resource.data.eventType in [
-            'scene_published',
-            'material_published',
-            'screen_started',
-            'screen_stopped',
-            'lesson_ended'
-          ]
-          && validLiveScene(
-            request.resource.data.scene,
-            request.resource.data.sceneVersion
-          )
-          && request.resource.data.studentId
-            == liveClassroomData(classroomId).studentId
-          && request.resource.data.studentName is string
-          && request.resource.data.studentName.size() <= 160
-          && request.resource.data.teacherUid
-            == liveClassroomData(classroomId).teacherUid
-          && request.resource.data.teacherName is string
-          && request.resource.data.teacherName.size() <= 160
-          && request.resource.data.createdAt is timestamp
-          && request.resource.data.createdAt <= request.time
-          && request.resource.data.createdAt >= request.time - duration.value(5, 'm')
-          && request.resource.data.createdAtIso is string
-          && request.resource.data.createdAtIso.size() <= 40;
-        allow update, delete: if false;
-      }
-
-      match /responses/{responseId} {
-        allow read: if hostsLiveClassroom(classroomId) || ownsLiveClassroom(classroomId);
-        allow create: if ownsLiveClassroom(classroomId)
-          && liveClassroomData(classroomId).status != 'ended'
-          && liveClassroomData(classroomId).activeScene.type in ['choice', 'short_answer']
-          && request.resource.data.studentUid == uid()
-          && request.resource.data.studentId == liveClassroomData(classroomId).studentId
-          && request.resource.data.sceneVersion == liveClassroomData(classroomId).sceneVersion
-          && request.resource.data.answer is string
-          && request.resource.data.answer.size() > 0
-          && request.resource.data.answer.size() <= 1600;
-        allow update: if false;
-        allow delete: if isAdmin();
-      }
-
-      match /presence/{presenceId} {
-        allow read: if hostsLiveClassroom(classroomId) || ownsLiveClassroom(classroomId);
-        allow create, update: if signedIn()
-          && presenceId == uid()
-          && liveClassroomData(classroomId).status != 'ended'
-          && request.resource.data.keys().hasOnly([
-            'classroomId',
-            'uid',
-            'role',
-            'displayName',
-            'online',
-            'lastSeen',
-            'lastSeenIso'
-          ])
-          && request.resource.data.classroomId == classroomId
-          && request.resource.data.uid == uid()
-          && request.resource.data.displayName is string
-          && request.resource.data.displayName.size() <= 160
-          && request.resource.data.online is bool
-          && request.resource.data.lastSeen is timestamp
-          && request.resource.data.lastSeen <= request.time
-          && request.resource.data.lastSeen >= request.time - duration.value(2, 'm')
-          && request.resource.data.lastSeenIso is string
-          && request.resource.data.lastSeenIso.size() <= 40
-          && (
-            (
-              hostsLiveClassroom(classroomId)
-              && request.resource.data.role == 'teacher'
-            )
-            || (
-              ownsLiveClassroom(classroomId)
-              && request.resource.data.role == 'student'
-            )
-          )
-          && (
-            !exists(/databases/$(database)/documents/liveClassrooms/$(classroomId)/presence/$(presenceId))
-            || (
-              request.resource.data.classroomId == resource.data.classroomId
-              && request.resource.data.uid == resource.data.uid
-              && request.resource.data.role == resource.data.role
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-                'displayName',
-                'online',
-                'lastSeen',
-                'lastSeenIso'
-              ])
-            )
-          );
-        allow delete: if isAdmin();
-      }
-
-      match /signals/{signalId} {
-        allow read: if hostsLiveClassroom(classroomId) || ownsLiveClassroom(classroomId);
-        allow create: if signedIn()
-          && liveClassroomData(classroomId).status == 'live'
-          && liveClassroomData(classroomId).screenShare.status == 'active'
-          && liveClassroomData(classroomId).screenShare.shareId != ''
-          && request.resource.data.senderUid == uid()
-          && request.resource.data.type in ['offer', 'answer', 'candidate']
-          && request.resource.data.payload is string
-          && request.resource.data.payload.size() > 0
-          && request.resource.data.payload.size() <= 25000
-          && request.resource.data.shareId == liveClassroomData(classroomId).screenShare.shareId
-          && (
-            (
-              hostsLiveClassroom(classroomId)
-              && request.resource.data.senderRole == 'teacher'
-            )
-            || (
-              ownsLiveClassroom(classroomId)
-              && request.resource.data.senderRole == 'student'
-            )
-          );
-        allow update, delete: if false;
-      }
     }
 
     // the company's invoice number counter: only financeApi (Admin SDK) moves it (review 2026-11-11: any teacher could
@@ -3460,10 +3089,6 @@ service cloud.firestore {
       allow read, write: if isStaff();
     }
 
-    match /reconciliation/{docId} {
-      allow read, write: if isAdmin();
-    }
-
     // „Väljamaksed” on /finance/payroll (owner 2026-11-09: one teacher-pay figure per month with a „paid out” mark).
     // Doc id `{YYYY-MM}_{teacherUid}`. Only the administrator marks or undoes; the bookkeeper may read; the teacher never
     // reads it (activityLog gets a line without the amount). Never deleted: an undo sets status „cancelled” (the mark
@@ -3551,33 +3176,10 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
-    match /workTimeAudit/{entryId} {
-      allow read: if isAdmin() || (signedIn() && resource.data.staffUid == uid());
-      allow create, update, delete: if false;
-    }
-
-    // Concurrency guard for one open shift per staff member.
-    match /workSessionOpen/{staffUid} {
-      allow read, write: if false;
-    }
-
     // Active program time is measured by a trusted heartbeat endpoint. The
     // browser never submits a duration and cannot edit payroll evidence.
     match /staffProgramDays/{dayId} {
       allow read: if isAdmin() || (signedIn() && resource.data.staffUid == uid());
-      allow create, update, delete: if false;
-    }
-
-    // Internal cross-tab pointer used to prevent duplicate time when several
-    // KeeleSepp windows are open at once.
-    match /staffProgramPresence/{staffUid} {
-      allow read, write: if false;
-    }
-
-    // The scheduled rule-based monitor writes these alerts. Only an
-    // administrator can see operational and financial attention items.
-    match /assistantAlerts/{alertId} {
-      allow read: if isAdmin();
       allow create, update, delete: if false;
     }
 
@@ -3657,18 +3259,6 @@ service cloud.firestore {
         allow create, update: if isStaff() && (worksheetId != 'opik' || isAdmin() || opikTeacherSave());
         allow delete: if isStaff() && (worksheetId != 'opik' || isAdmin());
       }
-    }
-
-    // Shared staff didactics library. Books and methodical resources are
-    // separate from curriculum lessons so they do not distort course counts.
-    match /didacticLibrary/{materialId} {
-      allow read: if isStaff();
-      allow create: if isStaff()
-        && request.resource.data.title is string
-        && request.resource.data.title.size() > 0
-        && request.resource.data.title.size() <= 240
-        && request.resource.data.uploaderUid == uid();
-      allow update, delete: if isStaff();
     }
 
     // Immutable worksheet snapshots keep published assignments stable while
@@ -4153,28 +3743,6 @@ service cloud.firestore {
             );
         }
       }
-    }
-
-    match /oauthStates/{stateId} {
-      allow read, write: if false;
-    }
-
-    // OAuth credentials are server-only. The client sees only sanitized status
-    // metadata in users/{uid}.gcal.
-    match /calendarConnections/{userId} {
-      allow read, write: if false;
-    }
-
-    // Deferred Google Calendar deletions are created and retried only by
-    // trusted Cloud Functions.
-    match /calendarSyncOutbox/{entryId} {
-      allow read, write: if false;
-    }
-
-    // Group lesson → Google event links are written only by the calendar
-    // sync functions.
-    match /calendarGroupEventLinks/{linkId} {
-      allow read, write: if false;
     }
 
     // E-mails to students and parents (docs/EMAIL_NOTIFICATIONS.md): Seaded → E-kirjad. Only the administrator reads
