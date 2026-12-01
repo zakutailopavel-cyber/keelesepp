@@ -1066,8 +1066,9 @@ service cloud.firestore {
           // takes it out; a teacher does not change a card that is in the trash or was purged
           && !changesCardTrash()
           && resource.data.get('deletedAt', null) == null
-          // the student's Facebook / Instagram contact is kept by the admin
-          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['facebook', 'instagram', 'testStudent'])
+          // the student's Facebook / Instagram contact and the parent's e-mails (they link a parent's account to the
+          // child, owner 2026-12-01) are kept by the admin
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['facebook', 'instagram', 'testStudent', 'parentEmail', 'guardianEmail', 'parentContacts'])
         )
         || (
           ownsStudent(studentId)
@@ -1075,9 +1076,7 @@ service cloud.firestore {
             'email',
             'phone',
             'parentName',
-            'parentEmail',
             'contactEmail',
-            'guardianEmail',
             // the word translation language of his sheets (docs/TRANSLATION_LANGUAGE.md)
             'translationLanguage',
             'updatedAt'
