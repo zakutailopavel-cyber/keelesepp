@@ -1629,12 +1629,8 @@ function lessonActorCanWrite(actor, { lesson = {}, schedule = {}, student = {} }
   const assignedUids = [lesson.teacherUid, schedule.teacherUid, student.teacherUid]
     .map(value => String(value || "").trim())
     .filter(Boolean);
-  if (assignedUids.length) return assignedUids.includes(actorUid);
-  const actorName = String(actor.profile.displayName || actor.decoded.name || "").trim().toLowerCase();
-  const teacherNames = [lesson.teacher, schedule.teacher, student.teacher]
-    .map(value => String(value || "").trim().toLowerCase())
-    .filter(Boolean);
-  return Boolean(actorName) && teacherNames.some(name => name === actorName);
+  // by uid only (security audit 2026-12-01): the display name is self-editable, so it never grants ownership
+  return Boolean(actorUid) && assignedUids.includes(actorUid);
 }
 
 function cleanLessonJournalInput(values = {}) {

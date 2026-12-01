@@ -1,3 +1,13 @@
+## 2026-12-01 — Turvaaudit: õpetaja omandus ainult `teacherUid` järgi, mitte nime järgi (agent/sec-teachername)
+
+- Main kontrollitud: d778aea. Haru `agent/sec-teachername`, draft-PR. Deploy'd ega production'i kirjutusi pole.
+- Probleem: kui kirjel puudus `teacherUid`, andis server omanduse õpetaja nime järgi. `users/{uid}.displayName` on kasutaja enda muudetav → õpetaja võis panna endale kolleegi nime ja tühistada tema tulevased tunnid (`staffOperationsApi /schedule/clear-future`), märkida/kustutada tema tunde (`financeApi /lessons/*`, paketid ja arved), töötada tema õpilastega (`learningSessionApi`, `learningProfileEvidenceApi`).
+- Prod (ainult lugemine, 01.12, ainult arvud): `students` 236, ilma `teacherUid`-ta 14 (aktiivseid 4, neist õpetaja nimega 0); `schedule` 900 — kõigil `teacherUid`; `lessons` 669 — kõigil `teacherUid`; `groups` 3 / tunnid 2 — kõigil `teacherUid`. Nimepõhist omandust ei kasuta keegi → andmemigratsiooni pole vaja.
+- Tehtud: `functions/schedule-clear-core.js` `teacherOwnsRecord`, `functions/index.js` `lessonActorCanWrite`, `functions/learning-session-api.js` ja `functions/learning-profile-evidence-api.js` `authorizedStudent` — ainult `teacherUid`. Admin nagu enne. Testid: `schedule-clear-core.test.js` (nimi ei anna omandust), `finance-emulator.integration.js` (fikstuuridel `teacherUid`; nimega, ilma uid-ta tund → 403).
+- Kontrollid: `cd functions && npm test` → kõik läbi; emulaatoris `npm run test:emulator` 181/182 (ainus viga oli fikstuur, parandatud) ja `finance-emulator.integration.js` 53/53.
+- Käsitsi värav: ⚠ vajab deploy'd `functions:staffOperationsApi,functions:financeApi,functions:invoiceApi,functions:syncLessonTokens,functions:learningSessionApi,functions:learningProfileEvidenceApi` omaniku loal, kanne `docs/DEPLOY_LEDGER.md`-sse.
+- Teadaolev: 4 aktiivset kaarti ilma `teacherUid`-ta (õpetaja nimeta) näeb ainult admin — nagu enne.
+- Järgmine ohutu samm: ülevaatus → omaniku loal functions deploy.
 ## 2026-12-01 — Turvaaudit: Live-tunni automaatne „Tund toimus” ainult oma kalendritunnile (agent/sec-automark)
 
 - Main kontrollitud: d778aea. Haru `agent/sec-automark`, draft-PR. Production'it ei puudutatud, deploy'd pole.

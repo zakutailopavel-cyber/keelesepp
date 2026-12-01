@@ -1,6 +1,5 @@
 "use strict";
 
-const { canonicalTeacherKey } = require("./teacher-scope-core");
 
 const CLOSED_STATUSES = new Set(["Tühistatud", "Toimunud", "Puudus_p", "Puudus_eta"]);
 
@@ -18,9 +17,9 @@ function previousIsoDate(value) {
 function teacherOwnsRecord(record = {}, teacherUid = "", teacherName = "") {
   const assignedUid = String(record.teacherUid || "").trim();
   const actorUid = String(teacherUid || "").trim();
-  if (assignedUid) return Boolean(actorUid) && assignedUid === actorUid;
-  const actorKey = canonicalTeacherKey(teacherName);
-  return Boolean(actorKey) && canonicalTeacherKey(record.teacherFull || record.teacher) === actorKey;
+  // ownership by uid only (security audit 2026-12-01): a display name is self-editable, so a teacher could rename
+  // themselves to a colleague and own the colleague's records; production has no schedule record without teacherUid
+  return Boolean(assignedUid) && Boolean(actorUid) && assignedUid === actorUid;
 }
 
 function futureRecordInScope(record = {}, fromDate = "") {
