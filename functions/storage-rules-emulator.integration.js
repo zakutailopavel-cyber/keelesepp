@@ -54,7 +54,7 @@ test('student files: only the student\'s own teachers, the administrator and the
   await admin.firestore().doc(`users/${learner.uid}`).set({ role: 'student', linkedStudentIds: [studentId] });
 
   // the ground first: the role lookup works (shared material), then the administrator on a student's folder
-  assert.equal(await upload(boss, 'eesti_soned.json', 'application/json'), 200, 'the role lookup works: the administrator writes the word list (no content check)');
+  assert.equal(await upload(boss, 'eesti_soned.json', 'application/json'), 200, 'the role lookup works: the administrator writes the word list (JSON)');
   assert.equal(await upload(boss, 'curriculum/base-admin.png'), 200, 'the administrator adds course material');
   assert.equal(await upload(own, 'curriculum/base-teacher.png'), 200, 'a teacher adds course material');
   assert.equal(await upload(boss, `homework/${studentId}/by-admin.png`), 200, 'the administrator writes into a student folder');
@@ -92,4 +92,26 @@ test('student files: only the student\'s own teachers, the administrator and the
   assert.equal(await upload(own, 'homework/no-such-student/file.png'), 403, 'no card, no access');
   assert.equal(await upload(other, 'curriculum/shared.png'), 200, 'any teacher adds course material');
   assert.equal(await read(learner, 'curriculum/shared.png'), 200, 'a linked student reads course material');
+});
+
+test('uploads: SVG and HTML are never stored (they run scripts when opened), the word list is JSON only', async () => {
+  safe();
+  if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT });
+  const boss = await account('admin');
+  const own = await account('teacher');
+  const learner = await account('student');
+  const studentId = `st_svg_${Date.now()}`;
+  await admin.firestore().doc(`students/${studentId}`).set({ name: 'Upload Student', teacherUid: own.uid, linkedUserId: learner.uid, studentUid: learner.uid });
+  await admin.firestore().doc(`users/${learner.uid}`).set({ role: 'student', linkedStudentIds: [studentId] });
+
+  assert.equal(await upload(learner, `homework/${studentId}/photo.jpg`, 'image/jpeg'), 200, 'the student still uploads a photo');
+  assert.equal(await upload(learner, `homework/${studentId}/x.svg`, 'image/svg+xml'), 403, 'the student does not upload an SVG');
+  assert.equal(await upload(learner, `whiteboards/${studentId}/student/p.png`), 200, 'a board photo still works');
+  assert.equal(await upload(learner, `whiteboards/${studentId}/student/x.svg`, 'image/svg+xml'), 403, 'no SVG on the board');
+  assert.equal(await upload(own, `lessons/${studentId}/notes.pdf`, 'application/pdf'), 200, 'the teacher still uploads a PDF');
+  assert.equal(await upload(own, 'curriculum/x.svg', 'image/SVG+xml'), 403, 'no SVG in course material, any case');
+  assert.equal(await upload(own, `didactics/${own.uid}/a.txt`, 'text/plain'), 200, 'own didactic text still works');
+  assert.equal(await upload(own, `didactics/${own.uid}/a.html`, 'text/html'), 403, 'no HTML among didactic files');
+  assert.equal(await upload(boss, 'eesti_soned.json', 'application/json'), 200, 'the word list is replaced as JSON');
+  assert.equal(await upload(boss, 'eesti_soned.json', 'text/html'), 403, 'never as HTML');
 });

@@ -990,7 +990,9 @@ inside the open window (`role="alert"`), not behind it.
   `errors`, `checked`, `focus`), staff read only, no client write (docs/LESSON_RECORDING.md).
   `studentMonologueNotes/{monologueId}` — the teacher's note, staff only (kept off the monologue so the student cannot
   read it).
-- `liveClassrooms` — one teacher and one student per current room.
+- `liveClassrooms` — **retired** (never used by crm-v2; rules removed 2026-12-01, every browser is refused; old
+  documents stay for the Admin SDK and card merges). Live lessons use `liveLessonInvitations` / `liveGroupRooms`.
+  The lines below describe the old room and are history.
 - `liveClassrooms.lessonSummary` — immutable teacher outcome attached when a room is completed.
 - `students.skillMap` — the canonical current mastery view; structured lesson outcomes may only
   raise their mapped skills and keep the immutable room summary as evidence.

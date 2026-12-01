@@ -9,6 +9,58 @@
 - Piirangud: 046 Avasta viimane leht 62 % (skeem + pilt pärast pikka artiklit). academicValue: av-opener, av-kasuta, 047 av-know jäävad (047 allikarida tekitaks av-fact-dup moodul 7 saatega); round 2 av-kasuta2 jääb (häälsõnum igas kodutöös, v5 §3). Pildid on endiselt laimirohelised (ümbervärvimine eraldi skriptiga). Uusi pilte ei tellitud.
 - Järgmine samm: kontrollija vaatab PR-i üle; pärast ühendamist avaldab peasessioon mooduli 10 Õppevaras.
 
+## 2026-12-01 — Turvaaudit: reeglid — profiilita konto ja `testStudent` (agent/sec-rules-holes)
+
+- Main kontrollitud: 5d1720f. Haru `agent/sec-rules-holes`, draft-PR. Deploy'd ega production'i kirjutusi pole.
+- Probleem 1: `signedIn()` lubas Firebase Authi konto ilma `users` profiilita. Igaüks internetist sai registreeruda ja lugeda kõik `exercises`, `securityConfig/teacherDirectoryV1` (õpetajate nimed → uid), `securityMigrations` ning kirjutada `activityLog`-i.
+- Parandus: uus `member()` = `signedIn()` + profiil olemas; kasutusel ainult neis neljas kohas. `signedIn()` ise jääb (profiilita Live-külalised ja omanik vajavad seda — globaalne muudatus murdis `client-errors`, `invoice-issuer-fie` emulaatoritestid).
+- Probleem 2: õpetaja võis panna õpilase kaardile `testStudent: true` → võis Live-kutse õpilase eest vastu võtta. Nüüd `testStudent` on õpetajale keelatud väli (nagu facebook/instagram); klient seda ei kirjuta.
+- Jäeti tegemata (vajab omaniku otsust): õpetaja tund/kalender teise õpetaja õpilasele — prod-lugemine 01.12: alates 01.10 30+ tundi on loonud õpetaja, kes pole kaardil (asendused) → reegli kitsendamine murraks tavatöö. Õpetaja `parentEmail`/`teacherUids` muutmine on tavatöö (StudentForm, õppesuunad); lapsevanema konto sidumine vajab nagunii admini kinnitust.
+- Suurus `rules-size-probe-c1939a`: main 255 406 B → 255 579 B (+173 B, piir 256 000).
+- Kontrollid: emulaatoris kogu `npm run test:emulator` + `security-access`, `account-approval`, `account-link-review`, `vaheta-roll`, `student-words`, `homework-rules`, `storage-rules`, `live-guest`, `client-errors`, `invoice-issuer-fie-rules` → kõik läbi (150 + 48 + 16); uued testid `security-access-emulator.integration.js`.
+- Käsitsi värav: ⚠ vajab `firebase deploy --only firestore:rules` omaniku loal (kanne `docs/DEPLOY_LEDGER.md`).
+- Järgmine ohutu samm: ülevaatus → rules deploy (koos või pärast #1477).
+## 2026-12-01 — Reeglite ruum: surnud `firestore.rules` plokid eemaldatud (≈ 19,2 kB vabaks) (agent/sec-rules-dead)
+
+- Main kontrollitud: a364e97. Haru `agent/sec-rules-dead`, draft-PR. Omanik 01.12 („как сделать так, чтобы у нас было место?”). Deploy'd ega production'i kirjutusi pole.
+- Mõõdetud `rules-size-probe-c1939a`-s (kompileeritud, piir 256 000 B): main **255 406 B** → see haru **236 202 B** (−19 204 B).
+- Eemaldatud (crm-v2 ei loe ega kirjuta neid; ainult Admin SDK või üldse mitte; vaikimisi keeld `match /{document=**}` jääb):
+  - vana Live Classroom `liveClassrooms/**` (scenes, responses, presence, signals; ~250 rida) + abifunktsioonid `liveClassroomPath`, `liveClassroomData`, `ownsLiveClassroom`, `hostsLiveClassroom` — crm-v2 pole seda kunagi kasutanud (Live = `liveLessonInvitations` / `liveGroupRooms`);
+  - kasutamata: `taxPersonProfiles`, `didacticLibrary`, `reconciliation`;
+  - ainult `if false`: `calendarConnections`, `calendarGroupEventLinks`, `calendarSyncOutbox`, `liveGuestLinks`, `oauthStates`, `staffProgramPresence`, `taxFormTokens`, `websiteLeadThrottle`, `workSessionOpen`;
+  - ainult admini lugemine, klient ei loe: `assistantAlerts`, `creditApplications`, `financialPeriodClosures`, `financialPeriodCorrections`, `financialPeriodExports`, `financialPeriodReviews`, `invoiceNumberRepairs`, `lessonPackageSyncRequests`, `overpaymentResolutions`, `taxIdentities`, `taxPayers`, `workTimeAudit` (admin näeb neid Firebase'i konsoolis nagu enne).
+- Jäeti alles: kogud, mida emulaatoritestid admini/kasutaja lugemisena kontrollivad (`tariffs`, `packageProducts`, `cashSettings`, FIE kogud jne).
+- Kontrollid: emulaatoris kogu `npm run test:emulator` + security-access, account-approval, live-guest, interactive-lesson, lesson-drafts, announcements → 210/210. `finance-emulator.integration.js` — vana Live Classroomi test asendatud testiga „retired liveClassrooms ja serveri kogud on igale brauserile suletud”. `ARCHITECTURE.md`: `liveClassrooms` märgitud lõpetatuks.
+- Käsitsi värav: ⚠ vajab `firebase deploy --only firestore:rules` omaniku loal (kanne `docs/DEPLOY_LEDGER.md`). Sait ei muutu.
+- Järgmine ohutu samm: ülevaatus → rules deploy; pärast seda on #1377 (Live kutsed serverisse) ruumi pärast vabatahtlik.
+## 2026-12-01 — Turvaaudit: väikesed parandused (saidi päised, /gcal vead, Storage SVG/HTML) (agent/sec-lowfix)
+
+- Main kontrollitud: d778aea. Haru `agent/sec-lowfix`, draft-PR. Deploy'd ega production'i kirjutusi pole.
+- `vercel.json` (avalik sait epkoolitus.ee): lisatud `Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests` (skripte ei piira — lehtedel on inline-skriptid), `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, HSTS. CRM-i (`crm-v2/vercel.json`) ei muudetud.
+- `functions/index.js` `/gcal/sync`, `/gcal/disconnect`: 500-vea korral `sendError` („Internal error”, tekst logisse), mitte Google'i/sisemine veatekst.
+- `storage.rules`: uus `notActive()` — `image/svg*`, `text/html*`, `application/xhtml*` ei laeta üles (`safeContent`, `safeDidacticContent`, õpilase tahvlipildid); `eesti_soned.json` ainult `application/json`, < 5 MB. PNG/JPG/PDF jne nagu enne. SVG üleslaadimine on nüüd keelatud ka õpetajal (harv; skript käivituks faili lingi avamisel).
+- Jäeti tegemata: localhost CORS-i nimekirjas jääb — kohalik arendus (`npm run dev`) kutsub production-funktsioone; risk väike (Bearer token, mitte küpsis).
+- Kontrollid: `cd functions && npm test` läbi; emulaatoris `storage-rules-emulator`, `homework-rules-emulator`, `media-bank-rules-emulator` 4/4 (uus test: SVG/HTML 403, foto/PDF 200, sõnaloend JSON).
+- Käsitsi värav: ⚠ vajab deploy'd `storage` reeglid ja `functions:gcalApi` omaniku loal; `vercel.json` läheb välja koos saidi väljalaskega.
+- Järgmine ohutu samm: ülevaatus → omaniku loal deploy.
+## 2026-12-01 — Turvaaudit: õpetaja omandus ainult `teacherUid` järgi, mitte nime järgi (agent/sec-teachername)
+
+- Main kontrollitud: d778aea. Haru `agent/sec-teachername`, draft-PR. Deploy'd ega production'i kirjutusi pole.
+- Probleem: kui kirjel puudus `teacherUid`, andis server omanduse õpetaja nime järgi. `users/{uid}.displayName` on kasutaja enda muudetav → õpetaja võis panna endale kolleegi nime ja tühistada tema tulevased tunnid (`staffOperationsApi /schedule/clear-future`), märkida/kustutada tema tunde (`financeApi /lessons/*`, paketid ja arved), töötada tema õpilastega (`learningSessionApi`, `learningProfileEvidenceApi`).
+- Prod (ainult lugemine, 01.12, ainult arvud): `students` 236, ilma `teacherUid`-ta 14 (aktiivseid 4, neist õpetaja nimega 0); `schedule` 900 — kõigil `teacherUid`; `lessons` 669 — kõigil `teacherUid`; `groups` 3 / tunnid 2 — kõigil `teacherUid`. Nimepõhist omandust ei kasuta keegi → andmemigratsiooni pole vaja.
+- Tehtud: `functions/schedule-clear-core.js` `teacherOwnsRecord`, `functions/index.js` `lessonActorCanWrite`, `functions/learning-session-api.js` ja `functions/learning-profile-evidence-api.js` `authorizedStudent` — ainult `teacherUid`. Admin nagu enne. Testid: `schedule-clear-core.test.js` (nimi ei anna omandust), `finance-emulator.integration.js` (fikstuuridel `teacherUid`; nimega, ilma uid-ta tund → 403).
+- Kontrollid: `cd functions && npm test` → kõik läbi; emulaatoris `npm run test:emulator` 181/182 (ainus viga oli fikstuur, parandatud) ja `finance-emulator.integration.js` 53/53.
+- Käsitsi värav: ⚠ vajab deploy'd `functions:staffOperationsApi,functions:financeApi,functions:invoiceApi,functions:syncLessonTokens,functions:learningSessionApi,functions:learningProfileEvidenceApi` omaniku loal, kanne `docs/DEPLOY_LEDGER.md`-sse.
+- Teadaolev: 4 aktiivset kaarti ilma `teacherUid`-ta (õpetaja nimeta) näeb ainult admin — nagu enne.
+- Järgmine ohutu samm: ülevaatus → omaniku loal functions deploy.
+## 2026-12-01 — Turvaaudit: Live-tunni automaatne „Tund toimus” ainult oma kalendritunnile (agent/sec-automark)
+
+- Main kontrollitud: d778aea. Haru `agent/sec-automark`, draft-PR. Production'it ei puudutatud, deploy'd pole.
+- Probleem: `functions/live-auto-mark-core.js` `resolveOccurrence` kontrollis seotud kalendrikirje (`scheduleId`) puhul ainult õpilast. Kaardi kaasõpetaja võis kutsesse panna teise õpetaja `scheduleId` ja sulgeda toa „märgi toimunuks” → server kirjutas teise õpetaja nimele toimunud tunni (arve, palk, paketid).
+- Tehtud: seotud kirje `teacherUid` peab võrduma kutse `teacherUid`-ga, muidu `reason: "other-teacher"` ja midagi ei kirjutata (asendaja märgib kalendris käsitsi). Prod-lugemine 01.12: kõigil 900 `schedule` kirjel on `teacherUid`.
+- Kontrollid: `cd functions && npm test` → kõik läbi (uus test `live-auto-mark.test.js`).
+- Käsitsi värav: ⚠ vajab deploy'd — `functions:autoMarkLiveLesson` omaniku loal, kanne `docs/DEPLOY_LEDGER.md`-sse.
+- Järgmine ohutu samm: ülevaatus → omaniku loal functions deploy.
 ## 2026-12-01 — Turvaaudit: keeleteenused ainult aktiivsele kontole (agent/sec-language-api)
 
 - Main kontrollitud: d778aea (#1447). Haru `agent/sec-language-api`, draft-PR. Omanik 01.12: „Исправь всю безопасность”. Production'it ei puudutatud, deploy'd pole.
