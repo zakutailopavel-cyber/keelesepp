@@ -8,6 +8,28 @@
 - Kontrollid: `method-v5.mjs --course b2 --module 8` → 0 (enne 0); `method-v6.mjs --course b2 --module 8` → 0 (enne 73: G14 4 · G15 3 · G16 7 · G17 1 · G18 8 · G19 1 · G22 35 · G24 12 · G25 2); `final-shape.mjs --course b2` 450, uusi 0; `npx vitest run src/features/worksheet-generator src/features/practice src/features/worksheet-studio src/features/pet` → 213 faili / 2892 testi läbi, 12 vahele jäetud (pärast viimaseid tekstiparandusi `admin` + `practice` uuesti: 67 faili / 1597 testi läbi); eslint module08.js + visuals 0; `e2e/layout/sheets.spec.cjs -g b1b2` 3/3 läbi + sama mõõdik (375 px) mooduli 8 kõigil 13 lehel — 13/13; Vabamorf `language.py`: tundmatud ainult URL-i osad (https, www, visitestonia, com) ja õpetaja märkuste hääldusnäited (lenujaam, otan, eLAmus, külasTAmist, tt, ää). Sheet lab 1400 px (enne → pärast, % lehest): 036 70/90/71 · 94/88 · 93/93 → 69/85/78 · 91/72 · 96/87; 037 96/95 · 81/84 · 93/93 → 85/95 · 75/80 · 87/93; 038 78/83/83 · 94/91 · 95/93 → 79/83/83 · 78/79 · 88/93; 039 70/94 · 85/79 · 95/92 → 82/72 · 77/79 · 93/92; 040 92/85/81/87/87 → 93/89/91/90/67. Ekraanipildid scratchpad `mock/b2m8/` (before-v6-*, after-v6-*).
 - Piirangud: 036 Avasta 1. leht 69 % (oli ka enne), 037 Harjuta 1. leht 75 %, 038/039 Harjuta 1. leht 77–78 %, kontrolli viimane leht 67 % ja osa 2 jaguneb lehtedele 3–4. academicValue: av-opener, av-kasuta, av-examiner ja av-know 037 jäävad (sama värav-konflikt mis m1–m7). Raadio 037 tekstis jäävad „lennust teatati” ja „telefonikõne ei jää kuhugi alles” (salvestust ei tohi muuta; küsimuse variant parandatud). Pildid on endised (sinine stiil), uusi ei tellitud.
 - Järgmine samm: kontrollija vaatab PR-i üle; pärast ühendamist avaldab peasessioon mooduli 8 Õppevaras.
+## 2026-12-01 — Harjuta kordab ainult toimunud tundide materjali (agent/harjuta-held-only)
+
+- Omanik 01.12: Harjuta on eraldi iseõppimise koht, mis ei lähe põhikursusest ette — kordab ainult tunnis läbitud sõnu ja grammatikat (peamiselt grammatikat).
+- Enne: `loadStudentPractice` võttis kogu jooksva mooduli, ka veel toimumata tunnid.
+- Tehtud: `coveredPool` (practice/studentPractice.js) — kursuse tunnid kuni kaugeima toimunud tunnini + toimunud lisatunnid; kui ükski toimunud tund ei nimeta kursuse tundi, kursusest ei tule midagi (ainult oma laused ja sõnapildid). docs/PRACTICE_ENGINE.md „Only what was held”.
+- Andmed (prod, ainult lugemine): alates 01.09 566 tundi, 90 õpilast, 68-l on vähemalt üks teemaga tund, 22-l mitte — neil jääb lausete samm oma lausete peale, kuni õpetaja märgib tunni teema.
+- Kontrollid: vitest practice + students 342/342, eslint puhas.
+- Järgmine samm: õpilase vastuste salvestamine („Minu vead”, teemade tugevus) — makett „Harjuta с идеями Duolingo”.
+## 2026-12-01 — Harjuta „Miks?” reeglikaardid, 39 grammatikapunkti (agent/harjuta-rule-cards)
+
+- Omanik 01.12: pärast valet vastust peab õpilane nägema õiget vastust, lihtsat põhjendust ja skeemi (makett `printimiseks/harjuta-miks-maket.png`). Main kontrollitud: 9357c08.
+- Tehtud: uus `crm-v2/src/features/practice/engine/ruleCards.js` — `RULE_CARDS[grammarId] = { et, ru, en, chain?, table?, example }` iga `GRAMMAR_POINTS` id kohta (39); skeem näitab mehhanismi (signaal → küsimus → vorm), ilma tegelasteta. Eesti sõnad Vabamorfi õigekirjakontrolliga (EstNLTK 1.7.5): tundmatud ainult lõpud (-ks, -sse, nud …).
+- Test `ruleCards.test.js`: igal id-l kaart, et ≤ 25 sõna, chain (2–4, ≤ 6 sõna) või table (2–5 rida, lahter ≤ 4 sõna), näide lõpeb märgiga.
+- Kontrollid: `npx vitest run src/features/practice` → 13 faili, 131/131.
+- Liidest ei ole: kaarte veel ei näidata. Järgmine samm: arendaja ühendab `RULE_CARDS` Harjuta vale vastuse paneeliga maketi järgi (grammatikapunkt tuleb `detectGrammar`/item'i `grammar` väljast).
+
+## 2026-12-01 — Harjuta: laial ekraanil üks kaart keskel (agent/harjuta-wide)
+
+- Omanik 01.12: harjutuse sees „liiga palju tühja ruumi”; makett „Harjuta: сейчас и предложение” kinnitatud („цвета наши оставь”).
+- Tehtud: `SessionShell` (students/PracticeSession.jsx) sai `pet`, `petStage`, `steps`, `current`; laial ekraanil (≥1100×600) vasakul lemmikloom + „Tubli! Veel N sammu.”, keskel samm ühe kaardina (ülesanne, vastused, „Kontrolli” ja „Õige!” kohe all), paremal „Täna” sammud. PracticeFlow annab need run-režiimis. Telefon ja kitsas ekraan muutumatud. Värvid rakenduse omad (practiceFlow.css lõpp).
+- Kontrollid: vitest src/features/students src/features/practice 341/341; eslint puhas; brauseris 1440×900 (enne/pärast vastust) ja 375×812.
+- Järgmine samm: vaadata päris õpilasega, kas sõnakaartide samm vajab sama kaarti.
 
 ## 2026-12-01 — Polina „Eksam 2” vana kuulamisaudio tagasi (agent/polina-old-audio)
 
