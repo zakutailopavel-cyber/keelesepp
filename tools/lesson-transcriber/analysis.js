@@ -483,6 +483,54 @@ function ekiGrammar(profile, key) {
   return { level, targets: topics(level), known: order.slice(0, order.indexOf(level)).flatMap(topics) };
 }
 
-module.exports = {
+
+// ---- second look (owner 2026-12-03): a general model re-reads the GEC corrections of the learner's speech ----
+// The GEC model corrects every sentence the speech recogniser produced, so recogniser garbage („Tulla meelde, kust ma”
+// → „Tuleb nii kuus”) became the learner's „errors” in the brain and in Harjuta. A stronger general model (gemma4)
+// marks each one: real (kept), doubtful (kept with unsure: true — the CRM leaves unsure errors out of homework and the
+// after-lesson list) or noise (taken out, kept in review.dropped for checking). The teacher's recasts are not sent: they
+// are the most reliable errors. Its own corrections are not used: in tests its Estonian was weaker than the GEC model's.
+function reviewPrompt(items = []) {
+  const list = items.map((e, i) => `${i + 1}. сказал(а): «${e.said}» → исправлено: «${e.corrected}»`).join('\n');
+  return `Ты опытный преподаватель эстонского языка. Ниже автоматические исправления речи ученика на уроке. Фразы получены распознаванием речи, поэтому часть «ошибок» — ошибки распознавания (бессмыслица, обрывки, повторы, русские слова) или неудачные исправления.
+Для КАЖДОЙ строки верни вердикт:
+- "real" — настоящая ошибка ученика, исправление верное;
+- "doubtful" — ошибка, возможно, есть, но исправление сомнительное или смысл неясен;
+- "noise" — мусор распознавания, обрывок, повтор, заикание или исправлять нечего.
+Ответь ТОЛЬКО JSON без пояснений вокруг: {"items":[{"n":1,"verdict":"real","why":"коротко по-русски"}]}
+
+${list}`;
+}
+function parseReview(text = '', count = 0) {
+  const t = String(text).replace(/```(json)?/g, '');
+  let data = null;
+  try { data = JSON.parse(t); } catch {
+    const a = t.indexOf('{'); const b = t.lastIndexOf('}');
+    if (a >= 0 && b > a) { try { data = JSON.parse(t.slice(a, b + 1)); } catch { data = null; } }
+  }
+  const out = new Map();
+  for (const item of (data && Array.isArray(data.items) ? data.items : [])) {
+    const n = Number(item && item.n);
+    const verdict = String(item && item.verdict || '').toLowerCase();
+    if (Number.isInteger(n) && n >= 1 && n <= count && ['real', 'doubtful', 'noise'].includes(verdict)) out.set(n, { verdict, why: String(item.why || '').slice(0, 200) });
+  }
+  return out;
+}
+// errors: the lesson's errors; reviewed: the ones that were sent (same objects), verdicts: parseReview's map.
+// A sentence without a verdict stays as it was (a model that answered badly changes nothing).
+function applyReview(errors = [], reviewed = [], verdicts = new Map()) {
+  const byItem = new Map(reviewed.map((e, i) => [e, verdicts.get(i + 1)]));
+  const kept = []; const dropped = []; let doubtful = 0;
+  for (const e of errors) {
+    const v = byItem.get(e);
+    if (!v || v.verdict === 'real') { kept.push(e); continue; }
+    if (v.verdict === 'noise') { dropped.push({ said: e.said, corrected: e.corrected, why: v.why }); continue; }
+    doubtful += 1;
+    kept.push({ ...e, unsure: true, review: v.why });
+  }
+  return { errors: kept, dropped, doubtful };
+}
+
+module.exports = { reviewPrompt, parseReview, applyReview,
   FEEDBACK_MIN, feedbackPair, dismissedPairs, isDismissed,
   looksEstonian, isFormList, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, errorKind, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, needsAnalysis };
