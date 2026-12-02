@@ -41,6 +41,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| staffOperationsApi | 2026-12-02 13:55 | `348782b` (#1488 group hour rate: `/rates` stores workGroupHourlyRateCents). From a clean checkout of `origin/main`, „Deploy complete” |
 | autoMarkLiveLesson, staffOperationsApi, financeApi, invoiceApi, syncLessonTokens, learningSessionApi, learningProfileEvidenceApi, gcalApi | 2026-12-01 14:48 | `da78535` (security: #1472 auto-mark only own scheduled lesson, #1473 teacher ownership by teacherUid only, #1474 /gcal no internal error text). From a clean checkout of `origin/main`, „Deploy complete” |
 | languageApi | 2026-12-01 11:33 | `5d1720f` (#1464 security: language routes only for an existing active school account). From a clean checkout of `origin/main`, „Deploy complete” |
 | interactiveLessonApi | 2026-12-01 11:18 | `d778aea` (#1447 Vaheta roll: `asStudent` → staff gets a student's rights only on his own linked card). From a clean checkout of `origin/main`, „Deploy complete” |
@@ -70,6 +71,7 @@ A function changed on main after its row above is **not live** — compare with
 
 Newest first. One line per deploy: date UTC · target(s) · commit · who · note.
 
+- 2026-12-02 13:55 · functions:staffOperationsApi · `348782b` · Claude (owner 2026-12-02: „делай вторую ставку”) · #1488 second rate for a group hour
 - 2026-12-01 16:58 · firestore:rules · `47df8bd` · Claude (owner 2026-12-01: „1 вариант”) · #1483 substitutes only via admin „Asendab”
 - 2026-12-01 15:48 · firestore:rules · `82cbdb8` · Claude (owner 2026-12-01: „Только админ менять может”) · #1480 parentEmail / guardianEmail / parentContacts only admin
 - 2026-12-01 14:48 · functions (8) + firestore:rules + storage · `da78535` · Claude (owner 2026-12-01: „Исправь всю безопасность”, „делай”) · security round 1: #1472 #1473 #1474 #1476 #1477
