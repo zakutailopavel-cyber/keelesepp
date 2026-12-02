@@ -27,8 +27,12 @@ const emptyDraft = () => ({ tiles: [], option: '', text: '' });
 // bar to the session's own top bar and, with `onDone`, skips the result screen (the day ends with its own finale);
 // `onStep({ progress, verdict })` tells every answer and step; `aside` is drawn in the corner of the feedback (the pet);
 // `gain` shows „+1 XP” on a right answer.
-export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = onExit, onRestart, onFinish, doneLabel = 'Valmis', now = () => Date.now(), bare = false, onStep, aside = null, gain = false }) {
-  const [session, setSession] = useState(() => createSession(items));
+// `test` (Harjuta „Kontrolltöö”, owner 2026-12-01): no hints — the feedback shows only right / wrong and the right
+// answer, no „Märka” line, no grammar term — and no „Kordame vigu” round (the first answers are the result).
+// `ruleCard(item, feedback)` → a node under a wrong answer's feedback: the place for the „Miks?” rule card by grammar
+// point (harjuta-miks-maket.png screen 1, a later task); nothing is drawn while it is not given.
+export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = onExit, onRestart, onFinish, doneLabel = 'Valmis', now = () => Date.now(), bare = false, onStep, aside = null, gain = false, test = false, ruleCard }) {
+  const [session, setSession] = useState(() => createSession(items, { retry: !test }));
   const [draft, setDraft] = useState(emptyDraft);
   const [feedback, setFeedback] = useState(null);
   // after a wrong answer the „Miks?” sheet over the task (owner 2026-12-01); `given` = what the learner answered
@@ -57,7 +61,7 @@ export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = on
     const result = submitAnswer(session, response);
     setSession(result.session);
     setFeedback(result.feedback);
-    if (result.feedback?.verdict === 'wrong') setWhy({ given: response.tiles ? response.tiles.join(' ') : response.option || response.text || '' });
+    if (!test && result.feedback?.verdict === 'wrong') setWhy({ given: response.tiles ? response.tiles.join(' ') : response.option || response.text || '' });
     onStep?.({ progress: progressOf(result.session), verdict: result.feedback?.verdict || '', retry: isRetry(result.session) });
   }, [item, feedback, ready, input, draft, tiles, session, onStep]);
   // after a check the button („Edasi”) takes the focus: Enter / Space goes on
@@ -122,7 +126,7 @@ export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = on
       </div>
 
       <footer className={`pr-foot${feedback ? ` is-${feedback.verdict}` : ''}`}>
-        {feedback ? <Feedback feedback={feedback} item={item} lang={lang} aside={aside} gain={gain && !isRetry(session)} /> : null}
+        {feedback ? <Feedback feedback={feedback} item={item} lang={lang} aside={aside} gain={gain && !isRetry(session)} hints={!test} extra={!test && feedback.verdict !== 'correct' ? ruleCard?.(item, feedback) : null} /> : null}
         <button ref={cta} type="button" className="pr-cta" onClick={feedback ? next : check} disabled={(!feedback && !ready) || Boolean(why)}>
           {feedback ? 'Edasi' : 'Kontrolli'}
         </button>
@@ -139,7 +143,7 @@ const translationOf = (item, lang) => {
   return typeof t === 'string' ? t : t[lang] || t.ru || '';
 };
 
-function Feedback({ feedback, item, lang, aside = null, gain = false }) {
+function Feedback({ feedback, item, lang, aside = null, gain = false, hints = true, extra = null }) {
   const v = VERDICT[feedback.verdict];
   const point = item.grammar?.[0];
   const picture = item.type === 'picture' || item.type === 'hear';
@@ -161,8 +165,9 @@ function Feedback({ feedback, item, lang, aside = null, gain = false }) {
       {feedback.verdict === 'almost' ? (
         <p className="pr-feedback__hint">{ALMOST_HINT.et}{lang !== 'et' && ALMOST_HINT[lang] ? <span lang={lang}> {ALMOST_HINT[lang]}</span> : null}{feedback.letters?.length ? <b> ({feedback.letters.join(', ')})</b> : null}</p>
       ) : null}
-      {item.explain?.et ? <p className="pr-feedback__rule" lang="et"><b>Märka: </b>{item.explain.et}{item.explain?.[lang] && lang !== 'et' ? <span lang={lang}> · {item.explain[lang]}</span> : null}</p> : null}
-      {point ? <p className="pr-feedback__point">{grammarLabel(point, 'et')}{lang !== 'et' ? <span lang={lang}> · {grammarLabel(point, lang)}</span> : null}</p> : null}
+      {hints && item.explain?.et ? <p className="pr-feedback__rule" lang="et"><b>Märka: </b>{item.explain.et}{item.explain?.[lang] && lang !== 'et' ? <span lang={lang}> · {item.explain[lang]}</span> : null}</p> : null}
+      {extra}
+      {hints && point ? <p className="pr-feedback__point">{grammarLabel(point, 'et')}{lang !== 'et' ? <span lang={lang}> · {grammarLabel(point, lang)}</span> : null}</p> : null}
     </div>
   );
 }

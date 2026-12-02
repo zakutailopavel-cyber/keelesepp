@@ -123,3 +123,14 @@ describe('any finished practice keeps the day streak (Fable U2)', () => {
     expect(nextPracticeToday({}, { date, xp: 3 }).learnDays).toEqual([]);
   });
 });
+
+describe('practice.grammar next to „Täna” (owner 2026-12-01)', () => {
+  it('a step tick keeps the stored grammar; of two copies the newer grammar wins', () => {
+    const grammar = { at: '2026-12-01', points: { partitive: { right: 1, asked: 2, lastAt: '2026-12-01', recent: [true, false] } }, wrong: [], seen: [], types: [] };
+    expect(nextPracticeToday({ grammar }, { date: '2026-12-01', done: ['words'] }).grammar).toEqual(grammar);
+    const older = { ...grammar, at: '2026-11-30', points: {} };
+    expect(newerPractice({ grammar: older }, { grammar }).grammar.points.partitive.asked).toBe(2);
+    expect(newerPractice({ grammar }, { grammar: older }).grammar.points.partitive.asked).toBe(2);
+    expect(newerPractice({}, {}).grammar).toBeUndefined();
+  });
+});
