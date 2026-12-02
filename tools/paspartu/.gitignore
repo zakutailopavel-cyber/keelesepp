@@ -1,0 +1,10 @@
+.env
+config.json
+state.json
+knowledge*.md
+changelog.json
+*.log
+bot.out
+*.bak*
+bot.v1.cjs
+bot.before-config.cjs

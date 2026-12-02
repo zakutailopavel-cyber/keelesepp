@@ -1,3 +1,10 @@
+## 2026-12-03 — Паспарту (Telegram-помощник) в репозитории (agent/paspartu-bot)
+
+- Код бота сохранён в `tools/paspartu/` (резервная копия и история): bot.cjs, tools/crm-worker.mjs, tools/billing.mjs, run.sh, README, config.example.json. Личные данные (имена, UID, токены, справочник, память, состояние) остаются только на Mac владельца — `.gitignore`.
+- Работает на Mac владельца (launchd `com.keelesepp.tasksbot`). Все изменения данных CRM — только по кнопке «Да» человека; CRM-учётка бота `users/paspartu-bot` (role admin, вход по custom token, пароля нет), создана 2026-12-03 с согласия владельца.
+- Проверка: node --check; утренняя сводка собрана на живых данных (только чтение).
+- Следующий шаг: Business Mode в BotFather + подключение лички владельца; разрешение «Календарь» на Mac.
+
 ## 2026-12-03 — Transkribeerija: teine pilk vigadele (agent/transcriber-review)
 
 - Omanik: „да” — gemma4 26B vaatab GEC-parandused üle. Müra (kordused, katkendid, vene sõnad) välja `errors`-ist (`analysis.review.dropped`), kahtlased `unsure: true` (CRM jätab need kodutööst välja). Õpetaja parandusi ei saadeta. ANALYSIS_VERSION jääb 7.
