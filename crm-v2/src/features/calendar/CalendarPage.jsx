@@ -949,7 +949,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
   ))}</div> : <EmptyState title={hasActiveFilters ? 'Filtritele vastavaid tunde ei leitud' : 'Valitud perioodil tunde ei ole'} action={hasActiveFilters ? <Button variant="secondary" onClick={() => setFilters(emptyFilters())}>Tühjenda filtrid</Button> : null} />);
 
   // a tool that is switched on stays visible even when „Veel” is closed
-  const moreActive = plannerOpen || fitOpen || Boolean(paint) || Boolean(weekEditor && paintTeacher);
+  const moreActive = plannerOpen || fitOpen || Boolean(paint) || Boolean(!teacherOnly && weekEditor && paintTeacher);
   const moreShown = moreTools || moreActive;
   return <div className="page-content cal2">
     <div className="cal2-bar">
@@ -964,6 +964,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
         <label className="cal2-search"><Search size={16} /><input aria-label="Otsi kalendrist" placeholder="Otsi õpilast või õpetajat" value={filters.search} onChange={(event) => setFilters({ ...filters, search: event.target.value })} /></label>
         {teacherOnly ? null : <select className="cal2-select" aria-label="Filtreeri õpetaja järgi" value={filters.teacher} onChange={(event) => setFilters({ ...filters, teacher: event.target.value })}><option value="">Kõik õpetajad</option>{teachers.map((teacher) => <option value={teacher.id} key={teacher.id}>{teacher.name}</option>)}</select>}
         {(teacherOnly || isAdmin) && unmarkedCount && !narrow ? <Link className="button button--secondary cal2-unmarked-link" to="/calendar/markimata"><CalendarCheck size={17} /> Märkimata tunnid <b className="nav-count" aria-label={`${unmarkedCount} märkimata`}>{unmarkedCount}</b></Link> : null}
+        {/* „Minu ajad” on the main bar for a teacher (owner 2026-12-02, mockup OK): it hid under „Veel” */}{teacherOnly ? <Button variant={paint || (weekEditor && paintTeacher) ? 'primary' : 'secondary'} aria-pressed={Boolean(weekEditor && paintTeacher)} onClick={() => { setPaint(null); if (!paintTeacher) { setActionError('Vali enne õpetaja, kelle aegu soovid märkida.'); return; } setActionError(''); setWeekEditor(true); }}><CalendarRange size={17} /> Minu ajad</Button> : null}
         {teacherOnly || isAdmin ? <Button variant="secondary" className={`cal2-more-toggle${moreActive ? ' is-active' : ''}`} aria-expanded={moreShown} aria-controls="cal2-more-tools" onClick={toggleMoreTools}>Veel <ChevronDown size={15} className={moreShown ? 'is-up' : ''} /></Button> : null}
         <Button variant="secondary" className="cal2-legend-toggle" aria-expanded={legendOpen} aria-controls="cal2-legend" onClick={toggleLegend}><CircleHelp size={16} /> Selgitus</Button>
         <CalendarGoogleChip user={user} onSynced={state.reload} {...(googleCalendarRepository ? { repository: googleCalendarRepository } : {})} />
@@ -974,7 +975,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
         {isAdmin ? <Button variant="secondary" onClick={() => setRoomsOpen(true)}><DoorOpen size={17} /> Kabinetid{activeRooms.length ? ` (${activeRooms.length})` : ''}</Button> : null}
         {teacherOnly || isAdmin ? <Button variant={plannerOpen ? 'primary' : 'secondary'} aria-pressed={plannerOpen} onClick={() => { setPlannerOpen((value) => !value); setPanelKey(''); }}><UsersRound size={17} /> Planeerija</Button> : null}
         {teacherOnly || isAdmin ? <Button variant={fitOpen ? 'primary' : 'secondary'} aria-pressed={fitOpen} onClick={() => setFitOpen((value) => !value)}><CalendarClock size={17} /> Sobivad ajad</Button> : null}
-        {teacherOnly || isAdmin ? <Button variant={paint || (weekEditor && paintTeacher) ? 'primary' : 'secondary'} aria-pressed={Boolean(weekEditor && paintTeacher)} onClick={() => { setPaint(null); if (!paintTeacher) { setActionError('Vali enne õpetaja, kelle aegu soovid märkida.'); return; } setActionError(''); setWeekEditor(true); }}><CalendarRange size={17} /> {teacherOnly ? 'Minu ajad' : 'Õpetaja ajad'}</Button> : null}
+        {isAdmin ? <Button variant={paint || (weekEditor && paintTeacher) ? 'primary' : 'secondary'} aria-pressed={Boolean(weekEditor && paintTeacher)} onClick={() => { setPaint(null); if (!paintTeacher) { setActionError('Vali enne õpetaja, kelle aegu soovid märkida.'); return; } setActionError(''); setWeekEditor(true); }}><CalendarRange size={17} /> Õpetaja ajad</Button> : null}
       </div> : null}
     </div>
     {narrow && (teacherOnly || isAdmin) && unmarkedCount ? <Link className="button button--primary cal2-mark-cta" to="/calendar/markimata"><CalendarCheck size={18} /> Märgi tunnid ({unmarkedCount})</Link> : null}
