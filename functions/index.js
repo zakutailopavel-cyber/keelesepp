@@ -6772,7 +6772,7 @@ async function clockOutStaff({ actor, breakMinutes = 0, note = "" }) {
   });
 }
 
-async function setStaffHourlyRate({ actor, staffUid, hourlyRate }) {
+async function setStaffHourlyRate({ actor, staffUid, hourlyRate, groupHourlyRate }) {
   const cleanUid = String(staffUid || "").trim();
   if (!cleanUid) throw httpError(400, "Staff user required");
   let rateCents;
@@ -6780,6 +6780,16 @@ async function setStaffHourlyRate({ actor, staffUid, hourlyRate }) {
     rateCents = hourlyRateCents(hourlyRate, { allowZero: true });
   } catch (error) {
     throw httpError(400, error.message);
+  }
+  // the rate of a group hour (owner 2026-12-02): optional; empty or 0 = a group hour is paid at the teacher's rate
+  const hasGroupRate = groupHourlyRate !== undefined;
+  let groupRateCents = 0;
+  if (hasGroupRate && String(groupHourlyRate ?? "").trim()) {
+    try {
+      groupRateCents = hourlyRateCents(groupHourlyRate, { allowZero: true });
+    } catch (error) {
+      throw httpError(400, error.message);
+    }
   }
   const userRef = db.collection("users").doc(cleanUid);
   const auditRef = db.collection("workTimeAudit").doc();
@@ -6794,8 +6804,10 @@ async function setStaffHourlyRate({ actor, staffUid, hourlyRate }) {
       throw httpError(409, "Hourly rate can be assigned only to staff");
     }
     const before = Number(target.workHourlyRateCents || 0);
+    const groupBefore = Number(target.workGroupHourlyRateCents || 0);
     transaction.set(userRef, {
       workHourlyRateCents: rateCents,
+      ...(hasGroupRate ? { workGroupHourlyRateCents: groupRateCents } : {}),
       workHourlyRateUpdatedAt: nowIso,
       workHourlyRateUpdatedBy: actorSnapshot(actor),
     }, { merge: true });
@@ -6804,11 +6816,11 @@ async function setStaffHourlyRate({ actor, staffUid, hourlyRate }) {
       actor,
       sessionId: "",
       staffUid: cleanUid,
-      before: { hourlyRateCents: before },
-      after: { hourlyRateCents: rateCents },
+      before: { hourlyRateCents: before, ...(hasGroupRate ? { groupHourlyRateCents: groupBefore } : {}) },
+      after: { hourlyRateCents: rateCents, ...(hasGroupRate ? { groupHourlyRateCents: groupRateCents } : {}) },
     }));
   });
-  return { staffUid: cleanUid, hourlyRateCents: rateCents };
+  return { staffUid: cleanUid, hourlyRateCents: rateCents, ...(hasGroupRate ? { groupHourlyRateCents: groupRateCents } : {}) };
 }
 
 async function reviewWorkSession({ actor, sessionId, decision, reason = "", hourlyRate }) {
@@ -9354,6 +9366,7 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
         actor,
         staffUid: req.body?.staffUid,
         hourlyRate: req.body?.hourlyRate,
+        groupHourlyRate: req.body?.groupHourlyRate,
       }));
       return;
     }

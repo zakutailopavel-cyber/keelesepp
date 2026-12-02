@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { businessReport, lessonFacts, normalizeBusinessSettings } from './businessReport.js';
+import { businessReport, lessonFacts, normalizeBusinessSettings, withTeacherPay } from './businessReport.js';
 
 const students = [
   { id: 's1', name: 'Mia', teacher: 'Anna', subject: 'Eesti keel' },
@@ -168,5 +168,23 @@ describe('today and the first day of a month (live walkthrough 2026-11-01)', () 
   it('a lesson cancelled in the journal only is not „held”', () => {
     const facts = lessonFacts({ from: '2026-10-01', to: '2026-10-31', today: '2026-11-01', students: people, plans: prices, schedule: [], lessons: [{ id: 'x', studentId: 'a', date: '2026-10-02', status: 'Tühistatud' }] });
     expect(facts.map((fact) => fact.state)).toEqual(['cancelled']);
+  });
+});
+
+describe('withTeacherPay: the rate of a group hour (owner 2026-12-02)', () => {
+  const facts = [
+    { teacher: 'A', state: 'held', occurrence: 'i1', minutes: 60, group: false },
+    { teacher: 'A', state: 'held', occurrence: 'g1', minutes: 120, group: true },
+    { teacher: 'A', state: 'held', occurrence: 'g1', minutes: 120, group: true },
+  ];
+  it('pays a group lesson once at the group rate and the rest at the hourly rate', () => {
+    const [row] = withTeacherPay([{ name: 'A', earnedCents: 10000 }], facts, () => 1000, () => 1700);
+    expect(row.payCents).toBe(1000 + 3400);
+    expect(row.groupHours).toBe(2);
+    expect(row.groupRateCents).toBe(1700);
+  });
+  it('without a group rate a group hour is paid at the hourly rate', () => {
+    const [row] = withTeacherPay([{ name: 'A', earnedCents: 10000 }], facts, () => 1000);
+    expect(row.payCents).toBe(3000);
   });
 });
