@@ -127,7 +127,7 @@ const {
   payAmountCents,
   workDurationMinutes,
 } = require("./staff-operations-core");
-const { collectTrustedRoles, isDisabledProfile } = require("./auth-core");
+const { collectTrustedRoles, isDisabledProfile, hasActiveProfile } = require("./auth-core");
 const { originAllowed } = require("./cors-origin-core");
 const {
   accountCardTeacher,
@@ -454,6 +454,15 @@ function configValue(...values) {
 function configBool(value, fallback = false) {
   if (value === undefined || value === null || String(value).trim() === "") return fallback;
   return ["1", "true", "yes", "y", "on"].includes(String(value).trim().toLowerCase());
+}
+
+// any approved, active school account (student, parent, staff); the super-admin always passes
+async function requireActiveUser(req) {
+  const decoded = await requireFirebaseUser(req);
+  if (isSuperAdmin(decoded)) return decoded;
+  const snap = await db.collection("users").doc(decoded.uid).get();
+  if (!hasActiveProfile(snap.exists, snap.exists ? snap.data() : {})) throw httpError(403, "Account not active");
+  return decoded;
 }
 
 async function requireStaffUser(req) {
@@ -1620,12 +1629,8 @@ function lessonActorCanWrite(actor, { lesson = {}, schedule = {}, student = {} }
   const assignedUids = [lesson.teacherUid, schedule.teacherUid, student.teacherUid]
     .map(value => String(value || "").trim())
     .filter(Boolean);
-  if (assignedUids.length) return assignedUids.includes(actorUid);
-  const actorName = String(actor.profile.displayName || actor.decoded.name || "").trim().toLowerCase();
-  const teacherNames = [lesson.teacher, schedule.teacher, student.teacher]
-    .map(value => String(value || "").trim().toLowerCase())
-    .filter(Boolean);
-  return Boolean(actorName) && teacherNames.some(name => name === actorName);
+  // by uid only (security audit 2026-12-01): the display name is self-editable, so it never grants ownership
+  return Boolean(actorUid) && assignedUids.includes(actorUid);
 }
 
 function cleanLessonJournalInput(values = {}) {
@@ -6767,7 +6772,7 @@ async function clockOutStaff({ actor, breakMinutes = 0, note = "" }) {
   });
 }
 
-async function setStaffHourlyRate({ actor, staffUid, hourlyRate }) {
+async function setStaffHourlyRate({ actor, staffUid, hourlyRate, groupHourlyRate }) {
   const cleanUid = String(staffUid || "").trim();
   if (!cleanUid) throw httpError(400, "Staff user required");
   let rateCents;
@@ -6775,6 +6780,16 @@ async function setStaffHourlyRate({ actor, staffUid, hourlyRate }) {
     rateCents = hourlyRateCents(hourlyRate, { allowZero: true });
   } catch (error) {
     throw httpError(400, error.message);
+  }
+  // the rate of a group hour (owner 2026-12-02): optional; empty or 0 = a group hour is paid at the teacher's rate
+  const hasGroupRate = groupHourlyRate !== undefined;
+  let groupRateCents = 0;
+  if (hasGroupRate && String(groupHourlyRate ?? "").trim()) {
+    try {
+      groupRateCents = hourlyRateCents(groupHourlyRate, { allowZero: true });
+    } catch (error) {
+      throw httpError(400, error.message);
+    }
   }
   const userRef = db.collection("users").doc(cleanUid);
   const auditRef = db.collection("workTimeAudit").doc();
@@ -6789,8 +6804,10 @@ async function setStaffHourlyRate({ actor, staffUid, hourlyRate }) {
       throw httpError(409, "Hourly rate can be assigned only to staff");
     }
     const before = Number(target.workHourlyRateCents || 0);
+    const groupBefore = Number(target.workGroupHourlyRateCents || 0);
     transaction.set(userRef, {
       workHourlyRateCents: rateCents,
+      ...(hasGroupRate ? { workGroupHourlyRateCents: groupRateCents } : {}),
       workHourlyRateUpdatedAt: nowIso,
       workHourlyRateUpdatedBy: actorSnapshot(actor),
     }, { merge: true });
@@ -6799,11 +6816,11 @@ async function setStaffHourlyRate({ actor, staffUid, hourlyRate }) {
       actor,
       sessionId: "",
       staffUid: cleanUid,
-      before: { hourlyRateCents: before },
-      after: { hourlyRateCents: rateCents },
+      before: { hourlyRateCents: before, ...(hasGroupRate ? { groupHourlyRateCents: groupBefore } : {}) },
+      after: { hourlyRateCents: rateCents, ...(hasGroupRate ? { groupHourlyRateCents: groupRateCents } : {}) },
     }));
   });
-  return { staffUid: cleanUid, hourlyRateCents: rateCents };
+  return { staffUid: cleanUid, hourlyRateCents: rateCents, ...(hasGroupRate ? { groupHourlyRateCents: groupRateCents } : {}) };
 }
 
 async function reviewWorkSession({ actor, sessionId, decision, reason = "", hourlyRate }) {
@@ -9349,6 +9366,7 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
         actor,
         staffUid: req.body?.staffUid,
         hourlyRate: req.body?.hourlyRate,
+        groupHourlyRate: req.body?.groupHourlyRate,
       }));
       return;
     }
@@ -12148,7 +12166,7 @@ exports.gcalApi = functions.runWith({ memory: "1GB" }).https.onRequest(async (re
       } catch (statusError) {
         console.error("Could not persist Google Calendar sync error:",statusError);
       }
-      res.status(500).json({ error: e.message });
+      sendError(res, e);
     }
     return;
   }
@@ -12194,7 +12212,7 @@ exports.gcalApi = functions.runWith({ memory: "1GB" }).https.onRequest(async (re
       }
       res.json({ success: true, removed: 0, kept: 0, importEnabled: false });
     } catch (e) {
-      res.status(500).json({ error: e.message });
+      sendError(res, e);
     }
     return;
   }
@@ -13604,8 +13622,8 @@ exports.languageApi = functions.runWith({ secrets: ["EKILEX_API_KEY"], timeoutSe
   try {
     // the student double-clicks a word on a worksheet (owner, 2026-10-10): forms + translation, saved to their Sõnad
     if (req.path === "/key-forms") {
-      // the three key forms of the words on a student's cards (any signed-in user; EKI answers are cached)
-      await requireFirebaseUser(req);
+      // the three key forms of the words on a student's cards (any active school account; EKI answers are cached)
+      await requireActiveUser(req);
       const { keyFormsRequest, threeKeyForms } = require("./language-core");
       const words = keyFormsRequest(req.body || {});
       const forms = {};
@@ -13621,19 +13639,19 @@ exports.languageApi = functions.runWith({ secrets: ["EKILEX_API_KEY"], timeoutSe
     }
     if (req.path === "/analyze") {
       // „Lause lahti” (owner 2026-10-19): any signed-in user; only the sentence is sent out (EKI etLex morphology and
-      // TartuNLP translation, both public); the whole answer is cached by the sentence
-      await requireFirebaseUser(req);
+      // TartuNLP translation, both public); the whole answer is cached by the sentence. Active school accounts only.
+      await requireActiveUser(req);
       res.json(await analyzeSentence(req.body || {}));
       return;
     }
     if (req.path === "/own-word") {
-      // „Lisa oma sõna”: any signed-in user (the student, a parent, staff), quota per user, nothing saved here
-      const decoded = await requireFirebaseUser(req);
+      // „Lisa oma sõna”: any active school account (the student, a parent, staff), quota per user, nothing saved here
+      const decoded = await requireActiveUser(req);
       res.json(await checkOwnWord({ decoded, body: req.body }));
       return;
     }
     if (req.path === "/student-word") {
-      const decoded = await requireFirebaseUser(req);
+      const decoded = await requireActiveUser(req);
       res.json(await studentWordLookup({ decoded, studentId: req.body?.studentId, word: req.body?.word, tgt: req.body?.tgt }));
       return;
     }

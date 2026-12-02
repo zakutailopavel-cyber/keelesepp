@@ -33,7 +33,7 @@ export default [
     learningJob: "võrrelda sama inimese käitumist eri olukordades ja öelda üldistus ettevaatlikult",
     alt: "Samad kaks inimest istuvad vaikselt bussis ja vestlevad avatult külaskäigul.",
     caption: "Pilt 1. Vaikus bussis, jutt köögis.",
-    prompts: ["Kuidas käituvad need kaks inimest bussis ja kuidas külaskäigul?", "Mida võib vaikus bussis tähendada? Ütle ettevaatlikult: sageli, minu kogemuses …", "Kas seal, kus sa üles kasvasid, räägitakse bussis võõrastega? Too näide."],
+    prompts: ["Kuidas käituvad need kaks inimest bussis ja kuidas külaskäigul?", "Mida võib vaikus bussis tähendada? Ütle ettevaatlikult: sageli, minu kogemuse järgi …", "Kas seal, kus sa üles kasvasid, räägitakse bussis võõrastega? Too näide."],
   },
   {
     id: "b1b2-039-avasta-1",
@@ -46,7 +46,9 @@ export default [
     scene: "Kaks inimest kirjutavad reisiportaalile arvustust. Laual on kolm halli fotokaarti praamisõidust, jalgratastest ja perekodust; iga kaardi juurest viib joon keskse hinnangukaardi juurde, kus pluss ja miinus on tasakaalus.",
     accent: "the balanced travel-review card",
     text: [],
-    place: "039_d_scheme",
+    // 2026-12-01 (v6): the formula „hea soovitus” moved up to page 1 (before the radio, as the listening frame); the
+    // picture stands just before the radio, on the same page as its questions (page fill 62/93 → see PROJECT_STATE)
+    place: "039_d_radio",
     learningJob: "siduda reisi sündmused põhjendatud hinnanguga ja teha sellest soovitus",
     alt: "Kaks inimest seovad kolm reisimälestust tasakaalustatud hinnanguga.",
     caption: "Pilt 1. Hea soovitus ühendab kogemuse ja hinnangu.",

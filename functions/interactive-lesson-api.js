@@ -9,7 +9,10 @@ if(!admin.apps.length)admin.initializeApp();const db=admin.firestore();
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status});};
 const id=x=>{if(typeof x!=='string'||!/^[A-Za-z0-9_-]{1,160}$/.test(x))fail(400,'Invalid ID');return x;};
 const wire=x=>x?.toDate?x.toDate().toISOString():Array.isArray(x)?x.map(wire):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,wire(v)])):x;
-async function actor(req){const token=(req.get('Authorization')||'').match(/^Bearer (.+)$/i)?.[1];if(!token)fail(401,'Sign in required');let decoded;try{decoded=await admin.auth().verifyIdToken(token,true);}catch{fail(401,'Invalid token');}const p=(await db.doc('users/'+decoded.uid).get()).data();if(!p||isDisabledProfile(p)||p.status==='disabled'||!['teacher','admin','student'].includes(p.role))fail(403,'Account not allowed');return{uid:decoded.uid,role:p.role};}
+async function actor(req){const token=(req.get('Authorization')||'').match(/^Bearer (.+)$/i)?.[1];if(!token)fail(401,'Sign in required');let decoded;try{decoded=await admin.auth().verifyIdToken(token,true);}catch{fail(401,'Invalid token');}const p=(await db.doc('users/'+decoded.uid).get()).data();if(!p||isDisabledProfile(p)||p.status==='disabled'||!['teacher','admin','student'].includes(p.role))fail(403,'Account not allowed');return{uid:decoded.uid,role:asStudentRole(req,p.role)};}
+// „Vaheta roll” (owner 2026-11-30): a teacher/admin in the student role asks for a student's rights only (asStudent) — then
+// every student check below applies (own studentUid, card still linked to this account) and no staff action is allowed
+const asStudentRole=(req,role)=>req.body?.asStudent===true&&(role==='teacher'||role==='admin')?'student':role;
 const teacher=a=>a.role==='teacher'||a.role==='admin';
 function access(a,r){if(a.role==='admin')return;if(teacher(a)&&r.teacherUid===a.uid)return;if(a.role==='student'&&r.studentUid===a.uid)return;fail(403,'Assignment not accessible');}
 async function previewStudent(a,studentId){
@@ -51,7 +54,7 @@ async function execute(a,b){
       if(a.role!=='admin'&&(v.ownerUid!==a.uid||s.teacherUid!==a.uid))fail(403,'Lesson or student outside teacher scope');
       const uid=s.studentUid||s.linkedUserId||(Array.isArray(s.linkedUserIds)&&s.linkedUserIds.length===1?s.linkedUserIds[0]:studentId);
       if(!core.studentOwns(uid,studentId,s))fail(400,'Student account not linked');
-      const us=await tx.get(db.doc('users/'+id(uid)));if(!us.exists||us.data().role!=='student'||us.data().disabled===true||us.data().status==='disabled')fail(400,'Active linked student account required');
+      const us=await tx.get(db.doc('users/'+id(uid)));if(!us.exists||!['student','teacher','admin'].includes(us.data().role)||us.data().disabled===true||us.data().status==='disabled')fail(400,'Active linked student account required');
       checked(()=>validate(v.content));const projected=checked(()=>core.project(v.content,route));if(!projected.activities.some(x=>x.response))fail(400,'Add a fillable activity before assignment');
       tx.create(ref,{schemaVersion:1,teacherUid:a.uid,studentUid:uid,studentId,studentName:s.name||s.displayName||studentId,lessonId:v.lessonId,lessonVersionId:versionId,route,title:v.content.title,status:'active',revision:1,answers:{},currentActivityId:projected.activities[0].id,createdBy:a.uid,createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()});
     });return{id:ref.id,revision:1};
@@ -86,3 +89,4 @@ exports.interactiveLessonApi=functions.runWith({timeoutSeconds:30,memory:'1GB'})
   const origin=req.get('Origin');res.set('Cache-Control','no-store');res.set('Vary','Origin');res.set('X-Content-Type-Options','nosniff');if(origin&&!allowedOrigin(origin))return res.status(403).json({error:'Origin denied'});if(origin)res.set('Access-Control-Allow-Origin',origin);res.set('Access-Control-Allow-Methods','POST, OPTIONS');res.set('Access-Control-Allow-Headers','Authorization, Content-Type');if(req.method==='OPTIONS')return res.status(204).send('');if(req.method!=='POST')return res.status(405).json({error:'POST required'});
   try{if(!req.body||typeof req.body!=='object'||Array.isArray(req.body))fail(400,'JSON required');if(Buffer.byteLength(JSON.stringify(req.body))>150000)fail(413,'Request too large');res.json(wire(await execute(await actor(req),req.body)));}catch(e){if(!e.status)console.error('interactiveLessonApi',e);res.status(e.status||500).json({error:e.status?e.message:'Internal error'});}
 });
+exports._test={asStudentRole};

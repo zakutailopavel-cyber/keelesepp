@@ -17,7 +17,27 @@
 // closed drills still feed the Harjuta practice engine (practice/engine/extract.js reads the module files).
 // Moved: 081_d_notice, 082_d_notice, 082_d_table, 083_d_notice, 084_d_notice → Harjuta; 082_p_lc, 083_p_article → Avasta;
 // 085_t_* → the one control sheet. The v2 file of 2026-11-03 is in git history (before this commit).
+// Methodology v6 retrofit (2026-12-01, docs/METHODOLOGY_V6.md, gates G14–G25, strictModulesV6.json) on the pattern of
+// b2/module10.js (design v2 kept, no stations): instructions ≤ 25 words (purpose line is the teacher's); 081 station 1 =
+// the spoken cold task, 082–084 station 1 = „Parandatud versioon” (08X_d_revise; the warm-up statements 08X_d_start are
+// hidden and said by the teacher); words + 3 review words (081 tingimus/veenma/kogukond, 082 ettepanek/allkiri/kinnitama,
+// 083 volikogu/allikas/kasv, 084 toimetaja/kommentaar/avaldama); Harjuta = rule box (bold = the forms the one form task
+// produces, one Russian line) + ONE form task in a text (081_p_bridges, 082_p_letterforms, 083_p_forms, 084_p_case) +
+// the pronunciation corner (08X_p_voice) + the 10-min draft (08X_p_draft); 081_p_join, 081_p_register, 082_d_table,
+// 082_p_soft, 083_p_nom, 083_p_para, 084_p_fix, 084_p_reg → Harjuta engine. Kasuta = main task with „Abikaart” and
+// „Lisaväljakutse” (081 debate, 082 phone with hidden info, 083 presentation, 084 roleplay editor ↔ author 084_t_edit —
+// the third „Väitlus” 084_t_debate hidden), the 30-s exit 08X_t_exit, self-check 0–1–2 + own sentence, the home text
+// (finish the draft, „Harjuta → moodul 17”), the rubric; planning blocks hidden. G25: 081_t_letter mediaLog (ERR Arvamus),
+// 083_t_letter peerReply. No story cast on any sheet (082 call and letter: the learner's own café, the official unnamed).
+// Control 085: W + S, 24 points (W 12 + S 12 with descriptors 085_t_srubric), writing = the ~180-word opinion piece
+// 085_t_essay (085_t_w1 hidden), speaking = the true parallel of 081_d_cold (085_t_cold, statement, same conditions;
+// 085_d_mono hidden), warm-up 085_d_checkb with new sentences (085_d_check copied 084_p_fix), no word list on the sheet.
+// Audit 2026-11-29 fixes: 081 inference labels 4/5/7, one rule for the position sentence, „peab ellu jääma”; 082 „kõrget
+// hinda”, „arvel viga”, „saavad vastuse aeglaselt”, „Teie” note; 083 „Proovitud on mitut lahendust”, Q6, 083_p_nom on the
+// lesson topic, 083_p_para key „… lahkuvad inimesed”; 084_d_show statements paraphrased (truth and order kept, mp3
+// unchanged); 084_p_reg comma row; the short writing descriptors 3 vs 2 told apart.
 import { B, hide, tag, teach, withShapes } from '../blocks.js';
+import { exitCheck, homeTask } from '../stationBlocks.js';
 
 export const MODULE = { id: 'b1b2-module-17', course: 'b2', title: 'B2 kirjutamine', level: 'B2', design: 'v2', template: 'v4' };
 
@@ -37,7 +57,14 @@ const B2_WRITING = [
 // a home letter is written at home: fewer lines on the sheet, so the sheet ends on a full page
 const homeLines = (b, lines) => ({ ...b, data: { ...b.data, lines } });
 // short: the control sheet's one-line descriptors (the same four criteria as in lessons 081–084)
-const B2_WRITING_SHORT = ['3 kõik punktid, sobiv toon · 2 üks nõrk koht · 1 kaks puudu · 0 ei vasta', '3 lõigud ja mitmekesised sidendid · 2 sidendid korduvad · 1 loetelu · 0 segane', '3 täpne ja mitmekesine · 2 mõni kordus · 1 piiratud · 0 ei kanna sisu', '3 vead ei sega · 2 vead ei takista · 1 takistavad kohati · 0 takistavad pidevalt'];
+const B2_WRITING_SHORT = ['3 kõik punktid, sobiv toon · 2 üks nõrk koht · 1 kaks puudu · 0 ei vasta', '3 lõigud ja mitmekesised sidendid · 2 sidendid korduvad · 1 loetelu · 0 segane', '3 täpne ja mitmekesine · 2 mõni kordus · 1 piiratud · 0 ei kanna sisu', '3 üksikud vead, liitlaused enamasti õiged · 2 vigu on, kuid mõte on selge · 1 vead takistavad kohati · 0 takistavad pidevalt'];
+// the speaking rubric of the control (v6 G20: descriptors, 4 × 0–3 = 12; the same frame as b2/module10.js)
+const SPEAKING_17 = [
+  ['Sõnavõtt ja ülesehitus', '3 seisukoht esimeses lauses, põhjus näitega, vastuargument ja järeldus, umbes 1 minut · 2 üks osa puudub või on nõrk · 1 ainult seisukoht ja põhjus · 0 ei vasta ülesandele'],
+  ['Arutelu ja suhtlus', '3 vastab küsimustele põhjendatult ja vastuargumendile viisakalt näitega · 2 vastab, kuid vastuargumendile ainult üldiselt · 1 lühikesed vastused, ei reageeri · 0 ei osale'],
+  ['Sõnavara ja sidusus', '3 täpne ja mitmekesine, eri sillad (seetõttu, teisest küljest, kuigi) · 2 piisav, sillad korduvad · 1 piiratud, mõtted loeteluna · 0 ei kanna sisu'],
+  ['Grammatika, ladusus ja hääldus', '3 üksikud vead (sõnajärg silla järel, rektsioon, tingiv kõneviis), kõne on ladus · 2 vigu ja pause on, kuid mõte on selge · 1 vead ja pausid takistavad kohati · 0 takistavad pidevalt'],
+];
 const writingRubric = (id, title, shortOrSample, maybeSample) => {
   const short = shortOrSample === true;
   const sample = short ? maybeSample : shortOrSample;
@@ -45,22 +72,68 @@ const writingRubric = (id, title, shortOrSample, maybeSample) => {
   return teach({ ...b, goal: 'g_use', data: { ...b.data, instruction: 'Analüütiline hindamisjuhend (Harno B2): neli kriteeriumi, igaüks 0–3 punkti, kokku 12. Sama juhendiga kontrollid oma teksti enne saatmist.', criteria: B2_WRITING.map(([name, hint], i) => ({ name, max: 3, hint: short ? B2_WRITING_SHORT[i] : hint })) } }, sample);
 };
 
+// ---- v6 helpers (docs/METHODOLOGY_V6.md, gates G14–G25; the same mechanisms as b2/module10.js … module16.js) --------
+// the purpose line is the teacher's (data.purpose), not part of the printed instruction (v6 G22: B2 instruction ≤ 25 words)
+const purpose = (b, text) => ({ ...b, data: { ...b.data, purpose: String(text || '').trim() } });
+// G18: the vocab block brings back three old words; they are named on the sheet and used in the lesson
+const withReview = (b, review) => ({ ...b, data: { ...b.data, title: `${b.data.title} Kordamiseks: ${review.join(', ')}.`, review } });
+// G17 / G24: the main task of Kasuta — its type, the „Abikaart” (2–3 sentence starters) and the „Lisaväljakutse” line
+const mainTask = (b, taskType, support, stretch, tags = {}) => tag({ ...b, data: { ...b.data, taskType, support, stretch } }, { main: true, level: 4, ...tags });
+// G16: the 5-min „Parandatud versioon” that opens lessons 082–084 (replaces the warm-up statement, not an extra block)
+const revision = (id, of, instruction, hook = '') => {
+  const b = B.writing(id, 'Parandatud versioon.', instruction, [3, 4]);
+  return teach(tag({ ...b, data: { ...b.data, revisionOf: of } }, { task: 'W10' }),
+    `„Parandatud versioon” (5 minutit, v6): õppija kirjutab ümber kolm lauset, mille sa eelmise tunni mustandis või kodutekstis märkisid (ainult märgi, ära paranda ise), ja ütleb ühe reaga, mis muutus. Kontrolli kohe: kas viga on parandatud? Korduv viga läheb õppija „Minu vead” nimekirja Harjutas. Kui õppija kodutööd ei teinud, parandab ta tunni mustandi kolm lauset. Seejärel ütle tunni väide ja õppija vastab sellele kohe ühe minutiga, ilma fraasideta. ${hook}`);
+};
+// G16: the in-class draft of the home text's first paragraph (≈ 10 min, feedback on one rubric criterion)
+const draft = (id, title, instruction, criterion, range = [6, 18]) => teach(tag(B.writing(id, `Mustand tunnis: ${title} (10 minutit).`, instruction, range, [], 0), { task: 'W11', level: 3 }),
+  `Mustand tunnis, 10 minutit (v6): see on kodutöö esimene lõik. Tagasiside ainult ühele kriteeriumile — ${criterion}. Märgi kolm lauset (ära paranda): järgmise tunni alguses kirjutab õppija need ümber („Parandatud versioon”). Kui aega jääb vähe, piisab kolmest lausest.`);
+// a talk with the teacher as the partner, done in the lesson (engine/inLesson.js), not a home recording
+const inLesson = (block) => ({ ...block, inLesson: true });
+// G14: the exit — 30–60 s of speech performing the lesson's can-do (the main task's skill), done in class
+const exitTalk = (id, instruction, questions, note, task = 'S11') => teach(purpose(tag(exitCheck(inLesson(B.speaking(id, 'Väljumine: 30 sekundit.', instruction, questions, [30, 60]))), { task, fluency: true }), 'Näitad 30 sekundiga õpetajale, mida sa tunnis õppisid.'),
+  `Väljumiskontroll (v6 G14), 3 minutit: üks sooritus tunni oskusest, mitte vormiküsimused. Kuula, ära sega vahele. ${note} Lõpus üks tugevus ja üks parandus.`);
+// G24: the self-check — three success criteria rated 0–1–2 and one own sentence as evidence
+const selfCheck = (id, criteria, stamp, titleMore) => {
+  const b = B.selfcheck(id, criteria, stamp, titleMore);
+  return { ...b, data: { ...b.data, instruction: 'Hinda iga rida: 0 — veel mitte, 1 — osaliselt, 2 — jah. Kirjuta alla üks oma lause, mis seda tõendab.', criteria, evidence: true, keepPlace: true } };
+};
+// the pronunciation corner („Hääldusnurk”, ≈ 5 min, one focus)
+const voiceCorner = (id, title, instruction, lines, focus, note) => {
+  const b = B.speaking(id, `Hääldusnurk: ${title}`, instruction, lines, [60, 90], '', 'g_notice');
+  return teach(purpose(tag({ ...b, data: { ...b.data, pronunciation: focus } }, { task: 'G01' }), 'Sinu eesti keel kõlab selgemalt ja kuulaja saab sinust kohe aru.'), note);
+};
+// G25: the module's peer exchange (a classmate reads the product and answers) and media log („Minu eesti keele võrgustik”)
+const peerReply = (b) => ({ ...b, data: { ...b.data, peerReply: 'Kursusekaaslane loeb teksti ja vastab: kaks tähte (mis oli hea), üks soov ja üks vastuargument.', realAddressee: 'kursusekaaslane' } });
+const mediaLog = (b) => ({ ...b, data: { ...b.data, mediaLog: true } });
+// av-know: a learning recording names its source (the transcript and its mp3 stay unchanged)
+const withSource = (b, source) => ({ ...b, data: { ...b.data, source } });
+// two blocks side by side on one row (the sheet's page balance)
+const half = (b) => ({ ...b, width: 'half', span: 6 });
+// the home text with the 1-min voice message (v5 §3) and the Harjuta link (v6 G18)
+const HOME_REC = 'Salvesta 1-minutiline häälsõnum.';
+const HARJUTA = 'Harjuta → moodul 17.';
+const CUT_V6_HOOK = 'v6 G16: station 1 of lessons 082–084 is the 5-min „Parandatud versioon” of the previous draft; the warm-up statement is said by the teacher after it (teacher note of the revision block)';
+const CUT_V6_FORM = 'v5 B2 budget (Harjuta ≤ 4) + v6: one form task in a coherent text, the pronunciation corner and the 10-min draft; the second form task goes to the Harjuta practice engine';
+const CUT_V6_REGISTER = 'v6: Harjuta holds one form task, the pronunciation corner and the 10-min draft in class (G16); the register / paraphrase task goes to the Harjuta practice engine';
+const CUT_V6_PLAN = 'v6 G24: the planning block became the main task\'s „Abikaart” (data.support) and „Lisaväljakutse” (data.stretch)';
+
 export const LESSONS = withShapes({
   'b1b2-081': {
     title: 'Arvamusteksti struktuur',
-    canDo: 'Ma kirjutan umbes 180-sõnalise arvamusloo, kus on selge seisukoht, kaks argumenti näitega, vastuargument koos vastusega ja järeldus, ning kaitsen oma seisukohta väitlusel.',
+    canDo: 'Ma arutlen väitlusel ja kaitsen oma seisukohta argumendi ja näitega ning kirjutan selle põhjal umbes 180-sõnalise arvamusloo: seisukoht, kaks argumenti, vastuargument koos vastusega ja järeldus.',
     discover: [
-      teach(B.speaking('081_d_cold', 'Külm algus: üks minut ilma abita.', 'Väide: „Riigiasutustel ei ole enam põhjust asuda Tallinnas.” Mõtle 2 minutit (märkmeid võib teha) ja räägi 1 minut: kas oled nõus? Valmis fraase ei ole. Õpetaja paneb sinu kõne kirja; mooduli lõpus teed sarnase ülesande uue teemaga ja võrdlete.', [
+      teach(purpose(B.speaking('081_d_cold', 'Külm algus: üks minut ilma abita.', 'Väide: „Riigiasutustel ei ole enam põhjust asuda Tallinnas.” Mõtle 2 minutit, siis räägi 1 minut: kas oled nõus? Fraase ei ole.', [
         'Kas oled väitega nõus, osaliselt nõus või ei ole nõus?',
         'Mis on sinu peamine põhjus? Too üks näide.',
         'Mida ütleks keegi, kes arvab teisiti, ja mida sina talle vastaksid?',
-      ], [60, 90]),
-      'Mooduli külm ülesanne (algtase), 5 minutit. Ära aita, ära anna fraase ega paranda. Märgi üles: kas seisukoht on esimeses lauses, mitu põhjust, kas on näide, kas vastuargument tuleb, mitu silda (seetõttu, samas …) ja 2–3 korduvat viga. Hoia märkmed alles: tunnis b1b2-085 teeb õppija paralleelse ülesande (085_d_mono) ja te võrdlete. Üks-ühele: sina oled kuulaja; pärast kõnet küsi ainult „Miks?”.'),
-      tag(B.vocab('081_d_vocab', 'Tunni sõnad.', ['lõik — абзац', 'teemalause — тематическое предложение', 'seisukoht — позиция', 'põhjendama — обосновывать', 'vastuväide — возражение', 'järeldus — вывод', 'viitama — ссылаться', 'sidusus — связность', 'sidend — связка', 'argument — аргумент'], '2', 'full'), { topic: ['teemalause', 'sidend'] }),
-      B.diagram('081_d_scheme', 'flow', { title: 'Skeem: arvamusloo tee.', instruction: 'Vaata skeemi enne lugemist. Lugedes leia tekstist iga sammu lause.', nodes: 'Sissejuhatus: teema ja taust (1–2 lauset)\nSeisukoht: Minu arvates … (1. lõigu lõpus)\nArgument + näide: Esimene põhjus on … Näiteks …\nArgument + näide: Lisaks sellele … Pealegi …\nVastuargument + vastus: Teisest küljest … Sellest hoolimata …\nJäreldus (uus mõte, mitte kordus): Kokkuvõttes … Seetõttu tuleks …' }, 'full', 'g_notice'),
-      teach(tag(B.reading('081_d_model', 'Loe arvamuslugu.', 'Loe arvamuslugu (umbes 10 minutit). Märgi iga lõigu kõrvale selle ülesanne: seisukoht, argument, vastuargument või järeldus. Seejärel vasta küsimustele. Küsimustele 4–6 ei ole vastust tekstis sõna-sõnalt: järelda.', 'Kas riigiasutused peaksid kolima pealinnast välja?', [
+      ], [60, 90]), 'Mooduli lõpus teed sarnase ülesande ja näed, kui palju sa arenesid.'),
+      'Mooduli külm ülesanne (algtase), 5 minutit. Ära aita, ära anna fraase ega paranda. Märgi üles: kas seisukoht on esimeses lauses, mitu põhjust, kas on näide, kas vastuargument tuleb, mitu silda (seetõttu, samas …) ja 2–3 korduvat viga. Hoia märkmed alles: kontrollis b1b2-085 teeb õppija paralleelse ülesande samadel tingimustel (085_t_cold, uus väide) ja te võrdlete. Üks-ühele: sina oled kuulaja; pärast kõnet küsi ainult „Miks?”.'),
+      withReview(tag(B.vocab('081_d_vocab', 'Tunni sõnad.', ['lõik — абзац', 'teemalause — тематическое предложение', 'seisukoht — позиция', 'põhjendama — обосновывать', 'vastuväide — возражение', 'järeldus — вывод', 'viitama — ссылаться', 'sidusus — связность', 'sidend — связка', 'kaaluma — взвешивать, обдумывать'], '2', 'full'), { topic: ['teemalause', 'sidend'] }), ['tingimus', 'veenma', 'kogukond']),
+      B.diagram('081_d_scheme', 'flow', { title: 'Skeem: arvamusloo tee.', instruction: 'Vaata skeemi enne lugemist. Lugedes leia tekstist iga sammu lause.', nodes: 'Sissejuhatus: teema ja taust (1–2 lauset)\nSeisukoht: Minu arvates … (1. lõigu lõpus)\nArgument + näide: Esimene põhjus on … Näiteks …\nArgument + näide: Lisaks sellele … Pealegi …\nVastuargument + vastus: Teisest küljest … Sellest hoolimata …\nJäreldus (uus mõte, mitte kordus): Kokkuvõttes … Seetõttu tuleks …' }, 'full', 'g_read'),
+      teach(tag(B.reading('081_d_model', 'Loe arvamuslugu.', 'Loe arvamuslugu (umbes 10 minutit). Märgi iga lõigu kõrvale selle ülesanne. Seejärel vasta küsimustele; 4, 5 ja 7 vajavad järeldamist.', 'Kas riigiasutused peaksid kolima pealinnast välja?', [
         'Eestis on aastaid vaieldud, kas riigiasutused peavad asuma Tallinnas. Peaaegu pool Eesti elanikest elab praegu Harjumaal ja sinna on koondunud ka suur osa hästi tasustatud töökohti. Mõne aasta eest otsustas valitsus viia osa riigitöökohti pealinnast välja. Kriitikute arvates raiskab selline kolimine raha ja kogenud inimesi. Minu arvates peaksid riigiasutused siiski kolima maakondadesse, kui nende töö ei nõua igapäevast kohalolekut pealinnas. Samas vajab kolimine head plaani ja aega. Küsimus puudutab nii neid, kes elavad pealinnas, kui ka neid, kes elavad väikestes kohtades.',
-        'Esimene ja kõige olulisem põhjus on töökohad. Väikeses linnas tähendavad mõnikümmend hästi tasustatud kohta palju: neist saavad kasu ka kohalik kool, pood ja lasteaed. Kohalikud ettevõtted saavad uusi kliente. Näiteks kui mõni amet viiakse Viljandisse või Pärnusse, saavad sealsed spetsialistid tööd oma kodulinnas. Kui pere saab jääda oma kodukohta, ei pea ta kolima pealinna üürikorterisse ja kohalikus koolis on üks pere rohkem. Ka noor, kes läks õppima Tartusse, saab pärast ülikooli kaaluda kojunaasmist, sest kodukohas leidub tööd tema erialal. Iga selline otsus muudab väikese koha elu märgatavalt.',
+        'Esimene ja kõige olulisem põhjus on töökohad. Väikeses linnas tähendavad mõnikümmend hästi tasustatud kohta palju: neist saavad kasu kohalik kool, pood, lasteaed ja kogu kogukond. Kohalikud ettevõtted saavad uusi kliente. Näiteks kui mõni amet viiakse Viljandisse või Pärnusse, saavad sealsed spetsialistid tööd oma kodulinnas. Kui pere saab jääda oma kodukohta, ei pea ta kolima pealinna üürikorterisse ja kohalikus koolis on üks pere rohkem. Ka noor, kes läks õppima Tartusse, saab pärast ülikooli kaaluda kojunaasmist, sest kodukohas leidub tööd tema erialal. Iga selline otsus muudab väikese koha elu märgatavalt.',
         'Lisaks töökohtadele võidab ka riik ise. Pealinnas konkureerivad riigiasutused töötajate pärast pankade ja IT-firmadega, kes suudavad maksta rohkem. Maakonnas on töö riigiasutuses aga hinnatud ja inimesed jäävad samale kohale kauemaks. Pealegi on enamik riigi teenuseid juba internetis ning koosolekuid saab pidada ka ekraani vahendusel. Seega ei ole asutuse aadress enam nii tähtis kui varem. Kui ametnik elab samas piirkonnas, kus tema otsused mõjuvad, tunneb ta ka kohalikke muresid paremini. Kodaniku jaoks on oluline, et teenus toimiks, mitte see, millises linnas ametnik istub. Kui inimene vajab abi, ei küsi ta ju, kas vastus tuleb Tallinnast, Viljandist või Pärnust, vaid seda, kas vastus on kiire ja arusaadav.',
         'Teisest küljest ei saa eitada, et kolimisel on oma hind. Paljud kogenud ametnikud ei taha perega Tallinnast lahkuda ja otsivad uue töö, nii et asutus kaotab aastatega kogutud teadmisi. Uue maja sisustamine ja inimeste väljaõpe maksavad samuti. Pealegi võtab kolimine aega ja vahepeal kannatab töö. Need vastuväited on põhjendatud. Sellest hoolimata ei pea ideest loobuma. Uue töökoha võib luua maakonnas siis, kui keegi pealinnas pensionile jääb või lahkub või kui asutus kasvab. Nii ei sunnita kedagi kolima ja asutus muutub järk-järgult.',
         'Kokkuvõttes leian, et riigi töökohad maakondades toovad kasu nii piirkondadele kui ka riigile. Samas ei tohiks kolimine olla kampaania, mille eesmärk on lihtsalt arv täis saada. Seetõttu tuleks iga asutuse puhul eraldi küsida, kas tema töö sobib maakonda, ja anda töötajatele aega. Lõpuks ei otsusta piirkonna tulevikku üks amet, vaid see, kas inimestel on seal hea elada. Riik saab selleks tingimusi luua, kuid ei saa inimeste eest otsustada. Kui aga tingimused on head, otsustavad paljud ise jääda, ja just see on parim tõend, et plaan töötab.',
@@ -74,7 +147,7 @@ export const LESSONS = withShapes({
         ['Mis ülesanne on teksti neljandal lõigul ja millise sillaga see algab?', 'vastuargument ja autori vastus sellele; „Teisest küljest”'],
         ['Mida tähendab autori lause, et kolimine ei tohiks olla kampaania? Kellele see hoiatus on mõeldud?', 'kolida ei tohi lihtsalt arvu pärast, iga asutust tuleb eraldi kaaluda; hoiatus on mõeldud valitsusele ja otsustajatele|poliitikutele'],
       ]), { task: 'R09', voice: 'opinion' }),
-      'Lugemine, 20 minutit. Enne lugemist küsi pealkirja järgi: mida autor ilmselt arvab? Pärast: õpilane näitab tekstis seisukoha, kaks argumenti, vastuargumendi ja järelduse. Küsimused 4–6 on järeldusküsimused (autori hoiak, vihje): nõua põhjendust tekstist („kus seda on näha?”). Arvamuslugu on kohandatud õppetekst (B2 sõnavara ja lauseehitus), mitte faktiallikas.'),
+      'Lugemine, 20 minutit. Enne lugemist küsi pealkirja järgi: mida autor ilmselt arvab? Pärast: õpilane näitab tekstis seisukoha, kaks argumenti, vastuargumendi ja järelduse. Küsimused 4, 5 ja 7 on järeldusküsimused (autori hoiak, vihje, adressaat): nõua põhjendust tekstist („kus seda on näha?”); küsimus 6 on ülesehituse küsimus. Seisukoht on arvamusloos esimese lõigu lõpus (sissejuhatus viib selleni), kõnes ja väitlusel esimeses lauses. Arvamuslugu on kohandatud õppetekst (B2 sõnavara ja lauseehitus), mitte faktiallikas.'),
       hide(B.review('081_d_review', [['Vahehindamine 4: millises osas said kõige rohkem punkte ja mida kordad enne märtsi eksamit?', 'b1b2-080'], ['Moodul 15: millest koosneb tugev argument? Nimeta vähemalt kolm osa.', 'b1b2-073'], 'Lõpeta lause kahel viisil — „Kuigi aega oli vähe, …” ja „Aega oli vähe, seetõttu …”. Kus on mõlemas lauses tegusõna?']), '„Mäletad?” → Harjuta (v5 §4)'),
       // the module's topic opener (docs/COURSE_DESIGN_COMMUNICATIVE.md §13.2, topic map B2 row 17: kohad + ümbruskond,
       // ühiskond): cast-free, story-led, ≤ 8 numbers; it replaces the goal text 081_d_goal, whose storyline moved into the
@@ -113,24 +186,25 @@ export const LESSONS = withShapes({
       hide(B.writing('081_d_write', 'Kaks lõiku, üks sild.', 'Kirjuta 10–12 lauset kahe lõiguna teemal „Kas noorel perel tasub kolida linnast maale?”. Esimene lõik toob argumendi, teine vastuväite. Alusta teist lõiku sillaga ja viita esimesele lõigule.', [10, 12], ['lisaks sellele', 'teisest küljest', 'seetõttu', 'näiteks', 'kokkuvõttes'], 3), 'extra writing task (v5: one writing task per lesson, at home)'),
     ],
     practice: [
-      B.notice('081_d_notice', 'Märka: sillad lõikude vahel.', [
-        '**Teemalause** lõigu alguses ütleb, millest lõik räägib: **Esimene ja kõige olulisem põhjus on töökohad.**',
-        '**Sild tagasi** kordab eelmise lõigu mõtet ühe sõnaga: **Lisaks töökohtadele** võidab ka riik ise. · **Need vastuväited** on põhjendatud.',
-        '**Lisamine**: lisaks sellele, pealegi · **Vastandamine**: teisest küljest, samas, sellest hoolimata · **Tagajärg**: seetõttu, mistõttu · **Kokkuvõte**: kokkuvõttes, seega',
-        '**Sõnajärg**: kui lause algab sillaga, tuleb tegusõna kohe järel — Seetõttu **tuleks** iga asutuse puhul… · Pealegi **on** enamik teenuseid…',
-        '**Kõrvallause** sillaga: **Kuigi** kolimine maksab, **toob** see piirkonnale töökohti. — pealause algab tegusõnaga, „aga” ei lisata.',
-      ], 'full'),
-      B.transformation('081_p_join', 'Kaks lauset, üks sild.', 'Ühenda kaks lauset märksõnas antud sillaga. Pärast lause alguses olevat silda tuleb tegusõna kohe järel.', [
+      teach(B.notice('081_d_notice', 'Märka: sillad lõikude vahel.', [
+        'Arvamusloost: teemalause ütleb lõigu alguses, millest lõik räägib (Esimene ja kõige olulisem põhjus on töökohad.) · sild tagasi kordab eelmise lõigu mõtet (Lisaks töökohtadele … · Need vastuväited …).',
+        'Lisamine: **lisaks sellele**, **pealegi** · vastandamine: **teisest küljest**, **samas**, **sellest hoolimata** · näide: **näiteks**',
+        'Tagajärg: **seetõttu** (lause alguses), …, **mistõttu** (koma ees) · järeldus: **seega** · kokkuvõte: **kokkuvõttes**',
+        'Sõnajärg: kui lause algab sillaga, tuleb tegusõna kohe järel — Seetõttu tuleks … · Pealegi on … (mitte: Seetõttu linn peaks …).',
+        'Kõrvallause: **Kuigi** kolimine maksab, toob see töökohti. — pealause algab tegusõnaga, „aga” ei lisata.',
+        'Vene keeles: «кроме того» = lisaks sellele · «с другой стороны» = teisest küljest · «поэтому» = seetõttu (глагол сразу после) · «хотя» = kuigi.',
+      ], 'full'), 'Reegel 5 minutit. Lase õpilasel leida arvamusloost kolm silda ja öelda, mida iga sild lugejale näitab. Rõhutatud sillad toodab õpilane tekstis „Sillad tekstis”; ühendamise ja registri read on Harjutas.'),
+      hide(B.transformation('081_p_join', 'Kaks lauset, üks sild.', 'Ühenda kaks lauset märksõnas antud sillaga. Pärast lause alguses olevat silda tuleb tegusõna kohe järel.', [
         ['Kaugtöö säästab töötaja aega. Kodus saab ka rahulikumalt keskenduda.', 'lisaks sellele', 'Kaugtöö säästab töötaja aega. Lisaks sellele saab kodus rahulikumalt keskenduda.'],
         ['Uued töötajad vajavad kolleegide tuge. Nad peaksid alguses kontoris olema.', 'seetõttu', 'Uued töötajad vajavad kolleegide tuge. Seetõttu peaksid nad alguses kontoris olema.'],
         ['Esimene aasta on kohvikule raske. Paljud kohvikud saavad siiski hakkama.', 'kuigi', 'Kuigi esimene aasta on kohvikule raske, saavad paljud kohvikud hakkama.'],
         ['Toetus aitaks alustavaid ettevõtjaid. See oleks vanade kohvikute suhtes ebaõiglane.', 'teisest küljest', 'Toetus aitaks alustavaid ettevõtjaid. Teisest küljest oleks see vanade kohvikute suhtes ebaõiglane.'],
         ['Tänaval ei ole õhtuti ühtegi kohvikut. Tänav muutub õhtuti tühjaks.', 'mistõttu', 'Tänaval ei ole õhtuti ühtegi kohvikut, mistõttu muutub see tühjaks.|Tänaval ei ole õhtuti ühtegi kohvikut, mistõttu see muutub tühjaks.'],
-        ['Linn ei peaks valima, milline äri väärib elamist. Väike toetus võib siiski kasulik olla.', 'sellest hoolimata', 'Linn ei peaks valima, milline äri väärib elamist. Sellest hoolimata võib väike toetus kasulik olla.'],
+        ['Linn ei peaks valima, milline äri peab ellu jääma. Väike toetus võib siiski kasulik olla.', 'sellest hoolimata', 'Linn ei peaks valima, milline äri peab ellu jääma. Sellest hoolimata võib väike toetus kasulik olla.'],
         ['Toetust võiksid saada kogukonnale kasulikud kohvikud. Üks neist on noortele suvetööd pakkuv kohvik.', 'näiteks', 'Toetust võiksid saada kogukonnale kasulikud kohvikud, näiteks noortele suvetööd pakkuv kohvik.'],
         ['Toetusel on nii plusse kui ka miinuseid. Linn peaks tingimused hoolikalt läbi mõtlema.', 'kokkuvõttes', 'Toetusel on nii plusse kui ka miinuseid. Kokkuvõttes peaks linn tingimused hoolikalt läbi mõtlema.'],
-      ]),
-      tag(B.table('081_p_register', 'Kõnekeelest arvamuslukku.', 'Paremas veerus on sama mõte poolametlikus registris, nagu sobib ajalehe arvamusloosse. Kirjuta lünka puuduv sõna või väljend.', 'Kõnekeelne lause, Arvamusloos', [
+      ]), CUT_V6_FORM),
+      hide(tag(B.table('081_p_register', 'Kõnekeelest arvamuslukku.', 'Paremas veerus on sama mõte poolametlikus registris, nagu sobib ajalehe arvamusloosse. Kirjuta lünka puuduv sõna või väljend.', 'Kõnekeelne lause, Arvamusloos', [
         'See idee on täiesti jama. | Minu arvates ei ole see idee [läbimõeldud/läbi mõeldud].',
         'Ametnikud ei viitsi maale kolida. | Paljud ametnikud ei [soovi/taha] maale kolida.',
         'Kõik teavad, et Tallinnas on elu kallis. | Tallinnas on elu [sageli/üldiselt/tavaliselt] kallim kui mujal.',
@@ -139,8 +213,8 @@ export const LESSONS = withShapes({
         'Maal pole midagi teha. | Paljudes külades [napib/on vähe] töökohti ja teenuseid.',
         'Ma arvan, et see on super hea. | Pean seda plaani väga [kasulikuks/heaks].',
         'Need kriitikud ei saa asjast üldse aru. | [Kuigi/Ehkki] kriitikute mured on mõistetavad, näen ma asja teisiti.',
-      ], 'g_notice'), { task: 'W12' }),
-      B.formtext('081_p_bridges', 'Sillad tekstis.', 'Loe arvamuslugu ja kirjuta igasse lünka sild, mis sobib mõttekäiguga. Sulgudes on silla ülesanne, panka ei ole. Pane tähele, et silla järel tuleb tegusõna.', 'Kas noorel perel tasub kolida linnast maale?', [
+      ], 'g_notice'), { task: 'W12' }), CUT_V6_REGISTER),
+      purpose(B.formtext('081_p_bridges', 'Sillad tekstis.', 'Kirjuta igasse lünka sobiv sild; sulgudes on silla ülesanne. Panka ei ole. Kui lause algab sillaga, tuleb tegusõna kohe järel.', 'Kas noorel perel tasub kolida linnast maale?', [
         'Paljud noored pered unistavad oma majast ja aiast. [Seetõttu|Seepärast|Sellepärast] (tagajärg) kolib igal aastal mõni pere linnast välja. Maal on rohkem ruumi ja vaikust. [Lisaks sellele|Pealegi|Peale selle] (lisamine) on kodu seal sageli odavam kui linnas.',
         '',
         '[Teisest küljest|Samas|Seevastu] (vastandamine) ei ole maaelu alati lihtne. Kool ja pood võivad olla kaugel, [mistõttu|nii et] (tagajärg) on peaaegu igal perel vaja autot. [Näiteks] (näide) peab mõni ema iga päev sõitma lapsega kooli ja tagasi kokku sada kilomeetrit.',
@@ -148,7 +222,15 @@ export const LESSONS = withShapes({
         '[Kuigi|Ehkki] (vastandamine, kõrvallause) kaugtöö on muutunud tavaliseks, ei saa kõik oma tööd kodus teha. [Sellest hoolimata|Siiski|Ometi] (vastandamine) leiavad paljud, et vaikne elu on seda väärt. [Seega|Järelikult] (järeldus) sõltub otsus eelkõige sellest, milline töö pere liikmetel on.',
         '',
         '[Kokkuvõttes|Kokkuvõtteks|Lõpuks] (kokkuvõte) leian, et maale tasub kolida siis, kui pere on enne läbi mõelnud, kuidas igapäevased sõidud korraldada.',
-      ]),
+      ]), 'Samade sildadega seod kodus oma arvamusloo lõigud.'),
+      voiceCorner('081_p_voice', 'paus ja rõhk silla järel.', 'Kuula õpetajat ja loe järele. Silla järel on lühike paus; rõhk on järgmisel tähtsal sõnal.', [
+        'Seetõttu | peaksid riigiasutused kolima maakondadesse.',
+        'Teisest küljest | ei saa eitada, et kolimisel on oma hind.',
+        'Lisaks sellele | võidab ka riik ise.',
+        'Kuigi kolimine maksab, | toob see piirkonnale töökohti.',
+        'Kokkuvõttes | leian, et plaan on mõistlik.',
+      ], 'intonatsioon', 'Hääldusnurk (v6), 5 minutit, üks fookus — intonatsioon. Sild on lause „värav”: selle järel lühike paus, siis kohe tegusõna (peaksid, ei saa, võidab, toob, leian). Loe iga rida kaks korda: kõigepealt ilma pausita, siis pausiga; õppija kordab pausiga varianti. Kuigi-lauses tuleb paus koma kohal. Samu lauseid kasutab õppija väitlusel.'),
+      purpose(draft('081_p_draft', 'arvamusloo algus', 'Kirjuta arvamusloo esimene lõik: teema, taust ja lõigu lõpus sinu seisukoht. Vähemalt 5 lauset.', 'ülesehitus (sissejuhatus viib seisukohani, seisukoht on esimese lõigu lõpus, vähemalt üks sild ja tegusõna kohe silla järel)', [6, 20]), 'Arvamusloo algus on valmis ja õpetaja märgib kolm lauset.'),
       hide(tag(B.listening('081_p_lecture', 'Loeng: kuidas hinnatakse arvamusteksti?', 'Maret räägib B2 eksami teisest kirjutamisülesandest. Kuula loengut kaks korda. Kirjuta lünka üks kuni kolm sõna.', [
         'Maret: Tere õhtust! Täna vaatame, kuidas hindaja loeb teie arvamusteksti. Eksamil on see teine kirjutamisülesanne ja selle pikkus on umbes 180 sõna.',
         'Maret: Kõigepealt kontrollib hindaja ülesande täitmist. Kui ülesanne palub seisukohta, kahte argumenti ja vastuargumenti, siis peavad kõik need tekstis olemas olema. Puuduv osa maksab rohkem kui mitu väikest keeleviga.',
@@ -192,15 +274,18 @@ export const LESSONS = withShapes({
       hide(tag(B.writing('081_p_write', 'Lugeja kommentaar.', 'Kirjuta Linnaelu artikli alla 10–12-lauseline kommentaar: kas linn peaks toetama väikeseid kohvikuid? Igal lõigul on teemalause ja lõike seovad sillad.', [10, 12], ['minu arvates', 'lisaks sellele', 'teisest küljest', 'seetõttu', 'kokkuvõttes'], 3), { task: 'W08' }), 'extra writing task (v5: one writing task per lesson, at home)'),
     ],
     transfer: [
-      B.planning('081_t_plan', 'Argumendi plaan (5 minutit).', 'Vali pool ja kirjuta märksõnadega; kasuta ka arvamusloo argumente. Edukriteeriumid: 1) seisukoht on esimeses lauses; 2) igal argumendil on näide; 3) vastad vastuargumendile, mitte ei jäta seda tähelepanuta.', ['Minu seisukoht:', 'Kaks argumenti ja nende näited:', 'Vastaspoole tugevaim argument ja minu vastus:', 'Järeldus (uus mõte, mitte kordus):'], 1),
-      teach(tag(B.rolecards('081_t_debate', 'Väitlus argumendikaartidega (kuni 4 minutit).', 'Teema: kas riik peaks viima Tallinnast välja veel riigiasutusi? A on poolt, B on vastu; vali ise, kumba poolt kaitsed. Kõigepealt ütleb kumbki 30 sekundiga oma seisukoha, siis vaielge kaartide ja oma näidetega ning jõudke ühisele soovitusele valitsusele.',
+      hide(B.planning('081_t_plan', 'Argumendi plaan (5 minutit).', 'Vali pool ja kirjuta märksõnadega; kasuta ka arvamusloo argumente. Edukriteeriumid: 1) seisukoht on esimeses lauses; 2) igal argumendil on näide; 3) vastad vastuargumendile, mitte ei jäta seda tähelepanuta.', ['Minu seisukoht:', 'Kaks argumenti ja nende näited:', 'Vastaspoole tugevaim argument ja minu vastus:', 'Järeldus (uus mõte, mitte kordus):'], 1), CUT_V6_PLAN),
+      teach(mainTask(purpose(B.rolecards('081_t_debate', 'Väitlus argumendikaartidega (kuni 4 minutit).', 'Teema: kas riik peaks viima Tallinnast välja veel asutusi? Vali pool. Kumbki ütleb 30 sekundiga seisukoha, siis vaielge ja jõudke ühise soovituseni.',
         'Kaart A (poolt): märksõnad, ehita neist ise argument ja too näide. 1) pealinn — töökohad, palgaraha; 2) e-riik — kaugtöö, ekraanikoosolek; 3) väike koht — kool, pood, bussiliin.',
         'Kaart B (vastu): märksõnad, ehita neist ise argument ja too näide. 1) kogenud töötajad — lahkumine, teadmised; 2) raha — kolimine, väljaõpe; 3) otsustajad — valitsus, Riigikogu, kohalolek.',
-        ['Olen osaliselt nõus, kuid…', 'Toon näite:…'], ['Teisalt tuleb arvestada…', 'Kas lepime kokku, et…?']), { task: 'S17' }),
+        ['Olen osaliselt nõus, kuid…', 'Toon näite:…'], ['Teisalt tuleb arvestada…', 'Kas lepime kokku, et…?']), 'Sinu seisukoht kõlab veenvalt: argument, näide ja vastus vastuargumendile.'), 'debate',
+      ['Minu seisukoht on …, sest …', 'Toon näite: …', 'Olen osaliselt nõus, kuid …'],
+      'Too oma argumendile ise vastuargument ja vasta sellele sillaga „sellest hoolimata”.', { task: 'S17' }),
       'Üks-ühele: õpetaja võtab vastaspoole. Ütle enne kolm edukriteeriumi (seisukoht esimeses lauses, iga argument näitega, vastus vastuargumendile). Väitluse keskel too ootamatu vastuargument, mida kaardil ei ole: „Väikelinnas ei leia asutus IT-spetsialisti.” Õpilane peab sellele vastama näitega. Aeg 4 minutit, lõpus ühine soovitus; siis 1 minut tagasisidet: üks tugevus, üks parandus.'),
-      tag(homeLines(B.letter('081_t_letter', 'Kodus: arvamuslugu (umbes 180 sõna).', 'Kirjuta väitluse teemal arvamuslugu (170–190 sõna) skeemi järgi. Ava ERR-i arvamusrubriik (ERR Arvamus, https://www.err.ee/arvamus), vali üks lugu piirkondade, maaelu või linnade kohta ja kasuta seda oma sõnadega argumendi või vastuargumendina (viita autorile ja pealkirjale). Salvesta ka 1-minutiline häälsõnum.', 'Pealkiri:', 'Sinu nimi, linn', [170, 190]), 8), { task: 'W14', main: true, harno: 'W2b' }),
+      exitTalk('081_t_exit', 'Ütle 30 sekundiga oma lõplik seisukoht: üks argument näitega ja üks sild.', ['Kas riigiasutused peaksid kolima maakondadesse? Mis tingimusel?', 'Milline argument veenis sind kõige rohkem?'], 'Kas seisukoht on esimeses lauses, kas argumendil on näide ja kas silla järel on tegusõna kohe teisel kohal?', 'S16'),
+      purpose(selfCheck('081_t_self', ['Leidsin arvamusloost seisukoha, argumendid, vastuargumendi ja järelduse ning järeldasin autori hoiaku.', 'Väitlesin: seisukoht esimeses lauses, argument näitega, vastus vastuargumendile.', 'Sidusin mõtted sildadega ja panin tegusõna silla järel teisele kohale.'], 'Ma oskan arvamust kirjutada ja kaitsta', 'Ma oskan …'), 'Hindad ise, mida sa tunnis õppisid, ja tõendad seda oma lausega.'),
+      tag(homeTask(homeLines(mediaLog(purpose(B.letter('081_t_letter', 'Kodus: arvamuslugu (umbes 180 sõna).', `Lõpeta mustand: arvamuslugu 170–190 sõna. Võta ERR Arvamusest (https://www.err.ee/arvamus) üks mõte, viita autorile. ${HOME_REC} ${HARJUTA}`, 'Pealkiri:', 'Sinu nimi, linn', [170, 190]), 'Sinu arvamuslugu on valmis lehele saatmiseks ja põhineb päris arutelul.')), 8)), { task: 'W14', main: true, harno: 'W2b' }),
       writingRubric('081_t_rubric', 'Hindamisjuhend: arvamuslugu (12 punkti).', 'Piiripealne näidis (7/12 ≈ 58 %, veel mitte 60 %): „Minu arvates riigiasutused peaksid kolima maale. Esiteks on maal vähe töökohti. Näiteks minu külas ei ole tööd. Teiseks internet on kiire ja kõik saab teha arvutis. Mõned inimesed arvavad, et kolimine on kallis. Aga see ei ole nii oluline. Kokkuvõttes riigiasutused peaksid kolima, sest see on hea.” Hinnang: ülesanne 2 (seisukoht ja kaks argumenti on olemas, vastuargumendile ei vastata sisuliselt), ülesehitus 2 (esiteks / teiseks, kuid järeldus kordab algust), sõnavara 2 (lihtne, „hea” on üldine), grammatika 1 (sõnajärg pärast silda on vale kolm korda: „Minu arvates riigiasutused peaksid”, „Teiseks internet on”, „Kokkuvõttes riigiasutused peaksid”). Kui õppija parandab sõnajärje, saab ta 8/12 (67 %).'),
-      B.selfcheck('081_t_self', ['Mu seisukoht on esimeses lauses ja järeldus lisab uue mõtte.', 'Igal argumendil on näide ja ma vastan vastuargumendile.', 'Ma seon lõigud sildadega ja tegusõna on silla järel teisel kohal.'], 'Ma oskan arvamust kirjutada ja kaitsta', 'Ma oskan …'),
       hide(B.text('081_t_sit', 'Autovaba pühapäev Nõmme turul?', 'Märtsis teeb Sofia B2 eksami, kus on kaks kirjutamisülesannet: umbes 140-sõnaline kiri ja umbes 180-sõnaline arutlus või kokkuvõte. Samal ajal vajab kirju Jaani Kohvik Mets, mis avatakse aprillis Nõmme turu kõrval; mooduli lõpus kirjutad kohviku avamiseks päris teksti ja hindad teise õppija teksti Harno juhendi järgi. Nõmme Teataja küsib lugejatelt: kas Nõmme turu ümbrus peaks suvel pühapäeviti olema autovaba ala, kus on välikohvikud, tänavamüük ja muusika? Linnaosa valitsus otsustab mais ja tahab enne kuulda elanike arvamust. Jaan on mõttest vaimustuses, sest Kohvik Mets avatakse just turu kõrval. Turu naabruses elavad pered kardavad aga müra ja prügi. Sofia otsustab kirjutada lehele arvamusloo, mis on ühtlasi hea harjutus eksamiks. Enne kirjutamist räägib ta Ellen Pärnaga, kes elab kohviku kõrvalmajas ja on plaanile vastu. Toimetus avaldab umbes 180-sõnalisi tekste, milles on selge seisukoht ja põhjendused.'), 'story text (v5 G7: the cast in one lesson only)'),
       hide(B.profiles('081_t_cards', 'Arvamused toimetuse postkastist.', 'Loe nelja arvamust. Kirjuta lünka sobiv sõna. Leia igast arvamusest seisukoht ja peamine põhjendus.', [
         ['Ellen Pärn (68), elab kohviku kõrvalmajas', ['Elan turu kõrval kolmkümmend aastat.', 'Pühapäev on ainus vaikne päev nädalas.', 'Muusika ja rahvas tähendavad müra hilisõhtuni.', 'Kes koristab pärast prügi?', 'Mul pole midagi kohvikute vastu, aga mitte iga pühapäev.', 'Eelmisel suvel oli turu laadal muusika kella üheteistkümneni ja keegi ei vastutanud.', 'Kui linn tahab elavat tänavat, siis peab ta küsima ka nende arvamust, kes seal elavad.'], ['Ellen on plaani [vastu].', 'Tema peamine põhjendus on [müra].', 'Ellen pakub kompromissi: mitte [iga] pühapäev.']],
@@ -216,12 +301,13 @@ export const LESSONS = withShapes({
     title: 'Ametlik kiri ja taotlus',
     canDo: 'Ma kirjutan ametnikule viisaka ja täpse kirja (umbes 140 sõna) ning lahendan telefonis ootamatu takistuse: palun, täpsustan ja lepin kokku uue tähtaja.',
     discover: [
-      B.speaking('082_d_start', 'Väide: viisakas kiri saab kiiremini vastuse.', 'Kas oled väitega nõus? Räägi 1 minut oma kogemusest: kui sa kirjutasid mõnele asutusele, pangale või koolile, kas said vastuse ja kui kiiresti see tuli?', [
+      (purpose(revision('082_d_revise', 'b1b2-081', 'Kirjuta ümber kolm lauset, mille õpetaja sinu arvamusloo alguses märkis. Ütle ühe reaga, mis muutus.', 'Väide: „Viisakas kiri saab kiiremini vastuse.” Küsi: kellele õppija viimati ametliku kirja kirjutas ja kas vastus tuli. Pane kirja, kuidas õppija palub (käsk või tingiv kõneviis) — see on jaama 3 teema.'), 'Sinu arvamuslugu saab paremaks ja sa näed oma vigu.')),
+      hide(B.speaking('082_d_start', 'Väide: viisakas kiri saab kiiremini vastuse.', 'Kas oled väitega nõus? Räägi 1 minut oma kogemusest: kui sa kirjutasid mõnele asutusele, pangale või koolile, kas said vastuse ja kui kiiresti see tuli?', [
         'Kellele sa viimati ametliku kirja kirjutasid ja mis sinu arvates aitas või takistas vastuse saamist?',
-      ], [60, 90]),
-      B.vocab('082_d_vocab', 'Tunni sõnad.', ['pöördumine — обращение', 'pöörduma — обращаться', 'taotlus — заявление', 'luba — разрешение', 'tarnima — поставлять', 'viisakas — вежливый', 'järsk — резкий', 'ametlik — официальный', 'lisa — приложение', 'toon — тон'], '2', 'half'),
-      B.diagram('082_d_scheme', 'flow', { title: 'Skeem: kiri, mis saab vastuse.', instruction: 'Vaata skeemi enne kuulamist. Kuulates märgi, millise sammu kohta ametnik nõu annab.', nodes: 'Pöördumine: Lugupeetud … / Tere, …\nPõhjus: Pöördun teie poole seoses …\nPalve: Oleksin tänulik, kui … / Kas oleks võimalik …\nAndmed, lisad ja lõpetus: kuupäev, dokument; Ootan teie vastust. Lugupidamisega' }, 'half', 'g_notice'),
-      teach(tag(B.examListen('082_p_lc', 'Kuulamine: raadiointervjuu ametnikuga.', 'Harno B2 kuulamine (vorm nagu 2. osas). Nõmme linnaosa valitsuse ametnik Helen Põld räägib raadios, millised kirjad saavad kiiresti vastuse. Loe enne küsimused läbi. Kuula intervjuud kaks korda ja vali igale küsimusele üks vastus kolmest.', 'choice', [
+      ], [60, 90]), CUT_V6_HOOK),
+      withReview(tag(B.vocab('082_d_vocab', 'Tunni sõnad.', ['pöördumine — обращение', 'pöörduma — обращаться', 'taotlus — заявление', 'luba — разрешение', 'menetlema — рассматривать (заявление)', 'viisakas — вежливый', 'järsk — резкий', 'kantseliit — канцелярит', 'lisa — приложение', 'tähtaeg — срок'], '2', 'half'), { topic: ['menetlema', 'kantseliit'] }), ['ettepanek', 'allkiri', 'kinnitama']),
+      B.diagram('082_d_scheme', 'flow', { title: 'Skeem: kiri, mis saab vastuse.', instruction: 'Vaata skeemi enne kuulamist. Kuulates märgi, millise sammu kohta ametnik nõu annab.', nodes: 'Pöördumine: Lugupeetud … / Tere, …\nPõhjus: Pöördun teie poole seoses …\nPalve: Oleksin tänulik, kui … / Kas oleks võimalik …\nAndmed, lisad ja lõpetus: kuupäev, dokument; Ootan teie vastust. Lugupidamisega' }, 'half', 'g_read'),
+      teach(tag(withSource(B.examListen('082_p_lc', 'Kuulamine: raadiointervjuu ametnikuga.', 'Linnaosa ametnik räägib raadios, millised kirjad saavad kiiresti vastuse. Loe küsimused, kuula kaks korda ja vali igale küsimusele üks vastus.', 'choice', [
         'Ülle: Tere õhtust, siin „Päevateema” Raadio Linnahäälest. Linnaosa valitsus saab igal aastal tuhandeid kirju: taotlusi, kaebusi ja ettepanekuid. Miks saab üks kiri vastuse kahe päevaga ja teine alles kuu aja pärast? Stuudios on Nõmme linnaosa valitsuse ametnik Helen Põld. Helen, mis teeb kirja aeglaseks?',
         'Helen: Kõige sagedamini see, et kirjast puudub midagi olulist. Inimene kirjutab pika loo, kuid ei ütle, mida ta tegelikult palub. Või puudub aadress, kuupäev või mõni dokument. Siis peame talle tagasi kirjutama ja küsima, ning see võtab vähemalt nädala.',
         'Ülle: Kas ka toon on oluline? Ametnik peab ju igale kirjale vastama.',
@@ -241,7 +327,7 @@ export const LESSONS = withShapes({
         'Ülle: Ja viimane küsimus: mida teha, kui tähtaeg on lähedal ja dokument puudub?',
         'Helen: Kirjutage enne tähtaega, mitte pärast seda. Põhjendage, miks vajate rohkem aega, ja pakkuge kindel kuupäev. Kahenädalane pikendus on tavaliselt võimalik. Kui kiri tuleb alles pärast tähtaega, peab inimene sageli kogu taotluse uuesti esitama.',
       ], [
-        ['Miks jõuavad paljud kirjad Heleni sõnul vastuseni aeglaselt?', 'Kirjast puudub midagi olulist.', 'Ametnikel ei ole aega kirju lugeda.', 'Kirjad saadetakse vale osakonda.'],
+        ['Miks saavad paljud kirjad Heleni sõnul vastuse aeglaselt?', 'Kirjast puudub midagi olulist.', 'Ametnikel ei ole aega kirju lugeda.', 'Kirjad saadetakse vale osakonda.'],
         ['Kui kaua võtab Heleni sõnul aega, kui ametnik peab kirjutajalt puuduva info järele küsima?', 'vähemalt nädala', 'umbes kaks päeva', 'terve kuu'],
         ['Miks on viisakas kiri Heleni hinnangul kiirem?', 'See on tavaliselt ka selgem.', 'Ametnik vastab meeldivatele kirjadele esimesena.', 'Viisakad kirjad suunatakse otse juhile.'],
         ['Mida arvab Helen lausetest nagu „käesolevaga teavitatakse”, mida mõni inimene linnale kirjutab?', 'Neid on raske lugeda.', 'Need on ametlikus kirjas kohustuslikud.', 'Need sobivad ainult kaebusesse.'],
@@ -253,7 +339,7 @@ export const LESSONS = withShapes({
         ['Mida soovitab Helen teha pärast seda, kui olete ametnikuga telefonis midagi kokku leppinud?', 'saata lühike kiri, kus kokkulepe on kirjas', 'helistada järgmisel päeval uuesti', 'tuua kõik dokumendid paberil kohale'],
         ['Mida tuleks teha, kui tähtaeg on lähedal ja dokument puudub?', 'kirjutada enne tähtaega ja pakkuda kindel kuupäev', 'oodata, kuni ametnik ise helistab', 'saata dokument pärast tähtaega ilma selgituseta'],
         ['Mis juhtub sageli, kui kiri jõuab linnaosani alles pärast tähtaega?', 'Kogu taotlus tuleb uuesti esitada.', 'Tähtaeg pikeneb ise kahe nädala võrra.', 'Taotlus vaadatakse läbi ilma dokumendita.'],
-      ]), { harno: 'L2' }), 'Kuulamine, 20 minutit (umbes 3 minutit, kaks korda). Enne kuulamist loeb õpilane küsimused läbi ja joonib alla võtmesõnad; pärast ütleb, millised kaks Heleni nõuannet aitavad tal Kasuta lehe kirja kirjutada. Intervjuu on õppetekst; allkirjastamise ja tähtaja reeglid vastavad tavalisele omavalitsuse praktikale.'),
+      ]), 'KeeleSepp õppetekst; tava: omavalitsusele esitatud taotlus allkirjastatakse ID-kaardi või mobiil-ID-ga (eesti.ee, „Digiallkiri”)'), { harno: 'L2' }), 'Kuulamine, 20 minutit (umbes 3 minutit, kaks korda). Enne kuulamist loeb õpilane küsimused läbi ja joonib alla võtmesõnad; pärast ütleb, millised kaks Heleni nõuannet aitavad tal Kasuta lehe kirja kirjutada. Intervjuu on õppetekst; allkirjastamise ja tähtaja reeglid vastavad tavalisele omavalitsuse praktikale.'),
       hide(B.review('082_d_review', [['Mis oli Sofia seisukoht autovaba pühapäeva kohta ja millise kompromissi ta Ellenile pakkus?', 'b1b2-081'], ['Moodul 14: mida peab sisaldama märgukiri ehk ettepanek vallale? Nimeta neli osa.', 'b1b2-069'], 'Nimeta kaks silda, mis toovad vastupidise mõtte. Kuhu läheb nende järel tegusõna?']), '„Mäletad?” → Harjuta (v5 §4)'),
       hide(B.text('082_d_hook', 'Kolm kirja, üks toon', 'Esmaspäeva õhtul kirjutas Jaan kohviku jaoks kolm kirja: linnaosa valitsusele terrassi loa kohta, kohvitarnijale ja kohviku maja elanikele. Enne saatmist näitas ta neid Sofiale. Sofia luges ja naeris: ametnikule kirjutab Jaan nagu sõbrale, tarnijale nagu vihane klient ja naabritele nagu ametnik. Sisu on õige, aga toon ei sobi. Ka eksamil hinnatakse, kas kiri sobib adressaadile. Vaata pilti: Anna ja Liis panevad ametliku kirja viis osa õigesse järjekorda — pöördumine, põhjus, andmed, palve ja lõpetus.'), 'story text (v5 G7: the cast in one lesson only)'),
       hide(tag(B.profiles('082_d_letters', 'Jaani kolm mustandit.', 'Loe Jaani kirju. Kirjuta lünka sobiv sõna. Mõtle, kellele kiri on ja kas toon sobib.', [
@@ -279,15 +365,16 @@ export const LESSONS = withShapes({
       hide(tag(B.writing('082_d_write', 'Naabrite kiri uuesti.', 'Kirjuta Jaani kiri kohviku maja elanikele ümber: 10–12 lauset, sõbralik, kuid täpne. Ütle, mis toimub, millal, miks võib olla müra ja kuidas sinuga ühendust võtta.', [10, 12], ['head naabrid', 'remont', 'kahjuks', 'palume', 'parimate soovidega'], 3), { task: 'W04' }), 'extra writing task (v5: one writing task per lesson, at home)'),
     ],
     practice: [
-      B.notice('082_d_notice', 'Märka: register ja toon.', [
-        '**Ametlik** (asutus, võõras inimene): Lugupeetud proua Põld! · Pöördun teie poole seoses… · Lugupidamisega',
-        '**Poolametlik** (tarnija, kolleeg, naabrid): Tere, Annika! · Head naabrid! · Kirjutan, et… · Parimate soovidega',
-        '**Viisakas palve — tingiv kõneviis**: Kas **saaksite**… · **Oleksin tänulik**, kui… · **Sooviksin** teada… · Kas **oleks** võimalik…',
-        '**Pehmendamine**: kahjuks · paraku · minu teada · võib-olla · Palun saatke… (lühike, aga viisakas)',
-        '**Väldi** kõnekeelt (tšau, kuule, okei), käske (te peate), ähvardusi ja süüdistusi (jälle, nagu alati) ning hüüumärkide rida.',
-        '**Liiga ametlik** on samuti viga: „Käesolevaga teavitatakse…” → „Anname teada, et…”. Naabritele kirjuta „meie” ja „teie” keeles.',
-      ], 'full'),
-      B.table('082_d_table', 'Järsk lause viisakaks.', 'Kirjuta lünka sulgudes oleva tegusõna tingiva kõneviisi vorm. Nii muutub palve viisakaks.', 'Järsk, Viisakas', [
+      teach(B.notice('082_d_notice', 'Märka: ametlik kiri ja viisakas palve.', [
+        'Ametlik kiri (asutus, võõras inimene): Lugupeetud proua …! · Pöördun teie poole seoses meie terrassi **loaga** (seoses + kaasaütlev) · Lugupidamisega',
+        'Viisakas palve — tingiv kõneviis: **Oleksin** tänulik, kui … · **Sooviksin** teada, kas … · **Sooviksime** kasutada … · Kas oleks võimalik …?',
+        'Pehmendus ja põhjus: **Kahjuks** / **paraku** ei ole ma … · …, **sest** / **kuna** esindaja on puhkusel.',
+        'Sihitis: eituses osastav — ei ole **nõusolekut** saanud · ootan teie **vastust** · enne loa **saamist** · saaksite tähtaega **pikendada** (saama + da).',
+        'Poolametlik (kolleeg, naabrid): Tere, Annika! · Parimate soovidega. Väldi kõnekeelt (tšau, kuule), käske (te peate) ja kantseliiti: „Käesolevaga teavitatakse” → „Anname teada”.',
+        'Viisakusvorm: ühele inimesele võib kirjas kirjutada Teie, Teid suure tähega — ole ühes kirjas järjekindel.',
+        'Vene keeles: «в связи с …» = seoses + -ga · «был бы благодарен» = oleksin tänulik · «не получил согласия» = ei ole nõusolekut saanud.',
+      ], 'full'), 'Reegel 5 minutit. Õpilane leiab raadiointervjuust kaks nõuannet, mis muudavad kirja kiiremaks, ja ütleb ühe järsu palve tingivas kõneviisis. Rõhutatud vormid toodab kiri „Pane sõnad ametlikku kirja”; järsk → viisakas ja tooni read on Harjutas.'),
+      hide(B.table('082_d_table', 'Järsk lause viisakaks.', 'Kirjuta lünka sulgudes oleva tegusõna tingiva kõneviisi vorm. Nii muutub palve viisakaks.', 'Järsk, Viisakas', [
         'Saatke pakkumine homseks! | Kas te [saaksite] (saama) pakkumise homseks saata?',
         'Ma tahan teada, mis see maksab. | [Sooviksin] (soovima) teada, mis see maksab.',
         'Te peate mulle reedeks vastama. | [Oleksin] (olema) tänulik, kui vastaksite reedeks.',
@@ -298,31 +385,38 @@ export const LESSONS = withShapes({
         'Tehke allahindlust. | Kas te [kaaluksite] (kaaluma) väikest allahindlust?',
         'Ma tahan teiega kohtuda. | [Tahaksin] (tahtma) teiega kohtuda.',
         'Ärge tehke müra pärast kaheksat. | [Paluksime] (paluma), et töid ei tehtaks pärast kella kaheksat.',
-      ], 'g_notice'),
-      B.transformation('082_p_soft', 'Muuda kiri sobivaks.', 'Kirjuta lause ümber nii, nagu märksõna nõuab. Sisu jääb samaks, muutub ainult toon.', [
+      ], 'g_notice'), CUT_V6_FORM),
+      hide(B.transformation('082_p_soft', 'Muuda kiri sobivaks.', 'Kirjuta lause ümber nii, nagu märksõna nõuab. Sisu jääb samaks, muutub ainult toon.', [
         ['Te peate mulle selle küsimuse kohta kohe vastama.', 'viisakas palve (oleksin tänulik)', 'Oleksin tänulik, kui vastaksite mulle esimesel võimalusel.|Oleksin tänulik, kui vastaksite mulle võimalikult kiiresti.'],
         ['Kuule, saada mulle need terrassi loa paberid homme ära.', 'ametlik palve (palun)', 'Palun saatke mulle homme terrassi loa dokumendid.|Palun saatke mulle terrassi loa dokumendid homme.'],
         ['Käesolevaga teavitatakse elanikke esimese korruse remonditööde teostamisest.', 'sõbralik (anname teada)', 'Anname teada, et teeme esimesel korrusel remonti.|Anname teile teada, et teeme esimesel korrusel remonti.'],
         ['Ma tahan kohe teada, millal te terrassi loa annate.', 'tingiv kõneviis (sooviksin)', 'Sooviksin teada, millal terrassi luba väljastatakse.|Sooviksin teada, millal te terrassi loa annate.'],
-        ['Ma ei maksa teile kohvi eest nii kallist hinda.', 'pehme keeldumine (paraku)', 'Paraku ei võimalda meie eelarve nii kõrget hinda.|Paraku on see hind meie jaoks liiga kõrge.'],
+        ['Ma ei maksa teile kohvi eest nii kõrget hinda.', 'pehme keeldumine (paraku)', 'Paraku ei võimalda meie eelarve nii kõrget hinda.|Paraku on see hind meie jaoks liiga kõrge.'],
         ['Miks te ei ole mu eelmisele kirjale ikka veel vastanud?', 'viisakas meeldetuletus (kas … on jõudnud)', 'Kas minu eelmine kiri on teieni jõudnud?'],
         ['Tooge meile kümme kilo kohvi hiljemalt reedeks.', 'küsimus (kas saaksite)', 'Kas saaksite meile kümme kilo kohvi reedeks tuua?|Kas saaksite kümme kilo kohvi hiljemalt reedeks tuua?'],
-        ['Teie töötaja tegi meie arvega jälle sama vea.', 'neutraalne (kahjuks)', 'Kahjuks on meie arvel viga.|Kahjuks on arvele tekkinud viga.'],
-      ]),
-      B.formtext('082_p_letterforms', 'Pane sõnad ametlikku kirja.', 'Loe Jaani kirja linnaosa valitsusele. Kirjuta lünka sulgudes oleva sõna vorm, nagu kiri nõuab (tingiv kõneviis, kääne pärast „seoses”, sihitis eituses). Kui sulgudes on sõna ülesanne (põhjus, pehmendus), kirjuta sobiv sidend.', 'Kiri Helen Põllule', [
-        'Lugupeetud proua Põld!',
+        ['Teie töötaja tegi meie arvega jälle sama vea.', 'neutraalne (kahjuks)', 'Kahjuks on meie arvel viga.|Kahjuks on arvesse sattunud viga.'],
+      ]), CUT_V6_REGISTER),
+      purpose(B.formtext('082_p_letterforms', 'Pane sõnad ametlikku kirja.', 'Kirjuta lünka sulgudes oleva sõna vorm, nagu ametlik kiri nõuab. Kui sulgudes on sõna ülesanne, kirjuta sobiv sõna.', 'Kiri linnaosa valitsusele', [
+        'Lugupeetud linnaosa valitsus!',
         '',
-        'Pöördun teie poole seoses Kohvik Metsa terrassi [loaga] (luba). Kohvik avatakse 18. aprillil Nõmme turu kõrval ja [sooviksime] (soovima) kasutada maja ees kuut lauda alates 1. maist.',
+        'Pöördun teie poole seoses meie kohviku terrassi [loaga] (luba). Kohvik avatakse aprilli keskel Nõmme turu kõrval ja [sooviksime] (soovima) kasutada maja ees kuut lauda alates mai algusest.',
         '',
-        'Taotlusele on lisatud terrassi plaan ja fotod. [Kahjuks|Paraku] (pehmendus) ei ole ma maja omaniku kirjalikku [nõusolekut] (nõusolek) veel saanud, [sest|kuna] (põhjus) omaniku esindaja on puhkusel. [Oleksin] (olema) väga tänulik, kui saaksite tähtaega [pikendada] (pikendama) kahe nädala võrra, kuni 13. märtsini.',
+        'Taotlusele on lisatud terrassi plaan ja fotod, kuid [kahjuks|paraku] (pehmendus) ei ole ma maja omaniku kirjalikku [nõusolekut] (nõusolek) veel saanud, [sest|kuna] (põhjus) omaniku esindaja on puhkusel. [Oleksin] (olema) väga tänulik, kui saaksite tähtaega [pikendada] (pikendama) kahe nädala võrra, kuni märtsi keskpaigani.',
         '',
         'Lisaks [sooviksin] (soovima) teada, kas terrassi võib hakata ehitama enne loa [saamist] (saamine).',
         '',
-        'Kui teil on küsimusi, helistage mulle palun numbril 5123 4567. Ootan teie [vastust] (vastus).',
+        'Kui teil on küsimusi, helistage mulle palun numbril 5123 4567 ja ootan teie [vastust] (vastus) hiljemalt järgmise nädala lõpuks.',
         '',
-        'Lugupidamisega',
-        'Jaan Mets, Kohvik Mets',
-      ]),
+        'Lugupidamisega, Mari Tamm (kohvik Turunurk)',
+      ]), 'Samamoodi kirjutad kodus ametnikule pärast kõnet.'),
+      purpose(draft('082_p_draft', 'kiri ametnikule', 'Kirjuta kirja algus: pöördumine, viide kõnele ja põhjus. Vähemalt 5 lauset.', 'register (ametlik, kuid mitte kantseliitlik; palve tingivas kõneviisis; sihitis eituses osastavas)', [5, 8]), 'Kirja algus on valmis ja õpetaja märgib kolm lauset.'),
+      voiceCorner('082_p_voice', 'viisaka palve intonatsioon.', 'Kuula õpetajat ja loe järele. Viisakas palve on rahulik; kas-küsimuse lõpus hääl langeb.', [
+        'Kas te saaksite terrassi loa taotluse tähtaega kahe nädala võrra pikendada?',
+        'Oleksin väga tänulik, kui vastaksite mulle hiljemalt selle nädala reedeks.',
+        'Sooviksin teada, kas terrassi võib hakata ehitama juba enne loa saamist.',
+        'Kahjuks ei ole ma maja omaniku kirjalikku nõusolekut veel kätte saanud.',
+        'Kas ma sain õigesti aru, et uus tähtaeg on kolmeteistkümnes märts?',
+      ], 'intonatsioon', 'Hääldusnurk (v6), 5 minutit, üks fookus — intonatsioon. Eesti kas-küsimus lõpeb langeva tooniga (mitte tõusuga nagu vene keeles); rõhk on sõna esimesel silbil (SAAksite, TÄnulik, KAHjuks). Loe iga rida kaks korda — kõigepealt järsult ja kiiresti, siis rahulikult; õppija kordab rahulikku varianti. Samu lauseid kasutab õppija kõnes ametnikule.'),
       hide(B.cloze('082_p_cloze', 'Vali sobiv variant.', 'Loe Jaani uut kirja tarnijale. Vali igasse lünka üks variant neljast. Mõtle nii tähendusele kui ka toonile.', 'Jaani kiri Kohviveskile', [
         'Tere, Annika!',
         '',
@@ -359,15 +453,18 @@ export const LESSONS = withShapes({
       hide(tag(B.writing('082_p_write', 'Kiri ametnikule.', 'Kirjuta Jaani esimene kiri Helen Põllule uuesti 10–12 lausega: pöördumine, taust, palve, detailid ja lõpetus. Hoia toon ametlik, kuid mitte kantseliitlik.', [10, 12], ['lugupeetud', 'pöördun', 'oleksin tänulik', 'lisan', 'lugupidamisega'], 3), { task: 'W12' }), 'extra writing task (v5: one writing task per lesson, at home)'),
     ],
     transfer: [
-      teach(tag(B.rolecards('082_t_call', 'Kõne ametnikule: ootamatu takistus.', 'Sa helistad Jaani nimel Nõmme linnaosa valitsusse. Õpetaja on ametnik Helen Põld ja teab asju, mida sina ei tea. Kõne kestab 3–4 minutit. Lõpus peab olema kokkulepe: mis kuupäevaks ja mida sa kirjalikult saadad.',
-        'Olukord: Kohvik Metsa terrassi loa taotlusest puudub maja omaniku kirjalik nõusolek. Omaniku esindaja on puhkusel kuni 6. märtsini, tähtaeg on 28. veebruar.\nSinu eesmärk: uus tähtaeg ja teadmine, kas terrassi võib vahepeal ehitama hakata.\nPiirang: Jaan ei taha avamist (18. aprill) edasi lükata.',
+      teach(mainTask(purpose(B.rolecards('082_t_call', 'Kõne ametnikule: ootamatu takistus (3–4 minutit).', 'Sa avad kohviku ja helistad linnaosa valitsusse. Õpetaja on ametnik. Lepi kokku uus tähtaeg ja see, mida kirjalikult saadad.',
+        'Olukord: sinu kohviku terrassi loa taotlusest puudub maja omaniku kirjalik nõusolek (allkiri). Omaniku esindaja on puhkusel kuni 6. märtsini, tähtaeg on 28. veebruar.\nSinu eesmärk: uus tähtaeg ja teadmine, kas terrassi võib vahepeal ehitama hakata.\nPiirang: sa ei taha avamist (18. aprill) edasi lükata.',
         'Ametniku kaart on õpetajal.',
-        ['Kas ma sain õigesti aru, et…?'], []), { task: 'S04', level: 4 }),
-      'Õpetaja kaart (Helen Põld; ära näita õpilasele). Varjatud info: 1) tähtaega saab pikendada kuni kaks nädalat, kuid ainult kirjaliku palve alusel — suuline kokkulepe ei kehti; 2) terrassi ehitamist enne loa saamist alustada ei tohi; 3) nõusolekule võib alla kirjutada ka omaniku firma teine juhatuse liige — ütle seda ainult siis, kui õpilane küsib, kas keegi teine saab allkirjastada. Ootamatu takistus kõne keskel: „Vabandust, ma näen süsteemis, et taotlusel puudub ka terrassi plaan.” (Plaan oli tegelikult lisatud — õpilane peab viisakalt täpsustama, millal ja kuidas see saadeti, ning paluma kontrollida.) Õnnestunud, kui õpilane täpsustab vähemalt kaks korda („Kas ma sain õigesti aru …?”), lepib kokku kuupäeva (kuni 13. märts), küsib teise allkirjastaja kohta, ei luba ehitada enne luba ja ütleb, mida ta täna kirjalikult saadab. Üks-ühele: õpetaja on Helen; seejärel 1 minut tagasisidet.'),
-      B.planning('082_t_plan', 'Kirja kava pärast kõnet.', 'Kirjuta märksõnadega viie osa kava ja kasuta raadiointervjuu nõuandeid. Edukriteeriumid: 1) palve on tingivas kõneviisis; 2) uus kuupäev ja puuduv dokument on täpselt nimetatud; 3) toon on ametlik, kuid mitte kantseliitlik.', ['Pöördumine:', 'Viide kõnele (millal, kellega):', 'Põhjus:', 'Palve ja uus kuupäev:', 'Lisad ja lõpetus:'], 1),
-      tag(homeLines(B.letter('082_t_letter', 'Kodus: kiri ametnikule (umbes 140 sõna).', 'Kirjuta Helen Põllule 140–160 sõna: viita kõnele, selgita põhjust, palu uut tähtaega kindla kuupäevani, nimeta puuduv dokument ja lisad ning lõpeta viisakalt. Õpetaja hindab kirja allpool oleva juhendi järgi. Lisaks salvesta Jaanile 1-minutiline häälsõnum: milles te ametnikuga kokku leppisite.', 'Lugupeetud proua Põld!', 'Lugupidamisega\nJaan Mets\nKohvik Mets', [140, 160]), 12), { task: 'W13', main: true }),
-      writingRubric('082_t_rubric', 'Hindamisjuhend: kiri ametnikule (12 punkti).', 'Piiripealne näidis (7/12 ≈ 58 %): „Tere! Ma helistasin teile eile. Meil ei ole omaniku nõusolek, sest ta on puhkusel. Te peate andma meile rohkem aega. Me tahame avada kohvik aprillis. Palun vastake kiiresti. Jaan” Hinnang: ülesanne ja register 1 (uus kuupäev puudub, „Te peate” on käsk, lõpetus puudub), ülesehitus 2 (põhjus ja palve on olemas, viide kõnele on lühike), sõnavara 2, grammatika 2 (eituse järel sihitis: „nõusolekut”, sihitis „kohviku”). Kui õppija lisab kuupäeva ja kirjutab palve tingivas kõneviisis („Oleksin tänulik, kui …”), tõuseb ülesande punkt 3-ni: 9/12 (75 %).'),
-      B.selfcheck('082_t_self', ['Mu kirjas on viis osa ja palve on tingivas kõneviisis.', 'Ma täpsustan telefonis, kui midagi on ebaselge („Kas ma sain õigesti aru …?”).', 'Mu toon sobib adressaadile: ametlik, kuid mitte kantseliitlik.'], 'Ma oskan asutusele kirjutada', 'Ma oskan …'),
+        ['Kas ma sain õigesti aru, et…?'], []), 'Sinu kõne lõpeb täpse kokkuleppega: kuupäev ja dokument.'), 'phone',
+      ['Pöördun teie poole seoses …', 'Kas ma sain õigesti aru, et …?', 'Mul on ettepanek: …'],
+      'Kui ametnik ütleb ei, paku ise teine lahendus ja korda kõne lõpus kokkulepe üle.', { task: 'S04' }),
+      'Õpetaja kaart (ametnik; ära näita õpilasele). Varjatud info: 1) tähtaega saab pikendada kuni kaks nädalat, kuid ainult kirjaliku palve alusel — suuline kokkulepe ei kehti; 2) terrassi ehitamist enne loa saamist alustada ei tohi; 3) nõusolekule võib alla kirjutada ka omaniku firma teine juhatuse liige — ütle seda ainult siis, kui õpilane küsib, kas keegi teine saab allkirjastada. Ootamatu takistus kõne keskel: „Vabandust, ma näen süsteemis, et taotlusel puudub ka terrassi plaan.” (Plaan oli tegelikult lisatud — õpilane peab viisakalt täpsustama, millal ja kuidas see saadeti, ning paluma kontrollida.) Õnnestunud, kui õpilane täpsustab vähemalt kaks korda („Kas ma sain õigesti aru …?”), lepib kokku kuupäeva (kuni 13. märts), küsib teise allkirjastaja kohta, ei luba ehitada enne luba ja ütleb, mida ta täna kirjalikult saadab. Üks-ühele: õpetaja on ametnik; seejärel 1 minut tagasisidet.'),
+      hide(B.planning('082_t_plan', 'Kirja kava pärast kõnet.', 'Kirjuta märksõnadega viie osa kava ja kasuta raadiointervjuu nõuandeid. Edukriteeriumid: 1) palve on tingivas kõneviisis; 2) uus kuupäev ja puuduv dokument on täpselt nimetatud; 3) toon on ametlik, kuid mitte kantseliitlik.', ['Pöördumine:', 'Viide kõnele (millal, kellega):', 'Põhjus:', 'Palve ja uus kuupäev:', 'Lisad ja lõpetus:'], 1), CUT_V6_PLAN),
+      exitTalk('082_t_exit', 'Korda 30 sekundiga ametnikuga tehtud kokkulepe: uus kuupäev, mida saadad ja miks.', ['Mis on uus tähtaeg ja mille alusel see kehtib?', 'Mida sa täna kirjalikult saadad?'], 'Kas kokkulepe on täpne (kuupäev, dokument) ja kas palve on tingivas kõneviisis?', 'S04'),
+      purpose(selfCheck('082_t_self', ['Sain raadiointervjuust aru, millised kirjad saavad kiiresti vastuse.', 'Lahendasin kõnes ootamatu takistuse: täpsustasin ja leppisin kokku uue tähtaja.', 'Kirjutasin palve tingivas kõneviisis ja ametlikus, kuid lihtsas toonis.'], 'Ma oskan asutusele kirjutada', 'Ma oskan …'), 'Hindad ise, mida sa tunnis õppisid, ja tõendad seda oma lausega.'),
+      tag(homeTask(homeLines(purpose(B.letter('082_t_letter', 'Kodus: kiri ametnikule (umbes 140 sõna).', `Lõpeta mustand: kiri ametnikule 140–160 sõna. Kinnita kõne kokkulepe, palu uut tähtaega ja nimeta lisad. ${HOME_REC} ${HARJUTA}`, 'Lugupeetud …!', 'Lugupidamisega\n(sinu nimi)\n(kohviku nimi)', [140, 160]), 'Ametnik saab kirjast kohe aru, mida sa palud ja mis kuupäevaks.'), 12)), { task: 'W13', main: true }),
+      writingRubric('082_t_rubric', 'Hindamisjuhend: kiri ametnikule (12 punkti).', 'Piiripealne näidis (7/12 ≈ 58 %): „Tere! Ma helistasin teile eile. Meil ei ole omaniku nõusolek, sest ta on puhkusel. Te peate andma meile rohkem aega. Me tahame avada kohvik aprillis. Palun vastake kiiresti. Mari” Hinnang: ülesanne ja register 1 (uus kuupäev puudub, „Te peate” on käsk, lõpetus puudub), ülesehitus 2 (põhjus ja palve on olemas, viide kõnele on lühike), sõnavara 2, grammatika 2 (eituse järel sihitis: „nõusolekut”, sihitis „kohviku”). Kui õppija lisab kuupäeva ja kirjutab palve tingivas kõneviisis („Oleksin tänulik, kui …”), tõuseb ülesande punkt 3-ni: 9/12 (75 %).'),
       hide(B.text('082_t_sit', 'Puuduv dokument', 'Kaks nädalat pärast taotluse esitamist saab Jaan linnaosa valitsuse ametnikult Helen Põllult häälsõnumi: terrassi loa taotlusest puudub üks dokument. Samal päeval jätab sõnumi ka Ellen Pärn, kes elab kohviku kõrvalmajas. Jaan on köögis ja palub Sofial aidata. Sofia ülesanne on helistada ametnikule, leppida kokku uus tähtaeg ja kirjutada seejärel kiri, mis kokkuleppe kirjalikult kinnitab. Ellenile tuleb samuti vastata. Hea kiri on lühike, viisakas ja täpne — umbes 140 sõna, nagu eksamil.'), 'story text (v5 G7: the cast in one lesson only)'),
       hide(tag(B.listening('082_t_voice', 'Kolm häälsõnumit.', 'Kuula Helen Põllu, Ellen Pärna ja Annika Vahi sõnumeid kaks korda. Kirjuta lünka üks kuni kolm sõna.', [
         'Helen: Tere, siin Helen Põld Nõmme linnaosa valitsusest. Helistan teie terrassi loa taotluse asjus. Taotlus on kenasti täidetud, kuid sellest puudub maja omaniku kirjalik nõusolek. Ilma selleta ei saa me taotlust menetleda. Palun saatke nõusolek hiljemalt reedeks, 28. veebruariks. Kui see ei ole võimalik, kirjutage mulle ja põhjendage, miks vajate rohkem aega. Siis saame tähtaega pikendada kuni kaks nädalat. Kui teil on taotluse kohta küsimusi, helistage mulle tööpäevadel kella üheksast neljani. Minu number on 640 5512. Aitäh ja head päeva!',
@@ -393,20 +490,21 @@ export const LESSONS = withShapes({
     title: 'Probleem ja lahendus',
     canDo: 'Ma räägin koosolekul pärast kahte minutit ettevalmistust ühe minuti probleemist ja selle lahendusest (probleem, põhjus, tagajärg, lahendus, hinnang) ja kirjutan sellest umbes 180-sõnalise teksti.',
     discover: [
-      B.speaking('083_d_start', 'Väide: kiire internet toob inimesed maale tagasi.', 'Kas oled väitega nõus? Põhjenda 1 minutiga ühe näitega oma kodukohast või tuttavate elust.', [
+      half(purpose(revision('083_d_revise', 'b1b2-082', 'Kirjuta ümber kolm lauset, mille õpetaja sinu kirjas ametnikule märkis. Ütle ühe reaga, mis muutus.', 'Väide: „Kiire internet toob inimesed maale tagasi.” Õppija ütleb, kas on nõus, ja toob ühe näite oma kodukohast või tuttavate elust; küsi ka, mis peale interneti veel loeb, kui pere otsustab, kus elada.'), 'Sinu kiri saab paremaks ja sa näed oma vigu.')),
+      hide(B.speaking('083_d_start', 'Väide: kiire internet toob inimesed maale tagasi.', 'Kas oled väitega nõus? Põhjenda 1 minutiga ühe näitega oma kodukohast või tuttavate elust.', [
         'Kas oled väitega nõus?',
         'Mis peale interneti veel loeb, kui pere otsustab, kus elada?',
-      ], [60, 90], 'Ma ei ole päris kindel, kas … · Minu kodukohas …'),
-      B.vocab('083_d_vocab', 'Tunni sõnad.', ['põhjus — причина', 'tagajärg — последствие', 'lahendus — решение', 'vald — волость', 'kaugtöö — удалённая работа', 'hinnang — оценка', 'realistlik — реалистичный', 'toetus — субсидия, поддержка', 'lahkuma — уезжать', 'internet — интернет'], '2', 'half'),
-      B.diagram('083_d_scheme', 'flow', { title: 'Skeem: probleemist lahenduseni.', instruction: 'Vaata skeemi enne lugemist. Lugedes märgi tekstis iga osa.', nodes: 'Probleem: Probleem seisneb selles, et …\nPõhjus: … tõttu / Selle peamine põhjus on …\nTagajärg: …, mistõttu … / Selle tagajärjel …\nLahendus (vastab põhjusele): Vald võiks … / … aitaks\nHinnang: Kuigi …, on see realistlik, sest …' }, 'half', 'g_notice'),
-      teach(tag(B.reading('083_p_article', 'Loe probleemartiklit.', 'Loe artiklit (umbes 12 minutit) ja märgi lõikude kõrvale: probleem, põhjused, tagajärjed, lahendused, hinnang. Seejärel vasta küsimustele. Küsimustele 4–6 ei ole vastust tekstis sõna-sõnalt: järelda.', 'Kas tühjenevale maale saab elu tagasi tuua?', [
+      ], [60, 90], 'Ma ei ole päris kindel, kas … · Minu kodukohas …'), CUT_V6_HOOK),
+      withReview(tag(B.vocab('083_d_vocab', 'Tunni sõnad.', ['põhjus — причина', 'tagajärg — последствие', 'lahendus — решение', 'vald — волость', 'kaugtöö — удалённая работа', 'hinnang — оценка', 'nõiaring — порочный круг', 'toetus — субсидия, поддержка', 'lahkuma — уезжать', 'hajaasustus — редкое (хуторное) расселение'], '2', 'half'), { topic: ['kaugtöö', 'nõiaring', 'hajaasustus'] }), ['volikogu', 'allikas', 'kasv']),
+      B.diagram('083_d_scheme', 'flow', { title: 'Skeem: probleemist lahenduseni.', instruction: 'Vaata skeemi enne lugemist. Lugedes märgi tekstis iga osa.', nodes: 'Probleem: Probleem seisneb selles, et …\nPõhjus: … tõttu / Selle peamine põhjus on …\nTagajärg: …, mistõttu … / Selle tagajärjel …\nLahendus (vastab põhjusele): Vald võiks … / … aitaks\nHinnang: Kuigi …, on see realistlik, sest …' }, 'half', 'g_read'),
+      teach(tag(B.reading('083_p_article', 'Loe probleemartiklit.', 'Loe artiklit (umbes 12 minutit) ja märgi lõikude kõrvale: probleem, põhjused, tagajärjed, lahendused, hinnang. Siis vasta küsimustele; 4–6 vajavad järeldamist.', 'Kas tühjenevale maale saab elu tagasi tuua?', [
         'Kujutle Võrumaa küla, kus suleti viimane pood. Sellest ei kirjuta ükski suur leht. Külas elab veel paarkümmend inimest, enamik neist pensionärid. Leiba toob nüüd kauplusauto kaks korda nädalas, lähim perearst on kolmekümne kilomeetri kaugusel ja kool liideti juba ammu keskuse kooliga. Selliseid külasid on Eestis palju. Need ei ole üksikjuhtumid, vaid osa suuremast muutusest, mida näitavad ka rahvaloendused.',
         'Viimase paarikümne aasta jooksul on Harjumaa elanike arv kiiresti kasvanud ja Tartumaa oma veidi. Peaaegu kõigis teistes maakondades on inimesi jäänud vähemaks, mõnes isegi neljandiku võrra. Kõige sagedamini lahkuvad noored: nad lähevad õppima Tallinna või Tartusse ja paljud ei tule enam tagasi. Kodukohta jäävad sageli vanemad inimesed, kelle lapsed ja lapselapsed käivad külas ainult pühade ajal.',
         'Põhjusi on mitu ja need toidavad üksteist. Esiteks on hästi tasustatud töökohad koondunud suurte linnade ümber. Teiseks kaovad teenused: kui lapsi on vähe, liidetakse koolid, ja kui ostjaid on vähe, suletakse pood. Kolmandaks on paljudes maapiirkondades ikka veel aeglane internet. Ikka veel on Eestis kümneid tuhandeid kodusid, kus püsivat kiiret internetiühendust ei ole. Seal on raske teha kaugtööd, õppida veebis või pidada väikest firmat.',
-        'Kõik piirkonnad ei muutu siiski ühtemoodi. Ida-Virumaal on inimesed oma kodukoha külge väga kiindunud ja vahetavad elukohta harvem kui mujal, kuid tööstuse muutuste tõttu lähevad ka sealt paljud noored Harjumaale. Saartel ja rannikul on suvel elu täis, sest suvitajad ja turistid täidavad külad, kuid talvel jääb maja akendesse valgust vähemaks. Linnade lähedal asuvad vallad kasvavad aga nii kiiresti, et sinna ei jõuta piisavalt lasteaedu ehitada.',
+        'Kõik piirkonnad ei muutu siiski ühtemoodi. Ida-Virumaal on inimesed oma kodukoha külge väga kiindunud ja vahetavad elukohta harvem kui mujal, kuid tööstuse muutuste tõttu lähevad ka sealt paljud noored Harjumaale. Saartel ja rannikul on suvel elu täis, sest suvitajad ja turistid täidavad külad, kuid talvel põleb akendes palju vähem tulesid. Linnade lähedal asuvad vallad kasvavad aga nii kiiresti, et sinna ei jõuta piisavalt lasteaedu ehitada.',
         'Tagajärjed tunduvad alguses väikesed. Kui kool liidetakse ja buss käib harva, otsustab noor pere elada linnas. Järgmisel aastal on külas veel vähem lapsi ja veel vähem põhjust bussiliini pidada. Nii tekib nõiaring, kus iga lahkunud pere teeb järgmise lahkumise lihtsamaks. Kannatab ka linn: pealinna ümber kasvavad ummikud ja kodude hinnad, sest üha rohkem inimesi tahab elada samas piirkonnas.',
-        'Lahendusi on proovitud mitut. Mõne aasta eest otsustas valitsus viia osa riigitöökohti pealinnast maakondadesse, näiteks Viljandisse ja Pärnusse. Teine lahendus on kiire internet: riik toetab niinimetatud viimase miili ühendusi ja on suurendanud toetust, mida pere saab kaabli majani toomiseks. Kolmas lahendus sõltub inimestest endist. Pärast pandeemiat on kaugtöö muutunud tavaliseks ja mõni pere on kolinud maale, kuigi töökoht jäi linna.',
-        'Kõik ei pea seda õigeks suunaks. Kriitikute arvates ei saa riik inimesi sundida elama seal, kus nad ise elada ei taha, ja raha tuleks kulutada sinna, kus elab kõige rohkem maksumaksjaid. Pooldajad vastavad, et tühjad külad ja metsistuvad põllud maksavad hiljem samuti, sest teed, päästeteenistus ja piirivalve on vaja ka seal, kus elab vähe inimesi.',
+        'Proovitud on mitut lahendust. Mõne aasta eest otsustas valitsus viia osa riigitöökohti pealinnast maakondadesse, näiteks Viljandisse ja Pärnusse. Teine lahendus on kiire internet: riik toetab niinimetatud viimase miili ühendusi ja on suurendanud toetust, mida pere saab kaabli majani toomiseks. Kolmas lahendus sõltub inimestest endist. Pärast pandeemiat on kaugtöö muutunud tavaliseks ja mõni pere on kolinud maale, kuigi töökoht jäi linna.',
+        'Kõik ei pea seda õigeks suunaks. Kriitikute arvates ei saa riik inimesi sundida elama seal, kus nad ise elada ei taha, ja raha tuleks kulutada sinna, kus elab kõige rohkem maksumaksjaid. Pooldajad vastavad, et ka tühjad külad ja võssa kasvavad põllud lähevad riigile hiljem kalliks, sest teed, päästeteenistus ja piirivalve on vaja ka seal, kus elab vähe inimesi.',
         'Ükski neist lahendustest ei too maale tagasi kõiki, kes on lahkunud. Riigi töökohti jagub piirkonda vähe, kaabel ei jõua iga majani ja kaugtöö sobib vaid osale ametitest. Kõige realistlikum tundub seetõttu mitme meetme koos kasutamine: kui külas on kiire internet, kodu lähedal õppekoht ja mõni töökoht, on perel põhjust jääda. Küsimus ei ole siiski ainult rahas, vaid ka selles, millist Eestit me tahame: kas riiki, kus elatakse peamiselt ühes linnapiirkonnas, või riiki, kus elu jätkub ka väikestes kohtades. Vastust sellele ei leita ainult ministeeriumis, vaid igas vallas ja külas, kus inimesed otsustavad, kas jääda või minna.',
         'Allikas: KeeleSepp õppetekst.',
       ].join('\n\n'), [
@@ -415,7 +513,7 @@ export const LESSONS = withShapes({
         ['Mida nimetab autor nõiaringiks?', 'iga lahkunud pere teeb järgmise lahkumise lihtsamaks|vähem lapsi, vähem teenuseid, veel rohkem lahkujaid'],
         ['Miks kirjutab autor, et kannatab ka linn? Mida ta sellega linnas elavale lugejale kaudselt ütleb?', 'ummikud ja kodude hinnad kasvavad, nii et maa tühjenemine on ka linlase mure|ka linlasel on põhjust maaelu toetada'],
         ['Kumma poole, kriitikute või pooldajate, argumente autor pigem toetab? Millest sa seda järeldad?', 'pigem pooldajate; ta soovitab mitme meetme koos kasutamist ja küsib, kas elu peaks jätkuma ka väikestes kohtades'],
-        ['Miks lõpetab autor küsimusega, mitte kindla vastusega?', 'ta tahab, et lugeja ise mõtleks; otsus on inimeste ja valdade, mitte ainult ministeeriumi|kutsub lugejat kaasa mõtlema'],
+        ['Miks ütleb autor lõpus, et vastust ei leita ainult ministeeriumis? Kelle poole ta sellega pöördub?', 'otsus on ka valdade, külade ja inimeste endi oma; ta pöördub lugejate ja kohalike inimeste poole|kutsub lugejat ja vallaelanikke kaasa mõtlema'],
       ]), { voice: 'article' }), 'Lugemine, 20 minutit. Harno B2 lugemise 1. osas on just selline 500–600-sõnaline probleemartikkel. Enne lugemist ennustab õpilane pealkirja järgi, mis on probleem; pärast näitab ta tekstis viit osa ja ütleb, millisele põhjusele iga lahendus vastab. Küsimused 4–6 on järeldusküsimused (autori hoiak, vihje): nõua põhjendust tekstist.'),
       hide(B.review('083_d_review', [['Mida palus Sofia ametnik Helen Põllult ja milles nad kokku leppisid?', 'b1b2-082'], ['Moodul 13: millistest osadest koosneb probleemi ja lahenduse tekst? Nimeta need õiges järjekorras.', 'b1b2-064'], 'Ütle viisakalt: „Saatke mulle pakkumine homseks!”']), '„Mäletad?” → Harjuta (v5 §4)'),
       hide(B.text('083_d_hook', 'Probleem, mida kohvik lahendab', 'Linn annab alustavatele ettevõtjatele toetust kuni 10 000 eurot. Jaan otsustab taotleda, sest köögiseadmed on kallimad, kui ta arvas. Taotluse kõige olulisem osa on „Probleem ja lahendus”: hindajad tahavad näha, millist kogukonna probleemi ettevõte aitab lahendada. Jaan on koolis näinud, et paljud Nõmme teismelised ei leia suvel tööd ega kohta, kus olla. Ta tahaks pakkuda neile suvetööd ja laupäevaseid kokandustöötubasid. Enne kirjutamist kuulab ta raadiosaadet, kus räägitakse just sellest. Vaata pilti: Markus ja Igor seovad töötoas probleemi põhjused tagajärgede ja lahendustega.'), 'story text (v5 G7: the cast in one lesson only)'),
@@ -467,27 +565,28 @@ export const LESSONS = withShapes({
       hide(tag(B.writing('083_d_write', 'Pilt ahelaks: kirjuta vahetpidamata.', 'Vaata pilti ja kirjuta 8 minutit vahetpidamata 10–12 lauset viies osas: probleem, põhjused, tagajärjed, lahendused ja hinnang. Ära peatu, et sõnu otsida; kasuta Mihkeli intervjuu mõtteid oma sõnadega.', [10, 12], ['seisneb selles', 'tõttu', 'selle tagajärjel', 'võiks', 'kõige realistlikum'], 3), { task: 'W06', fluency: true }), 'extra writing task (v5: one writing task per lesson, at home)'),
     ],
     practice: [
-      B.notice('083_d_notice', 'Märka: viis osa ja nende keel.', [
-        '**1. Probleem**: Probleem seisneb selles, et… · Üha rohkem… · Küsitluse järgi…',
-        '**2. Põhjused**: Selle peamine põhjus on… · Probleemi põhjustab… · **mille tõttu?** — bussiliikluse harvenemise **tõttu**',
-        '**3. Tagajärjed**: Selle **tagajärjel**… · See toob kaasa… · Bussid käivad harva, **mistõttu** on kesklinna jõudmine keeruline.',
-        '**4. Lahendused — tingiv kõneviis**: Üks võimalus **oleks**… · Linna juhend **vähendaks** hirmu. · Iga lahendus vastab ühele põhjusele.',
-        '**5. Hinnang**: Kõige realistlikum tundub… · **Kuigi** see ei lahenda kõike, **on** tulemus kohe näha. · Järeldus ei korda sissejuhatust, vaid ütleb, mida teha.',
-        '**Nimisõnaline stiil**: noored töötavad → **noorte töötamine** · probleemi lahendada → **probleemi lahendamine** · bussid käivad harvem → **bussiliikluse harvenemine**',
-      ], 'full'),
-      B.wordforms('083_p_nom', 'Tegusõnast nimisõna.', 'Tee tegusõnast -mine-nimisõna ja pane see probleemteksti lausesse õiges käändes.', [
-        ['palkama', 'Alaealise … nõuab tööandjalt pisut rohkem paberitööd.', 'palkamine'],
+      teach(B.notice('083_d_notice', 'Märka: viis osa ja nende keel.', [
+        '1. Probleem: Probleem seisneb selles, et … · Valla külades puudub püsiv internet.',
+        '2. Põhjus: Selle peamine põhjus on … · ühenduse **puudumise** tõttu (mille tõttu? — omastav + tõttu) · kaabli **vedamine** on kallis (-mine-nimisõna).',
+        '3. Tagajärg: Selle **tagajärjel** väheneb … · …, mistõttu … · **Seetõttu** arutab volikogu … (tegusõna kohe järel).',
+        '4. Lahendus — tingiv kõneviis: vald **taotleks** toetust ja **korraldaks** ühise tellimuse · see annaks peredele ühe **põhjuse** jääda.',
+        '5. Hinnang: **Kuigi** see ei lahenda kõike, annab see … · Kõige realistlikum tundub …',
+        'Nimisõnaline stiil: bussid käivad harvem → bussiliikluse harvenemine · probleemi lahendada → probleemi lahendamine.',
+        'Vene keeles: «из-за отсутствия» = puudumise tõttu · «в результате» = selle tagajärjel · «прокладка кабеля» = kaabli vedamine.',
+      ], 'full'), 'Reegel 5 minutit. Õpilane näitab artiklis viit osa ja ütleb ühe lause iga osa keelega. Rõhutatud vormid toodab arengukava tekst; -mine-nimisõnad ja ametlikum stiil on Harjutas.'),
+      hide(B.wordforms('083_p_nom', 'Tegusõnast nimisõna.', 'Tee tegusõnast -mine-nimisõna ja pane see probleemteksti lausesse õiges käändes.', [
+        ['sulgema', 'Külapoe … tõttu peavad eakad nüüd linnas poes käima.', 'sulgemise'],
         ['harvenema', 'Õhtuse bussiliikluse … tõttu on noortel raske kesklinna jõuda.', 'harvenemise'],
         ['lahendama', 'Probleemi … ei ole võimalik ilma ettevõtjateta.', 'lahendamine'],
         ['otsima', 'Pärast pikka … leidis noor lõpuks töö oma kodukohas.', 'otsimist'],
-        ['juhendama', 'Noore … võtab esimesel nädalal palju aega.', 'juhendamine'],
-        ['suurenema', 'Üksilduse … on tühja suve üks tagajärgi.', 'suurenemine'],
+        ['juhendama', 'Uute kaugtöötajate … võtab vallal alguses palju aega.', 'juhendamine'],
+        ['suurenema', 'Ummikute … on pealinna kasvu üks tagajärgi.', 'suurenemine'],
         ['koostama', 'Linn alustas ettevõtjatele mõeldud juhendi …', 'koostamist'],
-        ['vähendama', 'Paberimajanduse … aitaks ettevõtjatel julgemalt noori palgata.', 'vähendamine'],
-        ['töötama', 'Suvel … annab noorele esimese kogemuse.', 'töötamine'],
-        ['osalema', 'Töötubades … on noortele tasuta.', 'osalemine'],
-      ], 'full'),
-      B.formtext('083_p_forms', 'Pane sõnad õigesse vormi.', 'Loe valla arengukava mustandit. Kirjuta lünka sulgudes oleva sõna vorm; kui sulgudes on sidendi ülesanne, kirjuta sobiv sidend.', 'Ühe Lõuna-Eesti valla arengukava mustand: kiire internet', [
+        ['vähendama', 'Liitumistasu … aitaks peredel kaabli majani tuua.', 'vähendamine'],
+        ['töötama', 'Kodus … säästab iga päev tund sõiduaega.', 'töötamine'],
+        ['osalema', 'Külakoosolekul … on kõigile vallaelanikele vaba.', 'osalemine'],
+      ], 'full'), CUT_V6_FORM),
+      tag(B.formtext('083_p_forms', 'Pane sõnad õigesse vormi.', 'Loe valla arengukava mustandit. Kirjuta lünka sulgudes oleva sõna vorm; kui sulgudes on sidendi ülesanne, kirjuta sobiv sidend.', 'Ühe Lõuna-Eesti valla arengukava mustand: kiire internet', [
         'Valla [külades] (külad) puudub paljudel peredel endiselt püsiv kiire internet. Probleemi peamine põhjus on see, et kaabli [vedamine] (vedama) hajaasustusega piirkonda on kallis.',
         '',
         'Ühenduse [puudumise] (puudumine) tõttu ei saa inimesed teha kaugtööd ja noored pered [kolivad] (kolima) linna. Selle [tagajärjel] (tagajärg) väheneb ka koolilaste arv.',
@@ -495,17 +594,25 @@ export const LESSONS = withShapes({
         'Vald [taotleks] (taotlema, tingiv) riigilt viimase miili toetust ja [korraldaks] (korraldama, tingiv) elanike ühise tellimuse, mis teeb liitumise odavamaks.',
         '',
         '[Kuigi|Ehkki] (vastandamine, kõrvallause) see ei lahenda kõiki probleeme, annaks kiire internet peredele ühe [põhjuse] (põhjus) jääda. [Seetõttu|Seepärast] (tagajärg) arutab vallavolikogu plaani juba mais.',
-      ]),
-      B.transformation('083_p_para', 'Ütle ametlikumalt.', 'Kirjuta lause ümber nii, nagu märksõna nõuab. Sisu jääb samaks, stiil muutub ametlikumaks, nagu aruandes või taotluses.', [
+      ]), { task: 'G09' }),
+      hide(B.transformation('083_p_para', 'Ütle ametlikumalt.', 'Kirjuta lause ümber nii, nagu märksõna nõuab. Sisu jääb samaks, stiil muutub ametlikumaks, nagu aruandes või taotluses.', [
         ['Bussid käivad harva, seepärast on noortel raske linna jõuda.', '… tõttu', 'Harva käivate busside tõttu on noortel raske linna jõuda.|Harva käivate busside tõttu on noortel linna raske jõuda.'],
         ['Kool suleti ja pärast seda kolisid noored pered ära.', 'pärast …-mist', 'Pärast kooli sulgemist kolisid noored pered ära.'],
         ['Internet on aeglane ja kaugtööd on raske teha.', 'raskendab', 'Aeglane internet raskendab kaugtööd.'],
         ['Kui vald ehitaks kergliiklustee, oleks lastel ohutum kooli minna.', 'ehitamine muudaks', 'Kergliiklustee ehitamine muudaks laste koolitee ohutumaks.'],
-        ['Inimesed lahkuvad, sest tööd ei ole.', 'puudumise tõttu', 'Töökohtade puudumise tõttu inimesed lahkuvad.|Töö puudumise tõttu inimesed lahkuvad.'],
+        ['Inimesed lahkuvad, sest tööd ei ole.', 'puudumise tõttu', 'Töökohtade puudumise tõttu lahkuvad inimesed.|Töö puudumise tõttu lahkuvad inimesed.|Töökohtade puudumise tõttu inimesed lahkuvad.'],
         ['Me peame elanikelt arvamust küsima.', 'on vajalik', 'Elanike arvamuse küsimine on vajalik.|Elanike kaasamine on vajalik.'],
         ['Pood suleti. Nüüd peavad vanemad inimesed linnas käima.', 'mistõttu', 'Pood suleti, mistõttu peavad vanemad inimesed linnas käima.'],
         ['Lahendus on odav, aga see ei aita kõiki.', 'kuigi', 'Kuigi lahendus on odav, ei aita see kõiki.'],
-      ]),
+      ]), CUT_V6_REGISTER),
+      purpose(draft('083_p_draft', 'probleem ja põhjus', 'Kirjuta teksti algus: probleem ja selle peamine põhjus. Vähemalt 5 lauset.', 'sidusus (probleem → põhjus → tagajärg; … tõttu, selle tagajärjel, mistõttu)'), 'Teksti algus on valmis ja õpetaja märgib kolm lauset.'),
+      voiceCorner('083_p_voice', 'rõhk liitsõnades.', 'Kuula õpetajat ja loe järele. Liitsõnas on rõhk esimese osa esimesel silbil.', [
+        'Hajaasustusega piirkonnas on kaabli vedamine kallis.',
+        'Kergliiklustee ehitamine muudaks koolitee ohutumaks.',
+        'Bussiliikluse harvenemise tõttu on linna raske jõuda.',
+        'Kauplusauto käib külas kaks korda nädalas.',
+        'Rahvaloenduse järgi on külades inimesi vähemaks jäänud.',
+      ], 'rõhk', 'Hääldusnurk (v6), 5 minutit, üks fookus — rõhk. Pikk liitsõna kõlab selgelt, kui rõhk on esimese osa esimesel silbil (HAJA-asustus, KERG-liiklus-tee, BUSSI-liiklus, KAUPLUS-auto, RAHVA-loendus) ja ülejäänud silbid on nõrgemad. Loe sõna kõigepealt osade kaupa, siis tervena, siis lauses. Samu sõnu kasutab õppija koosolekukõnes.'),
       hide(B.choice('083_p_mc', 'Artikkel: vali õige vastus.', 'Vasta küsimustele artikli „Kas tühjenevale maale saab elu tagasi tuua?” põhjal. Igas küsimuses on üks õige vastus.', [
         ['Mis on artikli esimese lõigu ülesanne?', 'näidata probleemi ühe küla näitel', 'esitada autori lõplik seisukoht', 'tutvustada uut seadust', 'kritiseerida suuri ajalehti'],
         ['Kuidas muutus Harju maakonna rahvaarv aastatel 2000–2021?', 'kasvas ligi 90 000 inimese võrra', 'vähenes ligi veerandi võrra', 'jäi peaaegu samaks', 'kasvas kaks korda'],
@@ -528,17 +635,20 @@ export const LESSONS = withShapes({
       hide(teach(tag(B.writing('083_p_summary', 'Eksaminurk: andmed ja kommentaar.', 'Harno B2 kirjutamine 2a lühemalt. Kirjuta joonise põhjal 8–10 lauset: mida andmed näitavad, kus rahvaarv kasvas ja kus vähenes kõige rohkem, üks võrdlus kahe maakonna vahel ning eraldi lõigus sinu kommentaar.', [8, 10], ['jooniselt selgub', 'kõige rohkem', 'võrreldes', 'vaid', 'minu hinnangul'], 3), { task: 'W15', harno: 'W2a' }), 'Eksaminurk (W2a): eksamil on umbes 180-sõnaline kokkuvõte tabelist või joonisest ja oma kommentaar. Õpetaja kontrollib, et kokkuvõttes on ainult andmed (arvud õigesti) ja arvamus on alles teises lõigus; õpilane loeb oma esimese lause valjusti ja ütleb, kas see on fakt või hinnang.'), 'extra writing task (v5: one writing task per lesson, at home)'),
     ],
     transfer: [
-      teach(tag(B.speaking('083_t_talk', 'Sõnavõtt vallavolikogu koosolekul (1 minut).', 'Sa oled vallaelanik ja saad koosolekul sõna üheks minutiks. Vali üks kaart, valmistu 2 minutit (kava on allpool) ja räägi 1 minut paberilt lugemata. Seejärel esitab volikogu liige ühe küsimuse. Kodus salvesta oma parandatud sõnavõtt.', [
+      teach(mainTask(purpose(B.speaking('083_t_talk', 'Sõnavõtt vallavolikogu koosolekul (1 minut).', 'Oled vallaelanik ja saad koosolekul sõna. Vali kaart, valmistu 2 minutit ja räägi 1 minut paberilt lugemata. Volikogu liige esitab küsimuse.', [
         'Kaart 1: bussiliin teie külla käib ainult kaks korda päevas.',
         'Kaart 2: külapood suletakse kevadel.',
         'Kaart 3: kooli juures puudub ohutu kergliiklustee.',
         'Kaart 4: oma kodukoha probleem (vali ise).',
-      ], [60, 90]), { task: 'S16', main: true, level: 4, harno: 'S1' }),
-      'Mooduli kõne ilma valmis fraaside ja antud alguseta: ära anna fraase ega esimest lauset. Õpetaja on volikogu liige ja küsib pärast kõnet: „Kui palju see maksab ja kes maksab?” Hinda: viis osa, lahendus on seotud põhjusega, kestus 1 minut (± 10 s), põhjuse ja tagajärje keel (… tõttu, mistõttu) ning tingiv kõneviis lahenduses. Tagasiside: üks tugevus ja üks asi järgmiseks korraks.'),
-      B.planning('083_t_plan', 'Kahe minuti kava.', 'Vali kaart ja kirjuta 2 minuti jooksul märksõnad; võid kasutada artikli fakte. Edukriteeriumid: 1) probleem on esimeses lauses; 2) lahendus vastab nimetatud põhjusele; 3) lõpus on hinnang: kui realistlik see on ja mis see maksab.', ['Probleem:', 'Põhjus:', 'Tagajärg:', 'Lahendus (millisele põhjusele vastab?):', 'Hinnang:'], 1),
-      tag(homeLines(B.letter('083_t_letter', 'Kodus: probleem ja lahendus (umbes 180 sõna).', 'Kirjuta valla lehe lugejarubriiki 170–190 sõna oma koosolekukõne teemal: probleem, põhjused, tagajärjed, lahendus ja hinnang. Päris andmed: leia Statistikaameti rahvaloenduse lehelt (Rahvaloendus 2021, https://rahvaloendus.ee) või portaalist Minu omavalitsus (https://www.minuomavalitsus.ee) üks arv oma maakonna või valla kohta ja kasuta seda tekstis koos allikaga. Õpetaja hindab teksti allpool oleva juhendi järgi.', 'Pealkiri:', 'Sinu nimi, vald või linn', [170, 190]), 10), { task: 'W07', level: 3 }),
+      ], [60, 90]), 'Sinu kodukoha mure jõuab otsustajateni selge lahendusega.'), 'presentation',
+      ['Probleem seisneb selles, et …', '… tõttu …, mistõttu …', 'Kõige realistlikum lahendus oleks …'],
+      'Too üks arv artiklist või rahvaloendusest ja ütle, kui palju lahendus maksab ja kes maksab.', { task: 'S16', harno: 'S1' }),
+      'Mooduli kõne ilma valmis fraaside ja antud alguseta: ära anna fraase ega esimest lauset; abikaardi võib õppija võtta alles siis, kui ta jääb toppama (ja see märgitakse). Õpetaja on volikogu liige ja küsib pärast kõnet: „Kui palju see maksab ja kes maksab?” Hinda: viis osa, lahendus on seotud põhjusega, kestus 1 minut (± 10 s), põhjuse ja tagajärje keel (… tõttu, mistõttu) ning tingiv kõneviis lahenduses. Tagasiside: üks tugevus ja üks asi järgmiseks korraks.'),
+      hide(B.planning('083_t_plan', 'Kahe minuti kava.', 'Vali kaart ja kirjuta 2 minuti jooksul märksõnad; võid kasutada artikli fakte. Edukriteeriumid: 1) probleem on esimeses lauses; 2) lahendus vastab nimetatud põhjusele; 3) lõpus on hinnang: kui realistlik see on ja mis see maksab.', ['Probleem:', 'Põhjus:', 'Tagajärg:', 'Lahendus (millisele põhjusele vastab?):', 'Hinnang:'], 1), CUT_V6_PLAN),
+      exitTalk('083_t_exit', 'Ütle 30 sekundiga oma lahendus: millisele põhjusele see vastab ja kui realistlik see on.', ['Mis on probleemi peamine põhjus?', 'Kuidas sinu lahendus seda põhjust muudab?', 'Mis sa arvad: kas Eestis peaks riik maksma selle eest, et elu jätkuks ka väikestes külades?'], 'Kas lahendus on seotud põhjusega ja kas lahendus on tingivas kõneviisis (vald võiks, see vähendaks)?', 'S16'),
+      purpose(selfCheck('083_t_self', ['Leidsin artiklist probleemi, põhjused, tagajärjed ja lahendused ning järeldasin autori hoiaku.', 'Rääkisin ühe minuti paberilt lugemata ja mu lahendus vastab põhjusele.', 'Kasutasin põhjuse ja tagajärje keelt (… tõttu, selle tagajärjel, mistõttu) ja tingivat kõneviisi.'], 'Ma oskan probleemi ja lahendust esitada', 'Ma oskan …'), 'Hindad ise, mida sa tunnis õppisid, ja tõendad seda oma lausega.'),
+      tag(homeTask(homeLines(peerReply(purpose(B.letter('083_t_letter', 'Kodus: probleem ja lahendus (umbes 180 sõna).', `Lõpeta mustand: tekst valla lehele 170–190 sõna. Lisa üks arv lehelt https://rahvaloendus.ee või https://www.minuomavalitsus.ee koos allikaga. Kursusekaaslane vastab vallaelanikuna. ${HARJUTA}`, 'Pealkiri:', 'Sinu nimi, vald või linn', [170, 190]), 'Sinu tekst toob kodukoha mure lugejateni koos päris arvu ja lahendusega.')), 10)), { task: 'W07', level: 3 }),
       writingRubric('083_t_rubric', 'Hindamisjuhend: probleem ja lahendus (12 punkti).', 'Piiripealne näidis (7/12 ≈ 58 %): „Meie külas on probleem. Buss käib harva. Noored ei saa linna. Vald peab ostma uue bussi. See on hea lahendus. Siis kõik on rahul.” Hinnang: ülesanne 2 (probleem, põhjus ja lahendus on olemas, tagajärg ja hinnang puuduvad, arv ja allikas puuduvad), ülesehitus 1 (lühikeste lausete loetelu, sildu ei ole), sõnavara 2, grammatika 2 („Siis kõik on” — sõnajärg). Kui õppija lisab tagajärje (… tõttu, mistõttu) ja realistliku hinnangu, saab ta 9/12 (75 %).'),
-      B.selfcheck('083_t_self', ['Ma nimetan probleemi, põhjuse ja tagajärje ning seon lahenduse põhjusega.', 'Ma räägin ühe minuti paberilt lugemata.', 'Ma kasutan põhjuse ja tagajärje keelt (… tõttu, mistõttu, selle tagajärjel).'], 'Ma oskan probleemi ja lahendust esitada', 'Ma oskan …'),
       hide(B.text('083_t_sit', 'Taotlus ja komisjon', 'Toetuse taotlusi hindab linna ettevõtluskomisjon. Igal taotlejal on viis minutit, et oma ideed tutvustada, ja seejärel küsivad komisjoni liikmed küsimusi. Jaan esitleb ise, Sofia aitab tal kirjutada taotluse osa „Probleem ja lahendus”. See peab olema 180–200 sõna pikk ja toetuma allikatele. Komisjoni liige Triin Laas on tuntud oma raskete küsimuste poolest: ta tahab teada, kas lahendus vastab põhjusele ja kas plaan on realistlik. Allpool on kaardid allikatega, mida taotluses kasutada.'), 'story text (v5 G7: the cast in one lesson only)'),
       hide(tag(B.profiles('083_t_cards', 'Allikad taotluse jaoks.', 'Loe nelja allikat. Kirjuta lünka sobiv sõna või arv. Märgi, mida saad taotluses kasutada.', [
         ['Toetuse tingimused (linna ettevõtlusamet)', ['Toetus on kuni 10 000 eurot.', 'Taotleja peab ise katma vähemalt 20% kuludest.', 'Eelistatakse ettevõtteid, mis lahendavad kogukonna probleemi.', 'Taotluse osa „Probleem ja lahendus” on 180–200 sõna.', 'Tähtaeg on 31. märts.', 'Komisjon hindab, kas lahendus vastab nimetatud probleemile ja kas eelarve on realistlik.', 'Toetust ei saa kasutada palkade maksmiseks.'], ['Kui seadmed maksavad 12 500 eurot, peab Jaan ise maksma vähemalt [2500] eurot.', 'Komisjon eelistab ettevõtteid, mis lahendavad [kogukonna] probleemi.', 'Taotluse saab esitada kuni [31. märtsini].']],
@@ -555,15 +665,16 @@ export const LESSONS = withShapes({
 
   'b1b2-084': {
     title: 'Oma teksti parandamine',
-    canDo: 'Ma kirjutan umbes 140-sõnalise kirja ja parandan selles ise tüüpilised vead (sihitis, rektsioon, tegevusnimi, sõnajärg, kordus), põhjendades iga parandust reegliga; väitlusel kaitsen oma seisukohta näitega.',
+    canDo: 'Ma selgitan suuliselt teksti autorile, mida ja miks parandada, ning kirjutan umbes 140-sõnalise kirja, mille tüüpvead (sihitis, rektsioon, tegevusnimi, sõnajärg) parandan ise ja põhjendan reegliga.',
     discover: [
-      B.speaking('084_d_start', 'Väide: kui arvuti leiab vead, ei pea ise oma teksti kontrollima.', 'Kas oled väitega nõus? Räägi 1 minut: kuidas sa oma teksti enne saatmist kontrollid ja millise vea teed kõige sagedamini?', [
+      half(purpose(revision('084_d_revise', 'b1b2-083', 'Kirjuta ümber kolm lauset, mille õpetaja sinu probleemi tekstis märkis. Ütle ühe reaga, mis muutus.', 'Väide: „Kui arvuti leiab vead, ei pea ise oma teksti kontrollima.” Õppija ütleb, kas on nõus, ja nimetab oma kõige sagedasema vea. Pane see kirja — väljumisel küsid sama vea reeglit.'), 'Sinu tekst saab paremaks ja sa näed oma vigu.')),
+      hide(B.speaking('084_d_start', 'Väide: kui arvuti leiab vead, ei pea ise oma teksti kontrollima.', 'Kas oled väitega nõus? Räägi 1 minut: kuidas sa oma teksti enne saatmist kontrollid ja millise vea teed kõige sagedamini?', [
         'Kas oled väitega nõus ja millise kogemuse põhjal sa nii arvad?',
         'Millise vea teed sina kõige sagedamini ja kuidas sa seda märkad?',
-      ], [60, 90], 'Minu meelest … · Kõige sagedamini …'),
-      tag(B.vocab('084_d_vocab', 'Tunni sõnad.', ['parandus — исправление', 'mustand — черновик', 'mõjutama — влиять', 'põhjendama — обосновывать', 'kordus — повтор', 'kontrollima — проверять', 'sihitis — дополнение', 'reegel — правило', 'õigekiri — орфография', 'põhjendus — обоснование'], '2', 'half'), { topic: ['sihitis'] }),
-      B.diagram('084_d_scheme', 'cycle', { title: 'Skeem: kuidas oma teksti parandada.', instruction: 'Vaata skeemi enne kuulamist. Kuulates märgi, millist sammu hindaja soovitab.', center: 'Minu tekst', nodes: 'Loe ja otsi üht asja korraga\nLeia viga\nNimeta veatüüp: sihitis, rektsioon, sõnajärg …\nÜtle reegel: „mõjutama” + osastav\nParanda ja kirjuta vihikusse' }, 'half', 'g_notice'),
-      teach(tag(B.examListen('084_d_show', 'Kuulamine: kuidas hindaja teksti loeb.', 'Harno B2 kuulamine (vorm nagu 4. osas). Raadiosaates „Keel ja elu” räägivad saatejuht Maarika ja kirjutamisosa hindaja Andrus. Loe enne väited läbi. Kuula kaks korda ja otsusta, kas väide on õige või vale.', 'truefalse', [
+      ], [60, 90], 'Minu meelest … · Kõige sagedamini …'), CUT_V6_HOOK),
+      withReview(tag(B.vocab('084_d_vocab', 'Tunni sõnad.', ['lemmikviga — «любимая» (типичная) ошибка', 'mustand — черновик', 'mõjutama — влиять', 'asendama — заменять', 'kordus — повтор', 'märkama — замечать', 'sihitis — дополнение', 'rektsioon — управление (глагола)', 'õigekiri — орфография', 'põhjendus — обоснование'], '2', 'half'), { topic: ['sihitis', 'lemmikviga', 'rektsioon'] }), ['toimetaja', 'kommentaar', 'avaldama']),
+      B.diagram('084_d_scheme', 'cycle', { title: 'Skeem: kuidas oma teksti parandada.', instruction: 'Vaata skeemi enne kuulamist. Kuulates märgi, millist sammu hindaja soovitab.', center: 'Minu tekst', nodes: 'Loe ja otsi üht asja korraga\nLeia viga\nNimeta veatüüp: sihitis, rektsioon, sõnajärg …\nÜtle reegel: „mõjutama” + osastav\nParanda ja kirjuta vihikusse' }, 'half', 'g_read'),
+      teach(tag(B.examListen('084_d_show', 'Kuulamine: kuidas hindaja teksti loeb.', 'Raadiosaates räägivad saatejuht ja kirjutamisosa hindaja. Loe väited, kuula kaks korda ja otsusta, kas väide on õige või vale.', 'truefalse', [
         'Maarika: Tere õhtust, siin saade „Keel ja elu”. Kevadel teevad sajad inimesed eesti keele B2-taseme eksamit ja paljud kardavad kõige rohkem kirjutamist. Stuudios on kirjutamisosa hindaja Andrus. Andrus, mida te tekstis kõigepealt vaatate?',
         'Andrus: Kõigepealt seda, kas tekst täidab ülesande. Kui ülesandes on neli punkti ja kirjutaja käsitleb kolme, kaotab ta punkte ka siis, kui keel on peaaegu veatu. Seepärast soovitan enne kirjutamist teha lühikese kava ja märkida iga punkt linnukesega.',
         'Maarika: Milliseid keelevigu te B2-tasemel kõige sagedamini näete?',
@@ -582,19 +693,19 @@ export const LESSONS = withShapes({
         'Andrus: Ainult osaliselt. Programm leiab trükivead, aga ei saa aru, kas sihitis või sõnajärg sobib teie mõttega. Pealegi ei saa programm teie eest otsustada, mida te tahtsite öelda. Nii et oma silm ja oma nimekiri on ikka kõige kindlamad abilised. Ja pidage meeles: viga, mille te ise leiate ja parandate, õpetab rohkem kui kümme viga, mille parandab keegi teine.',
         'Maarika: Aitäh, Andrus! Head kirjutamist kõigile, kes kevadel eksamile lähevad.',
       ], [
-        ['Hindaja vaatab tekstis kõigepealt seda, kas tekst täidab ülesande.', true],
-        ['Kui keel on peaaegu veatu, ei kaota kirjutaja punkte ka siis, kui üks punkt puudub.', false],
-        ['Andrus soovitab enne kirjutamist teha lühikese kava ja märkida iga punkt linnukesega.', true],
-        ['Andruse sõnul tehakse sihitise vigu eriti jaatavas lauses.', false],
-        ['Andruse sõnul on lause „Seetõttu linn peaks” sõnajärje poolest õige.', false],
-        ['Rektsiooniviga on Andruse arvates üks kolmest sagedasemast veast.', true],
-        ['Andruse sõnul on hindamisel kõik vead võrdse kaaluga, nii suured kui ka väikesed.', false],
-        ['Liiga keerulised laused võivad teksti selgust vähendada.', true],
-        ['Kui tekst on ülesandest kümme sõna pikem, saab kirjutaja selle eest lisapunkte.', false],
-        ['Andrus soovitab lugeda teksti üks kord ja otsida kõike korraga.', false],
-        ['Lemmikvigade nimekirja tuleks kirjutada ka reegel ja kaks õiget näidet.', true],
-        ['Arvuti õigekirjakontroll leiab Andruse sõnul ka need sihitised, mis mõttega ei sobi.', false],
-      ]), { harno: 'L4' }), 'Kuulamine, 20 minutit (umbes 3 minutit, kaks korda). Enne kuulamist joonib õpilane väidetes alla võtmesõnad; pärast ütleb iga vale väite kohta, mida saates tegelikult öeldi, ja nimetab oma kolm lemmikviga. Saade on õppetekst.'),
+        ['Hindaja kontrollib kõigepealt, kas kirjutaja tegi seda, mida ülesanne palus.', true],
+        ['Peaaegu veatu keel korvab ühe puuduva sisupunkti.', false],
+        ['Hindaja soovitab enne kirjutamist plaani teha ja tehtud punktid ära märkida.', true],
+        ['Sihitise vigu tuleb Andruse sõnul kõige rohkem ette lausetes, kus eitust ei ole.', false],
+        ['Andrus toob lause „Seetõttu linn peaks” näiteks õigest sõnajärjest.', false],
+        ['Andrus loeb kõige sagedasemate vigade hulka ka selle, millist käänet tegusõna nõuab.', true],
+        ['Andruse arvates kaalub väike trükiviga sama palju kui viga, mille tõttu lugeja ei saa aru.', false],
+        ['Kui kirjutaja teeb pikki lauseid, mida ta ei valitse, on teksti raskem mõista.', true],
+        ['Ülesandest pikem tekst toob kirjutajale lisapunkte.', false],
+        ['Andrus soovitab aja säästmiseks otsida kõiki vigu ühe lugemisega.', false],
+        ['Oma vigade nimekirjas peaks iga vea juures olema reegel ja kaks õiget näidet.', true],
+        ['Programm oskab Andruse sõnul otsustada, kas sihitis sobib kirjutaja mõttega.', false],
+      ]), { harno: 'L4' }), 'Kuulamine, 20 minutit (umbes 3 minutit, kaks korda). Enne kuulamist joonib õpilane väidetes alla võtmesõnad; pärast ütleb iga vale väite kohta, mida saates tegelikult öeldi, ja nimetab oma kolm lemmikviga. Väited on sõnastatud teisiti kui saates (audit 2026-11-29: sõna-sõnalt koopiad olid sõnade otsimine, mitte kuulamine); tõene / väär ja järjekord on samad. Saade on õppetekst.'),
       hide(B.review('084_d_review', [['Mida küsis komisjoni liige Triin Laas ja mida soovitas ta Jaani taotluses parandada?', 'b1b2-083'], ['Moodul 15: mida kontrollid kokkuvõttes, et see ei moonutaks sisu ega numbreid?', 'b1b2-074'], 'Ütle nimisõnaga: „Bussid käivad õhtuti harva.” (… tõttu)']), '„Mäletad?” → Harjuta (v5 §4)'),
       hide(B.text('084_d_hook', 'Kõne emale', 'Helgi läheb juunis pensionile. Ta on olnud õpetaja 38 aastat ja tema kool Tartus korraldab talle lahkumisõhtu. Jaan ja Sofia tahavad pidada seal pere nimel kõne. Kõne kirjutab Sofia: see on tema kingitus emale ja ühtlasi viimane harjutus enne eksamit. Mustand on valmis, kuid Sofia teab, et tal on omad „lemmikvead”. Ta küsib Helgilt nõu, kuidas oma teksti parandada, kuid ei ütle, milleks tal seda vaja on. Helgi saadab vastu oma meetodi.'), 'story text (v5 G7: the cast in one lesson only)'),
       hide(tag(B.reading('084_d_method', 'Helgi kiri.', 'Loe Helgi kirja Sofiale. Pane tähele, mis järjekorras ta soovitab teksti lugeda ja mida igal korral otsida.', 'Kuidas oma teksti parandada', [
@@ -651,14 +762,15 @@ export const LESSONS = withShapes({
       hide(tag(B.writing('084_d_write', 'Kõne puhas lõik.', 'Kirjuta Sofia kõne üks lõik puhtalt ümber (10–12 lauset): Helgi kui õpetaja ja ema. Kasuta vestluse parandusi ja kontrolli teksti Helgi kuue sammuga.', [10, 12], ['mõjutas', 'ei parandanud', 'õpetas', 'eelmisel aastal', 'siiski'], 3), { task: 'W10' }), 'extra writing task (v5: one writing task per lesson, at home)'),
     ],
     practice: [
-      B.notice('084_d_notice', 'Märka: kuidas parandust põhjendada.', [
-        '**Nimeta viga**: See on kordus · käände viga · sihitise viga · tegevusnime viga · sõnajärje viga · sidendi viga.',
-        '**Nimeta reegel**: „Mõjutama” **nõuab** osastavat. · Eituse **korral** on sihitis osastavas. · Pärast määrust **tuleb** tegusõna teisele kohale.',
-        '**Näita parandust**: **Parandasin** „kõigile õpilastele” → „kõiki õpilasi”, **sest**… · **Asendasin** sõna „väga” sõnaga „eriti”. · **Jätsin** sõna „aga” **ära**.',
-        '**Tegevusnimi**: pean, tahan, armastan + **da** (õpetada) · hakkan, õpetan, käin + **ma** (lugema)',
-        '**Ära põhjenda nii**: „See kõlab paremini.” · „Nii on ilusam.” — need ei aita järgmisel korral.',
-      ], 'full'),
-      B.errorfix('084_p_fix', 'Paranda viga ja nimeta reegel.', 'Igas lauses on üks viga. Kirjuta lause õigesti ja nimeta endale reegel: sihitis, rektsioon, sõnajärg, tegevusnimi või kordus.', [
+      teach(B.notice('084_d_notice', 'Märka: mida tegusõna nõuab ja kuidas parandust põhjendada.', [
+        'Põhjenda parandust reegliga: „Mõjutama” nõuab osastavat — mõjutab kõiki elanikke (mitte „kõigile elanikele”). Mitte: „See kõlab paremini.”',
+        'Rektsioon: praamiühendus **mõjutab** saare elu (mida?) · õpilased sõltuvad **praamigraafikust** (millest?) · võrdlesid **kulusid** (mida?) · ei arvesta **keskkonnamõjuga** (millega?) · ei ole huvitatud **ehitamisest** (millest?)',
+        'Tegevusnimi: tuleb **arvestada** · ei olnud võimalik raha **leida** (tuleb / võimalik + da) · hakkama, õpetama, käima + ma',
+        'Sihitis: võib muuta saare rahulikku **elurütmi** (tegevus kestab → osastav) · eituses on sihitis alati osastavas.',
+        'Sidend: **samas** / **teisest küljest** (vastandamine) · …, **mistõttu** jäi plaan pooleli (tagajärg).',
+        'Vene keeles: «влияет на всех» = mõjutab kõiki · «зависит от расписания» = sõltub graafikust · «заинтересован в строительстве» = huvitatud ehitamisest.',
+      ], 'full'), 'Reegel 5 minutit. Õpilane nimetab saatest kolm sagedast viga ja ütleb iga reegli ühe näitega. Rõhutatud vormid toodab artikkel „Sild saarele”; vigade parandamise ja viisaka tagasiside read on Harjutas.'),
+      hide(B.errorfix('084_p_fix', 'Paranda viga ja nimeta reegel.', 'Igas lauses on üks viga. Kirjuta lause õigesti ja nimeta endale reegel: sihitis, rektsioon, sõnajärg, tegevusnimi või kordus.', [
         ['Me ei saanud teie eelmise nädala kiri õigel ajal kätte.', 'Me ei saanud teie eelmise nädala kirja õigel ajal kätte.'],
         ['Bussiliini sulgemine mõjutab kõigile küla elanikele.', 'Bussiliini sulgemine mõjutab kõiki küla elanikke.'],
         ['Seetõttu vald peaks kaaluma teist väljumist.', 'Seetõttu peaks vald kaaluma teist väljumist.|Seetõttu peaks vald teist väljumist kaaluma.'],
@@ -667,18 +779,18 @@ export const LESSONS = withShapes({
         ['Kuigi internet on kiire, aga paljud eelistavad kohtuda.', 'Kuigi internet on kiire, eelistavad paljud kohtuda.'],
         ['Ministeerium ei kavatse muudatust koolidele peale suruma.', 'Ministeerium ei kavatse muudatust koolidele peale suruda.'],
         ['Pood on väike ja pood on vana ja pood suletakse.', 'Pood on väike ja vana ning see suletakse.|Väike ja vana pood suletakse.'],
-      ]),
-      tag(B.table('084_p_reg', 'Tagasiside viisakalt.', 'Paremas veerus on järsk märkus öeldud konstruktiivse tagasisidena. Kirjuta lünka puuduv sõna või väljend.', 'Järsk märkus, Viisakas tagasiside', [
+      ]), CUT_V6_FORM),
+      hide(tag(B.table('084_p_reg', 'Tagasiside viisakalt.', 'Paremas veerus on järsk märkus öeldud konstruktiivse tagasisidena. Kirjuta lünka puuduv sõna või väljend.', 'Järsk märkus, Viisakas tagasiside', [
         'Su tekst on täiesti segane. | [Soovitan/Soovitaksin] lisada iga lõigu algusesse teemalause.',
         'Sõnajärg on jälle vale! | Pärast silda tuleb tegusõna [teisele kohale].',
         'Miks sa „väga” kogu aeg kordad? | Sõna „väga” kordub; mõnes kohas [võiks] selle asendada.',
         'See lõpp on mõttetu. | Järeldus võiks lisada [uue mõtte], mitte korrata sissejuhatust.',
         'Sa ei vastanud üldse ülesandele. | Tekstist [puudub] ülesande kolmas punkt.',
         'Kirjutad nagu ametnik, igav. | Sõbrale kirjutatud kirja toon on [liiga ametlik].',
-        'Need komad on kõik valed. | Enne sõnu „et”, „kui” ja „sest” on [vaja koma].',
+        'Need komad on kõik valed. | Enne sidendeid „et” ja „sest” on [vaja koma].',
         'Hea tekst, aga lühike. | Tekst on selge, aga ma [lisaksin] veel ühe näite.',
-      ], 'g_notice'), { task: 'W12' }),
-      teach(tag(B.formtext('084_p_case', 'Õige vorm artiklis.', 'Loe artiklit silla vaidlusest. Kirjuta lünka sulgudes oleva sõna õige vorm ja mõtle, mida tegusõna või väljend nõuab; kui sulgudes on sidendi ülesanne, kirjuta sobiv sidend. Pärast lugemist ütle paarilisele, kumma poole argumendid sind rohkem veenavad.', 'Sild saarele: unistus või raiskamine?', [
+      ], 'g_notice'), { task: 'W12' }), CUT_V6_REGISTER),
+      teach(tag(B.formtext('084_p_case', 'Õige vorm artiklis.', 'Kirjuta lünka sulgudes oleva sõna õige vorm; mõtle, mida tegusõna nõuab. Kui sulgudes on sidendi ülesanne, kirjuta sobiv sidend.', 'Sild saarele: unistus või raiskamine?', [
         'Saare ja mandri vahel sõidavad praamid. Juba aastakümneid arutatakse, kas saarele tuleks ehitada sild. Silla pooldajate sõnul [mõjutab] (mõjutama) praamiühendus kogu saare elu: ettevõtjad, õpilased ja haiglasse sõitjad sõltuvad [praamigraafikust] (praamigraafik). Tormiga võib praam jääda hoopis sadamasse.',
         '',
         'Sild oleks väga kallis. [Samas|Teisest küljest] (vastandamine) maksavad ka praamid aastate jooksul palju, sest laevu tuleb hooldada ja lõpuks välja vahetada. Mõned asjatundjad on võrrelnud mõlema lahenduse [kulusid] (kulud) ja leidnud, et pikas plaanis ei pruugi sild olla kallim. Kriitikute sõnul ei arvesta arvutused piisavalt [keskkonnamõjuga] (keskkonnamõju).',
@@ -688,7 +800,15 @@ export const LESSONS = withShapes({
         'Lõpuks pidi valitsus otsustama, kas planeerimist jätkata. Riigieelarvest ei olnud võimalik selleks raha [leida] (leidma), [mistõttu|seetõttu] (tagajärg) jäi plaan pooleli. Silla unistusest ei ole siiski kõik loobunud, ja vaidlus jätkub.',
         '',
         'Allikas: KeeleSepp õppetekst.',
-      ]), { voice: 'article' }), 'Üks-ühele: õpetaja on silla pooldaja ja toob kaks argumenti; õpilane vastab silla vastase argumentidega artiklist ja põhjendab iga lünga vormi reegliga (mõjutama + osastav, sõltuma + seestütlev, arvestama + kaasaütlev). Tekst on kohandatud õppetekst.'),
+      ]), { voice: 'article', task: 'G08' }), 'Üks-ühele: õpetaja on silla pooldaja ja toob kaks argumenti; õpilane vastab silla vastase argumentidega artiklist ja põhjendab iga lünga vormi reegliga (mõjutama + osastav, sõltuma + seestütlev, arvestama + kaasaütlev). Tekst on kohandatud õppetekst.'),
+      voiceCorner('084_p_voice', 'õ, ä, ö, ü.', 'Kuula õpetajat ja loe järele. Hoia õ, ä, ö ja ü selged; ära asenda neid tähtedega o, a ja u.', [
+        'Õigekirjakontroll ei leia kõiki vigu.',
+        'Sõnajärg on pärast silda väga tähtis.',
+        'Ühe vea leiad, kui loed teksti mitu korda.',
+        'Praamiühendus mõjutab kogu saare elu.',
+        'Märgi iga parandus ja põhjenda seda reegliga.',
+      ], 'vokaalid', 'Hääldusnurk (v6), 5 minutit, üks fookus — vokaalid õ, ä, ö, ü. Vene keele kõnelejal kipub õ kõlama nagu ы või o ja ü nagu ю: näita suu asendit (õ — huuled laiali, keel taga; ü — huuled ümarad nagu u, keel ees nagu i). Loe kõigepealt ainult sõnad (õigekiri, sõnajärg, ühe, mõjutab, märgi), siis read. Samu sõnu ütleb õppija tagasisides autorile.'),
+      purpose(draft('084_p_draft', 'kiri keelekoolile', 'Kirjuta kirja algus: pöördumine, sinu seisukoht ja esimene põhjus. Vähemalt 5 lauset.', 'grammatika (sihitis, rektsioon, sõnajärg silla järel): märgi ainult rida, õppija leiab vea ise ja nimetab reegli'), 'Kirja algus on valmis ja sa leiad selles ise kolm viga.'),
       hide(teach(tag(B.examListen('084_p_show', 'Eksaminurk: vestlussaade.', 'Harno B2 kuulamine 4. „Päevateemas” räägivad kirjutamisosa hindaja Reet Kallas ja eelmisel kevadel eksami sooritanud Natalja. Kuulake saadet kaks korda ja otsustage, kas väide on õige või vale.', 'truefalse', [
         'Ülle: „Päevateema” jätkub. Märtsis teevad sajad inimesed B2 eesti keele eksamit. Stuudios on kirjutamisosa hindaja Reet Kallas ja Natalja, kes sooritas eksami eelmisel kevadel. Reet, mida te tekstis kõigepealt vaatate?',
         'Reet: Kõigepealt seda, kas tekst täidab ülesande. Kui ülesandes on neli punkti ja kirjutaja käsitleb kolme, kaotab ta punkte isegi siis, kui keel on veatu.',
@@ -735,15 +855,23 @@ export const LESSONS = withShapes({
       hide(tag(B.writing('084_p_write', 'Sõnum Maretile.', 'Kirjuta Maretile lühike sõnum (6–8 lauset): kolm viga, mis sa oma proovikirjas leidsid, kuidas sa need parandasid ja miks. Lõpus küsi Maretilt ühe reegli kohta.', [6, 8], ['parandasin', 'sest', 'nõuab', 'sõnajärg', 'sihitis'], 3), { task: 'W02' }), 'extra writing task (v5: one writing task per lesson, at home)'),
     ],
     transfer: [
-      B.planning('084_t_plan', 'Argumendi plaan (5 minutit).', 'Vali pool ja kirjuta märksõnadega; kasuta ka raadiosaate mõtteid. Edukriteeriumid: 1) seisukoht on esimeses lauses; 2) igal argumendil on oma näide; 3) vastad vähemalt ühele vastaspoole argumendile.', ['Minu seisukoht:', 'Argument 1 ja näide:', 'Argument 2 ja näide:', 'Vastaspoole argument ja minu vastus:', 'Ühine ettepanek, mida võiksin pakkuda:'], 1),
-      teach(tag(B.rolecards('084_t_debate', 'Väitlus: arvutis või käsitsi? (kuni 4 minutit)', 'Teema: kas keeleeksami kirjutamisosa peaks tegema arvutis koos õigekirjakontrolliga? A on poolt, B on vastu; vali ise, kumba poolt kaitsed. Kõigepealt ütleb kumbki 30 sekundiga oma seisukoha, siis vaielge kaartide ja oma näidetega ning leppige kokku ühine ettepanek keelekoolile.',
+      hide(B.planning('084_t_plan', 'Argumendi plaan (5 minutit).', 'Vali pool ja kirjuta märksõnadega; kasuta ka raadiosaate mõtteid. Edukriteeriumid: 1) seisukoht on esimeses lauses; 2) igal argumendil on oma näide; 3) vastad vähemalt ühele vastaspoole argumendile.', ['Minu seisukoht:', 'Argument 1 ja näide:', 'Argument 2 ja näide:', 'Vastaspoole argument ja minu vastus:', 'Ühine ettepanek, mida võiksin pakkuda:'], 1), CUT_V6_PLAN),
+      hide(teach(tag(B.rolecards('084_t_debate', 'Väitlus: arvutis või käsitsi? (kuni 4 minutit)', 'Teema: kas keeleeksami kirjutamisosa peaks tegema arvutis koos õigekirjakontrolliga? A on poolt, B on vastu; vali ise, kumba poolt kaitsed. Kõigepealt ütleb kumbki 30 sekundiga oma seisukoha, siis vaielge kaartide ja oma näidetega ning leppige kokku ühine ettepanek keelekoolile.',
         'Kaart A (poolt): märksõnad, ehita neist ise argument ja too näide. 1) töö — klaviatuur, igapäev; 2) parandamine — ümber kirjutama, kiirus; 3) hindaja — loetav tekst.',
         'Kaart B (vastu): märksõnad, ehita neist ise argument ja too näide. 1) õigekirjakontroll — varjab oskust; 2) harjumus — klaviatuur, tempo; 3) käsitsi — mõtlemine, vähem kordusi.',
         ['Olen osaliselt nõus, kuid…', 'Toon näite:…'], ['Teisalt tuleb arvestada…', 'Kas lepime kokku, et…?']), { task: 'S17' }),
-      'Üks-ühele: õpetaja võtab vastaspoole. Ütle enne kolm edukriteeriumi (seisukoht esimeses lauses, argument näitega, vastus vastuargumendile). Väitluse keskel too ootamatu küsimus: „Aga mis siis, kui eksamil läheb arvuti katki?” Lõpus ühine ettepanek ja 1 minut tagasisidet: üks tugevus, üks parandus.'),
-      tag(homeLines(B.letter('084_t_letter', 'Kodus: kiri keelekoolile (umbes 140 sõna).', 'Kirjuta oma keelekooli või kursuse korraldajale 140–160 sõna: kas eksamiks valmistudes peaks harjutama kirjutamist arvutis või käsitsi? Põhjenda ja tee üks konkreetne ettepanek. Pöördumise, alguse ja lõpetuse vali ise. Enne saatmist loe tekst kolm korda — sisu, vormid, õigekiri — ja märgi kolm parandust koos reegliga. Õpetaja hindab kirja allpool oleva juhendi järgi.', '', '', [140, 160]), 12), { task: 'W03', level: 4 }),
+      'Üks-ühele: õpetaja võtab vastaspoole. Ütle enne kolm edukriteeriumi (seisukoht esimeses lauses, argument näitega, vastus vastuargumendile). Väitluse keskel too ootamatu küsimus: „Aga mis siis, kui eksamil läheb arvuti katki?” Lõpus ühine ettepanek ja 1 minut tagasisidet: üks tugevus, üks parandus.'), 'v6 G17 + audit 2026-11-29: the third „Väitlus argumendikaartidega” of the module (081, 084, 085); the main task is the editor–author talk 084_t_edit — correcting a text and giving the rule is the lesson\'s skill'),
+      teach(mainTask(purpose(B.rolecards('084_t_edit', 'Toimetaja ja autor: tagasiside kirjale (kuni 4 minutit).', 'Sa oled valla lehe toimetaja. Õpetaja on lugeja, kelle kiri tuleb avaldada. Ütle kolm parandust koos reegliga ja leppige kokku muudatused.',
+        'Lugeja kiri toimetusele: „Uus sõiduplaan mõjutab kõigile meie küla eakatele. Vald ei ole küsinud elanike arvamus. Seetõttu vald peaks otsuse edasi lükkama. Kuigi õhtune buss on sageli tühi, aga ilma selleta ei jõua paljud arsti juurde. Oleme huvitatud sellega, et buss käiks vähemalt kaks korda päevas.”\nSinu eesmärk: kolm parandust koos reegliga, üks soovitus sisu kohta ja kokkulepe, mis päevaks autor parandatud teksti saadab.',
+        'Autori kaart on õpetajal.',
+        ['Siin on … viga, sest … nõuab …', 'Soovitaksin …'], ['Kas olete nõus, et …?']), 'Lugeja kiri ilmub lehes korrektsena ja autor teab, miks midagi muutus.'), 'roleplay',
+      ['Minu kommentaar: siin on … viga, sest „…” nõuab …', 'Soovitaksin asendada … sõnaga …', 'Kas olete nõus, et …?'],
+      'Paku autorile ka üks sisuline parandus (näide või uus argument) ja põhjenda, miks see lugejat veenab.', { task: 'S10' }),
+      'Õpetaja kaart (autor; ära näita õppijale). Varjatud info: 1) „mõjutab kõigile” on autori arvates õige, sest „nii öeldakse meie töökohas” — õppija peab reegli selgelt ja viisakalt ütlema (mõjutama + osastav: mõjutab kõiki eakaid); 2) autor tahab, et kiri ilmuks juba reedel — leht ilmub neljapäeval, nii et parandatud tekst peab tulema kolmapäevaks; 3) autor ei taha lauset „Seetõttu vald peaks …” muuta, sest „see on kõige tähtsam lause” — õppija selgitab, et sisu jääb samaks, muutub ainult sõnajärg. Vead: mõjutab kõiki eakaid · elanike arvamust · Seetõttu peaks vald · „aga” ära · huvitatud sellest. Õnnestunud, kui õppija nimetab vähemalt kolm viga koos reegliga (mitte „nii kõlab paremini”), annab tagasiside viisakalt (Soovitaksin …, Kas olete nõus, et …?), reageerib autori vastuväitele ja lepib kokku kuupäeva. Seejärel 1 minut tagasisidet: üks tugevus, üks parandus.'),
+      exitTalk('084_t_exit', 'Ütle 30 sekundiga oma kõige sagedasem viga, selle reegel ja üks õige näide.', ['Millise vea parandasid täna kõige rohkem?', 'Mis reegel seal kehtib? Too näide.'], 'Kas õppija nimetab reegli (mitte „kõlab paremini”) ja annab õige näite?', 'S16'),
+      purpose(selfCheck('084_t_self', ['Sain raadiosaatest aru, mida hindaja tekstis kõigepealt vaatab ja milliseid vigu kõige sagedamini näeb.', 'Andsin autorile viisakalt tagasisidet: kolm parandust koos reegliga.', 'Leian oma tekstist sihitise, rektsiooni ja sõnajärje vead ning põhjendan parandust reegliga.'], 'Ma oskan teksti parandada', 'Ma oskan …'), 'Hindad ise, mida sa tunnis õppisid, ja tõendad seda oma lausega.'),
+      tag(homeTask(homeLines(purpose(B.letter('084_t_letter', 'Kodus: kiri keelekoolile (umbes 140 sõna).', `Lõpeta mustand: kiri keelekoolile 140–160 sõna. Kas harjutada kirjutamist arvutis või käsitsi? Märgi kolm parandust koos reegliga. ${HARJUTA}`, '', '', [140, 160]), 'Keelekool saab sinu põhjendatud ettepaneku ja sina näed oma vigu.'), 12)), { task: 'W03', level: 4 }),
       writingRubric('084_t_rubric', 'Hindamisjuhend: kiri keelekoolile (12 punkti).', 'Piiripealne näidis (7/12 ≈ 58 %): „Tere! Minu arvates on arvuti parem. Arvutis ma kirjutan kiiresti ja programm parandab minu vead. Aga käsitsi on ka hea. Ma tahan, et te mõtlete sellest. Aitäh” Hinnang: ülesanne ja register 2 (seisukoht on, ettepanek on ebamäärane, lõpetus on liiga lühike), ülesehitus 2, sõnavara 2, grammatika 1 („Arvutis ma kirjutan” — sõnajärg; „et te mõtlete sellest” → „et te selle üle mõtleksite”). Kolm märgitud parandust reegliga tõstavad grammatika punkti: 8/12 (67 %).'),
-      B.selfcheck('084_t_self', ['Ma loen oma teksti mitu korda ja otsin iga kord üht asja.', 'Ma nimetan iga paranduse juures reegli.', 'Ma kaitsen väitlusel oma seisukohta näitega.'], 'Ma oskan oma teksti parandada', 'Ma oskan …'),
       hide(B.text('084_t_sit', 'Proovieksam ja kursuse koosolek', 'Kolm nädalat enne eksamit korraldab Maret kursusel kirjutamisosa proovieksami. Ülesanne on seekord päris, sest Jaan vajab seda teksti kohviku avamiseks: kirjuta kohviku kõrvalmaja elanikele umbes 140-sõnaline kiri. Teata avamise kuupäev (18. aprill), vabanda remondi müra pärast, kutsu naabrid avamisele ja selgita, kuidas mürast teada anda. Enne kirjutamist loe nelja allikat, mille Jaan on kogunud. Pärast kirjutamist vahetate tekstid ja hindate neid rubriigi järgi. Tunni lõpus on kursuse koosolek: igaüks räägib umbes minuti, millised kolm viga ta oma tekstis leidis ja millise reegli järgi need parandas. Maret palub kõne kodus salvestada, et kuulata see enne eksamit uuesti.'), 'story text (v5 G7: the cast in one lesson only)'),
       hide(tag(B.reading('084_t_sources', 'Allikad naabrite kirja jaoks.', 'Loe nelja allikat, mille Jaan on kogunud. Vasta küsimustele ühe kuni kolme sõnaga nii, nagu see läheks naabrite kirja.', 'Välikohvikud ja öörahu Nõmmel', [
         '1. Linnaosa valitsuse teade. Suvisel hooajal võivad kohvikud kasutada välisterrassi 1. maist 30. septembrini. Terrassi loa saamiseks on vaja maja omaniku kirjalikku nõusolekut ja terrassi plaani. Öörahu kehtib kella 23-st kella 7-ni. Elamute lähedal soovitab linnaosa aga lõpetada muusika juba kell 22. Kaebuste korral kontrollib müra linna järelevalve. Kui reegleid rikutakse korduvalt, võidakse terrassi luba peatada kuni hooaja lõpuni. Linnaosa soovitab kohvikutel enne hooaja algust naabritega kohtuda ja kokkulepped kirja panna, sest kirjalik kokkulepe aitab vaidlusi vältida.',
@@ -772,13 +900,24 @@ export const LESSONS = withShapes({
   'b1b2-085': {
     title: 'Kontroll 17 — kirjutamine ja rääkimine',
     assessment: true,
-    canDo: 'Ma kirjutan iseseisvalt kolleegile sobivas registris umbes 140-sõnalise kirja ning räägin pärast kahte minutit ettevalmistust ühe minuti ja arutlen; Harno lävi on 60 %.',
+    canDo: 'Ma kirjutan iseseisvalt umbes 180-sõnalise arvamusloo ning räägin pärast kahte minutit ettevalmistust ühe minuti ja arutlen; Harno lävi on 60 % ja ükski osa ei tohi olla 0 punkti.',
     discover: [
-      B.text('085_d_intro', 'Kontroll 17: kirjutamine ja rääkimine (45 minutit)', 'Kontrollis on kaks osaoskust. Kirjutamine (30 minutit): kiri umbes 140 sõna ilma sõnaraamatuta, 12 punkti. Rääkimine (umbes 10 minutit): üheminutiline sõnavõtt pärast kahte minutit ettevalmistust ja arutelu õpetajaga, 12 punkti. Kokku 24 punkti. Harno: sooritatud alates 60 % (vähemalt 15 punkti) ja ükski osa ei tohi olla 0 punkti. KeeleSepp: eksamiks valmis alates 70 % (17 punkti), meie tunnistus alates 80 % (20 punkti) — see on sisemine lävi.'),
-      B.vocab('085_d_vocab', 'Kirjutamise sõnad', ['arvamus — мнение', 'argument — аргумент', 'taotlus — заявление', 'ametlik — официальный', 'lõik — абзац', 'sidend — связка', 'järeldus — вывод', 'parandama — исправлять', 'probleem — проблема', 'lahendus — решение'], '2', 'half'),
-      B.diagram('085_d_plan', 'timeline', { title: 'Kontrolli ajakava (45 minutit).', instruction: 'Vaata ajakava ja jaga oma aeg ise.', nodes: '0–5 min | sissejuhatus ja sõnad\n5–10 min | kirja kava\n10–30 min | kirjutamine\n30–35 min | oma teksti kontroll\n35–45 min | 2 min mõtlemist, 1 min kõnet, arutelu' }, 'half', 'g_notice'),
-      PART('085_t_wpart', 'W', { minutes: 30, points: 12, tasks: 1, note: 'Kiri umbes 140 sõna: 5 minutit kava, 20 minutit kirjutamist, 5 minutit enesekontrolli. Neli kriteeriumi × 0–3 punkti = 12 toorpunkti. Harno: sooritatud alates 60 %. KeeleSepp: eksamiks valmis alates 70 %, tunnistus alates 80 % (sisemine lävi).' }),
-      B.errorfix('085_d_check', 'Keelekontroll: paranda oma tüüpvead.', 'Igas lauses on üks viga: sihitis, rektsioon, sõnajärg, tegevusnimi või sidend. Kirjuta lause õigesti.', [
+      teach(B.text('085_d_intro', 'Kontroll 17: kirjutamine ja rääkimine (45 minutit)', 'Kontrollis on kaks osaoskust. Kirjutamine (30 minutit): arvamuslugu umbes 180 sõna ilma sõnaraamatuta, 12 punkti. Rääkimine (umbes 10 minutit): üheminutiline sõnavõtt pärast kahte minutit ettevalmistust ja arutelu õpetajaga, 12 punkti. Kokku 24 punkti. Harno: sooritatud alates 60 % (vähemalt 15 punkti) ja ükski osa ei tohi olla 0 punkti. KeeleSepp: eksamiks valmis alates 70 % (17 punkti), meie tunnistus alates 80 % (20 punkti) — see on sisemine lävi.'),
+        'Kontroll 17 (v6): kirjutamine + rääkimine (moodulid 7 L + W, 8 R + S, 9 R + W, 10 L + S …; kirjutamise moodul lõpeb kirjutamisega). Kirjutamine on arvamuslugu umbes 180 sõna (Harno W2b) — mooduli põhitekst (081, 083), mitte tunni koopia: uus teema (küla kool). Rääkimine on külma ülesande 081_d_cold tõeline paralleel: sama tingimus (2 minutit mõtlemist, 1 minut kõnet, fraase ei ole), sama tüüpi väide, uus teema. Punktid: W 12 (4 × 0–3, 085_t_wscore) + S 12 (4 × 0–3 kirjeldustega, 085_t_srubric) = 24; lävendid 15 / 17 / 20; ükski osa ei tohi olla 0 punkti. Varasemast (≈ 20 %): keelekontrolli read 6 ja 8 (kuigi … aga, tänulik … eest — moodulid 7–9 ja 14), arutelu küsimused 1 ja 2 (e-riik moodul 14, kaugtöö moodul 12). Keelekontroll on soojendus ilma punktideta (5 minutit).'),
+      hide(B.vocab('085_d_vocab', 'Kirjutamise sõnad', ['arvamus — мнение', 'argument — аргумент', 'taotlus — заявление', 'ametlik — официальный', 'lõik — абзац', 'sidend — связка', 'järeldus — вывод', 'parandama — исправлять', 'probleem — проблема', 'lahendus — решение'], '2', 'half'), 'audit 2026-11-29: a word list with Russian translations on a control sheet helps the test; the module\'s words are practised in Harjuta'),
+      B.diagram('085_d_plan', 'timeline', { title: 'Kontrolli ajakava (45 minutit).', instruction: 'Vaata ajakava ja jaga oma aeg ise.', nodes: '0–3 min | juhend ja punktid\n3–8 min | keelekontroll (punkte ei anta)\n8–13 min | arvamusloo kava\n13–33 min | kirjutamine\n33–35 min | oma teksti kontroll\n35–45 min | 2 min mõtlemist, 1 min kõnet, arutelu' }, 'half', 'g_notice'),
+      B.errorfix('085_d_checkb', 'Keelekontroll enne kirjutamist (5 minutit, punkte ei anta).', 'Igas lauses on üks viga: sihitis, rektsioon, sõnajärg, tegevusnimi või sidend. Kirjuta lause õigesti.', [
+        ['Vallavalitsus ei ole meie ettepanekule veel ühtegi vastus saatnud.', 'Vallavalitsus ei ole meie ettepanekule veel ühtegi vastust saatnud.'],
+        ['Uus parkimiskord mõjutab eelkõige kesklinna elanikele.', 'Uus parkimiskord mõjutab eelkõige kesklinna elanikke.'],
+        ['Bussiliin suleti, seetõttu paljud eakad peavad nüüd taksoga sõitma.', 'Bussiliin suleti, seetõttu peavad paljud eakad nüüd taksoga sõitma.'],
+        ['Kogu küla sõltub sellega, kas pood jääb talveks lahti.', 'Kogu küla sõltub sellest, kas pood jääb talveks lahti.'],
+        ['Volikogu otsustas hakata korraldada elanike koosolekuid igal kuul.', 'Volikogu otsustas hakata korraldama elanike koosolekuid igal kuul.|Volikogu otsustas hakata igal kuul korraldama elanike koosolekuid.'],
+        ['Kuigi kiire internet jõudis külla mullu, aga kaugtööd teeb ikka vähe inimesi.', 'Kuigi kiire internet jõudis külla mullu, teeb kaugtööd ikka vähe inimesi.'],
+        ['Ettevõtjad ei ole rahul uue liikluskorralduse.', 'Ettevõtjad ei ole rahul uue liikluskorraldusega.'],
+        ['Täname teid kiire ja asjaliku vastuse.', 'Täname teid kiire ja asjaliku vastuse eest.'],
+      ]),
+      PART('085_t_wpart', 'W', { minutes: 30, points: 12, tasks: 1, note: 'Arvamuslugu umbes 180 sõna: 5 minutit kava, 20 minutit kirjutamist, 5 minutit enesekontrolli. Neli kriteeriumi × 0–3 punkti = 12 toorpunkti. Harno: sooritatud alates 60 %. KeeleSepp: eksamiks valmis alates 70 %, tunnistus alates 80 % (sisemine lävi).' }),
+      hide(B.errorfix('085_d_check', 'Keelekontroll: paranda oma tüüpvead.', 'Igas lauses on üks viga: sihitis, rektsioon, sõnajärg, tegevusnimi või sidend. Kirjuta lause õigesti.', [
         ['Kahjuks ei saanud me linnaosa valitsuselt kahe nädala jooksul ühtegi vastus.', 'Kahjuks ei saanud me linnaosa valitsuselt kahe nädala jooksul ühtegi vastust.'],
         ['Uus bussigraafik, mis hakkab kehtima septembrist, mõjutab kõigile valla koolilastele.', 'Uus bussigraafik, mis hakkab kehtima septembrist, mõjutab kõiki valla koolilapsi.'],
         ['Elanike arvamust ei ole veel küsitud, seetõttu vallavolikogu peaks otsuse edasi lükkama.', 'Elanike arvamust ei ole veel küsitud, seetõttu peaks vallavolikogu otsuse edasi lükkama.'],
@@ -787,11 +926,12 @@ export const LESSONS = withShapes({
         ['Kuigi internet on meie külas juba kiire, aga kaugtööd teeb ikka vähe inimesi.', 'Kuigi internet on meie külas juba kiire, teeb kaugtööd ikka vähe inimesi.'],
         ['Valla lõplik otsus sõltub sel aastal eelkõige riigi toetus.', 'Valla lõplik otsus sõltub sel aastal eelkõige riigi toetusest.'],
         ['Oleme teile väga tänulikud teie kiire ja asjaliku abi.', 'Oleme teile väga tänulikud teie kiire ja asjaliku abi eest.'],
-      ]),
-      tag(homeLines(B.letter('085_t_w1', 'Kirjutamine: kiri kolleegile (umbes 140 sõna).', 'Kolleeg palus sind reedel kliendikohtumisele enda asemele, kuid sa ei saa. Kirjuta talle 140–160 sõna: miks, keda soovitad asemele ja mida kliendi juures teadma peab. Pöördumise ja lõpetuse vali ise.', '(pöördumine)', '(lõpetus ja nimi)', [140, 160]), 12), { task: 'W13', harno: 'W1' }),
-      writingRubric('085_t_wscore', 'Kirjutamise hindamine (12 punkti).', true, 'Kontrolli hindamine: sama juhend nagu tundides 081–084. Piiripealne töö on 7/12 (58 %); 8/12 (67 %) on Harno lävest üle, 9/12 (75 %) KeeleSepa 70 % lävest üle.'),
-      PART('085_t_spart', 'S', { minutes: 10, points: 12, tasks: 1, note: 'Sõnavõtt (1 min) ja arutelu (kuni 4 min): 4 kriteeriumi × 0–3 = 12 toorpunkti.' }),
-      teach(withInstruction(B.examiner('085_d_mono', 'elu Eesti eri paikades: linnas, maal ja saartel', [
+      ]), 'audit 2026-11-29: the sentences were near-copies of 084_p_fix (memory, not transfer); the warm-up is 085_d_checkb with new sentences (new id: scored items changed)'),
+      hide(tag(homeLines(B.letter('085_t_w1', 'Kirjutamine: kiri kolleegile (umbes 140 sõna).', 'Kolleeg palus sind reedel kliendikohtumisele enda asemele, kuid sa ei saa. Kirjuta talle 140–160 sõna: miks, keda soovitad asemele ja mida kliendi juures teadma peab. Pöördumise ja lõpetuse vali ise.', '(pöördumine)', '(lõpetus ja nimi)', [140, 160]), 12), { task: 'W13', harno: 'W1' }), 'audit 2026-11-29: the writing module\'s control tested only a 140-word letter to a colleague (a register the module did not teach); the control text is now the ~180-word opinion piece 085_t_essay (Harno W2b, lessons 081 and 083)'),
+      tag(homeLines(B.letter('085_t_essay', 'Kirjutamine: arvamuslugu valla lehele (umbes 180 sõna).', 'Valla leht küsib: kas küla kool tuleks sulgeda, kui lapsi on alla kümne? Kirjuta arvamuslugu (170–190 sõna): seisukoht, kaks argumenti, vastuargument, järeldus.', 'Pealkiri:', 'Sinu nimi, vald', [170, 190]), 16), { task: 'W14', harno: 'W2b' }),
+      half(writingRubric('085_t_wscore', 'Kirjutamise hindamine (12 punkti).', true, 'Kontrolli hindamine: sama juhend nagu tundides 081–084. Piiripealne töö on 7/12 (58 %): seisukoht ja kaks argumenti on olemas, kuid vastuargumendile ei vastata, laused on loetelu ja sõnajärg silla järel on kolm korda vale. 8/12 (67 %) on Harno lävest üle, 9/12 (75 %) KeeleSepa 70 % lävest üle. Kui mõni kriteerium on 0, ei ole kirjutamisosa sooritatud.')),
+      PART('085_t_spart', 'S', { minutes: 10, points: 12, tasks: 1, note: 'Sõnavõtt (1 min pärast 2 min ettevalmistust) ja arutelu (kuni 4 min): 4 kriteeriumi × 0–3 = 12 toorpunkti, kirjeldused juhendis.' }),
+      hide(teach(withInstruction(B.examiner('085_d_mono', 'elu Eesti eri paikades: linnas, maal ja saartel', [
         'Kus sa praegu elad ja mis sulle selle koha juures kõige rohkem meeldib?',
         'Kas sinu arvates on Eestis lihtsam elada suures linnas või maal? Miks?',
         'Mida peaks riik tegema, et noored pered ei lahkuks väikestest kohtadest?',
@@ -799,12 +939,23 @@ export const LESSONS = withShapes({
         'Kas väikese külakooli võib sinu meelest liita suurema kooliga, kui lapsi jääb vähemaks?',
         'Kas saartele tasub ehitada sild või piisab praamist? Põhjenda.',
       ], 'B2', [60, 180]), 'Mõtle 2 minutit ja räägi 1 minut: millises Eesti paigas tahaksid elada kümne aasta pärast ja miks? Seejärel arutlete eksamineerijaga kuni 4 minutit.'),
-        'Mooduli paralleelne lõpuülesanne: samad tingimused nagu külmas alguses 081_d_cold (2 minutit mõtlemiseks, 1 minut kõneks, fraase ei ole), uus teema. Võrdle 081_d_cold märkmetega: seisukoht esimeses lauses, põhjus ja näide, vastuargument, sillad, korduvad vead. Ütle õppijale üks konkreetne areng ja üks järgmine samm. Arutelus küsi 3–4 küsimust ja esita ühele vastusele vastuargument, millele õpilane viisakalt vastab.'),
-      B.rubric('085_t_score', 'Rääkimise punktid ja kontrolli tulemus.', 'Õpetaja hindab rääkimist neljas osas, igaüks 0–3 punkti; seejärel liidetakse kokku kõik punktid.', [
+        'Mooduli paralleelne lõpuülesanne: samad tingimused nagu külmas alguses 081_d_cold (2 minutit mõtlemiseks, 1 minut kõneks, fraase ei ole), uus teema. Võrdle 081_d_cold märkmetega: seisukoht esimeses lauses, põhjus ja näide, vastuargument, sillad, korduvad vead. Ütle õppijale üks konkreetne areng ja üks järgmine samm. Arutelus küsi 3–4 küsimust ja esita ühele vastusele vastuargument, millele õpilane viisakalt vastab.'), 'v6 G20: the parallel of the cold task 081_d_cold is a statement of the same type under the same conditions (085_t_cold); the old prompt („where would you like to live”) was another task type'),
+      teach(withInstruction(B.examiner('085_t_cold', 'elu maal ja väikestes kohtades', [
+        'Kas e-riik teeb maal elamise lihtsamaks või on vaja teenuseid ka kohapeal?',
+        'Kuidas muudab kaugtöö seda, kus inimesed elada tahavad?',
+        'Mida võiks vald teha, et noored pärast ülikooli koju tagasi tuleksid?',
+        'Kas saartele tasub ehitada sild või piisab praamist? Põhjenda.',
+        'Kas väike küla kool tuleks sinu arvates säilitada ka siis, kui lapsi on vähe?',
+        'Kas sinu kodumaal kolivad noored samuti suurtesse linnadesse? Miks?',
+      ], 'B2', [60, 180]), 'Väide: „Riik peaks maksma noortele peredele toetust, kui nad kolivad maale.” Mõtle 2 minutit, räägi 1 minut: kas oled nõus? Siis arutlete eksamineerijaga.'),
+        'Mooduli paralleelne lõpuülesanne: samad tingimused nagu külmas alguses 081_d_cold (2 minutit mõtlemiseks, märkmeid võib teha, 1 minut kõneks, fraase ei ole), sama tüüpi väide, uus teema. Võrdle 081_d_cold märkmetega: seisukoht esimeses lauses, põhjus ja näide, vastuargument, sillad, korduvad vead. Ütle õppijale üks konkreetne areng ja üks järgmine samm. Arutelus küsi 2–3 küsimust ja esita ühele vastusele vastuargument („Aga toetus meelitab maale ka neid, kes kolivad varsti tagasi.”), millele õppija viisakalt vastab. Hinda juhendiga 085_t_srubric (4 × 0–3).'),
+      half(teach({ ...B.rubricSpeaking('085_t_srubric', 'Rääkimise hindamine (12 punkti) ja kontrolli tulemus.'), goal: 'g_use', data: { ...B.rubricSpeaking('085_t_srubric').data, title: 'Rääkimise hindamine (12 punkti) ja kontrolli tulemus.', instruction: 'Neli kriteeriumi, igaüks 0–3 punkti. Kirjutamine … / 12 · rääkimine … / 12 · kokku … / 24.', criteria: SPEAKING_17.map(([name, hint]) => ({ name, max: 3, hint })) } },
+        'Lävendid: Harno — sooritatud alates 60 % (15/24) ja ükski osa ei ole 0 punkti; KeeleSepp — eksamiks valmis alates 70 % (17/24), tunnistus alates 80 % (20/24, sisemine lävi). Piiripealne kõne (6/12): seisukoht ja üks põhjus ilma näiteta, vastuargumendile vastab „ei tea”, sillad puuduvad, sõnajärg silla järel vale — ülesehitus 1, arutelu 1, sõnavara 2, grammatika 2.')),
+      hide(B.rubric('085_t_score', 'Rääkimise punktid ja kontrolli tulemus.', 'Õpetaja hindab rääkimist neljas osas, igaüks 0–3 punkti; seejärel liidetakse kokku kõik punktid.', [
         'Sõnavõtt (seisukoht, põhjus näitega, järeldus) … / 3 · arutelu (põhjendab, vastab vastuargumendile) … / 3',
         'Sõnavara (täpne, sillad) … / 3 · grammatika ja ladusus (vead ei sega) … / 3',
         'Kirjutamine … / 12 · rääkimine … / 12 · kokku … / 24. Harno: sooritatud alates 60 % (15/24) ja ükski osa ei ole 0 punkti. KeeleSepp: eksamiks valmis alates 70 % (17/24), tunnistus alates 80 % (20/24) — sisemine lävi.',
-      ]),
+      ]), 'v6 G20: speaking is scored with descriptors (085_t_srubric, 4 × 0–3); the old points list „… / 3” had none (audit 2026-11-29)'),
       hide(B.reading('085_d_read', 'Taustatekst (proov).', 'Loe taustateksti. See annab mõtteid, kuid sinu tekst peab olema sinu oma.', 'Kas kogukonnaaiad muudavad linna paremaks?',
         'Viimastel aastatel on paljudesse Eesti linnadesse rajatud kogukonnaaedu. Need on tühjadele kruntidele, parkide servadesse või kortermajade hoovidesse loodud peenrad, kus linnaelanikud saavad kasvatada köögivilju, maitsetaimi ja lilli. Tallinnas on selliseid aedu juba üle kahekümne ja huvi nende vastu kasvab igal kevadel. Kogukonnaaedade pooldajad toovad välja mitu kasu. Esiteks saavad korteris elavad inimesed võimaluse tegeleda aiandusega, mis on paljudele lõõgastav ja tervislik hobi. Uuringute järgi vähendab aiatöö stressi ja parandab tuju. Teiseks toovad aiad kokku eri põlvkondi ja rahvusi. Eakas naaber õpetab noorele perele, kuidas tomateid kasvatada, ja vastutasuks aitavad noored raskemate töödega. Paljud aiapidajad ütlevad, et on aias leidnud uusi sõpru. Kolmandaks muudavad aiad linnaruumi rohelisemaks ja meelitavad ligi mesilasi ning teisi putukaid, kes on linnaloodusele olulised. Samas on kogukonnaaedadel ka oma probleemid. Kõige sagedamini nimetatakse vabatahtlike puudust. Kevadel on huvi suur, kuid suve lõpuks jäävad paljud peenrad hooletusse, sest inimesed on puhkusel või kaotanud huvi. Teine probleem on maa. Linnad ei taha sageli anda aedadeks krunte, mida võiks tulevikus kasutada ehitamiseks, mistõttu peavad aiad mõne aasta pärast kolima. Kolmandaks on mõnes linnaosas tekkinud konflikte naabritega, kes kurdavad komposti lõhna või õhtuse lärmi üle. Mitmed linnad on leidnud lahendusi. Ühes Tartu aias sõlmitakse iga peenra rentnikuga kokkulepe, mille järgi peab ta peenra eest hoolitsema kogu hooaja või andma selle edasi kellelegi teisele. Tallinnas on linn hakanud aedadele andma maad viieks aastaks, mis annab kindlust. Paljudes aedades on kehtestatud ka kodukord, mis reguleerib kompostimist ja vaikust. Eksperdid on ühel meelel, et kogukonnaaiad ei lahenda linna suuri probleeme, kuid parandavad elukvaliteeti viisil, mis on odav ja kõigile kättesaadav. Nende sõnul on kõige olulisem, et aia rajamise algatus tuleks elanikelt endilt, sest siis on ka hoolitsemine järjepidevam. Ka koolid on hakanud kogukonnaaedu kasutama. Mitmes Tallinna koolis on õpilastel oma peenrad, kus nad kasvatavad köögivilju ja õpivad samal ajal bioloogiat. Õpetajate sõnul mõistavad lapsed pärast seda paremini, kust toit tuleb ja kui palju tööd selle kasvatamine nõuab. Suvel, kui kool on suletud, hoolitsevad peenarde eest lapsevanemad ja naabrid. Seega on kogukonnaaed rohkem kui peenrad: see on koht, kus naabrid tutvuvad, lapsed õpivad ja linn muutub natuke rohelisemaks. Kui naabrid ise algatuse teevad, on ka hoolitsemine järjepidevam.',
         [['Mis on kogukonnaaed?', 'peenrad linnas, kus elanikud kasvatavad taimi'], ['Millised on kolm kasu?', 'lõõgastav hobi, toob kokku inimesi, rohelisem linn'], ['Mis on kõige sagedasem probleem?', 'vabatahtlike puudus, peenrad jäävad hooletusse'], ['Miks peavad aiad mõnikord kolima?', 'linn hoiab maad ehitamiseks'], ['Kuidas Tartu aed hooletust ennetab?', 'kokkulepe: hoolitse kogu hooaja või anna edasi'], ['Mida eksperdid kõige olulisemaks peavad?', 'et algatus tuleks elanikelt'], ['Milline on teksti toon?', 'tasakaalukas, toob välja mõlemad pooled'], ['Kuhu kogukonnaaedu rajatakse?', 'krunt|kruntidele|parkide|hoovidesse'], ['Mitu kogukonnaaeda on Tallinnas?', 'üle kahekümne|20'], ['Mida vähendab aiatöö uuringute järgi?', 'stressi'], ['Mida õpetab eakas naaber noorele perele?', 'tomat'], ['Milliseid putukaid aiad ligi meelitavad?', 'mesilasi|mesilased'], ['Mille üle kurdavad mõned naabrid?', 'komposti|lärmi'], ['Kui kauaks annab Tallinna linn aedadele maad?', 'viieks aastaks|viis aastat|5'], ['Mida õpivad õpilased koolipeenardel?', 'bioloogia'], ['Kes hoolitsevad koolipeenarde eest suvel?', 'lapsevanemad|naabrid']]), 'control is one sheet ≤ 10 blocks, writing + speaking (v5 §5)'),

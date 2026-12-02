@@ -110,14 +110,22 @@ const TEACHER_PAID = new Set(['held', 'unmarked', 'covered', 'absentCharged']);
  * стоит 10 евро, у Егора 10, у Лизы 12”). The rate is the staff account's `workHourlyRateCents` (Palk ja kulud);
  * a teacher without a rate has `payCents: null`.
  */
-export function withTeacherPay(rows, facts, rateOf) {
+// groupRateOf (owner 2026-12-02: „17 евро за час группового урока”): the staff account's `workGroupHourlyRateCents`;
+// none → a group hour is paid at the teacher's own rate. A group lesson counts once (one occurrence), not per child.
+export function withTeacherPay(rows, facts, rateOf, groupRateOf = () => null) {
   return rows.map((row) => {
     const given = new Map();
-    facts.filter((fact) => fact.teacher === row.name && TEACHER_PAID.has(fact.state)).forEach((fact) => given.set(fact.occurrence, fact.minutes));
-    const minutes = [...given.values()].reduce((sum, value) => sum + value, 0);
-    const rate = rateOf(row.name);
-    const payCents = rate ? Math.round((minutes / 60) * rate) : null;
-    return { ...row, hours: Math.round((minutes / 60) * 10) / 10, rateCents: rate || null, payCents, schoolCents: row.earnedCents - (payCents || 0) };
+    facts.filter((fact) => fact.teacher === row.name && TEACHER_PAID.has(fact.state)).forEach((fact) => given.set(fact.occurrence, { minutes: fact.minutes, group: Boolean(fact.group) }));
+    const all = [...given.values()];
+    const minutes = all.reduce((sum, item) => sum + item.minutes, 0);
+    const groupMinutes = all.filter((item) => item.group).reduce((sum, item) => sum + item.minutes, 0);
+    const rate = rateOf(row.name) || null;
+    const groupRate = groupRateOf(row.name) || null;
+    const groupPaidAt = groupRate || rate;
+    const payCents = rate || (groupRate && groupMinutes === minutes)
+      ? Math.round(((minutes - groupMinutes) / 60) * (rate || 0) + (groupMinutes / 60) * (groupPaidAt || 0))
+      : null;
+    return { ...row, hours: Math.round((minutes / 60) * 10) / 10, groupHours: Math.round((groupMinutes / 60) * 10) / 10, rateCents: rate, groupRateCents: groupRate, payCents, schoolCents: row.earnedCents - (payCents || 0) };
   });
 }
 
@@ -156,7 +164,8 @@ export function businessReport({ current, months = 1, today, students = [], plan
   const teacherOf = teacherNames([...facts.map((fact) => fact.teacher), ...teachers.map((teacher) => teacher.name)]);
   const rates = new Map(teachers.filter((teacher) => Number(teacher.workHourlyRateCents) > 0).map((teacher) => [teacherOf(teacher.name), Number(teacher.workHourlyRateCents)]));
   const byTeacherFacts = facts.map((fact) => ({ ...fact, teacher: teacherOf(fact.teacher) }));
-  const byTeacher = withTeacherPay(groupBy(byTeacherFacts, 'teacher'), byTeacherFacts, (name) => rates.get(name));
+  const groupRates = new Map(teachers.filter((teacher) => Number(teacher.workGroupHourlyRateCents) > 0).map((teacher) => [teacherOf(teacher.name), Number(teacher.workGroupHourlyRateCents)]));
+  const byTeacher = withTeacherPay(groupBy(byTeacherFacts, 'teacher'), byTeacherFacts, (name) => rates.get(name), (name) => groupRates.get(name));
   const payCents = byTeacher.reduce((sum, row) => sum + (row.payCents || 0), 0);
   const unpriced = [...new Set(facts.filter((fact) => !fact.priced && fact.state !== 'cancelled').map((fact) => fact.studentId))];
   return {

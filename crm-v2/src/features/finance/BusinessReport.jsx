@@ -19,7 +19,7 @@ function Breakdown({ title, rows, pay = false }) {
     <thead><tr><th scope="col">{pay ? 'Õpetaja' : 'Aine'}</th><th scope="col">Toimunud</th><th scope="col">Puudumised</th><th scope="col">Kohalolek</th><th scope="col">Õpilasi</th><th scope="col">Tulu</th>
       {pay ? <><th scope="col">Tunde (h)</th><th scope="col">Tunnitasu</th><th scope="col">Õpetaja tasu</th><th scope="col">Koolile jääb</th></> : null}<th scope="col">Kalendris</th></tr></thead>
     <tbody>{rows.map((row) => <tr key={row.name}><th scope="row">{row.name}</th><td>{row.tookPlace}</td><td>{row.missed}</td><td>{row.attendance === null ? '—' : `${row.attendance}%`}</td><td>{row.students}</td><td>{money(row.earnedCents)}</td>
-      {pay ? <><td>{hours(row.hours)}</td><td>{row.rateCents ? `${money(row.rateCents)}/h` : <span className="br-muted">määramata</span>}</td><td>{row.payCents === null ? '—' : money(row.payCents)}</td><td className="br-keep"><b>{money(row.schoolCents)}</b>{row.earnedCents > 0 && row.payCents !== null ? <small className="br-muted"> {Math.round((row.schoolCents / row.earnedCents) * 100)}%</small> : null}</td></> : null}
+      {pay ? <><td>{hours(row.hours)}</td><td>{row.rateCents ? `${money(row.rateCents)}/h` : <span className="br-muted">määramata</span>}{row.groupRateCents ? <small className="br-muted"> · grupp {money(row.groupRateCents)}/h</small> : null}</td><td>{row.payCents === null ? '—' : money(row.payCents)}</td><td className="br-keep"><b>{money(row.schoolCents)}</b>{row.earnedCents > 0 && row.payCents !== null ? <small className="br-muted"> {Math.round((row.schoolCents / row.earnedCents) * 100)}%</small> : null}</td></> : null}
       <td>{row.planned ? `${row.planned} · ${money(row.plannedCents)}` : '—'}</td></tr>)}</tbody>
   </table></div>;
 }
