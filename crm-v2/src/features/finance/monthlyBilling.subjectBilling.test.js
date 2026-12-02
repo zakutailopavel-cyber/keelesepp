@@ -72,7 +72,7 @@ describe('per-subject billing mode on one card', () => {
     ];
     const row = rowOf(plan, { lessons });
     expect(row.mode).toBe('actual');
-    expect(row.due).toBe('2031-11-10');
+    expect(row.due).toBe('2031-11-05');
     expect(row.subjectParts.map((part) => [part.subject, part.plannedUnits])).toEqual([['Eesti keel', 1], ['Matemaatika', 2]]);
     expect(row.totalCents).toBe(2000 + 2 * 2800);
   });

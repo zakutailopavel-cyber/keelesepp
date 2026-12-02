@@ -10,6 +10,16 @@
 
 
 
+## 2026-12-02 — Arvete maksetähtaeg 5. kuupäeval alates jaanuarist 2027
+
+- Main kontrollitud: 9c8761c (2026-12-02). Haru `agent/due-on-5th`, PR „Invoices: due on the 5th from January 2027”. Omanik 2026-12-02 (makett OK): üür 7., palgad 10. — raha peab tulema enne.
+- Reegel ühes kohas: kuu (YYYY-MM) >= `2027-01` → 5., varem 10. Klient `crm-v2/src/features/finance/dueDay.js` (`dueDayFor`, `defaultDueFor`, `DUE_DAY_NOTE`), server `functions/due-day-core.js` (sama + `dueRuleFor`, `nextDueDate`, `dueDayOfDate`, `inPreDueWindow`).
+- Kasutajad: `monthlyBilling.js` (`defaultDue`, `defaultBillingMonth` — kuu vahetub pärast selle kuu tähtpäeva), `lessonAccounting.js defaultInvoiceDue`, `TokenInvoiceDialog.jsx`; kuuarvete paneelil rida „Maksetähtaeg: 5. kuupäev (alates jaanuarist 2027; varem 10.)”. Server: `invoiceDueDate`, uus arve `paymentDueRule` = `monthly_5`/`monthly_10` tähtaja kuu järgi, meeldetuletuse tekst ja PDF „tasumine kuni N. kuupäevani” = arve enda `due` päev.
+- Eelmeeldetuletus („due10”, salvestatud väli `due10ReminderMonth` sama nimega): 10. tähtajaga 1.–10. (nagu enne), 5. tähtajaga 3.–5. (makett: kaks päeva enne, mitte 1. jaanuaril).
+- Andmeid ega `firestore.rules`-i ei muudetud; salvestatud arvete `due` ja `paymentDueRule` jäävad. Golden `monthlyBilling.golden.json` (2031 kuupäevad) uuendati teadlikult: 15 `due` väärtust `-10` → `-05`, muu sama.
+- Kontroll: `npx vitest run src/features/finance src/services/firebase` 98 faili / 635 testi läbi; `cd functions && node --test` 724/724 läbi.
+- Deploy: `functions:invoiceApi,financeApi,sendInvoicePaymentReminders` enne saidi väljalaset (DEPLOY_LEDGER). Järgmine samm: omanik ühendab PR-i ja deploy'b funktsioonid enne 25. detsembri jaanuariarveid.
+
 ## 2026-12-02 — Grupitunni tasu (teine tunnitasu)
 
 - Haru `agent/group-hourly-rate`. Omanik 2026-12-02: grupitunni eest makstakse õpetajale 17 €/h; makett OK.

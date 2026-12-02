@@ -10,6 +10,7 @@ import { activeDirections } from '../students/studyDirections.js';
 import { useStudyDirections } from '../students/useStudyDirections.js';
 import { INVOICE_NOTE_MAX, invoiceNotesService, saveCreationNote } from '../../services/firebase/invoiceNotes.js';
 import { defaultBillingMonth, payerKey } from './monthlyBilling.js';
+import { defaultDueFor } from './dueDay.js';
 import { MIXED_PAYER_MESSAGE, TOKEN_INVOICE_NOT_SENT_HINT, TOKEN_ROWS_MAX, tokenMoney as money, tokenRowPriceView, tokenRowState, tokenRowsError } from './tokenInvoiceRows.js';
 import { cardPayerEmail, cardPayerName } from './invoicePayer.js';
 
@@ -18,7 +19,7 @@ import { cardPayerEmail, cardPayerName } from './invoicePayer.js';
 const newRequestId = () => `lesson_tokens_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
 const PRESETS = [4, 8, 9, 12];
-const dueDefault = () => `${defaultBillingMonth()}-10`;
+const dueDefault = () => defaultDueFor(defaultBillingMonth());
 let rowSeq = 0;
 const newRow = (studentId = '') => ({ key: `row-${(rowSeq += 1)}`, studentId, pickedSubject: '', pickedFormat: 'individual', lessons: 8 });
 
