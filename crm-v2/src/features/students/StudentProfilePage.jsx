@@ -16,6 +16,8 @@ import { Badge, Button, Card, EmptyState, ErrorState, LoadingState, Modal } from
 import { invoicesService } from '../../services/firebase/invoices.js';
 import { lessonsService } from '../../services/firebase/lessons.js';
 import { scheduleService } from '../../services/firebase/schedule.js';
+import { groupsService } from '../../services/firebase/groups.js';
+import { studentGroupEvents } from './studentGroupLessons.js';
 import { studentAccess, studentsService } from '../../services/firebase/students.js';
 import { firebaseErrorMessage } from '../../utils/firebaseErrors.js';
 import { ROLES } from '../../utils/roles.js';
@@ -79,7 +81,7 @@ const PROFILE_TABS = [
 // the works tab opens the sheet viewer: downloaded when the tab is opened, not with every card
 const StudentWorksPanel = lazyComponent(() => import('./StudentWorksPanel.jsx'));
 
-export default function StudentProfilePage({ parentApi, directionsApi, studentApi = studentsService, lessonApi = lessonsService, invoiceApi = invoicesService, scheduleApi = scheduleService, planApi = revenuePlansService, assessmentApi = initialAssessmentsService, homeworkApi = homeworkService, recordingApi = lessonRecordingsService, studyPlanApi, accountApi, tokensApi, petApi, monologueApi, teacherApi, topicsApi, actor, learnerRepository, placementApi, reportApi, trashApi, estimateApi, progressApi, measureApi, mergeApi, studentId: shownId = '', embedded = false }) {
+export default function StudentProfilePage({ parentApi, directionsApi, studentApi = studentsService, lessonApi = lessonsService, invoiceApi = invoicesService, scheduleApi = scheduleService, groupApi = groupsService, planApi = revenuePlansService, assessmentApi = initialAssessmentsService, homeworkApi = homeworkService, recordingApi = lessonRecordingsService, studyPlanApi, accountApi, tokensApi, petApi, monologueApi, teacherApi, topicsApi, actor, learnerRepository, placementApi, reportApi, trashApi, estimateApi, progressApi, measureApi, mergeApi, studentId: shownId = '', embedded = false }) {
   // `embedded` (owner 2026-11-09): the card opens in the side drawer over any page (EntityDrawer.jsx) — it gets the id
   // as a prop and keeps its tabs in its own state, so the page under the drawer keeps its address and filters
   const params = useParams();
@@ -100,7 +102,7 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
   const directions = useStudyDirections(directionsApi);
   const canViewFinance = currentUser.roles?.some((role) => [ROLES.ADMIN, ROLES.FINANCE].includes(role));
   const teacherScope = canAssignTeacher ? '' : canonicalTeacherName(currentUser.displayName);
-  const [state, setState] = useState({ loading: true, error: null, forbidden: false, student: null, lessons: [], invoices: [], schedule: [], plan: null });
+  const [state, setState] = useState({ loading: true, error: null, forbidden: false, student: null, lessons: [], invoices: [], schedule: [], groupSchedule: [], plan: null });
   const [editing, setEditing] = useState(() => searchParams.get('edit') === '1'); // the student menu „Muuda andmeid”
   // admin: archive (or restore) the student right from the card; the same action as in the list „Õpilased”
   const [archiveAsk, setArchiveAsk] = useState(false);
@@ -126,18 +128,21 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
         setState({ loading: false, error: null, forbidden: true, student: null, lessons: [], invoices: [], schedule: [] });
         return;
       }
-      const [lessons, schedule, invoices, plan] = await Promise.all([
+      const [lessons, schedule, invoices, plan, groups] = await Promise.all([
         // a teacher reads only their own lessons and schedule of the child (the rules allow nothing else)
         lessonApi.listByStudent(studentId, canAssignTeacher ? {} : { teacherUid: currentUser.uid }),
         scheduleApi.listByStudent(studentId, canAssignTeacher ? {} : { teacherUid: currentUser.uid }),
         canViewFinance ? invoiceApi.listByStudent(studentId) : Promise.resolve([]),
         canViewFinance ? planApi.get(studentId).catch(() => null) : Promise.resolve(null),
+        // the group lessons the child is enrolled in („Tulevased tunnid”, owner 2026-12-02); no groups → the card as before
+        groupApi?.list ? groupApi.list().catch(() => []) : Promise.resolve([]),
       ]);
-      setState({ loading: false, error: null, forbidden: false, student, lessons, invoices, schedule, plan });
+      const groupSchedule = studentGroupEvents(groups, studentId, canAssignTeacher ? {} : { teacherUid: currentUser.uid });
+      setState({ loading: false, error: null, forbidden: false, student, lessons, invoices, schedule, groupSchedule, plan });
     } catch (error) {
       setState((current) => ({ ...current, loading: false, error: new Error(firebaseErrorMessage(error)) }));
     }
-  }, [canAssignTeacher, canViewFinance, currentUser, invoiceApi, lessonApi, planApi, scheduleApi, studentApi, studentId, teacherScope]);
+  }, [canAssignTeacher, canViewFinance, currentUser, groupApi, invoiceApi, lessonApi, planApi, scheduleApi, studentApi, studentId, teacherScope]);
 
   useEffect(() => { load(); }, [load]);
   // after a study track changes: only the card is read again (a full load would close the open window)
@@ -164,6 +169,7 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
   const chosen = subjects.length > 1 ? subject : '';
   const subjectLessons = onlySubject(state.lessons, chosen, () => student);
   const subjectSchedule = onlySubject(state.schedule, chosen, () => student);
+  const subjectGroupSchedule = onlySubject(state.groupSchedule || [], chosen, () => student);
   // a teacher of one subject of a shared child: only the works they gave or of their subject
   const ownSubjects = ownTracks?.length && subjectsOf(student).length > 1 ? new Set(ownTracks.map((track) => track.subject)) : null;
   const keepWork = ownSubjects ? (item) => { const by = item.assignedBy || item.teacherUid || ''; if (by) return by === currentUser.uid; const own = subjectName(item.subject); return !own || ownSubjects.has(own); } : null;
@@ -259,6 +265,7 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
             student={student}
             lessons={subjectLessons}
             schedule={subjectSchedule}
+            groupSchedule={subjectGroupSchedule}
             canManage={canAssignTeacher}
             lessonApi={lessonApi}
             user={currentUser}

@@ -73,3 +73,26 @@ it('a mark changed on the card (also in the side drawer) tells the page undernea
   expect(lessonApi.changeMark).toHaveBeenCalledWith(lessons[0], 'Puudus_p', { uid: 'a1' }, { scheduleRecurring: true });
   expect(changes).toEqual([{ kind: 'lesson', occurrenceId: 'e1', change: 'changed' }]);
 });
+
+// owner 2026-12-02: a child who only goes to the Sunday group had an empty „Tulevased tunnid” — a group keeps its
+// lessons in groups/{id}.lessons, not in `schedule`. The card's group lessons are listed with the group's name.
+it('lists the group lessons the child is enrolled in, and not the ones they are off', async () => {
+  const { studentGroupEvents } = await import('./studentGroupLessons.js');
+  const now = localDate();
+  const start = shiftDate(now, 1);
+  const day = DAY_IDS[new Date(`${start}T12:00:00`).getDay()];
+  const groups = [
+    { id: 'g1', name: 'Pühapäeva grupp', subject: 'Eesti keel', teacher: 'Mari', teacherUid: 'm', students: ['s', 'x'], studentLessonMap: { s: ['l1'] }, lessons: [{ id: 'l1', day, time: '10:00', startDate: start, duration: 120, recurring: true, status: 'Planeeritud' }, { id: 'l2', day, time: '13:00', startDate: start, duration: 60, recurring: true }] },
+    { id: 'g2', name: 'Teine grupp', teacherUid: 'm', students: ['x'], lessons: [{ id: 'l3', day, time: '12:00', startDate: start, recurring: true }] },
+  ];
+  const groupSchedule = studentGroupEvents(groups, 's');
+  expect(groupSchedule.map((event) => event.groupLessonId)).toEqual(['l1']);
+  expect(studentGroupEvents(groups, 's', { teacherUid: 'other' })).toEqual([]);
+  render(<MemoryRouter><StudentLessonsPanel student={{ id: 's', name: 'Mia' }} lessons={[]} schedule={[]} groupSchedule={groupSchedule} /></MemoryRouter>);
+  expect(screen.queryByText('Tulevasi tunde ei ole')).toBeNull();
+  expect(screen.getByText(`${displayDate(start)} · 10:00–12:00`)).toBeInTheDocument();
+  expect(screen.getByText(`${displayDate(shiftDate(start, 7))} · 10:00–12:00`)).toBeInTheDocument();
+  expect(screen.getAllByText(/Grupp: Pühapäeva grupp/).length).toBeGreaterThan(1);
+  expect(screen.queryByText(/13:00/)).toBeNull();
+  expect(screen.queryByText(/12:00 ·|· 12:00/)).toBeNull();
+});

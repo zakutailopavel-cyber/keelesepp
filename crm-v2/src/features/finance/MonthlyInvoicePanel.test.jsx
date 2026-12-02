@@ -24,9 +24,10 @@ describe('MonthlyInvoicePanel', () => {
     render(<MonthlyInvoicePanel {...p} />);
     const table = await screen.findByRole('table', { name: 'Kuuarved 2031-10' });
     expect(within(table).getByText('Hind puudub')).toBeInTheDocument();
+    expect(screen.getByTestId('due-day-note')).toHaveTextContent('Maksetähtaeg: 5. kuupäev (alates jaanuarist 2027; varem 10.)');
     expect(await screen.findByText(/Valitud 1 \/ 1 rida/)).toBeInTheDocument();
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Koosta ja saada/ })); });
-    expect(p.invoiceApi.createMonthly).toHaveBeenCalledWith({ studentId: 's1', month: '2031-10', due: '2031-10-10', plannedUnits: 5, correctionUnits: 0, correctionNote: '' });
+    expect(p.invoiceApi.createMonthly).toHaveBeenCalledWith({ studentId: 's1', month: '2031-10', due: '2031-10-05', plannedUnits: 5, correctionUnits: 0, correctionNote: '' });
     expect(p.deliveryApi.send).toHaveBeenCalledWith('inv1');
     expect(screen.getByRole('status')).toHaveTextContent('Valmis: 1 arvet, e-postiga saadetud 1');
     expect(p.onChanged).toHaveBeenCalled();

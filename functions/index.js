@@ -37,6 +37,7 @@ const {
   buildInvoicePdf,
   invoiceFileName,
 } = require("./invoice-document");
+const dueDayCore = require("./due-day-core");
 const linkpay = require("./linkpay-core");
 const issuerCore = require("./invoice-issuer-core");
 const invoiceIssuer = require("./invoice-issuer");
@@ -206,6 +207,7 @@ const PAYMENT_DETAILS = {
   iban: "EE917700771011885682",
   bank: "LHV Pank AS",
   swift: "LHVBEE22",
+  // legacy day (invoices due before 2027-01); new due dates follow due-day-core.js (5th from 2027-01, owner 2026-12-02)
   paymentDueDay: 10,
   lateFeePerDay: "0,0%",
   issuer: "Pavel Zakutailo",
@@ -2204,7 +2206,7 @@ async function createLessonInvoice({
       status: "Ootel",
       date: todayIso,
       due: cleanDue,
-      paymentDueRule: PAYMENT_DETAILS.paymentDueRule || "monthly_10",
+      paymentDueRule: dueDayCore.dueRuleFor(cleanDue),
       paymentReference: cleanReference || invoiceNum,
       invoiceTargetType: "student",
       studentId: cleanStudentId,
@@ -5916,12 +5918,9 @@ function monthKey(isoDate) {
   return String(isoDate || "").slice(0, 7);
 }
 
+// fallback for an invoice without `due`: the next due day (10th; from 2027-01 the 5th — due-day-core.js)
 function invoiceDueDate(baseDate = new Date()) {
-  const todayIso = localDate(baseDate, APP_TIME_ZONE);
-  const [year, month, day] = todayIso.split("-").map(Number);
-  const due = new Date(Date.UTC(year, month - 1, PAYMENT_DETAILS.paymentDueDay, 12));
-  if (day > PAYMENT_DETAILS.paymentDueDay) due.setUTCMonth(due.getUTCMonth() + 1);
-  return due.toISOString().slice(0, 10);
+  return dueDayCore.nextDueDate(localDate(baseDate, APP_TIME_ZONE));
 }
 
 function parseAddress(address) {
@@ -6010,7 +6009,7 @@ function composeInvoiceEmail(invoice, student, type = "invoice", payUrl = "") {
     ? `Meeldetuletus: arve ${invoice.num || ""} tasumine`
     : `${previousNumber ? "Parandatud " : ""}arve ${invoice.num || ""} - KeeleSepp`;
   const intro = type === "due10"
-    ? `Tuletame meelde, et arve tasumise tähtaeg on ${PAYMENT_DETAILS.paymentDueDay}. kuupäeval.`
+    ? `Tuletame meelde, et arve tasumise tähtaeg on ${dueDayCore.dueDayOfDate(due)}. kuupäeval.`
     : isReminder
       ? "Tuletame meelde, et arve on veel tasumata."
       : "Saadame Teile KeeleSepp arve.";
@@ -6524,14 +6523,8 @@ function shouldSendDue10Reminder(invoice, todayIso, force = false) {
   // a credited invoice is never reminded, even one a payment put back to „Ootel” before the Д6 fix
   if (invoiceIsFullyCredited(invoice)) return false;
   if (force) return true;
-  const day = Number(todayIso.slice(8, 10));
-  const due = String(invoice.due || "");
-  const currentMonth = monthKey(todayIso);
-  return day >= 1
-    && day <= PAYMENT_DETAILS.paymentDueDay
-    && due.startsWith(currentMonth)
-    && due.endsWith(`-${String(PAYMENT_DETAILS.paymentDueDay).padStart(2, "0")}`)
-    && invoice.due10ReminderMonth !== currentMonth;
+  // due this month on the month's due day: from the 1st to the 10th, from 2027-01 from the 3rd to the 5th
+  return dueDayCore.inPreDueWindow(invoice, todayIso);
 }
 
 function shouldSendOverdueReminder(invoice, todayIso, force = false) {
