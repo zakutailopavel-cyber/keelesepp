@@ -1,3 +1,12 @@
+## 2026-12-02 — Tunnipakett: 120-min tund võtab ühe krediidi, kui kaart on hinnatud 120 min kaupa (agent/token-cost-lesson-length)
+
+- Viga (Oleksiy): pakett „4 × 120 min”, üks toimunud 120-min tund võttis 2 krediiti. Põhjus: arve müüb kaardi pikkusega tunde, kulu arvestati tundides (60 min).
+- Parandus: `functions/lesson-tokens-core.js tokenUnitMinutes` + `lessonTokenCost(lesson, plan)`, `functions/index.js` annab kaardi plaani; sama reegel `crm-v2/src/services/firebase/lessonTokens.js`. 45/60-min kaardid muutumatud. Dokument: `docs/LESSON_TOKENS.md`.
+- Toodangu kontroll (ainult lugemine): 45 tarbitud tunnist 0 valesti võetud — andmeparandust pole vaja.
+- Kontrollid: functions node --test 717/717; vitest finance + services 631/631.
+- Deploy: functions:financeApi, functions:syncLessonTokens (+ ledger), siis release.
+- Järgmine ohutu samm: Oleksiy kordab testi (pakett 4 × 120, üks tund Toimunud → jääk 3).
+
 ## 2026-12-02 — Grupitunnid õpilase kaardil ja grupilapse tunnipakett (agent/group-upcoming)
 
 - main kontrollitud: 9c8761c (2026-12-02).
