@@ -256,7 +256,7 @@ async function flush(chatId) {
 
 // ---------- CRM tools (read-only worker, tools/crm-worker.mjs) ----------
 const { spawn } = require('child_process');
-const CRM_DIR = env.CRM_DIR || '/Users/pavel/.keelesepp-helpers/crm-main/crm-v2';
+const CRM_DIR = env.CRM_DIR || path.join(require('os').homedir(), '.keelesepp-helpers/crm-main/crm-v2');
 let worker = null; let workerReady = null; let reqSeq = 0; const waiting = new Map();
 function startWorker() {
   worker = spawn(process.execPath, [path.join(DIR, 'tools', 'crm-worker.mjs'), CRM_DIR], { env: process.env, stdio: ['pipe', 'pipe', 'pipe'] });
