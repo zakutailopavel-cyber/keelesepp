@@ -1,0 +1,62 @@
+/* „Harjuta” grammar (GrammarPanel.jsx, owner 2026-12-01): the cabinet's tokens only, mobile first, no underlines */
+.gp { display: grid; gap: 12px; min-width: 0; }
+.gp .gp__title { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--border-faint); color: var(--muted); font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.gp__note { display: flex; gap: 6px; align-items: center; margin: 0; color: var(--muted); font-size: .88rem; }
+.gp__note--plain { display: block; font-size: .82rem; }
+.gp__note--center { justify-content: center; text-align: center; }
+
+.gp-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.gp-row + .gp-row { border-top: 1px solid var(--border-faint); }
+.gp-row__button, .gp-row.is-locked { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; min-height: 60px; padding: 8px 6px; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.gp-row__button:hover { background: var(--gray-100); }
+.gp-row__button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.gp-row.is-current .gp-row__button { background: var(--green-soft); }
+.gp-row.is-locked { cursor: default; color: var(--muted); }
+.gp-row__icon { display: grid; place-items: center; color: var(--muted); }
+.gp-row.is-done .gp-row__icon { color: var(--green-text); }
+.gp-row.is-current .gp-row__icon { color: var(--ink); }
+.gp-row__text { display: grid; min-width: 0; }
+.gp-row__text b { font-weight: 600; overflow-wrap: anywhere; }
+.gp-row.is-current .gp-row__text b { font-weight: 800; }
+.gp-row.is-locked .gp-row__text b { font-weight: 500; }
+.gp-row__text small { color: var(--muted); font-size: .82rem; }
+
+.gp-bar { display: inline-grid; grid-template-columns: repeat(4, 16px); gap: 4px; }
+@media (min-width: 560px) { .gp-bar { grid-template-columns: repeat(4, 26px); gap: 5px; } }
+.gp-bar i { display: block; height: 10px; border-radius: var(--radius-pill); background: var(--gray-100); }
+.gp-bar.is-red i.is-on { background: var(--danger); }
+.gp-bar.is-yellow i.is-on { background: var(--amber); }
+.gp-bar.is-green i.is-on { background: var(--green); }
+
+.gp-tile { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.gp-tile:hover:not(:disabled) { border-color: var(--green); }
+.gp-tile:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.gp-tile:disabled { cursor: default; }
+.gp-tile__icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--danger-soft); color: var(--danger-text); }
+.gp-tile:disabled .gp-tile__icon { background: var(--success-soft); color: var(--success-text); }
+.gp-tile__text { display: grid; }
+.gp-tile__text b { font-size: 1.6rem; line-height: 1.1; }
+.gp-tile__text small { color: var(--muted); font-size: .85rem; }
+
+.gp-back { display: inline-flex; gap: 2px; align-items: center; justify-self: start; min-height: 40px; padding: 0 8px 0 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.gp-back:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.gp-topic__head h2 { margin: 0; font-size: 1.5rem; }
+.gp-topic__head p { margin: 2px 0 0; color: var(--muted); }
+.gp-rule { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--gray-100); }
+.gp-rule p { margin: 0; overflow-wrap: anywhere; }
+.gp-rule .eyebrow { color: var(--muted); }
+.gp-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gp-stats div { display: grid; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.gp-stats b { font-size: 1.6rem; line-height: 1.15; }
+.gp-stats small, .gp-stats span { color: var(--muted); font-size: .85rem; }
+.gp-stats span { color: var(--ink); font-size: .95rem; }
+.gp-actions { display: grid; gap: 10px; }
+.gp-cta { justify-content: center; width: 100%; min-height: 48px; white-space: normal; }
+
+/* a grammar practice on the whole screen: the lesson's result inside the session */
+.gp-result { display: grid; gap: 12px; justify-items: center; text-align: center; }
+.gp-result__verdict { margin: 0; font-weight: 700; }
+.gp-result__verdict.is-pass { color: var(--success-text); }
+.gp-result__verdict.is-fail { color: var(--danger-text); }
+@media (min-width: 720px) { .gp-actions { grid-template-columns: 1fr 1fr; } }
+.gp-more { margin: 0; padding: 0 6px 0 38px; color: var(--muted); font-size: .85rem; }

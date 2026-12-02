@@ -8,6 +8,7 @@ import { buildLesson, LESSON_MIN } from './engine/lesson.js';
 import { OWN_MAX, ownSentenceItems, ownSentencePairs } from './engine/ownSentences.js';
 import { pictureWordsFor } from './engine/pictures.js';
 import { loadWordsForLessons } from '../vocabulary/lessonWords.js';
+import { historyFor, mistakeItems, openItems, TEST_SIZE, testPool, TOPIC_PRACTICE, topicPath, topicsOf } from './grammarStats.js';
 
 const COURSE_OF_STEP = { A2: 'a2', B1: 'b1', B2: 'b2', C1: 'c1' };
 
@@ -75,26 +76,88 @@ export async function withScenes(items, load = () => import('../worksheet-genera
   }
 }
 
+// the course items he has had (coveredPool) for one course and one set of held lessons, loaded once per visit (per loader)
+const POOLS = new WeakMap();
+const heldKey = (lessons = []) => lessons
+  .filter((lesson) => lesson?.topicLessonId && (!lesson.status || lesson.status === 'Toimunud'))
+  .map((lesson) => lesson.topicLessonId).sort().join(',');
+
 /**
- * → { items, own, course, moduleId, pictures } — own sentences first (at most OWN_MAX), then a course lesson of LESSON_MIN items.
- * `loaders`: worksheet-generator/admin/course/courseLoaders.js COURSE_LOADERS (injected in tests). Picture items come
- * from his own words that have a word picture and the picture words of his current module (engine/pictures.js).
+ * → { course, pool, moduleId, modules } — pool = coveredPool of his course, modules = the course's main modules (count)
+ * and `covered` = how many of them he has reached. Empty pool when there is no course or nothing held yet.
  */
-export async function loadStudentPractice({ student, lessons = [], words = [], stats = [], loaders, seed = 'tana', canListen = false, loadMeanings, loadScenes }) {
+export async function loadCoursePool({ student, lessons = [], loaders }) {
+  const course = practiceCourseFor(student);
+  const empty = { course, pool: [], moduleId: '', modules: 0, covered: 0 };
+  if (!course || !loaders?.[course]) return empty;
+  const load = loaders[course];
+  if (!POOLS.has(load)) POOLS.set(load, new Map());
+  const cache = POOLS.get(load);
+  const key = heldKey(lessons);
+  if (!cache.has(key)) {
+    if (cache.size > 3) cache.delete(cache.keys().next().value);
+    cache.set(key, Promise.resolve().then(() => loaders[course]()).then((file) => {
+      const modules = (file.MODULES || []).filter((mod) => !mod.MODULE?.supplement).length;
+      return { pool: coveredPool(extractCourseItems(course, file.MODULES), lessons), modules };
+    }));
+  }
+  try {
+    const { pool, modules } = await cache.get(key);
+    const covered = pool.filter((item) => !item.supplement).reduce((max, item) => Math.max(max, item.moduleIndex + 1), 0);
+    return { course, pool, moduleId: currentModule(pool, lessons), modules, covered };
+  } catch {
+    cache.delete(key);
+    return empty;
+  }
+}
+
+/**
+ * The grammar card of „Harjuta” (owner 2026-12-01): the topics of what he has had in course order with their strength
+ * and state, his „Minu vead” count, the modules reached. Nothing is loaded here: `pool` = loadCoursePool().pool.
+ */
+export function grammarOverview({ pool = [], grammar = null, today, modules = 0, covered = 0 }) {
+  const path = topicPath(topicsOf(pool), grammar, today);
+  return { path, mistakes: mistakeItems(pool, grammar).length, modules, covered, current: path.find((topic) => topic.state === 'current') || null };
+}
+
+// the daily lesson's grammar focus: the topic he learns now; all learned → the weakest learned one; no topics → ''
+function dailyFocus(path) {
+  const current = path.find((topic) => topic.state === 'current');
+  if (current) return current.id;
+  const done = path.filter((topic) => topic.state === 'done').sort((a, b) => (a.strength.pct ?? 0) - (b.strength.pct ?? 0));
+  return done[0]?.id || '';
+}
+
+/**
+ * → { items, own, course, moduleId, pictures, focus, types } — own sentences first (at most OWN_MAX), then a course
+ * lesson of LESSON_MIN items. `loaders`: worksheet-generator/admin/course/courseLoaders.js COURSE_LOADERS (injected in
+ * tests). Picture items come from his own words that have a word picture and the picture words of his current module
+ * (engine/pictures.js). With grammar topics (owner 2026-12-01) the lesson's focus is the topic he learns now, the rest
+ * repeats learned topics (weak first); locked topics never come in; a sentence seen in the last 7 days is left out while
+ * the lesson can still be full; the item types of his last lesson come last.
+ */
+export async function loadStudentPractice({ student, lessons = [], words = [], stats = [], loaders, seed = 'tana', canListen = false, loadMeanings, loadScenes, grammar = null, today = '' }) {
   const own = ownSentenceItems(ownSentencePairs({ words, stats }), { max: OWN_MAX, seed });
   const course = practiceCourseFor(student);
   let lessonItems = [];
   let moduleId = '';
+  let focus = '';
   if (course && loaders?.[course]) {
     try {
-      const file = await loaders[course]();
-      const pool = coveredPool(extractCourseItems(course, file.MODULES), lessons);
+      const loaded = await loadCoursePool({ student, lessons, loaders });
+      const { pool } = loaded;
       if (!pool.length) throw new Error('nothing held yet');
-      moduleId = currentModule(pool, lessons);
+      moduleId = loaded.moduleId;
       const moduleLessons = [...new Set(pool.filter((item) => item.moduleId === moduleId).map((item) => item.lessonId))];
       const pictures = await picturesFor(words, moduleLessons, loadMeanings);
-      lessonItems = buildLesson({ pool, level: COURSE_LEVELS[course], moduleId, size: LESSON_MIN + (pictures.length ? 2 : 0), canListen, pictures, seed }).items;
-      lessonItems = await withScenes(lessonItems, loadScenes);
+      const path = topicPath(topicsOf(pool), grammar, today);
+      focus = dailyFocus(path);
+      const history = historyFor(grammar, pool, today);
+      const options = { pool: openItems(pool, path), level: COURSE_LEVELS[course], moduleId: focus ? '' : moduleId, grammarFocus: focus, size: LESSON_MIN + (pictures.length ? 2 : 0), canListen, pictures, seed, lastTypes: grammar?.types || [] };
+      let built = buildLesson({ ...options, studentHistory: history });
+      // too few new sentences in what he has had: the ones seen longest ago may come back (the course needs more)
+      if (built.items.length < LESSON_MIN) built = buildLesson({ ...options, studentHistory: { wrong: history.wrong } });
+      lessonItems = await withScenes(built.items, loadScenes);
     } catch {
       lessonItems = []; // the course did not load: his own sentences still make a lesson
     }
@@ -104,7 +167,44 @@ export async function loadStudentPractice({ student, lessons = [], words = [], s
     const pictures = await picturesFor(words, [], loadMeanings);
     if (pictures.length) lessonItems = buildLesson({ pool: [], pictures, canListen, seed }).items;
   }
-  return { items: [...own, ...lessonItems], own: own.length, course, moduleId, pictures: lessonItems.filter((item) => item.type === 'picture' || item.type === 'hear').length };
+  const types = [...new Set(lessonItems.filter((item) => item.course).map((item) => item.type))];
+  return { items: [...own, ...lessonItems], own: own.length, course, moduleId, focus, types, pictures: lessonItems.filter((item) => item.type === 'picture' || item.type === 'hear').length };
+}
+
+/**
+ * One grammar practice from the grammar card (owner 2026-12-01, mockup screen 2):
+ *   'topic'     „Harjuta seda teemat” — TOPIC_PRACTICE sentences of the topic, not seen in the last 7 days if it can
+ *   'test'      „Kontrolltöö” — TEST_SIZE sentences of the topic not in his last training (grammarStats.testPool)
+ *   'mistakes'  „Minu vead” — his stored wrong sentences (newest first, at most 12)
+ * → { items, mode, topicId, types }. A locked topic gives nothing.
+ */
+export async function loadGrammarPractice({ student, lessons = [], loaders, grammar = null, today = '', mode = 'topic', topicId = '', seed = 'teema', canListen = false, loadScenes }) {
+  const { course, pool } = await loadCoursePool({ student, lessons, loaders });
+  const level = COURSE_LEVELS[course];
+  if (!pool.length) return { items: [], mode, topicId, types: [] };
+  let items = [];
+  if (mode === 'mistakes') {
+    const wrong = mistakeItems(pool, grammar).slice(0, 12);
+    items = wrong.length ? buildLesson({ pool: wrong, level, size: wrong.length, seed }).items.slice(0, wrong.length) : [];
+  } else {
+    const path = topicPath(topicsOf(pool), grammar, today);
+    const topic = path.find((entry) => entry.id === topicId);
+    if (!topic || topic.state === 'locked') return { items: [], mode, topicId, types: [] };
+    if (mode === 'test') {
+      // sentences of locked topics stay out while the topic still has enough without them
+      const open = testPool(openItems(pool, path), topicId, grammar, today);
+      items = buildLesson({ pool: open.length >= TEST_SIZE ? open : testPool(pool, topicId, grammar, today), level, grammarFocus: topicId, size: TEST_SIZE, seed: `${seed}|test` }).items;
+    } else {
+      const own = openItems(pool, path).filter((item) => (item.grammar || []).includes(topicId));
+      const history = historyFor(grammar, pool, today);
+      const options = { pool: own, level, grammarFocus: topicId, size: TOPIC_PRACTICE, canListen, seed, lastTypes: grammar?.types || [] };
+      items = buildLesson({ ...options, studentHistory: history }).items;
+      if (items.length < TOPIC_PRACTICE) items = buildLesson({ ...options, studentHistory: { wrong: history.wrong } }).items;
+      items = items.slice(0, TOPIC_PRACTICE);
+    }
+  }
+  items = await withScenes(items, loadScenes);
+  return { items, mode, topicId, types: [...new Set(items.map((item) => item.type))] };
 }
 
 async function picturesFor(words, lessonIds, loadMeanings) {

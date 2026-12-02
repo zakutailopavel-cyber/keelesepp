@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext.jsx';
 import { Card, EmptyState, ErrorState, LoadingState, PageHeader } from '../../components/ui/index.js';
@@ -18,7 +18,8 @@ import { petProgress } from '../pet/petModel.js';
 import { langOf, nextReward } from '../pet/petLoop.js';
 import { petRequest } from '../pet/petRequest.js';
 import { fullSentence } from '../practice/engine/items.js';
-import { loadStudentPractice, sentencesAvailable } from '../practice/studentPractice.js';
+import { grammarOverview, loadCoursePool, loadGrammarPractice, loadStudentPractice, practiceCourseFor, sentencesAvailable } from '../practice/studentPractice.js';
+import { mistakeItems } from '../practice/grammarStats.js';
 import { usePracticeProgress } from '../practice/usePracticeProgress.js';
 import { useStudentWordsState } from '../vocabulary/useStudentWords.js';
 import { hasWordAudio, loadWordAudio } from '../vocabulary/wordAudio.js';
@@ -27,6 +28,25 @@ import { dailyPlan } from '../vocabulary/dailyReview.js';
 import { ownWords, todaySteps } from './nextStep.js';
 import PracticeFlow, { TeacherTaskCard } from './PracticeFlow.jsx';
 import WordTaskCard from './WordTaskCard.jsx';
+import { GrammarOverview, GrammarTopic } from './GrammarPanel.jsx';
+import GrammarRun from './GrammarRun.jsx';
+
+const mainCard = (students = []) => students.find((student) => !student.isSelfStudent) || students[0];
+
+// true once the element comes near the screen (the grammar card sits under „Alusta”: its course file — megabytes of
+// lessons — loads only when the student scrolls to it); without IntersectionObserver at once
+function useNearScreen(ref, ready) {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    if (!ready || near) return undefined;
+    const Observer = globalThis.IntersectionObserver;
+    if (!Observer || !ref.current) { const id = globalThis.setTimeout(() => setNear(true), 0); return () => globalThis.clearTimeout(id); }
+    const observer = new Observer((entries) => { if (entries.some((entry) => entry.isIntersecting)) setNear(true); }, { rootMargin: '300px' });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [ready, near, ref]);
+  return near;
+}
 
 /**
  * „Harjuta” (owner 2026-11-09): the student's daily practice in its own tab after „Täna” — one button runs homework,
@@ -68,6 +88,29 @@ export default function StudentPracticePage({
   const wordTaskId = query.get('kaardid') || '';
   const autoStart = query.get('alusta') === '1';
   const navigate = useNavigate();
+  const topicId = query.get('teema') || '';
+  // the grammar card (owner 2026-12-01): the course items he has had load after the page, not before it
+  const [coursePool, setCoursePool] = useState(null);
+  const [grammarRun, setGrammarRun] = useState(null);
+  const grammarRef = useRef(null);
+  const near = useNearScreen(grammarRef, Boolean(state.data?.students?.length));
+  const wantCourse = near || Boolean(topicId);
+  useEffect(() => {
+    if (!wantCourse || !state.data?.students?.length) return undefined;
+    let alive = true;
+    loadCoursePool({ student: mainCard(state.data.students), lessons: state.data.lessons, loaders: courseLoaders })
+      .then((loaded) => { if (alive) setCoursePool({ loading: false, ...loaded }); })
+      .catch(() => { if (alive) setCoursePool({ loading: false, pool: [] }); });
+    return () => { alive = false; };
+  }, [wantCourse, state.data, courseLoaders]);
+  const today = toIsoDate();
+  const grammar = progress.grammar;
+  const overview = useMemo(() => {
+    if (!practiceCourseFor(mainCard(state.data?.students || []))) return null; // English / no level: no course grammar
+    if (!coursePool) return { loading: true };
+    if (!coursePool.pool?.length) return null;
+    return grammarOverview({ pool: coursePool.pool, grammar, today, modules: coursePool.modules, covered: coursePool.covered });
+  }, [coursePool, grammar, today, state.data]);
 
   if (state.loading) return <div className="page-content"><LoadingState label="Laen tänast harjutust…" /></div>;
   if (state.error) return <div className="page-content"><ErrorState message={state.error.message} onRetry={state.reload} /></div>;
@@ -75,8 +118,8 @@ export default function StudentPracticePage({
   const header = <PageHeader title="Harjuta" description={<>Tänane harjutus ühe nupuga: sõnad ja laused. Õpetaja ülesanne on all.<span lang="ru"> · Тренировка на сегодня; задание учителя — ниже.</span></>} />;
   if (!students.length) return <div className="page-content">{header}<Card><EmptyState title="Õpilase profiil ei ole kontoga seotud" description="Palu administraatoril siduda õpilase kaart sinu kontoga." /></Card></div>;
 
-  const today = toIsoDate();
-  const main = students.find((student) => !student.isSelfStudent) || students[0];
+  const main = mainCard(students);
+  const lang = langOf(main?.subject || '');
   const occurrences = occurrencesForDates(state.data.schedule, [today, shiftDate(today, 1)]);
   const plan = todaySteps({
     occurrences, homework, assignments: sheets, submissions, tasks, words, sentences: sentencesAvailable({ student: main, words }),
@@ -89,13 +132,36 @@ export default function StudentPracticePage({
       Promise.resolve().then(() => (preview?.studentId ? petRepository.lessonStatsForStudents?.([preview.studentId]) : petRepository.lessonStats?.(user.uid))).catch(() => []),
       Promise.resolve().then(() => loadWordAudio()).catch(() => null),
     ]);
-    return loadStudentPractice({ student: main, lessons, words, stats: stats || [], loaders: courseLoaders, seed: `${user.uid}|${today}`, canListen: (item) => hasWordAudio(fullSentence(item)) });
+    return loadStudentPractice({ student: main, lessons, words, stats: stats || [], loaders: courseLoaders, seed: `${user.uid}|${today}`, canListen: (item) => hasWordAudio(fullSentence(item)), grammar, today });
   };
+  // a grammar practice from the card: „Harjuta seda teemat”, „Kontrolltöö”, „Minu vead”
+  const topic = topicId ? overview?.path?.find((entry) => entry.id === topicId && entry.state !== 'locked') || null : null;
+  const startGrammar = async (mode, id = '') => {
+    const label = mode === 'mistakes' ? '' : overview?.path?.find((entry) => entry.id === id)?.label || '';
+    setGrammarRun({ mode, topicId: id, label, loading: true, items: [] });
+    try {
+      await Promise.resolve().then(() => loadWordAudio()).catch(() => null);
+      const built = await loadGrammarPractice({ student: main, lessons, loaders: courseLoaders, grammar, today, mode, topicId: id,
+        seed: `${user.uid}|${today}|${mode}|${id}|${(grammar?.seen || []).length}`, canListen: mode === 'test' ? false : (item) => hasWordAudio(fullSentence(item)) });
+      setGrammarRun({ mode, topicId: id, label, loading: false, items: built.items, types: built.types });
+    } catch (error) {
+      setGrammarRun({ mode, topicId: id, label, loading: false, items: [], error: error?.message || 'Harjutust ei saanud avada.' });
+    }
+  };
+  const finishGrammar = (results) => {
+    const run = grammarRun;
+    if (!run) return;
+    progress.saveGrammar(results, run.mode === 'test' ? { kind: 'test', focus: run.topicId } : { kind: 'lesson', ...(run.mode === 'topic' ? { types: run.types } : {}) });
+  };
+  const openTopic = (id) => { navigate(`/student/harjuta?teema=${encodeURIComponent(id)}`); globalThis.scrollTo?.(0, 0); };
+  const closeTopic = () => navigate('/student/harjuta');
+  const topicWrong = topic ? mistakeItems(coursePool?.pool || [], grammar).filter((item) => (item.grammar || []).includes(topic.id)).length : 0;
+  const grammarScreen = grammarRun ? <GrammarRun key={`${grammarRun.mode}-${grammarRun.topicId}-${grammarRun.loading}`} run={grammarRun} lang={lang === 'en' ? 'en' : 'ru'} xp={progress.today.xp}
+    onFinish={finishGrammar} onClose={() => setGrammarRun(null)} /> : null;
   const wordTask = wordTaskId ? homework.find((item) => item.id === wordTaskId) || null : null;
   const petGrowth = petProgress({ lessons, submissions, homework, words, practiceXp: progress.xp });
   const petStage = petGrowth.stage;
   const hasPet = Boolean(pet?.kind && !pet.optedOut);
-  const lang = langOf(main?.subject || '');
   const needs = petNeeds({ words, homework, submissions, lessons, playedAt: pet?.playedAt });
   const ask = hasPet ? petRequest({ plan, words, today, lang, needs }) : null;
   // the end of the day: the fed pet's thanks, the nearest reward, and the cards that come back tomorrow
@@ -103,6 +169,17 @@ export default function StudentPracticePage({
   const reward = hasPet ? nextReward({ progress: petGrowth, pet }) : null;
   const tomorrowDay = shiftDate(today, 1);
   const tomorrow = dailyPlan(ownWords(words), { now: new Date(`${tomorrowDay}T12:00:00`).getTime(), today: tomorrowDay }).words.length;
+
+  if (topic) {
+    return <div className="page-content">
+      {header}
+      <div className="pf-page"><div className="pf-column">
+        <GrammarTopic topic={topic} point={grammar?.points?.[topic.id] || null} wrong={topicWrong} onBack={closeTopic}
+          onPractice={() => startGrammar('topic', topic.id)} onTest={() => startGrammar('test', topic.id)} busy={Boolean(grammarRun?.loading)} />
+      </div></div>
+      {grammarScreen}
+    </div>;
+  }
 
   return <div className="page-content">
     {header}
@@ -114,12 +191,15 @@ export default function StudentPracticePage({
           words={words} wordsService={wordsService} readOnly={Boolean(preview)} loadPractice={loadPractice}
           autoStart={autoStart && !wordTask && wordsLoaded} onLeave={autoStart ? () => navigate('/student') : undefined}
           learnDays={progress.practice.learnDays || []} reward={reward} tomorrow={tomorrow} thanks={fedLine}
-          onTick={(key) => progress.save({ done: [key] })} onReact={setReaction} />
+          onTick={(key) => progress.save({ done: [key] })} onReact={setReaction} onGrammar={(results, options) => progress.saveGrammar(results, options)} />
         {/* the teacher's next task: after the practice, never its first step (owner + review 2026-11-11) */}
         <TeacherTaskCard task={plan.task} hidden={Boolean(wordTask && plan.task?.id === `homework-${wordTask.id}`)} />
+        {/* „Minu vead” and the grammar topics in course order (owner 2026-12-01): under the day's one button */}
+        <div ref={grammarRef} className="pf-column"><GrammarOverview overview={overview} onOpen={openTopic} onMistakes={() => startGrammar('mistakes')} /></div>
       </div>
       {hasPet ? <PetLoop user={user} studentId={students[0].id} pet={pet} readOnly={Boolean(preview)} lessons={lessons} submissions={submissions} homework={homework} assignments={sheets} words={words}
         subject={main?.subject || ''} practiceXp={progress.xp} streak={progress.streak} reaction={reaction === 'finished' ? '' : reaction} ready={plan.todo.length > 0} ask={ask} repository={petRepository} /> : null}
     </div>
+    {grammarScreen}
   </div>;
 }

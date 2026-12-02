@@ -9,6 +9,7 @@ import { scheduleService } from '../../services/firebase/schedule.js';
 import { parentsService } from '../../services/firebase/parents.js';
 import { LESSON_MINUTES, revenuePlansService } from '../../services/firebase/revenuePlans.js';
 import { studentsService } from '../../services/firebase/students.js';
+import { DUE_DAY_NOTE } from './dueDay.js';
 import { combinedMonthlyPayload, defaultBillingMonth, invoiceGroups, invoiceItems, monthlyBillingRows, monthlyInvoicePayload, shiftMonth } from './monthlyBilling.js';
 import './monthlyInvoicePanel.css';
 
@@ -175,6 +176,7 @@ export default function MonthlyInvoicePanel({
           {MODES.map(([id, label]) => <button key={id} type="button" aria-pressed={mode === id} className={mode === id ? 'is-active' : ''} onClick={() => setMode(id)}>{label}</button>)}
         </div>
       </div>
+      <p className="form-hint" data-testid="due-day-note">{DUE_DAY_NOTE}</p>
       <div className="monthly-invoices__search">
         <Input label="Otsi õpilast või maksjat" type="search" placeholder="Nimi või e-post" icon={<Search size={17} />} value={query} onChange={(event) => setQuery(event.target.value)} />
         <span aria-live="polite">{visible.length} / {rows.length} õpilast</span>

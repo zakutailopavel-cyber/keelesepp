@@ -30,7 +30,7 @@ was recorded; the commit is the head of `main` at that moment, not verified agai
 
 | Target | Live since | Commit | How verified |
 | --- | --- | --- | --- |
-| Firestore rules (`firestore.rules`) | 2026-12-01 16:58 | `47df8bd` (#1480 parent e-mail only admin; #1483 a teacher writes lessons/calendar only for own students or an admin-assigned substitute; compiled ≈238.2 kB of 256 kB). From a clean checkout of `origin/main`, deploy complete, live ruleset = repo file | `firebase deploy --only firestore:rules` + Admin SDK ruleset compare |
+| Firestore rules (`firestore.rules`) | 2026-12-02 20:14 | `c674651` (#1453 Harjuta grammar results: `practice.grammar` key on the own users doc). From a clean checkout of `origin/main`, deploy complete, live ruleset = repo file | `firebase deploy --only firestore:rules` + Admin SDK ruleset compare |
 | Storage rules (`storage.rules`) | 2026-12-01 14:48 | `da78535` (#1474 no SVG/HTML uploads, eesti_soned.json JSON ≤ 5 MB). From a clean checkout of `origin/main`, „Deploy complete”, live ruleset = repo file | `firebase deploy --only storage` + Admin SDK ruleset compare |
 | Firestore indexes (`firestore.indexes.json`) | not recorded | — | `firebase firestore:indexes` (read-only) |
 | Hosting — app (Vercel, crm.epkoolitus.ee) | 2026-11-28 10:26 release commit | `89455c3` `[deploy] Release 2026-11-28 10:26 UTC` (#1387 calendar quick mark shows at once) | release commit on main; Vercel status success; site answers 200 |
@@ -41,6 +41,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| invoiceApi, financeApi, sendInvoicePaymentReminders | 2026-12-02 20:21 | `e8a392d` (#1490 invoices due on the 5th from 2027-01). From a clean checkout of `origin/main`, „Deploy complete” |
 | staffOperationsApi | 2026-12-02 13:55 | `348782b` (#1488 group hour rate: `/rates` stores workGroupHourlyRateCents). From a clean checkout of `origin/main`, „Deploy complete” |
 | autoMarkLiveLesson, staffOperationsApi, financeApi, invoiceApi, syncLessonTokens, learningSessionApi, learningProfileEvidenceApi, gcalApi | 2026-12-01 14:48 | `da78535` (security: #1472 auto-mark only own scheduled lesson, #1473 teacher ownership by teacherUid only, #1474 /gcal no internal error text). From a clean checkout of `origin/main`, „Deploy complete” |
 | languageApi | 2026-12-01 11:33 | `5d1720f` (#1464 security: language routes only for an existing active school account). From a clean checkout of `origin/main`, „Deploy complete” |
@@ -71,6 +72,8 @@ A function changed on main after its row above is **not live** — compare with
 
 Newest first. One line per deploy: date UTC · target(s) · commit · who · note.
 
+- 2026-12-02 20:21 · functions:invoiceApi,functions:financeApi,functions:sendInvoicePaymentReminders · `e8a392d` · Claude (owner 2026-12-02: „да, делай с января”) · #1490 due day 5 from January 2027
+- 2026-12-02 20:14 · firestore:rules · `c674651` · Claude (owner 2026-12-02: „да, начинай”) · #1453 Harjuta Minu vead + grammar topics + Kontrolltöö (`practice.grammar`)
 - 2026-12-02 13:55 · functions:staffOperationsApi · `348782b` · Claude (owner 2026-12-02: „делай вторую ставку”) · #1488 second rate for a group hour
 - 2026-12-01 16:58 · firestore:rules · `47df8bd` · Claude (owner 2026-12-01: „1 вариант”) · #1483 substitutes only via admin „Asendab”
 - 2026-12-01 15:48 · firestore:rules · `82cbdb8` · Claude (owner 2026-12-01: „Только админ менять может”) · #1480 parentEmail / guardianEmail / parentContacts only admin
