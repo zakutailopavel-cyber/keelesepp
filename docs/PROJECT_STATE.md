@@ -8,6 +8,14 @@
 - Järgmine samm: kontrollija vaatab PR-i üle; pärast ühendamist avaldab peasessioon mooduli 18 Õppevaras.
 
 
+
+## 2026-12-02 — Kalender: „Minu ajad” õpetaja põhiribal
+
+- Haru `agent/calendar-minu-ajad-top`. Administraatori teade: õpetaja ei leidnud oma aegade nuppu (oli „Veel” all).
+- Muudetud: `crm-v2/src/features/calendar/CalendarPage.jsx` — õpetajal „Minu ajad” põhiribal, adminil „Õpetaja ajad” jääb „Veel” alla; test `CalendarPage.test.jsx`.
+- Kontroll: `npx vitest run src/features/calendar` 267/267. Omaniku makett OK 2026-12-02.
+- Reegleid ega andmeid ei muudetud. Järgmine samm: pole.
+
 ## 2026-12-02 — Õpetaja kaart: „Järgmised tunnid” näitab kaardi praegust nime
 
 - Haru `agent/teacher-card-student-name`, main `origin/main` 2026-12-02.

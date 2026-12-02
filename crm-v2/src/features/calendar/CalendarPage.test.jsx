@@ -159,6 +159,17 @@ describe('calendar v2', () => {
     auth.user = null;
   });
 
+  it('a teacher finds „Minu ajad” on the main bar, not under „Veel” (owner 2026-12-02)', async () => {
+    auth.user = { uid: 't1', displayName: 'Pavel', roles: ['teacher'] };
+    renderCalendar();
+    const button = await screen.findByRole('button', { name: /Minu ajad/ });
+    expect(button.closest('#cal2-more-tools')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Õpetaja ajad/ })).not.toBeInTheDocument();
+    fireEvent.click(button);
+    expect(await screen.findByRole('dialog', { name: 'Minu ajad' })).toBeInTheDocument();
+    auth.user = null;
+  });
+
   it('shows a light toolbar with the week view and the period count', async () => {
     renderCalendar();
     await waitFor(() => expect(summary()).toHaveTextContent('0 tundi valitud perioodil'));
