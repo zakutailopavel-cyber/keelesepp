@@ -1,3 +1,11 @@
+## 2026-12-03 — Transkribeerija: teine pilk vigadele (agent/transcriber-review)
+
+- Omanik: „да” — gemma4 26B vaatab GEC-parandused üle. Müra (kordused, katkendid, vene sõnad) välja `errors`-ist (`analysis.review.dropped`), kahtlased `unsure: true` (CRM jätab need kodutööst välja). Õpetaja parandusi ei saadeta. ANALYSIS_VERSION jääb 7.
+- Failid: tools/lesson-transcriber/analysis.js, index.js (REVIEW_MODEL), analysis.test.js; docs/LESSON_RECORDING.md.
+- Kontroll: node --test 31/31 + test tunnil (31 → 6 müra, 3 kahtlast, 51 s), ainult lugedes.
+- Paigaldus: kopeeritud Maci transkribeerijasse (/Users/pavel/KeeleSeppTranscriber/app, varukoopia enne), teenus taaskäivitatud.
+- Järgmine ohutu samm: hommikul vaadata öösel analüüsitud tundide `analysis.review`.
+
 ## 2026-12-02 — Tunnipakett: 120-min tund võtab ühe krediidi, kui kaart on hinnatud 120 min kaupa (agent/token-cost-lesson-length)
 
 - Viga (Oleksiy): pakett „4 × 120 min”, üks toimunud 120-min tund võttis 2 krediiti. Põhjus: arve müüb kaardi pikkusega tunde, kulu arvestati tundides (60 min).
