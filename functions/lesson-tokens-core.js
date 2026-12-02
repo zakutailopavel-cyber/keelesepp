@@ -169,11 +169,31 @@ function lessonTakesToken(lesson = {}, plan = {}) {
 // Credits per lesson (owner 2026-10-29): one per full hour, at least one — 45 / 60 / 90 min = 1, a double lesson of
 // 120 min = 2, 180 min = 3. A lesson without a length counts as 60 min. The same number is given back when the mark is
 // corrected or removed (the lesson's package state keeps it). crm-v2 services/firebase/lessonTokens.js has the same rule.
+// The unit is the PAID lesson when it is longer than an hour (Oleksiy bug 2026-12-02: a package of „4 × 120 min” lost two
+// credits for one 120-min lesson): the invoice sells lessons of the card's length (tokenInvoiceLines), so a 120-min
+// lesson of a card priced per 120 min takes one credit; a 240-min lesson of it takes two. Cards priced per 45 / 60 min
+// keep the hour as the unit (unchanged).
 const TOKEN_MINUTES = 60;
 const TOKENS_PER_LESSON = 1; // the minimum
-function lessonTokenCost(lesson = {}) {
+const isGroupLesson = (lesson = {}) => Boolean(lesson.groupId) || lesson.format === 'group';
+// the length of the lesson the card pays for, as the package invoice priced it: the group price's minutes for a group
+// lesson, else the subject's own price, else the card's; none → 60
+function tokenUnitMinutes(lesson = {}, plan = {}) {
+  const subject = String(lesson.subject || '').trim();
+  const pick = (prices) => {
+    if (!prices || typeof prices !== 'object') return null;
+    if (subject && prices[subject]) return prices[subject];
+    const entries = Object.values(prices);
+    return entries.length === 1 ? entries[0] : null;
+  };
+  const group = isGroupLesson(lesson) ? pick(plan && plan.groupPrices) : null;
+  const own = pick(plan && plan.subjectPrices);
+  const minutes = Number(group && group.lessonMinutes) || Number(own && own.lessonMinutes) || Number(plan && plan.lessonMinutes) || TOKEN_MINUTES;
+  return Math.max(TOKEN_MINUTES, minutes);
+}
+function lessonTokenCost(lesson = {}, plan = {}) {
   const minutes = Number(lesson.duration ?? lesson.durationMinutes) || TOKEN_MINUTES;
-  return Math.max(TOKENS_PER_LESSON, Math.floor(minutes / TOKEN_MINUTES));
+  return Math.max(TOKENS_PER_LESSON, Math.floor(minutes / tokenUnitMinutes(lesson, plan)));
 }
 
 // A lesson held while no package had credits is owed („võlg”, lessonPackageStates status needs_attention). The next
@@ -272,4 +292,4 @@ function packageTiersForLesson(packages = [], subjectKey = '') {
   return [own, shared].filter((tier) => tier.length);
 }
 
-module.exports = { tokenPartPackageId, isCombinedTokenInvoice, tokenInvoiceParts, combinedTokenInput, tokenSubjectKey, cardSubjects, tokenInvoiceSubject, lessonSubject, packageSubjectKey, hasSubjectPackages, packageTiersForLesson, TOKEN_MINUTES, TOKENS_PER_LESSON, lessonTokenCost, OWED_LESSONS_TAKE_NEXT_PACKAGE, isTokenPackage, packageForOwedLesson, tokenBacklogLessonIds, tokenInvoiceInput, tokenInvoiceLines, isTokenInvoice, invoicePaid, creditBlocker, tokenPackageId, tokenPackageRecord, lessonTakesToken };
+module.exports = { tokenPartPackageId, isCombinedTokenInvoice, tokenInvoiceParts, combinedTokenInput, tokenSubjectKey, cardSubjects, tokenInvoiceSubject, lessonSubject, packageSubjectKey, hasSubjectPackages, packageTiersForLesson, TOKEN_MINUTES, TOKENS_PER_LESSON, lessonTokenCost, tokenUnitMinutes, OWED_LESSONS_TAKE_NEXT_PACKAGE, isTokenPackage, packageForOwedLesson, tokenBacklogLessonIds, tokenInvoiceInput, tokenInvoiceLines, isTokenInvoice, invoicePaid, creditBlocker, tokenPackageId, tokenPackageRecord, lessonTakesToken };

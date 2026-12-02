@@ -1219,8 +1219,9 @@ async function syncLessonPackageConsumption({
       throw httpError(403, "Lesson belongs to another teacher");
     }
     const state = stateSnap.exists ? stateSnap.data() : {};
-    // credits this lesson takes (a 120-min lesson takes 2); a consumed lesson gives back what it took
-    const lessonCredits = lessonTokenCost(lesson);
+    // credits this lesson takes (a 120-min lesson takes 2, one when the card's paid lesson is 120 min); a consumed
+    // lesson gives back what it took
+    const lessonCredits = lessonTokenCost(lesson, cardPlan);
     // a held lesson whose length changed after it took its credits (60 → 120 min): this call gives the old number back,
     // the next call (syncLessonTokens calls again after a restore) takes the new number
     const recharge = state.status === "consumed" && (Number(state.credits) || 1) !== lessonCredits;
