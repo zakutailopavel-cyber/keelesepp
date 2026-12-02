@@ -1,3 +1,12 @@
+## 2026-12-02 — Grupitunnid õpilase kaardil ja grupilapse tunnipakett (agent/group-upcoming)
+
+- main kontrollitud: 9c8761c (2026-12-02).
+- Eesmärk (omanik): grupis käiva lapse „Tulevased tunnid” näitab grupi tunde; ainult grupis käival lapsel on vaikimisi kuu pakett kõigile pühapäevadele, admin parandab vajadusel.
+- Tehtud: `students/studentGroupLessons.js` (`studentGroupEvents`: grupi tunnid, kus laps on `studentLessonMap` järgi; õpetaja näeb ainult oma gruppi). StudentProfilePage loeb grupid (`groupApi`, viga → []) ja annab need StudentLessonsPanelile (`groupSchedule`), rida „Grupp: <nimi>”. `tokenInvoiceRows.js groupPackageDefault`: kui lapsel arveldus-kuus oma (individuaalseid) tunde pole, on Tunnipaketi vaikimisi N = grupi tunnid kuus (tühistatud välja) ja vorm „Grupp”; TokenInvoiceDialog loeb avamisel grupid ja valitud kaardi graafiku.
+- Andmeid ei muudetud; reegleid ega funktsioone ei muudetud (gruppide lugemine on staff-reeglis juba lubatud).
+- Kontrollid: vitest students + finance/TokenInvoiceDialog + lessonTokens 280/280; finance + calendar + services 901/901; eslint: 0 vigu (1 vana hoiatus StudentProfilePage currentUser).
+- Piirang: kuu-arve (advance) arvestas grupitunde juba varem (monthlyBillingRows → groupCalendarEvents); pakett ei teki ise — admin vajutab „Tunnipakett”, N on ette täidetud.
+- Järgmine ohutu samm: pärast releasi kontrollida ühe pühapäevagrupi lapse kaarti (Tunnid → Tulevased tunnid).
 ## 2026-12-01 — Harjuta: „Minu vead”, grammatika teemad järjekorras, teema leht ja Kontrolltöö (agent/harjuta-grammar)
 
 - Main kontrollitud: 9357c08; haru `agent/harjuta-grammar` on PR #1449 (`agent/harjuta-held-only`, `coveredPool`) peal, draft-PR baas = see haru (pärast #1449 ühendamist läheb baas main'iks). Makett: omaniku OK 01.12 (`harjuta-duo-maket.png` ekraanid 1–2, `harjuta-miks-maket.png` ekraan 2). Deploy'd ega production'i kirjutusi pole.
