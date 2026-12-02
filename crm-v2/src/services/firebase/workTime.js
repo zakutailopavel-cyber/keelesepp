@@ -60,8 +60,9 @@ export const workTimeService = {
       programDays: records(programSnapshot, month).sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))),
     };
   },
-  setHourlyRate(staffUid, hourlyRate) {
-    return post('/rates', { staffUid, hourlyRate });
+  // groupHourlyRate (owner 2026-12-02): '' = a group hour is paid at the hourly rate; undefined = leave it as it is
+  setHourlyRate(staffUid, hourlyRate, groupHourlyRate) {
+    return post('/rates', { staffUid, hourlyRate, ...(groupHourlyRate === undefined ? {} : { groupHourlyRate }) });
   },
   reviewSession(sessionId, decision, { reason = '', hourlyRate = '' } = {}) {
     const path = decision === 'reject' ? '/sessions/reject' : '/sessions/approve';

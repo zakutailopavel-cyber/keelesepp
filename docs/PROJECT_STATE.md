@@ -9,6 +9,15 @@
 
 
 
+
+## 2026-12-02 — Grupitunni tasu (teine tunnitasu)
+
+- Haru `agent/group-hourly-rate`. Omanik 2026-12-02: grupitunni eest makstakse õpetajale 17 €/h; makett OK.
+- Andmed: `users/{uid}.workGroupHourlyRateCents` (kirjutab ainult server, `staffOperationsApi` `/rates` + `workTimeAudit`); tühi/0 = grupitund tunnitasu järgi. Reegleid ei muudetud.
+- Arvutus: `businessReport.js withTeacherPay(rows, facts, rateOf, groupRateOf)` — grupitund üks kord (occurrence), grupitasuga; `teacherLoad.js` ja „Ärinäitajad” kasutavad seda. UI: „Palk ja kulud” → tunnitasu aknas „Grupitunni tasu (€)”; koormuse ja ärinäitajate reas „grupp X €/h”.
+- Kontroll: `vitest src/features/finance src/features/payroll src/features/teachers src/services/firebase` läbi; `node --check functions/index.js`.
+- Deploy: `functions:staffOperationsApi` enne saidi väljalaset (DEPLOY_LEDGER). Järgmine samm: määra Anhelina ja Jaroslavi grupitunni tasu 17 € „Palk ja kulud” aknas.
+
 ## 2026-12-02 — Kalender: „Minu ajad” õpetaja põhiribal
 
 - Haru `agent/calendar-minu-ajad-top`. Administraatori teade: õpetaja ei leidnud oma aegade nuppu (oli „Veel” all).
