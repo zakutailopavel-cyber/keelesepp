@@ -7,6 +7,16 @@
 - Piirangud: 086 Avasta keskmine leht 32 % ja 088 Avasta viimane 50 % (nagu enne, pikk kuulamine / lugemine); 087 Kasuta viimane leht 36 % (enne 4 lehte, viimane 16 %). 088 paralleelülesanne tuleb pärast sama teemaga väitlust — „soe”, mitte täiesti külm paralleel (moodulis pole kontrolli, ainult mokid). Uusi pilte ei tellitud, uusi plokke piltidega pole.
 - Järgmine samm: kontrollija vaatab PR-i üle; pärast ühendamist avaldab peasessioon mooduli 18 Õppevaras.
 
+
+## 2026-12-02 — Õpetaja kaart: „Järgmised tunnid” näitab kaardi praegust nime
+
+- Haru `agent/teacher-card-student-name`, main `origin/main` 2026-12-02.
+- Viga (administraator 2026-12-02): kalendrikirje hoiab nime, mis kaardil oli tunni planeerimisel; ümber nimetatud kaart paistis õpetaja lehel vana nimega.
+- Muudetud: `crm-v2/src/features/teachers/TeacherProfilePage.jsx` (nimi `studentId` järgi kaardilt, varuks kirje nimi) + test.
+- Kontroll: `npx vitest run src/features/teachers` 26/26; uus test kukub ilma paranduseta.
+- Andmeid ei muudetud. „Õpetaja ajad” õpetajal on olemas: „Veel” → „Minu ajad”.
+- Järgmine samm: vajadusel sama nimereegel teistesse kohtadesse, kus kuvatakse `schedule.studentName`.
+
 ## 2026-12-01 — Asendused: õpetaja kirjutab tunde/kalendrit ainult oma õpilasele või talle määratud asendusele (agent/sec-substitute)
 
 - Omaniku otsus 01.12 (variant 1): asenduse määrab ainult admin (kalender „Asendab”, `calendarGrid.js` `planSubstitute`: selle kuupäeva kirjel `teacherUid` = asendaja, `substituteFor` = põhiõpetaja). Haru `agent/sec-substitute`, draft-PR. Deploy'd ega production'i kirjutusi pole.

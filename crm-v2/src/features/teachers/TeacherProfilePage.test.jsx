@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 import { AuthContext } from '../../app/AuthContext.jsx';
 import TeacherProfilePage from './TeacherProfilePage.jsx';
 
-function renderPage(roles = ['admin']) {
+function renderPage(roles = ['admin'], schedule = []) {
   const teacherRepository = { getById: vi.fn().mockResolvedValue({ id: 'teacher-uid', name: 'Anhelina Korotka', email: 'a@example.com', role: 'teacher' }) };
   const studentRepository = {
     list: vi.fn().mockResolvedValue({ items: [
@@ -15,7 +15,7 @@ function renderPage(roles = ['admin']) {
     ] }),
     linkTeacher: vi.fn().mockResolvedValue({ linked: 2 }),
   };
-  const scheduleRepository = { list: vi.fn().mockResolvedValue([]) };
+  const scheduleRepository = { list: vi.fn().mockResolvedValue(schedule) };
   const timeRepository = { listByStaff: vi.fn().mockResolvedValue({ sessions: [], programDays: [], summary: {} }) };
   render(<MemoryRouter initialEntries={['/teachers/teacher-uid']}><AuthContext.Provider value={{ user: { uid: 'admin-uid', roles } }}><Routes><Route path="/teachers/:teacherId" element={<TeacherProfilePage teacherRepository={teacherRepository} studentRepository={studentRepository} scheduleRepository={scheduleRepository} timeRepository={timeRepository} />} /></Routes></AuthContext.Provider></MemoryRouter>);
   return { studentRepository };
@@ -28,6 +28,16 @@ describe('TeacherProfilePage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Seo õpetaja kontoga/ }));
     await waitFor(() => expect(studentRepository.linkTeacher).toHaveBeenCalledWith(['s-enrollment', 's-name'], { teacherUid: 'teacher-uid', teacherName: 'Anhelina Korotka' }));
     expect(await screen.findByText(/2 õpilast seoti õpetaja kontoga/)).toBeInTheDocument();
+  });
+
+  it('„Järgmised tunnid” shows the card\'s name today, not the one the calendar entry was saved with', async () => {
+    const today = new Date();
+    const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    renderPage(['admin'], [{ id: 'sch-1', studentId: 's-linked', studentName: 'Old Name', teacherUid: 'teacher-uid', teacher: 'Anhelina Korotka', date, time: '23:59', duration: 60, recurring: false }]);
+    expect(await screen.findByRole('heading', { name: 'Järgmised tunnid' })).toBeInTheDocument();
+    const list = screen.getByRole('heading', { name: 'Järgmised tunnid' }).closest('section, div.card, .card') || document.body;
+    expect(list.textContent).toContain('Mykyta');
+    expect(screen.queryByText('Old Name')).not.toBeInTheDocument();
   });
 
   it('does not offer the link to a non-admin', async () => {
