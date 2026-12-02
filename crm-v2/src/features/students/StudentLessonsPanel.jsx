@@ -47,7 +47,7 @@ export function DurationTag({ item }) {
 }
 const hoursText = (minutes) => `${Math.round((minutes / 60) * 10) / 10}`.replace('.', ',');
 
-export default function StudentLessonsPanel({ student, lessons, schedule, canManage = false, lessonApi, user, onChanged, detailApis = {} }) {
+export default function StudentLessonsPanel({ student, lessons, schedule, groupSchedule = [], canManage = false, lessonApi, user, onChanged, detailApis = {} }) {
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -57,8 +57,9 @@ export default function StudentLessonsPanel({ student, lessons, schedule, canMan
   const now = today();
   // the next lessons as dated occurrences: a weekly series that started in the past still has future lessons (before,
   // the series was hidden by its start date — owner 2026-10-17); a series without any start date stays one weekly line
+  // the group lessons the child is enrolled in (owner 2026-12-02) are dated occurrences too, sorted with the rest
   const upcoming = [
-    ...occurrencesForDates(schedule, Array.from({ length: UPCOMING_DAYS }, (_, index) => shiftDate(now, index)))
+    ...occurrencesForDates([...schedule, ...groupSchedule], Array.from({ length: UPCOMING_DAYS }, (_, index) => shiftDate(now, index)))
       .filter((item) => !CLOSED.has(item.status)),
     ...schedule.filter((item) => !item.date && !item.startDate && item.status !== 'Tühistatud' && (!item.endDate || item.endDate >= now)),
   ];
@@ -107,7 +108,7 @@ export default function StudentLessonsPanel({ student, lessons, schedule, canMan
           <div className="simple-list">
             {upcoming.slice(0, 12).map((item) => (
               <div key={item.occurrenceId || item.id}>
-                <div><strong>{item.occurrenceDate || item.date ? displayDate(item.occurrenceDate || item.date) : `Iganädalane · ${item.day || 'päev määramata'}`} · {timeRange(item) || 'kellaaeg määramata'} <DurationTag item={item} /></strong><span>{[manySubjects ? itemSubject(item, student) : '', item.teacher || student.teacher || 'Õpetaja määramata'].filter(Boolean).join(' · ')}</span></div>
+                <div><strong>{item.occurrenceDate || item.date ? displayDate(item.occurrenceDate || item.date) : `Iganädalane · ${item.day || 'päev määramata'}`} · {timeRange(item) || 'kellaaeg määramata'} <DurationTag item={item} /></strong><span>{[item.groupName ? `Grupp: ${item.groupName}` : '', manySubjects ? itemSubject(item, student) : '', item.teacher || student.teacher || 'Õpetaja määramata'].filter(Boolean).join(' · ')}</span></div>
                 <Badge tone="info">{item.status || 'Planeeritud'}</Badge>
               </div>
             ))}
