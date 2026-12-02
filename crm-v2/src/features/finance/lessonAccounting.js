@@ -1,3 +1,5 @@
+import { defaultDueFor } from './dueDay.js';
+
 export function lessonIsBillable(lesson = {}) {
   if (String(lesson.invoiceId || '').trim() || lesson.billingStatus === 'invoiced') return false;
   // paid in cash at the lesson (server flag, functions/finance-core.js lessonIsBillable — review D1 2026-11-11)
@@ -46,7 +48,8 @@ export function billingAttentionLessons(lessons = []) {
   )).sort((left, right) => `${right.date || ''}:${right.id || ''}`.localeCompare(`${left.date || ''}:${left.id || ''}`));
 }
 
+// due in the next month on that month's due day (10th; from 2027-01 the 5th — ./dueDay.js)
 export function defaultInvoiceDue(date = new Date()) {
-  const due = new Date(date.getFullYear(), date.getMonth() + 1, 10, 12);
-  return due.toISOString().slice(0, 10);
+  const next = new Date(date.getFullYear(), date.getMonth() + 1, 1, 12);
+  return defaultDueFor(`${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`);
 }

@@ -1,6 +1,7 @@
 "use strict";
 
 const PDFDocument = require("pdfkit");
+const { dueDayOfDate } = require("./due-day-core");
 
 function money(value) {
   return (Number(value) || 0).toFixed(2).replace(".", ",");
@@ -113,6 +114,12 @@ function invoicePaymentDetails(invoice = {}, companyDetails = {}) {
   };
 }
 
+// the invoice's own due day (5th from 2027-01, owner 2026-12-02); without a due date the legacy day
+function paymentTermText(invoice = {}, paymentDetails = {}) {
+  const dueDay = dueDayOfDate(invoice.due || invoice.dueDate, paymentDetails.paymentDueDay || 10);
+  return `Maksetingimus: tasumine kuni ${dueDay}. kuupäevani`;
+}
+
 function buildInvoicePdf({ invoice, student = {}, paymentDetails: given = {}, payUrl: givenPayUrl = "" }) {
   const paymentDetails = invoicePaymentDetails(invoice, given);
   const payUrl = paymentDetails.fie ? "" : givenPayUrl;
@@ -127,7 +134,7 @@ function buildInvoicePdf({ invoice, student = {}, paymentDetails: given = {}, pa
   const creditedAmount = Number(invoice.creditedAmount) || 0;
   const effectiveAmount = Number(invoice.effectiveAmount ?? invoice.amount) || 0;
   const previousNumber = Array.isArray(invoice.previousInvoiceNumbers) ? invoice.previousInvoiceNumbers.at(-1) || "" : "";
-  const dueDay = paymentDetails.paymentDueDay || 10;
+  const paymentTerm = paymentTermText(invoice, paymentDetails);
   const isParentInvoice = invoice.invoiceTargetType === "parent";
   const studentName = invoice.studentName || student.name || "";
   // the subject is stored on the invoice (owner 2026-10-12: one student, two subjects = two cards); older invoices: the card
@@ -188,7 +195,7 @@ function buildInvoicePdf({ invoice, student = {}, paymentDetails: given = {}, pa
       parties.payerEmail,
       student.phone ? `Tel: ${student.phone}` : "",
     ].filter(Boolean).forEach(value => document.text(value, { width: half }));
-    document.text(`Maksetingimus: tasumine kuni ${dueDay}. kuupäevani`, left + half + 28, y + 16, { width: half })
+    document.text(paymentTerm, left + half + 28, y + 16, { width: half })
       .text(`Maksetähtaeg: ${formatEtDate(invoice.due || invoice.dueDate)}`, { width: half })
       .text(`Viivis: ${paymentDetails.lateFeePerDay || "0,0%"} päevas`, { width: half })
       .text(`Selgitus: ${invoice.paymentReference || invoiceNumber}`, { width: half });
@@ -278,4 +285,5 @@ module.exports = {
   buildInvoicePdf,
   invoiceFileName,
   invoiceParties,
+  paymentTermText,
 };

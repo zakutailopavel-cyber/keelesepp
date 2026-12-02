@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { vi } from "vitest";
 import LessonAccountingPanel from "./LessonAccountingPanel.jsx";
+import { defaultInvoiceDue } from "./lessonAccounting.js";
 
 const students = [
   {
@@ -125,7 +126,7 @@ describe("LessonAccountingPanel student invoice creator", () => {
         expect.objectContaining({
           studentId: "student-1",
           lessonIds: ["lesson-1"],
-          due: expect.stringMatching(/^\d{4}-\d{2}-10$/),
+          due: defaultInvoiceDue(),
         }),
       ),
     );

@@ -23,10 +23,10 @@ describe('monthly billing', () => {
     expect(mari.lessonCount).toBe(6); // 4 Wednesdays + Fridays 3 and 10
     expect(mari.plannedUnits).toBe(6);
     expect(mari.totalCents).toBe(15000);
-    expect(mari.due).toBe('2031-10-10');
+    expect(mari.due).toBe('2031-10-05');
     const jaan = rows.find((row) => row.student.id === 's2');
     expect(jaan.plannedUnits).toBe(7.5); // 5 × 90 min on a 60 min price
-    expect(jaan.due).toBe('2031-10-10');
+    expect(jaan.due).toBe('2031-10-05');
     expect(rows.some((row) => row.student.id === 's3')).toBe(false);
   });
 
@@ -43,7 +43,7 @@ describe('monthly billing', () => {
     expect(mari.correction.note).toBe('1 ette teatatud puudumist, 1 erandit');
     expect(mari.correction.noShows.map((lesson) => lesson.id)).toEqual(['l3', 'l4']);
     expect(mari.totalCents).toBe((6 - 2) * 2500);
-    expect(monthlyInvoicePayload(mari, '2031-10')).toEqual({ studentId: 's1', month: '2031-10', due: '2031-10-10', plannedUnits: 6, correctionUnits: -2, correctionNote: '1 ette teatatud puudumist, 1 erandit' });
+    expect(monthlyInvoicePayload(mari, '2031-10')).toEqual({ studentId: 's1', month: '2031-10', due: '2031-10-05', plannedUnits: 6, correctionUnits: -2, correctionNote: '1 ette teatatud puudumist, 1 erandit' });
   });
 
   it('marks months already invoiced and students without a price', () => {
@@ -66,7 +66,7 @@ describe('monthly billing', () => {
     expect(mari.plannedUnits).toBe(2);
     expect(mari.correction.units).toBe(0);
     expect(mari.totalCents).toBe(4000);
-    expect(mari.due).toBe('2031-11-10');
+    expect(mari.due).toBe('2031-11-05');
   });
 
   it('picks the month and due dates', () => {
@@ -75,7 +75,7 @@ describe('monthly billing', () => {
     // the invoice lists open on this month even after the 10th (only preparing moves to the next one)
     expect(currentMonth(new Date(2031, 9, 20))).toBe('2031-10');
     expect(shiftMonth('2031-01', -1)).toBe('2030-12');
-    expect(defaultDue('2031-03', 'advance')).toBe('2031-03-10');
+    expect(defaultDue('2031-03', 'advance')).toBe('2031-03-05');
   });
 });
 

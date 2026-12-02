@@ -473,6 +473,18 @@ administrator / the bookkeeper would miss them. `functions/tools/invoice-issuer-
 `--apply` with the owner's permission) adds `issuer: "company"` to invoices without the field — nothing else. Order:
 deploy functions → run the backfill → deploy rules + hosting.
 
+## Arvete maksetähtaeg (owner 2026-11-01, changed 2026-12-02)
+
+- Invoices that fall due in a month before 2027-01 are due on the **10th**; from **January 2027** on the **5th** (rent is
+  paid on the 7th and salaries on the 10th, the money must come first). One rule: `dueDayFor(month)` in
+  `crm-v2/src/features/finance/dueDay.js` and `functions/due-day-core.js`. Stored invoices keep their own `due`.
+- New monthly, package and lesson invoices get that day as the default due date (still editable in the form). The
+  invoice PDF and the reminder e-mail name the invoice's own due day. A new lesson invoice stores
+  `paymentDueRule: "monthly_5"` (or `"monthly_10"` for an earlier month); old values stay.
+- Pre-due reminder (scheduled `sendInvoicePaymentReminders`, type `due10`, stored field `due10ReminderMonth`): an unpaid
+  invoice due this month on the month's due day gets one reminder — from the 1st to the 10th for a 10th due date, from
+  the 3rd to the 5th for a 5th due date.
+
 ## Payment guards and „Võimalikud topeltlaekumised” (October 2026 audit, 2026-11-03)
 
 - **Payment date.** The receipt (1010 or 1000 / 1200) is booked on the payment's `paidAt`. The payment dialogs
