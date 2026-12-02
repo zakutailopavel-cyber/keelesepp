@@ -6,11 +6,13 @@
 //   learnDays  ['YYYY-MM-DD'] ≤ 60 — days with any finished practice (the streak): a „Täna” step, a word or sentence
 //              round anywhere, a submitted worksheet / exercise / task, a pet game, the monologue (Fable review U2)
 // The old keys (errorsDate, errorsPct, days: „Minu vead”) are kept as they are.
+//   grammar    per grammar point results, wrong sentences, sentences seen (grammarStats.js, presence.saveGrammar)
 //
 // XP comes only from finished real items, announced by the practice itself (events.js): one point per word card or
 // sentence / grammar item answered right. Homework XP stays derived from the submitted records (petModel.js), so it is
 // never counted twice. The cap per day keeps it from being farmed; the rules check the same cap.
 import { localDate } from '../../utils/localDate.js';
+import { newerGrammar } from './grammarStats.js';
 
 export const DAILY_XP_CAP = 30;
 export const LEARN_DAYS = 60;
@@ -96,7 +98,8 @@ export function writeLocalPractice(uid, practice, storage = globalThis.localStor
 export function newerPractice(a = {}, b = {}) {
   const score = (p) => (p?.today ? (dayNumber(p.today.date) * 1000) + (p.today.done?.length || 0) * 100 + (p.today.xp || 0) : 0);
   const pick = score(b) > score(a) ? b : a;
-  return { ...a, ...b, today: pick.today, xp: Math.max(int(a.xp), int(b.xp)), learnDays: [...new Set([...(a.learnDays || []), ...(b.learnDays || [])])].sort().slice(-LEARN_DAYS) };
+  const grammar = a.grammar || b.grammar ? { grammar: newerGrammar(a.grammar, b.grammar) } : {};
+  return { ...a, ...b, ...grammar, today: pick.today, xp: Math.max(int(a.xp), int(b.xp)), learnDays: [...new Set([...(a.learnDays || []), ...(b.learnDays || [])])].sort().slice(-LEARN_DAYS) };
 }
 
 // The week on the student's home and at the end of the day (owner 2026-11-28): the goal is WEEK_GOAL learning days out of

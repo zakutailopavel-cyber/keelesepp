@@ -8,6 +8,7 @@ import StudentPracticePage from '../../features/students/StudentPracticePage.jsx
 import { localDate } from '../../utils/localDate.js';
 import { COURSE_LOADERS } from '../../features/worksheet-generator/admin/course/courseLoaders.js';
 import { demoTasks, shift } from './demoTasks.js';
+import { grammarLab } from './grammarLab.js';
 import '../../styles/index.css';
 
 // A page outside the app (vite dev only, not in the production build): the student's „Ülesanded” and „Harjuta” with FAKE
@@ -25,13 +26,17 @@ import '../../styles/index.css';
 //   /tasks-lab.html?view=harjuta&alusta=1   „Harjuta” started from home's „Alusta”: the full-screen session, then the finale
 //   &theme=dark                             the dark theme
 //   &tolge=uk|en|none                       the demo card's translation language (home → „Kõik muu” → „Seaded”)
+//   /tasks-lab.html?view=harjuta&grammatika=1   „Harjuta” with 12 held lessons of the real B1 course and FAKE grammar
+//                                           results (grammarLab.js): „Minu vead”, the topics in order; &teema=<id> opens
+//                                           one topic (e.g. negation)
 const params = new URLSearchParams(globalThis.location.search);
 if (params.get('theme')) document.documentElement.dataset.theme = params.get('theme');
 const today = localDate();
 const data = demoTasks(today, { repeats: params.get('scenario') === 'repeats' });
 if (params.get('tolge')) data.student = { ...data.student, translationLanguage: params.get('tolge') };
 const learnDays = Array.from({ length: Number(params.get('days')) || 0 }, (_, index) => shift(today, -(index + 1)));
-const student = { uid: 'demo-student', displayName: 'Test Õpilane', roles: ['student'], profile: { practice: { learnDays, xp: learnDays.length * 9 } } };
+const lab = params.get('grammatika') ? await grammarLab(today) : null;
+const student = { uid: 'demo-student', displayName: 'Test Õpilane', roles: ['student'], profile: { practice: { learnDays, xp: learnDays.length * 9, ...(lab ? { grammar: lab.grammar } : {}) } } };
 const demoPet = params.get('pet') ? { kind: 'rebane', name: 'Miku', owned: [], wearing: {} } : null;
 const petRepository = { get: async () => demoPet, lessonStats: async () => [], publish: async () => null, updateOutfit: demoOnlyPet };
 async function demoOnlyPet() { throw new Error('Demo: ei salvesta.'); }
@@ -46,18 +51,18 @@ const homeworkRepository = {
 };
 const studentRepository = { listOwned: async () => [data.student], listSelf: async () => [data.student], getById: async () => data.student };
 const wordsService = { subscribeForStudent: (id, onData) => { onData(data.words); return () => {}; }, rate: async () => null };
-const practiceService = { saveToday: async () => null };
+const practiceService = { saveToday: async () => null, saveGrammar: async () => null };
 
 const view = params.get('view') || 'tasks';
-const entry = view === 'home' ? '/student' : view === 'harjuta' ? `/student/harjuta${params.get('kaardid') ? `?kaardid=${params.get('kaardid')}` : params.get('alusta') ? '?alusta=1' : ''}` : `/homework${params.get('ava') ? `?ava=${params.get('ava')}` : ''}${params.get('fold') ? `#${params.get('fold')}` : ''}`;
+const entry = view === 'home' ? '/student' : view === 'harjuta' ? `/student/harjuta${params.get('kaardid') ? `?kaardid=${params.get('kaardid')}` : params.get('alusta') ? '?alusta=1' : params.get('teema') ? `?teema=${params.get('teema')}` : ''}` : `/homework${params.get('ava') ? `?ava=${params.get('ava')}` : ''}${params.get('fold') ? `#${params.get('fold')}` : ''}`;
 const page = view === 'home'
   ? <StudentDashboardPage studentRepository={studentRepository} homeworkRepository={homeworkRepository} scheduleRepository={scheduleRepository}
     invoiceRepository={{ listByStudent: async () => [] }} lessonRepository={{ listByStudent: async () => [] }} petRepository={petRepository} monologueRepository={null}
     practiceService={practiceService} changeRequests={{ listForStudents: async () => [] }} announcementService={null} consentService={{}} wordsService={wordsService} paymentsApi={{ config: async () => ({ enabled: false }) }} />
   : view === 'harjuta'
   ? <StudentPracticePage studentRepository={studentRepository} homeworkRepository={homeworkRepository} scheduleRepository={{ listByStudent: async () => [] }}
-    lessonRepository={{ listByStudent: async () => [] }} petRepository={petRepository} monologueRepository={null}
-    wordsService={wordsService} practiceService={practiceService} courseLoaders={params.get('kursus') ? COURSE_LOADERS : {}} />
+    lessonRepository={{ listByStudent: async () => lab?.lessons || [] }} petRepository={petRepository} monologueRepository={null}
+    wordsService={wordsService} practiceService={practiceService} courseLoaders={params.get('kursus') || lab ? COURSE_LOADERS : {}} />
   : <HomeworkPage repository={homeworkRepository} studentRepository={studentRepository} interactiveRepository={{ list: async () => [] }} monologueRepository={null} />;
 
 createRoot(document.getElementById('root')).render(

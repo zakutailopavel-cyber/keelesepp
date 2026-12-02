@@ -2,6 +2,7 @@ import { collection, doc, documentId, getDoc, getDocs, query, serverTimestamp, s
 import { requireFirebaseClient } from './client.js';
 import { shareInFlight } from './shareInFlight.js';
 import { nextPracticeToday } from '../../features/practice/progress.js';
+import { recordResults } from '../../features/practice/grammarStats.js';
 
 // „Viimati sees” and the last „Minu vead” review on the account document (owner 2026-10-23: the teacher sees when the
 // student was in and whether he practises). The rules (validPresence) allow only the server's time for lastSeenAt and a
@@ -66,6 +67,20 @@ export const presenceService = {
       const { db } = requireFirebaseClient();
       const snapshot = await getDoc(doc(db, 'users', uid));
       const practice = nextPracticeToday(snapshot.exists() ? snapshot.data().practice : {}, update);
+      await setDoc(doc(db, 'users', uid), { practice }, { merge: true });
+      return practice;
+    });
+    queue = run.catch(() => null);
+    return run;
+  },
+  // Harjuta grammar (grammarStats.js): one finished practice's first answers, merged into the stored map in order
+  saveGrammar(uid, results, options) {
+    if (!uid) return Promise.resolve(null);
+    const run = queue.then(async () => {
+      const { db } = requireFirebaseClient();
+      const snapshot = await getDoc(doc(db, 'users', uid));
+      const current = snapshot.exists() ? snapshot.data().practice || {} : {};
+      const practice = { ...current, grammar: recordResults(current.grammar, results, options) };
       await setDoc(doc(db, 'users', uid), { practice }, { merge: true });
       return practice;
     });

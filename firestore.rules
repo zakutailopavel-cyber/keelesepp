@@ -922,7 +922,7 @@ service cloud.firestore {
           !('practice' in data)
           || (
             data.practice is map
-            && data.practice.keys().hasOnly(['errorsDate', 'errorsPct', 'days', 'today', 'xp', 'learnDays'])
+            && data.practice.keys().hasOnly(['errorsDate', 'errorsPct', 'days', 'today', 'xp', 'learnDays', 'grammar'])
             && (!('errorsDate' in data.practice) || (data.practice.errorsDate is string && data.practice.errorsDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
             && (!('errorsPct' in data.practice) || (data.practice.errorsPct is int && data.practice.errorsPct >= 0 && data.practice.errorsPct <= 100))
             && (!('days' in data.practice) || (data.practice.days is list && data.practice.days.size() <= 60))

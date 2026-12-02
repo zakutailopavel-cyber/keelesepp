@@ -59,6 +59,9 @@ his own wrong sentences from BOTH sources, `practice/engine/ownSentences.js`) �
 Empty steps are skipped; a step is ticked by real data (work submitted today, the day's cards answered) or by the
 stored tick; „Hiljem” puts one off for the browser session. The pet reacts after each step and thanks at the end.
 The monthly monologue now reaches the decider on home and in Harjuta (it was never passed before).
+Grammar (owner 2026-12-01, agent/harjuta-grammar): under the practice „Minu vead N” and „Grammatika” — topics in course
+order with a strength bar, one topic page with „Kontrolltöö”; stored in `users/{uid}.practice.grammar`
+(docs/PRACTICE_ENGINE.md „Grammar topics”).
 Progress: `users/{uid}.practice.today { date, day, done, xp }`, `practice.xp`, `practice.learnDays`
 (`practice/progress.js`, `presence.saveToday`; rules `validPracticeToday`: ≤ 30 XP a day, total only grows by the
 day's gain, day never backwards nor > 1 day ahead of the server). XP = right word cards / sentence items from
