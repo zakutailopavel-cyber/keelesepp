@@ -23,6 +23,8 @@ const { normalizeStudent } = await load('src/services/firebase/students.js');
 const { occurrencesForDates, groupCalendarEvents } = await load('src/features/calendar/calendarView.js');
 const { invoiceAmountCents, invoicePaidCents } = await load('src/features/finance/finance.js');
 const { tokenSummary } = await load('src/services/firebase/lessonTokens.js');
+const { planMove, canMove } = await load('src/features/calendar/calendarGrid.js');
+const { payload: schedulePayload } = await load('src/services/firebase/schedule.js');
 
 const TTL = 180000;
 const cache = new Map();
@@ -329,11 +331,84 @@ const TOOLS = {
       .sort((a, b) => String(a.lastLesson).localeCompare(String(b.lastLesson)));
     return { days: n, count: list.length, students: list.slice(0, 40) };
   },
+
+  // a teacher's lessons of a day that are not marked yet, with what marking needs (individual lessons only; group and
+  // cash-paying lessons are marked in the CRM: attendance per child / the teacher's own cash box)
+  async unmarked_day({ date = '', teacherUid = '' }, owner) {
+    const d = await base(owner);
+    cache.delete('lessons');
+    const lessons = (await coll('lessons')).map((x) => normalizeLesson(x.id, x));
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : tallinnToday();
+    const marked = new Set(lessons.flatMap((l) => [l.scheduleId && `${l.scheduleId}:${l.date}`, `${l.studentId}:${l.date}`]).filter(Boolean));
+    const plan = new Map(d.plans.map((p) => [p.studentId || p.id, p]));
+    const cardOf = new Map(d.students.map((x) => [x.id, x]));
+    const occ = occurrencesForDates(d.schedule, [day]).filter((o) => (o.status || 'Planeeritud') === 'Planeeritud' && (!teacherUid || o.teacherUid === teacherUid) && o.studentId && !marked.has(`${o.id}:${day}`) && !marked.has(`${o.studentId}:${day}`))
+      .sort((a, b) => String(a.time).localeCompare(String(b.time)));
+    return occ.map((o) => {
+      const p = plan.get(o.studentId) || {}; const card = cardOf.get(o.studentId) || {};
+      return { scheduleId: o.id, date: day, time: o.time || '', duration: Number(o.duration) || 60, studentId: o.studentId, studentName: o.studentName || card.name || '', teacher: o.teacher || '', teacherUid: o.teacherUid || '', subject: o.subject || '', recurring: o.recurring !== false, cash: (p.cashSubjects || []).length > 0 || card.payerMethod === 'cash' };
+    });
+  },
+  // lessons that start within [from, to) minutes from now (today, Tallinn): for the before-lesson hint
+  async starting_soon({ from = 14, to = 16 }, owner) {
+    const d = await base(owner);
+    const day = tallinnToday();
+    const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Tallinn', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).split(':').map(Number);
+    const now = h * 60 + m;
+    const toMin = (t) => { const [a, b] = String(t || '').split(':').map(Number); return a * 60 + (b || 0); };
+    return occurrencesForDates([...d.schedule, ...groupCalendarEvents(d.groups)], [day]).filter((o) => o.status !== 'Tühistatud' && o.time && toMin(o.time) - now >= from && toMin(o.time) - now < to)
+      .map((o) => ({ key: `${o.id}:${day}`, time: o.time, teacherUid: o.teacherUid || '', teacher: o.teacher || '', isGroup: Boolean(o.isGroup), studentId: o.studentId || '', studentName: o.studentName || '' }));
+  },
+  // one student's hint for the teacher: the last analysed lesson (focus topics, examples) and the last homework
+  async student_hint({ studentId }, owner) {
+    const d = await base(owner);
+    const s = d.students.find((x) => x.id === studentId);
+    if (!s) return null;
+    const recs = (await coll('lessonRecordings')).filter((r) => r.studentId === studentId && r.status === 'done' && r.analysis && !r.analysis.partOf).sort((a, b) => String(b.startedAt).localeCompare(String(a.startedAt)));
+    const last = recs[0];
+    const hw = (await coll('worksheetAssignments')).filter((w) => w.studentId === studentId).sort((a, b) => String(b.assignedAt).localeCompare(String(a.assignedAt)))[0];
+    const lastLesson = d.lessons.filter((l) => l.studentId === studentId && l.date < tallinnToday()).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+    return {
+      name: s.name, level: s.level || '',
+      lastLesson: lastLesson ? `${lastLesson.date}${lastLesson.topic ? ` · ${lastLesson.topic}` : ''}${lastLesson.status && lastLesson.status !== 'Toimunud' ? ` · ${lastLesson.status}` : ''}` : '',
+      analysis: last ? { date: String(last.startedAt).slice(0, 10), focus: (last.analysis.focus || []).slice(0, 3).map((f) => f.topic), examples: (last.analysis.errors || []).filter((e) => e.source !== 'teacher' && !e.unsure).slice(0, 3).map((e) => `«${e.said}» → «${e.corrected}»`) } : null,
+      homework: hw ? `${hw.lessonTitle || hw.topic || 'задание'} — ${hw.status === 'done' || hw.completedAt ? 'сделано' : 'не сделано'}${hw.dueDate ? `, срок ${hw.dueDate}` : ''}` : '',
+    };
+  },
   // groups with members and lessons
   async groups(_, owner) {
     const d = await base(owner);
     const name = new Map(d.students.map((s) => [s.id, s.name]));
     return d.groups.map((g) => ({ name: g.name, teacher: g.teacher, subject: g.subject, level: g.level, members: (g.students || []).map((id) => name.get(id) || id), lessons: (g.lessons || []).map((l) => `${l.day} ${l.time} ${l.duration} мин${l.startDate ? ` с ${l.startDate}` : ''}`) }));
+  },
+  // THE ONE WRITE (owner 2026-12-03 „да” to a „📅 Перенести в календаре” button): one lesson of the day moves to a new time
+  // exactly like „Ainult see tund” in the calendar (calendarGrid.planMove, scope single). Called only from the owner's
+  // button press in bot.cjs, never offered to the model. find:true only looks the lesson up (nothing written).
+  async move_lesson({ date, fromTime, toTime, teacher, find = false, actor = 'Паспарту' }, owner) {
+    if (!owner) throw new Error('only the owner moves lessons');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '') || !/^\d{2}:\d{2}$/.test(fromTime || '') || !/^\d{2}:\d{2}$/.test(toTime || '')) throw new Error('bad date or time');
+    cache.delete('schedule'); cache.delete('lessons');
+    const d = await base(true);
+    const t = loose(teacher).slice(0, 4);
+    const occ = occurrencesForDates(d.schedule, [date]).filter((o) => !o.isGroup && o.time === fromTime && (!t || loose(o.teacher).includes(t)) && o.status !== 'Tühistatud');
+    if (occ.length !== 1) return { ok: false, reason: occ.length ? 'в это время несколько уроков' : 'урока в это время нет (уже перенесён?)' };
+    const item = occ[0];
+    if (!canMove(item)) return { ok: false, reason: 'урок уже отмечен — его не переносят' };
+    if (find) return { ok: true, student: item.studentName || '', duration: Number(item.duration) || 60 };
+    const plan = planMove(item, { toDate: date, toTime, duration: item.duration, scope: 'single' });
+    const now = new Date().toISOString();
+    for (const op of plan.apply) {
+      if (op.op === 'patch') {
+        const value = { ...op.fields, updatedAtIso: now };
+        if (op.delta?.excludeAdd?.length) value.excludedDates = admin.firestore.FieldValue.arrayUnion(...op.delta.excludeAdd);
+        await db.collection('schedule').doc(op.id).update(value);
+      } else if (op.op === 'create') {
+        await db.collection('schedule').add({ ...schedulePayload(op.data), createdAt: op.data.date, createdAtIso: now });
+      } else throw new Error(`unexpected op ${op.op}`);
+    }
+    await db.collection('activityLog').add({ type: 'schedule.moved', label: `${item.studentName || 'Tund'} → ${date} ${toTime}`, studentId: item.studentId || '', studentName: item.studentName || '', byUid: 'paspartu-bot', byName: actor, byRole: 'admin', createdAt: now, date, meta: { scheduleId: item.id, from: fromTime, to: toTime, scope: 'single', via: 'telegram' } });
+    cache.delete('schedule');
+    return { ok: true, student: item.studentName || '' };
   },
   // packages running low (2 lessons or fewer left) — time for the next package invoice
   async packages_low({ max = 2 }, owner) {
@@ -354,6 +429,8 @@ rl.on('line', async (line) => {
   try {
     const fn = TOOLS[req.tool];
     if (!fn) throw new Error(`unknown tool ${req.tool}`);
+    // the one write tool runs only from the owner's button press (bot.cjs passes button: true), never for the model
+    if (req.tool === 'move_lesson' && !req.button) throw new Error('перенос урока — только кнопкой владельца');
     const result = await fn(req.args || {}, Boolean(req.owner));
     process.stdout.write(`${JSON.stringify({ id: req.id, result })}\n`);
   } catch (error) {
