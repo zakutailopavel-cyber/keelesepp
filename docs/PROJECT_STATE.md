@@ -4,6 +4,21 @@
 - `pageSplit.js`: `sliceBlock` — tüübil pole jaotajat → plokk tervikuna (`start: 0`); loendi väli pole massiiv → tühi loend. Pärast uut mõõtmist on jaotus jälle õige. Andmeid ei kirjutata.
 - Kontroll: `vitest run src/features/worksheet-studio` 783/783 (pageSplit test +2 kontrolli).
 - Järgmine samm: pärast release'i vaadata, kas clientErrors-is see viga enam ei kordu.
+## 2026-12-03 — Live: a student's call drop is reported only when it stays lost (agent/live-drops)
+
+- Main checked: origin/main of 2026-12-03. Owner: „разбирай обрывы связи дальше”.
+- Finding (production read): 11 „1:1 call connection failed (disconnected, student)” in clientErrors (Android Chrome, Windows Chrome/Edge). Every one that matched a closed lesson had the lesson going on 28–149 min after the drop: the teacher's automatic re-offer (`scheduleRecovery`, teacher only) brought the call back; the student side cannot re-offer and logged every network blip as a failure. One Android student had 3 drops in 23 min on 25.11 (mobile network / app in background — not provable from logs).
+- Done: `useLiveCall.js` — the student side waits `STUDENT_LOST_REPORT_MS` (60 s); a connection in that time cancels the report; otherwise one „1:1 call not recovered in 60 s (…, student)”. Leaving the room cancels it. Teacher reports unchanged.
+- Tests: new `useLiveCall.drops.test.jsx` (2); `vitest run src/features/live-classroom` 258/258.
+- Next step: after release, „Vead” shows only calls that really stayed broken; if they appear, look at those lessons (TURN relay, device).
+## 2026-12-03 — Live: „Ootan õpilast” — wait, where the student is, direct link, no duplicate invitations (agent/live-waiting)
+
+- Main checked: origin/main of 2026-12-03. Owner approved the mockup („Да, делай, без телеграма”).
+- Why (production read, 14 days): 66 invitations; on 11 of 49 student-days the teacher invited 2–4 times, 13 were never answered — the teacher saw only „Kutse saadetud — ootan”.
+- Done: `live-classroom/inviteWait.js` (+ `InviteWait.jsx`): the pill „Ootan m:ss · õpilane pole saidil (viimati …) / nägi kutset”, steps Kutse saadetud → Õpilane nägi kutset → Liitus, after 45 s away the direct link `/live-classroom?invitation=<id>` with „Kopeeri link”. The student's `LessonInvitationOverlay` writes `users/{uid}.lastSeenAt` (server time, existing `validPresence` rule) when it shows an invitation (`presenceService.markSeenNow`); the teacher listens with `presenceService.watchSeen` (staff read users). Mockup had 4 steps; „on the site” and „saw it” are one signal, so 3.
+- No duplicates: `liveLessonInvitationsService.findOpen(teacherUid, studentUid)` (pending/accepted, < 3 h, 1:1 only). „Kutsu” in the room reuses it; calendar „Alusta tundi” reuses it only for the same `scheduleId` + `occurrenceDate` (auto-mark stays on its own lesson). No Telegram button (owner).
+- No rules / functions change. Tests: `inviteWait.test.jsx` 5, overlay +1; `vitest run src/features/live-classroom src/features/calendar src/components/layout src/services/firebase` 843/844, the one failure `LiveRoom.test.jsx` „draws on the board…” passes alone twice (flaky, untouched file). Visual check in a local lab page (light, 1280 px), removed after.
+- Next step: after release, watch the next week of invitations — fewer repeats per student-day.
 
 ## 2026-12-01 — Isikuandmete eemaldamine avalikust repost (agent/pii-cleanup)
 

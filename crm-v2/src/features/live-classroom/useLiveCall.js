@@ -16,6 +16,9 @@ const TURN_WAIT_MS = 8000;
 export const DISCONNECT_GRACE_MS = 8000;
 export const RECOVERY_DELAY_MS = 1500;
 export const MAX_AUTO_RECOVERIES = 3;
+// the student's side cannot re-offer: a drop there is reported only if no connection came back within this time
+// (2026-12-03: every logged student drop had the lesson going on for 28–149 min — the teacher's re-offer fixed it)
+export const STUDENT_LOST_REPORT_MS = 60_000;
 
 function defaultPeerFactory(iceServers = STUN_SERVERS) {
   if (!globalThis.RTCPeerConnection) throw new Error('See brauser ei toeta videokõnet.');
@@ -131,6 +134,7 @@ export function useLiveCall({
   const pendingCandidatesRef = useRef([]);
   const processedSignalsRef = useRef(new Set());
   const recoveryRef = useRef({ timer: null, attempts: 0 });
+  const lostReportRef = useRef(null);
   const joinRef = useRef(null);
   const joiningRef = useRef(false);
   const declinedRef = useRef(false);
@@ -358,6 +362,7 @@ export function useLiveCall({
       if (peerRef.current !== peer) return;
       if (next === 'connected') {
         clearRecovery();
+        if (lostReportRef.current) { globalThis.clearTimeout(lostReportRef.current); lostReportRef.current = null; }
         recoveryRef.current.attempts = 0;
         setStatus('connected');
       } else if (next === 'connecting' || next === 'new') setStatus('connecting');
@@ -365,7 +370,14 @@ export function useLiveCall({
         clearRecovery();
         const retrying = scheduleRecovery(RECOVERY_DELAY_MS);
         // reported once the automatic recoveries are used up (ICE / connection failed for good)
-        if (!retrying) clientErrors.report('call', `1:1 call connection failed (${peer.iceConnectionState || 'ice ?'}, ${role})`);
+        const ice = peer.iceConnectionState || 'ice ?';
+        if (!retrying && role !== 'student') clientErrors.report('call', `1:1 call connection failed (${ice}, ${role})`);
+        else if (!retrying && !lostReportRef.current) {
+          lostReportRef.current = globalThis.setTimeout(() => {
+            lostReportRef.current = null;
+            clientErrors.report('call', `1:1 call not recovered in 60 s (${ice}, student)`);
+          }, STUDENT_LOST_REPORT_MS);
+        }
         setStatus(retrying ? 'reconnecting' : 'failed');
       } else if (next === 'disconnected') {
         setStatus('reconnecting');
@@ -572,6 +584,8 @@ export function useLiveCall({
   }, [invitation.id, participant, presenceService]);
 
   useEffect(() => () => {
+    // leaving the room is not a lost call
+    if (lostReportRef.current) { globalThis.clearTimeout(lostReportRef.current); lostReportRef.current = null; }
     closePeer();
     const screenStream = screenStreamRef.current;
     screenStream?.getTracks().forEach((track) => {
