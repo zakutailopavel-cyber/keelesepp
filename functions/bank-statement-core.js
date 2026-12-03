@@ -175,7 +175,7 @@ const normalizedInvoiceNum = (value) => {
   return m ? `KS-${m[1]}-${String(Number(m[2])).padStart(3, "0")}` : String(value || "").trim().toUpperCase();
 };
 
-// "SMIRNOVA JEKATERINA" = "Jekaterina Smirnova"
+// "PETROVA KATRIN" = "Katrin Petrova"
 const nameKey = (value) => String(value || "").toLocaleLowerCase("et").normalize("NFC").split(/[^a-z0-9äöõüšžа-яё]+/i).filter((w) => w.length >= 2).sort().join(" ");
 const textKey = (value) => String(value || "").toLocaleLowerCase("et").replace(/\s+/g, " ").trim();
 

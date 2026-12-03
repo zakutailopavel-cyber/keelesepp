@@ -8404,7 +8404,7 @@ async function linkAccountToStudent({ actor, uid, studentId, relationship, reque
     return { uid: cleanUid, studentId: cleanStudentId, studentName: student.name || "", relationship: cleanRelationship, idempotent: false, roles: profileRoles };
   });
   // a second role (a student who is also a parent) only counts when it is signed: the client and the server read
-  // multi-role access from custom claims, never from the client-readable profile (owner 2026-10-14, Olena Polishchuk)
+  // multi-role access from custom claims, never from the client-readable profile (owner 2026-10-14, Helena Kovalchuk)
   const signedRoles = (result.roles || []).filter(role => role === "student" || role === "parent");
   if (!result.idempotent && signedRoles.length > 1) {
     const claims = authUser.customClaims || {};

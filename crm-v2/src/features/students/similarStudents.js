@@ -1,6 +1,6 @@
 // A new card for a child who already has one makes a duplicate (Oleksiy 2026-10-24: a second subject belongs on the
 // same card as a new „Õppesuund”). Cards whose name is the same, or one name is the other plus a surname
-// („Milan” / „Milan Grozovski”, or the words in another order), are shown as a warning before saving; the admin decides.
+// („Marek” / „Marek Kask”, or the words in another order), are shown as a warning before saving; the admin decides.
 const words = (value) => String(value || '').trim().toLocaleLowerCase('et').split(/\s+/).filter(Boolean);
 
 export function similarStudents(name, students = [], { excludeId = '' } = {}) {

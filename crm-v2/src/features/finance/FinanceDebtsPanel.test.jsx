@@ -160,7 +160,7 @@ describe('FinanceDebtsPanel', () => {
     const legacy = [
       { id: 'jegor', date: '2026-03-02', due: '2026-03-12', status: 'Ootel', studentName: 'Jegor', parentName: 'Jegori ema', num: 'KS-2026-030', amount: 56, lessonIds: ['j1', 'j2'] },
       { id: 'daniel', date: '2026-04-01', due: '2026-04-11', status: 'Ootel', studentName: 'Daniel', num: 'KS-2026-049', amount: 56, amountCents: 5600, emailStatus: 'failed', lessonIds: ['d1'], lines: [{ lessonId: 'd1', amountCents: 5600 }] },
-      { id: 'hanna', date: '2026-01-20', due: '2026-01-30', status: 'Ootel', studentName: 'Hanna Skoryk', num: 'KS-2026-004', amount: 60, amountCents: 6000, creditedAmountCents: 2000, correctedLessonIds: ['h1'], lessonIds: ['h1', 'h2'], lines: [{ lessonId: 'h1', amountCents: 2000 }, { lessonId: 'h2', amountCents: 4000 }] },
+      { id: 'hanna', date: '2026-01-20', due: '2026-01-30', status: 'Ootel', studentName: 'Hanna Karu', num: 'KS-2026-004', amount: 60, amountCents: 6000, creditedAmountCents: 2000, correctedLessonIds: ['h1'], lessonIds: ['h1', 'h2'], lines: [{ lessonId: 'h1', amountCents: 2000 }, { lessonId: 'h2', amountCents: 4000 }] },
     ];
     const onCreditInFull = vi.fn().mockResolvedValue({ creditNote: { num: 'KN-2026-020' } });
     render(<FinanceDebtsPanel {...base} month="2026-10" invoices={legacy} onReload={vi.fn().mockResolvedValue({})} onCancel={vi.fn()} onCreditInFull={onCreditInFull} onCorrectInvoice={vi.fn()} />);

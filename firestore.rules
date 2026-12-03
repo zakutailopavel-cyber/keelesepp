@@ -1194,7 +1194,7 @@ service cloud.firestore {
 
     match /lessons/{lessonId} {
       // marking a lesson first reads its id (the transaction makes sure it is not marked twice): a teacher reading a
-      // lesson that does not exist yet is allowed, not an evaluation error (owner 2026-10-14, Yelyzaveta Lukiianchuk)
+      // lesson that does not exist yet is allowed, not an evaluation error (owner 2026-10-14, Teacher Y)
       allow read: if isAdmin() || (resource == null && isStaff()) || teacherCanRead(resource.data) || ownsStudent(resource.data.studentId);
       allow create: if (isAdmin() || (teacherCanCreate(request.resource.data) && mayTeach(request.resource.data, request.resource.data.get('scheduleId', ''))))
         && createsNoLessonPackageSource()

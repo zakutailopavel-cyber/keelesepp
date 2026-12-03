@@ -37,9 +37,9 @@ describe('attentionItems', () => {
   });
 
   it('names the students: unmarked lessons and those with no next lesson (owner 2026-11-24)', () => {
-    const { items } = attentionItems({ unmarked: 1, unmarkedNames: ['Andrei Nikulin'], unplanned: 3, unplannedNames: ['Darina Zubova', 'Veronika Y', 'Darina Zubova', 'Milan G', 'Ott'] });
-    expect(items.find((item) => item.key === 'unmarked').detail).toBe('Andrei Nikulin');
-    expect(items.find((item) => item.key === 'unplanned').detail).toBe('Darina Zubova, Veronika Y +2');
+    const { items } = attentionItems({ unmarked: 1, unmarkedNames: ['Anton Rebane'], unplanned: 3, unplannedNames: ['Daria Mets', 'Veronika Y', 'Daria Mets', 'Marek G', 'Ott'] });
+    expect(items.find((item) => item.key === 'unmarked').detail).toBe('Anton Rebane');
+    expect(items.find((item) => item.key === 'unplanned').detail).toBe('Daria Mets, Veronika Y +2');
     expect(attentionItems({ unplanned: 1 }).items[0].detail).toBe('Lisa tund või märgi paus');
   });
 

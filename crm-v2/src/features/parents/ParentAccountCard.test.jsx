@@ -5,8 +5,8 @@ import { AuthContext } from '../../app/AuthContext.jsx';
 import ParentsPage from './ParentsPage.jsx';
 
 const parents = [
-  { id: 'p-new', role: 'parent', displayName: 'Olena Polishchuk', email: 'olena@new.ee', approvalStatus: 'approved', lastSeenAt: '2026-11-02T10:00:00.000Z', parentContactStatus: 'active' },
-  { id: 'p-old', role: 'parent', displayName: 'olena  polishchuk', email: 'olena@old.ee', approvalStatus: 'approved', parentContactStatus: 'new' },
+  { id: 'p-new', role: 'parent', displayName: 'Helena Kovalchuk', email: 'olena@new.ee', approvalStatus: 'approved', lastSeenAt: '2026-11-02T10:00:00.000Z', parentContactStatus: 'active' },
+  { id: 'p-old', role: 'parent', displayName: 'Helena Kovalchuk', email: 'olena@old.ee', approvalStatus: 'approved', parentContactStatus: 'new' },
   { id: 'p-wait', role: 'parent', displayName: 'Uus Vanem', email: 'uus@example.ee', approvalStatus: 'pending', parentContactStatus: 'new' },
 ];
 const students = [
@@ -90,7 +90,7 @@ describe('ParentAccountCard (Lapsevanemad → Konto)', () => {
   it('a teacher sees no account block and no account data is read', async () => {
     const data = setup();
     renderPage(data, { roles: ['teacher'], url: '/parents?parent=p-new' });
-    await screen.findByText('Olena Polishchuk');
+    await screen.findByText('Helena Kovalchuk');
     expect(screen.queryByRole('region', { name: 'Konto' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Konto$/ })).toBeNull();
     expect(data.accountApi.authInfo).not.toHaveBeenCalled();

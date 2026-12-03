@@ -2,7 +2,7 @@ import { directionRows, priceLabel, statusOf, statusPatch, subjectPrice } from '
 
 const today = '2026-10-24';
 const student = {
-  id: 's1', name: 'Milan', subject: 'Eesti keel', teacher: 'Pavel',
+  id: 's1', name: 'Marek', subject: 'Eesti keel', teacher: 'Pavel',
   enrollments: [
     { id: 'et', subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1', level: 'A2', targetLevel: 'B1', active: true },
     { id: 'ma', subject: 'Matemaatika', teacher: 'Yelyzaveta', teacherUid: 'y1', level: '7. klass', active: true },

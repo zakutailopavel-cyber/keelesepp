@@ -96,7 +96,7 @@ describe('BillingSettingsCard', () => {
 
   it('a card with two subjects: one subject at 25 €/h, the other discounted, from the same list', async () => {
     const onSave = vi.fn().mockResolvedValue({});
-    const student = { id: 'st', name: 'Stefania', subject: 'Eesti keel', enrollments: [{ subject: 'Eesti keel', teacher: 'Pavel' }, { subject: 'Matemaatika', teacher: 'Yelyzaveta' }] };
+    const student = { id: 'st', name: 'Marta', subject: 'Eesti keel', enrollments: [{ subject: 'Eesti keel', teacher: 'Pavel' }, { subject: 'Matemaatika', teacher: 'Yelyzaveta' }] };
     render(<BillingSettingsCard student={student} plan={plan} canEdit onSave={onSave} />);
     fireEvent.click(screen.getByRole('radio', { name: 'Soodustus' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Üldtingimused 25 € / h' }));
@@ -114,7 +114,7 @@ describe('BillingSettingsCard', () => {
 
   // #bug 2026-11-06 (Oleksiy): every subject is an equal tab with the same fields and its own price
   describe('one tab per subject', () => {
-    const student = { id: 'st', name: 'Stefania', subject: 'Eesti keel', enrollments: [{ subject: 'Eesti keel', teacher: 'Pavel' }, { subject: 'Inglise keel', teacher: 'Anna' }, { subject: 'Matemaatika', teacher: 'Liza' }] };
+    const student = { id: 'st', name: 'Marta', subject: 'Eesti keel', enrollments: [{ subject: 'Eesti keel', teacher: 'Pavel' }, { subject: 'Inglise keel', teacher: 'Anna' }, { subject: 'Matemaatika', teacher: 'Liza' }] };
     const priced = { lessonPriceCents: 2000, lessonMinutes: 60, weeklyLessons: 2, billingMode: 'advance', priceTerms: 'discount', hourlyRateCents: 2000, discountReason: 'Mitu kursust',
       subjectPrices: { Matemaatika: { lessonPriceCents: 1125, lessonMinutes: 45 } } };
 
@@ -172,7 +172,7 @@ describe('BillingSettingsCard', () => {
 
   // owner 2026-11-06: billing mode, lessons per week and the no-show rule per subject
   describe('billing per subject', () => {
-    const student = { id: 'st', name: 'Stefania', subject: 'Eesti keel', enrollments: [{ subject: 'Eesti keel', teacher: 'Pavel' }, { subject: 'Inglise keel', teacher: 'Anna' }, { subject: 'Matemaatika', teacher: 'Liza' }] };
+    const student = { id: 'st', name: 'Marta', subject: 'Eesti keel', enrollments: [{ subject: 'Eesti keel', teacher: 'Pavel' }, { subject: 'Inglise keel', teacher: 'Anna' }, { subject: 'Matemaatika', teacher: 'Liza' }] };
     const priced = { lessonPriceCents: 2000, lessonMinutes: 60, weeklyLessons: 2, billingMode: 'advance', chargeNoShow: true, priceTerms: 'discount', hourlyRateCents: 2000, discountReason: 'Mitu kursust' };
 
     it('the main tab edits the card’s own values with „?” help; a card without own values saves no subjectBilling', async () => {

@@ -464,7 +464,7 @@ function teacherReceiptEditPatch({ actor, isAdmin, entry, values = {}, studentId
 
 // ---- „Minu kassa” — a person's own cash and hand-overs to a cash receiver (owner 2026-11-11) ----
 // The receivers („Kassa vastuvõtjad”) are a setting: cashSettings/receivers { uids: [...] }, written by an admin through
-// financeApi /cash/settings. No document yet = the defaults: the owner (Pavel Zakutailo) and Oleksiy Skoryk.
+// financeApi /cash/settings. No document yet = the defaults: the owner (Pavel Zakutailo) and Oleg Karu.
 const DEFAULT_CASH_RECEIVERS = Object.freeze({ uids: Object.freeze(["2ai5mVQCmjSGjsy7t53JrqKgZdX2", "FVHgmNRM0hPFtbeb1ifELilcaWm1"]) });
 const MAX_RECEIVERS = 10;
 const MAX_HANDOVER_ITEMS = 400;

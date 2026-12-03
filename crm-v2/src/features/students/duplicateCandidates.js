@@ -1,6 +1,6 @@
 // „Võimalikud topeltkaardid” (owner 2026-10-24, extended 2026-11-04): pairs of cards that are probably one person.
 // Pure: nothing here reads or writes Firestore. Rules:
-//  - the same name after transliteration and spelling variants („Влад Повжик” = „Vlad Povzik”, „Maria B2” = „Mariia
+//  - the same name after transliteration and spelling variants („Влад Жуков” = „Vlad Zukov”, „Maria B2” = „Mariia
 //    B2”, „Jekaterina” = „Ekaterina” = „Katerina”); a level / subject tag in the name („B2”, „En”) is not part of it;
 //  - a similar name (same first name with a surname missing on one card, or a short and a full form) AND the same
 //    learner's account, e-mail or phone, or the same parent (account, e-mail, phone or name);
@@ -21,7 +21,7 @@
 
 import { tracksOf } from './subjects.js';
 
-// Cyrillic → Latin for comparing names typed in different alphabets (Влад Повжик ~ Vlad, Ульяна ~ Uljana / Ulyana)
+// Cyrillic → Latin for comparing names typed in different alphabets (Влад Жуков ~ Vlad, Ульяна ~ Uljana / Ulyana)
 const CYR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'z', з: 'z', и: 'i', й: 'j', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'c', ш: 's', щ: 's', ъ: '', ы: 'i', ь: '', э: 'e', ю: 'ju', я: 'ja', і: 'i', ї: 'i', є: 'e', ґ: 'g' };
 export const nameKey = (name) => String(name || '').toLowerCase().split('').map((c) => CYR[c] ?? c).join('')
   .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[jy]/g, 'i').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();

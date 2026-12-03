@@ -9,12 +9,12 @@ describe('invoicePayer', () => {
   });
 
   it('an adult who pays himself, no parent name: his full name and own e-mail', () => {
-    expect(invoicePayerPreview({ name: 'Aleksandr Smirnov', email: 'aleks@example.ee' })).toMatchObject({ payerName: 'Aleksandr Smirnov', email: 'aleks@example.ee', missingEmail: false, shortName: false });
+    expect(invoicePayerPreview({ name: 'Artur Petrov', email: 'aleks@example.ee' })).toMatchObject({ payerName: 'Artur Petrov', email: 'aleks@example.ee', missingEmail: false, shortName: false });
   });
 
   it('missing parent name with a parent e-mail (the Jekaterina card)', () => {
-    expect(invoicePayerPreview({ name: 'Jekaterina Lesnikova', parentName: '', parentEmail: 'lesnikovajekaterina@gmail.com', email: '' }))
-      .toMatchObject({ studentName: 'Jekaterina Lesnikova', payerName: 'Jekaterina Lesnikova', email: 'lesnikovajekaterina@gmail.com', missingEmail: false });
+    expect(invoicePayerPreview({ name: 'Jelena Lepikova', parentName: '', parentEmail: 'jelena.lepikova@example.com', email: '' }))
+      .toMatchObject({ studentName: 'Jelena Lepikova', payerName: 'Jelena Lepikova', email: 'jelena.lepikova@example.com', missingEmail: false });
   });
 
   it('billingEmail counts; nothing at all is flagged; a linked parent account is not', () => {
@@ -25,7 +25,7 @@ describe('invoicePayer', () => {
   });
 
   it('an old invoice without a payer e-mail shows the address it was sent to', () => {
-    expect(invoiceShownEmail({ payerEmail: '', parentEmail: '', emailRecipient: 'lesnikovajekaterina@gmail.com' })).toBe('lesnikovajekaterina@gmail.com');
+    expect(invoiceShownEmail({ payerEmail: '', parentEmail: '', emailRecipient: 'jelena.lepikova@example.com' })).toBe('jelena.lepikova@example.com');
     expect(invoiceShownEmail({ payerEmail: 'pere@example.ee', emailRecipient: 'other@example.ee' })).toBe('pere@example.ee');
     expect(invoiceShownEmail({})).toBe('');
   });

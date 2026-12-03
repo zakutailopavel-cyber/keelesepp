@@ -20,11 +20,11 @@ test('merge two student cards: accounts, learner records and finance references 
   const keepId = `keep-${Date.now()}`;
   const sourceId = `self_src-${Date.now()}`;
   await store.doc(`students/${keepId}`).set({ name: 'Vlad', active: true, teacher: 'Pavel' });
-  await store.doc(`students/${sourceId}`).set({ name: 'Влад Повжик', active: true, email: 'v@example.com', linkedUserId: 'uid-v', studentUid: 'uid-v', linkedUserIds: ['uid-v'] });
+  await store.doc(`students/${sourceId}`).set({ name: 'Влад Жуков', active: true, email: 'v@example.com', linkedUserId: 'uid-v', studentUid: 'uid-v', linkedUserIds: ['uid-v'] });
   await store.doc('users/uid-v').set({ linkedStudentIds: [sourceId] });
   await store.collection('worksheetAssignments').add({ studentId: sourceId, lessonTitle: 'B1 test' });
   await store.collection('petProfiles').add({ studentId: sourceId, kind: 'rebane' });
-  const invoice = await store.collection('invoices').add({ studentId: sourceId, studentName: 'Влад Повжик', total: 100, number: 'KS-1' });
+  const invoice = await store.collection('invoices').add({ studentId: sourceId, studentName: 'Влад Жуков', total: 100, number: 'KS-1' });
   await store.collection('schedule').add({ studentId: keepId, time: '10:00' });
   await store.collection('groups').add({ name: 'G', studentIds: [sourceId, 'other'] });
 
@@ -41,7 +41,7 @@ test('merge two student cards: accounts, learner records and finance references 
   assert.deepEqual(keep.linkedUserIds, ['uid-v']);
   assert.equal(keep.linkedUserId, 'uid-v');
   assert.equal(keep.email, 'v@example.com');
-  assert.deepEqual([...keep.nameAliases].sort(), ['Vlad', 'Влад Повжик'].sort());
+  assert.deepEqual([...keep.nameAliases].sort(), ['Vlad', 'Влад Жуков'].sort());
   assert.equal(source.active, false);
   assert.equal(source.mergedInto, keepId);
   assert.equal(source.mergedIntoStudentId, keepId);
@@ -51,7 +51,7 @@ test('merge two student cards: accounts, learner records and finance references 
   assert.equal(moved.studentId, keepId);
   assert.equal(moved.total, 100);
   assert.equal(moved.number, 'KS-1');
-  assert.equal(moved.studentName, 'Влад Повжик', 'an invoice keeps the name it was issued with');
+  assert.equal(moved.studentName, 'Влад Жуков', 'an invoice keeps the name it was issued with');
   const group = (await store.collection('groups').where('studentIds', 'array-contains', keepId).get()).docs[0].data();
   assert.ok(!group.studentIds.includes(sourceId));
   assert.deepEqual((await store.doc('users/uid-v').get()).data().linkedStudentIds, [keepId]);
@@ -186,9 +186,9 @@ test('merging a maths card into an Estonian card keeps both subjects in one card
   const store = db();
   const keepId = `est-${Date.now()}`;
   const sourceId = `math-${Date.now()}`;
-  await store.doc(`students/${keepId}`).set({ name: 'Milan', active: true, subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1', teacherUids: ['p1'] });
-  await store.doc(`students/${sourceId}`).set({ name: 'Milan', active: true, subject: 'Matemaatika', teacher: 'Yelyzaveta', teacherUid: 'y1' });
-  const lesson = await store.collection('lessons').add({ studentId: sourceId, studentName: 'Milan', date: '2026-10-01', status: 'Toimunud' });
+  await store.doc(`students/${keepId}`).set({ name: 'Marek', active: true, subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1', teacherUids: ['p1'] });
+  await store.doc(`students/${sourceId}`).set({ name: 'Marek', active: true, subject: 'Matemaatika', teacher: 'Yelyzaveta', teacherUid: 'y1' });
+  const lesson = await store.collection('lessons').add({ studentId: sourceId, studentName: 'Marek', date: '2026-10-01', status: 'Toimunud' });
   const tagged = await store.collection('lessons').add({ studentId: sourceId, date: '2026-10-02', status: 'Toimunud', subject: 'Matemaatika' });
   const plan = await store.collection('schedule').add({ studentId: sourceId, time: '15:00' });
 
@@ -211,9 +211,9 @@ test('full merge: groups, per-card documents, board, parents union, chosen name,
   const t = Date.now();
   const keepId = `full-keep-${t}`;
   const sourceId = `full-src-${t}`;
-  await store.doc(`students/${keepId}`).set({ name: 'Milan', active: true, subject: 'Inglise keel', teacher: 'Anna', teacherUid: 'a1', level: 'A2',
+  await store.doc(`students/${keepId}`).set({ name: 'Marek', active: true, subject: 'Inglise keel', teacher: 'Anna', teacherUid: 'a1', level: 'A2',
     linkedParentId: 'par-1', parentUid: 'par-1', parentName: 'Ema', parentEmail: 'ema@example.com', contactNotes: 'esmaspäeviti', grade: '' });
-  await store.doc(`students/${sourceId}`).set({ name: 'Milan Grozovski', active: true, subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1', level: 'B1', grade: '7',
+  await store.doc(`students/${sourceId}`).set({ name: 'Marek Kask', active: true, subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1', level: 'B1', grade: '7',
     linkedParentIds: ['par-2'], parentName: 'Isa', parentEmail: 'isa@example.com', parentPhone: '5550000', contactNotes: 'teisipäeviti', skillMap: { reading: 3 } });
   await store.doc('users/par-2').set({ role: 'parent', linkedStudentIds: [sourceId] });
   await store.doc(`studentRevenuePlans/${keepId}`).set({ studentId: keepId, lessonPriceCents: 2000, lessonMinutes: 60, active: true });
@@ -230,7 +230,7 @@ test('full merge: groups, per-card documents, board, parents union, chosen name,
   const payment = await store.collection('payments').add({ studentId: sourceId, amountCents: 5000 });
   const log = await store.collection('activityLog').add({ studentId: sourceId, type: 'old.history' });
 
-  const preview = await mergeStudentCards(store, { FieldValue, keepId, sourceId, keepName: 'Milan Grozovski' });
+  const preview = await mergeStudentCards(store, { FieldValue, keepId, sourceId, keepName: 'Marek Kask' });
   assert.ok(preview.conflicts.some((c) => c.code === 'parents'), 'different parents are shown');
   assert.ok(preview.conflicts.some((c) => c.code === 'name'));
   assert.equal(preview.price.action, 'addSubjectPrice');
@@ -238,9 +238,9 @@ test('full merge: groups, per-card documents, board, parents union, chosen name,
   assert.ok(preview.move.some((m) => m.collection === 'groups' && m.field === 'students'));
   await assert.rejects(() => mergeStudentCards(store, { FieldValue, keepId, sourceId, keepName: 'Someone' }), /name/);
 
-  await mergeStudentCards(store, { FieldValue, keepId, sourceId, keepName: 'Milan Grozovski', apply: true, confirmed: true, confirmedDifferences: true, actor: { uid: 'admin' } });
+  await mergeStudentCards(store, { FieldValue, keepId, sourceId, keepName: 'Marek Kask', apply: true, confirmed: true, confirmedDifferences: true, actor: { uid: 'admin' } });
   const keep = (await store.doc(`students/${keepId}`).get()).data();
-  assert.equal(keep.name, 'Milan Grozovski');
+  assert.equal(keep.name, 'Marek Kask');
   assert.deepEqual([...keep.linkedParentIds].sort(), ['par-1', 'par-2']);
   assert.equal(keep.linkedParentId, 'par-1');
   assert.deepEqual(keep.parentContacts.map((c) => c.email).sort(), ['ema@example.com', 'isa@example.com']);
@@ -277,28 +277,28 @@ test('full merge: groups, per-card documents, board, parents union, chosen name,
   assert.equal(source.active, false);
   assert.equal(source.mergedInto, keepId);
   assert.deepEqual(source.linkedParentIds, []);
-  assert.equal(source.name, 'Milan Grozovski', 'tombstone keeps its own data');
+  assert.equal(source.name, 'Marek Kask', 'tombstone keeps its own data');
   const operation = (await store.doc(`studentCardMerges/${sourceId}`).get()).data();
   assert.equal(operation.status, 'complete');
 });
 
-// incident 2026-11-09: two different girls named Stefania were merged; the merge is refused without the explicit
+// incident 2026-11-09: two different girls named Marta were merged; the merge is refused without the explicit
 // confirmation, a moved lesson keeps its subject, and „Võta ühendamine tagasi” restores both cards
-test('two Stefanias: refused without confirmedDifferences, lessons keep their subject, the unmerge restores everything', async () => {
+test('two Martas: refused without confirmedDifferences, lessons keep their subject, the unmerge restores everything', async () => {
   const store = db();
   const t = Date.now();
   const keepId = `stef-est-${t}`;
   const sourceId = `stef-mat-${t}`;
-  const keepCard = { name: 'Stefania', active: true, grade: '12', subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1', teacherUids: ['p1'], level: 'C1', parentName: 'Jelena Shabanova', parentEmail: 'jelena@example.com', linkedParentId: 'par-jel', linkedParentIds: ['par-jel'] };
-  const sourceCard = { name: 'Stefania', active: true, grade: '10', subject: 'Matemaatika', teacher: 'Yelyzaveta Lukiianchuk', teacherUid: 'y1', teacherUids: ['y1'], level: '10. klass', linkedUserId: `uid-stef-${t}`, studentUid: `uid-stef-${t}`, linkedUserIds: [`uid-stef-${t}`] };
+  const keepCard = { name: 'Marta', active: true, grade: '12', subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1', teacherUids: ['p1'], level: 'C1', parentName: 'Jelina Shokolova', parentEmail: 'jelena@example.com', linkedParentId: 'par-jel', linkedParentIds: ['par-jel'] };
+  const sourceCard = { name: 'Marta', active: true, grade: '10', subject: 'Matemaatika', teacher: 'Teacher Y', teacherUid: 'y1', teacherUids: ['y1'], level: '10. klass', linkedUserId: `uid-stef-${t}`, studentUid: `uid-stef-${t}`, linkedUserIds: [`uid-stef-${t}`] };
   await store.doc(`students/${keepId}`).set(keepCard);
   await store.doc(`students/${sourceId}`).set(sourceCard);
   await store.doc('users/par-jel').set({ role: 'parent', linkedStudentIds: [keepId] });
   await store.doc(`users/uid-stef-${t}`).set({ role: 'student', linkedStudentIds: [sourceId, 'other-card'] });
-  const lesson = await store.collection('lessons').add({ studentId: sourceId, studentName: 'Stefania', subject: 'Matemaatika', date: '2026-11-02', status: 'Toimunud' });
+  const lesson = await store.collection('lessons').add({ studentId: sourceId, studentName: 'Marta', subject: 'Matemaatika', date: '2026-11-02', status: 'Toimunud' });
   const bare = await store.collection('lessons').add({ studentId: sourceId, date: '2026-11-03', status: 'Planeeritud' });
   const slot = await store.collection('schedule').add({ studentId: sourceId, weekday: 2, time: '16:00' });
-  const invoice = await store.collection('invoices').add({ studentId: sourceId, studentName: 'Stefania', total: 50, number: 'KS-77' });
+  const invoice = await store.collection('invoices').add({ studentId: sourceId, studentName: 'Marta', total: 50, number: 'KS-77' });
   const group = await store.collection('groups').add({ name: 'Mat', studentIds: [sourceId, 'x'] });
   const roster = await store.collection('groups').add({ name: 'Mat 2', students: [sourceId], studentLessonMap: { [sourceId]: ['l9'] } });
   await store.doc(`studentAvailability/${sourceId}`).set({ studentId: sourceId, slots: ['Tue-16:00'] });
@@ -320,7 +320,7 @@ test('two Stefanias: refused without confirmedDifferences, lessons keep their su
   assert.equal((await store.collection(`studentCardMerges/${sourceId}/undo`).get()).size >= 1, true);
 
   // a teacher renames one moved lesson after the merge: that one field stays, the rest goes back
-  await lesson.update({ studentName: 'Stefania M.' });
+  await lesson.update({ studentName: 'Marta M.' });
   const back = await unmergeStudentCards(store, { FieldValue, sourceId });
   assert.equal(back.applied, false);
   assert.equal(back.keep.id, keepId);
@@ -335,7 +335,7 @@ test('two Stefanias: refused without confirmedDifferences, lessons keep their su
   assert.equal(l.studentId, sourceId);
   assert.equal(l.subject, 'Matemaatika');
   assert.equal(l.mergedFromStudentId, undefined);
-  assert.equal(l.studentName, 'Stefania M.', 'a field changed after the merge stays');
+  assert.equal(l.studentName, 'Marta M.', 'a field changed after the merge stays');
   const b = (await bare.get()).data();
   assert.equal(b.studentId, sourceId);
   assert.equal(b.subject, undefined, 'the subject the merge added is removed again');
