@@ -145,8 +145,8 @@ export const THEMES = [
     cream: { card: '#ffffff', badge: '#a0702c' }, sky: { card: '#ffffff', badge: '#2f6f9f' }, white: { card: '#ffffff', badge: '#7a4a2a' } } },
   // owner 2026-12-03 (his Miro samples, site palette): white magazine page, blue numbered headings, soft blue / cream boxes
   { key: 'moodne', label: 'Moodne', tones: {
-    blue: { card: '#f5f7ff', badge: '#3859ff' }, green: { card: '#f2f4ff', badge: '#2a3fc0' }, peach: { card: '#fff7ec', badge: '#b4560e' },
-    cream: { card: '#fff7ec', badge: '#8a4b00' }, sky: { card: '#f0f7ff', badge: '#3859ff' }, white: { card: '#ffffff', badge: '#3859ff' } } },
+    blue: { card: '#f5f7ff', badge: '#3859ff' }, green: { card: '#f2f4ff', badge: '#2a3fc0' }, peach: { card: '#fff7ec', badge: '#3859ff' },
+    cream: { card: '#fff7ec', badge: '#2a3fc0' }, sky: { card: '#f0f7ff', badge: '#3859ff' }, white: { card: '#ffffff', badge: '#3859ff' } } },
   { key: 'klassika', label: 'Klassika', tones: {
     blue: { card: '#ffffff', badge: '#1d2b4a' }, green: { card: '#ffffff', badge: '#1d2b4a' }, peach: { card: '#ffffff', badge: '#1d2b4a' },
     cream: { card: '#ffffff', badge: '#1d2b4a' }, sky: { card: '#ffffff', badge: '#1d2b4a' }, white: { card: '#ffffff', badge: '#1d2b4a' } } },

@@ -302,9 +302,18 @@
 .ws-card[data-cols="2"] :is(.ws-gaps, .ws-choice, .ws-order, .ws-rq, .ws-self-items) { columns: 2; column-gap: 6mm; }
 .ws-card[data-cols="3"] :is(.ws-gaps, .ws-choice, .ws-order, .ws-rq, .ws-self-items) { columns: 3; column-gap: 5mm; }
 .ws-card[data-cols] :is(.ws-gaps, .ws-choice, .ws-order, .ws-rq, .ws-self-items) > * { break-inside: avoid; }
-.ws-card[data-cols="2"] .ws-tf { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6mm; }
-.ws-card[data-cols="3"] .ws-tf { display: grid; grid-template-columns: 1fr 1fr 1fr; column-gap: 5mm; }
+.ws-card[data-cols="2"] .ws-tf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 6mm; }
+.ws-card[data-cols="3"] .ws-tf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 5mm; }
 .ws-card[data-cols] .ws-tf-head { display: none; }
+/* owner 2026-12-04 („что-то тут криво”): item columns inside a half-width card squeezed the sentences to one word per line
+   and pushed the boxes out. A card measures itself: under ~120mm its items stay in one column, the Õ/V head comes back,
+   and a long compound word breaks instead of running out of the card. */
+.ws-card { container: wscard / inline-size; overflow-wrap: anywhere; }
+@container wscard (max-width: 120mm) {
+  .ws-card[data-cols] :is(.ws-gaps, .ws-choice, .ws-order, .ws-rq, .ws-self-items) { columns: 1; }
+  .ws-card[data-cols] .ws-tf { display: block; }
+  .ws-card[data-cols] .ws-tf-head:not(.ws-narrow .ws-tf-head) { display: grid; }
+}
 .ws-card[data-size="small"] > :not(.ws-resize) { zoom: .88; }
 .ws-card[data-size="large"] > :not(.ws-resize) { zoom: 1.18; }
 .ws-card.has-example :is(.ws-gaps, .ws-choice, .ws-order, .ws-rq) > li:first-child,
