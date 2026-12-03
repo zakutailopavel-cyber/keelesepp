@@ -1,4 +1,5 @@
-import { collection, doc, getDocs, runTransaction, writeBatch } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, runTransaction, writeBatch } from 'firebase/firestore';
+import { lessonHasPackageMovement, removeMarkOnServer } from './lessons.js';
 import { requireFirebaseClient } from './client.js';
 import { canonicalTeacherName, isSameTeacher } from '../../utils/teachers.js';
 import { localDate } from '../../utils/localDate.js';
@@ -312,8 +313,20 @@ export const groupsService = {
     if (!group?.id || !lessonId || !studentId || !/^\d{4}-\d{2}-\d{2}$/.test(occurrenceDate || '')) throw new Error('Kohalolu seos on vigane.');
     const { db } = requireFirebaseClient();
     const groupRef = doc(db, 'groups', group.id);
-    const accountingRef = doc(db, 'lessons', attendanceLessonId(group.id, lessonId, occurrenceDate, studentId));
-    return runTransaction(db, async (batch) => {
+    const accountingId = attendanceLessonId(group.id, lessonId, occurrenceDate, studentId);
+    const accountingRef = doc(db, 'lessons', accountingId);
+    // „Tühista märge” on a lesson that took a package credit (group children on a Tunnipakett, 2026-12): the rules keep
+    // such a lesson from a direct delete — the server removes it and gives the credit back, then the mark is cleared here
+    // (owner's task 2026-12-02: „нельзя вернуть отметку посещения в без статуса”)
+    let removedOnServer = false;
+    const removeOnServer = async () => { await removeMarkOnServer({ id: accountingId }); removedOnServer = true; };
+    if (status === 'clear') {
+      const before = await getDoc(accountingRef).catch(() => null);
+      const record = before?.exists?.() ? before.data() : null;
+      if (record && (record.invoiceId || record.billingStatus)) throw new Error('See tund on juba arvel: paranda see Finantsides.');
+      if (record && lessonHasPackageMovement(record)) await removeOnServer();
+    }
+    const write = () => runTransaction(db, async (batch) => {
       const [snapshot, accounting] = await Promise.all([batch.get(groupRef), batch.get(accountingRef)]);
       if (!snapshot.exists()) throw new Error('Gruppi ei leitud.');
       // a lesson already on an invoice is corrected in Finantsid, not by changing the attendance
@@ -341,7 +354,11 @@ export const groupsService = {
       if (!found) throw new Error('Grupi tunniaega ei leitud.');
       const updatedAt = new Date().toISOString();
       batch.set(doc(db, 'groups', group.id), { lessons, updatedAt }, { merge: true });
-      if (status === 'clear') batch.delete(accountingRef);
+      if (status === 'clear') {
+        // the tokens trigger took a credit after the read above: the server removes it (see below)
+        if (existing && lessonHasPackageMovement(existing)) throw Object.assign(new Error('package movement'), { code: 'package-movement' });
+        if (existing) batch.delete(accountingRef);
+      }
       else batch.set(accountingRef, {
         groupId: group.id,
         groupName: group.name || '',
@@ -361,8 +378,16 @@ export const groupsService = {
         // the first mark keeps its author and time
         ...(existing ? { updatedAt, updatedByUid: user.uid, updatedByName: user.displayName || user.email || '' } : { createdAt: updatedAt, createdByUid: user.uid, createdByName: user.displayName || user.email || '' }),
       }, { merge: true });
-      activity(batch, db, 'group.attendance_updated', `${group.name || 'Grupi'} kohalolu uuendatud`, group, user, { lessonId, occurrenceDate, studentId, status });
+      activity(batch, db, 'group.attendance_updated', `${group.name || 'Grupi'} kohalolu uuendatud`, group, user, { lessonId, occurrenceDate, studentId, status, ...(removedOnServer ? { packageCreditReturned: true } : {}) });
       return updatedAttendance;
     });
+    try {
+      return await write();
+    } catch (error) {
+      const raced = error?.code === 'package-movement' || ['permission-denied', 'firestore/permission-denied'].includes(error?.code);
+      if (status !== 'clear' || removedOnServer || !raced) throw error;
+      await removeOnServer();
+      return write();
+    }
   },
 };
