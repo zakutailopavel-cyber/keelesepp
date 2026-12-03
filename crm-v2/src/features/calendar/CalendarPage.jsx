@@ -827,9 +827,13 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
       // the link lets the server mark this lesson held when the room closes, on any device (functions/live-auto-mark.js)
       // a student without a login (a trial lesson, owner 2026-11-21): a lesson link instead of an invitation
       // (functions/live-guest.js) — the room shows the link to send; the teacher marks the lesson as usual
-      const invitation = studentAccountUid(student)
+      // „Alusta tundi” again for the same student: the open invitation goes on instead of a new one (owner 2026-12-03)
+      const found = studentAccountUid(student) ? await liveRepository.findOpen?.(user.uid, studentAccountUid(student)).catch(() => null) : null;
+      // only the invitation of this very lesson: the server marks its own calendar lesson held (live-auto-mark.js)
+      const open = found && found.scheduleId === item.id && found.occurrenceDate === item.occurrenceDate ? found : null;
+      const invitation = open || (studentAccountUid(student)
         ? await liveRepository.create({ student, title, lesson: { scheduleId: item.id, occurrenceDate: item.occurrenceDate } }, user)
-        : { id: (await guestRepository.createLink({ studentId: student.id, title })).invitationId };
+        : { id: (await guestRepository.createLink({ studentId: student.id, title })).invitationId });
       rememberLessonLink(invitation.id, `${item.occurrenceId}|${item.occurrenceDate}`);
       rememberLessonTiming(invitation.id, { date: item.occurrenceDate, time: item.time, duration: item.duration });
       navigate(`/live-classroom?invitation=${encodeURIComponent(invitation.id)}`);

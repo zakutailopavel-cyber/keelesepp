@@ -1,3 +1,12 @@
+## 2026-12-03 — Live: „Ootan õpilast” — wait, where the student is, direct link, no duplicate invitations (agent/live-waiting)
+
+- Main checked: origin/main of 2026-12-03. Owner approved the mockup („Да, делай, без телеграма”).
+- Why (production read, 14 days): 66 invitations; on 11 of 49 student-days the teacher invited 2–4 times, 13 were never answered — the teacher saw only „Kutse saadetud — ootan”.
+- Done: `live-classroom/inviteWait.js` (+ `InviteWait.jsx`): the pill „Ootan m:ss · õpilane pole saidil (viimati …) / nägi kutset”, steps Kutse saadetud → Õpilane nägi kutset → Liitus, after 45 s away the direct link `/live-classroom?invitation=<id>` with „Kopeeri link”. The student's `LessonInvitationOverlay` writes `users/{uid}.lastSeenAt` (server time, existing `validPresence` rule) when it shows an invitation (`presenceService.markSeenNow`); the teacher listens with `presenceService.watchSeen` (staff read users). Mockup had 4 steps; „on the site” and „saw it” are one signal, so 3.
+- No duplicates: `liveLessonInvitationsService.findOpen(teacherUid, studentUid)` (pending/accepted, < 3 h, 1:1 only). „Kutsu” in the room reuses it; calendar „Alusta tundi” reuses it only for the same `scheduleId` + `occurrenceDate` (auto-mark stays on its own lesson). No Telegram button (owner).
+- No rules / functions change. Tests: `inviteWait.test.jsx` 5, overlay +1; `vitest run src/features/live-classroom src/features/calendar src/components/layout src/services/firebase` 843/844, the one failure `LiveRoom.test.jsx` „draws on the board…” passes alone twice (flaky, untouched file). Visual check in a local lab page (light, 1280 px), removed after.
+- Next step: after release, watch the next week of invitations — fewer repeats per student-day.
+
 ## 2026-12-03 — Õpilased → vahekaart „Tunnipaketid” (agent/students-packages)
 
 - Omanik kinnitas maketid; see PR = makett 1. Õpilaste lehel (admin) vahekaardid „Õpilased / Tunnipaketid” (`?view=packages`). `PackagesOverview.jsx` + `packagesOverview.js`: iga tunnipaketiga kaart, rida aine/vormi kohta — maksja, õpetaja, ostetud / alles / kasutatud, võlgu, tasumata paketiarve; olek Otsas / Hakkab lõppema (≤2) / Arve tasumata / Korras; filtrid ja otsing; „Arve” viib Finantsid → Arvete koostamine. Ainult lugemine.
