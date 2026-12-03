@@ -22,7 +22,7 @@ import RichTextEditor, { FormatBar } from './RichTextEditor.jsx';
 import { MEDIA_MIME, mediaElement, placeableImage, readPayload } from './mediaSearch.js';
 import { selectionText } from './selectionText.js';
 import { isWorksheetPage } from './lessonBoards.js';
-import BlankFillText from './BlankFillText.jsx';
+import BlankFillText, { GapTextBox } from './BlankFillText.jsx';
 import { fillPatch, fillable } from './blankFill.js';
 import './board.css';
 
@@ -226,7 +226,14 @@ export default function StudentBoard({
   const ready = loaded.key === pageKey;
   const livePage = pageId || '';
   const here = useMemo(() => remoteOnPage(remote, livePage), [remote, livePage]);
-  const elements = useMemo(() => (ready ? loaded.items : []), [ready, loaded.items]);
+  // a text with answer boxes is as tall as the browser draws it (GapTextBox): the selection frame, the resize handle and
+  // the page size follow the measured height, not the plain-text estimate (owner 2026-12-03: the frame cut the text)
+  const [gapHeights, setGapHeights] = useState({});
+  const reportGapHeight = useCallback((id, h) => {
+    if (!(h > 0)) return;
+    setGapHeights((current) => (Math.abs((current[id] || 0) - h) < 2 ? current : { ...current, [id]: h }));
+  }, []);
+  const elements = useMemo(() => (ready ? loaded.items.map((element) => (gapHeights[element.id] && fillable(element) ? { ...element, h: gapHeights[element.id] } : element)) : []), [ready, loaded.items, gapHeights]);
 
   const byId = useMemo(() => new Map(elements.map((element) => [element.id, element])), [elements]);
   // The open worksheet (Live Classroom) is a page of the board: it lies under the drawing layer, moves and zooms with
@@ -1278,12 +1285,16 @@ export default function StudentBoard({
       const isNote = element.type === 'note';
       const runs = isNote ? null : spansOf(element);
       const rich = runs && runs.some((span) => Object.keys(span).length > 1);
-      // a text with answer boxes has taller lines (board.css .has-gaps)
+      // a text with answer boxes has taller lines (board.css .has-gaps): it is measured, see GapTextBox
       const gaps = fillable(element);
-      return <foreignObject {...common} x={element.x} y={element.y} width={element.w} height={isNote ? element.h : Math.max(element.h, textBox(element.text || '', element.fontSize || 18, 60, { width: element.w }).h) * (gaps ? 1.35 : 1)} onDoubleClick={(event) => { event.stopPropagation(); if (staff || !teacherMaterial(element)) openEditor(element); }}>
-        <div data-element-id={element.id} className={isNote ? 'sb-note' : `sb-text${gaps ? ' has-gaps' : ''}`} style={isNote ? { background: element.color } : { color: element.color, fontSize: element.fontSize || 18, fontFamily: fontCss(element.fontFamily) }}>{gaps
-          ? <BlankFillText element={element} onSave={saveFill(element)} />
-          : rich
+      const textStyle = isNote ? { background: element.color } : { color: element.color, fontSize: element.fontSize || 18, fontFamily: fontCss(element.fontFamily) };
+      if (gaps) {
+        return <foreignObject {...common} x={element.x} y={element.y} width={element.w} height={gapHeights[element.id] || Math.max(element.h, textBox(element.text || '', element.fontSize || 18, 60, { width: element.w }).h) * 1.35} onDoubleClick={(event) => { event.stopPropagation(); if (staff || !teacherMaterial(element)) openEditor(element); }}>
+          <GapTextBox id={element.id} onHeight={reportGapHeight} style={textStyle}><BlankFillText element={element} onSave={saveFill(element)} /></GapTextBox>
+        </foreignObject>;
+      }
+      return <foreignObject {...common} x={element.x} y={element.y} width={element.w} height={isNote ? element.h : Math.max(element.h, textBox(element.text || '', element.fontSize || 18, 60, { width: element.w }).h)} onDoubleClick={(event) => { event.stopPropagation(); if (staff || !teacherMaterial(element)) openEditor(element); }}>
+        <div data-element-id={element.id} className={isNote ? 'sb-note' : 'sb-text'} style={textStyle}>{rich
           ? runs.map((span, index) => <span key={index} data-element-id={element.id} style={spanCss(span, element.fontSize || 18)}>{span.t}</span>)
           : element.text || (isNote ? 'Topeltklõps, et kirjutada' : 'Tekst')}</div>
       </foreignObject>;
