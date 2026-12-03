@@ -8,6 +8,7 @@ import { RoomWorksheetContent, RoomWorksheetPicker } from '../worksheet-studio/R
 import { usePastSheets } from './usePastSheets.jsx';
 import { prepRoomKey } from '../worksheet-studio/roomWorksheetChoices.js';
 import ActiveLessonsMenu from './ActiveLessonsMenu.jsx';
+import { InviteWaitPill, InviteWaitSteps, useInviteWait } from './InviteWait.jsx';
 import { homeworkService } from '../../services/firebase/homework.js';
 import { studentBoardService } from '../../services/firebase/studentBoard.js';
 import LearnerSnapshotCard from '../learner/LearnerSnapshotCard.jsx';
@@ -20,7 +21,7 @@ export default function TeacherWorkspace({
   user, studentsState, selectedId, onSelect, title, onTitle, onInvite, inviting = false, onGuestLink, linking = false, pending = null, onCancel,
   cancelling = false, resumable = null, onResume, onBack, error = '', boardService, library,
   groupIds = [], onToggleGroup, onInviteGroup, invitingGroup = false, openGroups = [], onOpenGroup, homework = homeworkService, observerService,
-  learnerRepository,
+  learnerRepository, seenService,
 }) {
   const [mode, setMode] = useState('single');
   const group = mode === 'group';
@@ -29,6 +30,7 @@ export default function TeacherWorkspace({
   const [history, setHistory] = useState({ canUndo: false, canRedo: false });
   const [notice, setNotice] = useState('');
   const boardRef = useRef(null);
+  const wait = useInviteWait(pending && !pending.guestUrl ? pending : null, ...(seenService ? [seenService] : []));
   const studentId = pending?.studentId || selectedId;
   const student = studentsState.items.find((item) => item.id === studentId) || null;
   const visible = useMemo(() => studentsState.items.filter((item) => `${item.name} ${item.subject} ${item.level}`.toLocaleLowerCase('et').includes(search.toLocaleLowerCase('et'))), [search, studentsState.items]);
@@ -101,7 +103,7 @@ export default function TeacherWorkspace({
             <Button loading={invitingGroup} disabled={!groupIds.length} onClick={onInviteGroup}><Users size={18} /> Kutsu grupp tundi ({groupIds.length}/4)</Button>
           </> : pending ? <>
             {pending.guestUrl ? <GuestLinkBox url={pending.guestUrl} studentName={pending.studentName} />
-              : <span className="lr-pill lw-pending" role="status">Kutse saadetud — ootan: {pending.studentName}</span>}
+              : wait ? <InviteWaitPill wait={wait} /> : <span className="lr-pill lw-pending" role="status">Kutse saadetud — ootan: {pending.studentName}</span>}
             <Button variant="danger" loading={cancelling} onClick={onCancel}><XCircle size={17} /> Tühista kutse</Button>
           </> : student ? <>
             <Input aria-label="Tunni pealkiri" value={title} maxLength={160} placeholder="Tunni pealkiri" onChange={(event) => onTitle(event.target.value)} />
@@ -113,6 +115,7 @@ export default function TeacherWorkspace({
           </> : null}
         </div>
       </header>
+      {wait && pending ? <InviteWaitSteps invitation={pending} wait={wait} /> : null}
       {error ? <p className="lr-toast lr-toast--error" role="alert">{error}</p> : null}
       {notice ? <p className="lr-toast" role="status">{notice}</p> : null}
       <div className="lr-body">

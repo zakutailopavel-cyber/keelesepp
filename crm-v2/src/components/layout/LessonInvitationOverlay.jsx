@@ -3,12 +3,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext.jsx';
 import { liveLessonInvitationsService } from '../../services/firebase/liveLessonInvitations.js';
+import { presenceService } from '../../services/firebase/presence.js';
 import { INVITATION_STATUS, newestInvitation, normalizeInvitation, serverNow } from '../../features/live-classroom/invitationModel.js';
 import { prefetchLiveClassroom } from '../../features/live-classroom/liveRoomPrefetch.js';
 import { Button, IconButton } from '../ui/index.js';
 import '../../features/live-classroom/liveClassroom.css';
 
-export default function LessonInvitationOverlay({ service = liveLessonInvitationsService }) {
+export default function LessonInvitationOverlay({ service = liveLessonInvitationsService, seenService = presenceService }) {
   const { user, preview } = useAuth();
   const navigate = useNavigate();
   const [invitations, setInvitations] = useState([]);
@@ -49,6 +50,8 @@ export default function LessonInvitationOverlay({ service = liveLessonInvitation
   // an invitation on the screen: the room's code downloads while the student reads it
   const visibleId = isStudent && !readOnlyPreview && invitation ? invitation.id : '';
   useEffect(() => { if (visibleId) prefetchLiveClassroom(); }, [visibleId]);
+  // the waiting teacher sees „õpilane nägi kutset” (live-classroom/inviteWait.js)
+  useEffect(() => { if (visibleId) seenService?.markSeenNow?.(user.uid)?.catch?.(() => {}); }, [visibleId, seenService, user.uid]);
 
   if (!isStudent || readOnlyPreview || !invitation || hiddenId === invitation.id) return null;
 

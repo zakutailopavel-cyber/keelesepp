@@ -1,4 +1,4 @@
-import { collection, doc, documentId, getDoc, getDocs, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
+import { collection, doc, documentId, getDoc, getDocs, onSnapshot, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
 import { requireFirebaseClient } from './client.js';
 import { shareInFlight } from './shareInFlight.js';
 import { nextPracticeToday } from '../../features/practice/progress.js';
@@ -46,6 +46,20 @@ export function accountUid(student) {
 export const lastSeenOf = (entry) => Math.max(entry?.lastSeenAt || 0, entry?.practice?.errorsDate ? Date.parse(`${entry.practice.errorsDate}T12:00:00`) || 0 : 0);
 
 export const presenceService = {
+  // the student's app shows a lesson invitation: „on the site now” for the waiting teacher (inviteWait.js); the rules
+  // (validPresence) take only the server's time
+  async markSeenNow(uid) {
+    if (!uid) return false;
+    const { db } = requireFirebaseClient();
+    await setDoc(doc(db, 'users', uid), { lastSeenAt: serverTimestamp() }, { merge: true });
+    return true;
+  },
+  // the teacher waits: the student's lastSeenAt as it changes (staff read accounts)
+  watchSeen(uid, onChange, onError) {
+    if (!uid) { onChange(null); return () => {}; }
+    const { db } = requireFirebaseClient();
+    return onSnapshot(doc(db, 'users', uid), (snapshot) => onChange(snapshot.exists() ? snapshot.data().lastSeenAt || null : null), onError);
+  },
   async markSeen(user) {
     if (!shouldMarkSeen(user)) return false;
     const { db } = requireFirebaseClient();
