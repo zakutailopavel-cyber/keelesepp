@@ -1,3 +1,10 @@
+## 2026-12-03 — Live-tund: „Kustuta leht” küsimus tunni peal (agent/confirm-over-live)
+
+- main 3ebae08. Viga (omanik): live-tunnis lehe või tahvli kustutamisel avanes kinnitusaken tunni alla (`.modal-backdrop` z-index 100, `.lr` 1300) ja kustutada ei saanud.
+- `components/ui/confirmHost.css`: `.modal-backdrop:has(> .modal.confirm-dialog)` z-index 2100 — `askConfirm` / `askText` on igal pool kõige peal. Andmeid ei kirjutata.
+- Kontroll: ainult CSS; käsitsi pärast release'i: live-tunnis „Kustuta leht” → küsimus nähtav, „Jah” kustutab.
+- Järgmine samm: pärast release'i proovida live-tunnis lehe kustutamist.
+
 ## 2026-12-03 — Õppevara: leht ei kuku vana lehejaotuse tõttu (agent/sheet-stale-split)
 
 - main 9809bbe. clientErrors (2026-11-21, 2026-12-02, admin, /library): „Cannot read properties of undefined (reading 'slice')” — lähtekaart viis `pageSplit.js` `sliceBlock`-i. Pärast lehe muutmist või teise materjali avamist joonistati hetkeks uus leht eelmise lehe lehejaotusega: jaotatud ülesande osa sattus teist tüüpi plokile.
