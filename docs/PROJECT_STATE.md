@@ -5,6 +5,35 @@
 - Kontroll: `vitest run src/components/layout`; käsitsi role-lab õpilane/õpetaja 1093×520 ja 1366×657 (õpetaja otsinguriba alles).
 - Järgmine samm: omaniku foto päris kabinetist väikesel sülearvutil — siis lehtede endi tihedus (Kursus, Sõnad).
 
+## 2026-12-03 — Live-tund: jagatud ekraan kogu väljale + „Juhi vaadet” vihje (agent/screen-fill)
+
+- main 3ebae08. Omaniku foto (õpilase 1366×768 sülearvuti): õpetaja lai ekraan oli kitsas riba keskel, teksti ei saanud lugeda; ekraani riba (täisekraan) oli tahvli vahekaartide all peidus.
+- `screenFit.js` (uus): suurendus 1×–4× (1 = kogu ekraan nähtav); algus = laiuseni täidetud, kui pilt kasvab ≥ 1,15×. `ScreenStage.jsx`: − / % / + / „Kogu ekraan”, Ctrl + ratas, lohistamine, topeltklõps; video mõõdetud suuruses kerimisalas. `liveRoom.css`: `.lr-screen` z 8 (üle vahekaartide, z 7), video aknad ja `.lr-stack` selle peal (`:has`).
+- `LiveRoom.jsx`: õpetaja jagab ekraani ja ei juhi vaadet → kaart „Jagad ekraani … vali „Juhi vaadet”” (nupp lülitab juhtimise sisse ja lõpetab jagamise; „Jätka jagamist” peidab). Uus prop `labCall` (ainult sheet-lab: `&screen=1`, `&sharing=1`).
+- Kontroll: `vitest run src/features/live-classroom` 264/264 (screenFit +2, ekraanitest +1); sheet-lab 1093×520: pilt 1070 px lai (121 %), +/Kogu ekraan töötavad, riba nähtav, video aknad peal; õpetaja vihje → „Juhi vaadet” sees, vihje kaob. Andmeid ei kirjutata.
+- Järgmine samm: pärast release'i proovida päris tunnis õpilase väikese ekraaniga.
+
+## 2026-12-03 — Live-tahvel: kursorid nagu Miros (agent/live-cursors)
+
+- main 3ebae08. Omanik: õpilane ja õpetaja peavad nägema teineteise hiirt, „nagu Miro tahvel”, mitte suuremaks.
+- `liveDrafts.js`: `CURSOR_STALE_MS` 8 s → 5 min (puhkav kursor jääb paigale; kaob tahvlilt lahkudes `cur off` või pika vaikuse järel). `StudentBoard.jsx`: kursor = nool + nimesilt (eesnimi, lilla pill), liigub sujuvalt (CSS transform 90 ms); teise vahekaardi/akna peale minnes saadetakse `cur off`. `board.css`: `.sb-cursor` stiil. Andmeid ei kirjutata (andmekanal).
+- Kontroll: `vitest run src/features/board src/features/live-classroom` 441/441 (liveDrafts +2 kontrolli).
+- Piirang: ekraani jagamise ajal kursoreid pole (see on video) — selleks „Tahvel” + „Juhi vaadet”.
+- Järgmine samm: pärast release'i proovida live-tunnis kahe arvutiga.
+
+## 2026-12-03 — Live-tund: „Kustuta leht” küsimus tunni peal (agent/confirm-over-live)
+
+- main 3ebae08. Viga (omanik): live-tunnis lehe või tahvli kustutamisel avanes kinnitusaken tunni alla (`.modal-backdrop` z-index 100, `.lr` 1300) ja kustutada ei saanud.
+- `components/ui/confirmHost.css`: `.modal-backdrop:has(> .modal.confirm-dialog)` z-index 2100 — `askConfirm` / `askText` on igal pool kõige peal. Andmeid ei kirjutata.
+- Kontroll: ainult CSS; käsitsi pärast release'i: live-tunnis „Kustuta leht” → küsimus nähtav, „Jah” kustutab.
+- Järgmine samm: pärast release'i proovida live-tunnis lehe kustutamist.
+
+## 2026-12-03 — Õppevara: leht ei kuku vana lehejaotuse tõttu (agent/sheet-stale-split)
+
+- main 9809bbe. clientErrors (2026-11-21, 2026-12-02, admin, /library): „Cannot read properties of undefined (reading 'slice')” — lähtekaart viis `pageSplit.js` `sliceBlock`-i. Pärast lehe muutmist või teise materjali avamist joonistati hetkeks uus leht eelmise lehe lehejaotusega: jaotatud ülesande osa sattus teist tüüpi plokile.
+- `pageSplit.js`: `sliceBlock` — tüübil pole jaotajat → plokk tervikuna (`start: 0`); loendi väli pole massiiv → tühi loend. Pärast uut mõõtmist on jaotus jälle õige. Andmeid ei kirjutata.
+- Kontroll: `vitest run src/features/worksheet-studio` 783/783 (pageSplit test +2 kontrolli).
+- Järgmine samm: pärast release'i vaadata, kas clientErrors-is see viga enam ei kordu.
 ## 2026-12-03 — „Vead”: no presence noise from just-closed lesson rooms (agent/presence-noise)
 
 - Main checked: origin/main of 2026-12-03. Owner: „убирай шум дальше”.

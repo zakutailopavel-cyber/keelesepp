@@ -19,7 +19,7 @@ vi.mock('./useLiveCall.js', async (importOriginal) => {
       const call = actual.useLiveCall(options);
       const [, setTick] = useState(0);
       useEffect(() => { const bump = () => setTick((n) => n + 1); share.listeners.add(bump); return () => share.listeners.delete(bump); }, []);
-      return { ...call, remoteScreen: share.remoteScreen, canShareScreen: share.canShareScreen };
+      return { ...call, remoteScreen: share.remoteScreen, canShareScreen: share.canShareScreen, ...(share.screenSharing ? { screenSharing: true } : {}) };
     },
   };
 });
@@ -47,7 +47,7 @@ function renderRoom(role) {
     streams={{ local: null, remote: null }} onLeave={vi.fn()} onEndLesson={vi.fn()} student={{ subject: 'Inglise keel', recordingConsent: false }} /></MemoryRouter>);
 }
 
-beforeEach(() => { share.remoteScreen = { active: false, stream: null }; share.canShareScreen = false; globalThis.localStorage.clear(); });
+beforeEach(() => { share.remoteScreen = { active: false, stream: null }; share.canShareScreen = false; share.screenSharing = false; globalThis.localStorage.clear(); });
 
 describe('LiveRoom: the other side shares its screen', () => {
   it('the student sees the teacher’s screen big, can switch to the board and back; the layout returns when it ends', () => {
@@ -91,5 +91,13 @@ describe('LiveRoom: the other side shares its screen', () => {
     expect(screen.getByRole('group', { name: 'Video: sina' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Peida oma pilt' }));
     expect(screen.getByRole('button', { name: 'Näita oma pilti' })).toBeInTheDocument();
+  });
+
+  it('the teacher sharing the screen is offered „Juhi vaadet” for a sheet on the board', async () => {
+    share.screenSharing = true;
+    renderRoom('teacher');
+    expect(await screen.findByText('Jagad ekraani')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Jätka jagamist' }));
+    expect(screen.queryByText('Jagad ekraani')).toBeNull();
   });
 });
