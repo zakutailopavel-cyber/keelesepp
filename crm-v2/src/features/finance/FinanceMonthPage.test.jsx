@@ -11,6 +11,7 @@ vi.mock('./ManualInvoiceDialog.jsx', () => ({ default: () => <button type="butto
 vi.mock('./fie/FiePanel.jsx', () => ({ default: () => <p>FIE plokk</p> }));
 vi.mock('./TokenInvoiceDialog.jsx', () => ({ default: () => <button type="button">Tunnipakett</button> }));
 vi.mock('./MonthlyInvoicePanel.jsx', () => ({ default: () => <section aria-label="Kuuarvete koostamine">Kuuarved</section> }));
+vi.mock('./PackageInvoicePanel.jsx', () => ({ default: () => <section aria-label="Tunnipaketi arved">Tunnipaketid</section> }));
 
 const emptyList = { list: vi.fn().mockResolvedValue([]) };
 const props = () => ({

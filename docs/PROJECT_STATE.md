@@ -1,3 +1,12 @@
+## 2026-12-03 — Tunnipaketi arved ühe nupuga (agent/package-invoices)
+
+- main kontrollitud: 5024dec (2026-12-03). Omanik kinnitas maketid („Макеты - да”); see PR = makett 3.
+- Tehtud: Finants → „Arvete koostamine” all uus plokk „Tunnipaketi arved · <kuu>” (`crm-v2/src/features/finance/PackageInvoicePanel.jsx`, loogika `packageBilling.js`). Iga tunnipaketiga kaart, rida aine (ja individuaalne/grupp) kohta: tunnid kalendrist tänasest kuu lõpuni (+ ilma krediidita peetud tunnid) miinus jääk paketis miinus tasumata paketiarvete tunnid = arvele. Kellel piisab, sellele arvet ei pakuta (topeltarve kaitse). Iga rida linnukesega välja, tundide arv muudetav, „Vali kõik / Tühista valik”. Üks arve maksja kohta (sama payerKey: lapsevanema kõik lapsed ja ained) kuni 12 rida.
+- Serverit ei muudetud: kasutab olemasolevaid `manualInvoiceApi /create-tokens` ja `/create-tokens-combined` (hind kaardilt serveris). Arveid ei saadeta automaatselt (Oleksiy 2026-11-06) — „Saada” arvete nimekirjast.
+- Kontrollid: vitest src/features/finance 58 faili läbi (uued: packageBilling.test.js 11, PackageInvoicePanel.test.jsx 3); eslint uutel failidel 0 viga. Visuaalselt kontrollitud võltsandmetega laboris (ei ole commit'is).
+- Piirang: grupirida kaardil, millel veel grupipaketti pole, arvestab jäägiks 0 (individuaalne jääk jääb individuaalsetele tundidele).
+- Järgmine ohutu samm: pärast releasi Oleksiy avab Finants → Arvete koostamine, vaatab detsembri read üle ja koostab arved.
+
 ## 2026-12-03 — Visuaal: „Polish 2” ühises kihis (agent/ui-polish)
 
 - main kontrollitud: 7ff1aac (2026-12-03). Omanik (öösel): „займись визуалом … решай сам”; makett-reegel selle passi jaoks kaotatud.
