@@ -5,6 +5,14 @@
 - Done: the wrapper skips refusals on `liveLessonInvitations|liveGroupRooms/{id}/presence/{id}`; `liveLessonPresence.heartbeat` reports a refusal itself only when the room is still `accepted` (read from the server) — a real rules fault stays visible. Group-room presence refusals are no longer reported at all (1 in the log).
 - Tests: wrapper +1, presence +2; `vitest run src/services/firebase/liveLessonPresence.test.js src/services/firebase/firestoreWithReporting.test.js src/features/live-classroom src/features/client-errors` 299/299.
 - Next step: after release, the next noise in „Vead” is the lazy-chunk „reading 'default'” after a deploy (≈6).
+## 2026-12-03 — Live: „Ootan õpilast” — wait, where the student is, direct link, no duplicate invitations (agent/live-waiting)
+
+- Main checked: origin/main of 2026-12-03. Owner approved the mockup („Да, делай, без телеграма”).
+- Why (production read, 14 days): 66 invitations; on 11 of 49 student-days the teacher invited 2–4 times, 13 were never answered — the teacher saw only „Kutse saadetud — ootan”.
+- Done: `live-classroom/inviteWait.js` (+ `InviteWait.jsx`): the pill „Ootan m:ss · õpilane pole saidil (viimati …) / nägi kutset”, steps Kutse saadetud → Õpilane nägi kutset → Liitus, after 45 s away the direct link `/live-classroom?invitation=<id>` with „Kopeeri link”. The student's `LessonInvitationOverlay` writes `users/{uid}.lastSeenAt` (server time, existing `validPresence` rule) when it shows an invitation (`presenceService.markSeenNow`); the teacher listens with `presenceService.watchSeen` (staff read users). Mockup had 4 steps; „on the site” and „saw it” are one signal, so 3.
+- No duplicates: `liveLessonInvitationsService.findOpen(teacherUid, studentUid)` (pending/accepted, < 3 h, 1:1 only). „Kutsu” in the room reuses it; calendar „Alusta tundi” reuses it only for the same `scheduleId` + `occurrenceDate` (auto-mark stays on its own lesson). No Telegram button (owner).
+- No rules / functions change. Tests: `inviteWait.test.jsx` 5, overlay +1; `vitest run src/features/live-classroom src/features/calendar src/components/layout src/services/firebase` 843/844, the one failure `LiveRoom.test.jsx` „draws on the board…” passes alone twice (flaky, untouched file). Visual check in a local lab page (light, 1280 px), removed after.
+- Next step: after release, watch the next week of invitations — fewer repeats per student-day.
 
 ## 2026-12-01 — Isikuandmete eemaldamine avalikust repost (agent/pii-cleanup)
 

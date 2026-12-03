@@ -381,3 +381,16 @@ button.lr-plan-pill:hover, .lr-plan-pill.is-active { background: #eceefe;backgro
 .lr-moment__actions button { padding: 5px 10px; border: 1px solid #e4e6f2;border:1px solid light-dark(#e4e6f2,#363846); border-radius: 9px; background: #f7f7fc;background:light-dark(#f7f7fc,#191e24); font: inherit; font-weight: 600; cursor: pointer; }
 .lr-moment__actions button:disabled { opacity: .5; cursor: default; }
 .lr-moment__box.is-error { color: var(--danger-text); }
+
+/* „Ootan õpilast” (owner 2026-12-03): the wait, the three steps and the direct link (InviteWait.jsx) */
+.lw-wait { display: inline-flex; align-items: center; gap: 6px; }
+.lw-wait.is-away { background: #fff7e6; background: light-dark(#fff7e6, #2b2210); color: #8a5a00; color: light-dark(#8a5a00, #f3c46b); }
+.lw-wait.is-seen { background: #eef2ff; background: light-dark(#eef2ff, #161b2d); color: #3730a3; color: light-dark(#3730a3, #b8c2fb); }
+.lw-wait-bar { display: grid; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--border, #e4e7ec); background: var(--surface); }
+.lw-wait-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lw-wait-steps li { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 8px; border: 1px solid var(--border, #e4e7ec); border-radius: var(--radius-md, 8px); font-size: .85rem; color: var(--gray-400, #98a2b3); }
+.lw-wait-steps li svg, .lw-wait svg { flex-shrink: 0; }
+.lw-wait-steps li.is-done { color: #067647; color: light-dark(#067647, #75e0a7); }
+.lw-wait-steps li.is-now { color: #8a5a00; color: light-dark(#8a5a00, #f3c46b); border-color: currentColor; font-weight: 600; }
+.lw-wait-link { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: var(--radius-md, 8px); background: #f2f4f7; background: light-dark(#f2f4f7, #1d232a); font-size: .9rem; }
+.lw-wait-link input { flex: 1 1 240px; min-width: 200px; border: 1px solid var(--border, #d0d5dd); border-radius: var(--radius-sm, 6px); padding: 6px 8px; font: inherit; font-size: .85rem; background: var(--surface); color: inherit; }
