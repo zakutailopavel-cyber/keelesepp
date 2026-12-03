@@ -37,6 +37,7 @@ const {
   buildInvoicePdf,
   invoiceFileName,
 } = require("./invoice-document");
+const dueDayCore = require("./due-day-core");
 const linkpay = require("./linkpay-core");
 const issuerCore = require("./invoice-issuer-core");
 const invoiceIssuer = require("./invoice-issuer");
@@ -206,6 +207,7 @@ const PAYMENT_DETAILS = {
   iban: "EE917700771011885682",
   bank: "LHV Pank AS",
   swift: "LHVBEE22",
+  // legacy day (invoices due before 2027-01); new due dates follow due-day-core.js (5th from 2027-01, owner 2026-12-02)
   paymentDueDay: 10,
   lateFeePerDay: "0,0%",
   issuer: "Pavel Zakutailo",
@@ -1219,8 +1221,9 @@ async function syncLessonPackageConsumption({
       throw httpError(403, "Lesson belongs to another teacher");
     }
     const state = stateSnap.exists ? stateSnap.data() : {};
-    // credits this lesson takes (a 120-min lesson takes 2); a consumed lesson gives back what it took
-    const lessonCredits = lessonTokenCost(lesson);
+    // credits this lesson takes (a 120-min lesson takes 2, one when the card's paid lesson is 120 min); a consumed
+    // lesson gives back what it took
+    const lessonCredits = lessonTokenCost(lesson, cardPlan);
     // a held lesson whose length changed after it took its credits (60 → 120 min): this call gives the old number back,
     // the next call (syncLessonTokens calls again after a restore) takes the new number
     const recharge = state.status === "consumed" && (Number(state.credits) || 1) !== lessonCredits;
@@ -1629,12 +1632,8 @@ function lessonActorCanWrite(actor, { lesson = {}, schedule = {}, student = {} }
   const assignedUids = [lesson.teacherUid, schedule.teacherUid, student.teacherUid]
     .map(value => String(value || "").trim())
     .filter(Boolean);
-  if (assignedUids.length) return assignedUids.includes(actorUid);
-  const actorName = String(actor.profile.displayName || actor.decoded.name || "").trim().toLowerCase();
-  const teacherNames = [lesson.teacher, schedule.teacher, student.teacher]
-    .map(value => String(value || "").trim().toLowerCase())
-    .filter(Boolean);
-  return Boolean(actorName) && teacherNames.some(name => name === actorName);
+  // by uid only (security audit 2026-12-01): the display name is self-editable, so it never grants ownership
+  return Boolean(actorUid) && assignedUids.includes(actorUid);
 }
 
 function cleanLessonJournalInput(values = {}) {
@@ -2207,7 +2206,7 @@ async function createLessonInvoice({
       status: "Ootel",
       date: todayIso,
       due: cleanDue,
-      paymentDueRule: PAYMENT_DETAILS.paymentDueRule || "monthly_10",
+      paymentDueRule: dueDayCore.dueRuleFor(cleanDue),
       paymentReference: cleanReference || invoiceNum,
       invoiceTargetType: "student",
       studentId: cleanStudentId,
@@ -5919,12 +5918,9 @@ function monthKey(isoDate) {
   return String(isoDate || "").slice(0, 7);
 }
 
+// fallback for an invoice without `due`: the next due day (10th; from 2027-01 the 5th — due-day-core.js)
 function invoiceDueDate(baseDate = new Date()) {
-  const todayIso = localDate(baseDate, APP_TIME_ZONE);
-  const [year, month, day] = todayIso.split("-").map(Number);
-  const due = new Date(Date.UTC(year, month - 1, PAYMENT_DETAILS.paymentDueDay, 12));
-  if (day > PAYMENT_DETAILS.paymentDueDay) due.setUTCMonth(due.getUTCMonth() + 1);
-  return due.toISOString().slice(0, 10);
+  return dueDayCore.nextDueDate(localDate(baseDate, APP_TIME_ZONE));
 }
 
 function parseAddress(address) {
@@ -6013,7 +6009,7 @@ function composeInvoiceEmail(invoice, student, type = "invoice", payUrl = "") {
     ? `Meeldetuletus: arve ${invoice.num || ""} tasumine`
     : `${previousNumber ? "Parandatud " : ""}arve ${invoice.num || ""} - KeeleSepp`;
   const intro = type === "due10"
-    ? `Tuletame meelde, et arve tasumise tähtaeg on ${PAYMENT_DETAILS.paymentDueDay}. kuupäeval.`
+    ? `Tuletame meelde, et arve tasumise tähtaeg on ${dueDayCore.dueDayOfDate(due)}. kuupäeval.`
     : isReminder
       ? "Tuletame meelde, et arve on veel tasumata."
       : "Saadame Teile KeeleSepp arve.";
@@ -6527,14 +6523,8 @@ function shouldSendDue10Reminder(invoice, todayIso, force = false) {
   // a credited invoice is never reminded, even one a payment put back to „Ootel” before the Д6 fix
   if (invoiceIsFullyCredited(invoice)) return false;
   if (force) return true;
-  const day = Number(todayIso.slice(8, 10));
-  const due = String(invoice.due || "");
-  const currentMonth = monthKey(todayIso);
-  return day >= 1
-    && day <= PAYMENT_DETAILS.paymentDueDay
-    && due.startsWith(currentMonth)
-    && due.endsWith(`-${String(PAYMENT_DETAILS.paymentDueDay).padStart(2, "0")}`)
-    && invoice.due10ReminderMonth !== currentMonth;
+  // due this month on the month's due day: from the 1st to the 10th, from 2027-01 from the 3rd to the 5th
+  return dueDayCore.inPreDueWindow(invoice, todayIso);
 }
 
 function shouldSendOverdueReminder(invoice, todayIso, force = false) {
@@ -6776,7 +6766,7 @@ async function clockOutStaff({ actor, breakMinutes = 0, note = "" }) {
   });
 }
 
-async function setStaffHourlyRate({ actor, staffUid, hourlyRate }) {
+async function setStaffHourlyRate({ actor, staffUid, hourlyRate, groupHourlyRate }) {
   const cleanUid = String(staffUid || "").trim();
   if (!cleanUid) throw httpError(400, "Staff user required");
   let rateCents;
@@ -6784,6 +6774,16 @@ async function setStaffHourlyRate({ actor, staffUid, hourlyRate }) {
     rateCents = hourlyRateCents(hourlyRate, { allowZero: true });
   } catch (error) {
     throw httpError(400, error.message);
+  }
+  // the rate of a group hour (owner 2026-12-02): optional; empty or 0 = a group hour is paid at the teacher's rate
+  const hasGroupRate = groupHourlyRate !== undefined;
+  let groupRateCents = 0;
+  if (hasGroupRate && String(groupHourlyRate ?? "").trim()) {
+    try {
+      groupRateCents = hourlyRateCents(groupHourlyRate, { allowZero: true });
+    } catch (error) {
+      throw httpError(400, error.message);
+    }
   }
   const userRef = db.collection("users").doc(cleanUid);
   const auditRef = db.collection("workTimeAudit").doc();
@@ -6798,8 +6798,10 @@ async function setStaffHourlyRate({ actor, staffUid, hourlyRate }) {
       throw httpError(409, "Hourly rate can be assigned only to staff");
     }
     const before = Number(target.workHourlyRateCents || 0);
+    const groupBefore = Number(target.workGroupHourlyRateCents || 0);
     transaction.set(userRef, {
       workHourlyRateCents: rateCents,
+      ...(hasGroupRate ? { workGroupHourlyRateCents: groupRateCents } : {}),
       workHourlyRateUpdatedAt: nowIso,
       workHourlyRateUpdatedBy: actorSnapshot(actor),
     }, { merge: true });
@@ -6808,11 +6810,11 @@ async function setStaffHourlyRate({ actor, staffUid, hourlyRate }) {
       actor,
       sessionId: "",
       staffUid: cleanUid,
-      before: { hourlyRateCents: before },
-      after: { hourlyRateCents: rateCents },
+      before: { hourlyRateCents: before, ...(hasGroupRate ? { groupHourlyRateCents: groupBefore } : {}) },
+      after: { hourlyRateCents: rateCents, ...(hasGroupRate ? { groupHourlyRateCents: groupRateCents } : {}) },
     }));
   });
-  return { staffUid: cleanUid, hourlyRateCents: rateCents };
+  return { staffUid: cleanUid, hourlyRateCents: rateCents, ...(hasGroupRate ? { groupHourlyRateCents: groupRateCents } : {}) };
 }
 
 async function reviewWorkSession({ actor, sessionId, decision, reason = "", hourlyRate }) {
@@ -9358,6 +9360,7 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
         actor,
         staffUid: req.body?.staffUid,
         hourlyRate: req.body?.hourlyRate,
+        groupHourlyRate: req.body?.groupHourlyRate,
       }));
       return;
     }
@@ -12157,7 +12160,7 @@ exports.gcalApi = functions.runWith({ memory: "1GB" }).https.onRequest(async (re
       } catch (statusError) {
         console.error("Could not persist Google Calendar sync error:",statusError);
       }
-      res.status(500).json({ error: e.message });
+      sendError(res, e);
     }
     return;
   }
@@ -12203,7 +12206,7 @@ exports.gcalApi = functions.runWith({ memory: "1GB" }).https.onRequest(async (re
       }
       res.json({ success: true, removed: 0, kept: 0, importEnabled: false });
     } catch (e) {
-      res.status(500).json({ error: e.message });
+      sendError(res, e);
     }
     return;
   }

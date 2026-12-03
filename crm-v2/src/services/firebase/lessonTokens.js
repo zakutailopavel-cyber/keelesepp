@@ -8,9 +8,24 @@ import { requireFirebaseClient } from './client.js';
 // hour, at least one — 45 / 60 / 90 min = 1, 120 min = 2, 180 min = 3; a lesson without a length counts as 60 min
 export const TOKEN_MINUTES = 60;
 export const TOKENS_PER_LESSON = 1;
-export function lessonTokenCost(lesson = {}) {
+// the unit is the card's paid lesson when it is over an hour (2026-12-02, the same as lesson-tokens-core tokenUnitMinutes):
+// a 120-min lesson of a card priced per 120 min takes one credit
+export function tokenUnitMinutes(lesson = {}, plan = {}) {
+  const subject = String(lesson.subject || '').trim();
+  const pick = (prices) => {
+    if (!prices || typeof prices !== 'object') return null;
+    if (subject && prices[subject]) return prices[subject];
+    const entries = Object.values(prices);
+    return entries.length === 1 ? entries[0] : null;
+  };
+  const group = lesson.groupId || lesson.format === 'group' ? pick(plan?.groupPrices) : null;
+  const own = pick(plan?.subjectPrices);
+  const minutes = Number(group?.lessonMinutes) || Number(own?.lessonMinutes) || Number(plan?.lessonMinutes) || TOKEN_MINUTES;
+  return Math.max(TOKEN_MINUTES, minutes);
+}
+export function lessonTokenCost(lesson = {}, plan = {}) {
   const minutes = Number(lesson.duration ?? lesson.durationMinutes) || TOKEN_MINUTES;
-  return Math.max(TOKENS_PER_LESSON, Math.floor(minutes / TOKEN_MINUTES));
+  return Math.max(TOKENS_PER_LESSON, Math.floor(minutes / tokenUnitMinutes(lesson, plan)));
 }
 // credits an owed lesson needs (the server stores them on its state; older states took one)
 export const owedCredits = (owed = []) => owed.reduce((n, item) => n + (Number(item?.credits) || TOKENS_PER_LESSON), 0);

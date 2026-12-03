@@ -2,8 +2,9 @@
 // more round of the items answered wrong. Pure, immutable: every step returns a new session.
 import { checkItem } from './items.js';
 
-export function createSession(items = []) {
-  return { items, queue: items.map((_, i) => i), pos: 0, phase: items.length ? 'main' : 'done', retry: [], log: [] };
+// retry: false — no „Kordame vigu” round (a Kontrolltöö counts the first answers only)
+export function createSession(items = [], { retry = true } = {}) {
+  return { items, queue: items.map((_, i) => i), pos: 0, phase: items.length ? 'main' : 'done', retry: [], log: [], noRetry: !retry };
 }
 
 export const currentItem = (s) => (s.phase === 'done' ? null : s.items[s.queue[s.pos]] || null);
@@ -23,7 +24,7 @@ export function submitAnswer(s, response) {
   if (!item) return { session: s, feedback: null };
   const feedback = checkItem(item, response);
   const entry = { index, id: item.id, phase: s.phase, verdict: feedback.verdict };
-  const retry = s.phase === 'main' && feedback.verdict === 'wrong' ? [...s.retry, index] : s.retry;
+  const retry = s.phase === 'main' && feedback.verdict === 'wrong' && !s.noRetry ? [...s.retry, index] : s.retry;
   return { session: { ...s, retry, log: [...s.log, entry] }, feedback };
 }
 

@@ -380,3 +380,87 @@ a:not(.button):hover { text-decoration: none; color: var(--green-text, var(--suc
 :where(a:not(.button)):focus-visible { outline: 2px solid var(--green-text, var(--success-text)); outline-offset: 2px; border-radius: 4px; }
 .student-profile-link:hover, .invoice-link:hover { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { :where(strong, b, td, th, h1, h2, h3, h4, dd) > :where(a:not(.button)) { transition: color .18s ease; } :where(strong, b, td, th, h1, h2, h3, h4, dd) > :where(a:not(.button)):hover { transform: none; } }
+
+/* Polish 2 (owner 2026-12-03: „всё красиво максимально”): one calm look from the SHARED layer only — tokens, buttons,
+   fields, badges, modals, empty states, focus, phone width. Additive and last in the file, so it wins the cascade without
+   touching page layouts. Details: docs/DESIGN_TOKENS.md „Polish 2”. */
+:root{
+  /* type scale and extra steps (for new code; old rules keep their sizes) */
+  --text-xs:.75rem;--text-sm:.875rem;--text-md:1rem;--text-lg:1.125rem;--text-xl:1.375rem;--text-2xl:1.75rem;
+  --space-7:48px;--space-8:64px;
+  --radius-2xl:20px;
+  --control-h:44px;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+/* short pages (public links, labs) — the page background reaches the bottom of the screen instead of stopping mid-way */
+@media screen{body{min-height:100vh;min-height:100dvh}}
+button,a,summary,[role=button],input[type=checkbox],input[type=radio]{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* native checkboxes, radios and sliders in the brand colour instead of the browser blue */
+input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:var(--green)}
+.page-header h1,.card h2,.modal__header h2,.state-view strong{text-wrap:balance}
+.page-header p,.state-view p{text-wrap:pretty}
+
+/* focus: one 2px ring in the accent (lighter in dark via --green-text), no second halo around it */
+:where(button,a,input,select,textarea,summary,[tabindex]):focus-visible,
+.button:focus-visible,.icon-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,
+.textarea-field textarea:focus-visible,.field-help__button:focus-visible{outline:2px solid var(--green-text);outline-offset:2px;box-shadow:none}
+/* the side menu is always dark: a light ring there */
+.sidebar :focus-visible{outline-color:#6ac9b4}
+
+/* buttons: the same hover / pressed / disabled / busy look for every variant */
+.button svg,.icon-button svg{flex:none}
+.button{letter-spacing:-.005em}
+.button--primary:active:not(:disabled){box-shadow:0 3px 8px rgba(8,126,107,.2)}
+.button--danger:hover:not(:disabled){border-color:#fda29b;border-color:light-dark(#fda29b,#7a3a35)}
+.button:disabled{opacity:.5;box-shadow:none;transform:none}
+.button--primary:disabled,.button--primary:disabled:hover{background:linear-gradient(135deg,var(--green),var(--green-dark))}
+.button--secondary:disabled:hover,.button--danger:disabled:hover{background:var(--surface)}
+.button[aria-busy=true]:disabled{opacity:.8;cursor:progress}
+.icon-button{color:var(--gray-700)}
+.icon-button:hover:not(:disabled){border-color:#c4d0dc;border-color:light-dark(#c4d0dc,#3b4a59);color:var(--ink)}
+.icon-button:disabled{opacity:.5;cursor:not-allowed}
+
+/* fields: textareas look like inputs; calm placeholder, disabled and error states */
+.textarea-field textarea,.confirm-dialog__body textarea{border:1px solid #d6dee7;border:1px solid light-dark(#d6dee7,#353f49);border-radius:var(--radius-lg);background:var(--surface);color:var(--ink);transition:border-color .15s ease,box-shadow .15s ease}
+.textarea-field textarea:hover,.confirm-dialog__body textarea:hover{border-color:#bdc9d5;border-color:light-dark(#bdc9d5,#3b4a59)}
+.textarea-field textarea:focus,.confirm-dialog__body textarea:focus{border-color:#55ae9d;box-shadow:0 0 0 4px rgba(8,126,107,.085)}
+.field select{cursor:pointer}
+.field input::placeholder,.textarea-field textarea::placeholder,.search-box input::placeholder,.confirm-dialog__body textarea::placeholder{color:var(--gray-500);opacity:1}
+.field input:disabled,.field select:disabled,.textarea-field textarea:disabled{background:var(--gray-100);color:var(--muted);border-color:var(--border);cursor:not-allowed;opacity:1}
+.field input.is-invalid,.field select.is-invalid,.textarea-field textarea.is-invalid{border-color:var(--danger-text)}
+.field input.is-invalid:focus,.field select.is-invalid:focus,.textarea-field textarea.is-invalid:focus{border-color:var(--danger-text);box-shadow:0 0 0 4px color-mix(in srgb,var(--danger) 14%,transparent)}
+.field__error{font-weight:600}
+
+/* badges: the missing „warning” tone (18 <Badge tone="warning"> had no colour) and a hairline edge so pale chips read on white */
+.badge{gap:5px;line-height:1.2;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 14%,transparent)}
+.badge svg{flex:none}
+.badge--warning{background:var(--warning-soft);color:var(--warning-text)}
+
+/* numbers line up in tables and metric cards */
+.students-table td,.metric-card strong{font-variant-numeric:tabular-nums}
+.students-table th{font-weight:700}
+
+/* modals scroll inside without dragging the page */
+.modal__body{overscroll-behavior:contain}
+.modal__header h2{letter-spacing:-.02em}
+
+/* empty / error / loading views */
+.state-view p{line-height:1.55}
+
+/* phones: 16 px side gutters, two-column grids never widen the page, inputs at 16 px so iOS does not zoom on focus */
+.content-grid>*,.profile-grid>*{min-width:0}
+@media(max-width:800px){
+  .page-content{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  .topbar{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  .profile-grid,.content-grid{grid-template-columns:minmax(0,1fr)}
+  /* the closed side menu sits off-screen; its shadow drew a grey band along the left edge */
+  .sidebar:not(.is-open){box-shadow:none}
+}
+@media(max-width:560px){
+  .modal__footer{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+  .field input,.field select,.textarea-field textarea,.confirm-dialog__body textarea,.search-box input,.search-field input,.list-toolbar select,.filters-card select,.message-composer textarea{font-size:16px}
+}
+@media(pointer:coarse){
+  .modal__header .icon-button,.topbar .icon-button,.row-actions .icon-button{min-width:44px;min-height:44px}
+}

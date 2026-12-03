@@ -19,6 +19,21 @@ describe('student form business options', () => {
     expect(screen.getByLabelText('Õpetaja')).toHaveValue('Pavel Zakutailo');
   });
 
+  it('shows a teacher the parent e-mail of an existing card read-only (the administrator changes it)', () => {
+    render(<StudentForm {...baseProps} student={{ id: 's1', name: 'Mari', parentEmail: 'vanem@example.com' }} />);
+    expect(screen.getByLabelText('Lapsevanema e-post (arved)')).toHaveAttribute('readonly');
+    expect(screen.getByText('Muudab administraator')).toBeInTheDocument();
+  });
+
+  it('lets an administrator, and a teacher adding a new student, type the parent e-mail', () => {
+    const { unmount } = render(<StudentForm {...baseProps} canAssignTeacher student={{ id: 's1', name: 'Mari', parentEmail: 'vanem@example.com' }} />);
+    expect(screen.getByLabelText('Lapsevanema e-post (arved)')).not.toHaveAttribute('readonly');
+    unmount();
+    render(<StudentForm {...baseProps} defaultTeacher="Õpetaja" />);
+    expect(screen.getByLabelText('Lapsevanema e-post (arved)')).not.toHaveAttribute('readonly');
+    expect(screen.queryByText('Muudab administraator')).not.toBeInTheDocument();
+  });
+
   it('lets an administrator choose a teacher', () => {
     render(<StudentForm {...baseProps} canAssignTeacher teachers={['Pavel', 'Jelena']} />);
     expect(screen.getByLabelText('Õpetaja')).toBeEnabled();

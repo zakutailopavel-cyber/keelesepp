@@ -18,7 +18,7 @@ const daysLabel = (days) => (days === 1 ? '1 päev' : `${days} päeva`);
 
 function PayCell({ row, running }) {
   if (!row.pay.rateCents) return <span className="teacher-load__muted" title="Õpetaja tunnitasu pole määratud (Palk ja kulud)">määramata</span>;
-  return <span>{money(row.pay.payCents)}{running && row.pay.forecastCents > row.pay.payCents ? <small>prognoos {money(row.pay.forecastCents)}</small> : null}<small>{money(row.pay.rateCents)}/h</small></span>;
+  return <span>{money(row.pay.payCents)}{running && row.pay.forecastCents > row.pay.payCents ? <small>prognoos {money(row.pay.forecastCents)}</small> : null}<small>{money(row.pay.rateCents)}/h{row.pay.groupRateCents ? ` · grupp ${money(row.pay.groupRateCents)}/h` : ''}</small>{row.pay.groupHours ? <small>sh grupitunnid {row.pay.groupHours} h</small> : null}</span>;
 }
 
 // „Õpetajate koormus”: one row per teacher for a week or a month (administrator only; teacherLoad.js has the rules)

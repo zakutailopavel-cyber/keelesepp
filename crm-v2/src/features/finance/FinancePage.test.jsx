@@ -112,7 +112,7 @@ describe('FinancePage', () => {
     await openFinanceSection('Arved');
     fireEvent.click(await screen.findByRole('button', { name: 'KS-101' }));
     fireEvent.click(screen.getByRole('button', { name: /Registreeri makse/ }));
-    expect(screen.getByText(/Maksetähtaeg/)).toBeInTheDocument();
+    expect(screen.getByText(/Maksetähtaeg 10\.08\.2026/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Kinnita makse/ }));
     const question = await screen.findByRole('alertdialog', { name: 'Ülemakse' });
     fireEvent.click(within(question).getByRole('button', { name: 'Jah, registreeri ettemaksuna' }));

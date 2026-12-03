@@ -116,7 +116,18 @@ describe('PayrollPage', () => {
     const dialog = screen.getByRole('dialog', { name: 'Tunnitasu: Pavel Õpetaja' });
     fireEvent.change(within(dialog).getByLabelText('Tunnitasu (€)'), { target: { value: '22,50' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Salvesta tunnitasu' }));
-    await waitFor(() => expect(data.timeRepository.setHourlyRate).toHaveBeenCalledWith('teacher-1', '22,50'));
+    await waitFor(() => expect(data.timeRepository.setHourlyRate).toHaveBeenCalledWith('teacher-1', '22,50', ''));
+  });
+
+  it('saves the rate of a group hour next to the hourly rate (owner 2026-12-02)', async () => {
+    const data = repositories();
+    renderPage(data);
+    await screen.findByText('Pavel Õpetaja');
+    fireEvent.click(screen.getByRole('button', { name: /20,00/ }));
+    const dialog = screen.getByRole('dialog', { name: 'Tunnitasu: Pavel Õpetaja' });
+    fireEvent.change(within(dialog).getByLabelText('Grupitunni tasu (€)'), { target: { value: '17' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Salvesta tunnitasu' }));
+    await waitFor(() => expect(data.timeRepository.setHourlyRate).toHaveBeenCalledWith('teacher-1', '20', '17'));
   });
 
   it('shows one pay figure with the lesson check and marks the month paid', async () => {
