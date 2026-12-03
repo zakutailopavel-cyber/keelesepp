@@ -63,7 +63,7 @@ export default function MediaBankPanel({ level = '', service = mediaBankService,
           <button type="button" role="tab" key={key} aria-pressed={tab === key} className={tab === key ? 'is-active' : ''} onClick={() => setTab(key)}>{label}</button>
         ))}
       </div>
-      {tab === 'web' ? <ImageSearch onPick={onWebImage} /> : <>
+      {tab === 'web' ? <ImageSearch onPick={onWebImage} bank={service} /> : <>
         <input className="ed-input" type="search" aria-label="Otsi pangast" placeholder={PLACEHOLDER[tab]} value={query} onChange={(event) => setQuery(event.target.value)} />
         <div className="st-bank__levels" role="group" aria-label="Tase">
           <button type="button" aria-pressed={!lvl} className={!lvl ? 'is-active' : ''} onClick={() => setLvl('')}>Kõik</button>

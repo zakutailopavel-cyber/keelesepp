@@ -2,64 +2,63 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
 import ImageSearch from './ImageSearch.jsx';
-import { openverseCredit } from './openverse.js';
 
-const item = { id: 'abc', title: 'Kass', creator: 'Mari', license: 'by', license_version: '2.0', thumbnail: 'https://api.openverse.org/v1/images/abc/thumb/', attribution: '"Kass" by Mari is licensed under CC BY 2.0.', foreign_landing_url: 'https://example.org/kass' };
+const item = { id: 'abc', title: 'Kass', creator: 'Mari', license: 'by', license_version: '2.0', thumbnail: 'https://api.openverse.org/v1/images/abc/thumb/', foreign_landing_url: 'https://example.org/kass', width: 1200, height: 800 };
+const answer = (url) => {
+  if (String(url).includes('iconify')) return { icons: [] };
+  if (String(url).includes('openverse')) return { results: [item], page_count: 1 };
+  return { query: { pages: {} } };
+};
 
-describe('ImageSearch', () => {
-  it('searches Openverse, downloads the chosen photo and passes its credit', async () => {
-    const fetcher = vi.fn()
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ results: [item] }) })
-      .mockResolvedValueOnce({ ok: true, blob: async () => new Blob(['x'], { type: 'image/jpeg' }) });
+describe('ImageSearch (sheet builder)', () => {
+  it('starts from the block word, searches, downloads the chosen photo and passes its credit and the search words', async () => {
+    const fetcher = vi.fn(async (url) => (String(url).endsWith('full_size=true')
+      ? { ok: true, blob: async () => new Blob(['x'], { type: 'image/jpeg' }) }
+      : { ok: true, json: async () => answer(url) }));
     const onPick = vi.fn().mockResolvedValue(undefined);
-    render(<ImageSearch onPick={onPick} fetcher={fetcher} translate={async (q) => q} />);
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Pildiotsing' }), { target: { value: 'kass' } });
+    render(<ImageSearch onPick={onPick} fetcher={fetcher} bank={{ list: async () => [] }} scorer={null} context={{ word: 'kass', topic: 'Loomad' }} />);
+    expect(screen.getByRole('searchbox', { name: 'Pildiotsing' })).toHaveValue('kass');
     fireEvent.click(screen.getByRole('button', { name: 'Otsi' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Vali pilt: Kass' }));
     await waitFor(() => expect(onPick).toHaveBeenCalledTimes(1));
-    expect(fetcher.mock.calls[0][0]).toContain('q=kass');
-    expect(fetcher.mock.calls[1][0]).toBe('https://api.openverse.org/v1/images/abc/thumb/?full_size=true');
-    const [file, credit] = onPick.mock.calls[0];
+    // „kass” is in our own word list: no translator call
+    expect(fetcher.mock.calls.some(([url]) => String(url).includes('mymemory'))).toBe(false);
+    expect(fetcher.mock.calls.some(([url]) => String(url).includes('q=cat'))).toBe(true);
+    const [{ file, credit, tags }] = onPick.mock.calls[0];
     expect(file.name).toBe('openverse-abc.jpg');
-    expect(credit).toEqual(openverseCredit(item));
     expect(credit.caption).toBe('Foto: Mari · CC BY 2.0');
+    expect(credit.source).toBe('https://example.org/kass');
+    expect(tags).toEqual(['kass', 'cat']);
   });
 
-  it('says so when nothing is found or the service fails', async () => {
-    const fetcher = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => ({ results: [] }) }).mockResolvedValueOnce({ ok: false, status: 503 });
-    render(<ImageSearch onPick={vi.fn()} fetcher={fetcher} translate={async (q) => q} />);
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Pildiotsing' }), { target: { value: 'xyz' } });
+  it('a bank picture is used as it is; the teacher can fix the English words', async () => {
+    const fetcher = vi.fn(async (url) => ({ ok: true, json: async () => answer(url) }));
+    const onPick = vi.fn().mockResolvedValue(undefined);
+    const assets = [{ id: 'b1', kind: 'image', src: 'https://firebasestorage.googleapis.com/kass.jpg', storagePath: 'media/kass.jpg', caption: 'Kass', tags: ['kass'], width: 600, height: 600 }];
+    render(<ImageSearch onPick={onPick} fetcher={fetcher} bank={{ list: async () => assets }} scorer={null} context={{ word: 'kass' }} autoRun />);
+    // the bank picture comes first (the Openverse photo has the same title)
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Vali pilt: Kass' }))[0]);
+    await waitFor(() => expect(onPick).toHaveBeenCalledTimes(1));
+    expect(onPick.mock.calls[0][0].img).toMatchObject({ src: 'https://firebasestorage.googleapis.com/kass.jpg', storagePath: 'media/kass.jpg' });
+    expect(onPick.mock.calls[0][0].file).toBeUndefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Paranda' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Otsing inglise keeles' }), { target: { value: 'kitten' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Otsi inglise keeles' }));
+    await waitFor(() => expect(fetcher.mock.calls.some(([url]) => String(url).includes('q=kitten'))).toBe(true));
+    expect(await screen.findByText('„kitten”')).toBeInTheDocument();
+  });
+
+  it('says so when nothing is found or every source fails', async () => {
+    const empty = vi.fn(async (url) => ({ ok: true, json: async () => (String(url).includes('openverse') ? { results: [] } : answer(url)) }));
+    const { unmount } = render(<ImageSearch onPick={vi.fn()} fetcher={empty} bank={{ list: async () => [] }} scorer={null} />);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Pildiotsing' }), { target: { value: 'kass' } });
     fireEvent.click(screen.getByRole('button', { name: 'Otsi' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Pilte ei leitud');
+    unmount();
+    const down = vi.fn(async () => ({ ok: false, status: 503 }));
+    render(<ImageSearch onPick={vi.fn()} fetcher={down} bank={{ list: async () => [] }} scorer={null} />);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Pildiotsing' }), { target: { value: 'kass' } });
     fireEvent.click(screen.getByRole('button', { name: 'Otsi' }));
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('503'));
-  });
-
-  it('translates the words, filters drawings and loads more', async () => {
-    const fetcher = vi.fn()
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ results: [item], page_count: 2 }) })
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ results: [{ ...item, id: 'def', title: 'Teine' }], page_count: 2 }) });
-    render(<ImageSearch onPick={vi.fn()} fetcher={fetcher} translate={async () => 'cat'} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Joonistused' }));
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Pildiotsing' }), { target: { value: 'кошка' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Otsi' }));
-    expect(await screen.findByText('Otsin: „cat”')).toBeInTheDocument();
-    expect(fetcher.mock.calls[0][0]).toContain('q=cat');
-    expect(fetcher.mock.calls[0][0]).toContain('category=illustration');
-    fireEvent.click(screen.getByRole('button', { name: 'Näita veel' }));
-    expect(await screen.findByRole('button', { name: 'Vali pilt: Teine' })).toBeInTheDocument();
-    expect(fetcher.mock.calls[1][0]).toContain('page=2');
-  });
-});
-
-describe('englishQuery', () => {
-  it('asks MyMemory with the right language and keeps the words on failure', async () => {
-    const { englishQuery } = await import('./openverse.js');
-    const ok = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ responseData: { translatedText: 'Cat' } }) });
-    expect(await englishQuery('кошка', ok)).toBe('cat');
-    expect(ok.mock.calls[0][0]).toContain('langpair=ru|en');
-    expect(await englishQuery('kass', ok)).toBe('cat');
-    expect(ok.mock.calls[1][0]).toContain('langpair=et|en');
-    expect(await englishQuery('kass', vi.fn().mockRejectedValue(new Error('offline')))).toBe('kass');
+    expect(await screen.findByRole('alert')).toHaveTextContent('503');
   });
 });

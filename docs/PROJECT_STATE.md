@@ -1,3 +1,15 @@
+## 2026-12-04 — Nutikas pildiotsing töölehel ja live-tahvlil (agent/smart-image-search)
+
+- main 01cadec (2026-12-03). Omanik: pildiotsing töölehele nagu live-tunnis, pildid peavad sobima; Pexelsi/Unsplashi kontod teeb hommikul.
+- Uus `crm-v2/src/features/media-search/` (leping: `docs/IMAGE_SEARCH.md`): sõnast + teemast otsing, oma sõnaloend → MyMemory, ingliskeelne otsing nähtav ja parandatav; allikad: kooli pank (selle sõnaga valitud pildid) → Iconify värvilised ikoonid (MIT/Apache/CC BY-SA) → Openverse (nüüd ainult ärilist kasutust lubavad litsentsid) + Wikimedia → Pexels/Unsplash lipu taga (väljas).
+- Filtrid: alla 400 px, duplikaadid, täiskasvanute pealkirjad, „Ei sobi” (localStorage); rõhtpildid ette; liik Kõik/Fotod/Joonistused.
+- CLIP brauseris (`@huggingface/transformers`, oma worker + chunk, `vite.config.js worker.format='es'`): sobivamad ette, ülejäänud „Vähem sobivad” all; laadimise edenemine; rikke korral järjestamata. CSP muutmata.
+- Töölehe koostaja: külgpaneeli otsing võtab ploki allkirja/alt-teksti ja teema; „Otsi pilti” pildirea juures (Sõnad ja pildid, Pilt ja olukord, sõnakaardid, piltülesanded, Harno ideed). Valitud internetipilt läheb Storage'isse ja panka siltidega (eesti + inglise sõna); panga pilt kasutatakse nii nagu on. `assets.image(file, meta)`.
+- Live-tahvel: vahelehed „Otsing” (nutikas) / „Kooli pank” / „Õpiku pildid”; lohistamine ja krediit nagu enne. `editor/openverse.js` eemaldatud.
+- Kontroll: eslint src 0 viga; vitest täis (vt PR); `img-search-lab.html` päris päringutega: esimesed tulemused ~0,5 s, mudeli esmalaadimine 4,6–5,7 s (puhas profiil), ~40 foto järjestamine 9,5–17 s (WASM, üks lõim; tulemused on kohe näha, järjestus tuleb hiljem). Ekraanipildid `docs/review/img-search-*.png` (lokaalsed).
+- Piirangud: ühine „Ei sobi” vajab `mediaAssets` reeglites uut välja (tegemata); Pexels/Unsplash vajab Cloud Functionit `stockImageSearch` + saladusi; ikoonide krediit pildirea pildil jääb panka, mitte lehele; build lisab 26 MB ONNX wasm-faili (laetakse ainult otsingul).
+- Järgmine samm: omaniku võtmetega kirjutada `functions` `stockImageSearch` (Pexels + Unsplash, saladused) ja lülitada `VITE_STOCK_IMAGES=1`.
+
 ## 2026-12-03 — Töölehe uus maja-teema „Moodne” (agent/sheet-magazine-style)
 
 - main 54e19e5. Omanik kinnitas maketi `docs/review/maket-rabochij-list-zhurnal.html` („смотрится приятнее”); palett = saidi sinine, fotod ja värvilised ikoonid lubatud. Samm 1 (ainult teema).

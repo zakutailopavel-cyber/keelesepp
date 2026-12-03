@@ -160,27 +160,31 @@ describe('„Pildid” panel on the live board', () => {
     expect(screen.queryByRole('button', { name: 'Pildid' })).toBeNull();
   });
 
-  it('searches the web sources (translated words), shows a masonry grid and adds a tapped result', async () => {
+  it('„Otsing” is the smart search: bank pictures for the word, icons, open photos; tapped or dragged onto the board', async () => {
     const fetcher = vi.fn(async (url) => ({
       ok: true,
-      json: async () => (String(url).includes('openverse') ? { page_count: 3, results: [openverseResult] } : commonsAnswer),
+      json: async () => (String(url).includes('iconify') ? { icons: ['noto:cat'] } : String(url).includes('openverse') ? { page_count: 3, results: [openverseResult] } : commonsAnswer),
     }));
     const translate = vi.fn(async () => 'cat');
     const onPlace = vi.fn();
-    render(<MediaSearchPanel onPlace={onPlace} onClose={() => {}} fetcher={fetcher} translate={translate} bank={{ list: async () => [] }} art={async () => ({ visuals: [], srcOf: () => '' })} />);
+    const assets = [{ id: 'k1', kind: 'image', src: 'https://firebasestorage.googleapis.com/a.jpg', caption: 'Kass', tags: ['kass'], width: 800, height: 600 }];
+    render(<MediaSearchPanel onPlace={onPlace} onClose={() => {}} fetcher={fetcher} translate={translate} scorer={null} bank={{ list: async () => assets }} art={async () => ({ visuals: [], srcOf: () => '' })} />);
     fireEvent.change(screen.getByRole('searchbox', { name: 'Otsi pilte' }), { target: { value: 'kass' } });
     fireEvent.click(screen.getByRole('button', { name: 'Otsi' }));
-    const tiles = await screen.findAllByRole('button', { name: /Lisa tahvlile/ });
+    await screen.findByText('„cat”');
+    const tiles = screen.getAllByRole('button', { name: /Lisa tahvlile/ });
     expect(translate).toHaveBeenCalledWith('kass');
-    expect(tiles).toHaveLength(3);
-    expect(screen.getByText('Otsin: „cat”')).toBeInTheDocument();
-    expect(tiles[0]).toHaveAttribute('draggable', 'true');
-    fireEvent.click(tiles[0]);
+    // the bank picture first, then the icon, then the photos (the 900×600 Commons one and the Openverse one; the other Commons file is 2848 wide — all big enough)
+    expect(tiles.map((tile) => tile.getAttribute('aria-label'))).toEqual(['Lisa tahvlile: Kass', 'Lisa tahvlile: cat', 'Lisa tahvlile: Cat Fish 2', 'Lisa tahvlile: Cat playing with a lizard', 'Lisa tahvlile: Felis catus-cat on snow']);
+    expect(tiles[2]).toHaveAttribute('draggable', 'true');
+    expect(fetcher.mock.calls.some(([url]) => String(url).includes('license_type=commercial'))).toBe(true);
+    fireEvent.click(tiles[2]);
     expect(onPlace).toHaveBeenCalledWith(expect.objectContaining({ id: 'openverse:abc' }));
-    // „Rohkem”: the next Openverse page and the next Commons offset
+    // „Rohkem”: the next Openverse page and the next Commons offset (no icons again)
     fireEvent.click(screen.getByRole('button', { name: 'Rohkem' }));
     await waitFor(() => expect(fetcher.mock.calls.some(([url]) => String(url).includes('page=2'))).toBe(true));
     expect(fetcher.mock.calls.some(([url]) => String(url).includes('gsroffset=20'))).toBe(true);
+    expect(fetcher.mock.calls.filter(([url]) => String(url).includes('iconify'))).toHaveLength(1);
   });
 
   it('opens the school bank without a query and says when it cannot', async () => {

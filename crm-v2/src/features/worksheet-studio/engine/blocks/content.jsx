@@ -118,7 +118,7 @@ export const wordstrip = {
     <Rows label="Sõnad" rows={data.items || []} onChange={(items) => set({ items })} make={() => ({ word: '', img: null, alt: '' })} addLabel="Lisa sõna" max={5}
       render={(row, patch) => (
         <>
-          <ImagePick label="" value={row.img} aspect="1:1" onChange={(img) => patch({ img })} allowAspect={false} />
+          <ImagePick label="" value={row.img} aspect="1:1" onChange={(img) => patch({ img })} allowAspect={false} word={row.word || ''} />
           <input className="ed-input" placeholder="Sõna" value={row.word} onChange={(e) => patch({ word: e.target.value, alt: e.target.value })} />
         </>
       )} />

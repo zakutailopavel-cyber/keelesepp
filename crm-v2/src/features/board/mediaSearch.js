@@ -11,10 +11,9 @@ export const PAGE_SIZE = 20;
 // the drag payload type between the panel and the board stage
 export const MEDIA_MIME = 'application/x-keelesepp-media';
 
+// „Otsing” is the smart search (media-search/): the bank's pictures for the word, icons, Openverse + Wikimedia
 export const SOURCES = [
-  ['web', 'Internet'],
-  ['openverse', 'Openverse'],
-  ['commons', 'Wikimedia'],
+  ['web', 'Otsing'],
   ['bank', 'Kooli pank'],
   ['art', 'Õpiku pildid'],
 ];
