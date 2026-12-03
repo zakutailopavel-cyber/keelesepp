@@ -1,3 +1,4 @@
+/* global URLSearchParams */
 import { Archive, ChevronRight, ClipboardList, Pencil, Plus, RotateCcw, Search, UsersRound } from 'lucide-react';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -18,6 +19,7 @@ import { STUDENT_LEVELS } from './studentOptions.js';
 import { teacherChoices, useTeacherNames } from './useTeacherNames.js';
 import { DEFAULT_STUDENT_FILTERS, studentFiltersFromParams, studentFiltersToParams, studentListHref } from './studentFilterParams.js';
 import './studentFinancePanel.css';
+import PackagesOverview from './PackagesOverview.jsx';
 
 
 function EnrollmentStack({ student, compact = false }) {
@@ -36,13 +38,16 @@ import NoTimesPanel from './NoTimesPanel.jsx';
 import './noTimes.css';
 import { subjectName } from './subjects.js';
 
-export default function StudentsPage({ service = studentsService, mergeService, teacherApi, actor, presenceApi = presenceService, missingDataApi, noTimesApi }) {
+export default function StudentsPage({ service = studentsService, mergeService, teacherApi, actor, presenceApi = presenceService, missingDataApi, noTimesApi, packagesProps }) {
   const auth = useContext(AuthContext);
   const currentUser = actor || auth?.user || { roles: [ROLES.ADMIN], displayName: '' };
   const canAssignTeacher = currentUser.roles?.includes(ROLES.ADMIN);
   const staffTeachers = useTeacherNames(canAssignTeacher, teacherApi);
   const teacherScope = canAssignTeacher ? '' : canonicalTeacherName(currentUser.displayName);
   const [searchParams, setSearchParams] = useSearchParams();
+  // „Tunnipaketid” (owner 2026-12-03, mockup 1): a second view of the page, admin only, kept in the URL (?view=packages)
+  const packagesView = canAssignTeacher && searchParams.get('view') === 'packages';
+  const setView = (packages) => { const next = new URLSearchParams(searchParams); if (packages) next.set('view', 'packages'); else next.delete('view'); setSearchParams(next); };
   const initialFilters = studentFiltersFromParams(searchParams);
   const [search, setSearch] = useState(initialFilters.search);
   const [filters, setFilters] = useState(initialFilters);
@@ -158,7 +163,10 @@ export default function StudentsPage({ service = studentsService, mergeService, 
       <PageHeader eyebrow="CRM" title="Õpilased" description={state.loading ? 'Laen Firebase andmeid…' : `${people.length} õpilast`} actions={<>{canAssignTeacher ? <Button variant="secondary" onClick={() => setMissing({ open: true, focus: '' })}><ClipboardList size={18} /> Puuduvad andmed</Button> : null}{canAssignTeacher ? <Button variant="secondary" onClick={() => setDuplicatesOpen(true)}><UsersRound size={18} /> Võimalikud topeltkaardid{duplicateCount ? <Badge tone="warning">{duplicateCount}</Badge> : null}</Button> : null}<Button onClick={openCreate}><Plus size={18} /> Lisa õpilane</Button></>} />
       {notice ? <div className="success-notice" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Sulge teade">×</button></div> : null}
       {actionError ? <div className="action-error" role="alert">{actionError}<button onClick={() => setActionError('')} aria-label="Sulge veateade">×</button></div> : null}
-      {state.items.length ? <section className="student-directory-summary" aria-label="Õpilaste kokkuvõte"><div><span>Leitud</span><strong>{people.length}</strong></div><div><span>Aktiivsed</span><strong>{activeCount}</strong></div><div><span>Tasemeid</span><strong>{new Set(people.flatMap((student) => (student.enrollments || []).map((enrollment) => enrollment.level)).filter(Boolean)).size}</strong></div>{canAssignTeacher ? <div className={unassignedCount ? 'needs-attention' : ''}><span>Õpetajata</span><strong>{unassignedCount}</strong></div> : null}</section> : null}
+      {canAssignTeacher ? <div className="students-view-tabs" role="tablist" aria-label="Vaade"><button type="button" role="tab" aria-selected={!packagesView} className={packagesView ? '' : 'is-on'} onClick={() => setView(false)}>Õpilased</button><button type="button" role="tab" aria-selected={packagesView} className={packagesView ? 'is-on' : ''} onClick={() => setView(true)}>Tunnipaketid</button></div> : null}
+      {packagesView ? <PackagesOverview {...(packagesProps || {})} /> : null}
+      {!packagesView && state.items.length ? <section className="student-directory-summary" aria-label="Õpilaste kokkuvõte"><div><span>Leitud</span><strong>{people.length}</strong></div><div><span>Aktiivsed</span><strong>{activeCount}</strong></div><div><span>Tasemeid</span><strong>{new Set(people.flatMap((student) => (student.enrollments || []).map((enrollment) => enrollment.level)).filter(Boolean)).size}</strong></div>{canAssignTeacher ? <div className={unassignedCount ? 'needs-attention' : ''}><span>Õpetajata</span><strong>{unassignedCount}</strong></div> : null}</section> : null}
+      {!packagesView ? <>
       <Card className={`filters-card ${canAssignTeacher ? '' : 'filters-card--teacher'}`}>
         <div className="search-field"><Search size={18} /><Input aria-label="Otsi nime, telefoni või e-posti järgi" name="search" placeholder="Otsi nime, telefoni või e-posti järgi…" value={search} onChange={(event) => setSearch(event.target.value)} /></div>
         <Select aria-label="Staatus" name="status" value={filters.status} onChange={setFilter}><option value="">Kõik staatused</option><option value="active">Aktiivsed</option><option value="archived">Arhiveeritud</option></Select>
@@ -185,6 +193,7 @@ export default function StudentsPage({ service = studentsService, mergeService, 
         </Card>
       ) : null}
 
+      </> : null}
       {enrollmentStudent ? <EnrollmentManager student={enrollmentStudent} teachers={options.teachers} service={service} onClose={() => setEnrollmentStudent(null)} onChanged={async () => { await load(); const fresh = groupStudentPeople((await service.list({ ...filters, scopeTeacher: teacherScope, scopeTeacherUid: canAssignTeacher ? '' : currentUser.uid, pageSize: 500, exhaustive: true })).items).find((item) => item.personKey === enrollmentStudent.personKey); if (fresh) setEnrollmentStudent(fresh); }} /> : null}
       <StudentForm open={formOpen} student={formStudent} initial={formStudent ? null : prefill} teachers={options.teachers} canAssignTeacher={canAssignTeacher} existingStudents={state.items} defaultTeacher={teacherScope} onClose={() => { setFormOpen(false); setPrefill(null); }} onSubmit={save} />
       <Modal open={Boolean(archiveTarget)} title={archiveTarget?.active ? 'Arhiveeri õpilane' : 'Taasta õpilane'} onClose={() => !archiving && setArchiveTarget(null)} footer={<><Button variant="secondary" onClick={() => setArchiveTarget(null)} disabled={archiving}>Loobu</Button><Button variant={archiveTarget?.active ? 'danger' : 'primary'} loading={archiving} onClick={() => setActive(!archiveTarget?.active)}>{archiveTarget?.active ? 'Arhiveeri' : 'Taasta'}</Button></>}><p>Kas {archiveTarget?.active ? 'arhiveerida' : 'taastada'} <strong>{archiveTarget?.name}</strong>? Toiming rakendub kõigile {archiveTarget?.recordIds?.length || 1} seotud kirjele. Õpilase ID-d, õppesuunad ja ajalugu säilivad.</p></Modal>
