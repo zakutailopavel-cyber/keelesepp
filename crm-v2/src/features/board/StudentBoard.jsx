@@ -124,6 +124,7 @@ export default function StudentBoard({
   // Live Classroom (student): which worksheet pages are tabs — { hidden: Set<sheetId> (no tab unless open),
   // closable: Set<sheetId> (a × after the tab), onClose(sheetId), extra(pagedSheetIds) → node after the tabs }
   sheetTabs = null,
+  compactTabs = false,
   // the student's own board (/board): what a worksheet page „Tööleht: …” shows when its sheet is not known here (the
   // sheet lies under the page only in the lesson) — (page) → node, instead of a bare „Tühi tahvel”
   sheetPageFallback = null,
@@ -565,6 +566,7 @@ export default function StudentBoard({
     </>);
   const pageTabs = (className) => <BoardPageTabs className={className} pages={visiblePages} pageId={pageId} onBoard={() => choosePage(null)} onChoose={openTab} renderTab={renderTab}
     insetRight={className === 'sb-room-pages' ? insetRight : 0}
+    compact={className === 'sb-room-pages' && compactTabs}
     trailing={<span className="sb-tabbar__end">
       {menuPage ? createPortal(<div className="sb-page-menu" role="menu" aria-label={`Leht „${menuPage.title || 'Leht'}”`} style={{ left: pageMenu.x, top: pageMenu.y }}>
         <p className="sb-page-menu__title">{menuPage.title || 'Leht'}</p>

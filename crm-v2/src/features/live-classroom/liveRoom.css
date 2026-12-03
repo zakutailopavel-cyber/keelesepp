@@ -420,3 +420,71 @@ button.lr-plan-pill:hover, .lr-plan-pill.is-active { background: #eef1ff;backgro
 /* Brand step 2 (2026-12-03): the main action of the bar („Lõpeta tund”) is one black button on one line */
 .lr-top .lr-text-btn.is-danger { flex: none; background: #1c1c1e; border-color: #1c1c1e; color: #fff; background: light-dark(#1c1c1e, #ececf0); border-color: light-dark(#1c1c1e, #ececf0); color: light-dark(#fff, #121214); white-space: nowrap; }
 .lr-top .lr-text-btn.is-danger:hover { background: #3a3a3e; background: light-dark(#3a3a3e, #fff); color: light-dark(#fff, #121214); }
+
+/* ── phones (owner 2026-12-03, mockup „живой урок на телефоне”): ONE top bar (back, the open page's title, time, the other
+   person as a round avatar, „⋯”); the call, the room's buttons and „Tunni info” are in „⋯”; the video windows stay
+   mounted (sound) but are hidden until the avatar opens them; the pages are „Leht n/m ▾” at the bottom-left and open in
+   a sheet from below; the teacher's main action („Alusta” / „Lõpeta”) is at the bottom-right. Desktop is not touched. */
+@media (max-width: 760px) {
+  .lr.lr--phone { --lr-top-h: 52px; --lr-stage-top: calc(var(--lr-pad) + var(--lr-top-h) + var(--lr-gap)); --lr-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); padding-bottom: 0; }
+  .lr--phone .lr-top { display: flex; grid-template-columns: none; grid-template-rows: none; gap: 2px; height: var(--lr-top-h); padding: 0 4px; border-radius: 14px; }
+  .lr--phone .lr-top__left { flex: 1 1 auto; min-width: 0; gap: 0; }
+  .lr--phone .lr-top__left > .lr-icon[aria-label="Tunni info"] { display: none; }
+  .lr--phone .lr-title { flex: 1 1 auto; min-width: 0; margin: 0 4px; }
+  .lr--phone .lr-title strong { font-size: .92rem; }
+  .lr--phone .lr-top__center { flex: none; grid-column: auto; grid-row: auto; overflow: visible; gap: 4px; margin: 0; }
+  .lr--phone .lr-top__center > :not(.lr-timer):not(.lr-seg):not(.rec-indicator) { display: none; }
+  .lr--phone .lr-timer { padding: 0 6px; height: 30px; font-size: .74rem; background: transparent; border: 0; }
+  .lr--phone .rec-indicator__long { display: none; }
+  .lr--phone .lr-top__right { flex: none; gap: 2px; }
+  .lr--phone .lr-top .lr-icon { width: 44px; height: 44px; }
+  .lr-peer { position: relative; display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; margin: 0 5px; padding: 0; border: 2px solid var(--surface, #fff); border-radius: 50%; background: #eef1ff;background:light-dark(#eef1ff,#1b2140); color: #2a3fc0;color:light-dark(#2a3fc0,#8fa2ff); font: inherit; font-size: .8rem; font-weight: 800; box-shadow: 0 0 0 1.5px #c7cad5;box-shadow:0 0 0 1.5px light-dark(#c7cad5,#3a3b42); cursor: pointer; transition: box-shadow .15s ease; }
+  .lr-peer::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
+  .lr-peer.is-live { box-shadow: 0 0 0 1.5px #3859ff; }
+  .lr-peer.is-speaking { box-shadow: 0 0 0 2px #3859ff, 0 0 0 6px rgba(56, 89, 255, .25); }
+  .lr-peer.is-open { background: #3859ff; color: #fff; }
+  .lr-phone-join { height: 36px; padding: 0 12px; font-size: .82rem; }
+  .lr--phone .lr-menu, .lr--phone .lr-menu--left { top: calc(var(--lr-pad) + var(--lr-top-h) + 6px); max-height: calc(100dvh - var(--lr-top-h) - 40px); overflow-y: auto; }
+  .lr--phone .lr-menu button, .lr--phone .lr-menu .lr-menu__link { min-height: 44px; }
+  .lr-menu__status { margin: 0 0 4px; padding: 8px 10px; border-radius: var(--radius-md); background: #f2f3f6;background:light-dark(#f2f3f6,#26262a); color: #6b6f7b;color:light-dark(#6b6f7b,#9b9ea8); font-size: .84rem; }
+  .lr-menu .lr-menu__link { display: flex; align-items: center; padding: 8px 10px; border-radius: var(--radius-md); color: inherit; font: inherit; font-weight: 700; text-decoration: none; }
+
+  /* the board area runs to the bottom; the page picker and the teacher's action float over its bottom edge */
+  .lr--phone .lr-body { margin-bottom: 0; }
+  .lr--phone .sb--room { --sb-bar-h: 0px; }
+  .lr--phone .sb--room .sb-stage { inset: 0 0 0 0; border-radius: 14px 14px 0 0; border-bottom: 0; }
+  .lr--phone .sb-room-pages.is-compact { position: fixed; top: auto; right: auto; left: 10px; bottom: var(--lr-bottom); z-index: 1310; height: 44px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+  .lr--phone .sb-room-pages.is-compact > .sb-tabbar__menu-btn { height: 44px; padding: 0 14px; border-radius: 12px; font-size: .86rem; box-shadow: 0 4px 14px rgba(16, 16, 20, .1); }
+  .lr--phone .sb-tabbar__sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1320; display: grid; gap: 8px; max-height: 70dvh; overflow-y: auto; padding: 12px 12px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--sbc-border); border-radius: 18px 18px 0 0; background: var(--sbc-bg); box-shadow: 0 -12px 32px rgba(16, 16, 20, .18); }
+  .lr--phone .sb-tabbar__sheet[hidden] { display: none; }
+  .lr--phone .sb-tabbar__sheet .sb-tabbar__menu { position: static; min-width: 0; max-width: none; max-height: none; padding: 0; border: 0; box-shadow: none; background: transparent; }
+  .lr--phone .sb-tabbar__sheet .sb-tabbar__menu button { min-height: 44px; font-size: .92rem; }
+  .lr--phone .sb-tabbar__sheet-title { padding: 2px 10px 6px; font-size: .95rem; font-weight: 800; color: var(--sbc-ink); }
+  .lr--phone .sb-tabbar__sheet .sb-tabbar__end { flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid var(--sbc-border); }
+  .lr--phone .sb-tabbar__sheet .sb-tabbar__end > * { min-height: 44px; }
+  .lr--phone .sb-tabbar__sheet .sb-sync { display: none; }
+  .lr--phone .sb-tabbar__sheet .sb-room-newpage { width: auto; gap: 6px; padding: 0 14px; font-size: .86rem; font-weight: 700; }
+  .lr--phone .sb-tabbar__sheet .sb-room-newpage::after { content: "Uus leht"; }
+  /* the worksheet's own „Salvesta / Esita” row shares the bottom line with the page picker */
+  .lr--phone .ws-inline-footer { gap: 6px; padding-left: 108px; padding-bottom: var(--lr-bottom); }
+  .lr--phone .ws-inline-footer button { min-height: 44px; padding-inline: 12px; white-space: nowrap; }
+  .lr--phone .sb-reading { padding-top: 10px; padding-bottom: 0; }
+  .lr--phone .sb-reading:not(:has(.ws-inline-footer)) { padding-bottom: calc(var(--lr-bottom) + 60px); }
+  .lr--phone .sb-dock { bottom: calc(var(--lr-bottom) + 52px); }
+  .lr--phone .lr-stack { top: 8px; bottom: calc(var(--lr-bottom) + 56px); }
+
+  .lr-phone-action { position: fixed; right: 10px; bottom: var(--lr-bottom); z-index: 1310; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #1c1c1e; color: #fff; font: inherit; font-size: .9rem; font-weight: 800; box-shadow: 0 4px 14px rgba(16, 16, 20, .16); cursor: pointer; }
+  .lr-phone-action.is-start { background: #3859ff; }
+  .lr-phone-action:disabled { opacity: .6; cursor: default; }
+
+  /* a shared screen covers the board's own sticky bars (the worksheet's „Otse tunnis” bar has z-index 20) */
+  .lr--phone .lr-stage > .lr-screen:not(.is-hidden) { z-index: 25; }
+  .lr--phone .lr-body:has(> .lr-stage > .lr-screen:not(.is-hidden)) > .lr-float { z-index: 26; }
+  /* the video windows: mounted for the sound, shown only from the avatar (or when the browser needs a tap to play) */
+  .lr--phone:not(.is-video-open) .lr-float { opacity: 0; pointer-events: none; }
+  .lr--phone:not(.is-video-open) .lr-float * { pointer-events: none !important; }
+}
+@media (max-width: 760px) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .lr-phone-action:not(.is-start) { background: #ececf0; color: #121214; }
+}
+:root[data-theme="dark"] .lr--phone .lr-phone-action:not(.is-start) { background: #ececf0; color: #121214; }
