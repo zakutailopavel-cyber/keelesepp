@@ -4,6 +4,13 @@
 - `pageSplit.js`: `sliceBlock` — tüübil pole jaotajat → plokk tervikuna (`start: 0`); loendi väli pole massiiv → tühi loend. Pärast uut mõõtmist on jaotus jälle õige. Andmeid ei kirjutata.
 - Kontroll: `vitest run src/features/worksheet-studio` 783/783 (pageSplit test +2 kontrolli).
 - Järgmine samm: pärast release'i vaadata, kas clientErrors-is see viga enam ei kordu.
+## 2026-12-03 — „Vead”: no presence noise from just-closed lesson rooms (agent/presence-noise)
+
+- Main checked: origin/main of 2026-12-03. Owner: „убирай шум дальше”.
+- Why: 40 of ~115 clientErrors were „Missing or insufficient permissions (set liveLessonInvitations/{id}/presence/{id})” (teachers/admins on /calendar, still today). The callers already swallow the refusal (a heartbeat or „offline” write racing the room's close), but `firestoreWithReporting.js` reports every refused write before the caller sees it.
+- Done: the wrapper skips refusals on `liveLessonInvitations|liveGroupRooms/{id}/presence/{id}`; `liveLessonPresence.heartbeat` reports a refusal itself only when the room is still `accepted` (read from the server) — a real rules fault stays visible. Group-room presence refusals are no longer reported at all (1 in the log).
+- Tests: wrapper +1, presence +2; `vitest run src/services/firebase/liveLessonPresence.test.js src/services/firebase/firestoreWithReporting.test.js src/features/live-classroom src/features/client-errors` 299/299.
+- Next step: after release, the next noise in „Vead” is the lazy-chunk „reading 'default'” after a deploy (≈6).
 ## 2026-12-03 — Live: a student's call drop is reported only when it stays lost (agent/live-drops)
 
 - Main checked: origin/main of 2026-12-03. Owner: „разбирай обрывы связи дальше”.

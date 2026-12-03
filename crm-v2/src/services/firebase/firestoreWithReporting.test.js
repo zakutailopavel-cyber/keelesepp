@@ -56,6 +56,14 @@ describe('firebase/firestore with permission-denied reporting', () => {
     expect(reporter.reportPermissionDenied).not.toHaveBeenCalled();
   });
 
+  it('a presence heartbeat refused by a closed room is not reported (2026-12-03)', async () => {
+    sdk.setDoc.mockRejectedValueOnce(denied());
+    await expect(firestore.setDoc({ path: 'liveLessonInvitations/i1/presence/u1' }, {})).rejects.toThrow();
+    sdk.setDoc.mockRejectedValueOnce(denied());
+    await expect(firestore.setDoc({ path: 'liveGroupRooms/r1/presence/u1' }, {})).rejects.toThrow();
+    expect(reporter.reportPermissionDenied).not.toHaveBeenCalled();
+  });
+
   it('a refused batch reports the paths it touched', async () => {
     const inner = { set: vi.fn(), update: vi.fn(), delete: vi.fn(), commit: vi.fn().mockRejectedValue(denied()) };
     const originalSet = inner.set;
