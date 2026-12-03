@@ -11553,3 +11553,9 @@ required corners — see below why module 18 cannot close it).
 - Checks: `cd crm-v2 && npx vitest run src/features/worksheet-generator/admin/course/a2/module01.test.js src/features/worksheet-generator/admin/course/course.test.js src/features/worksheet-generator/admin/course/finalShape.test.js` — 389 passed, 5 skipped. `git diff --check` clean.
 - Known: this is only the content-source pilot; existing published CRM sheets are unchanged until an owner-approved publication. A module-opener page and the remaining four lesson bundles still need a separate accepted content specification.
 - Next safe step: show the draft diff and learner-facing sample to the owner; after approval, build the A2 module-01 opener and revise the remaining lesson bundles on this branch.
+
+### 2026-12-04 — Worksheets: narrow cards no longer squeeze item columns (agent/sheet-magazine-fix)
+- Owner's photo („что-то тут криво”): Õige/vale and Lüngad with 2–3 item columns inside a half-width card squeezed sentences to one word per line and pushed the boxes out; a long compound word ran out of the card; the Moodne peach card had a brown heading.
+- `engine/sheet.css`: `.ws-card` is a named size container (`wscard`); under 120mm its items stay in one column and the Õ/V head is back; `overflow-wrap: anywhere` in cards; column grids use `minmax(0,1fr)`. `engine/sheetFlow.css`: the phone container is named `wsflow` so the card container does not catch its `@container` query. `engine/look.js`: all Moodne headings blue.
+- Checks: worksheet-studio + worksheet-generator vitest 2705 passed; lab checked at 1280×800 and 375×812.
+- Next safe step: check one real course sheet in Õppevara and print preview.

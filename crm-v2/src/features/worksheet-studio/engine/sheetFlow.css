@@ -8,7 +8,7 @@
   .ws-narrow.worksheet-player > header { display: none; }
   .ws-narrow.worksheet-player, .ws-narrow .worksheet-blocks, .ws-narrow .visual-worksheet-pages { grid-template-columns: minmax(0, 1fr); }
   .ws-narrow.ws-doc-player .st-canvas, .ws-narrow .ws-doc-player .st-canvas { margin: 0; padding: 6px; overflow: visible; max-height: none; background: transparent; border-radius: 0; min-height: 0; }
-  .ws-narrow .st-zoom { zoom: 1 !important; width: auto; margin: 0; container-type: inline-size; }
+  .ws-narrow .st-zoom { zoom: 1 !important; width: auto; margin: 0; container: wsflow / inline-size; }
   .ws-narrow .ws-root { display: block; max-width: 760px; margin: 0 auto; }
   .ws-narrow .ws-page, .ws-narrow .ws-root.theme-klassika .ws-page, .ws-narrow .ws-root.density-compact .ws-page { width: auto; height: auto; min-height: 0; overflow: visible; padding: 12px 10px; font-size: 16px; line-height: 1.45; box-shadow: 0 1px 6px rgba(16, 35, 57, .08); border: 0; outline: 0; border-radius: 10px; gap: 12px; }
   .ws-narrow .ws-page::before, .ws-narrow .ws-page::after { display: none; }
@@ -257,7 +257,7 @@
   .ws-narrow .ws-root .ws-ffig.shape-circle { max-width: 260px; }
 
   /* ---- room on a tablet ---- */
-  @container (min-width: 560px) {
+  @container wsflow (min-width: 560px) {
     /* a tablet's column has room for the wrap again (at least a third of the column for the picture) */
     .ws-narrow .ws-root .ws-ffig.is-left { float: left; width: max(33%, var(--ffig-w, 33%)) !important; margin: 2px 14px 8px 0; }
     .ws-narrow .ws-root .ws-ffig.is-right { float: right; width: max(33%, var(--ffig-w, 33%)) !important; margin: 2px 0 8px 14px; }
