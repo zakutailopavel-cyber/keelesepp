@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FILL_MAX, blankParts } from './blankFill.js';
 
 // The teacher's text with an input in every gap. Typing is saved shortly after the learner stops (and on leaving the
@@ -44,4 +44,20 @@ export default function BlankFillText({ element, onSave, readOnly = false }) {
   return blankParts(element.text).map((part, index) => (part.text != null
     ? <span key={index}>{part.text}</span>
     : <Gap key={index} gap={part.gap} value={fills[part.gap] ?? fills[String(part.gap)]} onSave={onSave} readOnly={readOnly} width={Math.min(14, Math.max(6, part.raw.length))} />));
+}
+
+// A text with answer boxes: its real height (layout px = board units inside the foreignObject) goes to the board.
+export function GapTextBox({ id, onHeight, style, children }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) return undefined;
+    const report = () => onHeight(id, Math.ceil(node.offsetHeight));
+    report();
+    if (!globalThis.ResizeObserver) return undefined;
+    const observer = new globalThis.ResizeObserver(report);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [id, onHeight]);
+  return <div ref={ref} data-element-id={id} className="sb-text has-gaps" style={style}>{children}</div>;
 }

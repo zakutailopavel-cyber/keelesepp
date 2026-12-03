@@ -1,3 +1,10 @@
+## 2026-12-03 — Tahvel: lünkadega teksti raam = tegelik kõrgus (agent/board-gap-height)
+
+- main a9031ba. Viga (omanik, kuvatõmmis): lünkadega teksti valikuraam ja lehe kõrgus olid hinnangulised (×1.35), pikk tekst jooksis raamist ja lehelt välja.
+- `BlankFillText.jsx`: uus `GapTextBox` mõõdab `offsetHeight` (ResizeObserver) ja teatab selle tahvlile; `StudentBoard.jsx`: `gapHeights` — lünkadega teksti `h` = mõõdetud kõrgus (raam, suurendamise nurk, `pageBounds`, foreignObject); `board.css`: `.has-gaps { height: auto }`. Andmeid ei kirjutata.
+- Kontroll: `vitest run src/features/board/blankFill.test.jsx` 6/6 (uus test). `board.test.jsx` 4 kukkumist ka puhtal main-il lokaalselt (React null useRef, keskkond) — CI otsustab.
+- Järgmine samm: pärast release'i vaadata sama lehte tahvlil.
+
 ## 2026-12-03 — Паспарту: сообщения CRM «Suhtlus» в Telegram (agent/paspartu-sync)
 
 - Новое сообщение ученика/родителя в CRM → админам и учителю этого ученика (только свои ученики) в личку бота. Кнопки «✍️ Ответить» (текст → предпросмотр → «✅ Отправить», пишется в `messages` от имени нажавшего, + activityLog `message.sent`, via telegram) и «👁 Прочитано». Facebook/Instagram — только уведомление, ответ в CRM. Учительская группа: утром одна строка со счётчиками непрочитанных по учителям, без текстов.
