@@ -1,3 +1,11 @@
+## 2026-12-03 — Visuaal: „Polish 2” ühises kihis (agent/ui-polish)
+
+- main kontrollitud: 7ff1aac (2026-12-03). Omanik (öösel): „займись визуалом … решай сам”; makett-reegel selle passi jaoks kaotatud.
+- Tehtud: üks plokk `crm-v2/src/styles/index.css` lõpus (ainult ühised klassid, lehtede paigutus sama): fookusrõngas üks (2px, tumedas heledam), nuppude disabled/busy ühtne, textarea = input, placeholder AA, disabled/vigane väli, raadio/linnuke brändivärvis, `.badge--warning` (18 kasutust ilma värvita), telefonis 16px servad, `profile-grid`/`content-grid` ei laienda lehte, iOS ei suurenda välja fookusel (16px), suletud külgmenüü vari ei paista vasakus servas, lühikese lehe taust kuni ekraani lõpuni. Uued tokenid: `--text-*`, `--space-7/8`, `--radius-2xl`, `--control-h` (docs/DESIGN_TOKENS.md „Polish 2”). Aktsent jääb olemasolevaks teal `--green`.
+- Pildid enne/pärast: `docs/review/ui-polish/*-{1280-light,390-light,390-dark}-{before,after}.png` (laborid, VÕLTSANDMED; töötajate nimed maskitud).
+- Kontrollid: vitest + eslint — vt PR.
+- Leitud, aga mitte selles PR-is (feature-CSS): `lesson-tokens-card__packages` tabel on 390px laiusel kaardist laiem (~80px).
+- Järgmine ohutu samm: pärast releasi vaadata telefonis õpilase kaart ja kalender (fookus, badge'id, servad).
 ## 2026-12-03 — Harjuta: visuaalne viimistlus (agent/harjuta-visual)
 
 - main kontrollitud: 7ff1aac (2026-12-03). Omanik: „займись визуалом harjuta … решай сам” — makett-reegel selle visuaalse kihi jaoks erandina vahele jäetud; käitumine, andmed, tekstid muutumatud.
