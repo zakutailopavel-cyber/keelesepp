@@ -39,6 +39,7 @@ import { invoiceShownEmail } from './invoicePayer.js';
 import TokenInvoiceDialog from './TokenInvoiceDialog.jsx';
 import { tokenInvoiceCreatedMessage } from './tokenInvoiceRows.js';
 import MonthlyInvoicePanel from './MonthlyInvoicePanel.jsx';
+import PackageInvoicePanel from './PackageInvoicePanel.jsx';
 import PricePrivacyBanner from './PricePrivacyBanner.jsx';
 import { currentMonth, defaultBillingMonth } from './monthlyBilling.js';
 import FinanceOverview from './FinanceOverview.jsx';
@@ -407,6 +408,8 @@ export default function FinanceMonthPage({
 
       <section ref={viewRef} id="finance-view-panel" className="finance-month-view" role="tabpanel" aria-labelledby={`finance-tab-${activeView}`}>
       {activeView === 'prepare' && canManage ? <MonthlyInvoicePanel students={state.data.students} plans={state.data.plans} lessons={state.data.lessons} invoices={billingInvoices} user={user} month={month} onMonthChange={setMonth} planRepository={planRepository} studentRepository={studentRepository} lessonRepository={lessonRepository} deliveryApi={deliveryRepository} onChanged={state.reload} {...monthlyInvoiceProps} /> : null}
+      {/* „Tunnipaketi arved” (owner 2026-12-03): the month's package invoices with one button */}
+      {activeView === 'prepare' && canManage ? <PackageInvoicePanel students={state.data.students} plans={state.data.plans} lessons={state.data.lessons} invoices={billingInvoices} month={month} onMonthChange={setMonth} tokensRepository={tokensRepository} onChanged={state.reload} /> : null}
 
       {activeView === 'check' && canManage ? <PaymentCheckPanel invoices={invoices} transactions={state.data.bankTransactions || []} students={state.data.students} financeRepository={financeRepository} {...(paymentRepository ? { paymentRepository } : {})} onAllocate={(transaction) => financeRepository.allocateBankTransaction(transaction)} onReload={state.reload} onOpenCredits={() => selectView('credits', true)} onNotice={announce} tab={checkTab} onTabChange={setCheckTab} /> : null}
 
