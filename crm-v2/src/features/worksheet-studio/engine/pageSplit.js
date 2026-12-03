@@ -14,7 +14,7 @@ const paragraphs = (value) => String(value || '').split(/\n{2,}/).filter((p) => 
 const listSpec = (field, items, lines = false) => ({
   items,
   count: (d) => (lines ? lineList(d[field]).length : (Array.isArray(d[field]) ? d[field].length : 0)),
-  slice: (d, from, to) => ({ data: { ...d, [field]: lines ? lineList(d[field]).slice(from, to).join('\n') : d[field].slice(from, to) }, start: from }),
+  slice: (d, from, to) => ({ data: { ...d, [field]: lines ? lineList(d[field]).slice(from, to).join('\n') : (Array.isArray(d[field]) ? d[field] : []).slice(from, to) }, start: from }),
 });
 
 export const SPLITTABLE = Object.freeze({
@@ -158,8 +158,13 @@ export const canShrink = (row, mode = 'print') => mode !== 'edit' && Array.isArr
 export const stackedBlock = (block) => ({ ...block, span: 12, width: 'full' });
 
 // the block with only items [from, to), and the answer-key offset of that part
+// The pages may still be those measured for the sheet before an edit or before another sheet was opened (they are
+// measured again right after): a part may then point at a block that cannot be split. It is drawn whole for that
+// moment instead of breaking the sheet (clientErrors 2026-11-21 and 2026-12-02: „reading 'slice'” in Õppevara).
 export function sliceBlock(block, from, to) {
-  const { data, start } = SPLITTABLE[block.type].slice(block.data || {}, from, to);
+  const spec = SPLITTABLE[block?.type];
+  if (!spec) return { block, start: 0 };
+  const { data, start } = spec.slice(block.data || {}, from, to);
   return { block: { ...block, data }, start };
 }
 

@@ -39,6 +39,10 @@ describe('page split', () => {
     expect(sliceBlock(gaps, 2, 4)).toEqual({ block: { ...gaps, data: { sentences: 'c [3]\nd [4]', bank: 'x' } }, start: 2 });
     const choice = { id: 'c', type: 'choice', data: { questions: [1, 2, 3, 4, 5].map((q) => ({ q })) } };
     expect(sliceBlock(choice, 3, 5).block.data.questions).toEqual([{ q: 4 }, { q: 5 }]);
+    // a part left over from the pages of the sheet before an edit: drawn whole, not a crash
+    const image = { id: 'p', type: 'image', data: { src: 'x' } };
+    expect(sliceBlock(image, 2, 4)).toEqual({ block: image, start: 0 });
+    expect(sliceBlock({ id: 'c', type: 'choice', data: {} }, 0, 2).block.data.questions).toEqual([]);
     expect([shiftKey('0', 3), shiftKey('1.2', 3), shiftKey('text', 3), shiftKey('2', 0)]).toEqual(['3', '4.2', 'text', '2']);
     expect(canSplit(choice)).toBe(true);
     expect(canSplit({ ...choice, opts: { cols: 2 } })).toBe(false);

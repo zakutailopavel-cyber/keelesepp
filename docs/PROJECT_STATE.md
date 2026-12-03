@@ -1,3 +1,9 @@
+## 2026-12-03 — Õppevara: leht ei kuku vana lehejaotuse tõttu (agent/sheet-stale-split)
+
+- main 9809bbe. clientErrors (2026-11-21, 2026-12-02, admin, /library): „Cannot read properties of undefined (reading 'slice')” — lähtekaart viis `pageSplit.js` `sliceBlock`-i. Pärast lehe muutmist või teise materjali avamist joonistati hetkeks uus leht eelmise lehe lehejaotusega: jaotatud ülesande osa sattus teist tüüpi plokile.
+- `pageSplit.js`: `sliceBlock` — tüübil pole jaotajat → plokk tervikuna (`start: 0`); loendi väli pole massiiv → tühi loend. Pärast uut mõõtmist on jaotus jälle õige. Andmeid ei kirjutata.
+- Kontroll: `vitest run src/features/worksheet-studio` 783/783 (pageSplit test +2 kontrolli).
+- Järgmine samm: pärast release'i vaadata, kas clientErrors-is see viga enam ei kordu.
 ## 2026-12-03 — „Vead”: no presence noise from just-closed lesson rooms (agent/presence-noise)
 
 - Main checked: origin/main of 2026-12-03. Owner: „убирай шум дальше”.
