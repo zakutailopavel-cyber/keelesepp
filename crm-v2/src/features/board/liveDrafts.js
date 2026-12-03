@@ -5,7 +5,9 @@
 // Messages come from the other browser, so every one is checked and cut to size before it is shown.
 
 export const DRAFT_STALE_MS = 6000;
-export const CURSOR_STALE_MS = 8000;
+// as on a Miro board the other side's cursor stays where it rests while their mouse is on the board (owner 2026-12-03);
+// it goes when they leave the board (`cur` off) or after a long silence (a lost channel, a closed tab)
+export const CURSOR_STALE_MS = 5 * 60_000;
 const MAX_POINTS = 800;
 const MAX_TEXT = 4000;
 const MAX_IDS = 200;
