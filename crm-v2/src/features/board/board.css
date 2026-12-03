@@ -288,7 +288,7 @@ html.sb-drawing :is(input, textarea, select, [contenteditable="true"], [contente
 .sb-underlay .sa-colors .sa-bookmark { display: inline-flex; align-items: center; justify-content: center; gap: 4px; color: #92400e; }
 
 /* answer boxes in the teacher's text (owner 2026-11-25): a box where the teacher wrote „____” / „....” */
-.sb-text.has-gaps { line-height: 1.75; overflow: visible; }
+.sb-text.has-gaps { height: auto; line-height: 1.75; overflow: visible; }
 .sb-gap { display: inline-block; box-sizing: border-box; min-width: 6ch; height: 1.5em; margin: 0 .2em; padding: 0 .35em; border: 1.5px solid #98a2b3; border-radius: 7px; background: #fff; color: #0b5c4d; font: inherit; font-weight: 500; line-height: normal; vertical-align: baseline; outline: none; transition: border-color .15s ease, box-shadow .15s ease; }
 .sb-gap.is-filled { border-color: #0b7a63; background: #f0f9f6; }
 .sb-gap:focus { border-color: #0b7a63; box-shadow: 0 0 0 3px rgba(11, 122, 99, .18); }
