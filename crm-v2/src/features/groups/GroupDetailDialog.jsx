@@ -8,12 +8,14 @@ import { timesFromLeads, withLeadTimes } from '../calendar/leadTimes.js';
 import { ageOf, AUDIENCES } from './groupFill.js';
 import { groupGaps, interestLabel } from './groupCheck.js';
 import { INTEREST } from './groupContacts.js';
+import GroupPricePanel from './GroupPricePanel.jsx';
 
 const DAYS = { Mon: 'E', Tue: 'T', Wed: 'K', Thu: 'N', Fri: 'R', Sat: 'L', Sun: 'P' };
 
 /** One group for the admin: every member with contacts and the offer status, and what the group still misses. */
-export default function GroupDetailDialog({ group, members = [], saving = '', canEdit = false, onRemove, onFill, onEdit, onInterest, onClose, repositories = {} }) {
-  const { times = studentAvailabilityService, leads = websiteLeadsService } = repositories;
+export default function GroupDetailDialog({ group, members = [], saving = '', canEdit = false, onRemove, onFill, onEdit, onInterest, onClose, repositories = {}, user = null }) {
+  const { times = studentAvailabilityService, leads = websiteLeadsService, plans, tokens } = repositories;
+  const canPrice = canEdit && Boolean(user?.roles?.includes('admin'));
   const timesState = useAsyncData(async () => {
     const [own, enquiries] = await Promise.all([times.list(null).catch(() => []), leads.list().catch(() => [])]);
     return withLeadTimes(new Map(own.map((entry) => [entry.studentId || entry.id, entry])), timesFromLeads(enquiries, members));
@@ -51,6 +53,8 @@ export default function GroupDetailDialog({ group, members = [], saving = '', ca
           </div>;
         })}</div>
       </section>
+      {/* „Hind ja tunnid” (owner 2026-12-03): admin only — prices live in the children's plans, never on the group */}
+      {canPrice ? <GroupPricePanel group={group} members={members.filter((student) => student.active !== false)} user={user} {...(plans ? { planRepository: plans } : {})} {...(tokens ? { tokensRepository: tokens } : {})} /> : null}
     </Modal>
   );
 }
