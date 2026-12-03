@@ -1,3 +1,11 @@
+## 2026-12-03 — Live-tund: jagatud ekraan kogu väljale + „Juhi vaadet” vihje (agent/screen-fill)
+
+- main 3ebae08. Omaniku foto (õpilase 1366×768 sülearvuti): õpetaja lai ekraan oli kitsas riba keskel, teksti ei saanud lugeda; ekraani riba (täisekraan) oli tahvli vahekaartide all peidus.
+- `screenFit.js` (uus): suurendus 1×–4× (1 = kogu ekraan nähtav); algus = laiuseni täidetud, kui pilt kasvab ≥ 1,15×. `ScreenStage.jsx`: − / % / + / „Kogu ekraan”, Ctrl + ratas, lohistamine, topeltklõps; video mõõdetud suuruses kerimisalas. `liveRoom.css`: `.lr-screen` z 8 (üle vahekaartide, z 7), video aknad ja `.lr-stack` selle peal (`:has`).
+- `LiveRoom.jsx`: õpetaja jagab ekraani ja ei juhi vaadet → kaart „Jagad ekraani … vali „Juhi vaadet”” (nupp lülitab juhtimise sisse ja lõpetab jagamise; „Jätka jagamist” peidab). Uus prop `labCall` (ainult sheet-lab: `&screen=1`, `&sharing=1`).
+- Kontroll: `vitest run src/features/live-classroom` 264/264 (screenFit +2, ekraanitest +1); sheet-lab 1093×520: pilt 1070 px lai (121 %), +/Kogu ekraan töötavad, riba nähtav, video aknad peal; õpetaja vihje → „Juhi vaadet” sees, vihje kaob. Andmeid ei kirjutata.
+- Järgmine samm: pärast release'i proovida päris tunnis õpilase väikese ekraaniga.
+
 ## 2026-12-03 — Live-tahvel: kursorid nagu Miros (agent/live-cursors)
 
 - main 3ebae08. Omanik: õpilane ja õpetaja peavad nägema teineteise hiirt, „nagu Miro tahvel”, mitte suuremaks.

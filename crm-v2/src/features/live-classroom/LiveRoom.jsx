@@ -182,6 +182,8 @@ export default function LiveRoom({
   invitation, role, user, student = null, callProps, boardService, messagesRepository, library, worksheetProps = {},
   recordingService, wordsService, homeworkService, summaryService, petRepository, streams, onLeave, onEndLesson, ending = false, observerProps,
   planService, countdownService, momentsService, pollService, boardCopies, stageNotice = null,
+  // sheet-lab only (liveRoomLab.jsx &screen=1 / &sharing=1): parts of the call state shown without a real call
+  labCall = null,
 }) {
   const teacher = role === 'teacher';
   // no page reload during the lesson (staleBuild.js): it would drop the call
@@ -190,7 +192,8 @@ export default function LiveRoom({
     const timer = globalThis.setTimeout(() => prefetchRoomPanels(teacher), 1500);
     return () => globalThis.clearTimeout(timer);
   }, [teacher]);
-  const call = useLiveCall({ autoAnswer: role === 'student', ...callProps, invitation, role, user });
+  const liveCall = useLiveCall({ autoAnswer: role === 'student', ...callProps, invitation, role, user });
+  const call = labCall ? { ...liveCall, ...labCall } : liveCall;
   // an administrator watching the lesson receives this side's camera and microphone; both sides see it
   const watching = useObserverPeers({ ...observerProps, invitationId: invitation.id, user, localStream: call.localStream, enabled: invitation.status === 'accepted' });
   // a guest by lesson link (functions/live-guest.js) has this room only: no chat history, words, pet or uploads of the card
@@ -353,6 +356,7 @@ export default function LiveRoom({
   // the live board (both sides): drawings, typing, dragging and cursors go to the board; the teacher may lead the view
   const boardListeners = useRef(new Set());
   const [presenting, setPresenting] = useState(false);
+  const [shareHintOff, setShareHintOff] = useState(false);
   const [teacherLeads, setTeacherLeads] = useState(false);
   const [followView, setFollowView] = useState(true);
   const leadsRef = useRef(false);
@@ -568,6 +572,16 @@ export default function LiveRoom({
           <div className="lr-stack" style={insetRight ? { right: insetRight } : undefined}>
             <CountdownBadge timer={timer} />
             {stageNotice}
+            {/* the teacher shares the screen: a sheet on the board is better shown by leading the view — the student sees
+                it sharp at the size of his own screen and both see each other's cursor (owner 2026-12-03) */}
+            {teacher && call.screenSharing && !presenting && !shareHintOff ? <div className="lr-share-hint" role="status">
+              <strong>Jagad ekraani</strong>
+              <p>Kui näitad tahvlil olevat lehte, vali „Juhi vaadet”: õpilane näeb sama kohta oma ekraani suuruses ja teravalt ning te näete teineteise hiirt.</p>
+              <div className="lr-share-hint__actions">
+                {roomChannelOpen ? <button type="button" className="button button--primary button--sm" onClick={() => { setPresenting(true); Promise.resolve(call.stopScreenShare?.()).catch(() => {}); }}>Juhi vaadet</button> : null}
+                <button type="button" className="button button--ghost button--sm" onClick={() => setShareHintOff(true)}>Jätka jagamist</button>
+              </div>
+            </div> : null}
             {/* fallback={null}: hints are an optional overlay on the video stage — a spinner would cover the call */}
             {teacher && !guest ? <RoomPartBoundary label="Vihjeid"><Suspense fallback={null}><LessonHints invitation={invitation} lessons={recent.lessons} loading={recent.loading} hidden={call.screenSharing} onWarmup={() => { setMenu(''); setPanel('warmup'); }} /></Suspense></RoomPartBoundary> : null}
           </div>

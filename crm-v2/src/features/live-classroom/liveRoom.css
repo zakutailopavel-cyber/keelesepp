@@ -283,9 +283,24 @@ html:has(> body .lr), body:has(.lr) { overflow: hidden; }
 .lg-strip.is-row { flex-direction: row; }
 .lg-strip .lr-tile { position: relative; inset: auto; flex: 1 1 0; width: auto; height: auto; min-height: 0; min-width: 0; border-radius: 14px; }
 /* the other side's shared screen in the main area (fitted, aspect kept) and the „Ekraan / Tahvel” switch */
-.lr-screen { position: absolute; inset: 0; z-index: 4; overflow: hidden; border-radius: 22px; background: #0f1222; }
+/* over the board's page tab bar (z 7): the shared screen takes the whole field and its bar (zoom, full screen) is not
+   hidden under the tabs (owner's photo 2026-12-03); the countdown column stays over it */
+.lr-screen { position: absolute; inset: 0; z-index: 8; overflow: hidden; border-radius: 22px; background: #0f1222; }
 .lr-screen.is-hidden { visibility: hidden; pointer-events: none; }
 .lr-screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+/* the picture at its zoom (ScreenStage, screenFit.js): centred while smaller than the stage, scrolled when bigger */
+.lr-screen__scroll { position: absolute; inset: 0; overflow: hidden; cursor: zoom-in; }
+.lr-screen__scroll.is-sized { display: flex; overflow: auto; scrollbar-width: thin; }
+.lr-screen__scroll.is-sized video { position: static; flex: none; margin: auto; object-fit: fill; }
+.lr-screen__scroll.is-zoomed { cursor: grab; }
+.lr-screen__scroll.is-zoomed:active { cursor: grabbing; }
+.lr-screen__zoom { display: inline-flex; align-items: center; gap: 2px; padding-left: 6px; border-left: 1px solid rgba(255, 255, 255, .22); }
+.lr-screen__zoom button { display: inline-flex; align-items: center; gap: 5px; height: 28px; min-width: 28px; justify-content: center; padding: 0 6px; border: 0; border-radius: var(--radius-pill); background: transparent; color: #fff; font: inherit; font-size: .76rem; font-weight: 700; cursor: pointer; }
+.lr-screen__zoom button:hover:not(:disabled) { background: rgba(255, 255, 255, .18); }
+.lr-screen__zoom button:disabled { opacity: .4; cursor: default; }
+.lr-screen__zoom button[aria-pressed="true"] { background: rgba(255, 255, 255, .22); }
+.lr-screen__zoom output { min-width: 40px; text-align: center; font-variant-numeric: tabular-nums; font-size: .76rem; }
+@media (max-width: 760px) { .lr-screen__whole span { display: none; } }
 .lr-screen:fullscreen { border-radius: 0; }
 .lr-screen__bar { position: absolute; top: 10px; left: 10px; display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; border-radius: var(--radius-pill); background: rgba(20, 24, 50, .6); color: #fff; font-size: .8rem; font-weight: 700; backdrop-filter: blur(6px); }
 .lr-screen__full { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; cursor: pointer; }
@@ -394,3 +409,11 @@ button.lr-plan-pill:hover, .lr-plan-pill.is-active { background: #eceefe;backgro
 .lw-wait-steps li.is-now { color: #8a5a00; color: light-dark(#8a5a00, #f3c46b); border-color: currentColor; font-weight: 600; }
 .lw-wait-link { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: var(--radius-md, 8px); background: #f2f4f7; background: light-dark(#f2f4f7, #1d232a); font-size: .9rem; }
 .lw-wait-link input { flex: 1 1 240px; min-width: 200px; border: 1px solid var(--border, #d0d5dd); border-radius: var(--radius-sm, 6px); padding: 6px 8px; font: inherit; font-size: .85rem; background: var(--surface); color: inherit; }
+
+/* the teacher shares the screen: „Juhi vaadet” is the sharper way to show a sheet on the board (LiveRoom) */
+.lr-stack > .lr-share-hint { width: min(380px, 100%); padding: 12px 14px; border: 1px solid #d6dafc;border:1px solid light-dark(#d6dafc,#383a5d); border-radius: var(--radius-xl); background: var(--surface); box-shadow: 0 12px 30px rgba(36, 41, 74, .14); }
+.lr-share-hint strong { display: block; font-size: .9rem; }
+.lr-share-hint p { margin: 4px 0 10px; color: #4b5070;color:light-dark(#4b5070,#bcc0d0); font-size: .82rem; line-height: 1.45; }
+.lr-share-hint__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.lr-stage:has(> .lr-screen:not(.is-hidden)) > .lr-stack { z-index: 9; }
+.lr-body:has(> .lr-stage > .lr-screen:not(.is-hidden)) > .lr-float { z-index: 9; }
