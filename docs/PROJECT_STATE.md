@@ -1,3 +1,16 @@
+## 2026-12-03 — Õppevara: teine 9. klassi suulise eksami tund (production data, owner's request)
+
+- Data only, no code. Owner: „сделай еще один урок устной части для 9 класса только с заданиями как на экзамене”.
+- Created (create-only): `curriculumLessons/suuline-eksam-9kl-paaris-2` („Suuline eksam 9. klass (paaris) 2”, B1, 6 blocks: tutvustus, arvamuskaart, 2 × kuulutuse kõne, arutelu, poolt ja vastu — the [O9] tasks of A2B1_COURSE_BLUEPRINT §8, no notice/self-check blocks) + `worksheetVersions/suuline-eksam-9kl-paaris-2_studio_v1`. Same fields as the first one (2026-11-28); `topic: "__exam__rääkimine"` → „Eksamiks harjutamine”.
+- Next step: a teacher assigns it from Õppevara.
+
+## 2026-12-03 — Tahvel: lünkadega teksti raam = tegelik kõrgus (agent/board-gap-height)
+
+- main a9031ba. Viga (omanik, kuvatõmmis): lünkadega teksti valikuraam ja lehe kõrgus olid hinnangulised (×1.35), pikk tekst jooksis raamist ja lehelt välja.
+- `BlankFillText.jsx`: uus `GapTextBox` mõõdab `offsetHeight` (ResizeObserver) ja teatab selle tahvlile; `StudentBoard.jsx`: `gapHeights` — lünkadega teksti `h` = mõõdetud kõrgus (raam, suurendamise nurk, `pageBounds`, foreignObject); `board.css`: `.has-gaps { height: auto }`. Andmeid ei kirjutata.
+- Kontroll: `vitest run src/features/board/blankFill.test.jsx` 6/6 (uus test). `board.test.jsx` 4 kukkumist ka puhtal main-il lokaalselt (React null useRef, keskkond) — CI otsustab.
+- Järgmine samm: pärast release'i vaadata sama lehte tahvlil.
+
 ## 2026-12-03 — Паспарту: сообщения CRM «Suhtlus» в Telegram (agent/paspartu-sync)
 
 - Новое сообщение ученика/родителя в CRM → админам и учителю этого ученика (только свои ученики) в личку бота. Кнопки «✍️ Ответить» (текст → предпросмотр → «✅ Отправить», пишется в `messages` от имени нажавшего, + activityLog `message.sent`, via telegram) и «👁 Прочитано». Facebook/Instagram — только уведомление, ответ в CRM. Учительская группа: утром одна строка со счётчиками непрочитанных по учителям, без текстов.
