@@ -45,7 +45,7 @@ export function removeMarkServerError(error) {
   return error;
 }
 
-async function removeMarkOnServer(record) {
+export async function removeMarkOnServer(record) {
   try { return await financeApi.deleteLessonJournal(record.id); } catch (error) { throw removeMarkServerError(error); }
 }
 
