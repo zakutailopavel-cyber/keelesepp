@@ -1,3 +1,10 @@
+## 2026-12-03 — Grupi aken: „Hind ja tunnid” (agent/group-pricing)
+
+- main kontrollitud: 5024dec (2026-12-03). Omanik kinnitas maketid („Макеты - да”); see PR = makett 2.
+- Tehtud: grupi akna (Grupid → grupp) lõpus admini plokk „Hind ja tunnid” (`crm-v2/src/features/groups/GroupPricePanel.jsx`, loogika `groupPricing.js`). Hind lapsevanemale + tunni pikkus ühe korra; nimekiri lastest: „grupi hind” (kõige sagedasem), „oma hind” (soodustus), „hind puudub”; arveldus ja grupipaketi jääk. Linnukesega lastele salvestatakse `studentRevenuePlans.groupPrices[aine]` olemasoleva `revenuePlansService.save` kaudu; kõik muud plaani väljad saadetakse tagasi muutmata (test kontrollib). „Oma hinnaga” laps vaikimisi ei muutu. Lapsel ilma plaanita luuakse plaan grupi hinnaga, „Uued lapsed tunnipaketil” korral arveldus Tunnipakett.
+- Grupile hinda EI kirjutata (õpetajad loevad gruppe). Õpetaja tasu (makett 2 rida) selles PR-is ei ole.
+- Kontrollid: vitest src/features/groups 8 faili / 35 testi läbi (uued groupPricing 4, GroupPricePanel 2); eslint groups 0 viga. Visuaalselt kontrollitud võltsandmetega laboris (ei ole commit'is).
+- Järgmine ohutu samm: pärast releasi admin avab pühapäevase grupi, kontrollib hinnad ja salvestab puuduvatele lastele.
 ## 2026-12-03 — Õpilased → vahekaart „Tunnipaketid” (agent/students-packages)
 
 - Omanik kinnitas maketid; see PR = makett 1. Õpilaste lehel (admin) vahekaardid „Õpilased / Tunnipaketid” (`?view=packages`). `PackagesOverview.jsx` + `packagesOverview.js`: iga tunnipaketiga kaart, rida aine/vormi kohta — maksja, õpetaja, ostetud / alles / kasutatud, võlgu, tasumata paketiarve; olek Otsas / Hakkab lõppema (≤2) / Arve tasumata / Korras; filtrid ja otsing; „Arve” viib Finantsid → Arvete koostamine. Ainult lugemine.
