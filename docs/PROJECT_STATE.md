@@ -1,3 +1,9 @@
+## 2026-12-03 — Õppevara: teine 9. klassi suulise eksami tund (production data, owner's request)
+
+- Data only, no code. Owner: „сделай еще один урок устной части для 9 класса только с заданиями как на экзамене”.
+- Created (create-only): `curriculumLessons/suuline-eksam-9kl-paaris-2` („Suuline eksam 9. klass (paaris) 2”, B1, 6 blocks: tutvustus, arvamuskaart, 2 × kuulutuse kõne, arutelu, poolt ja vastu — the [O9] tasks of A2B1_COURSE_BLUEPRINT §8, no notice/self-check blocks) + `worksheetVersions/suuline-eksam-9kl-paaris-2_studio_v1`. Same fields as the first one (2026-11-28); `topic: "__exam__rääkimine"` → „Eksamiks harjutamine”.
+- Next step: a teacher assigns it from Õppevara.
+
 ## 2026-12-03 — Tahvel: lünkadega teksti raam = tegelik kõrgus (agent/board-gap-height)
 
 - main a9031ba. Viga (omanik, kuvatõmmis): lünkadega teksti valikuraam ja lehe kõrgus olid hinnangulised (×1.35), pikk tekst jooksis raamist ja lehelt välja.
