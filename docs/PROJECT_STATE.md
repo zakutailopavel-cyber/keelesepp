@@ -1,3 +1,15 @@
+## 2026-12-03 — Live-tund telefonis: üks ülariba, lehed alt (agent/live-room-phone)
+
+- main 994bb75. Makett `docs/review/maket-zhivoj-urok-telefon.html`. Omanik: „займись живым уроком на телефоне”.
+- Ainult telefon (≤760 px ja `matchMedia` olemas → `LiveRoom` klass `lr--phone`); arvuti vaade muutmata (kõik uus on `phone`-tingimusega või `@media (max-width:760px)` sees).
+- Ülariba üks rida: tagasi, lehe pealkiri, taimer, teise poole ring (`.lr-peer`: sinine ring kui kõne käib, helendab kui räägib — `useSpeaking`, AnalyserNode 200 ms; vajutus avab/peidab video), ⋯. Kõik muud nupud (vestlus, plaan, lipp, mikrofon/kaamera/ekraan, Juhi vaadet, Tunni info, Kontrolli seadet, Lõpeta kõne) on ⋯ menüüs; õpilase „Ootan, kuni õpetaja alustab…” on menüü olekurida.
+- Video ei kata lehte: videoaknad jäävad mounditud (heli mängib), aga on nähtamatud, kuni ring avab need (või brauser vajab „Mängi”).
+- Lehtede vahekaardid peidetud; all vasakul „Leht n/m ▾” (`BoardPageTabs` uus `compact`, `StudentBoard` `compactTabs`) avab alt lehe nimekirja koos „Tahvlivaade” ja „Uus leht” (õpetaja). Õpilasel all ka Salvesta/Esita (töölehe jalus), õpetajal tööriistad + must „Lõpeta” (enne kõnet sinine „Alusta”).
+- Safe-area, 44 px puutealad, hele + tume.
+- Test: `LiveRoom.phone.test.jsx` (2). Kontroll: eslint src 0 viga; vitest 690 faili / 6018 testi läbis; käsitsi sheet-lab 375×812, 390×844 hele/tume (õpilane, õpetaja, ekraanijagamine), 1366×768 muutmata.
+- Piirang: lehe ümbernimetamine/kustutamine („…” lehe menüü) telefonis kompaktsest nimekirjast ei ole kättesaadav; ekraanijagamise ajal peidab Ekraan/Tahvel lüliti pealkirja; lab-andmetes päris nimi (vana, audit).
+- Järgmine samm: proovida päris telefonis tunni ajal (iOS Safari), eriti video avamine ringist ja „Leht ▾”.
+
 ## 2026-12-03 — Live-tund ja tume teema ühe paleti järgi (agent/brand-live-dark)
 
 - main 679337c. Paleti samm 2 (samm 1 = PR 1514). Omanik: „Делай живой урок и тёмную тему”.

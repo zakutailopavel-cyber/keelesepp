@@ -129,6 +129,34 @@ function ChatPanel({ invitation, user, repository, messages, error }) {
   </div>;
 }
 
+// the other person speaks (phone: their round avatar in the top bar glows): the remote stream's level over a threshold
+function useSpeaking(stream, on) {
+  const [speaking, setSpeaking] = useState(false);
+  useEffect(() => {
+    const AudioCtx = globalThis.AudioContext || globalThis.webkitAudioContext;
+    const track = on ? stream?.getAudioTracks?.()[0] : null;
+    if (!AudioCtx || !track) return undefined;
+    let timer = 0;
+    let context;
+    try {
+      context = new AudioCtx();
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 512;
+      context.createMediaStreamSource(new globalThis.MediaStream([track])).connect(analyser);
+      const data = new Uint8Array(analyser.fftSize);
+      timer = globalThis.setInterval(() => {
+        analyser.getByteTimeDomainData(data);
+        let peak = 0;
+        for (const value of data) peak = Math.max(peak, Math.abs(value - 128));
+        const now = peak > 10;
+        setSpeaking((current) => (current === now ? current : now));
+      }, 200);
+    } catch { return undefined; }
+    return () => { globalThis.clearInterval(timer); context?.close?.(); setSpeaking(false); };
+  }, [stream, on]);
+  return on && speaking;
+}
+
 // microphone level from the local stream (0…1), so a wrong or muted microphone is visible before speaking
 function MicLevel({ stream }) {
   const [level, setLevel] = useState(0);
@@ -420,6 +448,12 @@ export default function LiveRoom({
     query.addEventListener?.('change', change);
     return () => query.removeEventListener?.('change', change);
   }, []);
+  // phones (owner 2026-12-03, mockup „живой урок на телефоне”): one top bar, the other person as a round avatar (the video
+  // windows stay mounted for the sound and open from it), the pages as „Leht n/m ▾” at the bottom, the main action there
+  const phone = !wide && typeof globalThis.matchMedia === 'function';
+  const [videoOpen, setVideoOpen] = useState(false);
+  const showVideo = !phone || videoOpen || Boolean(call.needsPlay);
+  const speaking = useSpeaking(streams?.remote, phone && call.connected);
   const insetRight = wide && !showScreen ? rightInset(Object.values(layouts), globalThis.innerWidth || 1280) : 0;
   const observerVideo = watching.observers.some((item) => watching.streams?.[item.uid || item.id]?.getVideoTracks?.().length);
   const toggle = (name) => { setMenu(''); setPanel((current) => (current === name ? '' : name)); };
@@ -453,18 +487,19 @@ export default function LiveRoom({
   const talkShown = Boolean(streams?.local || streams?.remote);
   const barContent = [call.hasLocalMedia, recState.recording, roomChannelOpen, remoteScreen.active, awayFromTeacher, teacherLeads && !followView,
     Boolean(studentStep), watchingCount > 0, consent, call.canReconnect, talkShown, call.manualJoin].map(Number).join('');
-  const fold = useTopBarFit(headerRef, foldSteps, barContent);
+  const fitFold = useTopBarFit(headerRef, foldSteps, barContent);
+  const fold = useMemo(() => (phone ? new Set(foldSteps) : fitFold), [phone, foldSteps, fitFold]);
   const folded = (name) => fold.has(name);
   const fromMenu = (action) => () => { setMenu(''); action(); };
   const titleText = `${invitation.title}${teacher ? ` · ${invitation.studentName}` : ` · ${invitation.teacherName}`}`;
 
   return (
-    <div className="lr" role="region" aria-label="Tunniruum">
+    <div className={`lr${phone ? ' lr--phone' : ''}${phone && showVideo ? ' is-video-open' : ''}`} role="region" aria-label="Tunniruum">
       <header className={`lr-top ${folded('labels') ? 'is-compact' : ''}`} ref={headerRef}>
         <div className="lr-top__group lr-top__left">
           <IconButton label="Lahku tunniruumist" onClick={onLeave}><ArrowLeft size={19} /></IconButton>
           <IconButton label="Tunni info" active={menu === 'info'} onClick={() => setMenu(menu === 'info' ? '' : 'info')}><Menu size={19} /></IconButton>
-          <div className="lr-title" title={`Tund — ${lessonDate} · ${titleText}`}><strong>Tund — {lessonDate}</strong><small>{titleText}</small></div>
+          <div className="lr-title" title={`Tund — ${lessonDate} · ${titleText}`}><strong>{phone ? (String(myPageTitle || '').replace(/^Tööleht:\s*/, '') || invitation.title || `Tund — ${lessonDate}`) : `Tund — ${lessonDate}`}</strong><small>{titleText}</small></div>
           {!folded('history') ? <>
             <IconButton label="Võta tagasi" disabled={!history.canUndo} onClick={() => boardRef.current?.undo()}><Undo2 size={18} /></IconButton>
             <IconButton label="Tee uuesti" disabled={!history.canRedo} onClick={() => boardRef.current?.redo()}><Redo2 size={18} /></IconButton>
@@ -501,6 +536,10 @@ export default function LiveRoom({
           {callButton}
         </div>
         <div className="lr-top__group lr-top__right">
+          {phone ? <button type="button" className={`lr-peer${call.connected ? ' is-live' : ''}${speaking ? ' is-speaking' : ''}${videoOpen ? ' is-open' : ''}`} aria-pressed={videoOpen}
+            aria-label={`${videoOpen ? 'Peida video' : 'Näita videot'}: ${call.peerName} (${call.connected ? 'kõnes' : peerLabel})`} title={call.connected ? call.peerName : !teacher && !call.hasLocalMedia && !call.manualJoin ? 'Ootan, kuni õpetaja alustab kõnet…' : `${call.peerName} ${peerLabel}`}
+            onClick={() => { setMenu(''); setVideoOpen(!videoOpen); }}>{initial(call.peerName)}</button> : null}
+          {phone && !teacher && !call.hasLocalMedia && call.manualJoin ? <button type="button" className="lr-call-start lr-phone-join" disabled={call.busy} onClick={startCall}><Phone size={16} /> Liitu</button> : null}
           <IconButton label="Rohkem" active={menu === 'more'} onClick={() => setMenu(menu === 'more' ? '' : 'more')}><MoreHorizontal size={19} /></IconButton>
           {!folded('people') ? <IconButton label="Osalejad" active={panel === 'people'} onClick={() => toggle('people')}><Users size={18} /></IconButton> : null}
           {!guest && !folded('chat') ? <IconButton label="Vestlus" active={panel === 'chat'} onClick={() => toggle('chat')}><MessageSquare size={18} />{unread ? <span className="lr-badge">{unread}</span> : null}</IconButton> : null}
@@ -516,6 +555,25 @@ export default function LiveRoom({
           <p className="lr-muted">Tahvel on õpilase oma tahvel: kõik joonistatu jääb alles ka pärast tundi (CRM-is „Tahvel”).</p>
         </div> : null}
         {menu === 'more' ? <div className="lr-menu" role="menu" aria-label="Rohkem">
+          {/* phones: the call and the top bar's buttons live here */}
+          {phone ? <>
+            {!teacher && !call.hasLocalMedia && !call.manualJoin ? <p className="lr-menu__status" role="status">{call.busy ? 'Ühendan…' : 'Ootan, kuni õpetaja alustab kõnet…'}</p> : null}
+            {call.hasLocalMedia ? <>
+              <button type="button" role="menuitem" onClick={fromMenu(call.toggleAudio)}>{call.audioEnabled ? <Mic size={16} aria-hidden="true" /> : <MicOff size={16} aria-hidden="true" />} {call.audioEnabled ? 'Lülita mikrofon välja' : 'Lülita mikrofon sisse'}</button>
+              <button type="button" role="menuitem" onClick={fromMenu(call.toggleVideo)}>{call.videoEnabled ? <Video size={16} aria-hidden="true" /> : <VideoOff size={16} aria-hidden="true" />} {call.videoEnabled ? 'Lülita kaamera välja' : 'Lülita kaamera sisse'}</button>
+              {teacher || call.canShareScreen ? <button type="button" role="menuitem" disabled={call.screenBusy} onClick={fromMenu(call.screenSharing ? call.stopScreenShare : call.startScreenShare)}>{call.screenSharing ? <MonitorOff size={16} aria-hidden="true" /> : <Monitor size={16} aria-hidden="true" />} {call.screenSharing ? 'Lõpeta ekraani jagamine' : 'Jaga ekraani'}</button> : null}
+            </> : null}
+            <button type="button" role="menuitem" onClick={() => { setMenu(''); setVideoOpen(!videoOpen); }}><Video size={16} aria-hidden="true" /> {videoOpen ? 'Peida video' : 'Näita videot'}</button>
+            {call.canReconnect ? <button type="button" role="menuitem" disabled={call.busy} onClick={fromMenu(call.startTeacherCall)}><RefreshCw size={16} aria-hidden="true" /> Taasta ühendus</button> : null}
+            {teacher && roomChannelOpen ? <button type="button" role="menuitemcheckbox" aria-checked={presenting} onClick={fromMenu(() => setPresenting(!presenting))}><Presentation size={16} aria-hidden="true" /> {presenting ? 'Lõpeta vaate juhtimine' : 'Juhi vaadet'}</button> : null}
+            {awayFromTeacher ? <button type="button" role="menuitem" onClick={fromMenu(() => boardRef.current?.selectPage?.(teacherPage || null))}>Mine õpetaja lehele</button> : null}
+            {!teacher && teacherLeads && !followView && !awayFromTeacher ? <button type="button" role="menuitem" onClick={fromMenu(() => setFollowView(true))}>Jälgi õpetaja vaadet</button> : null}
+            {teacher && recState.recording ? <button type="button" role="menuitem" onClick={() => { setMenu(''); setPanel('record'); }}><span className="lr-rec__dot" aria-hidden="true" /> Salvestan</button> : null}
+            <button type="button" role="menuitem" onClick={() => setMenu('info')}><Menu size={16} aria-hidden="true" /> Tunni info</button>
+            {!teacher ? <a role="menuitem" className="lr-menu__link" href={`/kontroll?tund=${encodeURIComponent(invitation.id)}`} target="_blank" rel="noopener">Kontrolli seadet</a> : null}
+            {call.hasLocalMedia ? <button type="button" role="menuitem" className="is-danger" disabled={call.busy} onClick={fromMenu(call.hangUp)}><PhoneOff size={16} aria-hidden="true" /> Lõpeta kõne</button> : null}
+            <hr />
+          </> : null}
           {/* the buttons that did not fit into the bar (topBarFit.js) come first */}
           {folded('history') ? <>
             <button type="button" role="menuitem" disabled={!history.canUndo} onClick={fromMenu(() => boardRef.current?.undo())}><Undo2 size={16} aria-hidden="true" /> Võta tagasi</button>
@@ -541,6 +599,9 @@ export default function LiveRoom({
         </div> : null}
       </header>
 
+      {phone && teacher ? (call.hasLocalMedia
+        ? <button type="button" className="lr-phone-action" disabled={ending} onClick={() => { setMenu(''); setPanel('end'); }}>Lõpeta</button>
+        : <button type="button" className="lr-phone-action is-start" disabled={call.busy} onClick={startCall}><Phone size={16} aria-hidden="true" /> Alusta</button>) : null}
       {call.error ? <p className="lr-toast lr-toast--error" role="alert">{call.error}</p> : null}
       {notice ? <p className="lr-toast" role="status">{notice}</p> : null}
 
@@ -566,6 +627,7 @@ export default function LiveRoom({
             {...(boardService ? { service: boardService } : {})}
             insetRight={insetRight}
             sheetTabs={sheetTabs}
+            compactTabs={phone}
           />
           {/* the left column over the board (under the tab bar, above the zoom bar): countdown, the teacher's device
               warning and „Täna harjutada” stack one under another and stay left of the video windows */}
