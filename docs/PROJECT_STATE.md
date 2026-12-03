@@ -1,3 +1,15 @@
+## 2026-12-03 — Live-tund ja tume teema ühe paleti järgi (agent/brand-live-dark)
+
+- main 679337c. Paleti samm 2 (samm 1 = PR 1514). Omanik: „Делай живой урок и тёмную тему”.
+- Tume teema (`styles/index.css`): neutraalsed tumedad väärtused (leht #121214, kaart #1c1c1e, äär #2e2f35, tekst #ececf0, sinine tekst #8fa2ff); `--navy` täidisena #3a3b42. Tumedas on põhinupp valge tumeda kirjaga, külgmenüü #0e0e10. Heleda ala (`data-theme-scope="light"`, `.ws-root`, `.sb`, `.poll-page`) tokenid uue heleda paleti järgi (enne vana roheline).
+- Tahvli raam (`board/board.css`): värvid `--sbc-*` muutujatest (`:root`, sest osa menüüsid on väljaspool `.sb`); ribad, vahekaardid, tööriistariba, suum, menüüd järgivad tumedat teemat; aktiivne tööriist / vahekaart / leht helesinine (#eef1ff + #3859ff). Leht ise jääb valgeks, töölehe ümbrus tumedas #161618; vaba tahvli lõuend jääb heledaks.
+- Live-tund (`liveRoom.css`, `liveClassroom.css`, `quickPoll.css`, `talkMeter.css`, `warmup.css`): ühtlane taust, 12 px raadius, neutraalsed videoplaadid, kõnenupud mustad, ülariba „Lõpeta tund” (`.lr-top .lr-text-btn.is-danger`, grupitund) must ühel real; lilla-sinised toonid → #3859ff / #6b6f7b / #e9eaef.
+- Kabinet: „Tänane harjutus” kaart tumedas #26262a, „Alusta” valge nupp; mustad täppid ja „Maksa” nupp tumedas heledad.
+- `docs/DESIGN_TOKENS.md`: lõik „Brand step 2”.
+- Kontroll: eslint src 0 viga; vitest 689 faili / 6016 testi läbis; käsitsi sheet-lab live (õpetaja, ekraan), role-lab, tasks-lab hele + tume, 1366×768 ja 375 px.
+- Piirang: vaba tahvli lõuend ja töölehed jäävad tumedas heledaks (paber); vanem töölehestuudio tume nahk puutumata; lab-andmetes on ekraanijagaja nimi päris nimi (audit, eraldi parandus).
+- Järgmine samm: ülejäänud lehtede (raamatupidamine, Õppevara, kalender) tume teema silmaga üle vaadata.
+
 ## 2026-12-03 — Üks palett: must, sinine, valge (agent/brand-blue-black-white)
 
 - main 7e0dc9e. Omanik kinnitas maketi (must / sinine / valge, Miro eeskujul); visuaaliaudit: ühtsus 4/10, rohelised, lillad ja laimirohelised nupud korraga.

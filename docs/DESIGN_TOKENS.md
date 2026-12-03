@@ -98,6 +98,18 @@ The worksheet studio (`.ws-studio`) keeps its own older dark skin, which follows
 variables other than the calendar tones (e.g. pet `--outline`), and pages not looked at (live classroom room, library, accounting,
 pet) were converted by the same rule but not checked by eye.
 
+## Brand step 2: live room and dark theme (agent/brand-live-dark, 2026-12-03)
+
+- Dark token values are neutral now (no navy tint): page `#121214`, card `#1c1c1e`, raised `#202023`/`#26262a`, borders `#2e2f35`,
+  ink `#ececf0`, muted `#9b9ea8`, accent text `#8fa2ff`, accent soft `#1b2140`; `--navy` as a fill = `#3a3b42` in dark.
+- In dark the main button (`.button--primary`) is white with dark text; the side menu is `#0e0e10`. Light-scope pages keep the light look.
+- The light-scope token set (`[data-theme-scope="light"]`, `.ws-root`, `.sb`, `.poll-page`) now uses the blue / black / white light palette.
+- Board chrome (`board/board.css`): colours via `--sbc-*` variables on `:root` (some menus are portalled out of `.sb`): bars, tabs, dock,
+  zoom bar, menus follow the dark theme; active tool / tab / page = soft blue (`--sbc-active-*`). The sheet itself stays paper-white,
+  the grey around a worksheet turns `#161618` in dark. The free board canvas stays light (ink colours are drawn for a light page).
+- Live room (`liveRoom.css` and friends): flat page background, 12 px radius bars, neutral video tiles, call buttons black,
+  „Lõpeta tund” in the top bar black on one line (`.lr-top .lr-text-btn.is-danger`).
+
 ## Charts and metric cards (agent/finance-stripe-dashboard, 2026-11-09)
 
 No new `:root` tokens. `components/charts/charts.css` uses only existing tokens, with component-local variables in the chart
