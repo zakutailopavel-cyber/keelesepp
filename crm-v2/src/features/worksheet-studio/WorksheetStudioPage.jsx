@@ -356,12 +356,13 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   }, [doc === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // every picture uploaded here also goes to the school's picture bank (with the sheet's level and title as tags)
-  const bankImage = (img, { caption = '', credit = '', source = 'upload', name = '' } = {}) => {
+  const bankImage = (img, { caption = '', credit = '', source = 'upload', name = '', words = [] } = {}) => {
     if (!img?.src || !mediaBank?.save) return;
     Promise.resolve().then(() => mediaBank.save({
       kind: 'image', key: assetKey('img', img.src), src: img.src, storagePath: img.storagePath || '', width: img.width, height: img.height,
       caption, credit, source, level: doc?.meta?.level || '', topic: doc?.meta?.title || '', sheetTitle: doc?.meta?.title || '',
-      tags: tagsOf(caption, doc?.meta?.title || '', doc?.meta?.module || '', String(name).replace(/\.[^.]+$/, '')),
+      // a picture chosen in the search keeps the exact words it was found by, so the next search for them finds it first
+      tags: [...new Set([...words, ...tagsOf(caption, doc?.meta?.title || '', doc?.meta?.module || '', String(name).replace(/\.[^.]+$/, ''))])].slice(0, 60),
     }, user)).catch(() => {});
   };
   // and so does every sound (uploaded, recorded, made by the Estonian voice) and every uploaded video
@@ -375,7 +376,9 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   };
   const docMeta = doc?.meta;
   const assets = useMemo(() => ({
-    image: async (file) => { const img = await repository.uploadImage(file); bankImage(img, { name: file?.name }); return img; },
+    image: async (file, meta = {}) => { const img = await repository.uploadImage(file); bankImage(img, { name: file?.name, ...meta }); return img; },
+    // „Otsi” next to a picture row: the smart search with the row's word and the sheet topic (ImagePick)
+    imageSearch: { topic: docMeta?.title || '', bank: mediaBank },
     audio: async (file) => { const audio = await repository.uploadAudio(file); bankMedia('audio', audio); return audio; },
     ...(repository.uploadVideo ? { video: async (file) => { const video = await repository.uploadVideo(file); bankMedia('video', video); return video; } } : {}),
     // Estonian voices (TartuNLP Neurokõne) for listening, dialogue and reading blocks
@@ -765,11 +768,13 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
       setSaveError(error.message || 'Malli ei saanud kustutada.');
     }
   };
-  const pickWebImage = async (file, credit) => {
-    const img = await repository.uploadImage(file);
-    bankImage(img, { caption: credit.caption, credit: credit.credit, source: 'openverse', name: file?.name });
-    placeImage(img, credit.caption, credit);
-    setNotice('Pilt lisati. Autor ja litsents on pildiallkirjas.');
+  // a picture from the smart search: an internet one is copied to our Storage and the bank (with the words it was found
+  // by), a bank one is used as it is
+  const pickWebImage = async ({ file, img: own, credit, tags = [], item }) => {
+    const img = own || await repository.uploadImage(file);
+    if (!own) bankImage(img, { caption: credit.caption, credit: credit.credit, source: item?.source || 'openverse', name: file?.name, words: tags });
+    placeImage(img, credit.caption, credit.caption ? credit : null);
+    setNotice(credit.caption ? 'Pilt lisati. Autor ja litsents on pildiallkirjas.' : 'Pilt lisati lehele.');
   };
   // a picture from the bank or the internet: into the selected picture block, or a new picture block after it
   const placeImage = (img, caption = '', credit = null) => {
@@ -1345,7 +1350,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
                       </button>
                     </div>
                   )}
-                  {'img' in (selected.data || {}) ? <ImageSearch key={`img-${selected.id}`} onPick={pickWebImage} /> : null}
+                  {'img' in (selected.data || {}) ? <ImageSearch key={`img-${selected.id}`} onPick={pickWebImage} bank={mediaBank} context={{ caption: selected.data.caption, word: selected.data.alt, topic: doc.meta?.title }} /> : null}
                   <BlockInspector key={selected.id} block={selected} doc={doc} update={updateBlock}
                     onDelete={() => deleteBlock(selected.id)}
                     onDuplicate={() => duplicateBlock(selected.id)}

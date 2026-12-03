@@ -22,6 +22,8 @@ export default defineConfig({
       { find: /^re2js$/, replacement: fileURLToPath(new URL('./src/services/firebase/re2jsStub.js', import.meta.url)) },
     ],
   },
+  // the picture check (media-search/clipWorker.js) is a module worker: transformers.js loads ONNX Runtime by import()
+  worker: { format: 'es' },
   build: {
     chunkSizeWarningLimit: 600,
     rollupOptions: {

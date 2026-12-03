@@ -72,7 +72,7 @@ export const picmatch = {
       <Rows label="Sõnad ja pildid" rows={data.items || []} onChange={(items) => set({ items })} make={() => ({ img: null, word: '' })} addLabel="Lisa sõna ja pilt" max={16}
         render={(row, patch) => (
           <>
-            <ImagePick label="" value={row.img} aspect={data.aspect} onChange={(img) => patch({ img })} allowAspect={false} />
+            <ImagePick label="" value={row.img} aspect={data.aspect} onChange={(img) => patch({ img })} allowAspect={false} word={row.word || ''} />
             <input className="ed-input" placeholder="Sõna" value={row.word} onChange={(e) => patch({ word: e.target.value })} />
           </>
         )} />
@@ -221,7 +221,7 @@ export const picrows = {
       <Rows label="Olukorrad" rows={data.rows || []} onChange={(rows) => set({ rows })} make={() => ({ img: null, text: '', question: '' })} addLabel="Lisa olukord" max={8}
         render={(row, patch) => (
           <>
-            <ImagePick label="" value={row.img} aspect="4:3" onChange={(img) => patch({ img })} allowAspect={false} />
+            <ImagePick label="" value={row.img} aspect="4:3" onChange={(img) => patch({ img })} allowAspect={false} word={row.text || ''} />
             <SentenceInput placeholder="Olukord" ariaLabel="Olukord" value={row.text} onChange={(text) => patch({ text })} />
             <input className="ed-input" placeholder="Küsimus" value={row.question} onChange={(e) => patch({ question: e.target.value })} />
           </>

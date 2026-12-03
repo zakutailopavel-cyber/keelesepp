@@ -18,6 +18,7 @@
     "@dnd-kit/core": "6.3.1",
     "@dnd-kit/sortable": "10.0.0",
     "@floating-ui/react": "0.27.20",
+    "@huggingface/transformers": "^4.3.2",
     "@tiptap/core": "3.32.0",
     "@tiptap/extension-bubble-menu": "3.32.0",
     "@tiptap/extension-color": "3.32.0",
@@ -49,6 +50,8 @@
     "vitest": "4.1.10"
   },
   "overrides": {
-    "@grpc/grpc-js": "1.13.7"
+    "@grpc/grpc-js": "1.13.7",
+    "onnxruntime-node": "npm:onnxruntime-common@1.31.0-dev.20260911-2a43ec07e",
+    "sharp": "npm:onnxruntime-common@1.31.0-dev.20260911-2a43ec07e"
   }
 }

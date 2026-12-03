@@ -398,7 +398,7 @@ export const speakcard = {
       ) : (
         <>
           <Rows label="Ideed (pilt valikuline)" rows={data.ideas || []} onChange={(ideas) => set({ ideas })} make={() => ({ text: '', img: null })} addLabel="Lisa idee" max={8}
-            render={(row, patch) => <><Text label="Idee" value={row.text} onChange={(text) => patch({ text })} /><ImagePick label="" value={row.img} aspect="4:3" onChange={(img) => patch({ img })} allowAspect={false} /></>} />
+            render={(row, patch) => <><Text label="Idee" value={row.text} onChange={(text) => patch({ text })} /><ImagePick label="" value={row.img} aspect="4:3" onChange={(img) => patch({ img })} allowAspect={false} word={row.text || ''} /></>} />
           <Text label="Milles kokku leppida" value={data.outcome} onChange={(outcome) => set({ outcome })} />
         </>
       )}
