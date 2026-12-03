@@ -13,7 +13,7 @@
 .gp-row.is-current .gp-row__button { background: var(--green-soft); }
 .gp-row.is-locked { cursor: default; color: var(--muted); }
 .gp-row__icon { display: grid; place-items: center; color: var(--muted); }
-.gp-row.is-done .gp-row__icon { color: var(--green-text); }
+.gp-row.is-done .gp-row__icon { color: var(--success-text); }
 .gp-row.is-current .gp-row__icon { color: var(--ink); }
 .gp-row__text { display: grid; min-width: 0; }
 .gp-row__text b { font-weight: 600; overflow-wrap: anywhere; }

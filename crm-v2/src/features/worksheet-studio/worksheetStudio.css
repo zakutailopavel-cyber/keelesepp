@@ -5,7 +5,7 @@
   --st-shadow: 0 1px 2px rgba(16,35,57,.04), 0 5px 14px rgba(16,35,57,.05);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .ws-studio { --st-bg: #151b24; --st-panel: #1d2531; --st-field: #232c3a; --st-ink: #e6ebf1; --st-muted: #9aa6b6; --st-line: rgba(255,255,255,.1); --st-accent-soft: rgba(8,126,107,.18); }
+  :root:not([data-theme="light"]) .ws-studio { --st-bg: #151b24; --st-panel: #1d2531; --st-field: #232c3a; --st-ink: #e6ebf1; --st-muted: #9aa6b6; --st-line: rgba(255,255,255,.1); --st-accent-soft: rgba(56,89,255,.18); }
 }
 .ws-studio .st-back { display: inline-flex; gap: 6px; align-items: center; font: 700 13px inherit; color: var(--st-ink); text-decoration: none; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--st-line); }
 .ws-studio .st-banner.st-variant { background: var(--green-soft); color: #0d4a3f; } .ws-studio .st-banner.st-variant.is-challenge { background: #f3ecfb; color: #4a2a73; }
@@ -411,7 +411,7 @@ textarea.ed-input { resize: vertical; }
 .ws-studio .st-quality { background: #fff8e8; border-bottom-color: #f3e2b8; }
 .ws-studio .st-quality.ready { background: var(--st-accent-soft); color: var(--st-accent-dark); border-bottom-color: #cfeae2; }
 .ws-studio .ed-input { background: var(--st-panel); border-radius: 10px; padding: 8px 10px; transition: border-color .15s, box-shadow .15s; }
-.ws-studio .ed-input:focus, .ws-studio .lgb-actions select:focus, .ws-studio .st-palette-search input:focus { outline: none; border-color: var(--st-accent); box-shadow: 0 0 0 3px rgba(8,126,107,.15); }
+.ws-studio .ed-input:focus, .ws-studio .lgb-actions select:focus, .ws-studio .st-palette-search input:focus { outline: none; border-color: var(--st-accent); box-shadow: 0 0 0 3px rgba(56,89,255,.15); }
 .ws-studio .st-btn:focus-visible, .ws-studio .st-seg button:focus-visible, .ws-studio .st-block:focus-visible, .ws-studio .lgb-tabs a:focus-visible { outline: 2px solid var(--st-accent); outline-offset: 2px; }
 .ws-studio .ed-rowitem { background: var(--st-field); border: 1px solid var(--st-line); border-radius: 10px; }
 .ws-studio .ed-seg button { background: var(--st-panel); border-radius: 10px; }
@@ -465,7 +465,7 @@ textarea.ed-input { resize: vertical; }
 .room-sheet-picker .ed-seg button{flex:1;border:0;background:transparent;color:#475467;border-radius:9px;padding:7px 8px;font-family:inherit;font-size:12.5px;font-weight:700;line-height:1.2;cursor:pointer}
 .room-sheet-picker .ed-seg button.is-active{background:#fff;color:#101828;box-shadow:0 1px 3px rgba(16,24,40,.12)}
 .room-sheet-picker .ed-input{width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px;font-weight:500;color:#101828;background:#fff;border:1px solid #d0d5dd;border-radius:10px;padding:8px 10px}
-.room-sheet-picker .ed-input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(8,126,107,.15)}
+.room-sheet-picker .ed-input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(56,89,255,.15)}
 .room-sheet-picker__list{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:52vh;overflow:auto}
 .room-sheet-picker__list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid #eef0f3}
 .room-sheet-picker__list li span{display:grid;min-width:0}

@@ -16,7 +16,7 @@
 .sb-lause__word.is-adj .sb-lause__text { border-color: #d0552c; }
 .sb-lause__word.is-phrase { background: #fdf0de; }
 .sb-lause__word.is-phrase .sb-lause__text { border-color: #c27a2c; }
-.sb-lause__word.is-picked { outline: 2px solid #24294a; outline-offset: 1px; }
+.sb-lause__word.is-picked { outline: 2px solid #1c1c1e; outline-offset: 1px; }
 .sb-lause__punct { align-self: flex-start; padding-top: 4px; font-size: 1.25rem; color: #1f2440; }
 .sb-lause__detail { padding: 10px 12px; border-radius: var(--radius-lg); background: #f4f6fb; }
 .sb-lause__detail p { margin: 0 0 4px; }

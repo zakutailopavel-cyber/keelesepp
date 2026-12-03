@@ -20,7 +20,7 @@ function tokenColors(node, series = []) {
   const style = globalThis.getComputedStyle(node);
   const read = (name, fallback) => style.getPropertyValue(name).trim() || fallback;
   const extra = Object.fromEntries(series.map((line) => [line.tone || line.key, read(`--chart-${line.tone || line.key}`, '#667085')]));
-  return { ...extra, line: read('--chart-line', '#087e6b'), compare: read('--chart-compare', '#98a2b3'), grid: read('--chart-grid', '#eef0f3'), axis: read('--chart-axis', '#667085'), surface: read('--surface', '#fff') };
+  return { ...extra, line: read('--chart-line', '#3859ff'), compare: read('--chart-compare', '#98a2b3'), grid: read('--chart-grid', '#eef0f3'), axis: read('--chart-axis', '#667085'), surface: read('--surface', '#fff') };
 }
 const NO_SERIES = [];
 

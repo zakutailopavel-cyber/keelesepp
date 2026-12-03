@@ -22,7 +22,7 @@
 .calm-card__head h2 small { color: var(--gray-500); font-weight: 500; font-size: .85rem; }
 .calm-card__head a { font-size: .85rem; font-weight: 600; text-decoration: none; }
 .calm-empty { margin: 6px 0; color: var(--gray-500); }
-.calm-ok { display: flex; align-items: center; gap: 8px; color: var(--green-text, var(--success-text)); font-weight: 700; }
+.calm-ok { display: flex; align-items: center; gap: 8px; color: var(--success-text); font-weight: 700; }
 .calm-more { margin: 8px 0 0; color: var(--gray-500); font-size: .82rem; }
 .calm-attention__list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .calm-attention__list > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; border-radius: var(--radius-lg); }
