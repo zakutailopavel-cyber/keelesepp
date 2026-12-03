@@ -1,6 +1,7 @@
 import {
   collection,
   doc,
+  getDocs,
   onSnapshot,
   query,
   runTransaction,
@@ -53,6 +54,19 @@ export const liveLessonInvitationsService = {
 
   subscribeOutgoing(teacherUid, onChange, onError) {
     return subscribe('teacherUid', teacherUid, onChange, onError);
+  },
+
+  // „Alusta tundi” / „Kutsu” pressed again for the same student: the open invitation of the last hours is reused
+  // instead of a new one (2026-12-03: 11 of 49 lesson days had 2–4 invitations, 13 never answered)
+  async findOpen(teacherUid, studentUid, now = Date.now()) {
+    if (!teacherUid || !studentUid) return null;
+    const { db } = requireFirebaseClient();
+    const snapshot = await getDocs(query(collection(db, 'liveLessonInvitations'), where('teacherUid', '==', teacherUid), where('studentUid', '==', studentUid), where('status', 'in', [INVITATION_STATUS.PENDING, INVITATION_STATUS.ACCEPTED])));
+    const open = snapshot.docs.map((item) => normalizeInvitation(item.id, item.data(), now))
+      .filter((item) => !item.expired && item.roomKey === item.id)
+      .filter((item) => now - (timestampMillis(item.createdAt) || Date.parse(item.createdAtIso || '') || 0) < 3 * 3_600_000)
+      .sort((a, b) => (b.createdAtIso || '').localeCompare(a.createdAtIso || ''));
+    return open[0] || null;
   },
 
   // `roomKey`: a group room id when the student is invited into a group lesson (rules check the room's members)
