@@ -15,7 +15,7 @@ import { defaultDueFor } from './dueDay.js';
 
 const isTokenInvoice = (invoice = {}) => invoice.billingMode === 'lesson_tokens_v1';
 // a package invoice whose lessons have not reached the card yet: not paid / not added, not cancelled or credited
-const isPendingTokenInvoice = (invoice = {}) => isTokenInvoice(invoice) && !invoiceBillsNothing(invoice)
+export const isPendingTokenInvoice = (invoice = {}) => isTokenInvoice(invoice) && !invoiceBillsNothing(invoice)
   && invoice.tokenStatus !== 'credited' && invoice.tokenStatus !== 'voided';
 const groupFormat = (value) => (value === 'group' ? 'group' : '');
 

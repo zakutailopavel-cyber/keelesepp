@@ -6,6 +6,12 @@
 - Piirang: git ajalugu sisaldab vanu andmeid edasi — päris kaitse = repo privaatseks tegemine (omaniku otsus). Üksikud eesnimed (ilma perenimeta) jäid dokumentidesse.
 - Kontrollid: `npx vitest run` muudetud testifailidel; `node --test` muudetud `functions/*.test.js` failidel (täpsed tulemused PR-i kirjelduses).
 - Järgmine samm: omanik otsustab repo privaatseks tegemise.
+## 2026-12-03 — Õpilased → vahekaart „Tunnipaketid” (agent/students-packages)
+
+- Omanik kinnitas maketid; see PR = makett 1. Õpilaste lehel (admin) vahekaardid „Õpilased / Tunnipaketid” (`?view=packages`). `PackagesOverview.jsx` + `packagesOverview.js`: iga tunnipaketiga kaart, rida aine/vormi kohta — maksja, õpetaja, ostetud / alles / kasutatud, võlgu, tasumata paketiarve; olek Otsas / Hakkab lõppema (≤2) / Arve tasumata / Korras; filtrid ja otsing; „Arve” viib Finantsid → Arvete koostamine. Ainult lugemine.
+- `finance/packageBilling.js`: `isPendingTokenInvoice` eksporditud.
+- Kontrollid: vitest students (packagesOverview 3 + StudentsPage) läbi; eslint 0 viga; laboris võltsandmetega vaadatud (ei ole commit'is).
+- Järgmine ohutu samm: pärast releasi admin vaatab nimekirja üle (kas pakette ja jääke näidatakse õigesti).
 ## 2026-12-03 — Õppevara: teine 9. klassi suulise eksami tund (production data, owner's request)
 
 - Data only, no code. Owner: „сделай еще один урок устной части для 9 класса только с заданиями как на экзамене”.
