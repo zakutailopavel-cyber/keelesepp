@@ -14,7 +14,7 @@
 .review-skills { display: grid; gap: 6px; }
 .review-skills .form-hint { margin: 0 0 4px; }
 .review-skill { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: var(--radius-md); border: 1px solid transparent; }
-.review-skill.is-suggested { background: var(--green-soft); border-color: #cfeae2;border-color:light-dark(#cfeae2,#1e433a); }
+.review-skill.is-suggested { background: var(--green-soft); border-color: #d6ddff;border-color:light-dark(#d6ddff,#2f3a75); }
 .review-skill span { display: grid; font-weight: 700; font-size: .9rem; }
 .review-skill small { color: var(--muted, var(--muted)); font-weight: 600; font-size: .75rem; }
 .review-skill select { height: 34px; border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 0 10px; font: inherit; font-size: .84rem; background: var(--surface); max-width: 170px; }

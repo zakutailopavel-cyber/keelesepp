@@ -27,7 +27,7 @@
 .dc-row svg{flex:none;margin-top:2px}
 .dc-row span{display:grid;gap:2px;min-width:0}
 .dc-row small{color:var(--muted);overflow-wrap:anywhere}
-.dc-row--ok svg{color:var(--green-text)}
+.dc-row--ok svg{color:var(--success-text)}
 .dc-row--warn svg{color:var(--amber)}
 .dc-row--bad svg{color:var(--danger-text)}
 .dc-row--info svg{color:#94a3b8}

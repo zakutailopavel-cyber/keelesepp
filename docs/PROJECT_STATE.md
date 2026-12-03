@@ -1,3 +1,14 @@
+## 2026-12-03 — Üks palett: must, sinine, valge (agent/brand-blue-black-white)
+
+- main 7e0dc9e. Omanik kinnitas maketi (must / sinine / valge, Miro eeskujul); visuaaliaudit: ühtsus 4/10, rohelised, lillad ja laimirohelised nupud korraga.
+- `styles/index.css` tokenid: `--green` = bränditoon nüüd sinine #3859ff (`--green-dark` #2a45e0, `--green-soft` #eef1ff, `--green-text` #2a3fc0), `--navy`/`--ink` #1c1c1e, `--muted` #6b6f7b, `--border` #e9eaef, `--app-bg` #f7f7f9. Põhinupp must (ilma gradiendita), teisene valge + #c7cad5 äär. Külgmenüü must, aktiivne rida valge + sinine joon. Taust ja avatar ühtlased.
+- Õige / makstud / tehtud jääb roheliseks: need kohad viidud `--success-*` peale (quickMark „Toimus”, kalendri tehtud, grammatika, seadmekontroll, tunni märk, puhastus). Õpetaja vabad aknad kalendris jäävad roheliseks.
+- Rohelise/lilla/laimi kirjaväärtused peamenüüs, kabinetis (`studentHome.css`), Õppevaras, kalendris, maksetes, live-tunnis (vahekaart, „Juhi vaadet”, vaatleja raam, video plaadid) → tokenid. Töölehtede kunst, õpiku lehed ja vastuste tagasiside puutumata; tahvli kursori värv puutumata.
+- `appShell.css`: menüü rühmapealkiri ei lõigu (max-height 3em, line-height 1.4).
+- Kontroll: eslint src puhas; vitest (vt PR); käsitsi role-lab õpilane/õpetaja, tasks-lab, sheet-lab live 1366×768 ja 375 px — kõik loetav.
+- Piirang: logo (kollane märk) ja „Alusta kõnet” roheline nupp jäid (logo = bränd, roheline kõne = tavapärane märk). Tume teema vajab eraldi läbivaatust (samm 2).
+- Järgmine samm: samm 2 — live-tund (riba, vahekaardid, tume teema) ühe paleti järgi.
+
 ## 2026-12-03 — Kabinet väikesel ekraanil (agent/cabinet-small-screen)
 
 - main f26a1fd. Omanik: väikese ekraaniga õpilastel on liides liiga suur. Mõõdetud role-lab / tasks-lab 1093×520 (1366×768 @125 %) ja 1366×657.

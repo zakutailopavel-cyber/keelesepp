@@ -76,7 +76,7 @@
 .pd-pay__text strong { font-size: .95rem; line-height: 1.35; overflow-wrap: anywhere; }
 .pd-pay__text small { color: var(--muted, #52635c);color:var(--muted, light-dark(#52635c,#b5bdba)); font-size: .8rem; }
 .pd-pay__late { color: var(--danger-text); }
-.pd-pay__btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--radius-lg); background: #0f766e; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.pd-pay__btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--radius-lg); background: var(--navy); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .pd-pay__btn:disabled { opacity: .5; cursor: default; }
 @media (max-width: 560px) { .pd-pay__btn { width: 100%; } }
 /* „Arve PDF” and „Maksin ära” (owner 2026-11-09): a quiet second row under the invoice line */

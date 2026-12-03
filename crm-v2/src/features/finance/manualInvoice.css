@@ -38,7 +38,7 @@
 @media (max-width: 700px) { .price-privacy-banner { flex-direction: column; align-items: stretch; } }
 
 .field__textarea{width:100%;min-height:84px;border:1px solid #d6dee7;border:1px solid light-dark(#d6dee7,#353f49);border-radius:var(--radius-lg);background:var(--surface);padding:10px 12px;color:var(--ink);font:inherit;resize:vertical}
-.field__textarea:focus{outline:0;border-color:#55ae9d;box-shadow:0 0 0 4px rgba(8,126,107,.085)}
+.field__textarea:focus{outline:0;border-color:#55ae9d;box-shadow:0 0 0 4px rgba(56,89,255,.085)}
 
 .modal.modal--manual-invoice{width:min(1180px,calc(100vw - 40px))}
 .manual-invoice-layout{display:grid;grid-template-columns:minmax(360px,.88fr) minmax(420px,1.12fr);gap:28px;align-items:start}

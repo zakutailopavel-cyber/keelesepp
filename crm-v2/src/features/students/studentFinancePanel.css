@@ -30,7 +30,7 @@
 .billing-settings__tab small { font-weight: 500; color: var(--gray-500); font-size: .78rem; }
 .billing-settings__tab:hover { background: var(--surface-alt); }
 .billing-settings__tab.is-active { background: var(--surface); border-color: var(--border, #e5e7eb);border-color:var(--border, light-dark(#e5e7eb,#333a41)); border-bottom-color: #fff;border-bottom-color:light-dark(#fff,#282e36); color: #162033;color:light-dark(#162033,#d4dae6); box-shadow: inset 0 3px 0 var(--green); }
-.billing-settings__tab:focus-visible { outline: 3px solid rgba(8,126,107,.45); outline-offset: 2px; }
+.billing-settings__tab:focus-visible { outline: 3px solid rgba(56,89,255,.45); outline-offset: 2px; }
 .billing-settings__tab-alert { position: absolute; top: 4px; right: 6px; color: var(--danger-text); font-weight: 800; }
 .billing-settings__panel { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 16px; align-items: end; }
 .billing-settings__panel .billing-settings__lesson-price { grid-column: span 2; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }

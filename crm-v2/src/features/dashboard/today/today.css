@@ -8,7 +8,7 @@
 .today-lessons time { font-weight: 700; font-variant-numeric: tabular-nums; }
 .today-lessons strong, .today-list strong, .today-calls strong { display: block; font-size: .92rem; }
 .today-lessons small, .today-list small, .today-calls small { display: block; color: var(--gray-500); font-size: .8rem; }
-.today-start { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 9px; background: #f0f9f6;background:light-dark(#f0f9f6,#13211d); color: var(--green-text, var(--success-text)); font-size: .82rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.today-start { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 9px; background: #eef1ff;background:light-dark(#eef1ff,#1a2140); color: var(--green-text, var(--success-text)); font-size: .82rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .today-list { display: grid; gap: 2px; }
 .today-list > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid #f2f4f7;border-bottom:1px solid light-dark(#f2f4f7,#2d343b); }
 .today-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
