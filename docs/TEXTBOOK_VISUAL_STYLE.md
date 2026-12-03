@@ -83,6 +83,18 @@ the caption edge, the exam-part title. Task head = number + title in small caps 
 rule. Inner boxes have a 1 mm radius; cards are square. 4 mm between blocks, 3 mm under a task head. A new block uses
 these tokens and classes instead of its own colours.
 
+### House theme „Moodne” (2026-12-03)
+
+Since 2026-12-03 a sheet without its own theme is drawn in **Moodne** (`engine/look.js` `DEFAULT_THEME`,
+`engine/sheet.css` section `.ws-root.theme-moodne`, phone column in `sheetFlow.css`); Klassika, Õpik (vana) and the
+other themes stay selectable in the inspector, and the Õpik book keeps Klassika. Approved mockup:
+`docs/review/maket-rabochij-list-zhurnal.html`. Site palette only: blue #3859FF, deep blue #2A3FC0, soft blue #EEF1FF,
+cream #FFF7EC, ink #1C1C1E. Page white like paper (also in dark mode); title centred in capitals with a blue subtitle;
+task head = blue numbered circle + uppercase blue title + short grey instruction; models / Märka / Vihje in soft blue
+boxes, reading texts in cream; word bank as soft-blue pills; tables with a soft-blue header; picture tiles rounded with
+a caption; photos rounded. Optional display-only meta `lesson` and `minutes` show „Tund N · 🕐 N min” under the
+title when a sheet has them (no stored content changes). Works in one and two columns; the phone column is one column.
+
 ## 3. Every image needs a learning job
 
 No decorative image-only blocks.

@@ -661,6 +661,71 @@
 .ws-root.theme-klassika .ws-fl { color: #1d2b4a; font-family: var(--font-head); text-transform: uppercase; }
 .ws-root.theme-klassika .ws-runhead { border-bottom-color: #1d2b4a; font-family: var(--font-head); }
 
+/* Moodne — the house look since 2026-12-03 (owner's Miro samples, site palette): a white magazine page, the level as a
+   soft blue chip, a big uppercase title, blue numbered task headings, soft blue / cream boxes, word-bank pills */
+.ws-root.theme-moodne { --ks-navy: #1c1c1e; --ks-ink: #1c1c1e; --ks-muted: #6b6f7b; --ks-line: #c7cad5; --ks-green: #3859ff; --ks-green-2: #3859ff; --md-blue: #3859ff; --md-deep: #2a3fc0; --md-soft: #eef1ff; --md-cream: #fff7ec; --md-rule: #e9eaef; --radius: 3mm; --font-head: 'Rubik', system-ui, sans-serif; --font-body: 'Nunito Sans', system-ui, sans-serif; }
+.ws-root.theme-moodne :is(.ws-page, .ws-page-measure) { background: #fff; padding: 12mm 11mm 9mm; }
+/* header: level chip · can-do line · logo; the title under it, centred, with a soft rule */
+.ws-root.theme-moodne .ws-hdr { grid-template-columns: auto 1fr auto; align-items: center; gap: 5mm; }
+.ws-root.theme-moodne .ws-lvl { grid-column: 1; grid-row: 1; background: var(--md-soft); color: var(--md-deep); border-radius: 2mm; padding: 1.6mm 3.6mm; display: flex; align-items: baseline; gap: 2mm; }
+.ws-root.theme-moodne .ws-lvl .ws-big { font: 700 15pt/1 var(--font-head); }
+.ws-root.theme-moodne .ws-lvl .ws-t { display: none; }
+.ws-root.theme-moodne .ws-hbox { grid-column: 2; grid-row: 1; background: transparent; padding: 0; text-align: center; }
+.ws-root.theme-moodne .ws-hbox > b, .ws-root.theme-moodne .ws-mod { display: none; }
+.ws-root.theme-moodne .ws-cando { justify-content: center; color: var(--ks-muted); font-size: 11pt; }
+.ws-root.theme-moodne .ws-target { width: 7mm; height: 7mm; }
+.ws-root.theme-moodne .ws-brand { grid-column: 3; grid-row: 1; justify-content: flex-end; }
+.ws-root.theme-moodne .ws-logo { font: 700 15pt/1 var(--font-head); color: var(--ks-navy); text-align: right; }
+.ws-root.theme-moodne .ws-logo small { font: 500 9pt var(--font-head); color: var(--ks-muted); }
+.ws-root.theme-moodne .ws-slogan { display: none; }
+.ws-root.theme-moodne .ws-title { text-align: center; padding-bottom: 3.5mm; border-bottom: .7mm solid var(--md-soft); }
+.ws-root.theme-moodne .ws-title h2 { font: 800 34pt/1.04 var(--font-head); text-transform: uppercase; letter-spacing: .6pt; color: var(--ks-navy); }
+.ws-root.theme-moodne .ws-title p { color: var(--md-blue); font: 600 13.5pt var(--font-head); margin-top: 1.6mm; }
+.ws-when { display: flex; justify-content: center; gap: 4mm; margin-top: 1.6mm; font: 600 10.5pt var(--font-head); color: var(--ks-muted); }
+.ws-when-lesson { background: var(--md-soft, #edf5fd); color: var(--md-deep, var(--ks-navy)); border-radius: 1.6mm; padding: .4mm 2.4mm; text-transform: uppercase; }
+.ws-when-time { display: inline-flex; align-items: center; gap: 1mm; } .ws-when-time svg { width: 4.2mm; height: 4.2mm; }
+/* tasks: a light page — white cards have no box, a tinted card is a soft panel */
+.ws-root.theme-moodne .ws-card:not(.plain) { border-radius: var(--radius); padding: 3.4mm 3.8mm 4mm; }
+.ws-root.theme-moodne .ws-card:not(.plain)[style*="background: rgb(255, 255, 255)"] { padding: 1.5mm .5mm 2mm; }
+.ws-root.theme-moodne .ws-ch { grid-template-columns: 8.5mm 1fr; gap: 2.6mm; align-items: center; margin-bottom: 2.6mm; }
+.ws-root.theme-moodne .ws-num { width: 8.5mm; height: 8.5mm; font: 700 12.5pt var(--font-head); }
+.ws-root.theme-moodne .ws-ch h3 { font: 700 13.5pt/1.2 var(--font-head); text-transform: uppercase; letter-spacing: .4pt; color: var(--ws-badge, var(--md-deep)); }
+.ws-root.theme-moodne .ws-ch h3 span { font-weight: 600; font-size: 12pt; text-transform: none; letter-spacing: 0; }
+.ws-root.theme-moodne .ws-ch p { color: var(--ks-muted); font-size: 11.5pt; margin-top: .6mm; }
+/* boxes and pills */
+.ws-root.theme-moodne .ws-passage { background: var(--md-cream); border-radius: 3mm; padding: 3.5mm 4.5mm; }
+.ws-root.theme-moodne .ws-passage h4 { color: #8a4b00; text-transform: uppercase; letter-spacing: .4pt; font-weight: 700; }
+.ws-root.theme-moodne :is(.ws-notice, .ws-tip) { background: var(--md-soft); border-radius: 3mm; }
+.ws-root.theme-moodne .ws-notice b, .ws-root.theme-moodne .ws-tip b { color: var(--md-deep); }
+.ws-root.theme-moodne .ws-bank { background: transparent; padding: 0; justify-content: flex-start; gap: 2mm; margin-bottom: 3mm; }
+.ws-root.theme-moodne .ws-bank-w { background: var(--md-soft); color: var(--md-deep); font: 600 11.5pt var(--font-body); padding: .8mm 3.2mm; }
+.ws-root.theme-moodne.mode-interactive .ws-bank-w:hover { background: #dfe5ff; }
+.ws-root.theme-moodne .ws-bank-w.sel { background: var(--md-blue); color: #fff; }
+.ws-root.theme-moodne .ws-line { color: var(--md-deep); }
+.ws-root.theme-moodne .ws-line:focus { border-bottom-color: var(--md-blue); background: rgba(56, 89, 255, .05); }
+.ws-root.theme-moodne :is(.ws-dot, .ws-box, .ws-tfbox) { border-color: var(--md-blue); }
+.ws-root.theme-moodne .ws-tf-head b { color: var(--md-deep); }
+.ws-root.theme-moodne .ws-tf-row { border-bottom-color: var(--md-rule); }
+.ws-root.theme-moodne .ws-table { background: #fff; border: .3mm solid var(--md-rule); border-radius: 2.5mm; }
+.ws-root.theme-moodne .ws-table th { background: var(--md-soft); color: var(--md-deep); font: 600 11pt var(--font-head); }
+.ws-root.theme-moodne .ws-table td { border-top-color: var(--md-rule); }
+/* pictures: rounded photos, word tiles with a caption */
+.ws-root.theme-moodne .ws-photo { border-radius: 2.6mm; background: #f1f3f8; }
+.ws-root.theme-moodne .ws-pics .ws-pic { border: .3mm solid var(--md-rule); border-radius: 2.6mm; padding: 1.4mm; }
+.ws-root.theme-moodne .ws-cap { font-weight: 600; }
+.ws-root.theme-moodne .ws-circ { border-color: var(--md-blue); color: var(--md-deep); }
+.ws-root.theme-moodne .ws-wordstrip li { border: .3mm solid var(--md-rule); border-radius: 2.6mm; padding: 1.6mm 1.2mm 1.2mm; }
+.ws-root.theme-moodne .ws-wordstrip .ws-photo { border: 0; }
+.ws-root.theme-moodne .ws-wordstrip span { color: var(--ks-navy); font-weight: 600; }
+.ws-root.theme-moodne .ws-pic-letter, .ws-root.theme-moodne .ws-picrow::before { background: var(--md-blue); }
+.ws-root.theme-moodne .ws-profile { border-color: var(--md-rule); }
+.ws-root.theme-moodne .ws-profile-name { color: var(--md-deep); }
+/* running head and footer */
+.ws-root.theme-moodne .ws-runhead { border-bottom: .5mm solid var(--md-soft); color: var(--ks-muted); font-family: var(--font-head); font-weight: 600; }
+.ws-root.theme-moodne .ws-fl { color: var(--ks-navy); font: 700 12pt var(--font-head); }
+.ws-root.theme-moodne .ws-fl small { color: var(--ks-muted); font-weight: 500; }
+.ws-root.theme-moodne .ws-url { color: var(--ks-muted); }
+
 /* ── picture tasks (blocks/picture.jsx) ── */
 .ws-picmatch { display: grid; grid-template-columns: minmax(48mm, 1fr) 2.6fr; gap: 5mm; align-items: start; }
 .ws-picmatch-words { margin: 0; padding-left: 6mm; display: grid; gap: 1.6mm; }

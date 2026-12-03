@@ -1,3 +1,14 @@
+## 2026-12-03 — Töölehe uus maja-teema „Moodne” (agent/sheet-magazine-style)
+
+- main 54e19e5. Omanik kinnitas maketi `docs/review/maket-rabochij-list-zhurnal.html` („смотрится приятнее”); palett = saidi sinine, fotod ja värvilised ikoonid lubatud. Samm 1 (ainult teema).
+- `engine/look.js`: uus teema `moodne` („Moodne”) toonidega blue/green/peach/cream/sky/white saidi paletis; `DEFAULT_THEME = 'moodne'` (teemata leht = Moodne; Klassika, Õpik (vana) jt valitavad; Õpiku raamat jääb Klassikaks, `BOOK_THEME`).
+- `engine/sheet.css` `.ws-root.theme-moodne`: valge leht, pealkiri keskel suurtähtedega, sinine alapealkiri; ülesande pea = sinine numbriring + suurtähtedega sinine pealkiri + hall juhis; Märka/Vihje helesinised kastid, lugemistekst kreemjas; sõnapank helesinised pillid; tabeli päis helesinine; pildiruudud ümarad allkirjaga; fotod ümarad. `sheetFlow.css`: telefoni veerg samas stiilis.
+- `engine/Sheet.jsx`: valikuline kuvamine `meta.lesson` („Tund N”) ja `meta.minutes` („🕐 N min”) pealkirja all, ainult kui lehel on need väljad (skeem ja salvestatud sisu muutmata).
+- Test: `lookStyles.test.jsx` — teemata leht = Moodne toonid, Klassika valge.
+- Kontroll: eslint src 0 viga; vitest täis (vt PR); käsitsi sheet-lab 1366 px ja 375×812 hele/tume, ekraanipildid `docs/review/sheet-magazine-*.jpg` (lokaalsed, ei ole commitis).
+- Piirang: „HARJUTUS N –” eesliidet ei lisata (plokkide pealkirjad on erinevad); `meta.lesson/minutes` ei ole veel üheski lehes täidetud; brauseri pane'i ekraanipildid on hämarad (DOM-is leht valge, `.ws-page` #fff).
+- Järgmine samm: samm 2 — piltide otsing töölehes nagu live-tunnis ja `meta.lesson/minutes` täitmine kursuse lehtedele.
+
 ## 2026-12-03 — Live-tund telefonis: üks ülariba, lehed alt (agent/live-room-phone)
 
 - main 994bb75. Makett `docs/review/maket-zhivoj-urok-telefon.html`. Omanik: „займись живым уроком на телефоне”.

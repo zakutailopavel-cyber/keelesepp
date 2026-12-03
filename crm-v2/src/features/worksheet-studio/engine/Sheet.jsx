@@ -48,7 +48,8 @@ function Header({ meta }) {
         <div className="ws-hbox"><b>{meta.level} · {meta.title}</b>{meta.module && <div className="ws-mod">{meta.module}</div>}{meta.canDo && <div className="ws-cando"><Target /><span>{meta.canDo}</span></div>}</div>
         <div className="ws-lvl"><div className="ws-big">{meta.level}</div><div className="ws-t">{courseBadge(meta.badge, meta.level)}</div></div>
       </div>
-      <div className="ws-title"><h2>{meta.title}</h2>{meta.subtitle && <p>{meta.subtitle}</p>}</div>
+      {/* optional lesson number and length (meta.lesson, meta.minutes): shown only when a sheet has them */}
+      <div className="ws-title"><h2>{meta.title}</h2>{meta.subtitle && <p>{meta.subtitle}</p>}{meta.lesson || meta.minutes ? <div className="ws-when">{meta.lesson ? <span className="ws-when-lesson">Tund {meta.lesson}</span> : null}{meta.minutes ? <span className="ws-when-time"><Clock3 aria-hidden="true" /> {meta.minutes} min</span> : null}</div> : null}</div>
     </>
   );
 }
