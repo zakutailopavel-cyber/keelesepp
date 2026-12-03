@@ -178,7 +178,7 @@ export default function AppShell({ approvals = accountApprovalsService, messages
         {testSessionName() && !preview ? <div className="preview-banner" role="status"><span><strong>Testõpilase seanss: {testSessionName()}</strong><small>Sa oled sisse logitud testõpilasena · administraatoriks naasmiseks logi uuesti sisse</small></span><button onClick={() => { clearTestSession(); signOut(); }}>Lõpeta testseanss</button></div> : null}
         {studentRole && !preview ? <div className="preview-banner" role="status"><span><strong>Sa oled praegu õpilase rollis</strong><small>Sama konto, õpilase õigused · õpetaja menüü on peidus</small></span><button onClick={studentRoleNavigation.stop}>Tagasi õpetajaks</button></div> : null}
         {preview ? <div className="preview-banner" role="status"><span><strong>Vaatad süsteemi kasutajana: {user.displayName || user.email}</strong><small>Read-only tugivaade · administraatori seanss jääb aktiivseks</small></span><button onClick={previewNavigation.close}>Lõpeta vaade</button></div> : null}
-        <header className="topbar">
+        <header className={canSearchStudents || showNotifications ? 'topbar' : 'topbar is-bare'}>
           <IconButton className="mobile-only" data-tour="menu" label="Ava menüü" onClick={() => setMenuOpen(true)}><Menu size={21} /></IconButton>
           {canSearchStudents ? <Suspense fallback={null}><GlobalStudentSearch user={user} /></Suspense> : null}
           {showNotifications ? <div className="topbar-actions"><Suspense fallback={null}><NotificationCenter user={user} /></Suspense></div> : null}

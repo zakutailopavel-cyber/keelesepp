@@ -1,3 +1,10 @@
+## 2026-12-03 — Kabinet väikesel ekraanil (agent/cabinet-small-screen)
+
+- main f26a1fd. Omanik: väikese ekraaniga õpilastel on liides liiga suur. Mõõdetud role-lab / tasks-lab 1093×520 (1366×768 @125 %) ja 1366×657.
+- `AppShell.jsx`: ülariba saab `is-bare`, kui seal pole otsingut ega teavitusi (õpilane, lapsevanem). `appShell.css`: arvutis (≥ 801 px) tühi ülariba kaob (72 px igalt lehelt); madalal ekraanil (≤ 760 px kõrge) väiksemad lehe ääred ja pealkiri (1,6 rem), ülariba 56 px, külgmenüü kõik punktid ilma kerimiseta (30 px read, vihjerida peidus) — enne oli õpilase „Minu vead / Minu areng / Lemmik” kerimise all. Andmeid ei kirjutata.
+- Kontroll: `vitest run src/components/layout`; käsitsi role-lab õpilane/õpetaja 1093×520 ja 1366×657 (õpetaja otsinguriba alles).
+- Järgmine samm: omaniku foto päris kabinetist väikesel sülearvutil — siis lehtede endi tihedus (Kursus, Sõnad).
+
 ## 2026-12-03 — Live-tund: jagatud ekraan kogu väljale + „Juhi vaadet” vihje (agent/screen-fill)
 
 - main 3ebae08. Omaniku foto (õpilase 1366×768 sülearvuti): õpetaja lai ekraan oli kitsas riba keskel, teksti ei saanud lugeda; ekraani riba (täisekraan) oli tahvli vahekaartide all peidus.
