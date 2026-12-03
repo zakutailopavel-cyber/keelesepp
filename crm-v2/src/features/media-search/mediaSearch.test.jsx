@@ -57,12 +57,12 @@ describe('sources', () => {
 
   it('Iconify: colour sets only, with their licence and credit; unknown sets are dropped', async () => {
     expect(iconItem('noto:bicycle')).toMatchObject({ id: 'icon:noto:bicycle', source: 'icons', vector: true, license: 'Apache 2.0', thumb: 'https://api.iconify.design/noto/bicycle.svg' });
-    expect(iconItem('openmoji:cat').credit).toContain('CC BY-SA 4.0');
+    expect(iconItem('openmoji:cat')).toBeNull();
     expect(iconItem('mdi:cat')).toBeNull();
     const fetcher = vi.fn(async () => ({ ok: true, json: async () => ({ icons: ['noto:hot-dog', 'openmoji:dog', 'mdi:dog', 'noto:dog', 'noto:no-dogs', 'fluent-emoji-flat:dog-face', 'fluent-emoji-flat:dog'] }) }));
     const icons = await searchIcons('dog', { fetcher });
-    expect(icons.map((icon) => icon.id)).toEqual(['icon:fluent-emoji-flat:dog', 'icon:noto:dog', 'icon:openmoji:dog', 'icon:fluent-emoji-flat:dog-face', 'icon:noto:hot-dog']);
-    expect(fetcher.mock.calls[0][0]).toContain('prefixes=fluent-emoji-flat%2Cnoto%2Copenmoji');
+    expect(icons.map((icon) => icon.id)).toEqual(['icon:fluent-emoji-flat:dog', 'icon:noto:dog', 'icon:fluent-emoji-flat:dog-face', 'icon:noto:hot-dog']);
+    expect(fetcher.mock.calls[0][0]).toContain('prefixes=fluent-emoji-flat%2Cnoto');
     // a phrase finds no icon: its last word is tried
     const phrase = vi.fn(async (url) => ({ ok: true, json: async () => ({ icons: String(url).includes('query=bicycle') ? ['noto:bicycle'] : [] }) }));
     expect((await searchIcons('riding a bicycle', { fetcher: phrase })).map((icon) => icon.id)).toEqual(['icon:noto:bicycle']);
