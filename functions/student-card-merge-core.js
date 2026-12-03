@@ -198,7 +198,7 @@ function mergeConflicts({ keep = {}, source = {}, parents, plan, singletons = []
   return out;
 }
 
-// „Need võivad olla erinevad lapsed” (incident 2026-11-09: two different girls named Stefania were merged — one
+// „Need võivad olla erinevad lapsed” (incident 2026-11-09: two different girls named Marta were merged — one
 // Matemaatika, 10. klass, Yelyzaveta, no parent; the other Eesti keel C1, 12. klass, Pavel, parent Jelena). Each signal
 // alone is not proof, but any of them makes the administrator confirm explicitly („Kinnitan, et see on sama laps”) and
 // the server refuses the merge without confirmedDifferences: true.
@@ -255,7 +255,7 @@ function differentPersonSignals(keep = {}, source = {}) {
   const out = [];
   const keepName = clean(keep.name) || "see kaart";
   const sourceName = clean(source.name) || "teine kaart";
-  // 1. surname: only when both cards have one, in the same alphabet (Влад Повжик / Vlad Povzhik is one child)
+  // 1. surname: only when both cards have one, in the same alphabet (Влад Жуков / Vlad Zhukov is one child)
   const ks = surnames(keep);
   const ss = surnames(source);
   if (ks.length && ss.length && !ks.some((a) => ss.includes(a))) {

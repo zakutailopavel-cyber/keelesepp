@@ -5,9 +5,9 @@ import GuestLessonPage from './GuestLessonPage.jsx';
 function setup({ status = 'accepted', current = null } = {}) {
   const guestService = {
     currentAccount: vi.fn(() => current),
-    join: vi.fn().mockResolvedValue({ uid: 'guest_abc', invitationId: 'inv-1', studentName: 'Mykyta', teacherName: 'Anhelina', title: 'Eesti keel' }),
+    join: vi.fn().mockResolvedValue({ uid: 'guest_abc', invitationId: 'inv-1', studentName: 'Mikk', teacherName: 'Anhelina', title: 'Eesti keel' }),
   };
-  const invitationService = { subscribeIncoming: vi.fn((uid, onChange) => { onChange([{ id: 'inv-1', teacherUid: 't1', teacherName: 'Anhelina', studentId: 's1', studentUid: 'guest_abc', studentName: 'Mykyta', title: 'Eesti keel', status, roomKey: 'inv-1', expiresAt: new Date(Date.now() + 3600_000).toISOString() }]); return vi.fn(); }) };
+  const invitationService = { subscribeIncoming: vi.fn((uid, onChange) => { onChange([{ id: 'inv-1', teacherUid: 't1', teacherName: 'Anhelina', studentId: 's1', studentUid: 'guest_abc', studentName: 'Mikk', title: 'Eesti keel', status, roomKey: 'inv-1', expiresAt: new Date(Date.now() + 3600_000).toISOString() }]); return vi.fn(); }) };
   const board = {
     subscribePages: vi.fn((studentId, onChange) => { onChange([]); return vi.fn(); }),
     subscribeElements: vi.fn((studentId, pageId, onChange) => { onChange([]); return vi.fn(); }),

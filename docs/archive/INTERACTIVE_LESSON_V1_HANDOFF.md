@@ -212,10 +212,10 @@ selective `gcalApi` deployment is production-smoked: the CRM origin now receives
 header, the schedule shows the connected Google Calendar state, the status request returned HTTP 200
 and fresh Function logs contained no runtime error.
 
-The production assignment for Elena Polischuk is real and remains active:
+The production assignment for Helena Kovalchuk is real and remains active:
 
 - student card `e0ZrkleHtg0s8sKGlw1r`;
-- Firebase account `363dvwinzHYY8AmxXzOhvtCZek73`, `len.mur86@gmail.com`;
+- Firebase account `363dvwinzHYY8AmxXzOhvtCZek73`, `helena.kovalchuk@example.com`;
 - assignment `8f3cb3b6-9965-4637-9a4d-dd0032550008`;
 - immutable lesson `A2 igapäevaelu – praktilised ülesanded · v1`;
 - 32 activities; no answers, submit, review or evidence were created during verification.

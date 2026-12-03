@@ -69,7 +69,7 @@ test("a monthly invoice with quantity and unit price renders on one page", async
 
 test("the invoice PDF prints the subject stored on the invoice", async () => {
   const pdf = await buildInvoicePdf({
-    invoice: { num: "KS-2026-501", date: "2026-10-12", due: "2026-11-10", amount: 10, studentName: "Aleksandr Smirnov", subject: "Inglise keel", lines: [{ type: "manual_charge", description: "Õpik", amount: 10 }] },
+    invoice: { num: "KS-2026-501", date: "2026-10-12", due: "2026-11-10", amount: 10, studentName: "Artur Petrov", subject: "Inglise keel", lines: [{ type: "manual_charge", description: "Õpik", amount: 10 }] },
     paymentDetails: { company: "E&P Koolitus OÜ", iban: "EE000000000000000000", bank: "Test Pank" },
   });
   assert.equal(pdf.subarray(0, 5).toString("ascii"), "%PDF-");

@@ -14,16 +14,16 @@ import '../../styles/index.css';
 //   /parent-lab.html?family=two | one | empty      the parent's page
 //   /parent-lab.html?family=audit                  a child who has just begun + a lesson over today (audit 06, 19)
 //   /parent-lab.html?view=staff                    the student card's „Keeleoskus tasemele” as the admin sees it
-//   /parent-lab.html?view=student                  the student's own „Minu areng” (Aleksandr)
+//   /parent-lab.html?view=student                  the student's own „Minu areng” (Artur)
 const params = new URLSearchParams(globalThis.location.search);
 const family = params.get('family') || 'two';
 const data = demoFamily(toIsoDate(), family);
 const repositories = demoRepositories(data);
-const parent = { uid: 'demo-parent', displayName: 'Jelena Smirnova', roles: ['parent'] };
+const parent = { uid: 'demo-parent', displayName: 'Jelena Petrova', roles: ['parent'] };
 const adminUser = { uid: 'demo-admin', displayName: 'Admin', roles: ['admin'] };
 const noWrites = { ...repositories.pointsService, add: async () => { throw new Error('Demo: ei salvesta.'); }, update: async () => { throw new Error('Demo: ei salvesta.'); }, remove: async () => {} };
 
-const student = { uid: 'demo-student', displayName: 'Aleksandr Smirnov', roles: ['student'] };
+const student = { uid: 'demo-student', displayName: 'Artur Petrov', roles: ['student'] };
 const studentPage = <MemoryRouter>
   <AuthContext.Provider value={{ user: student }}>
     <StudentProgressPage studentRepository={repositories.studentSelf} homeworkRepository={repositories.homeworkRepository}

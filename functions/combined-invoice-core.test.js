@@ -4,8 +4,8 @@ const assert = require('node:assert/strict');
 const { payerKey, sameCardsInput, monthlyItemsInput, planForSubject, combinedMonthlyRecord, combinedManualRecord, billsCardForMonth } = require('./combined-invoice-core');
 
 const actor = { uid: 'admin', name: 'Admin' };
-const en = { id: 'en', name: 'Aleksandr Smirnov', subject: 'Inglise keel', parentEmail: 'ema@example.ee', parentName: 'Jekaterina' };
-const et = { id: 'et', name: 'Aleksandr Smirnov', subject: 'Eesti keel', parentEmail: 'ema@example.ee', parentName: 'Jekaterina' };
+const en = { id: 'en', name: 'Artur Petrov', subject: 'Inglise keel', parentEmail: 'ema@example.ee', parentName: 'Jekaterina' };
+const et = { id: 'et', name: 'Artur Petrov', subject: 'Eesti keel', parentEmail: 'ema@example.ee', parentName: 'Jekaterina' };
 
 test('one payer: a linked parent account first, then the e-mail, then the name', () => {
   assert.equal(payerKey({ parentUid: 'p1', parentEmail: 'x@y.ee' }), 'parent:p1');
@@ -30,7 +30,7 @@ test('two subjects of one student: one invoice, a line per subject, units kept p
   assert.equal(record.combined, true);
   assert.equal(record.invoiceTargetType, 'student');
   assert.deepEqual(record.studentIds, ['en', 'et']);
-  assert.equal(record.studentName, 'Aleksandr Smirnov');
+  assert.equal(record.studentName, 'Artur Petrov');
   assert.equal(record.amountCents, 4 * 2500 + 8 * 2000 - 2000);
   assert.equal(record.balanceDueCents, record.amountCents);
   assert.equal(record.lines.length, 3);
@@ -80,12 +80,12 @@ test('one card, two subjects (owner 2026-10-20): a line per subject at its own p
   const plan = { lessonPriceCents: 2000, lessonMinutes: 60, subjectPrices: { Matemaatika: { lessonPriceCents: 2800, lessonMinutes: 45 } } };
   assert.equal(planForSubject(plan, 'Matemaatika').lessonPriceCents, 2800);
   assert.equal(planForSubject(plan, 'Eesti keel').lessonPriceCents, 2000);
-  const stefania = { id: 'st', name: 'Stefania', subject: 'Eesti keel', parentEmail: 'ema@example.ee' };
+  const marta = { id: 'st', name: 'Marta', subject: 'Eesti keel', parentEmail: 'ema@example.ee' };
   const record = combinedMonthlyRecord({
     month: '2026-11', due: '2026-11-10', invoiceNum: 'KS-2026-300', nowIso: '2026-10-20T10:00:00.000Z', actor, requestId: 'r', signature: 's',
     parts: [
-      { card: stefania, plan, subject: 'Eesti keel', plannedUnits: 4, correctionUnits: 0, correctionNote: '' },
-      { card: stefania, plan, subject: 'Matemaatika', plannedUnits: 3, correctionUnits: 0, correctionNote: '' },
+      { card: marta, plan, subject: 'Eesti keel', plannedUnits: 4, correctionUnits: 0, correctionNote: '' },
+      { card: marta, plan, subject: 'Matemaatika', plannedUnits: 3, correctionUnits: 0, correctionNote: '' },
     ],
   });
   assert.deepEqual(record.studentIds, ['st']);

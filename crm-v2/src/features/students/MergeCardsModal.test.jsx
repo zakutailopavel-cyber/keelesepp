@@ -5,8 +5,8 @@ import { nameLikeness } from './duplicateCandidates.js';
 const preview = (overrides = {}) => ({
   applied: false,
   keep: { id: 'keep', name: 'Vlad', accounts: [] },
-  source: { id: 'self_v', name: 'Влад Повжик', accounts: ['uid-v'] },
-  names: ['Vlad', 'Влад Повжик'],
+  source: { id: 'self_v', name: 'Влад Жуков', accounts: ['uid-v'] },
+  names: ['Vlad', 'Влад Жуков'],
   keepName: 'Vlad',
   move: [
     { collection: 'worksheetAssignments', field: 'studentId', count: 2, kind: 'learner' },
@@ -23,17 +23,17 @@ const preview = (overrides = {}) => ({
 
 describe('merge student cards', () => {
   it('finds the same learner across alphabets and spellings', () => {
-    expect(nameLikeness('Vlad', 'Влад Повжик')).toBeGreaterThan(0);
-    expect(nameLikeness('Uljana Kazak', 'Ulyana Kazak')).toBe(4);
+    expect(nameLikeness('Vlad', 'Влад Жуков')).toBeGreaterThan(0);
+    expect(nameLikeness('Uljana Jaska', 'Ulyana Jaska')).toBe(4);
     expect(nameLikeness('Vlad', 'Mari Maasikas')).toBe(0);
   });
 
   it('previews everything that moves with conflicts, lets the admin pick the kept card and name, merges only after the check', async () => {
-    const service = { mergeStudents: vi.fn(async ({ apply, keepId, sourceId }) => ({ ...preview(), applied: Boolean(apply), keep: { id: keepId, name: keepId === 'keep' ? 'Vlad' : 'Влад Повжик', accounts: [] }, source: { id: sourceId, name: sourceId === 'keep' ? 'Vlad' : 'Влад Повжик', accounts: [] } })) };
-    const students = { list: vi.fn().mockResolvedValue({ items: [{ id: 'keep', name: 'Vlad' }, { id: 'self_v', name: 'Влад Повжик', linkedUserId: 'uid-v' }, { id: 'x', name: 'Mari' }] }) };
+    const service = { mergeStudents: vi.fn(async ({ apply, keepId, sourceId }) => ({ ...preview(), applied: Boolean(apply), keep: { id: keepId, name: keepId === 'keep' ? 'Vlad' : 'Влад Жуков', accounts: [] }, source: { id: sourceId, name: sourceId === 'keep' ? 'Vlad' : 'Влад Жуков', accounts: [] } })) };
+    const students = { list: vi.fn().mockResolvedValue({ items: [{ id: 'keep', name: 'Vlad' }, { id: 'self_v', name: 'Влад Жуков', linkedUserId: 'uid-v' }, { id: 'x', name: 'Mari' }] }) };
     const onMerged = vi.fn();
     render(<MergeCardsModal open student={{ id: 'keep', name: 'Vlad' }} onClose={() => {}} onMerged={onMerged} service={service} students={students} />);
-    const option = await screen.findByRole('radio', { name: /Влад Повжик/ });
+    const option = await screen.findByRole('radio', { name: /Влад Жуков/ });
     expect(screen.queryByText('Mari')).toBeNull();
     await act(async () => { fireEvent.click(option); });
     expect(service.mergeStudents).toHaveBeenCalledWith({ keepId: 'keep', sourceId: 'self_v' });
@@ -46,11 +46,11 @@ describe('merge student cards', () => {
     // the other card stays, with its name
     await act(async () => { fireEvent.click(screen.getByRole('radio', { name: /teine kaart/ })); });
     expect(service.mergeStudents).toHaveBeenLastCalledWith({ keepId: 'self_v', sourceId: 'keep' });
-    await act(async () => { fireEvent.click(screen.getByRole('radio', { name: 'Влад Повжик' })); });
-    expect(service.mergeStudents).toHaveBeenLastCalledWith({ keepId: 'self_v', sourceId: 'keep', keepName: 'Влад Повжик' });
+    await act(async () => { fireEvent.click(screen.getByRole('radio', { name: 'Влад Жуков' })); });
+    expect(service.mergeStudents).toHaveBeenLastCalledWith({ keepId: 'self_v', sourceId: 'keep', keepName: 'Влад Жуков' });
     fireEvent.click(await screen.findByRole('checkbox', { name: /Kontrollisin eelvaadet/ }));
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Liida kaardid' })); });
-    expect(service.mergeStudents).toHaveBeenLastCalledWith({ keepId: 'self_v', sourceId: 'keep', keepName: 'Влад Повжик', apply: true, confirmed: true });
+    expect(service.mergeStudents).toHaveBeenLastCalledWith({ keepId: 'self_v', sourceId: 'keep', keepName: 'Влад Жуков', apply: true, confirmed: true });
     expect(onMerged).toHaveBeenCalledWith(expect.objectContaining({ keepId: 'self_v', sourceId: 'keep' }));
   });
 
@@ -116,37 +116,37 @@ describe('merge student cards', () => {
   });
 
   it('no archive choice when both cards are active', async () => {
-    const service = { mergeStudents: vi.fn(async () => preview({ keep: { id: 'keep', name: 'Vlad', active: true, accounts: [] }, source: { id: 'self_v', name: 'Влад Повжик', active: true, accounts: [] }, activeAfter: true })) };
-    const students = { list: vi.fn().mockResolvedValue({ items: [{ id: 'keep', name: 'Vlad' }, { id: 'self_v', name: 'Влад Повжик' }] }) };
+    const service = { mergeStudents: vi.fn(async () => preview({ keep: { id: 'keep', name: 'Vlad', active: true, accounts: [] }, source: { id: 'self_v', name: 'Влад Жуков', active: true, accounts: [] }, activeAfter: true })) };
+    const students = { list: vi.fn().mockResolvedValue({ items: [{ id: 'keep', name: 'Vlad' }, { id: 'self_v', name: 'Влад Жуков' }] }) };
     render(<MergeCardsModal open initialSourceId="self_v" student={{ id: 'keep', name: 'Vlad' }} onClose={() => {}} onMerged={() => {}} service={service} students={students} />);
     expect(await screen.findByText(/Töölehed: 2/)).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: 'Arhiveeritud' })).toBeNull();
   });
 
   it('opens straight on a proposed pair and shows the subject the other card brings', async () => {
-    const service = { mergeStudents: vi.fn(async () => preview({ names: ['Milan'], keepName: 'Milan', conflicts: [], subjects: [{ subject: 'Eesti keel', teacher: 'Pavel' }, { subject: 'Matemaatika', teacher: 'Yelyzaveta' }], addedSubjects: [{ subject: 'Matemaatika', teacher: 'Yelyzaveta' }], price: { action: 'addSubjectPrice', subject: 'Matemaatika', sourceCents: 2500 } })) };
-    const students = { list: vi.fn().mockResolvedValue({ items: [{ id: 'keep', name: 'Milan' }, { id: 'math', name: 'Milan' }] }) };
-    render(<MergeCardsModal open initialSourceId="math" student={{ id: 'keep', name: 'Milan' }} onClose={() => {}} onMerged={() => {}} service={service} students={students} />);
+    const service = { mergeStudents: vi.fn(async () => preview({ names: ['Marek'], keepName: 'Marek', conflicts: [], subjects: [{ subject: 'Eesti keel', teacher: 'Pavel' }, { subject: 'Matemaatika', teacher: 'Yelyzaveta' }], addedSubjects: [{ subject: 'Matemaatika', teacher: 'Yelyzaveta' }], price: { action: 'addSubjectPrice', subject: 'Matemaatika', sourceCents: 2500 } })) };
+    const students = { list: vi.fn().mockResolvedValue({ items: [{ id: 'keep', name: 'Marek' }, { id: 'math', name: 'Marek' }] }) };
+    render(<MergeCardsModal open initialSourceId="math" student={{ id: 'keep', name: 'Marek' }} onClose={() => {}} onMerged={() => {}} service={service} students={students} />);
     expect(await screen.findByText(/uus õppesuund/)).toHaveTextContent('Matemaatika — Yelyzaveta');
     expect(screen.queryByRole('radiogroup', { name: 'Teine kaart' })).toBeNull();
     expect(screen.getByText(/Matemaatika 25,00 € lisatakse aine hinnaks/)).toBeInTheDocument();
     expect(screen.getByText(/Pärast liitmist on kaardil õppesuunad/)).toHaveTextContent('Eesti keel (Pavel), Matemaatika (Yelyzaveta)');
   });
 
-  // incident 2026-11-09: two different girls named Stefania were merged
+  // incident 2026-11-09: two different girls named Marta were merged
   it('different-person signals: a red block and a second confirmation „Kinnitan, et see on sama laps” before merging', async () => {
     const differentPerson = [
       { code: 'grade', label: 'Erinev klass: 12. klass ja 10. klass' },
-      { code: 'subject_teacher', label: 'Erinevad ained ja õpetajad: Eesti keel (Pavel) ja Matemaatika (Yelyzaveta Lukiianchuk)' },
+      { code: 'subject_teacher', label: 'Erinevad ained ja õpetajad: Eesti keel (Pavel) ja Matemaatika (Teacher Y)' },
     ];
-    const service = { mergeStudents: vi.fn(async ({ apply }) => preview({ applied: Boolean(apply), names: ['Stefania'], keepName: 'Stefania', conflicts: [], differentPerson, keep: { id: 'est', name: 'Stefania', accounts: [] }, source: { id: 'mat', name: 'Stefania', accounts: [] } })) };
-    const students = { list: vi.fn().mockResolvedValue({ items: [{ id: 'est', name: 'Stefania' }, { id: 'mat', name: 'Stefania' }] }) };
+    const service = { mergeStudents: vi.fn(async ({ apply }) => preview({ applied: Boolean(apply), names: ['Marta'], keepName: 'Marta', conflicts: [], differentPerson, keep: { id: 'est', name: 'Marta', accounts: [] }, source: { id: 'mat', name: 'Marta', accounts: [] } })) };
+    const students = { list: vi.fn().mockResolvedValue({ items: [{ id: 'est', name: 'Marta' }, { id: 'mat', name: 'Marta' }] }) };
     const onMerged = vi.fn();
-    render(<MergeCardsModal open initialSourceId="mat" student={{ id: 'est', name: 'Stefania' }} onClose={() => {}} onMerged={onMerged} service={service} students={students} />);
+    render(<MergeCardsModal open initialSourceId="mat" student={{ id: 'est', name: 'Marta' }} onClose={() => {}} onMerged={onMerged} service={service} students={students} />);
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Need võivad olla kaks erinevat last!');
     expect(alert).toHaveTextContent('Erinev klass: 12. klass ja 10. klass');
-    expect(alert).toHaveTextContent('Matemaatika (Yelyzaveta Lukiianchuk)');
+    expect(alert).toHaveTextContent('Matemaatika (Teacher Y)');
     fireEvent.click(screen.getByRole('checkbox', { name: /Kontrollisin eelvaadet/ }));
     expect(screen.getByRole('button', { name: 'Liida kaardid' })).toBeDisabled();
     fireEvent.click(screen.getByRole('checkbox', { name: /Kinnitan, et see on sama laps/ }));

@@ -7,6 +7,21 @@
 - No rules / functions change. Tests: `inviteWait.test.jsx` 5, overlay +1; `vitest run src/features/live-classroom src/features/calendar src/components/layout src/services/firebase` 843/844, the one failure `LiveRoom.test.jsx` „draws on the board…” passes alone twice (flaky, untouched file). Visual check in a local lab page (light, 1280 px), removed after.
 - Next step: after release, watch the next week of invitations — fewer repeats per student-day.
 
+## 2026-12-01 — Isikuandmete eemaldamine avalikust repost (agent/pii-cleanup)
+
+- Main kontrollitud: 8ff5bdb (2026-12-01). Omaniku küsimus: repo on avalik, kas andmed on kaitstud lekete eest. Nimekiri päris nimedest võeti production Firestore'ist ainult lugemisega (students, users), hoiti lokaalselt väljaspool repot.
+- Tehtud: päris õpilaste / lapsevanemate / õpetajate täisnimed, isiklikud e-posti aadressid ja hinnad inimese juures asendatud väljamõeldud nimedega (`@example.com`) või rollidega („õpilane A”) testides, docs'is ja koodikommentaarides (≈80 faili); `AGENTS.md`-i lisatud reegel „repo on avalik”.
+- Ei puudutatud: funktsionaalsed õpetajate nimekirjad (`crm-v2/src/utils/teachers.js`, `studentOptions.js`, `functions/teacher-unmarked-digest-core.js`), kooli enda rekvisiidid, omaniku nimi, avalik kodulehe tunnistus (`index.html`), kursuste sisu.
+- Piirang: git ajalugu sisaldab vanu andmeid edasi — päris kaitse = repo privaatseks tegemine (omaniku otsus). Üksikud eesnimed (ilma perenimeta) jäid dokumentidesse.
+- Kontrollid: `npx vitest run` muudetud testifailidel; `node --test` muudetud `functions/*.test.js` failidel (täpsed tulemused PR-i kirjelduses).
+- Järgmine samm: omanik otsustab repo privaatseks tegemise.
+## 2026-12-03 — Grupi aken: „Hind ja tunnid” (agent/group-pricing)
+
+- main kontrollitud: 5024dec (2026-12-03). Omanik kinnitas maketid („Макеты - да”); see PR = makett 2.
+- Tehtud: grupi akna (Grupid → grupp) lõpus admini plokk „Hind ja tunnid” (`crm-v2/src/features/groups/GroupPricePanel.jsx`, loogika `groupPricing.js`). Hind lapsevanemale + tunni pikkus ühe korra; nimekiri lastest: „grupi hind” (kõige sagedasem), „oma hind” (soodustus), „hind puudub”; arveldus ja grupipaketi jääk. Linnukesega lastele salvestatakse `studentRevenuePlans.groupPrices[aine]` olemasoleva `revenuePlansService.save` kaudu; kõik muud plaani väljad saadetakse tagasi muutmata (test kontrollib). „Oma hinnaga” laps vaikimisi ei muutu. Lapsel ilma plaanita luuakse plaan grupi hinnaga, „Uued lapsed tunnipaketil” korral arveldus Tunnipakett.
+- Grupile hinda EI kirjutata (õpetajad loevad gruppe). Õpetaja tasu (makett 2 rida) selles PR-is ei ole.
+- Kontrollid: vitest src/features/groups 8 faili / 35 testi läbi (uued groupPricing 4, GroupPricePanel 2); eslint groups 0 viga. Visuaalselt kontrollitud võltsandmetega laboris (ei ole commit'is).
+- Järgmine ohutu samm: pärast releasi admin avab pühapäevase grupi, kontrollib hinnad ja salvestab puuduvatele lastele.
 ## 2026-12-03 — Õpilased → vahekaart „Tunnipaketid” (agent/students-packages)
 
 - Omanik kinnitas maketid; see PR = makett 1. Õpilaste lehel (admin) vahekaardid „Õpilased / Tunnipaketid” (`?view=packages`). `PackagesOverview.jsx` + `packagesOverview.js`: iga tunnipaketiga kaart, rida aine/vormi kohta — maksja, õpetaja, ostetud / alles / kasutatud, võlgu, tasumata paketiarve; olek Otsas / Hakkab lõppema (≤2) / Arve tasumata / Korras; filtrid ja otsing; „Arve” viib Finantsid → Arvete koostamine. Ainult lugemine.
@@ -1733,8 +1748,8 @@
 
 ## 2026-11-22 — Õpetajate valikus ainult õpetajad (agent/teacher-picker-accountant)
 
-- main kontrollitud: a5099d8 (2026-11-22). Omanik: „разберись с двумя Nelli Sikora” → „убери ее из учителей как и алексея но оставь оба мэйла”.
-- Kaks „Nelli Sikora” = raamatupidaja kaks sisselogimist (role admin, roles [admin, finance]); Oleksiy Skoryk = admin, tunde ei anna.
+- main kontrollitud: a5099d8 (2026-11-22). Omanik: „разберись с двумя Nele Saar” → „убери ее из учителей как и алексея но оставь оба мэйла”.
+- Kaks „Nele Saar” = raamatupidaja kaks sisselogimist (role admin, roles [admin, finance]); Oleg Karu = admin, tunde ei anna.
   Õpetajate valikus olid, sest `teachersService.list()` võttis kõik adminid.
 - `services/firebase/teachers.js`: `isNonTeachingStaff` (role ega roles pole „teacher”); `list()` jätab nad välja,
   `{ includeStaff: true }` — õpetajate leht, andmete puhastus, märkimata tunnid (ajalugu). Omaniku konto on role „teacher”.
@@ -1750,7 +1765,7 @@
   Grupi lisamise viga ei tühista kinnitust, see on teates.
 - Server (functions) ja reeglid muutmata; deploy ainult hosting.
 - Kontroll: `npx vitest run` 5251 läbi, accounts 2 uut testi; eslint accounts puhas.
-- Teadaolev: õpetajate valikus on „Nelli Sikora” kaks korda (kaks kontot) — eraldi küsimus.
+- Teadaolev: õpetajate valikus on „Nele Saar” kaks korda (kaks kontot) — eraldi küsimus.
 - Järgmine samm: omaniku OK → merge + release.
 
 ## 2026-11-22 — Lasterühmad: moodul 1 üle vaadatud (agent/kids-module1)
@@ -3208,7 +3223,7 @@
 
 ## 2026-11-13 · agent/a2-l05-vaba-paev — A2 lisatund „Vaba päev: läksin, tulin, sain” (a2-l05) · content only
 
-- Base `origin/main` (after #1215). Owner asked for a strong past-tense lesson with the irregular verbs, theme „free day”, A2→B1, for Aleksandr Smirnov (card `self_ZoQ8…`). His sheets a2-l01…l04 / a2-076 still show *tulesin, *minesin, *saamasin, *jõisin, *tegesin, *ei läksin and that he did not get the „Jah → ei” task.
+- Base `origin/main` (after #1215). Owner asked for a strong past-tense lesson with the irregular verbs, theme „free day”, A2→B1, for Artur Petrov (card `self_ZoQ8…`). His sheets a2-l01…l04 / a2-076 still show *tulesin, *minesin, *saamasin, *jõisin, *tegesin, *ei läksin and that he did not get the „Jah → ei” task.
 - New lesson `a2-l05` in `admin/course/a2/lihtminevik.js` (supplement, 3 full sheets): 12 exceptions learnt through the ta-form (ta tuli → ma tulin), a Russian line in the rule, his own mistakes as the „Mitte nii!” gaps, Jah → ei with an example, two listenings (Neurokõne, `public/audio/a2-l05/`), Kasuta = reply to a classmate who missed the zoo day (7–9 sentences with kõigepealt / siis / pärast seda / lõpuks — the B1 step). `a2/lessonGoals.js` entry. All Estonian words checked with Vabamorf (no unknown words).
 - Published to production (create-only, owner request): `curriculumLessons/a2-l05` + 3 worksheets + `worksheetVersions/a2-l05_*_studio_v1`. Not assigned to anyone.
 - Checks: `npx vitest run src/features/worksheet-generator` → 75 files passed, 1203 tests passed (quality gates incl. strict module, listening audio hash).
@@ -3633,15 +3648,15 @@
 ## 2026-11-09 · agent/signup-card-match — a self-registration next to an existing card gets an admin notice · ⚠ functions changed, need deploy (`websiteLeadApi` — it serves `/accounts/bootstrap` — and `staffOperationsApi`)
 
 - Base: `origin/main` 260475c, checked 2026-11-09. Branch `agent/signup-card-match`, draft PR #1161.
-- Why: incident 2026-11-09 — the teacher's card „Stefania ” (parent „Jelena Shabanova”) and the student's own sign-up found no exact match; `bootstrapCurrentAccount` made `self_<uid>` (`accountLinkSource: no_exact_match`) and lessons / words split until a manual merge.
-- Done: `functions/account-bootstrap-core.js` `likelyExistingCards` — same first name (trimmed, case/diacritics-free, Š/Ш→sh, Ž/Ж→zh, Cyrillic→Latin, y/j→i, double letters) AND (a sign-up surname equal to the card's surname or a parent's surname on the card — Shabanov/Shabanova counts — OR the sign-up e-mail / profile phone on the card); only live cards (active, not merged, not trashed, not converted to parent, not this login's). Siblings (another first name) are never suggested. Used on every `create` plan (student and parent child; parent: the parent's own surname too). Never auto-linked: the card is still created and gets `possibleExistingCardIds` + `possibleExistingCheckedAt`; an `accountLinkReviews` row with reason `possible_existing_card_created` (+ `createdStudentId`, `createdStudentName`, candidates with `matchReasons`/`matchText`) — not a block (`accountLinkStatus` stays `linked`), not closed by later sign-ins (`reviewClosedByBootstrap`); `listAccountLinkReviews` hides it once the created card is merged away / gone. The sign-in response gets only `possibleExistingCount`, no candidate data; the approval response passes it on.
+- Why: incident 2026-11-09 — the teacher's card „Marta ” (parent „Jelina Shokolova”) and the student's own sign-up found no exact match; `bootstrapCurrentAccount` made `self_<uid>` (`accountLinkSource: no_exact_match`) and lessons / words split until a manual merge.
+- Done: `functions/account-bootstrap-core.js` `likelyExistingCards` — same first name (trimmed, case/diacritics-free, Š/Ш→sh, Ž/Ж→zh, Cyrillic→Latin, y/j→i, double letters) AND (a sign-up surname equal to the card's surname or a parent's surname on the card — Shokolov/Shokolova counts — OR the sign-up e-mail / profile phone on the card); only live cards (active, not merged, not trashed, not converted to parent, not this login's). Siblings (another first name) are never suggested. Used on every `create` plan (student and parent child; parent: the parent's own surname too). Never auto-linked: the card is still created and gets `possibleExistingCardIds` + `possibleExistingCheckedAt`; an `accountLinkReviews` row with reason `possible_existing_card_created` (+ `createdStudentId`, `createdStudentName`, candidates with `matchReasons`/`matchText`) — not a block (`accountLinkStatus` stays `linked`), not closed by later sign-ins (`reviewClosedByBootstrap`); `listAccountLinkReviews` hides it once the created card is merged away / gone. The sign-in response gets only `possibleExistingCount`, no candidate data; the approval response passes it on.
 - Admin sees it: „Uued kontod” → „Vajab otsust” (`LinkReviewsCard.jsx`): links to both cards, „Ava ühendamine” (the existing `MergeCardsModal`, existing card kept, new card as the source; after the merge the notice is dismissed), „Pole sama inimene”. Also Õpilased → „Võimalikud topeltkaardid” (`duplicateCandidates.js`: new reason `signup_match`, high confidence). The approval notice says when the new card may belong to an existing one. `potentialDuplicateIds` did not exist anywhere; not used. `functions/student-merge.js` not touched.
 - Checks: `cd functions && npm test` → 547/547 (new `account-signup-card-match.test.js`, 9 cases incl. the incident, siblings, transliteration, notice); crm-v2 eslint on touched files clean; `npx vitest run src/features/accounts src/features/students/duplicateCandidates.test.js` → 3 files / 31 passed (new `LinkReviewsCard.test.jsx`); full `npx vitest run --maxWorkers=4 --testTimeout=120000` (load average ~180) → 549 files passed, 7 failed only by load (live-room, worksheet-studio, studentWorksheetFlow, StudentProfilePage, LessonGeneratorBar.art); those 7 re-run alone → 7 files / 67 passed. Emulator test not run (local Java 8). Nothing run against production; no deploy.
 - Limits: only new sign-ups are checked (existing duplicates: use „Võimalikud topeltkaardid”). Pre-existing, not changed here: `/accounts/bootstrap` returns blocking `reviews` with candidate names/e-mails to the signing-in user.
 - Next safe step: after deploy, register a test student with a first name + parent surname of a test card and see the notice in „Uued kontod”.
 ## 2026-11-09 · agent/merge-guard-unmerge — „Liida kaardid” guard against two different children + „Võta ühendamine tagasi” · ⚠ functions changed, need deploy
 
-- Base: `origin/main` 260475c, checked 2026-11-09. Branch `agent/merge-guard-unmerge`, draft PR. Incident: two different girls „Stefania” (Matemaatika 10. kl / Yelyzaveta, no parent vs Eesti keel C1 12. kl / Pavel / parent Jelena Shabanova) were merged; undone by hand by the owner.
+- Base: `origin/main` 260475c, checked 2026-11-09. Branch `agent/merge-guard-unmerge`, draft PR. Incident: two different girls „Marta” (Matemaatika 10. kl / Yelyzaveta, no parent vs Eesti keel C1 12. kl / Pavel / parent Jelina Shokolova) were merged; undone by hand by the owner.
 - Guard: preview `differentPerson` (surname, grade, parent, subject + teacher with no overlap, birth year — `student-card-merge-core.js differentPersonSignals`); red block in `MergeCardsModal` + second tick „Kinnitan, et see on sama laps”; server 409 `different_person` without `confirmedDifferences: true` (`/students/merge-cards`). Subject: main never overwrote a lesson's own subject; a subject-less lesson got the other card's subject only when that card had exactly one active subject — now also for archived / multi-subject cards (`sourceLessonSubject`), never the kept card's.
 - Undo: merge records before/after of every moved record (`studentCardMerges/{oldId}/undo/*`, same batch), cards / per-card marks / price patch / account links in `studentCardMerges/{oldId}.undo`, tombstone `mergeUndoVersion: 1`. New admin route `/students/unmerge-cards` (`unmergeStudentCards`, preview → `confirmed: true`): restores only fields still holding the merge's value, deletes nothing, `activityLog/student-card-unmerge-*`. UI `MergeHistoryCard.jsx` „Ühendamised” on the merged-away and the kept card, `askConfirm`; older merges: button disabled, „Vana ühendamine — tagasi võtmiseks pöördu administraatori poole”. Details: ARCHITECTURE.md „Guard and undo”.
 - Checks: `node --test` (functions) 542 → 541 passed + `own-word-speed` timing flake (passes alone); emulator `student-merge-emulator.integration.js` 10/10 (with a warm-up write; cold emulator under load ~27 timed out the first test at 60 s); crm-v2 eslint on touched files 0 errors; full `npx vitest run` under load ~380: 526 files passed, 30 failed only by timeouts/load (none in the merge files) → those 30 re-run with `--maxWorkers=3`: 28 passed, the last 2 (LiveRoom typing / wordTap) pass alone, as on main.
@@ -4163,11 +4178,11 @@
 - Demjan (`students/self_1XzTfh9UPjSovuGSIp1AirEikDj1`): assigned (worksheetAssignments, `source: learning_library`) a2-017 discover, a2-018 discover, a2-k01 practice, and the Õpik sheets of a2-017 / a2-018 / a2b1-012.
 - Õpik sheets published (`curriculumLessons/{id}/worksheets/opik`, v1, role focus, slot 4): b1b2-016 (sihitis, own wording), a2-017, a2-018, a2b1-012 (kohakäänded, own wording).
 - Course republish: all B1 (a2b1-module-01…18, a2b1-suuline-01) and B2 (b1b2-module-01…18, b1b2-suuline-01, b1b2-kaanded-01) sheets from `main` 2048ae7 — 563 sheets, new version each (old versions kept in `worksheetVersions`); gates had no new problems. Check after: 569 published B1/B2 sheets, 0 dictation blocks, 273 `g_listen` blocks. Already assigned sheets keep their own copy.
-- Aleksandr Smirnov (`students/self_ZoQ8Yxq32mTYahNBgS38wc3NQbr1`): target level B1 → A2 (card + both enrollments); `progressPoints` A2 40 % (2026-07-11, „Algus”) and A2 56 % (2026-11-04). A mock exam 64 % point added by mistake (it was Mihhail's, B1) was removed; its data is kept in the `activityLog` entry `progress_point.removed`. Password link sent from the card („Saada parooli link”) on the owner's request.
-- Jekaterina Smirnova: account `uycDNrijeWSMOgvP1XQdUz48Qta2` (katjunja72@mail.ru) approved as parent and linked to Nicole, Mihhail and Aleksandr (`users.linkedStudentIds`, cards `linkedParentIds`); the older account `0Vfzzkqhk5bsD0kXvucZB5dPim32` (mail.ee, linked since summer) left unchanged. No approval e-mail was sent.
-- Jekaterina Lesnikova: card `AW06EySetZFjZ2ILyIQI` (archived, had the login) merged into `zZQxk01bC3guSMFBCvxH` with the app's „Liida kaardid” (preview checked; 4 invoices, 2 lessons, 1 payment, schedule moved; amounts and numbers unchanged).
+- Artur Petrov (`students/self_ZoQ8Yxq32mTYahNBgS38wc3NQbr1`): target level B1 → A2 (card + both enrollments); `progressPoints` A2 40 % (2026-07-11, „Algus”) and A2 56 % (2026-11-04). A mock exam 64 % point added by mistake (it was Mihhail's, B1) was removed; its data is kept in the `activityLog` entry `progress_point.removed`. Password link sent from the card („Saada parooli link”) on the owner's request.
+- Katrin Petrova: account `uycDNrijeWSMOgvP1XQdUz48Qta2` (katrin.petrova@example.com) approved as parent and linked to Nicole, Mihhail and Aleksandr (`users.linkedStudentIds`, cards `linkedParentIds`); the older account `0Vfzzkqhk5bsD0kXvucZB5dPim32` (mail.ee, linked since summer) left unchanged. No approval e-mail was sent.
+- Jelena Lepikova: card `AW06EySetZFjZ2ILyIQI` (archived, had the login) merged into `zZQxk01bC3guSMFBCvxH` with the app's „Liida kaardid” (preview checked; 4 invoices, 2 lessons, 1 payment, schedule moved; amounts and numbers unchanged).
 - School Mac transcriber (`~/KeeleSeppTranscriber/app`, launchd `ee.keelesepp.transcriber`): backup `~/KeeleSeppTranscriber/backup-202611042340`, code from `main` 63e909c `tools/lesson-transcriber` (monologue transcription #1091, „Pole viga” skip #1066); tests 29/29; restarted 2026-11-04 23:40, started cleanly.
-- Not done / open: accountant decisions above; LHV LinkPay production (owner's application); daily smoke test accounts + secrets (docs/DAILY_SMOKE.md); report text for the Smirnov family is a draft in chat only.
+- Not done / open: accountant decisions above; LHV LinkPay production (owner's application); daily smoke test accounts + secrets (docs/DAILY_SMOKE.md); report text for the Petrov family is a draft in chat only.
 - Next safe step: the owner checks one new invoice's „Maksja” line and, when ready, issues the first „Tunnipakett”; then verify crediting and the first consumed lesson.
 
 ## 2026-11-04 · agent/combined-token-invoice — „Ühine tunnipakett”: one lesson package invoice for a family
@@ -4200,7 +4215,7 @@
 ## 2026-11-04 · agent/invoice-payer-snapshot — new invoices store the payer and e-mail they are sent to (one resolution)
 
 - Base: `origin/main` c0054f8 (#1105), checked 2026-11-04. Finance only; no rules, indexes, data migration or change of issued invoices.
-- Bug: manual invoice `manual_invoice-…` (Kursued, 270 €) stored studentName / payerName „Jekaterina”, parentEmail / payerEmail / parentEmailLower '' but was e-mailed to the card's parent address. Cause: the payer snapshot is taken from the card at creation (`manual-invoice-core.js` and three other copies of the same logic), while the e-mail (`index.js` `sendInvoiceMessage`) resolves the recipient again from the card at sending time with a different field list plus the linked parent account. When the card was incomplete at creation (first name only, no e-mail; filled in afterwards) or the address lived only on the linked parent account, the invoice kept an empty / short snapshot while the e-mail still went out — so the PDF had no e-mail and the parent's `ownsInvoice` (parentEmailLower) could not match. The card rename (`studentsService.rename`) correctly never touches invoices.
+- Bug: manual invoice `manual_invoice-…` (Kursued, 270 €) stored studentName / payerName „(parent first name)”, parentEmail / payerEmail / parentEmailLower '' but was e-mailed to the card's parent address. Cause: the payer snapshot is taken from the card at creation (`manual-invoice-core.js` and three other copies of the same logic), while the e-mail (`index.js` `sendInvoiceMessage`) resolves the recipient again from the card at sending time with a different field list plus the linked parent account. When the card was incomplete at creation (first name only, no e-mail; filled in afterwards) or the address lived only on the linked parent account, the invoice kept an empty / short snapshot while the e-mail still went out — so the PDF had no e-mail and the parent's `ownsInvoice` (parentEmailLower) could not match. The card rename (`studentsService.rename`) correctly never touches invoices.
 - Fix: new `functions/invoice-payer-core.js` (`firstEmail`, `cardPayerEmail`, `cardPayerName`, `invoicePayerSnapshot`, `invoiceRecipient`): studentName = card `name` (trimmed, full); payerName = payerName → companyName → parentName → guardianName → name (adult self-payer); one e-mail = card payerEmail → parentEmail → billingEmail → contactEmail → guardianEmail → email (valid addresses only), else the linked parent account's login e-mail (read in the creating transaction only when the card has none); stored in payerEmail / parentEmail and both `*Lower`. Used by `manualInvoiceRecord` (manual, monthly, lesson package, combined monthly / manual via `combined-invoice-core.js`), `createLessonInvoice` in `index.js`, and `invoiceRecipient` for sending (snapshot first, then the same card resolution) — store and send cannot differ. `/students` list returns `payerEmail` + `linkedParent`.
 - UI: `crm-v2/src/features/finance/invoicePayer.js` (browser mirror, keep field order equal). „Lisa arve” shows „Maksja: … · e-post” under the form and in the preview; with no e-mail and no linked parent account: „Arvel pole saaja e-posti”, first „Loo arve” stops with that warning, a second press creates anyway; a one-word card name gets a hint to fix the card first. `TokenInvoiceDialog` and `monthlyBilling.payerEmailOf` use the same helpers. Display only for old invoices: PDF (`invoice-document.js`) and credit note PDF fall back to `emailRecipient` after payer / parent e-mail; the month list row shows payer e-mail → parent e-mail → emailRecipient.
 - Behaviour change for new invoices: a self-paying adult's own e-mail is now also stored as `parentEmail` / `parentEmailLower` (as the owner asked: the same address everywhere); a card with an invalid e-mail string is no longer copied.
@@ -4772,7 +4787,7 @@
 - Fix: hints of skills trained on worksheets go to `/homework?oskus=<skill>`; „Ülesanded” then shows only sheets with a block of that skill (`tasksForSkill`) with a status line „Kuulamine: N ülesannet teha” and „Näita kõiki ülesandeid”. With none to do: „praegu kuulamisülesandeid ei ole”, the teacher gives new ones, meanwhile „Ava „Minu kursus”” (`/student/kursus`; a self-study sheet counts in „Minu areng” too). Unknown `oskus` is ignored. Grammatika / Sõnavara / Rääkimine hints keep their own pages.
 - One skill table: `crm-v2/src/features/students/skillTasks.js` (new: `TASK_SKILL`, `sheetSkills`, `SKILL_TASKS`, `skillTasksPath`); `autoSkills.js` imports it (no change in scoring). Files: `students/{skillTasks.js,autoSkills.js,levelProgress.js,levelProgress.test.js}`, `homework/{taskList.js,taskList.test.js,LearnerTasksPage.jsx,LearnerTasksPage.test.jsx,learnerTasks.css}`, this file.
 - Checks: `npx vitest run src/features/students src/features/homework src/features/self-study` 54 files, 274 tests passed; eslint on changed files 0.
-- Production data (owner's request the same day, separate from this PR): Anastasiia Lysenko (`students/self_mNjGX9c5FrMZTeDSzXpcoABjSYG3`, B1→B2, teacher Pavel Zakutailo) got 10 listening sheets in `worksheetAssignments` (`source: learning_library`, assignedBy her teacher, no due date): the `listening` block alone of B1→B2 lessons 002, 006, 007, 008, 011, 012, 017, 037, 041, 053 (audio checked 200 `audio/mpeg` on keelesepp-crm-v2.vercel.app), title „Kuulamine: …”, no `phase` (so they do not mark a course lesson as done), plus one `activityLog` `learning_material.assigned`. No trigger on create (only the review e-mail on update); no `homework` doc, so no homework e-mail.
+- Production data (owner's request the same day, separate from this PR): Anna Lõhmus (`students/self_mNjGX9c5FrMZTeDSzXpcoABjSYG3`, B1→B2, teacher Pavel Zakutailo) got 10 listening sheets in `worksheetAssignments` (`source: learning_library`, assignedBy her teacher, no due date): the `listening` block alone of B1→B2 lessons 002, 006, 007, 008, 011, 012, 017, 037, 041, 053 (audio checked 200 `audio/mpeg` on keelesepp-crm-v2.vercel.app), title „Kuulamine: …”, no `phase` (so they do not mark a course lesson as done), plus one `activityLog` `learning_material.assigned`. No trigger on create (only the review e-mail on update); no `homework` doc, so no homework e-mail.
 - Production: no deploy; hosting deploy after merge.
 - Next safe step: review and merge; after deploy open „Minu areng” as a student and tap the Kuulamine hint.
 
@@ -5892,7 +5907,7 @@
   W1, W2b, S0, S1, S2. Reading + writing on Harjuta, listening + speaking on Kasuta.
 - Cast (May, a year before B1; not yet in `docs/COURSE_CAST.md`): spring course at Keelekool Sõna ends Friday 28 May, last test Friday 21 May; summer courses from 7 June
   (morning Maret, evening and online Kadi, speaking club Thursdays at 17 in Pann, administrator Ene). Students Sofia, Tom, Lucía, Dmitri, Olga. Maret learns Italian
-  (daughter in Milan). Two-week plan 31 May – 13 June. **Liis renamed:** the old module's teacher Liis (also in both pictures) is now **Aune** (Aune Kuusk, new teacher at
+  (daughter in Marek). Two-week plan 31 May – 13 June. **Liis renamed:** the old module's teacher Liis (also in both pictures) is now **Aune** (Aune Kuusk, new teacher at
   Keelekool Sõna; no course used the name; Aune, Aunele, Aunelt, Aune kaart). Changed in `a2/module14.js` and `art/visuals/a2-module-14.js` (cast, scene, alt, prompts);
   the pictures themselves are not redrawn. Aune is not in `tools/listening-audio/plan.mjs`' `FEMALE` (a tool file, out of scope), so her voice depends on the transcript's hash:
   `068_d_aune` and `070_t_l2` are worded so that she gets a female voice. If either transcript changes, check the voice or add the name to `FEMALE`.
@@ -7091,7 +7106,7 @@ Raamatupidaja vajutas automaatkande juures „Salvesta”, kuid muudatus jäi sa
   with Anhelina). Now `users/{uid}.calendarTone` (0–5: Sinine, Roheline, Oranž, Lilla, Roosa, Helesinine) wins
   (`calendarGrid.tonesOf` / `teacherTone(key, tones)`); the admin picks it on the teacher's page („Värv kalendris”).
   Only the administrator's calendar loads the staff list, so a teacher's own view still uses the hash colour.
-- Data: Jegor Fjodorov's `calendarTone` = 4 (Roosa), set on the owner's request.
+- Data: Teacher J's `calendarTone` = 4 (Roosa), set on the owner's request.
 - Checks: eslint 0 errors; vitest 2768 passed.
 ## 2026-10-29 · agent/availability-weeks — „Sobivad ajad” week by week
 
@@ -7922,7 +7937,7 @@ required corners — see below why module 18 cannot close it).
 
 ## 2026-10-27 · agent/student-study-plan (2) — „Minu areng” counts Live Classroom lessons right
 
-- Owner 2026-10-27, Aleksandr Dikovitš's „Minu areng”: „он и так делает уроки в Live Classroom, проанализируй эти уроки
+- Owner 2026-10-27, Andres Sepp's „Minu areng”: „он и так делает уроки в Live Classroom, проанализируй эти уроки
   и скорректируй результат”.
 - Live data: 4 recorded lessons with transcripts (10, 11, 17, 18.10). Estonian share of his speech: 27 → 26 → 36 →
   62 %. Longest Estonian sentence on 18.10: 32 words; he self-corrects case forms. 3 held lessons have a course topic.
@@ -7960,7 +7975,7 @@ required corners — see below why module 18 cannot close it).
 
 ## 2026-10-27 · agent/ungraded-blocks — sheet results count only answered, graded tasks
 
-- Owner 2026-10-27, looking at Aleksandr Dikovitš's results: „там, где нет ответов — мы делали, значит; надо внедрить
+- Owner 2026-10-27, looking at Andres Sepp's results: „там, где нет ответов — мы делали, значит; надо внедрить
   не оцениваемые блоки, чтобы это не портило картину”.
 - His answers showed four kinds of false zeros:
   - blocks done in the lesson had no answers but counted 0 (reading 0/6 on 17.10, dictation 0/5 on 12.10);
@@ -8373,7 +8388,7 @@ required corners — see below why module 18 cannot close it).
 
 ## 2026-10-26 · agent/fake-parent-email — made-up e-mails are refused and never mailed; a child's parent e-mail is optional
 
-- Owner 2026-10-26: a homework e-mail to 123@123.com bounced (Aleksei Merzin's card, parentEmail typed in the
+- Owner 2026-10-26: a homework e-mail to 123@123.com bounced (Andrus Mägi's card, parentEmail typed in the
   „Puuduvad andmed” form to get past it). „Да, сделай пункт 2 и сделай это не обязательным пунктом”.
 - Made-up addresses (numeric or test/example/asd… domains, a@a.com, noemail@…): crm-v2/src/utils/placeholderEmail.js
   = functions/email-address-core.js (keep in step).
@@ -8387,7 +8402,7 @@ required corners — see below why module 18 cannot close it).
   test 407 passed; the CI emulator suite passed (exit 0).
 - Deploy: firebase deploy --only functions:notifyHomeworkCreated,functions:staffOperationsApi (owner's yes 2026-10-26).
   Other functions (invoice e-mails) get the recipient filter with the next functions deploy.
-- Open: Aleksei Merzin's card still has 123@123.com — the admin fixes or clears it (the card now warns).
+- Open: Andrus Mägi's card still has 123@123.com — the admin fixes or clears it (the card now warns).
 
 ## 2026-10-26 · agent/works-order — given worksheets in the order to do them, numbered
 
@@ -8420,7 +8435,7 @@ required corners — see below why module 18 cannot close it).
   `BlockKeyPanel.test.jsx` 6 tests, +1 in `homework.test.js`); eslint 0 errors (16 old warnings, none in touched files);
   `npm run build` ok. Local stand (teacher live view + student player on one in-memory assignment, b1b2-007 Kasuta
   „Kõne infotelefonile”): click → panel with 8 answers and script; „Näita õpilasele” → student sees „Õiged vastused 1)…8)”
-  under the task with own red-marked answer kept; panel shows „näidatud 14:52, Aleksei Merzin”. Stand not committed.
+  under the task with own red-marked answer kept; panel shows „näidatud 14:52, Andrus Mägi”. Stand not committed.
 - Limits: the panel is in the sheet flow, so while it is open the teacher's sheet below that task is longer than the
   student's copy (as with the dictation note). Showing answers lets the learner fix answers before „Esita” (score is then
   computed as usual; `liveShownLog` shows what was shown when).
@@ -8502,7 +8517,7 @@ required corners — see below why module 18 cannot close it).
 
 ## 2026-10-26 · agent/direction-level-sync — „Muuda andmeid” level reaches the main study track
 
-- Base: `main` a9d4444. Owner: on Svetlana Pitkevichus's card „Muuda andmeid” set B1 → B2, but „Õppesuunad”
+- Base: `main` a9d4444. Owner: on Sirje Pihlak's card „Muuda andmeid” set B1 → B2, but „Õppesuunad”
   still showed A1 → B1 (the main track only followed a teacher change).
 - `services/firebase/students.js`: `withMainTrack(stored, current, patch)` (teacher, level, target level);
   `withMainTrackTeacher` kept as a wrapper; `update()` sends the card's teacher / level / target level to the main
@@ -9018,10 +9033,10 @@ required corners — see below why module 18 cannot close it).
   Õppevara tabs come from the material's level labels). No backfill needed (reads fall back).
 - Read-only production check (2026-10-24, 97 open cards, 0 stored directions): subjects on cards Eesti keel 90,
   Inglise keel 6 + „Inglise Keel” 1 (same direction), Matemaatika 7; 5 cards already have >1 direction; schedule
-  has 414 entries without a subject (lessons 12). Duplicate candidates 3: Milan / Milan Grozovski (high: same parent
-  account, e-mail, name), Maria / Maria and Mykyta / Mykyta (same name). Children (grade set) 32, of them 19 without a
+  has 414 entries without a subject (lessons 12). Duplicate candidates 3: Marek / Marek Kask (high: same parent
+  account, e-mail, name), Maria / Maria and Mikk / Mikk (same name). Children (grade set) 32, of them 19 without a
   parent account link (9 have their own student account; 10 have no parent contact at all). Parent accounts 39, 3 with
-  no child at all (Anton Kortšomkin, Анна Пищик, Денис Лазарєв).
+  no child at all (Anton Kuusik, Анна Пирожкова, Денис Лазарь).
 - Checks: crm-v2 whole vitest 357 files (356 passed, 1 skipped), 2493 tests: 2490 passed, 3 skipped, 0 failed (new:
   duplicateCandidates 5, studyDirections 5, studentDirectionsModel 3, StudentDirectionsCard 3, StudentParentsCard 3,
   StudyDirectionsCard 2, parents service +2, merge modal / list rewritten); eslint 0 errors (16 warnings, before 18);
@@ -9035,11 +9050,11 @@ required corners — see below why module 18 cannot close it).
   parentContacts e-mails). Until the rules are
   deployed the settings card cannot save and the built-in list is used; until functions are deployed the new merge
   dialog gets the old server answer (preview works, apply ignores `confirmed`, finance / schedule stay behind).
-- Owner decisions: merge Milan + Milan Grozovski? Maria / Maria and Mykyta / Mykyta: two children each („Ei ole
+- Owner decisions: merge Marek + Marek Kask? Maria / Maria and Mikk / Mikk: two children each („Ei ole
   duplikaat”) or one? Save the direction list (add levels for Matemaatika / Emakeel as wanted). Link parents for the
   10 children without any parent contact; check the 3 parent accounts without children.
 - Next safe step: owner merges, deploys rules + `staffOperationsApi`, then saves Seaded → Õppesuunad and runs „Liida”
-  on Milan / Milan Grozovski.
+  on Marek / Marek Kask.
 
 ## 2026-10-24 · agent/calendar-admin-fixes — rooms after „Tühista”, red hour = warning, teacher week grid
 
@@ -9108,18 +9123,18 @@ required corners — see below why module 18 cannot close it).
   - „Muuda andmeid” on a card with several subjects says it edits the main subject and lists the others.
   - Invoicing untouched.
 - Duplicates (read-only, 97 active cards): exact same name — 2 pairs, both one subject (the two „Maria” are two
-  children per the owner; two „Mykyta” cards, one from a parent account, one from the learner's own registration).
-  Same parent + similar name + different subjects — 1 pair („Milan” English / „Milan Grozovski” Estonian, same
+  children per the owner; two „Mikk” cards, one from a parent account, one from the learner's own registration).
+  Same parent + similar name + different subjects — 1 pair („Marek” English / „Marek Kask” Estonian, same
   grade): very likely one child on two cards. Not merged (owner decides; „Liida kaardid” keeps both subjects).
 - Files: crm-v2/src/features/students/{EnrollmentManager.jsx (new), similarStudents.js (+test, new),
   StudentProfilePage.jsx, StudentsPage.jsx, StudentForm.jsx, StudentLessonsPanel.jsx, subjects.js,
   studentProfileTabs.css} + tests; features/parents/ParentsPage.jsx (+test); styles/index.css.
 - Checks: crm-v2 whole vitest 347 files passed + 1 skipped, 2441 tests: 2438 passed, 3 skipped, 0 failed (students +
   parents 118 → +12 new); eslint 0 errors (18 old warnings); `npm run build` ok. Visual check on a local stand
-  (card: add „inglise keel” → „Inglise keel · Anhelina Korotka”, notice, Tunnid with subjects, Arveldus price field;
+  (card: add „inglise keel” → „Inglise keel · Teacher K”, notice, Tunnid with subjects, Arveldus price field;
   „Lisa õpilane” warning and its link; `/parents?student=`); stand not committed.
 - Deploy: frontend only (goes with main). No rules / functions.
-- Owner decisions: merge „Milan” + „Milan Grozovski” (and the two „Mykyta”) with „Liida kaardid”?
+- Owner decisions: merge „Marek” + „Marek Kask” (and the two „Mikk”) with „Liida kaardid”?
 - Next safe step: merge; the administrator adds a second subject on a card and sets its price in Arveldus.
 
 ## 2026-10-24 · agent/learner-announcements — „Teated”: the school's announcements before the learner portal opens
@@ -10155,14 +10170,14 @@ required corners — see below why module 18 cannot close it).
   - functions `node --test`: 319/319.
 - Production: frontend with the merge (Vercel). The functions change needs a functions deploy (owner's yes).
 
-## 2026-10-21 · production data — Timur Varik and Timur Saipov: one card each (owner)
+## 2026-10-21 · production data — Tiit Vaher and Toomas Rand: one card each (owner)
 
-- Owner: the invoice student picker showed two cards for each Timur. Timur Varik has Estonian (Elena), English and
-  maths (Liza), all 20 €; Timur Saipov has Estonian with Pavel, 25 €.
+- Owner: the invoice student picker showed two cards for each Timur. Tiit Vaher has Estonian (Elena), English and
+  maths (Liza), all 20 €; Toomas Rand has Estonian with Pavel, 25 €.
 - **Varik.**
   - The „(matem)” card (wrongly subject „Inglise keel”) and its 8 records were tagged Matemaatika, then the card was
     merged into the English card `aoesCvGrQLxN7GEFMp1L` (student-merge.js: 5 lessons, 3 schedule).
-  - Kept card: name „Timur Varik”, enrollments Inglise keel + Matemaatika (Yelyzaveta), Eesti keel (Elena),
+  - Kept card: name „Tiit Vaher”, enrollments Inglise keel + Matemaatika (Yelyzaveta), Eesti keel (Elena),
     teacherUids both.
   - studentRevenuePlans: 2000 cents with subjectPrices Matemaatika and Eesti keel at 2000; the merged card's plan was
     set inactive.
@@ -10171,7 +10186,7 @@ required corners — see below why module 18 cannot close it).
 - **Saipov.**
   - The card without an account `WA4gQD348heNl4ekkwTD` was merged into the card with the account
     `CJHcCsxtMnxZF17Rh947` (2 schedule entries).
-  - Kept card: name „Timur Saipov”, Eesti keel B1 with Pavel only; a new revenue plan at 2500 cents for 60 min,
+  - Kept card: name „Toomas Rand”, Eesti keel B1 with Pavel only; a new revenue plan at 2500 cents for 60 min,
     1 lesson a week.
   - Elena's 3 past lessons keep their own teacher.
 - Invoices were not moved; both kept cards already had them.
@@ -10362,7 +10377,7 @@ required corners — see below why module 18 cannot close it).
     (Mon 9:00, Wed 16:00, Thu 9:00). Their events come from another calendar, so Google answers 400 Bad Request.
     Each new attempt set `lastPushError` again, and 9 delete jobs piled up in `calendarSyncOutbox` (Oct 5–21).
   - The chip date „5. okt” was `lastSyncAt`, the import time; import has been off since 2026-10-05.
-  - **Security:** users/{uid}.gcal of Pavel and Anhelina Korotka still held the old OAuth access/refresh tokens.
+  - **Security:** users/{uid}.gcal of Pavel and Teacher K still held the old OAuth access/refresh tokens.
     Every teacher can read users docs (`isStaff`). The migration to calendarConnections wrote the public metadata with
     a merge, which kept the token fields.
 - Changes:
@@ -10438,7 +10453,7 @@ required corners — see below why module 18 cannot close it).
   learner) removed the person from Lapsevanemad, the main tab for watching payers.
 - Fix: `parent-to-student-core.js` marks the account `selfPayer: true`; `parentsService.list` lists self-payers too;
   `parentMatchesStudent` gives them their own card (linkedUserId / studentUid / linkedUserIds); badge „Õpib ise”.
-- Production: one account was converted before the fix (Olena Polishchuk, 2026-10-20) — gets `selfPayer: true` after
+- Production: one account was converted before the fix (Helena Kovalchuk, 2026-10-20) — gets `selfPayer: true` after
   deploy with the owner's permission.
 - Checks: vitest parents + services 172/172, functions parent-to-student-core 3/3.
 - Deploy after merge: `functions:staffOperationsApi`.
@@ -10549,7 +10564,7 @@ required corners — see below why module 18 cannot close it).
 - Checks: vitest finance/students/services/parents 390/390, eslint clean, functions node --test 316/316; emulator
   test „one card, two subjects” in finance-emulator.integration.js (CI).
 - After merge (owner permission): deploy `firestore:rules` and `functions:manualInvoiceApi`; then copy the maths price
-  of Stefania and the English price of Aleksandr Smirnov from their archived cards' plans into `subjectPrices`.
+  of Marta and the English price of Artur Petrov from their archived cards' plans into `subjectPrices`.
 - Next: (step 5 „remove packages” cancelled 2026-10-21 — packages/tokens stay.)
 ## 2026-10-20 · agent/availability-poll — „Sobivad ajad”: a page the school sends to learners to mark suitable times
 
@@ -10585,8 +10600,8 @@ required corners — see below why module 18 cannot close it).
 - Tests: vitest 581 (students, parents, services, components, worksheet-studio, generator ui), eslint clean; emulator
   tests: #517 ones + „two teachers of one child” (security-access-emulator.integration.js) — CI.
 - Deployed 2026-10-20 (owner „сливай и выкладывай”): #686 merged, live rules checked equal to main, then
-  `firebase deploy --only firestore:rules`. The 4 cards without a teacher got one (owner): Viktoria and Aleksei Merzin —
-  Pavel Zakutailo; „Михаил Мач” and „Mihhail” — Jegor Fjodorov (probably one boy; not merged, owner: do not touch).
+  `firebase deploy --only firestore:rules`. The 4 cards without a teacher got one (owner): Viktoria and Andrus Mägi —
+  Pavel Zakutailo; „Михаил Лукин” and „Mihhail” — Teacher J (probably one boy; not merged, owner: do not touch).
 - Verified in production as two teachers (custom-token sign-in, reads only): own students, schedule, lessons, homework,
   worksheets, results and messages load; a foreign card is refused; on a shared child the teacher's own lessons load
   and „all lessons of the child” is refused.
@@ -10597,8 +10612,8 @@ required corners — see below why module 18 cannot close it).
 - main checked: origin/main after #684 (2026-10-20). Production data done earlier today with the owner's permission:
   subject backfill (136 lessons, 121 Google-synced schedule entries, 51 homework; 352 never-synced schedule entries left
   untouched so no write pushes old lessons into teachers' Google calendars — the CRM places them by teacher), 8 pairs of
-  cards merged (`functions/student-merge.js`, schedule moved, finance left on the archived cards): Stefania, Georg,
-  Aleksandr and Mihhail Smirnov now have two subjects on one card; Artur Karpovits, Timur, Mariam, Monika lost a
+  cards merged (`functions/student-merge.js`, schedule moved, finance left on the archived cards): Marta, Georg,
+  Aleksandr and Mihkel Petrov now have two subjects on one card; Arvo Karp, Timur, Mariam, Monika lost a
   duplicate. The two Marias are two children (owner). Script logs: activityLog `subject.backfilled`, `student.cards_merged`.
 - This step: `crm-v2/src/features/students/subjects.js` (subject of a record: own field → teacher's track → the card's
   only subject) and `SubjectSwitcher.jsx` („Kõik · Eesti keel · Matemaatika”, shown only with 2+ subjects).
@@ -10608,7 +10623,7 @@ required corners — see below why module 18 cannot close it).
   Invoices are not filtered (one invoice per family).
 - Checks: vitest students + parents 97/97 + subjects.test 2/2, eslint 0 errors.
 - Next steps: teacher sees only their subject (UI + firestore.rules) → price per subject + one invoice with lines per
-  subject (Stefania maths and Aleksandr English prices stayed on the archived cards) → remove packages.
+  subject (Marta maths and Aleksandr English prices stayed on the archived cards) → remove packages.
 
 ## 2026-10-20 · agent/board-page-menu — Live Classroom: the page ⋯ menu names its page; right click on any tab
 
@@ -10869,7 +10884,7 @@ required corners — see below why module 18 cannot close it).
 - **Production (owner's permission, 2026-10-19):**
   - `vercel deploy --prod` of d6309c4 plus the calendar fix (cherry-pick of 1019c2a), built from the detached worktree `keelesepp-deploy`;
   - 299 of the 300 A2 sheets are published with `publish-v2.cjs`. Their earlier versions were batch writes on 2026-10-13 (17:46–17:51 and 22:24), so they were marked as vetted;
-  - a2-002 Avasta is **not** published: it has a real hand edit by Yelyzaveta Lukiianchuk (v8, 2026-10-14). The owner decides whether to overwrite it.
+  - a2-002 Avasta is **not** published: it has a real hand edit by Teacher Y (v8, 2026-10-14). The owner decides whether to overwrite it.
 - Not done: C1 modules 4–10.
 - Next safe step: C1 module 4 the same way.
 
@@ -10898,7 +10913,7 @@ required corners — see below why module 18 cannot close it).
 - **C1 module 2** (est-c1-011…020) is done the same way. The scripts are c1m02_NNN.py; there are art prompts for all 10 pictures. 018 is word order and information structure, 019 is the more complex uses of the cases, 020 is the module exam (`assessment`, writing part 1 from two charts). Audio is built for the new listening blocks. Checks: `vitest src/features/worksheet-generator` passes 705 tests; the module gate has no problems. Module 2 is **not yet deployed or published**: that waits for the owner's permission.
 - Module 2 was deployed and published 2026-10-18 with the owner's permission (30 sheets).
 - **C1 module 3** (est-c1-021…030) is done the same way. 025 has a data summary from a chart; 028 is past tenses in coherent text, 029 is moods and modality, 030 is the module exam (`assessment`). Audio is built. Checks: `vitest src/features/worksheet-generator` passes 705 tests; the module gate has no problems. 
-- Personal sheet: a B1 test (reading and writing, 90 min) for Mihhail Smirnov was saved and published on the owner's request (`studentWorksheetDrafts/zuB96TFbpLCCqf0a919V`, assignment with the same id).
+- Personal sheet: a B1 test (reading and writing, 90 min) for Mihkel Petrov was saved and published on the owner's request (`studentWorksheetDrafts/zuB96TFbpLCCqf0a919V`, assignment with the same id).
 - Not done: C1 modules 4–10 are still the old design.
 - Module 3 was deployed (2526b0b) and its 30 sheets were published on 2026-10-19 with the owner's permission.
 - Queue (owner, 2026-10-19): C1 modules 4–10, then the A2 course in template v3.
@@ -10953,7 +10968,7 @@ required corners — see below why module 18 cannot close it).
 ## 2026-10-18 · agent/calendar-student-link — calendar: the student's current name and a link to the card; student card: next lessons of a weekly series
 
 - main checked: f9b9fbb (2026-10-18). Requests from the team chat (Oleksiy, 2026-10-17): #bug #high_priority #calender „сделать кликабельным ученика в занятии… имя обновляется, если обновил карточку”; #bug #low_priority #student_card „не отображаются будущие часы занятий, если карточка ученика была изменена”.
-- Cause 1: a `schedule` lesson keeps `studentName` from the day it was planned (24 of 666 lessons had an old name, e.g. „Agata” → „Agata Kuzina”). Now `calendarView.withCurrentStudentNames()` shows the name on the student card (by `studentId`; the stored name stays as fallback; groups untouched). No data rewrite.
+- Cause 1: a `schedule` lesson keeps `studentName` from the day it was planned (24 of 666 lessons had an old name, e.g. „Agata” → „Aita Kuusk”). Now `calendarView.withCurrentStudentNames()` shows the name on the student card (by `studentId`; the stored name stays as fallback; groups untouched). No data rewrite.
 - The lesson panel title is a link to `/students/<id>` (individual lessons with a known card).
 - Cause 2 (not the rename): the card's „Tulevased tunnid” dropped every weekly series whose start date was in the past. Now it lists the dated occurrences of the next 8 weeks (`occurrencesForDates`, cancelled and marked ones left out); undated entries stay one weekly line.
 - Files: `features/calendar/calendarView.js`, `CalendarPage.jsx`, `LessonPanel.jsx`, `calendarV2.css`, `features/students/StudentLessonsPanel.jsx`, tests (`calendarView.test.js`, `LessonPanel.integrity.test.jsx`, new `StudentLessonsPanel.test.jsx`).
@@ -10973,7 +10988,7 @@ required corners — see below why module 18 cannot close it).
 
 ## 2026-10-17 · agent/parent-to-student — „See on õpilane”: a parent account that is really the learner
 
-- main checked: 5521e1a (2026-10-17). Owner: a learner registered as a parent (Veronika Bistrova); the admins must be able to fix this themselves.
+- main checked: 5521e1a (2026-10-17). Owner: a learner registered as a parent (Viktoria Bobrova); the admins must be able to fix this themselves.
 - Server: `POST staffOperationsApi /accounts/parent-to-student` (admin only, `requestId` idempotent) in `functions/index.js`; plan in `functions/parent-to-student-core.js` (+ test). The account leaves `linkedParentIds/linkedParentId/parentUid/guardianUid` of that card and joins `linkedUserIds/linkedUserId/studentUid`; `parentName/parentEmail` stay (payer). Role → student, unless the account has other active children (then parent stays and student is added). Claims follow. Audit: `activityLog/parent-to-student-<id>` with before-values. Staff and super-admin accounts are refused.
 - UI: „Lapsevanemad” card footer (admin) → „See on õpilane” → choose the card → „Muuda õpilaseks”. Service: `accountApprovalsService.convertParentToStudent`.
 - Checks: functions `npm test` 297 pass; vitest parents + accountApprovals 27 pass.
@@ -11234,7 +11249,7 @@ required corners — see below why module 18 cannot close it).
   card's study tracks (`enrollments`), while Õpetajad (counter) and the teacher's card used the main `teacher` /
   `teacherUid` / old `teacherUids`; „Muuda” changed only the main teacher, so 7 production cards disagree.
 - `utils/teachers.js`: `teachesStudent(student, teacher)` / `tracksTaughtBy` (active tracks by name, by account
-  when a track names nobody); the bare „Jegor” = Jegor Fjodorov (exact alias only). TeachersPage counter and
+  when a track names nobody); the bare „Jegor” = Teacher J (exact alias only). TeachersPage counter and
   TeacherProfilePage use it; the teacher's card lists all students (was the first 12), sorted, with subject · level.
 - `studentsService.update`: changing the teacher also moves the only / main stored track (`withMainTrackTeacher`);
   `teacherUids` are rebuilt from the updated tracks.
@@ -11330,7 +11345,7 @@ required corners — see below why module 18 cannot close it).
 
 ## 2026-10-15 · agent/cancel-sent-invoice — an e-mailed unpaid invoice can be cancelled
 
-- Owner: Mykyta's mother registered with a wrong e-mail; invoice KS-2026-094 went there and could not be cancelled
+- Owner: Mikk's mother registered with a wrong e-mail; invoice KS-2026-094 went there and could not be cancelled
   („Sent invoices need a separate correction”), the corrected KS-2026-098 exists.
 - `invoice-cancellation-core.js`: a sent invoice is cancellable with `afterSending: true` (the admin's confirmation);
   paid / credited / lesson-linked / credit-noted invoices still never. `manualInvoiceApi /cancel` takes `afterSending`,
@@ -11375,7 +11390,7 @@ required corners — see below why module 18 cannot close it).
 ### 2026-10-27 — Ärinäitajad: teacher pay per teacher (agent/finance-teacher-pay)
 
 - Owner: „доход с каждого учителя, у Ангелины час стоит 10 евро, у Егора 10 и у Лизы 12”.
-- Production write on owner request: `users/{uid}.workHourlyRateCents` Anhelina Korotka 1000, Jegor Fjodorov 1000, Yelyzaveta Lukiianchuk 1200, each with a `workTimeAudit` `rate_updated` entry (same shape as the Palk ja kulud rate button).
+- Production write on owner request: `users/{uid}.workHourlyRateCents` Teacher K 1000, Teacher J 1000, Teacher Y 1200, each with a `workTimeAudit` `rate_updated` entry (same shape as the Palk ja kulud rate button).
 - `businessReport.js`: facts carry `occurrence` + `minutes`; `withTeacherPay` — hours given (held, unmarked, covered, charged no-show; a group lesson once) × rate → `payCents`, `schoolCents`; `report.pay { payCents, schoolCents, unrated }`. FinanceDashboard loads `teachersService.list()`.
 - UI: teacher table columns Tunde, Tunnitasu, Õpetaja tasu, Koolile jääb; cards „Õpetajate tasu”, „Koolile jääb”.
 - Checks: finance vitest 183 passed; full verify below in the PR. Read-only run Oct 2026: teacher pay 1 094,83 €, school keeps 4 070,51 €; Pavel and Elena have no rate.

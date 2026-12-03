@@ -353,7 +353,7 @@ export default function GroupsPage({ repository = groupsService, studentReposito
     {admin ? <GroupContactsPanel groups={state.data.groups} user={user} saving={saving} {...(contactsRepositories ? { repositories: contactsRepositories } : {})}
       onAddToGroup={async (group, student) => { await repository.setStudent(group, student, true, user); await state.reload(); }} /> : null}
 
-    {openGroup ? <GroupDetailDialog group={openGroup} members={openGroup.students.map((id) => studentMap.get(id)).filter(Boolean)} saving={saving} canEdit={admin}
+    {openGroup ? <GroupDetailDialog group={openGroup} members={openGroup.students.map((id) => studentMap.get(id)).filter(Boolean)} saving={saving} canEdit={admin} user={user}
       onEdit={() => { setOpenGroupId(''); openEdit(openGroup); }} onInterest={admin && studentRepository.saveGroupInterest ? saveInterest : undefined}
       onRemove={(student) => changeMember(openGroup, student, false)} onFill={() => { setOpenGroupId(''); setFillGroupId(openGroup.id); }} onClose={() => setOpenGroupId('')} /> : null}
 

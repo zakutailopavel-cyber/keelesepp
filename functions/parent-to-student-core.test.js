@@ -2,10 +2,10 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { parentToStudentPlan } = require("./parent-to-student-core");
 
-const card = { id: "card-1", name: "Veronika Bistrova", linkedParentIds: ["u1"], linkedParentId: "u1", parentUid: "u1", linkedUserIds: [], email: "" };
+const card = { id: "card-1", name: "Viktoria Bobrova", linkedParentIds: ["u1"], linkedParentId: "u1", parentUid: "u1", linkedUserIds: [], email: "" };
 
 test("an adult registered as her own parent becomes the learner on her card", () => {
-  const { studentPatch, userPatch, keepParent } = parentToStudentPlan({ uid: "u1", student: card, profile: { role: "parent", childName: "Veronika Bistrova" }, email: "Vero@Mail.com" });
+  const { studentPatch, userPatch, keepParent } = parentToStudentPlan({ uid: "u1", student: card, profile: { role: "parent", childName: "Viktoria Bobrova" }, email: "Vero@Mail.com" });
   assert.equal(keepParent, false);
   assert.deepEqual(studentPatch.linkedParentIds, []);
   assert.equal(studentPatch.linkedParentId, null);

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import StudentDirectionsCard from './StudentDirectionsCard.jsx';
 
 const student = {
-  id: 's1', name: 'Milan', subject: 'Eesti keel',
+  id: 's1', name: 'Marek', subject: 'Eesti keel',
   enrollments: [
     { id: 'et', subject: 'Eesti keel', teacher: 'Pavel Zakutailo', teacherUid: 'p1', level: 'A2', targetLevel: 'B1', active: true },
     { id: 'ma', subject: 'Matemaatika', teacher: 'Yelyzaveta', teacherUid: 'y1', active: true, status: 'paused' },

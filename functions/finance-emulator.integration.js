@@ -4709,7 +4709,7 @@ test("„Minu kassa”: teacher hands cash to a listed receiver, receiver confir
   await db.collection("cashSettings").doc("receivers").delete();
   await Promise.all([
     db.collection("users").doc(adminUid).set({ role: "admin", displayName: "Pavel Admin", email: "zakutailo.pavel@gmail.com" }, { merge: true }),
-    db.collection("users").doc(oleksiyUid).set({ role: "admin", displayName: "Oleksiy Skoryk", email: "box-oleksiy@example.com" }),
+    db.collection("users").doc(oleksiyUid).set({ role: "admin", displayName: "Oleg Karu", email: "box-oleksiy@example.com" }),
     db.collection("users").doc(teacherUid).set({ role: "teacher", displayName: "Box Teacher", email: "box-teacher@example.com" }),
     db.collection("users").doc(otherUid).set({ role: "teacher", displayName: "Box Other", email: "box-other@example.com" }),
     db.collection("users").doc(tokenUid(financeToken)).set({ role: "finance", displayName: "Box Finance", email: "box-finance@example.com" }),

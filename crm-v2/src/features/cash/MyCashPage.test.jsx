@@ -16,7 +16,7 @@ const items = [
 ];
 const box = (extra = {}) => ({
   onHandCents: 5000, pendingOutCents: 0, availableCents: 5000, ever: true, items, handovers: [], incoming: [], received: [],
-  receivers: [{ uid: 'pavel', name: 'Pavel Zakutailo' }, { uid: 'oleksiy', name: 'Oleksiy Skoryk' }], isReceiver: false, ...extra,
+  receivers: [{ uid: 'pavel', name: 'Pavel Zakutailo' }, { uid: 'oleksiy', name: 'Oleg Karu' }], isReceiver: false, ...extra,
 });
 const teacher = { uid: 'mari', displayName: 'Mari', roles: ['teacher'] };
 
@@ -26,7 +26,7 @@ function renderAt(element, user = teacher, path = '/kassa/minu') {
 
 describe('Minu kassa', () => {
   it('shows only the teacher’s own cash: on hand, entries not handed over, hand-overs', async () => {
-    const api = { cashMine: vi.fn().mockResolvedValue(box({ handovers: [{ id: 'h1', toName: 'Pavel Zakutailo', amountCents: 3000, handedAt: '2026-11-05', status: 'active' }, { id: 'h0', toName: 'Oleksiy Skoryk', amountCents: 1000, handedAt: '2026-11-02', status: 'rejected', rejectNote: 'sain ainult 5 €' }] })) };
+    const api = { cashMine: vi.fn().mockResolvedValue(box({ handovers: [{ id: 'h1', toName: 'Pavel Zakutailo', amountCents: 3000, handedAt: '2026-11-05', status: 'active' }, { id: 'h0', toName: 'Oleg Karu', amountCents: 1000, handedAt: '2026-11-02', status: 'rejected', rejectNote: 'sain ainult 5 €' }] })) };
     renderAt(<MyCashPage api={api} />);
     expect(await screen.findByText('50,00 €', { selector: '.my-cash-summary strong' })).toBeInTheDocument();
     const list = screen.getByRole('region', { name: 'Käes, üle andmata' });
@@ -44,7 +44,7 @@ describe('Minu kassa', () => {
     const dialog = screen.getByRole('dialog', { name: 'Andsin raha üle' });
     const submit = within(dialog).getByRole('button', { name: /Andsin üle/ });
     expect(submit).toBeDisabled(); // no receiver chosen yet
-    fireEvent.click(within(dialog).getByLabelText('Oleksiy Skoryk'));
+    fireEvent.click(within(dialog).getByLabelText('Oleg Karu'));
     expect(submit).toHaveTextContent('50,00 €');
     fireEvent.click(within(dialog).getByLabelText('Valin kirjed'));
     expect(submit).toBeDisabled(); // nothing chosen = 0 €
@@ -52,7 +52,7 @@ describe('Minu kassa', () => {
     expect(submit).toHaveTextContent('25,00 €');
     fireEvent.click(submit);
     await waitFor(() => expect(api.requestCashHandover).toHaveBeenCalledWith(expect.objectContaining({ toUid: 'oleksiy', itemIds: ['r1'] })));
-    expect(await screen.findByText(/ootab, et Oleksiy Skoryk kinnitab/)).toBeInTheDocument();
+    expect(await screen.findByText(/ootab, et Oleg Karu kinnitab/)).toBeInTheDocument();
   });
 
   it('nothing to give: the button is disabled; a pending hand-over can be taken back', async () => {
@@ -86,8 +86,8 @@ describe('Minu kassa', () => {
   it('the admin’s Kassa: pending hand-overs for them, their own cash, receivers’ setting, a teacher who left', async () => {
     const api = {
       cashSummary: vi.fn().mockResolvedValue({ isAdmin: true, entries: [], balances: [{ uid: 'mari', name: 'Mari', cents: 5000, pendingOutCents: 5000 }, { uid: 'gone', name: 'Kadunud', cents: 1000, inactive: true }], people: [] }),
-      cashMine: vi.fn().mockResolvedValue(box({ incoming: [{ id: 'h5', fromName: 'Mari', amountCents: 5000, handedAt: '2026-11-11', status: 'pending' }], receivers: [{ uid: 'oleksiy', name: 'Oleksiy Skoryk' }] })),
-      cashReceiverSettings: vi.fn().mockResolvedValue({ saved: false, receivers: [{ uid: 'pavel', name: 'Pavel Zakutailo' }, { uid: 'oleksiy', name: 'Oleksiy Skoryk' }], people: [{ uid: 'pavel', name: 'Pavel Zakutailo' }, { uid: 'oleksiy', name: 'Oleksiy Skoryk' }, { uid: 'mari', name: 'Mari' }] }),
+      cashMine: vi.fn().mockResolvedValue(box({ incoming: [{ id: 'h5', fromName: 'Mari', amountCents: 5000, handedAt: '2026-11-11', status: 'pending' }], receivers: [{ uid: 'oleksiy', name: 'Oleg Karu' }] })),
+      cashReceiverSettings: vi.fn().mockResolvedValue({ saved: false, receivers: [{ uid: 'pavel', name: 'Pavel Zakutailo' }, { uid: 'oleksiy', name: 'Oleg Karu' }], people: [{ uid: 'pavel', name: 'Pavel Zakutailo' }, { uid: 'oleksiy', name: 'Oleg Karu' }, { uid: 'mari', name: 'Mari' }] }),
       answerCashHandover: vi.fn().mockResolvedValue({ status: 'active' }),
     };
     renderAt(<CashPage api={api} studentApi={{ list: vi.fn().mockResolvedValue({ items: [] }) }} />, { uid: 'pavel', displayName: 'Pavel', roles: ['admin'] }, '/kassa');
@@ -98,7 +98,7 @@ describe('Minu kassa', () => {
     expect(within(held).getAllByRole('button', { name: /Sain kätte/ })).toHaveLength(1); // Mari's money all waits for a receiver
     expect(within(held).getByText('lahkunud')).toBeInTheDocument();
     const receivers = await screen.findByRole('region', { name: 'Kassa vastuvõtjad' });
-    expect(within(receivers).getByText('Oleksiy Skoryk')).toBeInTheDocument();
+    expect(within(receivers).getByText('Oleg Karu')).toBeInTheDocument();
     fireEvent.click(within(card).getByRole('button', { name: /Sain kätte/ }));
     await waitFor(() => expect(api.answerCashHandover).toHaveBeenCalledWith('h5', 'confirm', ''));
   });

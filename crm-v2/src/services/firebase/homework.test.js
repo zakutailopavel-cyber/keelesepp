@@ -311,13 +311,13 @@ describe('homeworkService submissions', () => {
     const stored = { liveShown: ['a'], liveShownLog: [{ on: true, blockIds: ['a'], byUid: 't0', byName: 'X', at: '2026-10-26T09:00:00Z' }], answers: { 'b:0': 'x' }, score: { pct: 50 } };
     const transaction = { get: vi.fn().mockResolvedValue({ data: () => stored }), update: vi.fn() };
     firestore.runTransaction.mockImplementation((_db, fn) => fn(transaction));
-    const user = { uid: 't1', displayName: 'Aleksei Merzin' };
+    const user = { uid: 't1', displayName: 'Andrus Mägi' };
     // the caller's copy is stale (no 'a'): the stored list is kept
     const shown = await homeworkService.setWorksheetShown({ assignmentId: 'as-1', shown: ['b'], change: { blockIds: ['b'], on: true }, user });
     expect(shown).toEqual(['a', 'b']);
     const [, written] = transaction.update.mock.calls[0];
     expect(Object.keys(written).sort()).toEqual(['liveShown', 'liveShownBy', 'liveShownLog']);
-    expect(written.liveShownBy.b).toEqual({ on: true, byUid: 't1', byName: 'Aleksei Merzin', at: expect.any(String) });
+    expect(written.liveShownBy.b).toEqual({ on: true, byUid: 't1', byName: 'Andrus Mägi', at: expect.any(String) });
     expect(written.liveShownLog).toHaveLength(2);
     expect(written.liveShownLog[1]).toMatchObject({ on: true, blockIds: ['b'], byUid: 't1' });
     stored.liveShown = ['a', 'b'];
@@ -330,11 +330,11 @@ describe('homeworkService submissions', () => {
     const stored = { liveTranscripts: ['a'], answers: { 'b:0': 'x' }, score: { pct: 50 } };
     const transaction = { get: vi.fn().mockResolvedValue({ data: () => stored }), update: vi.fn() };
     firestore.runTransaction.mockImplementation((_db, fn) => fn(transaction));
-    const user = { uid: 't1', displayName: 'Aleksei Merzin' };
+    const user = { uid: 't1', displayName: 'Andrus Mägi' };
     expect(await homeworkService.setWorksheetTranscript({ assignmentId: 'as-1', blockId: 'b', on: true, user })).toEqual(['a', 'b']);
     const [, written] = transaction.update.mock.calls[0];
     expect(Object.keys(written).sort()).toEqual(['liveTranscripts', 'liveTranscriptsBy']);
-    expect(written.liveTranscriptsBy.b).toEqual({ on: true, byUid: 't1', byName: 'Aleksei Merzin', at: expect.any(String) });
+    expect(written.liveTranscriptsBy.b).toEqual({ on: true, byUid: 't1', byName: 'Andrus Mägi', at: expect.any(String) });
     stored.liveTranscripts = ['a', 'b'];
     expect(await homeworkService.setWorksheetTranscript({ assignmentId: 'as-1', blockId: 'a', on: false, user })).toEqual(['b']);
     expect(transaction.update.mock.calls[1][1].liveTranscriptsBy.a.on).toBe(false);

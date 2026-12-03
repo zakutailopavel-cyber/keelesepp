@@ -4,7 +4,7 @@ import DataCleanupPanel from './DataCleanupPanel.jsx';
 import { findCleanup } from './cleanupModel.js';
 
 const students = [
-  { id: 's1', name: 'Aleksandr Smirnov', active: true, teacher: '', enrollments: [] },
+  { id: 's1', name: 'Artur Petrov', active: true, teacher: '', enrollments: [] },
   { id: 's2', name: 'Mari', active: true, teacher: 'Pavel' },
   { id: 's3', name: 'Uus Õpilane', active: true, teacher: '' },
 ];

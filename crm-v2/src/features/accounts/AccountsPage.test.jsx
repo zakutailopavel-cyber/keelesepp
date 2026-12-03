@@ -152,14 +152,14 @@ describe('AccountsPage: possible duplicates', () => {
   });
 
   it('links a parent\'s account to the child\'s card as the parent', async () => {
-    const childCase = { ...review, id: 'r2', uid: 'u-olena', displayName: 'Olena Polishchuk', reason: 'email_on_child_card', reasonText: 'Sama e-post on lapse kaardil',
-      candidates: [{ id: 'lana', name: 'Lana Polišuk', email: 'len.mur86@gmail.com', parentEmail: '' }] };
+    const childCase = { ...review, id: 'r2', uid: 'u-olena', displayName: 'Helena Kovalchuk', reason: 'email_on_child_card', reasonText: 'Sama e-post on lapse kaardil',
+      candidates: [{ id: 'lana', name: 'Lena Kovalšuk', email: 'helena.kovalchuk@example.com', parentEmail: '' }] };
     const svc = service({ listReviews: vi.fn().mockResolvedValueOnce([childCase]).mockResolvedValue([]), linkToStudent: vi.fn().mockResolvedValue({}) });
     render(<AccountsPage service={svc} />);
-    const item = await screen.findByRole('article', { name: 'Otsus: Olena Polishchuk' });
+    const item = await screen.findByRole('article', { name: 'Otsus: Helena Kovalchuk' });
     fireEvent.click(within(item).getByRole('button', { name: /Seo lapsevanemana/ }));
     await waitFor(() => expect(svc.linkToStudent).toHaveBeenCalledWith({ uid: 'u-olena', studentId: 'lana', relationship: 'parent' }));
-    expect(await screen.findByText(/on nüüd „Lana Polišuk” lapsevanem/)).toBeInTheDocument();
+    expect(await screen.findByText(/on nüüd „Lena Kovalšuk” lapsevanem/)).toBeInTheDocument();
   });
 
   it('offers „Seo lapsevanemana” only for a child\'s card', async () => {
