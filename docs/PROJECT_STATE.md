@@ -5,6 +5,13 @@
 - Done: the wrapper skips refusals on `liveLessonInvitations|liveGroupRooms/{id}/presence/{id}`; `liveLessonPresence.heartbeat` reports a refusal itself only when the room is still `accepted` (read from the server) — a real rules fault stays visible. Group-room presence refusals are no longer reported at all (1 in the log).
 - Tests: wrapper +1, presence +2; `vitest run src/services/firebase/liveLessonPresence.test.js src/services/firebase/firestoreWithReporting.test.js src/features/live-classroom src/features/client-errors` 299/299.
 - Next step: after release, the next noise in „Vead” is the lazy-chunk „reading 'default'” after a deploy (≈6).
+## 2026-12-03 — Live: a student's call drop is reported only when it stays lost (agent/live-drops)
+
+- Main checked: origin/main of 2026-12-03. Owner: „разбирай обрывы связи дальше”.
+- Finding (production read): 11 „1:1 call connection failed (disconnected, student)” in clientErrors (Android Chrome, Windows Chrome/Edge). Every one that matched a closed lesson had the lesson going on 28–149 min after the drop: the teacher's automatic re-offer (`scheduleRecovery`, teacher only) brought the call back; the student side cannot re-offer and logged every network blip as a failure. One Android student had 3 drops in 23 min on 25.11 (mobile network / app in background — not provable from logs).
+- Done: `useLiveCall.js` — the student side waits `STUDENT_LOST_REPORT_MS` (60 s); a connection in that time cancels the report; otherwise one „1:1 call not recovered in 60 s (…, student)”. Leaving the room cancels it. Teacher reports unchanged.
+- Tests: new `useLiveCall.drops.test.jsx` (2); `vitest run src/features/live-classroom` 258/258.
+- Next step: after release, „Vead” shows only calls that really stayed broken; if they appear, look at those lessons (TURN relay, device).
 ## 2026-12-03 — Live: „Ootan õpilast” — wait, where the student is, direct link, no duplicate invitations (agent/live-waiting)
 
 - Main checked: origin/main of 2026-12-03. Owner approved the mockup („Да, делай, без телеграма”).
