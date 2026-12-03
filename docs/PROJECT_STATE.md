@@ -1,3 +1,10 @@
+## 2026-12-03 — Õpilased → vahekaart „Tunnipaketid” (agent/students-packages)
+
+- Omanik kinnitas maketid; see PR = makett 1. Õpilaste lehel (admin) vahekaardid „Õpilased / Tunnipaketid” (`?view=packages`). `PackagesOverview.jsx` + `packagesOverview.js`: iga tunnipaketiga kaart, rida aine/vormi kohta — maksja, õpetaja, ostetud / alles / kasutatud, võlgu, tasumata paketiarve; olek Otsas / Hakkab lõppema (≤2) / Arve tasumata / Korras; filtrid ja otsing; „Arve” viib Finantsid → Arvete koostamine. Ainult lugemine.
+- `finance/packageBilling.js`: `isPendingTokenInvoice` eksporditud.
+- Kontrollid: vitest students (packagesOverview 3 + StudentsPage) läbi; eslint 0 viga; laboris võltsandmetega vaadatud (ei ole commit'is).
+- Järgmine ohutu samm: pärast releasi admin vaatab nimekirja üle (kas pakette ja jääke näidatakse õigesti).
+
 ## 2026-12-03 — Tunnipaketi arved ühe nupuga (agent/package-invoices)
 
 - main kontrollitud: 5024dec (2026-12-03). Omanik kinnitas maketid („Макеты - да”); see PR = makett 3.
