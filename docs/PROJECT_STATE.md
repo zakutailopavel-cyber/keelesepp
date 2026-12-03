@@ -1,3 +1,11 @@
+## 2026-12-03 — „Vead”: no presence noise from just-closed lesson rooms (agent/presence-noise)
+
+- Main checked: origin/main of 2026-12-03. Owner: „убирай шум дальше”.
+- Why: 40 of ~115 clientErrors were „Missing or insufficient permissions (set liveLessonInvitations/{id}/presence/{id})” (teachers/admins on /calendar, still today). The callers already swallow the refusal (a heartbeat or „offline” write racing the room's close), but `firestoreWithReporting.js` reports every refused write before the caller sees it.
+- Done: the wrapper skips refusals on `liveLessonInvitations|liveGroupRooms/{id}/presence/{id}`; `liveLessonPresence.heartbeat` reports a refusal itself only when the room is still `accepted` (read from the server) — a real rules fault stays visible. Group-room presence refusals are no longer reported at all (1 in the log).
+- Tests: wrapper +1, presence +2; `vitest run src/services/firebase/liveLessonPresence.test.js src/services/firebase/firestoreWithReporting.test.js src/features/live-classroom src/features/client-errors` 299/299.
+- Next step: after release, the next noise in „Vead” is the lazy-chunk „reading 'default'” after a deploy (≈6).
+
 ## 2026-12-01 — Isikuandmete eemaldamine avalikust repost (agent/pii-cleanup)
 
 - Main kontrollitud: 8ff5bdb (2026-12-01). Omaniku küsimus: repo on avalik, kas andmed on kaitstud lekete eest. Nimekiri päris nimedest võeti production Firestore'ist ainult lugemisega (students, users), hoiti lokaalselt väljaspool repot.
