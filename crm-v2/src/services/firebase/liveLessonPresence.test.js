@@ -17,6 +17,8 @@ vi.mock('firebase/firestore', () => ({
   setDoc: firestore.setDoc,
 }));
 vi.mock('./client.js', () => ({ requireFirebaseClient: () => ({ db: {} }) }));
+const reporter = vi.hoisted(() => ({ reportPermissionDenied: vi.fn() }));
+vi.mock('../../features/client-errors/clientErrorReporter.js', () => ({ clientErrors: reporter, isPermissionDenied: (error) => error?.code === 'permission-denied' }));
 
 const { liveLessonPresenceService } = await import('./liveLessonPresence.js');
 const teacher = { uid: 't1', role: 'teacher', displayName: 'Kati' };
@@ -48,5 +50,24 @@ describe('leaving the room (markOffline)', () => {
     firestore.offline = true; firestore.cached = 'accepted';
     await expect(liveLessonPresenceService.markOffline('inv-1', teacher)).resolves.toBe(true);
     firestore.offline = false;
+  });
+});
+
+describe('a refused heartbeat (2026-12-03)', () => {
+  const denied = () => Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+  beforeEach(() => { reporter.reportPermissionDenied.mockClear(); firestore.setDoc.mockReset(); });
+
+  it('the room has closed: silent', async () => {
+    firestore.status = 'closed';
+    firestore.setDoc.mockRejectedValueOnce(denied());
+    await expect(liveLessonPresenceService.heartbeat('inv-1', teacher)).rejects.toThrow();
+    expect(reporter.reportPermissionDenied).not.toHaveBeenCalled();
+  });
+
+  it('the room is still open: reported once', async () => {
+    firestore.status = 'accepted';
+    firestore.setDoc.mockRejectedValueOnce(denied());
+    await expect(liveLessonPresenceService.heartbeat('inv-1', teacher)).rejects.toThrow();
+    expect(reporter.reportPermissionDenied).toHaveBeenCalledWith('liveLessonInvitations/inv-1/presence/t1', 'set');
   });
 });

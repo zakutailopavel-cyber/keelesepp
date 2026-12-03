@@ -15,6 +15,9 @@ function reportIfDenied(error, path, operation) {
   if (!isPermissionDenied(error)) return;
   const list = (Array.isArray(path) ? path : [path]).map((item) => String(item || '').replace(/^\/+/, ''));
   if (list.some((item) => item.startsWith('clientErrors'))) return;
+  // a presence heartbeat into a lesson room that has just closed is refused by design (2026-12-03: 40 such reports,
+  // the most frequent „error”); liveLessonPresence.js reports a refusal itself when the room is still open
+  if (list.every((item) => /^(liveLessonInvitations|liveGroupRooms)\/[^/]+\/presence\/[^/]+$/.test(item))) return;
   try {
     reporter.reportPermissionDenied(list, operation);
     if (error && typeof error === 'object') Object.defineProperty(error, REPORTED, { value: true });
