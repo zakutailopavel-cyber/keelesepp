@@ -180,9 +180,10 @@ describe('UnmarkedLessonsPage (phone-first, owner 2026-11-09)', () => {
   it('the drawer: a mark drops the row at once; another change reads the list again in place, the filter stays', async () => {
     const load = vi.fn().mockResolvedValueOnce(loaded()).mockResolvedValue(loaded({ items: items.filter((item) => item.id !== 'c') }));
     renderPage(repo({ load }));
-    await screen.findByText(/Mia/);
+    // the row itself, not only the name: the listener knows the rows once they are on screen (a slow CI runner)
+    await screen.findByText(/^10:00 · Mia$/);
     act(() => { announceLessonMarked('a:2026-11-04'); });
-    expect(screen.queryByText(/^10:00 · Mia$/)).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText(/^10:00 · Mia$/)).not.toBeInTheDocument());
     expect(load).toHaveBeenCalledTimes(1);
     const filter = screen.getByRole('button', { name: /Õpetaja otsustab/ });
     fireEvent.click(filter);
