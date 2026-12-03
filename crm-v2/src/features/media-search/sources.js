@@ -25,10 +25,11 @@ export async function searchOpenverseSafe(words, page = 1, { kind = '', fetcher 
 
 // ── Iconify colour icons ─────────────────────────────────────────
 export const ICONIFY_API = 'https://api.iconify.design';
+// only sets that need no credit line on the sheet (owner's sheets print no author under an icon): OpenMoji (CC BY-SA)
+// was dropped 2026-12-04 for that reason
 export const ICON_SETS = Object.freeze({
   'fluent-emoji-flat': { name: 'Fluent Emoji (Microsoft)', license: 'MIT' },
   noto: { name: 'Noto Emoji (Google)', license: 'Apache 2.0' },
-  openmoji: { name: 'OpenMoji', license: 'CC BY-SA 4.0' },
 });
 const ICON_SIZE = 512;
 export function iconItem(name) {

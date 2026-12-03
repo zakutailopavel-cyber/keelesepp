@@ -11571,3 +11571,6 @@ required corners — see below why module 18 cannot close it).
 - `engine/sheet.css`: `.ws-card` is a named size container (`wscard`); under 120mm its items stay in one column and the Õ/V head is back; `overflow-wrap: anywhere` in cards; column grids use `minmax(0,1fr)`. `engine/sheetFlow.css`: the phone container is named `wsflow` so the card container does not catch its `@container` query. `engine/look.js`: all Moodne headings blue.
 - Checks: worksheet-studio + worksheet-generator vitest 2705 passed; lab checked at 1280×800 and 375×812.
 - Next safe step: check one real course sheet in Õppevara and print preview.
+
+### 2026-12-04 — Image search: OpenMoji icons dropped (agent/icons-no-openmoji)
+- OpenMoji is CC BY-SA (author must be shown) but a sheet prints no credit under an icon → set removed from `features/media-search/sources.js`; Fluent Emoji (MIT) and Noto (Apache 2.0) stay. Tests: media-search 14 passed. Secrets for the coming `stockImageSearch` function are named `PEXELS_API_KEY` and `UNSPLASH_ACCESS_KEY` (owner's script `~/.keelesepp-helpers/set-photo-keys.sh`).

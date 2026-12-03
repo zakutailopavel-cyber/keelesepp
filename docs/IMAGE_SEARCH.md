@@ -11,7 +11,7 @@ pildirea juures `ImagePick`-is) ja live-tahvli „Pildid” (`board/MediaSearchP
 
 ## Allikad järjekorras (`smartSearch.js`, `sources.js`)
 1. Kooli pank: pildid, mis on selle sõnaga varem valitud (`mediaAssets.tags` sisaldab eesti ja inglise otsingusõnu — reeglid lubavad `tags`-i).
-2. Värvilised ikoonid Iconify kaudu: `fluent-emoji-flat` (MIT), `noto` (Apache 2.0), `openmoji` (CC BY-SA 4.0); keelumärgid („no-…”) välja, täpne nimi ette, kuni 6.
+2. Värvilised ikoonid Iconify kaudu: `fluent-emoji-flat` (MIT), `noto` (Apache 2.0) — OpenMoji (CC BY-SA) jäeti välja, sest lehel ikooni alla autorit ei trükita; keelumärgid („no-…”) välja, täpne nimi ette, kuni 6.
 3. Openverse (`license_type=commercial`, `mature=false`, liik Fotod/Joonistused) + Wikimedia Commons.
 4. Pexels / Unsplash — VÄLJAS (`STOCK_ENABLED`, `VITE_STOCK_IMAGES=1`). Brauser küsib ainult meie Cloud Functionilt `stockImageSearch` (Firebase ID token), võtmed on serveri saladused `PEXELS_KEY`, `UNSPLASH_KEY`. Funktsiooni EI ole veel kirjutatud ega deploy'tud; vastuse leping: `{ items: MediaItem[], next }`, `thumb`/`full` https, `credit` = fotograaf + allikas.
 
