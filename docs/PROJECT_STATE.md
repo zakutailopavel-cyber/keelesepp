@@ -1,3 +1,11 @@
+## 2026-12-03 — Live-tahvel: kursorid nagu Miros (agent/live-cursors)
+
+- main 3ebae08. Omanik: õpilane ja õpetaja peavad nägema teineteise hiirt, „nagu Miro tahvel”, mitte suuremaks.
+- `liveDrafts.js`: `CURSOR_STALE_MS` 8 s → 5 min (puhkav kursor jääb paigale; kaob tahvlilt lahkudes `cur off` või pika vaikuse järel). `StudentBoard.jsx`: kursor = nool + nimesilt (eesnimi, lilla pill), liigub sujuvalt (CSS transform 90 ms); teise vahekaardi/akna peale minnes saadetakse `cur off`. `board.css`: `.sb-cursor` stiil. Andmeid ei kirjutata (andmekanal).
+- Kontroll: `vitest run src/features/board src/features/live-classroom` 441/441 (liveDrafts +2 kontrolli).
+- Piirang: ekraani jagamise ajal kursoreid pole (see on video) — selleks „Tahvel” + „Juhi vaadet”.
+- Järgmine samm: pärast release'i proovida live-tunnis kahe arvutiga.
+
 ## 2026-12-03 — Live-tund: „Kustuta leht” küsimus tunni peal (agent/confirm-over-live)
 
 - main 3ebae08. Viga (omanik): live-tunnis lehe või tahvli kustutamisel avanes kinnitusaken tunni alla (`.modal-backdrop` z-index 100, `.lr` 1300) ja kustutada ei saanud.

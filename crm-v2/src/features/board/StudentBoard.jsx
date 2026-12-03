@@ -199,6 +199,13 @@ export default function StudentBoard({
   }, [live]);
   const push = useMemo(() => (live?.send ? createThrottle(live.send, 40) : null), [live]);
   useEffect(() => () => push?.dispose(), [push]);
+  // another tab or window: the cursor leaves the other side's board, as on a Miro board
+  useEffect(() => {
+    if (!push) return undefined;
+    const hide = () => { if (globalThis.document?.visibilityState === 'hidden') push('cur', cursorMessage('', null), { now: true }); };
+    globalThis.document?.addEventListener?.('visibilitychange', hide);
+    return () => globalThis.document?.removeEventListener?.('visibilitychange', hide);
+  }, [push]);
 
   useEffect(() => service.subscribePages(studentId, setPages, () => setPages([])), [service, studentId]);
   const pageKey = `${studentId}/${pageId || 'board'}`;
@@ -1436,10 +1443,15 @@ export default function StudentBoard({
           const element = byId.get(here.typing.id);
           return <text className="sb-typing" data-testid="remote-typing" x={element.x} y={element.y - 6 / view.scale} fontSize={12 / view.scale} pointerEvents="none">{`${live?.peerName || 'Teine'} kirjutab…`}</text>;
         })() : null}
-        {here.cursor ? <g className="sb-cursor" data-testid="remote-cursor" transform={`translate(${here.cursor.x} ${here.cursor.y}) scale(${1 / view.scale})`} pointerEvents="none">
-          <path d="M0 0 L0 16 L4.5 12 L7.5 19 L10 18 L7 11 L13 11 Z" />
-          <text x="14" y="24">{live?.peerName || 'Teine'}</text>
-        </g> : null}
+        {/* the other side's cursor as on a Miro board: an arrow with a name tag, gliding between the messages */}
+        {here.cursor ? (() => {
+          const name = String(live?.peerName || 'Teine').split(' ')[0].slice(0, 24);
+          return <g className="sb-cursor" data-testid="remote-cursor" style={{ transform: `translate(${here.cursor.x}px, ${here.cursor.y}px) scale(${1 / view.scale})` }} pointerEvents="none">
+            <path d="M0 0 L0 16 L4.5 12 L7.5 19 L10 18 L7 11 L13 11 Z" />
+            <rect x="12" y="16" rx="6" width={name.length * 7 + 14} height="20" />
+            <text x="19" y="30">{name}</text>
+          </g>;
+        })() : null}
         {selectionBox ? <g className="sb-selection" pointerEvents={filling ? 'auto' : undefined}>
           <rect x={selectionBox.x1 - 6 / view.scale} y={selectionBox.y1 - 6 / view.scale} width={selectionBox.x2 - selectionBox.x1 + 12 / view.scale} height={selectionBox.y2 - selectionBox.y1 + 12 / view.scale} fill="none" stroke="#4f7cff" strokeWidth={1.5 / view.scale} strokeDasharray={`${6 / view.scale} ${4 / view.scale}`} pointerEvents="none" />
           {selectedElements.length === 1 && !moving && isArrowLike(shownSelection[0]) ? (() => {
