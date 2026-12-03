@@ -6,6 +6,14 @@
 - Kontrollid: vitest + eslint — vt PR.
 - Leitud, aga mitte selles PR-is (feature-CSS): `lesson-tokens-card__packages` tabel on 390px laiusel kaardist laiem (~80px).
 - Järgmine ohutu samm: pärast releasi vaadata telefonis õpilase kaart ja kalender (fookus, badge'id, servad).
+## 2026-12-03 — Harjuta: visuaalne viimistlus (agent/harjuta-visual)
+
+- main kontrollitud: 7ff1aac (2026-12-03). Omanik: „займись визуалом harjuta … решай сам” — makett-reegel selle visuaalse kihi jaoks erandina vahele jäetud; käitumine, andmed, tekstid muutumatud.
+- Tehtud (ainult CSS + üks ikoon): Harjuta aktsent = kunsti sinine (#175cd3 = hele --info-text; tähendus: sinine = edenemine / valitud / põhinupp, roheline = õige, punane = vale, merevaik = XP ja seeria). Paksud „klahv”-nupud ja vastusevariandid (alumine serv, vajutus), läikiv edenemisriba, XP-märk, ümmargune õige/vale ikoon (vale vastusel uus X-ikoon), tagasiside paneel tõuseb ümarate nurkadega, õige hüppab / vale väriseb, sammude vahel lemmikloom suurelt keskel (telefon), finaali numbrid ilmuvad järjest ja lemmikloom hõljub; laial ekraanil 4 pilti reas (enne jäi „Kontrolli” ekraanist välja). Kõik animatsioonid välja `prefers-reduced-motion` korral; tume teema kontrollitud.
+- Failid: crm-v2/src/features/practice/practice.css, practice/PracticeLesson.jsx (X-ikoon), students/practiceFlow.css; ekraanipildid docs/review/harjuta-visual/ (before-*/after-*, 390×844 hele+tume, 1280×800; demoandmed tasks-lab.html).
+- Kontrollid: vitest practice + students 54 faili / 411 testi läbi; eslint PracticeLesson.jsx 0 viga (1 vana hoiatus rida 66).
+- Piirang: kabineti teised nupud jäävad rakenduse rohelised; Harjuta „Alusta tänast” on nüüd sinine.
+- Järgmine ohutu samm: omanik vaatab pildid üle; kui sinine meeldib, sama aktsent sõnakaartidele (vocabulary/FlashcardSession).
 
 ## 2026-12-03 — Паспарту (Telegram-помощник) в репозитории (agent/paspartu-bot)
 

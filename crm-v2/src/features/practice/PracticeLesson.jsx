@@ -155,7 +155,7 @@ function Feedback({ feedback, item, lang, aside = null, gain = false, hints = tr
     <div className={`pr-feedback${aside ? ' has-aside' : ''}`} role="status" aria-live="polite">
       {aside ? <div className="pr-feedback__aside" aria-hidden="true">{aside}</div> : null}
       <p className="pr-feedback__head">
-        {right ? <Check size={20} aria-hidden="true" /> : null}
+        {right ? <Check size={20} strokeWidth={3} aria-hidden="true" /> : feedback.verdict === 'wrong' ? <X size={20} strokeWidth={3} aria-hidden="true" /> : null}
         <strong>{v.et}</strong>{right && gain ? <b className="pr-feedback__xp"> +1 XP</b> : null}{lang !== 'et' && v[lang] ? <span lang={lang}> {v[lang]}</span> : null}
       </p>
       {picture ? <WordReveal item={item} lang={lang} /> : null}
