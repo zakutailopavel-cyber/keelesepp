@@ -129,7 +129,7 @@ Moved from docs/PROJECT_STATE.md on 2026-10-19. History only; the current state 
   their names as aria-label/tooltip and show only icons below 1680 px; subject pill hidden below 1680 px (it is in
   „Tunni info”); `.lr-top` wraps instead of overlapping as the last resort.
 - `LiveObserverPage`: a participant that does not answer in 20 s shows why (room opened before the update, or the
-  lesson is on Google Meet / Zoom). First real use 2026-10-14 (Jegor Fjodorov · Anna Jerjemeeva): both pages had
+  lesson is on Google Meet / Zoom). First real use 2026-10-14 (Teacher J · Anna Jermakova): both pages had
   been opened at 17:14, before the observer release — offers sent, no answers; works from their next room.
 - Fixed after the first real use (teacher reloaded, answered, picture stayed black): the participant dropped the
   observer's ICE candidates that arrived while it was still loading TURN (or had no camera yet), so the connection
@@ -162,7 +162,7 @@ Moved from docs/PROJECT_STATE.md on 2026-10-19. History only; the current state 
 
 ## 2026-10-14 · agent/rules-lesson-mark — teachers can mark lessons again
 
-- Teacher Yelyzaveta Lukiianchuk: „не могу отмечать провелся урок или нет — Missing or insufficient permissions”.
+- Teacher Teacher Y: „не могу отмечать провелся урок или нет — Missing or insufficient permissions”.
 - Cause: `lessonsService.completeFromSchedule` reads the lesson id in a transaction before creating it; the lessons
   read rule evaluated `teacherCanRead(resource.data)` on a missing document → evaluation error → denied for every
   teacher (admins passed through `isAdmin()`). Same pattern as the registration fix (#624).
@@ -172,7 +172,7 @@ Moved from docs/PROJECT_STATE.md on 2026-10-19. History only; the current state 
 
 ## 2026-10-14 · agent/student-invite — „Saada kutse” on the student card
 
-- Main checked: 11f61d3 (2026-10-14). Owner: Mihhail Smirnov forgot the password — he had no login of his own (his card
+- Main checked: 11f61d3 (2026-10-14). Owner: Mihkel Petrov forgot the password — he had no login of his own (his card
   is reached through his mother's account) → „дай ему аккаунт”, „сделай кнопку Saada kutse”.
 - Server: `functions/student-invite-core.js` (pure: e-mail check, plan, et+ru e-mail) and `inviteStudentAccount` +
   `POST /accounts/invite` in `staffOperationsApi` (admin only): creates a Firebase account without a password
@@ -185,7 +185,7 @@ Moved from docs/PROJECT_STATE.md on 2026-10-19. History only; the current state 
   parooli link”, „Kopeeri link” when the e-mail is not confirmed. Service `accountApprovalsService.inviteStudent`.
 - Tests: functions 268/268 (+5 invite core), students 74/74 (+3 card), e2e 9/9 (+1 invite: create → set password →
   login → resend). Production: `staffOperationsApi` deployed after merge.
-- Not done (owner decision): Mihhail's second card iKF14KI2BpPeQscYgfno (English, teacher Anhelina Korotka, 8. klass,
+- Not done (owner decision): Mihhail's second card iKF14KI2BpPeQscYgfno (English, teacher Teacher K, 8. klass,
   no lessons/invoices) is probably the same boy's English course, not a copy — left as is.
 - Next: invite Mihhail from his card (needs his own e-mail).
 
@@ -206,8 +206,8 @@ Moved from docs/PROJECT_STATE.md on 2026-10-19. History only; the current state 
 
 ## 2026-10-14 · agent/account-link-safety — registration never links a parent as a child or makes a silent duplicate
 
-- Owner: „Надо все это исправить чтобы не было проблем” after Olena Polishchuk could not be found or invited: her account
-  had three cards — the teacher's „Elena Polischuk”, an empty „Olena Polishchuk” made by registration, and her daughter
+- Owner: „Надо все это исправить чтобы не было проблем” after Helena Kovalchuk could not be found or invited: her account
+  had three cards — the teacher's „Helena Kovalchuk”, an empty „Helena Kovalchuk” made by registration, and her daughter
   Lana's card, which the mother's account was linked to as the student (Lana's card had the mother's e-mail).
 - `functions/account-bootstrap-core.js` `planStudentAccountBootstrap`: an exact e-mail on a child's card (a parent is
   named, a school class / kindergarten grade, or it is the parent e-mail) whose name shares no word with the account
@@ -216,9 +216,9 @@ Moved from docs/PROJECT_STATE.md on 2026-10-19. History only; the current state 
   `planParentChildBootstrap`: an inactive card of the child with this parent → review. Reason texts in `index.js`.
 - `linkAccountToStudent` keeps the roles the account already has (a student who is also a parent keeps both).
 - „Uued kontod” → „Vajab otsust”: for `email_on_child_card` the candidate card also has „Seo lapsevanemana”.
-- Data (owner's approval): Olena — card renamed to „Olena Polishchuk”, empty duplicate deleted, Lana's card linked to her
-  as parent, account roles student + parent. Base audit (199 cards): 4 empty inactive duplicates deleted (Anna Krupenya,
-  Milan Grozovski, Konstantin, „Влад Повжик”); backups in the session scratchpad; activityLog entries written.
+- Data (owner's approval): Olena — card renamed to „Helena Kovalchuk”, empty duplicate deleted, Lana's card linked to her
+  as parent, account roles student + parent. Base audit (199 cards): 4 empty inactive duplicates deleted (Anna Kruus,
+  Marek Kask, Konstantin, „Влад Жуков”); backups in the session scratchpad; activityLog entries written.
 - Tests: functions 263/263 (+3 bootstrap cases), AccountsPage 11/11 (+2).
 - Production: `staffOperationsApi` must be deployed for the new rules.
 
@@ -545,7 +545,7 @@ Moved from docs/PROJECT_STATE.md on 2026-10-19. History only; the current state 
 - Base: `main` f753f30. Production health check today (read-only): Firestore + Storage rules live = repo (released
   2026-10-12 18:19Z / 09:58Z); all 22 functions deployed after their last code change; every active student card ↔
   account link mirrored (`users.linkedStudentIds`); 24 admin pages open without console errors. Found: 3 student
-  accounts with no card, 3 inactive cards not linked back (Lana Polišuk, Milan Grozovski, duplicate Konstantin), 0 groups.
+  accounts with no card, 3 inactive cards not linked back (Lena Kovalšuk, Marek Kask, duplicate Konstantin), 0 groups.
 - „Eemalda õpilaselt” (student card → Tööd → a sheet given but not handed in → „praegune seis”): confirm, then
   `homeworkService.removeWorksheetAssignment(id)` deletes the `worksheetAssignments` doc; a handed-in sheet (`status
   done`) is refused — it is the student's result. Rules already allow staff deletes.
@@ -783,7 +783,7 @@ Moved from docs/PROJECT_STATE.md on 2026-10-19. History only; the current state 
 
 ## 2026-10-12 · agent/assignment-phase-title — the three sheets of a lesson are told apart
 
-- Why (owner): Aleksandr Dikovitš had „3 одинаковых задания” — Avasta, Harjuta and Kasuta of a2b1-014 put on the board in one lesson, all titled with the lesson title. `normalizeWorksheetAssignment` appends „· Avasta / Harjuta / Kasuta” (from `phase` or the sheet meta). No data removed.
+- Why (owner): Andres Sepp had „3 одинаковых задания” — Avasta, Harjuta and Kasuta of a2b1-014 put on the board in one lesson, all titled with the lesson title. `normalizeWorksheetAssignment` appends „· Avasta / Harjuta / Kasuta” (from `phase` or the sheet meta). No data removed.
 - Data (owner's request): 22 word cards for Aleksandr (a2b1-014 directions, a2b1-062 polite forms, Russian translations); Avasta of a2b1-062 assigned earlier today.
 
 ## 2026-10-12 · agent/student-four-things — the student has four things to do
@@ -902,7 +902,7 @@ Moved from docs/PROJECT_STATE.md on 2026-10-19. History only; the current state 
 
 ## 2026-10-12 · agent/manual-invoice-students — „Lisa arve”: fast student list and „Aine”
 
-- Base: `main` after #543. Why (owner): the student list in „Lisa arve” loaded slowly; a student with two subjects (two cards, e.g. Aleksandr Smirnov: Eesti keel + Inglise keel) appeared as two equal names.
+- Base: `main` after #543. Why (owner): the student list in „Lisa arve” loaded slowly; a student with two subjects (two cards, e.g. Artur Petrov: Eesti keel + Inglise keel) appeared as two equal names.
 - `ManualInvoiceDialog.jsx`: on `/finance` it takes the active cards the page already loaded (`studentCards`), no `manualInvoiceApi /students` call (cold Cloud Function in us-central1); the old workspace page still uses the API. „Õpilane” lists each name once; a name with several cards shows a new „Aine” field (subject, plus the parent when the subject repeats). The invoice is still created for one card (`studentId`), no server or data change.
 - Checks: finance 110/110; eslint clean.
 - Not done: the subject is not printed on the invoice PDF/record (server change + deploy, owner's call).
@@ -1027,23 +1027,23 @@ Moved from docs/PROJECT_STATE.md on 2026-10-19. History only; the current state 
 ## 2026-10-11 · agent/live-guest-link — Live Classroom: tunnilink kontota õpilasele
 
 - Base: `main` 533a366. Branch `agent/live-guest-link`, draft PR.
-- Why (owner): Anhelina Korotka's students have no own login (children registered by a parent: card id `parent_…`), so Live Classroom could not invite them. Owner chose a lesson link instead of parent invitations.
+- Why (owner): Teacher K's students have no own login (children registered by a parent: card id `parent_…`), so Live Classroom could not invite them. Owner chose a lesson link instead of parent invitations.
 - Flow: teacher selects a student without a login → „Loo tunnilink” → `POST /live/guest-link` (staff; card's teacher or admin) creates a pending `liveLessonInvitations` doc (`studentUid: ''`, `guestLink`, `guestUrl`, expires at the end of the Tallinn day, ≥ 3 h) and `liveGuestLinks/{sha256(token)}`. The teacher sees the link („Kopeeri link”) while waiting. The student opens `/tund/<token>` (public route `GuestLessonPage`) → `POST /live/guest-join` (no account) → the server sets the invitation `accepted` with `studentUid = guest_…`, writes `liveGuestGrants/{uid}` and returns a custom token (`liveGuest: true`); the same LiveRoom opens. Same browser keeps its guest uid; another device takes over (old grant deleted). Cancelled / closed / expired → the link does not open.
 - Rules (`firestore.rules`): `liveGuestFor(studentId)` (claim + unexpired grant for that card) opens `whiteboards/{studentId}` (+ elements, lessonPages); `liveGuestRoomSheet` opens only `worksheetAssignments` with `liveRoomKey == grant.invitationId` (read + student answer fields). `liveGuestLinks` no client access; `liveGuestGrants/{uid}` read by itself only. Signals / presence / strokes already follow `invitation.studentUid`. The guest has no chat, words, pet or uploads (LiveRoom `user.guest`).
 - Files: `functions/live-guest.js` (+ `live-guest.test.js`, `live-guest-emulator.integration.js` in `test:emulator`), `functions/index.js` (2 routes), `firestore.rules`, `crm-v2/src/services/firebase/liveGuest.js`, `features/live-classroom/{GuestLessonPage,LiveClassroomPage,TeacherWorkspace,LiveRoom}.jsx`, `liveRoom.css`, `app/routes.jsx`, tests.
 - Checks: functions `node --test` 251/251; live-classroom vitest: new tests pass, 9 failures pre-existing (no `localStorage` in local Node; they pass in CI); eslint clean; `vite build` OK. Emulator rules test runs in CI (local Java is 8).
 - Deployed 2026-10-11 with owner approval: `firestore:rules` + `functions:staffOperationsApi` (firebase CLI) and PR #512 merged → Vercel success. Production check: link created in Live Classroom for the test card „test”, `/live/guest-join` → 200 with a `guest_…` sign-in token (Token Creator role present), the teacher's room opened; the test lesson was ended without a summary (not marked held).
-- Next step: teachers use „Loo tunnilink” for students without a login (e.g. Anhelina Korotka's children).
+- Next step: teachers use „Loo tunnilink” for students without a login (e.g. Teacher K's children).
 
 ## 2026-10-11 · agent/teacher-assigned-students — õpetaja näeb talle määratud õpilasi (Live Classroom)
 
 - Base: `main` 6987009. Branch `agent/teacher-assigned-students`, draft PR.
-- Problem (owner, teacher Anhelina Korotka): the teacher page counted 6 students (by teacher *name*), but Live Classroom said „Kontoga seotud õpilasi ei ole”. Cause: a teacher can read a student card only when it holds her account id (`firestore.rules` → `teacherCanRead`: `teacherUid` / `teacherUids`); older cards name the teacher only. Live Classroom also hid every student without a login account.
+- Problem (owner, teacher Teacher K): the teacher page counted 6 students (by teacher *name*), but Live Classroom said „Kontoga seotud õpilasi ei ole”. Cause: a teacher can read a student card only when it holds her account id (`firestore.rules` → `teacherCanRead`: `teacherUid` / `teacherUids`); older cards name the teacher only. Live Classroom also hid every student without a login account.
 - Fix: `studentsService.linkTeacher(ids, { teacherUid, teacherName })` adds the teacher's uid to `teacherUids` (and to empty `teacherUid` / matching enrollments) for cards that name her; admin button „Seo õpetaja kontoga” on the teacher page lists the name-only students. Teacher page counts active enrollments by name too. Live Classroom lists all the teacher's active students (`workspaceStudents`); a card without a login shows „konto puudub”, the board can be prepared, the invite button is replaced by an explanation; group mode cannot tick such a card. Empty state now says where to fix it.
 - No rules / functions change. The button writes production data only when the admin presses it.
 - Checks: `npx vitest run src/features/teachers` 3/3; `src/features/live-classroom/LiveClassroomPage.test.jsx` 12/13 — the failing one („after ending a room started from the calendar…”) is pre-existing on `main` (no `localStorage` in the Node test env), as are lessonLink / useLiveCall failures; eslint clean.
 - Immediate workaround before deploy: admin re-saves each of the teacher's student cards („Muuda andmeid” → „Salvesta”), which also writes `teacherUids`.
-- Next step: owner merges the PR; then on Anhelina Korotka's teacher page press „Seo õpetaja kontoga”.
+- Next step: owner merges the PR; then on Teacher K's teacher page press „Seo õpetaja kontoga”.
 
 ## 2026-10-10 · agent/flashcards — „Sõnavara”: Quizlet-like learning for students
 
@@ -1631,7 +1631,7 @@ Moved from docs/PROJECT_STATE.md on 2026-10-19. History only; the current state 
 ## 2026-10-10 · agent/merge-student-cards — ühe õpilase kahe kaardi liitmine
 
 - Omanik: „объединяй”.
-- Põhjus: registreerumisel tekib iseregistreerimise kaart (`self_<uid>`), kui nimi ei ühti õpetaja kaardiga („Влад Повжик” ≠ „Vlad”, „Ulyana” ≠ „Uljana”). Tunniplaan ja ajalugu jäävad õpetaja kaardile, konto aga teisele kaardile, nii et määratud tööd ei jõua õpilaseni.
+- Põhjus: registreerumisel tekib iseregistreerimise kaart (`self_<uid>`), kui nimi ei ühti õpetaja kaardiga („Влад Жуков” ≠ „Vlad”, „Ulyana” ≠ „Uljana”). Tunniplaan ja ajalugu jäävad õpetaja kaardile, konto aga teisele kaardile, nii et määratud tööd ei jõua õpilaseni.
 - Server: `functions/student-merge.js` `mergeStudentCards(db, { keepId, sourceId, apply, includeFinance, includeSchedule })`.
   - Otsib kõikidest kollektsioonidest `studentId` / `studentIds`.
   - Ilma `apply`-ta on eelvaade.
@@ -1661,7 +1661,7 @@ Moved from docs/PROJECT_STATE.md on 2026-10-19. History only; the current state 
 
 - Omanik määras töölehe „B1 test” kahele õpilasele, kuid nad ei näinud seda.
 - Põhjus (production-andmed, ainult lugemine):
-  - Uljana Kazak: tööd määrati kaardile `OVZJxmlY9I7UuXNnjQCH`, millel pole kontot. Tema konto on seotud teise kaardiga „Ulyana Kazak” `NY05vjOTFGIZEm9M2vRH`.
+  - Uljana Jaska: tööd määrati kaardile `OVZJxmlY9I7UuXNnjQCH`, millel pole kontot. Tema konto on seotud teise kaardiga „Ulyana Jaska” `NY05vjOTFGIZEm9M2vRH`.
   - Vlad: kaart `t7RmPVAj30uzX6iEIMEI` ei ole ühegi kontoga seotud.
   - Aktiivsetest kaartidest 87/129 on ilma kontota.
 - Kood:
@@ -2251,7 +2251,7 @@ From the admin's bug channel (screenshots, 2026-10-09).
 - Notification centre: the filter chips („Kõik / Kodutööd / Arved”) were squashed by a long list in the flex column —
   head and filters are `flex: none`, only the list scrolls (`features/notifications/notifications.css`).
 - Checks: calendar + layout 14 files / 85 tests (2 new panel tests); eslint 0 errors.
-- Not changed: the duplicate „Maria” / „Maria Kummer” is data (two student cards) — merge them in „Kontrolli
+- Not changed: the duplicate „Maria” / „Maria Kuusk” is data (two student cards) — merge them in „Kontrolli
   duplikaate”; the admin's „track new accounts” wish is already „Uued kontod”.
 ## 2026-10-09 — Calendar look refresh — branch `agent/calendar-look`
 
@@ -2872,7 +2872,7 @@ Findings:
   notifications also fail („Email provider error” 04.10 and 06.10). SMTP (smtp.zone.eu, info@epkoolitus.ee,
   secret SMTP_PASS) rejects; the real provider error was stored only in `emailQueue.error`.
 - October „Kuuarved”: 61 students, 16 ready (1787 €), 31 without price, 37 without payer e-mail, 14 without planned
-  lessons, 4 names on two cards (Aleksandr Smirnov, Artemi Lesnikov, Emilia, Maria).
+  lessons, 4 names on two cards (Artur Petrov, Artur Lepikov, Emilia, Maria).
 - The payer e-mail ignored the linked parent account (Lapsevanemad); 25 parents are linked to children.
 - Bank: 7 payments (567 €) stored as advances, 0 linked (imported when no open invoice matched).
 Changes:
@@ -3194,7 +3194,7 @@ Checked `origin/main` `c7ec04c`. Owner: the manual invoice dialog does not work.
 - Next safe step: owner merges the draft PR and creates a test invoice in the CRM.
 ## 2026-10-07 — One student, two subjects, two teachers — branch `agent/two-teachers`
 
-Checked `origin/main` `0b5ae77`. Owner: Milan studies Estonian and English with two teachers; he must be one card and
+Checked `origin/main` `0b5ae77`. Owner: Marek studies Estonian and English with two teachers; he must be one card and
 each teacher must plan his lessons in their own calendar without disturbing the other.
 - Existing model kept: one `students` doc with `enrollments` („Õppesuunad”: subject, teacher, teacherUid) and
   `teacherUids`; rules already give each teacher of `teacherUids` access. No schema or rules change.
@@ -3207,12 +3207,12 @@ each teacher must plan his lessons in their own calendar without disturbing the 
   Live lesson title uses the lesson subject.
 - „Planeerimata õpilased” in one teacher's view counts only that teacher's lessons (`unplannedStudents`).
 - Student profile shows all study tracks with their teachers.
-- Existing duplicate cards (e.g. Milan ×2): admin merges them with „Ühenda käsitsi” and then adds the second subject
+- Existing duplicate cards (e.g. Marek ×2): admin merges them with „Ühenda käsitsi” and then adds the second subject
   in „Õppesuunad” — the server merge keeps the duplicate's teacher only as an alias (functions unchanged).
 - Checks: calendar + students tests 112 passed, 1 known Node 26 `localStorage` failure („Alusta tundi”); new tests:
   admin picks track → teacher+subject, second teacher plans into own calendar, unplanned per teacher; eslint 0 errors;
   build OK.
-- Next safe step: owner merges the draft PR, then fixes Milan's cards as above.
+- Next safe step: owner merges the draft PR, then fixes Marek's cards as above.
 
 ## 2026-10-06 — Textbook generator wiring — branch `agent/textbook-generator-wiring`
 
@@ -3330,7 +3330,7 @@ lesson that was done.
 
 ## 2026-10-06 — Calendar lesson panel: the note is no longer lost — branch `agent/lesson-notes-draft`
 
-Checked `origin/main` `42d96fb`. Teacher report (Oleksiy Skoryk): „Märkus” in the lesson panel („Mida tunnis tehti?”)
+Checked `origin/main` `42d96fb`. Teacher report (Oleg Karu): „Märkus” in the lesson panel („Mida tunnis tehti?”)
 disappears when the panel/tab is closed.
 - Cause: `LessonPanel` kept note, topic and homework only in component state; they were written only by „Tund toimus”
   / „Puudus”. Closing the panel (or switching lesson) dropped them. A marked lesson's note could not be edited at all.
@@ -3503,7 +3503,7 @@ From the live diagnostics: „Automaatselt tuvastatud vead” showed raw keys (`
 - `worksheet-studio/engine/errorText.js` `describeAutoErrors(doc, errorLog)`: „Ülesanne 3 · <title> — lause 1, lünk 1”,
   the student's answer (struck through) → the right answer (gaps/diagram `answers()`, rows/items `answer`). Works
   without a sheet fall back to the old text.
-- Checked on the real „B1 test” (Aleksandr Smirnov, 8 %): the auto-score is correct — a conditional-mood gap task
+- Checked on the real „B1 test” (Artur Petrov, 8 %): the auto-score is correct — a conditional-mood gap task
   answered in the present tense; speaking blocks are not scored. No scoring change.
 - Tests: `errorText.test.js`; homework/students/worksheet Vitest 150/150.
 ## 2026-10-05 — Every curriculum lesson gets a lesson plan in its description — branch `agent/lesson-plan-descriptions`
@@ -3682,7 +3682,7 @@ project `keelesepp-5136b`; functions `npm test` 232/232 before the deploy.
 - Functions: `syncScheduleToGoogle`, `syncAllCalendars`, `staffOperationsApi` updated; `notifyHomeworkCreated`
   created (ACTIVE, secret `SMTP_PASS`). Real homework e-mails are sent from now on. No errors in the logs after it.
 - CRM (Vercel `keelesepp-crm-v2`, crm.epkoolitus.ee): production is `b4bad01`.
-- Checked in the real CRM: „Uued kontod” calls `/accounts/reviews` (200), no open reviews; Polina Lysenko is in
+- Checked in the real CRM: „Uued kontod” calls `/accounts/reviews` (200), no open reviews; Piret Lõhmus is in
   „Õpilased”.
 - `languageApi` (#288) deployed after the others, first with `EKILEX_API_KEY` = `none`; later the same day the owner
   set the real Ekilex key (secret version 2) and redeployed it, so word forms are on (not yet tried in a lesson).
@@ -6137,9 +6137,9 @@ mirror for the same student, teacher and interval is collapsed from presentation
 false self-conflict. Current and future sync failures remain actionable `G!` records.
 
 Production smoke on main `28195c052758efe2153c30eead0ee592132889e7` confirmed the visible week retains
-five completed lessons after a full reload. Deniss Lazarev and the historical Martin lesson show `G–`;
+five completed lessons after a full reload. Deniss Lazar and the historical Martin lesson show `G–`;
 the duplicate Martin mirror and `Martin ↔ Martin` conflict are absent. The genuine
-`Anna Krupenya ↔ Dema` overlap remains. No lesson, schedule, billing or Google Calendar record was
+`Anna Kruus ↔ Dema` overlap remains. No lesson, schedule, billing or Google Calendar record was
 created or changed during the smoke.
 
 Historical Calendar Completion Reconciliation is merged and production-accepted. Existing lesson-journal
@@ -6151,7 +6151,7 @@ final lesson-journal record using exact `scheduleId + date` identity. Production
 completed lessons in the visible week. No lesson, billing or Google Calendar record was created or changed
 during the smoke.
 
-Production contains a genuine immutable A2 assignment for Elena Polischuk, assignment
+Production contains a genuine immutable A2 assignment for Helena Kovalchuk, assignment
 `8f3cb3b6-9965-4637-9a4d-dd0032550008`, with 32 activities. Post-#112 production smoke confirmed the
 teacher list, assignment open, all 32 activity steps, current status, CORS and Function requests without
 creating answers or evidence.
@@ -6274,7 +6274,7 @@ Validation before merge: targeted calendar and accounting UI suite **28/28 PASS*
 diff checks PASS; GitHub/Vercel checks PASS. After owner merge, Vercel production for main
 `28195c052758efe2153c30eead0ee592132889e7` became READY. Authenticated production smoke confirmed
 `G–` for Deniss and historical Martin, no duplicate historical Martin card, no false self-conflict, and
-the unchanged genuine Anna Krupenya/Dema conflict. A full reload retained five completed lessons and the
+the unchanged genuine Anna Kruus/Dema conflict. A full reload retained five completed lessons and the
 same corrected presentation. No new application runtime or API errors appeared. The console still emits
 the known Tailwind CDN, in-browser Babel and oversized inline Babel transformation warnings.
 

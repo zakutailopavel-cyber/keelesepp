@@ -31,15 +31,15 @@ describe('GroupContactsPanel', () => {
     };
     const empty = { list: vi.fn(async () => []), listForCalendar: vi.fn(async () => []) };
     const tasks = { create: vi.fn(async () => ({})) };
-    const staff = { list: vi.fn(async () => [{ id: 'n1', name: 'Nelli Sikora' }]) };
+    const staff = { list: vi.fn(async () => [{ id: 'n1', name: 'Nele Saar' }]) };
     render(<MemoryRouter><GroupContactsPanel groups={[]} user={{ uid: 'p1', displayName: 'Pavel' }} onAddToGroup={vi.fn()}
       repositories={{ students, leads: empty, schedule: empty, lessons: empty, times: empty, tasks, staff }} /></MemoryRouter>);
     const panel = await screen.findByRole('region', { name: 'Kellele pakkuda grupitunde' });
     fireEvent.click(within(panel).getByLabelText('Vali Artem'));
     fireEvent.change(within(panel).getByLabelText('Kes võtab ühendust'), { target: { value: 'n1' } });
     fireEvent.click(within(panel).getByRole('button', { name: 'Anna ühendust võtmiseks (1)' }));
-    await waitFor(() => expect(tasks.create).toHaveBeenCalledWith(expect.objectContaining({ title: 'Võta ühendust · Artem · vanem Inna · 5550 000 · paku grupitundi', assignedTo: 'Nelli Sikora', assignedToUid: 'n1', category: 'parent' }), expect.anything()));
+    await waitFor(() => expect(tasks.create).toHaveBeenCalledWith(expect.objectContaining({ title: 'Võta ühendust · Artem · vanem Inna · 5550 000 · paku grupitundi', assignedTo: 'Nele Saar', assignedToUid: 'n1', category: 'parent' }), expect.anything()));
     expect(students.saveGroupInterest).toHaveBeenCalledWith('s2', expect.objectContaining({ status: 'contact' }), expect.anything());
-    expect(await within(panel).findByText(/1 ülesannet loodi: Nelli Sikora/)).toBeInTheDocument();
+    expect(await within(panel).findByText(/1 ülesannet loodi: Nele Saar/)).toBeInTheDocument();
   });
 });

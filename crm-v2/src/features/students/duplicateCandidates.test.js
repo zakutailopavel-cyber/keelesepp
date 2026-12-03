@@ -2,20 +2,20 @@ import { duplicateCandidates, duplicatePair, maskEmail, maskPhone, nameKey, pers
 
 describe('possible duplicate cards', () => {
   it('the same name across alphabets is a pair', () => {
-    expect(nameKey('Влад Повжик')).toBe(nameKey('Vlad Povzik'));
-    const pair = duplicatePair({ id: 'a', name: 'Влад Повжик' }, { id: 'b', name: 'Vlad Povzik' });
+    expect(nameKey('Влад Жуков')).toBe(nameKey('Vlad Zukov'));
+    const pair = duplicatePair({ id: 'a', name: 'Влад Жуков' }, { id: 'b', name: 'Vlad Zukov' });
     expect(pair.reasons.map((r) => r.code)).toEqual(['name']);
     expect(pair.confidence).toBe('medium');
   });
 
   it('a similar name needs the same parent, phone or e-mail', () => {
-    expect(duplicatePair({ id: 'a', name: 'Milan' }, { id: 'b', name: 'Milan Grozovski' })).toBeNull();
-    const parent = duplicatePair({ id: 'a', name: 'Milan', linkedParentId: 'p1' }, { id: 'b', name: 'Milan Grozovski', linkedParentIds: ['p1'] });
+    expect(duplicatePair({ id: 'a', name: 'Marek' }, { id: 'b', name: 'Marek Kask' })).toBeNull();
+    const parent = duplicatePair({ id: 'a', name: 'Marek', linkedParentId: 'p1' }, { id: 'b', name: 'Marek Kask', linkedParentIds: ['p1'] });
     expect(parent.reasons.map((r) => r.code)).toEqual(['similar_name', 'parent_account']);
     expect(parent.confidence).toBe('medium');
-    const phone = duplicatePair({ id: 'a', name: 'Milan', phone: '+372 5551 2345' }, { id: 'b', name: 'Milan G', phone: '55512345' });
+    const phone = duplicatePair({ id: 'a', name: 'Marek', phone: '+372 5551 2345' }, { id: 'b', name: 'Marek G', phone: '55512345' });
     expect(phone.reasons.map((r) => r.code)).toContain('phone');
-    const mail = duplicatePair({ id: 'a', name: 'Milan', parentContacts: [{ email: 'ISA@example.com' }] }, { id: 'b', name: 'Milan G', parentEmail: 'isa@example.com' });
+    const mail = duplicatePair({ id: 'a', name: 'Marek', parentContacts: [{ email: 'ISA@example.com' }] }, { id: 'b', name: 'Marek G', parentEmail: 'isa@example.com' });
     expect(mail.reasons.map((r) => r.code)).toContain('parent_email');
   });
 
@@ -30,11 +30,11 @@ describe('possible duplicate cards', () => {
   });
 
   it('a self-registered card marked by the sign-up linking pairs with the existing card (incident 2026-11-09)', () => {
-    const teacherCard = { id: 'card-stefania', name: 'Stefania ', parentName: 'Jelena Shabanova', linkedParentIds: ['p1'] };
-    const selfCard = { id: 'self_u1', name: 'Stefania Šabanova', linkedUserIds: ['u1'], possibleExistingCardIds: ['card-stefania'] };
+    const teacherCard = { id: 'card-marta', name: 'Marta ', parentName: 'Jelina Shokolova', linkedParentIds: ['p1'] };
+    const selfCard = { id: 'self_u1', name: 'Marta Šokolova', linkedUserIds: ['u1'], possibleExistingCardIds: ['card-marta'] };
     // without the server's mark the pair was not proposed (no shared contact)
     expect(duplicatePair(teacherCard, { ...selfCard, possibleExistingCardIds: [] })).toBeNull();
-    const pairs = duplicateCandidates([teacherCard, selfCard, { id: 'sister', name: 'Viktoria Shabanova', parentName: 'Jelena Shabanova' }]);
+    const pairs = duplicateCandidates([teacherCard, selfCard, { id: 'sister', name: 'Viktoria Shokolova', parentName: 'Jelina Shokolova' }]);
     expect(pairs).toHaveLength(1);
     expect(pairs[0].reasons.map((r) => r.code)).toContain('signup_match');
     expect(pairs[0].confidence).toBe('high');

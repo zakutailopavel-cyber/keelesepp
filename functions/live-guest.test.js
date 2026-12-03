@@ -62,7 +62,7 @@ test("only the card's teacher or an admin may make a link; the url stays on the 
 });
 
 test("create → join: the guest becomes the invitation's student and gets a grant for this card only", async () => {
-  const db = fakeDb({ "students/s1": { name: "Mykyta", subject: "Eesti keel", teacherUids: ["t1"], active: true } });
+  const db = fakeDb({ "students/s1": { name: "Mikk", subject: "Eesti keel", teacherUids: ["t1"], active: true } });
   const now = Date.UTC(2026, 9, 11, 9, 0, 0);
   const link = await createGuestLink({ db, Timestamp, FieldValue, actor: { uid: "t1", name: "Anhelina" }, studentId: "s1", title: "", origin: "https://crm.epkoolitus.ee", originAllowed: allowed, nowMs: now });
   const token = link.url.split("/tund/")[1];

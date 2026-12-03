@@ -6,7 +6,7 @@ import { toIsoDate } from '../calendar/calendarView.js';
 import { demoFamily, demoRepositories } from '../../test/parentLab/demoFamily.js';
 import ParentDashboardPage from './ParentDashboardPage.jsx';
 
-const user = { uid: 'demo-parent', displayName: 'Jelena Smirnova', roles: ['parent'] };
+const user = { uid: 'demo-parent', displayName: 'Jelena Petrova', roles: ['parent'] };
 const renderPage = (repositories) => render(<MemoryRouter><AuthContext.Provider value={{ user }}><ParentDashboardPage {...repositories} /></AuthContext.Provider></MemoryRouter>);
 const TODAY = '2026-11-04';
 
@@ -32,7 +32,7 @@ describe('„Minu pere” with the „Keeleoskus” curve (demo family)', () => 
       renderPage(repositories);
 
       const switcher = await screen.findByRole('tablist', { name: /Laps/ });
-      expect(within(switcher).getByRole('tab', { name: /Aleksandr/ })).toHaveTextContent('A1 → B1');
+      expect(within(switcher).getByRole('tab', { name: /Artur/ })).toHaveTextContent('A1 → B1');
       expect(within(switcher).getByRole('tab', { name: /Sofia/ })).toHaveTextContent('A2 → B1');
 
       const areng = await screen.findByRole('region', { name: 'Areng' });
@@ -67,7 +67,7 @@ describe('„Minu pere” with the „Keeleoskus” curve (demo family)', () => 
       expect(screen.getByRole('region', { name: 'Järgmised tunnid' })).toHaveTextContent('Kadri Õpetaja');
       expect(screen.getByRole('region', { name: 'Kodutööd' })).toHaveTextContent('vaja teha');
       expect(screen.getByRole('region', { name: 'Arved' })).toHaveTextContent('Tasumata 440,00');
-      // „Arve ootab tasumist” at the top: Sofia's late invoice first, then Aleksandr's; money only
+      // „Arve ootab tasumist” at the top: Sofia's late invoice first, then Artur's; money only
       const pay = screen.getByRole('region', { name: 'Tasumata arved' });
       expect(within(pay).getAllByRole('listitem').map((line) => line.textContent)).toEqual([expect.stringMatching(/KS-2026-298.*tähtaeg möödus/), expect.stringMatching(/KS-2026-311.*tähtaeg \d/)]);
 

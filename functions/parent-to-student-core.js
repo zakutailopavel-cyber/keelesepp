@@ -1,7 +1,7 @@
 "use strict";
 
 // A „parent” account that is really the learner (an adult registered as „lapsevanem” and named herself as the child,
-// owner 2026-10-17: Вероника Быстрова): the card links the account as the learner's own login, not as a parent.
+// owner 2026-10-17: Виктория Боброва): the card links the account as the learner's own login, not as a parent.
 const { uniqueIds, studentAccountIds, parentAccountIds } = require("./student-merge-core");
 
 function planError(message, status = 409) {

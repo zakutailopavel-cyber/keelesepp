@@ -9,10 +9,10 @@ const path = require("node:path");
 const { planStudentAccountBootstrap, planParentChildBootstrap, publicBootstrapResult } = require("./account-bootstrap-core");
 
 const others = [
-  { id: "card-other-child", name: "Lana Polišuk", email: "secret.child@example.test", parentEmail: "parent@example.test", parentName: "Olena Polishchuk", phone: "+372 5555 0001" },
+  { id: "card-other-child", name: "Lena Kovalšuk", email: "secret.child@example.test", parentEmail: "parent@example.test", parentName: "Helena Kovalchuk", phone: "+372 5555 0001" },
   { id: "card-sibling", name: "Viktoria Tamm", parentEmail: "parent@example.test", parentPhone: "+372 5555 0002" },
 ];
-const personal = ["card-other-child", "card-sibling", "Lana", "Polišuk", "Polishchuk", "Viktoria", "secret.child@example.test", "5555"];
+const personal = ["card-other-child", "card-sibling", "Lana", "Kovalšuk", "Kovalchuk", "Viktoria", "secret.child@example.test", "5555"];
 
 function assertNoPersonalData(response) {
   const text = JSON.stringify(response);

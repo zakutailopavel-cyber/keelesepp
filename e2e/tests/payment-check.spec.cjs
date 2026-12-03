@@ -17,7 +17,7 @@ test.afterAll(async () => {
     const payments = await db.collection('payments').where('invoiceId', '==', id).get();
     await Promise.all(payments.docs.map((doc) => doc.ref.delete()));
   }
-  const bank = await db.collection('bankTransactions').where('payerName', '==', 'SMIRNOVA JEKATERINA').get();
+  const bank = await db.collection('bankTransactions').where('payerName', '==', 'PETROVA KATRIN').get();
   await Promise.all(bank.docs.map((doc) => doc.ref.delete()));
 });
 
@@ -30,7 +30,7 @@ test('the admin checks invoices against payments: adds a missing record, voids a
   for (const [id, at] of [['e2e-check-pay-a', '2026-09-01T09:57:28.010Z'], ['e2e-check-pay-b', '2026-09-01T09:57:30.470Z']]) {
     await db.doc(`payments/${id}`).set({ invoiceId: 'e2e-check-dup', invoiceNum: 'KS-2026-902', ...student, amountCents: 18000, amount: 180, paidAt: '2026-09-01', method: 'bank', status: 'active', createdAt: at, requestId: id });
   }
-  await db.doc('invoices/e2e-check-open').set({ ...student, num: 'KS-2026-903', amount: 105, amountCents: 10500, balanceDueCents: 10500, date: '2026-10-01', due: '2026-10-10', paymentReference: 'KS-2026-903', status: 'Ootel', payerName: 'Jekaterina Smirnova' });
+  await db.doc('invoices/e2e-check-open').set({ ...student, num: 'KS-2026-903', amount: 105, amountCents: 10500, balanceDueCents: 10500, date: '2026-10-01', due: '2026-10-10', paymentReference: 'KS-2026-903', status: 'Ootel', payerName: 'Katrin Petrova' });
 
   await login(page, 'admin');
   await page.goto('/finance?view=check');
@@ -58,11 +58,11 @@ test('the admin checks invoices against payments: adds a missing record, voids a
   // LHV statement: the explanation names the invoice; the system picks it and the admin confirms
   await page.getByRole('button', { name: /Impordi LHV väljavõte/ }).click();
   const csv = '"Kliendi konto","Dokumendi number","Kuupäev","Saaja/maksja konto","Saaja/maksja nimi","Saaja panga kood","Tühi","Deebet/Kreedit (D/C)","Summa","Viitenumber","Arhiveerimistunnus","Selgitus","Teenustasu","Valuuta"\n'
-    + '"EE127700771001234567","1","2026-10-03","EE382200221020145685","SMIRNOVA JEKATERINA","","","C","105.00","","2026100300099901","KS-2026-903 Kaarel","0.00","EUR"\n'
+    + '"EE127700771001234567","1","2026-10-03","EE382200221020145685","PETROVA KATRIN","","","C","105.00","","2026100300099901","KS-2026-903 Kaarel","0.00","EUR"\n'
     + '"EE127700771001234567","2","2026-10-04","EE382200221020145685","Elektrilevi","","","D","-25.00","","2026100400099902","arve","0.00","EUR"\n';
   await page.locator('input[type=file]').setInputFiles({ name: 'lhv.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toContainText('SMIRNOVA JEKATERINA');
+  await expect(dialog).toContainText('PETROVA KATRIN');
   await expect(dialog).not.toContainText('Elektrilevi');
   await dialog.getByRole('button', { name: /Seo valitud maksed/ }).click();
   await expect.poll(async () => (await db.doc('invoices/e2e-check-open').get()).data().status).toBe('Makstud');

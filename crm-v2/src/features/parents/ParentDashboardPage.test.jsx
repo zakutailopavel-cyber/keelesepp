@@ -108,7 +108,7 @@ describe('ParentDashboardPage', () => {
 
   it('one child with two subjects: one card, a subject switcher, each subject with its own lessons and homework', async () => {
     const today = toIsoDate();
-    const studentRepository = { listOwned: vi.fn().mockResolvedValue([{ id: 's1', name: 'Stefania', subject: 'Eesti keel', teacher: 'Pavel', enrollments: [
+    const studentRepository = { listOwned: vi.fn().mockResolvedValue([{ id: 's1', name: 'Marta', subject: 'Eesti keel', teacher: 'Pavel', enrollments: [
       { subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1', level: 'A2' }, { subject: 'Matemaatika', teacher: 'Yelyzaveta', teacherUid: 'y1', level: '5. klass' }] }]) };
     const homeworkRepository = { listByStudentIds: vi.fn().mockResolvedValue([
       { id: 'h1', studentId: 's1', task: 'Õpi sõnad', subject: 'Eesti keel', due: shiftDate(today, 2), status: 'Ootel' },

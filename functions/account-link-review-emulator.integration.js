@@ -68,7 +68,7 @@ test('pending link reviews: listed for admins only, a new card resolves the revi
   assert.equal((await db.doc(`accountLinkReviews/${otherId}`).get()).data().status, 'dismissed');
 });
 
-// owner 2026-10-14 (Olena Polishchuk): a student who is also a parent — linking her as the parent of a child's card
+// owner 2026-10-14 (Helena Kovalchuk): a student who is also a parent — linking her as the parent of a child's card
 // gives her both roles as signed claims, which the client and the server read (the profile keeps its one `role`)
 test('a student linked as a parent keeps both roles as signed claims', async () => {
   if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT });
@@ -133,7 +133,7 @@ test('a parent whose e-mail is on a card with another name: reviewed once, no du
   await db.doc(`users/${owner.uid}`).set({ role: 'admin', roles: ['admin'] });
   const parent = await signUp('dup-parent');
   const cardId = `dup-card-${parent.uid}`;
-  await db.doc(`students/${cardId}`).set({ name: 'Mark Ivanov', parentEmail: parent.email, active: true });
+  await db.doc(`students/${cardId}`).set({ name: 'Mark Ilves', parentEmail: parent.email, active: true });
   await db.doc(`users/${parent.uid}`).set({ role: 'parent', displayName: 'Olga', email: parent.email, childName: 'Markus', approvalStatus: 'pending' });
   const ownCards = async () => (await db.collection('students').where('parentUid', '==', parent.uid).get()).docs.map((doc) => doc.id);
 

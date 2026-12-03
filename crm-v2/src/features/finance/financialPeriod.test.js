@@ -44,14 +44,14 @@ describe("financial period report", () => {
     expect(
       financialIssueIdentity({
         entityId: "opaque-id",
-        entityLabel: "Nicole Smirnova",
+        entityLabel: "Nora Petrova",
         entityDate: "2026-07-14",
         entityTime: "17:30",
         entityTeacher: "Pavel Zakutailo",
         entityAmountCents: 2500,
       }),
     ).toEqual({
-      label: "Nicole Smirnova",
+      label: "Nora Petrova",
       meta: "14.07.2026 · 17:30 · Pavel Zakutailo · 25,00 €",
       id: "opaque-id",
     });

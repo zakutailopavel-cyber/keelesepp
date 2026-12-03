@@ -47,9 +47,9 @@ test("cashPosition: on hand, waiting for the receiver, still available; named it
 test("receivers: the saved list, else the owner + Oleksiy (exact uids); only active staff", () => {
   const people = [
     { uid: "2ai5mVQCmjSGjsy7t53JrqKgZdX2", name: "Pavel Zakutailo", isAdmin: true },
-    { uid: "FVHgmNabc", name: "Oleksiy Skoryk", isAdmin: true },
+    { uid: "FVHgmNabc", name: "Oleg Karu", isAdmin: true },
     { uid: "FVHgmNteacher", name: "Same prefix, not default", isAdmin: true },
-    { uid: "FVHgmNRM0hPFtbeb1ifELilcaWm1", name: "Oleksiy Skoryk", isAdmin: true },
+    { uid: "FVHgmNRM0hPFtbeb1ifELilcaWm1", name: "Oleg Karu", isAdmin: true },
     { uid: "t1", name: "Mari" },
     { uid: "gone", name: "Left", active: false },
   ];

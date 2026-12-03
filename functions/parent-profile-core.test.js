@@ -10,10 +10,10 @@ test("name and a valid e-mail are required; the e-mail is lower-cased", () => {
 });
 
 test("a child's card follows the parent where it still shows the old value or nothing", () => {
-  const before = { displayName: "Elena Polischuk", email: "old@example.ee" };
-  const next = { displayName: "Olena Polishchuk", email: "new@example.ee" };
-  assert.deepEqual(cardPatch({ parentName: "Elena Polischuk", parentEmail: "OLD@example.ee", payerEmail: "old@example.ee" }, before, next), { parentName: "Olena Polishchuk", parentEmail: "new@example.ee", payerEmail: "new@example.ee" });
-  assert.deepEqual(cardPatch({}, before, next), { parentName: "Olena Polishchuk", parentEmail: "new@example.ee" });
+  const before = { displayName: "Elina Kovalchuk", email: "old@example.ee" };
+  const next = { displayName: "Helena Kovalchuk", email: "new@example.ee" };
+  assert.deepEqual(cardPatch({ parentName: "Elina Kovalchuk", parentEmail: "OLD@example.ee", payerEmail: "old@example.ee" }, before, next), { parentName: "Helena Kovalchuk", parentEmail: "new@example.ee", payerEmail: "new@example.ee" });
+  assert.deepEqual(cardPatch({}, before, next), { parentName: "Helena Kovalchuk", parentEmail: "new@example.ee" });
 });
 
 test("a card naming someone else (the other parent, a payer) keeps it", () => {

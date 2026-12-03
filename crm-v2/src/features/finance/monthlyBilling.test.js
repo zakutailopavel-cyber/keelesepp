@@ -99,7 +99,7 @@ describe('„Kooli kulul”', () => {
 });
 
 describe('one card, two subjects (owner 2026-10-20)', () => {
-  const stefania = { id: 'st', name: 'Stefania', active: true, subject: 'Eesti keel', parentEmail: 'ema@example.com', enrollments: [
+  const marta = { id: 'st', name: 'Marta', active: true, subject: 'Eesti keel', parentEmail: 'ema@example.com', enrollments: [
     { subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1' }, { subject: 'Matemaatika', teacher: 'Yelyzaveta', teacherUid: 'y1' }] };
   const plan = { studentId: 'st', lessonPriceCents: 2000, lessonMinutes: 60, billingMode: 'current', subjectPrices: { Matemaatika: { lessonPriceCents: 2800, lessonMinutes: 45 } } };
   // October 2031: Wednesdays (Estonian, 60 min) and Thursdays 2, 9, 16, 23, 30 (maths, 45 min, old entry without subject)
@@ -108,7 +108,7 @@ describe('one card, two subjects (owner 2026-10-20)', () => {
     { id: 'mat', studentId: 'st', teacherUid: 'y1', recurring: true, day: 'Thu', startDate: '2031-09-04', time: '16:00', duration: 45 },
   ];
   it('counts each subject at its own price and makes one invoice with a line per subject', () => {
-    const [row] = monthlyBillingRows({ month: '2031-10', students: [stefania], plans: [plan], schedule: lessons, groups: [], lessons: [], invoices: [] });
+    const [row] = monthlyBillingRows({ month: '2031-10', students: [marta], plans: [plan], schedule: lessons, groups: [], lessons: [], invoices: [] });
     expect(row.subjectParts.map((part) => [part.subject, part.plannedUnits, part.priceCents])).toEqual([['Eesti keel', 5, 2000], ['Matemaatika', 5, 2800]]);
     expect(row.totalCents).toBe(5 * 2000 + 5 * 2800);
     expect(row.status).toBe('ready');
@@ -124,12 +124,12 @@ describe('one card, two subjects (owner 2026-10-20)', () => {
       { id: 'm23', studentId: 'st', date: '2031-10-23', status: 'Puudus_p', duration: 45, subject: 'Matemaatika' },
       { id: 'm30', studentId: 'st', date: '2031-10-30', status: 'Puudus_p', duration: 45, subject: 'Matemaatika' },
     ];
-    const [row] = monthlyBillingRows({ month: '2031-11', students: [stefania], plans: [plan], schedule: lessons, groups: [], lessons: held, invoices: [invoice] });
+    const [row] = monthlyBillingRows({ month: '2031-11', students: [marta], plans: [plan], schedule: lessons, groups: [], lessons: held, invoices: [invoice] });
     expect(row.subjectParts.find((part) => part.subject === 'Eesti keel').correction.units).toBe(0);
     expect(row.subjectParts.find((part) => part.subject === 'Matemaatika').correction.units).toBe(-2);
   });
   it('a subject without its own price is billed at the price of the card', () => {
-    const [row] = monthlyBillingRows({ month: '2031-10', students: [stefania], plans: [{ ...plan, subjectPrices: {} }], schedule: lessons, groups: [], lessons: [], invoices: [] });
+    const [row] = monthlyBillingRows({ month: '2031-10', students: [marta], plans: [{ ...plan, subjectPrices: {} }], schedule: lessons, groups: [], lessons: [], invoices: [] });
     expect(row.subjectParts.map((part) => part.priceCents)).toEqual([2000, 2000]);
   });
 });

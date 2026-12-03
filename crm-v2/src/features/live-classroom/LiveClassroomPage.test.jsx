@@ -135,14 +135,14 @@ describe('Live Classroom invitation lifecycle', () => {
   it('makes a lesson link for a student without a login and shows it to copy while waiting', async () => {
     let push;
     const invitationService = { subscribeOutgoing: vi.fn((uid, onChange) => { push = onChange; onChange([]); return vi.fn(); }), cancel: vi.fn() };
-    const studentRepository = { list: vi.fn().mockResolvedValue({ items: [{ id: 'student-1', name: 'Mykyta', active: true, subject: 'Eesti keel', level: 'A1' }] }) };
+    const studentRepository = { list: vi.fn().mockResolvedValue({ items: [{ id: 'student-1', name: 'Mikk', active: true, subject: 'Eesti keel', level: 'A1' }] }) };
     const guestService = { createLink: vi.fn().mockResolvedValue({ invitationId: 'inv-g', url: 'https://crm.epkoolitus.ee/tund/abc' }) };
     renderPage({ user: { uid: 'teacher-1', displayName: 'Anhelina', roles: ['teacher'] }, invitationService, studentRepository, guestService });
     fireEvent.focus(await screen.findByRole('combobox', { name: 'Õpilane' }));
-    fireEvent.mouseDown(screen.getByRole('option', { name: /Mykyta/ }));
+    fireEvent.mouseDown(screen.getByRole('option', { name: /Mikk/ }));
     fireEvent.click(await screen.findByRole('button', { name: /Loo tunnilink/ }));
     await waitFor(() => expect(guestService.createLink).toHaveBeenCalledWith({ studentId: 'student-1', title: 'Eesti keel' }));
-    push([{ id: 'inv-g', teacherUid: 'teacher-1', studentId: 'student-1', studentUid: '', studentName: 'Mykyta', title: 'Eesti keel', status: 'pending', roomKey: 'inv-g', expiresAt: new Date(Date.now() + 3600_000).toISOString(), guestLink: true, guestUrl: 'https://crm.epkoolitus.ee/tund/abc' }]);
+    push([{ id: 'inv-g', teacherUid: 'teacher-1', studentId: 'student-1', studentUid: '', studentName: 'Mikk', title: 'Eesti keel', status: 'pending', roomKey: 'inv-g', expiresAt: new Date(Date.now() + 3600_000).toISOString(), guestLink: true, guestUrl: 'https://crm.epkoolitus.ee/tund/abc' }]);
     expect(await screen.findByLabelText('Tunnilink')).toHaveValue('https://crm.epkoolitus.ee/tund/abc');
     expect(screen.getByRole('button', { name: /Kopeeri link/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Tühista kutse/ })).toBeInTheDocument();
