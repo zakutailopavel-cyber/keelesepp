@@ -61,6 +61,6 @@ describe('Firma kuu by day', () => {
 
   it('cleans an own line', () => {
     expect(normalizeEntry({ date: '2026-12-01T10:00', label: ' Üür ', amountCents: 51000.6, kind: 'x', method: 'bank' }))
-      .toEqual({ id: '', date: '2026-12-01', label: 'Üür', amountCents: 51001, kind: 'in', method: 'bank', void: false });
+      .toEqual({ id: '', date: '2026-12-01', label: 'Üür', amountCents: 51001, kind: 'in', method: 'bank', void: false, scope: 'firm' });
   });
 });

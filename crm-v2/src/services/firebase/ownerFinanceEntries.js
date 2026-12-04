@@ -14,7 +14,7 @@ export const ownerFinanceEntriesService = {
     const { db } = requireFirebaseClient();
     const entry = normalizeEntry(values);
     if (!entry.date || !entry.label || !entry.amountCents) throw new Error('Kuupäev, nimetus ja summa on vajalikud.');
-    const data = { date: entry.date, month: entry.date.slice(0, 7), label: entry.label, amountCents: entry.amountCents, kind: entry.kind, method: entry.method, void: false, createdAt: new Date().toISOString(), createdByUid: user.uid };
+    const data = { date: entry.date, month: entry.date.slice(0, 7), label: entry.label, amountCents: entry.amountCents, kind: entry.kind, method: entry.method, scope: entry.scope, void: false, createdAt: new Date().toISOString(), createdByUid: user.uid };
     const ref = await addDoc(collection(db, 'ownerFinanceEntries'), data);
     return normalizeEntry({ id: ref.id, ...data });
   },
