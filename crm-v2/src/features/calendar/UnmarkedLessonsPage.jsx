@@ -221,11 +221,11 @@ export default function UnmarkedLessonsPage({ repository = unmarkedLessonsServic
       ? `Tunnid enne ${startLabel()}, mida praegu ei loeta (omaniku otsus). Neid ei ole muudetud ega kustutatud.`
       : `Tunnid alates ${startLabel()} kuni eilseni, millel pole märget. Märkimata tund ei jõua arvele ega õpilase ajalukku.`}
     actions={<>{older ? <Button variant="secondary" onClick={() => setSearchParams({})}>Tagasi</Button> : null}<Link className="button button--secondary" to="/calendar">Ava kalender</Link></>} />;
-  if (state.loading && !state.data) return <>{header}<LoadingState label="Otsin märkimata tunde…" /></>;
-  if (state.error && !state.data) return <>{header}<ErrorState message={actionError(state.error, 'Tunde ei saanud laadida.')} onRetry={reload} /></>;
+  if (state.loading && !state.data) return <div className="page-content unmarked-page">{header}<LoadingState label="Otsin märkimata tunde…" /></div>;
+  if (state.error && !state.data) return <div className="page-content unmarked-page">{header}<ErrorState message={actionError(state.error, 'Tunde ei saanud laadida.')} onRetry={reload} /></div>;
   const finished = [...done.values()];
 
-  return <>
+  return <div className="page-content unmarked-page">
     {header}
     {/* „Minu kassa” (owner 2026-11-11): „Sinu käes sularaha: 50 € · Anna üle” for a teacher with cash on hand */}
     {!isAdmin && cashApi ? <CashOnHandLine uid={user?.uid} service={cashBox} /> : null}
@@ -321,5 +321,5 @@ export default function UnmarkedLessonsPage({ repository = unmarkedLessonsServic
       </> : null}
     </Modal>
     <MarkUndoToast undo={undo} onClose={() => setUndo(null)} onReplace={setUndo} onError={(problem) => setError(actionError(problem, 'Tagasivõtmine ebaõnnestus.'))} />
-  </>;
+  </div>;
 }

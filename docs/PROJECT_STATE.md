@@ -1,3 +1,9 @@
+## 2026-12-05 — Kõik töötajate lehed saidi raamis + kontrolltest (agent/page-frame-audit)
+
+- main f11707e. Jätk „Kuu võrdlus” parandusele: auditiga leitud veel `UnmarkedLessonsPage` (õpetajate „Märkimata tunnid”, ka laadimise/vea olek) ja `FinanceWorkspacePage` ilma `page-content`-ita; „Firma kuu” laadimise/vea olekud samuti.
+- Uus `src/app/pageFrame.test.js`: iga `staffPage(<X />)` leht peab sisaldama `page-content` (erandid: AppShell, DeviceCheckPage, PayInvoicePage — oma täisekraani raam).
+- Kontroll: vitest calendar + finance + pageFrame roheline, eslint 0 viga.
+
 ## 2026-12-04 — „Kuu võrdlus” ja „Firma kuu” saidi tavalises lehe raamis (agent/kuu-vordlus-style)
 
 - main 8786727. Omanik (telefoni pilt): „Дизайн отличается в Kuu võrdlus от всего сайта”. Põhjus: mõlemal lehel puudus `page-content` (servad, max laius) — sisu oli vastu ekraani serva.
