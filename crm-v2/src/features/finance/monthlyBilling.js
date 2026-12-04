@@ -307,6 +307,8 @@ export function monthlyBillingRows({ month, students = [], plans = [], schedule 
       if (existing) status = 'invoiced';
       // a lesson-package card pays by package invoices (Tunnipakett), its lessons take credits — never a monthly invoice
       else if (mode === 'package') status = 'package';
+      // „Maksab otse omanikule” (owner 2026-12-04): paid to the owner directly — never a school invoice
+      else if (plan?.paysOwnerDirectly) status = 'owner-direct';
       // „Pärast toimunud tunde” next to a subject billed ahead: one monthly invoice cannot hold both (subjectBilling.js)
       else if (layout.mixedTiming) status = 'mixed-timing';
       else if (!plan || !priceCents || (subjectParts || []).some((part) => !part.priceCents)) status = 'no-price';

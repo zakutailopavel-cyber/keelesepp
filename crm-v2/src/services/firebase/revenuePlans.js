@@ -27,6 +27,8 @@ export function normalizeRevenuePlan(id, data = {}) {
     // missing field = the card's value (finance/subjectBilling.js)
     subjectBilling: subjectBillingOf(data.subjectBilling),
     cashSubjects: cashSubjectsOf(data.cashSubjects),
+    // „Maksab otse omanikule” (owner 2026-12-04): the owner's own student pays him directly — no school invoice
+    paysOwnerDirectly: data.paysOwnerDirectly === true,
     active: data.active !== false,
   };
 }
@@ -259,6 +261,8 @@ export const revenuePlansService = {
       ...(values.groupPrices ? { groupPrices: group.prices } : {}),
       // „Maksab sularahas” (owner 2026-11-11): ["*"] or subject names; the server reads it (functions/cash-core.js)
       ...(Array.isArray(values.cashSubjects) ? { cashSubjects: cashSubjectsOf(values.cashSubjects) } : {}),
+      // written only when set or when it was set (the cleared box stores false); a plan without it bills as before
+      ...(typeof values.paysOwnerDirectly === 'boolean' ? { paysOwnerDirectly: values.paysOwnerDirectly } : {}),
       ...terms,
     };
     // activityLog gets only that the plan changed — no price, rate, discount or terms (finance.* entries are read by

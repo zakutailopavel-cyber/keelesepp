@@ -1,3 +1,13 @@
+## 2026-12-04 — „Maksab otse omanikule”: omaniku õpilased ilma kooli arveta (agent/pays-owner-directly)
+
+- main b596e79. Omanik nimetas 20 oma õpilast, kes maksavad talle otse (isiklik konto või sularaha), ja käskis need CRM-is märkida („делай”).
+- Uus väli `studentRevenuePlans.paysOwnerDirectly` (bool). Kaardi „Arveldus” linnuke „Maksab otse omanikule (kooli arvet ei tehta)” (+ „?” abi). Kirjutatakse ainult siis, kui see on või oli märgitud.
+- `monthlyBilling.monthlyBillingRows`: sellisel kaardil staatus `owner-direct` („Maksab otse omanikule”), arvet ei pakuta. `monthReconciliation`: tema tunnid ei ole kooli võlg. Tunnid, kalender ja palk muutmata.
+- `firestore.rules`: `paysOwnerDirectly` lubatud võtmete hulgas, `is bool`. **Reeglid tuleb deploy'da enne saidi release'i** (muidu linnukesega kaardi salvestamine kukub).
+- Piirang: server (`manualInvoiceApi`) ei keela neile arvet käsitsi teha — kaitse on „Kuu arved” nimekirjas. Tuluprognoos arvestab neid endiselt.
+- Kontroll: vitest finance + students + services 924/924 (1 uus test); eslint 0 viga.
+- Järgmine samm: deploy `firestore:rules` (omaniku jah), release, seejärel märkida 20 kaarti (skript, ainult see väli).
+
 ## 2026-12-04 — „Vaata õpilase silmadega” jääb alles ka pärast lehe laadimist (agent/preview-survives-reload)
 
 - main (fetch 2026-12-04). Omanik telefonis: „почему у меня нет прав смотреть аккаунт ученика” — ekraanil „Ligipääs puudub”.
