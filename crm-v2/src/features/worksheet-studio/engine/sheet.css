@@ -390,7 +390,7 @@
 .ws-summary.has-faces { grid-template-columns: 1fr auto; align-items: center; }
 .ws-summary-lines { margin: 0; padding-left: 5mm; display: grid; gap: 1.5mm; }
 .ws-summary-faces { display: flex; gap: 2mm; }
-.ws-summary-faces button { width: 11mm; height: 11mm; border-radius: 50%; border: .3mm solid var(--ks-line); background: #fff; font-size: 6.5mm; line-height: 1; padding: 0; cursor: pointer; }
+.ws-summary-faces button { width: max(12mm, 44px); height: max(12mm, 44px); border-radius: 50%; border: .3mm solid var(--ks-line); background: #fff; font-size: 6.5mm; line-height: 1; padding: 0; cursor: pointer; }
 .ws-summary-faces button:disabled { cursor: default; color: inherit; opacity: 1; }
 .ws-summary-faces button.on { border-color: var(--ks-green); box-shadow: 0 0 0 .6mm var(--ks-green); }
 .ws-letterparts { display: grid; gap: 3mm; }
