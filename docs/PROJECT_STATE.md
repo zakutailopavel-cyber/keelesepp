@@ -1,3 +1,9 @@
+## 2026-12-05 — Tunni salvestus: uus fail võtab praeguse mikrofoni, ei viska taimerist (agent/recorder-restart)
+
+- main e336435. `clientErrors`: 45× „Failed to execute 'start' on 'MediaRecorder'” (/live-classroom, Chrome macOS, 5 päevaga). Põhjus: iga 5 min uus fail käivitati kloonitud MediaStreamil, mis hoidis vana (vahepeal vahetatud/lõppenud) mikrofoni rada → `start()` viskas taimerist, salvestus katkes vaikselt.
+- `RoomRecorder.jsx` `TrackRecorder.next()`: võtab allika elavad audiorajad igal failil; keeldumisel proovib uuesti brauseri vaikeseadetega; muidu peatub ja tuba näitab „Salvestus katkes: …”. Vana fail suletakse ja laaditakse üles ka siis.
+- Kontroll: vitest lesson-recording 87/87 (uus test), eslint 0 viga.
+
 ## 2026-12-05 — Käsitsi arve hoiatus: õpilane maksab otse omanikule (agent/owner-direct-invoice-guard)
 
 - main f11707e. Teadaolev piirang: server ei keela käsitsi arvet „Maksab otse omanikule” õpilasele (functions muudatus vajaks omaniku „да” deployks) — nüüd hoiatab klient.
