@@ -1,3 +1,12 @@
+## 2026-12-04 — „Firma kuu” päevade kaupa: teenitud tunnid, laekunud, kulud, kõver, omaread (agent/firm-days)
+
+- main 0324854. Omanik: „урок проведён и отмечен учителем — это плюс в кассу, потом сверять по платежам … отметить наличку … новые строки … график с кривой по дням”. Makett — „Да, делай”.
+- `firmDays.js` (puhas): päev-päevalt firma (mitte `paysOwnerDirectly`) — Teenitud = õpetaja märgitud toimunud tunnid (+ tasuline puudumine) kaardi hinnaga (`lessonFacts`), prognoos = planeeritud tunnid; Laekunud = `payments` (paidAt, pank/sularaha), tunnis makstud sularaha, arvele panemata õpetaja kviitungid, omaniku „in” read; Kulud = õpetaja tasu tunni päeval (grupitund üks kord), püsikulud päevadele jaotatud, omaniku „out” read. Jooksvad summad kuni tänaseni.
+- Leht: 4 plaati (Teenitud, Laekunud, Koguda veel / Ette makstud, Kulud), `DailyCurveChart.jsx` (SVG, 3 joont + prognoos, hiirega päeva summad), „Read” (tunnid päeviti, maksed, sularaha, omaread) + nupud „+ Tulu”, „+ Kulu”, „+ Sain sularaha”; vana vaade „Arvete järgi” all.
+- Uus kogu `ownerFinanceEntries` (date, month, label, amountCents, kind in/out, method cash/bank, void) — rules: ainult `superAdmin()`, kustutada ei saa, „Eemalda” = void. Omanik's sularaha rida ei lähe raamatupidamisse.
+- Kontroll: vitest finance + app + services 730/730 (uued `firmDays.test.js` 4, lehe test +1); eslint 0 viga; ajutine Vite eelvaade mock-andmetega: graafik, hiire vihje, read ja nupud töötavad.
+- Järgmine samm: deploy `firestore:rules`, release.
+
 ## 2026-12-04 — „Firma kuu”: firma kuu ainult omanikule (agent/firm-month)
 
 - main 4be02d9. Omanik: „ты мой финансовый аналитик … полная картина фирмы”, leht „только для меня и никого больше”. Makett — „Да, делай”.
