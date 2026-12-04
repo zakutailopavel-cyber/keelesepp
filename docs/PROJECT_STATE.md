@@ -1,3 +1,12 @@
+## 2026-12-04 — „Firma kuu” → vaade „Minu raha” (omaniku isiklik raha) (agent/minu-raha)
+
+- main b51126a. Omanik: „Добавь мои личные финансы”; makett — „Да, делай”.
+- `personalDays.js` (puhas): ainult „Maksab otse omanikule” õpilased — Teenitud = märgitud tunnid kaardi hinnaga (+ prognoos planeeritud tundidest); Laekunud = `fiePayments`, nende tundide sularaha, õpetaja kviitungid nende eest, omaniku isiklikud „in” read; Kulud = omaniku igakuised kulud (päeval või „kuu jooksul” jaotatud) + isiklikud „out” read; „Kuni 10.” = raha praegu + õpilaste veel maksmata − kuni järgmise kuu 10-ni minevad kulud. `dayCurves` jagatud `firmDays.js`-iga.
+- Leht: lüliti „Firma / Minu raha”; `MyMoneyView.jsx` (4 plaati, kõver, igakuised kulud + „Minu raha praegu”, minu õpilased, read); read ühises `FirmRows.jsx`-is. Isiklik kaart „Minu isiklik tulu” firma vaatest ära.
+- Andmed: `ownerFinance/settings` + `personalCosts[{label,cents,day}]`, `personalBalanceCents/Date`; `ownerFinanceEntries.scope` 'firm'|'personal' (vanad = firm). Mõlemad vormid salvestavad sama dok-i, teise vormi väljad säilivad. Rules: ainult `superAdmin()`, uued võtmed lubatud — **deploy rules enne release'i**.
+- Kontroll: vitest finance + app + services 734/734 (uus `personalDays.test.js` 3, lehe test +1); eslint 0 viga; ajutine Vite stend mock-andmetega: vaade, kõver, kulud ja read näha.
+- Järgmine samm: deploy `firestore:rules`, ledger, release.
+
 ## 2026-12-04 — „Firma kuu” päevade kaupa: teenitud tunnid, laekunud, kulud, kõver, omaread (agent/firm-days)
 
 - main 0324854. Omanik: „урок проведён и отмечен учителем — это плюс в кассу, потом сверять по платежам … отметить наличку … новые строки … график с кривой по дням”. Makett — „Да, делай”.

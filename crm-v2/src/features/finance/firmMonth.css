@@ -60,3 +60,9 @@
 .fm-rows__row .is-earned { color: #1d4ed8; color: light-dark(#1d4ed8, #9ac4ff); text-align: right; }
 .fm-rows__row .is-out { color: #b42318; color: light-dark(#b42318, #ff9b8f); text-align: right; }
 @media (max-width: 760px) { .fm-rows__row { grid-template-columns: 44px minmax(0, 1fr) 84px 28px; } .fm-rows__method { display: none; } }
+/* „Firma” / „Minu raha” switch */
+.fm-views { display: inline-flex; gap: 4px; padding: 3px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); justify-self: start; }
+.fm-views button { border: 0; background: transparent; padding: 7px 16px; border-radius: calc(var(--radius-md) - 2px); font: inherit; color: var(--muted); cursor: pointer; }
+.fm-views button.is-active { background: var(--primary, #1d4f91); color: #fff; }
+.fm-tiles > div.is-short { background: #fff6e5; background: light-dark(#fff6e5, #281b00); }
+.fm-settings__row select { min-width: 9rem; }

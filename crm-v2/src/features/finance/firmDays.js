@@ -24,6 +24,8 @@ export function normalizeEntry(data = {}) {
     kind: data.kind === 'out' ? 'out' : 'in',
     method: data.method === 'bank' ? 'bank' : 'cash',
     void: data.void === true,
+    // „Minu raha” (owner 2026-12-04): the owner's private lines; old lines without a scope are the firm's
+    scope: data.scope === 'personal' ? 'personal' : 'firm',
   };
 }
 
@@ -99,42 +101,55 @@ export function firmDays({
   });
 
   // ---- the owner's own lines ----
-  entries.map(normalizeEntry).filter((entry) => !entry.void && entry.amountCents > 0 && index.has(entry.date)).forEach((entry) => {
+  entries.map(normalizeEntry).filter((entry) => !entry.void && entry.scope === 'firm' && entry.amountCents > 0 && index.has(entry.date)).forEach((entry) => {
     if (entry.kind === 'out') add(costs, entry.date, entry.amountCents);
     else add(entry.method === 'bank' ? bank : cash, entry.date, entry.amountCents);
     feed.push({ key: `own-${entry.id}`, id: entry.id, date: entry.date, kind: 'own', label: entry.label, method: entry.method === 'bank' ? 'pank' : 'sularaha', cents: entry.amountCents, sign: entry.kind === 'out' ? -1 : 1, own: true });
   });
 
-  // ---- cumulative curves ----
-  const running = (list, upto = dates.length) => { let total = 0; return list.map((value, at) => { total += value; return at < upto ? Math.round(total) : null; }); };
+  const curve = dayCurves({ dates, index, today, earned, planned, bank, cash, costs });
+  return {
+    dates,
+    days: curve.days,
+    lines: curve.lines,
+    totals: {
+      ...curve.totals,
+      teacherPayCents: payCents,
+      lessons: [...marked.values()].reduce((total, row) => total + row.count, 0),
+    },
+    feed: feed.sort((a, b) => b.date.localeCompare(a.date) || (b.earned ? 1 : 0) - (a.earned ? 1 : 0)),
+  };
+}
+
+// Running totals through the month (shown until today) and the forecast after today: earned so far + planned lessons.
+// Shared by „Firma kuu” and „Minu raha”.
+export function dayCurves({ dates, index, today, earned, planned, bank, cash, costs }) {
+  const running = (list, upto) => { let total = 0; return list.map((value, at) => { total += value; return at < upto ? Math.round(total) : null; }); };
   const todayAt = today < dates[0] ? -1 : today > dates[dates.length - 1] ? dates.length - 1 : index.get(today);
   const shown = todayAt + 1;
-  const earnedLine = running(earned, shown);
   const received = dates.map((_, at) => bank[at] + cash[at]);
-  const receivedLine = running(received, shown);
-  const costLine = running(costs, shown);
-  // the forecast: from today on, earned so far + the planned lessons ahead
+  const earnedLine = running(earned, shown);
   const forecast = dates.map(() => null);
   if (todayAt >= 0 && todayAt < dates.length - 1) {
     let total = earnedLine[todayAt] || 0;
     forecast[todayAt] = total;
     for (let at = todayAt + 1; at < dates.length; at += 1) { total += planned[at]; forecast[at] = Math.round(total); }
+  } else if (todayAt < 0) {
+    let total = 0;
+    for (let at = 0; at < dates.length; at += 1) { total += planned[at]; forecast[at] = Math.round(total); }
   }
   const sum = (list) => Math.round(list.reduce((total, value) => total + value, 0));
   const earnedCents = sum(earned.slice(0, shown));
   const bankCents = sum(bank.slice(0, shown));
   const cashCents = sum(cash.slice(0, shown));
   return {
-    dates,
     days: dates.map((date, at) => ({ date, earned: Math.round(earned[at]), received: Math.round(received[at]), bank: Math.round(bank[at]), cash: Math.round(cash[at]), costs: Math.round(costs[at]), planned: Math.round(planned[at]) })),
-    lines: { earned: earnedLine, received: receivedLine, costs: costLine, forecast },
+    lines: { earned: earnedLine, received: running(received, shown), costs: running(costs, shown), forecast },
     totals: {
       earnedCents, receivedCents: bankCents + cashCents, bankCents, cashCents,
       toCollectCents: earnedCents - (bankCents + cashCents),
-      costsCents: sum(costs.slice(0, shown)), teacherPayCents: payCents,
-      lessons: [...marked.values()].reduce((total, row) => total + row.count, 0),
+      costsCents: sum(costs.slice(0, shown)),
       forecastCents: forecast[dates.length - 1] ?? earnedCents,
     },
-    feed: feed.sort((a, b) => b.date.localeCompare(a.date) || (b.earned ? 1 : 0) - (a.earned ? 1 : 0)),
   };
 }

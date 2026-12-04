@@ -62,7 +62,7 @@ describe('Firma kuu', () => {
   });
 
   it('cleans the owner’s settings', () => {
-    expect(normalizeOwnerFinance({ extraCosts: [{ label: ' ', cents: 5 }, { label: 'Üür', cents: 51000.4 }], cashTeachers: ['A', 'A', ''], bankBalanceCents: '' }))
-      .toEqual({ extraCosts: [{ label: 'Üür', cents: 51000, cash: false }], cashTeachers: ['A'], bankBalanceCents: null, bankBalanceDate: '' });
+    expect(normalizeOwnerFinance({ extraCosts: [{ label: ' ', cents: 5 }, { label: 'Üür', cents: 51000.4 }], cashTeachers: ['A', 'A', ''], bankBalanceCents: '', personalCosts: [{ label: 'Kodu', cents: 100000, day: 40 }, { label: '', cents: 1 }], personalBalanceCents: 'x' }))
+      .toEqual({ extraCosts: [{ label: 'Üür', cents: 51000, cash: false }], cashTeachers: ['A'], personalCosts: [{ label: 'Kodu', cents: 100000, day: 31 }], personalBalanceCents: null, personalBalanceDate: '', bankBalanceCents: null, bankBalanceDate: '' });
   });
 });

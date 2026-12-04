@@ -30,7 +30,15 @@ export function normalizeOwnerFinance(data = {}) {
   const cashTeachers = [...new Set((Array.isArray(data?.cashTeachers) ? data.cashTeachers : []).map((name) => clean(name).slice(0, 80)).filter(Boolean))].slice(0, 30);
   const bankBalanceCents = Number.isFinite(Number(data?.bankBalanceCents)) ? Math.round(Number(data.bankBalanceCents)) : null;
   const bankBalanceDate = /^\d{4}-\d{2}-\d{2}$/.test(clean(data?.bankBalanceDate)) ? clean(data.bankBalanceDate) : '';
-  return { extraCosts, cashTeachers, bankBalanceCents: data?.bankBalanceCents === undefined || data?.bankBalanceCents === null || data?.bankBalanceCents === '' ? null : bankBalanceCents, bankBalanceDate };
+  // „Minu raha” (owner 2026-12-04): his own monthly costs (home, car, food…) — day of the month they go out, 0 = spread
+  // over the month — and his own money now (personal account + cash), typed in
+  const personalCosts = (Array.isArray(data?.personalCosts) ? data.personalCosts : [])
+    .map((item) => ({ label: clean(item?.label).slice(0, 80), cents: cents(item?.cents), day: Math.min(31, Math.max(0, Math.round(Number(item?.day) || 0))) }))
+    .filter((item) => item.label && item.cents > 0)
+    .slice(0, 30);
+  const personalBalanceCents = data?.personalBalanceCents === undefined || data?.personalBalanceCents === null || data?.personalBalanceCents === '' || !Number.isFinite(Number(data.personalBalanceCents)) ? null : Math.round(Number(data.personalBalanceCents));
+  const personalBalanceDate = /^\d{4}-\d{2}-\d{2}$/.test(clean(data?.personalBalanceDate)) ? clean(data.personalBalanceDate) : '';
+  return { extraCosts, cashTeachers, personalCosts, personalBalanceCents, personalBalanceDate, bankBalanceCents: data?.bankBalanceCents === undefined || data?.bankBalanceCents === null || data?.bankBalanceCents === '' ? null : bankBalanceCents, bankBalanceDate };
 }
 
 const studentIdsOf = (invoice = {}) => [...new Set([invoice.studentId, ...(Array.isArray(invoice.studentIds) ? invoice.studentIds : [])].map(clean).filter(Boolean))];
