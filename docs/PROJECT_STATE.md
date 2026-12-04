@@ -1,3 +1,9 @@
+## 2026-12-04 — „Kuu võrdlus” ja „Firma kuu” saidi tavalises lehe raamis (agent/kuu-vordlus-style)
+
+- main 8786727. Omanik (telefoni pilt): „Дизайн отличается в Kuu võrdlus от всего сайта”. Põhjus: mõlemal lehel puudus `page-content` (servad, max laius) — sisu oli vastu ekraani serva.
+- Muudetud: `MonthReconciliationPage.jsx` ja `FirmMonthPage.jsx` juurelement `page-content`. Kontroll: vitest finance roheline, eslint 0 viga.
+- Järgmine samm: omanik vaatab telefonis üle.
+
 ## 2026-12-04 — „Firma kuu”: märkimata tunnid õpetajate kaupa, omaniku tunnid kalendri järgi (agent/unmarked-lessons)
 
 - main 11042ea. Omanik: punkt 4 („точность заработано”), makett — „Да, делай”.

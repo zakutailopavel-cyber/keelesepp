@@ -126,7 +126,7 @@ export default function MonthReconciliationPage({
   const closeBank = async () => { setBank(null); await state.reload(); };
 
   const first = choice?.invoices[0];
-  return <>
+  return <div className="page-content month-recon">
     <PageHeader compact eyebrow="Finantsid" title="Kuu võrdlus" description="Kas selle kuu raha on käes? Üks rida õpilase kohta — ainult need, kus midagi ei klapi."
       actions={<Button variant="secondary" onClick={openBank}><FileUp size={17} /> Laadi väljavõte</Button>} />
     <div className="month-recon__month" role="group" aria-label="Kuu valik">
@@ -189,5 +189,5 @@ export default function MonthReconciliationPage({
       <p className="form-hint">Firma LHV konto väljavõte: LHV internetipank → Konto → Väljavõte → „Laadi alla CSV”. Süsteem leiab arve viitenumbri, maksja või lapse nime ja summa järgi ning jätab meelde, kes kelle eest maksab; kontrolli ja kinnita.</p>
       {bank && state.data ? <BankReconciliationPanel invoices={state.data.invoices} students={state.data.students} transactions={state.data.transactions} payments={bank.payments} onAllocate={(transaction) => financeRepository.allocateBankTransaction(transaction)} onReload={state.reload} /> : null}
     </Modal>
-  </>;
+  </div>;
 }

@@ -147,7 +147,7 @@ export default function FirmMonthPage({ repository = DEFAULT_REPOS, today = toda
   const teacherNames = [...new Set([...costs.teachers.map((row) => row.name), ...settings.cashTeachers])].sort((a, b) => a.localeCompare(b, 'et'));
 
   return (
-    <div className="firm-month">
+    <div className="page-content firm-month">
       <PageHeader eyebrow={<><Lock size={13} aria-hidden="true" /> Näeb ainult omanik</>} title="Firma kuu"
         actions={<div className="fm-month-switch">
           <button type="button" className="icon-button" aria-label="Eelmine kuu" onClick={() => setMonth((value) => shiftMonth(value, -1))}><ChevronLeft size={18} /></button>
