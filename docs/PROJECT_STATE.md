@@ -1,3 +1,8 @@
+## 2026-12-05 — Kohalolek: tunni mitteosaleja ei kirjuta, „Vead” ei täitu (agent/presence-non-participant)
+
+- main e336435. `clientErrors`: kõige sagedasem kordus „Missing or insufficient permissions (set liveLessonInvitations/{id}/presence/{id})” /calendar (admin, õpetaja; paljudes buildides). Põhjus: administraator avab teise õpetaja tunni → kohaloleku kirjutus, mida rules õigesti keelavad (`canUseLiveLessonInvitation`: ainult teacherUid/studentUid).
+- `useLiveCall.js`: kohalolekut kirjutab ainult tunni enda õpetaja või õpilane. `liveLessonPresence.js`: keeldumine raporteeritakse ainult siis, kui kasutaja on avatud tunni osaleja. Rules ei muutu.
+- Kontroll: vitest live-classroom + presence 277/277 (+1), eslint 0 viga.
 ## 2026-12-05 — Tunni salvestus: uus fail võtab praeguse mikrofoni, ei viska taimerist (agent/recorder-restart)
 
 - main e336435. `clientErrors`: 45× „Failed to execute 'start' on 'MediaRecorder'” (/live-classroom, Chrome macOS, 5 päevaga). Põhjus: iga 5 min uus fail käivitati kloonitud MediaStreamil, mis hoidis vana (vahepeal vahetatud/lõppenud) mikrofoni rada → `start()` viskas taimerist, salvestus katkes vaikselt.
