@@ -10,6 +10,13 @@
 - Piirangud: ühine „Ei sobi” vajab `mediaAssets` reeglites uut välja (tegemata); Pexels/Unsplash vajab Cloud Functionit `stockImageSearch` + saladusi; ikoonide krediit pildirea pildil jääb panka, mitte lehele; build lisab 26 MB ONNX wasm-faili (laetakse ainult otsingul).
 - Järgmine samm: omaniku võtmetega kirjutada `functions` `stockImageSearch` (Pexels + Unsplash, saladused) ja lülitada `VITE_STOCK_IMAGES=1`.
 
+## 2026-12-04 — Worksheet magazine blocks (agent/ws-magazine-blocks)
+- main checked: 7a2b714 (2026-12-04). Goal: step 2 of the approved Miro-style plan — the blocks that were missing.
+- Done: `engine/blocks/magazine.jsx` — `email` (e-mail window), `ankeet` (personal form), `summary` (Kokkuvõte with faces), `letterparts` (scored); `rolecards` optional role C; registry, icons (Mail, IdCard), sheet.css (+ narrow-card rules), answer cases in `src/test/blockAnswerCases.jsx`, `functions/generated/sheet-kit.cjs` rebuilt (GPT connector learns the blocks after the next functions deploy), `docs/TEXTBOOK_VISUAL_STYLE.md`.
+- Checks: vitest worksheet-studio + worksheet-generator + homework: 2854 passed, 12 skipped; screenshots of the blocks in the sheet lab (moodne).
+- Limits: sheet-kit change = functions source differs from the deploy ledger until the next functions deploy (harmless: only the ChatGPT connector's block list); kontrolltöö points per task + total /100 not done yet.
+- Next step: kontrolltöö points per task and a /100 total (step 3).
+
 ## 2026-12-03 — Töölehe uus maja-teema „Moodne” (agent/sheet-magazine-style)
 
 - main 54e19e5. Omanik kinnitas maketi `docs/review/maket-rabochij-list-zhurnal.html` („смотрится приятнее”); palett = saidi sinine, fotod ja värvilised ikoonid lubatud. Samm 1 (ainult teema).
