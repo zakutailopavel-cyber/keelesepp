@@ -14162,3 +14162,11 @@ exports.sheetBuilderApi = functions.runWith({ timeoutSeconds: 60, memory: "512MB
   { cors: false },
   require("./sheet-builder-api").createHandler({ db, requireAdminUser, actorSnapshot, applyCors }),
 );
+
+// Photo banks for the image search (functions/stock-image-search.js, docs/IMAGE_SEARCH.md): teachers and administrators
+// only; the keys are server secrets set by the owner's own script and never reach the browser.
+exports.stockImageSearch = functions.runWith({ secrets: ["PEXELS_API_KEY", "UNSPLASH_ACCESS_KEY"], timeoutSeconds: 20, memory: "256MB" })
+  .https.onRequest(
+    { cors: false },
+    require("./stock-image-search").createHandler({ requireStaffUser, applyCors, sendError }),
+  );

@@ -10,6 +10,13 @@
 - Piirangud: ühine „Ei sobi” vajab `mediaAssets` reeglites uut välja (tegemata); Pexels/Unsplash vajab Cloud Functionit `stockImageSearch` + saladusi; ikoonide krediit pildirea pildil jääb panka, mitte lehele; build lisab 26 MB ONNX wasm-faili (laetakse ainult otsingul).
 - Järgmine samm: omaniku võtmetega kirjutada `functions` `stockImageSearch` (Pexels + Unsplash, saladused) ja lülitada `VITE_STOCK_IMAGES=1`.
 
+## 2026-12-04 — Pexels/Unsplash function written (agent/stock-image-fn, draft PR)
+- main checked: 7a2b714 (2026-12-04). Goal: server side for photo banks in the image search.
+- Done: `functions/stock-image-search.js` + export `stockImageSearch` in `functions/index.js` (secrets PEXELS_API_KEY, UNSPLASH_ACCESS_KEY; staff only; both banks interleaved, credits, 10-min cache); client endpoint fixed to us-central1 (`media-search/sources.js`); `docs/IMAGE_SEARCH.md`.
+- Checks: `node --test stock-image-search.test.js` 5 passed.
+- Manual gate: the secrets must exist before the functions deploy (deploy fails otherwise); merging blocks the release gate until functions are deployed → keep draft until the owner says the keys are written and „да” to deploy.
+- Next step: owner runs `zsh ~/.keelesepp-helpers/set-photo-keys.sh` → deploy `functions:stockImageSearch` → log in DEPLOY_LEDGER → set `VITE_STOCK_IMAGES=1`.
+
 ## 2026-12-03 — Töölehe uus maja-teema „Moodne” (agent/sheet-magazine-style)
 
 - main 54e19e5. Omanik kinnitas maketi `docs/review/maket-rabochij-list-zhurnal.html` („смотрится приятнее”); palett = saidi sinine, fotod ja värvilised ikoonid lubatud. Samm 1 (ainult teema).
