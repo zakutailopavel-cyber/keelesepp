@@ -11,12 +11,16 @@ import { groupsService } from '../../services/firebase/groups.js';
 import { invoicesService } from '../../services/firebase/invoices.js';
 import { lessonsService } from '../../services/firebase/lessons.js';
 import { ownerFinanceService } from '../../services/firebase/ownerFinance.js';
+import { ownerFinanceEntriesService } from '../../services/firebase/ownerFinanceEntries.js';
+import { paymentsService } from '../../services/firebase/payments.js';
 import { revenuePlansService } from '../../services/firebase/revenuePlans.js';
 import { scheduleService } from '../../services/firebase/schedule.js';
 import { studentsService } from '../../services/firebase/students.js';
 import { teachersService } from '../../services/firebase/teachers.js';
 import { todayIso } from '../cash/cashModel.js';
 import { useIsOwner } from './fie/useIsOwner.js';
+import DailyCurveChart from './DailyCurveChart.jsx';
+import { firmDays } from './firmDays.js';
 import { firmMonth } from './firmMonth.js';
 import { monthLabel } from './monthReconciliation.js';
 import { currentMonth, shiftMonth } from './monthlyBilling.js';
@@ -37,6 +41,10 @@ const DEFAULT_REPOS = {
   cash: () => financeApi.cashSummary().then((summary) => summary.entries || []),
   ownerSettings: () => ownerFinanceService.get(),
   saveOwnerSettings: (values, user) => ownerFinanceService.save(values, user),
+  payments: () => paymentsService.listAll(),
+  entries: (month) => ownerFinanceEntriesService.listForMonth(month),
+  addEntry: (values, user) => ownerFinanceEntriesService.add(values, user),
+  removeEntry: (id, user) => ownerFinanceEntriesService.remove(id, user),
 };
 
 function Line({ label, cents, muted = false, hint = '' }) {
@@ -96,30 +104,71 @@ function OwnerSettingsForm({ settings, teacherNames, onSave }) {
   );
 }
 
+const ENTRY_KINDS = {
+  in: { title: 'Lisa tulu', kind: 'in', method: 'bank', placeholder: 'nt Ruumi rent' },
+  out: { title: 'Lisa kulu', kind: 'out', method: 'bank', placeholder: 'nt Üür Laki 11b' },
+  cash: { title: 'Sain sularaha', kind: 'in', method: 'cash', placeholder: 'nt Milan · detsember' },
+};
+
+function EntryForm({ type, today, onSave, onClose }) {
+  const preset = ENTRY_KINDS[type];
+  const [date, setDate] = useState(today);
+  const [label, setLabel] = useState('');
+  const [euros, setEuros] = useState('');
+  const [method, setMethod] = useState(preset.method);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const submit = async (event) => {
+    event.preventDefault();
+    const amountCents = Math.round(Number(String(euros).replace(',', '.').replace(/\s/g, '')) * 100);
+    if (!label.trim() || !(amountCents > 0)) { setError('Kirjuta nimetus ja summa.'); return; }
+    setBusy(true); setError('');
+    try { await onSave({ date, label, amountCents, kind: preset.kind, method }); onClose(); }
+    catch (caught) { setError(caught.message || 'Rida ei saanud salvestada.'); setBusy(false); }
+  };
+  return (
+    <form className="fm-entry" onSubmit={submit} aria-label={preset.title}>
+      <strong>{preset.title}</strong>
+      <input aria-label="Kuupäev" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+      <input aria-label="Nimetus" placeholder={preset.placeholder} value={label} onChange={(event) => { setLabel(event.target.value); setError(''); }} />
+      <input aria-label="Summa eurodes" inputMode="decimal" placeholder="€" value={euros} onChange={(event) => { setEuros(event.target.value); setError(''); }} />
+      {type === 'cash' ? null : <select aria-label="Kuidas" value={method} onChange={(event) => setMethod(event.target.value)}><option value="bank">pank</option><option value="cash">sularaha</option></select>}
+      <Button type="submit" loading={busy}>Salvesta</Button>
+      <Button type="button" variant="secondary" onClick={onClose}>Loobu</Button>
+      {error ? <span className="field__error" role="alert">{error}</span> : null}
+    </form>
+  );
+}
+
 export default function FirmMonthPage({ repository = DEFAULT_REPOS, today = todayIso() }) {
   const { user } = useAuth();
   const isOwner = useIsOwner();
   const [month, setMonth] = useState(() => currentMonth(new Date(`${today}T12:00:00`)));
   const [editing, setEditing] = useState(false);
   const [ownerSettings, setOwnerSettings] = useState(null);
+  const [adding, setAdding] = useState('');
+  const [showAllRows, setShowAllRows] = useState(false);
 
   const state = useAsyncData(async () => {
     if (!isOwner) return null;
-    const [invoices, plans, students, lessons, schedule, groups, teachers, businessSettings, cashEntries, settings] = await Promise.all([
+    const [invoices, plans, students, lessons, schedule, groups, teachers, businessSettings, cashEntries, settings, payments] = await Promise.all([
       repository.invoices(), repository.plans(), repository.students(), repository.lessons(),
-      settle(repository.schedule), settle(repository.groups), settle(repository.teachers), settle(repository.businessSettings), settle(repository.cash), settle(repository.ownerSettings),
+      settle(repository.schedule), settle(repository.groups), settle(repository.teachers), settle(repository.businessSettings), settle(repository.cash), settle(repository.ownerSettings), settle(repository.payments),
     ]);
-    return { invoices, plans, students, lessons, schedule: schedule || [], groups: groups || [], teachers: teachers || [], businessSettings: businessSettings || {}, cashEntries: cashEntries || [], ownerSettings: settings || {}, cashFailed: cashEntries === null };
+    return { invoices, plans, students, lessons, schedule: schedule || [], groups: groups || [], teachers: teachers || [], businessSettings: businessSettings || {}, cashEntries: cashEntries || [], ownerSettings: settings || {}, payments: payments || [], cashFailed: cashEntries === null };
   }, [isOwner, repository]);
 
+  // the owner's own lines of the shown month
+  const entryState = useAsyncData(async () => (isOwner && repository.entries ? (await settle(() => repository.entries(month))) || [] : []), [isOwner, repository, month]);
   const settings = ownerSettings || state.data?.ownerSettings || { extraCosts: [], cashTeachers: [], bankBalanceCents: null, bankBalanceDate: '' };
   const model = useMemo(() => (state.data ? firmMonth({ month, today, ...state.data, ownerSettings: settings }) : null), [state.data, month, today, settings]);
+  const daily = useMemo(() => (state.data && model ? firmDays({ month, today, ...state.data, entries: entryState.data || [], fixedMonthCents: model.costs.fixed.reduce((sum, item) => sum + item.cents, 0) + model.costs.extra.reduce((sum, item) => sum + item.cents, 0) }) : null), [state.data, model, month, today, entryState.data]);
 
   // the owner only: an admin, the accountant or anyone else gets nothing (the rules refuse ownerFinance too)
   if (!isOwner) return <EmptyState title="Ainult omanikule" description="Seda lehte näeb ainult kooli omanik." />;
   if (state.loading && !state.data) return <LoadingState label="Arvutan kuu…" />;
   if (state.error) return <ErrorState title="Andmeid ei saanud laadida" message={state.error.message} onRetry={state.reload} />;
-  if (!model) return null;
+  if (!model || !daily) return null;
 
   const { income, costs, personal, untilTenth, bank } = model;
   const save = async (values) => { const saved = await repository.saveOwnerSettings(values, user); setOwnerSettings(saved); setEditing(false); };
@@ -134,6 +183,44 @@ export default function FirmMonthPage({ repository = DEFAULT_REPOS, today = toda
           <button type="button" className="icon-button" aria-label="Järgmine kuu" onClick={() => setMonth((value) => shiftMonth(value, 1))}><ChevronRight size={18} /></button>
         </div>} />
 
+      <div className="fm-tiles">
+        <div><span>Teenitud (tunnid)</span><strong>{money(daily.totals.earnedCents)}</strong><small>{daily.totals.lessons} tundi märgitud · kuu lõpuks ≈ {money(daily.totals.forecastCents)}</small></div>
+        <div><span>Laekunud</span><strong>{money(daily.totals.receivedCents)}</strong><small>pank {money(daily.totals.bankCents)} · sularaha {money(daily.totals.cashCents)}</small></div>
+        {daily.totals.toCollectCents >= 0
+          ? <div><span>Koguda veel</span><strong className={daily.totals.toCollectCents > 0 ? 'is-warn' : 'is-good'}>{money(daily.totals.toCollectCents)}</strong><small>teenitud − laekunud</small></div>
+          : <div><span>Ette makstud</span><strong className="is-good">{money(-daily.totals.toCollectCents)}</strong><small>laekunud rohkem kui teenitud</small></div>}
+        <div><span>Kulud</span><strong>{money(daily.totals.costsCents)}</strong><small>kuu algusest</small></div>
+      </div>
+
+      <Card>
+        <DailyCurveChart dates={daily.dates} lines={daily.lines} days={daily.days} />
+      </Card>
+
+      <Card>
+        <div className="fm-rows__head">
+          <h2>Read</h2>
+          <div className="fm-rows__add">
+            <Button variant="secondary" onClick={() => setAdding('in')}><Plus size={16} /> Tulu</Button>
+            <Button variant="secondary" onClick={() => setAdding('out')}><Plus size={16} /> Kulu</Button>
+            <Button variant="secondary" onClick={() => setAdding('cash')}><Plus size={16} /> Sain sularaha</Button>
+          </div>
+        </div>
+        {adding ? <EntryForm key={adding} type={adding} today={today.slice(0, 7) === month ? today : `${month}-01`} onClose={() => setAdding('')} onSave={async (values) => { await repository.addEntry(values, user); await entryState.reload(); }} /> : null}
+        {daily.feed.length ? <div className="fm-rows" role="table" aria-label="Kuu read">
+          {(showAllRows ? daily.feed : daily.feed.slice(0, 25)).map((row) => (
+            <div key={row.key} className="fm-rows__row" role="row">
+              <span role="cell">{row.date.split('-').reverse().slice(0, 2).join('.')}</span>
+              <span role="cell">{row.label}{row.own ? <small> · minu rida</small> : null}</span>
+              <span role="cell" className="fm-rows__method">{row.method}</span>
+              <span role="cell" className={row.sign < 0 ? 'is-out' : row.earned ? 'is-earned' : 'is-in'}>{row.sign < 0 ? '− ' : '+ '}{money(row.cents)}</span>
+              <span role="cell">{row.own ? <button type="button" className="icon-button" aria-label={`Eemalda rida ${row.label}`} onClick={async () => { await repository.removeEntry(row.id, user); await entryState.reload(); }}><Trash2 size={15} /></button> : null}</span>
+            </div>
+          ))}
+        </div> : <p className="fm-note">Selles kuus ridu veel pole.</p>}
+        {daily.feed.length > 25 ? <Button variant="secondary" onClick={() => setShowAllRows((value) => !value)}>{showAllRows ? 'Näita vähem' : `Näita kõiki (${daily.feed.length})`}</Button> : null}
+      </Card>
+
+      <h2 className="fm-section">Arvete järgi</h2>
       <div className="fm-tiles">
         <div><span>Tulu</span><strong>{money(income.totalCents)}</strong></div>
         <div><span>Kulud</span><strong>{money(costs.totalCents)}</strong></div>

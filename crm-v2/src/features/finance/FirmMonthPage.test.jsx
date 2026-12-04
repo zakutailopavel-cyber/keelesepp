@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AuthContext } from '../../app/AuthContext.jsx';
@@ -18,6 +18,10 @@ const repository = {
   cash: async () => [],
   ownerSettings: async () => ({ extraCosts: [], cashTeachers: [], bankBalanceCents: null, bankBalanceDate: '' }),
   saveOwnerSettings: vi.fn(),
+  payments: async () => [{ id: 'p', invoiceNum: 'KS-9', amountCents: 4000, paidAt: '2026-12-02', method: 'bank', status: 'active' }],
+  entries: async () => [],
+  addEntry: vi.fn(async () => ({})),
+  removeEntry: vi.fn(),
 };
 const as = (email) => render(<AuthContext.Provider value={{ user: { uid: 'u', email, roles: ['admin'] } }}><MemoryRouter><FirmMonthPage repository={repository} today="2026-12-04" /></MemoryRouter></AuthContext.Provider>);
 
@@ -35,4 +39,17 @@ it('the owner sees the month: income, costs and his own line', async () => {
   expect(screen.getByText('Arved makstud')).toBeInTheDocument();
   expect(screen.getByText('Kooli ülalpidamine')).toBeInTheDocument();
   expect(screen.getByText('Minu isiklik tulu')).toBeInTheDocument();
+  expect(screen.getByText('Teenitud (tunnid)')).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: /päevade kaupa/ })).toBeInTheDocument();
+  expect(screen.getByText('Arve KS-9')).toBeInTheDocument();
+});
+
+it('the owner adds a cash line from „Sain sularaha”', async () => {
+  as('owner@example.com');
+  fireEvent.click(await screen.findByRole('button', { name: /Sain sularaha/ }));
+  fireEvent.change(screen.getByLabelText('Nimetus'), { target: { value: 'Milan' } });
+  fireEvent.change(screen.getByLabelText('Summa eurodes'), { target: { value: '410' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Salvesta' }));
+  await waitFor(() => expect(repository.addEntry).toHaveBeenCalled());
+  expect(repository.addEntry.mock.calls[0][0]).toMatchObject({ date: '2026-12-04', label: 'Milan', amountCents: 41000, kind: 'in', method: 'cash' });
 });

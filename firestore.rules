@@ -3041,6 +3041,28 @@ service cloud.firestore {
     }
     // „Firma kuu” (owner 2026-12-04: „только для меня и никого больше”): the owner's own cost lines, the teachers he pays
     // in cash and the bank balance he typed in — the owner alone, no admin, no accountant
+    // „Firma kuu” lines (owner 2026-12-04): the owner's own income / cost / cash lines — the owner alone; never deleted,
+    // „Eemalda” only marks one void
+    match /ownerFinanceEntries/{entryId} {
+      allow read: if superAdmin();
+      allow create: if superAdmin()
+        && request.resource.data.keys().hasOnly(['date', 'month', 'label', 'amountCents', 'kind', 'method', 'void', 'createdAt', 'createdByUid'])
+        && request.resource.data.date is string && request.resource.data.date.size() == 10
+        && request.resource.data.month is string && request.resource.data.month.matches('^[0-9]{4}-[0-9]{2}$')
+        && request.resource.data.date.matches('^' + request.resource.data.month + '-[0-9]{2}$')
+        && request.resource.data.label is string && request.resource.data.label.size() > 0 && request.resource.data.label.size() <= 120
+        && request.resource.data.amountCents is int && request.resource.data.amountCents > 0 && request.resource.data.amountCents <= 100000000
+        && request.resource.data.kind in ['in', 'out']
+        && request.resource.data.method in ['cash', 'bank']
+        && request.resource.data.void == false
+        && request.resource.data.createdAt is string
+        && request.resource.data.createdByUid == uid();
+      allow update: if superAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['void', 'voidedAt', 'voidedByUid'])
+        && request.resource.data.void == true
+        && request.resource.data.voidedByUid == uid();
+      allow delete: if false;
+    }
     match /ownerFinance/{settingId} {
       allow read: if superAdmin();
       allow create, update: if superAdmin() && settingId == 'settings'

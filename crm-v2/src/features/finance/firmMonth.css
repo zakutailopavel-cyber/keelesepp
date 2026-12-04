@@ -30,3 +30,33 @@
 .fm-settings__teachers { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .9rem; }
 .fm-settings__actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
 @media (max-width: 760px) { .fm-tiles, .fm-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fm-columns { grid-template-columns: 1fr; } }
+.fm-tiles .is-warn { color: #7a5311; color: light-dark(#7a5311, #e0b478); }
+.firm-month h2.fm-section { margin: 8px 0 -4px; }
+.fm-chart__legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .82rem; color: var(--muted); margin-bottom: 4px; }
+.fm-chart__legend i { display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; background: currentColor; }
+.fm-chart svg { width: 100%; height: auto; display: block; cursor: crosshair; }
+.fm-chart__grid { stroke: var(--border); stroke-width: .6; }
+.fm-chart__axis { fill: var(--muted); font-size: 11px; }
+.fm-chart__line { fill: none; stroke-width: 2.4; stroke-linejoin: round; }
+.fm-chart .is-earned { color: #1d4ed8; stroke: #1d4ed8; }
+.fm-chart .is-received { color: #0f8a62; stroke: #0f8a62; }
+.fm-chart .is-costs { color: #d4572c; stroke: #d4572c; }
+.fm-chart .is-forecast { color: #1d4ed8; stroke: #1d4ed8; stroke-dasharray: 5 5; opacity: .55; stroke-width: 1.6; }
+.fm-chart__cursor { stroke: var(--muted); stroke-dasharray: 3 3; }
+.fm-chart__tip { display: flex; flex-wrap: wrap; gap: 4px 14px; min-height: 22px; margin-top: 6px; font-size: .84rem; color: var(--muted); }
+.fm-chart__tip strong { color: var(--ink); }
+.fm-chart__total { flex-basis: 100%; }
+.fm-rows__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.fm-rows__add { display: flex; gap: 8px; flex-wrap: wrap; }
+.fm-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.fm-entry input, .fm-entry select { height: 36px; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 0 10px; font: inherit; background: var(--surface); color: var(--ink); }
+.fm-entry input[aria-label="Nimetus"] { flex: 1 1 200px; }
+.fm-entry input[aria-label="Summa eurodes"] { width: 110px; }
+.fm-rows { margin-top: 8px; }
+.fm-rows__row { display: grid; grid-template-columns: 56px minmax(0, 1fr) 80px 100px 32px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: .9rem; }
+.fm-rows__row small { color: var(--muted); }
+.fm-rows__method { color: var(--muted); font-size: .82rem; }
+.fm-rows__row .is-in { color: var(--success-text); text-align: right; }
+.fm-rows__row .is-earned { color: #1d4ed8; color: light-dark(#1d4ed8, #9ac4ff); text-align: right; }
+.fm-rows__row .is-out { color: #b42318; color: light-dark(#b42318, #ff9b8f); text-align: right; }
+@media (max-width: 760px) { .fm-rows__row { grid-template-columns: 44px minmax(0, 1fr) 84px 28px; } .fm-rows__method { display: none; } }
