@@ -148,10 +148,10 @@ describe('student profile tabs and role access', () => {
     });
 
     await screen.findByRole('tab', { name: 'Tunnid' }, { timeout: 4000 });
-    expect(screen.queryByText('04.08.2026 · 14:00')).not.toBeInTheDocument();
+    expect(screen.queryByText('T 04.08.2026 · 14:00')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Tunnid' }));
-    expect(await screen.findByText('04.08.2026 · 14:00', {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(await screen.findByText('T 04.08.2026 · 14:00', {}, { timeout: 4000 })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Areng' }));
     expect(await screen.findByText('Lugemine')).toBeInTheDocument();
