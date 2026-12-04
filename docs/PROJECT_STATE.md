@@ -1,3 +1,9 @@
+## 2026-12-05 — „Ärinäitajad” ilma omaniku isiklike õpilasteta (agent/owner-direct-forecast)
+
+- main f11707e. Teadaolev piirang „Firma kuu” töölt: prognoos ja tulu „Ärinäitajates” sisaldasid õpilasi märkega „Maksab otse omanikule” (omaniku raha, mitte firma oma; ka admin ja raamatupidaja näevad seda lehte).
+- `FinanceDashboard.jsx`: `lessonRevenue` ja `businessReport` saavad ainult firma õpilased; graafiku all märkus „Ilma õpilasteta märkega … (N)”. `firmMonth.js` ei muutu (seal arvestatakse need eraldi).
+- Kontroll: vitest finance + app 456/456 (uus test dashboardis), eslint 0 viga.
+
 ## 2026-12-04 — „Kuu võrdlus” ja „Firma kuu” saidi tavalises lehe raamis (agent/kuu-vordlus-style)
 
 - main 8786727. Omanik (telefoni pilt): „Дизайн отличается в Kuu võrdlus от всего сайта”. Põhjus: mõlemal lehel puudus `page-content` (servad, max laius) — sisu oli vastu ekraani serva.
