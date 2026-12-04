@@ -5,6 +5,14 @@
 - Muudatus: vaade salvestatakse selle vahekaardi `sessionStorage`'isse (`keelesepp.preview`) koos avaja uid-ga (`ownerUid`); taastatakse ainult sama konto ja `mayPreview` õigusega. „Lõpeta vaade” / väljalogimine kustutab selle. Õigused serveris (Firestore rules) ei muutu — vaade on endiselt ainult lugemiseks.
 - Testid: `AuthContext.preview.test.jsx` (+1), `AuthContext.previewNavigation.test.jsx` (+1: laadimine uuesti jääb kabinetti, sulgemine unustab). vitest src/app 16 faili / 59 testi läbis; eslint 0 viga.
 - Järgmine samm: telefonis avada õpilase kaart → „Vaata õpilase silmadega” → värskenda lehte; peab jääma õpilase kabinetti.
+## 2026-12-04 — Õpilase kaart „Tunnid”: toimunud tunnid kuude kaupa (agent/lessons-by-month)
+
+- main 5265097. Omanik (ekraanipilt „Toimunud tunnid”): „сделай так чтобы можно было удобно по месяцам смотреть”. Makett — omanik „Да, делай”.
+- `StudentLessonsPanel` → „Toimunud tunnid”: ‹ kuu-valik › (kuud, kus on tunde, + praegune; „Kõik kuud” = vana täisnimekiri koos „Näita kõiki”). Avaneb praegusel kuul; kui seal tunde pole, siis uusimal kuul, kus on. Kuu kokkuvõte: Toimunud / Puudus, teatas ette / Puudus, ei teatanud / Tunde kokku (toimunud tundide minutid); mitme aine puhul rida „Eesti keel 5 · Matemaatika 4”. Tunnid nädalate kaupa (ISO nädal, „Nädal 49 · 30.11–06.12”), rea ees nädalapäev (E/T/K/N/R/L/P). Staatuse muutmine (admin) samamoodi.
+- Uus `features/students/lessonMonths.js` (kuu nimi, kuu nihutamine, ISO nädal, kokkuvõte). CSS `studentProfileTabs.css` (`.student-lessons__months`, `__totals`, `__week`).
+- „Tulevased tunnid” muutmata. Andmeid ega reegleid ei muudetud.
+- Kontroll: `npx vitest run src/features/students` 40 faili / 264 testi läbis (2 uut testi); eslint puhas.
+- Järgmine samm: pärast release'i avada õpilase kaardil „Tunnid” ja lehitseda kuid.
 
 ## 2026-12-04 — Live Classroom tööruum telefonis (agent/live-board-phone)
 

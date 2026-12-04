@@ -30,7 +30,8 @@ was recorded; the commit is the head of `main` at that moment, not verified agai
 
 | Target | Live since | Commit | How verified |
 | --- | --- | --- | --- |
-| Firestore rules (`firestore.rules`) | 2026-12-02 20:14 | `c674651` (#1453 Harjuta grammar results: `practice.grammar` key on the own users doc). From a clean checkout of `origin/main`, deploy complete, live ruleset = repo file | `firebase deploy --only firestore:rules` + Admin SDK ruleset compare |
+| Firestore rules (`firestore.rules`) | 2026-12-04 12:4x | `808ab7f` (comment-only change; deployed with the owner's „Да, деплой и релиз”). From a clean checkout of `origin/main`, „Deploy complete” | `firebase deploy --only firestore:rules` |
+| Firestore rules, previous deploy | 2026-12-02 20:14 | `c674651` (#1453 Harjuta grammar results: `practice.grammar` key on the own users doc). From a clean checkout of `origin/main`, deploy complete, live ruleset = repo file | `firebase deploy --only firestore:rules` + Admin SDK ruleset compare |
 | Storage rules (`storage.rules`) | 2026-12-01 14:48 | `da78535` (#1474 no SVG/HTML uploads, eesti_soned.json JSON ≤ 5 MB). From a clean checkout of `origin/main`, „Deploy complete”, live ruleset = repo file | `firebase deploy --only storage` + Admin SDK ruleset compare |
 | Firestore indexes (`firestore.indexes.json`) | not recorded | — | `firebase firestore:indexes` (read-only) |
 | Hosting — app (Vercel, crm.epkoolitus.ee) | 2026-11-28 10:26 release commit | `89455c3` `[deploy] Release 2026-11-28 10:26 UTC` (#1387 calendar quick mark shows at once) | release commit on main; Vercel status success; site answers 200 |
@@ -41,6 +42,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| sheetBuilderApi | 2026-12-04 12:4x | `808ab7f` (functions/generated/sheet-kit.cjs from 64237f6; owner's „Да, деплой и релиз”). From a clean checkout of `origin/main`, „Deploy complete” |
 | financeApi, syncLessonTokens | 2026-12-02 22:51 | `534166d` (#1492 lesson token cost by paid lesson length). From a clean checkout of `origin/main`, „Deploy complete” |
 | invoiceApi, financeApi, sendInvoicePaymentReminders | 2026-12-02 20:21 | `e8a392d` (#1490 invoices due on the 5th from 2027-01). From a clean checkout of `origin/main`, „Deploy complete” |
 | staffOperationsApi | 2026-12-02 13:55 | `348782b` (#1488 group hour rate: `/rates` stores workGroupHourlyRateCents). From a clean checkout of `origin/main`, „Deploy complete” |
