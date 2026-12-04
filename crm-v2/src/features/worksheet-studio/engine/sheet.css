@@ -313,6 +313,7 @@
   .ws-card[data-cols] :is(.ws-gaps, .ws-choice, .ws-order, .ws-rq, .ws-self-items) { columns: 1; }
   .ws-card[data-cols] .ws-tf { display: block; }
   .ws-card[data-cols] .ws-tf-head:not(.ws-narrow .ws-tf-head) { display: grid; }
+  .ws-rolecards, .ws-rolecards.has-three, .ws-summary.has-faces, .ws-letterparts-row { grid-template-columns: 1fr; }
 }
 .ws-card[data-size="small"] > :not(.ws-resize) { zoom: .88; }
 .ws-card[data-size="large"] > :not(.ws-resize) { zoom: 1.18; }
@@ -368,6 +369,41 @@
 .ws-guidedletter { display: grid; gap: 2.5mm; }
 .ws-guidedletter textarea { min-height: 75mm; }
 .ws-guidedletter small { justify-self: end; color: var(--ks-muted); }
+.ws-rolecards.has-three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4mm; }
+/* magazine blocks (blocks/magazine.jsx): e-mail window, personal form, summary with faces, letter parts */
+.ws-mail { border: .3mm solid var(--ks-line); border-radius: 3mm; overflow: hidden; background: #fff; }
+.ws-mail-bar { background: var(--ks-green); height: 6mm; display: flex; align-items: center; gap: 1.4mm; padding: 0 3mm; }
+.ws-mail-bar i { width: 2mm; height: 2mm; border-radius: 50%; background: rgba(255, 255, 255, .7); }
+.ws-mail-row { display: grid; grid-template-columns: 16mm 1fr; align-items: center; gap: 2mm; padding: 2mm 3.5mm; border-bottom: .2mm solid var(--ks-line); }
+.ws-mail-row > span { color: var(--ks-muted); }
+.ws-mail-row > b { font-weight: 600; overflow-wrap: anywhere; }
+.ws-mail-body { padding: 2.5mm 3.5mm 0; }
+.ws-mail-greeting { margin: 0 0 1mm; }
+.ws-mail-body textarea { width: 100%; resize: none; border: 0; border-radius: 0; background: repeating-linear-gradient(to bottom, transparent 0, transparent 7mm, var(--ks-line) 7mm, var(--ks-line) 7.25mm); font: 10.5pt/7mm var(--font-body); color: var(--ks-ink); }
+.ws-mail-foot { display: flex; justify-content: space-between; align-items: center; gap: 3mm; padding: 2.5mm 3.5mm; }
+.ws-mail-send { background: var(--ks-green); color: #fff; font-weight: 700; padding: 1.4mm 5mm; border-radius: 1.6mm; }
+.ws-ankeet { border: .3mm solid var(--ks-line); border-radius: 3mm; padding: 3mm 4mm; background: #fff; display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: end; gap: 1.5mm 3mm; }
+.ws-ankeet-head { grid-column: 1 / -1; font: 800 11pt var(--font-head); letter-spacing: .06em; color: var(--ks-green); margin-bottom: 1mm; }
+.ws-ankeet-row { display: contents; }
+.ws-ankeet-row > span { font-weight: 600; }
+.ws-summary { display: grid; gap: 3mm 6mm; }
+.ws-summary.has-faces { grid-template-columns: 1fr auto; align-items: center; }
+.ws-summary-lines { margin: 0; padding-left: 5mm; display: grid; gap: 1.5mm; }
+.ws-summary-faces { display: flex; gap: 2mm; }
+.ws-summary-faces button { width: max(12mm, 44px); height: max(12mm, 44px); border-radius: 50%; border: .3mm solid var(--ks-line); background: #fff; font-size: 6.5mm; line-height: 1; padding: 0; cursor: pointer; }
+.ws-summary-faces button:disabled { cursor: default; color: inherit; opacity: 1; }
+.ws-summary-faces button.on { border-color: var(--ks-green); box-shadow: 0 0 0 .6mm var(--ks-green); }
+.ws-letterparts { display: grid; gap: 3mm; }
+.ws-letterparts-bank { display: flex; flex-wrap: wrap; gap: 1.6mm; }
+.ws-letterparts-bank span { background: var(--md-soft, #eef1ff); color: var(--md-deep, #2a3fc0); font-weight: 600; padding: .8mm 3mm; border-radius: 99mm; }
+.ws-letterparts-letter { border: .3mm solid var(--ks-line); border-radius: 3mm; background: #fff; padding: 2mm 4mm; }
+.ws-letterparts-row { display: grid; grid-template-columns: 1fr 38mm; gap: 4mm; align-items: center; padding: 1.8mm 0; border-bottom: .2mm dashed var(--ks-line); }
+.ws-letterparts-row:last-child { border-bottom: 0; }
+.ws-letterparts-row p { margin: 0; }
+.ws-letterparts-row .ws-sel { width: 100%; }
+.ws-letterparts-answer { display: block; min-height: 6mm; border-bottom: .3mm solid var(--ks-line); }
+.ws-letterparts-answer.is-ok { color: var(--ok); }
+.ws-letterparts-answer.is-bad { color: var(--bad); }
 .ws-rubric { display: grid; grid-template-columns: 1fr 1fr; border: .3mm solid var(--ks-line); }
 .ws-rubric label { display: flex; gap: 2mm; align-items: flex-start; padding: 2.5mm; border: .2mm solid var(--ks-line); }
 .ws-rubric input { width: 4mm; height: 4mm; }
@@ -693,6 +729,9 @@
 .ws-when { display: flex; justify-content: center; gap: 4mm; margin-top: 1.6mm; font: 600 10.5pt var(--font-head); color: var(--ks-muted); }
 .ws-when-lesson { background: var(--md-soft, #edf5fd); color: var(--md-deep, var(--ks-navy)); border-radius: 1.6mm; padding: .4mm 2.4mm; text-transform: uppercase; }
 .ws-when-time { display: inline-flex; align-items: center; gap: 1mm; } .ws-when-time svg { width: 4.2mm; height: 4.2mm; }
+.ws-when-points { color: var(--ks-green); }
+/* kontrolltöö points next to a task (engine/points.js) */
+.ws-points { float: right; margin: 0 0 1mm 3mm; white-space: nowrap; font: 700 10.5pt var(--font-head); color: var(--ks-green); border: .35mm solid currentColor; border-radius: 99mm; padding: .8mm 3mm; }
 /* tasks: a light page — white cards have no box, a tinted card is a soft panel */
 .ws-root.theme-moodne .ws-card:not(.plain) { border-radius: var(--radius); padding: 3.4mm 3.8mm 4mm; }
 .ws-root.theme-moodne .ws-card:not(.plain)[style*="background: rgb(255, 255, 255)"] { padding: 1.5mm .5mm 2mm; }
