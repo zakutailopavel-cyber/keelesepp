@@ -1561,6 +1561,7 @@ service cloud.firestore {
           'groupPrices',
           'subjectBilling',
           'cashSubjects',
+          'paysOwnerDirectly',
           'priceTerms',
           'hourlyRateCents',
           'discountReason',
@@ -1622,6 +1623,7 @@ service cloud.firestore {
         && (!('lessonMinutes' in request.resource.data) || request.resource.data.lessonMinutes in [30, 45, 60, 75, 90, 120])
         && (!('billingMode' in request.resource.data) || request.resource.data.billingMode in ['advance', 'current', 'actual', 'package'])
         && (!('chargeNoShow' in request.resource.data) || request.resource.data.chargeNoShow is bool)
+        && (!('paysOwnerDirectly' in request.resource.data) || request.resource.data.paysOwnerDirectly is bool)
         && (!('validFrom' in request.resource.data) || (request.resource.data.validFrom is string && request.resource.data.validFrom.size() == 10))
         && (!('priceHistory' in request.resource.data) || (request.resource.data.priceHistory is list && request.resource.data.priceHistory.size() <= 60));
       allow delete: if isAdmin();

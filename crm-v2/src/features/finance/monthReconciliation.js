@@ -84,6 +84,8 @@ export function monthReconciliation({ month, students = [], plans = [], invoices
       row.cashLessonCents += Number(lesson.cashPaid.amountCents) || 0;
       continue;
     }
+    // „Maksab otse omanikule” (owner 2026-12-04): the owner's own student pays him — his lessons are never a school debt
+    if (plan.paysOwnerDirectly) continue;
     if (!isChargeable(lesson, plan) || lessonOnInvoice(lesson) || lessonFromPackage(lesson) || cardBillingMode(plan) === 'package') continue;
     const row = rowOf(student.id, student.name, student);
     row.lessonCount += 1;

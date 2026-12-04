@@ -218,3 +218,14 @@ describe('lessons left (owner 2026-11-01)', () => {
     expect(row('2031-10', { invoices: [partial] }).lessonsLeft).toBe(4);
   });
 });
+
+// owner 2026-12-04: his own students pay him directly — „Kuu arved” never offers them a school invoice
+it('a card that pays the owner directly gets no monthly invoice', () => {
+  const student = { id: 's1', name: 'Oma Õpilane', subject: 'Eesti keel' };
+  const plan = { studentId: 's1', lessonPriceCents: 2500, lessonMinutes: 60, weeklyLessons: 1, billingMode: 'advance', paysOwnerDirectly: true };
+  const schedule = [{ id: 'e1', studentId: 's1', date: '2027-01-05', time: '10:00', duration: 60, recurring: false, status: 'Planeeritud' }];
+  const [row] = monthlyBillingRows({ month: '2027-01', students: [student], plans: [plan], schedule, lessons: [], invoices: [] });
+  expect(row.status).toBe('owner-direct');
+  const [plain] = monthlyBillingRows({ month: '2027-01', students: [student], plans: [{ ...plan, paysOwnerDirectly: false }], schedule, lessons: [], invoices: [] });
+  expect(plain.status).toBe('ready');
+});
