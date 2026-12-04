@@ -20,7 +20,7 @@ import { teachersService } from '../../services/firebase/teachers.js';
 import { todayIso } from '../cash/cashModel.js';
 import { useIsOwner } from './fie/useIsOwner.js';
 import DailyCurveChart from './DailyCurveChart.jsx';
-import FirmRows from './FirmRows.jsx';
+import FirmRows, { UnmarkedCard } from './FirmRows.jsx';
 import MyMoneyView from './MyMoneyView.jsx';
 import { personalDays } from './personalDays.js';
 import { firmDays } from './firmDays.js';
@@ -129,8 +129,8 @@ export default function FirmMonthPage({ repository = DEFAULT_REPOS, today = toda
   const entryState = useAsyncData(async () => (isOwner && repository.entries ? (await settle(() => repository.entries(month))) || [] : []), [isOwner, repository, month]);
   const settings = normalizeOwnerFinance(ownerSettings || state.data?.ownerSettings || {});
   const model = useMemo(() => (state.data ? firmMonth({ month, today, ...state.data, ownerSettings: settings }) : null), [state.data, month, today, settings]);
-  const daily = useMemo(() => (state.data && model ? firmDays({ month, today, ...state.data, entries: entryState.data || [], fixedMonthCents: model.costs.fixed.reduce((sum, item) => sum + item.cents, 0) + model.costs.extra.reduce((sum, item) => sum + item.cents, 0) }) : null), [state.data, model, month, today, entryState.data]);
-  const mine = useMemo(() => (state.data ? personalDays({ month, today, ...state.data, entries: entryState.data || [], personalCosts: settings.personalCosts, balanceCents: settings.personalBalanceCents }) : null), [state.data, month, today, entryState.data, settings]);
+  const daily = useMemo(() => (state.data && model ? firmDays({ month, today, ...state.data, entries: entryState.data || [], ownerTeacher: state.data.businessSettings?.ownerTeacher || '', fixedMonthCents: model.costs.fixed.reduce((sum, item) => sum + item.cents, 0) + model.costs.extra.reduce((sum, item) => sum + item.cents, 0) }) : null), [state.data, model, month, today, entryState.data]);
+  const mine = useMemo(() => (state.data ? personalDays({ month, today, ...state.data, entries: entryState.data || [], personalCosts: settings.personalCosts, balanceCents: settings.personalBalanceCents, ownerTeacher: state.data.businessSettings?.ownerTeacher || '' }) : null), [state.data, month, today, entryState.data, settings]);
 
   // the owner only: an admin, the accountant or anyone else gets nothing (the rules refuse ownerFinance too)
   if (!isOwner) return <EmptyState title="Ainult omanikule" description="Seda lehte näeb ainult kooli omanik." />;
@@ -162,13 +162,15 @@ export default function FirmMonthPage({ repository = DEFAULT_REPOS, today = toda
 
       {view === 'personal' ? <MyMoneyView mine={mine} settings={settings} today={today} month={month} onSaveSettings={saveSettings} onAdd={addEntry('personal')} onRemove={removeEntry} /> : <>
       <div className="fm-tiles">
-        <div><span>Teenitud (tunnid)</span><strong>{money(daily.totals.earnedCents)}</strong><small>{daily.totals.lessons} tundi märgitud · kuu lõpuks ≈ {money(daily.totals.forecastCents)}</small></div>
+        <div><span>Teenitud (tunnid)</span><strong>{money(daily.totals.earnedCents)}</strong><small>{daily.totals.lessons} tundi{daily.totals.calendarCents ? ` · minu kalendri järgi ${money(daily.totals.calendarCents)}` : ''} · kuu lõpuks ≈ {money(daily.totals.forecastCents)}</small></div>
         <div><span>Laekunud</span><strong>{money(daily.totals.receivedCents)}</strong><small>pank {money(daily.totals.bankCents)} · sularaha {money(daily.totals.cashCents)}</small></div>
         {daily.totals.toCollectCents >= 0
           ? <div><span>Koguda veel</span><strong className={daily.totals.toCollectCents > 0 ? 'is-warn' : 'is-good'}>{money(daily.totals.toCollectCents)}</strong><small>teenitud − laekunud</small></div>
           : <div><span>Ette makstud</span><strong className="is-good">{money(-daily.totals.toCollectCents)}</strong><small>laekunud rohkem kui teenitud</small></div>}
         <div><span>Kulud</span><strong>{money(daily.totals.costsCents)}</strong><small>kuu algusest</small></div>
       </div>
+
+      <UnmarkedCard unmarked={daily.unmarked} />
 
       <Card>
         <DailyCurveChart dates={daily.dates} lines={daily.lines} days={daily.days} />

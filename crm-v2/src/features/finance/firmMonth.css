@@ -66,3 +66,9 @@
 .fm-views button.is-active { background: var(--primary, #1d4f91); color: #fff; }
 .fm-tiles > div.is-short { background: #fff6e5; background: light-dark(#fff6e5, #281b00); }
 .fm-settings__row select { min-width: 9rem; }
+/* unmarked lessons (point 4) */
+.fm-unmarked { display: grid; gap: 6px; padding: 12px 16px; border-radius: var(--radius-md); background: #fff6e5; background: light-dark(#fff6e5, #281b00); color: #7a5311; color: light-dark(#7a5311, #e0b478); }
+.fm-unmarked__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.fm-unmarked summary { display: flex; justify-content: space-between; gap: 12px; cursor: pointer; }
+.fm-unmarked ul { margin: 4px 0 6px 18px; padding: 0; font-size: .88rem; }
+.fm-unmarked small { font-size: .82rem; }

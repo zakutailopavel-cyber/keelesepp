@@ -1,3 +1,11 @@
+## 2026-12-04 — „Firma kuu”: märkimata tunnid õpetajate kaupa, omaniku tunnid kalendri järgi (agent/unmarked-lessons)
+
+- main 11042ea. Omanik: punkt 4 („точность заработано”), makett — „Да, делай”.
+- `firmDays.unmarkedSplit(facts, ownerTeacher)`: teise õpetaja märkimata tund (`lessonFacts` state `unmarked`) ei ole „Teenitud”, vaid kollases plokis `UnmarkedCard` (õpetaja, arv, summa, vanim kuupäev, avades õpilased); omaniku tunnid (`businessSettings.ownerTeacher`) loetakse kalendri järgi ka märkimata (`totals.calendarCents`). Sama „Minu raha” vaates (`personalDays`; õpetajata tunnid = omaniku omad).
+- Andmed (prod, omaniku sõnul): `businessSettings/current` „Kooli ülalpidamine 400 €” → „Üür Laki 11b (koos km) 510 €”; `ownerFinance/settings` loodud: palgamaksud 300 €, sularahas makstavad õpetajad (2); „Minu raha” read: 4 detsembri makset (910 €).
+- Kontroll: vitest finance + app + services 735/735 (uus test firmDays); eslint 0 viga. Rules ei muutu.
+- Järgmine samm: omanik sisestab isiklikud kulud ja „Minu raha praegu”; siis pangaväljavõtte import (makett enne).
+
 ## 2026-12-04 — „Firma kuu” → vaade „Minu raha” (omaniku isiklik raha) (agent/minu-raha)
 
 - main b51126a. Omanik: „Добавь мои личные финансы”; makett — „Да, делай”.

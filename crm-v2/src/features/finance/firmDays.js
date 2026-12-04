@@ -29,9 +29,28 @@ export function normalizeEntry(data = {}) {
   };
 }
 
+// owner 2026-12-04 (point 4): a lesson a teacher has not marked is not „earned” yet — listed by teacher instead; the
+// owner's own lessons count by the calendar (he rarely marks them). Returns { isOwners, earnedFrom, unmarked }.
+export function unmarkedSplit(facts, ownerTeacher) {
+  const teacherOf = teacherNames([...facts.map((fact) => fact.teacher), ownerTeacher].filter(Boolean));
+  const owner = clean(ownerTeacher) ? teacherOf(ownerTeacher) : '';
+  const isOwners = (fact) => Boolean(owner) && teacherOf(fact.teacher) === owner;
+  const byTeacher = new Map();
+  facts.filter((fact) => fact.state === 'unmarked' && !isOwners(fact)).forEach((fact) => {
+    const name = clean(fact.teacher) ? teacherOf(fact.teacher) : 'Õpetaja määramata';
+    const row = byTeacher.get(name) || { teacher: name, count: 0, cents: 0, oldest: fact.date, lessons: [] };
+    row.count += 1; row.cents += fact.cents;
+    if (fact.date < row.oldest) row.oldest = fact.date;
+    row.lessons.push({ date: fact.date, studentName: fact.studentName || 'Õpilane', cents: fact.cents });
+    byTeacher.set(name, row);
+  });
+  const unmarked = [...byTeacher.values()].map((row) => ({ ...row, lessons: row.lessons.sort((a, b) => a.date.localeCompare(b.date)) })).sort((a, b) => b.count - a.count || a.teacher.localeCompare(b.teacher, 'et'));
+  return { isOwners, unmarked };
+}
+
 export function firmDays({
   month, today, students = [], plans = [], lessons = [], schedule = [], groups = [], teachers = [],
-  payments = [], cashEntries = [], entries = [], fixedMonthCents = 0,
+  payments = [], cashEntries = [], entries = [], fixedMonthCents = 0, ownerTeacher = '',
 } = {}) {
   const dates = monthDates(month);
   const direct = new Set(plans.filter((plan) => plan.paysOwnerDirectly === true).map((plan) => plan.studentId || plan.id));
@@ -45,18 +64,22 @@ export function firmDays({
   // ---- earned: the lessons teachers marked (the same facts as „Ärinäitajad”) ----
   const facts = lessonFacts({ from: dates[0], to: dates[dates.length - 1], today, students: firmStudents, plans, schedule, groups, lessons });
   const marked = new Map();
+  const { isOwners, unmarked } = unmarkedSplit(facts, ownerTeacher);
+  let calendarCents = 0;
   facts.forEach((fact) => {
-    if (EARNED.has(fact.state)) {
+    const byCalendar = fact.state === 'unmarked' && isOwners(fact);
+    if (byCalendar) calendarCents += fact.cents;
+    if (EARNED.has(fact.state) || byCalendar) {
       add(earned, fact.date, fact.cents);
       const row = marked.get(fact.date) || { count: 0, cents: 0, teachers: new Map() };
-      row.count += 1; row.cents += fact.cents;
+      row.count += 1; row.cents += fact.cents; if (byCalendar) row.calendar = (row.calendar || 0) + 1;
       row.teachers.set(fact.teacher || '—', (row.teachers.get(fact.teacher || '—') || 0) + 1);
       marked.set(fact.date, row);
     } else if (fact.state === 'planned') add(planned, fact.date, fact.cents);
   });
   marked.forEach((row, date) => {
     const who = [...row.teachers].sort((a, b) => b[1] - a[1]).map(([name, count]) => `${name.split(' ')[0]} ${count}`).join(', ');
-    feed.push({ key: `lessons-${date}`, date, kind: 'lessons', label: `${row.count} ${row.count === 1 ? 'tund' : 'tundi'} märgitud (${who})`, method: 'tunnid', cents: row.cents, sign: 1, earned: true });
+    feed.push({ key: `lessons-${date}`, date, kind: 'lessons', label: `${row.count} ${row.count === 1 ? 'tund' : 'tundi'} ${row.calendar ? (row.calendar === row.count ? 'kalendri järgi' : `märgitud, ${row.calendar} kalendri järgi`) : 'märgitud'} (${who})`, method: 'tunnid', cents: row.cents, sign: 1, earned: true });
   });
 
   // ---- teacher pay by day: a teacher's lesson once (a group lesson is one occurrence) ----
@@ -116,7 +139,11 @@ export function firmDays({
       ...curve.totals,
       teacherPayCents: payCents,
       lessons: [...marked.values()].reduce((total, row) => total + row.count, 0),
+      calendarCents,
+      unmarkedCount: unmarked.reduce((total, row) => total + row.count, 0),
+      unmarkedCents: unmarked.reduce((total, row) => total + row.cents, 0),
     },
+    unmarked,
     feed: feed.sort((a, b) => b.date.localeCompare(a.date) || (b.earned ? 1 : 0) - (a.earned ? 1 : 0)),
   };
 }
