@@ -552,7 +552,10 @@ export function useLiveCall({
   useEffect(() => {
     let alive = true;
     let refused = false;
-    const roomOpen = () => !refused && (!invitationStatusRef.current || invitationStatusRef.current === 'accepted');
+    // only the lesson's own teacher and student write presence (rules): an administrator watching another teacher's
+    // lesson from the calendar writes nothing — those refusals were most of „Vead” (clientErrors 2026-12, /calendar)
+    const member = !invitation.teacherUid && !invitation.studentUid ? true : [invitation.teacherUid, invitation.studentUid].includes(participant.uid);
+    const roomOpen = () => member && !refused && (!invitationStatusRef.current || invitationStatusRef.current === 'accepted');
     const reportPresence = () => {
       if (!alive || !roomOpen()) return Promise.resolve();
       return presenceService.heartbeat(invitation.id, participant).catch((nextError) => {
@@ -581,7 +584,7 @@ export function useLiveCall({
       unsubscribe?.();
       if (roomOpen()) presenceService.markOffline(invitation.id, participant)?.catch?.(() => {});
     };
-  }, [invitation.id, participant, presenceService]);
+  }, [invitation.id, invitation.studentUid, invitation.teacherUid, participant, presenceService]);
 
   useEffect(() => () => {
     // leaving the room is not a lost call
