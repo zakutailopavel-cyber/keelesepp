@@ -5,6 +5,7 @@ import { manualInvoiceApi } from '../../services/firebase/manualInvoiceApi.js';
 import { invoiceDeliveryApi } from '../../services/firebase/financeApi.js';
 import { base64DocumentBlob } from '../../services/firebase/paymentDocuments.js';
 import { INVOICE_NOTE_MAX, invoiceNotesService, saveCreationNote } from '../../services/firebase/invoiceNotes.js';
+import { revenuePlansService } from '../../services/firebase/revenuePlans.js';
 import { invoicePayerPreview } from './invoicePayer.js';
 import IssuerSelect from './fie/IssuerSelect.jsx';
 
@@ -82,7 +83,7 @@ const cardLabel = (student, cards) => {
   return sameSubject && student.parent ? `${subject} · ${student.parent}` : subject;
 };
 
-export default function ManualInvoiceDialog({ onCreated, deliveryApi = invoiceDeliveryApi, studentCards = null, notesRepository = invoiceNotesService }) {
+export default function ManualInvoiceDialog({ onCreated, deliveryApi = invoiceDeliveryApi, studentCards = null, notesRepository = invoiceNotesService, planRepository = revenuePlansService }) {
   const [open, setOpen] = useState(false);
   const [students, setStudents] = useState([]);
   const [loadingStudents, setLoadingStudents] = useState(false);
@@ -92,6 +93,10 @@ export default function ManualInvoiceDialog({ onCreated, deliveryApi = invoiceDe
   const [query, setQuery] = useState('');
   // the card the admin already confirmed to bill without an e-mail (a second „Loo arve” goes ahead)
   const [noEmailConfirmed, setNoEmailConfirmed] = useState('');
+  // „Maksab otse omanikule” (owner 2026-12-04): the student pays the owner personally — a school invoice is a mistake
+  // unless it is the owner's FIE one; warn once, a second press creates it anyway
+  const [ownerDirect, setOwnerDirect] = useState({ studentId: '', direct: false });
+  const [ownerDirectConfirmed, setOwnerDirectConfirmed] = useState('');
 
   // loadingStudents is not a dependency: setting it would re-run the effect, cancel this request and never load
   useEffect(() => {
@@ -162,6 +167,15 @@ export default function ManualInvoiceDialog({ onCreated, deliveryApi = invoiceDe
     setForm(emptyForm());
   };
 
+  useEffect(() => {
+    const id = form.studentId;
+    if (!id || id === ALL_SUBJECTS || !planRepository?.get) return undefined;
+    let active = true;
+    Promise.resolve().then(() => planRepository.get(id)).then((plan) => { if (active) setOwnerDirect({ studentId: id, direct: plan?.paysOwnerDirectly === true }); }).catch(() => {});
+    return () => { active = false; };
+  }, [form.studentId, planRepository]);
+  const paysOwner = ownerDirect.direct && ownerDirect.studentId === form.studentId && form.issuer !== 'fie';
+
   const close = () => {
     if (!saving) resetAndClose();
   };
@@ -175,6 +189,10 @@ export default function ManualInvoiceDialog({ onCreated, deliveryApi = invoiceDe
       if (bothLines.some((line) => !(Number(line.amount) > 0))) return setError('Lisa summa igale ainele.');
     } else if (!(Number(form.amount) > 0)) return setError('Lisa korrektne summa.');
     if (!form.due) return setError('Lisa maksetähtaeg.');
+    if (paysOwner && ownerDirectConfirmed !== form.studentId) {
+      setOwnerDirectConfirmed(form.studentId);
+      return setError('See õpilane maksab otse omanikule (kaardil „Maksab otse omanikule”): kooli arvet tavaliselt ei tehta. Vajuta uuesti, kui arve on ikkagi vaja.');
+    }
     // no e-mail on the card (nor a linked parent account): warn once, a second press creates it anyway
     if (payer?.missingEmail && noEmailConfirmed !== form.studentId) {
       setNoEmailConfirmed(form.studentId);
@@ -358,6 +376,11 @@ export default function ManualInvoiceDialog({ onCreated, deliveryApi = invoiceDe
           {selectedStudent ? (
             <p className="form-hint form-grid__wide">
               Arve koostatakse õpilasele <strong>{selectedStudent.name}</strong>{lineSubject ? <> ({lineSubject})</> : noSubject ? <> (ilma aineta)</> : null} ja lisatakse kohe arvete nimekirja.
+            </p>
+          ) : null}
+          {paysOwner ? (
+            <p className="form-hint form-grid__wide manual-invoice-payer--warning" data-testid="manual-invoice-owner-direct">
+              See õpilane maksab otse omanikule — kooli arvet tavaliselt ei tehta.
             </p>
           ) : null}
           {payer ? (
