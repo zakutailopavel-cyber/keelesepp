@@ -310,3 +310,24 @@ html.sb-drawing :is(input, textarea, select, [contenteditable="true"], [contente
 .sb-gap:focus { border-color: #0b7a63; box-shadow: 0 0 0 3px rgba(11, 122, 99, .18); }
 .sb-gap[readonly] { cursor: default; }
 .sb-fill-hint { position: absolute; bottom: 10px; left: 50%; z-index: 3; transform: translateX(-50%); max-width: calc(100% - 24px); margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 5px 12px; border: 1px solid #abefc6; border-radius: 8px; background: #ecfdf3; color: #067647; font-size: 14px; pointer-events: none; }
+/* the colour panel: never taller than the board (a short window), the phone sheet's parts hidden elsewhere */
+.sb-style { max-height: calc(100% - 28px); overflow-y: auto; }
+.sb-style__head, .sb-style-backdrop, .sb-dock__swatch { display: none; }
+/* Live Classroom on a phone (owner 2026-12-04, mockup „Tööruum telefonis”): the colour panel is a sheet from below with
+   finger-sized buttons; the dock's last button shows the current colour */
+@media (max-width: 760px) {
+  .lr--phone .sb-dock__more { position: sticky; right: -5px; z-index: 1; flex: none; width: 44px !important; background: var(--sbc-bg); box-shadow: -8px 0 8px -4px var(--sbc-bg); }
+  .lr--phone .sb-dock__more svg { display: none; }
+  .lr--phone .sb-dock__swatch { display: block; width: 24px; height: 24px; border: 2px solid var(--sbc-bg); border-radius: 50%; box-shadow: 0 0 0 1.5px #3859ff; }
+  .lr--phone .sb-style-backdrop { display: block; position: fixed; inset: 0; z-index: 1325; background: rgba(16, 16, 20, .28); }
+  .lr--phone .sb-style { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 1330; width: auto; max-height: 75dvh; gap: 14px; padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 20px 20px 0 0; box-shadow: 0 -10px 30px rgba(16, 16, 20, .15); }
+  .lr--phone .sb-style__head { display: flex; align-items: center; justify-content: space-between; font-size: .95rem; color: var(--sbc-ink); }
+  .lr--phone .sb-style__head button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 12px; background: transparent; color: var(--sbc-ink); cursor: pointer; }
+  .lr--phone .sb-style__colors { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px; }
+  .lr--phone .sb-style .sb-color { flex: none; width: 34px; height: 34px; }
+  .lr--phone .sb-style__sizes { gap: 6px; }
+  .lr--phone .sb-style__sizes button, .lr--phone .sb-style__paper button, .lr--phone .sb-style__fonts button { height: 42px; border: 1px solid var(--sbc-border); border-radius: 12px; font-size: .9rem; }
+  .lr--phone .sb-style__paper { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .lr--phone .sb-style__fonts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .lr--phone .sb-style__clear { height: 44px; font-size: .88rem; }
+}

@@ -1,3 +1,13 @@
+## 2026-12-04 — Live Classroom tööruum telefonis (agent/live-board-phone)
+
+- main 9cafdc8. Omanik saatis telefoni ekraanipildi: „Этим невозможно с телефона пользоваться” (tööruumi ülariba läks ekraanist välja, nupud kattusid, värvipaneel kattis tahvli). Makett (3 telefoni: tööruum, värvid alt, „⋯” menüü) — omanik „Да, делай”.
+- Ainult telefon (<761 px, sama test mis `LiveRoom`): `TeacherWorkspace` saab klassid `lr--phone lw--phone` ja kasutab tunniruumi telefoniraami. Ülariba üks rida: tagasi, õpilase valik, „⋯”. Menüüs: Üks õpilane / Grupitund, Õpilane, Töölehed, Materjalid, Tagasi tundi, Käimasolevad tunnid (admin), Tunni pealkiri. Tagasi/Uuesti tahvli paremas ülanurgas; lehed „Leht ▾” all vasakul (`compactTabs`); põhitegevus all paremal (`lr-phone-action`): Kutsu tundi / Loo tunnilink / Tühista kutse / Kutsu grupp. Kutse ootamine ja külalislink ülariba all.
+- `StudentBoard`: värvipaneelil pealkiri + sulge-nupp ja taust (`.sb-style-backdrop`), mõlemad nähtavad ainult `.lr--phone` all → telefonis on värvipaneel alt avanev leht sõrmesuuruste nuppudega, tahvlile vajutus sulgeb; tööriistariba viimane nupp näitab praegust värvi ja on paremas servas kinni (riba kerib külgsuunas). Kõikjal: `.sb-style` max-height + kerimine (madal aken ei lase paneeli üle ülariba).
+- Arvuti vaade muutmata.
+- Test: `TeacherWorkspace.phone.test.jsx` (2). Kontroll: vitest live-classroom + board + styles 61 faili / 455 testi läbis; eslint 0 viga (vanad hoiatused); käsitsi ajutine Vite eelvaade 390×780 (mock-andmed, ilma sisselogimiseta): horisontaalset ülevoolu 0, konsoolivigu 0.
+- Piirang: päris telefonis (iOS Safari) pole veel proovitud.
+- Järgmine samm: pärast release'i avada telefonis Live Classroom, valida õpilane, proovida värve, „⋯” ja „Kutsu tundi”.
+
 ## 2026-12-04 — Nutikas pildiotsing töölehel ja live-tahvlil (agent/smart-image-search)
 
 - main 01cadec (2026-12-03). Omanik: pildiotsing töölehele nagu live-tunnis, pildid peavad sobima; Pexelsi/Unsplashi kontod teeb hommikul.
