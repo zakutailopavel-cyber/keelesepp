@@ -1,3 +1,10 @@
+## 2026-12-04 — „Vaata õpilase silmadega” jääb alles ka pärast lehe laadimist (agent/preview-survives-reload)
+
+- main (fetch 2026-12-04). Omanik telefonis: „почему у меня нет прав смотреть аккаунт ученика” — ekraanil „Ligipääs puudub”.
+- Põhjus: vaade (`AuthContext` `preview`) oli ainult Reacti mälus; kui brauser laadis `/student` lehe uuesti (telefon teeb seda ise), kadus vaade ja admin jõudis õpilase lehele oma rolliga → `/forbidden`.
+- Muudatus: vaade salvestatakse selle vahekaardi `sessionStorage`'isse (`keelesepp.preview`) koos avaja uid-ga (`ownerUid`); taastatakse ainult sama konto ja `mayPreview` õigusega. „Lõpeta vaade” / väljalogimine kustutab selle. Õigused serveris (Firestore rules) ei muutu — vaade on endiselt ainult lugemiseks.
+- Testid: `AuthContext.preview.test.jsx` (+1), `AuthContext.previewNavigation.test.jsx` (+1: laadimine uuesti jääb kabinetti, sulgemine unustab). vitest src/app 16 faili / 59 testi läbis; eslint 0 viga.
+- Järgmine samm: telefonis avada õpilase kaart → „Vaata õpilase silmadega” → värskenda lehte; peab jääma õpilase kabinetti.
 ## 2026-12-04 — Õpilase kaart „Tunnid”: toimunud tunnid kuude kaupa (agent/lessons-by-month)
 
 - main 5265097. Omanik (ekraanipilt „Toimunud tunnid”): „сделай так чтобы можно было удобно по месяцам смотреть”. Makett — omanik „Да, делай”.

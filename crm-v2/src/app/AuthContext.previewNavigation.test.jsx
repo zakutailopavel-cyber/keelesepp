@@ -33,7 +33,7 @@ function App({ card }) {
 }
 
 describe('opening and closing a staff preview', () => {
-  beforeEach(() => window.history.pushState({}, '', '/students/s1'));
+  beforeEach(() => { window.history.pushState({}, '', '/students/s1'); globalThis.sessionStorage.clear(); });
 
   it('the role changed before the route: the case this guards, the viewer lands on Ligipääs puudub', async () => {
     render(<App card={<OldCard />} />);
@@ -56,4 +56,21 @@ describe('opening and closing a staff preview', () => {
     expect(visited.filter((url) => url.includes('forbidden'))).toEqual([]);
     spy.mockRestore();
   });
+
+  it('a reload on /student keeps the view (owner 2026-12-04, phone); closing it forgets it', async () => {
+    const first = render(<App card={<Card />} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Vaata õpilase silmadega' }));
+    expect(await screen.findByText('Minu õpingud: Mari')).toBeInTheDocument();
+    first.unmount();
+    const second = render(<App card={<Card />} />);
+    expect(await screen.findByText('Minu õpingud: Mari')).toBeInTheDocument();
+    expect(screen.queryByText('Ligipääs puudub')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Lõpeta vaade' }));
+    expect(await screen.findByText('Õpilase kaart')).toBeInTheDocument();
+    second.unmount();
+    window.history.pushState({}, '', '/student');
+    render(<App card={<Card />} />);
+    expect(await screen.findByText('Ligipääs puudub')).toBeInTheDocument();
+  });
 });
+

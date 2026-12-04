@@ -16,7 +16,10 @@ export const mayPreview = (roles = [], target = {}) => (roles || []).includes('a
 export function AuthProvider({ children, service = authService }) {
   const configured = isFirebaseConfigured();
   const [state, setState] = useState({ loading: configured, user: null, error: null });
-  const [preview, setPreview] = useState(null);
+  // the read-only view survives a reload (owner 2026-12-04: a phone reloaded the tab on /student and the admin landed on
+  // „Ligipääs puudub”): kept for this tab only (sessionStorage) and used only by the account that opened it
+  const [preview, setPreviewState] = useState(readStoredPreview);
+  const setPreview = (next) => { storePreview(next); setPreviewState(next); };
   // „Vaheta roll”: the uid that chose the student role; undefined = what this device remembers (studentRole.js), read
   // during the first render so a reload on /student does not pass through the staff role and /forbidden
   const [studentRoleUid, setStudentRoleUid] = useState(undefined);
@@ -36,17 +39,18 @@ export function AuthProvider({ children, service = authService }) {
     );
   }, [configured, service]);
 
+  const activePreview = preview && state.user && preview.ownerUid === state.user.uid && mayPreview(state.user.roles, preview) ? preview : null;
   // pages' remembered data belongs to one person's view: forget it when the account or the preview changes
-  useEffect(() => clearAsyncDataCache, [state.user?.uid, preview, studentRole]);
+  useEffect(() => clearAsyncDataCache, [state.user?.uid, activePreview, studentRole]);
 
   // error reports carry the signed-in person's uid + role (the real account, not a preview); never name or e-mail
   useEffect(() => { clientErrors.setIdentity(state.user ? { uid: state.user.uid, roles: state.user.roles } : null); }, [state.user]);
 
   const value = useMemo(() => ({
     ...state,
-    user: preview?.user || (studentRole ? asStudentRole(state.user) : state.user),
+    user: activePreview?.user || (studentRole ? asStudentRole(state.user) : state.user),
     adminUser: state.user,
-    preview,
+    preview: activePreview,
     studentRole,
     configured,
     signIn: async (email, password) => {
@@ -88,7 +92,7 @@ export function AuthProvider({ children, service = authService }) {
       // read only, and the teacher's own data rights stay (Firestore rules)
       if (!mayPreview(state.user?.roles, target)) throw new Error('Ainult administraator või õpilase õpetaja saab vaadet avada.');
       if (!target?.user) throw new Error('Vali kasutaja.');
-      setPreview({ ...target, readOnly: true });
+      setPreview({ ...target, readOnly: true, ownerUid: state.user.uid });
     },
     stopPreview: () => setPreview(null),
     // „Vaheta roll”: only staff switch, only to themselves (the card is found by this uid; the AppShell shows the item
@@ -109,9 +113,25 @@ export function AuthProvider({ children, service = authService }) {
       return user;
     },
     sendPasswordReset: () => service.sendPasswordReset(),
-  }), [configured, preview, service, state, studentRole]);
+  }), [activePreview, configured, service, state, studentRole]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+const PREVIEW_KEY = 'keelesepp.preview';
+export function readStoredPreview() {
+  try {
+    const value = JSON.parse(globalThis.sessionStorage?.getItem(PREVIEW_KEY) || 'null');
+    return value?.user && value.ownerUid ? value : null;
+  } catch {
+    return null;
+  }
+}
+function storePreview(value) {
+  try {
+    if (value) globalThis.sessionStorage?.setItem(PREVIEW_KEY, JSON.stringify(value));
+    else globalThis.sessionStorage?.removeItem(PREVIEW_KEY);
+  } catch { /* private mode / full storage: the view simply does not survive a reload */ }
 }
 
 export function useAuth() {
