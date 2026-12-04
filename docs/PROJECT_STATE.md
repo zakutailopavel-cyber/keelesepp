@@ -1,3 +1,9 @@
+## 2026-12-05 — Käsitsi arve hoiatus: õpilane maksab otse omanikule (agent/owner-direct-invoice-guard)
+
+- main f11707e. Teadaolev piirang: server ei keela käsitsi arvet „Maksab otse omanikule” õpilasele (functions muudatus vajaks omaniku „да” deployks) — nüüd hoiatab klient.
+- `ManualInvoiceDialog.jsx`: valitud õpilase plaan (`revenuePlansService.get`, `planRepository` prop); kui `paysOwnerDirectly` ja väljastaja ei ole FIE → hoiatus vormis ja esimene „Loo arve” peatub, teine loob (nagu „Arvel pole saaja e-posti”).
+- Kontroll: vitest finance + app 456/456 (uus test), eslint 0 viga.
+- Järgmine samm (vajab omaniku „да”): sama kontroll serveris `functions/`.
 ## 2026-12-05 — „Ärinäitajad” ilma omaniku isiklike õpilasteta (agent/owner-direct-forecast)
 
 - main f11707e. Teadaolev piirang „Firma kuu” töölt: prognoos ja tulu „Ärinäitajates” sisaldasid õpilasi märkega „Maksab otse omanikule” (omaniku raha, mitte firma oma; ka admin ja raamatupidaja näevad seda lehte).
