@@ -30,7 +30,8 @@ was recorded; the commit is the head of `main` at that moment, not verified agai
 
 | Target | Live since | Commit | How verified |
 | --- | --- | --- | --- |
-| Firestore rules (`firestore.rules`) | 2026-12-04 ~19:2x | `296aa4e` (#1529 `paysOwnerDirectly` bool on studentRevenuePlans; owner's „Да, всё сделай”). From a clean checkout of `origin/main`, „Deploy complete” | `firebase deploy --only firestore:rules` |
+| Firestore rules (`firestore.rules`) | 2026-12-04 evening | `0a1b492` (#1531 `ownerFinance/{id}` owner-only for „Firma kuu”; owner's „Да, делай”). From a clean checkout of `origin/main`, „Deploy complete” | `firebase deploy --only firestore:rules` |
+| Firestore rules, previous deploy | 2026-12-04 ~19:2x | `296aa4e` (#1529 `paysOwnerDirectly` bool on studentRevenuePlans; owner's „Да, всё сделай”). From a clean checkout of `origin/main`, „Deploy complete” | `firebase deploy --only firestore:rules` |
 | Firestore rules, previous deploy | 2026-12-04 12:4x | `808ab7f` (comment-only change; deployed with the owner's „Да, деплой и релиз”). From a clean checkout of `origin/main`, „Deploy complete” | `firebase deploy --only firestore:rules` |
 | Firestore rules, previous deploy | 2026-12-02 20:14 | `c674651` (#1453 Harjuta grammar results: `practice.grammar` key on the own users doc). From a clean checkout of `origin/main`, deploy complete, live ruleset = repo file | `firebase deploy --only firestore:rules` + Admin SDK ruleset compare |
 | Storage rules (`storage.rules`) | 2026-12-01 14:48 | `da78535` (#1474 no SVG/HTML uploads, eesti_soned.json JSON ≤ 5 MB). From a clean checkout of `origin/main`, „Deploy complete”, live ruleset = repo file | `firebase deploy --only storage` + Admin SDK ruleset compare |
