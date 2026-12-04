@@ -3039,6 +3039,22 @@ service cloud.firestore {
         && request.resource.data.updatedByUid == uid();
       allow delete: if false;
     }
+    // „Firma kuu” (owner 2026-12-04: „только для меня и никого больше”): the owner's own cost lines, the teachers he pays
+    // in cash and the bank balance he typed in — the owner alone, no admin, no accountant
+    match /ownerFinance/{settingId} {
+      allow read: if superAdmin();
+      allow create, update: if superAdmin() && settingId == 'settings'
+        && request.resource.data.keys().hasOnly(['extraCosts', 'cashTeachers', 'bankBalanceCents', 'bankBalanceDate', 'updatedAt', 'updatedByUid'])
+        && request.resource.data.extraCosts is list
+        && request.resource.data.extraCosts.size() <= 30
+        && request.resource.data.cashTeachers is list
+        && request.resource.data.cashTeachers.size() <= 30
+        && (!('bankBalanceCents' in request.resource.data) || request.resource.data.bankBalanceCents is int)
+        && (!('bankBalanceDate' in request.resource.data) || (request.resource.data.bankBalanceDate is string && request.resource.data.bankBalanceDate.size() <= 10))
+        && request.resource.data.updatedAt is string
+        && request.resource.data.updatedByUid == uid();
+      allow delete: if false;
+    }
     match /businessSettings/{settingId} {
       allow read: if isAdmin();
       allow create, update: if isAdmin() && settingId == 'current'

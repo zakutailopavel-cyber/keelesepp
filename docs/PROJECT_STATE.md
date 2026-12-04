@@ -1,3 +1,12 @@
+## 2026-12-04 — „Firma kuu”: firma kuu ainult omanikule (agent/firm-month)
+
+- main 4be02d9. Omanik: „ты мой финансовый аналитик … полная картина фирмы”, leht „только для меня и никого больше”. Makett — „Да, делай”.
+- Uus leht `/firma-kuu` (`FirmMonthPage.jsx`, puhas mudel `firmMonth.js`): Tulu (kuu firma arved makstud / ootel, kooli sularaha), Kulud (õpetajate tasu Ärinäitajate tunnitasudest, Ärinäitajate püsikulud, omaniku oma read), Firma kasum, Pangas (omanik sisestab), „Kuni 10.” (maksmata arved vs kuu kulud), „Minu isiklik tulu” (kaardid `paysOwnerDirectly`: toimunud tunnid kaardi hinnaga + FIE maksed; FIE arvega õpilase tunde ei loeta topelt). Omaniku õpilaste sularaha ei ole kooli tulu.
+- Ligipääs: menüüs ainult omaniku e-postile (`AppShell` lipp `owner`), leht ise kontrollib `useIsOwner` ja ei laadi muul juhul midagi; uus kogu `ownerFinance/settings` (extraCosts, cashTeachers, bankBalanceCents/Date) — `firestore.rules` loeb/kirjutab ainult `superAdmin()`. **Reeglid deploy'da enne release'i.**
+- Piirangud: pangajääk käsitsi (pangaväljavõtte importi ei ole); tulu = arved (mitte tunnid), kulud = tunnitasu × tunnid (mitte tegelikud väljamaksed); „Kuni 10.” on hinnang.
+- Kontroll: vitest kogu crm-v2 696 faili / 6060 testi läbis (uued `firmMonth.test.js` 4, `FirmMonthPage.test.jsx` 2); eslint 0 viga.
+- Järgmine samm: deploy `firestore:rules`, release, omanik lisab „Minu kulud ja pank” read (palgamaksud, üür, sularaha väljamaksed) ja pangajäägi.
+
 ## 2026-12-04 — „Maksab otse omanikule”: omaniku õpilased ilma kooli arveta (agent/pays-owner-directly)
 
 - main b596e79. Omanik nimetas 20 oma õpilast, kes maksavad talle otse (isiklik konto või sularaha), ja käskis need CRM-is märkida („делай”).

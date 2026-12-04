@@ -5,7 +5,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { navigationFor, settingsNavigation } from '../../app/navigation.js';
 import { useAuth, usePreviewNavigation, useStudentRoleNavigation } from '../../app/AuthContext.jsx';
 import { maySwitchToStudent } from '../../app/studentRole.js';
-import { hasAnyRole, roleLabels } from '../../utils/roles.js';
+import { hasAnyRole, isOwnerEmail, roleLabels } from '../../utils/roles.js';
 import IconButton from '../ui/IconButton.jsx';
 import LessonInvitationOverlay from './LessonInvitationOverlay.jsx';
 import ThemeMenu from './ThemeMenu.jsx';
@@ -85,11 +85,11 @@ export default function AppShell({ approvals = accountApprovalsService, messages
     if (!staffAccount || !user.uid || !cashPending?.subscribePendingIncoming) return undefined;
     try { return cashPending.subscribePendingIncoming(user.uid, (items) => setCashToConfirm(items.length), () => setCashToConfirm(0)); } catch { return undefined; }
   }, [cashPending, staffAccount, user.uid]);
-  const flags = { myCash: teacherOnly };
+  const flags = { myCash: teacherOnly, owner: isOwnerEmail(user.email) };
   const visibleNavigation = useMemo(() => navigationFor(user.roles)
     .filter((item) => hasAnyRole(user.roles, item.roles) && (!item.onlyWith || flags[item.onlyWith])),
   // eslint-disable-next-line react-hooks/exhaustive-deps -- flags is rebuilt each render from the one boolean below
-  [user.roles, flags.myCash]);
+  [user.roles, flags.myCash, flags.owner]);
   const showSettings = hasAnyRole(user.roles, settingsNavigation.roles);
   const canSearchStudents = hasAnyRole(user.roles, ['admin', 'teacher']);
   const showNotifications = hasAnyRole(user.roles, ['admin', 'teacher', 'finance']);
