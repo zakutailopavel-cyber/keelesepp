@@ -69,10 +69,10 @@ export async function searchIcons(words, { fetcher = globalThis.fetch, limit = 3
 }
 
 // ── Pexels / Unsplash (off until the keys are set on the server) ─
-// The browser never sees a key: it asks our function `stockImageSearch` (to be deployed with the secrets PEXELS_KEY and
-// UNSPLASH_KEY), which returns MediaItems with the photographer's credit. Turned on by VITE_STOCK_IMAGES=1.
+// The browser never sees a key: it asks our function `stockImageSearch` (functions/stock-image-search.js, secrets PEXELS_API_KEY and
+// UNSPLASH_ACCESS_KEY), which returns MediaItems with the photographer's credit. Turned on by VITE_STOCK_IMAGES=1.
 export const STOCK_ENABLED = String(import.meta.env?.VITE_STOCK_IMAGES || '') === '1';
-export const STOCK_ENDPOINT = 'https://europe-west1-keelesepp-5136b.cloudfunctions.net/stockImageSearch';
+export const STOCK_ENDPOINT = 'https://us-central1-keelesepp-5136b.cloudfunctions.net/stockImageSearch';
 export async function searchStock(words, page = 1, { fetcher = globalThis.fetch, idToken = null, enabled = STOCK_ENABLED } = {}) {
   if (!enabled || !idToken) return { items: [], next: null };
   const response = await fetcher(`${STOCK_ENDPOINT}?${new URLSearchParams({ q: words, page: String(page) })}`, { headers: { Authorization: `Bearer ${await idToken()}` } });
