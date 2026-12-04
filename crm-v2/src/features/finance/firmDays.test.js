@@ -63,4 +63,16 @@ describe('Firma kuu by day', () => {
     expect(normalizeEntry({ date: '2026-12-01T10:00', label: ' Üür ', amountCents: 51000.6, kind: 'x', method: 'bank' }))
       .toEqual({ id: '', date: '2026-12-01', label: 'Üür', amountCents: 51001, kind: 'in', method: 'bank', void: false, scope: 'firm' });
   });
+
+  it('point 4: another teacher’s unmarked lesson waits by teacher; the owner’s own counts by the calendar', () => {
+    const more = [
+      ...schedule,
+      { id: 'u1', studentId: 'c', date: '2026-12-03', time: '15:00', duration: 60, recurring: false, status: 'Planeeritud', teacher: 'Jegor' },
+      { id: 'u2', studentId: 'b', date: '2026-12-02', time: '15:00', duration: 60, recurring: false, status: 'Planeeritud', teacher: 'Omanik' },
+    ];
+    const result = firmDays({ month: '2026-12', today: '2026-12-04', students: [...students, { id: 'b', name: 'Kai', teacher: 'Omanik' }, { id: 'c', name: 'Tõnu', teacher: 'Jegor' }], plans: [...plans, { studentId: 'b', lessonPriceCents: 3000, lessonMinutes: 60 }, { studentId: 'c', lessonPriceCents: 2500, lessonMinutes: 60 }], lessons, schedule: more, teachers, ownerTeacher: 'Omanik' });
+    expect(result.unmarked).toEqual([{ teacher: 'Jegor Fjodorov', count: 1, cents: 2500, oldest: '2026-12-03', lessons: [{ date: '2026-12-03', studentName: 'Tõnu', cents: 2500 }] }]);
+    expect(result.totals).toMatchObject({ earnedCents: 5000 + 3000, calendarCents: 3000, unmarkedCount: 1, unmarkedCents: 2500 });
+    expect(result.feed.find((row) => row.kind === 'lessons' && row.date === '2026-12-02').label).toBe('2 tundi märgitud, 1 kalendri järgi (Omanik 1, Jegor 1)');
+  });
 });

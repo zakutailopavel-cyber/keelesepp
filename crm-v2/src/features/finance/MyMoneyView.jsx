@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Button, Card } from '../../components/ui/index.js';
 import { formatMoney } from '../../components/charts/format.js';
 import DailyCurveChart from './DailyCurveChart.jsx';
-import FirmRows from './FirmRows.jsx';
+import FirmRows, { UnmarkedCard } from './FirmRows.jsx';
 
 // „Minu raha” (owner 2026-12-04): the owner's own money — his students, his costs, until the 10th. See personalDays.js.
 const money = (cents) => formatMoney(Math.round(cents || 0));
@@ -63,11 +63,13 @@ export default function MyMoneyView({ mine, settings, today, month, onSaveSettin
   return (
     <>
       <div className="fm-tiles">
-        <div><span>Teenitud (minu õpilased)</span><strong>{money(totals.earnedCents)}</strong><small>{totals.lessons} tundi märgitud · kuu lõpuks ≈ {money(totals.forecastCents)}</small></div>
+        <div><span>Teenitud (minu õpilased)</span><strong>{money(totals.earnedCents)}</strong><small>{totals.lessons} tundi{totals.calendarCents ? ` · kalendri järgi ${money(totals.calendarCents)}` : ''} · kuu lõpuks ≈ {money(totals.forecastCents)}</small></div>
         <div><span>Laekunud</span><strong>{money(totals.receivedCents)}</strong><small>sularaha {money(totals.cashCents)} · konto {money(totals.bankCents)}</small></div>
         <div><span>Minu kulud</span><strong>{money(totals.costsCents)}</strong><small>kuus kokku {money(totals.monthCostsCents)}</small></div>
         <div className={tenth.diffCents < 0 ? 'is-short' : ''}><span>Kuni {shortDate(tenth.date).slice(0, 5)} {tenth.diffCents < 0 ? 'puudu' : 'üle'}</span><strong className={tenth.diffCents < 0 ? 'is-bad' : 'is-good'}>{money(Math.abs(tenth.diffCents))}</strong><small>{tenth.balanceCents === null ? 'sisesta „Minu raha praegu”' : `praegu ${money(tenth.balanceCents)}`} + tuleb {money(tenth.inCents)} − läheb {money(tenth.outCents)}</small></div>
       </div>
+
+      <UnmarkedCard unmarked={mine.unmarked} />
 
       <Card>
         <DailyCurveChart dates={mine.dates} lines={mine.lines} days={mine.days} />

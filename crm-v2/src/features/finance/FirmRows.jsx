@@ -70,3 +70,23 @@ export default function FirmRows({ feed, today, month, onAdd, onRemove, bankLabe
     </Card>
   );
 }
+
+// owner 2026-12-04 (point 4): lessons a teacher has not marked yet — not in „Teenitud” until marked
+export function UnmarkedCard({ unmarked }) {
+  if (!unmarked.length) return null;
+  const count = unmarked.reduce((total, row) => total + row.count, 0);
+  const cents = unmarked.reduce((total, row) => total + row.cents, 0);
+  const day = (iso) => iso.split('-').reverse().slice(0, 2).join('.');
+  return (
+    <div className="fm-unmarked" role="region" aria-label="Märkimata tunnid">
+      <div className="fm-unmarked__head"><strong>Märkimata tunnid: {count} · ≈ {money(cents)}</strong><small>ei ole veel „Teenitud” sees</small></div>
+      {unmarked.map((row) => (
+        <details key={row.teacher}>
+          <summary><span>{row.teacher} · {row.count} {row.count === 1 ? 'tund' : 'tundi'} · {row.count === 1 ? '' : 'vanim '}{day(row.oldest)}</span><span>{money(row.cents)}</span></summary>
+          <ul>{row.lessons.map((lesson, at) => <li key={`${lesson.date}-${at}`}>{day(lesson.date)} · {lesson.studentName}</li>)}</ul>
+        </details>
+      ))}
+      <small>Sinu enda tunnid loetakse kalendri järgi ka märkimata.</small>
+    </div>
+  );
+}

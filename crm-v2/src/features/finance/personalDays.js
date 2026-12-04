@@ -7,7 +7,7 @@
 // - until the 10th of next month: his money now (typed in) + what his students still owe for the month − the costs
 //   still to go out by then.
 import { lessonFacts } from './businessReport.js';
-import { dayCurves, normalizeEntry } from './firmDays.js';
+import { dayCurves, normalizeEntry, unmarkedSplit } from './firmDays.js';
 import { monthDates, shiftMonth } from './monthlyBilling.js';
 
 const clean = (value) => String(value ?? '').trim();
@@ -16,7 +16,7 @@ const EARNED = new Set(['held', 'absentCharged']);
 
 export function personalDays({
   month, today, students = [], plans = [], lessons = [], schedule = [], groups = [],
-  fiePayments = [], cashEntries = [], entries = [], personalCosts = [], balanceCents = null,
+  fiePayments = [], cashEntries = [], entries = [], personalCosts = [], balanceCents = null, ownerTeacher = '',
 } = {}) {
   const dates = monthDates(month);
   const direct = new Set(plans.filter((plan) => plan.paysOwnerDirectly === true).map((plan) => plan.studentId || plan.id));
@@ -31,11 +31,16 @@ export function personalDays({
   const facts = lessonFacts({ from: dates[0], to: dates[dates.length - 1], today, students: own, plans, schedule, groups, lessons });
   const marked = new Map();
   const byStudent = new Map();
+  // his own lessons count by the calendar; another teacher's unmarked lesson waits for the mark
+  const { isOwners, unmarked } = unmarkedSplit(facts, ownerTeacher);
+  let calendarCents = 0;
   facts.forEach((fact) => {
-    if (EARNED.has(fact.state)) {
+    const byCalendar = fact.state === 'unmarked' && (isOwners(fact) || !clean(fact.teacher));
+    if (byCalendar) calendarCents += fact.cents;
+    if (EARNED.has(fact.state) || byCalendar) {
       add(earned, fact.date, fact.cents);
       const row = marked.get(fact.date) || { count: 0, cents: 0, names: [] };
-      row.count += 1; row.cents += fact.cents; row.names.push(String(fact.studentName || '').split(' ')[0]);
+      row.count += 1; row.cents += fact.cents; if (byCalendar) row.calendar = (row.calendar || 0) + 1; row.names.push(String(fact.studentName || '').split(' ')[0]);
       marked.set(fact.date, row);
       const student = byStudent.get(fact.studentId) || { studentId: fact.studentId, name: fact.studentName || 'Õpilane', lessons: 0, cents: 0, plannedCents: 0 };
       student.lessons += 1; student.cents += fact.cents;
@@ -49,7 +54,7 @@ export function personalDays({
   });
   marked.forEach((row, date) => {
     const names = [...new Set(row.names.filter(Boolean))].join(', ');
-    feed.push({ key: `lessons-${date}`, date, kind: 'lessons', label: `${row.count} ${row.count === 1 ? 'tund' : 'tundi'} märgitud${names ? ` (${names})` : ''}`, method: 'tunnid', cents: row.cents, sign: 1, earned: true });
+    feed.push({ key: `lessons-${date}`, date, kind: 'lessons', label: `${row.count} ${row.count === 1 ? 'tund' : 'tundi'} ${row.calendar ? (row.calendar === row.count ? 'kalendri järgi' : `märgitud, ${row.calendar} kalendri järgi`) : 'märgitud'}${names ? ` (${names})` : ''}`, method: 'tunnid', cents: row.cents, sign: 1, earned: true });
   });
 
   // ---- received ----
@@ -118,7 +123,8 @@ export function personalDays({
     dates,
     days: curve.days,
     lines: curve.lines,
-    totals: { ...curve.totals, lessons: [...marked.values()].reduce((total, row) => total + row.count, 0), monthCostsCents, stillOwedCents },
+    totals: { ...curve.totals, lessons: [...marked.values()].reduce((total, row) => total + row.count, 0), monthCostsCents, stillOwedCents, calendarCents },
+    unmarked: unmarked.map((row) => ({ ...row, lessons: row.lessons })).filter((row) => row.teacher !== 'Õpetaja määramata'),
     tenth,
     students: [...byStudent.values()].sort((a, b) => (b.cents + b.plannedCents) - (a.cents + a.plannedCents) || a.name.localeCompare(b.name, 'et')),
     directCount: direct.size,
