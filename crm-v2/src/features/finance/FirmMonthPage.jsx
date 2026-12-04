@@ -133,9 +133,9 @@ export default function FirmMonthPage({ repository = DEFAULT_REPOS, today = toda
   const mine = useMemo(() => (state.data ? personalDays({ month, today, ...state.data, entries: entryState.data || [], personalCosts: settings.personalCosts, balanceCents: settings.personalBalanceCents, ownerTeacher: state.data.businessSettings?.ownerTeacher || '' }) : null), [state.data, month, today, entryState.data, settings]);
 
   // the owner only: an admin, the accountant or anyone else gets nothing (the rules refuse ownerFinance too)
-  if (!isOwner) return <EmptyState title="Ainult omanikule" description="Seda lehte näeb ainult kooli omanik." />;
-  if (state.loading && !state.data) return <LoadingState label="Arvutan kuu…" />;
-  if (state.error) return <ErrorState title="Andmeid ei saanud laadida" message={state.error.message} onRetry={state.reload} />;
+  if (!isOwner) return <div className="page-content"><EmptyState title="Ainult omanikule" description="Seda lehte näeb ainult kooli omanik." /></div>;
+  if (state.loading && !state.data) return <div className="page-content"><LoadingState label="Arvutan kuu…" /></div>;
+  if (state.error) return <div className="page-content"><ErrorState title="Andmeid ei saanud laadida" message={state.error.message} onRetry={state.reload} /></div>;
   if (!model || !daily || !mine) return null;
 
   const { income, costs, untilTenth, bank } = model;
