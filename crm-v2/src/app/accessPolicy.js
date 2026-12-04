@@ -81,6 +81,8 @@ export const ROUTE_ACCESS = Object.freeze({
   '/finance/inf3': ACCESS.ADMIN,
   // „Kuu võrdlus” (owner 2026-11-26): the month's money against invoices, lessons and cash — admin only
   '/kuu-vordlus': ACCESS.ADMIN,
+  // „Firma kuu” (owner 2026-12-04): the owner alone — the route needs admin, the page itself checks the owner's e-mail
+  '/firma-kuu': ACCESS.ADMIN,
   '/ai/connect': ACCESS.ADMIN,
 });
 

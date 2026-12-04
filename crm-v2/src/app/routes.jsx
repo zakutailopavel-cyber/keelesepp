@@ -31,6 +31,7 @@ const UnmarkedLessonsPage = lazyComponent(() => import('../features/calendar/Unm
 const FinanceWorkspacePage = lazyComponent(() => import('../features/finance/FinanceWorkspacePage.jsx'));
 const FinanceMonthPage = lazyComponent(() => import('../features/finance/FinanceMonthPage.jsx'));
 const MonthReconciliationPage = lazyComponent(() => import('../features/finance/MonthReconciliationPage.jsx'));
+const FirmMonthPage = lazyComponent(() => import('../features/finance/FirmMonthPage.jsx'));
 const FinanceSettingsPage = lazyComponent(() => import('../features/finance/FinanceSettingsPage.jsx'));
 const AccountingPage = lazyComponent(() => import('../features/accounting/AccountingPage.jsx'));
 const PurchasesPage = lazyComponent(() => import('../features/purchases/PurchasesPage.jsx'));
@@ -213,6 +214,7 @@ export default function AppRoutes() {
             <Route path="finance/ostuarved" element={staffPage(<PurchasesPage />)} />
             <Route path="finance/inf3" element={staffPage(<Inf3Page />)} />
             <Route path="kuu-vordlus" element={staffPage(<MonthReconciliationPage />)} />
+            <Route path="firma-kuu" element={staffPage(<FirmMonthPage />)} />
           </Route>
         </Route>
       </Route>
