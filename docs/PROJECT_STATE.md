@@ -4,6 +4,11 @@
 - `ManualInvoiceDialog.jsx`: valitud õpilase plaan (`revenuePlansService.get`, `planRepository` prop); kui `paysOwnerDirectly` ja väljastaja ei ole FIE → hoiatus vormis ja esimene „Loo arve” peatub, teine loob (nagu „Arvel pole saaja e-posti”).
 - Kontroll: vitest finance + app 456/456 (uus test), eslint 0 viga.
 - Järgmine samm (vajab omaniku „да”): sama kontroll serveris `functions/`.
+## 2026-12-05 — Kõik töötajate lehed saidi raamis + kontrolltest (agent/page-frame-audit)
+
+- main f11707e. Jätk „Kuu võrdlus” parandusele: auditiga leitud veel `UnmarkedLessonsPage` (õpetajate „Märkimata tunnid”, ka laadimise/vea olek) ja `FinanceWorkspacePage` ilma `page-content`-ita; „Firma kuu” laadimise/vea olekud samuti.
+- Uus `src/app/pageFrame.test.js`: iga `staffPage(<X />)` leht peab sisaldama `page-content` (erandid: AppShell, DeviceCheckPage, PayInvoicePage — oma täisekraani raam).
+- Kontroll: vitest calendar + finance + pageFrame roheline, eslint 0 viga.
 
 ## 2026-12-04 — „Kuu võrdlus” ja „Firma kuu” saidi tavalises lehe raamis (agent/kuu-vordlus-style)
 
