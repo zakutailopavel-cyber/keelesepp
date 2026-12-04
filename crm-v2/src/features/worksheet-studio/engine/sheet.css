@@ -729,6 +729,9 @@
 .ws-when { display: flex; justify-content: center; gap: 4mm; margin-top: 1.6mm; font: 600 10.5pt var(--font-head); color: var(--ks-muted); }
 .ws-when-lesson { background: var(--md-soft, #edf5fd); color: var(--md-deep, var(--ks-navy)); border-radius: 1.6mm; padding: .4mm 2.4mm; text-transform: uppercase; }
 .ws-when-time { display: inline-flex; align-items: center; gap: 1mm; } .ws-when-time svg { width: 4.2mm; height: 4.2mm; }
+.ws-when-points { color: var(--ks-green); }
+/* kontrolltöö points next to a task (engine/points.js) */
+.ws-points { float: right; margin: 0 0 1mm 3mm; white-space: nowrap; font: 700 10.5pt var(--font-head); color: var(--ks-green); border: .35mm solid currentColor; border-radius: 99mm; padding: .8mm 3mm; }
 /* tasks: a light page — white cards have no box, a tinted card is a soft panel */
 .ws-root.theme-moodne .ws-card:not(.plain) { border-radius: var(--radius); padding: 3.4mm 3.8mm 4mm; }
 .ws-root.theme-moodne .ws-card:not(.plain)[style*="background: rgb(255, 255, 255)"] { padding: 1.5mm .5mm 2mm; }
