@@ -1555,12 +1555,15 @@ export default function StudentBoard({
             <button type="button" aria-label="Pilt" title={staff ? 'Lisa pilt' : 'Lisa foto (nt vihikust)'} disabled={uploading} onClick={() => fileInput.current?.click()}><ImagePlus size={20} /></button>
           </> : null}
           {staff ? <button type="button" className={mediaOpen ? 'is-active' : ''} aria-label="Pildid" aria-pressed={mediaOpen} title="Pildid: otsi ja lohista tahvlile" onClick={() => setMediaOpen(!mediaOpen)}><Images size={20} /></button> : null}
-          <button type="button" className={`sb-dock__more ${stylesOpen ? 'is-open' : ''}`} aria-label={stylesOpen ? 'Peida värvid' : 'Näita värve'} aria-pressed={stylesOpen} onClick={() => setStylesOpen(!stylesOpen)}><ChevronDown size={18} /></button>
+          <button type="button" className={`sb-dock__more ${stylesOpen ? 'is-open' : ''}`} aria-label={stylesOpen ? 'Peida värvid' : 'Näita värve'} aria-pressed={stylesOpen} onClick={() => setStylesOpen(!stylesOpen)}><ChevronDown size={18} /><span className="sb-dock__swatch" style={{ background: activeColor }} aria-hidden="true" /></button>
         </div>
         {staff && mediaOpen ? <Suspense fallback={<aside className="sb-media" aria-label="Pildid"><LoadingState inline className="sb-media__hint" label="Laen…" /></aside>}>
           <MediaSearchPanel onPlace={(item) => placeMedia(item)} onClose={() => setMediaOpen(false)} placing={placing} {...(mediaBank ? { bank: mediaBank } : {})} />
         </Suspense> : null}
+        {/* a phone (Live Classroom, owner 2026-12-04): the panel opens as a sheet from below; a tap beside it closes it */}
+        {stylesOpen && !reading ? <div className="sb-style-backdrop" aria-hidden="true" onClick={() => setStylesOpen(false)} /> : null}
         {stylesOpen && !reading ? <div className="sb-style" aria-label="Värv ja suurus">
+          <div className="sb-style__head"><strong>Värv ja suurus</strong><button type="button" aria-label="Sulge värvid" onClick={() => setStylesOpen(false)}><X size={18} /></button></div>
           <div className="sb-style__colors">{palette.map((value) => <button type="button" key={value} className={`sb-color ${activeColor === value ? 'is-active' : ''}`} style={{ background: value }} aria-label={`Värv ${value}`} aria-pressed={activeColor === value} onMouseDown={(event) => event.preventDefault()} onClick={() => chooseColor(value)} />)}</div>
           <label className="sb-style__width"><span className="sr-only">Joone paksus</span><input type="range" min="1" max="24" value={width} aria-label="Joone paksus" onChange={(event) => pickWidth(Number(event.target.value))} /></label>
           <div className="sb-style__sizes" role="group" aria-label="Suurus">{Object.keys(SIZES).map((key) => <button type="button" key={key} className={size === key ? 'is-active' : ''} aria-pressed={size === key} onMouseDown={(event) => event.preventDefault()} onClick={() => pickSize(key)}>{key}</button>)}</div>
