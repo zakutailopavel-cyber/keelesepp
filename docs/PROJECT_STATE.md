@@ -3,6 +3,11 @@
 - main f11707e. Teadaolev piirang „Firma kuu” töölt: prognoos ja tulu „Ärinäitajates” sisaldasid õpilasi märkega „Maksab otse omanikule” (omaniku raha, mitte firma oma; ka admin ja raamatupidaja näevad seda lehte).
 - `FinanceDashboard.jsx`: `lessonRevenue` ja `businessReport` saavad ainult firma õpilased; graafiku all märkus „Ilma õpilasteta märkega … (N)”. `firmMonth.js` ei muutu (seal arvestatakse need eraldi).
 - Kontroll: vitest finance + app 456/456 (uus test dashboardis), eslint 0 viga.
+## 2026-12-05 — Kõik töötajate lehed saidi raamis + kontrolltest (agent/page-frame-audit)
+
+- main f11707e. Jätk „Kuu võrdlus” parandusele: auditiga leitud veel `UnmarkedLessonsPage` (õpetajate „Märkimata tunnid”, ka laadimise/vea olek) ja `FinanceWorkspacePage` ilma `page-content`-ita; „Firma kuu” laadimise/vea olekud samuti.
+- Uus `src/app/pageFrame.test.js`: iga `staffPage(<X />)` leht peab sisaldama `page-content` (erandid: AppShell, DeviceCheckPage, PayInvoicePage — oma täisekraani raam).
+- Kontroll: vitest calendar + finance + pageFrame roheline, eslint 0 viga.
 
 ## 2026-12-04 — „Kuu võrdlus” ja „Firma kuu” saidi tavalises lehe raamis (agent/kuu-vordlus-style)
 

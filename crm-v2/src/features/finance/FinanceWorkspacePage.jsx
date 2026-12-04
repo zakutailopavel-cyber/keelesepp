@@ -25,7 +25,7 @@ export default function FinanceWorkspacePage(props) {
   };
 
   return (
-    <>
+    <div className="page-content finance-workspace-page">
       <PricePrivacyBanner />
       <FinanceWorkspaceNav activeSection={activeSection} onSelect={selectSection} />
       <div className="finance-workspace-actions">
@@ -38,6 +38,6 @@ export default function FinanceWorkspacePage(props) {
         </div>
       ) : null}
       <FinancePage key={financePageKey} {...props} section={activeSection} onSectionChange={selectSection} />
-    </>
+    </div>
   );
 }
