@@ -1,3 +1,10 @@
+## 2026-12-05 — Tootekaart uuendatud (agent/roadmap-2026-12)
+
+- Main kontrollitud: d43c294. Haru `agent/roadmap-2026-12`, PR. Omanik kinnitas 05.12 järjekorra („Да, записывай”).
+- `docs/PRODUCT_ROADMAP.md` kirjutati ümber (vana 14.09 versioon git-ajaloos): 1. etapp detsember — kursused v6, Harjuta harjumus + Neurokõne, pank/„bank vs hinnang”, tehniline tervis (rules maht, suured sõltuvused, privaatne repo); 2. etapp jaan–veebr — õpilase kabinet, iseõpe ilma õpetajata, lapsevanema raport, tunni märkimine 10 s; 3. etapp kevad — 9. kl e-eksam, English B2, matemaatika 10–12, Õpik, lasteklubi; „Mitte praegu” loetelu; Paspartu järjekord.
+- Koodi ei muudetud. Kontrollid: ainult dokumentatsioon.
+- Järgmine ohutu samm: töö 1. etapi järjekorras; uus teema ainult omaniku loaga.
+
 ## 2026-12-05 — Turvauuendused: sõltuvuste patch-versioonid (agent/deps-security)
 
 - Main kontrollitud: be56864. Haru `agent/deps-security`, PR. Põhjus: GitHub Dependabot 31 hoiatust (2 kriitilist: `websocket-driver` mõlemas lockfile'is).
