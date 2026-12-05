@@ -336,7 +336,6 @@ kurk	горло	горло	throat		a2-041		course
 kõht	живот	живіт	stomach		a2-041		course
 selg	спина	спина	back		a2-041		course
 jalg	нога	нога	leg, foot		a2-041		course
-palavik	температура	температура	fever, temperature		a2-041		course
 köha	кашель	кашель	cough		a2-041		course
 nohu	насморк	нежить	runny nose		a2-041		course
 haige	больной	хворий	ill, sick		a2-041 a2-l02		course
@@ -353,15 +352,9 @@ arst	врач	лікар, лікарка	doctor		a2-043		course
 tõstma	поднимать	піднімати	to lift		a2-043		course
 soovitama	советовать	радити	to advise		a2-043 a2-kt01		course
 retsept	рецепт	рецепт	prescription	у лікаря, не кулінарний	a2-043		course
-keha	тело	тіло	body		a2-043		course
-lihas	мышца	м’яз	muscle		a2-043		course
-valu	боль	біль	pain		a2-043		course
-võtma	принимать	приймати (ліки)	to take (medicine)		a2-044		course
 tablett	таблетка	таблетка	tablet, pill		a2-044		course
 kord	раз	раз	time (once, twice)	kolm korda päevas	a2-044 a2-069 a2-079		course
 kabinet	кабинет	кабінет	surgery room, office		a2-044 a2-089		course
-vastuvõtt	приём	прийом (у лікаря)	appointment		a2-044		course
-sööma	есть	їсти	to eat		a2-044		course
 põlv	колено	коліно	knee		a2-044		course
 käsi	рука	рука	hand, arm		a2-045		course
 õde	медсестра	медсестра	nurse		a2-045		course
@@ -718,7 +711,7 @@ vahetus	обмен	обмін	exchange		a2-module-07		generator
 proovima	примерять / пробовать	приміряти / пробувати	to try on / to try		a2-module-07		generator
 palavik	температура / жар	температура, жар	fever		a2-module-09		generator
 väsimus	усталость	утома	tiredness		a2-module-09		generator
-ravim	лекарство	ліки	medicine		a2-module-09		generator
+ravim	лекарство	ліки	medicine		a2-044 a2-module-09		course
 mõõtma	измерять	вимірювати, міряти	to measure	palavikku mõõtma — to take a temperature	a2-module-09		generator
 ema	мама	мама	mother, mum		a2-module-02		generator
 isa	папа	тато	father, dad		a2-module-02		generator
@@ -751,3 +744,18 @@ muusika	музыка	музика	music		a2-module-10		generator
 jalutamine	прогулка	прогулянка	walk, walking		a2-module-10		generator
 lugemine	чтение	читання	reading		a2-module-10		generator
 registreerimine	регистрация	реєстрація	registration		a2-module-10		generator
+palavik	температура, жар	температура, жар	fever		a2-041	температура (жар)	course
+pereõde	медсестра	медсестра	nurse		a2-042		course
+nõuanne	совет	порада	advice		a2-042		course
+vastuvõtt	приём (у врача)	прийом (у лікаря)	appointment (at the doctor's)		a2-042		course
+tagasi	назад	тому	ago		a2-043		course
+haigusleht	больничный лист	лікарняний лист	sick note		a2-043		course
+siirup	сироп	сироп	syrup		a2-044		course
+päevas	в день	на день	a day, per day		a2-044		course
+söök	еда	їжа	food, meal		a2-044		course
+apteeker	фармацевт	фармацевт	pharmacist		a2-044		course
+infoleht	инструкция (листок-вкладыш)	інструкція (листок-вкладиш)	patient information leaflet		a2-044		course
+hoidma	хранить	зберігати	keep, store		a2-044		course
+täiskasvanu	взрослый	дорослий	adult		a2-044		course
+vastuvõtt	приём	прийом (у лікаря)	appointment		a2-module-08 a2-module-09		generator
+sööma	есть	їсти	to eat		a2-module-03		generator

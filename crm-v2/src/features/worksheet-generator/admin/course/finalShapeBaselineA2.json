@@ -55,6 +55,15 @@
   "a2-039|*|V11-input",
   "a2-039|*|V12-corner-minutes"
  ],
+ "a2-module-09": [
+  "*|*|V14-known",
+  "a2-041|*|V12-corner-minutes",
+  "a2-042|*|V11-output",
+  "a2-042|*|V12-corner-minutes",
+  "a2-043|*|V11-input",
+  "a2-044|*|V12-corner-minutes",
+  "a2-045|*|V6-timing"
+ ],
  "course": [
   "*|*|V6-gap-L1"
  ]

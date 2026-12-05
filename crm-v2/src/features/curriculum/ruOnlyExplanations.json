@@ -177,6 +177,38 @@
       "columns": [
         "По-русски"
       ]
+    },
+    "041_d_notice": {
+      "lessons": [
+        "a2-041"
+      ],
+      "lines": [
+        "Vene keeles „у меня болит голова” — eesti keeles mul valutab pea (ilma sõnata „on”)."
+      ]
+    },
+    "042_d_notice": {
+      "lessons": [
+        "a2-042"
+      ],
+      "lines": [
+        "Vene keeles „у меня нет температуры” — eesti keeles osastav: mul ei ole palavikku."
+      ]
+    },
+    "043_d_notice": {
+      "lessons": [
+        "a2-043"
+      ],
+      "lines": [
+        "Vene keeles „два дня назад” — eesti keeles kaks päeva tagasi (tagasi on lõpus)."
+      ]
+    },
+    "044_d_notice": {
+      "lessons": [
+        "a2-044"
+      ],
+      "lines": [
+        "Vene keeles „две таблетки” (родительный падеж) — eesti keeles kaks tabletti (osastav)."
+      ]
     }
   }
 }
