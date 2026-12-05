@@ -209,6 +209,38 @@
       "lines": [
         "Vene keeles „две таблетки” (родительный падеж) — eesti keeles kaks tabletti (osastav)."
       ]
+    },
+    "046_d_notice": {
+      "lessons": [
+        "a2-046"
+      ],
+      "lines": [
+        "Vene keeles „я хожу плавать” — eesti keeles ma käin ujumas (-mas, mitte „ujuma”)."
+      ]
+    },
+    "047_d_notice": {
+      "lessons": [
+        "a2-047"
+      ],
+      "lines": [
+        "Vene keeles „мне нравится” — eesti keeles mulle meeldib (kellele? mulle, mitte „mina”)."
+      ]
+    },
+    "048_d_notice": {
+      "lessons": [
+        "a2-048"
+      ],
+      "lines": [
+        "Vene keeles „пойти в кино” — eesti keeles minna kinno (kuhu?), mitte „kinos”."
+      ]
+    },
+    "049_d_notice": {
+      "lessons": [
+        "a2-049"
+      ],
+      "lines": [
+        "Vene keeles „с десяти до двух” — eesti keeles kella kümnest kaheni (-st … -ni)."
+      ]
     }
   }
 }
