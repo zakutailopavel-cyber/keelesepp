@@ -654,6 +654,11 @@
     "seconds": 94.8,
     "hash": "ef9f5fadca60a691f037db6115d2828380d7aa55"
   },
+  "a2-047:047_d_radio": {
+    "src": "/audio/a2-047/047_d_radio.mp3",
+    "seconds": 79.9,
+    "hash": "4ac2673ca79a82fb42f1528b69de9e1da9d1064d"
+  },
   "a2-047:047_p_radio": {
     "src": "/audio/a2-047/047_p_radio.mp3",
     "seconds": 168.1,
@@ -668,6 +673,11 @@
     "src": "/audio/a2-048/048_d_voice.mp3",
     "seconds": 69.3,
     "hash": "732c734fc419cbe33ff73edde1f4f0ea3d17082a"
+  },
+  "a2-048:048_d_voiceb": {
+    "src": "/audio/a2-048/048_d_voiceb.mp3",
+    "seconds": 46.3,
+    "hash": "1012a95679fee833634ca88f1565eb5bc53e0e8a"
   },
   "a2-048:048_p_trip": {
     "src": "/audio/a2-048/048_p_trip.mp3",

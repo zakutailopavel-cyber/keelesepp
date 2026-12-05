@@ -371,32 +371,32 @@ male	шахматы	шахи	chess		a2-046		course
 laulma	петь	співати	to sing		a2-046		course
 jooksma	бегать	бігати	to run		a2-046		course
 koor	хор	хор	choir		a2-046		course
-mäng	игра	гра	game		a2-046		course
-sport	спорт	спорт	sport		a2-046		course
 meeldima	нравиться	подобатися	to like	mulle meeldib — мені подобається / I like	a2-047 a2-050		course
 eriti	особенно	особливо	especially		a2-047		course
-üldse	совсем	зовсім (не)	(not) at all		a2-047		course
 lemmik	любимый	улюблений	favourite		a2-047 a2-050		course
 igav	скучный	нудний	boring		a2-047		course
 huvitav	интересный	цікавий	interesting		a2-047		course
-taim	растение	рослина	plant		a2-047		course
-partii	партия	партія (гри)	game, match	malepartii	a2-047		course
 kutse	приглашение	запрошення	invitation		a2-048 a2-071 a2-091		course
 kutsuma	приглашать	запрошувати	to invite		a2-048 a2-050 a2-075 a2-091		course
 kontsert	концерт	концерт	concert		a2-048		course
 laul	песня	пісня	song		a2-048 a2-069		course
 teater	театр	театр	theatre		a2-048		course
 kahjuks	к сожалению	на жаль	unfortunately		a2-048 a2-050 a2-073 a2-077 a2-091		course
-mõte	мысль / идея	думка / ідея	idea	Hea mõte! — Гарна ідея! / Good idea!	a2-048		course
 kohtuma	встречаться	зустрічатися	to meet		a2-048 a2-082		course
 külla	в гости	у гості	(to go) visiting		a2-048		course
 üritus	мероприятие	захід, подія	event		a2-049 a2-050		course
 näitus	выставка	виставка	exhibition		a2-049		course
 algus	начало	початок	start, beginning		a2-049		course
-sissepääs	вход	вхід	entrance; admission		a2-049		course
 soovitama	рекомендовать	рекомендувати	to recommend		a2-049 a2-050		course
-soovitus	рекомендация	рекомендація	recommendation		a2-049		course
 kava	программа	програма	programme		a2-049 a2-083		course
+kuduma	вязать	в’язати	to knit		a2-046		course
+üldse mitte	совсем нет	зовсім ні	not at all		a2-047		course
+eelistama	предпочитать	віддавати перевагу	to prefer		a2-047		course
+tants	танец	танець	dance		a2-047		course
+film	фильм	фільм	film		a2-047		course
+hea meelega	с удовольствием	із задоволенням	with pleasure		a2-048		course
+töötuba	мастер-класс	майстер-клас	workshop		a2-049		course
+toimuma	проходить (о событии)	відбуватися (про подію)	to take place		a2-049		course
 ilm	погода	погода	weather		a2-051 a2-083		course
 päike	солнце	сонце	sun		a2-051 a2-083		course
 vihm	дождь	дощ	rain		a2-051 a2-083 a2-l04		course
@@ -743,7 +743,7 @@ esitama	предоставлять / подавать	подавати (доку
 muusika	музыка	музика	music		a2-module-10		generator
 jalutamine	прогулка	прогулянка	walk, walking		a2-module-10		generator
 lugemine	чтение	читання	reading		a2-module-10		generator
-registreerimine	регистрация	реєстрація	registration		a2-module-10		generator
+registreerimine	регистрация	реєстрація	registration		a2-049 a2-module-10		course
 palavik	температура, жар	температура, жар	fever		a2-041	температура (жар)	course
 pereõde	медсестра	медсестра	nurse		a2-042		course
 nõuanne	совет	порада	advice		a2-042		course
@@ -759,3 +759,6 @@ hoidma	хранить	зберігати	keep, store		a2-044		course
 täiskasvanu	взрослый	дорослий	adult		a2-044		course
 vastuvõtt	приём	прийом (у лікаря)	appointment		a2-module-08 a2-module-09		generator
 sööma	есть	їсти	to eat		a2-module-03		generator
+mäng	игра	гра	game		a2-module-10		generator
+sport	спорт	спорт	sport		a2-module-10		generator
+sissepääs	вход	вхід	entrance; admission		a2-module-05		generator
