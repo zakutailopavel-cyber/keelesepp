@@ -19,24 +19,25 @@
 //   - real network: 041's story goes to a classmate who answers (peerReply), 042's home task is the media log („Minu eesti
 //     keele võrgustik”, the real family-doctor advice line https://www.1220.ee), 044's addressee is a neighbour and its home
 //     task a real medicine package or https://www.ravimiamet.ee (G13);
-//   - Harno A2 exam corners spread over the module (COURSE_FINAL_SHAPE_A2.md, finalShape.js profile a2): 041 L1 (five short
-//     announcements, 3 options — the course's L1 gap), 042 L2 (the input: a call to the health centre, true / false),
-//     043 S1 (the picture of the doctor's office + topic questions), 044 R3 (signs and packages at the pharmacy); the
-//     control tags R1, R4, L1, L3, W2a, S2;
+//   - Harno A2 exam corners spread over the module (COURSE_FINAL_SHAPE_A2.md, finalShape.js profile a2; module 9
+//     introduces L4 and R5): 041 L4 (two colleagues talk about their families' health, six people matched to their
+//     problem), 042 R5 (a friend's letter with 8 gaps, 3 options), 043 S1 (the picture of the doctor's office + topic
+//     questions), 044 R3 (signs and packages at the pharmacy); the control tags R1, R4, L1, L2, W2a, S2;
 //   - a teacher page per lesson (lesson.teacherPage); until the A2 sheet renders it, the same plan stands in the teacher
 //     note of the lesson's first block.
-//   041 LUGE R→W  „Mul valutab pea” — three short messages to a language school (reading): mul / sul / tal valutab, pea
+//   041 LUGU L→W  „Mul valutab pea” — three voice messages to a language school (listening): mul / sul / tal valutab, pea
 //                 valutab · silmad valutavad, mul on palavik, ma olen haige; the module's COLD TASK („Proovi kohe: sa oled
-//                 haige” without help, its parallel is the control's speaking 1); the L1 corner; main: a picture story,
+//                 haige” without help, its parallel is the control's speaking 1); the L4 corner; main: a picture story,
 //                 25–45 words, read and answered by a classmate.
-//   042 KUUL L→S  „Mul ei ole palavikku” — a call to the family doctor's nurse (listening, the L2 corner). The negation with
+//   042 LUGE R→S  „Mul ei ole palavikku” — a family nurse's answers on the health centre's page (reading; the R5 corner: a
+//                 friend's letter). The negation with
 //                 the partitive (mul ei ole palavikku, temperatuuri, aega) and mul on vaja + da (puhata, juua, magada,
 //                 tulla); main: an information gap — six patients, two cards, one picture; home: the media log.
-//   043 RÄÄK L→S  „Millal see algas?” — a doctor's visit (listening). Millal see algas? — kaks päeva tagasi; Kui kaua? —
+//   043 KUUL L→S  „Millal see algas?” — a doctor's visit (listening). Millal see algas? — kaks päeva tagasi; Kui kaua? —
 //                 juba …; the doctor's advice in the teie form beyond module 8 (puhake, jooge, pange, ärge jookske, ärge
 //                 tõstke); the dictation of advice (5 sentences) + varjutamine; the S1 corner with the picture; main: the
 //                 visit as a role play with HIDDEN INFORMATION.
-//   044 PROB R→S  „Kaks tabletti kolm korda päevas” — a medicine leaflet (reading). The number + partitive (kaks tabletti),
+//   044 AVAS R→W  „Kaks tabletti kolm korda päevas” — a medicine leaflet (reading). The number + partitive (kaks tabletti),
 //                 üks kord / kolm korda päevas / nädalas, enne sööki / pärast sööki / söögi ajal; the R3 corner; the
 //                 module's last teaching lesson: one speech and one text without ready phrases or a given opening (G9);
 //                 main: mediation — the dosage explained to a neighbour from the picture, then a note to her.
@@ -204,7 +205,7 @@ const OLD = {
         ['Mul valutab selg.', 'Ära tõsta raskeid asju.'], ['Mul valutab kõht.', 'Söö täna kerget toitu.'], ['Mul valutab hammas.', 'Helista hambaarstile.'], ['Ma olen väga väsinud.', 'Mine täna vara magama.'],
       ], 'full', 'g_vocab'),
       tag(B.writing('041_p_link', 'Ühenda lauseid.', 'Kirjuta 6–8 lauset Sofia hommikust. Ühenda lauseid sõnadega ja, aga, sest.', [6, 8], ['sest', 'aga', 'valutab', 'palavik'], 2), { task: 'W09' }),
-      teach(tag(B.speaking('041_p_when', 'Millal lähed arsti juurde?', 'Vasta küsimustele ja põhjenda. Kasuta sõnu sest ja aga.', ['Millal sa lähed arsti juurde ja millal jääd koju?', 'Mida sa teed, kui sul valutab pea?', 'Mis aitab sul nohu ja köha vastu?', 'Kas sa lähed tööle, kui sul on väike palavik? Miks?', 'Kes sind aitab, kui sa oled haige?'], [60, 120], ['Minu arvates …', 'Ma jään koju, sest …', 'Mind aitab …']), { task: 'S11' }),
+      teach(tag(B.speaking('041_p_when', 'Millal lähed arsti juurde?', 'Vasta küsimustele ja põhjenda. Kasuta sõnu sest ja aga.', ['Millal sa lähed arsti juurde ja millal jääd koju?', 'Mida sa teed, kui sul valutab pea?', 'Mis sind nohu ja köha vastu aitab?', 'Kas sa lähed tööle, kui sul on väike palavik? Miks?', 'Kes sind aitab, kui sa oled haige?'], [60, 120], ['Minu arvates …', 'Ma jään koju, sest …', 'Mind aitab …']), { task: 'S11' }),
         'Üks-ühele: õpetaja küsib ja küsib iga vastuse järel „Miks?”. Õpilane põhjendab sõnadega sest ja aga. Õpetaja märgib üles kaks viga ja parandab need lõpus.'),
     ],
     transfer: [
@@ -215,7 +216,7 @@ const OLD = {
         ['Mis sul viga on?', 'Mis sul valutab?', 'Kas ma kutsun takso?'], ['Mul valutab …', 'Mul on väga külm.', 'Ma tahan koju minna.']), { task: 'S05' }),
         'Üks-ühele: õpetaja on Markus ja räägib vaikselt, nagu haige inimene. Õpilane on Anna ja küsib. Siis vahetage rollid: nüüd on õpilane haige ja ütleb vähemalt neli asja, mis tal valutab.'),
       B.insertion('041_t_msg', 'Anna sõnum.', 'Anna kirjutab Sofiale Markusest. Pane lünka sobiv lauseosa, kaks jääb üle.', 'Tere, Sofia!', [
-        'Tere, Sofia! Rääkisin just Markusega. Ta on kodus, aga talle on [[väga halb olla]]. Palavik on nüüd peaaegu kolmkümmend üheksa.',
+        'Tere, Sofia! Rääkisin just Markusega. Ta on kodus, aga tal on [[väga halb olla]]. Palavik on nüüd peaaegu kolmkümmend üheksa.',
         '',
         'Ta ütleb, et hommikul sõi ta kohvikus Pann väga palju. Võib-olla valutab kõht sellepärast. Aga ka [[kurk ja pea valutavad]], seega on see vist gripp.',
         '',
@@ -231,7 +232,7 @@ const OLD = {
         points: ['Kuidas Sofia end hommikul tunneb?', 'Mis tal valutab ja mis tal on?', 'Mida teevad Malle ja Anna?', 'Mis juhtub õhtuks?'],
         words: [60, 80],
       }), { main: true }),
-      tag(B.speaking('041_t_record', 'Salvesta: pilt pargist.', 'Vaata pilti ja salvesta kodus 45–60 sekundit: mis pargis juhtus ja mida sa ise teed?', ['Kes on pildil ja kus nad on?', 'Mis Markusel viga on?', 'Mida Anna teeb?', 'Mida sina teed, kui sõbrale pargis halb hakkab?'], [45, 60], ['Pildil on …', 'Markusel valutab …', 'Ma küsin kõigepealt …']), { task: 'S15' }),
+      tag(B.speaking('041_t_record', 'Salvesta: pilt pargist.', 'Vaata pilti ja salvesta kodus 45–60 sekundit: mis pargis juhtus ja mida sa ise teed?', ['Kes on pildil ja kus nad on?', 'Mis Markusel viga on?', 'Mida Anna teeb?', 'Mida sina teed, kui sõbral hakkab pargis halb?'], [45, 60], ['Pildil on …', 'Markusel valutab …', 'Ma küsin kõigepealt …']), { task: 'S15' }),
       B.rubric('041_t_rubric', 'Hindamine.', 'Õpetaja hindab: iga rida 0–2 punkti.', ['Loo järjes on vastus kõigile neljale punktile (60–80 sõna).', 'Pargipingil ütleb õpilane vähemalt neli asja, mis valutab või mis tal on.', 'Vormid on õiged: mul valutab, mul valutavad, mul on, ma olen.', 'Sõnumis on selgelt öeldud, kuidas õpilane end tunneb.']),
       B.selfcheck('041_t_self', ['Ma nimetan kuus kehaosa ja haigust.', 'Ma ütlen: mul valutab pea, mul valutavad jalad.', 'Ma küsin: Mis sul viga on?', 'Ma kirjutan loo järje.'], 'Pühapäev on läbi'),
     ],
@@ -294,7 +295,7 @@ const OLD = {
         'Mul **on vaja** sidrunit. Mul **on vaja** magada. Mul **ei ole vaja** suppi.',
         'Tunne: Ma **olen** väsinud. Mul **on** külm. Mul **on** kuum.',
       ], 'full'),
-      B.formtext('042_d_form', 'Kes on haige?', 'Malle räägib naabrile. Kirjuta sulgudes olev sõna õiges vormis.', 'Malle juttu', [
+      B.formtext('042_d_form', 'Kes on haige?', 'Malle räägib naabrile. Kirjuta sulgudes olev sõna õiges vormis.', 'Malle jutt', [
         'Meie korteris on sel nädalal kõik haiged. [Sofial] (Sofia) on palavik ja valutab kurk.',
         '',
         'Köha tal ei ole, aga tal on vaja palju [magada] (magama). Ta jäi täna koju ja ei läinud keelekooli.',
@@ -311,8 +312,8 @@ const OLD = {
       ]),
       B.wordorder('042_d_order', 'Pane lause kokku.', 'Sofia kirjutab märkmikku, mida õde küsib ja mis tal on. Kirjuta laused õiges järjekorras.', ['Kas teil on täna kõrge palavik?', 'Mul ei ole praegu köha.', 'Sofial on vaja palju puhata.', 'Gretel valutab pärast tööd pea.', 'Malle ostab apteegist Sofiale rohtu.', 'Tal ei ole täna üldse isu.', 'Viktoril valutab juba nädal aega põlv.', 'Meil on kodus palju sidrunit ja mett.']),
       B.vocab('042_d_vocab', 'Tunni sõnad.', ['terve — здоровый', 'külm — холодный', 'hammas — зуб', 'kõrv — ухо', 'silm — глаз', 'tervis — здоровье', 'vaja — нужно', 'nädal — неделя', 'rohi — лекарство', 'magama — спать']),
-      teach(tag(B.speaking('042_d_survey', 'Küsi kolmelt.', 'Küsi kolmelt inimeselt samad küsimused. Kes elab kõige tervemalt?', ['Mida sul on vaja, kui sa oled haige?', 'Mida sa sööd ja jood, kui sul on palavik?', 'Kes sind haigena aitab?', 'Kas sa lähed siis arsti juurde või ootad?', 'Mis sul eelmisel talvel valutas?'], [60, 120], ['Mul on vaja …', 'Tal ei ole …', 'Kõige tervemalt …']), { task: 'S09', fluency: true }),
-        'Üks-ühele: õpilane küsib samad küsimused õpetajalt kolm korda; õpetaja vastab iga kord teise inimesena (Malle, Grete, Markus). Iga ring on kiirem. Lõpus ütleb õpilane, kes elab kõige tervemalt ja miks.'),
+      teach(tag(B.speaking('042_d_survey', 'Küsi kolmelt.', 'Küsi kolmelt inimeselt samad küsimused. Kes elab kõige tervislikumalt?', ['Mida sul on vaja, kui sa oled haige?', 'Mida sa sööd ja jood, kui sul on palavik?', 'Kes sind haigena aitab?', 'Kas sa lähed siis arsti juurde või ootad?', 'Mis sul eelmisel talvel valutas?'], [60, 120], ['Mul on vaja …', 'Tal ei ole …', 'Kõige tervislikumalt …']), { task: 'S09', fluency: true }),
+        'Üks-ühele: õpilane küsib samad küsimused õpetajalt kolm korda; õpetaja vastab iga kord teise inimesena (Malle, Grete, Markus). Iga ring on kiirem. Lõpus ütleb õpilane, kes elab kõige tervislikumalt ja miks.'),
     ],
     practice: [
       B.errorfix('042_p_fix', 'Paranda viga.', 'Sofia kirjutas Katile kiirustades. Leia igast lausest viga ja kirjuta lause õigesti.', [
@@ -362,7 +363,7 @@ const OLD = {
         ['Mul on täna arsti vaja.', 'Mul ei ole …', 'Mul ei ole täna arsti vaja.'],
       ]),
       tag(B.insertion('042_p_doctor', 'Pealkiri igale lõigule.', 'Perearstikeskuse lehel on viis lõiku. Kirjuta igale lõigule pealkiri, kaks jääb üle.', 'Kuidas perearstikeskust kasutada?', [
-        '[[Aeg]]', 'Palun broneerige aeg enne tulekut telefonis või internetis. Aeg arsti juurde on umbes viisteist minutit. Kui aeg ei sobi, helistage meile vähemalt üks päev varem.',
+        '[[Aeg]]', 'Palun broneerige aeg enne tulekut telefonis või internetis. Arsti vastuvõtt kestab umbes viisteist minutit. Kui aeg ei sobi, helistage meile vähemalt üks päev varem.',
         '',
         '[[Pereõde]]', 'Pereõde võtab vastu igal tööpäeval. Tema juurde võite tulla, kui teil on palavik, köha või nohu. Ta ütleb, kas teil on vaja ka arsti.',
         '',
@@ -400,7 +401,7 @@ const OLD = {
         'Üks-ühele: õpetaja on Grete ja tal on palju tööd. Õpilane palub abi ja ütleb, mida tal on vaja (mul on vaja …, mul ei ole vaja …). Lõpus ütleb õpilane, kes teeb mida.'),
       tag(B.examWriting('042_t_letter', 'Kiri Katile.', 'Kirjuta Sofia nimel Katile 50–70 sõna: kuidas sa end tunned ja mida pereõde soovitas.', 'kiri', {
         situation: 'Kati küsis sõnumis: „Mida sa jõuludeks teed?” Sa oled kodus ja sul on aega talle kirjutada.',
-        points: ['Mis sul valutab ja mis sul ei ole?', 'Mida pereõde ütles?', 'Mida sul on vaja ja kes aitab?', 'Mis saab neljapäeval?'],
+        points: ['Mis sul valutab ja mida sul ei ole?', 'Mida pereõde ütles?', 'Mida sul on vaja ja kes aitab?', 'Mis saab neljapäeval?'],
         words: [50, 70], opening: 'Tere, Kati!', closing: 'Kallistan! Sofia',
       }), { main: true }),
       tag(B.writing('042_t_edit', 'Paranda oma kiri.', 'Kontrolli kirjas mul / tal ja ei ole + osastav. Kirjuta parandatud kiri uuesti.', [5, 7], ['mul', 'tal', 'ei ole', 'vaja'], 2), { task: 'W10' }),
@@ -414,7 +415,7 @@ const OLD = {
     title: 'Anna selg',
     canDo: 'Ma räägin arstiga: ütlen, mis mul viga on, vastan küsimustele Millal see algas? ja Kui kaua? ning kordan arsti soovitused (võtke, puhake, ärge tõstke).',
     discover: [
-      B.review('043_d_review', [['Mis sul on vaja, kui sul on palavik ja köha?', 'a2-042'], ['Kui palju maksis viimane asi, mille sa ostsid?', 'a2-032'], 'Millal sa viimati arsti juures käisid?']),
+      B.review('043_d_review', [['Mida sul on vaja, kui sul on palavik ja köha?', 'a2-042'], ['Kui palju maksis viimane asi, mille sa ostsid?', 'a2-032'], 'Millal sa viimati arsti juures käisid?']),
       B.text('043_d_hook', 'Raske kast', 'Jõulude ajal on Kaubahallis väga palju tööd. Anna tõstab iga päev raskeid kaste neljandale korrusele. Teisipäeva hommikul valutab tal selg nii, et ta ei saa kummarduda. Töökaaslane Siiri soovitab: „Mine perearsti juurde!” Aga arst räägib viisakalt, teie-vormis: mida ta täpselt ütleb? Proovi kõigepealt ise.'),
       B.choice('043_d_try', 'Proovi kõigepealt.', 'Ära vaata veel reeglit. Mida arst ütleb? Vali sõna, mis sobib lausesse.', [
         ['… seda rohtu kaks korda päevas.', 'Võtke', 'Võtate', 'Võtma'],
@@ -508,7 +509,7 @@ const OLD = {
         points: ['Mida sa Annale soovid?', 'Kuhu ja millal te lähete jalutama?', 'Mida arst ütles kõndimise kohta?', 'Mida sa kaasa võtad?'],
         words: [40, 60], opening: 'Kallis Anna!', closing: 'Sofia',
       }), { task: 'W03' }),
-      teach(tag(B.phoneCards('043_p_boss', 'Kõne ülemusele.', 'A on Anna, B on Kaubahalli ülem Eha. Rääkige kaks korda: teine kord kiiremini.',
+      teach(tag(B.phoneCards('043_p_boss', 'Kõne ülemusele.', 'A on Anna, B on Kaubahalli juhataja Eha. Rääkige kaks korda: teine kord kiiremini.',
         'Anna helistab ülemusele. Arst kirjutas haiguslehe reedeni. Jõulude ajal on poes palju tööd ja Eha on mures.',
         ['Anna', ['Tere! Ma käisin arsti juures.', 'Mul valutab selg, ma ei tohi tõsta.', 'Haigusleht on reedeni.', 'Kas keegi saab mind asendada?']],
         ['Eha', ['Mis juhtus?', 'Kui kaua sa kodus oled?', 'Kes sinu töö ära teeb?', 'Kas sa saad järgmisel nädalal tulla?']], [60, 120]), { task: 'S04', fluency: true }),
@@ -543,8 +544,8 @@ const OLD = {
     title: 'Viktori ravimid',
     canDo: 'Ma loen ravimi infot ja vastuvõtuaega (kaks tabletti, kolm korda päevas, pärast sööki) ja helistan perearstikeskusesse, et uus aeg kokku leppida.',
     discover: [
-      B.review('044_d_review', [['Mida arst Annale soovitas?', 'a2-043'], ['Mida sa ütled kohvikus, kui sa ei söö liha?', 'a2-027'], 'Kas sa loed ravimi infolehte alati läbi?']),
-      B.text('044_d_hook', 'Viktoril on probleem', 'Kolmapäeval on Sofia juba palju parem. Palavikku ei ole, ainult kurk valutab natuke. Siis tuleb sõnum onu Viktorilt. Tema põlv valutab, ta sai rohtu ja arsti aja, aga nüüd on tal kaks probleemi. Loe sõnumit ja proovi ise aidata.'),
+      B.review('044_d_review', [['Mida arst Annale soovitas?', 'a2-043'], ['Mida sa ütled kohvikus, kui sa ei söö liha?', 'a2-027'], 'Kas sa loed ravimi infolehe alati läbi?']),
+      B.text('044_d_hook', 'Viktoril on probleem', 'Kolmapäeval on Sofial juba palju parem. Palavikku ei ole, ainult kurk valutab natuke. Siis tuleb sõnum onu Viktorilt. Tema põlv valutab, ta sai rohtu ja arsti aja, aga nüüd on tal kaks probleemi. Loe sõnumit ja proovi ise aidata.'),
       tag(B.bankText('044_d_msg', 'Viktori sõnum.', 'Viktor kirjutab Sofiale. Pane lünka sõna kastist, kaks sõna jääb üle.', 'Tere, Sofia!', [
         'Tere, Sofia! Kuidas sinu kurk on? Minul on kaks probleemi. Eile käisin [[arsti]] juures, sest põlv valutab juba nädal aega.',
         '',
@@ -552,7 +553,7 @@ const OLD = {
         '',
         'Teine probleem. Arst tahab mind homme uuesti näha. [[Vastuvõtuaeg]] on kell pool üksteist, kabinetis kaksteist. Aga homme on Nõmmel viimane jõululaat ja ma müün seal kella kaheksast üheni. Kas sa saad helistada ja küsida uut [[aega]]? Mul on telefonis alati nii kiire ja ma ei saa kõigest aru.',
         '',
-        'Ja ütle mulle, mitu korda päevas ma seda [[kreemi]] panen? Karbi peal on väike [[kiri]], ma ei näe seda ilma prillideta. Võib-olla pean ma prillid ka [[leidma]]. Aitäh ette! Viktor',
+        'Ja ütle mulle, mitu korda päevas ma seda [[kreemi]] panen? Karbi peal on väike [[kiri]], ma ei näe seda ilma prillideta. Võib-olla pean ma prillid ka [[leidma]]. Aitäh juba ette! Viktor',
       ], ['Kõrv', 'hinda']), { task: 'R04' }),
       teach(tag(B.speaking('044_d_try', 'Proovi kohe: seleta Viktorile.', 'Proovi ilma abita: seleta Viktorile kolm korda, mis on valesti. Iga kord kiiremini.', ['Mis Viktoril viga on?', 'Mida ta täna valesti tegi?', 'Kui tihti ja millal ta tablette võtab?', 'Mis on tema probleem homme?', 'Mida sa talle soovitad?'], [60, 120], ['Võta kaks tabletti …', 'Sul on aeg …', 'Ma helistan ja …']), { fluency: true }),
         'Üks-ühele: õpilane seletab õpetajale (Viktor) kolm korda, ilma märkmeteta ja ilma parandamata. Õpetaja märgib üles, mida õpilane ei osanud öelda (kaks tabletti, pärast sööki, kolm korda päevas). Reeglit õpib õpilane alles pärast seda.'),
@@ -604,7 +605,7 @@ const OLD = {
         ['A. Valutablett „Roheline”', 'Peavalu ja palaviku vastu. Täiskasvanud: üks tablett kuni kolm korda päevas, pärast sööki. Tablettide vahel peab olema kuus tundi. Lapsed alla kaheteistkümne aasta ei tohi seda võtta.'],
         ['B. Kreem „Põlv”', 'Ainult välispidiseks kasutamiseks. Pange natuke kreemi valutavale kohale kaks korda päevas: hommikul ja õhtul. Pärast peske käsi. Ärge pange kreemi silma ega suhu.'],
         ['C. Siirup lastele', 'Köha vastu. Lastele alates kuuendast eluaastast: üks lusikas kolm korda päevas. Enne kasutamist loksutage pudelit. Hoidke külmkapis. Pärast avamist võib kasutada kaks nädalat.'],
-        ['D. Silt apteegi uksel', 'Avatud iga päev kella üheksast kümneni. Retsepte saab osta ainult ID-kaardiga. Kui teil on palavik, palun kandke maski ja hoidke teistest kaugemale. Palun oodake oma järjekorda.'],
+        ['D. Silt apteegi uksel', 'Avatud iga päev kella üheksast kümneni. Retseptiravimeid saab osta ainult ID-kaardiga. Kui teil on palavik, palun kandke maski ja hoidke teistest eemale. Palun oodake oma järjekorda.'],
         ['E. Silt kabineti uksel', 'Dr Mari Rebane, kabinet 12. Vastuvõtt esmaspäevast neljapäevani kella kaheksast kolmeni, reedel kella kaheksast üheni. Palun oodake, kuni arst teid kutsub. Telefon on hääletu.'],
         ['F. Silt ootesaalis', 'Vereproov ainult hommikul kella kaheksast kümneni, kabinetis 3. Enne vereproovi ärge sööge. Vett võite juua. Tulemus on perearstil kolme päeva pärast.'],
       ], [
@@ -630,7 +631,7 @@ const OLD = {
         ['Reedel on doktor Rebane kohal ainult kella üheni.', true],
         ['Vereproovi saab anda ka õhtul.', false],
         ['Siirup on ainult täiskasvanutele.', false],
-        ['Apteegis saab retsepti osta ID-kaardiga.', true],
+        ['Apteegis saab retseptiravimeid osta ID-kaardiga.', true],
       ], 'full'),
       tag(B.insertion('044_p_order', 'Pane lugu järjekorda.', 'Viktor räägib, mis juhtus, aga laused on segamini. Kirjuta iga lause ette selle järjekorra number.', 'Viktori põlv', [
         '[[3]] Eile sai Viktor lõpuks aja ja käis doktor Rebase juures.',
@@ -653,7 +654,7 @@ const OLD = {
     transfer: [
       B.text('044_t_sit', 'Teine katse', 'Kolmapäeva pärastlõunal on Sofia palju tugevam. Ta läheb koos Viktoriga perearstikeskusesse. Pereõde Epp Saar näitab Viktorile vastuvõtukaarti ja ravimikarpi. Viktor võrdleb kaarti oma telefoni kalendriga. Vaata pilti. Nüüd oskab Sofia kõike öelda.'),
       tag(B.reading('044_t_plan', 'Epu ravimikava.', 'Epp kirjutas Viktorile kava. Kas Viktor teeb nii õigesti? Vasta ja põhjenda lühidalt.', 'Ravimikava: Viktor',
-        'Tabletid: kaks tabletti kolm korda päevas, alati pärast sööki. Võtke neid hommikul, lõunal ja õhtul. Tablettide vahel peab olema vähemalt kuus tundi. Kui te unustate tableti, ärge võtke järgmisel korral kahte korda rohkem.\n\nKreem: pange kreemi põlvele kaks korda päevas, hommikul ja õhtul. Pärast peske käsi.\n\nPuhkus: ärge seiske turul terve päeva. Istuge iga tunni järel kümme minutit. Kõndige iga päev veerand tundi, see on põlvele hea.\n\nKõik kokku viis päeva. Kui põlv ei ole viie päeva pärast parem, tulge tagasi. Uus aeg on neljapäeval, 31. detsembril, kell üksteist, kabinetis kaksteist. Kui see aeg ei sobi, helistage numbril 622 1500. Kui kõht valutab, võtke tablett koos söögiga ja rääkige sellest apteekrile.',
+        'Tabletid: kaks tabletti kolm korda päevas, alati pärast sööki. Võtke neid hommikul, lõunal ja õhtul. Tablettide vahel peab olema vähemalt kuus tundi. Kui te unustate tableti, ärge võtke järgmisel korral kaks korda rohkem.\n\nKreem: pange kreemi põlvele kaks korda päevas, hommikul ja õhtul. Pärast peske käsi.\n\nPuhkus: ärge seiske turul terve päeva. Istuge iga tunni järel kümme minutit. Kõndige iga päev veerand tundi, see on põlvele hea.\n\nKõik kokku viis päeva. Kui põlv ei ole viie päeva pärast parem, tulge tagasi. Uus aeg on neljapäeval, 31. detsembril, kell üksteist, kabinetis kaksteist. Kui see aeg ei sobi, helistage numbril 622 1500. Kui kõht valutab, võtke tablett koos söögiga ja rääkige sellest apteekrile.',
         [['Viktor sõi kell üksteist. Kas ta võib kell kaks jälle tablette võtta?', 'ei|ei, peab olema kuus tundi'], ['Hommikul unustas ta tabletid. Mitu tabletti ta võtab lõunal?', 'kaks|kaks tabletti'], ['Kas Viktor võib terve päeva turul seista?', 'ei|ei, ta peab iga tunni järel istuma'], ['Mitu korda päevas paneb ta kreemi?', 'kaks|kaks korda'], ['Mis päevani ta tablette võtab, kui ta alustab kolmapäeval?', 'pühapäevani'], ['Kui kõht valutab, kas ta jätab tabletid ära?', 'ei|ei, võtab koos söögiga'], ['Kuhu Viktor peab uuel ajal minema?', 'kabinetti kaksteist|kabinetti 12']]), { task: 'R08', level: 3 }),
       teach(tag(B.phoneCards('044_t_call', 'Helista perearstikeskusesse.', 'A on Sofia, B on registraator Merike. Sofia muudab Viktori aega ja küsib täpsustusi.',
         'Viktoril on neljapäeval kell pool üksteist aeg doktor Rebase juures, kabinet 12. Aga neljapäeval müüb ta jõululaadal kella üheni. Uus aeg peab olema pärast jõule, enne aastavahetust.',
@@ -683,7 +684,7 @@ const OLD = {
       B.notice('045_d_notice', 'Mooduli kokkuvõte', ['Keha: **pea, kurk, kõht, selg, käsi, jalg, põlv, kõrv, hammas**', 'Mul **valutab** pea. Mul **valutavad** jalad. Mul **on** palavik. Ma **olen** haige.', 'Eitus: Mul **ei ole palavikku**. Kellel? **Sofial, lapsel, Viktoril**', 'Arst: **Millal see algas? Kui kaua?** Teie-vorm: **Võtke! Puhake! Ärge tõstke!**', 'Ravim: **kaks tabletti, kolm korda päevas, pärast sööki**']),
       B.vocab('045_d_vocab', 'Mooduli sõnad.', ['käsi — рука', 'õde — медсестра', 'perearst — семейный врач', 'vesi — вода', 'soe — тёплый', 'tee — чай', 'voodi — кровать', 'kodu — дом', 'väljas — на улице', 'helistama — звонить']),
       B.reading('045_d_read', 'Markuse nädal.', 'Loe, kuidas Markus terveks sai. Vasta küsimustele kahe-kolme sõnaga.', 'Gripp tuli külla',
-        'Pärast jalutuskäiku pargis oli Markus terve nädala kodus. Esimesel õhtul oli tal palavik 38,2. Teisipäeval tõusis palavik 39 kraadini ja valutasid pea ja lihased. Anna sundis teda perearstile helistama. Ta sai aja kolmapäevaks kell üksteist.\n\nArst küsis, millal palavik algas ja kas tal on köha. Markusel oli natuke köha, aga nohu ei olnud. Arst ütles, et Markusel on gripp. Ta soovitas puhata viis päeva ja juua palju vett. Palavikurohtu võis Markus võtta kuni kolm korda päevas, pärast sööki. Arst kirjutas ka haiguslehe.\n\nNeljapäeval pidi Markus minema hambaarsti juurde. Ta helistas kliinikusse ja tühistas visiidi. Reedel oli palavik läinud, aga ta oli väga väsinud. Pühapäeval jalutas ta juba Annaga pool tundi. Esmaspäeval läks ta jälle tööle ja jõi kohvi Pannis.',
+        'Pärast jalutuskäiku pargis oli Markus terve nädala kodus. Esimesel õhtul oli tal palavik 38,2. Teisipäeval tõusis palavik 39 kraadini ja valutasid pea ja lihased. Anna sundis teda perearstile helistama. Ta sai aja kolmapäevaks kell üksteist.\n\nArst küsis, millal palavik algas ja kas tal on köha. Markusel oli natuke köha, aga nohu ei olnud. Arst ütles, et Markusel on gripp. Ta soovitas puhata viis päeva ja juua palju vett. Palavikurohtu võis Markus võtta kuni kolm korda päevas, pärast sööki. Arst kirjutas ka haiguslehe.\n\nNeljapäeval pidi Markus minema hambaarsti juurde. Ta helistas kliinikusse ja tühistas visiidi. Reedel oli palavik kadunud, aga ta oli väga väsinud. Pühapäeval jalutas ta juba Annaga pool tundi. Esmaspäeval läks ta jälle tööle ja jõi kohvi Pannis.',
         [['Kui kõrge oli palavik teisipäeval?', '39 kraadi|39'], ['Mis päevaks sai Markus aja?', 'kolmapäevaks'], ['Mis haigus Markusel oli?', 'gripp'], ['Mitu korda päevas võis ta rohtu võtta?', 'kuni kolm korda|kolm korda'], ['Mida ta tegi hambaarsti ajaga?', 'tühistas|tühistas visiidi'], ['Millal Markus tööle läks?', 'esmaspäeval']]),
       B.truefalse('045_d_tf', 'Kas nii oli?', 'Loe Markuse lugu uuesti. Kas lause on õige?', [['Markusel oli tugev nohu.', false], ['Arst kirjutas Markusele haiguslehe.', true], ['Markus käis neljapäeval hambaarsti juures.', false], ['Rohtu võttis Markus pärast sööki.', true], ['Reedel oli Markusel ikka palavik.', false], ['Pühapäeval käis ta väljas jalutamas.', true]]),
       B.crossword('045_d_cross', 'Mooduli sõnad.', 'Kordamine: kirjuta vihje järgi tervise sõna.', [['Paber, millega saad apteegist rohtu', 'retsept'], ['Temperatuur on 39 kraadi', 'palavik'], ['Inimene, kes müüb apteegis ravimeid', 'apteeker'], ['Arst, kes vaatab hambaid', 'hambaarst'], ['Väike ravim, mida neelatakse', 'tablett'], ['Koht perearstikeskuses, kus arst võtab vastu', 'kabinet']]),
@@ -693,7 +694,7 @@ const OLD = {
       B.errorfix('045_d_fix', 'Kordame: vead.', 'Kordamine: igas lauses on üks viga. Kirjuta lause õigesti.', [['Mina valutab täna kurk.', 'Mul valutab täna kurk.'], ['Mul ei ole täna palavik.', 'Mul ei ole täna palavikku.'], ['Võtage kaks tablett päevas.', 'Võtke kaks tabletti päevas.'], ['Lapsel valutab ka jalad.', 'Lapsel valutavad ka jalad.'], ['Puhkage kodus kaks päeva.', 'Puhake kodus kaks päeva.'], ['Sa oled külm täna õhtul?', 'Kas sul on täna õhtul külm?']]),
       B.gaps('045_d_gaps', 'Kordame vorme.', 'Kordamine: pane sulgudes sõna lausesse õiges vormis.', ['[Viktoril] valutab juba nädal aega põlv. (Viktor)', 'Mul ei ole täna [köha]. (köha)', '[Jooge] iga päev palju vett. (jooma, teie)', 'Palun võtke kolm [tabletti] päevas. (tablett)', 'Doktor Rebane on [kabinetis] 12. (kabinet)', 'Mul [valutavad] pärast tööd silmad. (valutama)']),
       B.translation('045_d_tr', 'Vene keelest eesti keelde.', 'Kordamine: ütle iga lause eesti keeles ja kirjuta see üles.', ['У меня болит горло.', 'У меня нет температуры.', 'Когда началась боль?', 'Принимайте две таблетки в день.', 'Мне нужно отменить приём.', 'У ребёнка болят уши.']),
-      B.wordorder('045_d_order', 'Pane lause kokku.', 'Kordamine: pane Markuse loo sõnad lauseks õiges järjekorras.', ['Markus helistas teisipäeval perearstile.', 'Arst soovitas puhata viis päeva.', 'Ta tühistas hambaarsti visiidi.', 'Reedel oli palavik läinud.', 'Pühapäeval jalutas ta Annaga.', 'Esmaspäeval läks ta tööle.']),
+      B.wordorder('045_d_order', 'Pane lause kokku.', 'Kordamine: pane Markuse loo sõnad lauseks õiges järjekorras.', ['Markus helistas teisipäeval perearstile.', 'Arst soovitas puhata viis päeva.', 'Ta tühistas hambaarsti visiidi.', 'Reedel oli palavik kadunud.', 'Pühapäeval jalutas ta Annaga.', 'Esmaspäeval läks ta tööle.']),
       B.speaking('045_d_say', 'Soojendus: minu tervis.', 'Soojendus: vasta õpetaja küsimustele täislausega.', ['Millal sa viimati haige olid?', 'Mis sul siis valutas?', 'Mida arst või apteeker soovitas?', 'Mida sa teed, et terve olla?'], [60, 120]),
       B.writing('045_d_write', 'Soojendus: kirjutamine.', 'Kirjuta 6–7 lauset: kuidas sa end täna tunned ja miks.', [6, 7], ['mul on', 'valutab', 'ei ole', 'olen'], 2),
     ],
@@ -705,9 +706,9 @@ const OLD = {
         ['Teie sõber aevastab teie kõrval.', 'Terviseks!', 'Aitäh!', 'Palun väga!'], ['Pereõde küsib: „Kas teil on allergia?”', 'Ei ole, aitäh.', 'Jah, palun, üks tass.', 'Ei, ma ei söö.'],
       ], 'full', 'g_use'), { harno: 'R1' }),
       tag(B.adsmatch('045_p_r2', 'Lugemine 2. Kolm teadet.', 'Lugege kolme teksti. Millise teksti kohta lause käib? Kirjutage A, B või C.', [
-        ['Terviseõhtu raamatukogus', 'Neljapäeval kell kuus räägib perearst Mari Rebane Mustamäe raamatukogus, kuidas talvel terve olla. Pärast loengut saab küsida. Sissepääs on tasuta. Palun registreeruge raamatukogu telefonil. Kohti on saalis ainult kolmkümmend, nii et helistage varakult. Tule koos sõbraga!'],
+        ['Terviseõhtu raamatukogus', 'Neljapäeval kell kuus räägib perearst Mari Rebane Mustamäe raamatukogus, kuidas talvel terve olla. Pärast loengut saab küsida. Sissepääs on tasuta. Palun registreeruge raamatukogu telefonil. Kohti on saalis ainult kolmkümmend, nii et helistage varakult. Tulge koos sõbraga!'],
         ['Hambakliinik Naeratus', 'Uus hambakliinik avas uksed Sõpruse puiesteel. Hambaarst võtab vastu ka õhtuti kella kaheksani. Esimene kontroll on sel kuul poole hinnaga. Aega saab broneerida telefonis ja internetis. Kliinikus räägitakse eesti, vene ja inglise keeles. Maja ees saab tasuta parkida.'],
-        ['Ujula Kalev: talvekursus', 'Selja ja põlvede jaoks on talvel väga hea ujuda. Kaks korda nädalas õhtuti ujuvad koos täiskasvanud, kel on valus selg. Kursus kestab kuus nädalat ja maksab nelikümmend eurot. Võtke kaasa rätik ja ujumismüts. Treener aitab ka neid, kes ei oska hästi ujuda.'],
+        ['Ujula Kalev: talvekursus', 'Selja ja põlvede jaoks on talvel väga hea ujuda. Kaks korda nädalas õhtuti ujuvad koos täiskasvanud, kellel valutab selg. Kursus kestab kuus nädalat ja maksab nelikümmend eurot. Võtke kaasa rätik ja ujumismüts. Treener aitab ka neid, kes ei oska hästi ujuda.'],
       ], [
         ['Siin saab tasuta kuulata, mida arst räägib.', 'A'],
         ['Siin saab hambaid kontrollida odavamalt.', 'B'],
@@ -744,7 +745,7 @@ const OLD = {
       tag(B.cloze('045_p_r5', 'Lugemine 5. Kiri.', 'Lugege sõbra kirja. Valige igasse lünka sobiv sõna (A, B või C).', 'Tere, Kati!', [
         'Tere, Kati! Aitäh {*sinu|sina|sind} kirja eest. Mul on nüüd palju parem. Palavikku mul enam {*ei ole|ole|on} ja kurk ei valuta.',
         '',
-        'Neljapäeval sõitsin koju Tartusse. Ema tegi {*suurt|suur|suures} jõulusööki ja kõik olid koos. Onu Viktor tuli ka, aga tal {*valutab|valutavad|valutama} ikka põlv. Arst ütles, et ta peab {*puhkama|puhkab|puhka}, aga Viktor ei taha.',
+        'Neljapäeval sõitsin koju Tartusse. Ema tegi suure jõulusöögi ja {*kõik|kõiki|kõigil} olid koos. Onu Viktor tuli ka, aga tal {*valutab|valutavad|valutama} ikka põlv. Arst ütles, et ta peab {*puhkama|puhkab|puhka}, aga Viktor ei taha.',
         '',
         'Kaks päeva pärast jõule hakkas Mia köhima. Õnneks {*ei olnud|ei ole|olnud} tal palavikku. Me andsime talle siirupit kolm {*korda|kord|korrale} päevas ja ta sai ruttu terveks.',
         '',
@@ -814,7 +815,6 @@ const OLD = {
         ['Anna', 'jalutab iga päev pool tundi.'], ['Sofia', 'on aastavahetuseni Tartus.'], ['Grete', 'töötab pikki vahetusi.'],
         ['Malle', 'käib jälle tööl raamatukogus.'], ['Viktor', 'istub iga tunni järel.'], ['Markus', 'läheb homme hambaarsti juurde.'],
       ]), { harno: 'L4' }),
-      PART('045_t_spart', 'S', { minutes: 15, points: 20, tasks: 3, note: 'Rääkimise eest saab 20 punkti (neli kriteeriumi, igaüks 0–5). Õpetaja on partner. Kontrolli eesmärk on vähemalt 16 punkti (80 %).' }),
       teach(tag(B.speaking('045_t_s0', 'Rääkimine 0. Sissejuhatus.', 'Tutvustage ennast ja vastake kahele-kolmele küsimusele.', ['Mis teie nimi on ja kust te pärit olete?', 'Kus te elate ja mida te teete?', 'Kuidas te täna end tunnete?', 'Kes on teie perearst?'], [45, 60]), { task: 'S01', harno: 'S0' }),
         'Õpetaja: sissejuhatus nagu Harno A2 eksamil, umbes üks minut.'),
       teach(tag(B.speaking('045_t_s1', 'Rääkimine 1. Pilt ja küsimused.', 'Kirjeldage pilti umbes üks minut. Siis vastake õpetaja küsimustele tervise kohta.', ['Kes on pildil ja kus nad on?', 'Mis laual on?', 'Mida pereõde küsib?', 'Kui tihti te arsti juures käite?', 'Mida te teete, kui teil on palavik?', 'Mis on teie arvates tervisele hea?'], [60, 120]), { task: 'S06', harno: 'S1' }),
@@ -830,16 +830,16 @@ const OLD = {
 // ---------------------------------------------------------------- the v6 lessons
 const P041 = {
   goal: 'õppija loeb lühikestest sõnumitest, mis kellel valutab, ütleb oma enesetunde (mul valutab pea, jalad valutavad, mul on palavik, ma olen haige) ja kirjutab nelja pildi järgi loo, millele kaaslane vastab.',
-  core: 'Mäletad? (3) → KÜLM ÜLESANNE „Proovi kohe: sa oled haige” ilma abita, õpetaja paneb kirja 3 märget (3) → sõnad (4) → kolm sõnumit (8) → Märka (4) → lüngad (5) → hääldusnurk: kõht / kiht (5) → eksaminurk L1: viis teadet (6) → paaris: mis sul viga on? (4) → pildilugu suuliselt (4) → pildilugu kirjalikult, kaaslane küsib (8) → väljumine: üks lause uuesti (2) → kodutöö ja enesekontroll (3).',
+  core: 'Mäletad? (3) → KÜLM ÜLESANNE „Proovi kohe: sa oled haige” ilma abita, õpetaja paneb kirja 3 märget (3) → sõnad (4) → kolm sõnumit (8) → Märka (4) → lüngad (5) → hääldusnurk: kõht / kiht (5) → eksaminurk L4: kolleegide vestlus (7) → paaris: mis sul viga on? (4) → pildilugu suuliselt (4) → pildilugu kirjalikult, kaaslane küsib (8) → väljumine: üks lause uuesti (2) → kodutöö ja enesekontroll (3).',
   short: 'Proovi kohe → kolm sõnumit → Märka → lüngad → pildilugu suuliselt ja kirjalikult → väljumine; eksaminurk ja hääldusnurk koju (Harjuta).',
   alt: 'pildiloo asemel oma lugu: õppija jutustab, millal ta viimati haige oli (kus, mis valutas, mida ta tegi), ja kirjutab sellest 25–45 sõna; kaaslane küsib ühe küsimuse.',
   extra: 'kuidas õppija kodumaal haigena tööle või kooli teatatakse — kolm lauset: seal helistatakse …, seal on vaja …, mulle meeldib rohkem ….',
   errors: ['„mina valutab pea” (vene „у меня болит”) → mul valutab pea', '„mul valutab jalad” → mul valutavad jalad (mitu)', '„mul on haige” → ma olen haige · mul on palavik', '„mul on kõht valu” → mul valutab kõht'],
 };
 const P042 = {
-  goal: 'õppija saab aru kõnest pereõega (eksaminurk L2), ütleb, mis tal on ja mida ei ole (mul ei ole palavikku, temperatuuri, aega) ning mida on vaja teha (puhata, juua, magada), ja täidab paaris infolünga kuue patsiendi kohta.',
-  core: 'Mäletad? (3) → sõnad (4) → kõne pereõega 2× = eksaminurk L2 (8) → Märka (4) → proovi: kolm lauset (4) → lüngad (5) → hääldusnurk: küsimus või vastus (5) → mis on vaja? (4) → minu kaart (3) → infolünk paaris: kuus patsienti ja pilt (10) → väljumine: 30 s (2) → kodutöö ja enesekontroll (3).',
-  short: 'kõne pereõega → Märka → lüngad → infolünk paaris → väljumine; minu kaart, ühendamine ja hääldusnurk koju (Harjuta).',
+  goal: 'õppija loeb pereõe vastuseid ja sõbra kirja (eksaminurk R5), ütleb, mis tal on ja mida ei ole (mul ei ole palavikku, temperatuuri, aega) ning mida on vaja teha (puhata, juua, magada), ja täidab paaris infolünga kuue patsiendi kohta.',
+  core: 'Mäletad? (3) → sõnad (4) → pereõe leht: ennusta ja loe (7) → Märka (4) → proovi: kolm lauset (3) → lüngad (5) → hääldusnurk: küsimus või vastus (5) → mis on vaja? (4) → eksaminurk R5: sõbra kiri (7) → infolünk paaris: kuus patsienti ja pilt (10) → väljumine: 30 s (2) → kodutöö ja enesekontroll (3).',
+  short: 'pereõe leht → Märka → lüngad → infolünk paaris → väljumine; ühendamine, sõbra kiri ja hääldusnurk koju (Harjuta).',
   alt: 'kuue patsiendi asemel rühma päris info: iga õppija kirjutab kaardile ühe välja mõeldud haiguse (mis valutab, kas on palavik, mis kell on aeg), kaardid segatakse ja õppijad küsivad, kuni leiavad kõigi kaartide omanikud.',
   extra: 'õppija helistab „pereõele” (õpetaja) teise haigusega ja palub teist aega (Kas on vaba aeg pärast kella kolme?) — moodul 8 kordub.',
   errors: ['„mul ei ole palavik” → mul ei ole palavikku (osastav)', '„mul on vaja puhkama” → mul on vaja puhata (da-vorm)', '„mul ei ole temperatuur” → mul ei ole temperatuuri', 'eitavas lauses ei ole „on”: „mul ei on” → mul ei ole'],
@@ -854,7 +854,7 @@ const P043 = {
 };
 const P044 = {
   goal: 'õppija loeb ravimi infolehte ja apteegi silte (eksaminurk R3), ütleb annuse (kaks tabletti kolm korda päevas, pärast sööki) ja seletab ilma valmis lauseteta naabrile pildi järgi, kuidas ravimit võtta; siis kirjutab talle märke.',
-  core: 'Mäletad? (3) → sõnad (4) → infoleht (8) → Märka (4) → proovi: minu ravim (3) → lüngad (5) → hääldusnurk: tabletti / tableti (5) → eksaminurk R3: apteegi sildid (5) → apteegis paaris (4) → naabrile pildi järgi (8) → märge naabrile ilma alguseta (5) → väljumine: 30 s (2) → kodutöö ja enesekontroll (3).',
+  core: 'Mäletad? (3) → sõnad (4) → infoleht (8) → 1. katse: mida sa võtad? (3) → Märka (4) → lüngad (5) → hääldusnurk: tabletti / tableti (5) → eksaminurk R3: apteegi sildid (5) → apteegis paaris (4) → naabrile pildi järgi (8) → märge naabrile ilma alguseta (5) → väljumine: 30 s (2) → kodutöö ja enesekontroll (3).',
   short: 'infoleht → Märka → lüngad → naabrile pildi järgi → väljumine; märge, eksaminurk ja hääldusnurk koju (Harjuta).',
   alt: 'Valutu asemel päris pakk: õppija toob kodust vitamiini- või ravimipaki (või näitab telefonis), loeb annuse ja seletab selle naabrile (õpetaja); õpetaja küsib kaks küsimust.',
   extra: 'õppija võrdleb, mida tema kodumaal apteegist ilma retseptita saab ja mida Eestis — kolm lauset.',
@@ -866,7 +866,7 @@ const P045 = {
   short: 'kui aega on 35 minutit: lugemine, kuulamine ja kirjutamine tunnis, rääkimine järgmise tunni alguses (5 min).',
   alt: 'rühmas: rääkimise 1. osa paaris (üks helistab, teine on lasteaia õpetaja; siis vahetus), õpetaja hindab kahte õppijat korraga sama juhendi järgi.',
   extra: 'õppija võrdleb oma tunni 41 külma ülesande märkmeid ja kontrolli rääkimist ning kirjutab kaks lauset: mida ta nüüd oskab ja mida Harjutas kordab.',
-  errors: ['kuulamisel kirjutatakse terve lause — piisab 1–2 sõnast', 'kirjutamisel puudub üks neljast punktist', 'rääkimisel „mina valutab” → mul valutab, „mul ei ole palavik” → palavikku'],
+  errors: ['kuulamisel valitakse „õige”, kuigi lauses on üks vale detail (hommikul ↔ pool neli)', 'kirjutamisel puudub üks neljast punktist', 'rääkimisel „mina valutab” → mul valutab, „mul ei ole palavik” → palavikku'],
 };
 
 export const LESSONS = withShapes({
@@ -889,7 +889,7 @@ export const LESSONS = withShapes({
         'Lena: Tere, õpetaja! Siin on Lena. Mul on palavik, kolmkümmend kaheksa kraadi, ja kurk valutab. Täna ma tundi ei tule. Olen kodus, seal on soe, ja joon teed meega. Homme helistan perearstile.',
         'Tõnu: Tere! Siin on Tõnu. Mul valutab selg, sest eile tõstsin tööl raskeid kaste. Palavikku ei ole. Tundi ma tulen, aga ma ei saa kaua istuda. Kas ma võin vahepeal seista?',
         'Aino: Tere, õpetaja! Mina olen Aino. Minu poeg on haige: tal on köha ja nohu ning silmad valutavad. Ma pean temaga kodus olema. Kas ma saan ülesanded e-postiga? Joon tassi kohvi ja teen kodus tööd.',
-      ], ['Lenal valutab [kurk].', 'Lena palavik on [kolmkümmend kaheksa|38] kraadi.', 'Homme helistab Lena [perearstile].', 'Tõnul valutab [selg].', 'Tõnu ei saa kaua [istuda].', 'Aino poeg on [haige].', 'Aino pojal valutavad [silmad].'], 'g_listen'), { task: 'L03' }),
+      ], ['Lenal valutab [kurk].', 'Lena palavik on [kolmkümmend kaheksa|38] kraadi.', 'Homme helistab Lena [perearstile].', 'Tõnul valutab [selg].', 'Tõnu ei saa kaua [istuda].', 'Aino poeg on [haige].', 'Aino pojal valutavad [silmad].'], 'g_listen'), { task: 'L04' }),
       'Kuulamisstrateegia (üks lause enne kuulamist): „Ennusta: miks inimesed keelekooli helistavad? Loe lüngad enne läbi.” Esimesel korral kirjutab õpilane ainult kindlad vastused, teisel korral ülejäänud. Siis loe stsenaariumist kõik laused „mul … valutab / mul on …” — Märka-kastis teeb õpilane nendest reegli (üks: kurk valutab; mitu: silmad valutavad). Vanad sõnad: tass, soe, perearst.')),
       B.notice('041_d_notice', 'Märka: mul valutab pea', [
         'Kellel? **mul**, **sul**, **tal**, Lenal, lapsel',
@@ -917,34 +917,45 @@ export const LESSONS = withShapes({
         ['Sõna 4', 'silm', 'sõlm'],
       ], 'half', 'g_listen'), { pronunciation: 'vokaalid' }), { task: 'G13' }),
       'Hääldusnurk, 5 min, neli minimaalpaari. Ütle igast reast võtmes oleva sõna (kõht, jalg, kael, silm); õpilane valib. Näita suu kuju: õ — huuled laiad, keel taga (kõht, mitte „kõht” nagu ы); ä — suu lahti (jälg); ü — huuled ümarad, keel ees. Siis varjutamine: loe „Mul valutab kõht ja jalad valutavad ka.”, õpilane räägib kohe kaasa, kaks korda. Vene keelt kõnelejal: õ ei ole „ы”, ä on lahtisem kui „э”.'),
-      teach(tag(twice(B.examListen('041_p_clips', 'Eksaminurk: viis lühikest teadet.', 'Kuula kaks korda. Vali õige vastus.', 'choice', [
-        'Teade üks. Apteek on täna lahti kella kaheksani õhtul.',
-        'Teade kaks. Perearst doktor Lepp on haige. Tema vastuvõtt on täna kinni.',
-        'Teade kolm. Kui teil on palavik, ärge tulge ooteruumi. Helistage pereõele.',
-        'Teade neli. Kooli spordipäev on reedel. Kes on haige, see jääb koju.',
-        'Teade viis. Tervisepäev raamatukogus: laupäeval kell üksteist räägib pereõde, kuidas talvel terve olla.',
+      teach(tag(twice(B.examListen('041_p_talk', 'Eksaminurk: kolleegid räägivad.', 'Kuula kaks korda. Ühenda inimene ja tema probleem.', 'match', [
+        'Kai: Tere hommikust, Rein! Kuidas läheb?',
+        'Rein: Tere, Kai! Ei lähe hästi. Kogu pere on haige.',
+        'Kai: Oi! Mis teil viga on?',
+        'Rein: Pojal on palavik, kolmkümmend üheksa kraadi. Ta magab terve päeva.',
+        'Kai: Kas tal valutab ka kõrv?',
+        'Rein: Ei, kõrv ei valuta. Aga mu naisel Pillel valutab kurk. Ta joob teed meega ega räägi üldse.',
+        'Kai: Ja sina? Sa oled ju tööl.',
+        'Rein: Mul valutab selg. Eile tõstsin poja autosse. Ta on juba suur poiss!',
+        'Kai: Meil on parem. Tütrel on ainult nohu. Ta on kodus ja vaatab filme.',
+        'Rein: Ja sinu ema? Kuidas tal läheb?',
+        'Kai: Pea tal enam ei valuta, aga jalad valutavad. Ta ei saa kaua kõndida.',
+        'Rein: Ja kus Mart on? Ma ei näe teda täna.',
+        'Kai: Mart on hambaarsti juures. Tal valutas öösel hammas.',
+        'Rein: Täna on kõik haiged!',
+        'Kai: Mitte kõik. Mina olen terve! Lähme lõunal kohvikusse?',
       ], [
-        ['Mis kellani on apteek täna lahti?', 'kella kaheksani', 'kella kuueni', 'kella kümneni'],
-        ['Miks on vastuvõtt täna kinni?', 'arst on haige', 'arst on puhkusel', 'keskus kolib'],
-        ['Mida teha, kui sul on palavik?', 'helistada pereõele', 'tulla ooteruumi', 'minna apteeki'],
-        ['Kes jääb reedel koju?', 'kes on haige', 'kes on väsinud', 'kõik lapsed'],
-        ['Millal räägib pereõde raamatukogus?', 'laupäeval kell üksteist', 'reedel kell üksteist', 'laupäeval kell kümme'],
-      ], 'g_listen')), { harno: 'L1', task: 'L01', level: 3 }),
-      'Eksaminurk nagu Harno A2 kuulamise 1. osas: lühikesed teated (20–30 s), igas küsimuses kolm valikut; 6 min, ilma abita. Kuulamisstrateegia: „Loe enne küsimused: mis kell? miks? kes?” Siis kontroll: õpilane ütleb teatest sõna, mis aitas (kaheksani, haige, pereõele).'),
-      teach(tag(B.rolecards('041_p_pair', 'Paaris: mis sul viga on?', 'A on haige, B küsib ja annab nõu. Siis vahetage.',
+        ['Reinu poeg', 'palavik 39 kraadi'],
+        ['Reinu naine Pille', 'kurk valutab'],
+        ['Rein', 'selg valutab'],
+        ['Kai tütar', 'nohu'],
+        ['Kai ema', 'jalad valutavad'],
+        ['Mart', 'hammas valutab'],
+      ], 'g_listen')), { harno: 'L4', task: 'L09', level: 3 }),
+      'Eksaminurk nagu Harno A2 kuulamise 4. osas (vestlus isiklikust elust, ühendamine) — moodul 9 tutvustab seda vormi. 7 min, kaks korda, ilma abita. Kuulamisstrateegia: „Loe enne nimed. Kuula, mis kellel on. Ettevaatust: „ei valuta” on lõks.” Lõksud: pojal kõrv ei valuta (ainult palavik), emal pea enam ei valuta (jalad valutavad). Pärast kontrolli ütleb õpilane iga inimese kohta lause: Reinu pojal on palavik.'),
+      teach(tag(B.rolecards('041_p_pair', 'Paaris: mis sul viga on?', 'A on haige, B küsib. Vahetage. Teisel korral räägi kiiremini.',
         'Vali üks kaart ja ütle B-le, mis sul viga on: 1) pea valutab, palavik 38; 2) selg ja jalad valutavad; 3) kurk valutab, köha ja nohu.',
         'Küsi A-lt: Mis sul viga on? Mis valutab? Kas sul on palavik? Siis anna üks nõu: joo sooja teed, puhka või helista perearstile.',
-        [], []), { task: 'S10', level: 3, fluency: true }),
+        [], []), { task: 'S08', level: 3, fluency: true }),
       'Paaristöö tunnis, 4 min (üks-ühele: õpetaja on kõigepealt B, siis A). Paranda ainult kahte vormi: mul valutab (mitte „mina valutab”) ja jalad valutavad (mitu). Teisel korral räägitakse kiiremini.'),
     ],
     transfer: [
-      teach(tag(B.speaking('041_t_pics', 'Pildilugu: mis juhtus?', 'Vaata nelja pilti. Räägi paaris, mis juhtus.', [
+      teach(tag(B.planning('041_t_plan', 'Plaan: mis juhtus?', 'Vaata nelja pilti. Kirjuta igale pildile 2–3 märksõna. Räägi paaris.', [
         'Pilt 1: kus Marek on? Mis ilm on?',
         'Pilt 2: mis tal valutab?',
         'Pilt 3: kas tal on palavik?',
         'Pilt 4: mida ta teeb? Kes aitab?',
-      ], [45, 75]), { task: 'S07', level: 3 }),
-      'Enne kirjutamist (4 min, plaani asemel): pildil on neli kaadrit, sõnu peaaegu pole (−10 °C, 38,7, E 9.00). Õpilane ütleb igale pildile ühe-kaks lauset. Võti: 1 = Laupäeval on Marek pargis, väljas on külm, miinus kümme, tal ei ole mütsi. 2 = Õhtul valutavad tal pea ja kurk. 3 = Öösel on tal palavik, 38,7 kraadi. 4 = Hommikul toob naine talle teed ja ta helistab kell üheksa perearstile. Lugu võib olla olevikus või minevikus (laupäeval oli …).'),
+      ], 3), { task: 'W11', level: 3 }),
+      'Plaan enne kirjutamist (4 min): pildil on neli kaadrit, sõnu peaaegu pole (−10 °C, 38,7, E 9.00). Õpilane kirjutab igale pildile märksõnad ja ütleb paaris igale pildile ühe-kaks lauset. Võti: 1 = Laupäeval on Marek pargis, väljas on külm, miinus kümme, tal ei ole mütsi. 2 = Õhtul valutavad tal pea ja kurk. 3 = Öösel on tal palavik, 38,7 kraadi. 4 = Hommikul toob naine talle teed ja ta helistab kell üheksa perearstile. Lugu võib olla olevikus või minevikus (laupäeval oli …).'),
       teach(tag(v6(B.examWriting('041_t_story', 'Pildilugu: halb nädalavahetus.', 'Kirjuta piltide järgi lugu, 25–45 sõna.', 'jutt', {
         situation: 'Kirjuta Mareki lugu. Kaaslane loeb sinu loo ja küsib ühe küsimuse.',
         points: ['kus Marek oli ja mis ilm oli', 'mis tal valutas', 'mis oli öösel', 'mida ta hommikul tegi'],
@@ -972,11 +983,11 @@ export const LESSONS = withShapes({
     discover: [
       teach(B.review('042_d_review', [['Mis sul valutab, kui sa oled kaua arvutis?', 'a2-041'], ['Mis jope või kampsun on talvel kõige parem?', 'a2-033'], 'Kas sa helistad perearstile või lähed kohe kohale?']), planNote(P042)),
       tag(v6(B.vocab('042_d_vocab', 'Tunni sõnad.', ['kõrv — ухо', 'hammas — зуб', 'terve — здоровый', 'puhkama — отдыхать', 'magama — спать', 'pereõde — медсестра', 'temperatuur — температура', 'kraad — градус', 'nõuanne — совет', 'vastuvõtt — приём (у врача)']),
-        { review: ['aeg', 'vaba', 'isikukood'] }), { topic: ['pereõde', 'pereõe', 'pereõele', 'perearstikeskus', 'perearstikeskusesse', 'nõuanne', 'nõuannet', 'vastuvõtt', 'temperatuuri', 'palavik', 'palavikku', 'köha', 'nohu', 'valutab', 'valutavad', 'isikukood', 'isikukoodi', 'kabinet', 'kabinetti', 'ooteruum', 'ooteruumis', 'patsient', 'patsiendid', 'patsienti', 'hambaarst', 'hambaarsti', 'ravi', 'nõuandeliin', 'meediapäevik', 'meediapäevikusse'] }),
-      teach(tag(B.reading('042_d_page', 'Küsi pereõelt.', 'Loe küsimusi ja vastuseid. Vasta ühe-kolme sõnaga.', 'Perearstikeskus Männi: küsi pereõelt',
-        'Küsimus: Mul on köha ja nohu, aga palavikku ei ole. Kas ma pean arsti juurde tulema?\nPereõde Kersti: Ei pea. Teil on vaja puhata, juua palju sooja teed ja magada. Kui köha on kauem kui nädal, helistage meile.\n\nKüsimus: Minu lapsel on palavik 39 ja kõrv valutab. Mul ei ole täna aega kodus olla. Mida teha?\nPereõde Kersti: Lapsel on vaja täna arsti juurde tulla. Helistage meile: täna on doktor Lepal vaba aeg kell kolm.\n\nKüsimus: Mul valutab hammas. Kas perearst saab aidata?\nPereõde Kersti: Perearst hambaid ei ravi. Teil on vaja minna hambaarsti juurde. Kui hammas valutab öösel, helistage nõuandeliinile 1220.',
-        [['Kas köhaga peab arsti juurde tulema?', 'ei|ei pea'], ['Mida on köhaga vaja juua?', 'sooja teed|palju sooja teed|teed'], ['Millal helistada, kui köha ei kao?', 'kauem kui nädal|nädala pärast|üle nädala'], ['Kui kõrge on lapse palavik?', '39 kraadi|39'], ['Mis lapsel veel valutab?', 'kõrv'], ['Mis kell on doktor Lepal vaba aeg?', 'kell kolm|kolm|15'], ['Kuhu minna, kui hammas valutab?', 'hambaarsti juurde|hambaarsti']]), { task: 'R15' }),
-      'Lugemisstrateegia (üks lause enne lugemist): „Silmitse: mis probleemid siin on? Siis otsi pereõe nõuanne.” Üks-ühele: õpilane joonib alla kõik laused „ei ole …” ja „on vaja …” (palavikku ei ole, mul ei ole aega, teil on vaja puhata) — Märka-kastis teeb ta nendest reegli. Vanad sõnad: aeg, vaba (tund 36: vaba aeg kell kolm), isikukood (kõnes).'),
+        { review: ['aeg', 'vaba', 'tee'] }), { topic: ['pereõde', 'pereõe', 'pereõele', 'perearstikeskus', 'perearstikeskusesse', 'nõuanne', 'nõuannet', 'vastuvõtt', 'temperatuuri', 'palavik', 'palavikku', 'köha', 'nohu', 'valutab', 'valutavad', 'isikukood', 'isikukoodi', 'kabinet', 'kabinetti', 'ooteruum', 'ooteruumis', 'patsient', 'patsiendid', 'patsienti', 'hambaarst', 'hambaarsti', 'ravi', 'nõuandeliin', 'meediapäevik', 'meediapäevikusse'] }),
+      teach(tag(B.reading('042_d_page', 'Küsi pereõelt.', 'Ennusta pealkirja järgi: mis probleemid on? Siis loe ja vasta ühe-kolme sõnaga.', 'Perearstikeskus Männi: küsi pereõelt',
+        'Küsimus: Mul on köha ja nohu, aga palavikku ei ole. Kas ma pean arsti juurde tulema?\nPereõde Kersti: Ei pea. Teil on vaja puhata, juua palju sooja teed ja magada. Kui köha on kauem kui nädal, helistage meile.\n\nKüsimus: Minu lapsel on palavik 39 ja kõrv valutab. Mul ei ole täna aega kodus olla. Mida teha?\nPereõde Kersti: Lapsel on vaja täna arsti juurde tulla. Helistage meile: täna on doktor Lepal vaba aeg kell kolm.\n\nKüsimus: Mul valutab hammas. Kas perearst saab aidata?\nPereõde Kersti: Perearst hambaid ei ravi. Teil on vaja minna hambaarsti juurde. Kui hammas valutab öösel, helistage nõuandeliinile 1220.\n\nKüsimus: Mul valutab selg, sest ma töötan kogu päeva arvuti taga. Mida teha?\nPereõde Kersti: Teil on vaja iga tunni järel püsti tõusta ja natuke kõndida. Kui selg valutab kauem kui kaks nädalat, tulge vastuvõtule.',
+        [['Kas köhaga peab arsti juurde tulema?', 'ei|ei pea'], ['Mida on köhaga vaja juua?', 'sooja teed|palju sooja teed|teed'], ['Millal helistada, kui köha ei kao?', 'kauem kui nädal|nädala pärast|üle nädala'], ['Kui kõrge on lapse palavik?', '39 kraadi|39'], ['Mis lapsel veel valutab?', 'kõrv'], ['Mis kell on doktor Lepal vaba aeg?', 'kell kolm|kolm|15'], ['Kuhu minna, kui hammas valutab?', 'hambaarsti juurde|hambaarsti'], ['Mida on vaja teha, kui selg valutab arvuti taga?', 'kõndida|püsti tõusta|iga tunni järel kõndida|natuke kõndida']]), { task: 'R13' }),
+      'Lugemisstrateegia (ennusta ja kontrolli): enne lugemist ütleb õpilane pealkirja järgi kaks probleemi, millega pereõelt küsitakse (nt köha, palavik); pärast lugemist kontrollib, kas ta arvas õigesti. Üks-ühele: õpilane joonib alla kõik laused „ei ole …” ja „on vaja …” (palavikku ei ole, mul ei ole aega, teil on vaja puhata) — Märka-kastis teeb ta nendest reegli. Vanad sõnad: aeg, vaba (tund 36: vaba aeg kell kolm), tee (sooja teed, moodul 6).'),
       B.notice('042_d_notice', 'Märka: mul ei ole palavikku', [
         'Mul on palavik. → Mul **ei ole palavikku**.',
         'Mul on temperatuur. → Mul ei ole **temperatuuri**. · Mul ei ole **aega**.',
@@ -1006,37 +1017,23 @@ export const LESSONS = withShapes({
         ['Lause 2', 'vastus', 'küsimus'],
         ['Lause 3', 'küsimus', 'vastus'],
         ['Lause 4', 'vastus', 'küsimus'],
-      ], 'half', 'g_listen'), { pronunciation: 'intonatsioon' }), { task: 'G13' }),
+      ], 'half', 'g_listen'), { pronunciation: 'intonatsioon' }), { task: 'G04' }),
       'Hääldusnurk, 5 min. Loe: 1 „Kas teil on palavik?” 2 „Palavikku ei ole.” 3 „Kas teil valutab kõrv?” 4 „Mul ei ole aega.” Õpilane valib, siis kordab iga lause kaks korda (varjutamine). Eesti küsimus Kas …? läheb lõpus alla — küsimuse teeb sõna kas, mitte hääl üles nagu vene keeles. Eituses on rõhk sõnal ei: „Mul EI ole palavikku.” Rõhk on alati sõna esimesel silbil (palavik, temperatuur).'),
-      tag(B.match('042_p_advice', 'Mis on vaja?', 'Ühenda probleem ja pereõe nõuanne.', [
-        ['Mul on köha.', 'Teil on vaja juua sooja teed meega.'],
-        ['Mul valutab hammas.', 'Teil on vaja minna hambaarsti juurde.'],
-        ['Ma olen väga väsinud.', 'Teil on vaja kaua magada.'],
-        ['Mul on palavik 39.', 'Teil on vaja helistada perearstile.'],
-        ['Mul valutavad silmad.', 'Teil on vaja arvuti kinni panna.'],
-        ['Mul valutab kõht.', 'Teil on vaja täna vähe süüa.'],
-      ], 'half', 'g_use'), { task: 'G08' }),
-      teach(tag(twice(B.examListen('042_p_phone', 'Eksaminurk: kõne pereõega.', 'Kuula kõnet kaks korda. Kas lause on õige või vale?', 'truefalse', [
-        'Kersti: Perearstikeskus Männi, pereõde Kersti, tere!',
-        'Artur: Tere! Minu nimi on Artur Lill. Mul on halb olla.',
-        'Kersti: Palun öelge oma isikukood.',
-        'Artur: Kolm, kaheksa, viis, null, kolm, üks, kaks, null, neli, kaks, kaks.',
-        'Kersti: Aitäh. Mis teil viga on?',
-        'Artur: Kurk valutab ja mul on köha. Kõrv valutab ka natuke.',
-        'Kersti: Kas teil on palavik?',
-        'Artur: Ei, palavikku ei ole.',
-        'Kersti: Teil on vaja puhata ja juua palju sooja teed. Arsti juurde on ka vaja tulla.',
-        'Kersti: Homme kell pool neli on vaba aeg, kabinet viis. Kas see sobib?',
-        'Artur: Jah, sobib. Aitäh!',
-      ], [
-        ['Artur ütleb pereõele oma isikukoodi.', true],
-        ['Arturil valutavad kurk ja kõrv.', true],
-        ['Arturil on palavik.', false],
-        ['Pereõde soovitab puhata ja juua sooja teed.', true],
-        ['Artur ei pea arsti juurde tulema.', false],
-        ['Arturi aeg arsti juures on homme hommikul.', false],
-      ], 'g_listen')), { harno: 'L2', task: 'L05', level: 3 }),
-      'Eksaminurk nagu Harno A2 kuulamise 2. osas (dialoog, 6 õige / vale), lühem (≈ 50 s), kaks korda, 5 min, ilma abita. Kuulamisstrateegia: „Ennusta: mida pereõde küsib? Loe laused enne läbi.” Siis kontroll: mis Arturil ei ole? (palavikku) Mis kell on aeg? (pool neli = pärastlõunal).'),
+      half(tag(B.gaps('042_p_advice', 'Mis on vaja?', 'Pereõde annab nõu. Kirjuta da-vorm, sulgudes on ma-vorm.', [
+        'Mul valutab hammas. — Teil on vaja [minna] hambaarsti juurde. (minema)',
+        'Mul on palavik 39. — Teil on vaja perearstile [helistada]. (helistama)',
+        'Mul valutavad silmad. — Teil on vaja arvuti kinni [panna]. (panema)',
+        'Mul valutab kõht. — Teil on vaja täna vähe [süüa]. (sööma)',
+        'Mul on köha. — Teil on vaja apteegist siirupit [osta]. (ostma)',
+        'Ma olen väga väsinud. — Teil on vaja paar päeva kodus [olla]. (olema)',
+      ], '', 'half', 'g_use'), { task: 'G05' })),
+      teach(tag(B.cloze('042_p_letter', 'Eksaminurk: sõbra kiri.', 'Loe kirja. Vali igasse lünka õige sõna.', 'Tere, Mari!', [
+        'Aitäh kirja eest! Mina olen sel nädalal kodus, sest ma olen haige. Mul {*valutab|valutavad|valutama} kurk ja mul on köha. Palavikku mul {*ei ole|ole|on}, aga ma olen väga väsinud.',
+        'Pereõde ütles, et mul on vaja kodus {*puhata|puhkama|puhkan} ja palju sooja teed {*juua|jooma|joon}. Mul ei ole täna {*aega|aeg|ajal} poodi minna. Kas sa saad homme mulle sidrunit ja mett tuua?',
+        'Minu pojal valutavad õhtul {*silmad|silm|silma}, sest ta mängib kaua arvutis. Haige ta ei ole, tal ei ole {*temperatuuri|temperatuur|temperatuuril}. Laupäeval tahan juba tööle {*tulla|tulema|tulen}.',
+        'Kallistan, Liina',
+      ], 'g_read'), { harno: 'R5', task: 'R03', level: 3 }),
+      'Eksaminurk nagu Harno A2 lugemise 5. osas (isiklik kiri, 8 lünka, igas kolm valikut) — moodul 9 tutvustab seda vormi. 7 min, ilma abita. Lugemisstrateegia: „Loe enne kogu kiri läbi. Siis vaata lünga ümber: kas on vaja, ei ole, mitu?” Kontroll: õpilane ütleb, miks just see vorm (ei ole + osastav: palavikku, aega, temperatuuri; on vaja + da: puhata, juua, tulla).'),
     ],
     transfer: [
       teach(tag(v6(B.rolecards('042_t_gap', 'Ooteruumis: kuus patsienti.', 'A ja B küsivad teineteiselt. Täitke tabel.',
@@ -1077,7 +1074,7 @@ export const LESSONS = withShapes({
       teach(B.review('043_d_review', [['Mis sul ei ole, kui sa oled terve?', 'a2-042'], ['Mida sa kohvikus tellid, kui kurk valutab?', 'a2-028'], 'Millal sa viimati arsti juures käisid?']), planNote(P043)),
       tag(v6(B.vocab('043_d_vocab', 'Tunni sõnad.', ['arst — врач', 'algama — начинаться', 'tagasi — назад', 'juba — уже', 'põlv — колено', 'tõstma — поднимать', 'jooksma — бегать', 'soovitama — советовать', 'retsept — рецепт', 'haigusleht — больничный лист']),
         { review: ['ootama', 'vorm', 'number'] }), { topic: ['tugevam', 'rätik', 'ärge', 'ravimit', 'teie-vormis', 'keeld', 'haigusleht', 'haiguslehe', 'haiguslehte', 'retsept', 'retsepti', 'retseptiga', 'põlv', 'põlve', 'põlvele', 'kabinet', 'kabinetis', 'ooteruumis', 'tablette', 'tabletti', 'jalgpalli', 'kukkusin', 'palavik', 'palavikku', 'apteek', 'valutab', 'valu'] }),
-      twice(teach(tag(B.listening('043_d_visit', 'Arsti kabinetis.', 'Kuula arsti ja patsienti kaks korda. Kirjuta lünka üks-kaks sõna.', [
+      twice(teach(tag(B.listening('043_d_visitb', 'Arsti kabinetis.', 'Kuula arsti ja patsienti kaks korda. Kirjuta lünka üks-kaks sõna.', [
         'Arst: Tere! Palun istuge. Mis teil viga on?',
         'Patsient: Tere, doktor! Mul valutab põlv.',
         'Arst: Millal see algas?',
@@ -1105,7 +1102,7 @@ export const LESSONS = withShapes({
       half(teach(tag(B.speaking('043_d_ask', 'Proovi: arst küsib.', 'Vasta arsti kolmele küsimusele. Ütle aeg täpselt.', [
         'Mis teil viga on?',
         'Millal see algas?',
-        'Kui kaua see juba on?',
+        'Kui kaua see juba kestab?',
       ], [45, 60]), { task: 'S02', level: 3, fluency: true }),
       'Juhendatud kasutus kohe pärast Märka-kasti: õpetaja on arst ja küsib kolm küsimust, õpilane mõtleb välja haiguse. Võti nt: Mul valutab selg. See algas kolm päeva tagasi, esmaspäeval. Juba kolm päeva. Õpetaja kordab õiget sõnajärge, kui õpilane ütleb „tagasi kolm päeva”.')),
     ],
@@ -1146,7 +1143,7 @@ export const LESSONS = withShapes({
     transfer: [
       teach(tag(v6(B.rolecards('043_t_visit', 'Arsti juures.', 'A on patsient, B on arst. Siis vahetage.',
         'Sa oled patsient. Ootad ooteruumis, siis lähed kabinetti. Vali probleem: selg valutab (algas esmaspäeval, sa tõstsid kappi) või kurk valutab (juba neli päeva). Küsi arstilt: kas pead ravimit võtma, kas võid tööle minna, kas saad haiguslehe?',
-        'Sa oled arst, sinu kabinet on number 12. Küsi: Mis teil viga on? Millal see algas? Kas teil on palavik? Anna kaks nõuannet teie-vormis ja üks keeld (Ärge …!). Lõpus ütle: täitke vorm.',
+        'Sa oled arst, sinu kabinet on number 12. Küsi: Mis teil viga on? Millal see algas? Kas teil on palavik? Ütle kaks nõuannet teie-vormis ja üks keeld (Ärge …!). Lõpus ütle: täitke vorm.',
         [], []), {
         taskType: 'roleplay', hiddenInfo: true,
         support: ['Mul valutab … See algas …', 'Kas ma võin …?', 'Kas ma saan haiguslehe?'],
@@ -1179,21 +1176,21 @@ export const LESSONS = withShapes({
         'Valutu aitab, kui valutab pea, hammas või selg, ja kui on palavik.\n\nTäiskasvanud võtavad üks-kaks tabletti kuni kolm korda päevas. Võtke tablett pärast sööki ja jooge klaas vett. Kokku võib päevas võtta kuni kuus tabletti, mitte rohkem.\n\nLapsed (6–12 aastat) võtavad ühe tableti kaks korda päevas. Alla kuue aasta lastele on siirup.\n\nKui valu või palavik ei kao kolme päevaga, helistage perearstile. Ärge võtke Valutut koos alkoholiga.\n\nÜhes pakis on 20 tabletti. Hoidke pakk kuivas kohas, mitte külmkapis. Siirupi pudel hoidke pärast avamist külmkapis ja kasutage kahe nädala jooksul.',
         [['Mille vastu Valutu aitab?', 'valu ja palaviku vastu|valu vastu|palaviku vastu'], ['Mitu tabletti võtab täiskasvanu korraga?', 'üks-kaks|üks või kaks|1–2'], ['Mitu korda päevas võib täiskasvanu tablette võtta?', 'kuni kolm korda|kolm korda|3'], ['Millal tablett võtta: enne või pärast sööki?', 'pärast sööki'], ['Mitu tabletti võib päevas kokku võtta?', 'kuni kuus|kuus|6'], ['Mida saavad alla kuue aasta lapsed?', 'siirupit|siirup'], ['Millal tuleb helistada perearstile?', 'kui valu ei kao|kui palavik ei kao|kolme päeva pärast'], ['Kus hoida lahti tehtud siirupi pudelit?', 'külmkapis']]), { task: 'R15' }),
       'Lugemisstrateegia: „Loe küsimused enne läbi, siis otsi tekstist numbrid: mitu? mitu korda? millal?” 8 min. Kontroll: õpilane näitab tekstis sõna, mis aitas. Üks-ühele: õpilane joonib alla kõik „mitu” ja „millal” (kaks tabletti, kolm korda päevas, pärast sööki) — Märka-kastis teeb ta nendest reegli. Vanad sõnad: pudel, pakk, kokku.'),
+      half(teach(tag(B.speaking('044_d_try', 'Proovi: mida sa võtad?', 'Küsi kaaslaselt kolm küsimust. Ütle siis ühe lausega, mida ta võtab.', [
+        'Mis ravimit või vitamiini sa võtad?',
+        'Mitu tabletti ja mitu korda päevas?',
+        'Enne või pärast sööki?',
+      ], [45, 60]), { task: 'S09', level: 3, fluency: true }),
+      'Avastamise tund (TTT), 1. katse enne Märka-kasti, ilma valmis lauseteta (mooduli viimane tund): õpilased küsivad teineteiselt vitamiini või välja mõeldud ravimi kohta ja ütlevad ülevaate (Mari võtab D-vitamiini üks kord päevas söögi ajal.). Üks-ühele: õpilane küsib õpetajalt, siis räägib oma ravimist. Õpetaja ei paranda veel, vaid kirjutab tahvlile kaks kuuldud vormi (nt „kaks tablett”, „kolm kord”); pärast Märka-kasti parandab õpilane need ise.')),
       B.notice('044_d_notice', 'Märka: kaks tabletti kolm korda päevas', [
         'Mitu? 1 + nimetav: **üks tablett** · 2, 3 … + osastav: **kaks tabletti**, **kuus tabletti**',
         'Mitu korda? **üks kord** · **kolm korda päevas** · kaks korda **nädalas**',
         'Millal? **enne sööki**, **pärast sööki**, **söögi ajal**',
         'Vene keeles „две таблетки” (родительный падеж) — eesti keeles kaks tabletti (osastav).',
       ], 'half'),
-      half(teach(tag(B.speaking('044_d_try', 'Proovi: minu ravim.', 'Ütle: mida sa võtad, mitu korda ja millal.', [
-        'Mis ravimit või vitamiini sa võtad?',
-        'Mitu tabletti ja mitu korda päevas?',
-        'Enne või pärast sööki?',
-      ], [45, 60]), { task: 'S02', level: 3, fluency: true }),
-      'Juhendatud kasutus kohe pärast Märka-kasti, ilma valmis lauseteta (mooduli viimane tund): õpilane räägib oma vitamiinist või välja mõeldud ravimist (Ma võtan D-vitamiini üks kord päevas söögi ajal.). Õpetaja kordab õiget vormi, kui õpilane ütleb „kaks tablett” või „kolm kord”.')),
     ],
     practice: [
-      half(tag(B.gaps('044_p_gaps', 'Mitu ja millal?', 'Kirjuta sobiv vorm.', [
+      half(tag(B.gaps('044_p_gaps', 'Mitu ja millal?', 'Kirjuta sobiv vorm. Siis lõpeta reegel.', [
         'Võtke kaks [tabletti] päevas. (tablett)',
         'Lapsele andke õhtul üks [tablett].',
         'Võtke rohtu kolm [korda] päevas. (kord)',
@@ -1202,7 +1199,8 @@ export const LESSONS = withShapes({
         'Tablett võtke pärast [sööki]. (söök)',
         'Seda rohtu võtke söögi [ajal]. (aeg)',
         'Ärge võtke rohkem kui kuus [tabletti] päevas. (tablett)',
-      ], '', 'half'), { task: 'G08' })),
+        'Reegel: 1 + nimetav (üks tablett), 2, 3, 4 … + [osastav|osastav kääne].',
+      ], '', 'half'), { task: 'G02' })),
       teach(tag(v6(B.choice('044_p_pron', 'Hääldusnurk: tabletti või tableti?', 'Kuula sõna: pikk või lühike? Vali, siis ütle kaasa.', [
         ['Sõna 1', 'tabletti', 'tableti'],
         ['Sõna 2', 'korra', 'korda'],
@@ -1223,13 +1221,13 @@ export const LESSONS = withShapes({
         ['Mida võtad söögi ajal?', 'C'],
         ['Kas laupäeval kell viis on apteek lahti?', 'A'],
         ['Siirup on lahti juba kolm nädalat. Kas võib veel võtta?', 'B'],
-      ]), { harno: 'R3', level: 3 }),
+      ]), { harno: 'R3', task: 'R07', level: 3 }),
       'Eksaminurk nagu Harno A2 lugemise 3. osas (sildid, pakendid). 5 min, ilma abita; siis kontroll: miks just see silt? Õpilane ütleb sildilt ühe sõna, mis aitas (pühapäeval, number, lastele …). Võti 5: ei, laupäeval on lahti ainult kella 15-ni.'),
-      teach(tag(B.rolecards('044_p_pharm', 'Apteegis.', 'A on klient, B on apteeker. Siis vahetage.',
-        'Sul valutab kurk ja sul on palavik 38. Küsi rohtu. Küsi ka: mitu korda päevas, enne või pärast sööki, kui palju see maksab?',
-        'Sa oled apteeker. Küsi: mis viga on, kas on palavik, kas on allergia? Paku Valutut. Ütle, mitu tabletti, mitu korda päevas ja millal. Hind: 4,50 eurot.',
-        [], []), { task: 'S10', level: 3, fluency: true }),
-      'Paaristöö tunnis ilma valmis lauseteta (mooduli viimane tund), 4 min. Üks-ühele: õpetaja on kõigepealt apteeker, siis klient. Paranda ainult kaks tabletti ja kolm korda päevas.'),
+      teach(tag(B.rolecards('044_p_pharm', 'Apteegis: kaks ravimit.', 'A on klient, B apteeker. A valib ühe ravimi ja ütleb, miks.',
+        'Sul valutab kurk ja sul on palavik 38. Küsi rohtu. Küsi mõlema ravimi kohta: mitu korda päevas, enne või pärast sööki, mis hind? Vali üks ja ütle, miks.',
+        'Sa oled apteeker. Küsi: mis viga on, kas on palavik? Paku kaht ravimit. Valutu tabletid: üks-kaks tabletti kolm korda päevas pärast sööki, 4,50 eurot. Kurgusiirup: üks lusikas kaks korda päevas, sobib ka lastele, 6,90 eurot.',
+        [], []), { task: 'S12', level: 3, fluency: true }),
+      'Paaristöö tunnis ilma valmis lauseteta (mooduli viimane tund), 4 min: klient küsib kahe ravimi kohta ja valib ühe põhjusega (odavam, ainult kaks korda päevas, sobib ka lapsele). Üks-ühele: õpetaja on kõigepealt apteeker, siis klient. Paranda ainult kaks tabletti ja kolm korda päevas.'),
     ],
     transfer: [
       teach(tag(B.speaking('044_t_explain', 'Suuliselt: naaber küsib.', 'Naaber ei saa infolehest aru. Seleta pildi järgi lihtsalt.', [
@@ -1257,7 +1255,7 @@ export const LESSONS = withShapes({
     title: 'Kontroll 9 — tervis',
     assessment: true,
     phases: checkSheet('Kontroll', 'Lugemine, kuulamine, kirjutamine ja rääkimine, igaüks 10 punkti (45 min)'),
-    canDo: 'Ma näitan ilma abita, et loen tervise teateid, saan aru lühikestest teadetest ja häälsõnumist, kirjutan haiguse kohta sõnumi ja räägin oma tervisest; ma tean oma punkte ja lävendeid.',
+    canDo: 'Ma näitan ilma abita, et loen tervise teateid, saan aru lühikestest teadetest ja telefonikõnest, kirjutan haiguse kohta sõnumi ja räägin oma tervisest; ma tean oma punkte ja lävendeid.',
     teacherPage: P045,
     discover: [
       teach(PART('045_d_rpart', 'R', { exam: 'A2', minutes: 18, points: 10, tasks: 2, note: `Kontrollis on neli osa, igas 10 punkti, kokku 40; töötad 45 minutit ilma abita. Harno A2 eksamil on igas osas 20 punkti: korruta oma punktid kahega. ${THRESHOLDS} Lõpus võrdled tulemust kontrolliga 8 (tund 40).` }), planNote(P045)),
@@ -1273,7 +1271,7 @@ export const LESSONS = withShapes({
         'Talvel on palju gripi haigeid. Kui teil on palavik üle 38 kraadi, köha ja valutavad pea ja lihased, võib see olla gripp. Jääge koju ja puhake. Jooge palju vett ja sooja teed.\n\nÄrge tulge ilma ajata perearstikeskusesse! Helistage pereõele telefonil 640 2200 kella kaheksast neljani. Õhtul ja nädalavahetusel helistage perearsti nõuandeliinile 1220.\n\nKui palavik ei lange kolme päevaga või teil on raske hingata, helistage kohe.\n\nKui te ei saa tööle minna, kirjutab perearst haiguslehe. Haigusleht algab päevast, kui te arstile helistasite.\n\nEt mitte haigeks jääda, peske tihti käsi, magage palju ja käige iga päev väljas.\n\nApteek on meie maja esimesel korrusel, avatud iga päev kella kaheksast kaheksani.',
         [['Mis palavik on gripi korral?', 'üle 38 kraadi|üle 38|38 kraadi'], ['Mida tuleb kodus palju juua?', 'vett ja teed|vett|sooja teed'], ['Kuhu helistada nädalavahetusel?', 'nõuandeliinile 1220|1220|nõuandeliinile'], ['Millal algab haigusleht?', 'kui helistasite arstile|helistamise päevast|kui te helistasite'], ['Mis korrusel on apteek?', 'esimesel|esimesel korrusel']]), { task: 'R15', harno: 'R4' }),
       'Varasemast: 5. küsimus (mis korrusel) on moodulist 4. Harno-pikkune tekst (≈ 125 sõna). Iga õige vastus 1 punkt; kirjaviga ei loe, kui sõna on arusaadav.'),
-      teach(PART('045_d_lpart', 'L', { exam: 'A2', minutes: 10, points: 10, tasks: 2, note: 'Iga salvestus kõlab kaks korda. Kirjaviga ei loe, kui sõna on arusaadav.' }), 'Kuulamise osa: kaks salvestust, mõlemad kaks korda, mängija on lukus.'),
+      teach(PART('045_d_lpart', 'L', { exam: 'A2', minutes: 10, points: 10, tasks: 2, note: 'Iga salvestus kõlab kaks korda.' }), 'Kuulamise osa: kaks salvestust, mõlemad kaks korda, mängija on lukus.'),
       twice(teach(tag(B.examListen('045_d_clips', 'Kuulamine 1. Lühikesed teated.', 'Kuula teateid kaks korda. Vali õige vastus. (5 punkti)', 'choice', [
         'Teade üks. Perearstikeskus on reedel kinni. Kiire probleemi korral helistage numbril 1220.',
         'Teade kaks. Hambaarst doktor Pärn võtab täna vastu kabinetis seitse, teisel korrusel.',
@@ -1288,15 +1286,26 @@ export const LESSONS = withShapes({
         ['Mis on prillipoes tasuta?', 'silmade kontroll', 'prillid', 'kohv'],
       ], 'g_listen'), { harno: 'L1', task: 'L01' }),
       'Varasemast: 5. teade (kaubamaja korrus, tasuta) on moodulist 7. Iga õige vastus 1 punkt.'), true),
-      twice(teach(tag(B.listening('045_d_voice', 'Kuulamine 2. Pereõe häälsõnum.', 'Kuula häälsõnumit kaks korda. Kirjuta üks-kaks sõna. (5 punkti)', [
-        'Kersti: Tere! Siin on pereõde Kersti perearstikeskusest Männi.',
-        'Kersti: Teie aeg doktor Lepa juures on homme, neljapäeval.',
-        'Kersti: Kahjuks on doktor Lepp homme haige.',
-        'Kersti: Uus aeg on reedel kell üksteist, kabinetis neli.',
-        'Kersti: Palun võtke kaasa ID-kaart ja oma ravimite nimekiri.',
-        'Kersti: Kui aeg ei sobi, helistage meile täna kella neljani. Aitäh!',
-      ], ['Vana aeg oli [neljapäeval].', 'Uus aeg on reedel kell [üksteist|11].', 'Uus aeg on kabinetis [neli|4].', 'Kaasa tuleb võtta ID-kaart ja [ravimite nimekiri|nimekiri].', 'Helistada tuleb täna kella [neljani|16-ni].'], 'g_listen'), { task: 'L03', harno: 'L3' }),
-      'Häälsõnum nagu Harno A2 kuulamise 3. osas. Iga õige lünk 1 punkt; kirjaviga ei loe, kui sõna on arusaadav.'), true),
+      twice(teach(tag(B.examListen('045_d_call', 'Kuulamine 2. Kõne pereõega.', 'Kuula kõnet kaks korda. Kas lause on õige või vale? (5 punkti)', 'truefalse', [
+        'Kersti: Perearstikeskus Männi, pereõde Kersti, tere!',
+        'Artur: Tere! Minu nimi on Artur Lill. Mul on halb olla.',
+        'Kersti: Palun öelge oma isikukood.',
+        'Artur: Kolm, kaheksa, viis, null, kolm, üks, kaks, null, neli, kaks, kaks.',
+        'Kersti: Aitäh. Mis teil viga on?',
+        'Artur: Kurk valutab ja mul on köha. Kõrv valutab ka natuke.',
+        'Kersti: Kas teil on palavik?',
+        'Artur: Ei, palavikku ei ole.',
+        'Kersti: Teil on vaja puhata ja juua palju sooja teed. Arsti juurde on ka vaja tulla.',
+        'Kersti: Homme kell pool neli on vaba aeg, kabinet viis. Kas see sobib?',
+        'Artur: Jah, sobib. Aitäh!',
+      ], [
+        ['Arturil valutavad kurk ja kõrv.', true],
+        ['Arturil on palavik.', false],
+        ['Pereõde soovitab puhata ja juua sooja teed.', true],
+        ['Artur ei pea arsti juurde tulema.', false],
+        ['Arturi aeg arsti juures on homme hommikul.', false],
+      ], 'g_listen'), { harno: 'L2', task: 'L05' }),
+      'Kõne nagu Harno A2 kuulamise 2. osas (dialoog, õige / vale), lühem (≈ 50 s). Iga õige vastus 1 punkt. Võti: õige, vale, õige, vale, vale (pool neli = pärastlõunal).'), true),
       teach(tag(B.examWriting('045_t_write', 'Kirjutamine (10 min). Ma olen haige.', 'Kirjuta juhatajale 25–40 sõna. (10 punkti)', 'teade', {
         situation: 'Sa oled haige ja ei saa homme tööle minna. Kirjuta oma juhatajale e-kiri.',
         points: ['kes sa oled ja et sa ei tule', 'mis sul viga on (mis valutab, kas on palavik)', 'mida arst soovitas', 'millal sa tagasi tuled'],
@@ -1309,7 +1318,7 @@ export const LESSONS = withShapes({
         '2. osa: kuidas sa ostad apteegis rohtu?',
       ], [45, 75]), { task: 'S04', harno: 'S2' }),
       'Üks-ühele: õpetaja on lasteaia õpetaja, siis eksamineerija. 1. osa on tunni 41 külma ülesande („Proovi kohe: sa oled haige”) tõeline paralleel — sama olukord (helistad, keegi on haige, ei tule), samad kolm märget (sümptom õiges vormis: tal valutab, tal on palavik, tal ei ole palavikku; mida ei saa ja millal tuleb tagasi; viisakas algus ja lõpp), uus sisu. Võrdle oma märkmetega. Ära aita. Hinda allpool oleva juhendi järgi.'),
-      teach(B.table('045_t_score', 'Hindamine: kirjutamine ja rääkimine.', 'Õpetaja hindab iga rida: 0, 1 või 2 punkti.', 'Hindamisrida (0 / 1 / 2), Punktid', [
+      teach(B.table('045_t_score', 'Hindamine: kirjutamine ja rääkimine.', 'Õpetaja paneb igale reale 0, 1 või 2 punkti ja liidab osa punktid kokku.', 'Hindamisrida (0 / 1 / 2), Punktid', [
         'Kirjutamine, sisu: 2 = kõik neli punkti; 1 = kaks-kolm punkti; 0 = üks punkt või vähem. | ',
         'Kirjutamine, pikkus ja sõnum: 2 = 25–40 sõna ja juhataja saab kõigest aru; 1 = alla 25 sõna või osa on segane; 0 = tekstist ei saa aru. | ',
         'Kirjutamine, vormid: 2 = mul valutab, mul ei ole palavikku, kaks päeva tagasi peaaegu alati õiged; 1 = mitu viga, aga arusaadav; 0 = vormidest ei saa aru. | ',
@@ -1327,9 +1336,9 @@ export const LESSONS = withShapes({
         'Kirjutamine |  |  |  | ',
         'Rääkimine |  |  |  | ',
         'Kokku (/40) |  |  |  | ',
-      ]), 'Õpetajale: Harno järgi sooritatud = kokku ≥ 24/40 (60 %) ja ükski osa ei ole 0. KeeleSepa sisemine lävi: eksamiks valmis ≥ 28/40 (70 %), sertifikaat ≥ 32/40 (80 %). Kui osa on alla 6/10, anna üks parandusülesanne: lugemine → Harjuta „Lugemine” (moodul 9), kuulamine → tunni 42 või 43 salvestis uuesti ilma tekstita, kirjutamine → sama sõnum parandatult, rääkimine → uus salvestus „Helistan: ma olen haige”. Varasemast (moodulid 4–8) on 4 küsimust 20-st (20 %): lugemine 1.3 ja 1.5, lugemine 2.5, kuulamine 1.5.'),
+      ]), 'Õpetajale: Harno järgi sooritatud = kokku ≥ 24/40 (60 %) ja ükski osa ei ole 0. KeeleSepa sisemine lävi: eksamiks valmis ≥ 28/40 (70 %), sertifikaat ≥ 32/40 (80 %). Kui osa on alla 6/10, anna üks parandusülesanne: lugemine → Harjuta „Lugemine” (moodul 9), kuulamine → tunni 41 või 43 salvestis uuesti ilma tekstita, kirjutamine → sama sõnum parandatult, rääkimine → uus salvestus „Helistan: ma olen haige”. Varasemast (moodulid 4–8) on 4 küsimust 20-st (20 %): lugemine 1.3 ja 1.5, lugemine 2.5, kuulamine 1.5.'),
     ],
   }),
 }, {
-  'a2-041': 'LUGU L→W', 'a2-042': 'LUGE R→S', 'a2-043': 'RÄÄK L→S', 'a2-044': 'KIRJ R→W', 'a2-045': 'EKS',
+  'a2-041': 'LUGU L→W', 'a2-042': 'LUGE R→S', 'a2-043': 'KUUL L→S', 'a2-044': 'AVAS R→W', 'a2-045': 'EKS',
 });
