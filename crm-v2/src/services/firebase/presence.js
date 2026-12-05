@@ -66,13 +66,20 @@ export const presenceService = {
     await setDoc(doc(db, 'users', user.uid), { lastSeenAt: serverTimestamp() }, { merge: true });
     return true;
   },
-  async savePractice(uid, entry) {
-    if (!uid) return null;
-    const { db } = requireFirebaseClient();
-    const snapshot = await getDoc(doc(db, 'users', uid));
-    const practice = nextPractice(snapshot.exists() ? snapshot.data().practice : {}, entry);
-    await setDoc(doc(db, 'users', uid), { practice }, { merge: true });
-    return practice;
+  // „Minu vead”: only its own keys, in the same queue as „Täna”. Writing the whole map back from an older read undid
+  // XP that „Täna” had just saved, and the rules refuse a total that shrinks (clientErrors „set users/{id}”, 11-26…30)
+  savePractice(uid, entry) {
+    if (!uid) return Promise.resolve(null);
+    const run = queue.then(async () => {
+      const { db } = requireFirebaseClient();
+      const snapshot = await getDoc(doc(db, 'users', uid));
+      const practice = nextPractice(snapshot.exists() ? snapshot.data().practice : {}, entry);
+      const own = { errorsDate: practice.errorsDate, errorsPct: practice.errorsPct, days: practice.days };
+      await setDoc(doc(db, 'users', uid), { practice: own }, { merge: true });
+      return practice;
+    });
+    queue = run.catch(() => null);
+    return run;
   },
   // „Täna”: steps done today and practice XP (progress.js); read, merged and written back in order
   saveToday(uid, update) {
