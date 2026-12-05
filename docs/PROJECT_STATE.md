@@ -1,3 +1,11 @@
+## 2026-12-05 — Pank: käsitsi rida ei neela teise maksja makset (agent/bank-dedupe-payer)
+
+- Main: `0ebcb63`. Leid (Dot, omanik edastas): `newBankLines` pidas käsitsi rida dubleerivaks iga CSV-rea suhtes, millel sama kuupäev ja summa — kaks õpilast maksavad samal päeval 24 €, üks on käsitsi sees → teise makse jäi CSV-st välja.
+- Parandus `finance/bankLines.js`: kui sel päeval ja summal on üks maksja (üks rida või kõigil sama nimi), piisab kuupäevast + summast (endine käitumine); kui maksjaid on mitu, peab käsitsi rea nimi kattuma (ühine sõna ≥3 tähte, `nameKeyOf`). Kahtluse korral rida lisatakse — nähtav topelt on parem kui kadunud makse.
+- Test: `bankLines.test.js` uus juhtum; `npx vitest run src/features/finance` → 409 passed; eslint puhas. Andmeid ega reegleid ei muudetud.
+- Risk: juba laaditud CSV-d — kui omanik laadis väljavõtte 05.12 pärast käsitsi ridu, tuleb samade päevade sama summaga read üle vaadata (maksja + viitenumber).
+- Järgmine samm: merge + release; siis võib LHV CSV „Firma kuusse” laadida.
+
 ## 2026-12-05 — A2 moodul 10 metoodika v5 + v6 järgi (agent/a2-m10-v6, PR #1558)
 
 - Main kontrollitud: fd25c43 (2026-12-05). Haru `agent/a2-m10-v6` värskest main'ist, draft-PR #1558 „A2 module 10 to methodology v6”. Deploy'd ega production'i kirjutusi pole; heli TartuNLP Neurokõnega (lubatud).
