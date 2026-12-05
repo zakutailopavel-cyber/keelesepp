@@ -47,6 +47,17 @@ describe('bankLines', () => {
     expect(month.lines.find((line) => line.counterparty === 'Unknown Firm OÜ').categoryKey).toBe('goods');
   });
 
+  it('a line typed in by hand stands for the statement line of the same day and amount', () => {
+    const lines = parseStatementLines(CSV).lines;
+    const target = lines[0];
+    const hand = [{ id: 'firm-hand-1', date: target.date, amountCents: target.amountCents, counterparty: 'typed from the app', archiveId: '' }];
+    const fresh = newBankLines('firm', lines, new Set(hand.map((line) => line.id)), hand);
+    expect(fresh).toHaveLength(lines.length - 1);
+    expect(fresh.some((line) => line.archiveId === target.archiveId)).toBe(false);
+    // a hand line counts once: the same statement twice in one file still adds the other one
+    expect(newBankLines('firm', [...lines, { ...target, archiveId: 'OTHER' }], new Set(), hand)).toHaveLength(lines.length);
+  });
+
   it('never adds the same line twice', () => {
     const lines = parseStatementLines(CSV).lines;
     const first = newBankLines('firm', lines, new Set());
