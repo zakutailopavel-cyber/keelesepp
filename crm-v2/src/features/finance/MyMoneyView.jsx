@@ -10,9 +10,10 @@ const money = (cents) => formatMoney(Math.round(cents || 0));
 const toCents = (text) => Math.round(Number(String(text).replace(',', '.').replace(/\s/g, '')) * 100) || 0;
 const shortDate = (iso) => iso.split('-').reverse().join('.');
 
-function PersonalCostsForm({ settings, today, onSave, onClose }) {
+function PersonalCostsForm({ settings, today, onSave, onClose, bankBalance = null }) {
   const [costs, setCosts] = useState(() => (settings.personalCosts.length ? settings.personalCosts : [{ label: '', cents: 0, day: 1 }]).map((item) => ({ label: item.label, euros: item.cents ? String(item.cents / 100) : '', day: item.day })));
-  const [balance, setBalance] = useState(settings.personalBalanceCents === null ? '' : String(settings.personalBalanceCents / 100));
+  const start = bankBalance ? settings.personalCashCents : settings.personalBalanceCents;
+  const [balance, setBalance] = useState(start === null || start === undefined ? '' : String(start / 100));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const patch = (index, value) => setCosts((list) => list.map((item, at) => (at === index ? { ...item, ...value } : item)));
@@ -22,8 +23,9 @@ function PersonalCostsForm({ settings, today, onSave, onClose }) {
     try {
       await onSave({
         personalCosts: costs.map((item) => ({ label: item.label, cents: toCents(item.euros), day: Number(item.day) || 0 })),
-        personalBalanceCents: String(balance).trim() === '' ? null : toCents(balance),
-        personalBalanceDate: today,
+        ...(bankBalance
+          ? { personalCashCents: String(balance).trim() === '' ? null : toCents(balance) }
+          : { personalBalanceCents: String(balance).trim() === '' ? null : toCents(balance), personalBalanceDate: today }),
       });
       onClose();
     } catch (error) {
@@ -47,17 +49,17 @@ function PersonalCostsForm({ settings, today, onSave, onClose }) {
         </div>
       ))}
       <Button type="button" variant="secondary" onClick={() => setCosts((list) => [...list, { label: '', euros: '', day: 1 }])}><Plus size={16} /> Lisa kulu</Button>
-      <h3>Minu raha praegu</h3>
-      <p className="form-hint">Isiklik konto + sularaha käes täna.</p>
+      <h3>{bankBalance ? 'Sularaha käes' : 'Minu raha praegu'}</h3>
+      <p className="form-hint">{bankBalance ? `Konto jääk tuleb väljavõttest (${money(bankBalance.cents)}); lisa ainult sularaha käes.` : 'Isiklik konto + sularaha käes täna.'}</p>
       <div className="fm-settings__row">
-        <input aria-label="Minu raha praegu" inputMode="decimal" placeholder="€" value={balance} onChange={(event) => setBalance(event.target.value)} />
+        <input aria-label={bankBalance ? 'Sularaha käes' : 'Minu raha praegu'} inputMode="decimal" placeholder="€" value={balance} onChange={(event) => setBalance(event.target.value)} />
       </div>
       <div className="fm-settings__actions">{message ? <span role="alert">{message}</span> : null}<Button type="button" variant="secondary" onClick={onClose}>Loobu</Button><Button type="submit" loading={busy}><Save size={16} /> Salvesta</Button></div>
     </form>
   );
 }
 
-export default function MyMoneyView({ mine, settings, today, month, onSaveSettings, onAdd, onRemove }) {
+export default function MyMoneyView({ mine, settings, today, month, onSaveSettings, onAdd, onRemove, bankBalance = null, bankCard = null }) {
   const [editing, setEditing] = useState(false);
   const { totals, tenth } = mine;
   return (
@@ -78,10 +80,11 @@ export default function MyMoneyView({ mine, settings, today, month, onSaveSettin
       <div className="fm-columns">
         <Card>
           <div className="fm-settings__toggle"><h2>Igakuised kulud</h2><Button variant="secondary" onClick={() => setEditing((value) => !value)}>{editing ? 'Sulge' : 'Muuda'}</Button></div>
-          {editing ? <PersonalCostsForm settings={settings} today={today} onSave={onSaveSettings} onClose={() => setEditing(false)} /> : <>
+          {editing ? <PersonalCostsForm settings={settings} today={today} bankBalance={bankBalance} onSave={onSaveSettings} onClose={() => setEditing(false)} /> : <>
             {settings.personalCosts.map((item) => <div key={item.label} className="fm-line"><span>{item.label}<small>{item.day ? `${item.day}. kuupäev` : 'kuu jooksul'}</small></span><span>{money(item.cents)}</span></div>)}
             {!settings.personalCosts.length ? <p className="fm-note">Lisa oma kulud (kodu, auto, toit…) nupuga „Muuda”.</p> : null}
-            {settings.personalBalanceCents !== null ? <p className="fm-note">Minu raha {settings.personalBalanceDate ? shortDate(settings.personalBalanceDate) : ''}: {money(settings.personalBalanceCents)}</p> : null}
+            {bankBalance ? <p className="fm-note">Minu raha praegu: konto {money(bankBalance.cents)} ({shortDate(bankBalance.date)}) + sularaha {money(settings.personalCashCents || 0)} = {money(bankBalance.cents + (settings.personalCashCents || 0))}</p> : null}
+            {!bankBalance && settings.personalBalanceCents !== null ? <p className="fm-note">Minu raha {settings.personalBalanceDate ? shortDate(settings.personalBalanceDate) : ''}: {money(settings.personalBalanceCents)}</p> : null}
           </>}
         </Card>
         <Card>
@@ -92,6 +95,8 @@ export default function MyMoneyView({ mine, settings, today, month, onSaveSettin
       </div>
 
       <FirmRows feed={mine.feed} today={today} month={month} bankLabel="konto" onAdd={onAdd} onRemove={onRemove} />
+
+      {bankCard}
     </>
   );
 }

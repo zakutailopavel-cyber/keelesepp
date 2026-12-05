@@ -1,3 +1,16 @@
+## 2026-12-05 — „Pank ise arvutab”: LHV väljavõte „Firma kuus” ja „Minu rahas” (agent/bank-firm-month)
+
+- Main kontrollitud: f8fa4bc (2026-12-05). Haru `agent/bank-firm-month`, PR. Omanik 05.12 kinnitas maketi („Да, делай”): firma väljavõte annab päris saldo, tulud ja kulud kategooriate kaupa; isiklik väljavõte „Minu rahas”; isiklik ainult omanikule; reeglid uuendada.
+- Uus `crm-v2/src/features/finance/bankLines.js` (puhas): `parseStatementLines` (LHV CSV et/en/ru, kõik EUR read, välja miinusega), `newBankLines` (id = scope + arhiveerimistunnus → sama perioodi võib laadida mitu korda), `categoryOf`/`categorized` (reeglid: maksud, palgad = õpetaja nimi või „palk”, üür/kommunaal, tarkvara, ostud, omanikule/omanikult = `businessSettings.ownerTeacher`, õpilaste maksed = õpilase/maksja nimi või maksja konto; isiklik: säästud, toit, auto, kodu, tellimused), `learnedCategories` (omaniku valik õpetab sama konto/nime järgmisi ridu), `bankMonth` (sisse/välja, kategooriad, „Kontrolli”, saldo = sisestatud saldo + hilisemad read).
+- Kategooria arvutatakse lugemisel; salvestub ainult omaniku valik (`category`, `categoryBy: 'owner'`).
+- Uus kollektsioon `ownerBankLines` (reeglid: ainult `superAdmin()`; create kindlate väljadega, `category == ''`; update ainult kategooria väljad; delete keelatud). `ownerFinance/settings` + `personalBankCents`, `personalBankDate`, `personalCashCents`.
+- UI: `BankCard.jsx` — „Firma” vaates „Firma pank (LHV)”, „Minu raha” vaates „Minu konto (LHV)”: „Laadi LHV väljavõte”, plaadid Pangas praegu / Sisse / Välja / Kontrolli, kategooriad, read valikuga. „Minu raha praegu” = konto väljavõtte järgi + sularaha käes (vorm küsib siis ainult sularaha); väljavõtteta nagu enne.
+- Kontrollid: `npx vitest run src/features/finance src/app` → 78 faili, 464 testi läbi (uus `bankLines.test.js` 5); eslint --quiet puhas. Reeglid kompileerusid ja vabastati tühjas `rules-size-probe-c1939a` projektis (mahub 256 000 B piiri).
+- Kontrollitud omaniku päris väljavõtetega ainult lokaalselt (andmeid repo'sse ei läinud): firma november 68 rida, ilma õpilasteta jäi „Kontrolli” 38 (õpilaste maksed + väikesed ostud).
+- Käsitsi värav: ⚠ `firebase deploy --only firestore:rules` puhtast main'ist + `DEPLOY_LEDGER.md` rida (uusim esimesena) enne release'i. Ilma reegliteta näitab kaart tühja ja laadimine annab õiguste vea.
+- Teadaolev piirang: LHV CSV-s pole saldot — saldo sisestatakse üks kord (internetipangast), edasi liigutavad seda read. Faili konto numbrit ei kontrollita (firma faili võib kogemata laadida „Minu kontole”).
+- Järgmine ohutu samm: reeglite deploy → ledger → release; siis omanik laadib firma ja isikliku väljavõtte ning sorteerib „Kontrolli” read.
+
 ## 2026-12-05 — „Kuu võrdlus” avaneb kassat ootamata (agent/recon-fast)
 
 - main f0664a8. Omaniku telefoni pilt: „Laen kuu andmeid…” kaua. Leht ootas kõiki laadimisi koos, ka kassa serverifunktsiooni (`cashSummary`, võib ärgata sekundeid).

@@ -3065,13 +3065,44 @@ service cloud.firestore {
         && request.resource.data.voidedByUid == uid();
       allow delete: if false;
     }
+    // ownerBankLines (owner 2026-12-05): every line of the firm's and the owner's own bank statement — the owner only.
+    // Never deleted; after the import only the owner's category can change.
+    match /ownerBankLines/{lineId} {
+      allow read: if superAdmin();
+      allow create: if superAdmin()
+        && request.resource.data.keys().hasOnly(['scope', 'date', 'month', 'amountCents', 'counterparty', 'account', 'description', 'reference', 'archiveId', 'category', 'categoryBy', 'importedAt', 'importedByUid'])
+        && request.resource.data.scope in ['firm', 'personal']
+        && lineId.matches('^' + request.resource.data.scope + '-[A-Za-z0-9_-]{1,110}$')
+        && request.resource.data.date is string && request.resource.data.date.size() == 10
+        && request.resource.data.month is string && request.resource.data.month.matches('^[0-9]{4}-[0-9]{2}$')
+        && request.resource.data.date.matches('^' + request.resource.data.month + '-[0-9]{2}$')
+        && request.resource.data.amountCents is int && request.resource.data.amountCents != 0
+        && request.resource.data.amountCents >= -100000000 && request.resource.data.amountCents <= 100000000
+        && request.resource.data.counterparty is string && request.resource.data.counterparty.size() <= 120
+        && request.resource.data.account is string && request.resource.data.account.size() <= 34
+        && request.resource.data.description is string && request.resource.data.description.size() <= 240
+        && request.resource.data.reference is string && request.resource.data.reference.size() <= 40
+        && request.resource.data.archiveId is string && request.resource.data.archiveId.size() <= 60
+        && request.resource.data.category == '' && request.resource.data.categoryBy == 'auto'
+        && request.resource.data.importedAt is string
+        && request.resource.data.importedByUid == uid();
+      allow update: if superAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['category', 'categoryBy', 'categorizedAt', 'categorizedByUid'])
+        && request.resource.data.category is string && request.resource.data.category.size() > 0 && request.resource.data.category.size() <= 20
+        && request.resource.data.categoryBy == 'owner'
+        && request.resource.data.categorizedByUid == uid();
+      allow delete: if false;
+    }
     match /ownerFinance/{settingId} {
       allow read: if superAdmin();
       allow create, update: if superAdmin() && settingId == 'settings'
-        && request.resource.data.keys().hasOnly(['extraCosts', 'cashTeachers', 'bankBalanceCents', 'bankBalanceDate', 'personalCosts', 'personalBalanceCents', 'personalBalanceDate', 'updatedAt', 'updatedByUid'])
+        && request.resource.data.keys().hasOnly(['extraCosts', 'cashTeachers', 'bankBalanceCents', 'bankBalanceDate', 'personalCosts', 'personalBalanceCents', 'personalBalanceDate', 'personalBankCents', 'personalBankDate', 'personalCashCents', 'updatedAt', 'updatedByUid'])
         && (!('personalCosts' in request.resource.data) || (request.resource.data.personalCosts is list && request.resource.data.personalCosts.size() <= 30))
         && (!('personalBalanceCents' in request.resource.data) || request.resource.data.personalBalanceCents is int)
         && (!('personalBalanceDate' in request.resource.data) || (request.resource.data.personalBalanceDate is string && request.resource.data.personalBalanceDate.size() <= 10))
+        && (!('personalBankCents' in request.resource.data) || request.resource.data.personalBankCents is int)
+        && (!('personalBankDate' in request.resource.data) || (request.resource.data.personalBankDate is string && request.resource.data.personalBankDate.size() <= 10))
+        && (!('personalCashCents' in request.resource.data) || request.resource.data.personalCashCents is int)
         && request.resource.data.extraCosts is list
         && request.resource.data.extraCosts.size() <= 30
         && request.resource.data.cashTeachers is list
