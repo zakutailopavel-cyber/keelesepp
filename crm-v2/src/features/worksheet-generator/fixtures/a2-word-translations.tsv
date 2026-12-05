@@ -403,12 +403,7 @@ vihm	дождь	дощ	rain		a2-051 a2-083 a2-l04		course
 lumi	снег	сніг	snow		a2-051		course
 tuul	ветер	вітер	wind		a2-051 a2-083		course
 sadama	идти (о дожде)	іти (про дощ, сніг)	to rain, to snow (fall)	vihma sajab — іде дощ / it is raining	a2-051		course
-kevad	весна	весна	spring		a2-051		course
-sügis	осень	осінь	autumn		a2-051		course
 võrdlema	сравнивать	порівнювати	to compare		a2-052		course
-halb	плохой	поганий	bad		a2-052		course
-talu	хутор	хутір	farm (in the countryside)		a2-052		course
-meri	море	море	sea		a2-052		course
 ilmateade	прогноз погоды	прогноз погоди	weather forecast		a2-053		course
 temperatuur	температура	температура	temperature		a2-053		course
 kraad	градус	градус	degree		a2-053		course
@@ -418,12 +413,9 @@ torm	буря	буря	storm		a2-053		course
 libe	скользкий	слизький	slippery		a2-053		course
 mets	лес	ліс	forest		a2-053		course
 kuulama	слушать	слухати	to listen		a2-053 a2-068		course
-hääl	голос / звук	голос / звук	voice / sound		a2-053		course
 kindad	перчатки	рукавички	gloves		a2-054		course
 saapad	сапоги	чоботи	boots		a2-054		course
 vihmavari	зонт	парасолька	umbrella		a2-054 a2-080		course
-panema	класть / надевать	класти / вдягати	to put / to put on		a2-054		course
-võtma	брать	брати	to take		a2-054		course
 aastaaeg	время года	пора року	season		a2-055		course
 õues	на улице	надворі	outdoors		a2-055		course
 riided	одежда	одяг	clothes		a2-055		course
@@ -433,6 +425,24 @@ märg	мокрый	мокрий	wet		a2-055		course
 kevadel	весной	навесні	in spring		a2-055		course
 tugev	сильный	сильний	strong		a2-055		course
 nõrk	слабый	слабкий	weak		a2-055		course
+puhuma	дуть	дути	to blow (wind)	tuul puhub	a2-051		course
+paistma	светить	світити	to shine	päike paistab	a2-051		course
+pilvine	облачный	хмарний	cloudy		a2-051		course
+kevad	весна	весна	spring		a2-051		course
+sügis	осень	осінь	autumn		a2-051		course
+kumb	который (из двух)	котрий (з двох)	which (of two)		a2-052		course
+kui	чем (при сравнении)	ніж (при порівнянні)	than	soojem kui …	a2-052		course
+spaa	спа	спа	spa		a2-052		course
+matk	поход	похід	hike		a2-052		course
+lähedal	близко	близько	near, close		a2-052		course
+lumetorm	метель	хуртовина	snowstorm		a2-053		course
+pluss	плюс	плюс	plus	pluss viis kraadi	a2-053		course
+miinus	минус	мінус	minus	miinus viis kraadi	a2-053		course
+elekter	электричество	електрика	electricity		a2-053		course
+seisma jääma	останавливаться	зупинятися	to stop, to get stuck	buss jäi seisma	a2-053		course
+kummikud	резиновые сапоги	гумові чоботи	rubber boots, wellies		a2-054		course
+selga panema	надевать	вдягати	to put on (clothes)	pane jope selga	a2-054		course
+kaasa võtma	брать с собой	брати з собою	to take along	võta vihmavari kaasa	a2-054		course
 laev	корабль	корабель	ship, ferry		a2-056		course
 sadam	порт	порт	port, harbour		a2-056 a2-060 a2-kt01		course
 rong	поезд	потяг	train		a2-056 a2-085		course
