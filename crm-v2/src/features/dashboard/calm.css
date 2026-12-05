@@ -10,7 +10,11 @@
 .calm-nudge a:hover b { text-decoration: none; }
 .calm-nudge__close { display: inline-flex; flex: 0 0 auto; padding: 6px; border: 0; border-radius: var(--radius-sm); background: transparent; color: inherit; cursor: pointer; }
 .calm-nudge__close:hover { background: #fef0c7;background:light-dark(#fef0c7,#241a00); }
-.calm-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+/* owner 2026-11-26: „Vajab tähelepanu” and „Täna” are the same height — the shorter card stretches to the taller one,
+   its last line („+ veel …”, „Läbi … / Näita kõiki”) stays at the bottom */
+.calm-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.calm-top > * { display: flex; flex-direction: column; }
+.calm-top > * > .calm-more, .calm-top > * > .calm-today__foot { margin-top: auto; padding-top: 8px; }
 .calm-top--single { grid-template-columns: minmax(0, 720px); }
 .calm-card { padding: 18px 20px; }
 .calm-card__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
@@ -18,7 +22,7 @@
 .calm-card__head h2 small { color: var(--gray-500); font-weight: 500; font-size: .85rem; }
 .calm-card__head a { font-size: .85rem; font-weight: 600; text-decoration: none; }
 .calm-empty { margin: 6px 0; color: var(--gray-500); }
-.calm-ok { display: flex; align-items: center; gap: 8px; color: var(--green-text, var(--success-text)); font-weight: 700; }
+.calm-ok { display: flex; align-items: center; gap: 8px; color: var(--success-text); font-weight: 700; }
 .calm-more { margin: 8px 0 0; color: var(--gray-500); font-size: .82rem; }
 .calm-attention__list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .calm-attention__list > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; border-radius: var(--radius-lg); }

@@ -1,3 +1,5 @@
+import { occurrencesForDates } from '../calendar/calendarView.js';
+import { studentGroupEvents } from '../students/studentGroupLessons.js';
 import { mainSubject, subjectsOf } from '../students/subjects.js';
 import { subjectBilling } from './subjectBilling.js';
 import { payerKey } from './monthlyBilling.js';
@@ -89,3 +91,20 @@ export const TOKEN_INVOICE_NOT_SENT = 'Arve on loodud, aga EI OLE saadetud. Saad
 export const TOKEN_INVOICE_NOT_SENT_HINT = 'Arvet ei saadeta automaatselt: pärast loomist kontrolli see üle ja saada arvete nimekirjast („Saada”).';
 export const tokenInvoiceCreatedMessage = (invoice = {}) => `Tunnipaketi arve${invoice.num ? ` ${invoice.num}` : ''}: ${TOKEN_INVOICE_NOT_SENT} Tunnid lisatakse pärast makset.`;
 
+
+// a group child's package defaults to the month's group lessons (owner 2026-12-02: „у детей, которые ходят только на
+// группы, должен быть месячный пакет априори на все уроки по воскресеньям, а там мы сами скорректируем”): picking a
+// card that is in a group and has no individual lesson of its own that month (`schedule`, the card's own entries) gives
+// N = the group lessons of the billing month (4 or 5 Sundays) and the group form. A child with individual lessons too
+// keeps the old default — the admin chooses.
+export function groupPackageDefault({ groups = [], studentId = '', schedule = [], month = '' } = {}) {
+  if (!studentId || !month) return null;
+  const [year, monthIndex] = month.split('-').map(Number);
+  const days = new Date(year, monthIndex, 0).getDate();
+  const dates = Array.from({ length: days }, (_, index) => `${month}-${String(index + 1).padStart(2, '0')}`);
+  const open = (item) => item.status !== 'Tühistatud';
+  if (occurrencesForDates(schedule, dates).some(open)) return null;
+  const occurrences = occurrencesForDates(studentGroupEvents(groups, studentId), dates).filter(open);
+  if (!occurrences.length) return null;
+  return { lessons: occurrences.length, groupName: occurrences[0].groupName, month };
+}

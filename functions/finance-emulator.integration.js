@@ -878,6 +878,7 @@ test("student writes keep teachers inside their assigned scope", async () => {
       fields: {
         name: { stringValue: "Teacher Owned" },
         teacher: { stringValue: "Pavel" },
+        teacherUid: { stringValue: teacherUid },
         active: { booleanValue: true },
       },
     },
@@ -892,11 +893,21 @@ test("student writes keep teachers inside their assigned scope", async () => {
       fields: {
         name: { stringValue: "Foreign Create" },
         teacher: { stringValue: "Elena" },
+        teacherUid: { stringValue: otherTeacherUid },
         active: { booleanValue: true },
       },
     },
   );
   assert.equal(foreignCreate.status, 403, JSON.stringify(foreignCreate.body));
+
+  // the teacher's name alone is not ownership (the by-name mode left the rules 2026-11-28)
+  const nameOnlyCreate = await firestoreDocumentRequest(
+    teacherToken,
+    "PATCH",
+    "students/name-only-create-student",
+    { fields: { name: { stringValue: "Name Only" }, teacher: { stringValue: "Pavel" }, active: { booleanValue: true } } },
+  );
+  assert.equal(nameOnlyCreate.status, 403, JSON.stringify(nameOnlyCreate.body));
 
   const adminCreate = await firestoreDocumentRequest(
     adminToken,
@@ -906,6 +917,7 @@ test("student writes keep teachers inside their assigned scope", async () => {
       fields: {
         name: { stringValue: "Other Teacher Student" },
         teacher: { stringValue: "Elena Zakutailo" },
+        teacherUid: { stringValue: otherTeacherUid },
         linkedParentId: { stringValue: parentUid },
         active: { booleanValue: true },
       },
@@ -924,8 +936,8 @@ test("student writes keep teachers inside their assigned scope", async () => {
   const reassignment = await firestoreDocumentRequest(
     teacherToken,
     "PATCH",
-    "students/teacher-owned-student?updateMask.fieldPaths=teacher",
-    { fields: { teacher: { stringValue: "Elena" } } },
+    "students/teacher-owned-student?updateMask.fieldPaths=teacherUid",
+    { fields: { teacherUid: { stringValue: otherTeacherUid } } },
   );
   assert.equal(reassignment.status, 403, JSON.stringify(reassignment.body));
 
@@ -1108,7 +1120,7 @@ test("teacher UID migration API is admin-only and preview is non-mutating", asyn
   assert.equal(after.exists, false);
 });
 
-test("teacher scope flag preserves legacy reads and then enforces teacher ownership", async () => {
+test("teacher scope: ownership by uid with or without the rollout flag", async () => {
   requireSafeEmulatorEnvironment();
   if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT_ID });
   const db = admin.firestore();
@@ -1133,8 +1145,9 @@ test("teacher scope flag preserves legacy reads and then enforces teacher owners
   ]);
 
   try {
-    const legacyForeign = await firestoreDocumentRequest(teacherToken, "GET", "students/scope-foreign");
-    assert.equal(legacyForeign.status, 200, JSON.stringify(legacyForeign.body));
+    const unflaggedForeign = await firestoreDocumentRequest(teacherToken, "GET", "students/scope-foreign");
+    // no rollout flag yet: still scoped (the legacy „every teacher reads every student” mode left the rules 2026-11-28)
+    assert.equal(unflaggedForeign.status, 403, JSON.stringify(unflaggedForeign.body));
 
     await db.collection("securityMigrations").doc("teacherUidV1").set({
       version: 1,
@@ -2296,6 +2309,7 @@ test("completed lessons consume one package credit and reversals append restorat
     studentId: "student-package-lesson",
     studentName: "Lesson Package Student",
     teacher: "Package Teacher",
+    teacherUid: teacherClaims.user_id,
     topic: "Package ledger lesson",
     date: "2026-07-28",
     status: "Toimunud",
@@ -2446,6 +2460,7 @@ test("completed lessons consume one package credit and reversals append restorat
     studentId: "student-package-lesson",
     studentName: "Lesson Package Student",
     teacher: "Package Teacher",
+    teacherUid: teacherClaims.user_id,
     topic: "No credit lesson",
     date: "2026-07-28",
     status: "Toimunud",
@@ -2459,6 +2474,21 @@ test("completed lessons consume one package credit and reversals append restorat
     },
   );
   assert.equal(noCredit.status, 201, JSON.stringify(noCredit.body));
+
+  // security audit 2026-12-01: a lesson without teacherUid is never owned by a matching display name
+  await db.collection("lessons").doc("lesson-package-name-only").set({
+    studentId: "student-package-lesson",
+    studentName: "Lesson Package Student",
+    teacher: "Package Teacher",
+    topic: "Name only lesson",
+    date: "2026-07-28",
+    status: "Toimunud",
+  });
+  const nameOnly = await financeRequest(teacherToken, "/lessons/package-consumption/sync", {
+    lessonId: "lesson-package-name-only",
+    requestId: "emulator_lesson_package_name_only_0001",
+  });
+  assert.equal(nameOnly.status, 403, JSON.stringify(nameOnly.body));
   assert.equal(noCredit.body.changed, false);
   assert.equal(noCredit.body.status, "needs_attention");
   assert.match(noCredit.body.reason, /No eligible/);
@@ -2576,711 +2606,27 @@ test("completed lessons consume one package credit and reversals append restorat
   assert.equal(crmActivity.docs.some((item) => item.data().type === "lesson.mark_removed"), true);
 });
 
-test("Live Classroom keeps the teacher desk private and scopes student interaction", async () => {
+// The old Live Classroom (liveClassrooms, its scenes / responses / presence / signals) was never used by crm-v2; its
+// rules were removed (security audit 2026-12-01, rules space). Every browser, the administrator's too, is refused.
+test("retired liveClassrooms and server-only collections are closed to every browser", async () => {
   requireSafeEmulatorEnvironment();
   if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT_ID });
   const db = admin.firestore();
-  const teacherToken = await createUserToken("live-teacher@example.com");
-  const otherTeacherToken = await createUserToken("live-other-teacher@example.com");
-  const studentToken = await createUserToken("live-student@example.com");
-  const outsiderToken = await createUserToken("live-outsider@example.com");
+  const adminToken = await createAdminToken();
+  const teacherToken = await createUserToken("retired-live-teacher@example.com");
   const teacherUid = tokenUid(teacherToken);
-  const otherTeacherUid = tokenUid(otherTeacherToken);
-  const studentUid = tokenUid(studentToken);
-  const outsiderUid = tokenUid(outsiderToken);
-
-  await Promise.all([
-    db.collection("users").doc(teacherUid).set({
-      role: "teacher",
-      displayName: "Live Teacher",
-      email: "live-teacher@example.com",
-    }),
-    db.collection("users").doc(otherTeacherUid).set({
-      role: "teacher",
-      displayName: "Other Live Teacher",
-      email: "live-other-teacher@example.com",
-    }),
-    db.collection("users").doc(studentUid).set({
-      role: "student",
-      displayName: "Live Student",
-      email: "live-student@example.com",
-    }),
-    db.collection("users").doc(outsiderUid).set({
-      role: "student",
-      displayName: "Outside Student",
-      email: "live-outsider@example.com",
-    }),
-    db.collection("students").doc("live-student-record").set({
-      name: "Live Student",
-      linkedUserId: studentUid,
-      // the room's teacher teaches this student: homework and messages of a student are for their own teacher only
-      teacher: "Live Teacher",
-      teacherUid,
-      teacherUids: [teacherUid],
-      active: true,
-    }),
-    db.collection("students").doc("outside-student-record").set({
-      name: "Outside Student",
-      linkedUserId: outsiderUid,
-      active: true,
-    }),
-  ]);
-
-  const createRoom = await firestoreDocumentRequest(
-    teacherToken,
-    "PATCH",
-    "liveClassrooms/live-room-001",
-    {
-      fields: {
-        title: { stringValue: "Secure lesson" },
-        studentId: { stringValue: "live-student-record" },
-        studentName: { stringValue: "Live Student" },
-        teacherUid: { stringValue: teacherUid },
-        teacherName: { stringValue: "Live Teacher" },
-        status: { stringValue: "waiting" },
-        sceneVersion: { integerValue: "1" },
-        accessVersion: { integerValue: "1" },
-        activeScene: {
-          mapValue: {
-            fields: {
-              type: { stringValue: "welcome" },
-              title: { stringValue: "Welcome" },
-              body: { stringValue: "Published stage only" },
-              version: { integerValue: "1" },
-            },
-          },
-        },
-        screenShare: {
-          mapValue: {
-            fields: {
-              status: { stringValue: "idle" },
-              shareId: { stringValue: "" },
-            },
-          },
-        },
-      },
-    },
-  );
-  assert.equal(createRoom.status, 200, JSON.stringify(createRoom.body));
-
-  const ownRoomRead = await firestoreDocumentRequest(
-    studentToken,
-    "GET",
-    "liveClassrooms/live-room-001",
-  );
-  assert.equal(ownRoomRead.status, 200, JSON.stringify(ownRoomRead.body));
-  const outsiderRoomRead = await firestoreDocumentRequest(
-    outsiderToken,
-    "GET",
-    "liveClassrooms/live-room-001",
-  );
-  assert.equal(outsiderRoomRead.status, 403, JSON.stringify(outsiderRoomRead.body));
-  const otherTeacherRoomRead = await firestoreDocumentRequest(
-    otherTeacherToken,
-    "GET",
-    "liveClassrooms/live-room-001",
-  );
-  assert.equal(
-    otherTeacherRoomRead.status,
-    403,
-    JSON.stringify(otherTeacherRoomRead.body),
-  );
-
-  const presenceTimestamp = new Date().toISOString();
-  const teacherPresenceBody = {
-    fields: {
-      classroomId: { stringValue: "live-room-001" },
-      uid: { stringValue: teacherUid },
-      role: { stringValue: "teacher" },
-      displayName: { stringValue: "Live Teacher" },
-      online: { booleanValue: true },
-      lastSeen: { timestampValue: presenceTimestamp },
-      lastSeenIso: { stringValue: presenceTimestamp },
-    },
-  };
-  const teacherPresence = await firestoreDocumentRequest(
-    teacherToken,
-    "PATCH",
-    `liveClassrooms/live-room-001/presence/${teacherUid}`,
-    teacherPresenceBody,
-  );
-  assert.equal(teacherPresence.status, 200, JSON.stringify(teacherPresence.body));
-  const studentReadsTeacherPresence = await firestoreDocumentRequest(
-    studentToken,
-    "GET",
-    `liveClassrooms/live-room-001/presence/${teacherUid}`,
-  );
-  assert.equal(
-    studentReadsTeacherPresence.status,
-    200,
-    JSON.stringify(studentReadsTeacherPresence.body),
-  );
-  const outsiderPresenceRead = await firestoreDocumentRequest(
-    outsiderToken,
-    "GET",
-    `liveClassrooms/live-room-001/presence/${teacherUid}`,
-  );
-  assert.equal(outsiderPresenceRead.status, 403, JSON.stringify(outsiderPresenceRead.body));
-
-  const studentPresenceBody = {
-    fields: {
-      classroomId: { stringValue: "live-room-001" },
-      uid: { stringValue: studentUid },
-      role: { stringValue: "student" },
-      displayName: { stringValue: "Live Student" },
-      online: { booleanValue: true },
-      lastSeen: { timestampValue: presenceTimestamp },
-      lastSeenIso: { stringValue: presenceTimestamp },
-    },
-  };
-  const studentPresence = await firestoreDocumentRequest(
-    studentToken,
-    "PATCH",
-    `liveClassrooms/live-room-001/presence/${studentUid}`,
-    studentPresenceBody,
-  );
-  assert.equal(studentPresence.status, 200, JSON.stringify(studentPresence.body));
-  const futurePresenceTimestamp = new Date(Date.now() + 5 * 60 * 1000).toISOString();
-  const forgedFuturePresence = await firestoreDocumentRequest(
-    studentToken,
-    "PATCH",
-    `liveClassrooms/live-room-001/presence/${studentUid}`,
-    {
-      fields: {
-        ...studentPresenceBody.fields,
-        lastSeen: { timestampValue: futurePresenceTimestamp },
-        lastSeenIso: { stringValue: futurePresenceTimestamp },
-      },
-    },
-  );
-  assert.equal(
-    forgedFuturePresence.status,
-    403,
-    JSON.stringify(forgedFuturePresence.body),
-  );
-  const forgedStudentPresence = await firestoreDocumentRequest(
-    otherTeacherToken,
-    "PATCH",
-    `liveClassrooms/live-room-001/presence/${otherTeacherUid}`,
-    {
-      fields: {
-        ...studentPresenceBody.fields,
-        uid: { stringValue: otherTeacherUid },
-      },
-    },
-  );
-  assert.equal(
-    forgedStudentPresence.status,
-    403,
-    JSON.stringify(forgedStudentPresence.body),
-  );
-  const forgedPresenceRole = await firestoreDocumentRequest(
-    studentToken,
-    "PATCH",
-    `liveClassrooms/live-room-001/presence/${studentUid}`,
-    {
-      fields: {
-        ...studentPresenceBody.fields,
-        role: { stringValue: "teacher" },
-      },
-    },
-  );
-  assert.equal(forgedPresenceRole.status, 403, JSON.stringify(forgedPresenceRole.body));
-
-  const studentRoomMutation = await firestoreDocumentRequest(
-    studentToken,
-    "PATCH",
-    "liveClassrooms/live-room-001",
-    { fields: { status: { stringValue: "ended" } } },
-  );
-  assert.equal(studentRoomMutation.status, 403, JSON.stringify(studentRoomMutation.body));
-
-  const publishQuestion = await firestoreDocumentRequest(
-    teacherToken,
-    "PATCH",
-    "liveClassrooms/live-room-001?updateMask.fieldPaths=activeScene&updateMask.fieldPaths=status&updateMask.fieldPaths=sceneVersion",
-    {
-      fields: {
-        activeScene: {
-          mapValue: {
-            fields: {
-              type: { stringValue: "short_answer" },
-              title: { stringValue: "Secure question" },
-              body: { stringValue: "Write the answer" },
-              version: { integerValue: "2" },
-            },
-          },
-        },
-        status: { stringValue: "live" },
-        sceneVersion: { integerValue: "2" },
-      },
-    },
-  );
-  assert.equal(publishQuestion.status, 200, JSON.stringify(publishQuestion.body));
-  const historyTimestamp = new Date().toISOString();
-  const historyBody = {
-    fields: {
-      classroomId: { stringValue: "live-room-001" },
-      sceneVersion: { integerValue: "2" },
-      eventType: { stringValue: "scene_published" },
-      scene: {
-        mapValue: {
-          fields: {
-            type: { stringValue: "short_answer" },
-            title: { stringValue: "Secure question" },
-            body: { stringValue: "Write the answer" },
-            version: { integerValue: "2" },
-          },
-        },
-      },
-      studentId: { stringValue: "live-student-record" },
-      studentName: { stringValue: "Live Student" },
-      teacherUid: { stringValue: teacherUid },
-      teacherName: { stringValue: "Live Teacher" },
-      createdAt: { timestampValue: historyTimestamp },
-      createdAtIso: { stringValue: historyTimestamp },
-    },
-  };
-  const teacherCreatesHistory = await firestoreDocumentRequest(
-    teacherToken,
-    "PATCH",
-    "liveClassrooms/live-room-001/scenes/scene-2",
-    historyBody,
-  );
-  assert.equal(
-    teacherCreatesHistory.status,
-    200,
-    JSON.stringify(teacherCreatesHistory.body),
-  );
-  const studentReadsHistory = await firestoreDocumentRequest(
-    studentToken,
-    "GET",
-    "liveClassrooms/live-room-001/scenes/scene-2",
-  );
-  assert.equal(studentReadsHistory.status, 200, JSON.stringify(studentReadsHistory.body));
-  const outsiderReadsHistory = await firestoreDocumentRequest(
-    outsiderToken,
-    "GET",
-    "liveClassrooms/live-room-001/scenes/scene-2",
-  );
-  assert.equal(outsiderReadsHistory.status, 403, JSON.stringify(outsiderReadsHistory.body));
-  const studentCreatesHistory = await firestoreDocumentRequest(
-    studentToken,
-    "PATCH",
-    "liveClassrooms/live-room-001/scenes/scene-2-forged",
-    historyBody,
-  );
-  assert.equal(
-    studentCreatesHistory.status,
-    403,
-    JSON.stringify(studentCreatesHistory.body),
-  );
-  const teacherChangesHistory = await firestoreDocumentRequest(
-    teacherToken,
-    "PATCH",
-    "liveClassrooms/live-room-001/scenes/scene-2",
-    {
-      fields: {
-        ...historyBody.fields,
-        eventType: { stringValue: "lesson_ended" },
-      },
-    },
-  );
-  assert.equal(
-    teacherChangesHistory.status,
-    403,
-    JSON.stringify(teacherChangesHistory.body),
-  );
-  const responseBody = {
-    fields: {
-      classroomId: { stringValue: "live-room-001" },
-      sceneVersion: { integerValue: "2" },
-      sceneType: { stringValue: "short_answer" },
-      studentId: { stringValue: "live-student-record" },
-      studentName: { stringValue: "Live Student" },
-      studentUid: { stringValue: studentUid },
-      answer: { stringValue: "Minu turvaline vastus" },
-    },
-  };
-  const ownResponse = await firestoreDocumentRequest(
-    studentToken,
-    "PATCH",
-    `liveClassrooms/live-room-001/responses/scene-2-${studentUid}`,
-    responseBody,
-  );
-  assert.equal(ownResponse.status, 200, JSON.stringify(ownResponse.body));
-  const outsiderResponse = await firestoreDocumentRequest(
-    outsiderToken,
-    "PATCH",
-    `liveClassrooms/live-room-001/responses/scene-2-${outsiderUid}`,
-    {
-      fields: {
-        ...responseBody.fields,
-        studentUid: { stringValue: outsiderUid },
-      },
-    },
-  );
-  assert.equal(outsiderResponse.status, 403, JSON.stringify(outsiderResponse.body));
-
-  const externalMaterialLink = await firestoreDocumentRequest(
-    teacherToken,
-    "PATCH",
-    "liveClassrooms/live-room-001?updateMask.fieldPaths=activeScene&updateMask.fieldPaths=sceneVersion",
-    {
-      fields: {
-        activeScene: {
-          mapValue: {
-            fields: {
-              type: { stringValue: "short_answer" },
-              title: { stringValue: "Unsafe link" },
-              body: { stringValue: "Must be rejected" },
-              version: { integerValue: "3" },
-              actionUrl: { stringValue: "https://evil.example/answer-key" },
-            },
-          },
-        },
-        sceneVersion: { integerValue: "3" },
-      },
-    },
-  );
-  assert.equal(
-    externalMaterialLink.status,
-    403,
-    JSON.stringify(externalMaterialLink.body),
-  );
-
-  const leakedAnswerKey = await firestoreDocumentRequest(
-    teacherToken,
-    "PATCH",
-    "liveClassrooms/live-room-001?updateMask.fieldPaths=activeScene&updateMask.fieldPaths=sceneVersion",
-    {
-      fields: {
-        activeScene: {
-          mapValue: {
-            fields: {
-              type: { stringValue: "short_answer" },
-              title: { stringValue: "Unsafe payload" },
-              body: { stringValue: "Must be rejected" },
-              version: { integerValue: "3" },
-              answerKey: { stringValue: "private" },
-            },
-          },
-        },
-        sceneVersion: { integerValue: "3" },
-      },
-    },
-  );
-  assert.equal(leakedAnswerKey.status, 403, JSON.stringify(leakedAnswerKey.body));
-
-  const jumpedSceneVersion = await firestoreDocumentRequest(
-    teacherToken,
-    "PATCH",
-    "liveClassrooms/live-room-001?updateMask.fieldPaths=activeScene&updateMask.fieldPaths=sceneVersion",
-    {
-      fields: {
-        activeScene: {
-          mapValue: {
-            fields: {
-              type: { stringValue: "message" },
-              title: { stringValue: "Skipped version" },
-              body: { stringValue: "Must be rejected" },
-              version: { integerValue: "4" },
-            },
-          },
-        },
-        sceneVersion: { integerValue: "4" },
-      },
-    },
-  );
-  assert.equal(jumpedSceneVersion.status, 403, JSON.stringify(jumpedSceneVersion.body));
-
-  const librarySceneFields = {
-    type: { stringValue: "short_answer" },
-    title: { stringValue: "Library task" },
-    body: { stringValue: "Write a public answer" },
-    version: { integerValue: "3" },
-    source: {
-      mapValue: {
-        fields: {
-          kind: { stringValue: "exercise" },
-          id: { stringValue: "exercise-001" },
-          type: { stringValue: "exercise" },
-        },
-      },
-    },
-    actionUrl: {
-      stringValue:
-        "/haldus-exercises/?exercise=exercise-001&student=live-student-record",
-    },
-  };
-  const libraryHistoryTimestamp = new Date().toISOString();
-  const publishLibraryMaterial = await firestoreCommitRequest(
-    teacherToken,
-    [
-      {
-        update: {
-          name:
-            `projects/${PROJECT_ID}/databases/(default)/documents/liveClassrooms/live-room-001`,
-          fields: {
-            activeScene: { mapValue: { fields: librarySceneFields } },
-            sceneVersion: { integerValue: "3" },
-          },
-        },
-        updateMask: { fieldPaths: ["activeScene", "sceneVersion"] },
-        currentDocument: { exists: true },
-      },
-      {
-        update: {
-          name:
-            `projects/${PROJECT_ID}/databases/(default)/documents/liveClassrooms/live-room-001/scenes/scene-3`,
-          fields: {
-            classroomId: { stringValue: "live-room-001" },
-            sceneVersion: { integerValue: "3" },
-            eventType: { stringValue: "material_published" },
-            scene: { mapValue: { fields: librarySceneFields } },
-            studentId: { stringValue: "live-student-record" },
-            studentName: { stringValue: "Live Student" },
-            teacherUid: { stringValue: teacherUid },
-            teacherName: { stringValue: "Live Teacher" },
-            createdAt: { timestampValue: libraryHistoryTimestamp },
-            createdAtIso: { stringValue: libraryHistoryTimestamp },
-          },
-        },
-        currentDocument: { exists: false },
-      },
-    ],
-  );
-  assert.equal(
-    publishLibraryMaterial.status,
-    200,
-    JSON.stringify(publishLibraryMaterial.body),
-  );
-
-  const publishScreen = await firestoreDocumentRequest(
-    teacherToken,
-    "PATCH",
-    "liveClassrooms/live-room-001?updateMask.fieldPaths=activeScene&updateMask.fieldPaths=sceneVersion&updateMask.fieldPaths=screenShare",
-    {
-      fields: {
-        activeScene: {
-          mapValue: {
-            fields: {
-              type: { stringValue: "screen" },
-              title: { stringValue: "Secure screen" },
-              body: { stringValue: "Selected window only" },
-              version: { integerValue: "4" },
-            },
-          },
-        },
-        sceneVersion: { integerValue: "4" },
-        screenShare: {
-          mapValue: {
-            fields: {
-              status: { stringValue: "active" },
-              shareId: { stringValue: "share-secure-001" },
-            },
-          },
-        },
-      },
-    },
-  );
-  assert.equal(publishScreen.status, 200, JSON.stringify(publishScreen.body));
-  const teacherSignal = await firestoreDocumentRequest(
-    teacherToken,
-    "PATCH",
-    "liveClassrooms/live-room-001/signals/offer-001",
-    {
-      fields: {
-        type: { stringValue: "offer" },
-        payload: { stringValue: "{\"type\":\"offer\",\"sdp\":\"emulator\"}" },
-        senderUid: { stringValue: teacherUid },
-        senderRole: { stringValue: "teacher" },
-        shareId: { stringValue: "share-secure-001" },
-      },
-    },
-  );
-  assert.equal(teacherSignal.status, 200, JSON.stringify(teacherSignal.body));
-  const ownSignalRead = await firestoreDocumentRequest(
-    studentToken,
-    "GET",
-    "liveClassrooms/live-room-001/signals/offer-001",
-  );
-  assert.equal(ownSignalRead.status, 200, JSON.stringify(ownSignalRead.body));
-  const outsiderSignalRead = await firestoreDocumentRequest(
-    outsiderToken,
-    "GET",
-    "liveClassrooms/live-room-001/signals/offer-001",
-  );
-  assert.equal(outsiderSignalRead.status, 403, JSON.stringify(outsiderSignalRead.body));
-
-  const endTimestamp = new Date().toISOString();
-  const endedSceneFields = {
-    type: { stringValue: "welcome" },
-    title: { stringValue: "Lesson ended" },
-    body: { stringValue: "Summary saved to the student cabinet" },
-    version: { integerValue: "5" },
-  };
-  const lessonSummaryFields = {
-    teacherComment: { stringValue: "Practised the past tense and speaking." },
-    achievedGoals: {
-      arrayValue: {
-        values: [
-          { stringValue: "Builds a past-tense sentence" },
-          { stringValue: "Uses the new vocabulary" },
-        ],
-      },
-    },
-    nextHomework: { stringValue: "Complete exercise 4." },
-    homeworkDue: { stringValue: "2026-08-05" },
-    homeworkId: { stringValue: "live-classroom-live-room-001" },
-  };
-  const endRoom = await firestoreCommitRequest(
-    teacherToken,
-    [
-      {
-        update: {
-          name:
-            `projects/${PROJECT_ID}/databases/(default)/documents/liveClassrooms/live-room-001`,
-          fields: {
-            activeScene: { mapValue: { fields: endedSceneFields } },
-            sceneVersion: { integerValue: "5" },
-            screenShare: {
-              mapValue: {
-                fields: {
-                  status: { stringValue: "idle" },
-                  shareId: { stringValue: "" },
-                },
-              },
-            },
-            status: { stringValue: "ended" },
-            endedAt: { timestampValue: endTimestamp },
-            lessonSummary: { mapValue: { fields: lessonSummaryFields } },
-            summaryVersion: { integerValue: "1" },
-          },
-        },
-        updateMask: {
-          fieldPaths: [
-            "activeScene",
-            "sceneVersion",
-            "screenShare",
-            "status",
-            "endedAt",
-            "lessonSummary",
-            "summaryVersion",
-          ],
-        },
-        currentDocument: { exists: true },
-      },
-      {
-        update: {
-          name:
-            `projects/${PROJECT_ID}/databases/(default)/documents/liveClassrooms/live-room-001/scenes/scene-5`,
-          fields: {
-            classroomId: { stringValue: "live-room-001" },
-            sceneVersion: { integerValue: "5" },
-            eventType: { stringValue: "lesson_ended" },
-            scene: { mapValue: { fields: endedSceneFields } },
-            studentId: { stringValue: "live-student-record" },
-            studentName: { stringValue: "Live Student" },
-            teacherUid: { stringValue: teacherUid },
-            teacherName: { stringValue: "Live Teacher" },
-            createdAt: { timestampValue: endTimestamp },
-            createdAtIso: { stringValue: endTimestamp },
-          },
-        },
-        currentDocument: { exists: false },
-      },
-      {
-        update: {
-          name:
-            `projects/${PROJECT_ID}/databases/(default)/documents/homework/live-classroom-live-room-001`,
-          fields: {
-            studentId: { stringValue: "live-student-record" },
-            studentName: { stringValue: "Live Student" },
-            task: { stringValue: "Complete exercise 4." },
-            due: { stringValue: "2026-08-05" },
-            status: { stringValue: "Ootel" },
-            sourceType: { stringValue: "live_classroom" },
-            sourceRoomId: { stringValue: "live-room-001" },
-            teacherUid: { stringValue: teacherUid },
-            teacherName: { stringValue: "Live Teacher" },
-            createdByUid: { stringValue: teacherUid },
-            createdAt: { timestampValue: endTimestamp },
-            createdAtIso: { stringValue: endTimestamp },
-          },
-        },
-        currentDocument: { exists: false },
-      },
-    ],
-  );
-  assert.equal(endRoom.status, 200, JSON.stringify(endRoom.body));
-  const studentEndedRoomRead = await firestoreDocumentRequest(
-    studentToken,
-    "GET",
-    "liveClassrooms/live-room-001",
-  );
-  assert.equal(
-    studentEndedRoomRead.status,
-    200,
-    JSON.stringify(studentEndedRoomRead.body),
-  );
-  assert.equal(
-    studentEndedRoomRead.body.fields.lessonSummary.mapValue.fields.homeworkId
-      .stringValue,
-    "live-classroom-live-room-001",
-  );
-  const studentHomeworkRead = await firestoreDocumentRequest(
-    studentToken,
-    "GET",
-    "homework/live-classroom-live-room-001",
-  );
-  assert.equal(
-    studentHomeworkRead.status,
-    200,
-    JSON.stringify(studentHomeworkRead.body),
-  );
-  const mutateEndedSummary = await firestoreDocumentRequest(
-    teacherToken,
-    "PATCH",
-    "liveClassrooms/live-room-001?updateMask.fieldPaths=lessonSummary",
-    {
-      fields: {
-        lessonSummary: {
-          mapValue: {
-            fields: {
-              ...lessonSummaryFields,
-              teacherComment: { stringValue: "Changed after completion" },
-            },
-          },
-        },
-      },
-    },
-  );
-  assert.equal(
-    mutateEndedSummary.status,
-    403,
-    JSON.stringify(mutateEndedSummary.body),
-  );
-  const reopenEndedRoom = await firestoreDocumentRequest(
-    teacherToken,
-    "PATCH",
-    "liveClassrooms/live-room-001?updateMask.fieldPaths=status",
-    { fields: { status: { stringValue: "live" } } },
-  );
-  assert.equal(reopenEndedRoom.status, 403, JSON.stringify(reopenEndedRoom.body));
-  const endedRoomPresence = await firestoreDocumentRequest(
-    studentToken,
-    "PATCH",
-    `liveClassrooms/live-room-001/presence/${studentUid}`,
-    {
-      fields: {
-        ...studentPresenceBody.fields,
-        lastSeen: { timestampValue: new Date().toISOString() },
-        lastSeenIso: { stringValue: new Date().toISOString() },
-      },
-    },
-  );
-  assert.equal(endedRoomPresence.status, 403, JSON.stringify(endedRoomPresence.body));
+  await db.collection("users").doc(teacherUid).set({ role: "teacher", displayName: "Retired Live Teacher", email: "retired-live-teacher@example.com" });
+  await db.collection("liveClassrooms").doc("retired-room").set({ teacherUid, studentId: "x", status: "active" });
+  for (const token of [adminToken, teacherToken]) {
+    const read = await firestoreDocumentRequest(token, "GET", "liveClassrooms/retired-room");
+    assert.equal(read.status, 403, JSON.stringify(read.body));
+    const create = await firestoreDocumentRequest(token, "PATCH", "liveClassrooms/retired-new", { fields: { teacherUid: { stringValue: teacherUid } } });
+    assert.equal(create.status, 403, JSON.stringify(create.body));
+  }
+  for (const path of ["taxPersonProfiles/p1", "didacticLibrary/d1", "reconciliation/r1", "taxPayers/t1", "workTimeAudit/w1", "financialPeriodClosures/2026-10"]) {
+    const read = await firestoreDocumentRequest(adminToken, "GET", path);
+    assert.equal(read.status, 403, `${path}: ${JSON.stringify(read.body)}`);
+  }
 });
 
 test("calendar OAuth credentials and deferred sync operations stay server-only", async () => {
@@ -4965,6 +4311,61 @@ test("partners on entry lines: OA / VM carry the supplier, a manual 2110 line ma
   assert.equal(storno.body.entry.lines[0].partner.id, kirsiId);
 });
 
+test("Partnerid: „Muu” partners via financeApi only, Ostjad derived from company invoices, all three types on entry lines (the accountant 2026-11-19)", async () => {
+  requireSafeEmulatorEnvironment();
+  if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT_ID });
+  const db = admin.firestore();
+  const adminToken = await createAdminToken();
+
+  // „Muu”: create, duplicate refused, import all or nothing and idempotent
+  const mta = await financeRequest(adminToken, "/accounting/partners", { partner: { name: "Maksu- ja Tolliamet", kind: "tax", regCode: "70000349" }, requestId: "acc_partner_2901" });
+  assert.equal(mta.status, 201, JSON.stringify(mta.body));
+  const mtaId = mta.body.partner.id;
+  assert.equal((await db.collection("accountingPartners").doc(mtaId).get()).data().kind, "tax");
+  assert.equal((await financeRequest(adminToken, "/accounting/partners", { partner: { name: "MTA", regCode: "70000349" }, requestId: "acc_partner_2902" })).status, 409);
+  const refused = await financeRequest(adminToken, "/accounting/partners/import", { rows: [{ name: "Eesti Töötukassa", kind: "public" }, { name: "eesti töötukassa" }], requestId: "acc_partner_import_2901" });
+  assert.equal(refused.status, 409, JSON.stringify(refused.body));
+  const imported = await financeRequest(adminToken, "/accounting/partners/import", { rows: [{ name: "Eesti Töötukassa", kind: "public", regCode: "70009770" }, { name: "Pavel Zakutailo", kind: "owner" }], requestId: "acc_partner_import_2902" });
+  assert.equal(imported.status, 201, JSON.stringify(imported.body));
+  assert.equal((await financeRequest(adminToken, "/accounting/partners/import", { rows: [{ name: "X" }], requestId: "acc_partner_import_2902" })).status, 200, "idempotent");
+  const ownerId = imported.body.created[1];
+  const renamed = await financeRequest(adminToken, "/accounting/partners", { partnerId: mtaId, partner: { name: "Maksu- ja Tolliamet", kind: "tax", regCode: "70000349", email: "emta@emta.ee" }, requestId: "acc_partner_2903" });
+  assert.equal(renamed.status, 201, JSON.stringify(renamed.body));
+  assert.equal((await db.collection("accountingPartners").doc(mtaId).get()).data().email, "emta@emta.ee");
+
+  // Ostjad: company invoices only; a company payer with its code, a private payer with its name only
+  await db.collection("invoices").doc("partner_inv_2901").set({ num: "KS-P1", date: "2029-01-10", issuer: "company", payerName: "Popovtakso OÜ", payerRegCode: "14112233", payerEmail: "arved@popov.test", studentId: "partner_student_1", amountCents: 9000 });
+  await db.collection("invoices").doc("partner_inv_2902").set({ num: "KS-P2", date: "2029-01-11", payerName: "Partner Lapsevanem", payerEmail: "vanem@example.test", studentId: "partner_student_2", amountCents: 5000 });
+  await db.collection("invoices").doc("partner_inv_2903").set({ num: "FIE-P3", date: "2029-01-12", issuer: "fie", payerName: "Partner FIE Klient", amountCents: 5000 });
+  const customers = await financeRequest(adminToken, "/accounting/partners/customers", {});
+  assert.equal(customers.status, 200, JSON.stringify(customers.body));
+  const popov = customers.body.customers.find((c) => c.id === "reg:14112233");
+  assert.deepEqual({ name: popov.name, regCode: popov.regCode, kind: popov.kind }, { name: "Popovtakso OÜ", regCode: "14112233", kind: "company" });
+  const parent = customers.body.customers.find((c) => c.name === "Partner Lapsevanem");
+  assert.equal(parent.regCode, "");
+  assert.equal(JSON.stringify(customers.body).includes("vanem@example.test"), false, "no e-mail leaves the server");
+  assert.equal(customers.body.customers.some((c) => c.name === "Partner FIE Klient"), false, "FIE invoices are not in the books");
+
+  // entry lines: an „other” partner must exist (its name from the card); a customer is kept with its name
+  const base = { date: "2029-01-15", description: "Tasaarvestus osanikuga", documentRef: "Leping P1", lines: [{ account: "1010", debitCents: 5000 }, { account: "2030", creditCents: 5000 }] };
+  const unknown = await financeRequest(adminToken, "/accounting/entries", { entry: { ...base, lines: [base.lines[0], { ...base.lines[1], partner: { type: "other", id: "nope", name: "Keegi" } }] }, requestId: "acc_manual_2029_0001" });
+  assert.equal(unknown.status, 400, JSON.stringify(unknown.body));
+  const withOwner = await financeRequest(adminToken, "/accounting/entries", { entry: { ...base, lines: [{ ...base.lines[0], partner: { type: "customer", id: "reg:14112233", name: "Popovtakso OÜ" } }, { ...base.lines[1], partner: { type: "other", id: ownerId, name: "vana" } }] }, requestId: "acc_manual_2029_0002" });
+  assert.equal(withOwner.status, 201, JSON.stringify(withOwner.body));
+  const stored = (await db.collection("accountingEntries").doc(withOwner.body.entry.id).get()).data();
+  assert.deepEqual(stored.lines.map((l) => l.partner), [{ type: "customer", id: "reg:14112233", name: "Popovtakso OÜ" }, { type: "other", id: ownerId, name: "Pavel Zakutailo" }]);
+
+  // the browser never writes accountingPartners; a teacher can neither read nor call the routes
+  const direct = await firestoreDocumentRequest(adminToken, "PATCH", `accountingPartners/${mtaId}`, { fields: { name: { stringValue: "forged" } } });
+  assert.equal(direct.status, 403, JSON.stringify(direct.body));
+  assert.equal((await firestoreDocumentRequest(adminToken, "GET", `accountingPartners/${mtaId}`)).status, 200);
+  const teacherToken = await createUserToken("partners-teacher@example.com");
+  await db.collection("users").doc(tokenUid(teacherToken)).set({ role: "teacher", displayName: "Partners Teacher" });
+  assert.equal((await firestoreDocumentRequest(teacherToken, "GET", `accountingPartners/${mtaId}`)).status, 403);
+  assert.equal((await financeRequest(teacherToken, "/accounting/partners/customers", {})).status, 403);
+  assert.equal((await financeRequest(teacherToken, "/accounting/partners", { partner: { name: "X" }, requestId: "acc_partner_2999" })).status, 403);
+});
+
 test("„Asenda konto” moves an account in many entries with history and audit, refuses a locked period, is idempotent and undoable (the accountant 2026-10-23)", async () => {
   requireSafeEmulatorEnvironment();
   if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT_ID });
@@ -5308,7 +4709,7 @@ test("„Minu kassa”: teacher hands cash to a listed receiver, receiver confir
   await db.collection("cashSettings").doc("receivers").delete();
   await Promise.all([
     db.collection("users").doc(adminUid).set({ role: "admin", displayName: "Pavel Admin", email: "zakutailo.pavel@gmail.com" }, { merge: true }),
-    db.collection("users").doc(oleksiyUid).set({ role: "admin", displayName: "Oleksiy Skoryk", email: "box-oleksiy@example.com" }),
+    db.collection("users").doc(oleksiyUid).set({ role: "admin", displayName: "Oleg Karu", email: "box-oleksiy@example.com" }),
     db.collection("users").doc(teacherUid).set({ role: "teacher", displayName: "Box Teacher", email: "box-teacher@example.com" }),
     db.collection("users").doc(otherUid).set({ role: "teacher", displayName: "Box Other", email: "box-other@example.com" }),
     db.collection("users").doc(tokenUid(financeToken)).set({ role: "finance", displayName: "Box Finance", email: "box-finance@example.com" }),

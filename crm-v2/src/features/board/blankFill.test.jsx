@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { vi } from 'vitest';
-import BlankFillText from './BlankFillText.jsx';
+import BlankFillText, { GapTextBox } from './BlankFillText.jsx';
 import { blankCount, blankParts, fillPatch, fillable } from './blankFill.js';
 
 describe('gaps in the teacher text (owner 2026-11-25)', () => {
@@ -33,5 +33,14 @@ describe('gaps in the teacher text (owner 2026-11-25)', () => {
     first.focus();
     fireEvent.keyDown(first, { key: 'Enter' });
     expect(globalThis.document.activeElement).toBe(second);
+  });
+
+  it('the box reports the height the browser draws, so the frame and the page follow it (owner 2026-12-03)', () => {
+    const spy = vi.spyOn(globalThis.HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(612.4);
+    const onHeight = vi.fn();
+    const { container } = render(<GapTextBox id="t1" onHeight={onHeight} style={{ fontSize: 18 }}><BlankFillText element={{ text: 'a ____ b', fills: {} }} onSave={() => {}} /></GapTextBox>);
+    expect(onHeight).toHaveBeenCalledWith('t1', 613);
+    expect(container.querySelector('.sb-text.has-gaps')).toHaveAttribute('data-element-id', 't1');
+    spy.mockRestore();
   });
 });

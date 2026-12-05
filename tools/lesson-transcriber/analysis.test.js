@@ -152,3 +152,24 @@ test('„Pole viga”: a correction dismissed in two lessons is skipped, one dis
   assert.equal(isDismissed(new Set(), 'a b', 'a c'), false);
   assert.equal(isDismissed(undefined, 'a b', 'a c'), false);
 });
+
+// second look (owner 2026-12-03): noise out, doubtful marked unsure, no verdict = unchanged; teacher recasts untouched
+test('applyReview drops noise, marks doubtful unsure and keeps the rest', () => {
+  const { parseReview, applyReview, reviewPrompt } = require('./analysis');
+  const teacher = { said: 'a', corrected: 'b', source: 'teacher' };
+  const real = { said: 'Ma teeks palju.', corrected: 'Ma teeksin palju.' };
+  const noise = { said: 'Tulla meelde, kust ma.', corrected: 'Tuleb nii kuus.' };
+  const doubt = { said: 'Siis ma ei saa jala.', corrected: 'Siis ma ei saa jalga.' };
+  const silent = { said: 'x', corrected: 'y' };
+  const sent = [real, noise, doubt, silent];
+  assert.match(reviewPrompt(sent), /4\. сказал\(а\): «x» → исправлено: «y»/);
+  const verdicts = parseReview('```json\n{"items":[{"n":1,"verdict":"real"},{"n":2,"verdict":"noise","why":"бессмыслица"},{"n":3,"verdict":"doubtful","why":"jalgsi"},{"n":9,"verdict":"noise"}]}\n```', sent.length);
+  assert.equal(verdicts.size, 3);
+  const out = applyReview([teacher, ...sent], sent, verdicts);
+  assert.deepEqual(out.errors.map((e) => e.said), ['a', 'Ma teeks palju.', 'Siis ma ei saa jala.', 'x']);
+  assert.equal(out.errors[2].unsure, true);
+  assert.equal(out.errors[2].review, 'jalgsi');
+  assert.deepEqual(out.dropped, [{ said: 'Tulla meelde, kust ma.', corrected: 'Tuleb nii kuus.', why: 'бессмыслица' }]);
+  assert.equal(out.doubtful, 1);
+  assert.equal(parseReview('not json', 3).size, 0);
+});

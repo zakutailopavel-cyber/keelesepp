@@ -1,66 +1,9 @@
 {
- "a2b1-module-01": [
-  "*|*|av-homecountry",
-  "*|*|av-kasuta2",
-  "*|*|av-kasuta2",
-  "*|*|av-retell2",
-  "*|*|av-voices",
-  "a2b1-002|discover|av-opener-numbers"
- ],
- "a2b1-module-02": [
-  "*|*|av-homecountry",
-  "*|*|av-kasuta2",
-  "*|*|av-voices",
-  "a2b1-006|discover|av-opener-numbers",
-  "a2b1-007|*|av-boltedon"
- ],
- "a2b1-module-05": [
-  "*|*|av-homecountry",
-  "*|*|av-retell2",
-  "*|*|av-voices",
-  "*|*|av-voices",
-  "a2b1-021|discover|av-opener-numbers",
-  "a2b1-021|discover|av-thinkvary"
- ],
- "a2b1-module-16": [
-  "*|*|av-homecountry",
-  "*|*|av-retell2",
-  "*|*|av-voices",
-  "a2b1-076|discover|av-opener-numbers",
-  "a2b1-077|*|av-boltedon"
- ],
- "a2b1-module-17": [
-  "*|*|av-homecountry",
-  "*|*|av-retell2",
-  "*|*|av-voices",
-  "a2b1-081|*|av-boltedon",
-  "a2b1-084|*|av-boltedon"
- ],
- "a2b1-module-18": [
-  "*|*|av-homecountry",
-  "*|*|av-retell2",
-  "*|*|av-voices",
-  "a2b1-086|*|av-boltedon",
-  "a2b1-086|discover|av-opener-numbers",
-  "a2b1-086|discover|av-thinkvary"
- ],
  "course:b1": [
   "*|*|av-thinkvary",
-  "*|*|av-thinkvary",
-  "a2b1-019|practice|av-fact-dup",
-  "a2b1-038|discover|av-fact-dup",
-  "a2b1-041|discover|av-fact-dup",
-  "a2b1-046|discover|av-fact-dup",
-  "a2b1-054|discover|av-fact-dup",
-  "a2b1-054|transfer|av-fact-dup",
-  "a2b1-071|discover|av-fact-dup",
-  "a2b1-073|practice|av-fact-dup",
-  "a2b1-081|discover|av-fact-dup",
-  "a2b1-085|practice|av-fact-dup",
-  "a2b1-086|discover|av-fact-dup"
+  "*|*|av-thinkvary"
  ],
  "b1b2-module-01": [
-  "*|*|av-kasuta2",
   "*|*|av-kasuta2"
  ],
  "b1b2-module-02": [
@@ -71,11 +14,9 @@
   "*|*|av-kasuta2"
  ],
  "b1b2-module-04": [
-  "*|*|av-kasuta2",
   "*|*|av-kasuta2"
  ],
  "b1b2-module-05": [
-  "*|*|av-kasuta2",
   "*|*|av-kasuta2"
  ],
  "b1b2-module-06": [
@@ -97,6 +38,21 @@
  "b1b2-module-11": [
   "*|*|av-kasuta2"
  ],
+ "b1b2-module-12": [
+  "*|*|av-kasuta2"
+ ],
+ "b1b2-module-13": [
+  "*|*|av-kasuta2"
+ ],
+ "b1b2-module-14": [
+  "*|*|av-kasuta2"
+ ],
+ "b1b2-module-15": [
+  "*|*|av-kasuta2"
+ ],
+ "b1b2-module-16": [
+  "*|*|av-kasuta2"
+ ],
  "b1b2-module-17": [
   "*|*|av-kasuta2",
   "b1b2-082|*|av-boltedon"
@@ -104,13 +60,5 @@
  "b1b2-module-18": [
   "*|*|av-kasuta2",
   "b1b2-086|*|av-boltedon"
- ],
- "course:b2": [
-  "*|*|av-thinkvary",
-  "*|*|av-thinkvary",
-  "b1b2-056|discover|av-fact-dup"
- ],
- "b1b2-module-12": [
-  "*|*|av-kasuta2"
  ]
 }

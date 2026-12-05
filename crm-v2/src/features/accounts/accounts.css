@@ -1,7 +1,7 @@
 .accounts-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:var(--radius-lg);background:#eef1f4;background:light-dark(#eef1f4,#171c22);margin:4px 0 16px}
 .accounts-tabs button{border:0;background:transparent;padding:8px 16px;border-radius:9px;font-weight:700;color:#42536a;color:light-dark(#42536a,#b9c2ce);cursor:pointer}
 .accounts-tabs button.is-active{background:#14243a;color:#fff}
-.accounts-notice{margin:0 0 14px;padding:12px 14px;border-radius:var(--radius-md);background:#e7f5f1;background:light-dark(#e7f5f1,#09201b);color:#0b5c4d;color:light-dark(#0b5c4d,#8cd3c0);font-weight:600}
+.accounts-notice{margin:0 0 14px;padding:12px 14px;border-radius:var(--radius-md);background:#eef1ff;background:light-dark(#eef1ff,#1a2140);color:#2a3fc0;color:light-dark(#2a3fc0,#93a6ff);font-weight:600}
 .accounts-list{display:grid;gap:12px}
 .account-row{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:18px 20px}
 .account-row__main{display:grid;gap:4px;min-width:0}

@@ -1,10 +1,11 @@
-import { GraduationCap, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { ArrowLeftRight, GraduationCap, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { Fragment, Suspense, useEffect, useMemo, useState } from 'react';
 import { lazyComponent } from '../../app/lazyComponent.js';
 import { NavLink, Outlet } from 'react-router-dom';
 import { navigationFor, settingsNavigation } from '../../app/navigation.js';
-import { useAuth, usePreviewNavigation } from '../../app/AuthContext.jsx';
-import { hasAnyRole, roleLabels } from '../../utils/roles.js';
+import { useAuth, usePreviewNavigation, useStudentRoleNavigation } from '../../app/AuthContext.jsx';
+import { maySwitchToStudent } from '../../app/studentRole.js';
+import { hasAnyRole, isOwnerEmail, roleLabels } from '../../utils/roles.js';
 import IconButton from '../ui/IconButton.jsx';
 import LessonInvitationOverlay from './LessonInvitationOverlay.jsx';
 import ThemeMenu from './ThemeMenu.jsx';
@@ -16,7 +17,6 @@ import AnnouncementGate from '../../features/announcements/AnnouncementGate.jsx'
 import { isLearnerAccount } from '../../features/announcements/announcementModel.js';
 import MissingDataGate from '../../features/missing-data/MissingDataGate.jsx';
 import useSidebarRail from './useSidebarRail.js';
-import { useMyCashTotals } from '../../features/cash/useMyCashTotals.js';
 import './appShell.css';
 
 // students only (it renders nothing for anyone else), so nobody else downloads it
@@ -43,32 +43,53 @@ const unmarkedLessonsService = { subscribeCount: lazySubscription(() => import('
 // „Minu kassa” (owner 2026-11-11): hand-overs that wait for this person's „Sain kätte” (badge on Kassa / Minu kassa)
 const cashPendingService = { subscribePendingIncoming: lazySubscription(() => import('../../services/firebase/cashBox.js').then((m) => m.cashBoxService), 'subscribePendingIncoming') };
 
+// „Vaheta roll”: does this staff account have its own student card (the same search as the cabinet's listSelf)?
+// Downloads the students service only for staff.
+const ownStudentCardService = {
+  hasOwnCard: (uid) => import('../../services/firebase/students.js').then((m) => m.studentsService.listSelf(uid)).then((items) => items.length > 0),
+};
+
 function initials(name) {
   return String(name || '?').split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
 }
 
-export default function AppShell({ approvals = accountApprovalsService, messages = messagesService, unmarked = unmarkedLessonsService, cashPending = cashPendingService, cashBox, announcements, missingData }) {
+export default function AppShell({ approvals = accountApprovalsService, messages = messagesService, unmarked = unmarkedLessonsService, cashPending = cashPendingService, ownCard = ownStudentCardService, announcements, missingData }) {
   const [menuOpen, setMenuOpen] = useState(false);
   // desktop: full menu or an icon rail that slides out on hover / focus (useSidebarRail.js); phones keep the off-canvas menu
   const sidebar = useSidebarRail();
   const railTitle = (label) => (sidebar.rail && !sidebar.peek ? label : undefined);
-  const { user, signOut, preview } = useAuth();
+  const { user, signOut, preview, adminUser, studentRole } = useAuth();
   const previewNavigation = usePreviewNavigation();
-  // „Minu kassa” (owner 2026-11-11): a teacher sees it only once they ever had cash or have a hand-over to answer; an
-  // admin has Kassa (with their own cash in it)
+  const studentRoleNavigation = useStudentRoleNavigation();
+  // „Vaheta roll” (owner 2026-11-30): only for staff, checked on the real account (also while in the student role);
+  // null = not known yet or the check failed (the item stays hidden), false = no card (the item explains), true = switch
+  const realUser = adminUser || user;
+  const canSwitch = maySwitchToStudent(realUser.roles) && !preview;
+  const [hasOwnCard, setHasOwnCard] = useState(null);
+  useEffect(() => {
+    if (!canSwitch || !realUser.uid || !ownCard?.hasOwnCard) return undefined;
+    let live = true;
+    Promise.resolve().then(() => ownCard.hasOwnCard(realUser.uid)).then((found) => { if (live) setHasOwnCard(Boolean(found)); }).catch(() => { if (live) setHasOwnCard(null); });
+    return () => { live = false; };
+  }, [canSwitch, ownCard, realUser.uid]);
+  // the card was unlinked meanwhile: back to the staff side
+  useEffect(() => { if (studentRole && hasOwnCard === false) studentRoleNavigation.stop(); },
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the navigation helper is rebuilt each render
+  [studentRole, hasOwnCard]);
+  // „Minu kassa”: every teacher sees it — since 2026-11-26 a teacher also records cash there („Sain sularaha”), so it
+  // can no longer wait for the first cash (owner 2026-11-11 showed it only after that); an admin has Kassa
   const teacherOnly = hasAnyRole(user.roles, ['teacher']) && !hasAnyRole(user.roles, ['admin']);
-  const myCash = useMyCashTotals(user.uid, { enabled: teacherOnly, ...(cashBox ? { service: cashBox } : {}) });
   const [cashToConfirm, setCashToConfirm] = useState(0);
   const staffAccount = hasAnyRole(user.roles, ['admin', 'teacher']);
   useEffect(() => {
     if (!staffAccount || !user.uid || !cashPending?.subscribePendingIncoming) return undefined;
     try { return cashPending.subscribePendingIncoming(user.uid, (items) => setCashToConfirm(items.length), () => setCashToConfirm(0)); } catch { return undefined; }
   }, [cashPending, staffAccount, user.uid]);
-  const flags = { myCash: teacherOnly && (Boolean(myCash?.ever) || cashToConfirm > 0) };
+  const flags = { myCash: teacherOnly, owner: isOwnerEmail(user.email) };
   const visibleNavigation = useMemo(() => navigationFor(user.roles)
     .filter((item) => hasAnyRole(user.roles, item.roles) && (!item.onlyWith || flags[item.onlyWith])),
   // eslint-disable-next-line react-hooks/exhaustive-deps -- flags is rebuilt each render from the one boolean below
-  [user.roles, flags.myCash]);
+  [user.roles, flags.myCash, flags.owner]);
   const showSettings = hasAnyRole(user.roles, settingsNavigation.roles);
   const canSearchStudents = hasAnyRole(user.roles, ['admin', 'teacher']);
   const showNotifications = hasAnyRole(user.roles, ['admin', 'teacher', 'finance']);
@@ -107,7 +128,8 @@ export default function AppShell({ approvals = accountApprovalsService, messages
 
   // „Teated”: a student / parent answers the school's open announcements before the CRM opens (not in the admin's preview);
   // then „Puuduvad andmed”: what is missing on their card(s) (MissingDataGate mounts only after the last announcement)
-  const gated = isLearnerAccount(user.roles) && !preview;
+  // (a staff member in the student role is not asked: his account is not a learner's account)
+  const gated = isLearnerAccount(user.roles) && !preview && !studentRole;
 
   return (
     <AnnouncementGate enabled={gated} user={user} onSignOut={signOut} {...(announcements ? { service: announcements } : {})}>
@@ -136,6 +158,8 @@ export default function AppShell({ approvals = accountApprovalsService, messages
           ))}
         </nav>
         <div className="sidebar-footer">
+          {canSwitch && hasOwnCard ? <button type="button" className="nav-item nav-item--switch" title={railTitle('Vaheta roll')} onClick={() => { setMenuOpen(false); sidebar.onNavigate?.(); if (studentRole) studentRoleNavigation.stop(); else studentRoleNavigation.start(); }}><ArrowLeftRight size={19} /><span className="nav-label">Vaheta roll<small className="nav-hint">{studentRole ? 'tagasi õpetajaks' : 'õpi oma õpilase kaardiga'}</small></span></button> : null}
+          {canSwitch && hasOwnCard === false && !studentRole ? <div className="nav-item nav-item--switch is-unavailable" aria-disabled="true" title={railTitle('Vaheta roll')}><ArrowLeftRight size={19} /><span className="nav-label">Vaheta roll<small className="nav-hint">Õpilase kaart puudub — admin seob selle „Seo kontoga” kaudu</small></span></div> : null}
           {showSettings ? <NavLink to={settingsNavigation.to} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`} title={railTitle(settingsNavigation.label)} onClick={sidebar.onNavigate}><settingsNavigation.icon size={19} /><span className="nav-label">{settingsNavigation.label}</span></NavLink> : null}
           <div className="profile-chip">
             <div className="avatar" title={railTitle(user.displayName)}>{initials(user.displayName)}</div>
@@ -152,8 +176,9 @@ export default function AppShell({ approvals = accountApprovalsService, messages
         <GuideBanner user={user} preview={preview} />
         <WhatsNewDialog user={user} preview={preview} />
         {testSessionName() && !preview ? <div className="preview-banner" role="status"><span><strong>Testõpilase seanss: {testSessionName()}</strong><small>Sa oled sisse logitud testõpilasena · administraatoriks naasmiseks logi uuesti sisse</small></span><button onClick={() => { clearTestSession(); signOut(); }}>Lõpeta testseanss</button></div> : null}
+        {studentRole && !preview ? <div className="preview-banner" role="status"><span><strong>Sa oled praegu õpilase rollis</strong><small>Sama konto, õpilase õigused · õpetaja menüü on peidus</small></span><button onClick={studentRoleNavigation.stop}>Tagasi õpetajaks</button></div> : null}
         {preview ? <div className="preview-banner" role="status"><span><strong>Vaatad süsteemi kasutajana: {user.displayName || user.email}</strong><small>Read-only tugivaade · administraatori seanss jääb aktiivseks</small></span><button onClick={previewNavigation.close}>Lõpeta vaade</button></div> : null}
-        <header className="topbar">
+        <header className={canSearchStudents || showNotifications ? 'topbar' : 'topbar is-bare'}>
           <IconButton className="mobile-only" data-tour="menu" label="Ava menüü" onClick={() => setMenuOpen(true)}><Menu size={21} /></IconButton>
           {canSearchStudents ? <Suspense fallback={null}><GlobalStudentSearch user={user} /></Suspense> : null}
           {showNotifications ? <div className="topbar-actions"><Suspense fallback={null}><NotificationCenter user={user} /></Suspense></div> : null}

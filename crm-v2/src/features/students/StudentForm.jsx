@@ -30,6 +30,8 @@ export default function StudentForm({ open, student, initial = null, teachers = 
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  // an existing card's parent e-mail: administrator only (firestore.rules students update)
+  const parentLocked = Boolean(student) && !canAssignTeacher;
 
   useEffect(() => {
     if (open) {
@@ -76,7 +78,11 @@ export default function StudentForm({ open, student, initial = null, teachers = 
         {similar.length ? <div className="form-grid__wide student-form__similar" role="status"><strong>Sama nimega õpilane on juba olemas.</strong> Kui see on sama laps ja ta alustab uut ainet, ära loo uut kaarti: ava tema kaart ja lisa „Õppesuunad” alla uus aine oma õpetaja ja tasemega.<ul>{similar.slice(0, 3).map((card) => <li key={card.id}><Link to={`/students/${encodeURIComponent(card.id)}?enrollments=1`} onClick={onClose}>{card.name}</Link> · {tracksOf(card).map((track) => [track.subject, track.teacher].filter(Boolean).join(' – ')).join(', ')}</li>)}</ul></div> : null}
         <Input label="Lapsevanema nimi" name="parentName" value={values.parentName} onChange={change} />
         {/* new invoices go here (functions index.js: parentEmail → payerEmail); issued invoices keep their address */}
-        <Input label="Lapsevanema e-post (arved)" name="parentEmail" type="email" value={values.parentEmail || ''} onChange={change} error={errors.parentEmail} />
+        {/* owner 2026-12-01: the parent's e-mail links the parent's account to the child — only the administrator changes it */}
+        <div>
+          <Input label="Lapsevanema e-post (arved)" name="parentEmail" type="email" value={values.parentEmail || ''} onChange={change} error={errors.parentEmail} readOnly={parentLocked} {...(parentLocked ? { 'aria-describedby': 'parent-email-admin' } : {})} />
+          {parentLocked ? <p id="parent-email-admin" className="form-hint">Muudab administraator</p> : null}
+        </div>
         <Input label="E-post" name="email" type="email" value={values.email} onChange={change} error={errors.email} />
         <Input label="Telefon" name="phone" value={values.phone} onChange={change} error={errors.phone} />
         {canAssignTeacher ? <Input label="Facebook (kasutajanimi või link)" name="facebook" value={values.facebook || ''} onChange={change} error={errors.facebook} /> : null}

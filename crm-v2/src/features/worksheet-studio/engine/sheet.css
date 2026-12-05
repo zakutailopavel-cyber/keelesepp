@@ -302,9 +302,19 @@
 .ws-card[data-cols="2"] :is(.ws-gaps, .ws-choice, .ws-order, .ws-rq, .ws-self-items) { columns: 2; column-gap: 6mm; }
 .ws-card[data-cols="3"] :is(.ws-gaps, .ws-choice, .ws-order, .ws-rq, .ws-self-items) { columns: 3; column-gap: 5mm; }
 .ws-card[data-cols] :is(.ws-gaps, .ws-choice, .ws-order, .ws-rq, .ws-self-items) > * { break-inside: avoid; }
-.ws-card[data-cols="2"] .ws-tf { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6mm; }
-.ws-card[data-cols="3"] .ws-tf { display: grid; grid-template-columns: 1fr 1fr 1fr; column-gap: 5mm; }
+.ws-card[data-cols="2"] .ws-tf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 6mm; }
+.ws-card[data-cols="3"] .ws-tf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 5mm; }
 .ws-card[data-cols] .ws-tf-head { display: none; }
+/* owner 2026-12-04 („что-то тут криво”): item columns inside a half-width card squeezed the sentences to one word per line
+   and pushed the boxes out. A card measures itself: under ~120mm its items stay in one column, the Õ/V head comes back,
+   and a long compound word breaks instead of running out of the card. */
+.ws-card { container: wscard / inline-size; overflow-wrap: anywhere; }
+@container wscard (max-width: 120mm) {
+  .ws-card[data-cols] :is(.ws-gaps, .ws-choice, .ws-order, .ws-rq, .ws-self-items) { columns: 1; }
+  .ws-card[data-cols] .ws-tf { display: block; }
+  .ws-card[data-cols] .ws-tf-head:not(.ws-narrow .ws-tf-head) { display: grid; }
+  .ws-rolecards, .ws-rolecards.has-three, .ws-summary.has-faces, .ws-letterparts-row { grid-template-columns: 1fr; }
+}
 .ws-card[data-size="small"] > :not(.ws-resize) { zoom: .88; }
 .ws-card[data-size="large"] > :not(.ws-resize) { zoom: 1.18; }
 .ws-card.has-example :is(.ws-gaps, .ws-choice, .ws-order, .ws-rq) > li:first-child,
@@ -359,6 +369,41 @@
 .ws-guidedletter { display: grid; gap: 2.5mm; }
 .ws-guidedletter textarea { min-height: 75mm; }
 .ws-guidedletter small { justify-self: end; color: var(--ks-muted); }
+.ws-rolecards.has-three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4mm; }
+/* magazine blocks (blocks/magazine.jsx): e-mail window, personal form, summary with faces, letter parts */
+.ws-mail { border: .3mm solid var(--ks-line); border-radius: 3mm; overflow: hidden; background: #fff; }
+.ws-mail-bar { background: var(--ks-green); height: 6mm; display: flex; align-items: center; gap: 1.4mm; padding: 0 3mm; }
+.ws-mail-bar i { width: 2mm; height: 2mm; border-radius: 50%; background: rgba(255, 255, 255, .7); }
+.ws-mail-row { display: grid; grid-template-columns: 16mm 1fr; align-items: center; gap: 2mm; padding: 2mm 3.5mm; border-bottom: .2mm solid var(--ks-line); }
+.ws-mail-row > span { color: var(--ks-muted); }
+.ws-mail-row > b { font-weight: 600; overflow-wrap: anywhere; }
+.ws-mail-body { padding: 2.5mm 3.5mm 0; }
+.ws-mail-greeting { margin: 0 0 1mm; }
+.ws-mail-body textarea { width: 100%; resize: none; border: 0; border-radius: 0; background: repeating-linear-gradient(to bottom, transparent 0, transparent 7mm, var(--ks-line) 7mm, var(--ks-line) 7.25mm); font: 10.5pt/7mm var(--font-body); color: var(--ks-ink); }
+.ws-mail-foot { display: flex; justify-content: space-between; align-items: center; gap: 3mm; padding: 2.5mm 3.5mm; }
+.ws-mail-send { background: var(--ks-green); color: #fff; font-weight: 700; padding: 1.4mm 5mm; border-radius: 1.6mm; }
+.ws-ankeet { border: .3mm solid var(--ks-line); border-radius: 3mm; padding: 3mm 4mm; background: #fff; display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: end; gap: 1.5mm 3mm; }
+.ws-ankeet-head { grid-column: 1 / -1; font: 800 11pt var(--font-head); letter-spacing: .06em; color: var(--ks-green); margin-bottom: 1mm; }
+.ws-ankeet-row { display: contents; }
+.ws-ankeet-row > span { font-weight: 600; }
+.ws-summary { display: grid; gap: 3mm 6mm; }
+.ws-summary.has-faces { grid-template-columns: 1fr auto; align-items: center; }
+.ws-summary-lines { margin: 0; padding-left: 5mm; display: grid; gap: 1.5mm; }
+.ws-summary-faces { display: flex; gap: 2mm; }
+.ws-summary-faces button { width: max(12mm, 44px); height: max(12mm, 44px); border-radius: 50%; border: .3mm solid var(--ks-line); background: #fff; font-size: 6.5mm; line-height: 1; padding: 0; cursor: pointer; }
+.ws-summary-faces button:disabled { cursor: default; color: inherit; opacity: 1; }
+.ws-summary-faces button.on { border-color: var(--ks-green); box-shadow: 0 0 0 .6mm var(--ks-green); }
+.ws-letterparts { display: grid; gap: 3mm; }
+.ws-letterparts-bank { display: flex; flex-wrap: wrap; gap: 1.6mm; }
+.ws-letterparts-bank span { background: var(--md-soft, #eef1ff); color: var(--md-deep, #2a3fc0); font-weight: 600; padding: .8mm 3mm; border-radius: 99mm; }
+.ws-letterparts-letter { border: .3mm solid var(--ks-line); border-radius: 3mm; background: #fff; padding: 2mm 4mm; }
+.ws-letterparts-row { display: grid; grid-template-columns: 1fr 38mm; gap: 4mm; align-items: center; padding: 1.8mm 0; border-bottom: .2mm dashed var(--ks-line); }
+.ws-letterparts-row:last-child { border-bottom: 0; }
+.ws-letterparts-row p { margin: 0; }
+.ws-letterparts-row .ws-sel { width: 100%; }
+.ws-letterparts-answer { display: block; min-height: 6mm; border-bottom: .3mm solid var(--ks-line); }
+.ws-letterparts-answer.is-ok { color: var(--ok); }
+.ws-letterparts-answer.is-bad { color: var(--bad); }
 .ws-rubric { display: grid; grid-template-columns: 1fr 1fr; border: .3mm solid var(--ks-line); }
 .ws-rubric label { display: flex; gap: 2mm; align-items: flex-start; padding: 2.5mm; border: .2mm solid var(--ks-line); }
 .ws-rubric input { width: 4mm; height: 4mm; }
@@ -471,7 +516,7 @@
 
 /* inline editing on the sheet (edit mode, double-click a text) */
 .mode-edit .ws-card .ws-body, .mode-edit .ws-card h3, .mode-edit .ws-card .ws-ch p, .mode-edit .ws-title, .mode-edit .ws-hdr { cursor: text; }
-.ws-inline-editing { outline: 2px solid var(--ks-green-2, var(--green)); outline-offset: 2px; border-radius: 4px; background: rgba(8,126,107,.06); cursor: text; user-select: text; -webkit-user-select: text; }
+.ws-inline-editing { outline: 2px solid var(--ks-green-2, var(--green)); outline-offset: 2px; border-radius: 4px; background: rgba(56,89,255,.06); cursor: text; user-select: text; -webkit-user-select: text; }
 
 /* edit mode: tools above the selected block, „+” to insert a block after it */
 .ws-toolbar { position: absolute; top: 0; right: 2mm; transform: translateY(calc(-100% - 2mm)); z-index: 6; display: flex; align-items: center; gap: 1px; padding: 4px; background: #111827; border-radius: 12px; box-shadow: 0 10px 28px rgba(17,24,39,.28); cursor: default; }
@@ -483,7 +528,7 @@
 .ws-toolbar button:disabled { opacity: .45; cursor: default; }
 .ws-toolbar button.is-danger:hover { background: #b42318; }
 .ws-toolbar svg { width: 15px; height: 15px; }
-.ws-insert { position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 55%); z-index: 5; width: 22px; height: 22px; border-radius: 50%; border: 0; background: var(--green); color: #fff; font: 800 15px/22px 'DM Sans', system-ui, sans-serif; padding: 0; cursor: pointer; opacity: 0; transition: opacity .15s, transform .15s; box-shadow: 0 3px 10px rgba(8,126,107,.35); }
+.ws-insert { position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 55%); z-index: 5; width: 22px; height: 22px; border-radius: 50%; border: 0; background: var(--green); color: #fff; font: 800 15px/22px 'DM Sans', system-ui, sans-serif; padding: 0; cursor: pointer; opacity: 0; transition: opacity .15s, transform .15s; box-shadow: 0 3px 10px rgba(56,89,255,.35); }
 .mode-edit .ws-card:hover > .ws-insert, .mode-edit .ws-card.selected > .ws-insert, .ws-insert:focus-visible { opacity: 1; }
 .ws-insert:hover { transform: translate(-50%, 55%) scale(1.12); }
 @media print { .ws-toolbar, .ws-insert { display: none !important; } }
@@ -502,7 +547,7 @@
   -webkit-box-decoration-break: clone;
 }
 /* Direct editing on the sheet (owner, 2026-10-09): tools on hover, a lit drop place, corner resize with the size */
-.mode-edit .ws-card.hovered { outline: 1.5px dashed rgba(8, 126, 107, .45); outline-offset: 1mm; }
+.mode-edit .ws-card.hovered { outline: 1.5px dashed rgba(56,89,255, .45); outline-offset: 1mm; }
 .mode-edit .ws-card.hovered > .ws-toolbar { opacity: .92; }
 .ws-resize-xy { right: -2.4mm; bottom: -2.4mm; width: 4.5mm; height: 4.5mm; cursor: nwse-resize; z-index: 4; }
 .ws-resize-xy::after { inset: 0; border-radius: 50%; background: #fff; border: .5mm solid var(--ks-green-2, #2f7d4c); opacity: 1; }
@@ -524,7 +569,7 @@
 .ws-arrow-hit { stroke: transparent; stroke-width: 16; }
 .ws-arrow-line { stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; }
 .ws-arrow-head { fill: currentColor; }
-.ws-marks-svg g.is-selected .ws-arrow-line { filter: drop-shadow(0 0 2px rgba(8, 126, 107, .8)); }
+.ws-marks-svg g.is-selected .ws-arrow-line { filter: drop-shadow(0 0 2px rgba(56,89,255, .8)); }
 .ws-mark { position: absolute; box-sizing: border-box; outline: none; }
 .ws-mark.is-note { padding: 2mm 3mm; background: #fffbe6; color: #3d2f05; border: .45mm solid var(--mark-c); border-radius: 3mm; font-size: 10.5pt; line-height: 1.3; box-shadow: 0 .8mm 2mm rgba(23, 58, 99, .15); white-space: pre-wrap; }
 .ws-mark.is-note::after { content: ''; position: absolute; left: 5mm; bottom: -2.6mm; width: 4mm; height: 4mm; background: #fffbe6; border-right: .45mm solid var(--mark-c); border-bottom: .45mm solid var(--mark-c); transform: rotate(45deg); }
@@ -544,7 +589,7 @@
 
 /* lines that can be edited on the sheet (double-click) */
 .mode-edit .ws-card [data-edit] { cursor: text; border-radius: 1.5mm; transition: background-color .12s; }
-.mode-edit .ws-card [data-edit]:hover { background-color: rgba(8, 126, 107, .08); box-shadow: 0 0 0 1.5mm rgba(8, 126, 107, .08); }
+.mode-edit .ws-card [data-edit]:hover { background-color: rgba(56,89,255, .08); box-shadow: 0 0 0 1.5mm rgba(56,89,255, .08); }
 .ws-float-edit { box-sizing: border-box; padding: 6px 9px; font: 500 15px/1.35 'DM Sans', system-ui, sans-serif; color: #17253a; background: #fff; border: 2px solid var(--green); border-radius: 8px; box-shadow: 0 10px 28px rgba(16, 35, 57, .25); resize: none; outline: none; overflow: hidden; }
 .ws-reading > .ws-audio, .ws-dialog > .ws-audio { grid-column: 1 / -1; align-self: start; }
 
@@ -660,6 +705,74 @@
 .ws-root.theme-klassika .ws-passage, .ws-root.theme-klassika .ws-bank { border: .3mm solid #1d2b4a; background: #fff; padding: 3mm 4mm; }
 .ws-root.theme-klassika .ws-fl { color: #1d2b4a; font-family: var(--font-head); text-transform: uppercase; }
 .ws-root.theme-klassika .ws-runhead { border-bottom-color: #1d2b4a; font-family: var(--font-head); }
+
+/* Moodne — the house look since 2026-12-03 (owner's Miro samples, site palette): a white magazine page, the level as a
+   soft blue chip, a big uppercase title, blue numbered task headings, soft blue / cream boxes, word-bank pills */
+.ws-root.theme-moodne { --ks-navy: #1c1c1e; --ks-ink: #1c1c1e; --ks-muted: #6b6f7b; --ks-line: #c7cad5; --ks-green: #3859ff; --ks-green-2: #3859ff; --md-blue: #3859ff; --md-deep: #2a3fc0; --md-soft: #eef1ff; --md-cream: #fff7ec; --md-rule: #e9eaef; --radius: 3mm; --font-head: 'Rubik', system-ui, sans-serif; --font-body: 'Nunito Sans', system-ui, sans-serif; }
+.ws-root.theme-moodne :is(.ws-page, .ws-page-measure) { background: #fff; padding: 12mm 11mm 9mm; }
+/* header: level chip · can-do line · logo; the title under it, centred, with a soft rule */
+.ws-root.theme-moodne .ws-hdr { grid-template-columns: auto 1fr auto; align-items: center; gap: 5mm; }
+.ws-root.theme-moodne .ws-lvl { grid-column: 1; grid-row: 1; background: var(--md-soft); color: var(--md-deep); border-radius: 2mm; padding: 1.6mm 3.6mm; display: flex; align-items: baseline; gap: 2mm; }
+.ws-root.theme-moodne .ws-lvl .ws-big { font: 700 15pt/1 var(--font-head); }
+.ws-root.theme-moodne .ws-lvl .ws-t { display: none; }
+.ws-root.theme-moodne .ws-hbox { grid-column: 2; grid-row: 1; background: transparent; padding: 0; text-align: center; }
+.ws-root.theme-moodne .ws-hbox > b, .ws-root.theme-moodne .ws-mod { display: none; }
+.ws-root.theme-moodne .ws-cando { justify-content: center; color: var(--ks-muted); font-size: 11pt; }
+.ws-root.theme-moodne .ws-target { width: 7mm; height: 7mm; }
+.ws-root.theme-moodne .ws-brand { grid-column: 3; grid-row: 1; justify-content: flex-end; }
+.ws-root.theme-moodne .ws-logo { font: 700 15pt/1 var(--font-head); color: var(--ks-navy); text-align: right; }
+.ws-root.theme-moodne .ws-logo small { font: 500 9pt var(--font-head); color: var(--ks-muted); }
+.ws-root.theme-moodne .ws-slogan { display: none; }
+.ws-root.theme-moodne .ws-title { text-align: center; padding-bottom: 3.5mm; border-bottom: .7mm solid var(--md-soft); }
+.ws-root.theme-moodne .ws-title h2 { font: 800 34pt/1.04 var(--font-head); text-transform: uppercase; letter-spacing: .6pt; color: var(--ks-navy); }
+.ws-root.theme-moodne .ws-title p { color: var(--md-blue); font: 600 13.5pt var(--font-head); margin-top: 1.6mm; }
+.ws-when { display: flex; justify-content: center; gap: 4mm; margin-top: 1.6mm; font: 600 10.5pt var(--font-head); color: var(--ks-muted); }
+.ws-when-lesson { background: var(--md-soft, #edf5fd); color: var(--md-deep, var(--ks-navy)); border-radius: 1.6mm; padding: .4mm 2.4mm; text-transform: uppercase; }
+.ws-when-time { display: inline-flex; align-items: center; gap: 1mm; } .ws-when-time svg { width: 4.2mm; height: 4.2mm; }
+.ws-when-points { color: var(--ks-green); }
+/* kontrolltöö points next to a task (engine/points.js) */
+.ws-points { float: right; margin: 0 0 1mm 3mm; white-space: nowrap; font: 700 10.5pt var(--font-head); color: var(--ks-green); border: .35mm solid currentColor; border-radius: 99mm; padding: .8mm 3mm; }
+/* tasks: a light page — white cards have no box, a tinted card is a soft panel */
+.ws-root.theme-moodne .ws-card:not(.plain) { border-radius: var(--radius); padding: 3.4mm 3.8mm 4mm; }
+.ws-root.theme-moodne .ws-card:not(.plain)[style*="background: rgb(255, 255, 255)"] { padding: 1.5mm .5mm 2mm; }
+.ws-root.theme-moodne .ws-ch { grid-template-columns: 8.5mm 1fr; gap: 2.6mm; align-items: center; margin-bottom: 2.6mm; }
+.ws-root.theme-moodne .ws-num { width: 8.5mm; height: 8.5mm; font: 700 12.5pt var(--font-head); }
+.ws-root.theme-moodne .ws-ch h3 { font: 700 13.5pt/1.2 var(--font-head); text-transform: uppercase; letter-spacing: .4pt; color: var(--ws-badge, var(--md-deep)); }
+.ws-root.theme-moodne .ws-ch h3 span { font-weight: 600; font-size: 12pt; text-transform: none; letter-spacing: 0; }
+.ws-root.theme-moodne .ws-ch p { color: var(--ks-muted); font-size: 11.5pt; margin-top: .6mm; }
+/* boxes and pills */
+.ws-root.theme-moodne .ws-passage { background: var(--md-cream); border-radius: 3mm; padding: 3.5mm 4.5mm; }
+.ws-root.theme-moodne .ws-passage h4 { color: #8a4b00; text-transform: uppercase; letter-spacing: .4pt; font-weight: 700; }
+.ws-root.theme-moodne :is(.ws-notice, .ws-tip) { background: var(--md-soft); border-radius: 3mm; }
+.ws-root.theme-moodne .ws-notice b, .ws-root.theme-moodne .ws-tip b { color: var(--md-deep); }
+.ws-root.theme-moodne .ws-bank { background: transparent; padding: 0; justify-content: flex-start; gap: 2mm; margin-bottom: 3mm; }
+.ws-root.theme-moodne .ws-bank-w { background: var(--md-soft); color: var(--md-deep); font: 600 11.5pt var(--font-body); padding: .8mm 3.2mm; }
+.ws-root.theme-moodne.mode-interactive .ws-bank-w:hover { background: #dfe5ff; }
+.ws-root.theme-moodne .ws-bank-w.sel { background: var(--md-blue); color: #fff; }
+.ws-root.theme-moodne .ws-line { color: var(--md-deep); }
+.ws-root.theme-moodne .ws-line:focus { border-bottom-color: var(--md-blue); background: rgba(56, 89, 255, .05); }
+.ws-root.theme-moodne :is(.ws-dot, .ws-box, .ws-tfbox) { border-color: var(--md-blue); }
+.ws-root.theme-moodne .ws-tf-head b { color: var(--md-deep); }
+.ws-root.theme-moodne .ws-tf-row { border-bottom-color: var(--md-rule); }
+.ws-root.theme-moodne .ws-table { background: #fff; border: .3mm solid var(--md-rule); border-radius: 2.5mm; }
+.ws-root.theme-moodne .ws-table th { background: var(--md-soft); color: var(--md-deep); font: 600 11pt var(--font-head); }
+.ws-root.theme-moodne .ws-table td { border-top-color: var(--md-rule); }
+/* pictures: rounded photos, word tiles with a caption */
+.ws-root.theme-moodne .ws-photo { border-radius: 2.6mm; background: #f1f3f8; }
+.ws-root.theme-moodne .ws-pics .ws-pic { border: .3mm solid var(--md-rule); border-radius: 2.6mm; padding: 1.4mm; }
+.ws-root.theme-moodne .ws-cap { font-weight: 600; }
+.ws-root.theme-moodne .ws-circ { border-color: var(--md-blue); color: var(--md-deep); }
+.ws-root.theme-moodne .ws-wordstrip li { border: .3mm solid var(--md-rule); border-radius: 2.6mm; padding: 1.6mm 1.2mm 1.2mm; }
+.ws-root.theme-moodne .ws-wordstrip .ws-photo { border: 0; }
+.ws-root.theme-moodne .ws-wordstrip span { color: var(--ks-navy); font-weight: 600; }
+.ws-root.theme-moodne .ws-pic-letter, .ws-root.theme-moodne .ws-picrow::before { background: var(--md-blue); }
+.ws-root.theme-moodne .ws-profile { border-color: var(--md-rule); }
+.ws-root.theme-moodne .ws-profile-name { color: var(--md-deep); }
+/* running head and footer */
+.ws-root.theme-moodne .ws-runhead { border-bottom: .5mm solid var(--md-soft); color: var(--ks-muted); font-family: var(--font-head); font-weight: 600; }
+.ws-root.theme-moodne .ws-fl { color: var(--ks-navy); font: 700 12pt var(--font-head); }
+.ws-root.theme-moodne .ws-fl small { color: var(--ks-muted); font-weight: 500; }
+.ws-root.theme-moodne .ws-url { color: var(--ks-muted); }
 
 /* ── picture tasks (blocks/picture.jsx) ── */
 .ws-picmatch { display: grid; grid-template-columns: minmax(48mm, 1fr) 2.6fr; gap: 5mm; align-items: start; }

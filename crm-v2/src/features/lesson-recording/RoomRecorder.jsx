@@ -19,30 +19,51 @@ export const AUDIO_BITS = 32000;
 // `nextSeq` numbers the files per track across restarts (reconnect, another microphone), so a restarted track never
 // overwrites an uploaded file (Storage allows overwrites while the recording is open).
 class TrackRecorder {
-  constructor({ track, stream, t0, onSegment, nextSeq }) {
-    this.track = track; this.t0 = t0; this.onSegment = onSegment; this.nextSeq = nextSeq; this.stopped = false;
-    this.stream = new MediaStream(stream.getAudioTracks());
+  constructor({ track, stream, t0, onSegment, nextSeq, onFail = () => {} }) {
+    this.track = track; this.t0 = t0; this.onSegment = onSegment; this.nextSeq = nextSeq; this.onFail = onFail; this.stopped = false;
+    this.source = stream;
     this.mime = pickMime();
-    this.next();
-    this.timer = setInterval(() => this.rotate(), SEGMENT_MS);
+    if (this.next()) this.timer = setInterval(() => this.rotate(), SEGMENT_MS);
   }
+  // clientErrors 2026-12 (45× „Failed to execute 'start' on 'MediaRecorder'”): every new file takes the source's audio
+  // tracks as they are now — a microphone switched or reconnected meanwhile left the old copy with an ended track, and
+  // starting on it throws. A refused start is tried once more with the browser's defaults; failing that, the track
+  // stops and the room says so instead of throwing from the timer.
   next() {
-    const rec = new MediaRecorder(this.stream, { ...(this.mime ? { mimeType: this.mime } : {}), audioBitsPerSecond: AUDIO_BITS });
+    const live = (this.source?.getAudioTracks?.() || []).filter((item) => item.readyState !== 'ended');
+    if (!live.length) { this.fail(new Error('no live audio track')); return false; }
+    this.stream = new MediaStream(live);
     const chunks = [];
     const startMs = Date.now() - this.t0;
+    const attempt = (options) => {
+      const rec = new MediaRecorder(this.stream, options);
+      rec.ondataavailable = (e) => { if (e.data?.size) chunks.push(e.data); };
+      rec.start();
+      return rec;
+    };
+    let rec;
+    try { rec = attempt({ ...(this.mime ? { mimeType: this.mime } : {}), audioBitsPerSecond: AUDIO_BITS }); } catch {
+      try { rec = attempt(undefined); } catch (err) { this.fail(err); return false; }
+    }
     const seq = this.nextSeq();
-    rec.ondataavailable = (e) => { if (e.data?.size) chunks.push(e.data); };
     rec.onstop = () => {
       const blob = new Blob(chunks, { type: rec.mimeType || this.mime || 'audio/webm' });
       this.onSegment({ track: this.track, seq, blob, startMs, durationMs: Date.now() - this.t0 - startMs });
     };
-    rec.start();
     this.rec = rec;
+    return true;
+  }
+  fail(err) {
+    if (this.stopped) return;
+    this.stopped = true;
+    clearInterval(this.timer);
+    this.onFail(err);
   }
   rotate() {
     if (this.stopped) return;
     const old = this.rec;
     this.next();
+    // the old file is closed (and uploaded) even when the next one could not start
     if (old?.state === 'recording') old.stop();
   }
   // „Tekst kohe”: close the current file now (and start the 5-minute clock again)
@@ -74,6 +95,7 @@ export default function RoomRecorder({
   const ctx = useRef({ id: '', t0: 0, teacher: null, student: null, uploads: [], seq: { teacher: 0, student: 0 } });
   const recorder = (track, stream) => new TrackRecorder({
     track, stream, t0: ctx.current.t0, onSegment: upload,
+    onFail: () => { if (alive.current) setError(track === 'teacher' ? 'Salvestus katkes: mikrofoni ei saanud kasutada. Kontrolli mikrofoni ja alusta uuesti.' : 'Õpilase heli salvestus katkes.'); },
     nextSeq: () => { const c = ctx.current; const value = c.seq[track]; c.seq[track] = value + 1; return value; },
   });
 

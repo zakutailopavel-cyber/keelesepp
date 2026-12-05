@@ -66,6 +66,7 @@ test("teacher clear plan includes owned individual and group lessons without tou
     groups: [
       {
         id: "group-one",
+        teacherUid: "teacher-pavel",
         teacher: "Pavel",
         lessons: [
           { id: "group-past", date: "2026-08-20" },
@@ -75,17 +76,18 @@ test("teacher clear plan includes owned individual and group lessons without tou
       { id: "group-other", teacher: "Elena", lessons: [{ id: "other-series", recurring: true, day: "Fri" }] },
     ],
   });
-  assert.deepEqual(plan.schedulePatches.map(item => item.id), ["own-series", "legacy-own"]);
+  // a record without teacherUid is never owned by name (security audit 2026-12-01)
+  assert.deepEqual(plan.schedulePatches.map(item => item.id), ["own-series"]);
   assert.equal(plan.groupPatches.length, 1);
   assert.equal(plan.groupPatches[0].changedLessonCount, 1);
   assert.equal(plan.groupPatches[0].lessons[1].endDate, "2026-08-30");
   assert.deepEqual(plan.summary, {
-    scheduleCount: 2,
+    scheduleCount: 1,
     groupLessonCount: 1,
     groupDocumentCount: 1,
-    totalCount: 3,
+    totalCount: 2,
     externalGoogleCount: 1,
-    cancelledSingleCount: 1,
+    cancelledSingleCount: 0,
     cancelledSeriesCount: 0,
     truncatedSeriesCount: 1,
     cancelledExternalGoogleCount: 0,
@@ -113,4 +115,12 @@ test("future clear can explicitly suppress and remove owned Google events", () =
   assert.equal(plan.summary.totalCount, 1);
   assert.equal(plan.summary.externalGoogleCount, 1);
   assert.equal(plan.summary.cancelledExternalGoogleCount, 1);
+});
+
+test("ownership is by teacherUid only: a matching display name never owns a record (security audit 2026-12-01)", () => {
+  const { teacherOwnsRecord } = require("./schedule-clear-core");
+  assert.equal(teacherOwnsRecord({ teacherUid: "t1", teacher: "Anna" }, "t1", "Anna"), true);
+  assert.equal(teacherOwnsRecord({ teacherUid: "t1", teacher: "Anna" }, "t2", "Anna"), false);
+  assert.equal(teacherOwnsRecord({ teacher: "Anna" }, "t2", "Anna"), false);
+  assert.equal(teacherOwnsRecord({ teacher: "Anna" }, "", ""), false);
 });

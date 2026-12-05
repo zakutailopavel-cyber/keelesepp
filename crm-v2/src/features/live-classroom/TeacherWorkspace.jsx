@@ -1,4 +1,4 @@
-import { ArrowLeft, ClipboardList, Copy, GraduationCap, Link2, LibraryBig, Redo2, Search, Undo2, UserRound, Users, Video, X, XCircle } from 'lucide-react';
+import { ArrowLeft, ClipboardList, Copy, GraduationCap, Link2, LibraryBig, MoreHorizontal, Redo2, Search, Undo2, UserRound, Users, Video, X, XCircle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, EmptyState, ErrorState, Input, LoadingState } from '../../components/ui/index.js';
 import StudentBoard from '../board/StudentBoard.jsx';
@@ -8,6 +8,7 @@ import { RoomWorksheetContent, RoomWorksheetPicker } from '../worksheet-studio/R
 import { usePastSheets } from './usePastSheets.jsx';
 import { prepRoomKey } from '../worksheet-studio/roomWorksheetChoices.js';
 import ActiveLessonsMenu from './ActiveLessonsMenu.jsx';
+import { InviteWaitPill, InviteWaitSteps, useInviteWait } from './InviteWait.jsx';
 import { homeworkService } from '../../services/firebase/homework.js';
 import { studentBoardService } from '../../services/firebase/studentBoard.js';
 import LearnerSnapshotCard from '../learner/LearnerSnapshotCard.jsx';
@@ -20,7 +21,7 @@ export default function TeacherWorkspace({
   user, studentsState, selectedId, onSelect, title, onTitle, onInvite, inviting = false, onGuestLink, linking = false, pending = null, onCancel,
   cancelling = false, resumable = null, onResume, onBack, error = '', boardService, library,
   groupIds = [], onToggleGroup, onInviteGroup, invitingGroup = false, openGroups = [], onOpenGroup, homework = homeworkService, observerService,
-  learnerRepository,
+  learnerRepository, seenService,
 }) {
   const [mode, setMode] = useState('single');
   const group = mode === 'group';
@@ -29,6 +30,12 @@ export default function TeacherWorkspace({
   const [history, setHistory] = useState({ canUndo: false, canRedo: false });
   const [notice, setNotice] = useState('');
   const boardRef = useRef(null);
+  // phones (owner 2026-12-04, mockup „Tööruum telefonis”): one top row (back, student, „⋯”), the rest in the „⋯” menu,
+  // undo/redo over the board, the pages and the main action („Kutsu tundi”) at the bottom — like the lesson room itself
+  const phone = usePhone();
+  const [menu, setMenu] = useState(false);
+  const fromMenu = (action) => () => { setMenu(false); action(); };
+  const wait = useInviteWait(pending && !pending.guestUrl ? pending : null, ...(seenService ? [seenService] : []));
   const studentId = pending?.studentId || selectedId;
   const student = studentsState.items.find((item) => item.id === studentId) || null;
   const visible = useMemo(() => studentsState.items.filter((item) => `${item.name} ${item.subject} ${item.level}`.toLocaleLowerCase('et').includes(search.toLocaleLowerCase('et'))), [search, studentsState.items]);
@@ -71,8 +78,28 @@ export default function TeacherWorkspace({
   const pastSheets = usePastSheets({ homework, studentId: student?.id || '', role: 'teacher' });
 
   return (
-    <div className="lr lw" role="region" aria-label="Tööruum">
-      <header className="lr-top lw-top">
+    <div className={`lr lw${phone ? ' lr--phone lw--phone' : ''}`} role="region" aria-label="Tööruum">
+      {phone ? <PhoneTop {...{ onBack, studentsState, group, student, visible, search, setSearch, pending, onSelect, setPanel, menu, setMenu }} /> : null}
+      {phone && menu ? <div className="lr-menu lw-menu" role="menu" aria-label="Rohkem">
+        {onInviteGroup ? <div className="ed-seg lw-mode" role="group" aria-label="Tunni liik">
+          <button type="button" aria-pressed={!group} className={!group ? 'is-active' : ''} onClick={() => setMode('single')}>Üks õpilane</button>
+          <button type="button" aria-pressed={group} className={group ? 'is-active' : ''} onClick={() => setMode('group')}><Users size={14} /> Grupitund</button>
+        </div> : null}
+        {student && !group ? <>
+          <button type="button" role="menuitem" onClick={fromMenu(() => setPanel('learner'))}><UserRound size={16} aria-hidden="true" /> Õpilane</button>
+          <button type="button" role="menuitem" onClick={fromMenu(() => setPanel('worksheets'))}><ClipboardList size={16} aria-hidden="true" /> Töölehed{prepared.length ? ` (${prepared.length})` : ''}</button>
+          <button type="button" role="menuitem" onClick={fromMenu(() => setPanel('materials'))}><LibraryBig size={16} aria-hidden="true" /> Materjalid</button>
+        </> : null}
+        {resumable ? <button type="button" role="menuitem" onClick={fromMenu(onResume)}><Video size={16} aria-hidden="true" /> Tagasi tundi: {resumable.studentName}</button> : null}
+        {openGroups.map((item) => <button key={item.id} type="button" role="menuitem" onClick={fromMenu(() => onOpenGroup?.(item.id))}><Users size={16} aria-hidden="true" /> Tagasi grupitundi: {item.title}</button>)}
+        {user?.roles?.includes('admin') ? <ActiveLessonsMenu {...(observerService ? { service: observerService } : {})} /> : null}
+        {(student && !pending) || group ? <><hr /><Input aria-label="Tunni pealkiri" value={title} maxLength={160} placeholder={group ? 'Grupitunni pealkiri' : 'Tunni pealkiri'} onChange={(event) => onTitle(event.target.value)} /></> : null}
+      </div> : null}
+      {phone && pending ? <div className="lw-phone-status">
+        {pending.guestUrl ? <GuestLinkBox url={pending.guestUrl} studentName={pending.studentName} />
+          : wait ? <InviteWaitPill wait={wait} /> : <span className="lr-pill lw-pending" role="status">Kutse saadetud — ootan: {pending.studentName}</span>}
+      </div> : null}
+      {phone ? null : <header className="lr-top lw-top">
         <div className="lr-top__group lw-pick">
           {onBack ? <button type="button" className="lr-icon" aria-label="Tagasi CRM-i" title="Tagasi CRM-i" onClick={onBack}><ArrowLeft size={19} /></button> : null}
           <div className="lr-title"><strong>Live Classroom</strong><small>Tööruum: vali õpilane, valmista tund ette ja kutsu</small></div>
@@ -101,7 +128,7 @@ export default function TeacherWorkspace({
             <Button loading={invitingGroup} disabled={!groupIds.length} onClick={onInviteGroup}><Users size={18} /> Kutsu grupp tundi ({groupIds.length}/4)</Button>
           </> : pending ? <>
             {pending.guestUrl ? <GuestLinkBox url={pending.guestUrl} studentName={pending.studentName} />
-              : <span className="lr-pill lw-pending" role="status">Kutse saadetud — ootan: {pending.studentName}</span>}
+              : wait ? <InviteWaitPill wait={wait} /> : <span className="lr-pill lw-pending" role="status">Kutse saadetud — ootan: {pending.studentName}</span>}
             <Button variant="danger" loading={cancelling} onClick={onCancel}><XCircle size={17} /> Tühista kutse</Button>
           </> : student ? <>
             <Input aria-label="Tunni pealkiri" value={title} maxLength={160} placeholder="Tunni pealkiri" onChange={(event) => onTitle(event.target.value)} />
@@ -112,11 +139,16 @@ export default function TeacherWorkspace({
                 : <span className="lr-pill lw-pending" role="note">Õpilasel pole sisselogimiskontot</span>}
           </> : null}
         </div>
-      </header>
+      </header>}
+      {wait && pending ? <InviteWaitSteps invitation={pending} wait={wait} /> : null}
       {error ? <p className="lr-toast lr-toast--error" role="alert">{error}</p> : null}
       {notice ? <p className="lr-toast" role="status">{notice}</p> : null}
       <div className="lr-body">
         <main className="lr-stage">
+          {phone && student && !group ? <div className="lw-phone-history">
+            <button type="button" aria-label="Võta tagasi" title="Võta tagasi" className="lr-icon" disabled={!history.canUndo} onClick={() => boardRef.current?.undo()}><Undo2 size={18} /></button>
+            <button type="button" aria-label="Tee uuesti" title="Tee uuesti" className="lr-icon" disabled={!history.canRedo} onClick={() => boardRef.current?.redo()}><Redo2 size={18} /></button>
+          </div> : null}
           {group ? <div className="lw-group" role="group" aria-label="Grupi õpilased">
             <p>Vali kuni 4 õpilast. Kõik näevad üksteist ja ühist grupi tahvlit; igaühe oma tahvel jääb alles.</p>
             <div className="lw-group__list">{visible.map((item) => <label key={item.id} className={groupIds.includes(item.id) ? 'is-on' : ''}>
@@ -130,6 +162,7 @@ export default function TeacherWorkspace({
             staff
             variant="room"
             controllerRef={boardRef}
+            compactTabs={phone}
             onHistoryChange={setHistory}
             uploadImage={uploadImage}
             worksheets={boardSheets}
@@ -161,8 +194,47 @@ export default function TeacherWorkspace({
           </section>
         </aside> : null}
       </div>
+      {phone ? <PhoneAction {...{ group, groupIds, invitingGroup, onInviteGroup, pending, cancelling, onCancel, student, inviting, onInvite, linking, onGuestLink }} /> : null}
     </div>
   );
+}
+
+// the same test as the lesson room (LiveRoom): a phone is a window narrower than 761 px
+function usePhone() {
+  const [wide, setWide] = useState(() => Boolean(globalThis.matchMedia?.('(min-width: 761px)').matches));
+  useEffect(() => {
+    const query = globalThis.matchMedia?.('(min-width: 761px)');
+    if (!query) return undefined;
+    const change = () => setWide(query.matches);
+    query.addEventListener?.('change', change);
+    return () => query.removeEventListener?.('change', change);
+  }, []);
+  return !wide && typeof globalThis.matchMedia === 'function';
+}
+
+function PhoneTop({ onBack, studentsState, group, student, visible, search, setSearch, pending, onSelect, setPanel, menu, setMenu }) {
+  return (
+    <header className="lr-top lw-top lw-top--phone">
+      {onBack ? <button type="button" className="lr-icon" aria-label="Tagasi CRM-i" title="Tagasi CRM-i" onClick={onBack}><ArrowLeft size={19} /></button> : null}
+      <div className="lw-phone-pick">
+        {studentsState.loading ? <LoadingState label="Laen õpilasi…" /> : studentsState.error ? <ErrorState message={studentsState.error} />
+          : group ? <label className="lr-search lw-phone-search"><Search size={16} /><input aria-label="Otsi õpilast tunniks" placeholder="Grupitund: otsi õpilast…" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+            : studentsState.items.length ? <StudentPicker student={student} items={visible} search={search} onSearch={setSearch} disabled={Boolean(pending)} onPick={(id) => { onSelect(id); setSearch(''); setPanel(''); }} />
+              : <span className="lr-pill">Õpilasi ei leitud</span>}
+      </div>
+      <button type="button" className={`lr-icon${menu ? ' is-active' : ''}`} aria-label="Rohkem" aria-expanded={menu} title="Rohkem" onClick={() => setMenu(!menu)}><MoreHorizontal size={19} /></button>
+    </header>
+  );
+}
+
+// the bottom-right main action on a phone: invite (or the guest link), cancel a sent invitation, or invite the group
+function PhoneAction({ group, groupIds, invitingGroup, onInviteGroup, pending, cancelling, onCancel, student, inviting, onInvite, linking, onGuestLink }) {
+  if (group) return <button type="button" className="lr-phone-action is-start" disabled={invitingGroup || !groupIds.length} onClick={onInviteGroup}><Users size={16} aria-hidden="true" /> Kutsu grupp ({groupIds.length}/4)</button>;
+  if (pending) return <button type="button" className="lr-phone-action lw-phone-cancel" disabled={cancelling} onClick={onCancel}><XCircle size={16} aria-hidden="true" /> Tühista kutse</button>;
+  if (!student) return null;
+  if (student.invitationStudentUid) return <button type="button" className="lr-phone-action is-start" disabled={inviting} onClick={onInvite}><GraduationCap size={16} aria-hidden="true" /> Kutsu tundi</button>;
+  if (onGuestLink) return <button type="button" className="lr-phone-action is-start" disabled={linking} onClick={onGuestLink}><Link2 size={16} aria-hidden="true" /> Loo tunnilink</button>;
+  return null;
 }
 
 // the lesson link for a student without a login: copy it into WhatsApp / e-mail; the room opens when it is opened

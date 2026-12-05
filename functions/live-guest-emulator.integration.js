@@ -48,7 +48,7 @@ async function seed({ expiresInMs = 3600_000 } = {}) {
   const uid = `guest_${suffix}`;
   const expiresAt = admin.firestore.Timestamp.fromMillis(Date.now() + expiresInMs);
   await Promise.all([
-    db.doc(`students/${studentId}`).set({ name: "Mykyta", teacherUid: "teacher-x", teacherUids: ["teacher-x"], active: true }),
+    db.doc(`students/${studentId}`).set({ name: "Mikk", teacherUid: "teacher-x", teacherUids: ["teacher-x"], active: true }),
     db.doc(`students/${otherId}`).set({ name: "Other", teacherUid: "teacher-x", active: true }),
     db.doc(`whiteboards/${studentId}`).set({ schemaVersion: 2, updatedByUid: "teacher-x" }),
     db.doc(`whiteboards/${otherId}`).set({ schemaVersion: 2, updatedByUid: "teacher-x" }),

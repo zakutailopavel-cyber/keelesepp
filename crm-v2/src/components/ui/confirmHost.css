@@ -1,3 +1,6 @@
 .modal.confirm-dialog{width:min(460px,100%)}
 .confirm-dialog__body p{margin:0;white-space:pre-line;line-height:1.5;color:var(--ink,var(--ink))}
 .confirm-dialog__body textarea{width:100%;margin-top:12px;border:1px solid var(--gray-300);border-radius:var(--radius-md);padding:10px 12px;font:inherit;resize:vertical}
+/* askConfirm / askText are hosted at the app root: over the live lesson (.lr, z-index 1300) as well, where „Kustuta
+   leht” opened its question under the room and the page could not be deleted (owner 2026-12-03) */
+.modal-backdrop:has(> .modal.confirm-dialog){z-index:2100}

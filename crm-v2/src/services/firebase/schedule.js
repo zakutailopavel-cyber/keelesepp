@@ -1,4 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
+import { addDoc, arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
 import { requireFirebaseClient } from './client.js';
 import { shareInFlight } from './shareInFlight.js';
 import { canonicalTeacherName } from '../../utils/teachers.js';
@@ -68,6 +68,17 @@ export function hasScheduleConflict(items, candidate, excludeId = '') {
   });
 }
 
+// Substitutes are assigned by the administrator (owner 2026-12-01, firestore.rules mayTeach): a teacher creating a
+// calendar entry for a card they do not teach is refused — said in the teacher's words, not as a generic error
+export const SUBSTITUTE_BY_ADMIN = 'Asendust määrab administraator.';
+export function substituteRefusal(error) {
+  if (error?.code !== 'permission-denied') return error;
+  const refusal = new Error(SUBSTITUTE_BY_ADMIN);
+  // no `code`: firebaseErrorMessage would show its generic text for permission-denied
+  refusal.cause = error;
+  return refusal;
+}
+
 export const scheduleService = {
   async list(filters = {}) {
     const { db } = requireFirebaseClient();
@@ -94,7 +105,8 @@ export const scheduleService = {
   async create(data) {
     const { db } = requireFirebaseClient();
     const value = { ...payload(data), createdAt: data.date, createdAtIso: new Date().toISOString() };
-    const reference = await addDoc(collection(db, 'schedule'), value);
+    let reference;
+    try { reference = await addDoc(collection(db, 'schedule'), value); } catch (error) { throw substituteRefusal(error); }
     return normalizeScheduleEvent(reference.id, value);
   },
   async update(id, data, current = {}) {
@@ -107,9 +119,15 @@ export const scheduleService = {
     return normalizeScheduleEvent(id, value);
   },
   // exact field changes for drag and drop (no recalculation of other fields)
-  async patch(id, fields) {
+  // `delta` = { excludeAdd: [dates] } or { excludeRemove: [dates] }: one date goes into or out of a weekly series'
+  // `excludedDates` without rewriting the whole list, so a tab that was opened hours ago cannot wipe a date another
+  // device excluded in the meantime (audit 2026-11-28). `fields.excludedDates` is then only the caller's local view.
+  async patch(id, fields, delta) {
     const { db } = requireFirebaseClient();
-    await updateDoc(doc(db, 'schedule', id), { ...fields, updatedAtIso: new Date().toISOString() });
+    const value = { ...fields, updatedAtIso: new Date().toISOString() };
+    if (delta?.excludeAdd?.length) value.excludedDates = arrayUnion(...delta.excludeAdd);
+    else if (delta?.excludeRemove?.length) value.excludedDates = arrayRemove(...delta.excludeRemove);
+    await updateDoc(doc(db, 'schedule', id), value);
     return { id, ...fields };
   },
   // Undo of a delete: the same record comes back under the same id (Google Calendar gets it again too).

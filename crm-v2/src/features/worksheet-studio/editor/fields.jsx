@@ -1,8 +1,12 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useLayoutEffect, useRef, useState } from 'react';
+import { lazyComponent } from '../../../app/lazyComponent.js';
 import { ASPECTS } from '../engine/schema.js';
 import { ORIGINAL_ASPECT, aspectOfCrop, aspectRatioOf, objectPosition } from '../engine/image.js';
 import { useAssets } from '../engine/assets.jsx';
 import ImageEdit from './ImageEdit.jsx';
+
+// the smart picture search is its own chunk: block editors are also bundled with the sheet viewer
+const ImageSearch = lazyComponent(() => import('./ImageSearch.jsx'));
 
 // Small form controls for the block inspector. Values are plain strings/objects stored in block.data.
 
@@ -78,12 +82,20 @@ export const Select = ({ label, value, onChange, options }) => (
 );
 
 // Photo picker with focal point: click on the preview to choose which part stays visible in the slot.
-export function ImagePick({ label = 'Foto', value, onChange, aspect = '4:3', onAspect, allowAspect = true }) {
+// `word`: the row's word or caption — with it (and a host that allows searching) „Otsi” finds a fitting picture.
+export function ImagePick({ label = 'Foto', value, onChange, aspect = '4:3', onAspect, allowAspect = true, word }) {
   const input = useRef(null);
   const assets = useAssets();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [editing, setEditing] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const canSearch = word !== undefined && Boolean(assets.imageSearch);
+  const pickFound = async ({ file, img, credit, tags = [], item }) => {
+    const uploaded = img || await assets.image(file, { caption: credit.caption, credit: credit.credit, source: item?.source || 'search', words: tags });
+    onChange({ focus: { x: 50, y: 50 }, ...uploaded });
+    setSearching(false);
+  };
   // a cut / turned picture is a new upload; a free cut makes the slot take the picture's own shape
   const applyEdit = async (file, ratioKey) => {
     const img = await assets.image(file);
@@ -123,6 +135,7 @@ export function ImagePick({ label = 'Foto', value, onChange, aspect = '4:3', onA
       </div>
       <div className="ed-row">
         <button type="button" className="ed-btn" disabled={busy} onClick={() => input.current?.click()}>{busy ? 'Laadin…' : value?.src ? 'Vaheta foto' : 'Lisa foto'}</button>
+        {canSearch ? <button type="button" className="ed-btn ghost" aria-expanded={searching} onClick={() => setSearching(!searching)}>Otsi pilti</button> : null}
         {value?.src && <button type="button" className="ed-btn ghost" aria-expanded={editing} onClick={() => setEditing(!editing)}>Lõika / pööra</button>}
         {value?.src && <button type="button" className="ed-btn ghost" onClick={() => onChange(null)}>Eemalda</button>}
         {allowAspect && onAspect && (
@@ -132,6 +145,11 @@ export function ImagePick({ label = 'Foto', value, onChange, aspect = '4:3', onA
           </select>
         )}
       </div>
+      {searching ? (
+        <Suspense fallback={<span className="ed-hint">Laen otsingut…</span>}>
+          <ImageSearch compact autoRun context={{ word, topic: assets.imageSearch.topic }} bank={assets.imageSearch.bank} onPick={pickFound} />
+        </Suspense>
+      ) : null}
       {editing && value?.src ? <ImageEdit src={value.src} onApply={applyEdit} onCancel={() => setEditing(false)} /> : null}
       {value?.src && <span className="ed-hint">Klõpsa pildil, et valida, milline osa jääb nähtavaks.</span>}
       {err && <span className="ed-hint ed-err">{err}</span>}

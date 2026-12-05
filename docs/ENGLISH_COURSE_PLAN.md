@@ -7,8 +7,8 @@ Owner decisions:
 - task instructions in English, with a short Russian hint for hard rules on A1–A2;
 - start with A2, module 1.
 
-Today the school has 6 English learners: grades 6–8, A1–A2, teachers Anhelina Korotka, Yelyzaveta Lukiianchuk and
-Jegor Fjodorov.
+Today the school has 6 English learners: grades 6–8, A1–A2, teachers Teacher K, Teacher Y and
+Teacher J.
 
 ## Target: the Estonian basic school English exam (B1)
 

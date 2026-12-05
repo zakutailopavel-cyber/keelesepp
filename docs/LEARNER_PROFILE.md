@@ -59,12 +59,18 @@ his own wrong sentences from BOTH sources, `practice/engine/ownSentences.js`) �
 Empty steps are skipped; a step is ticked by real data (work submitted today, the day's cards answered) or by the
 stored tick; „Hiljem” puts one off for the browser session. The pet reacts after each step and thanks at the end.
 The monthly monologue now reaches the decider on home and in Harjuta (it was never passed before).
+Grammar (owner 2026-12-01, agent/harjuta-grammar): under the practice „Minu vead N” and „Grammatika” — topics in course
+order with a strength bar, one topic page with „Kontrolltöö”; stored in `users/{uid}.practice.grammar`
+(docs/PRACTICE_ENGINE.md „Grammar topics”).
 Progress: `users/{uid}.practice.today { date, day, done, xp }`, `practice.xp`, `practice.learnDays`
 (`practice/progress.js`, `presence.saveToday`; rules `validPracticeToday`: ≤ 30 XP a day, total only grows by the
 day's gain, day never backwards nor > 1 day ahead of the server). XP = right word cards / sentence items from
 `announcePractice` (`PracticeRecorder` in AppShell), homework XP stays derived (`petModel.js`). One progress meter: the
-pet's level (`petProgress({ practiceXp })`); the streak = days in `learnDays`. The pet asks for nothing any more
-(`petRequest` removed); Lemmik keeps care, wardrobe and topic games, „Toida” uses `FlashcardSession` and „Paranda” the
+pet's level (`petProgress({ practiceXp })`); the streak = days in `learnDays`. Since 2026-11-28 (owner,
+replacing the 2026-11-09 „the pet asks for nothing”) the pet asks for ONE thing a day and it is always the day's
+practice decided by `nextStep.js` (`pet/petRequest.js`: „Korda minuga N sõna” / „Teeme täna laused” / thanks; the
+„Kõht” bar = petCare food while the day is open, 100 % once done — derived, nothing stored). The week on home and at
+the end of the day = `weekOf(learnDays)` with the goal 5 of 7 days (`WEEK_GOAL`); the strict streak is unchanged. Lemmik keeps care, wardrobe and topic games, „Toida” uses `FlashcardSession` and „Paranda” the
 practice lesson. „Minu vead” is the merged list + the same practice lesson; „Sõnad” is the library (no own „Täna”
 hero; the daily reminder is in „Seaded” and opens „Täna”).
 

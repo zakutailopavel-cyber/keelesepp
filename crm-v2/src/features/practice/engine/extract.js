@@ -131,9 +131,13 @@ function blockItems(ctx, block, notice, { v4 = false } = {}) {
   const rule = ruleOf(notice);
   const cue = cueOf(instruction);
   const explainAt = (i) => ({ et: whys[i] || rule || cue || '' });
+  // the „Märka” card the task follows, as the course writes it (title + its first two lines): „Reegel lühidalt” of a
+  // grammar topic (students/GrammarTopic.jsx); one shared object per notice, nothing written here
+  const noticeRule = rule ? { title: rule, lines: lines([].concat(notice?.data?.lines || []).join('\n')).map(stripMarks).filter(Boolean).slice(0, 2) } : null;
   const base = (i, extra) => ({
     ...ctx, id: `${ctx.lessonId}/${block.id}/${i}`, source: { blockId: block.id, blockType: block.type, index: i },
-    title: clean(d.title), instruction, explain: explainAt(typeof i === 'number' ? i : Number(String(i).split('.')[0])), ...extra,
+    title: clean(d.title), instruction, explain: explainAt(typeof i === 'number' ? i : Number(String(i).split('.')[0])),
+    ...(noticeRule ? { rule: noticeRule } : {}), ...extra,
   });
   const out = [];
   const withPoint = (list, point) => [...new Set([...list, point])];

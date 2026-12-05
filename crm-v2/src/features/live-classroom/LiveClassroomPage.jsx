@@ -15,7 +15,7 @@ import { studentsService } from '../../services/firebase/students.js';
 import { groupBoardService, studentBoardService } from '../../services/firebase/studentBoard.js';
 import { liveGroupRoomsService } from '../../services/firebase/liveGroupRooms.js';
 import { firebaseErrorMessage } from '../../utils/firebaseErrors.js';
-import { INVITATION_STATUS, isInvitationRouteUsable, newestInvitation, normalizeInvitation, serverNow, timestampMillis, workspaceStudents } from './invitationModel.js';
+import { INVITATION_STATUS, isInvitationRouteUsable, newestInvitation, normalizeInvitation, serverNow, studentAccountUid, timestampMillis, workspaceStudents } from './invitationModel.js';
 import { calendarPathAfterLesson } from './lessonLink.js';
 import { loadLiveRoom } from './liveRoomPrefetch.js';
 import RoomPartBoundary from './RoomPartBoundary.jsx';
@@ -154,6 +154,9 @@ export default function LiveClassroomPage({
     setSaving('create');
     setActionError('');
     try {
+      // the same student invited again within a few hours: the open invitation goes on (no duplicates)
+      const open = selectedStudent.testStudent === true ? null : await invitationService.findOpen?.(user.uid, studentAccountUid(selectedStudent)).catch(() => null);
+      if (open) { setSearchParams({ invitation: open.id }, { replace: true }); return; }
       const created = await invitationService.create({ student: selectedStudent, title: title || selectedStudent.subject }, user);
       // a test student „joins” at once (the teacher tests the room with their own voice)
       if (selectedStudent.testStudent === true && invitationService.acceptForTestStudent) await invitationService.acceptForTestStudent(created.id);

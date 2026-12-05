@@ -12,9 +12,9 @@ describe('worksheet player model', () => {
   it('parses legacy bracket answers without changing their order', () => {
     expect(parseFillText('Minu [ema] ja [isa].')).toEqual([
       { type: 'text', value: 'Minu ' },
-      { type: 'blank', answer: 'ema', index: 0 },
+      { type: 'blank', answer: 'ema', index: 0, open: false },
       { type: 'text', value: ' ja ' },
-      { type: 'blank', answer: 'isa', index: 1 },
+      { type: 'blank', answer: 'isa', index: 1, open: false },
       { type: 'text', value: '.' },
     ]);
   });

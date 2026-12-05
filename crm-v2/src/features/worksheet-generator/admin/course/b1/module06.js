@@ -37,6 +37,17 @@
 // B1 grammar here (METHODOLOGY_STANDARD §7, grammarPlan.js): kogus + osastav (026, again in 028 and 029); polite requests
 // with -ksin and the -ks form (027); täis- ja osasihitis (028, used again in 029: tellisin kaks pitsat, sain ühe pitsa,
 // salatit ei saanud).
+// Methodology v6 retrofit (docs/METHODOLOGY_V6.md, 2026-11-30, model b1/module05.js): exits are short performances
+// (026_t_line / 029_t_line one corrected line, 027_t_say / 028_t_say 30 s; old 02X_t_exit hidden V6_CUT); the rule boxes
+// bold only whole forms the form tasks make the learner produce, with one L1 line; a new form task 029_p_forms (error
+// correction of a complaint; 029_p_sent hidden V6_PAGE) and the exam corner 029_p_where moved to station 1 (one closed
+// task a station); main tasks message (026) / phone (027) / debate (028) / message with peer reply (029) with Abikaart +
+// Lisaväljakutse; a pronunciation corner each lesson (026 välted, 027 ä / ö / ü, 028 rõhk, 029 varjutamine); review words
+// from modules 3–5 in every vocabulary box; Harjuta in every home task; self-check 3 criteria 0–1–2 + own sentence; media
+// log 028_t_homework (Toidupank); station rhythm of 028 6/19/15/25. Control 030 follows docs/B1_ASSESSMENT_SPINE.md row
+// 030 (W1 variant, all parts Harno B1 form): R1 9 (9 situations ↔ 6 ads), L1 7 (seven short texts), W1b 8 (a message to a
+// catering firm about a changed order), S 20 (S1a three questions, the first = parallel of 026's cold task, + S2 a call
+// to a café), result 4 × 25, 4/16 review items (modules 4–5).
 import { B, hide, tag, teach, why, withShapes } from '../blocks.js';
 import { exitCheck, homeTask, purpose, station } from '../stationBlocks.js';
 
@@ -48,9 +59,6 @@ const grammar = (text) => ({
   practice: { label: '2 Harjuta', slot: 2, subtitle: text },
   transfer: { label: '3 Kasuta', slot: 3, subtitle: text },
 });
-// the home task card at the end of every lesson
-const homework = (id, items) => B.phrasebank(id, [['Kodutöö', items]]);
-const WORDS_HOME = 'Tunni sõnad: Harjuta → Sõnad (moodul 6). Korda neid seal iga päev paar minutit.';
 const NO_RECORDING = 'Kui salvestada ei saa, räägi see järgmise tunni alguses õpetajale.';
 // one line for every block taken off the sheets by the v5 rewrite
 const V5_CUT = 'v5 (2026-11-25): lehelt maha — tunni eelarve, üks sisend, tegelased, eksamirubriik ainult kontrollis';
@@ -65,6 +73,40 @@ const rows = (block, n) => ({ ...block, data: { ...block.data, lines: n } });
 const ownText = (block) => ({ ...block, data: { ...block.data, source: 'KeeleSepa õppetekst' } });
 // the thresholds, named one way everywhere (§2.9)
 const THRESHOLDS = 'Harno: eksam on sooritatud alates 60 %-st ja ükski osa ei tohi olla 0 punkti. KeeleSepp: eksamiks valmis alates 70 %-st, meie sertifikaat alates 80 %-st (sisemine lävi).';
+// a control recording: heard twice and locked
+const locked = (block) => ({ ...block, data: { ...block.data, plays: 2, lockPlays: true } });
+
+// ---- methodology v6 (docs/METHODOLOGY_V6.md, 2026-11-30; model: b1/module05.js)
+const V6_CUT = 'v6 (2026-11-30): lehelt maha — väljumine on nüüd tunni oskuse sooritus, vormiküsimused on Harjutas';
+const V6_CONTROL = 'v6 + B1_ASSESSMENT_SPINE (2026-11-30): kontroll 6 on neli osa (R1, L1, W1b, S1a + S2), W1 variant, Harno B1 vormis';
+const HARJUTA_HOME = 'Harjuta → moodul 6: tunni sõnad ja vormid (10 min). Kirjuta oma parandatud lause „Minu vigade” alla.';
+const V6_PAGE = 'v6 (2026-11-30): Harjuta lehel vormiülesanne ja Hääldusnurk; oma laused on põhiülesande abikaardil';
+const homeCard = (id, items) => homeTask(B.phrasebank(id, [['Kodutöö', items]]));
+const aid = (block, support, stretch, taskType) => ({ ...block, data: { ...block.data, support, stretch, taskType } });
+const aidLines = (support, stretch) => `Abikaart (kui vaja): ${support.join(' · ')}\nLisaväljakutse: ${stretch}`;
+const pron = (block, focus) => ({ ...block, data: { ...block.data, pronunciation: focus } });
+const review = (block, words) => ({ ...block, data: { ...block.data, review: words } });
+const selfCheck = (id, criteria, stamp) => {
+  const b = B.selfcheck(id, [...criteria.map((c) => `${c} (0 – 1 – 2)`), 'Minu lause tõendiks: …'], stamp, 'Ma oskan …');
+  return purpose({ ...b, data: { ...b.data, instruction: 'Hinda iga punkti: 0, 1 või 2. Kirjuta üks oma lause.', criteria, evidence: true } }, 'Näed, mida juba oskad ja mida harjutada.');
+};
+const networkLog = (block, source) => ({ ...block, data: { ...block.data, mediaLog: true, realAddressee: source } });
+const peer = (block) => ({ ...block, data: { ...block.data, peerReply: true } });
+const keep = (block) => ({ ...block, data: { ...block.data, keepPlace: true } });
+// rubric level descriptors on the control sheet (B1_ASSESSMENT_SPINE §4.1 W1b, §4.4 speaking; short Estonian lines)
+const W1B_LEVELS = [
+  { name: 'Sisupunkt 1: mida tellisid ja mis kokku lepiti', max: 1, hint: '1: punkt on olemas ja nii selge, et lugeja saab tegutseda · 0: puudu või arusaamatu' },
+  { name: 'Sisupunkt 2: mis muutub', max: 1, hint: '1: on selge, mis muutub (kogus, aeg või roog) · 0: puudu või arusaamatu' },
+  { name: 'Sisupunkt 3: miks', max: 1, hint: '1: põhjus on olemas · 0: puudu' },
+  { name: 'Sisupunkt 4: palve', max: 1, hint: '1: on selge, mida firma peab tegema või vastama · 0: puudu' },
+  { name: 'Keel ja vorm', max: 4, hint: '4: õige pöördumine (teie), tervitus ja lõpp sobivad, vead harva ja ei sega, 40–60 sõna · 3: raam õige, mõni viga, ei sega · 2: vigu palju, aga sõnum on selge, või pikkus väljas ±20 %, või sina / teie segamini · 1: palju vigu, lugeja peab arvama, tervitus või lõpp puudub · 0: arusaamatu' },
+];
+const SPEAKING_B1 = [
+  { name: 'Ülesanne ja suhtlus', max: 5, hint: 'arendab vastust (põhjus, näide); kõnes ütleb ja küsib kõik kaardi punktid, alustab ja lõpetab viisakalt, kordab kokkuleppe üle' },
+  { name: 'Sujuvus ja sidusus', max: 5, hint: 'räägib edasi ka pausidega, seob mõtted (ja, aga, sest, siis, seepärast)' },
+  { name: 'Sõnavara', max: 5, hint: 'toit, kogused, söögikohad ja teenindus; ütleb teisiti, kui sõna puudub' },
+  { name: 'Grammatika ja hääldus', max: 5, hint: 'kogus + osastav, arv + ainsuse osastav, täis- ja osasihitis, viisakas -ksin / -ks; vead ei sega mõistmist' },
+];
 
 export const LESSONS = withShapes({
   // ---------------------------------------------------------------- 026 project: shopping for guests (kogus + osastav)
@@ -84,7 +126,7 @@ export const LESSONS = withShapes({
         '8–25: пункт 2 — слова (2 мин), текст «Kuidas me toiduraha kokku hoiame» (количества в контексте), 7 вопросов, в паре: «Mida nad enne poodi teevad? Mis on nende nimekirjas?»',
         '25–40: пункт 3 — заметить → правило (kogus + osastav, mitmuse osastav: kartuleid, õunu, mune; arv + ainsuse osastav: kuus muna) → 8 форм в предложениях → 5–7 своих предложений о своём холодильнике',
         '40–65: пункт 4 — сообщение 50–80 слов тому, кто идёт в магазин: гостей шестеро (картинка «Külmkapp ja retsept»: что уже есть, что нужно по рецепту) или своё меню, без помощи; вторая попытка: партнёр «в магазине» звонит, ученик говорит список без текста',
-        '65–72: проверка на выходе (3 пункта), «Ma oskan …», домашнее задание',
+        '65–72: выход (v6): ученик переписывает одно подчёркнутое предложение из своего сообщения правильно; самопроверка по трём критериям 0–1–2 + своё предложение; домашнее задание со ссылкой на Harjuta',
         'Kui aega jääb (10 мин, только в плане учителя): ученик рассказывает, что едят на праздник в его стране и сколько продуктов нужно на 10 человек',
         '72–90: запас',
       ],
@@ -102,15 +144,15 @@ export const LESSONS = withShapes({
       ],
     },
     discover: [
-      station(teach(tag(purpose(B.speaking('026_d_cold', 'Külm start: minu poeskäik', 'Räägi 60–90 sekundit ilma abita ja ilma märkmeteta. Vead on lubatud.', [
+      station(teach(tag(purpose(B.speaking('026_d_cold', 'Külm start: minu poeskäik', 'Räägi ilma abita 60–90 sekundit. Vigu ei pea kartma.', [
         'Mida sa tavaliselt poest ostad ja kui palju? Kus ja kui tihti sa toitu ostad?',
-      ], [60, 90]), 'Nii räägid sa toidust mooduli alguses. Kontrollis (tund 30) on sarnane ülesanne: siis näed, kui palju rohkem sa oskad.'), { task: 'S02', harno: 'S1a', level: 4, fluency: true }),
+      ], [60, 90]), 'Tunnis 30 näed, kui palju rohkem sa oskad.'), { task: 'S02', harno: 'S1a', level: 4, fluency: true }),
       'Külm ülesanne (mooduli 6 algus, ilma toeta). Ära aita, ära paranda, ära küsi lisaküsimusi. Märgi õpilase kaardile kolm asja: 1) mitu lauset ta ütles; 2) kas laused on seotud (ja, aga, sest, siis); 3) vormid: kogus + osastav (liiter piima, kilo kartuleid), arv + ainsuse osastav (kaks muna). Hoia märkmed alles: tunnis 30 on paralleelne uus ülesanne ja te võrdlete.'), 1, 8),
-      station(tag(B.vocab('026_d_vocab', 'Tunni sõnad.', ['toiduaine — продукт', 'kogus — количество', 'nimekiri — список', 'külmkapp — холодильник', 'pakk — пачка', 'värske — свежий', 'liiter — литр', 'köögivili — овощ', 'puuvili — фрукт', 'kokku hoidma — экономить']), { topic: ['kogus', 'kokku hoidma'] }), 2, 17),
+      station(review(tag(B.vocab('026_d_vocab', 'Tunni sõnad.', ['toiduaine — продукт', 'kogus — количество', 'nimekiri — список', 'külmkapp — холодильник', 'pakk — пачка', 'värske — свежий', 'liiter — литр', 'köögivili — овощ', 'puuvili — фрукт', 'kokku hoidma — экономить']), { topic: ['kogus', 'kokku hoidma'] }), ['tihti', 'vähemalt', 'kahjuks']), 2, 17),
       B.topicOpener('026_d_shop', 'Kuidas me toiduraha kokku hoiame', [
-        'Meie peres on neli inimest. Eelmisel talvel arvutasime kokku, et kulutame toidule umbes kuussada eurot kuus. See oli liiga palju. Nüüd on meil kolm lihtsat reeglit.',
+        'Meie peres on neli inimest. Eelmisel talvel arvutasime kokku, et kulutame toidule umbes kuussada eurot kuus. See oli liiga palju. Kahjuks viskasime ka palju toitu ära. Nüüd on meil kolm lihtsat reeglit.',
         'Esiteks vaatame enne poodi külmkappi. Tihti on seal juba pool pakki võid, natuke juustu või paar muna.',
-        'Teiseks kirjutame nimekirja koos kogustega: mitte lihtsalt „piim”, vaid „kaks liitrit piima”, mitte „kartulid”, vaid „kaks kilo kartuleid”. Siis ei osta me kolme pakki, kui meil on vaja ainult üht.',
+        'Teiseks kirjutame nimekirja koos kogustega: mitte lihtsalt „piim”, vaid „kaks liitrit piima”, mitte „kartulid”, vaid „kaks kilo kartuleid”. Siis ei osta me kolme pakki, kui meil on vaja ainult üht. Nimekirja teeme vähemalt kord nädalas.',
         'Kolmandaks ostame köögivilju ja puuvilju laupäeval turult. Seal on kilo õunu sageli odavam kui poes ja tomatid on värskemad.',
         'Kui sõbrad tulevad külla, küsime kõigepealt, kes mida ei söö. Siis arvutame kogused inimeste arvu järgi. Nüüd kulutame toidule umbes viissada eurot kuus ja viskame vähem toitu ära.',
       ], 'KeeleSepa õppetekst', [
@@ -135,7 +177,7 @@ export const LESSONS = withShapes({
         'Lõpp: „küsime kõigepealt, kes mida ei söö. Siis arvutame kogused inimeste arvu järgi.”',
         'Mõtle ise: enne umbes kuussada, nüüd umbes viissada eurot — vahe on sada.',
       ]), 'Enne kui sa ise nimekirja kirjutad, näed, kuidas pere koguseid kirja paneb.'), { task: 'R13' }),
-      teach(tag(purpose(B.speaking('026_d_retell', 'Mida ja kui palju? Küsi paarilisel.', 'Küsi paarilisel teksti järgi. B vastab terve lausega ja ütleb koguse. Siis vahetage.', [
+      teach(tag(purpose(B.speaking('026_d_retell', 'Mida ja kui palju? Küsi paariliselt.', 'Küsi paariliselt teksti järgi. B vastab terve lausega. Siis vahetage.', [
         'Mida pere enne poodi teeb?',
         'Mis on nende nimekirjas? Too kaks näidet kogusega.',
         'Mida nad ostavad turult ja miks?',
@@ -216,32 +258,38 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(B.notice('026_d_notice', 'Märka: kui palju? → osastav', [
-        'Tekstist: pool pakki **võid** · natuke **juustu** · paar **muna** · kaks liitrit **piima** · kaks kilo **kartuleid** · kilo **õunu**',
-        'Kogus (liiter, kilo, pakk, purk, natuke, palju, vähe, pool) + **osastav**: liiter **piima** · pakk **võid** · purk **moosi**',
-        'Ainet ei saa tükkideks lugeda (piim, jahu, juust) → **ainsuse** osastav: kilo **jahu**, natuke **juustu**',
-        'Asju saab lugeda (kartul, õun, muna) → **mitmuse** osastav: kilo **kartuleid**, palju **õunu**, vähe **mune**',
-        'Arv + **ainsuse** osastav: kaks **muna**, kuus **tomatit**, kolm **pakki** võid · aga **üks** + nimetav: **üks muna**, **üks pakk**',
+        'Tekstist: pool pakki võid · natuke juustu · paar muna · kaks liitrit piima · kaks kilo kartuleid · kilo õunu',
+        'Kogus (liiter, kilo, pakk, natuke, pool) + ainsuse osastav, kui ainet ei saa lugeda: liiter **piima** · pakk **võid** · natuke **juustu**',
+        'Kui asju saab lugeda (kartul, õun), siis kogus + mitmuse osastav: kilo **kartuleid** · kilo **õunu** · vähe **puuvilju**',
+        'Arv + ainsuse osastav: kuus **tomatit** · kaks **purki** moosi · kolm **pakki** võid · aga üks + nimetav: üks pakk',
+        'Vene keeles muutub sõna koguse järel samuti (два литра молока); eesti keeles on see osastav: kaks liitrit piima.',
       ], 'full'), 3, 15),
-      purpose(why(B.gaps('026_p_forms', 'Kui palju on vaja?', 'Kirjuta sulgudes olev sõna õiges vormis. Vaata, kas ees on kogus, arv või „üks”.', [
+      teach(purpose(why(B.gaps('026_p_forms', 'Kui palju on vaja?', 'Kirjuta sõna õiges vormis. Vaata, mis on ees: kogus või arv.', [
         'Osta palun kaks liitrit [piima] (piim).',
         'Külmkapis on veel natuke [juustu] (juust).',
         'Supi jaoks on vaja kilo [kartuleid] (kartulid).',
-        'Pannkookide jaoks on vaja kuus [muna] (muna).',
+        'Salati jaoks on vaja kuus [tomatit] (tomat).',
         'Võta poest ka pakk [võid] (või).',
         'Meil on kodus väga vähe [puuvilju] (puuviljad).',
         'Turult ostsin kolm kilo [õunu] (õunad).',
-        'Laual on ainult üks [purk] (purk) moosi.',
+        'Kapis on ainult kaks [purki] (purk) moosi.',
       ], '', 'full', 'g_notice'), [
         'liiter + ainsuse osastav: piima.',
         'natuke + ainsuse osastav: juustu.',
         'kilo + loendatav asi → mitmuse osastav: kartuleid.',
-        'arv + ainsuse osastav: kuus muna.',
+        'arv + ainsuse osastav: kuus tomatit.',
         'pakk + ainsuse osastav: võid.',
         'vähe + loendatav asi → mitmuse osastav: puuvilju.',
         'kilo + loendatav asi → mitmuse osastav: õunu.',
-        'üks + nimetav: üks purk (aga kaks purki).',
-      ]), 'Kaheksa lauset näitavad, mis vorm tuleb koguse ja arvu järele.'),
-      tag(purpose(B.writing('026_p_sent', 'Kirjuta terved laused.', 'Kirjuta 5–7 lauset: mis on praegu sinu külmkapis ja kui palju (pool pakki võid, kaks muna …) ning mida sa pead ostma.', [5, 7]), 'Neid lauseid kasutad hiljem oma sõnumis.'), { task: 'W11' }),
+        'arv + ainsuse osastav: kaks purki (aga üks purk).',
+      ]), 'Need vormid on sinu sõnumi alus.'), 'Eesmärk: õppija toodab ise reeglikasti vormid (kogus + ainsuse või mitmuse osastav, arv + ainsuse osastav). Vihje on algvorm, mitte vastus.'),
+      tag(purpose(B.writing('026_p_sent', 'Kirjuta terved laused.', 'Kirjuta 5–7 lauset: mis on sinu külmkapis ja mida pead ostma.', [5, 7]), 'Neid lauseid kasutad hiljem oma sõnumis.'), { task: 'W11' }),
+      teach(pron(B.tip('026_p_pron', 'Hääldusnurk: lühike ja pikk häälik (5 min)', [
+        'Kuula paare: sada – saada · koti – kotti · paki – pakki.',
+        'Tunni sõnad: üks pakk – ühe paki – kaks pakki · liiter – kaks liitrit piima.',
+        'Loe teksti rida kaks korda: „mitte lihtsalt „piim”, vaid „kaks liitrit piima””.',
+      ], 'full'), 'välted'),
+      'Hääldusnurk (≈ 5 min), välted. Vene keele kõnelejal kaovad pikkuse vahed (paki / pakki). 1) Ütle iga paari kaks korda, õpilane kordab; siis ütle üks sõna paarist, õpilane näitab sõrmedega 1 või 2 (lühem või pikem). 2) Tunni sõnad: ühe paki (lühem k) – kaks pakki (pikk kk); liiter – liitrit. 3) Varjutamine: loe teksti rida, õpilane ütleb samal ajal, siis üksi.'),
       hide(B.match('026_p_pairs', 'Mis kuulub kokku?', 'Ühenda tegevus ja sõna, millega see turul või köögis kokku käib.', [
         ['hoida piima', 'külmkapis'], ['maksta turul', 'pangakaardiga'], ['lõigata leib', 'viiludeks'], ['kirjutada enne poodi', 'ostunimekiri'], ['küsida müüjalt', 'hinda'],
         ['visata hapu piim', 'prügikasti'], ['saada raha', 'tagasi'], ['kaaluda õunad', 'kaalul'], ['panna ostud', 'kotti'], ['korjata mune', 'kanalast'],
@@ -342,22 +390,26 @@ export const LESSONS = withShapes({
       }), V5_CUT),
     ],
     transfer: [
-      station(teach(tag(purpose(rows(B.examWriting('026_t_letter', 'Sõnum kaaslasele: mida poest osta?', 'Sulle tuleb külla viis inimest. Kirjuta sellele, kes läheb poodi, 50–80 sõna (pilt üleval või oma menüü). Algus ja lõpp on sinu oma.', 'sõnum', {
+      station(teach(tag(purpose(aid(rows(B.examWriting('026_t_letter', 'Sõnum kaaslasele: mida poest osta?', 'Kirjuta poodi minejale 50–80 sõna: pilt üleval või oma menüü.', 'sõnum', {
+        situation: `Sulle tuleb külla viis inimest. Kaaslane läheb poodi. Algus ja lõpp on sinu oma.\n${aidLines(['Kodus on juba …', 'Palun osta kaks liitrit …, kuus …', 'Turult võta …, sest …'], 'ütle nimekiri telefonis ilma tekstita.')}`,
         points: ['mis kodus juba on', 'mida ja kui palju osta (vähemalt neli asja kogusega)', 'kust osta ja miks'],
         words: [50, 80],
-      }), 6), 'Kaaslane ostab täpselt nii palju, kui vaja.'), { task: 'W02', main: true, level: 4 }),
-      'Õpilane kirjutab tunnis 12–15 minutit ilma abita, siis loeb paarilisele (või sulle) ette; kuulaja on „poes” ja küsib kaks küsimust („Mitu muna?”, „Kas suur või väike pakk?”). Teine katse: paariline helistab poest ja õpilane ütleb nimekirja ilma tekstita (60–90 sekundit). Parandatud versioon on kodutöö. Kontrolli: kolm sisupunkti, kogus + osastav (liiter piima, kilo jahu), arv + ainsuse osastav (neli muna).'), 4, 25, { final: 'plan' }),
-      tag(exitCheck(why(purpose(B.gaps('026_t_exit', 'Kontrolli end: kolm kogust.', 'Kirjuta sulgudes olev sõna õiges vormis.', [
-        'Osta palun liiter [piima] (piim).',
-        'Mul on vaja kaks kilo [kartuleid] (kartulid).',
-        'Pannkookide jaoks on vaja neli [muna] (muna).',
-      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas kogus ja osastav on käes.'), ['liiter + ainsuse osastav: piima.', 'kilo + loendatav asi → mitmuse osastav: kartuleid.', 'arv + ainsuse osastav: neli muna.'])), {}),
-      purpose(B.selfcheck('026_t_self', ['Ma ütlen koguse järel osastava: liiter piima, pakk võid, kilo kartuleid.', 'Ma ütlen arvu järel ainsuse osastava: kuus muna, kolm tomatit.', 'Ma saan aru tekstist, kuidas toiduraha kokku hoida.', 'Ma kirjutan kaaslasele, mida ja kui palju poest osta.'], 'Nimekiri valmis', 'Ma oskan …'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.'),
+      }), 8), ['Kodus on juba …', 'Palun osta kaks liitrit …, kuus …', 'Turult võta …, sest …'], 'ütle nimekiri telefonis ilma tekstita.', 'message'), 'Kaaslane ostab täpselt nii palju, kui vaja.'), { task: 'W02', main: true, level: 4 }),
+      'Õpilane kirjutab tunnis 12–15 minutit; Abikaarti vaatab ainult siis, kui jääb kinni (märgi, kas vaatas). Siis loeb paarilisele (või sulle) ette; kuulaja on „poes” ja küsib kaks küsimust („Mitu muna?”, „Kas suur või väike pakk?”). Lisaväljakutse: paariline helistab poest ja õpilane ütleb nimekirja ilma tekstita (60–90 sekundit). Parandatud versioon on kodutöö. Edukriteeriumid (samad mis enesekontrollis): 1) kolm sisupunkti (mis kodus on, mida ja kui palju osta, kust ja miks); 2) kogus + osastav (liiter piima, kilo kartuleid); 3) arv + ainsuse osastav (kuus tomatit, kaks purki).'), 4, 25, { final: 'plan' }),
+      teach(exitCheck(tag(purpose(half(rows(B.writing('026_t_line', 'Väljumine: üks parem lause', 'Kirjuta joonitud lause uuesti, nüüd õige vormiga.', [1, 2]), 2)), 'Sa parandad oma sõnumi lause ise.'), { task: 'G08', level: 3 })),
+      'Väljumine (v6, ≈ 3 min): üks rida tootest, ümber kirjutatud tagasiside järgi. Joonista alla lause, kus vorm koguse või arvu järel on vale (kaks liitrit piim → kaks liitrit piima; kuus munad → kuus muna; kilo kartul → kilo kartuleid). Õnnestunud, kui parandatud lauses on õige vorm.'),
+      teach(selfCheck('026_t_self', ['Sõnumis on kolm punkti: mis kodus on, mida ja kui palju osta, kust ja miks.', 'Koguse järel on osastav: liiter piima, kilo kartuleid.', 'Arvu järel on ainsuse osastav: kuus tomatit, kaks purki.'], 'Nimekiri valmis'),
+      'Enesekontroll (v6): samad kolm kriteeriumi mis põhiülesandel, igaüks 0–1–2; õpilane kirjutab ühe oma lause sõnumist tõendiks.'),
       tag(homeTask(purpose(half(B.speaking('026_t_home', 'Kodus: minu ostukorv.', 'Salvesta 60–90 sekundit.', [
         'Mida sa sel nädalal poest ostsid ja kui palju?',
         'Mida sa ostad turult ja mida poest? Miks?',
       ], [60, 90])), 'Õpetaja ütleb, kas koguse ja arvu järel tuli osastav õigesti.')), { task: 'S15', fluency: true }),
-      half(homework('026_t_homework', ['1. Paranda sõnum ja saada see õpetajale.', '2. Salvesta oma ostukorv (ülesanne kõrval).', `3. ${WORDS_HOME}`, NO_RECORDING])),
+      half(homeCard('026_t_homework', ['1. Paranda sõnum ja saada see õpetajale.', `2. Salvesta oma ostukorv (ülesanne kõrval). ${NO_RECORDING}`, `3. ${HARJUTA_HOME}`])),
+      hide(tag(exitCheck(why(purpose(B.gaps('026_t_exit', 'Kontrolli end: kolm kogust.', 'Kirjuta sulgudes olev sõna õiges vormis.', [
+        'Osta palun liiter [piima] (piim).',
+        'Mul on vaja kaks kilo [kartuleid] (kartulid).',
+        'Pannkookide jaoks on vaja neli [muna] (muna).',
+      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas kogus ja osastav on käes.'), ['liiter + ainsuse osastav: piima.', 'kilo + loendatav asi → mitmuse osastav: kartuleid.', 'arv + ainsuse osastav: neli muna.'])), {}), V6_CUT),
       hide(B.text('026_t_sit', 'Lõuna kaheksale', 'Pühapäeval tulevad Sofia juurde Helgi, Jaan, Kadri, Mia, Oskar, Viktor ja naaber Tiina. Sofia on laupäeva õhtul tööl, nii et poes käib Jaan. Loe külaliste kaarte, leppige Jaaniga menüü kokku ja kirjuta talle kiri: mida osta ja kui palju.'), V5_CUT),
       hide(B.profiles('026_t_guests', 'Neli külalist.', 'Loe külaliste kaarte. Täienda lauseid: mida keegi sööb, mida mitte ja mida ta toob.', [
         ['Oskar', ['9 aastat, Jaani poeg', 'pähkliallergia: ei tohi süüa pähkleid ega pähklitega kooki', 'armastab pannkooke ja kartuliputru', 'joob lõuna ajal palju mahla', 'sööb kiiresti ja tahab siis õue minna'],
@@ -395,7 +447,7 @@ export const LESSONS = withShapes({
         '8–25: пункт 2 — слова, звонок «Restoran Kask, tere!» (2 раза; вежливые формы и -ks в контексте), 8 пропусков, в паре: «Mitmele nad laua broneerisid? Mida saab tellida õde?»',
         '25–40: пункт 3 — заметить → правило (sooviksin, saaksin, sobiks; -ks: eelroaks, magustoiduks) → 8 форм → 5–7 своих предложений: что я заказываю и что спрашиваю',
         '40–65: пункт 4 — звонок в ресторан Kask для своей компании (восемь человек, вегетарианец, аллергия на орехи); у учителя скрытая информация (в семь всё занято, вок закончился, на восьмерых только терраса, предоплата); вторая попытка без фраз — обед на четверых коллег в офис',
-        '65–72: проверка на выходе, «Ma oskan …», домашнее задание',
+        '65–72: выход (v6): 30 секунд без карточки — что договорились (день, время, на сколько человек); самопроверка 0–1–2 + своё предложение; домашнее задание со ссылкой на Harjuta',
         'Kui aega jääb (10 мин, только в плане учителя): ученик рассказывает, как в его стране оставляют чаевые и бронируют столик',
         '72–90: запас',
       ],
@@ -413,12 +465,12 @@ export const LESSONS = withShapes({
       ],
     },
     discover: [
-      station(teach(tag(purpose((B.speaking('027_d_survey', 'Kus sa viimati väljas sõid?', 'Vasta paarilisele kahe-kolme lausega. Siis vahetage: paariline räägib, sina küsid.', [
+      station(teach(tag(purpose((B.speaking('027_d_survey', 'Kus sa viimati väljas sõid?', 'Vasta paarilisele kahe-kolme lausega. Siis vahetage.', [
         'Kus sa viimati kohvikus või restoranis sõid? Mida sa tellisid?',
         'Ütle ilma märkmeteta: mida ja kui palju sa ostad, kui sulle tuleb neli külalist?',
-      ], [60, 90])), 'Sinu enda kogemus on tänase tunni algus: lõpus helistad restorani ja broneerid laua.'), { task: 'S09', fluency: true }),
+      ], [60, 90])), 'Tunni lõpus helistad ise restorani ja broneerid.'), { task: 'S09', fluency: true }),
       'Üks-ühele: räägi kõigepealt oma päris restoranikülastusest (2–3 lauset), siis küsi õpilaselt üks lisaküsimus („Mida sa magustoiduks võtsid?”). Ära paranda.'), 1, 8),
-      station(tag(half(B.vocab('027_d_vocab', 'Tunni sõnad.', ['broneerima — бронировать', 'saal — зал', 'täis — полный, занят', 'taimetoit — вегетарианская еда', 'allergia — аллергия', 'pähklid — орехи', 'eelroog — закуска', 'praad — второе блюдо', 'magustoit — десерт', 'sobima — подходить'], '1')), { topic: ['broneerima', 'taimetoit'] }), 2, 17),
+      station(review(tag(half(B.vocab('027_d_vocab', 'Tunni sõnad.', ['broneerima — бронировать', 'saal — зал', 'täis — полный, занят', 'taimetoit — вегетарианская еда', 'allergia — аллергия', 'pähklid — орехи', 'eelroog — закуска', 'praad — второе блюдо', 'magustoit — десерт', 'sobima — подходить'], '1')), { topic: ['broneerima', 'taimetoit'] }), ['kahjuks', 'vaba', 'hiljemalt']), 2, 17),
       teach(tag(purpose(half(B.dialogue('027_d_table', 'Enne kuulamist: laua taga.', 'Loe paarilisega rollides. Leia viisakad küsimused ja -ks-vormid.', 'Klient', 'Teenindaja', [
         ['B', 'Tere õhtust! Kas te olete valmis tellima?'],
         ['A', 'Jah. Ma võtan eelroaks kõrvitsasupi.'],
@@ -428,9 +480,9 @@ export const LESSONS = withShapes({
         ['A', 'Joogiks palun vett. Kas ma saaksin ka leiba?'],
         ['B', 'Muidugi. Kas magustoiduks soovite midagi?'],
         ['A', 'Võib-olla hiljem. Aitäh!'],
-      ], 'g_read')), 'Enne kõnet kuuled ja ütled ise, kuidas laua taga viisakalt tellida.'), { task: 'G02' }),
+      ], 'g_read')), 'Kuuled, kuidas laua taga viisakalt tellida.'), { task: 'G02' }),
       'Üks-ühele: loe sina teenindaja rolli, õpilane kliendi rolli; siis vahetage. Õpilane näitab viisakad küsimused (Kas ma saaksin …?) ja -ks-vormid (eelroaks, pearoaks, joogiks, magustoiduks) ning ütleb nende algvormi.'),
-      tag(purpose(why(ownText(twice(B.examListen('027_d_lunch', 'Kõne restorani.', 'Loe enne küsimused läbi. Siis kuula kaks korda ja vali igale küsimusele õige vastus.', 'choice', [
+      tag(purpose(why(ownText(twice(B.examListen('027_d_lunch', 'Kõne restorani.', 'Loe küsimused läbi. Kuula kaks korda ja vali õige vastus.', 'choice', [
         'Teenindaja: Restoran Kask, tere! Kuidas saan aidata?',
         'Klient: Tere! Ma sooviksin broneerida laua laupäeva õhtuks. Meid on kuus.',
         'Teenindaja: Mis kellaks te soovite?',
@@ -460,8 +512,8 @@ export const LESSONS = withShapes({
         'Teenindaja: „Kas kell pool kaheksa sobiks?” — Klient: „Jah, see sobib.”',
         'Teenindaja: „meil on kõrvitsasupp ja köögiviljavokk”.',
         'Teenindaja: „Šokolaadikoogis on pähklid.”',
-      ]), 'Enne kui sa ise helistad, kuuled, kuidas klient viisakalt lauda broneerib ja toidu kohta küsib.'), { task: 'L01', harno: 'L1' }),
-      teach(tag(purpose((B.speaking('027_d_retell', 'Mida klient broneeris? Küsi paarilisel.', 'Küsi paarilisel kõne järgi. B vastab terve lausega. Siis vahetage.', [
+      ]), 'Kuuled, kuidas klient telefonis lauda broneerib.'), { task: 'L01', harno: 'L1' }),
+      teach(tag(purpose((B.speaking('027_d_retell', 'Mida klient broneeris? Küsi paariliselt.', 'Küsi paariliselt kõne järgi. B vastab terve lausega. Siis vahetage.', [
         'Mis päevaks ja mitmele inimesele klient laua broneeris?',
         'Miks nad ei saa tulla kell seitse?',
         'Mida saab tellida kliendi õde? Aga poeg magustoiduks?',
@@ -526,7 +578,7 @@ export const LESSONS = withShapes({
         'Ma võtan **eelroaks** salati ja **joogiks** vett. Pojale võtame **magustoiduks** jäätise.',
         'Teenindaja ütleb: **Kahjuks** … · **Kas** … **sobiks**? · **Mis nimele?** · **Head isu!**',
       ], 'full'), 3, 15),
-      purpose(why(B.wordforms('027_p_ks', 'Kas ma saaksin …?', 'Kirjuta sõna viisakas vormis või -ks-vormis nii, et see sobiks lausesse.', [
+      teach(purpose(why(B.wordforms('027_p_ks', 'Kas ma saaksin …?', 'Kirjuta sõna viisakas vormis või -ks-vormis nii, et see sobiks lausesse.', [
         ['soovima', 'Ma … broneerida laua kahele.', 'sooviksin'],
         ['saama', 'Kas ma … menüü?', 'saaksin'],
         ['sobima', 'Kas teile … kell kaheksa?', 'sobiks'],
@@ -544,8 +596,14 @@ export const LESSONS = withShapes({
         'mis rooga? → -ks: pearoaks.',
         'milleks? → -ks: joogiks.',
         'mis rooga? → -ks: magustoiduks.',
-      ]), 'Kaheksa lauset näitavad viisaka palve ja -ks-vormi.'),
-      tag(purpose(B.writing('027_p_sent', 'Kirjuta terved laused.', 'Kirjuta 5–7 lauset: mida sa restoranis tellid (eelroaks, pearoaks, joogiks, magustoiduks) ja kaks viisakat küsimust teenindajale.', [5, 7]), 'Neid lauseid kasutad hiljem oma kõnes.'), { task: 'W05' }),
+      ]), 'Need vormid on sinu kõne alus.'), 'Eesmärk: õppija toodab ise reeglikasti vormid (viisakas -ksin / -ks, -ks-vorm: eelroaks, magustoiduks). Vihje on algvorm, mitte vastus.'),
+      tag(purpose(B.writing('027_p_sent', 'Kirjuta terved laused.', 'Kirjuta 5–7 lauset: mida restoranis tellid ja kaks viisakat küsimust.', [5, 7]), 'Neid lauseid kasutad hiljem oma kõnes.'), { task: 'W05' }),
+      teach(pron(B.tip('027_p_pron', 'Hääldusnurk: ä, ö ja ü (5 min)', [
+        'Kuula ja korda: jäätis · köök · süüa · köögivili · õhtusöök.',
+        'Paarid: sääsk – süüa – söök · käsi – küsi – kõne.',
+        'Ütle viisakalt ja rahulikult: „Kas ma saaksin menüü?” „Kas kell kaheksa sobiks?”',
+      ], 'full'), 'õ/ä/ö/ü'),
+      'Hääldusnurk (≈ 5 min), ä, ö ja ü. Vene keele kõnelejal saab ä-st sageli e ja ü-st u (jäätis → jeetis, süüa → suua). 1) Ütle sõna, õpilane kordab; näita peeglis huuli: ö ja ü on ümarad, ä on lai. 2) Paarid kaks korda, siis ütle üks, õpilane ütleb, mis täht. 3) Viisakas küsimus: viisakus tuleb -ks-vormist ja rahulikust toonist; kas-küsimuses ei pea hääl lõpus tõusma (see ei ole vene keele intonatsioon).'),
       hide(B.reading('027_p_web', 'Kohviku Kaneel koduleht.', 'Loe Kaneeli kodulehte. Vasta küsimustele: osa vastuseid leiad tekstist, osa pead ise järeldama.', 'Tere tulemast kohvikusse Kaneel!', [
         'Kohvik Kaneel asub Tallinna kesklinnas, kontorimajade vahel. Meil on kolmkümmend kohta ja teisel korrusel lastenurk. Oleme avatud tööpäeviti kella kaheksast kuueni ja laupäeval kümnest neljani. Pühapäeval puhkame.',
         '',
@@ -617,22 +675,27 @@ export const LESSONS = withShapes({
         'Üks-ühele: õpetaja ütleb igale küsimusele vastupidise arvamuse; õpilane põhjendab oma seisukohta ja võrdleb Eestit oma kodumaaga. Lõpus ütleb õpilane ühe lausega, kas ta muutis oma arvamust.'), V5_CUT),
     ],
     transfer: [
-      station(teach(tag(purpose(B.rolecards('027_t_call', 'Helista restorani: laud sinu seltskonnale.', 'Sa tahad sel nädalal oma seltskonnaga restorani Kask minna (pilt „Restorani menüü” on üleval). Helista, õpetaja on restorani teenindaja. Mida ja kuidas öelda, otsusta ise.',
-        'Olukord: teid on kaheksa. Üks sõber ei söö liha, ühel lapsel on pähkliallergia.\nEesmärk: broneeri laud, küsi taimetoidu ja magustoidu kohta ja lepi kokku aeg, mis kõigile sobib.\nSiis uus olukord: sa tellid telefonis lõuna neljale kolleegile kontorisse.',
+      station(teach(tag(purpose(aid(B.rolecards('027_t_call', 'Helista restorani: laud sinu seltskonnale.', 'Helista restorani Kask (menüü on üleval). Õpetaja on teenindaja.',
+        `Olukord: teid on kaheksa. Üks sõber ei söö liha, ühel lapsel on pähkliallergia.\nEesmärk: broneeri laud, küsi taimetoidu ja magustoidu kohta ja lepi kokku aeg, mis kõigile sobib. Broneeringu pead kinnitama hiljemalt päev enne.\n${aidLines(['Tere! Ma sooviksin …', 'Kas teil on … vaba laud?', 'Kas … sobiks? Siis lepime kokku: …'], 'uus olukord ilma Abikaardita: telli telefonis lõuna neljale kolleegile kontorisse.')}`,
         'Restorani kaart on õpetajal: vabad ajad, mis täna on ja mis mitte, ja üks probleem. Küsi ja kuula.',
-        ['Tere! Ma sooviksin …', 'Kas teil on …?', 'Kas … sobiks?'], []), 'Pärast kõnet on sinu seltskonnal laud ja igaüks saab süüa seda, mida ta tohib.'), { task: 'S04', main: true, level: 4 }),
-      'Üks-ühele, õpetaja kaart (restorani teenindaja). Varjatud info: reedel ja laupäeval kell 18–20 on saal täis, vabad on kell 17.00 või 20.30; kaheksale on vaba ainult pikk laud terrassil (tekid on olemas); köögiviljavokk on täna otsas, taimetoit on kõrvitsasupp ja ahjuköögiviljad (neid menüüs ei ole); šokolaadikoogis on pähklid, jäätis ja marjakook on pähkliteta; üle kuue inimese seltskond maksab ette 20 eurot. Takistused (ükshaaval, oota õpilase reaktsiooni): 1) „Kell seitse on kahjuks täis.” 2) „Kaheksale on vaba ainult terrass.” 3) „Vokk on täna otsas.” 4) „Suurem seltskond maksab ette 20 eurot.” Õnnestunud, kui õpilane ütleb, mitu inimest ja millal, küsib taimetoidu ja pähklite kohta, reageerib takistustele (pakub teise aja, küsib, mis taimetoit veel on) ja kordab kokkuleppe üle (päev, kell, nimi). Teine katse ilma fraasideta (lehel „uus olukord”): sina oled kohviku teenindaja. Varjatud info: päevapraad on kana riisiga (9 €), päeva supp on seljanka (lihaga), kontorisse toomine maksab 3 €, alates 40 eurost on see tasuta; toit tuleb kell 12.30, mitte varem. Õnnestunud, kui õpilane tellib neljale, küsib hinna ja aja ning saab teada, millal toomine on tasuta.'), 4, 25, { final: 'negotiate' }),
-      tag(exitCheck(why(purpose(B.gaps('027_t_exit', 'Kontrolli end: kolm vormi.', 'Kirjuta sulgudes olev sõna viisakas vormis või -ks-vormis.', [
-        'Ma [sooviksin] (soovima) laua neljale.',
-        'Kas ma [saaksin] (saama) arve?',
-        'Ma võtan [magustoiduks] (magustoit) jäätise.',
-      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas viisakas palve ja -ks on käes.'), ['viisakas: soovin → sooviksin.', 'viisakas: saan → saaksin.', 'mis rooga? → -ks: magustoiduks.'])), {}),
-      purpose(B.selfcheck('027_t_self', ['Ma palun viisakalt: ma sooviksin, kas ma saaksin, kas … sobiks?', 'Ma kasutan -ks-vormi: eelroaks, pearoaks, joogiks, magustoiduks.', 'Ma saan aru telefonikõnest restoraniga.', 'Ma broneerin telefonis laua ja küsin taimetoidu ja allergia kohta.'], 'Laud broneeritud', 'Ma oskan …'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.'),
+        [], []), ['Tere! Ma sooviksin …', 'Kas teil on … vaba laud?', 'Kas … sobiks? Siis lepime kokku: …'], 'uus olukord ilma Abikaardita: telli telefonis lõuna neljale kolleegile kontorisse.', 'phone'), 'Pärast kõnet on sinu seltskonnal laud.'), { task: 'S04', main: true, level: 4 }),
+      'Üks-ühele, õpetaja kaart (restorani teenindaja). Varjatud info: reedel ja laupäeval kell 18–20 on saal täis, vabad on kell 17.00 või 20.30; kaheksale on vaba ainult pikk laud terrassil (tekid on olemas); köögiviljavokk on täna otsas, taimetoit on kõrvitsasupp ja ahjuköögiviljad (neid menüüs ei ole); šokolaadikoogis on pähklid, jäätis ja marjakook on pähkliteta; üle kuue inimese seltskond maksab ette 20 eurot. Takistused (ükshaaval, oota õpilase reaktsiooni): 1) „Kell seitse on kahjuks täis.” 2) „Kaheksale on vaba ainult terrass.” 3) „Vokk on täna otsas.” 4) „Suurem seltskond maksab ette 20 eurot.” Õnnestunud, kui õpilane ütleb, mitu inimest ja millal, küsib taimetoidu ja pähklite kohta, reageerib takistustele (pakub teise aja, küsib, mis taimetoit veel on) ja kordab kokkuleppe üle (päev, kell, nimi). Teine katse ilma fraasideta (lehel „uus olukord”): sina oled kohviku teenindaja. Varjatud info: päevapraad on kana riisiga (9 €), päeva supp on seljanka (lihaga), kontorisse toomine maksab 3 €, alates 40 eurost on see tasuta; toit tuleb kell 12.30, mitte varem. Õnnestunud, kui õpilane tellib neljale, küsib hinna ja aja ning saab teada, millal toomine on tasuta. Abikaarti vaatab õpilane ainult siis, kui jääb kinni (märgi, kas vaatas). Edukriteeriumid (samad mis enesekontrollis): 1) ütleb, mitu inimest ja millal, küsib taimetoidu ja pähklite kohta; 2) palub viisakalt (sooviksin, kas … sobiks, kas teil oleks …); 3) reageerib takistusele ja kordab kokkuleppe üle (päev, kell, nimi).'), 4, 25, { final: 'negotiate' }),
+      teach(exitCheck(tag(purpose(B.speaking('027_t_say', 'Väljumine: mis me kokku leppisime?', 'Ütle 30 sekundiga: mis päeval, mis kell ja mitmele laud on.', [
+        'Mis päeval ja mis kell te restorani lähete? Mitmele on laud? Mida keegi süüa saab?',
+      ], [20, 40]), 'Kordad kokkuleppe viisakalt üle nagu telefonis.'), { task: 'S04', level: 3 })),
+      'Väljumine (v6, ≈ 3 min): 30 sekundit ilma kaardita. Õnnestunud, kui õpilane ütleb päeva, kellaaja ja inimeste arvu (laud kaheksale, laupäeval kell pool kaheksa), ühe -ks-vormi (magustoiduks, eelroaks) ja ühe viisaka vormi (sooviksin, saaksin).'),
+      teach(selfCheck('027_t_self', ['Ma ütlesin, mitmele ja millal laud on, ja küsisin toidu kohta.', 'Ma palusin viisakalt: ma sooviksin, kas … sobiks?', 'Ma reageerisin probleemile ja kordasin kokkuleppe üle.'], 'Laud broneeritud'),
+      'Enesekontroll (v6): samad kolm kriteeriumi mis põhiülesandel, igaüks 0–1–2; õpilane kirjutab ühe oma lause kõnest tõendiks.'),
       tag(homeTask(purpose(half(B.speaking('027_t_home', 'Kodus: minu lemmikkoht.', 'Salvesta 60–90 sekundit.', [
         'Kus sa sööd väljas kõige meelsamini? Mida sa seal tellid?',
         'Mida sa küsid teenindajalt, kui sul on eriline soov?',
       ], [60, 90])), 'Õpetaja ütleb, kas viisakas vorm ja -ks tulid õigesti.')), { task: 'S15', fluency: true }),
-      half(homework('027_t_homework', ['1. Kirjuta oma kokkulepe (päev, kell, mitu inimest, mida tellite) kolme lausega üles.', '2. Salvesta oma lemmikkoht (ülesanne kõrval).', `3. ${WORDS_HOME}`, NO_RECORDING])),
+      half(homeCard('027_t_homework', ['1. Kirjuta oma kokkulepe (päev, kell, mitu inimest, mida tellite) kolme lausega üles.', `2. Salvesta oma lemmikkoht (ülesanne kõrval). ${NO_RECORDING}`, `3. ${HARJUTA_HOME}`])),
+      hide(tag(exitCheck(why(purpose(B.gaps('027_t_exit', 'Kontrolli end: kolm vormi.', 'Kirjuta sulgudes olev sõna viisakas vormis või -ks-vormis.', [
+        'Ma [sooviksin] (soovima) lauda neljale.',
+        'Kas ma [saaksin] (saama) arve?',
+        'Ma võtan [magustoiduks] (magustoit) jäätise.',
+      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas viisakas palve ja -ks on käes.'), ['viisakas: soovin → sooviksin.', 'viisakas: saan → saaksin.', 'mis rooga? → -ks: magustoiduks.'])), {}), V6_CUT),
       hide(B.text('027_t_sit', 'Reedene õhtusöök', 'Reede õhtul tahab Sofia viia ema restorani Aed. Kaasa tulevad Jaan, Kadri, Mia, Oskar ja Sofia ülemus Liis, kes tahab Helgiga tutvuda. Sofia jättis restoranile sõnumi ja nüüd helistati tagasi. Kuula sõnumit, helista restorani ja kirjuta perele.'), V5_CUT),
       hide(tag(B.listening('027_t_voice', 'Restorani häälsõnum.', 'Kuula restorani Aed sõnumit kaks korda. Märgi üles kõik, mida Sofia peab teadma ja tegema.', [
         'Marta: Tere, siin Marta restoranist Aed. Helistan Sofia Metsale teie broneeringu pärast.',
@@ -683,11 +746,11 @@ export const LESSONS = withShapes({
       short: 'Пункт 1 → дневник «Meie toidunädal» и 7 вопросов → пункт 4: картинка «Kaks külmkappi pühapäeval», рассказ и спор в паре. Пункт 3 — дома в «Harjuta».',
       hook: '«Mida sa eile õhtul sõid? Kas sõid kõik ära?» Ученик спрашивает 2–3 человек (или вас). Вопрос из урока 27 без записей: одна вежливая фраза, которой заказываешь напиток.',
       plan: [
-        '0–8: пункт 1 — опрос «Mida sa eile õhtul sõid?»; вежливая фраза с -ksin (повторение урока 27)',
-        '8–25: пункт 2 — слова, дневник «Meie toidunädal» (täis- и osasihitis в контексте), 7 вопросов, в паре: «Mis supiga juhtus? Mida poeg ära sõi?»',
+        '0–6: пункт 1 — опрос «Mida sa eile õhtul sõid?»; вежливая фраза с -ksin (повторение урока 27)',
+        '6–25: пункт 2 — слова, дневник «Meie toidunädal» (täis- и osasihitis в контексте), 7 вопросов, в паре: «Mis supiga juhtus? Mida poeg ära sõi?»',
         '25–40: пункт 3 — заметить → правило (часть / процесс → osastav; всё, до конца → täissihitis: ед. ч. = omastav, мн. ч. = nimetav; ära / valmis; отрицание → osastav) → 8 форм → 5–7 своих предложений о своей кухне',
         '40–65: пункт 4 — картинка «Kaks külmkappi pühapäeval»: A рассказывает неделю дома A, B — дома B (60–90 с каждый), потом спор: какой дом выбрасывает меньше и что другому делать иначе; вторая попытка без фраз — каждый рассказывает о своей настоящей кухне, партнёр даёт один совет',
-        '65–72: проверка на выходе, «Ma oskan …», домашнее задание (ссылка Toidupank)',
+        '65–72: выход (v6): 30 секунд — что дома съели и что выбросили на этой неделе; самопроверка 0–1–2 + своё предложение; домашнее задание: страница Toidupank (медиажурнал модуля) и Harjuta',
         'Kui aega jääb (10 мин, только в плане учителя): ученик рассказывает, что в его стране делают с остатками праздничного стола',
         '72–90: запас',
       ],
@@ -705,12 +768,12 @@ export const LESSONS = withShapes({
       ],
     },
     discover: [
-      station(teach(tag(purpose(half(B.speaking('028_d_warm', 'Mida sa eile õhtul sõid?', 'Küsi paarilisel. Siis vahetage. Kes sõi kõige huvitavamat toitu?', [
+      station(teach(tag(purpose(half(B.speaking('028_d_warm', 'Mida sa eile õhtul sõid?', 'Küsi paariliselt. Siis vahetage.', [
         'Mida sa eile õhtul sõid? Kas sõid kõik ära või jäi midagi üle? Miks?',
         'Ütle ilma märkmeteta üks viisakas lause, millega tellid restoranis joogi.',
-      ], [60, 90])), 'Sinu eilne õhtusöök on tänase tunni algus: lõpus arutad, kuidas vähem toitu ära visata.'), { task: 'S02', harno: 'S1a', fluency: true }),
-      'Eksaminurk (Harno B1 rääkimine 1, teemaküsimus põhjendusega): õpilane vastab 2–4 lausega ja ütleb miks. Üks-ühele: õpilane küsib sinult ja sina vastad oma päris õhtusöögi järgi (2–3 lauset), siis küsid sina. Ära paranda.'), 1, 8),
-      station(tag(half(B.vocab('028_d_vocab', 'Tunni sõnad.', ['ära sööma — съесть', 'ära viskama — выбросить', 'raiskama — тратить впустую', 'üle jääma — оставаться (лишним)', 'karp — контейнер', 'pott — кастрюля', 'hapu — кислый, прокисший', 'pehme — мягкий', 'prügikast — мусорное ведро', 'kaste — соус'], '2')), { topic: ['raiskama', 'üle jääma'] }), 2, 17),
+      ], [60, 90])), 'Tunni lõpus arutad, kuidas vähem toitu ära visata.'), { task: 'S02', harno: 'S1a', fluency: true }),
+      'Eksaminurk (Harno B1 rääkimine 1, teemaküsimus põhjendusega): õpilane vastab 2–4 lausega ja ütleb miks. Üks-ühele: õpilane küsib sinult ja sina vastad oma päris õhtusöögi järgi (2–3 lauset), siis küsid sina. Ära paranda.'), 1, 6),
+      station(review(tag(half(B.vocab('028_d_vocab', 'Tunni sõnad.', ['ära sööma — съесть', 'ära viskama — выбросить', 'raiskama — тратить впустую', 'üle jääma — оставаться (лишним)', 'karp — контейнер', 'pott — кастрюля', 'hapu — кислый, прокисший', 'pehme — мягкий', 'prügikast — мусорное ведро', 'kaste — соус'], '2')), { topic: ['raiskama', 'üle jääma'] }), ['unustama', 'põhjus', 'vähemalt']), 2, 19),
       tag(purpose(why(B.reading('028_d_diary', 'Ühe pere toidunädal.', 'Loe päevikut. Vasta lühidalt, oma sõnadega.', 'Meie toidunädal', [
         'Esmaspäev. Ostsin poest leiva, kilo tomateid ja kaks liitrit piima. Õhtul tegin suure poti suppi, sest arvasin, et sööme seda kolm päeva.',
         '',
@@ -718,11 +781,11 @@ export const LESSONS = withShapes({
         '',
         'Kolmapäev. Poeg jõi piima ära ja sõi peaaegu terve leiva. Ostsin uue leiva.',
         '',
-        'Neljapäev. Sõime sõpradega väljas, sest ühel sõbral oli sünnipäev. Kodus ei söönud keegi midagi.',
+        'Neljapäev. Sõime sõpradega väljas, sest ühel sõbral oli sünnipäev. Kodus ei söönud keegi midagi. Põhjus oli lihtne: kedagi ei olnud kodus.',
         '',
         'Reede. Leidsin külmkapist supi. See oli juba hapu ja ma pidin selle ära viskama. Ka pool kilo tomateid oli pehme.',
         '',
-        'Laupäev. Kirjutasin enne poodi nimekirja ja ostsin ainult seda, mida oli vaja: liitri piima, leiva ja kurgi.',
+        'Laupäev. Kirjutasin enne poodi nimekirja ja ostsin ainult seda, mida oli vaja: liitri piima, leiva ja kurgi. Vähemalt seekord ei ostnud ma liiga palju.',
         '',
         'Pühapäev. Tegin pehmetest tomatitest kastme ja sõime selle kohe pastaga ära. Järgmisel nädalal teen väiksema poti suppi!',
         '',
@@ -743,8 +806,8 @@ export const LESSONS = withShapes({
         'Reede: „See oli juba hapu ja ma pidin selle ära viskama.”',
         'Pühapäev: „Tegin pehmetest tomatitest kastme.”',
         'Pühapäev: „Järgmisel nädalal teen väiksema poti suppi!” — supp jäi üle ja läks hapuks.',
-      ]), 'Enne kui sa ise räägid, näed, kuidas pere nädala jooksul toitu ostab, sööb ja ära viskab.'), { task: 'R15' }),
-      teach(tag(purpose(B.speaking('028_d_retell', 'Mis supiga juhtus? Küsi paarilisel.', 'Küsi paarilisel päeviku järgi. B vastab terve lausega: mida nad sõid ära ja mida mitte. Siis vahetage.', [
+      ]), 'Näed, mida pere ära sõi ja ära viskas.'), { task: 'R15' }),
+      teach(tag(purpose(B.speaking('028_d_retell', 'Mis supiga juhtus? Küsi paariliselt.', 'Küsi paariliselt päeviku järgi. B vastab terve lausega.', [
         'Mida kirjutaja esmaspäeval ostis ja tegi?',
         'Kas nad sõid supi ära? Mis supiga lõpuks juhtus?',
         'Mida poeg kolmapäeval ära sõi ja jõi?',
@@ -804,13 +867,13 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(B.notice('028_d_notice', 'Märka: sõime suppi või sõime supi ära?', [
-        'Päevikust: Sõime **suppi**, aga me ei söönud seda ära. · Poeg jõi **piima ära**. · Ostsin **leiva**. · Tegin **kastme** ja sõime **selle** kohe ära.',
-        'Tegevus käib või ainult osa: **osastav** — ma söön **suppi** · sõime **suppi** (natuke)',
-        'Kogu asi, lõpuni: **täissihitis** — ainsus = omastav: sõin **supi** ära, ostsin **leiva** · mitmus = nimetav: ostsin **tomatid**, sõin **õunad** ära',
-        '**ära**, **valmis**, **läbi** näitavad lõppu: jõi piima **ära** · tegi kastme **valmis** · luges raamatu **läbi**',
-        'Eitus → alati **osastav**: ma **ei ostnud leiba** · me **ei söönud suppi ära** · ta **ei teinud kastet**',
+        'Tegevus käib või ainult osa → osastav: ma söön hommikul **putru** · sõime suppi (natuke)',
+        'Kogu asi, lõpuni (ära, valmis) → täissihitis, ainsuses omastav: sõin **supi** ära · ostsin **leiva** · tegin **salati** valmis',
+        'Mitmuses on täissihitis nimetav: viskasime vanad **tomatid** ära',
+        'Eitus → alati osastav: ma ei ostnud **leiba** · ma ei visanud **toitu** ära',
+        'Vene keeles on see vahe tegusõnas (ел суп / съел суп), eesti keeles sihitise vormis: sõin suppi / sõin supi ära.',
       ], 'full'), 3, 15),
-      purpose(why(B.gaps('028_p_forms', 'Kõik või osa?', 'Kirjuta sulgudes olev sõna õiges vormis. Mõtle: kogu asi, osa või eitus?', [
+      teach(purpose(why(B.gaps('028_p_forms', 'Kõik või osa?', 'Kirjuta sõna õiges vormis. Kogu asi, osa või eitus?', [
         'Lapsed sõid kogu [supi] (supp) ära.',
         'Ma söön hommikul alati [putru] (puder).',
         'Eile ostsin poest ühe [leiva] (leib).',
@@ -828,8 +891,14 @@ export const LESSONS = withShapes({
         'valmis → täissihitis (omastav): salati.',
         'kõik vanad … → mitmus; kogu hulk + ära → täissihitis, mitmuses nimetav: tomatid (mitte osastav tomateid).',
         'eitus → osastav: toitu.',
-      ]), 'Kaheksa lauset näitavad, millal on täissihitis ja millal osastav.'),
-      tag(purpose(B.writing('028_p_sent', 'Kirjuta terved laused.', 'Kirjuta 5–7 lauset oma köögist sel nädalal: mida te sõite ära, mis jäi üle ja mida te ei söönud.', [5, 7]), 'Neid lauseid kasutad hiljem oma arutelus.'), { task: 'W10' }),
+      ]), 'Need vormid on sinu arutelu alus.'), 'Eesmärk: õppija toodab ise reeglikasti vormid (osastav, täissihitis ainsuses ja mitmuses, eitus + osastav). Vihje on algvorm, mitte vastus.'),
+      tag(purpose(B.writing('028_p_sent', 'Kirjuta terved laused.', 'Kirjuta 5–7 lauset: mida te sel nädalal ära sõite ja mida mitte.', [5, 7]), 'Neid lauseid kasutad hiljem oma arutelus.'), { task: 'W10' }),
+      teach(pron(B.tip('028_p_pron', 'Hääldusnurk: rõhk (5 min)', [
+        'Eesti sõnas on rõhk esimesel silbil: külmkapp · prügikast · tomatid · raiskama.',
+        'Ühendverbis on rõhk ka sõnal „ära”: me sõime supi ära · ta viskas leiva ära.',
+        'Loe päeviku rida kaks korda: „Poeg jõi piima ära ja sõi peaaegu terve leiva.”',
+      ], 'full'), 'rõhk'),
+      'Hääldusnurk (≈ 5 min), rõhk. Vene keele kõnelejal liigub rõhk sageli sõna keskele (tomAtid, raiskAma). 1) Ütle sõna, koputa laual esimesel silbil, õpilane kordab ja koputab. 2) Ühendverb: „ära” on samuti rõhuline ja tuleb lause lõppu — ütle lause, õpilane kordab. 3) Varjutamine: loe päeviku rida, õpilane ütleb samal ajal, siis üksi.'),
       hide(B.errorfix('028_p_fix', 'Paranda sihitis.', 'Igas lauses on sihitis vales vormis. Kirjuta lause õigesti.', [
         ['Ma sõin eile õhtul kogu supp ära.', 'Ma sõin eile õhtul kogu supi ära.'],
         ['Sofia ei ostnud poest leiva, sest unustas.', 'Sofia ei ostnud poest leiba, sest unustas.'],
@@ -908,23 +977,28 @@ export const LESSONS = withShapes({
         'Eksaminurk (Harno B1 rääkimine 1, esimene osa, ~10 min), formaati tutvustatakse siin. Eksamineerija küsib, õpilane vastab: vastus + põhjus (sest…) + näide (näiteks…). Üks-ühele: õpetaja on eksamineerija ja ei aita; pärast märgib, mitmel vastusel oli põhjus või näide (eesmärk vähemalt 4 viiest), ja õpilane vastab ühele küsimusele uuesti paremini.'), V5_CUT),
     ],
     transfer: [
-      station(teach(tag(purpose(B.rolecards('028_t_meeting', 'Kumb kodu raiskab vähem?', 'Vaata pilti „Kaks külmkappi pühapäeval” (pilt on üleval). Räägi oma kodu nädalast 60–90 sekundit, siis arutage: kumb kodu raiskab vähem toitu ja mida teine kodu võiks teisiti teha? Teine kord räägi oma päris köögist.',
-        'Sina räägid kodust A. Sinu arvamus: suur ost kord nädalas on mugav ja odav.',
-        'Sina räägid kodust B. Sinu arvamus: väike ost iga päev ja nädalamenüü on parem.',
-        ['Laupäeval ostsid nad …', 'Nad sõid … ära, aga …', 'Minu meelest …, sest …'], []), 'Pärast arutelu tead, kumb kodu raiskab vähem ja mida sina oma köögis teisiti teed.'), { task: 'S03', main: true, level: 4 }),
-      'Kõigepealt vaatab kumbki pilti ja oma kaarti (2 min). Siis räägib A kodu A nädalast ja B kodu B omast, kumbki 60–90 sekundit; kuulaja küsib ühe küsimuse. Seejärel arutelu (5–7 min): kumb kodu raiskab vähem ja miks; mõlemad toovad kaks põhjust ja ühe nõu teisele kodule. Õnnestunud, kui jutustuses on täis- ja osasihitis õigesti (nad viskasid leiva ära, nad ei söönud tomateid, nad sõid supi ära) ja paar jõuab otsuseni. Teine katse ilma fraasideta: kumbki räägib oma päris köögist, paariline annab ühe nõu. Üks-ühele: sina oled A ja ütled alguses, et suur ost on odavam; õpilane põhjendab.'), 4, 25, { final: 'advise' }),
-      tag(exitCheck(why(purpose(B.gaps('028_t_exit', 'Kontrolli end: kolm lauset.', 'Kirjuta sulgudes olev sõna õiges vormis.', [
-        'Me sõime kogu [supi] (supp) ära.',
-        'Ma ei ostnud [leiba] (leib).',
-        'Ma söön praegu [suppi] (supp).',
-      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas täis- ja osasihitis on käes.'), ['kogu asi + ära → omastav: supi.', 'eitus → osastav: leiba.', 'tegevus käib → osastav: suppi.'])), {}),
-      purpose(B.selfcheck('028_t_self', ['Ma tean, millal öelda „sõin suppi” ja millal „sõin supi ära”.', 'Ma kasutan eituses osastavat: ei ostnud leiba.', 'Ma saan aru tekstist, mis köögis nädala jooksul juhtus.', 'Ma räägin oma köögist ja arutan, kuidas vähem toitu raisata.'], 'Köök arutatud', 'Ma oskan …'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.'),
-      tag(homeTask(purpose(B.speaking('028_t_home', 'Kodus: kuhu läheb üleliigne toit?', 'Ava Eesti Toidupanga koduleht „Toidupank” (https://www.toidupank.ee). Vaata, mida toidupank teeb ja kuidas saab aidata. Salvesta 60–90 sekundit: mida toidupank teeb, kust toit tuleb ja kas sina saaksid aidata.', [
+      station(teach(tag(purpose(aid(B.rolecards('028_t_meeting', 'Kumb kodu raiskab vähem?', 'Vaata pilti „Kaks külmkappi pühapäeval”. Räägi 60–90 sekundit, siis arutage.',
+        `Sina räägid kodust A. Sinu arvamus: suur ost kord nädalas on mugav ja odav.\n${aidLines(['Laupäeval ostsid nad …', 'Nad sõid … ära, aga … nad ei söönud.', 'Minu meelest raiskab … vähem, sest …'], 'räägi oma päris köögist ilma Abikaardita; paariline annab ühe nõu.')}`,
+        `Sina räägid kodust B. Sinu arvamus: väike ost iga päev ja nädalamenüü on parem.\n${aidLines(['Laupäeval ostsid nad …', 'Nad sõid … ära, aga … nad ei söönud.', 'Minu meelest raiskab … vähem, sest …'], 'räägi oma päris köögist ilma Abikaardita; paariline annab ühe nõu.')}`,
+        [], []), ['Laupäeval ostsid nad …', 'Nad sõid … ära, aga … nad ei söönud.', 'Minu meelest raiskab … vähem, sest …'], 'räägi oma päris köögist ilma Abikaardita; paariline annab ühe nõu.', 'debate'), 'Leiate koos, kumb kodu raiskab vähem.'), { task: 'S03', main: true, level: 4 }),
+      'Kõigepealt vaatab kumbki pilti ja oma kaarti (2 min). Siis räägib A kodu A nädalast ja B kodu B omast, kumbki 60–90 sekundit; kuulaja küsib ühe küsimuse. Seejärel arutelu (5–7 min): kumb kodu raiskab vähem ja miks; mõlemad toovad kaks põhjust ja ühe nõu teisele kodule. Õnnestunud, kui jutustuses on täis- ja osasihitis õigesti (nad viskasid leiva ära, nad ei söönud tomateid, nad sõid supi ära) ja paar jõuab otsuseni. Teine katse ilma fraasideta: kumbki räägib oma päris köögist, paariline annab ühe nõu. Üks-ühele: sina oled A ja ütled alguses, et suur ost on odavam; õpilane põhjendab. Abikaarti vaatab õpilane ainult siis, kui jääb kinni (märgi, kas vaatas). Edukriteeriumid (samad mis enesekontrollis): 1) nädal on jutustatud järjekorras (laupäeval, siis, pühapäeval); 2) täis- ja osasihitis õigesti (sõid supi ära, ei söönud tomateid); 3) paar jõuab otsuseni, igaüks ütleb kaks põhjust ja ühe nõu.'), 4, 25, { final: 'advise' }),
+      teach(exitCheck(tag(purpose(B.speaking('028_t_say', 'Väljumine: mis meie köögis juhtus?', 'Ütle 30 sekundiga: mida kodus sel nädalal ära söödi ja visati.', [
+        'Mida te sel nädalal ära sõite? Mida te ära viskasite ja miks? Mida te ei söönud?',
+      ], [20, 40]), 'Räägid lühidalt, mis sinu köögis juhtus.'), { task: 'S03', level: 3 })),
+      'Väljumine (v6, ≈ 3 min): 30 sekundit ilma kaardita. Õnnestunud, kui õpilane ütleb ühe täissihitisega lause (sõime supi ära, viskasime leiva ära), ühe osastavaga lause (sõin suppi, ei söönud tomateid) ja ühe põhjuse (sest …).'),
+      teach(selfCheck('028_t_self', ['Ma jutustasin nädala järjekorras: laupäeval, siis, pühapäeval.', 'Ma kasutan täis- ja osasihitist õigesti: sõime supi ära, ei söönud tomateid.', 'Me jõudsime otsuseni ja ma ütlesin kaks põhjust ja ühe nõu.'], 'Köök arutatud'),
+      'Enesekontroll (v6): samad kolm kriteeriumi mis põhiülesandel, igaüks 0–1–2; õpilane kirjutab ühe oma lause tõendiks.'),
+      tag(homeTask(purpose(B.speaking('028_t_home', 'Kodus: kuhu läheb üleliigne toit?', 'Ava Toidupank (https://www.toidupank.ee). Salvesta 60–90 sekundit: mida toidupank teeb.', [
         'Mida toidupank teeb?',
         'Kust toit tuleb ja kes selle saab?',
         'Kas sina tahaksid aidata? Kuidas?',
-      ], [60, 90]), 'Päris leht päris organisatsioonilt: räägid sellest, kuidas Eestis toitu ei raisata.')), { task: 'S15', fluency: true }),
-      homework('028_t_homework', ['1. Kirjuta oma köögi nädal (4–5 lauset) puhtalt üles.', '2. Ava leht Toidupank, räägi 60–90 sekundit ja salvesta (ülesanne lehel).', `3. ${WORDS_HOME}`, NO_RECORDING]),
+      ], [60, 90]), 'Sa räägid päris lehest päris organisatsioonilt.')), { task: 'S15', fluency: true }),
+      networkLog(homeCard('028_t_homework', ['1. Kirjuta oma köögi nädal (4–5 lauset) puhtalt üles.', '2. Minu eesti keele võrgustik: Toidupank — loe lehte, räägi 60–90 sekundit ja salvesta (ülesanne lehel). Kirjuta kolm rida: mis, kus, üks uus sõna.', `3. ${HARJUTA_HOME}`, NO_RECORDING]), 'Toidupank, https://www.toidupank.ee'),
+      hide(tag(exitCheck(why(purpose(B.gaps('028_t_exit', 'Kontrolli end: kolm lauset.', 'Kirjuta sulgudes olev sõna õiges vormis.', [
+        'Me sõime kogu [supi] (supp) ära.',
+        'Ma ei ostnud [leiba] (leib).',
+        'Ma söön praegu [suppi] (supp).',
+      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas täis- ja osasihitis on käes.'), ['kogu asi + ära → omastav: supi.', 'eitus → osastav: leiba.', 'tegevus käib → osastav: suppi.'])), {}), V6_CUT),
       hide(B.text('028_t_sit', 'Kontori külmkapp', 'Neljapäeval on Sofia kontoris pahandus: keegi sõi külmkapist Markuse lõuna ära. Markusel on piimaallergia ja ta oli toonud endale spetsiaalse supi. Loe tema sõnumit, jutusta, mis juhtus, ja leppige köögikoosolekul kokku uued reeglid.'), V5_CUT),
       hide(B.insertion('028_t_story', 'Markuse sõnum meeskonnale.', 'Markuse sõnumist on välja võetud laused. Pane iga lause oma kohale; kaks lauset jääb üle.', 'Kes sõi minu lõuna?', [
         'Head kolleegid! Mul on üks väike, aga ebameeldiv lugu. [[Täna hommikul panin oma lõunasöögi kontori külmkappi.]] See oli punane karp, millel oli minu nimi.',
@@ -959,11 +1033,11 @@ export const LESSONS = withShapes({
       short: 'Пункт 1 → звонок в службу поддержки (2 раза) и 7 вопросов → пункт 4: жалоба по картинке «Mis tuli koju?» или о своём случае. Пункт 3 — дома в «Harjuta».',
       hook: '«Kas sulle on kunagi toodud vale toit või vale kaup? Mida sa tegid?» Сначала ответьте сами (2–3 предложения), потом ученик. Вопрос из урока 28 без записей: одно предложение с ära (что выбросили на этой неделе).',
       plan: [
-        '0–8: пункт 1 — случай, когда что-то пошло не так; фраза с ära (повторение урока 28)',
-        '8–25: пункт 2 — слова, звонок «Kiire Kõht, klienditeenindus» (2 раза; четыре шага и формы объекта в контексте), 7 вопросов, в паре: «Mida klient tellis ja mida sai? Mida firma pakkus?»',
-        '25–40: пункт 3 — заметить → правило (четыре шага; arv + osastav, ühe … + omastav, eitus + osastav; sooviksin, saaksite) → 8 форм → 5–7 своих предложений о своём случае',
+        '0–10: пункт 1 — случай, когда что-то пошло не так; фраза с ära (повторение урока 28); экзаменационный уголок R1 «Mida ma võin nõuda?» (6 объявлений ↔ 6 ситуаций)',
+        '10–25: пункт 2 — слова, звонок «Kiire Kõht, klienditeenindus» (2 раза; четыре шага и формы объекта в контексте), 7 вопросов, в паре: «Mida klient tellis ja mida sai? Mida firma pakkus?»',
+        '25–40: пункт 3 — заметить → правило (четыре шага; arv + osastav, ühe … + omastav, eitus + osastav; sooviksin, saaksite) → 8 предложений жалобы с ошибкой исправить → уголок произношения (varjutamine, 5 мин)',
         '40–65: пункт 4 — письмо фирме 50–80 слов по картинке «Mis tuli koju?» или о своём случае, без помощи; чтение партнёру — он работник службы поддержки и устно отвечает, что предлагает фирма; вторая попытка: одно предложение вежливее + ещё одна просьба',
-        '65–72: проверка на выходе, «Ma oskan …», домашнее задание',
+        '65–72: выход (v6): ученик переписывает одно подчёркнутое предложение своей жалобы правильно или вежливее; самопроверка 0–1–2 + своё предложение; домашнее задание со ссылкой на Harjuta',
         'Kui aega jääb (10 мин, только в плане учителя): ученик рассказывает, как в его стране жалуются на плохой сервис',
         '72–90: запас',
       ],
@@ -981,13 +1055,36 @@ export const LESSONS = withShapes({
       ],
     },
     discover: [
-      station(teach(tag(purpose(half(B.speaking('029_d_story', 'Kas midagi on valesti läinud?', 'Vasta paarilisele kahe-kolme lausega. Siis vahetage: paariline räägib, sina küsid.', [
+      station(teach(tag(purpose(half(B.speaking('029_d_story', 'Kas midagi on valesti läinud?', 'Vasta paarilisele kahe-kolme lausega. Siis vahetage.', [
         'Kas sulle on kunagi toodud vale toit või vale kaup? Mida sa tegid?',
         'Ütle ilma märkmeteta üks lause: mida sinu kodus sel nädalal ära visati?',
-      ], [60, 90])), 'Sinu enda kogemus on tänase tunni algus: lõpus kirjutad firmale, mis valesti läks.'), { task: 'S07', fluency: true }),
-      'Üks-ühele: räägi kõigepealt oma päris juhtumist (2–3 lauset), siis küsi õpilaselt üks lisaküsimus („Mida firma sulle ütles?”). Ära paranda.'), 1, 8),
-      station(tag(half(B.vocab('029_d_vocab', 'Tunni sõnad.', ['tellimus — заказ', 'kuller — курьер', 'klienditeenindus — служба поддержки', 'kaebus — жалоба', 'hilinema — опаздывать', 'raha tagasi — возврат денег', 'allahindlus — скидка', 'vabandama — извиняться', 'kinnitus — подтверждение', 'arvustus — отзыв'], '2')), { topic: ['klienditeenindus', 'allahindlus', 'kaebus', 'arvustus'] }), 2, 17),
-      tag(purpose(why(ownText(twice(half(B.listening('029_d_call', 'Kõne klienditeenindusse.', 'Loe enne laused läbi. Siis kuula kaks korda ja kirjuta igasse lünka üks sõna.', [
+      ], [60, 90])), 'Tunni lõpus kirjutad ise firmale kaebuse.'), { task: 'S07', fluency: true }),
+      'Üks-ühele: räägi kõigepealt oma päris juhtumist (2–3 lauset), siis küsi õpilaselt üks lisaküsimus („Mida firma sulle ütles?”). Ära paranda.'), 1, 10),
+      teach(tag(purpose(why(B.adsmatch('029_p_where', 'Eksaminurk: mida ma võin nõuda? (Harno B1 lugemine 1)', 'Leia igale olukorrale sobiv teade. Üks teade võib sobida mitmele.', [
+        ['Toidukuller', 'Kui tellimus hilineb üle 30 minuti, on kohaletoomine tasuta. Puuduva toidu eest maksame raha tagasi.'],
+        ['Kohvik', 'Kas sinu roog ei ole see, mida tellisid? Ütle kohe teenindajale, toome uue.'],
+        ['Kodukaupade pood', 'Katkise kauba vahetame või maksame raha tagasi. Võta kaasa tšekk.'],
+        ['Restoran', 'Broneeringu saab tasuta tühistada üks päev ette. Hiljem maksad 10 eurot inimese kohta.'],
+        ['Tarbijanõustamine', 'Kui firma ei vasta sinu kaebusele kahe nädala jooksul, helista meile. Nõu on tasuta.'],
+        ['Pagariäri', 'Tordi saab tellida kolm päeva ette. Kui tort ei ole valmis, saad järgmise tordi poole hinnaga.'],
+      ], [
+        ['Kuller tõi toidu tund hiljem.', 'A'],
+        ['Kohvikus toodi sulle kala, aga sa tellisid kana.', 'B'],
+        ['Uus veekeetja ei tööta.', 'C'],
+        ['Sa ei saa homme õhtul restorani tulla.', 'D'],
+        ['Firma ei ole sinu kirjale kolm nädalat vastanud.', 'E'],
+        ['Sünnipäeva tort ei olnud õigel ajal valmis.', 'F'],
+      ], 'g_read'), [
+        'Toidukuller: „Kui tellimus hilineb üle 30 minuti, on kohaletoomine tasuta.”',
+        'Kohvik: „Ütle kohe teenindajale, toome uue.”',
+        'Kodukaupade pood: „Katkise kauba vahetame …”',
+        'Restoran: „Broneeringu saab tasuta tühistada üks päev ette.”',
+        'Tarbijanõustamine: „Kui firma ei vasta … kahe nädala jooksul, helista meile.”',
+        'Pagariäri: „Kui tort ei ole valmis, saad järgmise tordi poole hinnaga.”',
+      ]), 'Pärast tead, mida sa firmalt nõuda võid.'), { task: 'R01', harno: 'R1' }),
+      'Eksaminurk (Harno B1 lugemine 1, ~8 min), formaati tutvustatakse siin. Strateegia: 1) loe kõigepealt olukorrad ja jooni alla võtmesõna (hiljem, katkine, ei vasta); 2) otsi teatest sama mõte teiste sõnadega (tund hiljem → hilineb üle 30 minuti); 3) üks teade võib sobida mitmele. Üks-ühele: esimese olukorra lahendab õpetaja valjusti mõeldes, ülejäänud õpilane ise. Pärast küsi: mida sa nende teadete järgi oma kaebuses nõuad?'),
+      station(review(tag(half(B.vocab('029_d_vocab', 'Tunni sõnad.', ['tellimus — заказ', 'kuller — курьер', 'klienditeenindus — служба поддержки', 'kaebus — жалоба', 'hilinema — опаздывать', 'raha tagasi — возврат денег', 'allahindlus — скидка', 'vabandama — извиняться', 'kinnitus — подтверждение', 'arvustus — отзыв'], '2')), { topic: ['klienditeenindus', 'allahindlus', 'kaebus', 'arvustus'] }), ['kahjuks', 'hiljemalt', 'tähtaeg']), 2, 15),
+      tag(purpose(why(ownText(twice(half(B.listening('029_d_call', 'Kõne klienditeenindusse.', 'Loe laused läbi. Kuula kaks korda ja kirjuta lünka üks sõna.', [
         'Teenindaja: Kiire Kõht, klienditeenindus, tere!',
         'Klient: Tere! Minu nimi on Maie Kask. Ma tellisin eile õhtul teie kaudu süüa. Tellimuse number on kaks neli üks seitse.',
         'Teenindaja: Jah, näen. Mis juhtus?',
@@ -1018,8 +1115,8 @@ export const LESSONS = withShapes({
         'Klient: „Ma sooviksin raha tagasi pitsa ja salati eest, mida me ei saanud.”',
         'Teenindaja: „Raha tuleb teie kaardile kolme tööpäeva jooksul.”',
         'Teenindaja: „teie järgmine tellimus on kümme protsenti odavam”.',
-      ]), 'Enne kui sa ise kirjutad, kuuled, kuidas klient rahulikult ja viisakalt kaebab.'), { task: 'L07' }),
-      teach(tag(purpose(half(B.speaking('029_d_retell', 'Mis juhtus? Küsi paarilisel.', 'Küsi paarilisel kõne järgi. B vastab terve lausega. Siis vahetage.', [
+      ]), 'Kuuled, kuidas klient telefonis viisakalt kaebab.'), { task: 'L07' }),
+      teach(tag(purpose(half(B.speaking('029_d_retell', 'Mis juhtus? Küsi paariliselt.', 'Küsi paariliselt kõne järgi. B vastab terve lausega. Siis vahetage.', [
         'Mida klient tellis ja mida ta sai?',
         'Mis veel valesti läks?',
         'Mida klient palus?',
@@ -1095,35 +1192,38 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(B.notice('029_d_notice', 'Märka: viisakas kaebus neljas sammus', [
-        '1. Tervita ja ütle, kes sa oled: **Tere! Minu nimi on …, tellimuse number on …**',
-        '2. Probleem, rahulikult: **Ma tellisin kaks pitsat** (arv + osastav), **aga sain ainult ühe pitsa** (täissihitis). **Salatit ma ei saanud** (eitus + osastav).',
-        '3. Palve: **Ma sooviksin** raha tagasi … · **Kas te saaksite** … saata? · **Palun** …',
-        '4. Tänu ja lõpp: **Aitäh! Ootan teie vastust.** · Mitte „Te tegite kõik valesti!”, vaid „**Kahjuks** läks midagi valesti.”',
+        '1. Tervita ja ütle, kes sa oled: Tere! Minu nimi on …, tellimuse number on …',
+        '2. Probleem, rahulikult: ma tellisin kaks **pitsat** (arv + osastav), aga kuller tõi ainult ühe **supi** (täissihitis). **Salatit** ma ei saanud (eitus + osastav).',
+        '3. Palve: ma **sooviksin** raha tagasi … · kas te **saaksite** … saata? · palun …',
+        '4. Tänu ja lõpp: Aitäh! Ootan teie vastust. · Mitte „Te tegite kõik valesti!”, vaid „Kahjuks läks midagi valesti.”',
+        'Vene keeles kõlab „Я хочу деньги назад” normaalselt; eesti keeles on viisakam „Ma sooviksin raha tagasi”.',
       ], 'full'), 3, 15),
-      teach(tag(purpose(why(B.adsmatch('029_p_where', 'Eksaminurk: mida ma võin nõuda? (Harno B1 lugemine 1)', 'Leia igale olukorrale sobiv teade ja kirjuta selle täht. Üks teade võib sobida mitmele.', [
-        ['Toidukuller', 'Kui tellimus hilineb üle 30 minuti, on kohaletoomine tasuta. Puuduva toidu eest maksame raha tagasi.'],
-        ['Kohvik', 'Kas sinu roog ei ole see, mida tellisid? Ütle kohe teenindajale, toome uue.'],
-        ['Kodukaupade pood', 'Katkise kauba vahetame või maksame raha tagasi. Võta kaasa tšekk.'],
-        ['Restoran', 'Broneeringu saab tasuta tühistada üks päev ette. Hiljem maksad 10 eurot inimese kohta.'],
-        ['Tarbijanõustamine', 'Kui firma ei vasta sinu kaebusele kahe nädala jooksul, helista meile. Nõu on tasuta.'],
-        ['Pagariäri', 'Tordi saab tellida kolm päeva ette. Kui tort ei ole valmis, saad järgmise tordi poole hinnaga.'],
-      ], [
-        ['Kuller tõi toidu tund hiljem.', 'A'],
-        ['Kohvikus toodi sulle kala, aga sa tellisid kana.', 'B'],
-        ['Uus veekeetja ei tööta.', 'C'],
-        ['Sa ei saa homme õhtul restorani tulla.', 'D'],
-        ['Firma ei ole sinu kirjale kolm nädalat vastanud.', 'E'],
-        ['Sünnipäeva tort ei olnud õigel ajal valmis.', 'F'],
-      ], 'g_read'), [
-        'Toidukuller: „Kui tellimus hilineb üle 30 minuti, on kohaletoomine tasuta.”',
-        'Kohvik: „Ütle kohe teenindajale, toome uue.”',
-        'Kodukaupade pood: „Katkise kauba vahetame …”',
-        'Restoran: „Broneeringu saab tasuta tühistada üks päev ette.”',
-        'Tarbijanõustamine: „Kui firma ei vasta … kahe nädala jooksul, helista meile.”',
-        'Pagariäri: „Kui tort ei ole valmis, saad järgmise tordi poole hinnaga.”',
-      ]), 'Enne kui sa kaebad, tead, mida sa võid nõuda. Eksamil (Harno B1 lugemine 1) on sama ülesanne.'), { task: 'R01', harno: 'R1' }),
-      'Eksaminurk (Harno B1 lugemine 1, ~8 min), formaati tutvustatakse siin. Strateegia: 1) loe kõigepealt olukorrad ja jooni alla võtmesõna (hiljem, katkine, ei vasta); 2) otsi teatest sama mõte teiste sõnadega (tund hiljem → hilineb üle 30 minuti); 3) üks teade võib sobida mitmele. Üks-ühele: esimese olukorra lahendab õpetaja valjusti mõeldes, ülejäänud õpilane ise. Pärast küsi: mida sa nende teadete järgi oma kaebuses nõuad?'),
-      tag(purpose(B.writing('029_p_sent', 'Kirjuta terved laused.', 'Kirjuta 5–7 lauset ühest korrast, kui sinu tellimus, ost või teenus läks valesti: mida sa tellisid, mida said ja mida palusid. Ühenda laused sõnadega aga ja sest.', [5, 7]), 'Neid lauseid kasutad hiljem oma kaebuses.'), { task: 'W09' }),
+      teach(purpose(why(B.errorfix('029_p_forms', 'Paranda kaebus.', 'Igas lauses on üks viga. Kirjuta lause õigesti.', [
+        ['Ma tellisin eile kaks pitsad ja salati.', 'Ma tellisin eile kaks pitsat ja salati.'],
+        ['Kuller tõi ainult üks supp.', 'Kuller tõi ainult ühe supi.'],
+        ['Ma ei saanud salat.', 'Ma ei saanud salatit.'],
+        ['Me ootasime toitu poolteist tund.', 'Me ootasime toitu poolteist tundi.'],
+        ['Ma tellisin kolm mahl, aga sain kaks.', 'Ma tellisin kolm mahla, aga sain kaks.'],
+        ['Kahjuks ei toonud kuller magustoit.', 'Kahjuks ei toonud kuller magustoitu.'],
+        ['Ma tahan raha tagasi!', 'Ma sooviksin raha tagasi.|Ma sooviksin raha tagasi saada.'],
+        ['Kas te saaksid mulle kinnituse saata?', 'Kas te saaksite mulle kinnituse saata?'],
+      ]), [
+        'arv + ainsuse osastav: kaks pitsat.',
+        'üks terve asi → täissihitis (omastav): ühe supi.',
+        'eitus → osastav: salatit.',
+        'poolteist + ainsuse osastav: tundi.',
+        'arv + ainsuse osastav: kolm mahla.',
+        'eitus → osastav: magustoitu.',
+        'viisakas palve: tahan → sooviksin.',
+        'teie → saaksite (mitte sina-vorm saaksid).',
+      ]), 'Need vormid on sinu kaebuse alus.'), 'Eesmärk: õppija parandab tüüpilised kaebuse vead ja toodab ise reeglikasti vormid (arv + osastav, täissihitis, eitus + osastav, viisakas -ksin / -ksite). Mooduli vormide kordamine: tunnid 26–28.'),
+      hide(tag(purpose(B.writing('029_p_sent', 'Kirjuta terved laused.', 'Kirjuta 5–7 lauset ühest korrast, kui sinu tellimus, ost või teenus läks valesti: mida sa tellisid, mida said ja mida palusid. Ühenda laused sõnadega aga ja sest.', [5, 7]), 'Neid lauseid kasutad hiljem oma kaebuses.'), { task: 'W09' }), V6_PAGE),
+      teach(pron(B.tip('029_p_pron', 'Hääldusnurk: varjutamine (5 min)', [
+        'Kuula kõne lauset ja ütle samal ajal: „Ma sooviksin raha tagasi.”',
+        'Rahulik hääl: „Kahjuks läks tellimusega midagi valesti.”',
+        'Ütle kolm korda, iga kord sujuvamalt: „Kas te saaksite mulle kinnituse saata?”',
+      ], 'full'), 'varjutamine'),
+      'Hääldusnurk (≈ 5 min), varjutamine. 1) Mängi kõnest kliendi lause (või ütle ise), õpilane ütleb samal ajal sinuga, siis üksi. 2) Toon: kaebus on rahulik ja viisakas, hääl ei tõuse. 3) Pikk lause kolm korda, iga kord kiiremini ja sujuvamalt; jälgi välteid sooviksin, saaksite (pikk k).'),
       hide(B.choice('029_p_best', 'Viisakas klient.', 'Mida ütleb viisakas klient? Vali iga olukorra jaoks kõige sobivam lause.', [
         ['Ettekandja tõi vale supi.', 'Vabandust, ma tellisin tomatisupi, mitte seenesupi.', 'See supp on täiesti vale, viige see ära!', 'Miks te kunagi õiget suppi ei too?'],
         ['Arvel on üks kohv liiga palju.', 'Vabandust, kas te saaksite arve üle vaadata?', 'Te tahate mind petta, see arve on vale!', 'Ma ei maksa sellist arvet mitte kunagi.'],
@@ -1200,22 +1300,26 @@ export const LESSONS = withShapes({
         'Üks-ühele: õpetaja on paariline ja ütleb vahel vastupidise arvamuse („Arvustus internetis on kõige parem kaebus!”). Õpilane põhjendab ja võrdleb Eestit oma kodumaaga.'), V5_CUT),
     ],
     transfer: [
-      station(teach(tag(purpose(rows(B.examWriting('029_t_reply', 'Kaebus firmale: mis läks valesti?', 'Sinu toidutellimus läks valesti. Kirjuta firmale 50–80 sõna (pilt üleval või oma päris kogemus). Algus ja lõpp on sinu oma.', 'kaebus', {
-        points: ['mida sa tellisid ja mida said', 'mis veel valesti läks', 'mida sa firmalt soovid'],
+      station(teach(tag(purpose(peer(aid(rows(B.examWriting('029_t_reply', 'Kaebus firmale: mis läks valesti?', 'Kirjuta firmale 50–80 sõna: pilt üleval või oma kogemus.', 'kaebus', {
+        situation: `Loe paarilisele, ta vastab kui klienditeenindaja.\n${aidLines(['Tellimus nr …', 'Tellisin …, sain ainult …', 'Sooviksin …, vastake hiljemalt …'], 'üks palve juurde, üks lause viisakamaks.')}`,
+        points: ['mida sa tellisid ja mida said', 'mis veel valesti läks', 'mida sa firmalt soovid ja mis tähtajaks'],
         words: [50, 80],
-      }), 6), 'Firma saab aru, mis juhtus, ja teab, mida sa soovid.'), { task: 'W08', main: true, level: 4 }),
-      'Õpilane kirjutab tunnis 12–15 minutit ilma abita, siis loeb paarilisele ette; paariline on klienditeenindaja: ütleb suuliselt, mida firma pakub (raha tagasi, uus kohaletoomine, allahindlus), ja õpilane otsustab, kas see sobib. Teine katse: õpilane teeb ühe lause viisakamaks (Kahjuks …, Ma sooviksin …) ja lisab ühe palve. Parandatud versioon on kodutöö. Kontrolli: neli sammu, arv + osastav (kaks pitsat), täissihitis või eitus + osastav (sain ühe pitsa, salatit ei saanud), viisakas -ksin.'), 4, 25, { final: 'complain' }),
-      tag(exitCheck(why(purpose(B.gaps('029_t_exit', 'Kontrolli end: kolm vormi.', 'Kirjuta sulgudes olev sõna õiges vormis.', [
+      }), 5), ['Tellimus nr …', 'Tellisin …, sain ainult …', 'Sooviksin …, vastake hiljemalt …'], 'üks palve juurde, üks lause viisakamaks.', 'message')), 'Firma teab, mis juhtus ja mida soovid.'), { task: 'W08', main: true, level: 4 }),
+      'Õpilane kirjutab tunnis 12–15 minutit; Abikaarti vaatab ainult siis, kui jääb kinni (märgi, kas vaatas). Siis loeb paarilisele ette; paariline on klienditeenindaja ja vastab suuliselt, mida firma pakub (raha tagasi, uus kohaletoomine, allahindlus) — see on mooduli kaaslase vastus; õpilane otsustab, kas pakkumine sobib. Üks-ühele oled klienditeenindaja sina. Lisaväljakutse: üks lause viisakamaks (Kahjuks …, Ma sooviksin …) ja üks palve juurde. Parandatud versioon on kodutöö. Edukriteeriumid (samad mis enesekontrollis): 1) neli sammu (tervitus ja tellimus, probleem, palve, tänu); 2) vormid: kaks pitsat, ühe pitsa, ei saanud salatit; 3) viisakas palve ja tähtaeg (ma sooviksin …, palun vastake hiljemalt …).'), 4, 25, { final: 'complain' }),
+      teach(exitCheck(tag(purpose(half(rows(B.writing('029_t_line', 'Väljumine: üks parem lause', 'Kirjuta joonitud lause uuesti, nüüd õige vormiga.', [1, 2]), 2)), 'Sa parandad oma kaebuse lause ise.'), { task: 'G08', level: 3 })),
+      'Väljumine (v6, ≈ 3 min): üks rida tootest, ümber kirjutatud tagasiside järgi. Joonista alla lause, kus vorm on vale (kaks pitsad → kaks pitsat; ei saanud salat → ei saanud salatit) või palve on liiga järsk (Ma tahan raha tagasi! → Ma sooviksin raha tagasi). Õnnestunud, kui parandatud lauses on õige vorm või viisakas palve.'),
+      teach(selfCheck('029_t_self', ['Kaebuses on neli sammu: tervitus, probleem, palve, tänu.', 'Vormid on õiged: kaks pitsat, ühe pitsa, ei saanud salatit.', 'Palve on viisakas ja tähtajaga: ma sooviksin …, palun vastake hiljemalt …'], 'Kaebus saadetud'),
+      'Enesekontroll (v6): samad kolm kriteeriumi mis põhiülesandel, igaüks 0–1–2; õpilane kirjutab ühe oma lause kaebusest tõendiks.'),
+      tag(homeTask(purpose(half(B.speaking('029_t_rec', 'Kodus: häälsõnum klienditeenindusse.', 'Keegi ei vastanud. Salvesta 60–90-sekundiline häälsõnum.', [
+        'Kes sa oled ja mis on sinu tellimus?',
+        'Mis valesti läks ja mida sa soovid?',
+      ], [60, 90])), 'Õpetaja ütleb, kas neli sammu tulid õigesti.')), { task: 'S15', fluency: true }),
+      half(homeCard('029_t_homework', ['1. Paranda kaebus ja saada see õpetajale.', `2. Salvesta häälsõnum (ülesanne kõrval). ${NO_RECORDING}`, `3. ${HARJUTA_HOME}`])),
+      hide(tag(exitCheck(why(purpose(B.gaps('029_t_exit', 'Kontrolli end: kolm vormi.', 'Kirjuta sulgudes olev sõna õiges vormis.', [
         'Ma tellisin kolm [pitsat] (pitsa).',
         'Ma ei saanud [mahla] (mahl).',
         'Ma [sooviksin] (soovima) raha tagasi.',
-      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas kaebuse vormid on käes.'), ['arv + ainsuse osastav: kolm pitsat.', 'eitus → osastav: mahla.', 'viisakas: soovin → sooviksin.'])), {}),
-      purpose(B.selfcheck('029_t_self', ['Ma kaeban viisakalt nelja sammuga.', 'Ma ütlen, mida tellisin ja mida sain: kaks pitsat, ühe pitsa, ei saanud salatit.', 'Ma saan aru klienditeeninduse kõnest.', 'Ma kirjutan firmale 50–80-sõnalise kaebuse ja ütlen, mida soovin.'], 'Kaebus saadetud', 'Ma oskan …'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.'),
-      tag(homeTask(purpose(half(B.speaking('029_t_rec', 'Kodus: häälsõnum klienditeenindusse.', 'Sa helistasid firmasse, aga keegi ei vastanud. Salvesta 60–90-sekundiline häälsõnum.', [
-        'Kes sa oled ja mis on sinu tellimus?',
-        'Mis valesti läks ja mida sa soovid?',
-      ], [60, 90])), 'Õpetaja ütleb, kas neli sammu ja kaebuse vormid tulid õigesti.')), { task: 'S15', fluency: true }),
-      half(homework('029_t_homework', ['1. Paranda kaebus ja saada see õpetajale.', '2. Salvesta häälsõnum (ülesanne kõrval).', `3. ${WORDS_HOME}`, NO_RECORDING])),
+      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas kaebuse vormid on käes.'), ['arv + ainsuse osastav: kolm pitsat.', 'eitus → osastav: mahla.', 'viisakas: soovin → sooviksin.'])), {}), V6_CUT),
       hide(B.text('029_t_sit', 'Helgi viimane õhtu', 'Neljapäeval on Helgi viimane õhtu Tallinnas. Sofia tellis Kiire Kõhust õhtusöögi neljale: Helgile, Viktorile, Jaanile ja endale. Toit tuli poolteist tundi hiljem, supid olid külmad ja üks roog puudus. Loe tellimuse kinnitust, helista klienditeenindusse ja vasta firma kirjale.'), V5_CUT),
       hide(tag(B.reading('029_t_order', 'Tellimuse kinnitus ja tingimused.', 'Loe kinnitust ja tingimusi. Vasta küsimustele: mida Sofia võib firmalt nõuda ja miks?', 'Kiire Kõht — tellimus nr 4471', [
         'Tellija: Sofia Mets, Kalamaja. Tellimus tehtud neljapäeval kell 17.40. Lubatud kohaletoomise aeg: kell 18.30.',
@@ -1256,37 +1360,105 @@ export const LESSONS = withShapes({
     title: 'Kontroll 6: toit ja teenindus',
     format: 'exam',
     assessment: true,
-    canDo: 'Ma saan aru toidu ja teeninduse kuulutustest ja lühikesest tekstist, räägin ilma abita ühest söögikorrast, tellin telefonis toitu ja kirjutan lühikese sõnumi.',
+    canDo: 'Ma leian toidu ja teeninduse kuulutustest ja lühikestest teadetest vajaliku info, kirjutan firmale tellimuse kohta lühikese sõnumi, räägin ilma abita ühest söögikorrast ja tellin telefonis kohvikust toitu.',
     discover: [
-      half(B.text('030_d_intro', 'Kontroll 6', `See on mooduli 6 kontroll Harno A2 eksami vormis: lugemine 15 minutit, rääkimine 15 minutit ja kirjutamine 15 minutit, ilma sõnaraamatuta. Rääkimise esimene ülesanne on paralleelne tunni 26 külma stardiga: lõpus võrdled. ${THRESHOLDS}`)),
-      half(B.examPart('030_p_rpart', 'R', { part: 'Lugemine', minutes: 15, points: 16, tasks: 2, target: 60, note: `Loe iga juhis enne teksti läbi. ${THRESHOLDS}` })),
-      tag(why(B.adsmatch('030_p_r1', 'Lugemine 1. Kuulutused.', 'Loe olukordi ja kuulutusi. Kirjuta olukorra juurde sobiva kuulutuse täht. Üks kuulutus võib sobida mitmele.', [
-        ['Restoran Kask', 'Kohalik toit ja suur saal. Lastele on oma menüü, kõik lasteroad on pähkliteta. Laua saab broneerida telefonis.'],
-        ['Kohvik Lusikas', 'Päevapraad tööpäeviti kell 11–15, hind 8 eurot. Pühapäeval on kohvik suletud.'],
-        ['Peolaud', 'Toome peotoidu koju või kontorisse kuni sajale inimesele. Ka taimetoit. Tellimus vähemalt kolm päeva ette.'],
-        ['Kokakool', 'Laupäeval õpime tegema leiba ja suppi. Kursus on täiskasvanutele, toiduained on hinnas.'],
-        ['Turu talupood', 'Talunike piim, juust ja munad. Tellimuse saab ette teha telefonis ja võtta poest valmis kotiga.'],
-        ['Jagamiskapp', 'Too toitu, mida sa ise ära ei söö, ja võta, mida vajad. Ainult kinnises pakendis toit.'],
+      // ---- Lugemine (12 min, 9 p, B1 vorm): R1 9 situations ↔ 6 ads
+      teach(B.examPart('030_p_rpart', 'R', { exam: 'B1', part: 'Lugemine', minutes: 12, points: 9, tasks: 1, target: 60, note: `Harno B1 eksami vormis, lühendatud: lugemine 12, kuulamine 10, kirjutamine 12 ja rääkimine 9 minutit, kokku 45 minutit, ilma sõnaraamatuta. Rääkimise esimene küsimus on paralleelne tunni 26 külma stardiga. ${THRESHOLDS}` }),
+      'Kontroll 6 (B1_ASSESSMENT_SPINE.md §1–2, rida 030, W1 variant): 2 min sissejuhatus + 45 min neli osa (R 12 · L 10 · W 12 · S 9), siis 15 min tagasisidet = 60 min. Kõik osad Harno B1 vormis: R1 kuulutused (tund 29 eksaminurk), L1 lühitekstid (tund 27), W1b sõnum firmale (tunnid 26 ja 29), S1a kolm küsimust + S2 kõne kohvikusse (tund 27). Kordamine: küsimused R-8, R-9, L-2 ja L-7 (moodul 4: lahtiolekuajad ja kellaaeg; moodul 5: minevik, kadunud asi) — 4 / 16 suletud küsimusest. Mooduli rõhk: kogus + osastav, arv + ainsuse osastav, täis- ja osasihitis, eituses osastav, viisakas -ksin / -ks. Rühmas: paarid räägivad õpetajaga, teised kirjutavad samal ajal.'),
+      tag(why(B.adsmatch('030_p_r1', 'Lugemine. Kuulutused.', 'Loe olukordi ja kuulutusi. Kirjuta olukorra juurde kuulutuse täht. Üks kuulutus võib sobida mitmele.', [
+        ['Restoran Kask', 'Eesti toit ja suur saal kuni 40 inimesele. Lastele on oma menüü, kõik lasteroad on ilma pähkliteta. Avatud iga päev kell 12–22. Laua saab broneerida telefonis.'],
+        ['Kohvik Lusikas', 'Päevapraad tööpäeviti kell 11–15, hind 8 eurot. Kohvikus on 20 kohta. Laupäeval ja pühapäeval on kohvik kinni.'],
+        ['Peolaud', 'Toome peo toidu koju või kontorisse 10–100 inimesele. Menüüs on ka taimetoit. Telli vähemalt kolm päeva enne pidu.'],
+        ['Kokakool Maitse', 'Laupäeviti õpime tegema leiba ja suppi. Kursus on täiskasvanutele ja kestab neli tundi. Toit on hinna sees.'],
+        ['Talupood turul', 'Talu piim, juust ja munad. Tellimuse saab teha telefonis ja võtta poest valmis kotiga. Avatud teisipäevast laupäevani kell 9–17.'],
+        ['Kiire Kott', 'Toome poe kauba koju tunni jooksul. Tellimus alates 30 eurost on tasuta. Töötame iga päev kell 8–22.'],
       ], [
-        ['Üks ema otsib kohta, kus tema laps saab ohutult süüa, sest lapsel on pähkliallergia.', 'A'],
-        ['Kolleegid tahavad kolmapäeval kesklinnas odavalt lõunat süüa.', 'B'],
-        ['Firma korraldab kontoris peo neljakümnele inimesele.', 'C'],
-        ['Noormees tahab õppida ise leiba tegema.', 'D'],
-        ['Vanaema tahab talupiima ette tellida ja hiljem kotiga ära viia.', 'E'],
-        ['Pärast pidu jäi kodus üle kaks kinnist pakki jogurtit.', 'F'],
-        ['Pere tahab laupäeva õhtul suure seltskonnaga välja sööma minna.', 'A'],
-        ['Üks naine tahab sünnipäevaks koju taimetoitu tellida.', 'C'],
+        ['Pere tahab pühapäeva õhtul suure seltskonnaga välja sööma minna.', 'A'],
+        ['Kolleegid tahavad tööpäeval lõuna ajal odavalt kohvikus süüa.', 'B'],
+        ['Firma teeb kontoris peo neljakümnele inimesele ja vajab ka taimetoitu.', 'C'],
+        ['Noormees tahab laupäeval koos teiste täiskasvanutega suppi keetma õppida.', 'D'],
+        ['Vanaema tahab talupiima ette tellida ja hiljem ise kotiga ära viia.', 'E'],
+        ['Naisel ei ole aega poodi minna. Ta tahab täna õhtul piima ja leiba koju saada.', 'F'],
+        ['Naine tahab sünnipäevaks koju toitu kahekümnele inimesele. Pidu on järgmisel nädalal.', 'C'],
+        ['Mees tahab talu mune osta, aga tal on vaba aega ainult laupäeva hommikul.', 'E'],
+        ['Eelmisel nädalal sõid sa külas head koduleiba. Nüüd tahad sa ise leiba teha õppida.', 'D'],
       ]), [
-        'Restoran Kask: „kõik lasteroad on pähkliteta”.',
-        'Kohvik Lusikas: „Päevapraad tööpäeviti …, hind 8 eurot.”',
-        'Peolaud: „kuni sajale inimesele”, ka kontorisse.',
-        'Kokakool: „õpime tegema leiba ja suppi”.',
-        'Turu talupood: „Tellimuse saab ette teha … ja võtta poest valmis kotiga.”',
-        'Jagamiskapp: „Too toitu, mida sa ise ära ei söö … Ainult kinnises pakendis.”',
-        'Restoran Kask: „suur saal”, laua saab broneerida telefonis.',
-        'Peolaud: „Toome peotoidu koju … Ka taimetoit.”',
+        'Restoran Kask: „Avatud iga päev”, suur saal. (Kohvik Lusikas on pühapäeval kinni.)',
+        'Kohvik Lusikas: „Päevapraad tööpäeviti …, hind 8 eurot.” (Restoran Kask on avatud, aga odavat päevapraadi ei ole.)',
+        'Peolaud: „Toome … kontorisse 10–100 inimesele. Menüüs on ka taimetoit.” (Restoranis Kask on saal 40 inimesele, aga see ei ole kontoris.)',
+        'Kokakool Maitse: „Laupäeviti õpime tegema leiba ja suppi. Kursus on täiskasvanutele.”',
+        'Talupood: „Tellimuse saab teha telefonis ja võtta poest valmis kotiga.” (Kiire Kott toob koju, aga vanaema tahab ise ära viia.)',
+        'Kiire Kott: „Toome poe kauba koju tunni jooksul.” (Talupoes on piim, aga selle peab ise ära viima.)',
+        'Peolaud: „Toome peo toidu koju …” ja „Telli vähemalt kolm päeva enne pidu.”',
+        'Talupood: „munad”, „Avatud teisipäevast laupäevani kell 9–17.” (Kokakool on ka laupäeval, aga mune seal ei müüda.) (kordamine: moodul 4, lahtiolekuajad)',
+        'Kokakool Maitse: „õpime tegema leiba”. (kordamine: moodul 5, minevik: sõid, eelmisel nädalal)',
       ]), { harno: 'R1', task: 'R01' }),
-      tag(why(B.reading('030_p_r3text', 'Lugemine 2. Teade maja koduleheküljel.', 'Loe teadet. Kirjuta iga lause järele: õige, vale või ei selgu.', 'Meie maja jagamiskapp', [
+      // ---- Kuulamine (10 min, 7 p, B1 vorm): L1 seven short texts, 3-option MC, heard twice and locked
+      teach(B.examPart('030_p_lpart', 'L', { exam: 'B1', part: 'Kuulamine', minutes: 10, points: 7, tasks: 1, target: 60, note: 'Seitse lühikest teksti, iga tekst kõlab kaks korda. Enne kuulamist loe küsimused läbi.' }),
+      'Kuulamine (≈ 10 min): seitse lühiteksti (teated, häälsõnumid), kõik kõlavad kaks korda (lukus). Iga õige vastus 1 p. Valed vastusevariandid on tekstis olemas (spine §1.5 reegel 1): kuulaja peab aru saama, mitte sõna püüdma.'),
+      tag(why(ownText(locked(B.examListen('030_p_l1', 'Kuulamine. Lühikesed tekstid.', 'Kuula seitset lühikest teksti. Iga tekst kõlab kaks korda. Vali õige vastus.', 'choice', [
+        'Esimene tekst. Head kliendid! Täna on Eesti õunad poole hinnaga. Pirnid ja munad on tavalise hinnaga. See hind on ainult täna.',
+        'Teine tekst. Tere, siin restoran Kask. Teie laud on homme kell seitse, mitte kell kuus. Palun tulge viis minutit varem. Kui te ei saa tulla, helistage meile kella viieni.',
+        'Kolmas tekst. Ema, ma olen turul. Porgandeid täna ei ole. Kas ma võtan kapsast? Kartulid ma juba ostsin.',
+        'Neljas tekst. Kallid kliendid, meie aed on nüüd lahti. Joogid tuleb osta kassast. Toidu toome ise lauda. Telefoniga tellida ei saa.',
+        'Viies tekst. Tere, siin kuller. Ma olen teie maja ees, aga uks on lukus. Palun tulge kohe alla, ma ei saa kaua oodata. Helistada ei ole vaja.',
+        'Kuues tekst. Tähelepanu! Täna on pood lahti ainult kella neljani, sest meil on remont. Homme oleme lahti nagu tavaliselt, kella kaheksast hommikul.',
+        'Seitsmes tekst. Tere, siin Siiri. Ma käisin eile teie kohvikus. Ma sõin suppi ja jõin teed. Pärast seda jätsin oma kindad laua alla. Kas te leidsite need?',
+      ], [
+        ['Mis on täna poole hinnaga?', 'õunad', 'pirnid', 'munad'],
+        ['Mis kell on laud restoranis?', 'kell seitse', 'kell kuus', 'kell viis'],
+        ['Mida ei ole täna turul?', 'porgandeid', 'kapsast', 'kartuleid'],
+        ['Kuidas saab aias jooke osta?', 'kassast', 'laua juurest', 'telefoniga'],
+        ['Mida peab klient tegema?', 'kohe alla tulema', 'kaua ootama', 'kullerile helistama'],
+        ['Mis kell pood täna kinni läheb?', 'kell neli', 'kell kaheksa', 'tavalisel ajal'],
+        ['Miks Siiri helistab?', 'Ta jättis kohvikusse kindad.', 'Ta tahab suppi tellida.', 'Ta tahab lauda broneerida.'],
+      ]))), [
+        '„Täna on Eesti õunad poole hinnaga. Pirnid ja munad on tavalise hinnaga.”',
+        '„Teie laud on homme kell seitse, mitte kell kuus.” Kell viis on viimane aeg helistada. (kordamine: moodul 4, kellaaeg)',
+        '„Porgandeid täna ei ole.” Kapsast saab, kartulid on juba ostetud.',
+        '„Joogid tuleb osta kassast.” Toidu tuuakse lauda, telefoniga tellida ei saa.',
+        '„Palun tulge kohe alla, ma ei saa kaua oodata. Helistada ei ole vaja.”',
+        '„Täna on pood lahti ainult kella neljani.” Kell kaheksa avatakse homme.',
+        '„jätsin oma kindad laua alla. Kas te leidsite need?” (kordamine: moodul 5, lihtminevik ja kadunud asi)',
+      ]), { harno: 'L1', task: 'L01' }),
+      // ---- Kirjutamine (12 min, 8 p, B1 vorm): W1b a follow-up to an order
+      teach(B.examPart('030_t_wpart', 'W', { exam: 'B1', part: 'Kirjutamine', minutes: 12, points: 8, tasks: 1, target: 60, note: 'Üks sõnum firmale, 40–60 sõna, kõigist neljast punktist (Harno B1 kirjutamise 1. ülesande vorm).' }),
+      'Kirjutamine (≈ 12 min), hindamine (spine §4.1, W1b 8 p: neli sisupunkti × 1 + keel ja vorm 0–4; tasemed on hindamisjuhendis lehel). Piiril näidis (5/8, „harjutan”): „Tere! Ma tellisin teilt reedeks toit kakskümmend inimest. Nüüd tuleb ainult viisteist inimest, sest viis kolleegi on haige. Palun tooge vähem toitu. Aitäh! Mari” (31 sõna) — sisu 4/4 (kõik neli punkti, palve on selge), keel ja vorm 1/4 (tellisin toit → toitu; kakskümmend inimest → kahekümnele inimesele; viis kolleegi on haiged; liiga lühike, 40 sõnast väljas üle 20 %).'),
+      tag(rows(B.examWriting('030_t_w1b', 'Kirjutamine. Sõnum firmale.', 'Kirjuta firmale sõnum 40–60 sõnaga. Kirjuta kõigist neljast punktist.', 'sõnum', {
+        situation: 'Sa tellisid firmast Peolaud reedeks toitu oma töö peole. Nüüd on midagi muutunud.',
+        points: ['mida ja kui mitmele inimesele sa tellisid', 'mis muutub (inimeste arv, aeg või toit)', 'miks see muutub', 'mida sa firmalt palud'],
+        words: [40, 60], opening: 'Tere!',
+      }), 7), { harno: 'W1b' }),
+      keep({ ...B.rubricW1('030_t_rw1', ['mida tellisid', 'mis muutub', 'miks', 'palve']), data: { ...B.rubricW1('030_t_rw1').data, title: 'Hindamine: kirjutamine (8 punkti).', criteria: W1B_LEVELS } }),
+      // ---- Rääkimine (9 min, 20 p, B1 vorm): S1a three questions (1 = parallel of 026's cold task) + S2 a call to a café
+      teach(B.examPart('030_t_spart', 'S', { exam: 'B1', part: 'Rääkimine', minutes: 9, points: 20, tasks: 2, target: 60, note: 'Õpetajaga üks-ühele või paaris: kolm küsimust, siis telefonikõne.' }),
+      'Rääkimine (≈ 9 min), hindamine (spine §4.4, 4 kriteeriumi × 0–5): 5 = arendab vastust (põhjus või näide ≥ 2 vastuses 3-st), kõnes küsib ja ütleb kõik kaardi punktid, alustab ja lõpetab viisakalt, sidesõnad, vead ei sega · 3 = vastab 1–2 lausega, üks kaardi punkt puudub, pausid · 1 = sõna või fraas, õpetaja aitab tihti · 0 = ei tee ülesannet. Esimene küsimus on paralleelne uus ülesanne (tunni 26 külm start): ära aita ega paranda, märgi samad kolm asja (mitu lauset; ja / aga / sest / siis; kogus + osastav, arv + ainsuse osastav) ja kirjuta tulemuse plokki võrdlus. Kolmas küsimus on moodulist 5 (minevik).'),
+      teach(tag(B.speaking('030_t_s1', 'Rääkimine 1. Kolm küsimust.', 'Vasta igale küsimusele. Esimesele vasta 60–90 sekundit ilma abita.', [
+        'Üks söögikord, mida sa mäletad (pidu, restoran, pühad): kus, mida te ostsite või tellisite ja kui palju, mis läks hästi või valesti?',
+        'Kas sa teed meelsamini ise süüa või tellid toitu? Miks?',
+        'Mida sa eelmisel nädalavahetusel sõid ja kus?',
+      ], [60, 90]), { harno: 'S1a', level: 4 }),
+      'Paralleelne uus ülesanne (tunni 26 külm start) on esimene küsimus: sama hindamine, uus teema. Teine ja kolmas küsimus 30–40 sekundit; kolmas on kordamine (moodul 5: lihtminevik).'),
+      teach(tag(B.rolecards('030_t_order', 'Rääkimine 2. Helista kohvikusse.', 'Kolleegil on reedel sünnipäev. Telli kohvikust kontorisse kooki ja jooke kaheksale inimesele.',
+        'Sina helistad. Eesmärk: tellimus, mis sobib kõigile (üks kolleeg ei söö piimatoite), hind ja aeg, millal toit tuuakse.',
+        'Sina oled kohviku teenindaja. Vasta ja küsi, mis nimele tellimus kirja panna.',
+        [], []), { harno: 'S2' }),
+      'Õpetaja on teenindaja. Varjatud info: šokolaadikook (piimaga) 24 €, marjakook ilma piimata 22 €; mahl 3 € liiter; toomine kontorisse 5 €, alates 50 eurost tasuta; reedel kell 10 ei jõua — kell 11 sobib. Takistused ükshaaval: „Reedel kella kümneks me kahjuks ei jõua. Kas kell üksteist sobiks?”; „Šokolaadikoogis on piim.” Õnnestunud, kui õpilane palub viisakalt (sooviksin, kas … sobiks), küsib koostise, hinna ja aja, reageerib takistustele, kasutab kogust (kaks kooki, kolm liitrit mahla, kaheksale inimesele) ja kordab lõpus kokkuleppe üle. Paaris: B saab teenindaja kaardi.'),
+      keep({ ...B.rubricSpeaking('030_t_rs'), data: { ...B.rubricSpeaking('030_t_rs').data, criteria: SPEAKING_B1 } }),
+      // ---- feedback (15 min): the result 4 × 25, one self-check, „Paranda kolm viga”
+      teach(B.table('030_t_profile', 'Minu tulemus.', 'Kirjuta iga osa punktid ja protsent. × 25: punktid jaga maksimumiga ja korruta 25-ga.', 'Osa, Punktid, %, × 25, Tase', [
+        'Tase: 70 % ja üle oskan · 50–69 % harjutan · alla 50 % kordame |  |  |  | ',
+        'Lugemine (9) |  |  |  | ',
+        'Kuulamine (7) |  |  |  | ',
+        'Kirjutamine (8) |  |  |  | ',
+        'Rääkimine (20) |  |  |  | ',
+        'Kokku (100) — ükski osa ei tohi olla 0 punkti |  |  |  | ',
+        'Rääkimine ilma abita: tund 26 → tund 30 (mis paranes?) |  |  |  | ',
+        'Paranda kolm viga: kirjuta kolm alla joonitud lauset õigesti. |  |  |  | ',
+      ]), 'Tagasiside (15 min). Osa punktid → × 25 (üks koht pärast koma), näiteks R 6/9 = 16,7. Kokku 100 nagu Harno skaalal. Kui osa on 0 punkti, kontroll ei ole sooritatud. Alla 50 % osas: üks järeletöö kodus selle oskuse kohta (Harjuta → moodul 6 või mooduli leht: lugemine → tunnid 26 ja 29, kuulamine → tunnid 27 ja 29, kirjutamine → tunnid 26 ja 29, rääkimine → tunnid 27 ja 28) ja nõrgem lõppülesanne järgmise tunni esimeseks jaamaks; moodulit ei korrata. Rääkimise võrdlusrida: tunni 26 külm start ja selle tunni esimene küsimus (kolm märget).'),
+      B.selfcheck('030_t_self', ['Ma leian kuulutuste ja lühikeste teadete seest selle, mida mul vaja on.', 'Ma kirjutan firmale lühikese sõnumi: mis muutub, miks ja mida ma palun.', 'Ma räägin ilma abita ühest söögikorrast ja tellin telefonis toitu.'], 'Moodul 6 tehtud'),
+      hide(half(B.text('030_d_intro', 'Kontroll 6', `See on mooduli 6 kontroll Harno A2 eksami vormis: lugemine 15 minutit, rääkimine 15 minutit ja kirjutamine 15 minutit, ilma sõnaraamatuta. Rääkimise esimene ülesanne on paralleelne tunni 26 külma stardiga: lõpus võrdled. ${THRESHOLDS}`)), V6_CONTROL),
+      hide(tag(why(B.reading('030_p_r3text', 'Lugemine 2. Teade maja koduleheküljel.', 'Loe teadet. Kirjuta iga lause järele: õige, vale või ei selgu.', 'Meie maja jagamiskapp', [
         'Hea naaber! Eelmisel kuul panime maja esimesele korrusele jagamiskapi. Sinna võib tuua toitu, mida sa ise ära ei söö. Sobivad näiteks leib, küpsised, konservid või jogurt kinnises pakendis. Kapist võib võtta igaüks, kellel on toitu vaja.',
         '',
         'Esimesel nädalal tõid naabrid kappi palju toitu. Kõige rohkem toodi leiba ja puuvilju. Kõik see leidis kiiresti uue omaniku. Kahjuks pandi kappi ka lahtist suppi ja vana juustu. Need pidime ära viskama.',
@@ -1314,29 +1486,12 @@ export const LESSONS = withShapes({
         'Kolmas lõik: „kirjuta sinna, mida tõid”.',
         'Neljas lõik: „Öösel on maja uks lukus.”',
         'Tekstis ei ole kirjas, kus maja vanem elab.',
-      ]), { task: 'R06' }),
-      half(B.examPart('030_t_spart', 'S', { part: 'Rääkimine', minutes: 15, points: 10, tasks: 2, target: 60, note: 'Ülesanne 1 on ilma abita, ülesanne 2 on telefonikõne.' })),
-      teach(tag(half(B.speaking('030_t_s1', 'Rääkimine 1. Üks söögikord, mida ma mäletan.', 'Räägi 60–90 sekundit ilma abita ja ilma märkmeteta.', [
-        'Üks söögikord, mida sa mäletad (pidu, restoran, pühad): kus, mida te ostsite või tellisite ja kui palju, mis läks hästi või valesti?',
-      ], [60, 90])), { harno: 'S1a', level: 4 }),
-      'Paralleelne uus ülesanne (tunni 26 külm start): sama hindamine, uus teema. Ära aita ega paranda. Märgi samad kolm asja (mitu lauset, sidesõnad, vormid: kogus + osastav, arv + ainsuse osastav, täis- ja osasihitis, viisakas -ksin) ja võrdle tunni 26 märkmetega. Punktid 0–5: sisu ja seotus 0–2, sõnavara 0–1, vormid 0–2.'),
-      teach(tag(B.rolecards('030_t_order', 'Rääkimine 2. Helista kohvikusse.', 'Kolleegil on reedel sünnipäev. Telli kohvikust kontorisse kooki ja jooke kaheksale inimesele.',
-        'Sina helistad. Eesmärk: tellimus, mis sobib kõigile (üks kolleeg ei söö piimatooteid), hind ja kohaletoomise aeg.',
-        'Sina oled kohviku teenindaja. Vasta ja küsi, mis nimele tellimus kirja panna.',
-        [], []), { harno: 'S2' }),
-      'Õpetaja on teenindaja ja küsib kolm küsimust, üks neist ootamatu („Reedel kella kümneni me kahjuks ei jõua. Kas kell üksteist sobiks?”). Punktid 0–5: palub ja küsib viisakalt (sooviksin, kas … sobiks) 0–2, reageerib ootamatule küsimusele 0–1, kogus + osastav (kaheksale inimesele, kaks kooki, liiter mahla) 0–1, kordab kokkuleppe üle 0–1.'),
-      half(B.examPart('030_t_wpart', 'W', { part: 'Kirjutamine', minutes: 15, points: 8, tasks: 1, target: 60, note: 'Üks sõnum, 50–70 sõna, kõigist neljast punktist.' })),
-      tag(teach(half(B.examWriting('030_t_w1', 'Kirjutamine. Sõnum naabrile.', 'Kirjuta naabrile sõnum 50–70 sõnaga. Kirjuta kõigist neljast punktist.', 'sõnum', {
+      ]), { task: 'R06' }), V6_CONTROL),
+      hide(tag(teach(half(B.examWriting('030_t_w1', 'Kirjutamine. Sõnum naabrile.', 'Kirjuta naabrile sõnum 50–70 sõnaga. Kirjuta kõigist neljast punktist.', 'sõnum', {
         situation: 'Sinu naaber on haige. Sa käisid tema eest poes ja panid toidu tema ukse taha.',
         points: ['mida sa ostsid ja kui palju', 'mida sa ei saanud osta ja miks', 'kui palju see maksis', 'mida sa saad veel teha'],
         words: [50, 70], opening: 'Tere!',
-      })), 'Punktid: iga sisupunkt 1 (kokku 4), keel ja vorm 0–4 (kogus + osastav, arv + ainsuse osastav, täissihitis ja eitus + osastav, viisakas -ksin).'), { harno: 'W1b' }),
-      teach(half(B.table('030_t_profile', 'Minu tulemus.', 'Arvuta iga osa punktid ja protsent. Võrdle rääkimist tunni 26 külma stardiga.', 'Osa, Minu punktid, Minu %, Mis paranes?', [
-        'Lugemine (16 punkti) |  |  | ',
-        'Rääkimine (10 punkti) |  |  | ',
-        'Kirjutamine (8 punkti) |  |  | ',
-        'Rääkimine ilma abita (tund 26 → tund 30) |  |  | ',
-      ])), 'Õpetajale: viimane rida on tunni 26 külma stardi ja selle tunni rääkimise 1 võrdlus (kolm märget). Kui mõni osa jääb alla 60 %, anna selle osa tund kodutööks uuesti (lugemine → tund 26 või 28, rääkimine → tunnid 27 ja 28, kirjutamine → tund 26 või 29).'),
+      })), 'Punktid: iga sisupunkt 1 (kokku 4), keel ja vorm 0–4 (kogus + osastav, arv + ainsuse osastav, täissihitis ja eitus + osastav, viisakas -ksin).'), { harno: 'W1b' }), V6_CONTROL),
       hide(B.vocab('030_d_vocab', 'Mooduli võtmesõnad.', ['kogus — количество', 'pakk — пачка', 'purk — банка', 'päevapraad — блюдо дня', 'broneerima — бронировать', 'koostis — состав', 'valmis — готов', 'ära sööma — съесть', 'kaebus — жалоба', 'nõudma — требовать', 'kuller — курьер', 'arvustus — отзыв']), V5_CUT),
       hide(B.choice('030_d_quiz', 'Mooduli viktoriin.', 'Mida sa mooduli lugudest mäletad? Vali igale küsimusele õige vastus.', [
         ['Mida müüb Viktor Nõmme turul?', 'õunu, mune ja mett', 'kala ja leiba', 'juustu ja piima'],
@@ -1439,24 +1594,6 @@ export const LESSONS = withShapes({
         '',
         'Ema ütleb, et ma kaeban nüüd nagu {*eestlane|eestlast|eestlasena}. Ma arvan, et see on kompliment! Kas sa tuled {*suvel|suvi|suveks} külla? Kallistan, Sofia',
       ]), { harno: 'R3a' }), V5_CUT),
-      hide(B.examPart('030_p_lpart', 'L', { minutes: 30, points: 31, tasks: 4, note: 'Iga teksti kuulete kaks korda. Enne kuulamist lugege küsimused läbi.' }), V5_CUT),
-      hide(tag(B.examListen('030_p_l1', 'Kuulamine 1. Lühikesed tekstid.', 'Kuulake seitset lühikest teksti. Iga tekst kõlab kaks korda. Valige õige vastus.', 'choice', [
-        'Esimene tekst. Head kliendid! Täna on kõik kohalikud õunad poole hinnaga. Pakkumine kehtib poe sulgemiseni.',
-        'Teine tekst. Tere, siin restoran Aed. Teie laud on homme kell seitse. Palun tulge viis minutit varem.',
-        'Kolmas tekst. Ema, ma olen turul. Tilli ei ole, kas ma võtan peterselli?',
-        'Neljas tekst. Kallid kliendid, meie kohviku terrass on avatud. Joogid tuleb tellida leti juurest.',
-        'Viies tekst. Tere, siin kuller. Ma olen teie maja ees, aga uks on lukus. Palun tulge alla.',
-        'Kuues tekst. Tähelepanu! Toidupood suleb täna remondi tõttu juba kell kuusteist.',
-        'Seitsmes tekst. Markus, siin Anna. Ma ostsin sulle piimata koogi. See on külmkapis sinise karbiga.',
-      ], [
-        ['Mis on täna poole hinnaga?', 'õunad', 'pirnid', 'munad'],
-        ['Mis kell on laud restoranis?', 'kell seitse', 'kell viis', 'kell kuus'],
-        ['Mida ei ole turul?', 'tilli', 'peterselli', 'kartuleid'],
-        ['Kust tuleb jooke tellida?', 'leti juurest', 'terrassilt', 'telefoni teel'],
-        ['Mida kuller palub?', 'et klient tuleks alla', 'et klient helistaks hiljem', 'et klient avaks akna'],
-        ['Miks pood täna varem suleb?', 'remondi tõttu', 'püha tõttu', 'haiguse tõttu'],
-        ['Kus on Markuse kook?', 'sinises karbis külmkapis', 'punases karbis laual', 'kotis Anna laua all'],
-      ]), { harno: 'L1' }), V5_CUT),
       hide(tag(B.listening('030_p_l2', 'Kuulamine 2. Telefonisõnum.', 'Kuulake toitlustusfirma sõnumit kaks korda. Kirjutage igasse lünka üks või kaks sõna või number.', [
         'Liina: Tere, Sofia! Siin Liina toitlustusfirmast Pidulaud. Helistan teie kontoripeo tellimuse pärast.',
         'Liina: Te tellisite toitu neljakümnele inimesele reedeks kella neljaks.',
@@ -1514,7 +1651,6 @@ export const LESSONS = withShapes({
       hide(B.rubric('030_p_points', 'Minu punktid.', 'Kirjuta oma punktid osade kaupa ja võrdle eesmärgiga.', ['Lugemine 1–4: … / 38 (eesmärk 31)', 'Kuulamine 1–4: … / 31 (eesmärk 25)', 'Kõige raskem ülesanne oli: …', 'Kordan enne järgmist moodulit: …']), V5_CUT),
     ],
     transfer: [
-      hide(B.rubricW1('030_t_rw1', ['mida ostsite', 'kus toit on', 'hind ja maksmine', 'muu abi']), V5_CUT),
       hide(tag(B.examWriting('030_t_w2', 'Kirjutamine 2. Jutt.', 'Kirjutage jutt umbes 100 sõnaga. Kirjutage kõigist neljast punktist.', 'jutt', {
         situation: 'Kirjutage jutt pealkirjaga „Õhtusöök, mis läks teisiti”.',
         points: ['kus ja kellega te sõite', 'mis läks plaanist teisiti', 'mida te tegite', 'kuidas õhtu lõppes ja mis tunne teil oli'],
@@ -1528,8 +1664,6 @@ export const LESSONS = withShapes({
         'Toit maksab 14 € inimese kohta.', 'Taimetoit ja piimata toit on olemas, pähkliallergia tuleb ette öelda.', 'Toome toidu tund enne pidu.', 'Maksta saab arvega viie päeva jooksul.', 'Küsige helistaja nime ja aadressi.',
       ]]), { harno: 'S2' }),
       'Üks-ühele: õpetaja on firma töötaja (eksamineerija roll), siis vahetage. Hinda hindamisjuhendiga: kas kõik kaardi küsimused said küsitud ja vastatud.'), V5_CUT),
-      hide(B.rubricSpeaking('030_t_rs', 'Hindamine: rääkimine (20 punkti).'), V5_CUT),
-      hide(B.selfcheck('030_t_self', ['Ma saan aru toidu ja teeninduse teemalistest tekstidest.', 'Ma kasutan koguse ja eituse järel osastavat ning lõpetatud tegevuse puhul täissihitist.', 'Ma kirjutan sõnumi ja jutu kõigist punktidest.', 'Ma vastan teemaküsimustele ja teen telefonikõne.'], 'Moodul 6 tehtud'), V5_CUT),
     ],
   },
 }, {

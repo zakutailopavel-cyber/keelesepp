@@ -42,11 +42,11 @@ test("student bootstrap links one exact normalized email but never guesses a nam
 test("ambiguous email or an existing different login requires review", () => {
   const duplicateEmail = planStudentAccountBootstrap({
     uid: "auth-1",
-    email: "milan@example.com",
+    email: "marek@example.com",
     emailVerified: true,
     students: [
-      { id: "a", name: "Milan", email: "milan@example.com" },
-      { id: "b", name: "Milan Grozovski", contactEmail: "milan@example.com" },
+      { id: "a", name: "Marek", email: "marek@example.com" },
+      { id: "b", name: "Marek Kask", contactEmail: "marek@example.com" },
     ],
   });
   assert.equal(duplicateEmail.status, "review");
@@ -66,10 +66,10 @@ test("parent can own multiple children without duplicate cards", () => {
     uid: "parent-1",
     email: "parent@example.com",
     emailVerified: true,
-    childNames: ["Nicole Smirnova", "Maksim Smirnov"],
+    childNames: ["Nora Petrova", "Maksim Petrov"],
     students: [
-      { id: "nicole", name: "Nicole Smirnova", linkedParentIds: ["parent-1"] },
-      { id: "maksim", name: "Maksim Smirnov", parentEmail: "PARENT@example.com" },
+      { id: "nicole", name: "Nora Petrova", linkedParentIds: ["parent-1"] },
+      { id: "maksim", name: "Maksim Petrov", parentEmail: "PARENT@example.com" },
     ],
   });
   assert.deepEqual(result.map(item => item.status), ["linked", "link"]);
@@ -106,49 +106,49 @@ test("parent short and full child name variants are reviewed instead of duplicat
   const result = planParentChildBootstrap({
     uid: "parent-1",
     email: "parent@example.com",
-    childNames: ["Milan Grozovski"],
-    students: [{ id: "milan", name: "Milan", linkedParentId: "parent-1" }],
+    childNames: ["Marek Kask"],
+    students: [{ id: "Marek", name: "Marek", linkedParentId: "parent-1" }],
   });
   assert.equal(result[0].status, "review");
   assert.equal(result[0].reason, "parent_child_name_variant");
 });
 
-// owner 2026-10-14: Olena Polishchuk (mother) was linked to her daughter Lana's card as the student, and a second card
+// owner 2026-10-14: Helena Kovalchuk (mother) was linked to her daughter Lana's card as the student, and a second card
 // „Olena” was created next to the teacher's „Elena” card
 test("a parent's e-mail on a child's card goes to review instead of linking the parent as the student", () => {
   const plan = planStudentAccountBootstrap({
-    uid: "olena", email: "len.mur86@gmail.com", emailVerified: true, displayName: "Olena Polishchuk",
-    students: [{ id: "lana", name: "Lana Polišuk", email: "len.mur86@gmail.com", grade: "1. klass", parentName: "Elena Polišuk" }],
+    uid: "olena", email: "helena.kovalchuk@example.com", emailVerified: true, displayName: "Helena Kovalchuk",
+    students: [{ id: "lana", name: "Lena Kovalšuk", email: "helena.kovalchuk@example.com", grade: "1. klass", parentName: "Helena Kovalšuk" }],
   });
   assert.equal(plan.status, "review");
   assert.equal(plan.reason, "email_on_child_card");
   assert.deepEqual(plan.candidates.map(c => c.id), ["lana"]);
 
-  // the same e-mail and a spelling of the same name is still the student herself (Uljana / Ulyana Kazak, 10. klass)
+  // the same e-mail and a spelling of the same name is still the student herself (Uljana / Ulyana Jaska, 10. klass)
   const self = planStudentAccountBootstrap({
-    uid: "u", email: "u@example.com", emailVerified: true, displayName: "Ulyana Kazak",
-    students: [{ id: "uljana", name: "Uljana Kazak", email: "u@example.com", grade: "10. klass" }],
+    uid: "u", email: "u@example.com", emailVerified: true, displayName: "Ulyana Jaska",
+    students: [{ id: "uljana", name: "Uljana Jaska", email: "u@example.com", grade: "10. klass" }],
   });
   assert.equal(self.status, "link");
 });
 
 test("no silent duplicate: an inactive card, a child card with this e-mail or the same full name is reviewed", () => {
   const inactive = planStudentAccountBootstrap({
-    uid: "olena", email: "len.mur86@gmail.com", emailVerified: true, displayName: "Olena Polishchuk",
-    students: [{ id: "elena", name: "Elena Polischuk", email: "len.mur86@gmail.com", active: false }],
+    uid: "olena", email: "helena.kovalchuk@example.com", emailVerified: true, displayName: "Helena Kovalchuk",
+    students: [{ id: "elena", name: "Helena Kovalchuk", email: "helena.kovalchuk@example.com", active: false }],
   });
   assert.equal(inactive.status, "review");
   assert.equal(inactive.reason, "possible_existing_card");
 
   const parentOfChild = planStudentAccountBootstrap({
-    uid: "olena", email: "len.mur86@gmail.com", displayName: "Olena Polishchuk",
-    students: [{ id: "lana", name: "Lana Polišuk", parentEmail: "len.mur86@gmail.com" }],
+    uid: "olena", email: "helena.kovalchuk@example.com", displayName: "Helena Kovalchuk",
+    students: [{ id: "lana", name: "Lena Kovalšuk", parentEmail: "helena.kovalchuk@example.com" }],
   });
   assert.equal(parentOfChild.reason, "possible_existing_card");
 
   const sameFullName = planStudentAccountBootstrap({
-    uid: "x", email: "new@example.com", displayName: "Maksim Drozdov",
-    students: [{ id: "m", name: "Maksim Drozdov", email: "old@example.com" }],
+    uid: "x", email: "new@example.com", displayName: "Marek Dubrov",
+    students: [{ id: "m", name: "Marek Dubrov", email: "old@example.com" }],
   });
   assert.equal(sameFullName.reason, "possible_existing_card");
 
@@ -168,8 +168,8 @@ test("no silent duplicate: an inactive card, a child card with this e-mail or th
 
 test("a parent's inactive child card is reviewed instead of duplicated", () => {
   const plans = planParentChildBootstrap({
-    uid: "p", email: "p@example.com", emailVerified: true, childNames: ["Lana Polišuk"],
-    students: [{ id: "lana", name: "Lana Polišuk", parentEmail: "p@example.com", active: false }],
+    uid: "p", email: "p@example.com", emailVerified: true, childNames: ["Lena Kovalšuk"],
+    students: [{ id: "lana", name: "Lena Kovalšuk", parentEmail: "p@example.com", active: false }],
   });
   assert.equal(plans[0].status, "review");
   assert.equal(plans[0].reason, "possible_existing_card");
@@ -180,8 +180,8 @@ test("a second parent kept as a contact on the card is linked by e-mail at regis
     uid: "dad-1",
     email: "dad@example.com",
     emailVerified: true,
-    childNames: ["Maksim Smirnov"],
-    students: [{ id: "maksim", name: "Maksim Smirnov", parentEmail: "mum@example.com", linkedParentIds: ["mum-1"], parentContacts: [{ name: "Isa", email: "Dad@Example.com" }] }],
+    childNames: ["Maksim Petrov"],
+    students: [{ id: "maksim", name: "Maksim Petrov", parentEmail: "mum@example.com", linkedParentIds: ["mum-1"], parentContacts: [{ name: "Isa", email: "Dad@Example.com" }] }],
   });
   assert.deepEqual(result.map(item => [item.status, item.studentId]), [["link", "maksim"]]);
 });
@@ -192,7 +192,7 @@ test("parent without a child name gets a review of the cards that carry the pare
     email: "olga@example.com",
     childNames: [],
     students: [
-      { id: "mark", name: "Mark Ivanov", parentEmail: "OLGA@example.com" },
+      { id: "mark", name: "Mark Ilves", parentEmail: "OLGA@example.com" },
       { id: "sofia", name: "Sofia Ivanova", parentEmail: "olga@example.com" },
       { id: "linked", name: "Juba seotud", parentEmail: "olga@example.com", linkedParentIds: ["parent-1"] },
       { id: "other", name: "Karl", parentEmail: "liis@example.com" },
@@ -205,7 +205,7 @@ test("parent without a child name gets a review of the cards that carry the pare
 });
 
 test("a new child name makes no duplicate next to an unlinked card with the parent's e-mail", () => {
-  const students = [{ id: "mark", name: "Mark Ivanov", parentEmail: "olga@example.com" }];
+  const students = [{ id: "mark", name: "Mark Ilves", parentEmail: "olga@example.com" }];
   const result = planParentChildBootstrap({ uid: "parent-1", email: "olga@example.com", emailVerified: true, childNames: ["Markus"], students });
   assert.equal(result[0].status, "review");
   assert.equal(result[0].reason, "parent_email_other_child_name");
@@ -218,8 +218,8 @@ test("two children in one registration: a sibling's card does not stop the new c
     uid: "parent-1",
     email: "olga@example.com",
     emailVerified: true,
-    childNames: ["Mark Ivanov", "Sofia"],
-    students: [{ id: "mark", name: "Mark Ivanov", parentEmail: "olga@example.com" }],
+    childNames: ["Mark Ilves", "Sofia"],
+    students: [{ id: "mark", name: "Mark Ilves", parentEmail: "olga@example.com" }],
   });
   assert.deepEqual(result.map(plan => plan.status), ["link", "create"]);
 });
@@ -231,7 +231,7 @@ test("after the administrator decided, the next sign-in neither repeats the ques
     { childName: "Kati", relationship: "parent", status: "pending" },
   ]);
   assert.deepEqual(decided, ["Markus"]);
-  const students = [{ id: "mark", name: "Mark Ivanov", parentEmail: "olga@example.com", linkedParentIds: ["parent-1"] }];
+  const students = [{ id: "mark", name: "Mark Ilves", parentEmail: "olga@example.com", linkedParentIds: ["parent-1"] }];
   assert.deepEqual(planParentChildBootstrap({ uid: "parent-1", email: "olga@example.com", emailVerified: true, childNames: ["Markus"], students, decidedChildNames: decided }), []);
   // an exact card is still linked even if an older review on that name was decided
   const exact = planParentChildBootstrap({ uid: "parent-1", email: "olga@example.com", emailVerified: true, childNames: ["Lena"], students: [{ id: "lena", name: "Lena", parentEmail: "olga@example.com" }], decidedChildNames: ["Lena"] });

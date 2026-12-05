@@ -98,6 +98,18 @@ The worksheet studio (`.ws-studio`) keeps its own older dark skin, which follows
 variables other than the calendar tones (e.g. pet `--outline`), and pages not looked at (live classroom room, library, accounting,
 pet) were converted by the same rule but not checked by eye.
 
+## Brand step 2: live room and dark theme (agent/brand-live-dark, 2026-12-03)
+
+- Dark token values are neutral now (no navy tint): page `#121214`, card `#1c1c1e`, raised `#202023`/`#26262a`, borders `#2e2f35`,
+  ink `#ececf0`, muted `#9b9ea8`, accent text `#8fa2ff`, accent soft `#1b2140`; `--navy` as a fill = `#3a3b42` in dark.
+- In dark the main button (`.button--primary`) is white with dark text; the side menu is `#0e0e10`. Light-scope pages keep the light look.
+- The light-scope token set (`[data-theme-scope="light"]`, `.ws-root`, `.sb`, `.poll-page`) now uses the blue / black / white light palette.
+- Board chrome (`board/board.css`): colours via `--sbc-*` variables on `:root` (some menus are portalled out of `.sb`): bars, tabs, dock,
+  zoom bar, menus follow the dark theme; active tool / tab / page = soft blue (`--sbc-active-*`). The sheet itself stays paper-white,
+  the grey around a worksheet turns `#161618` in dark. The free board canvas stays light (ink colours are drawn for a light page).
+- Live room (`liveRoom.css` and friends): flat page background, 12 px radius bars, neutral video tiles, call buttons black,
+  „Lõpeta tund” in the top bar black on one line (`.lr-top .lr-text-btn.is-danger`).
+
 ## Charts and metric cards (agent/finance-stripe-dashboard, 2026-11-09)
 
 No new `:root` tokens. `components/charts/charts.css` uses only existing tokens, with component-local variables in the chart
@@ -107,3 +119,23 @@ overdue ageing uses `--danger-text` mixed with `--surface`. Numbers: `font-varia
 `components/charts/format.js` („1 234,56 €”) and `MoneyValue` (euro sign smaller and lighter). Hero figures use Manrope.
 The uPlot headline chart (canvas) cannot use `var()`: `UPlotComparisonChart.jsx` reads these four variables and `--surface`
 with `getComputedStyle` and redraws when `<html data-theme>` or the system scheme changes.
+
+## Polish 2 (agent/ui-polish, 2026-12-03)
+
+One block at the very end of `styles/index.css` („Polish 2”), shared layer only, no page layout changed. Accent stays the
+existing teal `--green` (`#087e6b`); no lime.
+
+- **New tokens** (for new code): type scale `--text-xs/sm/md/lg/xl/2xl` (.75 / .875 / 1 / 1.125 / 1.375 / 1.75 rem),
+  `--space-7` 48px, `--space-8` 64px, `--radius-2xl` 20px, `--control-h` 44px.
+- **Focus**: one 2px ring in `var(--green-text)` (lighter in dark), offset 2px, no extra halo; light ring inside the always-dark side menu.
+- **Buttons / icon buttons**: same disabled look for every variant (opacity .5, no hover change, no shadow), busy buttons
+  (`aria-busy`) stay readable (.8), danger hover border, icons never shrink.
+- **Fields**: `.textarea-field textarea` and the confirm dialog's textarea match inputs (border, radius, surface, hover, focus);
+  placeholder `--gray-500` (AA on white and on dark); disabled = `--gray-100` fill; invalid = `--danger-text` border + red focus halo.
+  Checkboxes / radios / sliders use `accent-color: var(--green)` instead of the browser blue.
+- **Badges**: `.badge--warning` added (18 `<Badge tone="warning">` had no colour); hairline inset edge in the badge's own colour; tabular numbers.
+- **Phones (≤ 800px)**: page and top bar side gutters 16px (+ safe area); `.profile-grid` / `.content-grid` children may shrink
+  (`minmax(0,1fr)`, `min-width:0`); the closed off-screen side menu has no shadow (it drew a grey band on the left edge).
+  ≤ 560px: shared inputs are 16px so iOS Safari does not zoom on focus; modal footer clears the home bar.
+  Touch: modal close, top bar and row action icon buttons ≥ 44px.
+- Before/after screenshots: `docs/review/ui-polish/` (labs with FAKE data; staff names masked).

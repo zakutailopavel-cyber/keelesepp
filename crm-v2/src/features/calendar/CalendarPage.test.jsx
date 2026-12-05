@@ -127,6 +127,7 @@ describe('calendar v2', () => {
     expect(onsite.closest('.tg-block')).toHaveClass('is-onsite');
     expect(onsite.querySelector('.tg-online-icon')).toBeNull();
     // the key explains both, so an online lesson is not read as the teacher's red (unavailable) hours (Oleksiy 2026-11-03)
+    fireEvent.click(await screen.findByRole('button', { name: /Selgitus/ }));
     const key = screen.getByLabelText('Veebitund ja õpetaja hõivatud aeg');
     expect(key).toHaveTextContent(/Veebitund/);
     expect(key).toHaveTextContent(/Punased triibud: õpetaja ei ole saadaval/);
@@ -155,6 +156,17 @@ describe('calendar v2', () => {
     const box = await screen.findByRole('region', { name: 'Admini märkus' });
     expect(box).toHaveTextContent('Sel nädalal veebis');
     expect(within(box).queryByRole('textbox')).not.toBeInTheDocument();
+    auth.user = null;
+  });
+
+  it('a teacher finds „Minu ajad” on the main bar, not under „Veel” (owner 2026-12-02)', async () => {
+    auth.user = { uid: 't1', displayName: 'Pavel', roles: ['teacher'] };
+    renderCalendar();
+    const button = await screen.findByRole('button', { name: /Minu ajad/ });
+    expect(button.closest('#cal2-more-tools')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Õpetaja ajad/ })).not.toBeInTheDocument();
+    fireEvent.click(button);
+    expect(await screen.findByRole('dialog', { name: 'Minu ajad' })).toBeInTheDocument();
     auth.user = null;
   });
 
@@ -245,6 +257,22 @@ describe('calendar v2', () => {
     await waitFor(() => expect(props.libraryRepository.assign).toHaveBeenCalledWith(expect.objectContaining({ students: [expect.objectContaining({ id: 's1' })] })));
   });
 
+  // audit 2026-11-28, point 11: the panel's „Tund toimus” closes and shows the mark without waiting for the reload
+  it('the lesson panel closes at once after „Tund toimus”, before any reload answers', async () => {
+    const props = renderCalendar({ events: [lesson()] });
+    await waitFor(() => expect(props.libraryRepository.list).toHaveBeenCalled());
+    const block = await screen.findByRole('button', { name: /10:00 Mari Maas/ });
+    fireEvent.pointerDown(block, { button: 0, clientX: 5, clientY: 100, pointerId: 1 });
+    fireEvent.pointerUp(block, { clientX: 5, clientY: 100, pointerId: 1 });
+    const panel = await screen.findByRole('dialog', { name: 'Tund: Mari Maas' });
+    fireEvent.click(await within(panel).findByRole('button', { name: 'Ilma teemata' }));
+    const loads = props.lessonRepository.listForCalendar.mock.calls.length;
+    props.lessonRepository.listForCalendar.mockReturnValue(new Promise(() => {}));
+    fireEvent.click(within(panel).getByRole('button', { name: /Tund toimus/ }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Tund: Mari Maas' })).not.toBeInTheDocument());
+    expect(props.lessonRepository.listForCalendar.mock.calls.length).toBe(loads);
+  });
+
   it('without a topic the lesson is saved as "Individuaalne tund"', async () => {
     const props = renderCalendar({ events: [lesson()] });
     await waitFor(() => expect(props.libraryRepository.list).toHaveBeenCalled());
@@ -275,7 +303,7 @@ describe('calendar v2', () => {
     fireEvent.pointerMove(block, { clientX: 5000, clientY: 133, pointerId: 1 }); // +30 min
     fireEvent.pointerUp(block, { clientX: 5000, clientY: 133, pointerId: 1 });
     fireEvent.click(await screen.findByRole('button', { name: 'Ainult see tund' }));
-    await waitFor(() => expect(props.scheduleRepository.patch).toHaveBeenCalledWith('schedule-1', { excludedDates: [today] }));
+    await waitFor(() => expect(props.scheduleRepository.patch).toHaveBeenCalledWith('schedule-1', { excludedDates: [today] }, { excludeAdd: [today] }));
     expect(props.scheduleRepository.create).toHaveBeenCalledWith(expect.objectContaining({ date: today, time: '10:30', recurring: false, movedFromSeriesId: 'schedule-1' }));
   });
 
@@ -319,7 +347,7 @@ describe('calendar v2', () => {
     fireEvent.click(await screen.findByRole('button', { name: /10:00 Mari Maas/ }));
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Tund: Mari Maas' })).getByRole('button', { name: /Kustuta/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Ainult see tund' }));
-    await waitFor(() => expect(props.scheduleRepository.patch).toHaveBeenCalledWith('schedule-1', { excludedDates: [today] }));
+    await waitFor(() => expect(props.scheduleRepository.patch).toHaveBeenCalledWith('schedule-1', { excludedDates: [today] }, { excludeAdd: [today] }));
     expect(props.scheduleRepository.remove).not.toHaveBeenCalled();
   });
 
@@ -395,6 +423,40 @@ describe('calendar v2', () => {
     await waitFor(() => expect(props.groupRepository.setAttendance).toHaveBeenCalledWith(expect.anything(), 'gl1', today, 's1', 'clear', expect.anything(), 'Mari Maas'));
   });
 
+  // owner 2026-11-28: one tap for a whole group; marks already made are kept
+  it('group attendance: „Kõik olid kohal” marks every member without a mark and leaves the others', async () => {
+    const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(`${today}T12:00:00`).getDay()];
+    const group = { id: 'g1', name: 'A2 õhtune', teacher: 'Jelena', teacherUid: 't2', students: ['s1', 's2', 's3'], lessons: [{ id: 'gl1', day: weekday, time: '18:00', duration: 90, recurring: true, startDate: today, attendance: { [`s2_${today}`]: { status: 'absent' } } }] };
+    const props = repositories({ groups: [group] });
+    props.studentRepository.list = vi.fn(async ({ status }) => ({ items: status === 'archived' ? [] : [
+      { id: 's1', name: 'Mari Maas', level: 'B1', active: true }, { id: 's2', name: 'Jaan Tamm', level: 'B1', active: true }, { id: 's3', name: 'Liis Kask', level: 'B1', active: true },
+    ] }));
+    props.groupRepository.setAttendance = vi.fn().mockResolvedValue({});
+    render(<MemoryRouter initialEntries={['/calendar']}><Routes><Route path="/calendar" element={<CalendarPage {...props} />} /></Routes></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', { name: /18:00 A2 õhtune/ }));
+    const panel = screen.getByRole('dialog', { name: 'Tund: A2 õhtune' });
+    fireEvent.click(within(panel).getByRole('button', { name: /Kõik olid kohal/ }));
+    await waitFor(() => expect(props.groupRepository.setAttendance).toHaveBeenCalledTimes(2));
+    const marked = props.groupRepository.setAttendance.mock.calls.map((call) => [call[3], call[4]]);
+    expect(marked).toEqual(expect.arrayContaining([['s1', 'coming'], ['s3', 'coming']]));
+    expect(marked.some(([id]) => id === 's2')).toBe(false);
+  });
+
+  it('the header keeps one row: rarer tools open with „Veel”, the colour key with „Selgitus”', async () => {
+    auth.user = { uid: 'admin-1', displayName: 'Admin', roles: ['admin'] };
+    try {
+      renderCalendar({ events: [lesson()] });
+      await screen.findByRole('button', { name: /Lisa tund/ });
+      expect(screen.queryByRole('button', { name: /Planeerija/ })).not.toBeInTheDocument();
+      expect(screen.queryByLabelText('Märgid tunni nurgas')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /^Veel/ }));
+      const more = screen.getByRole('group', { name: 'Veel tööriistu' });
+      for (const name of [/Planeerija/, /Sobivad ajad/, /Õpetaja ajad/, /Kabinetid/]) expect(within(more).getByRole('button', { name })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /Selgitus/ }));
+      expect(screen.getByLabelText('Märgid tunni nurgas')).toBeInTheDocument();
+    } finally { auth.user = null; }
+  });
+
   it('group attendance: the lesson panel stays on screen while the calendar reloads after „Kohal”', async () => {
     const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(`${today}T12:00:00`).getDay()];
     const group = { id: 'g1', name: 'A2 õhtune', teacher: 'Jelena', teacherUid: 't2', students: ['s1'], lessons: [{ id: 'gl1', day: weekday, time: '18:00', duration: 90, recurring: true, startDate: today }] };
@@ -437,13 +499,13 @@ describe('calendar v2', () => {
   });
 
   describe('a student with two subjects and two teachers', () => {
-    const milan = { id: 's3', name: 'Milan Mets', teacher: 'Pavel', teacherUid: 't1', teacherUids: ['t1', 't9'], subject: 'Eesti keel', enrollments: [
+    const Marek = { id: 's3', name: 'Marek Mets', teacher: 'Pavel', teacherUid: 't1', teacherUids: ['t1', 't9'], subject: 'Eesti keel', enrollments: [
       { id: 'e1', subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 't1', active: true },
       { id: 'e2', subject: 'Inglise keel', teacher: 'Jegor', teacherUid: 't9', active: true },
     ] };
     const setup = () => {
       const props = repositories();
-      props.studentRepository.list.mockResolvedValue({ items: [milan] });
+      props.studentRepository.list.mockResolvedValue({ items: [Marek] });
       props.teacherRepository = { list: vi.fn().mockResolvedValue([{ id: 't1', name: 'Pavel', role: 'teacher' }, { id: 't9', name: 'Jegor', role: 'teacher' }]) };
       render(<MemoryRouter initialEntries={['/calendar']}><Routes><Route path="/calendar" element={<CalendarPage {...props} />} /></Routes></MemoryRouter>);
       return props;
@@ -454,7 +516,7 @@ describe('calendar v2', () => {
       const props = setup();
       fireEvent.click(await screen.findByRole('button', { name: /Lisa tund/ }));
       fireEvent.focus(screen.getByRole('combobox', { name: /Õpilane/ }));
-      fireEvent.click(await screen.findByRole('option', { name: /Milan Mets/ }));
+      fireEvent.click(await screen.findByRole('option', { name: /Marek Mets/ }));
       fireEvent.change(await screen.findByLabelText('Õppesuund'), { target: { value: 'Inglise keel' } });
       fireEvent.click(screen.getByRole('button', { name: 'Salvesta tund' }));
       await waitFor(() => expect(props.scheduleRepository.create).toHaveBeenCalledWith(expect.objectContaining({ studentId: 's3', teacher: 'Jegor', teacherUid: 't9', subject: 'Inglise keel' })));
@@ -465,7 +527,7 @@ describe('calendar v2', () => {
       const props = setup();
       fireEvent.click(await screen.findByRole('button', { name: /Lisa tund/ }));
       fireEvent.focus(screen.getByRole('combobox', { name: /Õpilane/ }));
-      fireEvent.click(await screen.findByRole('option', { name: /Milan Mets/ }));
+      fireEvent.click(await screen.findByRole('option', { name: /Marek Mets/ }));
       expect(screen.queryByLabelText('Õppesuund')).not.toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: 'Salvesta tund' }));
       await waitFor(() => expect(props.scheduleRepository.create).toHaveBeenCalledWith(expect.objectContaining({ studentId: 's3', teacher: 'Jegor', teacherUid: 't9', subject: 'Inglise keel' })));
@@ -578,7 +640,7 @@ describe('calendar v2', () => {
     fireEvent.change(select, { target: { value: 't9' } });
     fireEvent.click(within(panel).getByRole('button', { name: 'Kinnita asendus' }));
     await waitFor(() => expect(props.scheduleRepository.create).toHaveBeenCalledWith(expect.objectContaining({ teacher: 'Jegor', teacherUid: 't9', substituteFor: { teacher: 'Pavel', teacherUid: 't1' }, date: today, time: '10:00', recurring: false, movedFromSeriesId: 'schedule-1' })));
-    expect(props.scheduleRepository.patch).toHaveBeenCalledWith('schedule-1', { excludedDates: [today] });
+    expect(props.scheduleRepository.patch).toHaveBeenCalledWith('schedule-1', { excludedDates: [today] }, { excludeAdd: [today] });
   });
 
   it('a teacher clicks an empty cell: busy for this day only, then a new lesson from the same menu', async () => {
@@ -616,6 +678,7 @@ describe('calendar v2', () => {
     const props = renderCalendar({ events: [lesson()], windows: [{ teacherUid: 't1', teacherName: 'Pavel', slots: [{ id: 'd1', kind: 'busy', date: '2099-01-05', start: '10:00', end: '11:00' }] }] });
     await screen.findByRole('button', { name: /10:00 Mari Maas/ });
     fireEvent.change(screen.getByLabelText('Filtreeri õpetaja järgi'), { target: { value: 't1' } });
+    fireEvent.click(await screen.findByRole('button', { name: /^Veel/ }));
     fireEvent.click(screen.getByRole('button', { name: /Õpetaja ajad/ }));
     const editor = await screen.findByRole('dialog', { name: 'Pavel — ajad' });
     // the lesson of this week lies on the grid; the date window is listed apart
@@ -640,6 +703,7 @@ describe('calendar v2', () => {
     const props = renderCalendar({ events: [lesson()] });
     await screen.findByRole('button', { name: /10:00 Mari Maas/ });
     fireEvent.change(screen.getByLabelText('Filtreeri õpetaja järgi'), { target: { value: 't1' } });
+    fireEvent.click(await screen.findByRole('button', { name: /^Veel/ }));
     fireEvent.click(screen.getByRole('button', { name: /Õpetaja ajad/ }));
     fireEvent.click(within(await screen.findByRole('dialog', { name: 'Pavel — ajad' })).getByRole('button', { name: 'märgi kalendris lohistades' }));
     expect(screen.getByRole('region', { name: 'Õpetaja ajad' })).toBeInTheDocument();
@@ -803,6 +867,7 @@ describe('calendar v2', () => {
     it('shades a student\'s times, lists free lesson times with the teacher and opens a prefilled new lesson', async () => {
       const props = renderCalendar({ studentTimes: [mariTimes], windows: [{ teacherUid: 't1', teacherName: 'Pavel', slots: DAYS.map((day) => ({ id: `b${day}`, kind: 'busy', day, start: '18:00', end: '19:00' })) }] });
       fireEvent.click(await screen.findByRole('button', { name: /Järgmine periood/ }));
+      fireEvent.click(await screen.findByRole('button', { name: /^Veel/ }));
       fireEvent.click(screen.getByRole('button', { name: /Sobivad ajad/ }));
       const panel = screen.getByRole('region', { name: 'Sobivad ajad' });
       // the unplanned students with their times; a student without times gets the card / link way
@@ -855,6 +920,7 @@ describe('calendar: Planeerija', () => {
     const memory = new Map();
     vi.stubGlobal('localStorage', { getItem: (k) => memory.get(k) ?? null, setItem: (k, v) => memory.set(k, String(v)), removeItem: (k) => memory.delete(k) });
     const props = renderCalendar({ events: [lesson({ recurring: true, day: 'Mon' })] });
+    fireEvent.click(await screen.findByRole('button', { name: /^Veel/ }));
     fireEvent.click(await screen.findByRole('button', { name: /Planeerija/ }));
     const planner = screen.getByRole('region', { name: 'Planeerija' });
     fireEvent.click(within(planner).getByRole('button', { name: /Lisa kõik õpilased/ }));
@@ -874,6 +940,7 @@ describe('calendar: Planeerija', () => {
     await screen.findByRole('button', { name: /10:00 Mari Maas/ });
     await waitFor(() => expect(props.teacherRepository.list).toHaveBeenCalled());
     expect(toned()).toContain('tone-6');
+    fireEvent.click(await screen.findByRole('button', { name: /^Veel/ }));
     fireEvent.click(screen.getByRole('button', { name: /Värvid/ }));
     fireEvent.click(screen.getByRole('button', { name: /Taasta vaikimisi/ }));
     await waitFor(() => expect(props.teacherRepository.saveCalendarColors).toHaveBeenLastCalledWith('t1', {}));

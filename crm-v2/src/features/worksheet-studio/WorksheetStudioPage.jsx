@@ -1,5 +1,6 @@
 /* global ResizeObserver, IntersectionObserver, Blob, setTimeout, clearTimeout, structuredClone */
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { printFileTitle, usePrintTitle } from './printTitle.js';
 import { lazyComponent } from '../../app/lazyComponent.js';
 import { autoUpdate, flip, offset, shift, size, useFloating } from '@floating-ui/react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -39,6 +40,8 @@ import { BlockInspector, SheetInspector } from './editor/Inspector.jsx';
 import { withHeight, withSpan } from './engine/layout.js';
 import GoalEvidence from './GoalEvidence.jsx';
 import { applyPrintA4 } from './printPage.js';
+import { PrintLanguageDialog } from './PrintLanguageDialog.jsx';
+import { usePrintLanguage } from './usePrintLanguage.js';
 import './engine/sheet.css';
 // „Suur tekst” draws the sheet as the phone / tablet column
 import './engine/sheetFlow.css';
@@ -133,6 +136,8 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   const focusedBlock = useRef('');
 
   const [doc, setDoc] = useState(null);
+  // „Save as PDF” is named after the sheet: „A2-003 Olen, elan, räägin — 2 Harjuta” (owner 2026-11-29)
+  usePrintTitle(printFileTitle({ lessonId: isNew ? '' : lessonId, title: doc?.meta?.title, phase: worksheetId || doc?.meta?.phase, phaseLabel: doc?.meta?.phaseLabel || doc?.meta?.displayLabel }));
   const [source, setSource] = useState('');
   const [loadError, setLoadError] = useState('');
   const [dirty, setDirty] = useState(false);
@@ -142,6 +147,8 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   const [notice, setNotice] = useState('');
   const [saveError, setSaveError] = useState('');
   const [mode, setMode] = useState(initialMode);
+  // „PDF / Prindi”: the translation language of the printed copy (PrintLanguageDialog.jsx, docs/TRANSLATION_LANGUAGE.md)
+  const printLanguage = usePrintLanguage(doc);
   const [selectedId, setSelectedId] = useState(null);
   // „Vaba kiht” (Õpik only): the selected free item of the page (engine/freeLayer.js); a block and a free item are
   // never selected at the same time
@@ -349,12 +356,13 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   }, [doc === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // every picture uploaded here also goes to the school's picture bank (with the sheet's level and title as tags)
-  const bankImage = (img, { caption = '', credit = '', source = 'upload', name = '' } = {}) => {
+  const bankImage = (img, { caption = '', credit = '', source = 'upload', name = '', words = [] } = {}) => {
     if (!img?.src || !mediaBank?.save) return;
     Promise.resolve().then(() => mediaBank.save({
       kind: 'image', key: assetKey('img', img.src), src: img.src, storagePath: img.storagePath || '', width: img.width, height: img.height,
       caption, credit, source, level: doc?.meta?.level || '', topic: doc?.meta?.title || '', sheetTitle: doc?.meta?.title || '',
-      tags: tagsOf(caption, doc?.meta?.title || '', doc?.meta?.module || '', String(name).replace(/\.[^.]+$/, '')),
+      // a picture chosen in the search keeps the exact words it was found by, so the next search for them finds it first
+      tags: [...new Set([...words, ...tagsOf(caption, doc?.meta?.title || '', doc?.meta?.module || '', String(name).replace(/\.[^.]+$/, ''))])].slice(0, 60),
     }, user)).catch(() => {});
   };
   // and so does every sound (uploaded, recorded, made by the Estonian voice) and every uploaded video
@@ -368,7 +376,9 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
   };
   const docMeta = doc?.meta;
   const assets = useMemo(() => ({
-    image: async (file) => { const img = await repository.uploadImage(file); bankImage(img, { name: file?.name }); return img; },
+    image: async (file, meta = {}) => { const img = await repository.uploadImage(file); bankImage(img, { name: file?.name, ...meta }); return img; },
+    // „Otsi” next to a picture row: the smart search with the row's word and the sheet topic (ImagePick)
+    imageSearch: { topic: docMeta?.title || '', bank: mediaBank },
     audio: async (file) => { const audio = await repository.uploadAudio(file); bankMedia('audio', audio); return audio; },
     ...(repository.uploadVideo ? { video: async (file) => { const video = await repository.uploadVideo(file); bankMedia('video', video); return video; } } : {}),
     // Estonian voices (TartuNLP Neurokõne) for listening, dialogue and reading blocks
@@ -758,11 +768,13 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
       setSaveError(error.message || 'Malli ei saanud kustutada.');
     }
   };
-  const pickWebImage = async (file, credit) => {
-    const img = await repository.uploadImage(file);
-    bankImage(img, { caption: credit.caption, credit: credit.credit, source: 'openverse', name: file?.name });
-    placeImage(img, credit.caption, credit);
-    setNotice('Pilt lisati. Autor ja litsents on pildiallkirjas.');
+  // a picture from the smart search: an internet one is copied to our Storage and the bank (with the words it was found
+  // by), a bank one is used as it is
+  const pickWebImage = async ({ file, img: own, credit, tags = [], item }) => {
+    const img = own || await repository.uploadImage(file);
+    if (!own) bankImage(img, { caption: credit.caption, credit: credit.credit, source: item?.source || 'openverse', name: file?.name, words: tags });
+    placeImage(img, credit.caption, credit.caption ? credit : null);
+    setNotice(credit.caption ? 'Pilt lisati. Autor ja litsents on pildiallkirjas.' : 'Pilt lisati lehele.');
   };
   // a picture from the bank or the internet: into the selected picture block, or a new picture block after it
   const placeImage = (img, caption = '', credit = null) => {
@@ -1028,7 +1040,8 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
     }
     if (key === 'escape' && selectedId) setSelectedId(null);
   };
-  const switchMode = (m) => { setMode(m); setEvidence(null); setResults({}); if (m !== 'edit') setSelectedId(null); };
+  const switchMode = (m) => { setMode(m); setEvidence(null); setResults({}); if (m !== 'edit') setSelectedId(null); if (m !== 'print') printLanguage.reset(); };
+  const printNow = () => { switchMode('print'); setTimeout(() => window.print(), 300); };
 
   const check = () => {
     const res = checkDocument(doc, answers);
@@ -1174,7 +1187,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
             <details className="st-more" ref={menuRef}>
               <summary className="st-btn">Fail <Icons.ChevronDown size={14} aria-hidden="true" /></summary>
               <div className="st-menu">
-                <button type="button" onClick={() => { closeMenu(); switchMode('print'); setTimeout(() => window.print(), 300); }}><Icons.Printer size={15} aria-hidden="true" /> PDF / Prindi</button>
+                <button type="button" onClick={() => { closeMenu(); printLanguage.start(printNow); }}><Icons.Printer size={15} aria-hidden="true" /> PDF / Prindi</button>
                 <button type="button" onClick={loadSample}>Laadi näidisleht „Minu päev”</button>
                 <button type="button" onClick={loadFormalLetter}>Mall „Kiri linnavalitsusele”</button>
                 {sheetTemplates ? <button type="button" onClick={() => { closeMenu(); setPickTemplate(true); }}>Uus mallist…</button> : null}
@@ -1187,6 +1200,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
                 <button type="button" onClick={() => { closeMenu(); fileRef.current?.click(); }}>Ava failist…</button>
               </div>
             </details>
+            {printLanguage.asking ? <PrintLanguageDialog onClose={printLanguage.close} onPrint={(language) => printLanguage.choose(language, printNow)} /> : null}
             <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => { if (e.target.files?.[0]) importJson(e.target.files[0]); e.target.value = ''; }} />
             <button type="button" className="st-btn st-icon" onClick={toggleFocus} aria-pressed={focus} title={focus ? 'Näita CRM-i menüüd' : 'Konstruktor kogu aknas'} aria-label={focus ? 'Näita menüüd' : 'Täisekraan'}>{focus ? <Icons.Minimize2 size={16} aria-hidden="true" /> : <Icons.Maximize2 size={16} aria-hidden="true" />}</button>
             <button type="button" className="st-btn" disabled={saving || (!dirty && !isNew)} onClick={() => save('draft')}>{saving ? 'Salvestan…' : 'Salvesta'}</button>
@@ -1303,7 +1317,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
           <main className={`st-canvas ${columnView ? 'ws-narrow' : ''} ${multiTap && canFree && mode === 'edit' ? 'is-free-multi' : ''}`} ref={canvasRef} onPointerDownCapture={columnView ? undefined : startFrame}>
             {/* the answer key is a plain page at its own size, not the A4 sheet scaled to the canvas */}
             <div className="st-zoom" style={{ zoom: mode === 'key' || columnView ? 1 : scale, '--st-scale': mode === 'key' || columnView ? 1 : scale }}>
-              {mode === 'key' ? <AnswerKeyView doc={doc} /> : <Sheet doc={doc} mode={mode} answers={answers} setAnswer={setAnswer} results={results} selectedId={selectedId} onSelect={(id) => { selectBlock(id); if (!id) clearFree(); }} dnd dropHint={dropHint} onResize={columnView ? undefined : resizeBlock} onAddItem={addItemTo} onMarks={setMarks} onEditText={editText} renderToolbar={renderToolbar} onInsertAfter={insertAfter} transcripts={STAFF_TRANSCRIPTS} flow={columnView} onPatch={patchBlockData} freeEdit={freeEdit} onPageCount={setPageCount} />}
+              {mode === 'key' ? <AnswerKeyView doc={doc} /> : <Sheet doc={printLanguage.shown(mode)} mode={mode} answers={answers} setAnswer={setAnswer} results={results} selectedId={selectedId} onSelect={(id) => { selectBlock(id); if (!id) clearFree(); }} dnd dropHint={dropHint} onResize={columnView ? undefined : resizeBlock} onAddItem={addItemTo} onMarks={setMarks} onEditText={editText} renderToolbar={renderToolbar} onInsertAfter={insertAfter} transcripts={STAFF_TRANSCRIPTS} flow={columnView} onPatch={patchBlockData} freeEdit={freeEdit} onPageCount={setPageCount} />}
             </div>
             {evidence && <GoalEvidence doc={doc} evidence={evidence} />}
           </main>
@@ -1336,7 +1350,7 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
                       </button>
                     </div>
                   )}
-                  {'img' in (selected.data || {}) ? <ImageSearch key={`img-${selected.id}`} onPick={pickWebImage} /> : null}
+                  {'img' in (selected.data || {}) ? <ImageSearch key={`img-${selected.id}`} onPick={pickWebImage} bank={mediaBank} context={{ caption: selected.data.caption, word: selected.data.alt, topic: doc.meta?.title }} /> : null}
                   <BlockInspector key={selected.id} block={selected} doc={doc} update={updateBlock}
                     onDelete={() => deleteBlock(selected.id)}
                     onDuplicate={() => duplicateBlock(selected.id)}

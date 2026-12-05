@@ -33,7 +33,7 @@ export function lateReviews(submissions = [], now = Date.now(), days = REVIEW_LA
 // The attention list: one line per kind of work with a count > 0, most urgent first, at most `limit` lines. A count
 // left `null` (its data is not loaded or not this role's) is not shown. Each line opens the page or the tile's panel
 // where the work is done. `rest` = how many kinds did not fit.
-// names in a line (owner 2026-11-24: „сразу писать имена”): „Darina Zubova, Veronika Y. +2”
+// names in a line (owner 2026-11-24: „сразу писать имена”): „Daria Mets, Veronika Y. +2”
 export function namesLine(names = [], max = 2) {
   const list = [...new Set(names.map((name) => String(name || '').trim()).filter(Boolean))];
   if (!list.length) return '';
@@ -68,7 +68,7 @@ export function attentionItems({
     soon.length ? {
       key: 'soon',
       count: soon.length,
-      // the lesson itself is the line: „15:30 Aleksandr Dikovitš”, „algab 18 min pärast” (+ the others within the hour)
+      // the lesson itself is the line: „15:30 Andres Sepp”, „algab 18 min pärast” (+ the others within the hour)
       text: next ? `${next.time} ${next.studentName}` : `${plural(soon.length, 'tund käib', 'tundi käib')} või algab tunni jooksul`,
       detail: next ? [clock ? startsLabel(next, clock) : (next.phase === 'now' ? 'käib praegu' : 'algab tunni jooksul'), showTeacher && next.teacher ? next.teacher : '', soon.length > 1 ? `+${soon.length - 1} veel tunni jooksul` : ''].filter(Boolean).join(' · ') : '',
       to: next?.path || '/calendar',
@@ -87,9 +87,11 @@ export function attentionItems({
   return { items: all.slice(0, limit), rest: Math.max(0, all.length - limit) };
 }
 
-// „Täna”: the lessons still ahead (running first) and the ones over or cancelled; `next` = the first few ahead
+// „Täna”: the lessons still ahead (running first) and the ones over, cancelled or missed by the student (absent);
+// `next` = the first few ahead
+const NOT_HAPPENING = new Set(['cancelled', 'absent']);
 export function timelineSplit(lessons = [], next = TIMELINE_NEXT) {
   const ahead = lessons.filter((item) => item.phase === 'now' || item.phase === 'later');
-  const done = lessons.filter((item) => item.phase === 'past' || item.phase === 'cancelled');
-  return { ahead, done, next: ahead.slice(0, next), total: lessons.filter((item) => item.phase !== 'cancelled').length };
+  const done = lessons.filter((item) => item.phase === 'past' || NOT_HAPPENING.has(item.phase));
+  return { ahead, done, next: ahead.slice(0, next), total: lessons.filter((item) => !NOT_HAPPENING.has(item.phase)).length };
 }

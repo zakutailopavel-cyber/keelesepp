@@ -1,19 +1,33 @@
-/* „Harjuta” (PracticeFlow.jsx): layout only — the look is the cabinet's own Card / Button / Badge and tokens. */
+/* „Harjuta” (PracticeFlow.jsx): layout only — the look is the cabinet's own Card / Button / Badge and tokens.
+   Visual pass 2026-12-03: Harjuta's accent is the art's blue (practice/practice.css has the same tokens and why):
+   blue = progress and the main button, green = done / right, amber = XP and the streak. */
+.pf, .pf-page, .hs {
+  --hj: #175cd3; --hj-dark: color-mix(in srgb, #175cd3 68%, #000); --hj-text: var(--info-text, #175cd3);
+  --hj-soft: color-mix(in srgb, #175cd3 9%, var(--surface)); --hj-line: color-mix(in srgb, #175cd3 42%, var(--border));
+  --hj-ring: color-mix(in srgb, #175cd3 32%, transparent);
+}
 .pf { display: grid; gap: 14px; min-width: 0; }
 .pf h2 { margin: 0; }
 .pf-head { margin: 0; align-items: center; }
-.pf-meter { height: 8px; border-radius: var(--radius-pill); background: var(--gray-100); overflow: hidden; }
-.pf-meter i { display: block; height: 100%; border-radius: inherit; background: var(--green); transition: width .3s; }
+.pf-meter { height: 12px; border-radius: var(--radius-pill); background: var(--surface-soft); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden; }
+.pf-meter i { position: relative; display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--hj), color-mix(in srgb, var(--hj) 72%, #5fb0ff)); transition: width .5s var(--ease-out); }
+.pf-meter i::after { content: ""; position: absolute; left: 6px; right: 6px; top: 3px; height: 3px; border-radius: inherit; background: rgba(255, 255, 255, .35); }
 .pf-list { display: grid; margin: 0; padding: 0; list-style: none; }
-.pf-list li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 56px; }
+.pf-list li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 62px; }
 .pf-list li + li { border-top: 1px solid var(--border-faint); }
-.pf-list__icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--gray-100); color: var(--green-text); }
-.pf-list li.is-done .pf-list__icon { background: var(--success-soft); color: var(--success-text); }
+.pf-list__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; background: var(--hj-soft); color: var(--hj-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hj) 16%, transparent); }
+.pf-list li.is-done .pf-list__icon { background: var(--success-soft); color: var(--success-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--success-text) 22%, transparent); }
+.pf-list li.is-done .pf-list__text b { color: var(--muted); }
 .pf-list__text { display: grid; min-width: 0; }
 .pf-list__text small { overflow: hidden; color: var(--muted); font-size: .82rem; text-overflow: ellipsis; white-space: nowrap; }
 .pf-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .pf-actions p { margin: 0; }
 .pf-start { min-width: 220px; }
+/* the day's one button: a blue key with a darker bottom edge, like the buttons inside the session */
+.pf .pf-start { min-height: 52px; border: 0; border-radius: 16px; background: var(--hj); color: #fff; font-size: 1.05rem; font-weight: 800; box-shadow: 0 4px 0 var(--hj-dark); transition: transform .1s, box-shadow .1s, filter .15s; }
+.pf .pf-start:hover { background: var(--hj); filter: brightness(1.06); }
+.pf .pf-start:active { transform: translateY(4px); box-shadow: 0 0 0 var(--hj-dark); }
+.pf .pf-start:focus-visible { outline: 3px solid var(--hj-ring); outline-offset: 3px; }
 .pf-live { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--warning-soft); color: var(--ink); }
 .pf-live svg { color: var(--warning-text); }
 .pf-live strong, .pf-live small { display: block; }
@@ -58,3 +72,118 @@
 .pf-task .eyebrow span { font-weight: 400; letter-spacing: 0; text-transform: none; }
 .pf-column { display: grid; gap: 16px; align-items: start; min-width: 0; }
 .pf-task .pf-list__text small { white-space: normal; }
+
+/* ── The day's practice on the whole screen (PracticeSession.jsx; owner 2026-11-28, mockups 3 and 4) ───────────────── */
+.hs { position: fixed; inset: 0; z-index: 300; display: flex; flex-direction: column; min-height: 0; background: var(--surface); color: var(--ink); outline: 0; overscroll-behavior: contain; }
+.hs__top { flex: none; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; max-width: 680px; margin: 0 auto; padding: max(8px, env(safe-area-inset-top)) 12px 4px; }
+.hs__close { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.hs__close:hover { background: var(--surface-soft); color: var(--ink); }
+.hs__close:focus-visible { outline: 3px solid var(--hj-ring); }
+.hs__bar { height: 16px; border-radius: var(--radius-pill); background: var(--surface-soft); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden; }
+.hs__bar i { position: relative; display: block; height: 100%; min-width: 16px; border-radius: inherit; background: linear-gradient(90deg, var(--hj), color-mix(in srgb, var(--hj) 72%, #5fb0ff)); transition: width .5s var(--ease-out); }
+.hs__bar i::after { content: ""; position: absolute; left: 8px; right: 8px; top: 4px; height: 4px; border-radius: inherit; background: rgba(255, 255, 255, .35); }
+.hs__xp { display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 34px; justify-content: center; padding: 0 10px; border-radius: var(--radius-pill); background: var(--warning-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--amber) 40%, transparent); color: var(--warning-text); font-weight: 800; font-variant-numeric: tabular-nums; }
+.hs__body { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: 680px; margin: 0 auto; overflow-y: auto; }
+.hs__run { flex: none; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin: 6px 16px 0; padding: 6px 14px; border-radius: var(--radius-pill); background: var(--warning-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--amber) 40%, transparent); color: var(--warning-text); font-size: .9rem; font-weight: 800; animation: hs-pop .35s var(--ease-out); }
+.hs__run svg { fill: color-mix(in srgb, var(--amber) 55%, transparent); }
+@keyframes hs-pop { from { transform: scale(.7); opacity: 0; } 70% { transform: scale(1.06); } to { transform: none; opacity: 1; } }
+.hs__words { flex: 1; min-height: 0; align-content: center; padding: 10px 14px max(14px, env(safe-area-inset-bottom)); }
+.hs__words .fc-stage { min-height: clamp(260px, 50dvh, 420px); }
+.hs__lesson { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0; }
+.hs__lesson > .form-hint, .hs__lesson > .pf-actions { padding: 20px 16px; }
+.hs__center { flex: 1; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 20px 16px max(20px, env(safe-area-inset-bottom)); text-align: left; }
+.hs__center .pf-moment { width: 100%; max-width: 460px; }
+.hs__next, .hs .pf-actions .button { min-height: 52px; }
+.hs .hs__next { width: 100%; min-height: 54px; border: 0; border-radius: 16px; background: var(--hj); color: #fff; box-shadow: 0 4px 0 var(--hj-dark); font-size: 1.05rem; font-weight: 800; transition: transform .1s, box-shadow .1s; }
+.hs .hs__next:hover { background: var(--hj); filter: brightness(1.06); }
+.hs .hs__next:active { transform: translateY(4px); box-shadow: 0 0 0 var(--hj-dark); }
+/* between two steps on a phone: the pet big in the middle, its words under it, one button (a wide screen keeps the row) */
+@media (max-width: 699px) {
+  .hs__center .pf-moment { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; text-align: center; }
+  .hs__center .pf-pet { width: clamp(120px, 34vw, 160px); animation: hf-in .5s var(--ease-out); }
+  .hs__center .pf-pet--none { height: clamp(120px, 34vw, 160px); }
+  .hs__center .pf-moment__talk { justify-items: stretch; width: 100%; }
+  .hs__center .pf-bubble::before { left: 50%; top: -9px; margin-left: -9px; border: 9px solid transparent; border-bottom-color: #fff; border-bottom-color: light-dark(#fff, #282e36); border-top: 0; }
+}
+.hs__center .pf-bubble { padding: 14px 16px; box-shadow: 0 2px 0 rgba(11, 42, 79, .06), 0 8px 24px rgba(16, 35, 57, .06); border: 1px solid var(--border); }
+
+/* the end of the day */
+.hs--finale { background: var(--app-bg); overflow-y: auto; }
+.hf { display: grid; gap: 12px; width: 100%; max-width: 480px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)); }
+.hf__pet { justify-self: center; width: clamp(96px, 20dvh, 150px); animation: hf-in .5s ease-out, hf-float 3.2s ease-in-out .6s infinite; }
+@keyframes hf-float { 0%, 100% { transform: none; } 50% { transform: translateY(-5px); } }
+.hf__title { display: grid; gap: 2px; text-align: center; }
+.hf__title h2 { margin: 0; font: 800 1.7rem/1.15 Manrope, 'DM Sans', sans-serif; letter-spacing: -.01em; }
+.hf__title p { margin: 0; color: var(--muted); }
+.hf__did { font-size: .9rem; }
+.hf__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.hf__stats div { display: grid; gap: 2px; justify-items: center; padding: 12px 6px; border: 2px solid color-mix(in srgb, var(--amber) 45%, var(--border)); border-bottom-width: 4px; border-radius: 18px; background: var(--warning-soft); animation: hs-pop .4s var(--ease-out) both; }
+.hf__stats div:nth-child(2) { animation-delay: .08s; }
+.hf__stats div:nth-child(3) { animation-delay: .16s; }
+.hf__stats dd { margin: 0; color: var(--warning-text); font: 800 1.45rem/1.1 Manrope, 'DM Sans', sans-serif; font-variant-numeric: tabular-nums; }
+.hf__stats dt { color: var(--ink); font-size: .8rem; font-weight: 700; text-align: center; }
+.hf__stats .is-ok { border-color: color-mix(in srgb, var(--success-text) 32%, var(--border)); background: var(--success-soft); }
+.hf__stats .is-ok dd { color: var(--success-text); }
+.hf__card { margin: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-sm); }
+.hf__card > p { margin: 10px 0 0; color: var(--muted); font-size: .9rem; text-align: center; }
+.hf__care { display: grid; gap: 10px; background: linear-gradient(135deg, light-dark(#edf5fd, #121e29) 0%, light-dark(#fffdf8, #1b2026) 60%, light-dark(#fff7e4, #281c00) 100%); }
+.hf__meter { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: .86rem; font-weight: 700; }
+.hf__meter > div { height: 10px; border-radius: var(--radius-pill); background: var(--gray-100); overflow: hidden; }
+.hf__meter i { display: block; height: 100%; border-radius: inherit; background: var(--amber); }
+.hf__meter.is-full i { background: linear-gradient(90deg, var(--hj), color-mix(in srgb, var(--hj) 72%, #5fb0ff)); }
+.hf__meter b { color: var(--muted); font-variant-numeric: tabular-nums; }
+.hf__tomorrow { font-size: .95rem; line-height: 1.4; }
+.hf__tomorrow span { color: var(--muted); }
+.hf__actions { display: grid; gap: 10px; }
+.hf__actions .button { width: 100%; min-height: 52px; font-size: 1.02rem; }
+.hs .hf__done { border: 0; border-radius: 16px; background: var(--hj); color: #fff; box-shadow: 0 4px 0 var(--hj-dark); font-weight: 800; }
+.hs .hf__done:hover { background: var(--hj); filter: brightness(1.06); }
+.hs .hf__done:active { transform: translateY(4px); box-shadow: 0 0 0 var(--hj-dark); }
+.hf__actions .hf__remind { border-radius: 16px; }
+.hf__added { display: flex; gap: 8px; align-items: flex-start; margin: 0; color: var(--muted); font-size: .9rem; }
+.hf__added svg { flex: none; margin-top: 2px; color: var(--hj-text); }
+@keyframes hf-in { from { opacity: 0; transform: translateY(10px) scale(.9); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hs__bar i, .hs__next, .pf .pf-start, .pf-meter i { transition: none; } .hf__pet, .hs__run, .hf__stats div, .hs__center .pf-pet, .hs__rail--pet .pf-pet { animation: none; } }
+@media (max-height: 700px) { .hf { gap: 9px; } .hf__pet { width: 84px; } .hf__title h2 { font-size: 1.4rem; } .hf__stats div { padding: 8px 6px; } }
+
+/* ── Wide screen (owner 2026-12-01, mockup „Harjuta: сейчас и предложение”): the step as one card in the middle, the pet
+   on the left, the day's steps on the right — answers, „Kontrolli” and „Õige!” right under the task, not at the bottom
+   of the screen. A phone keeps the card alone. Colours stay the app's own. */
+.hs__stage { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.hs__main { flex: 1; min-height: 0; display: flex; flex-direction: column; min-width: 0; }
+.hs__rail { display: none; }
+@media (min-width: 1100px) and (min-height: 600px) {
+  .hs__top { max-width: 1180px; padding-left: 24px; padding-right: 24px; }
+  .hs__body { max-width: 1180px; }
+  .hs__stage.has-rails { display: grid; grid-template-columns: 190px minmax(0, 720px) 190px; justify-content: center; align-items: center; gap: 32px; padding: 16px 24px 32px; }
+  .hs__stage.has-rails .hs__main { flex: none; max-height: 100%; }
+  .hs__rail { display: grid; gap: 12px; align-content: center; grid-row: 1; }
+  .hs__rail--pet { grid-column: 1; }
+  .hs__stage.has-rails .hs__main { grid-column: 2; grid-row: 1; }
+  .hs__rail--plan { grid-column: 3; }
+  .hs__rail--pet { justify-items: center; text-align: center; }
+  .hs__rail--pet .pf-pet { width: 120px; }
+  .hs__rail--pet .pf-pet--none { height: 120px; }
+  .hs__left { margin: 0; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); font-weight: 600; }
+  .hs__rail--plan ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 1.02rem; }
+  .hs__rail--plan li { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; gap: 6px; color: var(--muted); }
+  .hs__rail--plan li.is-done { color: var(--success-text); }
+  .hs__rail--plan li.is-now { color: var(--ink); font-weight: 800; }
+  .hs__rail--plan li.is-now > span { color: var(--hj-text); }
+  .hs__rail--pet .pf-pet { animation: hf-float 3.2s ease-in-out infinite; }
+  .hs__left { position: relative; border-radius: 16px; box-shadow: var(--shadow-sm); }
+  .hs__left::before { content: ""; position: absolute; left: 50%; top: -7px; width: 12px; height: 12px; margin-left: -6px; border-left: 1px solid var(--border); border-top: 1px solid var(--border); background: var(--surface); transform: rotate(45deg); }
+  /* the lesson becomes one card: task, answers, the check button and the verdict together */
+  .has-rails .hs__lesson { flex: none; }
+  .has-rails .pr-lesson--bare { flex: none; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-sm); }
+  .has-rails .pr-lesson--bare .pr-card { flex: none; padding: var(--space-5) var(--space-5) var(--space-4); }
+  .has-rails .pr-lesson--bare .pr-foot { padding: var(--space-4) var(--space-5) var(--space-5); }
+  .has-rails .pr-options { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  /* four pictures in one row, so the task, the pictures and „Kontrolli” fit on one screen */
+  .has-rails .pr-pictures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .has-rails .pr-picture { width: min(200px, 26dvh); }
+  .has-rails .pr-feedback__aside { display: none; }
+  .has-rails .pr-feedback.has-aside { grid-template-columns: minmax(0, 1fr); }
+  .has-rails .hs__words { flex: none; }
+  .has-rails .hs__run { margin: 0 0 10px; }
+}

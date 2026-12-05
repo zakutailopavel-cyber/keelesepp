@@ -24,6 +24,11 @@ the package is used up — how many lessons are owed (to be invoiced and paid).
    a held lesson (`Toimunud`) and a no-show without notice (`Puudus_eta`, unless the plan has `chargeNoShow: false` or
    the lesson `billingWaived`) take one credit; another mark or a removed mark (the lesson is deleted) gives it back.
    Runs only for CRM v2 marks (`accountingSource: crm_v2`; the server lesson journal syncs packages itself), for cards with a package or lessons that took a credit.
+   A failed sync is not lost (audit 2026-11-28, `functions/lesson-tokens-retry-core.js`): a temporary error (contention,
+   unavailable, timeout) is tried again twice in the same run — the sync is idempotent by `requestId` — and a sync
+   that still fails writes one record per lesson to „Vead” (`clientErrors/lesson-tokens-<lessonId>`, route
+   `/server/syncLessonTokens`, lesson id only), so the admin sees it on the page and in the 07:00 digest. Repair: mark
+   the lesson again (remove the mark and set it) — the trigger runs once more.
 5. **Owed lessons („võlg”)**: a chargeable lesson held when no package has credits gets `lessonPackageStates/{lessonId}`
    `status: 'needs_attention'` (+ `lessonDate`) and the lesson `packageConsumptionStatus: 'needs_attention'`. A mark
    that no longer charges (notified absence, „Kooli kulul”, invoiced separately) or a removed lesson sets the state to
@@ -143,6 +148,11 @@ linked automatically (no invoice reference is stored).
   takes them from one package that has them all (FIFO; `selectStudentPackageForLesson` / `packageForOwedLesson` with
   `credits`), the ledger entry moves the balance by that number, the state keeps `credits` (also on the lesson:
   `packageCredits`) and a corrected or removed mark gives back exactly that number (states written before this took 1).
+- **Unit = the paid lesson when it is over an hour** (Oleksiy bug 2026-12-02: a „4 × 120 min” package lost 2 credits for
+  one 120-min lesson): `lessonTokenCost(lesson, plan) = max(1, floor(duration / tokenUnitMinutes(lesson, plan)))`, where
+  the unit is the group price's minutes for a group lesson, else `subjectPrices[subject]`, else the card's
+  `lessonMinutes`, never below 60. A card priced per 120 min: a 120-min lesson = 1, 240 min = 2. Cards priced per 45 / 60
+  min are unchanged. On 2026-12-02 no consumed lesson in production had taken the wrong number (checked read-only).
   A length changed after marking (60 → 120): the old number comes back and the new one is taken (the trigger and the
   lesson journal call the sync a second time after such a restore). An owed lesson owes its credits; the views count
   owed credits. A single credit left in an older package is not split with the next package: a 2-credit lesson takes a

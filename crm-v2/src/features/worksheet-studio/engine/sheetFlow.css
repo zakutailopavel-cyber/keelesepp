@@ -8,7 +8,7 @@
   .ws-narrow.worksheet-player > header { display: none; }
   .ws-narrow.worksheet-player, .ws-narrow .worksheet-blocks, .ws-narrow .visual-worksheet-pages { grid-template-columns: minmax(0, 1fr); }
   .ws-narrow.ws-doc-player .st-canvas, .ws-narrow .ws-doc-player .st-canvas { margin: 0; padding: 6px; overflow: visible; max-height: none; background: transparent; border-radius: 0; min-height: 0; }
-  .ws-narrow .st-zoom { zoom: 1 !important; width: auto; margin: 0; container-type: inline-size; }
+  .ws-narrow .st-zoom { zoom: 1 !important; width: auto; margin: 0; container: wsflow / inline-size; }
   .ws-narrow .ws-root { display: block; max-width: 760px; margin: 0 auto; }
   .ws-narrow .ws-page, .ws-narrow .ws-root.theme-klassika .ws-page, .ws-narrow .ws-root.density-compact .ws-page { width: auto; height: auto; min-height: 0; overflow: visible; padding: 12px 10px; font-size: 16px; line-height: 1.45; box-shadow: 0 1px 6px rgba(16, 35, 57, .08); border: 0; outline: 0; border-radius: 10px; gap: 12px; }
   .ws-narrow .ws-page::before, .ws-narrow .ws-page::after { display: none; }
@@ -257,7 +257,7 @@
   .ws-narrow .ws-root .ws-ffig.shape-circle { max-width: 260px; }
 
   /* ---- room on a tablet ---- */
-  @container (min-width: 560px) {
+  @container wsflow (min-width: 560px) {
     /* a tablet's column has room for the wrap again (at least a third of the column for the picture) */
     .ws-narrow .ws-root .ws-ffig.is-left { float: left; width: max(33%, var(--ffig-w, 33%)) !important; margin: 2px 14px 8px 0; }
     .ws-narrow .ws-root .ws-ffig.is-right { float: right; width: max(33%, var(--ffig-w, 33%)) !important; margin: 2px 0 8px 14px; }
@@ -351,4 +351,12 @@
   .visual-list-words { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 8px 10px; }
   .visual-list-words button { min-height: 44px; padding: 6px 14px; font: 600 16px 'DM Sans', system-ui, sans-serif; color: #173a63; background: #fff; border: 1px solid #b7c2ce; border-radius: 12px; display: grid; }
   .visual-list-words small { font-size: 15px; color: #52606d; font-weight: 500; }
+}
+
+/* „Moodne” (the house look since 2026-12-03) in the phone column: the title in capitals, soft blue word pills */
+@media screen {
+  .ws-narrow .ws-root.theme-moodne .ws-title h2 { text-transform: uppercase; letter-spacing: .3px; font-weight: 800; }
+  .ws-narrow .ws-root.theme-moodne .ws-title { border-bottom: 2px solid #eef1ff; padding-bottom: 8px; }
+  .ws-narrow .ws-root.theme-moodne .ws-bank-w[role='button'], .ws-narrow .ws-root.theme-moodne button.ws-chip { background: #eef1ff; border-color: #d5dcff; color: #2a3fc0; font-weight: 600; }
+  .ws-narrow .ws-root.theme-moodne .ws-bank-w.sel { background: #3859ff; border-color: #3859ff; color: #fff; }
 }

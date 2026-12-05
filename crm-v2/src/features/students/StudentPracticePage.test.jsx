@@ -48,7 +48,8 @@ describe('„Harjuta” — the daily practice tab', () => {
     expect(within(flow).getAllByRole('button')).toHaveLength(1);
     expect(within(flow).getByRole('button', { name: /Alusta tänast/ })).toHaveClass('button', 'button--primary');
     expect(flow.querySelector('.link-button')).toBeNull();
-    expect(data.courseLoaders.a2).not.toHaveBeenCalled();
+    // the course file is not needed for the page: it loads only for the grammar card under the practice (owner
+    // 2026-12-01), once that card comes near the screen (jsdom has no IntersectionObserver: right after the page)
     expect(data.petRepository.lessonStats).not.toHaveBeenCalled();
     // the teacher's next task: a separate card below the practice, opening that very task
     const task = screen.getByRole('region', { name: 'Õpetaja ülesanne' });
@@ -63,14 +64,21 @@ describe('„Harjuta” — the daily practice tab', () => {
     const start = await screen.findByRole('region', { name: 'Harjuta' });
     await waitFor(() => expect(start.querySelectorAll('.pf-list li')).toHaveLength(2));
     fireEvent.click(within(start).getByRole('button', { name: /Alusta tänast/ }));
-    const flow = screen.getByRole('region', { name: 'Harjuta: Sõnad' });
-    expect(within(flow).getByText('Samm 1 / 2')).toBeInTheDocument();
+    // the run takes the whole screen: one top bar with the day's progress, today's XP and pause
+    const flow = screen.getByRole('dialog', { name: 'Harjuta: Sõnad' });
+    expect(within(flow).getByRole('progressbar', { name: 'Tänane harjutus' })).toHaveAttribute('aria-valuenow', '0');
+    expect(within(flow).getByRole('button', { name: 'Paus' })).toBeInTheDocument();
+    expect(within(flow).getByLabelText('Täna 0 XP')).toBeInTheDocument();
     for (let i = 0; i < 12 && within(flow).queryByRole('button', { name: 'Näita vastust' }); i += 1) {
       fireEvent.click(within(flow).getByRole('button', { name: 'Näita vastust' }));
       fireEvent.click(within(flow).getByRole('button', { name: /^Lihtne/ }));
     }
     await waitFor(() => expect(data.practiceService.saveToday).toHaveBeenCalledWith('user-1', expect.objectContaining({ done: ['words'] })));
     expect(data.wordsService.rate.mock.calls.every(([word]) => word.id !== 'own-1')).toBe(true);
+    // every card right: today's XP and „N õiget järjest” on screen
+    const xp = Number(within(flow).getByLabelText(/^Täna \d+ XP$/).getAttribute('aria-label').match(/\d+/)[0]);
+    expect(xp).toBeGreaterThanOrEqual(3);
+    expect(within(flow).getByText(new RegExp(`${xp} õiget järjest`))).toBeInTheDocument();
     fireEvent.click(within(flow).getByRole('button', { name: 'Edasi' }));
     expect(screen.getByRole('status')).toHaveTextContent('Aitäh! Sõnad on korratud.');
     fireEvent.click(screen.getByRole('button', { name: /Edasi: Laused ja grammatika/ }));
@@ -81,11 +89,16 @@ describe('„Harjuta” — the daily practice tab', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Edasi' }));
     await waitFor(() => expect(data.practiceService.saveToday).toHaveBeenCalledWith('user-1', expect.objectContaining({ done: ['sentences'] })));
     await waitFor(() => expect(data.wordsService.rate).toHaveBeenCalledWith(expect.objectContaining({ id: 'own-1' }), expect.objectContaining({ rating: 'good' })));
-    fireEvent.click(screen.getByRole('button', { name: 'Edasi' }));
-    expect(screen.getByRole('status')).toHaveTextContent('Tubli! Laused tulevad juba paremini.');
-    fireEvent.click(screen.getByRole('button', { name: 'Lõpeta päev' }));
-    expect(screen.getByText('Täna on tehtud!')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Valmis' }));
+    // the last step (no separate lesson result screen inside the day session) leads straight to the end of the day: three numbers, the week with today's tick, tomorrow
+    const finale = screen.getByRole('dialog', { name: 'Täna on tehtud' });
+    expect(within(finale).getByRole('heading', { name: 'Täna on tehtud!' })).toBeInTheDocument();
+    expect(within(finale).getByText(/^\+\d+$/)).toBeInTheDocument();
+    expect(within(finale).getByText(/^3 sõna ja 1 lause$/)).toBeInTheDocument();
+    expect(within(finale).getByText('100 %')).toBeInTheDocument();
+    expect(within(finale).getByText(/Nädala eesmärk: 1 \/ 5 päeva/)).toBeInTheDocument();
+    expect(within(finale).getByText(/Homme:/)).toBeInTheDocument();
+    expect(within(finale).getByRole('button', { name: /Tuleta meelde iga päev kell 19:00/ })).toBeInTheDocument();
+    fireEvent.click(within(finale).getByRole('button', { name: 'Valmis' }));
     const overview = screen.getByRole('region', { name: 'Harjuta' });
     expect(doneSteps(overview)).toEqual(['Sõnad', 'Laused ja grammatika']);
     expect(within(overview).getByRole('heading', { name: 'Kõik on tehtud!' })).toBeInTheDocument();
@@ -141,16 +154,30 @@ describe('„Harjuta” — the daily practice tab', () => {
     const start = await screen.findByRole('region', { name: 'Harjuta' });
     await waitFor(() => expect(start.querySelectorAll('.pf-list li')).toHaveLength(1));
     fireEvent.click(within(start).getByRole('button', { name: /Alusta tänast/ }));
-    const flow = screen.getByRole('region', { name: 'Harjuta: Sõnad' });
+    const flow = screen.getByRole('dialog', { name: 'Harjuta: Sõnad' });
     for (let i = 0; i < 12 && within(flow).queryByRole('button', { name: 'Näita vastust' }); i += 1) {
       fireEvent.click(within(flow).getByRole('button', { name: 'Näita vastust' }));
       fireEvent.click(within(flow).getByRole('button', { name: /^Lihtne/ }));
     }
     fireEvent.click(within(flow).getByRole('button', { name: 'Edasi' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Lõpeta päev' }));
-    expect(screen.getByText('Täna on tehtud!')).toBeInTheDocument();
-    expect([...document.querySelectorAll("p")].filter((node) => node.textContent.includes("Everything is done today"))).toHaveLength(1);
-    expect(screen.getByRole('region', { name: 'Okki' })).toBeInTheDocument();
+    // the only step was the last: straight to the end of the day, the fed pet thanks once there, in English
+    const finale = screen.getByRole('dialog', { name: 'Täna on tehtud' });
+    expect([...finale.querySelectorAll('p')].filter((node) => node.textContent.includes('I am full'))).toHaveLength(1);
+    expect(within(finale).getByRole('meter', { name: 'Kõht' })).toHaveAttribute('aria-valuenow', '100');
+    expect(screen.getAllByRole('region', { name: 'Okki' }).length).toBeGreaterThan(0);
+  });
+
+  it('home „Alusta” (?alusta=1) starts the words at once on the whole screen — only after his words have arrived', async () => {
+    let deliver;
+    const late = { subscribeForStudent: (id, onData) => { deliver = () => onData([...dueWords, ownSentence]); return () => {}; }, rate: vi.fn().mockResolvedValue({}) };
+    const data = repositories(undefined, { wordsService: late });
+    render(<MemoryRouter initialEntries={['/student/harjuta?alusta=1']}><AuthContext.Provider value={{ user: { uid: 'user-1', displayName: 'Mari', roles: ['student'] } }}><StudentPracticePage {...data} /></AuthContext.Provider></MemoryRouter>);
+    await screen.findByRole('region', { name: 'Harjuta' });
+    // no words yet: nothing starts (before the fix the sentences step started alone, found nothing and fell back)
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(deliver).toBeTypeOf('function')); // the words subscription is set after the first render
+    deliver();
+    expect(await screen.findByRole('dialog', { name: 'Harjuta: Sõnad' })).toBeInTheDocument();
   });
 
   describe('a teacher\'s word task opened from „Ülesanded” (?kaardid=, owner 2026-11-10)', () => {

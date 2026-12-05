@@ -67,15 +67,15 @@ test("student-owned records are orphaned only by a missing exact student id", ()
 test("account integrity separates parent families from conflicting student logins", () => {
   const result = classifyAccountIntegrity({
     students: [
-      { id: "student-a", name: "Milan", linkedUserIds: ["student-login"], linkedParentIds: ["parent-login", "missing-parent"] },
-      { id: "student-b", name: "Milan Grozovski", linkedUserId: "student-login", linkedParentId: "parent-login" },
+      { id: "student-a", name: "Marek", linkedUserIds: ["student-login"], linkedParentIds: ["parent-login", "missing-parent"] },
+      { id: "student-b", name: "Marek Kask", linkedUserId: "student-login", linkedParentId: "parent-login" },
     ],
     authUsers: [
-      { uid: "student-login", email: "milan@example.com" },
+      { uid: "student-login", email: "marek@example.com" },
       { uid: "parent-login", email: "parent@example.com" },
     ],
     userProfiles: [
-      { id: "student-login", email: "milan@example.com", linkedStudentIds: ["student-a", "deleted-student"] },
+      { id: "student-login", email: "marek@example.com", linkedStudentIds: ["student-a", "deleted-student"] },
       { id: "firestore-only", email: "old@example.com", role: "student" },
     ],
   });

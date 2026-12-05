@@ -83,6 +83,26 @@ Plan points with fewer than 16 items (gaps — fill in the course, not here):
 
 The staff page shows these numbers live per course.
 
+### Only what was held (owner 2026-12-01)
+
+Harjuta never goes ahead of the main course: it repeats only words and grammar of lessons already held with the
+teacher, mostly grammar. `studentPractice.js` `coveredPool(items, lessons)` keeps the course's lessons up to the
+furthest held lesson (calendar `topicLessonId`, status Toimunud), in course order, plus held supplement lessons; with no
+held course lesson the course gives nothing and the step is his own sentences and word pictures only.
+
+### Grammar topics, „Minu vead”, Kontrolltöö (owner 2026-12-01)
+
+`practice/grammarStats.js` (pure) + `users/{uid}.practice.grammar` (presence.saveGrammar): per grammar point
+`{ right, asked, lastAt, recent[≤20], ok?, test? }`, wrong sentences `[{ id, at }] ≤ 30`, seen sentences `[{ id, at }]`
+of the last 7 days, the last lesson's types. Topics = grammar points of `coveredPool` in course order (≥ 5 distinct
+sentences, `forms` excluded); the first not learned is current, later ones locked until the one before has a
+Kontrolltöö ≥ 80 % (`ok`). Daily lesson: `grammarFocus` = current topic, spaced = learned topics (weak first via
+`studentHistory.wrong`), locked topics out (`openItems`; 'word-order' rides along and locks nothing on its own), seen
+sentences out (`studentHistory.recent`) while the lesson can still be full, `lastTypes` last. Topic practice 8, Kontrolltöö
+10 (not seen for 7 days; never the last training day; `PracticeLesson test` = no hints, no retry). „Reegel lühidalt” =
+the item's `rule` (the „Märka” card before it, extract.js) only when it names the point, else a key line naming it.
+UI: students/GrammarPanel.jsx, GrammarRun.jsx; lab `tasks-lab.html?view=harjuta&grammatika=1[&teema=<id>]`.
+
 ## Lesson (`engine/lesson.js`)
 
 `buildLesson({ pool, level, moduleId, grammarFocus, studentHistory, size = 10, canListen, seed })` →
@@ -127,7 +147,7 @@ grammarPoints, missed, minutes }`.
 ## Next steps
 
 1. Done (agent/student-tana): the lesson is step „Laused ja grammatika” of the student's „Täna” (`studentPractice.js`,
-   own sentences `engine/ownSentences.js`, XP / streak `progress.js`, docs/LEARNER_PROFILE.md). Still to do: store
-   per-item results and pass `studentHistory` (weak grammar points).
+   own sentences `engine/ownSentences.js`, XP / streak `progress.js`, docs/LEARNER_PROFILE.md). Done (agent/harjuta-grammar):
+   per-item results stored and passed as `studentHistory`. Next: the „Miks?” rule card (`PracticeLesson ruleCard`).
 2. For students, precompute the items per course into a JSON file at build time instead of loading course modules.
 3. Course content: Russian/English rule lines (`explain.ru`) and more items for the gaps above.

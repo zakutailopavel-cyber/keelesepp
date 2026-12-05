@@ -10,7 +10,7 @@ test("the e-mail is required, trimmed and lower-cased", () => {
 });
 
 test("a card without a student account gets a new account", () => {
-  assert.deepEqual(invitePlan({ student: { name: "Mihhail Smirnov" }, email: "m@x.ee", parentIds: ["mum"] }), { action: "create" });
+  assert.deepEqual(invitePlan({ student: { name: "Mihkel Petrov" }, email: "m@x.ee", parentIds: ["mum"] }), { action: "create" });
 });
 
 test("the student's own account on the card gets a new password link", () => {

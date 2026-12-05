@@ -4,7 +4,7 @@
 // the pair gap (place + object in the base form → kuhu? + -ma), the two half-maps of 022 the main information gap, the
 // ticket machine of 023 the „guide a tourist” pair task (teie-vorm), the Saturday shop fronts of 024 the ranking task under
 // opening hours (the bank is closed on Saturday). Line drawings the content agent made from hand-written SVG (not
-// generated) in the palette of TEXTBOOK_ART_BIBLE.md §2, one lime accent each; Codex may redraw them from the same briefs.
+// generated) in the palette of TEXTBOOK_ART_BIBLE.md §2, one blue accent each; Codex may redraw them from the same briefs.
 // No cast character is drawn or named. The control (025) has no picture. The earlier cast scenes (Codex, built-in image
 // generation) are in RETIRED below and their files stay in public/.
 export default [

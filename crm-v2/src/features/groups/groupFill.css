@@ -46,3 +46,16 @@
 .group-detail__row > span:nth-child(3) .button { min-height: 34px; padding: 0 10px; font-size: .8rem; }
 .group-member-manager .search-field input { width: 100%; height: auto; }
 .group-detail__row > span:nth-child(3) .button { white-space: nowrap; }
+
+/* „Hind ja tunnid” (owner 2026-12-03) */
+.group-price { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-color, var(--gray-200)); display: grid; gap: 12px; }
+.group-price h3 { display: flex; gap: 8px; align-items: center; margin: 0; }
+.group-price .form-hint { margin: 0; }
+.group-price__form { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+.group-price__form .field { min-width: 180px; }
+.group-price__list { overflow-x: auto; }
+.group-price__row { display: grid; grid-template-columns: 28px minmax(140px, 1.4fr) minmax(190px, 1.6fr) minmax(120px, 1fr) 80px; gap: 10px; align-items: center; min-width: 600px; padding: 9px 4px; border-bottom: 1px solid var(--border-color, var(--gray-200)); }
+.group-price__row small { color: var(--text-muted, var(--gray-500)); }
+.group-price__head { color: var(--text-muted, var(--gray-500)); font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.group-price__footer { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.group-price__done { display: flex; gap: 6px; align-items: center; margin: 0; color: #087443; color: light-dark(#087443, #77d09a); font-weight: 700; }

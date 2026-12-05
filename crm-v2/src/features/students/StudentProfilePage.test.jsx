@@ -39,9 +39,9 @@ describe('student profile tabs and role access', () => {
   it('the second subject\'s teacher opens the shared card, reads only their lessons and sees only their subject', async () => {
     const apis = renderProfile({
       actor: { uid: 'y1', roles: ['teacher'], displayName: 'Yelyzaveta' },
-      student: { id: 's1', name: 'Stefania', teacher: 'Pavel', active: true, skillMap: {}, enrollments: [{ subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1' }, { subject: 'Matemaatika', teacher: 'Yelyzaveta', teacherUid: 'y1' }] },
+      student: { id: 's1', name: 'Marta', teacher: 'Pavel', active: true, skillMap: {}, enrollments: [{ subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1' }, { subject: 'Matemaatika', teacher: 'Yelyzaveta', teacherUid: 'y1' }] },
     });
-    expect(await screen.findByRole('heading', { name: 'Stefania' }, { timeout: 4000 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Marta' }, { timeout: 4000 })).toBeInTheDocument();
     expect(screen.queryByText('Ligipääs puudub')).toBeNull();
     expect(apis.lessonApi.listByStudent).toHaveBeenCalledWith('s1', { teacherUid: 'y1' });
     expect(apis.scheduleApi.listByStudent).toHaveBeenCalledWith('s1', { teacherUid: 'y1' });
@@ -52,7 +52,7 @@ describe('student profile tabs and role access', () => {
 
   it('a card with two subjects shows both tracks and the lessons of one subject at a time', async () => {
     renderProfile({
-      student: { id: 's1', name: 'Stefania', teacher: 'Pavel', active: true, skillMap: {}, enrollments: [{ subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1' }, { subject: 'Matemaatika', teacher: 'Yelyzaveta', teacherUid: 'y1' }] },
+      student: { id: 's1', name: 'Marta', teacher: 'Pavel', active: true, skillMap: {}, enrollments: [{ subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1' }, { subject: 'Matemaatika', teacher: 'Yelyzaveta', teacherUid: 'y1' }] },
       schedule: [{ id: 'e1', date: '2026-10-10', time: '15:00', teacher: 'Pavel', teacherUid: 'p1' }, { id: 'm1', date: '2026-10-11', time: '17:00', teacher: 'Yelyzaveta', subject: 'Matemaatika' }],
     });
     const tabs = await screen.findByRole('tablist', { name: 'Õpilase õppeained' }, { timeout: 4000 });
@@ -148,10 +148,10 @@ describe('student profile tabs and role access', () => {
     });
 
     await screen.findByRole('tab', { name: 'Tunnid' }, { timeout: 4000 });
-    expect(screen.queryByText('04.08.2026 · 14:00')).not.toBeInTheDocument();
+    expect(screen.queryByText('T 04.08.2026 · 14:00')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Tunnid' }));
-    expect(await screen.findByText('04.08.2026 · 14:00', {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(await screen.findByText('T 04.08.2026 · 14:00', {}, { timeout: 4000 })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Areng' }));
     expect(await screen.findByText('Lugemine')).toBeInTheDocument();
@@ -349,12 +349,12 @@ describe('student profile tabs and role access', () => {
   });
 
   it('the admin adds a second subject with its own teacher on the same card (Oleksiy 2026-10-24)', async () => {
-    const apis = renderProfile({ student: { id: 's1', name: 'Milan', teacher: 'Pavel', subject: 'Eesti keel', active: true, skillMap: {}, enrollments: [{ id: 'et', subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1' }] } });
-    const withEnglish = { id: 's1', name: 'Milan', teacher: 'Pavel', subject: 'Eesti keel', active: true, skillMap: {}, enrollments: [{ id: 'et', subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1' }, { id: 'en', subject: 'Inglise keel', teacher: 'Elena Zakutailo', teacherUid: 'j1', level: 'A2' }] };
+    const apis = renderProfile({ student: { id: 's1', name: 'Marek', teacher: 'Pavel', subject: 'Eesti keel', active: true, skillMap: {}, enrollments: [{ id: 'et', subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1' }] } });
+    const withEnglish = { id: 's1', name: 'Marek', teacher: 'Pavel', subject: 'Eesti keel', active: true, skillMap: {}, enrollments: [{ id: 'et', subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1' }, { id: 'en', subject: 'Inglise keel', teacher: 'Elena Zakutailo', teacherUid: 'j1', level: 'A2' }] };
     apis.studentApi.addEnrollment = vi.fn().mockResolvedValue(withEnglish);
-    await screen.findByRole('heading', { name: 'Milan' }, { timeout: 4000 });
+    await screen.findByRole('heading', { name: 'Marek' }, { timeout: 4000 });
     fireEvent.click(screen.getByRole('button', { name: '+ Lisa aine teise õpetajaga' }));
-    const dialog = screen.getByRole('dialog', { name: 'Õppesuunad: Milan' });
+    const dialog = screen.getByRole('dialog', { name: 'Õppesuunad: Marek' });
     const fresh = within(dialog).getByText('Lisa uus õppesuund').closest('section');
     fireEvent.change(within(fresh).getByLabelText('Õppeaine'), { target: { value: 'Inglise keel' } });
     fireEvent.change(within(fresh).getByLabelText('Õpetaja'), { target: { value: 'Elena Zakutailo' } });
@@ -363,16 +363,16 @@ describe('student profile tabs and role access', () => {
     fireEvent.click(within(fresh).getByRole('button', { name: /Lisa õppesuund/ }));
     await waitFor(() => expect(apis.studentApi.addEnrollment).toHaveBeenCalledWith('s1', expect.objectContaining({ subject: 'Inglise keel', teacher: 'Elena Zakutailo', level: 'A2' })));
     expect(await screen.findByText(/Õppesuund lisatud: Inglise keel · Elena Zakutailo/)).toBeInTheDocument();
-    expect(screen.getByRole('dialog', { name: 'Õppesuunad: Milan' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Õppesuunad: Marek' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Valmis' }));
     expect(await screen.findByText(/Inglise keel — Elena Zakutailo · A2/)).toBeInTheDocument();
     expect(screen.getByRole('tablist', { name: 'Õpilase õppeained' })).toBeInTheDocument();
   });
 
   it('the same subject with the same teacher is not added twice', async () => {
-    const apis = renderProfile({ student: { id: 's1', name: 'Milan', teacher: 'Pavel', subject: 'Eesti keel', active: true, skillMap: {}, enrollments: [{ id: 'et', subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1' }] } });
+    const apis = renderProfile({ student: { id: 's1', name: 'Marek', teacher: 'Pavel', subject: 'Eesti keel', active: true, skillMap: {}, enrollments: [{ id: 'et', subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1' }] } });
     apis.studentApi.addEnrollment = vi.fn();
-    await screen.findByRole('heading', { name: 'Milan' }, { timeout: 4000 });
+    await screen.findByRole('heading', { name: 'Marek' }, { timeout: 4000 });
     fireEvent.click(screen.getByRole('button', { name: /Õppesuunad/ }));
     const fresh = within(screen.getByRole('dialog')).getByText('Lisa uus õppesuund').closest('section');
     fireEvent.change(within(fresh).getByLabelText('Õppeaine'), { target: { value: 'Eesti keel' } });

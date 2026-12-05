@@ -22,7 +22,7 @@ import RichTextEditor, { FormatBar } from './RichTextEditor.jsx';
 import { MEDIA_MIME, mediaElement, placeableImage, readPayload } from './mediaSearch.js';
 import { selectionText } from './selectionText.js';
 import { isWorksheetPage } from './lessonBoards.js';
-import BlankFillText from './BlankFillText.jsx';
+import BlankFillText, { GapTextBox } from './BlankFillText.jsx';
 import { fillPatch, fillable } from './blankFill.js';
 import './board.css';
 
@@ -124,6 +124,7 @@ export default function StudentBoard({
   // Live Classroom (student): which worksheet pages are tabs — { hidden: Set<sheetId> (no tab unless open),
   // closable: Set<sheetId> (a × after the tab), onClose(sheetId), extra(pagedSheetIds) → node after the tabs }
   sheetTabs = null,
+  compactTabs = false,
   // the student's own board (/board): what a worksheet page „Tööleht: …” shows when its sheet is not known here (the
   // sheet lies under the page only in the lesson) — (page) → node, instead of a bare „Tühi tahvel”
   sheetPageFallback = null,
@@ -199,6 +200,13 @@ export default function StudentBoard({
   }, [live]);
   const push = useMemo(() => (live?.send ? createThrottle(live.send, 40) : null), [live]);
   useEffect(() => () => push?.dispose(), [push]);
+  // another tab or window: the cursor leaves the other side's board, as on a Miro board
+  useEffect(() => {
+    if (!push) return undefined;
+    const hide = () => { if (globalThis.document?.visibilityState === 'hidden') push('cur', cursorMessage('', null), { now: true }); };
+    globalThis.document?.addEventListener?.('visibilitychange', hide);
+    return () => globalThis.document?.removeEventListener?.('visibilitychange', hide);
+  }, [push]);
 
   useEffect(() => service.subscribePages(studentId, setPages, () => setPages([])), [service, studentId]);
   const pageKey = `${studentId}/${pageId || 'board'}`;
@@ -226,7 +234,14 @@ export default function StudentBoard({
   const ready = loaded.key === pageKey;
   const livePage = pageId || '';
   const here = useMemo(() => remoteOnPage(remote, livePage), [remote, livePage]);
-  const elements = useMemo(() => (ready ? loaded.items : []), [ready, loaded.items]);
+  // a text with answer boxes is as tall as the browser draws it (GapTextBox): the selection frame, the resize handle and
+  // the page size follow the measured height, not the plain-text estimate (owner 2026-12-03: the frame cut the text)
+  const [gapHeights, setGapHeights] = useState({});
+  const reportGapHeight = useCallback((id, h) => {
+    if (!(h > 0)) return;
+    setGapHeights((current) => (Math.abs((current[id] || 0) - h) < 2 ? current : { ...current, [id]: h }));
+  }, []);
+  const elements = useMemo(() => (ready ? loaded.items.map((element) => (gapHeights[element.id] && fillable(element) ? { ...element, h: gapHeights[element.id] } : element)) : []), [ready, loaded.items, gapHeights]);
 
   const byId = useMemo(() => new Map(elements.map((element) => [element.id, element])), [elements]);
   // The open worksheet (Live Classroom) is a page of the board: it lies under the drawing layer, moves and zooms with
@@ -332,16 +347,29 @@ export default function StudentBoard({
       .then(() => record({ op: 'update', id: element.id, before, after: patch }))
       .catch(fail(message));
   };
-  const erase = (element) => service.remove(studentId, pageId, element.id)
-    .then(() => record({ op: 'remove', id: element.id, data: plain(element) }))
-    .catch(fail('Elementi ei saanud kustutada.'));
+  // an element is removed once: a second tap of the eraser before the board updates would delete a document that is
+  // already gone, and the rules answer that with „insufficient permissions” (clientErrors 2026-12-04)
+  const erasing = useRef(new Set());
+  const eraseOnce = (element) => {
+    if (erasing.current.has(element.id)) return null;
+    erasing.current.add(element.id);
+    return service.remove(studentId, pageId, element.id).finally(() => erasing.current.delete(element.id));
+  };
+  const erase = (element) => {
+    const removing = eraseOnce(element);
+    if (!removing) return Promise.resolve();
+    return removing.then(() => record({ op: 'remove', id: element.id, data: plain(element) })).catch(fail('Elementi ei saanud kustutada.'));
+  };
   // several elements at once (move, resize, delete, copy) are one step for „Võta tagasi”
   const changeMany = (pairs, message) => Promise.all(pairs.map(({ element, patch }) => service.update(studentId, pageId, element, patch, user)))
     .then(() => record({ op: 'batch', entries: pairs.map(({ element, patch }) => ({ op: 'update', id: element.id, before: Object.fromEntries(Object.keys(patch).map((key) => [key, element[key]])), after: patch })) }))
     .catch(fail(message));
-  const eraseMany = (list) => Promise.all(list.map((element) => service.remove(studentId, pageId, element.id)))
-    .then(() => record({ op: 'batch', entries: list.map((element) => ({ op: 'remove', id: element.id, data: plain(element) })) }))
-    .catch(fail('Elementi ei saanud kustutada.'));
+  const eraseMany = (all) => {
+    const list = all.filter((element) => !erasing.current.has(element.id));
+    return Promise.all(list.map(eraseOnce))
+      .then(() => record({ op: 'batch', entries: list.map((element) => ({ op: 'remove', id: element.id, data: plain(element) })) }))
+      .catch(fail('Elementi ei saanud kustutada.'));
+  };
   const addMany = (list) => {
     const marked = list.map((data) => (staff ? { ...data, byStaff: true } : data));
     return Promise.all(marked.map((data) => service.add(studentId, pageId, data, user)))
@@ -551,6 +579,7 @@ export default function StudentBoard({
     </>);
   const pageTabs = (className) => <BoardPageTabs className={className} pages={visiblePages} pageId={pageId} onBoard={() => choosePage(null)} onChoose={openTab} renderTab={renderTab}
     insetRight={className === 'sb-room-pages' ? insetRight : 0}
+    compact={className === 'sb-room-pages' && compactTabs}
     trailing={<span className="sb-tabbar__end">
       {menuPage ? createPortal(<div className="sb-page-menu" role="menu" aria-label={`Leht „${menuPage.title || 'Leht'}”`} style={{ left: pageMenu.x, top: pageMenu.y }}>
         <p className="sb-page-menu__title">{menuPage.title || 'Leht'}</p>
@@ -1278,12 +1307,16 @@ export default function StudentBoard({
       const isNote = element.type === 'note';
       const runs = isNote ? null : spansOf(element);
       const rich = runs && runs.some((span) => Object.keys(span).length > 1);
-      // a text with answer boxes has taller lines (board.css .has-gaps)
+      // a text with answer boxes has taller lines (board.css .has-gaps): it is measured, see GapTextBox
       const gaps = fillable(element);
-      return <foreignObject {...common} x={element.x} y={element.y} width={element.w} height={isNote ? element.h : Math.max(element.h, textBox(element.text || '', element.fontSize || 18, 60, { width: element.w }).h) * (gaps ? 1.35 : 1)} onDoubleClick={(event) => { event.stopPropagation(); if (staff || !teacherMaterial(element)) openEditor(element); }}>
-        <div data-element-id={element.id} className={isNote ? 'sb-note' : `sb-text${gaps ? ' has-gaps' : ''}`} style={isNote ? { background: element.color } : { color: element.color, fontSize: element.fontSize || 18, fontFamily: fontCss(element.fontFamily) }}>{gaps
-          ? <BlankFillText element={element} onSave={saveFill(element)} />
-          : rich
+      const textStyle = isNote ? { background: element.color } : { color: element.color, fontSize: element.fontSize || 18, fontFamily: fontCss(element.fontFamily) };
+      if (gaps) {
+        return <foreignObject {...common} x={element.x} y={element.y} width={element.w} height={gapHeights[element.id] || Math.max(element.h, textBox(element.text || '', element.fontSize || 18, 60, { width: element.w }).h) * 1.35} onDoubleClick={(event) => { event.stopPropagation(); if (staff || !teacherMaterial(element)) openEditor(element); }}>
+          <GapTextBox id={element.id} onHeight={reportGapHeight} style={textStyle}><BlankFillText element={element} onSave={saveFill(element)} /></GapTextBox>
+        </foreignObject>;
+      }
+      return <foreignObject {...common} x={element.x} y={element.y} width={element.w} height={isNote ? element.h : Math.max(element.h, textBox(element.text || '', element.fontSize || 18, 60, { width: element.w }).h)} onDoubleClick={(event) => { event.stopPropagation(); if (staff || !teacherMaterial(element)) openEditor(element); }}>
+        <div data-element-id={element.id} className={isNote ? 'sb-note' : 'sb-text'} style={textStyle}>{rich
           ? runs.map((span, index) => <span key={index} data-element-id={element.id} style={spanCss(span, element.fontSize || 18)}>{span.t}</span>)
           : element.text || (isNote ? 'Topeltklõps, et kirjutada' : 'Tekst')}</div>
       </foreignObject>;
@@ -1425,10 +1458,15 @@ export default function StudentBoard({
           const element = byId.get(here.typing.id);
           return <text className="sb-typing" data-testid="remote-typing" x={element.x} y={element.y - 6 / view.scale} fontSize={12 / view.scale} pointerEvents="none">{`${live?.peerName || 'Teine'} kirjutab…`}</text>;
         })() : null}
-        {here.cursor ? <g className="sb-cursor" data-testid="remote-cursor" transform={`translate(${here.cursor.x} ${here.cursor.y}) scale(${1 / view.scale})`} pointerEvents="none">
-          <path d="M0 0 L0 16 L4.5 12 L7.5 19 L10 18 L7 11 L13 11 Z" />
-          <text x="14" y="24">{live?.peerName || 'Teine'}</text>
-        </g> : null}
+        {/* the other side's cursor as on a Miro board: an arrow with a name tag, gliding between the messages */}
+        {here.cursor ? (() => {
+          const name = String(live?.peerName || 'Teine').split(' ')[0].slice(0, 24);
+          return <g className="sb-cursor" data-testid="remote-cursor" style={{ transform: `translate(${here.cursor.x}px, ${here.cursor.y}px) scale(${1 / view.scale})` }} pointerEvents="none">
+            <path d="M0 0 L0 16 L4.5 12 L7.5 19 L10 18 L7 11 L13 11 Z" />
+            <rect x="12" y="16" rx="6" width={name.length * 7 + 14} height="20" />
+            <text x="19" y="30">{name}</text>
+          </g>;
+        })() : null}
         {selectionBox ? <g className="sb-selection" pointerEvents={filling ? 'auto' : undefined}>
           <rect x={selectionBox.x1 - 6 / view.scale} y={selectionBox.y1 - 6 / view.scale} width={selectionBox.x2 - selectionBox.x1 + 12 / view.scale} height={selectionBox.y2 - selectionBox.y1 + 12 / view.scale} fill="none" stroke="#4f7cff" strokeWidth={1.5 / view.scale} strokeDasharray={`${6 / view.scale} ${4 / view.scale}`} pointerEvents="none" />
           {selectedElements.length === 1 && !moving && isArrowLike(shownSelection[0]) ? (() => {
@@ -1530,12 +1568,15 @@ export default function StudentBoard({
             <button type="button" aria-label="Pilt" title={staff ? 'Lisa pilt' : 'Lisa foto (nt vihikust)'} disabled={uploading} onClick={() => fileInput.current?.click()}><ImagePlus size={20} /></button>
           </> : null}
           {staff ? <button type="button" className={mediaOpen ? 'is-active' : ''} aria-label="Pildid" aria-pressed={mediaOpen} title="Pildid: otsi ja lohista tahvlile" onClick={() => setMediaOpen(!mediaOpen)}><Images size={20} /></button> : null}
-          <button type="button" className={`sb-dock__more ${stylesOpen ? 'is-open' : ''}`} aria-label={stylesOpen ? 'Peida värvid' : 'Näita värve'} aria-pressed={stylesOpen} onClick={() => setStylesOpen(!stylesOpen)}><ChevronDown size={18} /></button>
+          <button type="button" className={`sb-dock__more ${stylesOpen ? 'is-open' : ''}`} aria-label={stylesOpen ? 'Peida värvid' : 'Näita värve'} aria-pressed={stylesOpen} onClick={() => setStylesOpen(!stylesOpen)}><ChevronDown size={18} /><span className="sb-dock__swatch" style={{ background: activeColor }} aria-hidden="true" /></button>
         </div>
         {staff && mediaOpen ? <Suspense fallback={<aside className="sb-media" aria-label="Pildid"><LoadingState inline className="sb-media__hint" label="Laen…" /></aside>}>
           <MediaSearchPanel onPlace={(item) => placeMedia(item)} onClose={() => setMediaOpen(false)} placing={placing} {...(mediaBank ? { bank: mediaBank } : {})} />
         </Suspense> : null}
+        {/* a phone (Live Classroom, owner 2026-12-04): the panel opens as a sheet from below; a tap beside it closes it */}
+        {stylesOpen && !reading ? <div className="sb-style-backdrop" aria-hidden="true" onClick={() => setStylesOpen(false)} /> : null}
         {stylesOpen && !reading ? <div className="sb-style" aria-label="Värv ja suurus">
+          <div className="sb-style__head"><strong>Värv ja suurus</strong><button type="button" aria-label="Sulge värvid" onClick={() => setStylesOpen(false)}><X size={18} /></button></div>
           <div className="sb-style__colors">{palette.map((value) => <button type="button" key={value} className={`sb-color ${activeColor === value ? 'is-active' : ''}`} style={{ background: value }} aria-label={`Värv ${value}`} aria-pressed={activeColor === value} onMouseDown={(event) => event.preventDefault()} onClick={() => chooseColor(value)} />)}</div>
           <label className="sb-style__width"><span className="sr-only">Joone paksus</span><input type="range" min="1" max="24" value={width} aria-label="Joone paksus" onChange={(event) => pickWidth(Number(event.target.value))} /></label>
           <div className="sb-style__sizes" role="group" aria-label="Suurus">{Object.keys(SIZES).map((key) => <button type="button" key={key} className={size === key ? 'is-active' : ''} aria-pressed={size === key} onMouseDown={(event) => event.preventDefault()} onClick={() => pickSize(key)}>{key}</button>)}</div>

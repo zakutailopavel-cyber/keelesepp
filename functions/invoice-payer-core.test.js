@@ -25,20 +25,20 @@ test('a child card: the parent pays, the parent e-mail is stored as payer and pa
 });
 
 test('the Jekaterina card: no parent name, parent e-mail set → full name as payer, the e-mail stored', () => {
-  const card = { name: 'Jekaterina Lesnikova', parentName: '', parentEmail: 'lesnikovajekaterina@gmail.com', email: '' };
+  const card = { name: 'Jelena Lepikova', parentName: '', parentEmail: 'jelena.lepikova@example.com', email: '' };
   const snap = invoicePayerSnapshot(card);
-  assert.equal(snap.studentName, 'Jekaterina Lesnikova');
-  assert.equal(snap.payerName, 'Jekaterina Lesnikova');
+  assert.equal(snap.studentName, 'Jelena Lepikova');
+  assert.equal(snap.payerName, 'Jelena Lepikova');
   assert.equal(snap.parentName, '');
-  assert.equal(snap.payerEmail, 'lesnikovajekaterina@gmail.com');
-  assert.equal(snap.parentEmailLower, 'lesnikovajekaterina@gmail.com');
+  assert.equal(snap.payerEmail, 'jelena.lepikova@example.com');
+  assert.equal(snap.parentEmailLower, 'jelena.lepikova@example.com');
   // the e-mail goes exactly where the snapshot says
   assert.equal(invoiceRecipient(snap, card), snap.payerEmail);
 });
 
 test('an adult who pays himself: his own name and e-mail', () => {
-  const snap = invoicePayerSnapshot({ name: 'Aleksandr Smirnov', email: 'aleks@example.ee' });
-  assert.equal(snap.payerName, 'Aleksandr Smirnov');
+  const snap = invoicePayerSnapshot({ name: 'Artur Petrov', email: 'aleks@example.ee' });
+  assert.equal(snap.payerName, 'Artur Petrov');
   assert.equal(snap.payerEmail, 'aleks@example.ee');
   assert.equal(snap.parentEmail, 'aleks@example.ee');
 });
@@ -68,15 +68,30 @@ test('manualInvoiceRecord stores the full snapshot', () => {
   const input = manualInvoiceInput({ studentId: 's-jek', description: 'Kursused', amount: 270, due: '2026-11-10' });
   const record = manualInvoiceRecord({
     input, invoiceNum: 'KS-2026-600', nowIso: '2026-11-04T10:00:00Z', actor: 'admin', requestId: 'r1', signature: 's',
-    student: { name: 'Jekaterina Lesnikova', parentName: '', parentEmail: 'lesnikovajekaterina@gmail.com', email: '' },
+    student: { name: 'Jelena Lepikova', parentName: '', parentEmail: 'jelena.lepikova@example.com', email: '' },
   });
-  assert.equal(record.studentName, 'Jekaterina Lesnikova');
-  assert.equal(record.payerName, 'Jekaterina Lesnikova');
-  assert.equal(record.payerEmail, 'lesnikovajekaterina@gmail.com');
-  assert.equal(record.payerEmailLower, 'lesnikovajekaterina@gmail.com');
-  assert.equal(record.parentEmail, 'lesnikovajekaterina@gmail.com');
-  assert.equal(record.parentEmailLower, 'lesnikovajekaterina@gmail.com');
+  assert.equal(record.studentName, 'Jelena Lepikova');
+  assert.equal(record.payerName, 'Jelena Lepikova');
+  assert.equal(record.payerEmail, 'jelena.lepikova@example.com');
+  assert.equal(record.payerEmailLower, 'jelena.lepikova@example.com');
+  assert.equal(record.parentEmail, 'jelena.lepikova@example.com');
+  assert.equal(record.parentEmailLower, 'jelena.lepikova@example.com');
   assert.equal(record.billingMode, 'manual_charge_v1');
+});
+
+test('a manual invoice takes the chosen subject, or none for „Muu”; without a choice the card\'s subject', () => {
+  const base = { studentId: 's1', description: 'B1 eksami proovitest', amount: 30, due: '2026-12-10' };
+  const student = { name: 'Tiit Vaher', subject: 'Inglise keel' };
+  const record = (values) => manualInvoiceRecord({ input: manualInvoiceInput(values), invoiceNum: 'KS-2026-700', nowIso: '2026-11-27T10:00:00Z', actor: 'admin', requestId: 'r', signature: 's', student });
+  assert.deepEqual(manualInvoiceInput(base), { studentId: 's1', description: 'B1 eksami proovitest', amountCents: 3000, amount: 30, due: '2026-12-10', note: '' });
+  assert.equal(record(base).subject, 'Inglise keel');
+  assert.equal('noSubject' in record(base), false);
+  assert.equal(record({ ...base, subject: ' Eesti keel ' }).subject, 'Eesti keel');
+  const other = record({ ...base, subject: 'Eesti keel', noSubject: true });
+  assert.equal(other.subject, '');
+  assert.equal(other.noSubject, true);
+  assert.equal(other.lines[0].description, 'B1 eksami proovitest');
+  assert.equal(record({ ...base, noSubject: 'yes' }).subject, 'Inglise keel');
 });
 
 test('createManualInvoice reads the linked parent account only when the card has no e-mail, and stores it', async () => {
@@ -121,10 +136,10 @@ test('createManualInvoice reads the linked parent account only when the card has
 });
 
 test('the PDF of an old invoice without a payer e-mail shows the address it was sent to', () => {
-  const old = { studentName: 'Jekaterina', payerName: 'Jekaterina', payerEmail: '', parentEmail: '', emailRecipient: 'lesnikovajekaterina@gmail.com' };
-  const parties = invoiceParties(old, { name: 'Jekaterina Lesnikova', parentEmail: 'changed@example.ee' });
+  const old = { studentName: 'Jekaterina', payerName: 'Jekaterina', payerEmail: '', parentEmail: '', emailRecipient: 'jelena.lepikova@example.com' };
+  const parties = invoiceParties(old, { name: 'Jelena Lepikova', parentEmail: 'changed@example.ee' });
   assert.equal(parties.payerName, 'Jekaterina');
-  assert.equal(parties.payerEmail, 'lesnikovajekaterina@gmail.com');
+  assert.equal(parties.payerEmail, 'jelena.lepikova@example.com');
   // a stored payer e-mail still wins
   assert.equal(invoiceParties({ ...old, payerEmail: 'pere@example.ee' }, {}).payerEmail, 'pere@example.ee');
 });

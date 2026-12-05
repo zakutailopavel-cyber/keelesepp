@@ -1,0 +1,21 @@
+.package-invoices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.package-invoices > * { min-width: 0; }
+.package-invoices__controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.package-invoices__controls .field { min-width: 170px; }
+.package-invoices__sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.package-invoices__sum > div { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--border-color, var(--gray-200)); border-radius: var(--radius-lg); background: var(--surface); }
+.package-invoices__sum span { color: var(--text-muted, var(--gray-500)); font-size: .8rem; font-weight: 600; }
+.package-invoices__sum strong { font-size: 1.35rem; }
+.package-invoices__sum .is-warn strong { color: var(--warning-text); }
+.package-invoices__table { overflow-x: auto; }
+.package-invoices__head, .package-invoices__row { display: grid; grid-template-columns: 32px minmax(180px, 2fr) minmax(140px, 1.3fr) 90px 120px 80px 100px 120px; gap: 12px; align-items: center; min-width: 900px; padding: 12px 8px; }
+.package-invoices__head { color: var(--text-muted, var(--gray-500)); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--border-color, var(--gray-200)); }
+.package-invoices__row { border-bottom: 1px solid var(--border-color, var(--gray-200)); }
+.package-invoices__row.is-off { opacity: .55; }
+.package-invoices__row small { display: block; color: var(--text-muted, var(--gray-500)); font-size: .8rem; }
+.package-invoices__count { width: 64px; min-height: 36px; border: 1px solid var(--gray-300); border-radius: 9px; padding: 0 8px; font: inherit; background: var(--surface); }
+.package-invoices__footer { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.package-invoices__footer > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.package-invoices__warn { display: inline-flex; gap: 6px; align-items: center; color: var(--warning-text); }
+.package-invoices__done { display: flex; gap: 6px; align-items: center; margin: 0; color: #087443; color: light-dark(#087443, #77d09a); font-weight: 700; }
+@media (max-width: 640px) { .package-invoices__sum { grid-template-columns: 1fr 1fr; } .package-invoices__footer > div { width: 100%; flex-direction: column; } }

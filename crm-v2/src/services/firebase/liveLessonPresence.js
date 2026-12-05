@@ -8,6 +8,7 @@ import {
   setDoc,
 } from 'firebase/firestore';
 import { requireFirebaseClient } from './client.js';
+import { clientErrors, isPermissionDenied } from '../../features/client-errors/clientErrorReporter.js';
 
 const clean = (value) => String(value ?? '').trim();
 
@@ -41,13 +42,24 @@ export const liveLessonPresenceService = {
       throw new Error('Tunniruumi kohalolekuandmed on vigased.');
     }
     const { db } = requireFirebaseClient();
-    await setDoc(doc(db, 'liveLessonInvitations', invitationId, 'presence', uid), {
+    const reference = doc(db, 'liveLessonInvitations', invitationId, 'presence', uid);
+    await setDoc(reference, {
       uid,
       role,
       displayName: clean(displayName).slice(0, 160),
       online: Boolean(online),
       lastSeen: serverTimestamp(),
       lastSeenIso: new Date().toISOString(),
+    }).catch(async (error) => {
+      // the reporter skips presence refusals (a just-closed room refuses them by design); a refusal while the room is
+      // still open is a real fault and is reported here
+      if (isPermissionDenied(error)) {
+        const room = await getDocFromServer(doc(db, 'liveLessonInvitations', invitationId)).catch(() => null);
+        const data = room?.exists?.() ? room.data() : null;
+        // a fault only when this user really is the open lesson's teacher or student
+        if (data?.status === 'accepted' && [data.teacherUid, data.studentUid].includes(uid)) clientErrors.reportPermissionDenied(reference?.path || `liveLessonInvitations/${invitationId}/presence/${uid}`, 'set');
+      }
+      throw error;
     });
   },
 

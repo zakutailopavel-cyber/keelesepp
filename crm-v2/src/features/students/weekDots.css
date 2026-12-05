@@ -1,0 +1,11 @@
+/* The week's seven circles (WeekDots.jsx): home and the end of the day. Tokens only; the tick is dark on amber for contrast. */
+.wk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.wk li { display: grid; justify-items: center; gap: 4px; }
+.wk__dot { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--gray-100); color: #3d2600; }
+.wk li.is-done .wk__dot { background: var(--amber); }
+.wk li.is-today .wk__dot { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--amber); }
+.wk li.is-fresh .wk__dot { background: #e08a1e; animation: wk-pop .5s cubic-bezier(.2, 1.4, .4, 1); }
+.wk small { color: var(--muted); font-size: .78rem; font-weight: 700; }
+.wk li.is-today small { color: var(--ink); }
+@keyframes wk-pop { from { transform: scale(.4); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .wk li.is-fresh .wk__dot { animation: none; } }

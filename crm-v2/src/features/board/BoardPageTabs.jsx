@@ -9,7 +9,9 @@ import { chipLabel, pageTabItems } from './pageTabsModel.js';
 
 const NARROW = 1000; // px of bar width below which the tabs fold into „Lehed ▾” when they do not fit
 
-export default function BoardPageTabs({ className, pages, pageId, onBoard, onChoose, renderTab, trailing = null, insetRight = 0 }) {
+// `compact` (the live room on a phone): only „Leht n/m ▾” at the bottom; the pages, „Tahvel” and the bar's own buttons
+// (reading view, new page) open in a sheet from below
+export default function BoardPageTabs({ className, pages, pageId, onBoard, onChoose, renderTab, trailing = null, insetRight = 0, compact = false }) {
   const scroller = useRef(null);
   const bar = useRef(null);
   const [edges, setEdges] = useState({ left: false, right: false });
@@ -87,6 +89,30 @@ export default function BoardPageTabs({ className, pages, pageId, onBoard, onCho
   };
   const shown = folded ? items.filter((item) => (item.kind === 'page' ? item.page.id === pageId : item.items.some((entry) => entry.page.id === pageId))) : items;
   const choose = (page) => { setMenuOpen(false); if (page) onChoose(page); else onBoard(); };
+  const pageList = <>
+    <button type="button" role="menuitemradio" aria-checked={pageId === null} onClick={() => choose(null)}>Tahvel</button>
+    {items.map((item) => (item.kind === 'page'
+      ? <button key={item.key} type="button" role="menuitemradio" aria-checked={item.page.id === pageId} title={item.page.title || 'Leht'} onClick={() => choose(item.page)}>{compact ? item.page.title || item.label : item.label}</button>
+      : <div key={item.key} className="sb-tabbar__menu-group" role="group" aria-label={item.lesson}>
+        <span className="sb-tabbar__menu-title" title={item.lesson}>{item.lesson}</span>
+        <span className="sb-tabbar__menu-chips">{item.items.map((entry) => <button key={entry.page.id} type="button" role="menuitemradio" aria-checked={entry.page.id === pageId} aria-label={entry.page.title || 'Leht'} onClick={() => choose(entry.page)}>{chipLabel(entry)}</button>)}</span>
+      </div>))}
+  </>;
+
+  if (compact) {
+    const index = pages.findIndex((page) => page.id === pageId);
+    const label = index >= 0 ? `Leht ${index + 1}/${pages.length}` : 'Tahvel';
+    return <div ref={bar} className={`${className} sb-tabbar is-compact`}>
+      <button type="button" className="sb-tabbar__menu-btn" aria-haspopup="menu" aria-expanded={menuOpen} aria-label={`Lehed · ${index >= 0 ? pages[index].title || label : 'Tahvel'}`} onClick={() => setMenuOpen(!menuOpen)}>{label} <ChevronDown size={14} aria-hidden="true" /></button>
+      <div className="sb-tabbar__sheet" hidden={!menuOpen}>
+        <div className="sb-tabbar__menu" role="menu" aria-label="Lehed">
+          <span className="sb-tabbar__sheet-title">Lehed</span>
+          {pageList}
+        </div>
+        <div className="sb-tabbar__sheet-tools" onClick={() => setMenuOpen(false)}>{trailing}</div>
+      </div>
+    </div>;
+  }
 
   return <div ref={bar} className={`${className} sb-tabbar${folded ? ' is-folded' : ''}`} style={insetRight ? { '--sb-tabbar-right': `${Math.round(insetRight)}px` } : undefined}>
     <div className={`sb-tabbar__scroll${edges.left ? ' has-left' : ''}${edges.right ? ' has-right' : ''}`}>
@@ -99,15 +125,7 @@ export default function BoardPageTabs({ className, pages, pageId, onBoard, onCho
     </div>
     {folded ? <span className="sb-tabbar__more">
       <button type="button" className="sb-tabbar__menu-btn" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>Lehed <ChevronDown size={14} aria-hidden="true" /></button>
-      {menuOpen ? <div className="sb-tabbar__menu" role="menu" aria-label="Lehed">
-        <button type="button" role="menuitemradio" aria-checked={pageId === null} onClick={() => choose(null)}>Tahvel</button>
-        {items.map((item) => (item.kind === 'page'
-          ? <button key={item.key} type="button" role="menuitemradio" aria-checked={item.page.id === pageId} title={item.page.title || 'Leht'} onClick={() => choose(item.page)}>{item.label}</button>
-          : <div key={item.key} className="sb-tabbar__menu-group" role="group" aria-label={item.lesson}>
-            <span className="sb-tabbar__menu-title" title={item.lesson}>{item.lesson}</span>
-            <span className="sb-tabbar__menu-chips">{item.items.map((entry) => <button key={entry.page.id} type="button" role="menuitemradio" aria-checked={entry.page.id === pageId} aria-label={entry.page.title || 'Leht'} onClick={() => choose(entry.page)}>{chipLabel(entry)}</button>)}</span>
-          </div>))}
-      </div> : null}
+      {menuOpen ? <div className="sb-tabbar__menu" role="menu" aria-label="Lehed">{pageList}</div> : null}
     </span> : null}
     {trailing}
   </div>;

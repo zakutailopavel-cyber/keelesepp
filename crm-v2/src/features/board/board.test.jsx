@@ -99,6 +99,19 @@ describe('StudentBoard', () => {
     await waitFor(() => expect(service.remove).toHaveBeenCalledWith('s-1', null, 'new-2'));
   });
 
+  it('a quick second tap of the eraser does not delete the same element again', async () => {
+    const service = fakeService({ board: [{ id: 'n1', type: 'shape', shape: 'rect', x: 10, y: 10, w: 50, h: 30, color: '#1C2B3A', strokeWidth: 3 }] });
+    let finish;
+    service.remove.mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
+    const { container } = render(<StudentBoard studentId="s-1" user={user} service={service} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Kustutaja' }));
+    const target = container.querySelector('[data-element-id="n1"]');
+    fireEvent.pointerDown(target, { clientX: 20, clientY: 20, button: 0 });
+    fireEvent.pointerDown(target, { clientX: 20, clientY: 20, button: 0 });
+    expect(service.remove).toHaveBeenCalledTimes(1);
+    await act(async () => { finish(); });
+  });
+
   it("a student's eraser leaves the teacher's unlocked image; the teacher can erase it", async () => {
     const board = [{ id: 'i1', type: 'image', x: 400, y: 200, w: 200, h: 150, url: 'https://example.com/a.jpg', locked: false }];
     const service = fakeService({ board });

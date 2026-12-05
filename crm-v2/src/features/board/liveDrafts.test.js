@@ -35,6 +35,9 @@ describe('live board messages', () => {
     const later = dropStale(state, 7000);
     expect(later.draft).toBeNull();
     expect(later.cursor).not.toBeNull();
+    // a resting cursor stays as on a Miro board; only a long silence (a lost channel) takes it away
+    expect(dropStale(state, 60_000).cursor).not.toBeNull();
+    expect(dropStale(state, 5 * 60_000 + 1).cursor).toBeNull();
     expect(remoteOnPage(state, '').draft).not.toBeNull();
     expect(remoteOnPage(state, '').cursor).toBeNull();
     expect(remoteOnPage(state, 'p2').cursor).toMatchObject({ x: 1, y: 1 });

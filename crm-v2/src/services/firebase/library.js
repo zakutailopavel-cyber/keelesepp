@@ -5,6 +5,8 @@ import { requireFirebaseClient } from './client.js';
 import { isUnpublishedWorksheet, lessonPhaseLabel } from '../../features/library/libraryModel.js';
 import { publishedPhaseDoc } from '../../features/worksheet-studio/bookProgram.js';
 import { REPEAT_CHOICE, RepeatAssignmentError, nextAttempt, openRepeats } from '../../features/homework/assignmentRepeats.js';
+import { hasTranslatableContent, sheetForLanguage } from '../../features/curriculum/translationLanguage.js';
+import { translationLanguageService } from './translationLanguage.js';
 
 // the students' worksheet assignments, read to find a sheet given again (assignmentRepeats.js). 5 cards a query, as
 // homework.js reads them (the rules check every card). A failed read finds nothing: the sheet is assigned as before.
@@ -247,6 +249,14 @@ export const libraryService = {
       }).filter(Boolean);
       if (open.length) throw new RepeatAssignmentError(open);
     }
+    // the learner's word translation language (docs/TRANSLATION_LANGUAGE.md): each student gets the sheet with his
+    // language's translations; Russian (every card without the setting) keeps the sheet exactly as published
+    const translatable = assignmentMode === 'worksheet' && hasTranslatableContent(assignableDoc);
+    const languages = translatable ? await translationLanguageService.forStudents(students) : new Map();
+    const languageSheets = new Map();
+    for (const language of new Set(languages.values())) languageSheets.set(language, await sheetForLanguage(assignableDoc, language));
+    const languageOf = (student) => languages.get(student.id) || 'ru';
+    const sheetOf = (student) => languageSheets.get(languageOf(student)) || assignableDoc;
     const created = [];
     let continued = 0;
     for (const student of students) {
@@ -278,7 +288,8 @@ export const libraryService = {
             meta: { title: item.title, subject: item.subject, level: item.level, topic: item.topic },
             blocks: [],
           },
-          ...(assignableDoc?.blocks?.length ? { worksheetDoc: assignableDoc } : {}),
+          ...(assignableDoc?.blocks?.length ? { worksheetDoc: sheetOf(student) } : {}),
+          ...(translatable ? { translationLanguage: languageOf(student) } : {}),
           files: storedFiles(item.source.files || []),
           studentId: student.id,
           studentName: student.name || '',

@@ -12,6 +12,11 @@ const firestore = vi.hoisted(() => ({
 
 vi.mock('firebase/firestore', () => firestore);
 vi.mock('./client.js', () => ({ requireFirebaseClient: () => ({ db: 'firebase-db' }) }));
+const lessons = vi.hoisted(() => ({ removeMarkOnServer: vi.fn().mockResolvedValue({ deleted: true }) }));
+vi.mock('./lessons.js', () => ({
+  lessonHasPackageMovement: (record = {}) => ['consumed', 'needs_attention'].includes(record.packageConsumptionStatus || ''),
+  removeMarkOnServer: lessons.removeMarkOnServer,
+}));
 
 import { groupsService, normalizeGroup } from './groups.js';
 
@@ -147,4 +152,56 @@ it('keeps other students attendance when the caller has a stale group snapshot',
  firestore.getDoc.mockResolvedValue({ exists: () => true, id: 'g', data: () => latest });
  await groupsService.setAttendance(stale, 'l', '2026-10-05', 's', 'coming', admin);
  expect(firestore.batch.set.mock.calls.at(-3)[1].lessons[0].attendance).toMatchObject({ 'other_2026-10-05': { status: 'coming' }, 's_2026-10-05': { status: 'coming' } });
+});
+
+describe('clearing a group attendance mark', () => {
+  const group = { id: 'g', name: 'Pühapäev', lessons: [{ id: 'l', attendance: { 's_2026-11-29': { status: 'coming' } } }] };
+  const snap = (data) => ({ exists: () => Boolean(data), id: 'x', data: () => data });
+  beforeEach(() => {
+    vi.clearAllMocks();
+    firestore.runTransaction.mockImplementation(async (_db, callback) => {
+      const result = await callback({ set: firestore.batch.set, delete: firestore.batch.delete, get: firestore.getDoc });
+      await firestore.batch.commit();
+      return result;
+    });
+  });
+
+  it('removes a plain mark directly', async () => {
+    firestore.getDoc.mockImplementation(async (ref) => (String(ref).includes('lessons') ? snap({ status: 'Toimunud', accountingSource: 'crm_v2' }) : snap(group)));
+    const result = await groupsService.setAttendance(group, 'l', '2026-11-29', 's', 'clear', admin);
+    expect(result).toEqual({});
+    expect(firestore.batch.delete).toHaveBeenCalledTimes(1);
+    expect(lessons.removeMarkOnServer).not.toHaveBeenCalled();
+  });
+
+  it('lets the server remove a mark that took a package credit, then clears the attendance', async () => {
+    let removed = false;
+    lessons.removeMarkOnServer.mockImplementation(async () => { removed = true; return { deleted: true }; });
+    firestore.getDoc.mockImplementation(async (ref) => (String(ref).includes('lessons') ? snap(removed ? null : { status: 'Toimunud', accountingSource: 'crm_v2', packageConsumptionStatus: 'consumed' }) : snap(group)));
+    const result = await groupsService.setAttendance(group, 'l', '2026-11-29', 's', 'clear', admin);
+    expect(lessons.removeMarkOnServer).toHaveBeenCalledWith({ id: expect.stringContaining('2026-11-29') });
+    expect(firestore.batch.delete).not.toHaveBeenCalled();
+    expect(result).toEqual({});
+    expect(firestore.batch.set.mock.calls.at(-1)[1]).toMatchObject({ meta: expect.objectContaining({ status: 'clear', packageCreditReturned: true }) });
+  });
+
+  it('goes to the server when the credit was taken between the read and the write', async () => {
+    let reads = 0; let removed = false;
+    lessons.removeMarkOnServer.mockImplementation(async () => { removed = true; return { deleted: true }; });
+    firestore.getDoc.mockImplementation(async (ref) => {
+      if (!String(ref).includes('lessons')) return snap(group);
+      reads += 1;
+      if (removed) return snap(null);
+      return snap({ status: 'Toimunud', accountingSource: 'crm_v2', ...(reads > 1 ? { packageConsumptionStatus: 'consumed' } : {}) });
+    });
+    await groupsService.setAttendance(group, 'l', '2026-11-29', 's', 'clear', admin);
+    expect(lessons.removeMarkOnServer).toHaveBeenCalledTimes(1);
+    expect(firestore.batch.delete).not.toHaveBeenCalled();
+  });
+
+  it('refuses a lesson already on an invoice', async () => {
+    firestore.getDoc.mockImplementation(async (ref) => (String(ref).includes('lessons') ? snap({ status: 'Toimunud', invoiceId: 'inv' }) : snap(group)));
+    await expect(groupsService.setAttendance(group, 'l', '2026-11-29', 's', 'clear', admin)).rejects.toThrow('arvel');
+    expect(lessons.removeMarkOnServer).not.toHaveBeenCalled();
+  });
 });

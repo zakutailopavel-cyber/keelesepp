@@ -1,41 +1,48 @@
 // B2 course (B1 → B2 roadmap), module 6 „Tööelu” (b1b2-026…030), stage B2-.
-// Methodology v5 „lesson budget” (docs/METHODOLOGY_B1_B2_V5.md, strictModulesV5.json) on the v3 station engine with the
-// v4 task formats (docs/COURSE_DESIGN_STATIONS.md §7), built like modules 1–5 (b2/module01.js … module05.js): one real
-// communicative outcome a lesson, ONE input, ≤ 4 / 4 / 5 blocks a sheet and ≤ 14 a lesson, a 75-min core in 4 stations.
+// Methodology v5 „lesson budget” (docs/METHODOLOGY_B1_B2_V5.md, strictModulesV5.json) AND methodology v6
+// (docs/METHODOLOGY_V6.md, gates G14–G25, strictModulesV6.json) — the v6 retrofit of 2026-12-01 on the pattern of
+// b2/module01.js … module05.js. On the v3 station engine with the v4 task formats: one real communicative outcome a
+// lesson, ONE input, ≤ 4 / 4 / 5 blocks a sheet and ≤ 14 a lesson, a 75-min core in 4 stations.
 // A themed module (MODULE.theme 'work', §7.3): every lesson is about work with its own sub-topic, and a learner without a
 // job always has a real alternative (a summer job, volunteering, the course group, a flatmate).
-//   Avasta  (4): station 1 one statement to answer at once (026: the module's cold task, a 1-minute talk without help),
-//                station 2 the lesson's words, one explanatory scheme and the ONE input — listening ~3.5 min with 2 voices
-//                and 10 items (026, 028) or reading 450–550 words with 3 inference questions (027 a realistic contract
-//                with a law checklist, 029 an article on turning a hobby into a small business).
-//   Harjuta (4): station 3 the rule (the B1 form as a one-line review, then the B2 step), two form tasks of 9–10 items
-//                without a word bank (one of them a coherent text: a cover letter, a corrected contract, an e-mail to the
-//                manager, a one-page plan) and one register task (talk → CV, contract → plain advice, chat → letter to the
-//                manager, chat with a friend → plan for the bank).
-//   Kasuta  (5): station 4 the plan, the product (a job interview, advice to a friend before signing, a talk about a
-//                conflict, a pitch — each with hidden information), the home writing of ~140 or ~180 words with the 1-min
-//                voice message, the analytic Harno B2 rubric (a borderline sample in the teacher's note) and the exit
-//                „Ma oskan …” with three success criteria.
-//   026 quest    „Kellena sa end viie aasta pärast näed?”        job-search    radio „Rääkige endast”, 2 voices   -na / -ks in verb government
-//   027 facts    „Kas sa kirjutaksid sellele lepingule alla?”    rights        reading: a contract + law checklist  contract language
-//   028 infogap  „Kolleeg hilineb jälle — kuidas sellest rääkida?”  colleagues  radio „Meeskond”, 2 voices        fact, not blame
-//   029 project  „Kas sinu oskusest saaks väike äri?”             own-business  reading „Hobist äriks”               plan and condition
-//   030 exam     Module control: one sheet, 45 min, reading + speaking (module 1 R + S, 2 L + S, 3 R + W, 4 the mock,
-//                5 L + W).
-// Module requirements (v5 §2): cold task 026_d_cold (a 1-min talk, no phrases; module 5 measured writing) ↔ parallel new
-// task 030_t_cold (same conditions, new statement); a speech without phrases in every other station 1 (027–029);
-// hidden-information cards 026_t_interview, 027_t_advise, 028_t_talk, 029_t_pitch („Varjatud info:”); writing without
-// phrases or an opening in every home task (026_t_cover …); link task 026_t_plan (a real job ad on the Töötukassa portal);
-// one scheme a teaching lesson (026 flow, 027 formula, 028 cycle, 029 compare); the pictures (art/visuals/b2-module-06.js)
-// stand before the input; texts are adapted learning texts without exact statistics („KeeleSepp õppetekst”, owner
-// 2026-11-25); no story cast, no dictation, no „Kas teadsid?”. Module 1 (003, 004) already had the four-day week and
-// studying next to work: neither comes back here.
-// Kept: lesson ids, the four lesson topics, sub-topics and formats. Removed blocks stay in the file as hide(block, why)
-// (blocks.js): off every sheet, ids and learners' answers kept; their closed drills still feed the Harjuta practice engine
-// (practice/engine/extract.js), with their old explanations (OLD_WHY, the v4 EXPLAIN map). The v4 file of 2026-11-18 is in
-// git history (before this commit).
+//   Avasta  (4): station 1 — 026 the module's COLD TASK (a 1-minute talk without help; its true parallel is 030_t_cold),
+//                027–029 the 5-min „Parandatud versioon” of the previous lesson's draft (data.revisionOf, v6 G16; the
+//                warm-up statements 027/028/029_d_talk hidden, the statement is the teacher's opening question); station 2
+//                the words (10 + 3 review words, data.review, v6 G18), one scheme and the ONE input — listening ~3.5 min
+//                with 2 voices and 10 items (026, 028; data.source „KeeleSepp õppesaade”) or reading 450–550 words with 3
+//                inference questions (027 a contract with a law checklist, 029 an article on turning a hobby into a business).
+//   Harjuta (4): the rule box (one L1 line „Vene keeles …”; bold only the forms the form task produces, v6 G15), ONE form
+//                task in a coherent text without a bank (026 cover letter, 027 corrected contract, 028 letter to the
+//                manager, 029 one-page plan; the hint never is the answer), the pronunciation corner („Hääldusnurk”: 026
+//                stress on the first syllable, 027 õ ä ö ü, 028 calm intonation, 029 long sounds) and the 10-min DRAFT of
+//                the home text in class (v6 G16). The second form task and the register table went to the Harjuta
+//                practice engine. The order of the three varies (final shape V1/V2).
+//   Kasuta  (5): the main task — four types, one each (v6 G17): 026 interview (a real job ad, hidden news), 027 mediation
+//                (plain-language advice to a friend before signing, hidden oral promise), 028 infogap (a worry without
+//                blame, hidden reason and counter-claim), 029 presentation (a 2-min pitch to a bank officer, hidden
+//                competitor) — each with an „Abikaart” and a „Lisaväljakutse” (data.support / data.stretch, v6 G24); the
+//                EXIT 30 s of speech (v6 G14); the self-check with 3 criteria rated 0–1–2 and one own sentence; the home text
+//                (finish the draft, „Harjuta → moodul 6”, the 1-min voice message); the analytic Harno B2 rubric.
+//   026 quest    „Kellena sa end viie aasta pärast näed?”        job-search    radio „Rääkige endast”, 2 voices   -na / -ks in verb government   interview
+//   027 facts    „Kas sa kirjutaksid sellele lepingule alla?”    rights        reading: a contract + law checklist  contract language            mediation
+//   028 infogap  „Kolleeg hilineb jälle — kuidas sellest rääkida?”  colleagues  radio „Meeskond”, 2 voices        fact, not blame               infogap
+//   029 project  „Kas sinu oskusest saaks väike äri?”             own-business  reading „Hobist äriks”               plan and condition           presentation
+//   030 exam     Module control: one sheet, 45 min, reading + speaking, 28 points (R 16 = 8 + 8; S 12 = six descriptor
+//                rows × 0–2), „ükski osa ei tohi olla 0 punkti”. v6 G20: part 2 is the gaps block 030_d_parab (the table
+//                030_d_para hidden: a table was not scored as 8 items), the warm-up question of 030_d_read went (0 points
+//                inside a scored part), the speaking rubric is 030_t_rubricb (030_t_rubric hidden); 030_t_cold is the true
+//                parallel of the cold task 026_d_cold (2 minutes to think, 1 minute, no phrases, a new statement).
+// Real network (v6 G25): 026_t_cover carries the media log „Minu eesti keele võrgustik” (a job ad or news item read in
+// Estonian this month), 029_t_essay the peer exchange (a classmate answers); the link task is in 026_t_interview and
+// 026_t_cover (https://www.tootukassa.ee). Texts are adapted learning texts without exact statistics („KeeleSepp
+// õppetekst”, owner 2026-11-25); no story cast, no dictation, no „Kas teadsid?”. Module 1 (003, 004) already had the
+// four-day week and studying next to work: neither comes back here.
+// Kept: lesson ids, the four lesson topics, sub-topics and formats, the goal keys g_read / g_notice / g_use
+// (b2/lessonGoals.js). Removed blocks stay in the file as hide(block, why) (blocks.js): off every sheet, ids and learners'
+// answers kept; their closed drills still feed the Harjuta practice engine (practice/engine/extract.js), with their old
+// explanations (OLD_WHY, the v4 EXPLAIN map). Audio: no mp3 was changed or removed and no recording text changed.
 import { B, hide, tag, teach, why, withShapes } from '../blocks.js';
-import { exitCheck, extension, homeTask, purpose, station } from '../stationBlocks.js';
+import { exitCheck, extension, homeTask, station } from '../stationBlocks.js';
 
 // a talk with the teacher as the partner, done in the lesson (engine/inLesson.js), not a home recording
 const inLesson = (block) => ({ ...block, inLesson: true });
@@ -53,6 +60,48 @@ const NO_RECORDING = 'Kui salvestada ei saa, räägi see järgmise tunni alguses
 // the home voice message of v5 (§3): one line at the end of the home writing (a learner who cannot record says it in class)
 const VOICE_HOME = 'Salvesta ka 1-minutiline häälsõnum samal teemal.';
 
+// ---- v6 helpers (the same mechanisms as b2/module01.js … module05.js and b2/module11.js … b2/module16.js) -----------
+// the purpose line is the teacher's (data.purpose), not part of the printed instruction (v6 G22: B2 instruction ≤ 25 words)
+const purpose = (b, text) => ({ ...b, data: { ...b.data, purpose: String(text || '').trim() } });
+// G18: the vocab block brings back three old words; they are named on the sheet and used in the lesson
+const withReview = (b, review) => ({ ...b, data: { ...b.data, title: `${b.data.title} Kordamiseks: ${review.join(', ')}.`, review } });
+// G17 / G24: the main task of Kasuta — its type, the „Abikaart” (2–3 sentence starters) and the „Lisaväljakutse” line
+const mainTask = (b, taskType, support, stretch, tags = {}) => tag({ ...b, data: { ...b.data, taskType, support, stretch } }, { main: true, level: 4, ...tags });
+// G16: the 5-min „Parandatud versioon” that opens lessons 027–029 (replaces the warm-up statement, not an extra block)
+const revision = (id, of, instruction) => {
+  const b = B.writing(id, 'Parandatud versioon.', instruction, [3, 4]);
+  return teach(tag({ ...b, data: { ...b.data, revisionOf: of } }, { task: 'W10' }),
+    '„Parandatud versioon” (5 minutit, v6): õppija kirjutab ümber kolm lauset, mille sa eelmise tunni mustandis või kodutekstis märkisid (ainult märgi, ära paranda ise), ja ütleb ühe reaga, mis muutus. Kontrolli kohe: kas viga on parandatud? Korduv viga läheb õppija „Minu vead” nimekirja Harjutas. Kui õppija kodutööd ei teinud, parandab ta tunni mustandi kolm lauset. Seejärel üks küsimus tunni teemal (vt õpetaja lehe avaküsimust).');
+};
+// G16: the in-class draft of the home text's first paragraph (≈ 10 min, feedback on one rubric criterion)
+const draft = (id, title, instruction, criterion, keywords = [], range = [8, 12]) => teach(tag(B.writing(id, `Mustand tunnis: ${title} (10 minutit).`, instruction, range, keywords, keywords.length ? 2 : 0), { task: 'W11', level: 3 }),
+  `Mustand tunnis, 10 minutit (v6): see on kodutöö esimene lõik. Tagasiside ainult ühele kriteeriumile — ${criterion}. Märgi kolm lauset (ära paranda): järgmise tunni alguses kirjutab õppija need ümber („Parandatud versioon”). Paaris: kaaslane loeb ja ütleb hindamisjuhendi selle rea järgi üht head ja üht parandust. Kui aega jääb vähe, piisab kolmest lausest.`);
+// G14: the exit — 30–60 s of speech performing the lesson's can-do (the main task's skill), done in class
+const exitTalk = (id, instruction, questions, note, task = 'S11', fluency = true) => teach(purpose(tag(exitCheck(inLesson(B.speaking(id, 'Väljumine: 30 sekundit.', instruction, questions, [30, 60]))), { task, fluency }), 'Näitad 30 sekundiga õpetajale, mida sa tunnis õppisid.'),
+  `Väljumiskontroll (v6 G14), 3 minutit: üks sooritus tunni oskusest, mitte vormiküsimused. Kuula, ära sega vahele. ${note} Lõpus üks tugevus ja üks parandus.`);
+// G24: the self-check — three success criteria rated 0–1–2 and one own sentence as evidence
+const selfCheck = (id, criteria, stamp, titleMore) => {
+  const b = B.selfcheck(id, criteria, stamp, titleMore);
+  return { ...b, data: { ...b.data, instruction: 'Hinda iga rida: 0 — veel mitte, 1 — osaliselt, 2 — jah. Kirjuta alla üks oma lause, mis seda tõendab.', criteria, evidence: true } };
+};
+// the pronunciation corner („Hääldusnurk”, ≈ 5 min, one focus: välted, vokaalid, rõhk, intonatsioon)
+const voiceCorner = (id, title, instruction, lines, focus, note) => {
+  const b = B.speaking(id, `Hääldusnurk: ${title}`, instruction, lines, [60, 90], '', 'g_notice');
+  return teach(purpose(tag({ ...b, data: { ...b.data, pronunciation: focus } }, { task: 'G01' }), 'Sinu eesti keel kõlab selgemalt ja kuulaja saab sinust kohe aru.'), note);
+};
+// G25: the module's peer exchange (a classmate reads the product and answers) and media log („Minu eesti keele võrgustik”)
+const peerReply = (b) => ({ ...b, data: { ...b.data, peerReply: 'Kursusekaaslane loeb teksti ja vastab: kaks tähte (mis oli hea), üks soov ja üks vastuargument.', realAddressee: 'kursusekaaslane' } });
+const mediaLog = (b) => ({ ...b, data: { ...b.data, mediaLog: true } });
+// av-know: a learning recording names its source (the transcript and its mp3 stay unchanged)
+const withSource = (b, source) => ({ ...b, data: { ...b.data, source } });
+// the self-check stays directly under the tasks it rates (courseSheet.js lessonOrder)
+const keepPlace = (b) => ({ ...b, data: { ...b.data, keepPlace: true } });
+// two blocks side by side on one row (the sheet's page balance)
+const half = (b) => ({ ...b, width: 'half', span: 6 });
+// the home text with the 1-min voice message (v5 §3, v4Tasks.test.js) and the Harjuta link (v6 G18)
+const HOME_REC = 'Salvesta 1-minutiline häälsõnum.';
+const HARJUTA = 'Harjuta → moodul 6.';
+
 // why a block left the sheet (v5 §4)
 const CUT_INPUT = 'second input of the lesson (v5: one input per lesson)';
 const CUT_DRILL = 'closed drill / exit gaps → Harjuta (v5 §4: drills off the lesson sheet)';
@@ -64,6 +113,11 @@ const CUT_TIP = '„Kas teadsid?” (v5 §4: cut unless the task uses it)';
 const CUT_SHORT = 'a short clip or text below B2 as the input (audit 2026-11-25): replaced by the lesson\'s one input';
 const CUT_OLDTASK = 'v4 task replaced by the v5 task of the same station (new id, other block type)';
 const CUT_CONTROL = 'control is one sheet ≤ 10 blocks, reading + speaking (v5 §5)';
+const CUT_V6_HOOK = 'v6 G16: station 1 of lessons 027–029 is the 5-min „Parandatud versioon” of the previous draft; the warm-up statement is the teacher\'s opening question (teacher page „hook”)';
+const CUT_V6_REGISTER = 'v6: Harjuta holds one form task, the pronunciation corner and the 10-min draft in class (G16); the register table goes to the Harjuta practice engine';
+const CUT_V6_FORM = 'v5 B2 budget (Harjuta ≤ 4) + v6: one form task in a coherent text, the pronunciation corner and the 10-min draft; the second form task goes to the Harjuta practice engine';
+const CUT_V6_PLAN = 'v6 G24: the planning block became the main task\'s „Abikaart” (data.support) and „Lisaväljakutse” (data.stretch)';
+const CUT_V6_PARA = 'v6 G20: a table is not scored as 8 closed items; the same statements and keys are the gaps block 030_d_parab (one letter a gap)';
 
 // the analytic Harno B2 writing rubric (v5 G10): four criteria, 0–3 points each, with level descriptors; the teacher's
 // note holds a borderline sample with its scoring (the same rubric as modules 1–5, 17 and 18)
@@ -281,14 +335,14 @@ export const LESSONS = withShapes({
     teacherPage: {
       goal: 'Холодная задача устно, радио о собеседовании, -na / -ks при глаголах (pidama milleks, nägema end kellena), собеседование со скрытой информацией; дома письмо 140 слов к настоящей вакансии.',
       core: [1, 2, 4], alt: 3,
-      short: 'План Б: холодная задача (5 мин) — обязательно; радио — один раз и вопросы 1–7; станция 3 — правило и 10 предложений; собеседование без вашего второго вопроса.',
+      short: 'План Б: холодная задача (5 мин) — обязательно; радио — один раз и вопросы 1–7; станция 3 — правило и письмо с пропусками, черновик 5 мин; собеседование без вашего второго вопроса.',
       hook: '«Väide: hea töö on see, mis maksab hästi.» Ученик думает 2 минуты (можно заметки) и говорит 1 минуту: согласен ли, причина, пример из жизни, что ответил бы несогласный. Это холодная задача модуля (речь; модуль 5 мерил письмо): не помогайте, фраз не давайте, не исправляйте. Запишите заметки — в уроке 030 ученик говорит параллельную задачу в тех же условиях.',
       plan: [
         '0–5: станция 1 — холодная задача: 2 минуты подумать, 1 минута речи без помощи; ваши заметки сохраните до 030',
-        '5–25: станция 2 — 10 слов (2 мин), схема «Rääkige endast» в 4 шага и картинка (3 мин), радио дважды (8 мин), 10 вопросов, из них 3 на вывод (7 мин)',
-        '25–45: станция 3 — -na / -ks одной строкой, B2-шаг: pidama milleks, osutuma, nägema end kellena; 10 предложений, сопроводительное письмо с 9 пропусками без банка, регистр: устная речь → CV',
-        '45–70: станция 4 — настоящее объявление на портале Töötukassa и план (5 мин), собеседование: 1–2 минуты + ваши вопросы и скрытая информация (8–10 мин), разбор по трём критериям',
-        '70–75: выход: три критерия и «Ma oskan …»; домашнее задание: сопроводительное письмо 140 слов без готового начала и голосовое 1 мин',
+        '5–25: станция 2 — 10 слов + 3 слова повторения: kogemus, vastutama, vabatahtlik (2 мин), схема «Rääkige endast» в 4 шага и картинка (3 мин), радио дважды (8 мин), 10 вопросов, из них 3 на вывод (7 мин)',
+        '25–49: станция 3 — -na / -ks одной строкой и B2-шаг: pidama milleks, osutuma, nägema end kellena (4 мин); сопроводительное письмо с 8 пропусками без банка (5 мин); уголок произношения: ударение на первом слоге (5 мин); черновик сопроводительного письма в классе (10 мин)',
+        '49–70: станция 4 — собеседование по настоящему объявлению (Töötukassa): 3 мин заметки, 1–2 минуты + ваши вопросы и скрытая информация (8–10 мин), карточка поддержки по желанию; выход: 30 секунд о себе в 4 шага (3 мин); самопроверка (3 мин); рубрика (2 мин)',
+        '70–75: домашнее задание: закончить сопроводительное письмо (130–150 слов) + 3 строки «Minu eesti keele võrgustik», голосовое 1 мин, Harjuta → moodul 6',
         'Kui aega jääb (75–90): игра «три трудных вопроса» (почему ушли с прошлой работы, ваша слабая сторона, почему именно вы) — 30 секунд подумать, 1 минута ответа',
       ],
       sources: 'Радио «Tööelu tund» — учебный текст KeeleSepp (ведущий Toomas и консультант Kristi вымышлены), без статистики. Факт: карьерное консультирование Töötukassa бесплатно для всех (работающих, ищущих, учащихся, пенсионеров). Задание со ссылкой: портал вакансий Töötukassa (https://www.tootukassa.ee) или любой другой настоящий портал.',
@@ -306,15 +360,15 @@ export const LESSONS = withShapes({
       ],
     },
     discover: [
-      station(inLesson(teach(tag(purpose(B.speaking('026_d_cold', 'Külm algus: üks minut ilma abita.', 'Väide: „Hea töö on see, mis maksab hästi.” Mõtle 2 minutit (märkmeid võib teha) ja räägi 1 minut: kas oled nõus? Valmis fraase ei ole.', [
+      station(inLesson(teach(tag(purpose(B.speaking('026_d_cold', 'Külm algus: üks minut ilma abita.', 'Kas oled nõus? „Hea töö on see, mis maksab hästi.” Mõtle kaks minutit, märkmeid võib teha. Siis räägi üks minut ilma valmis fraasideta.', [
         'Kas oled väitega nõus, osaliselt nõus või ei ole nõus?',
         'Mis on sinu peamine põhjus? Too üks näide oma elust.',
         'Mida ütleks keegi, kes arvab teisiti, ja mida sina talle vastaksid?',
       ], [60, 90]), 'Õpetaja paneb kirja, kuidas sa praegu räägid; mooduli kontrollis räägid samadel tingimustel uuest väitest ja võrdlete.'), { task: 'S16', fluency: true }),
       'Mooduli külm ülesanne (algtase), 5 minutit, suuliselt (moodul 5 mõõtis kirjutamist, moodul 6 mõõdab rääkimist). Ära aita, ära anna fraase ega paranda. Märgi üles: kas seisukoht on esimeses lauses, mitu põhjust, kas on näide, kas vastuargument tuleb, mitu sidendit (seetõttu, samas …) ja 2–3 korduvat viga. Hoia märkmed alles: tunnis b1b2-030 räägib õppija paralleelse ülesande samades tingimustes (kontrolli rääkimise 1. osa) ja te võrdlete. Üks-ühele: sina oled kuulaja; pärast kõnet küsi ainult „Miks?”.')), 1, 5),
-      station(tag(B.vocab('026_d_vocab', 'Tunni sõnad.', ['kandideerima — подавать заявку на должность', 'ametikoht — должность', 'tööandja — работодатель', 'töökogemus — опыт работы', 'karjäärinõustaja — карьерный консультант', 'kaaskiri — сопроводительное письмо', 'töövestlus — собеседование', 'konkreetne — конкретный', 'pidama (milleks) — считать (чем)', 'osutuma (milleks) — оказаться (чем)']), { topic: ['kaaskiri', 'karjäärinõustaja', 'töökogemus', 'töövestlus'] }), 2, 20),
+      station(withReview(tag(B.vocab('026_d_vocab', 'Tunni sõnad.', ['kandideerima — подавать заявку на должность', 'ametikoht — должность', 'tööandja — работодатель', 'töökogemus — опыт работы', 'karjäärinõustaja — карьерный консультант', 'kaaskiri — сопроводительное письмо', 'töövestlus — собеседование', 'konkreetne — конкретный', 'pidama (milleks) — считать (чем)', 'osutuma (milleks) — оказаться (чем)']), { topic: ['kaaskiri', 'karjäärinõustaja', 'töökogemus', 'töövestlus'] }), ['kogemus', 'vastutama', 'vabatahtlik']), 2, 20),
       purpose(B.diagram('026_d_scheme', 'flow', { title: 'Skeem: „Rääkige endast” nelja sammuga.', instruction: 'Vaata skeemi enne kuulamist. Kuulates märgi, millist sammu nõustaja kõige rohkem rõhutab ja millise näite ta iga sammu kohta toob.', nodes: 'Kes ma praegu olen (üks lause): Töötan viiendat aastat laos vahetuse vanemana.\nKonkreetne näide (-na): Vahetuse vanemana vastutasin selle eest, et kaup läks õigel ajal välja.\nMiks just see koht: Pean klienditeenindust oluliseks ja teie meeskond on mulle tuttav.\nKelleks tahan saada (-ks): Viie aasta pärast tahaksin saada laoplaneerijaks.' }, 'full', 'g_read'), 'Skeem aitab sul kahe minutiga öelda endast just seda, mida tööandja kuulda tahab.'),
-      why(teach(tag(purpose(B.examListen('026_d_listen', 'Kuulamine: raadiosaade „Rääkige endast”.', 'Raadiosaates „Tööelu tund” räägib saatejuht karjäärinõustajaga, kuidas töövestlusel endast rääkida. Loe enne küsimused läbi. Kuula saadet kaks korda ja vali igale küsimusele õige vastus.', 'choice', [
+      why(teach(tag(withSource(purpose(B.examListen('026_d_listen', 'Kuulamine: raadiosaade „Rääkige endast”.', 'Raadiosaates „Tööelu tund” räägib saatejuht karjäärinõustajaga, kuidas töövestlusel endast rääkida. Loe enne küsimused läbi. Kuula saadet kaks korda ja vali igale küsimusele õige vastus.', 'choice', [
         'Toomas: Tere! Saates „Tööelu tund” räägime täna küsimusest, mida kardavad paljud tööotsijad: „Rääkige endast.” Stuudios on karjäärinõustaja Kristi. Kristi, miks see lihtne küsimus nii raske on?',
         'Kristi: Tere! Sellepärast, et see ei ole tegelikult küsimus, vaid kutse. Tööandja ei taha kuulda kogu elulugu sünnist alates. Ta tahab teada, kas sa sobid just sellele ametikohale. Paljud hakkavad aga rääkima koolist, kus nad kakskümmend aastat tagasi õppisid, ja kahe minuti pärast ei ole nad veel jõudnud praeguse ajani.',
         'Toomas: Kuidas siis paremini?',
@@ -341,7 +395,7 @@ export const LESSONS = withShapes({
         ['Mida tahab Kristi öelda looga laagrikasvatajast ja äikesest?', 'konkreetne lugu jääb meelde paremini kui üldine lause', 'laagritöö on parem kogemus kui kontoritöö', 'tööandjad otsivad inimesi, kes ei karda äikest'],
         ['Mida vihjab Kristi, kui ta ütleb, et eelmisest tööandjast ei tasu halvasti rääkida?', 'uus tööandja võib karta, et temast räägitakse kunagi samamoodi', 'eelmine tööandja võib vestlusel kohal olla', 'halvasti rääkimine on seadusega keelatud'],
         ['Miks ei soovita Kristi vastust pähe õppida? Mida see ütleb tema hoiaku kohta?', 'talle on tähtis loomulik vestlus, mitte ettekanne', 'ta arvab, et ettevalmistus on mõttetu', 'ta usub, et tööandja vastust ei kuula'],
-      ], 'g_read'), 'Kuuled, mida tööandja tegelikult küsib; kohe vastad sama küsimusele ise.'), { voice: 'interview', task: 'L02', harno: 'L3' }),
+      ], 'g_read'), 'Kuuled, mida tööandja tegelikult küsib; kohe vastad sama küsimusele ise.'), 'KeeleSepp õppesaade „Tööelu tund” (raadiosaate vormis, kohandatud B2 tasemele)'), { voice: 'interview', task: 'L02', harno: 'L3' }),
       'Kuulamine, 20 minutit koos sõnade, skeemi ja pildiga (umbes 3,5 minutit, kaks korda). Enne kuulamist küsi pildi järgi: mis on selle mehe teekonna neli sammu ja kellena ta enne töötas? Õpilane loeb küsimused ja joonib alla võtmesõnad. Pärast: õpilane täidab suuliselt skeemi oma andmetega (kes olen, näide, miks see koht, kelleks tahan saada). Küsimused 8–10 on järeldusküsimused (nõustaja vihje ja hoiak): nõua põhjendust kuuldust. Saade on õppetekst, inimesed on välja mõeldud.'), [
         'Kristi: tööandja „tahab teada, kas sa sobid just sellele ametikohale”.',
         'Kristi: „Kõigepealt ütle ühe lausega, kes sa praegu oled.”',
@@ -383,13 +437,14 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(teach(B.notice('026_p_notice', 'Märka: kellena? milleks?', [
-        'Saatest: **vahetuse vanemana** vastutasin … · Seda kõike võib **pidada kogemuseks**. · inimene **peab** oma aastaid **kaotatud ajaks** · **viiekümneselt** leidnud töö · **Laagrikasvatajana** rahustasin …',
-        'Kordamine (B1): **kellena?** olev kääne -na — roll, amet, eluaeg (töötan **müüjana**, **lapsena**) · **kelleks?** saav kääne -ks — muutus, eesmärk (tahan saada **meistriks**). Mõlemad omastavast: õde → õe → **õena**, praktikant → praktikandi → **praktikandina**.',
-        'B2: tegusõna nõuab **-ks** — **pidama** mida **milleks** (pean seda **oluliseks**) · **osutuma** milleks (kursus osutus **kasulikuks**) · **kujunema** milleks (vabatahtlik töö kujunes **ametiks**) · **valima / nimetama** kelleks (ta valiti **juhiks**).',
-        'B2: tegusõna nõuab **-na** — **nägema** end kellena (näen end viie aasta pärast **juhina**) · **võtma tööle** kellena (mind võeti tööle **praktikandina**) · **tundma end** kellena (tundsin end **külalisena**) · **tunduma** millisena (ülesanne tundus **keerulisena**).',
-        'B2: vanus ja järjekord — **viiekümneselt** = viiekümneaastasena · tulin tööle **esimesena** · omadussõna ühildub: pean seda **heaks mõtteks**, töötasin **noore õpetajana**.',
-      ], 'full'), 'Kordamine ühe minutiga (töötan müüjana, tahan saada meistriks). Siis B2 samm: CV ja töövestluse keel seisab tegusõnade peal, mis nõuavad -na või -ks. Lase õpilasel leida saatest kolm lauset (pidada kogemuseks, peab kaotatud ajaks, vahetuse vanemana) ja öelda, mis tegusõna käänet nõuab.'), 3, 20),
-      why(purpose(B.gaps('026_p_forms', 'Kellena või milleks?', 'Kirjuta lünka sulgudes oleva sõna õige vorm. Mõtle, mida nõuab tegusõna: -na või -ks. Panka ei ole.', [
+        'Saatest: vahetuse **vanemana** vastutasin … · Seda kõike võib pidada kogemuseks. · inimene peab oma aastaid kaotatud ajaks · viiekümneselt leidnud töö · laagrikasvatajana rahustasin …',
+        'Kordamine (B1): kellena? olev kääne **-na** — roll, amet, eluaeg (töötan **müüjana**, lapsena) · kelleks? saav kääne **-ks** — muutus, eesmärk (tahan saada meistriks). Mõlemad omastavast: õde → õe → õena, praktikant → praktikandi → praktikandina.',
+        'B2: tegusõna nõuab -ks — pidama mida milleks (pean seda **oluliseks**) · osutuma milleks (oskus osutus kõige **kasulikumaks**) · kujunema milleks (vabatahtlik töö kujunes ametiks) · saama kelleks (tahan saada **infospetsialistiks**).',
+        'B2: tegusõna nõuab -na — nägema end kellena (näen end raamatukogu **töötajana**) · käima / tegutsema kellena (käisin raamatukogus **vabatahtlikuna**) · võtma tööle kellena (mind võeti tööle praktikandina) · tunduma millisena (töö tundus **võõrana**).',
+        'B2: vanus ja järjekord — viiekümneselt = viiekümneaastasena · tulin tööle esimesena · omadussõna ühildub: pean seda heaks mõtteks, töötasin noore õpetajana.',
+        'Vene keeles on mõlemal juhul творительный падеж („работал продавцом”, „считаю важным”), eesti keeles kaks käänet: roll -na (töötasin müüjana), muutus ja hinnang -ks (pean seda oluliseks, tahan saada juhiks).',
+      ], 'full'), 'Kordamine ühe minutiga (töötan müüjana, tahan saada meistriks). Siis B2 samm: CV ja töövestluse keel seisab tegusõnade peal, mis nõuavad -na või -ks. Lase õpilasel leida saatest kolm lauset (pidada kogemuseks, peab kaotatud ajaks, vahetuse vanemana) ja öelda, mis tegusõna käänet nõuab. Rõhutatud on ainult vormid, mida õppija kohe kaaskirjas ise teeb.'), 3, 20),
+      hide(why(purpose(B.gaps('026_p_forms', 'Kellena või milleks?', 'Kirjuta lünka sulgudes oleva sõna õige vorm. Mõtle, mida nõuab tegusõna: -na või -ks. Panka ei ole.', [
         'Pean meeskonnatööd oma töös kõige [olulisemaks]. (oluline, ülivõrre)',
         'Suvetöö muuseumis osutus lõpuks väga [kasulikuks]. (kasulik)',
         'Viie aasta pärast näen end oma meeskonna [juhina]. (juht)',
@@ -411,19 +466,24 @@ export const LESSONS = withShapes({
         'tunduma millisena → olev kääne keerulisena (ka algvorm keeruline on õige).',
         'Vanus: viiekümneaastasena = viiekümneselt.',
         'pidama mida milleks → mõlemad sõnad saavas käändes: kaotatud ajaks.',
-      ]),
-      why(purpose(B.formtext('026_p_cover', 'Kaaskiri: raamatukogu klienditeenindaja.', 'Loe kaaskirja ja kirjuta lünka sulgudes oleva sõna õige vorm. Mõtle: kellena, kelleks, milleks või hoopis kelle? Panka ei ole.', 'Kandideerin klienditeenindaja ametikohale', [
+      ]), CUT_V6_FORM),
+      voiceCorner('026_p_voice', 'rõhk esimesel silbil.', 'Kuula õpetajat ja loe järele. Rõhk jääb esimesele silbile ka pikas sõnas: müüjana, praktikandina.', [
+        'Töötasin kaks aastat poes müüjana.',
+        'Mind võeti tööle praktikandina.',
+        'Pean klienditeenindust väga oluliseks.',
+        'Viie aasta pärast tahaksin saada infospetsialistiks.',
+      ], 'rõhk', 'Hääldusnurk (v6 §2 l), 5 minutit, üks fookus — rõhk. Eesti sõnas on rõhk esimesel silbil, ka siis, kui lõpp (-na, -ks, -kse) teeb sõna pikaks. Vene keele harjumusega liigub rõhk lõppu („praktiKANdina”, „infospetsiaLIStiks”) ja töövestlusel on sõna raske ära tunda. Loe iga rida ette, õppija loeb järele, siis üksi; plaksutage esimesel silbil. Sama rütm aitab jaamas 4 töövestlusel.'),
+      why(tag(purpose(B.formtext('026_p_cover', 'Kaaskiri: raamatukogu klienditeenindaja.', 'Kirjuta lünka sulgudes oleva sõna õige vorm. Mõtle: kellena või milleks? Panka ei ole.', 'Kandideerin klienditeenindaja ametikohale', [
         'Lugupeetud värbamisjuht!',
         '',
-        'Kandideerin teie raamatukogu [klienditeenindaja] (klienditeenindaja; kelle ametikohale?) ametikohale. Viimased neli aastat olen töötanud Narva laos vahetuse [vanemana] (vanem), enne seda tegutsesin kaks aastat poes [müüjana] (müüja).',
+        'Kandideerin teie raamatukogu klienditeenindaja ametikohale. Viimased neli aastat olen töötanud Narva laos vahetuse [vanemana] (vanem), enne seda tegutsesin kaks aastat poes [müüjana] (müüja).',
         '',
         'Pean klienditeenindust väga [oluliseks] (oluline), sest hea teenindus toob inimese tagasi. Vahetuse vanemana osutus kõige [kasulikumaks] (kasulik, ülivõrre) oskuseks rääkida rahulikult ka siis, kui midagi läks valesti.',
         '',
         'Kolm aastat tagasi käisin raamatukogus [vabatahtlikuna] (vabatahtlik) ja aitasin eakaid inimesi arvutiga. Alguses tundus see töö mulle [võõrana|võõras] (võõras), kuid peagi kujunes see minu lemmiktegevuseks. Seetõttu näen end tulevikus just raamatukogu [töötajana] (töötaja).',
         '',
         'Viie aasta pärast tahaksin saada [infospetsialistiks] (infospetsialist). Saan tööle asuda kahe nädala pärast ja olen tänulik, kui leiate aega vestluseks.',
-      ]), 'Samamoodi kirjutad kodus oma kaaskirja: iga lause näitab, kellena oled töötanud ja kelleks tahad saada.'), [
-        'Kelle ametikohale? → omastav: klienditeenindaja (siin ei ole -na ega -ks).',
+      ]), 'Samamoodi kirjutad kodus oma kaaskirja: iga lause näitab, kellena oled töötanud ja kelleks tahad saada.'), { task: 'G08' }), [
         'töötama kellena → olev kääne: vanemana.',
         'tegutsema kellena → olev kääne: müüjana.',
         'pidama mida milleks → saav kääne: oluliseks.',
@@ -433,7 +493,8 @@ export const LESSONS = withShapes({
         'nägema end kellena → olev kääne: töötajana.',
         'saama kelleks → saav kääne: infospetsialistiks.',
       ]),
-      why(purpose(tag(B.table('026_p_register', 'Jutus või CV-s?', 'Vasakul on lause sõbraga rääkides. Paremas veerus on sama mõte CV-s või kaaskirjas. Kirjuta lünka puuduv sõna.', 'Sõbrale, CV-s või kaaskirjas', [
+      purpose(draft('026_p_draft', 'kaaskiri', 'Kirjuta kaaskirja algus, vähemalt 5 lauset: miks see koht sind huvitab ja kellena oled töötanud (üks konkreetne näide).', 'ülesande täitmine ja register (konkreetne näide, sobiv toon värbajale, -na / -ks tegusõna järel)', [], [5, 10]), 'Kaaskirja algus on valmis ja õpetaja märgib kolm lauset.'),
+      hide(why(purpose(tag(B.table('026_p_register', 'Jutus või CV-s?', 'Vasakul on lause sõbraga rääkides. Paremas veerus on sama mõte CV-s või kaaskirjas. Kirjuta lünka puuduv sõna.', 'Sõbrale, CV-s või kaaskirjas', [
         'Ma olin seal nagu vanem, kes vaatab, et kõik töötaks. | Töötasin vahetuse [vanemana] ja vastutasin töö korralduse eest.',
         'Kui ma olin noor, õppisin kokaks. | [Noorena] õppisin kokaks.',
         'Mulle tundub, et see kogemus on väga tähtis. | Pean seda kogemust väga [oluliseks/tähtsaks].',
@@ -451,7 +512,7 @@ export const LESSONS = withShapes({
         'Oli kasulik → osutus kasulikuks.',
         'Kodus lastega → roll: lapsevanemana; tööd polnud → näita, mida tegid.',
         'Olen täpne → konkreetne näide: vastutasin selle eest, et …',
-      ]),
+      ]), CUT_V6_REGISTER),
       hide(why(station(tag(purpose(B.listening('026_p_paths', 'Kontrollpunkt 2: kolm teed tööle.', 'Kuula kaks korda ja kirjuta lünka üks sõna.', [
         'Oksana: Ma tulin Narva kakskümmend aastat tagasi. Alguses töötasin poes müüjana ja õhtuti õppisin eesti keelt. Viis aastat tagasi sain vahetuse vanemaks. Nüüd tahaksin saada laoplaneerijaks, sest lapsena armastasin ma matemaatikat ja plaane.',
         'Kevin: Mina olen üliõpilane. Eelmisel suvel olin muuseumis giidina ja talvel tegin vabatahtlikuna toidupangas tööd. Pärast ülikooli tahaksin saada õpetajaks. Praegu otsin osalise tööajaga kohta, sest õppimine on mulle tähtsam kui raha.',
@@ -469,19 +530,22 @@ export const LESSONS = withShapes({
       'Kontrolli iga lauset küsimusega „Kellena? Kelleks?”. Kui vorm on vale, ütle ainult: „Mis on omastav?” (õde → õe → õena, tõlk → tõlgi → tõlgina, abiline → abilise → abiliseks). Hääldus: loe üks lause ette, õpilane kordab oma lause; rõhk on alati esimesel silbil, ka pikas vormis nagu müüjana või praktikandina.'), 'a 4-sentence writing with keywords: the form tasks 026_p_forms / 026_p_cover and the home cover letter take its place'),
     ],
     transfer: [
-      station(purpose(B.planning('026_t_plan', 'Töövestlus päris kuulutuse järgi: plaan (5 minutit).', 'Ava Töötukassa tööpakkumiste portaal (https://www.tootukassa.ee) või mõni muu päris tööportaal ja vali üks kuulutus, mis sobiks sulle praegu või viie aasta pärast. Kirjuta märksõnad. Edukriteeriumid: 1) vastus „Rääkige endast” kestab 1–2 minutit ja järgib nelja sammu; 2) vähemalt üks konkreetne näide (kellena …, vastutasin …), mitte üldine lause; 3) vastad tööandja kahtlusele rahulikult ja küsid ise ühe küsimuse.', ['Kuulutus (ametikoht, tööandja) ja miks see mind huvitab:', 'Kes ma praegu olen ja kellena olen töötanud:', 'Minu konkreetne näide:', 'Kelleks tahan saada ja mida küsin tööandjalt:'], 3), 'Päris kuulutus teeb vestluse päris harjutuseks: sama plaaniga võid homme kandideerida.'), 4, 25, { final: 'present' }),
-      teach(tag(purpose(B.rolecards('026_t_interview', 'Töövestlus: „Rääkige endast” (1–2 minutit + küsimused).', 'Räägi 1–2 minutit endast valitud kuulutuse järgi. Seejärel vasta tööandja küsimustele ja küsi ise üks küsimus. Reageeri, kui tööandja ütleb midagi ootamatut.',
+      hide(station(purpose(B.planning('026_t_plan', 'Töövestlus päris kuulutuse järgi: plaan (5 minutit).', 'Ava Töötukassa tööpakkumiste portaal (https://www.tootukassa.ee) või mõni muu päris tööportaal ja vali üks kuulutus, mis sobiks sulle praegu või viie aasta pärast. Kirjuta märksõnad. Edukriteeriumid: 1) vastus „Rääkige endast” kestab 1–2 minutit ja järgib nelja sammu; 2) vähemalt üks konkreetne näide (kellena …, vastutasin …), mitte üldine lause; 3) vastad tööandja kahtlusele rahulikult ja küsid ise ühe küsimuse.', ['Kuulutus (ametikoht, tööandja) ja miks see mind huvitab:', 'Kes ma praegu olen ja kellena olen töötanud:', 'Minu konkreetne näide:', 'Kelleks tahan saada ja mida küsin tööandjalt:'], 3), 'Päris kuulutus teeb vestluse päris harjutuseks: sama plaaniga võid homme kandideerida.'), 4, 25, { final: 'present' }), CUT_V6_PLAN),
+      station(teach(mainTask(purpose(B.rolecards('026_t_interview', 'Töövestlus: „Rääkige endast” (1–2 minutit + küsimused).', 'Vali Töötukassa portaalist (https://www.tootukassa.ee) päris kuulutus. Räägi 1–2 minutit endast, vasta tööandja küsimustele ja küsi ise üks küsimus.',
         'Sina: kandidaat valitud kuulutusele.\nSinu eesmärk: tööandja jätab sind meelde — kes sa oled, üks konkreetne näide, miks just see koht ja kelleks tahad saada.\nPiirang: ühte kuulutuses nõutud asja sul ei ole; ütle, mis sul selle asemel on.',
         'Tööandja kaart on õpetajal: kaks küsimust ja üks uudis, mida sa veel ei tea.',
-        ['Vahetuse vanemana vastutasin …', 'Pean seda oluliseks, sest …'], ['Kas võin ka ise küsida …?', 'Näen end viie aasta pärast …']), 'Tulemus: sinu esimene töövestlus eesti keeles on tehtud ja sa tead, mida enne päris vestlust parandada.'), { task: 'S16', main: true, level: 4 }),
-      'Õpetaja kaart: sina oled tööandja (kuulutus, mille õpilane valis). Kuula 1–2 minutit vahele segamata. Siis küsi: 1) „Kellena olete varem töötanud ja mis oli seal kõige raskem?” 2) „Teil ei ole ju … kogemust?” (kahtlus: õpilane ütleb rahulikult, mis tal on selle asemel). Varjatud info (ütle pärast teist küsimust): „Pean ausalt ütlema, et see töö on vahetustega ja kaks laupäeva kuus. Kas see sobib teile?” Õpilane peab uue asjaolu läbi mõtlema: küsima täpsustust, pakkuma tingimuse või ütlema viisakalt, mis talle ei sobi. Õnnestunud, kui vastus kestab vähemalt minuti, on üks konkreetne näide, vähemalt kolm õiget -na / -ks vormi tegusõna järel (töötasin …na, pean …ks, näen end …na) ja õpilane küsib ise ühe küsimuse. Seejärel üks tugevus ja üks parandus.'),
-      tag(homeTask(homeLines(purpose(B.examWriting('026_t_cover', 'Kodus: kaaskiri päris kuulutusele (umbes 140 sõna).', `Kirjuta 130–150 sõna. Pöördumist ja algust ei anta. ${VOICE_HOME}`, 'kiri', {
-        situation: 'Kirjuta kaaskiri kuulutusele, mille leidsid tunnis tööportaalist. Tööandja loeb kaaskirja enne CV-d ja otsustab selle järgi, kas kutsuda sind vestlusele.',
+        ['Vahetuse vanemana vastutasin …', 'Pean seda oluliseks, sest …'], ['Kas võin ka ise küsida …?', 'Näen end viie aasta pärast …']), 'Tulemus: sinu esimene töövestlus eesti keeles on tehtud ja sa tead, mida enne päris vestlust parandada.'), 'interview',
+      ['Töötan … -na. Näiteks vastutasin …', 'Pean seda oluliseks, sest …', 'Viie aasta pärast näen end … -na.'],
+      'Kui tööandja toob uudise, paku ise tingimus või kompromiss ja küsi üks täpsustav küsimus palga või tööaja kohta.', { task: 'S16' }),
+      'Õpetaja kaart: sina oled tööandja (kuulutus, mille õpilane valis Töötukassa portaalist või mõnest muust päris tööportaalist). Kuula 1–2 minutit vahele segamata. Siis küsi: 1) „Kellena olete varem töötanud ja mis oli seal kõige raskem?” 2) „Teil ei ole ju … kogemust?” (kahtlus: õpilane ütleb rahulikult, mis tal on selle asemel). Varjatud info (ütle pärast teist küsimust): „Pean ausalt ütlema, et see töö on vahetustega ja kaks laupäeva kuus. Kas see sobib teile?” Õpilane peab uue asjaolu läbi mõtlema: küsima täpsustust, pakkuma tingimuse või ütlema viisakalt, mis talle ei sobi. Õnnestunud, kui vastus kestab vähemalt minuti, on üks konkreetne näide, vähemalt kolm õiget -na / -ks vormi tegusõna järel (töötasin …na, pean …ks, näen end …na) ja õpilane küsib ise ühe küsimuse. Plaani 5 minutit (kuulutus, neli sammu, üks näide) teeb õppija märkmetena enne kõnet; abikaarti võib kasutada, märgi, kas õppija vajas seda. Lisaväljakutse on tugevale õppijale. Seejärel üks tugevus ja üks parandus.'), 4, 21, { final: 'present' }),
+      exitTalk('026_t_say', 'Ütle 30 sekundiga endast nelja sammuga: kes oled, üks näide, miks see koht ja kelleks tahad saada.', ['Kes sa praegu oled?', 'Üks konkreetne näide: kellena sa midagi tegid?', 'Kelleks tahad viie aasta pärast saada?'], 'Kas on üks konkreetne näide (mitte „olen täpne”) ja kas -na / -ks on tegusõna järel õige (töötan …na, pean …ks, tahan saada …ks)?', 'S02'),
+      keepPlace(purpose(selfCheck('026_t_self', ['Sain saatest aru ja järeldasin nõustaja hoiaku.', 'Kasutasin -na ja -ks tegusõna järel: pean …ks, näen end …na, osutus …ks.', 'Rääkisin endast 1–2 minutit konkreetse näitega ja reageerisin ootamatule.'], 'Vestlus tehtud', 'Ma oskan endast töövestlusel rääkida'), 'Hindad ise, mida sa tunnis õppisid, ja tõendad seda oma lausega.')),
+      tag(homeTask(homeLines(mediaLog(purpose(B.examWriting('026_t_cover', 'Kodus: kaaskiri päris kuulutusele (umbes 140 sõna).', `Lõpeta tunni mustand: kaaskiri, 130–150 sõna. Lõppu kolm rida „Minu eesti keele võrgustik”. ${HOME_REC} ${HARJUTA}`, 'kiri', {
+        situation: 'Kirjuta kaaskiri kuulutusele, mille leidsid tunnis tööportaalist (näiteks https://www.tootukassa.ee). Tööandja loeb kaaskirja enne CV-d ja otsustab selle järgi, kas kutsuda sind vestlusele. Lõppu „Minu eesti keele võrgustik”: üks tööpakkumine või uudis, mida sel kuul eesti keeles lugesid, üks uus sõna sealt ja üks lause selle kohta.',
         points: ['miks see koht sind huvitab', 'kellena oled töötanud või mida teinud (üks konkreetne näide)', 'mida pakud tööandjale ja kelleks tahad saada', 'millal saad alustada ja palve vestluseks'],
         words: [130, 150],
-      }), 'Hea kaaskiri toob sind vestlusele; konkreetne näide jääb värbajale meelde.'), 6)), { task: 'W13', main: true, level: 4 }),
+      }), 'Hea kaaskiri toob sind vestlusele; konkreetne näide jääb värbajale meelde.')), 5)), { task: 'W13', main: true, level: 4 }),
       writingRubric('026_t_rubric', 'Hindamisjuhend: kaaskiri (12 punkti).', 'Piiripealne näidis (lühendatud, terve tekst on umbes 140 sõna; 7/12 ≈ 58 %, veel mitte 60 %): „Tere! Ma tahan teie juurde tööle. Ma olen väga täpne ja mulle meeldib inimestega suhelda. Ma töötasin laos vahetuse vanemaks viis aastat. Ma pean see töö oluline. Tulevikus ma tahan saada juhina. Ma saan kohe alustada. Aitäh.” Hinnang: ülesanne 2 (kõik punktid on olemas, kuid näide on üldine — „olen täpne” — ja pöördumine „Tere!” on värbajale liiga lihtne), ülesehitus 2 (järjekord on selge, kuid laused algavad kõik sõnaga „Ma” ja sidendeid ei ole), sõnavara 2 („mulle meeldib inimestega suhelda” ütlevad kõik; konkreetne ülesanne puudub), grammatika 1 („vahetuse vanemaks” → vanemana; „pean see töö oluline” → pean seda tööd oluliseks; „saada juhina” → juhiks; „Tulevikus ma tahan” → tulevikus tahan ma). Kui õppija lisab ühe konkreetse näite (vastutasin selle eest, et …), parandab -na / -ks vormid ja sõnajärje, saab ta 9/12 (75 %).', true),
-      exitCheck(purpose(B.selfcheck('026_t_self', ['Ma saan saatest aru ja järeldan nõustaja hoiaku.', 'Ma kasutan -na ja -ks tegusõna järel: pean …ks, näen end …na, osutus …ks.', 'Ma räägin endast 1–2 minutit konkreetse näitega ja reageerin ootamatule.'], 'Vestlus tehtud', 'Ma oskan endast töövestlusel rääkida'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.')),
       hide(station(tag(purpose(B.profiles('026_t_ads', 'Kontrollpunkt 3: neli kuulutust.', 'Loe kuulutusi ja vali endale üks. Tõmba alla, mis sobib sulle ja mis mitte.', [
         ['Laoplaneerija, Narva', ['Täistööaeg, E–R kell 8–16.', 'Ootame inimest, kes on töötanud laos vähemalt kaks aastat, näiteks vahetuse vanemana.', 'Eesti keel suhtlustasemel, vene keel on eelis.', 'Pakume koolitust ja tasuta parkimist.'], []],
         ['Raamatukogu klienditeenindaja, Tartu', ['Osaline tööaeg, 20 tundi nädalas, ka laupäeviti.', 'Sobib ka pensionärile või üliõpilasele.', 'Aitad lugejaid arvutis ja e-teenustes.', 'Kogemus klienditeenindajana on eelis.'], []],
@@ -518,14 +582,14 @@ export const LESSONS = withShapes({
     teacherPage: {
       goal: 'Трудовой договор с памяткой закона (≈ 500 слов, вывод), язык договора (kuni, vähemalt, -mise korral, on kohustatud), совет другу со скрытой информацией; дома письмо работодателю 140 слов.',
       core: [1, 2, 4], alt: 3,
-      short: 'План Б: утверждение (3 мин); договор — пункты 1–8 и вопросы 1–5; станция 3 — правило и 10 предложений; совет другу без третьего возражения.',
+      short: 'План Б: «Parandatud versioon» (3 мин); договор — пункты 1–8 и вопросы 1–5; станция 3 — правило и исправленный договор, черновик 5 мин; совет другу без третьего возражения.',
       hook: '«Väide: suuline kokkulepe on sama hea kui kirjalik leping.» Ученик сразу говорит, согласен ли, и одну причину, потом минуту — подписывал ли он сам договор не читая (работа, аренда, телефон). Вы не спорите и не исправляете.',
       plan: [
-        '0–5: станция 1 — утверждение и одна минута о своём опыте с договорами, без фраз',
-        '5–25: станция 2 — 10 слов (2 мин), схема «как читать пункт договора» и картинка (3 мин), договор с памяткой (8 мин), 7 вопросов, из них 3 на вывод (7 мин)',
-        '25–45: станция 3 — сравнение одной строкой, язык договора (пределы, -mise korral, kohustus и õigus), 10 предложений, исправленный договор с 10 пропусками без банка, регистр: договор → простой совет',
-        '45–70: станция 4 — план (3 мин), совет другу со скрытой информацией (6–8 мин), разбор по трём критериям',
-        '70–75: выход: три критерия и «Ma oskan …»; домашнее задание: письмо работодателю 140 слов без готового начала и голосовое 1 мин',
+        '0–5: станция 1 — «Parandatud versioon»: ученик переписывает три отмеченных предложения из сопроводительного письма (026) и одной строкой говорит, что изменилось; затем утверждение (hook) устно',
+        '5–23: станция 2 — 10 слов + 3 слова повторения: kahtlane, hüvitis, kokkulepe (2 мин), схема «как читать пункт договора» и картинка (3 мин), договор с памяткой (8 мин), 7 вопросов, из них 3 на вывод (5 мин)',
+        '23–48: станция 3 — сравнение одной строкой, язык договора: пределы, -mise korral, õigus (5 мин); уголок произношения: õ, ä, ö, ü (5 мин); исправленный договор с 10 пропусками без банка (5 мин); черновик письма работодателю в классе (10 мин)',
+        '48–70: станция 4 — совет другу со скрытой информацией: 3 мин заметки + 6–8 мин, карточка поддержки по желанию; выход: 30 секунд — один пункт договора простыми словами (3 мин); самопроверка (3 мин); рубрика (3 мин)',
+        '70–75: домашнее задание: закончить письмо работодателю (130–150 слов), голосовое 1 мин, Harjuta → moodul 6',
         'Kui aega jääb (75–90): звонок юристу Tööinspektsioon — ученик за 1–2 предложения формулирует проблему и проверяет, правильно ли понял («Kas ma saan õigesti aru, et …?»)',
       ],
       sources: 'Договор ООО «Põhjalaod» и сообщение друга — учебный текст KeeleSepp (выдуман). Памятка упрощена по töölepingu seadus: испытательный срок до 4 месяцев, зарплата минимум раз в месяц, основной отпуск 28 календарных дней, сверхурочные по договорённости (деньгами — 1,5-кратно), зарплата «в конверте» без пособий и пенсии; бесплатная консультация юриста Tööinspektsioon. Пункт 10 (возврат расходов на обучение) законен только в определённых случаях — это вопрос «спросить юриста», а не «точно незаконно». Это не юридическая консультация.',
@@ -543,14 +607,15 @@ export const LESSONS = withShapes({
       ],
     },
     discover: [
-      station(inLesson(teach(tag(purpose(B.speaking('027_d_talk', 'Väide: suuline kokkulepe on sama hea kui kirjalik leping.', 'Ütle kohe, kas oled väitega nõus, ja üks põhjus. Siis räägi umbes minut: kas oled kunagi lepingule alla kirjutanud seda läbi lugemata (töö, üür, telefon) ja mis juhtus.', [
+      station(half(purpose(revision('027_d_revise', 'b1b2-026', 'Kirjuta ümber kolm lauset, mille õpetaja sinu kaaskirjas märkis. Ütle ühe reaga, mis muutus.'), 'Sinu kaaskiri saab paremaks ja sa näed oma vigu.')), 1, 5),
+      hide(inLesson(teach(tag(purpose(B.speaking('027_d_talk', 'Väide: suuline kokkulepe on sama hea kui kirjalik leping.', 'Ütle kohe, kas oled väitega nõus, ja üks põhjus. Siis räägi umbes minut: kas oled kunagi lepingule alla kirjutanud seda läbi lugemata (töö, üür, telefon) ja mis juhtus.', [
         'Väide: „Suuline kokkulepe on sama hea kui kirjalik leping.” Kas oled nõus? Miks?',
         'Kas oled kunagi lepingu läbi lugemata alla kirjutanud? Mis juhtus?',
       ], [60, 90]), 'Sinu kogemus näitab, miks tasub lepingut enne allkirja lugeda.'), { task: 'S11', fluency: true }),
-      'Üks-ühele: vasta ka ise. Leping võib olla töö-, üüri- või telefonileping. Ära paranda; kirjuta tahvlile õpilase põhjus — see tuleb jaamas 4 tagasi. Kui õpilasel pole kunagi lepingut olnud: „Mida sa küsiksid, kui sinu laps või sõber saaks esimese töölepingu?”')), 1, 5),
-      station(tag(B.vocab('027_d_vocab', 'Tunni sõnad.', ['tööleping — трудовой договор', 'katseaeg — испытательный срок', 'töötasu — заработная плата', 'põhipuhkus — основной отпуск', 'ületunnitöö — сверхурочная работа', 'allkirjastama — подписывать', 'ümbrikupalk — зарплата в конверте', 'kohustus — обязанность', 'õigus — право', 'tingimus — условие']), { topic: ['ümbrikupalk', 'põhipuhkus', 'ületunnitöö'] }), 2, 20),
+      'Üks-ühele: vasta ka ise. Leping võib olla töö-, üüri- või telefonileping. Ära paranda; kirjuta tahvlile õpilase põhjus — see tuleb jaamas 4 tagasi. Kui õpilasel pole kunagi lepingut olnud: „Mida sa küsiksid, kui sinu laps või sõber saaks esimese töölepingu?”')), CUT_V6_HOOK),
+      station(half(withReview(tag(B.vocab('027_d_vocab', 'Tunni sõnad.', ['tööleping — трудовой договор', 'katseaeg — испытательный срок', 'töötasu — заработная плата', 'põhipuhkus — основной отпуск', 'ületunnitöö — сверхурочная работа', 'allkirjastama — подписывать', 'ümbrikupalk — зарплата в конверте', 'kohustus — обязанность', 'õigus — право', 'tingimus — условие']), { topic: ['ümbrikupalk', 'põhipuhkus', 'ületunnitöö'] }), ['kahtlane', 'hüvitis', 'kokkulepe'])), 2, 18),
       purpose(B.diagram('027_d_scheme', 'formula', { title: 'Skeem: kuidas lugeda lepingu punkti?', instruction: 'Vaata valemit enne lugemist. Lugedes vali lepingust kaks punkti ja täida nende kohta valemi neli rida.', nodes: 'Mida lepingus kirjas on? | Töötajal on kuuekuuline katseaeg.\nMida see lihtsalt tähendab? | Kuus kuud võib sind lihtsamalt vallandada.\nMida ütleb meelespea? | Katseaeg on kuni neli kuud.\nMida küsin enne allkirja? | Kas katseaja saab muuta neljaks kuuks?', note: 'Lepingu punkt → lihtne lause → seaduse piir (kuni, vähemalt, hiljemalt) → küsimus tööandjale.' }, 'full', 'g_read'), 'Valem aitab sul ametlikust lausest aru saada ja selle sõbrale lihtsalt ära seletada.'),
-      why(teach(tag(purpose(B.reading('027_d_contract', 'Loe lepingut.', 'Loe sõbra sõnumit, lepingut ja meelespead (umbes 8 minutit) ning vasta küsimustele. Küsimustele 5–7 ei ole vastust tekstis sõna-sõnalt: järelda ja näita lepingu punkti, millele vastus toetub.', 'Leping, mis tuleb homme allkirjastada', [
+      why(teach(tag(purpose(B.reading('027_d_contract', 'Loe lepingut.', 'Loe sõbra sõnumit, lepingut ja meelespead (8 minutit). Küsimustele 5–7 vastust tekstis sõna-sõnalt ei ole: järelda ja näita lepingu punkti.', 'Leping, mis tuleb homme allkirjastada', [
         'Sõber kirjutab: „Tere! Sain lõpuks töö laos. Homme kell üheksa pean lepingule alla kirjutama. Juhataja ütles, et see on täiesti tavaline leping, aga palun vaata ka sina üle. Panen siia lepingu teksti ja Tööinspektsiooni meelespea, mille leidsin internetist. Ma ei taha olla tüütu, sest seda tööd on mulle väga vaja. Palk tundub ka päris hea, eriti koos lisatasuga. Mida sina arvad: kas kõik on korras või peaksin enne allkirja midagi küsima? Vasta palun täna õhtul, kui saad.”',
         'TÖÖLEPING',
         '1. Pooled. Tööandja on OÜ Põhjalaod (edaspidi tööandja). Töötaja on lepingu lõpus nimetatud isik (edaspidi töötaja).',
@@ -618,14 +683,15 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(teach(B.notice('027_p_notice', 'Märka: kuidas leping räägib?', [
-        'Lepingust: töötajal on **kuuekuuline** katseaeg · makstakse **üks kord kahe kuu jooksul** · **Haigestumise korral** teatab töötaja … · Töötaja **on kohustatud** tegema ületunnitööd · graafik tehakse teatavaks **hiljemalt** kaks päeva enne · Tööandjal **on õigus** anda …',
-        'Kordamine (B1): võrdlus — kuus kuud on **pikem kui** neli · **kõige olulisem** on palgapäev · puhkus **ei ole nii pikk kui** seadus nõuab.',
-        'B2: piirid — **kuni** neli kuud (rohkem ei tohi) · **vähemalt** 28 päeva (vähem ei tohi) · **hiljemalt** 10. kuupäeval (hiljem ei tohi) · **mitte rohkem kui** / **mitte vähem kui** · kuus kuud on kaks kuud **pikem, kui** seadus lubab.',
-        'B2: tegevus nimisõnana — haigestuma → **haigestumise korral** (kui jääd haigeks) · lõpetama → **lepingu lõpetamisel** · tegema → **ületunnitöö tegemise eest** · -mine → -mise + kaassõna (korral, eest, tõttu, järel).',
-        'B2: kohustus ja õigus — töötaja **on kohustatud teatama** (+ ma) · töötajal **on õigus keelduda** (+ da) · töötajal **on õigus puhkusele** (+ -le) · **vastavalt seadusele** (+ -le) · **poolte kokkuleppel**.',
+        'Lepingust: töötajal on kuuekuuline katseaeg · makstakse üks kord kahe kuu jooksul · Haigestumise korral teatab töötaja … · Töötaja on kohustatud tegema ületunnitööd · graafik tehakse teatavaks hiljemalt kaks päeva enne · Tööandjal on õigus anda …',
+        'Kordamine (B1): võrdlus — kuus kuud on pikem kui neli · kõige olulisem on palgapäev · puhkus ei ole nii pikk, kui seadus nõuab.',
+        'B2: piirid — **kuni** neli kuud (rohkem ei tohi) · **vähemalt** 28 päeva (vähem ei tohi) · **hiljemalt** 10. kuupäeval (hiljem ei tohi) · **mitte rohkem kui** · katseaja **jooksul** (aja sees).',
+        'B2: tegevus nimisõnana — haigestuma → **haigestumise** korral (kui jääd haigeks) · lõpetama → lepingu lõpetamisel · tegema → ületunnitöö **tegemise** eest · -mine → -mise + kaassõna (korral, eest, tõttu, järel).',
+        'B2: kohustus ja õigus — töötaja on kohustatud teatama (+ ma) · töötajal on **õigus** keelduda (+ da) · töötajal on õigus puhkusele (+ -le) · **vastavalt** seadusele (+ -le) · poolte **kokkuleppel** · lisatasu märgitakse **palgalehele** (kuhu?).',
         'Vahendus: ametlik lause → lihtne nõu. „Haigestumise korral teatab töötaja …” → „Kui jääd haigeks, pead sellest ütlema …”',
-      ], 'full'), 'Kordamine ühe minutiga (pikem kui, kõige olulisem). Siis B2 samm: lepingus on vähe tegusõnu ja palju piire ning nimisõnu. Lase õpilasel leida lepingust üks piir (hiljemalt), üks -mise korral ja üks „on kohustatud” ning öelda iga lause sõbrale lihtsalt.'), 3, 20),
-      why(purpose(B.gaps('027_p_forms', 'Lepingu keel: piir, kohustus ja õigus.', 'Kirjuta lünka üks sõna või vorm. Sulgudes on vihje. Panka ei ole.', [
+        'Vene keeles „в случае болезни” on eesti keeles -mise + korral (haigestumise korral); „не позднее” = hiljemalt, „не менее” = vähemalt, „не более” = kuni.',
+      ], 'full'), 'Kordamine ühe minutiga (pikem kui, kõige olulisem). Siis B2 samm: lepingus on vähe tegusõnu ja palju piire ning nimisõnu. Lase õpilasel leida lepingust üks piir (hiljemalt), üks -mise korral ja üks „on kohustatud” ning öelda iga lause sõbrale lihtsalt. Rõhutatud on ainult vormid, mida õppija parandatud lepingus ise kirjutab.'), 3, 25),
+      hide(why(purpose(B.gaps('027_p_forms', 'Lepingu keel: piir, kohustus ja õigus.', 'Kirjuta lünka üks sõna või vorm. Sulgudes on vihje. Panka ei ole.', [
         'Seaduse järgi võib katseaeg kesta [kuni] neli kuud. (rohkem ei tohi)',
         'Põhipuhkus on [vähemalt] 28 kalendripäeva aastas. (vähem ei tohi)',
         'Töötasu makstakse [hiljemalt] järgmise kuu kümnendal kuupäeval. (hiljem ei tohi)',
@@ -647,15 +713,21 @@ export const LESSONS = withShapes({
         'on õigus + da-tegevusnimi: keelduda.',
         'Võrdlus: pikk → pikem, kui …',
         'vastavalt + alaleütlev: vastavalt seadusele.',
-      ]),
+      ]), CUT_V6_FORM),
+      voiceCorner('027_p_voice', 'õ, ä, ö, ü.', 'Kuula õpetajat ja loe järele. Hoia täishäälikud selged: õigus, tööleping, ületunnitöö, ära.', [
+        'Töötajal on õigus põhipuhkusele, mis kestab vähemalt kakskümmend kaheksa päeva aastas.',
+        'Ületunnitöö tehakse ainult poolte kokkuleppel ja selle eest makstakse tavalisest rohkem.',
+        'Töötasu makstakse hiljemalt järgmise kuu kümnendal päeval ja ainult pangaülekandega.',
+        'Kõik olulised tingimused, ka tööaeg ja töökoht, peavad olema lepingus kirjas.',
+      ], 'vokaalid', 'Hääldusnurk (v6 §2 l), 5 minutit, üks fookus — õ, ä, ö, ü. Vene keele harjumusega kõlab õ nagu ы või о, ö nagu ё, ü nagu ю: „tööleping” ja „ületunnitöö” on lepingu tähtsamad sõnad. Loe iga rida ette, õppija loeb järele, siis üksi; ütle, milline täishäälik jäi ebaselgeks. Selged sõnad aitavad jaamas 4 sõbrale nõu anda.'),
       why(tag(purpose(B.formtext('027_p_clause', 'Parandatud leping: neli punkti.', 'Tööandja saatis parandatud lepingu. Kirjuta lünka sobiv sõna või vorm. Sulgudes on vihje. Panka ei ole.', 'TÖÖLEPING (parandatud punktid)', [
         '4. Katseaeg. Töötajal on katseaeg, mis kestab [kuni|mitte rohkem kui] (ülemine piir) neli kuud. Katseaja [jooksul] (millal? aja sees) võib kumbki pool lepingu lõpetada, teatades sellest [vähemalt] (alumine piir) 15 kalendripäeva ette.',
         '',
-        '5. Töötasu. Töötasu on 1100 eurot kuus. Töötasu makstakse välja üks kord kuus, [hiljemalt] (ajapiir) järgmise kuu kümnendal kuupäeval. Lisatasu makstakse ainult pangaülekandega ja see märgitakse [palgalehele] (palgaleht; kuhu?).',
+        '5. Töötasu. Töötasu on 1100 eurot kuus enne maksude mahaarvamist. Töötasu makstakse välja üks kord kuus, [hiljemalt] (ajapiir) järgmise kuu kümnendal kuupäeval. Lisatasu makstakse ainult pangaülekandega ja see märgitakse [palgalehele] (palgaleht; kuhu?).',
         '',
-        '7. Ületunnitöö. Ületunnitöö tehakse poolte [kokkuleppel] (kokkulepe; kuidas?). Ületunnitöö [tegemise] (tegema) eest maksab tööandja poolteist korda tavalist tunnitasu.',
+        '7. Ületunnitöö. Ületunnitöö tehakse ainult poolte [kokkuleppel] (kokkulepe; kuidas?) ja see märgitakse tööaja tabelisse. Ületunnitöö [tegemise] (tegema) eest maksab tööandja poolteist korda tavalist tunnitasu.',
         '',
-        '8. Puhkus. Töötajal on [õigus] (õigus või kohustus?) põhipuhkusele 28 kalendripäeva aastas. Puhkuste ajakava tehakse [vastavalt] (+ seadusele) seadusele teatavaks iga aasta alguses.',
+        '8. Puhkus. Töötajal on [õigus] (töötaja võib, aga ei pea) põhipuhkusele 28 kalendripäeva aastas. Puhkuste ajakava tehakse [vastavalt] (+ seadusele) seadusele teatavaks iga aasta alguses.',
         '',
         '9. Haigestumine. [Haigestumise] (haigestuma) korral teatab töötaja sellest tööandjale esimesel võimalusel.',
       ]), 'Nüüd näed, kuidas õiglane leping kõlab: sama keel, aga töötaja kasuks.'), { harno: 'R3' }), [
@@ -670,7 +742,8 @@ export const LESSONS = withShapes({
         'vastavalt + alaleütlev: vastavalt seadusele.',
         '-mise korral: haigestumise korral.',
       ]),
-      why(purpose(tag(B.table('027_p_register', 'Lepingus või sõbrale?', 'Vasakul on lepingu lause. Paremas veerus ütled sama mõtte sõbrale lihtsalt. Kirjuta lünka puuduv sõna.', 'Lepingus, Sõbrale lihtsalt', [
+      purpose(draft('027_p_draft', 'kiri tööandjale', 'Kirjuta kirja algus, vähemalt 5 lauset: tänu pakkumise eest ja kaks punkti, mis ei vasta seadusele (kuni, vähemalt).', 'grammatika (piirid kuni / vähemalt / hiljemalt, -mise korral, vastavalt + -le)', [], [5, 10]), 'Kirja algus on valmis ja õpetaja märgib kolm lauset.'),
+      hide(why(purpose(tag(B.table('027_p_register', 'Lepingus või sõbrale?', 'Vasakul on lepingu lause. Paremas veerus ütled sama mõtte sõbrale lihtsalt. Kirjuta lünka puuduv sõna.', 'Lepingus, Sõbrale lihtsalt', [
         'Haigestumise korral teatab töötaja sellest tööandjale. | Kui jääd [haigeks], pead sellest tööandjale ütlema.',
         'Katseaeg kestab kuni neli kuud. | Katseaeg ei tohi olla [pikem] kui neli kuud.',
         'Töötajal on õigus põhipuhkusele vähemalt 28 kalendripäeva. | Sul on aastas vähemalt 28 päeva [puhkust].',
@@ -686,7 +759,7 @@ export const LESSONS = withShapes({
         'Poolte kokkuleppel → ainult siis, kui sa nõustud.',
         'Lepingu lõpetamisel → kui sa lahkud.',
         'Sularahas, palgalehel pole → ümbrikupalk.',
-      ]),
+      ]), CUT_V6_REGISTER),
       hide(why(teach(tag(purpose(B.gaps('027_p_offers', 'Kaks pakkumist: võrdle.', 'Sõber sai kaks tööpakkumist. Kirjuta lünka võrdlus, mis sobib andmetega.', [
         'Palk: A 1200 €, B 1100 €. Pakkumises A on palk [suurem|kõrgem] kui pakkumises B.',
         'Katseaeg: A kuus kuud, B neli kuud. B katseaeg on [lühem] ja vastab seadusele.',
@@ -701,19 +774,22 @@ export const LESSONS = withShapes({
       hide(B.know('027_p_know', ['Puhkust ei planeerita viimasel minutil: tööandja koostab iga aasta kohta puhkuste ajakava ja teeb selle töötajatele teatavaks aasta esimese kvartali jooksul. Kes tahab suvel puhata, räägib sellest juba talvel. Töösuhete küsimustele leiab vastuseid ka Tööinspektsiooni portaalist Tööelu.'], 'töölepingu seadus § 69 (Riigi Teataja); Tööinspektsioon, Tööelu portaal, „Puhkuse ajakava”', 'Kas teadsid? Puhkuste ajakava'), CUT_TIP),
     ],
     transfer: [
-      station(purpose(B.planning('027_t_plan', 'Nõu sõbrale: plaan (3 minutit).', 'Sõber kirjutab homme alla. Kirjuta märksõnad. Edukriteeriumid: 1) nimetad vähemalt kolm punkti, mis ei vasta meelespeale, ja ütled, mida seadus lubab (kuni, vähemalt); 2) seletad ühe ametliku lause lihtsalt; 3) aitad sõnastada kaks küsimust tööandjale.', ['Kolm punkti, mis ei vasta meelespeale (punkti number):', 'Kuidas ma seletan ühte punkti lihtsalt:', 'Mida vastan, kui sõber kardab küsida:', 'Kaks küsimust tööandjale:'], 1), 'Plaan aitab sul anda nõu, mis on täpne, aga ei hirmuta sõpra.'), 4, 25, { final: 'advise' }),
-      teach(tag(purpose(B.rolecards('027_t_advise', 'Nõu sõbrale enne allkirja (6–8 minutit).', 'Seleta sõbrale, mis tema lepingus on valesti, ja leppige kokku, mida ta enne allkirja tööandjalt küsib. Reageeri, kui sõber ütleb midagi, mida sa ei teadnud.',
+      hide(station(purpose(B.planning('027_t_plan', 'Nõu sõbrale: plaan (3 minutit).', 'Sõber kirjutab homme alla. Kirjuta märksõnad. Edukriteeriumid: 1) nimetad vähemalt kolm punkti, mis ei vasta meelespeale, ja ütled, mida seadus lubab (kuni, vähemalt); 2) seletad ühe ametliku lause lihtsalt; 3) aitad sõnastada kaks küsimust tööandjale.', ['Kolm punkti, mis ei vasta meelespeale (punkti number):', 'Kuidas ma seletan ühte punkti lihtsalt:', 'Mida vastan, kui sõber kardab küsida:', 'Kaks küsimust tööandjale:'], 1), 'Plaan aitab sul anda nõu, mis on täpne, aga ei hirmuta sõpra.'), 4, 25, { final: 'advise' }), CUT_V6_PLAN),
+      station(teach(mainTask(purpose(B.rolecards('027_t_advise', 'Nõu sõbrale enne allkirja (6–8 minutit).', 'Seleta sõbrale lihtsalt, mis lepingus on valesti. Leppige kokku kaks küsimust tööandjale. Reageeri, kui sõber ütleb midagi uut.',
         'Olukord: sõber tahab homme lepingule alla kirjutada ja küsib sinu arvamust.\nSinu eesmärk: sõber teab, millised punktid ei vasta seadusele, ja kirjutab üles kaks küsimust tööandjale.\nPiirang: sõber vajab tööd väga ja kardab küsida.',
         'Sõbra kaart on õpetajal: tema hirmud ja üks asi, mida sa veel ei tea.',
-        ['Seaduse järgi on katseaeg kuni …', 'Lihtsalt öeldes tähendab see, et …'], ['Aga kõik teevad nii!', 'Mis siis, kui nad mind ei võta?']), 'Tulemus: sõber teab, mida ta enne allkirja küsib, ega kirjuta alla lepingule, mis on tema kahjuks.'), { task: 'S13', main: true, level: 4 }),
-      'Õpetaja kaart: sina oled sõber. Takistused ükshaaval: 1) „Aga kõik teevad nii!” 2) „Kui ma küsin, ei võta nad mind tööle.” Varjatud info (ütle pärast teist takistust): „Ah jaa, juhataja ütles veel suuliselt, et esimesel kuul tuleb ka pühapäeviti tööl käia, aga seda ei kirjutata lepingusse.” Õpilane peab seostama selle punktiga 12 (suulised kokkulepped) ja punktiga 7 (ületunnid) ning soovitama nõuda, et see oleks kirjas või et sõber küsiks Tööinspektsioonist. Õnnestunud, kui õpilane nimetab vähemalt kolm punkti koos meelespea piiriga (kuni, vähemalt), seletab ühe ametliku lause lihtsalt, vastab ümbrikupalga kohta (haigushüvitis, pension) ja aitab sõnastada kaks küsimust tööandjale. Seejärel üks tugevus ja üks parandus.'),
-      tag(homeTask(homeLines(purpose(B.examWriting('027_t_mail', 'Kodus: kiri tööandjale enne allkirja (umbes 140 sõna).', `Kirjuta 130–150 sõna sõbra või enda nimel. Pöördumist ja algust ei anta. ${VOICE_HOME}`, 'kiri', {
+        ['Seaduse järgi on katseaeg kuni …', 'Lihtsalt öeldes tähendab see, et …'], ['Aga kõik teevad nii!', 'Mis siis, kui nad mind ei võta?']), 'Tulemus: sõber teab, mida ta enne allkirja küsib, ega kirjuta alla lepingule, mis on tema kahjuks.'), 'mediation',
+      ['Punktis … on kirjas …, aga seaduse järgi on katseaeg kuni …', 'Lihtsalt öeldes tähendab see, et …', 'Ma soovitaksin küsida, kas …'],
+      'Seleta sõbrale ka punkti 10 (koolituse kulud): miks see on küsitav, mitte kindlasti keelatud, ja kellelt ta täpse vastuse saab.', { task: 'S13' }),
+      'Õpetaja kaart: sina oled sõber. Takistused ükshaaval: 1) „Aga kõik teevad nii!” 2) „Kui ma küsin, ei võta nad mind tööle.” Varjatud info (ütle pärast teist takistust): „Ah jaa, juhataja ütles veel suuliselt, et esimesel kuul tuleb ka pühapäeviti tööl käia, aga seda ei kirjutata lepingusse.” Õpilane peab seostama selle punktiga 12 (suulised kokkulepped) ja punktiga 7 (ületunnid) ning soovitama nõuda, et see oleks kirjas või et sõber küsiks Tööinspektsioonist. Õnnestunud, kui õpilane nimetab vähemalt kolm punkti koos meelespea piiriga (kuni, vähemalt), seletab ühe ametliku lause lihtsalt, vastab ümbrikupalga kohta (haigushüvitis, pension) ja aitab sõnastada kaks küsimust tööandjale. Enne vestlust märgib õppija 3 minutiga kolm punkti, mis meelespeale ei vasta; abikaarti võib kasutada, märgi, kas õppija vajas seda. Lisaväljakutse on tugevale õppijale. Seejärel üks tugevus ja üks parandus.'), 4, 22, { final: 'advise' }),
+      exitTalk('027_t_say', 'Ütle 30 sekundiga sõbrale lihtsalt, mida üks lepingu punkt tähendab ja mida enne allkirja küsida.', ['Mis punktis on kirjas?', 'Mida see lihtsalt tähendab ja mida seadus lubab?', 'Mida sõber tööandjalt küsib?'], 'Kas õppija ütleb piiri täpselt (kuni, vähemalt, hiljemalt), kas ametlik lause sai lihtsaks ja kas nõu on selge (mida küsida ja kellelt)?', 'S13'),
+      keepPlace(purpose(selfCheck('027_t_self', ['Lugesin lepingut ja järeldasin, millised punktid on töötaja kahjuks.', 'Kasutasin lepingu keelt: kuni, vähemalt, hiljemalt, -mise korral, on õigus, vastavalt + -le.', 'Seletasin ametliku lause sõbrale lihtsalt ja andsin selge nõu.'], 'Leping kontrollitud', 'Ma oskan lepingut enne allkirja kontrollida'), 'Hindad ise, mida sa tunnis õppisid, ja tõendad seda oma lausega.')),
+      tag(homeTask(homeLines(purpose(B.examWriting('027_t_mail', 'Kodus: kiri tööandjale enne allkirja (umbes 140 sõna).', `Lõpeta tunni mustand: kiri, 130–150 sõna, sõbra või enda nimel. ${HOME_REC} ${HARJUTA}`, 'kiri', {
         situation: 'Kirjuta OÜ Põhjalaod personalijuhile enne lepingu allkirjastamist. Toon on viisakas ja kindel: sa tahad seda tööd, aga lepingus peab kõik olema korras.',
         points: ['tänu pakkumise eest ja kes sa oled', 'kaks punkti, mis ei vasta seadusele, ja mida seadus lubab', 'üks küsitav punkt (muud ülesanded või koolituskulud) ja sinu küsimus', 'palve parandada leping enne allkirja ja millal sa vastust ootad'],
         words: [130, 150],
       }), 'Tööandja parandab lepingu enne, kui keegi sellele alla kirjutab — ja näeb, et sa tead oma õigusi.'), 6)), { task: 'W13', main: true, level: 4 }),
       writingRubric('027_t_rubric', 'Hindamisjuhend: kiri tööandjale (12 punkti).', 'Piiripealne näidis (lühendatud, terve tekst on umbes 140 sõna; 7/12 ≈ 58 %, veel mitte 60 %): „Tere! Teie leping on vale. Katseaeg on liiga pikk, seadus ütleb neli kuud. Ka palk peab olema iga kuu. Puhkus on vähe. Ma ei kirjuta sellele alla. Haigestumisel korral ma teatan. Tehke uus leping homseks.” Hinnang: ülesanne 2 (kaks punkti koos seadusega on olemas, kuid tänu ja küsitav punkt puuduvad), ülesehitus 2 (lühikesed laused, lõike ja sidendeid peaaegu pole), sõnavara 2 („on vale”, „on vähe” on ebatäpsed → ei vasta seadusele, on lühem kui seadus nõuab; „Tere!” ja käsk „Tehke” ei sobi personalijuhile), grammatika 1 („Haigestumisel korral” → haigestumise korral; „palk peab olema iga kuu” → palka tuleb maksta vähemalt kord kuus; sõnajärg). Kui õppija lisab tänu, ühe küsimuse ja viisaka palve (Palun parandada lepingu punktid 4 ja 5 enne allkirjastamist) ning parandab vormid, saab ta 9/12 (75 %).', true),
-      exitCheck(purpose(B.selfcheck('027_t_self', ['Ma loen lepingut ja järeldan, millised punktid on töötaja kahjuks.', 'Ma kasutan lepingu keelt: kuni, vähemalt, hiljemalt, -mise korral, on kohustatud, on õigus.', 'Ma seletan ametliku lause sõbrale lihtsalt ja annan selge nõu.'], 'Leping kontrollitud', 'Ma oskan lepingut enne allkirja kontrollida'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.')),
       hide(station(tag(purpose(B.reading('027_t_contract', 'Sõbra tööleping', 'Loe sõbra lepingu väljavõtet ja vasta oma sõnadega.', 'Denise tööleping', 'Sõber Denis saatis sulle pildi oma töölepingust ja küsib: „Kirjutan homme alla. Kas kõik on korras?”\n\nTÖÖLEPING (väljavõte)\n\n1. Töötaja töötab laotöötajana ja tema tööaeg on 40 tundi nädalas.\n\n2. Töötajal on tööle asumise päevast alates kuuekuuline katseaeg.\n\n3. Töötasu on 1100 eurot kuus ja see makstakse välja iga kahe kuu tagant.\n\n4. Töötaja põhipuhkus on 21 kalendripäeva iga töötatud aasta eest.\n\n5. Ületunnitöö hüvitatakse töötajale samas ulatuses vaba ajaga.\n\n6. Lisatasu kuni 300 eurot kuus makstakse sularahas ja seda lepingusse ei kirjutata.', [
         ['Mida Denis sinult palub ja millal ta tahab lepingule alla kirjutada?'],
         ['Milline lepingu punkt teeb sulle esimese lugemise järel kõige rohkem muret ja miks?'],
@@ -755,14 +831,14 @@ export const LESSONS = withShapes({
     teacherPage: {
       goal: 'Радио с медиатором о конфликтах (3,5 мин), факт вместо обвинения (jäi tegemata, hilinemise tõttu, paluksin, et …), разговор со скрытой причиной; дома письмо руководителю 180 слов.',
       core: [1, 2, 4], alt: 3,
-      short: 'План Б: утверждение (3 мин); радио — один раз и утверждения 1–7; станция 3 — правило и 9 предложений; разговор без встречного требования.',
+      short: 'План Б: «Parandatud versioon» (3 мин); радио — один раз и утверждения 1–7; станция 3 — правило и письмо с пропусками, черновик 5 мин; разговор без встречного требования.',
       hook: '«Väide: parem on vaikida kui kolleegiga tülli minna.» Ученик сразу говорит, согласен ли, и одну причину, потом минуту — случай, когда кто-то не делал свою часть (работа, учёба, дом). Не исправляйте; отметьте, сказал ли он «alati» или «kunagi» — это тема урока.',
       plan: [
-        '0–5: станция 1 — утверждение и одна минута о своём случае, без фраз',
-        '5–25: станция 2 — 10 слов (2 мин), схема-круг «четыре шага» и картинка (3 мин), радио дважды (8 мин), 10 утверждений «верно / неверно», из них 2 на вывод (7 мин)',
-        '25–45: станция 3 — просьба в условном наклонении одной строкой, B2: деятель в тени, -mise tõttu, et + условное; 9 трансформаций, письмо руководителю с пропусками без банка, регистр: чат → письмо руководителю',
-        '45–70: станция 4 — ситуация A, B или C и план (3 мин), разговор с информационным пробелом (у вас скрытая причина и встречное требование, 6–8 мин), разбор',
-        '70–75: выход: три критерия и «Ma oskan …»; домашнее задание: письмо руководителю 180 слов без готового начала и голосовое 1 мин',
+        '0–5: станция 1 — «Parandatud versioon»: три отмеченных предложения из письма работодателю (027) и одна строка, что изменилось; затем утверждение (hook) устно',
+        '5–25: станция 2 — 10 слов + 3 слова повторения: vaidlus, lahendus, kahetsema (2 мин), схема-круг «четыре шага» и картинка (3 мин), радио дважды (8 мин), 10 утверждений «верно / неверно», из них 2 на вывод (7 мин)',
+        '25–49: станция 3 — просьба в условном наклонении одной строкой, B2: деятель в тени, -mise tõttu, et + условное (4 мин); письмо руководителю с 8 пропусками без банка (5 мин); черновик письма руководителю в классе (10 мин); уголок произношения: спокойная интонация (5 мин)',
+        '49–70: станция 4 — разговор с информационным пробелом: ситуация A, B или C и 3 мин заметки, разговор 6–8 мин (у вас скрытая причина и встречное требование), карточка поддержки по желанию; выход: 30 секунд — забота без обвинения (3 мин); самопроверка (3 мин); рубрика (2 мин)',
+        '70–75: домашнее задание: закончить письмо руководителю (170–190 слов), голосовое 1 мин, Harjuta → moodul 6',
         'Kui aega jääb (75–90): разговор с руководителем — договорённость не выполняется две недели; ученик называет факты, не обвиняет и соглашается с решением или предлагает своё',
       ],
       sources: 'Подкаст «Meeskond» — учебный текст KeeleSepp (ведущий Tarmo и медиатор Piret вымышлены). Общие факты: при споре с работодателем сначала бесплатная консультация юриста Tööinspektsioon, затем töövaidluskomisjon.',
@@ -780,14 +856,15 @@ export const LESSONS = withShapes({
       ],
     },
     discover: [
-      station(inLesson(teach(tag(purpose(B.speaking('028_d_talk', 'Väide: parem on vaikida kui kolleegiga tülli minna.', 'Ütle kohe, kas oled väitega nõus, ja üks põhjus. Siis räägi umbes minut: millal pidid sina kellegi teise töö ära tegema (tööl, koolis või kodus) ja mida sa tegid.', [
+      station(half(purpose(revision('028_d_revise', 'b1b2-027', 'Kirjuta ümber kolm lauset, mille õpetaja sinu kirjas tööandjale märkis. Ütle ühe reaga, mis muutus.'), 'Sinu kiri saab paremaks ja sa näed oma vigu.')), 1, 5),
+      hide(inLesson(teach(tag(purpose(B.speaking('028_d_talk', 'Väide: parem on vaikida kui kolleegiga tülli minna.', 'Ütle kohe, kas oled väitega nõus, ja üks põhjus. Siis räägi umbes minut: millal pidid sina kellegi teise töö ära tegema (tööl, koolis või kodus) ja mida sa tegid.', [
         'Väide: „Parem on vaikida kui kolleegiga tülli minna.” Kas oled nõus? Miks?',
         'Millal pidid sina kellegi teise töö ära tegema? Mida sa tegid?',
       ], [60, 90]), 'Sinu kogemus näitab, millised sõnad tülis aitavad ja millised teevad asja hullemaks.'), { task: 'S07', fluency: true }),
-      'Üks-ühele: räägi ka ise üks lugu. Ära paranda; lõpus ütle, kas õpilane ütles mõne „alati” või „kunagi” — see on tunni teema.')), 1, 5),
-      station(tag(B.vocab('028_d_vocab', 'Tunni sõnad.', ['vahetus — смена', 'hilinema — опаздывать', 'süüdistama — обвинять', 'süüdistus — обвинение', 'mõju — последствие', 'ettepanek — предложение', 'kompromiss — компромисс', 'pinge — напряжение', 'lepitaja — медиатор', 'kokkulepe — договорённость']), { topic: ['süüdistama', 'lepitaja'] }), 2, 20),
+      'Üks-ühele: räägi ka ise üks lugu. Ära paranda; lõpus ütle, kas õpilane ütles mõne „alati” või „kunagi” — see on tunni teema.')), CUT_V6_HOOK),
+      station(half(withReview(tag(B.vocab('028_d_vocab', 'Tunni sõnad.', ['vahetus — смена', 'hilinema — опаздывать', 'süüdistama — обвинять', 'süüdistus — обвинение', 'mõju — последствие', 'ettepanek — предложение', 'kompromiss — компромисс', 'pinge — напряжение', 'lepitaja — медиатор', 'kokkulepe — договорённость']), { topic: ['süüdistama', 'lepitaja'] }), ['vaidlus', 'lahendus', 'kahetsema'])), 2, 20),
       purpose(B.diagram('028_d_scheme', 'cycle', { title: 'Skeem: mure ilma süüdistuseta on ring.', instruction: 'Vaata skeemi enne kuulamist. Kuulates märgi, millise sammu kohta lepitaja näite toob ja mis juhtub, kui üks samm jääb vahele.', center: 'Rahulik vestlus', nodes: 'Fakt: millal ja mitu korda — mitte „alati”\nMõju: mis sellest juhtus\nMina-sõnum: mul on raske, kui …\nKüsimus ja ettepanek: mis juhtus? kas me saaksime …?\nKokkulepe kirja: kes mida teeb ja millal räägime uuesti' }, 'full', 'g_read'), 'Skeem näitab, kuidas väike mure ei kasva tüliks.'),
-      why(teach(tag(purpose(B.examListen('028_d_listen', 'Kuulamine: raadiosaade „Meeskond”.', 'Raadiosaates „Meeskond” räägib saatejuht lepitajaga tülidest tööl. Loe enne väited läbi. Kuula saadet kaks korda ja otsusta iga väite kohta: õige või vale.', 'truefalse', [
+      why(teach(tag(withSource(purpose(B.examListen('028_d_listen', 'Kuulamine: raadiosaade „Meeskond”.', 'Raadiosaates „Meeskond” räägib saatejuht lepitajaga tülidest tööl. Loe enne väited läbi. Kuula saadet kaks korda ja otsusta iga väite kohta: õige või vale.', 'truefalse', [
         'Tarmo: Tere tulemast saatesse „Meeskond”! Täna räägime tülidest tööl. Minu külaline on lepitaja Piret, kes aitab meeskondadel vaidlusi lahendada. Piret, millest tülid tööl tavaliselt algavad?',
         'Piret: Harva suurtest asjadest. Tavaliselt algab kõik väikesest murest, millest keegi ei räägi. Kolleeg jääb paar korda hiljaks, keegi jätab nõud kraanikaussi, keegi räägib telefonis liiga valjusti. Inimesed vaikivad nädal, kaks, kuu. Ja siis ühel hommikul plahvatab keegi ning ütleb lause, mida ta hiljem kahetseb.',
         'Tarmo: Mis lause see tavaliselt on?',
@@ -814,7 +891,7 @@ export const LESSONS = withShapes({
         ['Piret soovitab murest kõigepealt juhile rääkida.', false],
         ['Piret arvates on raske jutu jaoks sõnum parem kui vestlus, sest see on lihtsam.', false],
         ['Kirjalik kokkuvõte aitab hiljem meeles pidada, mida kokku lepiti.', true],
-      ], 'g_read'), 'Kuuled, kuidas lepitaja tülist räägib; kohe räägid sama rahulikult oma murest.'), { voice: 'interview', task: 'L05', harno: 'L4' }),
+      ], 'g_read'), 'Kuuled, kuidas lepitaja tülist räägib; kohe räägid sama rahulikult oma murest.'), 'KeeleSepp õppesaade „Meeskond” (raadiosaate vormis, kohandatud B2 tasemele)'), { voice: 'interview', task: 'L05', harno: 'L4' }),
       'Kuulamine, 20 minutit koos sõnade, skeemi ja pildiga (umbes 3,5 minutit, kaks korda). Enne kuulamist küsi pildi järgi: mida näitavad kell ja töökaust ning mida mees mõtleb? Õpilane loeb väited ja joonib alla võtmesõnad. Pärast: õpilane ütleb iga skeemi sammu kohta Piret näite ja paneb tähele, et Piret ei ütle kordagi „sa oled laisk”. Väited 7 ja 9 on järeldusväited (lepitaja hoiak): nõua põhjendust kuuldust. Saade on õppetekst, inimesed on välja mõeldud.'), [
         'Vale: „Harva suurtest asjadest. Tavaliselt algab kõik väikesest murest.”',
         'Õige: „Inimesed vaikivad nädal, kaks, kuu.”',
@@ -850,14 +927,15 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(teach(B.notice('028_p_notice', 'Märka: kuidas öelda fakt ilma süüdistuseta?', [
-        'Saatest: **Sel nädalal algas vahetus** kolm korda veerand tundi hiljem · **Seetõttu pidid** kaks inimest … · **Mul on raske**, kui … · **Kas me saaksime** …? · süüdistus: „Sa jääd **alati** hiljaks!”',
-        'Kordamine (B1): ettepanek tingivas kõneviisis — **Kas me saaksime** …? · **Võib-olla võiksid** …',
-        'B2: tegija jääb varju — „Sa jätsid ukse lahti.” → Laouks **jäi lahti**. · „Sa ei teinud aruannet.” → Aruanne **jäi tegemata** (jääma + -mata) · „Sa lubasid …” → **Kokku lepiti**, et … (umbisikuline).',
-        'B2: nimisõna tegevuse asemel — „Kuna sa hilinesid, …” → **Hilinemise tõttu** … · Pideva **müra tõttu** ei kuule ma klienti · -mine → **-mise tõttu / -mise pärast / -mise asemel**.',
-        'B2: palve et-lausega — **Ma paluksin, et** sa **annaksid** ette teada. · **Oleks hea, kui** me **lepiksime** kokku … · **Kas oleks võimalik, et** me **muudaksime** …? (tingiv kõneviis ka kõrvallauses).',
-        'Kirjas juhile: **faktid** (kuupäev, mitu korda) → **mõju** → mida **on juba proovitud** → **ettepanek** — mitte „kõik on pahased”.',
-      ], 'full'), 'Kordamine ühe minutiga (kas me saaksime, võib-olla võiksid). Siis B2 samm: süüdistus elab grammatikas („sa jätsid”, „sa ei teinud”). Lase õpilasel öelda saatest üks fakt ja üks süüdistus ning muuta süüdistus faktiks kahel viisil (laouks jäi lahti; hilinemise tõttu …).'), 3, 20),
-      why(purpose(B.transformation('028_p_forms', 'Süüdistusest faktiks.', 'Kirjuta lause uuesti nii, et see ütleb fakti või palub viisakalt. Alusta antud sõnadega. Panka ei ole.', [
+        'Saatest: Sel nädalal algas vahetus kolm korda veerand tundi hiljem · Seetõttu pidid kaks inimest … · Mul on raske, kui … · Kas me saaksime …? · süüdistus: „Sa jääd alati hiljaks!”',
+        'Kordamine (B1): ettepanek tingivas kõneviisis — Kas me saaksime …? · Võib-olla **võiksime** …',
+        'B2: tegija jääb varju — „Sa jätsid ukse lahti.” → Laouks jäi lahti. · „Sa ei saatnud kaupa välja.” → Kaup jäi **väljastamata** (jääma + -mata) · „Sa lubasid …” → Me **leppisime** kokku, et … / Kokku lepiti, et … (fakt, mitte etteheide).',
+        'B2: nimisõna tegevuse asemel — „Kuna sa hilinesid, …” → Hilinemise tõttu … · vahetus algas **hilinemisega** · bussigraafiku **muutmise** tõttu · -mine → -mise **tõttu** / -mise **pärast**.',
+        'B2: palve et-lausega — Ma **paluksin**, et sa annaksid ette teada. · **Oleks** hea, kui me lepiksime kokku … · Kas oleks võimalik, et me muudaksime …? (tingiv kõneviis ka kõrvallauses).',
+        'Kirjas juhile: faktid (kuupäev, mitu korda) → mõju → mida on juba proovitud → ettepanek — mitte „kõik on pahased”.',
+        'Vene keeles „из-за опоздания” on eesti keeles -mise tõttu (hilinemise tõttu); „осталось несделанным” = jäi tegemata — tegija jääb varju.',
+      ], 'full'), 'Kordamine ühe minutiga (kas me saaksime, võib-olla võiksime). Siis B2 samm: süüdistus elab grammatikas („sa jätsid”, „sa ei teinud”). Lase õpilasel öelda saatest üks fakt ja üks süüdistus ning muuta süüdistus faktiks kahel viisil (laouks jäi lahti; hilinemise tõttu …). Rõhutatud on ainult vormid, mida õppija kirjas juhile ise kirjutab.'), 3, 24),
+      hide(why(purpose(B.transformation('028_p_forms', 'Süüdistusest faktiks.', 'Kirjuta lause uuesti nii, et see ütleb fakti või palub viisakalt. Alusta antud sõnadega. Panka ei ole.', [
         ['Sa jätsid jälle laoukse lahti.', 'Laouks …', 'Laouks jäi lahti.|Laouks jäi jälle lahti.'],
         ['Sa ei teinud nädala aruannet valmis.', 'Nädala aruanne …', 'Nädala aruanne jäi tegemata.|Nädala aruanne jäi valmis tegemata.'],
         ['Sa lubasid koosolekul, et saadad tabeli reedeks.', 'Koosolekul lepiti kokku, et …', 'Koosolekul lepiti kokku, et tabel saadetakse reedeks.|Koosolekul lepiti kokku, et tabel saadetakse ära reedeks.'],
@@ -877,7 +955,13 @@ export const LESSONS = withShapes({
         'Peame → oleks hea, kui + tingiv kõneviis: lahendaksime.',
         '„Alati” → fakt kuupäevaga ja -mata: eile ja täna jäi kassa korrastamata.',
         'Ähvardus → kas oleks võimalik, et + tingiv kõneviis: muudaksime.',
-      ]),
+      ]), CUT_V6_FORM),
+      voiceCorner('028_p_voice', 'rahulik intonatsioon.', 'Kuula õpetajat ja loe järele. Fakt ja küsimus kõlavad rahulikult, hääl ei tõuse etteheiteks.', [
+        'Sel nädalal algas vahetus kolmel päeval veerand tundi hiljem.',
+        'Mul on raske, kui ma ei tea, kas saan sinu peale loota.',
+        'Mis juhtus?',
+        'Kas me saaksime midagi koos muuta?',
+      ], 'intonatsioon', 'Hääldusnurk (v6 §2 l), 5 minutit, üks fookus — intonatsioon. Eesti küsimus küsisõnaga (Mis juhtus?) langeb lõpus; kõrge ja terav hääl teeb rahulikust faktist süüdistuse. Loe iga rida esmalt ärritunult, siis rahulikult; õppija kordab rahulikku varianti. Sama toon aitab jaamas 4 vestluses.'),
       why(purpose(B.formtext('028_p_mail', 'Kiri juhile: palun abi.', 'Vahetuse vanem kirjutab juhile. Kirjuta lünka sobiv sõna või vorm. Sulgudes on vihje. Panka ei ole.', 'Teema: hommikuse vahetuse algus', [
         'Tere!',
         '',
@@ -887,7 +971,7 @@ export const LESSONS = withShapes({
         '',
         'Rääkisime kolleegiga kaks nädalat tagasi ja [leppisime] (kokku leppima; meie) kokku, et ta annab hilinemisest ette teada. Selgus, et bussigraafiku [muutmise] (muutma) tõttu jõuab ta tööle alles pärast vahetuse algust.',
         '',
-        'Kokkulepe on kahjuks pidanud ainult osaliselt. Seetõttu [paluksin] (paluma; viisakalt), et arutaksime koos, kas vahetuse algust oleks võimalik nihutada. Ise pakun, et me [võiksime] (võima; ettepanek, meie) proovida uut algusaega kaks nädalat. [Oleks] (olema; viisakalt) hea, kui leiaksime aega järgmisel nädalal.',
+        'Kokkulepe on kahjuks pidanud ainult osaliselt. Seetõttu [paluksin] (paluma; viisakalt), et arutaksime koos, kas vahetuse algust saaks nihutada. Ise pakun, et me [võiksime] (võima; ettepanek, meie) proovida uut algusaega kaks nädalat. [Oleks] (olema; viisakalt) hea, kui leiaksime aega järgmisel nädalal.',
         '',
         'Lugupidamisega\nhommikuse vahetuse vanem',
       ]), 'Selline kiri annab juhile faktid ja lahenduse, mitte kaebuse.'), [
@@ -900,7 +984,8 @@ export const LESSONS = withShapes({
         'Ettepanek → tingiv kõneviis: võiksime.',
         'Viisakas soov → oleks hea, kui …',
       ]),
-      why(purpose(tag(B.table('028_p_register', 'Vestlusgrupis või kirjas juhile?', 'Vasakul on lause töö vestlusgrupist. Paremas veerus on sama mõte kirjas juhile. Kirjuta lünka puuduv sõna.', 'Vestlusgrupis, Kirjas juhile', [
+      purpose(draft('028_p_draft', 'kiri juhile', 'Kirjuta kirja algus, vähemalt 6 lauset: mure, kaks fakti kuupäevadega ja mõju, ilma „alati” ja „kunagi”.', 'ülesande täitmine ja register (faktid, mitte süüdistus; viisakas toon juhile)', [], [6, 9]), 'Kirja algus on valmis ja õpetaja märgib kolm lauset.'),
+      hide(why(purpose(tag(B.table('028_p_register', 'Vestlusgrupis või kirjas juhile?', 'Vasakul on lause töö vestlusgrupist. Paremas veerus on sama mõte kirjas juhile. Kirjuta lünka puuduv sõna.', 'Vestlusgrupis, Kirjas juhile', [
         'Jälle on keegi hiljaks jäänud!!! | Sel nädalal algas vahetus kolm korda [hilinemisega].',
         'Kõik on pahased. | Meeskonnas on tekkinud [pinge].',
         'Kaup jäi jälle välja saatmata, sest keegi ei teinud oma tööd. | Kaup jäi kahel päeval õigel ajal [väljastamata].',
@@ -916,7 +1001,7 @@ export const LESSONS = withShapes({
         'Käsk → viisakas palve: paluksin.',
         'Ta lubas → umbisikuline: lepiti kokku.',
         'Käsk → küsimus: kas oleks võimalik …?',
-      ]),
+      ]), CUT_V6_REGISTER),
       hide(why(tag(purpose(B.choice('028_p_better', 'Mis lause aitab?', 'Vali iga olukorra jaoks lause, mis ütleb fakti või ettepaneku, ei süüdista ja on keeleliselt õige.', [
         ['Kolleeg jättis nädal aega oma tassid köögilauale.', 'Sel nädalal jäid köögis kolm korda sinu tassid lauale.', 'Sa ei pese kunagi oma tasse!', 'Sina oled meie köögis kõige laisem.'],
         ['Kursusekaaslane ei saatnud ühise esitluse oma osa tähtajaks.', 'Tähtaeg oli eile ja sinu osa ei ole veel kaustas.', 'Sind see esitlus üldse ei huvita.', 'Sa jätad alati kõik viimasele minutile.'],
@@ -927,20 +1012,23 @@ export const LESSONS = withShapes({
       ], 'full', 'g_notice'), 'Õige lause hoiab tööl head suhet; vale lause teeb väikesest murest tüli.'), { task: 'G14' }), OLD_WHY['028_p_better']), CUT_DRILL),
     ],
     transfer: [
-      station(purpose(B.planning('028_t_plan', 'Vestlus: olukord ja plaan (3 minutit).', 'Vali üks olukord. A) Töö: kolleeg tuli sel kuul viis korda hiljem ja sina tegid tema töö; kahel päeval jäi sul lõunapaus vahele. B) Kool: kursusekaaslane, kellega teete koos esitlust, ei ole kahe nädala jooksul vastanud ja esitlus on reedel. C) Kodu: korterikaaslane ei vii prügi välja, kuigi lepiti kokku, et teeb seda esmaspäeviti ja neljapäeviti. Kirjuta märksõnad. Edukriteeriumid: 1) vähemalt kaks fakti ilma „alati / kunagi”-ta; 2) mina-sõnum ja küsimus põhjuse kohta; 3) kokkulepe: kes, mida ja millest alates.', ['Minu olukord (A, B või C):', 'Kaks fakti ja mõju:', 'Mina-sõnum ja küsimus:', 'Minu ettepanek (kompromiss):'], 1), 'Kui faktid on enne kirjas, ei lähe vestlus süüdistusteks.'), 4, 25, { final: 'negotiate' }),
-      teach(tag(purpose(B.rolecards('028_t_talk', 'Räägi temaga (6–8 minutit).', 'Räägi teise inimesega oma olukorrast ja leppige kokku lahendus, mis sobib mõlemale. Reageeri, kui ta ütleb midagi, mida sa ei teadnud.',
-        'Olukord: valitud olukord A, B või C. Teine inimene ei tea veel, et see sind häirib.\nSinu eesmärk: rahulik kokkulepe — kes teeb mida ja millest alates.\nPiirang: sa ei tea, miks ta nii teeb; küsi temalt.',
+      hide(station(purpose(B.planning('028_t_plan', 'Vestlus: olukord ja plaan (3 minutit).', 'Vali üks olukord. A) Töö: kolleeg tuli sel kuul viis korda hiljem ja sina tegid tema töö; kahel päeval jäi sul lõunapaus vahele. B) Kool: kursusekaaslane, kellega teete koos esitlust, ei ole kahe nädala jooksul vastanud ja esitlus on reedel. C) Kodu: korterikaaslane ei vii prügi välja, kuigi lepiti kokku, et teeb seda esmaspäeviti ja neljapäeviti. Kirjuta märksõnad. Edukriteeriumid: 1) vähemalt kaks fakti ilma „alati / kunagi”-ta; 2) mina-sõnum ja küsimus põhjuse kohta; 3) kokkulepe: kes, mida ja millest alates.', ['Minu olukord (A, B või C):', 'Kaks fakti ja mõju:', 'Mina-sõnum ja küsimus:', 'Minu ettepanek (kompromiss):'], 1), 'Kui faktid on enne kirjas, ei lähe vestlus süüdistusteks.'), 4, 25, { final: 'negotiate' }), CUT_V6_PLAN),
+      station(teach(mainTask(purpose(B.rolecards('028_t_talk', 'Räägi temaga (6–8 minutit).', 'Vali olukord A, B või C. Räägi murest faktidega ja leppige kokku lahendus. Reageeri, kui ta ütleb midagi uut.',
+        'Olukord (vali üks): A) Töö: kolleeg tuli sel kuul viis korda hiljem, sina tegid tema töö ja kahel päeval jäi lõunapaus vahele. B) Kool: kursusekaaslane, kellega teete reedeks esitlust, ei ole kaks nädalat vastanud. C) Kodu: korterikaaslane ei vii prügi välja, kuigi lepiti kokku, et teeb seda esmaspäeviti ja neljapäeviti. Teine inimene ei tea veel, et see sind häirib.\nSinu eesmärk: rahulik kokkulepe — kes teeb mida ja millest alates.\nPiirang: sa ei tea, miks ta nii teeb; küsi temalt.',
         'Teise inimese kaart on õpetajal: tema põhjus ja üks vastunõue.',
-        ['Sel nädalal algas … Seetõttu …', 'Ma paluksin, et …'], ['Aga sina ka …!', 'Mul on põhjus: …']), 'Tulemus: kokkulepe, mille te mõlemad päriselt täidate.'), { task: 'S05', main: true, level: 4 }),
-      'Õpetaja kaart (A: kolleeg, B: kursusekaaslane, C: korterikaaslane). Varjatud info: A — lasteaed avab alles kell 7.45 ja sa ei saa last varem viia; B — sinu vanaema on haiglas, telefon oli mitu päeva kinni; C — sa arvasid, et prügi viib see, kes viimasena köögist lahkub. Üks vastunõue: „Aga sina jätad ka …” (nõud, vahetuse kaardi, esitluse failid). Takistused ükshaaval: 1) alguses kaitse end („Kes sulle seda ütles?”); 2) kui õpilane ütleb „alati” või „kunagi”, solvu; 3) kui ta küsib põhjust, räägi. Õnnestunud, kui õpilane ütleb vähemalt kaks fakti ilma „alati / kunagi”-ta, ühe mina-sõnumi, küsib põhjust, reageerib vastunõudele ja te jõuate kokkuleppele (kes, mida, millest alates). Seejärel üks tugevus ja üks parandus.'),
-      teach(tag(homeTask(homeLines(purpose(B.examWriting('028_t_boss', 'Kodus: kiri juhile (umbes 180 sõna).', `Kirjuta 170–190 sõna. Pöördumist ja algust ei anta. ${VOICE_HOME}`, 'kiri', {
+        ['Sel nädalal algas … Seetõttu …', 'Ma paluksin, et …'], ['Aga sina ka …!', 'Mul on põhjus: …']), 'Tulemus: kokkulepe, mille te mõlemad päriselt täidate.'), 'infogap',
+      ['Sel nädalal juhtus … mitu korda. Seetõttu …', 'Mul on raske, kui … Mis juhtus?', 'Ma paluksin, et … Kas leppime kokku, et …?'],
+      'Pane kokkulepe lõpus ühe lausega kirja: kes teeb mida, millest alates ja millal te seda koos kontrollite.', { task: 'S05' }),
+      'Õpetaja kaart (A: kolleeg, B: kursusekaaslane, C: korterikaaslane). Varjatud info: A — lasteaed avab alles kell 7.45 ja sa ei saa last varem viia; B — sinu vanaema on haiglas, telefon oli mitu päeva kinni; C — sa arvasid, et prügi viib see, kes viimasena köögist lahkub. Üks vastunõue: „Aga sina jätad ka …” (nõud, vahetuse kaardi, esitluse failid). Takistused ükshaaval: 1) alguses kaitse end („Kes sulle seda ütles?”); 2) kui õpilane ütleb „alati” või „kunagi”, solvu; 3) kui ta küsib põhjust, räägi. Õnnestunud, kui õpilane ütleb vähemalt kaks fakti ilma „alati / kunagi”-ta, ühe mina-sõnumi, küsib põhjust, reageerib vastunõudele ja te jõuate kokkuleppele (kes, mida, millest alates). Enne vestlust valib õppija olukorra ja märgib 3 minutiga kaks fakti; abikaarti võib kasutada, märgi, kas õppija vajas seda. Lisaväljakutse on tugevale õppijale. Seejärel üks tugevus ja üks parandus.'), 4, 21, { final: 'negotiate' }),
+      exitTalk('028_t_say', 'Ütle 30 sekundiga oma mure ilma süüdistuseta: fakt, mõju, mina-sõnum ja ettepanek.', ['Mis juhtus, millal ja mitu korda?', 'Mis sellest juhtus?', 'Mida sa palud või pakud?'], 'Kas õppija ütleb fakti ilma „alati / kunagi”-ta, kas mina-sõnum on olemas ja kas palve on tingivas kõneviisis (paluksin, et …)?', 'S05'),
+      keepPlace(purpose(selfCheck('028_t_self', ['Sain saatest aru ja järeldasin lepitaja hoiaku.', 'Ütlesin fakti ilma süüdistuseta: jäi tegemata, hilinemise tõttu, paluksin, et …', 'Küsisin põhjust, reageerisin vastunõudele ja leppisin kokku lahenduse.'], 'Kokkulepe tehtud', 'Ma oskan tülist rahulikult rääkida'), 'Hindad ise, mida sa tunnis õppisid, ja tõendad seda oma lausega.')),
+      teach(tag(homeTask(homeLines(purpose(B.examWriting('028_t_boss', 'Kodus: kiri juhile (umbes 180 sõna).', `Lõpeta tunni mustand: kiri juhile, 170–190 sõna. ${HOME_REC} ${HARJUTA}`, 'kiri', {
         situation: 'Kokkulepe, mille tunnis vestluses tegid, ei ole kaks nädalat pidanud. Kirjuta juhile (koolis õppejõule, kodus korteriühistu esimehele) ja palu abi. Ära süüdista: kasuta fakte.',
         points: ['mis on mure ja et sa ei soovi kedagi süüdistada', 'faktid (kuupäevad, mitu korda) ja mõju', 'mida olete juba proovinud ja mis selgus', 'sinu ettepanek ja palve kohtumiseks'],
         words: [170, 190],
       }), 'Juht saab aidata, sest ta näeb fakte ja lahendust, mitte kuulujutte.'), 3)), { task: 'W13', main: true, level: 4 }),
       'Kodus kirjutab iga õppija oma kirja üksi. Järgmise tunni alguses oled sina juht: loe kiri, küsi üks täpsustav küsimus („Mis kuupäevadel see juhtus?”) ja ütle, kas kirjas on fakt, mõju, proovitud lahendus ja ettepanek.'),
       writingRubric('028_t_rubric', 'Hindamisjuhend: kiri juhile (12 punkti).', 'Piiripealne näidis (lühendatud, terve tekst on umbes 180 sõna; 7/12 ≈ 58 %, veel mitte 60 %): „Tere! Mul on probleem. Minu kolleeg jääb alati hiljaks ja ma pean tema tööd tegema. Ta ei hooli üldse. Me rääkisime ja ta lubas, aga ei teinud. Kõik on pahased. Palun tehke midagi, et ta tuleks õigel ajal. Ma paluksin, et te räägite temaga.” Hinnang: ülesanne 2 (mure ja proovitud lahendus on olemas, kuid faktid ja oma ettepanek puuduvad), ülesehitus 2 (järjekord on selge, kuid lõike ja sidendeid peaaegu ei ole), sõnavara 1 („alati”, „ei hooli üldse”, „kõik on pahased” on süüdistused, mitte faktid; „Tehke midagi” ei sobi juhile), grammatika 2 („Ma paluksin, et te räägite” → et te räägiksite; muidu vormid on enamasti õiged). Kui õppija asendab süüdistused kuupäevade ja mõjuga (Novembris algas vahetus kuuel päeval hilinemisega …), lisab ettepaneku ja parandab et-lause, saab ta 9/12 (75 %).', true),
-      exitCheck(purpose(B.selfcheck('028_t_self', ['Ma saan saatest aru ja järeldan lepitaja hoiaku.', 'Ma ütlen fakti ilma süüdistuseta: jäi tegemata, hilinemise tõttu, paluksin, et …', 'Ma küsin põhjust, reageerin vastunõudele ja lepin kokku lahenduse.'], 'Kokkulepe tehtud', 'Ma oskan tülist rahulikult rääkida'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.')),
       hide(station(tag(purpose(B.reading('028_t_card', 'Sinu olukord', 'Vali üks olukord ja kirjuta enne rääkimist üles.', 'Kolm olukorda', 'Vali üks olukord:\n\nA) Töö: kolleeg tuli sel kuul viis korda hiljem ja sina tegid tema töö. Kahel päeval jäi sul lõunapaus vahele.\n\nB) Kool: kursusekaaslane, kellega teete koos esitlust, ei ole kahe nädala jooksul vastanud ja esitlus on reedel.\n\nC) Kodu: korterikaaslane ei vii prügi välja, kuigi lepiti kokku, et teeb seda esmaspäeviti ja neljapäeviti.', [
         ['Kaks fakti: millal ja mitu korda?'],
         ['Üks mõju: mis juhtus sinuga või teistega?'],
@@ -975,14 +1063,14 @@ export const LESSONS = withShapes({
     teacherPage: {
       goal: 'Статья «Hobist äriks» (≈ 500 слов, вывод), язык плана и условия (kavatsen + da, selleks et, eeldusel, et, -des), презентация идеи банку со скрытой информацией; дома рассуждение 180 слов.',
       core: [1, 2, 4], alt: 3,
-      short: 'План Б: утверждение (3 мин); статья — абзацы 1–4 и вопросы 1–5; станция 3 — правило и 10 предложений; презентация без вашей новости.',
+      short: 'План Б: «Parandatud versioon» (3 мин); статья — абзацы 1–4 и вопросы 1–5; станция 3 — правило и план с пропусками, черновик 5 мин; презентация без вашей новости.',
       hook: '«Väide: hobist ei tohiks teha tööd.» Ученик сразу говорит, согласен ли, и одну причину, потом минуту — что он умеет так хорошо, что его просят о помощи, и брал ли он за это деньги. Вы не спорите и не исправляете.',
       plan: [
-        '0–5: станция 1 — утверждение и одна минута о своём умении, без фраз',
-        '5–25: станция 2 — 10 слов (2 мин), схема ettevõtluskonto / FIE и картинка (3 мин), статья (8 мин), 7 вопросов, из них 3 на вывод (7 мин)',
-        '25–45: станция 3 — «за и против» одной строкой, B2: план и условие; 10 предложений, план на одну страницу с 9 пропусками без банка, регистр: чат с другом → план для банка',
-        '45–70: станция 4 — карточка идеи (5 мин), презентация 2 минуты «работнику банка» с вопросами и скрытой информацией (6–8 мин), разбор',
-        '70–75: выход: три критерия и «Ma oskan …»; домашнее задание: рассуждение 180 слов без готового начала и голосовое 1 мин',
+        '0–5: станция 1 — «Parandatud versioon»: три отмеченных предложения из письма руководителю (028) и одна строка, что изменилось; затем утверждение (hook) устно',
+        '5–23: станция 2 — 10 слов + 3 слова повторения: loobuma, hobi, kahetsema (2 мин), схема ettevõtluskonto / FIE и картинка (3 мин), статья (8 мин), 7 вопросов, из них 3 на вывод (5 мин)',
+        '23–48: станция 3 — «за и против» одной строкой, B2: план и условие (5 мин); уголок произношения: долгие звуки (5 мин); план на одну страницу с 9 пропусками без банка (5 мин); черновик рассуждения в классе (10 мин)',
+        '48–70: станция 4 — 3 мин заметки (идея, клиент, цена, условие), презентация 2 минуты «работнику банка» с вопросами и скрытой информацией (6–8 мин), карточка поддержки по желанию; выход: 30 секунд — план и первый шаг (3 мин); самопроверка (3 мин); рубрика (3 мин)',
+        '70–75: домашнее задание: закончить рассуждение (170–190 слов), одногруппник отвечает (две звезды, пожелание, контраргумент), голосовое 1 мин, Harjuta → moodul 6',
         'Kui aega jääb (75–90): мини-дебаты «должно ли хобби остаться хобби?» — каждый 1 минута, потом 3 минуты свободно, голосование',
       ],
       sources: 'Статья — учебный текст KeeleSepp, без статистики. Общие факты (Maksu- ja Tolliamet, eesti.ee): ettevõtluskonto — банк сам перечисляет налог, расходы не вычитаются; FIE ведёт учёт и подаёт декларации, может вычитать расходы, отвечает всем личным имуществом. Налоговых советов сверх этого не давайте: точные вопросы — в Maksu- ja Tolliamet.',
@@ -1000,14 +1088,15 @@ export const LESSONS = withShapes({
       ],
     },
     discover: [
-      station(inLesson(teach(tag(purpose(B.speaking('029_d_talk', 'Väide: hobist ei tohiks teha tööd.', 'Ütle kohe, kas oled väitega nõus, ja üks põhjus. Siis räägi umbes minut: mida sa oskad nii hästi, et teised küsivad sinult abi, ja kas oled selle eest kunagi raha saanud.', [
+      station(half(purpose(revision('029_d_revise', 'b1b2-028', 'Kirjuta ümber kolm lauset, mille õpetaja sinu kirjas juhile märkis. Ütle ühe reaga, mis muutus.'), 'Sinu kiri saab paremaks ja sa näed oma vigu.')), 1, 5),
+      hide(inLesson(teach(tag(purpose(B.speaking('029_d_talk', 'Väide: hobist ei tohiks teha tööd.', 'Ütle kohe, kas oled väitega nõus, ja üks põhjus. Siis räägi umbes minut: mida sa oskad nii hästi, et teised küsivad sinult abi, ja kas oled selle eest kunagi raha saanud.', [
         'Väide: „Hobist ei tohiks teha tööd.” Kas oled nõus? Miks?',
         'Mida sa oskad nii hästi, et teised küsivad sinult abi? Kas oled selle eest raha saanud?',
       ], [60, 90]), 'Sinu oskus on selle tunni projekti algus.'), { task: 'S02', fluency: true }),
-      'Üks-ühele: räägi ka ise, mida oskad ja kas oled selle eest raha saanud. Ära paranda; kirjuta tahvlile õpilase oskus — sellest saab jaamas 4 idee kaart. Kui õpilane ütleb „ma ei oska midagi”, küsi: „Mida su sõbrad või pere sinult kõige sagedamini paluvad?”')), 1, 5),
-      station(tag(B.vocab('029_d_vocab', 'Tunni sõnad.', ['ettevõtja — предприниматель', 'ettevõtluskonto — предпринимательский счёт', 'FIE (füüsilisest isikust ettevõtja) — ИП', 'tellimus — заказ', 'tulu — доход', 'kulu — расход', 'maha arvama — вычитать', 'vastutama — отвечать', 'tagasiside — обратная связь', 'kavatsema — намереваться']), { topic: ['ettevõtluskonto', 'FIE (füüsilisest isikust ettevõtja)'] }), 2, 20),
+      'Üks-ühele: räägi ka ise, mida oskad ja kas oled selle eest raha saanud. Ära paranda; kirjuta tahvlile õpilase oskus — sellest saab jaamas 4 idee kaart. Kui õpilane ütleb „ma ei oska midagi”, küsi: „Mida su sõbrad või pere sinult kõige sagedamini paluvad?”')), CUT_V6_HOOK),
+      station(half(withReview(tag(B.vocab('029_d_vocab', 'Tunni sõnad.', ['ettevõtja — предприниматель', 'ettevõtluskonto — предпринимательский счёт', 'FIE (füüsilisest isikust ettevõtja) — ИП', 'tellimus — заказ', 'tulu — доход', 'kulu — расход', 'maha arvama — вычитать', 'vastutama — отвечать', 'tagasiside — обратная связь', 'kavatsema — намереваться']), { topic: ['ettevõtluskonto', 'FIE (füüsilisest isikust ettevõtja)'] }), ['loobuma', 'hobi', 'kahetsema'])), 2, 18),
       purpose(B.diagram('029_d_scheme', 'compare', { title: 'Skeem: ettevõtluskonto või FIE?', instruction: 'Vaata skeemi enne lugemist. Lugedes lisa kummalegi poolele üks näide tekstist: kellele see tee sobib?', left: 'Ettevõtluskonto', right: 'FIE (füüsilisest isikust ettevõtja)', leftItems: 'klient maksab kontole, pank kannab maksu ise edasi\narvestust pidada ei ole vaja\nkulusid maha arvata ei saa', rightItems: 'arvestus ja deklaratsioonid on sinu töö\nkulud (materjal, tööriistad) saab maha arvata\nvastutad kogu oma varaga' }, 'full', 'g_read'), 'Skeem aitab sul tekstist leida, kumb tee sobib just sinu ideele.'),
-      why(teach(tag(purpose(B.reading('029_d_text', 'Loe artiklit.', 'Loe artiklit (umbes 8 minutit) ja vasta küsimustele. Küsimustele 5–7 ei ole vastust tekstis sõna-sõnalt: järelda ja näita lauset, millele vastus toetub.', 'Hobist äriks: kolm küsimust enne esimest arvet', [
+      why(teach(tag(purpose(B.reading('029_d_text', 'Loe artiklit.', 'Loe artiklit (8 minutit) ja vasta küsimustele. Küsimustele 5–7 vastust tekstis sõna-sõnalt ei ole: järelda ja näita lauset.', 'Hobist äriks: kolm küsimust enne esimest arvet', [
         'Paljud meist oskavad midagi nii hästi, et sõbrad küsivad: „Miks sa seda raha eest ei tee?” Üks küpsetab torte, mida tuttavad tellivad igaks sünnipäevaks, teine parandab jalgrattaid, kolmas annab lastele matemaatika eratunde. Ühel hetkel tekib küsimus, kas hobist võiks saada väike äri. Enne esimest arvet tasub endale ausalt vastata kolmele küsimusele.',
         'Esimene küsimus on, kas keegi on päriselt valmis maksma. Sõprade kiitus on meeldiv, kuid see ei tähenda veel, et võõras inimene ostaks. Seepärast soovitavad nõustajad alustada väikselt: pakkuda teenust kõigepealt tuttavate tuttavatele, küsida neilt ausat tagasisidet ja vaadata, kas tellimusi tuleb ka siis, kui sa ise ei küsi. Mõni kuu proovimist näitab rohkem kui pikk äriplaan, mis jääb sahtlisse.',
         'Teine küsimus on, kuidas tulu ametlikult deklareerida. Eestis on alustajal kaks lihtsamat teed. Ettevõtluskonto on pangakonto, kuhu klient maksab ja kust pank kannab maksu ise maksuametile. Midagi ei pea raamatupidamises arvestama, kuid kulusid ei saa maha arvata: maks tuleb maksta kogu summalt, isegi kui suure osa rahast kulutasid materjalile. Füüsilisest isikust ettevõtja ehk FIE peab ise arvestust pidama ja deklaratsioone esitama, see-eest saab ta kulud maha arvata. Teisalt vastutab FIE oma kohustuste eest kogu oma varaga. Seega sobib ettevõtluskonto pigem neile, kellel kulusid peaaegu ei ole, näiteks eratundide andjale, FIE aga neile, kes ostavad palju materjali või tööriistu.',
@@ -1069,14 +1158,15 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(teach(B.notice('029_p_notice', 'Märka: kuidas plaan räägib?', [
-        'Tekstist: **soovitavad** nõustajad **alustada** väikselt · **Kui** tellimusi tuleb järjest rohkem, **saab** otsustada … · Paljud **jätkavad** palgatööd · tasub **arvutada** ausalt.',
-        'Kordamine (B1): plussid ja miinused — **Ühelt poolt on** see lihtne, **teiselt poolt** … · **Kuigi** tulu on väike, proovin (ilma „aga”-ta).',
-        'B2: kavatsus — **kavatsen / plaanin / otsustasin** + da (kavatsen **alustada**) · **hakkan** + ma (hakkan **küpsetama**) · eesmärk: **selleks et** + da (selleks et **leida** kliente) või **et** + tingiv kõneviis (et naabrid **teaksid**).',
-        'B2: tingimus — **eeldusel, et** … / **tingimusel, et** … (teen sellest äri, **eeldusel, et** tellimusi on piisavalt) · **seni kuni** … (jätkan palgatööd, **seni kuni** äri ei kasva) · **juhul kui** …',
-        'B2: kuidas? -des — **alustades** väikselt · **küsides** tagasisidet · **arvestades** materjali hinda (sel moel, samal ajal).',
-        'Sõnajärg: pärast kõrvallauset tuleb tegusõna kohe: **Kui** tellimusi tuleb rohkem, **registreerin** end FIE-ks.',
-      ], 'full'), 'Kordamine ühe minutiga (ühelt poolt … teiselt poolt, kuigi). Siis B2 samm: plaan ei ole ainult „ma tahan”, vaid kavatsus, eesmärk, tingimus ja viis. Lase õpilasel leida tekstist üks kavatsus või soovitus (+ da), üks kui-lause ja öelda oma idee kohta üks lause eeldusel, et …'), 3, 20),
-      why(purpose(B.gaps('029_p_forms', 'Minu plaan: kavatsus ja tingimus.', 'Kirjuta lünka üks sõna või vorm. Sulgudes on vihje. Panka ei ole.', [
+        'Tekstist: soovitavad nõustajad alustada väikselt · Kui tellimusi tuleb järjest rohkem, saab otsustada … · Paljud jätkavad palgatööd · tasub arvutada ausalt.',
+        'Kordamine (B1): plussid ja miinused — Ühelt poolt on see lihtne, teiselt poolt … · Kuigi tulu on väike, proovin (ilma „aga”-ta).',
+        'B2: kavatsus — kavatsen / plaanin / otsustasin + da (kavatsen **pakkuda** remonti) · hakkan + ma (hakkan **töötama** laupäeviti) · eesmärk: **selleks** et + da (selleks et leida kliente) või **et** + tingiv kõneviis (et saaksin kulud maha arvata).',
+        'B2: tingimus — **eeldusel**, et … / **tingimusel**, et … (teen sellest äri, eeldusel, et tellimusi on piisavalt) · **seni** kuni … (jätkan palgatööd, seni kuni äri ei kasva) · juhul kui …',
+        'B2: kuidas? -des — alustades väikselt · **küsides** tagasisidet · **arvestades** materjali hinda (sel moel, samal ajal).',
+        'Sõnajärg: pärast kõrvallauset tuleb tegusõna kohe: Kui kliendid on rahul, **palun** neil mind soovitada.',
+        'Vene keeles „чтобы найти” on eesti keeles selleks et + da (selleks et leida); „при условии, что” = tingimusel, et / eeldusel, et; „учитывая” = arvestades (-des).',
+      ], 'full'), 'Kordamine ühe minutiga (ühelt poolt … teiselt poolt, kuigi). Siis B2 samm: plaan ei ole ainult „ma tahan”, vaid kavatsus, eesmärk, tingimus ja viis. Lase õpilasel leida tekstist üks kavatsus või soovitus (+ da), üks kui-lause ja öelda oma idee kohta üks lause eeldusel, et … Rõhutatud on ainult vormid, mida õppija ühe lehekülje plaanis ise kirjutab.'), 3, 25),
+      hide(why(purpose(B.gaps('029_p_forms', 'Minu plaan: kavatsus ja tingimus.', 'Kirjuta lünka üks sõna või vorm. Sulgudes on vihje. Panka ei ole.', [
         'Ma kavatsen järgmisel kuul [alustada] eratundidega. (alustama)',
         'Esimese kuu jooksul hakkan teenust [pakkuma] ainult tuttavatele. (pakkuma)',
         'Selleks et kliente [leida], loon lihtsa kodulehe. (leidma)',
@@ -1098,18 +1188,18 @@ export const LESSONS = withShapes({
         'Kuidas? → -des: arvestades.',
         'Pärast kui-lauset tegusõna kohe: registreerin.',
         'otsustama + da: avada.',
-      ]),
-      why(purpose(B.formtext('029_p_plan', 'Ühe lehekülje plaan: rattaremont.', 'Loe plaani ja kirjuta lünka sobiv sõna või vorm. Sulgudes on vihje. Panka ei ole.', 'Minu plaan: jalgrataste remont laupäeviti', [
-        'Mida ja kellele? Kavatsen [pakkuda] (pakkuma) jalgrataste remonti oma linnaosa elanikele. Alguses hakkan [töötama] (töötama) ainult laupäeviti, sest jätkan palgatööd, [seni] (mis ajani?) kuni tellimusi on vähe.',
+      ]), CUT_V6_FORM),
+      why(tag(purpose(B.formtext('029_p_plan', 'Ühe lehekülje plaan: rattaremont.', 'Loe plaani ja kirjuta lünka sobiv sõna või vorm. Sulgudes on vihje. Panka ei ole.', 'Minu plaan: jalgrataste remont laupäeviti', [
+        'Mida ja kellele: kavatsen [pakkuda] (pakkuma) jalgrataste remonti oma linnaosa elanikele. Alguses hakkan [töötama] (tööd tegema; hakkan + ma) ainult laupäeviti, sest jätkan palgatööd, [seni] (mis ajani?) kuni tellimusi on vähe.',
         '',
-        'Hind ja aeg. Hinna arvutasin, [arvestades] (arvestama; kuidas?) varuosade hinda ja oma aega: lihtne remont maksab 25 eurot.',
+        'Hind ja aeg: hinna arvutasin, [arvestades] (arvestama; kuidas?) varuosade hinda ja oma aega: lihtne remont maksab 25 eurot.',
         '',
-        'Ettevõtluskonto või FIE? Kuna ostan palju varuosi, registreerin end FIE-ks, [et] (eesmärk) saaksin kulud maha arvata.',
+        'Ettevõtluskonto või FIE: kuna ostan palju varuosi, registreerin end FIE-ks, [et] (eesmärk) saaksin kulud maha arvata.',
         '',
-        'Risk. Teen sellest päris äri ainult [tingimusel|eeldusel] (tingimus), et kuus tuleb vähemalt viisteist tellimust. [Küsides] (küsima; kuidas?) klientidelt tagasisidet, saan teenust parandada.',
+        'Risk: teen sellest päris äri ainult [tingimusel|eeldusel] (tingimus), et kuus tuleb vähemalt viisteist tellimust. [Küsides] (küsima; kuidas?) klientidelt tagasisidet, saan teenust parandada.',
         '',
-        'Esimene samm. [Selleks] (eesmärk), et inimesed minust teada saaksid, panen kuulutuse maja infotahvlile. Kui esimesed kliendid on rahul, [palun] (paluma; mina) neil soovitada mind sõpradele.',
-      ]), 'Samamoodi paned kirja oma idee: kavatsus, hind, tee, tingimus ja esimene samm.'), [
+        'Esimene samm: [selleks|Selleks] (eesmärk), et inimesed minust teada saaksid, panen kuulutuse maja infotahvlile. Kui esimesed kliendid on rahul, [palun] (paluma; mina) neil soovitada mind sõpradele.',
+      ]), 'Samamoodi paned kirja oma idee: kavatsus, hind, tee, tingimus ja esimene samm.'), { task: 'G08' }), [
         'kavatsema + da: pakkuda.',
         'hakkama + ma: töötama.',
         'Mis ajani? → seni, kuni …',
@@ -1120,7 +1210,14 @@ export const LESSONS = withShapes({
         'Eesmärk → selleks, et …',
         'Pärast kui-lauset tegusõna kohe: palun.',
       ]),
-      why(purpose(tag(B.table('029_p_register', 'Sõbrale või plaanis?', 'Vasakul on lause sõbrale vestlusgrupis. Paremas veerus on sama mõte plaanis, mida loeb pangatöötaja. Kirjuta lünka puuduv sõna.', 'Sõbrale, Plaanis või pangale', [
+      purpose(draft('029_p_draft', 'arutlus', 'Kirjuta arutluse algus, vähemalt 6 lauset: sinu idee, kellele see sobib, ettevõtluskonto või FIE ja miks.', 'ülesehitus ja sidusus (teemalause, plaani vormid: kavatsen + da, selleks et, eeldusel, et …)', [], [6, 20]), 'Arutluse algus on valmis ja õpetaja märgib kolm lauset.'),
+      voiceCorner('029_p_voice', 'pikad häälikud.', 'Kuula õpetajat ja loe järele. Hoia topelttähed pikad: pakkuda, tellimusi, piisavalt, laupäeviti.', [
+        'Kavatsen pakkuda jalgrataste remonti oma linnaosa elanikele juba järgmisel kevadel.',
+        'Alguses töötan ainult laupäeviti, sest jätkan samal ajal oma palgatööd.',
+        'Teen sellest päris äri ainult eeldusel, et tellimusi on piisavalt.',
+        'Hinna arvutan ausalt, arvestades ka varuosade hinda ja oma aega.',
+      ], 'välted', 'Hääldusnurk (v6 §2 l), 5 minutit, üks fookus — välted (pikk häälik). Vene keele harjumusega jäävad kk, ll, ii ja ää lühikeseks: „pakuda” ja „telimusi” on vead, „piisavalt” kõlab siis nagu „pisavalt”. Loe iga rida ette, õppija loeb järele, siis üksi; ütle, kas pikk häälik oli pikk. Sama rütm aitab jaamas 4 esitlusel.'),
+      hide(why(purpose(tag(B.table('029_p_register', 'Sõbrale või plaanis?', 'Vasakul on lause sõbrale vestlusgrupis. Paremas veerus on sama mõte plaanis, mida loeb pangatöötaja. Kirjuta lünka puuduv sõna.', 'Sõbrale, Plaanis või pangale', [
         'Tahaks vist torte teha. | [Kavatsen] hakata torte tellimise peale küpsetama.',
         'Kui inimesi on, siis vaatame. | Teen sellest äri [eeldusel/tingimusel], et tellimusi on piisavalt.',
         'Teen tööl edasi, kuni on vaja. | Jätkan palgatööd, [seni] kuni äri ei kasva.',
@@ -1136,7 +1233,7 @@ export const LESSONS = withShapes({
         'Et inimesed näeks → et + tingiv kõneviis: teada saaksid.',
         'Mingi maks → täpselt: pank kannab maksu ise maksuametile.',
         'Nii palju, nagu viitsin → arvestades materjali ja tööaega.',
-      ]),
+      ]), CUT_V6_REGISTER),
       hide(why(station(tag(purpose(B.choice('029_p_listen', 'Kuula veel kord: kuidas Tatjana ütles?', 'Kuula intervjuud veel kord ja vali lause, mille Tatjana tegelikult ütles.', [
         ['Mida ütles Tatjana ettevõtluskonto kohta?', 'Ühelt poolt jah, teiselt poolt ei saa kulusid maha arvata.', 'Ühelt poolt jah, teiselt poolt kulusid ei saa maha arvata.', 'Ühest küljest jah, aga kulusid maha ei arvata.'],
         ['Mis juhtus, kui tellimusi tuli rohkem?', 'Kui tellimusi tuli rohkem, läks ettevõtluskonto minu jaoks liiga kalliks.', 'Kui tellimusi tuli rohkem, ettevõtluskonto läks minu jaoks liiga kalliks.', 'Kuigi tellimusi tuli rohkem, läks ettevõtluskonto liiga kalliks.'],
@@ -1147,25 +1244,28 @@ export const LESSONS = withShapes({
       ], 'full', 'g_listen'), 'Kuulates märkad, kuhu sidend ja tegusõna lauses lähevad; see on reegli võti.'), { task: 'G02' }), 3, 12), OLD_WHY['029_p_listen']), CUT_DRILL),
     ],
     transfer: [
-      station(purpose(B.planning('029_t_idea', 'Minu idee kaart (5 minutit).', 'Täida kaart oma idee kohta. Kui sa ei taha oma äri, vali sõbra idee või kõrvalteenistus (eratunnid, käsitöö laadal, remont). Edukriteeriumid: 1) idee, klient ja aus hind (arvestades aega ja materjali); 2) valid ettevõtluskonto või FIE ja põhjendad tekstiga; 3) ütled tingimuse (eeldusel, et …) ja konkreetse esimese sammu.', [
+      hide(station(purpose(B.planning('029_t_idea', 'Minu idee kaart (5 minutit).', 'Täida kaart oma idee kohta. Kui sa ei taha oma äri, vali sõbra idee või kõrvalteenistus (eratunnid, käsitöö laadal, remont). Edukriteeriumid: 1) idee, klient ja aus hind (arvestades aega ja materjali); 2) valid ettevõtluskonto või FIE ja põhjendad tekstiga; 3) ütled tingimuse (eeldusel, et …) ja konkreetse esimese sammu.', [
         'Mida ma pakun ja kellele?',
         'Mis hinnaga ja kui tihti (arvestades …)?',
         'Ettevõtluskonto või FIE — ja miks?',
         'Tingimus: teen seda, eeldusel, et …',
         'Minu esimene samm järgmisel nädalal:',
-      ], 2), 'Kaardist saab sinu plaan: esitled selle kohe ja kirjutad kodus lõpuni.'), 4, 25, { final: 'plan' }),
-      teach(tag(purpose(B.rolecards('029_t_pitch', 'Esitle oma plaani pangatöötajale (6–8 minutit).', 'Räägi umbes 2 minutit oma ideest kaardi järgi. Seejärel vasta pangatöötaja küsimustele ja reageeri, kui ta ütleb midagi ootamatut.',
-        'Sina: alustaja oma ideega.\nSinu eesmärk: pangatöötaja saab aru, mida sa pakud, ja usub, et plaan töötab.\nPiirang: sul on alguses vähe raha.',
+      ], 2), 'Kaardist saab sinu plaan: esitled selle kohe ja kirjutad kodus lõpuni.'), 4, 25, { final: 'plan' }), CUT_V6_PLAN),
+      station(teach(mainTask(purpose(B.rolecards('029_t_pitch', 'Esitle oma plaani pangatöötajale (6–8 minutit).', 'Räägi umbes 2 minutit oma ideest: mida pakud, kellele, hind ja tingimus. Siis vasta pangatöötaja küsimustele ja reageeri uudisele.',
+        'Sina: alustaja oma ideega (või sõbra idee: eratunnid, käsitöö laadal, remont).\nSinu eesmärk: pangatöötaja saab aru, mida sa pakud, ja usub, et plaan töötab.\nPiirang: sul on alguses vähe raha.',
         'Pangatöötaja kaart on õpetajal: kaks küsimust ja üks uudis, mida sa veel ei tea.',
-        ['Kavatsen alustada …', 'Teen seda, eeldusel, et …'], ['Kui palju sa kuus teenida loodad?', 'Miks just ettevõtluskonto või FIE?']), 'Tulemus: plaan, mida keegi teine on kuulnud ja mille esimene samm on selge — ka plaan B.'), { task: 'S18', main: true, level: 4, harno: 'S1' }),
-      'Õpetaja kaart: sina oled pangatöötaja. Kuula segamata. Küsi: 1) „Kui palju sa kuus teenida loodad ja kui palju kulub materjalile?” 2) „Miks just ettevõtluskonto või FIE?” Varjatud info (ütle pärast teist küsimust): „Ma pean ütlema, et teie linnaosas avas just eelmisel kuul samasugune teenus — ja nende hind on viiendiku võrra madalam.” Õpilane peab uue asjaolu läbi mõtlema: mille poolest tema teenus erineb, kas ta muudab hinda või klienti, mis on plaan B. Õnnestunud, kui õpilane räägib umbes 2 minutit, kasutab vähemalt kolm plaani vormi õigesti (kavatsen + da, selleks et, eeldusel, et …, -des), reageerib uudisele ja nimetab konkreetse esimese sammu. Seejärel üks tugevus ja üks parandus.'),
-      tag(homeTask(homeLines(purpose(B.examWriting('029_t_essay', 'Kodus: minu idee — kas proovida? (umbes 180 sõna).', `Kirjuta 170–190 sõna. Pealkirja ja algust ei anta. ${VOICE_HOME}`, 'arutlus', {
+        ['Kavatsen alustada …', 'Teen seda, eeldusel, et …'], ['Kui palju sa kuus teenida loodad?', 'Miks just ettevõtluskonto või FIE?']), 'Tulemus: plaan, mida keegi teine on kuulnud ja mille esimene samm on selge — ka plaan B.'), 'presentation',
+      ['Kavatsen pakkuda … -le. Hind on …, arvestades …', 'Valin ettevõtluskonto / FIE, sest …', 'Teen seda, eeldusel, et … Minu esimene samm on …'],
+      'Kui pangatöötaja toob uudise konkurendist, nimeta kaks erinevust ja ütle plaan B ühe lausega (Juhul kui …, siis …).', { task: 'S18', harno: 'S1' }),
+      'Õpetaja kaart: sina oled pangatöötaja. Kuula segamata. Küsi: 1) „Kui palju sa kuus teenida loodad ja kui palju kulub materjalile?” 2) „Miks just ettevõtluskonto või FIE?” Varjatud info (ütle pärast teist küsimust): „Ma pean ütlema, et teie linnaosas avas just eelmisel kuul samasugune teenus — ja nende hind on viiendiku võrra madalam.” Õpilane peab uue asjaolu läbi mõtlema: mille poolest tema teenus erineb, kas ta muudab hinda või klienti, mis on plaan B. Õnnestunud, kui õpilane räägib umbes 2 minutit, kasutab vähemalt kolm plaani vormi õigesti (kavatsen + da, selleks et, eeldusel, et …, -des), reageerib uudisele ja nimetab konkreetse esimese sammu. Enne esitlust märgib õppija 3 minutiga idee, kliendi, hinna ja tingimuse; abikaarti võib kasutada, märgi, kas õppija vajas seda. Lisaväljakutse on tugevale õppijale. Seejärel üks tugevus ja üks parandus.'), 4, 22, { final: 'plan' }),
+      exitTalk('029_t_say', 'Ütle 30 sekundiga oma plaan: mida pakud, millisel tingimusel ja mis on esimene samm.', ['Mida ja kellele sa pakud?', 'Millisel tingimusel sa seda teed?', 'Mis on sinu esimene samm?'], 'Kas õppija ütleb kavatsuse õige vormiga (kavatsen + da), kas tingimus on konkreetne (eeldusel, et …) ja kas esimene samm on päris tegevus?', 'S18'),
+      keepPlace(purpose(selfCheck('029_t_self', ['Sain artiklist aru ja järeldasin autori hoiaku.', 'Rääkisin plaanist: kavatsen + da, selleks et, eeldusel, et …, seni kuni, -des.', 'Esitlesin oma idee ja reageerisin ootamatule takistusele plaaniga B.'], 'Plaan valmis', 'Ma oskan oma ideed plaanina esitleda'), 'Hindad ise, mida sa tunnis õppisid, ja tõendad seda oma lausega.')),
+      tag(homeTask(homeLines(peerReply(purpose(B.examWriting('029_t_essay', 'Kodus: minu idee — kas proovida? (umbes 180 sõna).', `Lõpeta tunni mustand: arutlus, 170–190 sõna. Kursusekaaslane vastab. ${HOME_REC} ${HARJUTA}`, 'arutlus', {
         situation: 'Kursuse kogumik „Minu idee” avaldab lugejate arutlusi teemal „Kas proovida oma oskusest väikest äri teha?”. Kirjuta oma idee põhjal; kasuta artikli mõtteid ja pangatöötaja küsimusi.',
         points: ['mis on idee ja kellele see sobib', 'ettevõtluskonto või FIE ja miks', 'kaks plussi ja kaks miinust (ka sinu aeg)', 'otsus, tingimus (eeldusel, et …) ja esimene samm'],
         words: [170, 190],
-      }), 'Kirjutatud plaan näitab, kas idee peab vastu ka paberil.'), 3)), { task: 'W14', main: true, level: 4 }),
+      }), 'Kirjutatud plaan näitab, kas idee peab vastu ka paberil.')), 3)), { task: 'W14', main: true, level: 4 }),
       writingRubric('029_t_rubric', 'Hindamisjuhend: arutlus oma ideest (12 punkti).', 'Piiripealne näidis (lühendatud, terve tekst on umbes 180 sõna; 7/12 ≈ 58 %, veel mitte 60 %): „Minu idee on torte teha. Ma kavatsen alustama kohe. Torte ostavad kõik. Ettevõtluskonto on lihtne, sest pank teeb kõik. Plussid on raha ja rõõm. Miinus on aeg. Kui tellimusi on palju, ma teen FIE. Ma arvan, et see on hea idee.” Hinnang: ülesanne 2 (idee, tee ja plussid on olemas, kuid tingimus ja esimene samm puuduvad, hind ja kulud jäävad kaalumata — „pank teeb kõik”), ülesehitus 2 (järjekord on selge, kuid lõike pole ja järeldus ei tule argumentidest), sõnavara 2 („torte ostavad kõik” — liiga üldine; „teen FIE” → registreerin end FIE-ks), grammatika 1 („kavatsen alustama” → kavatsen alustada; „Kui tellimusi on palju, ma teen” → …, registreerin ma; „Minu idee on torte teha” → minu idee on küpsetada torte tellimise peale). Kui õppija lisab tingimuse (eeldusel, et …), arvutab hinna (arvestades materjali) ja parandab vormid, saab ta 9/12 (75 %).', true),
-      exitCheck(purpose(B.selfcheck('029_t_self', ['Ma saan artiklist aru ja järeldan autori hoiaku.', 'Ma räägin plaanist: kavatsen + da, selleks et, eeldusel, et …, seni kuni, -des.', 'Ma esitlen oma idee ja reageerin ootamatule takistusele plaaniga B.'], 'Plaan valmis', 'Ma oskan oma ideed plaanina esitleda'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.')),
       hide(extension(teach(tag(purpose(B.speaking('029_t_more', 'Minidebatt: kas hobi peaks jääma hobiks?', 'Õpetaja võtab ühe poole, sina teise. Kumbki ütleb kaks argumenti, siis hääletate.', [
         'Poolt: hobi rõõm kaob, kui sellest saab kohustus.',
         'Vastu: hea töö eest on aus raha küsida.',
@@ -1200,7 +1300,7 @@ export const LESSONS = withShapes({
     discover: [
       B.text('030_d_intro', 'Kontroll 6: lugemine ja rääkimine (45 minutit)', 'Kontrollis on kaks osaoskust. Lugemine (25 minutit): üks arvamusartikkel ja kaks ülesannet ilma sõnaraamatuta, 16 punkti. Rääkimine (umbes 15 minutit): üheminutiline sõnavõtt pärast kahte minutit ettevalmistust ja arutelu märksõnakaartidega, 12 punkti. Kokku 28 punkti. Harno: sooritatud alates 60 % (vähemalt 17 punkti) ja ükski osa ei tohi olla 0 punkti. KeeleSepp: eksamiks valmis alates 70 % (20 punkti), meie tunnistus alates 80 % (23 punkti) — see on sisemine lävi.'),
       PART('030_d_rpart', 'R', { minutes: 25, points: 16, tasks: 2, note: 'Artikkel umbes 500 sõna: osa 1 valikvastused (8 punkti), osa 2 väide ja lõik (8 punkti). Harno: sooritatud alates 60 %. KeeleSepp: eksamiks valmis alates 70 %, tunnistus alates 80 % (sisemine lävi).' }),
-      B.reading('030_d_read', 'Lugemine: arvamusartikkel.', 'Loe arvamusartiklit (umbes 10 minutit) ja mõtle soojendusküsimusele. Seejärel tee osad 1 ja 2. Sõnaraamatut ei kasutata.', 'Üks elu, mitu ametit', [
+      B.reading('030_d_read', 'Lugemine: arvamusartikkel.', 'Loe arvamusartiklit (umbes 10 minutit). Seejärel tee osad 1 ja 2. Sõnaraamatut ei kasutata.', 'Üks elu, mitu ametit', [
         '(A) Minu vanaisa töötas nelikümmend aastat samas tehases. Ta alustas noorena õpipoisina, sai hiljem meistriks ja läks pensionile osakonna juhatajana. Tema jaoks oli see uhkuse asi: üks elu, üks töökoht. Minu põlvkonnas on teisiti. Paljud mu tuttavad on kolmekümnendaks eluaastaks töökohta neli-viis korda vahetanud ja mõni ka ametit. Kas see on hea või halb? Minu arvates mõlemat, aga rohkem siiski head.',
         '(B) Esimene põhjus on lihtne: maailm muutub kiiremini kui inimese karjäär. Ametid, mida vanaisa ajal ei olnud, on täna tavalised, ja mõni amet, mida ta tundis, on kadunud. Kes tahab töö kaotamise korral kiiresti uue leida, peab olema valmis õppima. Seepärast pakub töötukassa tasuta karjäärinõustamist kõigile: töötutele ja töötavatele, õppijatele ja ka pensioniealistele. Nõustaja ei otsi sulle tööd, vaid aitab aru saada, mida sa juba oskad ja mida tasub juurde õppida.',
         '(C) Teine põhjus on see, et töö peab sobima elu eri aegadega. Tudengina on hea töötada osalise tööajaga, lapsevanemana on paindlik tööaeg sageli tähtsam kui kõrgem palk ja vanemas eas tahab inimene teha midagi, mida ta päriselt naudib. Töökoha vahetamine ei tähenda alati, et inimene ei pea vastu. Mõnikord tähendab see lihtsalt, et tema elu on muutunud ja töö peab muutuma koos sellega. Minu ema näiteks läks pärast kolmeaastast lapsepuhkust tagasi tööle, aga mitte samasse kohta, sest vahetustega töö ei sobinud enam pere eluga.',
@@ -1209,7 +1309,7 @@ export const LESSONS = withShapes({
         '(F) Paljud vahetavad töökohta ka sellepärast, et tahavad olla ise oma ülemus. Mõni alustab töö kõrvalt: küpsetab torte, annab eratunde või parandab naabrite jalgrattaid. Eestis on selleks lihtne võimalus, ettevõtluskonto, mille puhul pank kannab maksu ise maksuametile. Kui äri kasvab, saab end registreerida füüsilisest isikust ettevõtjaks. Ühelt poolt annab oma äri vabaduse, teiselt poolt ei maksa keegi puhkuse ajal palka ja kõik vead on sinu enda omad.',
         '(G) Kas ma soovitaksin oma lastel teha nagu vanaisa? Ei, aga ka mitte vastupidi. Ma soovitaksin neil lugeda enne iga allkirja leping läbi, sest neil on õigus küsida. Tülist tasub rääkida enne, kui see kasvab. Ja iga paari aasta tagant võiks endalt küsida: kellena ma praegu töötan ja kelleks ma tahan saada? Kui need kaks vastust on väga erinevad, on aeg midagi muuta. Kui need on sarnased, võib rahulikult jääda. Vanaisa oli õnnelik ühe töökohaga, sest see sobis tema eluga. Meie põlvkonnal on rohkem valikuid, ja see on suur eelis, kui me oskame neid kasutada.',
         'Allikas: KeeleSepp õppetekst (autori arvamus).',
-      ].join('\n\n'), [['Soojenduseks (punkte ei anta): miks peab autor valikute rohkust eeliseks? Mida sina arvad?']]),
+      ].join('\n\n'), []),
       why(tag(B.choice('030_d_mc', 'Osa 1: vali õige vastus (8 punkti).', 'Vali iga küsimuse juurde artikli põhjal üks õige vastus neljast.', [
         ['Kuidas suhtus autori vanaisa sellesse, et ta töötas kogu elu ühes kohas?', 'Ta oli selle üle uhke.', 'Ta kahetses seda.', 'Ta ei mõelnud sellele.', 'Ta tahtis ise ametit vahetada.'],
         ['Mida teeb autori sõnul töötukassa karjäärinõustaja?', 'Aitab mõista, mida inimene oskab ja mida juurde õppida.', 'Otsib inimesele uue töökoha.', 'Annab nõu ainult töötutele.', 'Õpetab uue ameti tasuta selgeks.'],
@@ -1229,7 +1329,27 @@ export const LESSONS = withShapes({
         '(G) lõik: „lugeda enne iga allkirja leping läbi … Tülist tasub rääkida enne, kui see kasvab.”',
         '(A) ja (G): vahetamine on „rohkem siiski head”, kui oskame valikuid kasutada.',
       ]),
-      why(tag(B.table('030_d_para', 'Osa 2: väide ja lõik (8 punkti).', 'Leia iga väite 1–8 jaoks artikli lõik (A–G), kus see mõte on. Ühte lõiku sobib kaks väidet.', 'Väide, Lõik', [
+      why(tag(B.gaps('030_d_parab', 'Osa 2: väide ja lõik (8 punkti).', 'Loe väiteid 1–8. Kirjuta lünka artikli lõigu täht (A–G). Ühte lõiku sobib kaks väidet.', [
+        '1. Autori arvates on töökoha vahetamisel rohkem häid kui halbu külgi. — lõik [A]',
+        '2. Ametid tekivad ja kaovad kiiremini, kui inimene jõuab karjääri teha. — lõik [B]',
+        '3. Töökoha vahetus võib tähendada, et inimese elu on muutunud. — lõik [C]',
+        '4. Uues kohas on reegleid, mida keegi kirja ei pane. — lõik [D]',
+        '5. Vaikimine võib väikese mure suureks teha. — lõik [E]',
+        '6. Oma ettevõtjale ei maksa keegi puhkuse ajal palka. — lõik [F]',
+        '7. Paljud alustavad oma äri praeguse töö kõrvalt. — lõik [F]',
+        '8. Kui praegune ja soovitud roll erinevad palju, tasub midagi muuta. — lõik [G]',
+      ], '', 'full', 'g_read'), { task: 'R14', harno: 'R2a' }), [
+
+        '(A): „Minu arvates mõlemat, aga rohkem siiski head.”',
+        '(B): „maailm muutub kiiremini kui inimese karjäär”.',
+        '(C): „tähendab see lihtsalt, et tema elu on muutunud”.',
+        '(D): „mida kunagi kirja ei panda”.',
+        '(E): „Väike mure, millest ei räägita, kasvab sageli suureks tüliks.”',
+        '(F): „ei maksa keegi puhkuse ajal palka”.',
+        '(F): „Mõni alustab töö kõrvalt.”',
+        '(G): „Kui need kaks vastust on väga erinevad, on aeg midagi muuta.”',
+      ]),
+      hide(why(tag(B.table('030_d_para', 'Osa 2: väide ja lõik (8 punkti).', 'Leia iga väite 1–8 jaoks artikli lõik (A–G), kus see mõte on. Ühte lõiku sobib kaks väidet.', 'Väide, Lõik', [
         '1. Autori arvates on töökoha vahetamisel rohkem häid kui halbu külgi. | [A]',
         '2. Ametid tekivad ja kaovad kiiremini, kui inimene jõuab karjääri teha. | [B]',
         '3. Töökoha vahetus võib tähendada, et inimese elu on muutunud. | [C]',
@@ -1247,27 +1367,35 @@ export const LESSONS = withShapes({
         '(F): „ei maksa keegi puhkuse ajal palka”.',
         '(F): „Mõni alustab töö kõrvalt.”',
         '(G): „Kui need kaks vastust on väga erinevad, on aeg midagi muuta.”',
-      ]),
-      PART('030_t_spart', 'S', { minutes: 15, points: 12, tasks: 2, note: 'Sõnavõtt (2 minutit ettevalmistust, 1 minut kõnet) ja arutelu märksõnakaartidega (kuni 4 minutit): 4 kriteeriumi × 0–3 = 12 toorpunkti. Harno: sooritatud alates 60 %. KeeleSepp: eksamiks valmis alates 70 %, tunnistus alates 80 % (sisemine lävi).' }),
+      ]), CUT_V6_PARA),
+      PART('030_t_spart', 'S', { minutes: 15, points: 12, tasks: 2, note: 'Sõnavõtt (2 minutit ettevalmistust, 1 minut kõnet) ja arutelu märksõnakaartidega (kuni 4 minutit): hindamisjuhendi 6 rida × 0–2 = 12 toorpunkti. Harno: sooritatud alates 60 %. KeeleSepp: eksamiks valmis alates 70 %, tunnistus alates 80 % (sisemine lävi).' }),
       teach(patch(B.examiner('030_t_cold', 'töö, aeg ja kodu', [
-        'Kas sinu töö või õppimine sobiks koju? Miks?',
+        'Kas sinu töö või õppimine sobiks koju ja miks?',
         'Mida peaks tööandja tegema, et kodus töötaja ei jääks üksi?',
-        'Kas tööandja tohib õhtul helistada? Millal võib see olla mõistlik?',
+        'Kas tööandja tohib õhtul helistada ja millal on see mõistlik?',
         'Mis on sinu jaoks olulisem: kõrgem palk või paindlik tööaeg?',
-        'Kas sa prooviksid kunagi oma väikest äri? Millistel tingimustel?',
+        'Millistel tingimustel prooviksid sa kunagi oma väikest äri?',
         'Kuidas räägiksid kolleegiga, kes jätab oma osa tegemata?',
-      ], 'B2', [60, 180]), { instruction: 'Väide: „Kodus töötades teeb inimene rohkem tööd kui kontoris.” Sul on kaks minutit mõtlemiseks, siis räägi minut: kas oled nõus? Fraase ei anta. Seejärel vasta eksamineerijale.' }),
+      ], 'B2', [60, 180]), { instruction: 'Väide: „Kodus töötades teeb inimene rohkem tööd kui kontoris.” Mõtle 2 minutit, siis räägi 1 minut: kas oled nõus? Fraase ei anta. Seejärel vasta eksamineerijale.' }),
       'Mooduli paralleelne lõpuülesanne: samad tingimused nagu mooduli külmas alguses tunnis b1b2-026 (2 minutit mõtlemiseks, 1 minut kõneks, fraase ei ole), uus väide. Võrdle külma alguse märkmetega: seisukoht esimeses lauses, põhjus ja näide, vastuargument, sidendid, korduvad vead. Ütle õppijale üks konkreetne areng ja üks järgmine samm. Pärast kõnet küsi 2–3 küsimust nimekirjast (kuni 4 minutit) ja esita ühele vastusele vastuargument, millele õpilane viisakalt vastab.'),
       teach(tag(B.rolecards('030_t_debate', 'Rääkimine 2: arutelu märksõnakaartidega (kuni 4 minutit).', 'Teema: kas töötaja peaks saama ise valida, mis kell tema tööpäev algab? Öelge kõigepealt kumbki 30 sekundiga oma arvamus. Siis arutage kaartide ja oma näidetega ning jõudke ühise seisukohani.',
         'Kaart A (poolt): märksõnad, ehita neist ise argument ja too näide. 1) puhanud töötaja — vead; 2) lapsevanem — lasteaed, buss; 3) hilinemine — tüli.',
         'Kaart B (vastu): märksõnad, ehita neist ise argument ja too näide. 1) ladu, haigla — vahetus koos; 2) klient — kindel aeg; 3) juht — planeerimine.',
         ['Minu arvates …', 'Näiteks minu töökohas …'], ['Teisalt …', 'Kas võiksime kokku leppida, et …?']), { task: 'S17', harno: 'S2' }),
-      'Eksamineerija võtab poole, mida õppija ei valinud. Arutelu keskel too uus asjaolu: „Meie firmas proovisid seda juba üks kuu — hommikune vahetus jäi kaks korda ilma inimeseta.” Õppija reageerib (tunnistab, siis vastab) ja pakub kompromissi. Hinda: põhjendab näitega, reageerib partnerile, jõuab kokkuleppele.'),
-      B.rubric('030_t_rubric', 'Rääkimise punktid ja kontrolli tulemus.', 'Eksamineerija hindab rääkimist neljas osas, igaüks 0–3 punkti; seejärel liidetakse kõik punktid kokku.', [
+      'Eksamineerija võtab poole, mida õppija ei valinud. Arutelu keskel too uus asjaolu: „Meie firmas proovisid seda juba üks kuu — hommikune vahetus jäi kaks korda ilma inimeseta.” Õppija reageerib (tunnistab, siis vastab) ja pakub kompromissi. Hinda: põhjendab näitega, reageerib partnerile, jõuab kokkuleppele. Varasem materjal (≈ 20 % kontrollist): tööaja ja vaba aja tasakaal (moodul 1) artikli lõigus C ja selles arutelus, arvamuse põhjendamine (moodul 5) sõnavõtus.'),
+      B.rubric('030_t_rubricb', 'Rääkimise punktid ja kontrolli tulemus.', 'Eksamineerija hindab iga rida 0–2 punkti, kokku 12. Tulemus: lugemine … / 16 + rääkimine … / 12 = … / 28. Harno: sooritatud alates 60 % (17/28) ja ükski osa ei tohi olla 0 punkti. KeeleSepp: eksamiks valmis alates 70 % (20/28), tunnistus alates 80 % (23/28) — sisemine lävi.', [
+        'Sõnavõtt: seisukoht esimeses lauses, põhjus ja näide (0–2)',
+        'Sõnavõtt: vastuargument ja vastus sellele (0–2)',
+        'Arutelu: põhjendab näitega ja reageerib uuele asjaolule (0–2)',
+        'Arutelu: pakub kompromissi ja jõuab ühise seisukohani (0–2)',
+        'Sõnavara: täpsed tööelu sõnad ja sidendid (seetõttu, samas, kuigi, eeldusel, et) (0–2)',
+        'Grammatika ja ladusus: -na / -ks, tingiv kõneviis; vead ei sega mõistmist, tempo on ühtlane (0–2)',
+      ]),
+      hide(B.rubric('030_t_rubric', 'Rääkimise punktid ja kontrolli tulemus.', 'Eksamineerija hindab rääkimist neljas osas, igaüks 0–3 punkti; seejärel liidetakse kõik punktid kokku.', [
         'Sõnavõtt (seisukoht, põhjus näitega, vastuargument) … / 3 · arutelu (põhjendab, reageerib partnerile, kokkulepe) … / 3',
         'Sõnavara (täpne, tööelu sõnad, sidendid) … / 3 · grammatika ja ladusus (vead ei sega mõistmist) … / 3',
         'Lugemine … / 16 · rääkimine … / 12 · kokku … / 28. Harno: sooritatud alates 60 % (17/28) ja ükski osa ei ole 0 punkti. KeeleSepp: eksamiks valmis alates 70 % (20/28), tunnistus alates 80 % (23/28) — sisemine lävi.',
-      ]),
+      ]), 'v6 G20: four parts × 0–3 on three lines scored as 6; the same four areas as six descriptor rows × 0–2 = 12 are 030_t_rubricb (new id, so a scored sheet keeps its old rows)'),
       hide(B.tip('030_d_how', 'Kontroll 6: lugemine (eksami vormis, 45 minutit)', 'Kontroll kestab kaks tundi. Esimeses tunnis on lugemine ning keeleosa koos kuulamisega, teises kirjutamine ja rääkimine. Lugemises on neli osa nagu Harno B2 eksamil, ainult lühemad. Tee kõik ilma sõnaraamatuta.', 'full'), CUT_CONTROL),
       hide(B.vocab('030_d_vocab', 'Tunnid 26–29: sõnad, mis aitavad', ['kuulutus — объявление', 'kandideerima — подавать заявку', 'kogemus — опыт', 'tööleping — трудовой договор', 'katseaeg — испытательный срок', 'ületunnid — сверхурочные часы', 'süüdistama — обвинять', 'kokku leppima — договориться', 'ettevõtja — предприниматель', 'tulu — доход'], '2'), CUT_CONTROL),
       hide(why(tag(B.cloze('030_d_cloze', 'Osa 3: vali lünka sobiv vorm (10 punkti).', 'Svetlana kirjutab kaaskirja. Vali iga lünga neljast valikust see, mis sobib.', 'Kaaskiri', [

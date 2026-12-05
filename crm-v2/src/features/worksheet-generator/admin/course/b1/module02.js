@@ -16,8 +16,19 @@
 //   009 project „Teeme peo!” — a voice message with a party plan (ettepanek, sest / kuna; heard twice). Outcome: a family
 //               meeting (pair, second attempt without phrases) with the visual „Kolm võimalust” and an invitation to a
 //               REAL person (the module's link task, data.realAddressee), who answers.
-//   010 EKS     Control 2 (one sheet): listening and speaking + one short message, the PARALLEL NEW TASK of 006's cold
-//               task (same criteria, new content); thresholds named one way; recordings heard twice and locked.
+//   010 EKS     Control 2 (one sheet, B1_ASSESSMENT_SPINE row 010): reading, listening, writing (an invitation) and speaking
+//               in Harno A2 form; speaking opens with the PARALLEL NEW TASK of 006's cold task (same criteria, new content);
+//               thresholds named one way, „no part 0 points”; recordings heard twice and locked.
+// v6 retrofit 2026-11-30 (docs/METHODOLOGY_V6.md; strictModulesV6.json): exits are a short performance in the main task's
+// skill (006 one rewritten line of the photo story, 007 30 s „whom we recommend”, 008 a 30-s voicemail to the office,
+// 009 30 s „our plan”); the form tasks make the learner write the rule box's forms from the dictionary form (006_p_family)
+// or, where the rule is a choice (kes / kellel / keda / kellega, sest / kuna), leave the choice open (007_p_who,
+// 009_p_why, v6 §2 b); main tasks narrative / ranking / phone / project with Abikaart + Lisaväljakutse; a 5-min
+// Hääldusnurk a lesson (välted, vokaalid, intonatsioon, varjutamine); review words from module 1 in every vocab block,
+// used in the input or card; „Harjuta → moodul 2” in every home card; peer reply 006_t_story, media log
+// 007_t_homework (ERR Jupiter); one L1-contrast line per rule box. Control 2 (010) is rebuilt to B1_ASSESSMENT_SPINE.md
+// row 010: four parts in Harno A2 form (R 11 · L 8 · W 8 · S 20), 45 min + 15 min feedback, results 4 × 25, 4 / 19
+// review items from module 1, the speaking S0 is the parallel new task of 006's cold task.
 // The continuing story (Helgi, Sofia, Jaan, Viktor …) is not used in this module: the people of the texts are made up and
 // appear in one lesson only. Drills (crossword, matching, sorting, word order, „Mäletad?”) are off the sheets: the removed
 // blocks stay in this file as hide(block, why) — ids and learners' answers are kept, and the practice engine
@@ -35,9 +46,6 @@ const grammar = (text) => ({
   practice: { label: '2 Harjuta', slot: 2, subtitle: text },
   transfer: { label: '3 Kasuta', slot: 3, subtitle: text },
 });
-// the home task card at the end of every lesson
-const homework = (id, items) => B.phrasebank(id, [['Kodutöö', items]]);
-const WORDS_HOME = 'Tunni sõnad: Harjuta → Sõnad (moodul 2). Korda neid seal iga päev paar minutit.';
 const NO_RECORDING = 'Kui salvestada ei saa, räägi see järgmise tunni alguses õpetajale.';
 // one line for every block taken off the sheets by the v5 rewrite
 const V5_CUT = 'v5 (2026-11-25): lehelt maha — tunni eelarve, üks sisend, tegelased, eksamirubriik ainult kontrollis';
@@ -50,6 +58,44 @@ const toAddressee = (block, who) => ({ ...block, data: { ...block.data, realAddr
 const locked = (block) => ({ ...block, data: { ...block.data, plays: 2, lockPlays: true } });
 // the thresholds, named one way everywhere (§2.9)
 const THRESHOLDS = 'Harno: eksam on sooritatud alates 60 %-st ja ükski osa ei tohi olla 0 punkti. KeeleSepp: eksamiks valmis alates 70 %-st, meie sertifikaat alates 80 %-st (sisemine lävi).';
+
+// ---- v6 (2026-11-30, docs/METHODOLOGY_V6.md) — the same helpers as module 1
+const V6_CUT = 'v6 (2026-11-30): lehelt maha — väljumine on nüüd tunni oskuse sooritus, vormiküsimused on Harjutas';
+const V6_CONTROL = 'v6 + B1_ASSESSMENT_SPINE (2026-11-30): kontroll 2 on neli osa (R, L, W, S), üks kirjutamisülesanne';
+// v6 §2 c / i (G17, G24): the main task's type, Abikaart and Lisaväljakutse (printed on the card by aidLines)
+const aid = (block, support, stretch, taskType) => ({ ...block, data: { ...block.data, support, stretch, taskType } });
+const aidLines = (support, stretch) => `Abikaart (kui vaja): ${support.join(' · ')}\nLisaväljakutse: ${stretch}`;
+// v6 §2 l (G23): the 5-min pronunciation corner
+const pron = (block, focus) => ({ ...block, data: { ...block.data, pronunciation: focus } });
+// v6 §2 f (G18): three old words from module 1 that the lesson's input or card uses again
+const review = (block, words) => ({ ...block, data: { ...block.data, review: words } });
+// v6 §2 i (G24): the self-check rates the task's three success criteria 0–1–2 and quotes one own sentence as evidence
+const selfCheck = (id, criteria, stamp) => {
+  const b = B.selfcheck(id, [...criteria.map((c) => `${c} (0 – 1 – 2)`), 'Minu lause tõendiks: …'], stamp, 'Ma oskan …');
+  return purpose({ ...b, data: { ...b.data, instruction: 'Hinda iga punkti: 0, 1 või 2. Kirjuta üks oma lause.', criteria, evidence: true } }, 'Näed, mida juba oskad ja mida harjutada.');
+};
+// v6 §2 k (G25): „Minu eesti keele võrgustik” — the learner's media log with a real source (title + https URL)
+const networkLog = (block, source) => ({ ...block, data: { ...block.data, mediaLog: true, realAddressee: source } });
+// v6 §2 k (G25): one peer exchange a module — a classmate reads the product and answers with questions
+const peer = (block) => ({ ...block, data: { ...block.data, peerReply: true } });
+// the home task card at the end of every lesson, with the Harjuta link (G18)
+const homeCard = (id, items) => homeTask(B.phrasebank(id, [['Kodutöö', items]]));
+const HARJUTA_HOME = 'Harjuta → moodul 2: tunni sõnad ja vormid (10 min). Kirjuta oma parandatud lause „Minu vigade” alla.';
+// a rubric stays under the task it scores (courseSheet.js lessonOrder, data.keepPlace)
+const keep = (block) => ({ ...block, data: { ...block.data, keepPlace: true } });
+const rows = (block, n) => ({ ...block, data: { ...block.data, lines: n } });
+// a made-up text or recording names its source like the readings
+const ownText = (block) => ({ ...block, data: { ...block.data, source: 'KeeleSepa õppetekst' } });
+// control 2's writing rubric: content points 1 / 0, language 0–4 with levels (spine §4.1, A2 length 35–50 words)
+const W1_LANG = '4: vead ei sega, algus ja lõpp sobivad, pikkus on õige · 3: mõni viga, kõik on arusaadav · 2: vead segavad kohati või tekst on palju lühem · 1: palju vigu, raske aru saada · 0: kutsest ei saa aru';
+const withW1Levels = (b) => ({ ...b, data: { ...b.data, instruction: 'Iga sisupunkt: 1 = on kirjas ja arusaadav, 0 = puudub. Keel ja vorm: 0–4 punkti.', criteria: b.data.criteria.map((c) => (c.name === 'Keel ja vorm' ? { ...c, hint: W1_LANG } : c)) } });
+// control 2's speaking rubric: Harno's four criteria × 0–5 with A2-level hints (no „pausideta”, G12; spine §4.4)
+const SPEAKING_A2 = [
+  { name: 'Ülesanne ja suhtlus', max: 5, hint: 'vastab igale küsimusele, küsib kaardi järgi, ütleb põhjuse või näite' },
+  { name: 'Sujuvus ja sidusus', max: 5, hint: 'räägib edasi ka pausidega, seob mõtted (ja, aga, sest, kuna)' },
+  { name: 'Sõnavara', max: 5, hint: 'pere, sugulus, iseloom ja pidu; ütleb teisiti, kui sõna puudub' },
+  { name: 'Grammatika ja hääldus', max: 5, hint: 'kelle-vorm, kes-laused, oma; vead ei sega mõistmist' },
+];
 
 export const LESSONS = withShapes({
   // ---------------------------------------------------------------- 006 case: a family photo (omastav, kelle?)
@@ -66,10 +112,10 @@ export const LESSONS = withShapes({
       hook: 'Пункт 1 — ХОЛОДНАЯ задача модуля: ученик 45–60 секунд без помощи рассказывает о своей семье. Не помогайте и не исправляйте; запишите три заметки (сколько предложений, связки ja/aga/sest, формы: kelle-vorm, minevik). Урок 10 начнётся параллельной задачей — сравните.',
       plan: [
         '0–8: пункт 1 — холодный старт: «Kes on sinu pere?» 45–60 с без помощи; три заметки учителя',
-        '8–25: пункт 2 — слова (2 мин), текст «Üks pilt, kolm põlvkonda» (omastav в контексте), 7 вопросов (суть, детали, «почему»), семейное дерево «Tatjana suguvõsa»: A спрашивает, B отвечает полным предложением, смена ролей',
-        '25–40: пункт 3 — заметить → правило → текст из 8 форм → 4–5 своих предложений о своей родне',
+        '8–25: пункт 2 — слова (2 мин; + tihti, kahjuks, õnneks из модуля 1), текст «Üks pilt, kolm põlvkonda» (omastav в контексте), 7 вопросов (суть, детали, «почему»), семейное дерево «Tatjana suguvõsa»: A спрашивает, B отвечает полным предложением, смена ролей',
+        '25–40: пункт 3 — заметить → правило → текст из 8 форм (в скобках словарная форма) → уголок произношения õ / ü (5 мин) → 4–5 своих предложений о своей родне',
         '40–65: пункт 4 — история фото из своего альбома (10–12 мин без помощи), чтение партнёру, партнёр задаёт 2 вопроса «Kelle …?», исправленная версия; вторая попытка: рассказать то же устно новому партнёру без текста',
-        '65–72: проверка на выходе (3 пункта), «Ma oskan …», домашнее задание',
+        '65–72: выход — одна подчёркнутая фраза истории, переписанная правильно; самопроверка 0–1–2 + своё предложение; домашнее задание (Harjuta → moodul 2)',
         'Kui aega jääb (10 мин, только в плане учителя): ученик рисует свою семейную схему и объясняет её партнёру',
         '72–90: запас',
       ],
@@ -87,19 +133,19 @@ export const LESSONS = withShapes({
       ],
     },
     discover: [
-      station(teach(tag(purpose(B.speaking('006_d_cold', 'Külm start: kes on sinu pere?', 'Räägi 45–60 sekundit ilma abita ja ilma märkmeteta. Vead on lubatud.', [
+      station(teach(tag(purpose(B.speaking('006_d_cold', 'Külm start: kes on sinu pere?', 'Räägi 45–60 sekundit ilma abita. Vead on lubatud.', [
         'Kes on sinu pere ja kus nad elavad?',
-      ], [45, 60]), 'Sinu minut näitab, kust moodul algab; tunnis 10 võrdled.'), { task: 'S02', level: 4, fluency: true }),
+      ], [45, 60]), 'Tunnis 10 võrdled oma kahte minutit.'), { task: 'S02', level: 4, fluency: true }),
       'Külm ülesanne (mooduli 2 algus, ilma toeta). Ära aita, ära paranda, ära küsi lisaküsimusi. Märgi õpilase kaardile kolm asja: 1) mitu lauset ta ütles; 2) kas laused on seotud (ja, aga, sest); 3) vormid: kelle-vorm (minu õe …), minevik. Hoia märkmed alles: tunnis 10 on paralleelne uus ülesanne ja te võrdlete.'), 1, 8),
-      station(tag(B.vocab('006_d_vocab', 'Tunni sõnad.', ['sugulane — родственник', 'suguvõsa — род, вся родня', 'onu — дядя', 'tädi — тётя', 'nõbu — двоюродный брат / сестра', 'vanavanemad — бабушка и дедушка', 'lapselaps — внук / внучка', 'põlvkond — поколение', 'abikaasa — супруг(а)', 'süles hoidma — держать на руках']), { topic: ['suguvõsa', 'põlvkond', 'nõbu'] }), 2, 17),
+      station(review(tag(B.vocab('006_d_vocab', 'Tunni sõnad.', ['sugulane — родственник', 'suguvõsa — род, вся родня', 'onu — дядя', 'tädi — тётя', 'nõbu — двоюродный брат / сестра', 'vanavanemad — бабушка и дедушка', 'lapselaps — внук / внучка', 'põlvkond — поколение', 'abikaasa — супруг(а)', 'süles hoidma — держать на руках']), { topic: ['suguvõsa', 'põlvkond', 'nõbu'] }), ['tihti', 'kahjuks', 'õnneks']), 2, 17),
       B.topicOpener('006_d_text', 'Üks pilt, kolm põlvkonda', [
         'See pilt on tehtud eelmisel suvel minu vanaema sünnipäeval. Keskel istub vanaema Maria. Tema kõrval seisab minu isa, vanaema vanem poeg. Isa õe nimi on Galina, ta on minu tädi. Galina mees Peeter hoiab süles nende tütart Lenat. Lena on minu nõbu.',
         'Vasakul on minu vend Igor ja tema naine Kristel. Kristel on eestlane, seepärast räägib vanaema temaga eesti keeles. Venna poeg Mark istub vanaema jalge ees. Ta on vanaema esimene lapselapselaps.',
-        'Mina seisan paremal ja hoian vanaema kooki. Ühte inimest pildil ei ole: minu ema. Tema tegi selle pildi. Mulle meeldib see pilt, sest kogu suguvõsa on koos. — Tatjana',
+        'Mina seisan paremal ja hoian vanaema kooki. Ühte inimest pildil ei ole: minu ema. Tema tegi selle pildi. Kahjuks ei näe me üksteist tihti. Õnneks on vanaemal suvel sünnipäev. Mulle meeldib see pilt, sest kogu suguvõsa on koos. — Tatjana',
       ], 'KeeleSepa õppetekst', [
         'Millal sinu suguvõsa kokku saab?',
-        'Kas sinu arvates on hea, kui kogu suguvõsa saab kord aastas kokku? Miks?',
         'Kas mõnes teises riigis, mida sa tead, elavad vanavanemad lastega koos?',
+        'Kas sinu arvates on hea, kui kogu suguvõsa saab kord aastas kokku? Miks?',
       ]),
       tag(purpose(why(B.choice('006_d_read', 'Kes on pildil?', 'Loe Tatjana teksti ja vali õige vastus.', [
         ['Millest Tatjana kirjutab?', 'pildist vanaema sünnipäevalt', 'oma uuest kodust', 'vanaema pulmadest'],
@@ -117,7 +163,7 @@ export const LESSONS = withShapes({
         'Teine lõik: venna poeg Mark.',
         'Kolmas lõik: ema tegi selle pildi.',
         'Kolmas lõik: kogu suguvõsa on koos.',
-      ]), 'Enne kui sa oma pildist räägid, saad aru, kuidas Tatjana oma pere tutvustab.'), { task: 'R12' }),
+      ]), 'Näed, kuidas Tatjana oma peret tutvustab.'), { task: 'R12' }),
       teach(tag(purpose(B.speaking('006_d_tree', 'Kes on kes? Räägi sugupuu järgi.', 'Küsi paariliselt sugupuu järgi. Vastake tervete lausetega. Siis vahetage.', [
         'Kes on Galina Tatjanale?',
         'Kelle tütar on Lena?',
@@ -222,28 +268,40 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(B.notice('006_p_notice', 'Märka: kelle?', [
-        'Kelle? → omastav: **isa** õde · **venna** poeg · **õe** tütar · **lapse** nimi · **Igori** naine',
-        'Sugulus kahe sõnaga: minu **ema vend** = onu · minu **isa õde** = tädi · minu **tädi tütar** = nõbu',
-        'Omastav enne kaassõna: **vanaema** kõrval · **ema** juures · **laste** ees',
-        'Mitmus: **vanemad** → **vanemate** maja · **sugulased** → **sugulaste** pidu',
+        'Kelle? → omastav: vend → **venna** poeg · õde → **õe** tütar · laps → **lapse** nimi · Igor → **Igori** naine · mees → **mehe** ema',
+        'Mõni sõna ei muutu: isa õde, ema vend, vanaema maja, onu talu, tädi tütar.',
+        'Omastav enne kaassõna: **venna** kõrval · **lapse** juures · vanaema ees',
+        'Mitmus: vanemad → **vanemate** maja · lapsed → **laste** toad · sugulased → **sugulaste** pidu',
+        'Vene keeles: дом моего брата — eesti keeles kelle-vorm on ees: minu **venna** maja.',
       ], 'full'), 3, 15),
-      purpose(why(B.formtext('006_p_family', 'Rasmuse suguvõsa.', 'Kirjuta sulgudes olev sõna kelle-vormis.', 'Minu suguvõsa', [
-        'Minu nimi on Rasmus. Minu [isa] (isa) pere elab Pärnus ja minu [ema] (ema) pere Narvas.',
+      teach(purpose(why(B.formtext('006_p_family', 'Rasmuse suguvõsa.', 'Kirjuta sulgudes olev sõna kelle-vormis.', 'Minu suguvõsa', [
+        'Minu nimi on Rasmus. Minu isa pere elab Pärnus ja minu ema pere Narvas.',
         '',
-        'Mul on üks õde. Minu [õe] (õde) mees on soomlane ja nende lapsed räägivad kolme keelt. Minu [venna] (vend) tütar õpib Tartus ja elab oma [vanaema] (vanaema) korteris.',
+        'Mul on üks õde. Minu [õe] (õde) mees on soomlane. Tema [mehe] (mees) ema elab Helsingis. Minu [venna] (vend) tütar Mirjam on kuueaastane. Ma käin selle [lapse] (laps) sünnipäeval igal aastal.',
         '',
-        'Suvel oleme kõik maal minu [onu] (onu) juures. Ka [vanavanemate] (vanavanemad) maja on seal, mere ääres. Igal suvel on meil suur [sugulaste] (sugulased) pidu.',
+        'Minu parim sõber on Igor. [Igori] (Igor) naine Olga teeb väga head kooki.',
+        '',
+        'Suvel oleme kõik maal. Seal on [vanemate] (vanemad) maja, mere ääres. [Laste] (lapsed) toad on teisel korrusel. Igal suvel on meil suur [sugulaste] (sugulased) pidu.',
       ]), [
-        'Kelle pere? isa → isa (omastav on sama).',
-        'Kelle pere? ema → ema.',
         'õde → õe: minu õe mees.',
+        'mees → mehe: tema mehe ema.',
         'vend → venna: minu venna tütar.',
-        'vanaema → vanaema korteris.',
-        'onu → onu juures (kaassõna ees omastav).',
-        'Mitmus: vanavanemad → vanavanemate maja.',
+        'laps → lapse: lapse nimi.',
+        'Igor → Igori: ka nimi on kelle-vormis.',
+        'Mitmus: vanemad → vanemate maja.',
+        'Mitmus: lapsed → laste toad.',
         'Mitmus: sugulased → sugulaste pidu.',
-      ]), 'Rasmus tutvustab oma suguvõsa; sinu vormid teevad selgeks, kes on kelle sugulane.'),
-      tag(purpose(B.writing('006_p_sent', 'Kirjuta terved laused.', 'Kirjuta oma suguvõsast neli-viis lauset kelle-vormiga: „Minu ema vend elab …”, „Minu õe poeg …”.', [4, 5]), 'Neid lauseid kasutad hiljem oma pildiloos.'), { task: 'W05' }),
+      ]), 'Sinu vormid näitavad, kes on kelle sugulane.'),
+      'Vormiülesanne (≈ 6 min, 8 vormi). Sulgudes on alati sõnaraamatu vorm (nimetav), vastus on omastav. Kui õpilane kirjutab „minu õde mees”, näita reeglikasti viimast rida: vene keeles on kelle-vorm tihti järel (дом брата), eesti keeles alati ees ja omastavas (venna maja). Üks-ühele: õpilane loeb loo pärast ette, sina küsid „Kelle maja?”.'),
+      teach(pron(B.tip('006_p_pron', 'Hääldusnurk: õ ja ü (5 min)', [
+        'Kuula ja korda. õ ei ole ы ega о, ü ei ole у:',
+        'õde – õe – nõbu · õhtu – põlvkond.',
+        'tütar – süles – lühike · ü – u: süüa – suu.',
+        'Õpetaja ütleb sõna, sina näitad: õ või ü?',
+        'Ütle koos õpetajaga: „Minu õe tütar istub vanaema süles.”',
+      ], 'full'), 'vokaalid'),
+      'Hääldusnurk (≈ 5 min), täishäälikud õ ja ü. Vene keele kõnelejal on õ raske: keel on taga, huuled ei ole ümarad (mitte ы, mitte о). ü: huuled ümarad nagu u, keel ees nagu i. Loe iga rida kaks korda, õpilane kordab. Siis ütle üks sõna — õpilane näitab, kas kuulis õ või ü. Viimane rida: varjutamine — loe lause, õpilane ütleb samal ajal, siis üksi.'),
+      tag(purpose(B.writing('006_p_sent', 'Kirjuta terved laused.', 'Kirjuta oma suguvõsast 4–5 lauset kelle-vormiga: „Minu õe poeg …”.', [4, 5], ['nõbu', 'tädi', 'onu', 'lapselaps'], 1), 'Need laused lähevad hiljem sinu pildiloosse.'), { task: 'W05' }),
       hide(B.cloze('006_p_msg', 'Sofia sõnum Jaanile.', 'Vali igasse lünka sõna, mis sobib nii mõtte kui vormiga.', 'Saladus!', [
         'Tere, Jaan! Olin eile ema juures Tartus. Leidsin riiulilt vana {*perealbumi|perealbum|perealbumis}. Ühel pildil on ema koos Maiega. Maie on ema {*nõbu|vend|tütar}, onu Akseli tütar.',
         '',
@@ -298,27 +356,30 @@ export const LESSONS = withShapes({
       hide(tag(B.letter('006_p_card', 'Kaart Maiele.', 'Kirjuta Sofia nimel Maiele kaart: kes ta on, kelle tütar ja miks ta kirjutab.', 'Kallis Maie!', 'Soojade tervitustega, Sofia', [60, 80]), { task: 'W03' }), V5_CUT),
     ],
     transfer: [
-      station(teach(tag(purpose(B.examWriting('006_t_story', 'Pilt minu perealbumist.', 'Vali telefonist või albumist üks pilt oma perest (või joonista see). Kirjuta 30–60 sõna. Algus ja lõpp on sinu oma.', 'jutt', {
-        situation: 'Sinu paariline ei tunne sinu peret. Kirjuta pildist nii, et ta saab aru, kes on kes. Siis loe tekst paarilisele ette: paariline küsib kaks küsimust „Kelle …?”. Teisel korral räägi sama lugu uuele paarilisele ilma tekstita.',
+      station(teach(tag(purpose(peer(aid(B.examWriting('006_t_story', 'Pilt minu perealbumist.', 'Kirjuta pildist oma perest 30–60 sõna.', 'jutt', {
+        situation: `Vali üks pilt oma perest (albumist, arvutist või joonista see). Sinu paariline ei tunne sinu peret. Kirjuta nii, et ta saab aru, kes on kes. Siis loe tekst ette: paariline küsib kaks küsimust „Kelle …?”.\n${aidLines(['Pildil on minu … ja tema …', 'Pilt on tehtud …', 'See pilt on mulle tähtis, sest …'], 'räägi sama lugu uuele paarilisele ilma tekstita.')}`,
         points: ['kes on pildil ja kes nad sulle on', 'kus ja millal pilt tehti', 'miks see pilt sulle tähtis on'],
         words: [30, 60],
-      }), 'Sinu paariline tunneb pärast seda sinu peret ja oskab küsida, kes on kelle sugulane.'), { harno: 'W2a', task: 'W06', main: true, level: 4 }),
-      'Õpilane kirjutab tunnis 10–12 minutit ilma abita, siis loeb paarilisele (või sulle) ette; kuulaja küsib kaks küsimust („Kelle tütar ta on?”, „Kelle maja see on?”). Teine katse: õpilane jutustab sama loo uuele paarilisele ilma tekstita. Parandatud versioon on kodutöö. Kontrolli: kolm sisupunkti, omastav (õe, venna, Igori), järjekord kes → kes sulle → miks tähtis.'), 4, 25, { final: 'present' }),
-      tag(exitCheck(why(purpose(B.gaps('006_t_exit', 'Kontrolli end: kolm vormi.', 'Kirjuta sulgudes olev sõna kelle-vormis.', [
-        'Mark on minu [venna] poeg. (vend)',
-        'Lena on minu [õe] tütar. (õde)',
-        'Pühapäeval oleme [vanavanemate] juures. (vanavanemad)',
-      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas kelle-vorm on käes.'), ['vend → venna.', 'õde → õe.', 'vanavanemad → vanavanemate.'])), {}),
-      purpose(B.selfcheck('006_t_self', ['Ma ütlen, kes on minu suguvõsas ja kes nad mulle on.', 'Ma moodustan kelle-vormi: venna, õe, Igori, vanavanemate.', 'Ma kirjutan 30–60-sõnalise loo pildist oma perealbumist.', 'Ma küsin: Kelle …? Kelle oma see on?'], 'Pere tutvustatud', 'Ma oskan …'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.'),
-      tag(homeTask(purpose(B.speaking('006_t_home', 'Kodus: eksamineerija küsib pere kohta.', 'Vasta kolmele küsimusele (vali ise), igale kaks-kolm lauset. Salvestus kokku 45–60 sekundit.', [
+      }), ['Pildil on minu … ja tema …', 'Pilt on tehtud …', 'See pilt on mulle tähtis, sest …'], 'räägi sama lugu uuele paarilisele ilma tekstita.', 'narrative')), 'Paariline tunneb pärast seda sinu peret.'), { harno: 'W2a', task: 'W06', main: true, level: 4 }),
+      'Õpilane kirjutab tunnis 10–12 minutit; Abikaarti vaatab ainult siis, kui jääb kinni (märgi, kas vaatas). Siis loeb ta paarilisele ette; kuulaja küsib kaks küsimust („Kelle tütar ta on?”, „Kelle maja see on?”) — see on mooduli kaaslase vastus. Üks-ühele oled kuulaja sina. Lisaväljakutse: sama lugu uuele paarilisele ilma tekstita. Parandatud versioon on kodutöö. Edukriteeriumid (samad mis enesekontrollis): 1) kolm sisupunkti; 2) omastav (õe, venna, Igori); 3) järjekord kes → kes sulle → miks tähtis.'), 4, 25, { final: 'present' }),
+      teach(exitCheck(tag(purpose(rows(B.writing('006_t_line', 'Väljumine: üks parem lause', 'Õpetaja joonis su loos ühe lause alla. Kirjuta see parandatult uuesti.', [1, 2]), 3), 'Näitad, et oskad oma lauset parandada.'), { task: 'G06', level: 3 })),
+      'Väljumine (v6, ≈ 3 min): üks rida tootest, ümber kirjutatud tagasiside järgi. Joonista alla lause, kus on kelle-vormi viga (minu õde poeg → minu õe poeg; Igor naine → Igori naine) või puudub, kes see inimene õpilasele on. Õnnestunud, kui parandatud lauses on õige omastav.'),
+      teach(selfCheck('006_t_self', ['Minu loos on kolm punkti: kes on pildil, kus ja millal, miks tähtis.', 'Ma kasutan kelle-vormi: minu õe poeg, venna naine, Igori laps.', 'Paariline sai aru, kes on kes, ja küsis „Kelle …?”.'], 'Pere tutvustatud'),
+        'Üks-ühele: kolmanda punkti paariline oled sina — ütle, kas said aru, kes on kes. Tõendiks kirjutab õpilane ühe oma lause kelle-vormiga.'),
+      tag(homeTask(purpose(B.speaking('006_t_home', 'Kodus: eksamineerija küsib pere kohta.', 'Vali kolm küsimust. Salvesta kokku 45–60 sekundit.', [
         'Kes on sinu peres ja kus nad elavad?',
         'Kui tihti te sugulastega kokku saate?',
         'Kellega sa oma peres kõige paremini läbi saad ja miks?',
         'Kas vanavanemad peaksid sinu arvates elama lastega koos? Miks?',
         'Mis on sinu meelest hea pere juures kõige tähtsam?',
         'Kuidas on pered Eestis ja mõnes teises riigis, mida sa tead, erinevad?',
-      ], [45, 60]), 'Need on eksami teemaküsimused pere kohta; õpetaja kuulab ja ütleb, mis läks kõige selgemalt.')), { task: 'S02', fluency: true }),
-      homework('006_t_homework', ['1. Paranda oma pildilugu tagasiside järgi ja saada see õpetajale.', '2. Vasta kolmele küsimusele ja salvesta 45–60 sekundit (ülesanne lehel).', `3. ${WORDS_HOME}`, NO_RECORDING]),
+      ], [45, 60]), 'Õpetaja ütleb, mis läks kõige selgemalt.')), { task: 'S02', fluency: true }),
+      homeCard('006_t_homework', ['1. Paranda oma pildilugu tagasiside järgi ja saada see õpetajale.', '2. Vasta kolmele küsimusele ja salvesta 45–60 sekundit (ülesanne lehel).', `3. ${HARJUTA_HOME}`, NO_RECORDING]),
+      hide(tag(exitCheck(why(purpose(B.gaps('006_t_exit', 'Kontrolli end: kolm vormi.', 'Kirjuta sulgudes olev sõna kelle-vormis.', [
+        'Mark on minu [venna] poeg. (vend)',
+        'Lena on minu [õe] tütar. (õde)',
+        'Pühapäeval oleme [vanavanemate] juures. (vanavanemad)',
+      ], '', 'full', 'g_vocab'), 'Kolm lauset näitavad, kas kelle-vorm on käes.'), ['vend → venna.', 'õde → õe.', 'vanavanemad → vanavanemate.'])), {}), V6_CUT),
       hide(B.text('006_t_sit', 'Suur pidu tuleb', 'Helgi peole tuleb umbes 30 sugulast. Paljud ei ole üksteist aastaid näinud ja mõned on kunagi tülli läinud. Vahepeal helistas Maie Sofiale tagasi! Kuula tema sõnumit. Siis tutvustad end kaugele sugulasele ja kirjutad loo pildist oma perealbumist.'), V5_CUT),
       hide(tag(B.listening('006_t_voice', 'Maie häälsõnum.', 'Kuula Maie sõnumit kaks korda. Märgi üles, mida Sofia peab teadma.', [
         'Maie: Tere, Sofia! Siin räägib Maie Lepik, sinu ema nõbu. Mu tütar Kristi andis mulle sinu numbri.',
@@ -368,9 +429,9 @@ export const LESSONS = withShapes({
       plan: [
         '0–8: пункт 1 — крючок: человек из детства; вопрос из урока 6 без записей („Kes on sinu õe / venna laps?”)',
         '8–25: пункт 2 — слова, объявление «Otsime lastele vanaema» (kes-laused в контексте), 7 вопросов (суть, детали, «почему»), «Mõtle kaasa» (3–4 предложения о себе)',
-        '25–40: пункт 3 — заметить → правило → 8 предложений (kes / kellel / keda / kellega) → 4–5 своих предложений',
+        '25–40: пункт 3 — заметить → правило → 8 предложений (kes / kellel / keda / kellega) → уголок произношения: пауза у запятой (5 мин) → 4–5 своих предложений',
         '40–65: пункт 4 — картинка «Neli inimest»: A описывает одного без имени, B угадывает (смена, 2 раунда); договориться, кого рекомендовать семье и почему (два аргумента)',
-        '65–72: проверка на выходе, «Ma oskan …», домашнее задание',
+        '65–72: выход — 30 секунд «кого мы рекомендуем и почему»; самопроверка 0–1–2; домашнее задание (медиа-дневник ERR Jupiter, Harjuta)',
         'Kui aega jääb (10 мин, только в плане учителя): ученик описывает коллегу или соседа, учитель угадывает',
         '72–90: запас',
       ],
@@ -388,21 +449,21 @@ export const LESSONS = withShapes({
       ],
     },
     discover: [
-      station(teach(tag(purpose(B.speaking('007_d_warm', 'Inimene sinu lapsepõlvest.', 'Vasta paarilisele kahe-kolme lausega. Siis vahetage: paariline räägib, sina küsid.', [
+      station(teach(tag(purpose(B.speaking('007_d_warm', 'Inimene sinu lapsepõlvest.', 'Vasta paarilisele 2–3 lausega. Siis vahetage.', [
         'Kes oli sinu lapsepõlves inimene, kes sind aitas või kellega sa palju aega veetsid?',
         'Milline ta oli: välimus ja iseloom?',
         'Kes on sinu õe, venna või sõbra laps? Ütle üks lause ilma märkmeteta.',
-      ], [45, 60]), 'Sinu enda inimene on tänase tunni algus: lõpus kirjeldad inimesi nii, et teine nad ära tunneb.'), { task: 'S01', fluency: true }),
+      ], [45, 60]), 'Lõpus kirjeldad inimesi nii, et teine nad ära tunneb.'), { task: 'S01', fluency: true }),
       'Üks-ühele: räägi kõigepealt oma päris inimesest (2–3 lauset), siis küsi õpilaselt ühe lisaküsimuse („Miks just tema?”). Ära paranda.'), 1, 8),
-      station(tag(B.vocab('007_d_vocab', 'Tunni sõnad.', ['välimus — внешность', 'iseloom — характер', 'habe — борода', 'prillid — очки', 'lokkis — кудрявый', 'kannatlik — терпеливый', 'rahulik — спокойный', 'usaldama — доверять (keda?)', 'igatsema — скучать (kelle järele?)', 'kartma — бояться (keda? mida?)']), { topic: ['kannatlik', 'igatsema'] }), 2, 17),
+      station(review(tag(B.vocab('007_d_vocab', 'Tunni sõnad.', ['välimus — внешность', 'iseloom — характер', 'habe — борода', 'prillid — очки', 'lokkis — кудрявый', 'kannatlik — терпеливый', 'rahulik — спокойный', 'usaldama — доверять (keda?)', 'igatsema — скучать (kelle järele?)', 'kartma — бояться (keda? mida?)']), { topic: ['kannatlik', 'igatsema', 'laenatud', 'lapsehoidja', 'male', 'küpsetama'] }), ['vähemalt', 'sobima', 'kõndima']), 2, 17),
       B.text('007_d_ad', 'Otsime lastele vanaema!', [
         'Meie pere kolis eelmisel aastal Tartusse. Meie vanavanemad elavad kaugel ja lapsed igatsevad nende järele. Seepärast otsime inimest, kes võiks olla meie lastele „laenatud vanaema” või „laenatud vanaisa”.',
         '',
-        'Me otsime inimest, kes on rahulik ja kannatlik. Hea oleks, kui see on inimene, kellel on aega kaks õhtut nädalas. Meie poeg Robin on kaheksa-aastane ja armastab malet. Tütar Eliise on viiene ja joonistab kogu aeg.',
+        'Me otsime inimest, kes on rahulik ja kannatlik ja kes sobiks meie perele. Hea oleks, kui see on inimene, kellel on vähemalt kaks õhtut nädalas vaba. Meie poeg Robin on kaheksa aastat vana ja armastab malet. Tütar Eliise on viis ja joonistab kogu aeg.',
         '',
-        'Me ei otsi lapsehoidjat, keda peab igal õhtul ootama. Me otsime sõpra, kellega lapsed saavad rääkida, küpsetada ja jalutada. Meie kodus elab suur koer, aga ta on väga sõbralik.',
+        'Me ei otsi lapsehoidjat, keda peab igal õhtul ootama. Me otsime sõpra, kellega lapsed saavad rääkida, küpsetada ja pargis kõndida. Meie kodus elab suur koer, aga ta on väga sõbralik.',
         '',
-        'Robin vajab vahel abi koolitööga ja Eliise tahab, et keegi loeks talle õhtul raamatut. Esimene kohtumine on meie kodus, et lapsed saaksid teid tundma õppida.',
+        'Robin tahab vahel abi koolitööga ja Eliise tahab, et keegi loeks talle õhtul raamatut. Esimene kohtumine on meie kodus, et lapsed saaksid teid tundma õppida.',
         '',
         'Kirjutage meile! Merike ja Aivar',
         '',
@@ -424,9 +485,9 @@ export const LESSONS = withShapes({
         'Teine lõik: Robin armastab malet.',
         'Kolmas lõik: mitte hoidja, keda peab ootama, vaid sõber, kellega rääkida.',
         'Kolmas lõik: suur koer, aga väga sõbralik.',
-      ]), 'Enne kui sa kedagi soovitad, tead täpselt, millist inimest pere vajab ja miks.'), { task: 'R01' }),
-      teach(tag(purpose(B.writing('007_d_think', 'Mõtle kaasa.', 'Kirjuta 3–4 lauset: kas sina sobiksid sellele perele? Miks või miks mitte? Loe laused paarilisele, paariline küsib ühe küsimuse.', [3, 4], [], 0, 'g_read'), 'Võrdled ennast kuulutusega ja tead, mida pere tähtsaks peab.'), { task: 'W08' }),
-      'Üks-ühele: õpilane loeb laused sulle; sina küsid ühe küsimuse („Mida sa lastega teeksid?” → lihtsamalt: „Mida sa lastega teed?”) ja õpilane vastab ühe-kahe lausega.'),
+      ]), 'Tead, millist inimest see pere otsib.'), { task: 'R01' }),
+      teach(tag(purpose(B.writing('007_d_think', 'Mõtle kaasa.', 'Kirjuta 3–4 lauset: kas sina sobiksid sellele perele? Miks?', [3, 4], [], 0, 'g_read'), 'Võrdled ennast pere kuulutusega ja soovidega.'), { task: 'W08' }),
+      'Õpilane loeb laused paarilisele, paariline küsib ühe küsimuse. Üks-ühele: õpilane loeb laused sulle; sina küsid ühe küsimuse („Mida sa lastega teeksid?” → lihtsamalt: „Mida sa lastega teed?”) ja õpilane vastab ühe-kahe lausega.'),
       hide(B.review('007_d_review', [['Kes on Maie Helgile ja kus ta elab?', 'a2b1-006'], ['Kelle talus veetsid Helgi ja Maie lapsena suved?', 'a2b1-006'], ['Kui tihti sa sõpradega kohtud?', 'a2b1-003']]), V5_DRILL),
       hide(B.text('007_d_hook', 'Uus töökoht', 'Sofia alustas esmaspäeval uues kontoris. Esimesel päeval kukkusid kõik kaustad maha ja kõik tulid appi. Vaata pilti: millised inimesed seal töötavad? Täna kuulad, kuidas inimesi kirjeldatakse, ja räägid lõpuks, milline inimene sobib Jaani lastele hoidjaks.'), V5_CUT),
       hide(tag(B.examListen('007_d_clips', 'Sofia esimene nädal.', 'Kuula kaheksat lühikest häälsõnumit. Vali igale küsimusele õige vastus.', 'choice', [
@@ -497,7 +558,7 @@ export const LESSONS = withShapes({
         'Kellega? → **kellega**: sõber, **kellega** lapsed saavad rääkida',
         'Koma kõrvallause ees ja järel: Naine**,** kellel on prillid**,** on minu tädi.',
       ], 'full'), 3, 15),
-      tag(purpose(why(B.gaps('007_p_who', 'Kes, kellel, keda või kellega?', 'Vali, kas lünka sobib kes, kellel, keda või kellega, ja kirjuta see.', [
+      tag(purpose(why(B.gaps('007_p_who', 'Kes, kellel, keda või kellega?', 'Kirjuta lünka kes, kellel, keda või kellega.', [
         'Kertu on hoidja, [kes] õpib ülikoolis pedagoogikat.',
         'Siim on treener, [kellel] on alati vile kaelas.',
         'Aino on endine õpetaja, [keda] lapsed väga armastavad.',
@@ -516,7 +577,15 @@ export const LESSONS = withShapes({
         'Keda ma usaldan? → keda.',
         'Kellega oli klapp? → kellega.',
       ]), 'Kaheksa inimest näitavad, kuidas küsimus valib kes-sõna vormi.'), { task: 'G13' }),
-      tag(purpose(B.writing('007_p_sent', 'Kirjuta terved laused.', 'Kirjuta neli-viis lauset inimestest oma elus: üks lause sõnaga kes, üks kellel, üks keda ja üks kellega.', [4, 5]), 'Oma laused aitavad sul mängus inimest kiiresti kirjeldada.'), { task: 'W09' }),
+      tag(purpose(B.writing('007_p_sent', 'Kirjuta terved laused.', 'Kirjuta 4–5 lauset inimestest oma elus: kes, kellel, keda, kellega.', [4, 5], ['iseloom', 'kannatlik', 'usaldama', 'välimus'], 1), 'Need laused aitavad sul hiljem mängus.'), { task: 'W09' }),
+      teach(pron(B.tip('007_p_pron', 'Hääldusnurk: koma ja paus (5 min)', [
+        'Kuula ja korda. Koma kohal on väike paus, hääl ei lange:',
+        'Naine, | kellel on prillid, | on minu tädi.',
+        'Mees, | keda ma usaldan, | on minu naaber.',
+        'Inimene, | kellega lastel on lõbus, | sobib meile.',
+        'Ütle oma lause kes-sõnaga kaks korda: aeglaselt ja siis kiiremini.',
+      ], 'full'), 'intonatsioon'),
+      'Hääldusnurk (≈ 5 min), intonatsioon. Kõrvallause (kes, kellel, keda, kellega) on lause keskel: ees ja järel väike paus, hääl jääb kõrgeks ja langeb alles lause lõpus. Vene keeles on sama koma, aga õpilased loevad sageli kõik ühes hingetõmbes. Loe iga lause, õpilane kordab; siis loeb õpilane, sina näitad käega pause. Viimane rida: õpilase oma lause.'),
       hide(B.match('007_p_opp', 'Vastandid.', 'Leia igale iseloomuomadusele vastand.', [
         ['rahulik', 'närviline'], ['tagasihoidlik', 'uhke'], ['jutukas', 'vaikne'], ['hooliv', 'ükskõikne'],
         ['abivalmis', 'isekas'], ['kannatlik', 'kärsitu'], ['julge', 'arg'], ['töökas', 'laisk'],
@@ -588,22 +657,29 @@ export const LESSONS = withShapes({
       'Üks-ühele: õpetaja on infoleti töötaja ja küsib palju („Kas tal on prillid?”); siis vahetage — õpetaja kirjeldab ja õpilane teeb lõpus teadaande.'), V5_CUT),
     ],
     transfer: [
-      station(teach(tag(purpose(B.ideaCard('007_t_choose', 'Kes see on? Keda soovitada?', 'Vaata pilti „Neli inimest”. Kõigepealt kirjelda paarilisele üht inimest kes- ja kellel-lausetega, nime ütlemata; paariline arvab, kes see on. Siis vahetage. Lõpuks leppige kokku, keda te perele soovitate.',
-        'Merike ja Aivar otsivad lastele „laenatud vanaema” või „laenatud vanaisa” (kuulutus jaamas 2). Pildil on neli inimest, kes tahavad aidata.',
+      station(teach(tag(purpose(aid(B.ideaCard('007_t_choose', 'Kes see on? Keda soovitada?', 'Kirjelda inimest nime ütlemata, paariline arvab. Leppige kokku, keda soovitada.',
+        `Merike ja Aivar otsivad lastele „laenatud vanaema” või „laenatud vanaisa” (kuulutus jaamas 2). Pildil on neli inimest, kes tahavad aidata.\n${aidLines(['See on inimene, kellel on …', 'Ta on mees / naine, kes …', 'Meie meelest sobib …, sest …'], 'ütle ka, kes ei sobi ja miks — kahe põhjusega.')}`,
         ['A — Vaike', 'B — Toomas', 'C — Helju', 'D — Arvo'],
-        'Keda te soovitate ja miks? Kes ei sobi ja miks?', [60, 120]), 'Sinu kirjeldus aitab paarilisel inimese ära tunda ja perel hea valiku teha.'), { harno: 'S1b', task: 'S12', main: true, level: 4 }),
-      'Üks-ühele: kirjelda sina ühte inimest (õpilane arvab), siis kirjeldab õpilane teist. Leppimisel kaitse alguses teist kandidaati kui õpilane („Mulle tundub, et Arvo sobib, sest tal on oma koer”); õpilane põhjendab kes-lausetega ja lõpus on üks kokkulepe. Õnnestunud, kui kirjeldus on nii täpne, et inimene leitakse, ja valikul on kaks põhjust.'), 4, 25, { final: 'decide' }),
-      tag(exitCheck(why(purpose(B.transformation('007_t_exit', 'Kontrolli end: kolm lauset.', 'Ühenda kaks lauset üheks sõnaga kes, kellel või kellega.', [
-        ['Toomas on mees. Tal on hall habe.', 'kellel', 'Toomas on mees, kellel on hall habe.'],
-        ['Vaike on naine. Ta joonistab hästi.', 'kes', 'Vaike on naine, kes joonistab hästi.'],
-        ['Helju on naaber. Temaga on lastel lõbus.', 'kellega', 'Helju on naaber, kellega on lastel lõbus.|Helju on naaber, kellega lastel on lõbus.'],
-      ], 'full', 'g_vocab'), 'Kolm lauset näitavad, kas kes-laused ja komad on käes.'), ['Kellel on habe? → kellel.', 'Kes joonistab? → kes.', 'Kellega on lõbus? → kellega.'])), {}),
-      purpose(B.selfcheck('007_t_self', ['Ma kirjeldan inimese välimust ja iseloomu.', 'Ma ühendan laused: inimene, kes / kellel / keda / kellega.', 'Ma kirjeldan inimest nii, et teine tunneb ta ära.', 'Ma lepin teisega kokku ja põhjendan valikut.'], 'Inimene leitud', 'Ma oskan …'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.'),
+        'Keda te soovitate ja miks? Kes ei sobi ja miks?', [60, 120]), ['See on inimene, kellel on …', 'Ta on mees / naine, kes …', 'Meie meelest sobib …, sest …'], 'ütle ka, kes ei sobi ja miks — kahe põhjusega.', 'ranking'), 'Sinu kirjeldus aitab perel õiget inimest valida.'), { harno: 'S1b', task: 'S12', main: true, level: 4 }),
+      'Üks-ühele: kirjelda sina ühte inimest (õpilane arvab), siis kirjeldab õpilane teist. Leppimisel kaitse alguses teist kandidaati kui õpilane („Mulle tundub, et Arvo sobib, sest tal on oma koer”); õpilane põhjendab kes-lausetega ja lõpus on üks kokkulepe. Abikaart ainult siis, kui õpilane jääb kinni. Edukriteeriumid (samad mis enesekontrollis): 1) kirjeldus on nii täpne, et inimene leitakse; 2) kes / kellel / keda / kellega ja koma; 3) valikul on kaks põhjust.'), 4, 25, { final: 'decide' }),
+      teach(exitCheck(tag(purpose(B.speaking('007_t_line', 'Väljumine: 30 sekundit perele', 'Ütle 30 sekundiga Merikesele: keda te soovitate ja miks.', [
+        'Keda te soovitate?',
+        'Milline inimene ta on? (kes-, kellel- või keda-lause)',
+        'Miks ta sobib Robinile ja Eliisele?',
+      ], [20, 40]), 'Näitad, et oskad inimest lühidalt soovitada.'), { task: 'S12', level: 3 })),
+      'Väljumine (v6, ≈ 3 min): 30 sekundit kõnet ilma kaardita, õpilane räägib „Merikesele” (sina). Õnnestunud, kui on nimi, üks välimuse ja üks iseloomu kes-lause ning põhjus, miks inimene lastele sobib.'),
+      teach(selfCheck('007_t_self', ['Minu kirjelduse järgi leidis paariline õige inimese.', 'Ma kasutan kes, kellel, keda või kellega ja koma.', 'Ma põhjendan valikut kahe põhjusega.'], 'Inimene leitud'),
+        'Üks-ühele: esimese punkti paariline oled sina — kas leidsid inimese kirjelduse järgi? Tõendiks kirjutab õpilane ühe oma kes-lause.'),
       tag(homeTask(purpose(B.speaking('007_t_home', 'Kodus: räägi 45–60 sekundit.', 'Salvesta 45–60 sekundit inimesest, keda sa väga usaldad.', [
         'Kes ta on ja milline ta on: välimus ja iseloom?',
         'Miks sa teda usaldad?',
-      ], [45, 60]), 'Õpetaja kuulab sinu kirjelduse enne järgmist tundi ja annab ühe nõu.')), { task: 'S15', fluency: true }),
-      homework('007_t_homework', ['1. Kirjuta Merikesele 3–4 lauset: keda te soovitate ja miks (kes-lausetega).', '2. Räägi 45–60 sekundit ja salvesta (ülesanne lehel).', `3. ${WORDS_HOME}`, NO_RECORDING]),
+      ], [45, 60]), 'Õpetaja kuulab ja annab sulle ühe nõu.')), { task: 'S15', fluency: true }),
+      networkLog(homeCard('007_t_homework', ['1. Kirjuta Merikesele 3–4 lauset: keda te soovitate ja miks (kes-lausetega).', '2. Räägi 45–60 sekundit ja salvesta (ülesanne lehel).', '3. Minu eesti keele võrgustik: vaata ERR Jupiterist üht eestikeelset saadet perest või inimestest (https://jupiter.err.ee). Kirjuta kolm rida: mida vaatasid, üks uus sõna, üks kes-lause saatest.', `4. ${HARJUTA_HOME}`, NO_RECORDING]), 'ERR Jupiter, https://jupiter.err.ee'),
+      hide(tag(exitCheck(why(purpose(B.transformation('007_t_exit', 'Kontrolli end: kolm lauset.', 'Ühenda kaks lauset üheks sõnaga kes, kellel või kellega.', [
+        ['Toomas on mees. Tal on hall habe.', 'kellel', 'Toomas on mees, kellel on hall habe.'],
+        ['Vaike on naine. Ta joonistab hästi.', 'kes', 'Vaike on naine, kes joonistab hästi.'],
+        ['Helju on naaber. Temaga on lastel lõbus.', 'kellega', 'Helju on naaber, kellega on lastel lõbus.|Helju on naaber, kellega lastel on lõbus.'],
+      ], 'full', 'g_vocab'), 'Kolm lauset näitavad, kas kes-laused ja komad on käes.'), ['Kellel on habe? → kellel.', 'Kes joonistab? → kes.', 'Kellega on lõbus? → kellega.'])), {}), V6_CUT),
       hide(B.text('007_t_sit', 'Pere otsib hoidjat', 'Jaan ja Kadri said oma kuulutusele neli vastust. Kadri kuulas ka raadiost, milline on hea hoidja, aga Jaan ei jõudnud saadet kuulata. Täna valite koos hoidja ja lepite kokku, keda pere kutsub esimesele kohtumisele.'), V5_CUT),
       hide(B.profiles('007_t_cards', 'Neli kandidaati.', 'Loe kandidaatide kaarte. Täienda iga kaardi lauseid.', [
         ['Kertu', ['22 aastat, õpib pedagoogikat', 'rõõmus ja energiline', 'mängib kitarri ja laulab', 'kardab natuke suuri koeri', 'vaba: esmaspäev ja reede'],
@@ -639,11 +715,11 @@ export const LESSONS = withShapes({
       short: 'Пункт 1 → объявление и вопросы без «Mõtle kaasa» → пункт 4 (звонок). Пункт 3 — дома в «Harjuta».',
       hook: '«Mille sa viimati kaotasid või kuhu unustasid? Kas leidsid üles?» Сначала ответьте сами (настоящая история), потом ученик.',
       plan: [
-        '0–8: пункт 1 — крючок: что ты потерял; вопрос из урока 7 без записей („Kirjelda üht inimest kellel-lausega.”)',
-        '8–25: пункт 2 — слова, объявление кафе «Leitud asjad» (mis / mille / mida и oma в контексте), 8 коротких ответов (детали, «почему»), «Mõtle kaasa» (3–4 предложения)',
+        '0–6: пункт 1 — крючок: что ты потерял; вопрос из урока 7 без записей („Kirjelda üht inimest kellel-lausega.”)',
+        '6–25: пункт 2 — слова (+ 3 слова из модуля 1), объявление кафе «Leitud asjad» (mis / mille / mida и oma в контексте), 8 коротких ответов (детали, «почему»), «Mõtle kaasa» (3–4 предложения), уголок произношения koti / kotti (5 мин)',
         '25–40: пункт 3 — образец звонка (прочитать по ролям, найти oma / mille / millel), заметить → правило → 8 предложений с ошибкой (oma / tema, mis / mille / mida) → 4–5 своих предложений',
         '40–65: пункт 4 — звонок в бюро находок (у учителя скрытая информация, картинка «Kolm musta kotti»); вторая попытка без фраз — новая ситуация на карточке (телефон в такси)',
-        '65–72: проверка на выходе, «Ma oskan …», домашнее задание',
+        '65–72: выход — 30-секундное голосовое сообщение в бюро о другой вещи; самопроверка 0–1–2; домашнее задание (Harjuta)',
         'Kui aega jääb (10 мин, только в плане учителя): ученик рассказывает, что он сделал бы с найденным кошельком и почему',
         '72–90: запас',
       ],
@@ -661,19 +737,19 @@ export const LESSONS = withShapes({
       ],
     },
     discover: [
-      station(teach(tag(purpose(B.speaking('008_d_warm', 'Mille sa kaotasid?', 'Vasta paarilisele kahe-kolme lausega. Siis vahetage: paariline räägib, sina küsid.', [
+      station(teach(tag(purpose(B.speaking('008_d_warm', 'Mille sa kaotasid?', 'Vasta paarilisele 2–3 lausega. Siis vahetage.', [
         'Mille sa viimati kaotasid või kuhu sa midagi unustasid?',
         'Kas sa leidsid selle üles? Kuidas?',
         'Kirjelda üht oma sõpra kellel-lausega. Ütle üks lause ilma märkmeteta.',
-      ], [45, 60]), 'Sinu enda lugu on tänase tunni algus: lõpus helistad ja kirjeldad oma kadunud asja.'), { task: 'S07', fluency: true }),
-      'Üks-ühele: räägi kõigepealt oma päris lugu kadunud asjast (2–3 lauset), siis küsi õpilaselt üks lisaküsimus („Mis selle sees oli?”). Ära paranda.'), 1, 8),
-      station(tag(B.vocab('008_d_vocab', 'Tunni sõnad.', ['kaotama — терять', 'leidma — находить', 'unustama — забывать', 'kaduma — пропадать', 'omanik — владелец', 'leitud asjad — бюро находок', 'oma — свой', 'sees — внутри', 'küljes — прикреплён (к чему-то)', 'dokument — документ']), { topic: ['omanik', 'küljes'] }), 2, 17),
+      ], [45, 60]), 'Lõpus helistad ja kirjeldad oma kadunud asja.'), { task: 'S07', fluency: true }),
+      'Üks-ühele: räägi kõigepealt oma päris lugu kadunud asjast (2–3 lauset), siis küsi õpilaselt üks lisaküsimus („Mis selle sees oli?”). Ära paranda.'), 1, 6),
+      station(review(tag(B.vocab('008_d_vocab', 'Tunni sõnad.', ['kaotama — терять', 'leidma — находить', 'unustama — забывать', 'kaduma — пропадать', 'omanik — владелец', 'leitud asjad — бюро находок', 'oma — свой', 'sees — внутри', 'küljes — прикреплён (к чему-то)', 'dokument — документ']), { topic: ['omanik', 'küljes', 'pink', 'termos', 'võti', 'võtmed', 'koristaja', 'tööpäeviti', 'büroo', 'õppetekst'] }), ['peatus', 'internetis', 'administraator']), 2, 19),
       tag(purpose(why(B.reading('008_d_found', 'Teade: leitud asjad.', 'Loe pargi kohviku teadet. Vasta lühidalt, oma sõnadega.', 'Leitud asjad', [
         'Pühapäeval oli pargis suur perepäev. Inimesi oli palju ja õhtul läksid kõik kiiresti koju. Asjad, mis jäid pinkide juurde, on nüüd meie kohvikus.',
         '',
         'Leidsime musta koti, mille sees on raamat ja prillid. Leidsime ka lapse sinise mütsi, millel on valge täht, ja võtmed, mille küljes on punane kass. Rohelise termose, mida keegi pingilt ei võtnud, tõi meile koristaja.',
         '',
-        'Kas see on teie asi? Tulge kohvikusse tööpäeviti kella 9–18. Öelge, mis on teie asja sees või mis värvi see on. Nii teame, et asi on tõesti teie oma. Võtke kaasa ka oma dokument.',
+        'Kas see on teie asi? Asjade pildid on ka internetis, meie kodulehel. Tulge kohvikusse tööpäeviti kella 9–18 ja rääkige meie administraatoriga. Öelge, mis on teie asja sees või mis värvi see on. Nii teame, et asi on tõesti teie oma. Võtke kaasa ka oma dokument. Kohvik on bussipeatuse kõrval.',
         '',
         'Asjad, mida keegi kuu aja jooksul ei küsi, viime linna leitud asjade büroosse. Eelmisel nädalal tuli kohvikusse väike poiss vanaisaga ja sai oma palli tagasi. Ta oli väga õnnelik.',
         '',
@@ -698,8 +774,16 @@ export const LESSONS = withShapes({
         'Kolmas lõik: nii teame, et asi on tõesti teie oma.',
         'Kolmas lõik: võtke kaasa oma dokument.',
         'Neljas lõik: kuu aja pärast leitud asjade büroosse.',
-      ]), 'Enne kui sa helistad, tead, kuidas leitud asja tagasi saab ja mida tuleb öelda.'), { task: 'R07' }),
-      tag(purpose(B.writing('008_d_think', 'Mõtle kaasa.', 'Kirjuta 3–4 lauset: mis asi on sul alati kaasas? Milline see on ja mis selle sees on? Kuidas tunneks omanik selle ära?', [3, 4], [], 0, 'g_read'), 'Oma asja kirjeldus on kõne jaoks valmis.'), { task: 'W07' }),
+      ]), 'Tead, kuidas kadunud asja tagasi saab.'), { task: 'R07' }),
+      tag(purpose(B.writing('008_d_think', 'Mõtle kaasa.', 'Kirjuta 3–4 lauset: mis asi on sul alati kaasas?', [3, 4], [], 0, 'g_read'), 'See kirjeldus läheb hiljem sinu kõnesse.'), { task: 'W07' }),
+      teach(pron(B.tip('008_d_pron', 'Hääldusnurk: koti või kotti? (5 min)', [
+        'Kuula ja korda. Pikem häälik muudab tähendust:',
+        'koti (mille?) – kotti (kuhu?) · kana – kanna · sada – saada.',
+        'Ma kaotasin oma koti. · Panin raamatu kotti.',
+        'Õpetaja ütleb ühe sõna, sina näitad: lühike või pikk?',
+        'Ütle koos õpetajaga: „Kott, mille ma kaotasin, on must.”',
+      ], 'full'), 'välted'),
+      'Hääldusnurk (≈ 5 min), välted. koti (II välde, omastav: mille? kelle?) ja kotti (III välde, sisseütlev: kuhu?) — kirjas on vahe tt, kõnes pikem ja tugevam t. sada – saada: pikk täishäälik. Vene keeles pikkust ei ole, seepärast ütlevad õpilased kõik ühepikkuselt. Loe paarid kaks korda, õpilane kordab; siis ütle üks sõna, õpilane näitab käega lühike või pikk. Viimane rida: varjutamine.'),
       hide(B.review('008_d_review', [['Kirjelda üht kolleegi kes- või kellel-lausega.', 'a2b1-007'], ['Keda Jaan ja Kadri hoidjaks valisid ja miks?', 'a2b1-007'], ['Kus sa elad ja kellega?', 'a2b1-001']]), V5_DRILL),
       hide(B.text('008_d_hook', 'Pärast piknikku', 'Jaani pere ja sõbrad pidasid pargis pikniku. Kõik läksid koju, aga laual on veel palju asju. Proovi kõigepealt ise, kelle asjad need on. Siis leiad reegli ja proovid uuesti.'), V5_CUT),
       hide(B.choice('008_d_test', 'Proovi kõigepealt ise.', 'Vali sobiv sõna. Reeglit sa veel ei tea, lihtsalt proovi.', [
@@ -784,20 +868,21 @@ export const LESSONS = withShapes({
         'Üks-ühele: õpilane räägib sama lugu õpetajale kolm korda, õpetaja hoiab aega (2 min, 90 s, 1 min) ega katkesta. Pärast kolmandat korda ütleb õpetaja ühe vormi, mis tuli hästi välja.'), V5_CUT),
     ],
     practice: [
-      station(teach(tag(purpose(half(B.dialogue('008_p_call', 'Kõne büroosse: näidis.', 'Loe kõnet paarilisega rollides. Leia sõnad oma, mille ja millel: mida need näitavad?', 'Helistaja', 'Büroo', [
+      station(teach(tag(purpose(half(B.dialogue('008_p_call', 'Kõne büroosse: näidis.', 'Loe kõnet paarilisega rollides. Leia sõnad oma, mille ja millel.', 'Helistaja', 'Büroo', [
         ['B', 'Leitud asjade büroo, tere!'],
         ['A', 'Tere! Ma unustasin eile trammi oma vihmavarju.'],
         ['B', 'Meil on mitu vihmavarju. Milline on vihmavari, mille te kaotasite?'],
         ['A', 'See on roheline vihmavari, millel on valged täpid.'],
         ['B', 'Jah, see on siin. Võtke homme kaasa oma dokument.'],
         ['A', 'Aitäh! Ma tulen homme kell kümme.'],
-      ], 'g_notice')), 'Näidiskõne näitab, kuidas asja kirjeldada ja aeg kokku leppida.'), { task: 'G02' }),
+      ], 'g_notice')), 'Näed, kuidas üks kõne büroosse käib.'), { task: 'G02' }),
       'Üks-ühele: loe sina büroo rolli, õpilane helistaja rolli; siis vahetage. Õpilane näitab sõnad oma, mille ja millel ning ütleb, miks just see vorm.'), 3, 15),
       half(B.notice('008_p_notice', 'Märka: oma või tema? Asi, mis …', [
         '**oma** = lause aluse enda asi: **Ma** otsin **oma** prille. **Peeter** unustas **oma** koti.',
         '**tema** = kellegi teise asi: Peeter nägi Kaiat ja **tema** koera.',
         'Asi, **mis** on laual … (mis? — kõrvallause alus) · müts, **millel** on täht',
         'Kott, **mille** ma kaotasin … (tegevus on lõpetatud) · vihmavari, **mida** ma otsin … (tegevus kestab)',
+        'Vene keeles: я потерял свою сумку — eesti keeles **oma**, mitte minu: Ma kaotasin **oma** koti.',
       ], 'half')),
       purpose(why(B.errorfix('008_p_fix', 'Paranda viga: oma või minu?', 'Igas lauses on vale asesõna või vorm. Kirjuta parandatud lause.', [
         ['Ma unustasin minu võtmed koju.', 'Ma unustasin oma võtmed koju.'],
@@ -817,8 +902,8 @@ export const LESSONS = withShapes({
         'Mis on laual? → mis (alus).',
         'Kelle jope? → Robini (omastav).',
         'Alus on lapsed → oma mänguasjad.',
-      ]), 'Kaheksa tüüpilist viga näitavad, kus oma ja mis-sõnad lähevad sassi.'),
-      tag(purpose(B.writing('008_p_sent', 'Kirjuta terved laused.', 'Kirjuta neli-viis lauset oma asjadest: üks lause sõnaga oma, üks mis, üks mille ja üks mida („Kott, mille ma eile ostsin …”).', [4, 5]), 'Oma laused aitavad sul kõnes asja täpselt kirjeldada.'), { task: 'W02' }),
+      ]), 'Leiad vead, mida tehakse kõige sagedamini.'),
+      tag(purpose(B.writing('008_p_sent', 'Kirjuta terved laused.', 'Kirjuta 4–5 lauset oma asjadest: oma, mis, mille, mida.', [4, 5], ['kaotama', 'leidma', 'küljes', 'sees'], 1), 'Need laused aitavad sul hiljem kõnes.'), { task: 'W02' }),
       hide(tag(B.reading('008_p_forum', 'Perefoorum: Epu mure.', 'Epp küsib foorumis nõu ja saab kolm erinevat vastust. Leia iga vastuse toon.', 'Ta luges minu sõnumeid', [
         'Epp, 31: Tere! Mul on mure ja ma ei tea, kellega rääkida. Elan juba kaks aastat koos oma poiss-sõbra Rainoga. Alguses oli meil väga hea klapp. Me saime hästi läbi ja tegime kõike koos. Aga nüüd on ta armukade. Eile võttis ta minu telefoni ja luges minu sõnumeid. Oma telefoni ta mulle ei näita! Ma läksin närvi ja me läksime tülli. Hommikul ta vabandas ja me leppisime ära. Aga ma ei usalda teda enam. Kas me peame lahku minema?',
         '',
@@ -870,22 +955,28 @@ export const LESSONS = withShapes({
         'Üks-ühele: õpilane küsib kolm korda samad küsimused; õpetaja on iga kord teine sõber (tüli kolleegiga, raske nädal tööl, lahku läinud paar) ja vastab lühidalt. „Saaksin” on siin valmis viisakas väljend, tingivat kõneviisi õpitakse hiljem.'), V5_CUT),
     ],
     transfer: [
-      station(teach(tag(purpose(B.rolecards('008_t_lost', 'Kõne leitud asjade büroosse.', 'Sina helistad bussifirma leitud asjade büroosse, õpetaja on büroo töötaja. Vaata pilti „Kolm musta kotti”. Mida ja kuidas öelda, otsusta ise.',
-        'Olukord: sa unustasid eile õhtul bussi oma musta koti. Kotis on sinu rahakott ja üks raamat, koti küljes on võti ja punane kass.\nSinu eesmärk: saada teada, kas kott on leitud, ja leppida kokku, millal ja kuidas sa selle kätte saad.\nPiirang: tööpäeviti oled sa tööl kella kaheksast viieni.\nSiis uus olukord: sa unustasid oma telefoni taksosse. Helista taksofirmasse.',
+      station(teach(tag(purpose(aid(B.rolecards('008_t_lost', 'Kõne leitud asjade büroosse.', 'Helista bussifirma leitud asjade büroosse. Vaata pilti „Kolm musta kotti”.',
+        `Olukord: sa unustasid eile õhtul bussi oma musta koti. Kotis on sinu rahakott ja üks raamat, koti küljes on võti ja punane kass.\nSinu eesmärk: saada teada, kas kott on leitud, ja leppida kokku, millal ja kuidas sa selle kätte saad.\nPiirang: tööpäeviti oled sa tööl kella kaheksast viieni.\nSiis uus olukord: sa unustasid oma telefoni taksosse. Helista taksofirmasse.\n${aidLines(['Ma kaotasin eile …', 'See on kott, mille küljes on …', 'Kas ma saaksin selle kätte …?'], 'kõne lõpus korda kokkulepe üle: millal, kus ja mida kaasa võtta.')}`,
         'Büroo töötaja kaart on õpetajal: mis on leitud, millal büroo on avatud ja üks probleem. Küsi ja kuula.',
-        ['Ma kaotasin …', 'Kott, mille …', 'Kas ma saaksin …?'], []), 'Pärast kõnet tead, kas sinu asi on leitud ning millal ja kuidas sa selle kätte saad.'), { task: 'S04', harno: 'S2', main: true, level: 4 }),
+        ['Ma kaotasin …', 'Kott, mille …', 'Kas ma saaksin …?'], []), ['Ma kaotasin eile …', 'See on kott, mille küljes on …', 'Kas ma saaksin selle kätte …?'], 'kõne lõpus korda kokkulepe üle: millal, kus ja mida kaasa võtta.', 'phone'), 'Saad teada, kuidas asja kätte saad.'), { task: 'S04', harno: 'S2', main: true, level: 4 }),
       'Üks-ühele, õpetaja kaart (büroo töötaja). Varjatud info: eile leiti bussidest kolm musta kotti (pilt): A — käekott, mille küljes on punane kass; B — kott, millest paistab vihmavari; C — seljakott, millel on valge täht. Õpilase kott on A, aga selle sees on ainult raamat: rahakotti kotis ei ole. Büroo on avatud E–R kell 10–18 ja laupäeval kell 10–14; kotti annab büroo ainult omanikule, kellel on kaasas dokument, või teisele inimesele volikirjaga. Takistused (ükshaaval, oota õpilase reaktsiooni): 1) „Meil on kolm musta kotti. Milline on teie oma?” 2) „Rahakotti selles kotis ei ole.” 3) „Tööpäeviti oleme avatud kella kuueni.” Õnnestunud, kui õpilane kirjeldab kotti mis-lausetega (kott, mille küljes on …), reageerib rahakoti uudisele (küsib, mida teha), lahendab ajaprobleemi (laupäev või keegi teine volikirjaga) ja kordab lõpus kokkuleppe. Teine katse ilma fraasideta (lehel „uus olukord”): sina oled taksofirma dispetšer. Varjatud info: autos leiti kaks telefoni; aku on tühi, seepärast küsid „Mis pilt on teie telefoni ekraanil?” ja „Mis värvi on ümbris?”; juht saab telefoni tuua ainult täna õhtul kella üheksani. Õnnestunud, kui õpilane kirjeldab telefoni täpselt ja lepib kokku aja ja koha.'), 4, 25, { final: 'negotiate' }),
-      tag(exitCheck(why(purpose(B.choice('008_t_exit', 'Kontrolli end: kolm vormi.', 'Vali sõna, mis sobib lausesse.', [
-        ['Peeter otsib … prille.', 'oma', 'tema', 'temale'],
-        ['Kott, … ma kaotasin, oli must.', 'mille', 'mis', 'mida'],
-        ['Asi, … on laual, on minu telefon.', 'mis', 'mida', 'mille'],
-      ], 'full', 'g_vocab'), 'Kolm lauset näitavad, kas oma ja mis-sõnad on käes.'), ['Alus on Peeter → oma.', 'Ma kaotasin (lõpetatud) → mille.', 'Mis on laual? → mis.'])), {}),
-      purpose(B.selfcheck('008_t_self', ['Ma tean, millal öelda oma ja millal tema.', 'Ma kirjeldan asja: kott, mille ma kaotasin; müts, millel on täht.', 'Ma helistan büroosse, reageerin probleemile ja lepin kokku, kuidas asja kätte saan.', 'Ma kordan kõne lõpus kokkuleppe.'], 'Asi leitud', 'Ma oskan …'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.'),
+      teach(exitCheck(tag(purpose(B.speaking('008_t_line', 'Väljumine: häälsõnum büroole', 'Büroo ei vasta. Jäta 30-sekundiline häälsõnum: mis kadus ja milline see on.', [
+        'Mis kadus, kus ja millal?',
+        'Milline see asi on? (mille / millel / mida)',
+        'Kuidas sinuga ühendust saab?',
+      ], [20, 40]), 'Kirjeldad oma asja lühidalt ja selgelt.'), { task: 'S04', level: 3 })),
+      'Väljumine (v6, ≈ 3 min): 30 sekundit kõnet ilma kaardita, uus asi (õpilane valib ise: vihmavari, müts, võtmed). Õnnestunud, kui on asi, koht ja aeg, üks mis-lause (mille küljes / millel on / mida ma …), oma-vorm ja telefoninumber või e-post.'),
+      selfCheck('008_t_self', ['Ma kirjeldan asja mis-lausetega: kott, mille küljes on …; müts, millel on ….', 'Ma ütlen oma, kui asi on minu: Ma kaotasin oma koti.', 'Ma reageerin probleemile ja kordan lõpus kokkuleppe.'], 'Asi leitud'),
       tag(homeTask(purpose(B.speaking('008_t_home', 'Kodus: räägi 45–60 sekundit.', 'Salvesta 45–60 sekundit: üks asi, mis on sulle väga kallis.', [
         'Milline see asi on ja kust see pärit on?',
         'Miks see on sulle kallis?',
-      ], [45, 60]), 'Õpetaja kuulab sinu loo enne järgmist tundi ja annab ühe nõu.')), { task: 'S15', fluency: true }),
-      homework('008_t_homework', ['1. Kirjuta oma kadunud asja kirjeldus (3–4 lauset) puhtalt üles.', '2. Räägi 45–60 sekundit ja salvesta (ülesanne lehel).', `3. ${WORDS_HOME}`, NO_RECORDING]),
+      ], [45, 60]), 'Õpetaja kuulab ja annab sulle ühe nõu.')), { task: 'S15', fluency: true }),
+      homeCard('008_t_homework', ['1. Kirjuta oma kadunud asja kirjeldus (3–4 lauset) puhtalt üles.', '2. Räägi 45–60 sekundit ja salvesta (ülesanne lehel).', `3. ${HARJUTA_HOME}`, NO_RECORDING]),
+      hide(tag(exitCheck(why(purpose(B.choice('008_t_exit', 'Kontrolli end: kolm vormi.', 'Vali sõna, mis sobib lausesse.', [
+        ['Peeter otsib … prille.', 'oma', 'tema', 'temale'],
+        ['Kott, … ma kaotasin, oli must.', 'mille', 'mis', 'mida'],
+        ['Asi, … on laual, on minu telefon.', 'mis', 'mida', 'mille'],
+      ], 'full', 'g_vocab'), 'Kolm lauset näitavad, kas oma ja mis-sõnad on käes.'), ['Alus on Peeter → oma.', 'Ma kaotasin (lõpetatud) → mille.', 'Mis on laual? → mis.'])), {}), V6_CUT),
       hide(B.text('008_t_sit', 'Viktori seljakott', 'Viktor unustas eile rongi oma seljakoti. Selles on tema prillid ja Helgi sünnipäevakingitus. Täna helistab ta rongifirma leitud asjade büroosse. Kõigepealt loe, mida Viktor Sofiale kirjutas.'), V5_CUT),
       hide(B.insertion('008_t_story', 'Viktori sõnum.', 'Viktori sõnumist on laused välja kukkunud. Pane iga lause oma kohale; kaks jääb üle.', 'Sofia, mul on mure!', [
         'Tere, Sofia! Kirjutan sulle, sest eile juhtus midagi halba. [[Sõitsin rongiga Aegviidust Tallinna.]] Rongis oli palju inimesi ja ma istusin akna all.',
@@ -930,9 +1021,9 @@ export const LESSONS = withShapes({
       plan: [
         '0–8: пункт 1 — крючок: праздники в семье; вопрос из урока 8 без записей („Kirjelda üht oma asja mille-lausega.”)',
         '8–25: пункт 2 — слова, «Mõtle kaasa» (где лучше праздновать и почему, 3–4 предложения), голосовое сообщение Каи (2 раза; ettepanek и sest / kuna в контексте), 7 вопросов (суть, детали, «почему»)',
-        '25–40: пункт 3 — заметить → правило → 8 предложений (sest / kuna) → 4–5 своих предложений',
+        '25–40: пункт 3 — заметить → правило → 8 предложений (Teeme / Võiksime / ettepaneku / sest / kuna / Lepime kokku, в скобках словарная форма) → уголок произношения: варьирование двух фраз Каи (5 мин) → 4–5 своих предложений',
         '40–65: пункт 4 — семейный совет по картинке «Kolm võimalust» (пара, у каждого своё ограничение), договорённость; вторая попытка без фраз — новая ситуация (праздник для друга); в конце каждый говорит договорённость одной фразой',
-        '65–72: проверка на выходе, «Ma oskan …», домашнее задание',
+        '65–72: выход — 30 секунд «наш план»; самопроверка 0–1–2; домашнее задание: приглашение реальному человеку + Harjuta',
         'Kui aega jääb (10 мин, только в плане учителя): ученик рассказывает о празднике в своей стране, которого нет в Эстонии',
         '72–90: запас',
       ],
@@ -950,16 +1041,16 @@ export const LESSONS = withShapes({
       ],
     },
     discover: [
-      station(teach(tag(purpose(B.speaking('009_d_hook', 'Pidu sinu peres.', 'Vasta paarilisele kahe-kolme lausega. Siis vahetage: paariline räägib, sina küsid.', [
-        'Kuidas sinu peres sünnipäeva peetakse: kodus, restoranis või maal?',
+      station(teach(tag(purpose(B.speaking('009_d_hook', 'Pidu sinu peres.', 'Vasta paarilisele 2–3 lausega. Siis vahetage.', [
+        'Eestis peetakse suurelt juubelit (50, 60, 70). Kuidas sinu peres sünnipäeva peetakse: kodus, restoranis või maal?',
         'Mis oli sinu kõige toredam pidu ja miks?',
         'Kirjelda üht oma asja mille-lausega („Kott, mille ma …”). Ütle üks lause ilma märkmeteta.',
-      ], [45, 60]), 'Sinu pere peod on tänase tunni algus: lõpus planeerid peo ja kutsud päris inimese.'), { task: 'S11', fluency: true }),
+      ], [45, 60]), 'Lõpus planeerid peo ja kutsud päris inimese.'), { task: 'S11', fluency: true }),
       'Üks-ühele: räägi kõigepealt oma pere peost (2–3 lauset), siis küsi õpilaselt üks lisaküsimus („Miks just seal?”). Ära paranda.'), 1, 8),
-      station(tag(B.vocab('009_d_vocab', 'Tunni sõnad.', ['ettepanek — предложение', 'ettepanekut tegema — предлагать', 'põhjus — причина', 'kokku leppima — договориться', 'kokkulepe — договорённость', 'kingitus — подарок', 'üllatus — сюрприз', 'külaline — гость', 'kutse — приглашение', 'lärm — шум']), { topic: ['kutse', 'lärm'] }), 2, 17),
-      tag(purpose(B.writing('009_d_think', 'Mõtle kaasa.', 'Enne kuulamist kirjuta 3–4 lauset: kus on sinu arvates kõige parem sünnipäeva pidada ja miks?', [3, 4], [], 0, 'g_read'), 'Kui kuulad sõnumit, tead juba oma arvamust ja võrdled.'), { task: 'W11' }),
-      B.know('009_d_know', 'Eestis peetakse eriti suurelt juubelit — ümmargust sünnipäeva, näiteks viiekümnendat või seitsmekümnendat. Siis tuleb kokku kogu suguvõsa, tihti ka sõbrad ja kolleegid. Paljudes peredes on juubel üllatuspidu.', 'KeeleSepa õppetekst'),
-      tag(purpose(why(B.examListen('009_d_msg', 'Kaja häälsõnum vennale.', 'Kuula kaks korda ja vali õige vastus.', 'choice', [
+      station(review(tag(B.vocab('009_d_vocab', 'Tunni sõnad.', ['ettepanek — предложение', 'ettepanekut tegema — предлагать', 'põhjus — причина', 'kokku leppima — договориться', 'kokkulepe — договорённость', 'kingitus — подарок', 'üllatus — сюрприз', 'külaline — гость', 'kutse — приглашение', 'lärm — шум']), { topic: ['kutse', 'lärm'] }), ['suguvõsa', 'nõbu', 'sugulane']), 2, 17),
+      tag(purpose(B.writing('009_d_think', 'Mõtle kaasa.', 'Kirjuta 3–4 lauset: kus on kõige parem sünnipäeva pidada ja miks?', [3, 4], [], 0, 'g_read'), 'Pärast kuulamist võrdled oma mõtteid Kajaga.'), { task: 'W11' }),
+      hide(B.know('009_d_know', 'Eestis peetakse eriti suurelt juubelit — ümmargust sünnipäeva, näiteks viiekümnendat või seitsmekümnendat. Siis tuleb kokku kogu suguvõsa, tihti ka sõbrad ja kolleegid. Paljudes peredes on juubel üllatuspidu.', 'KeeleSepa õppetekst'), 'v6 (2026-11-30): tunnis üks nõuanne — kohal on hääldusnurk; juubeli mõte on nüüd jaama 1 küsimuses'),
+      tag(purpose(why(ownText(B.examListen('009_d_msg', 'Kaja häälsõnum vennale.', 'Kuula kaks korda ja vali õige vastus.', 'choice', [
         'Kaja: Tere, Andres! Siin Kaja. Ema saab järgmisel kuul seitsekümmend. Ma mõtlesin tema peo peale.',
         'Kaja: Ma teen ettepaneku, et me ei tee pidu restoranis. Restoran on kallis ja ema ei armasta lärmi.',
         'Kaja: Võiksime teha peo maal, vanaema majas, sest seal on suur aed ja saun.',
@@ -976,7 +1067,7 @@ export const LESSONS = withShapes({
         ['Mida pakub Kaja Andresele teha?', 'liha', 'suppi', 'torti'],
         ['Miks on album hea kingitus?', 'Ema räägib kogu aeg vanadest piltidest.', 'Album on odav.', 'Emal ei ole ühtegi pilti.'],
         ['Kes kirjutab kutse?', 'Kaja', 'Andres', 'ema'],
-      ], 'g_read', 2), [
+      ], 'g_read', 2)), [
         'Kogu sõnum: ema seitsmekümnes sünnipäev ja peo plaan.',
         'Teine lõik: restoran on kallis, ema ei armasta lärmi.',
         'Kolmas lõik: maal vanaema majas, sest seal on aed ja saun.',
@@ -1068,10 +1159,39 @@ export const LESSONS = withShapes({
       station(B.notice('009_p_notice', 'Märka: ettepanek ja põhjus', [
         'Ettepanek: **Teeme** peo maal! · **Võiksime** teha albumi. · **Ma teen ettepaneku**, et …',
         'Põhjus: …, **sest** seal on suur aed. · **Kuna** on külm, **sööme** toas. (kuna-lause järel tegusõna kohe)',
-        'Vastus: **Hea mõte!** · **Mulle sobib.** · **Pigem** …, sest … · **Ma ei ole nõus**, sest …',
-        'Kokkulepe: **Lepime kokku**, et … · **Teeme nii:** sina …, mina …',
+        'Vastus: Hea mõte! · Mulle sobib. · Pigem …, sest … · Ma ei ole nõus, sest …',
+        'Kokkulepe: **Lepime kokku**, et … · Teeme nii: sina …, mina …',
+        'Vene keeles: давай устроим праздник — eesti keeles üks sõna: **Teeme** peo!',
       ], 'full'), 3, 15),
-      purpose(why(B.transformation('009_p_why', 'Põhjenda: sest või kuna.', 'Ühenda laused antud sõnaga. Kuna-lause võib olla ees.', [
+      teach(purpose(why(B.transformation('009_p_plan', 'Ettepanek, põhjus, kokkulepe.', 'Kirjuta üks lause. Sulgudes on sõnaraamatu vorm.', [
+        ['Koht: maal. Seal on suur aed.', 'tegema + sest', 'Teeme peo maal, sest seal on suur aed.'],
+        ['Kingitus: album. Ema armastab pilte.', 'võima + sest', 'Võiksime kinkida albumi, sest ema armastab pilte.'],
+        ['Ma pakun: pidu on laupäeval.', 'ettepanek, tegema', 'Ma teen ettepaneku, et pidu on laupäeval.'],
+        ['On külm. Sööme toas.', 'kuna', 'Kuna on külm, sööme toas.'],
+        ['Onu elab Pärnus. Ta sõidab bussiga.', 'kuna', 'Kuna onu elab Pärnus, sõidab ta bussiga.'],
+        ['Pidu on üllatus. Keegi ei räägi emale.', 'kuna', 'Kuna pidu on üllatus, ei räägi keegi emale.'],
+        ['Helistame onule. Ta ei tea veel.', 'sest', 'Helistame onule, sest ta ei tea veel.'],
+        ['Sina helistad, mina kirjutan kutse.', 'kokku leppima', 'Lepime kokku, et sina helistad ja mina kirjutan kutse.'],
+      ]), [
+        'tegema → Teeme …! (ettepanek), põhjus sest-lausega.',
+        'võima → Võiksime … (viisakas ettepanek).',
+        'teen ettepaneku (mille?), siis et-lause.',
+        'kuna ees → sööme (tegusõna kohe).',
+        'kuna ees → sõidab ta.',
+        'kuna ees → ei räägi keegi.',
+        'sest pärast põhilauset.',
+        'kokku leppima → Lepime kokku, et …',
+      ]), 'Sinu laused on peo plaani jaoks valmis.'),
+      'Vormiülesanne (≈ 6 min, 8 lauset). Sulgudes on sõnaraamatu vorm (tegema, võima, kokku leppima) või sidesõna: õpilane teeb ise vormi Teeme, Võiksime, Lepime kokku. Kui õpilane kirjutab „Kuna on külm, me sööme”, näita reeglikasti teist rida (tegusõna kohe pärast kuna-lauset). Vene keele kõneleja ütleb sageli „Lähme teeme …” (давай сделаем) — eesti keeles üks sõna: Teeme!'),
+      teach(pron(B.tip('009_p_pron', 'Hääldusnurk: varjuta Kajat (5 min)', [
+        'Kuula Kaja sõnumist kahte lauset. Siis ütle samal ajal temaga:',
+        '„Võiksime teha peo maal, vanaema majas, sest seal on suur aed ja saun.”',
+        '„Kuna novembris on külm, sööme toas.”',
+        'Kolmas kord: ütle üksi, sama kiiresti ja sama rõhuga.',
+        'Rõhk on alati sõna esimesel silbil: võiksime, novembris, vanaema.',
+      ], 'full'), 'varjutamine'),
+      'Hääldusnurk (≈ 5 min), varjutamine. Mängi sõnumist (jaam 2) need kaks lauset; õpilane kuulab, siis ütleb samal ajal salvestusega (kaks korda), siis üksi. Jälgi rõhku: eesti keeles on rõhk esimesel silbil (vene keeles liigub: ноябрь → novEMber). Üks-ühele võid lugeda ise.'),
+      hide(      purpose(why(B.transformation('009_p_why', 'Põhjenda: sest või kuna.', 'Ühenda laused antud sõnaga. Kuna-lause võib olla ees.', [
         ['Võtame bussi. Vanaema sõbrad ei taha autoga sõita.', 'sest', 'Võtame bussi, sest vanaema sõbrad ei taha autoga sõita.'],
         ['Reis on kallis. Kingime albumi.', 'kuna', 'Kuna reis on kallis, kingime albumi.'],
         ['Pidu on maal. Seal on palju ruumi.', 'sest', 'Pidu on maal, sest seal on palju ruumi.'],
@@ -1089,8 +1209,8 @@ export const LESSONS = withShapes({
         'kuna ees → sõidab ta.',
         'sest pärast põhilauset.',
         'kuna ees → ei räägi keegi.',
-      ]), 'Kaheksa lauset näitavad, kuidas põhjus ettepanekuga ühendada.'),
-      tag(purpose(B.writing('009_p_sent', 'Kirjuta terved laused.', 'Kirjuta neli-viis lauset ühest peost, mida sa tahaksid teha: kaks ettepanekut (Teeme …! Võiksime …), kaks põhjust (sest, kuna) ja üks kokkulepe.', [4, 5]), 'Oma laused on pere nõupidamise jaoks valmis.'), { task: 'W03' }),
+      ]), 'Kaheksa lauset näitavad, kuidas põhjus ettepanekuga ühendada.'), V6_CUT),
+      tag(purpose(B.writing('009_p_sent', 'Kirjuta terved laused.', 'Kirjuta 4–5 lauset oma peost: kaks ettepanekut, kaks põhjust, üks kokkulepe.', [4, 5], ['kingitus', 'külaline', 'üllatus', 'kutse'], 1), 'Need laused on sul nõupidamiseks valmis.'), { task: 'W03' }),
       hide(B.wordorder('009_p_order', 'Tee ettepanek.', 'Pane sõnad õigesse järjekorda. Alusta lauset suure tähega.', [
         'Võiksime peo jaoks minibussi tellida.',
         'Kuna ema armastab laulda, kutsume ansambli.',
@@ -1160,22 +1280,28 @@ export const LESSONS = withShapes({
         'Üks-ühele: õpetaja on Kõrve Köögi töötaja; siis vahetage. Teisel korral teeb õpilane kõne ilma kaarti vaatamata ja õpetaja hoiab aega (3 minutit).'), V5_CUT),
     ],
     transfer: [
-      station(teach(tag(purpose(B.rolecards('009_t_meet', 'Pere nõupidamine: kuidas me peo teeme?', 'Te planeerite koos sünnipäeva ühele sugulasele. Vaata pilti „Kolm võimalust”. Mida ja kuidas öelda, otsusta ise.',
-        'Olukord: sinu tädi saab kuuskümmend. Sinu meelest on kõige parem pidu kodus, sest tädi armastab rahu.\nSinu eesmärk: teha kaks ettepanekut (koht ja kingitus), põhjendada neid ja leppida kokku.\nPiirang: sul on vähe raha.\nSiis uus olukord: pidu on sõbrale, kes armastab muusikat ja tantsu.',
-        'Olukord: sinu tädi saab kuuskümmend. Sinu meelest on maamaja parem, sest külalisi on palju.\nSinu eesmärk: teha kaks ettepanekut, põhjendada neid ja leppida kokku.\nPiirang: laupäeval oled sa tööl kella kolmeni.\nSiis uus olukord: pidu on sõbrale, kes armastab muusikat ja tantsu.',
-        ['Ma teen ettepaneku, et …', 'Võiksime …, sest …', 'Lepime kokku, et …'], []), 'Pärast nõupidamist on teil peo plaan: koht, aeg ja kingitus.'), { task: 'S03', harno: 'S1b', main: true, level: 4 }),
-      'Üks-ühele: sina oled B ja oled alguses teist meelt („Kodus on liiga vähe ruumi”); õpilane põhjendab sest- või kuna-lausega ja pakub kompromissi. Lõpus ütleb õpilane kokkuleppe („Lepime kokku, et …”). Teine katse ilma fraasideta: uus olukord kaardil (pidu sõbrale). Kodus salvestab õpilane kutse päris inimesele.'), 4, 25, { final: 'plan' }),
-      tag(exitCheck(why(purpose(B.choice('009_t_exit', 'Kontrolli end: kolm lauset.', 'Vali sõna, mis sobib lausesse.', [
+      station(teach(tag(purpose(aid(B.rolecards('009_t_meet', 'Pere nõupidamine: kuidas me peo teeme?', 'Planeerige koos sugulase sünnipäeva. Vaata pilti „Kolm võimalust”.',
+        `Olukord: sinu tädi saab kuuskümmend. Tuleb kogu suguvõsa, ka sinu nõbu Pärnust. Sinu meelest on kõige parem pidu kodus, sest tädi armastab rahu.\nSinu eesmärk: teha kaks ettepanekut (koht ja kingitus), põhjendada neid ja leppida kokku.\nPiirang: sul on vähe raha.\nSiis uus olukord: pidu on sõbrale, kes armastab muusikat ja tantsu.\n${aidLines(['Ma teen ettepaneku, et …', 'Võiksime …, sest …', 'Lepime kokku, et …'], 'pakkuge ka plaan B: mida teete, kui sajab vihma?')}`,
+        `Olukord: sinu tädi saab kuuskümmend. Sinu meelest on maamaja parem, sest külalisi on palju. Paljud sugulased tulevad bussiga.\nSinu eesmärk: teha kaks ettepanekut, põhjendada neid ja leppida kokku.\nPiirang: laupäeval oled sa tööl kella kolmeni.\nSiis uus olukord: pidu on sõbrale, kes armastab muusikat ja tantsu.\n${aidLines(['Ma teen ettepaneku, et …', 'Võiksime …, sest …', 'Lepime kokku, et …'], 'pakkuge ka plaan B: mida teete, kui sajab vihma?')}`,
+        ['Ma teen ettepaneku, et …', 'Võiksime …, sest …', 'Lepime kokku, et …'], []), ['Ma teen ettepaneku, et …', 'Võiksime …, sest …', 'Lepime kokku, et …'], 'pakkuge ka plaan B: mida teete, kui sajab vihma?', 'project'), 'Lõpus on teil valmis peo plaan.'), { task: 'S03', harno: 'S1b', main: true, level: 4 }),
+      'Üks-ühele: sina oled B ja oled alguses teist meelt („Kodus on liiga vähe ruumi”); õpilane põhjendab sest- või kuna-lausega ja pakub kompromissi. Lõpus ütleb õpilane kokkuleppe („Lepime kokku, et …”). Abikaart ainult siis, kui õpilane jääb kinni. Teine katse ilma fraasideta: uus olukord kaardil (pidu sõbrale). Edukriteeriumid (samad mis enesekontrollis): 1) kaks ettepanekut (Teeme …! Võiksime …); 2) põhjus sest- või kuna-lausega, tegusõna õigel kohal; 3) kokkulepe on selgelt öeldud. Kodus salvestab õpilane kutse päris inimesele.'), 4, 25, { final: 'plan' }),
+      teach(exitCheck(tag(purpose(B.speaking('009_t_line', 'Väljumine: meie plaan 30 sekundiga', 'Ütle 30 sekundiga teie plaan: koht, kingitus ja miks.', [
+        'Kus pidu on ja miks? (sest / kuna)',
+        'Mis on kingitus?',
+        'Mille te kokku leppisite? (Lepime kokku, et …)',
+      ], [20, 40]), 'Näitad, et oskad plaani lühidalt öelda.'), { task: 'S03', level: 3 })),
+      'Väljumine (v6, ≈ 3 min): 30 sekundit kõnet ilma kaardita; õpilane räägib „tädile, kes ei olnud nõupidamisel” (sina). Õnnestunud, kui on koht ja kingitus, üks sest- või kuna-lause õige sõnajärjega ja kokkulepe („Lepime kokku, et …”).'),
+      selfCheck('009_t_self', ['Ma teen ettepaneku: Teeme …! Võiksime …', 'Ma põhjendan sest- või kuna-lausega (Kuna on külm, sööme toas).', 'Lõpus on kokkulepe selgelt öeldud.'], 'Pidu planeeritud'),
+      tag(homeTask(purpose(toAddressee(B.speaking('009_t_invite', 'Kodus: kutse päris inimesele.', 'Salvesta päris inimesele 45–60-sekundiline häälsõnum ja kutsu ta peole. Saada see päriselt.', [
+        'Mis pidu see on ja kelle jaoks? Millal ja kus?',
+        'Mida kaasa võtta? Mis on sinu palve (vasta …, ära räägi …)?',
+      ], [45, 60]), 'sinu valitud päris inimene (sõber, sugulane või kursusekaaslane)'), 'Sinu kutse läheb päriselt ühele inimesele.')), { task: 'S15', fluency: true }),
+      homeCard('009_t_homework', ['1. Vali päris inimene: sõber, sugulane või kursusekaaslane. Salvesta häälsõnum-kutse (pidu võib olla päris või välja mõeldud) ja saada see talle päriselt.', '2. Too järgmisse tundi tema vastus.', `3. ${HARJUTA_HOME}`, NO_RECORDING]),
+      hide(tag(exitCheck(why(purpose(B.choice('009_t_exit', 'Kontrolli end: kolm lauset.', 'Vali sõna, mis sobib lausesse.', [
         ['…, sest seal on suur aed.', 'Teeme peo maal', 'Kuna teeme peo maal', 'Teeme peo maal, et'],
         ['Kuna on külm, … toas.', 'sööme', 'me sööme', 'süüa'],
         ['Ma teen …, et me kingime albumi.', 'ettepaneku', 'ettepanek', 'ettepanekut'],
-      ], 'full', 'g_vocab'), 'Kolm lauset näitavad, kas ettepanek ja põhjus on käes.'), ['sest-lause tuleb põhilause järel.', 'kuna-lause järel tegusõna kohe: sööme.', 'teen ettepaneku (mille?).'])), {}),
-      purpose(B.selfcheck('009_t_self', ['Ma teen ettepaneku: Teeme …! Võiksime …', 'Ma põhjendan sest- ja kuna-lausega.', 'Ma lepin teisega kokku ja ütlen kokkuleppe selgelt.', 'Ma kutsun päris inimese peole.'], 'Pidu planeeritud', 'Ma oskan …'), 'Lahkud tunnist ja tead, mida sa nüüd oskad.'),
-      tag(homeTask(purpose(toAddressee(B.speaking('009_t_invite', 'Kodus: kutse päris inimesele.', 'Vali päris inimene: sõber, sugulane või kursusekaaslane. Salvesta talle 45–60-sekundiline häälsõnum ja kutsu ta peole (pidu võib olla päris või välja mõeldud). Saada sõnum talle päriselt ja too järgmisse tundi tema vastus.', [
-        'Mis pidu see on ja kelle jaoks? Millal ja kus?',
-        'Mida kaasa võtta? Mis on sinu palve (vasta …, ära räägi …)?',
-      ], [45, 60]), 'sinu valitud päris inimene (sõber, sugulane või kursusekaaslane)'), 'Sinu kutse läheb päris inimesele ja ta vastab sulle.')), { task: 'S15', fluency: true }),
-      homework('009_t_homework', ['1. Salvesta häälsõnum-kutse ja saada see päriselt oma valitud inimesele (ülesanne lehel).', '2. Too järgmisse tundi tema vastus.', `3. ${WORDS_HOME}`, NO_RECORDING]),
+      ], 'full', 'g_vocab'), 'Kolm lauset näitavad, kas ettepanek ja põhjus on käes.'), ['sest-lause tuleb põhilause järel.', 'kuna-lause järel tegusõna kohe: sööme.', 'teen ettepaneku (mille?).'])), {}), V6_CUT),
       hide(B.text('009_t_sit', 'Pere nõupidamine', 'Reedel on pere videokõne. Kõik on lugenud Jaani plaani. Teil tuleb kokku leppida kingitus, muusika ja see, kuidas Helgi talusse tuleb. Pärast seda kirjutad sugulastele kutsekirja.'), V5_CUT),
       hide(tag(B.reading('009_t_plan', 'Peo plaan ja eelarve.', 'Loe Jaani plaani. Vasta küsimustele: kasuta plaani numbreid ja põhjenda.', 'Helgi 60 — plaan', [
         'Tere, Sofia ja onu! Siin on meie plaan. Panin kirja, mis on otsustatud ja mis on veel lahtine.',
@@ -1213,35 +1339,68 @@ export const LESSONS = withShapes({
     title: 'Kontroll 2: mina, pere ja suhted',
     format: 'exam',
     assessment: true,
-    canDo: 'Ma saan aru pere teemalistest teadetest ja vestlustest, räägin ilma abita inimesest, kes on mulle tähtis, lepin kokku ja kirjutan lühikese sõnumi.',
+    canDo: 'Ma loen pere teemalisi teateid ja kirja, kuulan raadiovestlust, kirjutan kutse, räägin ilma abita tähtsast inimesest ning küsin ja vastan ideekaardi järgi.',
     discover: [
-      B.text('010_d_intro', 'Kontroll 2', `See on mooduli 2 kontroll Harno A2 eksami vormis: kuulamine 15 minutit, rääkimine 15 minutit ja kirjutamine 15 minutit, ilma sõnaraamatuta. Rääkimise esimene ülesanne on paralleelne tunni 6 külma stardiga: lõpus võrdled. ${THRESHOLDS}`),
-      half(B.examPart('010_p_lpart', 'L', { part: 'Kuulamine', minutes: 15, points: 14, tasks: 2, target: 60, note: `Iga salvestist kuulad kaks korda. ${THRESHOLDS}` })),
-      tag(half(why(locked(B.examListen('010_p_l2', 'Kuulamine 1. Raadiovestlus.', 'Kuula raadiovestlust kaks korda. Märgi, kas väide on õige või vale.', 'truefalse', [
-        'Ülle: Tere, kuulajad! Täna räägime vanavanematest. Stuudios on Ants Mägi, kellel on viis lapselast.',
+      // ---- Lugemine (12 min, 11 p): A2-T3 5 notices ↔ information + A2-T5 a letter ≈ 100 words, 6 gaps × 3 options
+      teach(B.examPart('010_p_rpart', 'R', { exam: 'A2', part: 'Lugemine', minutes: 12, points: 11, tasks: 2, target: 60, note: `Harno A2 eksami vormis: neli osa, kokku 45 minutit, ilma sõnaraamatuta. Rääkimise esimene küsimus on paralleelne tunni 6 külma stardiga. ${THRESHOLDS}` }),
+      'Kontroll 2 (B1_ASSESSMENT_SPINE.md §1–2, rida 010): 45 min neli osa (R 12 · L 10 · W 12 · S 9) + 2 min sissejuhatus, siis 15 min tagasisidet = 60 min. Kõik osad on Harno A2 vormis. Kordamine: küsimused R1-4, R1-5, R2-1 ja R2-6 (moodul 1: ühistransport, keeleõpe, lihtminevik, kohakäänded) — 4 / 19 suletud küsimusest. Mooduli rõhk: omastav, kes-laused, oma / mis-laused, ettepanek ja põhjus. Rühmas: paarid räägivad õpetajaga, teised kirjutavad samal ajal.'),
+      why(B.match('010_p_r1', 'Lugemine 1. Teated.', 'Mis teade sobib? Ühenda teade ja info.', [
+        ['Raamatukogu: laupäeval perepäev. Lastele muinasjutud, vanematele kohv. Kõik on tasuta.', 'Siin saab kogu pere nädalavahetusel koos aega veeta ja raha ei kulu.'],
+        ['Ujula: pühapäeval pereüritus. Kaks täiskasvanut ja kaks last — üks hind.', 'Kui tuled koos vanemate või lastega, maksad vähem.'],
+        ['Lasteaed „Päike”: lapsevanemate koosolek neljapäeval kell 18. Lapse võib kaasa võtta.', 'Ema või isa tuleb õhtul kokku, laps võib tulla kaasa.'],
+        ['Buss nr 5 pühapäeval ei sõida. Kesklinna saab trammiga nr 2.', 'Pühapäeval tuleb sõita teise ühistranspordiga.'],
+        ['Keelekohvik: eesti keele vestlus igal neljapäeval kell 17. Tule ja räägi!', 'Siin saab pärast tööd eesti keeles rääkida.'],
+      ], 'full', 'g_read'), [
+        'Laupäev = nädalavahetus, tasuta = raha ei kulu.',
+        'Kaks täiskasvanut ja kaks last, üks hind = pere maksab vähem.',
+        'Lapsevanemate koosolek, laps võib tulla kaasa.',
+        'Buss ei sõida → tramm. (kordamine: moodul 1, ühistransport)',
+        'Keelekohvik kell 17 = pärast tööd eesti keeles. (kordamine: moodul 1, keeleõpe)',
+      ]),
+      why(ownText(B.cloze('010_p_r2', 'Lugemine 2. Kiri nõbule.', 'Loe kirja. Vali igasse lünka üks sõna.', 'Tere, Marina!', [
+        'Eelmisel laupäeval {*käisin|käin|käima} vanaema juubelil maal. Kogu suguvõsa oli koos: tädid, onud ja nõod.',
+        '',
+        'Minu {*venna|vend|vennale} poeg Mark mängis terve päeva teiste lastega aias. Vanaema tutvustas mulle ühte naist, {*kellel|kes|keda} on Pärnus kohvik. Ta on vanaema nõbu ja teeb väga head kooki.',
+        '',
+        'Pärast lõunat ma ei leidnud {*oma|minu|tema} telefoni. Lõpuks leidis selle Mark. Telefon, {*mille|mis|mida} ma otsisin, oli koera voodis! Kõik naersid.',
+        '',
+        'Õhtul läksime kõik {*sauna|saunas|saunast}. Järgmisel aastal tule kindlasti ka sina! Kallistan, Tiina',
+      ], 'g_read')), [
+        'Eelmisel laupäeval → lihtminevik: käisin. (kordamine: moodul 1, lihtminevik)',
+        'Kelle poeg? → venna (omastav).',
+        'Kellel on kohvik? → kellel.',
+        'Alus on ma → oma telefoni.',
+        'Ma otsisin (mida? → lõpetatud) → mille.',
+        'Kuhu läksime? → sauna. (kordamine: moodul 1, kohakäänded)',
+      ]),
+      // ---- Kuulamine (10 min, 8 p): A2-T2 a dialogue ≈ 1.5 min, 6 T/F + A2-T1 two short texts, 3-option MC
+      teach(B.examPart('010_p_lpart', 'L', { exam: 'A2', part: 'Kuulamine', minutes: 10, points: 8, tasks: 2, target: 60, note: 'Iga salvestist kuulad kaks korda.' }),
+      'Kuulamine (≈ 10 min): kaks salvestist, kumbki kõlab kaks korda (lukus). Iga õige vastus 1 p. Väide 6 küsib rääkija arvamust (spine §1.5: vähemalt üks peamõtte või hoiaku küsimus). Kuulamine 2: kaks lünka telefonisõnumist (Harno A2 3. ülesande vormis, 1–2 sõna; õige on iga vorm, mis näitab arusaamist: salatit / salati).'),
+      tag(why(ownText(locked(B.examListen('010_p_l2', 'Kuulamine 1. Raadiovestlus.', 'Kuula raadiovestlust kaks korda. Märgi, kas väide on õige või vale.', 'truefalse', [
+        'Saatejuht: Tere, kuulajad! Täna räägime vanavanematest. Stuudios on Ants Mägi, kellel on viis lapselast.',
         'Ants: Tere! Jah, viis lapselast ja üks lapselapselaps.',
-        'Ülle: Kui tihti te neid näete?',
+        'Saatejuht: Kui tihti te neid näete?',
         'Ants: Kaks vanemat lapselast elavad Tartus, nendega kohtume iga pühapäev. Teised elavad Soomes. Nendega räägime videokõnes.',
-        'Ülle: Mida te koos teete?',
+        'Saatejuht: Mida te koos teete?',
         'Ants: Suvel käime kalal ja korjame marju. Talvel mängime malet. Noorim lapselaps Kaspar võidab mind juba!',
-        'Ülle: Kas vanavanemad peaksid lapselapsi hoidma?',
+        'Saatejuht: Kas lapselapsed räägivad teiega eesti keeles?',
+        'Ants: Tartu lapselapsed räägivad eesti keeles. Soome lapselapsed räägivad soome ja eesti keelt. Mina õpin nüüd natuke soome keelt.',
+        'Saatejuht: Kas vanavanemad peaksid lapselapsi hoidma?',
         'Ants: Mina hoian hea meelega, aga mitte iga päev. Vanavanematel on ka oma elu. Ma laulan kooris ja käin ujumas.',
-        'Ülle: Mis on teie nõuanne noortele vanavanematele?',
+        'Saatejuht: Mis on teie nõuanne noortele vanavanematele?',
         'Ants: Kuulake lapselapsi. Nad räägivad teile asju, mida nad vanematele ei räägi.',
       ], [
         ['Antsul on viis lapselast.', true], ['Ants elab koos lapselastega Tartus.', false], ['Soomes elavate lapselastega räägib Ants videokõnes.', true],
-        ['Talvel käivad nad koos kalal.', false], ['Ants hoiab lapselapsi iga päev.', false], ['Ants laulab kooris.', true], ['Ants mängib malet ainult suvel.', false], ['Antsu meelest tuleb lapselapsi kuulata.', true],
-      ])), [
+        ['Talvel käivad nad koos kalal.', false], ['Ants hoiab lapselapsi iga päev.', false], ['Antsu meelest tuleb lapselapsi kuulata.', true],
+      ]))), [
         'Saate algus: „kellel on viis lapselast”.',
         'Tartus elavad kaks lapselast; nendega kohtutakse pühapäeval.',
         'Soomes elavatega räägitakse videokõnes.',
         'Talvel mängitakse malet; kalal käiakse suvel.',
         '„Mina hoian hea meelega, aga mitte iga päev.”',
-        '„Ma laulan kooris ja käin ujumas.”',
-        'Malet mängitakse talvel.',
-        '„Kuulake lapselapsi.”',
-      ])), { harno: 'L4', task: 'L05' }),
-      tag(why(locked(B.listening('010_p_l3', 'Kuulamine 2. Telefonisõnum.', 'Kuula sõnumit kaks korda. Kirjuta igasse lünka üks või kaks sõna.', [
+        'Antsu nõuanne: „Kuulake lapselapsi.” (rääkija arvamus)',
+      ]), { harno: 'L4', task: 'L05', voice: 'interview' }),
+      tag(why(ownText(locked(B.listening('010_p_l3', 'Kuulamine 2. Telefonisõnum.', 'Kuula sõnumit kaks korda. Kirjuta igasse lünka üks või kaks sõna.', [
         'Kai: Tere, Liina! Siin Kai Pärnust. Ema palus mul helistada.',
         'Kai: Meie suguvõsa kokkutulek on sel aastal juuli teisel laupäeval. Kohtume onu talus, algus on kell kaksteist.',
         'Kai: Kõigepealt sööme koos lõunat. Pärast lõunat on lastele mängud ja täiskasvanutele jalutuskäik järve äärde. Õhtul teeme lõkke.',
@@ -1249,38 +1408,50 @@ export const LESSONS = withShapes({
         'Kai: Ööbida saab talus, aga voodeid on vähe. Seepärast võta kaasa magamiskott.',
         'Kai: Palun anna mulle nädala lõpuks teada, mitu inimest teie perest tuleb. Kohtumiseni!',
       ], [
-        'Suguvõsa kokkutulek on juulis, kuu teisel [laupäeval].', 'Kokkutulek algab kell [kaksteist|12].', 'Täiskasvanud jalutavad [järve] äärde.',
-        'Õhtul tehakse [lõke|lõket].', 'Liina peab kaasa võtma [salatit|salati].', 'Ööbimiseks on vaja [magamiskotti|magamiskott].',
-      ])), [
+        'Suguvõsa kokkutulek on juulis, kuu teisel [laupäeval].', 'Liina peab kaasa võtma [salatit|salati].',
+      ]))), [
         '„juuli teisel laupäeval”.',
-        '„algus on kell kaksteist”.',
-        '„jalutuskäik järve äärde”.',
-        '„Õhtul teeme lõkke.”',
         '„Palun võta sina kaasa salatit.”',
-        '„võta kaasa magamiskott”.',
       ]), { harno: 'L3a', task: 'L07' }),
-      half(B.examPart('010_t_spart', 'S', { part: 'Rääkimine', minutes: 15, points: 10, tasks: 2, target: 60, note: 'Üks-ühele või paaris. Ülesanne 1 on ilma abita; ülesanne 2 on kokkulepe.' })),
-      teach(tag(half(B.speaking('010_t_s1', 'Rääkimine 1. Inimene, kes on mulle tähtis.', 'Räägi 45–60 sekundit ilma abita ja ilma märkmeteta.', [
+      // ---- Kirjutamine (12 min, 8 p): A2-T2 an invitation of 35–50 words, 4 points
+      teach(B.examPart('010_t_wpart', 'W', { exam: 'A2', part: 'Kirjutamine', minutes: 12, points: 8, tasks: 1, target: 60, note: 'Üks kutse, 35–50 sõna.' }),
+      'Kirjutamine (≈ 12 min), hindamine (spine §4.1, A2 pikkus 35–50 sõna): iga sisupunkt 1 = on kirjas ja nii selge, et nõbu saab tulla, 0 = puudub. Keel ja vorm 0–4: 4 = algus ja lõpp sobivad, sina-vorm, vead ei sega · 3 = mõni viga, kõik arusaadav · 2 = vead segavad kohati või pikkus ±20 % üle · 1 = lugeja peab arvama, alguse või lõputa · 0 = ei saa aru. Piiril näidis (5/8, „harjutan”): „Tere, Mart! Minu vanaema saab 80. Pidu on laupäeval minu kodus. Palun võta kaasa sinu kitarr, sest vanaema armastab muusikat. Ootan sind! Anna” — sisu 3/4 (puudub, kuidas ja millal vastata), keel 2/4 (sinu kitarr → oma kitarri; 27 sõna, liiga lühike). Joonista kolm viga alla: need on tagasiside „Paranda kolm viga”.'),
+      tag(rows(B.examWriting('010_t_invite', 'Kirjutamine. Kutse nõbule.', 'Kirjuta 35–50 sõna. Kirjuta kõigist neljast punktist.', 'kutse', {
+        situation: 'Sinu vanaema saab kaheksakümmend. Pidu on sinu kodus. Kirjuta oma nõbule kutse.', points: ['kelle pidu see on ja miks', 'millal ja kus pidu on', 'mida kaasa võtta või teha', 'kuidas ja millal vastata'], words: [35, 50],
+      }), 6), { harno: 'W1b' }),
+      keep(withW1Levels(B.rubricW1('010_t_rw1', ['kelle pidu ja miks', 'millal ja kus', 'mida kaasa võtta', 'kuidas ja millal vastata'], 'Hindamine: kirjutamine (8 punkti).'))),
+      // ---- Rääkimine (9 min, 20 p): S0 (the parallel new task of 006's cold task) + A2-T2 idea card: ask, then answer
+      teach(B.examPart('010_t_spart', 'S', { exam: 'A2', part: 'Rääkimine', minutes: 9, points: 20, tasks: 2, target: 60, note: 'Õpetajaga üks-ühele või paaris.' }),
+      'Rääkimine (≈ 9 min), hindamine (spine §4.4, 4 kriteeriumi × 0–5): 5 = arendab vastust (põhjus või näide), küsib kaardi järgi selgelt, sidesõnad, vead ei sega · 3 = vastab 1–2 lausega, pausid, kordab sõnu, vead ei takista mõistmist · 1 = sõna või fraas, õpetaja aitab tihti · 0 = ei tee ülesannet. Esimene küsimus on paralleelne uus ülesanne (tunni 6 külm start): ära aita ega paranda, märgi samad kolm asja (mitu lauset; ja / aga / sest; kelle-vorm ja kes-laused) ja kirjuta tulemuse plokki võrdlus.'),
+      teach(tag(B.speaking('010_t_s1', 'Rääkimine. Tähtis inimene ja ideekaart.', 'Räägi õpetajaga. Esimene vastus 45–60 sekundit ilma abita.', [
         'Kes on inimene, kes on sulle tähtis? Kes ta sulle on, milline ta on ja miks ta on sulle tähtis?',
-      ], [45, 60])), { harno: 'S1a', level: 4 }),
-      'Paralleelne uus ülesanne (tunni 6 külm start): sama hindamine, uus teema. Ära aita ega paranda. Märgi samad kolm asja (mitu lauset, sidesõnad, vormid: kelle-vorm, kes-laused) ja võrdle tunni 6 märkmetega. Punktid 0–5: sisu ja seotus 0–2, sõnavara 0–1, vormid 0–2.'),
-      teach(tag(B.rolecards('010_t_s2', 'Rääkimine 2. Kokkulepe: suguvõsa kokkutulek.', 'Õpetaja (või paariline) on sinu nõbu. Planeerige koos suguvõsa kokkutulekut: koht, toit ja üks tegevus lastele. Tee ettepanekuid, põhjenda ja leppige kokku.',
+        'Ideekaart „Pere väljasõit”: küsi õpetajalt viis küsimust — millal? · kuhu? · kes tuleb? · mida kaasa võtta? · kuidas sinna saab?',
+        'Nüüd küsib õpetaja kaardi „Sinu sünnipäev” järgi ja sina vastad: millal, kus, keda kutsud, mida teete, mis kingitust soovid.',
+      ], [45, 60]), { harno: 'S1a', task: 'S12', level: 4 }),
+      'Üks-ühele: 1) külm ülesanne 45–60 s, ära aita esimese 10 sekundi jooksul; 2) ideekaart: õpilane küsib viis küsimust, sina vastad kaardi järgi (pühapäeval kell 10, Pirita randa, tuleb kaks peret, kaasa võileivad ja pall, bussiga number 34); 3) sina küsid viis küsimust, õpilane vastab. Paaris: A küsib, B vastab, siis vahetage.'),
+      keep({ ...B.rubricSpeaking('010_t_rs'), data: { ...B.rubricSpeaking('010_t_rs').data, criteria: SPEAKING_A2 } }),
+      // ---- feedback (15 min): the result 4 × 25, one self-check, „Paranda kolm viga”
+      teach(B.table('010_t_result', 'Minu tulemus.', 'Iga osa kohta: punktid, protsent ja punktid / maksimum × 25. Tase: 70 % ja üle oskan, 50–69 % harjutan, alla 50 % kordame.', 'Osa, Punktid, %, × 25, Tase', [
+        'Lugemine (11) |  |  |  | ',
+        'Kuulamine (8) |  |  |  | ',
+        'Kirjutamine (8) |  |  |  | ',
+        'Rääkimine (20) |  |  |  | ',
+        'Kokku (100) — ükski osa ei tohi olla 0 punkti |  |  |  | ',
+        'Rääkimine ilma abita: tund 6 → tund 10 (mis paranes?) |  |  |  | ',
+        'Paranda kolm viga: kirjuta kolm alla joonitud lauset õigesti. |  |  |  | ',
+      ]), 'Tagasiside (15 min). Osa punktid → × 25 (üks koht pärast koma), näiteks R 8/11 = 18,2. Kokku 100 nagu Harno skaalal. Kui osa on 0 punkti, kontroll ei ole sooritatud. Alla 50 % osas: üks järeletöö kodus selle oskuse kohta (Harjuta → moodul 2 või mooduli leht: lugemine → tund 7, kuulamine → tund 9, kirjutamine → tund 9 kutse, rääkimine → tunnid 7–8) ja nõrgem lõppülesanne järgmise tunni esimeseks jaamaks; moodulit ei korrata. Rääkimise võrdlusrida: tunni 6 külm start ja selle tunni esimene küsimus (kolm märget).'),
+      B.selfcheck('010_t_self', ['Ma saan aru lühikestest teadetest, kirjast ja raadiovestlusest pere teemal.', 'Ma kirjutan kutse, kus on kõik neli punkti.', 'Ma räägin tähtsast inimesest ilma abita ning küsin ja vastan ideekaardi järgi.'], 'Moodul 2 tehtud'),
+      hide(B.text('010_d_intro', 'Kontroll 2', `See on mooduli 2 kontroll Harno A2 eksami vormis: kuulamine 15 minutit, rääkimine 15 minutit ja kirjutamine 15 minutit, ilma sõnaraamatuta. Rääkimise esimene ülesanne on paralleelne tunni 6 külma stardiga: lõpus võrdled. ${THRESHOLDS}`), V6_CONTROL),
+      hide(teach(tag(B.rolecards('010_t_s2', 'Rääkimine 2. Kokkulepe: suguvõsa kokkutulek.', 'Õpetaja (või paariline) on sinu nõbu. Planeerige koos suguvõsa kokkutulekut: koht, toit ja üks tegevus lastele. Tee ettepanekuid, põhjenda ja leppige kokku.',
         'Sina tahad kokkutulekut linnas, sest paljudel ei ole autot. Paku ka toitu ja üht tegevust lastele.',
         'Sina tahad kokkutulekut maal, sest seal on ruumi. Ütle üks takistus ja otsige koos lahendus.',
         [], []), { harno: 'S2' }),
-      'Õpetaja on B ja ütleb ühe takistuse („Laupäeval sajab vihma”). Punktid 0–5: kaks ettepanekut põhjusega 0–2, reageerib takistusele 0–1, sõnastab kokkuleppe 0–1, vormid (sest / kuna, ettepaneku) 0–1.'),
-      half(B.examPart('010_t_wpart', 'W', { part: 'Kirjutamine', minutes: 15, points: 8, tasks: 1, target: 60, note: 'Üks lühike sõnum, 30–50 sõna, kõigist neljast punktist.' })),
-      tag(teach(half(B.examWriting('010_t_w2', 'Kirjutamine. Leitud telefon.', 'Kirjuta nõbule sõnum 30–50 sõnaga. Kirjuta kõigist neljast punktist.', 'teade', {
+      'Õpetaja on B ja ütleb ühe takistuse („Laupäeval sajab vihma”). Punktid 0–5: kaks ettepanekut põhjusega 0–2, reageerib takistusele 0–1, sõnastab kokkuleppe 0–1, vormid (sest / kuna, ettepaneku) 0–1.'), V6_CONTROL),
+      hide(tag(teach(half(B.examWriting('010_t_w2', 'Kirjutamine. Leitud telefon.', 'Kirjuta nõbule sõnum 30–50 sõnaga. Kirjuta kõigist neljast punktist.', 'teade', {
         situation: 'Pärast suguvõsa kokkutulekut leidsid talust oma nõbu Mardi telefoni.',
         points: ['kus ja millal sa telefoni leidsid', 'milline telefon on', 'kus telefon praegu on', 'kuidas Mart selle tagasi saab'],
         words: [30, 50], opening: 'Tere, Mart!',
-      })), 'Punktid: iga sisupunkt 1 (kokku 4), keel ja vorm 0–4 (mis-laused, oma, omastav, lihtminevik).'), { harno: 'W1b' }),
-      teach(half(B.table('010_t_result', 'Minu tulemus.', 'Arvuta iga osa protsent ja võrdle rääkimist tunni 6 külma stardiga. Lävendid: Harno 60 %, KeeleSepp 70 % / 80 %.', 'Osa, Minu punktid, Minu %, Mis paranes?', [
-        'Kuulamine (14 punkti) |  |  | ',
-        'Rääkimine (10 punkti) |  |  | ',
-        'Kirjutamine (8 punkti) |  |  | ',
-        'Rääkimine ilma abita (tund 6 → tund 10) |  |  | ',
-      ])), 'Õpetajale: viimane rida on tunni 6 külma starti ja selle tunni rääkimise 1 võrdlus (kolm märget). Kui mõni osa jääb alla 60 %, anna selle osa tund kodutööks uuesti (kuulamine → tund 9, rääkimine → tunnid 7–9, kirjutamine → tund 8).'),
+      })), 'Punktid: iga sisupunkt 1 (kokku 4), keel ja vorm 0–4 (mis-laused, oma, omastav, lihtminevik).'), { harno: 'W1b' }), V6_CONTROL),
       hide(B.vocab('010_d_vocab', 'Mooduli võtmesõnad.', ['sugulane — родственник', 'nõbu — двоюродный брат / сестра', 'iseloom — характер', 'kannatlik — терпеливый', 'usaldama — доверять', 'armuma — влюбляться', 'tülli minema — поссориться', 'ära leppima — помириться', 'kaotama — терять', 'ettepanek — предложение', 'kokkulepe — договорённость', 'üllatus — сюрприз']), V5_CUT),
       hide(B.choice('010_d_quiz', 'Mooduli viktoriin.', 'Mida sa moodulist mäletad? Vali õige vastus.', [
         ['Kes on Maie Helgile?', 'nõbu', 'õde', 'tädi'],
@@ -1348,7 +1519,6 @@ export const LESSONS = withShapes({
         'Üks-ühele: õpetaja küsib nagu eksamineerija, õpilane vastab igale küsimusele 2–4 lausega ja põhjendab. Siis küsib õpilane õpetajalt kaks küsimust.'), V5_CUT),
     ],
     practice: [
-      hide(B.examPart('010_p_rpart', 'R', { minutes: 50, points: 30, tasks: 5, note: 'Harno A2 lugemisosa: viis ülesannet. Lugege iga ülesande juhis enne teksti läbi.' }), V5_CUT),
       hide(B.choice('010_p_r1', 'Lugemine 1. Mida öelda?', 'Lugege olukorda. Valige, mida selles olukorras öelda.', [
         ['Teie tädi saab 70-aastaseks. Mida te talle ütlete?', 'Palju õnne sünnipäevaks!', 'Head paranemist!', 'Jõudu tööle!'],
         ['Teie nõbu abiellub laupäeval. Mida te talle kirjutate?', 'Palju õnne ja armastust teile mõlemale!', 'Vabandust, et ma nii hilja kirjutan!', 'Head paranemist teile mõlemale!'],
@@ -1453,11 +1623,8 @@ export const LESSONS = withShapes({
         points: ['kes on Eve Tamm', 'kus ta töötab', 'millal ta saab lapsi hoida', 'kuidas temaga ühendust võtta'],
         words: [25, 40], opening: 'Tere, Liina!',
       }), V5_CUT),
-      hide(B.rubricW1('010_t_rw1', ['kes on hoidja', 'kus ta töötab', 'millal ta saab', 'kuidas ühendust võtta'], 'Hindamine: kirjutamine 1 (8 punkti).'), V5_CUT),
       hide(B.rubricW2('010_t_rw2', 'Hindamine: kirjutamine 2 (12 punkti).'), V5_CUT),
       hide(tag(B.speaking('010_t_s0', 'Rääkimine. Tutvumine.', 'Vastake eksamineerija küsimustele lühidalt, nagu eksami alguses.', ['Mis on teie nimi ja kus te elate?', 'Kellega te koos elate?', 'Mida te vabal ajal teete?'], [45, 60]), { harno: 'S0' }), V5_CUT),
-      hide(B.rubricSpeaking('010_t_rs', 'Hindamine: rääkimine (20 punkti).'), V5_CUT),
-      hide(B.selfcheck('010_t_self', ['Ma saan aru pere ja suhete teemalistest tekstidest.', 'Ma kasutan kelle-vormi, oma/tema ning kes/mis-lauseid.', 'Ma räägin armastusest ja sõprusest: armusid, läksid tülli, leppisid ära, usaldan.', 'Ma kirjutan lühikese sõnumi kõigist punktidest.', 'Ma räägin oma perest ja vastan küsimustele.'], 'Moodul 2 tehtud'), V5_CUT),
     ],
   },
 }, {

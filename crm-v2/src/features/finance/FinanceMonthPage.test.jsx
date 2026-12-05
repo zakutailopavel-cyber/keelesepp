@@ -11,6 +11,7 @@ vi.mock('./ManualInvoiceDialog.jsx', () => ({ default: () => <button type="butto
 vi.mock('./fie/FiePanel.jsx', () => ({ default: () => <p>FIE plokk</p> }));
 vi.mock('./TokenInvoiceDialog.jsx', () => ({ default: () => <button type="button">Tunnipakett</button> }));
 vi.mock('./MonthlyInvoicePanel.jsx', () => ({ default: () => <section aria-label="Kuuarvete koostamine">Kuuarved</section> }));
+vi.mock('./PackageInvoicePanel.jsx', () => ({ default: () => <section aria-label="Tunnipaketi arved">Tunnipaketid</section> }));
 
 const emptyList = { list: vi.fn().mockResolvedValue([]) };
 const props = () => ({
@@ -57,6 +58,29 @@ describe('FinanceMonthPage', () => {
     fireEvent.click(screen.getByRole('tab', { name: /Koosta arved/ }));
     expect(screen.getByText('Kuuarved')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Õpilaste avansid' })).not.toBeInTheDocument();
+  });
+
+  it('„Peida” folds the invoice list, remembers it, and a list tab opens it again', async () => {
+    globalThis.localStorage?.removeItem('keelesepp.financeMonth.ledgerHidden');
+    // the dashboard above has its own „Peida”: this one belongs to the invoice list card
+    const ledger = () => within(document.querySelector('.finance-month-ledger'));
+    const { unmount } = renderPage(props());
+    expect(await screen.findByRole('table', { name: 'Arved 2031-10' })).toBeInTheDocument();
+    fireEvent.click(ledger().getByRole('button', { name: 'Peida' }));
+    expect(screen.queryByRole('table', { name: 'Arved 2031-10' })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Otsi')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Kuu arved ja maksed' })).toBeInTheDocument();
+    expect(ledger().getByRole('button', { name: 'Näita' })).toHaveAttribute('aria-expanded', 'false');
+    unmount();
+
+    renderPage(props());
+    await screen.findByRole('heading', { name: 'Kuu arved ja maksed' });
+    expect(ledger().getByRole('button', { name: 'Näita' })).toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: 'Arved 2031-10' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /Laekumata/ }));
+    expect(ledger().getByRole('button', { name: 'Peida' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Mari Maasikas')).toBeInTheDocument();
+    globalThis.localStorage?.removeItem('keelesepp.financeMonth.ledgerHidden');
   });
 
   it('a payment added in the side drawer: the month reads its invoices again in place, the open view stays', async () => {
@@ -278,14 +302,14 @@ describe('FinanceMonthPage', () => {
   it('cancels an e-mailed unpaid invoice (wrong address) only after the administrator confirms it was sent', async () => {
     const value = props();
     value.invoiceRepository.list.mockResolvedValue([
-      { id: 'i2', planMonth: '2031-10', billingMode: 'manual_charge_v1', status: 'Ootel', studentName: 'Mykyta', num: 'KS-94', amountCents: 7500, due: '2031-10-20', emailStatus: 'sent', emailSentAt: '2031-10-14T18:18:00Z', emailRecipient: 'raninyana9@gmail.com' },
+      { id: 'i2', planMonth: '2031-10', billingMode: 'manual_charge_v1', status: 'Ootel', studentName: 'Mikk', num: 'KS-94', amountCents: 7500, due: '2031-10-20', emailStatus: 'sent', emailSentAt: '2031-10-14T18:18:00Z', emailRecipient: 'nora.petrova@example.com' },
     ]);
     renderPage(value);
     fireEvent.click(await screen.findByRole('button', { name: 'Tühista arve KS-94' }));
     const dialog = screen.getByRole('dialog');
     fireEvent.change(within(dialog).getByLabelText('Tühistamise põhjus'), { target: { value: 'Vale e-post, arve ei jõudnud kohale' } });
     expect(within(dialog).getByRole('button', { name: 'Tühista arve' })).toBeDisabled();
-    fireEvent.click(within(dialog).getByRole('checkbox', { name: /aadressile raninyana9@gmail.com/ }));
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: /aadressile nora.petrova@example.com/ }));
     await act(async () => { fireEvent.click(within(dialog).getByRole('button', { name: 'Tühista arve' })); });
     expect(value.manualInvoiceRepository.cancel).toHaveBeenCalledWith('i2', 'Vale e-post, arve ei jõudnud kohale', { afterSending: true });
   });

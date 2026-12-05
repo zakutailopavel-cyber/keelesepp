@@ -319,7 +319,7 @@ export const pictures = {
       <Rows label="Pildid" rows={data.items || []} onChange={(items) => set({ items })} make={() => ({ img: null, caption: '', answer: '' })} addLabel="Lisa pilt" max={12}
         render={(row, patch) => (
           <>
-            <ImagePick label="" value={row.img} aspect={data.aspect} onChange={(img) => patch({ img })} allowAspect={false} />
+            <ImagePick label="" value={row.img} aspect={data.aspect} onChange={(img) => patch({ img })} allowAspect={false} word={row.caption || row.answer || ''} />
             <input className="ed-input" placeholder="Allkiri" value={row.caption} onChange={(e) => patch({ caption: e.target.value })} />
             <input className="ed-input" placeholder={data.mode === 'order' ? 'Õige number' : 'Õige sõna (mitu: a|b)'} value={row.answer} onChange={(e) => patch({ answer: e.target.value })} />
           </>

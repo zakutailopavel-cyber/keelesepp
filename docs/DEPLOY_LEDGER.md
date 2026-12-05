@@ -5,6 +5,11 @@ One table of what runs in production and from which commit. GitHub `main` is not
 and Cloud Functions only when the owner runs `firebase deploy`. A merged PR that says „⚠ needs deploy” is **not** live
 until it shows up here.
 
+**Release gate (2026-11-28):** `release.yml` runs `node tools/deploy-status/release-deploy-gate.mjs` and stops when
+`firestore.rules` / `storage.rules` on main differ from the commit in the table below, or the functions' source is
+newer than every commit in the „Cloud Functions” table. So the order is: deploy → this file updated and merged →
+release. The commit in the third column must stay the first thing in its cell, in backticks.
+
 **Rule (AGENTS.md):** whoever deploys rules or functions updates this file in the same day — one row per target, the
 commit it was deployed from (`git rev-parse --short HEAD` of the checkout used, normally fresh `origin/main`) and the
 UTC time. Check the live state read-only with:
@@ -25,10 +30,16 @@ was recorded; the commit is the head of `main` at that moment, not verified agai
 
 | Target | Live since | Commit | How verified |
 | --- | --- | --- | --- |
-| Firestore rules (`firestore.rules`) | 2026-11-24 23:32 | #1304 + this PR (board gaps: `fills`; student may change only `fills` + meta). Via Rules API (CLI gave 409); **compiled size is at Firestore's 256 kB limit** — keep rule changes minimal | live ruleset compared with the repo file: equal |
-| Storage rules (`storage.rules`) | 2026-11-19 ~14:5x | `05884e2` (#1285 fail kandele: `financial/accounting-entries/{entryId}/{documentId}`) | `firebase deploy --only storage` „Deploy complete” |
+| Firestore rules (`firestore.rules`) | 2026-12-05 07:08 UTC | `76398b1` (#1547 „Pank ise arvutab”: `ownerBankLines/{id}` owner-only, only category changes, no delete; `personalBank*`/`personalCashCents` on `ownerFinance/settings`; owner's „Да, делай”). From a clean checkout of `origin/main`, „Deploy complete”, live source = repo (Admin SDK compare) | `firebase deploy --only firestore:rules` |
+| Firestore rules, previous deploy | 2026-12-04 evening | `c574385` (#1536 „Minu raha”: `personalCosts`/`personalBalance*` on `ownerFinance/settings`, `scope` on `ownerFinanceEntries`, owner only; owner's „Да, делай”). From a clean checkout of `origin/main`, „Deploy complete” | `firebase deploy --only firestore:rules` |
+| Firestore rules, previous deploy | 2026-12-04 evening | `c21d855` (#1533 `ownerFinanceEntries/{id}` owner-only, no delete, for „Firma kuu” rows; owner's „Да, делай”). From a clean checkout of `origin/main`, „Deploy complete” | `firebase deploy --only firestore:rules` |
+| Firestore rules, previous deploy | 2026-12-04 evening | `0a1b492` (#1531 `ownerFinance/{id}` owner-only for „Firma kuu”; owner's „Да, делай”). From a clean checkout of `origin/main`, „Deploy complete” | `firebase deploy --only firestore:rules` |
+| Firestore rules, previous deploy | 2026-12-04 ~19:2x | `296aa4e` (#1529 `paysOwnerDirectly` bool on studentRevenuePlans; owner's „Да, всё сделай”). From a clean checkout of `origin/main`, „Deploy complete” | `firebase deploy --only firestore:rules` |
+| Firestore rules, previous deploy | 2026-12-04 12:4x | `808ab7f` (comment-only change; deployed with the owner's „Да, деплой и релиз”). From a clean checkout of `origin/main`, „Deploy complete” | `firebase deploy --only firestore:rules` |
+| Firestore rules, previous deploy | 2026-12-02 20:14 | `c674651` (#1453 Harjuta grammar results: `practice.grammar` key on the own users doc). From a clean checkout of `origin/main`, deploy complete, live ruleset = repo file | `firebase deploy --only firestore:rules` + Admin SDK ruleset compare |
+| Storage rules (`storage.rules`) | 2026-12-01 14:48 | `da78535` (#1474 no SVG/HTML uploads, eesti_soned.json JSON ≤ 5 MB). From a clean checkout of `origin/main`, „Deploy complete”, live ruleset = repo file | `firebase deploy --only storage` + Admin SDK ruleset compare |
 | Firestore indexes (`firestore.indexes.json`) | not recorded | — | `firebase firestore:indexes` (read-only) |
-| Hosting — app (Vercel, crm.epkoolitus.ee) | 2026-11-15 11:59 release commit | `dbdf512` `[deploy] Release 2026-11-15 11:59 UTC` | release commit on main; Vercel status success |
+| Hosting — app (Vercel, crm.epkoolitus.ee) | 2026-11-28 10:26 release commit | `89455c3` `[deploy] Release 2026-11-28 10:26 UTC` (#1387 calendar quick mark shows at once) | release commit on main; Vercel status success; site answers 200 |
 
 ## Cloud Functions
 
@@ -36,6 +47,20 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| sheetBuilderApi | 2026-12-04 12:4x | `808ab7f` (functions/generated/sheet-kit.cjs from 64237f6; owner's „Да, деплой и релиз”). From a clean checkout of `origin/main`, „Deploy complete” |
+| financeApi, syncLessonTokens | 2026-12-02 22:51 | `534166d` (#1492 lesson token cost by paid lesson length). From a clean checkout of `origin/main`, „Deploy complete” |
+| invoiceApi, financeApi, sendInvoicePaymentReminders | 2026-12-02 20:21 | `e8a392d` (#1490 invoices due on the 5th from 2027-01). From a clean checkout of `origin/main`, „Deploy complete” |
+| staffOperationsApi | 2026-12-02 13:55 | `348782b` (#1488 group hour rate: `/rates` stores workGroupHourlyRateCents). From a clean checkout of `origin/main`, „Deploy complete” |
+| autoMarkLiveLesson, staffOperationsApi, financeApi, invoiceApi, syncLessonTokens, learningSessionApi, learningProfileEvidenceApi, gcalApi | 2026-12-01 14:48 | `da78535` (security: #1472 auto-mark only own scheduled lesson, #1473 teacher ownership by teacherUid only, #1474 /gcal no internal error text). From a clean checkout of `origin/main`, „Deploy complete” |
+| languageApi | 2026-12-01 11:33 | `5d1720f` (#1464 security: language routes only for an existing active school account). From a clean checkout of `origin/main`, „Deploy complete” |
+| interactiveLessonApi | 2026-12-01 11:18 | `d778aea` (#1447 Vaheta roll: `asStudent` → staff gets a student's rights only on his own linked card). From a clean checkout of `origin/main`, „Deploy complete” |
+| staffOperationsApi | 2026-11-29 21:02 | `d1ccb42` (#1418 Link õpilasele: `/sheet-link/staff/*`, `/sheet-link/guest/*`; also covers b931ade = package.json test script only). From a clean checkout of `origin/main`, „Deploy complete” |
+| financeApi, staffOperationsApi | 2026-11-28 19:41 | `0d6c8e7` (#1287 Partnerid: `/accounting/partners`, `/accounting/partners/customers`, `/accounting/partners/import`; #1197 `/data-quality/relink` no longer 500 — `cleanRelationship`). From a clean checkout of `origin/main`, „Deploy complete” |
+| manualInvoiceApi, invoiceApi, linkpayApi, sendInvoicePaymentReminders | 2026-11-28 09:32 | `da31f2a` (#1370 the invoice e-mail „sending” mark expires after 10 minutes). From a clean checkout of `origin/main`, „Deploy complete” |
+| syncLessonTokens | 2026-11-28 08:00 | `20f84e8` (#1379 a failed lesson-token sync is tried again and recorded in „Vead”). From a clean checkout of `origin/main`, „Deploy complete” |
+| manualInvoiceApi, invoiceApi, linkpayApi, sendInvoicePaymentReminders | 2026-11-27 20:45 | `38766a5` (#1362 „Lisa arve”: `subject` / `noSubject` in `/create`; PDF takes no card subject for a „Muu” invoice). Deployed from the PR branch = `a23f9c1` main + this PR, „Deploy complete” |
+| financeApi | 2026-11-27 21:35 | `5d9d7a3` (#1366 aged debt: an old invoice marked „Makstud” by hand, with no payment records, is not a debt). Deployed from the PR branch = `f332a57` main + this PR, „Deploy complete” |
+| financeApi | 2026-11-26 12:35 | `90b5160` (#1353 Minu kassa: õpetaja märgib saadud sularaha, `/cash/teacher-receipt`; `source: "teacher"` raamatupidamisest väljas) |
 | financeApi | 2026-11-19 ~15:0x | `05884e2` (#1285 `/accounting/entries/documents` — fail kandele) |
 | financeApi, invoiceApi, linkpayApi, manualInvoiceApi, sendInvoicePaymentReminders, syncLessonTokens, staffOperationsApi | 2026-11-18 13:2x | `cd0e70a` (#1264 Õppesuunad individuaalne / grupp — group price, group packages, card merge) |
 | financeApi | 2026-11-12 10:27 | `f372e75` (#1212 unmark package lesson, #1213 credited invoices) |
@@ -55,6 +80,34 @@ A function changed on main after its row above is **not live** — compare with
 
 Newest first. One line per deploy: date UTC · target(s) · commit · who · note.
 
+- 2026-12-02 22:51 · functions:financeApi,functions:syncLessonTokens · `534166d` · Claude (Oleksiy bug 2026-12-02, urgent) · #1492 token cost by paid lesson length
+- 2026-12-02 20:21 · functions:invoiceApi,functions:financeApi,functions:sendInvoicePaymentReminders · `e8a392d` · Claude (owner 2026-12-02: „да, делай с января”) · #1490 due day 5 from January 2027
+- 2026-12-02 20:14 · firestore:rules · `c674651` · Claude (owner 2026-12-02: „да, начинай”) · #1453 Harjuta Minu vead + grammar topics + Kontrolltöö (`practice.grammar`)
+- 2026-12-02 13:55 · functions:staffOperationsApi · `348782b` · Claude (owner 2026-12-02: „делай вторую ставку”) · #1488 second rate for a group hour
+- 2026-12-01 16:58 · firestore:rules · `47df8bd` · Claude (owner 2026-12-01: „1 вариант”) · #1483 substitutes only via admin „Asendab”
+- 2026-12-01 15:48 · firestore:rules · `82cbdb8` · Claude (owner 2026-12-01: „Только админ менять может”) · #1480 parentEmail / guardianEmail / parentContacts only admin
+- 2026-12-01 14:48 · functions (8) + firestore:rules + storage · `da78535` · Claude (owner 2026-12-01: „Исправь всю безопасность”, „делай”) · security round 1: #1472 #1473 #1474 #1476 #1477
+- 2026-12-01 11:33 · functions:languageApi · `5d1720f` · Claude (owner 2026-12-01: „Исправь всю безопасность”) · #1464 EKI/TartuNLP routes no longer open to bare Firebase Auth sign-ups
+- 2026-12-01 11:18 · firestore:rules + storage + functions:interactiveLessonApi · `d778aea` · Claude (owner 2026-12-01: „Моего разрешения ни на что не нужно”) · #1447 Vaheta roll (staff studies in own student card); rules size unchanged
+- 2026-11-29 21:02 · functions:staffOperationsApi · `d1ccb42` · Claude (owner: „Давай”) · #1418 shared sheet link without login (quick version, parts 1–2)
+- 2026-11-29 20:16–20:40 · data: curriculumLessons, all courses synced to code · `023fcf3` · Claude (owner: „Первично курсы должны совпадать с кодом”) · 1349 sheets a2/b1/b2/b1noor/ek9/c1/en + 34 math sheets republished as the next version (old versions kept, started work untouched); published-drift after: 761/806 match
+- 2026-11-29 19:xx · data: curriculumLessons/tt6-proov-01 (create-only) · after #1407 · Claude (owner: „1407 проверяем и выпускаем”) · tasemetöö mock 6. klass, A2 curriculum, 2 sheets
+- 2026-11-29 14:5x · hosting (release.yml, skip_deploy_check) · `48d3955` · Claude (owner: „да, правила тоже деплой”) · #1415 Tasememõõt + #1416 Tõlkekeel after the rules deploy `2c0cc98`; the gate stopped on functions source b931ade, which is only `functions/package.json` `test:emulator` (two emulator test files added) — no runtime change, so no functions deploy. Scheduled releases stay stopped by the gate until the next real functions deploy row (sheet-link PR)
+- 2026-11-29 14:40 · firestore:rules · `2c0cc98` · Claude (owner: „да, правила тоже деплой”) · #1415 Tasememõõt + #1416 Tõlkekeel; ≈590 B of rules space left — free space (#1377) before the next rules change
+- 2026-11-28 23:4x · hosting (release.yml) · `3ff472f` · Claude (owner: „Да” to all three) · #1399 all pictures black-white-blue (variant B #5B93EE / #E4EEFF), #1400 kids course fixes after the methodist review, #1402 Harjuta stage 1; no rules / functions change
+- 2026-11-28 23:5x · data: curriculumLessons k56/k67/k11 (44 lessons) · `0f63031` · Claude (same „Да”) · 132 sheets republished as the next version after #1400 (old versions kept), plan texts `roadmapVersion 2026-11-28.3`
+- 2026-11-28 2x:xx · data: finance fixes · — · Claude (owner: „1. Да”, prices „24 евро и у одной ученицы 20”, „сверь по фактическим поступлениям”) · `studentRevenuePlans` created (create-only) for 6 Sunday-group children (24 €/lesson, 120 min, `billingMode: actual`, `groupPrices["Eesti keel"]`); student A 7 € → 20 € (old price kept in `priceHistory`); invoice KS-2026-142 `due` 15.11 → 30.11 (`dueHistory` kept; the invoice is real — weekly invoices, all earlier ones paid); parent B: no change (her lessons bill student C 25 €, no teacher pay — owner); student D double 150 € (manual payment + bank advance, one bank receipt) left to the accountant, e-mailed; each write with an `activityLog` entry
+- 2026-11-28 20:2x · data: curriculumLessons k56-001…012, k67-001…012, k11-001…020 · `00d36d1` · Claude (owner: „Делай” after the screenshots of #1397) · 132 sheets republished as the next version (old versions kept in `worksheetVersions`), 44 lesson plan texts (`description`, `roadmapVersion 2026-11-28.2`) updated; no sheet had someone else's edits; no site release needed
+- 2026-11-28 19:40–19:41 · Firestore rules + functions financeApi, staffOperationsApi · `0d6c8e7` · Claude (owner: „Сливай готовые, делай то что хотела бухгалтер”) · #1287 Partnerid, #1197; both „Deploy complete”; hosting released after this entry is merged
+- 2026-11-28 10:26 · hosting (release.yml) · `89455c3` · Claude (owner OK „Да, выпускай”) · #1387; the first release through the deploy gate of #1385 — its step logged „Rules and functions on main match the deploy ledger (rules 8289b26, storage 00e3eae)”; Vercel success, site 200. No rules / functions change
+- 2026-11-28 09:56 · Firestore database `(default)` · — · Claude (owner: „включи защиту от удаления”) · delete protection ENABLED (checked after the change); 09:53–10:08 trial restore of backup `84ca3854` into `restore-test`, compared by counts and deleted — docs/BACKUP_RESTORE.md
+- 2026-11-28 09:34 · hosting (release.yml) · `a263291` · Claude (owner OK „Сливай и выпускай, когда CI пройдёт”) · #1369, #1371 (+ #1370 server side below); after the functions deploy; Vercel success, site 200. Earlier the same day releases 07:58, 08:34, 09:01 and 09:20 UTC were not made in this session
+- 2026-11-28 09:32 · functions manualInvoiceApi, invoiceApi, linkpayApi, sendInvoicePaymentReminders · `da31f2a` · Claude (owner OK, same message) · #1370; CI green on the PR's merge commit `81e1118`; „Deploy complete”; rules unchanged. Not tried with a real invoice e-mail
+- 2026-11-28 08:00 · function syncLessonTokens · `20f84e8` · Claude (owner OK „Да, выкладывай”) · #1379 retry of a temporary error + a record in `clientErrors` when the sync still fails; `npm test` 688 / 0 on that commit, `firebase deploy --only functions:syncLessonTokens` from a clean checkout of `origin/main`: „Deploy complete”, UpdateFunction finished 08:00:08 in the function log. No rules / hosting change. Not yet seen: a real lesson mark after the deploy (no run in the log by 08:01). Rollback: the same command from `e7d4cb7`
+- 2026-11-28 06:45 · Firestore rules · `8289b26` · Claude (owner OK „проверь переключатель и выкладывай, когда CI пройдёт”) · #1375 legacy teacher-by-name mode removed; before the deploy production `securityMigrations/teacherUidV1.readEnforced` read: `true` since 2026-08-05; CI green on `678825c` (same rules file); `firebase deploy` 503 at `:test`, then released through the Rules API with retries; live = repo verified; previous ruleset `fa91f7cc` (rollback: release it again). No hosting / functions deploy needed
+- 2026-11-28 06:08 · Storage rules · `00e3eae` · Claude (owner OK „Да, выкладывай”) · #1373 teacher scope on student folders (`homework`, `worksheet-submissions`, `student-worksheets`, `lessons`, `whiteboards`); compiled, „Deploy complete”; no hosting release needed. Rollback: `storage.rules` of `711f78a` + `firebase deploy --only storage`. Open: a teacher has not yet checked a homework file and a board picture on the live site
+- 2026-11-27 21:17 · hosting (release.yml, run 46068122691) · `f332a57` · Claude (owner OK) · #1361 Kursused ja EHIS (`/taienduskoolitus`), after the Firestore rules below; Vercel success 21:18; the page opens for the admin with the empty state, no permission error
+- 2026-11-27 20:52 · Firestore rules · `d024acb` · Claude (owner OK) · #1361 Kursused ja EHIS: `match /trainingCourses`; first tries 20:34–20:43 refused („Total size of compiled executables must be smaller than 256000 bytes (actual: 256050 bytes)”, shown by the CLI as 503 / 409), then four redundant `allow read, write: if false` matches removed (owner OK) and released through the Rules API; live = repo verified
 - 2026-11-18 13:31 · hosting (release.yml) · `9d7c925` · Claude (owner OK) · #1264 group / individual directions UI, #1265 k04 + table-cell fix, B1→B2 modules 3–4; after the rules + functions below; Vercel success
 - 2026-11-18 13:2x · functions financeApi, invoiceApi, linkpayApi, manualInvoiceApi, sendInvoicePaymentReminders, syncLessonTokens, staffOperationsApi · `cd0e70a` · Claude (owner OK, owner re-logged firebase) · #1264; „Deploy complete”. First attempt earlier the same day failed on expired CLI credentials (nothing deployed); release.yml was disabled meanwhile and re-enabled after
 - 2026-11-18 08:13 · Firestore rules · `cd0e70a` · Claude (owner OK) · #1264 `studentRevenuePlans.groupPrices`; two transient 409/503 errors before success; live = repo verified

@@ -49,8 +49,8 @@ function namesAreShortAndFullVariants(left, right) {
   return a.startsWith(`${b} `) || b.startsWith(`${a} `);
 }
 
-// words of a name (≥ 3 letters): two names belong to the same person only if they share one (Uljana / Ulyana Kazak do,
-// Lana Polišuk / Olena Polishchuk do not)
+// words of a name (≥ 3 letters): two names belong to the same person only if they share one (Uljana / Ulyana Jaska do,
+// Lena Kovalšuk / Helena Kovalchuk do not)
 function nameTokens(value) {
   return normalizeName(value).split(" ").filter(token => token.length >= 3);
 }
@@ -80,12 +80,12 @@ function possibleExistingCards(students = [], { uid = "", email = "", displayNam
   ));
 }
 
-// ---- likely existing cards (incident 2026-11-09): the teacher's card „Stefania ” (parent „Jelena Shabanova”) and the
-// student's own sign-up „Stefania Šabanova” found no exact match, a second card was made and lessons / words split.
+// ---- likely existing cards (incident 2026-11-09): the teacher's card „Marta ” (parent „Jelina Shokolova”) and the
+// student's own sign-up „Marta Šokolova” found no exact match, a second card was made and lessons / words split.
 // The card is still created (the student can start at once), but the likely cards are written on it and the
 // administrator gets a notice. Never linked automatically: siblings share a surname and a parent.
 
-// one word of a name in a spelling-independent form: Šabanova = Shabanova = Шабанова, Jõe = Joe, Mariia = Maria
+// one word of a name in a spelling-independent form: Šokolova = Shokolova = Шоколова, Jõe = Joe, Mariia = Maria
 const TRANSLIT = {
   š: "sh", ž: "zh", ш: "sh", ж: "zh", ч: "ch", щ: "shch", х: "h", ц: "ts", ю: "ju", я: "ja", ё: "jo",
   а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", з: "z", и: "i", й: "j", к: "k", л: "l", м: "m", н: "n", о: "o",
@@ -105,7 +105,7 @@ function nameWords(value) {
   return String(value || "").trim().split(/[\s,./_()-]+/).map(nameWordKey).filter(Boolean);
 }
 
-// Shabanov / Shabanova (a son and his mother): one surname
+// Shokolov / Shokolova (a son and his mother): one surname
 function sameSurname(a, b) {
   if (!a || !b || a.length < 3 || b.length < 3) return false;
   return a === b || (Math.min(a.length, b.length) >= 4 && (a === `${b}a` || b === `${a}a`));
@@ -242,7 +242,7 @@ function planStudentAccountBootstrap({ uid, email, emailVerified = false, displa
 }
 
 // `decidedChildNames`: child names whose review the administrator already decided (see decidedReviewChildNames). Such a
-// name gets no new card and no new review: linking „Mark Ivanov” for the typed „Markus” must not make a card „Markus” at
+// name gets no new card and no new review: linking „Mark Ilves” for the typed „Markus” must not make a card „Markus” at
 // the next sign-in, when the linked card no longer counts as a possible match.
 function planParentChildBootstrap({ uid, email, emailVerified = false, displayName = "", phone = "", childNames = [], students = [], decidedChildNames = [] } = {}) {
   const cleanUid = String(uid || "").trim();
@@ -311,7 +311,7 @@ function planParentChildBootstrap({ uid, email, emailVerified = false, displayNa
       plans.push({ childName, status: "review", reason: "parent_email_other_child_name", candidates: otherEmailCards.map(candidateSummary) });
       return;
     }
-    // the child's own surname or the parent's (a parent typing only „Stefania”); the parent's e-mail / phone on the card
+    // the child's own surname or the parent's (a parent typing only „Marta”); the parent's e-mail / phone on the card
     const parentName = String(displayName || "").includes("@") ? "" : displayName;
     const likely = likelyExistingCards(students, { name: childName, email: cleanEmail, phone, surnames: [parentName] })
       .filter(({ student }) => !studentParentIds(student).includes(cleanUid));

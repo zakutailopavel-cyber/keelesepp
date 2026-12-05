@@ -125,6 +125,17 @@ with local models (`tools/lesson-transcriber/analysis.js`: TartuNLP GEC for the 
    tööleht „…””, `worksheetAssignmentId`, `source: 'lesson-errors'`, `recordingId`; the homework list shows „Tunni
    vigadest”). Scoring (errorfix + choice), review and the student's cabinet are unchanged. No rules change.
 
+## Second look at the corrections (2026-12-03)
+
+After the GEC model (llammas-gec) corrects the learner's sentences, a general model (`REVIEW_MODEL`, default
+`gemma4:26b-a4b`, skipped when not installed) re-reads every correction except the teacher's recasts and marks it:
+`real` (kept), `doubtful` (kept with `unsure: true` and `review: <why>` — the CRM leaves unsure errors out of the error
+homework and the after-lesson list) or `noise` (removed from `errors`, kept in `analysis.review.dropped`). Its own
+corrections are not used (its Estonian was weaker than the GEC model's in tests). `analysis.review` = `{ model, checked,
+answered, dropped[], doubtful }`; `ANALYSIS_VERSION` stays 7, so old lessons are not re-analysed. Test (Darina 30.11):
+31 checked, 6 noise (repeats, „davai”, fragments), 3 doubtful, 51 s. Code: `tools/lesson-transcriber/analysis.js`
+`reviewPrompt` / `parseReview` / `applyReview`.
+
 ## Data and rules
 
 - `lessonRecordings/{invitationId}_{ms}`: `invitationId, teacherUid, teacherName, studentId, studentUid, studentName,

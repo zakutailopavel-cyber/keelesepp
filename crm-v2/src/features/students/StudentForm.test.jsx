@@ -19,6 +19,21 @@ describe('student form business options', () => {
     expect(screen.getByLabelText('Õpetaja')).toHaveValue('Pavel Zakutailo');
   });
 
+  it('shows a teacher the parent e-mail of an existing card read-only (the administrator changes it)', () => {
+    render(<StudentForm {...baseProps} student={{ id: 's1', name: 'Mari', parentEmail: 'vanem@example.com' }} />);
+    expect(screen.getByLabelText('Lapsevanema e-post (arved)')).toHaveAttribute('readonly');
+    expect(screen.getByText('Muudab administraator')).toBeInTheDocument();
+  });
+
+  it('lets an administrator, and a teacher adding a new student, type the parent e-mail', () => {
+    const { unmount } = render(<StudentForm {...baseProps} canAssignTeacher student={{ id: 's1', name: 'Mari', parentEmail: 'vanem@example.com' }} />);
+    expect(screen.getByLabelText('Lapsevanema e-post (arved)')).not.toHaveAttribute('readonly');
+    unmount();
+    render(<StudentForm {...baseProps} defaultTeacher="Õpetaja" />);
+    expect(screen.getByLabelText('Lapsevanema e-post (arved)')).not.toHaveAttribute('readonly');
+    expect(screen.queryByText('Muudab administraator')).not.toBeInTheDocument();
+  });
+
   it('lets an administrator choose a teacher', () => {
     render(<StudentForm {...baseProps} canAssignTeacher teachers={['Pavel', 'Jelena']} />);
     expect(screen.getByLabelText('Õpetaja')).toBeEnabled();
@@ -72,17 +87,17 @@ describe('student form business options', () => {
   });
 
   it('warns before a second card for a child who already has one (Oleksiy 2026-10-24)', () => {
-    const existing = [{ id: 'm1', name: 'Milan Grozovski', active: true, subject: 'Eesti keel', teacher: 'Pavel Zakutailo' }];
+    const existing = [{ id: 'm1', name: 'Marek Kask', active: true, subject: 'Eesti keel', teacher: 'Pavel Zakutailo' }];
     render(<MemoryRouter><StudentForm {...baseProps} canAssignTeacher existingStudents={existing} /></MemoryRouter>);
     expect(screen.queryByText(/Sama nimega õpilane on juba olemas/)).toBeNull();
-    fireEvent.change(screen.getByLabelText('Õpilase nimi *'), { target: { value: 'Milan' } });
+    fireEvent.change(screen.getByLabelText('Õpilase nimi *'), { target: { value: 'Marek' } });
     expect(screen.getByText(/Sama nimega õpilane on juba olemas/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Milan Grozovski' })).toHaveAttribute('href', '/students/m1?enrollments=1');
+    expect(screen.getByRole('link', { name: 'Marek Kask' })).toHaveAttribute('href', '/students/m1?enrollments=1');
   });
 
   it('on a card with two subjects it says the form edits the main subject only', () => {
-    const student = { id: 's1', name: 'Milan', subject: 'Eesti keel', teacher: 'Pavel Zakutailo', enrollments: [{ subject: 'Eesti keel', teacher: 'Pavel Zakutailo' }, { subject: 'Inglise keel', teacher: 'Anhelina Korotka' }] };
-    render(<MemoryRouter><StudentForm {...baseProps} canAssignTeacher student={student} existingStudents={[{ id: 'x', name: 'Milan', active: true }]} /></MemoryRouter>);
+    const student = { id: 's1', name: 'Marek', subject: 'Eesti keel', teacher: 'Pavel Zakutailo', enrollments: [{ subject: 'Eesti keel', teacher: 'Pavel Zakutailo' }, { subject: 'Inglise keel', teacher: 'Anhelina Korotka' }] };
+    render(<MemoryRouter><StudentForm {...baseProps} canAssignTeacher student={student} existingStudents={[{ id: 'x', name: 'Marek', active: true }]} /></MemoryRouter>);
     expect(screen.getByText(/Teised ained: Inglise keel – Anhelina Korotka/)).toBeInTheDocument();
     expect(screen.queryByText(/Sama nimega õpilane/)).toBeNull();
   });

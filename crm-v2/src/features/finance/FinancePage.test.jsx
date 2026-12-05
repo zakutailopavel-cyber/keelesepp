@@ -112,7 +112,7 @@ describe('FinancePage', () => {
     await openFinanceSection('Arved');
     fireEvent.click(await screen.findByRole('button', { name: 'KS-101' }));
     fireEvent.click(screen.getByRole('button', { name: /Registreeri makse/ }));
-    expect(screen.getByText(/Maksetähtaeg/)).toBeInTheDocument();
+    expect(screen.getByText(/Maksetähtaeg 10\.08\.2026/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Kinnita makse/ }));
     const question = await screen.findByRole('alertdialog', { name: 'Ülemakse' });
     fireEvent.click(within(question).getByRole('button', { name: 'Jah, registreeri ettemaksuna' }));
@@ -306,8 +306,8 @@ describe('FinancePage', () => {
           severity: 'attention',
           type: 'unbilled_lesson',
           entityId: 'opaque-firestore-id',
-          detail: 'Nicole Smirnova',
-          entityLabel: 'Nicole Smirnova',
+          detail: 'Nora Petrova',
+          entityLabel: 'Nora Petrova',
           entityDate: '2026-07-14',
           entityTime: '17:30',
           entityTeacher: 'Pavel Zakutailo',
@@ -318,7 +318,7 @@ describe('FinancePage', () => {
     await openFinanceSection('Perioodid');
     await screen.findByText('Finantsperioodi võrdlus');
     fireEvent.click(screen.getByRole('button', { name: /Kontrolli kuu/ }));
-    expect(await screen.findByText('Nicole Smirnova')).toBeInTheDocument();
+    expect(await screen.findByText('Nora Petrova')).toBeInTheDocument();
     expect(screen.getByText('14.07.2026 · 17:30 · Pavel Zakutailo')).toBeInTheDocument();
     expect(screen.getByText('ID: opaque-firestore-id')).toBeInTheDocument();
   });

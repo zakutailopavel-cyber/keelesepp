@@ -12,6 +12,11 @@
 
 /* a student's menu: one line under each item says what it is for */
 .nav-hint { display: block; margin-top: 1px; font-size: .72rem; font-weight: 400; line-height: 1.2; opacity: .72; white-space: normal; }
+/* „Vaheta roll” (owner 2026-11-30): a button that looks like the menu items; without a student card it only explains */
+.nav-item--switch { width: 100%; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.nav-item--switch svg { flex: none; }
+.nav-item--switch.is-unavailable { cursor: default; opacity: .62; padding-block: 6px; }
+.nav-item--switch.is-unavailable:hover { background: transparent; transform: none; }
 
 /* „Teema” (ThemeMenu.jsx): a small button beside „Logi välja”, the three choices open upwards over the side menu */
 .theme-menu { position: relative; }
@@ -47,7 +52,7 @@
   .app-shell.is-collapsed .sidebar:not(.is-peek) :is(.brand__text, .nav-label, .profile-chip__text, nav .nav-group, .sidebar-toggle, .profile-chip__logout, .theme-menu) { opacity: 0; pointer-events: none; transition-delay: 0s; }
   .app-shell.is-collapsed .sidebar:not(.is-peek) .nav-item { position: relative; transform: none; }
   /* rail polish (owner 2026-11-10 „теперь она кривая”): headings collapse instead of leaving gaps, no scrollbars in the rail */
-  .sidebar nav .nav-group { overflow: hidden; max-height: 2em; transition: opacity .18s ease .06s, max-height .28s var(--rail-ease), margin .28s var(--rail-ease); }
+  .sidebar nav .nav-group { overflow: hidden; max-height: 3em; line-height: 1.4; text-overflow: ellipsis; transition: opacity .18s ease .06s, max-height .28s var(--rail-ease), margin .28s var(--rail-ease); }
   .app-shell.is-collapsed .sidebar:not(.is-peek) nav .nav-group { max-height: 0; margin-top: 0; margin-bottom: 0; }
   .app-shell.is-collapsed .sidebar:not(.is-peek) nav { overflow-x: hidden; scrollbar-width: none; }
   .app-shell.is-collapsed .sidebar:not(.is-peek) nav::-webkit-scrollbar { display: none; }
@@ -66,4 +71,29 @@
 }
 @media (min-width: 801px) and (max-width: 1100px) {
   .app-shell.is-collapsed .sidebar.is-peek { width: 264px; }
+}
+
+/* Small laptop screens (owner 2026-12-03: „у тех у кого маленький экран очень большой интерфейс сайта”; a 1366×768
+   laptop, often at 125 %, leaves ~1093×520 CSS px under the browser's bars).
+   1. Students and parents: on a computer the top bar holds nothing (search and notifications are staff tools) — it
+      went away instead of taking 72 px of every page. On a phone it stays (the menu button lives there). */
+@media (min-width: 801px) {
+  .main-area > .topbar.is-bare { display: none; }
+  .main-area:has(> .topbar.is-bare) .lt-page > :is(.success-notice, .action-error) { top: 12px; }
+}
+/* 2. A low screen: less air around every page, a smaller page title; the content keeps its size */
+@media (min-width: 801px) and (max-height: 760px) {
+  .main-area .page-content { padding-top: 20px; padding-bottom: 32px; }
+  .main-area .page-header { margin-bottom: 16px; }
+  .main-area .page-header h1 { font-size: 1.6rem; margin-bottom: 4px; }
+  .main-area > .topbar { height: 56px; }
+  /* the side menu: every item in sight without scrolling (a student's ten items — „Lemmik” last — were hidden under a
+     scroll at 520 px) */
+  aside.sidebar { padding-top: 12px; padding-bottom: 10px; }
+  aside.sidebar :is(nav, .sidebar-footer) .nav-item { min-height: 30px; height: 30px; }
+  .app-shell.is-collapsed aside.sidebar:not(.is-peek) .nav-item { min-height: 30px; height: 30px; }
+  /* the small line under each item („mida täna teha”) goes; the name stays (and its tooltip) */
+  aside.sidebar .nav-hint { display: none; }
+  aside.sidebar nav { padding-bottom: 8px; }
+  aside.sidebar .profile-chip { padding-top: 8px; }
 }

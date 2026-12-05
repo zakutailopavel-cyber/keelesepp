@@ -7,7 +7,7 @@ const path = require('node:path');
 const { execFile, spawn } = require('node:child_process');
 const { promisify } = require('node:util');
 const admin = require('firebase-admin');
-const { dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, needsAnalysis } = require('./analysis');
+const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, needsAnalysis } = require('./analysis');
 const { parseHoursWindow, inHoursWindow, isEnglishNoise, cleanText, parseWhisperJson, mergeDialogue, isAudioExpired, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, parseDetectedLanguage, chooseLanguage } = require('./lib');
 const { createMonologueWorker } = require('./monologue');
 
@@ -206,6 +206,8 @@ async function liveWork() {
 const OLLAMA = env('OLLAMA_URL', 'http://127.0.0.1:11434');
 const GEC_MODEL = env('GEC_MODEL', 'llammas-gec');
 const SUMMARY_MODEL = env('SUMMARY_MODEL', 'gemma3:12b');
+// the second look at the GEC corrections (analysis.js reviewPrompt); none installed → the step is skipped
+const REVIEW_MODEL = env('REVIEW_MODEL', 'gemma4:26b-a4b');
 // Ollama answers 500 now and then while it swaps models in memory (GEC ↔ gemma3, 2026-10-11): tried again twice
 async function ollama(body, timeoutMs = 10 * 60 * 1000) {
   for (let attempt = 0; ; attempt += 1) {
@@ -320,6 +322,20 @@ async function analyzeNext() {
         progress();
       }
     }
+    // second look: recogniser garbage out of the errors, doubtful corrections marked unsure (owner 2026-12-03)
+    let review = null;
+    const toReview = errors.filter((e) => e.source !== 'teacher');
+    if (models.includes(REVIEW_MODEL) && toReview.length) {
+      current = { ...current, detail: 'teine pilk' };
+      await beat();
+      try {
+        const verdicts = parseReview(await ollama({ model: REVIEW_MODEL, prompt: reviewPrompt(toReview), think: false, options: { temperature: 0.1, num_ctx: 16384 } }, 8 * 60 * 1000), toReview.length);
+        const applied = applyReview(errors, toReview, verdicts);
+        errors.splice(0, errors.length, ...applied.errors);
+        review = { model: REVIEW_MODEL, checked: toReview.length, answered: verdicts.size, dropped: applied.dropped, doubtful: applied.doubtful };
+      } catch (err) { review = { model: REVIEW_MODEL, error: String(err.message || err).slice(0, 200) }; }
+      progress();
+    }
     let summary = null;
     if (hasSummary) {
       current = { ...current, detail: 'kokkuvõte' };
@@ -331,11 +347,11 @@ async function analyzeNext() {
     const analyzedAt = new Date().toISOString();
     const [first, ...rest] = parts;
     await first.ref.update({ analysis: {
-      version: ANALYSIS_VERSION, parts: parts.map((p) => p.id), errors, ...(summary ? { summary } : {}),
+      version: ANALYSIS_VERSION, parts: parts.map((p) => p.id), errors, ...(summary ? { summary } : {}), ...(review ? { review } : {}),
       focus: errorTopics(errors).map(({ key, topic, count, teacher, examples }) => ({ key, topic, count, teacher, examples })),
       // what the CRM's „Rääkimine” counts: the sentences that were checked and the learner's (Estonian) words
       checked: (hasGec ? sentences.length : 0) + recast.size, speech: learnerSpeech(transcript, rec.language || 'et'),
-      models: { ...(hasGec ? { gec: GEC_MODEL } : {}), ...(hasSummary ? { summary: SUMMARY_MODEL } : {}) },
+      models: { ...(hasGec ? { gec: GEC_MODEL } : {}), ...(hasSummary ? { summary: SUMMARY_MODEL } : {}), ...(review && !review.error ? { review: REVIEW_MODEL } : {}) },
       analyzedAt, petStatsAt: analyzedAt, seconds: Math.round((Date.now() - started) / 1000),
     } });
     for (const part of rest) await part.ref.update({ analysis: { version: ANALYSIS_VERSION, partOf: first.id, analyzedAt } });

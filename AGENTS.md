@@ -18,6 +18,7 @@ See fail on kohustuslik lähtepunkt igale inimesele või AI-agendile, kes muudab
 - Pärast iga rules'i või functions'i deploy'd uuenda `docs/DEPLOY_LEDGER.md` (mis on live, millisest commitist, millal); kontroll: `node tools/deploy-status/deploy-status.mjs` (ainult lugemine).
 - Ära tee production-deploy'd, production-andmebaasi migratsiooni, destruktiivset andmemuudatust ega tasulist väliskutset ilma omaniku konkreetse loata.
 - Säilita olemasolevad muutumatud ID-d, auditijälg ja ajalooliste finants- ning õppeandmete tähendus.
+- **Repositoorium on avalik** (GitHub public): koodis, testides ja docs'is ei tohi olla päris õpilaste, lapsevanemate ega õpetajate nimesid, nende e-posti aadresse, telefone ega hindu — ainult kaardi kood (`students/<id>`) või väljamõeldud andmed (Mari Tamm, Jaan Kask, `@example.com`). Ära kirjuta neid ka PR-i kirjeldusse ega `docs/PROJECT_STATE.md`-sse. Ajalugu (git history) säilitab vanu andmeid; päris kaitse = repo privaatseks tegemine (omaniku otsus).
 - Ära ühenda samasse PR-i omavahel sõltumatuid kalendri-, finantsi-, Live Classroomi ja õppesisu muudatusi.
 
 ## Sisuagent (õppematerjalide tootmine)

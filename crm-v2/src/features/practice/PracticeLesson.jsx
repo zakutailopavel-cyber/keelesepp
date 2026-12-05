@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, RotateCcw, X } from 'lucide-react';
 import { ItemPrompt, WordReveal } from './PracticeItem.jsx';
 import SentenceBuilder from './SentenceBuilder.jsx';
+import WhySheet from './WhySheet.jsx';
 import { OptionChoice, PictureChoice, TypedAnswer } from './AnswerInputs.jsx';
-import { inputOf, tileSet } from './engine/items.js';
+import { fullSentence, inputOf, tileSet } from './engine/items.js';
 import { ALMOST_HINT } from './engine/compare.js';
 import { grammarLabel } from './engine/grammar.js';
 import { advance, createSession, currentItem, isRetry, progressOf, submitAnswer, summaryOf } from './engine/session.js';
@@ -22,10 +23,20 @@ const emptyDraft = () => ({ tiles: [], option: '', text: '' });
 // result. Announces the result once (events.js) — nothing is stored here. `onFinish(summary, results)` gets the first
 // answers ({ item, verdict }) — „Täna” ticks its step and moves the learner's own sentence cards on their schedule;
 // `onDone` is the result's „Valmis” (defaults to `onExit`, the ✕ of an unfinished lesson).
-export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = onExit, onRestart, onFinish, doneLabel = 'Valmis', now = () => Date.now() }) {
-  const [session, setSession] = useState(() => createSession(items));
+// Inside the full-screen day session (students/PracticeFlow.jsx, owner 2026-11-28): `bare` leaves the ✕ and the progress
+// bar to the session's own top bar and, with `onDone`, skips the result screen (the day ends with its own finale);
+// `onStep({ progress, verdict })` tells every answer and step; `aside` is drawn in the corner of the feedback (the pet);
+// `gain` shows „+1 XP” on a right answer.
+// `test` (Harjuta „Kontrolltöö”, owner 2026-12-01): no hints — the feedback shows only right / wrong and the right
+// answer, no „Märka” line, no grammar term — and no „Kordame vigu” round (the first answers are the result).
+// `ruleCard(item, feedback)` → a node under a wrong answer's feedback: the place for the „Miks?” rule card by grammar
+// point (harjuta-miks-maket.png screen 1, a later task); nothing is drawn while it is not given.
+export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = onExit, onRestart, onFinish, doneLabel = 'Valmis', now = () => Date.now(), bare = false, onStep, aside = null, gain = false, test = false, ruleCard }) {
+  const [session, setSession] = useState(() => createSession(items, { retry: !test }));
   const [draft, setDraft] = useState(emptyDraft);
   const [feedback, setFeedback] = useState(null);
+  // after a wrong answer the „Miks?” sheet over the task (owner 2026-12-01); `given` = what the learner answered
+  const [why, setWhy] = useState(null);
   const [startedAt] = useState(() => now());
   const [endedAt, setEndedAt] = useState(0);
   const announced = useRef(false);
@@ -50,7 +61,9 @@ export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = on
     const result = submitAnswer(session, response);
     setSession(result.session);
     setFeedback(result.feedback);
-  }, [item, feedback, ready, input, draft, tiles, session]);
+    if (!test && result.feedback?.verdict === 'wrong') setWhy({ given: response.tiles ? response.tiles.join(' ') : response.option || response.text || '' });
+    onStep?.({ progress: progressOf(result.session), verdict: result.feedback?.verdict || '', retry: isRetry(result.session) });
+  }, [item, feedback, ready, input, draft, tiles, session, onStep]);
   // after a check the button („Edasi”) takes the focus: Enter / Space goes on
   useEffect(() => { if (feedback) cta.current?.focus({ preventScroll: true }); }, [feedback]);
   const next = useCallback(() => {
@@ -58,8 +71,10 @@ export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = on
     if (following.phase === 'done') setEndedAt(now());
     setSession(following);
     setFeedback(null);
+    setWhy(null);
     setDraft(emptyDraft());
-  }, [session, now]);
+    onStep?.({ progress: progressOf(following), verdict: '', retry: isRetry(following) });
+  }, [session, now, onStep]);
 
   // keyboard: Enter checks / goes on, 1–9 picks an option
   useEffect(() => {
@@ -78,20 +93,24 @@ export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = on
     return () => window.removeEventListener('keydown', onKey);
   }, [done, feedback, next, check, input, item]);
 
+  // in the day session the result belongs to the day's finale: go on at once (after onFinish has been told)
+  const skipSummary = bare && Boolean(onDone);
+  useEffect(() => { if (done && skipSummary && announced.current) onDone(); }, [done, skipSummary, summary]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (done && skipSummary) return null;
   if (done) return <LessonSummary summary={summary} lang={lang} onExit={onDone} onRestart={onRestart} doneLabel={doneLabel} />;
   if (!item) return null;
 
   const filled = input === 'options' ? draft.option : input === 'type' && (item.type === 'form' || item.type === 'connector') ? draft.text : '';
   const pct = Math.round(progressOf(session) * 100);
   return (
-    <section className="pr-lesson" aria-label="Harjutus">
-      <header className="pr-lesson__top">
+    <section className={`pr-lesson${bare ? ' pr-lesson--bare' : ''}`} aria-label="Harjutus">
+      {bare ? (isRetry(session) ? <header className="pr-lesson__top"><span className="pr-retry-badge"><RotateCcw size={14} aria-hidden="true" /> Kordame vigu</span></header> : null) : <header className="pr-lesson__top">
         {onExit ? <button type="button" className="pr-icon" onClick={onExit} aria-label="Lõpeta harjutus"><X size={20} aria-hidden="true" /></button> : null}
         <div className="pr-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Edenemine">
           <i style={{ width: `${pct}%` }} />
         </div>
         {isRetry(session) ? <span className="pr-retry-badge"><RotateCcw size={14} aria-hidden="true" /> Kordame vigu</span> : null}
-      </header>
+      </header>}
 
       <div className="pr-card" key={`${session.phase}-${session.pos}`}>
         <ItemPrompt item={item} lang={lang} filled={feedback ? '' : filled} />
@@ -107,33 +126,48 @@ export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = on
       </div>
 
       <footer className={`pr-foot${feedback ? ` is-${feedback.verdict}` : ''}`}>
-        {feedback ? <Feedback feedback={feedback} item={item} lang={lang} /> : null}
-        <button ref={cta} type="button" className="pr-cta" onClick={feedback ? next : check} disabled={!feedback && !ready}>
+        {feedback ? <Feedback feedback={feedback} item={item} lang={lang} aside={aside} gain={gain && !isRetry(session)} hints={!test} extra={!test && feedback.verdict !== 'correct' ? ruleCard?.(item, feedback) : null} /> : null}
+        <button ref={cta} type="button" className="pr-cta" onClick={feedback ? next : check} disabled={(!feedback && !ready) || Boolean(why)}>
           {feedback ? 'Edasi' : 'Kontrolli'}
         </button>
       </footer>
+      {why && feedback ? <WhySheet item={item} given={why.given} lang={lang} onDone={next} /> : null}
     </section>
   );
 }
 
-function Feedback({ feedback, item, lang }) {
+// the item's translation into the learner's language, where the source has one (course sentences mostly do not yet)
+const translationOf = (item, lang) => {
+  const t = item.translation;
+  if (!t) return '';
+  return typeof t === 'string' ? t : t[lang] || t.ru || '';
+};
+
+function Feedback({ feedback, item, lang, aside = null, gain = false, hints = true, extra = null }) {
   const v = VERDICT[feedback.verdict];
   const point = item.grammar?.[0];
   const picture = item.type === 'picture' || item.type === 'hear';
+  const right = feedback.verdict === 'correct';
+  // after a right answer the whole sentence is shown once more (owner 2026-11-28: the answer, its meaning, the rule)
+  const whole = right && !picture ? fullSentence(item) : '';
+  const meaning = picture ? '' : translationOf(item, lang);
   return (
-    <div className="pr-feedback" role="status" aria-live="polite">
+    <div className={`pr-feedback${aside ? ' has-aside' : ''}`} role="status" aria-live="polite">
+      {aside ? <div className="pr-feedback__aside" aria-hidden="true">{aside}</div> : null}
       <p className="pr-feedback__head">
-        {feedback.verdict === 'correct' ? <Check size={20} aria-hidden="true" /> : null}
-        <strong>{v.et}</strong>{lang !== 'et' && v[lang] ? <span lang={lang}> {v[lang]}</span> : null}
+        {right ? <Check size={20} strokeWidth={3} aria-hidden="true" /> : feedback.verdict === 'wrong' ? <X size={20} strokeWidth={3} aria-hidden="true" /> : null}
+        <strong>{v.et}</strong>{right && gain ? <b className="pr-feedback__xp"> +1 XP</b> : null}{lang !== 'et' && v[lang] ? <span lang={lang}> {v[lang]}</span> : null}
       </p>
       {picture ? <WordReveal item={item} lang={lang} /> : null}
       {feedback.verdict !== 'correct' && !picture ? <p className="pr-feedback__answer" lang="et">{feedback.expected}</p> : null}
+      {whole ? <p className="pr-feedback__answer" lang="et">{whole}</p> : null}
+      {meaning ? <p className="pr-feedback__meaning" lang={lang}>{meaning}</p> : null}
       {feedback.verdict === 'almost' ? (
         <p className="pr-feedback__hint">{ALMOST_HINT.et}{lang !== 'et' && ALMOST_HINT[lang] ? <span lang={lang}> {ALMOST_HINT[lang]}</span> : null}{feedback.letters?.length ? <b> ({feedback.letters.join(', ')})</b> : null}</p>
       ) : null}
-      {item.explain?.et ? <p className="pr-feedback__rule" lang="et">{item.explain.et}</p> : null}
-      {item.explain?.[lang] && lang !== 'et' ? <p className="pr-feedback__rule" lang={lang}>{item.explain[lang]}</p> : null}
-      {point ? <p className="pr-feedback__point">{grammarLabel(point, 'et')}{lang !== 'et' ? <span lang={lang}> · {grammarLabel(point, lang)}</span> : null}</p> : null}
+      {hints && item.explain?.et ? <p className="pr-feedback__rule" lang="et"><b>Märka: </b>{item.explain.et}{item.explain?.[lang] && lang !== 'et' ? <span lang={lang}> · {item.explain[lang]}</span> : null}</p> : null}
+      {extra}
+      {hints && point ? <p className="pr-feedback__point">{grammarLabel(point, 'et')}{lang !== 'et' ? <span lang={lang}> · {grammarLabel(point, lang)}</span> : null}</p> : null}
     </div>
   );
 }

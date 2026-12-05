@@ -12,7 +12,7 @@
 .cleanup-list small { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cleanup-list select { height: 32px; border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 0 10px; font: inherit; font-size: .84rem; background: var(--surface); max-width: 220px; }
 .cleanup-section > .button { justify-self: start; }
-.cleanup-ok { margin: 0; color: var(--green-text); font-weight: 700; }
+.cleanup-ok { margin: 0; color: var(--success-text); font-weight: 700; }
 
 /* Seaded: the four tabs (owner 2026-10-26) */
 .settings-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); width: fit-content; max-width: 100%; }

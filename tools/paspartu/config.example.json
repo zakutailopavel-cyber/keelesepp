@@ -1,0 +1,44 @@
+{
+ "staff": [
+  {
+   "uid": "UID_OF_OWNER",
+   "name": "Mari Maasikas",
+   "role": "admin",
+   "aka": [
+    "Мари",
+    "шеф",
+    "я"
+   ]
+  },
+  {
+   "uid": "UID_OF_ADMIN",
+   "name": "Jaan Tamm",
+   "role": "admin",
+   "aka": [
+    "Яан",
+    "админ"
+   ]
+  },
+  {
+   "uid": "UID_OF_TEACHER",
+   "name": "Kati Kask",
+   "role": "teacher",
+   "aka": [
+    "Кати"
+   ]
+  }
+ ],
+ "owner": {
+  "first": "Мари",
+  "gen": "Мари",
+  "dat": "Мари",
+  "nick": "Шеф",
+  "fullName": "Мари Маасикас",
+  "teacherKey": "Mari"
+ },
+ "admin": {
+  "first": "Яан",
+  "gen": "Яана",
+  "fullName": "Яан Тамм"
+ }
+}

@@ -64,7 +64,7 @@
 .student-lessons__unmarked { margin: 12px 0 0; padding: 10px 12px; border-radius: var(--radius-md); background: #fff8e8;background:light-dark(#fff8e8,#271c02); color: #6b4b0c;color:light-dark(#6b4b0c,#dfbb81); font-size: .88rem; }
 .student-lessons__verified { display: inline-flex; align-items: center; gap: 4px; color: var(--green-text); font-size: .78rem; font-weight: 700; }
 .student-lessons__mark { height: 34px; border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 0 12px; font: inherit; font-size: .84rem; font-weight: 700; background: var(--surface); color: var(--ink); max-width: 100%; }
-.student-lessons__mark.tone-success { background: var(--green-soft); border-color: #b9dfd3;border-color:light-dark(#b9dfd3,#164c3f); color: var(--green-text); }
+.student-lessons__mark.tone-success { background: var(--success-soft); border-color: #b9dfd3;border-color:light-dark(#b9dfd3,#164c3f); color: var(--success-text); }
 .student-lessons__mark.tone-info { background: #eef4ff;background:light-dark(#eef4ff,#141c2c); border-color: #cfdcf5;border-color:light-dark(#cfdcf5,#2f3e5c); color: #1d4f91;color:light-dark(#1d4f91,#9ac4ff); }
 .student-lessons__mark.tone-warning { background: #fff6e5;background:light-dark(#fff6e5,#281b00); border-color: #f1d9a8;border-color:light-dark(#f1d9a8,#4d3b14); color: #7a5311;color:light-dark(#7a5311,#e0b478); }
 .student-lessons__mark:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
@@ -115,3 +115,16 @@
 .student-lessons__length { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: var(--radius-pill); background: #eef1f4;background:light-dark(#eef1f4,#171c22); color: #42536a;color:light-dark(#42536a,#b9c2ce); font-size: .74rem; font-weight: 700; vertical-align: middle; }
 .student-lessons__length.is-double { background: #fff1e0;background:light-dark(#fff1e0,#2a1800); color: #b45309;color:light-dark(#b45309,#fb9358); }
 .student-lessons__total { color: var(--gray-500); font-size: .86rem; }
+/* „Toimunud tunnid” by month (owner 2026-12-04): month switcher, the month's totals, lessons by week */
+.student-lessons__months { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.student-lessons__months select { min-width: 160px; height: 34px; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 0 10px; font: inherit; font-size: .92rem; font-weight: 700; background: var(--surface); color: var(--ink); }
+.student-lessons__totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 4px 0 8px; }
+.student-lessons__totals > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--radius-md); background: #f3f5f8;background:light-dark(#f3f5f8,#161b22); }
+.student-lessons__totals span { color: var(--muted); font-size: .78rem; }
+.student-lessons__totals strong { font-size: 1.4rem; line-height: 1.2; }
+.student-lessons__totals .is-held { color: var(--success-text); }
+.student-lessons__totals .is-excused { color: #7a5311;color:light-dark(#7a5311,#e0b478); }
+.student-lessons__totals .is-absent { color: #b42318;color:light-dark(#b42318,#ff9b8f); }
+.student-lessons__subjects { margin: 0 0 6px; color: var(--muted); font-size: .86rem; }
+.student-lessons__week h3 { margin: 14px 0 2px; color: var(--muted); font-size: .8rem; font-weight: 700; }
+@media (max-width: 760px) { .student-lessons__totals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

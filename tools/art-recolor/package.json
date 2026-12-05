@@ -1,0 +1,13 @@
+{
+  "name": "art-recolor",
+  "private": true,
+  "type": "module",
+  "description": "Recolours the lime accent of the lesson art (SVG + WebP/PNG) to blue. See README.md.",
+  "scripts": {
+    "dry-run": "node recolor.mjs --dry-run",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "sharp": "^0.35.5"
+  }
+}

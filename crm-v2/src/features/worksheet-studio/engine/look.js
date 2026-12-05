@@ -143,13 +143,17 @@ export const THEMES = [
   { key: 'ajakiri', label: 'Ajakiri', tones: {
     blue: { card: '#ffffff', badge: '#2f6f9f' }, green: { card: '#ffffff', badge: '#3f7d4e' }, peach: { card: '#ffffff', badge: '#c0563b' },
     cream: { card: '#ffffff', badge: '#a0702c' }, sky: { card: '#ffffff', badge: '#2f6f9f' }, white: { card: '#ffffff', badge: '#7a4a2a' } } },
+  // owner 2026-12-03 (his Miro samples, site palette): white magazine page, blue numbered headings, soft blue / cream boxes
+  { key: 'moodne', label: 'Moodne', tones: {
+    blue: { card: '#f5f7ff', badge: '#3859ff' }, green: { card: '#f2f4ff', badge: '#2a3fc0' }, peach: { card: '#fff7ec', badge: '#3859ff' },
+    cream: { card: '#fff7ec', badge: '#2a3fc0' }, sky: { card: '#f0f7ff', badge: '#3859ff' }, white: { card: '#ffffff', badge: '#3859ff' } } },
   { key: 'klassika', label: 'Klassika', tones: {
     blue: { card: '#ffffff', badge: '#1d2b4a' }, green: { card: '#ffffff', badge: '#1d2b4a' }, peach: { card: '#ffffff', badge: '#1d2b4a' },
     cream: { card: '#ffffff', badge: '#1d2b4a' }, sky: { card: '#ffffff', badge: '#1d2b4a' }, white: { card: '#ffffff', badge: '#1d2b4a' } } },
 ];
-// owner 2026-10-10: Klassika (white) is the house look; a sheet without a theme is drawn in it, the old textbook
-// look stays as „Õpik (vana)”
-export const DEFAULT_THEME = 'klassika';
+// owner 2026-10-10: Klassika (white) was the house look; 2026-12-03 the house look is „Moodne” (a sheet without a theme
+// is drawn in it); Klassika and the old textbook look „Õpik (vana)” stay selectable
+export const DEFAULT_THEME = 'moodne';
 export const sheetTheme = (key) => key || DEFAULT_THEME;
 export const themeClass = (key) => (sheetTheme(key) === 'opik' ? '' : `theme-${sheetTheme(key)}`);
 export const themeOf = (key) => THEMES.find((theme) => theme.key === sheetTheme(key)) || THEMES[0];

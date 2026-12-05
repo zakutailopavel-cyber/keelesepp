@@ -17,6 +17,16 @@ describe('narrow screen rules', () => {
     expect(css).toContain('.page-header__actions{flex-wrap:wrap');
   });
 
+  it('Polish 2: 16 px phone gutters, grids that never widen the page, no iOS zoom on focus', () => {
+    expect(css).toContain('.page-content{padding-left:max(16px,env(safe-area-inset-left))');
+    expect(css).toContain('.profile-grid,.content-grid{grid-template-columns:minmax(0,1fr)}');
+    expect(css).toMatch(/@media\(max-width:560px\)\{[^}]*\}\s*\.field input,\.field select,[^{]*\{font-size:16px\}/);
+  });
+
+  it('Polish 2: every <Badge tone> has a colour', () => {
+    for (const tone of ['neutral', 'info', 'success', 'warning', 'danger']) expect(css).toContain(`.badge--${tone}{`);
+  });
+
   it('on a narrow screen tasks come before submissions', () => {
     expect(css).not.toContain('.submission-card{order:-1}');
   });

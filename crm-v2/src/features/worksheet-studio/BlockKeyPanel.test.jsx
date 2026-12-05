@@ -74,7 +74,7 @@ describe('the answers of one task (teacher)', () => {
 });
 
 function renderLive(repository) {
-  const user = { uid: 'teacher-1', displayName: 'Aleksei Merzin', roles: ['teacher'] };
+  const user = { uid: 'teacher-1', displayName: 'Andrus Mägi', roles: ['teacher'] };
   return render(
     <AuthContext.Provider value={{ user }}>
       <MemoryRouter initialEntries={['/library/worksheets/live/as-1']}>
@@ -113,9 +113,9 @@ describe('live lesson: the teacher clicks a task and shares its answers', () => 
     }));
     // a click inside the panel does not move the learner's focus again
     expect(repository.setWorksheetLiveFocus).toHaveBeenCalledTimes(1);
-    act(() => push({ ...base, liveShown: ['g'], liveShownBy: { g: { on: true, byName: 'Aleksei Merzin', at: '2026-10-26T10:05:00Z' } } }));
+    act(() => push({ ...base, liveShown: ['g'], liveShownBy: { g: { on: true, byName: 'Andrus Mägi', at: '2026-10-26T10:05:00Z' } } }));
     const shownPanel = within(note('g')).getByRole('region', { hidden: true });
-    expect(shownPanel).toHaveTextContent('Aleksei Merzin');
+    expect(shownPanel).toHaveTextContent('Andrus Mägi');
     fireEvent.click(buttonIn(shownPanel, /Peida/));
     await waitFor(() => expect(repository.setWorksheetShown).toHaveBeenLastCalledWith(expect.objectContaining({ shown: [], change: { blockIds: ['g'], on: false } })));
     // close with ×: the panel goes, the label „näha” stays for a shown task

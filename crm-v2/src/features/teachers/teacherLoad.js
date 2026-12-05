@@ -168,8 +168,9 @@ export function teacherLoad({ teachers = [], students = [], schedule = [], group
     const key = `teacher:${teacher.id}`;
     const named = mine.map((fact) => ({ ...fact, teacher: key }));
     const rate = Number(teacher.workHourlyRateCents) > 0 ? Number(teacher.workHourlyRateCents) : null;
-    const [given] = withTeacherPay([{ name: key, earnedCents: 0 }], named, () => rate);
-    const [ahead] = withTeacherPay([{ name: key, earnedCents: 0 }], named.map((fact) => (fact.state === 'planned' ? { ...fact, state: 'held' } : fact)), () => rate);
+    const groupRate = Number(teacher.workGroupHourlyRateCents) > 0 ? Number(teacher.workGroupHourlyRateCents) : null;
+    const [given] = withTeacherPay([{ name: key, earnedCents: 0 }], named, () => rate, () => groupRate);
+    const [ahead] = withTeacherPay([{ name: key, earnedCents: 0 }], named.map((fact) => (fact.state === 'planned' ? { ...fact, state: 'held' } : fact)), () => rate, () => groupRate);
     const free = freeSlots({ availability: availabilityOf.get(teacher.id), events, teacher, today, nowClock });
     return {
       id: teacher.id,
@@ -187,7 +188,7 @@ export function teacherLoad({ teachers = [], students = [], schedule = [], group
       unmarked: unmarked.filter((item) => belongsTo(item, teacher, ownIds)).length,
       free,
       reviews: reviews.get(teacher.id) || { waiting: 0, overdue: 0, oldestDays: null },
-      pay: { rateCents: rate, givenHours: given.hours, payCents: given.payCents, forecastCents: ahead.payCents },
+      pay: { rateCents: rate, groupRateCents: groupRate, givenHours: given.hours, groupHours: given.groupHours, payCents: given.payCents, forecastCents: ahead.payCents },
     };
   }).filter((row) => row.role === 'teacher' || row.students || row.held || row.planned || row.unmarked || row.free.hasAvailability)
     .sort((a, b) => b.hours - a.hours || b.planned - a.planned || a.name.localeCompare(b.name, 'et'));

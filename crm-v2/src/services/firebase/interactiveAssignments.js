@@ -1,4 +1,5 @@
 import { requireFirebaseClient } from './client.js';
+import { studentRoleRequests } from './studentRoleMode.js';
 
 const defaultUrl = 'https://us-central1-keelesepp-5136b.cloudfunctions.net/interactiveLessonApi';
 
@@ -12,7 +13,8 @@ async function call(action, data = {}) {
   const response = await globalThis.fetch(url, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action, ...data }),
+    // „Vaheta roll”: a staff account in the student role asks for a student's rights only (studentRoleMode.js)
+    body: JSON.stringify({ action, ...data, ...(studentRoleRequests() ? { asStudent: true } : {}) }),
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {

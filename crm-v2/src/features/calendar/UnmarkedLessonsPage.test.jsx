@@ -180,16 +180,18 @@ describe('UnmarkedLessonsPage (phone-first, owner 2026-11-09)', () => {
   it('the drawer: a mark drops the row at once; another change reads the list again in place, the filter stays', async () => {
     const load = vi.fn().mockResolvedValueOnce(loaded()).mockResolvedValue(loaded({ items: items.filter((item) => item.id !== 'c') }));
     renderPage(repo({ load }));
-    await screen.findByText(/Mia/);
+    // the row itself, not only the name: the listener knows the rows once they are on screen (a slow CI runner)
+    await screen.findByText(/^10:00 · Mia$/);
     act(() => { announceLessonMarked('a:2026-11-04'); });
-    expect(screen.queryByText(/^10:00 · Mia$/)).not.toBeInTheDocument();
+    // a slow CI runner took just over the default 1 s here once (2026-12-04): the drop is waited for longer
+    await waitFor(() => expect(screen.queryByText(/^10:00 · Mia$/)).not.toBeInTheDocument(), { timeout: 4000 });
     expect(load).toHaveBeenCalledTimes(1);
     const filter = screen.getByRole('button', { name: /Õpetaja otsustab/ });
     fireEvent.click(filter);
     expect(screen.getByText(/Ott/)).toBeInTheDocument();
     act(() => { announceLessonChanged('c'); });
-    await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect(screen.queryByText(/Ott/)).not.toBeInTheDocument());
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(2), { timeout: 4000 });
+    await waitFor(() => expect(screen.queryByText(/Ott/)).not.toBeInTheDocument(), { timeout: 4000 });
     expect(filter).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByText('Otsin märkimata tunde…')).not.toBeInTheDocument();
   });

@@ -140,3 +140,21 @@ test('the backlog of a subject package takes only that subject\'s lessons', () =
   assert.deepEqual(tokenBacklogLessonIds({ lessons, issuedAt: '2026-11-01', owedLessonIds: ['m0'], subjectKey: 'matemaatika' }), ['m0', 'm1']);
   assert.deepEqual(tokenBacklogLessonIds({ lessons, issuedAt: '2026-11-01', owedLessonIds: ['m0'] }), ['m0', 'e1', 'm1'], 'a shared package: every lesson, as before');
 });
+
+// Oleksiy bug 2026-12-02: a package invoiced as „4 × 120 min” lost two credits for one held 120-min lesson. The unit is
+// the paid lesson when it is longer than an hour; cards priced per 45 / 60 min keep the hour.
+test('a lesson takes credits by the paid lesson length when that is over an hour', () => {
+  const card120 = { lessonMinutes: 120, lessonPriceCents: 2400 };
+  assert.equal(lessonTokenCost({ duration: 120 }, card120), 1);
+  assert.equal(lessonTokenCost({ duration: 240 }, card120), 2);
+  assert.equal(lessonTokenCost({ duration: 60 }, card120), 1);
+  // a group lesson takes the group price's length, an individual lesson of the same card the card's
+  const mixed = { lessonMinutes: 60, groupPrices: { 'Eesti keel': { lessonPriceCents: 2400, lessonMinutes: 120 } } };
+  assert.equal(lessonTokenCost({ duration: 120, groupId: 'g', subject: 'Eesti keel' }, mixed), 1);
+  assert.equal(lessonTokenCost({ duration: 120 }, mixed), 2);
+  // the subject's own price decides for its lessons
+  assert.equal(lessonTokenCost({ duration: 90, subject: 'Matemaatika' }, { lessonMinutes: 45, subjectPrices: { Matemaatika: { lessonMinutes: 90 } } }), 1);
+  // 45 / 60-min cards: unchanged (one per full hour)
+  assert.deepEqual([45, 60, 90, 120, 180].map((duration) => lessonTokenCost({ duration }, { lessonMinutes: 45 })), [1, 1, 1, 2, 3]);
+  assert.deepEqual([60, 120].map((duration) => lessonTokenCost({ duration }, { lessonMinutes: 60 })), [1, 2]);
+});

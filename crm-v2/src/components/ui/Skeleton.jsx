@@ -26,6 +26,17 @@ export function SkeletonScreen({ label, className = '', children }) {
   </div>;
 }
 
+// A generic first screen for a working page (calendar, homework, library): a heading, a row of numbers and the main
+// block — instead of a spinner on an empty page. `label` is what the spinner used to say.
+export function PageSkeleton({ label = 'Laen andmeid…', kpis = 4 }) {
+  return <SkeletonScreen className="page-content" label={label}>
+    <Skeleton lines={1} className="skeleton--heading" />
+    {kpis ? <SkeletonRow kind="kpis">{Array.from({ length: kpis }, (_, index) => <Skeleton key={index} variant="card" className="skeleton--tile" />)}</SkeletonRow> : null}
+    <Skeleton variant="card" className="skeleton--tall" />
+    <Skeleton variant="card" className="skeleton--tall" />
+  </SkeletonScreen>;
+}
+
 export function SkeletonRow({ kind = 'kpis', children }) {
   return <div className={`skeleton-row skeleton-row--${kind}`} aria-hidden="true">{children}</div>;
 }

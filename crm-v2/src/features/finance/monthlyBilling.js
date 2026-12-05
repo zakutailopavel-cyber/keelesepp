@@ -3,14 +3,17 @@ import { itemSubject, mainSubject, subjectName, subjectsOf } from '../students/s
 import { cardPayerEmail, firstEmail, linkedParentIds } from './invoicePayer.js';
 import { cardBillingMode, cardMonthlyMode, hasSubjectBilling, subjectBilling } from './subjectBilling.js';
 import { formatOf, groupSubjects, lessonFormat, planForFormat, subjectFormatLabel } from '../students/directionFormat.js';
+import { defaultDueFor, dueDayFor, LEGACY_DUE_DAY } from './dueDay.js';
 
 // Finance v2 §2: one invoice per student per month for the lessons planned in the calendar.
-// "current": invoiced at the start of the month. "advance": invoiced the month before. Both are due by the 10th (owner 2026-11-01).
+// "current": invoiced at the start of the month. "advance": invoiced the month before. Both are due by the 10th (owner 2026-11-01);
+// from January 2027 by the 5th (owner 2026-12-02, ./dueDay.js).
 // The card keeps a balance of invoiced lessons: a held lesson takes one, and what the earlier invoices paid beyond the lessons
 // held (lessons not held, notified absences, waived no-shows) or lessons held beyond them comes on the next invoice as a
 // correction line, so the client never pays for a lesson twice.
 
-export const PAYMENT_DUE_DAY = 10;
+// the legacy day (months before 2027-01); the day of a month is dueDayFor(month)
+export const PAYMENT_DUE_DAY = LEGACY_DUE_DAY;
 
 const round2 = (value) => Math.round(value * 100) / 100;
 
@@ -26,19 +29,18 @@ export function shiftMonth(month, amount) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 }
 
-// the month to bill by default: this month until the 10th, afterwards next month
+// the month to bill by default: this month until its due day (10th, from 2027-01 the 5th), afterwards next month
 export function currentMonth(today = new Date()) {
   return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
 }
 
 export function defaultBillingMonth(today = new Date()) {
   const month = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
-  return today.getDate() <= PAYMENT_DUE_DAY ? month : shiftMonth(month, 1);
+  return today.getDate() <= dueDayFor(month) ? month : shiftMonth(month, 1);
 }
 
 export function defaultDue(month, mode) {
-  if (mode === 'actual') return `${shiftMonth(month, 1)}-${String(PAYMENT_DUE_DAY).padStart(2, '0')}`;
-  return `${month}-${String(PAYMENT_DUE_DAY).padStart(2, '0')}`;
+  return defaultDueFor(mode === 'actual' ? shiftMonth(month, 1) : month);
 }
 
 // lesson length in plan units (a 90 min lesson on a 60 min price = 1.5)
@@ -305,6 +307,8 @@ export function monthlyBillingRows({ month, students = [], plans = [], schedule 
       if (existing) status = 'invoiced';
       // a lesson-package card pays by package invoices (Tunnipakett), its lessons take credits — never a monthly invoice
       else if (mode === 'package') status = 'package';
+      // „Maksab otse omanikule” (owner 2026-12-04): paid to the owner directly — never a school invoice
+      else if (plan?.paysOwnerDirectly) status = 'owner-direct';
       // „Pärast toimunud tunde” next to a subject billed ahead: one monthly invoice cannot hold both (subjectBilling.js)
       else if (layout.mixedTiming) status = 'mixed-timing';
       else if (!plan || !priceCents || (subjectParts || []).some((part) => !part.priceCents)) status = 'no-price';

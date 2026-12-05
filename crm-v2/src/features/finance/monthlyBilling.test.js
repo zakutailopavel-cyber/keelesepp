@@ -23,10 +23,10 @@ describe('monthly billing', () => {
     expect(mari.lessonCount).toBe(6); // 4 Wednesdays + Fridays 3 and 10
     expect(mari.plannedUnits).toBe(6);
     expect(mari.totalCents).toBe(15000);
-    expect(mari.due).toBe('2031-10-10');
+    expect(mari.due).toBe('2031-10-05');
     const jaan = rows.find((row) => row.student.id === 's2');
     expect(jaan.plannedUnits).toBe(7.5); // 5 × 90 min on a 60 min price
-    expect(jaan.due).toBe('2031-10-10');
+    expect(jaan.due).toBe('2031-10-05');
     expect(rows.some((row) => row.student.id === 's3')).toBe(false);
   });
 
@@ -43,7 +43,7 @@ describe('monthly billing', () => {
     expect(mari.correction.note).toBe('1 ette teatatud puudumist, 1 erandit');
     expect(mari.correction.noShows.map((lesson) => lesson.id)).toEqual(['l3', 'l4']);
     expect(mari.totalCents).toBe((6 - 2) * 2500);
-    expect(monthlyInvoicePayload(mari, '2031-10')).toEqual({ studentId: 's1', month: '2031-10', due: '2031-10-10', plannedUnits: 6, correctionUnits: -2, correctionNote: '1 ette teatatud puudumist, 1 erandit' });
+    expect(monthlyInvoicePayload(mari, '2031-10')).toEqual({ studentId: 's1', month: '2031-10', due: '2031-10-05', plannedUnits: 6, correctionUnits: -2, correctionNote: '1 ette teatatud puudumist, 1 erandit' });
   });
 
   it('marks months already invoiced and students without a price', () => {
@@ -66,7 +66,7 @@ describe('monthly billing', () => {
     expect(mari.plannedUnits).toBe(2);
     expect(mari.correction.units).toBe(0);
     expect(mari.totalCents).toBe(4000);
-    expect(mari.due).toBe('2031-11-10');
+    expect(mari.due).toBe('2031-11-05');
   });
 
   it('picks the month and due dates', () => {
@@ -75,7 +75,7 @@ describe('monthly billing', () => {
     // the invoice lists open on this month even after the 10th (only preparing moves to the next one)
     expect(currentMonth(new Date(2031, 9, 20))).toBe('2031-10');
     expect(shiftMonth('2031-01', -1)).toBe('2030-12');
-    expect(defaultDue('2031-03', 'advance')).toBe('2031-03-10');
+    expect(defaultDue('2031-03', 'advance')).toBe('2031-03-05');
   });
 });
 
@@ -99,7 +99,7 @@ describe('„Kooli kulul”', () => {
 });
 
 describe('one card, two subjects (owner 2026-10-20)', () => {
-  const stefania = { id: 'st', name: 'Stefania', active: true, subject: 'Eesti keel', parentEmail: 'ema@example.com', enrollments: [
+  const marta = { id: 'st', name: 'Marta', active: true, subject: 'Eesti keel', parentEmail: 'ema@example.com', enrollments: [
     { subject: 'Eesti keel', teacher: 'Pavel', teacherUid: 'p1' }, { subject: 'Matemaatika', teacher: 'Yelyzaveta', teacherUid: 'y1' }] };
   const plan = { studentId: 'st', lessonPriceCents: 2000, lessonMinutes: 60, billingMode: 'current', subjectPrices: { Matemaatika: { lessonPriceCents: 2800, lessonMinutes: 45 } } };
   // October 2031: Wednesdays (Estonian, 60 min) and Thursdays 2, 9, 16, 23, 30 (maths, 45 min, old entry without subject)
@@ -108,7 +108,7 @@ describe('one card, two subjects (owner 2026-10-20)', () => {
     { id: 'mat', studentId: 'st', teacherUid: 'y1', recurring: true, day: 'Thu', startDate: '2031-09-04', time: '16:00', duration: 45 },
   ];
   it('counts each subject at its own price and makes one invoice with a line per subject', () => {
-    const [row] = monthlyBillingRows({ month: '2031-10', students: [stefania], plans: [plan], schedule: lessons, groups: [], lessons: [], invoices: [] });
+    const [row] = monthlyBillingRows({ month: '2031-10', students: [marta], plans: [plan], schedule: lessons, groups: [], lessons: [], invoices: [] });
     expect(row.subjectParts.map((part) => [part.subject, part.plannedUnits, part.priceCents])).toEqual([['Eesti keel', 5, 2000], ['Matemaatika', 5, 2800]]);
     expect(row.totalCents).toBe(5 * 2000 + 5 * 2800);
     expect(row.status).toBe('ready');
@@ -124,12 +124,12 @@ describe('one card, two subjects (owner 2026-10-20)', () => {
       { id: 'm23', studentId: 'st', date: '2031-10-23', status: 'Puudus_p', duration: 45, subject: 'Matemaatika' },
       { id: 'm30', studentId: 'st', date: '2031-10-30', status: 'Puudus_p', duration: 45, subject: 'Matemaatika' },
     ];
-    const [row] = monthlyBillingRows({ month: '2031-11', students: [stefania], plans: [plan], schedule: lessons, groups: [], lessons: held, invoices: [invoice] });
+    const [row] = monthlyBillingRows({ month: '2031-11', students: [marta], plans: [plan], schedule: lessons, groups: [], lessons: held, invoices: [invoice] });
     expect(row.subjectParts.find((part) => part.subject === 'Eesti keel').correction.units).toBe(0);
     expect(row.subjectParts.find((part) => part.subject === 'Matemaatika').correction.units).toBe(-2);
   });
   it('a subject without its own price is billed at the price of the card', () => {
-    const [row] = monthlyBillingRows({ month: '2031-10', students: [stefania], plans: [{ ...plan, subjectPrices: {} }], schedule: lessons, groups: [], lessons: [], invoices: [] });
+    const [row] = monthlyBillingRows({ month: '2031-10', students: [marta], plans: [{ ...plan, subjectPrices: {} }], schedule: lessons, groups: [], lessons: [], invoices: [] });
     expect(row.subjectParts.map((part) => part.priceCents)).toEqual([2000, 2000]);
   });
 });
@@ -217,4 +217,15 @@ describe('lessons left (owner 2026-11-01)', () => {
     expect(row('2031-10', { invoices: [partial] }).status).toBe('invoiced');
     expect(row('2031-10', { invoices: [partial] }).lessonsLeft).toBe(4);
   });
+});
+
+// owner 2026-12-04: his own students pay him directly — „Kuu arved” never offers them a school invoice
+it('a card that pays the owner directly gets no monthly invoice', () => {
+  const student = { id: 's1', name: 'Oma Õpilane', subject: 'Eesti keel' };
+  const plan = { studentId: 's1', lessonPriceCents: 2500, lessonMinutes: 60, weeklyLessons: 1, billingMode: 'advance', paysOwnerDirectly: true };
+  const schedule = [{ id: 'e1', studentId: 's1', date: '2027-01-05', time: '10:00', duration: 60, recurring: false, status: 'Planeeritud' }];
+  const [row] = monthlyBillingRows({ month: '2027-01', students: [student], plans: [plan], schedule, lessons: [], invoices: [] });
+  expect(row.status).toBe('owner-direct');
+  const [plain] = monthlyBillingRows({ month: '2027-01', students: [student], plans: [{ ...plan, paysOwnerDirectly: false }], schedule, lessons: [], invoices: [] });
+  expect(plain.status).toBe('ready');
 });

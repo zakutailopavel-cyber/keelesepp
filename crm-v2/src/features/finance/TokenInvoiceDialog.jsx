@@ -5,12 +5,15 @@ import { manualInvoiceApi } from '../../services/firebase/manualInvoiceApi.js';
 import IssuerSelect from './fie/IssuerSelect.jsx';
 import { lessonTokensService, subjectBalance } from '../../services/firebase/lessonTokens.js';
 import { studyDirectionsService } from '../../services/firebase/studyDirections.js';
+import { groupsService } from '../../services/firebase/groups.js';
+import { scheduleService } from '../../services/firebase/schedule.js';
 import { subjectsOf } from '../students/subjects.js';
 import { activeDirections } from '../students/studyDirections.js';
 import { useStudyDirections } from '../students/useStudyDirections.js';
 import { INVOICE_NOTE_MAX, invoiceNotesService, saveCreationNote } from '../../services/firebase/invoiceNotes.js';
 import { defaultBillingMonth, payerKey } from './monthlyBilling.js';
-import { MIXED_PAYER_MESSAGE, TOKEN_INVOICE_NOT_SENT_HINT, TOKEN_ROWS_MAX, tokenMoney as money, tokenRowPriceView, tokenRowState, tokenRowsError } from './tokenInvoiceRows.js';
+import { defaultDueFor } from './dueDay.js';
+import { MIXED_PAYER_MESSAGE, TOKEN_INVOICE_NOT_SENT_HINT, groupPackageDefault, TOKEN_ROWS_MAX, tokenMoney as money, tokenRowPriceView, tokenRowState, tokenRowsError } from './tokenInvoiceRows.js';
 import { cardPayerEmail, cardPayerName } from './invoicePayer.js';
 
 // one request id per form (a retry after an error never makes a second invoice); outside the component so it is never
@@ -18,7 +21,7 @@ import { cardPayerEmail, cardPayerName } from './invoicePayer.js';
 const newRequestId = () => `lesson_tokens_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
 const PRESETS = [4, 8, 9, 12];
-const dueDefault = () => `${defaultBillingMonth()}-10`;
+const dueDefault = () => defaultDueFor(defaultBillingMonth());
 let rowSeq = 0;
 const newRow = (studentId = '') => ({ key: `row-${(rowSeq += 1)}`, studentId, pickedSubject: '', pickedFormat: 'individual', lessons: 8 });
 
@@ -30,7 +33,7 @@ const newRow = (studentId = '') => ({ key: `row-${(rowSeq += 1)}`, studentId, pi
 // „Ühine tunnipakett” (owner 2026-11-04): „+ Lisa rida” adds another child (or another subject) of the SAME payer; the
 // lines become ONE invoice (manualInvoiceApi /create-tokens-combined), each line priced from its own card, and after
 // payment every line becomes its own package on its own card.
-export default function TokenInvoiceDialog({ studentCards = [], plans = [], onCreated, api = manualInvoiceApi, tokensApi = lessonTokensService, notesRepository = invoiceNotesService, directionsService = studyDirectionsService }) {
+export default function TokenInvoiceDialog({ studentCards = [], plans = [], onCreated, api = manualInvoiceApi, tokensApi = lessonTokensService, notesRepository = invoiceNotesService, directionsService = studyDirectionsService, groupsApi = groupsService, scheduleApi = scheduleService }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [rows, setRows] = useState(() => [newRow()]);
@@ -43,6 +46,30 @@ export default function TokenInvoiceDialog({ studentCards = [], plans = [], onCr
   const [loaded, setLoaded] = useState({});
   const directions = useStudyDirections(directionsService);
   const [requestId, setRequestId] = useState('');
+  // the groups, read when the dialog opens: a group child's package defaults to the month's group lessons
+  const [groups, setGroups] = useState(null);
+  useEffect(() => {
+    if (!open || groups || !groupsApi?.list) return undefined;
+    let alive = true;
+    groupsApi.list().then((items) => { if (alive) setGroups(items || []); }).catch(() => { if (alive) setGroups([]); });
+    return () => { alive = false; };
+  }, [open, groups, groupsApi]);
+  // the group default of each picked card ({ [studentId]: default | null }), read with the card's own schedule
+  const [groupDefaults, setGroupDefaults] = useState({});
+  // picking a card: a group-only child gets N = the group lessons of the month and the group form (the admin may change both)
+  const pickStudent = (key, studentId) => {
+    updateRow(key, { studentId, pickedSubject: '' });
+    if (!studentId || !groups?.length) return;
+    const month = defaultBillingMonth();
+    if (!groupPackageDefault({ groups, studentId, month })) return;
+    Promise.resolve(scheduleApi?.listByStudent ? scheduleApi.listByStudent(studentId) : [])
+      .then((schedule) => {
+        const found = groupPackageDefault({ groups, studentId, schedule: schedule || [], month });
+        setGroupDefaults((current) => ({ ...current, [studentId]: found }));
+        if (found) setRows((current) => current.map((row) => (row.key === key && row.studentId === studentId ? { ...row, lessons: found.lessons, pickedFormat: 'group' } : row)));
+      })
+      .catch(() => setGroupDefaults((current) => ({ ...current, [studentId]: null })));
+  };
 
   const cards = useMemo(() => studentCards.filter((card) => card && card.active !== false && !card.convertedToParent && String(card.name || '').trim())
     .sort((a, b) => String(a.name).localeCompare(String(b.name), 'et')), [studentCards]);
@@ -150,7 +177,7 @@ export default function TokenInvoiceDialog({ studentCards = [], plans = [], onCr
     </>}>
       <div className="form-grid">
         <Input className="form-grid__wide" label="Otsi õpilast" type="search" placeholder="Nimi, aine, lapsevanem või e-post" value={query} onChange={(event) => setQuery(event.target.value)} />
-        <Select className="form-grid__wide" label="Õpilane" value={rows[0].studentId} onChange={(event) => updateRow(rows[0].key, { studentId: event.target.value, pickedSubject: '' })}>
+        <Select className="form-grid__wide" label="Õpilane" value={rows[0].studentId} onChange={(event) => pickStudent(rows[0].key, event.target.value)}>
           <option value="">{matches.length ? `Vali (${matches.length})` : 'Keegi ei vasta otsingule'}</option>
           {matches.map(cardOption)}
         </Select>
@@ -166,7 +193,7 @@ export default function TokenInvoiceDialog({ studentCards = [], plans = [], onCr
                 buttons rule is scoped to direct children (financeMonth.css), so unselected chips stay dark on white (#bug 2026-11-06) */}
             {PRESETS.map((n) => <Button key={n} type="button" data-token-chip={n} aria-pressed={first.count === n} variant={first.count === n ? 'primary' : 'secondary'} onClick={() => updateRow(rows[0].key, { lessons: n })}>{n}</Button>)}
             <input aria-label="Tundide arv" className="field__input" style={{ width: 90 }} type="number" min="1" max="100" value={rows[0].lessons} onChange={(event) => updateRow(rows[0].key, { lessons: event.target.value })} />
-            <span className="form-hint">nt 2 korda nädalas → 8–9 tundi kuus</span>
+            <span className="form-hint">{card && groupDefaults[card.id] ? `Grupp „${groupDefaults[card.id].groupName}”: ${groupDefaults[card.id].lessons} tundi kuus — muuda vajadusel` : 'nt 2 korda nädalas → 8–9 tundi kuus'}</span>
           </div>
         </div>
         {priceBlock(first, 0)}
@@ -179,7 +206,7 @@ export default function TokenInvoiceDialog({ studentCards = [], plans = [], onCr
           return <fieldset key={row.key} className="form-grid__wide form-grid" data-token-row={index + 1} style={{ border: '1px solid var(--color-border, #ddd)', borderRadius: 8, padding: 12, margin: 0 }}>
             <legend style={{ display: 'flex', gap: 8, alignItems: 'center' }}><strong>Rida {index + 1}</strong>
               <Button type="button" variant="secondary" aria-label={`Eemalda rida ${index + 1}`} onClick={() => removeRow(row.key)}><X size={14} /></Button></legend>
-            <Select className="form-grid__wide" label={`Õpilane (rida ${index + 1})`} value={row.studentId} onChange={(event) => updateRow(row.key, { studentId: event.target.value, pickedSubject: '' })}>
+            <Select className="form-grid__wide" label={`Õpilane (rida ${index + 1})`} value={row.studentId} onChange={(event) => pickStudent(row.key, event.target.value)}>
               <option value="">Vali</option>
               {samePayerCards.length ? <optgroup label="Sama maksja">{samePayerCards.map(cardOption)}</optgroup> : null}
               {otherCards.length ? <optgroup label="Teine maksja (ühisele arvele ei sobi)">{otherCards.map(cardOption)}</optgroup> : null}

@@ -12,6 +12,8 @@ import DeviceCheckNotice from '../../features/device-check/DeviceCheckNotice.jsx
 // (Chromium --use-fake-device-for-media-stream) and shows the call buttons after „Alusta kõnet” / „Liitu kõnega”;
 // &rec=1 the student's „Tundi salvestatakse”; &timer=1 a running countdown; &poll=1 a quick poll for the student;
 // &hints=1 the teacher's „Täna harjutada” box; &device=1 the teacher's warning about the student's device.
+// &screen=1 the other side shares a wide screen (a drawn 2560×1280 desktop with small text: ScreenStage zoom);
+// &sharing=1 the teacher shares the screen (the „Juhi vaadet” hint).
 const noop = () => {};
 const params = new globalThis.URLSearchParams(globalThis.location?.search || '');
 const flag = (name) => params.get(name) === '1';
@@ -86,15 +88,37 @@ function services(assignment) {
   };
 }
 
+// a wide desktop drawn on a canvas, sent as the other side's screen
+function fakeScreen() {
+  const canvas = globalThis.document.createElement('canvas');
+  canvas.width = 2560; canvas.height = 1280;
+  const g = canvas.getContext('2d');
+  const draw = () => {
+    g.fillStyle = '#f4f5fb'; g.fillRect(0, 0, 2560, 1280);
+    g.fillStyle = '#24294a'; g.fillRect(0, 0, 2560, 90);
+    g.fillStyle = '#fff'; g.fillRect(620, 150, 1320, 1080);
+    g.fillStyle = '#24294a'; g.font = '700 34px sans-serif'; g.fillText('Ülesanne. Pane sulgudes olevad sõnad õigesse käändesse.', 680, 230);
+    g.font = '24px sans-serif';
+    for (let i = 0; i < 26; i += 1) g.fillText(`${i + 1}. Tänapäeva noorte huvid ja eelistused on väga erinevad (tehnoloogia) ja (sotsiaalmeedia).`, 680, 300 + i * 34);
+  };
+  draw();
+  return canvas.captureStream ? canvas.captureStream(2) : null;
+}
+
 export default function LiveRoomLab({ assignment, focus = '' }) {
   const s = useMemo(() => services(focus ? { ...assignment, liveFocus: { blockId: focus } } : assignment), [assignment, focus]);
   const auth = useMemo(() => ({ user }), []);
   // the teacher's „Kõneaeg” pill shows once there is a local stream (the fake camera)
   const [streams, setStreams] = useState({ local: null, remote: null });
+  const labCall = useMemo(() => {
+    if (flag('screen')) return { remoteScreen: { active: true, stream: fakeScreen() } };
+    if (flag('sharing')) return { screenSharing: true, roomChannelOpen: true, sendRoom: noop, onRoomMessage: () => noop, stopScreenShare: async () => {} };
+    return null;
+  }, []);
   return <AuthContext.Provider value={auth}><MemoryRouter>
     <LiveRoom invitation={invitation} role={teacherRole ? 'teacher' : 'student'} user={user} planService={s.plan} momentsService={s.moments} callProps={{ ...s.call, onMediaStreams: setStreams }} boardService={s.board} messagesRepository={s.chat} library={s.library}
       worksheetProps={{ homework: s.homework, library: s.library }} homeworkService={s.homework} recordingService={s.recording} countdownService={s.countdown} pollService={s.poll}
       stageNotice={teacherRole && flag('device') ? <DeviceCheckNotice className="dcn-room" viewer={user} studentId="lab-student" onClose={noop} service={deviceService} /> : null}
-      streams={streams} onLeave={noop} onEndLesson={noop} student={{ subject: 'Eesti keel', recordingConsent: false }} />
+      streams={streams} labCall={labCall} onLeave={noop} onEndLesson={noop} student={{ subject: 'Eesti keel', recordingConsent: false }} />
   </MemoryRouter></AuthContext.Provider>;
 }

@@ -98,21 +98,21 @@ describe('LHV statement', () => {
   const header = '"Kliendi konto","Dokumendi number","Kuupäev","Saaja/maksja konto","Saaja/maksja nimi","Saaja panga kood","Tühi","Deebet/Kreedit (D/C)","Summa","Viitenumber","Arhiveerimistunnus","Selgitus","Teenustasu","Valuuta","Isikukood või registrikood"';
   it('reads incoming EUR payments of an LHV CSV and skips outgoing and foreign ones', () => {
     const text = [header,
-      '"EE127700771001234567","1","2026-10-03","EE382200221020145685","SMIRNOVA JEKATERINA","","","C","105.00","","2026100300012345","KS-2026-053 Aleksandr","0.00","EUR",""',
+      '"EE127700771001234567","1","2026-10-03","EE382200221020145685","PETROVA KATRIN","","","C","105.00","","2026100300012345","KS-2026-053 Aleksandr","0.00","EUR",""',
       '"EE127700771001234567","2","2026-10-04","EE382200221020145685","Elektrilevi","","","D","-25.00","","2026100400012346","arve","0.00","EUR",""',
       '"EE127700771001234567","3","2026-10-05","","Someone","","","C","10.00","","2026100500012347","x","0.00","USD",""'].join('\n');
     const parsed = parseBankStatement(text);
     expect(parsed.errors).toEqual([]);
     expect(parsed.skipped).toBe(2);
-    expect(parsed.rows).toEqual([expect.objectContaining({ paidAt: '2026-10-03', amountCents: 10500, payerName: 'SMIRNOVA JEKATERINA', reference: 'KS-2026-053 Aleksandr', externalId: '2026100300012345' })]);
+    expect(parsed.rows).toEqual([expect.objectContaining({ paidAt: '2026-10-03', amountCents: 10500, payerName: 'PETROVA KATRIN', reference: 'KS-2026-053 Aleksandr', externalId: '2026100300012345' })]);
   });
 
   it('reads the current LHV English export (Sender/receiver name)', () => {
     const text = '"Customer account no","Document no","Date","Sender/receiver account","Sender/receiver name","Debit/Credit (D/C)","Amount","Reference number","Archiving code","Description","Currency","Personal code or register code","Sender/receiver bank BIC","Ultimate debtor name","Transaction reference","Account servicer reference"\n'
-      + '"EE1","",2026-07-10,"EE2","KRISTINA TITOVA","C",14.00,"","2026071000000001","KS-2026-025","EUR","","HABAEE2XXXX","","1","X"';
+      + '"EE1","",2026-07-10,"EE2","KRISTI ORAV","C",14.00,"","2026071000000001","KS-2026-025","EUR","","HABAEE2XXXX","","1","X"';
     const { rows, errors } = parseBankStatement(text);
     expect(errors).toEqual([]);
-    expect(rows[0]).toMatchObject({ paidAt: '2026-07-10', amountCents: 1400, payerName: 'KRISTINA TITOVA', reference: 'KS-2026-025', externalId: '2026071000000001' });
+    expect(rows[0]).toMatchObject({ paidAt: '2026-07-10', amountCents: 1400, payerName: 'KRISTI ORAV', reference: 'KS-2026-025', externalId: '2026071000000001' });
   });
 
   it('reads the English and Russian LHV headers', () => {
@@ -127,10 +127,10 @@ describe('LHV statement', () => {
 
   it('matches a payment by the parent name written surname first, or by the child named in the explanation, with the amount', () => {
     const invoices = [
-      { id: 'a', num: 'KS-2026-090', amountCents: 10500, parentName: 'Jekaterina Smirnova', studentName: 'Aleksandr Smirnov' },
+      { id: 'a', num: 'KS-2026-090', amountCents: 10500, parentName: 'Katrin Petrova', studentName: 'Artur Petrov' },
       { id: 'b', num: 'KS-2026-091', amountCents: 8000, payerName: 'Olga Ivanova', studentName: 'Maksim Ivanov' },
     ];
-    expect(suggestInvoice({ payerName: 'SMIRNOVA JEKATERINA', reference: 'oktoober', amountCents: 10500 }, invoices)?.id).toBe('a');
+    expect(suggestInvoice({ payerName: 'PETROVA KATRIN', reference: 'oktoober', amountCents: 10500 }, invoices)?.id).toBe('a');
     expect(suggestInvoice({ payerName: 'P. Petrov', reference: 'Maksim Ivanov oktoober', amountCents: 8000 }, invoices)?.id).toBe('b');
     expect(suggestInvoice({ payerName: 'Tundmatu', reference: 'kingitus', amountCents: 8000 }, invoices)).toBeNull();
   });
@@ -138,7 +138,7 @@ describe('LHV statement', () => {
 
 describe("bank matching with memory (owner 2026-10-21)", () => {
   const inv = (id, studentId, cents, extra = {}) => ({ id, num: `KS-2026-${id}`, studentId, studentName: extra.studentName || `Laps ${studentId}`, amountCents: cents, amount: cents / 100, paidAmountCents: 0, status: "Saadetud", date: `2026-10-0${id.length}`, paymentReference: `9${id}7`, ...extra });
-  const invoices = [inv("101", "s1", 6300), inv("102", "s2", 4500), inv("103", "s2", 3000), inv("104", "s3", 8000, { parentName: "Olga Smirnova" }), inv("105", "s4", 8000, { parentName: "Olga Smirnova" })];
+  const invoices = [inv("101", "s1", 6300), inv("102", "s2", 4500), inv("103", "s2", 3000), inv("104", "s3", 8000, { parentName: "Olga Petrova" }), inv("105", "s4", 8000, { parentName: "Olga Petrova" })];
 
   it("remembers who pays for whom: an account that paid for a child before is matched for sure, even with „Ülekanne”", () => {
     const memory = payerMemory({ transactions: [{ id: "t1", payerName: "LILIIA KRYZHEVSKA", payerAccount: "EE12 7700 0000 1111", paidStudentIds: ["s1"] }] });
@@ -163,7 +163,7 @@ describe("bank matching with memory (owner 2026-10-21)", () => {
 
   it("several invoice numbers in the explanation pay them all; a family pays two children's invoices", () => {
     expect(matchBankRow({ amountCents: 7500, payerName: "X", reference: "KS-2026-102 ja KS-2026-103" }, invoices).allocations.map((item) => item.invoiceId)).toEqual(["102", "103"]);
-    const family = matchBankRow({ amountCents: 16000, payerName: "OLGA SMIRNOVA", reference: "arved" }, invoices);
+    const family = matchBankRow({ amountCents: 16000, payerName: "OLGA PETROVA", reference: "arved" }, invoices);
     expect(family).toMatchObject({ confidence: "likely" });
     expect(family.allocations.map((item) => item.invoiceId)).toEqual(["104", "105"]);
   });

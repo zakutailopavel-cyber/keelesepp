@@ -1,0 +1,22 @@
+/* /l/:token — the shared sheet link (GuestSheetPage.jsx): no app shell, a calm page; the sheet itself in the player */
+.guest-sheet-page { min-height: 100vh; box-sizing: border-box; background: var(--app-bg); color: var(--ink); padding: 16px; }
+.guest-sheet-page.is-center { display: grid; place-items: center; }
+.guest-sheet-page.is-player { max-width: 1100px; margin: 0 auto; padding: 12px 16px 48px; }
+.guest-sheet-start { width: 100%; max-width: 420px; display: grid; gap: 10px; padding: 24px; }
+.guest-sheet-start h1 { margin: 0; font-size: 1.4rem; line-height: 1.25; }
+.guest-sheet-start form { display: grid; gap: 12px; margin-top: 6px; }
+.guest-sheet-phase { margin: 0; color: var(--green-text); font-weight: 800; }
+.guest-sheet-hint { margin: 0; color: var(--muted); font-size: .86rem; }
+
+/* „Link õpilasele” in the Õppevara lesson preview (SheetLinkPanel.jsx) */
+.sheet-link-panel { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-soft); margin-bottom: 12px; }
+.sheet-link-panel__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sheet-link-panel__url { flex: 1 1 260px; min-width: 0; font: 600 .9rem ui-monospace, SFMono-Regular, Menlo, monospace; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); }
+.sheet-link-panel__note { margin: 0; color: var(--success-text); font-size: .86rem; font-weight: 700; }
+.sheet-link-panel__error { margin: 0; color: var(--danger-text); font-size: .86rem; }
+
+/* the page is the sheet's only content: the sheet and the result below it keep their full height and the page scrolls
+   (the room's inline player is capped at 75vh next to the video) */
+.guest-sheet-page .ws-doc-player.is-inline { max-height: none; overflow: visible; display: block; }
+.guest-sheet-page .ws-doc-player.is-inline .st-canvas { max-height: none; overflow: visible; flex: none; }
+.guest-sheet-page .ws-inline-footer { position: sticky; bottom: 0; z-index: 2; background: var(--app-bg); padding: 8px 0; }

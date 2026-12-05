@@ -17,7 +17,10 @@ export default [
   },
   {
     id: "b1b2-082-avasta-1",
-    phase: "discover",
+    // 2026-12-01 (v6): on Harjuta before the in-class draft of the letter (the five parts of a formal letter); Avasta holds
+    // the revision, the words, the scheme and the 3-min interview on two full pages
+    phase: "practice",
+    place: "082_p_draft",
     format: "scene",
     cast: ["Anna", "Liis"],
     scene: "Kirjutamistunnis koostavad Anna ja Liis ametliku kirja viiest plokist: viisakas pöördumine, kirja põhjus, vajalikud täpsed andmed, selge palve ning viisakas lõpetus. Liiga järsk nõudmine ja ebamäärane küsimus jäävad kõrvale.",

@@ -153,7 +153,7 @@ describe('partners (Tarnijad) on the lines', () => {
     expect(resolvePartner('Mari', suppliers, customer)).toBe(customer);
     const w = setCell(toWorking(manual), 1, COL.partner, 'Kirsi');
     expect(w.lines[1].partner).toEqual({ type: '', id: '', name: 'Kirsi' });
-    expect(workingProblem(w, { origin: 'auto', accounts: acc, reason: 'x' }).problem).toMatch(/Partner „Kirsi” — vali tarnija/);
+    expect(workingProblem(w, { origin: 'auto', accounts: acc, reason: 'x' }).problem).toMatch(/Partner „Kirsi” — vali partner nimekirjast/);
     const picked = setCell(w, 1, COL.partner, 'Kirsi Residents OÜ', { picked: suppliers[0] });
     expect(picked.lines[1].partner).toEqual({ type: 'supplier', id: 's1', name: 'Kirsi Residents OÜ' });
     expect(workingValues(picked).lines[1].partner.id).toBe('s1');
@@ -206,6 +206,9 @@ describe('„Lisa partner: …” suggestion (the accountant 2026-11-19)', () =>
     expect(suggestedSupplier(entry('Zone Media', two()), 1, [zone, media])).toBeNull();
     expect(suggestedSupplier(entry('Zonemedia', two()), 1, [zone])).toBeNull();
     expect(suggestedSupplier(entry('Zone Media', two()), 1, [{ ...zone, active: false }])).toBeNull();
+    // Partnerid: an Ostja or a „Muu” card with the same name is never suggested, and does not hide the supplier
+    expect(suggestedSupplier(entry('Zone Media', two()), 1, [{ ...zone, partnerType: 'customer' }])).toBeNull();
+    expect(suggestedSupplier(entry('Zone Media', two()), 1, [{ ...zone, partnerType: 'supplier' }, { ...zone, id: 'name:zone media', partnerType: 'customer' }])?.id).toBe('s2');
   });
   it('the working copy carries the supplier on that line only', () => {
     const w = withSuggestedPartner(entry('Zone Media', two()), 1, zone);

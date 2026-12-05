@@ -64,11 +64,14 @@ describe.each(COURSE_MODULES.filter((mod) => STRICT_MODULES.includes(mod.MODULE.
 describe('exam-part headers name the course exam', () => {
   it.each([['a2', 'A2'], ['b1', 'B1'], ['b2', 'B2'], ['enb2', 'EN-RE']])('course %s → Harno %s', (course, level) => {
     const parts = COURSE_MODULES.filter((m) => m.MODULE.course === course)
-      .flatMap((m) => Object.values(moduleSheets(m)).flatMap((sheets) => Object.values(sheets)))
-      // an exam sheet of another format (meta.exam: the 9th-grade e-exam mock in the B1 course) names its own exam
-      .filter((doc) => !doc.meta?.exam).flatMap((doc) => doc.blocks)
-      .filter((b) => b.type === 'exampart');
+      .flatMap((m) => Object.entries(moduleSheets(m)).flatMap(([lessonId, sheets]) => Object.values(sheets)
+        // an exam sheet of another format (meta.exam: the 9th-grade e-exam mock in the B1 course) names its own exam
+        .filter((doc) => !doc.meta?.exam).flatMap((doc) => doc.blocks)
+        .filter((b) => b.type === 'exampart').map((b) => ({ lessonId, b }))));
     expect(parts.length).toBeGreaterThan(0);
-    expect([...new Set(parts.map((b) => b.data.exam))]).toEqual([level]);
+    // docs/B1_ASSESSMENT_SPINE.md §1.4: the early B1 controls (005–025) name Harno A2 for the parts whose B1 format is not
+    // taught yet — comparable with the A2-level entry test 001
+    const spineA2 = course === 'b1' ? new Set(['a2b1-005', 'a2b1-010', 'a2b1-015', 'a2b1-020', 'a2b1-025']) : new Set();
+    expect([...new Set(parts.filter(({ lessonId, b }) => !(spineA2.has(lessonId) && b.data.exam === 'A2')).map(({ b }) => b.data.exam))]).toEqual([level]);
   });
 });

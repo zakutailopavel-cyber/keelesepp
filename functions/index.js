@@ -37,6 +37,7 @@ const {
   buildInvoicePdf,
   invoiceFileName,
 } = require("./invoice-document");
+const dueDayCore = require("./due-day-core");
 const linkpay = require("./linkpay-core");
 const issuerCore = require("./invoice-issuer-core");
 const invoiceIssuer = require("./invoice-issuer");
@@ -46,6 +47,7 @@ const { expenseDocumentRecord, expenseRecord } = require("./expenses-core");
 const { DEFAULT_ACCOUNTS } = require("./accounting-chart");
 const accountingCore = require("./accounting-core");
 const purchasesCore = require("./purchases-core");
+const accountingPartnersCore = require("./accounting-partners-core");
 const invoiceCorrectionCore = require("./invoice-correction-core");
 const inf3Core = require("./inf3-core");
 const {
@@ -126,7 +128,7 @@ const {
   payAmountCents,
   workDurationMinutes,
 } = require("./staff-operations-core");
-const { collectTrustedRoles, isDisabledProfile } = require("./auth-core");
+const { collectTrustedRoles, isDisabledProfile, hasActiveProfile } = require("./auth-core");
 const { originAllowed } = require("./cors-origin-core");
 const {
   accountCardTeacher,
@@ -205,6 +207,7 @@ const PAYMENT_DETAILS = {
   iban: "EE917700771011885682",
   bank: "LHV Pank AS",
   swift: "LHVBEE22",
+  // legacy day (invoices due before 2027-01); new due dates follow due-day-core.js (5th from 2027-01, owner 2026-12-02)
   paymentDueDay: 10,
   lateFeePerDay: "0,0%",
   issuer: "Pavel Zakutailo",
@@ -453,6 +456,15 @@ function configValue(...values) {
 function configBool(value, fallback = false) {
   if (value === undefined || value === null || String(value).trim() === "") return fallback;
   return ["1", "true", "yes", "y", "on"].includes(String(value).trim().toLowerCase());
+}
+
+// any approved, active school account (student, parent, staff); the super-admin always passes
+async function requireActiveUser(req) {
+  const decoded = await requireFirebaseUser(req);
+  if (isSuperAdmin(decoded)) return decoded;
+  const snap = await db.collection("users").doc(decoded.uid).get();
+  if (!hasActiveProfile(snap.exists, snap.exists ? snap.data() : {})) throw httpError(403, "Account not active");
+  return decoded;
 }
 
 async function requireStaffUser(req) {
@@ -1209,8 +1221,9 @@ async function syncLessonPackageConsumption({
       throw httpError(403, "Lesson belongs to another teacher");
     }
     const state = stateSnap.exists ? stateSnap.data() : {};
-    // credits this lesson takes (a 120-min lesson takes 2); a consumed lesson gives back what it took
-    const lessonCredits = lessonTokenCost(lesson);
+    // credits this lesson takes (a 120-min lesson takes 2, one when the card's paid lesson is 120 min); a consumed
+    // lesson gives back what it took
+    const lessonCredits = lessonTokenCost(lesson, cardPlan);
     // a held lesson whose length changed after it took its credits (60 → 120 min): this call gives the old number back,
     // the next call (syncLessonTokens calls again after a restore) takes the new number
     const recharge = state.status === "consumed" && (Number(state.credits) || 1) !== lessonCredits;
@@ -1619,12 +1632,8 @@ function lessonActorCanWrite(actor, { lesson = {}, schedule = {}, student = {} }
   const assignedUids = [lesson.teacherUid, schedule.teacherUid, student.teacherUid]
     .map(value => String(value || "").trim())
     .filter(Boolean);
-  if (assignedUids.length) return assignedUids.includes(actorUid);
-  const actorName = String(actor.profile.displayName || actor.decoded.name || "").trim().toLowerCase();
-  const teacherNames = [lesson.teacher, schedule.teacher, student.teacher]
-    .map(value => String(value || "").trim().toLowerCase())
-    .filter(Boolean);
-  return Boolean(actorName) && teacherNames.some(name => name === actorName);
+  // by uid only (security audit 2026-12-01): the display name is self-editable, so it never grants ownership
+  return Boolean(actorUid) && assignedUids.includes(actorUid);
 }
 
 function cleanLessonJournalInput(values = {}) {
@@ -2197,7 +2206,7 @@ async function createLessonInvoice({
       status: "Ootel",
       date: todayIso,
       due: cleanDue,
-      paymentDueRule: PAYMENT_DETAILS.paymentDueRule || "monthly_10",
+      paymentDueRule: dueDayCore.dueRuleFor(cleanDue),
       paymentReference: cleanReference || invoiceNum,
       invoiceTargetType: "student",
       studentId: cleanStudentId,
@@ -4837,6 +4846,7 @@ async function applyPayerCredit({ actor, creditId, allocations, lessonAllocation
 // Cash box (owner 2026-10-18; functions/cash-core.js): any staff member records cash they took and hands it over;
 // an administrator links a receipt to an invoice (an ordinary payment with method „cash”) or voids an entry.
 const cashCore = require("./cash-core");
+const { invoiceEmailSendLocked } = require("./invoice-email-lock-core");
 
 function cashActor(actor) {
   return {
@@ -4878,7 +4888,7 @@ async function cashSummary({ actor }) {
   const who = cashActor(actor);
   if (!who.canSeeAll) throw httpError(403, "Kassa on ainult administraatorile ja raamatupidajale.");
   const [snap, everyone] = await Promise.all([db.collection("cashLedger").get(), cashPeopleAll()]);
-  const all = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+  const all = snap.docs.map(doc => cashCore.withOffBooks({ id: doc.id, ...doc.data() }));
   const balances = cashCore.cashBalances(all);
   const entries = all.sort((left, right) => String(right.createdAt || "").localeCompare(String(left.createdAt || "")));
   const byUid = new Map(everyone.map(person => [person.uid, person]));
@@ -5035,6 +5045,77 @@ async function recordCashReceipt({ actor, values = {}, requestId }) {
   });
 }
 
+// „Sain sularaha” in „Minu kassa” (owner 2026-11-26; cash-core.js teacherReceiptEntry): any staff member records cash
+// they got from their own student (an admin: any student) or another payer — create, edit or cancel (void). The entry
+// is off the books (never linked to an invoice) and does not touch the lesson balance or the next invoice.
+//   create: { action: "create", requestId, studentId | payerName, amount, receivedAt, purpose, lessons, note }
+//   edit:   { action: "edit", entryId, ...the fields that change }      void: { action: "void", entryId, reason }
+async function teacherCashReceipt({ actor, values = {} }) {
+  const who = cashActor(actor);
+  const action = String(values.action || "create");
+  const nowIso = new Date().toISOString();
+  const studentIdOf = (value) => String(value || "").trim() || null;
+  if (action === "create") {
+    const id = cleanRequestId(values.requestId);
+    const ref = db.collection("cashLedger").doc(id);
+    return db.runTransaction(async transaction => {
+      const existing = await transaction.get(ref);
+      if (existing.exists) {
+        if (existing.data().createdBy?.uid !== who.uid) throw httpError(409, "Kirje on juba olemas.");
+        return { entry: cashCore.withOffBooks({ id, ...existing.data() }), idempotent: true };
+      }
+      const studentId = studentIdOf(values.studentId);
+      const studentSnap = studentId ? await transaction.get(db.collection("students").doc(studentId)) : null;
+      const entry = cashCore.teacherReceiptEntry({ actor: who, isAdmin: who.isAdmin, values, studentId, student: studentSnap?.exists ? studentSnap.data() : null, nowIso });
+      transaction.create(ref, { ...entry, requestId: id });
+      transaction.create(db.collection("financialAudit").doc(`cashbox_${id}`), {
+        entityType: "cash", entityId: id, action: "cash.teacher_receipt", amountCents: entry.amountCents, amount: centsToAmount(entry.amountCents),
+        studentId: entry.studentId, payerName: entry.payerName, holderUid: entry.holderUid, purpose: entry.purpose, lessons: entry.lessons,
+        actor: actorSnapshot(actor), reason: entry.note || "Sularaha vastu võetud (Minu kassa)", createdAt: nowIso, requestId: id,
+      });
+      return { entry: cashCore.withOffBooks({ id, ...entry }), idempotent: false };
+    });
+  }
+  if (action !== "edit" && action !== "void") throw httpError(400, "Tundmatu toiming.");
+  const ref = db.collection("cashLedger").doc(String(values.entryId || "x"));
+  return db.runTransaction(async transaction => {
+    const snap = await transaction.get(ref);
+    if (!snap.exists) throw httpError(404, "Kirjet ei leitud.");
+    const entry = snap.data();
+    if (action === "void" && entry.status === "void" && entry.source === "teacher") return { entryId: ref.id, idempotent: true };
+    // how much of it is still with the holder (pending and confirmed hand-overs take it), and a pending hand-over naming it
+    const own = entry.holderUid ? await readOwnCash(String(entry.holderUid), transaction) : [];
+    const position = cashCore.cashPosition(own, String(entry.holderUid || ""));
+    const inPendingHandover = own.some(item => item.type === "handover" && item.status === "pending" && (item.items || []).some(line => line && line.id === ref.id));
+    const refusal = cashCore.teacherReceiptChangeRefusal({ actor: who, isAdmin: who.isAdmin, entry, remainingCents: position.remaining[ref.id], inPendingHandover });
+    if (refusal) throw httpError(refusal === "Kirjet ei leitud." ? 404 : refusal === "See ei ole sinu kirje." ? 403 : 409, refusal);
+    if (action === "void") {
+      const reason = cleanText(values.reason) || "Kirje tühistatud";
+      transaction.set(ref, { status: "void", voidedAt: nowIso, voidedBy: actorSnapshot(actor), voidReason: reason }, { merge: true });
+      const round = Number(entry.revision) > 1 ? `_r${Number(entry.revision)}` : "";
+      transaction.create(db.collection("financialAudit").doc(`cashbox_void_${ref.id}${round}`.slice(0, 150)), {
+        entityType: "cash", entityId: ref.id, action: "cash.voided", amountCents: entry.amountCents, amount: centsToAmount(entry.amountCents),
+        source: "teacher", previous: { status: entry.status }, actor: actorSnapshot(actor), reason, createdAt: nowIso,
+      });
+      return { entryId: ref.id, idempotent: false };
+    }
+    const hasStudent = Object.prototype.hasOwnProperty.call(values, "studentId");
+    const studentId = hasStudent ? studentIdOf(values.studentId) : undefined;
+    const studentSnap = studentId && studentId !== (entry.studentId || null) ? await transaction.get(db.collection("students").doc(studentId)) : null;
+    const change = cashCore.teacherReceiptEditPatch({ actor: who, isAdmin: who.isAdmin, entry, values, studentId, student: studentSnap?.exists ? studentSnap.data() : null, nowIso });
+    if (!change) return { entry: cashCore.withOffBooks({ id: ref.id, ...entry }), idempotent: true };
+    transaction.set(ref, change.patch, { merge: true });
+    // the old values stay in the audit trail (financialAudit is append-only)
+    transaction.create(db.collection("financialAudit").doc(), {
+      entityType: "cash", entityId: ref.id, action: "cash.teacher_receipt_edited", amountCents: change.patch.amountCents ?? entry.amountCents,
+      amount: centsToAmount(change.patch.amountCents ?? entry.amountCents), previous: change.previous,
+      next: Object.fromEntries(Object.keys(change.previous).map(field => [field, change.patch[field]])), revision: change.patch.revision,
+      actor: actorSnapshot(actor), reason: cleanText(values.reason) || "Kirje parandatud", createdAt: nowIso,
+    });
+    return { entry: cashCore.withOffBooks({ id: ref.id, ...entry, ...change.patch }), idempotent: false };
+  });
+}
+
 async function recordCashHandover({ actor, values = {}, requestId }) {
   const id = cleanRequestId(requestId);
   const who = cashActor(actor);
@@ -5082,7 +5163,8 @@ async function allocateCashReceipt({ actor, receiptId, invoiceId }) {
   const receipt = snap.data();
   if (receipt.status === "void") throw httpError(409, "Kirje on tühistatud.");
   // owner 2026-11-10: cash a teacher took for a lesson does not go to the accountant — it never becomes an invoice payment
-  if (receipt.source === "lesson") throw httpError(409, "Tunni eest saadud sularaha ei seota arvega (see ei lähe raamatupidamisse).");
+  // owner 2026-11-26: the same for cash a teacher recorded in „Minu kassa” — cash-core OFF_BOOKS_SOURCES is the one list
+  if (cashCore.isOffBooks(receipt)) throw httpError(409, "Õpetaja saadud sularaha ei seota arvega (see ei lähe raamatupidamisse).");
   if (receipt.status === "allocated" && receipt.invoiceId !== String(invoiceId || "")) throw httpError(409, "Raha on juba teise arvega seotud.");
   const result = await recordInvoicePayment({
     actor, invoiceId, amount: centsToAmount(receipt.amountCents), paidAt: receipt.receivedAt, method: "cash", reference: "Sularaha",
@@ -5836,12 +5918,9 @@ function monthKey(isoDate) {
   return String(isoDate || "").slice(0, 7);
 }
 
+// fallback for an invoice without `due`: the next due day (10th; from 2027-01 the 5th — due-day-core.js)
 function invoiceDueDate(baseDate = new Date()) {
-  const todayIso = localDate(baseDate, APP_TIME_ZONE);
-  const [year, month, day] = todayIso.split("-").map(Number);
-  const due = new Date(Date.UTC(year, month - 1, PAYMENT_DETAILS.paymentDueDay, 12));
-  if (day > PAYMENT_DETAILS.paymentDueDay) due.setUTCMonth(due.getUTCMonth() + 1);
-  return due.toISOString().slice(0, 10);
+  return dueDayCore.nextDueDate(localDate(baseDate, APP_TIME_ZONE));
 }
 
 function parseAddress(address) {
@@ -5930,7 +6009,7 @@ function composeInvoiceEmail(invoice, student, type = "invoice", payUrl = "") {
     ? `Meeldetuletus: arve ${invoice.num || ""} tasumine`
     : `${previousNumber ? "Parandatud " : ""}arve ${invoice.num || ""} - KeeleSepp`;
   const intro = type === "due10"
-    ? `Tuletame meelde, et arve tasumise tähtaeg on ${PAYMENT_DETAILS.paymentDueDay}. kuupäeval.`
+    ? `Tuletame meelde, et arve tasumise tähtaeg on ${dueDayCore.dueDayOfDate(due)}. kuupäeval.`
     : isReminder
       ? "Tuletame meelde, et arve on veel tasumata."
       : "Saadame Teile KeeleSepp arve.";
@@ -6180,7 +6259,8 @@ async function sendInvoiceMessage(invoiceId, { type = "invoice", actor = null } 
   await db.runTransaction(async transaction => {
     const current = await transaction.get(invoice.ref);
     if (!current.exists || current.data().status === "Tühistatud") throw httpError(409, "Cancelled invoice cannot be sent");
-    if (current.data().emailStatus === "sending") throw httpError(409, "Invoice email is already being sent");
+    // the mark expires after 10 minutes: a send that died half-way must not block the invoice for ever
+    if (invoiceEmailSendLocked(current.data(), nowIso)) throw httpError(409, "Invoice email is already being sent");
     transaction.update(invoice.ref, { emailStatus: "sending", emailUpdatedAt: nowIso, emailLastType: type });
   });
 
@@ -6443,14 +6523,8 @@ function shouldSendDue10Reminder(invoice, todayIso, force = false) {
   // a credited invoice is never reminded, even one a payment put back to „Ootel” before the Д6 fix
   if (invoiceIsFullyCredited(invoice)) return false;
   if (force) return true;
-  const day = Number(todayIso.slice(8, 10));
-  const due = String(invoice.due || "");
-  const currentMonth = monthKey(todayIso);
-  return day >= 1
-    && day <= PAYMENT_DETAILS.paymentDueDay
-    && due.startsWith(currentMonth)
-    && due.endsWith(`-${String(PAYMENT_DETAILS.paymentDueDay).padStart(2, "0")}`)
-    && invoice.due10ReminderMonth !== currentMonth;
+  // due this month on the month's due day: from the 1st to the 10th, from 2027-01 from the 3rd to the 5th
+  return dueDayCore.inPreDueWindow(invoice, todayIso);
 }
 
 function shouldSendOverdueReminder(invoice, todayIso, force = false) {
@@ -6692,7 +6766,7 @@ async function clockOutStaff({ actor, breakMinutes = 0, note = "" }) {
   });
 }
 
-async function setStaffHourlyRate({ actor, staffUid, hourlyRate }) {
+async function setStaffHourlyRate({ actor, staffUid, hourlyRate, groupHourlyRate }) {
   const cleanUid = String(staffUid || "").trim();
   if (!cleanUid) throw httpError(400, "Staff user required");
   let rateCents;
@@ -6700,6 +6774,16 @@ async function setStaffHourlyRate({ actor, staffUid, hourlyRate }) {
     rateCents = hourlyRateCents(hourlyRate, { allowZero: true });
   } catch (error) {
     throw httpError(400, error.message);
+  }
+  // the rate of a group hour (owner 2026-12-02): optional; empty or 0 = a group hour is paid at the teacher's rate
+  const hasGroupRate = groupHourlyRate !== undefined;
+  let groupRateCents = 0;
+  if (hasGroupRate && String(groupHourlyRate ?? "").trim()) {
+    try {
+      groupRateCents = hourlyRateCents(groupHourlyRate, { allowZero: true });
+    } catch (error) {
+      throw httpError(400, error.message);
+    }
   }
   const userRef = db.collection("users").doc(cleanUid);
   const auditRef = db.collection("workTimeAudit").doc();
@@ -6714,8 +6798,10 @@ async function setStaffHourlyRate({ actor, staffUid, hourlyRate }) {
       throw httpError(409, "Hourly rate can be assigned only to staff");
     }
     const before = Number(target.workHourlyRateCents || 0);
+    const groupBefore = Number(target.workGroupHourlyRateCents || 0);
     transaction.set(userRef, {
       workHourlyRateCents: rateCents,
+      ...(hasGroupRate ? { workGroupHourlyRateCents: groupRateCents } : {}),
       workHourlyRateUpdatedAt: nowIso,
       workHourlyRateUpdatedBy: actorSnapshot(actor),
     }, { merge: true });
@@ -6724,11 +6810,11 @@ async function setStaffHourlyRate({ actor, staffUid, hourlyRate }) {
       actor,
       sessionId: "",
       staffUid: cleanUid,
-      before: { hourlyRateCents: before },
-      after: { hourlyRateCents: rateCents },
+      before: { hourlyRateCents: before, ...(hasGroupRate ? { groupHourlyRateCents: groupBefore } : {}) },
+      after: { hourlyRateCents: rateCents, ...(hasGroupRate ? { groupHourlyRateCents: groupRateCents } : {}) },
     }));
   });
-  return { staffUid: cleanUid, hourlyRateCents: rateCents };
+  return { staffUid: cleanUid, hourlyRateCents: rateCents, ...(hasGroupRate ? { groupHourlyRateCents: groupRateCents } : {}) };
 }
 
 async function reviewWorkSession({ actor, sessionId, decision, reason = "", hourlyRate }) {
@@ -8177,9 +8263,8 @@ async function relinkDataQualityRecord({ actor, entityType, entityId, studentId,
     ]);
     if (existingAudit.exists) return { idempotent: true, entityId: cleanEntityId, studentId: cleanStudentId };
     if (!entitySnap.exists) throw httpError(404, "Record not found");
-    // a parent may be linked to an archived card, never to one in the trash or merged away; a student's own login
-    // only to an active card (parent-invite-core.js linkCardRefusal, Oleksiy 2026-11-06)
-    const refusal = require("./parent-invite-core").linkCardRefusal(studentSnap.exists ? { id: studentSnap.id, ...studentSnap.data() } : null, cleanRelationship);
+    // a record moves only to an active card, never to one in the trash or merged away (linkCardRefusal as "student")
+    const refusal = require("./parent-invite-core").linkCardRefusal(studentSnap.exists ? { id: studentSnap.id, ...studentSnap.data() } : null, "student");
     if (refusal) throw httpError(refusal.status, refusal.message);
     const entity = entitySnap.data();
     if (type === "lesson" && entity.date) await assertFinancialDateOpen(transaction, entity.date);
@@ -8319,7 +8404,7 @@ async function linkAccountToStudent({ actor, uid, studentId, relationship, reque
     return { uid: cleanUid, studentId: cleanStudentId, studentName: student.name || "", relationship: cleanRelationship, idempotent: false, roles: profileRoles };
   });
   // a second role (a student who is also a parent) only counts when it is signed: the client and the server read
-  // multi-role access from custom claims, never from the client-readable profile (owner 2026-10-14, Olena Polishchuk)
+  // multi-role access from custom claims, never from the client-readable profile (owner 2026-10-14, Helena Kovalchuk)
   const signedRoles = (result.roles || []).filter(role => role === "student" || role === "parent");
   if (!result.idempotent && signedRoles.length > 1) {
     const claims = authUser.customClaims || {};
@@ -9078,6 +9163,40 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
       }
       return;
     }
+    // „Link õpilasele” (functions/sheet-link.js, docs/SHEET_LINK.md): staff make / cancel the shared link of a course
+    // lesson's published sheet and see it with its number of works …
+    if (req.path.startsWith("/sheet-link/staff/")) {
+      const actor = await requireStaffUser(req);
+      const sheetLink = require("./sheet-link");
+      const staff = { uid: actor.decoded.uid, name: actor.profile.displayName || actor.decoded.name || "", isAdmin: isSuperAdmin(actor.decoded) || actor.roles.has("admin") };
+      const base = { db, Timestamp: admin.firestore.Timestamp, FieldValue: admin.firestore.FieldValue, actor: staff };
+      const body = req.body || {};
+      const action = req.path.slice("/sheet-link/staff/".length);
+      if (action === "create") res.json(await sheetLink.createSheetLink({ ...base, lessonId: body.lessonId, phase: body.phase, origin: req.get("Origin") || body.origin || "", originAllowed: (origin) => originAllowed(origin, allowedCorsOrigins()) }));
+      else if (action === "cancel") res.json(await sheetLink.cancelSheetLink({ ...base, lessonId: body.lessonId, phase: body.phase }));
+      else if (action === "status") res.json(await sheetLink.sheetLinkStatus({ db, lessonId: body.lessonId }));
+      else res.status(404).json({ error: "Not found" });
+      return;
+    }
+    // … and whoever has the link (no account): the token opens the sheet, the work secret on the device opens one work.
+    // Bodies are never logged (sendError logs only server errors, not the request).
+    if (req.path.startsWith("/sheet-link/guest/")) {
+      res.set("Cache-Control", "no-store");
+      const sheetLink = require("./sheet-link");
+      const body = req.body || {};
+      const bucket = () => admin.storage().bucket();
+      const recordingPrefix = (workId) => sheetLink.recordingPrefixOf(bucket().name, workId);
+      const work = { db, token: body.token, workId: String(body.workId || ""), secret: String(body.secret || "") };
+      const action = req.path.slice("/sheet-link/guest/".length);
+      if (action === "open") res.json(await sheetLink.openSheetLink(work));
+      else if (action === "start") res.json(await sheetLink.startGuestWork({ db, FieldValue: admin.firestore.FieldValue, token: body.token, name: body.name }));
+      else if (action === "save") res.json(await sheetLink.saveGuestWork({ ...work, answers: body.answers, recordingPrefix }));
+      else if (action === "submit") res.json(await sheetLink.submitGuestWork({ ...work, answers: body.answers, score: body.score, errorLog: body.errorLog, recordingPrefix }));
+      else if (action === "assess") res.json(await sheetLink.assessGuestWork({ ...work, difficulty: body.difficulty, comment: body.comment }));
+      else if (action === "recording") res.json(await sheetLink.uploadGuestRecording({ ...work, bucket: bucket(), blockId: body.blockId, contentType: body.contentType, data: body.data }));
+      else res.status(404).json({ error: "Not found" });
+      return;
+    }
     // E-mails to students and parents (functions/learner-email-service.js, docs/EMAIL_NOTIFICATIONS.md). The recipient's
     // own page /e-kirjad/<token> (no login: the signed link is the permission, one address only) and the one-click
     // unsubscribe that mail programs POST to (List-Unsubscribe-Post). Invoices and payment reminders are not affected.
@@ -9241,6 +9360,7 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
         actor,
         staffUid: req.body?.staffUid,
         hourlyRate: req.body?.hourlyRate,
+        groupHourlyRate: req.body?.groupHourlyRate,
       }));
       return;
     }
@@ -9957,14 +10077,19 @@ async function syncAccountingEntries({ actor }) {
   return { created, total: desired.length, exclusionConflicts: accountingCore.exclusionBookConflicts(sources), bankBooksSince, waiting };
 }
 
-// the supplier cards named as partners on the lines of an entry (accounting-core validateEntry checks they exist)
-async function partnerSuppliers(lines) {
+// the supplier and „other” partner cards named on the lines of an entry (accounting-core validateEntry checks they exist;
+// a customer is kept with its name — Ostjad are derived from the invoices)
+async function partnerCardsOf(lines, type, collection) {
   const ids = [...new Set((Array.isArray(lines) ? lines : [])
-    .map(line => (line?.partner?.type === "supplier" ? String(line.partner.id || "").trim() : ""))
+    .map(line => (line?.partner?.type === type ? String(line.partner.id || "").trim() : ""))
     .filter(id => /^[A-Za-z0-9_-]{1,160}$/.test(id)))].slice(0, 200);
   if (!ids.length) return new Map();
-  const snaps = await db.getAll(...ids.map(id => db.collection("suppliers").doc(id)));
+  const snaps = await db.getAll(...ids.map(id => db.collection(collection).doc(id)));
   return new Map(snaps.filter(snap => snap.exists).map(snap => [snap.id, { id: snap.id, ...snap.data() }]));
+}
+async function partnerCards(lines) {
+  const [suppliers, others] = await Promise.all([partnerCardsOf(lines, "supplier", "suppliers"), partnerCardsOf(lines, "other", "accountingPartners")]);
+  return { suppliers, others };
 }
 
 async function createAccountingEntry({ actor, values, requestId }) {
@@ -9974,7 +10099,7 @@ async function createAccountingEntry({ actor, values, requestId }) {
   try {
     // a new manual entry: a line on a supplier account (2110, 1350) needs its supplier (the accountant 2026-10-24)
     // a supplier account line may stay without a partner: the bookkeeper links partners herself later (owner 2026-10-26)
-    normalized = accountingCore.validateEntry(values, accounts, { suppliers: await partnerSuppliers(values?.lines) });
+    normalized = accountingCore.validateEntry(values, accounts, await partnerCards(values?.lines));
   } catch (error) {
     throw httpError(error.status || 400, error.message);
   }
@@ -10117,7 +10242,7 @@ async function updateAccountingEntry({ actor, entryId, values, reason, requestId
   const nowIso = new Date().toISOString();
   const actorData = actorSnapshot(actor);
   const cleanReason = cleanText(reason, 300);
-  const suppliers = await partnerSuppliers(values?.lines);
+  const cards = await partnerCards(values?.lines);
   return db.runTransaction(async transaction => {
     const [auditSnap, snap, lockedThrough] = await Promise.all([transaction.get(auditRef), transaction.get(ref), readAccountingLock(transaction)]);
     if (auditSnap.exists) return { entry: { id: snap.id, ...snap.data() }, idempotent: true };
@@ -10125,7 +10250,7 @@ async function updateAccountingEntry({ actor, entryId, values, reason, requestId
     const entry = { id: snap.id, ...snap.data() };
     let corrected;
     try {
-      corrected = accountingCore.correctedEntry(entry, values || {}, accounts, { suppliers });
+      corrected = accountingCore.correctedEntry(entry, values || {}, accounts, cards);
     } catch (error) {
       throw httpError(error.status || 400, error.message);
     }
@@ -10494,6 +10619,69 @@ async function importSuppliers({ actor, rows, requestId }) {
   batch.create(auditRef, { entityType: "supplier", action: "supplier.imported", count: ids.length, supplierIds: ids, createdAt: nowIso, createdBy: actorData, requestId: mutationId });
   await batch.commit();
   return { created: ids };
+}
+
+// Partnerid „Muu” (docs/ACCOUNTING.md „Partnerid”): accountingPartners/{id} — Maksu- ja Tolliamet, Töötukassa, osanik,
+// töötaja, pank … A duplicate (the same code, or the same name without a different code) is refused like a supplier.
+async function saveAccountingPartner({ actor, partnerId, values, requestId }) {
+  let record;
+  try {
+    record = accountingPartnersCore.otherPartnerRecord(values || {});
+  } catch (error) {
+    throw httpError(error.status || 400, error.message);
+  }
+  const existingId = String(partnerId || "").trim();
+  if (existingId && !/^[A-Za-z0-9_-]{1,160}$/.test(existingId)) throw httpError(400, "Partneri id on vigane.");
+  const ref = db.collection("accountingPartners").doc(existingId || cleanRequestId(requestId));
+  const nowIso = new Date().toISOString();
+  const actorData = actorSnapshot(actor);
+  const all = await db.collection("accountingPartners").get();
+  const duplicate = purchasesCore.supplierDuplicate(record, all.docs.map(doc => ({ id: doc.id, ...doc.data() })), ref.id);
+  if (duplicate) throw httpError(409, accountingPartnersCore.partnerDuplicateMessage(record, duplicate));
+  return db.runTransaction(async transaction => {
+    const snap = await transaction.get(ref);
+    if (existingId && !snap.exists) throw httpError(404, "Partnerit ei leitud.");
+    if (!existingId && snap.exists) return { partner: { id: snap.id, ...snap.data() }, idempotent: true };
+    const partner = snap.exists ? { ...record, updatedAt: nowIso, updatedBy: actorData } : { ...record, createdAt: nowIso, createdBy: actorData, updatedAt: nowIso };
+    transaction.set(ref, partner, { merge: true });
+    transaction.create(db.collection("financialAudit").doc(), { entityType: "accountingPartner", entityId: ref.id, action: snap.exists ? "accounting.partner.updated" : "accounting.partner.created", before: snap.exists ? snap.data() : null, after: record, createdAt: nowIso, createdBy: actorData });
+    return { partner: { id: ref.id, ...(snap.exists ? snap.data() : {}), ...partner } };
+  });
+}
+
+async function importAccountingPartners({ actor, rows, requestId }) {
+  const mutationId = cleanRequestId(requestId);
+  const auditRef = db.collection("financialAudit").doc(mutationId);
+  const nowIso = new Date().toISOString();
+  const actorData = actorSnapshot(actor);
+  const done = await auditRef.get();
+  if (done.exists) return { created: done.get("partnerIds") || [], idempotent: true };
+  const all = await db.collection("accountingPartners").get();
+  let plan;
+  try {
+    plan = accountingPartnersCore.otherPartnerImportPlan(rows, all.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+  } catch (error) {
+    throw httpError(error.status || 400, error.message);
+  }
+  if (plan.problems.length) {
+    throw httpError(409, `Importi ei tehtud. ${plan.problems.slice(0, 10).map(p => `Rida ${p.row}: ${p.message}`).join(" ")}${plan.problems.length > 10 ? ` Ja veel ${plan.problems.length - 10} rida.` : ""}`);
+  }
+  const batch = db.batch();
+  const ids = plan.records.map((record, index) => {
+    const ref = db.collection("accountingPartners").doc(`${mutationId}_${index + 1}`.slice(0, 160));
+    batch.create(ref, { ...record, createdAt: nowIso, createdBy: actorData, updatedAt: nowIso, importId: mutationId });
+    return ref.id;
+  });
+  batch.create(auditRef, { entityType: "accountingPartner", action: "accounting.partner.imported", count: ids.length, partnerIds: ids, createdAt: nowIso, createdBy: actorData, requestId: mutationId });
+  await batch.commit();
+  return { created: ids };
+}
+
+// Ostjad: derived from the company's invoices on every call (nothing stored); only name, registry code (companies),
+// invoice count and the last invoice date leave the server — no e-mail, address, personal code or student data
+async function accountingCustomers() {
+  const snap = await db.collection("invoices").get();
+  return { customers: accountingPartnersCore.customersFromInvoices(issuerCore.companyOnly(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })))) };
 }
 
 const purchaseEntryRef = (sourceKey) => db.collection("accountingEntries").doc(purchasesCore.entryIdOf(sourceKey));
@@ -11148,6 +11336,12 @@ exports.financeApi = functions.runWith({ memory: "1GB" }).https.onRequest(async 
       res.status(result.idempotent ? 200 : 201).json(result);
       return;
     }
+    // „Sain sularaha” (owner 2026-11-26): own cash from own student / another payer; create, edit, void — checked inside
+    if (req.path === "/cash/teacher-receipt") {
+      const result = await teacherCashReceipt({ actor: await requireStaffUser(req), values: req.body || {} });
+      res.status(result.idempotent === false && String(req.body?.action || "create") === "create" ? 201 : 200).json(result);
+      return;
+    }
     if (req.path === "/cash/handover/answer") {
       res.json(await answerCashHandover({ actor: await requireStaffUser(req), values: req.body }));
       return;
@@ -11284,6 +11478,20 @@ exports.financeApi = functions.runWith({ memory: "1GB" }).https.onRequest(async 
     if (req.path === "/suppliers/import") {
       const result = await importSuppliers({ actor, rows: req.body?.rows, requestId: req.body?.requestId });
       res.status(result.idempotent ? 200 : 201).json(result);
+      return;
+    }
+    if (req.path === "/accounting/partners") {
+      const result = await saveAccountingPartner({ actor, partnerId: req.body?.partnerId, values: req.body?.partner, requestId: req.body?.requestId });
+      res.status(result.idempotent ? 200 : 201).json(result);
+      return;
+    }
+    if (req.path === "/accounting/partners/import") {
+      const result = await importAccountingPartners({ actor, rows: req.body?.rows, requestId: req.body?.requestId });
+      res.status(result.idempotent ? 200 : 201).json(result);
+      return;
+    }
+    if (req.path === "/accounting/partners/customers") {
+      res.json(await accountingCustomers());
       return;
     }
     if (req.path === "/purchase-invoices") {
@@ -11952,7 +12160,7 @@ exports.gcalApi = functions.runWith({ memory: "1GB" }).https.onRequest(async (re
       } catch (statusError) {
         console.error("Could not persist Google Calendar sync error:",statusError);
       }
-      res.status(500).json({ error: e.message });
+      sendError(res, e);
     }
     return;
   }
@@ -11998,7 +12206,7 @@ exports.gcalApi = functions.runWith({ memory: "1GB" }).https.onRequest(async (re
       }
       res.json({ success: true, removed: 0, kept: 0, importEnabled: false });
     } catch (e) {
-      res.status(500).json({ error: e.message });
+      sendError(res, e);
     }
     return;
   }
@@ -13408,8 +13616,8 @@ exports.languageApi = functions.runWith({ secrets: ["EKILEX_API_KEY"], timeoutSe
   try {
     // the student double-clicks a word on a worksheet (owner, 2026-10-10): forms + translation, saved to their Sõnad
     if (req.path === "/key-forms") {
-      // the three key forms of the words on a student's cards (any signed-in user; EKI answers are cached)
-      await requireFirebaseUser(req);
+      // the three key forms of the words on a student's cards (any active school account; EKI answers are cached)
+      await requireActiveUser(req);
       const { keyFormsRequest, threeKeyForms } = require("./language-core");
       const words = keyFormsRequest(req.body || {});
       const forms = {};
@@ -13425,19 +13633,19 @@ exports.languageApi = functions.runWith({ secrets: ["EKILEX_API_KEY"], timeoutSe
     }
     if (req.path === "/analyze") {
       // „Lause lahti” (owner 2026-10-19): any signed-in user; only the sentence is sent out (EKI etLex morphology and
-      // TartuNLP translation, both public); the whole answer is cached by the sentence
-      await requireFirebaseUser(req);
+      // TartuNLP translation, both public); the whole answer is cached by the sentence. Active school accounts only.
+      await requireActiveUser(req);
       res.json(await analyzeSentence(req.body || {}));
       return;
     }
     if (req.path === "/own-word") {
-      // „Lisa oma sõna”: any signed-in user (the student, a parent, staff), quota per user, nothing saved here
-      const decoded = await requireFirebaseUser(req);
+      // „Lisa oma sõna”: any active school account (the student, a parent, staff), quota per user, nothing saved here
+      const decoded = await requireActiveUser(req);
       res.json(await checkOwnWord({ decoded, body: req.body }));
       return;
     }
     if (req.path === "/student-word") {
-      const decoded = await requireFirebaseUser(req);
+      const decoded = await requireActiveUser(req);
       res.json(await studentWordLookup({ decoded, studentId: req.body?.studentId, word: req.body?.word, tgt: req.body?.tgt }));
       return;
     }
@@ -13690,7 +13898,11 @@ exports.syncLessonTokens = functions.firestore
     // only CRM v2 marks (calendar / lesson panel); the server lesson journal syncs packages itself
     if ((after || before)?.accountingSource !== "crm_v2") return null;
     const lessonId = context.params.lessonId;
+    // a temporary error is tried again (idempotent by requestId); a sync that still fails is not lost: it lands in
+    // „Vead” (clientErrors → the admin's page and the 07:00 digest), audit 2026-11-28 (lesson-tokens-retry-core.js)
+    const tokensRetry = require("./lesson-tokens-retry-core");
     try {
+     await tokensRetry.runTokenSyncWithRetry(async () => {
       const stateSnap = await db.collection("lessonPackageStates").doc(lessonId).get();
       const consumed = stateSnap.exists && stateSnap.data().status === "consumed";
       const owed = stateSnap.exists && stateSnap.data().status === "needs_attention";
@@ -13705,8 +13917,24 @@ exports.syncLessonTokens = functions.firestore
       if (after && first?.status === "restored" && first.changed) {
         await syncLessonPackageConsumption({ actor: LESSON_TOKENS_ACTOR, lessonId, requestId: `lesson-tokens-${context.eventId}-again`.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 120) });
       }
+      return null;
+     });
     } catch (error) {
       console.error(`Lesson tokens sync failed for ${lessonId}:`, error.message);
+      try {
+        const failure = tokensRetry.tokenSyncFailureRecord({ lessonId, error });
+        const ref = db.collection("clientErrors").doc(failure.id);
+        const known = await ref.get();
+        const stamp = admin.firestore.FieldValue.serverTimestamp();
+        await ref.set({
+          ...failure.data,
+          count: Math.min(1000, (known.exists ? Number(known.data().count) || 0 : 0) + 1),
+          firstAt: known.exists && known.data().firstAt ? known.data().firstAt : stamp,
+          lastAt: stamp,
+        });
+      } catch (recordError) {
+        console.error(`Lesson tokens failure not recorded for ${lessonId}:`, recordError.message);
+      }
     }
     return null;
   });
