@@ -1,3 +1,13 @@
+## 2026-12-05 — A2/B1 Harjuta = olukord + mooduli konstruktsioon (värav G26) (agent/harjuta-situational)
+
+- Main kontrollitud: 3baeb8e. Haru `agent/harjuta-situational`, PR. Omanik 05.12: „в Harjuta именно ситуативные задания … конструкции или предложения из модуля, нет углубления в тему до малейших фактов”; „максимально ценно для обучения ученика”.
+- Mõõdetud enne: õpilase kabineti Harjuta (`practice/engine/extract.js`) laused on juba lühikesed ja vormipõhised (A2 98 %, B1 100 % ≤ 14/18 sõna, üks lause) — kabinetti ei muudetud. B1/B2 Harjuta-lehtedel tekstiküsimusi pole (G26 = 0). A2 Harjuta-lehtedel on lugemis-/õige-vale-/eksamiküsimusi.
+- Uus värav G26 (`methodV6.js`, ainult A2 ja B1 õppetunnid, faas practice): `reading`, `truefalse`, `examlisten`, `exampart`, `choice` küsimustega (`items[].q`) → probleem. `adsmatch` (vajadus ↔ teade) on olukord ja lubatud.
+- A2 järg: moodulid 5–8 = 0; 1–4 baseline tõstetud (+1…+3 G26), 9–20 (pole strict) 2–6 tk moodulis — A2 v6 konveier parandab moodulite kaupa. Ülesande mall `~/.keelesepp-helpers/office/tasks/a2-module-common.md` sai reegli; mooduli 9 agendile saadetud sõnum.
+- Dokument: `docs/METHODOLOGY_V6.md` §2 m (+ kontrollnimekirja rida).
+- Kontrollid: `method-v6.mjs --course a2|b1|b2 --gate G26`; `vitest methodV6.test.js methodV5.test.js` → 76/76.
+- Järgmine ohutu samm: merge (ainult kood/dokument, deploy'd pole) ja A2 konveier jätkab.
+
 ## 2026-12-05 — Turvauuendused: sõltuvuste patch-versioonid (agent/deps-security)
 
 - Main kontrollitud: be56864. Haru `agent/deps-security`, PR. Põhjus: GitHub Dependabot 31 hoiatust (2 kriitilist: `websocket-driver` mõlemas lockfile'is).

@@ -55,6 +55,9 @@ export const V6 = Object.freeze({
   wpm: 128,
 });
 
+// text-recall task types (G26)
+const FACT_RECALL = new Set(['reading', 'truefalse', 'examlisten', 'exampart']);
+
 export const GATES_V6 = {
   G14: 'väljumiskontroll = tunni oskuse lühike sooritus (sama oskus kui põhiülesandel), kõige rohkem üks vormiküsimus',
   G15: 'vormiülesanne laseb õppijal toota ≥ 60 % reeglikasti rõhutatud vormidest; vihje ei anna vastust ette',
@@ -68,6 +71,7 @@ export const GATES_V6 = {
   G23: 'hääldusnurk igas A2 / B1 tunnis (välted, õ/ä/ö/ü, varjutamine)',
   G24: 'diferentseerimine: põhiülesandel abikaart ja lisaväljakutse; enesekontroll edukriteeriumide ja oma lausega',
   G25: 'päris võrgustik: moodulist 2 õpetaja ei ole päris adressaat; üks kaaslase vastus ja üks meediapäeviku kirje moodulis',
+  G26: 'A2 / B1 Harjuta = olukord + mooduli konstruktsioon: õppetunni Harjuta-lehel pole tekstist faktide meenutamist (lugemisküsimused, õige/vale, valikvastus teksti kohta)',
 };
 
 const lines = (v) => (Array.isArray(v) ? v.map(String) : String(v || '').split('\n')).map((x) => x.trim()).filter(Boolean);
@@ -338,6 +342,15 @@ export function methodV6Problems(input, { forms = null } = {}) {
       all.filter(({ b }) => b.type === 'selfcheck').forEach(({ b, p }) => {
         if (!(lines(b.data?.criteria).length || Array.isArray(b.data?.criteria)) || !b.data?.evidence) add('G24', 'G24-selfcheck', lessonId, p, `${b.id}: enesekontroll on linnukesed — vaja edukriteeriume (criteria, 3-astmeline skaala) ja üht oma lauset tõendiks (evidence: true)`, b.id);
       });
+
+      // G26 (owner 2026-12-05: „в Harjuta именно ситуативные задания … конструкции или предложения из модуля, нет углубления
+      // в тему до малейших фактов”): in an A2 / B1 teaching lesson the Harjuta sheet practises the module's constructions in
+      // everyday situations; recalling details of a text (reading questions, true/false, multiple choice about the text)
+      // belongs to Avasta and to the controls and exam parts
+      if (!b2) {
+        all.filter(({ b, p }) => p === 'practice' && !b.hidden && (FACT_RECALL.has(b.type) || (b.type === 'choice' && (b.data?.items || []).some((it) => it?.q))))
+          .forEach(({ b, p }) => add('G26', 'G26-recall', lessonId, p, `${b.id}: ${b.type} küsib teksti sisu — Harjutas olukord + mooduli konstruktsioon (ülesanne vii Avastasse või tee olukorraks)`, b.id));
+      }
 
       // G25: real networks (module)
       all.forEach(({ b }) => {

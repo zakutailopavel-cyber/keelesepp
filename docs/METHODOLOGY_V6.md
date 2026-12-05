@@ -28,6 +28,8 @@ module's count runs `node tools/course-audit/method-v6.mjs --retrofit --write-ba
 
 **Every teaching lesson**
 
+- A2 / B1 Harjuta sheet: everyday situations with the module's construction, nothing to recall from a text (G26, §2 m).
+
 1. **Exit = performance (G14).** The `exitCheck` is a mini-performance of the lesson's can-do in the main task's skill:
    30 s of speech (`speaking`) or one line of the product (`writing`, rewritten from feedback). At most **one** form item
    besides it. A selfcheck alone or three gap items is no exit.
@@ -236,6 +238,27 @@ more than 3 lessons in a row (e.g. a reading lesson 8 / 20 / 15 / 22, a project 
   long vs short sounds. Start it with „Vene keeles … — eesti keeles …”.
 - **Real documents with light support from B1** *(doc)*: one per module — an eesti.ee form, a real notice, an ERR news
   clip of 60–90 s — with a title, URL and a 3-item task; never copied onto the sheet.
+
+### m. Harjuta = situation + the module's construction, A2 and B1 (G26)
+
+Owner 2026-12-05: „в Harjuta именно ситуативные задания, где надо использовать именно конструкции или предложения из
+модуля, нет углубления в тему до малейших фактов”; „сделай так, чтобы это было максимально ценно для обучения ученика и
+его собственного учения”.
+
+- **The Harjuta sheet of an A2 / B1 teaching lesson practises the module's constructions, not the topic's facts.** Each
+  controlled task is a short everyday situation (one line: who, where, what is needed — „Sa oled apteegis ja vajad
+  midagi peavalu vastu”) in which the learner says or writes the lesson's target construction or model sentence.
+- **Answerable without the input text.** No questions about details of a text (names, dates, numbers, opening hours,
+  facts about the topic). Reading / listening questions, true/false and multiple choice about a text belong to Avasta
+  (input) and to the controls and exam parts. Gate G26 flags `reading`, `truefalse`, `examlisten`, `exampart` and a
+  `choice` with questions (`items[].q`) on the Harjuta sheet of a teaching lesson. `adsmatch` (a need ↔ a notice) is a
+  situation and stays allowed.
+- **Short and reusable** *(doc)*: one sentence or a two-line exchange; A2 ≤ 12 words, B1 ≤ 16 words. Module words + the
+  3 review words; no extra topic terms only for the task.
+- **The learner's own life** *(doc)*: at least half of the items address the learner directly (sina / mina), and the
+  sheet ends with one „Sinu kord” line: the same construction about his own life. These sentences also feed the
+  student cabinet's Harjuta (`features/practice/engine/extract.js` reads the course blocks; nothing is invented there).
+- B2 and C1 are not gated (longer texts and argument are the level's skill), but the same spirit applies *(doc)*.
 
 ## 3. Markers the gates read
 
