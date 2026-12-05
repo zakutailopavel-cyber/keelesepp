@@ -47,6 +47,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| all functions (`firebase deploy --only functions`) | 2026-12-05 ~13:00 EET | `da2cccd` (#1552 security patch bumps in functions/package-lock.json: websocket-driver 0.8.3, fast-xml-parser 5.12.1; owner's „Да, выложи функции”). From a clean checkout of `origin/main`, „Deploy complete” |
 | sheetBuilderApi | 2026-12-04 12:4x | `808ab7f` (functions/generated/sheet-kit.cjs from 64237f6; owner's „Да, деплой и релиз”). From a clean checkout of `origin/main`, „Deploy complete” |
 | financeApi, syncLessonTokens | 2026-12-02 22:51 | `534166d` (#1492 lesson token cost by paid lesson length). From a clean checkout of `origin/main`, „Deploy complete” |
 | invoiceApi, financeApi, sendInvoicePaymentReminders | 2026-12-02 20:21 | `e8a392d` (#1490 invoices due on the 5th from 2027-01). From a clean checkout of `origin/main`, „Deploy complete” |
