@@ -77,26 +77,34 @@ export default function MonthReconciliationPage({
   const [notice, setNotice] = useState('');
   const [bank, setBank] = useState(null); // null = closed; { payments } while the statement window is open
 
+  // the cash box comes from a server function that can take seconds to wake up: the page opens without waiting for it
+  // and counts the cash receipts as soon as they arrive (owner's phone 2026-12-04: „Laen kuu andmeid…” for long)
   const state = useAsyncData(async () => {
     if (!isAdmin) return null;
-    const [invoices, plans, students, lessons, transactions, cash] = await Promise.all([
+    const [invoices, plans, students, lessons, transactions] = await Promise.all([
       invoiceRepository.list(),
       planRepository.list(),
       studentRepository.list({ status: 'active', pageSize: 500, exhaustive: true }),
       lessonRepository.listForBilling(),
       bankRepository.list(),
-      // the cash box is extra: without it the screen still works, cash receipts are just not counted
-      financeRepository.cashSummary().catch(() => ({ entries: [], failed: true })),
     ]);
-    return { invoices, plans, students: students.items || [], lessons, transactions, cashEntries: cash.entries || [], cashFailed: cash.failed === true };
-  }, [isAdmin, invoiceRepository, planRepository, studentRepository, lessonRepository, bankRepository, financeRepository]);
+    return { invoices, plans, students: students.items || [], lessons, transactions };
+  }, [isAdmin, invoiceRepository, planRepository, studentRepository, lessonRepository, bankRepository]);
+  const cashState = useAsyncData(async () => {
+    if (!isAdmin) return null;
+    // the cash box is extra: without it the screen still works, cash receipts are just not counted
+    const cash = await financeRepository.cashSummary().catch(() => ({ entries: [], failed: true }));
+    return { cashEntries: cash.entries || [], cashFailed: cash.failed === true };
+  }, [isAdmin, financeRepository]);
+  const cashLoading = !cashState.data;
+  const data = useMemo(() => (state.data ? { ...state.data, cashEntries: cashState.data?.cashEntries || [], cashFailed: cashState.data?.cashFailed === true } : null), [state.data, cashState.data]);
 
-  const model = useMemo(() => (state.data ? monthReconciliation({ month, ...state.data, includeFie, today: new Date(`${today}T12:00:00`) }) : null), [state.data, month, includeFie, today]);
+  const model = useMemo(() => (data ? monthReconciliation({ month, ...data, includeFie, today: new Date(`${today}T12:00:00`) }) : null), [data, month, includeFie, today]);
 
   if (!isAdmin) return <EmptyState title="Ainult administraatorile" description="Kuu võrdlust näeb ainult administraator." />;
 
   const closeAll = () => { setChoice(null); setCashRow(null); setPayment(null); setOverpaymentQuestion(''); setError(''); };
-  const done = async (text) => { closeAll(); setNotice(text); await state.reload(); };
+  const done = async (text) => { closeAll(); setNotice(text); await Promise.all([state.reload(), cashState.reload()]); };
 
   const recordPayment = async (form) => {
     setBusy('payment'); setError('');
@@ -138,7 +146,8 @@ export default function MonthReconciliationPage({
     {state.loading && !model ? <LoadingState label="Laen kuu andmeid…" /> : null}
     {state.error ? <ErrorState title="Andmeid ei saanud laadida" description={state.error.message} onRetry={state.reload} /> : null}
     {model ? <>
-      {state.data.cashFailed ? <p className="data-notice" role="status">Kassa andmeid ei saanud laadida — „Sain sularaha” kirjeid ei ole arvestatud.</p> : null}
+      {cashLoading ? <p className="page-refreshing" role="status">Laen kassat… sularaha kirjed lisanduvad kohe.</p> : null}
+      {data.cashFailed ? <p className="data-notice" role="status">Kassa andmeid ei saanud laadida — „Sain sularaha” kirjeid ei ole arvestatud.</p> : null}
       <Card className="month-recon__hero">
         <span className="eyebrow">Jäänud kontrollida</span>
         <strong className="month-recon__number">{model.open.length}</strong>

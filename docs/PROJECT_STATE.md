@@ -1,3 +1,9 @@
+## 2026-12-05 — „Kuu võrdlus” avaneb kassat ootamata (agent/recon-fast)
+
+- main f0664a8. Omaniku telefoni pilt: „Laen kuu andmeid…” kaua. Leht ootas kõiki laadimisi koos, ka kassa serverifunktsiooni (`cashSummary`, võib ärgata sekundeid).
+- `MonthReconciliationPage.jsx`: põhiandmed eraldi, kassa eraldi (`cashState`); leht avaneb kohe, rida „Laen kassat…” kuni sularaha kirjed lisanduvad; pärast toimingut laaditakse mõlemad uuesti.
+- Kontroll: vitest MonthReconciliationPage 7/7 (+1), eslint 0 viga.
+
 ## 2026-12-05 — Kohalolek: tunni mitteosaleja ei kirjuta, „Vead” ei täitu (agent/presence-non-participant)
 
 - main e336435. `clientErrors`: kõige sagedasem kordus „Missing or insufficient permissions (set liveLessonInvitations/{id}/presence/{id})” /calendar (admin, õpetaja; paljudes buildides). Põhjus: administraator avab teise õpetaja tunni → kohaloleku kirjutus, mida rules õigesti keelavad (`canUseLiveLessonInvitation`: ainult teacherUid/studentUid).
