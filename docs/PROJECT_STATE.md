@@ -1,3 +1,12 @@
+## 2026-12-06 — Õpetajate koormus / töötasu: grupitund üks kord, grupi tunnitasuga (agent/payroll-group-dedupe)
+
+- Main: `fd64f12` (2026-12-06). Leid (omanik): grupitund on `lessons`-is üks kirje lapse kohta (sama `groupId`/`groupName`, kuupäev, kellaaeg, 120 min). Kui grupi kalendritund neil päevil enam ei esine (grupp muudetud / tund vahetatud) või lapsel on topeltkirje, läksid kirjed `lessonFacts`-i haru „päevikus, kalendris pole” — iga laps eraldi tunnina (`group: false`) ja individuaalse tunnitasuga. Näide: 42 individuaaltundi + 14 grupikirjet 3 pühapäeval → kaart „Toimunud 56, 70 h, 700 €” (õige 45, 48 h, 42 × 10 + 6 × 17 = 522 €).
+- Parandus `finance/businessReport.js` `lessonFacts`: grupi seanss = `group:<groupId või nime järgi leitud grupp>:<kuupäev>@<kellaaeg>` — sama võti kalendri grupi esinemisel ja iga lapse päevikukirjel; kirje ilma kellaajata liitub selle päeva ainsa sama grupi seansiga; grupi kalendritund otsib kõigepealt sama grupi/tunni/lapse kirjet. Kõik tarbijad (`teacherLoad` → „Õpetajate koormus” ja „Palk ja kulud” kontrollnumber, `withTeacherPay` „Ärinäitajad”, `firmDays`, `teacherReport`) dedubleerivad juba `occurrence` järgi, seega grupp loeb kõikjal üks kord ja `workGroupHourlyRateCents` hinnaga. Õpilaste tulu (lapse kaupa) ei muutunud.
+- `functions/`: tunnipõhist palga/TSD arvutust pole (ainult tööaja sessioonid `workSessions` × tunnitasu) — sama viga seal ei ole.
+- Test: `teachers/teacherLoad.test.js` uus plokk (3 juhtumit, väljamõeldud nimed); vana koodiga 3 kukkus (56 / 8 / 3), uuega rohelised. `npx vitest run src/features/teachers src/features/finance src/features/payroll` → 69 faili, 455 passed; `src/services/firebase` → 419 passed; eslint puhas. Andmeid ega reegleid ei muudetud, deploy'd pole.
+- Risk: kaks erinevat sama grupi tundi samal päeval samal kellaajal loetakse üheks (soovitud). Märkimata grupitund kalendris + märgitud kirjed teise kellaajaga jäävad kaheks seansiks.
+- Järgmine samm: kontrollida PR, merge + release; siis „Õpetajate koormus” novembri kaart üle vaadata.
+
 ## 2026-12-05 — Pank: käsitsi rida ei neela teise maksja makset (agent/bank-dedupe-payer)
 
 - Main: `0ebcb63`. Leid (Dot, omanik edastas): `newBankLines` pidas käsitsi rida dubleerivaks iga CSV-rea suhtes, millel sama kuupäev ja summa — kaks õpilast maksavad samal päeval 24 €, üks on käsitsi sees → teise makse jäi CSV-st välja.
