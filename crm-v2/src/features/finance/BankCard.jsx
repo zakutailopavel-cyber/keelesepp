@@ -2,7 +2,7 @@ import { Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Button, Card } from '../../components/ui/index.js';
 import { formatMoney } from '../../components/charts/format.js';
-import { bankMonth, categoriesOf, newBankLines, parseStatementLines } from './bankLines.js';
+import { accountWarning, bankMonth, categoriesOf, newBankLines, parseStatementLines, rememberAccount } from './bankLines.js';
 
 // „Pank ise arvutab” (owner 2026-12-05): the LHV statement of the firm („Firma”) or of the owner's own account
 // („Minu raha”). Upload the CSV, the bank's lines sort themselves into categories; a line the rules don't know waits in
@@ -38,24 +38,32 @@ export default function BankCard({ scope, month, lines, who, balanceCents, balan
   const [busy, setBusy] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [balance, setBalance] = useState('');
+  const [pending, setPending] = useState(null);
   const view = bankMonth({ lines, scope, month, who, balanceCents, balanceDate });
   const title = scope === 'personal' ? 'Minu konto (LHV)' : 'Firma pank (LHV)';
 
-  const upload = async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    setBusy(true); setMessage('');
+  const save = async (parsed) => {
+    setBusy(true); setMessage(''); setPending(null);
     try {
-      const parsed = parseStatementLines(await file.text());
-      if (!parsed.lines.length) { setMessage(parsed.errors[0] || 'Failis pole pangaridu.'); return; }
       const fresh = newBankLines(scope, parsed.lines, new Set(lines.map((line) => line.id)));
       if (fresh.length) await onImport(fresh);
+      rememberAccount(scope, parsed.ownAccount);
       const skipped = parsed.lines.length - fresh.length;
       setMessage(`Lisatud ${fresh.length} uut rida${skipped ? `, ${skipped} olid juba olemas` : ''}${parsed.errors.length ? ` · ${parsed.errors.length} rida ei saanud lugeda` : ''}.`);
     } catch (caught) {
       setMessage(caught.message || 'Väljavõtet ei saanud laadida.');
     } finally { setBusy(false); }
+  };
+  const upload = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setMessage(''); setPending(null);
+    const parsed = parseStatementLines(await file.text());
+    if (!parsed.lines.length) { setMessage(parsed.errors[0] || 'Failis pole pangaridu.'); return; }
+    const warning = accountWarning(scope, parsed.ownAccount);
+    if (warning) { setPending({ parsed, warning }); return; }
+    await save(parsed);
   };
   const saveBalance = async (event) => {
     event.preventDefault();
@@ -76,6 +84,7 @@ export default function BankCard({ scope, month, lines, who, balanceCents, balan
         </div>
       </div>
       {message ? <p className="fm-note" role="status">{message}</p> : null}
+      {pending ? <div className="fm-bank__warn" role="alert"><span>{pending.warning}</span><Button variant="secondary" onClick={() => save(pending.parsed)}>Laadi ikkagi</Button><Button variant="ghost" onClick={() => setPending(null)}>Loobu</Button></div> : null}
       {!view.total ? <p className="fm-note">Internetipangas: Konto väljavõte → periood → „Laadi alla CSV”. Sama perioodi võib laadida mitu korda — topelt ridu ei teki.</p> : <>
         <div className="fm-tiles">
           <div><span>Pangas praegu</span><strong>{view.balance ? money(view.balance.cents) : '— €'}</strong><small>{view.balance ? `seis ${dayLabel(view.balance.date)}` : 'sisesta saldo allpool'}</small></div>

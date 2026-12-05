@@ -90,3 +90,4 @@
 .fm-bank__balance label { display: flex; flex-direction: column; gap: 4px; font-size: .84rem; color: var(--muted); }
 .fm-bank__balance input { min-height: 36px; width: 160px; border: 1px solid var(--border); border-radius: var(--radius-sm, 8px); padding: 0 10px; background: var(--surface); color: var(--text, inherit); }
 @media (max-width: 760px) { .fm-bank__line { grid-template-columns: 40px minmax(0, 1fr) 86px; } .fm-bank__line select { grid-column: 2 / -1; } }
+.fm-bank__warn { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-md); background: #fff6e5; background: light-dark(#fff6e5, #281b00); font-size: .9rem; }

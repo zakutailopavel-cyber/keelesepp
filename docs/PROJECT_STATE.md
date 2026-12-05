@@ -1,3 +1,10 @@
+## 2026-12-05 — Pank: vale konto väljavõte peatatakse (agent/bank-account-guard)
+
+- Main kontrollitud: 24a44e7. Haru `agent/bank-account-guard`, PR. Sulgeb #1547 teadaoleva piirangu.
+- `bankLines.js`: `accountWarning(scope, account)` + `rememberAccount` (brauseri localStorage `keelesepp.bankAccount.<scope>`): firma faili „Minu kontole” (või vastupidi) ei salvestata enne „Laadi ikkagi”; ka teise konto fail samale kaardile küsib kinnitust. `BankCard.jsx`: hoiatuse riba „Laadi ikkagi / Loobu”.
+- Reegleid ega andmeid ei muudetud. Piirang: mälu on brauseripõhine (uues brauseris esimene laadimine ei hoiata).
+- Kontrollid: `npx vitest run src/features/finance` → 407/407; eslint puhas.
+- Järgmine ohutu samm: release.
 ## 2026-12-05 — Tahvel: kustutaja ei kustuta sama elementi kaks korda (agent/board-erase-once)
 
 - Main kontrollitud: 24a44e7 (2026-12-05). Haru `agent/board-erase-once`, PR. Allikas: `clientErrors` 04.12 „Missing or insufficient permissions (delete whiteboards/{id}/lessonPages/{id}/elements/{id})” õpilasel.

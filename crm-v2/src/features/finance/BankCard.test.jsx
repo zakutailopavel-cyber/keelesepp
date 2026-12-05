@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import BankCard from './BankCard.jsx';
-import { whoFrom } from './bankLines.js';
+import { accountWarning, whoFrom } from './bankLines.js';
 
 const lines = [
   { id: 'firm-A1', scope: 'firm', date: '2026-11-03', amountCents: -65000, counterparty: 'Landlord OÜ', account: 'EE1', description: 'üür', reference: '', archiveId: 'A1' },
@@ -25,5 +25,15 @@ describe('BankCard', () => {
     render(<BankCard scope="personal" month="2026-11" lines={[]} who={{}} balanceCents={null} balanceDate="" onImport={vi.fn()} onCategory={vi.fn()} onSaveBalance={vi.fn()} />);
     expect(screen.getByText('Minu konto (LHV)')).toBeInTheDocument();
     expect(screen.getByText(/Laadi alla CSV/)).toBeInTheDocument();
+  });
+
+  it('stops the firm\'s file in the personal card', () => {
+    globalThis.localStorage.setItem('keelesepp.bankAccount.firm', 'EE01');
+    globalThis.localStorage.removeItem('keelesepp.bankAccount.personal');
+    expect(accountWarning('personal', 'EE01')).toMatch(/firma/);
+    expect(accountWarning('firm', 'EE01')).toBe('');
+    expect(accountWarning('firm', 'EE02')).toMatch(/EE01/);
+    expect(accountWarning('personal', 'EE02')).toBe('');
+    globalThis.localStorage.removeItem('keelesepp.bankAccount.firm');
   });
 });
