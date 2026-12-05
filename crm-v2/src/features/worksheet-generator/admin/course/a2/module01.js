@@ -439,7 +439,7 @@ export const LESSONS = withShapes({
       B.review('003_d_hook', [['Kust sa pärit oled? Aga sinu kursusekaaslane?', 'a2-002'], ['Kas sa ütled õpetajale sina või teie? Miks?', 'a2-002'], 'Mida sa teed: kas sa töötad või õpid?']),
       B.vocab('003_d_vocab', 'Tunni sõnad.', ['töö — работа', 'tööd otsima — искать работу', 'pensionär — пенсионер', 'üliõpilane — студент', 'õppima — учиться', 'korrus — этаж', 'praegu — сейчас', 'natuke — немного', 'hästi — хорошо', 'kiiresti — быстро']),
       tag(B.reading('003_d_neighbours', 'Meie maja.', 'Malle räägib oma naabritest. Loe ja vasta 1–3 sõnaga.', 'Minu naabrid',
-        'Mina olen Malle. Ma elan Mustamäel suures majas. Ma olen pensionär ja ma ei tööta. Esimesel korrusel elab Toomas. Ta on bussijuht ja töötab hommikul vara. Õhtul on ta kodus.\n\nTeisel korrusel elab noor pere. Andri töötab ehitusel. Oksana praegu ei tööta, ta õpib eesti keelt. Nad räägivad ukraina ja vene keelt. Inglise keelt nad ei räägi. Kolmandal korrusel elab Grete. Ta õpib ülikoolis ja õhtuti töötab kohvikus. Ta räägib kiiresti, aga ta kordab, kui ma palun. Me oleme head naabrid ja aitame teineteist.',
+        'Mina olen Malle. Ma elan Mustamäel suures majas. Ma olen pensionär ja ma ei tööta. Esimesel korrusel elab Toomas. Ta on bussijuht ja töötab hommikul vara. Õhtul on ta kodus.\n\nTeisel korrusel elab noor pere. Andri töötab ehitusel. Oksana praegu ei tööta, ta õpib eesti keelt. Nad räägivad vene ja kasahhi keelt. Inglise keelt nad ei räägi. Kolmandal korrusel elab Grete. Ta õpib ülikoolis ja õhtuti töötab kohvikus. Ta räägib kiiresti, aga ta kordab, kui ma palun. Me oleme head naabrid ja aitame teineteist.',
         [['Miks Malle ei tööta?', 'ta on pensionär|pensionär'], ['Mis tööd teeb Toomas?', 'bussijuht|ta on bussijuht'], ['Kus Andri töötab?', 'ehitusel'], ['Mida Oksana praegu teeb?', 'õpib eesti keelt|ta õpib eesti keelt'], ['Mis keelt Andri ja Oksana ei räägi?', 'inglise keelt|inglise'], ['Millal Grete töötab?', 'õhtuti|õhtul']]), { task: 'R15' }),
       B.notice('003_d_notice', 'Märka: olevik ja eitus', ['elama: ma **elan**, sa **elad**, ta **elab**, me **elame**, te **elate**, nad **elavad**', 'Eitus: **ei** + tüvi — ma **ei ela**, ta **ei tööta**, nad **ei räägi**', 'olema: ma **olen** → ma **ei ole**', 'Tüvi muutub: **rääkima** → **räägin** · **õppima** → **õpin** · **tegema** → **teen**'], 'full'),
       teach(tag(B.speaking('003_d_tell', 'Räägi naabritest.', 'Räägi teksti järgi: kes mida teeb ja mida ei tee.', [
@@ -459,15 +459,15 @@ export const LESSONS = withShapes({
         ['Grete ja Malle … mind iga päev.', 'aitavad', 'aitab', 'aitame'],
         ['Ma ei … täna üldse väsinud.', 'ole', 'olen', 'on'],
       ], 'full', 'g_notice'), V5_DRILL),
-      hide(B.examListen('003_d_house', 'Malle räägib naabritest.', 'Malle räägib, kes majas elab. Kuula kaks korda ja ühenda inimene ja info.', 'match', [
+      hide(B.examListen('003_d_houseb', 'Malle räägib naabritest.', 'Malle räägib, kes majas elab. Kuula kaks korda ja ühenda inimene ja info.', 'match', [
         'Malle: Esimesel korrusel elab Toomas. Ta on bussijuht.',
         'Malle: Ta töötab hommikul vara. Õhtul ta ei tööta, siis on ta kodus.',
         'Sofia: Aga kes elab teisel korrusel?',
-        'Malle: Seal elab noor pere. Andri ja Oksana on pärit Ukrainast.',
+        'Malle: Seal elab noor pere. Andri ja Oksana on pärit Kasahstanist.',
         'Malle: Andri töötab ehitusel. Oksana praegu ei tööta, ta õpib eesti keelt.',
         'Malle: Nende tütar käib lasteaias. Ta räägib juba hästi eesti keelt.',
         'Sofia: Kas nad räägivad ka inglise keelt?',
-        'Malle: Ei, inglise keelt nad ei räägi. Nad räägivad ukraina ja vene keelt.',
+        'Malle: Ei, inglise keelt nad ei räägi. Nad räägivad vene ja kasahhi keelt.',
         'Malle: Kolmandal korrusel elab härra Sepp. Ta on pensionär nagu mina.',
         'Malle: Ta ei räägi palju, aga ta aitab alati.',
       ], [
@@ -531,11 +531,11 @@ export const LESSONS = withShapes({
         ['Nädalavahetusel Grete töötab.', false], ['Grete räägib natuke soome keelt.', true], ['Grete räägib hästi vene keelt.', false], ['Vabal ajal Grete laulab kooris.', true],
       ], 'g_vocab'), V5_CUT),
       hide(tag(B.reading('003_p_board', 'Maja teadetetahvel.', 'Kolm naabrit kirjutasid teadetetahvlile. Loe ja vasta: kes see on?', 'Meie maja inimesed',
-        'Toomas, 1. korrus: Tere, naabrid! Mina olen bussijuht. Ma töötan hommikul vara, kella viiest. Päeval ma magan, palun ärge helistage siis uksekella. Õhtuti olen kodus. Kui teil on raske kott, ma aitan hea meelega.\n\nOksana, 2. korrus: Tere! Me oleme uus pere teiselt korruselt. Mina praegu ei tööta, ma õpin eesti keelt. Ma otsin inimest, kes räägib minuga eesti keeles kaks korda nädalas. Ma oskan hästi süüa teha ja võin teile õpetada Ukraina borši.\n\nHärra Sepp, 3. korrus: Mina olen pensionär. Ma ei räägi palju, aga ma parandan hästi asju: toole, lampe ja jalgrattaid. Raha ma ei võta. Ma ei joo kohvi, aga tee ja kook on alati teretulnud. Kui teil on katki tool või lamp, koputage minu uksele. Ma olen kodus iga päev pärast lõunat.',
+        'Toomas, 1. korrus: Tere, naabrid! Mina olen bussijuht. Ma töötan hommikul vara, kella viiest. Päeval ma magan, palun ärge helistage siis uksekella. Õhtuti olen kodus. Kui teil on raske kott, ma aitan hea meelega.\n\nOksana, 2. korrus: Tere! Me oleme uus pere teiselt korruselt. Mina praegu ei tööta, ma õpin eesti keelt. Ma otsin inimest, kes räägib minuga eesti keeles kaks korda nädalas. Ma oskan hästi süüa teha ja võin teile õpetada plovi.\n\nHärra Sepp, 3. korrus: Mina olen pensionär. Ma ei räägi palju, aga ma parandan hästi asju: toole, lampe ja jalgrattaid. Raha ma ei võta. Ma ei joo kohvi, aga tee ja kook on alati teretulnud. Kui teil on katki tool või lamp, koputage minu uksele. Ma olen kodus iga päev pärast lõunat.',
         [['Kes otsib eesti keele vestluskaaslast?', 'Oksana'], ['Kes magab päeval?', 'Toomas'], ['Kes ei taha raha?', 'härra Sepp|Sepp'], ['Kes oskab hästi süüa teha?', 'Oksana'], ['Kes aitab kottidega?', 'Toomas'], ['Kes ei joo kohvi?', 'härra Sepp|Sepp'], ['Kes on kodus iga päev pärast lõunat?', 'härra Sepp|Sepp']]), { task: 'R14' }), V5_CUT),
       hide(B.wordorder('003_p_order', 'Pane lause kokku.', 'Sõnad on segamini. Kirjuta lause, tegusõna on teisel kohal.', ['Sofia ei tööta veel kontoris.', 'Malle jalutab iga päev pargis.', 'Grete töötab õhtuti kohvikus.', 'Härra Sepp ei räägi palju.', 'Oksana õpib iga päev eesti keelt.', 'Ma ei saa veel kõigest aru.', 'Jaan alustab tööd kell seitse.', 'Toomas ei ole õhtul tööl.']), V5_DRILL),
       hide(teach(B.rolecards('003_p_roles', 'Trepil uue naabriga.', 'A küsib, B vastab oma kaardi järgi. Siis vahetage.',
-        'Oled Sofia. Küsi Oksanalt: kus ta töötab, mida ta õpib, mis keeli ta räägib, kus tema tütar käib. Kirjuta vastused üles. Räägi ka endast.', 'Oled Oksana. Sinu kaart: sa ei tööta praegu; õpid eesti keelt kolm korda nädalas; räägid ukraina ja vene keelt, inglise keelt mitte; tütar käib lasteaias. Vasta ja küsi Sofialt.',
+        'Oled Sofia. Küsi Oksanalt: kus ta töötab, mida ta õpib, mis keeli ta räägib, kus tema tütar käib. Kirjuta vastused üles. Räägi ka endast.', 'Oled Oksana. Sinu kaart: sa ei tööta praegu; õpid eesti keelt kolm korda nädalas; räägid vene ja kasahhi keelt, inglise keelt mitte; tütar käib lasteaias. Vasta ja küsi Sofialt.',
         ['Kas sa töötad?', 'Mis keeli sa räägid?', 'Mina ei tööta veel.'], ['Ei, ma ei tööta praegu.', 'Ma õpin…', 'Aga sina?']), 'Üks-ühele: õpetaja on Oksana ja vastab kaardi järgi, vähemalt kaks eitavat lauset; õpilane kirjutab vastused üles. Siis vahetage.'), V5_CUT),
       hide(tag(B.speaking('003_p_explain', 'Seleta Gretele.', 'Grete ei olnud õhtul kodus. Räägi talle, kes meie majas elab ja mida teeb.', ['Kes elab esimesel korrusel? Mida ta teeb?', 'Kes elab teisel korrusel?', 'Kes ei tööta praegu? Miks?', 'Mis keelt Andri ja Oksana ei räägi?', 'Kes on härra Sepp?'], [60, 90], ['Esimesel korrusel elab…', 'Oksana ei…', 'Härra Sepp on…']), { task: 'S13' }), V5_CUT),
       hide(tag(B.writing('003_p_write', 'Pilt: kes mida teeb?', 'Vaata pilti. Kirjuta 8 minutit järjest: kes mida teeb ja mida mitte.', [6, 9], ['töötab', 'õpib', 'räägib', 'ei'], 2), { task: 'W06', fluency: true }), V5_CUT),
@@ -803,7 +803,7 @@ export const LESSONS = withShapes({
       hide(B.profiles('005_d_cards', 'Kes nad on?', 'Loe kaarte ja kirjuta lünka sobiv sõna.', [
         ['Kati', ['20 aastat vana', 'pärit Tartust', 'üliõpilane', 'räägib eesti ja inglise keelt'], ['Kati [on] pärit Tartust.', 'Ta [õpib] ülikoolis.']],
         ['Viktor', ['63 aastat vana', 'pärit Narvast', 'pensionär', 'ei räägi soome keelt'], ['Viktor [on] pensionär.', 'Ta [ei räägi] soome keelt.']],
-        ['Oksana', ['35 aastat vana', 'pärit Lvivist', 'õpib eesti keelt', 'sündinud augustis'], ['Oksana on [35] aastat vana.', 'Ta on sündinud [augustis].']],
+        ['Oksana', ['35 aastat vana', 'pärit Almatõst', 'õpib eesti keelt', 'sündinud augustis'], ['Oksana on [35] aastat vana.', 'Ta on sündinud [augustis].']],
       ]), V5_CUT),
       hide(B.manymatch('005_d_match', 'Mida öelda?', 'Ühenda olukord ja lause.', ['Sa ei saa aru.', 'Sa tutvud.', 'Sa astusid kellelegi jalale.', 'Sa saad abi.', 'Sa lähed ära.', 'Sa tuled tundi hiljem.'], ['Palun korrake!', 'Meeldiv tutvuda!', 'Vabandust!', 'Suur aitäh!', 'Nägemiseni!', 'Vabandust, ma hilinesin!'], 'full', 'g_use'), V5_DRILL),
       hide(B.wordforms('005_d_forms', 'Olevik.', 'Kirjuta tegusõna õiges vormis.', [
@@ -840,12 +840,12 @@ export const LESSONS = withShapes({
         'Tartu kooriselts otsib uusi lauljaid! Proovid on kolmapäeviti kell 19.00 Raatuse koolis, aulas. Laulda võivad kõik vanuses 18–65. Eesti keelt ei pea hästi oskama, aga sa pead tahtma õppida. Me laulame eesti, vene ja inglise keeles. Esimene proov on tasuta, siis maksab kuu 15 eurot. Pärast proovi joome koos teed ja räägime eesti keeles. Nii õpid sa keelt ja leiad uusi sõpru. Kõik on väga sõbralikud. Suvel on meil kontsert Tartu laululaval. Registreeri e-postiga koor@laul.ee. Kirjuta oma nimi, vanus ja telefon.',
         [['Mis päeval on proovid?', 'kolmapäeviti|kolmapäeval'], ['Kus on proovid?', 'Raatuse koolis'], ['Kes võivad laulda?', 'kõik vanuses 18–65|18–65-aastased'], ['Mis on esimese proovi hind?', 'tasuta|see on tasuta'], ['Mida pead e-kirja kirjutama?', 'nime, vanuse ja telefoni|nimi, vanus ja telefon']]), V5_CUT),
       hide(B.cloze('005_p_cloze', 'Lugemine 3. Sõnum.', 'Vali igasse lünka sobiv sõna.', 'Tere, Kadri!', [
-        'Minu nimi {*on|olen|oled} Oksana. Ma {*olen|on|olete} pärit Ukrainast, aga nüüd ma {*elan|elab|elavad} Tartus.',
+        'Minu nimi {*on|olen|oled} Oksana. Ma {*olen|on|olete} pärit Kasahstanist, aga nüüd ma {*elan|elab|elavad} Tartus.',
         'Ma {*ei tööta|ei töötan|ei töötab} praegu, sest ma õpin eesti keelt. Minu tütar {*käib|käin|käivad} lasteaias.',
         'Kas {*te|sa|nad} saate mulle öelda, millal kursus algab? Minu telefon on 5321 9876. {*Aitäh|Vabandust|Tere}!',
       ]), V5_DRILL),
       hide(B.reading('005_p_notice', 'Lugemine 4. Teade majas.', 'Loe teadet ja vasta küsimustele.', 'Head naabrid!',
-        'Head naabrid! Meie majas elab nüüd uus pere: Oksana, tema mees ja tütar Mia. Nad on pärit Ukrainast ja elavad kolmandal korrusel. Oksana õpib eesti keelt ja räägib juba natuke. Laupäeval kell 15 on majas naabrite kohvipaus esimese korruse saalis. Palun tulge ja tutvuge uute naabritega! Kaasa võib võtta kooki või puuvilju. Tee ja kohvi pakub korteriühistu. Lastele on saalis mänguasjad ja joonistamise laud. Tulge julgelt kogu perega. Kui te ei saa tulla, võite Oksanale lihtsalt öelda trepikojas „Tere tulemast!”. Korteriühistu juhatus',
+        'Head naabrid! Meie majas elab nüüd uus pere: Oksana, tema mees ja tütar Mia. Nad on pärit Kasahstanist ja elavad kolmandal korrusel. Oksana õpib eesti keelt ja räägib juba natuke. Laupäeval kell 15 on majas naabrite kohvipaus esimese korruse saalis. Palun tulge ja tutvuge uute naabritega! Kaasa võib võtta kooki või puuvilju. Tee ja kohvi pakub korteriühistu. Lastele on saalis mänguasjad ja joonistamise laud. Tulge julgelt kogu perega. Kui te ei saa tulla, võite Oksanale lihtsalt öelda trepikojas „Tere tulemast!”. Korteriühistu juhatus',
         [['Kes on uued naabrid?', 'Oksana, tema mees ja tütar Mia|Oksana pere'], ['Kus nad elavad?', 'kolmandal korrusel'], ['Millal on kohvipaus?', 'laupäeval kell 15|laupäeval'], ['Kus on kohvipaus?', 'esimese korruse saalis'], ['Mida võib kaasa võtta?', 'kooki või puuvilju']]), V5_CUT),
       hide(B.listening('005_p_listen', 'Kuulamine 1. Tutvustus.', 'Õpetaja loeb teksti kaks korda. Kirjuta lünka 1–2 sõna.', [
         'Tere! Minu nimi on Anna Tamm.', 'Ma olen kakskümmend kaheksa aastat vana ja olen pärit Pärnust.', 'Praegu ma elan Tallinnas, Kalamajas.',
