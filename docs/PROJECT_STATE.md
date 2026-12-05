@@ -1,3 +1,11 @@
+## 2026-12-05 — „Minu vead” ei kirjuta „Täna” XP-d vanast koopiast üle (agent/vead-practice-write)
+
+- Main kontrollitud: e693463. Haru `agent/vead-practice-write`, PR. Allikas: `clientErrors` „Missing or insufficient permissions (set users/{id})” /student/vead, 3 õpilast 26.–30.11.
+- Põhjus: `presenceService.savePractice` luges `practice` ja kirjutas kogu kaardi tagasi väljaspool järjekorda; kui „Täna” (`saveToday`) salvestas vahepeal XP, kirjutas „Minu vead” vana `xp`/`today` → reegel `validPracticeToday` keelab kahaneva kogusumma.
+- Parandus `crm-v2/src/services/firebase/presence.js`: `savePractice` käib sama `queue` kaudu ja kirjutab (merge) ainult `errorsDate`, `errorsPct`, `days`. Reegleid ei muudetud.
+- Kontrollid: uus `presence.write.test.js` (vanal koodil kukub); `npx vitest run src/services/firebase/presence src/features/self-study src/features/practice` → 176/176; eslint puhas.
+- Järgmine ohutu samm: release; jälgida `clientErrors`.
+
 ## 2026-12-05 — Pank: vale konto väljavõte peatatakse (agent/bank-account-guard)
 
 - Main kontrollitud: 24a44e7. Haru `agent/bank-account-guard`, PR. Sulgeb #1547 teadaoleva piirangu.
