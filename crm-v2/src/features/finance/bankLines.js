@@ -225,3 +225,17 @@ export function bankMonth({ lines = [], scope = 'firm', month, who = {}, balance
     balance,
   };
 }
+
+// which account each card was loaded from (this browser): the firm's file in „Minu konto” or the other way round is
+// stopped before anything is saved
+const accountKeyOf = (scope) => `keelesepp.bankAccount.${scope}`;
+const remembered = (scope) => { try { return globalThis.localStorage?.getItem(accountKeyOf(scope)) || ''; } catch { return ''; } };
+export const rememberAccount = (scope, account) => { try { if (account) globalThis.localStorage?.setItem(accountKeyOf(scope), account); } catch { /* private mode */ } };
+export function accountWarning(scope, account) {
+  if (!account) return '';
+  const other = scope === 'personal' ? 'firm' : 'personal';
+  if (remembered(other) === account) return `See on ${other === 'firm' ? 'firma' : 'sinu isikliku'} konto väljavõte (${account}). Laadi see teise kaardile.`;
+  const mine = remembered(scope);
+  if (mine && mine !== account) return `Siia on varem laaditud konto ${mine}, see fail on kontolt ${account}.`;
+  return '';
+}
