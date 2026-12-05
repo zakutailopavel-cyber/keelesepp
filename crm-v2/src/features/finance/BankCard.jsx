@@ -45,7 +45,7 @@ export default function BankCard({ scope, month, lines, who, balanceCents, balan
   const save = async (parsed) => {
     setBusy(true); setMessage(''); setPending(null);
     try {
-      const fresh = newBankLines(scope, parsed.lines, new Set(lines.map((line) => line.id)));
+      const fresh = newBankLines(scope, parsed.lines, new Set(lines.map((line) => line.id)), lines);
       if (fresh.length) await onImport(fresh);
       rememberAccount(scope, parsed.ownAccount);
       const skipped = parsed.lines.length - fresh.length;

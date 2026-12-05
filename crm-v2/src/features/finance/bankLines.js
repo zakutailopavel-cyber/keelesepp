@@ -74,15 +74,27 @@ export function bankLineId(scope, line, repeat = 0) {
   return `${scope}-${line.date}-${hash.toString(36)}`;
 }
 
-// the lines a new upload adds: those not saved yet (an upload of the same or an overlapping period adds nothing twice)
-export function newBankLines(scope, parsed, savedIds) {
+// the lines a new upload adds: those not saved yet (an upload of the same or an overlapping period adds nothing twice).
+// A line typed in by hand from the bank app (owner 2026-12-05: phone screenshots, no archive id) stands for the
+// statement line of the same day and amount: that statement line is not added a second time (each hand line once).
+export function newBankLines(scope, parsed, savedIds, savedLines = []) {
   const seen = new Map();
+  const manual = new Map();
+  savedLines.filter((line) => !line.archiveId).forEach((line) => {
+    const key = `${line.date}|${Math.round(Number(line.amountCents) || 0)}`;
+    manual.set(key, (manual.get(key) || 0) + 1);
+  });
   return parsed.map((line) => {
     const key = [line.date, line.amountCents, line.account, line.counterparty, line.description].join('|');
     const repeat = seen.get(key) || 0;
     seen.set(key, repeat + 1);
     return { ...line, id: bankLineId(scope, line, repeat), scope, month: line.date.slice(0, 7) };
-  }).filter((line) => !savedIds.has(line.id));
+  }).filter((line) => {
+    if (savedIds.has(line.id)) return false;
+    const key = `${line.date}|${line.amountCents}`;
+    if (line.archiveId && manual.get(key)) { manual.set(key, manual.get(key) - 1); return false; }
+    return true;
+  });
 }
 
 export const FIRM_CATEGORIES = [

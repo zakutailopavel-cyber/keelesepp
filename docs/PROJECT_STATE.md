@@ -1,3 +1,11 @@
+## 2026-12-05 — Pank: käsitsi sisestatud rida ei tule väljavõttega teist korda (agent/bank-manual-dedupe)
+
+- Main kontrollitud: d43c294 + roadmap. Haru `agent/bank-manual-dedupe`, PR. Omanik saatis 05.12 LHV äpi kuvatõmmised (firma, 29.11–05.12) ja palus need „Firma kuusse” lisada.
+- Andmed (production, omaniku otsene palve, ainult `create`): `ownerBankLines` + 12 firma rida (29.11–05.12), `archiveId: ''`, `importedByUid: 'manual-from-bank-app'`. Vahele jäid: broneeritud (veel kirjendamata) kaardimakse 05.12 ja üks loetamatu rida 29.11.
+- Kood `bankLines.js` `newBankLines(scope, parsed, savedIds, savedLines)`: ilma arhiveerimistunnuseta (käsitsi) rida „seisab” sama päeva ja summaga väljavõtte rea eest — CSV-st seda rida uuesti ei lisata (iga käsitsi rida ühe korra). `BankCard.jsx` annab salvestatud read kaasa.
+- Kontrollid: `npx vitest run src/features/finance` → 62 faili, 408 testi läbi (uus test); eslint puhas. Reegleid ei muudetud.
+- Järgmine ohutu samm: release; omanik laadib CSV — käsitsi read jäävad, topelt ei teki.
+
 ## 2026-12-05 — Tootekaart uuendatud (agent/roadmap-2026-12)
 
 - Main kontrollitud: d43c294. Haru `agent/roadmap-2026-12`, PR. Omanik kinnitas 05.12 järjekorra („Да, записывай”).
