@@ -11,6 +11,7 @@ import { groupsService } from '../../services/firebase/groups.js';
 import { invoicesService } from '../../services/firebase/invoices.js';
 import { lessonsService } from '../../services/firebase/lessons.js';
 import { ownerFinanceService } from '../../services/firebase/ownerFinance.js';
+import { ownerBankLinesService } from '../../services/firebase/ownerBankLines.js';
 import { ownerFinanceEntriesService } from '../../services/firebase/ownerFinanceEntries.js';
 import { paymentsService } from '../../services/firebase/payments.js';
 import { revenuePlansService } from '../../services/firebase/revenuePlans.js';
@@ -19,6 +20,8 @@ import { studentsService } from '../../services/firebase/students.js';
 import { teachersService } from '../../services/firebase/teachers.js';
 import { todayIso } from '../cash/cashModel.js';
 import { useIsOwner } from './fie/useIsOwner.js';
+import BankCard from './BankCard.jsx';
+import { bankMonth, whoFrom } from './bankLines.js';
 import DailyCurveChart from './DailyCurveChart.jsx';
 import FirmRows, { UnmarkedCard } from './FirmRows.jsx';
 import MyMoneyView from './MyMoneyView.jsx';
@@ -49,6 +52,9 @@ const DEFAULT_REPOS = {
   entries: (month) => ownerFinanceEntriesService.listForMonth(month),
   addEntry: (values, user) => ownerFinanceEntriesService.add(values, user),
   removeEntry: (id, user) => ownerFinanceEntriesService.remove(id, user),
+  bankLines: (scope) => ownerBankLinesService.list(scope),
+  addBankLines: (lines, user) => ownerBankLinesService.addMany(lines, user),
+  setBankCategory: (id, category, user) => ownerBankLinesService.setCategory(id, category, user),
 };
 
 function Line({ label, cents, muted = false, hint = '' }) {
@@ -127,10 +133,18 @@ export default function FirmMonthPage({ repository = DEFAULT_REPOS, today = toda
 
   // the owner's own lines of the shown month
   const entryState = useAsyncData(async () => (isOwner && repository.entries ? (await settle(() => repository.entries(month))) || [] : []), [isOwner, repository, month]);
+  // the firm's bank statement lines (all months: the balance and what the owner taught need them)
+  const bankState = useAsyncData(async () => (isOwner && repository.bankLines ? (await settle(() => repository.bankLines('firm'))) || [] : []), [isOwner, repository]);
+  const myBankState = useAsyncData(async () => (isOwner && repository.bankLines ? (await settle(() => repository.bankLines('personal'))) || [] : []), [isOwner, repository]);
   const settings = normalizeOwnerFinance(ownerSettings || state.data?.ownerSettings || {});
   const model = useMemo(() => (state.data ? firmMonth({ month, today, ...state.data, ownerSettings: settings }) : null), [state.data, month, today, settings]);
   const daily = useMemo(() => (state.data && model ? firmDays({ month, today, ...state.data, entries: entryState.data || [], ownerTeacher: state.data.businessSettings?.ownerTeacher || '', fixedMonthCents: model.costs.fixed.reduce((sum, item) => sum + item.cents, 0) + model.costs.extra.reduce((sum, item) => sum + item.cents, 0) }) : null), [state.data, model, month, today, entryState.data]);
-  const mine = useMemo(() => (state.data ? personalDays({ month, today, ...state.data, entries: entryState.data || [], personalCosts: settings.personalCosts, balanceCents: settings.personalBalanceCents, ownerTeacher: state.data.businessSettings?.ownerTeacher || '' }) : null), [state.data, month, today, entryState.data, settings]);
+  const firmWho = useMemo(() => (state.data ? whoFrom({ ownerName: state.data.businessSettings?.ownerTeacher || '', teachers: state.data.teachers, students: state.data.students, payerAccounts: state.data.payments.map((payment) => payment.payerAccount), lines: bankState.data || [] }) : {}), [state.data, bankState.data]);
+  const myWho = useMemo(() => (state.data ? whoFrom({ ownerName: state.data.businessSettings?.ownerTeacher || '', students: state.data.students, lines: myBankState.data || [] }) : {}), [state.data, myBankState.data]);
+  // „Minu raha praegu”: the personal account from its statement + cash in hand; without a statement the typed sum
+  const myBankBalance = useMemo(() => bankMonth({ lines: myBankState.data || [], scope: 'personal', month, who: myWho, balanceCents: settings.personalBankCents, balanceDate: settings.personalBankDate }).balance, [myBankState.data, month, myWho, settings]);
+  const myMoneyNow = myBankBalance ? myBankBalance.cents + (settings.personalCashCents || 0) : settings.personalBalanceCents;
+  const mine = useMemo(() => (state.data ? personalDays({ month, today, ...state.data, entries: entryState.data || [], personalCosts: settings.personalCosts, balanceCents: myMoneyNow, ownerTeacher: state.data.businessSettings?.ownerTeacher || '' }) : null), [state.data, month, today, entryState.data, settings, myMoneyNow]);
 
   // the owner only: an admin, the accountant or anyone else gets nothing (the rules refuse ownerFinance too)
   if (!isOwner) return <div className="page-content"><EmptyState title="Ainult omanikule" description="Seda lehte näeb ainult kooli omanik." /></div>;
@@ -144,6 +158,12 @@ export default function FirmMonthPage({ repository = DEFAULT_REPOS, today = toda
   const save = async (values) => { await saveSettings(values); setEditing(false); };
   const addEntry = (scope) => async (values) => { await repository.addEntry({ ...values, scope }, user); await entryState.reload(); };
   const removeEntry = async (id) => { await repository.removeEntry(id, user); await entryState.reload(); };
+  const bankActions = (lineState) => ({
+    onImport: async (lines) => { await repository.addBankLines(lines, user); await lineState.reload(); },
+    onCategory: async (line, category) => { await repository.setBankCategory(line.id, category, user); await lineState.reload(); },
+  });
+  const saveFirmBalance = (cents, date) => saveSettings({ bankBalanceCents: cents, bankBalanceDate: date });
+  const saveMyBank = (cents, date) => saveSettings({ personalBankCents: cents, personalBankDate: date });
   const teacherNames = [...new Set([...costs.teachers.map((row) => row.name), ...settings.cashTeachers])].sort((a, b) => a.localeCompare(b, 'et'));
 
   return (
@@ -160,7 +180,8 @@ export default function FirmMonthPage({ repository = DEFAULT_REPOS, today = toda
         <button type="button" role="tab" aria-selected={view === 'personal'} className={view === 'personal' ? 'is-active' : ''} onClick={() => setView('personal')}>Minu raha</button>
       </div>
 
-      {view === 'personal' ? <MyMoneyView mine={mine} settings={settings} today={today} month={month} onSaveSettings={saveSettings} onAdd={addEntry('personal')} onRemove={removeEntry} /> : <>
+      {view === 'personal' ? <MyMoneyView mine={mine} settings={settings} today={today} month={month} onSaveSettings={saveSettings} onAdd={addEntry('personal')} onRemove={removeEntry} bankBalance={myBankBalance}
+        bankCard={repository.bankLines ? <BankCard scope="personal" month={month} lines={myBankState.data || []} who={myWho} balanceCents={settings.personalBankCents} balanceDate={settings.personalBankDate} {...bankActions(myBankState)} onSaveBalance={saveMyBank} /> : null} /> : <>
       <div className="fm-tiles">
         <div><span>Teenitud (tunnid)</span><strong>{money(daily.totals.earnedCents)}</strong><small>{daily.totals.lessons} tundi{daily.totals.calendarCents ? ` · minu kalendri järgi ${money(daily.totals.calendarCents)}` : ''} · kuu lõpuks ≈ {money(daily.totals.forecastCents)}</small></div>
         <div><span>Laekunud</span><strong>{money(daily.totals.receivedCents)}</strong><small>pank {money(daily.totals.bankCents)} · sularaha {money(daily.totals.cashCents)}</small></div>
@@ -177,6 +198,8 @@ export default function FirmMonthPage({ repository = DEFAULT_REPOS, today = toda
       </Card>
 
       <FirmRows feed={daily.feed} today={today} month={month} onAdd={addEntry('firm')} onRemove={removeEntry} />
+
+      {repository.bankLines ? <BankCard scope="firm" month={month} lines={bankState.data || []} who={firmWho} balanceCents={settings.bankBalanceCents} balanceDate={settings.bankBalanceDate} {...bankActions(bankState)} onSaveBalance={saveFirmBalance} /> : null}
 
       <h2 className="fm-section">Arvete järgi</h2>
       <div className="fm-tiles">

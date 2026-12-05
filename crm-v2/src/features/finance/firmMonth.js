@@ -38,7 +38,12 @@ export function normalizeOwnerFinance(data = {}) {
     .slice(0, 30);
   const personalBalanceCents = data?.personalBalanceCents === undefined || data?.personalBalanceCents === null || data?.personalBalanceCents === '' || !Number.isFinite(Number(data.personalBalanceCents)) ? null : Math.round(Number(data.personalBalanceCents));
   const personalBalanceDate = /^\d{4}-\d{2}-\d{2}$/.test(clean(data?.personalBalanceDate)) ? clean(data.personalBalanceDate) : '';
-  return { extraCosts, cashTeachers, personalCosts, personalBalanceCents, personalBalanceDate, bankBalanceCents: data?.bankBalanceCents === undefined || data?.bankBalanceCents === null || data?.bankBalanceCents === '' ? null : bankBalanceCents, bankBalanceDate };
+  // „Minu konto” (2026-12-05): the personal account's balance on a day (the statement's lines move it) + cash in hand
+  const intOrNull = (value) => (value === undefined || value === null || value === '' || !Number.isFinite(Number(value)) ? null : Math.round(Number(value)));
+  const personalBankCents = intOrNull(data?.personalBankCents);
+  const personalBankDate = /^\d{4}-\d{2}-\d{2}$/.test(clean(data?.personalBankDate)) ? clean(data.personalBankDate) : '';
+  const personalCashCents = intOrNull(data?.personalCashCents);
+  return { extraCosts, cashTeachers, personalCosts, personalBalanceCents, personalBalanceDate, personalBankCents, personalBankDate, personalCashCents, bankBalanceCents: data?.bankBalanceCents === undefined || data?.bankBalanceCents === null || data?.bankBalanceCents === '' ? null : bankBalanceCents, bankBalanceDate };
 }
 
 const studentIdsOf = (invoice = {}) => [...new Set([invoice.studentId, ...(Array.isArray(invoice.studentIds) ? invoice.studentIds : [])].map(clean).filter(Boolean))];

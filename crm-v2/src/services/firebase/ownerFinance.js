@@ -19,6 +19,8 @@ export const ownerFinanceService = {
       ...(clean.bankBalanceCents === null ? {} : { bankBalanceCents: clean.bankBalanceCents, bankBalanceDate: clean.bankBalanceDate }),
       personalCosts: clean.personalCosts,
       ...(clean.personalBalanceCents === null ? {} : { personalBalanceCents: clean.personalBalanceCents, personalBalanceDate: clean.personalBalanceDate }),
+      ...(clean.personalBankCents === null ? {} : { personalBankCents: clean.personalBankCents, personalBankDate: clean.personalBankDate }),
+      ...(clean.personalCashCents === null ? {} : { personalCashCents: clean.personalCashCents }),
       updatedAt: new Date().toISOString(),
       updatedByUid: user.uid,
     };
