@@ -347,16 +347,29 @@ export default function StudentBoard({
       .then(() => record({ op: 'update', id: element.id, before, after: patch }))
       .catch(fail(message));
   };
-  const erase = (element) => service.remove(studentId, pageId, element.id)
-    .then(() => record({ op: 'remove', id: element.id, data: plain(element) }))
-    .catch(fail('Elementi ei saanud kustutada.'));
+  // an element is removed once: a second tap of the eraser before the board updates would delete a document that is
+  // already gone, and the rules answer that with „insufficient permissions” (clientErrors 2026-12-04)
+  const erasing = useRef(new Set());
+  const eraseOnce = (element) => {
+    if (erasing.current.has(element.id)) return null;
+    erasing.current.add(element.id);
+    return service.remove(studentId, pageId, element.id).finally(() => erasing.current.delete(element.id));
+  };
+  const erase = (element) => {
+    const removing = eraseOnce(element);
+    if (!removing) return Promise.resolve();
+    return removing.then(() => record({ op: 'remove', id: element.id, data: plain(element) })).catch(fail('Elementi ei saanud kustutada.'));
+  };
   // several elements at once (move, resize, delete, copy) are one step for „Võta tagasi”
   const changeMany = (pairs, message) => Promise.all(pairs.map(({ element, patch }) => service.update(studentId, pageId, element, patch, user)))
     .then(() => record({ op: 'batch', entries: pairs.map(({ element, patch }) => ({ op: 'update', id: element.id, before: Object.fromEntries(Object.keys(patch).map((key) => [key, element[key]])), after: patch })) }))
     .catch(fail(message));
-  const eraseMany = (list) => Promise.all(list.map((element) => service.remove(studentId, pageId, element.id)))
-    .then(() => record({ op: 'batch', entries: list.map((element) => ({ op: 'remove', id: element.id, data: plain(element) })) }))
-    .catch(fail('Elementi ei saanud kustutada.'));
+  const eraseMany = (all) => {
+    const list = all.filter((element) => !erasing.current.has(element.id));
+    return Promise.all(list.map(eraseOnce))
+      .then(() => record({ op: 'batch', entries: list.map((element) => ({ op: 'remove', id: element.id, data: plain(element) })) }))
+      .catch(fail('Elementi ei saanud kustutada.'));
+  };
   const addMany = (list) => {
     const marked = list.map((data) => (staff ? { ...data, byStaff: true } : data));
     return Promise.all(marked.map((data) => service.add(studentId, pageId, data, user)))

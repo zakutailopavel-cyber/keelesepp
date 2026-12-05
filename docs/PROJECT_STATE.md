@@ -5,6 +5,13 @@
 - Reegleid ega andmeid ei muudetud. Piirang: mälu on brauseripõhine (uues brauseris esimene laadimine ei hoiata).
 - Kontrollid: `npx vitest run src/features/finance` → 407/407; eslint puhas.
 - Järgmine ohutu samm: release.
+## 2026-12-05 — Tahvel: kustutaja ei kustuta sama elementi kaks korda (agent/board-erase-once)
+
+- Main kontrollitud: 24a44e7 (2026-12-05). Haru `agent/board-erase-once`, PR. Allikas: `clientErrors` 04.12 „Missing or insufficient permissions (delete whiteboards/{id}/lessonPages/{id}/elements/{id})” õpilasel.
+- Põhjus: kaks kiiret kustutaja puudutust enne, kui tahvel uueneb → teine `deleteDoc` juba kustutatud dokumendile; reegel loeb `resource.data` → keeld.
+- Parandus `crm-v2/src/features/board/StudentBoard.jsx`: `eraseOnce` (ref-hulk käimasolevatest kustutustest), `erase` ja `eraseMany` jätavad pooleli oleva elemendi vahele. Reegleid ei muudetud.
+- Kontrollid: `npx vitest run src/features/board src/features/live-classroom` → 451/451 (uus test „a quick second tap…”); eslint --quiet puhas.
+- Järgmine ohutu samm: release; jälgida `clientErrors`.
 
 ## 2026-12-05 — „Pank ise arvutab”: LHV väljavõte „Firma kuus” ja „Minu rahas” (agent/bank-firm-month)
 
