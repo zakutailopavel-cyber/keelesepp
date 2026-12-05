@@ -8,6 +8,21 @@
 - Kontrollid: method-v5 --module 9 → 0; method-v6 --module 9 → 0; final-shape --course a2 → 48 (baseline 48, uusi 0); vitest worksheet-generator + practice + worksheet-studio + pet → 2964 passed, 12 skipped (enne viimast väikest paigutusmuudatust; pärast seda course/art/fixtures/reviewSheet 1465 passed); lehtede labor 375 px 13 lehte murdumisteta; Vabamorf (language.py) — tundmatuid sõnu pole (ainult URL-id, tähekombinatsioonid, nimed).
 - Piirangud: V12 eksaminurgad ≈ 5 min (norm 8–12); kontrollis W/S osa päist pole (G1 piirang).
 - Järgmine samm: kontrollija vaatab PR-i #1354; pärast ühendamist avaldab põhisessioon mooduli 9 Õppevarasse; siis A2 moodul 10.
+## 2026-12-05 — Pank: käsitsi sisestatud rida ei tule väljavõttega teist korda (agent/bank-manual-dedupe)
+
+- Main kontrollitud: d43c294 + roadmap. Haru `agent/bank-manual-dedupe`, PR. Omanik saatis 05.12 LHV äpi kuvatõmmised (firma, 29.11–05.12) ja palus need „Firma kuusse” lisada.
+- Andmed (production, omaniku otsene palve, ainult `create`): `ownerBankLines` + 12 firma rida (29.11–05.12), `archiveId: ''`, `importedByUid: 'manual-from-bank-app'`. Vahele jäid: broneeritud (veel kirjendamata) kaardimakse 05.12 ja üks loetamatu rida 29.11.
+- Kood `bankLines.js` `newBankLines(scope, parsed, savedIds, savedLines)`: ilma arhiveerimistunnuseta (käsitsi) rida „seisab” sama päeva ja summaga väljavõtte rea eest — CSV-st seda rida uuesti ei lisata (iga käsitsi rida ühe korra). `BankCard.jsx` annab salvestatud read kaasa.
+- Kontrollid: `npx vitest run src/features/finance` → 62 faili, 408 testi läbi (uus test); eslint puhas. Reegleid ei muudetud.
+- Järgmine ohutu samm: release; omanik laadib CSV — käsitsi read jäävad, topelt ei teki.
+
+## 2026-12-05 — Tootekaart uuendatud (agent/roadmap-2026-12)
+
+- Main kontrollitud: d43c294. Haru `agent/roadmap-2026-12`, PR. Omanik kinnitas 05.12 järjekorra („Да, записывай”).
+- `docs/PRODUCT_ROADMAP.md` kirjutati ümber (vana 14.09 versioon git-ajaloos): 1. etapp detsember — kursused v6, Harjuta harjumus + Neurokõne, pank/„bank vs hinnang”, tehniline tervis (rules maht, suured sõltuvused, privaatne repo); 2. etapp jaan–veebr — õpilase kabinet, iseõpe ilma õpetajata, lapsevanema raport, tunni märkimine 10 s; 3. etapp kevad — 9. kl e-eksam, English B2, matemaatika 10–12, Õpik, lasteklubi; „Mitte praegu” loetelu; Paspartu järjekord.
+- Koodi ei muudetud. Kontrollid: ainult dokumentatsioon.
+- Järgmine ohutu samm: töö 1. etapi järjekorras; uus teema ainult omaniku loaga.
+
 ## 2026-12-05 — Turvauuendused: sõltuvuste patch-versioonid (agent/deps-security)
 
 - Main kontrollitud: be56864. Haru `agent/deps-security`, PR. Põhjus: GitHub Dependabot 31 hoiatust (2 kriitilist: `websocket-driver` mõlemas lockfile'is).
