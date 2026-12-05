@@ -5,6 +5,15 @@
 - Test: `bankLines.test.js` uus juhtum; `npx vitest run src/features/finance` → 409 passed; eslint puhas. Andmeid ega reegleid ei muudetud.
 - Risk: juba laaditud CSV-d — kui omanik laadis väljavõtte 05.12 pärast käsitsi ridu, tuleb samade päevade sama summaga read üle vaadata (maksja + viitenumber).
 - Järgmine samm: merge + release; siis võib LHV CSV „Firma kuusse” laadida.
+## 2026-12-05 — A2 moodulid 1–2: tegelased eri paikadest, mitte ainult Ukrainast (agent/a2-origins)
+
+- Main: `0ebcb63` (2026-12-05). Omaniku soov: „igal pool on rõhk Ukrainal”. Otsus: A2 algus mitmekesisemaks, Ukraina jääb üheks paljudest.
+- Tehtud: Oksana ja Andri pere on nüüd pärit Kasahstanist (Almatõ), räägivad vene ja kasahhi keelt; „Ukraina borš” → „plov”; Oksana toob „vanaema koogi”. Taras jääb Ukrainast (üks tegelane), Liene Lätist, Narva/Tartu tegelased alles.
+- Failid: `admin/course/a2/module01.js` (a2-003, a2-005), `a2/module02.js` (a2-010). Kuulamine `003_d_house` → uus plokk `003_d_houseb` + `public/audio/a2-003/003_d_houseb.mp3` (TartuNLP), vana `003_d_house.mp3` jääb juba väljastatud lehtedele; `listeningAudio.json` võti uuendatud.
+- Kontroll: `npx vitest run src/features/worksheet-generator` — 1922 passed, 12 skipped.
+- Pärast merge'i: a2-001…a2-010 uuesti Õppevarasse avaldada.
+- Jääb: B1/B2/C1-s on üksikud Ukraina mainimised (1–2 moodulis) — omanik otsustas puudutada ainult A2 1–2.
+- Järgmine samm: merge pärast rohelist CI-d ja A2 moodulite 1–2 uuesti avaldamine.
 
 ## 2026-12-05 — A2 moodul 10 metoodika v5 + v6 järgi (agent/a2-m10-v6, PR #1558)
 
