@@ -1,3 +1,12 @@
+## 2026-12-05 — Turvauuendused: sõltuvuste patch-versioonid (agent/deps-security)
+
+- Main kontrollitud: be56864. Haru `agent/deps-security`, PR. Põhjus: GitHub Dependabot 31 hoiatust (2 kriitilist: `websocket-driver` mõlemas lockfile'is).
+- crm-v2: `react-router-dom` 7.18.4→7.18.7 (+ `react-router`), `vitest` 4.1.10→4.1.12 (+ `@vitest/mocker`), transitiivsed `websocket-driver` 0.8.3, `js-yaml` 4.3.2, `brace-expansion` 1.1.22, `source-map-js` 1.3.0. functions (ainult lockfile): `websocket-driver` 0.8.3, `fast-xml-parser` 5.12.1.
+- Asendab Dependabot PR-e #1465 #1466 #1467 #1469 #1470 #1459 #1521 #1522. Suured versioonid (vite 8, firebase-admin 14, googleapis, grupp #1246) jäid tegemata.
+- Kontrollid: `npx vitest run` → 702 faili, 6086 testi läbi (12 skip); `npx vite build` rc=0; functions `npm test` → 725/725.
+- Käsitsi värav: functions'i lockfile jõuab live'i alles järgmise functions-deploy'ga (vajab omaniku „да”). Sait — tavaline release.
+- Järgmine ohutu samm: release; Dependabot PR-id sulgeda kui need jäävad avatuks.
+
 ## 2026-12-05 — „Minu vead” ei kirjuta „Täna” XP-d vanast koopiast üle (agent/vead-practice-write)
 
 - Main kontrollitud: e693463. Haru `agent/vead-practice-write`, PR. Allikas: `clientErrors` „Missing or insufficient permissions (set users/{id})” /student/vead, 3 õpilast 26.–30.11.
