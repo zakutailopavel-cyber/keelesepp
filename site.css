@@ -487,3 +487,13 @@ footer .top br{display:none}
 .book small a{color:#fff}
 footer .legal{display:flex;flex-wrap:wrap;gap:8px 22px;margin:-26px 0 34px;font-size:14px}
 footer .legal a{color:#c9cad0}footer .legal a:hover{color:#fff}
+
+/* reviews carousel (owner 2026-12-06): all reviews, moving on their own left → right */
+.revcar{overflow:hidden;margin:0 -24px;padding:6px 0 10px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.revtrack{display:flex;gap:26px;width:max-content;align-items:flex-start;animation:revmove 70s linear infinite}
+.revcar:hover .revtrack,.revcar:focus-within .revtrack{animation-play-state:paused}
+.rc{width:380px;flex:none}
+.rc:nth-child(3n+2){margin-top:50px}.rc:nth-child(3n){margin-top:16px}
+@keyframes revmove{from{transform:translateX(calc(-50% - 13px))}to{transform:translateX(0)}}
+@media(max-width:700px){.rc{width:290px}.rc .bub{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.revtrack{animation:none}.revcar{overflow-x:auto}}
