@@ -30,7 +30,8 @@ was recorded; the commit is the head of `main` at that moment, not verified agai
 
 | Target | Live since | Commit | How verified |
 | --- | --- | --- | --- |
-| Firestore rules (`firestore.rules`) | 2026-12-05 07:08 UTC | `76398b1` (#1547 „Pank ise arvutab”: `ownerBankLines/{id}` owner-only, only category changes, no delete; `personalBank*`/`personalCashCents` on `ownerFinance/settings`; owner's „Да, делай”). From a clean checkout of `origin/main`, „Deploy complete”, live source = repo (Admin SDK compare) | `firebase deploy --only firestore:rules` |
+| Firestore rules (`firestore.rules`) | 2026-12-06 ~15:3x UTC | `addbfdd` (#1572 board bookmark „Reegel”: `rule`/`gov` maps on board notes and studentNotes; owner's „Выкладывай”). From a clean checkout of `origin/main`, „Deploy complete”; size checked first in rules-size-probe-c1939a | `firebase deploy --only firestore:rules` |
+| Firestore rules, previous deploy | 2026-12-05 07:08 UTC | `76398b1` (#1547 „Pank ise arvutab”: `ownerBankLines/{id}` owner-only, only category changes, no delete; `personalBank*`/`personalCashCents` on `ownerFinance/settings`; owner's „Да, делай”). From a clean checkout of `origin/main`, „Deploy complete”, live source = repo (Admin SDK compare) | `firebase deploy --only firestore:rules` |
 | Firestore rules, previous deploy | 2026-12-04 evening | `c574385` (#1536 „Minu raha”: `personalCosts`/`personalBalance*` on `ownerFinance/settings`, `scope` on `ownerFinanceEntries`, owner only; owner's „Да, делай”). From a clean checkout of `origin/main`, „Deploy complete” | `firebase deploy --only firestore:rules` |
 | Firestore rules, previous deploy | 2026-12-04 evening | `c21d855` (#1533 `ownerFinanceEntries/{id}` owner-only, no delete, for „Firma kuu” rows; owner's „Да, делай”). From a clean checkout of `origin/main`, „Deploy complete” | `firebase deploy --only firestore:rules` |
 | Firestore rules, previous deploy | 2026-12-04 evening | `0a1b492` (#1531 `ownerFinance/{id}` owner-only for „Firma kuu”; owner's „Да, делай”). From a clean checkout of `origin/main`, „Deploy complete” | `firebase deploy --only firestore:rules` |
@@ -47,6 +48,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| staffOperationsApi | 2026-12-06 ~15:2x UTC | `09bd8a7` (#1571 „Saada link”: `/worksheet-link/*`, server-only `worksheetLinks` / `worksheetLinkAttempts`; owner's „Выкладывай”). From a clean checkout of `origin/main`, „Deploy complete” |
 | all functions (`firebase deploy --only functions`) | 2026-12-05 ~13:00 EET | `da2cccd` (#1552 security patch bumps in functions/package-lock.json: websocket-driver 0.8.3, fast-xml-parser 5.12.1; owner's „Да, выложи функции”). From a clean checkout of `origin/main`, „Deploy complete” |
 | sheetBuilderApi | 2026-12-04 12:4x | `808ab7f` (functions/generated/sheet-kit.cjs from 64237f6; owner's „Да, деплой и релиз”). From a clean checkout of `origin/main`, „Deploy complete” |
 | financeApi, syncLessonTokens | 2026-12-02 22:51 | `534166d` (#1492 lesson token cost by paid lesson length). From a clean checkout of `origin/main`, „Deploy complete” |
