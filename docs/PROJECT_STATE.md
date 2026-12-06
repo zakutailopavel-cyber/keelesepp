@@ -4,6 +4,13 @@
 - Deploy: värskest main'ist `VERCEL_ORG_ID=team_QrqSG3j8wACTFZY4TFpKqRuQ VERCEL_PROJECT_ID=prj_ABArYIixd2dkQkF3JTAdKL2xBvTr npx vercel deploy --prod` (omaniku luba: „публичный сайт можно выкладывать”).
 - Järgmine samm: kontrollida www.epkoolitus.ee 1280/375 px.
 
+## 2026-12-06 — Tahvel: tekstikast sõna suurune (agent/board-text-fit)
+
+- Omaniku ekraanipilt: õpilane kirjutas pildi peale ühe sõna („Pood”), kast oli 260 laiune ja kahe rea kõrgune.
+- Tehtud: `boardModel.js` — `TEXT_MIN_WIDTH` 40, `textBoxOf` ei hoia enam vana vaikelaiust 260 (ainult kasutaja lohistatud laius jääb); `StudentBoard.jsx` — uus tekst algab `textBox('', font, 40)` suurusega ja kasvab kirjutades. Vanad 260-laiused kastid kahanevad järgmisel muutmisel. Andmeid skriptiga ei muudeta.
+- Kontroll: `vitest run src/features/board` 177/181; samad 4 BoardPage testi kukuvad lokaalselt ka muutmata main'il (useRef null), CI otsustab. Uus kontroll `board.test.jsx` (Pood < 80).
+- Järgmine samm: vaadata live-tunnis, et lühike sõna saab kitsa kasti.
+
 ## 2026-12-06 — Live-tund: töölehe „0/100” riba ilma vaheta (agent/reading-bar-gap)
 
 - Omaniku foto (õpilase sülearvuti, live-tund, lugemisvaade): kleepuv edenemisriba „0/100” rippus 48 px allpool vahekaarte, selle kohal paistis leht läbi ja riba kattis esimese ülesande.
