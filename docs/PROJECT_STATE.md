@@ -1,3 +1,13 @@
+## 2026-12-07 — Reegli skeemid, partii 4: 12 A2 reeglit (agent/grammar-schemes-5)
+
+- main kontrollitud: 1c2ecbb (2026-12-07). Haru `agent/grammar-schemes-5`, PR vt GitHub.
+- Uued skeemid: olema-olevik-eitus, kusisonad, kellaaeg, kaskiv-koneviis, osastav-kogused, modaalverbid, meeldima, tahan-hakkan, viisakas-palve, tulevik, kui-siis, eitus-minevikus. PNG `crm-v2/public/grammar-schemes/`, lähtekood `docs/grammar-schemes/schemes.html` lõpus.
+- Metoodiku kontroll enne liitmist; parandatud: küsimuse vale ✘ („Mis ta on?” on õige → „Kas kus sa elad?”), meeldib + nimetav, -da näide, käskiva erand mine!/minge!, sinised lõpud.
+- `catalogue.js`: 12 reeglil `scheme(...)`; **käskiva kõneviisi tekst oli vale** (sina-käsk „da-tegevusnimi ilma lõputa”) → nüüd „ma-vorm ilma -n-ita”; kellaaja näited ühtlustatud (neli); tahan-hakkan tegusõnade loend.
+- Kontroll: vitest grammar-rules 21/21, eslint OK, ülevool 0.
+- Piirang: 19 reeglit (B1–C1) veel ilma skeemita.
+- Järgmine samm: partii 5 (B1/B2: sest-kuna, pohjus-tagajarg, uhendverbid, vordlemine, rektsioon, des-vorm, koneviisid, sidendid, kaassonad) + metoodiku kontroll.
+
 ## 2026-12-07 — Reegli skeemid, partii 3: 6 kooliteemat (agent/grammar-schemes-4)
 
 - main kontrollitud: f24bafe (2026-12-07). Haru `agent/grammar-schemes-4`, PR vt GitHub.
