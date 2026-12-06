@@ -1,3 +1,12 @@
+## 2026-12-06 — Reegli skeemid, partii 2: 10 kooliteemat (agent/grammar-schemes-3)
+
+- main kontrollitud: ed8a326 (2026-12-06). Haru `agent/grammar-schemes-3`, PR vt GitHub.
+- Uued skeemid v2 vormis (1080×1350, `docs/grammar-schemes/README.md` reeglid): uhildumine, astmevaheldus, lyhike-sisseutlev, ilmautlev-kaasautlev, olev-saav, ma-da-tegevusnimi, tingiv-koneviis, enneminevik, sihitis, umbisikuline. PNG `crm-v2/public/grammar-schemes/`, lähtekood lisatud `docs/grammar-schemes/schemes.html` lõppu.
+- Metoodik kontrollis enne liitmist; parandused sisse viidud (tingiva vale ✘, enneminevik sõnajärg, sihitise erand, umbisikulise ajad jm). `catalogue.js`: 10 reeglil `scheme(...)`, tekst sünkroonitud (kook – koogi, „Lapsena elasin maal.”).
+- Kontroll: `npx vitest run src/features/grammar-rules` 21/21; renderduse ülevoolu kontroll 0.
+- Piirang: ~27 reeglit veel ilma skeemita (järgmised: kaudne-kone, sonajarg, kesksonad, ma-tegevusnime-vormid, relatiivlaused, liitlause-koma).
+- Järgmine samm: partii 3 samade reeglitega + metoodiku kontroll.
+
 ## 2026-12-06 — Reegli skeemid v2: telefonile, parandatud sisu, kaardi järjekord (agent/grammar-schemes-v2)
 
 - Main: `6ae07cf`. Omanik: metodist + didakt + dizainer kontrollisid 14 skeemi (aruanded `~/.keelesepp-helpers/office/tasks/schemes-review/`), omanik kiitis mudeli heaks („Да”).
