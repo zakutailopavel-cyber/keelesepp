@@ -17,13 +17,13 @@ export const GRAMMAR_RULES = Object.freeze([
     id: 'olema-olevik-eitus', title: 'Olema, olevik ja eitus', levels: ['A2'],
     keywords: ['olema', 'olen', 'oled', 'on', 'oleme', 'olete', 'ei ole', 'eitus', 'pööramine', '-n', '-d', '-b', '-me', '-te', '-vad'],
     text: 'Olevikus saab tegusõna isiku lõpu: ma loen, sa loed, ta loeb, me loeme, te loete, nad loevad.\nOlema: ma olen, sa oled, ta on, me oleme, te olete, nad on.\nEitus on kõigil isikutel sama: ei + tüvi — ma ei loe, nad ei ole.',
-    scheme: null,
+    scheme: scheme('olema-olevik-eitus'),
   },
   {
     id: 'kusisonad', title: 'Küsisõnad ja küsilause', levels: ['A2'],
     keywords: ['kes', 'mis', 'kus', 'kust', 'kuhu', 'millal', 'miks', 'kuidas', 'kas', 'küsimus'],
     text: 'Küsisõna on lause alguses: Kus sa elad? Millal tund algab?\nKui küsisõna pole, algab küsimus sõnaga „kas”: Kas sa tuled homme?\nKes? — inimene, mis? — asi.',
-    scheme: null,
+    scheme: scheme('kusisonad'),
   },
   {
     id: 'nimetav-mitmus', title: 'Nimetav mitmus (-d), see ja need', levels: ['A2', 'kool'],
@@ -40,8 +40,8 @@ export const GRAMMAR_RULES = Object.freeze([
   {
     id: 'kellaaeg', title: 'Kellaaeg ja ajaväljendid', levels: ['A2'],
     keywords: ['kell', 'kellaaeg', 'pool', 'veerand', 'kolmveerand', 'millal', 'hommikul', 'esmaspäeval'],
-    text: 'Kell on kolm. Kell on pool neli (= 3.30). Kell on veerand viis (= 4.15), kolmveerand viis (= 4.45).\nMillal? — kell kolm, hommikul, õhtul, esmaspäeval, mais.\nKui kaua? — kaks tundi, terve päeva.',
-    scheme: null,
+    text: 'Kell on kolm. Kell on veerand neli (= 3.15), pool neli (= 3.30), kolmveerand neli (= 3.45).\nMillal? — kell kolm, hommikul, õhtul, esmaspäeval, mais.\nKui kaua? — kaks tundi, terve päeva.',
+    scheme: scheme('kellaaeg'),
   },
   {
     id: 'kohakaanded-sees', title: 'Sisekohakäänded: -sse, -s, -st', levels: ['A2', 'kool'],
@@ -64,26 +64,26 @@ export const GRAMMAR_RULES = Object.freeze([
   {
     id: 'kaskiv-koneviis', title: 'Käskiv kõneviis', levels: ['A2', 'B1'],
     keywords: ['käsk', 'käskiv', 'palve', 'nõuanne', '-ge', '-ke', 'ära', 'ärge', 'imperatiiv'],
-    text: 'Sina: käsk = da-tegevusnimi ilma lõputa: loe! tule! vaata!\nTeie: -ge / -ke: lugege! tulge! vaadake!\nEitus: ära loe! ärge lugege!\nViisakam: Palun tule! Kas sa võiksid tulla?',
-    scheme: null,
+    text: 'Sina: käsk = ma-vorm ilma -n-ita: ma loen → loe!, ma tulen → tule!, ma vaatan → vaata!\nTeie: da-vormi tüvi + -ge / -ke (-ta → -ke): lugeda → lugege!, tulla → tulge!, vaadata → vaadake!\nErand: minema → mine! minge!\nEitus: ära loe! ärge lugege!\nViisakam: Palun tule! Kas sa võiksid tulla?',
+    scheme: scheme('kaskiv-koneviis'),
   },
   {
     id: 'osastav-kogused', title: 'Osastav ja kogused', levels: ['A2', 'B1'],
     keywords: ['partitiiv', 'osastav', 'keda', 'mida', 'kogus', 'kilo', 'tükk', 'palju', '-t', '-d', 'toit'],
     text: 'Osastav vastab küsimusele keda? mida?: ostan leiba, joon kohvi.\nKoguse järel on osastav: kilo kartuleid, tass teed, palju aega, pudel vett.\nArvsõna järel on ainsuse osastav: kaks õuna, viis eurot.',
-    scheme: null,
+    scheme: scheme('osastav-kogused'),
   },
   {
     id: 'modaalverbid', title: 'Pean, saan, võin, tohin + tegevusnimi', levels: ['A2', 'B1'],
     keywords: ['pidama', 'saama', 'võima', 'tohtima', 'pean', 'saan', 'võin', 'tohin', 'modaalverb', 'kohustus', 'luba'],
     text: 'Pean (kohustus) + ma-tegevusnimi: Ma pean minema.\nSaan, võin (võimalus), tohin (luba) + da-tegevusnimi: Ma saan tulla. Kas ma tohin sisse tulla?\nEitus: ma ei pea minema, ma ei saa tulla.',
-    scheme: null,
+    scheme: scheme('modaalverbid'),
   },
   {
     id: 'meeldima', title: 'Mulle meeldib…', levels: ['A2'],
     keywords: ['meeldima', 'meeldib', 'mulle', 'sulle', 'talle', 'alaleütlev', 'kellele'],
     text: 'Kellele meeldib? — mulle, sulle, talle, meile, teile, neile, emale.\nMeeldib + da-tegevusnimi: Mulle meeldib lugeda.\nMeeldib + nimetav: Mulle meeldib see film. Mulle meeldivad koerad.',
-    scheme: null,
+    scheme: scheme('meeldima'),
   },
   {
     id: 'vordlusaste', title: 'Võrdlusaste ja ülivõrre', levels: ['A2', 'B1', 'kool'],
@@ -112,32 +112,32 @@ export const GRAMMAR_RULES = Object.freeze([
   {
     id: 'tahan-hakkan', title: 'Tahan õppida / hakkan õppima', levels: ['A2'],
     keywords: ['tahtma', 'hakkama', 'tahan', 'hakkan', 'da', 'ma', 'tegevusnimi'],
-    text: 'Tahtma + da-tegevusnimi: Ma tahan õppida.\nHakkama + ma-tegevusnimi: Ma hakkan õppima.\nSamamoodi: oskan ujuda (da), lähen ujuma (ma).',
-    scheme: null,
+    text: 'Tahtma + da-tegevusnimi: Ma tahan õppida.\nHakkama + ma-tegevusnimi: Ma hakkan õppima.\nSamamoodi + da: oskan, saan, võin, meeldib (ujuda). Samamoodi + ma: pean, lähen, tulen (ujuma).',
+    scheme: scheme('tahan-hakkan'),
   },
   {
     id: 'viisakas-palve', title: 'Viisakas palve: tahaksin, saaksite', levels: ['A2'],
     keywords: ['viisakas', 'palve', '-ksin', '-ksite', 'tahaksin', 'saaksite', 'kas võiksite', 'tingiv'],
     text: 'Viisakas palve on tingivas kõneviisis (-ks-): Ma tahaksin kohvi.\nKas te saaksite mind aidata? Kas sa võiksid akna sulgeda?\nLühem ja viisakas: Palun üks kohv.',
-    scheme: null,
+    scheme: scheme('viisakas-palve'),
   },
   {
     id: 'tulevik', title: 'Tuleviku väljendamine', levels: ['A2', 'B1'],
     keywords: ['tulevik', 'homme', 'hakkama', 'saama', 'olevik', 'järgmisel'],
     text: 'Eesti keeles on tulevik tavaliselt olevik + ajasõna: Homme ma lähen Tartusse.\nHakkama + ma-tegevusnimi = millegi algus: Sügisel hakkan õppima.\nSaama: Homme saab töö valmis. Temast saab arst.',
-    scheme: null,
+    scheme: scheme('tulevik'),
   },
   {
     id: 'kui-siis', title: 'Kui…, siis…', levels: ['A2', 'B1'],
     keywords: ['kui', 'siis', 'tingimus', 'tingimuslause', 'koma'],
     text: 'Tingimus: Kui sajab, (siis) jään koju.\nKui-lause ette või järele käib koma: Jään koju, kui sajab.\nVõimatu tingimus on tingivas kõneviisis: Kui mul oleks aega, läheksin kinno.',
-    scheme: null,
+    scheme: scheme('kui-siis'),
   },
   {
     id: 'eitus-minevikus', title: 'Eitus minevikus: ei olnud, ei tulnud', levels: ['A2'],
     keywords: ['eitus', 'minevik', 'ei', '-nud', 'ei olnud', 'ei tulnud'],
     text: 'Mineviku eitus: ei + nud-kesksõna, kõigil isikutel sama.\nMa ei olnud kodus. Nad ei tulnud tundi.\nnud-vorm on sõnastikus: lugema → lugenud, tulema → tulnud, minema → läinud.',
-    scheme: null,
+    scheme: scheme('eitus-minevikus'),
   },
   {
     id: 'poorded', title: 'Tegusõna pööramine olevikus', levels: ['A2', 'kool'],
