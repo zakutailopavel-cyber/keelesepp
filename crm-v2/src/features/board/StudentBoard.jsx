@@ -5,7 +5,7 @@ import { lazyComponent } from '../../app/lazyComponent.js';
 import { createPortal } from 'react-dom';
 import { Button, LoadingState } from '../../components/ui/index.js';
 import { studentBoardService } from '../../services/firebase/studentBoard.js';
-import { COLORS, FONTS, NOTE_COLORS, ROOM_COLORS, SIZES, clampPoint, clampView, scrollbarFor, scrollView, fitPage, fitView, fitSheet, WORKSHEET_WIDTH, worksheetPageTitle, fontCss, imageSize, movable, pageBounds, pathFor, screenToWorld, shapeFromDrag, teacherMaterial, textAt, textBox, textBoxOf, wheelView, zoomAt, pinchView, focusShift,
+import { COLORS, FONTS, NOTE_COLORS, ROOM_COLORS, SIZES, clampPoint, clampView, scrollbarFor, scrollView, fitPage, fitView, fitSheet, WORKSHEET_WIDTH, worksheetPageTitle, fontCss, imageSize, movable, pageBounds, pathFor, screenToWorld, shapeFromDrag, teacherMaterial, textAt, textBox, textBoxOf, TEXT_MIN_WIDTH, wheelView, zoomAt, pinchView, focusShift,
   BACKGROUNDS, MARKER_COLORS, POINTER_TOOL, backgroundOf, boardTool, copyData, fitRect, frameFrom, growBounds, isMarker, markerColor, markerWidth, movePatch, resizePatch, touchesBox, unionBounds, viewRect } from './boardModel.js';
 import { EMPTY_REMOTE, createThrottle, cursorMessage, draftMessage, dropStale, moveMessage, reduceRemote, remoteOnPage, typingMessage, viewMessage } from './liveDrafts.js';
 import { SheetFlowContext } from '../worksheet-studio/sheetFlow.js';
@@ -754,7 +754,7 @@ export default function StudentBoard({
       if (existing) { openEditor(existing); return; }
       const data = tool === 'note'
         ? { type: 'note', x: world.x, y: world.y, w: 180, h: 140, text: '', color: noteColor }
-        : { type: 'text', x: world.x, y: world.y, w: 260, h: Math.round(preset.font * 2.4), text: '', color, fontSize: preset.font, ...(font !== 'sans' ? { fontFamily: font } : {}) };
+        : { type: 'text', x: world.x, y: world.y, ...textBox('', preset.font, TEXT_MIN_WIDTH), text: '', color, fontSize: preset.font, ...(font !== 'sans' ? { fontFamily: font } : {}) };
       add(data, 'Elementi ei saanud lisada.').then((id) => { if (id) setEditing({ id, text: '', ...(tool === 'text' ? { spans: [] } : {}) }); });
       setTool('select');
       return;

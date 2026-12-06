@@ -495,6 +495,9 @@ describe('board text wraps', () => {
     expect(textBoxOf({ type: 'text', w: 1600, fontSize: 18 }, paragraph).w).toBe(TEXT_MAX_WIDTH);
     // a width the user dragged wider than the text needs is kept
     expect(textBoxOf({ type: 'text', w: 500, fontSize: 18 }, 'Tere').w).toBe(500);
+    // one word: a narrow box, also for a text that still has the old default width 260 (owner 2026-12-06, „Pood”)
+    expect(textBoxOf({ type: 'text', w: 260, fontSize: 18 }, 'Pood').w).toBeLessThan(80);
+    expect(textBoxOf({ type: 'text', w: 40, fontSize: 18 }, 'Pood').h).toBe(textBox('Pood', 18, 40).h);
   });
 });
 
