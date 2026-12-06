@@ -1,0 +1,215 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+/* KeeleSepp grammar schemes v2 (2026-12-06): 1080×1350 (4:5, phone first). Rules: docs/grammar-schemes/README.md */
+*{box-sizing:border-box}body{margin:0;font-family:"Helvetica Neue",Arial,sans-serif;color:#0d1b3e}
+.s{width:1080px;height:1350px;padding:60px 64px 70px;position:relative;overflow:hidden;background:#fff;display:flex;flex-direction:column;gap:28px}
+.t{font-size:72px;font-weight:800;letter-spacing:-1px;line-height:1.05}
+.q{font-size:46px;color:#1f4fd8;font-weight:700;margin-top:10px}
+.ru{font-size:40px;color:#5a6785;margin-top:8px}
+.B{color:#1f4fd8}
+.step{display:flex;align-items:center;gap:24px;font-size:56px}
+.num{width:76px;height:76px;border-radius:50%;background:#1f4fd8;color:#fff;font-size:44px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.box{border-radius:28px;padding:26px 32px}
+.light{background:#eaf0ff;border:4px solid #1f4fd8}
+.dark{background:#0d1b3e;color:#fff}.dark .B{color:#8fb0ff}.dark .lab small{color:#c9d6ff}
+.dash{border:4px dashed #1f4fd8}
+.dark .tile{color:#0d1b3e}.dark .tile .B{color:#1f4fd8}
+.lab{font-size:40px;font-weight:800;margin-bottom:10px}.lab small{font-size:40px;font-weight:400;color:#5a6785}
+.ex{font-size:56px;line-height:1.35}
+.ex.m{font-size:50px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.err{margin-top:auto;font-size:46px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;border-top:4px solid #dbe3f7;padding-top:24px}
+.err s{color:#5a6785;text-decoration-thickness:5px}.err small{font-size:40px;color:#5a6785;width:100%}
+.foot{position:absolute;bottom:22px;right:40px;font-size:28px;color:#5a6785}
+.arrows{display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:44px;font-weight:800;color:#1f4fd8;margin:-12px 0 -16px}
+.tile{border:4px solid #1f4fd8;border-radius:24px;padding:16px 20px;background:#fff}
+.tile .k{font-size:40px;color:#1f4fd8;font-weight:800}.tile .f{font-size:54px;font-weight:700}.tile .n{font-size:30px;color:#5a6785}
+.tb{border-collapse:separate;border-spacing:0;width:100%;font-size:50px}
+.tb th{background:#1f4fd8;color:#fff;font-size:38px;padding:14px 18px;text-align:left}
+.tb th:first-child{border-radius:18px 0 0 0}.tb th:last-child{border-radius:0 18px 0 0}
+.tb td{padding:12px 18px;border-bottom:3px solid #dbe3f7}.tb tr:nth-child(odd) td{background:#f4f7ff}
+.tb td.k{font-weight:800}
+.grp{font-size:38px;font-weight:800;color:#5a6785;margin:4px 0 -14px}
+</style></head><body>
+
+<!-- 1 nimetav-mitmus -->
+<div class="s" data-id="nimetav-mitmus">
+<div><div class="t">Nimetav mitmus</div><div class="q">kes? mis? · mitmus</div><div class="ru">много: +d · дом → дома = maja → majad</div></div>
+<div class="step"><span class="num">1</span><span>Võta omastav: laps → <b>lapse</b></span></div>
+<div class="step"><span class="num">2</span><span>Lisa <b class="B">-d</b>: lapse<b class="B">d</b></span></div>
+<div class="box light"><div class="ex">maja → maja<b class="B">d</b><br>tuba → toa<b class="B">d</b><br>raamat → raamatu<b class="B">d</b></div></div>
+<div class="box dark"><div class="lab"><small>Lauses</small></div><div class="ex m">see raamat → need raamatu<b class="B">d</b><br>Lapse<b class="B">d</b> mängivad.</div></div>
+<div class="err"><span>✘ <s>kaks raamatud</s></span><span>→</span><span>✔ <b>kaks raamatut</b></span><small>после числа — единственное число</small></div>
+<div class="foot">KeeleSepp · reegel</div></div>
+
+<!-- 2 omastav -->
+<div class="s" data-id="omastav">
+<div><div class="t">Omastav</div><div class="q">kelle? mille?</div><div class="ru">чья? — мамина книга = ema raamat</div></div>
+<div class="box light"><div class="lab">Teine põhivorm <small>(sõnastikust!)</small></div>
+<div class="ex" style="columns:2">laps → <b>lapse</b><br>tuba → <b>toa</b><br>pood → <b>poe</b><br>sõber → <b>sõbra</b></div></div>
+<div class="box dark"><div class="lab"><small>Lauses</small></div><div class="ex">See on <b class="B">sõbra</b> auto.<br><b class="B">poe</b> uks · <b class="B">laua</b> all</div></div>
+<div class="box dash"><div class="lab">Omastav + kaassõna</div><div class="ex"><b>maja</b> ees · <b>sõbra</b> juures</div></div>
+<div class="err"><span>✘ <s>pood uks</s></span><span>→</span><span>✔ <b>poe uks</b></span></div>
+<div class="foot">KeeleSepp · reegel</div></div>
+
+<!-- 3 kohakaanded -->
+<div class="s" data-id="kohakaanded">
+<div><div class="t">Kohakäänded</div><div class="q">kuhu? kus? kust?</div><div class="ru">sees = в · peal = на</div></div>
+<div class="box light" style="padding:22px 26px"><div class="lab">SEES <small>maja, kool, linn</small></div>
+<div class="three"><div class="tile"><div class="k">kuhu? →</div><div class="f">kooli<span class="B">sse</span></div></div><div class="tile"><div class="k">kus? •</div><div class="f">kooli<span class="B">s</span></div></div><div class="tile"><div class="k">kust? ←</div><div class="f">kooli<span class="B">st</span></div></div></div></div>
+<div class="box dark" style="padding:22px 26px"><div class="lab">PEAL <small>laud, saar, turg, töö</small></div>
+<div class="three"><div class="tile"><div class="k">kuhu? →</div><div class="f">laua<span class="B">le</span></div></div><div class="tile"><div class="k">kus? •</div><div class="f">laua<span class="B">l</span></div></div><div class="tile"><div class="k">kust? ←</div><div class="f">laua<span class="B">lt</span></div></div></div></div>
+<div class="ex m" style="font-size:46px"><b>minema</b> kuhu? · <b>elama</b> kus? · <b>tulema</b> kust?</div>
+<div class="err"><span>✘ <s>Elan Tallinnasse</s></span><span>→</span><span>✔ <b>Elan Tallinnas</b></span></div>
+<div class="foot">KeeleSepp · reegel</div></div>
+
+<!-- 4 kohanimed -->
+<div class="s" data-id="kohanimed">
+<div><div class="t">Kohanimed</div><div class="q">kus? kuhu? kust?</div><div class="ru">в Таллинне, на Сааремаа</div></div>
+<div class="two">
+<div class="box light"><div class="lab">Enamik: <span class="B">-s</span></div><div class="ex">Tallinna<b class="B">s</b><br>Tartu<b class="B">s</b><br>Soome<b class="B">s</b><br>Rootsi<b class="B">s</b></div></div>
+<div class="box dark"><div class="lab">…maa: <span class="B">-l</span></div><div class="ex">Saaremaa<b class="B">l</b><br>Hiiumaa<b class="B">l</b><br>Saksamaa<b class="B">l</b><br>Inglismaa<b class="B">l</b></div></div></div>
+<div class="box dash"><div class="lab">Erandid: <span class="B">-l</span></div><div class="ex m">Jõgeva<b class="B">l</b> · Tapa<b class="B">l</b> · Otepää<b class="B">l</b></div><div style="font-size:40px;color:#5a6785;margin-top:6px">Kahtluse korral vaata sõnaraamatust.</div></div>
+<div class="err"><span>✘ <s>Saaremaas</s></span><span>→</span><span>✔ <b>Saaremaal</b></span></div>
+<div class="foot">KeeleSepp · reegel</div></div>
+
+<!-- 5 vordlusaste -->
+<div class="s" data-id="vordlusaste">
+<div><div class="t">Võrdlusaste</div><div class="q">suur → suurem → kõige suurem</div><div class="ru">большой → больше → самый большой</div></div>
+<svg width="952" height="380" viewBox="0 0 952 380" font-family="Helvetica Neue,Arial">
+<rect x="0" y="250" width="290" height="120" rx="20" fill="#eaf0ff" stroke="#1f4fd8" stroke-width="5"/><text x="145" y="328" text-anchor="middle" font-size="58" font-weight="800" fill="#0d1b3e">suur</text>
+<rect x="320" y="140" width="300" height="230" rx="20" fill="#eaf0ff" stroke="#1f4fd8" stroke-width="5"/><text x="470" y="230" text-anchor="middle" font-size="44" fill="#5a6785">suure + m</text><text x="470" y="305" text-anchor="middle" font-size="58" font-weight="800" fill="#0d1b3e">suure<tspan fill="#1f4fd8">m</tspan></text>
+<rect x="650" y="10" width="302" height="360" rx="20" fill="#1f4fd8"/><text x="801" y="200" text-anchor="middle" font-size="56" font-weight="800" fill="#fff">kõige</text><text x="801" y="265" text-anchor="middle" font-size="56" font-weight="800" fill="#fff">suurem</text>
+</svg>
+<div class="box light"><div class="lab">-a → <span class="B">-em</span></div><div class="ex m">vana → van<b class="B">em</b> · pikk → pik<b class="B">em</b></div></div>
+<div class="box dash"><div class="lab">Erandid</div><div class="ex m">hea → <b>parem</b> · palju → <b>rohkem</b></div></div>
+<div class="err"><span>✘ <s>rohkem ilus</s></span><span>→</span><span>✔ <b>ilusa<span class="B">m</span></b></span></div>
+<div class="foot">KeeleSepp · reegel</div></div>
+
+<!-- 6 lihtminevik -->
+<div class="s" data-id="lihtminevik">
+<div><div class="t">Lihtminevik</div><div class="q">mis juhtus? · eile</div><div class="ru">прошедшее: что было вчера?</div></div>
+<div class="two">
+<div class="box light"><div class="lab"><span class="B">-si-</span></div><div class="ex m">ma luge<b class="B">sin</b><br>ta luge<b class="B">s</b><br>ma taht<b class="B">sin</b><br>ta taht<b class="B">is</b></div></div>
+<div class="box light"><div class="lab"><span class="B">-i-</span></div><div class="ex m">ma tul<b class="B">in</b><br>ta tul<b class="B">i</b><br>ma ol<b class="B">in</b><br>ta ol<b class="B">i</b></div></div></div>
+<div class="box dash"><div class="lab">Erandid · pähe!</div><div class="ex m">ma läksin · ta läks<br>ma sõin · ta sõi · ma jõin · ta jõi</div></div>
+<div class="box dark"><div class="lab">Eitus <small>kõik isikud</small></div><div class="ex m">ei + <b class="B">nud</b>: ma ei luge<b class="B">nud</b></div></div>
+<div class="err"><span>✘ <s>ma ei lugesin</s></span><span>→</span><span>✔ <b>ma ei lugenud</b></span></div>
+<div class="foot">KeeleSepp · reegel</div></div>
+
+<!-- 7 taisminevik -->
+<div class="s" data-id="taisminevik">
+<div><div class="t">Täisminevik</div><div class="q">olen teinud · juba, kunagi</div><div class="ru">уже сделано — важен результат сейчас</div></div>
+<div class="step" style="font-size:64px;font-weight:800"><span>olema</span><span class="B">+</span><span style="background:#1f4fd8;color:#fff;border-radius:18px;padding:4px 20px">nud</span><span class="B">=</span><span>olen tei<span class="B">nud</span></span></div>
+<div class="two">
+<div class="box light"><div class="lab">olema</div><div class="ex m">ma olen<br>ta on<br>nad on</div><div style="font-size:40px;margin-top:6px">ei ole (pole) <b>teinud</b></div></div>
+<div class="box light"><div class="lab">da → <span class="B">nud</span></div><div class="ex m">elada → ela<b class="B">nud</b><br>olla → ol<b class="B">nud</b></div><div style="font-size:40px;margin-top:6px;color:#5a6785">erand: minna → läinud</div></div></div>
+<div class="box dark"><div class="lab"><small>Lauses</small></div><div class="ex m">Olen juba söö<b class="B">nud</b>.<br>Kas oled Tartus käi<b class="B">nud</b>?</div></div>
+<div class="err"><span>✘ <s>Eile olen käinud</s></span><span>→</span><span>✔ <b>Eile käisin</b></span></div>
+<div class="foot">KeeleSepp · reegel</div></div>
+
+<!-- 8 mitmuse-omastav -->
+<div class="s" data-id="mitmuse-omastav" style="gap:22px">
+<div><div class="t">Mitmuse omastav</div><div class="q">kelle? mille? · mitmus</div><div class="ru">комната братьев = vendade tuba</div></div>
+<div class="step"><span class="num">1</span><span>Võta osastav: raamat → <b>raamatu<span class="B">t</span></b></span></div>
+<div class="step"><span class="num">2</span><span>Lõpeb <b class="B">-t</b>?</span></div>
+<div class="arrows"><div>JAH ↓</div><div>EI ↓</div></div>
+<div class="two">
+<div class="box light"><div class="lab">-t → + <span class="B">e</span></div><div class="ex">raamatut<b class="B">e</b><br>last<b class="B">e</b><br>uut<b class="B">e</b></div></div>
+<div class="box dark"><div class="lab">+ <span class="B">de</span></div><div class="ex">telefoni<b class="B">de</b><br>sõpra<b class="B">de</b><br>maja<b class="B">de</b></div></div></div>
+<div class="box dash"><div class="lab">Erandid</div><div class="ex m">need → <b>nende</b> · käsi → <b>käte</b></div></div>
+<div class="err"><span>✘ <s>raamatude</s></span><span>→</span><span>✔ <b>raamatute</b></span></div>
+<div class="foot">KeeleSepp · reegel</div></div>
+
+<!-- 9 poorded -->
+<div class="s" data-id="poorded" style="gap:22px">
+<div><div class="t">Pööramine · olevik</div><div class="q">tüvi + isiku lõpp</div><div class="ru">настоящее время: кто что делает</div></div>
+<table class="tb"><tr><th>isik</th><th>elama</th><th>lugema</th></tr>
+<tr><td class="k">ma</td><td>ela<b class="B">n</b></td><td>loe<b class="B">n</b></td></tr>
+<tr><td class="k">sa</td><td>ela<b class="B">d</b></td><td>loe<b class="B">d</b></td></tr>
+<tr><td class="k">ta</td><td>ela<b class="B">b</b></td><td>loe<b class="B">b</b></td></tr>
+<tr><td class="k">me</td><td>ela<b class="B">me</b></td><td>loe<b class="B">me</b></td></tr>
+<tr><td class="k">te</td><td>ela<b class="B">te</b></td><td>loe<b class="B">te</b></td></tr>
+<tr><td class="k">nad</td><td>ela<b class="B">vad</b></td><td>loe<b class="B">vad</b></td></tr></table>
+<div class="box dash"><div class="lab">Tüvi muutub</div><div class="ex m">lugema → <b>loe</b>n · õppima → <b>õpi</b>n</div></div>
+<div class="err"><span>✘ <s>ma ei elan</s></span><span>→</span><span>✔ <b>ma ei ela</b></span><small>erand: ta <b>on</b>, nad <b>on</b></small></div>
+<div class="foot">KeeleSepp · reegel</div></div>
+
+<!-- 10 asesonad -->
+<div class="s" data-id="asesonad">
+<div><div class="t">Isikulised asesõnad</div><div class="q">ma = mina · sa = sina · ta = tema</div><div class="ru">мне = mulle · у меня = mul</div></div>
+<table class="tb" style="font-size:48px"><tr><th>kes?</th><th>keda?</th><th>kellele?</th><th>kellel?</th></tr>
+<tr><td class="k">ma</td><td>min<b class="B">d</b></td><td>mu<b class="B">lle</b></td><td>mu<b class="B">l</b></td></tr>
+<tr><td class="k">sa</td><td>sin<b class="B">d</b></td><td>su<b class="B">lle</b></td><td>su<b class="B">l</b></td></tr>
+<tr><td class="k">ta</td><td>teda</td><td>ta<b class="B">lle</b></td><td>ta<b class="B">l</b></td></tr>
+<tr><td class="k">me</td><td>mei<b class="B">d</b></td><td>mei<b class="B">le</b></td><td>mei<b class="B">l</b></td></tr>
+<tr><td class="k">te</td><td>tei<b class="B">d</b></td><td>tei<b class="B">le</b></td><td>tei<b class="B">l</b></td></tr>
+<tr><td class="k">nad</td><td>nei<b class="B">d</b></td><td>nei<b class="B">le</b></td><td>nei<b class="B">l</b></td></tr></table>
+<div class="box dark" style="padding:20px 30px"><div class="ex m"><b class="B">Mul</b> on vend. <b class="B">Mulle</b> meeldib muusika.</div></div>
+<div class="err"><span>✘ <s>Ma meeldib</s></span><span>→</span><span>✔ <b>Mulle meeldib</b></span><small>kelle? minu, sinu, tema, meie, teie, nende</small></div>
+<div class="foot">KeeleSepp · reegel</div></div>
+
+<!-- 11 kaassonad-koht -->
+<div class="s" data-id="kaassonad-koht">
+<div><div class="t">Kaassõnad</div><div class="q">kus? · omastav + kaassõna</div><div class="ru">на · под · перед · за · рядом</div></div>
+<div class="three" style="gap:18px">
+<div class="tile" style="text-align:center;padding:14px"><svg width="240" height="150" viewBox="0 0 240 150"><rect x="60" y="70" width="120" height="70" rx="8" fill="#eaf0ff" stroke="#1f4fd8" stroke-width="5"/><circle cx="120" cy="44" r="24" fill="#0d1b3e"/></svg><div class="f">laua <span class="B">peal</span></div></div>
+<div class="tile" style="text-align:center;padding:14px"><svg width="240" height="150" viewBox="0 0 240 150"><rect x="40" y="30" width="160" height="16" rx="5" fill="#1f4fd8"/><rect x="52" y="46" width="12" height="96" fill="#1f4fd8"/><rect x="176" y="46" width="12" height="96" fill="#1f4fd8"/><circle cx="120" cy="116" r="24" fill="#0d1b3e"/></svg><div class="f">laua <span class="B">all</span></div></div>
+<div class="tile" style="text-align:center;padding:14px"><svg width="240" height="150" viewBox="0 0 240 150"><rect x="20" y="60" width="120" height="80" rx="8" fill="#eaf0ff" stroke="#1f4fd8" stroke-width="5"/><circle cx="190" cy="114" r="24" fill="#0d1b3e"/></svg><div class="f">laua <span class="B">kõrval</span></div></div>
+</div>
+<div class="two" style="gap:18px">
+<div class="tile" style="text-align:center;padding:14px"><svg width="300" height="150" viewBox="0 0 300 150"><rect x="80" y="40" width="140" height="90" rx="8" fill="#eaf0ff" stroke="#1f4fd8" stroke-width="5"/><circle cx="150" cy="112" r="32" fill="#0d1b3e"/></svg><div class="f">laua <span class="B">ees</span></div><div class="n">pall on meie pool</div></div>
+<div class="tile" style="text-align:center;padding:14px"><svg width="300" height="150" viewBox="0 0 300 150"><circle cx="150" cy="34" r="32" fill="#0d1b3e"/><rect x="80" y="40" width="140" height="90" rx="8" fill="#eaf0ff" stroke="#1f4fd8" stroke-width="5"/></svg><div class="f">laua <span class="B">taga</span></div><div class="n">pall on peidus</div></div></div>
+<div class="ex m" style="font-size:42px">kuhu? <b>peale, alla, ette, taha</b><br>kust? <b>pealt, alt, eest, tagant</b></div>
+<div class="err"><span>✘ <s>laud all</s></span><span>→</span><span>✔ <b>laua all</b></span></div>
+<div class="foot">KeeleSepp · reegel</div></div>
+
+<!-- 12 arvsonad -->
+<div class="s" data-id="arvsonad" style="gap:22px">
+<div><div class="t">Arvsõnad</div><div class="q">mitu? · mitmes?</div><div class="ru">после числа — единственное число</div></div>
+<div class="box light"><div class="lab">2, 3, mitu … + ainsuse osastav</div><div class="ex">kaks raamatu<b class="B">t</b><br>kolm las<b class="B">t</b><br>mitu õun<b class="B">a</b></div><div style="font-size:40px;margin-top:6px">aga: üks raamat <span style="color:#5a6785">(nimetav)</span></div></div>
+<div class="box dark"><div class="lab"><small>Käändes — mõlemad</small></div><div class="ex m">kahe lapse<b class="B">ga</b> · kolme<b class="B">s</b> linna<b class="B">s</b></div></div>
+<div class="box dash"><div class="lab">Mitmes?</div><div class="ex m">1. esimene · 2. teine · 3. kolmas<br>5. mail = viiendal mail</div></div>
+<div class="err"><span>✘ <s>kaks raamatud</s></span><span>→</span><span>✔ <b>kaks raamatut</b></span></div>
+<div class="foot">KeeleSepp · reegel</div></div>
+
+<!-- 13 pohivormid -->
+<div class="s" data-id="pohivormid">
+<div><div class="t">Põhivormid</div><div class="q">õpi sõna koos kolme vormiga</div><div class="ru">три формы из словаря — учи слово сразу с ними</div></div>
+<table class="tb"><tr><th>kes? mis?</th><th>kelle?</th><th>keda? mida?</th></tr>
+<tr><td class="k">maja</td><td>maja</td><td>maja</td></tr>
+<tr><td class="k">laps</td><td>laps<b class="B">e</b></td><td>las<b class="B">t</b></td></tr>
+<tr><td class="k">tuba</td><td><b class="B">toa</b></td><td>tuba</td></tr>
+<tr><td class="k">pood</td><td><b class="B">poe</b></td><td>pood<b class="B">i</b></td></tr></table>
+<div class="box dark"><div class="lab"><small>Omastava tüvi → teised käänded</small></div><div class="ex m">lapse → lapse<b class="B">s</b> · lapse<b class="B">le</b> · lapse<b class="B">ga</b></div></div>
+<div class="err"><span>✘ <s>poodis</s></span><span>→</span><span>✔ <b>poe<span class="B">s</span></b></span><small>lõpp tuleb omastavale: poe → poes</small></div>
+<div class="foot">KeeleSepp · reegel</div></div>
+
+<!-- 14 neliteist-kaanet -->
+<div class="s" data-id="neliteist-kaanet" style="gap:20px">
+<div><div class="t">14 käänet · maja</div><div class="ru">lõpp tuleb omastavale: maja</div></div>
+<div class="grp">PÕHIKÄÄNDED</div>
+<div class="three"><div class="tile"><div class="k">kes? mis?</div><div class="f">maja</div><div class="n">nimetav</div></div><div class="tile"><div class="k">kelle?</div><div class="f">maja</div><div class="n">omastav</div></div><div class="tile"><div class="k">keda? mida?</div><div class="f">maja</div><div class="n">osastav</div></div></div>
+<div class="grp">SEES</div>
+<div class="three"><div class="tile"><div class="k">kuhu?</div><div class="f">maja<span class="B">sse</span></div><div class="n">ka: majja</div></div><div class="tile"><div class="k">kus?</div><div class="f">maja<span class="B">s</span></div></div><div class="tile"><div class="k">kust?</div><div class="f">maja<span class="B">st</span></div></div></div>
+<div class="grp">PEAL</div>
+<div class="three"><div class="tile"><div class="k">kuhu?</div><div class="f">maja<span class="B">le</span></div></div><div class="tile"><div class="k">kus?</div><div class="f">maja<span class="B">l</span></div></div><div class="tile"><div class="k">kust?</div><div class="f">maja<span class="B">lt</span></div></div></div>
+<div class="grp">VIIMASED 5</div>
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px"><div class="tile" style="padding:12px"><div class="k" style="font-size:30px">milleks?</div><div class="f" style="font-size:42px">-<span class="B">ks</span></div></div><div class="tile" style="padding:12px"><div class="k" style="font-size:30px">milleni?</div><div class="f" style="font-size:42px">-<span class="B">ni</span></div></div><div class="tile" style="padding:12px"><div class="k" style="font-size:30px">millena?</div><div class="f" style="font-size:42px">-<span class="B">na</span></div></div><div class="tile" style="padding:12px"><div class="k" style="font-size:30px">milleta?</div><div class="f" style="font-size:42px">-<span class="B">ta</span></div></div><div class="tile" style="padding:12px"><div class="k" style="font-size:30px">millega?</div><div class="f" style="font-size:42px">-<span class="B">ga</span></div></div></div>
+<div class="box dark" style="padding:18px 28px;margin-top:6px"><div class="ex m" style="font-size:44px">mitmus: maja<b class="B">de</b> → majade<b class="B">s</b>, majade<b class="B">ga</b></div></div>
+<div class="foot">KeeleSepp · reegel</div></div>
+
+<!-- 15 mitmuse-osastav -->
+<div class="s" data-id="mitmuse-osastav">
+<div><div class="t">Mitmuse osastav</div><div class="q">keda? mida? · palju</div><div class="ru">много чего: ostan õunu = покупаю яблоки</div></div>
+<div class="step"><span class="num">1</span><span>Palju: Ostan õun<b class="B">u</b>.</span></div>
+<div class="step"><span class="num">2</span><span>Lõpud:</span></div>
+<div class="three">
+<div class="box light" style="padding:20px 24px"><div class="lab B">-sid</div><div class="ex m">maja<b class="B">sid</b><br>auto<b class="B">sid</b></div></div>
+<div class="box light" style="padding:20px 24px"><div class="lab B">-id</div><div class="ex m">raamatu<b class="B">id</b><br>pu<b class="B">id</b></div></div>
+<div class="box light" style="padding:20px 24px"><div class="lab B">-e -i -u</div><div class="ex m">kool<b class="B">e</b><br>laps<b class="B">i</b></div></div></div>
+<div class="box dash"><div class="lab">Ei tea?</div><div class="ex m">Vaata sõnastikust. Sageli sobib <b class="B">-sid</b>: maju = maja<b class="B">sid</b></div></div>
+<div class="err"><span>✘ <s>kaks õunu</s></span><span>→</span><span>✔ <b>kaks õuna</b></span><small>mitu, kaks + ainsus</small></div>
+<div class="foot">KeeleSepp · reegel</div></div>
+
+</body></html>

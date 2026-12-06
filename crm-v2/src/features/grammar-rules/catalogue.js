@@ -58,7 +58,7 @@ export const GRAMMAR_RULES = Object.freeze([
   {
     id: 'kohakaanded', title: 'Kohakäänded: kus? kuhu? kust?', levels: ['A2', 'B1', 'B2', 'kool'],
     keywords: ['kohakääne', 'kus', 'kuhu', 'kust', 'sees', 'peal', '-sse', '-s', '-st', '-le', '-l', '-lt'],
-    text: 'Kuus kohakäänet: sees -sse, -s, -st ja peal -le, -l, -lt.\nKuhu? lossi(sse), mäele. Kus? lossis, mäel. Kust? lossist, mäelt.\nTegusõna valib küsimuse: minema kuhu?, elama kus?, tulema kust?',
+    text: 'Kuus kohakäänet: sees -sse, -s, -st ja peal -le, -l, -lt.\nKuhu? kooli(sse), lauale. Kus? koolis, laual. Kust? koolist, laualt.\nTegusõna valib küsimuse: minema kuhu?, elama kus?, tulema kust?',
     scheme: scheme('kohakaanded'),
   },
   {
@@ -88,7 +88,7 @@ export const GRAMMAR_RULES = Object.freeze([
   {
     id: 'vordlusaste', title: 'Võrdlusaste ja ülivõrre', levels: ['A2', 'B1', 'kool'],
     keywords: ['võrdlus', 'võrdlusaste', 'keskvõrre', 'ülivõrre', '-m', 'kõige', 'kui', 'suurem', 'parem', '-im'],
-    text: 'Keskvõrre: omastav + -m: suur → suure → suurem, ilus → ilusa → ilusam.\nVõrdlus: Tartu on väiksem kui Tallinn.\nÜlivõrre: kõige + keskvõrre: kõige suurem (ka suurim).\nErandid: hea → parem, palju → rohkem.',
+    text: 'Keskvõrre: omastav + -m: suur → suure → suurem, ilus → ilusa → ilusam.\nVõrdlus: Tartu on väiksem kui Tallinn.\nÜlivõrre: kõige + keskvõrre: kõige suurem (ka suurim).\nKahesilbilised -a-ga: vana → vanem, pikk → pikem.\nErandid: hea → parem, palju → rohkem.',
     scheme: scheme('vordlusaste'),
   },
   {
@@ -106,7 +106,7 @@ export const GRAMMAR_RULES = Object.freeze([
   {
     id: 'lihtminevik-i', title: 'Lihtminevik: -i-vormid ja erandid', levels: ['B1'],
     keywords: ['lihtminevik', '-i', 'erand', 'olin', 'tulin', 'läksin', 'sõin', 'jõin', 'tegin', 'nägin'],
-    text: 'Osa tegusõnu saab -i-: tulema → ma tulin, olema → ma olin, saama → ma sain.\nTa-vormis on lõpp -i: ta tuli, ta oli, ta sai.\nErandid tuleb pähe õppida: minema → läksin, sööma → sõin, jooma → jõin, tegema → tegin, nägema → nägin.',
+    text: 'Osa tegusõnu saab -i-: tulema → ma tulin, olema → ma olin, saama → ma sain.\nTa-vormis on lõpp -i: ta tuli, ta oli, ta sai.\nErandid tuleb pähe õppida: minema → läksin, sööma → sõin, jooma → jõin, tooma → tõin.',
     scheme: scheme('lihtminevik'),
   },
   {
@@ -142,7 +142,7 @@ export const GRAMMAR_RULES = Object.freeze([
   {
     id: 'poorded', title: 'Tegusõna pööramine olevikus', levels: ['A2', 'kool'],
     keywords: ['pööramine', 'olevik', 'isik', '-n', '-d', '-b', '-me', '-te', '-vad', 'tüvi'],
-    text: 'Isiku lõpud: ma -n, sa -d, ta -b, me -me, te -te, nad -vad.\nTüve leiad ma-tegevusnimest, vahel astmevaheldusega: elama → elan, ootama → ootan, lugema → loen.\nTa-vormis on lõpp -b: ta elab, ta loeb (erand: ta on).',
+    text: 'Isiku lõpud: ma -n, sa -d, ta -b, me -me, te -te, nad -vad.\nTüve leiad ma-tegevusnimest, vahel astmevaheldusega: elama → elan, lugema → loen, õppima → õpin.\nTa-vormis on lõpp -b: ta elab, ta loeb (erand: ta on).',
     scheme: scheme('poorded'),
   },
   {
@@ -166,7 +166,7 @@ export const GRAMMAR_RULES = Object.freeze([
   {
     id: 'pohivormid', title: 'Käändsõna põhivormid', levels: ['A2', 'B1', 'kool'],
     keywords: ['põhivorm', 'nimetav', 'omastav', 'osastav', 'sõnastik', 'käänamine', 'tüvi'],
-    text: 'Põhivormid: nimetav, omastav, osastav — maja, maja, maja; laps, lapse, last; tuba, toa, tuba.\nSõnastikus on alati kolm põhivormi.\nOmastava tüvest saab teised käänded: lapse → lapses, lapsele, lapsega.',
+    text: 'Põhivormid: nimetav, omastav, osastav — maja, maja, maja; laps, lapse, last; tuba, toa, tuba.\nÕpi sõna koos kolme põhivormiga.\nOmastava tüvest saab teised käänded: lapse → lapses, lapsele, lapsega.',
     scheme: scheme('pohivormid'),
   },
   {
@@ -184,14 +184,14 @@ export const GRAMMAR_RULES = Object.freeze([
   {
     id: 'mitmuse-osastav', title: 'Mitmuse osastav: -id, -sid, -e, -i, -u', levels: ['B1', 'kool'],
     keywords: ['mitmus', 'osastav', '-id', '-sid', '-e', '-i', '-u', 'keda', 'mida', 'mitmuse osastav'],
-    text: 'Mitmuse osastav vastab küsimusele keda? mida? (mitu asja): ostan õunu, näen lapsi.\nLõpud: -sid (majasid, autosid), -id (raamatuid, puid) või ainult täishäälik -e, -i, -u (koole, lapsi, jalgu).\nMõnel sõnal on kaks vormi: maju ja majasid.',
+    text: 'Mitmuse osastav vastab küsimusele keda? mida? (palju asju): ostan õunu, näen lapsi.\nLõpud: -sid (majasid, autosid), -id (raamatuid, puid) või ainult täishäälik -e, -i, -u (koole, lapsi, jalgu).\nMõnel sõnal on kaks vormi: maju ja majasid.\nPärast arvsõna ja sõna „mitu” on ainsuse osastav: kaks õuna, mitu õuna.',
     scheme: scheme('mitmuse-osastav'),
   },
   {
     id: 'kohanimed', title: 'Kohanimede käänamine: Tallinnas, Saaremaal', levels: ['A2', 'B1', 'kool'],
     keywords: ['kohanimi', 'linn', 'riik', 'saar', 'Tallinn', 'Saaremaa', 'Eesti', '-maa', 'kus', 'kuhu'],
     text: 'Enamik kohanimesid saab sisekohakäände: Tallinnas, Tartusse, Soomest, Rootsis.\n-maa-lõpulised nimed saavad väliskohakäände: Saaremaal, Hiiumaale, Saksamaalt, Inglismaal.\nMõni linn on erand: Jõgeval, Tapal, Otepääl. Kahtluse korral vaata sõnaraamatust.',
-    scheme: scheme('kohakaanded'),
+    scheme: scheme('kohanimed'),
   },
   {
     id: 'uhildumine', title: 'Omadussõna ühildumine nimisõnaga', levels: ['A2', 'B1', 'kool'],

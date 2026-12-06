@@ -33,8 +33,9 @@ export function GovLine({ gov, quote = '' }) {
 }
 
 /**
- * The card of a rule bookmark: title, the scheme (tap → full screen), the short rule text, „Mis mõjutab?” and the
- * teacher's own words. `rule` is the stored ref ({ id, title } or a teacher's own rule). Used on the board (with
+ * The card of a rule bookmark, in the order a student needs it (owner 2026-12-06): title, „Mis mõjutab?” (his own word),
+ * the teacher's own words, the scheme (4:5, tap → full screen) and the short rule text. Level chips only for the teacher
+ * (`onEdit`). `rule` is the stored ref ({ id, title } or a teacher's own rule). Used on the board (with
  * `onClose`, `onEdit`) and in „Minu vead” (inline).
  */
 export default function RuleCard({ rule: ref, gov = null, quote = '', note = '', onClose, onEdit, inline = false }) {
@@ -48,17 +49,18 @@ export default function RuleCard({ rule: ref, gov = null, quote = '', note = '',
     <header>
       <BookOpen size={16} aria-hidden="true" />
       <strong>{rule.title}</strong>
-      {levels.map((level) => <span key={level} className="gr-chip">{level}</span>)}
+      {onEdit ? levels.map((level) => <span key={level} className="gr-chip">{level}</span>) : null}
       {rule.own ? <span className="gr-chip gr-chip--own">Õpetaja reegel</span> : null}
       {onClose ? <button type="button" className="gr-card__close" aria-label="Sulge reegel" onClick={onClose}><X size={16} /></button> : null}
     </header>
+    <GovLine gov={gov} quote={quote} />
+    {note ? <p className="gr-card__note">{note}</p> : null}
     {rule.scheme ? <button type="button" className="gr-card__scheme" aria-label="Ava skeem suurelt" onClick={() => setZoom(true)}>
       <img src={rule.scheme} alt={`Skeem: ${rule.title}`} loading="lazy" />
       <span className="gr-card__zoom" aria-hidden="true"><Maximize2 size={14} /></span>
     </button> : null}
+    {rule.scheme ? <p className="gr-card__hint" aria-hidden="true">Puuduta — suurem · нажми — крупнее</p> : null}
     {lines.length ? <div className="gr-card__text">{lines.map((item, index) => <p key={index}>{item}</p>)}</div> : null}
-    <GovLine gov={gov} quote={quote} />
-    {note ? <p className="gr-card__note">{note}</p> : null}
     {onEdit ? <footer><button type="button" className="gr-card__edit" onClick={onEdit}><PenLine size={14} aria-hidden="true" /> Muuda</button></footer> : null}
     {zoom ? <SchemeViewer src={rule.scheme} title={rule.title} onClose={() => setZoom(false)} /> : null}
   </div>;

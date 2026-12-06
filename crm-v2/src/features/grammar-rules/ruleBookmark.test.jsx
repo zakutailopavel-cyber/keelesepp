@@ -114,6 +114,17 @@ describe('RuleCard', () => {
     expect(screen.queryByRole('dialog', { name: /Skeem:/ })).toBeNull();
   });
 
+  it('student order: „Mis mõjutab?” before the scheme, level chips only for the teacher (onEdit)', () => {
+    const { unmount } = render(<RuleCard rule={{ id: 'kohakaanded' }} gov={gov} quote="muuseumi" onClose={() => {}} />);
+    const gov1 = screen.getByLabelText('Mis mõjutab?');
+    const scheme = screen.getByRole('button', { name: 'Ava skeem suurelt' });
+    expect(gov1.compareDocumentPosition(scheme) & globalThis.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByText('A2')).toBeNull();
+    unmount();
+    render(<RuleCard rule={{ id: 'kohakaanded' }} onEdit={() => {}} />);
+    expect(screen.getByText('A2')).toBeInTheDocument();
+  });
+
   it('a rule without a scheme shows its text only', () => {
     render(<RuleCard rule={{ id: 'sest-kuna' }} inline />);
     expect(screen.queryByRole('button', { name: 'Ava skeem suurelt' })).toBeNull();
