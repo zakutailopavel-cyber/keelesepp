@@ -1,3 +1,9 @@
+## 2026-12-06 — Reegli skeemid, partii 1: 10 kooliteemat (agent/grammar-schemes-1)
+
+- Main: `c77c6a5`. Omanik: „Да” skeemidele (~62 reeglit ilma skeemita). Partii 1 = koolitasemega teemad: nimetav-mitmus, omastav, vordlusaste, poorded, asesonad, kaassonad-koht, arvsonad, pohivormid, neliteist-kaanet, mitmuse-osastav.
+- Tehtud: 10 PNG 1600×900 (72–125 KB) `crm-v2/public/grammar-schemes/<id>.png`, `catalogue.js` `scheme: scheme('<id>')`. Sisu = reegli enda tekst (catalogue.js), stiil nagu olemasolevad 4 skeemi (sinine/tumesinine/valge). Allikas `docs/grammar-schemes/batch-1.html`, renderdus `cd docs/grammar-schemes && node shot.mjs batch-1.html` (kirjutab `out/<data-id>.png`; playwright e2e/node_modules-st).
+- Kontrollid: `npx vitest run src/features/grammar-rules` 20/20; renderdusel ülevoolu 0; kõik 10 pilti vaadatud.
+- Lõpetamata: ~48 reeglit ilma skeemita. Järgmine partii: ülejäänud kooliteemad (uhildumine, astmevaheldus, lyhike-sisseutlev, ilmautlev-kaasautlev, olev-saav, ma-da-tegevusnimi, tingiv-koneviis, enneminevik, sihitis, kaudne-kone, umbisikuline, sonajarg, kesksonad, ma-tegevusnime-vormid, relatiivlaused, liitlause-koma).
 ## 2026-12-06 — Avalik leht /ru/: inglise keele kursuste hinnad turu keskmise järgi (agent/site-ru-english-prices)
 
 - Main: `ae58a1b`. Omanik: „leia Tallinna keskmine ja pane”. Vanad hinnad 960/1560/1800/2100/2500 € → **A1 1400, A2 1500, B1 1550, B2 1800, C1 1800 €** (`ru/index.html` kaardid + JSON-LD). Eesti keele hinnad ja 25 €/60 min ei muutunud.
