@@ -286,10 +286,10 @@ export const GRAMMAR_RULES = Object.freeze([
     scheme: null,
   },
   {
-    id: 'kaudne-kone', title: 'Kaudne kõne: -vat', levels: ['B2', 'C1', 'kool'],
+    id: 'kaudne-kone', title: 'Kaudne kõneviis: -vat', levels: ['B2', 'C1', 'kool'],
     keywords: ['kaudne', 'kaudne kõne', 'kaudne kõneviis', '-vat', 'olevat', 'räägitakse', 'refereerimine', 'ütles, et'],
     text: 'Kaudne kõneviis (-vat) näitab, et info on kellegi teise sõnad: Ta olevat haige. Kevadel tulevat uus seadus.\nMinevikus: olevat + nud: Ta olevat käinud Pariisis.\nKaudne kõne et-lausega: Ta ütles, et on haige.',
-    scheme: null,
+    scheme: scheme('kaudne-kone'),
   },
   {
     id: 'umbisikuline', title: 'Umbisikuline tegumood: -takse, -ti', levels: ['B2', 'kool'],
@@ -300,14 +300,14 @@ export const GRAMMAR_RULES = Object.freeze([
   {
     id: 'sonajarg', title: 'Sõnajärg', levels: ['B2', 'kool'],
     keywords: ['sõnajärg', 'pöördsõnajärg', 'öeldis', 'teisel kohal', 'v2', 'kõrvallause'],
-    text: 'Põhilauses on pöördeline tegusõna tavaliselt teisel kohal: Täna lähen ma kooli. Homme tuleb ema.\nKüsimuses kas-sõnaga: Kas sa tuled?\nKõrvallauses on tegusõna sageli lõpus: …, et ta homme tuleb.',
-    scheme: null,
+    text: 'Põhilauses on pöördeline tegusõna tavaliselt teisel kohal: Täna lähen ma kooli. Homme tuleb ema.\nKüsimuses kas-sõnaga: Kas sa tuled?\nKõrvallauses on tegusõna sageli lõpus: …, et ta homme tuleb.\nAsesõnaga võib ka: Täna ma lähen kooli.',
+    scheme: scheme('sonajarg'),
   },
   {
     id: 'kesksonad', title: 'Kesksõnad: -v, -nud, -tud', levels: ['B2', 'kool'],
     keywords: ['kesksõna', 'partitsiip', '-v', '-nud', '-tud', '-dud', '-ud', 'lugev', 'loetud', 'lugenud', 'des'],
-    text: 'Kesksõna on tegusõnast tehtud omadussõna.\n-v (tegija, praegu): lugev õpilane, kasvav laps. -nud (tegija, tegi): väsinud õpilane, kukkunud õun.\n-tud/-dud (millega midagi tehti): loetud raamat, keedetud muna.\ndes-vorm (samal ajal): Ta laulis koristades.',
-    scheme: null,
+    text: 'Kesksõna on tegusõnast tehtud omadussõna.\n-v (tegija, praegu): lugev õpilane, kasvav laps. -nud (tegija, tegi): väsinud õpilane, kukkunud õun.\n-tud/-dud (millega midagi tehti): loetud raamat, keedetud muna.\ndes-vorm (pole kesksõna; samal ajal): Ta laulis koristades.',
+    scheme: scheme('kesksonad'),
   },
   {
     id: 'des-vorm', title: 'des-vorm: lugedes, minnes', levels: ['B2', 'C1'],
@@ -344,7 +344,7 @@ export const GRAMMAR_RULES = Object.freeze([
     id: 'ma-tegevusnime-vormid', title: 'ma-tegevusnime vormid: -mas, -mast, -maks, -mata', levels: ['C1', 'kool'],
     keywords: ['ma-tegevusnimi', '-mas', '-mast', '-maks', '-mata', 'käändelised vormid', 'infinitiiv'],
     text: 'Kuhu? -ma: lähen ujuma. Kus? -mas: olen ujumas. Kust? -mast: tulen ujumast.\nMilleks? -maks: raha reisimaks (= et reisida).\nIlma? -mata: lahkus ütlemata (= ilma ütlemata). Kuidas? -mata: lugemata raamat.',
-    scheme: null,
+    scheme: scheme('ma-tegevusnime-vormid'),
   },
   {
     id: 'lyhendatud-tarindid', title: 'Kesksõnad ja lühendatud tarindid', levels: ['C1'],
@@ -368,7 +368,7 @@ export const GRAMMAR_RULES = Object.freeze([
     id: 'relatiivlaused', title: 'Relatiivlaused: mis, kes, mille', levels: ['B2', 'C1', 'kool'],
     keywords: ['relatiivlause', 'mis', 'kes', 'mida', 'mille', 'kelle', 'kõrvallause', 'koma', 'täiendlause'],
     text: 'Relatiivlause täpsustab sõna: Raamat, mida ma loen, on huvitav.\nKes = inimene, mis = asi: Mees, kes seal seisab, on mu isa.\nSidesõna kääne sõltub kõrvallausest: Linn, kus ma elan; sõber, kellega ma räägin.\nRelatiivlause eraldatakse komadega.',
-    scheme: null,
+    scheme: scheme('relatiivlaused'),
   },
   {
     id: 'korvallaused', title: 'Kõrvallausete süsteem', levels: ['C1'],
@@ -397,8 +397,8 @@ export const GRAMMAR_RULES = Object.freeze([
   {
     id: 'liitlause-koma', title: 'Liitlause ja koma', levels: ['B1', 'kool'],
     keywords: ['koma', 'liitlause', 'rindlause', 'põimlause', 'et', 'aga', 'ja', 'sest', 'kui', 'kirjavahemärk'],
-    text: 'Liitlauses on mitu osalauset. Aga, kuid, vaid ette käib koma: Ma tulen, aga hiljem.\nSidesõnade ja, ning, ega, või ette koma ei panda: Ta tuli koju ja jõi teed.\nKõrvallause (et, kui, sest, kes, mis) eraldatakse alati komaga: Ma arvan, et ta tuleb.',
-    scheme: null,
+    text: 'Liitlauses on mitu osalauset. Aga, kuid, vaid ette käib koma: Ma tulen, aga hiljem.\nSidesõnade ja, ning, ega, või ette koma tavaliselt ei panda: Ta tuli koju ja jõi teed.\nKõrvallause (et, kui, sest, kes, mis) eraldatakse komaga: Ma arvan, et ta tuleb. Aga võrdluses koma ei ole: pikem kui mina.',
+    scheme: scheme('liitlause-koma'),
   },
   {
     id: 'kirjavahemargid', title: 'Kirjavahemärgid keerukas lauses', levels: ['C1'],

@@ -1,3 +1,13 @@
+## 2026-12-07 — Reegli skeemid, partii 3: 6 kooliteemat (agent/grammar-schemes-4)
+
+- main kontrollitud: f24bafe (2026-12-07). Haru `agent/grammar-schemes-4`, PR vt GitHub.
+- Uued skeemid v2 vormis: kaudne-kone, sonajarg, kesksonad, ma-tegevusnime-vormid, relatiivlaused, liitlause-koma. PNG `crm-v2/public/grammar-schemes/`, lähtekood `docs/grammar-schemes/schemes.html` lõpus.
+- Metoodiku kontroll enne liitmist; parandatud: sõnajärje vale ✘ („Täna ma lähen kooli” on lubatud → uus ✘ „Homme ema tuleb”), koma „tavaliselt” + Erandid (kõrvallause lõpp enne ja; kui võrdluses), kaudne kõneviis (termin), des-vorm pole kesksõna, -dud näide, ma-vormid pealkiri.
+- `catalogue.js`: 6 reeglil `scheme(...)`; tekst sünkroonitud (pealkiri „Kaudne kõneviis: -vat”, asesõnaga sõnajärg, koma „tavaliselt” ja võrdlus, des-vorm).
+- Kontroll: vitest grammar-rules 21/21, eslint catalogue.js OK, ülevool 0.
+- Piirang: ~21 reeglit veel ilma skeemita (A2–C1).
+- Järgmine samm: partii 4 (A2/B1 reeglid) + metoodiku kontroll.
+
 ## 2026-12-06 — Reegli skeemid, partii 2: 10 kooliteemat (agent/grammar-schemes-3)
 
 - main kontrollitud: ed8a326 (2026-12-06). Haru `agent/grammar-schemes-3`, PR vt GitHub.
