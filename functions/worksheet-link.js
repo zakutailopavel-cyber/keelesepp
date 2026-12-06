@@ -24,6 +24,11 @@ const MAX_ATTEMPTS_PER_LINK = 200;
 const MAX_NEW_ATTEMPTS_PER_HOUR = 60;
 const MAX_SAVES_PER_MINUTE = 60;
 const LIST_LIMIT = 50;
+// spoken answers (same limits as the older sheet link, functions/sheet-link.js)
+const MAX_RECORDING_BYTES = 6 * 1024 * 1024;
+const MAX_RECORDINGS_PER_ATTEMPT = 30;
+const MAX_RECORDING_BYTES_PER_ATTEMPT = 60 * 1024 * 1024;
+const MAX_UPLOADS_PER_MINUTE = 10;
 const INBOX_LIMIT = 50;
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
@@ -337,10 +342,10 @@ function rateLimit(attempt, nowMs) {
 const optionalName = (name) => (cleanText(name, 61) ? cleanName(name) : "");
 
 // autosave / „Salvesta”: a handed-in attempt is never turned back; a card's homework follows the answers
-async function saveWorksheetLinkAttempt({ db, token, attemptId, secret, answers, childName, nowMs = Date.now() }) {
+async function saveWorksheetLinkAttempt({ db, token, attemptId, secret, answers, childName, recordingPrefix = () => "", nowMs = Date.now() }) {
   const { ref: linkRef, link } = await linkByToken(db, token, nowMs);
   const { ref } = await openAttempt(db, linkRef.id, attemptId, secret);
-  const clean = cleanAnswers(answers);
+  const clean = cleanAnswers(answers, { recordingPrefix: recordingPrefix(attemptId) });
   const name = link.studentId ? "" : optionalName(childName);
   const assignmentRef = link.assignmentId ? db.collection("worksheetAssignments").doc(link.assignmentId) : null;
   return db.runTransaction(async (tx) => {
@@ -356,11 +361,11 @@ async function saveWorksheetLinkAttempt({ db, token, attemptId, secret, answers,
 // „Esita vastused”: the player's automatic check is stored with the answers, once. The teacher's bell shows it
 // (`unseen`); on a card's link the first hand-in also submits the card's homework like the student cabinet does
 // (crm-v2 homework.js submitWorksheet: status 'done', completedAt, seenByTeacher false).
-async function submitWorksheetLinkAttempt({ db, token, attemptId, secret, answers, score, errorLog, childName, nowMs = Date.now() }) {
+async function submitWorksheetLinkAttempt({ db, token, attemptId, secret, answers, score, errorLog, childName, recordingPrefix = () => "", nowMs = Date.now() }) {
   const { ref: linkRef, link } = await linkByToken(db, token, nowMs);
   const { ref } = await openAttempt(db, linkRef.id, attemptId, secret);
   const name = link.studentId ? cleanText(link.studentName, 60) || "Õpilane" : cleanName(childName);
-  const clean = cleanAnswers(answers);
+  const clean = cleanAnswers(answers, { recordingPrefix: recordingPrefix(attemptId) });
   const cleanedScore = cleanScore(score);
   const log = cleanErrorLog(errorLog);
   const assignmentRef = link.assignmentId ? db.collection("worksheetAssignments").doc(link.assignmentId) : null;
@@ -394,8 +399,41 @@ async function assessWorksheetLinkAttempt({ db, token, attemptId, secret, diffic
   return selfAssessment;
 }
 
+// a speaking task's recording: into Storage under the attempt (no client Storage rule — the url's download token
+// reads it; the teacher's attempt page and the card's homework play it from the answers)
+async function uploadWorksheetLinkRecording({ db, bucket, token, attemptId, secret, blockId, contentType, data, nowMs = Date.now() }) {
+  const { ref: linkRef } = await linkByToken(db, token, nowMs);
+  const { ref, attempt } = await openAttempt(db, linkRef.id, attemptId, secret);
+  if (attempt.status === "done") throw fail(409, "Töö on juba esitatud.");
+  const type = String(contentType || "").split(";")[0];
+  if (!/^audio\/[a-z0-9.+-]+$/.test(type)) throw fail(400, "Salvestus ei ole helifail.");
+  const bytes = Buffer.from(String(data || ""), "base64");
+  if (!bytes.length) throw fail(400, "Salvestus on tühi.");
+  if (bytes.length > MAX_RECORDING_BYTES) throw fail(413, "Salvestus on liiga pikk. Salvesta lühem vastus.");
+  // reserve the quota before storing: count, total size and rate per attempt; over any of them -> 429
+  await db.runTransaction(async (tx) => {
+    const current = (await tx.get(ref)).data();
+    const sameMinute = nowMs - (Number(current.recWindowStart) || 0) < 60_000;
+    const inWindow = sameMinute ? (Number(current.recWindowCount) || 0) : 0;
+    const count = Number(current.recCount) || 0;
+    const total = Number(current.recBytes) || 0;
+    if (inWindow >= MAX_UPLOADS_PER_MINUTE || count >= MAX_RECORDINGS_PER_ATTEMPT || total + bytes.length > MAX_RECORDING_BYTES_PER_ATTEMPT) throw fail(429, "Liiga palju salvestusi. Oota hetk.");
+    tx.update(ref, { recCount: count + 1, recBytes: total + bytes.length, recWindowStart: sameMinute ? current.recWindowStart : nowMs, recWindowCount: inWindow + 1 });
+  });
+  const extension = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
+  const safeBlock = String(blockId || "plokk").replace(/[^\w-]+/g, "-").slice(0, 40);
+  const path = `worksheetLinkAttempts/${attemptId}/rec_${safeBlock}_${nowMs}.${extension}`;
+  const downloadToken = crypto.randomUUID();
+  await bucket.file(path).save(bytes, { resumable: false, metadata: { contentType: type, metadata: { firebaseStorageDownloadTokens: downloadToken } } });
+  return { url: `${recordingPrefixOf(bucket.name, attemptId)}${encodeURIComponent(path.split("/").pop())}?alt=media&token=${downloadToken}` };
+}
+
+function recordingPrefixOf(bucketName, attemptId) {
+  return `https://firebasestorage.googleapis.com/v0/b/${bucketName}/o/${encodeURIComponent(`worksheetLinkAttempts/${attemptId}/`)}`;
+}
+
 module.exports = {
   DEFAULT_DAYS, LIFETIME_DAYS, MAX_ATTEMPTS_PER_LINK,
   assessWorksheetLinkAttempt, createWorksheetLink, listWorksheetLinks, markAttemptSeen, openWorksheetLink,
-  saveWorksheetLinkAttempt, submitWorksheetLinkAttempt, tallinnDate, worksheetLinkAttempts, worksheetLinkInbox, worksheetUrl,
+  recordingPrefixOf, saveWorksheetLinkAttempt, submitWorksheetLinkAttempt, uploadWorksheetLinkRecording, tallinnDate, worksheetLinkAttempts, worksheetLinkInbox, worksheetUrl,
 };

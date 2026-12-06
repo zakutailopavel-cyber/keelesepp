@@ -164,6 +164,37 @@ test("a link for a card: only the card's teacher, an ordinary homework is writte
   assert.equal(db.store.get(`worksheetLinkAttempts/${opened.attempt.id}`).childName, "Mikk Test");
 });
 
+test("a spoken answer: stored under the attempt, only its own url is kept in the answers, quota and secret checked", async () => {
+  const db = fakeDb();
+  const link = await wl.createWorksheetLink({ db, ...base, actor: teacher });
+  const token = tokenOf(link.url);
+  const { attempt } = await wl.openWorksheetLink({ db, FieldValue, token, nowMs: NOW + 1000 });
+  const own = { db, token, attemptId: attempt.id, secret: attempt.secret };
+  const saved = [];
+  const bucket = { name: "bkt", file: (path) => ({ save: async (bytes, options) => saved.push({ path, bytes, options }) }) };
+  const data = Buffer.from("voice").toString("base64");
+  const { url } = await wl.uploadWorksheetLinkRecording({ ...own, bucket, blockId: "sp 1", contentType: "audio/webm;codecs=opus", data, nowMs: NOW + 2000 });
+  assert.equal(saved[0].path, `worksheetLinkAttempts/${attempt.id}/rec_sp-1_${NOW + 2000}.webm`);
+  assert.equal(saved[0].options.metadata.contentType, "audio/webm");
+  const prefix = wl.recordingPrefixOf("bkt", attempt.id);
+  assert.ok(url.startsWith(prefix));
+  await assert.rejects(wl.uploadWorksheetLinkRecording({ ...own, bucket, blockId: "sp", contentType: "text/html", data, nowMs: NOW + 2100 }), (e) => e.status === 400);
+  await assert.rejects(wl.uploadWorksheetLinkRecording({ ...own, secret: "x", bucket, blockId: "sp", contentType: "audio/webm", data, nowMs: NOW + 2200 }), (e) => e.status === 403);
+  // a foreign url in the answers is dropped, the attempt's own recording stays
+  const recordingPrefix = (id) => wl.recordingPrefixOf("bkt", id);
+  await wl.saveWorksheetLinkAttempt({ ...own, recordingPrefix, answers: { "sp:audioUrl": url, "x:audioUrl": "https://evil.example/a.webm" }, nowMs: NOW + 3000 });
+  assert.deepEqual(db.store.get(`worksheetLinkAttempts/${attempt.id}`).answers, { "sp:audioUrl": url });
+  const done = await wl.submitWorksheetLinkAttempt({ ...own, recordingPrefix, answers: { "sp:audioUrl": url }, score: { correct: 0, total: 0 }, childName: "Kati", nowMs: NOW + 4000 });
+  assert.equal(done.answers["sp:audioUrl"], url);
+  // handed in: no more recordings
+  await assert.rejects(wl.uploadWorksheetLinkRecording({ ...own, bucket, blockId: "sp", contentType: "audio/webm", data, nowMs: NOW + 5000 }), (e) => e.status === 409);
+  // 10 uploads a minute at most
+  const other = await wl.openWorksheetLink({ db, FieldValue, token, nowMs: NOW + 6000 });
+  const ctx = { db, token, attemptId: other.attempt.id, secret: other.attempt.secret, bucket, blockId: "sp", contentType: "audio/webm", data };
+  for (let i = 0; i < 10; i += 1) await wl.uploadWorksheetLinkRecording({ ...ctx, nowMs: NOW + 7000 + i });
+  await assert.rejects(wl.uploadWorksheetLinkRecording({ ...ctx, nowMs: NOW + 7100 }), (e) => e.status === 429);
+});
+
 test("the Tallinn date of a moment", () => {
   assert.equal(wl.tallinnDate(Date.UTC(2026, 11, 6, 22, 30)), "2026-12-07");
 });
