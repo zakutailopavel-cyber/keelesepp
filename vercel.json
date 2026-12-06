@@ -42,6 +42,70 @@
       "destination": "/kutse.html"
     },
     {
+      "source": "/kursused",
+      "destination": "/kursused.html"
+    },
+    {
+      "source": "/kursused/",
+      "destination": "/kursused.html"
+    },
+    {
+      "source": "/kursus-b1",
+      "destination": "/kursus-b1.html"
+    },
+    {
+      "source": "/kursus-b1/",
+      "destination": "/kursus-b1.html"
+    },
+    {
+      "source": "/eksam-9",
+      "destination": "/eksam-9.html"
+    },
+    {
+      "source": "/eksam-9/",
+      "destination": "/eksam-9.html"
+    },
+    {
+      "source": "/matemaatika",
+      "destination": "/matemaatika.html"
+    },
+    {
+      "source": "/matemaatika/",
+      "destination": "/matemaatika.html"
+    },
+    {
+      "source": "/inglise-keel",
+      "destination": "/inglise-keel.html"
+    },
+    {
+      "source": "/inglise-keel/",
+      "destination": "/inglise-keel.html"
+    },
+    {
+      "source": "/lasteklubi",
+      "destination": "/lasteklubi.html"
+    },
+    {
+      "source": "/lasteklubi/",
+      "destination": "/lasteklubi.html"
+    },
+    {
+      "source": "/iseope",
+      "destination": "/iseope.html"
+    },
+    {
+      "source": "/iseope/",
+      "destination": "/iseope.html"
+    },
+    {
+      "source": "/meist",
+      "destination": "/meist.html"
+    },
+    {
+      "source": "/meist/",
+      "destination": "/meist.html"
+    },
+    {
       "source": "/",
       "destination": "/index.html"
     }
@@ -211,6 +275,150 @@
     },
     {
       "source": "/kutse",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/kursused",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/kursused/",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/kursus-b1",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/kursus-b1/",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/eksam-9",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/eksam-9/",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/matemaatika",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/matemaatika/",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/inglise-keel",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/inglise-keel/",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/lasteklubi",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/lasteklubi/",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/iseope",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/iseope/",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/meist",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/meist/",
       "headers": [
         {
           "key": "Content-Type",
