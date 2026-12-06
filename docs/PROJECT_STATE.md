@@ -1,3 +1,11 @@
+## 2026-12-06 — Avalik leht /ru/: inglise keele kursuste hinnad turu keskmise järgi (agent/site-ru-english-prices)
+
+- Main: `ae58a1b`. Omanik: „leia Tallinna keskmine ja pane”. Vanad hinnad 960/1560/1800/2100/2500 € → **A1 1400, A2 1500, B1 1550, B2 1800, C1 1800 €** (`ru/index.html` kaardid + JSON-LD). Eesti keele hinnad ja 25 €/60 min ei muutunud.
+- Allikad (avalikud hinnakirjad, dets 2026, terve taseme kursus): Atlasnet (A1, B1 1035), Sherman (B1 1339 ja 1700), Akubens (A1 600, A2 1200, B1 1200, B2 2400, C1 1200), Exceptional English (taseme 2 osa ≈ 2680 koos KM), Inter Language (~1300/tase), Tallinna Keeltekool (C1 1454), Hansa Akadeemia (B2–C1 767). Lühikursused (TLÜ 550, Folkuniversitetet 249) välja jäetud — need ei ole terve tase.
+- Keskmised ei kasva ühtlaselt (vähe allikaid, Exceptional English kallis): ümardatud ja silutud kasvavaks; C1 = B2 nagu eesti keele puhul (C1 allikaid vähe ja need on lühemad).
+- Kontroll: grep — iga uus hind 1× kaardil ja 1× JSON-LD-s.
+- Väravad: www ei ole gitiga seotud → avaldamine `vercel deploy --prod` värskest mainist (vt mälu www-deploy-cli).
+- Järgmine samm: kui omanik soovib teisi numbreid, muuta samad 10 kohta.
 ## 2026-12-06 — Pank: käsitsi rida katab ainult ühe väljavõtte rea (agent/bank-hand-line-once)
 
 - Main: `1f65152`. Põhjus (järelkontroll pärast #1561): kui väljavõte oli juba enne laaditud ja sama päeva + summa makse sisestati hiljem käsitsi, „sõi” see käsitsi rida järgmises kattuvas CSV-s teise päris makse (sama päev, summa, maksja) — rida jäi lisamata.
