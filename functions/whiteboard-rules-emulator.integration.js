@@ -214,6 +214,22 @@ test("an anchored bookmark keeps the word or sentence it belongs to (2026-11-09)
   assert.equal((await write("ba-5", { ...pinned, anchor: { ...anchor, start: "0" } })).status, 403, "offsets are numbers");
 });
 
+test("a rule bookmark keeps its grammar rule and „Mis mõjutab?” (2026-12-06)", async () => {
+  requireSafeEmulatorEnvironment();
+  const ctx = await seed();
+  const base = `whiteboards/${ctx.studentId}/elements`;
+  const write = (id, data) => commit(ctx.studentToken, [createElement(`${base}/${id}`, ctx.studentUid, data)]);
+  const anchor = { kind: "word", quote: "muuseumi", before: "Külastan ", after: ".", sentence: "Külastan muuseumi.", blockId: "t-4", start: 9, end: 17 };
+  const ruled = { type: "note", x: 120, y: 40, w: 22, h: 22, text: "", color: "#FEF3C7", bookmark: true, ink: [], anchor, rule: { id: "osastav-kogused", title: "Osastav ja kogused" }, gov: { verb: "külastama", question: "mida?", case: "osastav" } };
+  assert.equal((await write("br-1", ruled)).status, 200);
+  assert.equal((await write("br-2", { ...ruled, gov: {} })).status, 200, "an empty „Mis mõjutab?”");
+  assert.equal((await write("br-3", { ...ruled, rule: { id: "oma", title: "Minu reegel", text: "…", image: "https://example.com/a.png" } })).status, 200, "a teacher's own rule");
+  assert.equal((await write("br-4", { ...ruled, rule: "osastav" })).status, 403, "the rule is a map");
+  assert.equal((await write("br-5", { ...ruled, rule: { title: "x" } })).status, 403, "the rule has an id");
+  assert.equal((await write("br-6", { ...ruled, rule: { id: "a", title: "b", text: "c", image: "d", extra: "e" } })).status, 403, "≤ 4 rule fields");
+  assert.equal((await write("br-7", { ...ruled, gov: { verb: "a", question: "b", case: "c", extra: "d" } })).status, 403, "≤ 3 gov fields");
+});
+
 function pageWrite(path, uid, data, exists) {
   return {
     update: { name: documentName(path), fields: Object.fromEntries(Object.entries({ updatedByUid: uid, updatedByName: "Emulator", ...data }).map(([key, value]) => [key, encode(value)])) },

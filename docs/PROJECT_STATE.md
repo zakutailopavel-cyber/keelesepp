@@ -1,3 +1,14 @@
+## 2026-12-06 — Tahvel: järjehoidja „Reegel” (grammatikareegel + „Mis mõjutab?”) (agent/rule-bookmarks)
+
+- Main: `e60a75e` (2026-12-06). Omanik kinnitas maketi. Draft-PR, ühendamata.
+- Tehtud: uus `crm-v2/src/features/grammar-rules/` — `catalogue.js` (66 reeglit: kõik `library/grammarIndex.js` teemad A2–C1, duplikaadid ühendatud, `GRAMMAR_TOPIC_RULES` seob iga teema reegliga, + 7.–9. kl kooligrammatika; `REKTSIOON` 100 rida / 96 tegusõna; `CASES`), `rules.js` (otsing pealkirja/märksõna/lõpu „-nud” järgi, `resolveRule`, tegusõnade soovitused), `RulePicker.jsx`, `RuleCard.jsx` (skeem täisekraanil portaaliga, ka telefonis), `grammarRules.css`. Skeemid `crm-v2/public/grammar-schemes/` (mitmuse-omastav, kohakaanded, taisminevik, lihtminevik). Uus skeem = PNG kausta + `scheme` reeglile.
+- `BookmarkDialog`: kolmas režiim „Reegel” (ainult õpetaja, `allowRule`), „Mis mõjutab?” (tegusõna → küsimus → kääne), „+ Oma reegel” (pealkiri, tekst, pilt tahvli `uploadImage` kaudu) hoitakse järjehoidjal endal. Reegli-järjehoidja jääb reegliks.
+- `bookmarkModel.js`: `rule { id, title[, text, image] }`, `gov { verb, question, case }` (`{}` = puudub), `cleanRule`, `cleanGov`, `isRuleBookmark`; element, `noteRecord`, `notePatch`, `normalizeNote`. Vanad järjehoidjad muutumatud.
+- `StudentBoard.jsx`: reegli-järjehoidja = sinine allakriipsutus + sinine marker → reeglikaart (õpetajal „Muuda”). `MistakesPage.jsx`: „Minu vead” näitab reeglikaarti.
+- `firestore.rules`: väike `bookmarkRuleValid` (rule ≤ 4 võtit + id string, gov ≤ 3 võtit); `rule`, `gov` lubatud tahvli `note` elemendil ja `studentNotes` loomisel/muutmisel. Allikas +~510 märki — kompileeritud suurust pole mõõdetud (vt rules-size-probe). Rules'i deploy enne release'i.
+- Kontrollid: `npx vitest run src/features/grammar-rules src/features/board src/features/worksheet-studio src/features/self-study` → 120 faili, 1017 passed; eslint — uusi hoiatusi pole; `npm run build` OK; emulaator (JDK 21) `whiteboard-rules-emulator` + `student-notes-emulator` → 15/15 pass (uued juhtumid).
+- Risk: reeglitekstid on lühikesed ja kooli tasemel — keeleline ülevaatus õpetajatelt tunnis. Reeglistringide pikkust rules'is ei piirata (ainult võtmete arv); klient lõikab.
+- Järgmine samm: kontrollija vaatab PR-i; pärast merge'i rules deploy („Deploy complete”), siis release ja live-tunnis proovida telefonis.
 ## 2026-12-06 — „Saada link”: tööleht lapsele ilma kontota (agent/worksheet-link)
 
 - Main: `e60a75e` (2026-12-06). Omaniku soov + parandus: laps (sageli ilma kaardita) avab töölehe lingiga, kirjutab ainult nime, esitab; õpetaja saab teavituse ja näeb vastuseid.

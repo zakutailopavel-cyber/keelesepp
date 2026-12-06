@@ -334,3 +334,9 @@ html.sb-drawing :is(input, textarea, select, [contenteditable="true"], [contente
   .lr--phone .sb-style__fonts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
   .lr--phone .sb-style__clear { height: 44px; font-size: .88rem; }
 }
+
+/* „Reegel” bookmarks (2026-12-06): the rule card over the board, the rule title on a free bookmark sheet */
+.sb-rulecard { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; max-width: calc(100% - 16px); }
+.sb-note__rule { display: block; margin-top: 4px; color: #1f4fd8; font-weight: 700; font-size: 13px; }
+.sb-anchor--rule .sb-anchor__pin:focus-visible { outline: 2px solid #1f4fd8; }
+.sb-bookmark:has(.gr-picker) { max-height: calc(100% - 16px); overflow-y: auto; }

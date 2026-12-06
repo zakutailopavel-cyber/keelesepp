@@ -11,6 +11,7 @@ import { studentNotesService } from '../../services/firebase/studentNotes.js';
 import { petsService } from '../../services/firebase/pets.js';
 import { INK_BOX } from '../board/bookmarkModel.js';
 import { anchorLabel, quoteParts } from '../board/bookmarkAnchor.js';
+import RuleCard from '../grammar-rules/RuleCard.jsx';
 import { presenceService } from '../../services/firebase/presence.js';
 import { useStudentWords } from '../vocabulary/useStudentWords.js';
 import { ownSentenceItems, ownSentencePairs } from '../practice/engine/ownSentences.js';
@@ -34,15 +35,18 @@ function BoardNote({ note, canDelete, onDelete }) {
   const date = note.createdAt ? new Date(note.createdAt).toLocaleDateString('et-EE', { day: 'numeric', month: 'long' }) : '';
   // an anchored bookmark (2026-11-09): the word or sentence it belongs to, in bold inside its sentence, and the page
   const anchor = note.anchor;
-  return <article className="ss-note" style={{ background: note.color }}>
+  // a rule bookmark (2026-12-06): the rule card itself — title, scheme (tap → full screen), text, „Mis mõjutab?”
+  const rule = note.rule?.id ? note.rule : null;
+  return <article className="ss-note" style={{ background: rule ? '#fff' : note.color }}>
     {anchor ? <blockquote className="ss-note__quote" aria-label={`${anchorLabel(anchor)}: ${anchor.quote}`}>
       <span className="ss-note__label">{anchorLabel(anchor)}{note.pageTitle ? ` · ${note.pageTitle}` : ''}</span>
       <p>{quoteParts(anchor).map((part, index) => (part.quote ? <strong key={index}>{part.text}</strong> : <span key={index}>{part.text}</span>))}</p>
     </blockquote> : null}
-    {note.ink.length ? <svg viewBox={`0 0 ${INK_BOX.w} ${INK_BOX.h}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Käsitsi kirjutatud märge">
+    {rule ? <RuleCard rule={rule} gov={note.gov} quote={anchor?.quote || ''} note={note.text} inline /> : null}
+    {!rule && note.ink.length ? <svg viewBox={`0 0 ${INK_BOX.w} ${INK_BOX.h}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Käsitsi kirjutatud märge">
       {note.ink.map((item, index) => <path key={index} d={item.d} stroke={item.c} strokeWidth={item.w} fill="none" strokeLinecap="round" strokeLinejoin="round" />)}
     </svg> : null}
-    {note.text ? <p>{note.text}</p> : null}
+    {!rule && note.text ? <p>{note.text}</p> : null}
     <footer>
       <span>{[note.byStaff ? `Õpetaja${note.createdByName ? ` ${note.createdByName}` : ''}` : 'Sina', date, note.pageTitle].filter(Boolean).join(' · ')}</span>
       {canDelete ? <button type="button" aria-label="Kustuta märge" title="Kustuta märge" onClick={() => onDelete(note)}><Trash2 size={14} /></button> : null}

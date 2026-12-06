@@ -2128,6 +2128,11 @@ service cloud.firestore {
         && a.get('blockId', '') is string && a.get('blockId', '').size() <= 200
         && a.get('start', 0) is int && a.get('end', 0) is int;
     }
+    // a rule bookmark (2026-12-06, crm-v2/src/features/grammar-rules): rule { id, title, text?, image? }, gov { verb, question, case }
+    function bookmarkRuleValid(d) {
+      return (!('rule' in d) || (d.rule is map && d.rule.size() <= 4 && d.rule.id is string))
+        && (!('gov' in d) || (d.gov is map && d.gov.size() <= 3));
+    }
     function studentNoteFieldsValid(data) {
       return data.text is string && data.text.size() <= 2000
         && data.ink is list && data.ink.size() <= 60
@@ -2138,7 +2143,7 @@ service cloud.firestore {
       allow read: if isStaff() || ownsStudent(resource.data.studentId);
       allow create: if (isStaff() || ownsStudent(request.resource.data.studentId))
         && request.resource.data.keys().hasOnly(['studentId', 'kind', 'text', 'ink', 'color', 'pageId', 'pageTitle', 'byStaff',
-          'createdByUid', 'createdByName', 'createdAt', 'updatedAt', 'anchor'])
+          'createdByUid', 'createdByName', 'createdAt', 'updatedAt', 'anchor', 'rule', 'gov'])
         && (!('anchor' in request.resource.data) || bookmarkAnchorValid(request.resource.data.anchor))
         && request.resource.data.keys().hasAll(['studentId', 'kind', 'text', 'ink', 'color', 'createdByUid', 'createdAt', 'updatedAt'])
         && request.resource.data.kind == 'board'
@@ -2149,12 +2154,12 @@ service cloud.firestore {
         && request.resource.data.get('pageTitle', '') is string && request.resource.data.get('pageTitle', '').size() <= 200
         && request.resource.data.get('byStaff', false) is bool
         && (request.resource.data.get('byStaff', false) == false || isStaff())
-        && studentNoteFieldsValid(request.resource.data)
+        && studentNoteFieldsValid(request.resource.data) && bookmarkRuleValid(request.resource.data)
         && exists(studentPath(request.resource.data.studentId));
       allow update: if (isStaff() || resource.data.createdByUid == uid())
         && (isStaff() || ownsStudent(resource.data.studentId))
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'ink', 'color', 'updatedAt'])
-        && studentNoteFieldsValid(request.resource.data);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'ink', 'color', 'updatedAt', 'rule', 'gov'])
+        && studentNoteFieldsValid(request.resource.data) && bookmarkRuleValid(request.resource.data);
       allow delete: if isStaff() || (resource.data.createdByUid == uid() && ownsStudent(resource.data.studentId));
     }
 
@@ -3554,7 +3559,7 @@ service cloud.firestore {
         && (
           data.type != 'note'
           || (
-            data.keys().hasOnly(['type', 'x', 'y', 'w', 'h', 'text', 'color', 'bookmark', 'ink', 'noteId', 'anchor', 'updatedAt', 'updatedByUid', 'updatedByName', 'lastClientId', 'revision', 'byStaff'])
+            data.keys().hasOnly(['type', 'x', 'y', 'w', 'h', 'text', 'color', 'bookmark', 'ink', 'noteId', 'anchor', 'rule', 'gov', 'updatedAt', 'updatedByUid', 'updatedByName', 'lastClientId', 'revision', 'byStaff'])
             && data.x is number && data.y is number
             && data.w is number && data.h is number
             && data.text is string
@@ -3566,6 +3571,7 @@ service cloud.firestore {
             && (!('noteId' in data) || (data.noteId is string && data.noteId.size() <= 200))
             // an anchored bookmark (2026-11-09): only on a bookmark, the word / sentence it belongs to
             && (!('anchor' in data) || (data.get('bookmark', false) == true && bookmarkAnchorValid(data.anchor)))
+            && bookmarkRuleValid(data)
           )
         )
         && (
