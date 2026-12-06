@@ -1045,6 +1045,11 @@ inside the open window (`role="alert"`), not behind it.
 - `sheetLinks`, `sheetLinkSheets`, `sheetLinkTokens`, `guestSheetWorks` (server only, no client rules) — „Link
   õpilasele”: a shared link to a published course-lesson sheet, filled without a login at `/l/<token>`; staff and
   guests reach them only through `staffOperationsApi /sheet-link/*` (`functions/sheet-link.js`, docs/SHEET_LINK.md).
+- `worksheetLinks/{sha256(token)}`, `worksheetLinkAttempts` (server only, no client rules) — „Saada link” from the
+  worksheet constructor: a sheet snapshot sent to children without a login at `/leht/<token>` (one attempt per
+  browser, a name before „Esita vastused”); a link for a card also writes a normal `worksheetAssignments` doc
+  (`source: 'link'`, `viaLink`). Staff see the answers at `/library/lingid/<linkId>`; the bell reads
+  `/worksheet-link/staff/inbox` (`functions/worksheet-link.js`).
 
 - `emailSettings/learner` (administrator), `emailLog` (administrator reads, server writes), `learnerEmailJobs`,
   `learnerEmailRuns`, `emailPreferences`, `serverConfig` (server only) — e-mails to students and parents, see above.

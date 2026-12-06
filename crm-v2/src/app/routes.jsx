@@ -43,6 +43,9 @@ const ExpensesPage = lazyComponent(() => import('../features/expenses/ExpensesPa
 const GroupsPage = lazyComponent(() => import('../features/groups/GroupsPage.jsx'));
 const LibraryPage = lazyComponent(() => import('../features/library/LibraryPage.jsx'));
 const GuestSheetPage = lazyComponent(() => import('../features/sheet-link/GuestSheetPage.jsx'));
+// „Saada link” (functions/worksheet-link.js): the child's page and the teacher's „Vaata vastuseid”
+const WorksheetLinkPage = lazyComponent(() => import('../features/worksheet-link/WorksheetLinkPage.jsx'));
+const WorksheetLinkAttemptsPage = lazyComponent(() => import('../features/worksheet-link/WorksheetLinkAttemptsPage.jsx'));
 const AvailabilityPollPage = lazyComponent(() => import('../features/availability-poll/AvailabilityPollPage.jsx'));
 const RaamatukoguPage = lazyComponent(() => import('../features/library/raamatukogu/RaamatukoguPage.jsx'));
 const AiConnectPage = lazyComponent(() => import('../features/settings/AiConnectPage.jsx'));
@@ -108,6 +111,8 @@ export default function AppRoutes() {
       <Route path="/maksa/:invoiceId" element={staffPage(<PayInvoicePage />)} />
       {/* „Link õpilasele”: a lesson's sheet for whoever has the link — a name, no login (functions/sheet-link.js) */}
       <Route path="/l/:token" element={publicPage(<GuestSheetPage />)} />
+      {/* „Saada link”: a constructor sheet for a child without a login — opens at once, only a name (functions/worksheet-link.js) */}
+      <Route path="/leht/:token" element={publicPage(<WorksheetLinkPage />)} />
       {/* „Sobivad ajad”: a public page the school sends to a learner to mark every hour that really suits a lesson */}
       <Route path="/ajad" element={publicPage(<AvailabilityPollPage />)} />
       {/* parents' INF 3 form (docs/INF3.md): no login, a one-time link from the school */}
@@ -142,6 +147,7 @@ export default function AppRoutes() {
             <Route path="library/lessons/:lessonId/worksheets" element={generatorPage(<LessonWorksheetSet />)} />
             <Route path="library/lessons/:lessonId/worksheets/:worksheetId" element={generatorPage(<LessonWorksheetStudioPage />)} />
             <Route path="library/worksheets/:lessonId" element={generatorPage(<WorksheetStudioPage />)} />
+            <Route path="library/lingid/:linkId" element={staffPage(<WorksheetLinkAttemptsPage />)} />
             <Route path="parents" element={staffPage(<ParentsPage />)} />
             <Route path="board/:studentId" element={staffPage(<BoardPage />)} />
             <Route path="leads" element={staffPage(<LeadsPage />)} />
