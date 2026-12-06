@@ -1,3 +1,12 @@
+## 2026-12-06 — Reegli skeemid v2: telefonile, parandatud sisu, kaardi järjekord (agent/grammar-schemes-v2)
+
+- Main: `6ae07cf`. Omanik: metodist + didakt + dizainer kontrollisid 14 skeemi (aruanded `~/.keelesepp-helpers/office/tasks/schemes-review/`), omanik kiitis mudeli heaks („Да”).
+- Leitud: telefonis skeem loetamatu (1600×900 → ~370 px, kiri 5–8 px); 4 skeemis sisuviga (mitmuse-omastav „erandid” laste/uute, lihtminevik tavavormid erandite seas ja ainult ta-vormid, vordlusaste ilma vana → vanem, kohakaanded külastama → lossi); 6 skeemis väiksemad (ootama → ootan, taga = paremal, „mitu” + mitmus jne).
+- Tehtud: 15 skeemi uuesti 1080×1350 (4:5): 14 vana + uus `kohanimed`. Üks koodivärv (sinine = muutuv osa), igal skeemil üks venekeelne rida ja vearida „✘ … → ✔ …”. Allikas `docs/grammar-schemes/schemes.html`, reeglid `docs/grammar-schemes/README.md` (kehtivad kõigile järgmistele skeemidele).
+- `RuleCard.jsx`: järjekord pealkiri → „Mis mõjutab?” → õpetaja märkus → skeem → vihje „Puuduta — suurem · нажми — крупнее” → tekst; taseme-chipid ainult õpetajale (`onEdit`). CSS: skeem ei ole enam sunnitud 16:9.
+- `catalogue.js`: kohanimed → oma skeem; tekstid: lihtminevik-i erandid (läksin, sõin, jõin, tõin), poorded (lugema → loen, õppima → õpin), vordlusaste (vana → vanem, pikk → pikem), pohivormid („Õpi sõna koos kolme põhivormiga”), kohakaanded (kool/laud), mitmuse-osastav („palju asju”, mitu + ainsus).
+- Kontrollid: `npx vitest run src/features/grammar-rules src/features/board` 15 faili / 202 testi ok (+1 uus test: järjekord ja chipid); eslint ok; renderdusel ülevool 0; kõik 15 pilti vaadatud.
+- Järgmine samm: ülejäänud ~47 reeglit README reeglite järgi, partiidena ~10, iga partii metodisti kontrolliga.
 ## 2026-12-06 — Reegli skeemid, partii 1: 10 kooliteemat (agent/grammar-schemes-1)
 
 - Main: `c77c6a5`. Omanik: „Да” skeemidele (~62 reeglit ilma skeemita). Partii 1 = koolitasemega teemad: nimetav-mitmus, omastav, vordlusaste, poorded, asesonad, kaassonad-koht, arvsonad, pohivormid, neliteist-kaanet, mitmuse-osastav.

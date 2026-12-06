@@ -8,7 +8,8 @@
 .gr-chip { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px; background: #eef2ff; color: #1f4fd8; font-size: .7rem; font-weight: 700; }
 .gr-chip--own { background: #111827; color: #fff; }
 .gr-card__scheme { position: relative; display: block; width: 100%; padding: 0; border: 1px solid #dbe4ff; border-radius: 10px; background: #fff; overflow: hidden; cursor: zoom-in; }
-.gr-card__scheme img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
+.gr-card__scheme img { display: block; width: 100%; height: auto; object-fit: contain; } /* schemes are 4:5 (1080×1350) since 2026-12-06 */
+.gr-card__hint { margin: -4px 0 0; color: #5a6785; font-size: .75rem; text-align: center; }
 .gr-card__zoom { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: #1f4fd8; color: #fff; }
 .gr-card__text { display: grid; gap: 4px; font-size: .9rem; line-height: 1.45; }
 .gr-card__text p, .gr-card__note { margin: 0; }
