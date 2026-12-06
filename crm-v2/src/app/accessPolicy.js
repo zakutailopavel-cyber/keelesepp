@@ -40,6 +40,7 @@ export const ROUTE_ACCESS = Object.freeze({
   '/library/lessons/:lessonId/worksheets': ACCESS.STAFF,
   '/library/lessons/:lessonId/worksheets/:worksheetId': ACCESS.STAFF,
   '/library/worksheets/:lessonId': ACCESS.STAFF,
+  '/library/lingid/:linkId': ACCESS.STAFF,
   '/parents': ACCESS.STAFF,
   // owner 2026-11-11: Kassa only for the admin and the accountant (finance role, read only)
   '/kassa': ACCESS.FINANCE,
