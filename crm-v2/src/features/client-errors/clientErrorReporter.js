@@ -34,7 +34,7 @@ export function sanitizeText(value, max = LIMITS.message) {
 }
 
 // path segments after these words are ids or link tokens (guest lesson link, sheet link /l/, invoice payment, tax form, e-mail settings)
-const ID_AFTER = new Set(['tund', 'l', 'maksa', 'maksuandmed', 'e-kirjad', 'students', 'teachers', 'board', 'vaatle', 'lessons', 'live']);
+const ID_AFTER = new Set(['tund', 'l', 'leht', 'lingid', 'maksa', 'maksuandmed', 'e-kirjad', 'students', 'teachers', 'board', 'vaatle', 'lessons', 'live']);
 
 export function sanitizeRoute(pathname) {
   const path = String(pathname || '/').split(/[?#]/)[0] || '/';
