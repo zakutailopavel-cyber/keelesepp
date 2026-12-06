@@ -1,3 +1,9 @@
+## 2026-12-06 — Pank: käsitsi rida katab ainult ühe väljavõtte rea (agent/bank-hand-line-once)
+
+- Main: `1f65152`. Põhjus (järelkontroll pärast #1561): kui väljavõte oli juba enne laaditud ja sama päeva + summa makse sisestati hiljem käsitsi, „sõi” see käsitsi rida järgmises kattuvas CSV-s teise päris makse (sama päev, summa, maksja) — rida jäi lisamata.
+- Tehtud: `crm-v2/src/features/finance/bankLines.js` `newBankLines` — salvestatud väljavõtte read (archiveId) „kasutavad ära” sama päeva + summa käsitsi rea (eelistatult sama nimega) enne uute ridade võrdlemist. Kahtluse korral lisatakse rida (nähtav duplikaat > kadunud makse). Test `bankLines.test.js`.
+- Kontrollid: `npx vitest run src/features/finance src/features/accounting` 541/541.
+- Järgmine samm: merge → järgmine release; omanik/raamatupidaja võrdleb pärast järgmist LHV CSV-d kuu summat pangaga.
 ## 2026-12-06 — „Saada link”: kõnevastus jõuab õpetajani (agent/worksheet-link-voice)
 
 - Main: `1f65152`. Põhjus: lingiga töölehel jäi rääkimisülesande salvestus välja (`uploadRecording` tagastas tühja url-i) — laps nägi „esitatud”, õpetaja salvestust ei saanud.
