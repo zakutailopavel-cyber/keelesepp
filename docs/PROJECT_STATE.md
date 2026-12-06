@@ -1,3 +1,11 @@
+## 2026-12-06 — `/ru/`: hinnad ja „100% онлайн” samaks eesti lehega (agent/site-ru-one-price)
+
+- Main: `1f65152`. Põhjus: uus eesti sait (PR 1563) näitab tasemekursusi 850/1550/1750/2300/2300 €, vana `ru/index.html` 1060/1660/1900/2500/3100 €, „от 20 €/час”, „100% онлайн” ja „бесплатная консультация” (vale, omanik 2026-12-05).
+- Tehtud: ainult `ru/index.html` — eesti keele 5 taset (JSON-LD + kaardid), individuaaltund 25 € / 60 мин, „онлайн и Laki 11b”, „бесплатная консультация” → „первый урок 25 €”, KKK-s klass Laki 11b. Inglise keele tasemehinnad (960–2500 €) jäid: eesti saidil neid pole, omanik pole otsustanud.
+- Proovitud: string-asendused kontrollitud grep-iga (vanu hindu, „бесплатн”, „от 20 €” eesti kursuste osas ei ole).
+- Avaldamine: www ei ole git-iga seotud — pärast merge'i `vercel deploy --prod` värskest mainist (vt ARCHITECTURE / www-deploy), ainult omaniku loal.
+- Järgmine samm: omaniku „да” → merge → vercel deploy → kontroll `curl https://www.epkoolitus.ee/ru/ | grep 1750`.
+
 ## 2026-12-06 — Tahvel: järjehoidja „Reegel” (grammatikareegel + „Mis mõjutab?”) (agent/rule-bookmarks)
 
 - Main: `e60a75e` (2026-12-06). Omanik kinnitas maketi. Draft-PR, ühendamata.
