@@ -48,7 +48,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
-| staffOperationsApi | 2026-12-06 ~15:2x UTC | `09bd8a7` (#1571 „Saada link”: `/worksheet-link/*`, server-only `worksheetLinks` / `worksheetLinkAttempts`; owner's „Выкладывай”). From a clean checkout of `origin/main`, „Deploy complete” |
+| staffOperationsApi | 2026-12-06 17:30 UTC | `0079ae1` (#1575 „Saada link” spoken answers: `/worksheet-link/guest/recording` → Storage `worksheetLinkAttempts/…`; owner's „Да”). From a clean checkout of `origin/main`, „Deploy complete” |
 | all functions (`firebase deploy --only functions`) | 2026-12-05 ~13:00 EET | `da2cccd` (#1552 security patch bumps in functions/package-lock.json: websocket-driver 0.8.3, fast-xml-parser 5.12.1; owner's „Да, выложи функции”). From a clean checkout of `origin/main`, „Deploy complete” |
 | sheetBuilderApi | 2026-12-04 12:4x | `808ab7f` (functions/generated/sheet-kit.cjs from 64237f6; owner's „Да, деплой и релиз”). From a clean checkout of `origin/main`, „Deploy complete” |
 | financeApi, syncLessonTokens | 2026-12-02 22:51 | `534166d` (#1492 lesson token cost by paid lesson length). From a clean checkout of `origin/main`, „Deploy complete” |
