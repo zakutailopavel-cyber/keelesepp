@@ -1,3 +1,9 @@
+## 2026-12-06 — www.epkoolitus.ee: uue avaliku saidi failid `.vercelignore`-i (agent/www-vercelignore)
+
+- PR 1563 pani uued lehed main'i, kuid Vercel-projekt „keelesepp” (www) pole gitiga seotud ja laadib üles ainult `.vercelignore` lubatud failid. Lisatud: 8 uut lehte, `site.css`, `site-form.js`, `site-art/`.
+- Deploy: värskest main'ist `VERCEL_ORG_ID=team_QrqSG3j8wACTFZY4TFpKqRuQ VERCEL_PROJECT_ID=prj_ABArYIixd2dkQkF3JTAdKL2xBvTr npx vercel deploy --prod` (omaniku luba: „публичный сайт можно выкладывать”).
+- Järgmine samm: kontrollida www.epkoolitus.ee 1280/375 px.
+
 ## 2026-12-06 — Uus avalik sait www.epkoolitus.ee (agent/public-site-v2)
 
 - Main: `a92ff26` (2026-12-06). Omanik kinnitas maketi („avalik sait võib välja minna”). Haru `agent/public-site-v2`, üks PR.
