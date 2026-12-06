@@ -91,6 +91,14 @@ export function newBankLines(scope, parsed, savedIds, savedLines = []) {
   savedLines.filter((line) => !line.archiveId).forEach((line) => {
     manual.set(dayKey(line), [...(manual.get(dayKey(line)) || []), line]);
   });
+  // a hand line already paired with a statement line saved earlier (the CSV came first, the screenshot was typed
+  // later) is used up: it must not hide a second, real payment of the same day and amount in a later upload
+  savedLines.filter((line) => line.archiveId).forEach((line) => {
+    const hand = manual.get(dayKey(line));
+    if (!hand?.length) return;
+    const i = hand.findIndex((h) => sameName(h.counterparty, line.counterparty));
+    hand.splice(i < 0 ? 0 : i, 1);
+  });
   const lines = parsed.map((line) => {
     const key = [line.date, line.amountCents, line.account, line.counterparty, line.description].join('|');
     const repeat = seen.get(key) || 0;
