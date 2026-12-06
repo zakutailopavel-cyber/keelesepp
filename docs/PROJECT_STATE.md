@@ -4,6 +4,14 @@
 - Deploy: värskest main'ist `VERCEL_ORG_ID=team_QrqSG3j8wACTFZY4TFpKqRuQ VERCEL_PROJECT_ID=prj_ABArYIixd2dkQkF3JTAdKL2xBvTr npx vercel deploy --prod` (omaniku luba: „публичный сайт можно выкладывать”).
 - Järgmine samm: kontrollida www.epkoolitus.ee 1280/375 px.
 
+## 2026-12-06 — Live-tund: töölehe „0/100” riba ilma vaheta (agent/reading-bar-gap)
+
+- Omaniku foto (õpilase sülearvuti, live-tund, lugemisvaade): kleepuv edenemisriba „0/100” rippus 48 px allpool vahekaarte, selle kohal paistis leht läbi ja riba kattis esimese ülesande.
+- Põhjus: `.sb-reading` padding-top 48 px on mõeldud õpilase oma tahvlile (vahekaardid on lava peal); tunniruumis algab lava juba vahekaartide all.
+- Tehtud: `board.css` — `.sb--room .sb-reading { padding-top: 0; }`. Ainult CSS, andmeid ei kirjutata.
+- Kontroll: `vitest run src/features/board` — samad 4 BoardPage testi kukuvad ka muutmata main'il lokaalses keskkonnas (useRef null); CI otsustab.
+- Järgmine samm: pärast deploy'd vaadata live-tunnis lugemisvaadet väikesel sülearvutil.
+
 ## 2026-12-06 — Uus avalik sait www.epkoolitus.ee (agent/public-site-v2)
 
 - Main: `a92ff26` (2026-12-06). Omanik kinnitas maketi („avalik sait võib välja minna”). Haru `agent/public-site-v2`, üks PR.
