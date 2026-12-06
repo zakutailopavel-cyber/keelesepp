@@ -53,6 +53,15 @@ export const linkAttemptStore = {
   },
 };
 
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new globalThis.FileReader();
+    reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+    reader.onerror = () => reject(new Error('Salvestust ei saanud lugeda.'));
+    reader.readAsDataURL(blob);
+  });
+}
+
 export const worksheetLinkGuestService = {
   // → { sheet, attempt } — attempt.secret only when the server just made a new attempt for this device
   open: ({ token, attemptId = '', secret = '' }) => post('/worksheet-link/guest/open', { token, attemptId, secret }),
@@ -63,8 +72,8 @@ export const worksheetLinkGuestService = {
       saveWorksheetDraft: ({ answers, childName = '' }) => post('/worksheet-link/guest/save', { ...attempt, answers, childName }),
       submitWorksheet: ({ answers, score, errorLog, childName = '' }) => post('/worksheet-link/guest/submit', { ...attempt, answers, score, errorLog, childName }),
       saveSelfAssessment: ({ difficulty, comment }) => post('/worksheet-link/guest/assess', { ...attempt, difficulty, comment }),
-      // a spoken answer is not sent by a link (no Storage for it): the recording stays out, the rest is handed in
-      uploadRecording: async () => ({ url: '' }),
+      // a spoken answer goes to Storage through the server (the child has no account)
+      uploadRecording: async ({ blockId, blob }) => post('/worksheet-link/guest/recording', { ...attempt, blockId, contentType: blob.type || 'audio/webm', data: await blobToBase64(blob) }),
     };
   },
 };
