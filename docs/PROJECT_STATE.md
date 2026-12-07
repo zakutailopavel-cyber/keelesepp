@@ -1,3 +1,12 @@
+## 2026-12-08 — Õpilase hinnang: ainult harjumused teada → ei väida „oskused ühtlased” (agent/verdict-habits-only)
+
+- main kontrollitud: origin/main 2026-12-08 (pärast PR 1588). Haru `agent/verdict-habits-only`, PR vt GitHub.
+- Päris andmetel (Паспарту tööriist `student_verdict`, ainult lugemine): paljudel õpilastel on teada vaid kohalolek; siis oli järeldus tühi ja samm „Oskused arenevad ühtlaselt” eksitav.
+- `students/studentVerdict.js`: kui keeleoskuse kohta andmeid pole (ükski oskus ega kirjutamine), toon `none`, lause „Keeleoskuse kohta andmeid veel pole.” + teadaolevad harjumused, samm „anna töölehti ja salvesta tunde”. Harjumuse häire (< 60%) jääb esikohale.
+- Паспарту (`~/.keelesepp-helpers/tasks-bot`, repost väljas): uus tööriist `student_verdict` (omanik + admin, mitte raamatupidaja ega õpetajad), sama arvutus mis kaardil; laeb moodulid kaitstult, vana CRM-koopia peal ütleb „после ночного обновления”.
+- Kontroll: vitest students 272/272 (1 uus test).
+- Järgmine samm: vaadata hommikul Паспарту vastust „как дела у <õpilane>” omaniku vestluses.
+
 ## 2026-12-08 — Õpilase ja tunni hinnang: suured kriteeriumid + üks järeldus (agent/student-verdict)
 
 - main kontrollitud: bcc6ea7 (2026-12-08). Haru `agent/student-verdict`, PR vt GitHub.

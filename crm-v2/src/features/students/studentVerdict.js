@@ -100,8 +100,13 @@ export function studentVerdict({ estimate = null, writing = null, lessons = [], 
   const strongest = ahead[0] || absolute.find((c) => c.key === 'writing' && c.enough && c.pct >= 85) || null;
   const weakest = habitAlarm || behind[0] || writingWeak;
   const measured = known.length + absolute.filter((c) => c.enough).length;
-  const next = weakest ? NEXT_STEP[weakest.key] || '' : measured ? 'Oskused arenevad ühtlaselt: hoia tempot ja tõsta raskust (järgmise taseme tekstid, pikemad vastused).' : '';
-  const tone = !measured ? 'none' : habitAlarm ? 'alarm' : weakest ? 'watch' : 'good';
+  // only habits known (no sheets, recorded lessons or cards yet): nothing can be said about the language itself
+  const languageKnown = known.length + (absolute[0].enough ? 1 : 0);
+  const habitsOnly = measured > 0 && !languageKnown;
+  const next = weakest ? NEXT_STEP[weakest.key] || ''
+    : habitsOnly ? 'Oskuste hinnanguks anna töölehti ja salvesta tunde: pärast 2–3 töölehte ja paari salvestatud tundi tekib pilt.'
+      : measured ? 'Oskused arenevad ühtlaselt: hoia tempot ja tõsta raskust (järgmise taseme tekstid, pikemad vastused).' : '';
+  const tone = !measured ? 'none' : habitAlarm ? 'alarm' : habitsOnly ? 'none' : weakest ? 'watch' : 'good';
 
   const path = estimate ? `${estimate.from || '—'} → ${estimate.to || '—'}` : '';
   const parts = [];
@@ -111,6 +116,10 @@ export function studentVerdict({ estimate = null, writing = null, lessons = [], 
     if (strongest) parts.push(`Ees: ${strongest.label.toLowerCase()} (${strongest.pct}%).`);
     if (weakest) parts.push(`${weakest.group === 'path' ? 'Maha jääb' : 'Probleem'}: ${weakest.label.toLowerCase()} (${weakest.pct}%).`);
     if (!strongest && !weakest && languageAvg !== null) parts.push('Oskused on ühtlased.');
+    if (habitsOnly) {
+      parts.push('Keeleoskuse kohta andmeid veel pole.');
+      for (const c of absolute.filter((x) => x.enough && x !== weakest)) parts.push(`${c.label}: ${c.pct}% (${c.band.label.toLowerCase()}).`);
+    }
   }
   const thin = criteria.filter((c) => !c.enough).map((c) => c.label.toLowerCase());
   return { path, criteria, languageAvg, strongest, weakest, next, tone, verdict: parts.join(' '), thin };

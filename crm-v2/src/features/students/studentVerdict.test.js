@@ -62,4 +62,11 @@ describe('studentVerdict', () => {
     expect(v.verdict).toMatch(/vähe/);
     expect(v.thin).toContain('lugemine');
   });
+  it('only habits known: says the language is not measured yet, no „skills even” claim', () => {
+    const lessons = ['2026-12-01', '2026-11-24', '2026-11-17'].map((date) => ({ date, status: 'Toimunud' }));
+    const v = studentVerdict({ estimate: estimate([skill('reading', 'Lugemine', null, false)]), lessons, now });
+    expect(v.tone).toBe('none');
+    expect(v.verdict).toBe('Keeleoskuse kohta andmeid veel pole. Kohalolek: 100% (väga hea).');
+    expect(v.next).toMatch(/anna töölehti/);
+  });
 });
