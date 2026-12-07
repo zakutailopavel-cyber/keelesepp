@@ -12,6 +12,9 @@ import { addLine, feedbackTemplates, suggestedGrade } from './reviewTemplates.js
 import './reviewLayout.css';
 import LearnerTextAnalysis, { learnerTexts } from './LearnerTextAnalysis.jsx';
 import { paperMeasured, paperStartGrades } from './paperWork.js';
+import { studentWordsService } from '../../services/firebase/studentWords.js';
+import { addFixesToErrors } from './fixesToErrors.js';
+
 
 function AnswerList({ answers }) {
   const entries = answers && typeof answers === 'object' ? Object.entries(answers) : [];
@@ -34,7 +37,7 @@ function PaperParts({ data }) {
 // A submitted work, checked in one large window: the student's sheet with answers on the left, everything the teacher
 // decides on the right — grade, skill grades (they move the student's skill map in „Areng”) and the comment.
 // `onSavedNext` (staff queue): „Saada ja järgmine” opens the next work waiting for a review.
-export default function SubmissionReviewModal({ submission, staff, repository, user, skillMap = null, onClose, onSaved, onSavedNext }) {
+export default function SubmissionReviewModal({ submission, staff, repository, user, skillMap = null, onClose, onSaved, onSavedNext, wordsService = studentWordsService }) {
   const [current, setCurrent] = useState(submission);
   // an unreviewed auto-checked work starts with the grade the automatic check suggests
   const autoGrade = submission.reviewStatus === 'reviewed' ? null : suggestedGrade(submission.percentage);
@@ -47,6 +50,13 @@ export default function SubmissionReviewModal({ submission, staff, repository, u
   const [grades, setGrades] = useState(() => (submission.reviewStatus === 'reviewed' ? { ...(submission.skillGrades || {}) } : { ...paperStartGrades(submission), ...(submission.skillGrades || {}) }));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [errorsNote, setErrorsNote] = useState('');
+  const toErrors = (fixes) => {
+    setErrorsNote('');
+    addFixesToErrors({ studentId: current.studentId, fixes, user, words: wordsService })
+      .then((count) => setErrorsNote(count ? `Lisatud õpilase „Minu vigadesse”: ${count}` : 'Need laused on õpilase „Minu vigades” juba olemas.'))
+      .catch(() => setErrorsNote('„Minu vigadesse” ei saanud lisada.'));
+  };
 
   const saveAnnotations = async (annotations) => {
     const saved = await repository.saveSubmissionAnnotations({ submission: current, annotations, user });
@@ -82,7 +92,8 @@ export default function SubmissionReviewModal({ submission, staff, repository, u
         </div>
         <aside className="review-layout__side">
           <div className="submission-review__hero"><div><span className="eyebrow">{!staff ? 'Ülesanne' : paper ? 'Paberil töö' : current.submissionKind === 'worksheet' ? 'Tööleht' : 'Interaktiivne harjutus'}</span><strong>{current.studentName}</strong><small>{paper || !staff ? 'Tehtud' : 'Esitatud'} {formatDate(current.completedAt)}</small></div><div>{current.percentage != null ? <b>{current.percentage}%</b> : <ClipboardCheck size={28} />}{current.score?.total ? <small>{current.score.correct}/{current.score.total} {paper ? 'punkti' : 'õiget'}</small> : null}</div></div>
-          {staff ? <LearnerTextAnalysis texts={learnerTexts({ worksheetDoc, answers: current.answers || {}, fields: submissionWritingFields(current) })} level={worksheetDoc?.meta?.level || 'A2'} onFeedback={(lines) => setReview((r) => ({ ...r, teacherFeedback: lines.reduce((text, line) => addLine(text, line), r.teacherFeedback || '') }))} /> : null}
+          {staff ? <LearnerTextAnalysis texts={learnerTexts({ worksheetDoc, answers: current.answers || {}, fields: submissionWritingFields(current) })} level={worksheetDoc?.meta?.level || 'A2'} onFeedback={(lines) => setReview((r) => ({ ...r, teacherFeedback: lines.reduce((text, line) => addLine(text, line), r.teacherFeedback || '') }))} onErrors={current.studentId ? toErrors : undefined} /> : null}
+          {staff && errorsNote ? <p className="form-hint" role="status">{errorsNote}</p> : null}
           {current.selfAssessment ? <section className="submission-self"><strong>{staff ? 'Õpilase enesehinnang' : 'Enesehinnang'}</strong><p>{current.selfAssessment.difficulty ? `Raskus: ${current.selfAssessment.difficulty}. ` : ''}{current.selfAssessment.comment || 'Kommentaari ei lisatud.'}</p></section> : null}
           {Array.isArray(current.errorLog) && current.errorLog.length ? (
             <section>
