@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { AuthContext } from '../../app/AuthContext.jsx';
 import LiveClassroomPage from './LiveClassroomPage.jsx';
@@ -164,6 +164,21 @@ describe('Live Classroom invitation lifecycle', () => {
     expect(screen.queryByRole('button', { name: /Materjalid/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Lahku tunniruumist' }));
     expect(await screen.findByRole('region', { name: 'Tund' })).toBeInTheDocument();
+  });
+
+  it('a failing invitation listener does not throw the student out of the room: it is opened again', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const calls = [];
+    const invitation = { id: 'invite-1', teacherName: 'Pavel', studentName: 'Mari', studentId: 's-1', title: 'Eesti keel', status: 'accepted', expiresAt: new Date(Date.now() - 60_000).toISOString() };
+    const invitationService = { subscribeIncoming: vi.fn((uid, onChange, onError) => { calls.push({ onChange, onError }); onChange([invitation]); return vi.fn(); }) };
+    renderPage({ user: { uid: 'student-user-1', displayName: 'Mari', roles: ['student'] }, invitationService, studentRepository: {}, path: '/live-classroom?invitation=invite-1' });
+    expect(await screen.findByRole('region', { name: 'Tunniruum' })).toBeInTheDocument();
+    act(() => { calls[0].onError(Object.assign(new Error('offline'), { code: 'unavailable' })); });
+    expect(screen.getByRole('region', { name: 'Tunniruum' })).toBeInTheDocument();
+    await act(async () => { vi.advanceTimersByTime(2100); });
+    await waitFor(() => expect(invitationService.subscribeIncoming).toHaveBeenCalledTimes(2));
+    expect(screen.getByRole('region', { name: 'Tunniruum' })).toBeInTheDocument();
+    vi.useRealTimers();
   });
 
   it('without a lesson „Tund” says the lesson has not started; the own board opens with one button', async () => {

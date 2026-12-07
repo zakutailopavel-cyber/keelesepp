@@ -1,3 +1,15 @@
+## 2026-12-07 — Õpilane lendab tunnist välja: kuulaja taastub, seanss viib tagasi tuppa, põhjus logisse (agent/live-kick-fix)
+
+- main kontrollitud: origin/main 2026-12-07. Haru `agent/live-kick-fix`, PR vt GitHub.
+- Juhtum: 2026-12-07 hommikul lendas üks õpilane 1:1 tunnist kolm korda välja (07:02, 07:16, 07:56 UTC); kohalolek läks offline (tuba unmount), clientErrors ei saanud ühtki teadet, õpilane nägi avalehte.
+- `live-classroom/LiveClassroomPage.jsx`: kutsete kuulaja viga ei sulge enam tuba — kuulaja avatakse uuesti (2 s pärast, kuni 5 korda), tuba jääb viimaste teadaolevate kutsete peale; viga näidatakse alles siis, kui kuulaja pole kunagi andmeid toonud või kordused said otsa. Iga viga → clientErrors `call` „invitation listener failed (...)”.
+- Sama fail: kui õpilase vastuvõetud kutse tuba kaob (mitte suletud/tühistatud kutse tõttu) või leht lahkub toast, clientErrors `call` „student room closed (<põhjus>)”; põhjus `invitationModel.js roomExitReason` (listener error / invitation gone / status X / another invitation / route lost / page left → tee).
+- `auth/LoginPage.jsx`: sisse logitud kasutaja suunatakse `location.state.from` lehele (`landingPath`), mitte alati „/” — seansi vilkumisel ProtectedRoute → /login → tagasi tundi, mitte avalehele.
+- Andmed/reeglid: uut välja ega firestore.rules muudatust pole.
+- Kontroll: vitest live-classroom + auth 282/282 (uued testid: kuulaja kordus, LoginPage tagasi tuppa, roomExitReason); eslint 0 viga, 1 hoiatus (setState efektis — sama muster mis enne).
+- Piirangud: täpne põhjus pole tõestatud; see PR parandab kaks võimalikku teed ja lisab diagnostika. Nupp „Tagasi tundi” ootab omaniku maketi OK-d.
+- Järgmine samm: pärast releasi vaadata clientErrors „student room closed” teateid ja parandada leitud põhjus.
+
 ## 2026-12-07 — Teksti analüüsi parandused + reegli kaart (agent/gec-rule-cards)
 
 - main kontrollitud: 1b039bf (2026-12-07). Haru `agent/gec-rule-cards`, PR vt GitHub. Omaniku OK maketile 2026-12-07.
