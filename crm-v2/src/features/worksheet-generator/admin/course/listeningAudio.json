@@ -29,10 +29,10 @@
     "seconds": 46.5,
     "hash": "759e48c9c44376812c4dd3fa162214042776703e"
   },
-  "a2-003:003_d_house": {
-    "src": "/audio/a2-003/003_d_house.mp3",
-    "seconds": 52.5,
-    "hash": "338df01132c154cb48272f5adf88cac372af336f"
+  "a2-003:003_d_houseb": {
+    "src": "/audio/a2-003/003_d_houseb.mp3",
+    "seconds": 55.6,
+    "hash": "8332ae9620144cc2c7267efcf73362cd70471fa5"
   },
   "a2-003:003_p_listen": {
     "src": "/audio/a2-003/003_p_listen.mp3",

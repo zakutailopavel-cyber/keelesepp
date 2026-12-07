@@ -9,6 +9,11 @@ import { lessonPriceCents, noShowCharged } from './financeDashboard.js';
 import { canonicalTeacherName } from '../../utils/teachers.js';
 import { unplannedStudents } from '../calendar/unplannedStudents.js';
 
+const groupNameKey = (name) => String(name || '').trim().toLocaleLowerCase('et');
+// one group session (owner 2026-12-06: a Sunday group of 5 children is one 2-hour lesson for the teacher, not 5):
+// `group:<group>:<date>@<time>` — the calendar occurrence and every child's journal record of it share this key
+const groupSession = (groupKey, date, time) => `group:${groupKey}:${date}@${time || ''}`;
+
 // today's lesson already marked is a fact, not a plan (the first of a month showed 0 lessons and 0 students)
 const MARKED_TODAY = new Set(['Toimunud', 'Puudus_eta']);
 // one row per student and lesson: { date, studentId, teacher, teacherUid, subject, state, cents }
@@ -17,10 +22,13 @@ export function lessonFacts({ from, to, today, students = [], plans = [], schedu
   const studentById = new Map(students.map((student) => [student.id, student]));
   const planById = new Map(plans.map((plan) => [plan.studentId || plan.id, plan]));
   const events = [...schedule, ...groupCalendarEvents(groups)];
+  const groupIdByName = new Map(groups.filter((group) => group.name).map((group) => [groupNameKey(group.name), group.id]));
+  const groupTimeOf = new Map(groups.flatMap((group) => (group.lessons || []).map((lesson) => [`${group.id}:${lesson.id}`, lesson.time || ''])));
   const journal = new Map();
   lessons.forEach((lesson) => {
     const date = lesson.occurrenceDate || lesson.date;
     if (lesson.scheduleId && date) journal.set(`${lesson.scheduleId}:${date}`, lesson);
+    if (lesson.groupId && lesson.groupLessonId && lesson.studentId && date) journal.set(`group:${lesson.groupId}:${lesson.groupLessonId}:${date}:${lesson.studentId}`, lesson);
     if (lesson.studentId && lesson.date) journal.set(`${lesson.studentId}@${lesson.date}`, lesson);
   });
   const dates = [];
@@ -32,11 +40,13 @@ export function lessonFacts({ from, to, today, students = [], plans = [], schedu
       const student = studentById.get(studentId);
       if (!student) return;
       const plan = planById.get(studentId);
-      const record = journal.get(`${item.id}:${item.occurrenceDate}`) || journal.get(`${studentId}@${item.occurrenceDate}`);
+      const record = journal.get(`${item.id}:${item.occurrenceDate}`)
+        || (item.isGroup ? journal.get(`group:${item.groupId}:${item.groupLessonId}:${item.occurrenceDate}:${studentId}`) : null)
+        || journal.get(`${studentId}@${item.occurrenceDate}`);
       if (record) seen.add(record.id || `${studentId}@${item.occurrenceDate}`);
       const status = record?.status || item.status || 'Planeeritud';
       const cents = lessonPriceCents(item, student, plan);
-      const base = { occurrence: `${item.id}:${item.occurrenceDate}`, minutes: Number(item.duration) || 60, date: item.occurrenceDate, studentId, studentName: student.name || item.studentName || '', teacher: item.teacher || student.teacher || '', teacherUid: item.teacherUid || '', subject: itemSubject(item, student) || 'Eesti keel', group: Boolean(item.isGroup), cents, priced: cents > 0 };
+      const base = { occurrence: item.isGroup ? groupSession(item.groupId, item.occurrenceDate, item.time) : `${item.id}:${item.occurrenceDate}`, minutes: Number(item.duration) || 60, date: item.occurrenceDate, studentId, studentName: student.name || item.studentName || '', teacher: item.teacher || student.teacher || '', teacherUid: item.teacherUid || '', subject: itemSubject(item, student) || 'Eesti keel', group: Boolean(item.isGroup), cents, priced: cents > 0 };
       let state;
       if (status === 'Tühistatud') state = 'cancelled';
       else if (item.occurrenceDate >= today && !(item.occurrenceDate === today && MARKED_TODAY.has(status))) state = status === 'Puudus_p' ? 'absentNotified' : 'planned';
@@ -55,7 +65,22 @@ export function lessonFacts({ from, to, today, students = [], plans = [], schedu
     const student = studentById.get(lesson.studentId);
     const cents = lessonPriceCents(lesson, student, planById.get(lesson.studentId));
     const state = lesson.status === 'Tühistatud' ? 'cancelled' : lesson.status === 'Puudus_p' ? 'absentNotified' : lesson.status === 'Puudus_eta' ? 'absentCharged' : lesson.billingStatus === 'school_covered' ? 'covered' : 'held';
-    out.push({ occurrence: lesson.id || `${lesson.studentId}@${lesson.date}`, minutes: Number(lesson.duration) || 60, date: lesson.date, studentId: lesson.studentId, studentName: student.name || '', teacher: lesson.teacher || student.teacher || '', teacherUid: lesson.teacherUid || '', subject: itemSubject(lesson, student) || 'Eesti keel', group: false, cents, priced: cents > 0, state });
+    // a group lesson is stored as one record per child: they are one session (group + date + time), not a lesson each
+    const groupKey = lesson.groupId || groupIdByName.get(groupNameKey(lesson.groupName)) || (lesson.groupName ? `name:${groupNameKey(lesson.groupName)}` : '');
+    const time = lesson.time || groupTimeOf.get(`${lesson.groupId}:${lesson.groupLessonId}`) || '';
+    out.push({ occurrence: groupKey ? groupSession(groupKey, lesson.date, time) : lesson.id || `${lesson.studentId}@${lesson.date}`, minutes: Number(lesson.duration) || 60, date: lesson.date, studentId: lesson.studentId, studentName: student.name || '', teacher: lesson.teacher || student.teacher || '', teacherUid: lesson.teacherUid || '', subject: itemSubject(lesson, student) || 'Eesti keel', group: Boolean(groupKey), cents, priced: cents > 0, state });
+  });
+  // a group record without a time joins the one session of that group on that day, if there is exactly one
+  const sessionsOf = new Map();
+  out.filter((fact) => fact.group && !fact.occurrence.endsWith('@')).forEach((fact) => {
+    const day = fact.occurrence.slice(0, fact.occurrence.lastIndexOf('@'));
+    if (!sessionsOf.has(day)) sessionsOf.set(day, new Set());
+    sessionsOf.get(day).add(fact.occurrence);
+  });
+  out.forEach((fact) => {
+    if (!fact.group || !fact.occurrence.endsWith('@')) return;
+    const sessions = sessionsOf.get(fact.occurrence.slice(0, -1));
+    if (sessions?.size === 1) fact.occurrence = [...sessions][0];
   });
   return out;
 }

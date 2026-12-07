@@ -1,908 +1,109 @@
 <!DOCTYPE html>
 <html lang="et">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light only">
-<title>Tasemetest — KeeleSepp</title>
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="KeeleSepp tasemetest aitab hinnata sinu eesti või inglise keele orienteeruvat taset ja valida sobiva kursuse.">
-<link rel="canonical" href="https://epkoolitus.ee/tasemetest/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eesti keele tasemetest — KeeleSepp</title>
+<meta name="description" content="Tee 2-minutiline eesti keele tasemetest ja vaata, kas oled A1, A2, B1, B2 või C1. Täpse taseme ütleb õpetaja esimeses tunnis.">
+<link rel="canonical" href="https://www.epkoolitus.ee/tasemetest">
+<link rel="alternate" hreflang="et" href="https://www.epkoolitus.ee/">
+<link rel="alternate" hreflang="ru" href="https://www.epkoolitus.ee/ru/">
+<link rel="alternate" hreflang="x-default" href="https://www.epkoolitus.ee/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KeeleSepp">
+<meta property="og:locale" content="et_EE">
+<meta property="og:url" content="https://www.epkoolitus.ee/tasemetest">
+<meta property="og:title" content="Eesti keele tasemetest — KeeleSepp">
+<meta property="og:description" content="Tee 2-minutiline eesti keele tasemetest ja vaata, kas oled A1, A2, B1, B2 või C1. Täpse taseme ütleb õpetaja esimeses tunnis.">
+<meta property="og:image" content="https://www.epkoolitus.ee/og-keelesepp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
-<style>
-:root{
-  --ink:#1C2B3A;--ink-s:#42536A;--paper:#FBFAF8;--mist:#EFEDE7;
-  --amber:#C9882A;--amber-d:#A96E1A;--pine:#2F5D50;
-  --line:rgba(28,43,58,.13);--r:14px;--sh:0 10px 32px rgba(28,43,58,.08);
-  --max:1120px;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:17px;line-height:1.65;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
-a{color:var(--pine);text-decoration:none}
-button,input,select,textarea{font:inherit}
-.w{max-width:var(--max);margin:0 auto;padding:0 24px}
-h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.1;letter-spacing:0}
-h1{font-size:clamp(2.2rem,5vw,4rem)}
-h2{font-size:clamp(1.4rem,3vw,2.1rem)}
-.btn{display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:.95rem;text-decoration:none;padding:13px 24px;border-radius:999px;border:1.5px solid transparent;cursor:pointer;transition:transform .15s,box-shadow .15s}
-.btn:hover{transform:translateY(-2px);box-shadow:var(--sh)}
-.btn-dark{background:var(--ink);color:#fff}
-.btn-ghost{background:#fff;color:var(--ink);border-color:var(--line)}
-.btn-amber{background:var(--amber);color:#fff}
-header{position:sticky;top:0;z-index:30;background:rgba(251,250,248,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.nav{display:flex;align-items:center;justify-content:space-between;height:72px}
-.logo{font-family:"Fraunces",serif;font-weight:600;font-size:1.4rem;color:var(--ink)}
-.logo b{color:var(--amber-d)}
-.nav-c{display:flex;gap:12px;align-items:center}
-.hero{padding:78px 0 42px}
-.hero-g{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:start}
-.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:.78rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--amber-d);display:inline-flex;align-items:center;gap:.6em;margin-bottom:16px}
-.eyebrow::before{content:"";width:26px;height:2px;background:var(--amber)}
-.lead{font-size:1.08rem;color:var(--ink-s);max-width:560px;margin:18px 0 28px}
-.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
-.hero-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
-.hero-meta div{padding:16px 18px;background:#fff;border:1px solid var(--line);border-radius:16px}
-.hero-meta strong{display:block;font-family:"Fraunces",serif;font-size:1.45rem}
-.hero-meta span{display:block;font-size:.8rem;color:var(--ink-s);margin-top:4px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);overflow:hidden}
-.panel-top{padding:24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
-.panel-top h2{font-size:1.25rem}
-.panel-top p{color:var(--ink-s);font-size:.92rem}
-.segmented{display:inline-flex;background:var(--mist);padding:4px;border-radius:999px;gap:4px}
-.segmented button{padding:10px 16px;border-radius:999px;border:0;background:transparent;color:var(--ink-s);cursor:pointer;font-weight:600}
-.segmented button.active{background:#fff;color:var(--ink);box-shadow:0 4px 14px rgba(28,43,58,.08)}
-.test-body{padding:24px}
-.progress-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
-.progress{height:10px;border-radius:999px;background:var(--mist);overflow:hidden;flex:1}
-.progress span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--pine),var(--amber));width:0;transition:width .2s ease}
-.micro-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
-.micro-stat{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#fcfbf8}
-.micro-stat strong{display:block;font-size:.9rem}
-.micro-stat span{display:block;font-size:.78rem;color:var(--ink-s);margin-top:2px}
-.question-card{padding:22px;border:1px solid var(--line);border-radius:18px;background:#fff}
-.question-kicker{font-family:"IBM Plex Mono",monospace;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;color:var(--amber-d);margin-bottom:8px}
-.question-card h3{font-size:1.3rem;margin-bottom:10px}
-.question-help{color:var(--ink-s);font-size:.92rem;margin-bottom:18px}
-.answers{display:grid;gap:10px}
-.answer{display:flex;gap:14px;align-items:flex-start;padding:15px 16px;border:1px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
-.answer:hover{border-color:rgba(201,136,42,.42);background:#fffaf2;transform:translateY(-1px)}
-.answer.is-selected{border-color:rgba(47,93,80,.42);background:#f5fbf8}
-.answer input{margin-top:4px}
-.answer strong{display:block;font-size:.95rem}
-.answer span{display:block;color:var(--ink-s);font-size:.84rem;margin-top:2px}
-.test-nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px}
-.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:24px}
-.info-card{padding:22px;border:1px solid var(--line);border-radius:18px;background:#fff}
-.info-card h3{font-size:1.1rem;margin-bottom:10px}
-.info-card p,.info-card li{color:var(--ink-s);font-size:.9rem}
-.info-card ul{list-style:none;margin-top:10px}
-.info-card li{padding:5px 0 5px 18px;position:relative}
-.info-card li::before{content:"";position:absolute;left:0;top:14px;width:8px;height:2px;background:var(--amber)}
-.result{display:none;padding:24px}
-.result.show{display:block}
-.result-card{background:linear-gradient(155deg,#fff 0%,#fbf6ef 100%);border:1px solid rgba(201,136,42,.18);border-radius:22px;padding:28px}
-.result-top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:start;margin-bottom:18px}
-.level-badge{display:inline-flex;align-items:center;justify-content:center;min-width:110px;height:110px;border-radius:50%;background:var(--ink);color:#fff;font-family:"Fraunces",serif;font-size:2rem}
-.result-card p{color:var(--ink-s)}
-.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
-.result-box{padding:18px;border-radius:16px;background:#fff;border:1px solid var(--line)}
-.result-box h3{font-size:1rem;margin-bottom:8px}
-.result-box ul{list-style:none}
-.result-box li{font-size:.88rem;color:var(--ink-s);padding:4px 0 4px 18px;position:relative}
-.result-box li::before{content:"";position:absolute;left:0;top:13px;width:8px;height:2px;background:var(--amber)}
-.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
-.skill-card{padding:16px;border-radius:16px;background:#fff;border:1px solid var(--line)}
-.skill-card h4{font-size:.9rem;margin-bottom:10px}
-.skill-track{height:8px;background:var(--mist);border-radius:999px;overflow:hidden;margin-bottom:8px}
-.skill-track span{display:block;height:100%;background:linear-gradient(90deg,var(--pine),var(--amber));width:0}
-.skill-card b{font-size:1rem}
-.skill-card small{display:block;color:var(--ink-s);margin-top:4px;font-size:.8rem}
-.summary-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
-.summary-item{padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff}
-.summary-item strong{display:block;font-size:1rem}
-.summary-item span{display:block;font-size:.82rem;color:var(--ink-s);margin-top:4px}
-.lead-box{margin-top:20px;padding:20px;border:1px solid var(--line);border-radius:18px;background:#fff}
-.lead-box h3{font-size:1rem;margin-bottom:10px}
-.lead-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.lead-form .full{grid-column:1 / -1}
-.lead-form input,.lead-form textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);outline:none}
-.lead-form input:focus,.lead-form textarea:focus{border-color:var(--amber)}
-.lead-note{font-size:.8rem;color:var(--ink-s);margin-top:10px}
-.cta-band{padding:42px 0 82px}
-.cta-card{background:var(--ink);color:#fff;border-radius:22px;padding:32px;display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap}
-.cta-card p{color:rgba(255,255,255,.78);max-width:560px}
-footer{background:var(--ink);color:rgba(255,255,255,.72);padding:24px 0;font-size:.85rem}
-@media(max-width:960px){.hero-g,.info-grid,.result-grid{grid-template-columns:1fr}.hero-meta,.micro-stats,.summary-strip,.skills-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:620px){.hero{padding-top:48px}.hero-meta,.micro-stats,.summary-strip,.skills-grid,.lead-form{grid-template-columns:1fr}.panel-top,.test-body,.info-grid,.result,.cta-card{padding:20px}.nav{height:auto;padding:14px 0;align-items:flex-start;flex-direction:column;gap:12px}.nav-c{width:100%}.nav-c .btn{flex:1}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
 </head>
 <body>
-<header>
-  <div class="w nav">
-    <a class="logo" href="/">Keele<b>Sepp</b></a>
-    <div class="nav-c">
-      <a class="btn btn-ghost" href="/">Avaleht</a>
-      <a class="btn btn-dark" href="https://crm.epkoolitus.ee/login">Logi sisse</a>
+<header><div class="wrap">
+  <a class="logo d" href="/"><svg width="34" height="34" viewBox="0 0 34 34"><path d="M5 5h24a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H15l-7 6v-6H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z" fill="#3859ff" stroke="#121214" stroke-width="2"/><path d="M11 10.5v10M11 15.5l6-5M13 14.5l5 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>KeeleSepp</a>
+  <nav><a href="/kursused" data-ru="Эстонский">Eesti keel</a><a href="/matemaatika" data-ru="Математика">Matemaatika</a><a href="/inglise-keel" data-ru="Английский">Inglise keel</a><a href="/lasteklubi" data-ru="Детям">Lastele</a><a href="/iseope" data-ru="Harjuta">Harjuta</a><a href="/meist" data-ru="О нас">Meist</a></nav>
+  <span class="sp"></span>
+  <div class="lang" id="lang"><span class="on" data-l="et">ET</span><a href="/ru/" hreflang="ru" lang="ru">RU</a></div>
+  <a class="login" href="https://crm.epkoolitus.ee/login" data-ru="Войти">Logi sisse</a>
+  <a class="wa-h" href="https://wa.me/37254344155" aria-label="WhatsApp" title="WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></a>
+  <a class="btn btn-blue" href="#broneeri" data-ru="Записаться">Broneeri tund</a>
+  <button class="burger" aria-label="Menüü"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#121214" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div></header>
+<div class="mnav" role="dialog" aria-label="Menüü"><div class="mtop"><a class="logo d" href="/"><svg width="34" height="34" viewBox="0 0 34 34"><path d="M5 5h24a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H15l-7 6v-6H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z" fill="#3859ff" stroke="#121214" stroke-width="2"/><path d="M11 10.5v10M11 15.5l6-5M13 14.5l5 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>KeeleSepp</a><button class="x" aria-label="Sulge">✕</button></div>
+<div class="links"><a href="/kursused">Eesti keel</a><a href="/matemaatika">Matemaatika</a><a href="/inglise-keel">Inglise keel</a><a href="/lasteklubi">Lastele</a><a href="/iseope">Harjuta</a><a href="/meist">Meist</a></div>
+<div class="mbot"><a class="btn btn-blue" href="#broneeri">Broneeri tund</a><div class="two"><a class="btn btn-line" href="https://wa.me/37254344155">WhatsApp</a><a class="btn btn-line" href="https://crm.epkoolitus.ee/login">Logi sisse</a></div><div class="lang"><span class="on" data-l="et">ET</span><a href="/ru/" hreflang="ru" lang="ru">RU</a></div></div></div>
+
+<section style="padding:60px 0 100px"><div class="wrap">
+  <div class="crumbs"><a href="/">Avaleht</a> / Tasemetest</div>
+  <div style="text-align:center;margin-bottom:40px"><div class="eyebrow">Tasemetest · 2 minutit</div><h1 class="d" style="font-size:clamp(40px,9vw,72px);margin:10px 0">Mis tasemel sa oled?</h1><p class="ru" style="margin:0">Какой у тебя уровень эстонского? 8 вопросов.</p></div>
+  <div class="bigquiz"><div class="qbox" id="quiz"></div></div>
+</div></section>
+<section id="broneeri"><div class="wrap">
+  <div class="book reveal">
+    <img src="/site-art/a2-012-kasuta-1.webp" alt="Õpilane broneerib telefoni teel aja">
+    <div>
+      <h2 class="d">Broneeri esimene tund</h2>
+      <p class="sub">Võtame ühendust ühe tööpäeva jooksul ja leiame sobiva aja ning õpetaja.</p>
+      <form id="lead-form" novalidate>
+        <div class="full"><div style="font-size:14px;font-weight:600;margin-bottom:8px" id="lf-subj">Mida soovid õppida?</div><div class="chips" role="radiogroup" aria-labelledby="lf-subj"><span data-a="eesti" role="radio" tabindex="0" aria-checked="true" class="on">Eesti keel</span><span data-a="inglise" role="radio" tabindex="0" aria-checked="false">Inglise keel</span><span data-a="eksam9" role="radio" tabindex="0" aria-checked="false">9. kl eksam</span><span data-a="mata" role="radio" tabindex="0" aria-checked="false">Matemaatika</span><span data-a="lapsed" role="radio" tabindex="0" aria-checked="false">Lasteklubi</span></div></div>
+        <label>Nimi *<input id="lf-name" name="name" autocomplete="name" required maxlength="120"></label>
+        <label>E-post *<input id="lf-email" name="email" type="email" autocomplete="email" required maxlength="200"></label>
+        <label>Telefon<input id="lf-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
+        <label>Veebis või klassis?<select id="lf-format" name="format"><option>Pole vahet</option><option>Veebis</option><option>Klassis Laki 11b</option></select></label>
+        <div class="hp" aria-hidden="true"><label>Veebileht<input id="lf-website" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="full" style="display:flex;gap:16px 22px;align-items:center;flex-wrap:wrap"><button class="btn btn-blue" id="lf-send" type="submit">Saada päring →</button><a class="wa-l" href="https://wa.me/37254344155"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>või kirjuta WhatsAppi</a></div>
+        <p class="full form-msg ok" id="lf-ok" role="status" hidden>Aitäh! Päring on saadetud — võtame ühendust ühe tööpäeva jooksul.</p>
+        <p class="full form-msg err" id="lf-err" role="alert" hidden></p>
+        <small class="full">Esimene tund 25 € · 60 min. Andmeid kasutame ainult sinuga ühendust võtmiseks (<a href="/privaatsus">privaatsus</a>).</small>
+      </form>
     </div>
   </div>
-</header>
-
-<main>
-  <section class="hero">
-    <div class="w hero-g">
-      <div>
-        <p class="eyebrow">KeeleSepp tasemetest</p>
-        <h1>Selgita välja, millisest tasemest on mõistlik alustada</h1>
-        <p class="lead">See põhjalikum test annab sulle orienteeruva hinnangu eesti või inglise keele tasemele, näitab tugevamaid ja nõrgemaid oskusi ning aitab valida sobiva kursuse.</p>
-        <div class="hero-actions">
-          <a class="btn btn-dark" href="#test">Alusta testiga</a>
-          <a class="btn btn-ghost" href="#kuidas">Kuidas hinnang toimib</a>
-        </div>
-        <div class="hero-meta">
-          <div><strong>6–15</strong><span>adaptiivset küsimust vastuste järgi</span></div>
-          <div><strong>6-8 min</strong><span>rahulikus tempos vastamiseks</span></div>
-          <div><strong>A1-C1</strong><span>tase, tugevused ja soovitus</span></div>
-        </div>
-      </div>
-      <div class="panel" id="test">
-        <div class="panel-top">
-          <div>
-            <h2>Vali testikeel</h2>
-            <p>Vasta ilma tõlkija ja kõrvalise abita, et tulemus oleks aus ja kasulik.</p>
-          </div>
-          <div class="segmented" id="languageSwitch">
-            <button class="active" data-language="et">Eesti keel</button>
-            <button data-language="en">English</button>
-          </div>
-        </div>
-        <div class="test-body">
-          <div class="progress-row">
-            <strong id="progressLabel">Küsimus 1 / 15</strong>
-            <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
-          </div>
-          <div class="micro-stats">
-            <div class="micro-stat"><strong id="difficultyLabel">A1</strong><span>praegune raskusaste</span></div>
-            <div class="micro-stat"><strong id="skillLabel">Grammatika</strong><span>kontrollitav oskus</span></div>
-            <div class="micro-stat"><strong id="paceLabel">Järjepidev test</strong><span>küsimused muutuvad keerulisemaks</span></div>
-          </div>
-          <div class="question-card" id="questionCard">
-            <div class="question-kicker" id="questionCategory"></div>
-            <h3 id="questionText"></h3>
-            <p class="question-help" id="questionHelp"></p>
-            <div class="answers" id="answers"></div>
-          </div>
-          <div class="test-nav">
-            <button class="btn btn-ghost" id="prevBtn" type="button">Eelmine</button>
-            <button class="btn btn-dark" id="nextBtn" type="button">Järgmine</button>
-          </div>
-        </div>
-        <div class="result" id="result">
-          <div class="result-card">
-            <div class="result-top">
-              <div>
-                <p class="eyebrow" style="margin-bottom:10px">Sinu tulemus</p>
-                <h2 id="resultTitle">Soovituslik tase</h2>
-                <p id="resultDescription"></p>
-              </div>
-              <div class="level-badge" id="levelBadge">B1</div>
-            </div>
-
-            <div class="summary-strip">
-              <div class="summary-item">
-                <strong id="confidenceLabel">Hea kindlus</strong>
-                <span>kui stabiilne tulemus paistab olevat</span>
-              </div>
-              <div class="summary-item">
-                <strong id="scoreLabel">0 / 100</strong>
-                <span>kaalutud tulemus raskusastmete järgi</span>
-              </div>
-              <div class="summary-item">
-                <strong id="recommendationLabel">B1 grupp</strong>
-                <span>kõige mõistlikum järgmine samm</span>
-              </div>
-            </div>
-
-            <div class="skills-grid" id="skillsGrid"></div>
-
-            <div class="result-grid">
-              <div class="result-box">
-                <h3>See tähendab tavaliselt</h3>
-                <ul id="resultTraits"></ul>
-              </div>
-              <div class="result-box">
-                <h3>Soovitame järgmiseks</h3>
-                <ul id="resultActions"></ul>
-              </div>
-            </div>
-
-            <div class="lead-box">
-              <h3>Soovid, et me soovitaksime sulle kohe sobiva kursuse?</h3>
-              <form class="lead-form" id="leadForm">
-                <input type="text" id="leadName" placeholder="Sinu nimi" required>
-                <input type="email" id="leadEmail" placeholder="E-post" required>
-                <input type="text" id="leadLevel" placeholder="Soovituslik tase" readonly>
-                <input type="text" id="leadLanguage" placeholder="Testi keel" readonly>
-                <textarea class="full" id="leadMessage" rows="4" placeholder="Soovi korral lisa oma eesmärk: töö, eksam, vestluspraktika, grammatika..."></textarea>
-                <button class="btn btn-amber full" type="submit">Saada tulemus KeeleSepale</button>
-              </form>
-              <p class="lead-note">Saadame tulemuse turvaliselt KeeleSepale, et õpetaja saaks soovitada sobivat järgmist sammu.</p>
-            </div>
-
-            <div class="hero-actions" style="margin-top:20px">
-              <a class="btn btn-amber" href="/#registreeru">Registreeru kursusele</a>
-              <button class="btn btn-ghost" type="button" id="restartBtn">Tee test uuesti</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="w" id="kuidas" style="padding-bottom:70px">
-    <div class="info-grid">
-      <article class="info-card">
-        <h3>Kuidas hinnang sünnib</h3>
-        <p>Test liigub A1 tasemest C1 suunas. Lihtsamad küsimused annavad baasi, raskemad küsimused mõjutavad tulemust rohkem. Lisaks vaatame, millistes oskustes oled stabiilsem.</p>
-        <ul>
-          <li>iga küsimus on seotud taseme ja oskusega</li>
-          <li>B- ja C-taseme õiged vastused kaaluvad rohkem</li>
-          <li>lõpus näed nii taset kui ka oskuste jaotust</li>
-        </ul>
-      </article>
-      <article class="info-card">
-        <h3>Milleks see hea on</h3>
-        <p>See ei asenda õpetaja vestlust, kuid on juba piisavalt tugev, et aidata eristada, kas sulle sobib A2, B1, B2 või individuaalne lähenemine.</p>
-        <ul>
-          <li>annab kiire orientiiri enne registreerumist</li>
-          <li>näitab, kas probleem on pigem grammatika, lugemine või sõnavara</li>
-          <li>aitab meil pakkuda täpsemat järgmist sammu</li>
-        </ul>
-      </article>
-    </div>
-  </section>
-
-  <section class="cta-band">
-    <div class="w">
-      <div class="cta-card">
-        <div>
-          <h2>Soovid pärast testi kohe õpetajaga edasi liikuda?</h2>
-          <p>Kui tulemus käes, saad tulla grupikursusele, võtta individuaaltunni või küsida kiiret soovitust oma eesmärgi järgi.</p>
-        </div>
-        <a class="btn btn-amber" href="/#registreeru">Võta ühendust</a>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="w">© 2026 KeeleSepp · E&amp;P Koolitus OÜ</div>
-</footer>
-
-<script>
-const tests = {
-  et: {
-    label: "Eesti keel",
-    studentTrackLabel: "Eesti suund",
-    bank: [
-      { id:"et-a1-g1", level:"A1", skill:"grammar", skillLabel:"Grammatika", weight:2, stage:"starter", prompt:"Vali õige variant: Mina ... Tallinnas.", help:"Vali grammatiliselt sobiv tegusõna vorm.", options:[{ text:"elan", correct:true },{ text:"elaksin", correct:false },{ text:"elasin", correct:false }]},
-      { id:"et-a1-v1", level:"A1", skill:"vocabulary", skillLabel:"Sõnavara", weight:2, stage:"starter", prompt:"Mis päev tuleb pärast esmaspäeva?", help:"Mõtle nädalapäevade tavapärasele järjekorrale.", options:[{ text:"teisipäev", correct:true },{ text:"kolmapäev", correct:false },{ text:"neljapäev", correct:false }]},
-      { id:"et-a1-r1", level:"A1", skill:"reading", skillLabel:"Lugemine", weight:2, stage:"starter", prompt:"Loe lauset: 'Mul on kaks venda.' Mida see tähendab?", help:"Vali kõige täpsem arusaam lausest.", options:[{ text:"Tal on kaks venda.", correct:true },{ text:"Tal on kaks õde.", correct:false },{ text:"Ta elab kahe vennaga koos.", correct:false }]},
-      { id:"et-a2-g1", level:"A2", skill:"grammar", skillLabel:"Grammatika", weight:3, stage:"starter", prompt:"Leia õige vorm: Kui mul on aega, ma ... sulle.", help:"Vali tingimusega lauses loomulik oleviku-tuleviku vorm.", options:[{ text:"helistan", correct:true },{ text:"helistaksin", correct:false },{ text:"olen helistanud", correct:false }]},
-      { id:"et-a2-r1", level:"A2", skill:"reading", skillLabel:"Lugemine", weight:3, stage:"starter", prompt:"Vali sobiv küsimus: 'Ma lähen homme arsti juurde.'", help:"Milline küsimus sobib sellele vastusele?", options:[{ text:"Kuhu sa homme lähed?", correct:true },{ text:"Miks sa arsti juurde läksid?", correct:false },{ text:"Kas sa käisid täna arsti juures?", correct:false }]},
-      { id:"et-a2-v1", level:"A2", skill:"vocabulary", skillLabel:"Sõnavara", weight:3, stage:"starter", prompt:"Vali kõige sobivam sõna: 'Palun ... aken kinni, siin on külm.'", help:"Vali loomulik igapäevane väljend.", options:[{ text:"pane", correct:true },{ text:"aseta", correct:false },{ text:"sulgeks", correct:false }]},
-      { id:"et-a2-r2", level:"A2", skill:"reading", skillLabel:"Lugemine", weight:3, stage:"support", passage:"Teade: Kursus algab 5. juulil kell 18.00. Tunnid toimuvad veebis teisipäeviti ja neljapäeviti.", prompt:"Millal toimuvad tunnid?", help:"Loe lühikest teadet ja leia õige vastus.", options:[{ text:"Teisipäeviti ja neljapäeviti.", correct:true },{ text:"Esmaspäeviti ja kolmapäeviti.", correct:false },{ text:"Ainult laupäeviti.", correct:false }]},
-      { id:"et-a2-g2", level:"A2", skill:"grammar", skillLabel:"Grammatika", weight:3, stage:"support", prompt:"Vali õige variant: Eile ma ... poes.", help:"Otsi lihtmineviku sobivat vormi.", options:[{ text:"käisin", correct:true },{ text:"käin", correct:false },{ text:"käiksin", correct:false }]},
-      { id:"et-a2-v2", level:"A2", skill:"vocabulary", skillLabel:"Sõnavara", weight:3, stage:"support", prompt:"Vali sobiv sõna: 'Ma ei saa praegu rääkida, helistan sulle ... tagasi.'", help:"Vali loomulik ajaväljend.", options:[{ text:"hiljem", correct:true },{ text:"laiemalt", correct:false },{ text:"siirdes", correct:false }]},
-      { id:"et-b1-g1", level:"B1", skill:"grammar", skillLabel:"Grammatika", weight:5, stage:"starter", prompt:"Vali õige sõna: Ta ei saanud koosolekule tulla, ... ta laps oli haige.", help:"Milline sidend sobib põhjuse väljendamiseks?", options:[{ text:"sest", correct:true },{ text:"seega", correct:false },{ text:"enne kui", correct:false }]},
-      { id:"et-b1-r1", level:"B1", skill:"reading", skillLabel:"Lugemine", weight:5, stage:"starter", prompt:"Milline lause kõlab kõige loomulikumalt?", help:"Vaata sõnajärge ja loogilist tervikut.", options:[{ text:"Kui vihma sajab, jään ma koju ja loen raamatut.", correct:true },{ text:"Kui vihma sajab, ma jään koju ja hakkan lugema raamatutega.", correct:false },{ text:"Kui vihma sajab, jään koju, sest loen pärast raamatut oli.", correct:false }]},
-      { id:"et-b1-v1", level:"B1", skill:"vocabulary", skillLabel:"Sõnavara", weight:5, stage:"middle", prompt:"Vali kõige sobivam sõna: 'Ta oli eksami eel üsna ... , kuid sai lõpuks hästi hakkama.'", help:"Vali sõna, mis sobib lause tähendusega.", options:[{ text:"närvis", correct:true },{ text:"ruumiline", correct:false },{ text:"pikaldane", correct:false }]},
-      { id:"et-b1-r2", level:"B1", skill:"reading", skillLabel:"Lugemine", weight:5, stage:"middle", prompt:"Loe mõtet ja vali parim jätk: 'Ta õppis regulaarselt mitu kuud ja ...'", help:"Otsi sisuliselt kõige loomulikumat tulemust.", options:[{ text:"tegi lõpuks eksami edukalt ära.", correct:true },{ text:"eksami edukus oli temaga lõpuks õppinud.", correct:false },{ text:"mitu kuud eksam lõpuks tegi teda edukalt.", correct:false }]},
-      { id:"et-b1-r3", level:"B1", skill:"reading", skillLabel:"Lugemine", weight:5, stage:"middle", passage:"Mari otsustas sel aastal töö kõrvalt õppima hakata. Ta valis veebikursuse, sest nii sai ta tundides osaleda ka reisil olles.", prompt:"Miks valis Mari veebikursuse?", help:"Loe mini-teksti ja vali peamine põhjus.", options:[{ text:"See sobis tema paindliku elukorraldusega.", correct:true },{ text:"Talle ei meeldinud õpetajaga rääkida.", correct:false },{ text:"Veebikursusel ei olnud kodutöid.", correct:false }]},
-      { id:"et-b1-g2", level:"B1", skill:"grammar", skillLabel:"Grammatika", weight:5, stage:"middle", prompt:"Vali loomulik jätk: 'Kui ma oleksin varem teadnud, ...'", help:"Vaata, milline vorm sobib lause esimese poolega kõige paremini.", options:[{ text:"oleksin ma kohe vastanud.", correct:true },{ text:"vastan kohe.", correct:false },{ text:"olen kohe vastanud.", correct:false }]},
-      { id:"et-b2-v1", level:"B2", skill:"vocabulary", skillLabel:"Sõnavara", weight:7, stage:"upper", prompt:"Mis on kõige täpsem tähendus sõnal 'kokkulepe' selles kontekstis: 'Sõlmisime kliendiga kokkuleppe'?", help:"Vali tähendus, mis sobib tööalasesse olukorda.", options:[{ text:"ühine otsus või leping", correct:true },{ text:"esialgne kahtlus projekti suhtes", correct:false },{ text:"kohustuslik aruande vorm", correct:false }]},
-      { id:"et-b2-r1", level:"B2", skill:"reading", skillLabel:"Lugemine", weight:7, stage:"upper", prompt:"Milline lause väljendab viisakat ametlikku soovi?", help:"Mõtle ametlikule tööalasele kirjale.", options:[{ text:"Palun andke mulle teada, kas see aeg sobib teile.", correct:true },{ text:"Anna ruttu teada, kas sa saad selle ajaga hakkama.", correct:false },{ text:"Ootan, et kinnitaksite kohe, kas see aeg teile sobib.", correct:false }]},
-      { id:"et-b2-g1", level:"B2", skill:"grammar", skillLabel:"Grammatika", weight:7, stage:"upper", prompt:"Vali sobiv jätk: 'Kuigi projekt algas keeruliselt, ...'", help:"Leia jätk, mis on nii grammatiliselt korrektne kui sisuliselt loomulik.", options:[{ text:"õnnestus meeskonnal tähtaeg siiski täita.", correct:true },{ text:"meeskonnal tähtaeg siiski täitmine õnnestusena.", correct:false },{ text:"tähtaeg sai meeskonnaga siiski õnnestuma täidetud.", correct:false }]},
-      { id:"et-b2-r2", level:"B2", skill:"reading", skillLabel:"Lugemine", weight:7, stage:"upper", passage:"Ettevõte otsustas koolitusprogrammi muuta pärast seda, kui töötajate tagasiside näitas, et senine formaat oli liiga teoreetiline. Uues versioonis lisati rohkem praktilisi ülesandeid ja lühemaid õppesessioone.", prompt:"Miks muudeti koolitusprogrammi?", help:"Vali põhjus, mida tekst otseselt toetab.", options:[{ text:"Tagasiside järgi ei olnud varasem formaat piisavalt praktiline.", correct:true },{ text:"Koolitus muutus liiga kalliks.", correct:false },{ text:"Töötajad soovisid pikemaid loenguid.", correct:false }]},
-      { id:"et-b2-g2", level:"B2", skill:"grammar", skillLabel:"Grammatika", weight:7, stage:"upper", prompt:"Vali kõige sobivam variant: 'Kui me oleksime otsusest varem teadnud, ...'", help:"Otsi tingimuslauses loomulikku minevikulist jätku.", options:[{ text:"oleksime saanud paremini valmistuda.", correct:true },{ text:"saame paremini valmistuda.", correct:false },{ text:"oleksime parem valmistume.", correct:false }]},
-      { id:"et-b2-v2", level:"B2", skill:"vocabulary", skillLabel:"Sõnavara", weight:7, stage:"upper", prompt:"Vali kõige täpsem sõna: 'Tema vastus jäi ebamääraseks ja ...'", help:"Vali sõna, mis sobib ametlikku kirjeldusse.", options:[{ text:"üldsõnaliseks", correct:true },{ text:"kiviseks", correct:false },{ text:"ringikujuliseks", correct:false }]},
-      { id:"et-c1-v1", level:"C1", skill:"vocabulary", skillLabel:"Sõnavara", weight:9, stage:"advanced", prompt:"Milline sõna sobib kõige paremini: 'Ettekanne oli sisukas ja ... üles ehitatud.'", help:"Vali kõige täpsem kõrgema taseme määrsõna.", options:[{ text:"loogiliselt", correct:true },{ text:"ulatuslikult", correct:false },{ text:"tihedalt", correct:false }]},
-      { id:"et-c1-v2", level:"C1", skill:"vocabulary", skillLabel:"Sõnavara", weight:9, stage:"advanced", prompt:"Vali täpseim variant: 'Tema seisukoht jäi kogu arutelu vältel ...'", help:"Milline sõna annab tähenduse 'muutumatu ja selge'?", options:[{ text:"järjekindlaks", correct:true },{ text:"vaheldusrikkaks", correct:false },{ text:"ettevaatlikuks", correct:false }]},
-      { id:"et-c1-r1", level:"C1", skill:"reading", skillLabel:"Lugemine", weight:9, stage:"advanced", prompt:"Milline lause sobib kõige paremini ametlikku kokkuvõttesse?", help:"Vali stiililt kõige küpsem ja analüütilisem variant.", options:[{ text:"Analüüsi põhjal võib järeldada, et kavandatud muudatused toetavad eesmärgi saavutamist.", correct:true },{ text:"Esialgse mulje põhjal paistab, et muudatused on vist üsna head.", correct:false },{ text:"Tundub, et muudatused võivad töötada, kuigi seda on veel raske päriselt öelda.", correct:false }]},
-      { id:"et-c1-g1", level:"C1", skill:"grammar", skillLabel:"Grammatika", weight:9, stage:"advanced", prompt:"Vali kõige täpsem ja küpsem variant.", help:"Otsi tugevat struktuuri, selget loogikat ja täpset sõnastust.", options:[{ text:"Olles alternatiive võrrelnud, otsustasime valida lahenduse, mis tagab pikemaajalise stabiilsuse.", correct:true },{ text:"Pärast variantide vaatamist valisime lahenduse, mis ilmselt töötab kaua ja üsna hästi.", correct:false },{ text:"Variante võrreldes sai valitud selline asi, mis võiks pikas plaanis töötav olla.", correct:false }]},
-      { id:"et-c1-r2", level:"C1", skill:"reading", skillLabel:"Lugemine", weight:9, stage:"advanced", passage:"Aruandes märgitakse, et müügitulemuste paranemine ei tulenenud ühestainsast kampaaniast, vaid mitme väiksema muudatuse koosmõjust: täpsemast sihtimisest, lühematest vastusaegadest ja selgemast kliendisuhtlusest.", prompt:"Milline järeldus on teksti põhjal kõige täpsem?", help:"Vali variant, mis säilitab teksti nüansi.", options:[{ text:"Paranemine tulenes mitme teguri koosmõjust, mitte ühest lahendusest.", correct:true },{ text:"Kõige olulisem mõju oli ainult reklaamikampaanial.", correct:false },{ text:"Müügitulemused paranesid peamiselt hindade langetamise tõttu.", correct:false }]},
-      { id:"et-c1-g2", level:"C1", skill:"grammar", skillLabel:"Grammatika", weight:9, stage:"advanced", prompt:"Vali vormilt ja stiililt tugevaim lause.", help:"Otsi lauset, mis sobiks ametlikku analüüsi või memo'sse.", options:[{ text:"Vaevalt et oleksime sama tulemuseni jõudnud ilma varasema ettevalmistuseta.", correct:true },{ text:"Ilma ettevalmistuseta me vist ei jõuaks sama tulemuseni nii hästi.", correct:false },{ text:"Sama tulemuseni jõudmine ilma ettevalmistuseta ei oleks võib-olla olnud.", correct:false }]}
-      ,{ id:"et-c1-r3", level:"C1", skill:"reading", skillLabel:"Lugemine", weight:9, stage:"advanced", passage:"Kuigi esialgne eesmärk oli vähendada ainult kulusid, näitas projekti lõppanalüüs, et suurim kasu tuli hoopis tööprotsessi lühenemisest ja vigade arvu vähenemisest.", prompt:"Mis oli projekti kõige olulisem tegelik tulemus?", help:"Vali järeldus, mis tugineb teksti põhiideele, mitte ainult algsele eesmärgile.", options:[{ text:"Suurim kasu tuli tööprotsessi tõhusamaks muutumisest.", correct:true },{ text:"Projekt saavutas vaid kulude väikese vähenemise.", correct:false },{ text:"Peamine tulemus oli töötajate arvu suurendamine.", correct:false }]}
-    ]
-  },
-  en: {
-    label: "English",
-    studentTrackLabel: "English track",
-    bank: [
-      { id:"en-a1-g1", level:"A1", skill:"grammar", skillLabel:"Grammar", weight:2, stage:"starter", prompt:"Choose the correct sentence.", help:"Pick the grammatically correct present simple form.", options:[{ text:"She lives in Tallinn.", correct:true },{ text:"She lived in Tallinn.", correct:false },{ text:"She is live in Tallinn.", correct:false }]},
-      { id:"en-a1-v1", level:"A1", skill:"vocabulary", skillLabel:"Vocabulary", weight:2, stage:"starter", prompt:"What is the opposite of 'small'?", help:"Choose the basic vocabulary answer.", options:[{ text:"big", correct:true },{ text:"long", correct:false },{ text:"wide", correct:false }]},
-      { id:"en-a1-r1", level:"A1", skill:"reading", skillLabel:"Reading", weight:2, stage:"starter", prompt:"Read the sentence: 'Tom has two sisters.' What does it mean?", help:"Choose the most accurate interpretation.", options:[{ text:"Tom has two sisters.", correct:true },{ text:"Tom lives with two brothers.", correct:false },{ text:"Tom is the second child.", correct:false }]},
-      { id:"en-a2-g1", level:"A2", skill:"grammar", skillLabel:"Grammar", weight:3, stage:"starter", prompt:"Choose the best option: 'I usually ___ coffee in the morning.'", help:"Think of daily routines.", options:[{ text:"drink", correct:true },{ text:"have drunk", correct:false },{ text:"am drink", correct:false }]},
-      { id:"en-a2-r1", level:"A2", skill:"reading", skillLabel:"Reading", weight:3, stage:"starter", prompt:"Which question matches the answer: 'Because I was tired.'", help:"Look for the correct question word.", options:[{ text:"Why did you go home early?", correct:true },{ text:"When were you tired?", correct:false },{ text:"Did you go home because of work?", correct:false }]},
-      { id:"en-a2-v1", level:"A2", skill:"vocabulary", skillLabel:"Vocabulary", weight:3, stage:"starter", prompt:"Choose the most natural phrase: 'Can you ___ the window, please?'", help:"Think of a common everyday request.", options:[{ text:"close", correct:true },{ text:"complete", correct:false },{ text:"shut down", correct:false }]},
-      { id:"en-a2-r2", level:"A2", skill:"reading", skillLabel:"Reading", weight:3, stage:"support", passage:"Notice: The class starts on 5 July at 6 p.m. Lessons take place online on Tuesdays and Thursdays.", prompt:"When do the lessons take place?", help:"Read the short notice and choose the exact answer.", options:[{ text:"On Tuesdays and Thursdays.", correct:true },{ text:"Every weekday morning.", correct:false },{ text:"Only on Saturdays.", correct:false }]},
-      { id:"en-a2-g2", level:"A2", skill:"grammar", skillLabel:"Grammar", weight:3, stage:"support", prompt:"Choose the correct form: 'Yesterday we ___ to the library.'", help:"Pick the correct past simple form.", options:[{ text:"went", correct:true },{ text:"go", correct:false },{ text:"gone", correct:false }]},
-      { id:"en-a2-v2", level:"A2", skill:"vocabulary", skillLabel:"Vocabulary", weight:3, stage:"support", prompt:"Choose the best word: 'I can't talk now. I'll call you ___.'", help:"Pick the most natural time expression.", options:[{ text:"later", correct:true },{ text:"wider", correct:false },{ text:"hardly", correct:false }]},
-      { id:"en-b1-g1", level:"B1", skill:"grammar", skillLabel:"Grammar", weight:5, stage:"starter", prompt:"Select the correct linker: 'I stayed home ___ it was raining heavily.'", help:"Choose the word that gives a reason.", options:[{ text:"because", correct:true },{ text:"therefore", correct:false },{ text:"despite", correct:false }]},
-      { id:"en-b1-r1", level:"B1", skill:"reading", skillLabel:"Reading", weight:5, stage:"starter", prompt:"Choose the most natural sentence.", help:"Pay attention to word order, tense and overall naturalness.", options:[{ text:"If I have time tomorrow, I'll call you after work.", correct:true },{ text:"If I have time tomorrow, I will be call you after work.", correct:false },{ text:"If tomorrow I have enough time, I call you after my work is finished.", correct:false }]},
-      { id:"en-b1-v1", level:"B1", skill:"vocabulary", skillLabel:"Vocabulary", weight:5, stage:"middle", prompt:"Choose the best word: 'She felt quite ___ before the interview, but calmed down later.'", help:"Pick the word that fits the situation naturally.", options:[{ text:"nervous", correct:true },{ text:"wooden", correct:false },{ text:"distantly", correct:false }]},
-      { id:"en-b1-r2", level:"B1", skill:"reading", skillLabel:"Reading", weight:5, stage:"middle", prompt:"Complete the idea: 'She prepared carefully for the interview and...'", help:"Choose the continuation that sounds coherent and natural.", options:[{ text:"felt much more confident on the day.", correct:true },{ text:"the interview confidence became more by the day.", correct:false },{ text:"was feeling confidence because the interview prepared.", correct:false }]},
-      { id:"en-b1-r3", level:"B1", skill:"reading", skillLabel:"Reading", weight:5, stage:"middle", passage:"Anna chose an online course this year because she wanted to study while continuing her full-time job. The flexible schedule made it easier for her to attend regularly.", prompt:"Why did Anna choose an online course?", help:"Read the mini-text and identify the main reason.", options:[{ text:"It fit around her work schedule.", correct:true },{ text:"It was the only free course available.", correct:false },{ text:"She did not want to speak to a teacher.", correct:false }]},
-      { id:"en-b1-g2", level:"B1", skill:"grammar", skillLabel:"Grammar", weight:5, stage:"middle", prompt:"Choose the best continuation: 'If I had known earlier, ...'", help:"Pick the option that matches the condition naturally.", options:[{ text:"I would have replied straight away.", correct:true },{ text:"I reply straight away.", correct:false },{ text:"I have replied straight away.", correct:false }]},
-      { id:"en-b2-r1", level:"B2", skill:"reading", skillLabel:"Reading", weight:7, stage:"upper", prompt:"Which sentence sounds most appropriate in a professional email?", help:"Think of polite, concise workplace English.", options:[{ text:"Could you please confirm whether Friday would be convenient for you?", correct:true },{ text:"Please tell me quickly if Friday is okay on your side.", correct:false },{ text:"I expect you to confirm Friday as soon as possible.", correct:false }]},
-      { id:"en-b2-v1", level:"B2", skill:"vocabulary", skillLabel:"Vocabulary", weight:7, stage:"upper", prompt:"Choose the best word: 'The report provides a clear ___ of the current situation.'", help:"Pick the most suitable formal noun for a report.", options:[{ text:"overview", correct:true },{ text:"watch", correct:false },{ text:"pictureing", correct:false }]},
-      { id:"en-b2-g1", level:"B2", skill:"grammar", skillLabel:"Grammar", weight:7, stage:"upper", prompt:"Complete the sentence: 'Even though the launch was delayed, the team managed to...'", help:"Choose the continuation that stays grammatical and professional.", options:[{ text:"meet the client's main expectations.", correct:true },{ text:"manage the client expectations was mainly meeting.", correct:false },{ text:"meet on the main expectations what the client had.", correct:false }]},
-      { id:"en-b2-r2", level:"B2", skill:"reading", skillLabel:"Reading", weight:7, stage:"upper", passage:"The company revised its training programme after feedback showed that the previous format was too theoretical. The new version includes shorter sessions and more practical tasks.", prompt:"Why was the training programme revised?", help:"Choose the reason directly supported by the text.", options:[{ text:"The previous version was not practical enough.", correct:true },{ text:"The programme had become too expensive.", correct:false },{ text:"Employees wanted longer lectures.", correct:false }]},
-      { id:"en-b2-g2", level:"B2", skill:"grammar", skillLabel:"Grammar", weight:7, stage:"upper", prompt:"Choose the best option: 'If we had known earlier, we ... more effectively.'", help:"Look for the natural third conditional form.", options:[{ text:"could have prepared", correct:true },{ text:"can prepare", correct:false },{ text:"would prepare", correct:false }]},
-      { id:"en-b2-v2", level:"B2", skill:"vocabulary", skillLabel:"Vocabulary", weight:7, stage:"upper", prompt:"Choose the most precise word: 'His reply remained vague and ...'", help:"Pick the formal word that best continues the description.", options:[{ text:"general", correct:true },{ text:"circularly", correct:false },{ text:"wooden", correct:false }]},
-      { id:"en-c1-v1", level:"C1", skill:"vocabulary", skillLabel:"Vocabulary", weight:9, stage:"advanced", prompt:"Choose the most precise word: 'Her explanation was concise yet highly ___.'", help:"Pick the adjective that adds analytical precision.", options:[{ text:"insightful", correct:true },{ text:"acceptable", correct:false },{ text:"simple", correct:false }]},
-      { id:"en-c1-r1", level:"C1", skill:"reading", skillLabel:"Reading", weight:9, stage:"advanced", prompt:"Which option best fits an analytical summary?", help:"Look for formal, nuanced and evidence-based phrasing.", options:[{ text:"The data suggests a gradual but consistent improvement over the observed period.", correct:true },{ text:"The results seem better now, at least from a general point of view.", correct:false },{ text:"The chart appears to go upward, which is probably a good sign overall.", correct:false }]},
-      { id:"en-c1-g1", level:"C1", skill:"grammar", skillLabel:"Grammar", weight:9, stage:"advanced", prompt:"Choose the strongest sentence.", help:"Aim for precision, control and mature structure.", options:[{ text:"Had the team clarified the scope earlier, several costly revisions might have been avoided.", correct:true },{ text:"If the team had clarified things before, maybe some revisions would not be so expensive.", correct:false },{ text:"Earlier clarification of scope possibly avoided several costly revisions in some way.", correct:false }]},
-      { id:"en-c1-g2", level:"C1", skill:"grammar", skillLabel:"Grammar", weight:9, stage:"advanced", prompt:"Choose the most mature formulation.", help:"Look for control, precision and natural formal written style.", options:[{ text:"Having reviewed the alternatives, we opted for the approach most likely to remain sustainable in the long term.", correct:true },{ text:"After looking through the options, we chose one that should probably work for quite a long time.", correct:false },{ text:"Reviewing the alternatives, the option chosen was likely sustainable for the long term maybe.", correct:false }]},
-      { id:"en-c1-r2", level:"C1", skill:"reading", skillLabel:"Reading", weight:9, stage:"advanced", passage:"The report notes that the improvement in sales did not result from a single campaign but from the combined effect of several smaller changes: sharper targeting, faster response times and clearer client communication.", prompt:"Which conclusion is most accurate?", help:"Choose the option that preserves the nuance of the text.", options:[{ text:"The improvement came from several coordinated changes rather than one isolated action.", correct:true },{ text:"A single campaign was mainly responsible for the improvement.", correct:false },{ text:"Sales improved chiefly because prices were reduced.", correct:false }]},
-      { id:"en-c1-v2", level:"C1", skill:"vocabulary", skillLabel:"Vocabulary", weight:9, stage:"advanced", prompt:"Choose the most precise completion: 'Her position remained ___ throughout the discussion.'", help:"Look for a word that implies consistency and clarity.", options:[{ text:"consistent", correct:true },{ text:"changeable", correct:false },{ text:"occasional", correct:false }]},
-      { id:"en-c1-r3", level:"C1", skill:"reading", skillLabel:"Reading", weight:9, stage:"advanced", passage:"Although the project's initial aim was simply to reduce costs, the final review showed that its greatest benefit came from shorter workflows and a lower error rate.", prompt:"What turned out to be the project's most important actual benefit?", help:"Choose the conclusion supported by the central contrast in the text.", options:[{ text:"Greater efficiency in the workflow.", correct:true },{ text:"A small reduction in direct costs only.", correct:false },{ text:"A significant increase in staffing.", correct:false }]}
-    ]
-  }
-};
-
-const levelResults = [
-  {
-    min:0, max:23, level:"A1", title:"Soovituslik algustase: A1",
-    description:"Sul on olemas esmane tunnetus keelest, kuid kõige kindlam on alustada baasstruktuuridest ja kõige sagedasemast sõnavarast.",
-    recommendation:"A1 algkursus",
-    traits:["mõistad üksikuid tuttavaid sõnu ja lihtsaid lauseid","vajad tuge põhigrammatikas ja küsimuste moodustamises","kõige paremini sobib rahulik, samm-sammuline õpe"],
-    actions:["vali A1 kursus või täiesti algtaseme individuaaltund","harjuta igapäevaseid olukordi: tutvustus, aeg, koht, pood","kui oled ebakindel, broneeri tasuta konsultatsioon"]
-  },
-  {
-    min:24, max:39, level:"A2", title:"Soovituslik algustase: A2",
-    description:"Saad juba lihtsates olukordades hakkama, kuid sujuvus ja kindlus vajavad rohkem kordust ja aktiivset kasutust.",
-    recommendation:"A2 grupp",
-    traits:["mõistad lihtsaid küsimusi ja suudad anda lühikesi vastuseid","oled tuttav oleviku ja mineviku põhivormidega","keerukamates olukordades kaob kindlus kiiresti"],
-    actions:["sobib A2 grupp või sihitud A2-B1 ettevalmistus","keskendu sõnavara laiendamisele ja suulisele praktikale","hea aeg alustada regulaarset veebitundi 2-3 korda nädalas"]
-  },
-  {
-    min:40, max:58, level:"B1", title:"Soovituslik algustase: B1",
-    description:"Saad enamikes tuttavates olukordades hakkama ja suudad oma mõtet edasi anda, kuid vajad veel kindlust keerukamas keeles.",
-    recommendation:"B1 grupp",
-    traits:["saad aru töö, õppimise ja igapäeva põhiteemadest","oskad kirjutada lihtsamaid tekste ja kirjeldada kogemusi","grammatikas ja väljendustes on veel ebatäpsust"],
-    actions:["vali B1 kursus või eksamiks ettevalmistav grupp","treeni pikemaid vastuseid ja argumenteerimist","hea hetk sihtida ametlikku B1 tulemust"]
-  },
-  {
-    min:59, max:77, level:"B2", title:"Soovituslik algustase: B2",
-    description:"Kasutad keelt üsna iseseisvalt ja paindlikult. Järgmine areng tuleb nüansi, täpsuse ja keerukama väljenduse lihvimisest.",
-    recommendation:"B2 grupp",
-    traits:["mõistad pikemaid tekste ja tavapärast tööalast suhtlust","oskad selgitada arvamust ja kaitsta seisukohta","vajad veel lihvi stiilis, täpsuses ja loomulikus kasutuses"],
-    actions:["sobib B2 grupp või individuaalõpe konkreetse eesmärgiga","harjuta keerukamaid kirjutamis- ja aruteluvorme","vajadusel sea sihiks eksam või professionaalne suhtlus"]
-  },
-  {
-    min:78, max:100, level:"C1", title:"Soovituslik algustase: C1",
-    description:"Sinu keel on juba tugev ja paindlik. Sul tasub keskenduda kõrgtaseme täpsusele, stiilile ja kindlale valdkondlikule kasutusele.",
-    recommendation:"C1 või individuaalõpe",
-    traits:["mõistad keerukamat teksti ja varjundeid","väljendad ennast suhteliselt ladusalt ja argumenteeritult","areng tuleb peenhäälestusest, mitte ainult baasoskuste kordusest"],
-    actions:["vali C1 tase või personaalne kõrgtaseme kursus","keskendu akadeemilisele, tööalasele või eksamikeelele","kasuta õpetajaga individuaalset tagasisidet, et jõuda järgmise kvaliteeditasemeni"]
-  }
-];
-
-let activeLanguage = "et";
-let currentQuestion = 0;
-let answers = [];
-let questionOrder = [];
-let sessionQuestions = [];
-let stageTwoAdded = false;
-let stageThreeAdded = false;
-let attemptId = "";
-
-const languageSwitch = document.getElementById("languageSwitch");
-const progressLabel = document.getElementById("progressLabel");
-const progressBar = document.getElementById("progressBar");
-const questionCategory = document.getElementById("questionCategory");
-const questionText = document.getElementById("questionText");
-const questionHelp = document.getElementById("questionHelp");
-const answersEl = document.getElementById("answers");
-const prevBtn = document.getElementById("prevBtn");
-const nextBtn = document.getElementById("nextBtn");
-const resultEl = document.getElementById("result");
-const resultTitle = document.getElementById("resultTitle");
-const resultDescription = document.getElementById("resultDescription");
-const levelBadge = document.getElementById("levelBadge");
-const resultTraits = document.getElementById("resultTraits");
-const resultActions = document.getElementById("resultActions");
-const restartBtn = document.getElementById("restartBtn");
-const questionCard = document.getElementById("questionCard");
-const difficultyLabel = document.getElementById("difficultyLabel");
-const skillLabel = document.getElementById("skillLabel");
-const paceLabel = document.getElementById("paceLabel");
-const confidenceLabel = document.getElementById("confidenceLabel");
-const scoreLabel = document.getElementById("scoreLabel");
-const recommendationLabel = document.getElementById("recommendationLabel");
-const skillsGrid = document.getElementById("skillsGrid");
-const leadForm = document.getElementById("leadForm");
-const leadLevel = document.getElementById("leadLevel");
-const leadLanguage = document.getElementById("leadLanguage");
-
-function currentBank() {
-  return tests[activeLanguage].bank;
-}
-
-function currentSet() {
-  return sessionQuestions;
-}
-
-function getMaxScore() {
-  return currentSet().reduce((sum, question) => sum + question.weight, 0);
-}
-
-function shuffleArray(items) {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
-function buildOrderForQuestion(question) {
-  return shuffleArray(question.options.map((option, index) => ({
-    ...option,
-    originalIndex: index
-  })));
-}
-
-function buildQuestionOrderForSession() {
-  questionOrder = currentSet().map(question => buildOrderForQuestion(question));
-}
-
-function sampleQuestions(pool, count, usedIds = new Set()) {
-  const available = shuffleArray(pool.filter(item => !usedIds.has(item.id)));
-  return available.slice(0, count);
-}
-
-function buildAttemptId() {
-  const timePart = Date.now().toString(36).slice(-4).toUpperCase();
-  const randomPart = Math.random().toString(36).slice(2, 6).toUpperCase();
-  attemptId = `${timePart}-${randomPart}`;
-}
-
-function getLevelRank(level) {
-  return { A1:1, A2:2, B1:3, B2:4, C1:5 }[level] || 0;
-}
-
-function computeRangeMetrics(start, end) {
-  const questions = currentSet().slice(start, end);
-  const optionSlices = questionOrder.slice(start, end);
-  let weightedScore = 0;
-  let maxScore = 0;
-  let correctCount = 0;
-
-  questions.forEach((question, index) => {
-    maxScore += question.weight;
-    const answerIndex = answers[start + index];
-    const optionSet = optionSlices[index] || question.options;
-    if (answerIndex !== null && optionSet[answerIndex] && optionSet[answerIndex].correct) {
-      weightedScore += question.weight;
-      correctCount += 1;
-    }
-  });
-
-  return {
-    questionsAnswered: questions.length,
-    weightedScore,
-    maxScore,
-    percent: maxScore ? Math.round((weightedScore / maxScore) * 100) : 0,
-    correctCount
-  };
-}
-
-function assembleAdaptiveTest() {
-  const bank = currentBank();
-  const usedIds = new Set();
-  const starterPlan = [
-    { level:"A1", skill:"grammar" },
-    { level:"A1", skill:"reading" },
-    { level:"A2", skill:"grammar" },
-    { level:"A2", skill:"reading" },
-    { level:"B1", skill:"grammar" },
-    { level:"B1", skill:"reading" }
-  ];
-
-  const starter = starterPlan.map(target => {
-    const picked = sampleQuestions(bank.filter(item => item.level === target.level && item.skill === target.skill), 1, usedIds)[0];
-    usedIds.add(picked.id);
-    return picked;
-  });
-
-  sessionQuestions = starter;
-}
-
-function appendStage(stageName) {
-  const bank = currentBank();
-  const usedIds = new Set(sessionQuestions.map(item => item.id));
-  let targets = [];
-
-  if (stageName === "support") {
-    targets = [
-      { level:"A2", skill:"vocabulary" },
-      { level:"A2", skill:"reading" },
-      { level:"A2", skill:"grammar" },
-      { level:"B1", skill:"vocabulary" },
-      { level:"B1", skill:"reading" }
-    ];
-  } else if (stageName === "middle") {
-    targets = [
-      { level:"B1", skill:"vocabulary" },
-      { level:"B1", skill:"reading" },
-      { level:"B1", skill:"reading" },
-      { level:"B2", skill:"grammar" },
-      { level:"B2", skill:"reading" }
-    ];
-  } else if (stageName === "upper") {
-    targets = [
-      { level:"B2", skill:"vocabulary" },
-      { level:"B2", skill:"grammar" },
-      { level:"B2", skill:"reading" },
-      { level:"B2", skill:"reading" },
-      { level:"C1", skill:"reading" }
-    ];
-  } else if (stageName === "advanced") {
-    targets = [
-      { level:"C1", skill:"vocabulary" },
-      { level:"C1", skill:"grammar" },
-      { level:"C1", skill:"reading" },
-      { level:"C1", skill:"grammar" }
-    ];
-  } else if (stageName === "consolidation") {
-    targets = [
-      { level:"B2", skill:"vocabulary" },
-      { level:"B2", skill:"grammar" },
-      { level:"C1", skill:"vocabulary" },
-      { level:"C1", skill:"reading" }
-    ];
-  } else {
-    targets = [
-      { level:"B1", skill:"vocabulary" },
-      { level:"B1", skill:"reading" },
-      { level:"B2", skill:"reading" },
-      { level:"B2", skill:"grammar" }
-    ];
-  }
-
-  const additions = [];
-  targets.forEach(target => {
-    const picked = sampleQuestions(bank.filter(item => item.level === target.level && item.skill === target.skill), 1, usedIds)[0];
-    if (picked) {
-      usedIds.add(picked.id);
-      additions.push(picked);
-    }
-  });
-
-  sessionQuestions = [...sessionQuestions, ...additions];
-  questionOrder = [...questionOrder, ...additions.map(question => buildOrderForQuestion(question))];
-}
-
-function getTrackAfterStageOne() {
-  const metrics = computeRangeMetrics(0, 6);
-  if (metrics.percent >= 72) return "upper";
-  if (metrics.percent >= 46) return "middle";
-  return "support";
-}
-
-function getTrackAfterStageTwo() {
-  const metrics = computeRangeMetrics(6, currentSet().length);
-  const highestLevelReached = currentSet().reduce((highest, item, index) => {
-    const optionSet = questionOrder[index] || item.options;
-    const answerIndex = answers[index];
-    if (answerIndex !== null && optionSet[answerIndex] && optionSet[answerIndex].correct) {
-      return Math.max(highest, getLevelRank(item.level));
-    }
-    return highest;
-  }, 1);
-
-  if (highestLevelReached >= 4 && metrics.percent >= 65) return "advanced";
-  if (highestLevelReached >= 3 && metrics.percent >= 45) return "consolidation";
-  return "bridge";
-}
-
-function resetTest(language) {
-  activeLanguage = language || activeLanguage;
-  buildAttemptId();
-  assembleAdaptiveTest();
-  currentQuestion = 0;
-  answers = new Array(currentSet().length).fill(null);
-  stageTwoAdded = false;
-  stageThreeAdded = false;
-  buildQuestionOrderForSession();
-  resultEl.classList.remove("show");
-  questionCard.style.display = "";
-  prevBtn.style.display = "";
-  nextBtn.style.display = "";
-  render();
-}
-
-function renderLanguageSwitch() {
-  languageSwitch.querySelectorAll("button").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.language === activeLanguage);
-  });
-}
-
-function render() {
-  renderLanguageSwitch();
-  const questions = currentSet();
-  const question = questions[currentQuestion];
-  progressLabel.textContent = `Küsimus ${currentQuestion + 1} / ${questions.length}`;
-  progressBar.style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
-  questionCategory.textContent = `${tests[activeLanguage].label} · ${question.level} · ${question.skillLabel}`;
-  questionText.textContent = question.prompt;
-  questionHelp.textContent = question.help;
-  difficultyLabel.textContent = question.level;
-  skillLabel.textContent = question.skillLabel;
-  paceLabel.textContent = currentQuestion < 6 ? `Diagnostika ${attemptId}` : currentQuestion < 11 ? "Adaptiivne plokk" : "Tapsustav finaal";
-  answersEl.innerHTML = "";
-
-  let passageEl = document.getElementById("questionPassage");
-  if (!passageEl) {
-    passageEl = document.createElement("div");
-    passageEl.id = "questionPassage";
-    passageEl.className = "question-help";
-    passageEl.style.padding = "14px 16px";
-    passageEl.style.border = "1px solid var(--line)";
-    passageEl.style.borderRadius = "14px";
-    passageEl.style.background = "#fcfbf8";
-    passageEl.style.marginBottom = "16px";
-    questionCard.insertBefore(passageEl, questionText);
-  }
-  if (question.passage) {
-    passageEl.textContent = question.passage;
-    passageEl.style.display = "block";
-  } else {
-    passageEl.style.display = "none";
-  }
-
-  const visibleOptions = questionOrder[currentQuestion] || question.options.map((option, index) => ({
-    ...option,
-    originalIndex: index
-  }));
-
-  visibleOptions.forEach((option, index) => {
-    const label = document.createElement("label");
-    label.className = `answer ${answers[currentQuestion] === index ? "is-selected" : ""}`;
-    label.innerHTML = `<input type="radio" name="answer" value="${index}" ${answers[currentQuestion] === index ? "checked" : ""}><div><strong>${option.text}</strong><span>Vali see vastus, kui see tundub kõige õigem.</span></div>`;
-    label.querySelector("input").addEventListener("change", () => {
-      answers[currentQuestion] = index;
-      render();
-    });
-    answersEl.appendChild(label);
-  });
-
-  updateButtons();
-}
-
-function updateButtons() {
-  const questions = currentSet();
-  prevBtn.disabled = currentQuestion === 0;
-  prevBtn.style.opacity = currentQuestion === 0 ? ".55" : "1";
-  const hasAnswer = answers[currentQuestion] !== null;
-  nextBtn.textContent = currentQuestion === questions.length - 1 ? "Vaata tulemust" : "Järgmine";
-  nextBtn.disabled = !hasAnswer;
-  nextBtn.style.opacity = hasAnswer ? "1" : ".6";
-}
-
-function getSkillStats() {
-  const stats = {};
-  currentSet().forEach((question, index) => {
-    if (!stats[question.skill]) {
-      stats[question.skill] = {
-        label: question.skillLabel,
-        score: 0,
-        max: 0
-      };
-    }
-    stats[question.skill].max += question.weight;
-    const optionSet = questionOrder[index] || question.options;
-    if (answers[index] !== null && optionSet[answers[index]] && optionSet[answers[index]].correct) {
-      stats[question.skill].score += question.weight;
-    }
-  });
-  return stats;
-}
-
-function getConfidence(correctCount) {
-  if (correctCount >= 13) return "Vaga kindel";
-  if (correctCount >= 10) return "Hea kindlus";
-  if (correctCount >= 7) return "Mootdukas kindlus";
-  return "Esialgne hinnang";
-}
-
-function getSkillSpread(skills) {
-  const percents = Object.values(skills).map(item => item.max ? Math.round((item.score / item.max) * 100) : 0);
-  if (!percents.length) return 0;
-  return Math.max(...percents) - Math.min(...percents);
-}
-
-function calculateResult() {
-  const questions = currentSet();
-  let weightedScore = 0;
-  let correctCount = 0;
-
-  answers.forEach((answerIndex, idx) => {
-    if (answerIndex === null) return;
-    const optionSet = questionOrder[idx] || questions[idx].options;
-    if (optionSet[answerIndex] && optionSet[answerIndex].correct) {
-      weightedScore += questions[idx].weight;
-      correctCount += 1;
-    }
-  });
-
-  const stageOne = computeRangeMetrics(0, Math.min(6, currentSet().length));
-  const laterStage = computeRangeMetrics(6, currentSet().length);
-  const skills = getSkillStats();
-  const skillSpread = getSkillSpread(skills);
-
-  let normalizedScore = Math.round((weightedScore / getMaxScore()) * 100);
-
-  if (stageOne.percent < 45 && normalizedScore > 58) {
-    normalizedScore = 58;
-  }
-  if (stageOne.percent < 60 && laterStage.percent > 78) {
-    normalizedScore = Math.max(0, normalizedScore - 8);
-  }
-  if (skillSpread >= 45) {
-    normalizedScore = Math.max(0, normalizedScore - 5);
-  }
-
-  const levelData = levelResults.find(item => normalizedScore >= item.min && normalizedScore <= item.max) || levelResults[0];
-  let confidence = getConfidence(correctCount);
-  if (stageOne.percent < 55 || skillSpread >= 45) {
-    confidence = "Mootdukas kindlus";
-  }
-  if (stageOne.percent < 40) {
-    confidence = "Esialgne hinnang";
-  }
-
-  return {
-    ...levelData,
-    weightedScore: normalizedScore,
-    correctCount,
-    confidence,
-    skills,
-    stageOnePercent: stageOne.percent,
-    laterStagePercent: laterStage.percent,
-    skillSpread
-  };
-}
-
-function renderSkills(skills) {
-  const skillOrder = ["grammar", "reading", "vocabulary"];
-  skillsGrid.innerHTML = "";
-  skillOrder.forEach(key => {
-    const item = skills[key];
-    if (!item) return;
-    const percent = item.max ? Math.round((item.score / item.max) * 100) : 0;
-    const card = document.createElement("div");
-    card.className = "skill-card";
-    card.innerHTML = `
-      <h4>${item.label}</h4>
-      <div class="skill-track"><span style="width:${percent}%"></span></div>
-      <b>${percent}%</b>
-      <small>${percent >= 75 ? "See paistab praegu sinu tugevam pool." : percent >= 45 ? "Siin on baas olemas, aga ruumi arenguks jagub." : "Siin tasub alustada kindlamast toest ja praktikast."}</small>
-    `;
-    skillsGrid.appendChild(card);
-  });
-}
-
-function showResult() {
-  const result = calculateResult();
-  questionCard.style.display = "none";
-  prevBtn.style.display = "none";
-  nextBtn.style.display = "none";
-  resultEl.classList.add("show");
-  resultTitle.textContent = result.title;
-  resultDescription.textContent = result.description;
-  levelBadge.textContent = result.level;
-  resultTraits.innerHTML = result.traits.map(item => `<li>${item}</li>`).join("");
-  resultActions.innerHTML = result.actions.map(item => `<li>${item}</li>`).join("");
-  confidenceLabel.textContent = result.confidence;
-  scoreLabel.textContent = `${result.weightedScore} / 100`;
-  recommendationLabel.textContent = result.recommendation;
-  renderSkills(result.skills);
-  progressLabel.textContent = `Tulemus valmis · ${attemptId}`;
-  progressBar.style.width = "100%";
-  leadLevel.value = result.level;
-  leadLanguage.value = tests[activeLanguage].studentTrackLabel;
-}
-
-languageSwitch.addEventListener("click", event => {
-  const btn = event.target.closest("button[data-language]");
-  if (!btn || btn.dataset.language === activeLanguage) return;
-  resetTest(btn.dataset.language);
-});
-
-prevBtn.addEventListener("click", () => {
-  if (currentQuestion > 0) {
-    currentQuestion -= 1;
-    render();
-  }
-});
-
-nextBtn.addEventListener("click", () => {
-  const questions = currentSet();
-  if (answers[currentQuestion] === null) return;
-
-  if (!stageTwoAdded && currentQuestion === questions.length - 1) {
-    stageTwoAdded = true;
-    appendStage(getTrackAfterStageOne());
-    answers = [...answers, ...new Array(currentSet().length - answers.length).fill(null)];
-    currentQuestion += 1;
-    render();
-    return;
-  }
-
-  if (stageTwoAdded && !stageThreeAdded && currentQuestion === questions.length - 1) {
-    stageThreeAdded = true;
-    appendStage(getTrackAfterStageTwo());
-    answers = [...answers, ...new Array(currentSet().length - answers.length).fill(null)];
-    currentQuestion += 1;
-    render();
-    return;
-  }
-
-  if (currentQuestion === questions.length - 1) {
-    showResult();
-    return;
-  }
-  currentQuestion += 1;
-  render();
-});
-
-restartBtn.addEventListener("click", () => resetTest(activeLanguage));
-
-leadForm.addEventListener("submit", event => {
-  event.preventDefault();
-  const submit = leadForm.querySelector('button[type="submit"]');
-  const result = calculateResult();
-  const payload = {
-    name: document.getElementById("leadName").value.trim(),
-    email: document.getElementById("leadEmail").value.trim(),
-    // websiteLeadApi accepts only the course language names, not the track labels shown on the page
-    language: activeLanguage === "en" ? "Inglise keel" : "Eesti keel",
-    level: document.getElementById("leadLevel").value.trim(),
-    message: document.getElementById("leadMessage").value.trim(),
-    locale: document.documentElement.lang || "et",
-    page: location.pathname,
-    source: "level-test",
-    assessment: {
-      diagnosticId: attemptId,
-      score: result.weightedScore,
-      answered: currentSet().length,
-      skills: Object.fromEntries(Object.entries(result.skills).map(([key, value]) => [key, value.max ? Math.round((value.score / value.max) * 100) : 0])),
-    },
-  };
-  submit.disabled = true;
-  submit.textContent = "Saadan…";
-  fetch("https://us-central1-keelesepp-5136b.cloudfunctions.net/websiteLeadApi", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  }).then(response => {
-    if (!response.ok) throw new Error("failed");
-    leadForm.innerHTML = '<p role="status"><strong>Tulemus on saadetud.</strong><br>KeeleSepp saab nüüd soovitada sulle sobivat kursust.</p>';
-  }).catch(() => {
-    submit.disabled = false;
-    submit.textContent = "Saada tulemus KeeleSepale";
-    alert("Tulemust ei saanud saata. Palun proovi uuesti või kirjuta info@epkoolitus.ee.");
-  });
-});
-
-resetTest("et");
+</div></section>
+<footer><div class="wrap">
+  <div class="top">
+    <div><b style="font-size:20px">KeeleSepp</b><p>Sepistame keele, mis jääb.</p></div>
+    <div><b>Õpe</b><a href="/kursused">Eesti keel A1–C1</a><br><a href="/eksam-9">9. klassi eksam</a><br><a href="/matemaatika">Matemaatika 10–12</a><br><a href="/inglise-keel">Inglise keel</a><br><a href="/lasteklubi">Laste vestlusklubi</a></div>
+    <div><b>Kool</b><a href="/iseope">Iseõpe + Harjuta</a><br><a href="/tasemetest">Tasemetest</a><br><a href="/meist">Meist ja kontakt</a><br><a href="/#hinnad">Hinnad</a><br><a href="/oppematerjalid/">Õppematerjalid</a></div>
+    <div><b>Kontakt</b>Laki 11b, II korrus, Tallinn<br><a href="tel:+37254344155">+372 5434 4155</a><a href="mailto:info@epkoolitus.ee">info@epkoolitus.ee</a><a href="https://wa.me/37254344155">WhatsApp</a>E&amp;P Koolitus OÜ</div>
+  </div><div class="legal"><a href="/privaatsus">Privaatsus</a><a href="/tingimused">Tingimused</a><a href="https://crm.epkoolitus.ee/login">Logi sisse</a></div>
+  <div class="giant">Keele<span>Sepp</span></div>
+</div></footer>
+<div class="mbar"><a class="btn btn-blue" href="#broneeri" data-ru="Записаться">Broneeri tund</a><a class="btn wa" href="https://wa.me/37254344155" aria-label="WhatsApp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#121214" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></a></div>
+
+<script>const Q=[['Mina ___ Anna.',['olen','oled','on'],0],['Ma elan ___.',['Tallinnas','Tallinn','Tallinnasse'],0],['Mul ___ pea.',['valutab','on valus','haige'],0],['Eile ma ___ poes.',['käisin','käin','käima'],0],['Kui mul ___ aega, ma tuleksin.',['oleks','on','olnud'],0],['Ma ei ___ eile tööl.',['käinud','käisin','käi'],0],['Raamat, ___ sa soovitasid, oli huvitav.',['mida','mis','millest'],0],['Tema sõnul ___ projekt hiljaks jäänud.',['olevat','oli','on olnud'],0]];
+const LV=['A1','A2','B1','B2','C1'];let qi=0,sc=0;const qb=document.getElementById('quiz');
+function q(){if(qi>=Q.length){const i=sc<=2?0:sc<=4?1:sc<=6?2:sc===7?3:4;
+ qb.innerHTML=`<div class="eyebrow">Sinu tase umbes</div><h3 class="d" style="font-size:64px">${LV[i]}</h3><div class="lvlres">${LV.map((l,j)=>`<span class="${j===i?'on':''}">${l}</span>`).join('')}</div><p style="color:var(--muted);margin-bottom:18px">${sc}/8 õiget. Täpse taseme ja plaani ütleb õpetaja esimeses tunnis.</p><a class="btn btn-blue" href="#broneeri">Broneeri esimene tund →</a><div class="lvsend" style="margin-top:26px;text-align:left"><b style="display:block;margin-bottom:10px">Saada tulemus KeeleSepale — õpetaja soovitab sobiva kursuse</b><form novalidate><label>Nimi *<input name="name" autocomplete="name" maxlength="120"></label><label>E-post *<input name="email" type="email" autocomplete="email" maxlength="200"></label><label class="full">Eesmärk (soovi korral)<input name="message" maxlength="500"></label><div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div><div class="full"><button class="btn btn-line" type="submit">Saada tulemus</button></div></form><p class="form-msg" role="status" hidden></p></div>`;if(window.ksSendLevelResult)ksSendLevelResult(qb.querySelector('.lvsend'),{level:LV[i],score:Math.round(sc/Q.length*100),answered:Q.length,id:'tasemetest8-'+Date.now()});return;}
+ const [t,o,ok]=Q[qi];const sh=o.map((x,j)=>[x,j]).sort((a,b)=>(a[0]>b[0])-(a[0]<b[0]));
+ qb.innerHTML=`<div class="qbar">${Q.map((_,j)=>`<i class="${j<=qi?'on':''}"></i>`).join('')}</div><div style="font-size:13px;color:var(--muted);margin-bottom:8px">Küsimus ${qi+1}/8</div><div class="qq">${t.replace('___','<u></u>')}</div><div class="qa">${sh.map(([x,j])=>`<button data-j="${j}">${x}</button>`).join('')}</div>`;
+ qb.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(+b.dataset.j===ok)sc++;qi++;q();});}
+q();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+document.querySelectorAll('.lang span[data-l]').forEach(sp=>sp.onclick=()=>{const ru=sp.dataset.l==='ru';
+ document.querySelectorAll('.lang span[data-l]').forEach(x=>x.classList.toggle('on',x.dataset.l===sp.dataset.l));
+ document.documentElement.lang=ru?'ru':'et';
+ document.querySelectorAll('[data-ru]').forEach(el=>{if(!('et' in el.dataset))el.dataset.et=el.innerHTML;el.innerHTML=ru?el.dataset.ru:el.dataset.et;});});
+
+// v2: burger
+(function(){const m=document.querySelector('.mnav');if(!m)return;const open=o=>{m.classList.toggle('open',o);document.body.classList.toggle('lock',o);};
+ document.querySelector('.burger').onclick=()=>open(true);m.querySelector('.x').onclick=()=>open(false);m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>open(false)));})();
+// v2: smart sticky bar — shows after the hero button scrolls away, hides at the form
+(function(){const bar=document.querySelector('.mbar');if(!bar)return;const cta=document.querySelector('.hero .cta,.phero .cta,section.dark .cta,.bigquiz');const form=document.getElementById('broneeri');
+ let past=false,atForm=false;const set=()=>bar.classList.toggle('show',past&&!atForm);
+ if(cta)new IntersectionObserver(e=>{past=!e[0].isIntersecting&&e[0].boundingClientRect.top<0;set();}).observe(cta);else{past=true;}
+ if(form)new IntersectionObserver(e=>{atForm=e[0].isIntersecting;set();}).observe(form);set();})();
 </script>
+<script src="/site-form.js" defer></script>
 </body>
 </html>

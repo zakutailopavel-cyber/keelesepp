@@ -58,6 +58,29 @@ describe('bankLines', () => {
     expect(newBankLines('firm', [...lines, { ...target, archiveId: 'OTHER' }], new Set(), hand)).toHaveLength(lines.length);
   });
 
+  it('a hand line does not swallow another payer with the same day and amount', () => {
+    const base = { date: '2026-12-01', amountCents: 2400, account: 'EE00', description: 'tund', reference: '' };
+    const csv = [{ ...base, counterparty: 'KATI KASK', archiveId: 'P1' }, { ...base, counterparty: 'JAAN MAGI', archiveId: 'P2' }];
+    const hand = [{ id: 'firm-hand-2', ...base, counterparty: 'Jaan Mägi', archiveId: '' }];
+    // the hand line is the second payer: the first one's payment must still come in
+    expect(newBankLines('firm', csv, new Set(), hand).map((line) => line.counterparty)).toEqual(['KATI KASK']);
+    // a hand line with an unknown name and two different payers: unsure → both come in
+    const vague = [{ ...hand[0], counterparty: 'typed from the app' }];
+    expect(newBankLines('firm', csv, new Set(), vague)).toHaveLength(2);
+  });
+
+  it('a hand line already paired with a saved statement line does not hide a later payment of the same day and amount', () => {
+    const base = { date: '2026-12-02', amountCents: 2400, account: 'EE00', description: 'tund', reference: '', counterparty: 'KATI KASK' };
+    const savedStatement = { ...base, id: 'firm-P1', archiveId: 'P1' };
+    const hand = { ...base, id: 'firm-hand-3', archiveId: '' };
+    // the next statement repeats P1 and has a second 24 € from the same payer that day: that one must come in
+    const csv = [{ ...base, archiveId: 'P1' }, { ...base, archiveId: 'P9' }];
+    const fresh = newBankLines('firm', csv, new Set(['firm-P1', 'firm-hand-3']), [savedStatement, hand]);
+    expect(fresh.map((line) => line.archiveId)).toEqual(['P9']);
+    // without the saved statement line the hand line still stands for one of them
+    expect(newBankLines('firm', csv, new Set(['firm-hand-3']), [hand])).toHaveLength(1);
+  });
+
   it('never adds the same line twice', () => {
     const lines = parseStatementLines(CSV).lines;
     const first = newBankLines('firm', lines, new Set());

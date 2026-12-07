@@ -5,17 +5,18 @@ import { lazyComponent } from '../../app/lazyComponent.js';
 import { createPortal } from 'react-dom';
 import { Button, LoadingState } from '../../components/ui/index.js';
 import { studentBoardService } from '../../services/firebase/studentBoard.js';
-import { COLORS, FONTS, NOTE_COLORS, ROOM_COLORS, SIZES, clampPoint, clampView, scrollbarFor, scrollView, fitPage, fitView, fitSheet, WORKSHEET_WIDTH, worksheetPageTitle, fontCss, imageSize, movable, pageBounds, pathFor, screenToWorld, shapeFromDrag, teacherMaterial, textAt, textBox, textBoxOf, wheelView, zoomAt, pinchView, focusShift,
+import { COLORS, FONTS, NOTE_COLORS, ROOM_COLORS, SIZES, clampPoint, clampView, scrollbarFor, scrollView, fitPage, fitView, fitSheet, WORKSHEET_WIDTH, worksheetPageTitle, fontCss, imageSize, movable, pageBounds, pathFor, screenToWorld, shapeFromDrag, teacherMaterial, textAt, textBox, textBoxOf, TEXT_MIN_WIDTH, wheelView, zoomAt, pinchView, focusShift,
   BACKGROUNDS, MARKER_COLORS, POINTER_TOOL, backgroundOf, boardTool, copyData, fitRect, frameFrom, growBounds, isMarker, markerColor, markerWidth, movePatch, resizePatch, touchesBox, unionBounds, viewRect } from './boardModel.js';
 import { EMPTY_REMOTE, createThrottle, cursorMessage, draftMessage, dropStale, moveMessage, reduceRemote, remoteOnPage, typingMessage, viewMessage } from './liveDrafts.js';
 import { SheetFlowContext } from '../worksheet-studio/sheetFlow.js';
 import { studentNotesService } from '../../services/firebase/studentNotes.js';
 import { ARROW_TOOLS, CALLOUT_FONT, arrowFromDrag, arrowHeads, arrowPathD, bendPatch, calloutBox, curveMiddle, endpointPatch, isArrowLike } from './arrows.js';
-import { INK_BOX, anchorTint, bookmarkElement, bookmarkEmpty, isAnchoredBookmark, isBookmark, notePatch, noteRecord } from './bookmarkModel.js';
+import { INK_BOX, anchorTint, bookmarkElement, bookmarkEmpty, isAnchoredBookmark, isBookmark, isRuleBookmark, notePatch, noteRecord } from './bookmarkModel.js';
 import { anchorFromOffsets, anchorFromPoint, anchorFromRange, anchorLabel, locateAnchor, spotOf } from './bookmarkAnchor.js';
 import { BoardBookmarkContext } from './bookmarkContext.js';
 import { spanCss, spansOf, textPatch } from './richText.js';
 import BookmarkDialog from './BookmarkDialog.jsx';
+import RuleCard from '../grammar-rules/RuleCard.jsx';
 import BoardLanguageTools from './BoardLanguageTools.jsx';
 import BoardPageTabs from './BoardPageTabs.jsx';
 import RichTextEditor, { FormatBar } from './RichTextEditor.jsx';
@@ -169,6 +170,8 @@ export default function StudentBoard({
   // the open bookmark sheet: { x, y } for a new one, or { element } to change one
   const [bookmark, setBookmark] = useState(null);
   const [bookmarkSaving, setBookmarkSaving] = useState(false);
+  // a rule bookmark's card (2026-12-06, „Reegel”): the element whose rule is shown
+  const [ruleCard, setRuleCard] = useState(null);
   // an anchored bookmark (owner 2026-11-09): „Järjehoidja” over a text selected in the sheet, the popups of the sheet
   // (the teacher's „Märkus / Analüüs”) to close when a bookmark sheet opens, a word tapped with the tool waiting for a
   // second tap (= its sentence)
@@ -639,6 +642,7 @@ export default function StudentBoard({
   // open a text, a note, a callout or a bookmark for writing
   const openEditor = (element) => {
     if (!element) return;
+    if (isRuleBookmark(element)) { openRuleCard(element); return; }
     if (isBookmark(element)) { openBookmark({ element }); return; }
     setEditing({ id: element.id, text: element.text || '', ...(element.type === 'text' ? { spans: spansOf(element) } : {}) });
   };
@@ -754,7 +758,7 @@ export default function StudentBoard({
       if (existing) { openEditor(existing); return; }
       const data = tool === 'note'
         ? { type: 'note', x: world.x, y: world.y, w: 180, h: 140, text: '', color: noteColor }
-        : { type: 'text', x: world.x, y: world.y, w: 260, h: Math.round(preset.font * 2.4), text: '', color, fontSize: preset.font, ...(font !== 'sans' ? { fontFamily: font } : {}) };
+        : { type: 'text', x: world.x, y: world.y, ...textBox('', preset.font, TEXT_MIN_WIDTH), text: '', color, fontSize: preset.font, ...(font !== 'sans' ? { fontFamily: font } : {}) };
       add(data, 'Elementi ei saanud lisada.').then((id) => { if (id) setEditing({ id, text: '', ...(tool === 'text' ? { spans: [] } : {}) }); });
       setTool('select');
       return;
@@ -1087,7 +1091,15 @@ export default function StudentBoard({
   const openBookmark = (value) => {
     sheetPopups.current.forEach((close) => { try { close(); } catch { /* gone */ } });
     setSelChip(null);
+    setRuleCard(null);
     setBookmark(value);
+  };
+  // the rule card of a rule bookmark (everyone reads it; who may change the bookmark gets „Muuda”)
+  const openRuleCard = (element) => {
+    sheetPopups.current.forEach((close) => { try { close(); } catch { /* gone */ } });
+    setSelChip(null);
+    setBookmark(null);
+    setRuleCard(element);
   };
   // the text under a screen point: the drawing layer lets the pointer through for the look-up
   const textUnder = (x, y, sentence = false) => {
@@ -1180,28 +1192,33 @@ export default function StudentBoard({
     if (event.button !== undefined && event.button !== 0) return;
     event.stopPropagation(); event.preventDefault();
     if (tool === 'eraser') { if (canEdit(element)) erase(element); return; }
+    if (isRuleBookmark(element)) { openRuleCard(element); return; }
     openBookmark({ element });
   };
+  // the open rule card follows its element (a change by the teacher shows at once); gone from the board → no card
+  const ruleCardElement = ruleCard && !bookmark ? elements.find((item) => item.id === ruleCard.id && isRuleBookmark(item)) || null : null;
+  const closeRuleCard = () => setRuleCard(null);
+  const editRuleCard = () => { if (ruleCardElement) openBookmark({ element: ruleCardElement }); };
   // „Järjehoidja / Kleebis”: the sheet on the board and the student's note in „Minu vead” (not on a group board)
   const notesStudentId = service.root === 'groupBoards' ? '' : studentId;
-  const saveBookmark = async ({ text, ink, color: paper }) => {
+  const saveBookmark = async ({ text, ink, color: paper, rule = null, gov = null }) => {
     const current = bookmark;
-    if (!current || bookmarkEmpty({ text, ink }) || (current.element && !canEdit(current.element))) return;
+    if (!current || bookmarkEmpty({ text, ink, rule }) || (current.element && !canEdit(current.element))) return;
     setBookmarkSaving(true);
     const element = current.element || null;
     const anchor = element?.anchor || current.anchor || null;
     let noteId = element?.noteId || '';
     let noteError = '';
     if (notesStudentId && noteService) {
-      const fresh = () => noteService.add(noteRecord({ studentId: notesStudentId, text, ink, color: paper, pageId: pageId || '', pageTitle: pageId ? pageTitle : 'Tahvel', user, staff, anchor }));
+      const fresh = () => noteService.add(noteRecord({ studentId: notesStudentId, text, ink, color: paper, pageId: pageId || '', pageTitle: pageId ? pageTitle : 'Tahvel', user, staff, anchor, rule, gov }));
       try {
-        if (noteId) await noteService.update(noteId, notePatch({ text, ink, color: paper })).catch(fresh).then((id) => { if (typeof id === 'string') noteId = id; });
+        if (noteId) await noteService.update(noteId, notePatch({ text, ink, color: paper, rule, gov })).catch(fresh).then((id) => { if (typeof id === 'string') noteId = id; });
         else noteId = await fresh();
       } catch {
         noteError = 'Järjehoidja on tahvlil, aga „Minu vead” alla ei saanud seda salvestada.';
       }
     }
-    const data = bookmarkElement({ x: element ? element.x : current.x, y: element ? element.y : current.y, text, ink, color: paper, noteId, anchor });
+    const data = bookmarkElement({ x: element ? element.x : current.x, y: element ? element.y : current.y, text, ink, color: paper, noteId, anchor, rule, gov });
     try {
       if (element) {
         const { type, bookmark: mark, x, y, w, h, anchor: kept, ...patch } = data; // eslint-disable-line no-unused-vars
@@ -1277,6 +1294,23 @@ export default function StudentBoard({
       }
       return <rect {...common} {...stroke} x={element.x} y={element.y} width={element.w} height={element.h} rx="4" />;
     }
+    if (isAnchoredBookmark(element) && isRuleBookmark(element)) {
+      // a rule bookmark (2026-12-06): the quote underlined in blue, a small blue rule marker that opens the rule card
+      const spot = onWorksheet ? anchorSpots[element.id] : null;
+      const pin = spot?.pin || { x: element.x, y: element.y };
+      const k = 1 / (view.scale || 1);
+      return <g {...common} className="sb-anchor sb-anchor--rule">
+        {(spot?.rects || []).map((box, index) => <rect key={index} className="sb-anchor__rule-line" x={box.x} y={box.y + box.h - 1.5 * k} width={box.w} height={2.5 * k} rx={k} fill="#1f4fd8" pointerEvents="none" />)}
+        <g className="sb-anchor__pin" data-element-id={element.id} role="button" tabIndex={0} aria-label={`Reegel: ${element.rule.title}`} pointerEvents="auto"
+          transform={`translate(${pin.x} ${pin.y}) scale(${k})`}
+          onPointerDown={(event) => pinDown(event, element)} onDoubleClick={(event) => event.stopPropagation()}
+          onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openRuleCard(element); } }}>
+          <title>{`Reegel: ${element.rule.title}`}</title>
+          <rect x="0" y="-15" width="16" height="17" rx="4" fill="#1f4fd8" />
+          <path d="M3.5 -11h3.2c.8 0 1.3.4 1.3 1v8.2c0-.5-.5-.9-1.3-.9H3.5zM12.5 -11H9.3c-.8 0-1.3.4-1.3 1v8.2c0-.5.5-.9 1.3-.9h3.2z" fill="none" stroke="#fff" strokeWidth="1.2" strokeLinejoin="round" />
+        </g>
+      </g>;
+    }
     if (isAnchoredBookmark(element)) {
       // the quote highlighted in the paper's colour, a small marker after it (the stored place when the text is not here)
       const spot = onWorksheet ? anchorSpots[element.id] : null;
@@ -1287,7 +1321,7 @@ export default function StudentBoard({
         <g className="sb-anchor__pin" data-element-id={element.id} role="button" tabIndex={0} aria-label={`Järjehoidja: „${quote}”`} pointerEvents="auto"
           transform={`translate(${pin.x} ${pin.y}) scale(${1 / (view.scale || 1)})`}
           onPointerDown={(event) => pinDown(event, element)} onDoubleClick={(event) => event.stopPropagation()}
-          onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openBookmark({ element }); } }}>
+          onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (isRuleBookmark(element)) openRuleCard(element); else openBookmark({ element }); } }}>
           <title>{`${anchorLabel(element.anchor)}: ${element.anchor.quote}`}</title>
           <rect x="0" y="-15" width="14" height="17" rx="3" fill={anchorTint(element.color)} stroke="#b45309" strokeWidth="1.2" />
           <path d="M4 -11.5h6v9.5l-3-2.3-3 2.3z" fill="#b45309" />
@@ -1299,7 +1333,8 @@ export default function StudentBoard({
         <div data-element-id={element.id} className="sb-note sb-note--bookmark" style={{ background: element.color }}>
           {element.ink?.length ? <svg className="sb-note__ink" viewBox={`0 0 ${INK_BOX.w} ${INK_BOX.h}`} preserveAspectRatio="none" aria-hidden="true">{element.ink.map((item, index) => <path key={index} d={item.d} stroke={item.c} strokeWidth={item.w} fill="none" strokeLinecap="round" strokeLinejoin="round" />)}</svg> : null}
           {element.text ? <span className="sb-note__text">{element.text}</span> : null}
-          {!element.text && !element.ink?.length ? <span className="sb-note__text is-empty">Järjehoidja</span> : null}
+          {element.rule?.title ? <span className="sb-note__rule">Reegel: {element.rule.title}</span> : null}
+          {!element.text && !element.ink?.length && !element.rule?.title ? <span className="sb-note__text is-empty">Järjehoidja</span> : null}
         </div>
       </foreignObject>;
     }
@@ -1533,7 +1568,10 @@ export default function StudentBoard({
     /> : null}
     {bookmark ? <BookmarkDialog key={bookmark.element?.id || bookmark.key || `${bookmark.x}:${bookmark.y}`} initial={bookmark.element || null} forStudent={notesStudentId} saving={bookmarkSaving}
       anchor={bookmark.element?.anchor || bookmark.anchor || null} readOnly={Boolean(bookmark.element) && !canEdit(bookmark.element)}
+      allowRule={staff} uploadImage={uploadImage}
       onCancel={() => setBookmark(null)} onSave={saveBookmark} /> : null}
+    {ruleCardElement ? <div className="sb-rulecard"><RuleCard rule={ruleCardElement.rule} gov={ruleCardElement.gov} quote={ruleCardElement.anchor?.quote || ''} note={ruleCardElement.text || ''}
+      onClose={closeRuleCard} onEdit={canEdit(ruleCardElement) ? editRuleCard : undefined} /></div> : null}
     {selChip && !bookmark ? <button type="button" className="sb-anchor-chip" style={{ left: selChip.left, top: selChip.top }}
       onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); }} onMouseDown={(event) => event.preventDefault()}
       onClick={() => openAnchored(selChip.anchor)}><BookmarkPlus size={14} aria-hidden="true" /> Järjehoidja</button> : null}

@@ -9,6 +9,220 @@
 - AVATUD: `final-shape --course a2 --module 11` → 11 probleemi, mis ei ole `finalShapeBaselineA2.json`-is (test punane): V13-review 051–054 (v5 G8 keelab „Mäletad?” A2 tundides ≥ 51 — reeglite vastuolu), V11-input 051/053/054 (10 %, norm 20 %), V12-corner-minutes 051 (6 min) ja 053 (2 min), V6-timing 055 (A2 kontroll ≤ 10 plokki ei luba W/S osa päiseid), V14-known 80 % (ilma- ja riidesõnad pole EKI A1–A2 loendis). Samad kategooriad on moodulitel 9–10 baseline'is; agent ei lisanud neid ise — vajab omaniku / kontrollija otsust (lisada baseline'i või muuta reeglit).
 - Piirangud: lehtede täidetus 1400 px — 054 Harjuta ja Kasuta teine lehekülg ≈ 35–40 %, 052 Kasuta teine lehekülg ≈ 40 %.
 - Järgmine samm: omanik / kontrollija otsustab final-shape'i 11 kirje üle; siis kontrollija vaatab PR-i ja pärast ühendamist avaldab põhisessioon mooduli 11 Õppevarasse.
+## 2026-12-08 — Õpilase hinnang: ainult harjumused teada → ei väida „oskused ühtlased” (agent/verdict-habits-only)
+
+- main kontrollitud: origin/main 2026-12-08 (pärast PR 1588). Haru `agent/verdict-habits-only`, PR vt GitHub.
+- Päris andmetel (Паспарту tööriist `student_verdict`, ainult lugemine): paljudel õpilastel on teada vaid kohalolek; siis oli järeldus tühi ja samm „Oskused arenevad ühtlaselt” eksitav.
+- `students/studentVerdict.js`: kui keeleoskuse kohta andmeid pole (ükski oskus ega kirjutamine), toon `none`, lause „Keeleoskuse kohta andmeid veel pole.” + teadaolevad harjumused, samm „anna töölehti ja salvesta tunde”. Harjumuse häire (< 60%) jääb esikohale.
+- Паспарту (`~/.keelesepp-helpers/tasks-bot`, repost väljas): uus tööriist `student_verdict` (omanik + admin, mitte raamatupidaja ega õpetajad), sama arvutus mis kaardil; laeb moodulid kaitstult, vana CRM-koopia peal ütleb „после ночного обновления”.
+- Kontroll: vitest students 272/272 (1 uus test).
+- Järgmine samm: vaadata hommikul Паспарту vastust „как дела у <õpilane>” omaniku vestluses.
+
+## 2026-12-08 — Õpilase ja tunni hinnang: suured kriteeriumid + üks järeldus (agent/student-verdict)
+
+- main kontrollitud: bcc6ea7 (2026-12-08). Haru `agent/student-verdict`, PR vt GitHub.
+- Omaniku eesmärk: „оценка ученика по большим критериям и понятный вывод”. Õpilase kaardi kaart „Teekond sihttasemeni” → „Õpilase hinnang” (ainult administraatorile, nagu enne).
+- Uus `students/studentVerdict.js` (puhas funktsioon, midagi ei kirjutata): 8 kriteeriumi — 5 keeleoskust skillEstimate.js-ist (võrreldakse õpilase enda keskmisega: ees / keskmine / jääb maha, ±10), kirjutamine (autoSkills „Kirjutamine”, % õigeid), kohalolek (lessons 60 päeva: toimunud vs Puudus_*, Tühistatud ei loe), kodutööd (tähtajaga töölehed 60 päeva: tehtud, õigel ajal). Absoluutsetel ribad 85/70/55/40.
+- Järeldus: üks lause (teekonna keskmine, mis on ees, mis jääb maha; harjumuse probleem < 60% enne oskusi) + „Järgmine samm” õpetajale (NEXT_STEP) + toon good/watch/alarm/none. Vähe andmeid → nii ka öeldakse.
+- `SkillEstimateCard.jsx` + `skillEstimate.css`: järeldus ja kriteeriumide plaadid kaardi alguses, vana hinnang allpool alapealkirjaga „Teekond sihttasemeni”.
+- Kontroll: vitest students 271/271 (7 uut studentVerdict testi + kaardi test); eslint 0 viga.
+- Tunni hinnang: uus `lesson-recording/lessonVerdict.js` + `LessonVerdict` (`TranscriptView.jsx`) iga salvestatud tunni analüüsi alguses: 4 kriteeriumi (õpilase osa kõnest, lausungi pikkus, vigu 100 sõna kohta, õpilase küsimused) ribadega, võrdlus õpilase viimase 5 tunniga (↑/↓ tavalisest), üks lause + „Järgmises tunnis” samm. `lessonTrend.js` real on nüüd ka `questions`. LessonsCard annab ajaloo (`history`) igale tunnile.
+- Kontroll (koos): vitest lesson-recording + students + live-classroom 636/636; eslint 0 viga.
+- Järgmine samm: vaadata omanikuga 2–3 päris õpilase hinnangut ja vajadusel ribade piire (lessonVerdict CRITERIA.steps, studentVerdict BANDS) nihutada.
+
+## 2026-12-08 — Õpilane naaseb tundi ise, kui aadress kaotab ?invitation (agent/room-return)
+
+- main kontrollitud: e1586a7 (2026-12-08). Haru `agent/room-return`, PR vt GitHub.
+- Diagnostika (PR 1585) näitas 2026-12-07 16:00 UTC: „student room closed (route lost ?invitation)” — tund käis, aga aadressist kadus toa id ja õpilane nägi lehte „Tagasi tundi”.
+- `live-classroom/LiveClassroomPage.jsx`: kui õpilase aadressil pole `?invitation`, kuid tuba, kus ta sellel lehel oli, käib veel (accepted, mitte closed, < 6 h) ja ta ei lahkunud ise („Lahku tunniruumist”, grupitoa lahkumine), avatakse tuba uuesti ise; clientErrors `call` „student room restored (route lost ?invitation)”. Oma lahkumine (`leftByChoice`) jääb kehtima.
+- Kontroll: vitest live-classroom 273/273 (uus test: aadress kaotab id → tagasi tuppa; „Lahku” jääb välja); eslint vt PR.
+- Piirang: mis aadressi muudab, pole veel teada — see parandus hoiab õpilase tunnis; „restored” teated näitavad, kui tihti see juhtub.
+- Järgmine samm: ülesanne 3 — Паспарту tühistamised + õhtune võrdlus.
+## 2026-12-08 — Eksami kell ei käi live-tunnis (agent/exam-clock-homework)
+
+- main kontrollitud: e1586a7 (2026-12-08). Haru `agent/exam-clock-homework`, PR vt GitHub.
+- Juhtum 2026-12-07: lukustatud eksamiosaga (exampart.lock) leht täideti tunnis; tunnis pandud `<osa>:$startedAt` jäi vastustesse ja kodus avamisel oli aeg läbi → leht lukustus ja esitati kohe. Andmed parandati käsitsi (üks töö taasavatud, varukoopia scratchpadis).
+- `worksheet-studio/DocWorksheetPlayer.jsx`: tahvlil (`board`, live-tund) eksamiosa ei ajastata — `lockOn` ja kell ainult väljaspool tundi; esimene vastus ega „Alusta” nupp ei salvesta tunnis starti; juba salvestatud start ei lukusta ega esita tahvlil. Lingi- ja külalislehed (`inline` ilma `board`-ita) ajastavad nagu enne.
+- Tootmise kontroll (ainult lugemine): 580 avatud tööd, ühelgi pole `$startedAt` võtit → vanu „pomme” pole.
+- Kontroll: vitest examMode + DocWorksheetPlayer 40/40 (2 uut testi).
+- Järgmine samm: ülesanne 2 — õpilase tuppa naasmine, kui `?invitation` kaob aadressist.
+
+## 2026-12-07 — Õpilane lendab tunnist välja: kuulaja taastub, seanss viib tagasi tuppa, põhjus logisse (agent/live-kick-fix)
+
+- main kontrollitud: origin/main 2026-12-07. Haru `agent/live-kick-fix`, PR vt GitHub.
+- Juhtum: 2026-12-07 hommikul lendas üks õpilane 1:1 tunnist kolm korda välja (07:02, 07:16, 07:56 UTC); kohalolek läks offline (tuba unmount), clientErrors ei saanud ühtki teadet, õpilane nägi avalehte.
+- `live-classroom/LiveClassroomPage.jsx`: kutsete kuulaja viga ei sulge enam tuba — kuulaja avatakse uuesti (2 s pärast, kuni 5 korda), tuba jääb viimaste teadaolevate kutsete peale; viga näidatakse alles siis, kui kuulaja pole kunagi andmeid toonud või kordused said otsa. Iga viga → clientErrors `call` „invitation listener failed (...)”.
+- Sama fail: kui õpilase vastuvõetud kutse tuba kaob (mitte suletud/tühistatud kutse tõttu) või leht lahkub toast, clientErrors `call` „student room closed (<põhjus>)”; põhjus `invitationModel.js roomExitReason` (listener error / invitation gone / status X / another invitation / route lost / page left → tee).
+- `auth/LoginPage.jsx`: sisse logitud kasutaja suunatakse `location.state.from` lehele (`landingPath`), mitte alati „/” — seansi vilkumisel ProtectedRoute → /login → tagasi tundi, mitte avalehele.
+- Andmed/reeglid: uut välja ega firestore.rules muudatust pole.
+- Kontroll: vitest live-classroom + auth 282/282 (uued testid: kuulaja kordus, LoginPage tagasi tuppa, roomExitReason); eslint 0 viga, 1 hoiatus (setState efektis — sama muster mis enne).
+- Piirangud: täpne põhjus pole tõestatud; see PR parandab kaks võimalikku teed ja lisab diagnostika. Nupp „Tagasi tundi” ootab omaniku maketi OK-d.
+- Järgmine samm: pärast releasi vaadata clientErrors „student room closed” teateid ja parandada leitud põhjus.
+
+## 2026-12-07 — Teksti analüüsi parandused + reegli kaart (agent/gec-rule-cards)
+
+- main kontrollitud: 1b039bf (2026-12-07). Haru `agent/gec-rule-cards`, PR vt GitHub. Omaniku OK maketile 2026-12-07.
+- Eesmärk: Tartu mudeli parandus („said → corrected”) saab automaatselt grammatikareegli koos skeemiga.
+- `grammar-rules/ruleForFix.js`: reegli valik ilma mudelita (sõna-diff: lõpp, -ma/-da, ei + nud, koma, sõnajärg, kas …); kahtluse korral `null` (sõnavara). Testid `ruleForFix.test.js` (31 juhtu).
+- `grammar-rules/FixRule.jsx`: õpetajale pisipilt + reegli valik („— reeglit pole —”); õppijale nupp „Reegel: …” → RuleCard skeemiga.
+- `homework/LearnerTextAnalysis.jsx`: igal parandusel reegel; nupp „Lisa parandused + reeglid tagasisidesse” + linnuke „ka õpilase „Minu vigadesse”” (vaikimisi sees). `homework/fixesToErrors.js`: tagasiside rida reegli nimega; „Sinu lause” kaart `studentWords`-i (sama kuju kui live-tunnis, olemasolev lause jäetakse vahele).
+- `self-study/MistakesPage.jsx` („Minu vead”): iga lause all reegli nupp (sama `ruleForFix`, ka tunnisalvestuste parandustel).
+- Andmed/reeglid: uut välja ega firestore.rules muudatust pole; `studentWords` loomine nagu varem (staff, box 0).
+- Kontroll: vitest grammar-rules + homework + self-study 214/214; eslint 0 viga (4 vana hoiatust).
+- Piirangud: reegel valitakse lihtsate tunnuste järgi — mitte igal parandusel; õpetaja muudetud reegel jõuab tagasiside teksti, „Minu vead” arvutab reegli uuesti; analüüs töötab ainult kui kooli Mac on sees.
+- Järgmine samm: sama reegli nupp tunnisalvestuse vigade loendis (lesson-recording).
+
+## 2026-12-07 — Reegli skeemid, partii 4: 12 A2 reeglit (agent/grammar-schemes-5)
+
+- main kontrollitud: 1c2ecbb (2026-12-07). Haru `agent/grammar-schemes-5`, PR vt GitHub.
+- Uued skeemid: olema-olevik-eitus, kusisonad, kellaaeg, kaskiv-koneviis, osastav-kogused, modaalverbid, meeldima, tahan-hakkan, viisakas-palve, tulevik, kui-siis, eitus-minevikus. PNG `crm-v2/public/grammar-schemes/`, lähtekood `docs/grammar-schemes/schemes.html` lõpus.
+- Metoodiku kontroll enne liitmist; parandatud: küsimuse vale ✘ („Mis ta on?” on õige → „Kas kus sa elad?”), meeldib + nimetav, -da näide, käskiva erand mine!/minge!, sinised lõpud.
+- `catalogue.js`: 12 reeglil `scheme(...)`; **käskiva kõneviisi tekst oli vale** (sina-käsk „da-tegevusnimi ilma lõputa”) → nüüd „ma-vorm ilma -n-ita”; kellaaja näited ühtlustatud (neli); tahan-hakkan tegusõnade loend.
+- Kontroll: vitest grammar-rules 21/21, eslint OK, ülevool 0.
+- Piirang: 19 reeglit (B1–C1) veel ilma skeemita.
+- Järgmine samm: partii 5 (B1/B2: sest-kuna, pohjus-tagajarg, uhendverbid, vordlemine, rektsioon, des-vorm, koneviisid, sidendid, kaassonad) + metoodiku kontroll.
+
+## 2026-12-07 — Reegli skeemid, partii 3: 6 kooliteemat (agent/grammar-schemes-4)
+
+- main kontrollitud: f24bafe (2026-12-07). Haru `agent/grammar-schemes-4`, PR vt GitHub.
+- Uued skeemid v2 vormis: kaudne-kone, sonajarg, kesksonad, ma-tegevusnime-vormid, relatiivlaused, liitlause-koma. PNG `crm-v2/public/grammar-schemes/`, lähtekood `docs/grammar-schemes/schemes.html` lõpus.
+- Metoodiku kontroll enne liitmist; parandatud: sõnajärje vale ✘ („Täna ma lähen kooli” on lubatud → uus ✘ „Homme ema tuleb”), koma „tavaliselt” + Erandid (kõrvallause lõpp enne ja; kui võrdluses), kaudne kõneviis (termin), des-vorm pole kesksõna, -dud näide, ma-vormid pealkiri.
+- `catalogue.js`: 6 reeglil `scheme(...)`; tekst sünkroonitud (pealkiri „Kaudne kõneviis: -vat”, asesõnaga sõnajärg, koma „tavaliselt” ja võrdlus, des-vorm).
+- Kontroll: vitest grammar-rules 21/21, eslint catalogue.js OK, ülevool 0.
+- Piirang: ~21 reeglit veel ilma skeemita (A2–C1).
+- Järgmine samm: partii 4 (A2/B1 reeglid) + metoodiku kontroll.
+
+## 2026-12-06 — Reegli skeemid, partii 2: 10 kooliteemat (agent/grammar-schemes-3)
+
+- main kontrollitud: ed8a326 (2026-12-06). Haru `agent/grammar-schemes-3`, PR vt GitHub.
+- Uued skeemid v2 vormis (1080×1350, `docs/grammar-schemes/README.md` reeglid): uhildumine, astmevaheldus, lyhike-sisseutlev, ilmautlev-kaasautlev, olev-saav, ma-da-tegevusnimi, tingiv-koneviis, enneminevik, sihitis, umbisikuline. PNG `crm-v2/public/grammar-schemes/`, lähtekood lisatud `docs/grammar-schemes/schemes.html` lõppu.
+- Metoodik kontrollis enne liitmist; parandused sisse viidud (tingiva vale ✘, enneminevik sõnajärg, sihitise erand, umbisikulise ajad jm). `catalogue.js`: 10 reeglil `scheme(...)`, tekst sünkroonitud (kook – koogi, „Lapsena elasin maal.”).
+- Kontroll: `npx vitest run src/features/grammar-rules` 21/21; renderduse ülevoolu kontroll 0.
+- Piirang: ~27 reeglit veel ilma skeemita (järgmised: kaudne-kone, sonajarg, kesksonad, ma-tegevusnime-vormid, relatiivlaused, liitlause-koma).
+- Järgmine samm: partii 3 samade reeglitega + metoodiku kontroll.
+
+## 2026-12-06 — Reegli skeemid v2: telefonile, parandatud sisu, kaardi järjekord (agent/grammar-schemes-v2)
+
+- Main: `6ae07cf`. Omanik: metodist + didakt + dizainer kontrollisid 14 skeemi (aruanded `~/.keelesepp-helpers/office/tasks/schemes-review/`), omanik kiitis mudeli heaks („Да”).
+- Leitud: telefonis skeem loetamatu (1600×900 → ~370 px, kiri 5–8 px); 4 skeemis sisuviga (mitmuse-omastav „erandid” laste/uute, lihtminevik tavavormid erandite seas ja ainult ta-vormid, vordlusaste ilma vana → vanem, kohakaanded külastama → lossi); 6 skeemis väiksemad (ootama → ootan, taga = paremal, „mitu” + mitmus jne).
+- Tehtud: 15 skeemi uuesti 1080×1350 (4:5): 14 vana + uus `kohanimed`. Üks koodivärv (sinine = muutuv osa), igal skeemil üks venekeelne rida ja vearida „✘ … → ✔ …”. Allikas `docs/grammar-schemes/schemes.html`, reeglid `docs/grammar-schemes/README.md` (kehtivad kõigile järgmistele skeemidele).
+- `RuleCard.jsx`: järjekord pealkiri → „Mis mõjutab?” → õpetaja märkus → skeem → vihje „Puuduta — suurem · нажми — крупнее” → tekst; taseme-chipid ainult õpetajale (`onEdit`). CSS: skeem ei ole enam sunnitud 16:9.
+- `catalogue.js`: kohanimed → oma skeem; tekstid: lihtminevik-i erandid (läksin, sõin, jõin, tõin), poorded (lugema → loen, õppima → õpin), vordlusaste (vana → vanem, pikk → pikem), pohivormid („Õpi sõna koos kolme põhivormiga”), kohakaanded (kool/laud), mitmuse-osastav („palju asju”, mitu + ainsus).
+- Kontrollid: `npx vitest run src/features/grammar-rules src/features/board` 15 faili / 202 testi ok (+1 uus test: järjekord ja chipid); eslint ok; renderdusel ülevool 0; kõik 15 pilti vaadatud.
+- Järgmine samm: ülejäänud ~47 reeglit README reeglite järgi, partiidena ~10, iga partii metodisti kontrolliga.
+## 2026-12-06 — Reegli skeemid, partii 1: 10 kooliteemat (agent/grammar-schemes-1)
+
+- Main: `c77c6a5`. Omanik: „Да” skeemidele (~62 reeglit ilma skeemita). Partii 1 = koolitasemega teemad: nimetav-mitmus, omastav, vordlusaste, poorded, asesonad, kaassonad-koht, arvsonad, pohivormid, neliteist-kaanet, mitmuse-osastav.
+- Tehtud: 10 PNG 1600×900 (72–125 KB) `crm-v2/public/grammar-schemes/<id>.png`, `catalogue.js` `scheme: scheme('<id>')`. Sisu = reegli enda tekst (catalogue.js), stiil nagu olemasolevad 4 skeemi (sinine/tumesinine/valge). Allikas `docs/grammar-schemes/batch-1.html`, renderdus `cd docs/grammar-schemes && node shot.mjs batch-1.html` (kirjutab `out/<data-id>.png`; playwright e2e/node_modules-st).
+- Kontrollid: `npx vitest run src/features/grammar-rules` 20/20; renderdusel ülevoolu 0; kõik 10 pilti vaadatud.
+- Lõpetamata: ~48 reeglit ilma skeemita. Järgmine partii: ülejäänud kooliteemad (uhildumine, astmevaheldus, lyhike-sisseutlev, ilmautlev-kaasautlev, olev-saav, ma-da-tegevusnimi, tingiv-koneviis, enneminevik, sihitis, kaudne-kone, umbisikuline, sonajarg, kesksonad, ma-tegevusnime-vormid, relatiivlaused, liitlause-koma).
+## 2026-12-06 — Avalik leht /ru/: inglise keele kursuste hinnad turu keskmise järgi (agent/site-ru-english-prices)
+
+- Main: `ae58a1b`. Omanik: „leia Tallinna keskmine ja pane”. Vanad hinnad 960/1560/1800/2100/2500 € → **A1 1400, A2 1500, B1 1550, B2 1800, C1 1800 €** (`ru/index.html` kaardid + JSON-LD). Eesti keele hinnad ja 25 €/60 min ei muutunud.
+- Allikad (avalikud hinnakirjad, dets 2026, terve taseme kursus): Atlasnet (A1, B1 1035), Sherman (B1 1339 ja 1700), Akubens (A1 600, A2 1200, B1 1200, B2 2400, C1 1200), Exceptional English (taseme 2 osa ≈ 2680 koos KM), Inter Language (~1300/tase), Tallinna Keeltekool (C1 1454), Hansa Akadeemia (B2–C1 767). Lühikursused (TLÜ 550, Folkuniversitetet 249) välja jäetud — need ei ole terve tase.
+- Keskmised ei kasva ühtlaselt (vähe allikaid, Exceptional English kallis): ümardatud ja silutud kasvavaks; C1 = B2 nagu eesti keele puhul (C1 allikaid vähe ja need on lühemad).
+- Kontroll: grep — iga uus hind 1× kaardil ja 1× JSON-LD-s.
+- Väravad: www ei ole gitiga seotud → avaldamine `vercel deploy --prod` värskest mainist (vt mälu www-deploy-cli).
+- Järgmine samm: kui omanik soovib teisi numbreid, muuta samad 10 kohta.
+## 2026-12-06 — Pank: käsitsi rida katab ainult ühe väljavõtte rea (agent/bank-hand-line-once)
+
+- Main: `1f65152`. Põhjus (järelkontroll pärast #1561): kui väljavõte oli juba enne laaditud ja sama päeva + summa makse sisestati hiljem käsitsi, „sõi” see käsitsi rida järgmises kattuvas CSV-s teise päris makse (sama päev, summa, maksja) — rida jäi lisamata.
+- Tehtud: `crm-v2/src/features/finance/bankLines.js` `newBankLines` — salvestatud väljavõtte read (archiveId) „kasutavad ära” sama päeva + summa käsitsi rea (eelistatult sama nimega) enne uute ridade võrdlemist. Kahtluse korral lisatakse rida (nähtav duplikaat > kadunud makse). Test `bankLines.test.js`.
+- Kontrollid: `npx vitest run src/features/finance src/features/accounting` 541/541.
+- Järgmine samm: merge → järgmine release; omanik/raamatupidaja võrdleb pärast järgmist LHV CSV-d kuu summat pangaga.
+## 2026-12-06 — „Saada link”: kõnevastus jõuab õpetajani (agent/worksheet-link-voice)
+
+- Main: `1f65152`. Põhjus: lingiga töölehel jäi rääkimisülesande salvestus välja (`uploadRecording` tagastas tühja url-i) — laps nägi „esitatud”, õpetaja salvestust ei saanud.
+- Tehtud: `functions/worksheet-link.js` `uploadWorksheetLinkRecording` (vana `sheet-link.js` mustri järgi: audio/*, ≤ 6 MB, ≤ 30 tk / 60 MB katse kohta, ≤ 10 minutis, esitatud tööle enam mitte) → Storage `worksheetLinkAttempts/<attemptId>/rec_<plokk>_<ms>.<ext>` download-tokeniga (kliendi Storage-reeglit ei ole ega vaja); `recordingPrefixOf`; save/submit hoiavad `…:audioUrl` ainult selle katse enda url-iga. `functions/index.js`: `/worksheet-link/guest/recording`. `crm-v2/src/services/firebase/worksheetLink.js` `uploadRecording` → see endpoint (base64). Kaardiga lingil läheb url ka kaardi kodutöösse (vastustega koos).
+- Kontrollid: `node --test functions/worksheet-link.test.js functions/sheet-link.test.js` 21/21; `npx vitest run src/features/worksheet-link src/services/firebase src/features/worksheet-studio` 1090/1090.
+- Väravad: vajab `firebase deploy --only functions:staffOperationsApi` (omaniku luba) + DEPLOY_LEDGER, siis release.
+- Järgmine samm: omaniku „да” → merge → deploy → ledger → release.
+## 2026-12-06 — `/ru/`: hinnad ja „100% онлайн” samaks eesti lehega (agent/site-ru-one-price)
+
+- Main: `1f65152`. Põhjus: uus eesti sait (PR 1563) näitab tasemekursusi 850/1550/1750/2300/2300 €, vana `ru/index.html` 1060/1660/1900/2500/3100 €, „от 20 €/час”, „100% онлайн” ja „бесплатная консультация” (vale, omanik 2026-12-05).
+- Tehtud: ainult `ru/index.html` — eesti keele 5 taset (JSON-LD + kaardid), individuaaltund 25 € / 60 мин, „онлайн и Laki 11b”, „бесплатная консультация” → „первый урок 25 €”, KKK-s klass Laki 11b. Inglise keele tasemehinnad (960–2500 €) jäid: eesti saidil neid pole, omanik pole otsustanud.
+- Proovitud: string-asendused kontrollitud grep-iga (vanu hindu, „бесплатн”, „от 20 €” eesti kursuste osas ei ole).
+- Avaldamine: www ei ole git-iga seotud — pärast merge'i `vercel deploy --prod` värskest mainist (vt ARCHITECTURE / www-deploy), ainult omaniku loal.
+- Järgmine samm: omaniku „да” → merge → vercel deploy → kontroll `curl https://www.epkoolitus.ee/ru/ | grep 1750`.
+
+## 2026-12-06 — Tahvel: järjehoidja „Reegel” (grammatikareegel + „Mis mõjutab?”) (agent/rule-bookmarks)
+
+- Main: `e60a75e` (2026-12-06). Omanik kinnitas maketi. Draft-PR, ühendamata.
+- Tehtud: uus `crm-v2/src/features/grammar-rules/` — `catalogue.js` (66 reeglit: kõik `library/grammarIndex.js` teemad A2–C1, duplikaadid ühendatud, `GRAMMAR_TOPIC_RULES` seob iga teema reegliga, + 7.–9. kl kooligrammatika; `REKTSIOON` 100 rida / 96 tegusõna; `CASES`), `rules.js` (otsing pealkirja/märksõna/lõpu „-nud” järgi, `resolveRule`, tegusõnade soovitused), `RulePicker.jsx`, `RuleCard.jsx` (skeem täisekraanil portaaliga, ka telefonis), `grammarRules.css`. Skeemid `crm-v2/public/grammar-schemes/` (mitmuse-omastav, kohakaanded, taisminevik, lihtminevik). Uus skeem = PNG kausta + `scheme` reeglile.
+- `BookmarkDialog`: kolmas režiim „Reegel” (ainult õpetaja, `allowRule`), „Mis mõjutab?” (tegusõna → küsimus → kääne), „+ Oma reegel” (pealkiri, tekst, pilt tahvli `uploadImage` kaudu) hoitakse järjehoidjal endal. Reegli-järjehoidja jääb reegliks.
+- `bookmarkModel.js`: `rule { id, title[, text, image] }`, `gov { verb, question, case }` (`{}` = puudub), `cleanRule`, `cleanGov`, `isRuleBookmark`; element, `noteRecord`, `notePatch`, `normalizeNote`. Vanad järjehoidjad muutumatud.
+- `StudentBoard.jsx`: reegli-järjehoidja = sinine allakriipsutus + sinine marker → reeglikaart (õpetajal „Muuda”). `MistakesPage.jsx`: „Minu vead” näitab reeglikaarti.
+- `firestore.rules`: väike `bookmarkRuleValid` (rule ≤ 4 võtit + id string, gov ≤ 3 võtit); `rule`, `gov` lubatud tahvli `note` elemendil ja `studentNotes` loomisel/muutmisel. Allikas +~510 märki — kompileeritud suurust pole mõõdetud (vt rules-size-probe). Rules'i deploy enne release'i.
+- Kontrollid: `npx vitest run src/features/grammar-rules src/features/board src/features/worksheet-studio src/features/self-study` → 120 faili, 1017 passed; eslint — uusi hoiatusi pole; `npm run build` OK; emulaator (JDK 21) `whiteboard-rules-emulator` + `student-notes-emulator` → 15/15 pass (uued juhtumid).
+- Risk: reeglitekstid on lühikesed ja kooli tasemel — keeleline ülevaatus õpetajatelt tunnis. Reeglistringide pikkust rules'is ei piirata (ainult võtmete arv); klient lõikab.
+- Järgmine samm: kontrollija vaatab PR-i; pärast merge'i rules deploy („Deploy complete”), siis release ja live-tunnis proovida telefonis.
+## 2026-12-06 — „Saada link”: tööleht lapsele ilma kontota (agent/worksheet-link)
+
+- Main: `e60a75e` (2026-12-06). Omaniku soov + parandus: laps (sageli ilma kaardita) avab töölehe lingiga, kirjutab ainult nime, esitab; õpetaja saab teavituse ja näeb vastuseid.
+- Tehtud: konstruktoris nupp „Saada link” (`WorksheetStudioPage.jsx`, avaldatud ja salvestatud leht) → dialoog `features/worksheet-link/WorksheetLinkDialog.jsx` (Õpilane vaikimisi „Ilma kaardita”, kehtib 1/3/7/14 p, märkus; Kopeeri / WhatsApp / E-kiri; selle lehe varasemad lingid + „Vaata vastuseid”). Avalik leht `/leht/:token` (`WorksheetLinkPage.jsx`): avaneb kohe, iga brauser saab oma katse (id + saladus localStorage'is), „Sinu nimi” üleval, kontroll „Esita vastused” juures, pärast esitamist õige/vale + tulemus, uuesti avades ainult vaatamiseks. Õpetaja vaade `/library/lingid/:linkId` (`WorksheetLinkAttemptsPage.jsx`, `DocWorksheetSubmissionPreview`). Kell: `worksheetLinkNotifications` („<nimi> esitas töölehe „<pealkiri>” · c/t”), kaob kui õpetaja töö avab; lingiga esitatud kaardi kodutöö ei tee teist teadet. „Kodutööd” nimekirjas „· esitatud lingiga”.
+- Server: `functions/worksheet-link.js` (+ `worksheet-link.test.js`), `staffOperationsApi /worksheet-link/staff/{create,list,attempts,seen,inbox}` ja `/worksheet-link/guest/{open,save,submit,assess}`. Uued ainult serveri kogud `worksheetLinks/{sha256(token)}`, `worksheetLinkAttempts` (vaikimisi keeld, `firestore.rules` muutmata). Kaardiga link kirjutab tavalise `worksheetAssignments` (`source: 'link'`, `viaLink: true`), esimene esitamine paneb selle `done`. Mängija: uued valikulised propid `submitLabel`, `checkSubmit` (`DocWorksheetPlayer.jsx`).
+- Kontroll: `functions npm test` 730/730; `crm-v2 npx vitest run src/features/worksheet-studio src/features/live-classroom src/features/worksheet-link src/features/sheet-link src/features/notifications src/features/homework src/app src/components src/features/client-errors` 210 faili, 1422 passed; `npm run lint` 0 errors; `vite build` ok. Brauseris (telefonis) pole kontrollitud — vajab deploy'tud funktsiooni.
+- Piirangud: ~~kõnesalvestust lingiga ei saadeta~~ (parandatud: agent/worksheet-link-voice); lingi tühistamise nuppu veel pole (aegub ise); tõlkekeele (`translationLanguage`) teisendust lingi lehele ei tehta.
+- Väljalase: ENNE frontendi tuleb deploy'da `staffOperationsApi` (functions), muidu nupp annab vea.
+- Järgmine samm: kontrollija vaatab PR-i; omaniku luba → functions deploy, siis frontend release ja test telefonis.
+
+## 2026-12-06 — www.epkoolitus.ee: uue avaliku saidi failid `.vercelignore`-i (agent/www-vercelignore)
+
+- PR 1563 pani uued lehed main'i, kuid Vercel-projekt „keelesepp” (www) pole gitiga seotud ja laadib üles ainult `.vercelignore` lubatud failid. Lisatud: 8 uut lehte, `site.css`, `site-form.js`, `site-art/`.
+- Deploy: värskest main'ist `VERCEL_ORG_ID=team_QrqSG3j8wACTFZY4TFpKqRuQ VERCEL_PROJECT_ID=prj_ABArYIixd2dkQkF3JTAdKL2xBvTr npx vercel deploy --prod` (omaniku luba: „публичный сайт можно выкладывать”).
+- Järgmine samm: kontrollida www.epkoolitus.ee 1280/375 px.
+
+## 2026-12-06 — Tahvel: tekstikast sõna suurune (agent/board-text-fit)
+
+- Omaniku ekraanipilt: õpilane kirjutas pildi peale ühe sõna („Pood”), kast oli 260 laiune ja kahe rea kõrgune.
+- Tehtud: `boardModel.js` — `TEXT_MIN_WIDTH` 40, `textBoxOf` ei hoia enam vana vaikelaiust 260 (ainult kasutaja lohistatud laius jääb); `StudentBoard.jsx` — uus tekst algab `textBox('', font, 40)` suurusega ja kasvab kirjutades. Vanad 260-laiused kastid kahanevad järgmisel muutmisel. Andmeid skriptiga ei muudeta.
+- Kontroll: `vitest run src/features/board` 177/181; samad 4 BoardPage testi kukuvad lokaalselt ka muutmata main'il (useRef null), CI otsustab. Uus kontroll `board.test.jsx` (Pood < 80).
+- Järgmine samm: vaadata live-tunnis, et lühike sõna saab kitsa kasti.
+
+## 2026-12-06 — Live-tund: töölehe „0/100” riba ilma vaheta (agent/reading-bar-gap)
+
+- Omaniku foto (õpilase sülearvuti, live-tund, lugemisvaade): kleepuv edenemisriba „0/100” rippus 48 px allpool vahekaarte, selle kohal paistis leht läbi ja riba kattis esimese ülesande.
+- Põhjus: `.sb-reading` padding-top 48 px on mõeldud õpilase oma tahvlile (vahekaardid on lava peal); tunniruumis algab lava juba vahekaartide all.
+- Tehtud: `board.css` — `.sb--room .sb-reading { padding-top: 0; }`. Ainult CSS, andmeid ei kirjutata.
+- Kontroll: `vitest run src/features/board` — samad 4 BoardPage testi kukuvad ka muutmata main'il lokaalses keskkonnas (useRef null); CI otsustab.
+- Järgmine samm: pärast deploy'd vaadata live-tunnis lugemisvaadet väikesel sülearvutil.
+
+## 2026-12-06 — Uus avalik sait www.epkoolitus.ee (agent/public-site-v2)
+
+- Main: `a92ff26` (2026-12-06). Omanik kinnitas maketi („avalik sait võib välja minna”). Haru `agent/public-site-v2`, üks PR.
+- Tehtud: juurkausta 10 lehte (`index`, `kursused`, `kursus-b1`, `eksam-9`, `matemaatika`, `inglise-keel`, `lasteklubi`, `iseope`, `tasemetest`, `meist`), `site.css`, `site-form.js`, pildid `site-art/` (11 WebP). Uus `index.html` ja `tasemetest.html` asendavad vanad; `ru/index.html`, `oppematerjalid/`, `privaatsus`, `tingimused`, `kutse` puutumata. Maketi bänner, kollased märkused, `vaade.html` ja päris eesnimedega meeskonnaplokk eemaldatud.
+- Vorm „Broneeri esimene tund” → `websiteLeadApi` (sama mis vana vorm): eraldi E-post * ja Telefon, honeypot `website`, aine kiip → `language` (Inglise keel → „Inglise keel”, muu → „Eesti keel”, aine ja formaat `message`-sse), 429 ja mailto-varulink. Tasemetesti tulemus → `source: "level-test"` (A1–C1, `assessment.score`). Vanad ankrud `/#registreeru`, `/#kursused` töötavad.
+- `vercel.json`: puhtad aadressid `/kursused` jt (+ `/…/`) → `.html`; `sitemap.xml` uus (lastmod 2026-12-06). Igal lehel title, description, canonical, og, favicon, hreflang et/ru. RU nupp: avalehel tõlge lehel, mujal link `/ru/`.
+- Kontrollid: Playwright (kohalik server) 10 lehte × 1280 ja 375 px — konsoolivigu 0, 4xx/5xx 0, katkisi pilte 0, horisontaalset kerimist 0; burger, vestlusdemo, kalkulaator, tasemetest, vormi valideerimine, edu ja 429 tööle; `fetch` püüti kinni (päris päringut ei saadetud), kehad läbivad `normalizeWebsiteLead` (functions/website-lead-core.js).
+- Ootab omaniku otsust (sõnastatud neutraalselt): meeskond ja fotod (plokk avalehelt eemaldatud, „Meist” üldtekst + illustratsioonid), 9. kl grupi hind/algus, lasteklubi hind/kellaaeg/grupi suurus, B1 kursuse kestus, B1 tegevusluba (hüvitise plokk eemaldatud), INF 3 / EHIS (lause „esitame andmed riigile ise” eemaldatud), matemaatika teemajaotus ja grupp, „kuidas leida” Laki 11b.
+- Risk: `release.yml` loeb ainult `crm-v2` muudatusi — see PR üksi ei tee automaatset väljalaset; ühendada `[deploy]` sõnumiga (või järgmise CRM-i väljalaskega). Uus tasemetest on 8 küsimust (vanal oli eesti + inglise test ja oskuste jaotus).
+- Järgmine samm: kontrollija vaatab PR-i; põhisessioon ühendab `[deploy]` sõnumiga ja kontrollib www.epkoolitus.ee 1280/375 px.
+
+## 2026-12-06 — Õpetajate koormus / töötasu: grupitund üks kord, grupi tunnitasuga (agent/payroll-group-dedupe)
+
+- Main: `fd64f12` (2026-12-06). Leid (omanik): grupitund on `lessons`-is üks kirje lapse kohta (sama `groupId`/`groupName`, kuupäev, kellaaeg, 120 min). Kui grupi kalendritund neil päevil enam ei esine (grupp muudetud / tund vahetatud) või lapsel on topeltkirje, läksid kirjed `lessonFacts`-i haru „päevikus, kalendris pole” — iga laps eraldi tunnina (`group: false`) ja individuaalse tunnitasuga. Näide: 42 individuaaltundi + 14 grupikirjet 3 pühapäeval → kaart „Toimunud 56, 70 h, 700 €” (õige 45, 48 h, 42 × 10 + 6 × 17 = 522 €).
+- Parandus `finance/businessReport.js` `lessonFacts`: grupi seanss = `group:<groupId või nime järgi leitud grupp>:<kuupäev>@<kellaaeg>` — sama võti kalendri grupi esinemisel ja iga lapse päevikukirjel; kirje ilma kellaajata liitub selle päeva ainsa sama grupi seansiga; grupi kalendritund otsib kõigepealt sama grupi/tunni/lapse kirjet. Kõik tarbijad (`teacherLoad` → „Õpetajate koormus” ja „Palk ja kulud” kontrollnumber, `withTeacherPay` „Ärinäitajad”, `firmDays`, `teacherReport`) dedubleerivad juba `occurrence` järgi, seega grupp loeb kõikjal üks kord ja `workGroupHourlyRateCents` hinnaga. Õpilaste tulu (lapse kaupa) ei muutunud.
+- `functions/`: tunnipõhist palga/TSD arvutust pole (ainult tööaja sessioonid `workSessions` × tunnitasu) — sama viga seal ei ole.
+- Test: `teachers/teacherLoad.test.js` uus plokk (3 juhtumit, väljamõeldud nimed); vana koodiga 3 kukkus (56 / 8 / 3), uuega rohelised. `npx vitest run src/features/teachers src/features/finance src/features/payroll` → 69 faili, 455 passed; `src/services/firebase` → 419 passed; eslint puhas. Andmeid ega reegleid ei muudetud, deploy'd pole.
+- Risk: kaks erinevat sama grupi tundi samal päeval samal kellaajal loetakse üheks (soovitud). Märkimata grupitund kalendris + märgitud kirjed teise kellaajaga jäävad kaheks seansiks.
+- Järgmine samm: kontrollida PR, merge + release; siis „Õpetajate koormus” novembri kaart üle vaadata.
+
+## 2026-12-05 — Pank: käsitsi rida ei neela teise maksja makset (agent/bank-dedupe-payer)
+
+- Main: `0ebcb63`. Leid (Dot, omanik edastas): `newBankLines` pidas käsitsi rida dubleerivaks iga CSV-rea suhtes, millel sama kuupäev ja summa — kaks õpilast maksavad samal päeval 24 €, üks on käsitsi sees → teise makse jäi CSV-st välja.
+- Parandus `finance/bankLines.js`: kui sel päeval ja summal on üks maksja (üks rida või kõigil sama nimi), piisab kuupäevast + summast (endine käitumine); kui maksjaid on mitu, peab käsitsi rea nimi kattuma (ühine sõna ≥3 tähte, `nameKeyOf`). Kahtluse korral rida lisatakse — nähtav topelt on parem kui kadunud makse.
+- Test: `bankLines.test.js` uus juhtum; `npx vitest run src/features/finance` → 409 passed; eslint puhas. Andmeid ega reegleid ei muudetud.
+- Risk: juba laaditud CSV-d — kui omanik laadis väljavõtte 05.12 pärast käsitsi ridu, tuleb samade päevade sama summaga read üle vaadata (maksja + viitenumber).
+- Järgmine samm: merge + release; siis võib LHV CSV „Firma kuusse” laadida.
+## 2026-12-05 — A2 moodulid 1–2: tegelased eri paikadest, mitte ainult Ukrainast (agent/a2-origins)
+
+- Main: `0ebcb63` (2026-12-05). Omaniku soov: „igal pool on rõhk Ukrainal”. Otsus: A2 algus mitmekesisemaks, Ukraina jääb üheks paljudest.
+- Tehtud: Oksana ja Andri pere on nüüd pärit Kasahstanist (Almatõ), räägivad vene ja kasahhi keelt; „Ukraina borš” → „plov”; Oksana toob „vanaema koogi”. Taras jääb Ukrainast (üks tegelane), Liene Lätist, Narva/Tartu tegelased alles.
+- Failid: `admin/course/a2/module01.js` (a2-003, a2-005), `a2/module02.js` (a2-010). Kuulamine `003_d_house` → uus plokk `003_d_houseb` + `public/audio/a2-003/003_d_houseb.mp3` (TartuNLP), vana `003_d_house.mp3` jääb juba väljastatud lehtedele; `listeningAudio.json` võti uuendatud.
+- Kontroll: `npx vitest run src/features/worksheet-generator` — 1922 passed, 12 skipped.
+- Pärast merge'i: a2-001…a2-010 uuesti Õppevarasse avaldada.
+- Jääb: B1/B2/C1-s on üksikud Ukraina mainimised (1–2 moodulis) — omanik otsustas puudutada ainult A2 1–2.
+- Järgmine samm: merge pärast rohelist CI-d ja A2 moodulite 1–2 uuesti avaldamine.
 
 ## 2026-12-05 — A2 moodul 10 metoodika v5 + v6 järgi (agent/a2-m10-v6, PR #1558)
 

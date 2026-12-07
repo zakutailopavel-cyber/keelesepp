@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../app/AuthContext.jsx';
 import LiveClassroomPage from './LiveClassroomPage.jsx';
 import { beforeAll as preloadBeforeAll } from 'vitest';
@@ -11,6 +11,12 @@ preloadBeforeAll(() => preloadLiveClassroomParts(), 60000);
 function LocationProbe() {
   const location = useLocation();
   return <div data-testid="location">{location.pathname}{location.search}</div>;
+}
+
+// drops the room's id from the address, as the 2026-12-07 reports showed („route lost ?invitation”)
+function DropRoute() {
+  const navigate = useNavigate();
+  return <button type="button" onClick={() => navigate('/live-classroom', { replace: true })}>drop route</button>;
 }
 
 function groupFake(room = null) {
@@ -26,7 +32,7 @@ function groupFake(room = null) {
   };
 }
 
-function renderPage({ user, invitationService, studentRepository, path = '/live-classroom', callSignalService, groupService = groupFake(), guestService }) {
+function renderPage({ user, invitationService, studentRepository, path = '/live-classroom', callSignalService, groupService = groupFake(), guestService, extra = null }) {
   const signals = callSignalService || { subscribe: vi.fn(() => vi.fn()), send: vi.fn().mockResolvedValue(undefined) };
   const presence = {
     heartbeat: vi.fn().mockResolvedValue(undefined),
@@ -43,7 +49,7 @@ function renderPage({ user, invitationService, studentRepository, path = '/live-
   const library = { list: vi.fn().mockResolvedValue({ curriculumLessons: [] }), assign: vi.fn() };
   const homework = { subscribeRoomWorksheets: vi.fn((query, onChange) => { onChange([]); return vi.fn(); }) };
   const recording = { subscribeForStudent: vi.fn(() => vi.fn()), subscribeForInvitation: vi.fn(() => vi.fn()) };
-  return render(<AuthContext.Provider value={{ user }}><MemoryRouter initialEntries={[path]}><LiveClassroomPage invitationService={invitationService} studentRepository={studentRepository} callSignalService={signals} callPresenceService={presence} boardService={board} messagesRepository={messages} libraryRepository={library} worksheetHomework={homework} worksheetLibrary={library} recordingService={recording} groupService={groupService} groupBoard={board} {...(guestService ? { guestService } : {})} /><LocationProbe /></MemoryRouter></AuthContext.Provider>);
+  return render(<AuthContext.Provider value={{ user }}><MemoryRouter initialEntries={[path]}><LiveClassroomPage invitationService={invitationService} studentRepository={studentRepository} callSignalService={signals} callPresenceService={presence} boardService={board} messagesRepository={messages} libraryRepository={library} worksheetHomework={homework} worksheetLibrary={library} recordingService={recording} groupService={groupService} groupBoard={board} {...(guestService ? { guestService } : {})} /><LocationProbe />{extra}</MemoryRouter></AuthContext.Provider>);
 }
 
 describe('Live Classroom invitation lifecycle', () => {
@@ -164,6 +170,35 @@ describe('Live Classroom invitation lifecycle', () => {
     expect(screen.queryByRole('button', { name: /Materjalid/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Lahku tunniruumist' }));
     expect(await screen.findByRole('region', { name: 'Tund' })).toBeInTheDocument();
+  });
+
+  it('a failing invitation listener does not throw the student out of the room: it is opened again', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const calls = [];
+    const invitation = { id: 'invite-1', teacherName: 'Pavel', studentName: 'Mari', studentId: 's-1', title: 'Eesti keel', status: 'accepted', expiresAt: new Date(Date.now() - 60_000).toISOString() };
+    const invitationService = { subscribeIncoming: vi.fn((uid, onChange, onError) => { calls.push({ onChange, onError }); onChange([invitation]); return vi.fn(); }) };
+    renderPage({ user: { uid: 'student-user-1', displayName: 'Mari', roles: ['student'] }, invitationService, studentRepository: {}, path: '/live-classroom?invitation=invite-1' });
+    expect(await screen.findByRole('region', { name: 'Tunniruum' })).toBeInTheDocument();
+    act(() => { calls[0].onError(Object.assign(new Error('offline'), { code: 'unavailable' })); });
+    expect(screen.getByRole('region', { name: 'Tunniruum' })).toBeInTheDocument();
+    await act(async () => { vi.advanceTimersByTime(2100); });
+    await waitFor(() => expect(invitationService.subscribeIncoming).toHaveBeenCalledTimes(2));
+    expect(screen.getByRole('region', { name: 'Tunniruum' })).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it('a student whose address lost the room id is taken back into the running lesson; her own „Lahku” is kept', async () => {
+    const invitation = { id: 'invite-1', teacherName: 'Pavel', studentName: 'Mari', studentId: 's-1', title: 'Eesti keel', status: 'accepted', respondedAt: new Date().toISOString(), expiresAt: new Date(Date.now() - 60_000).toISOString() };
+    const invitationService = { subscribeIncoming: vi.fn((uid, onChange) => { onChange([invitation]); return vi.fn(); }) };
+    renderPage({ user: { uid: 'student-user-1', displayName: 'Mari', roles: ['student'] }, invitationService, studentRepository: { listSelf: vi.fn().mockResolvedValue([]) }, path: '/live-classroom?invitation=invite-1', extra: <DropRoute /> });
+    expect(await screen.findByRole('region', { name: 'Tunniruum' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'drop route' }));
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/live-classroom?invitation=invite-1'));
+    expect(await screen.findByRole('region', { name: 'Tunniruum' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Lahku tunniruumist' }));
+    expect(await screen.findByRole('region', { name: 'Tund' })).toBeInTheDocument();
+    await new Promise((r) => { globalThis.setTimeout(r, 50); });
+    expect(screen.getByTestId('location')).toHaveTextContent(/^\/live-classroom$/);
   });
 
   it('without a lesson „Tund” says the lesson has not started; the own board opens with one button', async () => {

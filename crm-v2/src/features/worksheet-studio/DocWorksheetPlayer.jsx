@@ -105,7 +105,9 @@ const AUTOSAVE_MIN_DELAY_MS = 150;
 // a save that failed is tried again by itself while the sheet is open
 const AUTOSAVE_RETRY_MS = 5000;
 
-export default function DocWorksheetPlayer({ assignment, repository, readOnly = false, onClose, onSubmitted, inline = false, board = false, wordService }) {
+// `submitLabel` / `checkSubmit` (the „Saada link” page /leht/<token>): its own button text, and a check before handing
+// in that returns a message to show instead (e.g. the child's name is missing)
+export default function DocWorksheetPlayer({ assignment, repository, readOnly = false, onClose, onSubmitted, inline = false, board = false, wordService, submitLabel = 'Esita tööleht', checkSubmit }) {
   const authUser = useContext(AuthContext)?.user || null;
   const isStudent = Boolean(authUser?.roles?.includes('student'));
   // the text of a listening task: staff open it always; the learner (also a guest of the room) after checking it, or when
@@ -139,9 +141,11 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
 
   // Exam mode (an exam part header with `lock`, engine/examMode.js): the learner starts the part's clock (or her first
   // answer does); the start is kept with the answers, so a reload goes on counting; at 0 the sheet locks and is handed
-  // in. Staff previewing the sheet and a read-only look see no lock.
+  // in. Staff previewing the sheet and a read-only look see no lock. In the live lesson (on the board) the part is not
+  // timed at all (owner 2026-12-07): a start kept from the lesson locked and handed in the same sheet as homework the
+  // moment the learner opened it at home — the clock runs only when she does the part on her own.
   const lockBlock = useMemo(() => examLockBlock(doc), [doc]);
-  const lockOn = Boolean(lockBlock) && !readOnly && !isStaff;
+  const lockOn = Boolean(lockBlock) && !readOnly && !isStaff && !board;
   const startKey = lockBlock ? `${lockBlock.id}:${START_KEY}` : '';
   const startedAt = lockBlock ? Number(answers[startKey]) || 0 : 0;
   const secondsLeft = useSecondsLeft(lockBlock && startedAt && !submitted ? startedAt + Number(lockBlock.data.minutes) * 60000 : 0);
@@ -176,6 +180,8 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   const words = useWordLookup({ studentId: assignment.studentId, enabled: !readOnly, ...(wordService ? { service: wordService } : {}) });
   // in exam mode the first answer (or a play of a recording) starts the part's clock if the learner did not press start
   const setAnswer = (key, value) => {
+    // the part's start button does nothing in the live lesson (see lockOn)
+    if (board && startKey && key === startKey) return;
     edited.current = true;
     setAnswers((a) => ({ ...a, [key]: value, ...(lockOn && startKey && !a[startKey] && key !== startKey ? { [startKey]: Date.now() } : {}) }));
     setDraftSaved(false); setSaveState('saving');
@@ -302,6 +308,8 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
 
   // `auto`: the exam part's time is over — handed in as it is, without asking
   const submit = async ({ auto = false } = {}) => {
+    const blocked = auto ? '' : checkSubmit?.();
+    if (blocked) { setError(blocked); return; }
     if (!auto && progress.answered < progress.total && !(await askConfirm(`Vastatud ${progress.answered}/${progress.total}. Kas esitad töölehe ikkagi?`))) return;
     setSaving(true); setError(''); submitting.current = true;
     try {
@@ -340,13 +348,13 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   };
 
   const footer = timeUp && !submitted
-    ? <><span className="worksheet-progress">Aeg on läbi · vastuseid enam muuta ei saa</span><Button loading={saving} onClick={() => submit({ auto: true })}><Send size={17} /> Esita tööleht</Button></>
+    ? <><span className="worksheet-progress">Aeg on läbi · vastuseid enam muuta ei saa</span><Button loading={saving} onClick={() => submit({ auto: true })}><Send size={17} /> {submitLabel}</Button></>
     : !review
-    ? <>{flow ? null : <span className="worksheet-progress">{progress.answered}/{progress.total} vastust{saveState === 'failed' ? ' · ei salvestunud, proovin uuesti' : draftSaved ? ' · Salvestatud' : autosaved ? ` · automaatselt salvestatud ${autosaved}` : ''}</span>}<Button variant="secondary" loading={savingDraft} onClick={saveDraft}>Salvesta</Button>{onClose && !flow ? <Button variant="secondary" onClick={onClose}>Sulge</Button> : null}<Button loading={saving} onClick={submit}><Send size={17} /> Esita tööleht</Button></>
+    ? <>{flow ? null : <span className="worksheet-progress">{progress.answered}/{progress.total} vastust{saveState === 'failed' ? ' · ei salvestunud, proovin uuesti' : draftSaved ? ' · Salvestatud' : autosaved ? ` · automaatselt salvestatud ${autosaved}` : ''}</span>}<Button variant="secondary" loading={savingDraft} onClick={saveDraft}>Salvesta</Button>{onClose && !flow ? <Button variant="secondary" onClick={onClose}>Sulge</Button> : null}<Button loading={saving} onClick={submit}><Send size={17} /> {submitLabel}</Button></>
     : onClose ? <>{flow ? <AnswerFontMenu className="is-up" /> : null}<Button variant="secondary" onClick={onClose}>Sulge</Button></> : null;
   // „Kiri” (AnswerFontMenu): in the header on a page, in the thin top bar of a phone's column (its header is hidden)
   // the exam part's clock, always in sight (sticky); a teacher's preview shows it without the lock
-  const clockOn = Boolean(lockBlock) && !readOnly && !submitted && Boolean(startedAt);
+  const clockOn = Boolean(lockBlock) && !readOnly && !submitted && !board && Boolean(startedAt);
   const examClock = clockOn ? <ExamClockBar left={secondsLeft} preview={isStaff} over={timeUp} /> : null;
   const flowBar = flow && !review ? <FlowBar answered={progress.answered} total={progress.total} state={saveState} time={autosaved} saved={draftSaved} tools={<>{examClock}<AnswerFontMenu /></>} /> : null;
   const part = useMemo(() => (submitted && score ? partScore(doc, answers) : null), [submitted, score, doc, answers]);

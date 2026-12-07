@@ -77,24 +77,50 @@ export function bankLineId(scope, line, repeat = 0) {
 // the lines a new upload adds: those not saved yet (an upload of the same or an overlapping period adds nothing twice).
 // A line typed in by hand from the bank app (owner 2026-12-05: phone screenshots, no archive id) stands for the
 // statement line of the same day and amount: that statement line is not added a second time (each hand line once).
+// A line typed in by hand (no archive code) stands for ONE statement line of the same day and amount, so the CSV
+// does not add it a second time. Same day + amount alone is not enough when the statement has several such lines from
+// different people (two students paying 24 € on one day): then the payer's name must match too. Unsure → the line is
+// added (a visible duplicate is better than a lost payment).
+const nameWords = (value) => new Set(nameKeyOf(value).split(' ').filter((word) => word.length >= 3 && word !== 'ou'));
+const sameName = (a, b) => { const wa = nameWords(a); return [...nameWords(b)].some((word) => wa.has(word)); };
+
 export function newBankLines(scope, parsed, savedIds, savedLines = []) {
   const seen = new Map();
+  const dayKey = (line) => `${line.date}|${Math.round(Number(line.amountCents) || 0)}`;
   const manual = new Map();
   savedLines.filter((line) => !line.archiveId).forEach((line) => {
-    const key = `${line.date}|${Math.round(Number(line.amountCents) || 0)}`;
-    manual.set(key, (manual.get(key) || 0) + 1);
+    manual.set(dayKey(line), [...(manual.get(dayKey(line)) || []), line]);
   });
-  return parsed.map((line) => {
+  // a hand line already paired with a statement line saved earlier (the CSV came first, the screenshot was typed
+  // later) is used up: it must not hide a second, real payment of the same day and amount in a later upload
+  savedLines.filter((line) => line.archiveId).forEach((line) => {
+    const hand = manual.get(dayKey(line));
+    if (!hand?.length) return;
+    const i = hand.findIndex((h) => sameName(h.counterparty, line.counterparty));
+    hand.splice(i < 0 ? 0 : i, 1);
+  });
+  const lines = parsed.map((line) => {
     const key = [line.date, line.amountCents, line.account, line.counterparty, line.description].join('|');
     const repeat = seen.get(key) || 0;
     seen.set(key, repeat + 1);
     return { ...line, id: bankLineId(scope, line, repeat), scope, month: line.date.slice(0, 7) };
-  }).filter((line) => {
-    if (savedIds.has(line.id)) return false;
-    const key = `${line.date}|${line.amountCents}`;
-    if (line.archiveId && manual.get(key)) { manual.set(key, manual.get(key) - 1); return false; }
-    return true;
+  }).filter((line) => !savedIds.has(line.id));
+  const candidates = new Map();
+  lines.filter((line) => line.archiveId).forEach((line) => candidates.set(dayKey(line), [...(candidates.get(dayKey(line)) || []), line]));
+  const covered = new Set();
+  candidates.forEach((group, key) => {
+    const hand = [...(manual.get(key) || [])];
+    if (!hand.length) return;
+    // one payer on that day and amount (one line, or the same name on every line): day + amount is enough
+    const onePayer = new Set(group.map((line) => nameKeyOf(line.counterparty))).size === 1;
+    group.forEach((line) => {
+      const i = onePayer ? 0 : hand.findIndex((h) => sameName(h.counterparty, line.counterparty));
+      if (i < 0 || !hand.length) return;
+      hand.splice(i, 1);
+      covered.add(line);
+    });
   });
+  return lines.filter((line) => !covered.has(line));
 }
 
 export const FIRM_CATEGORIES = [
