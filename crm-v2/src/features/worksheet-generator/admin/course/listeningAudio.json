@@ -729,6 +729,11 @@
     "seconds": 149.8,
     "hash": "1492c0b99fa99a2df754c4c165483a1dd51afbd3"
   },
+  "a2-051:051_d_weather": {
+    "src": "/audio/a2-051/051_d_weather.mp3",
+    "seconds": 74.4,
+    "hash": "dc0bcfff0507d08c51f0ab7251e00254c14fd778"
+  },
   "a2-051:051_p_clips": {
     "src": "/audio/a2-051/051_p_clips.mp3",
     "seconds": 128.4,
@@ -759,6 +764,11 @@
     "seconds": 75.7,
     "hash": "4af5473e44d45714f09ffd372081e39c9010e7ff"
   },
+  "a2-054:054_d_voice": {
+    "src": "/audio/a2-054/054_d_voice.mp3",
+    "seconds": 66.1,
+    "hash": "d18d587d4f73fe195a26e1f4dbe94d0ee3f3e492"
+  },
   "a2-054:054_p_morning": {
     "src": "/audio/a2-054/054_p_morning.mp3",
     "seconds": 52,
@@ -769,6 +779,11 @@
     "seconds": 55.6,
     "hash": "5c959d7052dc5d31ea5aecf8d591416a231f8f2b"
   },
+  "a2-055:055_t_l1b": {
+    "src": "/audio/a2-055/055_t_l1b.mp3",
+    "seconds": 41.3,
+    "hash": "51407aada0d4fef39127359ac48cbb61cc09a506"
+  },
   "a2-055:055_t_l2": {
     "src": "/audio/a2-055/055_t_l2.mp3",
     "seconds": 60.2,
@@ -778,6 +793,11 @@
     "src": "/audio/a2-055/055_t_l3.mp3",
     "seconds": 32.7,
     "hash": "b758423e8992ba94257637eec903412a0baebe4d"
+  },
+  "a2-055:055_t_l3b": {
+    "src": "/audio/a2-055/055_t_l3b.mp3",
+    "seconds": 27.1,
+    "hash": "6211a312479f007d7147dda43a2677c8d1539989"
   },
   "a2-055:055_t_l4": {
     "src": "/audio/a2-055/055_t_l4.mp3",

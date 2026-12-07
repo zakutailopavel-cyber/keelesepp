@@ -75,6 +75,18 @@
   "a2-049|*|V12-corner-minutes",
   "a2-050|*|V6-timing"
  ],
+ "a2-module-11": [
+  "*|*|V14-known",
+  "a2-051|*|V11-input",
+  "a2-051|*|V12-corner-minutes",
+  "a2-051|discover|V13-review",
+  "a2-052|discover|V13-review",
+  "a2-053|*|V11-input",
+  "a2-053|discover|V13-review",
+  "a2-054|*|V11-input",
+  "a2-054|discover|V13-review",
+  "a2-055|*|V6-timing"
+ ],
  "course": [
   "*|*|V6-gap-L1"
  ]
