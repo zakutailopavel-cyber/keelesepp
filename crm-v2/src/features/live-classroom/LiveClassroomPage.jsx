@@ -259,7 +259,9 @@ export default function LiveClassroomPage({
     return () => { alive = false; };
   }, [roomStudentId, studentRepository]);
 
-  const leaveRoom = () => setSearchParams({}, { replace: true });
+  // the learner left the room herself (her „Lahku” button): she is not taken back into it (see the return below)
+  const leftByChoice = useRef(false);
+  const leaveRoom = () => { leftByChoice.current = true; setSearchParams({}, { replace: true }); };
   // a teacher who stepped out of a running lesson (accepted in the last 6 hours, not closed) can go straight back
   const resumable = !activeInvitation
     ? normalizedInvitations.filter((item) => item.status === INVITATION_STATUS.ACCEPTED && now - (timestampMillis(item.respondedAt) || timestampMillis(item.createdAt)) < 6 * 3600_000)
@@ -297,9 +299,11 @@ export default function LiveClassroomPage({
   // accepted invitation opened is no longer shown, or the page itself goes away while it is, a report says why.
   const studentRoomId = isStudent && streamReady && !streamError && activeInvitation?.status === INVITATION_STATUS.ACCEPTED ? activeInvitation.id : '';
   const shownRoom = useRef('');
+  const lastRoom = useRef('');
   useEffect(() => {
     const was = shownRoom.current;
     shownRoom.current = studentRoomId;
+    if (studentRoomId) { lastRoom.current = studentRoomId; leftByChoice.current = false; }
     if (!was || was === studentRoomId) return;
     const before = allInvitations.find((item) => item.id === was);
     if (before && [INVITATION_STATUS.CLOSED, INVITATION_STATUS.CANCELLED].includes(before.status)) return;
@@ -308,11 +312,20 @@ export default function LiveClassroomPage({
   useEffect(() => () => {
     if (shownRoom.current) clientErrors.report('call', `student room closed (page left → ${globalThis.location?.pathname || '?'})`);
   }, []);
+  // 2026-12-08: the reports showed „route lost ?invitation” — the address lost the room's id while the lesson went on,
+  // and the learner saw the „Tagasi tundi” page instead of her lesson. A room she was in on this page, still running
+  // (accepted, not closed), and not left by her own button is opened again by itself.
+  const resumeId = isStudent && resumable ? resumable.id : '';
+  useEffect(() => {
+    if (!resumeId || invitationId || !streamReady || streamError || leftByChoice.current || resumeId !== lastRoom.current) return;
+    clientErrors.report('call', 'student room restored (route lost ?invitation)');
+    setSearchParams({ invitation: resumeId }, { replace: true });
+  }, [resumeId, invitationId, streamReady, streamError, setSearchParams]);
 
   const groupProps = { user, service: groupService, boardService: groupBoard, library: libraryRepository, ...(groupCallOptions ? { callOptions: groupCallOptions } : {}), ...(deviceCheck ? { deviceCheck } : {}) };
   if (isStudent) {
     if (streamReady && !streamError && activeInvitation?.status === INVITATION_STATUS.ACCEPTED && isGroupInvitation(activeInvitation)) {
-      return view(<GroupRoom key={activeInvitation.roomKey} roomId={activeInvitation.roomKey} role="student" turnInvitationId={activeInvitation.id} myInvitation={activeInvitation} recordingService={recordingService} onLeave={() => setSearchParams({}, { replace: true })} {...groupProps} />);
+      return view(<GroupRoom key={activeInvitation.roomKey} roomId={activeInvitation.roomKey} role="student" turnInvitationId={activeInvitation.id} myInvitation={activeInvitation} recordingService={recordingService} onLeave={leaveRoom} {...groupProps} />);
     }
     if (streamReady && !streamError && activeInvitation?.status === INVITATION_STATUS.ACCEPTED) return view(<LiveRoom key={activeInvitation.id} {...roomProps('student')} />);
     if (!streamReady) return <div className="page-content"><LoadingState label="Laen tunnikutset…" /></div>;

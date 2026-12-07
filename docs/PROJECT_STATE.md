@@ -1,3 +1,12 @@
+## 2026-12-08 — Õpilane naaseb tundi ise, kui aadress kaotab ?invitation (agent/room-return)
+
+- main kontrollitud: e1586a7 (2026-12-08). Haru `agent/room-return`, PR vt GitHub.
+- Diagnostika (PR 1585) näitas 2026-12-07 16:00 UTC: „student room closed (route lost ?invitation)” — tund käis, aga aadressist kadus toa id ja õpilane nägi lehte „Tagasi tundi”.
+- `live-classroom/LiveClassroomPage.jsx`: kui õpilase aadressil pole `?invitation`, kuid tuba, kus ta sellel lehel oli, käib veel (accepted, mitte closed, < 6 h) ja ta ei lahkunud ise („Lahku tunniruumist”, grupitoa lahkumine), avatakse tuba uuesti ise; clientErrors `call` „student room restored (route lost ?invitation)”. Oma lahkumine (`leftByChoice`) jääb kehtima.
+- Kontroll: vitest live-classroom 273/273 (uus test: aadress kaotab id → tagasi tuppa; „Lahku” jääb välja); eslint vt PR.
+- Piirang: mis aadressi muudab, pole veel teada — see parandus hoiab õpilase tunnis; „restored” teated näitavad, kui tihti see juhtub.
+- Järgmine samm: ülesanne 3 — Паспарту tühistamised + õhtune võrdlus.
+
 ## 2026-12-07 — Õpilane lendab tunnist välja: kuulaja taastub, seanss viib tagasi tuppa, põhjus logisse (agent/live-kick-fix)
 
 - main kontrollitud: origin/main 2026-12-07. Haru `agent/live-kick-fix`, PR vt GitHub.
