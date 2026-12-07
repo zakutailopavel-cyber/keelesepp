@@ -11,3 +11,26 @@
 .skill-estimate__save small{color:var(--gray-500);font-size:.8rem}
 .skill-estimate__save p{flex-basis:100%;margin:0}
 .skill-estimate__note{margin:16px 0 0;padding:10px 12px;border-radius:var(--radius-md);background:var(--warning-soft);color:#7a2e0e;color:light-dark(#7a2e0e,#fcb095);font-size:.85rem}
+
+/* „Õpilase hinnang” (studentVerdict.js): conclusion first, then one tile per criterion — the site's blue/black/white */
+.student-verdict { display: grid; gap: 12px; margin: 4px 0 18px; }
+.student-verdict__head { border-radius: 14px; padding: 14px 16px; background: #eef3ff; border-left: 5px solid #1f4fd8; }
+.student-verdict.is-alarm .student-verdict__head { background: #fff1f0; border-left-color: #c62828; }
+.student-verdict.is-watch .student-verdict__head { background: #fff8e6; border-left-color: #d98a00; }
+.student-verdict.is-none .student-verdict__head { background: #f4f6fa; border-left-color: #9aa3b5; }
+.student-verdict__tone { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #1f4fd8; }
+.student-verdict.is-alarm .student-verdict__tone { color: #c62828; }
+.student-verdict.is-watch .student-verdict__tone { color: #a86a00; }
+.student-verdict__text { margin: 4px 0 0; font-size: 16px; font-weight: 600; color: #0d1b3e; }
+.student-verdict__next { margin: 6px 0 0; font-size: 14px; color: #0d1b3e; }
+.student-verdict__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.student-verdict__tile { display: grid; gap: 2px; border: 1px solid #dbe3f7; border-radius: 12px; padding: 10px 12px; background: #fff; }
+.student-verdict__tile span { font-size: 13px; color: #5a6785; }
+.student-verdict__tile strong { font-size: 15px; color: #0d1b3e; }
+.student-verdict__tile small { font-size: 11px; color: #8a94ad; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.student-verdict__tile.is-ahead, .student-verdict__tile.is-great, .student-verdict__tile.is-good { border-color: #1f4fd8; box-shadow: inset 4px 0 0 #1f4fd8; }
+.student-verdict__tile.is-behind, .student-verdict__tile.is-weak, .student-verdict__tile.is-alarm { border-color: #c62828; box-shadow: inset 4px 0 0 #c62828; }
+.student-verdict__tile.is-ok { box-shadow: inset 4px 0 0 #d98a00; }
+.student-verdict__tile.is-thin { background: #f7f8fb; }
+.student-verdict__tile.is-thin strong { color: #8a94ad; font-weight: 500; }
+.skill-estimate__sub { margin: 8px 0 6px; font-size: 15px; }
