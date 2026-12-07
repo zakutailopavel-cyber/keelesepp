@@ -49,6 +49,9 @@ export const PROFILES = Object.freeze({
   // topic questions (S06) and the idea card where one asks and the other answers (S05); tingiv kõneviis is B1 grammar,
   // so not in A2 speaking; corners from module 6, timed exam parts from module 9; mocks 060, 080, 099, 100
   a2: {
+    // method-v5 G8 (methodV5.js a2NoDrillFrom): from lesson 51 „Mäletad?” lives in Harjuta and the teacher's oral
+    // opening, not on the sheet — V13 asks for it on the sheet only before that
+    reviewOnSheetBefore: 51,
     exam: 'A2', family: harnoFamilyA2, intro: FORMAT_INTRO_A2, practice: FORMAT_PRACTICE_A2, variants: VARIANTS_A2,
     min: { ...B1_MIN, S03: 0, S04: 0, S05: 1, S06: 1 },
     formsLabel: 'A1–A2',
@@ -433,13 +436,14 @@ function strandProblems(lessons, out, P) {
 }
 
 // ---------- V13: spaced retrieval ----------
-function reviewProblems(lessons, out) {
+function reviewProblems(lessons, out, P = {}) {
   const moduleOfId = new Map(lessons.map((l) => [l.id, l.module]));
   const modules = new Set(lessons.map((l) => l.module));
   const list = teaching(lessons);
   list.forEach((l) => {
     // a station lesson does not open with „Mäletad?”: every station starts from its own input, none from the last lesson
     if (l.stations) return;
+    if (P.reviewOnSheetBefore && l.num >= P.reviewOnSheetBefore) return;
     const review = blocksOf(l.sheets.discover).find(isReview);
     if (!review) { out.push({ rule: 'V13', check: 'V13-review', lesson: l, phase: 'discover', text: 'Avasta ei alga kordamisega „Mäletad?” (B.review)' }); return; }
     const from = (review.data.from || []).filter(Boolean);
@@ -537,7 +541,7 @@ export function finalShapeProblems(lessons, { forms = null, profile = 'b1' } = {
   itemProblems(lessons, raw);
   goalProblems(lessons, raw, P);
   strandProblems(lessons, raw, P);
-  reviewProblems(lessons, raw);
+  reviewProblems(lessons, raw, P);
   if (P.vocabulary !== false) vocabProblems(lessons, raw, forms, P);
   capProblems(lessons, raw);
   speakingPlaceProblems(lessons, raw, P);
