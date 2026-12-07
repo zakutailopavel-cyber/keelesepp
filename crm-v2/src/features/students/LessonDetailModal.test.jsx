@@ -27,7 +27,8 @@ describe('LessonDetailModal: the lesson text', () => {
       { speaker: 'student', startMs: 2000, text: 'Tere! Mul läheb hästi.' },
     ] }]);
     expect(await screen.findByText('Tere! Mul läheb hästi.')).toBeInTheDocument();
-    expect(screen.getByText('Õpilase osa kõnest')).toBeInTheDocument();
+    expect(screen.getByText('Õpilase osa kõnest', { selector: 'dt' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Tunni hinnang' })).toHaveTextContent(/Järgmises tunnis:/);
     expect(screen.queryByRole('button', { name: /Tunni analüüs/ })).toBeNull();
   });
 
