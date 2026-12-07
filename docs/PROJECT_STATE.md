@@ -1,3 +1,15 @@
+## 2026-12-08 — Õpilase ja tunni hinnang: suured kriteeriumid + üks järeldus (agent/student-verdict)
+
+- main kontrollitud: bcc6ea7 (2026-12-08). Haru `agent/student-verdict`, PR vt GitHub.
+- Omaniku eesmärk: „оценка ученика по большим критериям и понятный вывод”. Õpilase kaardi kaart „Teekond sihttasemeni” → „Õpilase hinnang” (ainult administraatorile, nagu enne).
+- Uus `students/studentVerdict.js` (puhas funktsioon, midagi ei kirjutata): 8 kriteeriumi — 5 keeleoskust skillEstimate.js-ist (võrreldakse õpilase enda keskmisega: ees / keskmine / jääb maha, ±10), kirjutamine (autoSkills „Kirjutamine”, % õigeid), kohalolek (lessons 60 päeva: toimunud vs Puudus_*, Tühistatud ei loe), kodutööd (tähtajaga töölehed 60 päeva: tehtud, õigel ajal). Absoluutsetel ribad 85/70/55/40.
+- Järeldus: üks lause (teekonna keskmine, mis on ees, mis jääb maha; harjumuse probleem < 60% enne oskusi) + „Järgmine samm” õpetajale (NEXT_STEP) + toon good/watch/alarm/none. Vähe andmeid → nii ka öeldakse.
+- `SkillEstimateCard.jsx` + `skillEstimate.css`: järeldus ja kriteeriumide plaadid kaardi alguses, vana hinnang allpool alapealkirjaga „Teekond sihttasemeni”.
+- Kontroll: vitest students 271/271 (7 uut studentVerdict testi + kaardi test); eslint 0 viga.
+- Tunni hinnang: uus `lesson-recording/lessonVerdict.js` + `LessonVerdict` (`TranscriptView.jsx`) iga salvestatud tunni analüüsi alguses: 4 kriteeriumi (õpilase osa kõnest, lausungi pikkus, vigu 100 sõna kohta, õpilase küsimused) ribadega, võrdlus õpilase viimase 5 tunniga (↑/↓ tavalisest), üks lause + „Järgmises tunnis” samm. `lessonTrend.js` real on nüüd ka `questions`. LessonsCard annab ajaloo (`history`) igale tunnile.
+- Kontroll (koos): vitest lesson-recording + students + live-classroom 636/636; eslint 0 viga.
+- Järgmine samm: vaadata omanikuga 2–3 päris õpilase hinnangut ja vajadusel ribade piire (lessonVerdict CRITERIA.steps, studentVerdict BANDS) nihutada.
+
 ## 2026-12-08 — Õpilane naaseb tundi ise, kui aadress kaotab ?invitation (agent/room-return)
 
 - main kontrollitud: e1586a7 (2026-12-08). Haru `agent/room-return`, PR vt GitHub.

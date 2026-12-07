@@ -43,6 +43,8 @@ export function lessonTrend(lessons = []) {
       per100: analysed && langWords ? round1((errors.length / langWords) * 100) : null,
       kinds: analysed ? topErrorKinds(errors) : [],
       dismissed: Array.isArray(r.analysis?.dismissedErrors) ? r.analysis.dismissedErrors.length : 0,
+      // the learner's questions (lines ending in „?”) — „Tunni hinnang” (lessonVerdict.js)
+      questions: a.studentQuestions.length,
       distinct: vocabulary.size,
       // the first lesson has nothing to compare with
       newWords: index ? fresh : null,
