@@ -6,6 +6,14 @@
 - Kontroll: vitest live-classroom 273/273 (uus test: aadress kaotab id → tagasi tuppa; „Lahku” jääb välja); eslint vt PR.
 - Piirang: mis aadressi muudab, pole veel teada — see parandus hoiab õpilase tunnis; „restored” teated näitavad, kui tihti see juhtub.
 - Järgmine samm: ülesanne 3 — Паспарту tühistamised + õhtune võrdlus.
+## 2026-12-08 — Eksami kell ei käi live-tunnis (agent/exam-clock-homework)
+
+- main kontrollitud: e1586a7 (2026-12-08). Haru `agent/exam-clock-homework`, PR vt GitHub.
+- Juhtum 2026-12-07: lukustatud eksamiosaga (exampart.lock) leht täideti tunnis; tunnis pandud `<osa>:$startedAt` jäi vastustesse ja kodus avamisel oli aeg läbi → leht lukustus ja esitati kohe. Andmed parandati käsitsi (üks töö taasavatud, varukoopia scratchpadis).
+- `worksheet-studio/DocWorksheetPlayer.jsx`: tahvlil (`board`, live-tund) eksamiosa ei ajastata — `lockOn` ja kell ainult väljaspool tundi; esimene vastus ega „Alusta” nupp ei salvesta tunnis starti; juba salvestatud start ei lukusta ega esita tahvlil. Lingi- ja külalislehed (`inline` ilma `board`-ita) ajastavad nagu enne.
+- Tootmise kontroll (ainult lugemine): 580 avatud tööd, ühelgi pole `$startedAt` võtit → vanu „pomme” pole.
+- Kontroll: vitest examMode + DocWorksheetPlayer 40/40 (2 uut testi).
+- Järgmine samm: ülesanne 2 — õpilase tuppa naasmine, kui `?invitation` kaob aadressist.
 
 ## 2026-12-07 — Õpilane lendab tunnist välja: kuulaja taastub, seanss viib tagasi tuppa, põhjus logisse (agent/live-kick-fix)
 
