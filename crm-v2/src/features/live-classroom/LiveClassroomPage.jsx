@@ -1,6 +1,6 @@
 import { askConfirm } from '../../components/ui/ConfirmHost.jsx';
 import { CheckCircle2, Clock3, GraduationCap, Search, Video, XCircle } from 'lucide-react';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyComponent } from '../../app/lazyComponent.js';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext.jsx';
@@ -15,7 +15,8 @@ import { studentsService } from '../../services/firebase/students.js';
 import { groupBoardService, studentBoardService } from '../../services/firebase/studentBoard.js';
 import { liveGroupRoomsService } from '../../services/firebase/liveGroupRooms.js';
 import { firebaseErrorMessage } from '../../utils/firebaseErrors.js';
-import { INVITATION_STATUS, isInvitationRouteUsable, newestInvitation, normalizeInvitation, serverNow, studentAccountUid, timestampMillis, workspaceStudents } from './invitationModel.js';
+import { INVITATION_STATUS, isInvitationRouteUsable, newestInvitation, normalizeInvitation, roomExitReason, serverNow, studentAccountUid, timestampMillis, workspaceStudents } from './invitationModel.js';
+import { clientErrors } from '../client-errors/clientErrorReporter.js';
 import { calendarPathAfterLesson } from './lessonLink.js';
 import { loadLiveRoom } from './liveRoomPrefetch.js';
 import RoomPartBoundary from './RoomPartBoundary.jsx';
@@ -25,6 +26,7 @@ import './liveClassroom.css';
 // each view downloads when it is shown: a student does not load the teacher's workspace, the group room or the
 // teacher's tools, and the 1:1 room starts downloading as soon as an invitation is in the address (see below)
 const LiveRoom = lazyComponent(loadLiveRoom);
+const STREAM_RETRIES = 5;
 const GroupRoom = lazyComponent(() => import('./GroupRoom.jsx'));
 const StudentWorkspace = lazyComponent(() => import('./StudentWorkspace.jsx'));
 const TeacherWorkspace = lazyComponent(() => import('./TeacherWorkspace.jsx'));
@@ -101,22 +103,36 @@ export default function LiveClassroomPage({
     return () => { alive = false; };
   }, [isStaff, studentRepository, user.roles, user.uid]);
 
+  // A broken invitation listener used to end the lesson for good: the error unmounted the room (2026-12-07, a learner
+  // thrown out three times). Now the listener is opened again (up to STREAM_RETRIES times, the room stays on the last
+  // known invitations meanwhile); only a listener that never delivered, or keeps failing, shows the error.
+  const [streamTry, setStreamTry] = useState(0);
+  const streamDelivered = useRef(false);
   useEffect(() => {
-    setStreamReady(false);
+    let retry = null;
+    if (!streamTry) { streamDelivered.current = false; setStreamReady(false); }
     const subscribe = isStudent ? invitationService.subscribeIncoming : invitationService.subscribeOutgoing;
-    return subscribe.call(
+    const stop = subscribe.call(
       invitationService,
       user.uid,
       (items) => {
+        streamDelivered.current = true;
         setInvitations(items);
+        setStreamError('');
         setStreamReady(true);
       },
       (error) => {
+        clientErrors.report('call', `invitation listener failed (${error?.code || 'error'}, try ${streamTry + 1})`);
+        if (streamDelivered.current && streamTry < STREAM_RETRIES) {
+          retry = globalThis.setTimeout(() => setStreamTry((value) => value + 1), 2000);
+          return;
+        }
         setStreamError(firebaseErrorMessage(error));
         setStreamReady(true);
       },
     );
-  }, [invitationService, isStudent, user.uid]);
+    return () => { if (retry) globalThis.clearTimeout(retry); if (typeof stop === 'function') stop(); };
+  }, [invitationService, isStudent, user.uid, streamTry]);
 
   const [openGroups, setOpenGroups] = useState([]);
   useEffect(() => {
@@ -276,6 +292,22 @@ export default function LiveClassroomPage({
     ...(callMediaDevices ? { mediaDevices: callMediaDevices } : {}),
     ...(callPeerFactory ? { peerFactory: callPeerFactory } : {}),
   };
+
+  // Why a learner's lesson room closed (2026-12-07: thrown out three times, no error reported): when the room an
+  // accepted invitation opened is no longer shown, or the page itself goes away while it is, a report says why.
+  const studentRoomId = isStudent && streamReady && !streamError && activeInvitation?.status === INVITATION_STATUS.ACCEPTED ? activeInvitation.id : '';
+  const shownRoom = useRef('');
+  useEffect(() => {
+    const was = shownRoom.current;
+    shownRoom.current = studentRoomId;
+    if (!was || was === studentRoomId) return;
+    const before = allInvitations.find((item) => item.id === was);
+    if (before && [INVITATION_STATUS.CLOSED, INVITATION_STATUS.CANCELLED].includes(before.status)) return;
+    clientErrors.report('call', `student room closed (${roomExitReason({ before, now: activeInvitation, streamError, routeId: invitationId })})`);
+  }, [studentRoomId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => {
+    if (shownRoom.current) clientErrors.report('call', `student room closed (page left → ${globalThis.location?.pathname || '?'})`);
+  }, []);
 
   const groupProps = { user, service: groupService, boardService: groupBoard, library: libraryRepository, ...(groupCallOptions ? { callOptions: groupCallOptions } : {}), ...(deviceCheck ? { deviceCheck } : {}) };
   if (isStudent) {
