@@ -12,6 +12,8 @@ import { petsService } from '../../services/firebase/pets.js';
 import { INK_BOX } from '../board/bookmarkModel.js';
 import { anchorLabel, quoteParts } from '../board/bookmarkAnchor.js';
 import RuleCard from '../grammar-rules/RuleCard.jsx';
+import FixRule from '../grammar-rules/FixRule.jsx';
+import { ruleForFix } from '../grammar-rules/ruleForFix.js';
 import { presenceService } from '../../services/firebase/presence.js';
 import { useStudentWords } from '../vocabulary/useStudentWords.js';
 import { ownSentenceItems, ownSentencePairs } from '../practice/engine/ownSentences.js';
@@ -116,7 +118,9 @@ export default function MistakesPage({ studentRepository = studentsService, word
     </section> : null}
     <Card>
       {errors.length ? <div className="simple-list" aria-label="Sinu laused">{errors.map((item) => <div key={item.corrected}>
-        <div><span className="ss-muted">{item.said}</span><strong><ArrowRight size={14} aria-hidden="true" /> {item.corrected}</strong></div>
+        <div><span className="ss-muted">{item.said}</span><strong><ArrowRight size={14} aria-hidden="true" /> {item.corrected}</strong>
+          {/* the rule that explains the fix (owner 2026-12-07): tap → the rule card with its scheme */}
+          <FixRule ruleId={ruleForFix(item.said, item.corrected)?.id || ''} /></div>
       </div>)}</div> : <EmptyState title="Vigu veel ei ole" description="Pärast tundi lisab õpetaja siia laused, mida ütlesid valesti. Siis saad neid harjutada." />}
     </Card>
     {notes.length ? <section className="ss-notes" aria-label="Märkmed tunnist">

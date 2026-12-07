@@ -57,3 +57,14 @@
 .gr-verbs small { color: #1f4fd8; font-weight: 700; }
 .gr-picked { margin: 0; color: #374151; font-size: .8rem; }
 @media (pointer: coarse) { .gr-list li { min-height: 48px; } .gr-verbs li { padding: 10px 8px; } }
+
+/* the rule of one correction (FixRule.jsx, 2026-12-07): teacher — thumbnail + rule picker; learner — a button that
+   opens the rule card under the fix */
+.fix-rule { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.fix-rule__thumb { padding: 0; border: 1px solid #dbe3f7; border-radius: 6px; background: #fff; cursor: zoom-in; flex: none; }
+.fix-rule__thumb img { display: block; width: 36px; height: 45px; object-fit: cover; object-position: top; border-radius: 5px; }
+.fix-rule__pick { flex: 1 1 180px; min-width: 0; max-width: 100%; padding: 5px 8px; border: 1.5px solid #1f4fd8; border-radius: 999px; background: #eaf0ff; color: #1f4fd8; font-weight: 700; font-size: .82rem; }
+.fix-rule--learner { display: grid; justify-items: start; }
+.fix-rule__open { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1.5px solid #1f4fd8; border-radius: 999px; background: #eaf0ff; color: #1f4fd8; font-weight: 700; font-size: .82rem; cursor: pointer; }
+.fix-rule__open .is-open { transform: rotate(180deg); }
+.fix-rule--learner .gr-card { width: 100%; margin-top: 4px; }

@@ -1,3 +1,16 @@
+## 2026-12-07 — Teksti analüüsi parandused + reegli kaart (agent/gec-rule-cards)
+
+- main kontrollitud: 1b039bf (2026-12-07). Haru `agent/gec-rule-cards`, PR vt GitHub. Omaniku OK maketile 2026-12-07.
+- Eesmärk: Tartu mudeli parandus („said → corrected”) saab automaatselt grammatikareegli koos skeemiga.
+- `grammar-rules/ruleForFix.js`: reegli valik ilma mudelita (sõna-diff: lõpp, -ma/-da, ei + nud, koma, sõnajärg, kas …); kahtluse korral `null` (sõnavara). Testid `ruleForFix.test.js` (31 juhtu).
+- `grammar-rules/FixRule.jsx`: õpetajale pisipilt + reegli valik („— reeglit pole —”); õppijale nupp „Reegel: …” → RuleCard skeemiga.
+- `homework/LearnerTextAnalysis.jsx`: igal parandusel reegel; nupp „Lisa parandused + reeglid tagasisidesse” + linnuke „ka õpilase „Minu vigadesse”” (vaikimisi sees). `homework/fixesToErrors.js`: tagasiside rida reegli nimega; „Sinu lause” kaart `studentWords`-i (sama kuju kui live-tunnis, olemasolev lause jäetakse vahele).
+- `self-study/MistakesPage.jsx` („Minu vead”): iga lause all reegli nupp (sama `ruleForFix`, ka tunnisalvestuste parandustel).
+- Andmed/reeglid: uut välja ega firestore.rules muudatust pole; `studentWords` loomine nagu varem (staff, box 0).
+- Kontroll: vitest grammar-rules + homework + self-study 214/214; eslint 0 viga (4 vana hoiatust).
+- Piirangud: reegel valitakse lihtsate tunnuste järgi — mitte igal parandusel; õpetaja muudetud reegel jõuab tagasiside teksti, „Minu vead” arvutab reegli uuesti; analüüs töötab ainult kui kooli Mac on sees.
+- Järgmine samm: sama reegli nupp tunnisalvestuse vigade loendis (lesson-recording).
+
 ## 2026-12-07 — Reegli skeemid, partii 4: 12 A2 reeglit (agent/grammar-schemes-5)
 
 - main kontrollitud: 1c2ecbb (2026-12-07). Haru `agent/grammar-schemes-5`, PR vt GitHub.
