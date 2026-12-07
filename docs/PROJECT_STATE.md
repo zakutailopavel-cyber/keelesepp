@@ -81,6 +81,17 @@
 - Piirangud: reegel valitakse lihtsate tunnuste järgi — mitte igal parandusel; õpetaja muudetud reegel jõuab tagasiside teksti, „Minu vead” arvutab reegli uuesti; analüüs töötab ainult kui kooli Mac on sees.
 - Järgmine samm: sama reegli nupp tunnisalvestuse vigade loendis (lesson-recording).
 
+## 2026-12-08 — Reegli skeemid, partii 5: 9 B1/B2 reeglit (agent/grammar-schemes-6)
+
+- main kontrollitud: 3b21142 (2026-12-08). Haru `agent/grammar-schemes-6`, PR vt GitHub.
+- Uued skeemid: sest-kuna, pohjus-tagajarg, uhendverbid, vordlemine, rektsioon, des-vorm, koneviisid, sidendid, kaassonad. PNG `crm-v2/public/grammar-schemes/`, lähtekood `docs/grammar-schemes/schemes.html` lõpus. README nr 13: dubleerivat skeemi ei tekkinud (vordlemine ≠ vordlusaste, kaassonad ≠ kaassonad-koht, koneviisid = ülevaade, mitte üksiku kõneviisi vorm).
+- Vormid kontrollitud ÕS 2018-st (eki.ee/dict/qs): huvituma millest, osalema milles, mõtlema millele, räägin sõbraga suvest, tõttu/kaudu/paiku + omastav, mööda teed v teed mööda, minnes/olles/süües, aru saama, üles tõusma, seetõttu, kokkuvõttes/esiteks ilma komata.
+- `catalogue.js` tekstiparandused: **des-vorm valem oli vale** („da-tegevusnimi + -s” annaks *lugedas*) → „lõpu -a asemel -es”; kaassõnad: „sõbra abil” → „sõnastiku abil” (ÕS: inimese puhul abiga), eessõna + osastav, ilma + -ta eraldi; võrdlemine: „nii … kui (ka)” → „nii … kui” (nii … kui ka = и … и) + näide; rektsioon: „külastama mida?” → „aitama keda?” (ÕS soovitab külastama asemel käima); ühendtegusõnad: da-/ma-vormiga koos; põhjus-tagajärg näide lühemaks.
+- Test `ruleBookmark.test.jsx` „reegel ilma skeemita” kasutab nüüd `viiteselgus` (sest-kuna sai skeemi).
+- Kontroll: vitest grammar-rules 55/55, board 181/181, eslint OK, ülevool 0, kõik 9 pilti vaadatud.
+- Piirang: 10 C1 reeglit veel ilma skeemita (sonajarg-infostruktuur, kaanete-kasutus, ajavormid-tekstis, lyhendatud-tarindid, isikuline-umbisikuline, nominalisatsioon, korvallaused, stiilivariandid, kirjavahemargid, viiteselgus).
+- Järgmine samm: partii 6 (C1) + metoodiku kontroll.
+
 ## 2026-12-07 — Reegli skeemid, partii 4: 12 A2 reeglit (agent/grammar-schemes-5)
 
 - main kontrollitud: 1c2ecbb (2026-12-07). Haru `agent/grammar-schemes-5`, PR vt GitHub.
