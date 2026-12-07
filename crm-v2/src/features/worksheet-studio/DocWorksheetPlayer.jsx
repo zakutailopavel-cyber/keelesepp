@@ -141,9 +141,11 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
 
   // Exam mode (an exam part header with `lock`, engine/examMode.js): the learner starts the part's clock (or her first
   // answer does); the start is kept with the answers, so a reload goes on counting; at 0 the sheet locks and is handed
-  // in. Staff previewing the sheet and a read-only look see no lock.
+  // in. Staff previewing the sheet and a read-only look see no lock. In the live lesson (on the board) the part is not
+  // timed at all (owner 2026-12-07): a start kept from the lesson locked and handed in the same sheet as homework the
+  // moment the learner opened it at home — the clock runs only when she does the part on her own.
   const lockBlock = useMemo(() => examLockBlock(doc), [doc]);
-  const lockOn = Boolean(lockBlock) && !readOnly && !isStaff;
+  const lockOn = Boolean(lockBlock) && !readOnly && !isStaff && !board;
   const startKey = lockBlock ? `${lockBlock.id}:${START_KEY}` : '';
   const startedAt = lockBlock ? Number(answers[startKey]) || 0 : 0;
   const secondsLeft = useSecondsLeft(lockBlock && startedAt && !submitted ? startedAt + Number(lockBlock.data.minutes) * 60000 : 0);
@@ -178,6 +180,8 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   const words = useWordLookup({ studentId: assignment.studentId, enabled: !readOnly, ...(wordService ? { service: wordService } : {}) });
   // in exam mode the first answer (or a play of a recording) starts the part's clock if the learner did not press start
   const setAnswer = (key, value) => {
+    // the part's start button does nothing in the live lesson (see lockOn)
+    if (board && startKey && key === startKey) return;
     edited.current = true;
     setAnswers((a) => ({ ...a, [key]: value, ...(lockOn && startKey && !a[startKey] && key !== startKey ? { [startKey]: Date.now() } : {}) }));
     setDraftSaved(false); setSaveState('saving');
@@ -350,7 +354,7 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
     : onClose ? <>{flow ? <AnswerFontMenu className="is-up" /> : null}<Button variant="secondary" onClick={onClose}>Sulge</Button></> : null;
   // „Kiri” (AnswerFontMenu): in the header on a page, in the thin top bar of a phone's column (its header is hidden)
   // the exam part's clock, always in sight (sticky); a teacher's preview shows it without the lock
-  const clockOn = Boolean(lockBlock) && !readOnly && !submitted && Boolean(startedAt);
+  const clockOn = Boolean(lockBlock) && !readOnly && !submitted && !board && Boolean(startedAt);
   const examClock = clockOn ? <ExamClockBar left={secondsLeft} preview={isStaff} over={timeUp} /> : null;
   const flowBar = flow && !review ? <FlowBar answered={progress.answered} total={progress.total} state={saveState} time={autosaved} saved={draftSaved} tools={<>{examClock}<AnswerFontMenu /></>} /> : null;
   const part = useMemo(() => (submitted && score ? partScore(doc, answers) : null), [submitted, score, doc, answers]);
