@@ -50,6 +50,8 @@ describe('grammar rule catalogue', () => {
       expect(existsSync(file), rule.scheme).toBe(true);
       expect(statSync(file).size).toBeLessThanOrEqual(250 * 1024);
     }
+    // batch 6 (2026-12-08): every catalogue rule has its scheme; a new rule needs one too (docs/grammar-schemes/README.md)
+    expect(GRAMMAR_RULES.filter((rule) => !rule.scheme).map((rule) => rule.id)).toEqual([]);
     expect(ruleById('mitmuse-omastav').scheme).toBe('/grammar-schemes/mitmuse-omastav.png');
     expect(ruleById('taisminevik').scheme).toBe('/grammar-schemes/taisminevik.png');
     expect(ruleById('lihtminevik').scheme).toBe('/grammar-schemes/lihtminevik.png');

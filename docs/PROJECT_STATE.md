@@ -81,6 +81,18 @@
 - Piirangud: reegel valitakse lihtsate tunnuste järgi — mitte igal parandusel; õpetaja muudetud reegel jõuab tagasiside teksti, „Minu vead” arvutab reegli uuesti; analüüs töötab ainult kui kooli Mac on sees.
 - Järgmine samm: sama reegli nupp tunnisalvestuse vigade loendis (lesson-recording).
 
+## 2026-12-08 — Reegli skeemid, partii 6: viimased 10 C1 reeglit (agent/grammar-schemes-7)
+
+- main kontrollitud: d537efa (2026-12-08). Haru `agent/grammar-schemes-7`, PR vt GitHub.
+- Uued skeemid: sonajarg-infostruktuur, kaanete-kasutus, ajavormid-tekstis, lyhendatud-tarindid, isikuline-umbisikuline, nominalisatsioon, korvallaused, stiilivariandid, kirjavahemargid, viiteselgus. PNG `crm-v2/public/grammar-schemes/`, lähtekood `docs/grammar-schemes/schemes.html` lõpus. Nüüd on **kõigil 66 kataloogi reeglil skeem**.
+- Laiad C1 reeglid: skeemil tuum + üks tüüpiline viga (nt Töötan õpetajaks, koolis õppinud reeglid, Ministeeriumi poolt otsustati, Ma ei tea, kui ta tuleb, Jaan rääkis tema emaga (= oma)).
+- Vormid ÕS 2018-st: maja <majja ja majasse; maju ja majasid>, jalg <jalgade ja jalge>.
+- `catalogue.js` tekstiparandused: **stiilivariandid** — märksõna „majju” (vale) → „majja”; „jalgadel ja jalul” → ÕS-is kinnitatud „jalge ja jalgade”; väide „lühem vorm on kirjakeelsem või luulelisem” → „pikem on reeglipärane, lühem sageli väljendis”. **kirjavahemargid** — mõttekriips „—” → eesti „–”; koolonil ja kiillausel näide; „semikoolon” märksõnast välja (reegel seda ei õpeta). Teised tekstid täiendatud skeemi näidetega (rule 12): -na/-ks laused, -nud rida ja „koma ei ole”, -takse/-ti ja „poolt”, -mine alati / -us mõnel sõnal, kaudne küsimus kas, oma vs tema.
+- Testid: `ruleBookmark.test.jsx` „reegel ilma skeemita” võtab testi ajal `viiteselgus`-e skeemi ära ja paneb tagasi; `catalogue.test.js` uus kontroll: igal kataloogi reeglil on skeem.
+- Kontroll: vitest grammar-rules 55/55, board 181/181, eslint OK, ülevool 0, kõik 10 pilti vaadatud.
+- Piirang: stiilivariandid ja kirjavahemargid on skeemina nõrgemad (stiil ja mitu märki ühel lehel); sonajarg-infostruktuuri viga sõltub kontekstist.
+- Järgmine samm: kontrollija ülevaatus → liitmine.
+
 ## 2026-12-08 — Reegli skeemid, partii 5: 9 B1/B2 reeglit (agent/grammar-schemes-6)
 
 - main kontrollitud: 3b21142 (2026-12-08). Haru `agent/grammar-schemes-6`, PR vt GitHub.

@@ -5,6 +5,7 @@ import BookmarkDialog from '../board/BookmarkDialog.jsx';
 import StudentBoard from '../board/StudentBoard.jsx';
 import { bookmarkElement, bookmarkEmpty, cleanGov, cleanRule, isRuleBookmark, normalizeNote, notePatch, noteRecord } from '../board/bookmarkModel.js';
 import RuleCard from './RuleCard.jsx';
+import { ruleById } from './rules.js';
 
 globalThis.PointerEvent = globalThis.PointerEvent || class PointerEvent extends globalThis.MouseEvent {};
 globalThis.ResizeObserver = globalThis.ResizeObserver || class { observe() {} disconnect() {} };
@@ -126,9 +127,17 @@ describe('RuleCard', () => {
   });
 
   it('a rule without a scheme shows its text only', () => {
-    render(<RuleCard rule={{ id: 'viiteselgus' }} inline />);
-    expect(screen.queryByRole('button', { name: 'Ava skeem suurelt' })).toBeNull();
-    expect(screen.getByRole('group', { name: 'Reegel: Viiteselgus ja asesõnad' })).toHaveTextContent('Oma/enda viitab alusele');
+    // since batch 6 (2026-12-08) every catalogue rule has a scheme: take one away for this test only
+    const rule = ruleById('viiteselgus');
+    const saved = rule.scheme;
+    rule.scheme = null;
+    try {
+      render(<RuleCard rule={{ id: 'viiteselgus' }} inline />);
+      expect(screen.queryByRole('button', { name: 'Ava skeem suurelt' })).toBeNull();
+      expect(screen.getByRole('group', { name: 'Reegel: Viiteselgus ja asesõnad' })).toHaveTextContent('Oma/enda viitab alusele');
+    } finally {
+      rule.scheme = saved;
+    }
   });
 });
 
