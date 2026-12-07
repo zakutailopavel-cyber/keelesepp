@@ -21,6 +21,15 @@
 - 2026-12-08 CI parandus (main d40c4d8 ühendatud harusse, konfliktideta): `final-shape --course a2` → 67 probleemi, uusi 0. 053 eksaminurk = üks R4-plokk `053_d_news` (uudis ≈ 150 sõna + 8 küsimust, ≈ 9 min; eraldi `053_d_r4` maha — ainult selles PR-is, õpilasvastuseid pole); `053_t_peer` = küsimus + „mis meeldis” (2–3 lauset, g_read: kaaslase loo lugemine). „Mäletad?” jääb tunnis suuliseks (õpetaja plaan 051–054 uuendatud: eelmine tund + moodul 7–9), lehele mitte: v5 G8 keelab selle A2 ≥ 51 (nagu B2 baseline'is). `finalShapeBaselineA2.json` + a2-module-11: V13-review 051–054, V11-input 051/053/054, V12-corner-minutes 051 (W1 visiitkaart 6 min; 40–60 sõna oleks A2-le liiga palju), V6-timing 055, V14-known — samad tüübid nagu moodulitel 9–10. Kontrollid: method-v5 --module 11 → 0; method-v6 --module 11 → 0; vitest worksheet-generator + curriculum → 2003 passed, 12 skipped; practice + worksheet-studio + pet → 1044 passed; labor 1400 px a2-053 Avasta/Kasuta OK.
 - Piirangud: lehtede täidetus 1400 px — 054 Harjuta ja Kasuta teine lehekülg ≈ 35–40 %, 052 Kasuta teine lehekülg ≈ 40 %.
 - Järgmine samm: kontrollija vaatab PR #1559; pärast ühendamist avaldab põhisessioon mooduli 11 Õppevarasse.
+## 2026-12-08 — A2: V13 „Mäletad?” ja v5 G8 ei vaidle enam (agent/v13-a2-harjuta)
+
+- main kontrollitud: origin/main 2026-12-08 (pärast PR 1559, A2 moodul 11). Haru `agent/v13-a2-harjuta`, PR vt GitHub.
+- Probleem (opetaja-eesti aruanne, moodul 11): final-shape V13 nõudis „Mäletad?” plokki tunnilehel, method-v5 G8 keelab selle A2-s alates tunnist 051 (`a2NoDrillFrom`). Moodul 11 pani V13 baseline'i; moodulid 12–20 oleksid pidanud sama tegema.
+- `worksheet-studio/didactics/finalShape.js`: profiil `a2.reviewOnSheetBefore: 51` — V13 kontrollib tunnilehe kordamist ainult tundides 001–050. `finalShapeBaselineA2.json`: a2-module-11 neli V13-kirjet eemaldatud. `docs/COURSE_FINAL_SHAPE_A2.md` tabelisse rida.
+- Kontroll: vitest finalShape (kursus) + didactics 128 passed, 5 skipped.
+- Risk: käimasolev A2 moodul 12 (opetaja-eesti) — kui ta paneb V13 baseline'i, näitab test need „fixed” ja need tuleb eemaldada (main'i merge ajal).
+- Järgmine samm: a2loop jätkab moodulitega 12 → 20 → 1–4.
+
 ## 2026-12-08 — Õpilase hinnang: ainult harjumused teada → ei väida „oskused ühtlased” (agent/verdict-habits-only)
 
 - main kontrollitud: origin/main 2026-12-08 (pärast PR 1588). Haru `agent/verdict-habits-only`, PR vt GitHub.
@@ -83,6 +92,17 @@
 - Kontroll: vitest grammar-rules + homework + self-study 214/214; eslint 0 viga (4 vana hoiatust).
 - Piirangud: reegel valitakse lihtsate tunnuste järgi — mitte igal parandusel; õpetaja muudetud reegel jõuab tagasiside teksti, „Minu vead” arvutab reegli uuesti; analüüs töötab ainult kui kooli Mac on sees.
 - Järgmine samm: sama reegli nupp tunnisalvestuse vigade loendis (lesson-recording).
+
+## 2026-12-08 — Reegli skeemid, partii 5: 9 B1/B2 reeglit (agent/grammar-schemes-6)
+
+- main kontrollitud: 3b21142 (2026-12-08). Haru `agent/grammar-schemes-6`, PR vt GitHub.
+- Uued skeemid: sest-kuna, pohjus-tagajarg, uhendverbid, vordlemine, rektsioon, des-vorm, koneviisid, sidendid, kaassonad. PNG `crm-v2/public/grammar-schemes/`, lähtekood `docs/grammar-schemes/schemes.html` lõpus. README nr 13: dubleerivat skeemi ei tekkinud (vordlemine ≠ vordlusaste, kaassonad ≠ kaassonad-koht, koneviisid = ülevaade, mitte üksiku kõneviisi vorm).
+- Vormid kontrollitud ÕS 2018-st (eki.ee/dict/qs): huvituma millest, osalema milles, mõtlema millele, räägin sõbraga suvest, tõttu/kaudu/paiku + omastav, mööda teed v teed mööda, minnes/olles/süües, aru saama, üles tõusma, seetõttu, kokkuvõttes/esiteks ilma komata.
+- `catalogue.js` tekstiparandused: **des-vorm valem oli vale** („da-tegevusnimi + -s” annaks *lugedas*) → „lõpu -a asemel -es”; kaassõnad: „sõbra abil” → „sõnastiku abil” (ÕS: inimese puhul abiga), eessõna + osastav, ilma + -ta eraldi; võrdlemine: „nii … kui (ka)” → „nii … kui” (nii … kui ka = и … и) + näide; rektsioon: „külastama mida?” → „aitama keda?” (ÕS soovitab külastama asemel käima); ühendtegusõnad: da-/ma-vormiga koos; põhjus-tagajärg näide lühemaks.
+- Test `ruleBookmark.test.jsx` „reegel ilma skeemita” kasutab nüüd `viiteselgus` (sest-kuna sai skeemi).
+- Kontroll: vitest grammar-rules 55/55, board 181/181, eslint OK, ülevool 0, kõik 9 pilti vaadatud.
+- Piirang: 10 C1 reeglit veel ilma skeemita (sonajarg-infostruktuur, kaanete-kasutus, ajavormid-tekstis, lyhendatud-tarindid, isikuline-umbisikuline, nominalisatsioon, korvallaused, stiilivariandid, kirjavahemargid, viiteselgus).
+- Järgmine samm: partii 6 (C1) + metoodiku kontroll.
 
 ## 2026-12-07 — Reegli skeemid, partii 4: 12 A2 reeglit (agent/grammar-schemes-5)
 

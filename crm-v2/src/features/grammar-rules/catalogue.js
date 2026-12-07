@@ -4,7 +4,7 @@
 //
 // A rule: { id (kebab, never renamed), title, levels ('A2' | 'B1' | 'B2' | 'C1' | 'kool'), keywords (search words and
 // endings like '-nud'), text (2–5 short lines, newline-separated), scheme ('/grammar-schemes/<file>.png' | null) }.
-// Adding a scheme = drop a PNG (1600×900, ≤ ~250 KB) into crm-v2/public/grammar-schemes/ and set `scheme`.
+// Adding a scheme = drop a PNG (1080×1350, docs/grammar-schemes/README.md, ≤ ~250 KB) into crm-v2/public/grammar-schemes/ and set `scheme`.
 //
 // GRAMMAR_TOPIC_RULES: every topic of library/grammarIndex.js → its rule (true duplicates share one rule).
 // REKTSIOON: common verbs with the question and the case they govern („Mis mõjutab?”).
@@ -234,13 +234,13 @@ export const GRAMMAR_RULES = Object.freeze([
     id: 'sest-kuna', title: 'Sest ja kuna', levels: ['B1'],
     keywords: ['sest', 'kuna', 'põhjus', 'miks', 'sellepärast', 'koma'],
     text: 'Sest tuleb pärast põhilauset: Jäin koju, sest olin haige.\nKuna võib olla lause alguses: Kuna olin haige, jäin koju.\nEnne sest ja kuna on koma.',
-    scheme: null,
+    scheme: scheme('sest-kuna'),
   },
   {
     id: 'pohjus-tagajarg', title: 'Põhjus ja tagajärg', levels: ['B1'],
     keywords: ['põhjus', 'tagajärg', 'sellepärast', 'seetõttu', 'nii et', 'seega', 'tõttu', 'pärast'],
-    text: 'Põhjus: sest, kuna, sellepärast et; omastav + tõttu: vihma tõttu.\nTagajärg: seetõttu, sellepärast, nii et, seega: Sadas, nii et jäime koju.\nPõhjus enne tagajärge: Olin väsinud, seetõttu läksin vara magama.',
-    scheme: null,
+    text: 'Põhjus: sest, kuna, sellepärast et; omastav + tõttu: vihma tõttu.\nTagajärg: seetõttu, sellepärast, nii et, seega: Sadas, nii et jäime koju.\nPõhjus enne tagajärge: Olin väsinud, seetõttu läksin magama.',
+    scheme: scheme('pohjus-tagajarg'),
   },
   {
     id: 'tingiv-koneviis', title: 'Tingiv kõneviis: -ks-', levels: ['B1', 'B2', 'kool'],
@@ -257,15 +257,15 @@ export const GRAMMAR_RULES = Object.freeze([
   {
     id: 'uhendverbid', title: 'Ühendtegusõnad: ära minema, aru saama', levels: ['B1', 'B2'],
     keywords: ['ühendverb', 'ühendtegusõna', 'ära', 'aru', 'üles', 'tagasi', 'läbi', 'kokku', 'ette', 'sõnajärg'],
-    text: 'Ühendtegusõna = tegusõna + määrsõna, tähendus on koos: aru saama, ära minema, üles tõusma.\nPõhilauses on määrsõna lõpus: Ma saan aru. Ta läks ära.\nKõrvallauses on koos: …, et ta ära läks.',
-    scheme: null,
+    text: 'Ühendtegusõna = tegusõna + määrsõna, tähendus on koos: aru saama, ära minema, üles tõusma.\nPõhilauses on määrsõna lõpus: Ma saan aru. Ta läks ära.\nKõrvallauses ja da-/ma-vormiga on koos: …, et ta ära läks. Ma tahan aru saada.',
+    scheme: scheme('uhendverbid'),
   },
   // ── B2 ──
   {
     id: 'vordlemine', title: 'Võrdlemine: nagu, kui, sama … kui', levels: ['B2'],
     keywords: ['võrdlemine', 'nagu', 'kui', 'sama', 'nii', 'niisama', 'samasugune', 'erinevalt', 'võrreldes'],
-    text: 'Erinevus: keskvõrre + kui: Täna on soojem kui eile.\nSarnasus: sama … kui, nii … kui (ka), nagu: Ta on sama pikk kui isa. Ta laulab nagu lind.\nVõrreldes + kaasaütlev: Võrreldes eilsega on täna soojem.',
-    scheme: null,
+    text: 'Erinevus: keskvõrre + kui: Täna on soojem kui eile.\nSarnasus: sama … kui, nii … kui, nagu: Ta on sama pikk kui isa. Ta ei ole nii pikk kui isa. Ta laulab nagu lind.\nVõrreldes + kaasaütlev: Võrreldes eilsega on täna soojem.',
+    scheme: scheme('vordlemine'),
   },
   {
     id: 'enneminevik', title: 'Enneminevik', levels: ['B2', 'kool'],
@@ -282,8 +282,8 @@ export const GRAMMAR_RULES = Object.freeze([
   {
     id: 'rektsioon', title: 'Tegusõna rektsioon: mis käänet tegusõna nõuab?', levels: ['B1', 'B2', 'C1'],
     keywords: ['rektsioon', 'käändevalik', 'tegusõna', 'mis mõjutab', 'mida', 'millest', 'millele', 'millega', 'milles'],
-    text: 'Tegusõna valib, mis käändes on järgmine sõna: huvituma millest? — huvitun muusikast.\nÕpi tegusõna koos küsimusega: külastama mida?, rääkima kellega?, mõtlema millele?, osalema milles?\nSama tegusõna võib nõuda eri küsimust: rääkima kellega? ja millest?',
-    scheme: null,
+    text: 'Tegusõna valib, mis käändes on järgmine sõna: huvituma millest? — huvitun muusikast.\nÕpi tegusõna koos küsimusega: aitama keda?, rääkima kellega?, mõtlema millele?, osalema milles?\nSama tegusõna võib nõuda eri küsimust: rääkima kellega? ja millest?',
+    scheme: scheme('rektsioon'),
   },
   {
     id: 'kaudne-kone', title: 'Kaudne kõneviis: -vat', levels: ['B2', 'C1', 'kool'],
@@ -312,14 +312,14 @@ export const GRAMMAR_RULES = Object.freeze([
   {
     id: 'des-vorm', title: 'des-vorm: lugedes, minnes', levels: ['B2', 'C1'],
     keywords: ['des', '-des', '-es', 'gerundium', 'lugedes', 'minnes', 'samal ajal', 'kuidas'],
-    text: 'des-vorm näitab samaaegset tegevust või viisi: Ta läks kooli lauldes. Lugedes õpid palju.\nMoodustamine: da-tegevusnimi + -s: lugeda → lugedes, minna → minnes, olla → olles.\nTegija on sama mis põhilauses.',
-    scheme: null,
+    text: 'des-vorm näitab samaaegset tegevust või viisi: Ta läks kooli lauldes. Lugedes õpid palju.\nMoodustamine: da-tegevusnimi, lõpu -a asemel -es: lugeda → lugedes, minna → minnes, olla → olles, süüa → süües.\nTegija on sama mis põhilauses.',
+    scheme: scheme('des-vorm'),
   },
   {
     id: 'koneviisid', title: 'Kõneviisid ja modaalsus', levels: ['B2', 'C1'],
     keywords: ['kõneviis', 'kindel', 'käskiv', 'tingiv', 'kaudne', 'modaalsus', 'võib-olla', 'peaks', 'vist', 'ilmselt'],
     text: 'Kindel kõneviis: fakt (Ta tuleb). Käskiv: käsk (Tule!). Tingiv: soov, võimalus (Ta tuleks). Kaudne: teiste sõnad (Ta tulevat).\nModaalsus ka sõnadega: võib-olla, vist, ilmselt, kindlasti, peab olema.\nNõuanne tingivaga on pehmem: Sa peaksid…',
-    scheme: null,
+    scheme: scheme('koneviisid'),
   },
   // ── C1 ──
   {
@@ -380,13 +380,13 @@ export const GRAMMAR_RULES = Object.freeze([
     id: 'sidendid', title: 'Sidendid ja seosed tekstis', levels: ['B2', 'C1'],
     keywords: ['sidend', 'sidesõna', 'seos', 'samas', 'seevastu', 'lisaks', 'kokkuvõttes', 'esiteks', 'teiseks', 'sidusus'],
     text: 'Lisamine: lisaks, peale selle, samuti. Vastandus: aga, kuid, samas, seevastu.\nJärjestus: esiteks, teiseks, lõpuks. Kokkuvõte: seega, kokkuvõttes.\nSidend lause alguses: Samas tuleb arvestada… (koma ei ole vaja).',
-    scheme: null,
+    scheme: scheme('sidendid'),
   },
   {
     id: 'kaassonad', title: 'Kaassõnad ja määruslikud suhted', levels: ['B2', 'C1'],
     keywords: ['kaassõna', 'eessõna', 'tagasõna', 'tõttu', 'pärast', 'kaudu', 'abil', 'vastu', 'üle', 'eest', 'ilma', 'peale'],
-    text: 'Tagasõna on omastava järel: haiguse tõttu, interneti kaudu, sõbra abil, kella viie paiku.\nEessõna on sõna ees: ilma rahata, pärast tundi, enne lõunat, vastu tahtmist.\nMõni kaassõna on mõlemat pidi: mööda teed / teed mööda.',
-    scheme: null,
+    text: 'Tagasõna on omastava järel: haiguse tõttu, interneti kaudu, sõnastiku abil, kella viie paiku.\nEessõna on sõna ees, järel on osastav: pärast tundi, enne lõunat, vastu tahtmist; ilma + -ta: ilma rahata.\nMõni kaassõna on mõlemat pidi: mööda teed / teed mööda.',
+    scheme: scheme('kaassonad'),
   },
   {
     id: 'stiilivariandid', title: 'Stiilivariandid ja paralleelvormid', levels: ['C1'],
