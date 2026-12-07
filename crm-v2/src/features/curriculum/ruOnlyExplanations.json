@@ -273,6 +273,38 @@
       "lines": [
         "Vene keeles „надеть куртку” — eesti keeles panna jope selga (kuhu? selga, pähe, jalga)."
       ]
+    },
+    "056_d_notice": {
+      "lessons": [
+        "a2-056"
+      ],
+      "lines": [
+        "Vene keeles „ехать на автобусе” — eesti keeles sõita bussiga (mitte „bussil”)."
+      ]
+    },
+    "057_d_notice": {
+      "lessons": [
+        "a2-057"
+      ],
+      "lines": [
+        "Vene keeles „поезд отправляется из Таллинна” — eesti keeles rong väljub Tallinnast (kust? -st)."
+      ]
+    },
+    "058_d_notice": {
+      "lessons": [
+        "a2-058"
+      ],
+      "lines": [
+        "Vene keeles „два билета” — eesti keeles kaks piletit (pärast numbrit osastav)."
+      ]
+    },
+    "059_d_notice": {
+      "lessons": [
+        "a2-059"
+      ],
+      "lines": [
+        "Vene keeles „я был в Тарту” — eesti keeles ma käisin Tartus (käima + kus?)."
+      ]
     }
   }
 }

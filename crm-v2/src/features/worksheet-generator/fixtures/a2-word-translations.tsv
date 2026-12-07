@@ -448,27 +448,40 @@ sadam	порт	порт	port, harbour		a2-056 a2-060 a2-kt01		course
 rong	поезд	потяг	train		a2-056 a2-085		course
 sõit	поездка	поїздка	journey, ride		a2-056		course
 kohver	чемодан	валіза	suitcase		a2-056 a2-087		course
-takso	такси	таксі	taxi		a2-056		course
 väljuma	отправляться	відправлятися	to depart, to leave		a2-057 a2-060 a2-087		course
 saabuma	прибывать	прибувати	to arrive		a2-057 a2-060 a2-087		course
 hilinema	опаздывать	запізнюватися	to be late, to be delayed		a2-057 a2-077 a2-087 a2-090		course
 platvorm	платформа	платформа	platform		a2-057 a2-060		course
 sõiduplaan	расписание	розклад	timetable		a2-057		course
-reis	поездка / рейс	поїздка / рейс	trip / service (bus, flight)		a2-057		course
 plaan	план	план	plan		a2-057 a2-068 a2-081 a2-098		course
 jaam	станция	станція	station		a2-057 a2-074 a2-078		course
 sooduspilet	льготный билет	пільговий квиток	reduced-fare ticket		a2-058		course
 vahetama	менять	змінювати, міняти	to change		a2-058 a2-084		course
 õpilane	ученик	учень, учениця	pupil, student		a2-058 a2-070		course
 kiri	письмо	лист	letter		a2-058 a2-065 a2-070 a2-078		course
-palun	пожалуйста	будь ласка	please		a2-058		course
 jõudma	добираться	дістатися, доїхати	to get to, to reach		a2-059		course
 eelmine	прошлый	минулий	last, previous	eelmisel nädalal	a2-059 a2-076		course
 nägema	видеть	бачити	to see		a2-059		course
-lugema	читать	читати	to read		a2-059		course
 jalutama	гулять	гуляти	to go for a walk		a2-059 a2-l05		course
 eile	вчера	учора	yesterday		a2-059 a2-l03		course
-tulema	приходить	приходити	to come		a2-059		course
+maha tulema	выходить (из транспорта)	виходити (з транспорту)	to get off	tulen Viru peatuses maha	a2-056		course
+ümber istuma	пересаживаться	пересідати	to change (buses, trains)	Tapal istud ümber	a2-056		course
+otse	прямо, без пересадки	прямо, без пересадки	direct, without changing		a2-057		course
+ümberistumine	пересадка	пересадка	change (of train or bus)		a2-057		course
+üks ots	в одну сторону	в один бік	one way		a2-057		course
+edasi-tagasi	туда и обратно	туди й назад	return (there and back)		a2-057		course
+vastu tulema	встречать	зустрічати	to meet (someone arriving)	tuled mulle jaama vastu	a2-057		course
+täispilet	полный билет	повний квиток	full-price ticket		a2-058		course
+kehtima	быть действительным	бути дійсним	to be valid	pilet kehtib terve päeva	a2-058		course
+tühistama	отменять	скасовувати	to cancel	rong on tühistatud	a2-058		course
+vagun	вагон	вагон	carriage, coach		a2-058		course
+raha tagasi saama	получить деньги обратно	отримати гроші назад	to get a refund		a2-058		course
+saar	остров	острів	island		a2-059		course
+praam	паром	пором	ferry		a2-059		course
+käima	бывать, ходить	бувати, ходити	to go, to visit	käisin Saaremaal	a2-059		course
+eelmisel suvel	прошлым летом	минулого літа	last summer		a2-059		course
+järgmisel päeval	на следующий день	наступного дня	the next day		a2-059		course
+tagasi tulema	возвращаться	повертатися	to come back		a2-059		course
 lennujaam	аэропорт	аеропорт	airport		a2-060		course
 töökoht	место работы	місце роботи	workplace		a2-061		course
 kolleeg	коллега	колега	colleague		a2-061 a2-072 a2-080		course

@@ -1,3 +1,15 @@
+## 2026-12-08 — A2 moodul 12 metoodika v5 + v6 järgi (agent/a2-m12-v6)
+
+- Main kontrollitud: 85cc106 (2026-12-08, pärast PR #1559). Haru `agent/a2-m12-v6`, draft-PR „A2 module 12 to methodology v6”.
+- Tehtud: `a2/module12.js` moodulite 5–11 mustris (vana kuju `OLD`-na, kasutamata plokid peidetud `V6_CUT`-ga, id-d alles). 056 RÄÄK R→S (kooli koduleht, külm ülesanne, W1 nurk, infolünk „bussi 5 ei sõida”, meedialogi Peatus.ee); 057 LUGE R→W (sõiduplaan + sõnum, R1 nurk, tabloo kirjeldus paaris, sõnum sõbrale); 058 KUUL L→S (viis jaama teadet = L1 nurk, kassa rollimäng tühistatud rongiga); 059 LUGU L→W (raadiolugu, etteütlus, S2 ideekaart, lugu + kaaslase vastus); 060 kontroll 45 min (R/L/W/S à 10 p, lävendid, „ükski osa ei tohi olla 0 punkti”, vana materjal moodulitest 9–11, rääkimise 1. osa = 056 külma ülesande paralleel). Mooduli kaast pole ühtegi tegelast (G7). Auditi punktid (060_p_r3 järjestikused vastused, 059_p_tr tõlge vene keelest, 125-min eksam 60-min tunnis) on lehtedelt kadunud.
+- Heli (TartuNLP): uued `058_d_clips`, `059_d_story`, `060_t_l2b`, `060_t_l4b`; vanu mp3-faile pole muudetud ega kustutatud.
+- Pildid: `art/visuals/a2-module-12.js` — neli käsitsi SVG → WebP (≤ 46 KB): `a2-056-kasuta-2` linnakaart, `a2-057-harjuta-1` tabloo, `a2-058-harjuta-1` kassa hinnatahvel, `a2-059-harjuta-1` ideekaart; vanad tegelaste pildid `RETIRED`-is, failid alles.
+- Muud failid: `lessonGoals.js` 056–060; `strictModulesV5/V6.json` + a2-module-12; `methodV6Baseline.json` (a2-module-12: 0); `methodV5.test.js` → a2-module-13; `ruOnlyExplanations.json` +4 rida (test 38 / 32); `a2-word-translations.tsv` +18 rida, −5 enam kasutamata rida; `wordTranslations.json`; `reviewSheet.test.js` aken a2-058 → a2-063.
+- Kontrollid: method-v5 --module 12 → 0; method-v6 --module 12 → 0; vitest worksheet-generator + practice + worksheet-studio + pet + curriculum: 1 kukkus, 3046 läbi (`finalShape.test.js` a2-module-12, vt allpool); e2e `layout/sheets.spec.cjs` 42/42; m12 lehed telefonis 375 px 14/14 ilma vigadeta; `language.py` (Vabamorf): tundmatud ainult tahtlikud vead hääldusnurgas ja õpetaja märkmetes, Elron, https.
+- AVATUD: `finalShapeBaselineA2.json` a2-module-12 kirjeid (14: V6-timing 060, V9-thin-g_read 056, V11 056–059, V12-corner-minutes 056–058, V13-review 056–059, V14-known) ei ole lisatud — m11 lisas samad tüübid; agendi automaatkontroll keelas baseline'i laiendamise. Vajab omaniku / kontrollija otsust.
+- Piirangud: lehtede täidetus 1400 px — 056 Harjuta 71 % + 52 %, 059 Harjuta teine lk 58 %; 060 on üks leht (4 lk).
+- Järgmine samm: omanik otsustab, kas a2-module-12 final-shape kirjed lähevad baseline'i (nagu m11); siis kontrollija vaatab PR-i.
+
 ## 2026-12-05 — A2 moodul 11 metoodika v5 + v6 järgi (agent/a2-m11-v6, PR #1559)
 
 - Main kontrollitud: 0ebcb63 (2026-12-05, pärast PR #1558). Haru `agent/a2-m11-v6` värskest main'ist, draft-PR #1559 „A2 module 11 to methodology v6”. Deploy'd ega production'i kirjutusi pole; heli TartuNLP Neurokõnega (lubatud).
