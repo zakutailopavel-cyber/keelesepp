@@ -233,7 +233,7 @@ export function LessonAi({ analysis: given, recording = null, reviewService = le
 }
 
 const VERDICT_TONE = { good: 'Hea tund', watch: 'Üks asi vajab tähelepanu', alarm: 'Vajab tähelepanu', none: 'Liiga vähe kõnet' };
-const CHANGE = { better: '↑ tavalisest parem', worse: '↓ tavalisest halvem' };
+const CHANGE = { better: '✓ tavalisest parem', worse: '✗ tavalisest halvem' };
 // „Tunni hinnang” (owner 2026-12-08): the conclusion of one lesson first — one sentence, four criteria with a band and
 // the change against the learner's own last lessons, one next step (lessonVerdict.js)
 export function LessonVerdict({ recording, history = [] }) {
