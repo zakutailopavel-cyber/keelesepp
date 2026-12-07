@@ -126,9 +126,9 @@ describe('RuleCard', () => {
   });
 
   it('a rule without a scheme shows its text only', () => {
-    render(<RuleCard rule={{ id: 'sest-kuna' }} inline />);
+    render(<RuleCard rule={{ id: 'viiteselgus' }} inline />);
     expect(screen.queryByRole('button', { name: 'Ava skeem suurelt' })).toBeNull();
-    expect(screen.getByRole('group', { name: 'Reegel: Sest ja kuna' })).toHaveTextContent('Enne sest ja kuna on koma.');
+    expect(screen.getByRole('group', { name: 'Reegel: Viiteselgus ja asesõnad' })).toHaveTextContent('Oma/enda viitab alusele');
   });
 });
 
