@@ -7,6 +7,7 @@ export const COURSE_LOADERS = {
   b2: () => import('./courseModules.b2.js'),
   c1: () => import('./courseModules.c1.js'),
   ek9: () => import('./courseModules.ek9.js'),
+  ek12: () => import('./courseModules.ek12.js'),
   en: () => import('./courseModules.en.js'),
   enb2: () => import('./courseModules.enb2.js'),
   kaanded: () => import('./courseModules.kaanded.js'),
