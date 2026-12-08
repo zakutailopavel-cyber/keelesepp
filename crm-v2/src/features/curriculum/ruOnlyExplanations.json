@@ -545,6 +545,30 @@
       "lines": [
         "Vene keeles „я не пошёл домой” — eesti keeles ma ei läinud koju (eitus: nud-vorm, kuhu? koju)."
       ]
+    },
+    "002_d_notice": {
+      "lessons": [
+        "a2-002"
+      ],
+      "lines": [
+        "Vene keeles „Как тебя зовут?” — eesti keeles Mis su nimi on? (nimi + olema)"
+      ]
+    },
+    "003_d_notice": {
+      "lessons": [
+        "a2-003"
+      ],
+      "lines": [
+        "Vene keeles „я не работаю” — eesti keeles ma ei tööta (mitte „ma ei töötan”)."
+      ]
+    },
+    "004_d_notice": {
+      "lessons": [
+        "a2-004"
+      ],
+      "lines": [
+        "Vene keeles „родилась 21 марта” — eesti keeles sündinud 21. märtsil (mitte „21. märts”)."
+      ]
     }
   }
 }
