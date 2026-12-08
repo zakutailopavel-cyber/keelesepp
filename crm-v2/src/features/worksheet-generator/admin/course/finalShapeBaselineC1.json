@@ -1,11 +1,9 @@
 {
  "est-c1-module-01": [
-  "*|*|V3-skill-L",
   "*|*|V4-max-G01",
   "*|*|V4-max-G03",
   "*|*|V4-max-G05",
   "*|*|V4-max-G06",
-  "*|*|V4-max-R02",
   "*|*|V4-max-S02",
   "*|*|V4-max-W05",
   "est-c1-001|*|V5-missing",
@@ -1555,7 +1553,6 @@
   "est-c1-099|*|V5-missing",
   "est-c1-099|*|V9-cando-verb",
   "est-c1-099|discover|V13-review",
-  "est-c1-099|practice|V7",
   "est-c1-099|practice|V7",
   "est-c1-099|practice|V7",
   "est-c1-099|transfer|V10-main-level",

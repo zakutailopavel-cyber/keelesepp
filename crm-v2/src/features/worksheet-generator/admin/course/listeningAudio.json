@@ -4139,6 +4139,11 @@
     "seconds": 171.4,
     "hash": "a2cd44068cb4dcac5e86b000b36b44db6dd022c1"
   },
+  "est-c1-002:c1_002_d_debateb": {
+    "src": "/audio/est-c1-002/c1_002_d_debateb.mp3",
+    "seconds": 209.3,
+    "hash": "75bb4546ed118167d250ce0bb5c50dd0f1854c24"
+  },
   "est-c1-002:c1_002_p_lecture": {
     "src": "/audio/est-c1-002/c1_002_p_lecture.mp3",
     "seconds": 128.1,
@@ -4154,6 +4159,11 @@
     "seconds": 73.9,
     "hash": "f9bf80be191dcf812eaacac2ba94400b50832084"
   },
+  "est-c1-005:c1_005_d_radiob": {
+    "src": "/audio/est-c1-005/c1_005_d_radiob.mp3",
+    "seconds": 241.6,
+    "hash": "7257501e2f3f0e0cb9163ce819ad1f5ec72d783a"
+  },
   "est-c1-005:c1_005_p_radio": {
     "src": "/audio/est-c1-005/c1_005_p_radio.mp3",
     "seconds": 168.8,
@@ -4164,6 +4174,11 @@
     "seconds": 72.7,
     "hash": "3ae3b92964df2ef82a0cd0b1753ec7024dad21d8"
   },
+  "est-c1-007:c1_007_d_debateb": {
+    "src": "/audio/est-c1-007/c1_007_d_debateb.mp3",
+    "seconds": 243.9,
+    "hash": "a18b22954ea1a360ee2de71f06f38db596b8ae4b"
+  },
   "est-c1-007:c1_007_p_debate": {
     "src": "/audio/est-c1-007/c1_007_p_debate.mp3",
     "seconds": 167,
@@ -4173,6 +4188,11 @@
     "src": "/audio/est-c1-008/c1_008_p_news.mp3",
     "seconds": 63.5,
     "hash": "1a2a7156b84d4b22fd07881c855ebd772c4c7edc"
+  },
+  "est-c1-009:c1_009_d_radiob": {
+    "src": "/audio/est-c1-009/c1_009_d_radiob.mp3",
+    "seconds": 196.8,
+    "hash": "0205fca50c6576f9b97399d04bfcfeeae845d8ec"
   },
   "est-c1-009:c1_009_p_radio": {
     "src": "/audio/est-c1-009/c1_009_p_radio.mp3",
