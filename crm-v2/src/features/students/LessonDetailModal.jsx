@@ -29,6 +29,8 @@ export default function LessonDetailModal({
   const [recordings, setRecordings] = useState({ loading: true, error: '', items: [] });
   const [pages, setPages] = useState([]);
   const [moments, setMoments] = useState([]);
+  // „Tunni analüüs”: the course lesson's sheets for the tiles „Töölehe ülesanded” and „Tunni eesmärk” (null = not read)
+  const [sheets, setSheets] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -38,13 +40,17 @@ export default function LessonDetailModal({
       .catch((error) => { if (alive) setRecordings({ loading: false, error: error.message || 'Salvestisi ei saanud laadida.', items: [] }); });
     Promise.resolve().then(() => momentsApi?.listForStudent?.({ studentId: student.id, user, isAdmin }) || [])
       .then((items) => { if (alive) setMoments(items || []); }).catch(() => {});
+    if (lesson.topicLessonId && homeworkApi.listWorksheetAssignmentsByStudentIds) {
+      Promise.resolve().then(() => homeworkApi.listWorksheetAssignmentsByStudentIds([student.id]))
+        .then((items) => { if (alive) setSheets((items || []).filter((item) => item.lessonId === lesson.topicLessonId)); }).catch(() => {});
+    }
     const stops = [
       quiet(() => summaryApi.subscribeForStudent(student.id, setSummaries, () => setSummaries([]))),
       quiet(() => wordsApi.subscribeForStudent(student.id, setWords, () => setWords([]))),
       quiet(() => boardApi.subscribePages(student.id, setPages, () => setPages([]))),
     ];
     return () => { alive = false; stops.forEach((stop) => stop?.()); };
-  }, [boardApi, homeworkApi, isAdmin, momentsApi, recordingApi, student.id, summaryApi, user, wordsApi]);
+  }, [boardApi, homeworkApi, isAdmin, lesson.topicLessonId, momentsApi, recordingApi, student.id, summaryApi, user, wordsApi]);
 
   const dayHomework = homework.filter((item) => (item.date || dayKey(item.createdAt)) === day);
   const daySummaries = summaries.filter((item) => dayKey(item.startedAt || item.endedAt) === day);
@@ -85,7 +91,7 @@ export default function LessonDetailModal({
             <p className="lesson-detail__words">{dayWords.map((item) => [item.word, item.translation].filter(Boolean).join(' – ')).join(' · ')}</p>
           </section>
         ) : null}
-        {rows.length || recordings.error ? <LessonsCard rows={rows} history={history} studentId={student.id} loading={false} error={recordings.error} inline /> : null}
+        {rows.length || recordings.error ? <LessonsCard rows={rows} history={history} sheets={sheets} studentName={student.name || ''} studentId={student.id} loading={false} error={recordings.error} inline /> : null}
         {recordings.loading ? <LoadingState inline className="form-hint" label="Laen tunni materjale…" /> : null}
         {nothing ? <p className="form-hint">Selle päeva kohta pole kodutööd, kokkuvõtet, sõnu ega salvestist.</p> : null}
       </div>

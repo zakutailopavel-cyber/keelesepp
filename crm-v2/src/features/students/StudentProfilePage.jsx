@@ -155,6 +155,11 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
     const fresh = await studentApi.getById(studentId);
     if (fresh) setState((current) => ({ ...current, student: fresh }));
   };
+  // a link inside the card (e.g. „Ava Kokkuvõte” in „Tunni analüüs”) changes `?tab=`: the open tab follows it
+  const tabParam = searchParams.get('tab');
+  useEffect(() => {
+    if (tabParam && PROFILE_TABS.some((tab) => tab.id === tabParam)) setActiveTab(tabParam);
+  }, [tabParam]);
   useEffect(() => {
     if ((!canViewFinance && activeTab === 'finance') || (!isStaff && activeTab === 'summary')) setActiveTab('overview');
   }, [activeTab, canViewFinance, isStaff]);
