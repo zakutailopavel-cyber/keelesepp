@@ -412,7 +412,6 @@ langema	падать	знижуватися	to fall, to drop		a2-053		course
 torm	буря	буря	storm		a2-053		course
 libe	скользкий	слизький	slippery		a2-053		course
 mets	лес	ліс	forest		a2-053		course
-kuulama	слушать	слухати	to listen		a2-053 a2-068		course
 kindad	перчатки	рукавички	gloves		a2-054		course
 saapad	сапоги	чоботи	boots		a2-054		course
 vihmavari	зонт	парасолька	umbrella		a2-054 a2-080		course
@@ -499,7 +498,6 @@ pakkuma	предлагать	пропонувати	to offer		a2-063 a2-071 a2-0
 kuulutus	объявление	оголошення	advertisement, job ad		a2-063		course
 tooma	приносить	приносити	to bring		a2-064		course
 viima	относить	відносити, відвозити	to take (somewhere)		a2-064		course
-uudis	новость	новина	news		a2-064 a2-069		course
 juhis	инструкция	інструкція	instruction		a2-064 a2-088 a2-090		course
 teade	сообщение	повідомлення	message		a2-065		course
 oskus	умение	уміння, навичка	skill		a2-065 a2-066		course
@@ -511,27 +509,18 @@ tund	урок	урок	lesson		a2-066 a2-l03		course
 test	тест	тест	test		a2-066		course
 õpik	учебник	підручник	textbook		a2-066 a2-095		course
 eksam	экзамен	іспит	exam		a2-066 a2-096		course
-kodutöö	домашняя работа	домашня робота	homework		a2-066		course
-tunniplaan	расписание уроков	розклад уроків	timetable (of lessons)		a2-066		course
 aru saama	понимать	розуміти	to understand		a2-067		course
 kordama	повторять	повторювати	to repeat		a2-067 a2-089 a2-090 a2-096		course
 tähendama	значить	означати	to mean		a2-067		course
 näide	пример	приклад	example		a2-067		course
 aeglaselt	медленно	повільно	slowly		a2-067 a2-089		course
-sõna	слово	слово	word		a2-067		course
 lause	предложение	речення	sentence		a2-067 a2-098		course
-küsima	спрашивать	питати	to ask		a2-067		course
 paluma	просить	просити	to ask (for), to request		a2-067 a2-072		course
 eesmärk	цель	мета	goal		a2-068		course
 hakkama	начинать	починати (щось робити)	to start (doing)	hakkan õppima	a2-068		course
 harjutama	упражняться	вправлятися, тренуватися	to practise		a2-068 a2-096		course
-sooritama	сдавать	складати (іспит)	to take (an exam)	eksamit sooritama	a2-068		course
 raadio	радио	радіо	radio		a2-068		course
-kaart	карта / карточка	карта / картка	map / card		a2-068		course
-ajaleht	газета	газета	newspaper		a2-069		course
-iga	каждый	кожен	every, each		a2-069		course
 vihik	тетрадь	зошит	exercise book		a2-070 a2-095 a2-l02		course
-lehekülg	страница	сторінка	page		a2-070		course
 sõber	друг	друг, подруга	friend		a2-070 a2-l05		course
 ruum	помещение	приміщення	room		a2-070		course
 külla	в гости (куда)	у гості (куди)	(to go) visiting		a2-071		course
@@ -796,3 +785,16 @@ pesema	мыть	мити	to wash		a2-064		course
 tööriided	рабочая одежда	робочий одяг	work clothes		a2-064		course
 häälsõnum	голосовое сообщение	голосове повідомлення	voice message		a2-064		course
 alustama	начинать	починати	to start		a2-module-03		generator
+algaja	начинающий	початківець	beginner		a2-066		course
+tase	уровень	рівень	level		a2-066		course
+registreerima	записываться	записуватися	to register, to sign up	end registreerima	a2-066		course
+selgitama	объяснять	пояснювати	to explain		a2-067		course
+puuduma	отсутствовать	бути відсутнім	to be absent	tunnist puuduma	a2-067		course
+kursusekaaslane	однокурсник	однокурсник	classmate (on a course)		a2-067		course
+keelekohvik	языковое кафе	мовне кафе	language café		a2-068 a2-069		course
+sari	сериал	серіал	series (TV)		a2-068		course
+õpisõber	партнёр по учёбе	партнер по навчанню	study buddy		a2-068		course
+korraga	за один раз	за один раз	at one time		a2-069		course
+vähemalt	по крайней мере	щонайменше	at least		a2-069		course
+visiitkaart	визитка	візитівка	business card		a2-069		course
+lehekülg	страница	сторінка	page		a2-070		course
