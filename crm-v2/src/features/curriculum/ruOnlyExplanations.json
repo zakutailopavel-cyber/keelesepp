@@ -601,6 +601,38 @@
       "lines": [
         "Vene keeles „он живёт в Нарве” — eesti keeles ta elab Narvas (ta …-b, mitte „ta elan”)."
       ]
+    },
+    "011_d_notice": {
+      "lessons": [
+        "a2-011"
+      ],
+      "lines": [
+        "Vene keeles „утром я пью кофе” — eesti keeles hommikul joon ma kohvi (tegusõna teisel kohal)."
+      ]
+    },
+    "012_d_notice": {
+      "lessons": [
+        "a2-012"
+      ],
+      "lines": [
+        "Vene keeles „с десяти до шести” — eesti keeles kella kümnest kuueni (-st ja -ni, mitte „kella kümme kuni kuus”)."
+      ]
+    },
+    "013_d_notice": {
+      "lessons": [
+        "a2-013"
+      ],
+      "lines": [
+        "Vene keeles „хожу плавать” — eesti keeles käin ujumas (-mas, mitte „käin ujuma”)."
+      ]
+    },
+    "014_d_notice": {
+      "lessons": [
+        "a2-014"
+      ],
+      "lines": [
+        "Vene keeles „в понедельник” — eesti keeles esmaspäeval (-l, ilma eessõnata)."
+      ]
     }
   }
 }
