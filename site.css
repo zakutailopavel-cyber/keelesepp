@@ -497,3 +497,11 @@ footer .legal a{color:#c9cad0}footer .legal a:hover{color:#fff}
 @keyframes revmove{from{transform:translateX(calc(-50% - 13px))}to{transform:translateX(0)}}
 @media(max-width:700px){.rc{width:290px}.rc .bub{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.revtrack{animation:none}.revcar{overflow-x:auto}}
+/* „Logi sisse” is always visible (owner 2026-12-08: a student on a laptop could not find it and missed the lesson):
+   on a laptop the WhatsApp icon gives way instead; on a phone it is a small button next to the menu */
+@media(max-width:1320px) and (min-width:961px){header .login{display:inline-block}.wa-h{display:none}nav{gap:12px;font-size:13px}}
+@media(max-width:960px){
+ header .login{display:inline-flex;align-items:center;margin-left:auto;padding:8px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-size:14px;white-space:nowrap}
+ header .login + .wa-h{margin-left:0}
+}
+@media(max-width:380px){.wa-h{display:none}header .login{padding:7px 10px;font-size:13px}}
