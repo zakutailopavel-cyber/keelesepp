@@ -11,7 +11,7 @@ import { EMPTY_REMOTE, createThrottle, cursorMessage, draftMessage, dropStale, m
 import { SheetFlowContext } from '../worksheet-studio/sheetFlow.js';
 import { studentNotesService } from '../../services/firebase/studentNotes.js';
 import { ARROW_TOOLS, CALLOUT_FONT, arrowFromDrag, arrowHeads, arrowPathD, bendPatch, calloutBox, curveMiddle, endpointPatch, isArrowLike } from './arrows.js';
-import { INK_BOX, anchorTint, bookmarkElement, bookmarkEmpty, isAnchoredBookmark, isBookmark, isRuleBookmark, notePatch, noteRecord } from './bookmarkModel.js';
+import { INK_BOX, RULE_CHIP_SIZE, anchorTint, bookmarkElement, bookmarkEmpty, isAnchoredBookmark, isBookmark, isRuleBookmark, isRuleChip, notePatch, noteRecord } from './bookmarkModel.js';
 import { anchorFromOffsets, anchorFromPoint, anchorFromRange, anchorLabel, locateAnchor, spotOf } from './bookmarkAnchor.js';
 import { BoardBookmarkContext } from './bookmarkContext.js';
 import { spanCss, spansOf, textPatch } from './richText.js';
@@ -1327,6 +1327,16 @@ export default function StudentBoard({
           <path d="M4 -11.5h6v9.5l-3-2.3-3 2.3z" fill="#b45309" />
         </g>
       </g>;
+    }
+    if (isRuleChip(element)) {
+      // a free rule bookmark: a small chip (an older one stored at the big note size is drawn small too)
+      return <foreignObject {...common} x={element.x} y={element.y} width={element.w} height={Math.min(element.h, RULE_CHIP_SIZE.h)} onDoubleClick={(event) => { event.stopPropagation(); openRuleCard(element); }}>
+        <div data-element-id={element.id} className="sb-note sb-rule-chip">
+          <span className="sb-rule-chip__title">Reegel: {element.rule.title}</span>
+          <button type="button" className="sb-rule-chip__open" aria-label={`Ava reegel: ${element.rule.title}`} onPointerDown={(event) => { if (tool === 'eraser') return; event.stopPropagation(); event.preventDefault(); openRuleCard(element); }}
+            onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openRuleCard(element); } }}>Ava</button>
+        </div>
+      </foreignObject>;
     }
     if (isBookmark(element)) {
       return <foreignObject {...common} x={element.x} y={element.y} width={element.w} height={element.h} onDoubleClick={(event) => { event.stopPropagation(); if (canEdit(element)) openEditor(element); }}>

@@ -19,6 +19,10 @@ export const INK_COLORS = ['#1C2B3A', '#DC2626', '#2563EB', '#0F766E'];
 export const BOOKMARK_SIZE = Object.freeze({ w: 220, h: 170 });
 // an anchored bookmark's marker (board units; drawn the same size at every zoom)
 export const MARKER_SIZE = Object.freeze({ w: 22, h: 22 });
+// a rule bookmark not pinned to a quote and with nothing else on it (owner 2026-12-08: a big empty yellow note over the
+// student's writing lines) is a small blue chip „Reegel: …” that opens the rule card
+export const RULE_CHIP_SIZE = Object.freeze({ w: 240, h: 64 });
+export const isRuleChip = (element) => Boolean(element?.bookmark && element.rule?.id && !element.anchor && !String(element.text || '').trim() && !(element.ink || []).length);
 const HEX = /^#[0-9a-f]{6}$/i;
 const r1 = (n) => Math.round(n * 10) / 10;
 
@@ -84,7 +88,8 @@ const ruleFields = (rule, gov) => {
 // the board element of a bookmark (new or changed)
 export function bookmarkElement({ x = 0, y = 0, text = '', ink = [], color = BOOKMARK_COLORS[0], noteId = '', anchor = null, rule = null, gov = null } = {}) {
   const pinned = cleanAnchor(anchor);
-  const size = pinned ? MARKER_SIZE : BOOKMARK_SIZE;
+  const ruleOnly = Boolean(cleanRule(rule)) && !cleanNoteText(text) && !cleanInk(ink).length;
+  const size = pinned ? MARKER_SIZE : ruleOnly ? RULE_CHIP_SIZE : BOOKMARK_SIZE;
   return {
     type: 'note', bookmark: true,
     x: Math.round(x), y: Math.round(y), w: size.w, h: size.h,
