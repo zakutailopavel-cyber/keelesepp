@@ -6,6 +6,16 @@
 - Kontroll: lokaalne server + brauser — taimer seisab enne vajutust, kõik 4 osa reageerivad. CRM-i ei puutu.
 - Avaldamine: www ei ole gitiga seotud → pärast merge'i `vercel deploy --prod` värskest main'ist.
 - Järgmine samm: kui omanik soovib, lisa Kuulamisele päris heli (Neurokõne fail).
+## 2026-12-08 — A2 moodul 13 metoodika v5 + v6 järgi (agent/a2-m13-v6)
+
+- Main kontrollitud: 9eed8a4 (2026-12-08, pärast PR #1593). Haru `agent/a2-m13-v6`, draft-PR „A2 module 13 to methodology v6”.
+- Tehtud: `a2/module13.js` moodulite 5–12 mustris (vana kuju `OLD`-na, kasutamata plokid peidetud, id-d alles), teema „Töö ja amet”, ühtegi tegelast (G7). 061 AVAS R→S (külm ülesanne, töömessi leht = R4 nurk ≈ 140 sõna, -na/-s/vastutama … eest, töövestlus messil); 062 LUGE R→W (kolm töökuulutust, pean/oskan + da/ma, kiri tööandjale = W1 nurk 40–60 sõna, kaaslase kiri loetakse tööandjana); 063 PROB L→S (töögraafik, vestlus = L4 nurk 12 paari ≈ 105 s, kella …-st …-ni, vahetuse infolünk, meedialogi cv.ee / tootukassa.ee); 064 LUGU L→W (häälsõnum = L3 nurk, käskiv kõneviis, etteütlus, lugu + kaaslase vastus); 065 kontroll 45 min (R/L/W/S à 10 p, lävendid, „ükski osa ei tohi olla 0 punkti”, ~20 % vana materjali, rääkimise 1. osa = 061 külma ülesande paralleel, S1).
+- Heli (TartuNLP): uued `063_d_shifts`, `064_d_voice`, `065_t_l2b`, `065_t_l4b`; vanu mp3-faile pole muudetud ega kustutatud.
+- Pildid: `art/visuals/a2-module-13.js` — neli käsitsi SVG → WebP (≤ 44 KB, must-valge-sinine): `a2-061-kasuta-1` töömessi plaan, `a2-062-harjuta-1` oskuste kaart, `a2-063-harjuta-1` lahtiolekuajad, `a2-064-harjuta-1` köögi plakat (ainult nimisõnad — juhised teeb õppija); vanad `RETIRED`-is, failid alles.
+- Muud failid: `lessonGoals.js` 061–065; `strictModulesV5/V6.json` + a2-module-13; `methodV6Baseline.json` (a2-module-13: 0); `finalShapeBaselineA2.json` a2-module-13: V14-known + a2-065 V6-timing (samad liigid kui m11/m12); `methodV5.test.js` → a2-module-14; `ruOnlyExplanations.json` +4 (test 42 / 36); `a2-word-translations.tsv` +18, −8 enam kasutamata (alustama jääb generaatori reana); `wordTranslations.json`; `reviewSheet.test.js` aken a2-063 → a2-068.
+- Kontrollid: method-v5 --module 13 → 0; method-v6 --module 13 → 0; final-shape --module 13 → 2, mõlemad baseline'is (kursuse tasemel V6-corner-L4/W1 ja V6-gap-S1 parandatud, mitte baseline'itud); vitest curriculum + worksheet-generator + practice + worksheet-studio + pet: 233 faili, 3047 läbi, 0 kukkus; telefon 375 px (sheets.spec mustri järgi m13 lehed) 13/13; lehtede labor 1400 px: 1–4 lk, viimane lk ≥ 54 % (061 kõik kolm 1 lk); Vabamorf: tundmatud ainult tahtlikud (https, www, cv, tootukassa, hääldusnäited ohtune/pe-an/tjo, failinimed, Rein).
+- Piirangud: V14-known 71 % (teema sõnad tööandja, vastutama, vahetus, kandideerima … pole EKI A1–A2 loendis). 063 L4 nurgas 12 paari (didaktika soovitab ≤ 8, skoor jääb ≥ 85), sest 120 s salvestus + 8 min nurk muud ei luba.
+- Järgmine samm: kontrollija vaatab PR-i; siis a2 moodul 14.
 
 ## 2026-12-08 — A2 moodul 12 metoodika v5 + v6 järgi (agent/a2-m12-v6)
 

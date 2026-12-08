@@ -486,16 +486,10 @@ lennujaam	аэропорт	аеропорт	airport		a2-060		course
 töökoht	место работы	місце роботи	workplace		a2-061		course
 kolleeg	коллега	колега	colleague		a2-061 a2-072 a2-080		course
 ülesanne	задание	завдання	task	на роботі	a2-061 a2-066 a2-096		course
-vastutama	отвечать за	відповідати за	to be responsible for		a2-061		course
-palk	зарплата	зарплата	salary, pay		a2-061		course
-juhataja	заведующий	завідувач, керівник	manager		a2-061		course
 oskama	уметь	уміти	to be able to, can		a2-062		course
-juhtima	водить / руководить	водити / керувати	to drive / to manage	autot juhtima, firmat juhtima	a2-062		course
 kontrollima	проверять	перевіряти	to check		a2-062 a2-069 a2-098		course
 vastama	отвечать	відповідати	to answer		a2-062 a2-075 a2-091		course
 aitama	помогать	допомагати	to help		a2-062 a2-072		course
-töötaja	работник	працівник, працівниця	employee, worker		a2-062		course
-kandma	носить	носити	to carry; to wear		a2-062		course
 täpne	точный	точний, акуратний	accurate, punctual		a2-062 a2-082		course
 vahetus	смена	зміна	shift		a2-063		course
 hommikune	утренний	ранковий	morning (adj.)	hommikune vahetus — morning shift	a2-063		course
@@ -503,11 +497,9 @@ kogemus	опыт	досвід	experience		a2-063 a2-079		course
 vajalik	необходимый	необхідний	necessary, required		a2-063		course
 pakkuma	предлагать	пропонувати	to offer		a2-063 a2-071 a2-084		course
 kuulutus	объявление	оголошення	advertisement, job ad		a2-063		course
-alustama	начинать	починати	to start		a2-064		course
 tooma	приносить	приносити	to bring		a2-064		course
 viima	относить	відносити, відвозити	to take (somewhere)		a2-064		course
 uudis	новость	новина	news		a2-064 a2-069		course
-kohe	сразу	одразу	at once, right away		a2-064		course
 juhis	инструкция	інструкція	instruction		a2-064 a2-088 a2-090		course
 teade	сообщение	повідомлення	message		a2-065		course
 oskus	умение	уміння, навичка	skill		a2-065 a2-066		course
@@ -785,3 +777,22 @@ sööma	есть	їсти	to eat		a2-module-03		generator
 mäng	игра	гра	game		a2-module-10		generator
 sport	спорт	спорт	sport		a2-module-10		generator
 sissepääs	вход	вхід	entrance; admission		a2-module-05		generator
+tööandja	работодатель	роботодавець	employer		a2-061		course
+kokk	повар	кухар	cook		a2-061		course
+ettekandja	официант(ка)	офіціант(ка)	waiter, waitress		a2-061		course
+ehitaja	строитель	будівельник	builder		a2-061		course
+vastutama	отвечать (за что-то)	відповідати (за щось)	to be responsible (for)		a2-061		course
+teenindama	обслуживать	обслуговувати	to serve (customers)		a2-061		course
+pidama (pean)	быть должным	бути повинним	must, to have to		a2-062		course
+juhtima	водить, управлять	керувати, водити	to drive, to manage		a2-062		course
+juhiluba	водительские права	посвідчення водія	driving licence		a2-062		course
+kandideerima	подавать заявку (на работу)	подавати заявку (на роботу)	to apply (for a job)		a2-062		course
+töögraafik	график работы	графік роботи	work schedule		a2-063		course
+õhtune	вечерний	вечірній	evening (adj.)		a2-063		course
+tööaeg	рабочее время	робочий час	working hours		a2-063		course
+kokku leppima	договориться	домовитися	to agree, to arrange		a2-063		course
+juhis	указание, инструкция	вказівка, інструкція	instruction		a2-064		course
+pesema	мыть	мити	to wash		a2-064		course
+tööriided	рабочая одежда	робочий одяг	work clothes		a2-064		course
+häälsõnum	голосовое сообщение	голосове повідомлення	voice message		a2-064		course
+alustama	начинать	починати	to start		a2-module-03		generator

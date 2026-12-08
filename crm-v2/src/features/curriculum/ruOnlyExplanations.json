@@ -305,6 +305,38 @@
       "lines": [
         "Vene keeles „я был в Тарту” — eesti keeles ma käisin Tartus (käima + kus?)."
       ]
+    },
+    "061_d_notice": {
+      "lessons": [
+        "a2-061"
+      ],
+      "lines": [
+        "Vene keeles „работать продавцом” — eesti keeles töötada müüjana (-na)."
+      ]
+    },
+    "062_d_notice": {
+      "lessons": [
+        "a2-062"
+      ],
+      "lines": [
+        "Vene keeles „я должен работать” — eesti keeles ma pean töötama, aga „я умею работать” — ma oskan töötada."
+      ]
+    },
+    "063_d_notice": {
+      "lessons": [
+        "a2-063"
+      ],
+      "lines": [
+        "Vene keeles „с восьми до пяти” — eesti keeles kella kaheksast viieni (mitte „kell kaheksa kuni viis”)."
+      ]
+    },
+    "064_d_notice": {
+      "lessons": [
+        "a2-064"
+      ],
+      "lines": [
+        "Vene keeles „не забудь” — eesti keeles ära unusta (ära + sina-vorm)."
+      ]
     }
   }
 }

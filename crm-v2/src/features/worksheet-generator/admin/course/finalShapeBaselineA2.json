@@ -88,6 +88,10 @@
   "a2-057|*|V12-corner-minutes",
   "a2-060|*|V6-timing"
  ],
+ "a2-module-13": [
+  "*|*|V14-known",
+  "a2-065|*|V6-timing"
+ ],
  "course": [
   "*|*|V6-gap-L1"
  ]
