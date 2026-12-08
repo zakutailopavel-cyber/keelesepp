@@ -151,6 +151,8 @@ kodust	из дома	з дому	from home		a2-017		course
 pood	магазин	магазин	shop		a2-017 a2-025 a2-078		course
 raamatukogu	библиотека	бібліотека	library		a2-017		course
 kelder	подвал	підвал	cellar, basement		a2-017		course
+lasteaed	детский сад	дитячий садок	kindergarten		a2-017		course
+lamp	лампа	лампа	lamp		a2-018		course
 saun	сауна	сауна	sauna		a2-017		course
 sahtel	ящик	шухляда	drawer		a2-017		course
 laud	стол	стіл	table		a2-018		course
@@ -215,7 +217,7 @@ puhkepäev	выходной	вихідний (день)	day off		a2-024		course
 järjekord	очередь	черга	queue		a2-024 a2-058		course
 kassa	касса	каса	checkout, cash desk		a2-024 a2-049 a2-058 a2-060		course
 kuni	до	до	until, up to	kuni kella viieni	a2-024		course
-linn	город	місто	town, city		a2-025		course
+linn	город	місто	town, city		a2-017 a2-025		course
 koht	место	місце	place		a2-025 a2-052		course
 tänav	улица	вулиця	street		a2-025		course
 jaam	вокзал / станция	вокзал / станція	station		a2-025		course

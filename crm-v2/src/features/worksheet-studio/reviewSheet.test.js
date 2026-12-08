@@ -14,8 +14,9 @@ describe('Kordamisleht — a review sheet from the course tasks', () => {
   // review in ≈ 23–34 min, a window reaching into module 14 (064–068) still reaches 35 min;
   // a2-010, not a2-005: A2 module 1 (001–005) is a v5 + v6 module too (2026-12-08, 33 min);
   // a2-015, not a2-010: A2 module 2 (006–010) is a v5 + v6 module too (2026-12-08, 30 min);
-  // a2-020, not a2-015: A2 module 3 (011–015) is a v5 + v6 module too (2026-12-08, 31 min); module 4 (016–020) still reaches 35
-  it.each(['a2-020', 'a2-068', 'a2b1-061', 'b1b2-045', 'est-c1-010'])('%s: 40–50 min of the last five lessons, no constructor error', (lessonId) => {
+  // a2-020, not a2-015: A2 module 3 (011–015) is a v5 + v6 module too (2026-12-08, 31 min);
+  // a2-025, not a2-020: A2 module 4 (016–020) is a v5 + v6 module too (2026-12-08, 33 min); module 5 (021–025) reaches 36
+  it.each(['a2-025', 'a2-068', 'a2b1-061', 'b1b2-045', 'est-c1-010'])('%s: 40–50 min of the last five lessons, no constructor error', (lessonId) => {
     const doc = buildReviewSheet(entries, lessonId);
     const n = Number(lessonId.match(/(\d+)$/)[1]);
     const lessons = doc.meta.review.lessons.map((id) => Number(id.match(/(\d+)$/)[1]));

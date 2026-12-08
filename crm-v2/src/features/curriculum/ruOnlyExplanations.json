@@ -633,6 +633,38 @@
       "lines": [
         "Vene keeles „в понедельник” — eesti keeles esmaspäeval (-l, ilma eessõnata)."
       ]
+    },
+    "016_d_notice": {
+      "lessons": [
+        "a2-016"
+      ],
+      "lines": [
+        "Vene keeles „на кухне стол” — eesti keeles köögis on laud (kus? + on + mis?)."
+      ]
+    },
+    "017_d_notice": {
+      "lessons": [
+        "a2-017"
+      ],
+      "lines": [
+        "Vene keeles „иду домой / в магазин” — eesti keeles lähen koju / poodi (kuhu?)."
+      ]
+    },
+    "018_d_notice": {
+      "lessons": [
+        "a2-018"
+      ],
+      "lines": [
+        "Vene keeles „на работу / с работы” — eesti keeles tööle / töölt (mitte „töösse”, „tööst”)."
+      ]
+    },
+    "019_d_notice": {
+      "lessons": [
+        "a2-019"
+      ],
+      "lines": [
+        "Vene keeles „рядом с магазином” — eesti keeles poe kõrval (mille? + kõrval)."
+      ]
     }
   }
 }
