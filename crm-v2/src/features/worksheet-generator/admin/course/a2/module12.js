@@ -69,6 +69,12 @@ const V6_CUT = 'v5+v6 (2026-12-08): lehelt maha — tunni eelarve (60 min), üks
 const twice = (block, lock = false) => ({ ...block, data: { ...block.data, plays: 2, ...(lock ? { lockPlays: true } : {}) } });
 // a block beside another one on the page (two columns)
 const half = (block) => ({ ...block, width: 'half', span: 6 });
+// L1 as on the e-exam: every short announcement is its own recording (tools/listening-audio, `questions[i].script`, one
+// play button a clip); the block's transcript stays the whole text the teacher reads (as b2/module10.js)
+const perClip = (block) => {
+  const clips = String(block.data.transcript).split('\n').map((line) => line.replace(/^[^:]{1,20}:\s*/, '').trim()).filter(Boolean);
+  return { ...block, data: { ...block.data, questions: block.data.questions.map((q, i) => ({ ...q, script: clips[i] })) } };
+};
 // more fields on a block (v6 markers: taskType, support, stretch, review, pronunciation, peerReply, mediaLog, hiddenInfo)
 const v6 = (block, data) => ({ ...block, data: { ...block.data, ...data } });
 // the self-check of v6 (G24): the main task's three success criteria rated 0–1–2 and one own sentence as evidence
@@ -713,8 +719,8 @@ const OLD = {
 // ---------------------------------------------------------------- the v6 lessons
 const P056 = {
   goal: 'õppija loeb kooli kodulehelt, kuidas kooli saab (trammiga, bussiga, peatusest, peatuses), ütleb, millega ta sõidab ja kus ta maha tuleb, ning küsib kaaslaselt varjatud info järgi teed nelja kohta.',
-  core: 'Mäletad? suuliselt, ilma vaatamata: mida sa paned selga, kui sajab vihma (tund 54), mis üritust sa soovitad ja kui palju see maksab (tund 49), kuidas sa eile koju said (3) → KÜLM ÜLESANNE „Proovi kohe: kuidas sa siia said?” ilma abita, õpetaja paneb kirja 3 märget (3) → sõnad (4) → kooli koduleht: ennusta ja loe (8) → Märka (4) → lüngad (5) → hääldusnurk: jaama / jama (5) → paaris: kuidas sa koju sõidad? (4) → eksaminurk W1: visiitkaart (7) → laupäev linnas VARJATUD INFOGA (10) → väljumine: 30 s (2) → kodutöö ja enesekontroll (3).',
-  short: 'Proovi kohe → koduleht → Märka → lüngad → laupäev linnas → väljumine; eksaminurk ja hääldusnurk koju (Harjuta).',
+  core: 'Mäletad? suuliselt, ilma vaatamata: mida sa paned selga, kui sajab vihma (tund 54), mis üritust sa soovitad ja kui palju see maksab (tund 49), kuidas sa eile koju said (3) → KÜLM ÜLESANNE „Proovi kohe: kuidas sa siia said?” ilma abita, õpetaja paneb kirja 3 märget (3) → sõnad (4) → eksaminurk R4: kooli koduleht, ennusta ja loe (9) → Märka (4) → sildid peatuses (4) → lüngad (5) → hääldusnurk: jaama / jama (4) → paaris: kuidas sa koju sõidad? (4) → laupäev linnas VARJATUD INFOGA (10) → väljumine: 30 s (2) → kodutöö ja enesekontroll (3).',
+  short: 'Proovi kohe → koduleht (eksaminurk) → Märka → lüngad → laupäev linnas → väljumine; sildid ja hääldusnurk koju (Harjuta).',
   alt: 'kaardi asemel päris linn: paar avab telefonis Peatus.ee (https://web.peatus.ee), A otsib tee kahte kohta, B kahte teise kohta; nad küsivad teineteiselt ja teevad laupäeva plaani.',
   extra: 'õppija räägib, millega sõidetakse tema kodulinnas ja millega Tallinnas — kolm lauset: seal sõidan …-ga, siin sõidan …-ga, mulle meeldib rohkem …, sest ….',
   errors: ['„sõidan bussil” / „bussis” → sõidan bussiga (vene „на автобусе”)', '„ootan peatusesse” → ootan peatuses (kus?)', '„lähen jalgsiga” → lähen jalgsi (ilma -ga)', '„tulen maha peatusest” → tulen maha peatuses'],
@@ -728,8 +734,8 @@ const P057 = {
   errors: ['„väljub Tallinnas” → väljub Tallinnast (kust? -st)', '„saabub Tartus” → saabub Tartusse (kuhu?)', '„teisel platvormilt” → teiselt platvormilt', '„hilineb kümme minutid” → kümme minutit (osastav)'],
 };
 const P058 = {
-  goal: 'õppija saab aru viiest jaama teatest (eksaminurk L1), küsib kassas Kas …? Mis kell …? Kust …? Kui palju …?, ostab kaks piletit, üks ots või edasi-tagasi, ning leiab rollimängus lahenduse, kui rong on tühistatud.',
-  core: 'Mäletad? suuliselt: mis kell sinu rong väljub ja kuhu see saabub (tund 57), mis sul valutab, kui oled haige (tund 41), kuidas sa siia said (3) → sõnad (4) → viis jaama teadet 2× (9) → Märka (4) → proovi: kassas (3) → lüngad (4) → hääldusnurk: küsimus või vastus (3) → mis pilet sobib? (4) → paaris: kaardi järgi kassas (8) → rong on tühistatud (9) → väljumine: 30 s (2) → kodutöö ja enesekontroll (3).',
+  goal: 'õppija saab aru seitsmest jaama teatest (eksaminurk L1 nagu eksamil), küsib kassas Kas …? Mis kell …? Kust …? Kui palju …?, ostab kaks piletit, üks ots või edasi-tagasi, ning leiab rollimängus lahenduse, kui rong on tühistatud.',
+  core: 'Mäletad? suuliselt: mis kell sinu rong väljub ja kuhu see saabub (tund 57), mis sul valutab, kui oled haige (tund 41), kuidas sa siia said (3) → sõnad (4) → tabloo enne kuulamist (5) → seitse jaama teadet 2×, eksaminurk L1 (10) → Märka (4) → proovi: kassas (3) → lüngad (4) → hääldusnurk: küsimus või vastus (3) → mis pilet sobib? (4) → paaris: kaardi järgi kassas (7) → rong on tühistatud (8) → väljumine: 30 s (2) → kodutöö ja enesekontroll (3).',
   short: 'teated → Märka → lüngad → rong on tühistatud → väljumine; paaristöö, piletid ja hääldusnurk koju (Harjuta).',
   alt: 'kassa asemel päris automaat või äpp: paar vaatab telefonis Elroni piletit (https://elron.ee) ja ütleb, mis pilet on odavam: üks ots või edasi-tagasi, täispilet või sooduspilet.',
   extra: 'õppija kirjutab kassa hinnatahvli (pilt) järgi kolm küsimust ja kaaslane vastab: Kui palju maksab …? Kas on sooduspilet? Mis kell väljub …?',
@@ -737,8 +743,8 @@ const P058 = {
 };
 const P059 = {
   goal: 'õppija saab raadio reisijutust aru, ütleb ja kirjutab lihtminevikus (käisin, sõitsin, jõudsin, läksin, tulin, nägin, ei käinud), küsib ja vastab ideekaardi järgi (eksaminurk S2) ja kirjutab loo oma reisist, millele kaaslane vastab küsimusega.',
-  core: 'Mäletad? suuliselt: kaks piletit Tartusse ja kui palju need maksavad (tund 58), mis ilm eile oli (tund 53, minevik), mida sa eelmisel nädalavahetusel tegid (3) → sõnad (4) → raadio: minu reis 2× (8) → Märka (4) → proovi: kuhu sa käisid? (3) → lüngad (5) → hääldusnurk: ä, õ, ü (4) → etteütlus (5) → eksaminurk S2: ideekaart „Minu reis” (6) → minu reis (9) → kaaslase küsimus (3) → väljumine: üks lause uuesti (2) → kodutöö ja enesekontroll (2).',
-  short: 'raadio → Märka → lüngad → minu reis → kaaslase küsimus → väljumine; etteütlus, eksaminurk ja hääldusnurk koju (Harjuta).',
+  core: 'Mäletad? suuliselt: kaks piletit Tartusse ja kui palju need maksavad (tund 58), mis ilm eile oli (tund 53, minevik), mida sa eelmisel nädalavahetusel tegid (3) → sõnad (4) → raadio: minu reis 2× (8) → Märka (4) → proovi: kuhu sa käisid? (3) → lüngad (5) → hääldusnurk: ä, õ, ü (4) → etteütlus (5) → eksaminurk S2: ideekaart „Minu reis” (6) → minu reis (9) → loe kaaslase lugu ja küsi (4) → väljumine: üks lause uuesti (2) → kodutöö ja enesekontroll (2).',
+  short: 'raadio → Märka → lüngad → minu reis → loe kaaslase lugu → väljumine; etteütlus, eksaminurk ja hääldusnurk koju (Harjuta).',
   alt: 'oma reisi asemel fotoreis: õppija toob telefonist kolm fotot ühest reisist (ilma inimeste nimedeta) ja kirjutab nende järgi; kaaslane vaatab fotosid ja küsib ühe küsimuse.',
   extra: 'õppija jutustab suuliselt oma kõige pikemast või kõige halvemast sõidust, 30 sekundit, minevikus.',
   errors: ['„ma olin Tartusse” → ma käisin Tartus (vene „я был в Тарту”)', '„ma sõidin” → ma sõitsin', '„ma ei käisin” → ma ei käinud', '„ma jõudsin Tartus” → jõudsin Tartusse (kuhu?)'],
@@ -767,10 +773,10 @@ export const LESSONS = withShapes({
       `${planNote(P056)}\n\nMOODULI KÜLM ÜLESANNE (2–3 min, enne sõnu ja reeglit): õpetaja on uus kolleeg, õpilane räägib ilma abita, kuidas ta siia sai. Õpetaja küsib ainult „Ja siis?” ega aita ega paranda. Pane kirja kolm märget: kas õpilane ütleb transpordi -ga vormis (bussiga, trammiga; jalgsi ilma -ga), kas ta ütleb koha õiges vormis (ootan peatuses, tulen maha … peatuses), kas ta ütleb ühe lause piletist (ostan pileti telefoniga). Kontrolli 12 rääkimise 1. osa on selle paralleel (uus kolleeg küsib; samad kriteeriumid) — võrdle.`)),
       half(tag(v6(B.vocab('056_d_vocab', 'Tunni sõnad.', ['buss — автобус', 'tramm — трамвай', 'rong — поезд', 'laev — корабль', 'peatus — остановка', 'jaam — станция', 'pilet — билет', 'sõit — поездка', 'jalgsi — пешком', 'kohver — чемодан', 'maha tulema — выходить (из транспорта)', 'ümber istuma — пересаживаться']),
         { review: ['vihm', 'kohtuma', 'tasuta'] }), { topic: ['kohver', 'kohvriga', 'ruumi', 'koduleht', 'sekretärile', 'parklat', 'parkla', 'hoovis', 'katust', 'elanikele', 'tagant', 'buss', 'bussi', 'bussiga', 'tramm', 'trammi', 'trammiga', 'trammile', 'rong', 'rongiga', 'laev', 'laevaga', 'peatus', 'peatuses', 'peatusesse', 'peatusest', 'jaam', 'jaama', 'jaamast', 'pilet', 'pileti', 'sõit', 'sõitma', 'sõida', 'sõidad', 'jalgsi', 'maha', 'ümber', 'istu', 'jalgrattaga', 'rattalaenutus', 'Rattalaenutus', 'visiitkaart', 'visiitkaardi', 'sekretär', 'kursus', 'kursusel', 'Kalamaja', 'Telliskivi', 'Viru', 'Kalda', 'Turu', 'Mustamäe', 'Mustamäel', 'Balti', 'ujula', 'ujulasse', 'raamatukokku', 'turule', 'kinno', 'remont'] })),
-      teach(tag(B.reading('056_d_web', 'Kooli koduleht: kuidas meile saab?', 'Loe kooli kodulehte. Enne ennusta pealkirja järgi. Vasta lühidalt.', 'Kuidas meile saab?',
-        'Keelekool asub Kalamajas, Telliskivi tänaval. Kesklinnast sõida trammiga number üks. Tramm väljub Viru peatusest iga kümne minuti tagant. Sõit kestab kümme minutit. Tule maha Telliskivi peatuses. Peatusest on kool viis minutit jalgsi.\n\nKui sa elad Mustamäel, sõida bussiga number viis Balti jaama. Seal istu trammile ümber. Rongiga saad tulla ka Balti jaama, sest jaam on kooli lähedal. Kui sul on suur kohver, sõida bussiga: trammis on vähe ruumi.\n\nPileti saad osta telefoniga või kaardiga trammis. Üks sõit maksab kaks eurot. Tallinna elanikele on sõit tasuta.\n\nAutoga ei ole mõtet tulla, sest kooli juures ei ole parklat. Kui sajab vihma, ära tule jalgrattaga: hoovis ei ole katust.\n\nEsimesel päeval kohtume kell üheksa kooli ukse ees. Kui sa kooli ei leia, helista sekretärile.',
-        [['Millega sõidad kesklinnast kooli?', 'trammiga|trammiga number üks|tramm 1'], ['Mis peatusest tramm väljub?', 'Viru peatusest|Virust|Viru'], ['Kus tuled trammist maha?', 'Telliskivi peatuses|Telliskivil|Telliskivi'], ['Kus istub Mustamäe elanik ümber?', 'Balti jaamas'], ['Kui palju maksab üks sõit?', 'kaks eurot|2 eurot|2'], ['Kus kohtutakse esimesel päeval?', 'kooli ukse ees|ukse ees']], 'g_read'), { task: 'R13', level: 3 }),
-      'Tunni sisend (≈ 120 sõna), kuus küsimust. Lugemisstrateegia (ennusta ja kontrolli): enne lugemist ütleb õpilane pealkirja järgi kolm sõna, mis tekstis on (tramm, peatus, pilet …); pärast lugemist kontrollib. 8 min. Siis joonib õpilane alla kõik „…-ga” ja „peatusest, peatuses” — Märka-kastis teeb ta nendest reegli. Vanad sõnad: vihm (tund 51), kohtuma (tund 48), tasuta (tund 49).'),
+      teach(tag(B.reading('056_d_web', 'Eksaminurk: kooli koduleht.', 'Loe kooli kodulehte. Enne ennusta pealkirja järgi. Vasta paari sõnaga, ilma abita.', 'Kuidas meile saab?',
+        'Keelekool asub Kalamajas, Telliskivi tänaval. Kesklinnast sõida trammiga number üks. Tramm väljub Viru peatusest iga kümne minuti tagant, laupäeval ja pühapäeval iga kahekümne minuti tagant. Sõit kestab kümme minutit. Tule maha Telliskivi peatuses. Peatusest on kool viis minutit jalgsi.\n\nKui sa elad Mustamäel, sõida bussiga number viis Balti jaama. Seal istu trammile ümber. Rongiga saad tulla ka Balti jaama, sest jaam on kooli lähedal. Kui sul on suur kohver, sõida bussiga: trammis on vähe ruumi.\n\nPileti saad osta telefoniga või kaardiga trammis. Õhtul pärast kella kümmet sõidab tramm ainult iga poole tunni tagant. Üks sõit maksab kaks eurot. Tallinna elanikele on sõit tasuta.\n\nAutoga ei ole mõtet tulla, sest kooli juures ei ole parklat. Kui sajab vihma, ära tule jalgrattaga: hoovis ei ole katust.\n\nEsimesel päeval kohtume kell üheksa kooli ukse ees. Kui sa kooli ei leia, helista sekretärile.',
+        [['Millega sõidad kesklinnast kooli?', 'trammiga|trammiga number üks|tramm 1'], ['Mis peatusest tramm väljub?', 'Viru peatusest|Virust|Viru'], ['Kus tuled trammist maha?', 'Telliskivi peatuses|Telliskivil|Telliskivi'], ['Kus istub Mustamäe elanik ümber?', 'Balti jaamas'], ['Kui tihti sõidab tramm pühapäeval?', 'iga kahekümne minuti tagant|iga 20 minuti tagant|20 minuti tagant|kahekümne minuti tagant'], ['Kui tihti sõidab tramm hilja õhtul?', 'iga poole tunni tagant|poole tunni tagant|pool tundi|iga 30 minuti tagant'], ['Kui palju maksab üks sõit?', 'kaks eurot|2 eurot|2'], ['Miks ei ole mõtet autoga tulla?', 'kooli juures ei ole parklat|ei ole parklat|parklat ei ole'], ['Kus kohtutakse esimesel päeval?', 'kooli ukse ees|ukse ees']], 'g_read'), { task: 'R13', harno: 'R4', level: 3 }),
+      'Tunni sisend ja eksaminurk nagu Harno A2 lugemise 4. osas: tekst ≈ 140 sõna nagu eksamil, kaheksa küsimust (eksamil on samad küsimused valikvastustega A, B, C; kontrollis harjutab õpilane seda vormi). 9 min, ilma abita. Lugemisstrateegia (ennusta ja kontrolli): enne lugemist ütleb õpilane pealkirja järgi kolm sõna, mis tekstis on (tramm, peatus, pilet …); siis loeb esimest korda kiiresti (mis on tähtis?) ja teist korda küsimuste järgi. Siis joonib õpilane alla kõik „…-ga” ja „peatusest, peatuses” — Märka-kastis teeb ta nendest reegli. Vanad sõnad: vihm (tund 51), kohtuma (tund 48), tasuta (tund 49).'),
       B.notice('056_d_notice', 'Märka: sõidan bussiga', [
         'Millega? buss → **bussiga**, tramm → **trammiga**, rong → **rongiga**, laev → **laevaga**',
         'Ilma -ga: ma lähen **jalgsi**.',
@@ -780,13 +786,23 @@ export const LESSONS = withShapes({
       ]),
     ],
     practice: [
+      teach(tag(B.adsmatch('056_p_signs', 'Sildid peatuses ja jaamas.', 'Loe silte. Mis silt sobib? Kirjuta lause juurde täht.', [
+        ['Peatus Telliskivi', 'Tramm 1: Viru → Telliskivi iga kümne minuti tagant. Pileti saad osta trammis kaardiga või telefoniga.'],
+        ['Tähelepanu!', 'Öösel kella ühest viieni tramm 1 ei sõida. Siis sõida bussiga 5 Balti jaama.'],
+        ['Balti jaam', 'Rongid ja bussid. Suur kohver on tasuta. Piletikassa on avatud iga päev kell 7–21.'],
+        ['Rattaparkla', 'Jalgrattad ainult siia. Parklal on katus. Öösel on parkla kinni.'],
+      ], [
+        ['Sa tuled peolt koju kell kaks öösel.', 'B'],
+        ['Sa tahad trammis pileti osta, aga sul ei ole sularaha.', 'A'],
+        ['Sul on suur kohver ja sa sõidad rongiga.', 'C'],
+        ['Sa tulid jalgrattaga ja väljas sajab vihma.', 'D'],
+      ]), { task: 'R07', level: 2 }),
+      'Harjuta algab lugemisega, 4 min: neli silti nagu linnas (peatus, teade, jaam, parkla), neli olukorda. Õpilane loeb olukorra ja otsib sildist mõtte, mitte ühe sõna (vihm → „Parklal on katus”, sularaha ei ole → „kaardiga või telefoniga”). Võti: B, A, C, D. Siis ütleb õpilane ühe lause oma peatuse sildist: Minu peatuses on kirjas …'),
       half(tag(B.gaps('056_p_gaps', 'Millega ja kus?', 'Vaata olukorda. Kirjuta sõna õiges vormis.', [
         'Sa ootad hommikul bussi. Sa seisad [peatuses]. (peatus)',
         'Sinu buss tuleb. Sa jooksed kiiresti [peatusesse]. (peatus)',
         'Sa tulid bussist välja. Sa kõnnid [peatusest] koju. (peatus)',
         'Sinu töö on kaugel. Sa sõidad tööle [bussiga]. (buss)',
-        'Ma elan kesklinnas. Ma sõidan kooli [trammiga]. (tramm)',
-        'Ma sõidan Tartusse ema juurde. Ma sõidan [rongiga]. (rong)',
         'Sõber tuleb Helsingist. Ta sõidab [laevaga]. (laev)',
         'Pood on maja kõrval. Ma lähen sinna [jalgsi]. (ilma bussita)',
         'Sinu kord: Ma sõidan tööle või kooli [bussiga|trammiga|rongiga|autoga|jalgrattaga] … (sinu tee)',
@@ -797,19 +813,13 @@ export const LESSONS = withShapes({
         ['Sõna 3', 'sõita', 'sõida'],
         ['Sõna 4', 'kassa', 'kasa'],
       ], 'half', 'g_notice'), { pronunciation: 'välted' }), { task: 'G13' }),
-      'Hääldusnurk, 5 min, neli minimaalpaari. Ütle igast reast võtmes oleva sõna (jaama, minna, sõita, kassa); õpilane valib. Selgita: lähen jaama (на станцию) — pikk aa; jama (чепуха) — lühike a; minna (идти) — pikk nn, mina (я) — lühike n; sõita — pikk t, sõida — lühem d. Siis varjutamine: loe „Ma lähen jaama ja sõidan rongiga.”, õpilane räägib kohe kaasa, kaks korda.'),
+      'Hääldusnurk, 4 min, neli minimaalpaari. Ütle igast reast võtmes oleva sõna (jaama, minna, sõita, kassa); õpilane valib. Selgita: lähen jaama (на станцию) — pikk aa; jama (чепуха) — lühike a; minna (идти) — pikk nn, mina (я) — lühike n; sõita — pikk t, sõida — lühem d. Siis varjutamine: loe „Ma lähen jaama ja sõidan rongiga.”, õpilane räägib kohe kaasa, kaks korda.'),
       teach(tag(B.speaking('056_p_pair', 'Paaris: kuidas sa koju sõidad?', 'Küsige teineteiselt. Vastake täislausega.', [
         'Kuidas sa koju sõidad? Kus sa bussi või trammi ootad?',
         'Kus sa maha tuled? Kui kaua sõit kestab?',
         'Sinu kord: ütle üks lause, kuidas sa poodi lähed.',
       ], [45, 75]), { task: 'S09', level: 3, fluency: true }),
       'Paaristöö tunnis, 4 min (üks-ühele: õpetaja küsib, siis vastab). Paranda ainult kahte vormi: bussiga (mitte „bussil”) ja peatuses / peatusesse / peatusest. Teisel korral räägitakse kiiremini. „Sinu kord” lause kirjutab õpilane ka Harjutasse.'),
-      teach(tag(B.examWriting('056_p_bike', 'Eksaminurk: visiitkaart.', 'Sõber tahab rattaga sõita. Kirjuta kaardi järgi 25–40 sõna.', 'teade', {
-        situation: 'Visiitkaart: Mart Saar · omanik · Rattalaenutus Ratas · Telliskivi 60, Tallinn · E–P kell 10–20 · tel 5566 7788.',
-        points: ['Kes on Mart Saar?', 'Kus rattalaenutus on?', 'Millal rattalaenutus on lahti?', 'Kuidas saab temaga ühendust võtta?'],
-        words: [25, 40], opening: 'Tere!',
-      }), { task: 'W03', harno: 'W1', level: 3 }),
-      'Eksaminurk nagu Harno A2 kirjutamise 1. osas: tekst visiitkaardi järgi, neli küsimust (kes, kus, millal, kontakt), eksamil vähemalt 25 sõna. 7 min, ilma abita. Olukord: sõber tahab laupäeval linna rattaga vaadata ja küsib, kust ratast saab. Kontrolli: neli punkti, terved laused, kella kümnest kaheksani (-st … -ni, moodul 10).'),
     ],
     transfer: [
       teach(tag(v6(B.rolecards('056_t_gap', 'Laupäev linnas: kuidas sinna saab?', 'Küsi partnerilt teed. Kirjuta tabelisse. Tehke plaan.',
@@ -908,8 +918,8 @@ export const LESSONS = withShapes({
       teach(tag(B.rolecards('057_p_pair', 'Paaris: mida tabloo näitab?', 'A on reisija, B vaatab pilti ja vastab. Siis vahetage.',
         'Sina oled reisija. Küsi: Mis kell väljub rong Tartusse? Mis platvormilt? Kas pean ümber istuma? Kas rong hilineb?',
         'Sina oled infolaud. Vaata tablood ja vasta: Rong väljub … platvormilt. Sinu kord: küsi, kuhu reisija sõidab.',
-        [], []), { task: 'S06', level: 3, fluency: true }),
-      'Paaristöö tunnis, 5 min (üks-ühele: õpetaja on reisija, siis infolaud). B kirjeldab pilti (tabloo) ja vastab selle järgi: neli rongi, üks hilineb, üks on tühistatud, ühega tuleb Tapal ümber istuda. Paranda ainult kahte vormi: väljub Tallinnast / saabub Tartusse ja teiselt platvormilt. „Sinu kord” lause kirjutab õpilane ka Harjutasse.'),
+        [], []), { task: 'S06', level: 3 }),
+      'Paaristöö tunnis, 5 min (üks-ühele: õpetaja on reisija, siis infolaud): päris infovahetus, reisija ei näe tablood ja peab vastuse järgi otsustama, mis rongiga ta sõidab. B kirjeldab pilti (tabloo) ja vastab selle järgi: neli rongi, üks hilineb, üks on tühistatud, ühega tuleb Tapal ümber istuda. Paranda ainult kahte vormi: väljub Tallinnast / saabub Tartusse ja teiselt platvormilt. „Sinu kord” lause kirjutab õpilane ka Harjutasse.'),
     ],
     transfer: [
       teach(tag(v6(B.examWriting('057_t_msg', 'Sõnum sõbrale: ma tulen rongiga.', 'Kirjuta sõbrale sõiduplaani järgi 30–50 sõna.', 'kiri', {
@@ -939,7 +949,29 @@ export const LESSONS = withShapes({
     discover: [
       teach(tag(v6(B.vocab('058_d_vocab', 'Tunni sõnad.', ['teade — объявление', 'reisija — пассажир', 'kassa — касса', 'täispilet — полный билет', 'sooduspilet — льготный билет', 'kehtima — быть действительным', 'tühistama — отменять', 'järgmine — следующий', 'vagun — вагон', 'raha tagasi saama — получить деньги обратно']),
         { review: ['tuul', 'libe', 'kohvik'] }), { topic: ['teade', 'teadet', 'teated', 'reisija', 'reisijad', 'kassa', 'kassas', 'kassast', 'kassapidaja', 'täispilet', 'sooduspilet', 'sooduspiletit', 'piletit', 'pileti', 'kehtima', 'kehtib', 'kehtivad', 'tühistama', 'tühistatud', 'järgmine', 'vagun', 'vagunis', 'vagunit', 'tagasi', 'platvormilt', 'platvormil', 'remont', 'automaat', 'sularahas', 'kaardiga', 'praam', 'sadamahoones', 'Helsingisse', 'Pärnusse', 'Narva', 'hinnatahvel', 'hinnatahvli'] }), planNote(P058)),
-      twice(teach(tag(B.examListen('058_d_clips', 'Eksaminurk: viis teadet.', 'Kuula jaama teateid kaks korda. Vali õige vastus.', 'choice', [
+      teach(tag(B.reading('058_d_board', 'Enne kuulamist: tabloo.', 'Enne kuulamist loe tablood. Vasta lühidalt.', 'Väljuvad rongid ja bussid, laupäev',
+        '8.45 · rong · Viljandi · platvorm 1 · õigel ajal\n\n9.10 · buss · Rakvere · platvorm 4 · hilineb 15 minutit\n\n9.30 · rong · Paldiski · platvorm 3 · tühistatud\n\n10.00 · buss · Kuressaare · platvorm 6 · õigel ajal\n\n10.45 · rong · Tapa · platvorm 2 · hilineb 5 minutit\n\nRongipileti saad osta kassast, automaadist või rongis. Kassa on avatud kell 7–20. Laupäeval on jaama kohvik kinni, aga kohvi saad osta automaadist teisel platvormil. Paldiski rongi asemel sõidab buss, see väljub kell 9.40 platvormilt 5. Kui sinu rong hilineb rohkem kui tund, saad kassast raha tagasi. Head reisi!',
+        [['Mis kell väljub rong Viljandisse?', '8.45|kell 8.45'], ['Mis platvormilt väljub buss Rakverre?', 'neljandalt|neljandalt platvormilt|4|platvorm 4'], ['Mis kell väljub buss Rakverre tegelikult?', '9.25|kell 9.25|veerand kümme'], ['Mis rong täna ei sõida?', 'Paldiski rong|rong Paldiskisse|Paldiski|9.30'], ['Millega saad täna Paldiskisse sõita?', 'bussiga|buss|bussiga kell 9.40'], ['Kust saad osta rongipileti?', 'kassast|automaadist|rongis|kassast, automaadist või rongis']], 'g_notice'), { task: 'R19', level: 2 }),
+      'Kuulamiseelne lugemine, 5 min: tabloo toob meelde sõnad väljub, platvorm, hilineb, tühistatud ja kellaajad (tund 57). Tablool on teised rongid kui teadetes, nii et vastuseid ette ei anta. Pärast ütleb õpilane: „Teates kuulan aega, platvormi ja põhjust.” — see on eksaminurga strateegia.'),
+      twice(teach(perClip(tag(B.examListen('058_d_clipsb', 'Eksaminurk: seitse teadet.', 'Kuula jaama teateid. Iga teade kõlab kaks korda. Vali õige vastus.', 'choice', [
+        'Teadustaja: Tähelepanu! Rong Tartusse väljub täna kell üheksa viisteist teiselt platvormilt, mitte esimeselt. Esimesel platvormil on remont. Palun minge teisele platvormile tunneli kaudu. Rongis on kuus vagunit. Esimeses vagunis on koht jalgratastele. Rong saabub Tartusse kell üksteist kakskümmend. Palun ärge unustage oma asju. Head reisi!',
+        'Teadustaja: Head reisijad! Buss Pärnusse hilineb täna kakskümmend minutit, sest tee on libe. Buss ei välju kell kaksteist, vaid kell kaksteist kakskümmend. Vanad piletid kehtivad. Palun oodake ootesaalis, seal on soe. Järgmine buss Pärnusse väljub kell neliteist. Sõit kestab kaks tundi. Vabandame!',
+        'Teadustaja: Tähelepanu! Rong Narva kell neliteist on täna tühistatud. Järgmine rong väljub kell kuusteist. Teie pilet kehtib ka selles rongis. Kui te ei taha oodata, saate raha tagasi kassast. Kassas saab osta ka bussipileti. Buss Narva väljub kell viisteist. Kassa on avatud kella kaheksani.',
+        'Teadustaja: Kallid reisijad! Selles rongis ei ole täna kohvikut. Viimases vagunis on automaat. Seal saab osta kohvi, teed ja võileibu. Tass kohvi maksab kaks eurot. Maksta saab ainult kaardiga, sularaha automaat ei võta. Automaat töötab hommikul kella seitsmest õhtul kella kümneni. Vabandame!',
+        'Teadustaja: Tähelepanu! Tugeva tuule pärast ei sõida täna laev Helsingisse kell kaheksa. Järgmine laev väljub kell üksteist. Palun oodake sadamahoones. Seal on soe ja kohvik on lahti. Kohvikus saab osta sooja suppi ja võileibu. Teie pilet kehtib ka selles laevas.',
+        'Teadustaja: Head reisijad! Keegi unustas kolmandale platvormile, Tartu bussi juurde, sinise kohvri. Kelle kohver see on? Kohver on nüüd infolauas. Kohvril on silt, aga nime ei ole. Infolaud on avatud kella kümneni õhtul. Palun võtke kaasa ID-kaart.',
+        'Teadustaja: Tähelepanu! Esmaspäeval on püha. Linnabussid sõidavad siis nagu pühapäeval. Esimene buss väljub kell seitse, mitte kell kuus. Sõiduplaani leiate peatusest ja internetist. Pileti saate osta telefoniga või bussijuhilt. Viimane buss väljub kell kümme õhtul. Head püha!',
+      ], [
+        ['Mis platvormilt väljub rong Tartusse?', 'teiselt', 'esimeselt', 'kuuendalt'],
+        ['Mis kell väljub buss Pärnusse?', 'kell 12.20', 'kell 12.00', 'kell 12.40'],
+        ['Mida saab kassas teha?', 'saada raha tagasi', 'osta kohvi', 'oodata rongi'],
+        ['Kuidas saab rongis kohvi eest maksta?', 'kaardiga', 'sularahas', 'telefoniga'],
+        ['Miks laev kell kaheksa ei sõida?', 'tugev tuul', 'remont', 'libe tee'],
+        ['Kus on sinine kohver nüüd?', 'infolauas', 'kolmandal platvormil', 'Tartu bussis'],
+        ['Mis kell väljub esmaspäeval esimene buss?', 'kell 7.00', 'kell 6.00', 'kell 8.00'],
+      ], 'g_listen'), { task: 'L01', harno: 'L1', level: 3 })),
+      'Tunni sisend ja eksaminurk nagu Harno A2 kuulamise 1. osas, täies vormis: seitse lühikest teadet (igaüks ≈ 20–25 s), kolm valikut, iga teade kõlab kaks korda; igal teatel on oma mängimisnupp nagu e-eksamil. 10 min, ilma abita. Kuulamisstrateegia: „Loe enne küsimus ja kolm vastust. Kuula ainult seda infot.” Siis loe stsenaariumist kõik „kehtib, tühistatud, järgmine rong, raha tagasi” — Märka-kastis harjutab õpilane kassa küsimusi. Vanad sõnad: tuul (tund 51), libe (tund 53), kohvik (tund 46). Uus salvestus (058_d_clipsb, seitse klippi).'), true),
+      hide(twice(B.examListen('058_d_clips', 'Eksaminurk: viis teadet.', 'Kuula jaama teateid kaks korda. Vali õige vastus.', 'choice', [
         'Teadustaja: Tähelepanu! Rong Tartusse väljub täna kell üheksa viisteist teiselt platvormilt, mitte esimeselt. Esimesel platvormil on remont. Palun minge teisele platvormile tunneli kaudu. Rongis on kuus vagunit.',
         'Teadustaja: Head reisijad! Buss Pärnusse hilineb täna kakskümmend minutit, sest tee on libe. Buss väljub kell kaksteist kakskümmend. Vanad piletid kehtivad. Vabandame!',
         'Teadustaja: Tähelepanu! Rong Narva kell neliteist on täna tühistatud. Järgmine rong väljub kell kuusteist. Teie pilet kehtib ka selles rongis. Raha saab tagasi kassast. Kassa on avatud kella kaheksani.',
@@ -951,8 +983,7 @@ export const LESSONS = withShapes({
         ['Mida saab kassas teha?', 'saada raha tagasi', 'osta kohvi', 'oodata rongi'],
         ['Kuidas saab rongis kohvi eest maksta?', 'kaardiga', 'sularahas', 'telefoniga'],
         ['Miks laev kell kaheksa ei sõida?', 'tugev tuul', 'remont', 'libe tee'],
-      ], 'g_listen'), { task: 'L01', harno: 'L1', level: 3 }),
-      'Tunni sisend ja eksaminurk nagu Harno A2 kuulamise 1. osas: lühikesed teated (≈ 15–20 s), kolm valikut, iga teade kõlab kaks korda (eksamil on 7 teadet). 9 min. Kuulamisstrateegia: „Loe enne küsimus ja kolm vastust. Kuula ainult seda infot.” Siis loe stsenaariumist kõik „kehtib, tühistatud, järgmine rong, raha tagasi” — Märka-kastis harjutab õpilane kassa küsimusi. Vanad sõnad: tuul (tund 51), libe (tund 53), kohvik (tund 46).'), true),
+      ], 'g_listen')), 'v6 (2026-12-08): viis teadet → seitse teadet nagu eksamil, igal teatel oma salvestus (058_d_clipsb); vana salvestus jääb alles'),
       B.notice('058_d_notice', 'Märka: kaks piletit', [
         'Üks **pilet** · kaks **piletit** · kolm **sooduspiletit**',
         'Küsimus: **Kas** pilet kehtib? **Mis kell** rong väljub? **Kust** see väljub? **Kui palju** pilet maksab?',
@@ -983,22 +1014,23 @@ export const LESSONS = withShapes({
         ['Lause 4', 'vastus', 'küsimus'],
       ], 'half', 'g_listen'), { pronunciation: 'intonatsioon' }), { task: 'G04' }),
       'Hääldusnurk, 4 min. Loe: 1 „Kas pilet kehtib?” 2 „Pilet kehtib.” 3 „Mis kell rong väljub?” 4 „Rong väljub kell kaks.” Õpilane valib, siis kordab iga lause kaks korda (varjutamine). Eesti küsimus Kas …? ja Mis kell …? läheb lõpus alla — küsimuse teeb küsisõna, mitte hääl üles (vene keeles läheb hääl üles). Rõhk on küsisõnal (KAS, MIS kell).')),
-      half(tag(B.adsmatch('058_p_ads', 'Mis pilet sobib?', 'Mis pilet sobib? Kirjuta lause juurde A, B või C.', [
-        ['Linnakaart 30 päeva', 'Bussid ja trammid 30 päeva: 30 eurot. Sõida nii palju, kui tahad.'],
-        ['Sooduspilet', 'Õpilasele ja pensionärile on rongipilet poole odavam. Võta kaasa õpilaspilet või pensionäri kaart.'],
-        ['Perepilet', 'Laupäeval ja pühapäeval sõidavad kaks täiskasvanut ja nende lapsed rongiga ühe hinnaga: 25 eurot.'],
+      tag(B.adsmatch('058_p_ads', 'Mis pilet sobib?', 'Mis pilet sobib? Kirjuta lause juurde A, B või C.', [
+        ['Linnakaart 30 päeva', 'Bussid ja trammid 30 päeva: 30 eurot. Sõida nii palju, kui tahad, ka õhtul ja nädalavahetusel. Kaardi saad osta kioskist või telefoniga. Kaart kehtib ainult linnas, mitte rongis. Lastele maksab kaart 15 eurot.'],
+        ['Sooduspilet', 'Õpilasele ja pensionärile on rongipilet poole odavam. Võta kaasa õpilaspilet või pensionäri kaart, sest kontrolör küsib seda rongis. Kui kaarti ei ole, pead maksma täispileti. Sooduspileti saad osta kassast või internetist.'],
+        ['Perepilet', 'Laupäeval ja pühapäeval sõidavad kaks täiskasvanut ja nende lapsed rongiga ühe hinnaga: 25 eurot. Alla seitsmeaastased lapsed sõidavad alati tasuta. Perepilet kehtib ainult rongis, mitte bussis. Perepileti saad osta kassast või internetist.'],
       ], [
         ['Sa sõidad iga päev trammiga tööle.', 'A'],
         ['Sa oled õpilane ja sõidad rongiga Tartusse.', 'B'],
         ['Sa sõidad laupäeval perega Pärnusse.', 'C'],
         ['Sinu vanaema on pensionär ja sõidab rongiga.', 'B'],
         ['Sa sõidad kuu aega bussiga kooli.', 'A'],
-      ]), { task: 'R01', level: 2 })),
+        ['Sa sõidad pühapäeval emaga ja oma viieaastase pojaga Tartusse.', 'C'],
+      ]), { task: 'R01', level: 2 }),
       teach(tag(B.rolecards('058_p_pair', 'Paaris: kaardi järgi kassas.', 'A küsib kaardi märksõnadega, B vastab. Siis vahetage.',
         'Sina küsid bussi kohta Pärnusse. Märksõnad: Mis kell? Kust? Kui palju? Sooduspilet? Tagasi?',
         'Sina küsid rongi kohta Tartusse. Märksõnad: Mis kell? Mis platvormilt? Kui palju? Ümber istuda? Tagasi?',
-        ['Mis kell buss väljub?', 'Kust see väljub?', 'Kui palju pilet maksab?', 'Kas on sooduspilet?'], ['Buss väljub kell …', 'See väljub … platvormilt.', 'Täispilet maksab …, sooduspilet …']), { task: 'S03', level: 3, fluency: true }),
-      'Paaristöö tunnis, 8 min, ideekaardi moodi: üks küsib märksõnade järgi, teine vastab, siis vahetage. Vastaja vaatab kassa hinnatahvlit (pilt): Pärnu buss 10.30, platvorm 3, 9 € / sooduspilet 6 €, viimane buss tagasi 19.00; Tartu rong 9.15, platvorm 2, 11 € / 6 €, otse, viimane rong tagasi 20.10. Üks-ühele: õpetaja on partner. Paranda ainult kaks piletit ja Kas …? küsimus. „Sinu kord”: õpilane küsib sama kaardiga oma päris sõidu kohta.'),
+        ['Mis kell buss väljub?', 'Kust see väljub?', 'Kui palju pilet maksab?', 'Kas on sooduspilet?'], ['Buss väljub kell …', 'See väljub … platvormilt.', 'Täispilet maksab …, sooduspilet …']), { task: 'S03', level: 3 }),
+      'Paaristöö tunnis, 7 min, ideekaardi moodi (päris infovahetus: küsija ei näe hinnatahvlit ja otsustab vastuse järgi, mis sõit talle sobib): üks küsib märksõnade järgi, teine vastab, siis vahetage. Vastaja vaatab kassa hinnatahvlit (pilt): Pärnu buss 10.30, platvorm 3, 9 € / sooduspilet 6 €, viimane buss tagasi 19.00; Tartu rong 9.15, platvorm 2, 11 € / 6 €, otse, viimane rong tagasi 20.10. Üks-ühele: õpetaja on partner. Paranda ainult kaks piletit ja Kas …? küsimus. „Sinu kord”: õpilane küsib sama kaardiga oma päris sõidu kohta.'),
     ],
     transfer: [
       teach(tag(v6(B.rolecards('058_t_desk', 'Rong on tühistatud.', 'A on reisija, B on kassapidaja. Leidke lahendus.',
@@ -1009,7 +1041,7 @@ export const LESSONS = withShapes({
         support: ['Minu rong on tühistatud. Mis kell …?', 'Kas minu pilet kehtib?', 'Siis ma sõidan …-ga.'],
         stretch: 'Küsi rongipileti raha tagasi ja ütle, miks.',
       }), { task: 'S10', main: true, level: 4 }),
-      'Rollimäng, 9 min. A peab kell 13 Tartus olema, nii et järgmine rong (14.10) on liiga hilja. Hea lahendus: buss kell 10.30 (saabub 13.00), rongipileti raha tagasi, bussipilet 9 €. B ütleb kõik info alles siis, kui A küsib. Siis vahetage rollid. Üks-ühele: õpetaja on kassapidaja ja vastab lühidalt. Paranda ainult kahte vormi: kaks piletit ja Kas …? küsimus. Abikaart: kolm lausealgust (märgi kasutamine). Lisaväljakutse: raha tagasi.'),
+      'Rollimäng, 8 min. A peab kell 13 Tartus olema, nii et järgmine rong (14.10) on liiga hilja. Hea lahendus: buss kell 10.30 (saabub 13.00), rongipileti raha tagasi, bussipilet 9 €. B ütleb kõik info alles siis, kui A küsib. Siis vahetage rollid. Üks-ühele: õpetaja on kassapidaja ja vastab lühidalt. Paranda ainult kahte vormi: kaks piletit ja Kas …? küsimus. Abikaart: kolm lausealgust (märgi kasutamine). Lisaväljakutse: raha tagasi.'),
       homeTask(teach(tag(B.speaking('058_t_home', 'Kodus: häälsõnum sõbrale.', 'Salvesta 45 sekundit: sinu rong on tühistatud. Harjuta → moodul 12.', [
         'Ütle sõbrale: mis juhtus, mis kell sa nüüd tuled ja millega?',
       ], [45, 60]), { task: 'S15' }),
@@ -1100,8 +1132,8 @@ export const LESSONS = withShapes({
         stretch: 'Lisa üks lause: mis läks valesti?',
       }), { task: 'W05', main: true, level: 4 }),
       'Põhiülesanne, 9 min, mooduli viimane tund — ilma antud alguse ja valmis lauseteta, abikaart on ainult märksõnad: oma lugu (päris või välja mõeldud) ühest reisist. Siis kaaslase vastus (mooduli kaaslase vahetus): lehed liiguvad, kaaslane loeb ja kirjutab alla ühe küsimuse (Kas praamil oli külm? Kellega sa sõitsid?). Üks-ühele: õpetaja on kaaslane. Kontrolli: minevik (käisin, sõitsin, jõudsin, tulin), käisin + kus? (Tartus), jõudsin + kuhu? (Tartusse). Lisaväljakutse: mis läks valesti.'),
-      half(teach(tag(v6(B.writing('059_t_peer', 'Kaaslase küsimus.', 'Loe kaaslase reisilugu. Kirjuta üks küsimus ja üks kiitus.', [2, 3], [], 0, 'g_read'), { lines: 3 }), { task: 'W10', level: 3 }),
-      'Kaaslase vastus kirjas, 3 min: küsimus peab olema loo kohta (mitte „Kuidas läheb?”), teine lause ütleb, mis loos meeldis (Mulle meeldis, et …). Kirjutaja loeb küsimuse ja vastab sellele väljumisel ühe lausega.')),
+      half(teach(tag(v6(B.writing('059_t_peer', 'Loe kaaslase lugu.', 'Loe kaaslase lugu. Vasta: kuhu, millega, millal? Kirjuta üks küsimus.', [3, 4], [], 0, 'g_read'), { lines: 4 }), { task: 'R15', level: 3 }),
+      'Kaaslase lugu kui lugemistekst, 4 min: lehed liiguvad, õpilane loeb kaaslase loo tähenduse pärast ja kirjutab kolm lühivastust (kuhu? millega? millal tagasi?) — kui vastust ei leia, on loos punkt puudu ja see on kirjutajale tagasiside. Siis üks küsimus loo kohta (mitte „Kuidas läheb?”). Kirjutaja loeb vastused ja küsimuse ning vastab väljumisel ühe lausega.')),
       half(homeTask(teach(tag(B.speaking('059_t_home', 'Kodus: minu reis.', 'Salvesta oma reisilugu ja vastus kaaslasele. Harjuta → moodul 12.', [
         'Loe oma lugu ette. Lisa lõppu vastus kaaslase küsimusele.',
       ], [45, 60]), { task: 'S15' }),
