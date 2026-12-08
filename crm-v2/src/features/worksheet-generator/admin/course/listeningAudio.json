@@ -1029,6 +1029,11 @@
     "seconds": 114.7,
     "hash": "8185227e95fb1ce8bd197328c6402b1c494b8ef0"
   },
+  "a2-068:068_d_friends": {
+    "src": "/audio/a2-068/068_d_friends.mp3",
+    "seconds": 110.1,
+    "hash": "cd5f23d321c438d34ac8fdcf7444a2e2fd5c7c24"
+  },
   "a2-068:068_p_talk": {
     "src": "/audio/a2-068/068_p_talk.mp3",
     "seconds": 155.7,
@@ -1043,6 +1048,11 @@
     "src": "/audio/a2-069/069_d_radio.mp3",
     "seconds": 140.1,
     "hash": "4d327a8ed9b413a0c32db577701317f3c2b5f6f3"
+  },
+  "a2-069:069_d_tips": {
+    "src": "/audio/a2-069/069_d_tips.mp3",
+    "seconds": 91.3,
+    "hash": "d2e71f7345ef0586396df6e6d994a1a957e56f02"
   },
   "a2-069:069_p_numbers": {
     "src": "/audio/a2-069/069_p_numbers.mp3",
@@ -1064,10 +1074,20 @@
     "seconds": 69.6,
     "hash": "892dde088e8421051619668e4650ae1e48b4f5f0"
   },
+  "a2-070:070_t_l2b": {
+    "src": "/audio/a2-070/070_t_l2b.mp3",
+    "seconds": 49.5,
+    "hash": "da4f62d4c9fad1f2c87af4b10c524df29e25d47f"
+  },
   "a2-070:070_t_l3": {
     "src": "/audio/a2-070/070_t_l3.mp3",
     "seconds": 32.4,
     "hash": "76eae1fae0baf08eeae89c40e519ed2b7b53f8d1"
+  },
+  "a2-070:070_t_l3b": {
+    "src": "/audio/a2-070/070_t_l3b.mp3",
+    "seconds": 32,
+    "hash": "0118df170e09514be05036f9f5c44300a8b35232"
   },
   "a2-070:070_t_l4": {
     "src": "/audio/a2-070/070_t_l4.mp3",

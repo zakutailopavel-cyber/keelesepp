@@ -337,6 +337,38 @@
       "lines": [
         "Vene keeles „не забудь” — eesti keeles ära unusta (ära + sina-vorm)."
       ]
+    },
+    "066_d_notice": {
+      "lessons": [
+        "a2-066"
+      ],
+      "lines": [
+        "Vene keeles „хожу на курс” — eesti keeles käin kursusel (kus?), mitte „käin kursusele”."
+      ]
+    },
+    "067_d_notice": {
+      "lessons": [
+        "a2-067"
+      ],
+      "lines": [
+        "Vene keeles „повторите, пожалуйста” — eesti keeles palun korrake (teie-vorm)."
+      ]
+    },
+    "068_d_notice": {
+      "lessons": [
+        "a2-068"
+      ],
+      "lines": [
+        "Vene keeles „я буду ходить” — eesti keeles ma hakkan käima (hakkama + ma-vorm)."
+      ]
+    },
+    "069_d_notice": {
+      "lessons": [
+        "a2-069"
+      ],
+      "lines": [
+        "Vene keeles „два раза в неделю” — eesti keeles kaks korda nädalas (nädal → nädalas)."
+      ]
     }
   }
 }
