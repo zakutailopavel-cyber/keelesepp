@@ -1,3 +1,9 @@
+## 2026-12-08 — Avalik sait: „Logi sisse” on alati nähtav (agent/www-login-visible)
+
+- Omanik: õpilane ei leidnud sülearvutis „Logi sisse” ega pääsenud tundi. `site.css` peitis selle laiusel 961–1320 px ja telefonis (ainult menüüs).
+- Nüüd: sülearvutis annab teed WhatsAppi ikoon, telefonis on „Logi sisse” väike nupp menüü kõrval (≤380 px WhatsAppi ikoon peidus). Kontroll: 360–1440 px, päis ei lähe üle.
+- Avaldamine: `vercel deploy --prod` värskest main'ist.
+
 ## 2026-12-08 — Tahvel: vaba „Reegel” järjehoidja on väike sinine silt (agent/board-rule-chip)
 
 - Omaniku ekraanipilt: õpetaja pani reegli järjehoidja õpilase kirjutamisväljale; tahvlil oli suur tühi kollane leht (ainult pealkiri), mis kattis kirjutamisread.
