@@ -401,6 +401,102 @@
       "lines": [
         "Vene keeles „спасибо за приглашение” — eesti keeles aitäh kutse eest (kelle? mille? + eest)."
       ]
+    },
+    "076_d_notice": {
+      "lessons": [
+        "a2-076"
+      ],
+      "lines": [
+        "Vene keeles „я не ходил” — eesti keeles ma ei käinud (mitte „ei käisin”)."
+      ]
+    },
+    "077_d_notice": {
+      "lessons": [
+        "a2-077"
+      ],
+      "lines": [
+        "Vene keeles „сначала …, потом …, наконец …” — eesti keeles kõigepealt …, siis …, lõpuks … (+ tegusõna)."
+      ]
+    },
+    "078_d_notice": {
+      "lessons": [
+        "a2-078"
+      ],
+      "lines": [
+        "Vene keeles „в прошлую пятницу, два дня назад” — eesti keeles eelmisel reedel, kaks päeva tagasi."
+      ]
+    },
+    "079_d_notice": {
+      "lessons": [
+        "a2-079"
+      ],
+      "lines": [
+        "Vene keeles „я бывал в Тарту” — eesti keeles ma olen Tartus käinud (olema + nud)."
+      ]
+    },
+    "081_d_notice": {
+      "lessons": [
+        "a2-081"
+      ],
+      "lines": [
+        "Vene keeles „я пойду, мы поедем” — eesti keeles olevik: ma lähen, me sõidame (+ aeg)."
+      ]
+    },
+    "082_d_notice": {
+      "lessons": [
+        "a2-082"
+      ],
+      "lines": [
+        "Vene keeles „мне подходит” — eesti keeles mulle sobib (kellele? + sobib)."
+      ]
+    },
+    "083_d_notice": {
+      "lessons": [
+        "a2-083"
+      ],
+      "lines": [
+        "Vene keeles „если пойдёт дождь” — eesti keeles kui sajab (olevik, mitte tulevik)."
+      ]
+    },
+    "084_d_notice": {
+      "lessons": [
+        "a2-084"
+      ],
+      "lines": [
+        "Vene keeles „вместо шести” — eesti keeles kella kuue asemel (mitte „kell kuus asemel”)."
+      ]
+    },
+    "086_d_notice": {
+      "lessons": [
+        "a2-086"
+      ],
+      "lines": [
+        "Vene keeles „просим не парковать” — eesti keeles palume mitte parkida (mitte + da-vorm)."
+      ]
+    },
+    "087_d_notice": {
+      "lessons": [
+        "a2-087"
+      ],
+      "lines": [
+        "Vene keeles „с третьей платформы” — eesti keeles kolmandalt perroonilt (kust? -lt)."
+      ]
+    },
+    "088_d_notice": {
+      "lessons": [
+        "a2-088"
+      ],
+      "lines": [
+        "Vene keeles „выберите / выбери” — eesti keeles valige / vali (teie / sina)."
+      ]
+    },
+    "089_d_notice": {
+      "lessons": [
+        "a2-089"
+      ],
+      "lines": [
+        "Vene keeles „двенадцатого ноября” — eesti keeles kaheteistkümnendal novembril (järgarv + -l)."
+      ]
     }
   }
 }
