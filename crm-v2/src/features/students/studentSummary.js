@@ -1,0 +1,346 @@
+// „Kokkuvõte” (owner 2026-12-08, step 1 of 2 — the data layer only; the view waits for the OK on
+// docs/review/kokkuvote-mockup-2026-12.html): one summary of a learner from what the CRM already measures. Pure: no
+// Firestore, no React, nothing is written. Every part reuses the function that already owns that number:
+//   verdict     studentVerdict.js (+ skillEstimate.js, autoSkills.js — the same chain as SkillEstimateCard)
+//   criteria    the same rows; trend = last 30 days against the 30 days before (path skills: skillEstimate's 4 weeks)
+//   mistakes    lesson recordings (analysis.errors: said → corrected) + worksheet errorLog, grouped by the grammar rule
+//               of ruleForFix.js (else the analyser's error kind, else the task)
+//   lessons     the lesson journal + lessonVerdict.js of the recorded lesson of that day
+//   course      buildTopicCatalog (Õppevara) + the assessment sheet of a module („Kontroll N”) → gradeSuggestion.js
+//   review      Harjuta (practice/grammarStats.js) only from lessons already held (coveredPool, owner 2026-12-01)
+// Missing data is `noData` / null, never 0. Field names and gaps: docs/KOKKUVOTE_MODEL.md.
+import { buildTopicCatalog } from '../calendar/lessonTopic.js';
+import { suggestedGrade } from '../homework/gradeSuggestion.js';
+import { ruleForFix } from '../grammar-rules/ruleForFix.js';
+import { groupRecordings } from '../lesson-recording/lessonTimeline.js';
+import { lessonTrend } from '../lesson-recording/lessonTrend.js';
+import { lessonVerdict } from '../lesson-recording/lessonVerdict.js';
+import { cleanGrammar, mistakeItems, topicPath, topicsOf } from '../practice/grammarStats.js';
+import { fullSentence } from '../practice/engine/items.js';
+import { coveredPool } from '../practice/studentPractice.js';
+import { heldCourseLessons, lessonProgress, progressMap } from '../self-study/selfStudyModel.js';
+import { autoSkills } from './autoSkills.js';
+import { courseKeyFor, coursePath } from './levelProgress.js';
+import { estimateLevels, skillEstimate } from './skillEstimate.js';
+import { attendanceOf, homeworkOf, studentVerdict } from './studentVerdict.js';
+
+const DAY = 24 * 60 * 60 * 1000;
+export const WINDOW_DAYS = 30;
+export const MISTAKE_LESSONS = 5;
+export const MISTAKES_MAX = 4;
+export const LESSONS_MAX = 4;
+export const REVIEW_MAX = 5;
+// Harjuta as a habit: 3 practice days a week = 100 % (owner plan to Dec 4: „Harjuta habit”); an assumption, see docs
+export const HARJUTA_WEEK_GOAL = 3;
+
+const time = (value) => {
+  if (!value) return 0;
+  if (typeof value?.toMillis === 'function') return value.toMillis();
+  const t = Date.parse(value);
+  return Number.isNaN(t) ? 0 : t;
+};
+const day = (value) => String(value || '').slice(0, 10);
+const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+const clean = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
+const lowerFirst = (text) => (text ? text.charAt(0).toLocaleLowerCase('et') + text.slice(1) : '');
+const capital = (text) => (text ? text.charAt(0).toLocaleUpperCase('et') + text.slice(1) : '');
+const isHeld = (lesson) => !lesson?.status || lesson.status === 'Toimunud';
+const isAbsent = (lesson) => String(lesson?.status || '').startsWith('Puudus');
+
+// the 8 rows of the mockup, in its order; `from` = the studentVerdict criterion it reads
+export const CRITERIA = [
+  { key: 'listening', label: 'Kuulamine', from: 'listening' },
+  { key: 'reading', label: 'Lugemine', from: 'reading' },
+  { key: 'writing', label: 'Kirjutamine', from: 'writing' },
+  { key: 'speaking', label: 'Rääkimine', from: 'speaking' },
+  { key: 'grammar', label: 'Grammatika', from: 'grammar' },
+  { key: 'vocabulary', label: 'Sõnavara', from: 'vocabulary' },
+  { key: 'attendance', label: 'Kohalkäimine', from: 'attendance' },
+  { key: 'homework', label: 'Kodutöö ja Harjuta', from: 'homework' },
+];
+
+// ---------------------------------------------------------------- criteria
+
+const writingRow = (assignments, now) => autoSkills({ assignments, now }).find((row) => row.skill === 'Kirjutamine') || null;
+const doneBy = (assignments, cutoff) => assignments.filter((a) => a?.status !== 'done' || (time(a.completedAt) && time(a.completedAt) <= cutoff));
+
+// Harjuta practice days (users/{uid}.practice.days, 'YYYY-MM-DD') in the window ending at `end`
+export function harjutaOf(days = [], end = Date.now(), windowDays = WINDOW_DAYS) {
+  const from = iso(end - windowDays * DAY); const to = iso(end);
+  const list = [...new Set((Array.isArray(days) ? days : []).map(day).filter((d) => d > from && d <= to))];
+  if (!list.length) return { days: 0, pct: null };
+  const goal = (windowDays / 7) * HARJUTA_WEEK_GOAL;
+  return { days: list.length, pct: Math.min(100, Math.round((list.length / goal) * 100)) };
+}
+
+// the habit numbers of one 30-day window ending at `end` (for the trend)
+function habitWindow(key, { lessons, assignments, harjutaDays }, end) {
+  if (key === 'attendance') { const a = attendanceOf(lessons, end, WINDOW_DAYS); return a.enough ? a.pct : null; }
+  const hw = homeworkOf(assignments, end, WINDOW_DAYS);
+  return combineHomework(hw.enough ? hw.pct : null, harjutaOf(harjutaDays, end).pct);
+}
+const combineHomework = (homework, harjuta) => {
+  const parts = [homework, harjuta].filter((n) => n !== null && n !== undefined);
+  return parts.length ? Math.round(parts.reduce((n, x) => n + x, 0) / parts.length) : null;
+};
+const delta = (nowPct, pastPct) => (nowPct === null || pastPct === null ? null : nowPct - pastPct);
+
+function buildCriteria({ verdict, estimate, assignments, lessons, harjutaDays, now }) {
+  const byKey = new Map(verdict.criteria.map((c) => [c.key, c]));
+  const before = now - WINDOW_DAYS * DAY;
+  return CRITERIA.map(({ key, label, from }) => {
+    const c = byKey.get(from) || null;
+    if (key === 'homework') {
+      const hw = c?.enough ? c.pct : null;
+      const harjuta = harjutaOf(harjutaDays, now);
+      const pct = combineHomework(hw, harjuta.pct);
+      const data = { lessons, assignments, harjutaDays };
+      const basis = [c?.basis, harjuta.days ? `Harjuta ${harjuta.days} päeva / ${WINDOW_DAYS} p` : 'Harjuta pole kasutanud'].filter(Boolean).join(' · ');
+      return { key, label, pct, trend: pct === null ? null : delta(habitWindow(key, data, now), habitWindow(key, data, before)), noData: pct === null, basis };
+    }
+    const pct = c?.enough ? c.pct : null;
+    let trend = null;
+    if (pct !== null && key === 'attendance') trend = delta(habitWindow(key, { lessons }, now), habitWindow(key, { lessons }, before));
+    else if (pct !== null && key === 'writing') {
+      const past = writingRow(doneBy(assignments, before), before);
+      const nowRow = writingRow(assignments, now);
+      trend = past && nowRow && past.items >= 8 ? delta(nowRow.pct, past.pct) : null;
+    } else if (pct !== null) trend = estimate.skills.find((s) => s.key === key)?.trend ?? null;
+    return { key, label, pct, trend, noData: pct === null, basis: c?.basis || '' };
+  });
+}
+
+// ---------------------------------------------------------------- mistakes
+
+// the lesson days the mistakes look at: the newest MISTAKE_LESSONS held lessons (journal + recordings); no lessons →
+// the last WINDOW_DAYS days
+function mistakeWindow(lessons, grouped, now) {
+  const days = [...new Set([
+    ...lessons.filter(isHeld).map((l) => day(l.date)),
+    ...grouped.map((r) => day(r.startedAt)),
+  ].filter((d) => d && d <= iso(now)))].sort().reverse();
+  return days.length ? days[Math.min(days.length, MISTAKE_LESSONS) - 1] : iso(now - WINDOW_DAYS * DAY);
+}
+
+const KIND_LABEL = { 'sõnajärg': 'Sõnajärg', vorm: 'Sõna vorm', 'sõna puudu': 'Sõna on puudu', 'liigne sõna': 'Liigne sõna', 'sõnavara': 'Sõnavalik' };
+function groupOf(wrong, right, fallback) {
+  const rule = wrong && right ? ruleForFix(wrong, right) : null;
+  if (rule) return { key: `rule:${rule.id}`, label: rule.title, ruleId: rule.id };
+  return fallback;
+}
+
+/**
+ * Recurring error types since the window start: recordings (`analysis.errors` {said, corrected, kind, unsure}) and
+ * worksheet `errorLog` entries ({key, answer} of the sheet studio — read through `describe`, or the older
+ * {given, correct, blockLabel}). describe(worksheetDoc, errorLog) → [{ answer, expected, task }] (errorText.js) is
+ * passed in, so this file does not load every worksheet block.
+ */
+export function recurringMistakes({ grouped = [], assignments = [], since = '', describe = null, max = MISTAKES_MAX } = {}) {
+  const groups = new Map();
+  const add = (g, wrong, right, source) => {
+    const entry = groups.get(g.key) || { key: g.key, label: g.label, ruleId: g.ruleId || null, count: 0, sources: new Set(), example: null };
+    entry.count += 1;
+    entry.sources.add(source);
+    if (!entry.example && wrong && right) entry.example = { wrong, right };
+    groups.set(g.key, entry);
+  };
+  for (const r of grouped) {
+    if (r?.status !== 'done' || day(r.startedAt) < since || !Array.isArray(r.analysis?.errors)) continue;
+    for (const e of r.analysis.errors) {
+      const wrong = clean(e?.said); const right = clean(e?.corrected);
+      if (e?.unsure || !wrong || !right) continue;
+      const kind = clean(String(e.kind || '').split(',')[0]).toLocaleLowerCase('et');
+      add(groupOf(wrong, right, { key: `kind:${kind || 'muu'}`, label: KIND_LABEL[kind] || capital(kind) || 'Muu viga' }), wrong, right, 'lesson');
+    }
+  }
+  for (const a of assignments) {
+    if (a?.status !== 'done' || day(a.completedAt) < since || !Array.isArray(a.errorLog) || !a.errorLog.length) continue;
+    let described = null;
+    if (describe && a.worksheetDoc) { try { described = describe(a.worksheetDoc, a.errorLog); } catch { described = null; } }
+    a.errorLog.forEach((entry, index) => {
+      const d = described?.[index];
+      const wrong = clean(d ? d.answer : entry?.given ?? entry?.answer);
+      const right = clean(d ? d.expected : entry?.correct ?? entry?.expected);
+      if (!wrong || wrong === '(vastamata)' || !right) return;
+      const task = clean(d?.task || entry?.blockLabel || '').replace(/^Ülesanne \d+\s*·\s*/, '');
+      add(groupOf(wrong, right, { key: `task:${task.toLocaleLowerCase('et') || 'tööleht'}`, label: task || 'Töölehe ülesanne' }), wrong, right, 'sheet');
+    });
+  }
+  return [...groups.values()]
+    .filter((g) => g.count >= 2 || groups.size <= max)
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'et'))
+    .slice(0, max)
+    .map((g) => ({ key: g.key, label: g.label, ruleId: g.ruleId, count: g.count, sources: [...g.sources].sort(), example: g.example }));
+}
+
+// ---------------------------------------------------------------- lessons
+
+const SHEET_GOOD = 75;
+const SHEET_WEAK = 50;
+function lessonTag(lesson, { rowsByDay, trendRows, assignments }) {
+  if (isAbsent(lesson)) return 'puudus';
+  const row = rowsByDay.get(day(lesson.date));
+  if (row) {
+    const v = lessonVerdict(row, trendRows.filter((r) => day(r.date) < day(lesson.date)));
+    if (v.tone === 'good') return 'hästi';
+    if (v.tone === 'watch' || v.tone === 'alarm') return 'kordame';
+  }
+  if (lesson.topicLessonId) {
+    const pcts = assignments.filter((a) => a.lessonId === lesson.topicLessonId && a.status === 'done' && Number.isFinite(a.score?.pct)).map((a) => a.score.pct);
+    if (pcts.length) {
+      const avg = pcts.reduce((n, p) => n + p, 0) / pcts.length;
+      if (avg >= SHEET_GOOD) return 'hästi';
+      if (avg < SHEET_WEAK) return 'kordame';
+    }
+  }
+  return null;
+}
+
+function lastLessons({ lessons, grouped, assignments, now }) {
+  const trendRows = lessonTrend(grouped);
+  const rowsByDay = new Map(trendRows.map((r) => [day(r.date), r]));
+  return lessons
+    .filter((l) => day(l.date) && day(l.date) <= iso(now) && l.status !== 'Tühistatud' && (isHeld(l) || isAbsent(l)))
+    .sort((a, b) => day(b.date).localeCompare(day(a.date)))
+    .slice(0, LESSONS_MAX)
+    .map((l) => ({
+      date: day(l.date), lessonId: l.id || '', title: clean(l.topic || l.title) || 'Tund',
+      note: clean(l.notes || l.note).slice(0, 160), tag: lessonTag(l, { rowsByDay, trendRows, assignments }),
+    }));
+}
+
+// ---------------------------------------------------------------- course
+
+const isCheckSheet = (a, checkIds) => a?.status === 'done' && (checkIds.has(a.lessonId)
+  || a.worksheetDoc?.meta?.assessment === true || a.worksheetDoc?.meta?.format === 'exam' || /^Kontroll\b/i.test(clean(a.title)));
+const pctOf = (score) => (Number.isFinite(score?.pct) ? score.pct : score?.total ? Math.round((Number(score.correct) / Number(score.total)) * 100) : null);
+
+export function courseSummary({ student, curriculum = [], assignments = [], lessons = [] }) {
+  const empty = { courseTitle: null, modulesTotal: null, modulesDone: null, currentModule: null, lastModuleCheck: null, noData: true };
+  const levels = estimateLevels(student || {});
+  const est = coursePath(levels.level, levels.target);
+  if (!curriculum.length || !est.known || est.reached) return empty;
+  const key = courseKeyFor(est.step, levels.subject);
+  const entry = buildTopicCatalog(curriculum).levels.find((level) => level.key === key);
+  if (!entry?.modules?.length) return empty;
+  const map = progressMap(assignments);
+  const held = heldCourseLessons(lessons);
+  const isDone = (lesson) => held.has(lesson.id) || lessonProgress(lesson.id, map).done === 3;
+  const modules = entry.modules.filter((m) => m.lessons.length);
+  const done = modules.filter((m) => m.lessons.every(isDone)).length;
+  // the module of the newest held course lesson, else the first module not done
+  const newestHeld = [...lessons].filter((l) => l.topicLessonId && isHeld(l)).sort((a, b) => day(b.date).localeCompare(day(a.date)))
+    .map((l) => modules.find((m) => m.lessons.some((x) => x.id === l.topicLessonId))).find(Boolean);
+  const current = newestHeld || modules.find((m) => !m.lessons.every(isDone)) || null;
+  const checkIds = new Set(curriculum.filter((c) => c?.assessment === true || c?.format === 'exam' || c?.type === 'test').map((c) => c.id));
+  const check = assignments.filter((a) => isCheckSheet(a, checkIds) && pctOf(a.score) !== null).sort((a, b) => time(b.completedAt) - time(a.completedAt))[0];
+  const checkPct = check ? pctOf(check.score) : null;
+  return {
+    courseTitle: entry.label || key, modulesTotal: modules.length, modulesDone: done,
+    currentModule: current ? { key: current.key, title: current.label } : null,
+    lastModuleCheck: check ? { pct: checkPct, grade: suggestedGrade(checkPct), title: clean(check.title), date: day(check.completedAt) } : null,
+    noData: false,
+  };
+}
+
+// ---------------------------------------------------------------- review (Harjuta)
+
+/**
+ * Up to REVIEW_MAX things to repeat, ONLY from lessons already held (coveredPool: the course up to the furthest held
+ * lesson; owner 2026-12-01 „Harjuta ei lähe edasi”), grammar first: his weak grammar topics, then his own wrong course
+ * sentences, then the words he forgot (studentWords box 0 after a review — words he has already met).
+ * items: Harjuta course items (practice/engine/extract.js); grammar: users/{uid}.practice.grammar; words: studentWords.
+ */
+export function reviewList({ items = [], grammar = null, words = [], lessons = [], now = Date.now(), max = REVIEW_MAX } = {}) {
+  const pool = coveredPool(items, lessons);
+  const out = [];
+  const today = iso(now);
+  if (pool.length) {
+    const path = topicPath(topicsOf(pool), grammar, today);
+    path.filter((t) => t.strength.tone === 'red' || t.strength.tone === 'yellow')
+      .sort((a, b) => (a.strength.pct ?? 100) - (b.strength.pct ?? 100))
+      .forEach((t) => out.push({ kind: 'grammar', id: t.id, label: t.label, why: t.strength.label, lessons: t.lessons }));
+    const seen = new Set();
+    mistakeItems(pool, cleanGrammar(grammar)).forEach((item) => {
+      const text = clean(fullSentence(item));
+      if (!text || seen.has(text)) return;
+      seen.add(text);
+      out.push({ kind: 'sentence', id: item.id, label: text, why: 'Minu vead', lessonId: item.lessonId });
+    });
+  }
+  words.filter((w) => (w?.box || 0) === 0 && (w?.reviews || 0) > 0)
+    .sort((a, b) => time(b.reviewedAt) - time(a.reviewedAt))
+    .forEach((w) => out.push({ kind: 'word', id: w.id, label: clean(w.word), why: clean(w.translation) || 'ununeb' }));
+  return out.slice(0, max);
+}
+
+// ---------------------------------------------------------------- texts
+
+const PARENT_STEP = {
+  reading: 'kodus aitab lühike tekst eesti keeles iga päev',
+  listening: 'kodus aitab eestikeelne raadio, video või taskuhääling paar korda nädalas',
+  grammar: 'kodus aitab Harjuta 10 minutit päevas',
+  speaking: 'kodus aitab iga päev paar lauset eesti keeles rääkida',
+  vocabulary: 'kodus aitavad sõnakaardid (Harjuta) 5 minutit päevas',
+  writing: 'kodus aitab üks lühike kirjalik tekst nädalas',
+  attendance: 'kõige rohkem aitab, kui tunnid toimuvad regulaarselt',
+  homework: 'kõige rohkem aitab, kui kodutöö saab tehtud enne järgmist tundi',
+};
+const PARENT_LABEL = { reading: 'lugemine', listening: 'kuulamine', grammar: 'grammatika', speaking: 'rääkimine', vocabulary: 'sõnavara', writing: 'kirjutamine', attendance: 'tundides käimine', homework: 'kodutööd' };
+
+// the verdict for a parent: plain words, no percentages (a human reads it and sends it)
+export function parentTextOf(verdict) {
+  if (!verdict || verdict.tone === 'none') return 'Andmeid on veel vähe: esimene kokkuvõte tekib pärast mõnda tundi ja töölehte.';
+  const parts = [];
+  if (verdict.tone === 'good') parts.push('Õppimine edeneb hästi ja ühtlaselt.');
+  if (verdict.strongest) parts.push(`Kõige paremini läheb ${PARENT_LABEL[verdict.strongest.key] || lowerFirst(verdict.strongest.label)}.`);
+  if (verdict.weakest) {
+    const what = PARENT_LABEL[verdict.weakest.key] || lowerFirst(verdict.weakest.label);
+    parts.push(verdict.tone === 'alarm' ? `Praegu vajab tähelepanu ${what}.` : `Rohkem harjutamist vajab ${what}.`);
+    if (PARENT_STEP[verdict.weakest.key]) parts.push(`${capital(PARENT_STEP[verdict.weakest.key])}.`);
+  }
+  if (parts.length === 0) parts.push('Õppimine käib, kokkuvõte täpsustub järgmiste tundidega.');
+  return parts.join(' ');
+}
+
+const mistakeLine = (m) => (m.example ? `${m.label}: „${m.example.wrong}” → „${m.example.right}”` : m.label);
+
+// ---------------------------------------------------------------- the summary
+
+/**
+ * student: the card; lessons: the lesson journal (normalizeLesson: id, date, status, topic, notes, topicLessonId);
+ * assignments: worksheetAssignments (normalized: status, completedAt, dueDate, score, errorLog, worksheetDoc, lessonId);
+ * recordings: lessonRecordings (raw; grouped here like SkillEstimateCard does);
+ * harjuta: { stats: petLessonStats, words: studentWords, grammar: users/{uid}.practice.grammar,
+ *            days: users/{uid}.practice.days, items: Harjuta course items (extract.js) };
+ * course: { curriculum: Õppevara lessons }; describe: optional errorText.describeAutoErrors.
+ */
+export function buildStudentSummary({ student = null, lessons = [], assignments = [], recordings = [], harjuta = {}, course = {}, now = Date.now(), describe = null } = {}) {
+  const levels = estimateLevels(student || {});
+  const grouped = groupRecordings(recordings || []);
+  const estimate = skillEstimate({ level: levels.level, target: levels.target, assignments, lessons: grouped, stats: harjuta.stats || [], words: harjuta.words || [], now });
+  const v = studentVerdict({ estimate, writing: writingRow(assignments, now), lessons, assignments, now });
+  const criteria = buildCriteria({ verdict: v, estimate, assignments, lessons, harjutaDays: harjuta.days || [], now });
+  const noData = criteria.every((c) => c.noData);
+  const verdict = {
+    sentence: noData ? 'Andmeid pole: kokkuvõte tekib pärast mõnda märgitud tundi, töölehte või salvestatud tundi.' : v.verdict,
+    nextStep: v.next || '', tone: noData ? 'none' : v.tone,
+  };
+  const mistakes = recurringMistakes({ grouped, assignments, since: mistakeWindow(lessons, grouped, now), describe });
+  const review = reviewList({ items: harjuta.items || [], grammar: harjuta.grammar || null, words: harjuta.words || [], lessons, now });
+  return {
+    verdict,
+    criteria,
+    mistakes,
+    lessons: lastLessons({ lessons, grouped, assignments, now }),
+    course: courseSummary({ student, curriculum: course.curriculum || [], assignments, lessons }),
+    review,
+    beforeLesson: {
+      sentence: verdict.nextStep || verdict.sentence,
+      twoMistakes: mistakes.slice(0, 2).map(mistakeLine),
+      review: review.slice(0, 3).map((r) => r.label),
+    },
+    parentText: noData ? parentTextOf(null) : parentTextOf(v),
+    noData,
+  };
+}

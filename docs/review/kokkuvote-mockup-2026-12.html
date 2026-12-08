@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="et"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Õpilase kokkuvõte — makett</title>
+<style>
+:root{--blue:#1f5eff;--blue2:#e8efff;--ink:#0d1324;--mut:#5b6478;--line:#e3e7ef;--ok:#1f9d55;--warn:#d97706;--bad:#dc2626}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 -apple-system,Segoe UI,Inter,Arial,sans-serif;color:var(--ink);background:#f4f6fa}
+.wrap{max-width:1180px;margin:0 auto;padding:24px}
+.note{background:#fff8e1;border:1px dashed #e0b84a;border-radius:10px;padding:8px 12px;font-size:13px;color:#6b5200;margin:6px 0 12px}
+.head{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.av{width:54px;height:54px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px}
+.head h1{margin:0;font-size:22px}.head .sub{color:var(--mut);font-size:13px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--blue2);color:var(--blue);margin-right:6px}
+.head .act{margin-left:auto;display:flex;gap:8px}
+.btn{border:1px solid var(--ink);background:#fff;border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px}
+.btn.p{background:var(--ink);color:#fff}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.card h2{margin:0 0 4px;font-size:16px}.card .k{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.verdict{background:var(--ink);color:#fff;border-radius:16px;padding:18px 20px;margin-top:16px;display:flex;gap:18px;align-items:center}
+.verdict .big{font-size:20px;font-weight:700;line-height:1.3}.verdict .s{color:#b9c3d9;font-size:13px;margin-top:4px}
+.verdict .next{margin-left:auto;background:var(--blue);border-radius:12px;padding:12px 14px;min-width:260px}
+.verdict .next b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#cfe0ff}
+.crit{display:grid;grid-template-columns:150px 1fr 62px 70px;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.crit:last-child{border:0}.bar{height:10px;background:#eef1f6;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.lv{font-weight:700;font-size:13px}.tr{font-size:12px;font-weight:600}.up{color:var(--ok)}.dn{color:var(--bad)}.eq{color:var(--mut)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.err{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.err:last-child{border:0}
+.err .ex{color:var(--mut);font-size:13px}.err .n{font-weight:700;white-space:nowrap}
+.les{display:grid;grid-template-columns:70px 1fr 90px;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.les:last-child{border:0}
+.tag{align-self:start;font-size:12px;padding:2px 8px;border-radius:99px;background:#eef1f6;color:var(--mut);font-weight:600;text-align:center}
+.tag.g{background:#e7f6ee;color:var(--ok)}.tag.y{background:#fff4e0;color:var(--warn)}
+.rep li{margin:6px 0}.rep{padding-left:18px;margin:6px 0}
+.path{display:flex;gap:6px;margin:8px 0 4px}.path i{flex:1;height:8px;border-radius:4px;background:#eef1f6}.path i.d{background:var(--blue)}.path i.c{background:#9db7ff}
+.small{font-size:13px;color:var(--mut)}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.verdict{flex-direction:column;align-items:flex-start}.verdict .next{margin:0;min-width:0;width:100%}.head{flex-wrap:wrap}.head .act{margin:0}.crit{grid-template-columns:110px 1fr 46px 52px}}
+</style></head><body><div class="wrap">
+
+<div class="note">МАКЕТ. Ученица выдуманная. Это новая вкладка «Kokkuvõte» в карточке ученика. Учитель видит только своих учеников и свой предмет, админ видит всех.</div>
+
+<div class="head">
+  <div class="av">A</div>
+  <div><h1>Anna Näide</h1><div class="sub"><span class="pill">Eesti keel · A2</span><span class="pill">Moodul 9 / 20</span>32 tundi · viimane tund 05.12</div></div>
+  <div class="act"><button class="btn">Vanema aruanne</button><button class="btn p">Enne tundi →</button></div>
+</div>
+
+<div class="verdict">
+  <div><div class="big">Kuulamine ja lugemine on tugevad, kirjutamine jääb maha.</div>
+  <div class="s">Viimase 5 tunni põhjal · 41 vastust lehtedel · 2 salvestatud tundi · Harjuta 9 päeva 14-st</div></div>
+  <div class="next"><b>Järgmine samm</b>Tunnis 10 min kirjutamist: lühisõnum, ma-/da-vorm. Koju Harjuta „ma- või da-vorm?”.</div>
+</div>
+<div class="note">Сверху один вывод и один следующий шаг, ничего больше. Всё, что ниже, — доказательства.</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>Suured kriteeriumid</h2><div class="k">tase · muutus viimase kuuga</div>
+    <div class="crit"><span>Kuulamine</span><div class="bar"><i style="width:82%"></i></div><span class="lv">82%</span><span class="tr up">▲ 6</span></div>
+    <div class="crit"><span>Lugemine</span><div class="bar"><i style="width:78%"></i></div><span class="lv">78%</span><span class="tr up">▲ 3</span></div>
+    <div class="crit"><span>Kirjutamine</span><div class="bar"><i style="width:54%;background:var(--warn)"></i></div><span class="lv">54%</span><span class="tr dn">▼ 4</span></div>
+    <div class="crit"><span>Rääkimine</span><div class="bar"><i style="width:66%"></i></div><span class="lv">66%</span><span class="tr up">▲ 8</span></div>
+    <div class="crit"><span>Grammatika</span><div class="bar"><i style="width:61%"></i></div><span class="lv">61%</span><span class="tr eq">= 0</span></div>
+    <div class="crit"><span>Sõnavara</span><div class="bar"><i style="width:74%"></i></div><span class="lv">74%</span><span class="tr up">▲ 2</span></div>
+    <div class="crit"><span>Kohalkäimine</span><div class="bar"><i style="width:94%;background:var(--ok)"></i></div><span class="lv">94%</span><span class="tr eq">= 0</span></div>
+    <div class="crit"><span>Kodutöö + Harjuta</span><div class="bar"><i style="width:64%"></i></div><span class="lv">64%</span><span class="tr dn">▼ 10</span></div>
+    <div class="small" style="margin-top:8px">Kriteerium ilma andmeteta näitab „andmeid pole”, mitte nulli.</div>
+  </div>
+
+  <div class="card">
+    <h2>Tüüpvead</h2><div class="k">korduvad viimases 5 tunnis</div>
+    <div class="err"><div>ma-/da-vorm<div class="ex">„tahan minema” → tahan minna</div></div><span class="n">7×</span></div>
+    <div class="err"><div>Osastav arvsõna järel<div class="ex">„kaks kass” → kaks kassi</div></div><span class="n">5×</span></div>
+    <div class="err"><div>Mineviku vorm<div class="ex">„ma käis” → ma käisin</div></div><span class="n">4×</span></div>
+    <div class="err"><div>Sõnajärg (V2)<div class="ex">„Homme ma lähen” → Homme lähen ma</div></div><span class="n">3×</span></div>
+    <div class="small" style="margin-top:8px">Allikas: vead lehtedel + salvestatud tundide analüüs.</div>
+  </div>
+
+  <div class="card">
+    <h2>Viimased tunnid</h2><div class="k">tunni analüüs · üks rida tunni kohta</div>
+    <div class="les"><span>05.12</span><span>a2-045 · Arsti juures<br><span class="small">räägib 38% ajast, laused pikemad</span></span><span class="tag g">hästi</span></div>
+    <div class="les"><span>03.12</span><span>a2-044 · Apteegis<br><span class="small">leht 85% · 2 viga ma/da</span></span><span class="tag g">hästi</span></div>
+    <div class="les"><span>01.12</span><span>a2-043 · Kehaosad<br><span class="small">kirjutamine pooleli</span></span><span class="tag y">kordame</span></div>
+    <div class="les"><span>28.11</span><span>a2-042 · Enesetunne<br><span class="small">puudus (teatas)</span></span><span class="tag">—</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Kursuse tee</h2><div class="k">A2 · 20 moodulit</div>
+    <div class="path"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="small">8 moodulit läbi · moodul 9 „Tervis” käib · mooduli kontroll 8: 78% (hinne 4)</div>
+    <h2 style="margin-top:14px">Korda Harjutas</h2>
+    <ul class="rep"><li>ma- või da-vorm? <span class="small">· grammatika</span></li><li>arvsõna + osastav <span class="small">· grammatika</span></li><li>12 sõna moodulist 8 <span class="small">· sõnad</span></li></ul>
+    <div class="small">Ainult juba läbitud tundidest, mitte ette.</div>
+  </div>
+</div>
+
+<div class="note">Кнопки сверху: «Enne tundi» — короткая карточка на телефон за минуту до урока (вывод, 2 ошибки, что повторить). Её же Паспарту присылает учителю перед уроком. «Vanema aruanne» — тот же вывод простыми словами для родителей, без процентов; отправляет только человек.</div>
+
+</div></body></html>

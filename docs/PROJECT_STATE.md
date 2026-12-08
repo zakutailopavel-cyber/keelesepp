@@ -1,3 +1,11 @@
+## 2026-12-08 — Kokkuvõte: õpilase kokkuvõtte andmemudel, samm 1/2 (agent/kokkuvote-model)
+
+- Main kontrollitud: 3615a6f (2026-12-08). Haru `agent/kokkuvote-model`, draft-PR „Kokkuvõte: student summary data model (step 1 of 2, no UI)”.
+- Tehtud: `crm-v2/src/features/students/studentSummary.js` — puhas `buildStudentSummary()` (verdict, 8 kriteeriumi koos trendiga, korduvad vead reegli järgi, 4 viimast tundi, kursuse tee + mooduli kontrolli hinne, Harjuta kordamine ainult toimunud tundidest, „Enne tundi” kaart, vanema tekst ilma numbriteta). Kasutab olemasolevaid: studentVerdict, skillEstimate, autoSkills, lessonTrend, lessonVerdict, ruleForFix, grammarStats/coveredPool, gradeSuggestion. Liidest, Firestore'i, reegleid ega funktsioone ei muudetud.
+- Dokumendid: `docs/KOKKUVOTE_MODEL.md` (sisendväljad, väljund, lüngad); makett `docs/review/kokkuvote-mockup-2026-12.html` (väljamõeldud õpilane).
+- Kontrollid: vitest students + homework + lesson-recording: 80 faili, 525 testi läbi, 0 kukkus (sh studentSummary.test.js 19/19); eslint uutel failidel puhas.
+- Piirangud: Harjuta harjumuse norm 3 päeva/nädalas on eeldus; mooduli kontroll leitakse `assessment`/`format: 'exam'`/pealkirja järgi; stuudio-töölehe vead vajavad vaatelt `describe`'i (errorText.js).
+- Järgmine samm: omanik kinnitab maketi; siis samm 2 — vahekaart „Kokkuvõte” õpilase kaardil, mis loeb ainult `buildStudentSummary()`.
 ## 2026-12-08 — A2 moodul 4 metoodika v5 + v6 järgi (agent/a2-m4-v6)
 
 - Main kontrollitud: 7fb0545 (2026-12-08, pärast PR #1609). Haru `agent/a2-m4-v6`, draft-PR „A2 module 4 to methodology v6”.
