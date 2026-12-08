@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { vi } from 'vitest';
 import BookmarkDialog from '../board/BookmarkDialog.jsx';
 import StudentBoard from '../board/StudentBoard.jsx';
-import { bookmarkElement, bookmarkEmpty, cleanGov, cleanRule, isRuleBookmark, normalizeNote, notePatch, noteRecord } from '../board/bookmarkModel.js';
+import { RULE_CHIP_SIZE, bookmarkElement, bookmarkEmpty, cleanGov, cleanRule, isRuleBookmark, isRuleChip, normalizeNote, notePatch, noteRecord } from '../board/bookmarkModel.js';
 import RuleCard from './RuleCard.jsx';
 import { ruleById } from './rules.js';
 
@@ -221,5 +221,23 @@ describe('rule bookmark on the board', () => {
     const dialog = screen.getByRole('dialog', { name: 'Järjehoidja' });
     expect(within(dialog).getByRole('button', { name: /Reegel/ })).toHaveAttribute('aria-pressed', 'true');
     expect(within(dialog).getByLabelText('Tegusõna')).toHaveValue('külastama');
+  });
+
+  it('a free rule bookmark (no quote) is a small chip, not a big empty note; „Ava” opens the rule card (2026-12-08)', async () => {
+    const fresh = bookmarkElement({ x: 10, y: 20, rule: { id: 'osastav-kogused' } });
+    expect(fresh).toMatchObject({ w: RULE_CHIP_SIZE.w, h: RULE_CHIP_SIZE.h });
+    expect(isRuleChip(fresh)).toBe(true);
+    expect(isRuleChip(bookmarkElement({ x: 10, y: 20, text: 'Vaata', rule: { id: 'osastav-kogused' } }))).toBe(false);
+    expect(bookmarkElement({ x: 10, y: 20, text: 'Vaata', rule: { id: 'osastav-kogused' } }).h).toBe(170);
+    // an older one stored at the big note size is drawn small too
+    const element = { id: 'b-2', ...fresh, w: 220, h: 170, byStaff: true };
+    const service = fakeService({ ...sheetPage, 'page:pg-a': [element] });
+    const { container } = render(<StudentBoard studentId="s-1" user={student} variant="room" service={service} noteService={{ add: vi.fn(), update: vi.fn() }}
+      worksheets={[{ id: 'as-1', title: 'Avasta', content: reading }]} initialPageId="pg-a" />);
+    const open = await screen.findByRole('button', { name: 'Ava reegel: Osastav ja kogused' });
+    expect(container.querySelector('.sb-note--bookmark')).toBeNull();
+    expect(open.closest('foreignObject')).toHaveAttribute('height', String(RULE_CHIP_SIZE.h));
+    fireEvent.pointerDown(open, { button: 0 });
+    expect(screen.getByRole('dialog', { name: 'Reegel: Osastav ja kogused' })).toHaveTextContent('Osastav vastab küsimusele keda? mida?');
   });
 });

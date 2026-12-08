@@ -1,3 +1,11 @@
+## 2026-12-08 — Tahvel: vaba „Reegel” järjehoidja on väike sinine silt (agent/board-rule-chip)
+
+- Omaniku ekraanipilt: õpetaja pani reegli järjehoidja õpilase kirjutamisväljale; tahvlil oli suur tühi kollane leht (ainult pealkiri), mis kattis kirjutamisread.
+- `bookmarkModel.js`: `RULE_CHIP_SIZE` (240×64) ja `isRuleChip` — reegel ilma tsitaadi, teksti ja joonistuseta; uus selline järjehoidja luuakse väikesena.
+- `StudentBoard.jsx` + `board.css`: selline järjehoidja on sinine silt „Reegel: …” + nupp „Ava” → reeglikaart (skeem); vana, suurena salvestatud järjehoidja joonistatakse samuti väikesena. Tsitaadiga reegel ja tekstiga järjehoidja ei muutu.
+- Test: `grammar-rules/ruleBookmark.test.jsx` (uus juhtum). Lokaalselt board.test.jsx 4 kukkumist on ka puhtal main'il (vana node_modules), CI otsustab.
+- Järgmine samm: vaadata päris tunnis, kas silt on õige koha peal.
+
 ## 2026-12-08 — A2 moodul 15 metoodika v5 + v6 järgi (agent/a2-m15-v6)
 
 - Main kontrollitud: 2aedbaa (2026-12-08, pärast PR #1597). Haru `agent/a2-m15-v6`, draft-PR „A2 module 15 to methodology v6”.

@@ -340,3 +340,8 @@ html.sb-drawing :is(input, textarea, select, [contenteditable="true"], [contente
 .sb-note__rule { display: block; margin-top: 4px; color: #1f4fd8; font-weight: 700; font-size: 13px; }
 .sb-anchor--rule .sb-anchor__pin:focus-visible { outline: 2px solid #1f4fd8; }
 .sb-bookmark:has(.gr-picker) { max-height: calc(100% - 16px); overflow-y: auto; }
+
+/* a free rule bookmark (2026-12-08): a small blue chip that opens the rule card, not a big empty note */
+.sb-rule-chip { display: flex; align-items: center; gap: 8px; height: 100%; box-sizing: border-box; padding: 8px 10px; background: #fff; border: 2px solid #1f4fd8; border-radius: 12px; box-shadow: 3px 3px 0 #1f4fd8; }
+.sb-rule-chip__title { flex: 1; min-width: 0; color: #1f4fd8; font-weight: 700; font-size: 13px; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.sb-rule-chip__open { flex: none; font: inherit; font-size: 13px; font-weight: 700; color: #fff; background: #1f4fd8; border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
