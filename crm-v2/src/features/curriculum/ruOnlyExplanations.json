@@ -569,6 +569,38 @@
       "lines": [
         "Vene keeles „родилась 21 марта” — eesti keeles sündinud 21. märtsil (mitte „21. märts”)."
       ]
+    },
+    "006_d_notice": {
+      "lessons": [
+        "a2-006"
+      ],
+      "lines": [
+        "Vene keeles „у меня нет брата” — eesti keeles mul ei ole venda (mitte „mul ei ole vend”)."
+      ]
+    },
+    "007_d_notice": {
+      "lessons": [
+        "a2-007"
+      ],
+      "lines": [
+        "Vene keeles „это ключ Тома” — eesti keeles see on Tomi võti (kelle-sõna enne asja)."
+      ]
+    },
+    "008_d_notice": {
+      "lessons": [
+        "a2-008"
+      ],
+      "lines": [
+        "Vene keeles „у неё светлые волосы” — eesti keeles tal on heledad juuksed (tal on, mitte „ta on”)."
+      ]
+    },
+    "009_d_notice": {
+      "lessons": [
+        "a2-009"
+      ],
+      "lines": [
+        "Vene keeles „он живёт в Нарве” — eesti keeles ta elab Narvas (ta …-b, mitte „ta elan”)."
+      ]
     }
   }
 }
