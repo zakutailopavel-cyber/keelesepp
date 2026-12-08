@@ -109,6 +109,11 @@
   "*|*|V4-max-W02",
   "a2-090|*|V6-timing"
  ],
+ "a2-module-19": [
+  "a2-092|*|V12-corner-minutes",
+  "a2-094|*|V12-corner-minutes",
+  "a2-095|*|V6-timing"
+ ],
  "course": [
   "*|*|V6-gap-L1"
  ]

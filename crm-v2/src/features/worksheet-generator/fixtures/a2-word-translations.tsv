@@ -251,7 +251,7 @@ otsas	закончился	закінчився	sold out, run out	kook on otsas	
 tasuta	бесплатно	безкоштовно	free (of charge)		a2-028 a2-049 a2-050 a2-086 a2-090 a2-091		course
 euro	евро	євро	euro		a2-029		course
 sent	цент	цент	cent		a2-029		course
-kokku	всего	разом, усього	in total		a2-029		course
+kokku	всего	разом, усього	in total		a2-029 a2-092		course
 arve	счёт	рахунок	bill		a2-029 a2-062 a2-092		course
 viga	ошибка	помилка	mistake		a2-029 a2-070 a2-093 a2-096		course
 suhkur	сахар	цукор	sugar		a2-029		course
@@ -566,22 +566,14 @@ esmalt	сначала	спочатку	first (of all)		a2-088		course
 seejärel	затем	потім, після цього	then, next		a2-088		course
 lõpuks	в конце	наприкінці, нарешті	finally		a2-088		course
 samm	шаг	крок	step		a2-088 a2-090		course
-kaart	карточка	картка	card		a2-089 a2-093		course
 kohtumiseni	до встречи	до зустрічі	see you		a2-091		course
-pagariäri	пекарня	пекарня	bakery		a2-092		course
-hoopis	вместо этого	натомість	instead		a2-092		course
 kohale tooma	доставлять	доставляти	to deliver		a2-092		course
-muutuma	меняться	змінюватися	to change		a2-092		course
 närvis	нервничает	нервує	nervous		a2-093 a2-096		course
-võõras	чужой	чужий, незнайомий	strange, unfamiliar		a2-093		course
 pärast seda	после этого	після цього	after that		a2-093		course
 kõne	речь	промова, виступ	speech, talk		a2-094 a2-095		course
 teema	тема	тема	topic		a2-094		course
-kokkuvõtteks	в заключение	на завершення	in conclusion		a2-094		course
 teiseks	во-вторых	по-друге	secondly		a2-094		course
-kolmandaks	в-третьих	по-третє	thirdly		a2-094		course
 näiteks	например	наприклад	for example		a2-094		course
-julgema	осмеливаться	наважуватися	to dare		a2-094		course
 klass	класс	клас	classroom; class		a2-095		course
 tool	стул	стілець	chair		a2-095		course
 osa	часть	частина	part		a2-096		course
@@ -635,10 +627,6 @@ kellaaeg	время	час (котра година)	time (of day)		a2-089		cour
 infokaart	информационная карточка	інформаційна картка	information card		a2-089		course
 tellimus	заказ	замовлення	order		a2-092		course
 seepärast	поэтому	тому	that’s why, so		a2-093		course
-võimatu	невозможно	неможливо	impossible		a2-093		course
-üllatunult	удивлённо	здивовано	in surprise		a2-093		course
-ehmatama	испугаться	злякатися	to get a fright		a2-093		course
-märksõna	ключевое слово	ключове слово	keyword		a2-094		course
 mure	забота	турбота, клопіт	worry		a2-096		course
 hetk	миг	мить	moment		a2-096		course
 punkt	балл	бал	point (score)		a2-096		course
@@ -794,3 +782,17 @@ kui	если	якщо	if		a2-083		course
 uudis	новость	новина	news		a2-084		course
 tagasi jõudma	вернуться	повернутися	to get back		a2-084		course
 remont	ремонт	ремонт	repair, renovation		a2-086		course
+pidu	праздник	свято	party		a2-091		course
+kindlasti	обязательно	обов’язково	definitely		a2-091		course
+tükk	кусок	шматок	piece		a2-092		course
+värske	свежий	свіжий	fresh		a2-092		course
+järele tulema	прийти за	прийти за	to come and pick up		a2-092		course
+valmis	готов	готовий	ready		a2-092		course
+kartma	бояться	боятися	to be afraid		a2-093		course
+tunne	чувство	почуття	feeling		a2-093		course
+vale	неправильный	неправильний	wrong		a2-093		course
+õige	правильный	правильний	right, correct		a2-093		course
+kuulama	слушать	слухати	to listen		a2-094		course
+paber	бумага	папір	paper		a2-094		course
+kokkuvõtteks	в итоге	підсумовуючи	to sum up		a2-094		course
+rääkima (millest?)	рассказывать (о чём?)	розповідати (про що?)	to talk (about what?)		a2-094		course
