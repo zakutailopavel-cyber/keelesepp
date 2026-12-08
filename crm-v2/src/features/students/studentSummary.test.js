@@ -1,0 +1,230 @@
+import { describe, expect, it } from 'vitest';
+import { buildStudentSummary, CRITERIA, harjutaOf, parentTextOf, recurringMistakes, reviewList } from './studentSummary.js';
+
+// fictional learners only (public repo): no real names, emails or prices
+const now = Date.parse('2026-12-08T12:00:00Z');
+const daysAgo = (n) => new Date(now - n * 86400000).toISOString().slice(0, 10);
+const held = (n, extra = {}) => ({ id: `l${n}`, date: daysAgo(n), status: 'Toimunud', topic: `Tund ${n}`, ...extra });
+const absent = (n) => ({ id: `a${n}`, date: daysAgo(n), status: 'Puudus (mõjuva põhjuseta)' });
+const noPercent = (text) => expect(text).not.toMatch(/%|\d/);
+
+const sheet = (id, ago, perGoal, extra = {}) => ({
+  id, status: 'done', completedAt: `${daysAgo(ago)}T10:00:00Z`, dueDate: daysAgo(ago + 1),
+  worksheetDoc: { blocks: [{ id: 'b' }] }, answers: { 'b:0': 'x' }, score: { correct: 8, total: 10, pct: 80, perGoal }, ...extra,
+});
+const recording = (id, ago, errors, words = 120) => ({
+  id, invitationId: id, status: 'done', startedAt: `${daysAgo(ago)}T09:00:00Z`, language: 'et',
+  transcript: [{ speaker: 'student', text: 'Ma elan Tallinnas ja töötan koolis.' }, { speaker: 'teacher', text: 'Väga hea.' }],
+  analysis: { checked: 12, errors, speech: { words, langWords: Math.round(words * 0.6) } },
+});
+
+describe('buildStudentSummary — no data at all', () => {
+  it('says honestly „andmeid pole”, every row noData and null (never 0)', () => {
+    const s = buildStudentSummary({ student: { id: 'x', level: 'A2', targetLevel: 'B1' }, now });
+    expect(s.noData).toBe(true);
+    expect(s.verdict.sentence).toMatch(/Andmeid pole/);
+    expect(s.verdict.tone).toBe('none');
+    expect(s.criteria).toHaveLength(8);
+    expect(s.criteria.map((c) => c.key)).toEqual(CRITERIA.map((c) => c.key));
+    for (const c of s.criteria) { expect(c.noData).toBe(true); expect(c.pct).toBeNull(); expect(c.trend).toBeNull(); }
+    expect(s.mistakes).toEqual([]);
+    expect(s.lessons).toEqual([]);
+    expect(s.review).toEqual([]);
+    expect(s.course).toMatchObject({ noData: true, courseTitle: null, lastModuleCheck: null });
+    expect(s.beforeLesson.twoMistakes).toEqual([]);
+    noPercent(s.parentText);
+  });
+
+  it('works with no arguments', () => {
+    expect(buildStudentSummary().noData).toBe(true);
+  });
+});
+
+describe('buildStudentSummary — only attendance', () => {
+  const lessons = [held(2), held(9), absent(16), held(23), held(40)];
+  const s = buildStudentSummary({ student: { level: 'A2', targetLevel: 'B1' }, lessons, now });
+
+  it('fills only Kohalkäimine; the language rows stay noData', () => {
+    const att = s.criteria.find((c) => c.key === 'attendance');
+    expect(att).toMatchObject({ pct: 80, noData: false });
+    expect(s.criteria.filter((c) => !c.noData).map((c) => c.key)).toEqual(['attendance']);
+    expect(s.noData).toBe(false);
+  });
+
+  it('lists the last 4 lessons, newest first, an absence tagged „puudus”', () => {
+    expect(s.lessons.map((l) => l.date)).toEqual([daysAgo(2), daysAgo(9), daysAgo(16), daysAgo(23)]);
+    expect(s.lessons[2].tag).toBe('puudus');
+    expect(s.lessons[0]).toMatchObject({ lessonId: 'l2', title: 'Tund 2', tag: null });
+  });
+
+  it('the parent text has no numbers', () => noPercent(s.parentText));
+});
+
+describe('criteria trend', () => {
+  it('is the last 30 days minus the 30 before: up when attendance got better', () => {
+    // 30–60 days ago: 2 held, 2 absent (50 %); the last 30 days: 4 of 4 (100 %)
+    const lessons = [held(3), held(10), held(17), held(24), held(35), absent(40), held(45), absent(50)];
+    const att = buildStudentSummary({ lessons, now }).criteria.find((c) => c.key === 'attendance');
+    expect(att.pct).toBe(75); // the verdict's 60-day number
+    expect(att.trend).toBe(50);
+  });
+
+  it('down when attendance got worse', () => {
+    const lessons = [absent(3), held(10), absent(17), held(24), held(35), held(40), held(45), held(50)];
+    const att = buildStudentSummary({ lessons, now }).criteria.find((c) => c.key === 'attendance');
+    expect(att.trend).toBeLessThan(0);
+  });
+
+  it('no trend when the earlier window has too little data', () => {
+    const lessons = [held(3), held(10), held(17)];
+    expect(buildStudentSummary({ lessons, now }).criteria.find((c) => c.key === 'attendance').trend).toBeNull();
+  });
+});
+
+describe('harjutaOf', () => {
+  it('3 practice days a week = 100 %, none → null (not 0)', () => {
+    const days = Array.from({ length: 13 }, (_, i) => daysAgo(i * 2));
+    expect(harjutaOf(days, now).pct).toBe(100);
+    expect(harjutaOf([daysAgo(1), daysAgo(3)], now)).toMatchObject({ days: 2, pct: 16 });
+    expect(harjutaOf([], now)).toEqual({ days: 0, pct: null });
+  });
+});
+
+describe('recurringMistakes', () => {
+  const grouped = [
+    { status: 'done', startedAt: `${daysAgo(2)}T09:00:00Z`, analysis: { errors: [
+      { said: 'Ma ei loen.', corrected: 'Ma ei loe.', kind: 'vorm' },
+      { said: 'Eile ma läksin poodi.', corrected: 'Eile läksin ma poodi.', kind: 'sõnajärg' },
+      { said: 'kahtlane', corrected: 'kahtlane lause', unsure: true },
+    ] } },
+    { status: 'done', startedAt: `${daysAgo(9)}T09:00:00Z`, analysis: { errors: [
+      { said: 'Ta ei tuleb.', corrected: 'Ta ei tule.', kind: 'vorm' },
+      { said: 'Ma ostsin leib.', corrected: 'Ma ostsin leiba.', kind: 'vorm' },
+    ] } },
+    // older than the window: not counted
+    { status: 'done', startedAt: `${daysAgo(90)}T09:00:00Z`, analysis: { errors: [{ said: 'Me ei läheme.', corrected: 'Me ei lähe.' }] } },
+  ];
+  const assignments = [{ status: 'done', completedAt: `${daysAgo(5)}T10:00:00Z`, errorLog: [
+    { blockLabel: 'Eitus', given: 'Ma ei oskan.', correct: 'Ma ei oska.' },
+    { blockLabel: 'Eitus', given: '(vastamata)', correct: 'Ma ei tea.' },
+  ] }];
+
+  it('groups lesson and sheet errors by the grammar rule, most frequent first, with one example', () => {
+    const list = recurringMistakes({ grouped, assignments, since: daysAgo(30) });
+    expect(list.length).toBeLessThanOrEqual(4);
+    const top = list[0];
+    expect(top.count).toBe(3); // three „ei + present” mistakes from 2 lessons and a sheet
+    expect(top.ruleId).toBeTruthy();
+    expect(top.sources).toEqual(['lesson', 'sheet']);
+    expect(top.example).toEqual({ wrong: 'Ma ei loen.', right: 'Ma ei loe.' });
+    // the unsure error and the unanswered gap are not mistakes; the 90-day-old lesson is outside the window
+    expect(list.reduce((n, m) => n + m.count, 0)).toBeLessThanOrEqual(5);
+  });
+
+  it('reads studio sheets through describe()', () => {
+    const doc = { blocks: [{ id: 'g' }] };
+    const studio = [{ status: 'done', completedAt: `${daysAgo(1)}T10:00:00Z`, worksheetDoc: doc, errorLog: [{ key: 'g:0.0', answer: 'loen' }, { key: 'g:1.0', answer: 'tuleb' }] }];
+    const describeFn = () => [{ answer: 'Ma ei loen.', expected: 'Ma ei loe.', task: 'Ülesanne 2 · Eitus' }, { answer: 'Ta ei tuleb.', expected: 'Ta ei tule.', task: 'Ülesanne 2 · Eitus' }];
+    const list = recurringMistakes({ assignments: studio, since: daysAgo(30), describe: describeFn });
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ count: 2, sources: ['sheet'] });
+  });
+
+  it('nothing → []', () => expect(recurringMistakes()).toEqual([]));
+});
+
+describe('reviewList — never ahead of the lessons held', () => {
+  const item = (lessonId, n, grammar) => ({
+    id: `${lessonId}/${n}`, course: 'b1', level: 'B1', lessonId, moduleId: 'm1', moduleIndex: 0, phase: 'practice',
+    type: 'form', before: `Lause ${lessonId} ${n}`, after: '.', answers: [`vorm${n}`], options: [`vorm${n}`, 'vale'], grammar, explain: { et: '' },
+  });
+  const many = (lessonId, grammar) => Array.from({ length: 6 }, (_, i) => item(lessonId, i + 1, [grammar]));
+  const items = [...many('a2b1-001', 'partitive'), ...many('a2b1-002', 'partitive'), ...many('a2b1-003', 'conditional')];
+  const grammar = {
+    at: daysAgo(1),
+    points: {
+      partitive: { right: 2, asked: 8, lastAt: daysAgo(1), recent: [false, false, true, false, false, true, false, false] },
+      conditional: { right: 0, asked: 5, lastAt: daysAgo(1), recent: [false, false, false, false, false] },
+    },
+    wrong: [{ id: 'a2b1-003/1', at: daysAgo(2) }, { id: 'a2b1-002/3', at: daysAgo(1) }],
+  };
+  const lessons = [held(7, { topicLessonId: 'a2b1-002' })];
+  const words = [{ id: 'w1', word: 'kõrvits', translation: 'pumpkin', box: 0, reviews: 2, reviewedAt: daysAgo(1) }, { id: 'w2', word: 'õun', box: 4, reviews: 5 }];
+
+  it('only topics and sentences of held lessons; grammar first, then sentences, then words', () => {
+    const list = reviewList({ items, grammar, words, lessons, now });
+    expect(list.map((r) => r.kind)).toEqual(['grammar', 'sentence', 'word']);
+    expect(list[0].id).toBe('partitive');
+    expect(list[1].id).toBe('a2b1-002/3');
+    expect(list.some((r) => r.id === 'conditional' || String(r.id).startsWith('a2b1-003'))).toBe(false);
+    expect(list[2]).toMatchObject({ label: 'kõrvits' });
+  });
+
+  it('no held course lesson → no course items at all (only forgotten words)', () => {
+    expect(reviewList({ items, grammar, words, lessons: [], now }).map((r) => r.kind)).toEqual(['word']);
+    expect(reviewList({ items, grammar, lessons: [{ ...held(3, { topicLessonId: 'a2b1-003' }), status: 'Tühistatud' }], now })).toEqual([]);
+  });
+
+  it('at most 5', () => {
+    const lotsOfWords = Array.from({ length: 9 }, (_, i) => ({ id: `w${i}`, word: `sõna${i}`, box: 0, reviews: 1 }));
+    expect(reviewList({ words: lotsOfWords, now })).toHaveLength(5);
+  });
+});
+
+describe('buildStudentSummary — full data (fictional learner Mari Tamm)', () => {
+  const student = { id: 'demo', name: 'Mari Tamm', level: 'A2', targetLevel: 'B1' };
+  const curriculum = [1, 2, 3, 4].map((n) => ({ id: `b1-${n}`, title: `Tund ${n}`, level: 'B1', roadmapModuleTitle: n <= 2 ? 'Kodu' : 'Töö', roadmapModuleNumber: n <= 2 ? 1 : 2, roadmapLessonNumber: n }));
+  const lessons = [held(2, { topicLessonId: 'b1-3', notes: 'Rääkis palju.' }), held(9, { topicLessonId: 'b1-2' }), held(16, { topicLessonId: 'b1-1' }), absent(23), held(30), held(37)];
+  const assignments = [
+    sheet('s1', 3, { g_read: { ok: 9, total: 10 }, g_listen: { ok: 6, total: 10 } }, { title: 'Lugemisleht' }),
+    sheet('s2', 10, { g_read: { ok: 8, total: 10 }, g_listen: { ok: 5, total: 10 } }, { errorLog: [{ blockLabel: 'Eitus', given: 'Ma ei oskan.', correct: 'Ma ei oska.' }] }),
+    sheet('s3', 12, {}, { title: 'Kontroll 1: kodu', score: { correct: 8, total: 10, pct: 80 } }),
+  ];
+  const recordings = [
+    recording('r1', 2, [{ said: 'Ma ei loen.', corrected: 'Ma ei loe.', kind: 'vorm' }, { said: 'Ta ei tuleb.', corrected: 'Ta ei tule.', kind: 'vorm' }]),
+    recording('r2', 9, [{ said: 'Me ei läheme.', corrected: 'Me ei lähe.', kind: 'vorm' }]),
+  ];
+  const s = buildStudentSummary({ student, lessons, assignments, recordings, harjuta: { days: [daysAgo(1), daysAgo(3), daysAgo(5)] }, course: { curriculum }, now });
+
+  it('verdict reuses studentVerdict: a sentence and a next step', () => {
+    expect(s.noData).toBe(false);
+    expect(s.verdict.sentence).toMatch(/Teekond A2 → B1/);
+    expect(s.verdict.nextStep.length).toBeGreaterThan(10);
+  });
+
+  it('8 criteria; measured ones carry a number, the rest noData', () => {
+    const by = Object.fromEntries(s.criteria.map((c) => [c.key, c]));
+    expect(by.reading.noData).toBe(false);
+    expect(by.listening.noData).toBe(false);
+    expect(by.grammar.noData).toBe(false);
+    expect(by.speaking.noData).toBe(false);
+    expect(by.attendance.pct).toBe(83);
+    expect(by.homework.noData).toBe(false);
+    expect(by.homework.basis).toMatch(/Harjuta 3 päeva/);
+    expect(by.vocabulary).toMatchObject({ noData: true, pct: null });
+  });
+
+  it('mistakes, lessons, course, before-lesson card and parent text', () => {
+    expect(s.mistakes[0]).toMatchObject({ count: 4 });
+    expect(s.lessons).toHaveLength(4);
+    expect(s.lessons[0]).toMatchObject({ lessonId: 'l2', note: 'Rääkis palju.' });
+    expect(['hästi', 'kordame', null]).toContain(s.lessons[0].tag);
+    expect(s.course).toMatchObject({ courseTitle: 'B1', modulesTotal: 2, modulesDone: 1, noData: false });
+    expect(s.course.currentModule.title).toMatch(/Töö/);
+    expect(s.course.lastModuleCheck).toMatchObject({ pct: 80, grade: 4, title: 'Kontroll 1: kodu' });
+    expect(s.beforeLesson.twoMistakes.length).toBeGreaterThan(0);
+    expect(s.beforeLesson.twoMistakes[0]).toMatch(/→/);
+    noPercent(s.parentText);
+    expect(s.parentText).not.toMatch(/Mari|Tamm/);
+  });
+});
+
+describe('parentTextOf', () => {
+  it('plain words, no numbers, for every tone', () => {
+    noPercent(parentTextOf(null));
+    noPercent(parentTextOf({ tone: 'good', strongest: { key: 'reading', label: 'Lugemine', pct: 90 }, weakest: null }));
+    const alarm = parentTextOf({ tone: 'alarm', strongest: null, weakest: { key: 'homework', label: 'Kodutööd', pct: 20 } });
+    noPercent(alarm);
+    expect(alarm).toMatch(/kodutööd/);
+  });
+});
