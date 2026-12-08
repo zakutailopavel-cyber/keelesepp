@@ -44,7 +44,7 @@ export default [
     scene: 'Vasakul kaart „MINU ANDMED” (pea joonistus; Eesnimi Liene, Perekonnanimi Ozola, Sünniaeg 21.03.1995, Telefon 5381 2246, E-post liene@post.ee), nool paremale kaardile „KEELEKOOLI NIMEKIRI” (Nimi Liene Osola, Sünniaeg 12.03.1995, Telefon 5381 2264, E-post liene@post.ee, Rühm A2, teisipäev). All õppija mullis „Vabandust, see ei ole õige!” ja sekretär mullis „Palun korrake!”. Vead ei ole märgitud: õppija leiab need ise.',
     accent: 'the list header „KEELEKOOLI NIMEKIRI”',
     text: ['MINU ANDMED', 'KEELEKOOLI NIMEKIRI', 'Liene', 'Ozola', 'Osola', '21.03.1995', '12.03.1995', '5381 2246', '5381 2264', 'Vabandust, see ei ole õige!', 'Palun korrake!'],
-    learningJob: 'võrrelda kahte kaarti ja leida kolm viga (nimes üks täht, kuupäevas päev ja kuu vahetuses, telefonis kaks numbrit vahetuses), siis öelda: „Minu perekonnanimi on O-Z-O-L-A.” — enne rollimängu, kus vead on õppija enda andmetes',
+    learningJob: 'võrrelda kahte kaarti ja leida kolm viga (nimes üks täht, kuupäevas päev ja kuu vahetuses, telefonis on kaks numbrit omavahel ära vahetatud), siis öelda: „Minu perekonnanimi on O-Z-O-L-A.” — enne rollimängu, kus vead on õppija enda andmetes',
     place: '004_t_fix',
     alt: 'Õppija kaardil on nimi Liene Ozola, sünniaeg 21.03.1995 ja telefon 5381 2246; keelekooli nimekirjas on Osola, 12.03.1995 ja 5381 2264.',
     caption: 'Leia kolm viga: minu andmed ja keelekooli nimekiri.',
