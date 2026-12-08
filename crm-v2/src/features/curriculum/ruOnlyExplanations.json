@@ -497,6 +497,38 @@
       "lines": [
         "Vene keeles „двенадцатого ноября” — eesti keeles kaheteistkümnendal novembril (järgarv + -l)."
       ]
+    },
+    "091_d_notice": {
+      "lessons": [
+        "a2-091"
+      ],
+      "lines": [
+        "Vene keeles „ответь до четверга” — eesti keeles vasta neljapäevaks (mis ajaks? -ks)."
+      ]
+    },
+    "092_d_notice": {
+      "lessons": [
+        "a2-092"
+      ],
+      "lines": [
+        "Vene keeles „возьму один торт” — eesti keeles võtan ühe koogi (terve asi)."
+      ]
+    },
+    "093_d_notice": {
+      "lessons": [
+        "a2-093"
+      ],
+      "lines": [
+        "Vene keeles „сначала я поехал” — eesti keeles kõigepealt sõitsin ma (tegusõna enne „ma”)."
+      ]
+    },
+    "094_d_notice": {
+      "lessons": [
+        "a2-094"
+      ],
+      "lines": [
+        "Vene keeles „я расскажу о своей работе” — eesti keeles ma räägin oma tööst (millest? -st)."
+      ]
     }
   }
 }
