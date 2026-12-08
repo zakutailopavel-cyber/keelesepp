@@ -1,0 +1,428 @@
+#!/usr/bin/env python3
+"""„Kuidas õpilane räägib”: a learner's speech profile from a lesson transcript, free and offline, without AI.
+
+Vabamorf (EstNLTK 1.7.5) tags every word the learner said; small rules then find the constructions the learner uses
+(cases, tenses, ma-/da-infinitive, questions, negation, V2 word order, subordinate clauses) and the 12 typical errors of
+Russian-speaking learners (V2, agreement, negation, ma/da, direction case, numeral/palju + partitive, object case,
+„mina meeldib”, non-existent forms, täisminevik with a past time, „aru saama” government).
+
+The transcriber (index.js → speechProfile.js) runs it after the lesson analysis and saves the result as
+`lessonRecordings/{id}.analysis.profile`. Input on stdin, output on stdout, both JSON:
+
+    echo '{"lines": [{"text": "Eile ma läksin poodi.", "startMs": 1000}]}' | python3 profile.py
+
+`lines` are only the learner's own (Estonian) lines. Output: {"profile": {...}} or {"profile": null} when there is
+too little speech. Prototype and research: docs/review/tunnianaluus-sygav-2026-12/RAPORT.md (PR „sügav analüüs”).
+Tests (fictional lessons only, never real transcripts — the repository is public): `python3 -m pytest test_profile.py`.
+"""
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+from estnltk import Text
+from estnltk.vabamorf.morf import Vabamorf, spellcheck
+
+VERSION = 1
+ENGINE = 'estnltk-1.7.5-vabamorf'
+ROOT = Path(__file__).resolve().parents[2]
+DIDACTICS = ROOT / 'crm-v2/src/features/worksheet-studio/didactics'
+LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1']
+MIN_WORDS = 20          # less learner speech than this → no profile (nothing to say about a lesson of „jah, ei”)
+MAX_EXAMPLES = 3        # example sentences per error kind and good examples (the document stays small)
+MAX_TEXT = 200          # characters of one example sentence
+
+# ── word lists for the rules ──
+PERS_NOM = {'mina': '1sg', 'ma': '1sg', 'sina': '2sg', 'sa': '2sg', 'tema': '3sg', 'ta': '3sg', 'meie': '1pl', 'me': '1pl',
+            'teie': '2pl', 'te': '2pl', 'nemad': '3pl', 'nad': '3pl'}
+PERSON_FORMS = {'1sg': {'n', 'sin', 'ksin'}, '2sg': {'d', 'sid', 'ksid'}, '3sg': {'b', 's', 'ks'}, '1pl': {'me', 'sime', 'ksime'},
+                '2pl': {'te', 'site', 'ksite'}, '3pl': {'vad', 'sid', 'ksid', 'ks'}}
+FINITE = {'n', 'd', 'b', 'me', 'te', 'vad', 'sin', 'sid', 's', 'sime', 'site', 'ksin', 'ksid', 'ks', 'ksime', 'ksite', 'neg', 'takse', 'ti'}
+PRESENT = {'n', 'd', 'b', 'me', 'te', 'vad'}
+PAST = {'sin', 'sid', 's', 'sime', 'site'}
+MA_INF = {'ma', 'mas', 'mast', 'maks', 'mata'}
+NEEDS_MA = {'pidama', 'hakkama', 'minema', 'tulema', 'harjuma', 'õppima', 'aitama', 'jääma', 'kutsuma', 'käima'}
+NEEDS_DA = {'tahtma', 'oskama', 'võima', 'saama', 'armastama', 'meeldima', 'proovima', 'püüdma', 'unustama', 'otsustama',
+            'lootma', 'julgema', 'tohtima', 'suutma', 'plaanima', 'kavatsema', 'soovima', 'viitsima'}
+MOTION = {'minema', 'tulema', 'sõitma', 'lendama', 'jooksma', 'kolima', 'kõndima', 'tormama'}
+TIME_NOUNS = {'kell', 'aeg', 'tund', 'minut', 'päev', 'nädal', 'kuu', 'aasta', 'kord', 'hommik', 'õhtu'}
+TRANSITIVE = {'ostma', 'lugema', 'leidma', 'vaatama', 'tegema', 'sööma', 'jooma', 'õppima', 'teadma', 'otsima', 'tellima',
+              'nägema', 'kirjutama', 'armastama', 'ootama', 'võtma', 'andma', 'tooma', 'müüma', 'kuulama', 'küsima',
+              'koristama', 'pesema', 'tundma', 'kasutama', 'parandama'}
+ATELIC = {'vaatama', 'otsima', 'armastama', 'ootama', 'kuulama', 'teadma', 'tundma', 'õppima', 'kasutama'}
+SUBORD = {'et', 'kui', 'sest', 'kuna', 'kuigi', 'kuni', 'mis', 'kes', 'mida', 'mille', 'kus', 'kuhu', 'kust', 'kuidas', 'millal', 'miks', 'kas'}
+CONJ = {'ja', 'aga', 'või', 'ning', 'kuid', 'jah', 'ei', 'tere', 'aitäh', 'oo', 'noh', 'nojah'}
+QWORDS = {'kes', 'mis', 'kus', 'kuhu', 'kust', 'millal', 'miks', 'kuidas', 'kas', 'mitu', 'milline', 'missugune', 'kui'}
+PAST_TIME = re.compile(r'\b(eile|üleeile|eelmisel|möödunud|eelmine|mullu|\d{4}\. aastal)\b', re.I)
+CASE_ET = {'n': 'nimetav', 'g': 'omastav', 'p': 'osastav', 'ill': 'sisseütlev', 'adt': 'sisseütlev', 'in': 'seesütlev',
+           'el': 'seestütlev', 'all': 'alaleütlev', 'ad': 'alalütlev', 'abl': 'alaltütlev', 'tr': 'saav', 'ter': 'rajav',
+           'es': 'olev', 'ab': 'ilmaütlev', 'kom': 'kaasaütlev'}
+KIND_ET = {'v2': 'sõnajärg (V2)', 'agree': 'ühildumine', 'neg': 'eitus', 'inf': 'ma-/da-vorm', 'dir': 'kuhu? -sse/-le',
+           'num': 'arvsõna + osastav', 'palju': 'palju + osastav', 'obj': 'sihitise kääne', 'meeldima': 'mulle meeldib',
+           'form': 'vale vorm', 'tense': 'aja valik', 'gov': 'rektsioon', 'order': 'määrsõna koht', 'vocab': 'sõnavalik',
+           'missing': 'sõna puudu'}
+RULE_KINDS = {'v2', 'agree', 'neg', 'inf', 'dir', 'num', 'palju', 'obj', 'meeldima', 'form', 'tense', 'gov'}
+
+
+_LEVELS = None
+
+
+def load_levels():
+    """word form → the first level (A1…C1) whose list has it (levelForms.*.json, built from the course texts)."""
+    global _LEVELS
+    if _LEVELS is None:
+        _LEVELS = {}
+        for lvl in LEVELS:
+            f = DIDACTICS / f'levelForms.{lvl}.json'
+            if f.exists():
+                for w in json.loads(f.read_text(encoding='utf-8'))['forms'].split('\n'):
+                    _LEVELS.setdefault(w.lower(), lvl)
+    return _LEVELS
+
+
+def tokens_of(sentence):
+    t = Text(sentence).tag_layer('morph_analysis')
+    out = []
+    for w in t.morph_analysis:
+        a = w.annotations[0]
+        # after a personal pronoun in the nominative a word that can be a finite verb is the verb („ma joon”, „ta pead”)
+        # (the disambiguator keeps one reading, so the word is analysed again alone, without disambiguation)
+        prev = out[-1] if out else None
+        if prev and prev['low'] in PERS_NOM and a['partofspeech'] != 'V':
+            readings = Vabamorf.instance().analyze([w.text], disambiguate=False, guess=True)[0]['analysis']
+            verb = next((b for b in readings if b['partofspeech'] == 'V' and b['form'] in FINITE), None)
+            if verb is not None:
+                a = verb
+                prev['form'] = 'sg n' if prev['pos'] == 'P' else prev['form']
+        out.append({'text': w.text, 'low': w.text.lower(), 'lemma': a['lemma'], 'pos': a['partofspeech'], 'form': a['form']})
+    words = [x['text'] for x in out if x['pos'] != 'Z']
+    known = {s['text']: s['spelling'] for s in spellcheck(words, suggestions=False)} if words else {}
+    for x in out:
+        x['known'] = known.get(x['text'], True)
+    return out
+
+
+def case_of(tok):
+    f = tok['form']
+    if tok['pos'] not in ('S', 'H', 'A', 'P', 'N', 'C', 'U', 'O') or not f:
+        return None
+    parts = f.split()
+    return parts[-1] if parts[-1] in CASE_ET else None
+
+
+def is_finite(tok):
+    return tok['pos'] == 'V' and tok['form'] in FINITE
+
+
+def clauses_of(toks):
+    """Split a sentence at commas and coordinating/subordinating words; each clause knows its opening word."""
+    out, cur, opener = [], [], None
+    for t in toks:
+        if t['text'] == ',' or (t['pos'] == 'J' and t['low'] in ('ja', 'aga', 'sest', 'et', 'kui', 'kuid', 'ning', 'kuna', 'kuigi') and cur):
+            if cur:
+                out.append({'opener': opener, 'toks': cur})
+            cur, opener = [], (t['low'] if t['text'] != ',' else None)
+            continue
+        if t['pos'] == 'Z':
+            continue
+        if not cur and opener is None and t['low'] in SUBORD:
+            opener = t['low']
+            if t['low'] in ('mis', 'kes', 'mida', 'mille', 'kus', 'kuhu', 'kust', 'kuidas', 'millal', 'miks'):
+                cur.append(t)
+            continue
+        cur.append(t)
+    if cur:
+        out.append({'opener': opener, 'toks': cur})
+    return out
+
+
+def analyse_sentence(sent, is_question):
+    toks = tokens_of(sent)
+    words = [t for t in toks if t['pos'] != 'Z']
+    found = []   # (kind, evidence)
+    uses = Counter()
+    cls = clauses_of(toks)
+    sentence_starts_sub = bool(cls) and cls[0]['opener'] in ('kui', 'kuna', 'kuigi', 'et')
+    for ci, cl in enumerate(cls):
+        ct = cl['toks']
+        sub = cl['opener'] in SUBORD and cl['opener'] not in ('ja', 'aga')
+        if cl['opener'] in ('et', 'kui', 'sest', 'kuna', 'kuigi'):
+            uses[f"sub:{cl['opener']}"] += 1
+        if ct and ct[0]['low'] in ('mis', 'kes', 'mida', 'mille') and ci > 0:
+            uses['sub:mis/kes'] += 1
+        fv = next((i for i, t in enumerate(ct) if is_finite(t)), None)
+        # V2 in a main (not question) clause; „ei” clauses are left alone (subject before „ei” is normal in speech)
+        if not sub and not is_question and fv is not None and ct[fv]['form'] != 'neg':
+            before = ct[:fv]
+            content = [t for t in before if t['low'] not in CONJ]
+            if content:
+                subj = content[-1]
+                subj_is_pron = subj['lemma'] in ('mina', 'sina', 'tema', 'meie', 'teie', 'nemad') and case_of(subj) == 'n'
+                subj_is_noun = subj['pos'] in ('S', 'H') and case_of(subj) == 'n'
+                rest = content[:-1]
+                attr = all(t['pos'] in ('A', 'N', 'P') and case_of(t) in ('n', 'g') for t in rest)
+                fronted = bool(rest) and (subj_is_pron or (subj_is_noun and not attr))
+                if fronted:
+                    found.append(('v2', ' '.join(t['text'] for t in before + [ct[fv]])))
+                elif len(content) >= 1 and not (subj_is_pron or subj_is_noun) and content[0]['pos'] in ('D', 'S', 'A', 'P', 'N', 'K'):
+                    # fronted adverbial with the verb right after it: correct V2 (the „Pühapäeval ostsin ma” type)
+                    if any(case_of(t) not in (None, 'n') or t['pos'] == 'D' for t in content) and content[0]['lemma'] not in ('mina', 'mu', 'minu'):
+                        uses['v2:ok'] += 1
+            # main clause right after a fronted „kui/kuna/kuigi” clause: „Kui ma saan raha, ma ostan …”
+            elif ci > 0 and sentence_starts_sub and not content and fv == 1 and ct[0]['lemma'] in PERS_NOM.keys() | {'mina', 'sina', 'tema', 'meie', 'teie', 'nemad'}:
+                pass
+            if ci == 1 and sentence_starts_sub and fv is not None and fv >= 1 and ct[fv - 1]['lemma'] in ('mina', 'sina', 'tema', 'meie', 'teie', 'nemad') and case_of(ct[fv - 1]) == 'n' and len([t for t in ct[:fv] if t['low'] not in CONJ]) == 1:
+                found.append(('v2', ' '.join(t['text'] for t in ct[:fv + 1])))
+        for i, t in enumerate(ct):
+            # agreement: a personal pronoun right before/after a finite verb of another person
+            if t['low'] in PERS_NOM and case_of(t) == 'n':
+                for j in (i + 1, i - 1):
+                    if 0 <= j < len(ct) and is_finite(ct[j]) and ct[j]['form'] not in ('neg', 'takse', 'ti'):
+                        person = PERS_NOM[t['low']]
+                        if ct[j]['form'] not in PERSON_FORMS[person] and not (person == '3pl' and ct[j]['form'] == 'vad'):
+                            if ct[j]['lemma'] != 'meeldima':
+                                found.append(('agree', f"{t['text']} {ct[j]['text']}"))
+                        break
+            # negation: „ei” + a finite non-negative form
+            if t['low'] == 'ei' and t['form'] == 'neg':
+                uses['neg'] += 1
+                for u in ct[i + 1:i + 3]:
+                    if u['pos'] == 'V':
+                        if u['form'] in PRESENT | PAST:
+                            found.append(('neg', f"ei {u['text']}"))
+                        break
+            # infinitives and their governing verb
+            if t['pos'] == 'V' and t['form'] in MA_INF:
+                uses['inf:ma'] += 1
+            if t['pos'] == 'V' and t['form'] == 'da':
+                uses['inf:da'] += 1
+            if t['pos'] == 'V' and t['form'] not in MA_INF | {'da'} and (t['lemma'] in NEEDS_MA or t['lemma'] in NEEDS_DA):
+                for u in ct[i + 1:i + 6]:
+                    if u['pos'] == 'V' and u['form'] in MA_INF | {'da'}:
+                        if u['low'] == 'süüa':
+                            continue
+                        need = 'ma' if t['lemma'] in NEEDS_MA else 'da'
+                        got = 'ma' if u['form'] in MA_INF else 'da'
+                        if need != got:
+                            found.append(('inf', f"{t['text']} … {u['text']}"))
+                        break
+                    if is_finite(u):
+                        break
+            # direction: a motion verb + inessive or a bare nominative/genitive place
+            if t['pos'] == 'V' and t['lemma'] in MOTION and t['form'] not in MA_INF | {'da'}:
+                for k, u in enumerate(ct[i + 1:i + 4]):
+                    c = case_of(u)
+                    if u['pos'] in ('S', 'H') and u['lemma'] not in TIME_NOUNS:
+                        nxt = ct[i + 2 + k] if i + 2 + k < len(ct) else None
+                        if c == 'in' or (c in ('n', 'g') and not (nxt and nxt['pos'] in ('S', 'H'))):
+                            found.append(('dir', f"{t['text']} {u['text']}"))
+                        break
+            # numeral (not „üks”) + a plural noun
+            if t['pos'] == 'N' and t['lemma'] not in ('üks',) and case_of(t) == 'n' and i + 1 < len(ct):
+                u = ct[i + 1]
+                if u['pos'] in ('S', 'A') and u['form'].startswith('pl'):
+                    found.append(('num', f"{t['text']} {u['text']}"))
+                elif u['pos'] in ('S', 'A') and u['form'] == 'sg p':
+                    uses['num:ok'] += 1
+            if t['low'] == 'palju' and i + 1 < len(ct):
+                u = ct[i + 1]
+                if u['pos'] in ('S', 'A') and case_of(u) == 'n':
+                    found.append(('palju', f"palju {u['text']}"))
+                elif u['pos'] in ('S', 'A') and case_of(u) == 'p':
+                    uses['palju:ok'] += 1
+            # „mina meeldib”
+            if t['lemma'] == 'meeldima' and is_finite(t):
+                if any(u['lemma'] in ('mina', 'sina', 'meie', 'teie') and case_of(u) == 'n' for u in ct if u is not t):
+                    found.append(('meeldima', ' '.join(u['text'] for u in ct[:i + 1])))
+                elif any(case_of(u) == 'all' for u in ct):
+                    uses['meeldima:ok'] += 1
+            # object case after a transitive verb: a nominative singular noun (any nominative after an atelic verb)
+            if t['pos'] == 'V' and t['lemma'] in TRANSITIVE and t['form'] not in ('o', 'ge', 'gem', 'takse', 'ti', 'tud'):
+                for u in ct[i + 1:i + 5]:
+                    c = case_of(u)
+                    if u['pos'] in ('S', 'H') and u['lemma'] not in TIME_NOUNS:
+                        if c == 'n' and (u['form'] == 'sg n' or t['lemma'] in ATELIC):
+                            found.append(('obj', f"{t['text']} … {u['text']}"))
+                        elif c == 'p':
+                            uses['obj:p'] += 1
+                        break
+                    if u['pos'] == 'V' or u['pos'] == 'J':
+                        break
+            # „aru saama” + a word that is not elative
+            if t['lemma'] == 'aru' and any(u['lemma'] == 'saama' for u in ct):
+                for u in ct[max(0, i - 2):i] + ct[i + 1:i + 3]:
+                    if case_of(u) in ('n', 'p', 'g') and u['pos'] in ('P', 'S'):
+                        found.append(('gov', f"{u['text']} aru"))
+                        break
+            # a word the speller does not know (non-existent form); names and acronyms left out
+            if not t['known'] and not t['text'][:1].isupper() and t['pos'] not in ('H', 'Y', 'G'):
+                found.append(('form', t['text']))
+        # täisminevik: present of „olema” + nud participle; with an explicit past time it is the wrong tense
+        for i, t in enumerate(ct):
+            if t['lemma'] == 'olema' and t['form'] in PRESENT and any(u['pos'] == 'V' and u['form'] == 'nud' for u in ct[i + 1:i + 4]):
+                if not any(u['low'] == 'ei' for u in ct):
+                    uses['täisminevik'] += 1
+                    if PAST_TIME.search(' '.join(u['text'] for u in ct)):
+                        found.append(('tense', ' '.join(u['text'] for u in ct[:i + 2])))
+            if t['lemma'] == 'olema' and t['form'] in PAST and any(u['pos'] == 'V' and u['form'] == 'nud' for u in ct[i + 1:i + 4]):
+                uses['enneminevik'] += 1
+    for t in words:
+        if t['pos'] == 'V' and t['form'] in PRESENT and t['lemma'] != 'olema' or (t['lemma'] == 'olema' and t['form'] in PRESENT):
+            uses['olevik'] += 1
+        if t['pos'] == 'V' and t['form'] in PAST:
+            uses['lihtminevik'] += 1
+        if t['pos'] == 'V' and t['form'] == 'nud' and any(u['low'] == 'ei' for u in words):
+            uses['lihtminevik'] += 1
+        if t['pos'] == 'V' and t['form'].startswith('ks'):
+            uses['tingiv'] += 1
+        c = case_of(t)
+        if c:
+            uses[f'case:{CASE_ET[c]}'] += 1
+    if is_question:
+        uses['küsimus'] += 1
+    # one error per kind per sentence (the teacher counts sentences, not tokens)
+    seen, uniq = set(), []
+    for k, ev in found:
+        if k not in seen:
+            seen.add(k)
+            uniq.append((k, ev))
+    return words, uniq, uses
+
+
+def sentences(text):
+    return [s.strip() for s in re.split(r'(?<=[.!?])\s+', text) if s.strip()]
+
+
+
+
+def is_question_sentence(s):
+    first = s.split()[0].lower().strip(',') if s.split() else ''
+    return s.endswith('?') or first in QWORDS - {'kui'}
+
+
+# the construction map the teacher sees: (key, name, use counters, error kinds)
+MAP = [
+    ('olevik', 'Olevik', ['olevik'], ['agree']),
+    ('lihtminevik', 'Lihtminevik', ['lihtminevik'], ['form']),
+    ('taisminevik', 'Täisminevik', ['täisminevik'], ['tense']),
+    ('eitus', 'Eitus (ei + vorm)', ['neg'], ['neg']),
+    ('infinitiiv', 'ma-/da-vorm', ['inf:ma', 'inf:da'], ['inf']),
+    ('v2', 'Sõnajärg: aeg ees → tegusõna teisena', ['v2:ok'], ['v2']),
+    ('kysimus', 'Küsimused', ['küsimus'], []),
+    ('korvallause', 'et-, kui-, sest-laused', ['sub:et', 'sub:kui', 'sub:sest'], []),
+    ('siduvlause', 'mis-/kes-laused', ['sub:mis/kes'], []),
+    ('osastav', 'Osastav (sihitis, arv, palju)', ['obj:p', 'num:ok', 'palju:ok'], ['obj', 'num', 'palju']),
+    ('suund', 'Kuhu? -sse / -le', ['case:sisseütlev', 'case:alaleütlev'], ['dir']),
+    ('meeldima', 'mulle meeldib', ['meeldima:ok'], ['meeldima']),
+]
+
+
+def construction_map(uses, error_kinds):
+    """✓ uses (state 'uses') / ~ with errors ('errors', at least a quarter wrong) / — avoids ('avoids', 0–1 times)."""
+    rows = []
+    for key, name, use_keys, err_keys in MAP:
+        n_use = sum(uses.get(k, 0) for k in use_keys)
+        n_err = sum(error_kinds.get(k, 0) for k in err_keys)
+        if n_use + n_err <= 1 and n_err == 0:
+            state = 'avoids'
+        elif n_err and n_err / max(1, n_use + n_err) >= 0.25:
+            state = 'errors'
+        else:
+            state = 'uses'
+        rows.append({'key': key, 'name': name, 'uses': n_use, 'errors': n_err, 'state': state})
+    return rows
+
+
+def clip(text):
+    text = ' '.join(str(text or '').split())
+    return text if len(text) <= MAX_TEXT else text[:MAX_TEXT - 1].rstrip() + '…'
+
+
+def analyse_lines(lines):
+    """Per sentence of the learner's lines: its words, the errors found (kind, evidence) and the constructions used."""
+    out = []
+    for line in lines:
+        text = str(line.get('text') or '').strip()
+        if not text:
+            continue
+        for s in sentences(text):
+            words, found, uses = analyse_sentence(s, is_question_sentence(s))
+            if words:
+                out.append({'text': s, 'startMs': line.get('startMs'), 'words': words, 'found': found, 'uses': uses})
+    return out
+
+
+def lesson_profile(lines, word_level=None):
+    """The learner's speech profile of one lesson, or None when the learner said fewer than MIN_WORDS words.
+
+    lines: [{"text": str, "startMs": int|None}] — only the learner's own lines (the caller leaves out the teacher and
+    other languages). The result is small (counts and a few example sentences) and fits a Firestore field."""
+    word_level = load_levels() if word_level is None else word_level
+    sents = analyse_lines(lines)
+    words_all = [t for s in sents for t in s['words']]
+    if len(words_all) < MIN_WORDS:
+        return None
+    uses = Counter()
+    for s in sents:
+        uses += s['uses']
+    errors = [{'kind': k, 'evidence': ev, 'said': s['text'], 'startMs': s['startMs']} for s in sents for k, ev in s['found']]
+    error_kinds = Counter(e['kind'] for e in errors)
+
+    lens = [len(s['words']) for s in sents]
+    sub = {'et': uses.get('sub:et', 0), 'kui': uses.get('sub:kui', 0), 'sest': uses.get('sub:sest', 0),
+           'misKes': uses.get('sub:mis/kes', 0)}
+    with_sub = sum(1 for s in sents if any(k.startswith('sub:') for k in s['uses']))
+    cases = {k[5:]: v for k, v in sorted(uses.items()) if k.startswith('case:')}
+    tenses = {k: uses.get(k, 0) for k in ('olevik', 'lihtminevik', 'täisminevik', 'enneminevik', 'tingiv')}
+    content = [t for t in words_all if t['pos'] in ('S', 'V', 'A', 'D') and t['known']]
+    lemmas = {t['lemma'] for t in content}
+    levels = Counter(word_level.get(t['low'], '—') for t in words_all if t['pos'] not in ('H', 'Z', 'Y') and t['known'])
+
+    by_kind = []
+    for kind, count in error_kinds.most_common():
+        examples = [{'said': clip(e['said']), 'evidence': clip(e['evidence']), 'startMs': e['startMs']}
+                    for e in errors if e['kind'] == kind][:MAX_EXAMPLES]
+        by_kind.append({'kind': kind, 'label': KIND_ET.get(kind, kind), 'count': count, 'examples': examples})
+
+    # the learner's own best sentences: no error found, at least 5 words, a subordinate clause or a past tense first
+    def rank(s):
+        richer = any(k.startswith('sub:') for k in s['uses']) + any(k in ('lihtminevik', 'täisminevik') for k in s['uses'])
+        return (richer, len(s['words']))
+    good = sorted((s for s in sents if not s['found'] and len(s['words']) >= 5 and all(t['known'] for t in s['words'])),
+                  key=rank, reverse=True)
+    seen, examples = set(), []
+    for s in good:
+        key = s['text'].lower()
+        if key not in seen:
+            seen.add(key)
+            examples.append({'text': clip(s['text']), 'startMs': s['startMs'], 'words': len(s['words'])})
+        if len(examples) >= MAX_EXAMPLES:
+            break
+
+    return {
+        'version': VERSION, 'engine': ENGINE,
+        'lines': sum(1 for l in lines if str(l.get('text') or '').strip()), 'sentences': len(sents), 'words': len(words_all),
+        'sentenceLength': {'avg': round(sum(lens) / max(1, len(lens)), 1), 'max': max(lens or [0]),
+                           'long': sum(1 for n in lens if n >= 8)},
+        'subordinate': {**sub, 'sentences': with_sub, 'share': round(100 * with_sub / max(1, len(sents)))},
+        'cases': cases, 'caseKinds': len(cases),
+        'tenses': tenses, 'tenseKinds': sum(1 for v in tenses.values() if v),
+        'infinitive': {'ma': uses.get('inf:ma', 0), 'da': uses.get('inf:da', 0)},
+        'questions': uses.get('küsimus', 0), 'negations': uses.get('neg', 0),
+        'vocabulary': {'lemmas': len(lemmas), 'ratio': round(len(lemmas) / max(1, len(content)), 2),
+                       'levels': {k: levels[k] for k in LEVELS + ['—'] if levels.get(k)}},
+        'errors': by_kind, 'errorCount': len(errors), 'errorsPer100': round(100 * len(errors) / max(1, len(words_all)), 1),
+        'map': construction_map(uses, error_kinds),
+        'examples': examples,
+    }
+
+
+def main():
+    data = json.loads(sys.stdin.read() or '{}')
+    profile = lesson_profile(data.get('lines') or [])
+    sys.stdout.write(json.dumps({'profile': profile}, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()
