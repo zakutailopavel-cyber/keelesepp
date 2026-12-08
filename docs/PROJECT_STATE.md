@@ -1,3 +1,12 @@
+## 2026-12-08 — C1 moodul 1 pilootrecensioon (metodist) + keelevead (agent/c1-m1-review)
+
+- Main kontrollitud: 3721b30 (2026-12-08, sisaldab PR 1619, 1620). Haru `agent/c1-m1-review`, draft-PR „C1 module 1: methodist review 7.5/10 + language fixes”. Midagi ei avaldatud, production'it ei puudutatud.
+- Tehtud: retsensioon `docs/review/c1-m01-review.md` — hinne 7,5/10, top-5 parandust, reeglid moodulitele 2–10, ülesanded õpetajale. Peamine leid: moodulis 001–009 ei ole ühtegi kuulamist (kõik salvestised peidetud), kuid kontroll 010 annab kuulamise eest 13/45 punkti.
+- Parandatud keelevead (`c1/module01.js`, `c1/module01b.js`): 001 topeltpehmendus + „Võib olla”; 002 ja 004 õpetaja tüüpvigade read; 003 võtme vorm (normaalsus); 004 koma „tingimusel, et”; 005 võti „privaatsust”; 006 „jääb ära” → „nihkub edasi”; 010 võti „venekeelt”; 010 rääkimise hindamisjuhend → C1 monoloogi kriteeriumid (`C1_SPEAKING`).
+- Kontrollid: method-v6 `--course c1 --module 1` → 0 (baseline 0); method-v5 → 0; final-shape c1 m1 → 34 (vanad, uusi 0); `npx vitest run src/features/worksheet-generator src/features/curriculum` → 110 faili läbi, 1 vahele jäetud, 2049 testi läbi, 0 kukkus; gradingPin.test.js → 5/5 läbi (golden ei muutunud); eslint module01 + module01b 0 viga; sheet-lab 1400 px: 001/005/008 kõik faasid, 010 enne ja pärast — vigadeta.
+- Riskid: muutusid 4 võtit (001, 003, 005, 010) — alustatud vastuseid ei puudutata, kehtib pärast mooduli uut avaldamist.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; seejärel opetaja-eesti teeb retsensiooni top-5 (kuulamine tundidesse) eraldi PR-is enne moodulit 2.
+
 ## 2026-12-08 — C1 moodul 1, 2. osa (est-c1-006…010) → metoodika v6; moodul 1 strict (agent/c1-m1b-v6)
 
 - Main kontrollitud: a7a1250 (2026-12-08, sisaldab PR 1619). Haru `agent/c1-m1b-v6`, draft-PR „C1 module 1 (006–010) to methodology v6”. Roll opetaja-eesti; midagi ei avaldatud, production'it ei puudutatud.
