@@ -1,3 +1,10 @@
+## 2026-12-08 — Proovieksamid õppekavas kontrolliks (agent/check-kinds)
+
+- Main kontrollitud: d412215 (2026-12-08, pärast PR #1612). Haru `agent/check-kinds`, draft-PR „Mark three mock exams as checks in course data”.
+- Tehtud: `kind: 'assessment'` tundidel `a2-097`, `a2-099` (`data/keelesepp-a2-roadmap-05.json`, `curriculum/a2Roadmap.json`) ja `b1b2-089` (`data/keelesepp-b1-b2-roadmap-06.json`). Lehtede sisu, pealkirjad, liides muutmata. `b1noor-001` jäi `check`: diagnostika liiki õppekavaandmetes pole.
+- Kontrollid: vitest students + curriculum + worksheet-generator: 152 faili läbi, 1 vahele jäetud; 2319 testi läbi, 12 vahele jäetud, 0 kukkus; eslint students + curriculum: 0 viga, 7 vana hoiatust.
+- Piirangud: baasi `curriculumLessons` kirjeid ei muudetud — CRM-is mõjub muudatus alles pärast kolme kirje `roadmapKind` uuendust. Leitud vana lahknevus: `lessonPlanData.json` `b1b2-026…030` ei vasta `data/` failidele (selles PR-is ei muudetud).
+- Järgmine samm: kontrollija vaatab PR-i.
 ## 2026-12-08 — Kokkuvõte: mooduli kontroll tunni liigi järgi (agent/kokkuvote-check-marker)
 
 - Main kontrollitud: 39ac303 (2026-12-08, pärast PR #1611). Haru `agent/kokkuvote-check-marker`, draft-PR „Kokkuvõte: find the module check by the lesson kind”.
