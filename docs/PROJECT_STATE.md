@@ -1,12 +1,15 @@
-## 2026-12-05 — A2/B1 Harjuta = olukord + mooduli konstruktsioon (värav G26) (agent/harjuta-situational)
+## 2026-12-09 — Värav G26 (Harjuta = olukord + konstruktsioon) A2 / B1 / B2 / C1 (agent/harjuta-situational, PR #1555)
 
-- Main kontrollitud: 3baeb8e. Haru `agent/harjuta-situational`, PR. Omanik 05.12: „в Harjuta именно ситуативные задания … конструкции или предложения из модуля, нет углубления в тему до малейших фактов”; „максимально ценно для обучения ученика”.
-- Mõõdetud enne: õpilase kabineti Harjuta (`practice/engine/extract.js`) laused on juba lühikesed ja vormipõhised (A2 98 %, B1 100 % ≤ 14/18 sõna, üks lause) — kabinetti ei muudetud. B1/B2 Harjuta-lehtedel tekstiküsimusi pole (G26 = 0). A2 Harjuta-lehtedel on lugemis-/õige-vale-/eksamiküsimusi.
-- Uus värav G26 (`methodV6.js`, ainult A2 ja B1 õppetunnid, faas practice): `reading`, `truefalse`, `examlisten`, `exampart`, `choice` küsimustega (`items[].q`) → probleem. `adsmatch` (vajadus ↔ teade) on olukord ja lubatud.
-- A2 järg: moodulid 5–8 = 0; 1–4 baseline tõstetud (+1…+3 G26), 9–20 (pole strict) 2–6 tk moodulis — A2 v6 konveier parandab moodulite kaupa. Ülesande mall `~/.keelesepp-helpers/office/tasks/a2-module-common.md` sai reegli; mooduli 9 agendile saadetud sõnum.
-- Dokument: `docs/METHODOLOGY_V6.md` §2 m (+ kontrollnimekirja rida).
-- Kontrollid: `method-v6.mjs --course a2|b1|b2 --gate G26`; `vitest methodV6.test.js methodV5.test.js` → 76/76.
-- Järgmine ohutu samm: merge (ainult kood/dokument, deploy'd pole) ja A2 konveier jätkab.
+- Main kontrollitud: dcfb85d (2026-12-09), haru ühendatud värske main'iga (konflikt `methodV6.js` / `methodV6Baseline.json`: võeti main'i rangem G26 — tekstiküsimused + vormiülesanne + „Sinu kord” — ja lisati kursused). Roll metodist; midagi ei avaldatud, production'it ei puudutatud.
+- `methodV6.js`: `SITUATIONAL_PRACTICE` = a2, b1, b2, c1 (`G26-recall`: Harjutas pole `reading`, `truefalse`, `examlisten`, `exampart`, küsimustega `choice`; `G26-form`: Harjutas on vormiülesanne). `SITUATIONAL_TURN` = a2, c1 (`G26-turn`: vormiülesanne lõpeb „Sinu kord” reaga); B1 (70 tundi) ja B2 (71 tundi) saavad rea moodulite kaupa, siis kursus lisatakse hulka. Hääldusnurk (`data.pronunciation` / „Hääldusnurk”, G23) ja `data.situation: true` valikud ei ole tekstiküsimus — enne andsid A2-s 60 valepositiivset.
+- A2 sisu (kõik moodulid jäävad `strictModulesV6.json`-i, 0 probleemi): 003_p_who, 006_p_kes → `situation: true`; a2-041 eksaminurk L4 (`041_p_talk`, heli alles) Harjutast Avastasse, „Tunni sõnad” Harjuta algusesse (Avasta ≤ 5 plokki, Mäletad + Märka jäävad Avastasse), P041 plaan uuendatud; „Sinu kord” rida 23 Harjuta vormiülesandesse (moodulid 5–10: 021–049), 029/033/034/042/044 üks vana rida asendatud, et vastuseid ≤ 8 ja lause ≤ 14 sõna (didaktiline skoor ≥ 85).
+- Baseline'e ei tõstetud; strict-nimekirjast midagi välja ei võetud. C1 jääb 1009 (= main).
+- Dokument: `docs/METHODOLOGY_V6.md` §2 m (ulatus, erandid, eksaminurk Avastasse / kontrolli).
+- Kontrollid: `method-v6.mjs` a2 0 · b1 0 · b2 0 · c1 1009 (= baseline, ükski moodul ei kasva) · `--retrofit` 0; `method-v5.mjs` a2 0 · b1 0 · b2 0 · c1 778 · `--retrofit` 0; `vitest src/features/worksheet-generator src/features/curriculum src/features/practice` 125 faili, 2202 läbi, 13 vahele jäetud, 0 kukkus; `vitest src/features/worksheet-studio` (sh gradingPin) 801/801 (suures ühisjooksus 3 UI-testi aegusid koormuse tõttu, eraldi 10/10 ja 24/24); eslint muudetud failidel puhas.
+- Riskid: a2-041 sõnavarakast on nüüd Harjuta-lehel (pärast kuulamist) — õpetaja annab sõnad enne kuulamist suuliselt (plaanis kirjas). „Sinu kord” read on vastusvariantidega `[a|b|c]`; muu õige isiklik vastus märgitakse automaatkontrollis valeks — õpetaja vaatab.
+- Lõpetamata: B1 / B2 „Sinu kord” read (141 tundi) — ülesanne `opetaja-eesti`-le moodulite kaupa; siis b1 / b2 → `SITUATIONAL_TURN`.
+- Järgmine ohutu samm: kontrollija vaatab PR #1555 üle; pärast merge'i avaldada A2 moodulid 1, 2, 5–10 uuesti Õppevarasse (kood = tõe allikas).
+
 ## 2026-12-09 — C1 moodul 2, 1. osa (est-c1-011…015) → metoodika v6 (agent/c1-m2a-v6)
 
 - Main kontrollitud: 9c58c95 (2026-12-08, sisaldab PR 1622). Haru `agent/c1-m2a-v6`, draft-PR „C1 module 2 (011–015) to methodology v6”. Roll opetaja-eesti; midagi ei avaldatud, production'it ei puudutatud.
