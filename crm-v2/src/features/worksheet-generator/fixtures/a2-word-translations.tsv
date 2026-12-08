@@ -568,7 +568,6 @@ lõpuks	в конце	наприкінці, нарешті	finally		a2-088		cour
 samm	шаг	крок	step		a2-088 a2-090		course
 kohtumiseni	до встречи	до зустрічі	see you		a2-091		course
 kohale tooma	доставлять	доставляти	to deliver		a2-092		course
-närvis	нервничает	нервує	nervous		a2-093 a2-096		course
 pärast seda	после этого	після цього	after that		a2-093		course
 kõne	речь	промова, виступ	speech, talk		a2-094 a2-095		course
 teema	тема	тема	topic		a2-094		course
@@ -628,11 +627,6 @@ infokaart	информационная карточка	інформаційна
 tellimus	заказ	замовлення	order		a2-092		course
 seepärast	поэтому	тому	that’s why, so		a2-093		course
 mure	забота	турбота, клопіт	worry		a2-096		course
-hetk	миг	мить	moment		a2-096		course
-punkt	балл	бал	point (score)		a2-096		course
-paariline	партнёр	партнер, партнерка	partner		a2-096		course
-sõnaraamat	словарь	словник	dictionary		a2-096		course
-ideekaart	карточка с идеями	картка з ідеями	idea card, mind map		a2-096		course
 isikutunnistus	удостоверение личности	посвідчення особи	ID card		a2-097		course
 paus	перерыв	перерва	break		a2-097		course
 telefoninumber	номер телефона	номер телефону	phone number		a2-module-01		generator
@@ -796,3 +790,5 @@ kuulama	слушать	слухати	to listen		a2-094		course
 paber	бумага	папір	paper		a2-094		course
 kokkuvõtteks	в итоге	підсумовуючи	to sum up		a2-094		course
 rääkima (millest?)	рассказывать (о чём?)	розповідати (про що?)	to talk (about what?)		a2-094		course
+sõnade arv	количество слов	кількість слів	word count		a2-098		course
+tähistama	праздновать	святкувати	to celebrate		a2-098		course

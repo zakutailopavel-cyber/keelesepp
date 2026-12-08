@@ -9,6 +9,17 @@
 - Piirangud: tekste ei ole teine emakeelne lugeja üle vaadanud; kahes tabelis (ek12_002_p_table, ek12_003_t_fact) on tõendi veerg sisuliselt avatud, mängija hindab rangelt — võti ütleb õpetajale, et muu sõnastus sobib.
 - Tegemata (Claude): Õppevarasse avaldamine, `curriculumLessons/ek12-NNN` kirjed production'is, õpilasele määramine.
 - Järgmine samm: kontrollija vaatab PR #1602; pärast ühendamist avaldab Claude ek12-001 Õppevarasse ja määrab õpilasele.
+## 2026-12-08 — A2 moodul 20 metoodika v5 + v6 järgi (agent/a2-m20-v6)
+
+- Main kontrollitud: 1148e8e (2026-12-08, pärast PR #1605). Haru `agent/a2-m20-v6`, draft-PR „A2 module 20 to methodology v6”.
+- Tehtud: `a2/module20.js` moodulite 5–19 mustris (vana kuju `OLD`-na, kasutamata plokid peidetud `hide(…, põhjus)`, id-d alles), teema „A2 eksam ja iseseisev keelekasutus”. 096 „Kolm nädalat eksamini” (külm ülesanne: leitud võtmed; raadiovestlus A2 eksamist ≈ 2 min 20 s = L2 nurk, 10 õige/vale; palun korrake / rääkige, raskem kui, pean + ma-vorm, tahan + da-vorm; hääldus õ/ö/ü; paaris „palu korrata”; kuulutused; infolüngaga harjutamise plaan = põhiülesanne). 098 „Teine katse” (suuline 1. katse, näidistekst ≈ 100 sõna, pean minema / ei läinud / koju–kodus, välted linna–linna, etteütlus, varjatud infoga kõne, lugu 50–70 sõna = W2b + kaaslase vastus, meedialogi). 097, 099, 100 = täis proovieksamid Harno A2 vormis kahes osas (kirjutamine + lugemine 80 min; kuulamine + rääkimine 45 min), lävendid 60 / 70 / 80 % ja „ükski osa ei tohi olla 0 punkti”, kuulamine 2 korda (lukus), rubriigis „pausideta” → „sidusalt”; 097 kirjutamine = 096 külma ülesande paralleel. Püsitegelased ainult 100-s (G7); 097 ja 099 uutes salvestustes on nimed vahetatud. 099 lugemine 3 = uus tabel (`099_p_signlist` + `099_p_r3b`). Harjuta = olukord + konstruktsioon (G26), lõpus „Sinu kord”.
+- Heli (TartuNLP): uued `096_d_radiob`, `097_t_l2b`, `097_t_l4b`, `099_t_l1b`, `099_t_l2b`, `099_t_l4b`; vanu mp3-faile pole muudetud ega kustutatud.
+- Pildid: uusi pole; 096 kodune rääkimine kasutab olemasolevat pilti `a2-068`.
+- Muud failid: `lessonGoals.js` 096–099; `strictModulesV5/V6.json` + a2-module-20; `methodV6Baseline.json` (a2-module-20: 0); `methodV5.test.js` → a2-module-21 (kõik 20 A2 moodulit v5); `ruOnlyExplanations.json` +2 (test 68 / 62); `a2-word-translations.tsv` +2, −6 enam kasutamata; `wordTranslations.json`; `listeningAudio.json`.
+- Kontrollid: method-v5 --module 20 → 0; method-v6 --module 20 → 0; final-shape --module 20 → 0 probleemi, --course a2: 78, kõik baseline'is, uusi 0; vitest worksheet-generator + curriculum + practice + worksheet-studio + pet: 235 faili, 3057 läbi, 0 kukkus; telefon 360 / 375 / 430 px (sheets.spec mõõtja) 45/45; lehtede labor 1400 px (096 / 098 lehed); Vabamorf: tundmatud ainult ploki-id-d, https/www, hääldusnurga lüngaga sõnad ja nimed.
+- Piirangud: proovieksami iga osa algab uuelt lehelt, osa esimene leht (sissejuhatus + taimer) jääb pooltühjaks — nii on ka moodulites 15–19.
+- Järgmine samm: kontrollija vaatab PR-i; pärast ühendamist avaldada A2 kursus Õppevarasse uuesti.
+
 ## 2026-12-08 — A2 moodul 19 metoodika v5 + v6 järgi (agent/a2-m19-v6)
 
 - Main kontrollitud: 9e257cf (2026-12-08, pärast PR #1604), rebase'itud 375e010 peale. Haru `agent/a2-m19-v6`, draft-PR „A2 module 19 to methodology v6”.
