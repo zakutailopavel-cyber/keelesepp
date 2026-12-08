@@ -28,7 +28,14 @@ buildStudentSummary({ student, lessons, assignments, recordings, harjuta, course
 
 ## Väljund
 
-- `verdict { sentence, nextStep, tone }` — `studentVerdict.js` (sama ahel mis SkillEstimateCard: skillEstimate + autoSkills).
+- `verdict { sentence, nextStep, tone }` — numbrid `studentVerdict.js` ahelast (skillEstimate + autoSkills), lause teeb
+  `verdictSentence()` 8 kriteeriumist, ilma protsentideta ja ainult mõõdetud kriteeriumidest:
+  - tugevad (≥ 75 %, kuni 2) ainult keeleoskustest (maketi järgi kohalkäimist ei kiideta); nõrk (< 60 %, madalaim)
+    võib olla ka kohalkäimine või kodune töö;
+  - „Kõik oskused on ühtlased …” / „… vajavad veel tööd” ainult siis, kui mõõdetud on vähemalt 3 keeleoskust;
+  - andmeid vähe: alla 3 toimunud tunni „pärast 3 tundi …”, muidu „vaja töölehti ja salvestatud tunde”.
+  `nextStep`, `tone` ja `parentText` räägivad sellest, mida lause nimetab. `studentVerdict` tekst jääb muutmata
+  (SkillEstimateCard).
 - `criteria[8] { key, label, pct|null, trend|null, noData, basis }` — kuulamine, lugemine, kirjutamine, rääkimine,
   grammatika, sõnavara, kohalkäimine, kodutöö + Harjuta. `pct` = sama number, mida näitab „Õpilase hinnang”
   (keeleoskused: % teest sihttasemeni; kirjutamine, kohalolek, kodutöö: absoluutne %). Andmeid pole → `noData: true`,

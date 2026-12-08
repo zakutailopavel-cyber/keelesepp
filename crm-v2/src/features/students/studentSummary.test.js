@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildStudentSummary, checkByKind, courseSummary, CRITERIA, harjutaOf, parentTextOf, recurringMistakes, reviewList } from './studentSummary.js';
+import { buildStudentSummary, checkByKind, courseSummary, CRITERIA, harjutaOf, parentTextOf, recurringMistakes, reviewList, verdictSentence } from './studentSummary.js';
 import a2Roadmap from '../curriculum/a2Roadmap.json';
 import a2Shard from '../../../../data/keelesepp-a2-roadmap-05.json';
 import b2Shard from '../../../../data/keelesepp-b1-b2-roadmap-06.json';
@@ -25,7 +25,7 @@ describe('buildStudentSummary — no data at all', () => {
   it('says honestly „andmeid pole”, every row noData and null (never 0)', () => {
     const s = buildStudentSummary({ student: { id: 'x', level: 'A2', targetLevel: 'B1' }, now });
     expect(s.noData).toBe(true);
-    expect(s.verdict.sentence).toMatch(/Andmeid pole/);
+    expect(s.verdict.sentence).toBe('Andmeid on veel vähe: pärast 3 tundi tuleb esimene kokkuvõte.');
     expect(s.verdict.tone).toBe('none');
     expect(s.criteria).toHaveLength(8);
     expect(s.criteria.map((c) => c.key)).toEqual(CRITERIA.map((c) => c.key));
@@ -189,9 +189,10 @@ describe('buildStudentSummary — full data (fictional learner Mari Tamm)', () =
   ];
   const s = buildStudentSummary({ student, lessons, assignments, recordings, harjuta: { days: [daysAgo(1), daysAgo(3), daysAgo(5)] }, course: { curriculum }, now });
 
-  it('verdict reuses studentVerdict: a sentence and a next step', () => {
+  it('verdict: a plain sentence without numbers and a next step', () => {
     expect(s.noData).toBe(false);
-    expect(s.verdict.sentence).toMatch(/Teekond A2 → B1/);
+    noPercent(s.verdict.sentence);
+    expect(s.verdict.sentence).not.toMatch(/Teekond|sõnavara/i); // vocabulary has no data: never named
     expect(s.verdict.nextStep.length).toBeGreaterThan(10);
   });
 
@@ -283,6 +284,72 @@ describe('parentTextOf', () => {
     noPercent(parentTextOf({ tone: 'good', strongest: { key: 'reading', label: 'Lugemine', pct: 90 }, weakest: null }));
     const alarm = parentTextOf({ tone: 'alarm', strongest: null, weakest: { key: 'homework', label: 'Kodutööd', pct: 20 } });
     noPercent(alarm);
-    expect(alarm).toMatch(/kodutööd/);
+    expect(alarm).toMatch(/kodune töö/);
+  });
+});
+
+describe('verdictSentence — the dark band of the mockup', () => {
+  // pct per criterion key; a key left out = no data
+  const rows = (pcts) => CRITERIA.map(({ key, label }) => ({ key, label, pct: pcts[key] ?? null, noData: pcts[key] === undefined }));
+  const say = (pcts, options) => verdictSentence(rows(pcts), options).sentence;
+
+  it('the mockup numbers give the mockup sentence (attendance 94 is not praised)', () => {
+    expect(say({ listening: 82, reading: 78, writing: 54, speaking: 66, grammar: 61, vocabulary: 74, attendance: 94, homework: 64 }))
+      .toBe('Kuulamine ja lugemine on tugevad, kirjutamine jääb maha.');
+  });
+
+  it('only the two strongest and the single weakest', () => {
+    expect(say({ listening: 80, reading: 90, grammar: 85, writing: 50, speaking: 40 })).toBe('Lugemine ja grammatika on tugevad, rääkimine jääb maha.');
+  });
+
+  it('single strong: singular verb', () => {
+    expect(say({ reading: 75, grammar: 70 })).toBe('Lugemine on tugev.');
+    expect(say({ reading: 80, writing: 59 })).toBe('Lugemine on tugev, kirjutamine jääb maha.');
+  });
+
+  it('all even (60–74)', () => {
+    expect(say({ listening: 60, reading: 74, grammar: 66, attendance: 100 })).toBe('Kõik oskused on ühtlased, edasi samas tempos.');
+  });
+
+  it('all weak', () => {
+    expect(say({ listening: 40, reading: 30, grammar: 50 })).toBe('Kõik oskused vajavad veel tööd, kõige rohkem lugemine.');
+    expect(say({ listening: 30, reading: 30, grammar: 30 })).toBe('Kõik oskused vajavad veel tööd.');
+    expect(say({ listening: 40, reading: 40, grammar: 40, attendance: 20 })).toBe('Kõik oskused vajavad veel tööd, kõige rohkem kohalkäimine.');
+  });
+
+  it('a weak habit is named in the singular; two skills are not „all skills”', () => {
+    expect(say({ homework: 30 })).toBe('Kodune töö jääb maha.');
+    expect(say({ reading: 40, grammar: 50 })).toBe('Lugemine jääb maha.');
+  });
+
+  it('too little data: „pärast 3 tundi” only before the third lesson', () => {
+    expect(say({})).toBe('Andmeid on veel vähe: pärast 3 tundi tuleb esimene kokkuvõte.');
+    expect(say({ reading: 65 }, { heldLessons: 2 })).toBe('Andmeid on veel vähe: pärast 3 tundi tuleb esimene kokkuvõte.');
+    expect(say({ attendance: 100 }, { heldLessons: 8 })).toBe('Andmeid on veel vähe: oskuste kokkuvõtteks on vaja töölehti ja salvestatud tunde.');
+  });
+
+  it('a criterion with noData is never named, whatever its number', () => {
+    const list = rows({ reading: 80 }).map((c) => (c.key === 'writing' ? { ...c, pct: 10, noData: true } : c));
+    expect(verdictSentence(list).sentence).toBe('Lugemine on tugev.');
+  });
+});
+
+describe('verdict: next step, tone and parent text follow the sentence', () => {
+  const lessons = [held(2), absent(9), absent(16), held(23)];
+  const s = buildStudentSummary({ lessons, now });
+
+  it('names the weak habit everywhere', () => {
+    expect(s.verdict.sentence).toBe('Kohalkäimine jääb maha.');
+    expect(s.verdict.nextStep).toMatch(/Kohalolek on madal/);
+    expect(s.verdict.tone).toBe('alarm');
+    expect(s.parentText).toMatch(/tundides käimine/);
+    noPercent(s.parentText);
+  });
+
+  it('does not claim undone homework when only Harjuta is low', () => {
+    const done = [1, 2].map((n) => sheet(`h${n}`, n * 3, {}, { score: undefined }));
+    const low = buildStudentSummary({ assignments: done, harjuta: { days: [daysAgo(1)] }, now });
+    expect(low.verdict.sentence).toBe('Kodune töö jääb maha.');
+    expect(low.verdict.nextStep).toMatch(/Harjuta päevad/);
   });
 });
