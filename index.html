@@ -109,7 +109,7 @@
   <p class="sub reveal">Eesti keel A1–C1, koolieksam, matemaatika, inglise keel ja lastele. Ei tea oma taset? <a href="/tasemetest" style="color:var(--blue);font-weight:700">Tee 2-minutiline test →</a></p>
   <div class="bento">
     <a class="tile t-exam reveal" href="/eksam-9"><h3>9. klassi eesti keele eksam</h3><p>Harjutame täpselt nagu EIS e-eksamil: arvutis, aja peale, kõik neli osaoskust.</p>
-      <div class="eis"><div class="bar"><span>EIS · Kuulamine 2/4</span><i>⏱ 18:42</i></div><b>Kuhu läheb Mari pärast kooli?</b></div>
+      <div class="eis"><div class="bar"><span>EIS · Kuulamine 2/4</span><i>⏱ 20:00</i></div><b>Kuhu läheb Mari pärast kooli?</b></div>
       <img src="/site-art/a2-015-kasuta-1.webp" alt="Õpilane ja õpetaja planeerivad eksami ettevalmistust"><span class="go">Proovieksam →</span></a>
     <a class="tile reveal" href="/matemaatika"><div class="formula">f(x) = 2x² − 3</div><h3>Matemaatika <span class="nw">10.–12.</span></h3><p>Kitsas ja lai, riigieksami ettevalmistus.</p><span class="go">Loe lähemalt →</span></a>
     <a class="tile reveal" href="/inglise-keel"><h3>Inglise keel</h3><p>A1–B2 · B2 First · IELTS · TOEFL</p><span class="go">Kursused →</span></a>
@@ -216,7 +216,7 @@ document.getElementById('nf').onsubmit=e=>{e.preventDefault();const v=document.g
  add('Minu nimi on '+v+'.','me');rep.innerHTML='';setTimeout(()=>{add('Väga meeldiv, '+v+'! Kust sa pärit oled?','them','Очень приятно, '+v+'! Откуда ты?');show();},500);};
 
 // EIS timer
-const tm=document.querySelector('.eis i');let sec=18*60+42;setInterval(()=>{sec=sec>0?sec-1:20*60;tm.textContent='⏱ '+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');},1000);
+
 
 
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.08});

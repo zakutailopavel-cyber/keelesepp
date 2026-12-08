@@ -1,3 +1,12 @@
+## 2026-12-08 — Avalik leht /eksam-9: proovieksami näidis töötab (agent/eksam9-live-demo)
+
+- Main: 911e4ed (08.12). Omanik: „taimer käib ise ja vajutada ei saa midagi”.
+- `eksam-9.html`: näidise taimer seisab 20:00 peal ja hakkab käima alles esimesest vajutusest; neli vahekaarti (Kirjutamine, Kuulamine, Lugemine, Rääkimine) on nupud, igaühel üks näidisülesanne; ▶ näitab kuulamisteksti; vastusele tuleb tagasiside; Kirjutamine loeb sõnu; Rääkimine loeb 60 s.
+- `index.html`: avalehe EIS-kaardi taimer ei tiksu enam (staatiline 20:00).
+- Kontroll: lokaalne server + brauser — taimer seisab enne vajutust, kõik 4 osa reageerivad. CRM-i ei puutu.
+- Avaldamine: www ei ole gitiga seotud → pärast merge'i `vercel deploy --prod` värskest main'ist.
+- Järgmine samm: kui omanik soovib, lisa Kuulamisele päris heli (Neurokõne fail).
+
 ## 2026-12-08 — A2 moodul 12 metoodika v5 + v6 järgi (agent/a2-m12-v6)
 
 - Main kontrollitud: 85cc106 (2026-12-08, pärast PR #1559). Haru `agent/a2-m12-v6`, draft-PR „A2 module 12 to methodology v6”.
