@@ -1,3 +1,14 @@
+## 2026-12-08 — 12. klass emakeel: kursus ek12 ja moodul 1 (agent/ek12-m01)
+
+- Main kontrollitud: 115c5d2 (2026-12-08). Haru `agent/ek12-m01`, draft-PR #1602. Omanik 08.12: „alusta 12. klassist esimesest tunnist”.
+- Kursuse plaan: `curriculum/ek12Curriculum.js` (30 tundi, 6 moodulit × 5, iga 5. kontroll; riigieksam 12.04.2027) + `data/keelesepp-ek12-curriculum.json` (sama plaan andmetena, test võrdleb). Kursus `ek12`: `courseModules.ek12.js`, `registry.js`, `courseLoaders.js`, `strictModules.json` (+ ek12-module-01).
+- Moodul 1 „Riigieksami alused: alustekst, seisukoht ja kirjand”: `ek12/module01.js` (001 eksami vorm + diagnostika, alustekst „Keel ei sure suurusesse” ~800 sõna ja vastulause), `module01b.js` (002 argumentatsioon, 003 lühivastus 50–100 sõna), `module01c.js` (004 teemast seisukohani, 005 kontroll: 3 avatud ülesannet + kirjand 400 sõna Harno kriteeriumidega); Õpetaja võti `module01Key*.js` + `module01Key.test.js`.
+- Ainult emakeelne eesti keel, tõlkeid ja RU→ET ülesandeid ei ole; kõik tekstid on KeeleSepa omad (autorid välja mõeldud).
+- „Lisa tööleht” filter „12. klass emakeel” tuleb avaldatud tundide `level` väljast — koodimuudatust pole vaja.
+- Kontrollid: vitest worksheet-generator + curriculum + worksheet-studio: 210 faili läbi, 2813 testi läbi, 0 kukkus; eslint ek12 puhas; sheet lab: kõik 15 lehte avanevad vigadeta. method-v6 ek12 kursust ei toeta (ainult A2–B2/C1/inglise).
+- Piirangud: tekste ei ole teine emakeelne lugeja üle vaadanud; kahes tabelis (ek12_002_p_table, ek12_003_t_fact) on tõendi veerg sisuliselt avatud, mängija hindab rangelt — võti ütleb õpetajale, et muu sõnastus sobib.
+- Tegemata (Claude): Õppevarasse avaldamine, `curriculumLessons/ek12-NNN` kirjed production'is, õpilasele määramine.
+- Järgmine samm: kontrollija vaatab PR #1602; pärast ühendamist avaldab Claude ek12-001 Õppevarasse ja määrab õpilasele.
 ## 2026-12-08 — A2 moodul 18 metoodika v5 + v6 järgi (agent/a2-m18-v6)
 
 - Main kontrollitud: b8e6b1e (2026-12-08, pärast PR #1603). Haru `agent/a2-m18-v6`, draft-PR „A2 module 18 to methodology v6”.
