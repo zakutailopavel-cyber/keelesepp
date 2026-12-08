@@ -4,17 +4,8 @@
     "byGate": {}
   },
   "est-c1-module-02": {
-    "total": 48,
-    "byGate": {
-      "G1": 23,
-      "G2": 1,
-      "G3": 8,
-      "G4": 2,
-      "G6": 6,
-      "G7": 1,
-      "G8": 6,
-      "G11": 1
-    }
+    "total": 0,
+    "byGate": {}
   },
   "est-c1-module-03": {
     "total": 98,
