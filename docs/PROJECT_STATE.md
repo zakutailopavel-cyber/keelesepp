@@ -1,3 +1,14 @@
+## 2026-12-08 — A2 moodul 16 metoodika v5 + v6 järgi (agent/a2-m16-v6)
+
+- Main kontrollitud: 115c5d2 (2026-12-08, pärast PR #1598 ja #1600). Haru `agent/a2-m16-v6`, draft-PR „A2 module 16 to methodology v6”.
+- Tehtud: `a2/module16.js` moodulite 5–15 mustris (vana kuju `OLD`-na, kasutamata plokid peidetud, id-d alles), teema „Minevik ja kogemused”, ühtegi tegelast (G7). 076 PROJ L→S „Mida sa nädalavahetusel tegid?” (külm ülesanne S02, raadio postitus ≈ 85 sõna, raadiokõned = L1 nurk 7 monoloogi / 10 valikküsimust, käisin/olin/tegin/tuli, ei + nud, varjatud kaartide infolünk); 077 KIRJ L→W „Kõigepealt, siis, lõpuks” (häälsõnum 12 lünka, järjekorrasõnad + tegusõna teine koht, etteütlus, kuue pildi lugu paaris, lugu 40–60 sõna = W2b nurk + kaaslase küsimused); 078 RÄÄK R→S „Mis juhtus?” (lugejate lugu „Telefon jäi rongi” ≈ 125 sõna, 10 küsimust, eelmisel/järgmisel/tagasi, ideekaardi intervjuu = S1 nurk); 079 LUGE R→W „Kas sa oled kunagi …?” (foorum 11 lauset, olen käinud / ei ole proovinud, küsitlus paaris, sõnum kaaslasele + kaaslase kirjalik vastus, meedialogi Sõnaveeb); 080 kontroll 45 min (R1, R5, L1, L3, W2a, S2 ideekaart; 4 × 10 p, lävendid, „ükski osa ei tohi olla 0 punkti”, ideekaardi 1. küsimus = 076 külma ülesande paralleel). Harjuta = olukord + konstruktsioon (G26), lõpus „Sinu kord”. Auditi (lang-E) vead 076–080 olid vanades plokkides — need on peidetud.
+- Heli (TartuNLP): uued `076_d_calls`, `077_d_morning`, `080_t_l1b`, `080_t_l3b`; vanu mp3-faile pole muudetud ega kustutatud.
+- Pildid: `art/visuals/a2-module-16.js` — kolm käsitsi SVG → WebP (≤ 51 KB, must-valge-sinine): `a2-077-harjuta-1` kuus pilti (ainult nimisõnad), `a2-078-kasuta-1` ideekaart „Mis juhtus?”, `a2-080-avasta-1` ideekaart „Minu nädalavahetus” (kontrolli S2); vanad tegelaspildid `RETIRED`-is (failid alles).
+- Muud failid: `lessonGoals.js` 076–080; `strictModulesV5/V6.json` + a2-module-16; `methodV6Baseline.json` (a2-module-16: 0); `finalShapeBaselineA2.json` a2-module-16: ainult a2-080 V6-timing (nagu m15); `methodV5.test.js` → a2-module-17; `ruOnlyExplanations.json` +4 (test 54 / 48); `a2-word-translations.tsv` +16, −13 enam kasutamata (`raamat` generaatori reaks); `wordTranslations.json`; `listeningAudio.json`.
+- Kontrollid: method-v5 --module 16 → 0; method-v6 --module 16 → 0; final-shape --course a2: 72 probleemi, kõik baseline'is, uusi 0 (kursuse V6-corner-L1/S1, V6-gap-R1 parandatud nurkadega); vitest worksheet-generator + curriculum + practice + worksheet-studio + pet: 233 faili, 3047 läbi, 0 kukkus (--maxWorkers 3 --testTimeout 120000; masina koormus 20+, vaikimisi ajapiiriga kukkusid UI-testid ajalimiidi tõttu ja läbisid eraldi); telefon 375 px (sheets.spec mõõtja) 13/13 lehte; lehtede labor 1400 px; Vabamorf: tundmatud ainult tahtlikud (hääldusnäited kainud/provinud/sönud, vigade näited, plokkide id-d, https/sonaveeb).
+- Piirangud: 076 Avasta 1. lk ≈ 60 % täis (10 valikküsimusega kuulamine ei mahu esimesele lehele; V12 nõuab ≥ 8 min, salvestus ≤ 120 s → vähemalt 10 küsimust); 077 Harjuta 2. lk ≈ pool. 076 hääldusnurk on märgitud L01 (kuula ja vali sõna), et sisend oleks ≥ 20 %.
+- Järgmine samm: kontrollija vaatab PR-i; siis a2 moodul 17.
+
 ## 2026-12-08 — Avalik sait: „Logi sisse” on alati nähtav (agent/www-login-visible)
 
 - Omanik: õpilane ei leidnud sülearvutis „Logi sisse” ega pääsenud tundi. `site.css` peitis selle laiusel 961–1320 px ja telefonis (ainult menüüs).
@@ -11,7 +22,6 @@
 - `StudentBoard.jsx` + `board.css`: selline järjehoidja on sinine silt „Reegel: …” + nupp „Ava” → reeglikaart (skeem); vana, suurena salvestatud järjehoidja joonistatakse samuti väikesena. Tsitaadiga reegel ja tekstiga järjehoidja ei muutu.
 - Test: `grammar-rules/ruleBookmark.test.jsx` (uus juhtum). Lokaalselt board.test.jsx 4 kukkumist on ka puhtal main'il (vana node_modules), CI otsustab.
 - Järgmine samm: vaadata päris tunnis, kas silt on õige koha peal.
-
 ## 2026-12-08 — A2 moodul 15 metoodika v5 + v6 järgi (agent/a2-m15-v6)
 
 - Main kontrollitud: 2aedbaa (2026-12-08, pärast PR #1597). Haru `agent/a2-m15-v6`, draft-PR „A2 module 15 to methodology v6”.

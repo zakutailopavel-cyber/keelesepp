@@ -401,6 +401,38 @@
       "lines": [
         "Vene keeles „спасибо за приглашение” — eesti keeles aitäh kutse eest (kelle? mille? + eest)."
       ]
+    },
+    "076_d_notice": {
+      "lessons": [
+        "a2-076"
+      ],
+      "lines": [
+        "Vene keeles „я не ходил” — eesti keeles ma ei käinud (mitte „ei käisin”)."
+      ]
+    },
+    "077_d_notice": {
+      "lessons": [
+        "a2-077"
+      ],
+      "lines": [
+        "Vene keeles „сначала …, потом …, наконец …” — eesti keeles kõigepealt …, siis …, lõpuks … (+ tegusõna)."
+      ]
+    },
+    "078_d_notice": {
+      "lessons": [
+        "a2-078"
+      ],
+      "lines": [
+        "Vene keeles „в прошлую пятницу, два дня назад” — eesti keeles eelmisel reedel, kaks päeva tagasi."
+      ]
+    },
+    "079_d_notice": {
+      "lessons": [
+        "a2-079"
+      ],
+      "lines": [
+        "Vene keeles „я бывал в Тарту” — eesti keeles ma olen Tartus käinud (olema + nud)."
+      ]
     }
   }
 }

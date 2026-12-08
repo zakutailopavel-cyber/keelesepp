@@ -535,28 +535,16 @@ leidma	находить	знаходити	to find		a2-074 a2-077 a2-086		course
 õhtu	вечер	вечір	evening		a2-075 a2-076 a2-085 a2-095		course
 lill	цветок	квітка	flower		a2-075		course
 naabrid	соседи	сусіди	neighbours		a2-075		course
-jõudma	добираться / успевать	дістатися / встигати	to get to / to make it in time		a2-076		course
+jõudma	добираться / успевать	дістатися / встигати	to get to / to make it in time		a2-077		course
 puhkus	отпуск	відпустка	holiday, vacation		a2-076		course
-pilt	картинка	картинка	picture		a2-076		course
-lugu	история	історія	story		a2-076		course
 juhtuma	случаться	траплятися	to happen		a2-077		course
-äkki	вдруг	раптом	suddenly		a2-077		course
 õnneks	к счастью	на щастя	luckily, fortunately		a2-077		course
 lõpuks	наконец	нарешті	finally, at last		a2-077 a2-093 a2-098		course
-kukkuma	падать	падати	to fall		a2-077		course
-koosolek	совещание	нарада	meeting		a2-077		course
-kiire	срочный / быстрый	терміновий / швидкий	urgent / busy	mul on kiire — I’m in a hurry	a2-077		course
-mälestus	воспоминание	спогад	memory		a2-078		course
-raamat	книга	книжка	book		a2-078		course
 naerma	смеяться	сміятися	to laugh		a2-078 a2-093		course
-vana	старый	старий	old		a2-078		course
-aasta	год	рік	year		a2-078		course
 kunagi	когда-нибудь	колись	ever	Kas sa oled kunagi…? — Ти колись…? / Have you ever…?	a2-079		course
 juba	уже	уже	already		a2-079		course
 veel	ещё	ще	still; yet		a2-079		course
-käima	ходить / бывать	ходити / бувати	to go, to visit	käisin Tartus — I went to (visited) Tartu	a2-079		course
 ujuma	плавать	плавати	to swim		a2-079		course
-lendama	летать	літати	to fly		a2-079		course
 reis	поездка	поїздка	trip		a2-079		course
 kaust	папка	папка	folder		a2-080		course
 saal	зал	зал	hall		a2-080		course
@@ -799,3 +787,19 @@ hoov	двор	двір	yard, courtyard		a2-074		course
 tänu	благодарность	подяка	thanks, gratitude		a2-074		course
 tore	приятный	приємний	nice		a2-074		course
 maitsev	вкусный	смачний	tasty		a2-074		course
+maale / maal	в деревню / в деревне	на село / на селі	to / in the countryside		a2-076		course
+kalal käima	ходить на рыбалку	ходити на риболовлю	to go fishing		a2-076		course
+äratuskell	будильник	будильник	alarm clock		a2-077		course
+külmkapp	холодильник	холодильник	fridge		a2-077		course
+mööda sõitma	проезжать мимо	проїжджати повз	to drive past		a2-077		course
+muretsema	волноваться	хвилюватися	to worry		a2-077		course
+jääma	оставаться	залишатися	to stay, to be left		a2-078		course
+tasku	карман	кишеня	pocket		a2-078		course
+tagasi saama	получить обратно	отримати назад	to get back		a2-078		course
+esimest korda	впервые	уперше	for the first time		a2-079		course
+taliujumine	зимнее плавание	зимове плавання	winter swimming		a2-079		course
+talv	зима	зима	winter		a2-079		course
+laulupidu	праздник песни	свято пісні	song festival		a2-079		course
+meri	море	море	sea		a2-079		course
+verivorst	кровяная колбаса	кров’яна ковбаса	blood sausage		a2-079		course
+raamat	книга	книжка	book		a2-module-10		generator

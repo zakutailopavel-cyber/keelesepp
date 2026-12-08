@@ -1,31 +1,112 @@
-// A2 course (A1 → A2 roadmap), module 16 „Minevik ja kogemused” (a2-076…080), level A2, in the final shape
-// (docs/COURSE_FINAL_SHAPE_A2.md, row m16 = m8: PROJ KIRJ RÄÄK LUGE, with the leads of modules 11–19; gates
-// V1–V16 of docs/COURSE_FINAL_SHAPE_B1.md §8). One storyline, September, a year before the B1 course (docs/COURSE_CAST.md). Sofia started at
-// Tuul Logistika on Wednesday 1 September (boss Liis Laan, colleagues Anna and Markus; June–August at Kaubahall, before that two years in a Tartu bookshop).
-// The autumn course at Keelekool Sõna starts on Monday 6 September (Maret, Aune, administrator Ene; Tom, Lucía, Dmitri, Olga). The module product: the
-// Lugude õhtu („story evening”) in Jaan's café Pann on Friday 24 September at 18; rehearsal with Aune on Monday 13 September. Sofia's bad Tuesday 7 September:
-// bus 6, rain, the bag falls, a blue folder stays on the bus, late for Liis's meeting. Pictures of the Kasuta sheets (art/visuals/a2-module-16.js):
-// 076 Jaan's cards of yesterday, 077 Sofia shows Anna the pictures, 080 Anna and Markus put the weekend pictures in order.
-//   076 PROJ L→S  the simple past and ei + nud (olin, tulin, läksin, tegin, sain, nägin); corner L1 (short notices, multiple choice); main: the pair
-//                 chooses their stories for the evening (S03).
-//   077 KIRJ L→W  a recent event in order (kõigepealt, siis, pärast seda, äkki, õnneks, lõpuks); corner S1 (picture and questions, S06, in Kasuta);
-//                 main: a 60–80-word text „Mis eile juhtus?” (W05), planned and edited.
-//   078 RÄÄK R→S  a short story in the past (kes, kus, millal, mis juhtus, miks; the found letter in the Tartu bookshop); corner W2a (a message, W02);
-//                 main: the learner tells their own story (S02); S05 = `078_p_cards`.
-//   079 LUGE R→W  experience: olen käinud, ei ole käinud, Kas sa oled kunagi …? against the simple past with a time; corner R2 (sentences ↔ three
-//                 texts); main: a 50–70-word letter to the school paper (W08).
-//   080 PROOV     Mock 2: all four parts timed (B.examPart); tasks tagged R1–R5, L1–L4, W1, W2a, W2b, S0, S1, S2. Writing + reading on Harjuta,
-//                 listening + speaking on Kasuta.
-// Every teaching lesson: „Mäletad?” naming the previous lesson and one of modules 12–14, an in-lesson pair task, a home recording in Kasuta, two fluency
-// tasks, one exam corner. No tingiv kõneviis (A2).
-import { B, tag, teach, withShapes } from '../blocks.js';
+// A2 course (A1 → A2 roadmap), module 16 „Minevik ja kogemused” (a2-076…080), stage A2 (lessons 051–100).
+// Methodology v5 for A2 (docs/METHODOLOGY_A2_V5.md) AND methodology v6 (docs/METHODOLOGY_V6.md, gates G14–G26), in the
+// pattern of A2 modules 5–15:
+//   - every teaching lesson: ≤ 14 blocks (≤ 5 / 4 / 5) in a 60-minute lesson; one input; one learning picture on the page of
+//     its task (art/visuals/a2-module-16.js); a 3–4-minute pronunciation corner (data.pronunciation: 076 diftongid —
+//     saan / sain, joon / jõin, söön / sõin, käin / käisin (present or past?); 077 varjutamine — a story with kõigepealt,
+//     siis, lõpuks; 078 välted — koti / kotti, pildi / pilti, luku / lukku, lina / linna; 079 vokaalid — käinud, proovinud,
+//     söönud, näinud); the rule box („Märka”, bold forms, one „Vene keeles … — eesti keeles …” line) is produced by the
+//     Harjuta form task, whose hints are the dictionary form or a question word, never the answer;
+//   - Harjuta = situation + the module's construction (G26, METHODOLOGY_V6.md §2 m): every form item is one line of an
+//     everyday situation (sina / mina in at least half of them) and the learner writes the target form; no questions about
+//     a text on the Harjuta sheet (the colleagues' talk, the voice message, the readers' story and the forum posts are in
+//     Avasta); every Harjuta form task ends with a „Sinu kord” line;
+//   - Kasuta in the standard order: main task (data.taskType, data.support = „Abikaart”, data.stretch = „Lisaväljakutse”)
+//     → home task (homeTask, always „Harjuta → moodul 16”) → exit check (exitCheck: 30 s of speech after a speaking main
+//     task, one rewritten line after a writing one) beside the self-check (three success criteria 0–1–2 + one own sentence);
+//   - main-task types rotate: 076 information gap (two weekend cards, a late change from the teacher; G9 hidden
+//     information), 077 narrative (a story „Minu eelmine nädalavahetus” for the class paper, W2b; a classmate reads it
+//     and asks two questions: data.peerReply), 078 interview (one tells what happened, the other asks on an idea card,
+//     S2), 079 message (to a classmate: what I have tried in Estonia, come along!);
+//   - spaced retrieval: every vocab block carries data.review (3 words from 3–15 lessons back, used again in the input);
+//   - real network: 079's home task is the media log („Minu eesti keele võrgustik”: the forms table of Sõnaveeb,
+//     https://sonaveeb.ee), 077's story goes to a classmate, who asks back;
+//   - Harno A2 exam corners, one per lesson (COURSE_FINAL_SHAPE_A2.md, finalShape.js profile a2): 076 L4 (two colleagues
+//     on Monday morning, matching — the input), 077 W2b (the story — the main task), 078 S2 (the idea card — the main
+//     task), 079 R2 (three forum posts ↔ sentences — the input); the control tags R2, R5, L1, L3, W2a, S1.
+//   The grammar axis (audit-a2 report, C): the simple past was taught in 059, so 076 repeats it and makes it speech;
+//   077 adds the order words and the verb in second place after them (Siis jõin ma kohvi. — every text and key of the
+//   module keeps this order); 078 adds the time phrases of a story (eelmisel reedel, järgmisel hommikul, kaks päeva
+//   tagasi); 079 brings the perfect (olen käinud / ei ole käinud, Kas sa oled kunagi …?) against the simple past with a
+//   fixed time. No pluperfect, no impersonal, no des-form, no tingiv kõneviis (A2).
+//   076 PROJ L→S  „Mida sa nädalavahetusel tegid?” — two colleagues on Monday morning (listening = the L4 corner): käisin,
+//                 käis, käisime, käisid, olin, läksin, tegin, tuli, ei käinud, ei näinud; the module's COLD TASK
+//                 („Proovi kohe: sinu eelmine nädalavahetus” without help, its parallel is the control's speaking 2);
+//                 main: two hidden weekend cards, the pair finds what both did (information gap).
+//   077 KIRJ L→W  „Kõigepealt, siis, lõpuks” — a voice message about a bad morning (listening, 1–2 words): kõigepealt,
+//                 siis, pärast seda, lõpuks, õnneks, kahjuks + the verb in second place; the dictation (5 sentences);
+//                 main: „Minu eelmine nädalavahetus” 30–50 words (W2b), a classmate reads and asks.
+//   078 RÄÄK R→S  „Mis juhtus?” — a readers' story „Telefon jäi rongi” (reading, kes / kus / millal / mis / miks):
+//                 eelmisel, järgmisel, ühel päeval, … tagasi, Mis juhtus? Kus sa olid? Mida sa tegid? Kes sind aitas?;
+//                 main: one tells a story, the other asks on an idea card (S2), then swap.
+//   079 LUGE R→W  „Kas sa oled kunagi …?” — three forum posts „Mida ma olen Eestis proovinud?” (reading = the R2 corner):
+//                 olen käinud, oled proovinud, on näinud, oleme söönud, ei ole käinud, ei ole proovinud vs. talvel
+//                 suusatasin; the module's last teaching lesson: one speech and one text without ready phrases or a given
+//                 opening (G9); main: a message to a classmate (30–50 words).
+//   080 EKS       Control 16 (one sheet, 10 blocks, 45 min): reading, listening, writing, speaking 10 points each; raw points,
+//                 the Harno scale (× 2), the thresholds named one way, „ükski osa ei tohi olla 0 punkti”; 4 of the 20 closed
+//                 items recycle modules 13–15 (teacher note „Varasemast”); speaking 2 parallel to 076's cold task. Two new
+//                 recordings (080_t_l1b, 080_t_l3b); the old 080_t_l1 … l4 files stay. The old 080 was „Proovieksam 2”, a
+//                 3-sheet mock of about 140 minutes in a 60-minute lesson; METHODOLOGY_A2_V5.md §5 keeps the full mocks for
+//                 097, 099, 100 (as module 12 did with 060).
+// No lesson uses the continuing story's cast (G7). Dictation: one, in 077 (5 sentences). Texts are learning texts; the people,
+// the forum and the stories are invented; a real page is named only by title and URL.
+// The final-shape module (2026-10-29, one storyline: Sofia's bad Tuesday, the story evening in Jaan's café Pann) is kept below
+// as OLD: every old block keeps its id and comes back hidden (retire), so learners' saved answers keep their key and Harjuta
+// still draws on the old form tasks. The audit points of module 16 (audit-a2/lang-E.md 6, 8–11, 20–21, 26–27, 31, 34, 37–38,
+// 48–63, 68; the keys 6, 9–14, 16, 18–22; the pluperfect in 079–080, the perfect tested in 078 before 079, „äkki” as
+// „вдруг”, „Pärast seda ma helistasin” against the verb-second rule, the 60–80-word letters, the 140-minute mock) are gone
+// from the sheets with the old blocks; the new texts keep the verb second after a time or order word, teach the perfect only
+// in 079, use „taliujumine”, „Ainult …” nowhere, „Ma saan aru, kes mida tegi” (no double complement) and give every exam card
+// its data. The old recordings are not changed. New recordings (TartuNLP Neurokõne): 076_d_monday, 077_d_morning,
+// 080_t_l1b, 080_t_l3b. Pictures: art/visuals/a2-module-16.js (hand-drawn SVG line art).
+
+import { B, hide, tag, teach, withShapes } from '../blocks.js';
+import { exitCheck, homeTask } from '../stationBlocks.js';
 
 export const MODULE = { id: 'a2-module-16', course: 'a2', title: 'Minevik ja kogemused', level: 'A2', design: 'v2', template: 'v4' };
 
 // the part header of an exam lesson belongs to the goal of its part (B.examPart has none of its own)
 const PART = (id, skill, o) => ({ ...B.examPart(id, skill, o), goal: ['R', 'L'].includes(skill) ? 'g_read' : 'g_use' });
+// one line for every block taken off the sheets by the v5 / v6 rewrite
+const V6_CUT = 'v5+v6 (2026-12-08): lehelt maha — tunni eelarve (60 min), üks sisend, loo tegelased mitte, Harjuta = olukord + konstruktsioon, uus tunni ülesanne';
+// a recording is heard twice (methodV5.js G6); in the control the player is locked
+const twice = (block, lock = false) => ({ ...block, data: { ...block.data, plays: 2, ...(lock ? { lockPlays: true } : {}) } });
+// a block beside another one on the page (two columns)
+const half = (block) => ({ ...block, width: 'half', span: 6 });
+// more fields on a block (v6 markers: taskType, support, stretch, review, pronunciation, peerReply, mediaLog, hiddenInfo)
+const v6 = (block, data) => ({ ...block, data: { ...block.data, ...data } });
+// the self-check of v6 (G24): the main task's three success criteria rated 0–1–2 and one own sentence as evidence
+const selfcheck = (id, criteria, stamp) => {
+  const b = B.selfcheck(id, criteria, stamp, 'Kuidas mul läks?');
+  return { ...b, data: { ...b.data, instruction: 'Hinda iga rida: 0, 1 või 2. Kirjuta üks oma lause.', criteria, scale: [0, 1, 2], evidence: true } };
+};
+// a check is one sheet with its own label (no „Avasta” subtitle)
+const checkSheet = (label, subtitle) => ({ discover: { label, slot: 1, subtitle } });
+// the thresholds, named one way everywhere (METHODOLOGY_A2_V5.md §2.9)
+const THRESHOLDS = 'Harno: eksam on sooritatud alates 60 %-st ja ükski osa ei tohi olla 0 punkti. KeeleSepp: eksamiks valmis alates 70 %-st, meie sertifikaat alates 80 %-st (sisemine lävi, et eksamil oleks varu).';
+// the teacher's plan of a lesson, shown today in the teacher note of its first block (A2 sheets do not render
+// lesson.teacherPage yet; METHODOLOGY_V6.md §2 i)
+const planNote = (p) => [
+  `Õpetaja leht. Eesmärk: ${p.goal}`,
+  `Põhitee (60 min): ${p.core}`,
+  `Lühike tee (45 min): ${p.short}`,
+  `Alternatiiv: ${p.alt}`,
+  `Kui aega jääb: ${p.extra}`,
+  `Tüüpvead: ${p.errors.join(' · ')}`,
+].join('\n');
+// the old blocks the new lesson does not reuse come back hidden, in their old phase
+const PHASES = ['discover', 'practice', 'transfer'];
+function retire(old, lesson) {
+  const used = new Set(PHASES.flatMap((p) => (lesson[p] || []).map((b) => b.id)));
+  const out = { ...lesson };
+  PHASES.forEach((p) => { out[p] = [...(lesson[p] || []), ...(old[p] || []).filter((b) => !used.has(b.id)).map((b) => hide(b, V6_CUT))]; });
+  return out;
+}
 
-export const LESSONS = withShapes({
+// ---------------------------------------------------------------- the final-shape module (2026-10-29, one storyline): every
+// block stays here with its id; the v6 lessons below take what they reuse and hide the rest (retire).
+const OLD = {
   'a2-076': {
     title: 'Lihtminevik — põhivormid',
     canDo: 'Ma saan kuuldust aru, mida teine eile tegi, ja räägin oma eilsest päevast ja suvest lihtminevikus (olin, tulin, läksin, tegin, sain, nägin; ei olnud).',
@@ -631,6 +712,472 @@ export const LESSONS = withShapes({
       B.selfcheck('080_t_self', ['Ma loen kirju, teateid ja silte.', 'Ma saan kuuldust aru teadetest ja vestlusest.', 'Ma kirjutan visiitkaardi järgi ja kirjutan, mis juhtus.', 'Ma räägin minevikust ja küsin kaardi järgi.'], 'Proovieksam 2 on tehtud'),
     ],
   },
+};
+
+// ---------------------------------------------------------------- the v6 lessons
+const P076 = {
+  goal: 'õppija saab kahe kolleegi esmaspäevasest vestlusest aru, kes mida nädalavahetusel tegi (eksaminurk L4), ütleb lihtminevikus käisin / käis / käisime / käisid, olin, läksin, tegin, tuli ja eitusega ei käinud, ei näinud ning leiab paaris varjatud kaartide järgi, mida kaks inimest mõlemad tegid.',
+  core: 'Mäletad? suuliselt, ilma vaatamata: mida sa ütled külalisele uksel (tund 71), mida sa palud naabrilt (tund 72), kelle eest sa viimati aitäh ütlesid (tund 74) (3) → KÜLM ÜLESANNE „Proovi kohe: sinu eelmine nädalavahetus” ilma abita, õpetaja paneb kirja 3 märget (3) → sõnad (4) → eksaminurk L4: kolleegide vestlus 2× (9) → Märka (4) → lüngad (5) → hääldusnurk: täna või eile? (4) → paaris: esmaspäeva hommikul (5) → kes mida tegi? VARJATUD KAARTIDEGA (12) → väljumine: 30 s (2) → kodutöö ja enesekontroll (3).',
+  short: 'Proovi kohe → vestlus → Märka → lüngad → kes mida tegi? → väljumine; hääldusnurk ja paaristöö koju (Harjuta).',
+  alt: 'kaartide asemel päris elu: kumbki näitab telefonist kolm pilti oma nädalavahetusest (ilma tekstita) ja teine küsib iga pildi kohta kaks küsimust minevikus.',
+  extra: 'õppija räägib oma nädalavahetusest teist korda kiiremini ja lisab ühe asja, mida ta ei teinud, ning põhjuse (sest …).',
+  errors: ['„ma ei käisin” → ma ei käinud (ei + nud)', '„me käisid” → me käisime', '„ta tulis” → ta tuli', '„Laupäeval ma käisin kinos” → kirjas: Laupäeval käisin ma kinos (tegusõna teisel kohal)'],
+};
+const P077 = {
+  goal: 'õppija saab häälsõnumist aru, mis halval hommikul juhtus ja mis järjekorras, ütleb ja kirjutab kõigepealt, siis, pärast seda, lõpuks, õnneks, kahjuks nii, et tegusõna on teisel kohal (Siis jõin ma kohvi.), kirjutab etteütluse ning kirjutab kooli lehe jaoks loo „Minu eelmine nädalavahetus” (eksaminurk W2b, 30–50 sõna), mida kaaslane loeb ja küsib.',
+  core: 'Mäletad? suuliselt: mida sa laupäeval tegid ja mida ei teinud (tund 76), mida sa ütled, kui sa ei saa kutsele tulla (tund 73), kellele sa viimati abi pakkusid (tund 72) (3) → sõnad (4) → häälsõnum 2× (8) → proovi: minu eilne hommik (3) → Märka (4) → lüngad (5) → hääldusnurk: räägi kaasa (3) → etteütlus (5) → paaris: pildilugu (5) → minu eelmine nädalavahetus (10) → loe kaaslase lugu ja küsi (4) → väljumine: üks lause uuesti (2) → kodutöö ja enesekontroll (2).',
+  short: 'häälsõnum → Märka → lüngad → minu eelmine nädalavahetus → kaaslase küsimused → väljumine; etteütlus, pildilugu ja hääldusnurk koju (Harjuta).',
+  alt: 'nädalavahetuse asemel päris päev: õppija kirjutab oma eilsest päevast (tööpäev, kool, kursus) samade kolme punkti järgi.',
+  extra: 'õppija räägib pildiloo teist korda nii, et iga lause algab järjekorrasõnaga, ja lisab ühe „õnneks” ja ühe „kahjuks”.',
+  errors: ['„Siis ma jõin kohvi” → kirjas: Siis jõin ma kohvi (tegusõna teisel kohal)', '„Kõigepealt ma ärkasin” → Kõigepealt ärkasin ma', '„pärast see” → pärast seda', '„lõpus” (в конце чего-то) ↔ lõpuks (наконец)'],
+};
+const P078 = {
+  goal: 'õppija loeb lugejate lugu „Telefon jäi rongi” ja vastab küsimustele kes, kus, millal, mis juhtus ja miks, ütleb loo ajad (eelmisel reedel, järgmisel hommikul, ühel päeval, kaks päeva tagasi), küsib Mis juhtus? Kus sa olid? Mida sa tegid? Kes sind aitas? ning räägib paaris oma päris loo, mida kaaslane ideekaardi järgi küsib (eksaminurk S2).',
+  core: 'Mäletad? suuliselt: mida sa eile hommikul kõigepealt ja siis tegid (tund 77), mida sa nädalavahetusel ei teinud (tund 76), mida sa külalisele pakud (tund 71) (3) → sõnad (4) → lugu: kes, kus, millal, mis, miks (9) → Märka (4) → proovi: üks lugu kolme lausega (3) → lüngad (5) → hääldusnurk: koti või kotti? (3) → paaris: kolm küsimust (5) → mis sinuga juhtus? IDEEKAARDIGA (12) → väljumine: 30 s (2) → kodutöö ja enesekontroll (3).',
+  short: 'lugu → Märka → lüngad → mis sinuga juhtus? → väljumine; paaristöö ja hääldusnurk koju (Harjuta).',
+  alt: 'lugejate loo asemel päris uudis: õpetaja toob ühe lühikese päris leiu- või abiloo kohalikust lehest ja õppija leiab sellest samad viis vastust (kes, kus, millal, mis, miks).',
+  extra: 'paar räägib loo teist korda nii, et kuulaja ütleb selle kolme lausega edasi (Tal juhtus … Siis … Lõpuks …).',
+  errors: ['„eelmine reedel” → eelmisel reedel', '„kaks päeva tagasi” ↔ „kahe päeva pärast” (tulevik)', '„Kus sa oli?” → Kus sa olid?', '„Mida sa siis tegin?” → Mida sa siis tegid?'],
+};
+const P079 = {
+  goal: 'õppija loeb kolme foorumi postitust „Mida ma olen Eestis proovinud?” ja ühendab laused tekstidega (eksaminurk R2), ütleb ja kirjutab olen käinud, oled proovinud, on näinud, oleme söönud, ei ole käinud, ei ole proovinud, küsib Kas sa oled kunagi …? ning eristab kogemust kindla ajaga lihtminevikust (talvel suusatasin); kirjutab kaaslasele sõnumi oma kogemustest ja kutsub ta kaasa.',
+  core: 'Mäletad? suuliselt: mis sinuga eelmisel nädalal juhtus (tund 78), mida sa kõigepealt ja lõpuks tegid (tund 77), kus sa laupäeval käisid (tund 76) (3) → sõnad (4) → eksaminurk R2: kolm postitust, ennusta ja loe (9) → Märka (4) → proovi: mida sa oled Eestis proovinud? (3) → lüngad (5) → hääldusnurk: käinud, proovinud (3) → paaris: Kas sa oled kunagi …? (5) → sõnum kaaslasele (10) → väljumine: üks lause uuesti (2) → kodutöö ja enesekontroll (3).',
+  short: 'postitused → Märka → lüngad → sõnum kaaslasele → väljumine; paaristöö ja hääldusnurk koju (Harjuta).',
+  alt: 'foorumi asemel päris elu: õppija kirjutab nimekirja „Eestis olen ma …” (viis rida) ja paar võrdleb nimekirju: mis on mõlemal, mis ainult ühel.',
+  extra: 'õppija kirjutab kolm asja, mida ta ei ole veel proovinud, ja ühe, mida ta sel aastal kindlasti proovib (Ma tahan …).',
+  errors: ['„Ma olen käisin” → Ma olen käinud', '„ma ei ole käisin” → ma ei ole käinud', '„Ma olen eelmisel aastal Tartus käinud” → kindla ajaga lihtminevik: Eelmisel aastal käisin ma Tartus', '„Kas sa oled kunagi eile …?” → Kas sa käisid eile …?'],
+};
+const P080 = {
+  goal: 'kontroll 16: neli oskust 10 punkti, toorpunktid, Harno skaala ja lävendid; võrdlus kontrolliga 15; rääkimise ideekaardi 1. küsimus on tunni 76 külma ülesande paralleel.',
+  core: 'kuidas punkte loetakse (2) → lugemine 1–2 (14) → kuulamine 1–2 (10) → kirjutamine (9) → rääkimine üks-ühele (5) → tulemus ja võrdlus (5).',
+  short: 'kui aega on 35 minutit: lugemine, kuulamine ja kirjutamine tunnis, rääkimine järgmise tunni alguses (5 min).',
+  alt: 'rühmas: ideekaart paaris (üks küsib, teine vastab, siis vahetus), õpetaja hindab kahte õppijat korraga sama juhendi järgi.',
+  extra: 'õppija võrdleb oma tunni 76 külma ülesande märkmeid ja kontrolli rääkimist ning kirjutab kaks lauset: mida ta nüüd oskab ja mida Harjutas kordab.',
+  errors: ['lugemisel valitakse tekst ühe sõna järgi, mitte mõtte järgi', 'kirjutamisel puudub küsimus tunni kohta', 'rääkimisel „ma ei tegin” → ma ei teinud, „ma olen käisin” → ma olen käinud'],
+};
+
+export const LESSONS = withShapes({
+  // ---------------------------------------------------------------- 076 listening → speaking: the weekend (information gap, hidden cards)
+  'a2-076': retire(OLD['a2-076'], {
+    title: 'Mida sa nädalavahetusel tegid?',
+    canDo: 'Ma saan kolleegide vestlusest aru, kes mida nädalavahetusel tegi, räägin oma nädalavahetusest lihtminevikus ja küsin teise kohta.',
+    teacherPage: P076,
+    discover: [
+      half(teach(tag(B.speaking('076_d_cold', 'Proovi kohe: sinu eelmine nädalavahetus.', 'Kolleeg küsib esmaspäeva hommikul. Räägi ilma abita.', [
+        'Kus sa laupäeval ja pühapäeval olid? Mida sa tegid? Mida sa ei teinud?',
+      ], [45, 60]), { task: 'S02', level: 3 }),
+      `${planNote(P076)}\n\nMOODULI KÜLM ÜLESANNE (2–3 min, enne sõnu ja reeglit): õpetaja on kolleeg, kes küsib esmaspäeva hommikul nädalavahetuse kohta; õpilane räägib ilma abita. Õpetaja ei aita ega paranda. Pane kirja kolm märget: kas lihtmineviku vormid on õiged (olin, käisin, tegin, läksin), kas eitus on ei + nud (ei teinud, mitte „ei tegin”), kas aja järel on tegusõna teisel kohal (Laupäeval käisin ma …). Kontrolli 16 rääkimise ideekaardi 1. küsimus on selle paralleel (sama olukord, uus küsija, samad kriteeriumid) — võrdle.`)),
+      half(tag(v6(B.vocab('076_d_vocab', 'Tunni sõnad.', ['eelmine — прошлый', 'puhkama — отдыхать', 'koristama — убирать', 'jalutama — гулять', 'õues — на улице', 'maale / maal — в деревню / в деревне', 'kalal käima — ходить на рыбалку', 'parandama — чинить', 'väsinud — уставший', 'kontsert — концерт']),
+        { review: ['nädalavahetus', 'külla', 'naaber'] }), { topic: ['eelmine', 'eelmisel', 'puhkama', 'puhkasid', 'koristama', 'koristasin', 'koristas', 'koristasid', 'jalutama', 'jalutasin', 'matkama', 'matkas', 'maale', 'maal', 'kalal', 'kala', 'kalu', 'parandama', 'parandas', 'katust', 'katus', 'väsinud', 'kontsert', 'kontserdil', 'raamatukogus', 'Lahemaal', 'eksam', 'turul', 'ujulas', 'sain', 'saan', 'jõin', 'joon', 'sõin', 'söön', 'käin', 'käisin', 'mõlemad'] })),
+      teach(tag(B.reading('076_d_post', 'Enne kuulamist: raadio küsib.', 'Loe postitust ja kommentaare. Vasta 1–3 sõnaga.', 'Raadio Hommik · esmaspäeva küsimus',
+        'Tere, kuulajad! Esmaspäeva hommikul räägime alati nädalavahetusest. Mida te tegite? Kus te käisite? Helistage esmaspäeval kell 8 otse eetrisse! Või kirjutage oma lugu siia kommentaari. Parimad lood loeme eetris ette!\n\nTiiu: Laupäeval käisin ma turul ja ostsin palju õunu. Pühapäeval tegin õunakooki ja naabrid tulid külla.\n\nPeeter: Mina ei teinud midagi. Ma olin terve nädalavahetuse haige ja vaatasin telekat. Kahjuks ei käinud ma ka trennis.\n\nMaie: Me käisime perega ujulas. Lapsed ujusid kolm tundi! Õhtul olime kõik väga väsinud ja läksime vara magama.',
+        [['Millal saab raadiosse helistada?', 'esmaspäeval kell 8|kell 8|esmaspäeval kell kaheksa|kell kaheksa'], ['Kus käis Tiiu laupäeval?', 'turul'], ['Miks Peeter midagi ei teinud?', 'ta oli haige|oli haige|haige'], ['Kus käis Maie pere?', 'ujulas']], 'g_read'), { task: 'R13', level: 3 }),
+      'Enne kuulamist, 4 min: õpilane loeb raadio postituse ja kolm kommentaari ning vastab 1–3 sõnaga. Siis ennustab: mida räägivad raadiosse helistajad? Õpetaja kirjutab tahvlile kaks ennustust; pärast kuulamist kontrollitakse. Võti: esmaspäeval kell 8, turul, ta oli haige, ujulas. Tekstis on juba minevikuvormid (käisin, ostsin, tegin, ei teinud, olin, käisime) — Märka-kastis tullakse nende juurde tagasi.'),
+      half(twice(teach(tag(B.examListen('076_d_calls', 'Eksaminurk: raadio esmaspäeva hommikul.', 'Kuulajad helistavad raadiosse. Kuula kaks korda, vali õige vastus.', 'choice', [
+        'Saatejuht: Tere hommikust! On esmaspäev, kell on kaheksa ja meie küsimus on: mida te nädalavahetusel tegite? Helistage!',
+        'Piret: Tere, tere! Laupäeval olin ma kodus ja koristasin terve päeva. Õhtul tuli minu õde külla ja me vaatasime koos filmi. Pühapäeval ei teinud ma midagi, ainult puhkasin.',
+        'Toomas: Tere! Laupäeval käisin ma naabriga kalal. Naaber sai kolm kala, mina ei saanud midagi! Aga ilm oli ilus ja me jõime termosest kohvi.',
+        'Kaja: Tere! Pühapäeval sõitsime me terve perega maale, vanaema juurde. Minu mees parandas katust ja lapsed mängisid õues. Ma tegin kõigile süüa ja õhtul jõime aias teed. Koju jõudsime alles kell kümme. Ma olen nüüd väga väsinud.',
+        'Margus: Tere! Laupäeval töötasin ma, mul oli vahetus. Aga pühapäeval käisin ma naisega kontserdil. Kontsert oli väga hea, me laulsime kaasa. Pärast kontserti käisime veel kohvikus ja rääkisime kaua.',
+        'Helen: Tere! Minu poeg õpib Tartus. Sel nädalavahetusel ei tulnud ta koju, sest tal on täna eksam. Nii et laupäeval sõitsin mina tema juurde ja tegin talle süüa. Pühapäeval sõitsin ma rongiga koju tagasi.',
+        'Rasmus: Tere! Me käisime sõpradega Lahemaal matkamas. Me kõndisime kakskümmend kilomeetrit ja magasime telgis. Hommikul oli väga külm, aga päike paistis. Õhtul tegime lõket ja rääkisime kaua. Kahjuks ei näinud me ühtegi põtra!',
+        'Eeva: Tere! Mina ei käinud kuskil. Laupäeval lugesin ma terve päeva raamatut ja pühapäeval jalutasin koeraga pargis. See oli hea nädalavahetus.',
+      ], [
+        ['Mida Piret laupäeval tegi?', 'koristas', 'töötas', 'käis kalal'],
+        ['Kes tuli Piretile külla?', 'tema õde', 'tema ema', 'tema naaber'],
+        ['Kellega Toomas kalal käis?', 'naabriga', 'pojaga', 'kolleegiga'],
+        ['Kuhu sõitis Kaja pere pühapäeval?', 'maale vanaema juurde', 'Tartusse', 'mere äärde'],
+        ['Mida Kaja mees tegi?', 'parandas katust', 'mängis lastega', 'tegi süüa'],
+        ['Mida Margus laupäeval tegi?', 'töötas', 'käis kontserdil', 'koristas'],
+        ['Kellega Margus kontserdil käis?', 'naisega', 'sõbraga', 'üksi'],
+        ['Miks Heleni poeg koju ei tulnud?', 'tal on eksam', 'ta oli haige', 'ta töötas'],
+        ['Mida Rasmus ei näinud?', 'põtra', 'metsa', 'merd'],
+        ['Kus Eeva pühapäeval jalutas?', 'pargis', 'metsas', 'linnas'],
+      ], 'g_listen'), { task: 'L06', harno: 'L1', level: 3 }),
+      'Tunni sisend ja eksaminurk nagu Harno A2 kuulamise 1. osas (seitse lühikest monoloogi, valik kolmest, kaks korda), 9 min, ilma abita: kümme küsimust. Kuulamisstrateegia (küsimused enne): „Loe enne küsimused. Kuula, kes mida tegi.” Esimesel korral märgib õpilane kindlad vastused, teisel korral ülejäänud. Võti: igal real on õige esimene vastus (lehel on järjekord segatud). Siis loe stsenaariumist kõik minevikuvormid (koristasin, tuli, käisin, käisime, ei tulnud, ei näinud …) — Märka-kastis teeb õpilane nendest reegli. Vanad sõnad: nädalavahetus (tund 62), külla (tund 71), naaber (tund 72). Uus salvestus (076_d_calls); vanad 076_d_maret, 076_p_clips ja 076_t_voice jäävad alles.'))),
+      half(B.notice('076_d_notice', 'Märka: käisin, ei käinud', [
+        'käima → ma **käisin**, ta käis, me **käisime**, nad **käisid**',
+        'Jäta meelde: ma **olin**, ma **läksin**, ma **tegin**, ta **tuli**',
+        'Eitus on ei + nud: ma **ei käinud**, ma **ei näinud** (kõigil isikutel sama vorm)',
+        'Aeg lause alguses → tegusõna teisel kohal: Laupäeval käisin ma kinos.',
+        'Vene keeles „я не ходил” — eesti keeles ma ei käinud (mitte „ei käisin”).',
+      ], 'full')),
+    ],
+    practice: [
+      half(tag(B.gaps('076_p_gaps', 'Mida sa tegid?', 'Kes räägib? Kirjuta tegusõna minevikus.', [
+        'Kolleeg küsib: Kus sa laupäeval olid? Ma [olin] maal. (olema)',
+        'Sa räägid sõbrale: Laupäeval [käisin] ma kinos. (käima)',
+        'Sa räägid oma perest: Pühapäeval [käisime] me vanaema juures. (käima)',
+        'Ma räägin sõpradest: Reedel [käisid] nad kontserdil. (käima)',
+        'Sõber küsib, mida sa eile tegid. Ma [läksin] poodi. (minema)',
+        'Kolleeg küsib: Mida sa pühapäeval tegid? Ma [tegin] süüa. (tegema)',
+        'Sa räägid kolleegile: Õhtul [tuli] mu õde külla. (tulema)',
+        'Sa olid kodus, mitte trennis. Ma [ei käinud] trennis. (käima, eitus)',
+        'Sõber küsib uue filmi kohta. Ma [ei näinud] seda. (nägema, eitus)',
+        'Sinu kord: Eelmisel nädalavahetusel [käisin|olin|tegin|läksin|sõitsin|ei käinud] ma … (sinu nädalavahetus)',
+      ], '', 'half'), { task: 'G03' })),
+      half(teach(tag(v6(B.choice('076_p_pron', 'Hääldusnurk: täna või eile?', 'Kas kuulsid olevikku või minevikku? Vali ja korda.', [
+        ['Sõna 1', 'sain', 'saan'],
+        ['Sõna 2', 'joon', 'jõin'],
+        ['Sõna 3', 'sõin', 'söön'],
+        ['Sõna 4', 'käin', 'käisin'],
+      ], 'half', 'g_notice'), { pronunciation: 'diftongid' }), { task: 'L01' }),
+      'Hääldusnurk, 4 min, diftongid ja pikk täishäälik: ütle igast reast võtmes oleva sõna (sain, joon, sõin, käin); õpilane valib ja kordab. Olevik ja minevik kõlavad lähedalt: saan (pikk aa, täna) — sain (ai, eile); joon (oo) — jõin (õi); söön (öö) — sõin (õi); käin — käisin (üks silp rohkem). Diftong on üks silp: häälda mõlemad tähed ilma pausita. Siis varjutamine: loe „Eile sõin ma suppi ja jõin teed. Täna söön ma kala.”, õpilane räägib kohe kaasa, kaks korda.')),
+      teach(tag(B.rolecards('076_p_pair', 'Paaris: esmaspäeva hommikul.', 'A ja B on kolleegid. Küsige nädalavahetuse kohta. Siis vahetage.',
+        'Sina oled kolleeg. Küsi B-lt kolm asja: kus ta laupäeval oli, mida ta pühapäeval tegi ja mida ta ei teinud. Siis räägi oma nädalavahetusest.',
+        'Sina oled kolleeg. Vasta A küsimustele: ütle kaks asja, mida sa tegid, ja üks asi, mida sa ei teinud. Siis küsi A-lt: Ja sina?',
+        [], []), { task: 'S01', level: 3, fluency: true }),
+      'Paaristöö tunnis, 5 min (üks-ühele: õpetaja küsib, siis vastab). Valmis lauseid ei ole: õpilane teeb küsimused ise (Kus sa laupäeval olid? Mida sa pühapäeval tegid?) ja vastab lihtminevikus. Paranda ainult minevikuvorm (käisin, olin, tegin), eitus ei + nud ja tegusõna teine koht. „Sinu kord”: õpilane ütleb lõpus ühe lause oma nädalavahetusest ja kirjutab selle ka Harjutasse.'),
+    ],
+    transfer: [
+      teach(tag(v6(B.rolecards('076_t_gap', 'Kes mida tegi?', 'Ära näita kaarti. Küsige minevikus ja leidke, mida mõlemad tegid.',
+        'Sinu kaart: REINU NÄDALAVAHETUS. Laupäev: hommikul turul, päeval koristamine, õhtul kino. Pühapäev: maal ema juures, õhtul mitte midagi. Küsi B-lt, mida Liina tegi. Räägi, mida Rein tegi. Leidke kolm asja, mida mõlemad tegid.',
+        'Sinu kaart: LIINA NÄDALAVAHETUS. Laupäev: hommikul ujulas, päeval koristamine, õhtul kino. Pühapäev: Kati sünnipäeval, õhtul mitte midagi. Küsi A-lt, mida Rein tegi. Räägi, mida Liina tegi. Leidke kolm asja, mida mõlemad tegid.',
+        [], []), {
+        taskType: 'infogap', hiddenInfo: true,
+        support: ['Mida Rein laupäeval tegi?', 'Ta käis … / Ta ei teinud …', 'Mõlemad käisid …'],
+        stretch: 'Kumb nädalavahetus oli parem? Ütle kaks põhjust (sest …).',
+      }), { task: 'S05', main: true, level: 4 }),
+      'Põhiülesanne, 12 min, varjatud infoga. A ja B ei näita kaarti: kumbki küsib minevikus (Mida Liina laupäeval tegi? Kus ta pühapäeval oli?) ja räägib oma kaardi inimesest lausetega (Rein käis turul. Õhtul ei teinud ta midagi.); paar leiab kolm ühist asja (võti: mõlemad koristasid laupäeval, käisid õhtul kinos ja ei teinud pühapäeva õhtul midagi). VARJATUD INFO (ütle alles siis, kui paar on kolm asja leidnud; kaartidel seda ei ole): „Rein helistas: pühapäeval ei sõitnud ta maale, sest auto läks katki. Ta käis hoopis Kati sünnipäeval!” Paar muudab Reinu pühapäeva ja ütleb neljanda ühise asja (mõlemad olid Kati sünnipäeval). Üks-ühele: õpetaja on B. Paranda ainult minevikuvorm (käis, oli, tegi), eitus ei + nud ja tegusõna teine koht. Abikaart: kolm lausealgust (märgi kasutamine). Lisaväljakutse: kumb nädalavahetus oli parem.'),
+      half(homeTask(teach(tag(B.speaking('076_t_home', 'Kodus: minu nädalavahetus.', 'Salvesta 45 sekundit oma nädalavahetusest. Harjuta → moodul 16.', [
+        'Kus sa laupäeval olid? Mida sa pühapäeval tegid? Mida sa ei teinud?',
+      ], [45, 60]), { task: 'S15' }),
+      'Kodune salvestus: õppija räägib ilma paberita oma eelmisest nädalavahetusest (käisin, olin, tegin, ei teinud). Tunnis kuulab õpetaja salvestuse ja küsib ühe küsimuse. Harjuta → moodul 16: käisin / käis / käisime / käisid, olin, läksin, tegin, tuli, ei + nud (10 min).'))),
+      half(exitCheck(tag(B.speaking('076_t_exit', 'Väljumine: kes mida tegi?', 'Ütle 30 sekundiga: mida Rein ja Liina tegid?', [
+        'Mida mõlemad tegid? Mis oli teisiti?',
+      ], [30, 45]), { task: 'S16', level: 3, fluency: true }))),
+      teach(selfcheck('076_t_self', ['Saan vestlusest aru, kes mida nädalavahetusel tegi.', 'Ütlen: käisin, olin, tegin, ei käinud, ei teinud.', 'Küsin ja räägin minevikus, kuni leiame ühised asjad.'], 'Tund 76 on läbitud'), 'Üks-ühele: õpilane hindab kolme rida; õpetaja (kolleeg) ütleb, kas küsimused olid selged. Õpilane kirjutab ühe lause (Laupäeval käisin ma …) tõendiks.'),
+    ],
+  }),
+
+  // ---------------------------------------------------------------- 077 listening → writing: in order (narrative, W2b, a classmate asks back)
+  'a2-077': retire(OLD['a2-077'], {
+    title: 'Kõigepealt, siis, lõpuks',
+    canDo: 'Ma saan häälsõnumist aru, mis juhtus ja mis järjekorras, ning kirjutan oma nädalavahetusest loo, mida kaaslane loeb ja küsib.',
+    teacherPage: P077,
+    discover: [
+      teach(tag(v6(B.vocab('077_d_vocab', 'Tunni sõnad.', ['äratuskell — будильник', 'kiiresti — быстро', 'ärkama — просыпаться', 'jooksma — бегать', 'jõudma — добираться / успевать', 'külmkapp — холодильник', 'mööda sõitma — проезжать мимо', 'peatus — остановка', 'muretsema — волноваться', 'õnneks — к счастью']),
+        { review: ['unustama', 'võti', 'kolleeg'] }), { topic: ['äratuskell', 'äratuskella', 'helisema', 'helisenud', 'ärkama', 'ärkasin', 'jooksma', 'jooksin', 'jõudma', 'jõudsin', 'jõudnud', 'külmkapp', 'külmkapi', 'mööda', 'pahane', 'muretsema', 'muretse', 'õnneks', 'kõigepealt', 'lõpuks', 'bussipeatusse', 'vihmavari', 'vihmavarju', 'kino', 'kinos', 'kohvik', 'kohvikus'] }), planNote(P077)),
+      twice(teach(tag(B.listening('077_d_morning', 'Halb hommik.', 'Kertu saatis sõbrale häälsõnumi. Kuula kaks korda, kirjuta lünka 1–2 sõna.', [
+        'Kertu: Tere, Merike! Siin Kertu. Sa küsisid, miks ma eile tööle hiljaks jäin. Kuula, see on päris lugu!',
+        'Kertu: Kõigepealt ei helisenud minu äratuskell. Ma ärkasin kell kaheksa, aga minu töö algas kell üheksa.',
+        'Kertu: Siis jõin ma kiiresti kohvi. Ma ei jõudnud midagi süüa.',
+        'Kertu: Pärast seda otsisin ma kümme minutit võtit. See oli külmkapi peal!',
+        'Kertu: Siis jooksin ma bussipeatusse, aga buss sõitis just minema.',
+        'Kertu: Kahjuks unustasin ma ka telefoni koju. Ma ei saanud tööle helistada.',
+        'Kertu: Õnneks sõitis mööda minu naaber. Ta viis mind autoga tööle.',
+        'Kertu: Lõpuks jõudsin ma tööle kell üheksa ja kakskümmend minutit.',
+        'Kertu: Koosolek algas kell üheksa ja kõik kolleegid istusid juba laua taga. Kõik vaatasid mind, kui ma uksest sisse tulin.',
+        'Kertu: Ülemus ei olnud pahane. Ta ütles: „Ära muretse, nii juhtub!” Aga täna panin ma kaks äratuskella.',
+      ], ['Eile jäi Kertu [tööle] hiljaks.', 'Kõigepealt ei helisenud [äratuskell].', 'Kertu ärkas kell [kaheksa|8].', 'Tema töö algas kell [üheksa|9].', 'Hommikul jõi Kertu ainult [kohvi].', 'Võtit otsis Kertu [kümme|10] minutit.', 'Võti oli [külmkapi peal|külmkapil].', 'Kertu ei saanud helistada, sest telefon jäi [koju].', 'Kertu sõitis tööle naabri [autoga].', 'Tööle jõudis Kertu kell üheksa ja [kakskümmend|20] minutit.', 'Ülemus ei olnud [pahane].', 'Täna pani Kertu [kaks|2] äratuskella.'], 'g_listen'), { task: 'L03', level: 3 }),
+      'Tunni sisend (häälsõnum, monoloog, lühivastused 1–2 sõna, kaks korda), 8 min, ilma abita. Kuulamisstrateegia (küsimused enne): „Loe enne laused. Kuula, mis juhtus ja mis järjekorras.” Võti: tööle, äratuskell, kaheksa, üheksa, kohvi, kümme, külmkapi peal, koju, autoga, kakskümmend, pahane, kaks. Siis loe stsenaariumist kõik järjekorrasõnad (kõigepealt, siis, pärast seda, lõpuks) ja „õnneks”, „kahjuks” ning vaata, mis tuleb kohe nende järel (tegusõna) — Märka-kastis teeb õpilane nendest reegli. Vanad sõnad: unustama (tund 64), kolleeg (tund 61), võti (tund 72). Uus salvestus (077_d_morning); vanad 077_d_radio, 077_p_numbers ja 077_t_voice jäävad alles.')),
+      half(teach(tag(v6(B.writing('077_d_try', 'Proovi: minu eilne hommik.', 'Kirjuta kaks lauset: mida sa eile hommikul tegid?', [2, 2]), { lines: 2 }), { task: 'W10', level: 3 }),
+      'Kuulamistund, 1. katse enne Märka-kasti (3 min): õpilane kirjutab kaks lauset ilma reeglita. Õpetaja ei paranda, vaid kirjutab tahvlile kaks nähtud vormi (nt „Siis ma jõin kohvi”, „Pärast see ma läksin”); pärast lünkade ülesannet parandab õpilane need ise (Siis jõin ma kohvi. Pärast seda läksin ma …).')),
+      half(B.notice('077_d_notice', 'Märka: kõigepealt, siis, lõpuks', [
+        'Järjekord: **Kõigepealt** … → **Siis** … → **Pärast seda** … → **Lõpuks** …',
+        'Nende järel tuleb kohe tegusõna: Siis **jõin** ma kohvi. Lõpuks **jõudsin** ma tööle.',
+        'Hea või halb üllatus: **Õnneks** oli naaber kodus. · **Kahjuks** jäi telefon koju.',
+        'Kirjas pane tegusõna teisele kohale; kõnes kuuled ka „Siis ma jõin …”.',
+        'Vene keeles „сначала …, потом …, наконец …” — eesti keeles kõigepealt …, siis …, lõpuks … (+ tegusõna).',
+      ])),
+    ],
+    practice: [
+      half(tag(B.gaps('077_p_gaps', 'Mis järjekorras?', 'Loe olukorda. Kirjuta puuduv sõna.', [
+        'Sa räägid oma hommikust: [Kõigepealt] ärkasin ma kell seitse. (esimene samm)',
+        'Sinu hommik edasi: Siis [jõin] ma kohvi. (jooma)',
+        'Ma räägin edasi: [Siis] läksin ma bussipeatusse. (järgmine samm)',
+        'Kolleeg kuulab sinu lugu: [Pärast seda] helistasin ma ülemusele. (järgmine samm, kaks sõna)',
+        'Sa räägid sõbrale loo lõpu: [Lõpuks] tulin ma koju. (viimane samm)',
+        'Buss hilines, aga kell üheksa olid sa tööl. Lõpuks [jõudsin] ma tööle. (jõudma)',
+        'Naaber aitas sind. [Õnneks] oli naaber kodus. (hea üllatus)',
+        'Sinu telefon jäi koju. [Kahjuks] ei saanud ma helistada. (halb üllatus)',
+        'Sa kirjutad sõbrale: Pärast tööd [läksin] ma poodi. (minema)',
+        'Sinu kord: Eile hommikul [ärkasin|jõin|sõin|läksin|tegin|käisin|helistasin|sõitsin] ma kõigepealt … (sinu hommik)',
+      ], '', 'half'), { task: 'G07' })),
+      half(teach(tag(v6(B.speaking('077_p_pron', 'Hääldusnurk: räägi kaasa.', 'Räägi koos õpetajaga, mitte pärast teda. Kaks korda.', [
+        'Kõigepealt ärkasin ma kell seitse.',
+        'Siis jõin ma kiiresti kohvi.',
+        'Lõpuks jõudsin ma tööle.',
+        'Sinu kord: ütle oma hommikust kolm lauset.',
+      ], [30, 45], '', 'g_notice'), { pronunciation: 'varjutamine' }), { task: 'G04', fluency: true }),
+      'Hääldusnurk, 3 min, varjutamine: loe iga lause rahulikult, õpilane räägib kohe kaasa (mitte pärast), kaks korda. Rõhk on sõna esimesel silbil (KÕIgepealt, LÕPuks, ÄRkasin); järjekorrasõna järel on väike paus ja hääl jätkab ilma peatumata tegusõnaga (Siis | jõin ma …). Jutustav lause läheb lõpus alla. Lõpus „Sinu kord”: õpilane ütleb oma hommikust kolm lauset.')),
+      teach(tag(B.dictation('077_p_dictb', 'Etteütlus: minu hommik.', 'Õpetaja loeb iga lauset kaks korda. Kirjuta vihikusse.', [
+        'Kõigepealt ärkasin ma kell seitse.',
+        'Siis jõin ma kiiresti kohvi.',
+        'Pärast seda otsisin ma võtit.',
+        'Kahjuks jäi telefon koju.',
+        'Lõpuks jõudsin ma tööle.',
+      ], 5), { task: 'L08', level: 3 }),
+      'Etteütlus, 5 min (A2 etteütlus jääb, moodulis üks): loe iga lause kaks korda rahulikult; õpilane kordab valjusti ja kirjutab. Kontrolli: kõigepealt (õ, pealt kokku), jõin (õi), otsisin (ts), kahjuks (hj), jõudsin (õu, ds), tegusõna teine koht. Õpilane parandab oma vead ise võtme järgi ja kirjutab ühe vea Harjutas „Minu vead” alla õigesti.'),
+      teach(tag(B.speaking('077_p_pair', 'Paaris: pildilugu.', 'Vaata pilti. A räägib laupäeva loo, B küsib. Siis vahetage.', [
+        'A: räägi kuue pildi järgi järjekorras (kõigepealt, siis, pärast seda, lõpuks); lisa üks „õnneks” ja üks „kahjuks”.',
+        'B: küsi iga pildi juures üks küsimus (Mis siis juhtus? Kellega? Kus?) ja ütle lõpus lugu kolme lausega tagasi.',
+      ], [60, 90]), { task: 'S06', level: 3, fluency: true }),
+      'Paaristöö pildi järgi, 5 min (üks-ühele: õpetaja küsib, siis räägib ise). Pildil on kuus kaarti ainult nimisõnadega (VIHM, VIHMAVARI, KOHVIK, SÕBER, KINO, KODU): A teeb loo ise (Kõigepealt hakkas sadama. Siis läks vihmavari katki. Õnneks oli lähedal kohvik …); valmis lauseid ei ole. Paranda ainult järjekorrasõna ja tegusõna teine koht. „Sinu kord”: õpilane ütleb ühe lause oma laupäevast ja kirjutab selle ka Harjutasse.'),
+    ],
+    transfer: [
+      teach(tag(v6(B.examWriting('077_t_story', 'Minu eelmine nädalavahetus.', 'Kirjuta 40–60 sõna. Kasuta: kõigepealt, siis, lõpuks.', 'jutt', {
+        situation: 'Keelekooli leht kogub lugusid „Minu eelmine nädalavahetus”. Kirjuta oma lugu. Kaaslane loeb selle ja küsib sinult kaks küsimust.',
+        points: ['kus sa olid ja kellega', 'mida sa tegid (järjekorras)', 'mis oli tore või mis ei läinud hästi'],
+        words: [40, 60],
+      }), {
+        taskType: 'narrative', peerReply: true, realAddressee: 'kursusekaaslane, kes loeb sinu loo ja küsib kaks küsimust',
+        support: ['Laupäeval olin ma …', 'Kõigepealt … Siis … Lõpuks …', 'Kõige toredam oli …'],
+        stretch: 'Kirjuta ka üks asi, mida sa ei teinud, ja miks.',
+      }), { task: 'W05', harno: 'W2b', main: true, level: 4 }),
+      'Põhiülesanne ja eksaminurk nagu Harno A2 kirjutamise 2. osas (variant b: kirjeldus teemal „Minu nädalavahetus”, kolm punkti, vähemalt 30 sõna; siin 40–60), 12 min, igaüks ise. Õpilane kirjutab järjekorras (kõigepealt, siis, pärast seda, lõpuks) ja paneb tegusõna nende järel teisele kohale. Siis kaaslase vahetus (mooduli kaaslase vastus): lehed liiguvad, kaaslane loeb loo ja kirjutab kaks küsimust. Üks-ühele: õpetaja on kaaslane. Kontrolli: minevikuvormid, järjekorra sõnad, tegusõna teine koht. Abikaart: kolm lausealgust (märgi kasutamine). Lisaväljakutse: üks asi, mida sa ei teinud.'),
+      half(teach(tag(v6(B.writing('077_t_reply', 'Loe kaaslase lugu.', 'Loe kaaslase lugu. Kirjuta talle 2–3 küsimust.', [2, 3], [], 0, 'g_read'), { lines: 3 }), { task: 'R15', level: 3 }),
+      'Kaaslase lugu kui lugemistekst, 4 min: õpilane loeb loo ja kirjutab kaks küsimust minevikus (Kellega sa kinos käisid? Mis filmi te nägite?). Kui lugemisel jääb segaseks, mis enne ja mis pärast juhtus, on loos järjekorrasõna puudu — see on kirjutajale tagasiside. Kirjutaja vastab suuliselt ja parandab väljumisel ühe lause.')),
+      half(homeTask(teach(tag(B.speaking('077_t_home', 'Kodus: üks päev järjekorras.', 'Salvesta 45 sekundit: üks hea või halb päev. Harjuta → moodul 16.', [
+        'Mis päev see oli? Mis kõigepealt juhtus? Mis siis? Kuidas see lõppes?',
+      ], [45, 60]), { task: 'S15' }),
+      'Kodune salvestus: õppija räägib ilma paberita ühest päris päevast järjekorras (kõigepealt, siis, pärast seda, lõpuks; õnneks, kahjuks). Tunnis kuulab õpetaja salvestuse ja küsib ühe küsimuse. Harjuta → moodul 16: järjekorrasõnad ja tegusõna teine koht (10 min); kirjuta etteütluse üks viga Harjutas „Minu vead” alla õigesti.'))),
+      half(exitCheck(tag(v6(B.writing('077_t_exit', 'Väljumine: parem lause.', 'Kirjuta üks lause uuesti, kaaslase küsimuse järgi.', [1, 2]), { lines: 2 }), { task: 'W10', level: 3 }))),
+      half(teach(selfcheck('077_t_self', ['Saan häälsõnumist aru, mis juhtus ja mis järjekorras.', 'Kirjutan: kõigepealt, siis, lõpuks + tegusõna teisel kohal.', 'Kaaslane saab mu loost aru ja küsib.'], 'Tund 77 on läbitud'), 'Üks-ühele: õpilane hindab kolme rida; õpetaja (kaaslane) ütleb, kas loo järjekord oli selge. Õpilane kirjutab ühe lause (Siis … ma …) tõendiks.')),
+    ],
+  }),
+
+  // ---------------------------------------------------------------- 078 reading → speaking: what happened? (interview on an idea card, S2)
+  'a2-078': retire(OLD['a2-078'], {
+    title: 'Mis juhtus?',
+    canDo: 'Ma loen lühikest lugu ja leian, kes, kus, millal, mis juhtus ja miks, ning räägin oma loo, kui kaaslane küsib.',
+    teacherPage: P078,
+    discover: [
+      teach(tag(v6(B.vocab('078_d_vocab', 'Tunni sõnad.', ['juhtuma — случаться', 'jääma — оставаться', 'rong — поезд', 'jaam — станция', 'tasku — карман', 'vastama — отвечать', 'tagasi saama — получить обратно', 'mure — забота', 'tagasi — назад', 'järgmine — следующий']),
+        { review: ['helistama', 'kingitus', 'kahjuks'] }), { topic: ['juhtuma', 'juhtus', 'jäi', 'rong', 'rongi', 'rongiga', 'jaam', 'jaama', 'jaamas', 'tasku', 'taskutest', 'vastas', 'mure', 'klienditeenindaja', 'koti', 'kotti', 'kotist', 'pildi', 'pilti', 'luku', 'lukku', 'lina', 'linna', 'kindad', 'eelmisel', 'järgmisel', 'ühel', 'hilinemine', 'üllatus'] }), planNote(P078)),
+      teach(tag(B.reading('078_d_read', 'Lugejate lood.', 'Enne lugemist: mis võis juhtuda? Siis loe ja vasta.', 'Lugejate lood: telefon jäi rongi',
+        'Eelmisel reedel sõitsin ma rongiga Tartust Tallinna. Ma olin väga väsinud ja magasin peaaegu terve tee. Tallinnas võtsin ma koti ja läksin kiiresti bussi peale. Bussis tahtsin ma emale helistada, aga telefoni ei olnud! Kõigepealt otsisin ma kotist, siis taskutest. Telefon jäi rongi.\n\nKahjuks ei teadnud ma, mida teha. Õnneks istus minu kõrval üks vanem naine. Ta andis mulle oma telefoni ja ma helistasin oma numbrile. Keegi vastas: „Tere! Siin rongi klienditeenindaja. Teie telefon on meie juures, jaamas.”\n\nJärgmisel hommikul läksin ma jaama ja sain telefoni tagasi. Klienditeenindaja ütles, et telefonid jäävad rongi peaaegu iga päev, aga kõik ei helista. Ma olin väga õnnelik. Ma tahtsin naisele kingituse osta, aga ma ei küsinud tema nime. Nüüd aitan ma ise alati, kui kellelgi on mure.',
+        [['Millal sõitis kirjutaja rongiga?', 'eelmisel reedel|reedel'], ['Mida ta rongis tegi?', 'magas|ta magas'], ['Kus ta nägi, et telefoni ei ole?', 'bussis'], ['Kust ta kõigepealt otsis?', 'kotist'], ['Kes teda aitas?', 'vanem naine|üks vanem naine|naine'], ['Kellele ta helistas?', 'oma numbrile|oma telefonile'], ['Kes vastas?', 'rongi klienditeenindaja|klienditeenindaja'], ['Millal sai ta telefoni tagasi?', 'järgmisel hommikul|laupäeva hommikul|hommikul'], ['Miks ta ei saanud naisele kingitust viia?', 'ta ei küsinud tema nime|ta ei teadnud tema nime|ta ei tea naise nime'], ['Mida teeb kirjutaja nüüd teisiti?', 'aitab ise alati|aitab teisi|ta aitab ise alati, kui kellelgi on mure']], 'g_read'), { task: 'R06', level: 3 }),
+      'Tunni sisend, 9 min, ilma abita (lugu ≈ 125 sõna). Lugemisstrateegia (viis küsimust): enne lugemist joonistab õpilane tabeli KES · KUS · MILLAL · MIS JUHTUS · MIKS ja ennustab pealkirja järgi kaks asja; siis loeb esimest korda ja täidab tabeli; teist korda vastab kümnele küsimusele. Siis joonib õpilane alla kõik ajad (eelmisel reedel, järgmisel hommikul) ja küsimused, mida ta loo kohta küsiks — Märka-kastis teeb ta nendest reegli. Vanad sõnad: helistama (tund 64), kingitus (tund 71), kahjuks (tund 73).'),
+      half(B.notice('078_d_notice', 'Märka: eelmisel reedel, kaks päeva tagasi', [
+        'Millal? **eelmisel** reedel · **järgmisel** hommikul · **ühel** päeval',
+        'Kui kaua aega tagasi? kaks päeva **tagasi** · aasta tagasi',
+        'Küsi loo kohta: Mis **juhtus**? Kus sa **olid**? Mida sa **tegid**? Kes sind **aitas**?',
+        'Vene keeles „в прошлую пятницу, два дня назад” — eesti keeles eelmisel reedel, kaks päeva tagasi.',
+      ])),
+      half(teach(tag(B.speaking('078_d_try', 'Proovi: üks lugu kolme lausega.', 'Räägi kaaslasele: mis sinuga eelmisel nädalal juhtus?', [
+        'Millal? Kus? Mis juhtus?',
+      ], [30, 45]), { task: 'S13', level: 3, fluency: true }),
+      'Lugemistund, 1. katse pärast Märka-kasti (3 min): õpilane räägib kolm lauset ilma valmis lauseteta. Õpetaja kirjutab tahvlile kaks kuuldud vormi (nt „eelmine nädal”, „kaks päeva enne”); pärast lünkade ülesannet parandab õpilane need ise (eelmisel nädalal, kaks päeva tagasi).')),
+    ],
+    practice: [
+      half(tag(B.gaps('078_p_gaps', 'Millal? Mis juhtus?', 'Mis on õige vorm? Kirjuta sõna lünka.', [
+        'Sõber küsib, millal sa Tartus olid. [Eelmisel] reedel. (eelmine)',
+        'Sa räägid loo lõpust: [Järgmisel] hommikul sain ma telefoni. (järgmine)',
+        'Sa alustad lugu: [Ühel] päeval juhtus minuga imelik asi. (üks)',
+        'Sa tulid Eestisse 2020. aastal. Ma tulin mitu aastat [tagasi]. (millal?)',
+        'Sõbral on kurb nägu. Sa küsid: Mis [juhtus]? (juhtuma)',
+        'Kolleeg kaotas koti. Sa küsid: Kus sa siis [olid]? (olema)',
+        'Sõber jäi bussist maha. Sa küsid: Mida sa siis [tegid]? (tegema)',
+        'Sõber sai koti tagasi. Sa küsid: Kes sind [aitas]? (aitama)',
+        'Sa räägid kolleegile: Eelmisel nädalal [kaotasin] ma võtme. (kaotama)',
+        'Sinu kord: [Eelmisel|Ühel|Järgmisel] … juhtus minuga üks lugu. (millal?)',
+      ], '', 'half'), { task: 'G02' })),
+      half(teach(tag(v6(B.choice('078_p_pron', 'Hääldusnurk: lühem või pikem?', 'Kas sõna oli lühike või pikk? Vali ja korda.', [
+        ['Sõna 1', 'koti', 'kotti'],
+        ['Sõna 2', 'pilti', 'pildi'],
+        ['Sõna 3', 'lukku', 'luku'],
+        ['Sõna 4', 'linna', 'lina'],
+      ], 'half', 'g_notice'), { pronunciation: 'välted' }), { task: 'G13', fluency: true }),
+      'Hääldusnurk, 3 min, välted: ütle igast reast võtmes oleva sõna (koti, pilti, lukku, linna); õpilane valib ja kordab. koti (kelle? mille? — koti sees) on lühem, kotti (kuhu? — panen kotti) on pikk, III välde; samuti pildi / pilti, luku / lukku (uks läks lukku), lina / linna (lähen linna). Siis varjutamine: loe „Panin telefoni kotti, aga see jäi rongi.”, õpilane räägib kohe kaasa, kaks korda.')),
+      teach(tag(B.rolecards('078_p_pair', 'Paaris: kolm küsimust.', 'A räägib väikese loo, B küsib kolm küsimust. Siis vahetage.',
+        'Sinu lugu: eile kaotasid sa bussis kindad. Räägi see kahe lausega. Vasta B küsimustele: kus, millal, mis siis juhtus.',
+        'Sinu lugu: üleeile leidsid sa pargist võtmed. Räägi see kahe lausega. Kuula A lugu ja küsi kolm küsimust: millal, kus, mida ta tegi.',
+        [], []), { task: 'S11', level: 3, fluency: true }),
+      'Paaristöö tunnis, 5 min (üks-ühele: õpetaja räägib oma loo, õpilane küsib; siis vahetus). Valmis lauseid ei ole: õpilane teeb küsimused ise (Mis juhtus? Kus sa olid? Mida sa siis tegid? Kes sind aitas?). Paranda ainult ajaväljend (eelmisel …, … tagasi) ja küsimuse tegusõna (olid, tegid). „Sinu kord” lause kirjutab õpilane ka Harjutasse.'),
+    ],
+    transfer: [
+      teach(tag(v6(B.rolecards('078_t_story', 'Mis sinuga juhtus?', 'Vali üks lugu. Kaaslane küsib kaardi järgi, sina vastad. Siis vahetage.',
+        'Sina räägid. Vali pildilt üks teema: kadunud asi, hilinemine, esimene päev Eestis või tore üllatus. Räägi päris lugu. Ära kirjuta seda üles. Vasta B küsimustele lausetega.',
+        'Sina küsid kaardi järgi. Märksõnad: MILLAL? KUS? KES? MIS JUHTUS? MIDA SA SIIS TEGID? KUIDAS SEE LÕPPES? Lõpus ütle loo kolme lausega tagasi.',
+        [], []), {
+        taskType: 'interview',
+        support: ['Eelmisel … juhtus minuga …', 'Kõigepealt … Siis …', 'Lõpuks … / Õnneks …'],
+        stretch: 'Ütle lõpus, mida sa nüüd teisiti teed.',
+      }), { task: 'S07', harno: 'S1', main: true, level: 4 }),
+      'Põhiülesanne ja eksaminurk nagu Harno A2 rääkimise 1. osas (teemaküsimused: õppija jutustab, kaaslane küsib kaardi märksõnade järgi; siis vahetus), 12 min. A valib pildilt ühe teema ja räägib päris loo; B küsib ainult märksõnade järgi ja ütleb lõpus loo kolme lausega tagasi (Sinuga juhtus … Siis … Lõpuks …). Siis vahetage — B räägib teise teema. Kumbki lugu on teisele uus (päris infolünk). Üks-ühele: õpetaja küsib, siis räägib ise ühe loo. Paranda ainult ajaväljend, minevikuvorm ja küsimuse tegusõna. Abikaart: kolm lausealgust (märgi kasutamine). Lisaväljakutse: mida sa nüüd teisiti teed.'),
+      half(homeTask(teach(tag(B.speaking('078_t_home', 'Kodus: minu lugu.', 'Salvesta 60 sekundit oma lugu algusest lõpuni. Harjuta → moodul 16.', [
+        'Millal ja kus see juhtus? Mis juhtus? Kes aitas? Kuidas see lõppes?',
+      ], [45, 60]), { task: 'S15' }),
+      'Kodune salvestus: õppija räägib ilma paberita tunni loo uuesti, nüüd algusest lõpuni (eelmisel …, kõigepealt, siis, lõpuks). Tunnis kuulab õpetaja salvestuse ja küsib ühe küsimuse. Harjuta → moodul 16: eelmisel / järgmisel / ühel päeval, … tagasi, Mis juhtus? Kus sa olid? Mida sa tegid? (10 min).'))),
+      half(exitCheck(tag(B.speaking('078_t_exit', 'Väljumine: kaaslase lugu.', 'Ütle 30 sekundiga: mis sinu kaaslasega juhtus?', [
+        'Millal? Kus? Mis juhtus? Kuidas see lõppes?',
+      ], [30, 45], '', 'g_read'), { task: 'S16', level: 3, fluency: true }))),
+      teach(selfcheck('078_t_self', ['Leian loost: kes, kus, millal, mis juhtus ja miks.', 'Ütlen: eelmisel reedel, järgmisel hommikul, kaks päeva tagasi.', 'Räägin oma loo ja küsin kaaslase loo kohta.'], 'Tund 78 on läbitud'), 'Üks-ühele: õpilane hindab kolme rida; õpetaja (kaaslane) ütleb, kas lugu oli algusest lõpuni selge. Õpilane kirjutab ühe lause (Eelmisel … juhtus minuga …) tõendiks.'),
+    ],
+  }),
+
+  // ---------------------------------------------------------------- 079 reading → writing: experience (message to a classmate; the module's last teaching lesson)
+  'a2-079': retire(OLD['a2-079'], {
+    title: 'Kas sa oled kunagi …?',
+    canDo: 'Ma loen, mida inimesed on Eestis proovinud, küsin Kas sa oled kunagi …? ja kirjutan kaaslasele, mida ma olen teinud ja mida veel mitte.',
+    teacherPage: P079,
+    discover: [
+      teach(tag(v6(B.vocab('079_d_vocab', 'Tunni sõnad.', ['kunagi — когда-нибудь', 'juba — уже', 'veel — ещё', 'esimest korda — впервые', 'saun — сауна', 'taliujumine — зимнее плавание', 'talv — зима', 'laulupidu — праздник песни', 'meri — море', 'verivorst — кровяная колбаса']),
+        { review: ['kursus', 'proovima', 'keelekohvik'] }), { topic: ['taliujumine', 'taliujumist', 'suusatama', 'suusatasin', 'laulupidu', 'laulupeol', 'raba', 'rabas', 'rabamatk', 'verivorst', 'verivorsti', 'sääski', 'saun', 'saunas', 'sauna', 'foorum', 'postitus', 'postitust', 'Saaremaal', 'Hiiumaal', 'Lõuna-Eestis', 'matkasin', 'ujusin', 'kama', 'käinud', 'proovinud', 'söönud', 'näinud', 'eestlased'] }), planNote(P079)),
+      teach(tag(B.adsmatch('079_d_forum', 'Eksaminurk: mida ma olen Eestis proovinud?', 'Loe postitusi. Kes see on? Kirjuta lause juurde A, B või C.', [
+        ['A. Olena, Eestis 3 aastat', 'Ma käin eesti keele kursusel ja õpin palju. Ma olen käinud saunas ja olen proovinud verivorsti — see oli maitsev! Talvel suusatasin ma esimest korda. See oli raske, aga lõbus. Taliujumist ei ole ma veel proovinud. Sõbrad kutsuvad, aga mul hakkab külm juba vaatamisest.'],
+        ['B. Raul, Eestis 2 aastat', 'Ma olen käinud Saaremaal ja Hiiumaal, aga Lõuna-Eestis ei ole ma kunagi käinud. Eelmisel suvel matkasin ma rabas. Seal oli palju sääski! Ma olen käinud ka laulupeol. Seal laulsid koos tuhanded inimesed ja ma sain aru, miks eestlased laulupidu armastavad.'],
+        ['C. Lucas, Eestis 1 aasta', 'Ma olen proovinud taliujumist! Jaanuaris ujusin ma meres, vesi oli väga külm. Ma olen käinud ka keelekohvikus: seal rääkisin ma terve õhtu eesti keeles. Aga saunas ei ole ma veel käinud. Kas see on imelik? Kes tuleb minuga esimest korda sauna?'],
+      ], [
+        ['See inimene on proovinud verivorsti.', 'A'],
+        ['See inimene on ujunud talvel meres.', 'C'],
+        ['See inimene ei ole veel saunas käinud.', 'C'],
+        ['See inimene ei ole Lõuna-Eestis käinud.', 'B'],
+        ['See inimene suusatas talvel esimest korda.', 'A'],
+        ['See inimene on käinud laulupeol.', 'B'],
+        ['See inimene rääkis terve õhtu eesti keelt.', 'C'],
+        ['See inimene ei ole taliujumist proovinud.', 'A'],
+        ['See inimene nägi rabas palju sääski.', 'B'],
+        ['See inimene käib eesti keele kursusel.', 'A'],
+        ['See inimene ei ole veel saunas käinud.', 'C'],
+      ], 'g_read'), { harno: 'R2', task: 'R01', level: 3 }),
+      'Tunni sisend ja eksaminurk nagu Harno A2 lugemise 2. osas (laused ↔ kolm lühikest teksti ≈ 55 sõna), 9 min, ilma abita. Lugemisstrateegia (ennusta ja kontrolli): enne lugemist ütleb õpilane pealkirja järgi, mida inimesed Eestis proovivad (saun? laulupidu?); siis loeb ja otsib lause juurde mõtte, mitte ühe sõna (taliujumine on A ja C tekstis — kes on seda proovinud ja kes mitte?). Võti: A, C, C, B, A, B, C, A, B, A, C. Siis joonib õpilane alla kõik olen / on / ei ole + nud ja kõik kindlad ajad (talvel, eelmisel suvel, jaanuaris) — Märka-kastis teeb ta nendest reegli. Vanad sõnad: kursus (tund 66), proovima ja keelekohvik (tund 68).'),
+      half(B.notice('079_d_notice', 'Märka: olen käinud, ei ole käinud', [
+        'Kogemus: ma **olen käinud**, sa **oled proovinud**, ta **on näinud**, me **oleme söönud**',
+        'Eitus: ma **ei ole käinud**, ta **ei ole proovinud** (kõigil: ei ole + nud)',
+        'Küsimus: Kas sa oled kunagi saunas käinud? — Jah, olen. / Ei, ei ole.',
+        'Kindel aeg (eile, talvel, eelmisel suvel) → lihtminevik: Talvel **suusatasin** ma.',
+        'Vene keeles „я бывал в Тарту” — eesti keeles ma olen Tartus käinud (olema + nud).',
+      ])),
+      half(teach(tag(B.speaking('079_d_try', 'Proovi: mida sa oled Eestis proovinud?', 'Ütle kaaslasele kolm asja: mida sa oled Eestis teinud?', [
+        'Kus sa oled käinud? Mida sa oled proovinud? Mida mitte?',
+      ], [30, 45]), { task: 'S02', level: 3, fluency: true }),
+      'Mooduli viimane tund, 1. katse pärast Märka-kasti, ilma valmis lauseteta (3 min): õpilane ütleb oma sõnadega kolm kogemust. Õpetaja kirjutab tahvlile kaks kuuldud vormi (nt „ma olen käisin”, „ma ei ole proovisin”); pärast lünkade ülesannet parandab õpilane need ise (olen käinud, ei ole proovinud).')),
+    ],
+    practice: [
+      half(tag(B.gaps('079_p_gaps', 'Kas sa oled kunagi …?', 'Kogemus või kindel aeg? Kirjuta tegusõna lünka.', [
+        'Sõber küsib Tartu kohta. Ma [olen käinud] Tartus kaks korda. (käima)',
+        'Sa küsid uuelt kolleegilt: Kas sa [oled proovinud] verivorsti? (proovima)',
+        'Sõber räägib oma emast: Ta [on näinud] laulupidu kaks korda. (nägema)',
+        'Sa räägid oma perest: Me [oleme söönud] kama juba mitu korda. (sööma)',
+        'Sa ei ole Hiiumaal olnud. Ma [ei ole käinud] Hiiumaal. (käima, eitus)',
+        'Sõber pakub taliujumist. Ma [ei ole proovinud] taliujumist. (proovima, eitus)',
+        'Sa räägid eelmisest talvest: Talvel [suusatasin] ma esimest korda. (suusatama)',
+        'Sa olid eile kinos. Eile [käisin] ma kinos. (käima)',
+        'Kolleeg küsib sinult: Kas sa [oled] kunagi Lätis käinud? (olema)',
+        'Sinu kord: Eestis [olen käinud|olen proovinud|olen näinud|olen söönud|ei ole käinud|ei ole proovinud] … (sinu kogemus)',
+      ], '', 'half'), { task: 'G03' })),
+      half(teach(tag(v6(B.choice('079_p_pron', 'Hääldusnurk: käinud, proovinud.', 'Kuula hästi: mis sõna kõlas? Vali ja korda.', [
+        ['Sõna 1', 'käinud', 'kainud'],
+        ['Sõna 2', 'proovinud', 'provinud'],
+        ['Sõna 3', 'söönud', 'sönud'],
+        ['Sõna 4', 'näinud', 'nainud'],
+      ], 'half', 'g_notice'), { pronunciation: 'vokaalid' }), { task: 'G04', fluency: true }),
+      'Hääldusnurk, 3 min, täishäälikud: ütle igast reast võtmes oleva sõna (käinud, proovinud, söönud, näinud); õpilane valib ja kordab. äi on üks silp (suu lahti nagu ä, siis i, ilma pausita) — mitte „ai”; proovinud ja söönud on pika oo / öö-ga (pikem kui lühike o / ö). Siis varjutamine: loe „Ma olen käinud saunas ja proovinud verivorsti.”, õpilane räägib kohe kaasa, kaks korda.')),
+      teach(tag(B.rolecards('079_p_pair', 'Paaris: Kas sa oled kunagi …?', 'Küsige kordamööda. Kui vastus on „jah”, küsi: millal?',
+        'Küsi B-lt viis asja: saun, laulupidu, rabamatk, verivorst, Saaremaa. Kui B ütleb „jah”, küsi: Millal? Kuidas oli? Siis vasta B küsimustele.',
+        'Küsi A-lt viis asja: taliujumine, keelekohvik, Tartu, kontsert, kama. Kui A ütleb „jah”, küsi: Millal? Kuidas oli? Siis vasta A küsimustele.',
+        [], []), { task: 'S09', level: 3, fluency: true }),
+      'Paaristöö tunnis, 5 min, ilma valmis lauseteta (mooduli viimane tund): küsimus kogemuse vormis (Kas sa oled kunagi saunas käinud?), vastus „Jah, olen.” / „Ei, ei ole.”, siis kindla aja küsimus lihtminevikus (Millal sa seal käisid? — Eelmisel talvel käisin ma …). Üks-ühele: õpetaja vastab, siis küsib. Paranda ainult olen / ei ole + nud ja üleminek lihtminevikku kindla ajaga. „Sinu kord” lause kirjutab õpilane ka Harjutasse.'),
+    ],
+    transfer: [
+      teach(tag(v6(B.examWriting('079_t_msg', 'Sõnum kaaslasele: tule kaasa!', 'Kirjuta kaaslasele 30–50 sõna.', 'teade', {
+        situation: 'Sa tahad proovida midagi uut, aga mitte üksi. Kirjuta kursusekaaslasele: mida sa oled Eestis juba teinud, mida sa ei ole veel proovinud ja millal te saate koos minna.',
+        points: ['mida sa oled Eestis juba teinud (kaks asja)', 'mida sa ei ole veel proovinud', 'kutsu kaaslane kaasa: kuhu ja millal'],
+        words: [30, 50],
+      }), {
+        taskType: 'message', realAddressee: 'kursusekaaslane, kes loeb sinu sõnumi ja ütleb, kas ta tuleb kaasa',
+        support: ['olen käinud · olen proovinud · ei ole veel · Kas sa tuled …?'],
+        stretch: 'Küsi ka kaaslase kogemuse kohta: Kas sina oled …?',
+      }), { task: 'W04', main: true, level: 4 }),
+      'Põhiülesanne, 10 min, igaüks ise, mooduli viimane tund — ilma antud alguse ja valmis lauseteta, abikaart on ainult märksõnad. Õpilane kirjutab oma päris kogemustest (olen käinud / proovinud, ei ole veel …) ja kutsub kaaslase kaasa (kuhu, millal). Siis loeb kaaslane sõnumi ja vastab kirjalikult (Vasta kaaslasele). Üks-ühele: õpetaja on kaaslane. Kontrolli: olen / ei ole + nud, kindla ajaga lihtminevik, küsimus. Lisaväljakutse: küsimus kaaslase kogemuse kohta.'),
+      half(teach(tag(v6(B.writing('079_t_reply', 'Vasta kaaslasele.', 'Loe kaaslase sõnumit. Vasta 2–3 lausega: kas sa tuled?', [2, 3], [], 0, 'g_read'), { lines: 3 }), { task: 'R12', level: 3 }),
+      'Kaaslase sõnum kui lugemistekst, 4 min: õpilane loeb sõnumi ja vastab ilma valmis lauseteta (Jah, ma tulen hea meelega! Ma ei ole ka … proovinud. / Kahjuks ma ei saa, sest …). Kui ta ei leia sõnumist, kuhu ja millal minna, on sõnumis punkt puudu — see on kirjutajale tagasiside. Kirjutaja loeb vastuse ja parandab väljumisel ühe lause.')),
+      half(homeTask(teach(v6(tag(B.speaking('079_t_home', 'Kodus: minu eesti keele võrgustik.', 'Otsi Sõnaveebist kolm tegusõna. Salvesta 45 sekundit. Harjuta → moodul 16.', [
+        'Ava Sõnaveeb (https://sonaveeb.ee) ja otsi sõnad „käima”, „proovima” ja „nägema”.',
+        'Vaata iga sõna vormide tabelit. Mis vormi sa juba tead?',
+        'Ütle iga sõnaga üks lause: mida sa oled Eestis teinud?',
+      ], [45, 60]), { task: 'S15' }), { mediaLog: true }),
+      'Meediapäevik „Minu eesti keele võrgustik” (mooduli kirje, salvestusena): õppija avab ise päris eestikeelse sõnaraamatu Sõnaveeb (lehte sisse ei kopeerita), otsib kolm mooduli tegusõna, vaatab nende vormide tabelit ja ütleb iga sõnaga ühe lause oma kogemusest (Ma olen käinud …). Järgmise tunni „Mäletad?” küsib, mis vormi ta tabelist leidis. Harjuta → moodul 16: olen käinud / ei ole käinud, Kas sa oled kunagi …?, kindla ajaga lihtminevik (10 min).'))),
+      half(exitCheck(tag(v6(B.writing('079_t_exit', 'Väljumine: üks lause veel.', 'Paranda üks lause sõnumis. Kasuta kaaslase vastust.', [1, 2]), { lines: 2 }), { task: 'W10', level: 3 }))),
+      half(teach(selfcheck('079_t_self', ['Leian postitustest, kes mida on proovinud.', 'Kirjutan ja ütlen: olen käinud, ei ole proovinud, Kas sa oled kunagi …?', 'Kaaslane saab mu sõnumist aru ja vastab.'], 'Moodul 16: minevik ja kogemused'), 'Üks-ühele: õpilane hindab kolme rida; õpetaja (kaaslane) ütleb, kas ta tuleb kaasa. Õpilane kirjutab ühe lause (Ma olen … / Ma ei ole veel …) tõendiks.')),
+    ],
+  }),
+
+  // ---------------------------------------------------------------- 080 control 16: one sheet, four skills
+  'a2-080': retire(OLD['a2-080'], {
+    title: 'Kontroll 16 — minevik ja kogemused',
+    assessment: true,
+    phases: checkSheet('Kontroll', 'Lugemine, kuulamine, kirjutamine ja rääkimine, igaüks 10 punkti (45 min)'),
+    canDo: 'Ma näitan ilma abita, et valin viisaka vastuse, loen kirja, saan aru teadetest ja häälsõnumist, kirjutan, mida ma tegin, ning vastan ja küsin kaardi järgi nädalavahetuse ja kogemuste kohta; ma tean oma punkte ja lävendeid.',
+    teacherPage: P080,
+    discover: [
+      teach(PART('080_d_rpart', 'R', { exam: 'A2', minutes: 16, points: 10, tasks: 2, note: `Kontrollis on neli osa, igas 10 punkti, kokku 40; töötad 45 minutit ilma abita. Harno A2 eksamil on igas osas 20 punkti: korruta oma punktid kahega. ${THRESHOLDS} Lõpus võrdled tulemust kontrolliga 15 (tund 75).` }), planNote(P080)),
+      teach(tag(B.choice('080_d_r1', 'Lugemine 1. Mida sa ütled?', 'Loe olukorda. Vali, mida sa ütled. (5 punkti)', [
+        ['Kolleeg küsib esmaspäeval: „Kuidas nädalavahetus läks?”', 'Hästi, aitäh! Ma käisin maal.', 'Head nädalavahetust!', 'Ma lähen homme maale.'],
+        ['Sõber räägib: „Ma kaotasin eile telefoni.”', 'Oi, kahju! Mis juhtus?', 'Palju õnne!', 'Head isu!'],
+        ['Sõber ütleb: „Ma sain telefoni tagasi!”', 'Väga hea! Õnneks!', 'Kahjuks.', 'Vabandust!'],
+        ['Naaber aitas sul eile kappi tõsta.', 'Aitäh abi eest!', 'Pole tänu väärt!', 'Tere tulemast!'],
+        ['Sa tuled tundi kümme minutit hiljem.', 'Vabandust, et ma hilinesin!', 'Aitäh kutse eest!', 'Head aega!'],
+      ], 'full', 'g_read'), { harno: 'R1', task: 'R01' }),
+      'Viisakad väljendid nagu Harno A2 lugemise 1. osas (olukord ja kolm valikut), lühem (5 olukorda). Iga õige vastus 1 punkt. Võti: igal real on õige esimene vastus (lehel on järjekord segatud). Varasemast: 4. olukord (Aitäh abi eest! — moodul 15).'),
+      teach(tag(B.cloze('080_d_r5', 'Lugemine 2. Kiri sõbrale.', 'Loe kirja. Vali iga lünga jaoks õige sõna. (5 punkti)', 'Tere, Maarja!', [
+        'Eelmisel nädalavahetusel {*käisin|käin|käima} ma esimest korda Tartus.',
+        'Kõigepealt {*läksin|lähen|minna} ma vanalinna.',
+        'Ma {*ei ole|ei oli|ei olen} kunagi nii ilusat linna näinud!',
+        'Õhtul sõime me {*sõbraga|sõber|sõbrale} kohvikus.',
+        'Kahjuks ma {*ei saanud|ei sain|ei saama} kauem jääda, sest esmaspäeval oli mul vahetus.',
+        'Kas sina oled Tartus käinud?',
+        'Kallistan, Nadja',
+      ], 'g_read'), { harno: 'R5', task: 'R03' }),
+      'Isiklik kiri nagu Harno A2 lugemise 5. osas, lühem (5 lünka, igas kolm valikut). Varasemast: 4. lünk (kellega? -ga, moodul 13). Iga õige vastus 1 punkt. Kallistan — kiri sõbrale.'),
+      teach(PART('080_d_lpart', 'L', { exam: 'A2', minutes: 10, points: 10, tasks: 2, note: 'Iga salvestus kõlab kaks korda.' }), 'Kuulamise osa: kaks salvestust, mõlemad kaks korda, mängija on lukus.'),
+      twice(teach(tag(B.examListen('080_t_l1b', 'Kuulamine 1. Viis lühikest teadet.', 'Kuula teateid kaks korda. Vali igaühe kohta õige vastus. (5 punkti)', 'choice', [
+        'Bussijuht: Tere! Eile õhtul leidsin ma bussist number viis sinise vihmavarju. Vihmavari on nüüd bussijaama kassas. Kassa on lahti kella kaheksani.',
+        'Raamatukoguhoidja: Tere! Te võtsite kolm nädalat tagasi kaks raamatut. Palun tooge need reedeks tagasi. Kui te ei jõua, helistage meile.',
+        'Treener: Tere, lapsevanemad! Eilne trenn jäi ära, sest saal oli kinni. Me teeme selle trenni laupäeval kell kümme. Võtke kaasa vesi.',
+        'Õpetaja: Head lapsevanemad! Eelmisel nädalal käisid meie lapsed muuseumis. Kõik pildid on nüüd kooli kodulehel. Aitäh, et te aitasite!',
+        'Müüja: Head kliendid! Eile oli meie poe sünnipäev ja kõik said tasuta kohvi. Täna on kõik puuviljad kakskümmend protsenti odavamad.',
+      ], [
+        ['Kus on vihmavari praegu?', 'bussijaama kassas', 'bussis number viis', 'bussijuhi kodus'],
+        ['Millal tuleb raamatud tagasi tuua?', 'reedeks', 'kolme nädala pärast', 'homme'],
+        ['Millal on uus trenn?', 'laupäeval kell kümme', 'täna kell kümme', 'eile õhtul'],
+        ['Kus on muuseumi pildid?', 'kooli kodulehel', 'muuseumis', 'klassi seinal'],
+        ['Mis on täna odavam?', 'puuviljad', 'kohv', 'leib'],
+      ], 'g_listen'), { harno: 'L1', task: 'L01' }),
+      'Lühikesed teated nagu Harno A2 kuulamise 1. osas (iga teade 15–20 s, valik kolmest), lühem (5 teadet). Varasemast: 3. küsimus (uus aeg, kell — moodul 13). Iga õige vastus 1 punkt. Uus salvestus (080_t_l1b); vana 080_t_l1 jääb alles.'), true),
+      twice(teach(tag(B.listening('080_t_l3b', 'Kuulamine 2. Häälsõnum.', 'Kuula sõbra sõnumit kaks korda. Kirjuta lünka 1–2 sõna. (5 punkti)', [
+        'Rein: Tere, Kaido! Siin Rein. Ma tulin eile Lätist tagasi.',
+        'Rein: Me sõitsime Riiga bussiga, sõit kestis neli tundi.',
+        'Rein: Riias käisime me vanalinnas ja turul. Turult ostsin ma sulle kingituse.',
+        'Rein: Kahjuks unustasin ma oma mütsi hotelli.',
+        'Rein: Tule laupäeval meile, siis näitan sulle pilte. Kohtumiseni!',
+      ], ['Rein tuli Lätist tagasi [eile].', 'Sõit kestis [neli|4] tundi.', 'Turult ostis Rein sõbrale [kingituse].', 'Rein unustas hotelli oma [mütsi].', 'Kaido võib tulla [laupäeval].'], 'g_listen'), { harno: 'L3', task: 'L03' }),
+      'Häälsõnum nagu Harno A2 kuulamise 3. osas (monoloog, lühivastused 1–2 sõna), lühem (5 lünka). Varasemast: 3. lünk (kingitus — moodul 15). Iga õige vastus 1 punkt. Uus salvestus (080_t_l3b); vana 080_t_l3 jääb alles.'), true),
+      teach(tag(B.examWriting('080_t_write', 'Kirjutamine (10 min). Miks ma ei tulnud?', 'Kirjuta kursusekaaslasele sõnum, 30–40 sõna. (10 punkti)', 'teade', {
+        situation: 'Eile oli eesti keele tund, aga sa ei tulnud. Kursusekaaslane küsib, kus sa olid.',
+        points: ['ütle, miks sa ei tulnud', 'ütle, mida sa eile tegid', 'küsi, mida nad tunnis tegid'],
+        words: [30, 40],
+      }), { task: 'W08', harno: 'W2a' }),
+      'Üks-ühele: õpilane kirjutab üksi, ilma abita ja ilma antud alguseta. Sama vorm kui Harno A2 kirjutamise 2. osa (sõnum, kolm punkti, vähemalt 30 sõna). Hinda allpool oleva juhendi järgi (kirjutamise viis rida).'),
+      teach(tag(B.speaking('080_t_say', 'Rääkimine (6 min). Ideekaart: minu nädalavahetus.', 'Vasta õpetaja küsimustele kaardi järgi. Siis küsi ise kolm küsimust. (10 punkti)', [
+        'Kolleeg küsib esmaspäeval: mida sa nädalavahetusel tegid? Mida sa ei teinud?',
+        'Kas sa oled kunagi Eestis matkal käinud? Kus ja millal?',
+        'Nüüd küsi sina õpetajalt kolm küsimust kaardi järgi: kus, kellega, mida?',
+      ], [45, 75]), { task: 'S05', harno: 'S2' }),
+      'Üks-ühele, nagu Harno A2 rääkimise 2. osas (ideekaart märksõnade ja piltidega: üks küsib, teine vastab, siis vahetus): õpetaja näitab kaarti (pildid: matk rabas, kino, kodu, pood; märksõnad KUS? KELLEGA? MIDA TEGID? MIDA EI TEINUD?) ja küsib; siis küsib õpilane õpetajalt kolm küsimust kaardi järgi ja õpetaja vastab lühidalt. 1. küsimus on tunni 76 külma ülesande („Proovi kohe: sinu eelmine nädalavahetus”) tõeline paralleel — sama olukord (kolleeg küsib esmaspäeval), samad kolm märget (lihtmineviku vormid: olin, käisin, tegin; eitus ei + nud; tegusõna teine koht aja järel), uus küsija. Võrdle oma märkmetega. 2. küsimus kontrollib kogemuse vormi (Jah, ma olen … käinud. / Ei, ma ei ole …). Ära aita. Hinda allpool oleva juhendi järgi.'),
+      teach(B.table('080_t_score', 'Hindamine: kirjutamine ja rääkimine.', 'Hindamisjuhend: igal real 0, 1 või 2 punkti.', 'Hindamisrida (0 / 1 / 2), Punktid', [
+        'Kirjutamine, sisu: 2 = ütleb, miks ei tulnud, mida tegi, ja küsib tunni kohta; 1 = kaks asja kolmest; 0 = üks või mitte ükski. | ',
+        'Kirjutamine, pikkus ja selgus: 2 = 30–40 sõna ja kaaslasele on kõik selge; 1 = alla 30 sõna või osa on segane; 0 = tekstist ei saa aru. | ',
+        'Kirjutamine, vormid: 2 = lihtminevik (käisin, olin, tegin), eitus ei + nud ja tegusõna teine koht peaaegu alati õiged; 1 = mitu viga, aga arusaadav; 0 = vormidest ei saa aru. | ',
+        'Kirjutamine, sõnavara: 2 = päeva ja tunni sõnad õiged; 1 = mõni sõna puudub või on vale; 0 = sõnu on väga vähe. | ',
+        'Kirjutamine, laused: 2 = terved laused, pöördumine ja lõpp; 1 = osa on ainult sõnad; 0 = ainult sõnad. | ',
+        'Rääkimine, küsimused: 2 = küsib kaardi järgi kolm arusaadavat küsimust (Kus sa …? Kellega sa …? Mida sa …?); 1 = üks-kaks küsimust või ainult sõnad; 0 = ei küsi. | ',
+        'Rääkimine, minevik: 2 = käisin, olin, tegin, ei teinud peaaegu alati õiged; 1 = mitu viga, aga arusaadav; 0 = raske aru saada. | ',
+        'Rääkimine, kogemus: 2 = Jah, olen … käinud / Ei, ei ole … õigesti ja ütleb, millal; 1 = vorm on vale, aga vastus on arusaadav; 0 = ei vasta. | ',
+        'Rääkimine, järjekord: 2 = räägib järjekorras (kõigepealt, siis, lõpuks); 1 = laused on, aga järjekord on segane; 0 = ainult üksikud sõnad. | ',
+        'Rääkimine, arusaadavus: 2 = kuulaja saab kõigest aru (pausid on lubatud); 1 = kuulaja peab mõnikord üle küsima; 0 = raske aru saada. | ',
+      ]), 'Õpetajale: kirjutamise viis rida annavad kirjutamise punktid (/10), rääkimise viis rida rääkimise punktid (/10). Lugemine 5 + 5 küsimust ja kuulamine 5 + 5 küsimust, iga õige vastus 1 punkt — kokku 10 + 10 + 10 + 10 = 40.'),
+      teach(B.table('080_t_result', 'Minu tulemus: kontroll 16.', 'Kirjuta punktid, võrdle kontrolliga 15. Ükski osa ei tohi olla null.', 'Osa, Punktid (/10), Harno skaala (/20), Kontroll 15 (%), Mida harjutada?', [
+        'Lugemine |  |  |  | ',
+        'Kuulamine |  |  |  | ',
+        'Kirjutamine |  |  |  | ',
+        'Rääkimine |  |  |  | ',
+        'Kokku (/40) |  |  |  | ',
+      ]), 'Õpetajale: Harno järgi sooritatud = kokku ≥ 24/40 (60 %) ja ükski osa ei ole 0. KeeleSepa sisemine lävi: eksamiks valmis ≥ 28/40 (70 %), sertifikaat ≥ 32/40 (80 %). See on mooduli kontroll, mitte proovieksam: eksamivalmidust näitavad täis proovieksamid (tunnid 97, 99 ja 100). Kui osa on alla 6/10, anna üks parandusülesanne: lugemine → Harjuta „Lugemine” (moodul 16), kuulamine → tunni 76 vestlus või tunni 77 häälsõnum uuesti ilma tekstita, kirjutamine → sama sõnum parandatult, rääkimine → uus salvestus „Minu nädalavahetus”. Varasemast (moodulid 13–15) on 4 küsimust 20-st (20 %): lugemine 1.4 ja 2.4, kuulamine 1.3 ja 2.3.'),
+    ],
+  }),
 }, {
-  'a2-076': 'PROJ L→S', 'a2-077': 'KIRJ L→W', 'a2-078': 'RÄÄK R→S', 'a2-079': 'LUGE R→W', 'a2-080': 'PROOV',
+  'a2-076': 'PROJ L→S', 'a2-077': 'KIRJ L→W', 'a2-078': 'RÄÄK R→S', 'a2-079': 'LUGE R→W', 'a2-080': 'EKS',
 });
