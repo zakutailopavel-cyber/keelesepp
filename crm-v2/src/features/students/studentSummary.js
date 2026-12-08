@@ -6,7 +6,7 @@
 //   mistakes    lesson recordings (analysis.errors: said → corrected) + worksheet errorLog, grouped by the grammar rule
 //               of ruleForFix.js (else the analyser's error kind, else the task)
 //   lessons     the lesson journal + lessonVerdict.js of the recorded lesson of that day
-//   course      buildTopicCatalog (Õppevara) + the assessment sheet of a module („Kontroll N”) → gradeSuggestion.js
+//   course      buildTopicCatalog (Õppevara) + the check sheet of a module (by the lesson's `roadmapKind`) → gradeSuggestion.js
 //   review      Harjuta (practice/grammarStats.js) only from lessons already held (coveredPool, owner 2026-12-01)
 // Missing data is `noData` / null, never 0. Field names and gaps: docs/KOKKUVOTE_MODEL.md.
 import { buildTopicCatalog } from '../calendar/lessonTopic.js';
@@ -211,8 +211,24 @@ function lastLessons({ lessons, grouped, assignments, now }) {
 
 // ---------------------------------------------------------------- course
 
-const isCheckSheet = (a, checkIds) => a?.status === 'done' && (checkIds.has(a.lessonId)
-  || a.worksheetDoc?.meta?.assessment === true || a.worksheetDoc?.meta?.format === 'exam' || /^Kontroll\b/i.test(clean(a.title)));
+// the lesson kinds that mean a check in the course data: 'assessment' (A2, B1, B2, C1 roadmaps), 'check' (the other
+// courses). Per course: docs/KOKKUVOTE_MODEL.md.
+export const CHECK_KINDS = new Set(['assessment', 'check']);
+
+// true / false from the lesson's kind; null = no kind, then the older heuristics decide
+export function checkByKind(lesson) {
+  const kind = clean(lesson?.roadmapKind || lesson?.kind).toLowerCase();
+  if (!kind) return null;
+  // the kids' courses use 'check' for the closing party (tag „Pidu”): nothing is tested there
+  return CHECK_KINDS.has(kind) && lesson.roadmapTag !== 'Pidu';
+}
+
+function isCheckSheet(a, lessonsById) {
+  if (a?.status !== 'done') return false;
+  const lesson = lessonsById.get(a.lessonId);
+  return checkByKind(lesson) ?? (lesson?.assessment === true || lesson?.format === 'exam' || lesson?.type === 'test'
+    || a.worksheetDoc?.meta?.assessment === true || a.worksheetDoc?.meta?.format === 'exam' || /^Kontroll\b/i.test(clean(a.title)));
+}
 const pctOf = (score) => (Number.isFinite(score?.pct) ? score.pct : score?.total ? Math.round((Number(score.correct) / Number(score.total)) * 100) : null);
 
 export function courseSummary({ student, curriculum = [], assignments = [], lessons = [] }) {
@@ -232,8 +248,8 @@ export function courseSummary({ student, curriculum = [], assignments = [], less
   const newestHeld = [...lessons].filter((l) => l.topicLessonId && isHeld(l)).sort((a, b) => day(b.date).localeCompare(day(a.date)))
     .map((l) => modules.find((m) => m.lessons.some((x) => x.id === l.topicLessonId))).find(Boolean);
   const current = newestHeld || modules.find((m) => !m.lessons.every(isDone)) || null;
-  const checkIds = new Set(curriculum.filter((c) => c?.assessment === true || c?.format === 'exam' || c?.type === 'test').map((c) => c.id));
-  const check = assignments.filter((a) => isCheckSheet(a, checkIds) && pctOf(a.score) !== null).sort((a, b) => time(b.completedAt) - time(a.completedAt))[0];
+  const lessonsById = new Map(curriculum.map((c) => [c?.id, c]));
+  const check = assignments.filter((a) => isCheckSheet(a, lessonsById) && pctOf(a.score) !== null).sort((a, b) => time(b.completedAt) - time(a.completedAt))[0];
   const checkPct = check ? pctOf(check.score) : null;
   return {
     courseTitle: entry.label || key, modulesTotal: modules.length, modulesDone: done,

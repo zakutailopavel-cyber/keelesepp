@@ -23,7 +23,7 @@ buildStudentSummary({ student, lessons, assignments, recordings, harjuta, course
 | `harjuta.grammar` | `users/{uid}.practice.grammar` | `points`, `wrong` (grammarStats.js) |
 | `harjuta.days` | `users/{uid}.practice.days` | Harjuta päevad (harjumus) |
 | `harjuta.items` | Harjuta kursuse laused (`practice/engine/extract.js`) | `lessonId`, `grammar`, `id` |
-| `course.curriculum` | Õppevara (`libraryService.listCurriculum`) | moodulid ja tunnid (buildTopicCatalog), `assessment`/`format: 'exam'` |
+| `course.curriculum` | Õppevara (`libraryService.listCurriculum`) | moodulid ja tunnid (buildTopicCatalog), `roadmapKind`, `roadmapTag` |
 | `describe` | valikuline `describeAutoErrors` (errorText.js) | stuudio-töölehe `errorLog {key, answer}` → vale / õige |
 
 ## Väljund
@@ -54,8 +54,10 @@ buildStudentSummary({ student, lessons, assignments, recordings, harjuta, course
 
 ## Lüngad (allikat veel pole või on nõrk)
 
-1. **Mooduli kontroll** — eraldi „mooduli kontrolli” välja pole; kontroll leitakse Õppevara tunni `assessment` /
-   `format: 'exam'` / `type: 'test'` või töölehe `worksheetDoc.meta` või pealkirja „Kontroll …” järgi.
+1. **Mooduli kontroll** — leitakse tunni liigi järgi (tabel allpool). Piirangud: proovieksamid ja üks „Kontroll” on
+   õppekavas muu liigiga (`a2-097` ja `a2-099` = `integrated`, `b1b2-089` = `lesson`, kuigi lehel on `meta.assessment`),
+   neid mooduli kontrolliks ei loeta; `b1noor` 1. tund (lähtekontroll) on `check` ja loetakse. Production'i
+   `curriculumLessons` väärtusi pole päris baasist üle kontrollitud (ainult repositooriumi koodist).
 2. **Harjuta harjumuse norm** — 3 päeva nädalas on eeldus.
 3. **Sõnavara trend** — kaardi `box` ajalugu ei salvestata, trend ainult töölehtede sõnavaraülesannetest.
 4. **Kuulamine** — ainult töölehtede kuulamisülesanded (`g_listen`); tunnisalvestus kuulamist ei mõõda.
@@ -65,3 +67,25 @@ buildStudentSummary({ student, lessons, assignments, recordings, harjuta, course
    ja selle teksti teeb vaade.
 7. Maketi alapealkiri („Viimase 5 tunni põhjal · 41 vastust …”) — loendurid on `criteria[].basis` ridades, ühte rida
    mudel veel ei tee.
+
+## Tunni liik (`curriculumLessons.roadmapKind`, andmefailides `kind`)
+
+Allikad: `data/keelesepp-*.json`, `crm-v2/src/features/curriculum/*Curriculum.js` ja vanad paigalduslehed (git ajalugu:
+`haldus-*-roadmap`, C1 paigaldus), mis kirjutasid `roadmapKind: lesson.kind`.
+
+| kursus (tunni id) | väärtused | kontroll |
+|---|---|---|
+| Eesti keel A2 (`a2-`) | `grammar`, `vocabulary`, `communication`, `reading`, `listening`, `writing`, `integrated`, `assessment` | `assessment` |
+| Eesti keel B1 (`a2b1-`), B2 (`b1b2-`) | `lesson`, `assessment` (sh vahe- ja lõpphindamine) | `assessment` |
+| C1 (`est-c1-`) | `theme`, `grammar`, `assessment` | `assessment` |
+| Eesti keel 9. ja 12. klass (`ek9`, `ek12`), B1 noortele, käänded | `theme`, `check` | `check` |
+| English A2, B1, B2 | `theme`, `check` | `check` |
+| Matemaatika | `theme`, `check` (Kontrolltöö, Proovieksam) | `check` |
+| Lastele (`kidsCurriculum.js`) | `theme`, `project`, `check` (= „Pidu”) | **mitte ükski**: `check` + `roadmapTag: 'Pidu'` on pidu |
+| B1 eksamiks (`b1ekspCurriculum.js`), kooli ainekavad (`tools/school-plans`) | `theme` | — |
+
+Väärtusi `exam` ja `moduleCheck` andmetes ei ole.
+
+Reegel (`checkByKind`): liik `assessment` või `check` → kontroll; muu liik → **ei ole** kontroll (pealkiri ega lehe
+märge seda ei muuda). Ainult liigita tunni või õppekavavälise lehe puhul kehtivad vanad tunnused: tunni `assessment` /
+`format: 'exam'` / `type: 'test'`, `worksheetDoc.meta.assessment` / `format: 'exam'`, pealkiri „Kontroll …”.

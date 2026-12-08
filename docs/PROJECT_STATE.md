@@ -1,3 +1,11 @@
+## 2026-12-08 — Kokkuvõte: mooduli kontroll tunni liigi järgi (agent/kokkuvote-check-marker)
+
+- Main kontrollitud: 39ac303 (2026-12-08, pärast PR #1611). Haru `agent/kokkuvote-check-marker`, draft-PR „Kokkuvõte: find the module check by the lesson kind”.
+- Tehtud: `students/studentSummary.js` leiab mooduli kontrolli `roadmapKind` (varuks `kind`) järgi: `assessment` | `check`; lastekursuse „Pidu” ei ole kontroll; muu liigiga tundi pealkiri ega lehe märge kontrolliks ei tee. Vanad tunnused ainult liigita tunnile. Liidest, andmeid, reegleid ega funktsioone ei muudetud.
+- Dokument: `docs/KOKKUVOTE_MODEL.md` — liigi väärtused kursuste kaupa ja piirangud.
+- Kontrollid: vitest src/features/students: 42 faili, 309 testi läbi, 0 kukkus; eslint muudetud failidel puhas.
+- Piirangud: `a2-097`, `a2-099`, `b1b2-089` on lehel märgitud hindamiseks, kuid õppekavas muu liigiga — mooduli kontrolliks ei loeta; production'i väärtusi pole baasist kontrollitud.
+- Järgmine samm: kontrollija vaatab PR-i.
 ## 2026-12-08 — Kokkuvõte: õpilase kokkuvõtte andmemudel, samm 1/2 (agent/kokkuvote-model)
 
 - Main kontrollitud: 3615a6f (2026-12-08). Haru `agent/kokkuvote-model`, draft-PR „Kokkuvõte: student summary data model (step 1 of 2, no UI)”.
