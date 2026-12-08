@@ -864,6 +864,7 @@ export const LESSONS = withShapes({
         'Mulle maitseb must [leib]. (Ma söön leiba.)',
         'Ma söön [õunu]. Mulle meeldivad [õunad]. (õun)',
         'Talle meeldib [kohv]. (Ta joob kohvi.)',
+        'Sinu kord: mida sa hommikul sööd ja jood? Ma söön [leiba|putru|juustu|muna|õuna|kooki|salatit|võileiba] ja joon [kohvi|teed|piima|vett|mahla]. (sina ise)',
       ], '', 'half'), { task: 'G03' }),
       teach(tag(v6(B.choice('026_p_pron', 'Hääldusnurk: õ, ä, ö, ü.', 'Kuula sõna ja vali. Siis räägi üks lause kaasa.', [
         ['Sõna 1', 'või', 'vöö'],
@@ -960,6 +961,7 @@ export const LESSONS = withShapes({
         'Osta ka kilo [kartuleid]. (kartul)',
         'Mul on vaja pakk [võid] ja päts [leiba]. (või; leib)',
         'Turult ostan kilo [õunu] ja viis [tomatit]. (õun; tomat)',
+        'Sinu kord: mida sul on poes vaja? Mul on vaja kilo [kartuleid|õunu|tomateid|porgandeid|banaane] ja pakk [võid|juustu|kohvi|teed|piima]. (sina ise)',
       ], '', 'half'), { task: 'G08' }),
       teach(half(v6(tag(B.dictation('027_p_dict', 'Etteütlus ja hääldus: pikk ja lühike.', 'Kuula lauset, korda valjusti ja kirjuta. Märka pikka häälikut.', [
         'Palun kaks liitrit piima.',
@@ -1040,6 +1042,7 @@ export const LESSONS = withShapes({
         'Palun tass [kohvi] ja klaas [vett]. (kohv; vesi)',
         'Palun üks tükk [kooki]. (kook)',
         'Ma soovin ka [teed]. (tee)',
+        'Sinu kord: telli kohvikus. Ma soovin [kohvi|teed|suppi|salatit|kooki|vett|mahla|võileiba]. (sina ise)',
       ], '', 'full'), { task: 'G03' }),
       teach(tag(v6(B.choice('028_p_pron', 'Hääldusnurk: küsimus või palve?', 'Kuula õpetajat. Vali: küsimus või palve. Siis korda.', [
         ['Lause 1', 'küsimus', 'palve'],
@@ -1154,7 +1157,7 @@ export const LESSONS = withShapes({
         ['Tee maksab 1,80 €.', 'Tee maksab üks …', 'Tee maksab üks euro kaheksakümmend senti.'],
         ['Kook koorega, palun. (– koor)', 'Kook …', 'Kook ilma kooreta, palun.'],
         ['Pirukas maksab 6,50 €.', 'Pirukas maksab kuus …', 'Pirukas maksab kuus eurot viiskümmend senti.'],
-        ['Supp maksab 4,50 €.', 'Supp maksab neli …', 'Supp maksab neli eurot viiskümmend senti.'],
+        ['Sinu kohv või tee (+ / –)', 'Sinu kord: Palun …', 'Palun kohv piimaga.|Palun tee ilma suhkruta.|Palun kohv ilma suhkruta.'],
       ]), [
         '+ = -ga: piim → piimaga.',
         '– = ilma …-ta: suhkur → ilma suhkruta.',
@@ -1164,7 +1167,7 @@ export const LESSONS = withShapes({
         '1 € → üks euro (nimetav), 80 senti.',
         'koor → ilma kooreta.',
         '6 € → kuus eurot, 50 senti → viiskümmend senti.',
-        '4 € → neli eurot, 50 senti → viiskümmend senti.',
+        'Sinu kord: sinu oma tellimus, -ga või ilma …-ta.',
       ]), 'Üks-ühele: õpilane kirjutab ja loeb lause ette; õpetaja on teenindaja ja kordab tellimuse.'),
       teach(tag(B.speaking('029_p_talk', 'Paaris: muuda tellimust.', 'Telli kohvikus Lumi ja muuda kaks asja. Paariline kordab.', [
         'Mida sa tellid süüa ja juua?',
