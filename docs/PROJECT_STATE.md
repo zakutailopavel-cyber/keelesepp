@@ -1,3 +1,12 @@
+## 2026-12-08 — Kokkuvõte: vahekaart õpilase kaardil, samm 2/2 (agent/kokkuvote-tab)
+
+- Main kontrollitud: f0c779e (2026-12-08, pärast PR #1613). Haru `agent/kokkuvote-tab`, draft-PR „Kokkuvõte tab in the student card (step 2 of 2)”.
+- Tehtud: uus vahekaart „Kokkuvõte” (`students/KokkuvoteTab.jsx`, laaditakse alles avamisel) näitab ainult `buildStudentSummary()` tulemust kinnitatud maketi järgi: nupud „Vanema aruanne” (tekst + „Kopeeri tekst”, midagi ei saadeta) ja „Enne tundi” (lause, 2 viga, kordamine); tume otsuseriba + tõendirida + „Järgmine samm”; ruudustik (≤ 760 px üks veerg): Suured kriteeriumid (8 rida, „andmeid pole”), Tüüpvead, Viimased tunnid, Kursuse tee + Korda Harjutas. Abifunktsioonid `kokkuvoteView.js`, stiil `kokkuvote.css` (sinine/must/valge).
+- Andmed: samad lugemised mis kaardil (töölehed, salvestused, petLessonStats, studentWords, users.practice, Õppevara, Harjuta kursuse fail). Nähtavus: admin ja õpetaja; õpetaja saab kaardi juba piiratud tunnid (oma + valitud aine), salvestused `teacherUid` järgi ja tööd `keepWork` filtriga. Kirjutamist pole.
+- Labor: `crm-v2/kokkuvote-lab.html` (ainult vite dev, väljamõeldud õppija, `src/test/kokkuvoteLab/`). Ekraanipildid: `docs/review/kokkuvote-tab-2026-12/`.
+- Kontrollid: vitest src/features/students: 43 faili, 315 testi läbi, 0 kukkus (KokkuvoteTab.test.jsx 5/5); eslint uutel failidel puhas (StudentProfilePage: 1 vana hoiatus nagu main'is); `npm run build` läbi; labor 1200 / 390 px: horisontaalset kerimist pole, konsoolivigu pole.
+- Piirangud: õpetaja näeb nüüd hinnangut (varem „Õpilase hinnang” ainult adminile) — omaniku 08.12 otsus; tunnimärkus ainult päeviku `notes` väljast (maketi „räägib 38 % ajast” pole); Harjuta norm 3 päeva/nädalas on endiselt eeldus.
+- Järgmine samm: kontrollija vaatab PR-i.
 ## 2026-12-08 — Proovieksamid õppekavas kontrolliks (agent/check-kinds)
 
 - Main kontrollitud: d412215 (2026-12-08, pärast PR #1612). Haru `agent/check-kinds`, draft-PR „Mark three mock exams as checks in course data”.
