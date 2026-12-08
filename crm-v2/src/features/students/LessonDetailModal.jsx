@@ -49,7 +49,10 @@ export default function LessonDetailModal({
   const dayHomework = homework.filter((item) => (item.date || dayKey(item.createdAt)) === day);
   const daySummaries = summaries.filter((item) => dayKey(item.startedAt || item.endedAt) === day);
   const dayWords = words.filter((item) => dayKey(item.createdAt) === day);
-  const rows = useMemo(() => lessonTimeline(recordings.items, pages, moments).filter((row) => row.day === day), [day, moments, pages, recordings.items]);
+  const timeline = useMemo(() => lessonTimeline(recordings.items, pages, moments), [moments, pages, recordings.items]);
+  const rows = useMemo(() => timeline.filter((row) => row.day === day), [day, timeline]);
+  // „Tunni hinnang” compares this lesson with all the learner's earlier lessons, as in the student's tab
+  const history = useMemo(() => timeline.map((row) => row.recording).filter(Boolean), [timeline]);
   const nothing = !dayHomework.length && !daySummaries.length && !dayWords.length && !rows.length && !recordings.loading;
 
   return (
@@ -82,7 +85,7 @@ export default function LessonDetailModal({
             <p className="lesson-detail__words">{dayWords.map((item) => [item.word, item.translation].filter(Boolean).join(' – ')).join(' · ')}</p>
           </section>
         ) : null}
-        {rows.length || recordings.error ? <LessonsCard rows={rows} studentId={student.id} loading={false} error={recordings.error} inline /> : null}
+        {rows.length || recordings.error ? <LessonsCard rows={rows} history={history} studentId={student.id} loading={false} error={recordings.error} inline /> : null}
         {recordings.loading ? <LoadingState inline className="form-hint" label="Laen tunni materjale…" /> : null}
         {nothing ? <p className="form-hint">Selle päeva kohta pole kodutööd, kokkuvõtet, sõnu ega salvestist.</p> : null}
       </div>

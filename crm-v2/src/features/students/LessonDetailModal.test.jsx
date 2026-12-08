@@ -54,4 +54,23 @@ describe('LessonDetailModal: the lesson text', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Eesti keel' }));
     expect(screen.getByText('Ma elan Tallinnas.')).toBeInTheDocument();
   });
+
+  it('compares the lesson with the learner\'s earlier lessons, not only with the same day („tavaliselt”)', async () => {
+    const lesson = (id, day, studentText) => ({ id, status: 'done', startedAt: `${day}T15:00:00Z`, title: 'Eesti keel', segments: [{}], transcript: [
+      { speaker: 'teacher', startMs: 0, text: 'Räägi, mida sa eile tegid?' },
+      { speaker: 'student', startMs: 2000, text: studentText },
+    ] });
+    renderLesson([
+      lesson('old1', '2026-10-01', 'Jah.'),
+      lesson('old2', '2026-10-05', 'Ei tea.'),
+      lesson('r9', '2026-10-09', 'Eile ma käisin poes ja ostsin leiba, piima ning natuke juustu.'),
+    ]);
+    const verdict = await screen.findByRole('region', { name: 'Tunni hinnang' });
+    // the two earlier lessons (23 % and 1,5 words on average) are the learner's usual
+    expect(verdict.querySelector('[data-criterion="share"]')).toHaveTextContent('tavalisest parem (tavaliselt 23%)');
+    expect(verdict.querySelector('[data-criterion="utterance"]')).toHaveTextContent('tavaliselt 1,5 sõna');
+    expect(verdict).toHaveTextContent('Tavalisest parem:');
+    // only this day's lesson is shown in the window
+    expect(screen.queryByText('Jah.')).toBeNull();
+  });
 });
