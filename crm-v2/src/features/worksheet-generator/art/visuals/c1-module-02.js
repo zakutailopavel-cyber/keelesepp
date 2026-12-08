@@ -125,7 +125,7 @@ export default [
     alt: "Sofia ja Viktor võrdlevad tahvlil ruumilisi olukordi abstraktsete seisundite ja rollidega.",
     caption: "Pilt 1. Ruumisuhe kandub üle seisundile ja rollile.",
     // the questions beside the picture (owner 2026-10-18)
-    prompts: ["Milliseid kolme pildipaari Sofia ja Viktor võrdlevad?", "Kuidas on füüsiline liikumine (majja, majast välja) seotud abstraktsete olukordadega?", "Too oma näide, kus sama kääne kirjeldab nii kohta kui ka seisundit."],
+    prompts: ["Milline muutus on igas pildipaaris? Ütle see lausega „… sai …-ks” või „… jäi …-ks”.", "Kellena töötab inimene alumisel paaril enne ja pärast muutust (-na)?", "Too oma elust näide: üks roll (-na), üks muutus (-ks) ja üks põhjus (-st või pärast)."],
   },
   {
     id: "est-c1-020-kasuta-1",
