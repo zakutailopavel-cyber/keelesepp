@@ -64,7 +64,7 @@ kott	сумка	сумка	bag		a2-007 a2-017		course
 prillid	очки	окуляри	glasses		a2-007		course
 sall	шарф	шарф	scarf		a2-007 a2-031 a2-054		course
 müts	шапка	шапка	hat, cap		a2-007 a2-031 a2-054		course
-kaotama	терять	губити	to lose		a2-007 a2-060 a2-074 a2-076		course
+kaotama	терять	губити	to lose		a2-060 a2-074 a2-076		course
 leitud	найденный	знайдений	found	lost and found	a2-007 a2-086		course
 välimus	внешность	зовнішність	appearance, looks		a2-008		course
 iseloom	характер	характер	character, personality		a2-008		course
@@ -78,7 +78,6 @@ rahulik	спокойный	спокійний	calm		a2-008		course
 sõbralik	дружелюбный	привітний	friendly		a2-008		course
 vanus	возраст	вік	age		a2-009		course
 amet	профессия	професія	profession, occupation		a2-009 a2-061		course
-huvi	интерес	захоплення, інтерес	interest		a2-009		course
 abielus	женат / замужем	одружений / заміжня	married		a2-009		course
 tutvustama	представлять	представляти (когось)	to introduce		a2-009		course
 naaber	сосед	сусід, сусідка	neighbour		a2-009 a2-072 a2-080		course
@@ -361,7 +360,7 @@ tee	чай	чай	tea		a2-045		course
 kodu	дом	дім	home		a2-045		course
 väljas	на улице	надворі	outside		a2-045		course
 helistama	звонить	дзвонити	to call, to phone		a2-045 a2-064 a2-076 a2-084		course
-hobi	хобби	хобі	hobby		a2-046 a2-050		course
+hobi	хобби	хобі	hobby		a2-009 a2-046 a2-050		course
 trenn	тренировка	тренування	training, workout		a2-046 a2-l01		course
 ring	кружок	гурток	club, hobby group		a2-046 a2-050		course
 proovima	пробовать	пробувати	to try		a2-046 a2-068 a2-079		course
@@ -517,7 +516,7 @@ hakkama	начинать	починати (щось робити)	to start (doin
 harjutama	упражняться	вправлятися, тренуватися	to practise		a2-068 a2-096		course
 raadio	радио	радіо	radio		a2-068		course
 vihik	тетрадь	зошит	exercise book		a2-070 a2-095 a2-l02		course
-sõber	друг	друг, подруга	friend		a2-070 a2-l05		course
+sõber	друг	друг, подруга	friend		a2-009 a2-070 a2-l05		course
 ruum	помещение	приміщення	room		a2-070		course
 tänama	благодарить	дякувати	to thank		a2-071		course
 võõrustaja	хозяин дома	господар, господиня	host		a2-071		course
@@ -792,3 +791,4 @@ kokkuvõtteks	в итоге	підсумовуючи	to sum up		a2-094		course
 rääkima (millest?)	рассказывать (о чём?)	розповідати (про що?)	to talk (about what?)		a2-094		course
 sõnade arv	количество слов	кількість слів	word count		a2-098		course
 tähistama	праздновать	святкувати	to celebrate		a2-098		course
+kadunud	пропавший	зниклий	missing, lost		a2-007		course
