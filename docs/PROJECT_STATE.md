@@ -1,3 +1,14 @@
+## 2026-12-08 — C1 moodul 1, 1. osa (est-c1-001…005) → metoodika v6 (agent/c1-m1a-v6)
+
+- Main kontrollitud: e6e4a63 (2026-12-08). Haru `agent/c1-m1a-v6`, draft-PR „C1 module 1 (001–005) to methodology v6”. Roll opetaja-eesti; midagi ei avaldatud, production'it ei puudutatud.
+- Tehtud (`docs/C1_V6_PLAN.md` §4, §7): `c1/module01.js` — tunnid 001–005 uue v6 kujuga (vana `LESSONS_A` → `OLD_A`, alles; kõik kasutamata plokid `hide(block, why)`-ga, id-d säilivad): 13 plokki (Avasta 4 / Harjuta 4 / Kasuta 5), ≈ 70–77 min (method-v5); üks lugemistekst 450–650 sõna + järeldusküsimused; külm ülesanne 001 (`c1_001_d_cold`, paralleel kontrollis 010); „Parandatud versioon” 002–005 (revisionOf); mustand tunnis → kodutekst (W2a 220–260 / W1 160–200); põhiülesanded presentation / debate / phone (peidetud info) / presentation (sõnavõtt üldkoosolekul) / mediation, abikaart + lisaväljakutse; väljumine + enesehinnang; Harjuta = olukord + konstruktsioon + „Sinu kord” (G26); peerReply 004, mediaLog 005; õpetaja plaan minutitega (90 min, lühike tee 60 min) esimese ploki märkuses. Diktaate pole. Uusi helifaile ega pilte pole; vanad mp3-d alles (plokid peidetud).
+- `c1/lessonGoals.js`: 001–005 ilma g_vocab / g_listen eesmärkideta (neid harjutavat ülesannet enam pole), 004 g_use uus.
+- Väravad: method-v5 `--course c1 --module 1` → 001–005 0 probleemi; method-v6 → 001–005 0; baseline'id langesid: `methodV5BaselineC1.json` moodul 1 92 → 44, `methodV6Baseline.json` c1 moodul 1 96 → 48; final-shape c1 → uusi 0, `finalShapeBaselineC1.json` −55 parandatud kirjet.
+- Teadlik kompromiss: `qualityBaseline.json` sai `est-c1-module-01` alla 69 kirjet — vanad v2–v4 lehekuju reeglid (5–9 plokki lehel, 40–55 min), mida v5 tunnid kavandatult ei täida; need kaovad, kui moodul pärast 2. osa läheb `strictModulesV5.json`-i (`meta.methodV5` jätab need reeglid vahele). Moodul ei ole veel strict-nimekirjades (ülesande järgi alles pärast 006–010).
+- Kontrollid: `npx vitest run src/features/worksheet-generator src/features/curriculum` → 110 faili läbi, 1 vahele jäetud, 2050 testi läbi, 0 kukkus; eslint module01.js + lessonGoals.js 0 viga; `word-translations.mjs --check` → up to date (uusi „Vene keeles” ridu pole); sheet-lab 1400 px: 004 Avasta/Kasuta, 001/002/003 Avasta — avanevad vigadeta, tabelid loetavad.
+- Lõpetamata: 2. osa (006–010 + kontroll, `module01b.js`), siis moodul 1 strict-nimekirjadesse ja `qualityBaseline` puhtaks; metodisti hinnang /10 enne moodulit 2.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast ühendamist C1 moodul 1 2. osa (006–010) eraldi PR-is.
+
 ## 2026-12-08 — C1 väravad: V5.c1 profiil, G26 C1, final-shape c1 ja baseline'id (agent/c1-gates)
 
 - Main kontrollitud: 993d486 (2026-12-08). Haru `agent/c1-gates`, draft-PR „C1 gates”. Roll metodist; tunde ümber ei kirjutatud, midagi ei avaldatud, production'it ei puudutatud.
