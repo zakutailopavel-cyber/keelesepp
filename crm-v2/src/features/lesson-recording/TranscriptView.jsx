@@ -280,12 +280,13 @@ export function RecordingText({ recording, transcriber = null, reviewService, on
 
 // Teacher/admin: the student's Live Classroom lessons; each opens the lesson analysis (transcript) or its board.
 // `inline` (one lesson opened from the student card): the text of each recording is shown right away.
-export default function LessonsCard({ rows, studentId, loading, error, onReload, inline = false, transcriberService }) {
+export default function LessonsCard({ rows, studentId, loading, error, onReload, inline = false, transcriberService, history: allLessons = null }) {
   const [open, setOpen] = useState(null);
   const transcriber = useTranscriberStatus(transcriberService ? { service: transcriberService } : {});
   const statuses = rows.map((row) => analysisStatus(row.recording, transcriber));
   // all the learner's recordings: each lesson's verdict compares it with the lessons before it
-  const history = useMemo(() => rows.map((row) => row.recording).filter(Boolean), [rows]);
+  // (`history` when the rows are only a part of them, e.g. one day opened from the student card)
+  const history = useMemo(() => allLessons || rows.map((row) => row.recording).filter(Boolean), [allLessons, rows]);
   // while an analysis is waiting or running the list refreshes itself, so „valmis” appears without a reload
   const pendingAi = statuses.some((st) => st && (st.key === 'waiting' || st.key === 'running'));
   useEffect(() => {

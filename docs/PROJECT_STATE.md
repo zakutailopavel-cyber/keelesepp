@@ -1,3 +1,13 @@
+## 2026-12-08 — Tunni aken: „Tunni hinnang” võrdleb õppija varasemate tundidega (agent/lessondetail-trend)
+
+- Main kontrollitud: 8ff4135 (2026-12-08, väljalase 17:37 UTC). Haru `agent/lessondetail-trend`, draft-PR „Lesson window: compare the verdict with the learner's earlier lessons”.
+- Viga: õpilase kaardi „Tunnid” → ühe tunni aken (`students/LessonDetailModal.jsx`) andis `LessonsCard`-ile ainult selle päeva read, seega „Tunni hinnang” (`lessonVerdict.js`) arvutas „tavaliselt …” ainult sama päeva salvestistest — praktiliselt alati „võrdlust veel pole”.
+- Tehtud: `LessonsCard` (`lesson-recording/TranscriptView.jsx`) sai valikulise `history`; tunni aken annab sinna kõik õppija salvestised (`lessonTimeline`, nagu vahekaardil „Areng”). Aknas näidatakse endiselt ainult selle päeva tundi; vaade ja tekstid samad.
+- Test: `LessonDetailModal.test.jsx` uus juhtum (2 varasemat tundi + selle päeva tund → „tavaliselt 23%”, „tavaliselt 1,5 sõna”) kukkus enne parandust ja läbib pärast.
+- Kontrollid: vitest src/features/students + src/features/lesson-recording: 59 faili, 418 testi läbi, 0 kukkus; eslint muudetud failidel 0 viga (2 vana hoiatust TranscriptView.jsx ridadel 29/34); `npm run build` läbi.
+- Reegleid, funktsioone ega andmeid ei muudetud. Piirangud: ei ole.
+- Järgmine samm: kontrollija vaatab PR-i.
+
 ## 2026-12-08 — Kokkuvõte: otsuse lause inimkeeles (agent/kokkuvote-verdict-text)
 
 - Main kontrollitud: b691162 (2026-12-08, väljalase pärast PR #1614). Haru `agent/kokkuvote-verdict-text`, draft-PR „Kokkuvõte: plain Estonian verdict sentence”.
