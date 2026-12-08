@@ -97,8 +97,6 @@ function retire(old, lesson) {
   PHASES.forEach((p) => { out[p] = [...(lesson[p] || []), ...(old[p] || []).filter((b) => !used.has(b.id)).map((b) => hide(b, V6_CUT))]; });
   return out;
 }
-// an old block reused unchanged (its recording and its key stay)
-const reuse = (lessonId, id) => PHASES.flatMap((p) => OLD[lessonId][p] || []).find((b) => b.id === id);
 
 // ---------------------------------------------------------------- the final-shape module (2026-10-29, one storyline): every
 // block stays here with its id; the v6 lessons below take what they reuse and hide the rest (retire).
