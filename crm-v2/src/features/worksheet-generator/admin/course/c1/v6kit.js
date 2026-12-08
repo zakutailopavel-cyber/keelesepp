@@ -47,6 +47,14 @@ export const questions = (b, rows) => withData(b, { questions: rows.join('\n') }
 // a home text is written at home: fewer lines on the sheet
 export const homeLines = (b, lines) => withData(b, { lines });
 export const harjuta = (moduleNo) => `Harjuta → moodul ${moduleNo}.`;
+// the old transcript (lines) with new lines inserted before the line that starts with `before`: the text of a NEW
+// recording „…b” (Neurokõne); the old block and its mp3 are not changed (docs/C1_V6_PLAN.md §4)
+export const longer = (b, before, extra) => {
+  const lines = String(b.data.transcript).split('\n');
+  const at = lines.findIndex((l) => l.startsWith(before));
+  if (at < 0) throw new Error(`${b.id}: rida „${before}” puudub`);
+  return [...lines.slice(0, at), ...extra, ...lines.slice(at)];
+};
 
 // G16: the 5-min „Parandatud versioon” that opens lessons 2–9 of a module
 export const revision = (id, of, what, task = 'W10') => {
