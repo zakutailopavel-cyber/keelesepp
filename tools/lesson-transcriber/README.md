@@ -55,6 +55,11 @@ transcribed it keeps the Mac awake (`caffeinate`). Re-run the script after `git 
   and hourly. Reading every finished recording in full each minute cost about 5 GB of Firestore download a day in
   October 2026 (Google Cloud bill 18,19 €).
 
+- „Kuidas õpilane räägib”: with each lesson analysis also the learner's speech profile without AI
+  (`profile.py`, EstNLTK 1.7.5 in `~/KeeleSeppTranscriber/venv`, made by `install-mac.sh`) → `analysis.profile`;
+  missing EstNLTK only logs „speech profile skipped”. Tests: `python3 -m pytest test_profile.py`. Details:
+  `docs/LESSON_RECORDING.md`.
+
 - „Kuu monoloog”: students' monthly monologues (`studentMonologues`) with audio and no text for the current take
   are transcribed after the lessons (recent months every 5 min, all months at start and hourly) → `transcript`,
   `words`, `wpm` on the monologue; with the GEC model also the staff-only error check

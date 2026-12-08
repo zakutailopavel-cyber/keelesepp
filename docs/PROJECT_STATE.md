@@ -1,3 +1,13 @@
+## 2026-12-09 — „Kuidas õpilane räägib”, samm 1: Maci töötaja kõneprofiil (agent/sygav-analuus-worker)
+
+- Main kontrollitud: dcfb85d (2026-12-08). Haru `agent/sygav-analuus-worker` värskest main'ist, draft-PR „Speech profile on the Mac worker (analysis.profile)”. Roll arendaja; production'it ei puudutatud, midagi ei avaldatud ega deploy'tud.
+- Tehtud: prototüüp (haru `agent/sygav-analuus`, lokaalne commit 658ac80) viidud tootmiskoodi `tools/lesson-transcriber/profile.py` (EstNLTK 1.7.5 / Vabamorf + 12 reeglit, stdin JSON → stdout JSON); `speechProfile.js` käivitab selle õpilase eestikeelsete repliikidega ja `index.js` `analyzeNext` salvestab tulemuse `analysis.profile` (sama update kui ülejäänud analüüs). EstNLTK/venv puudub, viga või 3 min timeout → logis „speech profile skipped”, analüüs salvestub ilma profiilita. Leping: `docs/LESSON_RECORDING.md` „Kuidas õpilane räägib”.
+- Failid: `tools/lesson-transcriber/{profile.py, speechProfile.js, speechProfile.test.js, test_profile.py, fixtures/fictional_lessons.txt, fixtures/holdout_lesson.txt, index.js, install-mac.sh, ee.keelesepp.transcriber.plist, package.json, README.md}`, `docs/LESSON_RECORDING.md`. `firestore.rules`, `functions/*`, UI ei muutunud (töötaja kirjutab Admin SDK teenuskontoga, rules ei kehti).
+- Kontrollid: `python -m pytest tools/lesson-transcriber/test_profile.py` (EstNLTK 1.7.5, Python 3.14) → 5 läbi; `node --test lib.test.js analysis.test.js monologue.test.js speechProfile.test.js` → 38 läbi, 0 kukkunud. Täpsus väljamõeldud tundidel 55/56 (0 valehäiret), kontrolltunnil 13/16 (4 valehäiret).
+- Piirangud: profiil tehakse ainult uutele analüüsidele (ANALYSIS_VERSION ei tõusnud, vanu tunde ei analüüsita uuesti); ainult eesti keele tunnid; analüüs käib ainult siis, kui Ollama mudelid on olemas (nagu enne). Python-testid CI-s ei jookse (EstNLTK puudub CI-s).
+- Omanikule pärast ühendamist (Macis, repo kaustas): `git pull`, siis `bash tools/lesson-transcriber/install-mac.sh` (loob `~/KeeleSeppTranscriber/venv` ja paigaldab `estnltk==1.7.5`, taaskäivitab transkribeerija). Deploy'd pole vaja.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast ühendamist ja Maci uuendamist samm 2 — CRM-i plokk „Kuidas õpilane räägib” (makett `docs/review/tunnianaluus-sygav-2026-12.html` ootab omaniku OK-d) eraldi PR-is.
+
 ## 2026-12-09 — C1 moodul 2, 1. osa (est-c1-011…015) → metoodika v6 (agent/c1-m2a-v6)
 
 - Main kontrollitud: 9c58c95 (2026-12-08, sisaldab PR 1622). Haru `agent/c1-m2a-v6`, draft-PR „C1 module 2 (011–015) to methodology v6”. Roll opetaja-eesti; midagi ei avaldatud, production'it ei puudutatud.
