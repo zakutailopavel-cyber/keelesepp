@@ -10,6 +10,7 @@ const admin = require('firebase-admin');
 const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, needsAnalysis } = require('./analysis');
 const { parseHoursWindow, inHoursWindow, isEnglishNoise, cleanText, parseWhisperJson, mergeDialogue, isAudioExpired, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, parseDetectedLanguage, chooseLanguage } = require('./lib');
 const { createMonologueWorker } = require('./monologue');
+const { speechProfile } = require('./speechProfile');
 
 const run = promisify(execFile);
 const env = (k, d) => process.env[k] || d;
@@ -343,11 +344,16 @@ async function analyzeNext() {
       summary = withFocus(parseSummary(await ollama({ model: SUMMARY_MODEL, prompt: summaryPrompt(transcript, errorTopics(errors)), format: 'json', options: { temperature: 0.2, num_ctx: 32768 } })), errorTopics(errors));
       progress();
     }
+    // „Kuidas õpilane räägib”: the learner's constructions without AI (EstNLTK/Vabamorf); missing → skipped, never fatal
+    current = { ...current, detail: 'kõneprofiil' };
+    await beat();
+    const profile = await speechProfile(transcript, rec.language || 'et', { log });
+    progress();
     // the whole lesson's analysis goes on its first part; the other parts only point to it
     const analyzedAt = new Date().toISOString();
     const [first, ...rest] = parts;
     await first.ref.update({ analysis: {
-      version: ANALYSIS_VERSION, parts: parts.map((p) => p.id), errors, ...(summary ? { summary } : {}), ...(review ? { review } : {}),
+      version: ANALYSIS_VERSION, parts: parts.map((p) => p.id), errors, ...(summary ? { summary } : {}), ...(review ? { review } : {}), ...(profile ? { profile } : {}),
       focus: errorTopics(errors).map(({ key, topic, count, teacher, examples }) => ({ key, topic, count, teacher, examples })),
       // what the CRM's „Rääkimine” counts: the sentences that were checked and the learner's (Estonian) words
       checked: (hasGec ? sentences.length : 0) + recast.size, speech: learnerSpeech(transcript, rec.language || 'et'),

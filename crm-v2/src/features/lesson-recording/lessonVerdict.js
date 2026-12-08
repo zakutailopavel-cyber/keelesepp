@@ -75,3 +75,29 @@ export function lessonVerdict(row, earlier = []) {
     next: weakest ? LESSON_NEXT[weakest.key] : 'Tund oli tasakaalus: järgmises tunnis tõsta raskust (pikem tekst, keerulisem teema).',
   };
 }
+
+// „Tunni analüüs” (owner OK 2026-12-09, docs/review/tunnianaluus-mockup-2026-12.html): the same verdict in plain words,
+// without numbers — what went well (the strongest criteria) and the main worry. Built only from lessonVerdict()'s own
+// bands, so the sentence and the tiles never disagree.
+export const PLAIN_GOOD = {
+  share: 'rääkis rohkem kui pool tunnist', utterance: 'rääkis pikkade lausetega', per100: 'tegi vähe vigu', questions: 'küsis ise küsimusi',
+};
+export const PLAIN_WEAK = {
+  share: 'rääkis tunnis vähe', utterance: 'vastas lühidalt', per100: 'tegi palju vigu', questions: 'ei küsinud ise küsimusi',
+};
+export function plainVerdict(verdict, name = 'Õpilane') {
+  const who = String(name || '').trim() || 'Õpilane';
+  if (!verdict?.criteria?.length) return `${who} rääkis tunnis liiga vähe, et tundi hinnata.`;
+  const good = verdict.criteria
+    .filter((c) => c.band && (c.band.key === 'great' || c.band.key === 'good') && c !== verdict.weakest)
+    // the share only reads „more than half” when it really is
+    .filter((c) => c.key !== 'share' || c.value > 50)
+    .sort((a, b) => (a.band.key === 'great' ? 0 : 1) - (b.band.key === 'great' ? 0 : 1))
+    .slice(0, 2)
+    .map((c) => PLAIN_GOOD[c.key]);
+  const weak = verdict.weakest ? PLAIN_WEAK[verdict.weakest.key] : '';
+  if (good.length && weak) return `${who} ${good.join(' ja ')}, aga ${weak}.`;
+  if (good.length) return `${who} ${good.join(' ja ')}.`;
+  if (weak) return `${who} ${weak}.`;
+  return `${who} töötas tunnis ühtlaselt.`;
+}

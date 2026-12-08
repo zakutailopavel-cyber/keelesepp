@@ -1,0 +1,62 @@
+'use strict';
+// Fictional lines only (the repository is public); profile.py itself is tested with pytest (test_profile.py).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { speechProfile, profileLines } = require('./speechProfile');
+
+const transcript = [
+  { speaker: 'teacher', startMs: 0, text: 'Mida sa eile tegid?' },
+  { speaker: 'student', startMs: 2000, text: 'Eile mina koristasin korterit.' },
+  { speaker: 'student', startMs: 5000, text: 'Я не знаю, как сказать.' },
+  { speaker: 'student', startMs: 7000, text: 'Siis ma läksin turule.', lang: 'et' },
+  { speaker: 'student', startMs: 9000, text: '   ' },
+];
+
+test('profileLines keeps only the learner\'s Estonian lines with their time', () => {
+  assert.deepEqual(profileLines(transcript, 'et'), [
+    { text: 'Eile mina koristasin korterit.', startMs: 2000 },
+    { text: 'Siis ma läksin turule.', startMs: 7000 },
+  ]);
+});
+
+test('English lessons get no profile and python is not started', async () => {
+  let called = false;
+  assert.equal(await speechProfile(transcript, 'en', { run: async () => { called = true; return '{}'; } }), null);
+  assert.equal(called, false);
+});
+
+test('the profile from profile.py is returned as it is', async () => {
+  let input = null;
+  const profile = await speechProfile(transcript, 'et', { python: 'py', run: async (python, stdin) => { input = { python, stdin }; return JSON.stringify({ profile: { version: 1, words: 25 } }); } });
+  assert.deepEqual(profile, { version: 1, words: 25 });
+  assert.equal(input.python, 'py');
+  assert.equal(JSON.parse(input.stdin).lines.length, 2);
+});
+
+test('too little speech: profile.py answers null → no profile', async () => {
+  assert.equal(await speechProfile(transcript, 'et', { run: async () => '{"profile":null}' }), null);
+});
+
+test('EstNLTK missing → a warning in the log, no profile, no throw', async () => {
+  const logged = [];
+  const profile = await speechProfile(transcript, 'et', {
+    run: async () => { throw new Error("profile.py exit 1: ModuleNotFoundError: No module named 'estnltk'"); },
+    log: (...a) => logged.push(a.join(' ')),
+  });
+  assert.equal(profile, null);
+  assert.match(logged[0], /EstNLTK puudub/);
+});
+
+test('python missing or garbage output → no profile, no throw', async () => {
+  const logged = [];
+  const enoent = Object.assign(new Error('spawn python3 ENOENT'), { code: 'ENOENT' });
+  assert.equal(await speechProfile(transcript, 'et', { run: async () => { throw enoent; }, log: (...a) => logged.push(a.join(' ')) }), null);
+  assert.equal(await speechProfile(transcript, 'et', { run: async () => 'not json', log: (...a) => logged.push(a.join(' ')) }), null);
+  assert.equal(logged.length, 2);
+});
+
+test('a real missing interpreter is handled by runPython too', async () => {
+  const logged = [];
+  assert.equal(await speechProfile(transcript, 'et', { python: '/nonexistent/python-keelesepp', log: (...a) => logged.push(a.join(' ')) }), null);
+  assert.equal(logged.length, 1);
+});
