@@ -433,6 +433,38 @@
       "lines": [
         "Vene keeles „я бывал в Тарту” — eesti keeles ma olen Tartus käinud (olema + nud)."
       ]
+    },
+    "081_d_notice": {
+      "lessons": [
+        "a2-081"
+      ],
+      "lines": [
+        "Vene keeles „я пойду, мы поедем” — eesti keeles olevik: ma lähen, me sõidame (+ aeg)."
+      ]
+    },
+    "082_d_notice": {
+      "lessons": [
+        "a2-082"
+      ],
+      "lines": [
+        "Vene keeles „мне подходит” — eesti keeles mulle sobib (kellele? + sobib)."
+      ]
+    },
+    "083_d_notice": {
+      "lessons": [
+        "a2-083"
+      ],
+      "lines": [
+        "Vene keeles „если пойдёт дождь” — eesti keeles kui sajab (olevik, mitte tulevik)."
+      ]
+    },
+    "084_d_notice": {
+      "lessons": [
+        "a2-084"
+      ],
+      "lines": [
+        "Vene keeles „вместо шести” — eesti keeles kella kuue asemel (mitte „kell kuus asemel”)."
+      ]
     }
   }
 }
