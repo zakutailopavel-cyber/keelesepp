@@ -353,7 +353,6 @@ soovitama	советовать	радити	to advise		a2-043 a2-kt01		course
 retsept	рецепт	рецепт	prescription	у лікаря, не кулінарний	a2-043		course
 tablett	таблетка	таблетка	tablet, pill		a2-044		course
 kord	раз	раз	time (once, twice)	kolm korda päevas	a2-044 a2-069 a2-079		course
-kabinet	кабинет	кабінет	surgery room, office		a2-044 a2-089		course
 põlv	колено	коліно	knee		a2-044		course
 käsi	рука	рука	hand, arm		a2-045		course
 õde	медсестра	медсестра	nurse		a2-045		course
@@ -527,7 +526,6 @@ kastma	поливать	поливати	to water		a2-072		course
 postkast	почтовый ящик	поштова скринька	letterbox, mailbox		a2-072		course
 kokku saama	встречаться	зустрічатися	to meet up		a2-073		course
 sõnum	сообщение	повідомлення	message, text		a2-074 a2-085 a2-091 a2-095 a2-l04		course
-leidma	находить	знаходити	to find		a2-074 a2-077 a2-086		course
 õhtu	вечер	вечір	evening		a2-075 a2-076 a2-085 a2-095		course
 lill	цветок	квітка	flower		a2-075		course
 naabrid	соседи	сусіди	neighbours		a2-075		course
@@ -561,22 +559,14 @@ tund	урок / час	урок / година	lesson / hour		a2-085		course
 teade	объявление, сообщение	оголошення, повідомлення	notice, announcement		a2-086 a2-090		course
 kuulutus	объявление (частное)	оголошення (приватне)	ad, classified ad		a2-086 a2-090		course
 elanik	житель	мешканець, мешканка	resident		a2-086		course
-lisainfo	дополнительная информация	додаткова інформація	further information		a2-086		course
-müüa	продаётся	продається	for sale		a2-086		course
-kadunud	пропавший	зниклий	missing, lost		a2-086		course
 teadaanne	объявление (по радио)	оголошення (по радіо, на вокзалі)	announcement (public address)		a2-087 a2-090		course
 tähelepanu	внимание	увага	attention		a2-087		course
-perroon	платформа	платформа, перон	platform		a2-087		course
 värav	выход, ворота	вихід, ворота	gate	lennujaamas	a2-087		course
-jääb ära	отменяется	скасовується	is cancelled		a2-087		course
-vabandama	извиняться	вибачатися	to apologise		a2-087		course
 esmalt	сначала	спочатку	first (of all)		a2-088		course
 seejärel	затем	потім, після цього	then, next		a2-088		course
 lõpuks	в конце	наприкінці, нарешті	finally		a2-088		course
-masin	машина, аппарат	апарат, автомат	machine	piletimasin	a2-088		course
 samm	шаг	крок	step		a2-088 a2-090		course
 kaart	карточка	картка	card		a2-089 a2-093		course
-kell	часы, время	годинник, час	clock, time		a2-089		course
 kohtumiseni	до встречи	до зустрічі	see you		a2-091		course
 pagariäri	пекарня	пекарня	bakery		a2-092		course
 hoopis	вместо этого	натомість	instead		a2-092		course
@@ -803,3 +793,4 @@ pilvine	облачно	хмарно	cloudy		a2-083		course
 kui	если	якщо	if		a2-083		course
 uudis	новость	новина	news		a2-084		course
 tagasi jõudma	вернуться	повернутися	to get back		a2-084		course
+remont	ремонт	ремонт	repair, renovation		a2-086		course

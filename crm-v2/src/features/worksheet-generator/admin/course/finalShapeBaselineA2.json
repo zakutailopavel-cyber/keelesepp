@@ -105,6 +105,10 @@
  "a2-module-17": [
   "a2-085|*|V6-timing"
  ],
+ "a2-module-18": [
+  "*|*|V4-max-W02",
+  "a2-090|*|V6-timing"
+ ],
  "course": [
   "*|*|V6-gap-L1"
  ]
