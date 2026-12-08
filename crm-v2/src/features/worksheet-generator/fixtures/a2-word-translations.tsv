@@ -341,7 +341,6 @@ nohu	насморк	нежить	runny nose		a2-041		course
 haige	больной	хворий	ill, sick		a2-041 a2-l02		course
 valutama	болеть	боліти	to hurt, to ache		a2-041		course
 terve	здоровый	здоровий	healthy, well		a2-042		course
-külm	холодный	холодний	cold		a2-042 a2-051 a2-083		course
 hammas	зуб	зуб	tooth		a2-042		course
 kõrv	ухо	вухо	ear		a2-042		course
 silm	глаз	око	eye		a2-042		course
@@ -455,7 +454,6 @@ sõiduplaan	расписание	розклад	timetable		a2-057		course
 plaan	план	план	plan		a2-057 a2-068 a2-081 a2-098		course
 jaam	станция	станція	station		a2-057 a2-074 a2-078		course
 sooduspilet	льготный билет	пільговий квиток	reduced-fare ticket		a2-058		course
-vahetama	менять	змінювати, міняти	to change		a2-058 a2-084		course
 õpilane	ученик	учень, учениця	pupil, student		a2-058 a2-070		course
 kiri	письмо	лист	letter		a2-058 a2-065 a2-070 a2-078		course
 jõudma	добираться	дістатися, доїхати	to get to, to reach		a2-059		course
@@ -489,7 +487,6 @@ oskama	уметь	уміти	to be able to, can		a2-062		course
 kontrollima	проверять	перевіряти	to check		a2-062 a2-069 a2-098		course
 vastama	отвечать	відповідати	to answer		a2-062 a2-075 a2-091		course
 aitama	помогать	допомагати	to help		a2-062 a2-072		course
-täpne	точный	точний, акуратний	accurate, punctual		a2-062 a2-082		course
 vahetus	смена	зміна	shift		a2-063		course
 hommikune	утренний	ранковий	morning (adj.)	hommikune vahetus — morning shift	a2-063		course
 kogemus	опыт	досвід	experience		a2-063 a2-079		course
@@ -524,7 +521,6 @@ vihik	тетрадь	зошит	exercise book		a2-070 a2-095 a2-l02		course
 sõber	друг	друг, подруга	friend		a2-070 a2-l05		course
 ruum	помещение	приміщення	room		a2-070		course
 tänama	благодарить	дякувати	to thank		a2-071		course
-kaasa	с собой	із собою	with you, along		a2-071 a2-082		course
 võõrustaja	хозяин дома	господар, господиня	host		a2-071		course
 palve	просьба	прохання	request		a2-072 a2-091		course
 kastma	поливать	поливати	to water		a2-072		course
@@ -550,23 +546,15 @@ kaust	папка	папка	folder		a2-080		course
 saal	зал	зал	hall		a2-080		course
 jutustama	рассказывать	розповідати	to tell, to narrate		a2-080		course
 mäletama	помнить	пам’ятати	to remember		a2-080		course
-homme	завтра	завтра	tomorrow		a2-081		course
 ülehomme	послезавтра	післязавтра	the day after tomorrow		a2-081		course
 varsti	скоро	скоро	soon		a2-081		course
-kavatsema	намереваться	мати намір, збиратися	to intend, to plan		a2-081		course
 järgmine	следующий	наступний	next		a2-081		course
 tähtis	важный	важливий	important		a2-081 a2-094 a2-098		course
-täna	сегодня	сьогодні	today		a2-081		course
-kokkulepe	договорённость	домовленість	arrangement, agreement		a2-082		course
 kohtumine	встреча	зустріч	meeting, appointment		a2-082		course
 muutma	менять	змінювати	to change		a2-082		course
-retk	поездка / поход	поїздка / похід	outing, hike		a2-083		course
-otsus	решение	рішення	decision		a2-083		course
 muutus	изменение	зміна	change		a2-084		course
 asemel	вместо	замість	instead of		a2-084		course
 ära jääma	отменяться	скасовуватися	to be cancelled		a2-084		course
-lahendus	решение	рішення, розв’язання	solution		a2-084		course
-probleem	проблема	проблема	problem		a2-084		course
 kuu	месяц	місяць	month		a2-085		course
 hommik	утро	ранок	morning		a2-085		course
 tund	урок / час	урок / година	lesson / hour		a2-085		course
@@ -803,3 +791,15 @@ laulupidu	праздник песни	свято пісні	song festival		a2-07
 meri	море	море	sea		a2-079		course
 verivorst	кровяная колбаса	кров’яна ковбаса	blood sausage		a2-079		course
 raamat	книга	книжка	book		a2-module-10		generator
+nädala pärast	через неделю	через тиждень	in a week		a2-081		course
+kavatsema	собираться (сделать)	збиратися (зробити)	to intend, to plan		a2-081		course
+hambaarst	зубной врач	зубний лікар	dentist		a2-081		course
+vastu minema	встречать	зустрічати	to go to meet		a2-081		course
+aega olema (mul on aega)	иметь время	мати час	to have time		a2-082		course
+pärastlõuna	вторая половина дня	друга половина дня	afternoon		a2-082		course
+sadama (sajab)	идти (о дожде)	іти (про дощ)	to rain, to fall		a2-083		course
+päike paistab	светит солнце	світить сонце	the sun is shining		a2-083		course
+pilvine	облачно	хмарно	cloudy		a2-083		course
+kui	если	якщо	if		a2-083		course
+uudis	новость	новина	news		a2-084		course
+tagasi jõudma	вернуться	повернутися	to get back		a2-084		course
