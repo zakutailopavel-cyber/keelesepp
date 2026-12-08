@@ -9,6 +9,14 @@
 - 2026-12-08 CI parandus (main d40c4d8 ühendatud harusse, konfliktideta): `final-shape --course a2` → 67 probleemi, uusi 0. 053 eksaminurk = üks R4-plokk `053_d_news` (uudis ≈ 150 sõna + 8 küsimust, ≈ 9 min; eraldi `053_d_r4` maha — ainult selles PR-is, õpilasvastuseid pole); `053_t_peer` = küsimus + „mis meeldis” (2–3 lauset, g_read: kaaslase loo lugemine). „Mäletad?” jääb tunnis suuliseks (õpetaja plaan 051–054 uuendatud: eelmine tund + moodul 7–9), lehele mitte: v5 G8 keelab selle A2 ≥ 51 (nagu B2 baseline'is). `finalShapeBaselineA2.json` + a2-module-11: V13-review 051–054, V11-input 051/053/054, V12-corner-minutes 051 (W1 visiitkaart 6 min; 40–60 sõna oleks A2-le liiga palju), V6-timing 055, V14-known — samad tüübid nagu moodulitel 9–10. Kontrollid: method-v5 --module 11 → 0; method-v6 --module 11 → 0; vitest worksheet-generator + curriculum → 2003 passed, 12 skipped; practice + worksheet-studio + pet → 1044 passed; labor 1400 px a2-053 Avasta/Kasuta OK.
 - Piirangud: lehtede täidetus 1400 px — 054 Harjuta ja Kasuta teine lehekülg ≈ 35–40 %, 052 Kasuta teine lehekülg ≈ 40 %.
 - Järgmine samm: kontrollija vaatab PR #1559; pärast ühendamist avaldab põhisessioon mooduli 11 Õppevarasse.
+## 2026-12-08 — Õpilase hinnang: kirjutamine alles ≥ 8 vastusest (agent/verdict-writing-min)
+
+- main kontrollitud: origin/main 2026-12-08. Haru `agent/verdict-writing-min`, PR vt GitHub.
+- Päris andmetel (Паспарту `student_verdict`, ainult lugemine): üks õpilane sai „Probleem: kirjutamine (0%)” ühe töölehe 2 vastuse pealt.
+- `students/autoSkills.js`: töölehe oskuse reale lisatud `sheets`, `items` (lisandus, olemasolev kuju sama). `students/studentVerdict.js`: `WRITING_MIN_ITEMS = 8` — vähemate vastustega kirjutamine on „vähe andmeid”, mitte probleem.
+- Kontroll: vitest students 273/273 (1 uus test).
+- Järgmine samm: Паспарту saab muudatuse järgmise öise CRM-koopia uuendusega (04:30).
+
 ## 2026-12-08 — A2: V13 „Mäletad?” ja v5 G8 ei vaidle enam (agent/v13-a2-harjuta)
 
 - main kontrollitud: origin/main 2026-12-08 (pärast PR 1559, A2 moodul 11). Haru `agent/v13-a2-harjuta`, PR vt GitHub.

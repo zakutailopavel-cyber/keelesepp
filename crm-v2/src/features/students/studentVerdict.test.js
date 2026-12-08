@@ -69,4 +69,10 @@ describe('studentVerdict', () => {
     expect(v.verdict).toBe('Keeleoskuse kohta andmeid veel pole. Kohalolek: 100% (väga hea).');
     expect(v.next).toMatch(/anna töölehti/);
   });
+  it('writing from too few answers is „vähe andmeid”, not a problem', () => {
+    const v = studentVerdict({ estimate: estimate([skill('reading', 'Lugemine', 50), skill('grammar', 'Grammatika täpsus', 45)]), writing: { pct: 0, items: 2, basis: '1 tööleht · 2 vastust' }, now });
+    expect(v.criteria.find((c) => c.key === 'writing')).toMatchObject({ enough: false });
+    expect(v.weakest).toBeNull();
+    expect(v.tone).toBe('good');
+  });
 });

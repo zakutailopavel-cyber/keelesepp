@@ -99,7 +99,7 @@ export function autoSkills({ assignments = [], recordings = [], stats = [], now 
       return [accN ? { ...row, basis: `${row.basis} · vigadeta lauseid ${Math.round(accuracy / accN)}%` } : row];
     }
     if (!s?.total) return [];
-    return [{ skill, pct: Math.round((s.ok / s.total) * 100), basis: `${s.works.size} ${s.works.size === 1 ? 'tööleht' : 'töölehte'} · ${s.items} vastust` }];
+    return [{ skill, pct: Math.round((s.ok / s.total) * 100), sheets: s.works.size, items: s.items, basis: `${s.works.size} ${s.works.size === 1 ? 'tööleht' : 'töölehte'} · ${s.items} vastust` }];
   });
   return rows;
 }
