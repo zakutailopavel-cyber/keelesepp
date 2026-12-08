@@ -54,10 +54,11 @@ buildStudentSummary({ student, lessons, assignments, recordings, harjuta, course
 
 ## Lüngad (allikat veel pole või on nõrk)
 
-1. **Mooduli kontroll** — leitakse tunni liigi järgi (tabel allpool). Piirangud: proovieksamid ja üks „Kontroll” on
-   õppekavas muu liigiga (`a2-097` ja `a2-099` = `integrated`, `b1b2-089` = `lesson`, kuigi lehel on `meta.assessment`),
-   neid mooduli kontrolliks ei loeta; `b1noor` 1. tund (lähtekontroll) on `check` ja loetakse. Production'i
-   `curriculumLessons` väärtusi pole päris baasist üle kontrollitud (ainult repositooriumi koodist).
+1. **Mooduli kontroll** — leitakse tunni liigi järgi (tabel allpool). `a2-097`, `a2-099` ja `b1b2-089` (proovieksamid)
+   on õppekavafailides nüüd `assessment` (agent/check-kinds). Piirangud: baasi `curriculumLessons` kirjed ei muutu ise
+   — kuni `roadmapKind` pole seal uuendatud (omaniku loal), Kokkuvõte neid kolme kontrolliks ei loe; production'i
+   väärtusi pole päris baasist kontrollitud (ainult repositooriumi koodist). `b1noor` 1. tund (sisenemistest) on `check`
+   ja loetakse: õppekavaandmetes eraldi diagnostika liiki pole. `a2-001` ja `a2b1-001` (lähtediagnostika) ei loeta.
 2. **Harjuta harjumuse norm** — 3 päeva nädalas on eeldus.
 3. **Sõnavara trend** — kaardi `box` ajalugu ei salvestata, trend ainult töölehtede sõnavaraülesannetest.
 4. **Kuulamine** — ainult töölehtede kuulamisülesanded (`g_listen`); tunnisalvestus kuulamist ei mõõda.

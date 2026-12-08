@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buildStudentSummary, checkByKind, courseSummary, CRITERIA, harjutaOf, parentTextOf, recurringMistakes, reviewList } from './studentSummary.js';
+import a2Roadmap from '../curriculum/a2Roadmap.json';
+import a2Shard from '../../../../data/keelesepp-a2-roadmap-05.json';
+import b2Shard from '../../../../data/keelesepp-b1-b2-roadmap-06.json';
 
 // fictional learners only (public repo): no real names, emails or prices
 const now = Date.parse('2026-12-08T12:00:00Z');
@@ -264,6 +267,13 @@ describe('module check by the lesson kind', () => {
     expect(checkByKind({ roadmapKind: 'theme' })).toBe(false);
     expect(checkByKind({ title: 'Kontroll' })).toBeNull();
     expect(checkByKind(undefined)).toBeNull();
+  });
+
+  it('the mock exams in the course plans count as checks (a2-097, a2-099, b1b2-089)', () => {
+    const lessons = [...a2Roadmap.modules, ...b2Shard.modules].flatMap((m) => m.lessons);
+    const a2Data = a2Shard.modules.flatMap((m) => m.lessons);
+    ['a2-097', 'a2-099', 'b1b2-089'].forEach((id) => expect(checkByKind(lessons.find((l) => l.id === id))).toBe(true));
+    ['a2-097', 'a2-099'].forEach((id) => expect(checkByKind(a2Data.find((l) => l.id === id))).toBe(true));
   });
 });
 
