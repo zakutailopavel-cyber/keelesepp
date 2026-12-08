@@ -1,3 +1,12 @@
+## 2026-12-08 — C1 süvakursus → metoodika v6: ettevalmistus ja plaan (agent/c1-v6-prep)
+
+- Main kontrollitud: 4b2d713 (2026-12-08). Haru `agent/c1-v6-prep`, draft-PR „C1 to methodology v6: plan and gate preparation”. Roll metodist; tunde ümber ei kirjutatud, midagi ei avaldatud.
+- Plaan: `docs/C1_V6_PLAN.md` — aruanded mooduli kaupa (v5 1401 B1-normidega, v6 1283 → 1019, final-shape 1703), millised väravad kehtivad, mida kohandada (V5.c1 profiil, G6 1×/2×, G26 C1, final-shape baseline), järjekord (PR „C1 gates”, siis moodulid 1→10, 2 PR-i moodulile, pilootmoodul 1), ≈ 23 PR-i, riskid, 2 küsimust omanikule (c1 vs b2c1; proovieksam 050).
+- Kood: `methodV6.js` — c1 = ülemine kursus nagu B2 (G16, G20 tase, ilma G23-ta, juhis ≤ 25), leksika A1–C1 (`levelForms.C1.json`); `methodV6Baseline.json` + 10 c1 moodulit (kokku 1019, võib ainult langeda); `method-v6.mjs` c1 enam pole „report only”, `--course c1 --write-baseline` keeldub, kui moodul kasvas; `method-v5.mjs --course c1` aruanne (märkusega: B1 normid); `published-drift.mjs` loeb ka C1 vorme; `METHODOLOGY_V6.md` üks lõik. A2–B2 väravad muutmata.
+- Kontrollid: method-v6 a2 / b1 / b2 / --retrofit = 0 / 0 / 0 / 0 (enne ja pärast); `npx vitest run src/features/worksheet-generator` → 94 faili läbi, 1 vahele jäetud, 1936 testi läbi, 0 kukkus (methodV6.test.js 36/36, 2 uut C1 testi); eslint muudetud failidel puhas.
+- Risk: c1 baseline on nüüd CI-s — c1 sisu muudatus, mis lisab v6 rikkumisi, on punane (eesmärk).
+- Järgmine samm: omanik vastab plaani §6 küsimustele; siis PR „C1 gates” (V5.c1 profiil).
+
 ## 2026-12-08 — Tunni aken: „Tunni hinnang” võrdleb õppija varasemate tundidega (agent/lessondetail-trend)
 
 - Main kontrollitud: 8ff4135 (2026-12-08, väljalase 17:37 UTC). Haru `agent/lessondetail-trend`, draft-PR „Lesson window: compare the verdict with the learner's earlier lessons”.
