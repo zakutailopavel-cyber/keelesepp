@@ -70,7 +70,7 @@ for (;;) {
 
 // v6 in report mode on both sides, for the courses method-v6.mjs measures (same module filter and lexis)
 const V6_PREFIX = { a2: 'a2-module-', b1: 'a2b1-module-', b2: 'b1b2-module-', c1: 'est-c1-module-', en: 'en-', enb2: 'en-b2-module-' };
-const forms = Object.fromEntries(['A1', 'A2', 'B1', 'B2']
+const forms = Object.fromEntries(['A1', 'A2', 'B1', 'B2', 'C1']
   .map((l) => [l, new Set(String(JSON.parse(readFileSync(join(LEX, `levelForms.${l}.json`), 'utf8')).forms || '').split('\n'))]));
 const v6 = {};
 const notes = [];

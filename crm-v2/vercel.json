@@ -79,7 +79,7 @@
   ],
   "headers": [
     {
-      "source": "/l/(.*)",
+      "source": "/(l|leht)/(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

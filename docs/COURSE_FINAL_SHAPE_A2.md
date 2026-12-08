@@ -21,6 +21,7 @@ pattern for another exam.
 | Tingiv kõneviis in speaking (V16) | from module 13 | **never** (B1 grammar) |
 | Known vocabulary (V14) | EKI A1–B1 | **EKI A1–A2** |
 | V5 relaxed last module | 18 | **20** (two teaching lessons, two lead pairs suffice) |
+| V13 „Mäletad?” on the sheet | every teaching lesson | **lessons 001–050 only**: from 051 method-v5 G8 (`a2NoDrillFrom`) moves it to Harjuta + the teacher's oral opening (`reviewOnSheetBefore: 51`) |
 
 Everything else (V1, V2, V4 shares, V5 course counts 7–12 / PROJ ≥ 3, V7, V8, V9, V10, V11, V13, V15, V16 pair in the lesson
 + home recording) is identical. Supplements `a2-kohakaanded-01`, `a2-lihtminevik-01` (`MODULE.supplement`) are not checked.

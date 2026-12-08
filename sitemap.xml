@@ -1,22 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://www.epkoolitus.ee/</loc>
-  </url>
-  <url>
-    <loc>https://www.epkoolitus.ee/ru/</loc>
-  </url>
-  <url>
-    <loc>https://www.epkoolitus.ee/tasemetest/</loc>
-  </url>
+  <url><loc>https://www.epkoolitus.ee/</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://www.epkoolitus.ee/kursused</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://www.epkoolitus.ee/kursus-b1</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://www.epkoolitus.ee/eksam-9</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://www.epkoolitus.ee/matemaatika</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://www.epkoolitus.ee/inglise-keel</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://www.epkoolitus.ee/lasteklubi</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://www.epkoolitus.ee/iseope</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://www.epkoolitus.ee/tasemetest</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://www.epkoolitus.ee/meist</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://www.epkoolitus.ee/ru/</loc></url>
   <url><loc>https://www.epkoolitus.ee/oppematerjalid/</loc></url>
   <url><loc>https://www.epkoolitus.ee/oppematerjalid/eesti-keele-b1-eksam/</loc></url>
   <url><loc>https://www.epkoolitus.ee/oppematerjalid/eesti-keele-kaanded/</loc></url>
   <url><loc>https://www.epkoolitus.ee/oppematerjalid/eesti-keel-toole/</loc></url>
-  <url>
-    <loc>https://www.epkoolitus.ee/privaatsus/</loc>
-  </url>
-  <url>
-    <loc>https://www.epkoolitus.ee/tingimused/</loc>
-  </url>
+  <url><loc>https://www.epkoolitus.ee/privaatsus/</loc></url>
+  <url><loc>https://www.epkoolitus.ee/tingimused/</loc></url>
 </urlset>

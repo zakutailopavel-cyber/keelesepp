@@ -14,6 +14,8 @@ import { analysisStatus, useTranscriberStatus } from './transcriberStatus.js';
 import { errorsWorksheet } from './errorWorksheet.js';
 import LessonMoments from './LessonMoments.jsx';
 import ErrorHomework from './ErrorHomework.jsx';
+import { lessonTrend } from './lessonTrend.js';
+import { lessonVerdict } from './lessonVerdict.js';
 import './lessonRecording.css';
 
 const clock = (ms) => { const s = Math.floor((ms || 0) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -230,6 +232,32 @@ export function LessonAi({ analysis: given, recording = null, reviewService = le
   </section>;
 }
 
+const VERDICT_TONE = { good: 'Hea tund', watch: 'Üks asi vajab tähelepanu', alarm: 'Vajab tähelepanu', none: 'Liiga vähe kõnet' };
+const CHANGE = { better: '✓ tavalisest parem', worse: '✗ tavalisest halvem' };
+// „Tunni hinnang” (owner 2026-12-08): the conclusion of one lesson first — one sentence, four criteria with a band and
+// the change against the learner's own last lessons, one next step (lessonVerdict.js)
+export function LessonVerdict({ recording, history = [] }) {
+  const verdict = useMemo(() => {
+    const rows = lessonTrend(history.some((r) => r?.id === recording.id) ? history : [...history, recording]);
+    const at = rows.findIndex((r) => r.id === recording.id);
+    return at === -1 ? null : lessonVerdict(rows[at], rows.slice(0, at));
+  }, [recording, history]);
+  if (!verdict) return null;
+  return <section className={`lesson-verdict is-${verdict.tone}`} aria-label="Tunni hinnang">
+    <div className="lesson-verdict__head">
+      <span className="lesson-verdict__tone">Tunni hinnang · {VERDICT_TONE[verdict.tone]}</span>
+      <p className="lesson-verdict__text">{verdict.verdict}</p>
+      {verdict.next ? <p className="lesson-verdict__next"><strong>Järgmises tunnis:</strong> {verdict.next}</p> : null}
+    </div>
+    {verdict.criteria.length ? <div className="lesson-verdict__grid">{verdict.criteria.map((c) => (
+      <div key={c.key} className={`lesson-verdict__tile is-${c.band?.key || 'thin'}`} data-criterion={c.key}>
+        <span>{c.label}</span>
+        <strong>{c.value === null ? 'ei analüüsitud' : `${String(c.value).replace('.', ',')}${c.unit} · ${c.band.label}`}</strong>
+        <small>{c.change ? `${CHANGE[c.change]} (tavaliselt ${String(c.usual).replace('.', ',')}${c.unit})` : c.usual !== null ? `tavaliselt ${String(c.usual).replace('.', ',')}${c.unit}` : 'võrdlust veel pole'}</small>
+      </div>))}</div> : null}
+  </section>;
+}
+
 const WAITING = {
   recording: 'Tund on veel salvestamisel.',
   uploaded: 'Salvestis on üles laaditud. Tekst ilmub siia, kui kooli arvuti on selle tekstiks teinud (tavaliselt mõne minuti jooksul).',
@@ -239,12 +267,12 @@ const WAITING = {
 
 // The text of one recording as it is now: analysis + transcript when done, otherwise what it waits for.
 // „Hetked” (the teacher's marks from the room) and the lesson's audio come first, whatever the text's status.
-export function RecordingText({ recording, transcriber = null, reviewService, onChanged = null, moments = [] }) {
+export function RecordingText({ recording, transcriber = null, reviewService, onChanged = null, moments = [], history = [] }) {
   const marks = <LessonMoments recording={recording} moments={moments} errors={Array.isArray(recording.analysis?.errors) ? recording.analysis.errors : []} service={reviewService || lessonRecordingsService} />;
   if (recording.status === RECORDING_STATUS.done) {
     const ai = analysisStatus(recording, transcriber || {});
     return recording.transcript?.length
-      ? <><Analysis recording={recording} />{marks}{ai && ai.key !== 'ready' ? <p className={`lesson-ai__status is-${ai.key}`} role="status">{ai.label}</p> : null}<LessonAi analysis={recording.analysis} recording={recording} reviewService={reviewService} onChanged={onChanged} /><Transcript recording={recording} /></>
+      ? <><LessonVerdict recording={recording} history={history} /><Analysis recording={recording} />{marks}{ai && ai.key !== 'ready' ? <p className={`lesson-ai__status is-${ai.key}`} role="status">{ai.label}</p> : null}<LessonAi analysis={recording.analysis} recording={recording} reviewService={reviewService} onChanged={onChanged} /><Transcript recording={recording} /></>
       : <>{marks}<p className="form-hint">Salvestisest ei leitud kõnet (liiga lühike või vaikne).</p></>;
   }
   return <>{marks}<p className="form-hint">{WAITING[recording.status] || WAITING.uploaded}{recording.error ? ` ${recording.error}` : ''}</p></>;
@@ -252,10 +280,13 @@ export function RecordingText({ recording, transcriber = null, reviewService, on
 
 // Teacher/admin: the student's Live Classroom lessons; each opens the lesson analysis (transcript) or its board.
 // `inline` (one lesson opened from the student card): the text of each recording is shown right away.
-export default function LessonsCard({ rows, studentId, loading, error, onReload, inline = false, transcriberService }) {
+export default function LessonsCard({ rows, studentId, loading, error, onReload, inline = false, transcriberService, history: allLessons = null }) {
   const [open, setOpen] = useState(null);
   const transcriber = useTranscriberStatus(transcriberService ? { service: transcriberService } : {});
   const statuses = rows.map((row) => analysisStatus(row.recording, transcriber));
+  // all the learner's recordings: each lesson's verdict compares it with the lessons before it
+  // (`history` when the rows are only a part of them, e.g. one day opened from the student card)
+  const history = useMemo(() => allLessons || rows.map((row) => row.recording).filter(Boolean), [allLessons, rows]);
   // while an analysis is waiting or running the list refreshes itself, so „valmis” appears without a reload
   const pendingAi = statuses.some((st) => st && (st.key === 'waiting' || st.key === 'running'));
   useEffect(() => {
@@ -278,7 +309,7 @@ export default function LessonsCard({ rows, studentId, loading, error, onReload,
               {r && !inline ? <Button variant="secondary" onClick={() => setOpen(r)}><BarChart3 size={15} /> Tunni analüüs</Button> : null}
               {r || row.pageId ? <Link className="button button--secondary" to={`/board/${studentId}${row.pageId ? `?page=${encodeURIComponent(row.pageId)}` : ''}`}><PenLine size={15} /> Tahvel</Link> : null}
             </span>
-            {inline && r ? <div className="lesson-rows__text"><RecordingText recording={r} transcriber={transcriber} reviewService={transcriberService} onChanged={onReload} moments={row.moments || []} /></div> : null}
+            {inline && r ? <div className="lesson-rows__text"><RecordingText recording={r} transcriber={transcriber} reviewService={transcriberService} onChanged={onReload} moments={row.moments || []} history={history} /></div> : null}
             {!r && row.moments?.length ? <div className="lesson-rows__text"><LessonMoments moments={row.moments} /></div> : null}
           </div>;
         })}</div>
@@ -286,7 +317,7 @@ export default function LessonsCard({ rows, studentId, loading, error, onReload,
       {open ? <Modal open title={`Tunni analüüs · ${dateLabel(open.startedAt)} · ${open.title || 'Tund'}`} onClose={() => setOpen(null)} className="modal--transcript">
         {(() => {
           const row = rows.find((item) => item.recording?.id === open.id);
-          return <RecordingText recording={row?.recording || open} transcriber={transcriber} reviewService={transcriberService} onChanged={onReload} moments={row?.moments || []} />;
+          return <RecordingText recording={row?.recording || open} transcriber={transcriber} reviewService={transcriberService} onChanged={onReload} moments={row?.moments || []} history={history} />;
         })()}
       </Modal> : null}
     </Card>

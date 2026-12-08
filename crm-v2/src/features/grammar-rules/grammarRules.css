@@ -1,0 +1,70 @@
+/* „Reegel” bookmarks (2026-12-06): the rule card, the full-screen scheme and the picker in the bookmark sheet.
+   KeeleSepp blue / black / white, accent #1f4fd8. */
+.gr-card { display: grid; gap: 8px; width: min(420px, calc(100vw - 24px)); max-height: min(80vh, 640px); overflow: auto; box-sizing: border-box; padding: 12px; border: 1px solid #d6d9e4; border-radius: 16px; background: #fff; color: #111827; box-shadow: 0 18px 48px rgba(16, 16, 20, .22); -webkit-user-select: text; user-select: text; }
+.gr-card--inline { width: auto; max-height: none; box-shadow: none; padding: 10px; border-color: #dbe4ff; }
+.gr-card header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: #1f4fd8; }
+.gr-card header strong { color: #111827; font-size: 1rem; }
+.gr-card__close { margin-left: auto; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #111827; cursor: pointer; }
+.gr-chip { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px; background: #eef2ff; color: #1f4fd8; font-size: .7rem; font-weight: 700; }
+.gr-chip--own { background: #111827; color: #fff; }
+.gr-card__scheme { position: relative; display: block; width: 100%; padding: 0; border: 1px solid #dbe4ff; border-radius: 10px; background: #fff; overflow: hidden; cursor: zoom-in; }
+.gr-card__scheme img { display: block; width: 100%; height: auto; object-fit: contain; } /* schemes are 4:5 (1080×1350) since 2026-12-06 */
+.gr-card__hint { margin: -4px 0 0; color: #5a6785; font-size: .75rem; text-align: center; }
+.gr-card__zoom { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: #1f4fd8; color: #fff; }
+.gr-card__text { display: grid; gap: 4px; font-size: .9rem; line-height: 1.45; }
+.gr-card__text p, .gr-card__note { margin: 0; }
+.gr-card__note { padding: 6px 10px; border-radius: 8px; background: #f3f4f6; font-size: .86rem; white-space: pre-wrap; }
+.gr-card footer { display: flex; justify-content: flex-end; }
+.gr-card__edit { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 14px; border: 1px solid #d6d9e4; border-radius: 10px; background: #fff; font-weight: 700; cursor: pointer; }
+.gr-gov { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; margin: 0; padding: 8px 10px; border-radius: 10px; background: #111827; color: #fff; font-size: .88rem; line-height: 1.4; }
+.gr-gov__label { width: 100%; color: #a5b4fc; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.gr-gov__q { color: #93c5fd; font-weight: 700; }
+.gr-gov__case { margin-left: auto; padding: 0 7px; border-radius: 999px; background: #1f4fd8; font-size: .72rem; font-weight: 700; }
+
+.gr-viewer { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 12px; background: rgba(10, 12, 20, .92); cursor: zoom-out; touch-action: pinch-zoom; }
+.gr-viewer img { max-width: 100%; max-height: 100%; border-radius: 8px; background: #fff; object-fit: contain; }
+.gr-viewer__close { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: #111827; cursor: pointer; }
+
+.gr-picker { display: grid; gap: 8px; min-width: 0; }
+.gr-search { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border: 1px solid #d6d9e4; border-radius: 10px; background: #fff; color: #6b7280; }
+.gr-search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-size: 16px; color: #111827; }
+.gr-list { display: grid; gap: 4px; max-height: 220px; margin: 0; padding: 0; overflow: auto; list-style: none; -webkit-overflow-scrolling: touch; }
+.gr-list li { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 8px; min-height: 40px; padding: 4px 6px; border: 1px solid transparent; border-radius: 10px; cursor: pointer; font-size: .86rem; }
+.gr-list li:hover, .gr-list li:focus-visible { background: #f5f7ff; outline: none; }
+.gr-list li.is-active { border-color: #1f4fd8; background: #eef2ff; }
+.gr-list__thumb { width: 56px; height: 32px; box-sizing: border-box; border-radius: 6px; border: 1px solid #dbe4ff; object-fit: cover; background: #fff; }
+.gr-list__thumb--none { display: grid; place-items: center; color: #1f4fd8; font-weight: 800; font-size: .8rem; background: #f5f7ff; }
+.gr-list__title { font-weight: 600; color: #111827; }
+.gr-list__levels { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px; }
+.gr-list li.gr-list__empty { display: block; color: #6b7280; cursor: default; }
+.gr-own__add, .gr-own__back, .gr-own__upload { display: inline-flex; align-items: center; gap: 4px; justify-self: start; height: 30px; padding: 0 10px; border: 1px dashed #1f4fd8; border-radius: 999px; background: #fff; color: #1f4fd8; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.gr-own { display: grid; gap: 6px; }
+.gr-own input, .gr-own textarea, .gr-govrow input, .gr-govrow select { box-sizing: border-box; min-width: 0; padding: 6px 8px; border: 1px solid #d6d9e4; border-radius: 8px; background: #fff; color: #111827; font: inherit; font-size: 16px; }
+.gr-own textarea { resize: vertical; }
+.gr-own__row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.gr-own__back { border-style: solid; border-color: #d6d9e4; color: #111827; margin-left: auto; }
+.gr-own__image { position: relative; display: inline-block; }
+.gr-own__image img { display: block; height: 40px; border-radius: 6px; border: 1px solid #dbe4ff; }
+.gr-own__image button { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: #111827; color: #fff; cursor: pointer; }
+.gr-govrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; border-radius: 10px; background: #111827; color: #fff; }
+.gr-govrow__label { width: 100%; color: #a5b4fc; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.gr-govrow__verb input { width: 100%; }
+.gr-govrow > input, .gr-govrow__verb, .gr-govrow select { flex: 1 1 90px; }
+.gr-govrow__verb { position: relative; min-width: 0; }
+.gr-verbs { position: absolute; left: 0; bottom: calc(100% + 4px); z-index: 3; width: max(240px, 100%); max-height: 200px; margin: 0; padding: 4px; overflow: auto; list-style: none; border: 1px solid #d6d9e4; border-radius: 10px; background: #fff; color: #111827; box-shadow: 0 10px 28px rgba(16, 16, 20, .2); }
+.gr-verbs li { padding: 6px 8px; border-radius: 6px; font-size: .84rem; cursor: pointer; }
+.gr-verbs li:hover { background: #eef2ff; }
+.gr-verbs small { color: #1f4fd8; font-weight: 700; }
+.gr-picked { margin: 0; color: #374151; font-size: .8rem; }
+@media (pointer: coarse) { .gr-list li { min-height: 48px; } .gr-verbs li { padding: 10px 8px; } }
+
+/* the rule of one correction (FixRule.jsx, 2026-12-07): teacher — thumbnail + rule picker; learner — a button that
+   opens the rule card under the fix */
+.fix-rule { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.fix-rule__thumb { padding: 0; border: 1px solid #dbe3f7; border-radius: 6px; background: #fff; cursor: zoom-in; flex: none; }
+.fix-rule__thumb img { display: block; width: 36px; height: 45px; object-fit: cover; object-position: top; border-radius: 5px; }
+.fix-rule__pick { flex: 1 1 180px; min-width: 0; max-width: 100%; padding: 5px 8px; border: 1.5px solid #1f4fd8; border-radius: 999px; background: #eaf0ff; color: #1f4fd8; font-weight: 700; font-size: .82rem; }
+.fix-rule--learner { display: grid; justify-items: start; }
+.fix-rule__open { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1.5px solid #1f4fd8; border-radius: 999px; background: #eaf0ff; color: #1f4fd8; font-weight: 700; font-size: .82rem; cursor: pointer; }
+.fix-rule__open .is-open { transform: rotate(180deg); }
+.fix-rule--learner .gr-card { width: 100%; margin-top: 4px; }

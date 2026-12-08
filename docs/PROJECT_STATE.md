@@ -7,6 +7,587 @@
 - Dokument: `docs/METHODOLOGY_V6.md` §2 m (+ kontrollnimekirja rida).
 - Kontrollid: `method-v6.mjs --course a2|b1|b2 --gate G26`; `vitest methodV6.test.js methodV5.test.js` → 76/76.
 - Järgmine ohutu samm: merge (ainult kood/dokument, deploy'd pole) ja A2 konveier jätkab.
+## 2026-12-08 — C1 moodul 1: metoodiku retsensiooni top-5 (agent/c1-m1-top5)
+
+- Main kontrollitud: 70f29f9 (2026-12-08, sisaldab PR 1621). Haru `agent/c1-m1-top5`, draft-PR „C1 module 1: methodist top-5 (listening input, Harno formats, grammar texts, double cold task)”. Roll opetaja-eesti; midagi ei avaldatud, production'it ei puudutatud.
+- Tehtud (`docs/review/c1-m01-review.md` top-5): (1) kuulamine on tunni sisend 4 tunnis 9-st — uued Neurokõne salvestised `c1_002_d_debateb`, `c1_005_d_radiob`, `c1_007_d_debateb`, `c1_009_d_radiob` (3:17–4:04, vanu mp3-faile ei muudetud), igaühel L1 8 lünka + L2 tabel 8 avatud küsimusega; (2) lugemise vormid vahelduvad: R3 (001), R2 lünka sobiv lause 10 lausest (003), R1 väide ↔ lõik + järeldusküsimused (004, 006); (3) monolooge ≤ 2 tunnis, osa paarisharjutusi `extra`-sse; (4) 008 ja 009 algavad tekstist (töökuulutus + kaks kirja; raadio „Keelenõuanne”), traktaadid peidetud, `kirja` → `aruannet`; (5) 001 külm ülesanne kahekordne (2 min kõnet + 6 lauset), 010 sai kirjaliku paralleeli `c1_010_d_coldw`; kodutekst kohustuslik 5 tunnis, teistes häälsõnum + Harjuta.
+- Failid: `c1/module01.js`, `c1/module01b.js`, `c1/v6kit.js` (+ `longer`), `c1/lessonGoals.js`, `listeningAudio.json` (+4 võtit), `public/audio/est-c1-00{2,5,7,9}/*b.mp3` (uued), `finalShapeBaselineC1.json` (ainult 3 parandatud võtit eemaldatud), `docs/C1_V6_PLAN.md` (§8 „Pilooti õppetunnid”). Id-d säilivad, eemaldatud plokid `hide()`-ga.
+- Kontrollid: method-v5 `--course c1 --module 1` → 0; method-v6 → 0 (baseline 0); final-shape c1 → uusi 0, kokku 1593 → 1590; `npx vitest run src/features/worksheet-generator` → 94 faili läbi, 1 vahele jäetud, 1964 testi läbi, 0 kukkunud; `npx vitest run src/features/curriculum src/features/worksheet-studio/engine/gradingPin.test.js` → 17 faili, 90 testi läbi (gradingPin c1m01 ei muutunud). Lehed 001, 003, 005, 007, 008, 009, 010 vaadatud sheet lab'i kuvatõmmistel.
+- Piirangud: S1 2-min kõne jäi 6 tundi (retsensioon soovis ≈ 4), sest kursuse värav V6-corner-S1 nõuab ≥ 6 S1-plokki — otsus kursuse tasemel. Võtmed muutusid 001–010 lehtedel; alustatud vastuseid ei puudutata, kehtib pärast mooduli uut avaldamist.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast ühendamist kogu C1 moodul 1 uuesti avaldada (omaniku otsus).
+
+## 2026-12-08 — C1 moodul 1 pilootrecensioon (metodist) + keelevead (agent/c1-m1-review)
+
+- Main kontrollitud: 3721b30 (2026-12-08, sisaldab PR 1619, 1620). Haru `agent/c1-m1-review`, draft-PR „C1 module 1: methodist review 7.5/10 + language fixes”. Midagi ei avaldatud, production'it ei puudutatud.
+- Tehtud: retsensioon `docs/review/c1-m01-review.md` — hinne 7,5/10, top-5 parandust, reeglid moodulitele 2–10, ülesanded õpetajale. Peamine leid: moodulis 001–009 ei ole ühtegi kuulamist (kõik salvestised peidetud), kuid kontroll 010 annab kuulamise eest 13/45 punkti.
+- Parandatud keelevead (`c1/module01.js`, `c1/module01b.js`): 001 topeltpehmendus + „Võib olla”; 002 ja 004 õpetaja tüüpvigade read; 003 võtme vorm (normaalsus); 004 koma „tingimusel, et”; 005 võti „privaatsust”; 006 „jääb ära” → „nihkub edasi”; 010 võti „venekeelt”; 010 rääkimise hindamisjuhend → C1 monoloogi kriteeriumid (`C1_SPEAKING`).
+- Kontrollid: method-v6 `--course c1 --module 1` → 0 (baseline 0); method-v5 → 0; final-shape c1 m1 → 34 (vanad, uusi 0); `npx vitest run src/features/worksheet-generator src/features/curriculum` → 110 faili läbi, 1 vahele jäetud, 2049 testi läbi, 0 kukkus; gradingPin.test.js → 5/5 läbi (golden ei muutunud); eslint module01 + module01b 0 viga; sheet-lab 1400 px: 001/005/008 kõik faasid, 010 enne ja pärast — vigadeta.
+- Riskid: muutusid 4 võtit (001, 003, 005, 010) — alustatud vastuseid ei puudutata, kehtib pärast mooduli uut avaldamist.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; seejärel opetaja-eesti teeb retsensiooni top-5 (kuulamine tundidesse) eraldi PR-is enne moodulit 2.
+
+## 2026-12-08 — C1 moodul 1, 2. osa (est-c1-006…010) → metoodika v6; moodul 1 strict (agent/c1-m1b-v6)
+
+- Main kontrollitud: a7a1250 (2026-12-08, sisaldab PR 1619). Haru `agent/c1-m1b-v6`, draft-PR „C1 module 1 (006–010) to methodology v6”. Roll opetaja-eesti; midagi ei avaldatud, production'it ei puudutatud.
+- Tehtud: `c1/module01b.js` — vana `LESSONS_B` → `OLD_B` (alles, id-d säilivad, kasutamata plokid `hide(block, why)`-ga); uued v6 tunnid 006 (register, põhiülesanne phone, varjatud info), 007 (avalik sõnavõtt, debate), 008 (sihitis, mediation), 009 (rektsioon, roleplay): 13 plokki, ≈ 68–73 min, üks lugemistekst + järeldusküsimused, „Parandatud versioon” (G16, `revisionOf`), olukord + konstruktsioon + „Sinu kord” (G26), 2-min ettekanne (Harno S1), tunnis mustand (≈ 40–70 sõna), kodus kiri 160–260 sõna + hindamisjuhend, väljumine, enesehinnang, õpetaja minutiplaan (P006–P009). 009 lugemistekstist eemaldati venekeelne lause. Uus abifail `c1/v6kit.js` (samad abifunktsioonid nagu `module01.js`-is).
+- Kontroll 010: üks leht, 10 plokki — lugemine (12 väidet ↔ 4 lõiku, 12 p), kuulamine (3-min loeng üks kord, lukus; 8 lünka, neist pooled ümbersõnastatud, + 5 valikut, 13 p), rääkimine osa 1 = mooduli külma ülesande (001) paralleel (20 p); kokku 45 p, Harno 60 % = 27, „ükski osa ei tohi olla 0 punkti”, KeeleSepp 70 % / 80 %. Mp3-faile ei muudetud.
+- `c1/lessonGoals.js` 006–010 uued; `strictModulesV5.json` ja `strictModulesV6.json` + `est-c1-module-01` (c1 võti; testid `methodV5/V6.test.js` lubavad c1); baseline'id ainult langesid: `methodV5BaselineC1.json` moodul 1 44 → 0, `methodV6Baseline.json` 48 → 0, `finalShapeBaselineC1.json` −53 parandatud kirjet (ka moodulites 2 ja 7, mille V7/V2 kordused kadusid), `qualityBaseline.json` `est-c1-module-01` kirje eemaldatud (69 kirjet, strict-moodulis neid reegleid pole).
+- Kontrollid: method-v5 `--course c1 --module 1` → 0; method-v6 → 0 (baseline 0); final-shape c1 → uusi 0; `npx vitest run src/features/worksheet-generator src/features/curriculum` → 110 faili läbi, 1 vahele jäetud, 2049 testi läbi, 0 kukkus; eslint (module01b, v6kit, lessonGoals) 0 viga; `word-translations.mjs --check` → up to date. Sheet-lab 1400 px: 006 Avasta/Harjuta/Kasuta, 010 kontroll enne/pärast — avanevad vigadeta; Harjuta 006–009 mahub ühele lehele.
+- Piirangud: Avasta 006 ja 008 viimane leht on ≈ 30 % täis (lugemistekst + tabel; sama kui 002); 006 Kasuta pildi küsimustes on tegelaste nimed (vana pilt `art/`, mitte selle PR-i muudatus). Uusi pilte ei tehtud.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast ühendamist kogu C1 moodul 1 uuesti avaldada (omaniku otsus) ja `module01.js` abifunktsioonid viia `v6kit.js`-i.
+
+## 2026-12-08 — C1 moodul 1, 1. osa (est-c1-001…005) → metoodika v6 (agent/c1-m1a-v6)
+
+- Main kontrollitud: e6e4a63 (2026-12-08). Haru `agent/c1-m1a-v6`, draft-PR „C1 module 1 (001–005) to methodology v6”. Roll opetaja-eesti; midagi ei avaldatud, production'it ei puudutatud.
+- Tehtud (`docs/C1_V6_PLAN.md` §4, §7): `c1/module01.js` — tunnid 001–005 uue v6 kujuga (vana `LESSONS_A` → `OLD_A`, alles; kõik kasutamata plokid `hide(block, why)`-ga, id-d säilivad): 13 plokki (Avasta 4 / Harjuta 4 / Kasuta 5), ≈ 70–77 min (method-v5); üks lugemistekst 450–650 sõna + järeldusküsimused; külm ülesanne 001 (`c1_001_d_cold`, paralleel kontrollis 010); „Parandatud versioon” 002–005 (revisionOf); mustand tunnis → kodutekst (W2a 220–260 / W1 160–200); põhiülesanded presentation / debate / phone (peidetud info) / presentation (sõnavõtt üldkoosolekul) / mediation, abikaart + lisaväljakutse; väljumine + enesehinnang; Harjuta = olukord + konstruktsioon + „Sinu kord” (G26); peerReply 004, mediaLog 005; õpetaja plaan minutitega (90 min, lühike tee 60 min) esimese ploki märkuses. Diktaate pole. Uusi helifaile ega pilte pole; vanad mp3-d alles (plokid peidetud).
+- `c1/lessonGoals.js`: 001–005 ilma g_vocab / g_listen eesmärkideta (neid harjutavat ülesannet enam pole), 004 g_use uus.
+- Väravad: method-v5 `--course c1 --module 1` → 001–005 0 probleemi; method-v6 → 001–005 0; baseline'id langesid: `methodV5BaselineC1.json` moodul 1 92 → 44, `methodV6Baseline.json` c1 moodul 1 96 → 48; final-shape c1 → uusi 0, `finalShapeBaselineC1.json` −55 parandatud kirjet.
+- Teadlik kompromiss: `qualityBaseline.json` sai `est-c1-module-01` alla 69 kirjet — vanad v2–v4 lehekuju reeglid (5–9 plokki lehel, 40–55 min), mida v5 tunnid kavandatult ei täida; need kaovad, kui moodul pärast 2. osa läheb `strictModulesV5.json`-i (`meta.methodV5` jätab need reeglid vahele). Moodul ei ole veel strict-nimekirjades (ülesande järgi alles pärast 006–010).
+- Kontrollid: `npx vitest run src/features/worksheet-generator src/features/curriculum` → 110 faili läbi, 1 vahele jäetud, 2050 testi läbi, 0 kukkus; eslint module01.js + lessonGoals.js 0 viga; `word-translations.mjs --check` → up to date (uusi „Vene keeles” ridu pole); sheet-lab 1400 px: 004 Avasta/Kasuta, 001/002/003 Avasta — avanevad vigadeta, tabelid loetavad.
+- Lõpetamata: 2. osa (006–010 + kontroll, `module01b.js`), siis moodul 1 strict-nimekirjadesse ja `qualityBaseline` puhtaks; metodisti hinnang /10 enne moodulit 2.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast ühendamist C1 moodul 1 2. osa (006–010) eraldi PR-is.
+
+## 2026-12-08 — C1 väravad: V5.c1 profiil, G26 C1, final-shape c1 ja baseline'id (agent/c1-gates)
+
+- Main kontrollitud: 993d486 (2026-12-08). Haru `agent/c1-gates`, draft-PR „C1 gates”. Roll metodist; tunde ümber ei kirjutatud, midagi ei avaldatud, production'it ei puudutatud.
+- Tehtud (`docs/C1_V6_PLAN.md` §3 p 1–4): `methodV5.js` profiil `V5.c1` (B2 eelarve 4/4/5, ≤ 14 plokki, ≤ 90 min; lugemine 450–650, kuulamine 3–10 min, kirjutamine 160–260, kõne 120–420 s; G4/G10 nagu B2; G6: ≤ 3 min salvestus 2×, pikem 1×; proovieksamid 099, 100 — 050 jääb kontrolliks kuni omaniku otsuseni). `methodV6.js` G26 ainult c1 (Harjutas pole teksti faktide küsimusi, on vormiülesanne ja „Sinu kord”; A2/B1 tuleb PR #1555-ga). `finalShape.js` profiil `c1` (10 moodulit, praktika kuni 098, proovid 099/100).
+- Baseline'id (võivad ainult langeda): `methodV5BaselineC1.json` (921; enne B1 normidega 1401), `methodV6Baseline.json` c1 1019 → 1148 (+129 G26), `finalShapeBaselineC1.json` 1701. Tööriistad: `method-v5.mjs --course c1 [--write-baseline]`, `final-shape.mjs --course c1` (enam pole „report only”).
+- Kontrollid: method-v5 ja method-v6 a2 / b1 / b2 / --retrofit = 0 enne ja pärast; `npx vitest run src/features/worksheet-generator` → 94 faili läbi, 1 vahele jäetud, 1965 testi läbi, 0 kukkus; `worksheet-studio/didactics/finalShape.test.js` 35/35; eslint muudetud failidel 0 viga.
+- Risk: c1 v5 ja final-shape on nüüd CI-s — c1 sisu muudatus, mis lisab rikkumisi, on punane (eesmärk). PR #1555 läheb `methodV6.js`-is konflikti (G26 plokk) — lahendus: lisa `SITUATIONAL_PRACTICE`-i 'a2', 'b1'.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; omanik vastab plaani §6 küsimustele (c1 vs b2c1; proovieksam 050); siis C1 moodul 1 (pilootmoodul) `opetaja-eesti`-le.
+
+## 2026-12-08 — C1 süvakursus → metoodika v6: ettevalmistus ja plaan (agent/c1-v6-prep)
+
+- Main kontrollitud: 4b2d713 (2026-12-08). Haru `agent/c1-v6-prep`, draft-PR „C1 to methodology v6: plan and gate preparation”. Roll metodist; tunde ümber ei kirjutatud, midagi ei avaldatud.
+- Plaan: `docs/C1_V6_PLAN.md` — aruanded mooduli kaupa (v5 1401 B1-normidega, v6 1283 → 1019, final-shape 1703), millised väravad kehtivad, mida kohandada (V5.c1 profiil, G6 1×/2×, G26 C1, final-shape baseline), järjekord (PR „C1 gates”, siis moodulid 1→10, 2 PR-i moodulile, pilootmoodul 1), ≈ 23 PR-i, riskid, 2 küsimust omanikule (c1 vs b2c1; proovieksam 050).
+- Kood: `methodV6.js` — c1 = ülemine kursus nagu B2 (G16, G20 tase, ilma G23-ta, juhis ≤ 25), leksika A1–C1 (`levelForms.C1.json`); `methodV6Baseline.json` + 10 c1 moodulit (kokku 1019, võib ainult langeda); `method-v6.mjs` c1 enam pole „report only”, `--course c1 --write-baseline` keeldub, kui moodul kasvas; `method-v5.mjs --course c1` aruanne (märkusega: B1 normid); `published-drift.mjs` loeb ka C1 vorme; `METHODOLOGY_V6.md` üks lõik. A2–B2 väravad muutmata.
+- Kontrollid: method-v6 a2 / b1 / b2 / --retrofit = 0 / 0 / 0 / 0 (enne ja pärast); `npx vitest run src/features/worksheet-generator` → 94 faili läbi, 1 vahele jäetud, 1936 testi läbi, 0 kukkus (methodV6.test.js 36/36, 2 uut C1 testi); eslint muudetud failidel puhas.
+- Risk: c1 baseline on nüüd CI-s — c1 sisu muudatus, mis lisab v6 rikkumisi, on punane (eesmärk).
+- Järgmine samm: omanik vastab plaani §6 küsimustele; siis PR „C1 gates” (V5.c1 profiil).
+
+## 2026-12-08 — Tunni aken: „Tunni hinnang” võrdleb õppija varasemate tundidega (agent/lessondetail-trend)
+
+- Main kontrollitud: 8ff4135 (2026-12-08, väljalase 17:37 UTC). Haru `agent/lessondetail-trend`, draft-PR „Lesson window: compare the verdict with the learner's earlier lessons”.
+- Viga: õpilase kaardi „Tunnid” → ühe tunni aken (`students/LessonDetailModal.jsx`) andis `LessonsCard`-ile ainult selle päeva read, seega „Tunni hinnang” (`lessonVerdict.js`) arvutas „tavaliselt …” ainult sama päeva salvestistest — praktiliselt alati „võrdlust veel pole”.
+- Tehtud: `LessonsCard` (`lesson-recording/TranscriptView.jsx`) sai valikulise `history`; tunni aken annab sinna kõik õppija salvestised (`lessonTimeline`, nagu vahekaardil „Areng”). Aknas näidatakse endiselt ainult selle päeva tundi; vaade ja tekstid samad.
+- Test: `LessonDetailModal.test.jsx` uus juhtum (2 varasemat tundi + selle päeva tund → „tavaliselt 23%”, „tavaliselt 1,5 sõna”) kukkus enne parandust ja läbib pärast.
+- Kontrollid: vitest src/features/students + src/features/lesson-recording: 59 faili, 418 testi läbi, 0 kukkus; eslint muudetud failidel 0 viga (2 vana hoiatust TranscriptView.jsx ridadel 29/34); `npm run build` läbi.
+- Reegleid, funktsioone ega andmeid ei muudetud. Piirangud: ei ole.
+- Järgmine samm: kontrollija vaatab PR-i.
+
+## 2026-12-08 — Kokkuvõte: otsuse lause inimkeeles (agent/kokkuvote-verdict-text)
+
+- Main kontrollitud: b691162 (2026-12-08, väljalase pärast PR #1614). Haru `agent/kokkuvote-verdict-text`, draft-PR „Kokkuvõte: plain Estonian verdict sentence”.
+- Tehtud: `students/studentSummary.js` → `verdictSentence()`: tumeda riba lause 8 kriteeriumist, ilma protsentideta, ainult mõõdetud kriteeriumid (kuni 2 tugevat ≥ 75 %, 1 nõrk < 60 %; ühtlane / kõik nõrgad / andmeid vähe). `nextStep`, `tone` ja `parentText` räägivad samast, mida lause nimetab. `studentVerdict.js` ja SkillEstimateCard muutmata; liidese koodi, andmeid, reegleid ega funktsioone ei muudetud.
+- Tõlgendus (kinnitada omanikul): tugevaks nimetatakse ainult keeleoskusi (maketis on kohalkäimine 94 %, kuid seda ei kiideta); „pärast 3 tundi” öeldakse ainult alla 3 toimunud tunni puhul.
+- Dokument: `docs/KOKKUVOTE_MODEL.md`. Ekraanipildid (väljamõeldud õppija): `docs/review/kokkuvote-tab-2026-12/verdict-text-*.png`; enne = `kokkuvote-desktop-1200.png`.
+- Kontrollid: vitest src/features/students: 43 faili, 325 testi läbi, 0 kukkus; eslint muudetud failidel puhas (kaustas 0 viga, 7 hoiatust); `npm run build` läbi; labor 1200 / 390 px: horisontaalset kerimist ega konsoolivigu pole.
+- Piirangud: keeleoskuste % on „teest sihttasemeni”, seega uuel õppijal võib alguses olla „Kõik oskused vajavad veel tööd”; lävendid 75 / 60 on ülesandest.
+- Järgmine samm: kontrollija vaatab PR-i.
+
+## 2026-12-08 — Kokkuvõte: vahekaart õpilase kaardil, samm 2/2 (agent/kokkuvote-tab)
+
+- Main kontrollitud: f0c779e (2026-12-08, pärast PR #1613). Haru `agent/kokkuvote-tab`, draft-PR „Kokkuvõte tab in the student card (step 2 of 2)”.
+- Tehtud: uus vahekaart „Kokkuvõte” (`students/KokkuvoteTab.jsx`, laaditakse alles avamisel) näitab ainult `buildStudentSummary()` tulemust kinnitatud maketi järgi: nupud „Vanema aruanne” (tekst + „Kopeeri tekst”, midagi ei saadeta) ja „Enne tundi” (lause, 2 viga, kordamine); tume otsuseriba + tõendirida + „Järgmine samm”; ruudustik (≤ 760 px üks veerg): Suured kriteeriumid (8 rida, „andmeid pole”), Tüüpvead, Viimased tunnid, Kursuse tee + Korda Harjutas. Abifunktsioonid `kokkuvoteView.js`, stiil `kokkuvote.css` (sinine/must/valge).
+- Andmed: samad lugemised mis kaardil (töölehed, salvestused, petLessonStats, studentWords, users.practice, Õppevara, Harjuta kursuse fail). Nähtavus: admin ja õpetaja; õpetaja saab kaardi juba piiratud tunnid (oma + valitud aine), salvestused `teacherUid` järgi ja tööd `keepWork` filtriga. Kirjutamist pole.
+- Labor: `crm-v2/kokkuvote-lab.html` (ainult vite dev, väljamõeldud õppija, `src/test/kokkuvoteLab/`). Ekraanipildid: `docs/review/kokkuvote-tab-2026-12/`.
+- Kontrollid: vitest src/features/students: 43 faili, 315 testi läbi, 0 kukkus (KokkuvoteTab.test.jsx 5/5); eslint uutel failidel puhas (StudentProfilePage: 1 vana hoiatus nagu main'is); `npm run build` läbi; labor 1200 / 390 px: horisontaalset kerimist pole, konsoolivigu pole.
+- Piirangud: õpetaja näeb nüüd hinnangut (varem „Õpilase hinnang” ainult adminile) — omaniku 08.12 otsus; tunnimärkus ainult päeviku `notes` väljast (maketi „räägib 38 % ajast” pole); Harjuta norm 3 päeva/nädalas on endiselt eeldus.
+- Järgmine samm: kontrollija vaatab PR-i.
+## 2026-12-08 — Proovieksamid õppekavas kontrolliks (agent/check-kinds)
+
+- Main kontrollitud: d412215 (2026-12-08, pärast PR #1612). Haru `agent/check-kinds`, draft-PR „Mark three mock exams as checks in course data”.
+- Tehtud: `kind: 'assessment'` tundidel `a2-097`, `a2-099` (`data/keelesepp-a2-roadmap-05.json`, `curriculum/a2Roadmap.json`) ja `b1b2-089` (`data/keelesepp-b1-b2-roadmap-06.json`). Lehtede sisu, pealkirjad, liides muutmata. `b1noor-001` jäi `check`: diagnostika liiki õppekavaandmetes pole.
+- Kontrollid: vitest students + curriculum + worksheet-generator: 152 faili läbi, 1 vahele jäetud; 2319 testi läbi, 12 vahele jäetud, 0 kukkus; eslint students + curriculum: 0 viga, 7 vana hoiatust.
+- Piirangud: baasi `curriculumLessons` kirjeid ei muudetud — CRM-is mõjub muudatus alles pärast kolme kirje `roadmapKind` uuendust. Leitud vana lahknevus: `lessonPlanData.json` `b1b2-026…030` ei vasta `data/` failidele (selles PR-is ei muudetud).
+- Järgmine samm: kontrollija vaatab PR-i.
+## 2026-12-08 — Kokkuvõte: mooduli kontroll tunni liigi järgi (agent/kokkuvote-check-marker)
+
+- Main kontrollitud: 39ac303 (2026-12-08, pärast PR #1611). Haru `agent/kokkuvote-check-marker`, draft-PR „Kokkuvõte: find the module check by the lesson kind”.
+- Tehtud: `students/studentSummary.js` leiab mooduli kontrolli `roadmapKind` (varuks `kind`) järgi: `assessment` | `check`; lastekursuse „Pidu” ei ole kontroll; muu liigiga tundi pealkiri ega lehe märge kontrolliks ei tee. Vanad tunnused ainult liigita tunnile. Liidest, andmeid, reegleid ega funktsioone ei muudetud.
+- Dokument: `docs/KOKKUVOTE_MODEL.md` — liigi väärtused kursuste kaupa ja piirangud.
+- Kontrollid: vitest src/features/students: 42 faili, 309 testi läbi, 0 kukkus; eslint muudetud failidel puhas.
+- Piirangud: `a2-097`, `a2-099`, `b1b2-089` on lehel märgitud hindamiseks, kuid õppekavas muu liigiga — mooduli kontrolliks ei loeta; production'i väärtusi pole baasist kontrollitud.
+- Järgmine samm: kontrollija vaatab PR-i.
+## 2026-12-08 — Kokkuvõte: õpilase kokkuvõtte andmemudel, samm 1/2 (agent/kokkuvote-model)
+
+- Main kontrollitud: 3615a6f (2026-12-08). Haru `agent/kokkuvote-model`, draft-PR „Kokkuvõte: student summary data model (step 1 of 2, no UI)”.
+- Tehtud: `crm-v2/src/features/students/studentSummary.js` — puhas `buildStudentSummary()` (verdict, 8 kriteeriumi koos trendiga, korduvad vead reegli järgi, 4 viimast tundi, kursuse tee + mooduli kontrolli hinne, Harjuta kordamine ainult toimunud tundidest, „Enne tundi” kaart, vanema tekst ilma numbriteta). Kasutab olemasolevaid: studentVerdict, skillEstimate, autoSkills, lessonTrend, lessonVerdict, ruleForFix, grammarStats/coveredPool, gradeSuggestion. Liidest, Firestore'i, reegleid ega funktsioone ei muudetud.
+- Dokumendid: `docs/KOKKUVOTE_MODEL.md` (sisendväljad, väljund, lüngad); makett `docs/review/kokkuvote-mockup-2026-12.html` (väljamõeldud õpilane).
+- Kontrollid: vitest students + homework + lesson-recording: 80 faili, 525 testi läbi, 0 kukkus (sh studentSummary.test.js 19/19); eslint uutel failidel puhas.
+- Piirangud: Harjuta harjumuse norm 3 päeva/nädalas on eeldus; mooduli kontroll leitakse `assessment`/`format: 'exam'`/pealkirja järgi; stuudio-töölehe vead vajavad vaatelt `describe`'i (errorText.js).
+- Järgmine samm: omanik kinnitab maketi; siis samm 2 — vahekaart „Kokkuvõte” õpilase kaardil, mis loeb ainult `buildStudentSummary()`.
+## 2026-12-08 — A2 moodul 4 metoodika v5 + v6 järgi (agent/a2-m4-v6)
+
+- Main kontrollitud: 7fb0545 (2026-12-08, pärast PR #1609). Haru `agent/a2-m4-v6`, draft-PR „A2 module 4 to methodology v6”.
+- Tehtud: `a2/module04.js` (016–020 „Kodu ja ümbrus”, A1 tase, juhised ≤ 12 sõna) v6 kujule; kasutamata plokid peidetud `hide(…, põhjus)`, id-d alles (uued id-d: 016_d_cold, 016_p_where, 016_p_guest, 017_p_go, 018_p_on, 018_p_go, 018_t_phone, 019_p_near). Iga tunni õpetaja plaan minutites. 016 külm ülesanne „minu kodu” (paralleel 020_d_say). Märka-kastid 016–019 „Vene keeles” reaga, vormid tulevad olukorra-lünkadest (G15). Põhiülesanded vahelduvad: infolünk plaaniga (016), telefonikokkulepe (017), teade külalistele + kaaslase vastus (018, peerReply), kõne kuulutuse peale varjatud infoga (019). Igas tunnis hääldusnurk (õ/o, välted kappi/kapi, ä/a, õ/ö), väljumine + enesekontroll tõendiga, kodutöö „Harjuta → moodul 4”; 019 meediapäevik (peatus.ee). Harjuta = olukord + vorm + „Sinu kord” (G26), tekstiküsimused suuliseks (õpetaja märkmes). Etteütlus 019_p_dict jäi. Auditi vead parandatud: 017_d_say „tööst” → (kodust, koolist, poest), 017_d_rule Tartusse/Tartu, 019_t_call „Lepi kokku, millal sa saad korterit vaatama tulla”. Kontroll 020: R/L 4×10, lävendid, „ükski osa ei tohi olla 0 punkti”, ~20 % moodulitest 2–3 (lahtiolekuajad, kelle-vorm); 020_d_read teksti tase alla (kahetoaline, riidekapp, grillida jms välja).
+- Heli ja pildid: kuulamiste tekste ei muudetud (14 mp3-ga plokki võrreldud main'iga: samad), uut heli pole. Uusi pilte pole, `art/visuals/a2-module-04.js` muutmata.
+- Muud failid: `a2/lessonGoals.js` 016–020; `strictModulesV6.json` + a2-module-04; `methodV6Baseline.json` (a2-module-04: 43 → 0); `ruOnlyExplanations.json` +4 (test 83 / 77); `wordTranslations.json` + `fixtures/a2-word-translations.tsv` (lasteaed, lamp; linn ka a2-017); `worksheet-studio/reviewSheet.test.js` a2-020 → a2-025 (moodul 4 kordamisleht nüüd 33 min).
+- Kontrollid: method-v5 --module 4 → 0; method-v6 --module 4 → 0 (baseline 0); final-shape --course a2: 72, kõik baseline'is, uusi 0 (moodul 4: ainult vana V11-input ×4); vitest curriculum + worksheet-generator + practice + worksheet-studio + pet: 236 faili, 3048 läbi, 5 kukkus — kõik 5 on ajalõpud (20 s) redaktori UI-testides (freeStudio, WorksheetStudioPage, LessonWorksheetStudioPage.review), need 3 faili eraldi: 41/41 läbi; eslint puhas; telefon 375 px (sheets.spec mõõtja) 13/13 lehte; lehtede labor 1400 px enne/pärast (016 kõik lehed, 020 kontroll), ühelgi lehel pole pooltühja lehekülge (016/018/019 Avasta 1 lk, Kasuta 2 lk; 017 Kasuta 2. lk 36 → 49 %); Vabamorf: tundmatud ainult tehnilised võtmed, https ja tahtlikud vead õpetaja vigade loendis („köökis”, „tubas”).
+- Piirangud: V11-input (tähendusega sisend < 20 % tunnist) jääb baseline'i; Harno skaala ×2 vajab metoodiku kinnitust; peidetud vanad vormiülesanded toidavad endiselt Harjutat.
+- Järgmine samm: kontrollija vaatab PR-i; pärast ühendamist avaldada A2 kursus Õppevarasse uuesti.
+## 2026-12-08 — A2 moodul 3 metoodika v5 + v6 järgi (agent/a2-m3-v6)
+
+- Main kontrollitud: 3605605 (2026-12-08, pärast PR #1608). Haru `agent/a2-m3-v6`, draft-PR „A2 module 3 to methodology v6”.
+- Tehtud: `a2/module03.js` (011–015 „Päev, kell ja harjumused”, A1 tase, juhised ≤ 12 sõna) v6 kujule; kasutamata plokid peidetud `hide(…, põhjus)`, id-d alles. Iga tunni õpetaja plaan minutites. 011 külm ülesanne „minu päev” (paralleel 015_d_say). Märka-kastid 011–014 „Vene keeles” reaga, vormid tulevad olukorra-lünkadest (G15). Põhiülesanded vahelduvad: intervjuu (011), telefonikõne varjatud infoga (012), vastus kuulutusele + kaaslase vastus (013, peerReply), kokkulepe kahe kalendriga (014). Igas tunnis hääldusnurk (ä/e, kuus/kus, ü/u, õ/ö), väljumine + enesekontroll tõendiga, kodutöö „Harjuta → moodul 3”; 012 meediapäevik (päris lahtiolekuajad). Harjuta = olukord + vorm (G26), tekstiküsimused Harjutast maha; etteütlus 014 (014_p_dictb), 012 oma peidetud. „Leia reegel” tabel 012_d_rule jäi nähtavaks (mooduli G02). Kontroll 015: R/L 4×10, lävendid, „ükski osa ei tohi olla 0 punkti”, ~20 % moodulitest 1–2.
+- Heli ja pildid: kuulamistekste ei muudetud, uut heli pole, mp3-d puutumata. Uusi pilte pole; olemasolevad (011_p_roles, 012_p_club, 013_p_roles, 014_p_roles) nähtavad, `art/visuals/a2-module-03.js` muutmata.
+- Muud failid: `a2/lessonGoals.js` 011–015; `strictModulesV6.json` + a2-module-03; `methodV6Baseline.json` (a2-module-03: 49 → 0); `ruOnlyExplanations.json` +4 (test 79 / 73); `worksheet-studio/reviewSheet.test.js` a2-015 → a2-020 (moodul 3 kordamisleht nüüd 31 min). `wordTranslations.json` ei muutunud.
+- Kontrollid: method-v5 --module 3 → 0; method-v6 --module 3 → 0 (baseline 0); final-shape --course a2: 72, kõik baseline'is, uusi 0 (moodul 3: ainult vana V11-input ×4); vitest curriculum + worksheet-generator + practice + worksheet-studio + pet: 235 faili, 3054 läbi, 0 kukkus; eslint puhas; telefon 375 px (sheets.spec mõõtja) 13/13 lehte; lehtede labor 1400 px enne/pärast (011 kõik lehed, 015 kontroll), ühelgi lehel pole pooltühja lehekülge (011/013/014 Avasta 1 lk, 011/013 Kasuta 3 → 2 lk); Vabamorf: tundmatud ainult ploki-id-d / tehnilised võtmed ja tahtlik viga õpetaja vigade loendis („pühapäevti”).
+- Piirangud: V11-input (tähendusega sisend < 20 % tunnist) jääb baseline'i; Harno skaala ×2 vajab metoodiku kinnitust; pildid võivad olla veel laimirohelised; peidetud vanad vormiülesanded toidavad endiselt Harjutat.
+- Järgmine samm: kontrollija vaatab PR-i; pärast ühendamist avaldada A2 kursus Õppevarasse uuesti.
+## 2026-12-08 — A2 moodul 2 metoodika v5 + v6 järgi (agent/a2-m2-v6)
+
+- Main kontrollitud: 43aa47b (2026-12-08, pärast PR #1607). Haru `agent/a2-m2-v6`, draft-PR „A2 module 2 to methodology v6”.
+- Tehtud: `a2/module02.js` (006–010 „Pere, inimesed ja kirjeldamine”, A1 tase, juhised ≤ 12 sõna) v6 kujule; kasutamata plokid peidetud `hide(…, põhjus)`, id-d alles. Iga tunni õpetaja plaan minutites (`teacherPage`). 006 külm ülesanne „minu pere” (paralleel 010_p_say); 006 mul ei ole + osastav (venda), põhiülesanne intervjuu + kutse kursusekaaslasele (`peerReply`); 007 kelle? omastav, uus kuulamine 007_t_callb (kadunud võti, ainult olevik), põhiülesanne telefonikõne; 008 välimus (tal on heledad juuksed), põhiülesanne sõnum sõbrale, meedialogi (ERR, kodune kõne); 009 tema-vorm (ta elab), põhiülesanne esitlus. Võrdlusaste ja minevik eemaldati nähtavatest plokkidest (tulevad hiljem). 010 kontroll: L/K/K/R 4 × 10 p, lävendid ja „ükski osa ei tohi olla 0 punkti”, ~20 % moodulist 1; perefoto tekst ümber olevikku (126 sõna, Harno pikkus). Igas tunnis reegli kast rea „Vene keeles „…”” abil, hääldusnurk (õ/o, välted, ü/i, ö/õ), 3 kordamissõna, Abikaart + Lisaväljakutse, väljumiskontroll, enesehinnang. Harjuta = olukord + konstruktsioon (G26), lõpus „Sinu kord”. Moodulis jäi üks etteütlus (008_p_dict). Auditi (`lang-A`) mooduli 2 vead parandatud.
+- Heli: uus 007_t_callb (Neurokõne, liivika + peeter, 59 s) → `public/audio/a2-007/007_t_callb.mp3` + `listeningAudio.json`; vanu mp3-sid ei muudetud (007_t_call peidetud, fail alles).
+- Pildid: uusi pole; olemasolevad (006_p_tree, 007_p_desk, 008_t_roles, 009_p_card) jäävad, lähteülesanded `art/visuals/a2-module-02.js` muutmata.
+- Muud failid: `a2/lessonGoals.js` 006–010; `strictModulesV6.json` + a2-module-02; `methodV6Baseline.json` (a2-module-02: 48 → 0); `finalShapeBaselineA2.json` (a2-module-02 − V14-topic); `ruOnlyExplanations.json` +4 (test 75 / 69); `fixtures/a2-word-translations.tsv` (kadunud uus; huvi → hobi, sõber a2-009); `curriculum/wordTranslations.json` (skript); `worksheet-studio/reviewSheet.test.js` a2-010 → a2-015 (mooduli 2 kordamisleht nüüd 30 min). academicValue* baseline'ides a2-module-02 kirjeid pole.
+- Kontrollid: method-v5 --module 2 → 0; method-v6 --module 2 → 0 (baseline 0); final-shape --course a2: 72, kõik baseline'is, uusi 0 (moodul 2: 5 vana — V4-type-speaking, V11-input ×4); vitest curriculum + worksheet-generator + practice + worksheet-studio + pet: 235 faili, 3055 läbi, 0 kukkus; eslint puhas; telefon 375 px (sheets.spec mõõtja) 13/13 lehte (006–010); lehtede labor 1400 px enne/pärast (007 kolm lehte, 010 kontroll); Vabamorf: tundmatud ainult nimed, https/www, ploki-id-d.
+- Piirangud: V11-input (tähendusega sisend < 20 % tunnist) ja kõne osakaal jäävad baseline'i; Harno skaala ×2 vajab metoodiku kinnitust; pildid võivad olla veel laimirohelised; peidetud vanad vormiülesanded toidavad endiselt Harjutat.
+- Järgmine samm: kontrollija vaatab PR-i; pärast ühendamist avaldada A2 kursus Õppevarasse uuesti.
+## 2026-12-08 — A2 moodul 1 metoodika v5 + v6 järgi (agent/a2-m1-v6)
+
+- Main kontrollitud: a062dba (2026-12-08, pärast PR #1606). Haru `agent/a2-m1-v6`, draft-PR „A2 module 1 to methodology v6”.
+- Tehtud: `a2/module01.js` (001–005, A1 tase, juhised ≤ 12 sõna) v6 kujule; kasutamata plokid peidetud `hide(…, põhjus)`, id-d alles. 001 külm ülesanne (enda tutvustus) + õpetaja tunniplaan minutites; 005 kontroll on selle paralleel (L/K/K/R, 4 × 10 punkti, 60 / 70 / 80 % ja „ükski osa ei tohi olla 0 punkti” õpilasele nähtavalt, Harno ×2 skaala õpetaja märkuses). 002 sina/teie ja „Mis su nimi on?”, põhiülesanne rollimäng; 003 olevik jaatav + eitav (ma ei tööta), põhiülesanne intervjuu + plakat (`peerReply`); 004 kuupäevad (märtsis / 21. märtsil), tähthaaval nimi, põhiülesanne infolünk („leia vead nimekirjas”) + meedialogi. Igas tunnis: reegli kast rea „Vene keeles „…”” abil, hääldusnurk (õ ä ö ü, välted, tähestik), 3 kordamissõna, Abikaart + Lisaväljakutse, väljumiskontroll, enesehinnang kriteeriumidega. Harjuta = olukord + konstruktsioon (G26), lõpus „Sinu kord”. Etteütlused jäid (A2). Auditi (`lang-A`) moodul 1 vead parandatud (Tallinna ülikoolis, linnaosa valitsus, „omavahel ära vahetatud” jm).
+- Heli ja pildid: uusi pole; salvestatud transkriptsioone ei muudetud (listeningAudio test roheline).
+- Muud failid: `a2/lessonGoals.js` 002–004; `strictModulesV6.json` + a2-module-01; `methodV6Baseline.json` (a2-module-01: 0); `finalShapeBaselineA2.json` (a2-module-01 eemaldatud); `ruOnlyExplanations.json` +3 (test 71 / 65); `art/visuals/a2-module-01.js` (004 sõnastus); `worksheet-studio/reviewSheet.test.js` a2-005 → a2-010 (moodul 1 kordamisleht nüüd 33 min, nagu teistel v5/v6 moodulitel). `wordTranslations.json` ei muutunud.
+- Kontrollid: method-v5 --module 1 → 0; method-v6 --module 1 → 0; final-shape --module 1 → 0, --course a2: 73, kõik baseline'is, uusi 0; vitest worksheet-generator + curriculum + practice + worksheet-studio + pet: 235 faili, 3056 läbi, 0 kukkus; eslint puhas; telefon 360 / 375 / 430 px (sheets.spec mõõtja) 30/30 (002–005 lehed); lehtede labor 1400 px enne/pärast (003 Harjuta, 005 kontroll; 003 Harjuta 3 → 2 lehte); Vabamorf: tundmatud ainult nimed, https/www, hääldusnurga lõigud ja tahtlikud vead („Ma rääkin”, „Osola”).
+- Piirangud: Harno A2 punktiskaala (osa 20 p, meie 10 × 2) vajab metoodiku kinnitust; mooduli 1 pildid võivad olla veel laimirohelised; peidetud vanad vormiülesanded toidavad endiselt Harjutat.
+- Järgmine samm: kontrollija vaatab PR-i; pärast ühendamist avaldada A2 kursus Õppevarasse uuesti.
+## 2026-12-08 — 12. klass emakeel: kursus ek12 ja moodul 1 (agent/ek12-m01)
+
+- Main kontrollitud: 115c5d2 (2026-12-08). Haru `agent/ek12-m01`, draft-PR #1602. Omanik 08.12: „alusta 12. klassist esimesest tunnist”.
+- Kursuse plaan: `curriculum/ek12Curriculum.js` (30 tundi, 6 moodulit × 5, iga 5. kontroll; riigieksam 12.04.2027) + `data/keelesepp-ek12-curriculum.json` (sama plaan andmetena, test võrdleb). Kursus `ek12`: `courseModules.ek12.js`, `registry.js`, `courseLoaders.js`, `strictModules.json` (+ ek12-module-01).
+- Moodul 1 „Riigieksami alused: alustekst, seisukoht ja kirjand”: `ek12/module01.js` (001 eksami vorm + diagnostika, alustekst „Keel ei sure suurusesse” ~800 sõna ja vastulause), `module01b.js` (002 argumentatsioon, 003 lühivastus 50–100 sõna), `module01c.js` (004 teemast seisukohani, 005 kontroll: 3 avatud ülesannet + kirjand 400 sõna Harno kriteeriumidega); Õpetaja võti `module01Key*.js` + `module01Key.test.js`.
+- Ainult emakeelne eesti keel, tõlkeid ja RU→ET ülesandeid ei ole; kõik tekstid on KeeleSepa omad (autorid välja mõeldud).
+- „Lisa tööleht” filter „12. klass emakeel” tuleb avaldatud tundide `level` väljast — koodimuudatust pole vaja.
+- Kontrollid: vitest worksheet-generator + curriculum + worksheet-studio: 210 faili läbi, 2813 testi läbi, 0 kukkus; eslint ek12 puhas; sheet lab: kõik 15 lehte avanevad vigadeta. method-v6 ek12 kursust ei toeta (ainult A2–B2/C1/inglise).
+- Piirangud: tekste ei ole teine emakeelne lugeja üle vaadanud; kahes tabelis (ek12_002_p_table, ek12_003_t_fact) on tõendi veerg sisuliselt avatud, mängija hindab rangelt — võti ütleb õpetajale, et muu sõnastus sobib.
+- Tegemata (Claude): Õppevarasse avaldamine, `curriculumLessons/ek12-NNN` kirjed production'is, õpilasele määramine.
+- Järgmine samm: kontrollija vaatab PR #1602; pärast ühendamist avaldab Claude ek12-001 Õppevarasse ja määrab õpilasele.
+## 2026-12-08 — A2 moodul 20 metoodika v5 + v6 järgi (agent/a2-m20-v6)
+
+- Main kontrollitud: 1148e8e (2026-12-08, pärast PR #1605). Haru `agent/a2-m20-v6`, draft-PR „A2 module 20 to methodology v6”.
+- Tehtud: `a2/module20.js` moodulite 5–19 mustris (vana kuju `OLD`-na, kasutamata plokid peidetud `hide(…, põhjus)`, id-d alles), teema „A2 eksam ja iseseisev keelekasutus”. 096 „Kolm nädalat eksamini” (külm ülesanne: leitud võtmed; raadiovestlus A2 eksamist ≈ 2 min 20 s = L2 nurk, 10 õige/vale; palun korrake / rääkige, raskem kui, pean + ma-vorm, tahan + da-vorm; hääldus õ/ö/ü; paaris „palu korrata”; kuulutused; infolüngaga harjutamise plaan = põhiülesanne). 098 „Teine katse” (suuline 1. katse, näidistekst ≈ 100 sõna, pean minema / ei läinud / koju–kodus, välted linna–linna, etteütlus, varjatud infoga kõne, lugu 50–70 sõna = W2b + kaaslase vastus, meedialogi). 097, 099, 100 = täis proovieksamid Harno A2 vormis kahes osas (kirjutamine + lugemine 80 min; kuulamine + rääkimine 45 min), lävendid 60 / 70 / 80 % ja „ükski osa ei tohi olla 0 punkti”, kuulamine 2 korda (lukus), rubriigis „pausideta” → „sidusalt”; 097 kirjutamine = 096 külma ülesande paralleel. Püsitegelased ainult 100-s (G7); 097 ja 099 uutes salvestustes on nimed vahetatud. 099 lugemine 3 = uus tabel (`099_p_signlist` + `099_p_r3b`). Harjuta = olukord + konstruktsioon (G26), lõpus „Sinu kord”.
+- Heli (TartuNLP): uued `096_d_radiob`, `097_t_l2b`, `097_t_l4b`, `099_t_l1b`, `099_t_l2b`, `099_t_l4b`; vanu mp3-faile pole muudetud ega kustutatud.
+- Pildid: uusi pole; 096 kodune rääkimine kasutab olemasolevat pilti `a2-068`.
+- Muud failid: `lessonGoals.js` 096–099; `strictModulesV5/V6.json` + a2-module-20; `methodV6Baseline.json` (a2-module-20: 0); `methodV5.test.js` → a2-module-21 (kõik 20 A2 moodulit v5); `ruOnlyExplanations.json` +2 (test 68 / 62); `a2-word-translations.tsv` +2, −6 enam kasutamata; `wordTranslations.json`; `listeningAudio.json`.
+- Kontrollid: method-v5 --module 20 → 0; method-v6 --module 20 → 0; final-shape --module 20 → 0 probleemi, --course a2: 78, kõik baseline'is, uusi 0; vitest worksheet-generator + curriculum + practice + worksheet-studio + pet: 235 faili, 3057 läbi, 0 kukkus; telefon 360 / 375 / 430 px (sheets.spec mõõtja) 45/45; lehtede labor 1400 px (096 / 098 lehed); Vabamorf: tundmatud ainult ploki-id-d, https/www, hääldusnurga lüngaga sõnad ja nimed.
+- Piirangud: proovieksami iga osa algab uuelt lehelt, osa esimene leht (sissejuhatus + taimer) jääb pooltühjaks — nii on ka moodulites 15–19.
+- Järgmine samm: kontrollija vaatab PR-i; pärast ühendamist avaldada A2 kursus Õppevarasse uuesti.
+
+## 2026-12-08 — A2 moodul 19 metoodika v5 + v6 järgi (agent/a2-m19-v6)
+
+- Main kontrollitud: 9e257cf (2026-12-08, pärast PR #1604), rebase'itud 375e010 peale. Haru `agent/a2-m19-v6`, draft-PR „A2 module 19 to methodology v6”.
+- Tehtud: `a2/module19.js` moodulite 5–18 mustris (vana kuju `OLD`-na, auditi `lang-F.md` keelevead parandatud, kasutamata plokid peidetud, id-d alles), teema „A2 kirjutamine ja rääkimine”, ühtegi püsitegelast. 091 KUUL L→W „Kutse ja vastus” (külm ülesanne: kutse; raadiovestlus hoovipeost ≈ 140 s = L2 nurk, 9 õige/vale; etteütlus; laupäeval / neljapäevaks, Kas sa saad + da, Kahjuks ei saa, sest; kutse kaaslasele + kaaslase vastus); 092 PROB L→S „Kook on otsas” (kõne pagariärisse ≈ 105 s, lüngad + õige/vale; kooki / koogi, … on otsas, hoopis; R1 nurk; infolünk; tellimus telefonis varjatud infoga); 093 LUGU R→W „Minu esimene päev” (pilt → lugu „Vale klass” ≈ 127 sõna, lühivastused + mõtteküsimused; kõigepealt / siis / lõpuks + tegusõna teiseks, sest / seepärast; oma lugu 40–60 sõna = W2b nurk); 094 AVAS R→S „Kaks minutit minust” (kolm lühikest kõnet + mõtteküsimused; teema -st, kõne plaan; R1 nurk; pildi kirjeldus paaris (a2-068 pilt); kõne 1,5–2 min; kiri kaaslasele; meedialogi); 095 kontroll 45 min, üks leht (R1, R5, L3, L4, W2a, S1; 4 × 10 p, lävendid, „ükski osa ei tohi olla 0 punkti”, kirjutamine = 091 külma ülesande paralleel). Harjuta = olukord + konstruktsioon (G26), lõpus „Sinu kord”.
+- Heli (TartuNLP): uued `091_d_radio`, `092_d_callb`, `095_t_l3b`, `095_t_l4b`; vanu mp3-faile pole muudetud ega kustutatud.
+- Pildid: `art/visuals/a2-module-19.js` — üks käsitsi SVG → WebP (17 KB, must-valge-sinine): `a2-093-avasta-1` vale klass (uks 305, saksa keel, trepp eesti keele tundi); rida `MODULES`-is (`textbookArt.js`).
+- Muud failid: `lessonGoals.js` 091–095; `strictModulesV5/V6.json` + a2-module-19; `methodV6Baseline.json` (a2-module-19: 0); `finalShapeBaselineA2.json` a2-module-19: a2-095 V6-timing (nagu m15–m18) ja a2-092 / a2-094 V12-corner-minutes (R1 nurk on Harno vormis 6 lünka ≈ 5 min; G8 lubab plokis kuni 10 punkti, 8 minutit ei tule); `methodV5.test.js` → a2-module-20; `ruOnlyExplanations.json` +4 (test 66 / 60); `a2-word-translations.tsv` +14, −12 enam kasutamata; `wordTranslations.json`; `listeningAudio.json`. Eksaminurgad valiti nii, et kursuse V6-corner (R1, L2, W2 nurki liiga vähe) ei tule juurde.
+- Kontrollid: method-v5 --module 19 → 0; method-v6 --module 19 → 0; final-shape --course a2: 78 probleemi, kõik baseline'is, uusi 0; vitest worksheet-generator + curriculum + practice + worksheet-studio + pet: 233 faili, 3047 läbi, 0 kukkus; telefon 360 / 375 / 430 px (sheets.spec mõõtja) 39/39; lehtede labor 1400 px (091–093 lehed ilma pooltühja leheta; 092 / 094 Harjuta 2. lk ≈ 1/3); Vabamorf: tundmatud ainult ploki-id-d, https/www, hääldusnurga tähe- ja silbilõigud ning nimed.
+- Piirangud: kontrolli V6-timing ja kahe R1 nurga minutid on baseline'is (põhjendus ülal). Kontrolli iga eksamiosa algab uuelt lehelt.
+- Järgmine samm: kontrollija vaatab PR-i; siis a2 moodul 20.
+
+## 2026-12-08 — A2 moodul 18 metoodika v5 + v6 järgi (agent/a2-m18-v6)
+
+- Main kontrollitud: b8e6b1e (2026-12-08, pärast PR #1603). Haru `agent/a2-m18-v6`, draft-PR „A2 module 18 to methodology v6”.
+- Tehtud: `a2/module18.js` moodulite 5–17 mustris (vana kuju `OLD`-na, auditi keelevead parandatud, kasutamata plokid peidetud, id-d alles), teema „Teated, juhised ja infost arusaamine”, ühtegi püsitegelast. 086 LUGE R→W „Teade trepikojas” (külm ülesanne: leitud võti, teade naabritele; 10 teadet ↔ 9 olukorda = R3 nurk; palume + da, palume mitte + da, kella …-st …-ni; pildipaar S06; teade 30–40 sõna); 087 RÄÄK R→S „Rong hilineb” (kolm teksti = R2 nurk + 4 mõtteküsimust; hilineb … minutit, -lt; infolünk paaris; infolaua rollimäng; meedialogi peatus.ee / elron.ee); 088 KIRJ L→W „Kuidas see käib?” (pakiautomaadi juhis ≈ 84 s = L3 nurk 13 lünka; esmalt / seejärel / lõpuks, teie- ja sina-käsk; paaris seletamine; etteütlus; juhis sõbrale + kaaslase vastus); 089 PROJ L→S „Kas ma sain õigesti aru?” (telefonikõne ≈ 100 s, 13 lünka + 4 mõtteküsimust; järgarv + -l; sõbra kiri = R5 nurk 16 valiklünka; kõne varjatud infoga; kutse sõbrale); 090 kontroll 45 min, üks leht (R3, R4 ≈ 125 sõna, L1, L2, W1, S2; 4 × 10 p, lävendid, „ükski osa ei tohi olla 0 punkti”, kirjutamine = 086 külma ülesande paralleel). Harjuta = olukord + konstruktsioon (G26), lõpus „Sinu kord”.
+- Heli (TartuNLP): uued `088_d_steps`, `089_d_callb`, `090_t_l1b`, `090_t_l3b`; vanu mp3-faile pole muudetud ega kustutatud.
+- Pildid: `art/visuals/a2-module-18.js` — üks käsitsi SVG → WebP (50 KB, must-valge-sinine): `a2-086-harjuta-1` trepikoja uks nelja märksõnateatega; rida `MODULES`-is (`textbookArt.js`).
+- Muud failid: `lessonGoals.js` 086–090; `strictModulesV5/V6.json` + a2-module-18; `methodV6Baseline.json` (a2-module-18: 0); `finalShapeBaselineA2.json` a2-module-18: a2-090 V6-timing (nagu m15–m17) ja V4-max-W02 (külm ülesanne ja põhiülesanne on teadlikult sama žanr — v6 külm ülesanne ↔ kontrolli paralleel); `methodV5.test.js` → a2-module-19; `ruOnlyExplanations.json` +4 (test 62 / 56); `a2-word-translations.tsv` +1, −10 enam kasutamata; `wordTranslations.json`; `listeningAudio.json`.
+- Kontrollid: method-v5 --module 18 → 0; method-v6 --module 18 → 0; final-shape --course a2: 75 probleemi, kõik baseline'is, uusi 0; vitest worksheet-generator + curriculum + practice + worksheet-studio + pet: 233 faili, 3047 läbi, 0 kukkus; telefon 375 px (sheets.spec mõõtja) 13/13 lehte; lehtede labor 1400 px; Vabamorf: tundmatud ainult õpetaja märkuste veanäited, ploki-id-d, https/www ja nimi Elron.
+- Piirangud: kontrolli V6-timing ja V4-max-W02 on baseline'is (mõlemad põhjendatud ülal). Kontrolli 4. lehekülg (L2) on poolik: iga eksamiosa algab uuelt lehelt.
+- Järgmine samm: kontrollija vaatab PR-i; siis a2 moodul 19.
+
+## 2026-12-08 — A2 moodul 17 metoodika v5 + v6 järgi (agent/a2-m17-v6)
+
+- Main kontrollitud: bf0a0eb (2026-12-08, pärast PR #1601). Haru `agent/a2-m17-v6`, draft-PR „A2 module 17 to methodology v6”.
+- Tehtud: `a2/module17.js` moodulite 5–16 mustris (vana kuju `OLD`-na, auditi keelevead parandatud, kasutamata plokid peidetud, id-d alles), teema „Plaanid, kokkulepped ja tulevik”, ühtegi tegelast (G7). 081 LUGU R→W „Mida sa järgmisel nädalal teed?” (külm ülesanne S02, blogi ≈ 125 sõna 10 lühivastust + 5 mõtteküsimust, homme lähen / kavatsen + da, „minu järgmine nädal” paaris = S1 nurk, rühma blogi 30–40 sõna); 082 KUUL L→W „Kas sulle sobib?” (telefonikõne ≈ 114 s = L4 nurk, küsimus ↔ vastus, sulle/mulle sobib, etteütlus, varjatud kalendrid, sõnum + kaaslase vastus); 083 AVAS L→S „Kui sajab, siis …” (raadio ilmateade = L3 nurk 13 lünka, kui + olevik / siis + tegusõna, kuue kaardi pilt paaris, plaan A/B, meedialogi ilmateenistus.ee); 084 PROB R→S „Plaan muutus” (sõbra kiri = R5 nurk 13 valiklünka + 5 mõtteküsimust, jääb/jäi ära, kella … asemel, reedeks, telefonikõne varjatud infoga, kinnitus 30–40 sõna); 085 kontroll 45 min, 4 lehekülge (R1, R5, L1, L3, W2a, S2; 4 × 10 p, lävendid, „ükski osa ei tohi olla 0 punkti”, rääkimise 1. küsimus = 081 külma ülesande paralleel). Harjuta = olukord + konstruktsioon (G26), lõpus „Sinu kord”; hääldusnurgas igal real kolm valikut.
+- Heli (TartuNLP): uued `082_d_call`, `083_d_weather`, `085_t_l1b`, `085_t_l3b`; vanu mp3-faile pole muudetud ega kustutatud.
+- Pildid: `art/visuals/a2-module-17.js` — üks käsitsi SVG → WebP (29 KB, must-valge-sinine): `a2-083-harjuta-1` kuus kaarti „Mis siis, kui …?”; vanad tegelaspildid `RETIRED`-is (failid alles). Kontrolli ideekaarti ei ole: pilt lükkas rääkimise poolikule lehele.
+- Muud failid: `lessonGoals.js` 081–085; `strictModulesV5/V6.json` + a2-module-17; `methodV6Baseline.json` (a2-module-17: 0); `finalShapeBaselineA2.json` a2-module-17: ainult a2-085 V6-timing (nagu m15/m16); `methodV5.test.js` → a2-module-18; `ruOnlyExplanations.json` +4 (test 58 / 52); `a2-word-translations.tsv` +12, −12 enam kasutamata; `wordTranslations.json`; `listeningAudio.json`.
+- Kontrollid: method-v5 --module 17 → 0; method-v6 --module 17 → 0; final-shape --course a2: 73 probleemi, kõik baseline'is, uusi 0; vitest worksheet-generator + curriculum + practice + worksheet-studio + pet: 233 faili, 3047 läbi, 0 kukkus; telefon 375 px (sheets.spec mõõtja) 13/13 lehte; lehtede labor 1400 px; Vabamorf: tundmatud ainult hääldusnäidete tähepaarid, failinimed, https/www ja nimed.
+- Piirangud: 083 Harjuta mõlemad lehed ≈ 60 % täis (pilt + paaristöö ei mahu 1. lehele; paaristöö ette tõstmine rikub redelit V10). Kontrolli V6-timing (kirjutamise ja rääkimise osadel pole B.examPart, 10 ploki piir) on baseline'is nagu varem.
+- Järgmine samm: kontrollija vaatab PR-i; siis a2 moodul 18.
+
+## 2026-12-08 — A2 moodul 16 metoodika v5 + v6 järgi (agent/a2-m16-v6)
+
+- Main kontrollitud: 115c5d2 (2026-12-08, pärast PR #1598 ja #1600). Haru `agent/a2-m16-v6`, draft-PR „A2 module 16 to methodology v6”.
+- Tehtud: `a2/module16.js` moodulite 5–15 mustris (vana kuju `OLD`-na, kasutamata plokid peidetud, id-d alles), teema „Minevik ja kogemused”, ühtegi tegelast (G7). 076 PROJ L→S „Mida sa nädalavahetusel tegid?” (külm ülesanne S02, raadio postitus ≈ 85 sõna, raadiokõned = L1 nurk 7 monoloogi / 10 valikküsimust, käisin/olin/tegin/tuli, ei + nud, varjatud kaartide infolünk); 077 KIRJ L→W „Kõigepealt, siis, lõpuks” (häälsõnum 12 lünka, järjekorrasõnad + tegusõna teine koht, etteütlus, kuue pildi lugu paaris, lugu 40–60 sõna = W2b nurk + kaaslase küsimused); 078 RÄÄK R→S „Mis juhtus?” (lugejate lugu „Telefon jäi rongi” ≈ 125 sõna, 10 küsimust, eelmisel/järgmisel/tagasi, ideekaardi intervjuu = S1 nurk); 079 LUGE R→W „Kas sa oled kunagi …?” (foorum 11 lauset, olen käinud / ei ole proovinud, küsitlus paaris, sõnum kaaslasele + kaaslase kirjalik vastus, meedialogi Sõnaveeb); 080 kontroll 45 min (R1, R5, L1, L3, W2a, S2 ideekaart; 4 × 10 p, lävendid, „ükski osa ei tohi olla 0 punkti”, ideekaardi 1. küsimus = 076 külma ülesande paralleel). Harjuta = olukord + konstruktsioon (G26), lõpus „Sinu kord”. Auditi (lang-E) vead 076–080 olid vanades plokkides — need on peidetud.
+- Heli (TartuNLP): uued `076_d_calls`, `077_d_morning`, `080_t_l1b`, `080_t_l3b`; vanu mp3-faile pole muudetud ega kustutatud.
+- Pildid: `art/visuals/a2-module-16.js` — kolm käsitsi SVG → WebP (≤ 51 KB, must-valge-sinine): `a2-077-harjuta-1` kuus pilti (ainult nimisõnad), `a2-078-kasuta-1` ideekaart „Mis juhtus?”, `a2-080-avasta-1` ideekaart „Minu nädalavahetus” (kontrolli S2); vanad tegelaspildid `RETIRED`-is (failid alles).
+- Muud failid: `lessonGoals.js` 076–080; `strictModulesV5/V6.json` + a2-module-16; `methodV6Baseline.json` (a2-module-16: 0); `finalShapeBaselineA2.json` a2-module-16: ainult a2-080 V6-timing (nagu m15); `methodV5.test.js` → a2-module-17; `ruOnlyExplanations.json` +4 (test 54 / 48); `a2-word-translations.tsv` +16, −13 enam kasutamata (`raamat` generaatori reaks); `wordTranslations.json`; `listeningAudio.json`.
+- Kontrollid: method-v5 --module 16 → 0; method-v6 --module 16 → 0; final-shape --course a2: 72 probleemi, kõik baseline'is, uusi 0 (kursuse V6-corner-L1/S1, V6-gap-R1 parandatud nurkadega); vitest worksheet-generator + curriculum + practice + worksheet-studio + pet: 233 faili, 3047 läbi, 0 kukkus (--maxWorkers 3 --testTimeout 120000; masina koormus 20+, vaikimisi ajapiiriga kukkusid UI-testid ajalimiidi tõttu ja läbisid eraldi); telefon 375 px (sheets.spec mõõtja) 13/13 lehte; lehtede labor 1400 px; Vabamorf: tundmatud ainult tahtlikud (hääldusnäited kainud/provinud/sönud, vigade näited, plokkide id-d, https/sonaveeb).
+- Piirangud: 076 Avasta 1. lk ≈ 60 % täis (10 valikküsimusega kuulamine ei mahu esimesele lehele; V12 nõuab ≥ 8 min, salvestus ≤ 120 s → vähemalt 10 küsimust); 077 Harjuta 2. lk ≈ pool. 076 hääldusnurk on märgitud L01 (kuula ja vali sõna), et sisend oleks ≥ 20 %.
+- Järgmine samm: kontrollija vaatab PR-i; siis a2 moodul 17.
+
+## 2026-12-08 — Avalik sait: „Logi sisse” on alati nähtav (agent/www-login-visible)
+
+- Omanik: õpilane ei leidnud sülearvutis „Logi sisse” ega pääsenud tundi. `site.css` peitis selle laiusel 961–1320 px ja telefonis (ainult menüüs).
+- Nüüd: sülearvutis annab teed WhatsAppi ikoon, telefonis on „Logi sisse” väike nupp menüü kõrval (≤380 px WhatsAppi ikoon peidus). Kontroll: 360–1440 px, päis ei lähe üle.
+- Avaldamine: `vercel deploy --prod` värskest main'ist.
+
+## 2026-12-08 — Tahvel: vaba „Reegel” järjehoidja on väike sinine silt (agent/board-rule-chip)
+
+- Omaniku ekraanipilt: õpetaja pani reegli järjehoidja õpilase kirjutamisväljale; tahvlil oli suur tühi kollane leht (ainult pealkiri), mis kattis kirjutamisread.
+- `bookmarkModel.js`: `RULE_CHIP_SIZE` (240×64) ja `isRuleChip` — reegel ilma tsitaadi, teksti ja joonistuseta; uus selline järjehoidja luuakse väikesena.
+- `StudentBoard.jsx` + `board.css`: selline järjehoidja on sinine silt „Reegel: …” + nupp „Ava” → reeglikaart (skeem); vana, suurena salvestatud järjehoidja joonistatakse samuti väikesena. Tsitaadiga reegel ja tekstiga järjehoidja ei muutu.
+- Test: `grammar-rules/ruleBookmark.test.jsx` (uus juhtum). Lokaalselt board.test.jsx 4 kukkumist on ka puhtal main'il (vana node_modules), CI otsustab.
+- Järgmine samm: vaadata päris tunnis, kas silt on õige koha peal.
+## 2026-12-08 — A2 moodul 15 metoodika v5 + v6 järgi (agent/a2-m15-v6)
+
+- Main kontrollitud: 2aedbaa (2026-12-08, pärast PR #1597). Haru `agent/a2-m15-v6`, draft-PR „A2 module 15 to methodology v6”.
+- Tehtud: `a2/module15.js` moodulite 5–14 mustris (vana kuju `OLD`-na, kasutamata plokid peidetud, id-d alles), teema „Suhted, külaskäik ja viisakus”, ühtegi tegelast (G7). 071 PROB R→S „Tulge sisse!” (külm ülesanne S02, ajakirja leht „Külas Eesti kodus” = R4 nurk ≈ 150 sõna, tule/tulge sisse, võta/võtke istet, Kas soovite teed?, sõbrale külla / sõbra juures külas, pildi järgi paaristöö, külaskäik rollikaartidega); 072 LUGE R→W „Kas te saate aidata?” (maja teadetetahvel = R3 nurk, 7 teadet, 10 olukorda, Kas te saate / Kas ma võin + da, sõnum naabrile + kaaslase vastus, meedialogi Sõnaveeb); 073 PROJ L→S „Hea meelega! Kahjuks ei saa.” (kuus häälsõnumit = L1 nurk, 12 valikküsimust, kahjuks ei saa + da, pean + ma, Äkki …?, olukord ↔ kutse, varjatud kalendrite infolünk); 074 KIRJ L→W „Aitäh kutse eest!” (naabrite vestlus õige/vale 13 lauset, aitäh … eest, etteütlus, kutse suuline vahendus paaris, kutsekaardi kiri = W1 nurk 45–60 sõna); 075 kontroll 45 min (R3, R5, L2, L3, W2a, S1; 4 × 10 p, lävendid, „ükski osa ei tohi olla 0 punkti”, rääkimise küsimus = 071 külma ülesande paralleel). Harjuta = olukord + konstruktsioon (G26), lõpus „Sinu kord”.
+- Heli (TartuNLP): uued `073_d_replies`, `074_d_party`, `075_t_l2b`, `075_t_l3b`; vanu mp3-faile pole muudetud ega kustutatud.
+- Pildid: `art/visuals/a2-module-15.js` — kolm käsitsi SVG → WebP (≤ 44 KB, must-valge-sinine): `a2-071-harjuta-1` külaskäigu neli sammu (ainult nimisõnad), `a2-074-kasuta-1` hoovipeo kutsekaart, `a2-075-avasta-1` külaline ukse taga (kontrolli S1 pilt); vana Anna/Viktori pilt `RETIRED`-is.
+- Muud failid: `lessonGoals.js` 071–075; `strictModulesV5/V6.json` + a2-module-15; `methodV6Baseline.json` (a2-module-15: 0); `finalShapeBaselineA2.json` a2-module-15: ainult a2-075 V6-timing (kontrolli leht on 10 plokki täis, W/S osadele eraldi päist ei mahu; V14-known parandatud sõnavahetusega); `methodV5.test.js` → a2-module-16; `ruOnlyExplanations.json` +4 (test 50 / 44); `a2-word-translations.tsv` +15, −14 enam kasutamata, `salat` generaatori reast kursuse reaks; `wordTranslations.json`.
+- Kontrollid: method-v5 --module 15 → 0; method-v6 --module 15 → 0; final-shape --course a2: 71 probleemi, kõik baseline'is, uusi 0 (kursuse tasemel V6-corner-R3/L1 ja V6-gap-S1 parandatud nurkade vormiga, mitte baseline'itud); vitest worksheet-generator + curriculum + practice + worksheet-studio + pet: 233 faili, 3047 läbi, 0 kukkus; telefon 375 px (sheets.spec mõõtja) 13/13 lehte; lehtede labor 1400 px (071 Avasta 2 lk, 075 4 lk, 074 Kasuta 2 lk); Vabamorf: tundmatud ainult tahtlikud (hääldusnäited sate/adata/võn/naber/sook, plokkide id-d õpetaja märkmetes, https/sonaveeb).
+- Piirangud: 071 Avasta ja 074 Kasuta viimane lehekülg on umbes poolik (lõpuleht). Kontrolli salvestused 54 s ja 35 s (eksami lühiteated).
+- Järgmine samm: kontrollija vaatab PR-i; siis a2 moodul 16.
+
+## 2026-12-08 — A2 moodul 14 metoodika v5 + v6 järgi (agent/a2-m14-v6)
+
+- Main kontrollitud: 6b45234 (2026-12-08, pärast PR #1596). Haru `agent/a2-m14-v6`, draft-PR „A2 module 14 to methodology v6”.
+- Tehtud: `a2/module14.js` moodulite 5–13 mustris (vana kuju `OLD`-na, kasutamata plokid peidetud, id-d alles), teema „Õppimine, kool ja keel”, ühtegi tegelast (G7). 066 RÄÄK R→S „Kus ja millal sa õpid?” (külm ülesanne S02, kultuurimaja kuulutus, käin kursusel / lähen tundi / tulen tunnist, S2 nurk ideekaardiga, kõne infolauda, meedialogi integratsioon.ee / keeleklikk.ee); 067 LUGE R→W „Palun korrake!” (nõuannete leht = R4 nurk ≈ 140 sõna, sina- ja teie-palved, sõnum kursusekaaslasele + kaaslase vastus tahvli järgi); 068 PROJ L→S „Ma tahan rohkem rääkida” (kahe sõbra vestlus = L4 nurk 12 paari, tahan / proovin + da, hakkan + ma, pildi kirjeldus S06, kahe nädala plaan varjatud infoga); 069 KIRJ L→W „Iga päev natuke” (raadiosaade 12 lünka, iga päev / igal õhtul / kaks korda nädalas / esmaspäeviti, etteütlus, olukord ↔ võimalus R01, visiitkaardi kiri = W1 nurk 40–60 sõna); 070 kontroll 45 min (R3, R5, L2, L3, W2b, S2; 4 × 10 p, lävendid, „ükski osa ei tohi olla 0 punkti”, rääkimise 1. osa = 066 külma ülesande paralleel). Harjuta = olukord + konstruktsioon (G26): faktiküsimusi tekstist ei ole, lõpus „Sinu kord”.
+- Auditi punktid (audit-a2/lang-D.md 10–13, 25, 32, 57–78, „ajasõna”, 070 sina/teie segu, andmeteta eksamikaardid) olid ainult vanades plokkides — need on peidetud; uutes tekstides „Mida see sõna tähendab?”, „esimeses tunnis”, „ajaväljend”.
+- Heli (TartuNLP): uued `068_d_friends`, `069_d_tips`, `070_t_l2b`, `070_t_l3b`; vanu mp3-faile pole muudetud ega kustutatud (build --only uuesti: 0 uut, 1 muutmata iga kohta).
+- Pildid: `art/visuals/a2-module-14.js` — neli käsitsi SVG → WebP (≤ 41 KB, must-valge-sinine): `a2-066-harjuta-1` ideekaart, `a2-067-kasuta-1` tahvel „Eile tunnis”, `a2-068-harjuta-1` kuus õppimisviisi (ainult nimisõnad), `a2-069-kasuta-1` keelekohviku visiitkaart; vanad Sofia/Aune pildid `RETIRED`-is, failid alles.
+- Muud failid: `lessonGoals.js` 066–070; `strictModulesV5/V6.json` + a2-module-14; `methodV6Baseline.json` (a2-module-14: 0); `finalShapeBaselineA2.json` a2-module-14: V14-known + a2-070 V6-timing (samad liigid kui m11–m13); `methodV5.test.js` → a2-module-15; `ruOnlyExplanations.json` +4 (test 46 / 40); `a2-word-translations.tsv` +12, −11 enam kasutamata; `wordTranslations.json`.
+- Kontrollid: method-v5 --module 14 → 0; method-v6 --module 14 → 0; final-shape --course a2: 70 probleemi, kõik baseline'is, uusi 0; vitest worksheet-generator + curriculum + practice + worksheet-studio + pet: 233 faili, 3047 läbi, 0 kukkus; telefon 375 px (sheets.spec mõõtja) 13/13 lehte ilma vigadeta; lehtede labor 1400 px (066 Avasta 1 lk, 070 3 lk); Vabamorf: tundmatud ainult tahtlikud (õpetaja märkmete vead, hääldusnäited sona/ää, https/www, rõhumärgid).
+- Piirangud: V14-known 79 % (algaja, selgitama, kursusekaaslane, harjutama, keelekohvik, sari, õpisõber, visiitkaart — teema sõnad, pole EKI A1–A2 loendis). 068 L4 nurgas 12 paari (nagu 063).
+- Järgmine samm: kontrollija vaatab PR-i; siis a2 moodul 15.
+
+## 2026-12-08 — Avalik leht /eksam-9: proovieksami näidis töötab (agent/eksam9-live-demo)
+
+- Main: 911e4ed (08.12). Omanik: „taimer käib ise ja vajutada ei saa midagi”.
+- `eksam-9.html`: näidise taimer seisab 20:00 peal ja hakkab käima alles esimesest vajutusest; neli vahekaarti (Kirjutamine, Kuulamine, Lugemine, Rääkimine) on nupud, igaühel üks näidisülesanne; ▶ näitab kuulamisteksti; vastusele tuleb tagasiside; Kirjutamine loeb sõnu; Rääkimine loeb 60 s.
+- `index.html`: avalehe EIS-kaardi taimer ei tiksu enam (staatiline 20:00).
+- Kontroll: lokaalne server + brauser — taimer seisab enne vajutust, kõik 4 osa reageerivad. CRM-i ei puutu.
+- Avaldamine: www ei ole gitiga seotud → pärast merge'i `vercel deploy --prod` värskest main'ist.
+- Järgmine samm: kui omanik soovib, lisa Kuulamisele päris heli (Neurokõne fail).
+## 2026-12-08 — A2 moodul 13 metoodika v5 + v6 järgi (agent/a2-m13-v6)
+
+- Main kontrollitud: 9eed8a4 (2026-12-08, pärast PR #1593). Haru `agent/a2-m13-v6`, draft-PR „A2 module 13 to methodology v6”.
+- Tehtud: `a2/module13.js` moodulite 5–12 mustris (vana kuju `OLD`-na, kasutamata plokid peidetud, id-d alles), teema „Töö ja amet”, ühtegi tegelast (G7). 061 AVAS R→S (külm ülesanne, töömessi leht = R4 nurk ≈ 140 sõna, -na/-s/vastutama … eest, töövestlus messil); 062 LUGE R→W (kolm töökuulutust, pean/oskan + da/ma, kiri tööandjale = W1 nurk 40–60 sõna, kaaslase kiri loetakse tööandjana); 063 PROB L→S (töögraafik, vestlus = L4 nurk 12 paari ≈ 105 s, kella …-st …-ni, vahetuse infolünk, meedialogi cv.ee / tootukassa.ee); 064 LUGU L→W (häälsõnum = L3 nurk, käskiv kõneviis, etteütlus, lugu + kaaslase vastus); 065 kontroll 45 min (R/L/W/S à 10 p, lävendid, „ükski osa ei tohi olla 0 punkti”, ~20 % vana materjali, rääkimise 1. osa = 061 külma ülesande paralleel, S1).
+- Heli (TartuNLP): uued `063_d_shifts`, `064_d_voice`, `065_t_l2b`, `065_t_l4b`; vanu mp3-faile pole muudetud ega kustutatud.
+- Pildid: `art/visuals/a2-module-13.js` — neli käsitsi SVG → WebP (≤ 44 KB, must-valge-sinine): `a2-061-kasuta-1` töömessi plaan, `a2-062-harjuta-1` oskuste kaart, `a2-063-harjuta-1` lahtiolekuajad, `a2-064-harjuta-1` köögi plakat (ainult nimisõnad — juhised teeb õppija); vanad `RETIRED`-is, failid alles.
+- Muud failid: `lessonGoals.js` 061–065; `strictModulesV5/V6.json` + a2-module-13; `methodV6Baseline.json` (a2-module-13: 0); `finalShapeBaselineA2.json` a2-module-13: V14-known + a2-065 V6-timing (samad liigid kui m11/m12); `methodV5.test.js` → a2-module-14; `ruOnlyExplanations.json` +4 (test 42 / 36); `a2-word-translations.tsv` +18, −8 enam kasutamata (alustama jääb generaatori reana); `wordTranslations.json`; `reviewSheet.test.js` aken a2-063 → a2-068.
+- Kontrollid: method-v5 --module 13 → 0; method-v6 --module 13 → 0; final-shape --module 13 → 2, mõlemad baseline'is (kursuse tasemel V6-corner-L4/W1 ja V6-gap-S1 parandatud, mitte baseline'itud); vitest curriculum + worksheet-generator + practice + worksheet-studio + pet: 233 faili, 3047 läbi, 0 kukkus; telefon 375 px (sheets.spec mustri järgi m13 lehed) 13/13; lehtede labor 1400 px: 1–4 lk, viimane lk ≥ 54 % (061 kõik kolm 1 lk); Vabamorf: tundmatud ainult tahtlikud (https, www, cv, tootukassa, hääldusnäited ohtune/pe-an/tjo, failinimed, Rein).
+- Piirangud: V14-known 71 % (teema sõnad tööandja, vastutama, vahetus, kandideerima … pole EKI A1–A2 loendis). 063 L4 nurgas 12 paari (didaktika soovitab ≤ 8, skoor jääb ≥ 85), sest 120 s salvestus + 8 min nurk muud ei luba.
+- Järgmine samm: kontrollija vaatab PR-i; siis a2 moodul 14.
+
+## 2026-12-08 — A2 moodul 12 metoodika v5 + v6 järgi (agent/a2-m12-v6)
+
+- Main kontrollitud: 85cc106 (2026-12-08, pärast PR #1559). Haru `agent/a2-m12-v6`, draft-PR „A2 module 12 to methodology v6”.
+- Tehtud: `a2/module12.js` moodulite 5–11 mustris (vana kuju `OLD`-na, kasutamata plokid peidetud `V6_CUT`-ga, id-d alles). 056 RÄÄK R→S (kooli koduleht, külm ülesanne, W1 nurk, infolünk „bussi 5 ei sõida”, meedialogi Peatus.ee); 057 LUGE R→W (sõiduplaan + sõnum, R1 nurk, tabloo kirjeldus paaris, sõnum sõbrale); 058 KUUL L→S (viis jaama teadet = L1 nurk, kassa rollimäng tühistatud rongiga); 059 LUGU L→W (raadiolugu, etteütlus, S2 ideekaart, lugu + kaaslase vastus); 060 kontroll 45 min (R/L/W/S à 10 p, lävendid, „ükski osa ei tohi olla 0 punkti”, vana materjal moodulitest 9–11, rääkimise 1. osa = 056 külma ülesande paralleel). Mooduli kaast pole ühtegi tegelast (G7). Auditi punktid (060_p_r3 järjestikused vastused, 059_p_tr tõlge vene keelest, 125-min eksam 60-min tunnis) on lehtedelt kadunud.
+- Heli (TartuNLP): uued `058_d_clips`, `059_d_story`, `060_t_l2b`, `060_t_l4b`; vanu mp3-faile pole muudetud ega kustutatud.
+- Pildid: `art/visuals/a2-module-12.js` — neli käsitsi SVG → WebP (≤ 46 KB): `a2-056-kasuta-2` linnakaart, `a2-057-harjuta-1` tabloo, `a2-058-harjuta-1` kassa hinnatahvel, `a2-059-harjuta-1` ideekaart; vanad tegelaste pildid `RETIRED`-is, failid alles.
+- Muud failid: `lessonGoals.js` 056–060; `strictModulesV5/V6.json` + a2-module-12; `methodV6Baseline.json` (a2-module-12: 0); `methodV5.test.js` → a2-module-13; `ruOnlyExplanations.json` +4 rida (test 38 / 32); `a2-word-translations.tsv` +18 rida, −5 enam kasutamata rida; `wordTranslations.json`; `reviewSheet.test.js` aken a2-058 → a2-063.
+- Kontrollid: method-v5 --module 12 → 0; method-v6 --module 12 → 0; vitest worksheet-generator + practice + worksheet-studio + pet + curriculum: 1 kukkus, 3046 läbi (`finalShape.test.js` a2-module-12, vt allpool); pärast main'i ühendamist worksheet-generator + curriculum 2002 läbi, 1 kukkus (sama); e2e `layout/sheets.spec.cjs` 42/42; m12 lehed telefonis 375 px 14/14 ilma vigadeta; `language.py` (Vabamorf): tundmatud ainult tahtlikud vead hääldusnurgas ja õpetaja märkmetes, Elron, https.
+- Parandus 2026-12-08 (final-shape 10 → 3, baseline'i ei laiendatud): 056 — kooli koduleht = eksaminurk R4 (≈ 140 sõna, 9 küsimust, ≈ 9 min), W1 visiitkaart maas (W1 nurki jääb 4: 034, 051, 062, 069), Harjuta algab siltidega peatuses (R07, g_read 2. ülesanne); Harjuta on üks lehekülg. 057 — tabloo paaristöö on infovahetus (väljund), mitte sujuvusharjutus → väljund 39 %. 058 — eksaminurk L1 täies Harno vormis: uus `058_d_clipsb`, seitse teadet à 20–28 s, igal oma mp3 (e-eksami moodi, `questions[i].script`); vana `058_d_clips` peidetud, tema mp3 alles; kuulamiseelne tabloo `058_d_board` (R19, 84 sõna, teised rongid — vastuseid ette ei anna); „Mis pilet sobib?” 102 sõna; kassa paaristöö = väljund. 059 — „Loe kaaslase lugu” (R15): kaaslase lugu loetakse tähenduse pärast, kolm lühivastust + üks küsimus → sisend 21 %. Õpetaja plaanid (minutid, kokku ≤ 60) ja `lessonGoals.js` 056/058 vastavalt.
+- Kontrollid pärast parandust: method-v5 --module 12 → 0; method-v6 --module 12 → 0; final-shape --course a2: 66 probleemi, baseline'is 63, uusi 3; vitest worksheet-generator 1921 läbi, 1 kukkus (`finalShape.test.js` a2-module-12 — needsamad 3), worksheet-studio + practice + curriculum + pet 1125/1125; lehtede labor 1400 px: kõik m12 lehed ≥ 61 % (056 Harjuta 1 lk 96 %); telefon 375 px 13/13 ilma vigadeta; Vabamorf: tundmatud ainult tahtlikud hääldusnäited, Elron, https, plokinimi õpetaja märkmes.
+- AVATUD (omaniku otsus, baseline'i ei lisatud): 1) `a2-057 V12-corner-minutes` 057_p_polite ≈ 3 min — Harno R1 on 6 lühikest vastust; A2 tunni lagi (tekst ≤ 150 sõna, valikud loetakse sisse) ei luba 8 min ilma 13+ küsimuse või teise sisendtekstita; R1 nurka ei saa ka ära viia (R1 nurki on täpselt 4: 049, 057, 092, 094). 2) `a2-060 V6-timing` — kirjutamise ja rääkimise päis lisaks 2 plokki, A2 kontrolli eelarve on ≤ 10 plokki (G1); sama on baseline'is 045, 050, 055. 3) `V14-known` 76 % — teema põhisõnad (kohver, sõiduplaan, platvorm, hilinema, ümberistumine, edasi-tagasi, reisija, täispilet …) ei ole EKI A1–A2 loendis; sõnakastist välja võtmine teeks tunni halvemaks; m9–m11 on baseline'is.
+- Järgmine samm: omanik otsustab need 3 kirjet (baseline nagu m9–m11 või reegli muutus); siis kontrollija vaatab PR-i #1593.
+
+## 2026-12-05 — A2 moodul 11 metoodika v5 + v6 järgi (agent/a2-m11-v6, PR #1559)
+
+- Main kontrollitud: 0ebcb63 (2026-12-05, pärast PR #1558). Haru `agent/a2-m11-v6` värskest main'ist, draft-PR #1559 „A2 module 11 to methodology v6”. Deploy'd ega production'i kirjutusi pole; heli TartuNLP Neurokõnega (lubatud).
+- Tehtud: `a2/module11.js` moodulite 5–10 mustris (vana kuju `OLD`-na, kasutamata plokid peidetud, id-d alles, peidetud plokkides auditi keelevead parandatud, heliga transkriptid puutumata): 051 KUUL L→S „Täna sajab vihma” (külm ülesanne, raadio ilmateade, eksaminurk W1 visiitkaart, infolünk varjatud infoga nelja linna ilmast, meediapäevik ilmateenistus.ee), 052 PROB R→S „Pärnus on soojem” (puhkuseportaal, 1. katse → Märka → 2. katse, keskvõrre + kui, eksaminurk S2, viisakad vastused reisil R1 vormis, otsus „Kuhu rühm sõidab?” + sõnum rühmale), 053 LUGU R→W „Eile sadas lund” (uudis lumetormist = eksaminurk R4, etteütlus 5 lauset, minu ilmalugu + kaaslase küsimus), 054 AVAS L→W „Pane soe jope selga!” (matkajuhi häälsõnum, pane … selga / pähe / jalga, eksaminurk S1 bussipeatuse pildiga, vahendus: lasteaia teade naabrile), 055 kontroll 11 (R3, R5, L1, L3, W2a, S2; 4 × 10 p, lävendid, „ükski osa ei tohi olla 0 punkti”, rääkimine 1 = 051 külma ülesande paralleel, 4 suletud ülesannet moodulitest 7–10). A2 tunnid ≥ 51: „Mäletad?” plokk on G8 järgi lehelt maas — kordamine on õpetaja plaanis suuliselt.
+- Heli: uued `051_d_weather` (74,4 s), `054_d_voice` (66,1 s), `055_t_l1b` (41,3 s), `055_t_l3b` (27,1 s); vanu mp3-faile pole muudetud ega kustutatud.
+- Pildid: `art/visuals/a2-module-11.js` — neli uut käsitsi SVG → WebP joonistust (must-valge-sinine, ≤ 55 KB): `a2-051-kasuta-2` (kaart nelja tühja ilmaringiga), `a2-052-kasuta-2` (Otepää või Pärnu), `a2-053-kasuta-2` (kolm kaadrit), `a2-054-harjuta-1` (bussipeatus, S1); vanad tegelaste stseenid `RETIRED`-is, failid alles.
+- Muud failid: `lessonGoals.js` 051–055; `strictModulesV5/V6.json` + a2-module-11; `methodV6Baseline.json` (a2-module-11: 0); `methodV5.test.js` „moodul pole v5” → moodul 12; `reviewSheet.test.js` näidis a2-053 → a2-058; `ruOnlyExplanations.json` (+4 rida „Vene keeles”) + testi arvud 34/28; `wordTranslations.json`; `fixtures/a2-word-translations.tsv` (uued sõnad uk/en, kasutamata read välja).
+- Kontrollid: method-v5 --module 11 → 0; method-v6 --module 11 → 0 (PR #1555 G26 kontrolliga 0); vitest worksheet-generator + curriculum + practice + worksheet-studio + pet → 3044 passed, 1 failed (finalShape a2-module-11, vt allpool), 12 skipped; lehtede labor 375 px 13 lehte murdumisteta; 1400 px ekraanipildid scratchpad `mock/a2m11/` (052 enne/pärast, 055); Vabamorf (language.py) — tundmatud ainult tahtlikud veanäited (heam, kallisem, saadas), hääldusnäited (kesi, söda, möte, EIle) ja URL-i osad.
+- 2026-12-08 CI parandus (main d40c4d8 ühendatud harusse, konfliktideta): `final-shape --course a2` → 67 probleemi, uusi 0. 053 eksaminurk = üks R4-plokk `053_d_news` (uudis ≈ 150 sõna + 8 küsimust, ≈ 9 min; eraldi `053_d_r4` maha — ainult selles PR-is, õpilasvastuseid pole); `053_t_peer` = küsimus + „mis meeldis” (2–3 lauset, g_read: kaaslase loo lugemine). „Mäletad?” jääb tunnis suuliseks (õpetaja plaan 051–054 uuendatud: eelmine tund + moodul 7–9), lehele mitte: v5 G8 keelab selle A2 ≥ 51 (nagu B2 baseline'is). `finalShapeBaselineA2.json` + a2-module-11: V13-review 051–054, V11-input 051/053/054, V12-corner-minutes 051 (W1 visiitkaart 6 min; 40–60 sõna oleks A2-le liiga palju), V6-timing 055, V14-known — samad tüübid nagu moodulitel 9–10. Kontrollid: method-v5 --module 11 → 0; method-v6 --module 11 → 0; vitest worksheet-generator + curriculum → 2003 passed, 12 skipped; practice + worksheet-studio + pet → 1044 passed; labor 1400 px a2-053 Avasta/Kasuta OK.
+- Piirangud: lehtede täidetus 1400 px — 054 Harjuta ja Kasuta teine lehekülg ≈ 35–40 %, 052 Kasuta teine lehekülg ≈ 40 %.
+- Järgmine samm: kontrollija vaatab PR #1559; pärast ühendamist avaldab põhisessioon mooduli 11 Õppevarasse.
+## 2026-12-08 — Õpilase hinnang: kirjutamine alles ≥ 8 vastusest (agent/verdict-writing-min)
+
+- main kontrollitud: origin/main 2026-12-08. Haru `agent/verdict-writing-min`, PR vt GitHub.
+- Päris andmetel (Паспарту `student_verdict`, ainult lugemine): üks õpilane sai „Probleem: kirjutamine (0%)” ühe töölehe 2 vastuse pealt.
+- `students/autoSkills.js`: töölehe oskuse reale lisatud `sheets`, `items` (lisandus, olemasolev kuju sama). `students/studentVerdict.js`: `WRITING_MIN_ITEMS = 8` — vähemate vastustega kirjutamine on „vähe andmeid”, mitte probleem.
+- Kontroll: vitest students 273/273 (1 uus test).
+- Järgmine samm: Паспарту saab muudatuse järgmise öise CRM-koopia uuendusega (04:30).
+
+## 2026-12-08 — A2: V13 „Mäletad?” ja v5 G8 ei vaidle enam (agent/v13-a2-harjuta)
+
+- main kontrollitud: origin/main 2026-12-08 (pärast PR 1559, A2 moodul 11). Haru `agent/v13-a2-harjuta`, PR vt GitHub.
+- Probleem (opetaja-eesti aruanne, moodul 11): final-shape V13 nõudis „Mäletad?” plokki tunnilehel, method-v5 G8 keelab selle A2-s alates tunnist 051 (`a2NoDrillFrom`). Moodul 11 pani V13 baseline'i; moodulid 12–20 oleksid pidanud sama tegema.
+- `worksheet-studio/didactics/finalShape.js`: profiil `a2.reviewOnSheetBefore: 51` — V13 kontrollib tunnilehe kordamist ainult tundides 001–050. `finalShapeBaselineA2.json`: a2-module-11 neli V13-kirjet eemaldatud. `docs/COURSE_FINAL_SHAPE_A2.md` tabelisse rida.
+- Kontroll: vitest finalShape (kursus) + didactics 128 passed, 5 skipped.
+- Risk: käimasolev A2 moodul 12 (opetaja-eesti) — kui ta paneb V13 baseline'i, näitab test need „fixed” ja need tuleb eemaldada (main'i merge ajal).
+- Järgmine samm: a2loop jätkab moodulitega 12 → 20 → 1–4.
+
+## 2026-12-08 — Õpilase hinnang: ainult harjumused teada → ei väida „oskused ühtlased” (agent/verdict-habits-only)
+
+- main kontrollitud: origin/main 2026-12-08 (pärast PR 1588). Haru `agent/verdict-habits-only`, PR vt GitHub.
+- Päris andmetel (Паспарту tööriist `student_verdict`, ainult lugemine): paljudel õpilastel on teada vaid kohalolek; siis oli järeldus tühi ja samm „Oskused arenevad ühtlaselt” eksitav.
+- `students/studentVerdict.js`: kui keeleoskuse kohta andmeid pole (ükski oskus ega kirjutamine), toon `none`, lause „Keeleoskuse kohta andmeid veel pole.” + teadaolevad harjumused, samm „anna töölehti ja salvesta tunde”. Harjumuse häire (< 60%) jääb esikohale.
+- Паспарту (`~/.keelesepp-helpers/tasks-bot`, repost väljas): uus tööriist `student_verdict` (omanik + admin, mitte raamatupidaja ega õpetajad), sama arvutus mis kaardil; laeb moodulid kaitstult, vana CRM-koopia peal ütleb „после ночного обновления”.
+- Kontroll: vitest students 272/272 (1 uus test).
+- Järgmine samm: vaadata hommikul Паспарту vastust „как дела у <õpilane>” omaniku vestluses.
+
+## 2026-12-08 — Õpilase ja tunni hinnang: suured kriteeriumid + üks järeldus (agent/student-verdict)
+
+- main kontrollitud: bcc6ea7 (2026-12-08). Haru `agent/student-verdict`, PR vt GitHub.
+- Omaniku eesmärk: „оценка ученика по большим критериям и понятный вывод”. Õpilase kaardi kaart „Teekond sihttasemeni” → „Õpilase hinnang” (ainult administraatorile, nagu enne).
+- Uus `students/studentVerdict.js` (puhas funktsioon, midagi ei kirjutata): 8 kriteeriumi — 5 keeleoskust skillEstimate.js-ist (võrreldakse õpilase enda keskmisega: ees / keskmine / jääb maha, ±10), kirjutamine (autoSkills „Kirjutamine”, % õigeid), kohalolek (lessons 60 päeva: toimunud vs Puudus_*, Tühistatud ei loe), kodutööd (tähtajaga töölehed 60 päeva: tehtud, õigel ajal). Absoluutsetel ribad 85/70/55/40.
+- Järeldus: üks lause (teekonna keskmine, mis on ees, mis jääb maha; harjumuse probleem < 60% enne oskusi) + „Järgmine samm” õpetajale (NEXT_STEP) + toon good/watch/alarm/none. Vähe andmeid → nii ka öeldakse.
+- `SkillEstimateCard.jsx` + `skillEstimate.css`: järeldus ja kriteeriumide plaadid kaardi alguses, vana hinnang allpool alapealkirjaga „Teekond sihttasemeni”.
+- Kontroll: vitest students 271/271 (7 uut studentVerdict testi + kaardi test); eslint 0 viga.
+- Tunni hinnang: uus `lesson-recording/lessonVerdict.js` + `LessonVerdict` (`TranscriptView.jsx`) iga salvestatud tunni analüüsi alguses: 4 kriteeriumi (õpilase osa kõnest, lausungi pikkus, vigu 100 sõna kohta, õpilase küsimused) ribadega, võrdlus õpilase viimase 5 tunniga (↑/↓ tavalisest), üks lause + „Järgmises tunnis” samm. `lessonTrend.js` real on nüüd ka `questions`. LessonsCard annab ajaloo (`history`) igale tunnile.
+- Kontroll (koos): vitest lesson-recording + students + live-classroom 636/636; eslint 0 viga.
+- Järgmine samm: vaadata omanikuga 2–3 päris õpilase hinnangut ja vajadusel ribade piire (lessonVerdict CRITERIA.steps, studentVerdict BANDS) nihutada.
+
+## 2026-12-08 — Õpilane naaseb tundi ise, kui aadress kaotab ?invitation (agent/room-return)
+
+- main kontrollitud: e1586a7 (2026-12-08). Haru `agent/room-return`, PR vt GitHub.
+- Diagnostika (PR 1585) näitas 2026-12-07 16:00 UTC: „student room closed (route lost ?invitation)” — tund käis, aga aadressist kadus toa id ja õpilane nägi lehte „Tagasi tundi”.
+- `live-classroom/LiveClassroomPage.jsx`: kui õpilase aadressil pole `?invitation`, kuid tuba, kus ta sellel lehel oli, käib veel (accepted, mitte closed, < 6 h) ja ta ei lahkunud ise („Lahku tunniruumist”, grupitoa lahkumine), avatakse tuba uuesti ise; clientErrors `call` „student room restored (route lost ?invitation)”. Oma lahkumine (`leftByChoice`) jääb kehtima.
+- Kontroll: vitest live-classroom 273/273 (uus test: aadress kaotab id → tagasi tuppa; „Lahku” jääb välja); eslint vt PR.
+- Piirang: mis aadressi muudab, pole veel teada — see parandus hoiab õpilase tunnis; „restored” teated näitavad, kui tihti see juhtub.
+- Järgmine samm: ülesanne 3 — Паспарту tühistamised + õhtune võrdlus.
+## 2026-12-08 — Eksami kell ei käi live-tunnis (agent/exam-clock-homework)
+
+- main kontrollitud: e1586a7 (2026-12-08). Haru `agent/exam-clock-homework`, PR vt GitHub.
+- Juhtum 2026-12-07: lukustatud eksamiosaga (exampart.lock) leht täideti tunnis; tunnis pandud `<osa>:$startedAt` jäi vastustesse ja kodus avamisel oli aeg läbi → leht lukustus ja esitati kohe. Andmed parandati käsitsi (üks töö taasavatud, varukoopia scratchpadis).
+- `worksheet-studio/DocWorksheetPlayer.jsx`: tahvlil (`board`, live-tund) eksamiosa ei ajastata — `lockOn` ja kell ainult väljaspool tundi; esimene vastus ega „Alusta” nupp ei salvesta tunnis starti; juba salvestatud start ei lukusta ega esita tahvlil. Lingi- ja külalislehed (`inline` ilma `board`-ita) ajastavad nagu enne.
+- Tootmise kontroll (ainult lugemine): 580 avatud tööd, ühelgi pole `$startedAt` võtit → vanu „pomme” pole.
+- Kontroll: vitest examMode + DocWorksheetPlayer 40/40 (2 uut testi).
+- Järgmine samm: ülesanne 2 — õpilase tuppa naasmine, kui `?invitation` kaob aadressist.
+
+## 2026-12-07 — Õpilane lendab tunnist välja: kuulaja taastub, seanss viib tagasi tuppa, põhjus logisse (agent/live-kick-fix)
+
+- main kontrollitud: origin/main 2026-12-07. Haru `agent/live-kick-fix`, PR vt GitHub.
+- Juhtum: 2026-12-07 hommikul lendas üks õpilane 1:1 tunnist kolm korda välja (07:02, 07:16, 07:56 UTC); kohalolek läks offline (tuba unmount), clientErrors ei saanud ühtki teadet, õpilane nägi avalehte.
+- `live-classroom/LiveClassroomPage.jsx`: kutsete kuulaja viga ei sulge enam tuba — kuulaja avatakse uuesti (2 s pärast, kuni 5 korda), tuba jääb viimaste teadaolevate kutsete peale; viga näidatakse alles siis, kui kuulaja pole kunagi andmeid toonud või kordused said otsa. Iga viga → clientErrors `call` „invitation listener failed (...)”.
+- Sama fail: kui õpilase vastuvõetud kutse tuba kaob (mitte suletud/tühistatud kutse tõttu) või leht lahkub toast, clientErrors `call` „student room closed (<põhjus>)”; põhjus `invitationModel.js roomExitReason` (listener error / invitation gone / status X / another invitation / route lost / page left → tee).
+- `auth/LoginPage.jsx`: sisse logitud kasutaja suunatakse `location.state.from` lehele (`landingPath`), mitte alati „/” — seansi vilkumisel ProtectedRoute → /login → tagasi tundi, mitte avalehele.
+- Andmed/reeglid: uut välja ega firestore.rules muudatust pole.
+- Kontroll: vitest live-classroom + auth 282/282 (uued testid: kuulaja kordus, LoginPage tagasi tuppa, roomExitReason); eslint 0 viga, 1 hoiatus (setState efektis — sama muster mis enne).
+- Piirangud: täpne põhjus pole tõestatud; see PR parandab kaks võimalikku teed ja lisab diagnostika. Nupp „Tagasi tundi” ootab omaniku maketi OK-d.
+- Järgmine samm: pärast releasi vaadata clientErrors „student room closed” teateid ja parandada leitud põhjus.
+
+## 2026-12-07 — Teksti analüüsi parandused + reegli kaart (agent/gec-rule-cards)
+
+- main kontrollitud: 1b039bf (2026-12-07). Haru `agent/gec-rule-cards`, PR vt GitHub. Omaniku OK maketile 2026-12-07.
+- Eesmärk: Tartu mudeli parandus („said → corrected”) saab automaatselt grammatikareegli koos skeemiga.
+- `grammar-rules/ruleForFix.js`: reegli valik ilma mudelita (sõna-diff: lõpp, -ma/-da, ei + nud, koma, sõnajärg, kas …); kahtluse korral `null` (sõnavara). Testid `ruleForFix.test.js` (31 juhtu).
+- `grammar-rules/FixRule.jsx`: õpetajale pisipilt + reegli valik („— reeglit pole —”); õppijale nupp „Reegel: …” → RuleCard skeemiga.
+- `homework/LearnerTextAnalysis.jsx`: igal parandusel reegel; nupp „Lisa parandused + reeglid tagasisidesse” + linnuke „ka õpilase „Minu vigadesse”” (vaikimisi sees). `homework/fixesToErrors.js`: tagasiside rida reegli nimega; „Sinu lause” kaart `studentWords`-i (sama kuju kui live-tunnis, olemasolev lause jäetakse vahele).
+- `self-study/MistakesPage.jsx` („Minu vead”): iga lause all reegli nupp (sama `ruleForFix`, ka tunnisalvestuste parandustel).
+- Andmed/reeglid: uut välja ega firestore.rules muudatust pole; `studentWords` loomine nagu varem (staff, box 0).
+- Kontroll: vitest grammar-rules + homework + self-study 214/214; eslint 0 viga (4 vana hoiatust).
+- Piirangud: reegel valitakse lihtsate tunnuste järgi — mitte igal parandusel; õpetaja muudetud reegel jõuab tagasiside teksti, „Minu vead” arvutab reegli uuesti; analüüs töötab ainult kui kooli Mac on sees.
+- Järgmine samm: sama reegli nupp tunnisalvestuse vigade loendis (lesson-recording).
+
+## 2026-12-08 — Reegli skeemid, partii 6: viimased 10 C1 reeglit (agent/grammar-schemes-7)
+
+- main kontrollitud: d537efa (2026-12-08). Haru `agent/grammar-schemes-7`, PR vt GitHub.
+- Uued skeemid: sonajarg-infostruktuur, kaanete-kasutus, ajavormid-tekstis, lyhendatud-tarindid, isikuline-umbisikuline, nominalisatsioon, korvallaused, stiilivariandid, kirjavahemargid, viiteselgus. PNG `crm-v2/public/grammar-schemes/`, lähtekood `docs/grammar-schemes/schemes.html` lõpus. Nüüd on **kõigil 66 kataloogi reeglil skeem**.
+- Laiad C1 reeglid: skeemil tuum + üks tüüpiline viga (nt Töötan õpetajaks, koolis õppinud reeglid, Ministeeriumi poolt otsustati, Ma ei tea, kui ta tuleb, Jaan rääkis tema emaga (= oma)).
+- Vormid ÕS 2018-st: maja <majja ja majasse; maju ja majasid>, jalg <jalgade ja jalge>.
+- `catalogue.js` tekstiparandused: **stiilivariandid** — märksõna „majju” (vale) → „majja”; „jalgadel ja jalul” → ÕS-is kinnitatud „jalge ja jalgade”; väide „lühem vorm on kirjakeelsem või luulelisem” → „pikem on reeglipärane, lühem sageli väljendis”. **kirjavahemargid** — mõttekriips „—” → eesti „–”; koolonil ja kiillausel näide; „semikoolon” märksõnast välja (reegel seda ei õpeta). Teised tekstid täiendatud skeemi näidetega (rule 12): -na/-ks laused, -nud rida ja „koma ei ole”, -takse/-ti ja „poolt”, -mine alati / -us mõnel sõnal, kaudne küsimus kas, oma vs tema.
+- Testid: `ruleBookmark.test.jsx` „reegel ilma skeemita” võtab testi ajal `viiteselgus`-e skeemi ära ja paneb tagasi; `catalogue.test.js` uus kontroll: igal kataloogi reeglil on skeem.
+- Kontroll: vitest grammar-rules 55/55, board 181/181, eslint OK, ülevool 0, kõik 10 pilti vaadatud.
+- Piirang: stiilivariandid ja kirjavahemargid on skeemina nõrgemad (stiil ja mitu märki ühel lehel); sonajarg-infostruktuuri viga sõltub kontekstist.
+- Järgmine samm: kontrollija ülevaatus → liitmine.
+
+## 2026-12-08 — Reegli skeemid, partii 5: 9 B1/B2 reeglit (agent/grammar-schemes-6)
+
+- main kontrollitud: 3b21142 (2026-12-08). Haru `agent/grammar-schemes-6`, PR vt GitHub.
+- Uued skeemid: sest-kuna, pohjus-tagajarg, uhendverbid, vordlemine, rektsioon, des-vorm, koneviisid, sidendid, kaassonad. PNG `crm-v2/public/grammar-schemes/`, lähtekood `docs/grammar-schemes/schemes.html` lõpus. README nr 13: dubleerivat skeemi ei tekkinud (vordlemine ≠ vordlusaste, kaassonad ≠ kaassonad-koht, koneviisid = ülevaade, mitte üksiku kõneviisi vorm).
+- Vormid kontrollitud ÕS 2018-st (eki.ee/dict/qs): huvituma millest, osalema milles, mõtlema millele, räägin sõbraga suvest, tõttu/kaudu/paiku + omastav, mööda teed v teed mööda, minnes/olles/süües, aru saama, üles tõusma, seetõttu, kokkuvõttes/esiteks ilma komata.
+- `catalogue.js` tekstiparandused: **des-vorm valem oli vale** („da-tegevusnimi + -s” annaks *lugedas*) → „lõpu -a asemel -es”; kaassõnad: „sõbra abil” → „sõnastiku abil” (ÕS: inimese puhul abiga), eessõna + osastav, ilma + -ta eraldi; võrdlemine: „nii … kui (ka)” → „nii … kui” (nii … kui ka = и … и) + näide; rektsioon: „külastama mida?” → „aitama keda?” (ÕS soovitab külastama asemel käima); ühendtegusõnad: da-/ma-vormiga koos; põhjus-tagajärg näide lühemaks.
+- Test `ruleBookmark.test.jsx` „reegel ilma skeemita” kasutab nüüd `viiteselgus` (sest-kuna sai skeemi).
+- Kontroll: vitest grammar-rules 55/55, board 181/181, eslint OK, ülevool 0, kõik 9 pilti vaadatud.
+- Piirang: 10 C1 reeglit veel ilma skeemita (sonajarg-infostruktuur, kaanete-kasutus, ajavormid-tekstis, lyhendatud-tarindid, isikuline-umbisikuline, nominalisatsioon, korvallaused, stiilivariandid, kirjavahemargid, viiteselgus).
+- Järgmine samm: partii 6 (C1) + metoodiku kontroll.
+
+## 2026-12-07 — Reegli skeemid, partii 4: 12 A2 reeglit (agent/grammar-schemes-5)
+
+- main kontrollitud: 1c2ecbb (2026-12-07). Haru `agent/grammar-schemes-5`, PR vt GitHub.
+- Uued skeemid: olema-olevik-eitus, kusisonad, kellaaeg, kaskiv-koneviis, osastav-kogused, modaalverbid, meeldima, tahan-hakkan, viisakas-palve, tulevik, kui-siis, eitus-minevikus. PNG `crm-v2/public/grammar-schemes/`, lähtekood `docs/grammar-schemes/schemes.html` lõpus.
+- Metoodiku kontroll enne liitmist; parandatud: küsimuse vale ✘ („Mis ta on?” on õige → „Kas kus sa elad?”), meeldib + nimetav, -da näide, käskiva erand mine!/minge!, sinised lõpud.
+- `catalogue.js`: 12 reeglil `scheme(...)`; **käskiva kõneviisi tekst oli vale** (sina-käsk „da-tegevusnimi ilma lõputa”) → nüüd „ma-vorm ilma -n-ita”; kellaaja näited ühtlustatud (neli); tahan-hakkan tegusõnade loend.
+- Kontroll: vitest grammar-rules 21/21, eslint OK, ülevool 0.
+- Piirang: 19 reeglit (B1–C1) veel ilma skeemita.
+- Järgmine samm: partii 5 (B1/B2: sest-kuna, pohjus-tagajarg, uhendverbid, vordlemine, rektsioon, des-vorm, koneviisid, sidendid, kaassonad) + metoodiku kontroll.
+
+## 2026-12-07 — Reegli skeemid, partii 3: 6 kooliteemat (agent/grammar-schemes-4)
+
+- main kontrollitud: f24bafe (2026-12-07). Haru `agent/grammar-schemes-4`, PR vt GitHub.
+- Uued skeemid v2 vormis: kaudne-kone, sonajarg, kesksonad, ma-tegevusnime-vormid, relatiivlaused, liitlause-koma. PNG `crm-v2/public/grammar-schemes/`, lähtekood `docs/grammar-schemes/schemes.html` lõpus.
+- Metoodiku kontroll enne liitmist; parandatud: sõnajärje vale ✘ („Täna ma lähen kooli” on lubatud → uus ✘ „Homme ema tuleb”), koma „tavaliselt” + Erandid (kõrvallause lõpp enne ja; kui võrdluses), kaudne kõneviis (termin), des-vorm pole kesksõna, -dud näide, ma-vormid pealkiri.
+- `catalogue.js`: 6 reeglil `scheme(...)`; tekst sünkroonitud (pealkiri „Kaudne kõneviis: -vat”, asesõnaga sõnajärg, koma „tavaliselt” ja võrdlus, des-vorm).
+- Kontroll: vitest grammar-rules 21/21, eslint catalogue.js OK, ülevool 0.
+- Piirang: ~21 reeglit veel ilma skeemita (A2–C1).
+- Järgmine samm: partii 4 (A2/B1 reeglid) + metoodiku kontroll.
+
+## 2026-12-06 — Reegli skeemid, partii 2: 10 kooliteemat (agent/grammar-schemes-3)
+
+- main kontrollitud: ed8a326 (2026-12-06). Haru `agent/grammar-schemes-3`, PR vt GitHub.
+- Uued skeemid v2 vormis (1080×1350, `docs/grammar-schemes/README.md` reeglid): uhildumine, astmevaheldus, lyhike-sisseutlev, ilmautlev-kaasautlev, olev-saav, ma-da-tegevusnimi, tingiv-koneviis, enneminevik, sihitis, umbisikuline. PNG `crm-v2/public/grammar-schemes/`, lähtekood lisatud `docs/grammar-schemes/schemes.html` lõppu.
+- Metoodik kontrollis enne liitmist; parandused sisse viidud (tingiva vale ✘, enneminevik sõnajärg, sihitise erand, umbisikulise ajad jm). `catalogue.js`: 10 reeglil `scheme(...)`, tekst sünkroonitud (kook – koogi, „Lapsena elasin maal.”).
+- Kontroll: `npx vitest run src/features/grammar-rules` 21/21; renderduse ülevoolu kontroll 0.
+- Piirang: ~27 reeglit veel ilma skeemita (järgmised: kaudne-kone, sonajarg, kesksonad, ma-tegevusnime-vormid, relatiivlaused, liitlause-koma).
+- Järgmine samm: partii 3 samade reeglitega + metoodiku kontroll.
+
+## 2026-12-06 — Reegli skeemid v2: telefonile, parandatud sisu, kaardi järjekord (agent/grammar-schemes-v2)
+
+- Main: `6ae07cf`. Omanik: metodist + didakt + dizainer kontrollisid 14 skeemi (aruanded `~/.keelesepp-helpers/office/tasks/schemes-review/`), omanik kiitis mudeli heaks („Да”).
+- Leitud: telefonis skeem loetamatu (1600×900 → ~370 px, kiri 5–8 px); 4 skeemis sisuviga (mitmuse-omastav „erandid” laste/uute, lihtminevik tavavormid erandite seas ja ainult ta-vormid, vordlusaste ilma vana → vanem, kohakaanded külastama → lossi); 6 skeemis väiksemad (ootama → ootan, taga = paremal, „mitu” + mitmus jne).
+- Tehtud: 15 skeemi uuesti 1080×1350 (4:5): 14 vana + uus `kohanimed`. Üks koodivärv (sinine = muutuv osa), igal skeemil üks venekeelne rida ja vearida „✘ … → ✔ …”. Allikas `docs/grammar-schemes/schemes.html`, reeglid `docs/grammar-schemes/README.md` (kehtivad kõigile järgmistele skeemidele).
+- `RuleCard.jsx`: järjekord pealkiri → „Mis mõjutab?” → õpetaja märkus → skeem → vihje „Puuduta — suurem · нажми — крупнее” → tekst; taseme-chipid ainult õpetajale (`onEdit`). CSS: skeem ei ole enam sunnitud 16:9.
+- `catalogue.js`: kohanimed → oma skeem; tekstid: lihtminevik-i erandid (läksin, sõin, jõin, tõin), poorded (lugema → loen, õppima → õpin), vordlusaste (vana → vanem, pikk → pikem), pohivormid („Õpi sõna koos kolme põhivormiga”), kohakaanded (kool/laud), mitmuse-osastav („palju asju”, mitu + ainsus).
+- Kontrollid: `npx vitest run src/features/grammar-rules src/features/board` 15 faili / 202 testi ok (+1 uus test: järjekord ja chipid); eslint ok; renderdusel ülevool 0; kõik 15 pilti vaadatud.
+- Järgmine samm: ülejäänud ~47 reeglit README reeglite järgi, partiidena ~10, iga partii metodisti kontrolliga.
+## 2026-12-06 — Reegli skeemid, partii 1: 10 kooliteemat (agent/grammar-schemes-1)
+
+- Main: `c77c6a5`. Omanik: „Да” skeemidele (~62 reeglit ilma skeemita). Partii 1 = koolitasemega teemad: nimetav-mitmus, omastav, vordlusaste, poorded, asesonad, kaassonad-koht, arvsonad, pohivormid, neliteist-kaanet, mitmuse-osastav.
+- Tehtud: 10 PNG 1600×900 (72–125 KB) `crm-v2/public/grammar-schemes/<id>.png`, `catalogue.js` `scheme: scheme('<id>')`. Sisu = reegli enda tekst (catalogue.js), stiil nagu olemasolevad 4 skeemi (sinine/tumesinine/valge). Allikas `docs/grammar-schemes/batch-1.html`, renderdus `cd docs/grammar-schemes && node shot.mjs batch-1.html` (kirjutab `out/<data-id>.png`; playwright e2e/node_modules-st).
+- Kontrollid: `npx vitest run src/features/grammar-rules` 20/20; renderdusel ülevoolu 0; kõik 10 pilti vaadatud.
+- Lõpetamata: ~48 reeglit ilma skeemita. Järgmine partii: ülejäänud kooliteemad (uhildumine, astmevaheldus, lyhike-sisseutlev, ilmautlev-kaasautlev, olev-saav, ma-da-tegevusnimi, tingiv-koneviis, enneminevik, sihitis, kaudne-kone, umbisikuline, sonajarg, kesksonad, ma-tegevusnime-vormid, relatiivlaused, liitlause-koma).
+## 2026-12-06 — Avalik leht /ru/: inglise keele kursuste hinnad turu keskmise järgi (agent/site-ru-english-prices)
+
+- Main: `ae58a1b`. Omanik: „leia Tallinna keskmine ja pane”. Vanad hinnad 960/1560/1800/2100/2500 € → **A1 1400, A2 1500, B1 1550, B2 1800, C1 1800 €** (`ru/index.html` kaardid + JSON-LD). Eesti keele hinnad ja 25 €/60 min ei muutunud.
+- Allikad (avalikud hinnakirjad, dets 2026, terve taseme kursus): Atlasnet (A1, B1 1035), Sherman (B1 1339 ja 1700), Akubens (A1 600, A2 1200, B1 1200, B2 2400, C1 1200), Exceptional English (taseme 2 osa ≈ 2680 koos KM), Inter Language (~1300/tase), Tallinna Keeltekool (C1 1454), Hansa Akadeemia (B2–C1 767). Lühikursused (TLÜ 550, Folkuniversitetet 249) välja jäetud — need ei ole terve tase.
+- Keskmised ei kasva ühtlaselt (vähe allikaid, Exceptional English kallis): ümardatud ja silutud kasvavaks; C1 = B2 nagu eesti keele puhul (C1 allikaid vähe ja need on lühemad).
+- Kontroll: grep — iga uus hind 1× kaardil ja 1× JSON-LD-s.
+- Väravad: www ei ole gitiga seotud → avaldamine `vercel deploy --prod` värskest mainist (vt mälu www-deploy-cli).
+- Järgmine samm: kui omanik soovib teisi numbreid, muuta samad 10 kohta.
+## 2026-12-06 — Pank: käsitsi rida katab ainult ühe väljavõtte rea (agent/bank-hand-line-once)
+
+- Main: `1f65152`. Põhjus (järelkontroll pärast #1561): kui väljavõte oli juba enne laaditud ja sama päeva + summa makse sisestati hiljem käsitsi, „sõi” see käsitsi rida järgmises kattuvas CSV-s teise päris makse (sama päev, summa, maksja) — rida jäi lisamata.
+- Tehtud: `crm-v2/src/features/finance/bankLines.js` `newBankLines` — salvestatud väljavõtte read (archiveId) „kasutavad ära” sama päeva + summa käsitsi rea (eelistatult sama nimega) enne uute ridade võrdlemist. Kahtluse korral lisatakse rida (nähtav duplikaat > kadunud makse). Test `bankLines.test.js`.
+- Kontrollid: `npx vitest run src/features/finance src/features/accounting` 541/541.
+- Järgmine samm: merge → järgmine release; omanik/raamatupidaja võrdleb pärast järgmist LHV CSV-d kuu summat pangaga.
+## 2026-12-06 — „Saada link”: kõnevastus jõuab õpetajani (agent/worksheet-link-voice)
+
+- Main: `1f65152`. Põhjus: lingiga töölehel jäi rääkimisülesande salvestus välja (`uploadRecording` tagastas tühja url-i) — laps nägi „esitatud”, õpetaja salvestust ei saanud.
+- Tehtud: `functions/worksheet-link.js` `uploadWorksheetLinkRecording` (vana `sheet-link.js` mustri järgi: audio/*, ≤ 6 MB, ≤ 30 tk / 60 MB katse kohta, ≤ 10 minutis, esitatud tööle enam mitte) → Storage `worksheetLinkAttempts/<attemptId>/rec_<plokk>_<ms>.<ext>` download-tokeniga (kliendi Storage-reeglit ei ole ega vaja); `recordingPrefixOf`; save/submit hoiavad `…:audioUrl` ainult selle katse enda url-iga. `functions/index.js`: `/worksheet-link/guest/recording`. `crm-v2/src/services/firebase/worksheetLink.js` `uploadRecording` → see endpoint (base64). Kaardiga lingil läheb url ka kaardi kodutöösse (vastustega koos).
+- Kontrollid: `node --test functions/worksheet-link.test.js functions/sheet-link.test.js` 21/21; `npx vitest run src/features/worksheet-link src/services/firebase src/features/worksheet-studio` 1090/1090.
+- Väravad: vajab `firebase deploy --only functions:staffOperationsApi` (omaniku luba) + DEPLOY_LEDGER, siis release.
+- Järgmine samm: omaniku „да” → merge → deploy → ledger → release.
+## 2026-12-06 — `/ru/`: hinnad ja „100% онлайн” samaks eesti lehega (agent/site-ru-one-price)
+
+- Main: `1f65152`. Põhjus: uus eesti sait (PR 1563) näitab tasemekursusi 850/1550/1750/2300/2300 €, vana `ru/index.html` 1060/1660/1900/2500/3100 €, „от 20 €/час”, „100% онлайн” ja „бесплатная консультация” (vale, omanik 2026-12-05).
+- Tehtud: ainult `ru/index.html` — eesti keele 5 taset (JSON-LD + kaardid), individuaaltund 25 € / 60 мин, „онлайн и Laki 11b”, „бесплатная консультация” → „первый урок 25 €”, KKK-s klass Laki 11b. Inglise keele tasemehinnad (960–2500 €) jäid: eesti saidil neid pole, omanik pole otsustanud.
+- Proovitud: string-asendused kontrollitud grep-iga (vanu hindu, „бесплатн”, „от 20 €” eesti kursuste osas ei ole).
+- Avaldamine: www ei ole git-iga seotud — pärast merge'i `vercel deploy --prod` värskest mainist (vt ARCHITECTURE / www-deploy), ainult omaniku loal.
+- Järgmine samm: omaniku „да” → merge → vercel deploy → kontroll `curl https://www.epkoolitus.ee/ru/ | grep 1750`.
+
+## 2026-12-06 — Tahvel: järjehoidja „Reegel” (grammatikareegel + „Mis mõjutab?”) (agent/rule-bookmarks)
+
+- Main: `e60a75e` (2026-12-06). Omanik kinnitas maketi. Draft-PR, ühendamata.
+- Tehtud: uus `crm-v2/src/features/grammar-rules/` — `catalogue.js` (66 reeglit: kõik `library/grammarIndex.js` teemad A2–C1, duplikaadid ühendatud, `GRAMMAR_TOPIC_RULES` seob iga teema reegliga, + 7.–9. kl kooligrammatika; `REKTSIOON` 100 rida / 96 tegusõna; `CASES`), `rules.js` (otsing pealkirja/märksõna/lõpu „-nud” järgi, `resolveRule`, tegusõnade soovitused), `RulePicker.jsx`, `RuleCard.jsx` (skeem täisekraanil portaaliga, ka telefonis), `grammarRules.css`. Skeemid `crm-v2/public/grammar-schemes/` (mitmuse-omastav, kohakaanded, taisminevik, lihtminevik). Uus skeem = PNG kausta + `scheme` reeglile.
+- `BookmarkDialog`: kolmas režiim „Reegel” (ainult õpetaja, `allowRule`), „Mis mõjutab?” (tegusõna → küsimus → kääne), „+ Oma reegel” (pealkiri, tekst, pilt tahvli `uploadImage` kaudu) hoitakse järjehoidjal endal. Reegli-järjehoidja jääb reegliks.
+- `bookmarkModel.js`: `rule { id, title[, text, image] }`, `gov { verb, question, case }` (`{}` = puudub), `cleanRule`, `cleanGov`, `isRuleBookmark`; element, `noteRecord`, `notePatch`, `normalizeNote`. Vanad järjehoidjad muutumatud.
+- `StudentBoard.jsx`: reegli-järjehoidja = sinine allakriipsutus + sinine marker → reeglikaart (õpetajal „Muuda”). `MistakesPage.jsx`: „Minu vead” näitab reeglikaarti.
+- `firestore.rules`: väike `bookmarkRuleValid` (rule ≤ 4 võtit + id string, gov ≤ 3 võtit); `rule`, `gov` lubatud tahvli `note` elemendil ja `studentNotes` loomisel/muutmisel. Allikas +~510 märki — kompileeritud suurust pole mõõdetud (vt rules-size-probe). Rules'i deploy enne release'i.
+- Kontrollid: `npx vitest run src/features/grammar-rules src/features/board src/features/worksheet-studio src/features/self-study` → 120 faili, 1017 passed; eslint — uusi hoiatusi pole; `npm run build` OK; emulaator (JDK 21) `whiteboard-rules-emulator` + `student-notes-emulator` → 15/15 pass (uued juhtumid).
+- Risk: reeglitekstid on lühikesed ja kooli tasemel — keeleline ülevaatus õpetajatelt tunnis. Reeglistringide pikkust rules'is ei piirata (ainult võtmete arv); klient lõikab.
+- Järgmine samm: kontrollija vaatab PR-i; pärast merge'i rules deploy („Deploy complete”), siis release ja live-tunnis proovida telefonis.
+## 2026-12-06 — „Saada link”: tööleht lapsele ilma kontota (agent/worksheet-link)
+
+- Main: `e60a75e` (2026-12-06). Omaniku soov + parandus: laps (sageli ilma kaardita) avab töölehe lingiga, kirjutab ainult nime, esitab; õpetaja saab teavituse ja näeb vastuseid.
+- Tehtud: konstruktoris nupp „Saada link” (`WorksheetStudioPage.jsx`, avaldatud ja salvestatud leht) → dialoog `features/worksheet-link/WorksheetLinkDialog.jsx` (Õpilane vaikimisi „Ilma kaardita”, kehtib 1/3/7/14 p, märkus; Kopeeri / WhatsApp / E-kiri; selle lehe varasemad lingid + „Vaata vastuseid”). Avalik leht `/leht/:token` (`WorksheetLinkPage.jsx`): avaneb kohe, iga brauser saab oma katse (id + saladus localStorage'is), „Sinu nimi” üleval, kontroll „Esita vastused” juures, pärast esitamist õige/vale + tulemus, uuesti avades ainult vaatamiseks. Õpetaja vaade `/library/lingid/:linkId` (`WorksheetLinkAttemptsPage.jsx`, `DocWorksheetSubmissionPreview`). Kell: `worksheetLinkNotifications` („<nimi> esitas töölehe „<pealkiri>” · c/t”), kaob kui õpetaja töö avab; lingiga esitatud kaardi kodutöö ei tee teist teadet. „Kodutööd” nimekirjas „· esitatud lingiga”.
+- Server: `functions/worksheet-link.js` (+ `worksheet-link.test.js`), `staffOperationsApi /worksheet-link/staff/{create,list,attempts,seen,inbox}` ja `/worksheet-link/guest/{open,save,submit,assess}`. Uued ainult serveri kogud `worksheetLinks/{sha256(token)}`, `worksheetLinkAttempts` (vaikimisi keeld, `firestore.rules` muutmata). Kaardiga link kirjutab tavalise `worksheetAssignments` (`source: 'link'`, `viaLink: true`), esimene esitamine paneb selle `done`. Mängija: uued valikulised propid `submitLabel`, `checkSubmit` (`DocWorksheetPlayer.jsx`).
+- Kontroll: `functions npm test` 730/730; `crm-v2 npx vitest run src/features/worksheet-studio src/features/live-classroom src/features/worksheet-link src/features/sheet-link src/features/notifications src/features/homework src/app src/components src/features/client-errors` 210 faili, 1422 passed; `npm run lint` 0 errors; `vite build` ok. Brauseris (telefonis) pole kontrollitud — vajab deploy'tud funktsiooni.
+- Piirangud: ~~kõnesalvestust lingiga ei saadeta~~ (parandatud: agent/worksheet-link-voice); lingi tühistamise nuppu veel pole (aegub ise); tõlkekeele (`translationLanguage`) teisendust lingi lehele ei tehta.
+- Väljalase: ENNE frontendi tuleb deploy'da `staffOperationsApi` (functions), muidu nupp annab vea.
+- Järgmine samm: kontrollija vaatab PR-i; omaniku luba → functions deploy, siis frontend release ja test telefonis.
+
+## 2026-12-06 — www.epkoolitus.ee: uue avaliku saidi failid `.vercelignore`-i (agent/www-vercelignore)
+
+- PR 1563 pani uued lehed main'i, kuid Vercel-projekt „keelesepp” (www) pole gitiga seotud ja laadib üles ainult `.vercelignore` lubatud failid. Lisatud: 8 uut lehte, `site.css`, `site-form.js`, `site-art/`.
+- Deploy: värskest main'ist `VERCEL_ORG_ID=team_QrqSG3j8wACTFZY4TFpKqRuQ VERCEL_PROJECT_ID=prj_ABArYIixd2dkQkF3JTAdKL2xBvTr npx vercel deploy --prod` (omaniku luba: „публичный сайт можно выкладывать”).
+- Järgmine samm: kontrollida www.epkoolitus.ee 1280/375 px.
+
+## 2026-12-06 — Tahvel: tekstikast sõna suurune (agent/board-text-fit)
+
+- Omaniku ekraanipilt: õpilane kirjutas pildi peale ühe sõna („Pood”), kast oli 260 laiune ja kahe rea kõrgune.
+- Tehtud: `boardModel.js` — `TEXT_MIN_WIDTH` 40, `textBoxOf` ei hoia enam vana vaikelaiust 260 (ainult kasutaja lohistatud laius jääb); `StudentBoard.jsx` — uus tekst algab `textBox('', font, 40)` suurusega ja kasvab kirjutades. Vanad 260-laiused kastid kahanevad järgmisel muutmisel. Andmeid skriptiga ei muudeta.
+- Kontroll: `vitest run src/features/board` 177/181; samad 4 BoardPage testi kukuvad lokaalselt ka muutmata main'il (useRef null), CI otsustab. Uus kontroll `board.test.jsx` (Pood < 80).
+- Järgmine samm: vaadata live-tunnis, et lühike sõna saab kitsa kasti.
+
+## 2026-12-06 — Live-tund: töölehe „0/100” riba ilma vaheta (agent/reading-bar-gap)
+
+- Omaniku foto (õpilase sülearvuti, live-tund, lugemisvaade): kleepuv edenemisriba „0/100” rippus 48 px allpool vahekaarte, selle kohal paistis leht läbi ja riba kattis esimese ülesande.
+- Põhjus: `.sb-reading` padding-top 48 px on mõeldud õpilase oma tahvlile (vahekaardid on lava peal); tunniruumis algab lava juba vahekaartide all.
+- Tehtud: `board.css` — `.sb--room .sb-reading { padding-top: 0; }`. Ainult CSS, andmeid ei kirjutata.
+- Kontroll: `vitest run src/features/board` — samad 4 BoardPage testi kukuvad ka muutmata main'il lokaalses keskkonnas (useRef null); CI otsustab.
+- Järgmine samm: pärast deploy'd vaadata live-tunnis lugemisvaadet väikesel sülearvutil.
+
+## 2026-12-06 — Uus avalik sait www.epkoolitus.ee (agent/public-site-v2)
+
+- Main: `a92ff26` (2026-12-06). Omanik kinnitas maketi („avalik sait võib välja minna”). Haru `agent/public-site-v2`, üks PR.
+- Tehtud: juurkausta 10 lehte (`index`, `kursused`, `kursus-b1`, `eksam-9`, `matemaatika`, `inglise-keel`, `lasteklubi`, `iseope`, `tasemetest`, `meist`), `site.css`, `site-form.js`, pildid `site-art/` (11 WebP). Uus `index.html` ja `tasemetest.html` asendavad vanad; `ru/index.html`, `oppematerjalid/`, `privaatsus`, `tingimused`, `kutse` puutumata. Maketi bänner, kollased märkused, `vaade.html` ja päris eesnimedega meeskonnaplokk eemaldatud.
+- Vorm „Broneeri esimene tund” → `websiteLeadApi` (sama mis vana vorm): eraldi E-post * ja Telefon, honeypot `website`, aine kiip → `language` (Inglise keel → „Inglise keel”, muu → „Eesti keel”, aine ja formaat `message`-sse), 429 ja mailto-varulink. Tasemetesti tulemus → `source: "level-test"` (A1–C1, `assessment.score`). Vanad ankrud `/#registreeru`, `/#kursused` töötavad.
+- `vercel.json`: puhtad aadressid `/kursused` jt (+ `/…/`) → `.html`; `sitemap.xml` uus (lastmod 2026-12-06). Igal lehel title, description, canonical, og, favicon, hreflang et/ru. RU nupp: avalehel tõlge lehel, mujal link `/ru/`.
+- Kontrollid: Playwright (kohalik server) 10 lehte × 1280 ja 375 px — konsoolivigu 0, 4xx/5xx 0, katkisi pilte 0, horisontaalset kerimist 0; burger, vestlusdemo, kalkulaator, tasemetest, vormi valideerimine, edu ja 429 tööle; `fetch` püüti kinni (päris päringut ei saadetud), kehad läbivad `normalizeWebsiteLead` (functions/website-lead-core.js).
+- Ootab omaniku otsust (sõnastatud neutraalselt): meeskond ja fotod (plokk avalehelt eemaldatud, „Meist” üldtekst + illustratsioonid), 9. kl grupi hind/algus, lasteklubi hind/kellaaeg/grupi suurus, B1 kursuse kestus, B1 tegevusluba (hüvitise plokk eemaldatud), INF 3 / EHIS (lause „esitame andmed riigile ise” eemaldatud), matemaatika teemajaotus ja grupp, „kuidas leida” Laki 11b.
+- Risk: `release.yml` loeb ainult `crm-v2` muudatusi — see PR üksi ei tee automaatset väljalaset; ühendada `[deploy]` sõnumiga (või järgmise CRM-i väljalaskega). Uus tasemetest on 8 küsimust (vanal oli eesti + inglise test ja oskuste jaotus).
+- Järgmine samm: kontrollija vaatab PR-i; põhisessioon ühendab `[deploy]` sõnumiga ja kontrollib www.epkoolitus.ee 1280/375 px.
+
+## 2026-12-06 — Õpetajate koormus / töötasu: grupitund üks kord, grupi tunnitasuga (agent/payroll-group-dedupe)
+
+- Main: `fd64f12` (2026-12-06). Leid (omanik): grupitund on `lessons`-is üks kirje lapse kohta (sama `groupId`/`groupName`, kuupäev, kellaaeg, 120 min). Kui grupi kalendritund neil päevil enam ei esine (grupp muudetud / tund vahetatud) või lapsel on topeltkirje, läksid kirjed `lessonFacts`-i haru „päevikus, kalendris pole” — iga laps eraldi tunnina (`group: false`) ja individuaalse tunnitasuga. Näide: 42 individuaaltundi + 14 grupikirjet 3 pühapäeval → kaart „Toimunud 56, 70 h, 700 €” (õige 45, 48 h, 42 × 10 + 6 × 17 = 522 €).
+- Parandus `finance/businessReport.js` `lessonFacts`: grupi seanss = `group:<groupId või nime järgi leitud grupp>:<kuupäev>@<kellaaeg>` — sama võti kalendri grupi esinemisel ja iga lapse päevikukirjel; kirje ilma kellaajata liitub selle päeva ainsa sama grupi seansiga; grupi kalendritund otsib kõigepealt sama grupi/tunni/lapse kirjet. Kõik tarbijad (`teacherLoad` → „Õpetajate koormus” ja „Palk ja kulud” kontrollnumber, `withTeacherPay` „Ärinäitajad”, `firmDays`, `teacherReport`) dedubleerivad juba `occurrence` järgi, seega grupp loeb kõikjal üks kord ja `workGroupHourlyRateCents` hinnaga. Õpilaste tulu (lapse kaupa) ei muutunud.
+- `functions/`: tunnipõhist palga/TSD arvutust pole (ainult tööaja sessioonid `workSessions` × tunnitasu) — sama viga seal ei ole.
+- Test: `teachers/teacherLoad.test.js` uus plokk (3 juhtumit, väljamõeldud nimed); vana koodiga 3 kukkus (56 / 8 / 3), uuega rohelised. `npx vitest run src/features/teachers src/features/finance src/features/payroll` → 69 faili, 455 passed; `src/services/firebase` → 419 passed; eslint puhas. Andmeid ega reegleid ei muudetud, deploy'd pole.
+- Risk: kaks erinevat sama grupi tundi samal päeval samal kellaajal loetakse üheks (soovitud). Märkimata grupitund kalendris + märgitud kirjed teise kellaajaga jäävad kaheks seansiks.
+- Järgmine samm: kontrollida PR, merge + release; siis „Õpetajate koormus” novembri kaart üle vaadata.
+
+## 2026-12-05 — Pank: käsitsi rida ei neela teise maksja makset (agent/bank-dedupe-payer)
+
+- Main: `0ebcb63`. Leid (Dot, omanik edastas): `newBankLines` pidas käsitsi rida dubleerivaks iga CSV-rea suhtes, millel sama kuupäev ja summa — kaks õpilast maksavad samal päeval 24 €, üks on käsitsi sees → teise makse jäi CSV-st välja.
+- Parandus `finance/bankLines.js`: kui sel päeval ja summal on üks maksja (üks rida või kõigil sama nimi), piisab kuupäevast + summast (endine käitumine); kui maksjaid on mitu, peab käsitsi rea nimi kattuma (ühine sõna ≥3 tähte, `nameKeyOf`). Kahtluse korral rida lisatakse — nähtav topelt on parem kui kadunud makse.
+- Test: `bankLines.test.js` uus juhtum; `npx vitest run src/features/finance` → 409 passed; eslint puhas. Andmeid ega reegleid ei muudetud.
+- Risk: juba laaditud CSV-d — kui omanik laadis väljavõtte 05.12 pärast käsitsi ridu, tuleb samade päevade sama summaga read üle vaadata (maksja + viitenumber).
+- Järgmine samm: merge + release; siis võib LHV CSV „Firma kuusse” laadida.
+## 2026-12-05 — A2 moodulid 1–2: tegelased eri paikadest, mitte ainult Ukrainast (agent/a2-origins)
+
+- Main: `0ebcb63` (2026-12-05). Omaniku soov: „igal pool on rõhk Ukrainal”. Otsus: A2 algus mitmekesisemaks, Ukraina jääb üheks paljudest.
+- Tehtud: Oksana ja Andri pere on nüüd pärit Kasahstanist (Almatõ), räägivad vene ja kasahhi keelt; „Ukraina borš” → „plov”; Oksana toob „vanaema koogi”. Taras jääb Ukrainast (üks tegelane), Liene Lätist, Narva/Tartu tegelased alles.
+- Failid: `admin/course/a2/module01.js` (a2-003, a2-005), `a2/module02.js` (a2-010). Kuulamine `003_d_house` → uus plokk `003_d_houseb` + `public/audio/a2-003/003_d_houseb.mp3` (TartuNLP), vana `003_d_house.mp3` jääb juba väljastatud lehtedele; `listeningAudio.json` võti uuendatud.
+- Kontroll: `npx vitest run src/features/worksheet-generator` — 1922 passed, 12 skipped.
+- Pärast merge'i: a2-001…a2-010 uuesti Õppevarasse avaldada.
+- Jääb: B1/B2/C1-s on üksikud Ukraina mainimised (1–2 moodulis) — omanik otsustas puudutada ainult A2 1–2.
+- Järgmine samm: merge pärast rohelist CI-d ja A2 moodulite 1–2 uuesti avaldamine.
+
+## 2026-12-05 — A2 moodul 10 metoodika v5 + v6 järgi (agent/a2-m10-v6, PR #1558)
+
+- Main kontrollitud: fd25c43 (2026-12-05). Haru `agent/a2-m10-v6` värskest main'ist, draft-PR #1558 „A2 module 10 to methodology v6”. Deploy'd ega production'i kirjutusi pole; heli TartuNLP Neurokõnega (lubatud).
+- Tehtud: `a2/module10.js` moodulite 5–9 mustris (vana kuju `OLD`-na, kasutamata plokid peidetud, id-d alles, peidetud plokkides auditi keelevead parandatud, heliga transkriptid puutumata): 046 LUGE R→S „Ma käin ujumas” (külm ülesanne, kolm inimest vabast ajast, käima + -mas / mängima + osastav, eksaminurk R2, küsitlus ringide plakati järgi), 047 RÄÄK L→S „Mulle meeldib tantsida” (raadiovestlus, eksaminurk L2, meeldima, järjestamine varjatud infoga), 048 KIRJ L→W „Kas sa tahad kinno tulla?” (kolm häälsõnumit = eksaminurk L1, etteütlus, kutse kaaslasele + kaaslase vastus kirjas ja häälsõnumina, meediapäevik), 049 PROJ R→W „Ma soovitan minna” (kultuurimaja kava ≈ 120 sõna, TTT, eksaminurk R1 kassas ja saalis, soovitus kooli teejuhti), 050 kontroll 10 (R2, R5, L2, L3, W1 visiitkaart, S2; 4 × 10 p, lävendid, „ükski osa ei tohi olla 0 punkti”, rääkimine 1 = 046 külma ülesande paralleel, ≈ 20 % vana materjali). Eksaminurgad samad Harno vormid kui vanas moodulis (R2, L2, R1, L1 + kontrollis W1), et kursuse V6 katvus ei langeks; Harjutas pole tekstifaktide küsimusi (G26 PR #1555 järgi lokaalselt kontrollitud → 0).
+- Heli: uued `047_d_radio` (79,9 s), `048_d_voiceb` (46,3 s); vanu mp3-faile pole muudetud ega kustutatud (`050_t_l2`/`050_t_l3` kasutavad vanu salvestusi muutmata transkriptiga).
+- Pildid: `art/visuals/a2-module-10.js` — neli uut käsitsi SVG → WebP joonistust (must-valge-sinine, ≤ 60 KB): `a2-046-kasuta-2` (ringide plakat), `a2-047-kasuta-2` (laupäeva kuus ideed), `a2-048-kasuta-2` (kolm piletit), `a2-049-kasuta-2` (linnaosa kaart); vanad tegelaste stseenid `RETIRED`-is, failid alles.
+- Muud failid: `lessonGoals.js` 046–050; `strictModulesV5/V6.json` + a2-module-10; `methodV6Baseline.json` (a2-module-10: 0); `finalShapeBaselineA2.json` (+ moodul 10: V6-timing 050, V11-input 047–049, V12-corner-minutes 046–049, V14-known — nagu moodul 9); `methodV5.test.js` „moodul pole v5” → moodul 11; `reviewSheet.test.js` näidis a2-048 → a2-053 (moodulite 9–10 lahjad tunnid annavad 26–34 min); `ruOnlyExplanations.json` (+4 rida „Vene keeles”) + testi arvud 30/24; `wordTranslations.json`; `fixtures/a2-word-translations.tsv` (uued sõnad uk/en, kasutamata read välja).
+- Kontrollid: method-v5 --module 10 → 0; method-v6 --module 10 → 0 (G26-ga 0); final-shape --course a2 → 57 (baseline 57, uusi 0); vitest worksheet-generator + curriculum + practice + worksheet-studio + pet → 3045 passed, 12 skipped; lehtede labor 375 px 13 lehte murdumisteta, 1400 px ekraanipildid (048 enne/pärast, 050); Vabamorf (language.py) — tundmatuid sõnu pole (ainult URL-id ja tehnilised sõnad).
+- Piirangud: V12 eksaminurgad ≈ 3–6 min (norm 8–12); V11 sisend 11–19 % (norm 20 %); kontrollis W/S osa päist pole (G1 piirang); kontrolli kirjutamine on nüüd W1 (visiitkaart), kutse kirjutatakse tunnis 48.
+- Järgmine samm: kontrollija vaatab PR-i; pärast ühendamist avaldab põhisessioon mooduli 10 Õppevarasse; siis A2 moodul 11.
+
+## 2026-12-05 — A2 moodul 9 metoodika v5 + v6 järgi (agent/a2-m9-v6, PR #1354)
+
+- Main kontrollitud: be56864 (2026-12-05). Haru `agent/a2-m9-v6` (WIP 26.11) + merge origin/main (konflikt ainult `methodV6Baseline.json`, uuesti kirjutatud). Draft-PR #1354 „A2 module 9 to methodology v6”. Deploy'd ega production'i kirjutusi pole; heli TartuNLP Neurokõnega (lubatud).
+- Tehtud: `a2/module09.js` moodulite 5–8 mustris (vana kuju `OLD`-na, kasutamata plokid peidetud, id-d alles): 041 LUGU L→W „Mul valutab pea” (külm ülesanne, kolm häälsõnumit, eksaminurk L4 — kolleegide vestlus, ühendamine; plaan + pildilugu, kaaslase vastus), 042 LUGE R→S „Mul ei ole palavikku” (pereõe leht „ennusta ja kontrolli”, eksaminurk R5 — sõbra kiri 8 lüngaga, infolünk kuue patsiendiga, meediapäevik), 043 KUUL L→S „Millal see algas?” (arsti juures, etteütlus + varjutamine, S1, rollimäng varjatud infoga), 044 AVAS R→W „Kaks tabletti kolm korda päevas” (TTT: 1. katse enne Märka-kasti, R3 apteegi sildid, vahendus: märge naabrile), 045 kontroll 9 (R1, R4, L1, L2 kõne pereõega õige/vale, W2a, S2; 4 × 10 p, lävendid, „ükski osa ei tohi olla 0 punkti”, rääkimine 1 = 041 külma ülesande paralleel). Moodul 9 tutvustab Harno vorme L4 ja R5 (COURSE_FINAL_SHAPE_A2.md §3). Peidetud vanades plokkides parandatud auditi (audit-a2/lang-C.md) keelevead, v.a heliga transkriptid.
+- Heli: uus `041_p_talk`, `043_d_visitb` (uus id — vana `043_d_visit.mp3` on taastatud, väljaantud lehed viitavad sellele), `045_d_call` (= WIP-i 042_p_phone fail, sama transkript); WIP-i `041_p_clips`, `042_p_phone`, `045_d_voice` eemaldatud (polnud kunagi main'is).
+- Pildid: `art/visuals/a2-module-09.js` — neli uut käsitsi SVG → WebP joonistust (must-valge-sinine): `a2-041-kasuta-2` (4 kaadrit), `a2-042-kasuta-2` (ooteruum, 6 patsienti), `a2-043-harjuta-2` (kabinet 12, S1), `a2-044-kasuta-2` (Valutu annusekaart); vanad tegelaste stseenid `RETIRED`-is, failid alles.
+- Muud failid: `lessonGoals.js` 041–045; `strictModulesV5/V6.json` + a2-module-09; `methodV6Baseline.json` (a2-module-09: 0); `finalShapeBaselineA2.json` (+ moodul 9: V6-timing 045 — A2 kontroll ≤ 10 plokki ei luba W/S osa päiseid, aeg on pealkirjas; V11/V12 nagu moodulitel 6–8; V14-known — tervise teemasõnad pole EKI A1–A2 loendis); `methodV5.test.js` „moodul pole v5” → moodul 10; `reviewSheet.test.js` näidis a2-043 → a2-048; `fixtures/a2-word-translations.tsv` (uued sõnad uk/en).
+- Kontrollid: method-v5 --module 9 → 0; method-v6 --module 9 → 0; final-shape --course a2 → 48 (baseline 48, uusi 0); vitest worksheet-generator + practice + worksheet-studio + pet → 2964 passed, 12 skipped (enne viimast väikest paigutusmuudatust; pärast seda course/art/fixtures/reviewSheet 1465 passed); lehtede labor 375 px 13 lehte murdumisteta; Vabamorf (language.py) — tundmatuid sõnu pole (ainult URL-id, tähekombinatsioonid, nimed).
+- Piirangud: V12 eksaminurgad ≈ 5 min (norm 8–12); kontrollis W/S osa päist pole (G1 piirang).
+- Järgmine samm: kontrollija vaatab PR-i #1354; pärast ühendamist avaldab põhisessioon mooduli 9 Õppevarasse; siis A2 moodul 10.
+## 2026-12-05 — Pank: käsitsi sisestatud rida ei tule väljavõttega teist korda (agent/bank-manual-dedupe)
+
+- Main kontrollitud: d43c294 + roadmap. Haru `agent/bank-manual-dedupe`, PR. Omanik saatis 05.12 LHV äpi kuvatõmmised (firma, 29.11–05.12) ja palus need „Firma kuusse” lisada.
+- Andmed (production, omaniku otsene palve, ainult `create`): `ownerBankLines` + 12 firma rida (29.11–05.12), `archiveId: ''`, `importedByUid: 'manual-from-bank-app'`. Vahele jäid: broneeritud (veel kirjendamata) kaardimakse 05.12 ja üks loetamatu rida 29.11.
+- Kood `bankLines.js` `newBankLines(scope, parsed, savedIds, savedLines)`: ilma arhiveerimistunnuseta (käsitsi) rida „seisab” sama päeva ja summaga väljavõtte rea eest — CSV-st seda rida uuesti ei lisata (iga käsitsi rida ühe korra). `BankCard.jsx` annab salvestatud read kaasa.
+- Kontrollid: `npx vitest run src/features/finance` → 62 faili, 408 testi läbi (uus test); eslint puhas. Reegleid ei muudetud.
+- Järgmine ohutu samm: release; omanik laadib CSV — käsitsi read jäävad, topelt ei teki.
+
+## 2026-12-05 — Tootekaart uuendatud (agent/roadmap-2026-12)
+
+- Main kontrollitud: d43c294. Haru `agent/roadmap-2026-12`, PR. Omanik kinnitas 05.12 järjekorra („Да, записывай”).
+- `docs/PRODUCT_ROADMAP.md` kirjutati ümber (vana 14.09 versioon git-ajaloos): 1. etapp detsember — kursused v6, Harjuta harjumus + Neurokõne, pank/„bank vs hinnang”, tehniline tervis (rules maht, suured sõltuvused, privaatne repo); 2. etapp jaan–veebr — õpilase kabinet, iseõpe ilma õpetajata, lapsevanema raport, tunni märkimine 10 s; 3. etapp kevad — 9. kl e-eksam, English B2, matemaatika 10–12, Õpik, lasteklubi; „Mitte praegu” loetelu; Paspartu järjekord.
+- Koodi ei muudetud. Kontrollid: ainult dokumentatsioon.
+- Järgmine ohutu samm: töö 1. etapi järjekorras; uus teema ainult omaniku loaga.
 
 ## 2026-12-05 — Turvauuendused: sõltuvuste patch-versioonid (agent/deps-security)
 

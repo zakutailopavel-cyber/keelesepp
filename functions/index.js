@@ -9197,6 +9197,46 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
       else res.status(404).json({ error: "Not found" });
       return;
     }
+    // „Saada link” (functions/worksheet-link.js): staff send a constructor sheet as a link (optionally for a card), see
+    // its children's answers and the bell's new hand-ins …
+    if (req.path.startsWith("/worksheet-link/staff/")) {
+      const actor = await requireStaffUser(req);
+      const worksheetLink = require("./worksheet-link");
+      const staff = { uid: actor.decoded.uid, name: actor.profile.displayName || actor.decoded.name || "", isAdmin: isSuperAdmin(actor.decoded) || actor.roles.has("admin") };
+      const body = req.body || {};
+      const action = req.path.slice("/worksheet-link/staff/".length);
+      if (action === "create") {
+        res.json(await worksheetLink.createWorksheetLink({
+          db, Timestamp: admin.firestore.Timestamp, FieldValue: admin.firestore.FieldValue, actor: staff,
+          worksheetDoc: body.worksheetDoc, title: body.title, subject: body.subject, level: body.level, lessonId: body.lessonId, phase: body.phase,
+          sheetKey: body.sheetKey, studentId: body.studentId, days: body.days, note: body.note,
+          origin: req.get("Origin") || body.origin || "", originAllowed: (origin) => originAllowed(origin, allowedCorsOrigins()),
+        }));
+      } else if (action === "list") res.json(await worksheetLink.listWorksheetLinks({ db, actor: staff, sheetKey: body.sheetKey }));
+      else if (action === "attempts") res.json(await worksheetLink.worksheetLinkAttempts({ db, actor: staff, linkId: body.linkId }));
+      else if (action === "seen") res.json(await worksheetLink.markAttemptSeen({ db, actor: staff, attemptId: body.attemptId }));
+      else if (action === "inbox") res.json(await worksheetLink.worksheetLinkInbox({ db, actor: staff }));
+      else res.status(404).json({ error: "Not found" });
+      return;
+    }
+    // … and the child who has the link (no account): the token opens the sheet, the attempt secret on the device one work.
+    // Bodies are never logged (sendError logs only server errors, not the request).
+    if (req.path.startsWith("/worksheet-link/guest/")) {
+      res.set("Cache-Control", "no-store");
+      const worksheetLink = require("./worksheet-link");
+      const body = req.body || {};
+      const attempt = { db, token: body.token, attemptId: String(body.attemptId || ""), secret: String(body.secret || "") };
+      const bucket = () => admin.storage().bucket();
+      const recordingPrefix = (attemptId) => worksheetLink.recordingPrefixOf(bucket().name, attemptId);
+      const action = req.path.slice("/worksheet-link/guest/".length);
+      if (action === "open") res.json(await worksheetLink.openWorksheetLink({ ...attempt, FieldValue: admin.firestore.FieldValue }));
+      else if (action === "save") res.json(await worksheetLink.saveWorksheetLinkAttempt({ ...attempt, answers: body.answers, childName: body.childName, recordingPrefix }));
+      else if (action === "submit") res.json(await worksheetLink.submitWorksheetLinkAttempt({ ...attempt, answers: body.answers, score: body.score, errorLog: body.errorLog, childName: body.childName, recordingPrefix }));
+      else if (action === "assess") res.json(await worksheetLink.assessWorksheetLinkAttempt({ ...attempt, difficulty: body.difficulty, comment: body.comment }));
+      else if (action === "recording") res.json(await worksheetLink.uploadWorksheetLinkRecording({ ...attempt, bucket: bucket(), blockId: body.blockId, contentType: body.contentType, data: body.data }));
+      else res.status(404).json({ error: "Not found" });
+      return;
+    }
     // E-mails to students and parents (functions/learner-email-service.js, docs/EMAIL_NOTIFICATIONS.md). The recipient's
     // own page /e-kirjad/<token> (no login: the signed link is the permission, one address only) and the one-click
     // unsubscribe that mail programs POST to (List-Unsubscribe-Post). Invoices and payment reminders are not affected.

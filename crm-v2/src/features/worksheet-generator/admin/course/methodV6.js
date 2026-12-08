@@ -1,12 +1,17 @@
 // Gates G14–G25 of methodology v6 (docs/METHODOLOGY_V6.md) for the Estonian A2 (a2-*), B1 (A2→B1, a2b1-*) and B2
 // (B1→B2, b1b2-*) courses: the systemic findings of the independent v5 audit (2026-11-25, B1 6.2 · B2 6.7 · A2 6.4 → 9/10)
 // as rules. v6 extends v5: a v6 module passes G1–G13 (methodV5.js) and G14–G25. Pure and node-importable
+// C1 süvakursus (est-c1-*, docs/C1_V6_PLAN.md, 2026-12-08) is measured as an upper course like B2 (G16 draft + revision,
+// G20 control level, no G23 pronunciation corner, 25-word instructions) with the EKI lexical profile A1–C1; its modules
+// carry a backlog in methodV6Baseline.json until they are rewritten (no strict list yet). G26 (Harjuta = situation +
+// the module's construction, docs/METHODOLOGY_V6.md §2 m, docs/C1_V6_PLAN.md §3 p. 3) runs for A2, B1, B2 and C1;
+// its „Sinu kord” line is asked in A2 and C1 (B1 / B2 module by module).
 // (tools/course-audit/method-v6.mjs prints the report): no block registry, no React.
 //
-//   methodV6Problems(input, { forms })   input = methodV5Input(mod) → [{ gate: 'G14'…'G25', code, lessonId, phase, blockId, text }]
+//   methodV6Problems(input, { forms })   input = methodV5Input(mod) → [{ gate: 'G14'…'G26', code, lessonId, phase, blockId, text }]
 //   methodV6Report(mod, { forms })       the problems + counts per gate and per lesson (the retrofit backlog)
 //   formatMethodV6Report(r)              the report as plain text lines
-//   `forms` = { A1: Set, A2: Set, B1: Set, B2: Set } of the EKI level word forms (levelVocabulary.js); without it G22
+//   `forms` = { A1: Set, A2: Set, B1: Set, B2: Set, C1: Set } of the EKI level word forms (levelVocabulary.js); without it G22
 //   (the lexical profile) is not run.
 //
 // Strict for the modules listed in strictModulesV6.json (methodV6.test.js); the modules rewritten under v5 are measured
@@ -41,7 +46,7 @@ export const V6 = Object.freeze({
   // G18: old words a vocabulary block brings back
   reviewWords: 3,
   // G21: instruction words (the purpose line counts while it is printed in the instruction)
-  instructionWords: { a2: 12, b1Early: 18, b1Late: 25, b2: 25, b1LateFrom: 41 },
+  instructionWords: { a2: 12, b1Early: 18, b1Late: 25, b2: 25, c1: 25, b1LateFrom: 41 },
   // G22: share of tokens beyond the stage's EKI lists (inputs, cards, controls), and the least tokens a lesson needs
   lexisBeyond: 0.05,
   lexisMinTokens: 40,
@@ -54,9 +59,6 @@ export const V6 = Object.freeze({
   taskTypes: ['phone', 'message', 'jigsaw', 'survey', 'presentation', 'ranking', 'project', 'mediation', 'debate', 'roleplay', 'narrative', 'interview', 'infogap', 'essay', 'report', 'form'],
   wpm: 128,
 });
-
-// text-recall task types (G26)
-const FACT_RECALL = new Set(['reading', 'truefalse', 'examlisten', 'exampart']);
 
 export const GATES_V6 = {
   G14: 'väljumiskontroll = tunni oskuse lühike sooritus (sama oskus kui põhiülesandel), kõige rohkem üks vormiküsimus',
@@ -71,8 +73,19 @@ export const GATES_V6 = {
   G23: 'hääldusnurk igas A2 / B1 tunnis (välted, õ/ä/ö/ü, varjutamine)',
   G24: 'diferentseerimine: põhiülesandel abikaart ja lisaväljakutse; enesekontroll edukriteeriumide ja oma lausega',
   G25: 'päris võrgustik: moodulist 2 õpetaja ei ole päris adressaat; üks kaaslase vastus ja üks meediapäeviku kirje moodulis',
-  G26: 'A2 / B1 Harjuta = olukord + mooduli konstruktsioon: õppetunni Harjuta-lehel pole tekstist faktide meenutamist (lugemisküsimused, õige/vale, valikvastus teksti kohta)',
+  G26: 'Harjuta = olukord + mooduli konstruktsioon (A2, B1, B2, C1): Harjuta-lehel pole teksti faktide meenutamist, on vormiülesanne ja „Sinu kord” (rida endast; A2, C1 — B1 / B2 moodulite kaupa)',
 };
+
+// G26: tasks that recall the content of a text or a recording (they belong to Avasta, the controls and the mocks)
+const FACT_RECALL = new Set(['reading', 'truefalse', 'examlisten', 'exampart']);
+// G26: the courses whose Harjuta sheet is checked: no text recall + a form task (A2 / B1 / B2 / C1, PR #1555,
+// docs/METHODOLOGY_V6.md §2 m); the form task ends with „Sinu kord” in SITUATIONAL_TURN (the B1 / B2 sheets get the
+// line module by module, then the course joins the set — never drops out)
+const SITUATIONAL_PRACTICE = new Set(['a2', 'b1', 'b2', 'c1']);
+const SITUATIONAL_TURN = new Set(['a2', 'c1']);
+// G23 / G26: the pronunciation corner (minimal pairs „Sõna 1 → kõht | kiht”) is a listening drill, not text recall
+const isPronunciation = (b) => Boolean(b?.data?.pronunciation) || /^häälda|hääldus/iu.test(String(b?.data?.title || ''));
+const SINU_KORD = /Sinu kord/iu;
 
 const lines = (v) => (Array.isArray(v) ? v.map(String) : String(v || '').split('\n')).map((x) => x.trim()).filter(Boolean);
 const blockText = (b) => learnerText(b?.data || {}).join('\n');
@@ -195,9 +208,11 @@ function instructionCeiling(course, n) {
   const c = V6.instructionWords;
   if (course === 'a2') return c.a2;
   if (course === 'b2') return c.b2;
+  if (course === 'c1') return c.c1;
   return n >= c.b1LateFrom ? c.b1Late : c.b1Early;
 }
-const allowedLevels = (course, n) => (course === 'a2' ? ['A1', 'A2'] : course === 'b2' ? ['A1', 'A2', 'B1', 'B2'] : n >= 41 ? ['A1', 'A2', 'B1'] : ['A1', 'A2']);
+const allowedLevels = (course, n) => (course === 'a2' ? ['A1', 'A2'] : course === 'b2' ? ['A1', 'A2', 'B1', 'B2']
+  : course === 'c1' ? ['A1', 'A2', 'B1', 'B2', 'C1'] : n >= 41 ? ['A1', 'A2', 'B1'] : ['A1', 'A2']);
 // the learner-facing input of a block for the profile: texts, recordings, cards
 function inputText(b) {
   const d = b.data || {};
@@ -245,6 +260,9 @@ export function methodV6Problems(input, { forms = null } = {}) {
   const { course } = input;
   const b2 = course === 'b2';
   const a2 = course === 'a2';
+  const c1 = course === 'c1';
+  // the upper courses (B2, C1): draft + revision (G16), control level (G20), no pronunciation corner (G23)
+  const upper = b2 || c1;
   const moduleNo = moduleNumber(input.id);
   const add = (gate, code, lessonId, phase, text, blockId = '') => out.push({ gate, code, lessonId, phase, blockId, text });
   const types = [];
@@ -291,10 +309,10 @@ export function methodV6Problems(input, { forms = null } = {}) {
         if (zero.length) add('G15', 'G15-hint', lessonId, p, `${b.id}: ${zero.length} küsimuse vihje annab vastuse ette (${zero.slice(0, 3).map((it) => it.answer[0]).join(', ')})`, b.id);
       });
 
-      // G16: B2 — a draft in class, the revision next lesson
-      if (b2) {
+      // G16: B2 / C1 — a draft in class, the revision next lesson
+      if (upper) {
         const writes = all.filter(({ b }) => WRITE.has(b.type));
-        if (longWriting && writes.every(({ b }) => b.data?.home)) add('G16', 'G16-draft', lessonId, 'transfer', 'B2 kirjutamine on ainult kodus: tunnis ≈ 10 min mustandit (esimene lõik) ja tagasiside ühele kriteeriumile');
+        if (longWriting && writes.every(({ b }) => b.data?.home)) add('G16', 'G16-draft', lessonId, 'transfer', `${c1 ? 'C1' : 'B2'} kirjutamine on ainult kodus: tunnis ≈ 10 min mustandit (esimene lõik) ja tagasiside ühele kriteeriumile`);
         if (prev?.kind === 'lesson' && prev.longWriting && !all.some(({ b }) => b.data?.revisionOf === prev.id)) add('G16', 'G16-revision', lessonId, 'discover', `pole „Parandatud versioon” plokki (revisionOf: '${prev.id}'): 5 min, õppija kirjutab kolm märgitud lauset ümber`);
       }
 
@@ -328,11 +346,11 @@ export function methodV6Problems(input, { forms = null } = {}) {
       const ceil = instructionCeiling(course, n);
       all.filter(({ b }) => b.data?.instruction).forEach(({ b, p }) => {
         const w = instructionWords(b);
-        if (w > ceil) add('G22', 'G22-instruction', lessonId, p, `${b.id}: juhis ${w} sõna (${a2 ? 'A2' : b2 ? 'B2' : `B1 ${n >= V6.instructionWords.b1LateFrom ? '041+' : '001–040'}`}: ≤ ${ceil}${b.data?.purpose ? '; eesmärgirida kuulub õpetaja lehele' : ''})`, b.id);
+        if (w > ceil) add('G22', 'G22-instruction', lessonId, p, `${b.id}: juhis ${w} sõna (${a2 ? 'A2' : b2 ? 'B2' : c1 ? 'C1' : `B1 ${n >= V6.instructionWords.b1LateFrom ? '041+' : '001–040'}`}: ≤ ${ceil}${b.data?.purpose ? '; eesmärgirida kuulub õpetaja lehele' : ''})`, b.id);
       });
 
       // G23: pronunciation strand (A2, B1)
-      if (!b2 && !all.some(({ b }) => b.data?.pronunciation || /^häälda|hääldus/iu.test(String(b.data?.title || '')))) add('G23', 'G23-pron', lessonId, '*', 'hääldusnurk puudub (≈ 5 min: välted sada/saada/saaada, õ/ä/ö/ü või varjutamine; data.pronunciation)');
+      if (!upper && !all.some(({ b }) => isPronunciation(b))) add('G23', 'G23-pron', lessonId, '*', 'hääldusnurk puudub (≈ 5 min: välted sada/saada/saaada, õ/ä/ö/ü või varjutamine; data.pronunciation)');
 
       // G24: differentiation on the main task, evidence in the self-check
       mains.forEach(({ b, p }) => {
@@ -343,13 +361,20 @@ export function methodV6Problems(input, { forms = null } = {}) {
         if (!(lines(b.data?.criteria).length || Array.isArray(b.data?.criteria)) || !b.data?.evidence) add('G24', 'G24-selfcheck', lessonId, p, `${b.id}: enesekontroll on linnukesed — vaja edukriteeriume (criteria, 3-astmeline skaala) ja üht oma lauset tõendiks (evidence: true)`, b.id);
       });
 
-      // G26 (owner 2026-12-05: „в Harjuta именно ситуативные задания … конструкции или предложения из модуля, нет углубления
-      // в тему до малейших фактов”): in an A2 / B1 teaching lesson the Harjuta sheet practises the module's constructions in
-      // everyday situations; recalling details of a text (reading questions, true/false, multiple choice about the text)
-      // belongs to Avasta and to the controls and exam parts
-      if (!b2) {
-        all.filter(({ b, p }) => p === 'practice' && !b.hidden && (FACT_RECALL.has(b.type) || (b.type === 'choice' && (b.data?.items || []).some((it) => it?.q))))
-          .forEach(({ b, p }) => add('G26', 'G26-recall', lessonId, p, `${b.id}: ${b.type} küsib teksti sisu — Harjutas olukord + mooduli konstruktsioon (ülesanne vii Avastasse või tee olukorraks)`, b.id));
+      // G26 (owner 2026-12-05, docs/C1_V6_PLAN.md §3 p. 3): the Harjuta sheet of a teaching lesson practises the module's
+      // construction in work and public situations — one situation line + the construction, ending with „Sinu kord” (the
+      // learner's own line); recalling details of a text (reading questions, true/false, multiple choice about the text)
+      // belongs to Avasta and to the controls
+      if (SITUATIONAL_PRACTICE.has(course) && sheets.practice) {
+        const practice = all.filter(({ p }) => p === 'practice');
+        // a choice block is recall unless it is the pronunciation corner or a declared situation task (data.situation:
+        // every item is a short everyday situation, not a question about a text — e.g. „Sinu ema ema.” → vanaema)
+        practice.filter(({ b }) => FACT_RECALL.has(b.type) || (b.type === 'choice' && !isPronunciation(b) && !b.data?.situation
+          && (b.data?.items || b.data?.questions || []).some((it) => it?.q)))
+          .forEach(({ b, p }) => add('G26', 'G26-recall', lessonId, p, `${b.id}: ${b.type} küsib teksti sisu — Harjutas olukord + mooduli konstruktsioon (vii Avastasse või tee olukorraks)`, b.id));
+        const forms = practice.filter(({ b }) => FORM_TASKS.has(b.type) && !b.data?.exit && formItems(b).length);
+        if (!forms.length) add('G26', 'G26-form', lessonId, 'practice', 'Harjutas pole vormiülesannet mooduli konstruktsioonile (olukorra rida + konstruktsioon, nt des/mata-lauselühend, kesksõnafraas, rektsioon, sihitis, umbisikuline, register)');
+        else if (SITUATIONAL_TURN.has(course) && !forms.some(({ b }) => SINU_KORD.test(blockText(b)))) add('G26', 'G26-turn', lessonId, 'practice', `${forms.map(({ b }) => b.id).join(', ')}: vormiülesanne ei lõpe „Sinu kord” reaga (õppija kirjutab ühe rea endast / oma tööst)`);
       }
 
       // G25: real networks (module)
@@ -389,16 +414,16 @@ export function methodV6Problems(input, { forms = null } = {}) {
         const rubricPts = all.reduce((m, { b }) => m + rubricMax(b), 0);
         if (rubricPts !== pts) add('G20', 'G20-rubric', lessonId, '*', `kirjutamise ja rääkimise osad on ${pts} punkti (${open.map(({ b }) => `${b.data.skill} ${b.data.points}`).join(' + ')}), hindamisjuhendites kokku ${rubricPts}: iga avatud ülesanne vajab kirjeldustega juhendit`);
       }
-      if (b2) {
+      if (upper) {
         const audio = all.filter(({ b }) => b.type === 'listening' || b.type === 'examlisten');
         if (audio.length) {
           const longest = audio.reduce((m, { b }) => Math.max(m, recordingSec(b)), 0);
-          if (longest < V6.b2ControlAudioSec) add('G20', 'G20-level', lessonId, '*', `B2 kontrolli pikim salvestus ≈ ${longest} s (≥ ${V6.b2ControlAudioSec} s: kontroll ei ole kergem kui tunnid)`);
+          if (longest < V6.b2ControlAudioSec) add('G20', 'G20-level', lessonId, '*', `${c1 ? 'C1' : 'B2'} kontrolli pikim salvestus ≈ ${longest} s (≥ ${V6.b2ControlAudioSec} s: kontroll ei ole kergem kui tunnid)`);
           audio.filter(({ b }) => b.type === 'listening').forEach(({ b, p }) => {
             const keys = keyedAnswers(b);
             const script = String(b.data?.transcript || '').toLocaleLowerCase('et');
             const verbatim = keys.filter((k) => k.some((a) => a && script.includes(a.toLocaleLowerCase('et')))).length;
-            if (keys.length && verbatim / keys.length > V6.b2ControlVerbatim) add('G20', 'G20-level', lessonId, p, `${b.id}: ${verbatim}/${keys.length} vastust on salvestuses sõna-sõnalt (B2: ≥ 30 % ümbersõnastatud)`, b.id);
+            if (keys.length && verbatim / keys.length > V6.b2ControlVerbatim) add('G20', 'G20-level', lessonId, p, `${b.id}: ${verbatim}/${keys.length} vastust on salvestuses sõna-sõnalt (${c1 ? 'C1' : 'B2'}: ≥ 30 % ümbersõnastatud)`, b.id);
           });
         }
       }

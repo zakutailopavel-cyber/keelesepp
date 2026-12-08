@@ -35,7 +35,14 @@ export function textBox(text = '', fontSize = 18, minWidth = 260, { width } = {}
 
 // the size of a text element after editing: as wide as its lines need, never narrower than it already is (a width the
 // user dragged), and boxes from before wrapping (up to 1600 wide) come back to a readable TEXT_MAX_WIDTH
-export const textBoxOf = (element, text = element?.text || '', fontSize = element?.fontSize || 18) => textBox(text, fontSize, Math.max(120, Math.min(TEXT_MAX_WIDTH, element?.w || 0)));
+// A new text starts as narrow as its first letters and grows while typing (owner 2026-12-06: one word „Pood” sat in a
+// 260-wide, two-line box). 260 was the old default width of every new text, not a width anyone dragged, so it fits too.
+export const TEXT_OLD_DEFAULT_W = 260;
+export const TEXT_MIN_WIDTH = 40;
+export const textBoxOf = (element, text = element?.text || '', fontSize = element?.fontSize || 18) => {
+  const set = element?.w && Math.round(element.w) !== TEXT_OLD_DEFAULT_W ? element.w : 0;
+  return textBox(text, fontSize, Math.max(TEXT_MIN_WIDTH, Math.min(TEXT_MAX_WIDTH, set)));
+};
 
 // the topmost text or note under a board point (for editing with a double click or the text tool)
 export function textAt(elements = [], point) {

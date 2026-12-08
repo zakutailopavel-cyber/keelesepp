@@ -10,6 +10,8 @@ import { lessonRecordingsService } from '../../services/firebase/lessonRecording
 import { studentWordsService } from '../../services/firebase/studentWords.js';
 import { groupRecordings } from '../lesson-recording/lessonTimeline.js';
 import { coursePosition, estimateLevels, skillEstimate } from './skillEstimate.js';
+import { autoSkills } from './autoSkills.js';
+import { studentVerdict } from './studentVerdict.js';
 import './skillEstimate.css';
 
 // reads an admin is already allowed (the same as „Areng”, „Õpilase pilt” and „Minu areng” use); nothing is written
@@ -45,15 +47,19 @@ export default function SkillEstimateCard({ student, lessons = [], repository = 
     const grouped = groupRecordings(state.data.recordings);
     const estimate = skillEstimate({ level: levels.level, target: levels.target, assignments: state.data.assignments, lessons: grouped, stats: state.data.stats, words: state.data.words, ...(now ? { now } : {}) });
     const course = coursePosition({ curriculum: state.data.curriculum, assignments: state.data.assignments, lessons, step: estimate.step, subject: levels.subject });
-    return { estimate, course };
+    const writing = autoSkills({ assignments: state.data.assignments, ...(now ? { now } : {}) }).find((row) => row.skill === 'Kirjutamine') || null;
+    const verdict = studentVerdict({ estimate, writing, lessons, assignments: state.data.assignments, ...(now ? { now } : {}) });
+    return { estimate, course, verdict };
   }, [state.data, levels, lessons, now]);
 
   if (!studentId) return null;
   return (
     <Card className="profile-wide auto-skills skill-estimate">
-      <div className="section-heading"><div><span className="eyebrow">Ainult administraatorile · arvutatakse olemasolevatest andmetest</span><h2>Teekond sihttasemeni</h2></div></div>
+      <div className="section-heading"><div><span className="eyebrow">Ainult administraatorile · arvutatakse olemasolevatest andmetest</span><h2>Õpilase hinnang</h2></div></div>
       {state.loading && !result ? <p className="form-hint">Arvutan…</p> : null}
       {state.error && !result ? <p className="form-hint">Andmeid ei saanud laadida. <button type="button" className="ls-link" onClick={state.reload}>Proovi uuesti</button></p> : null}
+      {result ? <Verdict verdict={result.verdict} /> : null}
+      {result ? <h3 className="skill-estimate__sub">Teekond sihttasemeni</h3> : null}
       {result ? <Estimate {...result} levels={levels} partial={state.data.partial} /> : null}
       {result ? <SavePoint student={student} user={user} average={result.estimate.average} level={result.estimate.to} reached={result.estimate.reached} service={pointsService} /> : null}
     </Card>
@@ -80,6 +86,27 @@ function SavePoint({ student, user, average, level, reached, service }) {
     {state.done ? <p className="form-hint" role="status">{state.done}</p> : null}
     {state.error ? <p className="form-error" role="alert">{state.error}</p> : null}
   </div>;
+}
+
+const STANDING = { ahead: 'ees', even: 'keskmine', behind: 'jääb maha' };
+const TONE = { good: 'Areneb hästi', watch: 'Üks asi vajab tähelepanu', alarm: 'Vajab kohe tähelepanu', none: 'Andmeid on vähe' };
+// „Õpilase hinnang” (owner 2026-12-08): the conclusion first (one sentence + one next step), then every criterion as a
+// tile — language skills against the learner's own average, writing and habits on an absolute band (studentVerdict.js)
+function Verdict({ verdict }) {
+  return <section className={`student-verdict is-${verdict.tone}`} aria-label="Hinnang">
+    <div className="student-verdict__head">
+      <span className="student-verdict__tone">{TONE[verdict.tone]}</span>
+      <p className="student-verdict__text">{verdict.verdict}</p>
+      {verdict.next ? <p className="student-verdict__next"><strong>Järgmine samm:</strong> {verdict.next}</p> : null}
+    </div>
+    <div className="student-verdict__grid">{verdict.criteria.map((c) => {
+      const state = !c.enough ? 'thin' : c.group === 'path' ? (c.standing || 'even') : c.band.key;
+      const word = !c.enough ? 'vähe andmeid' : c.group === 'path' ? `${c.pct}% teest${c.standing ? ` · ${STANDING[c.standing]}` : ''}` : `${c.pct}% · ${c.band.label}`;
+      return <div key={c.key} className={`student-verdict__tile is-${state}`} data-criterion={c.key} title={c.basis}>
+        <span>{c.label}</span><strong>{word}</strong><small>{c.basis}</small>
+      </div>;
+    })}</div>
+  </section>;
 }
 
 function Estimate({ estimate, course, levels, partial }) {
