@@ -68,6 +68,8 @@ export function homeworkOf(assignments = [], now = Date.now(), days = 60) {
 // so they are compared with the learner's own average (ahead / even / behind); writing accuracy and the habits are
 // absolute (% right, % held, % done) and get a band.
 export const SPREAD = 10;
+// writing is judged only from enough answers: 1 sheet with 2 answers is not a writing level (owner data 2026-12-08)
+export const WRITING_MIN_ITEMS = 8;
 
 /**
  * estimate: skillEstimate() result; writing: the „Kirjutamine” row of autoSkills() (% right) or null;
@@ -85,7 +87,7 @@ export function studentVerdict({ estimate = null, writing = null, lessons = [], 
   const att = attendanceOf(lessons, now);
   const hw = homeworkOf(assignments, now);
   const absolute = [
-    writing ? { key: 'writing', label: 'Kirjutamine', group: 'absolute', pct: writing.pct, enough: true, basis: `õigeid vastuseid · ${writing.basis}`, trend: null }
+    writing ? { key: 'writing', label: 'Kirjutamine', group: 'absolute', pct: writing.pct, enough: (writing.items ?? WRITING_MIN_ITEMS) >= WRITING_MIN_ITEMS, basis: `õigeid vastuseid · ${writing.basis}`, trend: null }
       : { key: 'writing', label: 'Kirjutamine', group: 'absolute', pct: null, enough: false, basis: 'kirjutamisülesandeid pole', trend: null },
     { key: 'attendance', label: 'Kohalolek', group: 'absolute', pct: att.enough ? att.pct : null, enough: att.enough, basis: att.basis, trend: null },
     { key: 'homework', label: 'Kodutööd', group: 'absolute', pct: hw.enough ? hw.pct : null, enough: hw.enough, basis: hw.basis, trend: null },
