@@ -680,7 +680,6 @@ const withReview = (b, review) => ({ ...b, data: { ...b.data, title: `${b.data.t
 // G17 / G24: the main task with its type, „Abikaart” and „Lisaväljakutse”
 const mainTask = (b, taskType, support, stretch, tags = {}) => tag({ ...b, data: { ...b.data, taskType, support, stretch } }, { main: true, level: 4, ...tags });
 // Harno C1 speaking 1 in class: a 2-min talk after 3 min preparation (an old v3 talk with a short instruction)
-const moreQuestions = (b, extra) => ({ ...b, data: { ...b.data, questions: [String(b.data.questions || '').trim(), ...extra].join('\n') } });
 const prompts = (b, questions) => ({ ...b, data: { ...b.data, questions: questions.join('\n') } });
 // the questions of a reading as lines „question [key|variant]” (replaces the old ones; Harno R1 / R3 form)
 const questions = (b, rows) => ({ ...b, data: { ...b.data, questions: rows.join('\n') } });
