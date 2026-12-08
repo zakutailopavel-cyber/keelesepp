@@ -7,6 +7,7 @@ import { sheetProblems } from './quality.js';
 import { depthProblems } from '../../../worksheet-studio/didactics/depth.js';
 import { RUBRIC_SCALES } from '../../../worksheet-studio/engine/blocks/harnoScales.js';
 import STRICT_V5 from './strictModulesV5.json';
+import BASELINE_C1 from './methodV5BaselineC1.json';
 
 // Methodology v5 „lesson budget” (docs/METHODOLOGY_B1_B2_V5.md §6): a B1 / B2 module listed in strictModulesV5.json
 // passes every gate G1–G13. A module is switched on when it is rewritten; before that,
@@ -28,6 +29,18 @@ describe('strictModulesV5.json', () => {
     const strict = COURSE_MODULES.filter((m) => isMethodV5(m));
     const problems = strict.flatMap((m) => methodV5Problems(methodV5Input(m)).map((p) => `${m.MODULE.id} ${p.lessonId} ${p.phase} ${p.gate}: ${p.text}`));
     expect(problems).toEqual([]);
+  });
+});
+
+// C1 süvakursus (docs/C1_V6_PLAN.md §3): its own profile V5.c1 and a backlog that may fall, never rise
+describe('methodV5BaselineC1.json: the C1 backlog', () => {
+  const c1 = COURSE_MODULES.filter((m) => m.MODULE.course === 'c1' && !m.MODULE.supplement);
+  it('covers every C1 module', () => {
+    expect(Object.keys(BASELINE_C1).sort()).toEqual(c1.map((m) => m.MODULE.id).sort());
+  });
+  it.each(c1.map((m) => [m.MODULE.id, m]))('%s does not grow (lower it with method-v5.mjs --course c1 --write-baseline)', (id, m) => {
+    const { problems } = methodV5Report(m);
+    expect(problems.length, `${id}: ${problems.length} v5 violations, baseline ${BASELINE_C1[id].total}`).toBeLessThanOrEqual(BASELINE_C1[id].total);
   });
 });
 
@@ -183,6 +196,54 @@ describe('the B2 gates on a synthetic B2 lesson', () => {
     expect(done).not.toContain('G8-examrubric');
     expect(isAnalyticRubric(B.rubricW2('rw'))).toBe(true);
     expect(isAnalyticRubric(B.rubric('c', 'Kontrolli.', 'Märgi.', ['a', 'b']))).toBe(false);
+  });
+});
+
+describe('the C1 gates on a synthetic C1 lesson (V5.c1, Harno C1)', () => {
+  const inference = [['Mida autor arvab linnast?', 'x'], ['Millele kirjutaja vihjab?', 'y']];
+  const meta = { level: 'C1', phase: 'discover', methodV5: true };
+  const lesson = (blocks, n = 21, more = {}) => ({ id: 'est-c1-module-03', course: 'c1', title: 'Proov', lessons: { [`est-c1-${String(n).padStart(3, '0')}`]: { kind: 'lesson', n, sheets: { discover: { meta, blocks } }, ...more } } });
+  const c1codes = (blocks) => codes(lesson(blocks));
+  const read = (n) => B.reading('r', 'Loe.', 'Loe.', 'T', text(n), inference);
+  const heard = (sec, plays) => { const l = B.examListen('l', 'Kuula.', 'Kuula.', 'truefalse', text(Math.round((sec / 60) * V5.wpm)), Array.from({ length: 10 }, (_, i) => [`Väide ${i}`, true])); return { ...l, data: { ...l.data, plays } }; };
+  it('G1 the B2 budget: ≤ 4 blocks on Avasta, ≤ 14 a lesson', () => {
+    expect(V5.budget.c1).toEqual({ discover: 4, practice: 4, transfer: 5, lesson: 14 });
+    expect(c1codes([read(500), ...Array.from({ length: 4 }, (_, i) => B.notice(`n${i}`, 'a', ['a']))])).toContain('G1-sheet');
+  });
+  it('G3 reading 450–650 words (not the B1 ceiling of 300), writing ≤ 260, a talk ≥ 2 min', () => {
+    expect(c1codes([read(600)])).not.toContain('G3-text');
+    expect(c1codes([read(700)])).toContain('G3-text');
+    expect(c1codes([read(380)])).toContain('G3-input-short');
+    expect(c1codes([read(500), B.letter('w', 'Kiri.', 'Kirjuta.', '', '', [220, 260])])).not.toContain('G3-writing');
+    expect(c1codes([read(500), B.letter('w', 'Kiri.', 'Kirjuta.', '', '', [220, 300])])).toContain('G3-writing');
+    expect(c1codes([read(500), B.letter('w', 'Kiri.', 'Kirjuta.', '', '', [80, 120])])).toContain('G3-writing-short');
+    expect(c1codes([read(500), B.speaking('s', 'Räägi.', 'Räägi.', ['Miks?'], [60, 90])])).toContain('G3-speech-short');
+    expect(c1codes([read(500), B.speaking('s', 'Räägi.', 'Räägi.', ['Miks?'], [90, 120])])).not.toContain('G3-speech-short');
+  });
+  it('G3 / G6 listening: a lecture up to 10 min heard once, news up to 3 min heard twice', () => {
+    expect(c1codes([heard(540, 1)])).not.toContain('G3-audio');
+    expect(c1codes([heard(540, 1)])).not.toContain('G6-plays');
+    expect(c1codes([heard(540, 2)])).toContain('G6-plays');
+    expect(c1codes([heard(150, 2)])).not.toContain('G6-plays');
+    expect(c1codes([heard(150, 1)])).toContain('G6-plays');
+    expect(c1codes([heard(700, 1)])).toContain('G3-audio');
+  });
+  it('G4 / G10 as in B2: a long input with inference, writing with an analytic rubric', () => {
+    expect(c1codes([B.reading('r', 'Loe.', 'Loe.', 'T', text(500), [['Mis on pealkiri?', 'x']])])).toContain('G4-input');
+    expect(c1codes([read(500)])).not.toContain('G4-input');
+    expect(c1codes([read(500), B.letter('w', 'Kiri.', 'Kirjuta.', '', '', [220, 260])])).toContain('G10-rubric');
+  });
+  it('the full mocks are 099 and 100; 050 stays a module control until the owner decides (C1_V6_PLAN §6)', () => {
+    expect(V5.mocks.c1).toEqual([99, 100]);
+    const mod = { MODULE: { id: 'est-c1-module-05', course: 'c1', title: 'P' }, LESSONS: { 'est-c1-050': { assessment: true }, 'est-c1-099': { assessment: true } } };
+    const kinds = methodV5Input(mod, { 'est-c1-050': { discover: { meta, blocks: [] } }, 'est-c1-099': { discover: { meta, blocks: [] } } }).lessons;
+    expect(kinds['est-c1-050'].kind).toBe('control');
+    expect(kinds['est-c1-099'].kind).toBe('mock');
+  });
+  it('A2, B1 and B2 keep their numbers', () => {
+    expect(V5.b2).toEqual({ text: [400, 600], audioSec: [180, 240], clipSec: 45, write: [126, 200], speak: [60, 240] });
+    expect(V5.budget.b2).toEqual({ discover: 4, practice: 4, transfer: 5, lesson: 14 });
+    expect(V5.mocks.b2).toEqual([20, 40, 60, 80, 89, 90]);
   });
 });
 

@@ -30,7 +30,7 @@ describe('strictModulesV6.json', () => {
       }
     }
   });
-  it('every strict module passes the v6 gates G14–G25', () => {
+  it('every strict module passes the v6 gates G14–G26', () => {
     const ids = Object.values(STRICT_V6).flat();
     const problems = COURSE_MODULES.filter((m) => ids.includes(m.MODULE.id))
       .flatMap((m) => methodV6Problems(methodV5Input(m), { forms: FORMS }).map((p) => `${m.MODULE.id} ${p.lessonId} ${p.phase} ${p.gate}: ${p.text}`));
@@ -209,7 +209,11 @@ describe('the course-specific v6 gates', () => {
   // C1 süvakursus (docs/C1_V6_PLAN.md): an upper course like B2, with the EKI profile A1–C1
   const asC1 = (input) => {
     input.course = 'c1'; input.id = 'est-c1-module-05';
-    Object.values(input.lessons).forEach((l) => Object.values(l.sheets).forEach((s) => { s.meta.level = 'C1'; }));
+    Object.values(input.lessons).forEach((l) => Object.values(l.sheets).forEach((s) => {
+      s.meta.level = 'C1';
+      // G26: the Harjuta form task ends with „Sinu kord” (the learner's own line)
+      s.blocks.filter((b) => b.type === 'gaps').forEach((b) => { b.data.sentences += '\nSinu kord: minu töös jäi koosolek haiguse [tõttu] ära.'; });
+    }));
     return input;
   };
   const c1 = (fn, opts) => { const input = asC1(cleanB1()); fn(input.lessons); return codes(input, opts); };
@@ -224,6 +228,17 @@ describe('the course-specific v6 gates', () => {
     expect(c1((l) => { l['a2b1-071'].sheets.transfer.blocks[3] = homeTask(letter); })).toEqual(expect.arrayContaining(['G16-draft', 'G16-revision']));
     const listen = B.listening('075_d_listen', 'Kuula.', 'Kuula ja kirjuta.', ['Torm oli öösel ja kask kukkus.'], ['Öösel oli [torm].', 'Kukkus [kask].']);
     expect(c1((l) => { l['a2b1-075'].sheets.discover.blocks.push(listen); })).toContain('G20-level');
+  });
+  it('G26 C1 Harjuta = situation + construction: no text recall, a form task, „Sinu kord”', () => {
+    const practice = (l) => l['a2b1-071'].sheets.practice.blocks;
+    const recall = B.truefalse('071_p_tf', 'Õige või vale?', 'Märgi tekstist.', [['Tormi ajal oli koolis tund.', false]]);
+    expect(c1((l) => { practice(l).push(recall); })).toContain('G26-recall');
+    expect(c1((l) => { practice(l).splice(1, 1); })).toContain('G26-form');
+    expect(c1((l) => { const g = practice(l).find((b) => b.type === 'gaps'); g.data.sentences = g.data.sentences.split('\n').filter((x) => !/Sinu kord/.test(x)).join('\n'); })).toContain('G26-turn');
+    // A2, B1 and B2 are not measured here (PR #1555 brings A2 / B1)
+    expect(edit((l) => { l['a2b1-071'].sheets.practice.blocks.push(recall); })).not.toContain('G26-recall');
+    expect(b2((l) => { l['a2b1-071'].sheets.practice.blocks.push(recall); })).not.toContain('G26-recall');
+    expect(GATES_V6.G26).toMatch(/Sinu kord/);
   });
   it('C1: words of the EKI C1 list are within the level, for B2 they are not', () => {
     const rare = ['kahjukäsitleja', 'katkestusteade', 'omavalitsused', 'tekstiilijäätmed'];

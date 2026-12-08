@@ -3,10 +3,11 @@
 // as rules. v6 extends v5: a v6 module passes G1–G13 (methodV5.js) and G14–G25. Pure and node-importable
 // C1 süvakursus (est-c1-*, docs/C1_V6_PLAN.md, 2026-12-08) is measured as an upper course like B2 (G16 draft + revision,
 // G20 control level, no G23 pronunciation corner, 25-word instructions) with the EKI lexical profile A1–C1; its modules
-// carry a backlog in methodV6Baseline.json until they are rewritten (no strict list yet).
+// carry a backlog in methodV6Baseline.json until they are rewritten (no strict list yet). For C1 the gate G26 runs too
+// (Harjuta = situation + the module's construction, docs/C1_V6_PLAN.md §3 p. 3).
 // (tools/course-audit/method-v6.mjs prints the report): no block registry, no React.
 //
-//   methodV6Problems(input, { forms })   input = methodV5Input(mod) → [{ gate: 'G14'…'G25', code, lessonId, phase, blockId, text }]
+//   methodV6Problems(input, { forms })   input = methodV5Input(mod) → [{ gate: 'G14'…'G26', code, lessonId, phase, blockId, text }]
 //   methodV6Report(mod, { forms })       the problems + counts per gate and per lesson (the retrofit backlog)
 //   formatMethodV6Report(r)              the report as plain text lines
 //   `forms` = { A1: Set, A2: Set, B1: Set, B2: Set, C1: Set } of the EKI level word forms (levelVocabulary.js); without it G22
@@ -71,7 +72,14 @@ export const GATES_V6 = {
   G23: 'hääldusnurk igas A2 / B1 tunnis (välted, õ/ä/ö/ü, varjutamine)',
   G24: 'diferentseerimine: põhiülesandel abikaart ja lisaväljakutse; enesekontroll edukriteeriumide ja oma lausega',
   G25: 'päris võrgustik: moodulist 2 õpetaja ei ole päris adressaat; üks kaaslase vastus ja üks meediapäeviku kirje moodulis',
+  G26: 'C1 Harjuta = olukord + mooduli konstruktsioon: Harjuta-lehel pole teksti faktide meenutamist, on vormiülesanne ja „Sinu kord” (rida endast)',
 };
+
+// G26: tasks that recall the content of a text or a recording (they belong to Avasta, the controls and the mocks)
+const FACT_RECALL = new Set(['reading', 'truefalse', 'examlisten', 'exampart']);
+// G26: the courses whose Harjuta sheet is checked (C1 here; A2 / B1 come with PR #1555, docs/METHODOLOGY_V6.md §2 m)
+const SITUATIONAL_PRACTICE = new Set(['c1']);
+const SINU_KORD = /Sinu kord/iu;
 
 const lines = (v) => (Array.isArray(v) ? v.map(String) : String(v || '').split('\n')).map((x) => x.trim()).filter(Boolean);
 const blockText = (b) => learnerText(b?.data || {}).join('\n');
@@ -346,6 +354,19 @@ export function methodV6Problems(input, { forms = null } = {}) {
       all.filter(({ b }) => b.type === 'selfcheck').forEach(({ b, p }) => {
         if (!(lines(b.data?.criteria).length || Array.isArray(b.data?.criteria)) || !b.data?.evidence) add('G24', 'G24-selfcheck', lessonId, p, `${b.id}: enesekontroll on linnukesed — vaja edukriteeriume (criteria, 3-astmeline skaala) ja üht oma lauset tõendiks (evidence: true)`, b.id);
       });
+
+      // G26 (owner 2026-12-05, docs/C1_V6_PLAN.md §3 p. 3): the Harjuta sheet of a teaching lesson practises the module's
+      // construction in work and public situations — one situation line + the construction, ending with „Sinu kord” (the
+      // learner's own line); recalling details of a text (reading questions, true/false, multiple choice about the text)
+      // belongs to Avasta and to the controls
+      if (SITUATIONAL_PRACTICE.has(course) && sheets.practice) {
+        const practice = all.filter(({ p }) => p === 'practice');
+        practice.filter(({ b }) => FACT_RECALL.has(b.type) || (b.type === 'choice' && (b.data?.items || b.data?.questions || []).some((it) => it?.q)))
+          .forEach(({ b, p }) => add('G26', 'G26-recall', lessonId, p, `${b.id}: ${b.type} küsib teksti sisu — Harjutas olukord + mooduli konstruktsioon (vii Avastasse või tee olukorraks)`, b.id));
+        const forms = practice.filter(({ b }) => FORM_TASKS.has(b.type) && !b.data?.exit && formItems(b).length);
+        if (!forms.length) add('G26', 'G26-form', lessonId, 'practice', 'Harjutas pole vormiülesannet mooduli konstruktsioonile (olukorra rida + konstruktsioon, nt des/mata-lauselühend, kesksõnafraas, rektsioon, sihitis, umbisikuline, register)');
+        else if (!forms.some(({ b }) => SINU_KORD.test(blockText(b)))) add('G26', 'G26-turn', lessonId, 'practice', `${forms.map(({ b }) => b.id).join(', ')}: vormiülesanne ei lõpe „Sinu kord” reaga (õppija kirjutab ühe rea endast / oma tööst)`);
+      }
 
       // G25: real networks (module)
       all.forEach(({ b }) => {

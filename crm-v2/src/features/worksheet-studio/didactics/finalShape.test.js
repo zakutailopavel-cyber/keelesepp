@@ -263,7 +263,7 @@ describe('the B2 profile (COURSE_FINAL_SHAPE_B2.md)', () => {
     expect(checks(finalShapeProblems(list), 'V16-conditional')).toHaveLength(1);
   });
   it('refuses an unknown profile', () => {
-    expect(() => finalShapeProblems([], { profile: 'c1' })).toThrow(/profiil/);
+    expect(() => finalShapeProblems([], { profile: 'c2' })).toThrow(/profiil/);
   });
 });
 
@@ -320,6 +320,16 @@ describe('the B2→C1 profile (COURSE_FINAL_SHAPE_C1.md)', () => {
     expect(Math.max(...Object.values(intro))).toBe(6);
     expect([...new Set(Object.keys(intro).map(family))].sort()).toEqual(Object.keys(practice).sort());
     Object.keys(HARNO_FORMATS_C1).forEach((f) => expect(isHarnoFormat(f)).toBe(true));
+  });
+  it('the C1 süvakursus (profile c1): the same exam, 10 modules × 10 lessons, mocks 099 and 100 (C1_V6_PLAN §3 p. 4)', () => {
+    expect(PROFILES.c1.family).toBe(PROFILES.b2c1.family);
+    expect(PROFILES.c1.practice).toBe(PROFILES.b2c1.practice);
+    expect(PROFILES.c1.shape).toMatchObject({ mocks: [99, 100], lastPracticeLesson: 98, examTimingFromModule: 2, v5: { relaxedModule: 10 } });
+    const mock = c1(99, { module: 10, assessment: true, archetype: 'PROOV', lead: null, tr: [t('x', 'W16', { harno: 'W1' })] });
+    expect(checks(finalShapeProblems([mock], { profile: 'c1' }), 'V6-mock')).toHaveLength(1);
+    // 090 is a module control there, not a mock
+    const control = c1(90, { module: 9, assessment: true, archetype: 'PROOV', lead: null, tr: [t('x', 'W16', { harno: 'W1' })] });
+    expect(checks(finalShapeProblems([control], { profile: 'c1' }), 'V6-mock')).toHaveLength(0);
   });
   it('points every new catalogue type at a real C1 format', () => {
     ['R17', 'R18', 'R19', 'L11', 'L12', 'L13', 'W16', 'W17', 'W18', 'S18', 'S19', 'G14'].forEach((id) => {
