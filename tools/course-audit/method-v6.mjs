@@ -10,11 +10,13 @@
 //   node tools/course-audit/method-v6.mjs --course a2 --module 4 --gate G14,G15
 //   node tools/course-audit/method-v6.mjs --retrofit                  # the v5-rewritten modules vs methodV6Baseline.json
 //   node tools/course-audit/method-v6.mjs --retrofit --write-baseline # rewrite methodV6Baseline.json (only to lower it)
-//   node tools/course-audit/method-v6.mjs --course c1 | en | enb2   # report only: C1, English A2+B1, English B2
+//   node tools/course-audit/method-v6.mjs --course c1                 # C1 süvakursus: backlog vs methodV6Baseline.json
+//   node tools/course-audit/method-v6.mjs --course c1 --write-baseline # lower the C1 backlog (refused if a module grows)
+//   node tools/course-audit/method-v6.mjs --course en | enb2         # report only: English A2+B1, English B2
 //   node tools/course-audit/method-v6.mjs ... --json | --no-lexis
-// c1 / en / enb2 (methodist audit 2026-11-29) are REPORT ONLY: no baseline, no strict list, no CI gate; the v6 gates were
-// written for the Estonian A2–B2 courses, so a count there is a review list, not a target. English is measured without the
-// Estonian lexical profile (G22).
+// c1 (docs/C1_V6_PLAN.md, 2026-12-08) is measured as an upper course with the EKI profile A1–C1 (G22) and has a baseline:
+// the count may fall, never rise (methodV6.test.js); no strict list until a module is rewritten. en / enb2 (methodist
+// audit 2026-11-29) are REPORT ONLY: no baseline, no strict list, no CI gate; English has no Estonian lexical profile.
 //   (from crm-v2: npm run course:method-v6 -- --course b1 --module 13)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -36,12 +38,12 @@ const STRICT_V5 = JSON.parse(readFileSync(join(SRC, 'strictModulesV5.json'), 'ut
 const BASELINE = JSON.parse(readFileSync(BASELINE_FILE, 'utf8'));
 
 // the EKI level word forms (levelForms.*.json, {"forms": "a\nb\n…"}) for the lexical profile G22
-const forms = has('--no-lexis') || ['en', 'enb2'].includes(COURSE) ? null : Object.fromEntries(['A1', 'A2', 'B1', 'B2']
+const forms = has('--no-lexis') || ['en', 'enb2'].includes(COURSE) ? null : Object.fromEntries(['A1', 'A2', 'B1', 'B2', 'C1']
   .map((l) => [l, new Set(String(JSON.parse(readFileSync(join(LEX, `levelForms.${l}.json`), 'utf8')).forms || '').split('\n'))]));
 
 const prefix = { b1: 'a2b1-module-', b2: 'b1b2-module-', a2: 'a2-module-', c1: 'est-c1-module-', en: 'en-', enb2: 'en-b2-module-' };
-const REPORT_ONLY = ['c1', 'en', 'enb2'];
-const COURSES = [...['a2', 'b1', 'b2'], ...REPORT_ONLY];
+const REPORT_ONLY = ['en', 'enb2'];
+const COURSES = [...['a2', 'b1', 'b2', 'c1'], ...REPORT_ONLY];
 const reportOnly = REPORT_ONLY.includes(COURSE);
 if (reportOnly && has('--write-baseline')) { console.error(`--course ${COURSE} is report only: no baseline is written`); process.exit(1); }
 let modules;
@@ -59,6 +61,10 @@ if (!modules.length) { console.error(`no module ${MODULE || ''} in course ${COUR
 const reports = modules.map((m) => methodV6Report(m, { forms }));
 if (reportOnly && !has('--json')) console.log(`${COURSE}: report only (no baseline, not a CI gate)`);
 if (has('--write-baseline')) {
+  if (has('--no-lexis')) { console.error('--write-baseline needs the lexical profile (no --no-lexis)'); process.exit(1); }
+  // a course baseline (c1) only falls: a module that grows is fixed, not written down
+  const grown = has('--retrofit') ? [] : reports.filter((r) => BASELINE[r.id] && r.total > BASELINE[r.id].total);
+  if (grown.length) { console.error(`not written, the backlog grew: ${grown.map((r) => `${r.id} ${BASELINE[r.id].total} → ${r.total}`).join(', ')}`); process.exit(1); }
   const next = Object.fromEntries(reports.map((r) => [r.id, { total: r.total, byGate: Object.fromEntries(Object.entries(r.byGate).filter(([, n]) => n)) }]));
   writeFileSync(BASELINE_FILE, `${JSON.stringify({ ...BASELINE, ...next }, null, 2)}\n`);
   console.log(`methodV6Baseline.json: ${reports.length} modules written`);

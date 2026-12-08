@@ -1,12 +1,15 @@
 // Gates G14–G25 of methodology v6 (docs/METHODOLOGY_V6.md) for the Estonian A2 (a2-*), B1 (A2→B1, a2b1-*) and B2
 // (B1→B2, b1b2-*) courses: the systemic findings of the independent v5 audit (2026-11-25, B1 6.2 · B2 6.7 · A2 6.4 → 9/10)
 // as rules. v6 extends v5: a v6 module passes G1–G13 (methodV5.js) and G14–G25. Pure and node-importable
+// C1 süvakursus (est-c1-*, docs/C1_V6_PLAN.md, 2026-12-08) is measured as an upper course like B2 (G16 draft + revision,
+// G20 control level, no G23 pronunciation corner, 25-word instructions) with the EKI lexical profile A1–C1; its modules
+// carry a backlog in methodV6Baseline.json until they are rewritten (no strict list yet).
 // (tools/course-audit/method-v6.mjs prints the report): no block registry, no React.
 //
 //   methodV6Problems(input, { forms })   input = methodV5Input(mod) → [{ gate: 'G14'…'G25', code, lessonId, phase, blockId, text }]
 //   methodV6Report(mod, { forms })       the problems + counts per gate and per lesson (the retrofit backlog)
 //   formatMethodV6Report(r)              the report as plain text lines
-//   `forms` = { A1: Set, A2: Set, B1: Set, B2: Set } of the EKI level word forms (levelVocabulary.js); without it G22
+//   `forms` = { A1: Set, A2: Set, B1: Set, B2: Set, C1: Set } of the EKI level word forms (levelVocabulary.js); without it G22
 //   (the lexical profile) is not run.
 //
 // Strict for the modules listed in strictModulesV6.json (methodV6.test.js); the modules rewritten under v5 are measured
@@ -41,7 +44,7 @@ export const V6 = Object.freeze({
   // G18: old words a vocabulary block brings back
   reviewWords: 3,
   // G21: instruction words (the purpose line counts while it is printed in the instruction)
-  instructionWords: { a2: 12, b1Early: 18, b1Late: 25, b2: 25, b1LateFrom: 41 },
+  instructionWords: { a2: 12, b1Early: 18, b1Late: 25, b2: 25, c1: 25, b1LateFrom: 41 },
   // G22: share of tokens beyond the stage's EKI lists (inputs, cards, controls), and the least tokens a lesson needs
   lexisBeyond: 0.05,
   lexisMinTokens: 40,
@@ -191,9 +194,11 @@ function instructionCeiling(course, n) {
   const c = V6.instructionWords;
   if (course === 'a2') return c.a2;
   if (course === 'b2') return c.b2;
+  if (course === 'c1') return c.c1;
   return n >= c.b1LateFrom ? c.b1Late : c.b1Early;
 }
-const allowedLevels = (course, n) => (course === 'a2' ? ['A1', 'A2'] : course === 'b2' ? ['A1', 'A2', 'B1', 'B2'] : n >= 41 ? ['A1', 'A2', 'B1'] : ['A1', 'A2']);
+const allowedLevels = (course, n) => (course === 'a2' ? ['A1', 'A2'] : course === 'b2' ? ['A1', 'A2', 'B1', 'B2']
+  : course === 'c1' ? ['A1', 'A2', 'B1', 'B2', 'C1'] : n >= 41 ? ['A1', 'A2', 'B1'] : ['A1', 'A2']);
 // the learner-facing input of a block for the profile: texts, recordings, cards
 function inputText(b) {
   const d = b.data || {};
@@ -241,6 +246,9 @@ export function methodV6Problems(input, { forms = null } = {}) {
   const { course } = input;
   const b2 = course === 'b2';
   const a2 = course === 'a2';
+  const c1 = course === 'c1';
+  // the upper courses (B2, C1): draft + revision (G16), control level (G20), no pronunciation corner (G23)
+  const upper = b2 || c1;
   const moduleNo = moduleNumber(input.id);
   const add = (gate, code, lessonId, phase, text, blockId = '') => out.push({ gate, code, lessonId, phase, blockId, text });
   const types = [];
@@ -287,10 +295,10 @@ export function methodV6Problems(input, { forms = null } = {}) {
         if (zero.length) add('G15', 'G15-hint', lessonId, p, `${b.id}: ${zero.length} küsimuse vihje annab vastuse ette (${zero.slice(0, 3).map((it) => it.answer[0]).join(', ')})`, b.id);
       });
 
-      // G16: B2 — a draft in class, the revision next lesson
-      if (b2) {
+      // G16: B2 / C1 — a draft in class, the revision next lesson
+      if (upper) {
         const writes = all.filter(({ b }) => WRITE.has(b.type));
-        if (longWriting && writes.every(({ b }) => b.data?.home)) add('G16', 'G16-draft', lessonId, 'transfer', 'B2 kirjutamine on ainult kodus: tunnis ≈ 10 min mustandit (esimene lõik) ja tagasiside ühele kriteeriumile');
+        if (longWriting && writes.every(({ b }) => b.data?.home)) add('G16', 'G16-draft', lessonId, 'transfer', `${c1 ? 'C1' : 'B2'} kirjutamine on ainult kodus: tunnis ≈ 10 min mustandit (esimene lõik) ja tagasiside ühele kriteeriumile`);
         if (prev?.kind === 'lesson' && prev.longWriting && !all.some(({ b }) => b.data?.revisionOf === prev.id)) add('G16', 'G16-revision', lessonId, 'discover', `pole „Parandatud versioon” plokki (revisionOf: '${prev.id}'): 5 min, õppija kirjutab kolm märgitud lauset ümber`);
       }
 
@@ -324,11 +332,11 @@ export function methodV6Problems(input, { forms = null } = {}) {
       const ceil = instructionCeiling(course, n);
       all.filter(({ b }) => b.data?.instruction).forEach(({ b, p }) => {
         const w = instructionWords(b);
-        if (w > ceil) add('G22', 'G22-instruction', lessonId, p, `${b.id}: juhis ${w} sõna (${a2 ? 'A2' : b2 ? 'B2' : `B1 ${n >= V6.instructionWords.b1LateFrom ? '041+' : '001–040'}`}: ≤ ${ceil}${b.data?.purpose ? '; eesmärgirida kuulub õpetaja lehele' : ''})`, b.id);
+        if (w > ceil) add('G22', 'G22-instruction', lessonId, p, `${b.id}: juhis ${w} sõna (${a2 ? 'A2' : b2 ? 'B2' : c1 ? 'C1' : `B1 ${n >= V6.instructionWords.b1LateFrom ? '041+' : '001–040'}`}: ≤ ${ceil}${b.data?.purpose ? '; eesmärgirida kuulub õpetaja lehele' : ''})`, b.id);
       });
 
       // G23: pronunciation strand (A2, B1)
-      if (!b2 && !all.some(({ b }) => b.data?.pronunciation || /^häälda|hääldus/iu.test(String(b.data?.title || '')))) add('G23', 'G23-pron', lessonId, '*', 'hääldusnurk puudub (≈ 5 min: välted sada/saada/saaada, õ/ä/ö/ü või varjutamine; data.pronunciation)');
+      if (!upper && !all.some(({ b }) => b.data?.pronunciation || /^häälda|hääldus/iu.test(String(b.data?.title || '')))) add('G23', 'G23-pron', lessonId, '*', 'hääldusnurk puudub (≈ 5 min: välted sada/saada/saaada, õ/ä/ö/ü või varjutamine; data.pronunciation)');
 
       // G24: differentiation on the main task, evidence in the self-check
       mains.forEach(({ b, p }) => {
@@ -376,16 +384,16 @@ export function methodV6Problems(input, { forms = null } = {}) {
         const rubricPts = all.reduce((m, { b }) => m + rubricMax(b), 0);
         if (rubricPts !== pts) add('G20', 'G20-rubric', lessonId, '*', `kirjutamise ja rääkimise osad on ${pts} punkti (${open.map(({ b }) => `${b.data.skill} ${b.data.points}`).join(' + ')}), hindamisjuhendites kokku ${rubricPts}: iga avatud ülesanne vajab kirjeldustega juhendit`);
       }
-      if (b2) {
+      if (upper) {
         const audio = all.filter(({ b }) => b.type === 'listening' || b.type === 'examlisten');
         if (audio.length) {
           const longest = audio.reduce((m, { b }) => Math.max(m, recordingSec(b)), 0);
-          if (longest < V6.b2ControlAudioSec) add('G20', 'G20-level', lessonId, '*', `B2 kontrolli pikim salvestus ≈ ${longest} s (≥ ${V6.b2ControlAudioSec} s: kontroll ei ole kergem kui tunnid)`);
+          if (longest < V6.b2ControlAudioSec) add('G20', 'G20-level', lessonId, '*', `${c1 ? 'C1' : 'B2'} kontrolli pikim salvestus ≈ ${longest} s (≥ ${V6.b2ControlAudioSec} s: kontroll ei ole kergem kui tunnid)`);
           audio.filter(({ b }) => b.type === 'listening').forEach(({ b, p }) => {
             const keys = keyedAnswers(b);
             const script = String(b.data?.transcript || '').toLocaleLowerCase('et');
             const verbatim = keys.filter((k) => k.some((a) => a && script.includes(a.toLocaleLowerCase('et')))).length;
-            if (keys.length && verbatim / keys.length > V6.b2ControlVerbatim) add('G20', 'G20-level', lessonId, p, `${b.id}: ${verbatim}/${keys.length} vastust on salvestuses sõna-sõnalt (B2: ≥ 30 % ümbersõnastatud)`, b.id);
+            if (keys.length && verbatim / keys.length > V6.b2ControlVerbatim) add('G20', 'G20-level', lessonId, p, `${b.id}: ${verbatim}/${keys.length} vastust on salvestuses sõna-sõnalt (${c1 ? 'C1' : 'B2'}: ≥ 30 % ümbersõnastatud)`, b.id);
           });
         }
       }

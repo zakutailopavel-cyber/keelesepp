@@ -22,7 +22,9 @@ node tools/course-audit/method-v6.mjs --course b1 --module 13   # v6: must be 0 
 cd crm-v2 && npx vitest run src/features/worksheet-generator src/features/practice src/features/worksheet-studio src/features/pet
 ```
 
-(`--course a2 | b1 | b2`; `--gate G14,G15` for some gates; `--retrofit` for all v5 modules against the baseline.) A new
+(`--course a2 | b1 | b2 | c1`; `--gate G14,G15` for some gates; `--retrofit` for all v5 modules against the baseline. The C1
+süvakursus `c1` is measured as an upper course like B2 — G16, G20 level, no G23, 25-word instructions, lexical profile
+A1–C1 — with a backlog in `methodV6Baseline.json` until its modules are rewritten: `docs/C1_V6_PLAN.md`.) A new
 or retrofitted module goes into **both** `strictModulesV5.json` and `strictModulesV6.json`. A retrofit that lowers a
 module's count runs `node tools/course-audit/method-v6.mjs --retrofit --write-baseline` and commits the lower baseline.
 

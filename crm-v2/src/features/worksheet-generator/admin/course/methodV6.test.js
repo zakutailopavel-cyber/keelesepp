@@ -16,7 +16,7 @@ import BASELINE from './methodV6Baseline.json';
 //   node tools/course-audit/method-v6.mjs --course b1 --module 13
 
 // the EKI level forms for the lexical profile (G22), read as the runner reads them (cwd = crm-v2)
-const FORMS = Object.fromEntries(['A1', 'A2', 'B1', 'B2'].map((l) => [l, new Set(String(JSON.parse(fs.readFileSync(`src/features/worksheet-studio/didactics/levelForms.${l}.json`, 'utf8')).forms || '').split('\n'))]));
+const FORMS = Object.fromEntries(['A1', 'A2', 'B1', 'B2', 'C1'].map((l) => [l, new Set(String(JSON.parse(fs.readFileSync(`src/features/worksheet-studio/didactics/levelForms.${l}.json`, 'utf8')).forms || '').split('\n'))]));
 
 describe('strictModulesV6.json', () => {
   it('lists A2, B1 and B2 modules of the right course that are v5 modules too', () => {
@@ -205,6 +205,34 @@ describe('the course-specific v6 gates', () => {
   it('G20 B2: the control is not lighter than the lessons (≥ 150 s, paraphrased gap answers)', () => {
     const listen = B.listening('075_d_listen', 'Kuula.', 'Kuula ja kirjuta.', ['Torm oli öösel ja kask kukkus.'], ['Öösel oli [torm].', 'Kukkus [kask].']);
     expect(b2((l) => { l['a2b1-075'].sheets.discover.blocks.push(listen); })).toContain('G20-level');
+  });
+  // C1 süvakursus (docs/C1_V6_PLAN.md): an upper course like B2, with the EKI profile A1–C1
+  const asC1 = (input) => {
+    input.course = 'c1'; input.id = 'est-c1-module-05';
+    Object.values(input.lessons).forEach((l) => Object.values(l.sheets).forEach((s) => { s.meta.level = 'C1'; }));
+    return input;
+  };
+  const c1 = (fn, opts) => { const input = asC1(cleanB1()); fn(input.lessons); return codes(input, opts); };
+  it('C1: no pronunciation corner, a 25-word ceiling, the B2 draft + revision and control level', () => {
+    expect(c1(() => {})).toEqual([]);
+    expect(c1((l) => { l['a2b1-071'].sheets.discover.blocks.pop(); })).not.toContain('G23-pron');
+    const mid = 'Loe tekst läbi ja vasta küsimustele ühe-kahe sõnaga, siis räägi paarilisega, mida sa tormist tead ja miks see oli.';
+    expect(c1((l) => { l['a2b1-071'].n = 21; blockOf(l, 'a2b1-071', 'discover', '071_d_read').data.instruction = mid; })).not.toContain('G22-instruction');
+    const long = 'Loe tekst läbi ja vasta küsimustele ühe-kahe sõnaga, aga enne seda räägi paarilisega, mida sa tormist tead ja mida sinu pere tormi ajal tavaliselt kodus teeb ja miks see oluline on.';
+    expect(c1((l) => { blockOf(l, 'a2b1-071', 'discover', '071_d_read').data.instruction = long; })).toContain('G22-instruction');
+    const letter = B.letter('071_t_home', 'Kiri.', 'Kirjuta kiri. Harjuta → moodul 15.', '', '', [220, 260]);
+    expect(c1((l) => { l['a2b1-071'].sheets.transfer.blocks[3] = homeTask(letter); })).toEqual(expect.arrayContaining(['G16-draft', 'G16-revision']));
+    const listen = B.listening('075_d_listen', 'Kuula.', 'Kuula ja kirjuta.', ['Torm oli öösel ja kask kukkus.'], ['Öösel oli [torm].', 'Kukkus [kask].']);
+    expect(c1((l) => { l['a2b1-075'].sheets.discover.blocks.push(listen); })).toContain('G20-level');
+  });
+  it('C1: words of the EKI C1 list are within the level, for B2 they are not', () => {
+    const rare = ['kahjukäsitleja', 'katkestusteade', 'omavalitsused', 'tekstiilijäätmed'];
+    // every other word (and no part of a rare compound) is A1
+    const forms = { A1: { has: (w) => !rare.some((r) => r.includes(w)) }, A2: new Set(), B1: new Set(), B2: new Set(), C1: new Set(rare) };
+    const passage = (l) => { blockOf(l, 'a2b1-071', 'discover', '071_d_read').data.passage = text(`${'üks kaks kolm neli viis kuus seitse kaheksa üheksa kümme '.repeat(2)}${rare.join(' ')}`); };
+    const beyond = (input) => { passage(input.lessons); return methodV6Problems(input, { forms }).filter((p) => p.code === 'G22-lexis').map((p) => p.text).join(' '); };
+    expect(beyond(asB2(cleanB1()))).toContain('kahjukäsitleja');
+    expect(beyond(asC1(cleanB1()))).not.toContain('kahjukäsitleja');
   });
   it('A2: 12-word instructions', () => {
     const input = cleanB1();

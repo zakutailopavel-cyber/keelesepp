@@ -11,7 +11,10 @@
 //   node tools/course-audit/method-v5.mjs --course b2                 # every B2 module, counts per gate
 //   node tools/course-audit/method-v5.mjs --course b1 --module 1 --gate G1,G3   # only these gates
 //   node tools/course-audit/method-v5.mjs --course b1 --module 1 --json
+//   node tools/course-audit/method-v5.mjs --course c1                 # REPORT ONLY: C1 süvakursus (docs/C1_V6_PLAN.md)
 //   (from crm-v2: npm run course:method-v5 -- --course b1 --module 1)
+// c1 has no v5 profile yet (V5.c1, the gate PR of docs/C1_V6_PLAN.md): it is measured with the B1 budget and B1 length
+// stages, so G1 / G3 / G4 / G6 / G8 counts there are a review list, not a target. No strict list, no CI gate.
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -24,14 +27,15 @@ const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? pro
 const COURSE = arg('--course') || 'b1';
 const MODULE = arg('--module');
 const GATES = arg('--gate') ? arg('--gate').split(',').map((g) => g.trim().toUpperCase()) : null;
-if (!['b1', 'b2', 'a2'].includes(COURSE)) { console.error('--course b1 | b2 | a2'); process.exit(1); }
+if (!['b1', 'b2', 'a2', 'c1'].includes(COURSE)) { console.error('--course b1 | b2 | a2 | c1'); process.exit(1); }
 
-const prefix = { b1: 'a2b1-module-', b2: 'b1b2-module-', a2: 'a2-module-' }[COURSE];
-const modules = COURSE_MODULES.filter((m) => m.MODULE.course === COURSE && String(m.MODULE.id).startsWith(prefix)
+const prefix = { b1: 'a2b1-module-', b2: 'b1b2-module-', a2: 'a2-module-', c1: 'est-c1-module-' }[COURSE];
+const modules = COURSE_MODULES.filter((m) => m.MODULE.course === COURSE && String(m.MODULE.id).startsWith(prefix) && !m.MODULE.supplement
   && (!MODULE || m.MODULE.id === `${prefix}${String(MODULE).padStart(2, '0')}` || m.MODULE.id === MODULE));
 if (!modules.length) { console.error(`no module ${MODULE || ''} in course ${COURSE}`); process.exit(1); }
 
 const reports = modules.map((m) => methodV5Report(m));
+if (COURSE === 'c1' && !process.argv.includes('--json')) console.log('c1: report only, measured with the B1 budget and length stages (no V5.c1 profile yet, not a CI gate)');
 if (process.argv.includes('--json')) {
   console.log(JSON.stringify(reports, null, 1));
 } else if (modules.length === 1 || MODULE) {
