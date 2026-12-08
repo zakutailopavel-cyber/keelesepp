@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildStudentSummary, CRITERIA, harjutaOf, parentTextOf, recurringMistakes, reviewList } from './studentSummary.js';
+import { buildStudentSummary, checkByKind, courseSummary, CRITERIA, harjutaOf, parentTextOf, recurringMistakes, reviewList } from './studentSummary.js';
 
 // fictional learners only (public repo): no real names, emails or prices
 const now = Date.parse('2026-12-08T12:00:00Z');
@@ -216,6 +216,54 @@ describe('buildStudentSummary — full data (fictional learner Mari Tamm)', () =
     expect(s.beforeLesson.twoMistakes[0]).toMatch(/→/);
     noPercent(s.parentText);
     expect(s.parentText).not.toMatch(/Mari|Tamm/);
+  });
+});
+
+describe('module check by the lesson kind', () => {
+  // every kind value of the course data (docs/KOKKUVOTE_MODEL.md)
+  const notChecks = ['lesson', 'theme', 'grammar', 'vocabulary', 'communication', 'reading', 'listening', 'writing', 'integrated', 'project', 'review'];
+  const student = { level: 'A2', targetLevel: 'B1' };
+  const lesson = (n, extra = {}) => ({ id: `x-${n}`, title: `Tund ${n}`, level: 'B1', roadmapModuleTitle: 'Kodu', roadmapModuleNumber: 1, roadmapLessonNumber: n, ...extra });
+  const done = (lessonId, ago, pct, extra = {}) => sheet(`s-${lessonId}`, ago, {}, { lessonId, title: `Leht ${lessonId}`, score: { correct: pct, total: 100, pct }, ...extra });
+  const checkOf = (curriculum, assignments) => courseSummary({ student, curriculum, assignments }).lastModuleCheck;
+
+  it.each(['assessment', 'check'])('kind „%s” is the check, whatever the title says', (kind) => {
+    const curriculum = [lesson(1, { roadmapKind: 'theme' }), lesson(2, { roadmapKind: kind })];
+    // a newer theme sheet named „Kontroll…” must not take its place
+    const assignments = [done('x-2', 10, 70, { title: 'Mida ma oskan?' }), done('x-1', 1, 95, { title: 'Kontroll 9' })];
+    expect(checkOf(curriculum, assignments)).toMatchObject({ pct: 70, title: 'Mida ma oskan?' });
+  });
+
+  it.each(notChecks)('kind „%s” is never a check: not by title, sheet meta or old lesson fields', (kind) => {
+    const curriculum = [lesson(1, { roadmapKind: kind, assessment: true, format: 'exam' })];
+    const meta = { blocks: [{ id: 'b' }], meta: { assessment: true, format: 'exam' } };
+    expect(checkOf(curriculum, [done('x-1', 1, 90, { title: 'Kontroll 1', worksheetDoc: meta })])).toBeNull();
+  });
+
+  it('reads `kind` of a roadmap record when there is no roadmapKind', () => {
+    expect(checkOf([lesson(1, { kind: 'assessment' })], [done('x-1', 1, 60)])).toMatchObject({ pct: 60 });
+    expect(checkOf([lesson(1, { kind: 'theme' })], [done('x-1', 1, 60, { title: 'Kontroll 1' })])).toBeNull();
+  });
+
+  it('the kids party („Pidu”) is marked check in the data but tests nothing', () => {
+    const curriculum = [lesson(1, { roadmapKind: 'check', roadmapTag: 'Pidu' })];
+    expect(checkOf(curriculum, [done('x-1', 1, 100, { title: 'Kontroll' })])).toBeNull();
+  });
+
+  it('falls back to the old signs only without a kind', () => {
+    const noKind = [lesson(1)];
+    expect(checkOf(noKind, [done('x-1', 1, 80, { title: 'Kontroll 1' })])).toMatchObject({ pct: 80 });
+    expect(checkOf([lesson(1, { assessment: true })], [done('x-1', 1, 81)])).toMatchObject({ pct: 81 });
+    // a sheet from outside the curriculum (own sheet of the teacher)
+    expect(checkOf(noKind, [done('oma', 1, 82, { worksheetDoc: { blocks: [], meta: { format: 'exam' } } })])).toMatchObject({ pct: 82 });
+    expect(checkOf(noKind, [done('x-1', 1, 83)])).toBeNull();
+  });
+
+  it('checkByKind: true / false from the kind, null without one', () => {
+    expect(checkByKind({ roadmapKind: 'Assessment' })).toBe(true);
+    expect(checkByKind({ roadmapKind: 'theme' })).toBe(false);
+    expect(checkByKind({ title: 'Kontroll' })).toBeNull();
+    expect(checkByKind(undefined)).toBeNull();
   });
 });
 
