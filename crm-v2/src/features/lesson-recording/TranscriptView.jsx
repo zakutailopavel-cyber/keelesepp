@@ -17,6 +17,7 @@ import ErrorHomework from './ErrorHomework.jsx';
 import { lessonTrend } from './lessonTrend.js';
 import { lessonVerdict } from './lessonVerdict.js';
 import { lessonReport } from './lessonReport.js';
+import SpeechProfileBlock from './SpeechProfileBlock.jsx';
 import './lessonRecording.css';
 
 const clock = (ms) => { const s = Math.floor((ms || 0) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -365,7 +366,8 @@ const WAITING = {
 
 // The text of one recording as it is now: analysis + transcript when done, otherwise what it waits for.
 // „Hetked” (the teacher's marks from the room) and the lesson's audio come first, whatever the text's status.
-export function RecordingText({ recording, transcriber = null, reviewService, onChanged = null, moments = [], history = [], sheets = null, studentName = '', studentId = '' }) {
+// `isAdmin`: „Kuidas õpilane räägib” (analysis.profile) is a two-week pilot for admins only (owner 2026-12-09).
+export function RecordingText({ recording, transcriber = null, reviewService, onChanged = null, moments = [], history = [], sheets = null, studentName = '', studentId = '', isAdmin = false }) {
   const marks = <LessonMoments recording={recording} moments={moments} errors={Array.isArray(recording.analysis?.errors) ? recording.analysis.errors : []} service={reviewService || lessonRecordingsService} />;
   if (recording.status === RECORDING_STATUS.done) {
     const ai = analysisStatus(recording, transcriber || {});
@@ -375,6 +377,7 @@ export function RecordingText({ recording, transcriber = null, reviewService, on
     return recording.transcript?.length
       ? <>
         <LessonReport recording={recording} history={history} sheets={sheets} studentName={studentName} studentId={studentId} />
+        {isAdmin ? <SpeechProfileBlock recording={recording} history={history} studentName={studentName} /> : null}
         {marks}
         {ai && ai.key !== 'ready' ? <p className={`lesson-ai__status is-${ai.key}`} role="status">{ai.label}</p> : null}
         {errors !== null ? <Fold title={`Õpilase vead (${errors})`} hint="mudeli leitud · õpetaja kontrollib · „Pole viga”">
@@ -395,7 +398,7 @@ export function RecordingText({ recording, transcriber = null, reviewService, on
 
 // Teacher/admin: the student's Live Classroom lessons; each opens the lesson analysis (transcript) or its board.
 // `inline` (one lesson opened from the student card): the text of each recording is shown right away.
-export default function LessonsCard({ rows, studentId, loading, error, onReload, inline = false, transcriberService, history: allLessons = null, sheets = null, studentName = '' }) {
+export default function LessonsCard({ rows, studentId, loading, error, onReload, inline = false, transcriberService, history: allLessons = null, sheets = null, studentName = '', isAdmin = false }) {
   const [open, setOpen] = useState(null);
   const transcriber = useTranscriberStatus(transcriberService ? { service: transcriberService } : {});
   const statuses = rows.map((row) => analysisStatus(row.recording, transcriber));
@@ -424,7 +427,7 @@ export default function LessonsCard({ rows, studentId, loading, error, onReload,
               {r && !inline ? <Button variant="secondary" onClick={() => setOpen(r)}><BarChart3 size={15} /> Tunni analüüs</Button> : null}
               {r || row.pageId ? <Link className="button button--secondary" to={`/board/${studentId}${row.pageId ? `?page=${encodeURIComponent(row.pageId)}` : ''}`}><PenLine size={15} /> Tahvel</Link> : null}
             </span>
-            {inline && r ? <div className="lesson-rows__text"><RecordingText recording={r} transcriber={transcriber} reviewService={transcriberService} onChanged={onReload} moments={row.moments || []} history={history} sheets={sheets} studentName={studentName} studentId={studentId} /></div> : null}
+            {inline && r ? <div className="lesson-rows__text"><RecordingText recording={r} transcriber={transcriber} reviewService={transcriberService} onChanged={onReload} moments={row.moments || []} history={history} sheets={sheets} studentName={studentName} studentId={studentId} isAdmin={isAdmin} /></div> : null}
             {!r && row.moments?.length ? <div className="lesson-rows__text"><LessonMoments moments={row.moments} /></div> : null}
           </div>;
         })}</div>
@@ -432,7 +435,7 @@ export default function LessonsCard({ rows, studentId, loading, error, onReload,
       {open ? <Modal open title={`Tunni analüüs · ${dateLabel(open.startedAt)} · ${open.title || 'Tund'}`} onClose={() => setOpen(null)} className="modal--transcript">
         {(() => {
           const row = rows.find((item) => item.recording?.id === open.id);
-          return <RecordingText recording={row?.recording || open} transcriber={transcriber} reviewService={transcriberService} onChanged={onReload} moments={row?.moments || []} history={history} sheets={sheets} studentName={studentName} studentId={studentId} />;
+          return <RecordingText recording={row?.recording || open} transcriber={transcriber} reviewService={transcriberService} onChanged={onReload} moments={row?.moments || []} history={history} sheets={sheets} studentName={studentName} studentId={studentId} isAdmin={isAdmin} />;
         })()}
       </Modal> : null}
     </Card>
