@@ -465,6 +465,38 @@
       "lines": [
         "Vene keeles „вместо шести” — eesti keeles kella kuue asemel (mitte „kell kuus asemel”)."
       ]
+    },
+    "086_d_notice": {
+      "lessons": [
+        "a2-086"
+      ],
+      "lines": [
+        "Vene keeles „просим не парковать” — eesti keeles palume mitte parkida (mitte + da-vorm)."
+      ]
+    },
+    "087_d_notice": {
+      "lessons": [
+        "a2-087"
+      ],
+      "lines": [
+        "Vene keeles „с третьей платформы” — eesti keeles kolmandalt perroonilt (kust? -lt)."
+      ]
+    },
+    "088_d_notice": {
+      "lessons": [
+        "a2-088"
+      ],
+      "lines": [
+        "Vene keeles „выберите / выбери” — eesti keeles valige / vali (teie / sina)."
+      ]
+    },
+    "089_d_notice": {
+      "lessons": [
+        "a2-089"
+      ],
+      "lines": [
+        "Vene keeles „двенадцатого ноября” — eesti keeles kaheteistkümnendal novembril (järgarv + -l)."
+      ]
     }
   }
 }
