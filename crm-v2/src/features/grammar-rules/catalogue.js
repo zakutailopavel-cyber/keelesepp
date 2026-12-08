@@ -326,19 +326,19 @@ export const GRAMMAR_RULES = Object.freeze([
     id: 'sonajarg-infostruktuur', title: 'Sõnajärg ja infostruktuur', levels: ['C1'],
     keywords: ['sõnajärg', 'infostruktuur', 'teema', 'reema', 'uus info', 'rõhk', 'lause algus'],
     text: 'Lause alguses on tuntud info (teema), lõpus uus ja tähtis info (reema).\nUue asja tutvustamine: Laual on raamat. Tuntud asi: Raamat on laual.\nRõhutamiseks võib sõnajärge muuta: Just seda ma mõtlesingi.',
-    scheme: null,
+    scheme: scheme('sonajarg-infostruktuur'),
   },
   {
     id: 'kaanete-kasutus', title: 'Käänete keerukam kasutus', levels: ['C1'],
     keywords: ['kääne', 'rajav', 'olev', 'saav', 'ilmaütlev', 'kaasaütlev', '-ni', '-na', '-ks', 'aeg', 'viis'],
-    text: 'Rajav -ni: piir (kella viieni, Tartuni). Olev -na: roll (lapsena, õpetajana).\nSaav -ks: muutus ja tähtaeg (arstiks, reedeks).\nKohakäänded ka abstraktselt: olen heas tujus, jäin mõttesse, sain küsimusest aru.',
-    scheme: null,
+    text: 'Rajav -ni: piir (kella viieni, Tartuni). Olev -na: roll (lapsena, õpetajana) — Töötan õpetajana.\nSaav -ks: muutus ja tähtaeg (arstiks, reedeks) — Ta sai arstiks. Töö on valmis reedeks.\nKohakäänded ka abstraktselt: olen heas tujus, jäin mõttesse, sain küsimusest aru.',
+    scheme: scheme('kaanete-kasutus'),
   },
   {
     id: 'ajavormid-tekstis', title: 'Ajavormid sidusas tekstis', levels: ['C1'],
     keywords: ['ajavorm', 'olevik', 'lihtminevik', 'täisminevik', 'enneminevik', 'jutustamine', 'tekst'],
     text: 'Jutustuses on põhiaeg lihtminevik: Ta tuli koju ja istus maha.\nVaraasem tegevus: enneminevik — Ta oli juba söönud.\nTulemus praegu: täisminevik — Sellest ajast on palju muutunud.\nÄra vaheta aega põhjuseta.',
-    scheme: null,
+    scheme: scheme('ajavormid-tekstis'),
   },
   {
     id: 'ma-tegevusnime-vormid', title: 'ma-tegevusnime vormid: -mas, -mast, -maks, -mata', levels: ['C1', 'kool'],
@@ -349,20 +349,20 @@ export const GRAMMAR_RULES = Object.freeze([
   {
     id: 'lyhendatud-tarindid', title: 'Kesksõnad ja lühendatud tarindid', levels: ['C1'],
     keywords: ['tarind', 'lühendamine', 'kesksõnatarind', '-nud', '-tud', '-v', 'kõrvallause asemel'],
-    text: 'Kõrvallause asemel võib kasutada kesksõnatarindit: Raamat, mis ilmus eelmisel aastal → eelmisel aastal ilmunud raamat.\nmis tehti → -tud: koolis õpitud reeglid.\nmis teeb → -v: tööd otsivad noored.',
-    scheme: null,
+    text: 'Kõrvallause asemel võib kasutada kesksõnatarindit: Raamat, mis ilmus eelmisel aastal → eelmisel aastal ilmunud raamat.\nmis tegi → -nud: ilmunud raamat. mis tehti → -tud: koolis õpitud reeglid. mis teeb → -v: tööd otsivad noored.\nTarind on nimisõna ees, koma ei ole: Koolis õpitud reeglid aitavad.',
+    scheme: scheme('lyhendatud-tarindid'),
   },
   {
     id: 'isikuline-umbisikuline', title: 'Isikuline ja umbisikuline väljendus', levels: ['C1'],
     keywords: ['isikuline', 'umbisikuline', 'passiiv', 'tegija', 'ametlik stiil', '-takse', '-ti', 'saama + tud'],
-    text: 'Isikuline: tegija on oluline — Ministeerium otsustas…\nUmbisikuline: tegija ei ole oluline — Otsustati…\nTulemus: saama + tud — Töö sai tehtud. Ametlikus tekstis on umbisikulist rohkem.',
-    scheme: null,
+    text: 'Isikuline: tegija on oluline — Ministeerium otsustas.\nUmbisikuline: tegija ei ole oluline — Otsustatakse (olevik), otsustati (minevik).\nTulemus: saama + tud — Töö sai tehtud. Ametlikus tekstis on umbisikulist rohkem.\nKui tegija on nimetatud, kasuta isikulist lauset, mitte „poolt”: Ministeerium otsustas (mitte: Ministeeriumi poolt otsustati).',
+    scheme: scheme('isikuline-umbisikuline'),
   },
   {
     id: 'nominalisatsioon', title: 'Nominalisatsioon: -mine, -us', levels: ['C1'],
     keywords: ['nominalisatsioon', '-mine', '-us', 'nimisõna', 'tegevus', 'ametlik', 'kantseliit'],
-    text: 'Tegusõnast saab nimisõna: lugema → lugemine, otsustama → otsustamine, muutuma → muutus.\nAmetlikus tekstis on see tavaline: Hinnatõus mõjutas tarbimist.\nLiiga palju -mine-sõnu teeb teksti raskeks: parem „Me otsustasime” kui „Toimus otsustamine”.',
-    scheme: null,
+    text: 'Tegusõnast saab nimisõna: -ma → -mine alati (lugema → lugemine, otsustama → otsustamine); -us mõnel sõnal (muutuma → muutus, lahendama → lahendus).\nAmetlikus tekstis on see tavaline: Hinnatõus mõjutas tarbimist.\nLiiga palju -mine-sõnu teeb teksti raskeks: parem „Me otsustasime” kui „Toimus otsustamine”.',
+    scheme: scheme('nominalisatsioon'),
   },
   {
     id: 'relatiivlaused', title: 'Relatiivlaused: mis, kes, mille', levels: ['B2', 'C1', 'kool'],
@@ -373,8 +373,8 @@ export const GRAMMAR_RULES = Object.freeze([
   {
     id: 'korvallaused', title: 'Kõrvallausete süsteem', levels: ['C1'],
     keywords: ['kõrvallause', 'põhilause', 'et', 'kui', 'kuigi', 'kuna', 'sest', 'kuni', 'enne kui', 'pärast seda kui'],
-    text: 'Kõrvallause sidesõnad: et (sisu, eesmärk), kui (aeg, tingimus), kuigi (vastand), kuna/sest (põhjus), kuni, enne kui, pärast seda kui (aeg).\nKõrvallauses on tegusõna sageli lõpus: Ma tean, et ta homme tuleb.\nKõrvallause eraldatakse komaga.',
-    scheme: null,
+    text: 'Kõrvallause sidesõnad: et (sisu, eesmärk), kui (aeg, tingimus), kuigi (vastand), kuna/sest (põhjus), kuni, enne kui, pärast seda kui (aeg).\nKõrvallauses on tegusõna sageli lõpus: Ma tean, et ta homme tuleb.\nKõrvallause eraldatakse komaga. Kaudne küsimus algab sõnaga kas: Ma ei tea, kas ta tuleb (mitte: kui).',
+    scheme: scheme('korvallaused'),
   },
   {
     id: 'sidendid', title: 'Sidendid ja seosed tekstis', levels: ['B2', 'C1'],
@@ -390,9 +390,9 @@ export const GRAMMAR_RULES = Object.freeze([
   },
   {
     id: 'stiilivariandid', title: 'Stiilivariandid ja paralleelvormid', levels: ['C1'],
-    keywords: ['paralleelvorm', 'stiil', 'variant', 'majju', 'majasse', 'majasid', 'maju', 'lühike', 'pikk'],
-    text: 'Mõnel sõnal on kaks õiget vormi: majja ja majasse, maju ja majasid, jalgadel ja jalul.\nLühem vorm on sageli kirjakeelsem või luulelisem, pikem tavalisem.\nTekstis kasuta ühte varianti järjekindlalt.',
-    scheme: null,
+    keywords: ['paralleelvorm', 'stiil', 'variant', 'majja', 'majasse', 'majasid', 'maju', 'jalge', 'jalgade', 'lühike', 'pikk'],
+    text: 'Mõnel sõnal on kaks õiget vormi (ÕS): majja ja majasse, maju ja majasid, jalge ja jalgade.\nPikem vorm on reeglipärane (Lähen majasse), lühem on sageli väljendis (Kolib majja sisse).\nTekstis kasuta ühte varianti järjekindlalt; kahtluse korral vaata ÕS-ist.',
+    scheme: scheme('stiilivariandid'),
   },
   {
     id: 'liitlause-koma', title: 'Liitlause ja koma', levels: ['B1', 'kool'],
@@ -402,15 +402,15 @@ export const GRAMMAR_RULES = Object.freeze([
   },
   {
     id: 'kirjavahemargid', title: 'Kirjavahemärgid keerukas lauses', levels: ['C1'],
-    keywords: ['kirjavahemärk', 'koma', 'mõttekriips', 'koolon', 'semikoolon', 'kiillause', 'lisand', 'üte'],
-    text: 'Komadega eraldatakse lisand ja kiilsõna: Tallinn, Eesti pealinn, asub mere ääres.\nPöördumine (üte) ja hüüdsõna: Mari, tule siia! Oh, kui ilus!\nKoolon enne loetelu ja selgitust; mõttekriips rõhutab või lisab: Ta tuli — hilja, nagu alati.',
-    scheme: null,
+    keywords: ['kirjavahemärk', 'koma', 'mõttekriips', 'koolon', 'kiillause', 'lisand', 'üte', 'hüüdsõna'],
+    text: 'Komadega eraldatakse lisand ja kiillause: Tallinn, Eesti pealinn, asub mere ääres. Ta on, nagu kuulsin, arst.\nPöördumine (üte) ja hüüdsõna: Mari, tule siia! Oh, kui ilus!\nKoolon enne loetelu ja selgitust: Ostsin kolm asja: piima, leiba, juustu. Mõttekriips rõhutab või lisab: Ta tuli – hilja, nagu alati.',
+    scheme: scheme('kirjavahemargid'),
   },
   {
     id: 'viiteselgus', title: 'Viiteselgus ja asesõnad', levels: ['C1'],
     keywords: ['viitamine', 'asesõna', 'see', 'too', 'tema', 'oma', 'enda', 'viiteselgus', 'sidusus'],
-    text: 'Asesõna peab selgelt viitama ühele sõnale: Mari helistas Kaisale, kui ta koju jõudis. (Kes jõudis?) Parem: …, kui Kaisa koju jõudis.\nOma/enda viitab alusele: Jaan rääkis oma emaga (Jaani emaga).\nTema vs see: inimese kohta tema, asja kohta see.',
-    scheme: null,
+    text: 'Asesõna peab selgelt viitama ühele sõnale: Mari helistas Kaisale, kui ta koju jõudis. (Kes jõudis?) Parem: …, kui Kaisa koju jõudis.\nOma/enda viitab alusele: Jaan rääkis oma emaga (Jaani emaga). Jaan rääkis tema emaga = kellegi teise emaga.\nTema vs see: inimese kohta tema, asja kohta see.',
+    scheme: scheme('viiteselgus'),
   },
 ]);
 
