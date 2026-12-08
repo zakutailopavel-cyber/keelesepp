@@ -136,6 +136,30 @@ answered, dropped[], doubtful }`; `ANALYSIS_VERSION` stays 7, so old lessons are
 31 checked, 6 noise (repeats, „davai”, fragments), 3 doubtful, 51 s. Code: `tools/lesson-transcriber/analysis.js`
 `reviewPrompt` / `parseReview` / `applyReview`.
 
+## „Kuidas õpilane räägib”: speech profile without AI (2026-12-09, step 1 of 2)
+
+After the errors, the second look and the summary, the transcriber runs `tools/lesson-transcriber/profile.py`
+(EstNLTK 1.7.5 / Vabamorf, offline, free) with the learner's own Estonian lines (`speechProfile.js` → `profileLines`:
+speaker `student`, not Cyrillic, `looksEstonian`; English lessons get none) and saves the answer as
+`analysis.profile` on the lesson's first part, in the same update as the rest of `analysis`:
+`{ version: 1, engine, lines, sentences, words, sentenceLength: { avg, max, long (≥ 8 words) }, subordinate: { et, kui,
+sest, misKes, sentences, share % }, cases: { nimetav: n, … }, caseKinds, tenses: { olevik, lihtminevik, täisminevik,
+enneminevik, tingiv }, tenseKinds, infinitive: { ma, da }, questions, negations, vocabulary: { lemmas, ratio, levels:
+{ A1…C1, '—' } }, errors: [{ kind, label, count, examples: [{ said, evidence, startMs }] ≤ 3 }], errorCount,
+errorsPer100, map: [{ key, name, uses, errors, state: uses|errors|avoids }] (12 rows), examples: [{ text, startMs,
+words }] ≤ 3 (the learner's own longest sentences without a found error) }` — about 4 KB. Fewer than 20 learner words → no
+profile. The 12 rule kinds: `v2`, `agree`, `neg`, `inf`, `dir`, `num`, `palju`, `obj`, `meeldima`, `form`, `tense`, `gov`.
+EstNLTK or its venv missing, a crash or a 3-minute timeout → log „speech profile skipped” and the analysis is saved
+without `profile` (never fails the lesson). `PROFILE=off` turns it off; `PROFILE_PYTHON` (plist:
+`~/KeeleSeppTranscriber/venv/bin/python`, made by `install-mac.sh`) chooses the interpreter. Lessons analysed before
+this are not re-analysed (no `ANALYSIS_VERSION` bump: that would rerun the GEC model on every lesson). The worker writes
+with the service account (Admin SDK), so `firestore.rules` do not change. Accuracy on the fictional fixtures
+(`tools/lesson-transcriber/fixtures/`, never real transcripts): 55/56 written errors of the 12 kinds caught, 0 false
+alarms; on the holdout lesson written before the rules 13/16 caught, 4 false alarms. Tests:
+`python3 -m pytest tools/lesson-transcriber/test_profile.py` (needs EstNLTK) and `npm test` (the Node wrapper).
+Research and mockup: `docs/review/tunnianaluus-sygav-2026-12.html` (prototype branch `agent/sygav-analuus`). Step 2 (the
+CRM block under the lesson summary) is a separate PR.
+
 ## Data and rules
 
 - `lessonRecordings/{invitationId}_{ms}`: `invitationId, teacherUid, teacherName, studentId, studentUid, studentName,
