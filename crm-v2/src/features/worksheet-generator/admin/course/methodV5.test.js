@@ -303,7 +303,8 @@ describe('G2: the old sheet norms are off for a v5 sheet', () => {
     expect(isMethodV5({ MODULE: { id: 'a2b1-module-01', course: 'b1' } })).toBe(STRICT_V5.b1.includes('a2b1-module-01'));
     expect(isMethodV5({ MODULE: { id: 'a2-module-01', course: 'a2' } })).toBe(STRICT_V5.a2.includes('a2-module-01'));
     expect(isMethodV5({ MODULE: { id: 'a2-module-02', course: 'a2' } })).toBe(STRICT_V5.a2.includes('a2-module-02'));
-    expect(isMethodV5({ MODULE: { id: 'a2-module-20', course: 'a2' } })).toBe(false);
+    // all 20 A2 modules are v5 since 2026-12-08 (module 20): a module outside the lists stays unmarked
+    expect(isMethodV5({ MODULE: { id: 'a2-module-21', course: 'a2' } })).toBe(false);
   });
 });
 

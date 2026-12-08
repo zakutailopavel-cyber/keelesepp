@@ -529,6 +529,22 @@
       "lines": [
         "Vene keeles „я расскажу о своей работе” — eesti keeles ma räägin oma tööst (millest? -st)."
       ]
+    },
+    "096_d_notice": {
+      "lessons": [
+        "a2-096"
+      ],
+      "lines": [
+        "Vene keeles „я должен заниматься” — eesti keeles ma pean harjutama (ma-vorm), aga ma tahan harjutada (da-vorm)."
+      ]
+    },
+    "098_d_notice": {
+      "lessons": [
+        "a2-098"
+      ],
+      "lines": [
+        "Vene keeles „я не пошёл домой” — eesti keeles ma ei läinud koju (eitus: nud-vorm, kuhu? koju)."
+      ]
     }
   }
 }
