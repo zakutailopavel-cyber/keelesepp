@@ -90,7 +90,7 @@ describe('ruOnlyExplanations.json and the A2 course', () => {
 
   it('every mark is on a shown A2 block, line for line, column for column', () => {
     const entries = Object.entries(RU_ONLY.blocks);
-    expect(entries.length).toBe(46);
+    expect(entries.length).toBe(50);
     entries.forEach(([id, mark]) => {
       const found = visible.get(id);
       expect(found, id).toBeTruthy();
@@ -101,7 +101,7 @@ describe('ruOnlyExplanations.json and the A2 course', () => {
       (mark.columns || []).forEach((column) => expect(headers, id).toContain(column));
     });
     const lines = entries.flatMap(([, mark]) => mark.lines || []);
-    expect(lines.filter((line) => line.startsWith('Vene keeles „'))).toHaveLength(40);
+    expect(lines.filter((line) => line.startsWith('Vene keeles „'))).toHaveLength(44);
     expect(lines.filter((line) => line.startsWith('По-русски:'))).toHaveLength(5);
     expect(entries.flatMap(([, mark]) => mark.columns || [])).toEqual(['По-русски']);
   });
