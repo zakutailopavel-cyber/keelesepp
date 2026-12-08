@@ -1,7 +1,8 @@
 // „Kokkuvõte” (owner 2026-12-08, step 1 of 2 — the data layer only; the view waits for the OK on
 // docs/review/kokkuvote-mockup-2026-12.html): one summary of a learner from what the CRM already measures. Pure: no
 // Firestore, no React, nothing is written. Every part reuses the function that already owns that number:
-//   verdict     studentVerdict.js (+ skillEstimate.js, autoSkills.js — the same chain as SkillEstimateCard)
+//   verdict     numbers and tone from studentVerdict.js (+ skillEstimate.js, autoSkills.js — the same chain as
+//               SkillEstimateCard); the sentence is worded here from the 8 criteria (verdictSentence)
 //   criteria    the same rows; trend = last 30 days against the 30 days before (path skills: skillEstimate's 4 weeks)
 //   mistakes    lesson recordings (analysis.errors: said → corrected) + worksheet errorLog, grouped by the grammar rule
 //               of ruleForFix.js (else the analyser's error kind, else the task)
@@ -22,7 +23,7 @@ import { heldCourseLessons, lessonProgress, progressMap } from '../self-study/se
 import { autoSkills } from './autoSkills.js';
 import { courseKeyFor, coursePath } from './levelProgress.js';
 import { estimateLevels, skillEstimate } from './skillEstimate.js';
-import { attendanceOf, homeworkOf, studentVerdict } from './studentVerdict.js';
+import { NEXT_STEP, attendanceOf, homeworkOf, studentVerdict } from './studentVerdict.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 export const WINDOW_DAYS = 30;
@@ -108,6 +109,55 @@ function buildCriteria({ verdict, estimate, assignments, lessons, harjutaDays, n
     } else if (pct !== null) trend = estimate.skills.find((s) => s.key === key)?.trend ?? null;
     return { key, label, pct, trend, noData: pct === null, basis: c?.basis || '' };
   });
+}
+
+// ---------------------------------------------------------------- the verdict sentence
+
+export const STRONG_PCT = 75;
+export const WEAK_PCT = 60;
+// „kõik oskused …” is said only when at least this many language skills are measured
+const ALL_SKILLS_MIN = 3;
+const FIRST_SUMMARY_LESSONS = 3;
+const HABIT_KEYS = new Set(['attendance', 'homework']);
+// how a criterion is named inside a sentence: all singular („kodune töö”, not „Kodutöö ja Harjuta”)
+const SAID = { listening: 'kuulamine', reading: 'lugemine', writing: 'kirjutamine', speaking: 'rääkimine', grammar: 'grammatika', vocabulary: 'sõnavara', attendance: 'kohalkäimine', homework: 'kodune töö' };
+const HARJUTA_STEP = 'Kodus harjutamist on vähe: lepi kokku kindlad Harjuta päevad (3 korda nädalas).';
+
+/**
+ * The plain Estonian sentence of the dark band (approved mockup): no percentages, only measured criteria are named.
+ * Strong (≥ STRONG_PCT, up to two) are language skills only — as in the mockup, where attendance is the highest row and
+ * is not praised; weak (< WEAK_PCT, the lowest one) may also be a habit. → { sentence, strong, weak, thin }
+ */
+export function verdictSentence(criteria = [], { heldLessons = 0 } = {}) {
+  const measured = criteria.filter((c) => !c.noData && Number.isFinite(c.pct));
+  const skills = measured.filter((c) => !HABIT_KEYS.has(c.key));
+  const strong = skills.filter((c) => c.pct >= STRONG_PCT).sort((a, b) => b.pct - a.pct).slice(0, 2);
+  const weak = [...measured].filter((c) => c.pct < WEAK_PCT).sort((a, b) => a.pct - b.pct)[0] || null;
+  const out = (sentence, thin = false) => ({ sentence, strong, weak, thin });
+  const enoughForAll = skills.length >= ALL_SKILLS_MIN;
+  if (enoughForAll && skills.every((c) => c.pct < WEAK_PCT)) {
+    // a habit even lower than every skill is the thing to name
+    const even = skills.every((c) => c.pct === skills[0].pct) && !HABIT_KEYS.has(weak.key);
+    return out(`Kõik oskused vajavad veel tööd${even ? '' : `, kõige rohkem ${SAID[weak.key]}`}.`);
+  }
+  const parts = [];
+  if (strong.length) parts.push(`${strong.map((c) => SAID[c.key]).join(' ja ')} ${strong.length > 1 ? 'on tugevad' : 'on tugev'}`);
+  if (weak) parts.push(`${SAID[weak.key]} jääb maha`);
+  if (parts.length) return out(`${capital(parts.join(', '))}.`);
+  if (enoughForAll) return out('Kõik oskused on ühtlased, edasi samas tempos.');
+  // „pärast 3 tundi” would be untrue for a learner who has had them: then say what is really missing
+  return out(heldLessons < FIRST_SUMMARY_LESSONS
+    ? `Andmeid on veel vähe: pärast ${FIRST_SUMMARY_LESSONS} tundi tuleb esimene kokkuvõte.`
+    : 'Andmeid on veel vähe: oskuste kokkuvõtteks on vaja töölehti ja salvestatud tunde.', true);
+}
+
+// the next step speaks about the same thing as the sentence; nothing weak named → studentVerdict's own step
+function nextStepOf(said, v) {
+  if (!said.weak) return v.next || '';
+  const { key } = said.weak;
+  // the row joins homework and Harjuta: do not claim undone homework when only Harjuta is low
+  const homeworkDone = key === 'homework' && !v.criteria.some((c) => c.key === 'homework' && c.enough && c.pct < WEAK_PCT);
+  return homeworkDone ? HARJUTA_STEP : NEXT_STEP[key] || v.next || '';
 }
 
 // ---------------------------------------------------------------- mistakes
@@ -302,7 +352,7 @@ const PARENT_STEP = {
   attendance: 'kõige rohkem aitab, kui tunnid toimuvad regulaarselt',
   homework: 'kõige rohkem aitab, kui kodutöö saab tehtud enne järgmist tundi',
 };
-const PARENT_LABEL = { reading: 'lugemine', listening: 'kuulamine', grammar: 'grammatika', speaking: 'rääkimine', vocabulary: 'sõnavara', writing: 'kirjutamine', attendance: 'tundides käimine', homework: 'kodutööd' };
+const PARENT_LABEL = { reading: 'lugemine', listening: 'kuulamine', grammar: 'grammatika', speaking: 'rääkimine', vocabulary: 'sõnavara', writing: 'kirjutamine', attendance: 'tundides käimine', homework: 'kodune töö' };
 
 // the verdict for a parent: plain words, no percentages (a human reads it and sends it)
 export function parentTextOf(verdict) {
@@ -338,10 +388,10 @@ export function buildStudentSummary({ student = null, lessons = [], assignments 
   const v = studentVerdict({ estimate, writing: writingRow(assignments, now), lessons, assignments, now });
   const criteria = buildCriteria({ verdict: v, estimate, assignments, lessons, harjutaDays: harjuta.days || [], now });
   const noData = criteria.every((c) => c.noData);
-  const verdict = {
-    sentence: noData ? 'Andmeid pole: kokkuvõte tekib pärast mõnda märgitud tundi, töölehte või salvestatud tundi.' : v.verdict,
-    nextStep: v.next || '', tone: noData ? 'none' : v.tone,
-  };
+  const said = verdictSentence(criteria, { heldLessons: lessons.filter((l) => isHeld(l) && day(l.date) <= iso(now)).length });
+  // the band's colour and the parent text follow what the sentence names
+  const tone = noData ? 'none' : v.tone === 'alarm' ? 'alarm' : said.weak ? 'watch' : said.thin ? 'none' : 'good';
+  const verdict = { sentence: said.sentence, nextStep: nextStepOf(said, v), tone };
   const mistakes = recurringMistakes({ grouped, assignments, since: mistakeWindow(lessons, grouped, now), describe });
   const review = reviewList({ items: harjuta.items || [], grammar: harjuta.grammar || null, words: harjuta.words || [], lessons, now });
   return {
@@ -356,7 +406,7 @@ export function buildStudentSummary({ student = null, lessons = [], assignments 
       twoMistakes: mistakes.slice(0, 2).map(mistakeLine),
       review: review.slice(0, 3).map((r) => r.label),
     },
-    parentText: noData ? parentTextOf(null) : parentTextOf(v),
+    parentText: parentTextOf({ tone, strongest: said.strong[0] || null, weakest: said.weak }),
     noData,
   };
 }

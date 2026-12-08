@@ -1,3 +1,13 @@
+## 2026-12-08 — Kokkuvõte: otsuse lause inimkeeles (agent/kokkuvote-verdict-text)
+
+- Main kontrollitud: b691162 (2026-12-08, väljalase pärast PR #1614). Haru `agent/kokkuvote-verdict-text`, draft-PR „Kokkuvõte: plain Estonian verdict sentence”.
+- Tehtud: `students/studentSummary.js` → `verdictSentence()`: tumeda riba lause 8 kriteeriumist, ilma protsentideta, ainult mõõdetud kriteeriumid (kuni 2 tugevat ≥ 75 %, 1 nõrk < 60 %; ühtlane / kõik nõrgad / andmeid vähe). `nextStep`, `tone` ja `parentText` räägivad samast, mida lause nimetab. `studentVerdict.js` ja SkillEstimateCard muutmata; liidese koodi, andmeid, reegleid ega funktsioone ei muudetud.
+- Tõlgendus (kinnitada omanikul): tugevaks nimetatakse ainult keeleoskusi (maketis on kohalkäimine 94 %, kuid seda ei kiideta); „pärast 3 tundi” öeldakse ainult alla 3 toimunud tunni puhul.
+- Dokument: `docs/KOKKUVOTE_MODEL.md`. Ekraanipildid (väljamõeldud õppija): `docs/review/kokkuvote-tab-2026-12/verdict-text-*.png`; enne = `kokkuvote-desktop-1200.png`.
+- Kontrollid: vitest src/features/students: 43 faili, 325 testi läbi, 0 kukkus; eslint muudetud failidel puhas (kaustas 0 viga, 7 hoiatust); `npm run build` läbi; labor 1200 / 390 px: horisontaalset kerimist ega konsoolivigu pole.
+- Piirangud: keeleoskuste % on „teest sihttasemeni”, seega uuel õppijal võib alguses olla „Kõik oskused vajavad veel tööd”; lävendid 75 / 60 on ülesandest.
+- Järgmine samm: kontrollija vaatab PR-i.
+
 ## 2026-12-08 — Kokkuvõte: vahekaart õpilase kaardil, samm 2/2 (agent/kokkuvote-tab)
 
 - Main kontrollitud: f0c779e (2026-12-08, pärast PR #1613). Haru `agent/kokkuvote-tab`, draft-PR „Kokkuvõte tab in the student card (step 2 of 2)”.

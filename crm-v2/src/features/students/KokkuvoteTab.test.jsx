@@ -71,7 +71,7 @@ describe('KokkuvoteTab — no data', () => {
   it('every criterion says „andmeid pole”, never 0 %', async () => {
     render(<KokkuvoteTab student={fx.student} lessons={[]} user={user} isAdmin repository={fx.emptyRepository} now={fx.now} />);
     await screen.findByText('Suured kriteeriumid', {}, { timeout: 4000 });
-    expect(screen.getByText(/Andmeid pole: kokkuvõte tekib/)).toBeInTheDocument();
+    expect(screen.getByText(/Andmeid on veel vähe: pärast 3 tundi/)).toBeInTheDocument();
     const rows = document.querySelectorAll('.kokkuvote-crit');
     expect(rows).toHaveLength(8);
     rows.forEach((row) => expect(row.textContent).toMatch(/andmeid pole/));
