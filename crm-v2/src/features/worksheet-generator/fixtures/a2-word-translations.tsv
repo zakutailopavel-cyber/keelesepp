@@ -523,29 +523,15 @@ raadio	радио	радіо	radio		a2-068		course
 vihik	тетрадь	зошит	exercise book		a2-070 a2-095 a2-l02		course
 sõber	друг	друг, подруга	friend		a2-070 a2-l05		course
 ruum	помещение	приміщення	room		a2-070		course
-külla	в гости (куда)	у гості (куди)	(to go) visiting		a2-071		course
-külas	в гостях	у гостях	visiting (at someone’s place)		a2-071		course
 tänama	благодарить	дякувати	to thank		a2-071		course
 kaasa	с собой	із собою	with you, along		a2-071 a2-082		course
-tükk	кусок	шматок	piece, slice		a2-071		course
 võõrustaja	хозяин дома	господар, господиня	host		a2-071		course
 palve	просьба	прохання	request		a2-072 a2-091		course
 kastma	поливать	поливати	to water		a2-072		course
-luba	разрешение	дозвіл	permission		a2-072		course
-tohtima	сметь, иметь право	сміти, мати право	to be allowed		a2-072		course
 postkast	почтовый ящик	поштова скринька	letterbox, mailbox		a2-072		course
-nõus	согласен	згоден, згодна	agreed, OK with		a2-073		course
-jõudma	успевать	встигати	to make it (in time)		a2-073		course
-põhjus	причина	причина	reason		a2-073		course
 kokku saama	встречаться	зустрічатися	to meet up		a2-073		course
-äkki	может быть, вдруг	може, раптом	maybe	äkki tuled ka? — може, ти теж прийдеш?	a2-073		course
-jaanipäev	Иванов день	Іванів день (свято Івана Купала)	Midsummer Day (St John’s Day)	24 червня / 24 June	a2-073		course
 sõnum	сообщение	повідомлення	message, text		a2-074 a2-085 a2-091 a2-095 a2-l04		course
 leidma	находить	знаходити	to find		a2-074 a2-077 a2-086		course
-lõpp	конец	кінець	end		a2-074		course
-tervitama	приветствовать	вітати	to greet		a2-074		course
-lõke	костёр	багаття	bonfire		a2-074		course
-rohi	трава	трава	grass		a2-074		course
 õhtu	вечер	вечір	evening		a2-075 a2-076 a2-085 a2-095		course
 lill	цветок	квітка	flower		a2-075		course
 naabrid	соседи	сусіди	neighbours		a2-075		course
@@ -732,7 +718,7 @@ asuma	находиться / располагаться	знаходитися, 
 liikuma	двигаться / перемещаться	рухатися, пересуватися	to move, to get around		a2-module-04		generator
 köögivili	овощи	овоч, овочі	vegetable		a2-module-06		generator
 puuvili	фрукты	фрукт, фрукти	fruit		a2-module-06		generator
-salat	салат	салат	salad		a2-module-06		generator
+salat	салат	салат	salad		a2-074 a2-module-06		course
 kohv	кофе	кава	coffee		a2-module-06		generator
 maksma	платить / стоить	платити / коштувати	to pay / to cost		a2-module-06		generator
 aeg	время / запись	час / запис (на прийом)	time / appointment		a2-module-08		generator
@@ -798,3 +784,18 @@ korraga	за один раз	за один раз	at one time		a2-069		course
 vähemalt	по крайней мере	щонайменше	at least		a2-069		course
 visiitkaart	визитка	візитівка	business card		a2-069		course
 lehekülg	страница	сторінка	page		a2-070		course
+külla	в гости (куда?)	у гості (куди?)	(to go) visiting		a2-071		course
+külas	в гостях (где?)	у гостях (де?)	visiting (at someone’s place)		a2-071		course
+sussid	тапочки	капці	slippers		a2-071		course
+kolima	переезжать	переїжджати	to move (house)		a2-072		course
+ära sõitma	уезжать	виїжджати	to go away, to leave		a2-072		course
+muidugi	конечно	звичайно	of course		a2-073		course
+kahju	жаль	шкода	a pity, sorry		a2-073		course
+äkki	может быть	може	maybe		a2-073		course
+juubel	юбилей	ювілей	anniversary, jubilee		a2-073		course
+teada andma	сообщить	повідомити	to let know		a2-073		course
+pidu	праздник, вечеринка	свято, вечірка	party		a2-074		course
+hoov	двор	двір	yard, courtyard		a2-074		course
+tänu	благодарность	подяка	thanks, gratitude		a2-074		course
+tore	приятный	приємний	nice		a2-074		course
+maitsev	вкусный	смачний	tasty		a2-074		course

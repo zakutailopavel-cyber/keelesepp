@@ -369,6 +369,38 @@
       "lines": [
         "Vene keeles „два раза в неделю” — eesti keeles kaks korda nädalas (nädal → nädalas)."
       ]
+    },
+    "071_d_notice": {
+      "lessons": [
+        "a2-071"
+      ],
+      "lines": [
+        "Vene keeles „проходите, садитесь” — eesti keeles tulge sisse, võtke istet (teie-vorm)."
+      ]
+    },
+    "072_d_notice": {
+      "lessons": [
+        "a2-072"
+      ],
+      "lines": [
+        "Vene keeles „можете помочь?” — eesti keeles Kas te saate aidata? (saama + da-vorm)."
+      ]
+    },
+    "073_d_notice": {
+      "lessons": [
+        "a2-073"
+      ],
+      "lines": [
+        "Vene keeles „к сожалению, не могу прийти” — eesti keeles kahjuks ma ei saa tulla (saama + da-vorm)."
+      ]
+    },
+    "074_d_notice": {
+      "lessons": [
+        "a2-074"
+      ],
+      "lines": [
+        "Vene keeles „спасибо за приглашение” — eesti keeles aitäh kutse eest (kelle? mille? + eest)."
+      ]
     }
   }
 }
