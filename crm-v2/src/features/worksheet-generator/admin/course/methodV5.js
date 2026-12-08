@@ -1,6 +1,8 @@
 // Gates G1–G13 of methodology v5 „lesson budget” for the Estonian B1 (A2→B1, a2b1-*) and B2 (B1→B2, b1b2-*) courses
 // (docs/METHODOLOGY_B1_B2_V5.md §3–§6) and the A2 course (A1→A2, a2-*, docs/METHODOLOGY_A2_V5.md: a 60-min lesson, its
-// own length stages, a short dictation allowed, ready phrases faded by the module's last lesson, a true diagnostic). Pure and node-importable (tools/course-audit/method-v5.mjs prints the report): no
+// own length stages, a short dictation allowed, ready phrases faded by the module's last lesson, a true diagnostic), and
+// the C1 süvakursus (est-c1-*, docs/C1_V6_PLAN.md §3): an upper course like B2 with the Harno C1 lengths (V5.c1) and
+// play counts, its backlog in methodV5BaselineC1.json until a module is rewritten. Pure and node-importable (tools/course-audit/method-v5.mjs prints the report): no
 // block registry, no React. The gates apply to the modules listed in strictModulesV5.json (methodV5.test.js); the report
 // shows any module, so a content agent sees the gaps before switching a module on.
 //
@@ -25,6 +27,8 @@ export const V5 = Object.freeze({
     b1: { discover: 5, practice: 4, transfer: 5, lesson: 15 }, b2: { discover: 4, practice: 4, transfer: 5, lesson: 14 },
     // A2 (METHODOLOGY_A2_V5.md §3): a 60-min lesson (A2_CURRICULUM_100.md), so fewer blocks in the lesson
     a2: { discover: 5, practice: 4, transfer: 5, lesson: 14 },
+    // C1 süvakursus (docs/C1_V6_PLAN.md §3): a 90-min lesson with the B2 budget
+    c1: { discover: 4, practice: 4, transfer: 5, lesson: 14 },
   },
   // G1: a 90-min lesson: the 75-min core + buffer, by the sheets' time estimate (timeEstimate.js)
   lessonMinutes: 90,
@@ -39,7 +43,9 @@ export const V5 = Object.freeze({
   // for W and S, the result block and one self-check = 14 blocks
   spineControl: { sheets: 1, blocks: 14, minutes: 62 },
   // §5: full mock exams only at these lesson numbers (their exam format is not a lesson budget)
-  mocks: { b1: [60, 80, 89, 90], b2: [20, 40, 60, 80, 89, 90], a2: [97, 99, 100] },
+  // C1: 099 and 100 (a full mock at 050 waits for the owner's decision, docs/C1_V6_PLAN.md §6 q. 2: until then 050 is a
+  // module control like every 10th lesson)
+  mocks: { b1: [60, 80, 89, 90], b2: [20, 40, 60, 80, 89, 90], a2: [97, 99, 100], c1: [99, 100] },
   // G3: B1 lengths with a floor and a ceiling by lesson number (§3); „~50 + ~100” words = 45–110
   b1Stages: [
     { to: 20, stage: 'A2', text: [80, 150], audioSec: 90, write: [30, 60], speak: [30, 60] },
@@ -66,6 +72,11 @@ export const V5 = Object.freeze({
   // G3 / G4: B2 (§3): reading 400–600, listening 3–4 min (clips 35–45 s, heard once), writing ~140 + ~180, a 1-min
   // monologue after 2 min preparation, a discussion ≤ 4 min
   b2: { text: [400, 600], audioSec: [180, 240], clipSec: 45, write: [126, 200], speak: [60, 240] },
+  // G3 / G4 / G6: C1 (Harno C1, docs/HARNO_LEVEL_REQUIREMENTS.md; docs/C1_V6_PLAN.md §3): reading 450–650 (the exam's
+  // texts ≈ 550–600), listening 3–10 min (news 2–3 min heard twice; a debate ≈ 7 min and a lecture ≈ 10 min heard once:
+  // a recording over `onceFromSec` is played once, a shorter one twice), writing 160–260 (summary ≈ 180, opinion 220–260,
+  // a hard cap), a 2-min talk after 3 min preparation (the floor), a discussion ≈ 7 min in pairs (the ceiling)
+  c1: { text: [450, 650], audioSec: [180, 600], clipSec: 180, write: [160, 260], speak: [120, 420], onceFromSec: 180 },
   // a pair task (an agreement or phone card) is timed for both partners: twice the stage's speech ceiling
   pairFactor: 2,
   // words per minute of the recorded voice (TartuNLP Neurokõne; stations.js: 320 words ≈ 2.5 min), when the audio file's
@@ -223,13 +234,13 @@ export const GATES = {
   G1: 'tunni maht (plokid lehel ja tunnis, minutid; kontroll: üks leht, ≤ 10 plokki, 45 min)',
   G2: 'vanad normid (40–55 min lehel, ≥ 25 min drille) ei kehti: lehel on meta.methodV5',
   G3: 'pikkused tasemeastme järgi (alam- ja ülempiir), üks sisend tunnis',
-  G4: 'B2 sisend: lugemine ≥ 400 sõna + ≥ 2 järeldusküsimust või kuulamine ≥ 3 min + 8–12 punkti; lüngad ilma sõnapangata',
+  G4: 'B2 / C1 sisend: lugemine ≥ 400 (C1 ≥ 450) sõna + ≥ 2 järeldusküsimust või kuulamine ≥ 3 min + 8–12 punkti; lüngad ilma sõnapangata',
   G5: 'etteütlust ei ole (A2: üks lühike etteütlus tunnis, ≤ 6 lauset)',
-  G6: 'kuulamine: kuulamiste arv on määratud (2×, B2 klipid 1×), kontrollis lukus',
+  G6: 'kuulamine: kuulamiste arv on määratud (2×, B2 klipid 1×, C1 uudised ≤ 3 min 2× ja arutelu / loeng 1×), kontrollis lukus',
   G7: 'loo tegelased kõige rohkem ühes tunnis mooduli kohta',
   G8: 'kaunistused: ≤ 1 nõuanne tunnis, examrubric ainult kontrollis, risti-, sobitus- ja järjestusülesanded Harjutasse',
   G9: 'iseseisvus: üks kõne ja üks tekst ilma fraaside ja alguseta, üks varjatud infoga rollikaart moodulis (A2: mooduli viimases tunnis; diagnostikas mudeleid ei ole)',
-  G10: 'B2 kirjutamise analüütiline hindamisjuhend (4 kriteeriumi kirjeldustega)',
+  G10: 'B2 / C1 kirjutamise analüütiline hindamisjuhend (4 kriteeriumi kirjeldustega)',
   G11: 'lävendid ühtemoodi: Harno 60 %, KeeleSepp 70 % / 80 % (A2: ka „ükski osa ei ole 0 punkti”)',
   G12: 'A2/B1 hindamisjuhendis ei ole „pausideta”',
   G13: 'seosülesanne: päris allikas (pealkiri + https-link) või päris adressaat',
@@ -240,7 +251,12 @@ export function methodV5Problems(input) {
   const { course } = input;
   const b2 = course === 'b2';
   const a2 = course === 'a2';
-  const budget = V5.budget[b2 ? 'b2' : a2 ? 'a2' : 'b1'];
+  const c1 = course === 'c1';
+  // the upper courses (B2, C1) share the rules with their own lengths (V5.b2 / V5.c1); A2 and B1 go by stages
+  const upper = b2 || c1;
+  const prof = b2 ? V5.b2 : c1 ? V5.c1 : null;
+  const UP = c1 ? 'C1' : 'B2';
+  const budget = V5.budget[upper || a2 ? course : 'b1'];
   const lessonMinutes = a2 ? V5.a2LessonMinutes : V5.lessonMinutes;
   const freeIn = {}; // A2: free speech / writing per teaching lesson (G9 fading)
   const add = (gate, code, lessonId, phase, text, blockId = '') => out.push({ gate, code, lessonId, phase, blockId, text });
@@ -253,7 +269,7 @@ export function methodV5Problems(input) {
     const phases = Object.keys(sheets);
     const all = phases.flatMap((p) => ownBlocks(sheets[p]).map((b) => ({ b, p, doc: sheets[p] })));
     const teaching = kind === 'lesson';
-    const stage = b2 ? null : a2 ? a2Stage(n) : b1Stage(n);
+    const stage = upper ? null : a2 ? a2Stage(n) : b1Stage(n);
 
     // G2: the sheet is built as a v5 sheet (its old minute and drill norms off), counted over the module
     oldSheets += phases.filter((p) => !sheets[p]?.meta?.methodV5).length;
@@ -285,11 +301,11 @@ export function methodV5Problems(input) {
 
     // G3: lengths with a floor and a ceiling (mock exams keep the real exam's lengths)
     if (teaching || kind === 'control' || kind === 'diagnostic') {
-      const textCeil = b2 ? V5.b2.text[1] : a2 && kind === 'control' ? Math.max(stage.text[1], V5.a2ControlText) : stage.text[1];
-      const audioCeil = b2 ? V5.b2.audioSec[1] : stage.audioSec;
-      const writeCeil = b2 ? V5.b2.write[1] : stage.write[1];
-      const speakCeil = b2 ? V5.b2.speak[1] : stage.speak[1];
-      const where = b2 ? 'B2' : `${a2 ? 'A2' : 'B1'} tund ${String(n).padStart(3, '0')}, ${stage.stage}`;
+      const textCeil = upper ? prof.text[1] : a2 && kind === 'control' ? Math.max(stage.text[1], V5.a2ControlText) : stage.text[1];
+      const audioCeil = upper ? prof.audioSec[1] : stage.audioSec;
+      const writeCeil = upper ? prof.write[1] : stage.write[1];
+      const speakCeil = upper ? prof.speak[1] : stage.speak[1];
+      const where = upper ? UP : `${a2 ? 'A2' : 'B1'} tund ${String(n).padStart(3, '0')}, ${stage.stage}`;
       let longestText = 0; let longestAudio = 0; let longestWrite = 0; let longestSpeak = 0; let writes = 0; let speeches = 0;
       const inputs = [];
       all.forEach(({ b, p }) => {
@@ -297,16 +313,16 @@ export function methodV5Problems(input) {
         if (w) {
           longestText = Math.max(longestText, w);
           if (w > textCeil) add('G3', 'G3-text', lessonId, p, `${b.id}: tekst ${w} sõna (${where}: kuni ${textCeil})`, b.id);
-          if (b.type !== 'cloze' && b.type !== 'formtext' && b.type !== 'insertion' && w >= (b2 ? 200 : stage.text[0])) inputs.push(b.id);
+          if (b.type !== 'cloze' && b.type !== 'formtext' && b.type !== 'insertion' && w >= (upper ? 200 : stage.text[0])) inputs.push(b.id);
         }
         if (AUDIO.has(b.type)) {
           recordings(b).forEach((r) => {
-            const ceil = b2 && r.clip ? V5.b2.clipSec : audioCeil;
+            const ceil = upper && r.clip ? prof.clipSec : audioCeil;
             if (r.sec > ceil) add('G3', 'G3-audio', lessonId, p, `${b.id}: salvestus ≈ ${r.sec} s (${where}${r.clip ? ', klipp' : ''}: kuni ${ceil} s)`, b.id);
             if (!r.clip) longestAudio = Math.max(longestAudio, r.sec);
           });
           const main = recordings(b).filter((r) => !r.clip).reduce((m, r) => Math.max(m, r.sec), 0);
-          if (main >= (b2 ? 90 : 60)) inputs.push(b.id);
+          if (main >= (upper ? 90 : 60)) inputs.push(b.id);
         }
         const ww = writingWords(b);
         if (ww) {
@@ -317,26 +333,26 @@ export function methodV5Problems(input) {
         if (isSpeech(b)) {
           speeches += 1;
           const sec = Number(b.data.maxSec);
-          const ceil = b.type === 'speakcard' && !b2 ? speakCeil * V5.pairFactor : speakCeil;
-          longestSpeak = Math.max(longestSpeak, b.type === 'speakcard' && !b2 ? sec / V5.pairFactor : sec);
+          const ceil = b.type === 'speakcard' && !upper ? speakCeil * V5.pairFactor : speakCeil;
+          longestSpeak = Math.max(longestSpeak, b.type === 'speakcard' && !upper ? sec / V5.pairFactor : sec);
           if (sec > ceil) add('G3', 'G3-speech', lessonId, p, `${b.id}: rääkimine kuni ${sec} s (${where}${b.type === 'speakcard' ? ', paaris' : ''}: kuni ${ceil} s)`, b.id);
         }
       });
       if (teaching) {
-        const textFloor = b2 ? V5.b2.text[0] : stage.text[0];
-        const audioFloor = b2 ? V5.b2.audioSec[0] : Math.round(stage.audioSec / 2);
+        const textFloor = upper ? prof.text[0] : stage.text[0];
+        const audioFloor = upper ? prof.audioSec[0] : Math.round(stage.audioSec / 2);
         if (longestText < textFloor && longestAudio < audioFloor) add('G3', 'G3-input-short', lessonId, '*', `pikim tekst ${longestText} sõna, pikim salvestus ${longestAudio} s (${where}: tekst vähemalt ${textFloor} sõna või salvestus ${audioFloor} s)`);
-        const writeFloor = b2 ? V5.b2.write[0] : stage.write[0];
+        const writeFloor = upper ? prof.write[0] : stage.write[0];
         if (writes && longestWrite < writeFloor) add('G3', 'G3-writing-short', lessonId, '*', `pikim kirjutamine ${longestWrite} sõna (${where}: vähemalt ${writeFloor})`);
-        const speakFloor = b2 ? V5.b2.speak[0] : stage.speak[0];
+        const speakFloor = upper ? prof.speak[0] : stage.speak[0];
         if (speeches && longestSpeak < speakFloor) add('G3', 'G3-speech-short', lessonId, '*', `pikim kõne ${longestSpeak} s (${where}: vähemalt ${speakFloor} s)`);
         if (inputs.length > 1) add('G3', 'G3-inputs', lessonId, '*', `${inputs.length} sisendit tunnis (${inputs.join(', ')}): üks tekst või üks salvestus`);
       }
     }
 
-    // G4: the B2 input rule
-    if (b2 && teaching) {
-      const reads = all.filter(({ b }) => ['reading', 'cloze', 'insertion', 'formtext'].includes(b.type) && textWords(b) >= V5.b2.text[0]);
+    // G4: the B2 / C1 input rule
+    if (upper && teaching) {
+      const reads = all.filter(({ b }) => ['reading', 'cloze', 'insertion', 'formtext'].includes(b.type) && textWords(b) >= prof.text[0]);
       const readOk = reads.some(({ b, doc }) => {
         const own = lines(b.data?.questions).map((q) => q.replace(/\[.*$/, ''));
         const near = ownBlocks(doc).filter((x) => x.type === 'choice').flatMap((x) => (x.data?.questions || []).map((q) => q?.q || ''));
@@ -345,14 +361,14 @@ export function methodV5Problems(input) {
       const listenOk = all.some(({ b, doc }) => {
         if (!AUDIO.has(b.type)) return false;
         const sec = recordings(b).filter((r) => !r.clip).reduce((m, r) => Math.max(m, r.sec), 0);
-        if (sec < V5.b2.audioSec[0]) return false;
+        if (sec < prof.audioSec[0]) return false;
         const follow = ownBlocks(doc).filter((x) => ['choice', 'truefalse'].includes(x.type) && /kuula|kuuld|salvest/i.test(`${x.data?.title || ''} ${x.data?.instruction || ''}`))
           .reduce((m, x) => m + (ITEMS[x.type]?.(x.data || {}) || 0), 0);
         const items = listenItems(b) + follow;
         return items >= V5.listenItems[0] && items <= V5.listenItems[1];
       });
-      if (!readOk && !listenOk) add('G4', 'G4-input', lessonId, '*', `B2 sisend puudub: lugemine ≥ ${V5.b2.text[0]} sõna ja ≥ 2 järeldusküsimust või kuulamine ≥ ${V5.b2.audioSec[0] / 60} min ja ${V5.listenItems.join('–')} punkti`);
-      all.filter(({ b }) => b.type === 'gaps' && b.data?.showBank === 'yes').forEach(({ b, p }) => add('G4', 'G4-bank', lessonId, p, `${b.id}: lüngad sõnapangaga (B2: ilma pangata)`, b.id));
+      if (!readOk && !listenOk) add('G4', 'G4-input', lessonId, '*', `${UP} sisend puudub: lugemine ≥ ${prof.text[0]} sõna ja ≥ 2 järeldusküsimust või kuulamine ≥ ${prof.audioSec[0] / 60} min ja ${V5.listenItems.join('–')} punkti`);
+      all.filter(({ b }) => b.type === 'gaps' && b.data?.showBank === 'yes').forEach(({ b, p }) => add('G4', 'G4-bank', lessonId, p, `${b.id}: lüngad sõnapangaga (${UP}: ilma pangata)`, b.id));
     }
 
     // G5: no dictation in B1–C1; A2 keeps one short dictation a lesson (owner 2026-11-04)
@@ -368,10 +384,13 @@ export function methodV5Problems(input) {
     all.filter(({ b }) => AUDIO.has(b.type)).forEach(({ b, p }) => {
       const plays = Number(b.data?.plays);
       const clips = clipScripts(b).length > 0;
-      // B1: twice. B2: a set of short clips once, a recording twice — a B2 recording over a minute is not heard once
+      // B1: twice. B2: a set of short clips once, a recording twice — a B2 recording over a minute is not heard once.
+      // C1 (Harno C1): news up to 3 min twice (L1), a debate ≈ 7 min and a lecture ≈ 10 min once (L2, L3)
       const longest = recordings(b).reduce((m, r) => Math.max(m, r.sec), 0);
-      const ok = !b2 ? plays === 2 : clips ? plays === 1 : plays === 2 || (plays === 1 && longest <= 60);
-      const want = !b2 ? '2×' : clips ? 'B2 klipid 1×' : 'B2: 2×, lühike klipp (≤ 60 s) 1×';
+      const c1Once = c1 && longest > V5.c1.onceFromSec;
+      const ok = c1 ? plays === (c1Once ? 1 : 2) : !b2 ? plays === 2 : clips ? plays === 1 : plays === 2 || (plays === 1 && longest <= 60);
+      const want = c1 ? `C1: ${c1Once ? `üle ${V5.c1.onceFromSec / 60} min (arutelu, loeng) 1×` : `uudised kuni ${V5.c1.onceFromSec / 60} min 2×`}`
+        : !b2 ? '2×' : clips ? 'B2 klipid 1×' : 'B2: 2×, lühike klipp (≤ 60 s) 1×';
       if (!(plays > 0)) add('G6', 'G6-plays', lessonId, p, `${b.id}: kuulamiste arv on määramata (${want})`, b.id);
       else if (!ok) add('G6', 'G6-plays', lessonId, p, `${b.id}: kuulatakse ${plays}× (${want})`, b.id);
       if ((kind === 'control' || kind === 'mock' || kind === 'diagnostic') && !b.data?.lockPlays) add('G6', 'G6-lock', lessonId, p, `${b.id}: kontrollis on kuulamine lukus (lockPlays)`, b.id);
@@ -385,10 +404,10 @@ export function methodV5Problems(input) {
     if (teaching) {
       const tips = all.filter(({ b }) => b.type === 'tip' && !b.data?.review);
       if (tips.length > 1) add('G8', 'G8-tips', lessonId, '*', `${tips.length} nõuannet / „Kas teadsid?” tunnis (≤ 1): ${tips.map(({ b }) => b.id).join(', ')}`);
-      const b2Writing = b2 && all.some(({ b }) => (writingWords(b)?.[1] || 0) >= 120);
+      const b2Writing = upper && all.some(({ b }) => (writingWords(b)?.[1] || 0) >= 120);
       all.filter(({ b }) => b.type === 'examrubric' && !(b2Writing && isAnalyticRubric(b) && b.data?.scale !== 'S'))
-        .forEach(({ b, p }) => add('G8', 'G8-examrubric', lessonId, p, `${b.id}: eksami hindamisjuhend tavalises tunnis (ainult kontrollis; B2: kirjutamise analüütiline juhend)`, b.id));
-      if (b2 || n >= (a2 ? V5.a2NoDrillFrom : V5.noDrillFrom)) {
+        .forEach(({ b, p }) => add('G8', 'G8-examrubric', lessonId, p, `${b.id}: eksami hindamisjuhend tavalises tunnis (ainult kontrollis; B2 / C1: kirjutamise analüütiline juhend)`, b.id));
+      if (upper || n >= (a2 ? V5.a2NoDrillFrom : V5.noDrillFrom)) {
         all.filter(({ b }) => OFF_SHEET.has(b.type) || (b.type === 'tip' && b.data?.review))
           .forEach(({ b, p }) => add('G8', 'G8-off-sheet', lessonId, p, `${b.id}: ${b.data?.review ? '„Mäletad?”' : b.type} kuulub Harjutasse, mitte tunnilehele`, b.id));
       }
@@ -406,10 +425,10 @@ export function methodV5Problems(input) {
       hiddenCards += all.filter(({ b }) => isHiddenInfoCard(b)).length;
     }
 
-    // G10: B2 writing is graded by an analytic rubric
-    if (b2 && teaching) {
+    // G10: B2 / C1 writing is graded by an analytic rubric
+    if (upper && teaching) {
       const long = all.filter(({ b }) => (writingWords(b)?.[1] || 0) >= 120);
-      if (long.length && !all.some(({ b }) => isAnalyticRubric(b))) add('G10', 'G10-rubric', lessonId, '*', `${long.map(({ b }) => b.id).join(', ')}: B2 kirjutamisel puudub analüütiline hindamisjuhend (4 kriteeriumi kirjeldustega)`);
+      if (long.length && !all.some(({ b }) => isAnalyticRubric(b))) add('G10', 'G10-rubric', lessonId, '*', `${long.map(({ b }) => b.id).join(', ')}: ${UP} kirjutamisel puudub analüütiline hindamisjuhend (4 kriteeriumi kirjeldustega)`);
     }
 
     // G11: thresholds named one way
@@ -472,7 +491,7 @@ export function methodV5Report(mod, sheets = moduleSheets(mod)) {
 }
 
 export function formatMethodV5Report(report, { gates = null } = {}) {
-  const budget = V5.budget[report.course === 'b2' || report.course === 'a2' ? report.course : 'b1'];
+  const budget = V5.budget[['a2', 'b2', 'c1'].includes(report.course) ? report.course : 'b1'];
   const minutes = report.course === 'a2' ? V5.a2LessonMinutes : V5.lessonMinutes;
   const keep = (p) => !gates || gates.includes(p.gate);
   const out = [`${report.id} „${report.title}” — v5 rikkumisi ${report.problems.filter(keep).length}`,

@@ -1,3 +1,12 @@
+## 2026-12-08 — C1 väravad: V5.c1 profiil, G26 C1, final-shape c1 ja baseline'id (agent/c1-gates)
+
+- Main kontrollitud: 993d486 (2026-12-08). Haru `agent/c1-gates`, draft-PR „C1 gates”. Roll metodist; tunde ümber ei kirjutatud, midagi ei avaldatud, production'it ei puudutatud.
+- Tehtud (`docs/C1_V6_PLAN.md` §3 p 1–4): `methodV5.js` profiil `V5.c1` (B2 eelarve 4/4/5, ≤ 14 plokki, ≤ 90 min; lugemine 450–650, kuulamine 3–10 min, kirjutamine 160–260, kõne 120–420 s; G4/G10 nagu B2; G6: ≤ 3 min salvestus 2×, pikem 1×; proovieksamid 099, 100 — 050 jääb kontrolliks kuni omaniku otsuseni). `methodV6.js` G26 ainult c1 (Harjutas pole teksti faktide küsimusi, on vormiülesanne ja „Sinu kord”; A2/B1 tuleb PR #1555-ga). `finalShape.js` profiil `c1` (10 moodulit, praktika kuni 098, proovid 099/100).
+- Baseline'id (võivad ainult langeda): `methodV5BaselineC1.json` (921; enne B1 normidega 1401), `methodV6Baseline.json` c1 1019 → 1148 (+129 G26), `finalShapeBaselineC1.json` 1701. Tööriistad: `method-v5.mjs --course c1 [--write-baseline]`, `final-shape.mjs --course c1` (enam pole „report only”).
+- Kontrollid: method-v5 ja method-v6 a2 / b1 / b2 / --retrofit = 0 enne ja pärast; `npx vitest run src/features/worksheet-generator` → 94 faili läbi, 1 vahele jäetud, 1965 testi läbi, 0 kukkus; `worksheet-studio/didactics/finalShape.test.js` 35/35; eslint muudetud failidel 0 viga.
+- Risk: c1 v5 ja final-shape on nüüd CI-s — c1 sisu muudatus, mis lisab rikkumisi, on punane (eesmärk). PR #1555 läheb `methodV6.js`-is konflikti (G26 plokk) — lahendus: lisa `SITUATIONAL_PRACTICE`-i 'a2', 'b1'.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; omanik vastab plaani §6 küsimustele (c1 vs b2c1; proovieksam 050); siis C1 moodul 1 (pilootmoodul) `opetaja-eesti`-le.
+
 ## 2026-12-08 — C1 süvakursus → metoodika v6: ettevalmistus ja plaan (agent/c1-v6-prep)
 
 - Main kontrollitud: 4b2d713 (2026-12-08). Haru `agent/c1-v6-prep`, draft-PR „C1 to methodology v6: plan and gate preparation”. Roll metodist; tunde ümber ei kirjutatud, midagi ei avaldatud.

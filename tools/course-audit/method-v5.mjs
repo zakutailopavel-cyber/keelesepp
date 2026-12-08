@@ -11,10 +11,13 @@
 //   node tools/course-audit/method-v5.mjs --course b2                 # every B2 module, counts per gate
 //   node tools/course-audit/method-v5.mjs --course b1 --module 1 --gate G1,G3   # only these gates
 //   node tools/course-audit/method-v5.mjs --course b1 --module 1 --json
-//   node tools/course-audit/method-v5.mjs --course c1                 # REPORT ONLY: C1 süvakursus (docs/C1_V6_PLAN.md)
+//   node tools/course-audit/method-v5.mjs --course c1                 # C1 süvakursus: backlog vs methodV5BaselineC1.json
+//   node tools/course-audit/method-v5.mjs --course c1 --write-baseline # lower the C1 backlog (refused if a module grows)
 //   (from crm-v2: npm run course:method-v5 -- --course b1 --module 1)
-// c1 has no v5 profile yet (V5.c1, the gate PR of docs/C1_V6_PLAN.md): it is measured with the B1 budget and B1 length
-// stages, so G1 / G3 / G4 / G6 / G8 counts there are a review list, not a target. No strict list, no CI gate.
+// c1 (docs/C1_V6_PLAN.md §3) is measured with its own profile V5.c1 (the B2 budget, the Harno C1 lengths, news 2× and
+// a debate / lecture 1×) and has a baseline: the count may fall, never rise (methodV5.test.js); no strict list until a
+// module is rewritten.
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -35,11 +38,21 @@ const modules = COURSE_MODULES.filter((m) => m.MODULE.course === COURSE && Strin
 if (!modules.length) { console.error(`no module ${MODULE || ''} in course ${COURSE}`); process.exit(1); }
 
 const reports = modules.map((m) => methodV5Report(m));
-if (COURSE === 'c1' && !process.argv.includes('--json')) console.log('c1: report only, measured with the B1 budget and length stages (no V5.c1 profile yet, not a CI gate)');
-if (process.argv.includes('--json')) {
+// the C1 backlog (methodV5BaselineC1.json): { moduleId: { total, byGate } }
+const BASELINE_FILE = join(SRC, 'methodV5BaselineC1.json');
+const BASELINE = COURSE === 'c1' ? JSON.parse(readFileSync(BASELINE_FILE, 'utf8')) : {};
+if (process.argv.includes('--write-baseline')) {
+  if (COURSE !== 'c1') { console.error('--write-baseline: only --course c1 has a v5 baseline (A2, B1, B2 modules are strict)'); process.exit(1); }
+  const grown = reports.filter((r) => BASELINE[r.id] && r.problems.length > BASELINE[r.id].total);
+  if (grown.length) { console.error(`not written, the backlog grew: ${grown.map((r) => `${r.id} ${BASELINE[r.id].total} → ${r.problems.length}`).join(', ')}`); process.exit(1); }
+  const next = Object.fromEntries(reports.map((r) => [r.id, { total: r.problems.length, byGate: Object.fromEntries(Object.entries(r.byGate).filter(([, n]) => n)) }]));
+  writeFileSync(BASELINE_FILE, `${JSON.stringify({ ...BASELINE, ...next }, null, 2)}\n`);
+  console.log(`methodV5BaselineC1.json: ${reports.length} modules written`);
+} else if (process.argv.includes('--json')) {
   console.log(JSON.stringify(reports, null, 1));
 } else if (modules.length === 1 || MODULE) {
   reports.forEach((r) => console.log(formatMethodV5Report(r, { gates: GATES }).join('\n')));
 } else {
-  reports.forEach((r) => console.log(`${r.id.padEnd(16)} ${String(r.problems.length).padStart(4)}  ${Object.entries(r.byGate).map(([g, n]) => `${g}:${n}`).join(' ')}`));
+  reports.forEach((r) => console.log(`${r.id.padEnd(16)} ${String(r.problems.length).padStart(4)}${BASELINE[r.id] ? ` /${String(BASELINE[r.id].total).padStart(4)}` : ''}  ${Object.entries(r.byGate).map(([g, n]) => `${g}:${n}`).join(' ')}`));
+  console.log(`total ${reports.reduce((m, r) => m + r.problems.length, 0)}`);
 }

@@ -24,7 +24,10 @@ cd crm-v2 && npx vitest run src/features/worksheet-generator src/features/practi
 
 (`--course a2 | b1 | b2 | c1`; `--gate G14,G15` for some gates; `--retrofit` for all v5 modules against the baseline. The C1
 süvakursus `c1` is measured as an upper course like B2 — G16, G20 level, no G23, 25-word instructions, lexical profile
-A1–C1 — with a backlog in `methodV6Baseline.json` until its modules are rewritten: `docs/C1_V6_PLAN.md`.) A new
+A1–C1 — with a backlog in `methodV6Baseline.json` until its modules are rewritten: `docs/C1_V6_PLAN.md`. For c1 the
+gate G26 also runs (Harjuta = situation + the module's construction: no text recall on the Harjuta sheet, a form task,
+a „Sinu kord” line; A2 / B1 come with PR #1555). v5 measures c1 with its own profile `V5.c1` (the B2 budget, Harno C1
+lengths, news ≤ 3 min heard twice, a debate / lecture once) against `methodV5BaselineC1.json`.) A new
 or retrofitted module goes into **both** `strictModulesV5.json` and `strictModulesV6.json`. A retrofit that lowers a
 module's count runs `node tools/course-audit/method-v6.mjs --retrofit --write-baseline` and commits the lower baseline.
 

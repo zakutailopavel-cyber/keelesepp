@@ -65,12 +65,22 @@ export const PROFILES = Object.freeze({
   },
   // COURSE_FINAL_SHAPE_C1.md: the B2 → C1 course (b2c1-001…090, course key b2c1), shaped like the B1 → B2 course against
   // the Harno C1 exam. The C1 speaking formats (S18 talk, S19 discussion) replace the topic questions and the B1 cards;
-  // the C1 süvakursus (course key c1) is a separate programme and has no profile
+  // the C1 süvakursus (course key c1) has its own profile below (the same exam, its own course length)
   b2c1: {
     exam: 'C1', family: harnoFamilyC1, intro: FORMAT_INTRO_C1, practice: FORMAT_PRACTICE_C1, variants: VARIANTS_C1,
     min: { ...B1_MIN, S02: 0, S03: 0, S04: 0, S18: 1, S19: 1 },
     formsLabel: 'A1–C1',
     shape: { ...FINAL_SHAPE, v12: { ...FINAL_SHAPE.v12, fromModule: 2 }, v16: { conditionalFrom: 1 }, examTimingFromModule: 2 },
+  },
+  // docs/C1_V6_PLAN.md §3 p. 4: the C1 süvakursus (est-c1-001…100, course key c1) against the same Harno C1 exam as b2c1,
+  // but 10 modules of 10 lessons with a module control in every 10th lesson: the last module (10) is the exam module
+  // (relaxed lead pairs), practice counts up to 098, full mocks 099 and 100 (a mock at 050 waits for the owner's
+  // decision, §6 q. 2: until then 050 is a module control); exam corners and timed controls from module 2
+  c1: {
+    exam: 'C1', family: harnoFamilyC1, intro: FORMAT_INTRO_C1, practice: FORMAT_PRACTICE_C1, variants: VARIANTS_C1,
+    min: { ...B1_MIN, S02: 0, S03: 0, S04: 0, S18: 1, S19: 1 },
+    formsLabel: 'A1–C1',
+    shape: { ...FINAL_SHAPE, v5: { ...FINAL_SHAPE.v5, relaxedModule: 10 }, v12: { ...FINAL_SHAPE.v12, fromModule: 2 }, v16: { conditionalFrom: 1 }, lastPracticeLesson: 98, examTimingFromModule: 2, mocks: [99, 100] },
   },
   // docs/COURSE_FINAL_SHAPE_EN_B2.md: English B1 → B2 (en-b2-001…050, course key enb2) against the English state exam
   // (format ids EW1…ES2, taskCatalogue.js HARNO_FORMATS_EN). 10 modules: exam corners and timed module checks from module 2
@@ -527,7 +537,8 @@ function speakingPlaceProblems(lessons, out, P) {
   });
 }
 
-// `profile`: 'a2' (the A2 course), 'b1' (the A2→B1 course), 'b2' (the B1→B2 course), 'b2c1' (the B2→C1 course) or 'enb2'
+// `profile`: 'a2' (the A2 course), 'b1' (the A2→B1 course), 'b2' (the B1→B2 course), 'b2c1' (the B2→C1 course), 'c1' (the C1
+// süvakursus) or 'enb2'
 // (English B1→B2), see PROFILES
 export function finalShapeProblems(lessons, { forms = null, profile = 'b1' } = {}) {
   const P = PROFILES[profile];
