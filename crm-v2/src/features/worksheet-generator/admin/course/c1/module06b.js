@@ -1,8 +1,15 @@
 // C1 module 6, lessons est-c1-056…060 (see module06.js): public health information and risk communication, evidence
 // and argument on health topics, relative clauses and reference, the system of subordinate clauses, progress check 6.
-import { B } from '../blocks.js';
+// 056–059 are v6 lessons (docs/C1_V6_PLAN.md §8): 056 R1, 057 the radio programme about food supplements (heard twice,
+// existing mp3), 058 an R3 clinic guide (grammar from the text), 059 a new radio advice programme (heard once, grammar
+// from the recording); 060 is the control (one sheet, Harno C1 R + L + S1, parallel of 051's cold task).
+import { B, tag, teach } from '../blocks.js';
+import { homeTask } from '../stationBlocks.js';
+import { oldKit, withData, withInstruction, inLesson, purpose, withReview, mainTask, questions, homeLines, harjuta, longer, revision, draft, exitTalk, selfCheck, planNote, writingRubric } from './v6kit.js';
 
-export const LESSONS_B = {
+// ---- the v3 lessons 056–060 (2026-10): every block stays here with its id; the v6 lessons at the end of the file take
+// what they reuse (O) and hide the rest in their old phase (retire)
+const OLD_B = {
   'est-c1-056': {
     title: 'Avalik terviseinfo ja riskikommunikatsioon',
     canDo: 'Ma hindan terviseteavituse selgust, eristan riski, tõenäosust ja soovitust ning vahendan terviseinfot teistele vastutustundlikult, ilma hirmu külvamata ega riski pisendamata.',
@@ -582,4 +589,509 @@ export const LESSONS_B = {
       ], 'Moodul 6 läbitud'),
     ],
   },
+};
+
+// ---- the v6 lessons 056–060 (docs/C1_V6_PLAN.md §3, §4, §8)
+const V6_CUT = 'v6 C1 module 6 part 2 (2026-12-09): a 90-min lesson ≤ 14 blocks with one input; second inputs, drills, the translation task and the old grammar essays go to Harjuta / home (docs/C1_V6_PLAN.md §4, §8)';
+const CUT_CONTROL = 'v6 C1 control (2026-12-09): ONE sheet, ≤ 10 blocks, ≈ 55 min — Harno C1 reading part 1, the radio interview (listening) and speaking part 1 (the parallel of the cold task 051_d_cold) + 6 sentences (parallel of 051_d_coldw); the data summary, the opinion text, the discussion, reading part 2, the news and the language parts go to the lessons and Harjuta (docs/C1_V6_PLAN.md §3, §8)';
+const { O, retire } = oldKit(OLD_B, V6_CUT);
+const control = oldKit(OLD_B, CUT_CONTROL);
+const HARJUTA = harjuta(6);
+const goalOf = (goal, b) => ({ ...b, goal });
+// an exam part header of the control
+const PART = (id, skill, o) => ({ ...B.examPart(id, skill, o), goal: ['R', 'L'].includes(skill) ? 'g_read' : 'g_use' });
+// the in-class draft: 6–8 C1 sentences take ≈ 2 lines each, so the draft (the first part of the home text) fills its page
+const roomy = (b) => withData(b, { lines: 24 });
+// the exit as a 2-minute talk (Harno C1 S1 length) where the lesson has no other 2-minute monologue (v5 G3: C1 talk ≥ 120 s)
+const longExit = (b) => withData(b, { title: 'Väljumine: kaks minutit.', minSec: 90, maxSec: 120 });
+// C1 plan §8 p. 6: a home text in 056 and 058 (with 051, 053, 055 = 5 of 9); in 057 and 059 the voice message and
+// Harjuta are the homework and the text is optional
+const OPTIONAL = 'Kohustuslik: häälsõnum 1 min ja Harjuta. Kodutekst on valikuline.';
+// Harno C1 speaking part 1 in the control: monologue descriptors (as module 1, docs/review/c1-m01-review.md)
+const C1_SPEAKING = [
+  { name: 'Ülesande täitmine ja arutluskäik', max: 5, hint: 'seisukoht on selge, põhjendused ja näide on arendatud, vastuargument ja vastus kaaslase küsimusele on kaalutletud' },
+  { name: 'Sujuvus ja sidusus', max: 5, hint: 'räägib 2 minutit pikkade pausideta, sissejuhatus – arendus – kokkuvõte, sidendid on mitmekesised' },
+  { name: 'Sõnavara ja register', max: 5, hint: 'täpne ja nüansirikas (hinnang, pehmendus, kujund), sobib olukorraga, klišeesid ei ole' },
+  { name: 'Grammatika ja hääldus', max: 5, hint: 'keerukad laused on enamasti veatud, vead ei sega mõistmist, hääldus ja intonatsioon on loomulikud' },
+];
+
+const P056 = {
+  goal: 'parandatud versioon, artikkel riskikommunikatsioonist (Harno C1 R1: väide ↔ lõik), riski keel (suhteline ja absoluutne risk, … asemel, mis tähendab, et, praegu teadaoleva info põhjal, soovitus võib muutuda), teate mustand ja vestlus mures vanemaga; kodus teade lastevanematele.',
+  plan: [
+    '0–5: parandatud versioon (kahe tabeli kokkuvõtte kolm märgitud lauset) + avaküsimus: „Milline terviseuudis on sind viimati hirmutanud — ja kas põhjusega?”',
+    '5–9: tunni sõnad (12 + 3 kordamiseks: prognoos, osakaal, suundumus), õppija ütleb iga sõnaga ühe lause',
+    '9–27: artikkel (10 min lugemist), 6 väidet lõikudele A–F (Harno C1 R1) ja 3 järeldusküsimust; küsi, millise lause järgi õppija lõigu valis',
+    '27–33: kaks numbrit (lüngad artikli põhjal)',
+    '33–37: reeglikast „Märka”: suhteline, absoluutne, mõlemad koos, ebakindlus, soovitus',
+    '37–46: olukorrad + konstruktsioon (8 lünka), „Sinu kord” suuliselt ja kirjalikult',
+    '46–51: toimetaja laud: 4 hirmutavat pealkirja kahe numbriga',
+    '51–59: mustand — teate vanematele esimene lõik; tagasiside ainult täpsusele',
+    '59–74: vestlus mures vanemaga 7 min (varjatud infoga), siis vahetus; abikaart / lisaväljakutse',
+    '74–79: väljumine: 2-minutiline sõnavõtt',
+    '79–86: enesehinnang, kodutöö (teade 220–260 sõna, hindamisjuhend), Harjuta',
+    '86–90: puhver',
+  ],
+  short: 'artiklist lõigud A–D ja väited 1–5, küsimus 7; lünkadest 3 rida; olukordadest 6 rida; toimetaja laualt 2 rida; mustand 4 lauset; vestlus 5 minutit ilma vahetuseta (esindaja oled sina).',
+  extra: 'pealkirjade jaht (Harjutas): õppija toob ühe päris terviseuudise pealkirja, leiab sealt suhtelise riski ja kirjutab sama mõtte kahe numbriga.',
+  errors: ['„risk on 3 % suurem” (ebaselge) → kolme asemel neli inimest sajast', '„kolm last kolmesaja” → kolm last kolmesajast (seestütlev)', '„ei ole põhjust paanika” → ei ole põhjust paanikaks (saav)', '„teadlased ei tea midagi” → praegu teadaoleva info põhjal …'],
+};
+const P057 = {
+  goal: 'parandatud versioon, raadiosaade toidulisanditest (kuulamine üks kord, Harno C1 L1 + L2), tõendi ja piirangu keel (uuringu järgi, võrdlusrühm, valim, seos ei tähenda põhjuslikkust, seega võib öelda vaid), lugejakirja mustand ja raadiointervjuu tootjaga; kodus häälsõnum, lugejakiri soovi korral.',
+  plan: [
+    '0–5: parandatud versioon (teate vanematele kolm märgitud lauset) + avaküsimus: „Kas võtad mõnda toidulisandit — ja miks?”',
+    '5–9: tunni sõnad, kordamiseks sagedus, pisendama, umbusaldus',
+    '9–26: raadiosaade: 2 min lünkade lugemist, salvestus ≈ 3,5 min üks kord, 8 lünka (1–3 sõna), kontroll koos',
+    '26–32: mida arst teeb? 8 küsimust, vastus oma sõnadega',
+    '32–36: reeglikast: tõend, piirang, seos ja põhjus, ettevaatus',
+    '36–45: olukorrad + konstruktsioon (8 lünka), „Sinu kord”',
+    '45–50: toimetaja laud: 4 pealkirja ettevaatlikumaks',
+    '50–58: lugejakirja mustand; tagasiside ainult ettevaatlikule keelele',
+    '58–73: raadiointervjuu 7 min (ajakirjanik ↔ tootja varjatud infoga), siis vahetus; abikaart / lisaväljakutse',
+    '73–78: väljumine: 2-minutiline sõnavõtt',
+    '78–85: enesehinnang, kodutöö (häälsõnum 1 min + Harjuta; lugejakiri 160–200 sõna soovi korral)',
+    '85–90: puhver',
+  ],
+  short: 'saade üks kord, lüngad 1–6; tabelist 4 rida; olukordadest 6 rida; toimetaja laualt 2 rida; mustand 4 lauset; intervjuu 5 minutit ilma vahetuseta (ajakirjanik on õppija).',
+  extra: 'reklaamide jaht (Harjutas): õppija toob ühe päris toidulisandi reklaamilause, leiab sealt väite ja kirjutab sama mõtte koos tõendi ja piiranguga.',
+  errors: ['„uuring tõestas” (liiga kindel) → uuringu järgi võib …', '„seos ei tähenda põhjus” → seos ei tähenda põhjuslikkust (osastav)', '„võrdlusrühm ei olnud” → võrdlusrühma ei olnud (eitus + osastav)', '„kõik toidulisandid on kasutud” (üldistus) → enamikul tervetel inimestel ei ole neist kasu'],
+};
+const P058 = {
+  goal: 'parandatud versioon, kliiniku juhend, millest keegi aru ei saanud (Harno C1 R3: vastus 1–4 sõna; viitamise reegli tuletab õppija tekstist), relatiivlaused (suhtesõna kääne kõrvallausest: kellele, mida, mille, kuhu; viide oma nimisõna kõrval; „mis” tervele lausele → uus lause), toimetaja laud, juhendi mustand ja 2-minutiline tutvustus; kodus toimetatud juhend.',
+  plan: [
+    '0–5: parandatud versioon (lugejakirja või häälsõnumi kolm märgitud lauset) + avaküsimus: „Millist juhendit pidid sa viimati lugema kaks korda?”',
+    '5–9: tunni sõnad, kordamiseks toidulisand, tõend, riskirühm',
+    '9–27: juhend (9 min lugemist) ja 10 küsimust (8 min): 1–8 vastus 1–4 sõna, 9–10 järeldus — lase näidata tekstikohta',
+    '27–32: millele see viitab? 6 lauset juhendist — õppija sõnastab reegli ise',
+    '32–36: reeglikast: inimene, asi, koht ja aeg, kääne, viiteselgus',
+    '36–46: olukorrad + konstruktsioon (8 lünka), „Sinu kord”',
+    '46–51: toimetaja laud: 4 pikka lauset selgeks',
+    '51–59: juhendi mustand; tagasiside ainult viiteselgusele',
+    '59–74: tutvustus: 3 min ettevalmistust, 2 min rääkimist, kaaslase küsimus, vahetus; abikaart / lisaväljakutse',
+    '74–78: väljumine 30–60 s',
+    '78–85: enesehinnang, kodutöö (toimetatud juhend 160–200 sõna, hindamisjuhend), Harjuta',
+    '85–90: puhver',
+  ],
+  short: 'juhendist küsimused 1–6 ja 9; viidetest 3 rida; olukordadest 6 rida; toimetaja laualt 2 rida; mustand 4 lauset; tutvustus 90 sekundit.',
+  extra: 'juhendite jaht (Harjutas): õppija toob ühe päris juhendi või teate lause, kus „mis” või „kes” viitab segaselt, ja kirjutab selle kaheks selgeks lauseks.',
+  errors: ['„arst, kes te helistate” → arst, kellele te helistate (alaleütlev)', '„kinnitus, mis te ei tohi kustutada” → kinnitus, mida … (osastav)', '„ravim, mis kõrvaltoimed” → ravim, mille kõrvaltoimed (omastav)', '„mis” viitab tervele lausele kauge nimisõna järel → uus lause („Seetõttu …”)'],
+};
+const P059 = {
+  goal: 'parandatud versioon, raadionõuanne uuest vererõhuravimist (kuulamine üks kord, Harno C1 L1; sidesõnade reegli tuletab õppija saatest), kõrvallausete süsteem (põhjus, tingimus, mööndus, aeg, eesmärk; peamine info pealauses), toimetaja laud, infolehe mustand ja vahendamine vanaemale; kodus häälsõnum, infoleht soovi korral.',
+  plan: [
+    '0–5: parandatud versioon (toimetatud juhendi kolm märgitud lauset) + avaküsimus: „Kas oled kunagi ravimi infolehest valesti aru saanud?”',
+    '5–9: tunni sõnad, kordamiseks annus, kõrvaltoime, toidulisand',
+    '9–27: raadiosaade: 2 min lünkade lugemist, salvestus ≈ 3,5 min üks kord, 8 lünka (1–3 sõna), kontroll koos',
+    '27–32: mis seos? 6 lauset saatest — õppija sõnastab reegli ise',
+    '32–36: reeglikast: võrdle oma reeglit kastiga',
+    '36–46: olukorrad + konstruktsioon (8 lünka), „Sinu kord”',
+    '46–51: toimetaja laud: 4 infolehe lauset',
+    '51–59: infolehe mustand; tagasiside ainult lausestusele',
+    '59–73: vahendamine 6 min (varjatud info vanaema kaardil), vahetus; abikaart / lisaväljakutse',
+    '73–78: väljumine: 2-minutiline sõnavõtt',
+    '78–85: enesehinnang, kodutöö (häälsõnum 1 min + Harjuta; infoleht 160–200 sõna soovi korral)',
+    '85–90: puhver',
+  ],
+  short: 'saade üks kord, lüngad 1–6; tabelist 4 rida; olukordadest 6 rida; toimetaja laualt 2 rida; mustand 4 lauset; vahendamine 4 minutit ilma vahetuseta (vanaema oled sina).',
+  extra: 'infolehtede jaht (Harjutas): õppija toob ühe päris ravimi või kodukeemia infolehe lause, leiab sealt sidesõna ja ütleb, mis seost see näitab; kui peamine info on kõrvallauses, kirjutab ta lause ümber.',
+  errors: ['„kuigi” põhjuse tähenduses → kuna / sest', '„kuni see võib kahjustada” (aeg) → kuna see võib kahjustada (põhjus)', '„juhul et” → juhul kui', 'peamine juhis kõrvallauses („kui te, kuna …, ei võta …”) → juhis pealausesse'],
+};
+
+// the lesson 058 input: the clinic guide of the old transfer (c1_058_t_read) with a new opening paragraph — an R3 text whose
+// relative clauses the learner untangles (C1 plan §8 p. 4: the grammar lesson's input is a real text, not a treatise)
+const GUIDE_058 = [
+  'Ühe perearstikeskuse juhataja märkas, et iga teine telefonikõne registratuuri algab samade küsimustega: kuidas aega muuta, kuhu minna ja mida kaasa võtta. Ta palus keeletoimetajal lugeda keskuse kodulehe juhendit, mille oli aastaid tagasi kirjutanud endine administraator. Toimetaja sõnul on juhend grammatiliselt peaaegu veatu, kuid lugejale raske: peaaegu igas lauses on kolm-neli kõrvallauset, mis algavad sõnadega kes, mis või kus, ja sageli ei ole selge, millele need viitavad. Allpool on juhend muutmata kujul koos patsientide tagasisidega.',
+  String(OLD_B['est-c1-058'].transfer.find((b) => b.id === 'c1_058_t_read').data.passage),
+].join('\n\n');
+
+// the lesson 059 input: a NEW recording „…b” (Neurokõne) — a radio advice programme about a new blood-pressure medicine and
+// its badly written leaflet (KeeleSepp text, the medicine and the people are invented)
+const RADIO_059 = [
+  'Saatejuht: Tere tulemast saatesse „Apteegi tund”! Esmaspäevast hakkavad perearstid määrama uut vererõhuravimit ja paljud kuulajad on saatnud küsimusi selle infolehe kohta. Stuudios on apteeker Kristel Mänd. Kristel, alustame kõige lihtsamast: kuidas ravimit võtta?',
+  'Kristel: Üks tablett kaks korda päevas, hommikul ja õhtul, söögi ajal. Söögi ajal sellepärast, et nii imendub ravim ühtlasemalt ja kõht ei ärritu. Ja võimalikult samal kellaajal, kuna vererõhk peab püsima stabiilsena kogu ööpäeva.',
+  'Saatejuht: Esimene küsimus tuli Viljandist. Kuulaja kirjutab: „Unustasin eile õhtuse tableti. Infolehe mustandis oli kirjas, et siis tuleb järgmisel korral võtta kaks. Kas see on õige?”',
+  'Kristel: Ei, ja see on kõige olulisem asi, mida ma täna ütlen. Kahekordset annust ei tohi kunagi võtta, sest topeltannus võib vererõhku liiga palju langetada, nii et inimene võib minestada. Õige reegel on selline: kui annus jäi vahele, võtke see niipea, kui see meelde tuleb. Juhul kui järgmise annuse aeg on vähem kui kuue tunni kaugusel, jätke unustatud tablett lihtsalt vahele.',
+  'Saatejuht: Ehk siis mitte kunagi kaks korraga.',
+  'Kristel: Mitte kunagi. Kuigi tundub loogiline vahele jäänud tablett järele võtta, ei tööta ravim nagu pangakonto.',
+  'Saatejuht: Teine küsimus: kas ravimil on kõrvaltoimeid?',
+  'Kristel: On, nagu igal ravimil. Kõige sagedasemad on peavalu ja pahkluude turse, mis esinevad vähem kui ühel patsiendil sajast. Peavalu möödub tavaliselt esimese nädalaga, kui keha ravimiga harjub. Kui aga turse ei kao isegi pärast puhkamist või kui tekib tugev peapööritus, pöörduge arsti poole. Õhtul ja nädalavahetusel saab helistada perearsti nõuandeliinile, mis töötab ööpäev läbi.',
+  'Saatejuht: Kolmas kuulaja sõidab iga päev autoga tööle. Kas ta tohib?',
+  'Kristel: Tohib, eeldusel et ta ei tunne uimasust. Esimestel päevadel tasub olla ettevaatlik, sest mõnel inimesel tekib alguses kerge väsimus. Niipea kui on selge, et ravim uimaseks ei tee, võib autoga sõita nagu varem.',
+  'Saatejuht: Mida peaks vältima?',
+  'Kristel: Greibimahla, kuna see muudab ravimi toime tugevamaks. Alkoholi samuti mõõdukalt või üldse mitte. Ja enne kui hakkate võtma mõnda toidulisandit, rääkige apteekriga, et vältida koostoimeid. Rasedad seda ravimit võtta ei tohi, sest see võib kahjustada lapse arengut.',
+  'Saatejuht: Kristel, te lugesite ka infolehe mustandit. Mis seal valesti oli?',
+  'Kristel: Mustandis olid laused kas liiga lühikesed või liiga pikad. Lühikesed laused olid nagu telegramm: „Ravim on uus. See alandab vererõhku. Seda määratakse inimestele.” Lugeja ei näe, mis on millega seotud. Pikkades lausetes oli jälle peamine info peidetud kolmanda kõrvallause sisse. Minu reegel on lihtne: see, mida patsient peab tegema, käib pealausesse. Põhjus, tingimus ja aeg võivad olla kõrvallauses.',
+  'Saatejuht: Ja sidesõnad?',
+  'Kristel: Neid tuleb valida seose järgi. Mustandis oli „kuigi” seal, kus oli mõeldud põhjust, ja „kuni” seal, kus oli mõeldud tingimust. Üks vale sõna ja juhis muutub ohtlikuks.',
+  'Saatejuht: Aitäh, Kristel! Küsimused, millele me täna vastata ei jõudnud, saadame apteekrile edasi.',
+];
+
+// the lesson 057 input: a NEW recording „…b” (Neurokõne) — the old radio programme c1_057_p_listen (2:54, its mp3 not
+// changed) with a listener's question about experience as evidence and where to find reliable information (≈ 3,5 min)
+const RADIO_057 = longer(OLD_B['est-c1-057'].practice.find((b) => b.id === 'c1_057_p_listen'), 'Saatejuht: Kas riik peaks', [
+  'Saatejuht: Üks kuulaja küsib: kui toode aitas tema sõbrannat, kas see ei ole siis tõend?',
+  'Kivi: See on kogemus, mitte tõend. Paljud vaevused mööduvad aja jooksul ise. Ja kui me ootame paranemist, tunneme end sageli paremini juba seetõttu — seda nimetatakse platseeboefektiks. Ainult võrdlusrühmaga uuring näitab, kas paranemine tuli tootest või millestki muust.',
+  'Saatejuht: Kust siis usaldusväärset infot leida?',
+  'Kivi: Perearstilt või apteekrilt — ja küsige neilt julgelt, mille põhjal nad soovitavad. Kui reklaam lubab, et toode sobib kõigile ja aitab kõige vastu, on see juba hoiatusmärk.',
+]);
+
+export const LESSONS_B = {
+  'est-c1-056': retire('est-c1-056', {
+    title: 'Avalik terviseinfo ja riskikommunikatsioon',
+    canDo: 'Ma seon artikli väited lõikudega ja järeldan autori hoiaku, räägin mures vanemaga riskist kahe numbri ja ühe soovitusega (… asemel …, mis tähendab, et …) riski pisendamata ning kirjutan vanematele 220–260-sõnalise teate.',
+    template: 'v4',
+    teacherPage: P056,
+    discover: [
+      teach(revision('c1_056_d_rev', 'est-c1-055', 'kahe tabeli kokkuvõttes või selle mustandis', 'G05'), `${planNote(P056)}\n„Parandatud versioon”: vt ploki juhend (märgi eelkõige andmete keel: -lt … -le, võrra, samal ajal kui). Avaküsimus pärast seda: „Milline terviseuudis on sind viimati hirmutanud — ja kas põhjusega?”`),
+      tag(withReview(B.vocab('c1_056_d_vocab', 'Tunni sõnad.', ['suhteline risk — mitu korda risk muutub', 'absoluutne risk — kui paljusid inimesi risk päriselt puudutab', 'tõenäosus — kui võimalik miski on', 'sagedus — juhtumite arv teatud arvu inimeste kohta', 'pisendama — midagi tegelikust väiksemaks näitama', 'paanika — suur hirm selge mõtlemise asemel', 'eirama — mitte tähele panema', 'ebakindlus — teadmiste puudulikkus või kõikumine', 'tegevussoovitus — konkreetne nõuanne tegutsemiseks', 'riskirühm — suurema riskiga inimesed', 'umbusaldus — usalduse puudumine', 'tasakaalustatud — mõlemat poolt arvestav ja rahulik']),
+        ['prognoos', 'osakaal', 'suundumus']), { topic: ['suhteline risk', 'absoluutne risk', 'tõenäosus', 'sagedus', 'pisendama', 'ebakindlus', 'tegevussoovitus', 'riskirühm', 'umbusaldus'] }),
+      teach(tag(withInstruction(questions(O('est-c1-056', 'c1_056_d_read'), [
+        'Hirmutav uudis viis selleni, et tekkisid uued ja suuremad terviseohud. [A]',
+        'Reklaamid eelistavad numbrit, mis näitab muutust, mitte puudutatud inimeste hulka. [B]',
+        'Inimesed mõistavad lauset „kolm tuhandest” paremini kui väikest protsenti. [C]',
+        'Usaldus kadus mitte soovituste muutumise, vaid liigse kindluse tõttu. [D]',
+        'Kui ametnik tunnistab, et teadmised võivad muutuda, usutakse teda hiljem rohkem. [D]',
+        'Ka uudise kirjutajatel on vastutus, sest nende sõnad muudavad paljude käitumist. [F]',
+        'Miks alustab autor artiklit rasestumisvastase vahendi looga? [hirm tõi suurema riski|halb teavitus kahjustas]',
+        'Millist hoiakut väljendab Saar ametnike ebakindluse suhtes? [toetavat|ebakindlust tuleb tunnistada]',
+        'Miks ei piisa kuumalaine hoiatuses ainult temperatuurist? [inimene ei tea, mida teha|on vaja tegevussoovitust]',
+      ]), 'Artiklis on kuus lõiku (A–F). Kirjuta väidete 1–6 juurde lõigu täht ja vasta küsimustele 7–9 oma sõnadega; lugemiseks on kümme minutit.'), { task: 'R17', level: 1, harno: 'R1' }),
+        'Lugemine, 18 minutit (Harno C1 R1 vorm, C1 plaan §8 p. 2; tunni eksaminurk): 10 min lugemist, 5 min väiteid, 3 min järeldusküsimusi. Väited on ümber sõnastatud — õppija otsib mõtet, mitte sama sõna (liigne kindlus = soovitusi esitati liiga kindlalt; ametnik tunnistab = ebakindlus). Kontrollis küsi: millise lause järgi sa lõigu valisid? Enne lugemist: mida lubab pealkiri „Kaks korda suurem risk — kui suur see on?” Artikkel on KeeleSepa õppetekst, uuringud ja professor on väljamõeldud. Kordamissõnad: osakaal ja prognoos (vestluse kaardid), suundumus (väljumine).'),
+      teach(tag(B.gaps('c1_056_d_twonum', 'Kaks numbrit.', 'Leia artiklist, kuidas riski ausalt esitada. Kirjuta lünka 1–4 sõna.', [
+        'Enne hirmutavat uudist tekkis verehüüve seitsmest tuhandest naisest [ühel|ühel naisel]. (A)',
+        'Ravimi kasutamise ajal tekkis verehüüve seitsmest tuhandest naisest [kahel|kahel naisel]. (A)',
+        'Riski, mis näitab ainult seda, mitu korda risk muutub, nimetatakse [suhteliseks riskiks|suhteliseks]. (B)',
+        'Saar soovitab riski esitada [sagedusena|sagedusena, nt kolm tuhandest], mitte väikese protsendina. (C)',
+        'Kui teadmised on ebakindlad, peaks ametnik lisama, et soovitus [võib muutuda|võib veel muutuda]. (D)',
+        'Hea hoiatus ütleb lisaks riskile alati ka seda, [mida teha|mida inimene saab teha]. (E)',
+      ], '', 'full', 'g_read'), { task: 'R15', level: 1 }), 'Kaks numbrit, 5 minutit pärast lugemist: õppija leiab artiklist, mis teeb riskiinfo ausaks (suhteline + absoluutne, sagedus, ebakindlus, soovitus). Need read on vestluse ja teate karkass. Küsi lõpuks: kumba numbrit näed pealkirjades sagedamini — ja miks?'),
+    ],
+    practice: [
+      teach(withData(O('est-c1-056', 'c1_056_d_notice'), { title: 'Märka: riski keel.', lines: [
+        'Suhteline: risk **suureneb kaks korda** · **väheneb kolmandiku võrra**.',
+        'Absoluutne: haigestub **kaks inimest tuhandest** · **ühel naisel seitsmest tuhandest** (seestütlev).',
+        'Mõlemad koos: risk kahekordistub, **mis tähendab**, et ühe **asemel** haigestub kaks.',
+        'Ebakindlus: **praegu teadaoleva info põhjal** … · soovitus **võib muutuda**, kui …',
+        'Rahustus ja soovitus: **ei ole põhjust paanikaks, kuid** … · **pöörduge** perearsti poole, **kui** …',
+      ].join('\n') }), 'Reeglikast, 4 minutit. Kõik read on artiklist (lõigud A–E). Rõhuta: absoluutne risk vajab seestütlevat (kolm tuhandest), „asemel” omastavat (kolme asemel), „põhjust paanikaks” saavat. Rõhutatud vormid toodab järgmine olukordade ülesanne.'),
+      teach(purpose(tag(B.gaps('c1_056_p_risk', 'Olukord ja konstruktsioon.', 'Loe olukorda ja kirjuta lünka riski väljend reeglikastist. Viimases reas kirjutad endast.', [
+        'Kooliõde teatab vanematele leetritest. — Koolis on haigestunud kolm last [kolmesajast]. (300, absoluutne)',
+        'Selgitad sõbrale ravimiuuringut. — Ravim vähendab infarkti riski [kolmandiku] võrra. (suhteline)',
+        'Ütled sama tulemuse absoluutses vormis. — Sajast patsiendist haigestub kolme [asemel] kaks. (absoluutne)',
+        'Terviseamet ei tea uuest viirusest veel kõike. — Praegu [teadaoleva] info põhjal soovitame vaktsineerida. (ebakindlus)',
+        'Lubad, et nõuanne muutub koos andmetega. — Soovitus võib [muutuda], kui saame uusi andmeid. (ebakindlus)',
+        'Vanem on hirmul ja sa ei taha riski pisendada. — Ei ole põhjust [paanikaks], kuid jälgige palavikku. (rahustus)',
+        'Naaber küsib, mida teha. — [Pöörduge] perearsti poole, kui palavik kestab üle kolme päeva. (soovitus)',
+        'Kirjutad pere vestlusgruppi hirmutava pealkirja kohta. — Absoluutsetes [numbrites] on risk väga väike. (absoluutne)',
+        'Sinu kord — üks terviseuudis, mida oled kuulnud, kahe numbriga: [Risk … korda, mis tähendab, et …|Praegu teadaoleva info põhjal …] … (kirjuta terve lause)',
+      ], '', 'full', 'g_notice'), { task: 'G03', level: 2 }), 'Räägid riskist nii, et kuulaja ei satu paanikasse ega jäta ohtu tähelepanuta.'),
+        'Olukord + konstruktsioon (v6 G26), 9 minutit: vihjes on rea nimi (suhteline, absoluutne, ebakindlus), vormi toodab õppija ise. Pärast lünki loeb õppija kaks rida ette nii, nagu ütleks neid päriselt mures vanemale — kontrolli tooni. „Sinu kord”: terve lause päris uudise kohta; see võib minna mustandisse. Need olukorrad lähevad ka õppija Harjutasse.'),
+      teach(purpose(tag(B.table('c1_056_p_desk', 'Toimetaja laud: kaks numbrit.', 'Pealkiri hirmutab või pisendab. Kirjuta see ümber nii, et risk on kahe numbriga ja rahulik.', 'Pealkiri (andmed), Parem lause', [
+        'Uus ravim kahekordistab maksakahjustuse riski! (1 → 2 juhtumit 100 000-st) | [Risk kahekordistub, kuid see tähendab kahte juhtumit sajast tuhandest./Sajast tuhandest patsiendist saab maksakahjustuse ühe asemel kaks.]',
+        'Leetrid levivad koolis, olukord on kontrolli alt väljas! (3 last 300-st) | [Kolmesajast õpilasest on haigestunud kolm; terviseamet jälgib olukorda./Koolis on haigestunud kolm last kolmesajast.]',
+        'Teadlased ei tea uuest viirusest midagi. (uuringud jätkuvad) | [Praegu teadaoleva info põhjal on risk väike, kuid uuringud jätkuvad./Teadmised on veel puudulikud ja soovitus võib muutuda.]',
+        'Kuumus tapab eakaid! (homme 32 kraadi) | [Homme on 32 kraadi; jooge vett ja hoidke eakaid lähedasi silmas./Kuumalaine ajal on eakate risk suurem, seepärast jooge palju vett.]',
+      ]), { task: 'G05', level: 3 }), 'Teed hirmutava pealkirja ausaks: kaks numbrit ja üks samm.'),
+        'Toimetaja laud, 5 minutit: õppija lisab absoluutse riski, ebakindluse või soovituse. Mõlemad toodud variandid on õiged; loe ette ka õppija oma variant ja küsi: kumb lause paneks sinu vanaema rahulikult tegutsema?'),
+      tag(roomy(draft('c1_056_p_draft', 'teade lastevanematele', 'Koolis on kolm leetrijuhtumit. Kirjuta lastevanematele teate algus (6–8 lauset): mis on teada, kui suur on risk ja mida teha.', 'täpsus (iga risk kahe numbriga, ebakindlus on öeldud, kedagi ei süüdistata)', ['kahe nädala jooksul', 'mis tähendab, et', 'praegu teadaoleva info põhjal', 'soovitame'], [6, 8], 'g_use')), { task: 'W05' }),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(withInstruction(O('est-c1-056', 'c1_056_t_parent'), 'Vestlus 7 minutit. Vanem nõuab kooli sulgemist. Kuula, too riskid kahe numbriga ja leppige kokku üks samm.'), {
+        title: 'Vestlus mures vanemaga: leetrid koolis.',
+        roleA: 'Oled lastevanemate esindaja. Koolis on kolm leetrijuhtumit 300 õpilase kohta; vaktsineeritute osakaal koolis on 90 % ja kahe annuse järel on kaitstud umbes 97 last sajast. Terviseamet kooli sulgemist vajalikuks ei pea. Kuula vanema muret ja tunnista seda. Too riskid kahe numbriga, ära pisenda. Küsi, mis teda kõige rohkem hirmutab. Lepi kokku üks samm.',
+        roleB: 'Oled ema või isa, kelle seitsmeaastane laps on vaktsineeritud. Nõuad kooli sulgemist, kahtled ametlikus infos ja küsid prognoosi: kas juhtumeid tuleb juurde? Varjatud info: sinu lapsel on astma ja perearst on öelnud, et kopsupõletik oleks talle ohtlik. Ütle see ainult siis, kui teine küsib, mis sind kõige rohkem hirmutab. Rahune, kui sulle selgitatakse rahulikult ja numbritega.',
+        phrasesA: 'Mõistan sinu muret …\nKahe annuse järel on kaitstud …, mis tähendab, et …\nMis sind kõige rohkem hirmutab?',
+        phrasesB: 'Kool tuleb kohe sulgeda!\nKust ma tean, et see on tõsi?\nOlgu, mida ma siis teha saan?',
+        hiddenInfo: true,
+      })), 'Rahulik ja täpne vestlus otsustab, kas vanem usaldab kooli või jääb hirmu sisse.'),
+      'roleplay', ['Mõistan sinu muret, kuid …', 'Absoluutsetes numbrites tähendab see, et …', 'Praegu teadaoleva info põhjal soovitame …'],
+      'Lõpus paku vanemale üks usaldusväärne allikas ja üks kontrollitav samm (näiteks perearstiga astma ja palaviku plaan).', { task: 'S16', fluency: true }),
+        'Põhiülesanne (roleplay, vestlus mures vanemaga), 15 minutit: 1 min kaartide lugemist, 6–7 min vestlust, siis vahetage rollid (teine olukord: töökaaslane ei taha gripivaktsiini, sest „see teeb haigeks”). Varjatud info on vanema kaardil: hea esindaja küsib, mis teda kõige rohkem hirmutab — siis selgub astma, ja lahendus on isiklik (perearsti plaan, palaviku jälgimine), mitte kooli sulgemine. Õnnestunud, kui esindaja tunnistab muret, toob riski kahe numbriga (kolm last kolmesajast; 97 sajast on kaitstud), ei pisenda ega süüdista ja lõpus on üks samm. Üks-ühele: vanem oled sina.'),
+      goalOf('g_notice', longExit(exitTalk('c1_056_t_exit', 'Räägi kaks minutit: kas meedia terviseuudised hirmutavad liiga palju? Üks suundumus, mida märkad, kaks näidet ja sinu soovitus.', ['Minu meelest … → näiteks pealkiri „…”, mis tähendab tegelikult, et … → tõsi küll, et …, kuid … → minu soovitus on …'], 'Kas riskid on kahe numbriga, on mööndus viisakas ja lõpus konkreetne soovitus?', 'S02'))),
+      selfCheck('c1_056_t_self', ['Seostasin väited õige lõiguga ja oskan näidata lauset, mis seda tõendab.', 'Esitasin riski kahe numbri ja ühe soovitusega.', 'Rahustasin vanemat riski pisendamata.'], 'Riskiinfo', 'Ma räägin riskist ausalt'),
+      tag(homeTask(homeLines(purpose(B.examWriting('c1_056_t_writeb', 'Kodus: teade lastevanematele (220–260 sõna).', `Lõpeta mustand: juhtumid kahe numbriga, kellele risk on suurem, tunnused, mida teha, kelle poole pöörduda ja mis on veel teadmata. ${HARJUTA}`, 'teade', { words: [220, 260] }), 'Harno C1 kirjutamise 2. osa: põhjendatud ametlik tekst kindlale adressaadile.'), 8)), { task: 'W17', main: true }),
+      writingRubric('c1_056_t_crit', 'Hindamisjuhend: teade lastevanematele (12 punkti).', 'Piiripealne näidis (7/12 ≈ 58 %, veel mitte 60 %): teade on 230 sõna ja viisakas, kuid algab hoiatusega „Koolis levib ohtlik haigus”, risk on ainult protsentides („risk on 3 % suurem”), ebakindlust ei mainita ja viimane lõik süüdistab vaktsineerimata laste vanemaid. Hinnang: ülesanne 1 (süüdistav), ülesehitus 2, sõnavara 2, grammatika 2 („kolm last kolmesaja”, „põhjust paanika”). Mida parandada: kaks numbrit (kolm last kolmesajast), ebakindlus ausalt, konkreetne samm, süüdistus välja.'),
+    ],
+  }),
+
+  'est-c1-057': retire('est-c1-057', {
+    title: 'Tõend, arvamus ja põhjendamine terviseteemal',
+    canDo: 'Ma saan raadiosaatest toidulisanditest ühe kuulamisega aru ja järeldan arsti hoiaku, sõnastan väite koos tõendi ja piiranguga (uuringu järgi …, kuid …, seega võib öelda vaid, et …), küsin intervjuus täpselt tõendite kohta ja kirjutan lugejakirja ettevaatlikus keeles.',
+    template: 'v4',
+    teacherPage: P057,
+    discover: [
+      teach(withData(revision('c1_057_d_rev', 'est-c1-056', 'teates lastevanematele või selle mustandis', 'G06'), { lines: 16 }), `${planNote(P057)}\n„Parandatud versioon”: vt ploki juhend (märgi eelkõige riski keel: kolm last kolmesajast, mis tähendab, et; ebakindlus). Avaküsimus pärast seda: „Kas võtad mõnda toidulisandit — ja miks?”`),
+      tag(withReview(B.vocab('c1_057_d_vocab', 'Tunni sõnad.', ['tõend — väidet toetav fakt või andmed', 'väide — kellegi poolt tõeks peetud mõte', 'toidulisand — vitamiin või muu aine tableti või pulbrina', 'võrdlusrühm — toodet mittesaavad uuringus osalejad', 'valim — uuringus osalenud inimesed', 'rahastama — millegi eest raha andma', 'puudus — liiga väike kogus mõnda ainet kehas', 'platseeboefekt — paranemine ootuse tõttu', 'üldistus — üksikjuhu laiendamine kõigile', 'põhjuslikkus — seos põhjuse ja tagajärje vahel', 'ettevaatlik — kindlust mitte ületav', 'reguleerima — seadusega korraldama ja piirama']),
+        ['sagedus', 'pisendama', 'umbusaldus']), { topic: ['tõend', 'väide', 'toidulisand', 'võrdlusrühm', 'valim', 'rahastama', 'platseeboefekt', 'üldistus', 'põhjuslikkus'] }),
+      teach(tag(withData(B.listening('c1_057_d_listenb', 'Kuulamine: raadiosaade toidulisanditest.', 'Saadet kuuled ühe korra. Tee märkmeid, mida arst soovitab. Täida lüngad 1–3 sõnaga; võid kasutada oma sõnu.', RADIO_057, [
+          'Perearsti sõnul võidavad toidulisandite levikust kindlasti [müüjad|toidulisandite müüjad].',
+          'Meie laiuskraadil jääb enamikul inimestel talvel puudu [D-vitamiinist|D-vitamiini].',
+          'Rauda soovitab arst võtta ainult siis, kui vereanalüüs on puuduse [leidnud|kinnitanud|näidanud].',
+          'Kui kehas on ainet piisavalt, ei ole lisakogusest [kasu|mingit kasu].',
+          'Reklaamis viidatud uuring võis olla tehtud vaid kahekümne inimesega või hoopis [hiirtega].',
+          'Arsti kolmas küsimus iga uuringu kohta on see, kes selle [eest maksis|rahastas|kinni maksis].',
+          'Arsti sõnul ei ole sõbranna kogemus tõend, sest paljud vaevused [mööduvad ise|mööduvad aja jooksul].',
+          'Ravimi ja toidulisandi reklaami tingimusi peab arst [ebavõrdseks|ebaõiglaseks].',
+        ], 'g_read'), { plays: 1 }), { task: 'L04', level: 1, harno: 'L1' }),
+        'Kuulamine, 17 minutit (Harno C1 L1, C1 plaan §8 p. 1; tunni eksaminurk): 2 min — loe lüngad läbi ja ennusta vastuseid. Salvestus ≈ 3,5 min, kuulatakse üks kord. Siis 4 min lünki (lüngad 1, 3, 4, 7 ja 8 on ümber sõnastatud), kontroll koos. Uus Neurokõne salvestis c1_057_d_listenb: vana saade (c1_057_p_listen, 2:54) + kuulaja küsimus kogemusest ja usaldusväärsest infost; vana fail on muutmata ja Harjutas. Saade on KeeleSepa õppetekst, arst on väljamõeldud. Kordamissõnad: sagedus, pisendama (olukordade ülesanne) ja umbusaldus (intervjuu kaart).'),
+      teach(tag(goalOf('g_read', B.table('c1_057_d_does', 'Kuulamine: mida arst teeb?', 'Mida arst teeb või arvab? Vasta märkmete põhjal oma sõnadega, 1–5 sõna.', 'Küsimus, Vastus', [
+        'Mida teeb arst, kui vastab esimesele küsimusele sõnaga „oleneb”? | [vastab nüansiga/ei anna lihtsat vastust]',
+        'Miks rõhutab arst raua puhul sõna „leitud”, mitte „arvatud”? | [nõuab tõendit/puudus peab olema mõõdetud]',
+        'Kuidas suhtub arst toidulisandite võtmisse „igaks juhuks”? | [kriitiliselt/peab seda kasutuks]',
+        'Mida teeb arst, kui loetleb oma kolm küsimust uuringu kohta? | [annab kuulajale tööriista/õpetab tõendeid hindama]',
+        'Miks ütleb arst, et ta ei naera kotitäie purkidega patsiendi üle? | [austab tema hoolt/patsient hoolib tervisest]',
+        'Millist hoiakut näitab arst lastele mõeldud vitamiinikommide suhtes? | [ettevaatlikku/kõige ettevaatlikumat]',
+        'Miks ei veena arst patsienti ümber, kui lisand näib aitavat? | [hea enesetunne on väärtus/kui see on ohutu]',
+        'Mida annab arst mõista sõnadega „ebavõrdne mänguväljak”? | [reklaami reeglid on ebaõiglased/toidulisanditele on reeglid leebemad]',
+      ])), { task: 'L13', level: 2 }), 'Kõneleja tegevus ja hoiak (Harno C1 L2 mõte, avatud vastusega), 6 minutit: küsimused küsivad, mida arst teeb või arvab, mitte sõna salvestusest; sisuliselt õige vastus oma sõnadega on õige. Arsti kolm küsimust (mitu osalejat, kas võrdlusrühm, kes maksis) on intervjuu karkass.'),
+    ],
+    practice: [
+      teach(withData(O('est-c1-057', 'c1_057_d_notice'), { title: 'Märka: tõendi ja piirangu keel.', lines: [
+        'Tõend: **uuringu järgi** … · **olemasolevate tõendite põhjal** …',
+        'Piirang: uuringus **ei olnud võrdlusrühma** · **valim oli väike** · uuringut **rahastas tootja**.',
+        'Seos ja põhjus: **seos ei tähenda põhjuslikkust** · see **võib olla tingitud** …-st.',
+        'Ettevaatus: **tõenäoliselt** · **võib aidata** · **seega võib öelda vaid, et** …',
+        'Väldi: ~~teadus on tõestanud~~ · ~~see toimib kõigile~~ → **mõnel inimesel** · **teatud tingimustel**.',
+      ].join('\n') }), 'Reeglikast, 4 minutit. Read on saatest (arsti kolm küsimust) ja eelmise tunni artiklist. Rõhuta: eituses osastav (võrdlusrühma ei olnud), „seos ei tähenda põhjuslikkust” (osastav), „vaid” piirab väidet. Rõhutatud vormid toodab järgmine olukordade ülesanne.'),
+      teach(purpose(tag(B.gaps('c1_057_p_claim', 'Olukord ja konstruktsioon.', 'Loe olukorda ja kirjuta lünka tõendi või piirangu väljend reeglikastist. Viimases reas kirjutad endast.', [
+        'Sõber ütleb, et magneesium aitas tal paremini magada. — See [võib] aidata, kuid sinu kogemus on üks juhtum. (ettevaatus)',
+        'Reklaam väidab, et toode on kliiniliselt tõestatud. — Uuringus [ei] olnud võrdlusrühma. (piirang)',
+        'Kolleeg loeb, et kohvijoojad elavad kauem. — Seos ei tähenda [põhjuslikkust]. (seos ja põhjus)',
+        'Kirjutad lugejakirja D-vitamiini kohta. — Olemasolevate [tõendite] põhjal aitab D-vitamiin talvel. (tõend)',
+        'Tootja uuringus osales kakskümmend inimest. — [Valim] oli liiga väike, et kõrvaltoimete sagedust hinnata. (piirang)',
+        'Uuringu eest maksis toote valmistaja. — Uuringut [rahastas] tootja ise. (piirang)',
+        'Võtad koosolekul kokku, mida uuring näitas. — Seega võib öelda [vaid], et seos on olemas. (ettevaatus)',
+        'Pealkiri pisendab ohtu: „Lisand on täiesti ohutu”. — Suured annused [võivad] kuude kaupa kahjustada. (ettevaatus)',
+        'Sinu kord — üks terviseväide, mida oled kuulnud, ja selle piirang: [Uuringu järgi …, kuid …|Seega võib öelda vaid, et …] … (kirjuta terve lause)',
+      ], '', 'full', 'g_notice'), { task: 'G08', level: 2 }), 'Ütled, mida tõend näitab, ja ka seda, mida see ei näita.'),
+        'Olukord + konstruktsioon (v6 G26), 9 minutit: vihjes on rea nimi (tõend, piirang, ettevaatus), vormi toodab õppija ise. Kontrolli eitust (võrdlusrühma ei olnud) ja et „tõestatud” ei tule õppija enda lausesse. „Sinu kord”: päris väide oma elust — see võib minna intervjuusse. Need olukorrad lähevad ka õppija Harjutasse.'),
+      teach(purpose(tag(B.table('c1_057_p_desk', 'Toimetaja laud: ettevaatlikumaks.', 'Pealkiri ütleb rohkem, kui uuring näitas. Kirjuta see ümber nii, et tõend ja piirang on näha.', 'Pealkiri (uuring), Parem lause', [
+        'Uuring tõestas: punane vein pikendab eluiga! (vaatlusuuring) | [Vaatlusuuringus elasid veinijoojad kauem, kuid seos ei tähenda põhjuslikkust./Uuring leidis seose veini ja eluea vahel, kuid põhjust see ei tõesta.]',
+        'Uus toidulisand parandab mälu kõigil! (25 inimest, võrdlusrühma ei olnud) | [Väikeses uuringus paranes mälu, kuid võrdlusrühma ei olnud./Uuringu järgi võib lisand mälu parandada, kuid valim oli väike.]',
+        'Teadus on tõestanud: paastumine ravib diabeeti! (katse hiirtega) | [Hiirtega tehtud katse järgi võib paastumine mõjutada veresuhkrut./Hiirte katse tulemus ei pruugi kehtida inimestele.]',
+        'Magneesium kaotab stressi! (tootja rahastatud uuring) | [Tootja rahastatud uuringu järgi võib magneesium stressi leevendada./Uuringut rahastas tootja, seega võib öelda vaid, et mõju on võimalik.]',
+      ]), { task: 'G05', level: 3 }), 'Teed pealkirja ausaks: väide, tõend ja piirang.'),
+        'Toimetaja laud, 5 minutit: õppija lisab tõendi liigi ja piirangu ning pehmendab väidet. Mõlemad toodud variandid on õiged; loe ette ka õppija oma variant ja küsi: kas pealkiri jääb ikkagi huvitavaks?'),
+      tag(roomy(draft('c1_057_p_draft', 'lugejakiri toidulisandi reklaami kohta', 'Ajakirjas on reklaam: „Uni paraneb kahe nädalaga — kliiniliselt tõestatud!” Kirjuta lugejakirja algus (5–7 lauset): mida väidetakse ja mis on tõendite piirangud.', 'ettevaatlik keel (väide, tõend ja piirang on eristatud; „tõestatud” ainult tsitaadis)', ['reklaamis väidetakse', 'uuringus ei olnud', 'seega võib öelda vaid', 'soovitan lugejatel'], [5, 7], 'g_notice')), { task: 'W04' }),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(withInstruction(O('est-c1-057', 'c1_057_t_friend'), 'Intervjuu 7 minutit. A on ajakirjanik, B tootja esindaja. A küsib tõendite kohta, B vastab. Siis vahetage.'), {
+        title: 'Raadiointervjuu: unetoode „RahuÖö”.',
+        roleA: 'Oled tervisesaate ajakirjanik. Tootja väidab, et unetoode „RahuÖö” parandab und kahe nädalaga ja on „kliiniliselt tõestatud”. Kuulajate umbusaldus kasvab. Küsi arsti kolm küsimust: mitu inimest osales, kas oli võrdlusrühm ja kes maksis. Kui vastus on ebamäärane, küsi täpsustav küsimus. Lõpus võta kuulajale ausalt kokku, mida tõendid näitavad.',
+        roleB: 'Oled tootja turundusjuht. Räägi rahulolevatest klientidest ja „teaduslikust” uuringust. Varjatud info: uuringus osales 30 inimest, võrdlusrühma ei olnud ja uuringu eest maksis teie firma. Ütle see ainult siis, kui ajakirjanik küsib otse ja täpselt. Alguses vasta üldiselt („paljud kliendid on rahul”).',
+        phrasesA: 'Kui palju inimesi uuringus osales?\nKas teil oli võrdlusrühm?\nKokkuvõttes võib öelda vaid, et …',
+        phrasesB: 'Meie kliendid on väga rahul …\nUuringu järgi …\nÕigus, uuringus ei olnud …',
+        hiddenInfo: true,
+      })), 'Täpne küsimus toob välja selle, mida reklaam varjab.'),
+      'interview', ['Kui palju inimesi uuringus osales?', 'Kas ma saan õigesti aru, et …?', 'Seega võib öelda vaid, et …'],
+      'Lõpus sõnasta pealkiri, mis on aus nii tootja kui ka kuulaja vastu.', { task: 'S15', fluency: true }),
+        'Põhiülesanne (interview, raadiointervjuu), 15 minutit: 1 min kaartide lugemist, 6–7 min intervjuud, siis vahetage rollid (teine toode: „immuunsust tugevdav” vitamiinijook lastele). Varjatud info on tootja kaardil: üldistele küsimustele vastab ta üldiselt, ainult täpne küsimus (mitu inimest? võrdlusrühm? kes maksis?) toob välja uuringu piirangud. Õnnestunud, kui ajakirjanik küsib täpselt ja täpsustab, ei ründa ja võtab lõpus ettevaatlikult kokku (seega võib öelda vaid, et …). Üks-ühele: tootja oled sina.'),
+      goalOf('g_notice', longExit(exitTalk('c1_057_t_exit', 'Räägi kaks minutit: kas toidulisandite reklaami peaks rangemalt piirama? Väide, üks tõend, üks piirang ja sinu järeldus.', ['Minu arvates … → uuringu järgi …, kuid … → seega võib öelda vaid, et … → kokkuvõttes …'], 'Kas õppija eristab väidet, tõendit ja piirangut ega ütle „tõestatud” ilma aluseta?', 'S02'))),
+      selfCheck('c1_057_t_self', ['Sain saatest põhiinfo ja arsti hoiaku kätte.', 'Väitel oli tõend ja piirang.', 'Küsisin intervjuus täpselt.'], 'Tõend', 'Ma hindan tõendeid'),
+      tag(homeTask(homeLines(purpose(B.letter('c1_057_t_letterb', 'Kodus: häälsõnum; lugejakiri soovi korral (160–200 sõna).', `${OPTIONAL} Soovi korral: lugejakiri lõpuni. ${HARJUTA}`, 'Lugupeetud toimetus!', '', [160, 200]), 'Häälsõnum on selle tunni kodutöö; lugejakiri on lisaharjutus.'), 8)), { task: 'W13', main: true }),
+      writingRubric('c1_057_t_crit', 'Hindamisjuhend: lugejakiri (12 punkti).', 'Piiripealne näidis (7/12): kiri on 180 sõna ja kriitiline, kuid toon on üleolev („ainult naiivne inimene usub seda”), piirangud on üldised („uuring on halb”) ja autor üldistab ise („kõik toidulisandid on kasutud”). Hinnang: ülesanne 2, ülesehitus 2, sõnavara ja register 1 (üleolev), grammatika 2 („võrdlusrühm ei olnud”). Mida parandada: konkreetne piirang (valim, võrdlusrühm, rahastaja), ettevaatlik keel ka enda väidetes (võib, tõenäoliselt), soovitus lugejale.'),
+    ],
+  }),
+
+  'est-c1-058': retire('est-c1-058', {
+    title: 'Grammatika: relatiivlaused ja selge viitamine',
+    level: 'C1',
+    canDo: 'Ma leian kliiniku juhendist lühivastused, näen, millele kes, mis või kus viitab, ühendan laused relatiivlausega õiges käändes (kellele, mida, mille, kuhu) ja tutvustan 2 minutiga terviseteenust nii, et iga viide on selge.',
+    template: 'v4',
+    teacherPage: P058,
+    discover: [
+      teach(withData(revision('c1_058_d_rev', 'est-c1-057', 'lugejakirjas, häälsõnumis või selle mustandis', 'G05'), { lines: 16 }), `${planNote(P058)}\n„Parandatud versioon”: vt ploki juhend (märgi eelkõige ettevaatlik keel: võrdlusrühma ei olnud, seega võib öelda vaid). Avaküsimus pärast seda: „Millist juhendit pidid sa viimati lugema kaks korda?”`),
+      tag(withReview(B.vocab('c1_058_d_vocab', 'Tunni sõnad.', ['registreeruma — end vastuvõtule kirja panema', 'registratuur — kliiniku vastuvõtulaud', 'kinnitus — teade broneeritud aja kohta', 'volitus — kirjalik luba teise eest tegutseda', 'eestkostja — lapse seaduslik esindaja vanema asemel', 'saatja — kellegagi kaasa tulev inimene', 'kaldtee — kaldu tee trepi asemel', 'relatiivlause — nimisõna täpsustav kõrvallause', 'suhtesõna — relatiivlause algussõna (kes või mis)', 'viitama — osutama millelegi varem öeldule', 'kahemõtteline — kahel viisil mõistetav', 'toimetama — teksti selgemaks ja õigemaks tegema']),
+        ['toidulisand', 'tõend', 'riskirühm']), { topic: ['registreeruma', 'kinnitus', 'volitus', 'eestkostja', 'saatja', 'kaldtee', 'relatiivlause', 'suhtesõna', 'viitama', 'kahemõtteline', 'toimetama'] }),
+      teach(tag(B.reading('c1_058_d_guide', 'Loe juhendit.', 'Kliiniku juhend: 9 minutit lugemist. Siis lühivastused (1–8, kuni 4 sõna) ja kaks järeldust (9–10).', 'Juhend, millest keegi aru ei saanud', GUIDE_058, [
+        ['Millise kaardiga saab portaali siseneda, kui mobiil-ID-d ei ole?', 'ID-kaardiga|kehtiva ID-kaardiga'],
+        ['Mis kellani vastab administraator tööpäeviti kõnedele?', 'neljani|kella neljani|16'],
+        ['Kui palju varem peab patsient teatama, et ta ei tule?', 'ööpäev|vähemalt ööpäev|ööpäev varem'],
+        ['Millisel korrusel asub registratuur?', 'esimesel|esimesel korrusel'],
+        ['Mille nimekirja peaks patsient vastuvõtule kaasa võtma?', 'ravimite|ravimite nimekirja'],
+        ['Mida unustavad paljud patsiendid arstile mainida?', 'toidulisandeid|toidulisandid'],
+        ['Kus asub lift?', 'hoone tagaküljel|tagaküljel'],
+        ['Mitu patsienti kümnest pidi juhendit mitu korda lugema?', 'seitse|7'],
+        ['Miks küsisid patsiendid, kas „arsti õde” on arsti sugulane?', 'õde on kahemõtteline|sõnal kaks tähendust|õde võib olla sugulane'],
+        ['Miks ei aidanud muukeelseid patsiente isegi tõlkeprogramm?', 'laused on liiga pikad|kõrvallaused üksteise sees|viited on segased'],
+      ], 'g_read'), { task: 'R19', level: 1, harno: 'R3' }),
+        'Lugemine, 18 minutit (Harno C1 R3 vorm, C1 plaan §8 p. 2 ja p. 4: grammatikatunni sisend on päris tekst, mitte käsitlus): 9 min lugemist, 6 min lühivastuseid, 3 min järeldusküsimusi — lase näidata tekstikohta. Juhend on meelega raske: ära seleta relatiivlauseid enne, järgmises ülesandes tuletab õppija reegli ise. Kordamissõnad: toidulisand (juhendis), tõend ja riskirühm (olukorrad ja tutvustuse kaart). Tekst on KeeleSepa õppetekst, kliinik on väljamõeldud. Vana grammatikakäsitlus (c1_058_d_read) on Harjutas lisalugemiseks.'),
+      teach(tag(goalOf('g_read', B.gaps('c1_058_d_find', 'Millele see viitab?', 'Need laused on juhendist. Kirjuta lünka, millele jutumärkides sõna viitab (1–3 sõna).', [
+        'Kinnitus, mis saadetakse patsiendile e-kirjaga, mida ei tohi kustutada … — „mida” viitab sõnale [e-kirjale|kinnitusele|e-kiri|kinnitus].',
+        'Patsient peab teatama vähemalt ööpäev varem, mida ei tehta paljudel juhtudel … — „mida” viitab [teatamisele|kogu lausele].',
+        'Ootesaalist arsti õde, kes on alati sõbralik, kutsub ta kabinetti … — „kes” viitab sõnale [õele|õde].',
+        'Võtke kaasa nimekiri, millesse on märgitud ka toidulisandid … — „millesse” viitab sõnale [nimekirjale|nimekiri].',
+        'Lift, mis asub hoone tagaküljel, kuhu viib kaldtee … — „kuhu” viitab sõnale [tagaküljele|hoone tagaküljele|tagakülg].',
+        'Assistent, kes vastab kirjadele, mis on saadetud portaali kaudu … — „mis” viitab sõnale [kirjadele|kirjad].',
+      ], '', 'full')), { task: 'G02', level: 2 }), 'Millele see viitab, 5 minutit pärast lugemist: õppija sõnastab reegli ise — suhtesõna kääne tuleb kõrvallausest (mida ei tohi kustutada → osastav; millesse on märgitud → sisseütlev), viide läheb lähimale sobivale nimisõnale ja kui „mis” või „mida” viitab tervele lausele, on lugejal raske. Kaks esimest rida on kahemõttelised: mõlemad vastused on õiged — just see ongi probleem. Alles siis vaatate reeglikasti.'),
+    ],
+    practice: [
+      teach(withData(O('est-c1-058', 'c1_058_d_notice'), { title: 'Märka: suhtesõna ja viide.', lines: [
+        'Inimene: arst, **kes** ravis · **keda** usaldan · **kellele** helistasin · **kelle** juures käisin.',
+        'Asi: ravim, **mis** aitas · **mida** võtan · **millest** kuulsin · **mille** kõrvaltoimed …',
+        'Koht ja aeg: kliinik, **kus** · korrus, **kuhu** · linn, **kust** · päev, **mil**.',
+        'Kääne tuleb kõrvallausest: arst, **kellele** (helistama + alaleütlev) · kinnitus, **mida** (kustutama + osastav).',
+        'Viiteselgus: suhtesõna **oma nimisõna kõrvale**; kui **mis** viitab tervele lausele, alusta uut lauset.',
+      ].join('\n') }), 'Reeglikast, 4 minutit. Võrdle õppija enda reeglit kastiga. Kõige sagedasemad vead: kääne pealausest, mitte kõrvallausest („arst, kes te helistate”), „mis” osastava asemel („kinnitus, mis te ei tohi kustutada”) ja kauge viide. Rõhutatud vormid toodab järgmine olukordade ülesanne.'),
+      teach(purpose(tag(B.gaps('c1_058_p_rel', 'Olukord ja konstruktsioon.', 'Igas reas on olukord. Kirjuta lünka suhtesõna õiges käändes; sulgudes on vihje. Viimane rida on sinu kord.', [
+        'Tutvustad uuele kolleegile registratuuri. — Administraator, [kellele] patsiendid helistavad, töötab kaheksast neljani. (helistama + alaleütlev)',
+        'Kirjutad patsiendile meeldetuletuse. — Kinnitus, [mida] te ei tohi kustutada, tuleb e-kirjaga. (kustutama + osastav)',
+        'Näitad sõbrale linnas oma vana haiglat. — See on haigla, [kus] mind eelmisel aastal opereeriti. (koht)',
+        'Soovitad kolleegile oma perearsti. — See on arst, [keda] usaldan, sest ta küsib alati tõendeid. (usaldama + osastav)',
+        'Räägid apteekrile oma toidulisandist. — Toidulisand, [mille] kõrvaltoimetest lugesin, ei sobi mulle. (omastav)',
+        'Juhatad patsiendi õigesse kohta. — Teine korrus, [kuhu] lift viib, on praegu remondis. (suund)',
+        'Kirjeldad naabrile oma füsioterapeuti. — Füsioterapeut, [kelle] juures ma käin, on väga põhjalik. (juures + omastav)',
+        'Meenutad oma elu tähtsat päeva. — See oli päev, [mil] jätsin suitsetamise maha. (aeg)',
+        'Sinu kord — üks arst, koht või harjumus sinu elus, relatiivlausega: […, kellele …|…, kus …|…, mida …] … (kirjuta terve lause)',
+      ], '', 'full', 'g_notice'), { task: 'G13', level: 2 }), 'Täpsustad nimisõna nii, et lugeja teab kohe, kellest või millest räägid.'),
+        'Olukord + konstruktsioon (v6 G26), 10 minutit: vihjes on kõrvallause tegusõna ja kääne või roll, suhtesõna toodab õppija. Pärast iga rida küsi: millele suhtesõna viitab? „Sinu kord”: päris arst, koht või harjumus — see võib minna tutvustusse. Need olukorrad lähevad ka õppija Harjutasse ja isiklikku vigade nimekirja.'),
+      teach(purpose(tag(B.table('c1_058_p_desk', 'Toimetaja laud: kaheks selgeks lauseks.', 'Juhendi lause on liiga pikk või viide on segane. Kirjuta see ümber kaheks selgeks lauseks.', 'Juhendi lause, Selgem variant', [
+        'Patsient, kes ei saa tulla, peab teatama ööpäev varem, mida ei tehta paljudel juhtudel, mistõttu jäävad ajad kasutamata. | [Kui te ei saa tulla, teatage sellest ööpäev varem. Muidu jääb aeg kasutamata./Teatage ööpäev varem, kui te ei saa tulla. Paljud ei tee seda ja ajad jäävad kasutamata.]',
+        'Ootesaalist kutsub teid arsti õde, kes on alati sõbralik, kabinetti, mille number on kinnituses. | [Ootesaalist kutsub teid kabinetti õde. Kabineti number on kinnituses./Õde kutsub teid ootesaalist kabinetti. Selle numbri leiate kinnitusest.]',
+        'Võtke kaasa nimekiri ravimitest, millesse märkige ka toidulisandid, mida paljud unustavad. | [Võtke kaasa oma ravimite nimekiri. Märkige sinna ka toidulisandid./Võtke kaasa kõigi ravimite nimekiri. Ärge unustage toidulisandeid.]',
+        'Lift, mis asub hoone tagaküljel, kuhu viib kaldtee, on patsientidele, kellel on raske trepist tõusta. | [Kui teil on raske trepist tõusta, kasutage lifti. Lift on hoone tagaküljel ja sinna viib kaldtee./Lift on hoone tagaküljel. Sinna viib kaldtee.]',
+      ]), { task: 'G05', level: 3 }), 'Teed juhendi lause selgeks: üks mõte, üks viide.'),
+        'Toimetaja laud, 5 minutit: õppija lõhub pika lause ja paneb viite oma nimisõna kõrvale. Mõlemad toodud variandid on õiged; loe ette ka õppija oma variant ja küsi: kas eakas patsient saab sellest ühe lugemisega aru?'),
+      tag(roomy(draft('c1_058_p_draft', 'toimetatud juhend', 'Kirjuta juhendi algus ümber (5–7 lauset): kuidas registreeruda ja mida enne vastuvõttu teha. Iga viide peab olema selge.', 'viiteselgus (iga kes, mis või kus viitab ühele nimisõnale; lauses kuni üks relatiivlause)', ['registreeruda saab', 'kui te ei saa tulla', 'kinnitus, mida', 'võtke kaasa'], [5, 7], 'g_notice')), { task: 'W02' }),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(O('est-c1-058', 'c1_058_t_say'), {
+        title: 'Tutvustus: 2 minutit.',
+        instruction: 'Uued elanikud küsivad, kuidas sinu kodukohas arsti juurde saab. Mõtle 3 minutit ja tutvusta 2 minutiga, kuhu, kelle poole ja millal pöörduda.',
+        questions: ['Perearstikeskus, kus … (kuidas registreeruda ja kuhu minna).', 'Inimene, kelle poole pöörduda õhtul või nädalavahetusel.', 'Teenus, mida riskirühmad (eakad, kroonilised haiged) peaksid teadma.', 'Kaaslase küsimus: „Mida teha, kui ma eesti keelt veel hästi ei oska?”'].join('\n'),
+        tipTitle: '',
+        tipText: '',
+        minSec: 120,
+        maxSec: 150,
+      })), 'Selge tutvustus säästab uue elaniku esimesel haigusnädalal palju aega.'),
+      'presentation', ['Perearstikeskus, kus …, asub …', 'Kui …, pöörduge …, kelle number on …', 'Teenus, mida paljud ei tea, on …'],
+      'Vasta kaaslase küsimusele nii, et igas lauses on kuni üks relatiivlause ja viide on selge.', { task: 'S18', fluency: true }),
+        'Põhiülesanne (presentation, tutvustus), 15 minutit: 3 min ettevalmistust märksõnadega, 2 min tutvustust, kaaslane küsib ühe küsimuse, siis vahetus (teine olukord: tutvusta uuele kolleegile töötervishoiuarsti ja gripivaktsiini korda). Kuula: kas suhtesõna kääne on õige (kellele, kelle poole, kust), kas viide on selge ja kas laused ei veni. Märgi kaks vormiviga õppija nimekirja. Üks-ühele: uus elanik oled sina. Tunnis on see üks kahest monoloogist (teine on väljumine).'),
+      goalOf('g_notice', exitTalk('c1_058_t_exit', 'Ütle 30–60 sekundiga, kuidas valid suhtesõna käände ja millal on parem alustada uut lauset. Too üks näide.', ['Kääne tuleb … → näiteks arst, kellele … → kui „mis” viitab tervele lausele, …'], 'Kas õppija seletab, et kääne tuleb kõrvallause tegusõnast, ja toob õige näite?', 'S11')),
+      selfCheck('c1_058_t_self', ['Leidsin juhendist lühivastused ja nägin, millele viited osutavad.', 'Valisin suhtesõna käände kõrvallause järgi.', 'Tutvustasin teenust nii, et iga viide oli selge.'], 'Relatiivlaused', 'Ma viitan selgelt'),
+      tag(homeTask(homeLines(purpose(B.examWriting('c1_058_t_writeb', 'Kodus: toimetatud juhend patsiendile (160–200 sõna).', `Lõpeta mustand: registreerumine, saabumine, mida kaasa võtta, lapsed ja kelle poole pöörduda. Lauses kuni üks relatiivlause. ${HARJUTA}`, 'juhend', { words: [160, 200] }), 'Selge juhend: lugeja leiab vajaliku info ühe lugemisega.'), 8)), { task: 'W12', main: true }),
+      writingRubric('c1_058_t_crit', 'Hindamisjuhend: toimetatud juhend (12 punkti).', 'Piiripealne näidis (7/12): juhend on 190 sõna ja kogu info on alles, kuid toimetaja on lauseid ainult lühendanud: „mis” viitab kahes kohas tervele lausele, kolmes lauses on suhtesõna vales käändes („arst, kes te helistate”, „kinnitus, mis te ei tohi kustutada”) ja kõige olulisem info (kuidas aega muuta) on lõpus. Hinnang: ülesanne 2, ülesehitus 1, sõnavara 2, grammatika 2. Mida parandada: suhtesõna kääne kõrvallausest (kellele, mida), üks relatiivlause lauses, tähtsaim info algusesse.'),
+    ],
+  }),
+
+  'est-c1-059': retire('est-c1-059', {
+    title: 'Grammatika: kõrvallausete süsteem ja lausestuse hierarhia',
+    level: 'C1',
+    canDo: 'Ma saan apteekri raadionõuandest ühe kuulamisega aru ja tuletan sealt, kuidas sidesõna näitab seost (kuna, juhul kui, kuigi, niipea kui, selleks et), hoian peamise info pealauses ja vahendan eakale sugulasele ravimi infolehte lihtsalt ja ohutult.',
+    template: 'v4',
+    teacherPage: P059,
+    discover: [
+      teach(withData(revision('c1_059_d_rev', 'est-c1-058', 'toimetatud juhendis või selle mustandis', 'G06'), { lines: 16 }), `${planNote(P059)}\n„Parandatud versioon”: vt ploki juhend (märgi eelkõige suhtesõna kääne ja kauge viide). Avaküsimus pärast seda: „Kas oled kunagi ravimi infolehest valesti aru saanud?”`),
+      tag(withReview(B.vocab('c1_059_d_vocab', 'Tunni sõnad.', ['vererõhk — vere surve veresoonte seintele', 'infoleht — ravimi juhend patsiendile', 'vahele jääma — (tableti kohta) võtmata jääma', 'topeltannus — kahekordne kogus korraga', 'minestama — hetkeks teadvust kaotama', 'pahkluu — luu jala ja sääre vahel', 'turse — vedeliku kogunemisest tekkinud paistetus', 'uimasus — unine ja aeglane olek', 'koostoime — kahe aine mõju teineteisele', 'imenduma — (ravimi kohta) kehasse jõudma', 'pealause — peamist mõtet kandev lause', 'sidesõna — lauseid siduv sõna (kuna või kuigi)']),
+        ['annus', 'kõrvaltoime', 'toidulisand']), { topic: ['vererõhk', 'infoleht', 'topeltannus', 'minestama', 'pahkluu', 'turse', 'uimasus', 'koostoime', 'pealause', 'sidesõna'] }),
+      teach(tag(withData(B.listening('c1_059_d_radiob', 'Kuulamine: raadiosaade „Apteegi tund”.', 'Saadet kuuled ühe korra. Tee märkmeid, mida apteeker soovitab. Täida lüngad 1–3 sõnaga.', RADIO_059, [
+        'Ravimit võetakse söögi ajal, sest siis imendub see ühtlasemalt ja [kõht ei ärritu|kõht ei ärritu nii].',
+        'Unustatud tableti võib võtta kohe, kui see meelde tuleb, välja arvatud siis, kui järgmiseni on alla [kuue tunni|6 tunni].',
+        'Topeltannus võib vererõhku langetada nii palju, et inimene [minestab|võib minestada].',
+        'Kõige sagedasemad kõrvaltoimed on peavalu ja [pahkluude turse|turse].',
+        'Peavalu kaob tavaliselt [esimese nädalaga|esimesel nädalal|nädalaga].',
+        'Õhtul ja nädalavahetusel saab nõu küsida [nõuandeliinilt|perearsti nõuandeliinilt].',
+        'Autoga sõita tohib tingimusel, et inimene ei tunne [uimasust|end uimasena].',
+        'Apteekri reegli järgi käib see, mida patsient peab tegema, [pealausesse|pealauses].',
+      ], 'g_read'), { plays: 1 }), { task: 'L03', level: 1, harno: 'L1' }),
+        'Kuulamine, 18 minutit (Harno C1 L1; C1 plaan §8 p. 4: grammatikatunni sisend on päris suhtlus, mitte käsitlus): 2 min — loe lüngad läbi. Salvestus ≈ 3,5 min, kuulatakse üks kord. Siis 4 min lünki (lüngad 2, 3, 5 ja 7 on ümber sõnastatud), kontroll koos. Ära seleta sidesõnu enne: järgmises tabelis sõnastab õppija reegli ise. Uus Neurokõne salvestis c1_059_d_radiob (vana käsitlus c1_059_d_read on Harjutas lisalugemiseks). Saade on KeeleSepa õppetekst, ravim ja inimesed on väljamõeldud. Kordamissõnad: annus, kõrvaltoime ja toidulisand — kõik saates.'),
+      teach(tag(goalOf('g_read', B.table('c1_059_d_find', 'Mis seos?', 'Need laused on saatest. Kirjuta, mis seost sidesõna näitab ja mis on peamine info.', 'Lause saatest, Mis seos?, Peamine info', [
+        'Söögi ajal sellepärast, et nii imendub ravim ühtlasemalt. | [põhjus] | [võtke söögi ajal]',
+        'Kahekordset annust ei tohi võtta, sest topeltannus võib vererõhku liiga palju langetada. | [põhjus] | [kaks korraga ei tohi/topeltannust ei tohi]',
+        'Juhul kui järgmise annuse aeg on lähedal, jätke tablett vahele. | [tingimus] | [jätke tablett vahele]',
+        'Kuigi tundub loogiline tablett järele võtta, ei tööta ravim nagu pangakonto. | [mööndus] | [järele võtta ei saa/ravim ei tööta nii]',
+        'Niipea kui on selge, et ravim uimaseks ei tee, võib autoga sõita. | [aeg] | [võib autoga sõita]',
+        'Kui turse ei kao isegi pärast puhkamist, pöörduge arsti poole. | [tingimus] | [pöörduge arsti poole]',
+        'Enne kui hakkate toidulisandit võtma, rääkige apteekriga, et vältida koostoimeid. | [aeg ja eesmärk/aeg/eesmärk] | [rääkige apteekriga]',
+      ])), { task: 'G02', level: 2 }), 'Mis seos, 5 minutit pärast kuulamist: õppija sõnastab reegli ise (sidesõna näitab seost; see, mida patsient peab tegema, on pealauses). Küsi iga rea juures: mis juhtuks, kui siin oleks „kuigi” või „kuni”? Alles siis vaatate reeglikasti.'),
+    ],
+    practice: [
+      teach(withData(O('est-c1-059', 'c1_059_d_notice'), { title: 'Märka: sidesõna näitab seost.', lines: [
+        'Põhjus: **sest** · **kuna** (võib olla ka lause alguses) · **sellepärast, et**.',
+        'Tingimus: **kui** · **juhul kui** · **eeldusel, et** — tagajärg: **nii et** · **mistõttu**.',
+        'Mööndus: **kuigi** · **ehkki** · **vaatamata sellele, et** (mitte põhjuse jaoks!).',
+        'Aeg ja eesmärk: **niipea kui** · **enne kui** · **kuni** (aeg, mitte tingimus) · **et** · **selleks, et**.',
+        'Hierarhia: mida patsient **peab tegema** → pealausesse; põhjus, tingimus, aeg → kõrvallausesse.',
+      ].join('\n') }), 'Reeglikast, 4 minutit. Võrdle õppija enda reeglit kastiga. Kõige sagedasemad vead: „kuigi” põhjuse tähenduses, „kuni” tingimuse tähenduses, „juhul et” ja peamine juhis kõrvallauses. Rõhutatud vormid toodab järgmine olukordade ülesanne.'),
+      teach(purpose(tag(B.gaps('c1_059_p_sub', 'Olukord ja konstruktsioon.', 'Igas reas on olukord. Kirjuta lünka seosele sobiv sidesõna; sulgudes on seos. Viimane rida on sinu kord.', [
+        'Selgitad emale, miks tablett käib söögi juurde. — Võta tablett söögi ajal, [kuna|sest] nii ei ärritu kõht. (põhjus)',
+        'Vanaisa unustas õhtuse annuse ja küsib nõu. — [Juhul] kui järgmine tablett on lähedal, jäta see vahele. (tingimus)',
+        'Selgitad isale, miks kaks tabletti korraga on ohtlik. — Vererõhk langeb liiga palju, [nii] et võid minestada. (tagajärg)',
+        'Lubad sõbrale, et ta saab varsti jälle autoga sõita. — [Niipea] kui uimasus möödub, võid jälle sõita. (aeg)',
+        'Arst ütleb, et kõrvaltoime on võimalik, kuid harv. — [Kuigi|Ehkki] turse on võimalik, juhtub see harva. (mööndus)',
+        'Kirjutad patsiendile, millal toidulisandist rääkida. — [Enne] kui alustad toidulisandit, räägi apteekriga. (aeg)',
+        'Seletad kolleegile, miks juhis on lühike. — Kirjutasin lühidalt, [et|selleks et] eakas lugeja saaks aru. (eesmärk)',
+        'Kolleeg kirjutas „kuigi” põhjuse asemel. Parandad. — Ravim alandab vererõhku, [sest|kuna] see laiendab veresooni. (põhjus)',
+        'Sinu kord — üks tervisenõuanne oma elust kahe seosega: [Kuna …, …|Juhul kui …, …|Kuigi …, …] … (kirjuta terve lause)',
+      ], '', 'full', 'g_notice'), { task: 'G09', level: 2 }), 'Valid sidesõna seose järgi, et nõuanne oleks täpne ja ohutu.'),
+        'Olukord + konstruktsioon (v6 G26), 10 minutit: vihjes on seos (põhjus, tingimus, mööndus, aeg, eesmärk), sidesõna valib õppija. Pärast iga rida küsi: kas peamine juhis on pealauses? „Sinu kord”: päris nõuanne oma elust — see võib minna vahendamisse. Need olukorrad lähevad ka õppija Harjutasse.'),
+      teach(purpose(tag(B.table('c1_059_p_desk', 'Toimetaja laud: peamine info pealausesse.', 'Infolehe lause on telegramm või liiga pikk. Kirjuta üks selge lause, kus peamine info on pealauses.', 'Infolehe mustand, Selgem lause', [
+        'Ravim on uus. See alandab vererõhku. Seda määratakse inimestele. Teised ravimid ei ole neid aidanud. | [Uut ravimit määratakse kõrge vererõhuga inimestele, keda teised ravimid ei ole aidanud./Uus ravim alandab vererõhku ja seda määratakse siis, kui teised ravimid ei ole aidanud.]',
+        'Kui unustate tableti, võtke järgmisel korral kaks. | [Kui unustate tableti, võtke see niipea, kui meenub, kuid mitte kaks korraga./Ärge võtke kunagi kahte tabletti korraga; unustatud tableti võtke niipea, kui see meelde tuleb.]',
+        'Kuigi ravimil võivad olla kõrvaltoimed, mistõttu tuleb arsti teavitada, kui need tekivad, mis on harv. | [Kõrvaltoimed on harvad, kuid kui need tekivad, teavitage arsti./Teavitage arsti, kui teil tekib kõrvaltoime; see juhtub harva.]',
+        'Rasedad ei tohi ravimit võtta, kuni see võib lapsele kahjustada. | [Rasedad ei tohi ravimit võtta, sest see võib kahjustada lapse arengut./Rasedad ei tohi ravimit võtta, kuna see võib last kahjustada.]',
+      ]), { task: 'G05', level: 3 }), 'Teed infolehe lause selgeks ja ohutuks.'),
+        'Toimetaja laud, 5 minutit: õppija ühendab telegrammi, lõhub liiga pika lause ja parandab vale sidesõna. Teine rida on ohtlik juhis — kontrolli, et õppija kirjutab „mitte kaks korraga”. Mõlemad toodud variandid on õiged; loe ette ka õppija oma variant.'),
+      tag(roomy(draft('c1_059_p_draft', 'infoleht eakale patsiendile', 'Kirjuta infolehe algus ümber (5–7 lauset): kuidas ravimit võtta ja mida teha, kui tablett jäi võtmata. Tähtsaim info pealauses.', 'lausestus (peamine info pealauses, sidesõna vastab seosele, telegrammi ega kolme kõrvallauset järjest ei ole)', ['võtke', 'kuna', 'juhul kui', 'niipea kui'], [5, 7], 'g_notice')), { task: 'W09' }),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(withInstruction(O('est-c1-059', 'c1_059_t_explain'), 'Vahendamine 6 minutit. A selgitab eakale sugulasele ravimi infolehte lihtsalt, B küsib. Lõpus võtab B kokku. Siis vahetage.'), {
+        title: 'Vahendamine: ravim vanaemale.',
+        roleA: 'Sinu vanaema või vanaisa sai uue vererõhuravimi, kuid infoleht on tema jaoks liiga keeruline. Selgita lihtsate lausetega: kuidas ravimit võtta, mida teha, kui tablett jäi võtmata, ja millal arstile helistada. Peamine info pealauses. Küsi, mida ta veel sööb, joob või võtab.',
+        roleB: 'Oled 78-aastane vanaema. Kuuled halvasti ja eesti keel on sinu teine keel. Küsi, kui sõna on raske („Mis on annus?”). Varjatud info: sa jood igal hommikul greibimahla ja võtad magneesiumi toidulisandit, kuid pole sellest kellelegi rääkinud. Ütle see ainult siis, kui A küsib, mida sa veel võtad. Lõpus võta oma sõnadega kokku.',
+        phrasesA: 'Lihtsamalt öeldes …\nKuna …, võta …\nMida sa veel sööd, jood või võtad?',
+        phrasesB: 'Mida tähendab …?\nAga kui ma unustan …?\nKui ma õigesti aru sain, …',
+        hiddenInfo: true,
+      })), 'Vanaema võtab ravimit ohutult, sest ta sai juhistest aru.'),
+      'mediation', ['Lihtsamalt öeldes …', 'Juhul kui tablett jääb võtmata, …', 'Ära võta kunagi kahte korraga, sest …'],
+      'Lõpus ütle vanaemale kolm lauset külmkapi uksele: igas üks juhis pealauses ja üks seos kõrvallauses.', { task: 'S17', fluency: true }),
+        'Põhiülesanne (mediation), 14 minutit: 1 min kaartide lugemist, 6 min vahendamist, siis vahetus (teine olukord: naabri laps sai antibiootikumi ja vanem ei saa aru, miks kuuri peab lõpuni võtma). Varjatud info on vanaema kaardil: kui vahendaja küsib, mida ta veel võtab, selgub greibimahl ja toidulisand — ja saates öeldi, et greibimahl tugevdab ravimi toimet ja toidulisandist tuleb apteekriga rääkida. Kuula: kas peamine juhis on pealauses, kas sidesõna vastab seosele (kuna, juhul kui, niipea kui), kas ohtlik juhis on õige (mitte kaks korraga) ja kas vanaema võtab lõpus ise kokku. Üks-ühele: vanaema oled sina.'),
+      goalOf('g_notice', longExit(exitTalk('c1_059_t_exit', 'Räägi kaks minutit: kes vastutab, et patsient ravimist õigesti aru saab — arst, apteeker või patsient? Kaks põhjust, üks mööndus.', ['Minu arvates … → kuna … → kuigi …, … → juhul kui …, siis …'], 'Kas sidesõnad vastavad seosele ja on peamine mõte pealauses?', 'S02'))),
+      selfCheck('c1_059_t_self', ['Sain saatest ühe kuulamisega põhiinfo kätte.', 'Valisin sidesõna seose järgi.', 'Peamine juhis oli pealauses.'], 'Kõrvallaused', 'Ma seon mõtted täpselt'),
+      tag(homeTask(homeLines(purpose(B.letter('c1_059_t_letterb', 'Kodus: häälsõnum; infoleht soovi korral (160–200 sõna).', `${OPTIONAL} Soovi korral: infoleht lõpuni. ${HARJUTA}`, 'Infoleht: uus vererõhuravim', '', [160, 200]), 'Häälsõnum on selle tunni kodutöö; infoleht on lisaharjutus.'), 10)), { task: 'W12', main: true }),
+      writingRubric('c1_059_t_crit', 'Hindamisjuhend: infoleht eakale patsiendile (12 punkti).', 'Piiripealne näidis (7/12): infoleht on 170 sõna ja ohtlik juhis on parandatud, kuid esimene lõik on endiselt telegramm („Ravim on uus. See alandab vererõhku.”), kõrvaltoimete lõigus on kolm kõrvallauset järjest ja „kuni” on tingimuse tähenduses. Hinnang: ülesanne 2, ülesehitus 1, sõnavara 2, grammatika 2. Mida parandada: tähtsaim info (kuidas võtta, mida mitte teha) pealausesse ja algusesse, sidesõna seose järgi (kuna, juhul kui), üks kõrvallause lauses.'),
+    ],
+  }),
+
+  'est-c1-060': control.retire('est-c1-060', {
+    title: 'Kontroll 6: lugemine, kuulamine ja rääkimine (Harno C1)',
+    assessment: true,
+    template: 'v4',
+    canDo: 'Ma loen Harno C1 vormis umbes 560-sõnalist artiklit ja seon väited lõikudega, kuulan 3-minutilist raadiointervjuud, räägin pärast 3-minutilist ettevalmistust 2 minutit ja kirjutan ilma abita 6 seotud lauset; Harno lävi on 60 %.',
+    discover: [
+      teach(PART('c1_060_d_rpart', 'R', { minutes: 25, points: 12, tasks: 1, note: 'Kontrollis on lugemine (12 p), kuulamine (12 p) ja rääkimine (20 p), kokku 44 punkti, ning lõpus 6 lauset kirjalikult (punkte ei anna). Artikkel umbes 560 sõna, osa 1: 12 väidet ja 4 lõiku, sõnaraamatuta. Harno: sooritatud alates 60 % (27 punkti) ja ükski osa ei tohi olla 0 punkti. KeeleSepp: eksamiks valmis alates 70 % (31), tunnistus alates 80 % (36) — sisemine lävi.' }),
+        'Kontroll, ≈ 55 minutit (v5 §5, v6 G20–G21): lugemine 25 min vaikselt ja sõnaraamatuta, kuulamine 12 min (intervjuu ≈ 3 min, mängib kaks korda), rääkimine 3 + 2 min igaühel, 6 lauset kirjalikult (≈ 8 min). Rääkimise osa 1 ja 6 lauset on mooduli külma ülesande (est-c1-051, „Külm algus” suuliselt ja kirjalikult) paralleelid uuel teemal: võta oma 051 märkmed ja lehed ning võrdle — seisukoht esimeses lauses, põhjendused ja näide, vastuargument või mööndus, sidendid, korduvad vead. Ütle õppijale üks tugevus ja üks järgmine samm. Umbes 20 % on vana materjal: väited lõikudega (R1, tunnid 051 ja 056) ja hoiakuküsimused (L2, tunnid 052, 054 ja 057). Toorpunktid lähevad ühele reale; kui mõni osa on 0 punkti, ei ole kontroll Harno reegli järgi sooritatud.'),
+      teach(withData(O('est-c1-060', 'c1_060_p_read'), { title: 'Lugemine: artikkel.', instruction: 'Loe artiklit energiajookidest umbes 10 minutit ilma sõnaraamatuta. Siis lahenda osa 1: väide ja lõik.', questions: '' }), 'Lugemine, 10 minutit vaikselt ja sõnaraamatuta. Ära seleta sõnu ega vasta sisuküsimustele. Üks-ühele samamoodi: õppija loeb üksi, sina ootad.'),
+      tag(withData(O('est-c1-060', 'c1_060_p_match'), { title: 'Lugemine, osa 1: väide ja lõik (12 punkti).', instruction: 'Kirjuta iga väite juurde lõigu täht A–D. Iga lõigu kohta on täpselt kolm väidet.' }), { task: 'R17', harno: 'R1' }),
+      PART('c1_060_d_lpart', 'L', { minutes: 12, points: 12, tasks: 2, note: 'Raadiointervjuu umbes 3 minutit, kuulad kaks korda (Harno C1: salvestus kuni 3 minutit). 6 lünka (1–3 sõna, ka oma sõnadega) ja 6 valikküsimust hoiakute ja järelduste kohta.' }),
+      teach(tag(goalOf('g_listen', withData(O('est-c1-060', 'c1_060_p_interview'), {
+        title: 'Kuulamine: raadiointervjuu (6 punkti).',
+        instruction: 'Kuulad intervjuud kaks korda. Tee märkmeid ja täida lüngad 1–3 sõnaga; võid kasutada oma sõnu.',
+        lockPlays: true,
+        plays: 2,
+        sentences: [
+          'Mõte vaimse tervise päevadest tuli algselt [õpilasesinduselt|õpilasesinduse koosolekult].',
+          'Eksamite ajal puuduti koolist [kaks korda|kaks korda rohkem|kahekordselt] sagedamini kui tavaliselt.',
+          'Esimesel aastal võttis vaimse tervise päeva umbes [kaks kolmandikku|kaks õpilast kolmest|2/3] kogu koolist.',
+          'Ilma põhjuseta puudumisi oli pärast muudatust umbes [poole vähem|poole võrra vähem|kaks korda vähem].',
+          'Vaimse tervise päeva ei saa võtta siis, kui samal päeval on [kontrolltöö].',
+          'Enne lahenduse kopeerimist peaksid teised koolid uurima [oma õpilaste arvamust|õpilaste arvamust|õpilaste vajadusi].',
+        ].join('\n'),
+      })), { task: 'L11', harno: 'L1' }), 'Kuulamine, 12 minutit: intervjuu mängib kaks korda, vahepeal 1 minut. Ära peata salvestust (olemasolev c1_060_p_interview.mp3, tekst ja fail on muutmata). Lünkades loe õigeks ka sama mõte oma sõnadega (vt võtme variandid); kõik kuus lünka on ümber sõnastatud (puudumisi kaks korda rohkem = puuduti kaks korda sagedamini, vähenesid poole võrra = poole vähem).'),
+      tag(goalOf('g_listen', withData(O('est-c1-060', 'c1_060_p_mc'), { title: 'Kuulamine: hoiakud ja järeldused (6 punkti).', instruction: 'Vali märkmete põhjal, mida õppealajuhataja arvab või annab mõista. Õige on üks vastus.' })), { task: 'L12', harno: 'L2' }),
+      PART('c1_060_d_spart', 'S', { minutes: 10, points: 20, tasks: 1, note: 'Osa 1: sõnavõtt 2 minutit pärast 3-minutilist ettevalmistust ja kaaslase küsimus. Hindamisjuhend: 4 kriteeriumi, igaüks 0–5 punkti. Arutelu ja väitlust (osa 2) harjutati tundides 052, 055 ja 057.' }),
+      teach(purpose(tag(inLesson(withData(O('est-c1-060', 'c1_060_t_say'), {
+        title: 'Rääkimine, osa 1: sõnavõtt (2 minutit).',
+        instruction: 'Sinu väide: „Tavainimene ei pea terviseuudiseid kriitiliselt lugema — selleks on arstid ja terviseamet.” Valmistu 3 minutit ja räägi 2 minutit ilma fraasipangata.',
+        questions: ['Kas oled väitega nõus, osaliselt nõus või ei ole nõus? Põhjenda.', 'Too üks näide: pealkiri, reklaam või uudis, mida oled näinud.', 'Nimeta üks vastuargument ja vasta sellele (mööndus: „Tõsi küll, et …, ometi …”).', 'Vasta kaaslase küsimusele: „Mida peaks tavainimene igast terviseuudisest küsima?”'].join('\n'),
+        tipTitle: 'Pea meeles',
+        tipText: 'Seisukoht kohe esimeses lauses. Iga põhjenduse juurde üks näide. Lõpus üks lause kokkuvõtteks: „Kokkuvõttes arvan, et …”',
+        minSec: 120,
+        maxSec: 150,
+      })), { task: 'S18', harno: 'S1' }), 'See on sinu mooduli alguse külma ülesande paralleel: õpetaja võrdleb, kui palju sa kasvasid.'),
+        'Rääkimise osa 1 = külma ülesande paralleel (est-c1-051, „Arst teab paremini — patsient ei pea tema otsuseid küsimuse alla seadma”): sama vorm (väide, 3 min mõtlemist, 2 min rääkimist, ilma fraasideta), uus teema mooduli teisest poolest (riskiinfo, tõendid, meedia). Ära aita. Hinda juhendi järgi ja võrdle 051 märkmetega.'),
+      teach(purpose(tag({ ...B.letter('c1_060_d_coldw', 'Lõpuks kirjalikult: 6 lauset (punkte ei anna).', 'Kas igaüks peaks oskama terviseuudist kriitiliselt lugeda? Kirjuta kuus lauset: seisukoht, üks näide ja üks vastuargument. Ilma abi ja sõnaraamatuta.', '', '', [50, 110]), goal: 'g_use' }, { task: 'W14', level: 3 }), 'Mooduli alguse 6 lause paralleel: näed, kui palju sinu kirjutamine kasvas.'),
+        'Kirjalik paralleel, 8 minutit (rühmas kirjutavad teised ajal, mil õpetaja kuulab sõnavõtte ükshaaval): sama vorm mis est-c1-051 „Külm algus kirjalikult”, uus teema (terviseuudiste lugemine). Ära aita. Pane lehed kõrvuti 051 lehega ja märgi kolm muutust (seisukoht esimeses lauses, mööndus, sidendid) ja üks korduv viga. Punkte ei anna; tulemus läheb õppija pildile.'),
+      teach(goalOf('g_use', withData(B.rubricSpeaking('c1_060_d_srub', 'Hindamine: rääkimine (20 punkti).'), { criteria: C1_SPEAKING })), 'Hinda sõnavõttu, 4 kriteeriumi × 0–5. Lugemise (12) ja kuulamise (12) punktid tulevad võtmest. Kokku 44: Harno 60 % = 27 punkti, KeeleSepp 70 % = 31, 80 % = 36; ükski osa (lugemine, kuulamine, rääkimine) ei tohi olla 0 punkti.'),
+    ],
+  }),
 };
