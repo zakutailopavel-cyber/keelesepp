@@ -235,10 +235,28 @@ describe('the course-specific v6 gates', () => {
     expect(c1((l) => { practice(l).push(recall); })).toContain('G26-recall');
     expect(c1((l) => { practice(l).splice(1, 1); })).toContain('G26-form');
     expect(c1((l) => { const g = practice(l).find((b) => b.type === 'gaps'); g.data.sentences = g.data.sentences.split('\n').filter((x) => !/Sinu kord/.test(x)).join('\n'); })).toContain('G26-turn');
-    // A2, B1 and B2 are not measured here (PR #1555 brings A2 / B1)
-    expect(edit((l) => { l['a2b1-071'].sheets.practice.blocks.push(recall); })).not.toContain('G26-recall');
-    expect(b2((l) => { l['a2b1-071'].sheets.practice.blocks.push(recall); })).not.toContain('G26-recall');
     expect(GATES_V6.G26).toMatch(/Sinu kord/);
+  });
+  it('G26 A2 / B1 / B2 Harjuta: no text recall and a form task; „Sinu kord” in A2 (B1 / B2 get it module by module)', () => {
+    const recall = B.truefalse('071_p_tf', 'Õige või vale?', 'Märgi tekstist.', [['Tormi ajal oli koolis tund.', false]]);
+    const quiz = B.choice('071_p_quiz', 'Vali.', 'Vali tekstist õige vastus.', [['Mis kukkus katusele?', 'kask', 'mänd']]);
+    expect(edit((l) => { l['a2b1-071'].sheets.practice.blocks.push(recall); })).toContain('G26-recall');
+    expect(edit((l) => { l['a2b1-071'].sheets.practice.blocks.push(quiz); })).toContain('G26-recall');
+    expect(b2((l) => { l['a2b1-071'].sheets.practice.blocks.push(recall); })).toContain('G26-recall');
+    expect(edit((l) => { l['a2b1-071'].sheets.practice.blocks = l['a2b1-071'].sheets.practice.blocks.filter((b) => b.type !== 'gaps'); })).toContain('G26-form');
+    // the pronunciation corner (minimal pairs) and a declared situation task are not text recall
+    const pron = { ...quiz, id: '071_p_pron', data: { ...quiz.data, title: 'Hääldusnurk: lühike või pikk?', pronunciation: 'välted' } };
+    const who = { ...quiz, id: '071_p_who', data: { ...quiz.data, situation: true } };
+    expect(edit((l) => { l['a2b1-071'].sheets.practice.blocks.push(pron); })).not.toContain('G26-recall');
+    expect(edit((l) => { l['a2b1-071'].sheets.practice.blocks.push(who); })).not.toContain('G26-recall');
+    // the Avasta sheet keeps its reading and listening questions
+    expect(edit((l) => { l['a2b1-071'].sheets.discover.blocks.push(recall); })).not.toContain('G26-recall');
+    // „Sinu kord”: asked in A2 (and C1), not yet in B1 / B2
+    expect(edit(() => {})).not.toContain('G26-turn');
+    expect(b2(() => {})).not.toContain('G26-turn');
+    const a2 = (fn) => { const input = cleanB1(); input.course = 'a2'; input.id = 'a2-module-15'; fn(input.lessons); return codes(input); };
+    expect(a2(() => {})).toContain('G26-turn');
+    expect(a2((l) => { Object.values(l).flatMap((x) => x.sheets.practice?.blocks || []).filter((b) => b.type === 'gaps').forEach((b) => { b.data.sentences += '\nSinu kord: Ma lähen [poodi|kinno] … (sina ise)'; }); })).not.toContain('G26-turn');
   });
   it('C1: words of the EKI C1 list are within the level, for B2 they are not', () => {
     const rare = ['kahjukäsitleja', 'katkestusteade', 'omavalitsused', 'tekstiilijäätmed'];

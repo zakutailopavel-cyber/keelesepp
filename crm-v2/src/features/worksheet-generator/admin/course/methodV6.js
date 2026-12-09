@@ -3,8 +3,9 @@
 // as rules. v6 extends v5: a v6 module passes G1–G13 (methodV5.js) and G14–G25. Pure and node-importable
 // C1 süvakursus (est-c1-*, docs/C1_V6_PLAN.md, 2026-12-08) is measured as an upper course like B2 (G16 draft + revision,
 // G20 control level, no G23 pronunciation corner, 25-word instructions) with the EKI lexical profile A1–C1; its modules
-// carry a backlog in methodV6Baseline.json until they are rewritten (no strict list yet). For C1 the gate G26 runs too
-// (Harjuta = situation + the module's construction, docs/C1_V6_PLAN.md §3 p. 3).
+// carry a backlog in methodV6Baseline.json until they are rewritten (no strict list yet). G26 (Harjuta = situation +
+// the module's construction, docs/METHODOLOGY_V6.md §2 m, docs/C1_V6_PLAN.md §3 p. 3) runs for A2, B1, B2 and C1;
+// its „Sinu kord” line is asked in A2 and C1 (B1 / B2 module by module).
 // (tools/course-audit/method-v6.mjs prints the report): no block registry, no React.
 //
 //   methodV6Problems(input, { forms })   input = methodV5Input(mod) → [{ gate: 'G14'…'G26', code, lessonId, phase, blockId, text }]
@@ -72,13 +73,18 @@ export const GATES_V6 = {
   G23: 'hääldusnurk igas A2 / B1 tunnis (välted, õ/ä/ö/ü, varjutamine)',
   G24: 'diferentseerimine: põhiülesandel abikaart ja lisaväljakutse; enesekontroll edukriteeriumide ja oma lausega',
   G25: 'päris võrgustik: moodulist 2 õpetaja ei ole päris adressaat; üks kaaslase vastus ja üks meediapäeviku kirje moodulis',
-  G26: 'C1 Harjuta = olukord + mooduli konstruktsioon: Harjuta-lehel pole teksti faktide meenutamist, on vormiülesanne ja „Sinu kord” (rida endast)',
+  G26: 'Harjuta = olukord + mooduli konstruktsioon (A2, B1, B2, C1): Harjuta-lehel pole teksti faktide meenutamist, on vormiülesanne ja „Sinu kord” (rida endast; A2, C1 — B1 / B2 moodulite kaupa)',
 };
 
 // G26: tasks that recall the content of a text or a recording (they belong to Avasta, the controls and the mocks)
 const FACT_RECALL = new Set(['reading', 'truefalse', 'examlisten', 'exampart']);
-// G26: the courses whose Harjuta sheet is checked (C1 here; A2 / B1 come with PR #1555, docs/METHODOLOGY_V6.md §2 m)
-const SITUATIONAL_PRACTICE = new Set(['c1']);
+// G26: the courses whose Harjuta sheet is checked: no text recall + a form task (A2 / B1 / B2 / C1, PR #1555,
+// docs/METHODOLOGY_V6.md §2 m); the form task ends with „Sinu kord” in SITUATIONAL_TURN (the B1 / B2 sheets get the
+// line module by module, then the course joins the set — never drops out)
+const SITUATIONAL_PRACTICE = new Set(['a2', 'b1', 'b2', 'c1']);
+const SITUATIONAL_TURN = new Set(['a2', 'c1']);
+// G23 / G26: the pronunciation corner (minimal pairs „Sõna 1 → kõht | kiht”) is a listening drill, not text recall
+const isPronunciation = (b) => Boolean(b?.data?.pronunciation) || /^häälda|hääldus/iu.test(String(b?.data?.title || ''));
 const SINU_KORD = /Sinu kord/iu;
 
 const lines = (v) => (Array.isArray(v) ? v.map(String) : String(v || '').split('\n')).map((x) => x.trim()).filter(Boolean);
@@ -344,7 +350,7 @@ export function methodV6Problems(input, { forms = null } = {}) {
       });
 
       // G23: pronunciation strand (A2, B1)
-      if (!upper && !all.some(({ b }) => b.data?.pronunciation || /^häälda|hääldus/iu.test(String(b.data?.title || '')))) add('G23', 'G23-pron', lessonId, '*', 'hääldusnurk puudub (≈ 5 min: välted sada/saada/saaada, õ/ä/ö/ü või varjutamine; data.pronunciation)');
+      if (!upper && !all.some(({ b }) => isPronunciation(b))) add('G23', 'G23-pron', lessonId, '*', 'hääldusnurk puudub (≈ 5 min: välted sada/saada/saaada, õ/ä/ö/ü või varjutamine; data.pronunciation)');
 
       // G24: differentiation on the main task, evidence in the self-check
       mains.forEach(({ b, p }) => {
@@ -361,11 +367,14 @@ export function methodV6Problems(input, { forms = null } = {}) {
       // belongs to Avasta and to the controls
       if (SITUATIONAL_PRACTICE.has(course) && sheets.practice) {
         const practice = all.filter(({ p }) => p === 'practice');
-        practice.filter(({ b }) => FACT_RECALL.has(b.type) || (b.type === 'choice' && (b.data?.items || b.data?.questions || []).some((it) => it?.q)))
+        // a choice block is recall unless it is the pronunciation corner or a declared situation task (data.situation:
+        // every item is a short everyday situation, not a question about a text — e.g. „Sinu ema ema.” → vanaema)
+        practice.filter(({ b }) => FACT_RECALL.has(b.type) || (b.type === 'choice' && !isPronunciation(b) && !b.data?.situation
+          && (b.data?.items || b.data?.questions || []).some((it) => it?.q)))
           .forEach(({ b, p }) => add('G26', 'G26-recall', lessonId, p, `${b.id}: ${b.type} küsib teksti sisu — Harjutas olukord + mooduli konstruktsioon (vii Avastasse või tee olukorraks)`, b.id));
         const forms = practice.filter(({ b }) => FORM_TASKS.has(b.type) && !b.data?.exit && formItems(b).length);
         if (!forms.length) add('G26', 'G26-form', lessonId, 'practice', 'Harjutas pole vormiülesannet mooduli konstruktsioonile (olukorra rida + konstruktsioon, nt des/mata-lauselühend, kesksõnafraas, rektsioon, sihitis, umbisikuline, register)');
-        else if (!forms.some(({ b }) => SINU_KORD.test(blockText(b)))) add('G26', 'G26-turn', lessonId, 'practice', `${forms.map(({ b }) => b.id).join(', ')}: vormiülesanne ei lõpe „Sinu kord” reaga (õppija kirjutab ühe rea endast / oma tööst)`);
+        else if (SITUATIONAL_TURN.has(course) && !forms.some(({ b }) => SINU_KORD.test(blockText(b)))) add('G26', 'G26-turn', lessonId, 'practice', `${forms.map(({ b }) => b.id).join(', ')}: vormiülesanne ei lõpe „Sinu kord” reaga (õppija kirjutab ühe rea endast / oma tööst)`);
       }
 
       // G25: real networks (module)

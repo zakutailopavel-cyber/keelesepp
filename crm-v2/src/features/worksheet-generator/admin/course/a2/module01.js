@@ -658,12 +658,12 @@ export const LESSONS = withShapes({
         'Sinu kord: üks lause sinust. Ma [töötan|õpin|räägin|elan|olen|teen|ei tööta|ei õpi|ei räägi|ei ela|ei ole] … (sina ise)',
       ], '', 'full'), { task: 'G05' }),
       'Olukord + konstruktsioon (Harjuta), 6 min: iga rida on üks päris olukord; õpilane kirjutab vormi ja loeb terve lause valjusti. Üks-ühele: kursusekaaslase repliigid ütleb õpetaja. „Sinu kord” lause ütleb õpilane õpetajale ja õpetaja küsib edasi: „Ja mida sa ei tee?”'),
-      half(teach(tag(B.choice('003_p_who', 'Kes see on?', 'Loe lauseid. Kes see on? Vali.', [
+      half(teach(tag(v6(B.choice('003_p_who', 'Kes see on?', 'Loe lauseid. Kes see on? Vali.', [
         ['Ta on 70 aastat vana. Ta ei tööta.', 'pensionär', 'üliõpilane', 'kokk'],
         ['Ta õpib ülikoolis. Õhtuti töötab ta kohvikus.', 'üliõpilane', 'pensionär', 'bussijuht'],
         ['Ta ei tööta praegu. Ta otsib tööd.', 'töötu', 'pensionär', 'õpetaja'],
         ['Sinu kord: sa ei tööta, sa õpid ülikoolis. Kes sa oled?', 'üliõpilane', 'pensionär', 'bussijuht'],
-      ], 'half', 'g_read'), { task: 'R01', level: 2 }),
+      ], 'half', 'g_read'), { situation: true }), { task: 'R01', level: 2 }),
       'Lühikesed olukorrad, 3 min: õpilane loeb kaks lauset ja valib, kes see on. Võti: pensionär, üliõpilane, töötu, üliõpilane. Pärast küsi: „Mida pensionär ei tee?” — Ta ei tööta. Nii tuleb eitus kohe kasutusse.')),
       half(teach(tag(v6(B.choice('003_p_pron', 'Hääldusnurk: lühike või pikk?', 'Kuula sõna. Vali ja korda.', [
         ['Sõna 1', 'linna', 'lina', 'linn'],

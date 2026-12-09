@@ -207,12 +207,12 @@ export const LESSONS = withShapes({
         'Sinu kord: üks lause sinu perest. Mul on … / Mul ei ole [venda|õde|last|lapsi|poega|tütart|koera|sõpra|vend|poeg|tütar|laps|koer|sõber] … (sina ise)',
       ], '', 'full'), { task: 'G08' }),
       'Olukord + konstruktsioon (Harjuta), 6 min: iga rida on üks päris olukord; õpilane kirjutab vormi ja loeb terve lause valjusti. Võti: venda, lapsi, last, venda, tütart, koera, sõpra. „Kas sul on lapsi?” — küsimuses mitmuse osastav (lapsi), vastuses arvuga last. „Sinu kord” lause ütleb õpilane õpetajale tõeselt ja õpetaja küsib edasi: „Mitu? Kus nad elavad?”'),
-      half(teach(tag(B.choice('006_p_kes', 'Kes see on?', 'Loe ja vali: kes see inimene sulle on?', [
+      half(teach(tag(v6(B.choice('006_p_kes', 'Kes see on?', 'Loe ja vali: kes see inimene sulle on?', [
         ['Sinu ema ema.', 'vanaema', 'tädi', 'õde'],
         ['Sinu isa õde.', 'tädi', 'vanaema', 'tütar'],
         ['Sinu ema ja isa koos.', 'vanemad', 'lapsed', 'vennad'],
         ['Sinu kord: sinu vanemate poeg, aga mitte sina.', 'vend', 'onu', 'isa'],
-      ], 'half', 'g_read'), { task: 'R11', level: 2 }),
+      ], 'half', 'g_read'), { situation: true }), { task: 'R11', level: 2 }),
       'Peresõnad olukorras, 2 min. Võti: vanaema, tädi, vanemad, vend. Pärast küsi: „Kas sul on tädi? Kus ta elab?”')),
       half(teach(tag(v6(B.choice('006_p_pron', 'Hääldusnurk: õ või o?', 'Kuula sõna. Vali täht ja korda.', [
         ['Sõna 1', 'õ', 'o'],
