@@ -12,11 +12,18 @@ const transcript = [
   { speaker: 'student', startMs: 9000, text: '   ' },
 ];
 
-test('profileLines keeps only the learner\'s Estonian lines with their time', () => {
+test('profileLines keeps only the learner\'s Estonian lines with their time and the teacher\'s line before', () => {
   assert.deepEqual(profileLines(transcript, 'et'), [
-    { text: 'Eile mina koristasin korterit.', startMs: 2000 },
-    { text: 'Siis ma läksin turule.', startMs: 7000 },
+    { text: 'Eile mina koristasin korterit.', startMs: 2000, prev: 'Mida sa eile tegid?' },
+    { text: 'Siis ma läksin turule.', startMs: 7000, prev: 'Mida sa eile tegid?' },
   ]);
+  assert.deepEqual(profileLines(transcript.slice(1), 'et')[0], { text: 'Eile mina koristasin korterit.', startMs: 2000 });
+});
+
+test('the worksheet texts go to profile.py as sources', async () => {
+  let input = null;
+  await speechProfile(transcript, 'et', { sources: ['Tallinna vanalinn on vana.', '', null], run: async (_py, stdin) => { input = JSON.parse(stdin); return '{"profile":null}'; } });
+  assert.deepEqual(input.sources, ['Tallinna vanalinn on vana.']);
 });
 
 test('English lessons get no profile and python is not started', async () => {
