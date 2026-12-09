@@ -13,6 +13,7 @@
 //   node tools/course-audit/method-v5.mjs --course b1 --module 1 --json
 //   node tools/course-audit/method-v5.mjs --course c1                 # C1 süvakursus: backlog vs methodV5BaselineC1.json
 //   node tools/course-audit/method-v5.mjs --course c1 --write-baseline # lower the C1 backlog (refused if a module grows)
+//   node tools/course-audit/method-v5.mjs --course en | enb2         # report only: English A2+B1, English B2
 //   (from crm-v2: npm run course:method-v5 -- --course b1 --module 1)
 // c1 (docs/C1_V6_PLAN.md §3) is measured with its own profile V5.c1 (the B2 budget, the Harno C1 lengths, news 2× and
 // a debate / lecture 1×) and has a baseline: the count may fall, never rise (methodV5.test.js); no strict list until a
@@ -30,14 +31,19 @@ const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? pro
 const COURSE = arg('--course') || 'b1';
 const MODULE = arg('--module');
 const GATES = arg('--gate') ? arg('--gate').split(',').map((g) => g.trim().toUpperCase()) : null;
-if (!['b1', 'b2', 'a2', 'c1'].includes(COURSE)) { console.error('--course b1 | b2 | a2 | c1'); process.exit(1); }
+// en (English A2 + B1) and enb2 (English B2) are REPORT ONLY (docs/EN_V6_PLAN.md §3): measured with the Estonian B1
+// stage norms until an English profile V5.en exists — no baseline, no strict list, no CI gate.
+const REPORT_ONLY = ['en', 'enb2'];
+if (!['b1', 'b2', 'a2', 'c1', ...REPORT_ONLY].includes(COURSE)) { console.error('--course b1 | b2 | a2 | c1 | en | enb2'); process.exit(1); }
 
-const prefix = { b1: 'a2b1-module-', b2: 'b1b2-module-', a2: 'a2-module-', c1: 'est-c1-module-' }[COURSE];
+const prefix = { b1: 'a2b1-module-', b2: 'b1b2-module-', a2: 'a2-module-', c1: 'est-c1-module-', en: 'en-', enb2: 'en-b2-module-' }[COURSE];
+// English (en) has two stages in one course: --module 3 is ambiguous there, give the id (en-a2-module-03)
 const modules = COURSE_MODULES.filter((m) => m.MODULE.course === COURSE && String(m.MODULE.id).startsWith(prefix) && !m.MODULE.supplement
-  && (!MODULE || m.MODULE.id === `${prefix}${String(MODULE).padStart(2, '0')}` || m.MODULE.id === MODULE));
+  && (!MODULE || (COURSE !== 'en' && m.MODULE.id === `${prefix}${String(MODULE).padStart(2, '0')}`) || m.MODULE.id === MODULE));
 if (!modules.length) { console.error(`no module ${MODULE || ''} in course ${COURSE}`); process.exit(1); }
 
 const reports = modules.map((m) => methodV5Report(m));
+if (REPORT_ONLY.includes(COURSE) && !process.argv.includes('--json')) console.log(`${COURSE}: report only (Estonian B1 stage norms, no English profile yet; not a CI gate)`);
 // the C1 backlog (methodV5BaselineC1.json): { moduleId: { total, byGate } }
 const BASELINE_FILE = join(SRC, 'methodV5BaselineC1.json');
 const BASELINE = COURSE === 'c1' ? JSON.parse(readFileSync(BASELINE_FILE, 'utf8')) : {};

@@ -45,7 +45,8 @@ describe('methodV6Baseline.json: the retrofit backlog of the v5 modules', () => 
     Object.keys(BASELINE).forEach((id) => expect(COURSE_MODULES.some((m) => m.MODULE.id === id), id).toBe(true));
   });
   it.each(listed.map((m) => [m.MODULE.id, m]))('%s does not grow (lower it with method-v6.mjs --retrofit --write-baseline)', (id, m) => {
-    const { total } = methodV6Report(m, { forms: FORMS });
+    // English B2 (enb2, docs/EN_V6_PLAN.md) is measured as the runner measures it: no Estonian lexical profile
+    const { total } = methodV6Report(m, { forms: m.MODULE.course === 'enb2' ? null : FORMS });
     expect(total, `${id}: ${total} v6 violations, baseline ${BASELINE[id].total}`).toBeLessThanOrEqual(BASELINE[id].total);
   });
 });
