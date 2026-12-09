@@ -1,12 +1,17 @@
 // C1 course, module 6 „Tervis, heaolu ja sotsiaalne toimetulek” (est-c1-051…060,
-// data/keelesepp-c1-curriculum-06.json). All three phases. C1 norms as in module 1. 058 and 059 are grammar lessons
-// without the module topic; 060 is the progress check. Lessons 056–060 are in module06b.js.
-import { B } from '../blocks.js';
+// data/keelesepp-c1-curriculum-06.json). All three phases. C1 norms as in module 1 (Harno C1: 2-minute talk, 220–260-word
+// texts). Lessons 051–055 are v6 (docs/C1_V6_PLAN.md §8): 052 has a radio programme and 054 a phone-in programme heard
+// once; 051 R1, 053 R3, 055 R2. Lessons 056–060 are in module06b.js (058 and 059 grammar lessons, 060 the progress check).
+import { B, tag, teach } from '../blocks.js';
+import { homeTask } from '../stationBlocks.js';
 import { LESSONS_B } from './module06b.js';
+import { oldKit, withData, withInstruction, inLesson, purpose, withReview, mainTask, questions, homeLines, harjuta, revision, draft, exitTalk, selfCheck, planNote, writingRubric } from './v6kit.js';
 
 export const MODULE = { id: 'est-c1-module-06', course: 'c1', title: 'Tervis, heaolu ja sotsiaalne toimetulek', level: 'C1', design: 'v2', template: 'v3' };
 
-const LESSONS_A = {
+// ---- the v3 lessons 051–055 (2026-10): every block stays here with its id; the v6 lessons at the end of the file take
+// what they reuse (by id, O(lessonId, blockId)) and hide the rest in their old phase (retire)
+const OLD_A = {
   'est-c1-051': {
     title: 'Tervishoiuteenused ja patsiendisuhtlus',
     canDo: 'Ma selgitan sümptomeid ja vajadusi täpselt, mõistan keerukamaid meditsiinilisi juhiseid ning esitan arstile või õele täpsustavaid küsimusi, et olukorrast õigesti aru saada.',
@@ -486,6 +491,554 @@ const LESSONS_A = {
   },
 
 
+};
+
+
+const V6_CUT = 'v6 C1 module 6 (2026-12-09): a 90-min lesson ≤ 14 blocks with one input; second inputs, drills and the translation task go to Harjuta / home (docs/C1_V6_PLAN.md §4, §8)';
+const { O, retire } = oldKit(OLD_A, V6_CUT);
+const HARJUTA = harjuta(6);
+const goalOf = (goal, b) => ({ ...b, goal });
+// the in-class draft: 6–8 C1 sentences take ≈ 2 lines each, so the draft (the first part of the home text) fills its page
+const roomy = (b) => withData(b, { lines: 24 });
+// G25: the module's peer exchange and media log
+const peerReply = (b, who) => withData(b, { peerReply: `Kursusekaaslane loeb teksti ${who} ja vastab kahe-kolme lausega: mis on selge, mis jääb küsitavaks ja kas ta oleks vastusega rahul.`, realAddressee: 'kursusekaaslane' });
+const mediaLog = (b) => withData(b, { mediaLog: true });
+// the exit as a 2-minute talk (Harno C1 S1 length) where the lesson has no other 2-minute monologue (v5 G3: C1 talk ≥ 120 s)
+const longExit = (b) => withData(b, { title: 'Väljumine: kaks minutit.', minSec: 90, maxSec: 120 });
+const OPTIONAL = 'Kohustuslik: häälsõnum 1 min ja Harjuta. Kodutekst on valikuline.';
+// a reused reading with names changed, so a name does not repeat across modules 5–6
+const renamed = (b, pairs) => withData(b, { passage: pairs.reduce((t, [from, to]) => {
+  if (!t.includes(from)) throw new Error(`${b.id}: „${from}” puudub`);
+  return t.split(from).join(to);
+}, b.data.passage) });
+// a reused reading with a few sentences cut, so the questions stay on page 2 (sheet lab: no near-empty last page)
+const trimmed = (b, cuts) => withData(b, { passage: cuts.reduce((t, from) => {
+  if (!t.includes(from)) throw new Error(`${b.id}: lõik „${from.slice(0, 40)}” puudub`);
+  return t.replace(from, '');
+}, b.data.passage) });
+
+const P051 = {
+  goal: 'külm ülesanne suuliselt ja kirjalikult (mooduli algtase), artikkel küsivast patsiendist (Harno C1 R1: väide ↔ lõik), sümptomi ja täpsustava küsimuse keel (kiirguma + sisseütlev, hoogudena, des-vorm, kui ma õigesti aru sain), perearsti kirja mustand ja vahendamine vastuvõtul; kodus kiri perearstile, kaaslane vastab arstina.',
+  plan: [
+    '0–8: külm ülesanne suuliselt — väide, 3 min mõtlemist, 2 min rääkimist ilma abita; sina märgid (vt märkus külma ülesande juures)',
+    '8–14: külm ülesanne kirjalikult — samal teemal 6 lauset ilma abita; korja lehed või tee foto',
+    '14–18: tunni sõnad (12 + 3 kordamiseks: ebamäärane, žargoon, tähtaeg), õppija ütleb iga sõnaga ühe lause oma kogemusest',
+    '18–37: artikkel (10 min lugemist), 10 väidet lõikudele A–F (Harno C1 R1) ja 3 järeldusküsimust; küsi, millise lause järgi õppija lõigu valis',
+    '37–40: mida arst tahab teada (tabel artikli põhjal)',
+    '40–43: reeglikast „Märka”: asukoht ja suund, kulg, des-vorm, täpsustav küsimus, kontroll',
+    '43–52: olukorrad + konstruktsioon (10 lünka), viimane rida „Sinu kord” suuliselt ja kirjalikult',
+    '52–61: mustand — kirja algus perearstile; tagasiside ainult sümptomi täpsusele',
+    '61–75: vahendamine paaris 7 min (vahendaja ↔ arst ja naaber), siis vahetus; abikaart / lisaväljakutse',
+    '75–79: väljumine 30–60 s',
+    '79–86: enesehinnang, kodutöö (kiri 220–260 sõna, hindamisjuhend, kaaslane vastab arstina), Harjuta',
+    '86–90: puhver',
+  ],
+  short: 'külm ülesanne 5 min + 4 lauset; artiklist lõigud A–D ja väited 1–8; vormiülesandest 6 rida; mustand 4 lauset; vahendamine 5 minutit ilma vahetuseta (arst ja naaber oled sina).',
+  extra: 'paarid kirjutavad lõigu E ravimijuhise ümber kaheks versiooniks: arsti ametlik juhis („Ravimit võetakse …”) ja lause naabrile („Sa võtad …”); kolmandaks tagasipeegelduse küsimus.',
+  errors: ['„valu kiirgub käsivarrele” → käsivarde (kiirguma + sisseütlev)', '„valu leevendub lamamisel” on võimalik, lühem ja loomulikum: lamades (des-vorm)', '„köha on kestnud kaks nädalad” → kaks nädalat (arv + osastav)', '„kui ma õigesti sain aru” → kui ma õigesti aru sain (ühendverbi osa ette, aru sain lõppu)'],
+};
+const P052 = {
+  goal: 'parandatud versioon, raadiosaade heade kavatsuste ebaõnnestumisest (kuulamine üks kord, Harno C1 L1 + L2), põhjuse ja tagajärje keel (tingitud + seestütlev, …-st tulenevalt, mistõttu, tõi kaasa, mida …, seda …), ettepaneku mustand ja töörühma järjestamine; kodus häälsõnum + meediapäevik (päris terviseallikas), ettepanek soovi korral.',
+  plan: [
+    '0–5: parandatud versioon (perearsti kirja kolm märgitud lauset) + avaküsimus: „Millise hea kavatsusega sa sel aastal alustasid ja mis sellest sai?”',
+    '5–9: tunni sõnad, kordamiseks sümptom, leevendama, süvenema',
+    '9–29: raadiosaade: 2 min lünkade lugemist, salvestus ≈ 3,5 min üks kord, 10 lünka (1–3 sõna), kontroll koos',
+    '29–34: kõneleja tegevus ja hoiak: 8 küsimust (vastus oma sõnadega)',
+    '34–37: reeglikast: tingitud + seestütlev, tulenevalt, mistõttu, tõi kaasa, mida …, seda …, seotud + kaasaütlev',
+    '37–46: olukorrad + konstruktsioon (9 lünka), „Sinu kord”',
+    '46–54: ettepaneku mustand tööandjale: esimene lõik; tagasiside ainult sellele, kas iga muudatus on seotud põhjusega',
+    '54–69: töörühm 7 min: viis ettepanekut, raha jätkub kolmele (varjatud infoga), siis vahetus; abikaart / lisaväljakutse',
+    '69–74: väljumine: 2-minutiline ettekanne „miks head kavatsused ebaõnnestuvad”',
+    '74–82: enesehinnang, kodutöö (häälsõnum 1 min + meediapäevik; ettepanek 160–200 sõna soovi korral), Harjuta',
+    '82–90: puhver või lisaülesanne',
+  ],
+  short: 'saade üks kord, lüngad 1–6; tegevuse tabelist 4 rida; vormiülesandest 6 rida; mustand 4 lauset; töörühm 5 minutit.',
+  extra: 'kuulake saate lõik söökla katsest teist korda ja kirjutage kolm lauset kolmel viisil: „…, mistõttu …”, „… tõi kaasa …”, „… on tingitud …-st”.',
+  errors: ['„tingitud keskkonnale” → tingitud keskkonnast (tingitud + seestütlev)', '„ajapuudusest tulenevalt” on ametlik; kõnes loomulikum „ajapuuduse tõttu”', '„mida väike samm, seda kerge” → mida väiksem samm, seda kergem (mõlemas keskvõrre)', '„see tõi kaasa müük kasvas” → see tõi kaasa müügi kasvu (tõi kaasa + nimisõna)'],
+};
+const P053 = {
+  goal: 'parandatud versioon, artikkel läbipõlemisest (Harno C1 R3: vastus 1–4 sõna), piiri ja viisaka keeldumise keel (arvelt, ilma et + tingiv, selle asemel et + da, olen märganud, kas saaksime arutada), ettepaneku mustand ja vestlus juhiga; kodus ettepanek juhile.',
+  plan: [
+    '0–5: parandatud versioon (ettepaneku või häälsõnumi kolm märgitud lauset) + avaküsimus: „Millal sa viimati ütlesid tööl või koolis „ei”?”',
+    '5–9: tunni sõnad, kordamiseks ennetus, harjumus, keskkond',
+    '9–28: artikkel (10 min lugemist) ja 10 küsimust (8 min), vastus 1–4 sõna; 9 ja 10 nõuavad järeldust — lase näidata tekstikohta',
+    '28–32: koormus ja toetus (tabel artikli põhjal)',
+    '32–36: reeglikast: arvelt, ilma et + tingiv, selle asemel et + da, märkamine, pehme ettepanek',
+    '36–45: olukorrad + konstruktsioon (9 lünka), „Sinu kord”',
+    '45–54: ettepaneku mustand juhile: esimene lõik; tagasiside ainult sellele, kas koormus on kirjeldatud faktidena',
+    '54–69: vestlus juhiga 7 min (meeskonna esindaja ↔ juht varjatud infoga), siis vahetus; abikaart / lisaväljakutse',
+    '69–74: väljumine: 2 minutit — kuidas seada tööl piiri professionaalselt',
+    '74–82: enesehinnang, kodutöö (ettepanek 220–260 sõna, hindamisjuhend), Harjuta',
+    '82–90: puhver või lisaülesanne',
+  ],
+  short: 'artikli küsimused 1–6 ja 9–10; tabelist kolm rida; vormiülesandest 6 rida; mustand 4 lauset; vestlus 5 minutit ilma vahetuseta (juht oled sina).',
+  extra: 'paarid kirjutavad lõigu F kaks halba lauset („võta end kokku”, „kõigil on raske”) ümber toetavaks: üks märkamise lause ja üks avatud küsimus.',
+  errors: ['„millise ülesande arvel” → arvelt (millise ülesande arvelt?)', '„ilma et aruanne hilineb” → ilma et aruanne hilineks (ilma et + tingiv)', '„selle asemel et lugemine” → selle asemel et lugeda (da-tegevusnimi)', '„sa tundud väsinuna” on võimalik, tavalisem: sa tundud väsinud'],
+};
+const P054 = {
+  goal: 'parandatud versioon, raadio nõuandesaade omastehooldusest (kuulamine üks kord, Harno C1 L1 + L2), ametliku keele mõistmine ja lihtsustamine (umbisikuline, tuleb + da, on võimalik … jooksul, õigus + alaleütlev, sõltuvalt + seestütlev), kirja mustand vallale ja telefonikõne sotsiaaltöötajale; kodus häälsõnum, kiri soovi korral.',
+  plan: [
+    '0–5: parandatud versioon (ettepaneku kolm märgitud lauset) + avaküsimus: „Kes sinu peres hoolitseb vanemate eest ja kas see on keeruline?”',
+    '5–9: tunni sõnad, kordamiseks koormus, taastuma, piir',
+    '9–29: nõuandesaade: 2 min lünkade lugemist, salvestus ≈ 3,5 min üks kord, 10 lünka (1–3 sõna), kontroll koos',
+    '29–34: kõneleja tegevus: 8 küsimust (kuidas sotsiaaltöötaja julgustab, mida helistaja kardab)',
+    '34–37: reeglikast: hinnatakse, osutatakse, tuleb esitada, on võimalik vaidlustada … jooksul, õigus + -le, sõltuvalt + -st',
+    '37–46: olukorrad + konstruktsioon (9 lünka), „Sinu kord”',
+    '46–54: kirja mustand valla sotsiaaltöötajale: esimene lõik; tagasiside ainult sellele, kas abivajadus on kirjeldatud täpselt',
+    '54–69: telefonikõne 7 min (lähedane ↔ sotsiaaltöötaja varjatud infoga), siis vahetus; abikaart / lisaväljakutse',
+    '69–74: väljumine: 2 minutit — milline abi on võimalik ja mida tuleb teha, lihtsas keeles',
+    '74–82: enesehinnang, kodutöö (häälsõnum 1 min + Harjuta; kiri 160–200 sõna soovi korral)',
+    '82–90: puhver või lisaülesanne',
+  ],
+  short: 'saade üks kord, lüngad 1–6; tegevuse tabelist 4 rida; vormiülesandest 6 rida; mustand 4 lauset; telefonikõne 5 minutit.',
+  extra: 'kuulake saate lõpp (alates „Saatejuht: Viimane küsimus”) teist korda ja kirjutage sotsiaaltöötaja kolm ametlikku lauset ümber lihtsaks: „See tähendab, et …”.',
+  errors: ['„abivajadus hinnatakse” → abivajadust hinnatakse (umbisikulise sihitis osastavas)', '„taotlus tuleb esitama” → tuleb esitada (tuleb + da)', '„õigus puhkust” → õigus puhkusele (õigus + alaleütlev)', '„sõltuvalt sissetulekut” → sõltuvalt sissetulekust (+ seestütlev)'],
+};
+const P055 = {
+  goal: 'parandatud versioon, artikkel vananevast ühiskonnast (Harno C1 R2: lause lünka 10 lausest), andmete ja muutuse keel (-lt … -le, võrra, iga kolmas, prognoosi järgi, samal ajal kui, eeldusel et), kahe tabeli kokkuvõtte mustand (Harno W1) ja väitlus vallavolikogus; kodus kahe tabeli kokkuvõte.',
+  plan: [
+    '0–5: parandatud versioon (kirja või häälsõnumi kolm märgitud lauset) + avaküsimus: „Kas sinu kodukohas on rohkem lapsi või eakaid kui kümme aastat tagasi?”',
+    '5–9: tunni sõnad, kordamiseks koduteenus, omastehooldaja, abivajadus',
+    '9–30: tekst lünkadega (Harno C1 R2): 8 lünka, 10 lauset A–J, kaks jääb üle; 12 min lugemist ja valikut, küsimused 9–11 (3 min), kontroll koos (5 min) — miks F ja J ei sobi?',
+    '30–33: tabelid 1 ja 2: mis on kõige suurem muutus?',
+    '33–36: reeglikast: muutus -lt … -le, võrra, murd, allikas ja kindlus, võrdlus',
+    '36–45: olukorrad + konstruktsioon (9 lünka), „Sinu kord”',
+    '45–54: kokkuvõtte mustand (Harno W1): peamine suundumus ja kaks arvu; tagasiside ainult objektiivsusele',
+    '54–70: väitlus volikogus 7 min (hooldekodu ↔ koduteenused), 2 min ühist kokkuvõtet, siis vahetus; abikaart / lisaväljakutse',
+    '70–75: väljumine: 2 minutit — tabelite suundumus ja üks järeldus vallale',
+    '75–83: enesehinnang, kodutöö (kokkuvõte 160–200 sõna, hindamisjuhend), Harjuta',
+    '83–90: puhver',
+  ],
+  short: 'tekstist lüngad 1–6 ja küsimus 9; vormiülesandest 6 rida; mustand 4 lauset; väitlus 5 minutit.',
+  extra: 'paarid kirjutavad tabeli 2 neli arvu (4,4 · 3,0 · 2,3 · 1,8) kaheks lauseks: üks „-lt … -le” ja üks „samal ajal kui” abil; kolmas lause ütleb, millega prognoos on tingitud.',
+  errors: ['„kasvab 21 protsendist 31 protsendini” on võimalik; mõlemad otsad paari: -lt … -le või -st … -ni', '„väheneb kaheksa protsenti võrra” → kaheksa protsendipunkti võrra (võrra + omastav; protsent ≠ protsendipunkt)', '„iga kolmandas elanik” → iga kolmas elanik', '„see on kohutav” kokkuvõttes → kokkuvõttes arvamust ei ole (Harno W1)'],
+};
+
+const LESSONS_A = {
+  'est-c1-051': retire('est-c1-051', {
+    title: 'Tervishoiuteenused ja patsiendisuhtlus',
+    canDo: 'Ma seon artikli väited lõikudega, kirjeldan sümptomit täpselt (kus, millal, mis leevendab), küsin arstilt täpsustusi, vahendan vastuvõtul naabri ja arsti vahel ning kirjutan perearstile 220–260-sõnalise kirja.',
+    template: 'v4',
+    teacherPage: P051,
+    discover: [
+      teach(purpose(tag(inLesson(B.speaking('c1_051_d_cold', 'Külm algus: kaks minutit ilma abita.', 'Väide: „Arst teab paremini — patsient ei pea tema otsuseid küsimuse alla seadma.” Mida sina arvad? Kolm minutit mõtle, siis räägi kaks.', [
+        'Kas oled väitega nõus, osaliselt nõus või ei ole nõus?',
+        'Too üks näide oma kogemusest ja ütle, mida soovitaksid sõbrale, kes ei julge arstilt küsida.',
+      ], [120, 150])), { task: 'S18', fluency: true }), 'Õpetaja paneb kirja, kust sinu mooduli tee algab; mooduli lõpus võrdlete.'),
+      `${planNote(P051)}\nKülm ülesanne (mooduli 6 algtase): ära aita, ära anna fraase ega paranda. Märgi: kas seisukoht on esimeses lauses, mitu põhjendust ja konkreetset näidet, kas tuleb mööndus, mitu sidendit ja 2–3 korduvat viga. Hoia märkmed alles: mooduli kontrollis (est-c1-060, rääkimise 1. osa) teeb õppija paralleelse ülesande uuel teemal ja te võrdlete.`),
+      teach(purpose(tag({ ...B.letter('c1_051_d_coldw', 'Külm algus kirjalikult: 6 lauset.', 'Kas patsient peaks arstilt rohkem küsima? Kirjuta kuus lauset: seisukoht, üks näide ja üks vastuargument. Ilma abi ja sõnaraamatuta.', '', '', [50, 80]), goal: 'g_use' }, { task: 'W14', level: 3 }), 'Ka kirjutamise algtase läheb kirja; mooduli lõpus kirjutad paralleeli.'),
+        'Külm ülesanne kirjalikult, 6 minutit (C1 plaan §8 p. 5: algtase ja kontroll mõõdavad kaht oskust). Kohe pärast suulist osa, samal teemal. Ära aita ega paranda. Korja lehed või tee foto ja hoia alles: kontrollis (est-c1-060) kirjutab õppija 6 lauset uuel teemal ja te võrdlete — seisukoht esimeses lauses, konkreetne näide, mööndus, korduvad vead.'),
+      tag(withReview(B.vocab('c1_051_d_vocab', 'Tunni sõnad.', ['sümptom — patsiendi tuntav või märgatav haiguse tunnus', 'vastuvõtt — kohtumine arstiga tema kabinetis', 'saatekiri — perearsti suunamine eriarsti juurde', 'annus — korraga võetav ravimi kogus', 'kõrvaltoime — ravimi soovimatu mõju', 'leevendama — valu või vaevust väiksemaks tegema', 'süvenema — tugevamaks või halvemaks muutuma', 'hoogudena — aeg-ajalt ja mitte pidevalt', 'kiirguma — valu kohta: levima teise kehaosasse', 'tagasipeegeldamine — juhiste kordamine oma sõnadega', 'digilugu — patsiendi terviseandmed internetis', 'referentsväärtus — uuringutulemuse normaalne vahemik']),
+        ['ebamäärane', 'žargoon', 'tähtaeg']), { topic: ['sümptom', 'vastuvõtt', 'saatekiri', 'annus', 'kõrvaltoime', 'kiirguma', 'tagasipeegeldamine', 'digilugu', 'referentsväärtus'] }),
+      teach(tag(withInstruction(questions(renamed(O('est-c1-051', 'c1_051_d_read'), [['Perearst Liina Tamm', 'Perearst Kristiina Tamm']]), [
+        'Öeldakse, et suur osa arsti öeldust ununeb juba enne, kui patsient kabinetist lahkub. [A]',
+        'Selgitatakse, miks arusaamatused ei ole patsiendi süü. [A]',
+        'Loetletakse, mida arst tahab valu kohta täpselt teada. [B]',
+        'Soovitatakse võtta vastuvõtule kaasa ka toidulisandite nimekiri. [B]',
+        'Nimetatakse rühmi, kellel on eriti raske arstilt küsida. [C]',
+        'Pakutakse kolme küsimust, mida iga patsient võiks esitada. [C]',
+        'Kirjeldatakse võtet, millega arst kontrollib oma selgituse selgust. [D]',
+        'Tuuakse näide, kuidas kontroll hoidis ära ohtliku vea. [E]',
+        'Hoiatatakse, et ilma selgituseta tulemused võivad patsienti asjatult hirmutada. [F]',
+        'Väidetakse, et ka arstid arendavad oma suhtlemisoskust patsientide abiga. [F]',
+        'Miks ei pea arst tagasipeegeldamist patsiendi eksamineerimiseks? [kontrollib oma selgitust|arsti selgituse kontroll]',
+        'Miks on lause „mida tähendab hüpertensioon?” arsti meelest hea? [vältib arusaamatust|patsient küsib, kui ei saa aru]',
+        'Millist patsienti peab arst artikli lõpus heaks? [küsivat ja kontrollivat|ettevalmistunud patsienti]',
+      ]), 'Artiklil on lõigud A–F. Seo väited 1–10 õige lõiguga ja vasta küsimustele 11–13 oma sõnadega (lugemiseks kümme minutit).'), { task: 'R17', level: 1, harno: 'R1' }),
+        'Lugemine, 20 minutit (Harno C1 R1 vorm, C1 plaan §8 p. 2; tunni eksaminurk): 10 min lugemist, 6 min väiteid, 3 min järeldusküsimusi. Väited on ümber sõnastatud — õppija peab leidma mõtte, mitte sama sõna. Kontrollis küsi: millise lause järgi sa lõigu valisid? Küsimused 11–13 nõuavad järeldust: lase näidata tekstikohta. Enne lugemist: mida pealkiri „Patsient, kes küsib” lubab? Artikkel on KeeleSepa õppetekst, arst on väljamõeldud (nimi muudetud, et moodulis 5 kasutatud nimi ei korduks).'),
+    ],
+    practice: [
+      teach(tag(B.table('c1_051_p_doctor', 'Mida arst tahab teada?', 'Leia artiklist, mida arst patsiendilt ootab. Kirjuta lünka 1–4 sõna.', 'Küsimus, Vastus artiklist', [
+        'Milliste sõnadega kirjeldavad paljud patsiendid oma probleemi liiga ebamääraselt? (B) | [halb olla/midagi valutab]',
+        'Mida tahab arst teada valu kulu ja aja kohta? (B) | [pidev või hoogudena/millal algas]',
+        'Milliseid kaasnevaid nähte nimetab arst artiklis näitena? (B) | [palavik või iiveldus/palavik, iiveldus]',
+        'Mida soovitab arst patsiendil enne vastuvõttu kodus teha? (B) | [kirja panna/paberile kirjutada]',
+        'Mida palub arst patsiendil juhiste andmise järel teha? (D) | [oma sõnadega korrata/korrata]',
+      ], 'g_read'), { task: 'R05', level: 1 }), 'Mida arst tahab teada, 3 minutit pärast lugemist: õppija leiab artiklist, kuidas ebamäärane kaebus muutub täpseks kirjelduseks. Need read on vahendamise ja kirja karkass. Küsi lõpuks: kuidas sina oma viimast vaevust arstile kirjeldasid?'),
+      teach(B.notice('c1_051_d_notice', 'Märka: sümptom, küsimus ja kontroll.', [
+        'Asukoht ja suund: valu **kiirgub** vasakusse **käsivarde** (kiirguma + sisseütlev).',
+        'Kulg: valu tuleb **hoogudena** · köha on **kestnud** kaks nädalat · peavalu **süveneb** õhtuti.',
+        'Mis mõjutab (des-vorm): valu **leevendub** **lamades** · süveneb trepist **käies**.',
+        'Täpsustus: mida **tähendab** „hüpertensioon”? · kas te **saaksite** seda lihtsamalt selgitada?',
+        'Kontroll: kui ma õigesti **aru** **sain**, tuleb ravimit võtta söögi ajal.',
+      ], 'full'), 'Reeglikast, 3 minutit. Kõik read on artikli lõikudest B–D. Rõhuta: kiirguma + sisseütlev (kuhu?), des-vorm vastab küsimusele „millal / mida tehes?”, arv + osastav (kaks nädalat), ühendverb „aru saama” — kui ma õigesti aru sain. Lase õppijal kirjeldada üht valu kolmel real: asukoht, kulg, mis mõjutab.'),
+      teach(purpose(tag(B.gaps('c1_051_p_symptom', 'Olukord ja konstruktsioon.', 'Iga rida on olukord arsti juures. Kirjuta lünka sobiv vorm. Viimases reas kirjutad endast.', [
+        'Perearst küsib, kuhu rinnus alanud valu edasi läheb. — Valu [kiirgub] vasakusse [käsivarde] (käsivars). (asukoht ja suund)',
+        'Õde küsib telefonis, kas valu on sul kogu aeg. — Ei, valu tuleb [hoogudena] (hoog), umbes kord tunnis. (kulg)',
+        'Arst küsib vastuvõtul, millal köha algas. — Köha on [kestnud] (kestma) juba kaks nädalat. (kulg)',
+        'Räägid arstile, millal peavalu hullemaks läheb. — Peavalu [süveneb] õhtuti, kui olen kaua arvutis töötanud. (kulg)',
+        'Füsioterapeut küsib, mis seljavalu vähendab. — Valu [leevendub] [lamades] (lamama). (mis mõjutab)',
+        'Räägid arstile, millal põlv kõige rohkem valutab. — Põlv valutab eriti trepist [käies] (käima). (mis mõjutab)',
+        'Arst kasutab sõna, mida sa ei tea. — Vabandust, mida [tähendab] „referentsväärtus”? (täpsustus)',
+        'Arst räägib liiga kiiresti ja kasutab žargooni. — Kas te [saaksite] seda lihtsamalt selgitada? (täpsustus)',
+        'Tahad kontrollida, kas mõistsid arsti juhiseid. — Kui ma õigesti [aru] [sain], võtan tableti kaks korda päevas. (kontroll)',
+        'Sinu kord — üks sümptom, mida oled kunagi arstile kirjeldanud: [Valu kiirgub …|… süveneb …-des|Kui ma õigesti aru sain, …] … (kirjuta terve lause endast)',
+      ], '', 'full', 'g_notice'), { task: 'G03', level: 2 }), 'Kirjeldad vaevust nii, et arst saab kohe aru, kus, millal ja mille järel see tekib.'),
+        'Olukord + konstruktsioon (v6 G26), 9 minutit: vihjes on rea nimi (kulg, täpsustus), sulgudes algvorm — vormi toodab õppija ise. Kontrolli kiirguma + sisseütlev, des-vormi ja „aru sain” järjekorda. „Sinu kord”: terve lause oma kogemusest; see võib minna mustandisse. Need olukorrad lähevad ka õppija Harjutasse.'),
+      roomy(draft('c1_051_p_draft', 'kiri perearstile', 'Kirjuta perearstile kirja algus (6–8 lauset): sümptom täpselt (kus, millal, mis leevendab) ja üks täpsustav küsimus.', 'sümptomi täpsus (asukoht, aeg, kulg, mis leevendab või süvendab — mitte „mul on halb olla”)', ['valu kiirgub', 'hoogudena', 'süveneb', 'kas te saaksite'], [6, 8], 'g_use')),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(withInstruction(O('est-c1-051', 'c1_051_t_visit'), 'Vahendamine, 7 minutit. Oled naabriga perearsti juures. Aita naabril sümptomeid kirjeldada ja kontrolli lõpus, kas ta mõistis juhiseid.'), {
+        title: 'Vastuvõtt: naaber, arst ja sina',
+        roleA: 'Oled vahendaja. Naaber (65, räägib eesti keelt B1 tasemel) palus sind kaasa. Aita tal valu täpselt kirjeldada: kus, millal algas, mis leevendab. Palu arstil rääkida ilma žargoonita ja küsi täpsustusi: annus, mitu päeva, millal on kontrolli tähtaeg. Lõpus palu naabril juhised oma sõnadega korrata.',
+        roleB: 'Mängid kordamööda naabrit ja arsti. Naabrina kirjeldad valu alguses ebamääraselt („jalg on paha”): valu paremas põlves kolm päeva, süveneb trepist käies, leevendub lamades. Arstina kasutad termineid ja räägid kiiresti: põletikuvastane ravim 400 mg kaks korda päevas söögi ajal, 10 päeva, saatekiri röntgenisse, kontroll kahe nädala pärast. Varjatud info (naabrina): võtad iga päev vererõhuravimit ja ostsid ise apteegist valuvaigisti. Ütle seda ainult siis, kui küsitakse, kas võtad veel ravimeid; siis muudab arst juhist (ainult üks valuvaigisti).',
+        hiddenInfo: true,
+        phrasesA: 'Ta tahab öelda, et …\nKas te saaksite seda lihtsamalt selgitada?\nPalun korda oma sõnadega, kuidas …',
+        phrasesB: 'Jalg on paha …\nDiagnoos on …, ravim 400 mg …\nKas ma pean …?',
+      })), 'Vahendamine: aitad inimesel, kelle eesti keel on nõrgem, arstiga suhelda nii, et juhised on selged.'),
+      'mediation', ['Ta tahab öelda, et …', 'Kas te saaksite seda lihtsamalt selgitada?', 'Kui ma õigesti aru sain, …'],
+      'Küsi, kas naaber võtab veel ravimeid, ja palu lõpus tal juhised oma sõnadega korrata, ilma et ta tunneks end eksamineerituna.', { task: 'S13', fluency: true }),
+        'Põhiülesanne (mediation, vastuvõtt), 14 minutit: 1 min kaartide lugemist, 7 min vahendamist, siis vahetage rollid (teine olukord: laps, kellel on kolm päeva palavik ja kõhuvalu, vanem räägib vähe eesti keelt). Varjatud info (teine valuvaigisti) tuleb välja ainult siis, kui vahendaja küsib kõigi ravimite kohta — hea vahendaja küsib. Õnnestunud, kui sümptom on kirjeldatud täpselt (kus, millal, mis leevendab), juhised (annus, kestus, kontroll) on lihtsas keeles edasi antud ja lõpus on tagasipeegeldus. Kordamissõnad (ebamäärane, žargoon, tähtaeg) on kaardil. Üks-ühele: arst ja naaber oled sina.'),
+      goalOf('g_notice', exitTalk('c1_051_t_exit', 'Räägi 30–60 sekundiga: mida arst naabrile soovitas ja kuidas sa kontrollisid, et ta sai aru?', ['Naabri valu … → arst soovitas … (annus, mitu päeva) → kui ma õigesti aru sain, … → palusin tal korrata …'], 'Kas õppija annab juhised edasi täpselt (annus, kestus, kontroll) ja kasutab kontrolli keelt („kui ma õigesti aru sain”)?', 'S07')),
+      selfCheck('c1_051_t_self', ['Leidsin väidetele õige lõigu ja oskan näidata lauset, mis seda tõendab.', 'Kirjeldasin sümptomit täpselt (kus, millal, mis leevendab või süvendab).', 'Vahendasin arsti juhised lihtsalt ja kontrollisin, kas naaber sai aru.'], 'Juhised selged', 'Ma räägin arstiga'),
+      peerReply(tag(homeTask(homeLines(purpose(B.examWriting('c1_051_t_letterb', 'Kodus: kiri perearstile (220–260 sõna).', `Lõpeta mustand: sümptomid täpselt, mida oled juba proovinud, kaks täpsustavat küsimust ja palve. Saada kaaslasele, tema vastab arstina. ${HARJUTA}`, 'kiri', { words: [220, 260] }), 'Harno C1 kirjutamise 2. osa: põhjendatud kiri kindlale adressaadile.'), 8)), { task: 'W17', main: true }), 'arstina'),
+      writingRubric('c1_051_t_crit', 'Hindamisjuhend: kiri perearstile (12 punkti).', 'Piiripealne näidis (7/12 ≈ 58 %, veel mitte 60 %): kiri on 240 sõna ja viisakas, kuid sümptom on ebamäärane („mul on juba ammu halb olla ja selg valutab”), ei ütle, mis leevendab, ja küsimus on üldine („mida ma tegema pean?”). Hinnang: ülesanne 2, ülesehitus 2, sõnavara 1 (ebatäpne), grammatika 2 („valu kiirgub jalale”, „kaks nädalad”). Mida parandada: asukoht, algus, kulg ja mis leevendab, kaks täpset küsimust (annus, kõrvaltoime), kiirguma + sisseütlev.'),
+    ],
+  }),
+
+  'est-c1-052': retire('est-c1-052', {
+    title: 'Eluviis, ennetus ja tervisekäitumine',
+    canDo: 'Ma räägin töörühmas, milliseid tervisemeetmeid valida, ja põhjendan otsust põhjuse ja tagajärjega (tingitud …-st, mistõttu, tõi kaasa, mida …, seda …), sest saan aru raadiosaatest heade kavatsuste ebaõnnestumisest ja kõneleja hoiakust.',
+    template: 'v4',
+    teacherPage: P052,
+    discover: [
+      teach(revision('c1_052_d_rev', 'est-c1-051', 'kirjas perearstile või selle mustandis', 'W10'), `${planNote(P052)}\n„Parandatud versioon”: vt ploki juhend. Avaküsimus pärast seda: „Millise hea kavatsusega sa sel aastal alustasid ja mis sellest sai?”`),
+      tag(withReview(B.vocab('c1_052_d_vocab', 'Tunni sõnad.', ['kavatsus — plaan midagi teha', 'harjumus — mõtlemata korduv tegevus', 'ennetus — haiguse ärahoidmine enne selle tekkimist', 'keskkond — meie valikuid mõjutav ümbrus', 'vihje — harjumust käivitav märk', 'tasu — hea tunne või kasu pärast tegevust', 'tõukama (valikut) — head valikut kergemaks muutma', 'manipuleerima — mõjutama kedagi tema teadmata', 'läbipaistev — avalik ja arusaadav', 'ebavõrdsus — erinevus võimalustes', 'survestama — sundima midagi tegema', 'tagajärg — põhjusest tulenev tulemus']),
+        ['sümptom', 'leevendama', 'süvenema']), { topic: ['kavatsus', 'harjumus', 'ennetus', 'keskkond', 'vihje', 'manipuleerima', 'ebavõrdsus'] }),
+      teach(tag(withData(B.listening('c1_052_d_radiob', 'Kuulamine: raadiosaade „Miks head kavatsused ei tööta?”', 'Saadet kuuled ainult üks kord. Kuula, tee märkmeid ja täida lüngad 1–3 sõnaga.', [
+        'Saatejuht: Tere! Saates „Tervisetund” räägime täna sellest, miks meie head kavatsused nii kiiresti kaovad. Stuudios on käitumisteadlane Kaido Saar, kes uurib tervisekäitumist juba kaksteist aastat. Kaido, miks jaanuari lubadused veebruariks ununevad?',
+        'Kaido: Numbrid on tõesti kurvad. Jaanuaris lubab umbes pool täiskasvanutest hakata rohkem liikuma, aga veebruari lõpuks on oma plaaniga alles vaid neljandik. Ja enamik arvab, et põhjus on laiskus või nõrk tahe.',
+        'Saatejuht: Kas ei olegi?',
+        'Kaido: Tavaliselt mitte. Ebaõnnestumine on pigem tingitud keskkonnast. Suurema osa oma igapäevastest otsustest teeme automaatselt, mõtlemata. Kui diivan on teleri ees ja tossud on kapis, siis võidab diivan. Harjumus tekib nii: on vihje, siis tegevus ja lõpuks tasu. Kui keskkonnas ei ole õiget vihjet, ei aita ka parim kavatsus.',
+        'Saatejuht: Kas teil on mõni näide?',
+        'Kaido: Üks suur ettevõte proovis oma sööklas lihtsat asja. Puuviljad pandi kassa kõrvale silmade kõrgusele ja magustoidud kaugemale riiulile. Kellelegi ei keelatud midagi. Kolme kuuga kasvas puuviljade müük kolmandiku võrra ja magustoitude müük langes. Seda nimetatakse valiku tõukamiseks.',
+        'Saatejuht: Aga kas see ei ole manipuleerimine? Inimesed ei teadnud ju, et neid mõjutatakse.',
+        'Kaido: Hea küsimus, ja ma ei vaidle sellele täielikult vastu. Piir on õhuke. Minu meelest on tõukamine lubatud, kui see on läbipaistev ja valik jääb inimesele. Söökla rääkis katsest hiljem ka töötajatele ja keegi ei olnud pahane. Aga kui keegi peidab hinnad või sunnib, siis see on juba survestamine.',
+        'Saatejuht: Mida soovitate inimesele, kes tahab ise midagi muuta?',
+        'Kaido: Kõigepealt tuleb eesmärk teha naeruväärselt väikeseks. Mitte „hakkan iga päev tund aega jooksma”, vaid „panen pärast hambapesu kaheks minutiks tossud jalga”. Mida väiksem samm, seda kergem on alustada. Ja uus harjumus tasub kinnitada mõne vana harjumuse külge, näiteks hommikukohvi või hambapesu külge.',
+        'Saatejuht: Kaks minutit kõlab peaaegu naljakalt.',
+        'Kaido: Just see on mõte. Aju ei pane vastu. Pärast kahte nädalat kõnnib enamik inimesi juba kümme või viisteist minutit, sest alustamine ei ole enam raske.',
+        'Saatejuht: Kui palju mõjutavad meid teised inimesed?',
+        'Kaido: Väga palju. Kui kolleegid käivad lõunal jalutamas, liitud sa nendega palju kergemini, kui hakkad üksi trenni tegema. Seetõttu on töökoht ennetuse jaoks väga oluline koht.',
+        'Saatejuht: Kas see tähendab, et vastutus on tööandjal?',
+        'Kaido: Osaliselt. Me peame ausalt tunnistama, et tervisekäitumises on suur ebavõrdsus. Inimesel, kes teeb kahte tööd ja kasvatab üksi lapsi, ei ole aega ega raha jõusaali jaoks. Seetõttu ei saa kogu vastutust panna üksikisikule. Aga tööandja ei tohi ka kedagi sundida. Hea tööandja muudab keskkonda, mitte inimest.',
+        'Saatejuht: Viimane küsimus: üks nõuanne kuulajatele.',
+        'Kaido: Ärge proovige muuta oma iseloomu. Muutke üht asja oma keskkonnas — pange veepudel lauale või tossud ukse juurde. See tõi minu enda elus kaasa rohkem muutust kui ükski uusaasta lubadus.',
+        'Saatejuht: Aitäh, Kaido! Ja kuulajatele: väike samm on ka samm.',
+      ], [
+        'Raadiosaate külaline on käitumisteadlane, kes on tervisekäitumist uurinud juba [kaksteist aastat|12 aastat].',
+        'Jaanuaris lubab hakata rohkem liikuma umbes [pool täiskasvanutest|pooled täiskasvanud], kuid veebruariks on plaan alles vaid neljandikul.',
+        'Külalise sõnul ei ole heade kavatsuste ebaõnnestumise põhjus enamasti laiskus, vaid [keskkond|inimese keskkond].',
+        'Harjumus tekib külalise selgituse järgi kolmest osast: vihjest, tegevusest ja lõpuks [tasust|tasu saamisest].',
+        'Ettevõtte sööklas pandi puuviljad kassa kõrvale, magustoidud aga viidi [kaugemale riiulile|kaugemale].',
+        'Söökla katses kasvas puuviljade müük kolme kuu jooksul [kolmandiku võrra|kolmandiku].',
+        'Külalise meelest on tõukamine lubatud, kui see on läbipaistev ja [valik jääb inimesele|inimene saab ise valida].',
+        'Uue harjumuse alguseks soovitab külaline panna pärast hambapesu kaheks minutiks [tossud jalga|tossud jalga panna].',
+        'Inimene liitub kergemini liikumisega, kui tema [kolleegid|töökaaslased] käivad lõunal jalutamas.',
+        'Külalise sõnul muudab hea tööandja inimese asemel [keskkonda|töökeskkonda].',
+      ], 'g_read'), { plays: 1 }), { task: 'L11', level: 1, harno: 'L1' }),
+        'Kuulamine, 20 minutit (Harno C1 L1, C1 plaan §8 p. 1; tunni eksaminurk): 2 min — loe lüngad läbi ja ennusta vastuseid. Salvestus ≈ 3,5 min, kuulatakse üks kord. Siis 4 min lünki (kolm vastust on ümber sõnastatud: lünk 2, 3 ja 7), kontroll koos: kus külaline lükkab ümber levinud arusaama? Uus Neurokõne salvestis c1_052_d_radiob (vana artikkel c1_052_d_read on peidetud, plokk alles). Saade on KeeleSepa õppetekst, külaline ja ettevõte on väljamõeldud.'),
+    ],
+    practice: [
+      teach(tag(B.table('c1_052_d_why', 'Kuulamine: mida kõneleja teeb?', 'Mida käitumisteadlane või saatejuht teeb või arvab? Vasta kuuldu ja märkmete põhjal 1–5 sõnaga.', 'Küsimus, Vastus', [
+        'Mida teeb külaline, kui ütleb, et enamik peab põhjuseks laiskust? | [toob välja levinud arusaama/lükkab müüdi ümber]',
+        'Miks räägib külaline diivanist ja tossudest kapis? | [näitab keskkonna mõju/selgitab lihtsa näitega]',
+        'Miks toob külaline söökla katse kohta numbrid? | [tõestab, et keskkond mõjub/annab tõendi]',
+        'Kuidas suhtub saatejuht tõukamisse, kui küsib manipuleerimise kohta? | [kahtlevalt/kriitiliselt]',
+        'Kuidas vastab külaline manipuleerimise küsimusele? | [möönab osaliselt/seab piiri]',
+        'Kuidas reageerib saatejuht kahe minuti nõuandele? | [peab seda naljakaks/kahtleb]',
+        'Mida tunnistab külaline tööandja vastutuse kohta? | [ebavõrdsust/vastutus on osaliselt]',
+        'Mida teeb külaline viimase lausega oma elust? | [toob isikliku näite/kinnitab nõuannet]',
+      ], 'g_read'), { task: 'L12', level: 2 }), 'Kõneleja tegevus ja hoiak (Harno C1 L2 mõte, avatud vastusega), 5 minutit: küsimused küsivad, mida kõneleja teeb või arvab, mitte sõna salvestusest; sisuliselt õige vastus oma sõnadega on õige. Need mõtted on töörühma arutelu ja ettepaneku sisu.'),
+      teach(B.notice('c1_052_d_notice', 'Märka: põhjus ja tagajärg.', [
+        'Põhjus: ebaõnnestumine on **tingitud** **keskkonnast**, mitte laiskusest (tingitud + seestütlev).',
+        'Põhjus ametlikult: **ajapuudusest** **tulenevalt** jääb trenn sageli ära (…-st tulenevalt).',
+        'Tagajärg: puuvili pandi kassa juurde, **mistõttu** müük kasvas · see **tõi** **kaasa** müügi kasvu.',
+        'Võrdlus: **mida** väiksem samm, **seda** kergem on alustada (mõlemas keskvõrre).',
+        'Seos: halb uni on **seotud** **stressiga** · **seetõttu** ei saa vastutust panna ainult inimesele.',
+      ], 'full'), 'Reeglikast, 3 minutit. Kõik read on saatest. Rõhuta: tingitud + seestütlev (millest?), …-st tulenevalt on ametlik (kirjas), kõnes „… tõttu”; mistõttu algab kõrvallauset ja ühendab tagajärje; tõi kaasa + nimisõna (müügi kasvu), mitte terve lause; mida … seda + keskvõrre. Lase õppijal öelda saate üks mõte kahel viisil: „…, mistõttu …” ja „… tõi kaasa …”.'),
+      teach(purpose(tag(B.gaps('c1_052_p_cause', 'Olukord ja konstruktsioon.', 'Iga rida on tervise ja töö olukord. Kirjuta lünka põhjuse või tagajärje väljend õiges vormis. Viimane rida on sinu kord.', [
+        'Kolleeg küsib, miks tema trenniplaan ei õnnestunud. — Ebaõnnestumine on [tingitud] pigem [keskkonnast] (keskkond) kui laiskusest. (põhjus)',
+        'Kirjutad juhile, miks lõunapaus jääb lühemaks. — [Ajapuudusest] (ajapuudus) [tulenevalt] lõpetame koosoleku kell kaks. (põhjus ametlikult)',
+        'Räägid sõbrale töökoha söökla katsest. — Puuvili pandi kassa juurde, [mistõttu] selle müük kasvas. (tagajärg)',
+        'Kirjutad aruandesse katse mõju magustoitudele. — Uus paigutus [tõi] [kaasa] magustoitude müügi languse. (tagajärg)',
+        'Sõber küsib, kuidas uue harjumusega alustada. — [Mida] väiksem samm, [seda] kergem on alustada. (võrdlus)',
+        'Arst selgitab sulle, miks sa oled pidevalt väsinud. — Halb uni on sageli [seotud] [stressiga] (stress). (seos)',
+        'Kirjutad tööandjale ettepanekut. — Kõigil pole aega ega raha, [seetõttu] ei saa vastutust panna ainult töötajale. (seos)',
+        'Selgitad, miks su seljavalu süveneb. — Valu on [tingitud] [istumisest] (istumine), mistõttu tõusen nüüd iga tunni järel. (põhjus)',
+        'Sinu kord — üks harjumus, mida oled tahtnud muuta: [… on tingitud …-st|…, mistõttu …|Mida …, seda …] … (kirjuta terve lause endast)',
+      ], '', 'full', 'g_notice'), { task: 'G03', level: 2 }), 'Ütled täpselt, mis on probleemi põhjus ja mida muudatus kaasa toob.'),
+        'Olukord + konstruktsioon (v6 G26), 9 minutit: vihjes on rea nimi (põhjus, tagajärg), sulgudes algvorm — vormi toodab õppija ise. Kontrolli tingitud + seestütlev ja keskvõrret „mida … seda” lauses. „Sinu kord”: terve lause endast; see võib minna ettepanekusse. Need olukorrad lähevad ka õppija Harjutasse.'),
+      roomy(draft('c1_052_p_draft', 'ettepanek tööandjale', 'Kirjuta tööandjale ettepaneku algus (6–8 lauset): üks terviseprobleem tööl, selle põhjus ja üks väike muudatus keskkonnas.', 'põhjus ja tagajärg (iga muudatus on seotud põhjusega, mitte üldise soovitusega „inimesed peaksid rohkem liikuma”)', ['on tingitud', 'mistõttu', 'mida …, seda', 'teeme ettepaneku'], [6, 8], 'g_use')),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(withInstruction(O('est-c1-052', 'c1_052_t_meeting'), 'Töörühm, 7 minutit. Teil on viis terviseettepanekut, raha jätkub kolmele. Järjestage need ja põhjendage.'), {
+        title: 'Töörühm: kuhu läheb tervise eelarve?',
+        roleA: 'Juhatad töörühma (firma, 80 töötajat, eelarve 3000 eurot aastas). Ettepanekud: 1) jõusaali kompensatsioon (1500 €), 2) puuviljad kontorisse (900 €), 3) seisulauad kahele osakonnale (1400 €), 4) jalutuskoosolekud (0 €), 5) unekoolitus (600 €). Küsi kolleegilt arvamust, võta kokku ja sõnasta otsus: mida teeme, miks ja mis sellest kaasa tuleb.',
+        roleB: 'Oled personalijuht. Arvad alguses, et tervis on igaühe isiklik asi ja tööandja ei peaks survestama. Varjatud info: küsitluse järgi on 60 % töötajatel seljavalu, mille sümptomid süvenevad pikast istumisest, ja jõusaali kompensatsiooni kasutas eelmisel aastal ainult 12 %. Füsioterapeudi sõnul leevendaks valu kõige rohkem istumise vahetamine seismisega. Ütle see alles siis, kui juhataja küsib, mida töötajad ise vajavad.',
+        hiddenInfo: true,
+        phrasesA: 'Mida töötajad ise vajavad?\nKui ma õigesti mõistan, …\nOtsustasime …, mistõttu …',
+        phrasesB: 'See on igaühe isiklik asi …\nKüsitluse järgi …\nOlgu, kui see on vabatahtlik …',
+      })), 'Töörühm otsustab, millised muudatused aitavad töötajate tervist kõige rohkem.'),
+      'ranking', ['… on tingitud …-st', 'Mida …, seda …', 'Otsustasime …, mistõttu …'],
+      'Leia kolleegi varjatud info ja muuda järjestust; põhjenda otsust põhjuse ja tagajärjega ning ütle, kuidas te tulemust aasta pärast mõõdate.', { task: 'S12', fluency: true }),
+        'Põhiülesanne (ranking), 15 minutit: 1 min kaartide lugemist, 7 min arutelu, siis vahetage rollid (teine olukord: kool, 2000 eurot õpilaste heaolule — puhkenurk, rattahoidla, hommikupuder, uneloeng, õuevahetund). Varjatud info (seljavalu, jõusaali vähene kasutus) muudab järjestust: hea juhataja küsib enne otsust, mida töötajad vajavad. Õnnestunud, kui järjestus on põhjendatud põhjuse ja tagajärjega, keegi ei survesta ja lõpus on mõõdetav eesmärk. Kordamissõnad (sümptom, süvenema, leevendama) tulevad tagasi seljavalu arutelus. Üks-ühele: personalijuht oled sina.'),
+      goalOf('g_notice', longExit(exitTalk('c1_052_t_exit', 'Räägi kaks minutit: miks head kavatsused sageli ebaõnnestuvad ja mida sina oma keskkonnas muudaksid?', ['Ebaõnnestumine on tingitud … → näiteks … → mistõttu … → mida väiksem …, seda … → mina muudaksin …'], 'Kas õppija seob põhjuse ja tagajärje täpse keelega (tingitud …-st, mistõttu, tõi kaasa) ja toob saatest ühe tõendi?', 'S11'))),
+      selfCheck('c1_052_t_self', ['Kuulsin saatest põhiinfo ja külalise hoiaku.', 'Sõnastasin põhjuse ja tagajärje täpselt (tingitud …-st, mistõttu, tõi kaasa, mida …, seda …).', 'Arutelus põhjendasin järjestust ja leidsin kolleegi varjatud info.'], 'Põhjus selge', 'Ma põhjendan'),
+      mediaLog(tag(homeTask(homeLines(purpose(B.examWriting('c1_052_t_writeb', 'Kodus: häälsõnum ja meediapäevik; ettepanek soovi korral (160–200 sõna).', `${OPTIONAL} Meediapäevik: üks päris terviseartikkel (nt https://www.terviseinfo.ee): kolm fakti ja üks lause „…, mistõttu …”. ${HARJUTA}`, 'ettepanek', { words: [160, 200] }), 'Häälsõnum ja meediapäevik on selle tunni kodutöö; ettepanek on lisaharjutus.'), 10)), { task: 'W15', main: true })),
+      writingRubric('c1_052_t_crit', 'Hindamisjuhend: ettepanek tööandjale (12 punkti).', 'Piiripealne näidis (7/12): ettepanek on 185 sõna, kuid koosneb üldistest soovitustest („inimesed peaksid rohkem liikuma ja tervislikumalt sööma”), põhjust ei nimeta ja tulemust ei mõõda. Hinnang: ülesanne 2, ülesehitus 2, sõnavara 1 (üldsõnaline), grammatika 2 („tingitud keskkonnale”, „mida väike, seda kerge”). Mida parandada: probleem + põhjus + üks muudatus keskkonnas, tagajärg „mistõttu” või „toob kaasa” abil, mõõdetav eesmärk.'),
+    ],
+  }),
+
+  'est-c1-053': retire('est-c1-053', {
+    title: 'Vaimne heaolu ja koormus',
+    canDo: 'Ma leian artiklist läbipõlemise kohta lühivastused, sõnastan piiri ja viisaka keeldumise (millise ülesande arvelt?, ilma et …, selle asemel et …), räägin juhiga meeskonna koormusest faktidena ja kirjutan juhile 220–260-sõnalise ettepaneku.',
+    template: 'v4',
+    teacherPage: P053,
+    discover: [
+      teach(revision('c1_053_d_rev', 'est-c1-052', 'ettepanekus, häälsõnumis või selle mustandis', 'G06'), `${planNote(P053)}\n„Parandatud versioon”: vt ploki juhend. Avaküsimus pärast seda: „Millal sa viimati ütlesid tööl või koolis „ei”?”`),
+      tag(withReview(B.vocab('c1_053_d_vocab', 'Tunni sõnad.', ['läbipõlemine — pikaajalisest ülekoormusest tulenev kurnatus', 'kurnatus — sügav väsimus ka pärast puhkust', 'taastuma — jõudu tagasi saama', 'ülekoormus — liiga palju tööd pikka aega', 'pühendunud — oma tööle väga andunud', 'distantseeruma — eemale tõmbuma', 'piir — lubatu ja lubamatu vaheline joon', 'keelduma — mitte nõustuma midagi tegema', 'prioriteet — esmatähtis ülesanne', 'toetus — abi ja julgustus raskel ajal', 'ohumärk — märk võimalikust probleemist', 'koormus — töö ja ülesannete hulk']),
+        ['ennetus', 'harjumus', 'keskkond']), { topic: ['läbipõlemine', 'kurnatus', 'taastuma', 'ülekoormus', 'distantseeruma', 'keelduma', 'prioriteet', 'ohumärk'] }),
+      teach(tag(withInstruction(questions(trimmed(renamed(O('est-c1-053', 'c1_053_d_read'), [['Maarja', 'Kertu'], ['Marko Kuusk', 'Rein Kuusk']]), [
+        ' Samas on igaühel võimalik õppida oma koormust paremini juhtima ja märkama ohumärke varakult.',
+        ' Samuti ei ole hea võrrelda tema olukorda enda omaga, sest see suunab tähelepanu ära.',
+        ' Ta lisab, et oleks soovinud, et keegi oleks talle seda öelnud juba aastaid tagasi, ja et just seetõttu jagab ta nüüd oma lugu, lootes, et see aitab kedagi teist ohumärke varem märgata.',
+      ]), [
+        'Mida jättis turundusjuht projekti pärast ära? [puhkuse|oma puhkuse]',
+        'Milline oli tema esimene tunne pärast diagnoosi? [häbi|häbitunne]',
+        'Keda tabab läbipõlemine psühholoogi sõnul sageli? [kõige pühendunumaid|pühendunud inimesi]',
+        'Mis on läbipõlemise esimene tunnus? [kurnatus|pidev väsimus]',
+        'Miks märgatakse tunnuseid sageli liiga hilja? [tekivad järk-järgult|tekivad aeglaselt]',
+        'Mis ei aita, kui koormus on pidevalt liiga suur? [meditatsioonirakendus|ükski meditatsioonirakendus]',
+        'Mida küsida, kui võtad vastu uue ülesande? [millise ülesande arvelt|mille arvelt]',
+        'Mida ei tasu teha kohe pärast kolleegilt küsimist? [nõu anda|kohe nõu anda]',
+        'Miks teeb heatahtlik „võta end kokku” psühholoogi meelest haiget? [muret ei võeta tõsiselt|tundub hinnanguna]',
+        'Miks räägib turundusjuht nüüd oma kogemusest avalikult? [et teised ei häbeneks|et teised ei tunneks häbi]',
+      ]), 'Loe artikkel läbi (umbes kümme minutit). Seejärel vasta küsimustele 1–10 lühidalt: igas vastuses 1–4 sõna.'), { task: 'R19', level: 1, harno: 'R3' }),
+        'Lugemine, 18 minutit (Harno C1 R3 vorm, C1 plaan §8 p. 2; tunni eksaminurk): 10 min lugemist, 8 min küsimusi (10, teksti järjekorras), vastus 1–4 sõna. Enne lugemist: mis on sinu meelest väsimuse ja läbipõlemise vahe? Küsimused 9 ja 10 nõuavad järeldust: lase õppijal näidata lauset, millele vastus toetub. Võtmes on mitu sõnastust; sisuliselt õige lühivastus on õige. Artikkel on KeeleSepa õppetekst, nimed on väljamõeldud ja muudetud, et moodulis 5 kasutatud nimed ei korduks.'),
+    ],
+    practice: [
+      teach(tag(B.table('c1_053_p_support', 'Koormus ja toetus.', 'Mida artikkel soovitab? Kirjuta lünka 1–5 sõna.', 'Küsimus, Vastus artiklist', [
+        'Millised on artikli järgi läbipõlemise teine ja kolmas tunnus? (C) | [küünilisus ja tõhususe langus/distantseerumine, tõhususe langus]',
+        'Mis peab psühholoogi sõnul muutuma peale inimese enda vastupidavuse? (D) | [töökorraldus/töö korraldus]',
+        'Mida soovitab psühholoog teha tööalaste kirjadega õhtuti ja nädalavahetustel? (D) | [mitte vastata/neile mitte vastata]',
+        'Mida tasub küsida, kui juht annab sulle veel ühe projekti? (D) | [millise neist võiksin edasi lükata/mille arvelt]',
+        'Millise lausega võib alustada vestlust väsinud kolleegiga? (E) | [olen märganud, et/kuidas sul läheb]',
+        'Milliseid heatahtlikke lauseid ei tasu kolleegile öelda? (F) | [võta end kokku/kõigil on raske]',
+        'Kelle poole tasub kolleegi julgustada pöörduma, kui olukord on tõsine? (F) | [spetsialisti poole/spetsialisti]',
+        'Mis on tööle naasnud turundusjuhi kõige olulisem õppetund? (G) | [enda eest hoolitsemine ei ole isekus/hoolitsemine pole isekus]',
+      ], 'g_read'), { task: 'R05', level: 1 }), 'Koormus ja toetus, 4 minutit pärast küsimusi: iga rida on artikli üks soovitus. Need on vestluse ja ettepaneku karkass. Küsi: milline neist on sinu jaoks kõige raskem?'),
+      teach(B.notice('c1_053_d_notice', 'Märka: piir, keeldumine ja toetus.', [
+        'Hind: millise ülesande **arvelt** see tuleb? (omastav + arvelt)',
+        'Keeldumine: ma ei saa seda võtta, **ilma** **et** aruanne **hilineks** (ilma et + tingiv).',
+        'Asendus: **selle** **asemel** **et** õhtul kirju **lugeda**, lülitan telefoni välja (+ da-tegevusnimi).',
+        'Märkamine: **olen** **märganud**, et sa **tundud** viimasel ajal väsinud.',
+        'Pehme ettepanek: kas **saaksime** **arutada**, millise projekti **võiksin** edasi lükata?',
+      ], 'full'), 'Reeglikast, 4 minutit. Read on artikli lõikudest D ja E. Rõhuta: arvelt + omastav, „ilma et” järel tingiv kõneviis (hilineks, kannataks), „selle asemel et” järel da-tegevusnimi, tingiv teeb ettepaneku pehmeks (saaksime, võiksin). Lase õppijal öelda üks keeldumine kahel viisil: järsult ja professionaalselt.'),
+      teach(purpose(tag(B.gaps('c1_053_p_limit', 'Olukord ja konstruktsioon.', 'Iga rida on olukord tööl või kodus. Kirjuta lünka õige vorm. Viimases reas kirjutad endast.', [
+        'Juht annab sulle reede pärastlõunal uue projekti. — Millise ülesande [arvelt] see tuleb? (hind)',
+        'Kolleeg palub abi, aga sul on homme tähtaeg. — Ma ei saa praegu aidata, [ilma] [et] minu aruanne [hilineks] (hilinema). (keeldumine)',
+        'Juht tahab, et võtaksid veel ühe kliendi. — Ma ei saa seda võtta, ilma et teised kliendid [kannataksid] (kannatama). (keeldumine)',
+        'Räägid sõbrale oma uuest õhtusest harjumusest. — [Selle] [asemel] [et] õhtul kirju [lugeda] (lugema), lähen jalutama. (asendus)',
+        'Kirjeldad meeskonnale uut koosolekureeglit. — Selle asemel et koosolekul kõike [arutada] (arutama), saadame info ette. (asendus)',
+        'Märkad, et kolleeg on mitu nädalat vaikne. — [Olen] [märganud], et sa [tundud] viimasel ajal väsinud. (märkamine)',
+        'Sul on kolm projekti ja tahad juhiga prioriteetidest rääkida. — Kas [saaksime] [arutada], millise projekti [võiksin] edasi lükata? (pehme ettepanek)',
+        'Sõber lubab alati kõigile appi tulla ja on kurnatud. — Selle asemel et kõigile jah [öelda] (ütlema), küsi, mille arvelt see tuleb. (asendus)',
+        'Sinu kord — üks ülesanne, millest tahaksid loobuda: [Millise … arvelt …?|Ma ei saa …, ilma et …|Selle asemel et …] … (kirjuta terve lause endast)',
+      ], '', 'full', 'g_notice'), { task: 'G03', level: 2 }), 'Ütled „ei” nii, et see kõlab professionaalselt ja lahendusele suunatult.'),
+        'Olukord + konstruktsioon (v6 G26), 9 minutit: vihjes on rea nimi (hind, keeldumine, asendus), sulgudes algvorm — vormi toodab õppija ise. Kontrolli tingivat kõneviisi „ilma et” järel ja da-tegevusnime „selle asemel et” järel. „Sinu kord”: päris olukord õppija elust; see võib minna vestlusesse juhiga. Need olukorrad lähevad ka õppija Harjutasse.'),
+      roomy(draft('c1_053_p_draft', 'ettepanek juhile', 'Kirjuta juhile ettepaneku algus (6–8 lauset): meeskonna koormus faktidena, mõju tööle ja üks lahendus.', 'faktid süütunde asemel (numbrid, ülesanded ja tähtajad, mitte „me oleme nii väsinud”)', ['viimase kolme kuu jooksul', 'ilma et', 'millise … arvelt', 'teeme ettepaneku'], [6, 8], 'g_use')),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(withInstruction(O('est-c1-053', 'c1_053_t_manager'), 'Vestlus juhiga, 7 minutit. Meeskond on ülekoormatud. Esita koormus faktidena, paku lahendus ja leppige kokku üks katse.'), {
+        title: 'Vestlus juhiga: meeskond on oma piiril',
+        roleA: 'Oled viieliikmelise meeskonna esindaja. Faktid: viimase kolme kuu jooksul ületunnid keskmiselt 8 tundi nädalas, kaks haiguslehte, kliendikaebuste vastamise aeg pikenes kahelt päevalt neljale. Paku: üks kolmest projektist edasi lükata ja uus harjumus „kirjavaba õhtu” pärast kella 18. Ütle, et läbipõlemine maksab rohkem kui ennetus. Ära süüdista.',
+        roleB: 'Oled juht. Tahad aidata, kuid juhatus nõuab tulemusi. Küsi: „Kuidas me tähtajad täidame?”, „Kas see ei ole lihtsalt hetkeline väsimus?” Varjatud info: oled juba saanud loa palgata kolmeks kuuks ajutise töötaja, kuid tahad enne näha, et meeskond oskab prioriteete seada. Ütle see alles siis, kui esindaja nimetab, millise projekti arvelt koormust vähendada. Töökeskkond peab jääma rahulikuks.',
+        hiddenInfo: true,
+        phrasesA: 'Viimase kolme kuu jooksul …\nMa ei saa …, ilma et …\nKas saaksime arutada, millise …?',
+        phrasesB: 'Kuidas me tähtajad täidame?\nKas see ei ole lihtsalt …?\nMul on üks võimalus: …',
+      })), 'Vestlus juhiga otsustab, kas meeskond saab oma koormust vähendada, ilma et töö kannataks.'),
+      'roleplay', ['Viimase kolme kuu jooksul …', 'Millise ülesande arvelt …?', 'Selle asemel et …, teeme ettepaneku …'],
+      'Esita kolm fakti, paku katse ühe kuu kaupa ja leppige lõpus kokku, kuidas te mõõdate, kas see aitas.', { task: 'S17', fluency: true }),
+        'Põhiülesanne (roleplay, vestlus juhiga), 15 minutit: 1 min kaartide lugemist, 7 min vestlust, siis vahetage rollid (teine olukord: õpetaja räägib direktoriga, kes tahab talle anda kolmanda klassijuhatuse). Juhi varjatud info (ajutine töötaja) avab lahenduse: hea esindaja nimetab ise, mille arvelt. Õnnestunud, kui koormus on faktidena (numbrid, mitte süütunne), keeldumine on lahendusele suunatud ja lõpus on mõõdetav katse. Kordamissõnad (ennetus, harjumus, keskkond) on kaardil. Üks-ühele: juht oled sina.'),
+      goalOf('g_notice', longExit(exitTalk('c1_053_t_exit', 'Räägi kaks minutit: kuidas seada tööl või koolis piiri nii, et see kõlab professionaalselt, mitte laisalt?', ['Kui saan uue ülesande, küsin … arvelt → ma ei saa …, ilma et … → selle asemel et …, teen …'], 'Kas õppija kasutab keeldumise keelt (arvelt, ilma et + tingiv, selle asemel et + da) ja toob ühe konkreetse näite?', 'S11'))),
+      selfCheck('c1_053_t_self', ['Vastasin artikli küsimustele lühidalt ja täpselt.', 'Keeldusin viisakalt ja lahendusele suunatult (arvelt, ilma et …, selle asemel et …).', 'Vestluses juhiga esitasin koormuse faktidena ja jõudsime katseni.'], 'Piir seatud', 'Ma ütlen „ei”'),
+      tag(homeTask(homeLines(purpose(B.examWriting('c1_053_t_letterb', 'Kodus: ettepanek juhile (220–260 sõna).', `Lõpeta mustand: koormus faktidena, mõju tööle, kaks lahendust, katse ja selle mõõtmine. Lugupidav toon. ${HARJUTA}`, 'ettepanek', { words: [220, 260] }), 'Harno C1 kirjutamise 2. osa: põhjendatud ettepanek kindlale adressaadile.'), 8)), { task: 'W17', main: true }),
+      writingRubric('c1_053_t_crit', 'Hindamisjuhend: ettepanek juhile (12 punkti).', 'Piiripealne näidis (7/12): ettepanek on 230 sõna, kuid kirjeldab tundeid faktide asemel („kõik on nii väsinud ja keegi ei hooli”), süüdistab juhti ja lahendus on ebamäärane. Hinnang: ülesanne 2, ülesehitus 2, sõnavara 1 (toon ei sobi), grammatika 2 („ilma et aruanne hilineb”, „selle asemel et lugemine”). Mida parandada: kolm fakti numbritega, lahendus „millise … arvelt”, mõõdetav katse, ilma et + tingiv.'),
+    ],
+  }),
+
+  'est-c1-054': retire('est-c1-054', {
+    title: 'Sotsiaalne tugi ja hooldus',
+    canDo: 'Ma saan aru raadio nõuandesaatest omastehooldusest (põhiinfo ja kõneleja hoiak), mõistan ja lihtsustan ametlikku keelt (hinnatakse, tuleb esitada, on võimalik vaidlustada, õigus …-le) ja helistan valla sotsiaaltöötajale, et lähedasele abi leida.',
+    template: 'v4',
+    teacherPage: P054,
+    discover: [
+      teach(revision('c1_054_d_rev', 'est-c1-053', 'ettepanekus juhile või selle mustandis', 'G12'), `${planNote(P054)}\n„Parandatud versioon”: vt ploki juhend. Avaküsimus pärast seda: „Kes sinu peres hoolitseb vanemate eest ja kas see on keeruline?”`),
+      tag(withReview(B.vocab('c1_054_d_vocab', 'Tunni sõnad.', ['omastehooldaja — oma lähedast hooldav inimene', 'abivajadus — vajadus teise inimese abi järele', 'hindama — vajaduse suurust välja selgitama', 'koduteenus — abi kodus: poes käimine ja koristamine', 'päevakeskus — eakate päevane kooskäimise koht', 'abivahend — toimetulekut toetav ese (käimisraam)', 'intervallhooldus — ajutine hoolduskoht hooldaja puhkuse ajaks', 'omaosalus — inimese enda makstav osa teenuse hinnast', 'taotlus — ametlik avaldus teenuse saamiseks', 'vaidlustama — otsusega mitte nõustuma ja seda uuesti küsima', 'nõusolek — inimese enda antud luba', 'toime tulema — oma eluga ise hakkama saama']),
+        ['koormus', 'taastuma', 'piir']), { topic: ['omastehooldaja', 'abivajadus', 'koduteenus', 'päevakeskus', 'abivahend', 'intervallhooldus', 'omaosalus', 'vaidlustama'] }),
+      teach(tag(withData(B.listening('c1_054_d_radiob', 'Kuulamine: nõuandesaade „Kui ema või isa vajab abi”', 'Saadet kuuled ainult üks kord. Kuula, tee märkmeid ja täida lüngad 1–3 sõnaga.', [
+        'Saatejuht: Tere! „Nõuandetunnis” on täna stuudios Pärnu valla sotsiaaltöötaja Tiina Mänd, kes on omastehooldajaid nõustanud kümme aastat. Ja meil on esimene helistaja. Tere, Kristel!',
+        'Kristel: Tere! Minu isa on kaheksakümmend kaks ja elab üksi teises linnas. Kuu aega tagasi ta kukkus ja nüüd ei saa ta enam ise poes käia. Ma sõidan iga nädalavahetus kolm tundi tema juurde ja olen ausalt öeldes oma jõu piiril. Ma ei tea, kust alustada.',
+        'Tiina: Kõigepealt, Kristel, see, et te helistate, ei ole nõrkus. Paljud ootavad liiga kaua, sest neil on piinlik abi küsida. Esimene samm on pöörduda isa elukohajärgse valla sotsiaaltöötaja poole, mitte teie enda valla poole.',
+        'Kristel: Kas ma võin seda isa eest teha?',
+        'Tiina: Teatada võite teie, aga teenuse saamiseks on vaja isa nõusolekut. Pärast taotlust hinnatakse abivajadust kodukülastusel. Sotsiaaltöötaja vaatab, mida inimene ise teeb ja milleks vajab abi. Hindamine võtab tavaliselt kuni kaks nädalat.',
+        'Kristel: Aga kui isa ise ütleb, et tal ei ole midagi vaja?',
+        'Tiina: Siis tuleb rääkida temaga, mitte tema eest. Kodukülastusel on hea, kui ka lähedane on kohal, sest eakad kipuvad sotsiaaltöötajale ütlema, et kõik on korras. Teie saate rahulikult täiendada: näiteks, et külmkapp on tühi või et isa ei ole kaks nädalat pesemas käinud.',
+        'Saatejuht: Mis teenuseid siis pakutakse?',
+        'Tiina: Kõige sagedamini koduteenust: keegi käib poes, aitab koristada ja küttepuid tuua. Teiseks päevakeskus, kus eakad saavad päeval koos olla, süüa ja tegeleda. Kolmandaks abivahendid, näiteks käimisraam või käepide vannituppa; neid müüakse või renditakse soodustusega.',
+        'Kristel: Kui palju see maksab? Isa pension on väike.',
+        'Tiina: Omaosalus on sõltuvalt sissetulekust erinev. Väikese sissetulekuga inimene maksab vähem ja mõnes vallas on koduteenus isegi tasuta. Hinnakiri on valla kodulehel, aga parem on küsida otse, sest see muutub igal aastal.',
+        'Saatejuht: Kristel ütles, et ta on oma jõu piiril. Kas omastehooldajale endale on ka abi?',
+        'Tiina: On, ja seda unustatakse kõige sagedamini. Omastehooldajal on õigus puhkusele. Selleks on intervallhooldus: isa saab näiteks kaheks nädalaks ajutise koha hooldekodus ja teie saate taastuda. Kui te ei puhka, ei suuda te varsti kedagi aidata.',
+        'Kristel: Aga isa ei taha võõrast inimest koju. Ta ütleb, et saab ise hakkama.',
+        'Tiina: See on väga tavaline. Soovitan rääkida mitte sellest, mida isa ei suuda, vaid sellest, mida ta tahab ise edasi teha — näiteks elada oma kodus. Koduteenus on just selleks, et ta saaks kodus kauem toime tulla.',
+        'Saatejuht: Viimane küsimus: mis saab siis, kui vald otsustab teisiti, kui pere loodab?',
+        'Tiina: Otsus tehakse kirjalikult ja seal on põhjendus. Kui olete otsusega rahul ei ole, on võimalik see vaidlustada kolmekümne päeva jooksul. Aga soovitan enne helistada ja küsida, sest sageli on tegemist lihtsalt arusaamatusega.',
+        'Saatejuht: Aitäh, Tiina! Ja aitäh, Kristel, et julgesite helistada.',
+      ], [
+        'Stuudios olev sotsiaaltöötaja on omastehooldajaid nõustanud juba [kümme aastat|10 aastat].',
+        'Helistaja isa kukkus kuu aega tagasi ja nüüd ei saa ta enam ise [poes käia|poodi minna].',
+        'Sotsiaaltöötaja sõnul ootavad paljud liiga kaua, sest neil on [piinlik abi küsida|häbi abi paluda].',
+        'Kõigepealt tuleb pöörduda selle valla poole, kus on [isa elukoht|isa elukohajärgne vald].',
+        'Lähedane võib abivajadusest teatada, kuid teenuse saamiseks on vaja [isa nõusolekut|isa luba].',
+        'Abivajaduse hindamine kodukülastusel võtab tavaliselt aega kuni [kaks nädalat|2 nädalat].',
+        'Käimisraami või vannitoa käepidet saab osta või rentida [soodustusega|soodsamalt].',
+        'Sotsiaaltöötaja meelest unustatakse kõige sagedamini, et omastehooldajal on [õigus puhkusele|õigus puhata].',
+        'Kui isa ei taha võõrast inimest koju, tasub rääkida sellest, mida ta ise [tahab edasi teha|tahab teha].',
+        'Kui pere ei ole valla otsusega rahul, saab selle vaidlustada [kolmekümne päeva jooksul|30 päeva jooksul].',
+      ], 'g_read'), { plays: 1 }), { task: 'L11', level: 1, harno: 'L1' }),
+        'Kuulamine, 20 minutit (Harno C1 L1, C1 plaan §8 p. 1; tunni eksaminurk): 2 min — loe lüngad läbi ja ennusta. Salvestus ≈ 3,5 min, kuulatakse üks kord. Siis 4 min lünki (kolm vastust on ümber sõnastatud: lünk 3, 4 ja 9), kontroll koos: kuidas sotsiaaltöötaja helistajat julgustab? Uus Neurokõne salvestis c1_054_d_radiob (vana artikkel c1_054_d_read on peidetud, plokk alles). Saade on KeeleSepa õppetekst, nimed ja vald on väljamõeldud; teenuste nimed vastavad Eesti sotsiaalhoolekande üldisele korrale, kuid detailid (tähtajad, hinnad) erinevad vallati.'),
+    ],
+    practice: [
+      teach(tag(B.table('c1_054_d_why', 'Kuulamine: mida kõneleja teeb?', 'Mida sotsiaaltöötaja või helistaja teeb või arvab? Vasta kuuldu ja märkmete põhjal 1–5 sõnaga.', 'Küsimus, Vastus', [
+        'Mida teeb sotsiaaltöötaja kohe vastuse alguses? | [julgustab helistajat/ütleb, et see ei ole nõrkus]',
+        'Miks rõhutab sotsiaaltöötaja, et tuleb pöörduda isa, mitte enda valla poole? | [hoiatab levinud vea eest/selgitab korda]',
+        'Mida kardab helistaja, kui küsib hinna kohta? | [et isal pole raha/väikest pensioni]',
+        'Kuidas suhtub sotsiaaltöötaja omastehooldaja puhkusesse? | [peab seda vajalikuks/õiguseks]',
+        'Miks ütleb sotsiaaltöötaja, et varsti ei suuda helistaja kedagi aidata? | [hoiatab läbipõlemise eest/veenab puhkama]',
+        'Kuidas soovitab sotsiaaltöötaja rääkida isaga, kes ei taha abi? | [rõhutada tema soovi/rääkida eesmärgist]',
+        'Mida soovitab sotsiaaltöötaja enne otsuse vaidlustamist? | [helistada ja küsida/selgitust küsida]',
+        'Mida teeb saatejuht viimase lausega helistajale? | [tänab ja tunnustab julgust/julgustab]',
+      ], 'g_read'), { task: 'L12', level: 2 }), 'Kõneleja tegevus ja hoiak (Harno C1 L2 mõte, avatud vastusega), 5 minutit: sisuliselt õige vastus oma sõnadega on õige. Need vastused on telefonikõne mudel: kuidas küsida, kuidas lihtsustada ja kuidas mitte häbeneda abi küsimist. Kordamissõnad (koormus, taastuma, piir) tulevad saates tagasi.'),
+      teach(B.notice('c1_054_d_notice', 'Märka: ametlik keel ja selle lihtsustamine.', [
+        'Tegija puudub: abivajadust **hinnatakse** kodus · teenust **osutatakse** tööpäeviti (umbisikuline).',
+        'Kohustus: taotlus **tuleb** **esitada** isa elukoha vallale (tuleb + da-tegevusnimi).',
+        'Võimalus ja aeg: otsust on võimalik **vaidlustada** 30 päeva **jooksul**.',
+        'Õigus: omastehooldajal on **õigus** **puhkusele** (õigus + alaleütlev).',
+        'Sõltuvus: omaosalus on **sõltuvalt** **sissetulekust** erinev · lihtsalt: see **tähendab**, et …',
+      ], 'full'), 'Reeglikast, 3 minutit. Kõik read on saatest. Rõhuta: ametlik tekst jätab tegija ära (hinnatakse, osutatakse, müüakse) ja umbisikulise sihitis on osastavas (abivajadust hinnatakse); tuleb + da; õigus + -le; sõltuvalt + -st. Lase õppijal öelda üks ametlik rida lihtsalt: „See tähendab, et …”.'),
+      teach(purpose(tag(B.gaps('c1_054_p_official', 'Olukord ja konstruktsioon.', 'Iga rida on olukord, kus loed või selgitad ametlikku teavet. Kirjuta lünka õige vorm. Viimane rida on sinu kord.', [
+        'Sotsiaaltöötaja selgitab, mis juhtub pärast taotlust. — Abivajadust [hinnatakse] (hindama) kodukülastusel. (ametlik)',
+        'Loed valla kodulehelt, millal koduteenus käib. — Koduteenust [osutatakse] (osutama) kaks korda nädalas. (ametlik)',
+        'Ema küsib sinult, kuhu avaldus viia. — Taotlus [tuleb] [esitada] (esitama) tema elukoha vallale. (kohustus)',
+        'Isa ei ole valla otsusega rahul. — Otsust on võimalik [vaidlustada] (vaidlustama) 30 päeva [jooksul]. (võimalus ja aeg)',
+        'Hooldad ema ja vajad hädasti puhkust. — Omastehooldajal on [õigus] [puhkusele] (puhkus). (mida sa tohid)',
+        'Naaber küsib, kui palju koduteenus maksab. — Omaosalus on [sõltuvalt] [sissetulekust] (sissetulek) erinev. (sõltuvus)',
+        'Vend küsib, kes maksab käimisraami eest. — Abivahendeid [müüakse] (müüma) soodustusega. (ametlik)',
+        'Selgitad isale lihtsalt, mida valla kiri ütleb. — See [tähendab], et keegi tuleb kaks korda nädalas appi. (lihtsalt)',
+        'Sinu kord — üks abi, mida sina või su lähedane võiks vajada: [… tuleb esitada …|… on õigus …-le|Sõltuvalt …-st …] … (kirjuta terve lause endast)',
+      ], '', 'full', 'g_notice'), { task: 'G03', level: 2 }), 'Mõistad ametlikku teadet ja ütled selle lähedasele lihtsalt edasi.'),
+        'Olukord + konstruktsioon (v6 G26), 9 minutit: vihjes on rea nimi (ametlik, kohustus), sulgudes algvorm — vormi toodab õppija ise. Kontrolli umbisikulist olevikku (hinnatakse, osutatakse, müüakse) ja rektsiooni (õigus + -le, sõltuvalt + -st). „Sinu kord”: päris olukord õppija elust; see võib minna telefonikõnesse. Need olukorrad lähevad ka õppija Harjutasse.'),
+      roomy(draft('c1_054_p_draft', 'kiri valla sotsiaaltöötajale', 'Kirjuta valla sotsiaaltöötajale kirja algus (6–8 lauset): kelle jaoks abi on, mida ta ise ei suuda ja mida palud.', 'täpne abivajadus (mida inimene ise teeb ja milleks vajab abi, mitte „ta on vana ja haige”)', ['abivajadus', 'palun hinnata', 'tuleb', 'õigus …-le'], [6, 8], 'g_use')),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(withInstruction(O('est-c1-054', 'c1_054_t_call'), 'Telefonikõne, 7 minutit. Helistad lähedase nimel valla sotsiaaltöötajale. Kirjelda abivajadust täpselt, küsi järgmised sammud ja kirjuta need üles.'), {
+        title: 'Telefonikõne: isa vajab abi',
+        roleA: 'Helistad oma isa nimel (tema loal). Isa (82) elab üksi, kukkus kuu aega tagasi, ei saa poes käia ega vanni minna, süüa teeb ise. Sina elad kolme tunni kaugusel ja oled ise oma koormuse piiril. Küsi: kuidas taotleda, kui kaua hindamine võtab, mis on omaosalus, kas sul on õigus puhkusele. Kirjuta lõpuks kolm sammu üles ja korda need sotsiaaltöötajale.',
+        roleB: 'Oled valla sotsiaaltöötaja. Selgita: taotlus, isa nõusolek, kodukülastus kahe nädala jooksul, omaosalus sõltuvalt sissetulekust, intervallhooldus, et hooldaja saaks taastuda. Räägi alguses ametlikult („Abivajadust hinnatakse …”). Varjatud info: kuni hindamiseni saab vald juba homsest tuua isale kaks korda nädalas toitu koju. Ütle see ainult siis, kui helistaja kirjeldab täpselt, mida isa ise ei suuda (poes käia).',
+        hiddenInfo: true,
+        phrasesA: 'Ma helistan oma isa nimel …\nTa ei suuda ise …, aga …\nKas ma sain õigesti aru, et …?',
+        phrasesB: 'Abivajadust hinnatakse …\nTaotlus tuleb esitada …\nKuni hindamiseni on võimalik …',
+      })), 'Telefonikõne: leiad lähedasele abi ja saad aru, mida tuleb järgmiseks teha.'),
+      'phone', ['Ma helistan … nimel', 'Mida tähendab …?', 'Kas ma sain õigesti aru, et …?'],
+      'Kirjelda abivajadust nii täpselt, et sotsiaaltöötaja pakub kiiret ajutist abi; korda lõpus kolm sammu koos tähtaegadega.', { task: 'S16', fluency: true }),
+        'Põhiülesanne (phone, telefonikõne), 15 minutit: 1 min kaartide lugemist, 7 min kõnet (istuge seljaga teineteise poole, et ei näeks nägu), siis vahetage rollid (teine olukord: noor ema, kelle lapsel on erivajadus ja kes vajab tugiisikut). Varjatud info (toit koju kuni hindamiseni) tuleb välja ainult täpse abivajaduse kirjelduse peale. Õnnestunud, kui helistaja kirjeldab, mida isa ise teeb ja ei suuda, küsib ametliku sõna tähendust ja kordab lõpus sammud. Kordamissõnad (koormus, taastuma, piir) on kaardil. Üks-ühele: sotsiaaltöötaja oled sina.'),
+      goalOf('g_notice', longExit(exitTalk('c1_054_t_exit', 'Räägi kaks minutit lihtsas keeles: milline abi on isale võimalik ja mida pere peab selleks tegema?', ['Taotlus tuleb esitada … → abivajadust hinnatakse … → see tähendab, et … → omastehooldajal on õigus …'], 'Kas õppija annab ametliku info edasi lihtsamalt (see tähendab, et …) ja kasutab rektsiooni õigesti (õigus + -le, sõltuvalt + -st)?', 'S07'))),
+      selfCheck('c1_054_t_self', ['Kuulsin saatest põhiinfo ja sotsiaaltöötaja hoiaku.', 'Mõistsin ametlikku keelt ja ütlesin selle lihtsalt edasi (hinnatakse, tuleb esitada, õigus …-le).', 'Telefonikõnes kirjeldasin abivajadust täpselt ja kordasin järgmised sammud.'], 'Abi leitud', 'Ma helistan ametisse'),
+      tag(homeTask(homeLines(purpose(B.examWriting('c1_054_t_writeb', 'Kodus: häälsõnum; kiri vallale soovi korral (160–200 sõna).', `${OPTIONAL} Häälsõnum: õele või vennale — mis vald pakub ja mida peate tegema. ${HARJUTA}`, 'kiri', { words: [160, 200] }), 'Häälsõnum on selle tunni kodutöö; kiri vallale on lisaharjutus.'), 10)), { task: 'W16', main: true }),
+      writingRubric('c1_054_t_crit', 'Hindamisjuhend: kiri valla sotsiaaltöötajale (12 punkti).', 'Piiripealne näidis (7/12): kiri on 190 sõna ja viisakas, kuid abivajadus on üldine („isa on vana ja haige, vajab abi”), palve on viimases lauses ja kontaktandmed puuduvad. Hinnang: ülesanne 2, ülesehitus 2, sõnavara 1 (ebatäpne), grammatika 2 („abivajadus hinnatakse”, „õigus puhkust”). Mida parandada: mida isa ise teeb ja mida ei suuda, palve esimeses lõigus, isa nõusolek, umbisikulise sihitis osastavas, õigus + -le.'),
+    ],
+  }),
+
+  'est-c1-055': retire('est-c1-055', {
+    title: 'Vananemine ja demograafilised muutused',
+    canDo: 'Ma räägin vallavolikogu väitlusel andmetele toetudes ja kirjeldan andmeid täpselt (kasvab …-lt …-le, võrra, iga kolmas, prognoosi järgi); loen artiklit ja valin lünka sobiva lause; kodus teen kahe tabeli kokkuvõtte (160–200 sõna).',
+    template: 'v4',
+    teacherPage: P055,
+    discover: [
+      teach(revision('c1_055_d_rev', 'est-c1-054', 'kirjas vallale, häälsõnumis või selle mustandis', 'G13'), `${planNote(P055)}\n„Parandatud versioon”: vt ploki juhend. Avaküsimus pärast seda: „Kas sinu kodukohas on rohkem lapsi või eakaid kui kümme aastat tagasi?”`),
+      tag(withReview(B.vocab('c1_055_d_vocab', 'Tunni sõnad.', ['rahvastiku vananemine — eakate osakaalu kasv elanike seas', 'osakaal — osa tervikust protsentides', 'prognoos — põhjendatud ennustus tuleviku kohta', 'tööealine — 15–64-aastane inimene', 'ülalpeetavate määr — mittetöötavate arv ühe töötaja kohta', 'sündimus — laste sündide arv rahvastikus', 'protsendipunkt — kahe protsendi vahe', 'eakas — vanemas eas inimene', 'vanuseline diskrimineerimine — kellegi kohtlemine halvemini tema vanuse pärast', 'hõbedane majandus — eakatele mõeldud tooted ja teenused', 'põlvkondadevaheline — eri vanuses inimeste vahel', 'suundumus — muutuse üldine suund']),
+        ['koduteenus', 'omastehooldaja', 'abivajadus']), { topic: ['rahvastiku vananemine', 'osakaal', 'prognoos', 'tööealine', 'ülalpeetavate määr', 'sündimus', 'protsendipunkt', 'vanuseline diskrimineerimine', 'hõbedane majandus', 'põlvkondadevaheline', 'suundumus'] }),
+      teach(tag(B.reading('c1_055_d_read2', 'Lugemine: vali lünka sobiv lause.', 'Loe teksti. Lünkadesse 1–8 sobivad laused A–J, kaks lauset jääb üle. Küsimustele 9–11 vasta oma sõnadega.', 'Kas vananev ühiskond on probleem?', [
+        'Kui ajalehtedes kirjutatakse rahvastiku vananemisest, on pealkirjad tavaliselt murelikud: pensionid ei jätku, haiglad on ülekoormatud ja tööjõudu jääb puudu. Prognoosi järgi on 2050. aastaks iga kolmas Eesti elanik vähemalt 65-aastane, praegu on see iga viies. (1) …… Demograaf Tiit Kase sõnul ei ole need numbrid siiski ennustus katastroofist, vaid ülesanne, mille lahendamiseks on aega.',
+        '',
+        'Kase selgitusel on probleemi tuum ülalpeetavate määr. Kui täna on ühe vähemalt 65-aastase elaniku kohta umbes kolm tööealist, siis 2050. aastal vähem kui kaks. (2) …… Valikuid on põhimõtteliselt kolm: tõsta makse, vähendada pensione või pikendada tööiga. Eesti on valinud kolmanda tee: pensioniiga on seotud keskmise eluea kasvuga. (3) ……',
+        '',
+        'Samas hoiatab Kask liiga sünge pildi eest. Inimesed ei ela mitte ainult kauem, vaid ka tervemana. (4) …… Paljud eakad tahavad ja suudavad töötada ka pärast pensioniiga, kui töö on paindlik. Nad on vabatahtlikud, vanavanemad ja tarbijad, kelle vajadustele vastavad teenused loovad uusi töökohti. Majandusteadlased nimetavad seda hõbedaseks majanduseks. Kase hinnangul on see turg Eestis alles alguses, kuigi eakate ostujõud kasvab igal aastal.',
+        '',
+        'Sotsioloog Anne Rand näeb suurimat takistust mujal. (5) …… Tööandjad eelistavad sageli nooremaid kandidaate, kuigi vanematel töötajatel on oskusi, mida on raske õpetada: kogemus, rahulikkus kriisis ja oskus juhendada. (6) …… Randi sõnul tuleks luua töökohti, kus eakad saavad jätkata osalise koormusega või mentorina, selle asemel et neid varakult pensionile saata. Nii jääks ka kogemus organisatsiooni alles.',
+        '',
+        'Kõige suurem surve tabab tõenäoliselt hooldust. Vanemas eas sagenevad kroonilised haigused ja paljud vajavad igapäevast abi. (7) …… Kask ja Rand on ühel meelel, et ainult hooldekodude ehitamine ei ole lahendus, sest enamik eakaid soovib elada oma kodus nii kaua kui võimalik. Vaja on koduteenuseid, päevakeskusi ja tuge omastehooldajatele, kelle abivajadust praegu sageli ei märgata.',
+        '',
+        'Artikli lõpus rõhutavad mõlemad uurijad, et demograafilised muutused toimuvad aeglaselt ja on seetõttu hästi prognoositavad. (8) …… Küsimus ei ole selles, kas Eesti vananeb, vaid selles, kas ühiskond kasutab seda aega targalt.',
+        '',
+        '**Laused (kaks jääb üle):** A Tänane seitsmekümneaastane on keskmiselt palju tervem ja aktiivsem kui tema vanavanemad samas eas. B Hooldustöötajaid on aga juba praegu puudu ning puudus kasvab koos eakate arvuga. C Samal ajal väheneb tööealiste inimeste arv, sest sündimus on juba aastakümneid olnud madalam, kui rahvastiku püsimiseks vaja. D Üks Tartu tarkvarafirma võttis tööle kolm pensionieas testijat ja leidis, et nende oskus vigu märgata ületas noorte oma. E See otsus ei ole populaarne, kuid see jagab koormuse põlvkondade vahel ühtlasemalt. F Seetõttu soovitavad uurijad keskenduda eelkõige uute hooldekodude ehitamisele. G Pensionisüsteem, mis põhineb sellel, et tänased töötajad maksavad tänaste pensionäride pensione, satub seetõttu surve alla. H See tähendab, et otsused tuleb teha täna, ka siis, kui nende kasu on näha alles kahekümne aasta pärast. I Tema hinnangul ei ole probleem mitte eakate arv, vaid vanuseline diskrimineerimine, mis tõrjub neid tööturult. J Uuringud näitavad, et vanemad töötajad on noorematest vähem motiveeritud ja õpivad aeglasemalt.',
+      ], [
+        ['Lünk 1', 'C'], ['Lünk 2', 'G'], ['Lünk 3', 'E'], ['Lünk 4', 'A'], ['Lünk 5', 'I'], ['Lünk 6', 'D'], ['Lünk 7', 'B'], ['Lünk 8', 'H'],
+        ['Miks ei pea demograaf rahvastiku prognoosi katastroofiks?', 'muutused on aeglased, aega on|seda saab lahendada'],
+        ['Mida tahab sotsioloog öelda, kui nimetab suurimaks takistuseks diskrimineerimist?', 'probleem on suhtumises|mitte arvus, vaid hoiakus'],
+        ['Kuidas suhtuvad uurijad ainult hooldekodude ehitamisse ja miks?', 'kriitiliselt, eakad tahavad elada kodus|ei pea seda piisavaks'],
+      ]), { task: 'R18', level: 1, harno: 'R2' }),
+        'Lugemine, 21 minutit (Harno C1 R2 vorm: 8 lünka, 10 lauset, kaks jääb üle; C1 plaan §8 p. 2; tunni eksaminurk): 12 min lugemist ja lünki, 3 min küsimusi 9–11, 6 min kontroll koos. Küsi iga lünga juures, mis seob lause eelmise ja järgmise lausega (samal ajal, seetõttu, see otsus, tema hinnangul, aga). Üleliigsed F ja J on tekstiga vastuolus (uurijad ei pea hooldekodusid ainsaks lahenduseks; tekst kiidab vanemate töötajate oskusi). Tekst on KeeleSepa õppetekst (lühendatud ja ümber kirjutatud vanast artiklist c1_055_d_read, mis on peidetud), uurijad ja firma on väljamõeldud, arvud on näidisandmed.'),
+    ],
+    practice: [
+      teach(tag(B.table('c1_055_p_trend', 'Tabelid 1 ja 2 (näidisandmed) ja tekst.', 'Loe iga rea arvud ja vasta 1–5 sõnaga. Viimased kaks vastust leiad tekstist.', 'Andmed ja küsimus, Vastus', [
+        'Tabel 1, vähemalt 65-aastased: 2025 — 21 %, 2050 (prognoos) — 31 %. Mitme protsendipunkti võrra kasvab osakaal? | [10 protsendipunkti/kümne protsendipunkti võrra/10]',
+        'Tabel 1, tööealised 15–64: 2025 — 63 %, 2050 (prognoos) — 55 %. Kui palju nende osakaal väheneb? | [8 protsendipunkti/kaheksa protsendipunkti võrra/8]',
+        'Tabel 1, lapsed 0–14: 2025 — 16 %, 2050 (prognoos) — 14 %. Kas see muutus on suur või väike? | [väike/2 protsendipunkti]',
+        'Tabel 2, tööealisi ühe vähemalt 65-aastase kohta: 2000 — 4,4 · 2025 — 3,0 · 2040 — 2,3 · 2050 — 1,8. Kui palju väheneb arv aastatel 2000–2050? | [üle kahe korra/2,4 korda/2,6 võrra]',
+        'Millise kolmest teest on Eesti teksti järgi pensionide jaoks valinud? (lõik 2) | [tööea pikendamine/pensioniea tõstmine]',
+        'Kus soovib tekstis enamik eakaid elada nii kaua kui võimalik? (lõik 5) | [oma kodus/kodus]',
+      ], 'g_read'), { task: 'R05', level: 1 }), 'Tabelid ja tekst, 4 minutit (näidisandmed, vana plokk c1_055_d_data on peidetud): õppija loeb arvud ja seob need teksti mõttega. Need read on vormiülesande, kokkuvõtte (Harno W1) ja väitluse alus — kokkuvõtte ja väitluse ajal on see leht laual. Küsi lõpuks: kumb muutus on suurem — eakate osakaal või tööealiste arv eaka kohta?'),
+      teach(B.notice('c1_055_d_notice', 'Märka: andmed ja muutus.', [
+        'Muutus: eakate osakaal **kasvab** 21 **protsendilt** 31 **protsendile** (-lt … -le).',
+        'Suurus: tööealiste osakaal väheneb kaheksa protsendipunkti **võrra** (võrra + omastav).',
+        'Murd ja kordne: **iga** **kolmas** elanik on 65+ · tööealisi on eaka kohta üle kahe **korra** vähem.',
+        'Allikas ja kindlus: **prognoosi** **järgi** · **tõenäoliselt** · **eeldusel**, et sündimus ei muutu.',
+        'Võrdlus: **samal** **ajal** **kui** eakate osakaal kasvab, laste osakaal **langeb**.',
+      ], 'full'), 'Reeglikast, 3 minutit. Read on tekstist ja tabelitest. Rõhuta: muutuse algus ja lõpp paaris (-lt … -le või -st … -ni), võrra + omastav, protsent ≠ protsendipunkt, „iga kolmas” (järgarv), kokkuvõttes kindluse sõnad (tõenäoliselt, prognoosi järgi), mitte arvamus. Lase õppijal öelda tabeli 1 üks rida kahel viisil.'),
+      teach(purpose(tag(B.gaps('c1_055_p_data', 'Olukord ja konstruktsioon.', 'Iga rida on olukord, kus räägid või kirjutad andmetest. Kirjuta lünka õige vorm. Viimases reas kirjutad endast.', [
+        'Kirjutad volikogule tabeli 1 kokkuvõtet. — Eakate osakaal [kasvab] 21 [protsendilt] 31 [protsendile] (protsent). (muutus)',
+        'Volikogu liige küsib, kui palju tööealisi väheneb. — Nende osakaal väheneb kaheksa protsendipunkti [võrra]. (suurus)',
+        'Selgitad naabrile prognoosi lihtsalt. — Aastaks 2050 on [iga] [kolmas] elanik vähemalt 65-aastane. (murd)',
+        'Kirjeldad tabelit 2 võrdlusega. — Tööealisi on eaka kohta 2050. aastal üle kahe [korra] vähem kui 2000. aastal. (kordne)',
+        'Kirjutad kokkuvõttesse, kust arv pärineb. — [Prognoosi] [järgi] väheneb laste osakaal 14 protsendini. (allikas)',
+        'Sa ei ole tuleviku suhtes päris kindel. — Hooldustöötajate puudus süveneb [tõenäoliselt]. (kindlus)',
+        'Prognoos kehtib ainult ühel tingimusel. — See kehtib, [eeldusel], et sündimus ei muutu. (kindlus)',
+        'Võrdled kokkuvõttes kahte muutust. — [Samal] [ajal] [kui] eakate osakaal kasvab, laste osakaal [langeb] (langema). (võrdlus)',
+        'Sinu kord — üks muutus sinu linnas, koolis või suguvõsas: [… kasvab …-lt …-le|Iga …|Samal ajal kui …] … (kirjuta terve lause endast)',
+      ], '', 'full', 'g_notice'), { task: 'G03', level: 2 }), 'Kirjeldad arve täpselt ja ilma hinnanguta, nagu Harno kokkuvõttes nõutakse.'),
+        'Olukord + konstruktsioon (v6 G26), 9 minutit: vihjes on rea nimi (muutus, suurus, kindlus), sulgudes algvorm — vormi toodab õppija ise. Kontrolli -lt … -le paari, võrra + omastavat ja järgarvu „iga kolmas”. „Sinu kord”: päris muutus õppija elust. Need olukorrad lähevad ka õppija Harjutasse.'),
+      tag(roomy(draft('c1_055_p_draft', 'kahe tabeli kokkuvõte', 'Kirjuta tabelite 1 ja 2 kokkuvõtte algus (6–8 lauset): peamine suundumus ja kaks võrdlust arvudega, ilma oma arvamuseta.', 'objektiivsus (andmed ja võrdlus, ilma hinnanguta „see on kohutav”)', ['tabelitest nähtub', 'kasvab …-lt …-le', 'võrra', 'samal ajal kui'], [6, 8], 'g_use')), { task: 'W16' }),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(withInstruction(O('est-c1-055', 'c1_055_t_council'), 'Väitlus volikogus, 7 minutit. Kas vald ehitab uue hooldekodu või paneb raha koduteenustesse? Toetuge tabelitele.'), {
+        title: 'Väitlus: hooldekodu või koduteenus?',
+        roleA: 'Oled volikogu liige, kes toetab koduteenuseid. Argumendid: enamik eakaid soovib elada kodus; omastehooldaja vajab tuge, et ta ei põleks läbi; koduteenus on odavam ühe inimese kohta. Too vähemalt kaks arvu tabelitest. Ava 1 minutiga, vasta vastase argumendile ja lõpeta 1-minutilise kokkuvõttega.',
+        roleB: 'Oled volikogu liige, kes toetab uut 60-kohalist hooldekodu. Argumendid: tabelite järgi kasvab väga eakate arv; hooldekodus on ööpäevane abi; abivajadus muutub raskemaks ja koduteenus ei jõua kõigini. Too vähemalt kaks arvu. Ava 1 minutiga, vasta vastase argumendile ja lõpeta kokkuvõttega.',
+        phrasesA: 'Prognoosi järgi …\nSamal ajal kui …, …\nKoduteenus maksab ühe inimese kohta …',
+        phrasesB: 'Tabelist nähtub, et …\nTõenäoliselt …\nKoduteenus ei jõua …',
+      })), 'Väitlus: kaitsed oma seisukohta andmetega ja otsid lõpus kompromissi.'),
+      'debate', ['Prognoosi järgi …', 'Samal ajal kui …, …', 'Ma möönan, et …, kuid …'],
+      'Pärast väitlust sõnastage koos üks kompromissettepanek volikogule: mida vald teeb esimesel ja mida viiendal aastal.', { task: 'S15', fluency: true }),
+        'Põhiülesanne (debate, väitlus), 16 minutit: 1 min kaartide lugemist, 7 min väitlust (avasõnad 1 + 1 min, vaba arutelu 4 min, kokkuvõtted 1 min), 2 min ühist kompromissi, siis vahetage pooled. Õnnestunud, kui mõlemad toovad tabelitest vähemalt kaks arvu õige muutuse keelega (-lt … -le, võrra), vastavad vastase argumendile möönduse kaudu ja lõpus on konkreetne kompromiss. Kordamissõnad (koduteenus, omastehooldaja, abivajadus) on kaartidel. Üks-ühele: hooldekodu pool oled sina.'),
+      goalOf('g_notice', longExit(exitTalk('c1_055_t_exit', 'Esita kahe minutiga tabelite peamine suundumus ja üks järeldus, mida vald peaks sellest tegema.', ['Tabelitest nähtub, et … → kasvab …-lt …-le → samal ajal kui … → prognoosi järgi … → seetõttu peaks vald …'], 'Kas õppija kirjeldab andmeid täpselt (-lt … -le, võrra, iga kolmas) ja eristab andmeid (kokkuvõte) oma järeldusest?', 'S11'))),
+      selfCheck('c1_055_t_self', ['Valisin lünkadesse laused teksti loogika järgi ja oskan seda põhjendada.', 'Kirjeldasin andmeid täpselt (kasvab …-lt …-le, võrra, iga kolmas, prognoosi järgi).', 'Väitluses toetusin arvudele ja vastasin vastase argumendile.'], 'Andmed räägivad', 'Ma tõlgendan andmeid'),
+      tag(homeTask(homeLines(purpose(B.examWriting('c1_055_t_summaryb', 'Kodus: kahe tabeli kokkuvõte (160–200 sõna).', `Lõpeta mustand: peamine suundumus, kolm võrdlust arvudega ja üks neutraalne järeldus. Arvamust ei anna. ${HARJUTA}`, 'kokkuvõte', { words: [160, 200] }), 'Harno C1 kirjutamise 1. osa: andmete kokkuvõte ilma arvamuseta.'), 10)), { task: 'W16', main: true }),
+      writingRubric('c1_055_t_crit', 'Hindamisjuhend: kahe tabeli kokkuvõte (12 punkti).', 'Piiripealne näidis (7/12): kokkuvõte on 175 sõna, kuid loetleb kõik arvud järjest ilma võrdluseta, lõpetab arvamusega („see on väga hirmutav ja valitsus peab midagi tegema”) ja segab protsenti ja protsendipunkti. Hinnang: ülesanne 1 (arvamus), ülesehitus 2, sõnavara 2, grammatika 2 („kasvab 21 protsendist 31 protsendile”, „iga kolmandas”). Mida parandada: alguses peamine suundumus, kolm võrdlust, -lt … -le paar, neutraalne järeldus ilma arvamuseta.'),
+    ],
+  }),
 };
 
 export const LESSONS = { ...LESSONS_A, ...LESSONS_B };
