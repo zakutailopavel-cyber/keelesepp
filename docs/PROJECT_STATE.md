@@ -7,6 +7,25 @@
 - Kontrollid: vitest lesson-recording/students/learner → 83 faili, 620 testi läbi; `npm run lint` → 0 viga (117 vana hoiatust); `npm run build` → läbi; `node tools/speech-calibration/loo.mjs` → täna 4/8, parim 5/8, LOO 3/8.
 - Piirangud: 8 hinnangut on kalibreerimiseks liiga vähe; ettelugemist väljaspool CRM-i teksti v2 profiil ei näe (E).
 - Järgmine ohutu samm: kontrollija vaatab PR-i üle; omanik hindab veel ≥ 12 õpilast (kokku ≥ 20), siis `loo.mjs` uuesti.
+## 2026-12-09 — Harjuta grammatika: kursus toimunud tundide järgi (agent/harjuta-grammar-fix)
+
+- Main kontrollitud: f6490c8 (2026-12-09). Haru `agent/harjuta-grammar-fix`, draft-PR. Roll arendaja. Ainult sait: reeglid, funktsioonid ja Firestore'i andmed muutmata, deploy'd pole vaja.
+- Põhjus (production ainult lugemine, 24 Harjuta kontot): kursus valiti ainult kaardi taseme järgi (`practiceCourseFor`), õpetaja tunnid olid aga teisest kursusest (kaart B1→B2, tunnid `a2b1-*`; kaart A2→B1, tund `a2-001` jne). 10 eesti keele kontol oli `coveredPool` tühi → lauseharjutuses polnud ühtegi kursuse lauset; 2 kontol, kus `practice.grammar` oli, oli `points: 0`. Kirjutamine (`presence.saveGrammar`, reegel `validPresence`) töötab.
+- Parandus: `heldPracticeCourse()` + `courseOfLessonId()` (`a2-`/`a2b1-`/`b1b2-`/`est-c1-`) — sama reegel nagu „Õpilase aju” `heldCourse` (3 uusimat põhiliini tundi, ≥ 2 tundi); muidu kaardi kursus, kui seal on midagi toimunud, muidu uusima toimunud tunni kursus. `practiceCourseFor(student, lessons)` kasutavad Harjuta, avaleht ja `KokkuvoteTab`.
+- Päris kujud pärast parandust: 10-st tühjast 8 saavad 7–8 kursuse lauset, 2–5 grammatikateemat; tühjaks jäävad konto ilma tundideta ja konto ainult inglise / Õppevara-väliste tundidega. Inglise keele kaartidel Harjuta grammatikat pole (endine piirang).
+- Failid: `crm-v2/src/features/practice/studentPractice.js`, `heldCourse.test.js` (uus), `crm-v2/src/features/students/{StudentPracticePage.jsx,StudentDashboardPage.jsx,KokkuvoteTab.jsx}`, labor `crm-v2/harjuta-lab.html` + `src/test/harjutaLab/main.jsx`, `docs/review/harjuta-grammar-2026-12/harjuta-390.png`.
+- Kontrollid: vitest practice/learner/students → 74 faili, 630 testi läbi; `npm run lint` → 0 viga (117 vana hoiatust); `npm run build` → läbi; Playwright labor 390 px, konsoolis 0 viga.
+- Piirangud: 12 kontol oli kursus juba õige, aga lauseharjutust pärast 2026-12-01 pole lõpetatud — see on kasutus, mitte kood. Õpilane näeb nüüd teise kursuse teemasid kui kaardil (nagu „Õpilase aju”).
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast väljalaset kontrollida nädala pärast `practice.grammar.points` samadel kontodel.
+## 2026-12-09 — Laste vestlusklubi: hind 24 € ja venekeelne leht /ru/lasteklubi (agent/lasteklubi-price-ru)
+
+- Main kontrollitud: f6490c8 (2026-12-09). Haru `agent/lasteklubi-price-ru`, draft-PR. Roll arendaja. Ainult avalik sait www.epkoolitus.ee (vercel CLI, EI deploy'tud). CRM, reeglid, funktsioonid, andmed muutmata.
+- Omaniku hind: 24 € kohtumine, 2 tundi (2 × 45 min + suupiste). `lasteklubi.html`: vormi all „Kohtumine 24 € · 2 tundi (2 × 45 min + suupiste)” (oli „Esimene tund 25 € · 60 min”), hind ka „Praktiline info” ja chips'ides; RU nupp → `/ru/lasteklubi`, hreflang et/ru/x-default oma lehtedele.
+- Uus `ru/lasteklubi.html` (sama v2 makett, vene keeles vanematele; ET → `/lasteklubi`; menüü lingid eesti lehtedele, sest neil pole vene versiooni). Vorm sama: `site-form.js` → websiteLeadApi, `locale: ru`; `<option value>` eesti keeles, et kool saaks sama teksti. `site-form.js`: kasutaja veateated vene keeles, kui `<html lang="ru">` (eesti lehed muutmata).
+- `vercel.json` rewrite + Content-Type `/ru/lasteklubi(/)`; `.vercelignore` `!/ru/lasteklubi.html` (kaetud ka `!/ru`-ga); `sitemap.xml` uus URL. `ru/index.html` (vana kujundus) ei sisalda lasteklubi linki — muutmata.
+- Vanus, päev, kellaaeg, grupid muutmata (omanik pole andnud).
+- Kontrollid: Playwright staatika (python http.server) 390 / 1200 px mõlemal lehel: horisontaalset kerimist pole, JS-vigu 0, keelelingid õiged, tühi saatmine RU lehel → „Пожалуйста, напишите имя и e-mail.”; `vercel.json` JSON korras. Pildid `docs/review/lasteklubi-price-ru-2026-12/`. Päris päringut ei saadetud.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast ühendamist omaniku loal `vercel` CLI väljalase ja kontroll, et /ru/lasteklubi avaneb.
 
 ## 2026-12-09 — „Õpilase aju”, teine ring päris andmete järgi N1–N10 (agent/mozg-fix-round2)
 
