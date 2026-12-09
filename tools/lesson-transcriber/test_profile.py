@@ -254,3 +254,23 @@ def test_info_short_answers_only_have_no_long_turns_and_lemma_levels_count_once(
     monkeypatch.setattr(sp, '_LEVELS', None)
     r = sp.lesson_profile(lines)
     assert r['info']['lexB1Share'] == round(100 * 1 / 7, 1)       # elama, meeldima, kohv, töötama, pood, sõitma, buss: 1 of 7
+
+
+# ── revision 1 (2026-12-10): the recogniser spoils reading aloud; fuzzy match by stems in the same order ──
+def test_r1_misheard_reading_is_left_out_but_own_words_about_the_sheet_count():
+    # read from WORKSHEET, but the recogniser changed endings, dropped and misheard words (exact n-grams fail)
+    misheard = ['Turistit jalutava kitsastes tänavates ja vaatava kõrge kirikutornid, mis näha juba kauge mere.',
+                'Talvel seisab platsil suure jõulukuuse ja seal jõuluturu, kus müüakse soojad sokid ja piparkoogid.']
+    # the learner's own answer about the sheet: the sheet's words, other order, own sentence
+    own_about = 'Mulle meeldib jõuluturg, sest seal on piparkoogid ja sooja jooki ning Raekoja plats on talvel ilus.'
+    grams = sp.source_grams([WORKSHEET])
+    src = [sp.stems(WORKSHEET)]
+    for s in misheard:
+        assert sp.read_overlap(s, grams) < sp.READ_OVERLAP
+        assert sp.read_fuzzy(s, src) >= sp.READ_FUZZY
+    assert sp.read_fuzzy(own_about, src) < sp.READ_FUZZY
+    assert sp.read_fuzzy('Ma elan Tartus.', src) == 0.0          # too few content words to judge
+    p = sp.lesson_profile(lines_of(misheard + [own_about] + OWN), sources=[WORKSHEET])
+    assert p['readAloud']['sentences'] == 2 and p['readAloud']['fuzzy'] == 2
+    assert p['revision'] == sp.REVISION and p['version'] == 2
+    assert any('jõuluturg' in x['text'] for x in p['examples']) or p['words'] > sp.lesson_profile(lines_of(OWN))['words']

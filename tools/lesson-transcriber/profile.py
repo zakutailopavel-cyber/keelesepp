@@ -20,6 +20,10 @@ Tests (fictional lessons only, never real transcripts — the repository is publ
 Version 2 (owner 2026-12-09, „если это будет точное — да”), so that the level formula is not fooled:
 - a sentence the learner reads aloud from the worksheet or repeats after the teacher (≥ 70 % of its word n-grams are in
   the worksheet texts or the teacher's line before) is left out of everything and only counted in `readAloud`;
+- revision 1 (2026-12-10, analyzer check on a real lesson): the speech recogniser spoils read-aloud text (median exact
+  n-gram overlap of read sentences was 0.31), so a sentence also counts as read when ≥ 60 % of its content words
+  (≥ 5 of them, 5-letter stems, without small function words) come IN THE SAME ORDER inside a short window of one
+  worksheet text (`read_fuzzy`). A learner's own answer that reuses the sheet's words scored ≤ 0.5 on the checked lessons;
 - sentence length and the subordinate share are measured on the learner's own statements (sentences of ≥ 3 words);
   short answers („jah”, „ei tea”, „okei”) are counted apart in `shortAnswers`;
 - a case or a tense counts as a kind the learner uses only when it occurs ≥ 3 times and ≥ 0.5 times per 100 words
@@ -63,6 +67,13 @@ KIND_MIN = 3            # a case / tense counts as used only with at least this 
 KIND_PER100 = 0.5       # … and at least this many per 100 learner words
 READ_OVERLAP = 0.7      # this share of a sentence's word n-grams in the worksheet / the teacher's line = read or repeated
 READ_MIN_WORDS = 3      # shorter sentences are not checked (their n-grams are everywhere)
+READ_FUZZY = 0.6        # revision 1: this share of the content-word stems in the same order in a worksheet window = read
+READ_FUZZY_MIN = 5      # … only for sentences with at least this many content words (shorter ones match by chance)
+STEM = 5                # letters of a word kept for the fuzzy match (case endings and misheard endings are ignored)
+FUZZY_STOP = {'ja', 'on', 'et', 'ma', 'sa', 'see', 'kui', 'ei', 'ka', 'ta', 'mis', 'kes', 'aga', 'või', 'oma', 'siis', 'seda',
+              'selle', 'nii', 'nad', 'me', 'te', 'mina', 'sina', 'tema', 'kas', 'veel', 'väga', 'ole', 'olen', 'oli', 'okei',
+              'jah', 'noh', 'mhm', 'no', 'siin', 'seal'}
+REVISION = 1            # rules of version 2 fixed on 2026-12-10 (fuzzy read-aloud, V2 attribute, tuleb + da, map)
 LONG_TURN_WORDS = 20    # info.longTurnShare: a turn of at least this many own words is a long turn
 # info.b2Connectors: connectors that grow only from B2 on (EVKK medians per 100 words: A2 0, B1 0, B2 0.4, C1 0.8)
 INFO_CONNECTORS = {'seega', 'sellegipoolest', 'kuigi', 'samas', 'ometi', 'seetõttu', 'siiski', 'pealegi', 'niisiis',
@@ -178,6 +189,37 @@ def read_overlap(sentence, grams):
     n = ngram_size(len(w))
     own = [tuple(w[i:i + n]) for i in range(len(w) - n + 1)]
     return sum(1 for g in own if g in grams[n]) / len(own) if own else 0.0
+
+
+def stems(text):
+    """The content-word stems of a text for the fuzzy read-aloud match (words of ≥ 3 letters, no function words)."""
+    return [w[:STEM] for w in norm_words(text) if len(w) >= 3 and w not in FUZZY_STOP]
+
+
+def _lcs(a, b):
+    prev = [0] * (len(b) + 1)
+    for x in a:
+        cur = [0]
+        for j, y in enumerate(b):
+            cur.append(prev[j] + 1 if x == y else max(prev[j + 1], cur[j]))
+        prev = cur
+    return prev[-1]
+
+
+def read_fuzzy(sentence, source_stems):
+    """The share of the sentence's content-word stems found in the same order inside one window (2 × n + 4 stems) of one
+    worksheet text; 0 for sentences with fewer than READ_FUZZY_MIN content words. `source_stems`: [stems(text), …]."""
+    w = stems(sentence)
+    if len(w) < READ_FUZZY_MIN:
+        return 0.0
+    need, best, width = set(w), 0.0, 2 * len(w) + 4
+    for s in source_stems:
+        pos = [p for p, x in enumerate(s) if x in need]
+        if len({s[p] for p in pos}) / len(w) <= best:
+            continue
+        for p in pos:
+            best = max(best, _lcs(w, s[p:p + width]) / len(w))
+    return best
 
 
 def tokens_of(sentence):
@@ -442,6 +484,7 @@ def analyse_lines(lines, sources=None):
     """Per sentence of the learner's lines: its words, the errors found (kind, evidence) and the constructions used.
     A sentence read from the worksheet (`sources`) or repeated after the teacher (the line's `prev`) gets read=True."""
     grams = source_grams(sources)
+    src_stems = [x for x in (stems(t) for t in sources or []) if x]
     out = []
     turn, count, last_prev = None, 0, object()
     for line in lines:
@@ -459,10 +502,11 @@ def analyse_lines(lines, sources=None):
         prev = source_grams([line.get('prev')]) if line.get('prev') else None
         for s in sentences(text):
             overlap = max(read_overlap(s, grams), read_overlap(s, prev) if prev else 0.0)
+            fuzzy = overlap < READ_OVERLAP and read_fuzzy(s, src_stems) >= READ_FUZZY
             words, found, uses = analyse_sentence(s, is_question_sentence(s))
             if words:
                 out.append({'text': s, 'startMs': line.get('startMs'), 'words': words, 'found': found, 'uses': uses,
-                            'read': overlap >= READ_OVERLAP, 'turn': turn})
+                            'read': overlap >= READ_OVERLAP or fuzzy, 'fuzzy': fuzzy, 'turn': turn})
     return out
 
 
@@ -550,14 +594,15 @@ def lesson_profile(lines, word_levels=None, sources=None):
             break
 
     return {
-        'version': VERSION, 'engine': ENGINE,
+        'version': VERSION, 'revision': REVISION, 'engine': ENGINE,
         'lines': sum(1 for l in lines if str(l.get('text') or '').strip()), 'sentences': len(sents), 'words': len(words_all),
         # sentence length = the learner's own statements (≥ 3 words); avgAll = every sentence, as in version 1
         'sentenceLength': {'avg': round(sum(lens) / max(1, len(lens)), 1), 'avgAll': round(sum(lens_all) / max(1, len(lens_all)), 1),
                            'max': max(lens_all or [0]), 'long': sum(1 for n in lens if n >= 8)},
         'statements': {'count': len(statements), 'words': sum(lens), 'share': round(100 * len(statements) / max(1, len(sents)))},
         'shortAnswers': {'count': len(sents) - len(statements), 'share': round(100 * (len(sents) - len(statements)) / max(1, len(sents)))},
-        'readAloud': {'sentences': len(read), 'words': sum(len(s['words']) for s in read)},
+        'readAloud': {'sentences': len(read), 'words': sum(len(s['words']) for s in read),
+                      'fuzzy': sum(1 for s in read if s.get('fuzzy'))},
         'subordinate': {**sub, 'sentences': with_sub, 'share': round(100 * with_sub / max(1, len(statements)))},
         'cases': cases, 'caseKinds': len(case_used), 'caseKindsUsed': case_used,
         'tenses': tenses, 'tenseKinds': len(tense_used), 'tenseKindsUsed': tense_used,
