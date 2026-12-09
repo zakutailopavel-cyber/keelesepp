@@ -360,6 +360,72 @@ with ≥ 3 counted lessons, the research harness with ≥ 3 analysed lessons, so
 **Next (when there is more data):** with 16 learners a 0.03 change is inside the noise; re-run `quality.mjs` monthly and
 at ≥ 30 learners per course try again: err with its own reliability weight, a lower voc weight, a length-aware cas.
 
+## EVKK võrdlus: the norms against learner texts with a known level (2026-12-09)
+
+Owner 2026-12-09: „берём EVKK и сверяем данные”. Source: Eesti vahekeele korpus (EVKK) in ELLE, Tallinn University
+(https://elle.tlu.ee; the old evkk.tlu.ee redirects there, `vers1` is broken). **License:** ELLE „Meist” — „ELLE tarkvara
+on kasutatav MIT-litsentsi alusel ja EVKK tekstikogu CC BY 4.0 litsentsi alusel. Palume viidata Tallinna Ülikooli
+digitehnoloogiate instituudile ja leheküljele elle.tlu.ee.” The download window says „Litsents: CC BY 4.0” too. So
+internal analysis is allowed with attribution; the repository keeps only aggregated numbers (the texts carry the
+writers' background data — never committed, they stay in `/tmp/evkk`). Access: the public ELLE API, the same calls as
+„Päring” → „Laadi alla”, no login (`POST /api/texts/detailneparing`, `POST /api/texts/tekstidfailina`); 9 list queries
+and 8 ZIP downloads with pauses.
+
+**What the corpus has:** subcorpus „Eesti keele tasemeeksamid” (`clWmOIrLa`, 8 520 texts, 1 065 with a level: A2 303,
+B1 290, B2 243, C1 229 — the level of the exam taken; passed or not is not public) and „Eesti keel teise keelena”
+(`cFOoRQekA`, level assessed by ≥ 2 specialists: A2 92, B1 297, B2 152, C1 46). **No spoken subcorpus** (only 2 written
+„kõne” exercise texts) and **no public error annotation** → errors are counted by our own rules (profile.py).
+
+**Method** (`tools/speech-calibration/evkk.py` download / profile → `evkk.mjs`): every text goes through the same
+`profile.py` v2 as a lesson (one text line = one learner line, no worksheet sources). Texts with ≥ 150 words (as
+`MIN_WORDS`): 1 067 of 1 652. Medians (quartiles: `node tools/speech-calibration/evkk.mjs`):
+
+| EVKK level (both subcorpora) | n | words | len | sub % | cas | ten | err /100 | voc % | today's score → step |
+|---|---|---|---|---|---|---|---|---|---|
+| A2 | 126 | 165 | 6.9 | 0 | 6 | 2 | 7.3 | 18.9 | 2.42 → A2+ |
+| B1 | 325 | 238 | 9.4 | 31 | 8 | 2 | 5.2 | 16.8 | 3.25 → B1 |
+| B2 | 345 | 250 | 11.0 | 40 | 8 | 2 | 3.7 | 23.5 | 3.57 → B1+ |
+| C1 | 271 | 277 | 12.9 | 45 | 9 | 2 | 2.8 | 36.6 | 3.85 → B2− |
+| *our speech, owner A2 / B1 / B2 (4 / 3 / 1 learners)* | | 325 / 604 / 676 | 5.3 / 7.4 / 7.6 | 17 / 28 / 28 | 6.8 / 9 / 9 | 2 / 2 / 2 | 5.5 / 3.9 / 4.6 | 17.5 / 15.9 / 23.1 | |
+
+Level order (share of text pairs of two levels that the score puts in the right order, 0.5 = chance): **today's formula
+0.888**; single measures voc 0.828, len 0.786, err 0.777, sub 0.747, cas 0.679, ten 0.612.
+
+**Writing vs speech:** comparable — voc (the same values at the same level, and the same A2 ≥ B1 inversion), cas (speech
+lessons are longer, ~500 words, and reach the same 6–9 kinds), ten (2 kinds at every level in both: it separates nothing
+above A2). Not comparable — len (speech ≈ 0.78 × writing at the same level), sub (A2 exam letters have none, A2 speech
+17 % from „kui / et / kas” in dialogue), err (speech has fewer errors per 100 words at the same level, and 63 % of speech
+errors are `form` — non-existent forms, partly ASR / cut words — against 40–45 % in writing, where V2 is 35–46 %).
+
+**Where our anchors sit:** voc [20, 35, 50] is far above both (written C1 median 36.6 ≈ our B1 start); cas B2 start 10
+and ten B1 start 3 are hardly ever reached; err B2 start 3 ≈ the written B2/C1 border. So the top of the scale is
+compressed: written B2 comes out B1+, C1 comes out B2−. A2 and B1 land on their own step.
+
+**Candidates checked** (speech: `speechQuality` on production numbers, read-only, 18 learners / 113 lessons; corpus:
+level order):
+
+| Candidate | reliability | growth /30 d | learner conc. | lesson conc. | owner exact / Σ | corpus order |
+|---|---|---|---|---|---|---|
+| **today** | 0.645 | +0.007 | 0.708 | 0.633 | 4/8 / 5 | 0.888 |
+| all anchors from EVKK (voc 15/20/30, cas 5/7/9, ten 1/2/3, err 7.5/4.7/3.3, len 5/6.4/8) | 0.631 | +0.019 | 0.708 | 0.631 | 1/8 / 9 | 0.885 |
+| voc 15/20/30 (also 14/18/22, 12/17/22, 12/20/28, 14/22/30) | 0.628–0.637 | +0.015…0.022 | 0.708–0.723 | 0.631–0.636 | 1–2/8 / 7–9 | 0.895 (15/20/30) |
+| cas 5/7/9 · ten 1/2/3 · len 5/6.4/8 | 0.632–0.658 | +0.005…0.014 | 0.708–0.738 | 0.621–0.634 | 1–2/8 / 7–8 | — |
+| err 9/6.25/4.45 (writing borders) · 7.5/4.7/3.3 (speech-scaled) | 0.677 · 0.630 | −0.001 · −0.006 | 0.723 · 0.738 | 0.643 · 0.649 | 2/8 / 7 · 4/8 / 6 | — |
+| only the B2 end (cas 5/8/9, voc 20/35/40, err 10/6/3.5) | 0.622 | +0.004 | 0.708 | 0.622 | 1/8 / 8 | 0.888 |
+| len 5/7/8.5 | 0.653 | +0.018 | 0.708 | 0.631 | 4/8 / 5 | 0.886 |
+| weights ten 0.05 → voc 0.15 / ten 0 → voc 0.2 / cas 0.1 → voc 0.15 | 0.637–0.645 | +0.014…0.022 | 0.692–0.723 | 0.627–0.640 | 3–4/8 / 6–8 | 0.899–0.909 |
+
+**Verdict: no change.** Every anchor move towards the corpus lifts all our learners by about a third of a step and the
+owner check falls from 4/8 to 1–2/8; weight moves that help the written order (more voc, less ten) make the speech
+learner order or the owner check worse. Only len 5/7/8.5 is „not worse” everywhere, but its gain (+0.008 reliability)
+is inside the noise (90 % range 0.52–0.73), so it is not taken. What EVKK does tell us: (1) the formula orders 1 067
+independent learner texts by CEFR level well (0.888) — it measures a real level signal, not our lesson setup; (2) the B2
+end is compressed — the B2 anchors of cas / ten / voc can move only when there are B2 learners with an owner level;
+(3) ten is the weakest measure in writing too — the first candidate to lose weight at ≥ 30 learners per course.
+Re-run: `python3 tools/speech-calibration/evkk.py download`, then
+`$HOME/KeeleSeppTranscriber/venv/bin/python tools/speech-calibration/evkk.py profile`, then
+`node tools/speech-calibration/evkk.mjs`.
+
 ## Data and rules
 
 - `lessonRecordings/{invitationId}_{ms}`: `invitationId, teacherUid, teacherName, studentId, studentUid, studentName,

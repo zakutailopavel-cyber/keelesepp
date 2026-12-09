@@ -1,3 +1,14 @@
+## 2026-12-09 — Kõne taseme normid EVKK korpuse vastu (agent/speech-evkk)
+
+- Main kontrollitud: 10b6555 (2026-12-09). Haru `agent/speech-evkk`, draft-PR. Roll arendaja. Ainult uurimus + tööriist: `speechLevel.js`, `profile.py`, reeglid, funktsioonid ja Firestore'i andmed muutmata; production loeti ainult lugemiseks (numbrid).
+- Allikas: EVKK / ELLE (Tallinna Ülikool, elle.tlu.ee), tekstid CC BY 4.0 (viide TLÜ digitehnoloogiate instituudile ja elle.tlu.ee). Avalik API ilma sisselogimiseta; korpuse tekste repos pole (ainult `/tmp/evkk`). Suulist alamkorpust ja avalikku veamärgendust pole.
+- Tulemus: 1 067 teksti (≥ 150 sõna, tasemeeksamid + K2 hinnatud tekstid, A2–C1) sama `profile.py` v2 kaudu; tänane valem järjestab tasemed 0,888 (0,5 = juhus). Skaala ülaots on kokku surutud (kirjalik B2 → B1+, C1 → B2−); voc-ankrud on mõlemast korpusest kõrgemal, ten ei erista midagi.
+- Kandidaadid (EVKK-ankrud, ainult B2 ots, kaalud): kõik halvendavad omaniku kontrolli (4/8 → 1–2/8) või õpilaste järjestust; len 5/7/8,5 on müra piires → **ankrud ja kaalud jäävad samaks**. Tabel: `docs/LESSON_RECORDING.md` „EVKK võrdlus”.
+- Failid: `tools/speech-calibration/evkk.py` (allalaadimine + profiilid), `tools/speech-calibration/evkk.mjs` (ainult koondnumbrid), `docs/LESSON_RECORDING.md`, see kirje.
+- Kontrollid: vitest `src/features/lesson-recording` → 27 faili, 166 testi läbi; `npm run lint` → 0 viga (118 vana hoiatust, `tools/` lint'i all pole); `npm run build` → läbi; `python3 -m py_compile evkk.py` → korras; `node tools/speech-calibration/evkk.mjs` → 1067/1652 teksti, järjestus 0,888; production (ainult lugemine) `speechQuality` → 18 õpilast, 113 tundi, usaldusväärsus 0,645, õpilaste järjestus 0,708, omanik 4/8.
+- Piirangud: eksamitekstide tase = sooritatud eksami tase (kas sooritati, pole avalik); kiri ≠ kõne (len, sub, err pole võrreldavad); B2 ankrute jaoks on vaja B2 õpilasi omaniku hinnanguga.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; B2 ankruid ja ten-kaalu vaadata uuesti, kui omanik on hinnanud ≥ 3 B2 õpilast.
+
 ## 2026-12-09 — Kõne tase v3: süsteemi enda kalibreerimine ilma märgenditeta (agent/speech-level-v3)
 
 - Main kontrollitud: 0989121 (2026-12-09). Haru `agent/speech-level-v3`, draft-PR. Roll arendaja. Ainult sait: reeglid, funktsioonid, `profile.py` ja Firestore'i andmed muutmata; production loeti ainult lugemiseks.
