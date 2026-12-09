@@ -298,6 +298,68 @@ appended to `~/KeeleSeppTranscriber/profile-backfill/<date>.jsonl` (outside the 
 Run it on the school Mac (`PROFILE_PYTHON` = the venv) from a fresh `origin/main` copy. Reads: one invitation + one
 `worksheetAssignments` query per student (cached) per lesson.
 
+## Kalibreerimine v3: the system's own quality, without labels (2026-12-09)
+
+Owner 2026-12-09: „калибровка самой системы, а не ученика; для учителя минимум действий; система должна максимально точно
+высчитывать уровень на основе уже имеющихся данных”. No new button or form for the teacher (the trial and the exam entry
+were cancelled). So the formula is judged by three numbers the data already gives
+(`crm-v2/src/features/lesson-recording/speechQuality.js`, pure, vitest; production run, read-only, numbers only:
+`node tools/speech-calibration/quality.mjs`, see its header for `NODE_PATH` / credentials):
+
+- **1a test-retest** — two lessons of one learner ≤ 14 days apart: `reliability` = 1 − (mean squared difference / 2) /
+  variance of all lesson scores (scale-free, 1 = no noise); `noiseToSpread` = lesson noise / spread between learners;
+  `levelJump` = how far the shown level moves between those two lessons.
+- **1b growth** — per learner the least-squares slope of the lesson scores per 30 days; the school mean must not be < 0.
+- **1c separation** — learners of the A2 / A2→B1 / B1→B2 course (the most frequent course of their 3 newest held
+  main-line lessons, curriculum `level` A2 / B1 / B2) must come out in that order: `concordance` = share of learner pairs
+  from two courses in the right order (0.5 = chance); `lessonConcordance` = the same per lesson (course of the journal
+  lesson that day).
+- Owner check: the 8 owner levels (fixture A…H of PR 1672) — only „not worse”, never fitted.
+
+**Research 2026-12-09** (production read-only; 18 learners with ≥ 3 analysed lessons, 122 lessons, 79 retest pairs,
+16 learners with a course; harness = the same metrics; transcripts and course texts stayed on the Mac, not in the
+repository). A difference counts only when a paired bootstrap over learners (400 resamples, 90 %) is not below 0 on
+any of 1a–1c and the owner check does not get worse. Baseline 90 % range: reliability 0.52–0.73, concordance 0.56–0.90
+— so with this few learners only clear changes are visible.
+
+| Candidate | 1a reliability | 1a noise/spread | 1a level jump | 1b growth /30 d (falling) | 1c learners | 1c lessons | owner exact / Σ steps | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| **v2 today** | 0.644 | 0.71 | 0.071 | −0.006 (9/17) | 0.738 | 0.614 | 4/8 / 5 | — |
+| **≥ 60 words in own statements (taken)** | **0.649** | **0.70** | 0.071 | **+0.007 (8/17)** | 0.738 | **0.628** | 4/8 / 5 | never worse in the bootstrap, taken |
+| ≥ 100 words in own statements | 0.644 | 0.71 | 0.072 | +0.010 | 0.738 | 0.636 | 4/8 / 5 | reliability can fall (−0.013) |
+| ≥ 150 words in own statements | 0.537 | 0.81 | 0.073 | +0.008 | 0.713 | 0.647 | 2/8 / 7 | worse |
+| weighted median of lessons | 0.644 | 0.71 | 0.081 | −0.006 | 0.689 | 0.614 | 1/8 / 9 | worse |
+| trimmed mean 10–25 % / Huber | 0.644 | 0.71 | 0.074–0.076 | −0.006 | 0.728–0.738 | 0.614 | 3/8 / 6–7 | worse |
+| lesson weight = own-statement words | 0.644 | 0.71 | 0.070 | −0.006 | 0.738–0.748 | 0.614 | 3–4/8 / 6 | no gain |
+| half-life 20 / 45 / 60 / 90 days; window 60–180 | 0.644 | 0.71 | 0.064–0.078 | −0.006 | 0.728–0.738 | 0.614 | 3–4/8 / 5–7 | no gain (jump ↓, owner ↓) |
+| measures pooled over lessons before scoring | 0.644 | 0.71 | 0.069–0.072 | −0.006 | 0.738 | 0.614 | 2–4/8 / 5–8 | no gain |
+| weights: no voc / no cas / no ten / equal | 0.613–0.651 | 0.70–0.76 | 0.064–0.089 | −0.021…+0.019 | 0.738–0.757 | 0.607–0.634 | 1–3/8 / 6–9 | owner worse |
+| read-aloud: + every course text + all the learner's sheets (≥ 3–4 words) | 0.638–0.647 | 0.68–0.69 | 0.076–0.077 | −0.005…+0.003 | 0.786 | 0.632–0.642 | 3/8 / 6 | **rejected**: a hand check of the extra „read” sentences found mostly free speech that shares everyday 4–5-word phrases with 13 MB of course text (only sentences of ≥ 8 words were really read); owner F +1 |
+| read-aloud: same, only sentences ≥ 6 words | 0.643–0.644 | 0.70–0.72 | 0.072–0.074 | −0.005…+0.013 | 0.728–0.748 | 0.606–0.609 | 3–4/8 / 6–7 | no gain (≥ 8 words: 10 sentences in 40 lessons) |
+| leave out lines the ASR marks `unsure` (> 50 / 30 / 15 / 0 %) | 0.641 → 0.543 | 0.72–0.83 | 0.078–0.094 | −0.007…+0.076 | 0.748 → 0.699 | 0.610 → 0.576 | 3/8 / 7–10 | worse |
+| errors / cases / tenses on own statements only (profile.py) | 0.640–0.647 | 0.70–0.71 | 0.073–0.085 | −0.008…+0.001 | 0.728–0.748 | 0.601–0.616 | 3–4/8 / 6–8 | no gain |
+| cases / tenses in a fixed 100–200-word window (length-free) | single measure 0.26–0.37 (now 0.48) | | | | single 0.44–0.57 (now 0.53) | | | worse: speech length carries real level signal (cas ~ log words r = 0.58) |
+| pace (words / min from the ASR timestamps) | single 0.61–0.63 | | | | **0.36–0.41 (reversed: A2 course fastest)** | | | rejected: segment times are not a level signal |
+| mean / median / 90th turn length, long-turn share, speaking-time share | single −0.01…0.72 | | | | single 0.59–0.67 | | | each weaker than today's formula (0.738) |
+| worksheet accuracy (`worksheetAssignments.score`) as a 2nd signal | retest 0.17 (50 pairs) | | | | 0.72 (10 learners, no A2 course) | | | rejected: too few and too noisy; sheet difficulty follows the course |
+| `progressPoints` kind `exam` | — | | | | | | | none in production (2 points, both `teacher`) |
+
+Single measures of today's formula (for the next try): err is the best separator (0.767 / 0.710) but noisy; voc is almost
+pure noise (noise/spread 1.69, no order between courses); cas reverses B1 / B2 and falls over time (−0.15 / 30 d).
+
+**Taken (formula, no profile change, no backfill):** `enoughSpeech(profile)` = ≥ 150 words **and** ≥ 60 words in own
+statements (`statements.words`, sentences of ≥ 3 words; a profile without the count is judged by words only). A lesson of
+short exercise answers („jah”, „kolm”, „ei tea”) is not free speech: in production one lesson (171 words, 46 in
+statements, 90 % short answers) — the rule mostly guards the coming kids' / A2 lessons. Used by `usableLessons`,
+`speechLevelView` month points and `speechQuality`. After the change (quality.mjs, same production data):
+reliability 0.640 → 0.645, level jump 0.071 → 0.070, growth −0.006 → +0.007 / 30 d (falling 9 → 8 of 17), lesson
+concordance 0.617 → 0.633, learner concordance 0.708 = 0.708, owner 4/8, Σ 5 = unchanged. (quality.mjs counts learners
+with ≥ 3 counted lessons, the research harness with ≥ 3 analysed lessons, so its absolute numbers differ a little.)
+`profile.py` is unchanged (`VERSION = 2`), so the Mac transcriber needs no update and no backfill.
+
+**Next (when there is more data):** with 16 learners a 0.03 change is inside the noise; re-run `quality.mjs` monthly and
+at ≥ 30 learners per course try again: err with its own reliability weight, a lower voc weight, a length-aware cas.
+
 ## Data and rules
 
 - `lessonRecordings/{invitationId}_{ms}`: `invitationId, teacherUid, teacherName, studentId, studentUid, studentName,

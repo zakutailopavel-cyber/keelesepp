@@ -4,7 +4,7 @@
 // React. An estimate from the lesson recordings, never an exam result (the block says so).
 import { coursePath } from '../students/levelProgress.js';
 import { mainSubject } from '../students/subjects.js';
-import { ANCHORS, MIN_WORDS, STEPS, WEIGHTS, WINDOW_DAYS, levelVersion, speechLevel, stepIndex } from './speechLevel.js';
+import { ANCHORS, STEPS, WEIGHTS, WINDOW_DAYS, enoughSpeech, levelVersion, speechLevel, stepIndex } from './speechLevel.js';
 import { profileVersion } from './profileVersion.js';
 
 // the score where a level starts (speechLevel.ANCHORS: A2 = 2, B1 = 3, B2 = 4); C1 is above the formula's scale
@@ -51,7 +51,7 @@ function monthPoints(recordings, at) {
   // the first lesson that counts anywhere (each month then takes its own 120 days; one profile version only)
   const times = (Array.isArray(recordings) ? recordings : []).filter((r) => {
     const p = r?.analysis?.profile || r?.profile;
-    return p && !r?.analysis?.error && version && profileVersion(p) === version && Number(p.words) >= MIN_WORDS;
+    return p && !r?.analysis?.error && version && profileVersion(p) === version && enoughSpeech(p);
   }).map((r) => Date.parse(r?.startedAt || r?.date || '')).filter((t) => Number.isFinite(t) && t <= now);
   const earliest = Math.min(...times, now);
   const out = [];
