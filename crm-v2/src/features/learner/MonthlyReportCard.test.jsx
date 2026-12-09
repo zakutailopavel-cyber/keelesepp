@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
+import { speechGrowthRecordings } from '../../test/kokkuvoteLab/speechGrowthFixture.js';
 import MonthlyReportCard from './MonthlyReportCard.jsx';
 
 const now = Date.parse('2026-11-04T12:00:00+02:00');
@@ -59,5 +60,30 @@ describe('MonthlyReportCard — Kuu kokkuvõte vanemale', () => {
     await waitFor(() => expect(repository.markSent).toHaveBeenCalledWith(expect.objectContaining({ month: '2026-09', channel: 'conversation', language: 'ru' })));
     expect(await screen.findByText('Kokkuvõte saadeti õpilase vestlusesse.')).toBeInTheDocument();
     confirm.mockRestore();
+  });
+
+  it('previews the speech part („Kuidas kõne areneb”), lets the admin edit a sentence or leave it out — no balance', async () => {
+    const repository = repo({ recordings: vi.fn().mockResolvedValue(speechGrowthRecordings()) });
+    const dec = Date.parse('2026-12-09T12:00:00+02:00');
+    render(<MonthlyReportCard student={{ id: 's1', name: 'Mari', parentName: 'Jaan Tamm', preferredLanguage: 'ru', level: 'A2', targetLevel: 'B1', subject: 'Eesti keel' }} user={admin} repository={repository} now={dec} />);
+    expect(screen.getByLabelText('Kuu')).toHaveValue('2026-11');
+    fireEvent.click(screen.getByRole('button', { name: 'Koosta kokkuvõte' }));
+    const box = await screen.findByRole('textbox', { name: /Kontrolli ja paranda/ });
+    const preview = screen.getByRole('region', { name: 'Kõne areng kirjas' });
+    expect(preview).toHaveTextContent('С сентября: A2 → B1−. Цель курса — B1 (пунктир).');
+    expect(preview.querySelector('img')).toHaveAttribute('alt', expect.stringContaining('ноя B1−'));
+    expect(box.value).toContain('Как растёт речь\nС сентября: A2 → B1−. Цель курса — B1 (пунктир).\n• Говорит более длинными предложениями, чем в октябре: в среднем 5 → 6 слов.');
+    expect(box.value).toContain('Оценка по записям уроков, не экзамен.');
+    const first = screen.getAllByRole('textbox').find((el) => el.value.startsWith('Говорит более длинными'));
+    fireEvent.change(first, { target: { value: 'Говорит длиннее.' } });
+    expect(screen.getByRole('textbox', { name: /Kontrolli ja paranda/ }).value).toContain('• Говорит длиннее.');
+    fireEvent.click(screen.getByRole('checkbox', { name: /Lisa kõne areng kirja/ }));
+    expect(screen.getByRole('textbox', { name: /Kontrolli ja paranda/ }).value).not.toContain('Как растёт речь');
+    fireEvent.click(screen.getByRole('checkbox', { name: /Lisa kõne areng kirja/ }));
+    fireEvent.change(screen.getByLabelText('Keel'), { target: { value: 'et' } });
+    expect(screen.getByRole('textbox', { name: /Kontrolli ja paranda/ }).value).toContain('Kuidas kõne areneb\nSeptembrist: A2 → B1−.');
+    expect(screen.getByRole('textbox', { name: /Kontrolli ja paranda/ }).value).not.toMatch(/jääk|остаток|€/);
+    expect(repository.markSent).not.toHaveBeenCalled();
+    expect(repository.send).not.toHaveBeenCalled();
   });
 });

@@ -10,6 +10,9 @@ import { messagesService } from '../../services/firebase/messages.js';
 import { parentReportsService } from '../../services/firebase/parentReports.js';
 import { studentWordsService } from '../../services/firebase/studentWords.js';
 import { localDate } from '../../utils/localDate.js';
+import { courseTarget } from '../lesson-recording/speechLevelView.js';
+import ParentSpeechView from './ParentSpeechView.jsx';
+import { SPEECH_LANGUAGES, parentSpeechSnapshot, speechChanges, speechMessage } from './parentSpeechReport.js';
 import { LANGUAGE_LABEL, REPORT_LANGUAGES, defaultMonth, factsForAdmin, monthFacts, monthLabel, parentMessage, reportLanguage } from './parentMonthReport.js';
 
 const api = {
@@ -41,6 +44,13 @@ export default function MonthlyReportCard({ student, user, repository = api, now
   const [history, setHistory] = useState([]);
   const [busy, setBusy] = useState('');
   const [notice, setNotice] = useState('');
+  // „Kuidas kõne areneb” (owner 2026-12-09): the level month by month + „Mis muutus”; the admin may edit the sentences
+  // or leave the whole part out. Only in Estonian and Russian letters (the template has no other languages).
+  const [speech, setSpeech] = useState(null);
+  const [changes, setChanges] = useState([]);
+  const [withSpeech, setWithSpeech] = useState(true);
+  const [factsRaw, setFactsRaw] = useState(null);
+  const speechOk = SPEECH_LANGUAGES.includes(language);
   const thisMonth = localDate(new Date(now)).slice(0, 7);
 
   useEffect(() => {
@@ -55,11 +65,32 @@ export default function MonthlyReportCard({ student, user, repository = api, now
     const loaded = await Promise.all(SOURCES.map((key) => settle(() => repository[key]?.(student.id, user) || [])));
     const data = Object.fromEntries(SOURCES.map((key, index) => [key, Array.isArray(loaded[index]) ? loaded[index] : []]));
     const result = monthFacts({ month, now, ...data });
+    const snapshot = parentSpeechSnapshot(data.recordings, { month, target: courseTarget(student) });
+    const lines = SPEECH_LANGUAGES.includes(language) ? speechChanges(snapshot, language) : [];
     setFacts(factsForAdmin(result));
-    setText(parentMessage({ facts: result, student, language }));
+    setFactsRaw(result);
+    setSpeech(snapshot);
+    setChanges(lines);
+    setText(compose(result, snapshot, lines, withSpeech));
     setDraftMonth(month);
     setBusy('');
   };
+  function compose(result, snapshot, lines, include, lang = language) {
+    const part = include && SPEECH_LANGUAGES.includes(lang) ? speechMessage(snapshot, lines, lang) : null;
+    return parentMessage({ facts: result, student, language: lang, speech: part });
+  }
+  // the speech part changed (a sentence edited, the part left out): the text is drafted again from the same data
+  const redraft = (lines, include) => { if (factsRaw) setText(compose(factsRaw, speech, lines, include)); };
+  // another language after the draft: the text and the speech sentences are drafted again in it (edits are lost)
+  const chooseLanguage = (lang) => {
+    setLanguage(lang);
+    if (!factsRaw) return;
+    const lines = SPEECH_LANGUAGES.includes(lang) ? speechChanges(speech, lang) : [];
+    setChanges(lines);
+    setText(compose(factsRaw, speech, lines, withSpeech, lang));
+  };
+  const editChange = (index, value) => { const next = changes.map((c, i) => (i === index ? { ...c, text: value } : c)); setChanges(next); redraft(next, withSpeech); };
+  const toggleSpeech = (value) => { setWithSpeech(value); redraft(changes, value); };
   const copy = async () => {
     try { await globalThis.navigator.clipboard.writeText(text); setNotice('Tekst kopeeritud. Saada see vanemale ise ja vajuta siis „Märgi saadetuks”.'); } catch { globalThis.prompt?.('Kopeeri', text); }
   };
@@ -85,12 +116,27 @@ export default function MonthlyReportCard({ student, user, repository = api, now
     <div className="section-heading"><div><span className="eyebrow">Ainult administraatorile</span><h2>Kuu kokkuvõte vanemale</h2></div></div>
     <div className="form-actions">
       <label className="field"><span className="field__label">Kuu</span><input type="month" value={month} max={thisMonth} onChange={(event) => setMonth(event.target.value || defaultMonth(now))} /></label>
-      <label className="field"><span className="field__label">Keel</span><select value={language} onChange={(event) => setLanguage(event.target.value)}>
+      <label className="field"><span className="field__label">Keel</span><select value={language} onChange={(event) => chooseLanguage(event.target.value)}>
         {REPORT_LANGUAGES.map((code) => <option key={code} value={code}>{LANGUAGE_LABEL[code]}</option>)}</select></label>
       <Button variant="secondary" loading={busy === 'draft'} onClick={draft}>{text === null ? 'Koosta kokkuvõte' : 'Koosta uuesti'}</Button>
     </div>
     {text !== null ? <>
       <ul className="form-hint" aria-label="Andmed">{facts.map((line) => <li key={line}>{line}</li>)}</ul>
+      {speech ? <section className="monthly-report__speech" aria-label="Kõne areng kirjas">
+        <div className="monthly-report__speech-head"><h3>Kõne areng kirjas · eelvaade</h3>
+          <small>{speech.thin ? 'vähe andmeid: kirjas on ainult üks rida' : `${speech.months.length} kuud · tase speechLevel v2 · ainult kuud, kus on ≥ 2 tundi ja usaldus pole esialgne`}</small></div>
+        {speechOk ? <>
+          <label className="monthly-report__check"><input type="checkbox" checked={withSpeech} onChange={(event) => toggleSpeech(event.target.checked)} /> <span>Lisa kõne areng kirja</span></label>
+          {withSpeech ? <div className="monthly-report__speech-body">
+            <ParentSpeechView snapshot={speech} language={language} changes={changes} heading={false} />
+            {changes.length ? <div className="monthly-report__edit">
+              <b>„Mis muutus” — muuda või tühjenda rida</b>
+              {changes.map((c, i) => <label key={c.key}><span>{c.dir === 'up' ? '↑ paremaks' : c.dir === 'down' ? '↓ kordame' : '= püsib'}</span>
+                <input type="text" maxLength={240} value={c.text} onChange={(event) => editChange(i, event.target.value)} /></label>)}
+            </div> : null}
+          </div> : null}
+        </> : <p className="form-hint">Kõne osa on ainult eesti- ja venekeelses kirjas.</p>}
+      </section> : null}
       <label className="textarea-field"><span>Kontrolli ja paranda enne saatmist ({monthLabel(draftMonth)}, {LANGUAGE_LABEL[language]} keeles)</span>
         <textarea rows={14} maxLength={4000} value={text} onChange={(event) => setText(event.target.value)} /></label>
       <div className="form-actions">
