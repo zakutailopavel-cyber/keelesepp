@@ -13,10 +13,12 @@ describe('methodology across a course (docs/METHODOLOGY_STANDARD.md §2)', () =>
   // known gaps of the older modules; a rewritten module leaves the list (remove it here)
   it('lists the known gaps of the older modules', () => {
     expect(gaps.filter((g) => g.code === 'listening').map((g) => g.module)).toEqual([
-      'est-c1-module-07', 'est-c1-module-08',
+      'est-c1-module-08',
     ]);
-    // a2-module-09 left the list with A2 module 8 in the final shape (its words come back in module 9)
-    expect(gaps.filter((g) => g.code === 'recycling').map((g) => g.module)).toEqual([]);
+    // a2-module-09 left the list with A2 module 8 in the final shape (its words come back in module 9);
+    // est-c1-module-08 (24 % of module 7's words): module 7 part 1 got the wider v6 vocabulary (2026-12-09) — module 8's
+    // v6 rewrite reviews them (review words, docs/C1_V6_PLAN.md) and leaves the list
+    expect(gaps.filter((g) => g.code === 'recycling').map((g) => g.module)).toEqual(['est-c1-module-08']);
     // C1 has no vocabulary blocks at all; A2 left the list with module 20 in the final shape
     expect([...new Set(gaps.filter((g) => g.code === 'no-vocabulary').map((g) => g.module.split('-module')[0]))]).toEqual(['est-c1']);
   });
