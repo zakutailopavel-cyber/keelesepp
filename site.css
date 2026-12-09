@@ -505,3 +505,7 @@ footer .legal a{color:#c9cad0}footer .legal a:hover{color:#fff}
  header .login + .wa-h{margin-left:0}
 }
 @media(max-width:380px){.wa-h{display:none}header .login{padding:7px 10px;font-size:13px}}
+/* booking picture follows the chosen subject (site-form.js) */
+.book img{width:100%;height:auto;transition:opacity .2s ease}
+.book img.swap{opacity:0}
+@media(prefers-reduced-motion:reduce){.book img{transition:none}}
