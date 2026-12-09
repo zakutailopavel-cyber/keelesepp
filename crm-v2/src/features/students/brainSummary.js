@@ -15,8 +15,9 @@
 import { speechLevel } from '../lesson-recording/speechLevel.js';
 import { STEP_STARTS, TARGET_SCORE, courseTarget, speechLevelView } from '../lesson-recording/speechLevelView.js';
 import { cleanGrammar } from '../practice/grammarStats.js';
+import { coursePath } from './levelProgress.js';
 import { estimateLevels } from './skillEstimate.js';
-import { STRONG_PCT, WEAK_PCT, WINDOW_DAYS, checkByKind, courseModules, harjutaOf } from './studentSummary.js';
+import { STRONG_PCT, WEAK_PCT, WINDOW_DAYS, checkByKind, combineHomework, courseModules, harjutaOf } from './studentSummary.js';
 import { attendanceOf, homeworkOf } from './studentVerdict.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -45,6 +46,17 @@ export const SOLID_POINTS = 6;
 // the speech level moves in tenths of the scale: a change below this in 30 days is „sama”
 const SPEECH_STEADY = 0.05;
 const SPEECH_FALL = 0.15;
+// language lamps are „% of the way from the level to the target” (skillEstimate): judged against the learner's own
+// average of those lamps, never by the absolute 75 / 60 (30 % is normal for a new learner) — B4 2026-12-09
+export const REL_GAP = 10;
+export const REL_LABEL = { ahead: 'ees', even: 'samas tempos', behind: 'jääb maha', early: 'esialgne' };
+// „kasvab” only from this many percentage points in 30 days (B7)
+export const RISE_PCT = 5;
+// the speech level: „kasvab” from 0,1 of a step a month (the raw change, rounded only for the text — B12)
+const SPEECH_RISE = 0.1;
+// the time estimate: ≥ 3 months and a rise of at least this per month over the last 3 months, the last month not flat
+export const ETA_MIN_MONTHS = 3;
+export const ETA_MIN_SLOPE = 0.05;
 // a fresh learner: the hero says how much more is needed for a firm picture
 export const FIRM_LESSONS = 5;
 export const FIRM_SHEETS = 3;
@@ -75,34 +87,42 @@ function pctTrend(trend, suffix = '') {
 
 // ---------------------------------------------------------------- the five lamps
 
-function speakingLamp({ row, speech, isAdmin, recordedCount }) {
+function speakingLamp({ row, speech, isAdmin, recordedCount, flipped }) {
   const base = { key: 'speaking', label: 'Rääkimine', said: 'rääkimine' };
   if (isAdmin && speech?.now?.lessons) {
     const { now, before, view } = speech;
-    const delta = before?.lessons ? Math.round((now.score - before.score) * 10) / 10 : null;
-    const reached = view?.goal?.reached === true;
-    const state = reached || (delta !== null && delta >= SPEECH_STEADY) ? 'good' : delta !== null && delta <= -SPEECH_FALL ? 'alarm' : 'watch';
+    // compare the raw change, round only for the text (B12)
+    const delta = before?.lessons ? now.score - before.score : null;
+    const shown = delta === null ? null : Math.round(delta * 10) / 10;
+    const sure = now.confidence && now.confidence !== 'esialgne';
+    // „siht käes” only when the level is at least keskmine (B5)
+    const reached = view?.goal?.reached === true && sure && !flipped;
+    // no growth data yet (no level 30 days ago) → „esialgne”, not „jälgi”; esialgne never brakes (B8)
+    const early = delta === null || !sure;
+    const state = reached || (delta !== null && delta >= SPEECH_STEADY) ? 'good' : delta !== null && delta <= -SPEECH_FALL && sure ? 'alarm' : 'watch';
     const per = now.per || {};
     const facts = [
       per.len ? { label: 'lause pikkus', value: `${fmt(per.len.value)} sõna` } : null,
       per.sub ? { label: 'kõrvallaused', value: `${Math.round(per.sub.value)} %` } : null,
       per.cas ? { label: 'käänded', value: fmt(per.cas.value, 0) } : null,
     ].filter(Boolean);
-    return { ...base, state, value: now.text, valueNote: fmt(now.score), speech: true, pointsText: pointsText(now.lessons, 'salvestatud tund', 'salvestatud tundi'),
-      trend: delta === null ? pctTrend(null) : { text: delta === 0 ? '≈ sama tase kuuga' : `${delta > 0 ? '▲ +' : '▼ −'}${fmt(Math.abs(delta))} taset kuuga`, tone: delta > 0 ? 'up' : delta < 0 ? 'down' : 'same', value: delta },
+    return { ...base, state, early: early && state !== 'alarm', ...(early && state === 'watch' ? { stateLabel: REL_LABEL.early } : {}), value: now.text, valueNote: fmt(now.score), speech: true, pointsText: pointsText(now.lessons, 'salvestatud tund', 'salvestatud tundi'),
+      trend: delta === null ? pctTrend(null) : { text: shown === 0 ? '≈ sama tase kuuga' : `${shown > 0 ? '▲ +' : '▼ −'}${fmt(Math.abs(shown))} taset kuuga`, tone: shown > 0 ? 'up' : shown < 0 ? 'down' : 'same', value: shown },
       facts, source: `Kõne tase v2 · ${now.lessons} salvestatud ${now.lessons === 1 ? 'tund' : 'tundi'}, ${now.words} sõna`,
       confidence: now.confidence, series: (view?.months || []).map((p) => p.score),
-      rising: delta !== null && delta >= SPEECH_STEADY ? ['rääkimine'] : [] };
+      rising: delta !== null && delta >= SPEECH_RISE && sure ? ['rääkimine'] : [] };
   }
   if (row && !row.noData) {
-    return { ...base, state: lampState(row.pct), value: `${row.pct} %`, trend: pctTrend(row.trend), facts: [], pointsText: pointsText(row.points, 'tund', 'tundi'),
-      source: row.basis || 'salvestatud tunnid', confidence: confidenceOf(row.points), rising: row.trend > 0 ? ['rääkimine'] : [] };
+    return { ...base, path: true, pct: row.pct, value: `${row.pct} %`, trend: pctTrend(row.trend), facts: [], pointsText: pointsText(row.points, 'tund', 'tundi'),
+      source: row.basis || 'salvestatud tunnid', confidence: confidenceOf(row.points), rising: rises(row) ? ['rääkimine'] : [] };
   }
   const need = isAdmin
     ? `Kõne taseme jaoks on vaja ≥ 5 salvestatud tundi kõneprofiiliga (praegu ${recordedCount}).`
     : 'Töölehtedel ja tundide analüüsis pole veel rääkimise andmeid.';
   return { ...base, state: 'none', value: '', trend: pctTrend(null), facts: [], source: need, confidence: null, rising: [], need };
 }
+
+const rises = (row) => Number.isFinite(row?.trend) && row.trend >= RISE_PCT;
 
 function grammarHarjuta(grammar) {
   const points = Object.values(cleanGrammar(grammar).points);
@@ -122,8 +142,8 @@ function grammarLamp({ row, mistakes, grammar, speech, isAdmin }) {
     return { ...base, state: 'none', value: '', trend: pctTrend(null), facts, source: 'Tunni analüüsi pole veel', confidence: null, rising: [],
       need: 'Hinnangu jaoks on vaja salvestatud ja analüüsitud tunde.' };
   }
-  return { ...base, state: lampState(row.pct), value: `${row.pct} %`, trend: pctTrend(row.trend), facts, pointsText: pointsText(row.points, 'analüüsitud tund', 'analüüsitud tundi'),
-    source: 'Tunni analüüs + töölehtede vead + Harjuta grammatika', confidence: confidenceOf(row.points), rising: row.trend > 0 ? ['grammatika'] : [],
+  return { ...base, path: true, pct: row.pct, value: `${row.pct} %`, trend: pctTrend(row.trend), facts, pointsText: pointsText(row.points, 'analüüsitud tund', 'analüüsitud tundi'),
+    source: 'Tunni analüüs + töölehtede vead + Harjuta grammatika', confidence: confidenceOf(row.points), rising: rises(row) ? ['grammatika'] : [],
     focus: mistakes[0] ? lower(mistakes[0].label) : '' };
 }
 
@@ -139,8 +159,8 @@ function vocabularyLamp({ row, words, speech, isAdmin }) {
     return { ...base, state: 'none', value: '', trend: pctTrend(null), facts, source: 'Sõnavaraülesandeid ega sõnakaarte pole', confidence: null, rising: [],
       need: 'Hinnangu jaoks on vaja sõnavaraülesannetega töölehti või Harjuta sõnakaarte.' };
   }
-  return { ...base, state: lampState(row.pct), value: `${row.pct} %`, trend: pctTrend(row.trend), facts, pointsText: pointsText(row.points, 'allikas', 'allikat'),
-    source: 'Töölehed + Harjuta kaardid (kaartide ajalugu puudub)', confidence: confidenceOf(row.points), rising: row.trend > 0 ? ['sõnavara'] : [] };
+  return { ...base, path: true, pct: row.pct, value: `${row.pct} %`, trend: pctTrend(row.trend), facts, pointsText: pointsText(row.points, 'allikas', 'allikat'),
+    source: 'Töölehed + Harjuta kaardid (kaartide ajalugu puudub)', confidence: confidenceOf(row.points), rising: rises(row) ? ['sõnavara'] : [] };
 }
 
 function inputLamp({ reading, listening, check }) {
@@ -158,10 +178,54 @@ function inputLamp({ reading, listening, check }) {
   const [weakName, weak] = [...rows].sort((a, b) => a[1].pct - b[1].pct)[0];
   const value = [reading, listening].map((r) => (r && !r.noData ? `${r.pct} %` : '—')).join(' · ');
   const missing = !reading || reading.noData ? 'lugemist pole' : !listening || listening.noData ? 'kuulamist pole' : '';
-  return { ...base, said: weakName, state: lampState(weak.pct), value, trend: pctTrend(weak.trend, ` ${weakName}`), facts,
+  return { ...base, said: weakName, path: true, pct: weak.pct, value, trend: pctTrend(weak.trend, ` ${weakName}`), facts,
     source: `Töölehtede hinded eesmärgi järgi${check ? ' + mooduli kontroll' : ''}${missing ? ` · ${missing}` : ''}`,
     confidence: lowestConfidence(rows.map(([, r]) => confidenceOf(r.points))), pointsText: rows.map(([name, r]) => `${name}: ${pointsText(r.points, 'tööleht', 'töölehte')}`).filter((t) => !t.endsWith(': ')).join(', '),
-    rising: rows.filter(([, r]) => r.trend > 0).map(([name]) => name), weakValue: `${weak.pct} %` };
+    rising: rows.filter(([, r]) => rises(r)).map(([name]) => name), weakValue: `${weak.pct} %`, listeningMissing: !listening || listening.noData };
+}
+
+// ---------------------------------------------------------------- judging the lamps (B4, B7, B8, B10)
+
+/**
+ * The language lamps with a „% of the way” number against the learner's own average of them (B4): ≥ REL_GAP above →
+ * „ees” (good), within → „samas tempos” (good), ≥ REL_GAP below → „jääb maha” (watch — never red: red is only for
+ * absolute things, habits and a falling speech level). A lamp with esialgne data (1–2 points: 0 % or 100 % by one
+ * sheet) → „esialgne” and never brakes (B10). A card whose target is below its level → no % at all, „kontrolli kaarti”.
+ */
+function judgeLanguage(lamps, flipped) {
+  if (flipped) {
+    const need = `Kaardil on siht ${flipped.target} madalam kui tase ${flipped.level}: teed sihini ei saa arvutada → kontrolli kaarti.`;
+    return lamps.map((l) => (l.path ? { ...l, state: 'none', value: '', pct: null, rising: [], confidence: null, need, cardCheck: true } : l));
+  }
+  const sure = lamps.filter((l) => l.path && l.confidence !== 'esialgne');
+  const mean = sure.length >= 2 ? sure.reduce((n, l) => n + l.pct, 0) / sure.length : null;
+  return lamps.map((l) => {
+    if (!l.path) return l;
+    if (l.confidence === 'esialgne') return { ...l, state: 'watch', stateLabel: REL_LABEL.early, early: true };
+    if (mean === null) return { ...l, state: 'watch', stateLabel: 'võrdlus puudub', relative: 'alone' };
+    const gap = l.pct - mean;
+    const relative = gap >= REL_GAP ? 'ahead' : gap <= -REL_GAP ? 'behind' : 'even';
+    return { ...l, state: relative === 'behind' ? 'watch' : 'good', stateLabel: REL_LABEL[relative], relative, gap: Math.round(gap) };
+  });
+}
+
+/**
+ * The lamp that brakes (B7, B8): only a lamp with confidence ≥ keskmine; first what is red (a habit, a falling speech
+ * level), then a language lamp behind his own average, then a flat speech level — within each the lowest number.
+ */
+function weakestLamp(lamps) {
+  const rank = (l) => (l.state === 'alarm' ? 0 : l.relative === 'behind' ? 1 : l.key === 'regularity' && l.state === 'watch' ? 1 : l.speech && l.state === 'watch' ? 2 : null);
+  return lamps
+    .filter((l) => !l.early && l.confidence && l.confidence !== 'esialgne' && rank(l) !== null)
+    .sort((a, b) => rank(a) - rank(b) || (a.relative === 'behind' && b.relative === 'behind' ? a.gap - b.gap : (a.pct ?? 100) - (b.pct ?? 100)))[0] || null;
+}
+
+// a card whose target is below its level (kontrollija: B2 → B1): { level, target } or null
+function flippedCard(levels) {
+  if (!levels.level || !levels.target) return null;
+  const up = coursePath(levels.level, levels.target);
+  const down = coursePath(levels.target, levels.level);
+  return up.known && up.reached && !down.reached ? { level: levels.level, target: levels.target } : null;
 }
 
 const daysAgoText = (n) => (n === 0 ? 'täna' : n === 1 ? 'eile' : `${n} päeva tagasi`);
@@ -176,6 +240,9 @@ function weeklyActivity(lessons, practiceDays, now) {
   });
 }
 
+// one 30-day window for everything on this lamp (B9 2026-12-09): the criteria rows `attendance` / `homework` count the
+// same window (studentSummary.buildCriteria), so the number, its facts and its trend agree. The lamp shows the weaker
+// of the two habits — its number, its name and its trend.
 function regularityLamp({ attendance, homework, lessons, assignments, practiceDays, now }) {
   const base = { key: 'regularity', label: 'Regulaarsus', said: 'regulaarsus' };
   const att = attendanceOf(lessons, now, WINDOW_DAYS);
@@ -187,23 +254,28 @@ function regularityLamp({ attendance, homework, lessons, assignments, practiceDa
     hw.given ? { label: 'kodutööd', value: `${hw.done} / ${hw.given} tehtud` } : null,
     { label: 'Harjutas viimati', value: last ? daysAgoText(Math.round((Date.parse(iso(now)) - Date.parse(last)) / DAY)) : 'pole veel' },
   ].filter(Boolean);
-  const rows = [attendance, homework].filter((r) => r && !r.noData);
+  const rows = [
+    { said: 'kohalkäimine', note: 'tundides', pct: att.enough ? att.pct : null, trend: attendance?.trend ?? null },
+    { said: 'kodune töö', note: 'kodutöö ja Harjuta', pct: combineHomework(hw.enough ? hw.pct : null, harjuta.pct), trend: homework?.trend ?? null },
+  ].filter((r) => r.pct !== null);
   if (!rows.length) {
     return { ...base, state: 'none', value: '', trend: pctTrend(null), facts, source: 'Tunnipäevik + kodutööd + Harjuta päevad', confidence: null, rising: [],
       need: 'Hinnangu jaoks on vaja vähemalt 3 märgitud tundi.' };
   }
   const weak = [...rows].sort((a, b) => a.pct - b.pct)[0];
-  const main = attendance && !attendance.noData ? attendance : weak;
-  return { ...base, said: weak === homework ? 'kodune töö' : 'kohalkäimine', weakValue: `${weak.pct} %`, state: lampState(weak.pct), value: `${main.pct} %`, valueNote: main === attendance ? 'tundides' : 'kodutöö ja Harjuta',
+  return { ...base, said: weak.said, pct: weak.pct, weakValue: `${weak.pct} %`, state: lampState(weak.pct), value: `${weak.pct} %`, valueNote: weak.note,
     trend: pctTrend(weak.trend, harjuta.days ? ` · Harjuta ${harjuta.days} / ${WINDOW_DAYS} p` : ''), facts,
-    source: 'Tunnipäevik + kodutööd + Harjuta päevad', confidence: confidenceOf(att.held + att.absent), pointsText: pointsText(att.held + att.absent, 'märgitud tund', 'märgitud tundi'),
+    source: `Tunnipäevik + kodutööd + Harjuta päevad · ${WINDOW_DAYS} päeva`, confidence: confidenceOf(att.held + att.absent), pointsText: pointsText(att.held + att.absent, 'märgitud tund', 'märgitud tundi'),
     series: weeklyActivity(lessons, practiceDays, now), rising: [] };
 }
 
 // ---------------------------------------------------------------- course: next lesson and next check
 
 /**
- * The course lessons in order with module numbers; `next` = the first lesson not done after the furthest done one;
+ * The main line of the course in order with module numbers (side modules — „Suuline osa”, „Käänete kordamine”,
+ * A2 „Kontrolltöö” — are left out: they sit at the end of the course list and are given by hand; B2 2026-12-09).
+ * `next` = the first lesson not done after the newest held main-line lesson (journal date; a teacher who holds one
+ * lesson far ahead does not move it if later lessons are back on the line), else after the furthest done one (sheets);
  * `check` = the next lesson of its module that is a check (checkByKind), with how many course lessons come before it.
  */
 export function courseAhead({ student, curriculum = [], assignments = [], lessons = [] }) {
@@ -211,13 +283,19 @@ export function courseAhead({ student, curriculum = [], assignments = [], lesson
   if (!found) return null;
   const raw = new Map(curriculum.map((c) => [c?.id, c]));
   const flat = found.modules.flatMap((m, mi) => m.lessons.map((l, li) => ({ ...l, module: mi + 1, moduleTitle: m.label, inModule: li + 1, moduleSize: m.lessons.length })));
-  const furthest = flat.reduce((at, l, i) => (found.isDone(l) ? i : at), -1);
-  const nextIndex = flat.findIndex((l, i) => i > furthest && !found.isDone(l));
-  if (nextIndex < 0) return { title: found.title, next: null, check: null };
+  const at = new Map(flat.map((l, i) => [l.id, i]));
+  const newest = [...lessons].filter((l) => l?.topicLessonId && isHeld(l) && at.has(l.topicLessonId))
+    .sort((x, y) => day(y.date).localeCompare(day(x.date)))[0];
+  const from = newest ? at.get(newest.topicLessonId) : flat.reduce((pos, l, i) => (found.isDone(l) ? i : pos), -1);
+  let nextIndex = flat.findIndex((l, i) => i > from && !found.isDone(l));
+  // everything after the newest held lesson is done: the first gap earlier on the line
+  if (nextIndex < 0) nextIndex = flat.findIndex((l) => !found.isDone(l));
+  const base = { title: found.title, mismatch: found.mismatch, cardTitle: found.card?.title || '' };
+  if (nextIndex < 0) return { ...base, next: null, check: null };
   const next = flat[nextIndex];
   const checkIndex = flat.findIndex((l, i) => i >= nextIndex && l.module === next.module && checkByKind(raw.get(l.id)) === true);
   const check = checkIndex >= 0 ? { ...flat[checkIndex], ahead: checkIndex - nextIndex } : null;
-  return { title: found.title, next, check };
+  return { ...base, next, check };
 }
 
 // the first future occurrences (calendarView.occurrencesForDates: { occurrenceDate, time, status }), sorted; a day that
@@ -242,19 +320,23 @@ const FOCUS_TASK = {
   kuulamine: 'üks kuulamisülesanne (kuni 2 min)',
   'lugemine ja kuulamine': 'üks lugemis- või kuulamisülesanne',
   regularity: 'kokkulepe kodutöö ja Harjuta päevade kohta',
+  kohalkäimine: 'kokkulepe kindlate tunniaegade kohta (mis segab tulemast?)',
+  'kodune töö': 'kokkulepe kodutöö ja Harjuta päevade kohta',
 };
+// what the hero says for the next lesson (B11): a habit is not a lesson topic
+const NEXT_SAID = { kohalkäimine: 'räägi tunniaegadest', 'kodune töö': 'lepi kokku kodutöö ja Harjuta päevad' };
 
 function nextSteps({ weak, summary, ahead, occurrences, lessons, now }) {
   const steps = [];
   const future = futureOccurrences(occurrences, now, lessons);
-  const focusKey = weak ? (weak.key === 'input' ? weak.said : weak.key) : '';
+  const focusKey = weak ? (weak.key === 'input' || weak.key === 'regularity' ? weak.said : weak.key) : '';
   const focus = weak ? FOCUS_TASK[focusKey] || '' : '';
   // 1. the next lesson
   const date = future[0]?.occurrenceDate || '';
   const kicker = date ? `Järgmine tund · ${dayLabel(date, now)}` : 'Järgmine tund · kuupäev graafikus puudub';
   if (ahead?.next) {
     steps.push({ key: 'lesson', kicker, title: `„${ahead.next.title}”${focus ? ` + ${focus}` : ''}`,
-      text: [weak ? `${capital(weak.said)} on nõrgim (${weak.weakValue || weak.value}).` : '', `Teema tuleb kursuse teelt: moodul ${ahead.next.module}, järgmine toimumata tund.`].filter(Boolean).join(' '),
+      text: [weak ? `${capital(weak.said)} on nõrgim (${weak.weakValue || weak.value}).` : '', `Teema tuleb kursuse ${ahead.title} põhiliinilt: moodul ${ahead.next.module}, järgmine toimumata tund.`, ahead.mismatch ? `Kursus on leitud toimunud tundide järgi${ahead.cardTitle ? ` (kaardi järgi ${ahead.cardTitle})` : ''}.` : ''].filter(Boolean).join(' '),
       tags: [weak ? { text: weak.said, accent: true } : null, { text: `moodul ${ahead.next.module} · tund ${ahead.next.inModule} / ${ahead.next.moduleSize}` }].filter(Boolean) });
   } else if (weak) {
     steps.push({ key: 'lesson', kicker, title: capital(focus || weak.said), text: `${capital(weak.said)} on nõrgim (${weak.weakValue || weak.value}). Kursuse järgmist tundi ei leitud (kursus puudub Õppevaras või on läbi).`, tags: [{ text: weak.said, accent: true }] });
@@ -292,35 +374,68 @@ function nextSteps({ weak, summary, ahead, occurrences, lessons, now }) {
 
 // ---------------------------------------------------------------- the hero sentence and the goal
 
-function levelPart({ name, speechView, levels, target, isAdmin }) {
+// one sentence, ending in one dot, first letter capital (B11: no „..”, no lower-case start after a comma)
+const sentenceOf = (text) => { const t = clean(text).replace(/[.!?…]+$/u, ''); return t ? `${capital(t)}.` : ''; };
+
+// the card's target is the one target said everywhere (B12); the speech scale measures the course step `target.to`
+function levelPart({ name, speechView, levels, target, isAdmin, flipped, speechSure, speechLessons }) {
+  if (flipped) return `${name} on kaardil ${flipped.level}, aga siht ${flipped.target} on tasemest madalam — kontrolli kaarti.`;
+  const aim = levels.target || target?.to || '';
   if (isAdmin && speechView) {
     const where = speechView.level ? speechView.text : `${speechView.text} piiril`;
+    if (!speechSure) return `${name} on kõne järgi esialgu ${where} (${plural(speechLessons, 'salvestatud tund', 'salvestatud tundi')})${aim ? `, siht ${aim}` : ''}.`;
     if (!target) return `${name} on kõne järgi ${where}.`;
-    return speechView.goal?.reached ? `${name} on ${where}: kõne järgi on siht ${target.to} käes.` : `${name} on ${where} ja liigub ${target.to} poole.`;
+    if (speechView.goal?.reached) return aim && aim !== target.to ? `${name} on kõne järgi ${where}: samm ${target.to} on käes, siht ${aim}.` : `${name} on ${where}: kõne järgi on siht ${target.to} käes.`;
+    return `${name} on ${where} ja liigub ${target.to} poole${aim && aim !== target.to ? ` (siht ${aim})` : ''}.`;
   }
-  if (levels.level && levels.target) return `${name} on kaardil ${levels.level}, siht ${levels.target}.`;
+  if (levels.level && aim) return `${name} on kaardil ${levels.level}, siht ${aim}.`;
   if (levels.level) return `${name} on kaardil ${levels.level}.`;
   return '';
 }
 
-function heroSentence({ name, speechView, levels, target, isAdmin, lamps, weak, summary }) {
-  const parts = [levelPart({ name, speechView, levels, target, isAdmin })];
-  const rising = lamps.flatMap((l) => l.rising || []);
-  const focus = weak && weak.key !== 'grammar' ? lamps.find((l) => l.key === 'grammar')?.focus : '';
+function heroSentence({ name, speechView, levels, target, isAdmin, lamps, weak, summary, flipped, speechSure, speechLessons }) {
+  const parts = [levelPart({ name, speechView, levels, target, isAdmin, flipped, speechSure, speechLessons })];
+  // what grows: not the lamp that brakes (B7)
+  const rising = [...new Set(lamps.flatMap((l) => (l === weak ? [] : l.rising || [])).filter((r) => r !== weak?.said))];
+  const focus = weak && weak.key !== 'grammar' && weak.key !== 'regularity' ? lamps.find((l) => l.key === 'grammar' && !l.early && l.state !== 'none')?.focus : '';
   const brake = [weak?.said, focus ? `„${focus}”` : ''].filter(Boolean);
   const middle = [];
-  if (rising.length) middle.push(`${capital(join(rising))} ${rising.length > 1 ? 'kasvavad' : 'kasvab'}`);
-  if (brake.length) middle.push(`${middle.length ? 'pidurdab' : 'Pidurdab'} ${join(brake)}`);
-  if (middle.length) parts.push(`${middle.join('; ')}.`);
-  const review = (summary.review || [])[0];
-  const next = [weak ? `järgmises tunnis ${weak.said}` : '', review ? `Harjutas ${lower(review.label)}` : ''].filter(Boolean);
-  if (next.length) parts.push(`${capital(next.join(', '))}.`);
+  if (rising.length) middle.push(`${join(rising)} ${rising.length > 1 ? 'kasvavad' : 'kasvab'}`);
+  if (brake.length) middle.push(`pidurdab ${join(brake)}`);
+  if (middle.length) parts.push(sentenceOf(middle.join('; ')));
+  // the next step in plain words; Harjuta's own items (words, a pupil's sentences) never go into the hero (B11)
+  const review = summary.review || [];
+  const harjuta = review.some((r) => r.kind === 'grammar') ? 'Harjutas kordab grammatikat' : review.length ? `Harjutas kordab ${plural(review.length, 'asja', 'asja')} toimunud tundidest` : '';
+  const next = [weak ? (NEXT_SAID[weak.said] ? `järgmises tunnis ${NEXT_SAID[weak.said]}` : `järgmises tunnis ${weak.said}`) : '', harjuta].filter(Boolean);
+  if (next.length) parts.push(sentenceOf(next.join(', ')));
   return parts.filter(Boolean).join(' ');
 }
 
-function goalOf({ speechView, target, course, isAdmin }) {
+// the time estimate only on a real trend (B12): ≥ ETA_MIN_MONTHS months, ≥ ETA_MIN_SLOPE a month over the last three,
+// the last month not flat
+export function etaTrusted(months = []) {
+  if (months.length < ETA_MIN_MONTHS) return false;
+  const [a, , c] = months.slice(-3);
+  const span = (c.at - a.at) / (30 * DAY);
+  if (!(span > 0)) return false;
+  return (c.score - a.score) / span >= ETA_MIN_SLOPE && c.score > months.at(-2).score;
+}
+
+// the course read from held lessons ≠ the card's step (B6), and side modules started (B2): said under the goal
+function courseNotes(course) {
+  if (!course || course.noData) return [];
+  const side = (course.sideModules || []).map((m) => `${m.title} ${m.done} / ${m.total}`);
+  return [
+    course.mismatch ? `Kursus tundide järgi: ${course.courseTitle}${course.cardCourse ? ` (kaardi järgi ${course.cardCourse})` : ''} — kontrolli kaardi taset ja sihti.` : '',
+    side.length ? `Lisamoodulid eraldi: ${side.join(', ')}.` : '',
+  ].filter(Boolean);
+}
+
+function goalOf({ speechView, target, course, isAdmin, levels, flipped, speechSure }) {
+  const aim = levels?.target || target?.to || '';
+  if (flipped) return { kicker: 'Siht · kontrolli kaarti', kind: 'card', marker: 0, ticks: [], lines: [`Kaardil tase ${flipped.level}, siht ${flipped.target}: siht on tasemest madalam.`, ...courseNotes(course)] };
   const courseLine = course && !course.noData ? `${course.modulesDone} ${course.modulesDone === 1 ? 'moodul' : 'moodulit'} ${course.modulesTotal}-st läbi.` : '';
-  if (isAdmin && speechView?.goal && target) {
+  if (isAdmin && speechView?.goal && target && !flipped) {
     const { goal } = speechView;
     // from where the course starts (A2 → B1: A2 = 2,0), or lower when the learner is below it
     const start = Math.min(TARGET_SCORE[target.from] ?? goal.score - 1, speechView.score);
@@ -328,14 +443,15 @@ function goalOf({ speechView, target, course, isAdmin }) {
     const min = Math.min(ticks[0]?.[0] ?? start, speechView.score);
     const span = Math.max(0.01, goal.score - min);
     const pos = (s) => Math.max(0, Math.min(100, Math.round(((s - min) / span) * 1000) / 10));
-    const eta = goal.eta?.at ? `Praeguse tempoga ${target.to} ≈ ${MONTH[new Date(goal.eta.at).getUTCMonth()]} ${new Date(goal.eta.at).getUTCFullYear()}.` : '';
-    return { kicker: `Tee sihini · ${target.to}`, kind: 'speech', marker: pos(speechView.score),
+    const eta = goal.eta?.at && speechSure && etaTrusted(speechView.months) ? `Praeguse tempoga ${target.to} ≈ ${MONTH[new Date(goal.eta.at).getUTCMonth()]} ${new Date(goal.eta.at).getUTCFullYear()}.` : '';
+    const reached = goal.reached && speechSure;
+    return { kicker: `Tee sihini · ${aim}`, kind: 'speech', marker: pos(speechView.score),
       ticks: ticks.map(([s, label]) => ({ label, at: pos(s) })),
-      lines: [`Kõne tase ${speechView.scoreText} / ${target.to} algab ${goal.score.toFixed(1).replace('.', ',')}.`, goal.reached ? `Siht ${target.to} on kõne järgi käes.` : eta, courseLine].filter(Boolean) };
+      lines: [`Kõne tase ${speechView.scoreText} / ${target.to} algab ${goal.score.toFixed(1).replace('.', ',')}.`, reached ? `${target.to === aim ? 'Siht' : 'Samm'} ${target.to} on kõne järgi käes.` : goal.reached ? `Tase on esialgne — ${target.to} pole veel kinnitatud.` : eta, courseLine, ...courseNotes(course)].filter(Boolean) };
   }
   if (course && !course.noData && course.modulesTotal) {
-    return { kicker: target ? `Tee sihini · ${target.to}` : 'Kursus', kind: 'course', marker: Math.round((course.modulesDone / course.modulesTotal) * 100),
-      ticks: [], lines: [courseLine, course.currentModule ? `Käib „${course.currentModule.title}”.` : ''].filter(Boolean) };
+    return { kicker: aim ? `Tee sihini · ${aim}` : 'Kursus', kind: 'course', marker: Math.round((course.modulesDone / course.modulesTotal) * 100),
+      ticks: [], lines: [courseLine, course.currentModule ? `Käib „${course.currentModule.title}”.` : '', ...courseNotes(course)].filter(Boolean) };
   }
   return null;
 }
@@ -343,11 +459,14 @@ function goalOf({ speechView, target, course, isAdmin }) {
 // ---------------------------------------------------------------- the whole picture
 
 const SAID_PLURAL = { esialgne: 'esialgsed', keskmine: 'keskmised', kindel: 'kindlad' };
+// the median of the lamps with data, but never above keskmine with 2 such lamps, esialgne with 1 (B5: one lamp — e.g.
+// attendance — is not a firm picture of a learner)
 function overallConfidence(lamps) {
-  const known = lamps.filter((l) => l.confidence);
+  const known = lamps.filter((l) => l.confidence && l.state !== 'none');
   if (!known.length) return { level: 'esialgne', note: '' };
   const idx = known.map((l) => CONFIDENCE.indexOf(l.confidence)).sort((a, b) => a - b);
-  const level = CONFIDENCE[idx[Math.floor((idx.length - 1) / 2)]];
+  const cap = known.length >= 3 ? 2 : known.length === 2 ? 1 : 0;
+  const level = CONFIDENCE[Math.min(cap, idx[Math.floor((idx.length - 1) / 2)])];
   const named = (c) => known.filter((l) => l.confidence === c).map((l) => lower(l.label));
   const notes = ['kindel', 'esialgne'].filter((c) => c !== level && named(c).length)
     .map((c) => `${list(named(c))} ${named(c).length > 1 ? SAID_PLURAL[c] : c}`);
@@ -359,9 +478,12 @@ function unknownList({ lamps, criteria, isAdmin, speechLessons }) {
   const writing = criteria.find((c) => c.key === 'writing');
   if (writing?.noData) out.push({ title: 'Kirjutamine', text: `${WINDOW_DAYS} päeva jooksul pole piisavalt kirjutamisülesandeid. → Anna 1 lühike tekst kodutööks.` });
   for (const l of lamps) {
-    if (l.state === 'none') out.push({ title: l.label, text: l.need || l.source });
+    if (l.state === 'none' && !l.cardCheck) out.push({ title: l.label, text: l.need || l.source });
     else if (l.confidence === 'esialgne') out.push({ title: l.label, text: `Andmeid on veel vähe${l.pointsText ? ` (${l.pointsText})` : ''}. → Hinnang esialgne.` });
   }
+  if (lamps.some((l) => l.cardCheck)) out.unshift({ title: 'Kaart', text: 'Siht on kaardil tasemest madalam — keeleoskuste teed sihini ei saa arvutada. → Kontrolli kaardi taset ja sihti.' });
+  const input = lamps.find((l) => l.key === 'input');
+  if (input && input.state !== 'none' && input.listeningMissing) out.push({ title: 'Kuulamine', text: 'Töölehtedel pole kuulamisülesandeid — lamp näitab ainult lugemist. → Anna üks kuulamisülesanne.' });
   if (lamps.some((l) => l.key === 'vocabulary' && l.state !== 'none')) out.push({ title: 'Sõnavara trend', text: 'Harjuta kaartide ajalugu ei salvestata — trend ainult töölehtedest.' });
   if (isAdmin && speechLessons > 0 && speechLessons < 5 && !out.some((u) => u.title === 'Rääkimine')) out.push({ title: 'Kõne tase', text: `Ainult ${speechLessons} salvestatud tundi kõneprofiiliga — tase on esialgne.` });
   return out;
@@ -377,18 +499,22 @@ function certaintyText(lamps) {
 }
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-function thinSentence({ lessons, assignments, recordings, now }) {
+function thinSentence({ lessons, assignments, recordings, now, lamps = [] }) {
   const held = lessons.filter((l) => isHeld(l) && day(l.date) && day(l.date) <= iso(now)).length;
   const sheets = assignments.filter((a) => a?.status === 'done').length;
   const recorded = new Set(recordings.filter((r) => r?.status === 'done').map((r) => r.invitationId || r.id)).size;
   const have = [plural(held, 'tund', 'tundi'), plural(sheets, 'tööleht', 'töölehte'), recorded ? plural(recorded, 'salvestus', 'salvestust') : 'salvestusi pole'];
   const need = [FIRM_LESSONS - held > 0 ? plural(FIRM_LESSONS - held, 'tund', 'tundi') : '', FIRM_SHEETS - sheets > 0 ? plural(FIRM_SHEETS - sheets, 'tööleht', 'töölehte') : ''].filter(Boolean);
-  return `Esialgne pilt: ${have.join(', ')}.${need.length ? ` Kindla järelduse jaoks on vaja veel ${join(need)}.` : ''}`;
+  // enough lessons and sheets, but the language lamps still have too little: name them (B5)
+  const weakData = lamps.filter((l) => l.key !== 'regularity' && (l.state === 'none' || l.confidence === 'esialgne')).map((l) => lower(l.label));
+  const tail = need.length ? ` Kindla järelduse jaoks on vaja veel ${join(need)}.` : weakData.length ? ` Keeleoskuste kohta on mõõtmisi veel vähe: ${list(weakData)}.` : '';
+  return `Esialgne pilt: ${have.join(', ')}.${tail}`;
 }
 
 /**
  * summary: buildStudentSummary() result (the same object the tab renders); student: the card; lessons, assignments,
- * recordings: as the tab read them; words: studentWords; practice: users/{uid}.practice ({ days, grammar });
+ * recordings: as the tab read them; words: studentWords; practice: users/{uid}.practice ({ learnDays, grammar } — the
+ * old `days` key is „Minu vead” only and is not read);
  * curriculum: Õppevara lessons; occurrences: the card's calendar occurrences (calendarView.occurrencesForDates), may be [];
  * isAdmin: speech level visible. → { name, thin, hero, goal, lamps[5], steps[≤3], unknown[], certainty }
  */
@@ -402,29 +528,32 @@ export function buildBrainSummary({ summary, student = null, lessons = [], assig
     const lvNow = speechLevel(recordings, { at });
     if (lvNow.lessons) speech = { now: lvNow, before: speechLevel(recordings, { at: new Date(now - WINDOW_DAYS * DAY) }), view: speechLevelView(recordings, { at, target }) };
   }
-  const practiceDays = Array.isArray(practice?.days) ? practice.days : [];
+  // Harjuta activity: practice.learnDays (progress.js); practice.days is only the old „Minu vead” days (B1 2026-12-09)
+  const practiceDays = Array.isArray(practice?.learnDays) ? practice.learnDays : [];
   const mistakes = summary?.mistakes || [];
-  const lamps = [
-    speakingLamp({ row: byKey.get('speaking'), speech, isAdmin, recordedCount: speech?.now?.lessons || 0 }),
+  const flipped = flippedCard(levels);
+  const speechSure = Boolean(speech?.now?.confidence && speech.now.confidence !== 'esialgne');
+  const lamps = judgeLanguage([
+    speakingLamp({ row: byKey.get('speaking'), speech, isAdmin, recordedCount: speech?.now?.lessons || 0, flipped }),
     grammarLamp({ row: byKey.get('grammar'), mistakes, grammar: practice?.grammar || null, speech, isAdmin }),
     vocabularyLamp({ row: byKey.get('vocabulary'), words, speech, isAdmin }),
     inputLamp({ reading: byKey.get('reading'), listening: byKey.get('listening'), check: summary?.course?.lastModuleCheck || null }),
     regularityLamp({ attendance: byKey.get('attendance'), homework: byKey.get('homework'), lessons, assignments, practiceDays, now }),
-  ].map((l) => ({ ...l, stateLabel: LAMP_STATE[l.state] }));
-  const rank = { alarm: 0, watch: 1 };
-  const weak = lamps.filter((l) => l.state in rank).sort((a, b) => rank[a.state] - rank[b.state])[0] || null;
+  ], flipped).map((l) => ({ ...l, stateLabel: l.stateLabel || LAMP_STATE[l.state] }));
+  const weak = weakestLamp(lamps);
   const confidence = overallConfidence(lamps);
-  const thin = lamps.every((l) => l.state === 'none' || l.confidence === 'esialgne');
+  // a firm picture needs at least 2 language lamps with data that is not esialgne (B5)
+  const thin = lamps.filter((l) => l.key !== 'regularity' && l.state !== 'none' && l.confidence && l.confidence !== 'esialgne').length < 2;
   const name = firstName(student?.name);
   const ahead = courseAhead({ student, curriculum, assignments, lessons });
-  const sentence = thin ? thinSentence({ lessons, assignments, recordings, now })
-    : heroSentence({ name, speechView: speech?.view || null, levels, target, isAdmin, lamps, weak, summary });
-  const sub = thin ? [levels.level ? `Kaardil tase ${levels.level}` : '', levels.target ? `siht ${levels.target}` : '', `Harjuta ${harjutaOf(practiceDays, now).days} päeva`].filter(Boolean).join(' · ') : '';
+  const sentence = thin ? [flipped ? levelPart({ name, levels, flipped }) : '', thinSentence({ lessons, assignments, recordings, now, lamps })].filter(Boolean).join(' ')
+    : heroSentence({ name, speechView: speech?.view || null, levels, target, isAdmin, lamps, weak, summary, flipped, speechSure, speechLessons: speech?.now?.lessons || 0 });
+  const sub = thin ? [levels.level ? `Kaardil tase ${levels.level}` : '', levels.target ? `siht ${levels.target}` : '', `Harjuta ${harjutaOf(practiceDays, now).days} päeva`, ...courseNotes(summary?.course)].filter(Boolean).join(' · ') : '';
   return {
     name,
     thin,
     hero: { kicker: `Kus ${name} praegu on`, sentence, sub, confidence },
-    goal: thin ? null : goalOf({ speechView: speech?.view || null, target, course: summary?.course, isAdmin }),
+    goal: thin ? null : goalOf({ speechView: speech?.view || null, target, course: summary?.course, isAdmin, levels, flipped, speechSure }),
     lamps,
     steps: thin ? [] : nextSteps({ weak, summary: summary || {}, ahead, occurrences, lessons, now }),
     unknown: unknownList({ lamps, criteria: summary?.criteria || [], isAdmin, speechLessons: speech?.now?.lessons || 0 }),

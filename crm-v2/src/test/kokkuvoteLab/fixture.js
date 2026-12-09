@@ -45,7 +45,8 @@ export function kokkuvoteFixture(now = Date.parse('2026-12-08T12:00:00Z')) {
     { id: 'w2', word: 'palavik', translation: 'температура', box: 0, reviews: 2, reviewedAt: daysAgo(2) },
     { id: 'w3', word: 'õun', box: 4, reviews: 6 },
   ];
-  const practice = { days: [1, 3, 4, 6, 8, 10, 13, 15, 18, 22, 25].map(daysAgo) };
+  // the real shape of users/{uid}.practice: learnDays = Harjuta activity; days = only the old „Minu vead” days
+  const practice = { learnDays: [1, 3, 4, 6, 8, 10, 13, 15, 18, 22, 25].map(daysAgo), days: [daysAgo(35)] };
   const repository = {
     assignments: async () => assignments,
     recordings: async () => recordings,
@@ -65,5 +66,15 @@ export function kokkuvoteFixture(now = Date.parse('2026-12-08T12:00:00Z')) {
   // a new learner (Jaan, fictional): 2 lessons, 1 sheet, no recordings
   const newLessons = lessons.slice(0, 2);
   const newRepository = { ...emptyRepository, assignments: async () => assignments.slice(0, 1), curriculum: async () => curriculum };
-  return { student, lessons, repository, emptyRepository, schedule, newLessons, newRepository, newStudent: { ...student, id: 'demo-new', name: 'Jaan Kask' }, now };
+  // the shapes of the production data (kontrollija 2026-12-09), still fictional: the card says B1 → B2 and has two
+  // subjects; the lessons held are this B1 course; a „Suuline osa” side lesson (module at the END of the course) was the
+  // last one held; an English sheet carries the card's main subject „Eesti keel” (as homework.js writes it)
+  const side = [1, 2, 3, 4].map((k) => ({ id: `b1-s0${k}`, title: `Suuline osa ${k}`, level: 'B1', subject: 'Eesti keel', roadmapModuleTitle: 'Suuline osa', roadmapModuleNumber: 7, roadmapLessonNumber: 100 + k, roadmapKind: 'lesson', supplement: true }));
+  const realStudent = { ...student, id: 'demo-real', name: 'Kati Saar', level: 'B1', targetLevel: 'B2',
+    enrollments: [{ subject: 'Eesti keel', level: 'B1', targetLevel: 'B2' }, { subject: 'Inglise keel', level: 'A2', targetLevel: 'B1' }] };
+  const realLessons = [{ id: 'l1', date: daysAgo(1), status: 'Toimunud', topic: 'Suuline osa 1', topicLessonId: 'b1-s01', subject: 'Eesti keel' }, ...lessons];
+  const englishSheet = { id: 'en1', status: 'done', completedAt: `${daysAgo(2)}T10:00:00Z`, lessonId: 'en-a2-003', subject: 'Eesti keel', title: 'Unit 3',
+    score: { correct: 2, total: 10, pct: 20, perGoal: { g_read: { ok: 2, total: 10 } } }, errorLog: [{ blockLabel: 'negatives and questions', given: 'he not go', correct: "he doesn't go" }, { blockLabel: 'negatives and questions', given: 'she not like', correct: "she doesn't like" }] };
+  const realRepository = { ...repository, curriculum: async () => [...curriculum, ...side], assignments: async () => [...assignments, englishSheet] };
+  return { student, lessons, repository, emptyRepository, schedule, newLessons, newRepository, newStudent: { ...student, id: 'demo-new', name: 'Jaan Kask' }, realStudent, realLessons, realRepository, now };
 }

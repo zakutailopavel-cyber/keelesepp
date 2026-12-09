@@ -16,17 +16,21 @@ import { speechBoundaryRecordings, speechGrowthRecordings } from './speechGrowth
 //     &lessons=4                       only the first 4 lessons („Kõne tase” usaldus esialgne, no time estimate)
 //     &score=2.668                     instead: 6 lessons all at that exact level score (step start boundary A2+ / B1−)
 //     &target=none                     a card without level / target („Kõne tase” without „Kursuse siht”)
+//   /kokkuvote-lab.html?view=real    the shapes of the production data (kontrollija 2026-12-09): two subjects (Eesti +
+//                                    Inglise keel), an English sheet stored with the main subject, a „Suuline osa” side
+//                                    lesson held last, a card whose level does not lead to the course held (B1 → B2 card)
 //   &role=teacher                      the tab as a teacher sees it (no „Kõne areng”, „Rääkimine” from the sheets only)
 const params = new URLSearchParams(globalThis.location.search);
 const fx = kokkuvoteFixture();
 const empty = params.get('view') === 'empty';
 const growth = params.get('view') === 'growth';
 const fresh = params.get('view') === 'new';
+const real = params.get('view') === 'real';
 const count = Number(params.get('lessons')) || 24;
-const base = fresh ? fx.newStudent : fx.student;
+const base = fresh ? fx.newStudent : real ? fx.realStudent : fx.student;
 const student = params.get('target') === 'none' ? { ...base, level: '', targetLevel: '' } : base;
-const repository = fresh ? fx.newRepository : empty ? fx.emptyRepository : growth ? { ...fx.repository, recordings: async () => (params.get('score') ? speechBoundaryRecordings(Number(params.get('score'))) : [...(await fx.repository.recordings()), ...speechGrowthRecordings({ count })]) } : fx.repository;
+const repository = real ? fx.realRepository : fresh ? fx.newRepository : empty ? fx.emptyRepository : growth ? { ...fx.repository, recordings: async () => (params.get('score') ? speechBoundaryRecordings(Number(params.get('score'))) : [...(await fx.repository.recordings()), ...speechGrowthRecordings({ count })]) } : fx.repository;
 
 createRoot(document.getElementById('root')).render(<MemoryRouter><main className="page-content" style={{ maxWidth: 1180 }}>
-  <KokkuvoteTab student={student} lessons={empty ? [] : fresh ? fx.newLessons : fx.lessons} schedule={empty ? [] : fx.schedule} user={{ uid: 't', displayName: 'Õpetaja' }} isAdmin={params.get('role') !== 'teacher'} repository={repository} now={fx.now} />
+  <KokkuvoteTab student={student} lessons={empty ? [] : fresh ? fx.newLessons : real ? fx.realLessons : fx.lessons} schedule={empty ? [] : fx.schedule} user={{ uid: 't', displayName: 'Õpetaja' }} isAdmin={params.get('role') !== 'teacher'} repository={repository} now={fx.now} />
 </main></MemoryRouter>);

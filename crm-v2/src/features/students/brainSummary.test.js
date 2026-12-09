@@ -13,7 +13,7 @@ async function brainOf({ isAdmin = true, recordings = null, occurrences = [3, 6,
   const r = fx.repository;
   const [assignments, base, words, presence, curriculum] = await Promise.all([r.assignments(), r.recordings(), r.words(), r.presence(), r.curriculum()]);
   const recs = recordings ?? [...base, ...speechGrowthRecordings({})];
-  const summary = buildStudentSummary({ student: fx.student, lessons: fx.lessons, assignments, recordings: recs, harjuta: { words, days: presence.practice.days, items: [] }, course: { curriculum }, now: fx.now });
+  const summary = buildStudentSummary({ student: fx.student, lessons: fx.lessons, assignments, recordings: recs, harjuta: { words, days: presence.practice.learnDays, items: [] }, course: { curriculum }, now: fx.now });
   return buildBrainSummary({ summary, student: fx.student, lessons: fx.lessons, assignments, recordings: recs, words, practice: presence.practice, curriculum, occurrences, isAdmin, now: fx.now });
 }
 
@@ -56,7 +56,9 @@ describe('buildBrainSummary — admin', () => {
     const b = await brainOf();
     expect(b.thin).toBe(false);
     expect(b.hero.sentence).toMatch(/^Mari on A2\+ … B1 piiril ja liigub B1 poole\./);
-    expect(b.hero.sentence).toMatch(/Järgmises tunnis kuulamine/);
+    // nothing lags behind his own average with a firm confidence: no brake; Harjuta in plain words, not its items (B11)
+    expect(b.hero.sentence).toMatch(/Rääkimine kasvab\. Harjutas kordab 2 asja toimunud tundidest\.$/);
+    expect(b.hero.sentence).not.toMatch(/retsept|palavik|\.\./);
     expect(b.goal.kind).toBe('speech');
     expect(b.goal.ticks.map((t) => t.label)).toEqual(['A2', 'A2+', 'B1−', 'B1']);
     expect(b.goal.lines[0]).toBe('Kõne tase 2,8 / B1 algab 3,0.');
@@ -65,12 +67,12 @@ describe('buildBrainSummary — admin', () => {
   it('no ETA when the speech level is preliminary (4 lessons)', async () => {
     const b = await brainOf({ recordings: speechGrowthRecordings({ count: 4 }) });
     expect(b.lamps[0].confidence).toBe('esialgne');
-    expect(b.goal.lines.join(' ')).not.toMatch(/tempoga/);
+    expect(JSON.stringify(b.goal || {})).not.toMatch(/tempoga/);
   });
   it('plans the next 3 steps: next course lesson with the calendar date, Harjuta from held lessons, the module check', async () => {
     const [lesson, harjuta, check] = (await brainOf()).steps;
     expect(lesson.kicker).toBe(`Järgmine tund · reede ${inDays(3).slice(8, 10)}.${inDays(3).slice(5, 7)}`);
-    expect(lesson.title).toBe('„Tervis 3” + üks kuulamisülesanne (kuni 2 min)');
+    expect(lesson.title).toBe('„Tervis 3”');
     expect(lesson.tags.map((t) => t.text)).toContain('moodul 3 · tund 3 / 5');
     expect(harjuta.key).toBe('harjuta');
     expect(harjuta.text).toMatch(/Ainult juba toimunud tundidest\./);
@@ -101,8 +103,9 @@ describe('buildBrainSummary — teacher', () => {
     const text = JSON.stringify(b);
     expect(text).not.toMatch(/Kõne tase|A2\+ … B1|tempoga|vead kõnes|kõnes üle A1/);
     expect(b.lamps[0].speech).toBeUndefined();
-    expect(b.hero.sentence).toMatch(/^Mari on kaardil A2, siht B1\./);
-    expect(b.goal.kind).toBe('course');
+    // without the speech level only one language lamp (lugemine) has firm data: an honest „esialgne pilt” (B5)
+    expect(b.thin).toBe(true);
+    expect(b.hero.sentence).toMatch(/Keeleoskuste kohta on mõõtmisi veel vähe: rääkimine, grammatika ja täpsus, sõnavara\.$/);
   });
 });
 

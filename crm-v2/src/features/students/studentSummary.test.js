@@ -49,7 +49,7 @@ describe('buildStudentSummary — only attendance', () => {
 
   it('fills only Kohalkäimine; the language rows stay noData', () => {
     const att = s.criteria.find((c) => c.key === 'attendance');
-    expect(att).toMatchObject({ pct: 80, noData: false });
+    expect(att).toMatchObject({ pct: 75, noData: false }); // 30 days: 3 of 4 (the lesson 40 days ago is outside)
     expect(s.criteria.filter((c) => !c.noData).map((c) => c.key)).toEqual(['attendance']);
     expect(s.noData).toBe(false);
   });
@@ -68,7 +68,7 @@ describe('criteria trend', () => {
     // 30–60 days ago: 2 held, 2 absent (50 %); the last 30 days: 4 of 4 (100 %)
     const lessons = [held(3), held(10), held(17), held(24), held(35), absent(40), held(45), absent(50)];
     const att = buildStudentSummary({ lessons, now }).criteria.find((c) => c.key === 'attendance');
-    expect(att.pct).toBe(75); // the verdict's 60-day number
+    expect(att.pct).toBe(100); // the same 30-day window as the trend (B9), not the verdict's 60 days
     expect(att.trend).toBe(50);
   });
 
@@ -176,12 +176,12 @@ describe('reviewList — never ahead of the lessons held', () => {
 
 describe('buildStudentSummary — full data (fictional learner Mari Tamm)', () => {
   const student = { id: 'demo', name: 'Mari Tamm', level: 'A2', targetLevel: 'B1' };
-  const curriculum = [1, 2, 3, 4].map((n) => ({ id: `b1-${n}`, title: `Tund ${n}`, level: 'B1', roadmapModuleTitle: n <= 2 ? 'Kodu' : 'Töö', roadmapModuleNumber: n <= 2 ? 1 : 2, roadmapLessonNumber: n }));
+  const curriculum = [1, 2, 3, 4].map((n) => ({ id: `b1-${n}`, title: n === 2 ? 'Kontroll 1: kodu' : `Tund ${n}`, level: 'B1', roadmapModuleTitle: n <= 2 ? 'Kodu' : 'Töö', roadmapModuleNumber: n <= 2 ? 1 : 2, roadmapLessonNumber: n, ...(n === 2 ? { roadmapKind: 'assessment' } : {}) }));
   const lessons = [held(2, { topicLessonId: 'b1-3', notes: 'Rääkis palju.' }), held(9, { topicLessonId: 'b1-2' }), held(16, { topicLessonId: 'b1-1' }), absent(23), held(30), held(37)];
   const assignments = [
     sheet('s1', 3, { g_read: { ok: 9, total: 10 }, g_listen: { ok: 6, total: 10 } }, { title: 'Lugemisleht' }),
     sheet('s2', 10, { g_read: { ok: 8, total: 10 }, g_listen: { ok: 5, total: 10 } }, { errorLog: [{ blockLabel: 'Eitus', given: 'Ma ei oskan.', correct: 'Ma ei oska.' }] }),
-    sheet('s3', 12, {}, { title: 'Kontroll 1: kodu', score: { correct: 8, total: 10, pct: 80 } }),
+    sheet('s3', 12, {}, { title: 'Kontroll 1: kodu', lessonId: 'b1-2', score: { correct: 8, total: 10, pct: 80 } }),
   ];
   const recordings = [
     recording('r1', 2, [{ said: 'Ma ei loen.', corrected: 'Ma ei loe.', kind: 'vorm' }, { said: 'Ta ei tuleb.', corrected: 'Ta ei tule.', kind: 'vorm' }]),
@@ -202,7 +202,7 @@ describe('buildStudentSummary — full data (fictional learner Mari Tamm)', () =
     expect(by.listening.noData).toBe(false);
     expect(by.grammar.noData).toBe(false);
     expect(by.speaking.noData).toBe(false);
-    expect(by.attendance.pct).toBe(83);
+    expect(by.attendance.pct).toBe(80); // 30 days: 4 held of 5
     expect(by.homework.noData).toBe(false);
     expect(by.homework.basis).toMatch(/Harjuta 3 päeva/);
     expect(by.vocabulary).toMatchObject({ noData: true, pct: null });
@@ -235,7 +235,7 @@ describe('module check by the lesson kind', () => {
     const curriculum = [lesson(1, { roadmapKind: 'theme' }), lesson(2, { roadmapKind: kind })];
     // a newer theme sheet named „Kontroll…” must not take its place
     const assignments = [done('x-2', 10, 70, { title: 'Mida ma oskan?' }), done('x-1', 1, 95, { title: 'Kontroll 9' })];
-    expect(checkOf(curriculum, assignments)).toMatchObject({ pct: 70, title: 'Mida ma oskan?' });
+    expect(checkOf(curriculum, assignments)).toMatchObject({ pct: 70, title: 'Tund 2' }); // the course lesson's own title
   });
 
   it.each(notChecks)('kind „%s” is never a check: not by title, sheet meta or old lesson fields', (kind) => {
@@ -258,8 +258,8 @@ describe('module check by the lesson kind', () => {
     const noKind = [lesson(1)];
     expect(checkOf(noKind, [done('x-1', 1, 80, { title: 'Kontroll 1' })])).toMatchObject({ pct: 80 });
     expect(checkOf([lesson(1, { assessment: true })], [done('x-1', 1, 81)])).toMatchObject({ pct: 81 });
-    // a sheet from outside the curriculum (own sheet of the teacher)
-    expect(checkOf(noKind, [done('oma', 1, 82, { worksheetDoc: { blocks: [], meta: { format: 'exam' } } })])).toMatchObject({ pct: 82 });
+    // a sheet from outside the course (own sheet of the teacher, another course) is not „Viimane kontroll” (B12)
+    expect(checkOf(noKind, [done('oma', 1, 82, { worksheetDoc: { blocks: [], meta: { format: 'exam' } } })])).toBeNull();
     expect(checkOf(noKind, [done('x-1', 1, 83)])).toBeNull();
   });
 

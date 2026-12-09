@@ -16,6 +16,7 @@ import { describeAutoErrors } from '../worksheet-studio/engine/errorText.js';
 import { REVIEW_KIND, TAG_LABEL, courseSegments, evidenceLine, shortDate, speakingFromSpeech, trendOf } from './kokkuvoteView.js';
 import { buildStudentSummary } from './studentSummary.js';
 import { buildBrainSummary } from './brainSummary.js';
+import { forSubject, itemsOfSubject, studentForSubject, summarySubject } from './kokkuvoteSubject.js';
 import BrainBlock from './BrainBlock.jsx';
 import { occurrencesForDates, shiftDate, toIsoDate } from '../calendar/calendarView.js';
 import './kokkuvote.css';
@@ -42,8 +43,13 @@ const kokkuvoteRepository = {
 // the calendar weeks looked ahead for the next lesson and the next check
 const AHEAD_DAYS = 42;
 
-export default function KokkuvoteTab({ student, lessons = [], schedule = [], user, isAdmin = false, keep = null, homeworkApi, recordingApi, repository = kokkuvoteRepository, now }) {
-  const studentId = student?.id;
+export default function KokkuvoteTab({ student: card, lessons: cardLessons = [], schedule: cardSchedule = [], subject: chosenSubject = '', user, isAdmin = false, keep = null, homeworkApi, recordingApi, repository = kokkuvoteRepository, now }) {
+  const studentId = card?.id;
+  // one subject at a time (kontrollija 2026-12-09, B3): the chosen one, or the main one of a card with several
+  const subject = summarySubject(card, chosenSubject);
+  const student = useMemo(() => studentForSubject(card, subject), [card, subject]);
+  const lessons = useMemo(() => (subject && !chosenSubject ? itemsOfSubject(cardLessons, subject, card) : cardLessons), [cardLessons, subject, chosenSubject, card]);
+  const schedule = useMemo(() => (subject && !chosenSubject ? itemsOfSubject(cardSchedule, subject, card) : cardSchedule), [cardSchedule, subject, chosenSubject, card]);
   const course = practiceCourseFor(student);
   // the card gives a new `lessons` array on every render: the reads depend only on the learner, the user and the course
   const state = useAsyncData(async () => {
@@ -64,19 +70,22 @@ export default function KokkuvoteTab({ student, lessons = [], schedule = [], use
 
   const view = useMemo(() => {
     if (!state.data) return null;
-    const assignments = keep ? state.data.assignments.filter(keep) : state.data.assignments;
-    const harjuta = { stats: state.data.stats, words: state.data.words, grammar: state.data.practice?.grammar || null, days: state.data.practice?.days || [], items: state.data.items };
+    const kept = keep ? state.data.assignments.filter(keep) : state.data.assignments;
+    const { assignments, recordings, words, practice } = forSubject({ subject, student: card, lessons, assignments: kept, recordings: state.data.recordings, words: state.data.words, practice: state.data.practice, curriculum: state.data.curriculum });
+    // Harjuta activity = practice.learnDays (every finished step, word or sentence); practice.days is only the old
+    // „Minu vead” days (progress.js) — kontrollija 2026-12-09, B1
+    const harjuta = { stats: state.data.stats, words, grammar: practice?.grammar || null, days: practice?.learnDays || [], items: state.data.items };
     const at = now ?? state.data.loadedAt;
-    const summary = buildStudentSummary({ student, lessons, assignments, recordings: state.data.recordings, harjuta, course: { curriculum: state.data.curriculum }, now: at, describe: describeAutoErrors });
-    const evidence = summary.noData ? '' : evidenceLine({ lessons, assignments, recordings: state.data.recordings, harjutaDays: harjuta.days, now: at });
+    const summary = buildStudentSummary({ student, lessons, assignments, recordings, harjuta, course: { curriculum: state.data.curriculum }, now: at, describe: describeAutoErrors });
+    const evidence = summary.noData ? '' : evidenceLine({ lessons, assignments, recordings, harjutaDays: harjuta.days, now: at });
     // „Rääkimine” without worksheet data → the „Kõne tase” level, admins only (the same rule as „Kõne areng” below)
-    const criteria = isAdmin ? speakingFromSpeech(summary.criteria, state.data.recordings, at) : summary.criteria;
+    const criteria = isAdmin ? speakingFromSpeech(summary.criteria, recordings, at) : summary.criteria;
     // „Õpilase aju” (owner OK 2026-12-09): the card's own calendar occurrences ahead; the speech level only for admins
     const today = toIsoDate(new Date(at));
     const occurrences = Array.isArray(schedule) && schedule.length ? occurrencesForDates(schedule, Array.from({ length: AHEAD_DAYS }, (_, i) => shiftDate(today, i))) : [];
-    const brain = buildBrainSummary({ summary, student, lessons, assignments, recordings: state.data.recordings, words: state.data.words, practice: state.data.practice, curriculum: state.data.curriculum, occurrences, isAdmin, now: at });
-    return { summary: criteria === summary.criteria ? summary : { ...summary, criteria }, evidence, brain };
-  }, [state.data, keep, student, lessons, schedule, now, isAdmin]);
+    const brain = buildBrainSummary({ summary, student, lessons, assignments, recordings, words, practice, curriculum: state.data.curriculum, occurrences, isAdmin, now: at });
+    return { summary: criteria === summary.criteria ? summary : { ...summary, criteria }, evidence, brain, recordings };
+  }, [state.data, keep, student, card, subject, lessons, schedule, now, isAdmin]);
 
   if (!studentId) return null;
   if (!view) {
@@ -85,14 +94,16 @@ export default function KokkuvoteTab({ student, lessons = [], schedule = [], use
   }
   // „Kõne areng” (owner OK 2026-12-09): admins only (pilot), from the recordings read above
   // + „Kõne tase” with the card's course target
-  const growth = isAdmin ? <SpeechGrowthBlock recordings={state.data.recordings} studentName={student?.name || ''} studentId={studentId} reviewService={recordingApi || null} student={student} now={now ?? state.data.loadedAt} /> : null;
-  return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} brain={view.brain} />;
+  const growth = isAdmin ? <SpeechGrowthBlock recordings={view.recordings} studentName={student?.name || ''} studentId={studentId} reviewService={recordingApi || null} student={student} now={now ?? state.data.loadedAt} /> : null;
+  // a card with several subjects and „all” chosen: say which subject the summary is about
+  const subjectNote = subject && !chosenSubject ? `Kokkuvõte: ${subject}. Teise aine kokkuvõtte jaoks vali aine üleval.` : '';
+  return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} brain={view.brain} subjectNote={subjectNote} />;
 }
 
 const copyText = async (text) => { try { await globalThis.navigator.clipboard.writeText(text); return true; } catch { return false; } };
 
 // the layout of the approved mockup; `summary` = buildStudentSummary() as is
-export function KokkuvoteView({ summary, evidence = '', partial = false, growth = null, brain = null }) {
+export function KokkuvoteView({ summary, evidence = '', partial = false, growth = null, brain = null, subjectNote = '' }) {
   const [open, setOpen] = useState('');
   const [allCriteria, setAllCriteria] = useState(false);
   const [copied, setCopied] = useState('');
@@ -133,6 +144,7 @@ export function KokkuvoteView({ summary, evidence = '', partial = false, growth 
         <Button variant="primary" onClick={() => setOpen('before')}>Enne tundi <ArrowRight size={16} /></Button>
       </div>
 
+      {subjectNote ? <p className="form-hint kokkuvote__partial">{subjectNote}</p> : null}
       {brain ? <BrainBlock brain={brain} evidence={evidence} criteria={criteriaCard} open={allCriteria} onToggle={() => setAllCriteria((v) => !v)} /> : (
       <div className={`kokkuvote-verdict is-${verdict.tone || 'none'}`}>
         <div className="kokkuvote-verdict__main">
@@ -176,6 +188,8 @@ export function KokkuvoteView({ summary, evidence = '', partial = false, growth 
             <p className="kokkuvote-card__foot">
               {course.modulesDone} {course.modulesDone === 1 ? 'moodul' : 'moodulit'} läbi
               {course.currentModule ? <> · käib „{course.currentModule.title}”</> : null}
+              {course.mismatch ? <> · kursus tundide järgi{course.cardCourse ? ` (kaardil ${course.cardCourse})` : ''}</> : null}
+              {course.sideModules?.length ? <> · lisamoodulid: {course.sideModules.map((m) => `${m.title} ${m.done}/${m.total}`).join(', ')}</> : null}
               {course.lastModuleCheck ? <> · {course.lastModuleCheck.title || 'mooduli kontroll'}: {course.lastModuleCheck.pct}%{course.lastModuleCheck.grade ? ` (hinne ${course.lastModuleCheck.grade})` : ''}</> : <> · mooduli kontrolli pole veel</>}
             </p>
           </>}
