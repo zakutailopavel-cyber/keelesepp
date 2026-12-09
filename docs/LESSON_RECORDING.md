@@ -172,6 +172,27 @@ langeb / püsib” against the earlier average, ±10 %). Shown only when `isAdmi
 passed down `LessonsCard` → `RecordingText`; no profile → nothing is rendered. Rules: admins already read
 `lessonRecordings` (unchanged). Lab: `crm-v2/tunni-lab.html` (`?teacher` = the teacher's view, no block).
 
+## „Kõne areng”: the speech profile over all lessons (2026-12-09)
+
+Student card → „Kokkuvõte”, admins only (pilot; mockup `docs/review/kone-areng-2026-12/` on branch `agent/kone-areng-mockup`).
+Computed in the browser from the recordings the tab already reads (`listForStudent`) — no summary field, no new query,
+no rules change. Logic: `crm-v2/src/features/lesson-recording/speechGrowth.js` (pure), view `SpeechGrowthBlock.jsx`.
+
+- Every lesson with `analysis.profile` from the first one (parts joined, „Pole viga” applied: `groupRecordings`). English
+  lessons are left out.
+- A lesson with fewer than 40 learner words (`MIN_WORDS`) is „vähe andmeid”: a grey dot, not counted.
+- „Pole viga” marks (`errorReview`) take an error off the profile counts when the mark's sentence and time match one of
+  the profile's example sentences and the families agree (GEC „sõnajärg” → `v2`, „vorm” → the form rules). profile.py keeps
+  only 3 examples per kind, so marks beyond them are not matched.
+- „algus” / „praegu” = mean of the first / last 3 lessons (fewer under 6 lessons, never overlapping). A direction only with
+  ≥ 3 lessons and a change ≥ the measure's smallest step, ≥ 10 % of „algus” and larger than the usual lesson-to-lesson swing;
+  otherwise „püsib”.
+- „Erinevad sõnad” = distinct content lemmas per 100 words (the raw count grows with a longer lesson by itself; the ratio
+  still falls slightly with length — a fixed-window measure would need profile.py).
+- „Tunni analüüs” trend rows get a „Kogu aeg” line: first 3 lessons (enough speech, before this one) → this lesson; earlier
+  thin lessons are left out of the 5-lesson trend.
+- Not yet: the speech level tile (separate mockup waits for the owner). ASR-uncertain and repeated sentences are not
+  marked in the profile, so they cannot be left out yet (see the PR for what profile.py would need).
 ## Profile v2 and „Kõne tase” (2026-12-09, owner: „если это будет точное — да”)
 
 A check of the level formula (mockup PR 1636) on one real learner's five lessons (data not in the repository) found

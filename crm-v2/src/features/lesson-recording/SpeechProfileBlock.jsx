@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { speechProfileView } from './speechProfileView.js';
 
 // „Kuidas õpilane räägib” (owner OK 2026-12-09, docs/review/tunnianaluus-sygav-2026-12.html): the learner's speech
@@ -15,7 +16,7 @@ function Said({ s }) {
   </>;
 }
 
-export default function SpeechProfileBlock({ recording, history = [], studentName = '' }) {
+export default function SpeechProfileBlock({ recording, history = [], studentName = '', studentId = '' }) {
   const view = useMemo(() => speechProfileView({ recording, history, name: studentName }), [recording, history, studentName]);
   if (!view) return null;
   return <section className="speech-profile" aria-label={view.title}>
@@ -74,10 +75,11 @@ export default function SpeechProfileBlock({ recording, history = [], studentNam
             <span role="cell" className="speech-profile__rowlabel">{r.label}</span>
             <span role="cell" className="speech-profile__spark" aria-hidden="true">{r.bars.map((b, i) => <i key={i} className={b.current ? 'is-current' : undefined} style={{ height: `${b.height}%` }} />)}</span>
             <span role="cell" className={`speech-profile__now is-${r.tone}`}><b>{r.nowLabel}</b> {r.word}</span>
-            <small role="cell">{r.meaning}</small>
+            <small role="cell">{r.meaning}{r.allTime ? <span className="speech-profile__all" data-all={r.key}><b>Kogu aeg</b> algus ({r.allTime.month}) {r.allTime.startLabel} → nüüd <em>{r.allTime.nowLabel}</em>{r.unit}</span> : null}</small>
           </div>
         ))}
       </div>
+      {studentId && view.trend.allLessons > view.trend.lessons.length ? <Link className="speech-profile__growth-link" to={`/students/${encodeURIComponent(studentId)}?tab=summary`}>Kõik {view.trend.allLessons} tundi ajateljel → Kokkuvõte · „Kõne areng”</Link> : null}
     </div> : null}
     <p className="speech-profile__foot">Pilot: reeglid leiavad umbes 3 viga 4-st ja eksivad umbes 1 korra 4-st — kontrolli enne, kui õpilasele ütled.</p>
   </section>;
