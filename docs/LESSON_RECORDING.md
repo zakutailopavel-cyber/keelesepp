@@ -193,6 +193,40 @@ no rules change. Logic: `crm-v2/src/features/lesson-recording/speechGrowth.js` (
   thin lessons are left out of the 5-lesson trend.
 - Not yet: the speech level tile (separate mockup waits for the owner). ASR-uncertain and repeated sentences are not
   marked in the profile, so they cannot be left out yet (see the PR for what profile.py would need).
+## Profile v2 and „Kõne tase” (2026-12-09, owner: „если это будет точное — да”)
+
+A check of the level formula (mockup PR 1636) on one real learner's five lessons (data not in the repository) found
+five ways the v1 profile misleads; `profile.py` `VERSION = 2` fixes them:
+
+1. **Read aloud / repeated.** The transcriber passes `sources` = the texts of the lesson's worksheets
+   (`lessonSources.js`: `worksheetAssignments` of the student with `liveRoomKey` = the invitation's `roomKey`, or opened on
+   the lesson day; every string of `worksheetDoc.blocks` with ≥ 3 words) and each learner line's `prev` = the teacher's
+   last line before it. A learner sentence (≥ 3 words) whose word n-grams (trigrams from 6 words, else bigrams) are ≥ 70 %
+   in the sheet or in `prev` is left out of everything and counted only in `readAloud: { sentences, words }`.
+2. **Short answers.** `sentenceLength.avg` and `subordinate.share` are over the learner's own statements (≥ 3 words);
+   `sentenceLength.avgAll` is the v1 number; `statements: { count, words, share }`, `shortAnswers: { count, share }`.
+3. **One odd form.** `caseKinds` / `tenseKinds` count a case / tense only with ≥ 3 occurrences and ≥ 0.5 per 100 words
+   (`kindRule`); the kinds are listed in `caseKindsUsed` / `tenseKindsUsed`; raw counts stay in `cases` / `tenses`.
+4. **Word levels.** v1 looked for `levelForms.*.json` only in the repository; the Mac runs the copy
+   `~/KeeleSeppTranscriber/app` (lists in `./didactics`), so every word was „—”. v2 looks in `$DIDACTICS_DIR`,
+   `./didactics`, then the repository, and finds a word by form, lemma, -mine noun → verb, or a compound of two listed
+   parts (as `analysis.js` `wordLevel`). `vocabulary.aboveA1` = % of the leveled words above A1 (null without lists).
+5. **Formula** (`crm-v2/src/features/lesson-recording/speechLevel.js`, pure, vitest): only v2 profiles with ≥ 150 own
+   words, last 120 days, weight = recency (half-life 30 days) × min(1, words/400); 6 measures on the scale A2 = 2, B1 = 3,
+   B2 = 4 (anchors `ANCHORS`, weights `WEIGHTS`; a missing measure is left out and the rest scaled up); level = weighted
+   mean, range = ± weighted SD; `level` (A2, B1−, …) only when the range spans ≤ 1 step, else `text` „A2+ … B1”;
+   < 5 lessons or < 1500 words = `esialgne`, ≥ 12 and ≥ 5000 = `kindel`. Vocabulary anchor `voc` = [20, 35, 50] % of words above A1 (the
+   first guess [3, 8, 15] always gave the top score: real lessons have 15–31 %, A2 words count as „above A1”).
+   **Ankrud kalibreeritud 1 õpilase peal (omaniku hinnang A2+), vaja ≥ 8 õpilast enne vanemale näitamist.**
+   Calibrate the rest against Tasememõõt after the pilot.
+
+**Backfill** (`tools/lesson-transcriber/profile-backfill.js`): computes v2 for every analysed Estonian lesson's first
+part. DRY-RUN by default (prints old → new numbers only, no sentences); `--write` (owner's yes) overwrites only
+`analysis.profile` in a transaction that checks the analysis was not redone meanwhile (`analyzedAt`) and the stored
+profile is older than v2 (`--force` also v2); the new profile gets `backfilledAt`, `replacedVersion`; the old profile is
+appended to `~/KeeleSeppTranscriber/profile-backfill/<date>.jsonl` (outside the repository). `--limit N`, `--id <rec>`.
+Run it on the school Mac (`PROFILE_PYTHON` = the venv) from a fresh `origin/main` copy. Reads: one invitation + one
+`worksheetAssignments` query per student (cached) per lesson.
 
 ## Data and rules
 

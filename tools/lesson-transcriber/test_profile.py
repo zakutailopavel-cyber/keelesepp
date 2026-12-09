@@ -117,3 +117,98 @@ def test_command_line_json_in_json_out(holdout):
     assert out['profile']['words'] == sp.lesson_profile(learner(holdout))['words']
     res = subprocess.run([sys.executable, str(HERE / 'profile.py')], input='{"lines": []}', capture_output=True, text=True, check=True)
     assert json.loads(res.stdout) == {'profile': None}
+
+
+# ── version 2 (owner 2026-12-09): the profile must not be fooled by reading aloud, short answers, one odd form ──
+# All lessons below are FICTIONAL (written for the tests).
+WORKSHEET = ('Tallinna vanalinn on väga vana ja ilus linnaosa. Turistid jalutavad kitsastel tänavatel ja vaatavad '
+             'kõrgeid kirikutorne, mis on näha juba kaugelt merelt. Raekoja platsil on suvel palju inimesi, kes '
+             'joovad kohvi ja kuulavad tänavamuusikuid. Talvel seisab platsil suur jõulukuusk ja seal on jõuluturg, '
+             'kus müüakse sooje sokke, piparkooke ja kuuma jooki.')
+OWN = ['Ma elan Tartus.', 'Mulle meeldib Tallinn.', 'Ma käin tööl iga päev.', 'Ma töötan poes.',
+       'Mu õde elab Pärnus.', 'Ta õpib ülikoolis.', 'Me sõidame bussiga.', 'Ma joon hommikul kohvi.',
+       'Ma ostan leiba ja piima.', 'Õhtul ma vaatan telekat.']
+
+
+def lines_of(texts, prev=None):
+    return [{'text': t, 'startMs': i * 1000, **({'prev': prev[i]} if prev and prev[i] else {})} for i, t in enumerate(texts)]
+
+
+def test_v2_reading_the_worksheet_aloud_is_left_out():
+    # the learner reads the worksheet text (the recogniser drops one word and changes one), then speaks on their own
+    read = ['Tallinna vanalinn on väga vana ja ilus linnaosa.',
+            'Turistid jalutavad kitsastel tänavatel ja vaatavad kõrgeid kirikutorne, mis on näha kaugelt merelt.',
+            'Raekoja platsil on suvel palju inimesi, kes joovad kohvi ja kuulavad tänava muusikuid.',
+            'Talvel seisab platsil suur jõulukuusk ja seal on jõuluturg, kus müüakse sooje sokke, piparkooke ja kuuma jooki.']
+    lines = lines_of(read + OWN)
+    without = sp.lesson_profile(lines)                       # no worksheet given: the reading counts as speech (v1 behaviour)
+    with_sheet = sp.lesson_profile(lines, sources=[WORKSHEET])
+    own_only = sp.lesson_profile(lines_of(OWN))
+    assert with_sheet['readAloud']['sentences'] == 4 and with_sheet['readAloud']['words'] >= 50
+    assert with_sheet['words'] == own_only['words'] and with_sheet['sentenceLength'] == own_only['sentenceLength']
+    assert with_sheet['subordinate']['share'] == own_only['subordinate']['share'] == 0
+    assert without['sentenceLength']['avg'] >= 6 > with_sheet['sentenceLength']['avg']
+    assert without['subordinate']['share'] > 0
+
+
+def test_v2_repeating_after_the_teacher_is_left_out_but_an_answer_in_own_words_counts():
+    teacher = 'Ütle pärast mind: eelmisel nädalal käisin ma sõbraga kinos ja vaatasin uut filmi.'
+    texts = ['Eelmisel nädalal käisin ma sõbraga kinos ja vaatasin uut filmi.', 'Ma ei käinud kinos, ma olin kodus haige.'] + OWN
+    p = sp.lesson_profile(lines_of(texts, prev=[teacher, teacher] + [None] * len(OWN)))
+    assert p['readAloud']['sentences'] == 1
+    assert all('sõbraga kinos' not in x['text'] for x in p['examples'])
+
+
+def test_v2_short_answers_do_not_shorten_the_sentences():
+    shorts = ['Jah.', 'Ei.', 'Okei.', 'Jah, õige.', 'Mhm.', 'Ei tea.', 'Jah.', 'Selge.', 'Jah.', 'Ei.'] * 2
+    p = sp.lesson_profile(lines_of(shorts + OWN))
+    own = sp.lesson_profile(lines_of(OWN))
+    assert p['shortAnswers']['count'] == 20 and p['statements']['count'] == len(OWN)
+    assert p['sentenceLength']['avgAll'] < 2.5            # what version 1 reported
+    assert p['sentenceLength']['avg'] == own['sentenceLength']['avg'] >= 3.5
+
+
+def test_v2_one_accidental_tense_is_not_a_tense_the_learner_uses():
+    one = OWN + ['Ma olen Pariisis käinud.']
+    p = sp.lesson_profile(lines_of(one))
+    assert p['tenses']['täisminevik'] == 1 and 'täisminevik' not in p['tenseKindsUsed']
+    three = OWN + ['Ma olen Pariisis käinud.', 'Ma olen palju lugenud.', 'Mu õde on Rootsis elanud.']
+    q = sp.lesson_profile(lines_of(three))
+    assert q['tenses']['täisminevik'] == 3 and 'täisminevik' in q['tenseKindsUsed']
+    assert q['tenseKinds'] == p['tenseKinds'] + 1
+
+
+def test_v2_a_long_lesson_does_not_get_more_case_kinds_by_being_long():
+    rare = ['Ma sõidan Tallinnast koju.']                  # the elative once in a short and once in a very long lesson
+    short = sp.lesson_profile(lines_of(OWN + rare * 3))
+    long = sp.lesson_profile(lines_of(OWN * 30 + rare * 3))
+    assert 'seestütlev' in short['caseKindsUsed']
+    assert long['cases']['seestütlev'] >= 3 and 'seestütlev' not in long['caseKindsUsed']
+
+
+def test_v2_word_levels_from_the_installed_copy_and_like_analysis_js(tmp_path, monkeypatch):
+    # the Mac runs ~/KeeleSeppTranscriber/app/profile.py with the lists in ./didactics (no repository around it)
+    (tmp_path / 'levelForms.A1.json').write_text(json.dumps({'forms': 'maja\nkass\nõppima\nelan\nma'}), encoding='utf-8')
+    (tmp_path / 'levelForms.A2.json').write_text(json.dumps({'forms': 'raamat'}), encoding='utf-8')
+    monkeypatch.setattr(sp, 'DIDACTICS_DIRS', [tmp_path / 'missing', tmp_path])
+    monkeypatch.setattr(sp, '_LEVELS', None)
+    levels = sp.load_levels()
+    assert levels['maja'] == 'A1' and levels['raamat'] == 'A2'
+    assert sp.word_level('õppimisest', 'õppimine', levels) == 'A1'     # -mine noun → its verb
+    assert sp.word_level('majaraamat', 'majaraamat', levels) == 'A2'    # compound of two listed parts → the higher
+    assert sp.word_level('elama', 'elama', levels) is None
+    assert sp.word_level('kassid', 'kass', levels) == 'A1'               # a form the list lacks → the lemma
+
+
+def test_v2_vocabulary_has_levels_in_the_repository():
+    p = sp.lesson_profile(lines_of(OWN))
+    lv = p['vocabulary']['levels']
+    assert set(lv) - {'—'}, lv                           # version 1 on the Mac: {'—': N} only
+    assert isinstance(p['vocabulary']['aboveA1'], float) and 0 <= p['vocabulary']['aboveA1'] <= 100
+    assert p['version'] == 2 and p['kindRule'] == {'min': 3, 'per100': 0.5}
+
+
+def test_v2_the_installed_copy_looks_in_its_own_didactics_folder_first():
+    dirs = [d for d in sp.DIDACTICS_DIRS]
+    i_copy, i_repo = dirs.index(sp.HERE / 'didactics'), dirs.index(sp.HERE.parents[1] / 'crm-v2/src/features/worksheet-studio/didactics')
+    assert i_copy < i_repo

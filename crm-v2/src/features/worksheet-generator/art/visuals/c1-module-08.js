@@ -10,10 +10,10 @@ export default [
     accent: "the cultural event card chosen by both generations",
     text: [],
     learningJob: "compare cultural experiences, negotiate preferences and justify a shared choice",
-    alt: "Viktor ja Sofia võrdlevad kultuurisündmusi ning valivad mõlemale sobiva kogemuse.",
+    alt: "Kaks sõpra võrdlevad kultuurisündmusi ning valivad mõlemale sobiva kogemuse.",
     caption: "Pilt 1. Kultuurivalik sünnib eri kogemuste võrdlemisest.",
     // the questions beside the picture (owner 2026-10-18)
-    prompts: ["Milliseid kultuurisündmusi Viktor ja Sofia võrdlevad?", "Kuidas mõjutavad valikut hind, ligipääs ja huvi?", "Millise sündmuse valiksid sina eri põlvkondade jaoks ja miks?"],
+    prompts: ["Milliseid kultuurisündmusi sõbrad võrdlevad?", "Kuidas mõjutavad valikut hind, ligipääs ja huvi?", "Millise sündmuse valiksid sina eri põlvkondade jaoks ja miks?"],
   },
   {
     id: "est-c1-072-kasuta-1",
@@ -24,10 +24,10 @@ export default [
     accent: "the shared scene detail supporting both interpretations",
     text: [],
     learningJob: "compare interpretations, cite a concrete artistic detail and defend a nuanced reading",
-    alt: "Anna ja Jaan esitavad samast etendusest kaks tõlgendust ning toetavad neid ühise stseenidetailiga.",
+    alt: "Kaks vaatajat esitavad samast etendusest kaks tõlgendust ning toetavad neid ühise stseenidetailiga.",
     caption: "Pilt 1. Tõlgendus vajab teosest pärit tõendit.",
     // the questions beside the picture (owner 2026-10-18)
-    prompts: ["Kuidas tõlgendavad Anna ja Jaan sama stseeni erinevalt?", "Millist ühist tõendit nad mõlemad kasutavad?", "Kuidas põhjendaksid sina oma tõlgendust?"],
+    prompts: ["Kuidas tõlgendavad kaks vaatajat sama stseeni erinevalt?", "Millist ühist tõendit nad mõlemad kasutavad?", "Kuidas põhjendaksid sina oma tõlgendust?"],
   },
   {
     id: "est-c1-073-kasuta-1",
@@ -38,10 +38,10 @@ export default [
     accent: "the shared community circle connecting the language experiences",
     text: [],
     learningJob: "explain how language shapes identity, compare generational experiences and find shared belonging",
-    alt: "Anna, Viktor ja Sofia ühendavad eri keelekogemused ühise kogukonnatundega.",
+    alt: "Kolm eri taustaga inimest ühendavad oma keelekogemused ühise kogukonnatundega.",
     caption: "Pilt 1. Keel seob isikliku identiteedi ja kogukonda kuulumise.",
     // the questions beside the picture (owner 2026-10-18)
-    prompts: ["Milliseid kogemusi lisavad Anna, Viktor ja Sofia mosaiiki?", "Mida tähendab pildil olev ühine kogukonnaring?", "Mis aitab sinu arvates uuel elanikul end kogukonda kuuluvana tunda?"],
+    prompts: ["Milliseid kogemusi lisavad need kolm inimest mosaiiki?", "Mida tähendab pildil olev ühine kogukonnaring?", "Mis aitab sinu arvates uuel elanikul end kogukonda kuuluvana tunda?"],
   },
   {
     id: "est-c1-074-kasuta-1",
@@ -52,10 +52,10 @@ export default [
     accent: "the clear mediated message connecting official information to action",
     text: [],
     learningJob: "mediate complex information across language levels, preserve meaning and confirm understanding",
-    alt: "Anna vahendab Liisi ametliku selgituse Viktorile selgeks tegevusjuhiseks.",
+    alt: "Vahendaja muudab ametniku selgituse uuele elanikule selgeks tegevusjuhiseks.",
     caption: "Pilt 1. Hea vahendamine säilitab sisu ja teeb selle arusaadavaks.",
     // the questions beside the picture (owner 2026-10-18)
-    prompts: ["Kuidas aitab Anna Viktoril ametlikust infost aru saada?", "Mis muutub, kui keeruline tekst sõnastatakse selge skeemina?", "Millal oled sina pidanud kellelegi midagi keerulist lihtsalt selgitama?"],
+    prompts: ["Kuidas aitab vahendaja uuel elanikul ametlikust infost aru saada?", "Mis muutub, kui keeruline tekst sõnastatakse selge skeemina?", "Millal oled sina pidanud kellelegi midagi keerulist lihtsalt selgitama?"],
   },
   {
     id: "est-c1-075-kasuta-1",
@@ -66,7 +66,7 @@ export default [
     accent: "the genre-purpose selector linking one event to three formats",
     text: [],
     learningJob: "distinguish media genres and reshape the same message for purpose, audience and channel",
-    alt: "Sofia ja Liis kohandavad sama sündmuse uudiseks, arvamuslooks ning sotsiaalmeediapostituseks.",
+    alt: "Kaks kolleegi kohandavad sama sündmuse uudiseks, arvamuslooks ning sotsiaalmeediapostituseks.",
     caption: "Pilt 1. Žanr määrab sõnumi fookuse ja esituse.",
     // the questions beside the picture (owner 2026-10-18)
     prompts: ["Kuidas erinevad uudis, arvamuslugu ja sotsiaalmeediapostitus?", "Millise fookuse valiksid igale žanrile?", "Milline žanr jõuab sinu arvates kõige paremini noorteni ja miks?"],

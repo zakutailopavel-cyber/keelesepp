@@ -11,15 +11,24 @@ const SCRIPT = path.join(__dirname, 'profile.py');
 const CYRILLIC = /[а-яё]/i;
 const TIMEOUT_MS = 3 * 60 * 1000;
 const MAX_LINES = 1500;
+const MAX_PREV = 600;
+const MAX_SOURCES = 200_000; // characters of worksheet text handed to profile.py
 
-// the learner's own lines in the lesson language (Estonian only: Vabamorf is an Estonian analyser)
+// the learner's own lines in the lesson language (Estonian only: Vabamorf is an Estonian analyser), each with the
+// teacher's last line before it (`prev`, profile v2: a sentence repeated after the teacher is not the learner's own speech)
 function profileLines(transcript = [], lang = 'et') {
   if (lang !== 'et') return [];
-  return transcript
-    .filter((l) => l && l.speaker === 'student' && String(l.text || '').trim())
-    .filter((l) => (l.lang ? l.lang === 'et' : !CYRILLIC.test(l.text)) && looksEstonian(l.text))
-    .slice(0, MAX_LINES)
-    .map((l) => ({ text: String(l.text).trim(), startMs: Number.isFinite(l.startMs) ? l.startMs : null }));
+  let prev = '';
+  const out = [];
+  for (const l of Array.isArray(transcript) ? transcript : []) {
+    if (!l) continue;
+    if (l.speaker === 'teacher' && String(l.text || '').trim()) { prev = String(l.text).trim().slice(0, MAX_PREV); continue; }
+    if (l.speaker !== 'student' || !String(l.text || '').trim()) continue;
+    if (!((l.lang ? l.lang === 'et' : !CYRILLIC.test(l.text)) && looksEstonian(l.text))) continue;
+    out.push({ text: String(l.text).trim(), startMs: Number.isFinite(l.startMs) ? l.startMs : null, ...(prev ? { prev } : {}) });
+    if (out.length >= MAX_LINES) break;
+  }
+  return out;
 }
 
 // run python with the input on stdin; resolves with stdout, rejects on a non-zero exit, a spawn error or a timeout
@@ -43,12 +52,16 @@ function runPython(python, input, timeoutMs = TIMEOUT_MS) {
 }
 
 // → the profile object, or null (too little speech, not Estonian, or the profile could not be made)
-async function speechProfile(transcript, lang = 'et', { python = process.env.PROFILE_PYTHON || 'python3', run = runPython, log = () => {} } = {}) {
+// sources: the texts of the lesson's worksheets (lessonSources.js) — a sentence read aloud from them is left out
+async function speechProfile(transcript, lang = 'et', { python = process.env.PROFILE_PYTHON || 'python3', run = runPython, log = () => {}, sources = [] } = {}) {
   if (process.env.PROFILE === 'off') return null;
   const lines = profileLines(transcript, lang);
   if (!lines.length) return null;
   try {
-    const parsed = JSON.parse(await run(python, JSON.stringify({ lines })));
+    let left = MAX_SOURCES;
+    const texts = (Array.isArray(sources) ? sources : []).map((t) => String(t || '')).filter(Boolean)
+      .map((t) => { const cut = t.slice(0, Math.max(0, left)); left -= cut.length; return cut; }).filter(Boolean);
+    const parsed = JSON.parse(await run(python, JSON.stringify({ lines, sources: texts })));
     return parsed && parsed.profile && typeof parsed.profile === 'object' ? parsed.profile : null;
   } catch (err) {
     const msg = String(err && err.message || err);

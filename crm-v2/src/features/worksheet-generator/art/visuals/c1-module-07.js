@@ -10,10 +10,10 @@ export default [
     accent: "the combined bus-and-bicycle route selected for everyday travel",
     text: [],
     learningJob: "compare transport modes across several criteria and justify a realistic daily mobility plan",
-    alt: "Anna ja Markus võrdlevad töötee liikumisviise ning valivad kombineeritud marsruudi.",
+    alt: "Kaks kolleegi võrdlevad töötee liikumisviise ning valivad kombineeritud marsruudi.",
     caption: "Pilt 1. Liikumisviisi valik sõltub ajast, hinnast ja olukorrast.",
     // the questions beside the picture (owner 2026-10-18)
-    prompts: ["Milliseid kolme töötee varianti Anna ja Markus võrdlevad?", "Milliste kriteeriumide järgi nad valikut teevad?", "Miks valivad nad eri päevadeks kombineeritud lahenduse ja kas see sobiks ka sulle?"],
+    prompts: ["Milliseid kolme töötee varianti kolleegid võrdlevad?", "Milliste kriteeriumide järgi nad valikut teevad?", "Miks valivad nad eri päevadeks kombineeritud lahenduse ja kas see sobiks ka sulle?"],
   },
   {
     id: "est-c1-062-kasuta-1",
@@ -24,10 +24,10 @@ export default [
     accent: "the chosen alternative bus route on the disruption plan",
     text: [],
     learningJob: "infer the travel disruption, prioritise actions and explain an alternative plan clearly",
-    alt: "Sofia ja Viktor valivad katkenud rongireisi järel alternatiivse bussi ning järgmised sammud.",
+    alt: "Kaks reisijat valivad katkenud rongireisi järel alternatiivse bussi ning järgmised sammud.",
     caption: "Pilt 1. Ootamatu reisimuutus vajab selget tegevusjärjekorda.",
     // the questions beside the picture (owner 2026-10-18)
-    prompts: ["Mis juhtus Sofia ja Viktori reisiga?", "Milliseid võimalusi näitab otsustuskaart ja millise neist valiksid sina?", "Mida peaks reisija teenindajalt kindlasti kirjalikult küsima?"],
+    prompts: ["Mis juhtus nende kahe reisija reisiga?", "Milliseid võimalusi näitab otsustuskaart ja millise neist valiksid sina?", "Mida peaks reisija teenindajalt kindlasti kirjalikult küsima?"],
   },
   {
     id: "est-c1-063-kasuta-1",
@@ -38,10 +38,10 @@ export default [
     accent: "the flexible remote-work link balancing city services and rural space",
     text: [],
     learningJob: "compare urban and rural living, recognise trade-offs and recommend a choice for a specific household",
-    alt: "Jaan ja Anna võrdlevad linna ja maa elukeskkonda ning tasakaalustavad valikut kaugtööga.",
+    alt: "Noorpaar võrdleb linna ja maa elukeskkonda ning tasakaalustab valikut kaugtööga.",
     caption: "Pilt 1. Elukeskkonna valik on väärtuste ja praktiliste võimaluste tasakaal.",
     // the questions beside the picture (owner 2026-10-18)
-    prompts: ["Mida Jaan ja Anna linna ja maa vaates võrdlevad?", "Mis on kaugtöö lahenduse eelised ja puudused?", "Kumba elukohta valiksid sina praeguses elu etapis ja miks?"],
+    prompts: ["Mida noorpaar linna ja maa vaates võrdleb?", "Mis on kaugtöö lahenduse eelised ja puudused?", "Kumba elukohta valiksid sina praeguses elu etapis ja miks?"],
   },
   {
     id: "est-c1-064-kasuta-1",
@@ -52,10 +52,10 @@ export default [
     accent: "the stormwater adaptation route chosen as the first local action",
     text: [],
     learningJob: "connect climate hazards with local consequences and prioritise an adaptation measure",
-    alt: "Markus ja Liis seovad kliimaohud kohalike mõjudega ning valivad esimese kohanemismeetme.",
+    alt: "Kaks arutelus osalejat seovad kliimaohud kohalike mõjudega ning valivad esimese kohanemismeetme.",
     caption: "Pilt 1. Kliimamõju hindamine viib kohaliku kohanemisotsuseni.",
     // the questions beside the picture (owner 2026-10-18)
-    prompts: ["Milliseid kliimamuutuse mõjusid Markus ja Liis linnaga seovad?", "Millise meetme paneks sina esikohale ja miks?", "Kuidas selgitada elanikele, miks valmistuda tasub ka ebakindluse korral?"],
+    prompts: ["Milliseid kliimamuutuse mõjusid arutelus osalejad linnaga seovad?", "Millise meetme paneks sina esikohale ja miks?", "Kuidas selgitada elanikele, miks valmistuda tasub ka ebakindluse korral?"],
   },
   {
     id: "est-c1-065-kasuta-1",
@@ -66,10 +66,10 @@ export default [
     accent: "the insulation upgrade stopping the largest energy loss",
     text: [],
     learningJob: "interpret resource use, compare interventions and justify the most effective first investment",
-    alt: "Jaan ja Sofia leiavad energiaauditist suurima soojuskao ning valivad soojustuse parandamise.",
+    alt: "Kaks kogukonna liiget leiavad energiaauditist suurima soojuskao ning valivad soojustuse parandamise.",
     caption: "Pilt 1. Tõhus ressursikasutus algab suurima kao leidmisest.",
     // the questions beside the picture (owner 2026-10-18)
-    prompts: ["Mida Jaan ja Sofia kogukonnamaja energiaauditil võrdlevad?", "Milline investeering vähendab suurimat soojuskadu ja miks?", "Millise energiasäästu meetme valiksid sina oma kodus ja miks?"],
+    prompts: ["Mida kogukonna liikmed kogukonnamaja energiaauditil võrdlevad?", "Milline investeering vähendab suurimat soojuskadu ja miks?", "Millise energiasäästu meetme valiksid sina oma kodus ja miks?"],
   },
   {
     id: "est-c1-066-kasuta-1",

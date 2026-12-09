@@ -11,6 +11,7 @@ const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, lea
 const { parseHoursWindow, inHoursWindow, isEnglishNoise, cleanText, parseWhisperJson, mergeDialogue, isAudioExpired, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, parseDetectedLanguage, chooseLanguage } = require('./lib');
 const { createMonologueWorker } = require('./monologue');
 const { speechProfile } = require('./speechProfile');
+const { lessonSources } = require('./lessonSources');
 
 const run = promisify(execFile);
 const env = (k, d) => process.env[k] || d;
@@ -347,7 +348,9 @@ async function analyzeNext() {
     // „Kuidas õpilane räägib”: the learner's constructions without AI (EstNLTK/Vabamorf); missing → skipped, never fatal
     current = { ...current, detail: 'kõneprofiil' };
     await beat();
-    const profile = await speechProfile(transcript, rec.language || 'et', { log });
+    // profile v2: the worksheet texts of the lesson, so that reading them aloud is not counted as the learner's speech
+    const sources = (rec.language || 'et') === 'et' ? await lessonSources(db, parts[0], { log }) : [];
+    const profile = await speechProfile(transcript, rec.language || 'et', { log, sources });
     progress();
     // the whole lesson's analysis goes on its first part; the other parts only point to it
     const analyzedAt = new Date().toISOString();
