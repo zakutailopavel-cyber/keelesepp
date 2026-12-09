@@ -1,3 +1,12 @@
+## 2026-12-10 — Kõnetuvastuse variantide kontroll: praegune seadistus jääb (agent/asr-improve)
+
+- Main kontrollitud: 4660077 (2026-12-09). Haru `agent/asr-improve`, draft-PR. Roll arendaja. Ainult docs: kood, transkribeerija seadistus, reeglid, funktsioonid ja Firestore'i andmed muutmata; production loeti ainult lugemiseks (6 tunni heli, Storage), heli ja tekstid kustutati `/tmp`-st.
+- Tulemus: 6 eesti keele tundi (A1–B2, 24 faili, 120 min). Põhivariant (TalTech turbo verbatim) on parim kõigil mõõtudel; `--prompt` halvendab (ja `-mc 0` korral seda ei kasutatagi), OpenAI large-v3 on halvem ja 3× aeglasem, kaja (cross-talk) valimis 0 %. ESPnet-mudel ei paigaldu Maci Python 3.14-ga. Tabel: `docs/LESSON_RECORDING.md` „ASR variants tested”.
+- Failid: `docs/LESSON_RECORDING.md`, see kirje.
+- Kontrollid: oma mõõtmisskriptid `/tmp`-s (kustutatud): põhivariant = production'i tekst samades osades; mini-etalon 10 lõiku / 188 sõna: WER 20,2 % / 36,7 % / 53,2 %.
+- Piirangud: mini-etalon kirjutatud ilma kuulamata; A1–A2 tundides on eesti kõnet vähe.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; kui täpsust on vaja edasi tõsta, laseb õpetaja kuulata 10 lõiku keele valiku (et/ru) kohta.
+
 ## 2026-12-09 — Keeleprofiil samm 2: tase · % taseme sees + Harno üldtase (agent/level-percent)
 
 - Main kontrollitud: 4660077 (2026-12-09). Haru `agent/level-percent`, draft-PR. Roll arendaja. Ainult puhtad funktsioonid + docs: liides, reeglid, funktsioonid ja Firestore'i andmed muutmata; deploy'd pole vaja.

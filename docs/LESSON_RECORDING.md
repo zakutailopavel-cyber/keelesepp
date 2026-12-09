@@ -452,6 +452,43 @@ Only then a weight may be proposed — as a new profile version, its own PR and 
 Mac: the measures appear only after the installed copy `~/KeeleSeppTranscriber/app` gets the new `profile.py` and
 `speechProfile.js` (see the PR / PROJECT_STATE entry for the exact commands); lessons before that have no `info`.
 
+## ASR variants tested — the current setup stays (2026-12-10)
+
+Owner's yes 2026-12-09: check whether recognition can be improved. Experiment on a separate copy (`/tmp/asr-eval`:
+whisper.cpp 1.9.4 copied from Homebrew, the same models, the same pipeline as `index.js` — VAD → language per chunk →
+model), outside the night window, `nice 10`; launchd and `app/` untouched. Sample: 6 recorded Estonian lessons (levels
+A1, A1, A2, A2, B1, B2; three teachers), two 5-minute parts each, both tracks = 24 files, 120 min of audio, 481 VAD
+chunks (223 Estonian, 258 Russian; only ~580 Estonian words: the A1–A2 lessons are mostly in Russian). The base run
+reproduced the production transcript of the same parts. Audio and text were deleted after the run; only numbers here.
+
+| Variant | Speed (all audio / et speech) | Differs from base (et words, teacher / learner) | Unsure tokens p < 0.4 (teacher / learner) | Non-words (Vabamorf spellcheck) | WER on mini-reference (10 snippets, 188 words) |
+|---|---|---|---|---|---|
+| 1. Base: TalTech `whisper-large-v3-turbo-et-verbatim-2604`, `-mc 0` | x14.6 / x2.3 | — | 4.8 % / 4.0 % | 13.7 % / 11.0 % | **20.2 %** |
+| 2. + `--prompt` (topic of the day's board sheets, `-mc 96`) | x14.8 / x2.4 | 63 % / 50 % | 7.5 % / 10.9 % | 15.9 % / 20.9 % | 36.7 % |
+| 3. OpenAI `large-v3` (full size) for Estonian | x6.9 / x0.8 | 79 % / 90 % | 22.9 % / 24.3 % | 24.1 % / 20.3 % | 53.2 % |
+| 4. TalTech ESPnet conformer (not Whisper) | not run: `espnet` needs an older numpy that does not build on the Mac's Python 3.14; no other Python was installed for a test | | | | |
+
+Findings:
+
+- **Prompt:** with `-mc 0` (production) whisper.cpp ignores `--prompt` completely (output identical). With `-mc > 0` the
+  TalTech fine-tune breaks: it drops the start of lines („ert algab” for „Kontsert algab”) or outputs only „.”, a word
+  list prompt gives „.” for whole chunks. Do not add a prompt to the TalTech model.
+- **Full-size model:** TalTech has no full-size verbatim model (`whisper-large-et` is the older CC-BY v2-era model,
+  `whisper-large-v3-et-subs` writes subtitles, not verbatim). OpenAI `large-v3` with `-l et` is much worse on learner
+  speech and 3× slower.
+- **Echo (cross-talk):** a learner line that repeats a teacher line at the same time (≥ 3 words, ≥ 75 % of its words,
+  start ≤ 1.5 s apart) — 0 of 264 learner lines and 0 of 300 teacher lines (base), the same with large-v3. With a loose
+  rule (≥ 2 words, 50 %, 2.5 s) 5 + 5 lines, all of them real repetition after the teacher (~1.3 s later: „Kell
+  neliteist.” → „Okei, neliteist.”). An echo filter would delete real learner speech; none was added.
+- **Speed:** 74 % of one chunk's time is loading the model (1.3 s of 1.76 s for a short chunk), twice per chunk (language
+  detection + transcription). If the night window ever gets too short, a resident model (`whisper-server`) is the lever,
+  not a different model.
+- **Mini-reference limits:** the 10 snippets (20–31 s, 5 tracks: L2 teacher ×2, L3 learner, L5 learner ×5 + 1, the
+  Estonian-rich parts) were written by the agent from the three outputs and Estonian grammar, **without listening** —
+  it favours readings the systems agree on. The ranking is clear on every measure; the absolute WER is not.
+- Next lever for accuracy (not tested here): language routing — 54 % of chunks went to the Russian model; some learner
+  Estonian ends up in Russian/Latin mixes („Lišnje skala”). A check needs a human listener.
+
 ## Data and rules
 
 - `lessonRecordings/{invitationId}_{ms}`: `invitationId, teacherUid, teacherName, studentId, studentUid, studentName,
