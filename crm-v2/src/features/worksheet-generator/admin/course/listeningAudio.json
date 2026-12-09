@@ -4384,6 +4384,16 @@
     "seconds": 67.6,
     "hash": "f1a501797a307c95cdb073e0a212c4b8c2df3058"
   },
+  "est-c1-042:c1_042_d_radiob": {
+    "src": "/audio/est-c1-042/c1_042_d_radiob.mp3",
+    "seconds": 203.8,
+    "hash": "96ca89ecc69bb72e6acb44bc2dadfea79660a549"
+  },
+  "est-c1-044:c1_044_d_meetb": {
+    "src": "/audio/est-c1-044/c1_044_d_meetb.mp3",
+    "seconds": 232.7,
+    "hash": "61340c186a879c94c32905a79ee4eb7f934a77e1"
+  },
   "est-c1-044:c1_044_p_listen": {
     "src": "/audio/est-c1-044/c1_044_p_listen.mp3",
     "seconds": 166.6,
