@@ -4464,6 +4464,16 @@
     "seconds": 222.8,
     "hash": "674bb11163a552ca6f640eded35eb8a7f661de5e"
   },
+  "est-c1-066:c1_066_d_radiob": {
+    "src": "/audio/est-c1-066/c1_066_d_radiob.mp3",
+    "seconds": 216.1,
+    "hash": "3b68052e3cb000c68a69802db992ffcc02bb72ec"
+  },
+  "est-c1-068:c1_068_d_newsb": {
+    "src": "/audio/est-c1-068/c1_068_d_newsb.mp3",
+    "seconds": 189.3,
+    "hash": "1f7d92ed733a52ee1ad55b89dc00463584f4db68"
+  },
   "est-c1-070:c1_070_p_listen": {
     "src": "/audio/est-c1-070/c1_070_p_listen.mp3",
     "seconds": 217.4,
