@@ -90,6 +90,14 @@
       "destination": "/lasteklubi.html"
     },
     {
+      "source": "/ru/lasteklubi",
+      "destination": "/ru/lasteklubi.html"
+    },
+    {
+      "source": "/ru/lasteklubi/",
+      "destination": "/ru/lasteklubi.html"
+    },
+    {
       "source": "/iseope",
       "destination": "/iseope.html"
     },
@@ -383,6 +391,24 @@
     },
     {
       "source": "/lasteklubi/",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/ru/lasteklubi",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/ru/lasteklubi/",
       "headers": [
         {
           "key": "Content-Type",
