@@ -8,6 +8,7 @@
 - Failid: `tools/teacher-quality/{metrics.mjs,teacherGec.mjs,report.mjs,weekly.mjs,weekly.sh,teacherQuality.test.mjs}`, `docs/TEACHER_QUALITY.md`, see kirje.
 - Kontrollid: `node --test tools/teacher-quality/` → 14 testi läbi (ainult väljamõeldud tunnid); `node --test tools/lesson-transcriber/{lib,analysis}.test.js` → 30 läbi (muutmata); prod-käivitus `weekly.mjs --days 7 --json --gec` → aruanne tehtud, 237 õpetaja lauset kontrollitud.
 - Piirangud: tuvastusvead (eesti sõnad vene kõnes, ajad ±1 s), vaikne töö pole näha (paljudes tundides on kõnet 10–40 % ajast), ainult Live-tunnid nõusolekuga õpilastega (klassitunnid puuduvad), tase pole lävendites arvesse võetud. Uut CI-sammu pole (`tools/teacher-quality` pole `crm-v2.yml`-is).
+- Metodist 2026-12-10 (eraldi commit): `docs/TEACHER_QUALITY.md` §3a (ettelugemine ≠ kõne, õpilase oma eesti kõne, prompt/recast/uptake reaktsiooni asemel), §3b lävendid taseme järgi A1–C1, §3c tunni struktuuri kontrollnimekiri (kordamine, eesmärk, tööleht, Avasta, Kasuta, kokkuvõte), §8 personali koosolek 45 min + mõõtmine 2 nädala pärast. Kood (`metrics.mjs`) veel muutmata — järgmine samm arendajale.
 - Järgmine ohutu samm: omanik otsustab teavituse saatmise õpetajatele (kuupäev, nimi) ja lävendid; siis kontrollija vaatab PR-i üle ja peasessioon installib launchd-töö pärast ühendamist.
 
 ## 2026-12-09 — Avaliku saidi broneerimisvormi pilt vahetub teema järgi (agent/form-pictures)
