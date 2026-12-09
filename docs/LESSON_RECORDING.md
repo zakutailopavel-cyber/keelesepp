@@ -298,6 +298,54 @@ appended to `~/KeeleSeppTranscriber/profile-backfill/<date>.jsonl` (outside the 
 Run it on the school Mac (`PROFILE_PYTHON` = the venv) from a fresh `origin/main` copy. Reads: one invitation + one
 `worksheetAssignments` query per student (cached) per lesson.
 
+## Analyzer fixes after a real-lesson check (2026-12-10, PR „analyzer fixes”)
+
+A check of the new analyzer on one real lesson (report outside the repository, it holds the lesson's lines) found the
+lesson level too high (B2− 3.74, CRM B1) and most GEC „errors” false. Four fixes, each its own commit:
+
+1. **Read-aloud sources** (`lessonSources.js`): a lesson often goes on with a sheet opened in an EARLIER lesson (the
+   reading text of the lesson before) without opening it again. Now also every sheet of the student opened or assigned
+   in the `RECENT_DAYS = 14` days before the lesson is a source (never one first opened after the lesson's day). More
+   sources only leave out more read sentences; a sheet the learner did not read changes nothing.
+   **Fuzzy match** (`profile.py` `read_fuzzy`, `revision: 1`): the recogniser spoils reading (median exact n-gram
+   overlap of read sentences 0.31), so a sentence with ≥ 5 content words also counts as read when ≥ 60 % of their
+   5-letter stems (small function words left out) come **in the same order** inside a window (2 × n + 4 stems) of one
+   sheet text. Own answers that reuse the sheet's words scored ≤ 0.5 on the four checked lessons. `readAloud.fuzzy` =
+   how many read sentences were found only so. The exact 70 % rule is unchanged.
+2. **GEC and `unsure`** (`analysis.js` `rawLearnerSentences`): a line with words whisper was unsure of was skipped
+   whole — about half of a learner's lines have one, and exactly there the learner's real errors were. Now per
+   sentence: more than a third of its words unsure (and more than one) → misheard, not judged; otherwise judged, and its
+   error gets `unsure: true` → the CRM shows „kontrolli salvestisest” and leaves it out of homework, Harjuta and the
+   after-lesson list (no CRM change). The second look sees „(распознавание неуверенное)” next to such a correction.
+   `ANALYSIS_VERSION` stays 7 (old lessons are not re-analysed).
+3. **Ollama timeout** (`httpJson.js`): Node's global `fetch` (undici) drops a response whose headers take over 300 s
+   (`headersTimeout`) or whose body is silent for 300 s (`bodyTimeout`); with `stream: false` Ollama sends the headers
+   only when the answer is ready, so the 8–10 min `AbortSignal.timeout` never applied (the second look failed after
+   301.9 s while gemma4 was loading). `index.js` `ollama()` now posts through `node:http` (no hidden limits, no new
+   dependency) with only our own limit: 60 s per GEC sentence, 8 min second look, 10 min summary. Errors still read
+   „timeout …” / „fetch failed: …”, so a passing failure is retried as before.
+4. **`profile.py` false alarms** (`revision: 1`, `VERSION` stays 2): V2 no longer fires on a subject with its own
+   attribute (genitive noun „Selle koha teade tuleb”, comitative / abessive „Haigusega inimene peab”, a coordinated
+   subject „Linn või vald korraldab”) nor after spoken „no / okei / ahah”; an adverbial in another case („Pühapäeval
+   Mari ostis”) still does. „tuleb / tuli / tuleks + da” is necessity, not a ma/da error. „vale vorm” (a word the
+   speller does not know, often the recogniser's) stays in the error list but no longer turns the map row
+   „Lihtminevik” into „errors”.
+
+Before → after on the same lesson and three others (read only, data deleted after; GEC = llammas-gec alone, no second
+look): see the PR / `docs/PROJECT_STATE.md` entry. Old profiles change only with `profile-backfill.js --write --force`
+(owner's yes).
+
+**Mac update (owner's yes, not during the work window 02–07 or a lesson):**
+
+```sh
+cd ~/KeeleSeppTranscriber && B=app-backup-$(date +%Y%m%d-%H%M) && cp -Rp app "$B"     # backup
+for f in analysis.js index.js lessonSources.js profile.py httpJson.js; do
+  git -C <repo> show origin/main:tools/lesson-transcriber/$f > app/$f; done                # code from fresh origin/main
+launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber                              # restart the worker
+tail -f transcriber.log                                                                    # expect no „worksheet texts skipped” / „speech profile skipped”
+# rollback: rm -rf app && mv "$B" app && launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber
+```
+
 ## Kalibreerimine v3: the system's own quality, without labels (2026-12-09)
 
 Owner 2026-12-09: „калибровка самой системы, а не ученика; для учителя минимум действий; система должна максимально точно
