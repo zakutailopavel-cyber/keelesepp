@@ -1,29 +1,34 @@
 // KeeleSepp English B2 (docs/COURSE_FINAL_SHAPE_EN_B2.md), module 1 „Who we are” (en-b2-001…005), stage English B1+.
 // Main topic area of the English state exam: inimene ja ühiskond (people and society), secondary: kultuur (culture) —
-// identity, generations and how young people in Estonia live. Grammar axis: the tense system reviewed (present simple and
-// continuous, present perfect simple vs continuous, 001), narrative tenses with the past perfect simple (002), the past
-// perfect continuous (003), question tags reviewed (004). Exam formats met: EL3 (002), ER1 and ER6 (001), ER2 (004), EW1
-// (003), ES1 and ES2 (004); 005 is a short diagnostic in the state exam's task types (one or two tasks a part).
-// Lesson template v4, design v2 (docs/COURSE_DESIGN_COMMUNICATIVE.md §12–§13). No recurring cast: every text is written
-// for KeeleSepp from the facts named in its source line (docs/COURSE_FINAL_SHAPE_EN_B2.md §8); the people in the stories,
-// podcasts and interviews are invented and quote no invented figures. Listening texts are read by the teacher (owner
-// 2026-11-03: no English TTS yet). The teacher's key explanations (Russian): module01Key.js.
-//   001 AVAS R→S  Generations: the topic opener, an article on what generation labels can and cannot explain.
-//   002 LUGU R→W  The day the money changed: a memoir of 20 June 1992 (the kroon), narrative tenses.
-//   003 KUUL L→W  Turning points: a podcast, the reminiscence bump, a letter to a museum's family-story project (EW1).
-//   004 RÄÄK L→S  Leaving home: the module's article (Eurostat 2023), question tags, the examiner's set (ES2), photos (ES1).
-//   005 EKS       Diagnostic: listening, language use, reading, a letter and the speaking part in the exam's form.
+// identity, generations and how young people in Estonia live. Grammar axis: the present perfect simple and continuous
+// (001), narrative tenses with the past perfect simple and continuous (002, 003), question tags (004).
+// Methodology v6 pilot for English (docs/EN_V6_PLAN.md §2.1, §3; docs/METHODOLOGY_V6.md §0; 2026-12-09): a retrofit, not
+// a rewrite — every block of 2026-11-03 keeps its id in OLD; the v6 lessons take what they reuse and hide the rest
+// (hide(block, why) → Harjuta / home). A lesson is ≤ 14 blocks, ≤ 90 min of work (≈ 60 in class + Harjuta / home) with
+// ONE input; 001 opens with the module's cold task (2 min of speech + 6 sentences), 005 has its parallel. Writing loop:
+// draft in class → „Revised version” next lesson (revisionOf). Listening texts are read by the teacher (no TTS; data.plays:
+// EL1 once, every other recording twice). The teacher's key (Russian): module01Key.js.
+//   001 AVAS R→S  Generations: cold task, an article on generation labels, a podcast segment (presentation).
+//   002 LUGU R→W  The day the money changed: a memoir of 20 June 1992, narrative tenses, telling a story (narrative).
+//   003 KUUL L→W  Turning points: a podcast, the past perfect continuous, a letter to a museum project (EW1, message).
+//   004 RÄÄK R→S  Leaving home: the module's article (ER2), question tags, comparing two photos (ES1, presentation).
+//   005 EKS       Diagnostic: one task a part (EL3, ER3, EW1, ES2) on one sheet + the cold task's parallel.
 import { B, tag, teach, withShapes } from '../../blocks.js';
 import { RUBRIC_SCALES } from '../../../../../worksheet-studio/engine/blocks/harnoScales.js';
-
-export { EXPLAIN } from './module01Key.js';
+import { EXPLAIN as KEY } from './module01Key.js';
+import {
+  oldKit, withData, withInstruction, inLesson, purpose, withReview, mainTask, homeLines, harjuta, plays, peerReply, mediaLog,
+  atHome, coldTalk, coldWrite, revision, draft, exitTalk, exitLine, selfCheck, planNote, writingRubric,
+} from './v6kit.js';
 
 export const MODULE = { id: 'en-b2-module-01', course: 'enb2', title: 'Who we are', level: 'English B1+', language: 'en', design: 'v2', template: 'v4' };
 
 // the state exam's own marking scale (harnoScales.js EW1 letter 3 × 0–3, EW2 4 × 0–4, ES speaking 4 × 0–5)
 const examRubric = (id, scale, title, instruction) => ({ id, type: 'examrubric', width: 'full', span: 12, tone: 'white', goal: '', data: { title, instruction, scale, criteria: RUBRIC_SCALES[scale].criteria } });
 
-const LESSONS_RAW = {
+// ---- the lessons of 2026-11-03 (design v2, template v4): every block stays here with its id; the v6 lessons below take
+// what they reuse (by id, O(lessonId, blockId)) and hide the rest in their old phase (retire) → Harjuta / home
+const OLD = {
   'en-b2-001': {
     title: 'Generations',
     canDo: 'I can talk about how generations differ, give my opinion on generation labels and use the present perfect simple and continuous correctly.',
@@ -390,9 +395,9 @@ const LESSONS_RAW = {
         'Host: Welcome to Turning Points, the podcast about the moments that change our lives. My first guest is a former bus driver. What happened?',
         'Former bus driver: I had been driving the same route in Narva for eleven years. One winter morning an old man got on, sat down and started to cry. He had just lost his wife. I stopped the bus at the end of the line and we talked for an hour.',
         'Host: And that changed your life?',
-        'Former bus driver: It did. I realised that I had been looking at people for years without seeing them. Two years later I had retrained as a social worker. Now I visit lonely old people every day.',
+        'Former bus driver: It did. I realised that I had been looking at people for years without seeing them. Two years later I had retrained as a social worker. Now I visit lonely old people every day, and at weekends I help at a care home as a volunteer.',
         'Host: My second guest is a scientist. What was your turning point?',
-        'Scientist: Mine came at fourteen. I had been failing maths for a year and I hated school. Then a new teacher arrived. She had been working as an engineer before, and she showed us how bridges stand up. Suddenly the numbers made sense.',
+        'Scientist: Mine came at fourteen. I had been failing maths for a year and I hated school. I had even started to believe the old stereotype that girls are bad at numbers. Then a new teacher arrived. She had been working as an engineer before, and she showed us how bridges stand up. Suddenly the numbers made sense.',
         'Host: Was it just one lesson?',
         'Scientist: One lesson started it. By the end of that year I had moved from the worst mark in the class to the best. Today I design bridges myself.',
         'Host: Two very different stories. What do they have in common?',
@@ -649,9 +654,9 @@ const LESSONS_RAW = {
         '',
         'For many students, the first home away from their parents is a student hostel. After a year, a lot of them move into a flat shared with friends. Sharing keeps the costs down, but it also teaches young people to negotiate. Who cleans the bathroom? Who buys the toilet paper? How loud can the music be at night? Such questions are small, yet they are part of growing up.',
         '',
-        'Is it better to move out early? There is no simple answer. Those who leave home at nineteen learn to cook, pay bills and solve problems on their own. They often say that the experience made them more confident. Yet early independence has a price. Some young people take jobs that leave little time for their studies. Others feel lonely in a new city, far from family and old friends.',
+        'Is it better to move out early? No single label fits everyone. Those who leave home at nineteen learn to cook, pay bills and solve problems on their own. They often say that the experience made them more confident. Yet early independence has a price. Some young people take jobs that leave little time for their studies. Others feel lonely in a new city, far from family and old friends.',
         '',
-        'Staying at home longer also has advantages. Young adults can save money for a deposit, finish their education without stress and help older family members. In some families, three generations still sit at the same table every Sunday.',
+        'Staying at home longer also has advantages. Young adults can build up savings for a deposit, finish their education without stress and help older family members. In some families, three generations still sit at the same table every Sunday.',
         '',
         'Perhaps the age itself is less important than the reason behind it. A young person who stays at home by choice is in a very different situation from one who cannot afford to leave. When we compare countries, we should remember that the same number can hide very different lives.',
       ], [
@@ -755,6 +760,10 @@ const LESSONS_RAW = {
         'Musician: At school, yes. For a while I felt I didn\'t belong anywhere. My Estonian friends thought I was Russian, and my Russian cousins thought I was Estonian. I had been trying to choose one side for years before I understood that I didn\'t have to.',
         'Host: What changed?',
         'Musician: Music. I started writing songs at sixteen, and I noticed that some feelings sounded right only in one language. Sad songs came in Russian, funny ones in Estonian, and love songs, strangely, in English.',
+        'Host: Do you remember the moment you understood that?',
+        'Musician: Yes, very clearly. I was seventeen and I had been working on one song for weeks. The verses were in Estonian, but the chorus simply refused to come. One night I sang it in Russian, just to see what would happen, and suddenly the whole song made sense. I played it to my grandmother the next morning, and she cried. That was when I stopped feeling that I had to apologise for my languages.',
+        'Host: Did your parents push you to choose one language at school?',
+        'Musician: Never. They had agreed on one rule before I was born: each of them would speak their own language to me, whatever happened. Some relatives told them it would confuse me. It did, for a few years, but in the end it gave me three ways of seeing the same thing.',
         'Host: Do your listeners mind the mix?',
         'Musician: Not at all. At concerts people sing along in languages they don\'t even speak. I think that\'s the best thing music can do.',
         'Host: What would you tell parents who want to raise children with more than one language?',
@@ -975,10 +984,281 @@ const LESSONS_RAW = {
   },
 };
 
-export const LESSONS = withShapes(LESSONS_RAW, {
+// ---- methodology v6 (the English pilot, 2026-12-09) ----------------------------------------------------------------
+const CUT = 'v6 EN pilot (2026-12-09): a ≤ 90-min lesson, ≤ 14 blocks, one input; second inputs, drills, extra talks and the exam scale go to Harjuta / home or to the module check (docs/EN_V6_PLAN.md §2.1)';
+const DIAG = 'v6 EN pilot (2026-12-09): 005 is a diagnostic — one task a part on one sheet (EL3, ER3, EW1, ES2 + the cold task\'s parallel); the other tasks go to Harjuta 005 / home';
+const { O, retire } = oldKit(OLD, CUT);
+const retireDiag = oldKit(OLD, DIAG).retire;
+const HARJUTA = harjuta(1);
+const SIT = 'Each line is a situation. Write the form from the rule box. The last line is your turn.';
+// a Harjuta task „situation + structure” (v6 G26): one situation line (who, where, what is needed) + the module's form,
+// then „Your turn” — the learner's own line
+const situations = (id, rows, note, task = 'G08', instruction = SIT) => teach(purpose(tag(B.gaps(id, 'Situation and structure.', instruction, rows, '', 'full', 'g_notice'), { task, level: 2 }),
+  'You practise the lesson\'s form in situations you really meet.'), note);
+
+const P001 = {
+  goal: 'ученик 3 минуты сравнивает своё поколение с поколением родителей (подкаст), present perfect simple / continuous без ошибок в формах.',
+  plan: [
+    'Avasta (≈ 25 мин): холодная задача — 2 мин речи + 6 предложений без помощи (8 мин); слова (2 мин); статья „Are generations really different?” и 7 вопросов (15 мин).',
+    'Harjuta (≈ 20 мин): rule box (3 мин); ситуации + конструкция (6 мин); угол экзамена ER6 — словообразование (6 мин); черновик страницы эпизода (10 мин).',
+    'Kasuta (≈ 20 мин в классе): сегмент подкаста 3 мин в паре (12 мин); exit 30–60 с (4 мин); самопроверка (2 мин). Дома: страница эпизода 120–150 слов + Harjuta.',
+  ],
+  short: 'холодная задача, статья (вопросы 1–4), rule box, ситуации, сегмент подкаста, exit.',
+  extra: 'спрятанные задания урока в Harjuta: семейное собрание о телефонах (ролевые карточки), уличные интервью.',
+  errors: ['have been knowing → have known', 'I live here since 2015 → have lived', 'since + период (since three years → for three years)'],
+};
+const P002 = {
+  goal: 'ученик рассказывает историю о дне, который что-то изменил, и показывает порядок событий past perfect.',
+  plan: [
+    'Avasta (≈ 22 мин): Revised version страницы эпизода (5 мин); слова (2 мин); мемуар „The day the money changed” и 7 вопросов (13 мин); „Did you know?” (2 мин).',
+    'Harjuta (≈ 25 мин): rule box четырёх прошедших (3 мин); ситуации + конструкция (6 мин); угол экзамена — глаголы в тексте (7 мин); черновик начала истории (10 мин).',
+    'Kasuta (≈ 15 мин в классе): история партнёру 2 мин, партнёр задаёт два вопроса „What had happened before?” (10 мин); exit (4 мин); самопроверка. Дома: история 140–160 слов для однокурсника + Harjuta.',
+  ],
+  short: 'Revised version, мемуар (вопросы 1–5), rule box, ситуации, история в паре, exit.',
+  extra: 'спрятанное: радиоинтервью с учительницей (EL3), „What had happened at the party?” (infogap).',
+  errors: ['When I arrived, the train already left → had already left', 'had been knowing → had known', 'While I had been cooking → While I was cooking'],
+};
+const P003 = {
+  goal: 'ученик пишет полуофициальное письмо ≈ 120 слов в музейный проект (EW1) и показывает „как долго до” past perfect continuous.',
+  plan: [
+    'Avasta (≈ 17 мин): Revised version истории (5 мин); слова + 3 старых слова (2 мин); подкаст „Turning points” — учитель читает 2 раза, 8 пропусков (9 мин); „Did you know?” (1 мин).',
+    'Harjuta (≈ 25 мин): rule box (3 мин); ситуации + конструкция (6 мин); угол экзамена — перефразирование с ключом в стиле B2 First (6 мин); интервью для архива в паре (9 мин).',
+    'Kasuta (≈ 20 мин в классе): письмо Ms Rebane (EW1) в классе — это черновик (16 мин); exit: одна строка письма после замечания (3 мин); самопроверка. Дома: голосовое 2–3 мин + Harjuta.',
+  ],
+  short: 'Revised version, подкаст, rule box, ситуации, письмо, exit.',
+  extra: 'спрятанное: текст о „reminiscence bump”, жизнь в шести моментах (вставка предложений), выбор истории с бабушкой (ролевые карточки).',
+  errors: ['She was tired because she was working since six → had been working', 'had been knowing → had known', 'Dear Ms Rebane, … Bye! → Yours sincerely,'],
+};
+const P004 = {
+  goal: 'ученик сравнивает две фотографии ≥ 1 мин 45 с (ES1) с причинами и проверяет факты question tags.',
+  plan: [
+    'Avasta (≈ 22 мин): Revised version письма (5 мин); слова + 3 старых слова (2 мин); диаграмма Eurostat (2 мин); статья „Leaving home” (ER2) и 8 вопросов (13 мин).',
+    'Harjuta (≈ 25 мин): rule box question tags (3 мин); ситуации + конструкция (6 мин); репортёр проверяет факты — карточка со скрытой информацией (8 мин); черновик мнения (10 мин).',
+    'Kasuta (≈ 15 мин в классе): сравнение двух фото ≥ 1:45 и вопросы партнёра (10 мин); exit (4 мин); самопроверка. Дома: мнение 120–150 слов + строка „My English network” + Harjuta.',
+  ],
+  short: 'Revised version, статья (вопросы 1–5), rule box, ситуации, фото, exit.',
+  extra: 'спрятанное: радиоинтервью с исследовательницей (EL), карточка ES2 „Being young in Estonia today”, план обмена.',
+  errors: ['She lives in a hostel, isn\'t she? → doesn\'t she', 'I\'m late, am not I? → aren\'t I', 'Nobody helps you, doesn\'t he? → do they'],
+};
+
+const LESSONS_V6 = {
+  'en-b2-001': retire('en-b2-001', {
+    title: 'Generations',
+    canDo: 'I can talk for three minutes about how my generation differs from my parents\', using the present perfect simple and continuous, and write a podcast web page.',
+    discover: [
+      coldTalk('en_b2_001_d_cold', 'Cold task: two minutes, no help.', 'Statement: „Your generation has it easier than your parents did.” Think for 2 minutes, then speak for 2 minutes. No ready phrases.', [
+        'Do you agree, partly agree or disagree?',
+        'Give one example from your own life and answer someone who thinks the opposite.',
+      ], `${planNote(P001)}\nХолодная задача (начальный уровень модуля): не помогать, не давать фразы, не исправлять. Отметить: позиция в первой фразе, сколько причин и примеров, есть ли контраргумент, какие времена (present perfect?), 2–3 повторяющиеся ошибки. Сохранить заметки: в диагностике 005 ученик делает параллель на новую тему (карточка ES2), и вы сравниваете.`, { harno: 'ES2' }),
+      coldWrite('en_b2_001_d_coldw', 'Cold task in writing: 6 sentences.', 'Write 6 sentences on the same statement: your view, one example and one counter-argument. No dictionary.',
+        'Холодная задача письменно, 6 минут, сразу после речи, та же тема. Не помогать. Собрать листы или сфотографировать: в 005 ученик пишет 6 предложений на новую тему, сравнить — позиция в первой фразе, связки, времена, повторяющиеся ошибки.'),
+      O('en-b2-001', 'en_b2_001_d_vocab'),
+      teach(O('en-b2-001', 'en_b2_001_d_read'), 'Чтение — единственный вход урока, 15 минут: 1 мин прогноз (справедливы ли стереотипы первого абзаца?), 8 мин чтение, 6 мин вопросы. Вопросы 4, 5 и 7 — вывод и мнение: попросить показать предложение-опору. Текст — учебный текст KeeleSepp по мотивам Pew Research Center (22.05.2023).'),
+    ],
+    practice: [
+      teach(O('en-b2-001', 'en_b2_001_d_notice'), 'Rule box, 3 минуты: ученик находит в статье по примеру на каждую строку (have been studying — абзац 1 опенера нет; есть „Researchers who study…” — present simple; результат — „have to compare”). Формы из жирного шрифта производит следующее задание.'),
+      situations('en_b2_001_p_sit', [
+        'A new classmate asks about your town. — I [have lived|\'ve lived|have been living|\'ve been living] (live) here since I was five.',
+        'Your mum finds you at the screen at midnight. — Sorry, I [have been playing|\'ve been playing] (play) since nine.',
+        'Your teacher asks about the summer reading list. — So far I [have read|\'ve read] (read) four of the six books.',
+        'Your grandad asks why you look so tired. — I [have been revising|\'ve been revising] (revise) for the exam all week.',
+        'A podcast host asks about your parents. — They [have known|\'ve known] (know) each other since school.',
+        'Your cousin asks about your guitar lessons. — I [have been learning|\'ve been learning] (learn) for six months.',
+        'A younger pupil asks what a generation is. — One generation usually [covers] (cover) about fifteen years of births.',
+        'A guest from abroad asks about families here. — Families [are getting] (get) older, because people live longer.',
+        'Your turn — something new in your life this year: I [have been|\'ve been|have] … (write a whole sentence about yourself)',
+      ], 'Ситуация + конструкция (v6 G26), 6 минут: одна строка = одна ситуация, ученик пишет форму; в скобках базовая форма, не ответ. Строки 1 и 5: since/for + state verb; 2, 4, 6: activity up to now. „Your turn”: целое предложение о себе, прочитать вслух; его можно взять в черновик. Эти ситуации идут и в Harjuta ученика.'),
+      teach(O('en-b2-001', 'en_b2_001_p_forms'), 'Угол экзамена ER6 (словообразование), 6 минут: сначала часть речи (существительное / прилагательное?), потом форма. Разобрать приставки un-, in-.'),
+      draft('en_b2_001_p_draft', 'the episode web page', 'Write the first paragraph of the episode page (6–8 sentences): who the guests are and why people should listen.', 'task and reader (кто гости и зачем слушать)', ['has been', 'generation', 'compare']),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(O('en-b2-001', 'en_b2_001_t_segment'), {
+        title: 'Your podcast segment: my generation and my parents\' (3 minutes).',
+        instruction: 'School podcast „Under one roof”. Speak for three minutes from notes: compare your generation with your parents\' and give your opinion.',
+        questions: ['How is your daily life different from your parents\' at your age?', 'What has your generation been doing differently?', 'Which stereotype about your generation is unfair, and why?'].join('\n'),
+        minSec: 120, maxSec: 180,
+      })), 'A real podcast segment: the listeners hear your view and your reasons.'),
+      'presentation', ['Compared with my parents, my generation has been …', 'One thing we take for granted is …', 'What the two generations can learn from each other is …'],
+      'Answer one listener question you did not prepare: „Who has the harder life today?”', { task: 'S15', fluency: true }),
+      'Главная задача (presentation), 12 минут: 2 мин заметки, 3 мин сегмент, партнёр задаёт вопрос слушателя, смена. Abikaart — слабому, stretch — сильному. Слушать: сравнение (compared with, whereas), причины, present perfect simple / continuous. Один на один: вы — ведущий, задаёте вопрос слушателя. В конце одна сильная сторона и одна правка.'),
+      exitTalk('en_b2_001_t_exit', 'Tell a new classmate in 30–60 seconds one thing your generation has been doing that your parents never did.', ['What you have been doing → for how long → why it matters to you.'], 'Present perfect continuous + for/since, одна причина?', 'S11'),
+      selfCheck('en_b2_001_t_self', ['I spoke for three minutes and compared two generations with reasons.', 'I used the present perfect simple and continuous correctly at least four times.', 'I answered a listener\'s question I had not prepared.'], 'My B2 path has started', 'I can compare generations'),
+      tag(atHome(purpose(B.letter('en_b2_001_t_page', 'At home: the episode web page (120–150 words).', `Finish the page from your draft: the guests, what they discuss and why people should listen. ${HARJUTA}`, '', '', [120, 150]), 'Your page invites real listeners to the episode.')), { task: 'W12' }),
+      writingRubric('en_b2_001_t_crit', 'How your page is marked (12 points).', 'Пограничный образец (7/12): 125 слов, гости названы списком („Valdo is 78. Tiina is 49. Martin is 24.”), нет причины слушать, одна связка (and). Оценка: задача 2, организация 1, лексика 2, грамматика 2. Что исправить: одно предложение-приглашение, связки (whereas, while), present perfect continuous о гостях.'),
+    ],
+  }),
+
+  'en-b2-002': retire('en-b2-002', {
+    title: 'The day the money changed',
+    canDo: 'I can talk about a day that changed something and write it as a short story, using the past simple, past continuous and past perfect to show the order of events.',
+    discover: [
+      teach(tag(revision('en_b2_002_d_rev', 'en-b2-001', 'episode page'), { task: 'G06' }), `${planNote(P002)}\n„Revised version”: см. заметку блока. Вопрос-разминка после: „Which day do older people in your family often talk about?”`),
+      O('en-b2-002', 'en_b2_002_d_vocab'),
+      teach(O('en-b2-002', 'en_b2_002_d_read'), 'Чтение — единственный вход, 13 минут: прогноз по заголовку и дате (20.06.1992 — что случилось?), чтение, 7 вопросов. Вопросы 2 и 6 — вывод (почему отец молчал, почему продавщица так смотрела). Мемуар — учебный текст KeeleSepp, рассказчица выдумана; факты обмена — по ERR News и ЕЦБ.'),
+      O('en-b2-002', 'en_b2_002_d_know'),
+    ],
+    practice: [
+      teach(O('en-b2-002', 'en_b2_002_d_notice'), 'Rule box, 3 минуты: ученик находит в мемуаре по примеру на каждое время (had counted, had been saving, were waiting). Линия времени на доске: что было раньше „story time”.'),
+      situations('en_b2_002_p_sit', [
+        'Your friend asks why you missed the bus. — When I got to the stop, the bus [had already left|had left] (already / leave).',
+        'Your teacher asks what happened on the way. — While I [was cycling|was riding] (cycle) to school, it started to rain.',
+        'Your gran tells you about June 1992. — I [had been saving|\'d been saving] (save) for years when the money changed.',
+        'A museum guide asks about your family. — By the age of twenty, my grandad [had moved|\'d moved] (move) twice.',
+        'A friend asks why you were so tired at the party. — I [had been working|\'d been working] (work) all day.',
+        'A classmate asks about your first big concert. — I [had never seen|\'d never seen] (never / see) so many people before.',
+        'Your dad asks how the trip went. — As soon as we [arrived] (arrive), the rain stopped.',
+        'A reporter asks about the queue in 1992. — People [were joking] (joke) and sharing sandwiches.',
+        'Your turn — a day you remember: When I …, I [had|was|were] … (write a whole sentence about yourself)',
+      ], 'Ситуация + конструкция (v6 G26), 6 минут. Строки 1, 3, 4, 5, 6 — что было раньше (past perfect / continuous), 2 и 8 — фон (past continuous), 7 — событие (past simple). „Your turn”: целое предложение о себе, может стать началом истории. Эти ситуации идут и в Harjuta ученика.', 'G05', 'Read who is speaking and why. Put the verb in brackets into the right past form. Finish the last line about a day you remember.'),
+      teach(O('en-b2-002', 'en_b2_002_p_text'), 'Угол экзамена (языковая задача, формы глагола в тексте), 7 минут: сначала прочитать весь текст, отметить „by the time”, „while”, „for weeks”, потом формы.'),
+      draft('en_b2_002_p_draft', 'the opening of your story', 'Write the opening of your story (6–8 sentences): where and when, the background, and what had happened before.', 'grammar (порядок событий: past perfect для того, что было раньше)', ['had', 'was', 'while']),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(O('en-b2-002', 'en_b2_002_t_tell'), {
+        title: 'Tell your story in pairs (2 minutes).',
+        instruction: 'Tell your partner your story about a day that changed something. Your partner asks two questions, for example „What had happened before?”',
+        questions: ['Where and when did it happen?', 'What had happened or been happening before?', 'What was the turning moment?', 'How did things change after that day?', 'Why do you think people remember days like this for so long?'].join('\n'),
+        minSec: 90, maxSec: 150,
+      })), 'Stories are told before they are written: your partner is your first audience.'),
+      'narrative', ['It all started on a … morning, when …', 'What nobody knew was that … had …', 'From that day on, …'],
+      'Tell the same story again in one minute, keeping all four past tenses.', { task: 'S07', fluency: true }),
+      'Главная задача (narrative), 10 минут: рассказ 2 мин, партнёр задаёт два вопроса в past perfect, смена. Abikaart — слабому, stretch — сильному (3-2-1: та же история за минуту). Один на один: вы — слушатель, спрашиваете „What had happened before?”.'),
+      exitTalk('en_b2_002_t_exit', 'In 30–60 seconds, tell your partner the turning moment of your story and what had happened just before it.', ['The turning moment → what had happened just before → how things changed.'], 'Past perfect для „до”, past simple для события?', 'S08'),
+      selfCheck('en_b2_002_t_self', ['My story has a clear turning moment and an ending.', 'I used the past perfect to show what had happened earlier.', 'My partner could follow the order of events.'], 'Story told', 'I can tell a story in order'),
+      tag(atHome(peerReply(withInstruction(O('en-b2-002', 'en_b2_002_t_story'), `Finish your story from the draft (140–160 words), with a title. A classmate reads it and answers in 2–3 sentences. ${HARJUTA}`),
+        'Однокурсник читает историю и отвечает 2–3 предложениями: что понравилось, что было раньше чего, один вопрос автору.')), { task: 'W05' }),
+      writingRubric('en_b2_002_t_crit', 'How your story is marked (12 points).', 'Пограничный образец (7/12): 150 слов, события по порядку, но только past simple („I went… I saw… I was happy”), поворотный момент не выделен. Оценка: задача 2, организация 2, лексика 2, грамматика 1. Что исправить: одно предложение с had + V3 о том, что было раньше, фон в past continuous, последняя фраза — что изменилось.'),
+    ],
+  }),
+
+  'en-b2-003': retire('en-b2-003', {
+    title: 'Turning points',
+    canDo: 'I can write a semi-formal letter of about 120 words to a museum project, describing a turning point in my family\'s story and asking for information.',
+    discover: [
+      teach(revision('en_b2_003_d_rev', 'en-b2-002', 'story'), `${planNote(P003)}\n„Revised version”: см. заметку блока. После — вопрос: „Who has been a turning point in someone\'s life you know?”`),
+      tag(withReview(O('en-b2-003', 'en_b2_003_d_vocab'), ['stereotype', 'volunteer', 'savings']), { topic: ['turning point', 'retrain'] }),
+      teach(plays(O('en-b2-003', 'en_b2_003_d_podcast'), 2), 'Слушание — единственный вход, 9 минут: учитель читает транскрипт два раза (без записи), до этого ученики 1 мин читают пропуски и предсказывают. Старые слова урока (stereotype, volunteer) — в подкасте; savings — в ситуациях Harjuta. Подкаст — учебный текст KeeleSepp, люди выдуманы.'),
+      O('en-b2-003', 'en_b2_003_d_know'),
+    ],
+    practice: [
+      teach(O('en-b2-003', 'en_b2_003_d_notice'), 'Rule box, 3 минуты: ученик вспоминает из подкаста „I had been driving… for eleven years” и „Two years later I had retrained”: процесс до момента или результат?'),
+      situations('en_b2_003_p_sit', [
+        'Your gran explains why her eyes were red. — I [had been crying|\'d been crying] (cry) at an old film.',
+        'A museum volunteer asks about your grandad. — He [had been driving|\'d been driving] (drive) buses for years when he retrained.',
+        'Your teacher asks about your summer job. — By August I [had saved|\'d saved] (save) enough for a laptop.',
+        'A friend asks why you came home wet. — It [had been raining|\'d been raining] (rain) all morning.',
+        'A reporter asks about your parents. — They [had known|\'d known] (know) each other for years before they married.',
+        'Your cousin asks about your gran\'s savings. — She [had lost|\'d lost] (lose) them when her bank closed.',
+        'A podcast host asks about a stereotype. — I [had believed|\'d believed] (believe) it until I met a woman engineer.',
+        'You interview your grandad for a museum. — How long [had you been living|had you lived] (you / live) in Narva?',
+        'Your turn — a turning point in your family: … [had been] … for … when … (write a whole sentence)',
+      ], 'Ситуация + конструкция (v6 G26), 6 минут. Строки 1, 2, 4, 8 — процесс до прошлого момента (had been + -ing), 3 и 6 — результат (had + V3), 5 и 7 — глаголы состояния (only simple). „Your turn”: целое предложение — его можно взять в письмо. Эти ситуации идут и в Harjuta ученика.', 'G03', 'Someone asks, you answer. Choose had done or had been doing for each answer, then write one sentence about your own family.'),
+      teach(withData(O('en-b2-003', 'en_b2_003_p_rewrite'), { open: true, instruction: 'Join the information in one sentence with the word given and the past perfect continuous. More than one answer is possible.' }),
+        'Угол экзамена — перефразирование с ключевым словом (форма B2 First, свои предложения), 6 минут. Открытое задание (open): в ключе один образец, засчитываем любой верный вариант с had been + -ing и данным словом.'),
+      O('en-b2-003', 'en_b2_003_p_interview'),
+    ],
+    transfer: [
+      teach(mainTask(purpose(withData(O('en-b2-003', 'en_b2_003_t_letter'), {
+        instruction: 'In class: write about 120 words to Ms Rebane. Write about all four points.',
+        situation: 'Your town museum is collecting true family stories about moments that changed a family\'s life. The coordinator, Ms Laine Rebane, asks students to write to her by the end of the month.',
+      }), 'A real kind of letter: the state exam\'s writing task 1 is a letter like this.'),
+      'message', ['I am writing to take part in …', 'The turning point in my family came in … , when my grandparents had been … for …', 'Could you tell me whether …?'],
+      'Add one sentence that makes the coordinator want to meet your storyteller.', { task: 'W13', harno: 'EW1' }),
+      'Главная задача (message, EW1), 16 минут в классе: 2 мин план по четырём пунктам, 14 мин письмо. Это черновик: отметьте три предложения (не исправлять) — в начале 004 ученик их перепишет („Revised version”). Abikaart — слабому, stretch — сильному. Следить: Dear Ms Rebane, / Yours sincerely, два вопроса, past perfect continuous хотя бы раз.'),
+      exitLine('en_b2_003_t_exit', 'Rewrite the sentence of your letter that describes the turning point, after your partner\'s comment.', 'Предложение о поворотном моменте стало точнее (когда, как долго до этого)?'),
+      selfCheck('en_b2_003_t_self', ['My letter covers all four points.', 'The tone is polite and semi-formal: opening, closing and two polite questions.', 'I used the past perfect continuous at least once.'], 'Letter sent', 'I can write a semi-formal letter'),
+      tag(atHome(withData(O('en-b2-003', 'en_b2_003_t_rehearse'), { instruction: `At home: tell the chosen family story aloud in 2–3 minutes and record it. ${HARJUTA}`, questions: ['Who is the story about, and where did it happen?', 'What had the family been doing before the turning point?', 'What exactly happened, and how did people feel?', 'How is the family\'s life different because of it?', 'In your opinion, why are small family stories worth keeping?'].join('\n') })), { task: 'S15', fluency: true }),
+      writingRubric('en_b2_003_t_crit', 'How your letter is marked (12 points).', 'Пограничный образец (7/12): 115 слов, все пункты есть, но начало „Hi Laine!”, конец „Bye!”, вопросы прямые („When is it?”). Оценка: задача 2 (тон), организация 2, лексика 1 (регистр), грамматика 2. Что исправить: Dear Ms Rebane, / Yours sincerely, вежливые вопросы (Could you tell me…? I would like to know…). Шкала экзамена EW1 (3 × 0–3) — в диагностике 005.'),
+    ],
+  }),
+
+  'en-b2-004': retire('en-b2-004', {
+    title: 'Leaving home',
+    canDo: 'I can describe and compare photos of young people\'s lives for at least 1 minute 45 seconds, give reasons for my choice and check facts with question tags.',
+    discover: [
+      teach(tag(revision('en_b2_004_d_rev', 'en-b2-003', 'letter'), { task: 'G06' }), `${planNote(P004)}\n„Revised version”: см. заметку блока. После — вопрос: „At what age does a person become an adult?”`),
+      tag(withReview(O('en-b2-004', 'en_b2_004_d_vocab'), ['label', 'savings', 'compare']), { topic: ['parental home', 'deposit'] }),
+      teach(O('en-b2-004', 'en_b2_004_d_chart'), 'Диаграмма Eurostat, 2 минуты: самое высокое и самое низкое значение, где Эстония. Слова сравнения (whereas, compared with) понадобятся в статье и в черновике.'),
+      teach(O('en-b2-004', 'en_b2_004_p_article'), 'Чтение — единственный вход урока и угол экзамена ER2, 13 минут: 8 мин чтение, 5 мин вопросы. Старые слова (label, savings, compare) — в тексте. Вопросы 4 и 7 — вывод.'),
+    ],
+    practice: [
+      teach(O('en-b2-004', 'en_b2_004_d_notice'), 'Rule box, 3 минуты: интонация — падающая (уверен, жду согласия) и восходящая (правда спрашиваю). Прочитать 2–3 примера обоими тонами.'),
+      situations('en_b2_004_p_sit', [
+        'A reporter checks your age. — You\'re twenty-one, [aren\'t you]?',
+        'You check a fact with a new flatmate. — You moved out last year, [didn\'t you]?',
+        'Your mum checks the flat plans. — You haven\'t paid the deposit yet, [have you]?',
+        'You check the rent with the landlord. — It doesn\'t include electricity, [does it]?',
+        'A friend wants to visit your hostel. — Visitors can stay until ten, [can\'t they]?',
+        'You arrive first at a flat viewing. — I\'m early, [aren\'t I]?',
+        'You suggest a plan to your flatmates. — Let\'s clean the kitchen on Sundays, [shall we]?',
+        'Nobody answers in the flat chat. — Nobody has read my message, [have they]?',
+        'Your gran asks about your cousin. — She has been looking for a flat for weeks, [hasn\'t she]?',
+        'Your turn — check a fact about a classmate: You …, [don\'t you|didn\'t you|haven\'t you|aren\'t you]? (write the whole question)',
+      ], 'Ситуация + конструкция (v6 G26), 6 минут: tag повторяет вспомогательный глагол, знак меняется. Особые случаи: aren\'t I, shall we, nobody … they. „Your turn”: вопрос однокурснику вслух, с падающим или восходящим тоном. Эти ситуации идут и в Harjuta ученика.', 'G13', 'Check each fact with a question tag. Then write your own question for a classmate and ask it aloud.'),
+      teach(withData(O('en-b2-004', 'en_b2_004_p_street'), { hiddenInfo: true }), 'Ролевые карточки со скрытой информацией (v5 G9), 8 минут. Hidden info: у B настоящие факты (19, а не 18; Tallinn, а не Tartu), A их не видит и проверяет tag-вопросами; B поправляет вежливо (Actually, …). Потом смена. Один на один: сначала вы репортёр с ошибками в заметках.'),
+      draft('en_b2_004_p_draft', 'the opinion piece', 'Write the first paragraph (6–8 sentences): the question, two facts from the article and your view.', 'organisation (вопрос → факты → своя позиция)', ['on average', 'compared with', 'independent']),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(O('en-b2-004', 'en_b2_004_t_photos'), {
+        instruction: 'Exchange meeting with a school in Valencia: compare the two photos for at least 1 minute 45 seconds, then answer your partner\'s questions.',
+      })), 'The state exam\'s speaking task 1: two photos, a comparison and your reasons.'),
+      'presentation', ['In the first photo … , whereas in the second …', 'Both photos show … , but …', 'If I had to choose at twenty, I would … because …'],
+      'Ask your partner two questions with tags about their photo choice.', { task: 'S06', harno: 'ES1', fluency: true }),
+      'Главная задача (presentation, ES1), 10 минут: 1 мин подготовки, ≥ 1:45 речи, партнёр задаёт два вопроса, смена. Abikaart — слабому, stretch — сильному. Слушать: сравнение (whereas, both, while), причины, пример. Шкала экзамена ES (4 × 0–5) — в диагностике 005.'),
+      exitTalk('en_b2_004_t_exit', 'In 30–60 seconds, tell a partner from Valencia which life you would choose at twenty, and why.', ['My choice → one reason → one fact from the article.'], 'Выбор + причина + факт из статьи? Если время есть — один tag-вопрос партнёру.', 'S06'),
+      selfCheck('en_b2_004_t_self', ['I compared the photos for at least 1 minute 45 seconds.', 'I gave a reason and an example for my choice.', 'I checked facts with correct question tags.'], 'Ready for the exchange', 'I can compare and check facts'),
+      tag(atHome(mediaLog(B.letter('en_b2_004_t_opinion', 'At home: an opinion piece for the website (120–150 words).', `Finish your opinion piece (120–150 words). Add one line to „My English network”: what you read in English this month. ${HARJUTA}`, '', '', [120, 150]))), { task: 'W14' }),
+      writingRubric('en_b2_004_t_crit', 'How your opinion piece is marked (12 points).', 'Пограничный образец (7/12): 130 слов, только „за” (on the one hand без on the other hand), факт из статьи без цифры, вывод повторяет начало. Оценка: задача 2, организация 2, лексика 2, грамматика 1. Что исправить: один аргумент „против”, одна цифра Eurostat (22.8 / 26.3), вывод — своя позиция с причиной.'),
+    ],
+  }),
+
+  'en-b2-005': retireDiag('en-b2-005', {
+    title: 'Diagnostic: where am I?',
+    canDo: 'I can show where I stand on the way from B1 to B2 in all four parts of the English state exam.',
+    assessment: true,
+    discover: [
+      teach(withData(O('en-b2-005', 'en_b2_005_d_part2'), { minutes: 10, points: 9, tasks: 1, items: 9, note: 'One task in each part, no dictionary. Target: at least 80 % in every part (the exam\'s B2 line is 75 %), and no part may be 0 points.' }),
+        'Диагностика, ≈ 50 минут, один лист: по одной задаче на часть (EL3, ER3, EW1, ES2) + параллель холодной задачи. Не учить и не подсказывать. Баллы: L 9 + R 8 + W 9 + S 20 = 46. Цель ≥ 80 % в каждой части; ни одна часть не 0 (условие Harno). Остальные задания прежней диагностики — Harjuta 005 / дом.'),
+      teach(plays(O('en-b2-005', 'en_b2_005_d_l3'), 2, true), 'EL3, ≈ 2,5 мин: учитель читает транскрипт два раза, без пауз между фрагментами. 9 вопросов = 9 баллов.'),
+      withData(O('en-b2-005', 'en_b2_005_p_part3'), { minutes: 10, points: 8, tasks: 1, items: 8, note: 'Reading task 3: who says what? 8 items, 1 point each.' }),
+      O('en-b2-005', 'en_b2_005_p_er3'),
+      withData(O('en-b2-005', 'en_b2_005_t_part1'), { minutes: 22, points: 9, tasks: 1, note: 'The letter is marked on the exam\'s scale (3 × 0–3). Then 6 sentences: the parallel of your cold task, not scored.' }),
+      teach(withData(O('en-b2-005', 'en_b2_005_t_letter'), { opening: '', closing: '' }), 'EW1 без готового начала и конца (в диагностике нет образцов). Оценка — по шкале ниже, критерий Task completion: меньше 60 слов — не больше 1 балла.'),
+      coldWrite('en_b2_005_t_coldw', 'Cold task parallel: 6 sentences.', 'Statement: „Young people today are more independent than their parents were.” Write 6 sentences: your view, one example and one counter-argument.',
+        'Параллель холодной письменной задачи 001 (новая тема, та же форма): не оценивается баллами. Положить рядом с листом из 001 и сравнить с учеником: позиция в первой фразе, связки, времена модуля, повторяющиеся ошибки — что изменилось.'),
+      withData(O('en-b2-005', 'en_b2_005_t_part4'), { minutes: 8, points: 20, tasks: 1, note: 'Speaking task 2: a topic card, at least 1 minute 45 seconds of your own talk. Marked 4 × 0–5. It is also the parallel of your cold task.' }),
+      teach(purpose(withData(O('en-b2-005', 'en_b2_005_t_es2'), {
+        instruction: 'Think for 2 minutes, then talk for at least 1 minute 45 seconds on the card „Family and identity”. Then answer the examiner\'s questions. No ready phrases.',
+        questions: [
+          'Card: How important is your family for who you are? Is it possible to belong to more than one culture? Why?',
+          'Card: Give one example from your own life and answer someone who thinks the opposite.',
+          'Examiner: Should young people live near their parents when they are adults? Which family traditions are worth keeping, and why? How will families change in the next thirty years, in your opinion?',
+        ].join('\n'),
+        minSec: 105, maxSec: 120,
+      }), 'The parallel of your cold task in lesson 1: the same form, a new topic.'),
+      'ES2 и параллель холодной речи 001: 2 мин подготовки, 2 мин речи, не перебивать. Оценить по шкале ниже (20 баллов) и сравнить с заметками 001: позиция, причины и пример, контраргумент, времена, ошибки.'),
+      {
+        id: 'en_b2_005_t_scale', type: 'examrubric', width: 'full', span: 12, tone: 'white', goal: '',
+        data: {
+          title: 'Writing and speaking: marks (9 + 20 points).', instruction: 'Your teacher marks the letter (3 × 0–3) and the talk (4 × 0–5) on the exam\'s scales.', scale: 'custom',
+          criteria: [
+            ...RUBRIC_SCALES.EW1.criteria.map((c) => ({ ...c, name: `Letter: ${c.name}` })),
+            ...RUBRIC_SCALES.ES.criteria.map((c) => ({ ...c, name: `Talk: ${c.name}` })),
+          ],
+        },
+      },
+    ],
+  }),
+};
+
+// the teacher's key lines of the tasks on the sheets (hidden tasks keep theirs in module01Key.js for Harjuta)
+const visibleIds = new Set(Object.values(LESSONS_V6).flatMap((l) => ['discover', 'practice', 'transfer'].flatMap((p) => (l[p] || []).filter((b) => !b.hidden).map((b) => b.id))));
+export const EXPLAIN = Object.fromEntries(Object.entries(KEY).filter(([id]) => visibleIds.has(id)));
+
+export const LESSONS = withShapes(LESSONS_V6, {
   'en-b2-001': 'AVAS R→S',
   'en-b2-002': 'LUGU R→W',
   'en-b2-003': 'KUUL L→W',
-  'en-b2-004': 'RÄÄK L→S',
+  'en-b2-004': 'RÄÄK R→S',
   'en-b2-005': 'EKS',
 });
