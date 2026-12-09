@@ -1,3 +1,12 @@
+## 2026-12-09 — „Õpilase aju”, PR 2/2: liides vahekaardi „Kokkuvõte” ülaosas (agent/mozg-ui)
+
+- Main kontrollitud: 0f0002d (2026-12-09). Haru `agent/mozg-ui` (PR 1/2 `agent/mozg-model` peal), draft-PR. Roll arendaja. Ainult sait: reeglid, funktsioonid ja Firestore'i andmed muutmata, deploy'd pole vaja.
+- Tehtud maketi järgi: lause tasemest ja sihist + siht (kõne skaala / kursuse moodulid), 5 lampi koos legendiga, „Järgmised 3 sammu”, „Mida veel ei tea”. Vana otsuseriba asendatud; 8 kriteeriumi avanevad lambi või nupu „Kõik 8 kriteeriumi” klõpsul; ülejäänud plokid allpool samad. Õpetaja ei näe kõne taset ega ETA-d.
+- Failid: `crm-v2/src/features/students/{BrainBlock.jsx,brain.css,KokkuvoteTab.jsx,KokkuvoteTab.test.jsx,speakingFromSpeech.test.jsx,StudentProfilePage.jsx}`, `crm-v2/src/features/lesson-recording/SpeechGrowthBlock.test.jsx`, `crm-v2/src/test/kokkuvoteLab/{fixture.js,main.jsx}` (graafik, `?view=new`), `docs/KOKKUVOTE_MODEL.md`, `docs/review/mozg-2026-12/*.png` (väljamõeldud andmed).
+- Kontrollid: `npx vitest run src/features/students src/features/learner src/features/lesson-recording` → 79 faili, 550 testi läbi; `npm run lint` → 0 viga (117 vana hoiatust); `npm run build` → läbi; Playwright 1200 / 390 px laboris (admin, uus õpilane, õpetaja).
+- Piirangud: lampide joon ainult kõnel ja regulaarsusel (teistel ajalugu puudub); kõne lambi reegel (tõus ≥ 0,05 → korras, langus ≥ 0,15 → probleem) on eeldus; „Harjuta 3 päeva nädalas” endiselt omanikul kinnitamata.
+- Järgmine ohutu samm: kontrollija vaatab üle PR 1 ja siis PR 2; pärast ühendamist tavaline saidi väljalase.
+
 ## 2026-12-09 — „Õpilase aju”, PR 1/2: mudel `brainSummary.js` (agent/mozg-model)
 
 - Main kontrollitud: 0f0002d (2026-12-09). Haru `agent/mozg-model`, draft-PR. Roll arendaja. Ainult sait: `firestore.rules` ja `functions/*` muutmata, uusi Firestore'i andmeid pole, deploy'd pole vaja.

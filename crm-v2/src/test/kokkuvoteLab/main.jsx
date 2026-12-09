@@ -11,6 +11,7 @@ import { speechBoundaryRecordings, speechGrowthRecordings } from './speechGrowth
 // FICTIONAL learner, fake reads, no sign-in and no Firebase. For screenshots:
 //   /kokkuvote-lab.html              the tab with data
 //   /kokkuvote-lab.html?view=empty   a learner with no data („andmeid pole”)
+//   /kokkuvote-lab.html?view=new     a new learner with little data (2 lessons, 1 sheet): „Õpilase aju” esialgne pilt
 //   /kokkuvote-lab.html?view=growth  + „Kõne areng” (admin pilot) on 24 fictional lessons with a speech profile
 //     &lessons=4                       only the first 4 lessons („Kõne tase” usaldus esialgne, no time estimate)
 //     &score=2.668                     instead: 6 lessons all at that exact level score (step start boundary A2+ / B1−)
@@ -20,10 +21,12 @@ const params = new URLSearchParams(globalThis.location.search);
 const fx = kokkuvoteFixture();
 const empty = params.get('view') === 'empty';
 const growth = params.get('view') === 'growth';
+const fresh = params.get('view') === 'new';
 const count = Number(params.get('lessons')) || 24;
-const student = params.get('target') === 'none' ? { ...fx.student, level: '', targetLevel: '' } : fx.student;
-const repository = empty ? fx.emptyRepository : growth ? { ...fx.repository, recordings: async () => (params.get('score') ? speechBoundaryRecordings(Number(params.get('score'))) : speechGrowthRecordings({ count })) } : fx.repository;
+const base = fresh ? fx.newStudent : fx.student;
+const student = params.get('target') === 'none' ? { ...base, level: '', targetLevel: '' } : base;
+const repository = fresh ? fx.newRepository : empty ? fx.emptyRepository : growth ? { ...fx.repository, recordings: async () => (params.get('score') ? speechBoundaryRecordings(Number(params.get('score'))) : [...(await fx.repository.recordings()), ...speechGrowthRecordings({ count })]) } : fx.repository;
 
 createRoot(document.getElementById('root')).render(<MemoryRouter><main className="page-content" style={{ maxWidth: 1180 }}>
-  <KokkuvoteTab student={student} lessons={empty ? [] : fx.lessons} user={{ uid: 't', displayName: 'Õpetaja' }} isAdmin={params.get('role') !== 'teacher'} repository={repository} now={fx.now} />
+  <KokkuvoteTab student={student} lessons={empty ? [] : fresh ? fx.newLessons : fx.lessons} schedule={empty ? [] : fx.schedule} user={{ uid: 't', displayName: 'Õpetaja' }} isAdmin={params.get('role') !== 'teacher'} repository={repository} now={fx.now} />
 </main></MemoryRouter>);

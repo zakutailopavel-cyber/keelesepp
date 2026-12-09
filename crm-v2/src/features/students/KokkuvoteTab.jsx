@@ -15,6 +15,9 @@ import { COURSE_LOADERS } from '../worksheet-generator/admin/course/courseLoader
 import { describeAutoErrors } from '../worksheet-studio/engine/errorText.js';
 import { REVIEW_KIND, TAG_LABEL, courseSegments, evidenceLine, shortDate, speakingFromSpeech, trendOf } from './kokkuvoteView.js';
 import { buildStudentSummary } from './studentSummary.js';
+import { buildBrainSummary } from './brainSummary.js';
+import BrainBlock from './BrainBlock.jsx';
+import { occurrencesForDates, shiftDate, toIsoDate } from '../calendar/calendarView.js';
 import './kokkuvote.css';
 
 // the same reads the card already makes („Areng”, „Õpilase pilt”, „Õpilase hinnang”); nothing is written.
@@ -36,7 +39,10 @@ const kokkuvoteRepository = {
  * `lessons` = the card's lessons of the chosen subject (a teacher's are already only their own); `keep` = the card's
  * filter of a teacher's own works on a shared child.
  */
-export default function KokkuvoteTab({ student, lessons = [], user, isAdmin = false, keep = null, homeworkApi, recordingApi, repository = kokkuvoteRepository, now }) {
+// the calendar weeks looked ahead for the next lesson and the next check
+const AHEAD_DAYS = 42;
+
+export default function KokkuvoteTab({ student, lessons = [], schedule = [], user, isAdmin = false, keep = null, homeworkApi, recordingApi, repository = kokkuvoteRepository, now }) {
   const studentId = student?.id;
   const course = practiceCourseFor(student);
   // the card gives a new `lessons` array on every render: the reads depend only on the learner, the user and the course
@@ -65,8 +71,12 @@ export default function KokkuvoteTab({ student, lessons = [], user, isAdmin = fa
     const evidence = summary.noData ? '' : evidenceLine({ lessons, assignments, recordings: state.data.recordings, harjutaDays: harjuta.days, now: at });
     // „Rääkimine” without worksheet data → the „Kõne tase” level, admins only (the same rule as „Kõne areng” below)
     const criteria = isAdmin ? speakingFromSpeech(summary.criteria, state.data.recordings, at) : summary.criteria;
-    return { summary: criteria === summary.criteria ? summary : { ...summary, criteria }, evidence };
-  }, [state.data, keep, student, lessons, now, isAdmin]);
+    // „Õpilase aju” (owner OK 2026-12-09): the card's own calendar occurrences ahead; the speech level only for admins
+    const today = toIsoDate(new Date(at));
+    const occurrences = Array.isArray(schedule) && schedule.length ? occurrencesForDates(schedule, Array.from({ length: AHEAD_DAYS }, (_, i) => shiftDate(today, i))) : [];
+    const brain = buildBrainSummary({ summary, student, lessons, assignments, recordings: state.data.recordings, words: state.data.words, practice: state.data.practice, curriculum: state.data.curriculum, occurrences, isAdmin, now: at });
+    return { summary: criteria === summary.criteria ? summary : { ...summary, criteria }, evidence, brain };
+  }, [state.data, keep, student, lessons, schedule, now, isAdmin]);
 
   if (!studentId) return null;
   if (!view) {
@@ -76,17 +86,46 @@ export default function KokkuvoteTab({ student, lessons = [], user, isAdmin = fa
   // „Kõne areng” (owner OK 2026-12-09): admins only (pilot), from the recordings read above
   // + „Kõne tase” with the card's course target
   const growth = isAdmin ? <SpeechGrowthBlock recordings={state.data.recordings} studentName={student?.name || ''} studentId={studentId} reviewService={recordingApi || null} student={student} now={now ?? state.data.loadedAt} /> : null;
-  return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} />;
+  return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} brain={view.brain} />;
 }
 
 const copyText = async (text) => { try { await globalThis.navigator.clipboard.writeText(text); return true; } catch { return false; } };
 
 // the layout of the approved mockup; `summary` = buildStudentSummary() as is
-export function KokkuvoteView({ summary, evidence = '', partial = false, growth = null }) {
+export function KokkuvoteView({ summary, evidence = '', partial = false, growth = null, brain = null }) {
   const [open, setOpen] = useState('');
+  const [allCriteria, setAllCriteria] = useState(false);
   const [copied, setCopied] = useState('');
   const { verdict, criteria, mistakes, lessons, course, review, beforeLesson, parentText } = summary;
   const segments = courseSegments(course);
+  // the 8 rows: under the five lamps (opened by a lamp), or in the grid when there is no brain (tests of the old view)
+  const criteriaCard = (
+    <Card className="kokkuvote-card">
+      <h2>Suured kriteeriumid</h2><p className="kokkuvote-card__kicker">tase · muutus viimase kuuga</p>
+      {criteria.map((c) => {
+        const trend = trendOf(c.speech ? c.speech.trend : c.trend);
+        if (c.speech) {
+          return (
+            <div key={c.key} className="kokkuvote-crit" title={c.speech.basis}>
+              <span className="kokkuvote-crit__label">{c.label}</span>
+              <span className="kokkuvote-crit__speech"><strong>{c.speech.text}</strong> · {c.speech.note}</span>
+              <span className={`kokkuvote-crit__trend is-${trend.tone || 'none'}`}>{trend.text}</span>
+            </div>
+          );
+        }
+        return (
+          <div key={c.key} className={`kokkuvote-crit${c.noData ? ' is-empty' : ''}`} title={c.basis || undefined}>
+            <span className="kokkuvote-crit__label">{c.label}</span>
+            {c.noData ? <span className="kokkuvote-crit__none">andmeid pole</span> : <>
+              <span className="kokkuvote-bar" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, c.pct))}%` }} /></span>
+              <strong className="kokkuvote-crit__pct">{c.pct}%</strong>
+              <span className={`kokkuvote-crit__trend is-${trend.tone || 'none'}`}>{trend.text}</span>
+            </>}
+          </div>
+        );
+      })}
+    </Card>
+  );
   return (
     <section className="kokkuvote" aria-label="Õpilase kokkuvõte">
       <div className="kokkuvote__actions">
@@ -94,6 +133,7 @@ export function KokkuvoteView({ summary, evidence = '', partial = false, growth 
         <Button variant="primary" onClick={() => setOpen('before')}>Enne tundi <ArrowRight size={16} /></Button>
       </div>
 
+      {brain ? <BrainBlock brain={brain} evidence={evidence} criteria={criteriaCard} open={allCriteria} onToggle={() => setAllCriteria((v) => !v)} /> : (
       <div className={`kokkuvote-verdict is-${verdict.tone || 'none'}`}>
         <div className="kokkuvote-verdict__main">
           <p className="kokkuvote-verdict__big">{verdict.sentence}</p>
@@ -101,34 +141,11 @@ export function KokkuvoteView({ summary, evidence = '', partial = false, growth 
         </div>
         {verdict.nextStep ? <div className="kokkuvote-verdict__next"><b>Järgmine samm</b>{verdict.nextStep}</div> : null}
       </div>
+      )}
       {partial ? <p className="form-hint kokkuvote__partial">Osa andmeid jäi laadimata — kokkuvõte põhineb sellel, mis laadis.</p> : null}
 
       <div className="kokkuvote__grid">
-        <Card className="kokkuvote-card">
-          <h2>Suured kriteeriumid</h2><p className="kokkuvote-card__kicker">tase · muutus viimase kuuga</p>
-          {criteria.map((c) => {
-            const trend = trendOf(c.speech ? c.speech.trend : c.trend);
-            if (c.speech) {
-              return (
-                <div key={c.key} className="kokkuvote-crit" title={c.speech.basis}>
-                  <span className="kokkuvote-crit__label">{c.label}</span>
-                  <span className="kokkuvote-crit__speech"><strong>{c.speech.text}</strong> · {c.speech.note}</span>
-                  <span className={`kokkuvote-crit__trend is-${trend.tone || 'none'}`}>{trend.text}</span>
-                </div>
-              );
-            }
-            return (
-              <div key={c.key} className={`kokkuvote-crit${c.noData ? ' is-empty' : ''}`} title={c.basis || undefined}>
-                <span className="kokkuvote-crit__label">{c.label}</span>
-                {c.noData ? <span className="kokkuvote-crit__none">andmeid pole</span> : <>
-                  <span className="kokkuvote-bar" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, c.pct))}%` }} /></span>
-                  <strong className="kokkuvote-crit__pct">{c.pct}%</strong>
-                  <span className={`kokkuvote-crit__trend is-${trend.tone || 'none'}`}>{trend.text}</span>
-                </>}
-              </div>
-            );
-          })}
-        </Card>
+        {brain ? null : criteriaCard}
 
         <Card className="kokkuvote-card">
           <h2>Tüüpvead</h2><p className="kokkuvote-card__kicker">korduvad viimastes tundides</p>
