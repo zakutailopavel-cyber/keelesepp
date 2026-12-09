@@ -80,8 +80,10 @@ export default [
     accent: "the three-step public action instruction in the crisis message",
     text: [],
     learningJob: "prioritise verified facts, formulate actionable instructions and separate known information from uncertainty",
-    alt: "Liis ja Markus panevad elektrikatkestuse kriisiteate info ning tegevusjuhised selgesse järjekorda.",
+    alt: "Kaks kriisimeeskonna liiget panevad elektrikatkestuse kriisiteate info ning tegevusjuhised selgesse järjekorda.",
     caption: "Pilt 1. Kriisiteade ütleb, mis on teada ja mida inimene peab tegema.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Mis on pildil oleva kriisiteate esimene tegevusjuhis?", "Mida kriisimeeskond veel ei tea ja kuidas seda ausalt öelda?", "Millise lühisõnumi saadaksid sina oma majaelanikele?"],
   },
   {
     id: "est-c1-087-kasuta-1",
@@ -92,8 +94,10 @@ export default [
     accent: "the evidence scale where the opposing school-access arguments are weighed",
     text: [],
     learningJob: "represent both sides fairly, assess evidence and state what remains unresolved",
-    alt: "Liis kaalub Sofia ja Markuse vastandlikke argumente kooliesise liikluse kohta.",
+    alt: "Moderaator kaalub kahe vaidleja vastandlikke argumente kooliesise liikluse kohta.",
     caption: "Pilt 1. Õiglane debatikokkuvõte kaalub argumente ja vastuväiteid.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Milliseid argumente moderaator pildil kaalub?", "Mis on kummalgi poolel fakt ja mis väärtus?", "Millise ühise aluse sõnastaksid sina selles vaidluses?"],
   },
   {
     id: "est-c1-088-kasuta-1",
@@ -104,8 +108,10 @@ export default [
     accent: "the corrected punctuation mark clarifying the complex sentence",
     text: [],
     learningJob: "identify sentence boundaries and choose punctuation that makes a public notice unambiguous",
-    alt: "Anna ja Liis parandavad raamatukogu teate keeruka lause kirjavahemärgi.",
+    alt: "Kaks toimetajat parandavad raamatukogu teate keeruka lause kirjavahemärgi.",
     caption: "Pilt 1. Kirjavahemärk näitab keeruka lause ehitust.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Millise märgi toimetajad pildil lausesse lisavad?", "Kuidas muutuks lause tähendus, kui see koma puuduks?", "Millist komareeglit unustad sina kõige sagedamini?"],
   },
   {
     id: "est-c1-089-kasuta-1",
@@ -116,8 +122,10 @@ export default [
     accent: "the corrected reference arrow linking the pronoun to the right project lead",
     text: [],
     learningJob: "resolve ambiguous pronouns, maintain a clear reference chain and reduce unnecessary repetition",
-    alt: "Anna ja Liis parandavad aruandes ebaselge viite ning seovad ülesande õige projektijuhiga.",
+    alt: "Kaks toimetajat parandavad aruandes ebaselge viite ning seovad ülesande õige projektijuhiga.",
     caption: "Pilt 1. Selge viiteahel näitab, kes mida tegi.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Kellele viitas aruandes valesti paigutatud „ta”?", "Kuidas saab lauset parandada nii, et kordus ei häiri?", "Kas sinu viimases sõnumis oli mõni „ta”, millest võis valesti aru saada?"],
   },
   {
     id: "est-c1-090-kasuta-1",
