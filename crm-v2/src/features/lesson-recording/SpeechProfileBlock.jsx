@@ -79,8 +79,9 @@ export default function SpeechProfileBlock({ recording, history = [], studentNam
           </div>
         ))}
       </div>
+      {view.versionNote ? <p className="speech-profile__kicker speech-profile__version" data-version-note>{view.versionNote}</p> : null}
       {studentId && view.trend.allLessons > view.trend.lessons.length ? <Link className="speech-profile__growth-link" to={`/students/${encodeURIComponent(studentId)}?tab=summary`}>Kõik {view.trend.allLessons} tundi ajateljel → Kokkuvõte · „Kõne areng”</Link> : null}
-    </div> : null}
+    </div> : view.versionNote ? <p className="speech-profile__kicker speech-profile__version" data-version-note>Võrdlust varasemate tundidega ei ole: {view.versionNote}</p> : null}
     <p className="speech-profile__foot">Pilot: reeglid leiavad umbes 3 viga 4-st ja eksivad umbes 1 korra 4-st — kontrolli enne, kui õpilasele ütled.</p>
   </section>;
 }

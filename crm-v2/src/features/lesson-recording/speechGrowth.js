@@ -10,9 +10,13 @@
 //   profile's example sentences of that kind (profile.py keeps at most 3 examples per kind — the rest cannot be matched);
 // - „algus” = the mean of the first lessons, „praegu” = the mean of the last ones (3 each, fewer when there are under
 //   6 lessons so the two never overlap); a direction („kasvab” / „langeb”) only with at least MIN_LESSONS lessons and a
-//   change above the noise (see `direction`), otherwise „püsib”.
+//   change above the noise (see `direction`), otherwise „püsib”;
+// - only profiles of ONE calculation version are compared (profileVersion.js): the block takes the newest version, the
+//   „kogu aeg” line the version of the lesson itself; the others are counted („N tundi vanema arvutusega, võrdlusest
+//   väljas”), never drawn or averaged.
 
 import { isActiveDismissal } from './errorReview.js';
+import { newestVersion, profileVersion, versionNote } from './profileVersion.js';
 
 export const MIN_WORDS = 40;
 export const MIN_LESSONS = 3;
@@ -91,6 +95,7 @@ export function lessonPoint(recording) {
   const per100 = offTotal ? round1((100 * Math.max(0, num(p.errorCount) - offTotal)) / words) : num(p.errorsPer100);
   return {
     id: recording.id, date: dayOf(recording.startedAt), title: recording.title || 'Tund', words, thin: words < MIN_WORDS, dismissed: offTotal,
+    version: profileVersion(p),
     values: {
       length: num(p.sentenceLength?.avg),
       subordinate: num(p.subordinate?.share),
@@ -185,11 +190,15 @@ export const RANGE_LABELS = RANGES;
  */
 export function speechGrowth(recordings = [], { name = '', range = 'all' } = {}) {
   const seen = new Set();
-  const all = (Array.isArray(recordings) ? recordings : [])
+  const every = (Array.isArray(recordings) ? recordings : [])
     .filter((r) => r && r.id && r.language !== 'en' && !seen.has(r.id) && seen.add(r.id))
     .map(lessonPoint).filter(Boolean)
     .sort((a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(b.id)));
-  if (!all.length) return null;
+  if (!every.length) return null;
+  // one calculation version only: the newest; the older lessons are named, not compared
+  const version = newestVersion(every);
+  const all = every.filter((pt) => pt.version === version);
+  const older = every.length - all.length;
   let shown = all;
   if (range === '3m') {
     const last = new Date(dateMs(all[all.length - 1].date));
@@ -232,7 +241,7 @@ export function speechGrowth(recordings = [], { name = '', range = 'all' } = {})
     : '';
 
   return {
-    range, rangeLabel: RANGES[range] || RANGES.all,
+    range, rangeLabel: RANGES[range] || RANGES.all, version, older, olderNote: versionNote(older),
     lessons: shown.map((pt) => ({ id: pt.id, date: pt.date, title: pt.title, words: pt.words, thin: pt.thin, dateLabel: shortDay(pt.date) })),
     counted: points.length, thin: thin.length, dismissed: points.reduce((s, pt) => s + pt.dismissed, 0),
     from: first, to: last, fromLabel: shortDay(first), toLabel: shortDay(last),
@@ -266,7 +275,7 @@ export function axisX(view, date) {
 
 /**
  * „Tunni analüüs”: the „kogu aeg” line of one row — the mean of the learner's first lessons (up to 3, with enough
- * speech, before this one) → this lesson. Same rules as the block. → { [rowKey]: { month, start, now, startLabel,
+ * speech, before this one, same profile version) → this lesson. Same rules as the block. → { [rowKey]: { month, start, now, startLabel,
  * nowLabel } } (empty without at least one earlier lesson with enough speech).
  */
 export function allTimeLines({ recording, history = [], kinds = [] } = {}) {
@@ -276,7 +285,7 @@ export function allTimeLines({ recording, history = [], kinds = [] } = {}) {
   const seen = new Set();
   const earlier = (Array.isArray(history) ? history : [])
     .filter((r) => r && r.id && r.id !== recording.id && r.language !== 'en' && dayOf(r.startedAt) < at && !seen.has(r.id) && seen.add(r.id))
-    .map(lessonPoint).filter((pt) => pt && !pt.thin)
+    .map(lessonPoint).filter((pt) => pt && !pt.thin && pt.version === here.version)
     .sort((a, b) => a.date.localeCompare(b.date));
   if (!earlier.length) return {};
   const firsts = earlier.slice(0, WINDOW);
