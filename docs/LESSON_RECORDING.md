@@ -426,6 +426,32 @@ Re-run: `python3 tools/speech-calibration/evkk.py download`, then
 `$HOME/KeeleSeppTranscriber/venv/bin/python tools/speech-calibration/evkk.py profile`, then
 `node tools/speech-calibration/evkk.mjs`.
 
+## Informatiivsed mõõdikud (kaalu pole) (2026-12-09)
+
+Owner 2026-12-09 („yes” to the next step of the research arendaja 2026-12-09 23:04): `profile.py` now also records three
+measures that may separate B2 speech from B1+, **without any weight in the level**. They live in
+`analysis.profile.info`, are optional, and change nothing else:
+
+- the profile `version` stays **2** — `profileVersion.js`, `speechLevel.js`, „Kõne areng”, „Kõne tase” and the parent's
+  summary compare and count exactly as before; old v2 profiles simply have no `info` (no backfill, no recalculation);
+- the old measures are byte-for-byte the same (pytest: the same lessons with and without `turn` give the same profile
+  apart from `info`);
+- nothing shows them in the CRM (not even a hidden admin line).
+
+| field | what | research (10 pilot learners A–J, owner levels; EVKK 1 652 texts) |
+|---|---|---|
+| `info.longTurnShare` | % of the learner's own words (not read aloud, not repeated) said in turns of ≥ 20 own words. A turn = the learner's lines with no teacher line between (`turn` from `speechProfile.js` = number of teacher lines before; without it, consecutive lines with the same `prev`). Also `info.turns`, `info.longTurns`. | the only measure where the three B2 learners (70–78 %) are above all others (≤ 57 %); not testable on EVKK (written texts have no turns); leave-one-out not better than today |
+| `info.lexB1Share` | % of the distinct content lemmas (S, V, A, D, known to Vabamorf) with a level that are B1 or higher; a lemma's level = its first occurrence (`word_level`, as `vocabulary.levels`). `null` without leveled lemmas. | best on EVKK (medians A2 9.5 / B1 12 / B2 22 / C1 32 %), but in lessons the topic sets the vocabulary (A2+ = B1+) |
+| `info.b2Connectors` | connectors of `INFO_CONNECTORS` (seega, siiski, seetõttu, kuigi, pealegi, …) per 100 own words | EVKK medians 0 / 0 / 0.4 / 0.8, weak (AUC B1/B2 0.59) |
+
+Why no weight yet: on 10 rated learners a fitted weight is overfitting, and `longTurnShare` depends on how well the
+recogniser splits teacher and learner and on the lesson format (monologue tasks). **Re-check on 2027-01-06**, when the
+owner has rated ≥ 20 learners (`tools/speech-calibration`: `loo.mjs`, `quality.mjs`) and enough new lessons have `info`.
+Only then a weight may be proposed — as a new profile version, its own PR and the owner's yes.
+
+Mac: the measures appear only after the installed copy `~/KeeleSeppTranscriber/app` gets the new `profile.py` and
+`speechProfile.js` (see the PR / PROJECT_STATE entry for the exact commands); lessons before that have no `info`.
+
 ## Data and rules
 
 - `lessonRecordings/{invitationId}_{ms}`: `invitationId, teacherUid, teacherName, studentId, studentUid, studentName,

@@ -16,16 +16,19 @@ const MAX_SOURCES = 200_000; // characters of worksheet text handed to profile.p
 
 // the learner's own lines in the lesson language (Estonian only: Vabamorf is an Estonian analyser), each with the
 // teacher's last line before it (`prev`, profile v2: a sentence repeated after the teacher is not the learner's own speech)
+// and its turn (`turn`: the number of teacher lines before it, so lines with no teacher line between are one turn —
+// the informative `info.longTurnShare` of profile.py, no weight in the level)
 function profileLines(transcript = [], lang = 'et') {
   if (lang !== 'et') return [];
   let prev = '';
+  let turn = 0;
   const out = [];
   for (const l of Array.isArray(transcript) ? transcript : []) {
     if (!l) continue;
-    if (l.speaker === 'teacher' && String(l.text || '').trim()) { prev = String(l.text).trim().slice(0, MAX_PREV); continue; }
+    if (l.speaker === 'teacher' && String(l.text || '').trim()) { prev = String(l.text).trim().slice(0, MAX_PREV); turn += 1; continue; }
     if (l.speaker !== 'student' || !String(l.text || '').trim()) continue;
     if (!((l.lang ? l.lang === 'et' : !CYRILLIC.test(l.text)) && looksEstonian(l.text))) continue;
-    out.push({ text: String(l.text).trim(), startMs: Number.isFinite(l.startMs) ? l.startMs : null, ...(prev ? { prev } : {}) });
+    out.push({ text: String(l.text).trim(), startMs: Number.isFinite(l.startMs) ? l.startMs : null, ...(prev ? { prev } : {}), turn });
     if (out.length >= MAX_LINES) break;
   }
   return out;

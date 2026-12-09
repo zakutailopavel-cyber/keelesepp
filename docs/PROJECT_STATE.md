@@ -1,3 +1,14 @@
+## 2026-12-09 — Kõneprofiili informatiivsed mõõdikud ilma kaaluta (agent/speech-info-fields)
+
+- Main kontrollitud: cd204b0 (2026-12-09). Haru `agent/speech-info-fields`, draft-PR. Roll arendaja. Ainult transkribeerija (`tools/lesson-transcriber`) + docs: `speechLevel.js`, `profileVersion.js`, reeglid, funktsioonid ja Firestore'i andmed muutmata; deploy'd pole vaja.
+- Eesmärk (omanik, uurimuse arendaja 2026-12-09 23:04 järgmine samm): iga uue tunni profiili kirjutatakse `analysis.profile.info` = `longTurnShare` (% oma sõnadest repliikides ≥ 20 sõna), `lexB1Share` (% B1+ taseme erinevatest lemmadest), `b2Connectors` (B2 sidendid 100 sõna kohta) + `turns`, `longTurns`. **Kaalu tasemes pole**, profiili versioon jääb 2, CRM neid ei näita.
+- `speechProfile.js` annab igale õpilase reale `turn` (õpetaja ridade arv enne); ilma selleta (vana kutse / CLI) = järjestikused read sama `prev`-iga.
+- Failid: `tools/lesson-transcriber/{profile.py,speechProfile.js,speechProfile.test.js,test_profile.py}`, `docs/LESSON_RECORDING.md` (jaotis „Informatiivsed mõõdikud (kaalu pole)”), see kirje.
+- Kontrollid: pytest `test_profile.py` → 15 läbi (2 uut, väljamõeldud tunnid); `node --test` transkribeerija → 53 läbi; vana `profile.py` (origin/main) vs uus 8 väljamõeldud tunnil → 8/8 identsed peale `info`; vitest `src/features/lesson-recording` → 27 faili, 166 testi läbi; `npm run lint` → 0 viga (118 vana hoiatust); `npm run build` → läbi.
+- Käsitsi värav: kooli Maci koopia `~/KeeleSeppTranscriber/app` vajab uut `profile.py` ja `speechProfile.js` (kopeerimine varukoopiaga + `launchctl kickstart`; teeb peasessioon pärast ühendamist). Enne seda pole uutel tundidel `info`-t.
+- Piirangud: `longTurnShare` sõltub kõneleja eristamisest ja tunni vormist; mõõdikutel on kaal alles siis, kui see on tõestatud.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; **2027-01-06** kontrollida mõõdikuid ≥ 20 omaniku hinnangu vastu (`tools/speech-calibration`).
+
 ## 2026-12-09 — Kõne taseme normid EVKK korpuse vastu (agent/speech-evkk)
 
 - Main kontrollitud: 10b6555 (2026-12-09). Haru `agent/speech-evkk`, draft-PR. Roll arendaja. Ainult uurimus + tööriist: `speechLevel.js`, `profile.py`, reeglid, funktsioonid ja Firestore'i andmed muutmata; production loeti ainult lugemiseks (numbrid).
