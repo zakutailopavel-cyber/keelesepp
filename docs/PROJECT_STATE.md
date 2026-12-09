@@ -1,3 +1,11 @@
+## 2026-12-09 — „Harjuta õpilase enda lausetest” PR 2/3: reeglid (agent/harjuta-own-2)
+
+- Main: f45ad4d (2026-12-09). Haru `agent/harjuta-own-2`, draft-PR #1652. Makett kinnitatud 2026-12-09; omanik lubas reeglid välja lasta (deploy teeb põhisessioon).
+- `firestore.rules`: `petLessonStats/{id}` — `update` ainult admin või tunni õpetaja (`isTeacher() && teacherUid == uid()`); muutub ainult `hidden` (`affectedKeys().hasOnly(['hidden'])`), ≤ 10 võtit; iga väärtus on kas vana või `{ byUid: uid(), at: request.time }` (funktsioon `hiddenOk`). **Klient (PR 3) peab kirjutama `updateDoc(ref, { 'hidden.<key>': { byUid, at: serverTimestamp() } })`** ja sisse lülitamiseks `deleteField()`. `create`/`delete` endiselt keelatud, lugemist ei laiendatud (vanem ei loe).
+- `validPresence`: `users/{uid}.practice` lubab võtit `own` (enda lausete kordused, nagu `grammar` — ainult võtme nimi).
+- Testid: `functions/lesson-recording-emulator.integration.js` (uus test `hidden`), `functions/student-presence-emulator.integration.js` (`practice.own`). Emulaator (firebase-tools 15.22.3, Java 21): lesson-recording + student-presence + student-pet → 14/14 läbi.
+- Suurus `rules-size-probe-c1939a` (60 täitematchi, 171,67 B/match): main **≈ 248 825 B** → haru **≈ 249 592 B** (+767 B), piir 256 000 B, varu ≈ 6,4 kB. Prooviprojekt jäeti main'i reeglitele.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; siis põhisessioon: rules deploy → „Deploy complete” → `docs/DEPLOY_LEDGER.md`; alles seejärel PR 3 (kabinet + „Tunni analüüs”).
 ## 2026-12-09 — English B1 lüngad (question tags, past perfect, third conditional) → v6 Harjuta (agent/en-b1-gaps-v6)
 
 - Main kontrollitud: ddf0fd4 (2026-12-09). Haru `agent/en-b1-gaps-v6`, draft-PR #1654. Roll opetaja-inglise; midagi ei avaldatud ega deploy'tud, production'it ei puudutatud.

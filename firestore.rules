@@ -922,7 +922,7 @@ service cloud.firestore {
           !('practice' in data)
           || (
             data.practice is map
-            && data.practice.keys().hasOnly(['errorsDate', 'errorsPct', 'days', 'today', 'xp', 'learnDays', 'grammar'])
+            && data.practice.keys().hasOnly(['errorsDate', 'errorsPct', 'days', 'today', 'xp', 'learnDays', 'grammar', 'own'])
             && (!('errorsDate' in data.practice) || (data.practice.errorsDate is string && data.practice.errorsDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
             && (!('errorsPct' in data.practice) || (data.practice.errorsPct is int && data.practice.errorsPct >= 0 && data.practice.errorsPct <= 100))
             && (!('days' in data.practice) || (data.practice.days is list && data.practice.days.size() <= 60))
@@ -2500,11 +2500,22 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // petLessonStats.hidden: every value is an old one or { byUid: the writer, at: request.time }
+    function hiddenOk(after, before) {
+      return after is map && after.size() <= 10
+        && after.values().hasOnly(before.values().concat([{ 'byUid': uid(), 'at': request.time }]));
+    }
+
     // The learner's pet: the simple numbers of a recorded lesson and the learner's own corrected sentences, written by
     // the school Mac (never the teacher's AI summary). The learner reads his own; staff read them for the pet preview.
     match /petLessonStats/{lessonId} {
       allow read: if isStaff() || (signedIn() && resource.data.studentUid == uid());
-      allow write: if false;
+      // „Harjutusse lähevad” (owner 2026-12-09): the admin or the lesson's teacher turns a sentence off or on.
+      // Only `hidden` { key: { byUid, at } } (≤ 10) changes; a new value is the writer's uid + serverTimestamp().
+      allow update: if (isAdmin() || (isTeacher() && resource.data.get('teacherUid', '') == uid()))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden'])
+        && hiddenOk(request.resource.data.get('hidden', {}), resource.data.get('hidden', {}));
+      allow create, delete: if false;
     }
 
     // „Halb lause”: sentences teachers marked bad; the worksheet generator skips them
