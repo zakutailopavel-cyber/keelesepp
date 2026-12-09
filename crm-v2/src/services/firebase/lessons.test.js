@@ -58,6 +58,15 @@ describe('lessonsService accounting', () => {
     expect(result).toMatchObject({ id: 'existing', alreadyMarked: true });
   });
 
+  it('writes where the topic came from (topicSource) only together with a topic (SYSTEM_MAP fix 4)', async () => {
+    const event = { id: 'schedule-1', occurrenceDate: '2026-08-04', studentId: 'student-1' };
+    await lessonsService.completeFromSchedule(event, { uid: 'teacher-1' }, { topic: 'Tund 2', topicLessonId: 'a2b1-002', topicSource: 'suggested' });
+    expect(firestore.batch.set.mock.calls[0][1]).toMatchObject({ topicLessonId: 'a2b1-002', topicSource: 'suggested' });
+    firestore.batch.set.mockClear();
+    await lessonsService.completeFromSchedule(event, { uid: 'teacher-1' }, { status: 'Toimunud', topicSource: 'suggested' });
+    expect(firestore.batch.set.mock.calls[0][1]).not.toHaveProperty('topicSource');
+  });
+
   it('a fresh mark is not flagged as marked before', async () => {
     const result = await lessonsService.completeFromSchedule({ id: 'schedule-1', occurrenceDate: '2026-08-04', studentId: 'student-1' }, { uid: 'teacher-1' });
     expect(result.alreadyMarked).toBeUndefined();

@@ -3,7 +3,7 @@ import { CalendarClock, Check, Repeat2, HandCoins, History, Pencil, RotateCcw, S
 import { useEffect, useMemo, useState } from 'react';
 import { Badge, Button, EmptyState } from '../../components/ui/index.js';
 import { buildLibraryItems, searchLibrary, sortLibrary } from '../library/libraryModel.js';
-import { INDIVIDUAL_TOPIC, pickFromRecord, suggestTopic, topicFromPick, topicLine } from './lessonTopic.js';
+import { INDIVIDUAL_TOPIC, TOPIC_SOURCE, pickFromRecord, suggestTopic, topicFromPick, topicLine } from './lessonTopic.js';
 import { isGoogleOwned, lessonSyncState } from '../google-calendar/googleCalendarModel.js';
 import '../google-calendar/googleCalendar.css';
 import SubjectTag from './SubjectTag.jsx';
@@ -97,7 +97,7 @@ export default function LessonPanel({ item, notice = '', history = [], catalog, 
   const record = item.record;
   const save = async (status, schoolCoveredReason = '') => {
     const ok = await (status === 'Toimunud'
-      ? onDone({ status, ...topicFromPick(catalog, topic, notes), homework, ...(schoolCoveredReason ? { schoolCoveredReason } : {}) })
+      ? onDone({ status, ...topicFromPick(catalog, topic, notes), topicSource: TOPIC_SOURCE.PANEL, homework, ...(schoolCoveredReason ? { schoolCoveredReason } : {}) })
       : onDone({ status, ...topicFromPick(null, {}, notes), topic: '', homework: null }));
     if (ok) { try { window.localStorage.removeItem(draftKey(item)); } catch { /* storage may be disabled */ } }
   };
@@ -161,7 +161,7 @@ export default function LessonPanel({ item, notice = '', history = [], catalog, 
               {catalog ? <TopicPicker catalog={catalog} value={editing.pick} onChange={(pick) => setEditing({ ...editing, pick })} /> : <p className="lp-hint">{loadingLibrary ? 'Laen Õppevara teemasid…' : 'Teemad pole saadaval.'}</p>}
               <p className="lp-hint">Õpilane ja lapsevanem näevad: <b>{topicLine(topicFromPick(catalog, editing.pick)) || INDIVIDUAL_TOPIC}</b></p>
               <label className="lp-notes"><span>Märkus (näeb ka õpilane ja lapsevanem)</span><textarea rows={3} maxLength={1000} value={editing.notes} onChange={(event) => setEditing({ ...editing, notes: event.target.value })} /></label>
-              <div className="lp-actions"><Button loading={saving} onClick={async () => { if (await onUpdateDetails(topicFromPick(catalog, editing.pick, editing.notes))) setEditing(null); }}>Salvesta</Button><Button variant="secondary" disabled={saving} onClick={() => setEditing(null)}>Loobu</Button></div>
+              <div className="lp-actions"><Button loading={saving} onClick={async () => { if (await onUpdateDetails({ ...topicFromPick(catalog, editing.pick, editing.notes), topicSource: TOPIC_SOURCE.PANEL })) setEditing(null); }}>Salvesta</Button><Button variant="secondary" disabled={saving} onClick={() => setEditing(null)}>Loobu</Button></div>
             </div>
           ) : null}
           {orphanMark ? <p className="lp-hint lp-orphan">See märge on ilma päevikukandeta — arvele midagi ei läinud. Kui tund on vale, tühista või kustuta see allpool.</p> : null}

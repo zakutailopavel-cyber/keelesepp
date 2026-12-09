@@ -35,7 +35,7 @@ import { LESSON_MARKS, LESSON_STATE_LABELS, datesForView, filterCalendarEvents, 
 import { calendarTones, canMove, cleanPersonalColors, excludeDateOps, planDelete, planMove, planSubstitute, teacherTone, toClock, toMinutes } from './calendarGrid.js';
 import CalendarColors from './CalendarColors.jsx';
 import { withMarkedLesson } from './markInPlace.js';
-import { buildTopicCatalog, suggestTopic, topicFields, topicLine } from './lessonTopic.js';
+import { TOPIC_SOURCE, buildTopicCatalog, markHistory, markTopicFields, suggestTopic, topicFields, topicLine } from './lessonTopic.js';
 import TimeGrid, { LessonKindsLegend } from './TimeGrid.jsx';
 import { unplannedStudents } from './unplannedStudents.js';
 import { markingSplit } from './unmarkedLessons.js';
@@ -353,7 +353,9 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
   const hasActiveFilters = Boolean(filters.search || filters.teacher || filters.student);
   const today = toIsoDate();
   const nowClock = tallinnClock();
-  const historyOf = (studentId) => lessonRecords.filter((lesson) => lesson.studentId === studentId && ['Toimunud', undefined, ''].includes(lesson.status)).sort((a, b) => `${b.date} ${b.time || ''}`.localeCompare(`${a.date} ${a.time || ''}`));
+  const historyOf = (studentId) => markHistory(lessonRecords, studentId);
+  // a Live room's topic: its worksheet's course lesson ('room'), else the calendar's suggestion ('suggested')
+  const roomTopicSource = (handoff) => (handoffTopic(catalog, handoff, null) ? TOPIC_SOURCE.ROOM : TOPIC_SOURCE.SUGGESTED);
   const panelItem = panelKey ? occurrencesForDates(events, [panelKey.split('|')[1]]).map(withRecord).find((item) => item.occurrenceId === panelKey.split('|')[0]) || null : null;
   const autoMarkReady = Boolean(handoff && panelItem && !panelItem.isGroup && canQuickCompleteLesson(panelItem) && panelItem.occurrenceDate <= today && !libraryState.loading);
   const autoMark = async () => {
@@ -363,12 +365,12 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     setPanelSaving(true); setPanelError('');
     try {
       const suggestion = catalog ? suggestTopic(catalog, { studentLevel: studentMap.get(item.studentId)?.level || '', history: historyOf(item.studentId), plan: studentMap.get(item.studentId)?.studyPlan }) : null;
-      const fields = handoffFields(topicFields(handoffTopic(catalog, from, suggestion), from.notes), from);
+      const fields = handoffFields({ ...topicFields(handoffTopic(catalog, from, suggestion), from.notes), topicSource: roomTopicSource(from) }, from);
       const record = await lessonRepository.completeFromSchedule(item, user, fields);
       // the server marked it already when the room closed (functions/live-auto-mark.js): the room's topic and note
       // are added to that record here (the status stays as the server wrote it, „Paranda märge” changes it)
       if (record?.liveAutoMarked && !record.topic && lessonRepository.updateDetails) {
-        await lessonRepository.updateDetails(record, { topic: fields.topic || '', topicLevel: fields.topicLevel || '', topicModule: fields.topicModule || '', topicLessonId: fields.topicLessonId || '', notes: fields.notes || record.notes || '' }, user).catch(() => null);
+        await lessonRepository.updateDetails(record, { topic: fields.topic || '', topicLevel: fields.topicLevel || '', topicModule: fields.topicModule || '', topicLessonId: fields.topicLessonId || '', topicSource: fields.topicSource, notes: fields.notes || record.notes || '' }, user).catch(() => null);
       }
       setAutoMarked(from.status === 'Puudus_eta' ? `${item.occurrenceId}|absent` : item.occurrenceId);
       await state.reload();
@@ -395,7 +397,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
         item = { ...candidate, id: created.id, occurrenceDate: held.date, occurrenceId: `${created.id}:${held.date}` };
       }
       const suggestion = catalog ? suggestTopic(catalog, { studentLevel: heldStudent.level || '', history: historyOf(heldStudent.id), plan: heldStudent.studyPlan }) : null;
-      await lessonRepository.completeFromSchedule(item, user, handoffFields(topicFields(handoffTopic(catalog, heldHandoff, suggestion), heldHandoff?.notes || ''), heldHandoff));
+      await lessonRepository.completeFromSchedule(item, user, handoffFields({ ...topicFields(handoffTopic(catalog, heldHandoff, suggestion), heldHandoff?.notes || ''), topicSource: roomTopicSource(heldHandoff) }, heldHandoff));
       setHeldState('done');
       await state.reload();
     } catch (error) { setHeldState(''); setActionError(error.message || 'Tundi ei saanud märkida.'); }
@@ -736,8 +738,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     if (quickCompleting) return;
     setQuickCompleting(item.occurrenceId); setActionError('');
     try {
-      const suggestion = catalog ? suggestTopic(catalog, { studentLevel: studentMap.get(item.studentId)?.level || '', history: historyOf(item.studentId), plan: studentMap.get(item.studentId)?.studyPlan }) : null;
-      const record = await lessonRepository.completeFromSchedule(item, user, topicFields(suggestion));
+      const record = await lessonRepository.completeFromSchedule(item, user, markTopicFields(catalog, { student: studentMap.get(item.studentId), history: historyOf(item.studentId) }));
       showMark(record, item);
     } catch (error) { setActionError(error.message || 'Tunni arvestamine ebaõnnestus.'); } finally { setQuickCompleting(''); }
   };
@@ -747,8 +748,9 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     if (inlineBusy) return;
     setInlineBusy(`${item.occurrenceId}|${status}`); setActionError('');
     try {
-      const suggestion = status === 'Toimunud' && catalog ? suggestTopic(catalog, { studentLevel: studentMap.get(item.studentId)?.level || '', history: historyOf(item.studentId), plan: studentMap.get(item.studentId)?.studyPlan }) : null;
-      const record = await lessonRepository.completeFromSchedule(item, user, { ...topicFields(suggestion), status });
+      // an absence has no topic (as in the lesson panel); a held lesson the one-tap rule (markTopicFields)
+      const topic = status === 'Toimunud' ? markTopicFields(catalog, { student: studentMap.get(item.studentId), history: historyOf(item.studentId) }) : {};
+      const record = await lessonRepository.completeFromSchedule(item, user, { ...topic, status });
       const label = `${item.studentName || 'Õpilane'} ${item.time || ''}: ${MARK_LABELS[status]}`;
       const cashable = status === 'Toimunud' && canMarkLessonCash(item, { uid: user.uid, isAdmin });
       // a „Maksab sularahas” card: the same tap records the cash (the server's amount for this subject and length)

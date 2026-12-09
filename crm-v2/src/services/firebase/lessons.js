@@ -100,6 +100,8 @@ export const lessonsService = {
         topicLevel: details.topicLevel || '',
         topicModule: details.topicModule || '',
         topicLessonId: details.topicLessonId || '',
+        // where the topic came from (features/calendar/lessonTopic.js TOPIC_SOURCE); only when a topic was written
+        ...(details.topicSource && (details.topic || details.topicLessonId) ? { topicSource: String(details.topicSource).slice(0, 20) } : {}),
         notes: String(details.notes || '').slice(0, 1000),
         date: occurrenceDate,
         time: event.time || '',
@@ -171,6 +173,7 @@ export const lessonsService = {
       topicLevel: clean(details.topicLevel, 40),
       topicModule: clean(details.topicModule, 300),
       topicLessonId: clean(details.topicLessonId, 160),
+      ...(details.topicSource ? { topicSource: clean(details.topicSource, 20) } : {}),
       notes: clean(details.notes, 1000),
       updatedAt: new Date().toISOString(),
       updatedByUid: user?.uid || '',

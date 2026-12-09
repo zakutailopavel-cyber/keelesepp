@@ -4,13 +4,15 @@
 import { goalEntries } from '../worksheet-studio/engine/goals.js';
 import { isTeacherGoal } from '../homework/taskList.js';
 
+import { PRACTISE, goalState } from './goalMastery.js';
+
 const DAY = 86400000;
-export const MASTERED = 80;
-export const PRACTISE = 50;
+export { PRACTISE };
 const time = (value) => (typeof value?.toMillis === 'function' ? value.toMillis() : Date.parse(value || '') || 0);
 const clean = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
 
-export const stepState = (pct) => (pct === null ? 'todo' : pct >= MASTERED ? 'mastered' : pct >= PRACTISE ? 'practise' : 'review');
+// the state of a step: the one „omandatud” rule (goalMastery.js, 2026-12-10 — before, „Selge” was ≥ 80 % on one sheet)
+export const stepState = (step) => goalState(step);
 export const STEP_LABEL = { mastered: 'Selge', practise: 'Harjuta veel', review: 'Kordame', todo: 'Veel tegemata' };
 
 export function monthSteps(assignments = [], { now = Date.now(), days = 30 } = {}) {
@@ -29,15 +31,20 @@ export function monthSteps(assignments = [], { now = Date.now(), days = 30 } = {
         const text = isTeacherGoal(label) ? (isTeacherGoal(canDo) ? '' : canDo) : clean(label);
         if (!text) return;
         const key = `${lesson}|${text}`;
-        const step = steps.get(key) || { key, lesson, goal: text, ok: 0, total: 0 };
+        const step = steps.get(key) || { key, lesson, goal: text, ok: 0, total: 0, sheets: 0, sheetIds: new Set() };
         const result = perGoal[id];
-        if (result?.total) { step.ok += Number(result.ok) || 0; step.total += Number(result.total) || 0; }
+        if (result?.total) {
+          step.ok += Number(result.ok) || 0; step.total += Number(result.total) || 0;
+          // one sheet counts once for a step, even when several of its goals read as the same promise
+          const sheet = item.id || `${item.lessonId || lesson}|${item.completedAt || ''}|${item.phase || ''}`;
+          if (!step.sheetIds.has(sheet)) { step.sheetIds.add(sheet); step.sheets += 1; }
+        }
         steps.set(key, step);
       });
     });
-  const list = [...steps.values()].map((step) => {
+  const list = [...steps.values()].map(({ sheetIds: _sheetIds, ...step }) => {
     const pct = step.total ? Math.round((step.ok / step.total) * 100) : null;
-    return { ...step, pct, state: stepState(pct) };
+    return { ...step, pct, state: stepState(step) };
   });
   const counts = list.reduce((sum, step) => ({ ...sum, [step.state]: (sum[step.state] || 0) + 1 }), {});
   return { steps: list, total: list.length, mastered: counts.mastered || 0, practise: counts.practise || 0, review: counts.review || 0, todo: counts.todo || 0 };

@@ -52,7 +52,7 @@ export default function StudentCoursePage({ repository = api }) {
   const held = useMemo(() => heldCourseLessons(state.data?.lessons || []), [state.data]);
   const { offered: levels, current } = useMemo(() => {
     const touched = new Set([...held, ...(state.data?.assignments || []).map((item) => item.lessonId).filter(Boolean)]);
-    return courseChoice(student, state.data?.catalog.levels || [], touched);
+    return courseChoice(student, state.data?.catalog.levels || [], touched, state.data?.lessons || []);
   }, [state.data, student, held]);
   const shown = levels.find((entry) => entry.key === level) || current;
   const lessons = useMemo(() => (shown?.modules || []).flatMap((module) => module.lessons), [shown]);

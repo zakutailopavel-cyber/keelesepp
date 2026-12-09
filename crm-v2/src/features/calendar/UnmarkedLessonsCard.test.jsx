@@ -16,7 +16,7 @@ describe('UnmarkedLessonsCard (the ONE definition: from 1.11 up to yesterday)', 
     expect(repository.lessons).toHaveBeenCalledWith('t1');
     expect(screen.getByRole('link', { name: 'Muu…' }).getAttribute('href')).toBe(calendarLessonPath({ occurrenceId: 'week:2026-11-09', occurrenceDate: '2026-11-09' }));
     fireEvent.click(screen.getByRole('button', { name: 'Toimunud' }));
-    await waitFor(() => expect(repository.markHeld).toHaveBeenCalledWith(expect.objectContaining({ id: 'week', occurrenceDate: '2026-11-09', studentId: 's1' }), { uid: 't1' }));
+    await waitFor(() => expect(repository.markHeld).toHaveBeenCalledWith(expect.objectContaining({ id: 'week', occurrenceDate: '2026-11-09', studentId: 's1' }), { uid: 't1' }, { lessons: expect.any(Array) }));
     await waitFor(() => expect(screen.queryByText(/märkimata tund/)).toBeNull());
   });
 

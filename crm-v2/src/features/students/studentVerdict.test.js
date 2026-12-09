@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { attendanceOf, bandOf, homeworkOf, studentVerdict } from './studentVerdict.js';
+import { HABIT_WINDOW_DAYS, attendanceOf, bandOf, homeworkOf, studentVerdict } from './studentVerdict.js';
+import { WINDOW_DAYS, buildStudentSummary } from './studentSummary.js';
 
 const now = Date.parse('2026-12-08T10:00:00Z');
 const skill = (key, label, pct, enough = true) => ({ key, label, pct, enough, basis: 'x', trend: null });
 const estimate = (rows) => ({ from: 'B1', to: 'B2', skills: rows });
 
 describe('habits', () => {
-  it('attendance: held vs absences in 60 days; a cancelled lesson does not count', () => {
+  it('attendance: held vs absences in the habit window; a cancelled lesson does not count', () => {
     const lessons = [
       { date: '2026-12-01', status: 'Toimunud' }, { date: '2026-11-24', status: 'Toimunud' }, { date: '2026-11-17', status: 'Puudus_p' },
       { date: '2026-11-10', status: 'Tühistatud' }, { date: '2026-08-01', status: 'Puudus_p' },
@@ -23,6 +24,16 @@ describe('habits', () => {
       { status: 'done', completedAt: '2026-12-01' },
     ];
     expect(homeworkOf(assignments, now)).toMatchObject({ given: 3, done: 2, onTime: 1, pct: 67, enough: true });
+  });
+  it('one habit window for „Õpilase hinnang” and „Kokkuvõte” (SYSTEM_MAP fix 8): a lesson 45 days ago counts in neither', () => {
+    expect(WINDOW_DAYS).toBe(HABIT_WINDOW_DAYS);
+    const lessons = [
+      { date: '2026-12-01', status: 'Toimunud' }, { date: '2026-11-24', status: 'Toimunud' }, { date: '2026-11-17', status: 'Toimunud' },
+      { date: '2026-10-24', status: 'Puudus_p' },
+    ];
+    expect(attendanceOf(lessons, now)).toMatchObject({ held: 3, absent: 0, pct: 100 });
+    const summary = buildStudentSummary({ student: { level: 'B1', targetLevel: 'B2' }, lessons, now });
+    expect(summary.criteria.find((row) => row.key === 'attendance')).toMatchObject({ pct: 100 });
   });
   it('bands', () => {
     expect(bandOf(90).label).toBe('Väga hea');
