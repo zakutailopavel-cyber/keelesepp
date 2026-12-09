@@ -149,7 +149,9 @@ describe('Kuu kokkuvõte vanemale — text', () => {
   });
 
   it('without error topics the lesson steps still to practise are the next steps', () => {
-    const sheets = [{ lessonTitle: 'Pere', status: 'done', completedAt: '2026-10-06T10:00:00Z', worksheetDoc: { meta: { goals: { g1: 'Ma räägin oma perest', g2: 'Ma loen lühikest teksti' } } }, score: { perGoal: { g1: { ok: 9, total: 10 }, g2: { ok: 2, total: 5 } } } }];
+    // g1 is mastered by the one rule (learner/goalMastery.js): two sheets, together ≥ 70 %
+    const sheet = (id, completedAt, perGoal) => ({ id, lessonTitle: 'Pere', status: 'done', completedAt, worksheetDoc: { meta: { goals: { g1: 'Ma räägin oma perest', g2: 'Ma loen lühikest teksti' } } }, score: { perGoal } });
+    const sheets = [sheet('p1', '2026-10-06T10:00:00Z', { g1: { ok: 9, total: 10 }, g2: { ok: 2, total: 5 } }), sheet('p2', '2026-10-07T10:00:00Z', { g1: { ok: 8, total: 10 } })];
     const f = monthFacts({ month: '2026-10', now, assignments: sheets });
     expect(f.steps).toEqual(['Ma loen lühikest teksti']);
     expect(parentMessage({ facts: f, student: { name: 'Mia' }, language: 'ru' })).toMatch(/Над чем работаем дальше:\n• «Ma loen lühikest teksti»/);

@@ -31,8 +31,12 @@ export const NEXT_STEP = {
   homework: 'Kodutööd jäävad tegemata: anna lühem kodutöö ja kontrolli seda tunni alguses.',
 };
 
+// ONE window for the habits (attendance, homework) — „Õpilase hinnang” here and „Kokkuvõte” / „Õpilase aju”
+// (studentSummary.js WINDOW_DAYS) count the same days (docs/SYSTEM_MAP.md fix 8, 2026-12-10; before: 60 here, 30 there)
+export const HABIT_WINDOW_DAYS = 30;
+
 // attendance over the last `days`: held lessons vs absences (a cancelled lesson is not an absence)
-export function attendanceOf(lessons = [], now = Date.now(), days = 60) {
+export function attendanceOf(lessons = [], now = Date.now(), days = HABIT_WINDOW_DAYS) {
   const from = iso(now - days * DAY); const to = iso(now);
   let held = 0; let absent = 0;
   for (const l of lessons) {
@@ -48,7 +52,7 @@ export function attendanceOf(lessons = [], now = Date.now(), days = 60) {
 }
 
 // homework over the last `days`: sheets whose deadline has passed — done at all, and done by the deadline (+1 day)
-export function homeworkOf(assignments = [], now = Date.now(), days = 60) {
+export function homeworkOf(assignments = [], now = Date.now(), days = HABIT_WINDOW_DAYS) {
   const from = iso(now - days * DAY); const today = iso(now);
   let given = 0; let done = 0; let onTime = 0;
   for (const a of assignments) {

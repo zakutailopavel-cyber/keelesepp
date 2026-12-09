@@ -1,4 +1,5 @@
 import { coursePath, courseKeyFor } from '../students/levelProgress.js';
+import { learnerCourse } from '../students/learnerCourse.js';
 import { mainSubject, tracksOf } from '../students/subjects.js';
 
 // „Õpi ise” (owner 2026-10-12): the course on one's own. Progress of a lesson = its three sheets (Avasta, Harjuta,
@@ -52,9 +53,10 @@ const gradeOf = (student) => Number(String(student?.grade || '').match(/\d+/)?.[
  * Which courses a card is offered in „Minu kursus” and which opens: its way from level to target (the same `step` as
  * „Minu areng”), a course named by its own level („Eelkool”, „9. klass”), and any course he already has work in.
  * A card with no matching course sees all but the children's courses, which a pupil above grade 3 is not offered.
+ * `lessons` = his journal: the course he is on (learnerCourse.js) opens first when it is offered.
  * → { offered: catalogue levels, current: the one to open }
  */
-export function courseChoice(student, levels = [], touchedLessonIds = new Set()) {
+export function courseChoice(student, levels = [], touchedLessonIds = new Set(), lessons = []) {
   if (!student) return { offered: levels, current: levels[0] || null };
   const main = mainSubject(student);
   const path = coursePath(student.level, student.targetLevel);
@@ -70,7 +72,12 @@ export function courseChoice(student, levels = [], touchedLessonIds = new Set())
   const own = levels.filter(isOwn);
   const grade = gradeOf(student);
   const offered = own.length ? own : levels.filter((entry) => !(grade > 3 && CHILDREN_COURSE.test(entry.key)));
-  const current = (path.known ? offered.find((entry) => entry.key === courseKeyFor(path.step, main)) : null)
+  // the course he is on (students/learnerCourse.js, the same as Harjuta and the teacher's „Kokkuvõte”): the lessons
+  // held with the teacher first, else the card's step
+  const byId = new Map(levels.flatMap((entry) => (entry.modules || []).flatMap((module) => module.lessons.map((lesson) => [lesson.id, entry.key]))));
+  const held = learnerCourse(lessons, { courseOf: (id) => byId.get(id) || '', cardKey: path.known ? courseKeyFor(path.step, main) : '' });
+  const current = (held.anyHeld ? offered.find((entry) => entry.key === held.key) : null)
+    || (path.known ? offered.find((entry) => entry.key === courseKeyFor(path.step, main)) : null)
     || offered.find((entry) => named.some((name) => entry.key === name || entry.key.startsWith(`${name} `)))
     || offered[0] || null;
   return { offered, current };

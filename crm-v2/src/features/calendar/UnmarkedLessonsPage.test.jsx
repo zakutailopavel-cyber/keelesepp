@@ -33,7 +33,7 @@ describe('UnmarkedLessonsPage (phone-first, owner 2026-11-09)', () => {
     expect(days.slice(0, 3).map((text) => text.replace(/\s*\d+$/, ''))).toEqual(['esmaspäev, 2. november', 'teisipäev, 3. november', 'kolmapäev, 4. november']);
     expect(screen.getByText(/Live-tund .* kell 10:03–10:58/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Toimus: Mia' }));
-    await waitFor(() => expect(repository.mark).toHaveBeenCalledWith(items[2], expect.objectContaining({ uid: 'u1' }), 'Toimunud'));
+    await waitFor(() => expect(repository.mark).toHaveBeenCalledWith(items[2], expect.objectContaining({ uid: 'u1' }), 'Toimunud', expect.any(Object)));
     await waitFor(() => expect(screen.queryByText(/^10:00 · Mia$/)).not.toBeInTheDocument());
     const toast = document.querySelector('.qm-toast');
     expect(toast.textContent).toMatch(/Mia .*: Toimus/);
@@ -67,7 +67,7 @@ describe('UnmarkedLessonsPage (phone-first, owner 2026-11-09)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Puudus: Ott' }));
     const menu = screen.getByRole('menu', { name: 'Puudus: Ott' });
     fireEvent.click(within(menu).getByRole('menuitem', { name: /Ei teatanud/ }));
-    await waitFor(() => expect(repository.mark).toHaveBeenCalledWith(items[0], expect.anything(), 'Puudus_eta'));
+    await waitFor(() => expect(repository.mark).toHaveBeenCalledWith(items[0], expect.anything(), 'Puudus_eta', expect.any(Object)));
     // a teacher sees no Live / duplicate filters, no admin section
     expect(screen.queryByRole('button', { name: /Live-tund leitud/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Vajab admini' })).not.toBeInTheDocument();
@@ -84,7 +84,7 @@ describe('UnmarkedLessonsPage (phone-first, owner 2026-11-09)', () => {
     expect(repository.mark).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Märgi 2 tundi toimunuks' }));
     await waitFor(() => expect(order).toEqual(['a', 'd']));
-    expect(repository.mark).toHaveBeenNthCalledWith(1, items[2], expect.anything(), 'Toimunud');
+    expect(repository.mark).toHaveBeenNthCalledWith(1, items[2], expect.anything(), 'Toimunud', expect.any(Object));
     await waitFor(() => expect(screen.queryByText(/^12:00 · Liis$/)).not.toBeInTheDocument());
   });
 
@@ -104,7 +104,7 @@ describe('UnmarkedLessonsPage (phone-first, owner 2026-11-09)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Märgi Live-tunnid toimunuks (1)' }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Märgi 1 tundi toimunuks' }));
     await waitFor(() => expect(repository.mark).toHaveBeenCalledTimes(1));
-    expect(repository.mark).toHaveBeenCalledWith(items[2], expect.anything(), 'Toimunud');
+    expect(repository.mark).toHaveBeenCalledWith(items[2], expect.anything(), 'Toimunud', expect.any(Object));
   });
 
   it('admin: „Vajab admini” lists the excluded entries with the reason; „Lõpeta sari” asks, writes and can be undone', async () => {
@@ -211,7 +211,7 @@ describe('UnmarkedLessonsPage (phone-first, owner 2026-11-09)', () => {
     const button = await screen.findByRole('button', { name: 'Toimus · makstud sularahas 25 €: Ott' });
     fireEvent.click(button);
     await waitFor(() => expect(cashApi.recordLessonCash).toHaveBeenCalledWith(items[0]));
-    expect(repository.mark).toHaveBeenCalledWith(items[0], expect.objectContaining({ uid: 't1' }), 'Toimunud');
+    expect(repository.mark).toHaveBeenCalledWith(items[0], expect.objectContaining({ uid: 't1' }), 'Toimunud', expect.any(Object));
     expect((await screen.findAllByText(/Ott .*: Toimus · makstud sularahas 25 €/)).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: /Võta tagasi/ }));
     await waitFor(() => expect(repository.unmark).toHaveBeenCalled());

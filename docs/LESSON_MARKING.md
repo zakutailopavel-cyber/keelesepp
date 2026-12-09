@@ -65,6 +65,39 @@ Every mark is `lessons/schedule_<scheduleId>_<date>_<studentId>` with `accountin
    (`lessonHandoff.js`) stays as the fallback; when the calendar then finds the server's record it only adds the
    worksheet topic and the note (`updateDetails`).
 
+## The topic a mark writes (2026-12-10, `docs/SYSTEM_MAP.md` fix 4)
+
+Before: of 315 marks in a month 142 had a course lesson, 65 only a text, 108 no topic — the calendar's one-tap button
+wrote its suggestion, the dashboard / „Märkimata tunnid” / „Täna” buttons wrote nothing, an absence from the phone
+agenda wrote „Individuaalne tund”. Now one rule:
+
+- **Lesson panel** (paths 1): what the teacher sees there (picked, or the pre-selected suggestion) → `topicSource: 'panel'`;
+  a topic changed later („Muuda”) also `'panel'`.
+- **Every one-tap „Toimunud”** (path 2 and 3, the dashboard „Märkimata tunnid”, „Täna” Toimus): the calendar's
+  suggestion (`calendar/lessonTopic.js` `markTopicFields` = `suggestTopic` on the learner's held lessons, his card's level
+  and study plan) → `topicSource: 'suggested'`. Outside the calendar the catalogue, the card and the journal are read
+  by `services/firebase/markTopic.js` (catalogue once per session); a failed read never blocks the mark (then no topic,
+  as before). No catalogue → no topic fields (never a made-up „Individuaalne tund”).
+- **Live room handoff**: the worksheet's course lesson → `'room'`, else the suggestion → `'suggested'`.
+- **An absence** has no topic (as in the panel).
+- **Server auto-mark** (path 4) still writes an empty topic; the calendar adds it when the teacher opens the lesson
+  (`updateDetails`, `'room'` / `'suggested'`). Giving the server the room's lesson is a functions change (owner's deploy).
+- `topicSource` is written only together with a topic; no rules change (the lesson rules deny-list, not allow-list).
+  Older marks have no `topicSource`.
+
+Waiting for the owner's OK on a mockup (`unmarked-now-*.png` / `unmarked-mock-*.png`, office log 2026-12-10): show the
+topic a one-tap „Toimunud” will write under each row, with „Muu teema” instead of „Muu…”.
+
+**Backfill of old marks — described only, NOT run (no production write without the owner's words).** A script
+`tools/backfill/lesson-topic-backfill.mjs` (not written yet) would: read `lessons` with `status == 'Toimunud'`,
+`topicLessonId == ''`, date from 2026-11-01; for each, rebuild the learner's held history from the marks before that
+date and take `suggestTopic` as of that day; print a dry-run table (lesson id, student id, date, proposed
+`topicLessonId`, reason) and counts only — no names. A write mode would be create-only per field (`topicLessonId`,
+`topic`, `topicLevel`, `topicModule`, `topicSource: 'backfill'`), skip any mark that has a topic text, an invoice or a
+closed day, keep the old values in `topicBackfill: { at, before }`, and run only on the owner's explicit words. Note:
+a back-filled lesson counts as held in Harjuta (it never goes ahead of the held lessons, owner 2026-12-01) — a wrong
+guess would open words the learner has not had; the dry-run must be checked by the teacher first.
+
 ## Rules (deploy with the functions)
 
 - `financialLockedDates`: read by staff (was admin only) — teachers' lists leave a closed day out.

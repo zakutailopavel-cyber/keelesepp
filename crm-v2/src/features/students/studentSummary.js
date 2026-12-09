@@ -21,12 +21,13 @@ import { fullSentence } from '../practice/engine/items.js';
 import { coveredPool } from '../practice/studentPractice.js';
 import { heldCourseLessons, lessonProgress, progressMap } from '../self-study/selfStudyModel.js';
 import { autoSkills } from './autoSkills.js';
+import { HELD_MAJORITY, RECENT_SPINE, isSpineLesson, learnerCourse } from './learnerCourse.js';
 import { courseKeyFor, coursePath } from './levelProgress.js';
 import { estimateLevels, skillEstimate } from './skillEstimate.js';
-import { NEXT_STEP, attendanceOf, homeworkOf, studentVerdict } from './studentVerdict.js';
+import { HABIT_WINDOW_DAYS, NEXT_STEP, attendanceOf, homeworkOf, studentVerdict } from './studentVerdict.js';
 
 const DAY = 24 * 60 * 60 * 1000;
-export const WINDOW_DAYS = 30;
+export const WINDOW_DAYS = HABIT_WINDOW_DAYS; // the one habit window (studentVerdict.js)
 export const MISTAKE_LESSONS = 5;
 export const MISTAKES_MAX = 4;
 export const LESSONS_MAX = 4;
@@ -94,7 +95,7 @@ function buildCriteria({ verdict, estimate, assignments, lessons, harjutaDays, n
   const before = now - WINDOW_DAYS * DAY;
   return CRITERIA.map(({ key, label, from }) => {
     const c = byKey.get(from) || null;
-    // the habits: one 30-day window for the number, its basis and its trend (B9 2026-12-09; studentVerdict counts 60)
+    // the habits: one 30-day window for the number, its basis and its trend (B9 2026-12-09; the same window as studentVerdict)
     if (key === 'homework') {
       const hw = homeworkOf(assignments, now, WINDOW_DAYS);
       const harjuta = harjutaOf(harjutaDays, now);
@@ -299,14 +300,7 @@ function isCheckSheet(a, lessonsById) {
 }
 const pctOf = (score) => (Number.isFinite(score?.pct) ? score.pct : score?.total ? Math.round((Number(score.correct) / Number(score.total)) * 100) : null);
 
-// A lesson of the course's main line: its id ends in a number (a2b1-013, b1b2-006, en-b2-012). The side modules —
-// „Käänete kordamine” (b1b2-k04), „Suuline osa” (a2b1-s03), A2 „Kontrolltöö” (a2-kt01), „Lihtminevik” (a2-l02), the
-// e-exam practice (a2b1-ee1-l) — are MODULE.supplement: extra sheets given by hand, listed at the END of the course.
-// They never decide where the learner is on the course (kontrollija 2026-12-09, B2).
-export function isSpineLesson(lesson, raw = null) {
-  if (raw?.supplement === true || raw?.roadmapSupplement === true) return false;
-  return /-\d+$/.test(String(lesson?.id || ''));
-}
+export { isSpineLesson };
 
 // the catalogue level (course) of a card's step: { key, title } or null when unknown / reached
 function cardCourse(student, catalog) {
@@ -318,47 +312,32 @@ function cardCourse(student, catalog) {
   return entry ? { key, title: entry.label || key } : null;
 }
 
-// the course of his newest held main-line lessons (N1 2026-12-09: a learner moved on from A2→B1 diagnostics to B1→B2
-// is on B1→B2, however many old lessons he has): the RECENT_SPINE newest held spine lessons (journal date), the course
-// with most of them; a tie → the card's course when it is one of the tied, else the course of the newest lesson.
-// At least HELD_MAJORITY held spine lessons of that course among them; else null (the card decides).
-export const HELD_MAJORITY = 2;
-export const RECENT_SPINE = 3;
-function heldCourse(lessons, catalog, raw, cardKey = '') {
-  const seen = new Set();
-  const recent = [...lessons].filter((l) => l?.topicLessonId && isHeld(l))
-    .sort((a, b) => day(b.date).localeCompare(day(a.date)))
-    .map((l) => ({ id: l.topicLessonId, level: catalog.byId.get(l.topicLessonId)?.level }))
-    .filter((l) => l.level && isSpineLesson({ id: l.id }, raw.get(l.id)) && !seen.has(l.id) && seen.add(l.id))
-    .slice(0, RECENT_SPINE);
-  if (!recent.length) return null;
-  const counts = new Map();
-  for (const l of recent) counts.set(l.level, (counts.get(l.level) || 0) + 1);
-  const top = Math.max(...counts.values());
-  const tied = [...counts.keys()].filter((k) => counts.get(k) === top);
-  const key = tied.length === 1 ? tied[0] : tied.includes(cardKey) ? cardKey : recent[0].level;
-  // the whole history of that course must have ≥ HELD_MAJORITY lessons (one lesson is not a course yet)
-  const total = [...heldCourseLessons(lessons)].filter((id) => catalog.byId.get(id)?.level === key && isSpineLesson({ id }, raw.get(id))).length;
-  if (total < HELD_MAJORITY) return null;
-  const entry = catalog.levels.find((level) => level.key === key);
-  return entry ? { key, title: entry.label || key, count: total } : null;
+// the course he is on: the one rule of learnerCourse.js (N1 2026-12-09: a learner moved on from A2→B1 diagnostics to
+// B1→B2 is on B1→B2, however many old lessons he has; the same course as Harjuta, docs/SYSTEM_MAP.md fix 3) on the
+// Õppevara levels; side modules (isSpineLesson) never decide. → { key, title, fromLessons } or null
+export { HELD_MAJORITY, RECENT_SPINE };
+function heldCourse(lessons, catalog, raw, card) {
+  const found = learnerCourse(lessons, { courseOf: (id) => catalog.byId.get(id)?.level || '', isSpine: (id) => isSpineLesson({ id }, raw.get(id)), cardKey: card?.key || '' });
+  if (!found.key) return null;
+  const entry = catalog.levels.find((level) => level.key === found.key);
+  return entry ? { key: found.key, title: entry.label || found.key, fromLessons: found.source === 'held' || found.source === 'newest' } : null;
 }
 
 /**
  * The learner's course from Õppevara: { key, title, modules (main line, with lessons), side (side modules), isDone(lesson),
  * card: { key, title } | null, mismatch } — a lesson is done when held with the teacher or its three sheets are done.
- * The course is the one of his newest held main-line lessons (heldCourse, N1; B6: a card left at A2→B1 while the
- * teacher holds B1→B2 lessons); when that differs from the card's step, `mismatch` is true and the card's course is in `card`. No held
- * course lessons → the card's step. null when neither is known or the course is not in Õppevara.
+ * The course is learnerCourse.js's (heldCourse, N1; B6: a card left at A2→B1 while the teacher holds B1→B2 lessons);
+ * when the lessons chose a course other than the card's step, `mismatch` is true and the card's course is in `card`. No
+ * held course lessons → the card's step. null when neither is known or the course is not in Õppevara.
  */
 export function courseModules({ student, curriculum = [], assignments = [], lessons = [] }) {
   if (!curriculum.length) return null;
   const catalog = buildTopicCatalog(curriculum);
   const card = cardCourse(student, catalog);
   const raw = new Map(curriculum.map((c) => [c?.id, c]));
-  const held = heldCourse(lessons, catalog, raw, card?.key || '');
-  const chosen = held || card;
+  const chosen = heldCourse(lessons, catalog, raw, card);
   if (!chosen) return null;
+  const held = chosen.fromLessons ? chosen : null;
   const entry = catalog.levels.find((level) => level.key === chosen.key);
   const all = (entry?.modules || []).filter((m) => m.lessons.length);
   const isSpineModule = (m) => m.lessons.some((l) => isSpineLesson(l, raw.get(l.id)));

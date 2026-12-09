@@ -12,6 +12,7 @@
 // only the data that existed 4 weeks ago.
 import { buildTopicCatalog } from '../calendar/lessonTopic.js';
 import { heldCourseLessons, lessonProgress, progressMap } from '../self-study/selfStudyModel.js';
+import { isSpineLesson, learnerCourse } from './learnerCourse.js';
 import { courseKeyFor, coursePath } from './levelProgress.js';
 import { tracksOf } from './subjects.js';
 
@@ -162,11 +163,15 @@ function describe(key, m) {
   return { points: m.goal.works + (m.cards?.cards ? 1 : 0), basis: [goal, cards].filter(Boolean).join(' · ') || 'sõnakaarte ega sõnavaraülesandeid pole' };
 }
 
-// the course of the step he works on: lessons done (three sheets, or held with the teacher) / all lessons
+// the course he is on (learnerCourse.js: the lessons held with the teacher, else the card's step — the same course as
+// Harjuta and „Kokkuvõte”): lessons done (three sheets, or held with the teacher) / all lessons
 export function coursePosition({ curriculum = [], assignments = [], lessons = [], step, subject = '' }) {
   if (!curriculum.length || !step) return null;
   const catalog = buildTopicCatalog(curriculum);
-  const key = courseKeyFor(step, subject);
+  const raw = new Map(curriculum.map((c) => [c?.id, c]));
+  const cardKey = courseKeyFor(step, subject);
+  const found = learnerCourse(lessons, { courseOf: (id) => catalog.byId.get(id)?.level || '', isSpine: (id) => isSpineLesson({ id }, raw.get(id)), cardKey });
+  const key = catalog.levels.some((level) => level.key === found.key) ? found.key : cardKey;
   const entry = catalog.levels.find((level) => level.key === key);
   if (!entry) return null;
   const list = entry.modules.flatMap((module) => module.lessons);

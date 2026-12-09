@@ -1,6 +1,7 @@
 import { collection, documentId, getDocs, query, where } from 'firebase/firestore';
 import { requireFirebaseClient } from './client.js';
 import { lessonsService, normalizeLesson } from './lessons.js';
+import { markHeldWithTopic } from './markTopic.js';
 import { normalizeScheduleEvent, scheduleService } from './schedule.js';
 import { shareInFlight } from './shareInFlight.js';
 import { studentsService } from './students.js';
@@ -124,9 +125,10 @@ export const unmarkedLessonsService = {
     const { items } = await unmarkedLessonsService.load({ user, isAdmin: false, today, withEvidence: false });
     return unmarkedReminder(items, today);
   },
-  // the calendar's own „Toimunud / Puudus” path (lesson record + schedule status + activityLog in one transaction)
-  async mark(item, user, status = 'Toimunud') {
-    const lesson = await lessonsService.completeFromSchedule(item, user, { status });
+  // the calendar's own „Toimunud / Puudus” path (lesson record + schedule status + activityLog in one transaction); a
+  // held lesson gets the calendar's suggested topic (markTopic.js; `lessons` = the journal already loaded)
+  async mark(item, user, status = 'Toimunud', { lessons } = {}) {
+    const lesson = await markHeldWithTopic(item, user, { status, lessons });
     unmarkedLessonsService.notifyChanged();
     return lesson;
   },
