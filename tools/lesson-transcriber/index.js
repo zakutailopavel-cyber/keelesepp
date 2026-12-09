@@ -12,6 +12,7 @@ const { parseHoursWindow, inHoursWindow, isEnglishNoise, cleanText, parseWhisper
 const { createMonologueWorker } = require('./monologue');
 const { speechProfile } = require('./speechProfile');
 const { lessonSources } = require('./lessonSources');
+const writingProfiles = require('./writing_profiles');
 
 const run = promisify(execFile);
 const env = (k, d) => process.env[k] || d;
@@ -516,6 +517,23 @@ async function monologueWork(hourly) {
   }
 }
 
+// „Kirjutamise tase” (docs/KEELEPROFIIL.md): once a day the handed-in free texts get their writingProfile. Off until the
+// owner's yes: WRITING_PROFILES=on in the launchd environment (a dry run first: node writing_profiles.js).
+const WRITING_EVERY_MS = 24 * 60 * 60 * 1000;
+let writingAt = 0;
+async function writingWork() {
+  if (env('WRITING_PROFILES', 'off') !== 'on' || Date.now() - writingAt < WRITING_EVERY_MS) return;
+  writingAt = Date.now();
+  current = { state: 'writing', recordingId: '', detail: 'kirjutamise profiil' };
+  try {
+    const done = await writingProfiles.work(db, { write: true, log });
+    const written = done.filter((r) => r.result === 'written').length;
+    if (written) log('writing profiles written', written);
+  } finally {
+    current = { state: 'idle', recordingId: '' };
+  }
+}
+
 async function tick() {
   await handOverAbandoned();
   for (const rec of await claim()) { await transcribe(rec); analysisScanAt = 0; }
@@ -527,6 +545,7 @@ async function tick() {
     petStatsChecked = true;
     try { await backfillPetStats(); } catch (err) { log('pet stats error', err.message); }
   }
+  try { await writingWork(); } catch (err) { log('writing profiles error', err.message); }
   if (hourly) { await deleteOldAudio(); await deleteOldAiRequests().catch(() => {}); } // about once an hour
 }
 let petStatsChecked = false;

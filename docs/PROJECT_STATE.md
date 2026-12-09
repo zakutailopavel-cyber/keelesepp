@@ -1,3 +1,17 @@
+## 2026-12-09 — Keeleprofiil PR 1: kirjutamise tase (arvutus, ilma UI-ta) (agent/writing-level)
+
+- Main kontrollitud: 4660077 (2026-12-09). Haru `agent/writing-level`, draft-PR. Roll arendaja. Reeglid, funktsioonid ja Firestore'i andmed muutmata; production loeti ainult lugemiseks; transkribeerijat ei paigaldatud ümber.
+- Eesmärk (omanik kinnitas „Keeleprofiil”: iga aspekt, tase · % taseme sees): PR 1 = ainult kirjutamise taseme arvutus + ühine skaala; UI tuleb pärast maketti (teine agent).
+- `crm-v2/src/features/learner/levelPercent.js`: `levelPercent(score, { provisional })` → `{ level, pct (5 % samm, lõigatud alla), provisional, text }` kõnele ja kirjutamisele (skaala 1 = A1 … 6 = C2).
+- `crm-v2/src/features/learner/writingLevel.js`: tekstide (≥ 80 sõna, `writing` / `examwriting` / `guidedletter` / `essay`) tase 5 mõõdust (lexB1, cas, sub, len, err); ankrud = EVKK eksperdi-alamkorpuse mediaanid (553 teksti), kaalud = naabertasemete AUC; aja peal kirjutatud töö (eksam / proovieksam / kontrolltöö) kaal × 3; 365 p aken. Leave-one-out AUC A2/B1 0,79 · B1/B2 0,81 · B2/C1 0,91; eksamikorpusel 0,82 · 0,95 · 0,90.
+- `tools/lesson-transcriber/writing_profiles.js`: sama `profile.py`, salvestab ainult numbrid välja `worksheetAssignments/{id}.writingProfile` (ainult `status: done`, tehing + räsi, `updatedAt` muutmata, kirja ei saadeta); CLI vaikimisi dry-run; `index.js` kord päevas ainult `WRITING_PROFILES=on` korral (vaikimisi väljas). Reegleid pole vaja (Admin SDK).
+- Production (ainult lugemine): 35 esitatud teksti 15 õpilaselt (11 aja peal), 34 pikka teksti esitamata töödes (ei loeta). Pilootõpilased A…J: kaugus omaniku tasemest kirjutamine 0,43, kõne 0,55 taset (7 õpilast — müra piires). Tabel: `docs/KEELEPROFIIL.md`.
+- Failid: `crm-v2/src/features/learner/{levelPercent.js,levelPercent.test.js,writingLevel.js,writingLevel.test.js}`, `tools/lesson-transcriber/{writing_profiles.js,writingProfiles.test.js,index.js,package.json,test_profile.py}`, `tools/speech-calibration/{evkk.py,evkk-writing.mjs}`, `docs/KEELEPROFIIL.md` (uus), see kirje.
+- Kontrollid: vitest `src/features/learner src/features/lesson-recording` → 38 faili, 228 testi läbi; transkribeerija `npm test` → 60 läbi; pytest `test_profile.py` → 16 läbi; `npm run lint` → 0 viga (118 vana hoiatust); `npm run build` → läbi; `node writing_profiles.js` production dry-run → 157 vaadatud, 33 kirjutaks, 0 kirjutatud.
+- Käsitsi värav: igapäevane töö käivitub alles omaniku „jah” järel (kopeerida `writing_profiles.js` + `index.js` `~/KeeleSeppTranscriber/app`-i varukoopiaga, plist'i `WRITING_PROFILES=on`, `launchctl kickstart`); enne seda pole `writingProfile`-i kellelgi.
+- Piirangud: enamikul õpilastel 1–3 teksti → „esialgne”; vigu loeb 12 reeglit (õigekirja pole); kodutöö võib olla kirjutatud abiga.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; seejärel omaniku „jah” korral üks `--write --limit 5` käsitsi ja tulemuse kontroll.
+
 ## 2026-12-09 — Kõneprofiili informatiivsed mõõdikud ilma kaaluta (agent/speech-info-fields)
 
 - Main kontrollitud: cd204b0 (2026-12-09). Haru `agent/speech-info-fields`, draft-PR. Roll arendaja. Ainult transkribeerija (`tools/lesson-transcriber`) + docs: `speechLevel.js`, `profileVersion.js`, reeglid, funktsioonid ja Firestore'i andmed muutmata; deploy'd pole vaja.
