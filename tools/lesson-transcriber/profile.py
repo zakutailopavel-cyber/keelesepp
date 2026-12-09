@@ -27,6 +27,15 @@ Version 2 (owner 2026-12-09, „если это будет точное — да
 - word levels are found also in the installed copy (`./didactics`, as analysis.js), by form, lemma, -mine noun or a
   compound of two listed parts (the same order as analysis.js `wordLevel`); `vocabulary.aboveA1` = % of the leveled
   words above A1.
+
+Informative measures `info` (owner 2026-12-09, research arendaja 2026-12-09 23:04): NO weight in the level, the version
+stays 2 and speechLevel.js does not read them; checked again on 2027-01-06 against ≥ 20 owner ratings
+(tools/speech-calibration; docs/LESSON_RECORDING.md „Informatiivsed mõõdikud (kaalu pole)”):
+- `longTurnShare` = % of the learner's own words (not read, not repeated) said in turns of ≥ 20 own words; a turn =
+  the learner's lines with no teacher line between (`turn` from speechProfile.js; without it, consecutive lines with
+  the same `prev`);
+- `lexB1Share` = % of the distinct content lemmas (S, V, A, D) with a level that are B1 or higher;
+- `b2Connectors` = connectors of the B2 list (INFO_CONNECTORS) per 100 own words.
 """
 import json
 import os
@@ -54,6 +63,12 @@ KIND_MIN = 3            # a case / tense counts as used only with at least this 
 KIND_PER100 = 0.5       # … and at least this many per 100 learner words
 READ_OVERLAP = 0.7      # this share of a sentence's word n-grams in the worksheet / the teacher's line = read or repeated
 READ_MIN_WORDS = 3      # shorter sentences are not checked (their n-grams are everywhere)
+LONG_TURN_WORDS = 20    # info.longTurnShare: a turn of at least this many own words is a long turn
+# info.b2Connectors: connectors that grow only from B2 on (EVKK medians per 100 words: A2 0, B1 0, B2 0.4, C1 0.8)
+INFO_CONNECTORS = {'seega', 'sellegipoolest', 'kuigi', 'samas', 'ometi', 'seetõttu', 'siiski', 'pealegi', 'niisiis',
+                   'järelikult', 'nimelt', 'muide', 'eelkõige', 'ent', 'mistõttu', 'kusjuures', 'vaatamata', 'olenemata',
+                   'seevastu', 'sealjuures', 'seejuures', 'lisaks', 'samuti', 'vastupidi', 'eriti', 'hoopis', 'vähemalt',
+                   'isegi', 'kuna', 'teisalt', 'ühelt', 'teiselt', 'igatahes'}
 
 # ── word lists for the rules ──
 PERS_NOM = {'mina': '1sg', 'ma': '1sg', 'sina': '2sg', 'sa': '2sg', 'tema': '3sg', 'ta': '3sg', 'meie': '1pl', 'me': '1pl',
@@ -428,17 +443,26 @@ def analyse_lines(lines, sources=None):
     A sentence read from the worksheet (`sources`) or repeated after the teacher (the line's `prev`) gets read=True."""
     grams = source_grams(sources)
     out = []
+    turn, count, last_prev = None, 0, object()
     for line in lines:
         text = str(line.get('text') or '').strip()
         if not text:
             continue
+        # the turn (info.longTurnShare): given by speechProfile.js; else another teacher line before = a new turn
+        if line.get('turn') is not None:
+            turn = ('given', line.get('turn'))
+        else:
+            if line.get('prev') != last_prev:
+                count += 1
+            turn = ('prev', count)
+        last_prev = line.get('prev')
         prev = source_grams([line.get('prev')]) if line.get('prev') else None
         for s in sentences(text):
             overlap = max(read_overlap(s, grams), read_overlap(s, prev) if prev else 0.0)
             words, found, uses = analyse_sentence(s, is_question_sentence(s))
             if words:
                 out.append({'text': s, 'startMs': line.get('startMs'), 'words': words, 'found': found, 'uses': uses,
-                            'read': overlap >= READ_OVERLAP})
+                            'read': overlap >= READ_OVERLAP, 'turn': turn})
     return out
 
 
@@ -446,6 +470,26 @@ def used_kinds(counts, n_words):
     """The kinds (cases or tenses) the learner really uses: ≥ KIND_MIN times and ≥ KIND_PER100 per 100 words."""
     need = max(KIND_MIN, KIND_PER100 * n_words / 100)
     return sorted(k for k, v in counts.items() if v >= need)
+
+
+def info_measures(sents, content, word_levels):
+    """The informative measures (no weight in the level): long turns, B1+ lemmas, B2 connectors. `sents` = the learner's
+    own sentences (not read, not repeated), `content` = their known content words (S, V, A, D)."""
+    n_words = sum(len(s['words']) for s in sents)
+    turns = Counter()
+    for s in sents:
+        turns[s['turn']] += len(s['words'])
+    long_words = sum(n for n in turns.values() if n >= LONG_TURN_WORDS)
+    lemma_level = {}
+    for t in content:            # a lemma's level = the level of its first occurrence (as in the research)
+        lemma_level.setdefault(t['lemma'], word_level(t['low'], t['lemma'], word_levels))
+    leveled = [lv for lv in lemma_level.values() if lv]
+    b1 = sum(1 for lv in leveled if lv in LEVELS[2:])
+    conn = sum(1 for s in sents for t in s['words'] if t['low'] in INFO_CONNECTORS)
+    return {'longTurnShare': round(100 * long_words / max(1, n_words), 1),
+            'longTurns': sum(1 for n in turns.values() if n >= LONG_TURN_WORDS), 'turns': len(turns),
+            'lexB1Share': round(100 * b1 / len(leveled), 1) if leveled else None,
+            'b2Connectors': round(100 * conn / max(1, n_words), 2)}
 
 
 def lesson_profile(lines, word_levels=None, sources=None):
@@ -526,6 +570,8 @@ def lesson_profile(lines, word_levels=None, sources=None):
         'errors': by_kind, 'errorCount': len(errors), 'errorsPer100': round(100 * len(errors) / max(1, len(words_all)), 1),
         'map': construction_map(uses, error_kinds),
         'examples': examples,
+        # informative only (owner 2026-12-09): no weight in the level, the version stays 2 (see the module docstring)
+        'info': info_measures(sents, content, word_levels),
     }
 
 

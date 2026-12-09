@@ -14,10 +14,18 @@ const transcript = [
 
 test('profileLines keeps only the learner\'s Estonian lines with their time and the teacher\'s line before', () => {
   assert.deepEqual(profileLines(transcript, 'et'), [
-    { text: 'Eile mina koristasin korterit.', startMs: 2000, prev: 'Mida sa eile tegid?' },
-    { text: 'Siis ma läksin turule.', startMs: 7000, prev: 'Mida sa eile tegid?' },
+    { text: 'Eile mina koristasin korterit.', startMs: 2000, prev: 'Mida sa eile tegid?', turn: 1 },
+    { text: 'Siis ma läksin turule.', startMs: 7000, prev: 'Mida sa eile tegid?', turn: 1 },
   ]);
-  assert.deepEqual(profileLines(transcript.slice(1), 'et')[0], { text: 'Eile mina koristasin korterit.', startMs: 2000 });
+  assert.deepEqual(profileLines(transcript.slice(1), 'et')[0], { text: 'Eile mina koristasin korterit.', startMs: 2000, turn: 0 });
+});
+
+test('profileLines numbers the turns: a new teacher line starts a new turn, the same prev text does not join them', () => {
+  const t = [
+    { speaker: 'teacher', text: 'Räägi.' }, { speaker: 'student', text: 'Ma elan Tartus.' }, { speaker: 'student', text: 'Mul on koer.' },
+    { speaker: 'teacher', text: 'Räägi.' }, { speaker: 'student', text: 'Ma töötan poes.' },
+  ];
+  assert.deepEqual(profileLines(t, 'et').map((l) => l.turn), [1, 1, 2]);
 });
 
 test('the worksheet texts go to profile.py as sources', async () => {

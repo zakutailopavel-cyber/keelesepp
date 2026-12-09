@@ -212,3 +212,45 @@ def test_v2_the_installed_copy_looks_in_its_own_didactics_folder_first():
     dirs = [d for d in sp.DIDACTICS_DIRS]
     i_copy, i_repo = dirs.index(sp.HERE / 'didactics'), dirs.index(sp.HERE.parents[1] / 'crm-v2/src/features/worksheet-studio/didactics')
     assert i_copy < i_repo
+
+
+# ── informative measures `info` (owner 2026-12-09): recorded, NO weight in the level, the version stays 2 ──
+# FICTIONAL lesson: one long monologue turn (≥ 20 own words) and several short answers.
+LONG_TURN = ['Eelmisel suvel sõitsin ma perega Saaremaale, sest me tahtsime merd näha.',
+             'Kuigi ilm oli vahel vihmane, käisime me siiski iga päev rannas ja matkasime metsas.',
+             'Seetõttu oli puhkus väga tore ja ma tahan sinna kindlasti tagasi minna.']
+SHORT_TURNS = ['Ma elan Tartus.', 'Mulle meeldib kohv.', 'Ma töötan poes.', 'Me sõidame bussiga.']
+
+
+def test_info_measures_are_recorded_without_changing_the_version_or_the_old_measures():
+    lines = [{'text': t, 'startMs': i * 1000, 'prev': 'Räägi oma suvest.', 'turn': 1} for i, t in enumerate(LONG_TURN)]
+    lines += [{'text': t, 'startMs': 9000 + i * 1000, 'prev': f'Küsimus {i}?', 'turn': 2 + i} for i, t in enumerate(SHORT_TURNS)]
+    p = sp.lesson_profile(lines)
+    info = p['info']
+    assert p['version'] == 2                                    # no new version: the level comparison stays as it is
+    assert info['turns'] == 5 and info['longTurns'] == 1
+    long_words, short_words = p['words'] - sum(len(sp.norm_words(t)) for t in SHORT_TURNS), sum(len(sp.norm_words(t)) for t in SHORT_TURNS)
+    assert long_words >= 20 and info['longTurnShare'] == round(100 * long_words / p['words'], 1)
+    assert 50 < info['longTurnShare'] < 100 and short_words > 0
+    assert info['b2Connectors'] == round(100 * 3 / p['words'], 2)   # „kuigi”, „siiski”, „seetõttu”
+    assert info['lexB1Share'] is None or 0 <= info['lexB1Share'] <= 100
+    # the old measures are the same as without the info (the same lines without `turn`)
+    q = sp.lesson_profile([{k: v for k, v in l.items() if k != 'turn'} for l in lines])
+    assert {k: v for k, v in p.items() if k != 'info'} == {k: v for k, v in q.items() if k != 'info'}
+    assert q['info'] == info                                    # without `turn`: a new `prev` = a new turn
+
+
+def test_info_short_answers_only_have_no_long_turns_and_lemma_levels_count_once(tmp_path, monkeypatch):
+    lines = [{'text': t, 'startMs': i, 'turn': i} for i, t in enumerate(SHORT_TURNS * 3)]
+    p = sp.lesson_profile(lines)
+    assert p['info']['longTurnShare'] == 0 and p['info']['longTurns'] == 0 and p['info']['b2Connectors'] == 0
+    # the same lines in ONE turn (no teacher between) = one long turn
+    one = sp.lesson_profile([{**l, 'turn': 0} for l in lines])
+    assert one['info']['longTurnShare'] == 100 and one['info']['turns'] == 1
+    # lexB1Share counts distinct lemmas, not words: B1 = „töötama”, A1 = the rest
+    (tmp_path / 'levelForms.A1.json').write_text(json.dumps({'forms': 'elama\nmeeldima\nkohv\npood\nsõitma\nbuss\nma\nmina'}), encoding='utf-8')
+    (tmp_path / 'levelForms.B1.json').write_text(json.dumps({'forms': 'töötama'}), encoding='utf-8')
+    monkeypatch.setattr(sp, 'DIDACTICS_DIRS', [tmp_path])
+    monkeypatch.setattr(sp, '_LEVELS', None)
+    r = sp.lesson_profile(lines)
+    assert r['info']['lexB1Share'] == round(100 * 1 / 7, 1)       # elama, meeldima, kohv, töötama, pood, sõitma, buss: 1 of 7
