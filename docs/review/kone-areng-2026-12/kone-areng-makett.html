@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="et"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kõne areng — makett</title>
+<style>
+:root{--blue:#1f4fd8;--blue-soft:#eef3ff;--blue-mid:#c9d7fb;--ink:#0d1b3e;--mut:#5a6785;--line:#dfe5f1;--card:#fff;--bg:#f4f6fa;--gray:#c3cad8}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 -apple-system,"Segoe UI",Inter,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--blue);text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:24px}
+.note{background:#fff;border:1px dashed var(--blue);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mut);margin:0 0 14px}
+.note b{color:var(--ink)}
+.step{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin:28px 0 8px}
+/* student card chrome */
+.head{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+.av{width:48px;height:48px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+.head h1{margin:0;font-size:21px}.head .sub{color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:4px;margin:12px 0 0;overflow-x:auto}
+.tabs span{padding:8px 14px;border-radius:10px;font-size:14px;color:var(--mut);white-space:nowrap}
+.tabs .on{background:var(--ink);color:#fff;font-weight:600}
+/* the block */
+.ka{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin-top:14px}
+.ka__head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.badge{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--ink);color:#fff;border-radius:99px;padding:3px 9px}
+.ka__head h2{margin:0;font-size:20px}
+.meta{color:var(--mut);font-size:13px}
+.ka__lead{margin:12px 0 0;font-size:17px;line-height:1.45;font-weight:600}
+.ka__lead span{display:block;font-weight:400;color:var(--mut);font-size:14px;margin-top:4px}
+.level{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.level div{border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:150px}
+.level small{display:block;color:var(--mut);font-size:12px}
+.level b{font-size:18px}
+.level .is-blue{background:var(--blue);border-color:var(--blue);color:#fff}.level .is-blue small{color:#d8e3ff}
+/* lesson strip */
+.strip{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.strip__top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.strip h3{margin:0;font-size:15px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+.seg span{padding:5px 10px;color:var(--mut)}.seg .on{background:var(--ink);color:#fff}
+.table{margin-top:10px}
+.row{display:grid;grid-template-columns:190px 1fr 150px 240px;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row__label b{display:block;font-size:14px}.row__label small{color:var(--mut);font-size:12px}
+.chart{position:relative;height:58px}
+.chart svg{width:100%;height:58px;display:block;overflow:visible}
+.chart .base{stroke:var(--line);stroke-width:1}
+.chart .avg{stroke:var(--blue-mid);stroke-width:6;stroke-linecap:round;fill:none}
+.chart .line{stroke:var(--blue);stroke-width:2;fill:none}
+.chart .dot{fill:#fff;stroke:var(--blue);stroke-width:1.5;cursor:pointer}
+.chart .dot.is-sel{fill:var(--ink);stroke:var(--ink)}
+.chart .dot.is-last{fill:var(--blue)}
+.chart .gap{fill:var(--gray)}
+.fromto{font-variant-numeric:tabular-nums}
+.fromto b{font-size:17px}
+.fromto small{display:block;color:var(--mut);font-size:12px}
+.chip{display:table;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;margin-top:3px}
+.chip.good{background:var(--blue);color:#fff}
+.chip.bad{background:var(--ink);color:#fff}
+.chip.flat{background:#fff;color:var(--mut);border:1px solid var(--gray)}
+.say{font-size:14px}
+.axis{display:grid;grid-template-columns:190px 1fr 150px 240px;gap:14px;font-size:12px;color:var(--mut)}
+.axis .months{display:flex;justify-content:space-between}
+.legend{font-size:12px;color:var(--mut);margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.legend i{display:inline-block;vertical-align:middle;margin-right:5px}
+.legend .l1{width:18px;height:2px;background:var(--blue)}
+.legend .l2{width:18px;height:6px;border-radius:3px;background:var(--blue-mid)}
+.legend .l3{width:9px;height:9px;border-radius:50%;background:var(--ink)}
+.tip{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:#fff;font-size:12px;border-radius:8px;padding:5px 8px;white-space:nowrap;pointer-events:none;top:-4px}
+.open{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;background:var(--blue-soft);border-radius:12px;padding:10px 14px;font-size:14px}
+.open .btn{background:var(--ink);color:#fff;border-radius:10px;padding:7px 12px;font-weight:600;font-size:13px}
+/* tunni analüüs */
+.modal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:0 10px 30px rgba(13,27,62,.08)}
+.modal__top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.modal h2{margin:0;font-size:19px}
+.trend{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}
+.trend h4{margin:0;font-size:15px}.kicker{color:var(--mut);font-size:12px;margin:2px 0 8px}
+.trow{display:grid;grid-template-columns:200px 110px 130px 1fr;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.trow:first-of-type{border-top:0}
+.spark{display:flex;align-items:flex-end;gap:4px;height:34px}
+.spark i{display:block;width:14px;background:var(--gray);border-radius:3px 3px 0 0}
+.spark i.cur{background:var(--blue)}
+.now b{font-size:15px}.now span{font-size:12px;color:var(--mut)}
+.meaning{font-size:13px;color:var(--mut)}
+.all{display:block;margin-top:4px;font-size:13px;color:var(--ink)}
+.all em{font-style:normal;font-weight:700;color:var(--blue)}
+.all .tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--blue);margin-right:6px}
+.trend__foot{margin-top:10px;font-size:13px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.compare figure{margin:0}.compare figcaption{font-size:13px;color:var(--mut);margin-bottom:6px}
+.compare img{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
+.data{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin-top:10px;font-size:14px}
+.data h3{margin:14px 0 6px;font-size:15px}.data h3:first-child{margin-top:0}
+.data table{border-collapse:collapse;width:100%;font-size:13px}
+.data td,.data th{border-top:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.data th{color:var(--mut);font-weight:600}
+.data code{background:var(--blue-soft);border-radius:4px;padding:0 4px;font-size:12px}
+.data ul{margin:4px 0;padding-left:18px}
+.yes{color:var(--blue);font-weight:700}.no{color:var(--ink);font-weight:700}
+/* kõne tase */
+.lv{display:grid;grid-template-columns:220px 1fr 280px;gap:14px;margin-top:16px}
+.lv__now{background:var(--blue);color:#fff;border-radius:14px;padding:14px 16px}
+.lv__now small{display:block;font-size:12px;color:#d8e3ff}
+.lv__now .big{font-size:40px;font-weight:800;line-height:1.05;margin:4px 0 2px;letter-spacing:-.01em}
+.lv__now .range{font-size:13px;color:#d8e3ff}
+.lv__conf{margin-top:10px;background:rgba(255,255,255,.14);border-radius:10px;padding:7px 9px;font-size:12px;line-height:1.4}
+.lv__conf b{color:#fff}
+.lv__conf .pill{display:inline-block;background:#fff;color:var(--blue);font-weight:700;border-radius:99px;padding:1px 8px;margin-bottom:3px}
+.lv__prog{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.lv__prog h4,.lv__goal h4{margin:0;font-size:14px}
+.lv__prog .kicker{margin:2px 0 4px}
+.lv__prog svg{width:100%;height:auto;display:block;overflow:visible}
+.lv__prog .band{fill:var(--blue-soft)}
+.lv__prog .bl{font-size:11px;fill:var(--mut)}
+.lv__prog .gl{stroke:var(--line);stroke-width:1}
+.lv__prog .tg{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4}
+.lv__prog .tgl{font-size:11px;fill:var(--ink);font-weight:700}
+.lv__prog .pl{stroke:var(--blue);stroke-width:3;fill:none;stroke-linejoin:round}
+.lv__prog .pd{fill:#fff;stroke:var(--blue);stroke-width:2.5}
+.lv__prog .pd.now{fill:var(--blue)}
+.lv__prog .pv{font-size:13px;font-weight:800;fill:var(--ink)}
+.lv__prog .pm{font-size:11px;fill:var(--mut)}
+.lv__goal{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.lv__goal .gbig{font-size:22px;font-weight:800;margin:4px 0}
+.lv__goal .gsub{font-size:13px;color:var(--mut)}
+.chk{list-style:none;margin:8px 0 0;padding:0;font-size:13px}
+.chk li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line)}
+.chk li span:first-child{white-space:nowrap}
+.chk li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.chk .ok{color:var(--blue);font-weight:700}
+.chk .not{color:var(--ink);font-weight:700}
+.why{margin-top:12px;border-left:4px solid var(--blue);background:var(--blue-soft);border-radius:0 12px 12px 0;padding:9px 14px;font-size:15px}
+.why small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.formula table td:nth-child(n+3),.formula table th:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.formula .scale{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.formula .scale span{border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12px}
+.formula .scale b{color:var(--blue)}
+@media (max-width:980px){.lv{grid-template-columns:1fr 1fr}.lv__prog{grid-column:1/-1;order:3}}
+@media (max-width:760px){
+  .wrap{padding:16px}
+  .row,.axis{grid-template-columns:1fr 1fr;gap:6px 12px}
+  .row__label{grid-column:1/-1}.chart{grid-column:1/-1}
+  .axis>span:first-child,.axis>span:nth-child(3),.axis>span:nth-child(4){display:none}.axis .months{grid-column:1/-1}
+  .trow{grid-template-columns:1fr auto;gap:4px 10px}
+  .trow .meaning{grid-column:1/-1}
+  .compare{grid-template-columns:1fr}
+  .ka,.modal{padding:16px}
+  .level div{min-width:0;flex:1 1 40%}
+  .lv{grid-template-columns:1fr}
+  .lv__now .big{font-size:34px}
+  .formula table{font-size:12px}
+  .formula table td:nth-child(2),.formula table th:nth-child(2){display:none}
+  .formula td,.formula th{padding:5px 4px}
+  .data code{word-break:break-all}
+}
+</style></head>
+<body><div class="wrap">
+
+<p class="note"><b>MAKETT, mitte toode.</b> Kõik nimed ja numbrid on välja mõeldud (Mari Tamm, 24 tundi). Õpilase kaart → „Kokkuvõte”, ainult admin (pilot). <b>Uus (2026-12-09):</b> „Kõne tase praegu” kõigi tundide koondist + tase kuude kaupa + siht (samm 1 üleval, valem samm 5). Kliki tunni täpil — avaneb selle tunni „Tunni analüüs” (samm 2).</p>
+
+<div class="step">1 · Õpilase kaart → Kokkuvõte → „Kõne areng”</div>
+<div class="head"><div class="av">MT</div><div><h1>Mari Tamm</h1><div class="sub">Eesti keel · A2→B1 · õpetaja Jaan Kask</div></div></div>
+<div class="tabs"><span>Ülevaade</span><span class="on">Kokkuvõte</span><span>Areng</span><span>Tunnid</span><span>Arved</span></div>
+
+<section class="ka" id="ka">
+  <header class="ka__head"><span class="badge">Admin · pilot</span><h2>Kõne areng</h2>
+    <span class="meta">kõik salvestatud tunnid · <b id="cnt">24</b> tundi profiiliga · 8. sept → 8. dets · õpilase enda laused, Vabamorf</span></header>
+  <p class="ka__lead">Mari räägib pikemate lausetega kui septembris ja kasutab rohkem käändeid.
+    <span>Kõrvallauseid (et, kui, sest) on üle kolme korra rohkem. Sõnajärg (V2) on endiselt viga nr 1, aga harvem: septembris 2,9 korda 100 sõna kohta, nüüd 1,3.</span></p>
+  <div class="lv" id="lv">
+    <div class="lv__now">
+      <small>Kõne tase praegu · hinnang</small>
+      <div class="big" id="lvNow">B1−</div>
+      <div class="range" id="lvRange">vahemik A2+ … B1</div>
+      <div class="lv__conf" id="lvConf"></div>
+    </div>
+    <div class="lv__prog">
+      <h4>Tase kuude kaupa</h4>
+      <p class="kicker">iga punkt = kõik selle kuu lõpuni kogunenud tunnid (uuemad kaaluvad rohkem)</p>
+      <div id="lvChart"></div>
+    </div>
+    <div class="lv__goal">
+      <h4>Kursuse siht · A2→B1</h4>
+      <div class="gbig" id="lvGoal">B1</div>
+      <div class="gsub" id="lvGap"></div>
+      <ul class="chk" id="lvChk"></ul>
+      <p class="meta" style="margin:6px 0 0">näitaja koond (120 päeva, kaalutud) vs B1 piir · ✓ = piir käes</p>
+    </div>
+  </div>
+  <p class="why" id="lvWhy"></p>
+  <div class="level" style="margin-top:10px">
+    <div><small>Tunde profiilita</small><b>2</b> <span class="meta">liiga vähe kõnet — tasemesse ei lähe</span></div>
+  </div>
+
+  <div class="strip">
+    <div class="strip__top"><h3>Iga näitaja: algus → praegu</h3>
+      <div class="seg"><span class="on">Kõik tunnid</span><span>3 kuud</span><span>Viimased 10</span></div></div>
+    <div class="table" id="rows"></div>
+    <div class="axis"><span></span><span class="months"><span>sept</span><span>okt</span><span>nov</span><span>dets</span></span><span></span><span></span></div>
+    <div class="legend"><span><i class="l1"></i>tund</span><span><i class="l2"></i>libisev keskmine (3 tundi)</span><span><i class="l3"></i>valitud tund</span><span>algus = 3 esimese tunni keskmine, praegu = 3 viimase keskmine</span></div>
+    <div class="open" id="open"><span>Valitud: <b id="selName">8. dets · Tund 24</b></span><a class="btn" href="#ta">Ava „Tunni analüüs” →</a></div>
+  </div>
+</section>
+
+<div class="step" id="ta">2 · Klikk tunnil → selle tunni „Tunni analüüs” (plokk „Kuidas Mari räägib”, alumine osa)</div>
+<section class="modal">
+  <div class="modal__top"><h2 id="taTitle">Tunni analüüs · 8. dets 2026</h2><span class="meta">Mari Tamm · Jaan Kask · 58 min</span></div>
+  <p class="meta" style="margin:6px 0 0">… pealmised osad (kokkuvõte, laused, kaart, kaardid) jäävad nagu praegu …</p>
+  <div class="trend">
+    <h4>Viimased 5 tundi</h4>
+    <p class="kicker">sama õpilane · tulp = tund · <b>uus: iga rea all „kogu aeg” — esimene tund → see tund</b></p>
+    <div id="trows"></div>
+    <p class="trend__foot"><a href="#ka">Kõik 24 tundi ajateljel → Kokkuvõte · „Kõne areng”</a></p>
+  </div>
+</section>
+
+<div class="step">3 · Võrdlus: praegu toodangus (ainult 5 viimast tundi)</div>
+<div class="compare">
+  <figure><figcaption>Praegu: „Kuidas õpilane räägib”, 5 viimast tundi (väljamõeldud näide, tunnilabor)</figcaption><img src="praegu-1200-plokk.png" alt="Praegune plokk"></figure>
+  <figure><figcaption>Uus: sama tabel + rida „kogu aeg” iga näitaja all (vt samm 2)</figcaption><div class="note" style="margin:0">Muutub ainult: (1) iga rea alla tuleb „kogu aeg: algus X → nüüd Y”; (2) tabeli alla link „Kõne areng”-sse. Ülejäänud plokk jääb samaks.</div></figure>
+</div>
+
+<div class="step">4 · Andmed: mis on olemas, mis vaja lisada</div>
+<section class="data">
+  <h3>Mis on juba olemas (iga tunni <code>lessonRecordings/{id}.analysis.profile</code>, 174 tunnil)</h3>
+  <table>
+    <tr><th>Näitaja</th><th>Väli profiilis</th><th>Olemas?</th></tr>
+    <tr><td>Lause pikkus</td><td><code>sentenceLength.avg</code></td><td class="yes">jah</td></tr>
+    <tr><td>Kõrvallausete %</td><td><code>subordinate.share</code></td><td class="yes">jah</td></tr>
+    <tr><td>Käänete arv</td><td><code>caseKinds</code> (14-st)</td><td class="yes">jah</td></tr>
+    <tr><td>Ajad</td><td><code>tenseKinds</code> (5-st), <code>tenses</code></td><td class="yes">jah</td></tr>
+    <tr><td>Erinevad sõnad</td><td><code>vocabulary.lemmas</code></td><td class="yes">jah — aga sõltub tunni pikkusest (vt allpool)</td></tr>
+    <tr><td>Vead 100 sõna kohta</td><td><code>errorsPer100</code></td><td class="yes">jah</td></tr>
+    <tr><td>Korduv põhiviga</td><td><code>errors[].kind/count</code> + <code>words</code></td><td class="yes">jah — põhiviga = liik, mis on kõige rohkemates tundides</td></tr>
+    <tr><td>Kõne tase (hinnang)</td><td>—</td><td class="no">ei — vaja reeglit (allpool)</td></tr>
+  </table>
+
+  <h3>Soovitus: arvutus kliendis, ilma uue koondväljata (1. versioon)</h3>
+  <ul>
+    <li>„Kokkuvõte” laeb juba <b>kõik</b> õpilase salvestused (<code>recordingApi.listForStudent</code>, admin näeb kõiki) — profiilid on käes, uut päringut ega Firestore'i reeglit pole vaja.</li>
+    <li>Uus puhas funktsioon <code>speechGrowth(recordings)</code> kõrvale <code>speechProfileView.js</code>-ile: read, algus/praegu (3 tunni keskmine, et üks halb tund ei moonutaks), suund (±10 % reegel nagu praegu), lause omanikule kuu nimega („kui septembris”).</li>
+    <li>„Tunni analüüs” saab juba <code>history</code> kõigist tundidest — rida „kogu aeg” = esimese 3 tunni keskmine → see tund; sama funktsioon.</li>
+    <li>Ainult <code>crm-v2</code>: üks uus komponent + CSS + testid. <b>Ei</b> functions'i, <b>ei</b> rules'i, <b>ei</b> deploy'd peale saidi väljalaske.</li>
+  </ul>
+
+  <h3>Mida vaja lisada / otsustada</h3>
+  <ul>
+    <li><b>Erinevad sõnad</b> kasvavad pika tunniga iseenesest. Ausam on näidata „erinevaid sõnu 100 sõna kohta” või võtta sama pikk lõik. Maketis: toores arv + hoiatus; ehitamisel soovitan normeeritud arvu.</li>
+    <li><b>Kõne tase (hinnang)</b>: vaja lihtsat reeglit (nt lause pikkus + kõrvallaused + käänded + vead → A2−/A2/A2+/B1−). Näidata „hinnang, mitte eksam”. Kui omanik ei taha — plokk jääb ilma tasemeta, ülejäänu töötab.</li>
+    <li><b>Koondväli</b> (<code>students/{id}.speechGrowth</code>, Mac kirjutab pärast iga tundi) on vaja alles siis, kui õpilasel on 100+ tundi või kui tahame seda näidata nimekirjas / mitmel õpilasel korraga. Praegu mitte.</li>
+    <li>Tunnid ilma profiilita (vähe kõnet, mitte eesti keel) — jäävad teljele hallina, arvutusse ei lähe.</li>
+  </ul>
+</section>
+
+<div class="step">5 · Kõne taseme valem (ettepanek) — hinnang, mitte eksam</div>
+<section class="data formula">
+  <h3>1. Iga tunni profiilist 6 näitajat → igaüks tasemeskaalale</h3>
+  <p style="margin:4px 0">Skaala: <b>A2 algab = 2,0</b>, <b>B1 algab = 3,0</b>, <b>B2 algab = 4,0</b>. Väärtus piiride vahel arvutatakse sirgjooneliselt (nt lause 5,25 sõna = poolel teel A2→B1 = 2,5). Alla A2 piiri ja üle B2 piiri läheb samamoodi edasi, aga piiratud 1,0 … 4,5.</p>
+  <table>
+    <tr><th>Näitaja</th><th>Väli profiilis</th><th>A2 algab</th><th>B1 algab</th><th>B2 algab</th><th>Kaal</th></tr>
+    <tr><td>Lause pikkus (sõna)</td><td><code>sentenceLength.avg</code></td><td>4,0</td><td>6,5</td><td>9,0</td><td>20 %</td></tr>
+    <tr><td>Kõrvallausete osa</td><td><code>subordinate.share</code></td><td>5 %</td><td>18 %</td><td>30 %</td><td>20 %</td></tr>
+    <tr><td>Erinevaid käändeid (14-st)</td><td><code>caseKinds</code></td><td>6</td><td>9</td><td>11</td><td>15 %</td></tr>
+    <tr><td>Erinevaid aegu (5-st)</td><td><code>tenseKinds</code></td><td>1</td><td>3</td><td>4</td><td>10 %</td></tr>
+    <tr><td>Vead 100 sõna kohta (vähem = parem)</td><td><code>errorsPer100</code></td><td>10</td><td>6</td><td>3</td><td>25 %</td></tr>
+    <tr><td>Sõnavara üle A1 taseme</td><td><code>vocabulary.levels</code> (A2+B1 / kõik)</td><td>3 %</td><td>8 %</td><td>15 %</td><td>10 %</td></tr>
+  </table>
+  <p style="margin:6px 0 0">Tunni skoor = näitajate kaalutud summa. <b>„Erinevad sõnad”</b> (toores arv) ei lähe valemisse — see sõltub tunni pikkusest.</p>
+
+  <h3>2. Kõigi tundide koond (mitte üks tund)</h3>
+  <ul>
+    <li>Võetakse kõik tunnid viimase <b>120 päeva</b> jooksul (libisev aken), millel on profiil ja vähemalt <b>80 õpilase sõna</b>.</li>
+    <li>Iga tunni kaal = <b>värskus × kõne hulk</b>: värskus pooleneb iga <b>30 päevaga</b> (tänane tund 1, kuu tagune ½, kahe kuu tagune ¼); kõne hulk = õpilase sõnad / 400, kuni 1 (lühike tund kaalub vähem).</li>
+    <li>Tase = tundide skooride kaalutud keskmine. Vahemik = ± üks kaalutud standardhälve (näitab, kui palju tunnid kõiguvad).</li>
+    <li><b>Progressioon:</b> iga kuu punkt arvutatakse täpselt samamoodi, aga ainult selle kuupäevani olnud tundidest — vana punkt ei muutu, kui tulevad uued tunnid.</li>
+  </ul>
+  <div class="scale"><span>&lt; 1,67 <b>A1</b></span><span>1,67 <b>A2−</b></span><span>2,0 <b>A2</b></span><span>2,33 <b>A2+</b></span><span>2,67 <b>B1−</b></span><span>3,0 <b>B1</b></span><span>3,33 <b>B1+</b></span><span>3,67 <b>B2−</b></span><span>4,0 <b>B2</b></span></div>
+
+  <h3>3. Usaldus</h3>
+  <ul>
+    <li><b>esialgne</b> — alla 5 tunni või alla 1500 õpilase sõna aknas;</li>
+    <li><b>keskmine</b> — 5–11 tundi;</li>
+    <li><b>kindel</b> — 12+ tundi ja 5000+ sõna. Usaldus ei muuda taset, ainult näitab, kui palju seda uskuda.</li>
+  </ul>
+
+  <h3>4. Selgituslause ja siht</h3>
+  <ul>
+    <li><b>Mis tõstis:</b> kaks näitajat, mille panus (kaal × muutus) 1. kuu ja praeguse vahel on suurim. <b>Mis hoiab tagasi:</b> näitaja, mis on praegu kõige madalamal tasemel; kui see on „vead”, lisatakse korduv põhiviga (<code>errors[].kind</code>, nt sõnajärg V2).</li>
+    <li><b>Siht</b> tuleb õpilase kursusest (A2→B1 → B1 = 3,0; B1→B2 → B2 = 4,0). „Praeguse tempoga” = viimase 2 kuu muutus kuus; kui tempo ≤ 0, aega ei näidata.</li>
+    <li>Linnukesed sihi all = iga näitaja koondväärtus vs sihttaseme piir tabelist.</li>
+  </ul>
+
+  <h3>5. Piirangud — miks see on hinnang, mitte eksam</h3>
+  <ul>
+    <li><b>Ainult rääkimine, ainult tunnis.</b> Lugemist, kuulamist, kirjutamist valem ei näe. Ametlik tase tuleb Harno eksamist / meie Tasememõõdust.</li>
+    <li><b>ASR-i vead.</b> Kõnetuvastus kirjutab mõne sõna valesti või paneb õpetaja sõnad õpilasele — see võib anda „vigu”, mida õpilane ei teinud, ja lühendada/pikendada lauseid. Sellepärast: miinimum 80 sõna, kaal kõne hulga järgi, ja tase alati koondist.</li>
+    <li><b>Vigade reeglid on täpsed umbes 3 juhul 4-st</b> (kontrolltund). Vead on valemis 25 % — üks valesti leitud viga 100 sõna kohta muudab taset 0,06–0,08 võrra (umbes veerand sammu). Õpetaja „Pole viga” märge praegu profiili ei muuda.</li>
+    <li><b>Tunni sisu mõjutab.</b> Grammatikatund (palju lühikesi vastuseid) annab lühemad laused kui vestlustund. 120-päevane aken ja kõne hulga kaal silub seda, aga üks erandlik kuu võib punkti kergelt nihutada.</li>
+    <li><b>Piirid (A2/B1/B2) on esialgsed</b> — võetud CEFR-i kirjeldustest ja meie tunnilabori näidetest, mitte päris õpilaste statistikast. Pärast 1–2 kuud pilooti võrdleme Tasememõõdu tulemustega ja nihutame piire.</li>
+    <li>Plokk on <b>ainult admin</b>; õpilasele ja vanemale taset ei näidata.</li>
+  </ul>
+</section>
+</div>
+
+<script>
+// fictional data: 24 lessons, Mari Tamm
+const N=24, start=new Date('2026-09-08');
+const rnd=(i,s)=>{const x=Math.sin(i*12.9898+s*78.233)*43758.5453;return x-Math.floor(x)};
+const dates=[...Array(N)].map((_,i)=>{const d=new Date(start);d.setDate(d.getDate()+Math.round(i*91/(N-1)));return d});
+const ser=(a,b,noise,s,dec=1)=>[...Array(N)].map((_,i)=>{const v=a+(b-a)*(i/(N-1))+(rnd(i,s)-.5)*noise;return Math.round(v*10**dec)/10**dec});
+const gaps=new Set([6,15]); // lessons without a profile
+const M=[
+ {k:'len',label:'Lause pikkus',sub:'sõna lauses',v:ser(4.2,6.4,1.4,1),u:' sõna',better:'up',say:(a,b)=>'Räägib pikemate lausetega kui septembris'},
+ {k:'sub',label:'Kõrvallaused',sub:'% lausetest (et, kui, sest, mis)',v:ser(7,21,7,2,0),u:' %',better:'up',say:()=>'Seob mõtteid: „et”, „sest”, „kui” — üle kolme korra sagedamini'},
+ {k:'cas',label:'Käänded',sub:'erinevaid käändeid 14-st',v:ser(6,10,2.4,3,0),u:'',better:'up',say:()=>'Kasutab rohkem käändeid (lisandus seestütlev, kaasaütlev)'},
+ {k:'ten',label:'Ajad',sub:'erinevaid aegu 5-st',v:ser(1.6,2.4,1.2,4,0),u:'',better:'up',say:()=>'Olevik ja lihtminevik; täisminevikku veel harva'},
+ {k:'lem',label:'Erinevad sõnad',sub:'tunnis (sõltub tunni pikkusest)',v:ser(118,171,40,5,0),u:'',better:'up',say:()=>'Sõnavara laieneb'},
+ {k:'err',label:'Vead 100 sõna kohta',sub:'kõik reeglitega leitud vead',v:ser(8.6,5.1,2.2,6),u:'',better:'down',say:()=>'Teeb vähem vigu kui septembris'},
+ {k:'v2',label:'Põhiviga: sõnajärg (V2)',sub:'100 sõna kohta · 21 tunnis 22-st',v:ser(3.1,1.4,1.2,7),u:'',better:'down',say:()=>'Kordub ikka igas tunnis, aga harvem — teema nr 1'},
+];
+M[3].v=M[3].v.map(x=>Math.max(1,Math.min(3,x)));
+const fmt=v=>String(Math.round(v*10)/10).replace('.',',');
+const mon=['jaan','veebr','märts','apr','mai','juuni','juuli','aug','sept','okt','nov','dets'];
+const dl=d=>`${d.getDate()}. ${mon[d.getMonth()]}`;
+const ok=i=>!gaps.has(i);
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+function dir(m){const vals=m.v.filter((_,i)=>ok(i));const a=avg(vals.slice(0,3)),b=avg(vals.slice(-3));const d=b-a,flat=Math.abs(d)<Math.max(.1,Math.abs(a)*.1);
+ const word=flat?'püsib':d>0?'kasvab':'langeb';const tone=flat?'flat':(d>0)===(m.better==='up')?'good':'bad';return{a,b,word,tone}}
+let sel=N-1;
+// ---- Kõne tase: kõigi tundide koond (ettepanek, vt samm 5) ----
+const VOC=ser(3.5,7.5,2.5,8), WORDS=ser(330,560,220,9,0); // sõnavara üle A1 (%), õpilase sõnad tunnis
+const val=(k,i)=>k==='voc'?VOC[i]:M.find(m=>m.k===({len:'len',sub:'sub',cas:'cas',ten:'ten',err:'err'})[k]).v[i];
+const ANCH={len:[4,6.5,9],sub:[5,18,30],cas:[6,9,11],ten:[1,3,4],err:[10,6,3],voc:[3,8,15]};
+const WT={len:.2,sub:.2,cas:.15,ten:.1,err:.25,voc:.1};
+const HOLD={len:'lühikesed laused',sub:'vähe kõrvallauseid',cas:'vähe käändeid',ten:'vähe aegu (täisminevikku peaaegu pole)',err:'vead — eriti sõnajärg (V2), kordub igas tunnis',voc:'kitsas sõnavara'};
+const NAME={len:'lause pikkus',sub:'kõrvallaused',cas:'käänded',ten:'ajad',err:'vead',voc:'sõnavara'};
+const UP={len:'pikemad laused',sub:'kõrvallaused (et, sest, kui)',cas:'rohkem käändeid',ten:'rohkem aegu',err:'vähem vigu',voc:'laiem sõnavara'};
+const UNIT={len:' sõna',sub:' %',cas:'',ten:'',err:'',voc:' %'};
+function subScore(k,v){const[a,b,c]=ANCH[k];let s;
+ if(k==='err')s=v>=a?2-(v-a)/(a-b):v>=b?2+(a-v)/(a-b):3+(b-v)/(b-c);
+ else s=v<=a?2-(a-v)/(b-a):v<=b?2+(v-a)/(b-a):3+(v-b)/(c-b);return Math.max(1,Math.min(4.5,s))}
+const lessonScore=i=>Object.keys(WT).reduce((t,k)=>t+WT[k]*subScore(k,val(k,i)),0);
+function level(D){let sw=0,ss=0,n=0,w=0;const per={},raw={};for(const k in WT){per[k]=0;raw[k]=0}const used=[];
+ for(let i=0;i<N;i++){if(!ok(i)||dates[i]>D||WORDS[i]<80)continue;const age=(D-dates[i])/864e5;if(age>120)continue;
+  const wt=0.5**(age/30)*Math.min(1,WORDS[i]/400);sw+=wt;ss+=wt*lessonScore(i);n++;w+=WORDS[i];used.push([i,wt]);
+  for(const k in WT){per[k]+=wt*subScore(k,val(k,i));raw[k]+=wt*val(k,i)}}
+ const s=ss/sw;for(const k in WT){per[k]/=sw;raw[k]/=sw}
+ const sd=Math.sqrt(used.reduce((t,[i,wt])=>t+wt*(lessonScore(i)-s)**2,0)/sw);
+ return{s,sd,n,w,per,raw}}
+const LAB=[[1.67,'A1'],[2,'A2−'],[2.33,'A2'],[2.67,'A2+'],[3,'B1−'],[3.33,'B1'],[3.67,'B1+'],[4,'B2−'],[99,'B2']];
+const lab=s=>LAB.find(([t])=>s<t)[1];
+const conf=(n,w)=>n<5||w<1500?'esialgne':n>=12&&w>=5000?'kindel':'keskmine';
+function renderLevel(){
+ const today=new Date('2026-12-08');
+ const pts=[['sept','2026-09-30'],['okt','2026-10-31'],['nov','2026-11-30'],['dets','2026-12-08']].map(([m,d])=>({m,...level(new Date(d))}));
+ const now=pts[pts.length-1], first=pts[0];
+ document.getElementById('lvNow').textContent=lab(now.s);
+ document.getElementById('lvRange').textContent=`vahemik ${lab(now.s-now.sd)} … ${lab(now.s+now.sd)} · skoor ${fmt(Math.round(now.s*100)/100)}`;
+ const c=conf(now.n,now.w);
+ document.getElementById('lvConf').innerHTML=`<span class="pill">usaldus: ${c}</span><br>alus: <b>${now.n} tundi</b> · <b>${now.w.toLocaleString('et-EE')} õpilase sõna</b> · viimased 120 päeva, uuemad kaaluvad rohkem`;
+ // progression chart
+ const W2=520,H2=210,pl=34,pr=40,pt=18,pb=26,lo=2,hi=3.33,inset=26;
+ const x=k=>pl+inset+k*(W2-pl-pr-inset)/(pts.length-1), y=s=>pt+(hi-Math.max(lo,Math.min(hi,s)))/(hi-lo)*(H2-pt-pb);
+ const bands=[[2,2.33,'A2'],[2.33,2.67,'A2+'],[2.67,3,'B1−'],[3,3.33,'B1']];
+ const svg=`<svg viewBox="0 0 ${W2} ${H2}" role="img" aria-label="Kõne tase kuude kaupa">
+  ${bands.map(([a,b,l],k)=>`${k%2?'':`<rect class="band" x="${pl}" y="${y(b)}" width="${W2-pl-pr}" height="${y(a)-y(b)}"/>`}<text class="bl" x="${pl-6}" y="${(y(a)+y(b))/2+4}" text-anchor="end">${l}</text>`).join('')}
+  <line class="tg" x1="${pl}" x2="${W2-pr}" y1="${y(3)}" y2="${y(3)}"/><text class="tgl" x="${pl+4}" y="${y(3)-5}">siht B1</text>
+  <path class="pl" d="${pts.map((p,k)=>`${k?'L':'M'}${x(k)},${y(p.s)}`).join(' ')}"/>
+  ${pts.map((p,k)=>`<circle class="pd${k===pts.length-1?' now':''}" cx="${x(k)}" cy="${y(p.s)}" r="6"><title>${p.m}: ${lab(p.s)} · ${p.n} tundi · skoor ${fmt(Math.round(p.s*100)/100)}</title></circle>
+   <text class="pv" x="${x(k)}" y="${y(p.s)-11}" text-anchor="middle">${lab(p.s)}</text>
+   <text class="pm" x="${x(k)}" y="${H2-6}" text-anchor="middle">${p.m}${k===pts.length-1?' (praegu)':''} · ${p.n} t</text>`).join('')}
+ </svg>`;
+ document.getElementById('lvChart').innerHTML=svg;
+ // why: top-2 risers, weakest now
+ const gain=Object.keys(WT).map(k=>[k,WT[k]*(now.per[k]-first.per[k])]).sort((a,b)=>b[1]-a[1]).filter(([,g])=>g>0.01).slice(0,2);
+ const weak=Object.keys(WT).sort((a,b)=>now.per[a]-now.per[b])[0];
+ const weakTxt=HOLD[weak];
+ document.getElementById('lvWhy').innerHTML=`<b>Taset tõstsid ${gain.map(([k])=>UP[k]).join(' ja ')}; tagasi hoiab ${weakTxt}.</b><small>Arvutatud: suurim muutus septembrist ja praegu kõige nõrgem näitaja (vt samm 5).</small>`;
+ // goal
+ const goal=3.0, prev=level(new Date('2026-10-08')), pace=(now.s-prev.s)/2;
+ const gap=goal-now.s;
+ let gapTxt;
+ if(gap<=0)gapTxt='Siht on käes (hinnangu järgi) — kinnitab Tasememõõt.';
+ else{const steps=Math.max(1,Math.ceil(gap/0.333-1e-9));const months=pace>0?gap/pace:null;
+  const when=months?(()=>{const d=new Date(today);d.setDate(d.getDate()+Math.round(months*30));return `${mon[d.getMonth()]} ${d.getFullYear()}`})():null;
+  gapTxt=`Sihini veel <b>${steps===1?'üks samm':steps+' sammu'}</b> (${lab(now.s)} → B1)${when?`; praeguse tempoga ≈ <b>${when}</b>`:''}.`;}
+ document.getElementById('lvGoal').textContent='B1';
+ document.getElementById('lvGap').innerHTML=gapTxt;
+ document.getElementById('lvChk').innerHTML=Object.keys(WT).map(k=>{const b=ANCH[k][1],v=now.raw[k];const okk=k==='err'?v<=b:v>=b;
+  const show=k==='cas'||k==='ten'?Math.round(v):fmt(v);
+  return `<li><span class="${okk?'ok':'not'}">${okk?'✓':'○'} ${NAME[k]}</span><span>${show}${UNIT[k]} / B1 ${k==='err'?'≤':'≥'} ${fmt(b)}${UNIT[k]}</span></li>`}).join('');
+}
+function chart(m,host){
+ const W=600,H=58,p=6,idx=[...Array(N).keys()];const vals=m.v.filter((_,i)=>ok(i));
+ const mn=Math.min(...vals)*.9,mx=Math.max(...vals)*1.05;const x=i=>p+i/(N-1)*(W-2*p),y=v=>H-p-(v-mn)/(mx-mn)*(H-2*p);
+ const pts=idx.filter(ok);const line=pts.map((i,k)=>`${k?'L':'M'}${x(i).toFixed(1)},${y(m.v[i]).toFixed(1)}`).join(' ');
+ const ma=pts.map((i,k)=>{const w=pts.slice(Math.max(0,k-2),k+1).map(j=>m.v[j]);return[i,avg(w)]});
+ const mal=ma.map(([i,v],k)=>`${k?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+ host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${m.label} kõigis tundides">
+  <line class="base" x1="${p}" x2="${W-p}" y1="${H-p}" y2="${H-p}"/>
+  <path class="avg" d="${mal}"/><path class="line" d="${line}"/>
+  ${idx.map(i=>ok(i)?`<circle class="dot${i===sel?' is-sel':i===N-1?' is-last':''}" data-i="${i}" cx="${x(i)}" cy="${y(m.v[i])}" r="${i===sel?4.5:3}" vector-effect="non-scaling-stroke"><title>${dl(dates[i])} · Tund ${i+1}: ${fmt(m.v[i])}${m.u}</title></circle>`:`<circle class="gap" cx="${x(i)}" cy="${H-p}" r="2.5"><title>${dl(dates[i])}: profiil puudub</title></circle>`).join('')}
+ </svg>`;
+}
+function render(){
+ const rows=document.getElementById('rows');rows.innerHTML='';
+ for(const m of M){const d=dir(m);const r=document.createElement('div');r.className='row';
+  r.innerHTML=`<div class="row__label"><b>${m.label}</b><small>${m.sub}</small></div><div class="chart"></div>
+  <div class="fromto"><b>${m.k==='lem'?Math.round(d.a):fmt(d.a)} → ${m.k==='lem'?Math.round(d.b):fmt(d.b)}</b>${m.u?`<small>${m.u.trim()}</small>`:''}<span class="chip ${d.tone}">${d.word}</span></div>
+  <div class="say">${m.say()}</div>`;rows.appendChild(r);chart(m,r.querySelector('.chart'));}
+ document.getElementById('selName').textContent=`${dl(dates[sel])} · Tund ${sel+1}`;
+ document.getElementById('taTitle').textContent=`Tunni analüüs · ${dl(dates[sel])} 2026`;
+ renderTA();
+}
+function renderTA(){
+ const host=document.getElementById('trows');host.innerHTML='';
+ const last5=[...Array(N).keys()].filter(i=>ok(i)&&i<=sel).slice(-5);
+ for(const m of M.filter(m=>['len','sub','cas','v2','err'].includes(m.k))){
+  const vals=last5.map(i=>m.v[i]);const mx=Math.max(...vals);const now=m.v[sel];const before=avg(vals.slice(0,-1));
+  const dd=now-before,flat=Math.abs(dd)<Math.max(.1,Math.abs(before)*.1);const word=flat?'püsib':dd>0?'kasvab':'langeb';
+  const first=avg([...Array(N).keys()].filter(ok).slice(0,3).map(i=>m.v[i]));
+  const el=document.createElement('div');el.className='trow';
+  el.innerHTML=`<span><b style="font-size:14px">${m.label}</b></span>
+   <span class="spark">${vals.map((v,k)=>`<i class="${k===vals.length-1?'cur':''}" style="height:${Math.max(4,Math.round(v/mx*100))}%"></i>`).join('')}</span>
+   <span class="now"><b>${fmt(now)}${m.u}</b> <span>${word}</span></span>
+   <span class="meaning">varem keskmiselt ${fmt(before)}, nüüd ${fmt(now)}
+     <span class="all"><span class="tag">kogu aeg</span>algus (sept) ${fmt(first)} → nüüd <em>${fmt(now)}</em>${m.u}</span></span>`;
+  host.appendChild(el);}
+}
+renderLevel();
+document.getElementById('rows').addEventListener('click',e=>{const i=e.target.closest('.dot')?.dataset.i;if(i===undefined)return;sel=+i;render();document.getElementById('ta').scrollIntoView({behavior:'smooth'})});
+render();
+</script>
+</body></html>
