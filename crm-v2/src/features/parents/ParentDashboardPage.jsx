@@ -17,7 +17,6 @@ import { occurrencesForDates, shiftDate, toIsoDate } from '../calendar/calendarV
 import { INDIVIDUAL_TOPIC } from '../calendar/lessonTopic.js';
 import { isAbsenceOnly, requestFor } from '../calendar/rescheduleModel.js';
 import { taskCount, taskDueText } from '../homework/taskList.js';
-import ProficiencyCard from '../progress-points/ProficiencyCard.jsx';
 import { targetLevelOf } from '../progress-points/levelCurve.js';
 import RecordingConsentPrompt from '../lesson-recording/RecordingConsentPrompt.jsx';
 import OpenInvoicesCard from '../payments/OpenInvoicesCard.jsx';
@@ -30,6 +29,7 @@ import LessonBoardsCard from '../board/LessonBoardsCard.jsx';
 import MyWordsCard from '../vocabulary/MyWordsCard.jsx';
 import { ChildrenWordGrowth } from '../vocabulary/WordGrowthCard.jsx';
 import ChildSwitch, { childKeyOf } from './ChildSwitch.jsx';
+import ChildProgressCard from './ChildProgressCard.jsx';
 import { childSummary, isRealInvoice, moneyDue, upcomingLessons } from './parentHome.js';
 import NowLearningCard from './NowLearningCard.jsx';
 import InvoicePdfButton from './InvoicePdfButton.jsx';
@@ -138,7 +138,7 @@ function ChildCards({ child, summary, upcoming, subjects, onlyOneSubject, lesson
   </div>;
 }
 
-export default function ParentDashboardPage({ studentRepository = studentsService, homeworkRepository = homeworkService, scheduleRepository = scheduleService, invoiceRepository = invoicesService, lessonRepository = lessonsService, changeRequests = lessonChangeRequestsService, consentService, wordsService, summaryService, announcementService, boardCopiesService, pointsService, goalsLoader, paymentsApi, invoicePdfApi, paymentClaims }) {
+export default function ParentDashboardPage({ studentRepository = studentsService, homeworkRepository = homeworkService, scheduleRepository = scheduleService, invoiceRepository = invoicesService, lessonRepository = lessonsService, changeRequests = lessonChangeRequestsService, consentService, wordsService, summaryService, announcementService, boardCopiesService, pointsService, goalsLoader, speechService, paymentsApi, invoicePdfApi, paymentClaims }) {
   const { user, preview } = useAuth();
   const location = useLocation();
   const [rescheduling, setRescheduling] = useState(null);
@@ -228,8 +228,9 @@ export default function ParentDashboardPage({ studentRepository = studentsServic
       </header>
       <div className="pd-layout">
         <div className="pd-main">
-          {/* „Areng” (owner 2026-11-04): one curve of measured proficiency toward the level, mock exams marked */}
-          <ProficiencyCard key={`areng-${childKeyOf(child)}`} name={String(child.name || '').trim().split(/\s+/)[0]} studentIds={childRecordIds} assignments={ofPerson(child, assignments)} targetLevel={targetLevelOf(child)} {...(pointsService ? { service: pointsService } : {})} {...(goalsLoader ? { loadGoals: goalsLoader } : {})} {...(wordsService ? { wordsService } : {})} />
+          {/* „Areng” (owner 2026-11-04): one curve of measured proficiency toward the level, mock exams marked; owner
+              2026-12-09: one card with two tabs „Keeleoskus · Kõne” (the speech level from the last summary the admin sent) */}
+          <ChildProgressCard key={`areng-${childKeyOf(child)}`} name={String(child.name || '').trim().split(/\s+/)[0]} studentIds={childRecordIds} assignments={ofPerson(child, assignments)} targetLevel={targetLevelOf(child)} {...(pointsService ? { service: pointsService } : {})} {...(goalsLoader ? { loadGoals: goalsLoader } : {})} {...(wordsService ? { wordsService } : {})} {...(speechService ? { speechService } : {})} />
           <NowLearningCard lessons={childLessons} assignments={childAssignments} today={today} />
         </div>
         <ChildCards child={child} summary={summary} upcoming={upcoming} subjects={subjects.length} onlyOneSubject={chosen} lessonRequest={lessonRequest} onReschedule={setRescheduling} readOnly={Boolean(preview)}
