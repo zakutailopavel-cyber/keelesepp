@@ -19,7 +19,8 @@ describe('methodology across a course (docs/METHODOLOGY_STANDARD.md §2)', () =>
     // and role cards, docs/C1_V6_PLAN.md);
     // est-c1-module-09 (< 30 % of module 8's words): module 8 part 2 got v6 vocabulary boxes without commas in the
     // explanations (2026-12-09), so every word now counts — module 9's v6 rewrite reviews them and leaves the list
-    expect(gaps.filter((g) => g.code === 'recycling').map((g) => g.module)).toEqual(['est-c1-module-09']);
+    // est-c1-module-09 left it with its v6 part 1 (2026-12-09): review words from module 8 in every vocabulary box of 081–085
+    expect(gaps.filter((g) => g.code === 'recycling').map((g) => g.module)).toEqual([]);
     // C1 has no vocabulary blocks at all; A2 left the list with module 20 in the final shape
     expect([...new Set(gaps.filter((g) => g.code === 'no-vocabulary').map((g) => g.module.split('-module')[0]))]).toEqual(['est-c1']);
   });
