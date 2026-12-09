@@ -10,6 +10,7 @@ import { demoFamily, demoRepositories } from './demoFamily.js';
 import MonthlyReportCard from '../../features/learner/MonthlyReportCard.jsx';
 import { parentSpeechSnapshot, speechChanges } from '../../features/learner/parentSpeechReport.js';
 import { speechGrowthRecordings } from '../kokkuvoteLab/speechGrowthFixture.js';
+import { svgToPngBase64 } from '../../services/firebase/parentReportMail.js';
 import '../../styles/index.css';
 
 // A page outside the app (vite dev only, not in the production build): „Minu pere” with a FAKE demo family and fake
@@ -36,6 +37,10 @@ const reportRepository = {
   lessons: async () => ['2026-11-03', '2026-11-05', '2026-11-10', '2026-11-12', '2026-11-17', '2026-11-24', '2026-11-26'].map((date, i) => ({ date, status: 'Toimunud', topic: ['Ostud ja hinnad', 'Nädalavahetuse plaanid', 'Lihtminevik'][i % 3] })),
   recordings: async () => recordings, reports: async () => [{ id: 'r0', month: '2026-10', sentAt: '2026-11-06T10:00:00Z', byName: 'Admin', channel: 'copy' }],
   markSent: async () => { throw new Error('Demo: ei salvesta.'); }, send: async () => { throw new Error('Demo: ei saada.'); },
+  // „Saada vanemale”: fictional addresses; nothing leaves the page — the request is kept on window.__parentMail for a look
+  mailRecipients: async () => [{ email: 'jaan.tamm@example.com', optOut: false }, { email: 'liis.tamm@example.com', optOut: true }],
+  chartPng: (svg) => svgToPngBase64(svg),
+  mail: async (input) => { globalThis.__parentMail = input; return { sent: input.to, failed: [], sentAt: '2026-12-09T10:42:00Z' }; },
 };
 const parent = { uid: 'demo-parent', displayName: 'Jelena Petrova', roles: ['parent'] };
 const adminUser = { uid: 'demo-admin', displayName: 'Admin', roles: ['admin'] };

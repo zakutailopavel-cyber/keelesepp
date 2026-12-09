@@ -116,4 +116,29 @@ describe('MonthlyReportCard — Kuu kokkuvõte vanemale', () => {
     expect(await screen.findByText('Märgitud saadetuks.')).toBeInTheDocument();
     expect(publishSpeech).not.toHaveBeenCalled();
   });
+
+  it('„Saada vanemale”: only the ticked parent address, the chart as PNG, asks before sending a month again', async () => {
+    const mail = vi.fn().mockResolvedValueOnce({ duplicate: true, sentAt: '2026-12-09T09:00:00Z' }).mockResolvedValueOnce({ sent: ['jaan.tamm@example.com'], failed: [], sentAt: '2026-12-09T10:42:00Z' });
+    const repository = repo({ recordings: vi.fn().mockResolvedValue(speechGrowthRecordings()), mail, chartPng: vi.fn().mockResolvedValue('iVBORw0KGgo='),
+      mailRecipients: vi.fn().mockResolvedValue([{ email: 'jaan.tamm@example.com', optOut: false }, { email: 'liis.tamm@example.com', optOut: true }]) });
+    const confirm = vi.spyOn(globalThis, 'confirm').mockReturnValue(true);
+    render(<MonthlyReportCard student={{ id: 's1', name: 'Mari', preferredLanguage: 'ru', level: 'A2', targetLevel: 'B1', subject: 'Eesti keel' }} user={admin} repository={repository} now={Date.parse('2026-12-09T12:00:00+02:00')} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Koosta kokkuvõte' }));
+    const box = await screen.findByRole('textbox', { name: /Kontrolli ja paranda/ });
+    expect(mail).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /Saada vanemale/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Saada kokkuvõte vanemale?' });
+    expect(screen.getByRole('checkbox', { name: /jaan.tamm@example.com/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /liis.tamm@example.com — loobunud/ })).toBeDisabled();
+    expect(dialog).toHaveTextContent('kõne arengu graafikuga');
+    fireEvent.click(screen.getByRole('button', { name: /^Saada$/ }));
+    await waitFor(() => expect(mail).toHaveBeenCalledTimes(2));
+    expect(mail.mock.calls[0][0]).toEqual(expect.objectContaining({ studentId: 's1', month: '2026-11', language: 'ru', text: box.value, to: ['jaan.tamm@example.com'], again: false, chartPng: 'iVBORw0KGgo=',
+      speech: expect.objectContaining({ now: 'B1−' }), chartAlt: expect.stringContaining('ноя B1−') }));
+    expect(mail.mock.calls[1][0].again).toBe(true);
+    expect(await screen.findByText(/Saadetud 9\.12\.2026 — jaan.tamm@example.com\./)).toBeInTheDocument();
+    expect(screen.getByText(/e-post: jaan.tamm@example.com/)).toBeInTheDocument();
+    expect(repository.markSent).not.toHaveBeenCalled();
+    confirm.mockRestore();
+  });
 });
