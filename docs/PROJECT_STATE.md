@@ -1,3 +1,12 @@
+## 2026-12-09 — Makett: „Kokkuvõte vanemale” e-postiga saatmine (agent/vanema-kokkuvote-mockup)
+
+- Main kontrollitud: da20e34 (2026-12-09). Haru `agent/vanema-kokkuvote-mockup`, draft-PR (ainult makett). Roll arendaja; koodi ei muudetud, production'it ei puudutatud.
+- Tehtud: `docs/review/vanema-kokkuvote-2026-12/` — `vanema-kokkuvote-makett.html` + PNG (`praegu-1200`, `makett-1200`, `makett-1200-admin`, `makett-1200-andmed`, `makett-390`, `makett-390-admin`, `makett-390-kiri`). Adminivaade (kuu, keel eesti/vene, „Kellele” kaardi aadressidest, eelvaade muudetava tekstiga, „Saada vanemale” + kinnitus, „Kopeeri” ja „Saatsin ise — märgi saadetuks” jäävad, logi „saadetud millal, kellele”), vanema kiri telefonis (vene + eesti), andmed olemas/vaja lisada, saatmise kanal.
+- Kanal (ettepanek): uus callable + kirja tüüp `parentMonthReport` olemasolevas `learnerEmailJobs` / `learnerEmailsTick` / smtp.zone.eu kanalis; austab `emailPreferences` loobumist; logi `parentReports` + väljad `to`, kanal `email`. Vajab functions deploy'd (ja rules'i ainult siis, kui logi kirjutab klient) omaniku loaga.
+- Vaja lisada: õpetaja lause (v1 admin kirjutab), kõne areng + tase (ootab PR 1637), logo PNG e-kirjale, `parentReports` väljad.
+- Kontrollid: makett avatud headless Chromiumis 1200 ja 390 px, pildid üle vaadatud. Teste ei käivitatud (koodi pole).
+- Järgmine ohutu samm: omanik vaatab maketi üle ja ütleb OK / parandused; siis eraldi PR (a) functions + logi, (b) admini kaart.
+
 ## 2026-12-09 — C1 moodul 6, 2. osa (est-c1-056…060) → metoodika v6; moodul 6 strict (agent/c1-m6b-v6)
 
 - Main kontrollitud: 310b8ae (2026-12-09, sisaldab PR 1634 = moodul 6, 1. osa). Haru `agent/c1-m6b-v6`, draft-PR #1635 „C1 module 6 (056–060) to methodology v6”. Roll opetaja-eesti; midagi ei avaldatud, production'it ei puudutatud.
