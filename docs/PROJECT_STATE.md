@@ -1,3 +1,12 @@
+## 2026-12-09 — Avaliku saidi broneerimisvormi pilt vahetub teema järgi (agent/form-pictures)
+
+- Main kontrollitud: 4660077 (2026-12-09). Haru `agent/form-pictures`, draft-PR. Roll arendaja. Ainult avalik sait (www): HTML/CSS/JS + pildid; CRM, reeglid, funktsioonid ja andmed muutmata. **www deploy'd ei tehtud** (ainult omaniku „jah” peale, Vercel CLI).
+- Tulemus: vormi „Broneeri esimene tund” pilt vahetub kiibi järgi (fade 200 ms, alt ET/RU, eellaadimine pärast `load`-i) kõigil 11 vormiga lehel. Eesti keel ja 9. kl eksam said sobiva õpikupildi; Inglise keel ajutise; Matemaatika ja Lasteklubi näitavad vana pilti, kuni uued on genereeritud (lähteülesanded `docs/SITE_FORM_PICTURES.md`). Uusi pilte ei genereeritud: õpiku viis (ChatGPT/Codex pildiloome) pole arendaja rollile kättesaadav.
+- Failid: `site-form.js` (`PICS`), `site.css` (`.book img` fade), 11 lehte (`<img src>` + `width/height`), `site-art/form/{eesti,inglise,eksam9,default}.webp` (37–57 KB), `docs/SITE_FORM_PICTURES.md`, `docs/review/form-pictures-2026-12/`. `.vercelignore` muutmata (`/site-art` on juba lubatud).
+- Kontrollid: `node --check site-form.js` → OK; Playwright (failid kettalt `page.route` kaudu) 1200 ja 390 px, 5 olekut → õige `src`/alt, fade keskel opacity 0,24, lõpus 1; ET→RU lüliti muudab alt-i; `?aine=eksam9` → `eksam9.webp`; `ru/lasteklubi.html` vene alt; 11 lehe eelvalitud pilt õige; lehe JS-vigu 0.
+- Piirangud: telefonis on pilt kiipide kohal, seega vahetus pole kiibi klõpsamisel nähtav. Vana `site-art/a2-012-kasuta-1.webp` jääb alles (`default.webp` on selle väiksem koopia).
+- Järgmine ohutu samm: omanik vaatab maketi (`docs/review/form-pictures-2026-12/00-overview.png`) ja ütleb OK; siis genereerida 3 pilti lähteülesannete järgi ja lisada `PICS`-i.
+
 ## 2026-12-09 — Kõneprofiili informatiivsed mõõdikud ilma kaaluta (agent/speech-info-fields)
 
 - Main kontrollitud: cd204b0 (2026-12-09). Haru `agent/speech-info-fields`, draft-PR. Roll arendaja. Ainult transkribeerija (`tools/lesson-transcriber`) + docs: `speechLevel.js`, `profileVersion.js`, reeglid, funktsioonid ja Firestore'i andmed muutmata; deploy'd pole vaja.

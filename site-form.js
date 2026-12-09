@@ -37,19 +37,60 @@
     return a;
   }
 
+  /* the picture next to the booking form follows the chosen subject (owner 2026-12-09).
+     Files: site-art/form/<file>.webp, 960×640, ≤ 120 KB. A subject without its own picture shows "default". */
+  var PICS = {
+    eesti: { file: 'eesti', et: 'Kaks inimest räägivad eesti keeles: „Mis su nimi on?” „Kust sa pärit oled?”', ru: 'Двое разговаривают по-эстонски: «Mis su nimi on?» «Kust sa pärit oled?»' },
+    inglise: { file: 'inglise', et: 'Õppija ja õpetaja valivad laual õppematerjale', ru: 'Ученица и преподаватель выбирают учебные материалы' },
+    eksam9: { file: 'eksam9', et: 'Õpilane lahendab koos õpetajaga eksamiülesandeid', ru: 'Ученица решает экзаменационные задания вместе с преподавателем' },
+    default: { file: 'default', et: 'Õpilane broneerib telefoni teel aja', ru: 'Ученик записывается на занятие по телефону' }
+  };
+  var picUrl = function (key) { return '/site-art/form/' + (PICS[key] || PICS.default).file + '.webp'; };
+
   /* booking form */
   var form = document.getElementById('lead-form');
   if (form) {
+    var book = form.closest('.book');
+    var img = book ? book.querySelector('img') : null;
+    var picKey = null, picTimer = 0;
+    var setAlt = function () {
+      if (img && picKey) img.alt = (PICS[picKey] || PICS.default)[document.documentElement.lang === 'ru' ? 'ru' : 'et'];
+    };
+    var showPic = function (key, instant) {
+      if (!img || key === picKey) return;
+      var url = picUrl(key), same = img.getAttribute('src') === url;
+      picKey = key;
+      clearTimeout(picTimer);
+      if (instant || same) { img.src = url; img.classList.remove('swap'); setAlt(); return; }
+      img.classList.add('swap'); // fade out 200 ms (site.css), swap, fade back in once loaded
+      picTimer = setTimeout(function () {
+        var done = function () { img.classList.remove('swap'); };
+        img.onload = done; img.onerror = done;
+        img.src = url; setAlt();
+        if (img.complete) done();
+      }, 200);
+    };
     var chips = form.querySelectorAll('.chips span[data-a]');
-    var pick = function (chip) {
+    var pick = function (chip, instant) {
       chips.forEach(function (c) { var on = c === chip; c.classList.toggle('on', on); c.setAttribute('aria-checked', on ? 'true' : 'false'); });
+      showPic(chip.dataset.a, instant);
     };
     chips.forEach(function (c) {
       c.addEventListener('click', function () { pick(c); });
       c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(c); } });
     });
     var aine = new URLSearchParams(location.search).get('aine');
-    if (aine && SUBJECTS[aine]) chips.forEach(function (c) { if (c.dataset.a === aine) pick(c); });
+    var first = form.querySelector('.chips span.on');
+    if (aine && SUBJECTS[aine]) chips.forEach(function (c) { if (c.dataset.a === aine) first = c; });
+    if (first) pick(first, true);
+    if (img) {
+      // the in-page RU/ET switch changes <html lang>: the alt text follows it
+      new MutationObserver(setAlt).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+      // after the page has drawn, fetch the other pictures so the first click swaps at once
+      var preload = function () { Object.keys(PICS).forEach(function (k) { new Image().src = picUrl(k); }); };
+      var later = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 300); })(preload); };
+      if (document.readyState === 'complete') later(); else window.addEventListener('load', later);
+    }
 
     var $ = function (id) { return document.getElementById(id); };
     var ok = $('lf-ok'), err = $('lf-err'), btn = $('lf-send'), btnText = btn.textContent;
