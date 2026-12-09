@@ -298,3 +298,19 @@
 .pr-why__later{text-align:center;color:var(--muted);font-size:.85rem}
 @media (min-width:700px){.pr-why{align-items:center}.pr-why__sheet{border-radius:28px;padding:20px 24px 24px}}
 @media (prefers-reduced-motion:reduce){.pr-why__sheet,.pr-why__dim,.pr-why__go.is-open{animation:none}.pr-why__go i{animation:none;transform:none}}
+
+/* „Paranda oma lause” (owner 2026-12-09, mockup harjuta-own 01): his lesson sentence, the error framed, the rule */
+.pr-own__chip{margin:0;justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:var(--radius-pill);background:var(--hj-soft);color:var(--pr-accent);font-size:.88rem;font-weight:800}
+.pr-own__said{gap:4px}
+.pr-own__label{margin:0;color:var(--muted);font-size:.85rem}
+.pr-own__mark{display:inline-block;padding:0 .3em;border:2px dashed color-mix(in srgb,var(--hj) 55%,transparent);border-radius:8px;line-height:1.3}
+.pr-own__how{margin:var(--space-2) 0 0;font-weight:800}
+.pr-own__gap{margin:0;font-size:1.25rem;line-height:1.9;font-weight:700}
+.pr-own__slot{display:inline-block;min-width:4.5em;padding:0 .4em;border:2px solid color-mix(in srgb,var(--hj) 45%,transparent);border-radius:10px;background:var(--hj-soft);color:var(--pr-accent);text-align:center;line-height:1.5}
+.pr-own__slot.is-filled{animation:pr-pop .2s var(--ease-out)}
+.pr-own__rule{margin-top:4px;padding:10px 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface);display:grid;gap:4px}
+.pr-own__rule b{color:var(--pr-accent);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+.pr-own__rule p{margin:0;line-height:1.4}
+.pr-own__rule-local{color:var(--muted);font-size:.92rem}
+.pr-own__when{margin:0;color:var(--muted);font-size:.92rem;font-weight:700}
+.pr-feedback.has-aside>.pr-own__rule,.pr-feedback.has-aside>.pr-own__when{grid-column:1 / -1}

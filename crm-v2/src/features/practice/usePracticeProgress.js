@@ -3,6 +3,7 @@ import { presenceService } from '../../services/firebase/presence.js';
 import { localDate } from '../../utils/localDate.js';
 import { learnStreak, newerPractice, nextPracticeToday, readLocalPractice, todayOf, writeLocalPractice, xpOf } from './progress.js';
 import { recordResults } from './grammarStats.js';
+import { recordOwn } from './engine/ownSchedule.js';
 
 // One copy of „Täna” progress for the whole cabinet: the account's `practice` map (read at sign-in) merged with this
 // browser's copy, updated at once on screen and saved in the background. Every user of this hook (Täna, the pet, the
@@ -44,8 +45,10 @@ export function usePracticeProgress(user, { readOnly = false, service = presence
 
   // a finished Harjuta practice's first answers → practice.grammar (grammarStats.recordResults); the staff preview only
   // shows it on screen for this visit
+  // the learner's own lesson sentences („Paranda oma lause”) of the same practice → practice.own (ownSchedule.js)
   const saveGrammar = useCallback(async (results, options = {}) => {
-    const next = { ...latest.current, grammar: recordResults(latest.current.grammar, results, { ...options, date }) };
+    const own = recordOwn(latest.current.own, results, { date });
+    const next = { ...latest.current, grammar: recordResults(latest.current.grammar, results, { ...options, date }), ...(own ? { own } : {}) };
     setPractice(next);
     if (readOnly || !uid) return next;
     announce(next);
@@ -53,6 +56,12 @@ export function usePracticeProgress(user, { readOnly = false, service = presence
       const saved = await service.saveGrammar?.(uid, results, { ...options, date });
       if (saved) announce(saved);
     } catch { /* shown for this visit; the next save carries only its own answers */ }
+    if (own) {
+      try {
+        const saved = await service.saveOwn?.(uid, results, { date });
+        if (saved) announce(saved);
+      } catch { /* shown for this visit; the sentence may come again tomorrow */ }
+    }
     return next;
   }, [date, readOnly, service, setPractice, uid]);
 
