@@ -1,6 +1,6 @@
 ## 2026-12-09 — „Kõne tase”: graafiku silt ja „Sihini” sama astmega kui põhiplaat (agent/kone-tase-labels)
 
-- Main kontrollitud: 347c840 (2026-12-09). Haru `agent/kone-tase-labels`, draft-PR (number PR-is). Roll arendaja; midagi ei avaldatud ega deploy'tud.
+- Main kontrollitud: 347c840 (2026-12-09). Haru `agent/kone-tase-labels`, draft-PR #1649. Roll arendaja; midagi ei avaldatud ega deploy'tud.
 - Viga (väljamõeldud skoor 2,668, piir A2+/B1− = 2,67): plaat „A2+”, aga graafiku punkt „B1−” ja „Sihini veel üks samm (B1− → B1)”, sest graafik ja siht võtsid astme ümardatud skoorist (2,67).
 - Tehtud: `speechLevel()` annab lisaks `step` ja `stepIndex` täpsest skoorist; `speechLevelView` — kuupunkti silt = `level` (kitsas vahemik) või keskmine aste, siht loeb samme sellest astmest ja näitab kogu teed („Sihini veel kaks sammu (A2+ → B1− → B1)”), „siht käes” ja ajahinnangu „siht on käes” samuti astmest (2,996 ei ole enam „käes”). Punkti kõrgus jääb skoori järgi.
 - Labor: `/kokkuvote-lab.html?view=growth&score=2.668` (6 väljamõeldud tundi ühe täpse skooriga, `speechBoundaryRecordings`).
