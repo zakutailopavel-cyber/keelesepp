@@ -13,7 +13,7 @@ describe('methodology across a course (docs/METHODOLOGY_STANDARD.md §2)', () =>
   // known gaps of the older modules; a rewritten module leaves the list (remove it here)
   it('lists the known gaps of the older modules', () => {
     expect(gaps.filter((g) => g.code === 'listening').map((g) => g.module)).toEqual([
-      'est-c1-module-05', 'est-c1-module-06', 'est-c1-module-07', 'est-c1-module-08',
+      'est-c1-module-06', 'est-c1-module-07', 'est-c1-module-08',
     ]);
     // a2-module-09 left the list with A2 module 8 in the final shape (its words come back in module 9)
     expect(gaps.filter((g) => g.code === 'recycling').map((g) => g.module)).toEqual([]);
