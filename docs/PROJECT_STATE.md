@@ -1,6 +1,6 @@
 ## 2026-12-09 — English B1 lüngad (question tags, past perfect, third conditional) → v6 Harjuta (agent/en-b1-gaps-v6)
 
-- Main kontrollitud: ddf0fd4 (2026-12-09). Haru `agent/en-b1-gaps-v6`, draft-PR (number PR-is). Roll opetaja-inglise; midagi ei avaldatud ega deploy'tud, production'it ei puudutatud.
+- Main kontrollitud: ddf0fd4 (2026-12-09). Haru `agent/en-b1-gaps-v6`, draft-PR #1654. Roll opetaja-inglise; midagi ei avaldatud ega deploy'tud, production'it ei puudutatud.
 - Sisu oli main'is juba olemas (PR #1045) ja jäi alles; lisati ainult v6-kiht (`docs/EN_V6_PLAN.md` §5 a) tundidele en-b1-004, 009, 033:
   - Harjuta: dikteerimine (B1-s keelatud) → peidetud `hide()`; selle asemel üks „olukord + konstruktsioon” ülesanne (`transformation`, 8 rida, olukorra rida ≤ 12 sõna, kõik õppija enda olukorrad, viimane rida „Your turn”): `en_b1_004_p_tagsit`, `en_b1_009_p_pastsit`, `en_b1_033_p_ifsit`. 033-s peideti ka `en_b1_033_p_tf` (teksti faktide meenutamine Harjutas).
   - Reeglikast: `en_b1_004_d_tagrule`, `en_b1_009_d_rule`, `en_b1_033_d_rule` — `tip` → `notice`, vormid **paksus kirjas** (sama id); vihje sulgudes on algvorm. RU-vihjed reeglikastidest (ka `004_d_rule`, `004_p_rule`, `009_p_rule`, `033_p_rule`) → õpetaja võtmesse (`moduleNNKey.js`, „L1: …”).
