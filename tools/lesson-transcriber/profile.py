@@ -24,6 +24,9 @@ Version 2 (owner 2026-12-09, „если это будет точное — да
   n-gram overlap of read sentences was 0.31), so a sentence also counts as read when ≥ 60 % of its content words
   (≥ 5 of them, 5-letter stems, without small function words) come IN THE SAME ORDER inside a short window of one
   worksheet text (`read_fuzzy`). A learner's own answer that reuses the sheet's words scored ≤ 0.5 on the checked lessons;
+  revision 1 also stops three false alarms: V2 on a subject with its own attribute („Selle koha teade tuleb”, „Haigusega
+  inimene peab”, „Linn või vald korraldab”), „tuleb/tuli/tuleks + da” as a ma/da error, and „vale vorm” on the map row
+  „Lihtminevik”. The version stays 2 (`revision` tells the profiles apart); old profiles change only by a backfill;
 - sentence length and the subordinate share are measured on the learner's own statements (sentences of ≥ 3 words);
   short answers („jah”, „ei tea”, „okei”) are counted apart in `shortAnswers`;
 - a case or a tense counts as a kind the learner uses only when it occurs ≥ 3 times and ≥ 0.5 times per 100 words
@@ -93,6 +96,7 @@ MA_INF = {'ma', 'mas', 'mast', 'maks', 'mata'}
 NEEDS_MA = {'pidama', 'hakkama', 'minema', 'tulema', 'harjuma', 'õppima', 'aitama', 'jääma', 'kutsuma', 'käima'}
 NEEDS_DA = {'tahtma', 'oskama', 'võima', 'saama', 'armastama', 'meeldima', 'proovima', 'püüdma', 'unustama', 'otsustama',
             'lootma', 'julgema', 'tohtima', 'suutma', 'plaanima', 'kavatsema', 'soovima', 'viitsima'}
+NECESSIVE_FORMS = {'b', 's', 'ks', 'nud', 'vat'}   # tulema + da-infinitive in these forms = necessity, not an error
 MOTION = {'minema', 'tulema', 'sõitma', 'lendama', 'jooksma', 'kolima', 'kõndima', 'tormama'}
 TIME_NOUNS = {'kell', 'aeg', 'tund', 'minut', 'päev', 'nädal', 'kuu', 'aasta', 'kord', 'hommik', 'õhtu'}
 TRANSITIVE = {'ostma', 'lugema', 'leidma', 'vaatama', 'tegema', 'sööma', 'jooma', 'õppima', 'teadma', 'otsima', 'tellima',
@@ -302,7 +306,13 @@ def analyse_sentence(sent, is_question):
                 subj_is_pron = subj['lemma'] in ('mina', 'sina', 'tema', 'meie', 'teie', 'nemad') and case_of(subj) == 'n'
                 subj_is_noun = subj['pos'] in ('S', 'H') and case_of(subj) == 'n'
                 rest = content[:-1]
-                attr = all(t['pos'] in ('A', 'N', 'P') and case_of(t) in ('n', 'g') for t in rest)
+                # revision 1: the subject's own attributes are not a fronted adverbial — a genitive noun („Selle koha
+                # teade”), a comitative / abessive noun („Haigusega inimene”, „Lasteta pere”) or a coordinated subject
+                # („Linn või vald korraldab”); an adverbial in another case („Pühapäeval Mari ostis”) still is one
+                coordinated = any(t['low'] in ('ja', 'või', 'ning', 'ega') for t in before)
+                attr = all((t['pos'] in ('A', 'N', 'P') and case_of(t) in ('n', 'g'))
+                           or (t['pos'] in ('S', 'H') and (case_of(t) in ('g', 'kom', 'ab') or (coordinated and case_of(t) == 'n')))
+                           for t in rest)
                 fronted = bool(rest) and (subj_is_pron or (subj_is_noun and not attr))
                 if fronted:
                     found.append(('v2', ' '.join(t['text'] for t in before + [ct[fv]])))
@@ -345,6 +355,9 @@ def analyse_sentence(sent, is_question):
                             continue
                         need = 'ma' if t['lemma'] in NEEDS_MA else 'da'
                         got = 'ma' if u['form'] in MA_INF else 'da'
+                        # revision 1: impersonal „tuleb / tuli / tuleks + da” = „one must” („Elukohast tuleb teatada”)
+                        if t['lemma'] == 'tulema' and got == 'da' and t['form'] in NECESSIVE_FORMS:
+                            break
                         if need != got:
                             found.append(('inf', f"{t['text']} … {u['text']}"))
                         break
@@ -445,7 +458,9 @@ def is_question_sentence(s):
 # the construction map the teacher sees: (key, name, use counters, error kinds)
 MAP = [
     ('olevik', 'Olevik', ['olevik'], ['agree']),
-    ('lihtminevik', 'Lihtminevik', ['lihtminevik'], ['form']),
+    # revision 1: „vale vorm” (a word the speller does not know, often the recogniser's) is not a past-tense error;
+    # it stays in the error list, but no row of the map gets it
+    ('lihtminevik', 'Lihtminevik', ['lihtminevik'], []),
     ('taisminevik', 'Täisminevik', ['täisminevik'], ['tense']),
     ('eitus', 'Eitus (ei + vorm)', ['neg'], ['neg']),
     ('infinitiiv', 'ma-/da-vorm', ['inf:ma', 'inf:da'], ['inf']),

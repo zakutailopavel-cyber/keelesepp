@@ -274,3 +274,28 @@ def test_r1_misheard_reading_is_left_out_but_own_words_about_the_sheet_count():
     assert p['readAloud']['sentences'] == 2 and p['readAloud']['fuzzy'] == 2
     assert p['revision'] == sp.REVISION and p['version'] == 2
     assert any('jõuluturg' in x['text'] for x in p['examples']) or p['words'] > sp.lesson_profile(lines_of(OWN))['words']
+
+
+def test_r1_v2_subject_with_its_attribute_is_not_a_word_order_error():
+    for ok in ['Selle koha teade tuleb kahe nädala jooksul.', 'Haigusega inimene peab minema arsti juurde.',
+               'Linn või vald korraldab seda.', 'Lasteta pere saab väiksema toetuse.', 'Minu ema töötab poes.']:
+        assert [k for k, _ in sp.analyse_sentence(ok, False)[1] if k == 'v2'] == [], ok
+    for wrong in ['Pühapäeval Mari ostis leiba.', 'Eile ma läksin poodi.', 'Koolis lapsed õpivad matemaatikat.']:
+        assert 'v2' in [k for k, _ in sp.analyse_sentence(wrong, False)[1]], wrong
+
+
+def test_r1_tuleb_plus_da_is_necessity_not_a_ma_da_error():
+    for ok in ['Uuest elukohast tuleb teatada kahe nädala jooksul.', 'Mul tuli kõik uuesti teha.', 'Sul tuleks arsti juurde minna.']:
+        assert 'inf' not in [k for k, _ in sp.analyse_sentence(ok, False)[1]], ok
+    for wrong in ['Ma pean minna poodi.', 'Ma tahan minema koju.', 'Me hakkame õppida eesti keelt.']:
+        assert 'inf' in [k for k, _ in sp.analyse_sentence(wrong, False)[1]], wrong
+
+
+def test_r1_unknown_forms_are_not_past_tense_errors_on_the_map():
+    lines = lines_of(['Ma käisin eile poes ja ostsin leiba.', 'Siis ma läksin koju ja tegin süüa.',
+                      'Ma nägin tänaval oma sõpra.', 'Ta ütles, et ta oli haige.', 'Kõrval oli mingi plõksimaja ja trullakas.',
+                      'Ma jõin kohvi ja lugesin raamatut.', 'Pärast seda ma vaatasin telekat.'])
+    p = sp.lesson_profile(lines)
+    assert any(e['kind'] == 'form' for e in p['errors'])
+    row = next(m for m in p['map'] if m['key'] == 'lihtminevik')
+    assert row['errors'] == 0 and row['state'] == 'uses'
