@@ -4,6 +4,7 @@ import { AuthContext } from '../../app/AuthContext.jsx';
 import { Modal } from '../../components/ui/index.js';
 import { RecordingText } from '../../features/lesson-recording/TranscriptView.jsx';
 import '../../styles/index.css';
+import { fictionalProfile } from './speechProfileFixture.js';
 
 // A page outside the app (vite dev only, not in the production build): the „Tunni analüüs” window on a FICTIONAL
 // learner (Mari Tamm), no sign-in and no Firebase. For screenshots: /tunni-lab.html
@@ -39,14 +40,20 @@ const now = lesson('r1', '2026-12-07', [
   ],
   summary: { kokkuvote: 'Ученица уверенно рассказала о визите к врачу и сама задавала вопросы.', meeldis: ['Сама задала 2 вопроса'], raske: ['ma-/da-tegevusnimi после „pean”'], jargmiseks: ['Повторить pean + ma-vorm'] },
 });
+// „Kuidas õpilane räägib” (admin pilot): fictional speech profiles; `?teacher` shows the page as a teacher (no block)
+old1.analysis.profile = fictionalProfile({ avg: 3.6, share: 4, caseKinds: 6, v2: 9, words: 120, per100: 11.2 });
+old2.analysis.profile = fictionalProfile({ avg: 4.8, share: 12, caseKinds: 7, v2: 12, words: 240, per100: 10.1 });
+now.analysis.profile = fictionalProfile();
+now.analysis.errors.push({ said: 'Laupäeval me sõitsime Tartu', corrected: 'Laupäeval sõitsime me Tartusse', kind: 'sõnajärg', startMs: 134000 });
+const asAdmin = !/[?&]teacher\b/.test(globalThis.location?.search || '');
 const sheets = [{ id: 'w1', lessonId: 'b1-12', status: 'done', lessonTitle: 'Tervis 2', completedAt: '2026-12-08T10:00:00Z',
   score: { pct: 86, correct: 43, total: 50, perGoal: { g1: { ok: 9, total: 10 }, g2: { ok: 8, total: 10 }, g3: { ok: 2, total: 5 } } },
   worksheetDoc: { meta: { goals: { g1: 'lugemine', g2: 'sõnavara', g3: 'kirjutamine' } } } }];
 
 createRoot(document.getElementById('root')).render(<MemoryRouter>
-  <AuthContext.Provider value={{ user: { uid: 't-lab', displayName: 'Õpetaja', roles: ['teacher'] } }}>
+  <AuthContext.Provider value={{ user: { uid: 't-lab', displayName: 'Õpetaja', roles: [asAdmin ? 'admin' : 'teacher'] } }}>
     <Modal open title="Tunni analüüs · 7. dets, 17:00 · Tervis 2" onClose={() => {}} className="modal--transcript">
-      <RecordingText recording={now} history={[old1, old2, now]} sheets={sheets} studentName="Mari Tamm" studentId="st-lab" />
+      <RecordingText recording={now} history={[old1, old2, now]} sheets={sheets} studentName="Mari Tamm" studentId="st-lab" isAdmin={asAdmin} />
     </Modal>
   </AuthContext.Provider>
 </MemoryRouter>);

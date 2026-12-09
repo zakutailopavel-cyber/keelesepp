@@ -91,7 +91,7 @@ export default function LessonDetailModal({
             <p className="lesson-detail__words">{dayWords.map((item) => [item.word, item.translation].filter(Boolean).join(' – ')).join(' · ')}</p>
           </section>
         ) : null}
-        {rows.length || recordings.error ? <LessonsCard rows={rows} history={history} sheets={sheets} studentName={student.name || ''} studentId={student.id} loading={false} error={recordings.error} inline /> : null}
+        {rows.length || recordings.error ? <LessonsCard rows={rows} history={history} sheets={sheets} studentName={student.name || ''} studentId={student.id} loading={false} error={recordings.error} inline isAdmin={isAdmin} /> : null}
         {recordings.loading ? <LoadingState inline className="form-hint" label="Laen tunni materjale…" /> : null}
         {nothing ? <p className="form-hint">Selle päeva kohta pole kodutööd, kokkuvõtet, sõnu ega salvestist.</p> : null}
       </div>

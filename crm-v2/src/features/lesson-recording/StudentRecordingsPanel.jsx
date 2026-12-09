@@ -35,7 +35,7 @@ export default function StudentRecordingsPanel({ student, user, isAdmin = false,
     <>
       {student.recordingConsent === true ? null : <p className="form-hint profile-wide"><Mic size={15} aria-hidden="true" /> Tundi ei salvestata: nõusolekut pole. Selle saab märkida nupu „Muuda” all.</p>}
       <LessonTrendCard lessons={lessons} className="profile-wide" />
-      <div className="profile-wide"><LessonsCard rows={rows} studentName={student.name || ''} studentId={student.id} loading={state.loading} error={state.error} onReload={load} transcriberService={service} /></div>
+      <div className="profile-wide"><LessonsCard rows={rows} studentName={student.name || ''} studentId={student.id} loading={state.loading} error={state.error} onReload={load} transcriberService={service} isAdmin={isAdmin} /></div>
     </>
   );
 }

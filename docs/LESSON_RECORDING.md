@@ -160,6 +160,18 @@ alarms; on the holdout lesson written before the rules 13/16 caught, 4 false ala
 Research and mockup: `docs/review/tunnianaluus-sygav-2026-12.html` (prototype branch `agent/sygav-analuus`). Step 2 (the
 CRM block under the lesson summary) is a separate PR.
 
+**Step 2 — the CRM block (2026-12-09, admins only, two-week pilot).** `lesson-recording/speechProfileView.js` (pure)
+turns `analysis.profile` into the block „Kuidas <eesnimi> räägib” of the „Tunni analüüs” window
+(`SpeechProfileBlock.jsx`, right under `LessonReport`): a plain conclusion, the map in three columns (Kasutab ise /
+Kasutab, aga vigadega / Väldib), the learner's own sentences (the Mac's GEC correction from `analysis.errors` when its
+`said` matches the sentence, else the rule's evidence; one good example), „Mida edasi harjutada” (top 3 rule kinds and
+whether they were in the earlier lessons), tiles (sentence length, subordinate clauses, tenses, distinct words) with the
+case bars (nominative left out), and „Viimased N tundi” — this lesson against up to 4 earlier lessons **with a
+profile** (avg length, subordinate share, case kinds, the top error kind per 100 words, errors per 100 words; „kasvab /
+langeb / püsib” against the earlier average, ±10 %). Shown only when `isAdmin` (role `admin`, the owner included) is
+passed down `LessonsCard` → `RecordingText`; no profile → nothing is rendered. Rules: admins already read
+`lessonRecordings` (unchanged). Lab: `crm-v2/tunni-lab.html` (`?teacher` = the teacher's view, no block).
+
 ## Data and rules
 
 - `lessonRecordings/{invitationId}_{ms}`: `invitationId, teacherUid, teacherName, studentId, studentUid, studentName,
