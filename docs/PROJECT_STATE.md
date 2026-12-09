@@ -1,3 +1,12 @@
+## 2026-12-09 — Makett „Kõne areng” + „Kõne tase praegu” kõigi tundide koondist (agent/kone-areng-tase)
+
+- Main kontrollitud: `da20e34` (2026-12-09). Haru `agent/kone-areng-tase` = baasmakett `229c412` (agent/kone-areng-mockup, ei olnud push'itud) + taseme plokk. Draft-PR.
+- Ainult makett, väljamõeldud andmed (Mari Tamm), admin-only, toote koodi ei muudetud: `docs/review/kone-areng-2026-12/kone-areng-makett.html` + PNG-d (`makett-1200*.png`, `makett-390*.png`, `*-valem.png`).
+- Uus: „Kõne tase praegu” (hinnang + vahemik + usaldus: tunde / õpilase sõnu, esialgne/keskmine/kindel), tase kuude kaupa (iga punkt = kuni selle kuupäevani kogunenud tunnid), üks selgituslause (mis tõstis / hoiab tagasi), siht kursusest (A2→B1 → B1, „sihini veel …”, linnukesed näitajate kaupa). Samm 5 = valemi ettepanek: 6 profiilinäitajat → skaala A2=2/B1=3/B2=4, kaalud 20/20/15/10/25/10 %, aken 120 päeva, värskus pooleneb 30 päevaga, kaal õpilase sõnade järgi (min 80); piirangud (ASR, reeglid ~3/4, ainult kõne).
+- Kontrollid: Playwright 1200 ja 390 — konsoolivigu 0, lehe laius 1200/390 (horisontaalset kerimist pole). Teste ei käivitatud (toote koodi pole).
+- Piirangud: piirid A2/B1/B2 on esialgsed, pole päris andmetega kalibreeritud.
+- Järgmine samm: omanik vaatab `makett-1200-plokk.png` + `makett-1200-valem.png` ja ütleb OK / parandused valemile; siis crm-v2 PR (`speechGrowth()` + `speechLevel()` + komponent + testid), ilma functions'i ja rules'ita.
+
 ## 2026-12-09 — C1 moodul 6, 2. osa (est-c1-056…060) → metoodika v6; moodul 6 strict (agent/c1-m6b-v6)
 
 - Main kontrollitud: 310b8ae (2026-12-09, sisaldab PR 1634 = moodul 6, 1. osa). Haru `agent/c1-m6b-v6`, draft-PR #1635 „C1 module 6 (056–060) to methodology v6”. Roll opetaja-eesti; midagi ei avaldatud, production'it ei puudutatud.
