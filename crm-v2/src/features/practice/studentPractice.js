@@ -13,13 +13,53 @@ import { historyFor, mistakeItems, openItems, TEST_SIZE, testPool, TOPIC_PRACTIC
 
 const COURSE_OF_STEP = { A2: 'a2', B1: 'b1', B2: 'b2', C1: 'c1' };
 
-// the practice course of a card: the level he is working towards (B1 course = A2 → B1, owner 2026-11-02); Estonian only
-export function practiceCourseFor(student) {
+const COURSE_OF_ID = [[/^a2b1-/, 'b1'], [/^b1b2-/, 'b2'], [/^est-c1-/, 'c1'], [/^a2-/, 'a2']];
+// the practice course of a course lesson id (the course files' own ids: a2-001, a2b1-013, b1b2-006, est-c1-004); '' for
+// English and other courses
+export const courseOfLessonId = (id) => (COURSE_OF_ID.find(([re]) => re.test(String(id || ''))) || [])[1] || '';
+// a lesson of the main line ends in a number; side modules (a2b1-s03, b1b2-k04, a2-l02, a2-kt01) do not
+const isSpineId = (id) => /-\d+$/.test(String(id || ''));
+const isHeldLesson = (lesson) => Boolean(lesson?.topicLessonId) && (!lesson.status || lesson.status === 'Toimunud');
+const RECENT_SPINE = 3;
+const HELD_MAJORITY = 2;
+
+/**
+ * The practice course of the lessons held with the teacher (2026-12-09: 22 of 24 practice accounts had no grammar — the
+ * card said A2→B1 while the teacher held a2b1 / b1b2 / a2 lessons, so „Harjuta” loaded a course he had nothing held in
+ * and the grammar lesson came out empty). Same rule as „Õpilase aju” (studentSummary.js heldCourse): the course with
+ * most of his RECENT_SPINE newest held main-line lessons (tie → the card's course if tied, else the newest), when that
+ * course has at least HELD_MAJORITY held main-line lessons. Otherwise: the card's course if anything is held in it,
+ * else the course of his newest held course lesson. '' = nothing held in any practice course.
+ */
+export function heldPracticeCourse(lessons = [], cardCourse = '') {
+  const held = [...lessons].filter(isHeldLesson)
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+    .map((lesson) => ({ id: lesson.topicLessonId, course: courseOfLessonId(lesson.topicLessonId) }))
+    .filter((lesson) => lesson.course);
+  if (!held.length) return '';
+  const seen = new Set();
+  const recent = held.filter((lesson) => isSpineId(lesson.id) && !seen.has(lesson.id) && seen.add(lesson.id)).slice(0, RECENT_SPINE);
+  if (recent.length) {
+    const counts = new Map();
+    recent.forEach((lesson) => counts.set(lesson.course, (counts.get(lesson.course) || 0) + 1));
+    const top = Math.max(...counts.values());
+    const tied = [...counts.keys()].filter((key) => counts.get(key) === top);
+    const key = tied.length === 1 ? tied[0] : tied.includes(cardCourse) ? cardCourse : recent[0].course;
+    const total = new Set(held.filter((lesson) => lesson.course === key && isSpineId(lesson.id)).map((lesson) => lesson.id)).size;
+    if (total >= HELD_MAJORITY) return key;
+  }
+  if (cardCourse && held.some((lesson) => lesson.course === cardCourse)) return cardCourse;
+  return held[0].course;
+}
+
+// the practice course: the course of the lessons he has had with the teacher (heldPracticeCourse), else the level he is
+// working towards (B1 course = A2 → B1, owner 2026-11-02); Estonian only
+export function practiceCourseFor(student, lessons = []) {
   if (!student) return '';
   if (/inglise|english/i.test(mainSubject(student) || student.subject || '')) return '';
   const path = coursePath(student.level, student.targetLevel);
-  if (!path.known) return '';
-  return COURSE_OF_STEP[path.reached ? path.from : path.step] || '';
+  const card = path.known ? COURSE_OF_STEP[path.reached ? path.from : path.step] || '' : '';
+  return heldPracticeCourse(lessons, card) || card;
 }
 
 // his current module: the module of the newest lesson held with the teacher that the course has, else the first module
@@ -49,8 +89,8 @@ export function coveredPool(items = [], lessons = []) {
 }
 
 // whether the step has something to do, without loading the course: a course for his level, or own sentences
-export function sentencesAvailable({ student, words = [], stats = [] }) {
-  return { available: Boolean(practiceCourseFor(student)), own: ownSentencePairs({ words, stats }).length };
+export function sentencesAvailable({ student, lessons = [], words = [], stats = [] }) {
+  return { available: Boolean(practiceCourseFor(student, lessons)), own: ownSentencePairs({ words, stats }).length };
 }
 
 // the Russian meaning of each picture word from the course lesson vocabulary (vocabulary/lessonWords) → { word: 'имя' }
@@ -88,7 +128,7 @@ const heldKey = (lessons = []) => lessons
  * and `covered` = how many of them he has reached. Empty pool when there is no course or nothing held yet.
  */
 export async function loadCoursePool({ student, lessons = [], loaders }) {
-  const course = practiceCourseFor(student);
+  const course = practiceCourseFor(student, lessons);
   const empty = { course, pool: [], moduleId: '', modules: 0, covered: 0 };
   if (!course || !loaders?.[course]) return empty;
   const load = loaders[course];
@@ -141,7 +181,7 @@ export async function loadStudentPractice({ student, lessons = [], words = [], s
   const pairs = ownSentencePairs({ words, stats, schedule: ownSchedule || {}, today, now });
   const formsOf = needsForms(pairs, OWN_MAX) ? await loadForms() : null;
   const own = ownSentenceItems(pairs, { max: OWN_MAX, seed, formsOf });
-  const course = practiceCourseFor(student);
+  const course = practiceCourseFor(student, lessons);
   let lessonItems = [];
   let moduleId = '';
   let focus = '';
