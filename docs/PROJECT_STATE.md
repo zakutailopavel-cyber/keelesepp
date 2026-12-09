@@ -10,6 +10,36 @@
 - Piirangud: b2c1 („Eesti keel C1”) tunde Õppevaras veel pole → B2 kaart näeb „C1 süvakursus”. Kursus valitakse endiselt kaardi järgi, mitte peetud tundide järgi (see on coherence-fix-2 töö).
 - Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast coherence-fix-2 ühendamist lisada `learnerCourse`-i „mitte kaardi tasemest madalam” kaitse omaniku otsuse järgi.
 
+## 2026-12-10 — Süsteemi kaart: ühenduvuse audit (agent/system-map)
+
+- Main kontrollitud: 2b8eba3 (2026-12-10). Haru `agent/system-map`, draft-PR. Roll kontrollija. Ainult docs; kood, reeglid, funktsioonid ja andmed muutmata; production loeti ainult lugemiseks.
+- Tulemus: `docs/SYSTEM_MAP.md` — voogude skeem, tabel mehhanism → tarbija → seis, dublid, täituvus 72 aktiivse õpilase seas, 10 parandust.
+- Suurim leid: Harjutuses 14 päeva jooksul aktiivsest 15-st näevad töötajate riskiloend ja „õpilase pilt” 1 (loevad vana `practice.days`, mitte `learnDays`).
+- Kontrollid: koodi lugemine + productioni koondpäringud; teste ega buildi ei käivitatud (koodi ei muudetud).
+- Riskid: „lugejat ei leitud” põhineb staatilisel otsingul — enne eemaldamist kontrollida uuesti.
+- Järgmine ohutu samm: arendaja teeb paranduse nr 1 eraldi PR-is.
+
+## 2026-12-10 — Tasemetest: omaniku otsused, vorm B, teostusplaan (agent/tasemetest-design, PR 1679)
+
+- Main kontrollitud: eea7ea7 (2026-12-10). Sama haru ja draft-PR 1679 (ei ühendata). Roll metodist. **Ainult dokumendid**; koodi, reegleid, funktsioone ja andmeid ei muudetud.
+- Omaniku otsused 2026-12-10 sisse viidud (`docs/TASEMETEST_DESIGN.md` §9 ja tekst): B2/C1 moodul ~53/62 min jääb; kirjutamist ja rääkimist hindavad **omanik ja süsteem paralleelselt** (`writingLevel` — uus, profile.py + EVKK kirjalikud normid; `speechLevel`), omanik pimesi, tulemusse läheb omaniku hinne, mõlemad salvestatakse, lahknevus → kalibreerimistabel (§3.5); õpetaja ei hinda; häälsalvestused 12 kuud nõusolekuga (laps — vanem), maht ~1–2 MB testi kohta (≤ 7 MB halvimal juhul), 0,15–1,7 GB aastas 10–20 testi/kuu juures, < 0,05 $/kuu — Firebase Storage'ist piisab (§3.4); vanem näeb lihtsustatud tulemust (§4.5); moodul avaneb tasuta **osade kaupa: 1 toimunud tund = 1 osa**, 4 osa = 4 oskust, kaks tõlgendust (T1 valitud, T2 alternatiiv), arvestus kalibreerimisel (`lessonsBefore`, piloodi pool ühe päevaga) (§3.6).
+- Uued failid: `docs/tasemetest/ruuter-B.md` (25 ülesannet, teised teemad, võti nihutatud c poole: a 7 · b 6 · c 12), `docs/tasemetest/b1-moodul-B.md` (kogu B1 vorm B: kuulamise skriptid, kuulutused, artikkel, lünktekst, kiri + hinnatud näidis 8/12, rääkimine, võtmed). Tekstid omad, nimed väljamõeldud, dikteerimist pole.
+- Uus §10 „Teostusplaan”: mis lehtede mootoris on olemas (`examlisten` + `lockPlays`, klipid, `tools/listening-audio` neurokõne, `adsmatch`, `cloze`, `exampart` taimer + `$startedAt`, `examwriting`, `examrubric`, `speaking` + üleslaadimine, device-check, profile.py, EVKK) ja mis puudub (testi audio id-d, kleepimiskeeld, trükkimislogi, testi kõnesalvestus ühe katsega + 12 kuu kustutus, omaniku hindamisekraan + `writingLevel` + kalibreerimistabel, ruuter, avamine tundide järgi, tulemuste kollektsioon) ning PR-ide järjekord.
+- Parandus: vormi A lugemistekstide pikkused olid märgitud valesti (L2 „215” → tegelikult ~170 sõna, L3 ~75); vorm B on tegelike pikkustega paralleelne.
+- Kontrollid: käsitsi — vormi B iga ülesande ühene vastus, võtmete jaotus loetud, tekstide sõnad loetud (`wc -w`). Automaatseid teste pole (ainult md).
+- Piirangud / riskid: vorm B vajab teise autori pimesooritust ja neurokõne kuulamist; T1/T2, arvestatavad tunnid ja piloodi avamine — **täpsustada omanikuga** (§9); `writingLevel` alla ~150 sõna on alati „esialgne”.
+- Järgmine ohutu samm: omanik vastab §9 kolmele täpsustusele; seejärel opetaja-eesti lahendab vormid B pimesi (§8 p 5).
+
+## 2026-12-09 — Tasemetest: adaptiivse tasemetesti disain A1→C1 (agent/tasemetest-design)
+
+- Main kontrollitud: 4660077 (2026-12-09). Haru `agent/tasemetest-design`, draft-PR. Roll metodist. **Ainult dokumendid**: koodi, liidest, reegleid, funktsioone ja andmeid ei muudetud; deploy'd pole vaja.
+- Eesmärk (omanik): esmase hindamise test igale tasemele, et Keeleprofiil saaks 4 oskust (4 × 25 % nagu Harno) + grammatika/sõnavara.
+- Tehtud: `docs/TASEMETEST_DESIGN.md` — 2 etappi: avalik suunamistest (ruuter, 25 ülesannet, 5 tasemeplokki, peatumisreegel, 10–12 min) → taseme moodul A2/B1/B2/C1 kabinetis (kuulamine neurokõnega, lugemine, kirjutamine taimeriga ja kleepimiskeeluga, rääkimine salvestusena; kontrollpunkt pärast autokontrolli osi → madalam moodul). Teisendus „tase · %” (algus 60 %, järgmiseks valmis ≈ 100 %), oskuste profiil, täpsus ± ja ümardamine 5-ni, pank (2 paralleelvormi, eesmärk 3), kalibreerimine (eksperdid → p / r_pb / distraktorid 30+ sooritusest → Rasch ≥ 150), seos Tasememõõdu, `speechLevel`i ja Kokkuvõttega, ülesanded õpetajatele, omaniku otsused.
+- Näidised: `docs/tasemetest/ruuter-A.md` (kogu ruuter + võti), `docs/tasemetest/b1-moodul-A.md` (kogu B1 moodul: kuulamise skriptid, tekstid, kiri, rääkimine, võtmed, skaalad W2/S, 2 hinnatud kirjanäidist). Tekstid omad, tasemele kohandatud, nimed väljamõeldud; Harno materjali pole kopeeritud; dikteerimist pole.
+- Kontrollid: käsitsi — iga ülesande ühene vastus (~10 mitmetähenduslikku mustandit asendatud), võtmed tabelites kontrollitud, B1 tekstide pikkused vastavad Harno B1 nõuetele. Automaatseid teste pole (ainult md).
+- Piirangud: keel vajab teise õpetaja pimesooritust (§8 p 5); neurokõne kuulamine on päris kõnest kergem; rääkimine on monoloog (dialoogi hindab õpetaja 1. tunnis). Praeguse avaliku testi küsimus 8 (kaudne kõneviis) on mitmetähenduslik.
+- Lõpetamata: vorm B (ruuter, B1), moodulid A2/B2/C1, makett, audio, rakendus, piloot.
+- Järgmine ohutu samm: omanik vastab §9 otsustele; seejärel opetaja-eesti teeb ruuteri vormi B ja B1 vormi B.
 ## 2026-12-09 — Avaliku saidi broneerimisvormi pilt vahetub teema järgi (agent/form-pictures)
 
 - Main kontrollitud: 4660077 (2026-12-09). Haru `agent/form-pictures`, draft-PR. Roll arendaja. Ainult avalik sait (www): HTML/CSS/JS + pildid; CRM, reeglid, funktsioonid ja andmed muutmata. **www deploy'd ei tehtud** (ainult omaniku „jah” peale, Vercel CLI).
