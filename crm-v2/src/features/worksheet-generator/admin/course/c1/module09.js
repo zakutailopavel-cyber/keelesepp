@@ -2,7 +2,7 @@
 // data/keelesepp-c1-curriculum-09.json). All three phases. C1 norms as in module 1 (Harno C1: 2-minute talk, 220–260-word
 // texts). Lessons 081–085 are v6 (docs/C1_V6_PLAN.md §8): 081 and 082 have a programme heard once (081 the old recording,
 // 082 a new one); 083 R2, 084 R1, 085 R3; 081 opens the module with the cold task (its parallel belongs in 090).
-// Lessons 086–090 are in module09b.js (still v3; 088 and 089 grammar lessons, 090 the progress check).
+// Lessons 086–090 are in module09b.js (v6: 086 R1, 087 and 089 programmes heard once, 088 R2; 090 the progress check).
 import { B, tag, teach } from '../blocks.js';
 import { homeTask } from '../stationBlocks.js';
 import { LESSONS_B } from './module09b.js';

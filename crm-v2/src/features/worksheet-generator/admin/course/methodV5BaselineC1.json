@@ -32,17 +32,8 @@
     "byGate": {}
   },
   "est-c1-module-09": {
-    "total": 42,
-    "byGate": {
-      "G1": 25,
-      "G2": 1,
-      "G3": 1,
-      "G4": 2,
-      "G6": 1,
-      "G7": 1,
-      "G8": 6,
-      "G10": 5
-    }
+    "total": 0,
+    "byGate": {}
   },
   "est-c1-module-10": {
     "total": 94,

@@ -4519,6 +4519,16 @@
     "seconds": 200.6,
     "hash": "263a7db7b68b5e09436050ecf1f098a82bf65365"
   },
+  "est-c1-087:c1_087_d_debateb": {
+    "src": "/audio/est-c1-087/c1_087_d_debateb.mp3",
+    "seconds": 234.3,
+    "hash": "3d3a960d45d4e249b881fb5bf7a5fa8b69805cda"
+  },
+  "est-c1-089:c1_089_d_mediab": {
+    "src": "/audio/est-c1-089/c1_089_d_mediab.mp3",
+    "seconds": 194.9,
+    "hash": "940bea93717e1d279d09c7261b647d431e0a7121"
+  },
   "est-c1-090:c1_090_p_listen": {
     "src": "/audio/est-c1-090/c1_090_p_listen.mp3",
     "seconds": 233.4,
