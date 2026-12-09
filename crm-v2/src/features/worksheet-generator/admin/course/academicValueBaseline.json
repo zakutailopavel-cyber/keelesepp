@@ -54,6 +54,9 @@
     "*|*|av-examiner",
     "*|*|av-opener"
   ],
+  "en-b2-module-01": [
+    "*|*|av-opener"
+  ],
   "course:enb2": [
     "*|*|av-topics"
   ],

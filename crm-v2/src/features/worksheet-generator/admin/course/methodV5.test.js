@@ -17,9 +17,9 @@ import BASELINE_ENB2 from './methodV5BaselineEnB2.json';
 // prints its gaps (blocks and minutes per sheet, every violation).
 
 describe('strictModulesV5.json', () => {
-  it('lists A2, B1, B2 and C1 module ids of the right course', () => {
-    expect(Object.keys(STRICT_V5).sort()).toEqual(['a2', 'b1', 'b2', 'c1']);
-    for (const course of ['a2', 'b1', 'b2', 'c1']) {
+  it('lists A2, B1, B2, C1 and English B2 module ids of the right course', () => {
+    expect(Object.keys(STRICT_V5).sort()).toEqual(['a2', 'b1', 'b2', 'c1', 'enb2']);
+    for (const course of ['a2', 'b1', 'b2', 'c1', 'enb2']) {
       for (const id of STRICT_V5[course]) {
         const mod = COURSE_MODULES.find((m) => m.MODULE.id === id);
         expect(mod, `${id} is not a course module`).toBeTruthy();

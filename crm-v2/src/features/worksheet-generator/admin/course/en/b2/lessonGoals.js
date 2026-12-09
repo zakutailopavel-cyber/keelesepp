@@ -6,45 +6,49 @@
 //     success: 'The learner writes a 120-word letter that …' },
 export const EN_B2_LESSON_GOALS = {
   // module 1 „Who we are” (en/b2/module01.js)
+  // methodology v6 (docs/EN_V6_PLAN.md): one input a lesson, so the words of the lesson sit in g_read (001) and the
+  // sub-goals are carried by the tasks the v6 lesson keeps (`tags` re-point a kept block to the sub-goal it now serves)
   'en-b2-001': {
     goals: {
-      g_vocab: 'The learner uses words for generations and age (stereotype, generation gap, life expectancy, to take for granted) and forms related words (expect → expectancy).',
-      g_read: 'The learner understands an article and street interviews about generations and explains in their own words why a generation label can mislead (age, period, size).',
+      g_read: 'The learner understands an article about generation labels, explains why a label can mislead (age, period, size) and uses its words (stereotype, life expectancy, to take for granted) and related forms (expect → expectancy).',
       g_notice: 'The learner chooses between the present perfect simple (result, number, state) and continuous (activity, how long) and keeps state verbs simple.',
-      g_use: 'The learner discusses generation labels, agrees on family rules in a role play and presents a 3–4-minute podcast segment comparing two generations.',
+      g_use: 'The learner speaks for two minutes on a statement without help (cold task), presents a three-minute podcast segment comparing two generations and writes the episode web page.',
     },
-    success: 'The learner speaks for three to four minutes comparing their generation with their parents\', gives reasons and uses the present perfect simple and continuous correctly at least four times.',
+    tags: { en_b2_001_d_vocab: 'g_read', en_b2_001_p_forms: 'g_read', en_b2_001_t_exit: 'g_notice' },
+    success: 'The learner speaks for three minutes comparing their generation with their parents\', gives reasons and uses the present perfect simple and continuous correctly at least four times.',
   },
   'en-b2-002': {
     goals: {
-      g_read: 'The learner understands a memoir of 20 June 1992, a radio interview and a model story, and follows the order of events.',
+      g_read: 'The learner understands a memoir of 20 June 1992, follows the order of events and uses the past tenses of a text in an exam-style language task.',
       g_notice: 'The learner tells apart the past simple (events), past continuous (background) and past perfect simple and continuous (earlier events and long actions) and uses time words (by the time, while, as soon as).',
-      g_use: 'The learner tells a story about a day that changed things, discusses which story to print and writes a 140–160-word story with all four past tenses.',
+      g_use: 'The learner revises the episode page, tells a story about a day that changed things and writes it as a 140–160-word story with all four past tenses.',
     },
-    success: 'The learner writes a 140–160-word story with a clear turning moment in which the past perfect shows what had happened earlier.',
+    tags: { en_b2_002_p_text: 'g_read', en_b2_002_t_exit: 'g_notice' },
+    success: 'The learner tells and then writes a 140–160-word story with a clear turning moment in which the past perfect shows what had happened earlier.',
   },
   'en-b2-003': {
     goals: {
-      g_read: 'The learner understands a podcast about turning points, a popular-science text on the reminiscence bump, a life story with gaps and a museum coordinator\'s talk.',
-      g_notice: 'The learner chooses between the past perfect simple and continuous (how long before a past moment, a visible result) and uses phrases for turning points.',
-      g_use: 'The learner talks about turning points, conducts an oral-history interview and writes a 120-word semi-formal letter (state exam writing task 1) to a museum project.',
+      g_read: 'The learner understands a podcast about turning points (heard twice) and uses its key facts (how long, what had happened before) in an oral-history interview.',
+      g_notice: 'The learner chooses between the past perfect simple and continuous (how long before a past moment, a visible result) in situations and in key-word transformations.',
+      g_use: 'The learner revises the story, writes a 120-word semi-formal letter (state exam writing task EW1) to a museum project in class and records the family story at home.',
     },
     success: 'The learner writes a semi-formal letter of about 120 words that covers all four points, has the right opening and closing and uses the past perfect continuous at least once.',
   },
   'en-b2-004': {
     goals: {
-      g_read: 'The learner understands a radio interview with a youth researcher, a 490-word article with Eurostat data on leaving home (state exam reading task 2) and an exchange plan.',
-      g_notice: 'The learner forms question tags after all the module\'s tenses (didn\'t you, hasn\'t she, aren\'t I, shall we, do they) and uses falling and rising tone.',
-      g_use: 'The learner discusses leaving home, talks on a topic card for at least 1 minute 45 seconds, compares two photos (state exam speaking tasks 2 and 1) and writes an opinion piece.',
+      g_read: 'The learner understands a chart and a 490-word article with Eurostat data on leaving home (state exam reading task ER2) and uses one of its facts to explain a choice.',
+      g_notice: 'The learner forms question tags after all the module\'s tenses (didn\'t you, hasn\'t she, aren\'t I, shall we, have they) and checks facts with them in a role play.',
+      g_use: 'The learner revises the letter, compares two photos for at least 1 minute 45 seconds (state exam speaking task ES1) and writes an opinion piece at home.',
     },
-    success: 'The learner compares two photos for at least 1 minute 45 seconds, answers the examiner\'s questions with reasons and checks facts with correct question tags.',
+    tags: { en_b2_004_t_exit: 'g_read', en_b2_004_p_street: 'g_notice' },
+    success: 'The learner compares two photos for at least 1 minute 45 seconds, gives reasons for a choice and checks facts with correct question tags.',
   },
   'en-b2-005': {
     goals: {
-      g_read: 'The learner does three listening tasks and five reading and language tasks in the state exam\'s form, in the given time.',
-      g_notice: 'The learner shows control of the module\'s tenses and question tags in correction, dictation and transformation tasks.',
-      g_use: 'The learner writes a 120-word letter to an organiser and does both speaking tasks of the state exam with at least 1 minute 45 seconds of own talk each.',
+      g_read: 'The learner does one listening part (EL3, heard twice) and one reading part (ER3) of the state exam in the given time.',
+      g_notice: 'The learner shows control of the module\'s tenses and question tags in the parts\' language items.',
+      g_use: 'The learner writes a 120-word letter (EW1), speaks on a topic card (ES2) and repeats the two cold tasks of lesson 001 on a new topic, so the teacher can compare.',
     },
-    success: 'The teacher can place the learner on the B1/B2 line in every part of the exam and names the two weakest skills for the next modules.',
+    success: 'The teacher places the learner on the B1/B2 line in every part of the exam (no part scores 0 points) and names the two weakest skills for the next modules.',
   },
 };
