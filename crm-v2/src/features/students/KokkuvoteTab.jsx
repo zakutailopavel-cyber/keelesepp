@@ -13,7 +13,7 @@ import { extractCourseItems } from '../practice/engine/extract.js';
 import { practiceCourseFor } from '../practice/studentPractice.js';
 import { COURSE_LOADERS } from '../worksheet-generator/admin/course/courseLoaders.js';
 import { describeAutoErrors } from '../worksheet-studio/engine/errorText.js';
-import { REVIEW_KIND, TAG_LABEL, courseSegments, evidenceLine, shortDate, trendOf } from './kokkuvoteView.js';
+import { REVIEW_KIND, TAG_LABEL, courseSegments, evidenceLine, shortDate, speakingFromSpeech, trendOf } from './kokkuvoteView.js';
 import { buildStudentSummary } from './studentSummary.js';
 import './kokkuvote.css';
 
@@ -63,8 +63,10 @@ export default function KokkuvoteTab({ student, lessons = [], user, isAdmin = fa
     const at = now ?? state.data.loadedAt;
     const summary = buildStudentSummary({ student, lessons, assignments, recordings: state.data.recordings, harjuta, course: { curriculum: state.data.curriculum }, now: at, describe: describeAutoErrors });
     const evidence = summary.noData ? '' : evidenceLine({ lessons, assignments, recordings: state.data.recordings, harjutaDays: harjuta.days, now: at });
-    return { summary, evidence };
-  }, [state.data, keep, student, lessons, now]);
+    // „Rääkimine” without worksheet data → the „Kõne tase” level, admins only (the same rule as „Kõne areng” below)
+    const criteria = isAdmin ? speakingFromSpeech(summary.criteria, state.data.recordings, at) : summary.criteria;
+    return { summary: criteria === summary.criteria ? summary : { ...summary, criteria }, evidence };
+  }, [state.data, keep, student, lessons, now, isAdmin]);
 
   if (!studentId) return null;
   if (!view) {
@@ -105,7 +107,16 @@ export function KokkuvoteView({ summary, evidence = '', partial = false, growth 
         <Card className="kokkuvote-card">
           <h2>Suured kriteeriumid</h2><p className="kokkuvote-card__kicker">tase · muutus viimase kuuga</p>
           {criteria.map((c) => {
-            const trend = trendOf(c.trend);
+            const trend = trendOf(c.speech ? c.speech.trend : c.trend);
+            if (c.speech) {
+              return (
+                <div key={c.key} className="kokkuvote-crit" title={c.speech.basis}>
+                  <span className="kokkuvote-crit__label">{c.label}</span>
+                  <span className="kokkuvote-crit__speech"><strong>{c.speech.text}</strong> · {c.speech.note}</span>
+                  <span className={`kokkuvote-crit__trend is-${trend.tone || 'none'}`}>{trend.text}</span>
+                </div>
+              );
+            }
             return (
               <div key={c.key} className={`kokkuvote-crit${c.noData ? ' is-empty' : ''}`} title={c.basis || undefined}>
                 <span className="kokkuvote-crit__label">{c.label}</span>

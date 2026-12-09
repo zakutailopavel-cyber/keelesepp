@@ -44,6 +44,12 @@ buildStudentSummary({ student, lessons, assignments, recordings, harjuta, course
     skillEstimate'i 4 nädala trend (28 päeva). Kui ühes aknas on liiga vähe andmeid → `null`.
   - Kodutöö + Harjuta = kodutööde % ja Harjuta harjumuse % keskmine (kui ainult üks on olemas, siis see).
     Harjuta harjumus: 3 päeva nädalas = 100 % (`HARJUTA_WEEK_GOAL`) — **eeldus, vajab omaniku kinnitust**.
+  - **Rääkimine salvestustest (ainult admin, 2026-12-09):** kui töölehtedel rääkimise andmeid pole (`noData`), lisab
+    vaade (`speakingFromSpeech`, `kokkuvoteView.js`) reale `speech { text, note, trend, basis }` „Kõne taseme” järgi
+    (`lesson-recording/speechLevel.js` v2, samad salvestused): `text` = tase või vahemik („A2+ … B1”), `note` =
+    „tundide salvestustest” (usaldus keskmine / kindel) või „esialgne”; `trend` = astmete vahe 30 päeva tagusega (siis
+    taset polnud → `null`). `buildStudentSummary`, otsuse lause ja `parentText` jäävad töölehtede andmetele; õpetaja
+    näeb rida nagu enne (nagu „Kõne areng” — ainult admin).
 - `mistakes[≤4] { key, label, ruleId, count, sources, example {wrong, right} }` — viimase 5 toimunud tunni ajast
   (päevik + salvestused; tunde pole → 30 päeva): salvestuste `analysis.errors` (ilma `unsure`) ja töölehtede
   `errorLog`. Rühmitus: grammatikareegel `ruleForFix(said, corrected)`; kui reeglit ei leia, analüsaatori vealiik

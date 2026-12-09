@@ -1,3 +1,13 @@
+## 2026-12-09 — „Kokkuvõte”: „Rääkimine” kõne tasemest, kui töölehtedel andmeid pole (agent/rakimine-from-speech)
+
+- Main kontrollitud: e910d37 (2026-12-09). Haru `agent/rakimine-from-speech`, draft-PR (vt GitHub). Roll arendaja. Ainult sait; reegleid ega functions'it ei muudetud, deploy'd pole vaja.
+- Probleem: vahelehel „Kokkuvõte” oli „Rääkimine” = „andmeid pole”, kuigi allpool „Kõne tase” (speechLevel v2) arvutab taseme salvestatud tundidest.
+- Lahendus: `speakingFromSpeech(criteria, recordings, now)` (`students/kokkuvoteView.js`) — kui töölehtedel rääkimise andmeid pole ja vähemalt üks v2 tund loeb: rea sisu „A2+ · tundide salvestustest” (usaldus keskmine / kindel) või „… · esialgne”; trend = astmete vahe 30 päeva tagusega (▲ 1); `title` = tunde, sõnu, usaldus. Ainult admin (`isAdmin`, nagu „Kõne areng”); õpetaja näeb „andmeid pole” nagu enne (Kokkuvõtet näevad ka õpetajad). Rea paigutus sama (grid, üks uus klass `kokkuvote-crit__speech`); otsuse lause, „Vanema aruanne” ja `buildStudentSummary` ei muutu.
+- Failid: `crm-v2/src/features/students/KokkuvoteTab.jsx`, `kokkuvoteView.js`, `kokkuvote.css`, uus test `speakingFromSpeech.test.jsx`, labor `src/test/kokkuvoteLab/main.jsx` (`&role=teacher`), `docs/KOKKUVOTE_MODEL.md`, ekraanipildid `docs/review/rakimine-from-speech/` (väljamõeldud andmed).
+- Kontrollid: `npx vitest run src/features/students src/features/lesson-recording` → 68 faili, 483 testi läbi; `npm run lint` → 0 viga (117 vana hoiatust); `npm run build` → läbi. Labor (`kokkuvote-lab.html?view=growth`, 1200 / 390 px): admin „A2+ … B1 · tundide salvestustest ▲ 1”, `&lessons=4` „A2+ · esialgne”, `&role=teacher` „andmeid pole”.
+- Piirangud: trend on astmetes (mitte protsentides) — sama veerg; tase ei mõjuta otsuse lauset ega värvi. „Mozg” makett (viis lampi) ootab omaniku OK-d, see PR seda ei joonista.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast ühendamist tavaline saidi väljalase.
+
 ## 2026-12-09 — „Kuu kokkuvõte vanemale” telefonis: nupud veerus (agent/kuu-kokkuvote-390)
 
 - Main kontrollitud: 949ba3d (2026-12-09). Haru `agent/kuu-kokkuvote-390`, draft-PR. Roll arendaja. Ainult sait (CSS + kaks klassinime), reegleid ega functions'it ei muudetud, deploy'd pole vaja.
