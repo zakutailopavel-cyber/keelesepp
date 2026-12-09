@@ -19,6 +19,22 @@
 - Piirangud: keel vajab teise õpetaja pimesooritust (§8 p 5); neurokõne kuulamine on päris kõnest kergem; rääkimine on monoloog (dialoogi hindab õpetaja 1. tunnis). Praeguse avaliku testi küsimus 8 (kaudne kõneviis) on mitmetähenduslik.
 - Lõpetamata: vorm B (ruuter, B1), moodulid A2/B2/C1, makett, audio, rakendus, piloot.
 - Järgmine ohutu samm: omanik vastab §9 otsustele; seejärel opetaja-eesti teeb ruuteri vormi B ja B1 vormi B.
+## 2026-12-09 — Avaliku saidi broneerimisvormi pilt vahetub teema järgi (agent/form-pictures)
+
+- Main kontrollitud: 4660077 (2026-12-09). Haru `agent/form-pictures`, draft-PR. Roll arendaja. Ainult avalik sait (www): HTML/CSS/JS + pildid; CRM, reeglid, funktsioonid ja andmed muutmata. **www deploy'd ei tehtud** (ainult omaniku „jah” peale, Vercel CLI).
+- Tulemus: vormi „Broneeri esimene tund” pilt vahetub kiibi järgi (fade 200 ms, alt ET/RU, eellaadimine pärast `load`-i) kõigil 11 vormiga lehel. Eesti keel ja 9. kl eksam said sobiva õpikupildi; Inglise keel ajutise; Matemaatika ja Lasteklubi näitavad vana pilti, kuni uued on genereeritud (lähteülesanded `docs/SITE_FORM_PICTURES.md`). Uusi pilte ei genereeritud: õpiku viis (ChatGPT/Codex pildiloome) pole arendaja rollile kättesaadav.
+- Failid: `site-form.js` (`PICS`), `site.css` (`.book img` fade), 11 lehte (`<img src>` + `width/height`), `site-art/form/{eesti,inglise,eksam9,default}.webp` (37–57 KB), `docs/SITE_FORM_PICTURES.md`, `docs/review/form-pictures-2026-12/`. `.vercelignore` muutmata (`/site-art` on juba lubatud).
+- Kontrollid: `node --check site-form.js` → OK; Playwright (failid kettalt `page.route` kaudu) 1200 ja 390 px, 5 olekut → õige `src`/alt, fade keskel opacity 0,24, lõpus 1; ET→RU lüliti muudab alt-i; `?aine=eksam9` → `eksam9.webp`; `ru/lasteklubi.html` vene alt; 11 lehe eelvalitud pilt õige; lehe JS-vigu 0.
+- Piirangud: telefonis on pilt kiipide kohal, seega vahetus pole kiibi klõpsamisel nähtav. Vana `site-art/a2-012-kasuta-1.webp` jääb alles (`default.webp` on selle väiksem koopia).
+- Järgmine ohutu samm: omanik vaatab maketi (`docs/review/form-pictures-2026-12/00-overview.png`) ja ütleb OK; siis genereerida 3 pilti lähteülesannete järgi ja lisada `PICS`-i.
+## 2026-12-09 — Keeleprofiil samm 2: tase · % taseme sees + Harno üldtase (agent/level-percent)
+
+- Main kontrollitud: 4660077 (2026-12-09). Haru `agent/level-percent`, draft-PR. Roll arendaja. Ainult puhtad funktsioonid + docs: liides, reeglid, funktsioonid ja Firestore'i andmed muutmata; deploy'd pole vaja.
+- Tulemus: `crm-v2/src/features/learner/levelPercent.js` — `levelPercent(score, {points})` → `{level, pct (5 kaupa, ≤ 95), step, confidence, provisional, text}`; `examPct`, `examAt` (Harno: keskmine ≥ 60 ja ükski oskus pole üle taseme allpool); `overallLevel({kuulamine, lugemine, kirjutamine, raakimine})` → üldtase, % = keskmine − L, kindlus (brainSummary.confidenceOf), `missing`, `exam`, `next`. Mudel ja omaniku otsused: `docs/KEELEPROFIIL.md`.
+- Failid: `crm-v2/src/features/learner/{levelPercent.js,levelPercent.test.js}`, `docs/KEELEPROFIIL.md`, see kirje.
+- Kontrollid: vitest `src/features/learner/levelPercent` → 14 testi läbi (maketi näited: 2,74 → A2 · 75; B1 · 75 ja B2-eksam 51); vitest `src/features/learner` + `src/features/students` → 58 faili, 474 testi läbi; `npm run lint` → 0 viga (118 vana hoiatust); `npm run build` → läbi.
+- Piirangud: funktsioone ei kasuta veel ükski ekraan; kuulamise/lugemise/kirjutamise skoore pole veel (sammud 1 ja 3).
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; siis samm 1 (kirjutamine EVKK + AI-tuvastus) omaniku „jah”-iga production'i kirjutamisele.
 
 ## 2026-12-09 — Kõneprofiili informatiivsed mõõdikud ilma kaaluta (agent/speech-info-fields)
 
