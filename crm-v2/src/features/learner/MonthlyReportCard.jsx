@@ -8,6 +8,7 @@ import { lessonRecordingsService } from '../../services/firebase/lessonRecording
 import { lessonSummariesService } from '../../services/firebase/lessonSummaries.js';
 import { messagesService } from '../../services/firebase/messages.js';
 import { parentReportsService } from '../../services/firebase/parentReports.js';
+import { parentSpeechService } from '../../services/firebase/parentSpeech.js';
 import { studentWordsService } from '../../services/firebase/studentWords.js';
 import { localDate } from '../../utils/localDate.js';
 import { courseTarget } from '../lesson-recording/speechLevelView.js';
@@ -24,6 +25,7 @@ const api = {
   recordings: (id, user) => lessonRecordingsService.listForStudent({ studentId: id, user, isAdmin: true }),
   reports: (id) => parentReportsService.listForStudent(id),
   markSent: (input) => parentReportsService.markSent(input),
+  publishSpeech: (input) => parentSpeechService.publish(input),
   send: (data, user) => messagesService.send(data, user),
 };
 const SOURCES = ['words', 'assignments', 'homework', 'lessons', 'summaries', 'recordings'];
@@ -97,10 +99,17 @@ export default function MonthlyReportCard({ student, user, repository = api, now
   const record = async (channel) => {
     const saved = await repository.markSent({ studentId: student.id, month: draftMonth, language, text, channel, user });
     setHistory((list) => [saved, ...list]);
+    // the family's cabinet „Kõne” shows the speech part of the summary just sent (only when it is in the letter)
+    let lost = '';
+    if (speech && withSpeech && speechOk) {
+      await Promise.resolve().then(() => repository.publishSpeech?.({ studentId: student.id, month: draftMonth, language, speech, changes, user }))
+        .catch(() => { lost = ' Kõne osa ei jõudnud vanema kabinetti (proovi hiljem uuesti).'; });
+    }
+    return lost;
   };
   const markSent = async () => {
     setBusy('mark'); setNotice('');
-    try { await record('copy'); setText(null); setNotice('Märgitud saadetuks.'); } catch (error) { setNotice(error?.message || 'Ei saanud märkida.'); } finally { setBusy(''); }
+    try { const lost = await record('copy'); setText(null); setNotice(`Märgitud saadetuks.${lost}`); } catch (error) { setNotice(error?.message || 'Ei saanud märkida.'); } finally { setBusy(''); }
   };
   const send = async () => {
     if (!(await askConfirm('Saada see kokkuvõte õpilase vestlusesse (vanem näeb seda „Suhtlus” all)?'))) return;

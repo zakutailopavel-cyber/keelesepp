@@ -1,3 +1,11 @@
+## 2026-12-09 — „Kokkuvõte vanemale”, PR 2/3: reeglid `parentSpeech` + kabinetti avaldamine (agent/vanema-kokkuvote-rules)
+
+- Main kontrollitud: f23ef41 (2026-12-09). Haru `agent/vanema-kokkuvote-rules` on PR 1 (`agent/vanema-kokkuvote-ui`) peal; draft-PR baas = PR 1 haru. Ühendada pärast PR 1-t.
+- `firestore.rules`: uus `parentSpeech/{studentId}` — loeb ainult kaardi VANEM (`linkedParentId` / `parentUid` / `guardianUid` / `linkedParentIds`, uus abifunktsioon `parentOfStudent`) ja admin; õpilane, õpetaja ja teine pere ei loe. Kirjutab ainult admin: teadaolevad võtmed, `studentId` = dokumendi id, kuu `YYYY-MM`, keel et / ru, `speech` ainult numbrivõtmed (≤ 6 kuud), `changes` ≤ 3, `byUid` = kirjutaja. Järgmine kokkuvõte kirjutab üle; ajalugu jääb `parentReports`-i. `parentReports` reegleid ei muudetud.
+- Klient: `services/firebase/parentSpeech.js` `publish` + `parentSpeechRecord`; `MonthlyReportCard` avaldab kõne osa kabinetti pärast „Märgi saadetuks” / „Saada õpilase vestlusesse” ainult siis, kui osa on kirjas (linnuke) ja kiri on et / ru; viga → teade „Kõne osa ei jõudnud vanema kabinetti”.
+- Kontrollid: emulaator (firebase-tools, Java 21, eraldi pordid 8391 / 9391) `functions/parent-reports-emulator.integration.js` → 2 testi, 2 läbi (uus: `parentSpeech` 17 kontrolli); vitest `src/features/learner src/features/parents` → 108 / 108; eslint muudetud failid 0 viga.
+- NB reeglite suurus: lisatud ≈ 2,3 kB lähteteksti; viimane mõõt (PR 1652) jättis varu ≈ 6,4 kB. Enne deploy'd mõõta `rules-size-probe-c1939a`-s (vt memory) — EI mõõdetud.
+- Järgmine ohutu samm: kontrollija → omaniku „jah” → rules deploy → „Deploy complete” → `docs/DEPLOY_LEDGER.md` → alles siis sait (PR 1 + 2).
 ## 2026-12-09 — „Kokkuvõte vanemale”, PR 1/3: kõne areng kirjas + eelvaade + kabinet „Keeleoskus · Kõne” (agent/vanema-kokkuvote-ui)
 
 - Main kontrollitud: f23ef41 (2026-12-09). Haru `agent/vanema-kokkuvote-ui`, draft-PR (vt GitHub). Makett PR #1639, omanik 2026-12-09 „да”; kabinetis „B1 keeleoskus” + „Kuidas … räägib” ÜHES kaardis kahe vahelehega (omaniku otsus).
