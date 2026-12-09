@@ -611,7 +611,8 @@ function ekiGrammar(profile, key) {
 // are the most reliable errors. Its own corrections are not used: in tests its Estonian was weaker than the GEC model's.
 function reviewPrompt(items = []) {
   // an error from a sentence with unsure words (2026-12-10) is marked, so the model weighs a possible mishearing
-  const list = items.map((e, i) => `${i + 1}. сказал(а): «${e.said}» → исправлено: «${e.corrected}»${e.unsure ? ' (распознавание неуверенное)' : ''}`).join('\n');
+  // a form close to a worksheet word (gecGuard.js, 2026-12-10) is the learner's try at the lesson word, not garbage
+  const list = items.map((e, i) => `${i + 1}. сказал(а): «${e.said}» → исправлено: «${e.corrected}»${e.unsure ? ' (распознавание неуверенное)' : ''}${e.lessonWord ? ` (слово из листа урока: «${e.lessonWord.sheet}»)` : ''}`).join('\n');
   return `Ты опытный преподаватель эстонского языка. Ниже автоматические исправления речи ученика на уроке. Фразы получены распознаванием речи, поэтому часть «ошибок» — ошибки распознавания (бессмыслица, обрывки, повторы, русские слова) или неудачные исправления.
 Для КАЖДОЙ строки верни вердикт:
 - "real" — настоящая ошибка ученика, исправление верное;
@@ -644,6 +645,8 @@ function applyReview(errors = [], reviewed = [], verdicts = new Map()) {
   for (const e of errors) {
     const v = byItem.get(e);
     if (!v || v.verdict === 'real') { kept.push(e); continue; }
+    // a try at a worksheet word (lessonWord) is never thrown away as garbage: kept for the teacher to check
+    if (v.verdict === 'noise' && e.lessonWord) { doubtful += 1; kept.push({ ...e, unsure: true, review: v.why }); continue; }
     if (v.verdict === 'noise') { dropped.push({ said: e.said, corrected: e.corrected, why: v.why }); continue; }
     doubtful += 1;
     kept.push({ ...e, unsure: true, review: v.why });

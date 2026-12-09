@@ -300,3 +300,107 @@ def test_r1_unknown_forms_are_not_past_tense_errors_on_the_map():
     assert any(e['kind'] == 'form' for e in p['errors'])
     row = next(m for m in p['map'] if m['key'] == 'lihtminevik')
     assert row['errors'] == 0 and row['state'] == 'uses'
+
+
+# ── revision 2 (methodist's review 2026-12-10): new rules, the GEC guard and learning points; fictional sentences ──
+def kinds(sentence, sheet=None, prev=''):
+    return [k for k, _ in sp.analyse_sentence(sentence, sp.is_question_sentence(sentence), sheet, prev)[1]]
+
+
+def test_r2_missing_copula():
+    for wrong in ['Bussi piletid väga kallid.', 'Eesti keel väga raske.', 'Ja see ka hea.', 'Minu korter liiga väike.']:
+        assert 'copula' in kinds(wrong), wrong
+    for ok in ['Bussi piletid on väga kallid.', 'Väga hea idee.', 'Kõik väga hästi.', 'Ilus ilm täna.', 'Minu nimi Mari.',
+               'Kõik selge, aitäh.', 'Mis see on?', 'Raamat laual.', 'Ma ei tea.', 'Kas see kallis?']:
+        assert 'copula' not in kinds(ok), ok
+
+
+def test_r2_comparative_after_vaga_is_an_error_alone_only_a_hint():
+    assert 'comp' in kinds('Täna on ilm väga külmem.')
+    for ok in ['Rong on palju kiirem kui buss.', 'Ta on minust vanem.', 'Ma tahan suuremat korterit.', 'See on parem.',
+               'Buss on veel aeglasem.']:
+        assert 'comp' not in kinds(ok), ok
+    words, found, uses, hints = sp.analyse_sentence('See on aeglasem süsteem.', False)
+    assert hints == [('compAlone', 'aeglasem')] and not found
+    # the teacher asked a comparison: the answer is not a hint
+    assert sp.analyse_sentence('See on aeglasem süsteem.', False, None, 'Kumb on kiirem, buss või rong?')[3] == []
+    p = sp.lesson_profile(lines_of(['See on aeglasem süsteem.'] + OWN))
+    assert p['hints'][0]['kind'] == 'compAlone' and all(e['kind'] != 'compAlone' for e in p['errors'])
+
+
+def test_r2_sellest_as_a_reason():
+    assert kinds('Mul oli pass kadunud ja sellest ma pöördusin politseisse.') == ['conn']   # not also V2
+    for ok in ['Sellest me räägime homme.', 'Sellest sai hea film.', 'Sellest ajast ma elan Tartus.',
+               'Sellest, et ta haige oli, ma ei teadnud.', 'Seepärast ma pöördusin politseisse.', 'Sellest.']:
+        assert 'conn' not in kinds(ok), ok
+
+
+SHEET2 = 'Ühistu juhatus teavitab elanikke remondist. Kord aastas toimub üldkoosolek, kus kõik osalevad.'
+
+
+def test_r2_unknown_form_of_a_worksheet_word_is_the_lessons_form_error():
+    sheet = sp.sheet_vocabulary([SHEET2])
+    words, found, uses, hints = sp.analyse_sentence('Juhatus teavitab elanikute remondist.', False, sheet)
+    assert found == [('lessonForm', 'elanikute (lehel: elanikke)')]
+    assert sp.analyse_sentence('Mingi plõksimaja oli seal.', False, sheet)[1] == [('form', 'plõksimaja')]
+    assert sp.sheet_form('elanikute', {}) is None
+
+
+def test_r2_learning_point_when_the_learner_tries_three_forms_in_a_row():
+    lines = [{'text': t, 'startMs': ms, 'prev': 'Keda juhatus teavitab?'} for t, ms in [
+        ('Ma loen edasi teksti.', 0), ('Elanikuid.', 10000), ('Eleanike.', 15000), ('Elanike on remont.', 20000),
+        ('Elanikke.', 30000)]] + lines_of(OWN)
+    p = sp.lesson_profile(lines, sources=[SHEET2])
+    assert len(p['learningPoints']) == 1
+    lp = p['learningPoints'][0]
+    assert lp['forms'][:4] == ['elanikuid', 'eleanike', 'elanike', 'elanikke'] and lp['tries'] == 4
+    assert lp['last'] == 'elanikke' and lp['lastKnown'] and lp['startMs'] == 10000 and lp['endMs'] == 30000
+    # the same word in long own sentences (talking about Eesti) is not a learning point
+    talk = lines_of(['Ma elan Eestis juba kaua.', 'Eesti keel on mulle tähtis.', 'Eestlased on rahulikud inimesed.'] + OWN)
+    assert sp.lesson_profile(talk)['learningPoints'] == []
+
+
+def guard(said, corrected, sources=None):
+    return sp.gec_guard([{'said': said, 'corrected': corrected}], sources)[0]
+
+
+def test_r2_gec_guard_drops_a_correct_partitive_made_nominative():
+    assert guard('Eesti probleeme.', 'Eesti probleemid.')['verdict'] == 'drop'
+    assert guard('Ma ostsin leiba ja piima.', 'Ma ostsin leiva ja piima.')['verdict'] == 'drop'
+    mixed = guard('See võiks teha uut probleem.', 'See võib tekitada uue probleemi.')
+    assert mixed['verdict'] == 'check' and 'osastav' in mixed['reason'] and 'corrected' not in mixed
+    assert guard('Vajavad muutused.', 'Vajavad muutusi.')['verdict'] == 'keep'          # nominative → partitive stays
+    assert guard('Ma läksin kool.', 'Ma läksin kooli.') == {'verdict': 'keep'}
+
+
+def test_r2_gec_guard_drops_a_made_up_word_and_marks_a_guess():
+    assert guard('Teha uut pasikart.', 'Teha uus pasikart.')['verdict'] in ('drop', 'check')
+    made_up = guard('Mul on vaja inikart.', 'Mul on vaja inimkart.')
+    assert made_up == {'verdict': 'drop', 'reason': 'sõna pole sõnastikus'}
+    assert guard('Kus olukusse.', 'Kus olukord?') == {'verdict': 'check', 'reason': 'tuvastus ebakindel'}
+
+
+def test_r2_gec_guard_keeps_a_try_at_a_worksheet_word():
+    v = guard('Juhatus teavitab elanikute remondist.', 'Juhatus teavitab elanike remondist.', [SHEET2])
+    assert v == {'verdict': 'keep', 'lessonWord': {'said': 'elanikute', 'sheet': 'elanikke'}}
+
+
+def test_r2_gec_guard_on_the_command_line():
+    out = subprocess.run([sys.executable, str(HERE / 'profile.py')], capture_output=True, text=True, check=True,
+                         input=json.dumps({'gec': [{'said': 'Eesti probleeme.', 'corrected': 'Eesti probleemid.'}], 'sources': []}))
+    assert json.loads(out.stdout) == {'gec': [{'verdict': 'drop', 'reason': 'osastav oli õige'}]}
+
+
+def test_r2_missing_copula_is_not_judged_on_fragments_or_misheard_words():
+    for skip in ['No ja, ja v plõksene, et parasjagu.', 'Minu korter plõksi väike.']:
+        assert 'copula' not in kinds(skip), skip
+
+
+def test_r2_missing_copula_in_one_clause_of_a_longer_sentence():
+    assert 'copula' in kinds('Bussi piletid väga kallid, sest see ongi kallis linn.')
+    assert 'copula' not in kinds('Bussi piletid on väga kallid, sest see ongi kallis linn.')
+
+
+def test_r2_gec_guard_keeps_a_long_correction_with_real_errors_next_to_a_guess():
+    v = guard('Nad otsivad koht, kus saavad peidama ja tundma rõõmupidu.', 'Nad otsivad kohta, kus saavad peituda ja tunda rõõmupidustust.')
+    assert v['verdict'] == 'check'
