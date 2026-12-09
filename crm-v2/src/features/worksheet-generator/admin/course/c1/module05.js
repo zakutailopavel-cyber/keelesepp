@@ -1,7 +1,7 @@
 // C1 course, module 5 „Töö, professionaalne suhtlus ja organisatsioon” (est-c1-041…050,
 // data/keelesepp-c1-curriculum-05.json). All three phases. C1 norms as in module 1 (Harno C1: 2-minute talk, 220–260-word
-// texts). 041–045 are v6 lessons (docs/C1_V6_PLAN.md §8): 042 has a radio programme and 044 a meeting heard once; 048
-// and 049 are grammar lessons; 050 is the progress check. Lessons 046–050 are in module05b.js.
+// texts). All ten lessons are v6 (docs/C1_V6_PLAN.md §8): 042 has a radio programme and 044 a meeting heard once; 048
+// and 049 are grammar lessons; 050 is the progress check (parallel of 041's cold task). Lessons 046–050 are in module05b.js.
 import { B, tag, teach } from '../blocks.js';
 import { homeTask } from '../stationBlocks.js';
 import { LESSONS_B } from './module05b.js';
