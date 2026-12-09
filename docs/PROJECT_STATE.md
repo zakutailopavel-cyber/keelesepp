@@ -1,3 +1,14 @@
+## 2026-12-10 — Tasemetest: omaniku otsused, vorm B, teostusplaan (agent/tasemetest-design, PR 1679)
+
+- Main kontrollitud: eea7ea7 (2026-12-10). Sama haru ja draft-PR 1679 (ei ühendata). Roll metodist. **Ainult dokumendid**; koodi, reegleid, funktsioone ja andmeid ei muudetud.
+- Omaniku otsused 2026-12-10 sisse viidud (`docs/TASEMETEST_DESIGN.md` §9 ja tekst): B2/C1 moodul ~53/62 min jääb; kirjutamist ja rääkimist hindavad **omanik ja süsteem paralleelselt** (`writingLevel` — uus, profile.py + EVKK kirjalikud normid; `speechLevel`), omanik pimesi, tulemusse läheb omaniku hinne, mõlemad salvestatakse, lahknevus → kalibreerimistabel (§3.5); õpetaja ei hinda; häälsalvestused 12 kuud nõusolekuga (laps — vanem), maht ~1–2 MB testi kohta (≤ 7 MB halvimal juhul), 0,15–1,7 GB aastas 10–20 testi/kuu juures, < 0,05 $/kuu — Firebase Storage'ist piisab (§3.4); vanem näeb lihtsustatud tulemust (§4.5); moodul avaneb tasuta **osade kaupa: 1 toimunud tund = 1 osa**, 4 osa = 4 oskust, kaks tõlgendust (T1 valitud, T2 alternatiiv), arvestus kalibreerimisel (`lessonsBefore`, piloodi pool ühe päevaga) (§3.6).
+- Uued failid: `docs/tasemetest/ruuter-B.md` (25 ülesannet, teised teemad, võti nihutatud c poole: a 7 · b 6 · c 12), `docs/tasemetest/b1-moodul-B.md` (kogu B1 vorm B: kuulamise skriptid, kuulutused, artikkel, lünktekst, kiri + hinnatud näidis 8/12, rääkimine, võtmed). Tekstid omad, nimed väljamõeldud, dikteerimist pole.
+- Uus §10 „Teostusplaan”: mis lehtede mootoris on olemas (`examlisten` + `lockPlays`, klipid, `tools/listening-audio` neurokõne, `adsmatch`, `cloze`, `exampart` taimer + `$startedAt`, `examwriting`, `examrubric`, `speaking` + üleslaadimine, device-check, profile.py, EVKK) ja mis puudub (testi audio id-d, kleepimiskeeld, trükkimislogi, testi kõnesalvestus ühe katsega + 12 kuu kustutus, omaniku hindamisekraan + `writingLevel` + kalibreerimistabel, ruuter, avamine tundide järgi, tulemuste kollektsioon) ning PR-ide järjekord.
+- Parandus: vormi A lugemistekstide pikkused olid märgitud valesti (L2 „215” → tegelikult ~170 sõna, L3 ~75); vorm B on tegelike pikkustega paralleelne.
+- Kontrollid: käsitsi — vormi B iga ülesande ühene vastus, võtmete jaotus loetud, tekstide sõnad loetud (`wc -w`). Automaatseid teste pole (ainult md).
+- Piirangud / riskid: vorm B vajab teise autori pimesooritust ja neurokõne kuulamist; T1/T2, arvestatavad tunnid ja piloodi avamine — **täpsustada omanikuga** (§9); `writingLevel` alla ~150 sõna on alati „esialgne”.
+- Järgmine ohutu samm: omanik vastab §9 kolmele täpsustusele; seejärel opetaja-eesti lahendab vormid B pimesi (§8 p 5).
+
 ## 2026-12-09 — Tasemetest: adaptiivse tasemetesti disain A1→C1 (agent/tasemetest-design)
 
 - Main kontrollitud: 4660077 (2026-12-09). Haru `agent/tasemetest-design`, draft-PR. Roll metodist. **Ainult dokumendid**: koodi, liidest, reegleid, funktsioone ja andmeid ei muudetud; deploy'd pole vaja.

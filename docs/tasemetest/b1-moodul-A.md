@@ -12,6 +12,8 @@ kuulamine → lugemine → kirjutamine → rääkimine на экране так,
 | 3 Kirjutamine | 15 мин | 1 письмо ~100 слов, 4 пункта | 12 (W2) | 25 |
 | 4 Rääkimine | ~7 мин | R1 разминка (без оценки) · R2 3 вопроса · R3 выбор и обоснование · R4 сообщение на автоответчик | 20 (S) | 25 |
 
+Каждая часть — отдельный заход со своим таймером; часть N открывается после N-го проведённого урока (`TASEMETEST_DESIGN.md` §3.6).
+
 Пересчёт: часть = сырые / максимум × 25; итог = сумма (0–100). Перевод в „tase · %” — `TASEMETEST_DESIGN.md` §4.
 
 ---
@@ -144,7 +146,7 @@ Juhend: „Loe kuulutusi A–F. Milline kuulutus sobib igale inimesele? Üks kuu
 
 (B on üle. Distraktorid: B ↔ 16 „lapse asjad”, aga müük; E ↔ 17 „töö”, aga teenus.)
 
-### L2 · Artikkel (5 × 1 p) · 215 sõna
+### L2 · Artikkel (5 × 1 p) · ~170 sõna (2026-12-10: loetud üle, varem märgitud „215”)
 
 Juhend: „Loe artiklit. Vali õige vastus.”
 
@@ -182,7 +184,7 @@ a) noored töötajad · b) lapsevanemad · c) teadlased — **b**
 24. Mida arvavad teadlased?
 a) See sobib igale töökohale. · b) See sobib paremini tööle, kus loeb tulemus. · c) See tuleks keelata. — **b**
 
-### L3 · Lünktekst (6 × 1 p) · ~120 sõna
+### L3 · Lünktekst (6 × 1 p) · ~75 sõna
 
 Juhend: „Loe teksti. Vali igasse lünka sobiv variant.” (Задания размечены как G — идут и в профиль „grammatika”.)
 
@@ -207,7 +209,7 @@ Juhend: „Loe teksti. Vali igasse lünka sobiv variant.” (Задания ра
 ## 3. osa · Kirjutamine (12 punkti) · 15 min
 
 Защита: вставка (paste/drop) выключена, счётчик слов, таймер 15 мин, после таймера поле закрывается и текст
-сохраняется. Журнал набора: время, паузы > 60 с, попытки вставки (для учителя, `TASEMETEST_DESIGN.md` §5.3).
+сохраняется. Журнал набора: время, паузы > 60 с, попытки вставки (только владелец/админ, `TASEMETEST_DESIGN.md` §3.3).
 
 **Ülesanne.**
 
@@ -229,8 +231,8 @@ Juhend: „Loe teksti. Vali igasse lünka sobiv variant.” (Задания ра
 | Grammatika ja õigekiri | vead ei sega, B1 vormid (minevik, tingiv, käänded) enamasti õiged | vigu palju, aga mõte selge | vead segavad kohati | ei saa aru |
 
 Правила: < 30 слов → вся часть 0 (но Harno «ни одна часть не 0» в итог не тянем — это тест, не экзамен, §4.4);
-> 150 слов не штрафуем, но оцениваем первые ~130. Текст оценивает учитель (или админ) в течение 2 рабочих дней;
-каждый 5-й текст — второй оценщик (§6.4).
+> 150 слов не штрафуем, но оцениваем первые ~130. Текст оценивает владелец в течение 2 рабочих дней, вслепую;
+параллельно система (`writingLevel`, §3.5 дизайна); учитель не оценивает.
 
 **Näidis 1 — 11/12 (sisu 3 · ülesehitus 3 · sõnavara 3 · grammatika 2)** · 104 sõna
 
@@ -266,8 +268,8 @@ Vead: „käin jooga” (→ joogas), „esmaspäev” (→ esmaspäeviti), „t
 
 Запись в браузере (микрофон, разрешение один раз, проверка звука 5 с). Вопросы звучат голосом (neurokõne) и видны
 текстом. Каждую запись можно начать один раз; переписывать нельзя (как на экзамене). Таймер видно.
-Оценивает учитель по шкале S (`RUBRIC_SCALES.S`, 4 × 0–5 = 20), слушая все записи подряд как один ответ.
-`speechLevel` — второй, справочный сигнал (§5.4).
+Оценивает владелец по шкале S (`RUBRIC_SCALES.S`, 4 × 0–5 = 20), слушая все записи подряд как один ответ;
+параллельно и вслепую — система (`speechLevel`, §3.5 дизайна). Учитель не оценивает.
 
 **R1 · Tutvustus (30 s, ei hinnata).**
 „Räägi lühidalt endast: kes sa oled, kus sa elad ja mida sa teed.”
