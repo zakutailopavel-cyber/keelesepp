@@ -3,6 +3,8 @@
 // Vabamorf + 12 rules, no AI). Pure functions only: no Firestore, no React. A lesson without a profile (older lessons,
 // not Estonian, too little speech) gives null, and the window shows no block at all.
 
+import { allTimeLines, lessonPoint } from './speechGrowth.js';
+
 const STATES = ['uses', 'errors', 'avoids'];
 // the error kinds of profile.py → the construction row (profile.map key) they belong to
 const KIND_ROW = { v2: 'v2', agree: 'olevik', form: 'lihtminevik', tense: 'taisminevik', neg: 'eitus', inf: 'infinitiiv',
@@ -45,12 +47,12 @@ const timeLabel = (ms) => {
   return `${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
 };
 
-// the lessons with a profile up to this one (oldest first), at most TREND_LESSONS, this lesson last
+// the lessons with a profile up to this one (earlier ones with too little speech — speechGrowth MIN_WORDS — left out) (oldest first), at most TREND_LESSONS, this lesson last
 function profiledLessons(recording, history = []) {
   const at = String(recording?.startedAt || '');
   const seen = new Set();
   const earlier = (Array.isArray(history) ? history : [])
-    .filter((r) => r && r.id !== recording?.id && usableProfile(r) && String(r.startedAt || '') < at)
+    .filter((r) => r && r.id !== recording?.id && usableProfile(r) && !lessonPoint(r)?.thin && String(r.startedAt || '') < at)
     .sort((a, b) => String(a.startedAt || '').localeCompare(String(b.startedAt || '')))
     .filter((r) => (seen.has(r.id) ? false : seen.add(r.id)));
   return [...earlier.slice(-(TREND_LESSONS - 1)), recording];
@@ -74,9 +76,10 @@ function trendRow({ key, label, values, unit = '', better = 'up', meaning }) {
     meaning: meaning(avg, now) };
 }
 
-function trendOf(lessons, topKind, topLabel) {
+function trendOf(lessons, topKind, topLabel, history) {
   if (lessons.length < 2) return null;
   const ps = lessons.map(usableProfile);
+  const pts = lessons.map(lessonPoint);
   const rows = [
     trendRow({ key: 'length', label: 'Lause pikkus', unit: ' sõna', values: ps.map((p) => num(p.sentenceLength?.avg)),
       meaning: (a, n) => `varem keskmiselt ${fmt(a)}, nüüd ${fmt(n)} sõna lauses` }),
@@ -87,12 +90,16 @@ function trendOf(lessons, topKind, topLabel) {
   ];
   if (topKind) {
     rows.push(trendRow({ key: `kind:${topKind}`, label: `${topLabel} (100 sõna kohta)`, better: 'down',
-      values: ps.map((p) => per100(kindCount(p, topKind), num(p.words))),
+      values: pts.map((pt) => per100(num(pt.kinds[topKind]?.count), pt.words)),
       meaning: (a, n) => (ps.slice(0, -1).every((p) => kindCount(p, topKind) > 0) ? 'viga igas tunnis — teema nr 1' : `varem ${fmt(a)}, nüüd ${fmt(n)}`) }));
   }
-  rows.push(trendRow({ key: 'per100', label: 'Vead 100 sõna kohta', better: 'down', values: ps.map((p) => num(p.errorsPer100)),
+  rows.push(trendRow({ key: 'per100', label: 'Vead 100 sõna kohta', better: 'down', values: pts.map((pt) => pt.values.per100),
     meaning: (a, n) => `varem ${fmt(a)}, nüüd ${fmt(n)}` }));
-  return { lessons: lessons.map((r) => ({ id: r.id, date: String(r.startedAt || '').slice(0, 10), title: r.title || 'Tund' })), rows };
+  // „kogu aeg” (owner OK 2026-12-09, „Kõne areng”): the learner's first lessons → this lesson, under each row
+  const all = allTimeLines({ recording: lessons[lessons.length - 1], history, kinds: topKind ? [topKind] : [] });
+  for (const r of rows) if (all[r.key]) r.allTime = all[r.key];
+  return { lessons: lessons.map((r) => ({ id: r.id, date: String(r.startedAt || '').slice(0, 10), title: r.title || 'Tund' })), rows,
+    allLessons: (Array.isArray(history) ? history : []).filter((r) => lessonPoint(r) && !lessonPoint(r).thin).length };
 }
 
 // → the block's content, or null when the lesson has no usable profile
@@ -158,6 +165,6 @@ export function speechProfileView({ recording, history = [], name = '' } = {}) {
     meta: `${num(p.words)} sõna · ${num(p.sentences)} lauset · ${num(p.questions)} küsimus${num(p.questions) === 1 ? '' : 't'}`,
     headline, columns, sentences, practice, tiles,
     cases: { kinds: num(p.caseKinds), of: ALL_CASES, rows: cases.slice(0, 8).map(([k, v]) => ({ name: k, count: num(v), width: caseMax ? Math.max(6, Math.round((num(v) / caseMax) * 100)) : 0 })) },
-    trend: trendOf(lessons, top?.kind || '', top?.label || ''),
+    trend: trendOf(lessons, top?.kind || '', top?.label || '', history),
   };
 }

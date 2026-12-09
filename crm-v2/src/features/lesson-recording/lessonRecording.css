@@ -290,6 +290,10 @@
 .speech-profile__table { display: grid; }
 .speech-profile__row { display: grid; grid-template-columns: minmax(150px, 1.2fr) 130px minmax(110px, .8fr) 1.6fr; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--sp-line); font-size: 14px; }
 .speech-profile__row small { color: var(--sp-mut); font-size: 13px; }
+.speech-profile__all { display: block; margin-top: 4px; color: var(--sp-ink); font-size: 13px; }
+.speech-profile__all b { margin-right: 6px; color: var(--sp-blue); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.speech-profile__all em { font-style: normal; font-weight: 700; color: var(--sp-blue); }
+.speech-profile__growth-link { display: inline-block; margin-top: 10px; color: var(--sp-blue); font-size: 13px; font-weight: 600; text-decoration: none; }
 .speech-profile__spark { display: flex; align-items: flex-end; gap: 4px; height: 28px; }
 .speech-profile__spark i { flex: 1; min-height: 2px; border-radius: 3px 3px 0 0; background: light-dark(#bfd0f7, #34477a); }
 .speech-profile__spark i.is-current { background: var(--sp-blue); }

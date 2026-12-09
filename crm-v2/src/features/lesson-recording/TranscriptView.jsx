@@ -377,7 +377,7 @@ export function RecordingText({ recording, transcriber = null, reviewService, on
     return recording.transcript?.length
       ? <>
         <LessonReport recording={recording} history={history} sheets={sheets} studentName={studentName} studentId={studentId} />
-        {isAdmin ? <SpeechProfileBlock recording={recording} history={history} studentName={studentName} /> : null}
+        {isAdmin ? <SpeechProfileBlock recording={recording} history={history} studentName={studentName} studentId={studentId} /> : null}
         {marks}
         {ai && ai.key !== 'ready' ? <p className={`lesson-ai__status is-${ai.key}`} role="status">{ai.label}</p> : null}
         {errors !== null ? <Fold title={`Õpilase vead (${errors})`} hint="mudeli leitud · õpetaja kontrollib · „Pole viga”">

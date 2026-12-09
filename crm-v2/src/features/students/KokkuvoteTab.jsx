@@ -1,4 +1,5 @@
 import { ArrowRight, Copy } from 'lucide-react';
+import SpeechGrowthBlock from '../lesson-recording/SpeechGrowthBlock.jsx';
 import { useMemo, useState } from 'react';
 import { Button, Card, LoadingState, Modal } from '../../components/ui/index.js';
 import { useAsyncData } from '../../hooks/useAsyncData.js';
@@ -70,13 +71,15 @@ export default function KokkuvoteTab({ student, lessons = [], user, isAdmin = fa
     if (state.error) return <Card><p className="form-hint">Andmeid ei saanud laadida. <button type="button" className="ls-link" onClick={state.reload}>Proovi uuesti</button></p></Card>;
     return <Card><LoadingState label="Koostan kokkuvõtet…" /></Card>;
   }
-  return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} />;
+  // „Kõne areng” (owner OK 2026-12-09): admins only (pilot), from the recordings read above
+  const growth = isAdmin ? <SpeechGrowthBlock recordings={state.data.recordings} studentName={student?.name || ''} studentId={studentId} reviewService={recordingApi || null} /> : null;
+  return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} />;
 }
 
 const copyText = async (text) => { try { await globalThis.navigator.clipboard.writeText(text); return true; } catch { return false; } };
 
 // the layout of the approved mockup; `summary` = buildStudentSummary() as is
-export function KokkuvoteView({ summary, evidence = '', partial = false }) {
+export function KokkuvoteView({ summary, evidence = '', partial = false, growth = null }) {
   const [open, setOpen] = useState('');
   const [copied, setCopied] = useState('');
   const { verdict, criteria, mistakes, lessons, course, review, beforeLesson, parentText } = summary;
@@ -152,6 +155,8 @@ export function KokkuvoteView({ summary, evidence = '', partial = false }) {
           <p className="kokkuvote-card__foot">Ainult juba toimunud tundidest, mitte ette.</p>
         </Card>
       </div>
+
+      {growth}
 
       <Modal open={open === 'before'} title="Enne tundi" className="kokkuvote-modal" onClose={() => setOpen('')}>
         <p className="kokkuvote-before__sentence">{beforeLesson.sentence}</p>
