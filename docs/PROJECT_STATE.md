@@ -1,3 +1,14 @@
+## 2026-12-10 — Kõneanalüsaator 2: metoodiku märkused (agent/analyzer-fixes-2, virn PR 1686 peal)
+
+- Main kontrollitud: 6e3ef47 (2026-12-10). Haru `agent/analyzer-fixes-2` (alus `agent/analyzer-fixes`), draft-PR. Roll arendaja. Ainult `tools/lesson-transcriber` + docs; CRM, reeglid, funktsioonid muutmata. Maci koopiat ei uuendatud, andmebaasi ei kirjutatud.
+- Tehtud: (1) GEC-i kaitse `gecGuard.js` → `profile.py` (`{"gec": …}`): õige osastava nimetavaks/omastavaks tegev parandus ja tuvastamata sõnast arvatud sõnastikuväline sõna → välja (`analysis.guard.dropped`); kahtlane → `unsure` + `guard`; töölehe sõna vorm → `lessonWord`, teine pilk ei viska seda prügina välja. (2) `profile.py` `revision: 2`: uued reeglid `copula` („on” puudu osalauses), `comp` („väga + keskvõrre”), `conn` („sellest” põhjuse tähenduses); keskvõrre ilma võrdluseta = ainult vihje `hints` (kaalu pole). (3) Tundmatu vorm töölehe sõna lähedal = `lessonForm`. (4) `learningPoints` (≥ 3 eri katset ühe sõnaga järjest) profiilis ja `analysis.learningPoints`; CRM-is näitamine vajab enne maketti.
+- `err` ja `unsure`: profiili `errorsPer100` ei jätnud ebakindlaid ridu kunagi välja (ainult GEC-loend, mis taset ei mõjuta); uued reeglid tõstavad `err`-i veidi.
+- Võrdlus PR 1686 → see (samad 4 tundi, production ainult lugemine, andmed /tmp-s ja kustutatud; GEC vastused llammas-gec, ilma teise pilguta): kontrollitud tund B1+ 3,34 → B1 3,29, vead/100 4,8 → 5,5, profiili vead 28 → 32, GEC kindlad 14 → 8 (2 kahjulikku välja); teised 3 tundi tase ±0,04, uusi `copula`/`comp`/`conn` valehäireid pole; kokku 5 GEC-parandust välja, kõik valed või mõttetud. Tabel: `docs/LESSON_RECORDING.md` „Analyzer fixes 2”.
+- Kontrollid: `npm test` (tools/lesson-transcriber) → 65/65; `pytest test_profile.py` → 31/31 (estnltk Maci venv, pytest /tmp-s). crm-v2 ei muudetud.
+- Piirangud / riskid: GEC-is rohkem „kontrolli” ridu (kindlaid vähem); „koosolekul” katsed on tuvastusest liiga moonutatud, et neid siduda; `lessonForm` ei kuulu CRM-i „Pole viga” vormide hulka (`speechGrowth.js` FORM_KINDS) — vajadusel eraldi CRM-PR; vanad profiilid muutuvad ainult backfill'iga (omaniku jah).
+- Käsitsi värav: pärast mõlema PR-i ühendamist Maci koopia uuendus (failide loendis ka `gecGuard.js`), omaniku jah'iga, väljaspool tööakent 02–07.
+- Järgmine ohutu samm: kontrollija vaatab PR 1686 ja selle virna PR-i.
+
 ## 2026-12-10 — Kõneanalüsaatori parandused päris tunni kontrolli järgi (agent/analyzer-fixes)
 
 - Main kontrollitud: cded8c8 (2026-12-10). Haru `agent/analyzer-fixes`, draft-PR. Roll arendaja. Ainult `tools/lesson-transcriber` + `docs/LESSON_RECORDING.md`; CRM, reeglid, funktsioonid muutmata. Maci koopiat ei uuendatud, andmebaasi ei kirjutatud.
