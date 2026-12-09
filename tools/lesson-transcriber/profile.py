@@ -104,7 +104,10 @@ TRANSITIVE = {'ostma', 'lugema', 'leidma', 'vaatama', 'tegema', 'sööma', 'joom
               'koristama', 'pesema', 'tundma', 'kasutama', 'parandama'}
 ATELIC = {'vaatama', 'otsima', 'armastama', 'ootama', 'kuulama', 'teadma', 'tundma', 'õppima', 'kasutama'}
 SUBORD = {'et', 'kui', 'sest', 'kuna', 'kuigi', 'kuni', 'mis', 'kes', 'mida', 'mille', 'kus', 'kuhu', 'kust', 'kuidas', 'millal', 'miks', 'kas'}
-CONJ = {'ja', 'aga', 'või', 'ning', 'kuid', 'jah', 'ei', 'tere', 'aitäh', 'oo', 'noh', 'nojah'}
+# words before the verb that do not take the first place (V2): conjunctions and discourse particles; revision 1 adds the
+# spoken „no / nu / okei / ahah / mhm” („No ma kutsun.” is not a word-order error)
+CONJ = {'ja', 'aga', 'või', 'ning', 'kuid', 'jah', 'ei', 'tere', 'aitäh', 'oo', 'noh', 'nojah', 'no', 'nu', 'noo', 'okei', 'ok',
+        'ahah', 'ahaa', 'aha', 'mhm'}
 QWORDS = {'kes', 'mis', 'kus', 'kuhu', 'kust', 'millal', 'miks', 'kuidas', 'kas', 'mitu', 'milline', 'missugune', 'kui'}
 PAST_TIME = re.compile(r'\b(eile|üleeile|eelmisel|möödunud|eelmine|mullu|\d{4}\. aastal)\b', re.I)
 CASE_ET = {'n': 'nimetav', 'g': 'omastav', 'p': 'osastav', 'ill': 'sisseütlev', 'adt': 'sisseütlev', 'in': 'seesütlev',

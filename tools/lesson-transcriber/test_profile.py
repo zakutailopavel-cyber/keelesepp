@@ -278,7 +278,8 @@ def test_r1_misheard_reading_is_left_out_but_own_words_about_the_sheet_count():
 
 def test_r1_v2_subject_with_its_attribute_is_not_a_word_order_error():
     for ok in ['Selle koha teade tuleb kahe nädala jooksul.', 'Haigusega inimene peab minema arsti juurde.',
-               'Linn või vald korraldab seda.', 'Lasteta pere saab väiksema toetuse.', 'Minu ema töötab poes.']:
+               'Linn või vald korraldab seda.', 'Lasteta pere saab väiksema toetuse.', 'Minu ema töötab poes.',
+               'No ma kutsun sind külla.', 'Okei, me läheme koju.']:
         assert [k for k, _ in sp.analyse_sentence(ok, False)[1] if k == 'v2'] == [], ok
     for wrong in ['Pühapäeval Mari ostis leiba.', 'Eile ma läksin poodi.', 'Koolis lapsed õpivad matemaatikat.']:
         assert 'v2' in [k for k, _ in sp.analyse_sentence(wrong, False)[1]], wrong
