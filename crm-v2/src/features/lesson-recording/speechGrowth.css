@@ -65,3 +65,64 @@
   .speech-growth__months { grid-column: 1; }
   .speech-growth__tiles div { min-width: 0; flex: 1 1 40%; }
 }
+
+/* „Kõne tase” (SpeechLevelPanel.jsx): level now · course target · level by month; one sentence why; „not an exam” */
+.speech-level { display: grid; grid-template-columns: 220px minmax(0, 1fr) 280px; grid-template-areas: "now months goal"; gap: 14px; margin-top: 16px; }
+.speech-level.is-no-goal { grid-template-columns: 220px minmax(0, 1fr); grid-template-areas: "now months"; }
+.speech-level__now { grid-area: now; background: var(--sg-blue); color: #fff; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+.speech-level__now > small { font-size: 13px; opacity: .92; }
+.speech-level__big { font-size: 38px; line-height: 1.1; font-weight: 800; letter-spacing: -.01em; }
+.speech-level__big.is-dark { color: var(--sg-ink); font-size: 26px; }
+.speech-level__range { font-size: 13px; opacity: .92; }
+.speech-level__base { margin-top: 10px; background: rgb(255 255 255 / .14); border-radius: 10px; padding: 10px; font-size: 12.5px; line-height: 1.4; }
+.speech-level__base p { margin: 6px 0 0; }
+.speech-level__conf { display: inline-block; background: #fff; color: var(--sg-blue); font-weight: 700; border-radius: 99px; padding: 2px 9px; font-size: 12px; }
+.speech-level__conf.is-esialgne { background: transparent; color: #fff; border: 1px solid #fff; }
+.speech-level__goalcard, .speech-level__months-card { border: 1px solid var(--sg-line); border-radius: 14px; padding: 14px 16px; min-width: 0; }
+.speech-level__goalcard { grid-area: goal; }
+.speech-level__months-card { grid-area: months; }
+.speech-level h3 { margin: 0; font-size: 14px; }
+.speech-level__dist { margin: 4px 0 8px; color: var(--sg-mut); font-size: 13px; line-height: 1.4; }
+.speech-level__rows { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.speech-level__rows li { display: grid; grid-template-columns: 16px auto 1fr; gap: 6px; padding: 5px 0; border-top: 1px solid var(--sg-line); font-variant-numeric: tabular-nums; }
+.speech-level__rows li > span { color: var(--sg-mut); }
+.speech-level__rows li.is-ok > span { color: var(--sg-blue); font-weight: 700; }
+.speech-level__rows em { font-style: normal; text-align: right; color: var(--sg-ink); }
+.speech-level__note { margin: 6px 0 0; color: var(--sg-mut); font-size: 12px; line-height: 1.4; }
+.speech-level__chart { margin-top: 8px; }
+.speech-level__plot { display: grid; grid-template-columns: 34px minmax(0, 1fr); height: 190px; margin-top: 12px; }
+.speech-level__ticks { position: relative; }
+.speech-level__ticks span { position: absolute; left: 0; transform: translateY(-50%); font-size: 12px; color: var(--sg-mut); }
+.speech-level__area { position: relative; background: linear-gradient(var(--sg-soft), var(--sg-soft)); border-radius: 6px; }
+.speech-level__area svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.speech-level__area path { fill: none; stroke: var(--sg-blue); stroke-width: 2.5; stroke-linejoin: round; }
+.speech-level__grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--sg-line); }
+.speech-level__goal { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--sg-ink); }
+.speech-level__goal span { position: absolute; left: 4px; top: -19px; font-size: 12px; font-weight: 700; font-style: normal; color: var(--sg-ink); }
+.speech-level__pt { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--sg-blue); background: var(--sg-card); }
+.speech-level__pt.is-now { background: var(--sg-blue); width: 14px; height: 14px; margin: -7px 0 0 -7px; }
+.speech-level__pt b { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 13px; white-space: nowrap; color: var(--sg-ink); }
+.speech-level__pt.is-below b { bottom: auto; top: 14px; }
+.speech-level__months { position: relative; height: 52px; margin-left: 34px; margin-top: 6px; }
+.speech-level__months span { position: absolute; transform: translateX(-50%); text-align: center; font-size: 12px; color: var(--sg-mut); white-space: nowrap; }
+.speech-level__months small { display: block; font-size: 12px; }
+.speech-level__months span.is-first { transform: translateX(-30%); }
+.speech-level__months span.is-last { transform: translateX(-75%); text-align: right; }
+.speech-level__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; padding: 0; }
+.speech-level__why { margin-top: 14px; background: var(--sg-soft); border-left: 4px solid var(--sg-blue); border-radius: 10px; padding: 12px 16px; }
+.speech-level__why b { display: block; font-size: 15px; }
+.speech-level__why small { display: block; color: var(--sg-mut); font-size: 12px; margin-top: 4px; }
+.speech-level__exam { margin: 8px 0 0; font-size: 12.5px; color: var(--sg-mut); }
+@media (max-width: 1000px) {
+  .speech-level, .speech-level.is-no-goal { grid-template-columns: 1fr; grid-template-areas: "now" "goal" "months"; }
+  .speech-level.is-no-goal { grid-template-areas: "now" "months"; }
+}
+@media (max-width: 760px) {
+  /* 390 px: bigger chart labels than the mockup (owner: they were too small) */
+  .speech-level__plot { height: 170px; }
+  .speech-level__ticks span, .speech-level__goal span { font-size: 13px; }
+  .speech-level__pt b { font-size: 15px; }
+  .speech-level__months span, .speech-level__months small { font-size: 13px; }
+  .speech-level__months { height: 58px; }
+  .speech-level__big { font-size: 34px; }
+}

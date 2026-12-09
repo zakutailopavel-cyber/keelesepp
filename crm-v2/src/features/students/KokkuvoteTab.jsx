@@ -72,7 +72,8 @@ export default function KokkuvoteTab({ student, lessons = [], user, isAdmin = fa
     return <Card><LoadingState label="Koostan kokkuvõtet…" /></Card>;
   }
   // „Kõne areng” (owner OK 2026-12-09): admins only (pilot), from the recordings read above
-  const growth = isAdmin ? <SpeechGrowthBlock recordings={state.data.recordings} studentName={student?.name || ''} studentId={studentId} reviewService={recordingApi || null} /> : null;
+  // + „Kõne tase” with the card's course target
+  const growth = isAdmin ? <SpeechGrowthBlock recordings={state.data.recordings} studentName={student?.name || ''} studentId={studentId} reviewService={recordingApi || null} student={student} now={now ?? state.data.loadedAt} /> : null;
   return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} />;
 }
 

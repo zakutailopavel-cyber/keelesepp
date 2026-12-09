@@ -220,6 +220,18 @@ five ways the v1 profile misleads; `profile.py` `VERSION = 2` fixes them:
    **Ankrud kalibreeritud 1 õpilase peal (omaniku hinnang A2+), vaja ≥ 8 õpilast enne vanemale näitamist.**
    Calibrate the rest against Tasememõõt after the pilot.
 
+**„Kõne tase” in „Kõne areng”** (owner 2026-12-09: „новая формула точнее”; mockup PR 1636; logic
+`speechLevelView.js`, view `SpeechLevelPanel.jsx`, admins only like the whole block):
+- *Kõne tase praegu · hinnang*: `speechLevel().text`, range, score, confidence, base (lessons, words, 120 days).
+- *Kursuse siht* (`courseTarget(student)`): the level the card works towards (`coursePath(level, targetLevel)`, the same
+  rule as the practice course); only A2 / B1 / B2 (C1 is above the formula scale), Estonian only; none → no target card.
+  The 6 measures (120-day weighted value) against the anchor where the target starts (✓ / ○); steps left; a time
+  estimate (pace = first → last month point) only when confidence ≠ „esialgne”.
+- *Tase kuude kaupa*: one `speechLevel({ at: month end })` per month (current month = now), last 6 months.
+- One sentence: up to 2 measures whose score rose ≥ 0.2 since the first month shown; the brake = the weakest measure
+  still under the target bar (without a target: the weakest).
+- Always the line „Hinnang tundide salvestuste põhjal, mitte eksam”.
+
 **Backfill** (`tools/lesson-transcriber/profile-backfill.js`): computes v2 for every analysed Estonian lesson's first
 part. DRY-RUN by default (prints old → new numbers only, no sentences); `--write` (owner's yes) overwrites only
 `analysis.profile` in a transaction that checks the analysis was not redone meanwhile (`analyzedAt`) and the stored
