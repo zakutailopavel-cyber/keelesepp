@@ -105,7 +105,7 @@ Aktiivne õpilane = arhiivimata ja ühendamata kaart, kellel on 2026-11-09 … 1
 | neist kursuse tunniga (`topicLessonId`) | 51 |
 | tasemega töölehti kunagi | 49 (määratud viimase 30 p jooksul 39; tulemus 30) |
 | õpilase konto / käinud 30 p | 50 / 42 |
-| salvestus, transcript, analüüs, profiil | 28 (õpetaja parandustega masinkontroll `review` 20) |
+| salvestus, transcript, analüüs, profiil | 28 (neist teise masinkontrolliga `review` 20) |
 | sõnad / korratud | 36 / 27 |
 | Harjutuses vähemalt korra / viimase 7 p | 22 / 9 |
 | grammatika Harjutuses | 2 |
@@ -117,7 +117,7 @@ Aktiivne õpilane = arhiivimata ja ühendamata kaart, kellel on 2026-11-09 … 1
   ja „õpilase pildile” nähtamatud.
 - Tunnid 11-09 … 12-09: 315; kursuse tunniga 142, ainult teksti-teemaga 65, teemata 108 (sh 78 „Toimunud”).
 - Töölehed: 759 (uued 443, pooleli 159, tehtud 157; tehtutest õpetaja üle vaadatud 26).
-- Salvestused: 286 (valmis 277; 10-12.09 hommikul ootas 5 järjekorras ja 2 olid „recording” — Mac töötab ainult
+- Salvestused: 286 (valmis 277; päringu ajal 12-09 õhtul ootas 5 järjekorras ja 2 olid „recording” — Mac töötab ainult
   tööaknas alates 02:00; 2 `failed` ffmpeg-vigaga, üks 10-19).
 
 ## 5. Kümme parandust kasu järjekorras
