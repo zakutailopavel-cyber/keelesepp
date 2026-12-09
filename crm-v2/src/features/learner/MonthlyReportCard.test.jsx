@@ -86,4 +86,34 @@ describe('MonthlyReportCard — Kuu kokkuvõte vanemale', () => {
     expect(repository.markSent).not.toHaveBeenCalled();
     expect(repository.send).not.toHaveBeenCalled();
   });
+
+  it('„Märgi saadetuks” also shows the speech part in the family\'s cabinet (only when it is in the letter)', async () => {
+    const publishSpeech = vi.fn().mockResolvedValue({});
+    const repository = repo({ recordings: vi.fn().mockResolvedValue(speechGrowthRecordings()), publishSpeech });
+    render(<MonthlyReportCard student={{ id: 's1', name: 'Mari', preferredLanguage: 'et', level: 'A2', targetLevel: 'B1', subject: 'Eesti keel' }} user={admin} repository={repository} now={Date.parse('2026-12-09T12:00:00+02:00')} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Koosta kokkuvõte' }));
+    await screen.findByRole('textbox', { name: /Kontrolli ja paranda/ });
+    expect(publishSpeech).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /Märgi saadetuks/ }));
+    await waitFor(() => expect(publishSpeech).toHaveBeenCalledWith(expect.objectContaining({ studentId: 's1', month: '2026-11', language: 'et', user: admin,
+      speech: expect.objectContaining({ thin: false, now: 'B1−', target: 'B1' }), changes: expect.arrayContaining([expect.objectContaining({ key: 'err', dir: 'up' })]) })));
+    expect(await screen.findByText('Märgitud saadetuks.')).toBeInTheDocument();
+  });
+
+  it('does not publish when the admin left the speech part out, and says so when publishing fails', async () => {
+    const publishSpeech = vi.fn().mockRejectedValue(new Error('denied'));
+    const repository = repo({ recordings: vi.fn().mockResolvedValue(speechGrowthRecordings()), publishSpeech });
+    render(<MonthlyReportCard student={{ id: 's1', name: 'Mari', preferredLanguage: 'ru' }} user={admin} repository={repository} now={Date.parse('2026-12-09T12:00:00+02:00')} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Koosta kokkuvõte' }));
+    await screen.findByRole('textbox', { name: /Kontrolli ja paranda/ });
+    fireEvent.click(screen.getByRole('button', { name: /Märgi saadetuks/ }));
+    expect(await screen.findByText(/Kõne osa ei jõudnud vanema kabinetti/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Koosta kokkuvõte' }));
+    await screen.findByRole('textbox', { name: /Kontrolli ja paranda/ });
+    fireEvent.click(screen.getByRole('checkbox', { name: /Lisa kõne areng kirja/ }));
+    publishSpeech.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: /Märgi saadetuks/ }));
+    expect(await screen.findByText('Märgitud saadetuks.')).toBeInTheDocument();
+    expect(publishSpeech).not.toHaveBeenCalled();
+  });
 });

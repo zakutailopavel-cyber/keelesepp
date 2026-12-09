@@ -2401,6 +2401,34 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // „Kokkuvõte vanemale” — the speech part of the last summary sent (owner 2026-12-09, PR 1639 mockup): one document
+    // per card, plain numbers only (the level month by month, three lines) + the „Mis muutus” sentences as sent. Only
+    // the card's PARENT reads it (not the student, not teachers); only an admin writes it (when sending the summary),
+    // never lessons left or prices. The history of what was sent stays in parentReports.
+    function parentLinked(student) {
+      return student.get('linkedParentId', '') == uid() || student.get('parentUid', '') == uid()
+        || student.get('guardianUid', '') == uid() || student.get('linkedParentIds', []).hasAny([uid()]);
+    }
+    function parentOfStudent(studentId) {
+      return signedIn() && exists(studentPath(studentId)) && parentLinked(studentDoc(studentId));
+    }
+    match /parentSpeech/{studentId} {
+      allow read: if isAdmin() || parentOfStudent(studentId);
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['studentId', 'month', 'language', 'speech', 'changes', 'sentAt', 'byUid', 'byName'])
+        && request.resource.data.keys().hasAll(['studentId', 'month', 'language', 'speech', 'changes', 'sentAt', 'byUid'])
+        && request.resource.data.studentId == studentId
+        && request.resource.data.month is string && request.resource.data.month.matches('^[0-9]{4}-[0-9]{2}$')
+        && request.resource.data.language in ['et', 'ru']
+        && request.resource.data.speech is map && request.resource.data.speech.keys().hasOnly(['v', 'month', 'thin', 'lessons', 'now', 'target', 'months'])
+        && (!('months' in request.resource.data.speech) || (request.resource.data.speech.months is list && request.resource.data.speech.months.size() <= 6))
+        && request.resource.data.changes is list && request.resource.data.changes.size() <= 3
+        && request.resource.data.sentAt is string && request.resource.data.sentAt.size() <= 40
+        && request.resource.data.byUid == uid()
+        && request.resource.data.get('byName', '') is string && request.resource.data.get('byName', '').size() <= 160;
+      allow delete: if isAdmin();
+    }
+
     // „Tasememõõt” (owner 2026-11-29, docs/LEVEL_MEASUREMENT.md): the teacher's 4 × 0–5 points of one measurement
     // (algus / keskel / lopp) of one subject. Only the card's staff read the points; the student reads only the colours
     // in `levelSignals` (no numbers, not even over the network), the parents nothing. Never deleted.
