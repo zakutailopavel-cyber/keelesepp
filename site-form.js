@@ -41,7 +41,9 @@
      Files: site-art/form/<file>.webp, 960×640, ≤ 120 KB. A subject without its own picture shows "default". */
   var PICS = {
     eesti: { file: 'eesti', et: 'Kaks inimest räägivad eesti keeles: „Mis su nimi on?” „Kust sa pärit oled?”', ru: 'Двое разговаривают по-эстонски: «Mis su nimi on?» «Kust sa pärit oled?»' },
-    inglise: { file: 'inglise', et: 'Õppija ja õpetaja valivad laual õppematerjale', ru: 'Ученица и преподаватель выбирают учебные материалы' },
+    inglise: { file: 'inglise', et: 'Õppija ja õpetaja inglise keele tunnis, raamat „English”', ru: 'Ученица и преподаватель на уроке английского, книга «English»' },
+    mata: { file: 'mata', et: 'Gümnaasiumiõpilane lahendab matemaatikaülesannet, tahvlil parabool', ru: 'Гимназист решает задачу по математике, на доске парабола' },
+    lapsed: { file: 'lapsed', et: 'Lapsed räägivad laua taga pildikaartidega, õpetaja on nendega', ru: 'Дети разговаривают за столом с карточками, с ними учительница' },
     eksam9: { file: 'eksam9', et: 'Õpilane lahendab koos õpetajaga eksamiülesandeid', ru: 'Ученица решает экзаменационные задания вместе с преподавателем' },
     default: { file: 'default', et: 'Õpilane broneerib telefoni teel aja', ru: 'Ученик записывается на занятие по телефону' }
   };

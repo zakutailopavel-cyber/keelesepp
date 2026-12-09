@@ -17,10 +17,10 @@ Omanik 2026-12-09: vormi „Broneeri esimene tund” pilt vahetub vastavalt vali
 | Kiip | Fail | Allikas | Olek |
 |---|---|---|---|
 | Eesti keel | `eesti.webp` | `a2-002-harjuta-1` (kaks inimest räägivad: „Mis su nimi on?”) | valmis |
-| Inglise keel | `inglise.webp` | `a2-070-kasuta-1` (õppija ja õpetaja valivad materjale) | ajutine, vaja uut pilti |
+| Inglise keel | `inglise.webp` | Codex pildiloome 2026-12-10 (lähteülesanne 1 allpool) | valmis |
 | 9. kl eksam | `eksam9.webp` | `a2-038-kasuta-1` (teismeline lahendab testi õpetajaga) | valmis |
-| Matemaatika | — (`default.webp`) | — | vaja uut pilti |
-| Lasteklubi | — (`default.webp`) | — | vaja uut pilti |
+| Matemaatika | `mata.webp` | Codex pildiloome 2026-12-10 (lähteülesanne 2) | valmis |
+| Lasteklubi | `lapsed.webp` | Codex pildiloome 2026-12-10 (lähteülesanne 3) | valmis |
 
 ## Puuduvate piltide lähteülesanded
 
