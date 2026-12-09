@@ -76,3 +76,20 @@ describe('the chart and its text', () => {
     expect(speechChartSvg({ months: [] }, 'et')).toBe('');
   });
 });
+
+describe('the teacher\'s comment (PARENT_SPEECH_CHART = false)', () => {
+  it('is off by default; prefill sorts „Mis muutus” by direction, keeps whole sentences within 240 characters', async () => {
+    const { PARENT_SPEECH_CHART, teacherNotes, notesChanges, notesMessage, NOTE_MAX } = await import('./parentSpeechReport.js');
+    expect(PARENT_SPEECH_CHART).toBe(false);
+    const notes = teacherNotes([{ key: 'len', dir: 'up', text: 'Pikemad laused.' }, { key: 'err', dir: 'same', text: 'Vigu sama palju.' }, { key: 'voc', dir: 'down', text: 'Sõnu vähem.' }]);
+    expect(notes).toEqual({ better: 'Pikemad laused. Vigu sama palju.', next: 'Sõnu vähem.' });
+    const long = 'x'.repeat(200);
+    expect(teacherNotes([{ dir: 'up', text: long }, { dir: 'up', text: 'Teine lause on liiga pikk, et mahtuda veel kahesaja neljakümne märgi sisse.' }]).better).toBe(long);
+    expect(teacherNotes([{ key: 'better', dir: 'up', text: 'Oma tekst.' }, { key: 'len', dir: 'down', text: 'x' }])).toEqual({ better: 'Oma tekst.', next: '' });
+    expect(notesChanges({ better: ' A ', next: '' })).toEqual([{ key: 'better', dir: 'up', text: 'A' }]);
+    expect(notesChanges({ better: 'y'.repeat(300) })[0].text).toHaveLength(NOTE_MAX);
+    expect(notesMessage({ better: '', next: '' }, 'ru')).toBeNull();
+    expect(notesMessage({ better: 'Смелее.', next: 'Порядок слов.' }, 'ru')).toEqual({ heading: 'Речь: комментарий преподавателя', lines: ['Что стало лучше: Смелее.', 'Над чем работать дальше: Порядок слов.'] });
+    expect(notesMessage({ next: 'Sõnajärg.' }, 'et')).toEqual({ heading: 'Kõne: õpetaja kommentaar', lines: ['Mida edasi harjutada: Sõnajärg.'] });
+  });
+});

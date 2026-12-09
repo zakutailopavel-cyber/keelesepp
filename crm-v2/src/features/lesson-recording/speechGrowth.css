@@ -8,6 +8,7 @@
 .speech-growth__meta b { color: var(--sg-ink); }
 .speech-growth__lead { margin: 12px 0 0; font-size: 17px; line-height: 1.45; font-weight: 600; }
 .speech-growth__lead span { display: block; font-weight: 400; color: var(--sg-mut); font-size: 14px; margin-top: 4px; }
+.speech-growth__version { margin: 6px 0 0; font-size: 13px; color: var(--sg-mut); }
 .speech-growth__tiles { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .speech-growth__tiles div { border: 1px solid var(--sg-line); border-radius: 12px; padding: 8px 12px; min-width: 150px; }
 .speech-growth__tiles small { display: block; color: var(--sg-mut); font-size: 12px; }

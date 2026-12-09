@@ -4,6 +4,7 @@
 // not Estonian, too little speech) gives null, and the window shows no block at all.
 
 import { allTimeLines, lessonPoint } from './speechGrowth.js';
+import { profileVersion, versionNote } from './profileVersion.js';
 
 const STATES = ['uses', 'errors', 'avoids'];
 // the error kinds of profile.py → the construction row (profile.map key) they belong to
@@ -47,15 +48,21 @@ const timeLabel = (ms) => {
   return `${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
 };
 
-// the lessons with a profile up to this one (earlier ones with too little speech — speechGrowth MIN_WORDS — left out) (oldest first), at most TREND_LESSONS, this lesson last
+// the lessons with a profile up to this one (earlier ones with too little speech — speechGrowth MIN_WORDS — left out) (oldest first), at most TREND_LESSONS, this lesson last.
+// Only lessons of THIS lesson's profile version are compared (profileVersion.js: v1 and v2 count differently); the
+// earlier lessons of another version are only counted → { lessons, older, newer }
 function profiledLessons(recording, history = []) {
   const at = String(recording?.startedAt || '');
+  const version = profileVersion(usableProfile(recording));
   const seen = new Set();
-  const earlier = (Array.isArray(history) ? history : [])
+  const all = (Array.isArray(history) ? history : [])
     .filter((r) => r && r.id !== recording?.id && usableProfile(r) && !lessonPoint(r)?.thin && String(r.startedAt || '') < at)
     .sort((a, b) => String(a.startedAt || '').localeCompare(String(b.startedAt || '')))
     .filter((r) => (seen.has(r.id) ? false : seen.add(r.id)));
-  return [...earlier.slice(-(TREND_LESSONS - 1)), recording];
+  const earlier = all.filter((r) => profileVersion(usableProfile(r)) === version);
+  const older = all.filter((r) => profileVersion(usableProfile(r)) < version).length;
+  const newer = all.length - earlier.length - older;
+  return { lessons: [...earlier.slice(-(TREND_LESSONS - 1)), recording], older, newer };
 }
 
 const kindCount = (p, kind) => num((p.errors || []).find((e) => e?.kind === kind)?.count);
@@ -99,7 +106,7 @@ function trendOf(lessons, topKind, topLabel, history) {
   const all = allTimeLines({ recording: lessons[lessons.length - 1], history, kinds: topKind ? [topKind] : [] });
   for (const r of rows) if (all[r.key]) r.allTime = all[r.key];
   return { lessons: lessons.map((r) => ({ id: r.id, date: String(r.startedAt || '').slice(0, 10), title: r.title || 'Tund' })), rows,
-    allLessons: (Array.isArray(history) ? history : []).filter((r) => lessonPoint(r) && !lessonPoint(r).thin).length };
+    allLessons: (Array.isArray(history) ? history : []).filter((r) => { const pt = lessonPoint(r); return pt && !pt.thin && pt.version === pts.at(-1).version; }).length };
 }
 
 // → the block's content, or null when the lesson has no usable profile
@@ -139,7 +146,7 @@ export function speechProfileView({ recording, history = [], name = '' } = {}) {
   const good = (Array.isArray(p.examples) ? p.examples : []).find((x) => x?.text);
   if (good) sentences.push({ ok: true, said: good.text, evidence: '', corrected: '', label: 'näide, mida kiita', time: timeLabel(good.startMs), startMs: Number.isFinite(good.startMs) ? good.startMs : null });
 
-  const lessons = profiledLessons(recording, history);
+  const { lessons, older, newer } = profiledLessons(recording, history);
   const earlierProfiles = lessons.slice(0, -1).map(usableProfile);
   const practice = errors.slice(0, 3).map((e) => {
     const inEarlier = earlierProfiles.filter((ep) => kindCount(ep, e.kind) > 0).length;
@@ -166,5 +173,7 @@ export function speechProfileView({ recording, history = [], name = '' } = {}) {
     headline, columns, sentences, practice, tiles,
     cases: { kinds: num(p.caseKinds), of: ALL_CASES, rows: cases.slice(0, 8).map(([k, v]) => ({ name: k, count: num(v), width: caseMax ? Math.max(6, Math.round((num(v) / caseMax) * 100)) : 0 })) },
     trend: trendOf(lessons, top?.kind || '', top?.label || '', history),
+    // earlier lessons counted with another profile version: named under the comparison, never compared
+    versionNote: versionNote(older, newer),
   };
 }

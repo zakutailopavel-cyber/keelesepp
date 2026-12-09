@@ -280,3 +280,52 @@ export function speechMessage(snapshot, changes, language = 'ru') {
   const list = (Array.isArray(changes) ? changes : speechChanges(snapshot, lang)).filter((c) => String(c?.text || '').trim());
   return { heading: T.heading, lines: [speechLead(snapshot, lang), ...list.map((c) => `• ${String(c.text).trim()}`), T.exam] };
 }
+
+// ── the teacher's comment instead of the chart (owner 2026-12-09: no speech chart / curve / level for the family yet) ──
+// PARENT_SPEECH_CHART = false: the letter and the family's cabinet carry no chart and no level, only two short texts the
+// admin / teacher writes in the preview — „Mis läks paremaks” and „Mida edasi harjutada” — prefilled from „Mis muutus”.
+// They travel in the same `changes` field (keys „better” / „next”), so parentSpeech, firestore.rules and the e-mail
+// function stay as they are. The chart code above stays: true switches it back on.
+export const PARENT_SPEECH_CHART = false;
+export const NOTE_MAX = 240;
+export const NOTES_TEXT = {
+  et: { heading: 'Kõne: õpetaja kommentaar', better: 'Mis läks paremaks', next: 'Mida edasi harjutada', hint: { better: 'Nt: räägib julgemalt ja pikemate lausetega.', next: 'Nt: tegusõna teisel kohal lause alguses.' }, empty: 'Õpetaja kommentaar kõne kohta tuleb koos kuu kokkuvõttega.' },
+  ru: { heading: 'Речь: комментарий преподавателя', better: 'Что стало лучше', next: 'Над чем работать дальше', hint: { better: 'Напр.: говорит смелее, более длинными предложениями.', next: 'Напр.: порядок слов — глагол на втором месте.' }, empty: 'Комментарий преподавателя о речи придёт вместе с итогами месяца.' },
+};
+
+// whole sentences joined while they fit into NOTE_MAX characters
+function fit(texts) {
+  let out = '';
+  for (const t of texts.map((x) => String(x || '').trim()).filter(Boolean)) {
+    const next = out ? `${out} ${t}` : t;
+    if (next.length > NOTE_MAX) break;
+    out = next;
+  }
+  return out;
+}
+
+/**
+ * the two comment texts from stored or drafted `changes`: the keys „better” / „next” when the teacher wrote them,
+ * otherwise „Mis muutus” sentences sorted by direction (up / same → better, down → next) → { better, next }
+ */
+export function teacherNotes(changes = []) {
+  const list = (Array.isArray(changes) ? changes : []).filter((c) => c && String(c.text || '').trim());
+  const own = (key) => list.find((c) => c.key === key);
+  if (own('better') || own('next')) return { better: String(own('better')?.text || '').trim(), next: String(own('next')?.text || '').trim() };
+  return { better: fit(list.filter((c) => c.dir !== 'down').map((c) => c.text)), next: fit(list.filter((c) => c.dir === 'down').map((c) => c.text)) };
+}
+
+/** the comment as `changes` rows for parentSpeech / the e-mail function (empty texts left out) */
+export function notesChanges(notes = {}) {
+  return [['better', 'up'], ['next', 'same']]
+    .map(([key, dir]) => ({ key, dir, text: String(notes?.[key] || '').trim().slice(0, NOTE_MAX) }))
+    .filter((c) => c.text);
+}
+
+/** the comment as the letter's speech part { heading, lines }, or null when both texts are empty */
+export function notesMessage(notes = {}, language = 'ru') {
+  const T = NOTES_TEXT[speechLanguage(language)];
+  const rows = notesChanges(notes);
+  if (!rows.length) return null;
+  return { heading: T.heading, lines: rows.map((c) => `${T[c.key]}: ${c.text}`) };
+}

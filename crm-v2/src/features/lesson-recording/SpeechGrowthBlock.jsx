@@ -61,6 +61,7 @@ export function SpeechGrowthView({ lessons, studentName = '', onOpen, level = nu
       <span className="speech-growth__meta">kõik salvestatud tunnid · <b>{view.meta}</b> · õpilase enda laused, Vabamorf</span>
     </header>
     <p className="speech-growth__lead">{view.lead}{view.sub ? <span>{view.sub}</span> : null}</p>
+    {view.olderNote ? <p className="speech-growth__version" data-version-note>{view.olderNote}</p> : null}
     <SpeechLevelPanel view={level} />
 
     <div className="speech-growth__tiles">

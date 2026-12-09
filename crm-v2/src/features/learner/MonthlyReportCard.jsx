@@ -14,7 +14,7 @@ import { studentWordsService } from '../../services/firebase/studentWords.js';
 import { localDate } from '../../utils/localDate.js';
 import { courseTarget } from '../lesson-recording/speechLevelView.js';
 import ParentSpeechView from './ParentSpeechView.jsx';
-import { SPEECH_LANGUAGES, parentSpeechSnapshot, speechAltText, speechChanges, speechChartSvg, speechMessage } from './parentSpeechReport.js';
+import { NOTES_TEXT, NOTE_MAX, PARENT_SPEECH_CHART, SPEECH_LANGUAGES, notesChanges, notesMessage, parentSpeechSnapshot, speechAltText, speechChanges, speechChartSvg, speechMessage, teacherNotes } from './parentSpeechReport.js';
 import { LANGUAGE_LABEL, REPORT_LANGUAGES, defaultMonth, factsForAdmin, monthFacts, monthLabel, parentMessage, reportLanguage } from './parentMonthReport.js';
 
 const api = {
@@ -39,7 +39,9 @@ const when = (iso) => { const d = new Date(iso || ''); return Number.isNaN(d.get
 // app drafts a short message in the parent's language from stored data only (parentMonthReport.js), the admin edits it,
 // copies it to wherever he writes to the family and marks it sent. Nothing goes to the family on its own; „Saada õpilase
 // vestlusesse” sends only after the admin's confirmation. Lessons left (balance) are never part of it.
-export default function MonthlyReportCard({ student, user, repository = api, now: nowProp }) {
+// `speechChart` (default PARENT_SPEECH_CHART = false, owner 2026-12-09): false → the letter's speech part is only the
+// teacher's comment („Mis läks paremaks” / „Mida edasi harjutada”), no chart and no level; true → the chart version.
+export default function MonthlyReportCard({ student, user, repository = api, now: nowProp, speechChart = PARENT_SPEECH_CHART }) {
   // the moment the card opened (tests pass `now`); read once, not on every render
   const [now] = useState(() => nowProp ?? Date.now());
   const [month, setMonth] = useState(() => defaultMonth(now));
@@ -56,6 +58,8 @@ export default function MonthlyReportCard({ student, user, repository = api, now
   // or leave the whole part out. Only in Estonian and Russian letters (the template has no other languages).
   const [speech, setSpeech] = useState(null);
   const [changes, setChanges] = useState([]);
+  // the teacher's comment (speechChart false): two texts, prefilled from „Mis muutus”, edited by the admin / teacher
+  const [notes, setNotes] = useState({ better: '', next: '' });
   const [withSpeech, setWithSpeech] = useState(true);
   const [factsRaw, setFactsRaw] = useState(null);
   const speechOk = SPEECH_LANGUAGES.includes(language);
@@ -78,27 +82,36 @@ export default function MonthlyReportCard({ student, user, repository = api, now
     setFacts(factsForAdmin(result));
     setFactsRaw(result);
     setSpeech(snapshot);
+    const prefilled = teacherNotes(lines);
     setChanges(lines);
-    setText(compose(result, snapshot, lines, withSpeech));
+    setNotes(prefilled);
+    setText(compose(result, snapshot, lines, withSpeech, language, prefilled));
     setDraftMonth(month);
     setBusy('');
   };
-  function compose(result, snapshot, lines, include, lang = language) {
-    const part = include && SPEECH_LANGUAGES.includes(lang) ? speechMessage(snapshot, lines, lang) : null;
+  function compose(result, snapshot, lines, include, lang = language, texts = notes) {
+    const part = !include || !SPEECH_LANGUAGES.includes(lang) ? null : speechChart ? speechMessage(snapshot, lines, lang) : notesMessage(texts, lang);
     return parentMessage({ facts: result, student, language: lang, speech: part });
   }
   // the speech part changed (a sentence edited, the part left out): the text is drafted again from the same data
-  const redraft = (lines, include) => { if (factsRaw) setText(compose(factsRaw, speech, lines, include)); };
+  const redraft = (lines, include, texts = notes) => { if (factsRaw) setText(compose(factsRaw, speech, lines, include, language, texts)); };
   // another language after the draft: the text and the speech sentences are drafted again in it (edits are lost)
   const chooseLanguage = (lang) => {
     setLanguage(lang);
     if (!factsRaw) return;
     const lines = SPEECH_LANGUAGES.includes(lang) ? speechChanges(speech, lang) : [];
+    const prefilled = teacherNotes(lines);
     setChanges(lines);
-    setText(compose(factsRaw, speech, lines, withSpeech, lang));
+    setNotes(prefilled);
+    setText(compose(factsRaw, speech, lines, withSpeech, lang, prefilled));
   };
   const editChange = (index, value) => { const next = changes.map((c, i) => (i === index ? { ...c, text: value } : c)); setChanges(next); redraft(next, withSpeech); };
+  const editNote = (key, value) => { const next = { ...notes, [key]: value }; setNotes(next); redraft(changes, withSpeech, next); };
   const toggleSpeech = (value) => { setWithSpeech(value); redraft(changes, value); };
+  // what goes to the cabinet / the e-mail function as `changes`: the „Mis muutus” rows, or the teacher's two texts
+  const sentChanges = speechChart ? changes : notesChanges(notes);
+  // the speech part is in the letter: chart version always (also „vähe andmeid”), comment version only with some text
+  const speechIncluded = Boolean(speech && withSpeech && speechOk && (speechChart || sentChanges.length));
   const copy = async () => {
     try { await globalThis.navigator.clipboard.writeText(text); setNotice('Tekst kopeeritud. Saada see vanemale ise ja vajuta siis „Märgi saadetuks”.'); } catch { globalThis.prompt?.('Kopeeri', text); }
   };
@@ -107,8 +120,8 @@ export default function MonthlyReportCard({ student, user, repository = api, now
     setHistory((list) => [saved, ...list]);
     // the family's cabinet „Kõne” shows the speech part of the summary just sent (only when it is in the letter)
     let lost = '';
-    if (speech && withSpeech && speechOk) {
-      await Promise.resolve().then(() => repository.publishSpeech?.({ studentId: student.id, month: draftMonth, language, speech, changes, user }))
+    if (speechIncluded) {
+      await Promise.resolve().then(() => repository.publishSpeech?.({ studentId: student.id, month: draftMonth, language, speech, changes: sentChanges, user }))
         .catch(() => { lost = ' Kõne osa ei jõudnud vanema kabinetti (proovi hiljem uuesti).'; });
     }
     return lost;
@@ -139,10 +152,10 @@ export default function MonthlyReportCard({ student, user, repository = api, now
   const mailNow = async (again = false) => {
     setBusy('mailing');
     try {
-      const include = Boolean(speech && withSpeech && speechOk);
-      const chartPng = include && !speech.thin ? await Promise.resolve().then(() => repository.chartPng?.(speechChartSvg(speech, language))).catch(() => '') : '';
+      const include = speechIncluded;
+      const chartPng = include && speechChart && !speech.thin ? await Promise.resolve().then(() => repository.chartPng?.(speechChartSvg(speech, language))).catch(() => '') : '';
       const result = await repository.mail({ studentId: student.id, month: draftMonth, language, text, to: mailing.chosen, again,
-        ...(include ? { speech, changes, chartAlt: speechAltText(speech, language) } : {}), ...(chartPng ? { chartPng } : {}) });
+        ...(include ? { speech, changes: sentChanges, ...(speechChart ? { chartAlt: speechAltText(speech, language) } : {}) } : {}), ...(chartPng ? { chartPng } : {}) });
       if (result?.duplicate) {
         setBusy('');
         if (await askConfirm(`${monthLabel(draftMonth)} kiri on sellele aadressile juba ${when(result.sentAt)} saadetud. Saada uuesti?`)) await mailNow(true);
@@ -168,7 +181,20 @@ export default function MonthlyReportCard({ student, user, repository = api, now
     </div>
     {text !== null ? <>
       <ul className="form-hint" aria-label="Andmed">{facts.map((line) => <li key={line}>{line}</li>)}</ul>
-      {speech ? <section className="monthly-report__speech" aria-label="Kõne areng kirjas">
+      {speech && !speechChart ? <section className="monthly-report__speech" aria-label="Kõne kirjas">
+        <div className="monthly-report__speech-head"><h3>Kõne kirjas · õpetaja kommentaar</h3>
+          <small>graafikut ja taset vanemale praegu ei näidata · tekst on eeltäidetud tundide salvestustest, paranda see</small></div>
+        {speechOk ? <>
+          <label className="monthly-report__check"><input type="checkbox" checked={withSpeech} onChange={(event) => toggleSpeech(event.target.checked)} /> <span>Lisa õpetaja kommentaar kirja</span></label>
+          {withSpeech ? <div className="monthly-report__notes">
+            {['better', 'next'].map((key) => <label key={key} className="textarea-field"><span>{NOTES_TEXT[language][key]}</span>
+              <textarea rows={3} maxLength={NOTE_MAX} value={notes[key]} placeholder={NOTES_TEXT[language].hint[key]}
+                onChange={(event) => editNote(key, event.target.value)} /></label>)}
+            {!sentChanges.length ? <p className="form-hint">Mõlemad väljad on tühjad — kõne osa kirja ei lähe.</p> : null}
+          </div> : null}
+        </> : <p className="form-hint">Kõne osa on ainult eesti- ja venekeelses kirjas.</p>}
+      </section> : null}
+      {speech && speechChart ? <section className="monthly-report__speech" aria-label="Kõne areng kirjas">
         <div className="monthly-report__speech-head"><h3>Kõne areng kirjas · eelvaade</h3>
           <small>{speech.thin ? 'vähe andmeid: kirjas on ainult üks rida' : `${speech.months.length} kuud · tase speechLevel v2 · ainult kuud, kus on ≥ 2 tundi ja usaldus pole esialgne`}</small></div>
         {speechOk ? <>
@@ -196,7 +222,7 @@ export default function MonthlyReportCard({ student, user, repository = api, now
     {notice ? <p className="form-hint" role="status">{notice}</p> : null}
     {mailing ? <Modal open title="Saada kokkuvõte vanemale?" onClose={() => setMailing(null)}
       footer={<><Button variant="secondary" onClick={() => setMailing(null)}>Tagasi</Button><Button loading={busy === 'mailing'} disabled={!mailing.chosen.length || Boolean(busy)} onClick={() => mailNow(false)}><Mail size={15} /> Saada</Button></>}>
-      <p>{monthLabel(draftMonth)}, {LANGUAGE_LABEL[language]} keeles{speech && withSpeech && speechOk && !speech.thin ? ', kõne arengu graafikuga' : ''}. Kiri läheb KeeleSepa aadressilt; kui vanem vastab, tuleb vastus kooli postkasti.</p>
+      <p>{monthLabel(draftMonth)}, {LANGUAGE_LABEL[language]} keeles{speechIncluded ? (speechChart ? (!speech.thin ? ', kõne arengu graafikuga' : '') : ', õpetaja kommentaariga kõne kohta') : ''}. Kiri läheb KeeleSepa aadressilt; kui vanem vastab, tuleb vastus kooli postkasti.</p>
       {mailing.list.length ? <fieldset className="monthly-report__to"><legend>Kellele (vanema aadressid kaardilt)</legend>
         {mailing.list.map((r) => <label key={r.email} className="monthly-report__check"><input type="checkbox" disabled={r.optOut} checked={mailing.chosen.includes(r.email)} onChange={() => toggleAddress(r.email)} /> <span>{r.email}{r.optOut ? ' — loobunud kirjadest' : ''}</span></label>)}
       </fieldset> : <p className="form-hint">Kaardil ei ole vanema e-posti. Lisa see kaardile või kopeeri tekst.</p>}

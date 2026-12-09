@@ -27,7 +27,7 @@ export function speechGrowthRecordings({ count = 24, thin = true } = {}) {
   if (thin) {
     for (const [id, day] of [['kt1', '2026-10-06'], ['kt2', '2026-11-10']]) {
       out.push({ id, invitationId: id, status: 'done', language: 'et', title: 'Lühike tund', startedAt: `${day}T15:00:00Z`, transcript: [],
-        analysis: { errors: [], profile: fictionalProfile({ words: 28 }) } });
+        analysis: { errors: [], profile: { ...fictionalProfile({ words: 28 }), version: 2 } } });
     }
   }
   return out;

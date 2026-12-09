@@ -6,7 +6,7 @@
 // 1. Each lesson profile gives 6 measures; each is put on the level scale (A2 starts = 2, B1 = 3, B2 = 4, linear in
 //    between, clamped 1 … 4.5) and the lesson score is their weighted sum. A missing measure (old lists: no word levels)
 //    is left out and the other weights are scaled up.
-// 2. Only version-2 profiles with ≥ 150 learner words (read-aloud sentences are already left out by profile.py) count.
+// 2. Only profiles of ONE version (the newest, at least 2 — profileVersion.js) with ≥ 150 learner words (read-aloud sentences are already left out by profile.py) count.
 //    Lessons of the last 120 days, weight = recency (half every 30 days) × amount of speech (words / 400, at most 1).
 // 3. Level = weighted mean, range = ± one weighted standard deviation. The level label (A2, B1−, …) is shown only when
 //    the range spans at most one step; otherwise the range itself („A2+ … B1”). Fewer than 5 lessons (or 1500 words) →
@@ -14,6 +14,8 @@
 // The anchors are a first guess (CEFR descriptions + the lesson lab) and are calibrated against Tasememõõt after the
 // pilot. v2 measures sentence length on own statements (≥ 3 words) and counts a case / tense only when it is really used
 // (≥ 3 times and ≥ 0.5 per 100 words), so those two anchors are lower than in the first mockup.
+
+import { newestVersion, profileVersion } from './profileVersion.js';
 
 export const MIN_PROFILE_VERSION = 2;
 export const MIN_WORDS = 150;
@@ -63,17 +65,27 @@ export const stepLabel = (score) => STEPS[stepIndex(score)][1];
 const profileOf = (rec) => rec?.analysis?.profile || rec?.profile || null;
 const timeOf = (rec) => Date.parse(rec?.startedAt || rec?.date || '');
 
-// which lessons count, and why the others do not
+/**
+ * the one profile version the level is computed from: the newest one of the learner's profiles (at least
+ * MIN_PROFILE_VERSION; 0 = none). Versions count differently (profileVersion.js), so they are never mixed.
+ */
+export function levelVersion(recordings = []) {
+  const top = newestVersion((Array.isArray(recordings) ? recordings : []).filter((r) => !r?.analysis?.error).map(profileOf));
+  return top >= MIN_PROFILE_VERSION ? top : 0;
+}
+
+// which lessons count, and why the others do not (`old` = another, older profile version)
 export function usableLessons(recordings = [], at = new Date()) {
   const now = at instanceof Date ? at.getTime() : Date.parse(at);
   const skipped = { old: 0, short: 0, outside: 0 };
   const used = [];
+  const version = levelVersion(recordings);
   for (const rec of Array.isArray(recordings) ? recordings : []) {
     const p = profileOf(rec);
     if (!p || rec?.analysis?.error) continue;
     const t = timeOf(rec);
     if (!Number.isFinite(t) || t > now || (now - t) / 864e5 > WINDOW_DAYS) { skipped.outside += 1; continue; }
-    if (!(Number(p.version) >= MIN_PROFILE_VERSION)) { skipped.old += 1; continue; }
+    if (!version || profileVersion(p) !== version) { skipped.old += 1; continue; }
     if (!(Number(p.words) >= MIN_WORDS)) { skipped.short += 1; continue; }
     const score = lessonScore(p);
     if (score === null) continue;

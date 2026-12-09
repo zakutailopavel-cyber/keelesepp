@@ -237,6 +237,36 @@ five ways the v1 profile misleads; `profile.py` `VERSION = 2` fixes them:
   and list every step: „Sihini veel kaks sammu (A2+ → B1− → B1)”; „siht käes” also from the step. The point's height
   stays on the score. With a wide range the chart point shows the central step.
 
+**One profile version per comparison** (owner 2026-12-09; `profileVersion.js`). Fictional lessons with the same speech
+showed „käänded 9 → 4” only because v1 and v2 count cases differently. Rule everywhere:
+- `profileVersion(p)` = `p.version`, a profile without one = 1. Profiles of different versions are never averaged, drawn
+  on one line or compared.
+- „Kõne areng” (`speechGrowth`): only the learner's **newest** version; `older` / `olderNote` „N tundi vanema arvutusega,
+  võrdlusest väljas” under the lead.
+- „Tunni analüüs” (`speechProfileView`, `allTimeLines`): the trend, „Kogu aeg” and „ka N varasemas tunnis” use only
+  lessons of **this lesson's** version (an old v1 lesson opened later compares with v1 lessons); `versionNote` names the
+  others (also when there is no trend left: the first lesson of a new version).
+- „Kõne tase” and the parent snapshot (`speechLevel.usableLessons`, `levelVersion`, `speechLevelView` month points): the
+  newest version that is ≥ `MIN_PROFILE_VERSION` (2); the others count in `skipped.old`.
+- After a backfill to a new version the old lessons rejoin the comparison automatically (same version again).
+Tests: `profileVersion.test.js` (mixed v1 + v2 with the same speech → „püsib”, no fall).
+
+**Parent's summary without the chart** (owner 2026-12-09: no speech chart / curve / level for the family yet;
+`PARENT_SPEECH_CHART = false` in `learner/parentSpeechReport.js`). With the flag off:
+- the admin's preview („Kuu kokkuvõte vanemale”) shows „Kõne kirjas · õpetaja kommentaar”: two texts in the letter's
+  language — „Mis läks paremaks” / „Что стало лучше” and „Mida edasi harjutada” / „Над чем работать дальше” (≤ 240
+  characters each), prefilled from „Mis muutus” (`teacherNotes`: up / same → better, down → next, whole sentences only),
+  the admin or teacher edits them; both empty → no speech part in the letter and nothing to the cabinet;
+- the letter's speech part = heading „Kõne: õpetaja kommentaar” / „Речь: комментарий преподавателя” + the two lines; no
+  chart PNG, no `chartAlt`, no level, no „не экзамен” note;
+- the cabinet („Kõne” tab, `SpeechPanel`) shows only the two texts and the month — no level, no target, no chart; an older
+  stored summary with „Mis muutus” sentences is shown the same way (sorted into the two texts);
+- the two texts travel in the existing `changes` field (keys `better` / `next`, dir up / same) and `speech` is still the
+  real snapshot, so `firestore.rules` `parentSpeech` and `functions/parent-report-mail*.js` are unchanged (the function
+  draws the chart only when a PNG comes, otherwise a plain paragraph).
+- The chart code stays; `PARENT_SPEECH_CHART = true` (or the components' `speechChart` / `chart` prop) switches it back.
+  Lab: `parent-lab.html?view=report&lang=ru` (comment) and `&chart=1` (chart version).
+
 **Backfill** (`tools/lesson-transcriber/profile-backfill.js`): computes v2 for every analysed Estonian lesson's first
 part. DRY-RUN by default (prints old → new numbers only, no sentences); `--write` (owner's yes) overwrites only
 `analysis.profile` in a transaction that checks the analysis was not redone meanwhile (`analyzedAt`) and the stored

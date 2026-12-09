@@ -8,7 +8,7 @@ import StudentProgressPage from '../../features/students/StudentProgressPage.jsx
 import { toIsoDate } from '../../features/calendar/calendarView.js';
 import { demoFamily, demoRepositories } from './demoFamily.js';
 import MonthlyReportCard from '../../features/learner/MonthlyReportCard.jsx';
-import { parentSpeechSnapshot, speechChanges } from '../../features/learner/parentSpeechReport.js';
+import { PARENT_SPEECH_CHART, notesChanges, parentSpeechSnapshot, speechChanges } from '../../features/learner/parentSpeechReport.js';
 import { speechGrowthRecordings } from '../kokkuvoteLab/speechGrowthFixture.js';
 import { svgToPngBase64 } from '../../services/firebase/parentReportMail.js';
 import '../../styles/index.css';
@@ -21,14 +21,17 @@ import '../../styles/index.css';
 //   /parent-lab.html?view=student                  the student's own „Minu areng” (Artur)
 //   /parent-lab.html?view=report&lang=ru|et        the admin's „Kuu kokkuvõte vanemale” with the speech preview
 //   „Kõne” tab of the parent's page: the first child has a sent summary (November, Russian), the others too few lessons
+//   (PARENT_SPEECH_CHART = false: the first child shows the teacher's two texts; ?chart=1 = the chart version of the report)
 const params = new URLSearchParams(globalThis.location.search);
 const family = params.get('family') || 'two';
 const data = demoFamily(toIsoDate(), family);
+const chart = params.get('chart') === '1' || PARENT_SPEECH_CHART;
 // FICTIONAL recordings (speechGrowthFixture): the speech part of a sent November summary for the first child
 const recordings = speechGrowthRecordings();
 const sentSpeech = parentSpeechSnapshot(recordings, { month: '2026-11', target: { to: 'B1' } });
 const speechService = { latestForStudents: async (ids) => {
-  if (ids.includes(data.students[0]?.id)) return { studentId: ids[0], month: '2026-11', language: 'ru', speech: sentSpeech, changes: speechChanges(sentSpeech, 'ru'), sentAt: '2026-12-09T10:42:00Z' };
+  if (ids.includes(data.students[0]?.id)) return { studentId: ids[0], month: '2026-11', language: 'ru', speech: sentSpeech, sentAt: '2026-12-09T10:42:00Z',
+    changes: chart ? speechChanges(sentSpeech, 'ru') : notesChanges({ better: 'Говорит смелее и более длинными предложениями, сам задаёт вопросы.', next: 'Порядок слов: после «Eile», «Siis» глагол идёт вторым. Тренируем на уроках и дома в Harjuta.' }) };
   return { studentId: ids[0], month: '2026-11', language: 'et', speech: { v: 1, month: '2026-11', thin: true, lessons: 3 }, changes: [], sentAt: '2026-12-09T10:42:00Z' };
 } };
 const repositories = { ...demoRepositories(data), speechService };
@@ -57,7 +60,7 @@ const studentPage = <MemoryRouter>
 
 createRoot(document.getElementById('root')).render(
   params.get('view') === 'report'
-    ? <main className="page-content" style={{ maxWidth: 1100 }}><MonthlyReportCard student={{ id: 'demo-s1', name: 'Mari Tamm', parentName: 'Jaan Tamm', preferredLanguage: params.get('lang') || 'ru', level: 'A2', targetLevel: 'B1', subject: 'Eesti keel' }} user={adminUser} repository={reportRepository} now={Date.parse('2026-12-09T12:00:00+02:00')} /></main>
+    ? <main className="page-content" style={{ maxWidth: 1100 }}><MonthlyReportCard student={{ id: 'demo-s1', name: 'Mari Tamm', parentName: 'Jaan Tamm', preferredLanguage: params.get('lang') || 'ru', level: 'A2', targetLevel: 'B1', subject: 'Eesti keel' }} user={adminUser} repository={reportRepository} now={Date.parse('2026-12-09T12:00:00+02:00')} speechChart={chart} /></main>
   : params.get('view') === 'student' ? studentPage
   : params.get('view') === 'staff'
     ? <main className="page-content" style={{ maxWidth: 900 }}><ProgressPointsCard student={data.students[0]} user={adminUser} isAdmin service={noWrites} loadSheets={async (id) => data.assignments.filter((item) => item.studentId === id)} className="" /></main>
