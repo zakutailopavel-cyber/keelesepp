@@ -1,3 +1,14 @@
+## 2026-12-09 — Kõne tase v3: süsteemi enda kalibreerimine ilma märgenditeta (agent/speech-level-v3)
+
+- Main kontrollitud: 0989121 (2026-12-09). Haru `agent/speech-level-v3`, draft-PR. Roll arendaja. Ainult sait: reeglid, funktsioonid, `profile.py` ja Firestore'i andmed muutmata; production loeti ainult lugemiseks.
+- Eesmärk (omanik): tase võimalikult täpselt olemasolevatest andmetest, õpetajale ei ühtegi uut nuppu ega vormi. Mõõdud ilma märgenditeta: 1a test-retest (naabertunnid ≤ 14 p), 1b kasv ajas, 1c kursuste (A2 / A2→B1 / B1→B2) järjestus; omaniku 8 hinnangut ainult „mitte halvem”.
+- Uurimus (18 õpilast, 122 tundi, bootstrap): mediaan / kärbitud keskmine, kaalud, poolestusaeg, ettelugemine kõigi kursusetekstidega, ASR `unsure`, tempo, repliigi pikkus, lehtede täpsus, eksamipunktid (production'is 0) — ükski ei paranda 1a–1c ilma omaniku kontrolli halvendamata. Tabel: `docs/LESSON_RECORDING.md` „Kalibreerimine v3”.
+- Võetud üks reegel: tunnis ≥ 60 sõna oma lausetes (`enoughSpeech`), muidu (lühivastuste tund) tase seda ei arvesta. Production: usaldusväärsus 0,640 → 0,645, kasv −0,006 → +0,007 / 30 p, tundide järjestus 0,617 → 0,633, õpilaste järjestus ja omanik 4/8 muutumata.
+- Failid: `crm-v2/src/features/lesson-recording/{speechLevel.js,speechLevel.test.js,speechLevelView.js,speechQuality.js,speechQuality.test.js}`, `tools/speech-calibration/quality.mjs` (ainult lugemine, väljund ainult numbrid), `docs/LESSON_RECORDING.md`.
+- Kontrollid: vitest lesson-recording/students/learner → 83 faili, 623 testi läbi; `npm run lint` → 0 viga (117 vana hoiatust); `npm run build` → läbi; `node tools/speech-calibration/quality.mjs` (production, lugemine) → numbrid ülal.
+- Piirangud: 16 kursusega õpilast — 0,03 erinevus on müra piires; reegel puudutab praegu ühte tundi. PR 1672 (kalibreerimise fikstuur) puudutab samu faile (`speechLevel.js`, `LESSON_RECORDING.md`) erinevates kohtades; `quality.mjs` kasutab fikstuuri, kui see on puus.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle (pärast PR 1672-t).
+
 ## 2026-12-09 — Laste vestlusklubi: hind 24 € ja venekeelne leht /ru/lasteklubi (agent/lasteklubi-price-ru)
 
 - Main kontrollitud: f6490c8 (2026-12-09). Haru `agent/lasteklubi-price-ru`, draft-PR. Roll arendaja. Ainult avalik sait www.epkoolitus.ee (vercel CLI, EI deploy'tud). CRM, reeglid, funktsioonid, andmed muutmata.

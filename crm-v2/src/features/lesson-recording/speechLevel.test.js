@@ -1,6 +1,6 @@
 // Fictional profiles only (the repository is public).
 import { describe, expect, it } from 'vitest';
-import { lessonScore, speechLevel, stepLabel, subScore } from './speechLevel.js';
+import { enoughSpeech, lessonScore, speechLevel, stepLabel, subScore } from './speechLevel.js';
 
 const AT = new Date('2026-12-09T12:00:00Z');
 const day = (n) => new Date(AT.getTime() - n * 864e5).toISOString();
@@ -43,6 +43,20 @@ describe('speechLevel', () => {
     ], { at: AT });
     expect(r.lessons).toBe(1);
     expect(r.skipped).toEqual({ old: 1, short: 1, outside: 1 });
+    expect(r.score).toBeCloseTo(3);
+  });
+
+  it('v3: a lesson of short exercise answers (< 60 words in own statements) is not free speech and does not count', () => {
+    expect(enoughSpeech(prof({ statements: { words: 60 } }))).toBe(true);
+    expect(enoughSpeech(prof({ statements: { words: 46 } }))).toBe(false);
+    expect(enoughSpeech(prof())).toBe(true); // a profile without the count (older shape) is judged by words only
+    expect(enoughSpeech(prof({ words: 120, statements: { words: 120 } }))).toBe(false);
+    const r = speechLevel([
+      rec('a', 1, prof({ statements: { words: 300 } })),
+      rec('b', 2, prof({ statements: { words: 46 }, errorsPer100: 1 })), // 90 % „jah / ei / kolm” answers: ignored
+    ], { at: AT });
+    expect(r.lessons).toBe(1);
+    expect(r.skipped.short).toBe(1);
     expect(r.score).toBeCloseTo(3);
   });
 

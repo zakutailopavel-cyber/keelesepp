@@ -6,7 +6,9 @@
 // 1. Each lesson profile gives 6 measures; each is put on the level scale (A2 starts = 2, B1 = 3, B2 = 4, linear in
 //    between, clamped 1 … 4.5) and the lesson score is their weighted sum. A missing measure (old lists: no word levels)
 //    is left out and the other weights are scaled up.
-// 2. Only profiles of ONE version (the newest, at least 2 — profileVersion.js) with ≥ 150 learner words (read-aloud sentences are already left out by profile.py) count.
+// 2. Only profiles of ONE version (the newest, at least 2 — profileVersion.js) with ≥ 150 learner words (read-aloud sentences are already left out by profile.py) count,
+//    and of those words ≥ 60 in own statements (sentences of ≥ 3 words; v3 2026-12-09: a lesson of short exercise
+//    answers is not free speech — docs/LESSON_RECORDING.md „Kalibreerimine v3”).
 //    Lessons of the last 120 days, weight = recency (half every 30 days) × amount of speech (words / 400, at most 1).
 // 3. Level = weighted mean, range = ± one weighted standard deviation. The level label (A2, B1−, …) is shown only when
 //    the range spans at most one step; otherwise the range itself („A2+ … B1”). Fewer than 5 lessons (or 1500 words) →
@@ -19,6 +21,7 @@ import { newestVersion, profileVersion } from './profileVersion.js';
 
 export const MIN_PROFILE_VERSION = 2;
 export const MIN_WORDS = 150;
+export const MIN_STATEMENT_WORDS = 60;
 export const WINDOW_DAYS = 120;
 export const HALF_LIFE_DAYS = 30;
 export const FULL_WORDS = 400;
@@ -59,6 +62,12 @@ export function lessonScore(profile) {
   return w ? s / w : null;
 }
 
+/** enough free speech in one lesson for the level: ≥ MIN_WORDS words, ≥ MIN_STATEMENT_WORDS of them in own statements */
+export function enoughSpeech(profile) {
+  const own = profile?.statements?.words;
+  return Number(profile?.words) >= MIN_WORDS && (own === undefined || own === null || Number(own) >= MIN_STATEMENT_WORDS);
+}
+
 export const stepIndex = (score) => STEPS.findIndex(([top]) => score < top);
 export const stepLabel = (score) => STEPS[stepIndex(score)][1];
 
@@ -86,7 +95,7 @@ export function usableLessons(recordings = [], at = new Date()) {
     const t = timeOf(rec);
     if (!Number.isFinite(t) || t > now || (now - t) / 864e5 > WINDOW_DAYS) { skipped.outside += 1; continue; }
     if (!version || profileVersion(p) !== version) { skipped.old += 1; continue; }
-    if (!(Number(p.words) >= MIN_WORDS)) { skipped.short += 1; continue; }
+    if (!enoughSpeech(p)) { skipped.short += 1; continue; }
     const score = lessonScore(p);
     if (score === null) continue;
     const ageDays = (now - t) / 864e5;
