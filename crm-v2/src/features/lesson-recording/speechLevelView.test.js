@@ -1,5 +1,5 @@
 import { chartScale, courseTarget, speechLevelView } from './speechLevelView.js';
-import { speechGrowthRecordings } from '../../test/kokkuvoteLab/speechGrowthFixture.js';
+import { speechBoundaryRecordings, speechGrowthRecordings } from '../../test/kokkuvoteLab/speechGrowthFixture.js';
 
 // fictional learner only (public repo): 24 v2 lessons 8 Sept → 8 Dec 2026, growing from A2 towards B1
 const AT = new Date('2026-12-09T12:00:00Z');
@@ -76,5 +76,36 @@ describe('chartScale', () => {
     expect(s.lo).toBe(2);
     expect(s.hi).toBe(3.33);
     expect(s.ticks.map((t) => t.label)).toEqual(['A2', 'A2+', 'B1−', 'B1', 'B1+']);
+  });
+});
+
+// fictional lessons whose every measure sits at the same scale score `s` (so the level score is exactly `s`, range 0)
+describe('the step start boundary (A2+ / B1− = 2,67): tile, chart label and „Sihini” agree', () => {
+  const lessons = (s) => speechBoundaryRecordings(s, { at: AT.getTime() });
+
+  it('2,668 (rounds to 2,67): A2+ everywhere, two steps to B1', () => {
+    const v = speechLevelView(lessons(2.668), { at: AT, target: B1 });
+    expect(v.score).toBe(2.67); // the stored (rounded) score is on the boundary
+    expect(v.text).toBe('A2+');
+    expect(v.months.at(-1).label).toBe('A2+');
+    expect(v.months.every((m) => m.label === m.text)).toBe(true);
+    expect(v.goal).toMatchObject({ reached: false, steps: 2, distance: 'Sihini veel kaks sammu (A2+ → B1− → B1)' });
+  });
+
+  it('2,672 (also 2,67 rounded, just past the step start): B1− everywhere, one step to B1', () => {
+    const v = speechLevelView(lessons(2.672), { at: AT, target: B1 });
+    expect(v.score).toBe(2.67); // the stored (rounded) score is on the boundary
+    expect(v.text).toBe('B1−');
+    expect(v.months.at(-1).label).toBe('B1−');
+    expect(v.goal).toMatchObject({ steps: 1, distance: 'Sihini veel üks samm (B1− → B1)' });
+  });
+
+  it('2,996 (rounds to 3,00) is not yet B1: no „siht on käes”', () => {
+    const v = speechLevelView(lessons(2.996), { at: AT, target: B1 });
+    expect(v.score).toBe(3);
+    expect(v.text).toBe('B1−');
+    expect(v.goal.reached).toBe(false);
+    expect(v.goal.distance).toBe('Sihini veel üks samm (B1− → B1)');
+    expect(v.goal.eta?.reached).not.toBe(true);
   });
 });

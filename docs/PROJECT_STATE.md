@@ -1,3 +1,14 @@
+## 2026-12-09 — „Kõne tase”: graafiku silt ja „Sihini” sama astmega kui põhiplaat (agent/kone-tase-labels)
+
+- Main kontrollitud: 347c840 (2026-12-09). Haru `agent/kone-tase-labels`, draft-PR (number PR-is). Roll arendaja; midagi ei avaldatud ega deploy'tud.
+- Viga (väljamõeldud skoor 2,668, piir A2+/B1− = 2,67): plaat „A2+”, aga graafiku punkt „B1−” ja „Sihini veel üks samm (B1− → B1)”, sest graafik ja siht võtsid astme ümardatud skoorist (2,67).
+- Tehtud: `speechLevel()` annab lisaks `step` ja `stepIndex` täpsest skoorist; `speechLevelView` — kuupunkti silt = `level` (kitsas vahemik) või keskmine aste, siht loeb samme sellest astmest ja näitab kogu teed („Sihini veel kaks sammu (A2+ → B1− → B1)”), „siht käes” ja ajahinnangu „siht on käes” samuti astmest (2,996 ei ole enam „käes”). Punkti kõrgus jääb skoori järgi.
+- Labor: `/kokkuvote-lab.html?view=growth&score=2.668` (6 väljamõeldud tundi ühe täpse skooriga, `speechBoundaryRecordings`).
+- Failid: `crm-v2/src/features/lesson-recording/speechLevel.js`, `speechLevelView.js`, `speechLevelView.test.js`, `crm-v2/src/test/kokkuvoteLab/speechGrowthFixture.js`, `main.jsx`, `docs/LESSON_RECORDING.md`. Reeglid / functions / andmed: ei muutunud.
+- Kontrollid: `npx vitest run src/features/lesson-recording src/features/students` → 66 faili, 473 testi läbi (3 uut piiritesti); `npm run lint` → 0 viga (117 hoiatust, kõik vanad); `npm run build` → ok; laboris ekraanipilt enne/pärast (2,668: A2+ / A2+ / „kaks sammu”).
+- Piirangud: laia vahemikuga („A2+ … B1”) näitab graafiku punkt keskmist astet, plaat vahemikku — nagu enne.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle.
+
 ## 2026-12-09 — C1 moodul 10, 2. osa (est-c1-096…100) → metoodika v6; moodul 10 strict (agent/c1-m10b-v6)
 
 - Main kontrollitud: 001b64b (2026-12-09, sisaldab PR 1647 = moodul 10, 1. osa). Haru `agent/c1-m10b-v6`, draft-PR #1648 „C1 module 10 (096–100) to methodology v6”. Roll opetaja-eesti; midagi ei avaldatud, production'it ei puudutatud.

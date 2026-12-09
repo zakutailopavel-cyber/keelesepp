@@ -103,9 +103,11 @@ export function speechLevel(recordings = [], { at = new Date() } = {}) {
   const lessons = used.length;
   const words = used.reduce((t, l) => t + l.words, 0);
   const confidence = lessons < PRELIMINARY_LESSONS || words < PRELIMINARY_WORDS ? 'esialgne' : lessons >= SOLID_LESSONS && words >= SOLID_WORDS ? 'kindel' : 'keskmine';
+  const step = stepLabel(score); // from the exact score: `score` below is rounded and may cross a step start (2,668 → 2,67)
   return {
-    level: narrow ? stepLabel(score) : null, // the main label only when the range is at most one step
-    text: narrow ? stepLabel(score) : `${lo} … ${hi}`,
+    level: narrow ? step : null, // the main label only when the range is at most one step
+    text: narrow ? step : `${lo} … ${hi}`,
+    step, stepIndex: stepIndex(score), // the central step; labels and step counts take this, never stepLabel(score rounded)
     score: Math.round(score * 100) / 100, sd: Math.round(sd * 100) / 100, range: [lo, hi],
     confidence, preliminary: confidence === 'esialgne', lessons, words, per, skipped,
   };
