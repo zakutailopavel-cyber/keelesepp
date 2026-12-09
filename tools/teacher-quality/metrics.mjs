@@ -70,6 +70,8 @@ export function turnsOf(transcript = []) {
 // ── questions ──
 const LEAD = new Set(['ja', 'aga', 'a', 'no', 'nii', 'ok', 'okei', 'tähendab', 'kuule', 'и', 'а', 'ну', 'так', 'вот', 'хорошо', 'ладно', 'okay', 'да', 'короче',
   'значит', 'смотри', 'слушай', 'алло', 'типа', 'окей', 'ага', 'угу', 'здравствуй', 'здравствуйте', 'привет']);
+const BACKCHANNEL = new Set(['jah', 'jaa', 'ja', 'mhm', 'mhmh', 'mm', 'aha', 'ahaa', 'selge', 'hästi', 'okei', 'ok', 'tubli', 'väga', 'hea', 'да', 'ага', 'угу',
+  'хорошо', 'давай', 'так', 'понятно', 'ясно', 'отлично', 'молодец', 'ну', 'вот', 'yes', 'okay']);
 const OPEN_ET = new Set(['mis', 'mida', 'miks', 'kuidas', 'kus', 'kuhu', 'kust', 'millal', 'kes', 'keda', 'kellega', 'kelle', 'kellel', 'kellele',
   'kellelt', 'milline', 'millist', 'milliseid', 'millised', 'millega', 'millest', 'mille', 'millel', 'millele', 'milles', 'mitu', 'mismoodi', 'mispärast',
   'kuipalju', 'kuivõrd']);
@@ -184,11 +186,13 @@ export function lessonMetrics(rawTranscript = [], opts = {}) {
     } else unanswered += 1;
   });
 
+  // a real turn: ≥ 3 different words that are not all backchannels („Mhmh, mhmh, mhmh”, „Хорошо, хорошо, давай, давай”)
+  const realTurn = (text) => { const ws = [...new Set(wordsOf(text))]; return ws.length >= 3 && ws.some((w) => !BACKCHANNEL.has(w)); };
   // interruptions: the teacher starts a real turn (≥ 3 words) while the learner's line (≥ 2 s, ≥ 3 words) is running
   let interruptions = 0;
   for (const s of S) {
     if (dur(s) < 2000 || wordsOf(s.text).length < 3) continue;
-    const t = T.find((x) => x.startMs > s.startMs + 500 && x.startMs < s.endMs - 700 && wordsOf(x.text).length >= 3);
+    const t = T.find((x) => x.startMs > s.startMs + 500 && x.startMs < s.endMs - 700 && realTurn(x.text));
     if (t) {
       interruptions += 1;
       add('interruption', { atMs: t.startMs, student: short(s.text, 140), teacher: short(t.text, 140) });

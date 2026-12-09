@@ -55,6 +55,11 @@ test('turns: lines of one speaker close together are one turn', () => {
   assert.equal(turns[0].text, 'Tere. Kuidas läheb?');
 });
 
+test('a backchannel during the learner\'s line is no interruption', () => {
+  const m = lessonMetrics([S(0, 6, 'Eile ma käisin poes ja ostsin leiba.', 'et'), T(2, 3, 'Mhmh, mhmh, mhmh.', 'et'), T(3, 4, 'Хорошо, хорошо, давай, давай.', 'ru')], { lang: 'et' });
+  assert.equal(m.interruptions.count, 0);
+});
+
 test('open questions: wh-words in Estonian and Russian, kas/ли closed', () => {
   assert.equal(isOpenQuestion('Mida sa eile tegid?'), true);
   assert.equal(isOpenQuestion('Ja miks?'), true);
