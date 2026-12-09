@@ -27,7 +27,11 @@ süvakursus `c1` is measured as an upper course like B2 — G16, G20 level, no G
 A1–C1 — with a backlog in `methodV6Baseline.json` until its modules are rewritten: `docs/C1_V6_PLAN.md`. For c1 the
 gate G26 also runs (Harjuta = situation + the module's construction: no text recall on the Harjuta sheet, a form task,
 a „Sinu kord” line); since PR #1555 G26 runs for A2, B1 and B2 too (§2 m). v5 measures c1 with its own profile `V5.c1` (the B2 budget, Harno C1
-lengths, news ≤ 3 min heard twice, a debate / lecture once) against `methodV5BaselineC1.json`.) A new
+lengths, news ≤ 3 min heard twice, a debate / lecture once) against `methodV5BaselineC1.json`. English (`en` A2 + B1,
+`enb2` B2; `docs/EN_V6_PLAN.md` §4.1, 2026-12-09): v5 profiles `V5.en` / `V5.enb2` (≤ 90 min, the B2 budget, English
+lengths, EL1 heard once) with `methodV5BaselineEn.json` / `methodV5BaselineEnB2.json`; in v6 `enb2` is an upper course,
+`en` keeps G23 with the English strands (stress, weak forms, endings, intonation), G26 asks „Your turn”, no lexical
+profile; both carry a backlog in `methodV6Baseline.json`.) A new
 or retrofitted module goes into **both** `strictModulesV5.json` and `strictModulesV6.json`. A retrofit that lowers a
 module's count runs `node tools/course-audit/method-v6.mjs --retrofit --write-baseline` and commits the lower baseline.
 

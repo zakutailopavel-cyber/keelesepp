@@ -228,11 +228,13 @@ async function ollamaModels() {
   } catch { return []; }
 }
 
-// the learner's pet gets the lesson's simple numbers and his own corrected sentences (petLessonStats/{first part})
+// the learner's pet gets the lesson's simple numbers and his own corrected sentences (petLessonStats/{first part});
+// the first part carries the teacher's „Pole viga” marks (errorReview) and teacherUid. Merged, not replaced: a field
+// the CRM adds later (the teacher's switch `hidden`, Harjuta PR 3) stays when a lesson is analysed again.
 async function writePetStats(parts, transcript, errors, lang) {
   const stats = petLessonStats({ parts, transcript, errors, lang });
   if (!stats) return;
-  await db.collection('petLessonStats').doc(parts[0].id).set({ ...stats, updatedAt: new Date().toISOString() });
+  await db.collection('petLessonStats').doc(parts[0].id).set({ ...stats, updatedAt: new Date().toISOString() }, { merge: true });
 }
 // A finished recording holds its whole transcript and analysis (often 100 KB or more). Reading every finished one each
 // minute cost about 5 GB of Firestore download a day (Oct 2026), so the loops look at these few fields and load a

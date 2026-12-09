@@ -1,5 +1,13 @@
 // KeeleSepp English B1, module 2 „Life stories”, lessons en-b1-007…010 (see module02.js).
-import { B } from '../../blocks.js';
+import { B, hide } from '../../blocks.js';
+import { exitCheck } from '../../stationBlocks.js';
+
+// v6 layer for the B1 gap „past perfect” (docs/EN_V6_PLAN.md §5 a, 2026-12-09): the Harjuta sheet gets ONE situation +
+// construction task (en_b1_009_p_pastsit, last line „Your turn”) in place of the dictation (no dictation in B1), the
+// narrative-tenses rule box shows the forms in bold (G15), the lesson ends with a 30-second exit check (G14). The RU hints
+// of the rule boxes moved to the teacher's key (module02Key.js); the translation task stays until the full B1 retrofit.
+const V6_NO_DICTATION = 'v6 (2026-12-09): no dictation in B1; the slot is the situation + construction task (docs/EN_V6_PLAN.md §5 a)';
+const V6_EXIT_SLOT = 'v6 (2026-12-09): the Kasuta sheet stays at 12 blocks — the exit check takes this slot; the story structure is in the planning block (docs/EN_V6_PLAN.md §5 a)';
 
 export const LESSONS_B = {
   'en-b1-007': {
@@ -524,7 +532,14 @@ export const LESSONS_B = {
         ['Why do you think the writer chose a scary beginning and a happy ending?', 'Own answer, for example to surprise the reader.'],
         ['What does „one of them is yours” mean?', 'Mia can have one of the kittens.'],
       ]),
-      B.tip('en_b1_009_d_rule', 'Narrative tenses and time linkers', 'A story uses three past tenses. Past simple = the main events in order: The lid flew open. Past continuous = the background: Mia was sitting at the back. Past perfect (had + past participle) = the earlier past, something that happened before another past moment: She was exhausted because she had spent the whole day at the farm. Compare: When I got to the stop, the bus left (= at that moment). When I got to the stop, the bus had left (= before I came). Typical words: already, never, just, by the time, after, before. Linkers: as soon as = immediately when; meanwhile = at the same time; in the end = finally; at the end of = in the last part of (at the end of the film). RU: past perfect — «уже случилось раньше» другого события в прошлом.', 'full'),
+      B.notice('en_b1_009_d_rule', 'Narrative tenses and time linkers', [
+        'Past simple = the main events in order: The lid **flew** open. · The man **stood** up.',
+        'Past continuous = the background: Mia **was sitting** at the back.',
+        'Past perfect (had + past participle) = the earlier past, before another past moment: She was exhausted because she **had spent** the whole day at the farm.',
+        'Compare: When I got to the stop, the bus **left** (= at that moment). · When I got to the stop, the bus **had left** (= before I came).',
+        'Typical words: **had already gone**, **had never seen**, **had just** …, by the time, after, before. Negative: **hadn\'t told**.',
+        'Linkers: as soon as = immediately when; meanwhile = at the same time; in the end = finally; at the end of = in the last part of (at the end of the film).',
+      ], 'full'),
       B.match('en_b1_009_d_linkers', 'What does it mean?', 'Match the linker with its meaning.', [
         ['at first', 'in the beginning, before things changed'],
         ['then', 'next'],
@@ -590,7 +605,7 @@ export const LESSONS_B = {
       B.writing('en_b1_009_d_write', 'What happened next?', 'Write what happened when Mia got home (80–100 words). Use at least five linkers and one sentence in the past perfect.', [7, 10], ['as soon as', 'at first', 'then', 'in the end'], 3),
     ],
     practice: [
-      B.tip('en_b1_009_p_rule', 'Make your story vivid', 'Use strong adjectives instead of very + adjective: very tired → exhausted, very scared → terrified, very big → huge, very good → brilliant, very cold → freezing. Strong adjectives go with absolutely or really, not very: absolutely terrified. RU: с сильными прилагательными (exhausted, huge) не используют very — говорят absolutely или really.', 'full'),
+      B.tip('en_b1_009_p_rule', 'Make your story vivid', 'Use strong adjectives instead of very + adjective: very tired → exhausted, very scared → terrified, very big → huge, very good → brilliant, very cold → freezing. Strong adjectives go with absolutely or really, not very: absolutely terrified.', 'full'),
       B.wordforms('en_b1_009_p_strong', 'Strong adjectives', 'Write a strong adjective with the same meaning.', [
         ['very tired', 'strong adjective', 'exhausted'],
         ['very scared', 'strong adjective', 'terrified'],
@@ -634,7 +649,7 @@ export const LESSONS_B = {
         ['Meanwhile I cooked, my sister set the table.', 'While I cooked, my sister set the table.|While I was cooking, my sister set the table.'],
         ['Suddenly the lights were going out.', 'Suddenly the lights went out.'],
       ]),
-      B.dictation('en_b1_009_p_dict', 'Dictation', 'Your teacher reads eight sentences twice. Write them down.', [
+      hide(B.dictation('en_b1_009_p_dict', 'Dictation', 'Your teacher reads eight sentences twice. Write them down.', [
         'It was the last bus of the night.',
         'At first she was the only passenger.',
         'As soon as the bus stopped, he stood up.',
@@ -643,7 +658,17 @@ export const LESSONS_B = {
         'Eventually, all six kittens were back in the box.',
         'In the end, she went home with a kitten.',
         'I was absolutely exhausted after the trip.',
-      ], 8),
+      ], 8), V6_NO_DICTATION),
+      B.transformation('en_b1_009_p_pastsit', 'Situation and past perfect', 'Read the situation. Write the whole sentence: had + the verb in brackets. Last line: your turn.', [
+        ['You missed the bus this morning and explain it to your teacher.', 'When I got to the stop, the bus … (already / leave)', 'When I got to the stop, the bus had already left.|When I got to the stop, the bus had left.'],
+        ['You couldn\'t get into your flat after school yesterday.', 'I couldn\'t get in because I … my key. (lose)', 'I couldn\'t get in because I had lost my key.|I couldn\'t get in because I\'d lost my key.'],
+        ['You tell a friend why you were so tired on Monday.', 'I was exhausted because I … football all weekend. (play)', 'I was exhausted because I had played football all weekend.|I was exhausted because I\'d played football all weekend.|I was exhausted because I had been playing football all weekend.'],
+        ['Your friend asks why you didn\'t come to the cinema.', 'I didn\'t come because I … the film. (already / see)', 'I didn\'t come because I had already seen the film.|I didn\'t come because I\'d already seen the film.|I didn\'t come because I had seen the film.'],
+        ['You came late to a birthday party and tell your mum.', 'When I arrived, most people … home. (go)', 'When I arrived, most people had gone home.|When I arrived, most people had already gone home.'],
+        ['Your teacher asks about your good test result.', 'I got a good mark because I … all week. (revise)', 'I got a good mark because I had revised all week.|I got a good mark because I\'d revised all week.'],
+        ['You describe your first flight to a classmate.', 'I was nervous because I … before. (never / fly)', 'I was nervous because I had never flown before.|I was nervous because I hadn\'t flown before.|I was nervous because I\'d never flown before.'],
+        ['Your turn — yesterday, when you got home.', 'When I got home, my … had …', 'Own sentence… e.g. When I got home, my brother had already eaten all the pizza.'],
+      ]),
       B.match('en_b1_009_p_feel', 'How did they feel?', 'Match the situation with the strong adjective.', [
         ['Mia hadn\'t slept for twenty hours.', 'exhausted'],
         ['Something was scratching inside the box.', 'terrified'],
@@ -708,11 +733,11 @@ export const LESSONS_B = {
         ['The judge likes a little dialogue in a story.', true],
         ['Long stories are always accepted.', false],
       ], 'full'),
-      B.categorize('en_b1_009_t_sort', 'Beginning, problem or ending?', 'Sort the sentences from the story into its three parts.', [
+      hide(B.categorize('en_b1_009_t_sort', 'Beginning, problem or ending?', 'Sort the sentences from the story into its three parts.', [
         ['Beginning', ['I opened the door', 'the kitchen was full of balloons', 'twenty people shouted Happy birthday']],
         ['Problem', ['it wasn\'t my birthday', 'Grandma asked about my ponytail', 'the neighbour came in instead of my sister', 'twenty people jumped out at Mr Pikk']],
         ['Ending', ['my sister finally came home', 'the third surprise worked', 'we had a brilliant party', 'Mr Pikk stayed until midnight']],
-      ], 'full', 'g_read'),
+      ], 'full', 'g_read'), V6_EXIT_SLOT),
       B.transformation('en_b1_009_t_better', 'Make it better.', 'Improve the sentence with the word given.', [
         ['I was very scared.', 'terrified', 'I was terrified.|I was absolutely terrified.'],
         ['And then I opened the door.', 'as soon as', 'As soon as I opened the door, I saw the balloons.|As soon as I opened the door, everyone shouted.'],
@@ -738,7 +763,7 @@ export const LESSONS_B = {
         ['„Thank you,“ the owner sayed.', '„Thank you,” the owner said.'],
       ]),
       B.planning('en_b1_009_t_plan', 'Plan your story.', 'Plan the three parts before you write.', ['Beginning: „When I opened the door, I couldn\'t believe my eyes.” What did you see?', 'Problem: what went wrong or surprised you? What had happened before?', 'Ending: how did it end? One line of dialogue.'], 2),
-      B.letter('en_b1_009_t_letter', 'Write your story (100–120 words).', 'Begin with „When I opened the door, I couldn\'t believe my eyes.” Use linkers, strong adjectives, at least two sentences in the past perfect and a little dialogue.', 'When I opened the door, I couldn\'t believe my eyes.', '', [100, 120]),
+      B.letter('en_b1_009_t_letter', 'Write your story (100–120 words).', 'Begin with the given sentence. Use linkers, strong adjectives, a little dialogue and the past perfect twice.', 'When I opened the door, I couldn\'t believe my eyes.', '', [100, 120]),
       B.rubric('en_b1_009_t_rubric', 'Check your story.', 'Tick what is in your story.', [
         'My story starts with the given sentence.',
         'It has a beginning, a problem and an ending.',
@@ -748,6 +773,7 @@ export const LESSONS_B = {
         'My story is 100–120 words long.',
       ]),
       B.speaking('en_b1_009_t_say', 'Story time', 'Tell your story to a small group for about two minutes. Make your voice show the feelings.', ['Beginning', 'Problem', 'Ending', 'Ask the group: what would you do?'], [120, 180]),
+      exitCheck(B.speaking('en_b1_009_t_exit', 'Exit check: 30 seconds', 'Tell your partner about a time you arrived too late. Say what had already happened before you came.', ['When I got there, … had already …', 'I was … because I had …'], [30, 45])),
       B.selfcheck('en_b1_009_t_self', ['I understand a funny story with surprises.', 'I understand tips for writing.', 'I can write a story of 100–120 words.', 'I can tell a story with feeling.'], 'Prize winner', 'Can I do it?'),
     ],
   },
@@ -756,7 +782,7 @@ export const LESSONS_B = {
     canDo: 'I can do the basic school English exam tasks (B1) about past events, memories and stories.',
     assessment: true,
     discover: [
-      B.text('en_b1_010_d_intro', 'Check in exam form', 'This check follows the basic school English exam (B1). Sheet 1 is the reading part. Sheet 2 is listening and language use. Sheet 3 is writing and speaking. Work alone and keep to the time your teacher gives.'),
+      B.text('en_b1_010_d_intro', 'Check in exam form', 'This check follows the basic school English exam (B1). Sheet 1 is the reading part. Sheet 2 is listening and language use. Sheet 3 is writing and speaking. Work alone and keep to the time your teacher gives. To pass the check, no part may be 0 points.'),
       B.vocab('en_b1_010_d_words', 'Module 2 words to remember', ['suddenly', 'luckily', 'in the end', 'as soon as', 'while', 'used to', 'didn\'t use to', 'meanwhile', 'eventually', 'nowadays']),
       B.reading('en_b1_010_d_read', 'Reading 1: a magazine article (8 points).', 'Read the article. Answer the questions in short sentences.', 'The boy who found a treasure', [
         'In April 2019, fourteen-year-old Joonas Mänd was walking with his metal detector on his uncle\'s farm in Saaremaa.',
