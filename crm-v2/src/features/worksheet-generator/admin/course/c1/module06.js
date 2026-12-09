@@ -1,7 +1,8 @@
 // C1 course, module 6 „Tervis, heaolu ja sotsiaalne toimetulek” (est-c1-051…060,
 // data/keelesepp-c1-curriculum-06.json). All three phases. C1 norms as in module 1 (Harno C1: 2-minute talk, 220–260-word
-// texts). Lessons 051–055 are v6 (docs/C1_V6_PLAN.md §8): 052 has a radio programme and 054 a phone-in programme heard
-// once; 051 R1, 053 R3, 055 R2. Lessons 056–060 are in module06b.js (058 and 059 grammar lessons, 060 the progress check).
+// texts). All ten lessons are v6 (docs/C1_V6_PLAN.md §8): 052, 054, 057 and 059 have a programme heard once; 051 R1,
+// 053 R3, 055 R2, 056 R1, 058 R3. Lessons 056–060 are in module06b.js (058 and 059 grammar lessons, 060 the progress
+// check, parallel of 051's cold task).
 import { B, tag, teach } from '../blocks.js';
 import { homeTask } from '../stationBlocks.js';
 import { LESSONS_B } from './module06b.js';
