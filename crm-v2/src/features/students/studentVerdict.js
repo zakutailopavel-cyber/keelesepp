@@ -77,7 +77,7 @@ export const WRITING_MIN_ITEMS = 8;
  * criteria: [{ key, label, group: 'path'|'absolute', pct, enough, standing?: 'ahead'|'even'|'behind', band?, basis, trend }]
  */
 export function studentVerdict({ estimate = null, writing = null, lessons = [], assignments = [], now = Date.now() } = {}) {
-  const pathRows = (estimate?.skills || []).map((s) => ({ key: s.key, label: s.label, group: 'path', pct: s.enough ? s.pct : null, enough: Boolean(s.enough), basis: s.basis, trend: s.trend ?? null }));
+  const pathRows = (estimate?.skills || []).map((s) => ({ key: s.key, label: s.label, group: 'path', pct: s.enough ? s.pct : null, enough: Boolean(s.enough), basis: s.basis, trend: s.trend ?? null, points: s.points ?? null }));
   const known = pathRows.filter((c) => c.enough);
   const languageAvg = known.length ? Math.round(known.reduce((n, c) => n + c.pct, 0) / known.length) : null;
   for (const c of pathRows) {

@@ -103,3 +103,38 @@ Väärtusi `exam` ja `moduleCheck` andmetes ei ole.
 Reegel (`checkByKind`): liik `assessment` või `check` → kontroll; muu liik → **ei ole** kontroll (pealkiri ega lehe
 märge seda ei muuda). Ainult liigita tunni või õppekavavälise lehe puhul kehtivad vanad tunnused: tunni `assessment` /
 `format: 'exam'` / `type: 'test'`, `worksheetDoc.meta.assessment` / `format: 'exam'`, pealkiri „Kontroll …”.
+
+## Õpilase aju (vahekaardi uus ülaosa, omaniku OK 2026-12-09)
+
+Fail: `crm-v2/src/features/students/brainSummary.js` (puhas; testid `brainSummary.test.js`, väljamõeldud õppija).
+Loeb ainult `buildStudentSummary()` tulemust ja samu andmeid, mida vahekaart juba laadib (+ kaardi graafiku
+esinemised). Uusi Firestore'i välju, reegleid ega funktsioone pole.
+
+```
+buildBrainSummary({ summary, student, lessons, assignments, recordings, words, practice, curriculum, occurrences, isAdmin, now })
+→ { name, thin, hero { kicker, sentence, sub, confidence {level, note} }, goal, lamps[5], steps[≤3], unknown[], certainty }
+```
+
+- **Lambid** (järjekord): Rääkimine, Grammatika ja täpsus, Sõnavara, Lugemine ja kuulamine, Regulaarsus.
+  `state`: `good` (korras) ≥ 75 %, `watch` (jälgi) ≥ 60 %, `alarm` (probleem) < 60 % — samad lävendid nagu
+  `verdictSentence` (`STRONG_PCT` / `WEAK_PCT`); `none` = andmeid pole (`need` ütleb, mida on vaja). Kaks rida koos
+  (lugemine + kuulamine; kohalolek + kodutöö/Harjuta) → lambi määrab nõrgem.
+- **Rääkimine:** admin → „Kõne tase” (`speechLevel` v2): väärtus = tase/vahemik, usaldus = speechLevel'i oma,
+  `good` kui siht käes või tase tõusis 30 päevaga ≥ 0,05, `alarm` kui langes ≥ 0,15, muidu `watch`; faktid lause
+  pikkus, kõrvallaused, käänded. Õpetaja → kriteeriumi `speaking` % (töölehed / tunni analüüs) või „andmeid pole”.
+  Kõik speechLevel'ist (tase, ETA, „vead kõnes”, „kõnes üle A1”) ainult adminile.
+- **Usaldus lambi kohta:** andmepunktid (`criteria[].points`: töölehed / analüüsitud tunnid; regulaarsusel märgitud
+  tunnid 30 päevas) < 3 → esialgne, 3–5 → keskmine, ≥ 6 → kindel. Üldine usaldus = lampide mediaan (paarisarvu korral
+  madalam).
+- **Trend:** kriteeriumi 30 päeva trend (protsendipunktid); kõnel taseme vahe 30 päeva tagusega. Joon (`series`) ainult
+  kõnel (kuud) ja regulaarsusel (aktiivsed päevad nädalas, 6 nädalat).
+- **Siht (`goal`):** admin + kõne tase + kaardi siht → skaala A2…B1 jne ja „Praeguse tempoga … ≈ kuu aasta” ainult
+  siis, kui `speechLevelView` annab kuupäeva (`goal.eta.at`); muidu kursuse moodulid.
+- **Järgmised 3 sammu:** (1) järgmine tund: kuupäev graafiku esinemistest (puudub → „kuupäev graafikus puudub”) +
+  kursuse järgmine toimumata tund pärast kõige kaugemat tehtud tundi (`courseAhead`) + nõrgima lambi ülesanne;
+  (2) Harjuta: `summary.review` (ainult toimunud tunnid); (3) kontroll: sama mooduli järgmine `checkByKind` tund, mitu
+  tundi enne seda ja graafiku järgi ligikaudne kuupäev.
+- **Mida veel ei tea:** puuduvad andmed sõnadega (kirjutamine, `none`-lambid, esialgsed lambid koos andmepunktidega,
+  sõnavara trendi lünk) — mitte kunagi „0 %”.
+- **Vähe andmeid (`thin`)**: kõik lambid `none` või esialgsed → lause „Esialgne pilt: N tundi, N töölehte … vaja veel
+  …” (`FIRM_LESSONS` 5, `FIRM_SHEETS` 3), siht ja sammud jäävad ära.
