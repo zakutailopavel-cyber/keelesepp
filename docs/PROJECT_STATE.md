@@ -1,3 +1,13 @@
+## 2026-12-09 — Harjuta grammatika: kursus toimunud tundide järgi (agent/harjuta-grammar-fix)
+
+- Main kontrollitud: f6490c8 (2026-12-09). Haru `agent/harjuta-grammar-fix`, draft-PR. Roll arendaja. Ainult sait: reeglid, funktsioonid ja Firestore'i andmed muutmata, deploy'd pole vaja.
+- Põhjus (production ainult lugemine, 24 Harjuta kontot): kursus valiti ainult kaardi taseme järgi (`practiceCourseFor`), õpetaja tunnid olid aga teisest kursusest (kaart B1→B2, tunnid `a2b1-*`; kaart A2→B1, tund `a2-001` jne). 10 eesti keele kontol oli `coveredPool` tühi → lauseharjutuses polnud ühtegi kursuse lauset; 2 kontol, kus `practice.grammar` oli, oli `points: 0`. Kirjutamine (`presence.saveGrammar`, reegel `validPresence`) töötab.
+- Parandus: `heldPracticeCourse()` + `courseOfLessonId()` (`a2-`/`a2b1-`/`b1b2-`/`est-c1-`) — sama reegel nagu „Õpilase aju” `heldCourse` (3 uusimat põhiliini tundi, ≥ 2 tundi); muidu kaardi kursus, kui seal on midagi toimunud, muidu uusima toimunud tunni kursus. `practiceCourseFor(student, lessons)` kasutavad Harjuta, avaleht ja `KokkuvoteTab`.
+- Päris kujud pärast parandust: 10-st tühjast 8 saavad 7–8 kursuse lauset, 2–5 grammatikateemat; tühjaks jäävad konto ilma tundideta ja konto ainult inglise / Õppevara-väliste tundidega. Inglise keele kaartidel Harjuta grammatikat pole (endine piirang).
+- Failid: `crm-v2/src/features/practice/studentPractice.js`, `heldCourse.test.js` (uus), `crm-v2/src/features/students/{StudentPracticePage.jsx,StudentDashboardPage.jsx,KokkuvoteTab.jsx}`, labor `crm-v2/harjuta-lab.html` + `src/test/harjutaLab/main.jsx`, `docs/review/harjuta-grammar-2026-12/harjuta-390.png`.
+- Kontrollid: vitest practice/learner/students → 74 faili, 630 testi läbi; `npm run lint` → 0 viga (117 vana hoiatust); `npm run build` → läbi; Playwright labor 390 px, konsoolis 0 viga.
+- Piirangud: 12 kontol oli kursus juba õige, aga lauseharjutust pärast 2026-12-01 pole lõpetatud — see on kasutus, mitte kood. Õpilane näeb nüüd teise kursuse teemasid kui kaardil (nagu „Õpilase aju”).
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast väljalaset kontrollida nädala pärast `practice.grammar.points` samadel kontodel.
 ## 2026-12-09 — Laste vestlusklubi: hind 24 € ja venekeelne leht /ru/lasteklubi (agent/lasteklubi-price-ru)
 
 - Main kontrollitud: f6490c8 (2026-12-09). Haru `agent/lasteklubi-price-ru`, draft-PR. Roll arendaja. Ainult avalik sait www.epkoolitus.ee (vercel CLI, EI deploy'tud). CRM, reeglid, funktsioonid, andmed muutmata.
