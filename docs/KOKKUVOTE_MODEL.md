@@ -138,3 +138,13 @@ buildBrainSummary({ summary, student, lessons, assignments, recordings, words, p
   sõnavara trendi lünk) — mitte kunagi „0 %”.
 - **Vähe andmeid (`thin`)**: kõik lambid `none` või esialgsed → lause „Esialgne pilt: N tundi, N töölehte … vaja veel
   …” (`FIRM_LESSONS` 5, `FIRM_SHEETS` 3), siht ja sammud jäävad ära.
+
+### Liides (PR 2/2)
+
+`KokkuvoteTab.jsx` arvutab `buildBrainSummary()` samas `useMemo`'s nagu kokkuvõtte; graafik = kaardi
+`subjectSchedule` (`StudentProfilePage` annab `schedule`), esinemised 42 päeva ette (`occurrencesForDates`).
+`BrainBlock.jsx` + `brain.css` joonistavad vahekaardi ülaosa (lause + siht, 5 lampi + legend, „Järgmised 3 sammu”,
+„Mida veel ei tea”). Vana tume otsuseriba jääb ära; „Suured kriteeriumid” (8 rida) avaneb lambi või nupu „Kõik 8
+kriteeriumi” klõpsul. Allpool jäävad Tüüpvead, Viimased tunnid, Kursuse tee + Korda Harjutas, Kõne areng (admin).
+Labor: `kokkuvote-lab.html?view=growth` (admin), `&role=teacher` (õpetaja), `?view=new` (uus õpilane, vähe andmeid).
+Ekraanipildid: `docs/review/mozg-2026-12/`.

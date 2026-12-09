@@ -46,7 +46,7 @@ describe('SpeechGrowthBlock („Kõne areng”)', () => {
     expect(screen.getByText(/mitte eksam/)).toBeInTheDocument();
     unmount();
     render(<MemoryRouter><KokkuvoteTab student={fx.student} lessons={fx.lessons} user={user} isAdmin={false} repository={repository} now={fx.now} /></MemoryRouter>);
-    await screen.findByText('Suured kriteeriumid', {}, { timeout: 4000 });
+    await screen.findByText('Viis suurt kriteeriumi', {}, { timeout: 4000 });
     expect(screen.queryByRole('heading', { name: 'Kõne areng' })).toBeNull();
   });
 });

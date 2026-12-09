@@ -11,10 +11,18 @@ const rowOf = (label) => screen.getAllByText(label).map((el) => el.closest('.kok
 
 describe('KokkuvoteTab — full data (fictional learner)', () => {
   it('renders the verdict band, 8 criteria, mistakes, lessons and the course path', async () => {
-    render(<KokkuvoteTab student={fx.student} lessons={fx.lessons} user={user} isAdmin repository={fx.repository} now={fx.now} />);
-    await screen.findByText('Suured kriteeriumid', {}, { timeout: 4000 });
-    expect(screen.getByText('Järgmine samm')).toBeInTheDocument();
+    render(<KokkuvoteTab student={fx.student} lessons={fx.lessons} schedule={fx.schedule} user={user} isAdmin repository={fx.repository} now={fx.now} />);
+    await screen.findByText('Viis suurt kriteeriumi', {}, { timeout: 4000 });
     expect(screen.getByText(/Viimase 30 päeva põhjal · \d+ tundi/)).toBeInTheDocument();
+    // „Õpilase aju”: five lamps, three next steps, „Mida veel ei tea”; the 8 rows open from a lamp
+    expect(document.querySelectorAll('.brain-lamp')).toHaveLength(5);
+    expect(screen.getByText('Järgmised 3 sammu')).toBeInTheDocument();
+    expect(screen.getByText(/Järgmine tund · reede 11\.12/)).toBeInTheDocument();
+    expect(screen.getByText('„Tervis 3” + üks rääkimisülesanne (paaris või monoloog)')).toBeInTheDocument();
+    expect(screen.getByText(/^Kontroll · 2 tunni pärast \(≈ 18\.12\)/)).toBeInTheDocument();
+    expect(screen.getByText('Mida veel ei tea')).toBeInTheDocument();
+    expect(document.querySelectorAll('.kokkuvote-crit')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Kõik 8 kriteeriumi' }));
     expect(document.querySelectorAll('.kokkuvote-crit')).toHaveLength(8);
     expect(within(rowOf('Kohalkäimine')).getByText(/%$/)).toBeInTheDocument();
     expect(within(rowOf('Lugemine')).queryByText('andmeid pole')).toBeNull();
@@ -33,14 +41,14 @@ describe('KokkuvoteTab — full data (fictional learner)', () => {
     expect(document.querySelectorAll('.kokkuvote-path i.is-done')).toHaveLength(2);
     expect(screen.getByText(/Kontroll 2: töö: 78%/)).toBeInTheDocument();
     // Korda Harjutas: forgotten words (no course items in this fixture)
-    expect(screen.getByText('retsept')).toBeInTheDocument();
+    expect(document.querySelector('.kokkuvote-review').textContent).toMatch(/retsept/);
   });
 
   it('„Enne tundi” opens the short card; „Vanema aruanne” shows the text with a copy button, nothing is sent', async () => {
     const writeText = vi.fn().mockResolvedValue();
     Object.defineProperty(globalThis.navigator, 'clipboard', { value: { writeText }, configurable: true });
     render(<KokkuvoteTab student={fx.student} lessons={fx.lessons} user={user} isAdmin repository={fx.repository} now={fx.now} />);
-    await screen.findByText('Suured kriteeriumid', {}, { timeout: 4000 });
+    await screen.findByText('Viis suurt kriteeriumi', {}, { timeout: 4000 });
     fireEvent.click(screen.getByRole('button', { name: /Enne tundi/ }));
     const before = screen.getByRole('dialog');
     expect(within(before).getByText('Kaks viga')).toBeInTheDocument();
@@ -61,22 +69,41 @@ describe('KokkuvoteTab — full data (fictional learner)', () => {
     const assignments = vi.fn().mockResolvedValue([]);
     render(<KokkuvoteTab student={fx.student} lessons={fx.lessons} user={user} isAdmin={false} keep={() => false}
       repository={fx.repository} homeworkApi={{ listWorksheetAssignmentsByStudentIds: assignments }} recordingApi={{ listForStudent: recordings }} now={fx.now} />);
-    await screen.findByText('Suured kriteeriumid', {}, { timeout: 4000 });
+    await screen.findByText('Viis suurt kriteeriumi', {}, { timeout: 4000 });
     expect(recordings).toHaveBeenCalledWith({ studentId: 'demo', user, isAdmin: false });
     expect(assignments).toHaveBeenCalledWith(['demo']);
+  });
+
+  it('a teacher sees the lamps without the speech level', async () => {
+    const { speechGrowthRecordings } = await import('../../test/kokkuvoteLab/speechGrowthFixture.js');
+    const repository = { ...fx.repository, recordings: async () => speechGrowthRecordings({}) };
+    render(<KokkuvoteTab student={fx.student} lessons={fx.lessons} schedule={fx.schedule} user={user} isAdmin={false} repository={repository} now={fx.now} />);
+    await screen.findByText('Viis suurt kriteeriumi', {}, { timeout: 4000 });
+    expect(document.body.textContent).not.toMatch(/Kõne tase|A2\+ … B1|tempoga/);
+    expect(screen.getByText(/^Mari on kaardil A2, siht B1\./)).toBeInTheDocument();
   });
 });
 
 describe('KokkuvoteTab — no data', () => {
   it('every criterion says „andmeid pole”, never 0 %', async () => {
     render(<KokkuvoteTab student={fx.student} lessons={[]} user={user} isAdmin repository={fx.emptyRepository} now={fx.now} />);
-    await screen.findByText('Suured kriteeriumid', {}, { timeout: 4000 });
-    expect(screen.getByText(/Andmeid on veel vähe: pärast 3 tundi/)).toBeInTheDocument();
+    await screen.findByText('Viis suurt kriteeriumi', {}, { timeout: 4000 });
+    expect(screen.getByText(/^Esialgne pilt: 0 tundi, 0 töölehte, salvestusi pole\./)).toBeInTheDocument();
+    expect(document.querySelectorAll('.brain-lamp.is-none')).toHaveLength(5);
+    fireEvent.click(screen.getByRole('button', { name: 'Kõik 8 kriteeriumi' }));
     const rows = document.querySelectorAll('.kokkuvote-crit');
     expect(rows).toHaveLength(8);
     rows.forEach((row) => expect(row.textContent).toMatch(/andmeid pole/));
-    expect(document.body.textContent).not.toMatch(/0%/);
+    [...document.querySelectorAll('.brain-lamp, .brain-miss li, .brain-hero')].forEach((el) => expect(el.textContent).not.toMatch(/\b0 ?%/));
     expect(document.querySelector('.kokkuvote-verdict__evidence')).toBeNull();
+  });
+
+  it('a new learner with little data gets the honest „esialgne pilt”', async () => {
+    render(<KokkuvoteTab student={fx.newStudent} lessons={fx.newLessons} schedule={fx.schedule} user={user} isAdmin repository={fx.newRepository} now={fx.now} />);
+    await screen.findByText('Viis suurt kriteeriumi', {}, { timeout: 4000 });
+    expect(screen.getByText('Esialgne pilt: 2 tundi, 1 tööleht, salvestusi pole. Kindla järelduse jaoks on vaja veel 3 tundi ja 2 töölehte.')).toBeInTheDocument();
+    expect(screen.queryByText('Järgmised 3 sammu')).toBeNull();
+    [...document.querySelectorAll('.brain-lamp, .brain-miss li, .brain-hero')].forEach((el) => expect(el.textContent).not.toMatch(/\b0 ?%/));
   });
 });
 

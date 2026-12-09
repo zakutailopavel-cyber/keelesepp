@@ -1,5 +1,5 @@
 // Fictional profiles and learner only (the repository is public).
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import KokkuvoteTab from './KokkuvoteTab.jsx';
 import { speakingFromSpeech } from './kokkuvoteView.js';
 import { kokkuvoteFixture } from '../../test/kokkuvoteLab/fixture.js';
@@ -50,23 +50,25 @@ describe('KokkuvoteTab — „Rääkimine” from the recordings', () => {
   const fx = kokkuvoteFixture();
   const user = { uid: 't1', displayName: 'Õpetaja' };
   const repository = { ...fx.emptyRepository, recordings: async () => middle };
-  const rowOf = () => screen.getByText('Rääkimine').closest('.kokkuvote-crit');
+  const rowOf = () => screen.getAllByText('Rääkimine').map((el) => el.closest('.kokkuvote-crit')).find(Boolean);
+  // the 8 rows open under the five lamps („Õpilase aju”)
+  const openRows = async () => { await screen.findByText('Viis suurt kriteeriumi', {}, { timeout: 4000 }); fireEvent.click(screen.getByRole('button', { name: 'Kõik 8 kriteeriumi' })); };
 
   it('an admin sees the level in the same row', async () => {
     render(<KokkuvoteTab student={fx.student} lessons={[]} user={user} isAdmin repository={repository} now={NOW} />);
-    await screen.findByText('Suured kriteeriumid', {}, { timeout: 4000 });
+    await openRows();
     const row = rowOf();
     expect(within(row).queryByText('andmeid pole')).toBeNull();
     expect(row.textContent).toMatch(/tundide salvestustest/);
     expect(row.querySelector('.kokkuvote-crit__trend').textContent).toMatch(/▲/);
-    // the verdict stays on the worksheet data: the other rows still say „andmeid pole”
-    expect(screen.getByText(/Andmeid on veel vähe/)).toBeInTheDocument();
+    // the Rääkimine lamp shows the same speech level
+    expect(document.querySelector('.brain-lamp').textContent).toMatch(/Kõne tase v2/);
   });
 
   it('a teacher sees the row as before', async () => {
     render(<KokkuvoteTab student={fx.student} lessons={[]} user={user} isAdmin={false} repository={repository} now={NOW} />);
-    await screen.findByText('Suured kriteeriumid', {}, { timeout: 4000 });
+    await openRows();
     expect(within(rowOf()).getByText('andmeid pole')).toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/tundide salvestustest/);
+    expect(document.body.textContent).not.toMatch(/tundide salvestustest|Kõne tase/);
   });
 });

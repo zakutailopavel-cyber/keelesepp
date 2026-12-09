@@ -56,5 +56,14 @@ export function kokkuvoteFixture(now = Date.parse('2026-12-08T12:00:00Z')) {
     courseItems: async () => [],
   };
   const emptyRepository = Object.fromEntries(Object.keys(repository).map((key) => [key, async () => (key === 'presence' ? { hasAccount: false } : [])]));
-  return { student, lessons, repository, emptyRepository, now };
+  // the card's calendar: two lessons a week (Monday, Friday) from 3 months ago, no end
+  const startDate = daysAgo(90);
+  const schedule = [
+    { id: 'sched-mon', recurring: true, startDate, day: 'Mon', time: '15:00', status: 'Planeeritud', subject: 'Eesti keel' },
+    { id: 'sched-fri', recurring: true, startDate, day: 'Fri', time: '15:00', status: 'Planeeritud', subject: 'Eesti keel' },
+  ];
+  // a new learner (Jaan, fictional): 2 lessons, 1 sheet, no recordings
+  const newLessons = lessons.slice(0, 2);
+  const newRepository = { ...emptyRepository, assignments: async () => assignments.slice(0, 1), curriculum: async () => curriculum };
+  return { student, lessons, repository, emptyRepository, schedule, newLessons, newRepository, newStudent: { ...student, id: 'demo-new', name: 'Jaan Kask' }, now };
 }
