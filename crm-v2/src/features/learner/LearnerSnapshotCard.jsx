@@ -44,7 +44,7 @@ export default function LearnerSnapshotCard({ studentId, studentName = '', repos
     setPlacing(true); setPlaced('');
     try { await onReviewPage(review); setPlaced('Kordamise leht on tahvlil.'); } catch (error) { setPlaced(error?.message || 'Lehte ei saanud luua.'); } finally { setPlacing(false); }
   };
-  const { seen, errorsReview, lastActivity, week, words, sheets, homework, lastLesson, signals } = snapshot;
+  const { seen, errorsReview, harjuta, lastActivity, week, words, sheets, homework, lastLesson, signals } = snapshot;
 
   return <section className={`ls-card ${compact ? 'is-compact' : ''}`} aria-label={`Õpilase pilt${studentName ? `: ${studentName}` : ''}`}>
     <header className="ls-head">
@@ -61,6 +61,7 @@ export default function LearnerSnapshotCard({ studentId, studentName = '', repos
       {seen ? <div><dt>Viimati sees</dt><dd>{seen.label}</dd></div> : null}
       <div><dt>Viimati õppis ise</dt><dd>{lastActivity ? `${lastActivity.label} · ${lastActivity.kind}` : 'veel mitte'}</dd></div>
       <div><dt>7 päevaga</dt><dd>{week.words} sõna · {week.sheets} töölehte · {week.homework} {week.homework === 1 ? 'kodutöö' : 'kodutööd'}</dd></div>
+      {harjuta ? <div><dt>Harjuta</dt><dd>{harjuta.label} · {harjuta.days30} päeva 30 päevaga</dd></div> : null}
       {errorsReview ? <div><dt>Minu vead</dt><dd>{errorsReview.label}{errorsReview.pct !== null ? ` · ${errorsReview.pct}%` : ''} · {errorsReview.days30} päeva 30 päevaga</dd></div> : null}
       {lastLesson ? <div><dt>Eelmine tund</dt><dd>{dateLabel(lastLesson.date)}{lastLesson.topic ? ` · ${lastLesson.topic}` : ''}{lastLesson.notes ? <small>{lastLesson.notes}</small> : null}</dd></div> : null}
     </dl>

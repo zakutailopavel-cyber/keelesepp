@@ -19,6 +19,7 @@ import { coursePath } from './levelProgress.js';
 import { estimateLevels } from './skillEstimate.js';
 import { STRONG_PCT, WEAK_PCT, WINDOW_DAYS, checkByKind, combineHomework, courseModules, harjutaOf } from './studentSummary.js';
 import { attendanceOf, homeworkOf } from './studentVerdict.js';
+import { teacherGradesByLamp, withTeacherGrade } from './teacherGrades.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -223,7 +224,7 @@ function judgeLanguage(lamps, flipped) {
  * level), then a language lamp behind his own average, then a flat speech level — within each the lowest number.
  */
 function weakestLamp(lamps, extra = []) {
-  const rank = (l) => (l.state === 'alarm' ? 0 : l.relative === 'behind' || l.key === 'writing' ? 1 : l.key === 'regularity' && l.state === 'watch' ? 1 : l.speech && l.state === 'watch' ? 2 : null);
+  const rank = (l) => (l.state === 'alarm' ? 0 : l.relative === 'behind' || l.teacherLow || l.key === 'writing' ? 1 : l.key === 'regularity' && l.state === 'watch' ? 1 : l.speech && l.state === 'watch' ? 2 : null);
   return [...lamps, ...extra]
     .filter((l) => !l.early && l.confidence && l.confidence !== 'esialgne' && rank(l) !== null)
     .sort((a, b) => rank(a) - rank(b) || (a.relative === 'behind' && b.relative === 'behind' ? a.gap - b.gap : (a.pct ?? 100) - (b.pct ?? 100)))[0] || null;
@@ -625,19 +626,25 @@ export function buildBrainSummary({ summary, student = null, lessons = [], assig
   const flipped = flippedCard(levels);
   const speechSure = Boolean(speech?.now?.confidence && speech.now.confidence !== 'esialgne');
   const writing = writingOf(byKey.get('writing'));
+  // the card's skill map is not kept per subject: only for the main (Estonian) picture; the works are already one subject's
+  const ownMap = !student?.subject || /eesti/i.test(String(student.subject)) ? student?.skillMap || null : null;
+  const teacherSignals = flipped ? {} : teacherGradesByLamp({ assignments, skillMap: ownMap, now });
   const lamps = judgeLanguage([
     speakingLamp({ row: byKey.get('speaking'), speech, isAdmin, recordedCount: speech?.now?.lessons || 0, flipped }),
     grammarLamp({ row: byKey.get('grammar'), mistakes, grammar: practice?.grammar || null, speech, isAdmin, writing }),
     vocabularyLamp({ row: byKey.get('vocabulary'), words, speech, isAdmin }),
     inputLamp({ reading: byKey.get('reading'), listening: byKey.get('listening'), check: summary?.course?.lastModuleCheck || null }),
     regularityLamp({ attendance: byKey.get('attendance'), homework: byKey.get('homework'), lessons, assignments, practiceDays, now, hasAccount }),
-  ], flipped).map((l) => ({ ...l, stateLabel: l.stateLabel || LAMP_STATE[l.state] }));
+  ], flipped).map((l) => ({ ...l, stateLabel: l.stateLabel || LAMP_STATE[l.state] }))
+    // „õpetaja hinne” (SYSTEM_MAP fix 5): a separate signal with its own rule, teacherGrades.js; speech level untouched
+    .map((l) => withTeacherGrade(l, teacherSignals[l.key], { lampState, confidenceOf, stateLabels: LAMP_STATE }));
   // writing below WEAK_PCT on enough answers may brake too (N6); not with a card to check
   const weak = weakestLamp(lamps, writing && writing.state === 'watch' && !flipped ? [writing] : []);
   const confidence = overallConfidence(lamps);
   // a firm picture needs at least 2 language lamps with data that is not esialgne (B5), counted on the data admins and
   // teachers share (N4): Rääkimine by its worksheet / lesson-analysis row; the admin's speech level can only add to it
-  const firm = (l) => l && l.state !== 'none' && l.confidence && l.confidence !== 'esialgne';
+  // a lamp lit only by the teacher's grades does not make the picture firm
+  const firm = (l) => l && !l.teacherOnly && l.state !== 'none' && l.confidence && l.confidence !== 'esialgne';
   const sharedSpeaking = speakingLamp({ row: byKey.get('speaking'), speech: null, isAdmin: false, recordedCount: 0, flipped });
   const firmCount = lamps.filter((l) => l.key !== 'regularity' && (l.key === 'speaking' ? firm(l) || (!flipped && firm(sharedSpeaking)) : firm(l))).length;
   const thin = firmCount < 2;

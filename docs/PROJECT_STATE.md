@@ -1,3 +1,16 @@
+## 2026-12-10 — Süsteemi sidusus, parandused 1, 5 ja 9 (agent/coherence-fix-1)
+
+- Main kontrollitud: eea7ea7 (2026-12-10). Haru `agent/coherence-fix-1`, draft-PR. Roll arendaja. Allikas: `docs/SYSTEM_MAP.md` (PR 1680) top-10. Reeglid, functions ja Firestore'i andmed muutmata; deploy'd pole vaja (transkribeerija Maci koopia — vt käsitsi värav).
+- **1. Harjuta päevad töötajatele:** `practice/progress.js` `practiceDaysOf()` = `learnDays` ∪ vana `days`. Kasutavad `retention/retentionRisk.js` (riskiloend), `learner/learnerSnapshot.js` (uus rida „Harjuta: … · N päeva 30 päevaga”, „Viimati õppis ise … · Harjutas”), `learner/activityFeed.js` (💪 „Harjutas ise”, „Minu vead” päeva ei korrata), `services/firebase/presence.js` `lastSeenOf`.
+- **5. Õpetaja hinne lampides:** uus `students/teacherGrades.js` (`teacherGrade`, `skillGrades`, `skillMap` → lamp; fakt „õpetaja hinne”; täidab tühja lambi, langetab „korras” → „jälgi” madala hinde korral, ei tõsta, % ei muuda), ühendatud `students/brainSummary.js`-is. `speechLevel` muutmata. Reegel: `docs/KOKKUVOTE_MODEL.md`.
+- **9. Ebaõnnestunud korduv analüüs:** `tools/lesson-transcriber/analysis.js` `failedAnalysisUpdate()` — varasem tulemusega `analysis` jääb, viga läheb `analysis.retry`-sse; `needsAnalysis` arvestab seda (3 katset). `index.js` kasutab seda. Kirjeldus: `docs/LESSON_RECORDING.md`.
+- Testid (väljamõeldud andmed): `learner/harjutaDays.test.js`, `students/teacherGrades.test.js`, `analysis.test.js` +2. Labor: `kokkuvote-lab.html?view=snapshot` (uus), fixture'i kahel lehel õpetaja hinne. Ekraanipildid enne/pärast 390/1200: `docs/screenshots/coherence-fix-1/`.
+- Kontrollid: vitest `students learner retention practice lesson-recording presence dashboard` → 114 faili, 890 testi läbi (pärast fixture'i muudatust `students learner test` → 60 faili, 486 läbi; `teacherGrades` 7/7); transkribeerija `node --test` 6 faili → 55 läbi; `npm run lint` → 0 viga (118 vana hoiatust); `npm run build` → läbi.
+- `docs/SYSTEM_MAP.md` pole veel `main`-is (PR 1680): staatused (1, 5, 9 → „parandatud PR-is …”) on PR-i kirjelduses ja PR 1680 kommentaaris; faili ei muudetud, et vältida konflikti.
+- Käsitsi värav: parandus 9 hakkab tööle alles siis, kui kooli Maci koopia (`~/KeeleSeppTranscriber/app`) saab uue `analysis.js` + `index.js` (varukoopiaga + `launchctl kickstart`) — pärast ühendamist, omaniku loal.
+- Piirangud: õpilase pildi uus rida „Harjuta” ja lambi fakt on olemasolevas stiilis, eraldi maketti polnud — omanik vaatab ekraanipildid enne ühendamist. `skillMap` pole aine kaupa (seepärast ainult eesti keele pildis).
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; omanik ütleb ekraanipiltidele OK.
+
 ## 2026-12-09 — Avaliku saidi broneerimisvormi pilt vahetub teema järgi (agent/form-pictures)
 
 - Main kontrollitud: 4660077 (2026-12-09). Haru `agent/form-pictures`, draft-PR. Roll arendaja. Ainult avalik sait (www): HTML/CSS/JS + pildid; CRM, reeglid, funktsioonid ja andmed muutmata. **www deploy'd ei tehtud** (ainult omaniku „jah” peale, Vercel CLI).

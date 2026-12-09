@@ -2,6 +2,7 @@
 // in words the administrator can act on: absences and cancellations, a long break, no lesson ahead, no own practice,
 // an unpaid invoice. And who is about to finish a package — the moment to talk about the next one.
 // Pure: built from the cards, the lesson journal, the calendar, invoices and studentWords the CRM already has.
+import { practiceDaysOf } from '../practice/progress.js';
 
 const DAY = 86400000;
 const time = (value) => {
@@ -74,9 +75,10 @@ export function retentionRisk({ students = [], lessons = [], unplannedIds = [], 
     // all for a self-study card (it has no teacher's calendar)
     const recent = scheduled.has(student.id) || (held && now - time(held.date) <= 21 * DAY);
     if (unplanned.has(student.id) && !student.isSelfStudent) { score += recent ? 1 : RISK_WEIGHTS.noLessonAhead; reasons.push('järgmist tundi pole kalendris'); }
-    // own practice: word reviews and „Minu vead” days; the last visit (presence.js) only once it is recorded
+    // own practice: word reviews, Harjuta days (learnDays) and „Minu vead” days; the last visit (presence.js) only once it
+    // is recorded
     const account = seen.get(student.id) || null;
-    const practiceDays = Array.isArray(account?.practice?.days) ? account.practice.days : [];
+    const practiceDays = practiceDaysOf(account?.practice);
     const own = practice.get(student.id) || { words: 0, last: 0 };
     const lastPractice = Math.max(own.last, ...practiceDays.map((day) => time(`${day}T12:00:00`)));
     const lastVisit = Math.max(account?.lastSeenAt || 0, lastPractice);

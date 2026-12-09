@@ -16,7 +16,7 @@ const api = {
   lessons: (studentId) => lessonsService.listByStudent(studentId),
   presence: (studentId) => presenceService.forStudent(studentId),
 };
-const ICON = { seen: '👋', course: '📘', assigned: '📄', started: '✏️', done: '✅', words: '🔤', errors: '🔁', homework: '🏠', lesson: '🎓' };
+const ICON = { seen: '👋', course: '📘', assigned: '📄', started: '✏️', done: '✅', words: '🔤', errors: '🔁', practice: '💪', homework: '🏠', lesson: '🎓' };
 const dayLabel = (date) => new Date(`${date}T12:00:00`).toLocaleDateString('et-EE', { weekday: 'short', day: 'numeric', month: 'short' });
 const clock = (at) => new Date(at).toLocaleTimeString('et-EE', { hour: '2-digit', minute: '2-digit' });
 
@@ -36,7 +36,7 @@ export default function ActivityFeedCard({ studentId, repository = api }) {
       <div className="section-heading"><div><span className="eyebrow">60 päeva</span><h2>Õpilase tegevused</h2></div><Activity size={20} aria-hidden="true" /></div>
       {shown.length ? <ol className="activity-feed__days">{shown.map((group) => <li key={group.date}>
         <strong>{dayLabel(group.date)}</strong>
-        <ul>{group.items.map((item, index) => <li key={`${item.kind}-${item.at}-${index}`}><span aria-hidden="true">{ICON[item.kind] || '•'}</span><span>{item.text}</span>{item.kind === 'errors' || item.kind === 'lesson' ? null : <small>{clock(item.at)}</small>}</li>)}</ul>
+        <ul>{group.items.map((item, index) => <li key={`${item.kind}-${item.at}-${index}`}><span aria-hidden="true">{ICON[item.kind] || '•'}</span><span>{item.text}</span>{item.kind === 'errors' || item.kind === 'practice' || item.kind === 'lesson' ? null : <small>{clock(item.at)}</small>}</li>)}</ul>
       </li>)}</ol> : <EmptyState title="Tegevusi pole" description="Kui õpilane logib sisse, avab või täidab töölehti või kordab sõnu, näed seda siin." />}
       {days.length > 7 ? <button type="button" className="link-button" onClick={() => setAll(!all)}>{all ? 'Näita vähem' : `Näita kõiki (${days.length} päeva)`}</button> : null}
     </Card>

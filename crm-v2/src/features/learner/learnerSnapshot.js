@@ -5,6 +5,7 @@
 // The first part of the learner profile: words first, then rules and errors.
 
 import { CLOSED_HOMEWORK } from '../homework/homeworkStatus.js';
+import { practiceDaysOf } from '../practice/progress.js';
 
 const DAY = 86400000;
 export const LEARNED_BOX = 3;
@@ -41,8 +42,9 @@ const isDue = (word, now) => !word?.dueAt || time(word.dueAt) <= now;
 // the student's own work: the newest moment he practised words, filled in a sheet or finished homework
 function activities({ words, assignments, homework, practice }) {
   const list = [];
-  // „Minu vead” reviews (users/{uid}.practice.days, presence.js): only the day is kept
-  (Array.isArray(practice?.days) ? practice.days : []).forEach((day) => { const at = time(`${day}T12:00:00`); if (at) list.push({ at, kind: 'errors' }); });
+  // „Minu vead” reviews (users/{uid}.practice.days) and Harjuta days (practice.learnDays, progress.js): only the day is kept
+  const errorDays = new Set(Array.isArray(practice?.days) ? practice.days : []);
+  practiceDaysOf(practice).forEach((day) => { const at = time(`${day}T12:00:00`); if (at) list.push({ at, kind: errorDays.has(day) ? 'errors' : 'practice' }); });
   words.forEach((word) => { const at = time(word.reviewedAt); if (at) list.push({ at, kind: 'words' }); });
   assignments.forEach((item) => {
     const at = time(item.completedAt) || (item.status === 'in_progress' ? time(item.updatedAt) : 0);
@@ -51,7 +53,7 @@ function activities({ words, assignments, homework, practice }) {
   homework.forEach((item) => { const at = item.status === 'Tehtud' ? time(item.submittedAt || item.updatedAt) : 0; if (at) list.push({ at, kind: 'homework' }); });
   return list.sort((a, b) => b.at - a.at);
 }
-const KIND_LABEL = { words: 'sõnu', sheet: 'töölehte', homework: 'kodutööd', errors: 'oma vigu' };
+const KIND_LABEL = { words: 'sõnu', sheet: 'töölehte', homework: 'kodutööd', errors: 'oma vigu', practice: 'Harjutas' };
 
 // the auto-check's errors of the newest submitted sheets, in the teacher's words
 function sheetErrors(assignments, now, describe) {
@@ -106,10 +108,15 @@ export function learnerSnapshot({ words = [], assignments = [], homework = [], l
     : presence.lastSeenAt ? { at: presence.lastSeenAt, label: agoLabel(presence.lastSeenAt, now) } : { label: 'andmeid veel pole' };
   const practiceDays = (Array.isArray(practice?.days) ? practice.days : []).filter((day) => now - time(`${day}T12:00:00`) <= 30 * DAY).length;
   const errorsReview = practice?.errorsDate ? { label: agoLabel(time(`${practice.errorsDate}T12:00:00`), now), pct: practice.errorsPct ?? null, days30: practiceDays } : null;
+  // Harjuta (SYSTEM_MAP fix 1): every day with finished own practice — the days the student's streak is made of
+  const learnDays = practiceDaysOf(practice);
+  const lastLearn = learnDays.length ? time(`${learnDays[learnDays.length - 1]}T12:00:00`) : 0;
+  const harjuta = lastLearn ? { label: agoLabel(lastLearn, now), days30: learnDays.filter((day) => now - time(`${day}T12:00:00`) <= 30 * DAY).length } : null;
 
   return {
     seen,
     errorsReview,
+    harjuta,
     lastActivity: last ? { at: last.at, label: agoLabel(last.at, now), kind: KIND_LABEL[last.kind] } : null,
     week: { total: week.length, words: practisedWords, sheets: week.filter((item) => item.kind === 'sheet').length, homework: week.filter((item) => item.kind === 'homework').length },
     words: { total: words.length, learned, due, neverPractised, forgotten: forgotten.slice(0, 12).map((word) => ({ id: word.id, word: clean(word.word), translation: clean(word.translation) })) },

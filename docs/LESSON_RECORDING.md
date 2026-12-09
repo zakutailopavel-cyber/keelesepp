@@ -125,6 +125,13 @@ with local models (`tools/lesson-transcriber/analysis.js`: TartuNLP GEC for the 
    tööleht „…””, `worksheetAssignmentId`, `source: 'lesson-errors'`, `recordingId`; the homework list shows „Tunni
    vigadest”). Scoring (errorfix + choice), review and the student's cabinet are unchanged. No rules change.
 
+Failed re-analysis (SYSTEM_MAP fix 9, 2026-12-10, `analysis.js` `failedAnalysisUpdate`): when a recording already has
+an analysis with a result (errors / summary / profile, e.g. of an older `ANALYSIS_VERSION`) and the new run fails, the
+old `analysis` stays whole and the failure goes to `analysis.retry` = `{ version, error, attempts, at }`. `needsAnalysis`
+applies the same rule to it (a passing error — Ollama 5xx, timeout — up to three attempts; any other error stops).
+The next successful run writes `analysis` whole, so `retry` goes away. Without an earlier result the failure note
+replaces `analysis`, as before. The CRM reads nothing new (it already ignores only `analysis.error`).
+
 ## Second look at the corrections (2026-12-03)
 
 After the GEC model (llammas-gec) corrects the learner's sentences, a general model (`REVIEW_MODEL`, default

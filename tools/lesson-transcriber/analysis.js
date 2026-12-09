@@ -578,9 +578,31 @@ const PASSING = /Ollama 5\d\d|timeout|aborted|fetch failed|DEADLINE/i;
 function needsAnalysis(rec = {}) {
   if (!(rec.status === 'done' && Array.isArray(rec.transcript) && rec.transcript.length > 0)) return false;
   const a = rec.analysis;
+  // an older analysis kept after a failed re-run of this version (failedAnalysisUpdate): the same three-attempt rule
+  const retry = a?.retry && a.retry.version === ANALYSIS_VERSION ? a.retry : null;
+  if (retry) return PASSING.test(String(retry.error || '')) && (Number(retry.attempts) || 1) < 3;
   if (!(a && a.version >= ANALYSIS_VERSION)) return true;
   // a passing failure of this version is tried again (three attempts in all)
   return Boolean(a.error) && a.version === ANALYSIS_VERSION && PASSING.test(a.error) && (Number(a.attempts) || 1) < 3;
+}
+
+// an analysis with something in it (errors, a summary or a speech profile) — not a failure note, not a later part's pointer
+const hasResult = (a) => Boolean(a && !a.error && (Array.isArray(a.errors) || a.summary || a.profile));
+
+/**
+ * The Firestore update after a failed analysis (SYSTEM_MAP fix 9, 2026-12-10). A recording that already has an older
+ * analysis keeps it whole: the failure goes to `analysis.retry` (version, error, attempts, at) and the CRM goes on showing
+ * the old errors, summary and profile. Without an earlier result the failure note replaces `analysis`, as before. The
+ * next successful run writes `analysis` whole, so `retry` goes away with it.
+ */
+function failedAnalysisUpdate(previous, error, at = new Date().toISOString()) {
+  const message = String(error?.message || error || '').slice(0, 300);
+  if (hasResult(previous)) {
+    const before = previous.retry && previous.retry.version === ANALYSIS_VERSION ? Number(previous.retry.attempts) || 0 : 0;
+    return { 'analysis.retry': { version: ANALYSIS_VERSION, error: message, attempts: before + 1, at } };
+  }
+  const attempts = (previous?.version === ANALYSIS_VERSION ? Number(previous.attempts) || 0 : 0) + 1;
+  return { analysis: { version: ANALYSIS_VERSION, error: message, attempts, analyzedAt: at } };
 }
 
 // the EKI grammar of a profile key: topics new on the level (targets) and those before (known)
@@ -642,4 +664,4 @@ function applyReview(errors = [], reviewed = [], verdicts = new Map()) {
 
 module.exports = { reviewPrompt, parseReview, applyReview,
   FEEDBACK_MIN, feedbackPair, dismissedPairs, isDismissed,
-  looksEstonian, isFormList, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, petPractice, practiceProblem, changedSpan, visibleFrom, errorKey, TOPIC_RULE, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, errorKind, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, needsAnalysis };
+  looksEstonian, isFormList, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, petPractice, practiceProblem, changedSpan, visibleFrom, errorKey, TOPIC_RULE, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, errorKind, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, needsAnalysis, failedAnalysisUpdate };

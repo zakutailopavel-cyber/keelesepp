@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { learnerSentences, isCorrection, parseSummary, needsAnalysis, summaryPrompt, ANALYSIS_VERSION } = require('./analysis');
+const { learnerSentences, isCorrection, parseSummary, needsAnalysis, failedAnalysisUpdate, summaryPrompt, ANALYSIS_VERSION } = require('./analysis');
 
 test('takes the learner\'s Estonian sentences only', () => {
   const transcript = [
@@ -242,4 +242,31 @@ test('Harjuta shows the sentences the next morning at 8:00 Tallinn time', () => 
   assert.equal(visibleFrom('2026-07-01T10:00:00Z'), '2026-07-02T05:00:00.000Z'); // summer, +3
   assert.equal(visibleFrom('2026-03-28T12:00:00Z'), '2026-03-29T05:00:00.000Z'); // summer time starts that night
   assert.equal(visibleFrom(''), '');
+});
+
+// SYSTEM_MAP fix 9: a failed re-run never wipes the analysis the CRM already shows
+test('a failed re-analysis keeps the earlier analysis and notes the failure next to it', () => {
+  const old = { version: ANALYSIS_VERSION - 1, errors: [{ said: 'Mul on kaks vend.', corrected: 'Mul on kaks venda.' }], summary: { raske: ['käänded'] }, analyzedAt: '2026-11-01T02:00:00Z' };
+  const update = failedAnalysisUpdate(old, new Error('Ollama 503 busy'), '2026-12-10T02:00:00Z');
+  assert.deepEqual(Object.keys(update), ['analysis.retry']);
+  assert.deepEqual(update['analysis.retry'], { version: ANALYSIS_VERSION, error: 'Ollama 503 busy', attempts: 1, at: '2026-12-10T02:00:00Z' });
+  // the kept analysis with its retry note: a passing failure is tried again, at most three times; a hard one is not
+  const done = { status: 'done', transcript: [{ speaker: 'student', text: 'Tere.' }] };
+  const kept = { ...old, retry: update['analysis.retry'] };
+  assert.equal(needsAnalysis({ ...done, analysis: kept }), true);
+  const second = failedAnalysisUpdate(kept, 'timeout', 'x')['analysis.retry'];
+  assert.equal(second.attempts, 2);
+  assert.equal(needsAnalysis({ ...done, analysis: { ...old, retry: { ...second, attempts: 3 } } }), false);
+  assert.equal(needsAnalysis({ ...done, analysis: { ...old, retry: { version: ANALYSIS_VERSION, error: 'ffmpeg exited 1', attempts: 1 } } }), false);
+  // a retry note of an older version does not stop a newer version from running
+  assert.equal(needsAnalysis({ ...done, analysis: { ...old, retry: { version: ANALYSIS_VERSION - 1, error: 'ffmpeg', attempts: 3 } } }), true);
+});
+
+test('a failed first analysis is saved as the failure note, as before', () => {
+  const first = failedAnalysisUpdate(null, new Error('timeout'), 't1');
+  assert.deepEqual(first, { analysis: { version: ANALYSIS_VERSION, error: 'timeout', attempts: 1, analyzedAt: 't1' } });
+  const again = failedAnalysisUpdate(first.analysis, new Error('timeout'), 't2');
+  assert.equal(again.analysis.attempts, 2);
+  // a later part's pointer is not a result either
+  assert.ok(failedAnalysisUpdate({ version: ANALYSIS_VERSION - 1, partOf: 'rec-a' }, 'x').analysis);
 });

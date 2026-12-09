@@ -1,7 +1,7 @@
 import { collection, doc, documentId, getDoc, getDocs, onSnapshot, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
 import { requireFirebaseClient } from './client.js';
 import { shareInFlight } from './shareInFlight.js';
-import { nextPracticeToday } from '../../features/practice/progress.js';
+import { nextPracticeToday, practiceDaysOf } from '../../features/practice/progress.js';
 import { recordResults } from '../../features/practice/grammarStats.js';
 import { recordOwn } from '../../features/practice/engine/ownSchedule.js';
 
@@ -43,8 +43,12 @@ export function accountUid(student) {
   return '';
 }
 
-// the newest of the visit and the last „Minu vead” day (ms), 0 when unknown
-export const lastSeenOf = (entry) => Math.max(entry?.lastSeenAt || 0, entry?.practice?.errorsDate ? Date.parse(`${entry.practice.errorsDate}T12:00:00`) || 0 : 0);
+// the newest of the visit, the last „Minu vead” day and the last Harjuta day (ms), 0 when unknown
+export const lastSeenOf = (entry) => {
+  const days = practiceDaysOf(entry?.practice);
+  const lastDay = days.length ? Date.parse(`${days[days.length - 1]}T12:00:00`) || 0 : 0;
+  return Math.max(entry?.lastSeenAt || 0, entry?.practice?.errorsDate ? Date.parse(`${entry.practice.errorsDate}T12:00:00`) || 0 : 0, lastDay);
+};
 
 export const presenceService = {
   // the student's app shows a lesson invitation: „on the site now” for the waiting teacher (inviteWait.js); the rules
