@@ -1,3 +1,14 @@
+## 2026-12-09 — Tasemetest: adaptiivse tasemetesti disain A1→C1 (agent/tasemetest-design)
+
+- Main kontrollitud: 4660077 (2026-12-09). Haru `agent/tasemetest-design`, draft-PR. Roll metodist. **Ainult dokumendid**: koodi, liidest, reegleid, funktsioone ja andmeid ei muudetud; deploy'd pole vaja.
+- Eesmärk (omanik): esmase hindamise test igale tasemele, et Keeleprofiil saaks 4 oskust (4 × 25 % nagu Harno) + grammatika/sõnavara.
+- Tehtud: `docs/TASEMETEST_DESIGN.md` — 2 etappi: avalik suunamistest (ruuter, 25 ülesannet, 5 tasemeplokki, peatumisreegel, 10–12 min) → taseme moodul A2/B1/B2/C1 kabinetis (kuulamine neurokõnega, lugemine, kirjutamine taimeriga ja kleepimiskeeluga, rääkimine salvestusena; kontrollpunkt pärast autokontrolli osi → madalam moodul). Teisendus „tase · %” (algus 60 %, järgmiseks valmis ≈ 100 %), oskuste profiil, täpsus ± ja ümardamine 5-ni, pank (2 paralleelvormi, eesmärk 3), kalibreerimine (eksperdid → p / r_pb / distraktorid 30+ sooritusest → Rasch ≥ 150), seos Tasememõõdu, `speechLevel`i ja Kokkuvõttega, ülesanded õpetajatele, omaniku otsused.
+- Näidised: `docs/tasemetest/ruuter-A.md` (kogu ruuter + võti), `docs/tasemetest/b1-moodul-A.md` (kogu B1 moodul: kuulamise skriptid, tekstid, kiri, rääkimine, võtmed, skaalad W2/S, 2 hinnatud kirjanäidist). Tekstid omad, tasemele kohandatud, nimed väljamõeldud; Harno materjali pole kopeeritud; dikteerimist pole.
+- Kontrollid: käsitsi — iga ülesande ühene vastus (~10 mitmetähenduslikku mustandit asendatud), võtmed tabelites kontrollitud, B1 tekstide pikkused vastavad Harno B1 nõuetele. Automaatseid teste pole (ainult md).
+- Piirangud: keel vajab teise õpetaja pimesooritust (§8 p 5); neurokõne kuulamine on päris kõnest kergem; rääkimine on monoloog (dialoogi hindab õpetaja 1. tunnis). Praeguse avaliku testi küsimus 8 (kaudne kõneviis) on mitmetähenduslik.
+- Lõpetamata: vorm B (ruuter, B1), moodulid A2/B2/C1, makett, audio, rakendus, piloot.
+- Järgmine ohutu samm: omanik vastab §9 otsustele; seejärel opetaja-eesti teeb ruuteri vormi B ja B1 vormi B.
+
 ## 2026-12-09 — Kõneprofiili informatiivsed mõõdikud ilma kaaluta (agent/speech-info-fields)
 
 - Main kontrollitud: cd204b0 (2026-12-09). Haru `agent/speech-info-fields`, draft-PR. Roll arendaja. Ainult transkribeerija (`tools/lesson-transcriber`) + docs: `speechLevel.js`, `profileVersion.js`, reeglid, funktsioonid ja Firestore'i andmed muutmata; deploy'd pole vaja.
