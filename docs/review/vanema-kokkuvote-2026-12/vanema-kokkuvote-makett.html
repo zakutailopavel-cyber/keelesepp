@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="et"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kokkuvõte vanemale — makett</title>
+<style>
+:root{--blue:#1f4fd8;--blue-soft:#eef3ff;--blue-mid:#c9d7fb;--ink:#0d1b3e;--mut:#5a6785;--line:#dfe5f1;--card:#fff;--bg:#f4f6fa;--gray:#c3cad8}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 -apple-system,"Segoe UI",Inter,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--blue);text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:24px}
+.note{background:#fff;border:1px dashed var(--blue);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mut);margin:0 0 14px}
+.note b{color:var(--ink)}
+.step{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin:30px 0 8px}
+.step:first-of-type{margin-top:6px}
+/* student card chrome */
+.head{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+.av{width:48px;height:48px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+.head h1{margin:0;font-size:21px}.head .sub{color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:4px;margin:12px 0 0;overflow-x:auto}
+.tabs span{padding:8px 14px;border-radius:10px;font-size:14px;color:var(--mut);white-space:nowrap}
+.tabs .on{background:var(--ink);color:#fff;font-weight:600}
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin-top:14px}
+.card__head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.badge{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--ink);color:#fff;border-radius:99px;padding:3px 9px}
+.card__head h2{margin:0;font-size:20px}
+.meta{color:var(--mut);font-size:13px}
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:14px}
+.field small{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+.select{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;min-width:170px;background:#fff;display:flex;justify-content:space-between;gap:10px}
+.select:after{content:"▾";color:var(--mut)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+.seg span{padding:8px 14px;color:var(--mut)}.seg .on{background:var(--ink);color:#fff;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;border:1px solid var(--line);background:#fff;color:var(--ink);white-space:nowrap}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.ghost{border-color:transparent;color:var(--mut)}
+/* two columns */
+.cols{display:grid;grid-template-columns:330px 1fr;gap:18px;margin-top:16px}
+.side{display:flex;flex-direction:column;gap:12px}
+.box{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.box h3{margin:0 0 6px;font-size:14px}
+.box ul{margin:0;padding:0 0 0 18px;font-size:13px;color:var(--ink)}
+.box li{margin:3px 0}
+.box .hint{font-size:12px;color:var(--mut);margin:6px 0 0}
+.to{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.to:first-of-type{border-top:0}
+.tick{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--gray);flex:none;display:grid;place-items:center;font-size:12px;color:#fff}
+.tick.on{background:var(--blue);border-color:var(--blue)}
+.to b{display:block;font-size:13px}.to small{color:var(--mut)}
+.hidden{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--mut)}
+.hidden b{color:var(--ink)}
+/* preview / editor */
+.editor{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.editor__bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;background:var(--bg);padding:9px 14px;font-size:13px;color:var(--mut);border-bottom:1px solid var(--line)}
+.editor__bar b{color:var(--ink)}
+.pill{background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 9px;font-size:12px}
+.pill.edit{border-color:var(--blue);color:var(--blue);font-weight:600}
+.editor__body{padding:14px 18px;font-size:14.5px}
+.editor__body .subj{font-weight:700;font-size:15px;margin:0 0 10px}
+.sec{border-left:3px solid var(--blue-mid);padding:2px 0 2px 12px;margin:10px 0;position:relative}
+.sec h4{margin:0;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--blue)}
+.sec p{margin:3px 0 0}
+.sec .src{position:absolute;right:0;top:0;font-size:11px;color:var(--mut)}
+.sec.focus{border-left-color:var(--blue);background:var(--blue-soft);border-radius:0 8px 8px 0;padding:6px 10px 6px 12px}
+.sec.empty{border-left-color:var(--gray)}
+.sec.empty p{color:var(--mut)}
+.caret{display:inline-block;width:2px;height:16px;background:var(--blue);vertical-align:-3px;margin-left:1px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.actions .sp{flex:1}
+.status{display:flex;gap:10px;align-items:center;background:var(--blue-soft);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14px}
+.status i{width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-style:normal;font-size:13px;flex:none}
+/* log */
+.log h3{margin:16px 0 6px;font-size:14px}
+.logrow{display:grid;grid-template-columns:110px 120px 1fr 120px;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:13px;align-items:center}
+.logrow .ch{font-weight:600}
+.logrow .ch.em{color:var(--blue)}
+.logrow small{color:var(--mut)}
+/* confirm dialog */
+.dlg{max-width:470px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:0 14px 40px rgba(13,27,62,.14)}
+.dlg h3{margin:0;font-size:18px}
+.dlg p{margin:8px 0 0;font-size:14px}
+.dlg .addr{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.dlg .addr small{display:block;color:var(--mut);font-size:12px}
+.dlg .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.side-by-side{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+/* "praegu" reconstruction */
+.now{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:14px}
+.now .eb{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.now h2{margin:2px 0 10px;font-size:18px}
+.now .f{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.now .ta{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;white-space:pre-wrap;color:#33405e;height:180px;overflow:hidden}
+.now .b{border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:13px;background:#fff}
+.now .b.p{background:var(--ink);color:#fff;border-color:var(--ink)}
+.minus{margin:10px 0 0;padding:0 0 0 18px;font-size:13px;color:var(--mut)}
+/* e-mail on the phone */
+.phones{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.phone{width:390px;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:0 10px 30px rgba(13,27,62,.08);flex:none}
+.inbox{padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
+.inbox b{color:var(--ink);font-size:15px;display:block;margin-bottom:2px}
+.inbox .from{display:flex;gap:10px;align-items:center;margin-top:8px}
+.inbox .from i{width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px}
+.mail{background:#f4f6fa;padding:14px 12px 18px}
+.mail__in{background:#fff;border-radius:14px;overflow:hidden}
+.mail__top{background:var(--ink);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--blue);display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;flex:none}
+.mail__top b{font-size:17px;letter-spacing:.01em}
+.mail__top small{display:block;color:#b9c6e6;font-size:12px}
+.mail__hero{padding:18px 18px 6px}
+.mail__hero h1{margin:0;font-size:21px;line-height:1.25}
+.mail__hero p{margin:8px 0 0;color:#33405e;font-size:15px}
+.mblock{padding:12px 18px;border-top:1px solid var(--line);font-size:15px}
+.mblock:first-of-type{border-top:0}
+.mblock h2{margin:0 0 4px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--blue)}
+.mblock p{margin:0}
+.mblock ul{margin:2px 0 0;padding-left:18px}
+.lvl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.lvl span{border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-weight:700}
+.lvl .cur{background:var(--blue);border-color:var(--blue);color:#fff}
+.lvl em{font-style:normal;color:var(--mut)}
+.small{font-size:12.5px;color:var(--mut);margin-top:6px}
+.quote{background:var(--blue-soft);border-radius:12px;padding:10px 12px;margin-top:4px}
+.quote small{display:block;color:var(--mut);margin-top:4px;font-size:13px}
+.cta{display:block;text-align:center;background:var(--blue);color:#fff;border-radius:12px;padding:12px;font-weight:700;margin:4px 0 0}
+.mail__foot{padding:14px 18px 18px;font-size:12.5px;color:var(--mut);border-top:1px solid var(--line)}
+.mail__foot b{color:var(--ink)}
+.cap{font-size:13px;color:var(--mut);margin:8px 4px 0;max-width:390px}
+/* tables below */
+.tbl{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tbl th,.tbl td{text-align:left;padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+.tbl th{background:var(--bg);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);border-top:0}
+.ok{color:var(--blue);font-weight:700;white-space:nowrap}
+.need{color:var(--ink);font-weight:700;white-space:nowrap}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.flow div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px}
+.flow b{display:block;font-size:13px;margin-bottom:2px}
+.flow div:nth-child(odd){border-color:var(--blue-mid)}
+.plain{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;font-size:14px}
+.plain ol,.plain ul{margin:6px 0 0;padding-left:20px}
+.plain li{margin:4px 0}
+@media (max-width:760px){
+  .wrap{padding:16px}
+  .cols,.side-by-side{grid-template-columns:1fr}
+  .logrow{grid-template-columns:1fr 1fr}
+  .flow{grid-template-columns:1fr}
+  .card{padding:16px}
+  .tbl{font-size:13px}
+  .phone{border-radius:0;border-left:0;border-right:0;width:auto;margin:0 -16px}
+}
+</style></head>
+<body><div class="wrap">
+
+<p class="note"><b>MAKETT, ainult vaatamiseks.</b> Andmed on välja mõeldud (Mari Tamm, Jaan Tamm, @example.com). Midagi ei ole ehitatud. Omaniku reeglid: vanemale läheb kiri ainult pärast admini kontrolli ja nupuvajutust; tundide jääk ja hinnad kirja ei lähe.</p>
+
+<!-- ───────────── 0. PRAEGU ───────────── -->
+<div class="step">0 · Praegu (õpilase kaart → „Kuu kokkuvõte vanemale”, taastatud koodist)</div>
+<div class="side-by-side">
+  <div class="now">
+    <div class="eb">Ainult administraatorile</div>
+    <h2>Kuu kokkuvõte vanemale</h2>
+    <div class="f"><span class="b">Kuu: 2026-11</span><span class="b">Keel: vene ▾</span><span class="b">Koosta uuesti</span></div>
+    <div class="ta">Здравствуйте!
+Коротко о ноябре у Mari Tamm.
+Проведено уроков: 7.
+Темы: покупки и цены; планы на выходные; lihtminevik.
+Доля предложений с ошибками: 41% → 33%.
+Самое длинное предложение: 14 слов.
+Новых слов: 46. Домашние задания: 5 из 6.
+…</div>
+    <div class="f" style="margin-top:10px"><span class="b">Kopeeri</span><span class="b p">Märgi saadetuks</span><span class="b">Saada õpilase vestlusesse</span><span class="b">Loobu</span></div>
+  </div>
+  <div class="plain">
+    <b>Mis praegu häirib</b>
+    <ul class="minus">
+      <li>Kiri on toores tekstikast — vanem saab numbrijada („41% → 33%”), mitte inimlikku lugu.</li>
+      <li>E-postiga saata ei saa: admin kopeerib ja saadab ise oma postist, siis „Märgi saadetuks”.</li>
+      <li>Pole näha, kellele kiri läheb; logis pole aadressi.</li>
+      <li>Puudub tase ja suund, kodune harjutamine (Harjuta) ja õpetaja sõna.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ───────────── 1. ADMIN ───────────── -->
+<div class="step">1 · Admin: õpilase kaart → „Kokkuvõte vanemale”</div>
+<div class="head"><div class="av">MT</div><div><h1>Mari Tamm</h1><div class="sub">eesti keel · A2 → B1 · õpetaja Kati Kask</div></div></div>
+<div class="tabs"><span>Ülevaade</span><span>Tunnid</span><span>Kõne areng</span><span class="on">Kokkuvõte vanemale</span><span>Arved</span><span>Suhtlus</span></div>
+
+<div class="card">
+  <div class="card__head"><span class="badge">Ainult admin</span><h2>Kokkuvõte vanemale</h2><span class="meta">Midagi ei lähe ise — sa loed, parandad ja vajutad „Saada”.</span></div>
+  <div class="controls">
+    <div class="field"><small>Kuu</small><div class="select">november 2026</div></div>
+    <div class="field"><small>Kirja keel</small><div class="seg"><span>Eesti</span><span class="on">Vene</span></div></div>
+    <span class="btn">↻ Koosta uuesti</span>
+  </div>
+
+  <div class="cols">
+    <div class="side">
+      <div class="box">
+        <h3>Kellele</h3>
+        <div class="to"><span class="tick on">✓</span><div><b>Jaan Tamm (isa)</b><small>jaan.tamm@example.com · kaardilt</small></div></div>
+        <div class="to"><span class="tick">&nbsp;</span><div><b>Liis Tamm (ema)</b><small>liis.tamm@example.com · vanema konto</small></div></div>
+        <p class="hint">Aadressid tulevad õpilase kaardilt (vanema e-post, kontaktid, vanema konto). Kui vanem on kirjadest loobunud, on rida hall ja seda valida ei saa.</p>
+      </div>
+      <div class="box">
+        <h3>Millest kiri tehti</h3>
+        <ul>
+          <li>7 toimunud tundi (1 puudumine)</li>
+          <li>Teemad: ostud ja hinnad, nädalavahetuse plaanid, lihtminevik</li>
+          <li>Kõne areng: laused pikemad (keskm. 6 → 9 sõna), vigadega lauseid 41 % → 33 %</li>
+          <li>Hinnang: A2 kindel, liigub B1 poole</li>
+          <li>Kodutööd 5 / 6 · Harjuta 9 päeval</li>
+        </ul>
+        <p class="hint">Numbrid on sulle. Vanema kirja lähevad need lihtsate sõnadega.</p>
+      </div>
+      <div class="hidden"><b>Kirja ei lähe kunagi:</b> tundide jääk, hinnad, arved, teiste õpilaste andmed.</div>
+    </div>
+
+    <div class="editor">
+      <div class="editor__bar"><span>Eelvaade — <b>nii näeb vanem</b></span><span><span class="pill edit">✎ Muudad teksti</span> <span class="pill">Vaata telefonis</span></span></div>
+      <div class="editor__body">
+        <p class="subj">Teema: Mari — kuidas läks november · KeeleSepp</p>
+        <p style="margin:0 0 8px">Здравствуйте, Яан! Коротко о том, как прошёл ноябрь у Mari.</p>
+        <div class="sec"><span class="src">tunnid</span><h4>Что делали на уроках</h4><p>7 уроков. Учились говорить о покупках и ценах, рассказывать о планах на выходные и о том, что было вчера.</p></div>
+        <div class="sec focus"><span class="src">kõne areng</span><h4>Что стало лучше</h4><p>Mari говорит длиннее: раньше отвечала короткими фразами, теперь сама связывает две-три мысли. Ошибок в окончаниях стало заметно меньше. Пока ещё путает прошедшее время — над этим работаем.<span class="caret"></span></p></div>
+        <div class="sec"><span class="src">kõne tase</span><h4>Уровень сейчас</h4><p>Уверенный A2, движется к B1. <span style="color:var(--mut)">Это оценка по урокам, а не экзамен.</span></p></div>
+        <div class="sec"><span class="src">Harjuta</span><h4>Что делать дома</h4><p>10 минут в «Harjuta» 3–4 раза в неделю — там слова и грамматика именно с её уроков.</p></div>
+        <div class="sec"><span class="src">kodutööd</span><h4>Домашние задания</h4><p>Сделала 5 из 6. Хорошо!</p></div>
+        <div class="sec"><span class="src">õpetaja</span><h4>Слово учителя</h4><p>«Mari стала смелее — на уроке сама рассказала о своих выходных.» — Kati Kask</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <span class="btn primary">✉ Saada vanemale (1)</span>
+    <span class="btn">⧉ Kopeeri tekst</span>
+    <span class="btn">✓ Saatsin ise — märgi saadetuks</span>
+    <span class="sp"></span>
+    <span class="btn ghost">Loobu</span>
+  </div>
+
+  <div class="log">
+    <h3>Saadetud</h3>
+    <div class="logrow"><span>9.12.2026</span><span class="ch em">e-post</span><span>november · vene · jaan.tamm@example.com</span><small>saatis Pavel</small></div>
+    <div class="logrow"><span>6.11.2026</span><span class="ch">kopeeritud</span><span>oktoober · vene · saadetud ise</span><small>saatis Pavel</small></div>
+  </div>
+</div>
+
+<div class="step">1b · Kinnitus enne saatmist ja tulemus</div>
+<div class="side-by-side">
+  <div class="dlg">
+    <h3>Saada kokkuvõte vanemale?</h3>
+    <p>November 2026, vene keeles. Kiri läheb KeeleSepa aadressilt; kui vanem vastab, tuleb vastus kooli postkasti.</p>
+    <div class="addr"><small>Kellele</small>Jaan Tamm · jaan.tamm@example.com</div>
+    <div class="row"><span class="btn">Tagasi</span><span class="btn primary">Saada</span></div>
+  </div>
+  <div>
+    <div class="status"><i>✓</i><div><b>Saadetud 9.12 kell 10:42</b> — jaan.tamm@example.com. Kiri on logis „Saadetud” all.</div></div>
+    <p class="cap" style="max-width:none">Kui e-post ei õnnestu (vale aadress, server maas), on logis must rida: „Ei läinud — proovi uuesti või kopeeri”. Topelt sama kuu kiri samale aadressile küsib üle: „Novembri kiri on juba 9.12 saadetud. Saada uuesti?”</p>
+  </div>
+</div>
+
+<!-- ───────────── 2. E-MAIL ───────────── -->
+<div class="step">2 · Mida vanem saab (e-post telefonis, 390 px)</div>
+<div class="phones">
+  <div>
+  <div class="phone">
+    <div class="inbox"><b>Mari — как прошёл ноябрь</b><div class="from"><i>K</i><div><span style="color:var(--ink);font-weight:600">KeeleSepp</span> · кому: jaan.tamm@example.com</div></div></div>
+    <div class="mail"><div class="mail__in">
+      <div class="mail__top"><span class="logo">K</span><div><b>KeeleSepp</b><small>Итоги месяца · ноябрь 2026</small></div></div>
+      <div class="mail__hero"><h1>Как прошёл ноябрь у Mari</h1><p>Здравствуйте, Яан! Коротко о главном.</p></div>
+      <div class="mblock"><h2>На уроках</h2><p>7 уроков. Покупки и цены, планы на выходные, рассказ о том, что было вчера.</p></div>
+      <div class="mblock"><h2>Что стало лучше</h2><p>Mari говорит длиннее: теперь сама связывает две-три мысли. Ошибок в окончаниях стало заметно меньше. Пока ещё путает прошедшее время — над этим работаем.</p></div>
+      <div class="mblock"><h2>Уровень</h2>
+        <div class="lvl"><span>A1</span><span class="cur">A2</span><em>→</em><span>B1</span></div>
+        <p style="margin-top:6px">Уверенный A2, движется к B1.</p>
+        <p class="small">Оценка учителя по урокам, не экзамен.</p></div>
+      <div class="mblock"><h2>Дома</h2><p>10 минут в «Harjuta» 3–4 раза в неделю — там слова и грамматика с её уроков.</p><p style="margin-top:6px">Домашние задания: сделано 5 из 6.</p></div>
+      <div class="mblock"><h2>Слово учителя</h2><div class="quote">«Mari стала смелее — на уроке сама рассказала о своих выходных.»<small>Kati Kask, учитель</small></div></div>
+      <div class="mblock"><a class="cta">Открыть кабинет Mari</a><p class="small" style="text-align:center">Кнопка есть, только если у семьи есть вход в кабинет.</p></div>
+      <div class="mail__foot"><b>KeeleSepp</b> · keelekool, Tallinn<br>Вопросы — просто ответьте на это письмо.<br>Не хотите получать такие письма? <a>Отписаться</a></div>
+    </div></div>
+  </div>
+  <p class="cap">Без цен, без остатка уроков, без процентов. Только то, что admin оставил в тексте.</p>
+  </div>
+
+  <div>
+  <div class="phone">
+    <div class="inbox"><b>Mari — kuidas läks november</b><div class="from"><i>K</i><div><span style="color:var(--ink);font-weight:600">KeeleSepp</span> · kellele: jaan.tamm@example.com</div></div></div>
+    <div class="mail"><div class="mail__in">
+      <div class="mail__top"><span class="logo">K</span><div><b>KeeleSepp</b><small>Kuu kokkuvõte · november 2026</small></div></div>
+      <div class="mail__hero"><h1>Kuidas läks Maril novembris</h1><p>Tere, Jaan! Lühidalt kõige tähtsamast.</p></div>
+      <div class="mblock"><h2>Tundides</h2><p>7 tundi. Ostud ja hinnad, nädalavahetuse plaanid, jutustamine sellest, mis eile juhtus.</p></div>
+      <div class="mblock"><h2>Mis on paremaks läinud</h2><p>Mari räägib pikemalt: seob ise kaks-kolm mõtet. Lõppudes on vigu märgatavalt vähem. Minevikuvormid lähevad veel segi — selle kallal töötame.</p></div>
+      <div class="mblock"><h2>Tase</h2>
+        <div class="lvl"><span>A1</span><span class="cur">A2</span><em>→</em><span>B1</span></div>
+        <p style="margin-top:6px">Kindel A2, liigub B1 poole.</p>
+        <p class="small">Hinnang tundide põhjal, mitte eksam.</p></div>
+      <div class="mblock"><h2>Kodus</h2><p>10 minutit „Harjutas” 3–4 korda nädalas — seal on tema tundide sõnad ja grammatika.</p><p style="margin-top:6px">Kodutööd: tehtud 5 / 6.</p></div>
+      <div class="mblock"><h2>Õpetaja sõna</h2><div class="quote">„Mari on julgem — rääkis tunnis ise oma nädalavahetusest.”<small>Kati Kask, õpetaja</small></div></div>
+      <div class="mblock"><a class="cta">Ava Mari kabinet</a></div>
+      <div class="mail__foot"><b>KeeleSepp</b> · keelekool, Tallinn<br>Küsimused — vasta lihtsalt sellele kirjale.<br>Ei soovi selliseid kirju? <a>Loobu</a></div>
+    </div></div>
+  </div>
+  <p class="cap">Sama kiri eesti keeles (admin valib „Eesti”).</p>
+  </div>
+</div>
+
+<!-- ───────────── 3. ANDMED + SAATMINE ───────────── -->
+<div class="step">3 · Andmed: olemas / vaja lisada</div>
+<table class="tbl">
+  <tr><th>Kirja osa</th><th>Kust</th><th>Olek</th></tr>
+  <tr><td>Toimunud tunnid, teemad</td><td>tunnid, töölehed, tunni kokkuvõtted (<code>monthFacts</code> parentMonthReport.js-is)</td><td class="ok">olemas</td></tr>
+  <tr><td>Kodutööd tehtud / kokku</td><td>homework + töölehtede määramised</td><td class="ok">olemas</td></tr>
+  <tr><td>Vanema keel (eesti / vene)</td><td>õpilase <code>preferredLanguage</code>; admin vahetab</td><td class="ok">olemas</td></tr>
+  <tr><td>Vanema e-post(id)</td><td>kaardi vanema e-post, kontaktid, vanema konto — sama loend nagu tunnimeeldetuletustel (<code>cardRecipients</code>)</td><td class="ok">olemas</td></tr>
+  <tr><td>Kirjadest loobumine</td><td><code>emailPreferences</code> (sama mis meeldetuletustel)</td><td class="ok">olemas</td></tr>
+  <tr><td>Logi „saadetud millal, kellele”</td><td><code>parentReports</code> — on kuu, keel, tekst, millal, kes; <b>aadressi ja kanali „e-post” pole</b></td><td class="need">lisada 2 välja</td></tr>
+  <tr><td>Mis paremaks läinud (pikemad laused, vähem vigu)</td><td>tunnisalvestuste arvud on olemas; lihtne lause „Kõne arengu” plokist (PR 1636/1637)</td><td class="need">ootab PR 1637</td></tr>
+  <tr><td>Hinnanguline tase ja suund</td><td>kõnetaseme hinnang kõigi tundide põhjal (PR 1636 makett, PR 1637 ehitamisel)</td><td class="need">ootab PR 1637</td></tr>
+  <tr><td>Mida kodus harjutada (Harjuta)</td><td>tekst mallist; Harjuta päevad (<code>practice</code> users-dokumendil) ainult adminile</td><td class="ok">olemas</td></tr>
+  <tr><td>Õpetaja üks lause</td><td>praegu pole kohta. v1: admin kirjutab ise; hiljem õpetaja väli kuu viimases tunnis</td><td class="need">lisada</td></tr>
+  <tr><td>Link kabinetti</td><td>ainult kui vanemal on konto (<code>parentAccountIds</code>) → crm.epkoolitus.ee</td><td class="ok">olemas</td></tr>
+  <tr><td>Logo kirjas</td><td>PNG avalikul aadressil (praegu e-kirjades logo pole)</td><td class="need">lisada fail</td></tr>
+</table>
+
+<div class="step">3b · Kuidas e-post läheb</div>
+<div class="flow">
+  <div><b>1. Admin vajutab „Saada”</b>kinnitab aadressi</div>
+  <div><b>2. Server kontrollib</b>ainult admin; aadress on kaardil; pole loobunud; teksti pikkus</div>
+  <div><b>3. Järjekorda</b><code>learnerEmailJobs</code> töö <code>parentMonthReport__…</code> (üks kord, ei saadeta topelt)</div>
+  <div><b>4. 5-min tick</b><code>learnerEmailsTick</code> saadab smtp.zone.eu kaudu — sama kanal mis tunnimeeldetuletused ja arved</div>
+  <div><b>5. Logi</b><code>parentReports</code>: kanal „e-post”, kellele, millal, kes</div>
+</div>
+<div class="plain" style="margin-top:12px">
+  <b>Mis vajab deploy'd ja omaniku „jah”</b>
+  <ol>
+    <li><b>functions</b>: uus admini nupu funktsioon (callable) + uus kirja tüüp <code>parentMonthReport</code> learner-email-core.js-is (HTML-mall sinine/must/valge, logo, link kabinetti). Kasutab olemasolevat SMTP-saladust <code>SMTP_PASS</code> — uut kontot ega tasulist teenust pole vaja. Ei sõltu „Seaded → E-kirjad” lülititest (see on käsitsi kiri), aga austab vanema loobumist.</li>
+    <li><b>firestore.rules</b>: <code>parentReports</code> loa ridadesse kanal <code>email</code> ja väli <code>to</code> (kui logi kirjutab server, piisab lugemisõigusest, mis adminil juba on — siis reegleid ei muudeta).</li>
+    <li>Järjekord: functions (+ rules kui vaja) → „Deploy complete” → sait → kirje <code>docs/DEPLOY_LEDGER.md</code>-sse.</li>
+    <li>Ehitus eraldi PR-ides: (a) functions + rules, (b) admini kaart. Kõne areng / tase lisanduvad kirja alles siis, kui PR 1637 on liidetud; seni jääb see osa kirjast välja (mitte välja mõeldud).</li>
+  </ol>
+  <b>Ohutus</b>
+  <ul>
+    <li>Kiri läheb ainult nupuvajutusega, ainult aadressidele, mis on õpilase kaardil; admin näeb enne saatmist, kellele.</li>
+    <li>Jääk, hinnad ja arved ei ole kirja allikaandmetes üldse — neid ei saa kogemata sisse panna.</li>
+    <li>Õpetaja ja õpilane seda nuppu ei näe.</li>
+  </ul>
+</div>
+
+</div></body></html>
