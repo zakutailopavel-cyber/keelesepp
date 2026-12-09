@@ -10,8 +10,10 @@ export default [
     accent: "the outreach idea selected for a pilot with a new audience",
     text: [],
     learningJob: "compare science-outreach ideas, match them to excluded audiences and justify a measurable pilot",
-    alt: "Jaan, Sofia ja Liis valivad teadusfestivali piloodi uue sihtrühmani jõudmiseks.",
+    alt: "Kolm töörühma liiget valivad teadusfestivali piloodi uue sihtrühmani jõudmiseks.",
     caption: "Pilt 1. Teadus jõuab inimesteni sobiva koha ja tegevuse kaudu.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Millise teadusürituse idee töörühm valib?", "Miks ei jõua teadusuudised paljude inimesteni?", "Kuidas selgitaksid sina ühe teadusuudise oma sugulasele?"],
   },
   {
     id: "est-c1-092-kasuta-1",
@@ -22,8 +24,10 @@ export default [
     accent: "the guaranteed handoff path from chatbot to human service",
     text: [],
     learningJob: "weigh access and efficiency against exclusion and define conditions for responsible AI service",
-    alt: "Sofia, Viktor ja Liis hindavad teenindusrobotit ning tagavad alati tee inimteenindajani.",
+    alt: "Volikogu liikmed hindavad teenindusrobotit ning tagavad alati tee inimteenindajani.",
     caption: "Pilt 1. Digiteenus peab jätma inimesele päris abi võimaluse.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Milliseid kaht teed näitab pildil ekraan?", "Miks peab robotiga teenuse juures olema ka inimene?", "Millist digiteenust kasutad sina ja mida sa sellelt nõuaksid?"],
   },
   {
     id: "est-c1-093-kasuta-1",
@@ -34,8 +38,10 @@ export default [
     accent: "the caution marker separating correlation from causation",
     text: [],
     learningJob: "interpret a statistical association, identify confounders and formulate a proportionate conclusion",
-    alt: "Anna ja Markus eristavad tasuta koolilõuna seost õpitulemustega põhjuslikust järeldusest.",
+    alt: "Kaks volikogu liiget eristavad tasuta koolilõuna seost õpitulemustega põhjuslikust järeldusest.",
     caption: "Pilt 1. Koos muutuvad näitajad ei tõesta veel põhjust.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Mida näitab pildil olev diagramm ja mida mitte?", "Millised segavad tegurid võivad tulemust mõjutada?", "Millise arvuga uudist oled sina hiljuti kahtlustanud?"],
   },
   {
     id: "est-c1-094-kasuta-1",
@@ -46,8 +52,10 @@ export default [
     accent: "the robust training action shared by both future scenarios",
     text: [],
     learningJob: "compare alternative futures and choose a present action that remains useful under uncertainty",
-    alt: "Anna, Liis ja Markus valivad kahe tulevikustsenaariumi jaoks ühise ümberõppesammu.",
+    alt: "Arendusnõukogu liikmed valivad kahe tulevikustsenaariumi jaoks ühise ümberõppesammu.",
     caption: "Pilt 1. Hea tulevikuotsus töötab mitmes võimalikus stsenaariumis.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Milliseid tulevikke pildil võrreldakse?", "Miks valitakse samm, mis sobib mõlemasse tulevikku?", "Milline sinu oskus on kümne aasta pärast kõige vajalikum?"],
   },
   {
     id: "est-c1-095-kasuta-1",
@@ -58,8 +66,10 @@ export default [
     accent: "the safeguards making limited monitoring conditionally acceptable",
     text: [],
     learningJob: "balance legitimate security interests with privacy and formulate concrete ethical safeguards",
-    alt: "Anna, Markus ja Liis seavad töötajate jälgimisele läbipaistvad ning proportsionaalsed tingimused.",
+    alt: "Töötajate esindaja ja juhid seavad töötajate jälgimisele läbipaistvad ning proportsionaalsed tingimused.",
     caption: "Pilt 1. Eetiline tehnoloogiakasutus vajab selgeid piire ja kaitsemeetmeid.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Mis on pildil kaalukausi kummalgi poolel?", "Millistel tingimustel võiks jälgimine olla vastuvõetav?", "Milliseid oma andmeid sa töökohal kellegagi ei jagaks?"],
   },
   {
     id: "est-c1-096-kasuta-1",

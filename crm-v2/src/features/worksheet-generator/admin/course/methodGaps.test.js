@@ -21,8 +21,9 @@ describe('methodology across a course (docs/METHODOLOGY_STANDARD.md §2)', () =>
     // explanations (2026-12-09), so every word now counts — module 9's v6 rewrite reviews them and leaves the list
     // est-c1-module-09 left it with its v6 part 1 (2026-12-09): review words from module 8 in every vocabulary box of 081–085
     expect(gaps.filter((g) => g.code === 'recycling').map((g) => g.module)).toEqual([]);
-    // C1 has no vocabulary blocks at all; A2 left the list with module 20 in the final shape
-    expect([...new Set(gaps.filter((g) => g.code === 'no-vocabulary').map((g) => g.module.split('-module')[0]))]).toEqual(['est-c1']);
+    // A2 left the list with module 20 in the final shape; est-c1 left it with module 10 part 1 (2026-12-09): every C1
+    // module now has v6 vocabulary boxes
+    expect([...new Set(gaps.filter((g) => g.code === 'no-vocabulary').map((g) => g.module.split('-module')[0]))]).toEqual([]);
   });
 
   it('every course trains every Harno exam format at least once', () => {
