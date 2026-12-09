@@ -26,12 +26,14 @@ cd crm-v2 && npx vitest run src/features/worksheet-generator src/features/practi
 süvakursus `c1` is measured as an upper course like B2 — G16, G20 level, no G23, 25-word instructions, lexical profile
 A1–C1 — with a backlog in `methodV6Baseline.json` until its modules are rewritten: `docs/C1_V6_PLAN.md`. For c1 the
 gate G26 also runs (Harjuta = situation + the module's construction: no text recall on the Harjuta sheet, a form task,
-a „Sinu kord” line; A2 / B1 come with PR #1555). v5 measures c1 with its own profile `V5.c1` (the B2 budget, Harno C1
+a „Sinu kord” line); since PR #1555 G26 runs for A2, B1 and B2 too (§2 m). v5 measures c1 with its own profile `V5.c1` (the B2 budget, Harno C1
 lengths, news ≤ 3 min heard twice, a debate / lecture once) against `methodV5BaselineC1.json`.) A new
 or retrofitted module goes into **both** `strictModulesV5.json` and `strictModulesV6.json`. A retrofit that lowers a
 module's count runs `node tools/course-audit/method-v6.mjs --retrofit --write-baseline` and commits the lower baseline.
 
 **Every teaching lesson**
+
+- A2 / B1 Harjuta sheet: everyday situations with the module's construction, nothing to recall from a text (G26, §2 m).
 
 1. **Exit = performance (G14).** The `exitCheck` is a mini-performance of the lesson's can-do in the main task's skill:
    30 s of speech (`speaking`) or one line of the product (`writing`, rewritten from feedback). At most **one** form item
@@ -241,6 +243,33 @@ more than 3 lessons in a row (e.g. a reading lesson 8 / 20 / 15 / 22, a project 
   long vs short sounds. Start it with „Vene keeles … — eesti keeles …”.
 - **Real documents with light support from B1** *(doc)*: one per module — an eesti.ee form, a real notice, an ERR news
   clip of 60–90 s — with a title, URL and a 3-item task; never copied onto the sheet.
+
+### m. Harjuta = situation + the module's construction, A2 / B1 / B2 / C1 (G26)
+
+Owner 2026-12-05: „в Harjuta именно ситуативные задания, где надо использовать именно конструкции или предложения из
+модуля, нет углубления в тему до малейших фактов”; „сделай так, чтобы это было максимально ценно для обучения ученика и
+его собственного учения”.
+
+- **The Harjuta sheet of an A2 / B1 teaching lesson practises the module's constructions, not the topic's facts.** Each
+  controlled task is a short everyday situation (one line: who, where, what is needed — „Sa oled apteegis ja vajad
+  midagi peavalu vastu”) in which the learner says or writes the lesson's target construction or model sentence.
+- **Answerable without the input text.** No questions about details of a text (names, dates, numbers, opening hours,
+  facts about the topic). Reading / listening questions, true/false and multiple choice about a text belong to Avasta
+  (input) and to the controls and exam parts. Gate G26 flags `reading`, `truefalse`, `examlisten`, `exampart` and a
+  `choice` with questions (`items[].q`) on the Harjuta sheet of a teaching lesson. Not recall: the pronunciation corner
+  (`data.pronunciation` or a „Hääldusnurk” title — minimal pairs, G23) and a choice of short everyday situations marked
+  `data.situation: true` („Sinu ema ema.” → vanaema). `adsmatch` (a need ↔ a notice) is a situation and stays allowed.
+  An exam corner (Harno listening / reading part) goes to Avasta or to the control, not to Harjuta.
+- **Short and reusable** *(doc)*: one sentence or a two-line exchange; A2 ≤ 12 words, B1 ≤ 16 words. Module words + the
+  3 review words; no extra topic terms only for the task.
+- **The learner's own life** *(doc)*: at least half of the items address the learner directly (sina / mina), and the
+  sheet ends with one „Sinu kord” line: the same construction about his own life. These sentences also feed the
+  student cabinet's Harjuta (`features/practice/engine/extract.js` reads the course blocks; nothing is invented there).
+- **Gate scope (2026-12-09, PR #1555).** G26 runs for A2, B1, B2 and C1 (`SITUATIONAL_PRACTICE` in `methodV6.js`):
+  `G26-recall` (no text recall) and `G26-form` (a form task on Harjuta) for all four; `G26-turn` (a form task ends with
+  a „Sinu kord” line, answers as alternatives `[a|b|c]`) for A2 and C1 (`SITUATIONAL_TURN`). B1 (70 lessons) and B2
+  (71 lessons) get the „Sinu kord” line module by module; when a course is at 0, it joins `SITUATIONAL_TURN` — a course
+  never leaves the set. The A2 / B1 / B2 modules stay in `strictModulesV6.json` (0 problems).
 
 ## 3. Markers the gates read
 

@@ -884,6 +884,7 @@ export const LESSONS = withShapes({
         'Lapsed otsivad [sooje] [kindaid]. (soojad kindad)',
         'Mul on juba [sinine] [tass]. (Ma otsin sinist tassi.)',
         'See [soe] [sall] on ilus. (Ma vajan sooja salli.)',
+        'Sinu kord: mida sa poest otsid? Ma otsin [sooja|uut|musta|valget|sinist|halli|head|punast] [salli|mütsi|jopet|tassi|lampi|kotti|telefoni|kella]. (sina ise)',
       ], '', 'half'), { task: 'G03' })),
       half(teach(tag(B.rolecards('031_p_floors', 'Proovi: kes mida otsib?', 'Vaata pilti. Ütle, mida klient otsib ja mis korrusel.',
         'Sina räägid klientidest 1 ja 2. Ütle iga kliendi kohta kaks lauset: Klient … otsib … See on … korrusel. Siis küsi B-lt: mida otsib klient 3?',
@@ -983,6 +984,7 @@ export const LESSONS = withShapes({
         'Kingitus võib maksta kuni [kolmekümne] euroni. (30)',
         'Kassas maksin kolm [eurot]. (3 €)',
         'Turg on lahti [kaheksast] [kolmeni]. (8–15)',
+        'Sinu kord: mille sa ostsid hiljuti? Ma ostsin … [kahe|kolme|nelja|viie|kümne|kahekümne|kolmekümne|saja] euro eest. (sina ise)',
       ], '', 'half'), { task: 'G08' })),
       teach(half(v6(tag(B.dictation('032_p_dict', 'Etteütlus ja varjutamine: hinnad.', 'Kuula lauset, korda valjusti ja kirjuta.', [
         'Müts maksab kümme eurot.',
@@ -1069,7 +1071,7 @@ export const LESSONS = withShapes({
         'Need kingad on suured. Kas teil on [väiksemat] suurust? (väike)',
         'Kasutatud jope on hea, aga uus on [parem]. (hea)',
         'Tom on pikk, aga Igor on veel [pikem]. (pikk)',
-        'Turul on õunad [odavamad] kui poes. (odav)',
+        'Sinu kord: võrdle oma linna ja pealinna. Minu linn on [suurem|väiksem|ilusam|kallim|odavam|parem|vanem|uuem] kui … (sina ise)',
       ], '', 'half'), { task: 'G05' })),
       teach(tag(v6(B.choice('033_p_pron', 'Hääldusnurk: küsimus või väide?', 'Kuula õpetajat. Vali: küsimus või väide. Siis korda.', [
         ['Lause 1', 'küsimus', 'väide'],
@@ -1140,13 +1142,13 @@ export const LESSONS = withShapes({
     practice: [
       tag(B.gaps('034_p_gaps', 'Mis ajani? Millega?', 'Kirjuta aeg või sõna õiges vormis.', [
         'Pakkumine kehtib kuni [reedeni]. (reede)',
-        'Pood on lahti kuni [pühapäevani]. (pühapäev)',
         'Kaupa saab tagastada kahe [nädala] [jooksul]. (kaks nädalat)',
         'Lambil on kahe [aasta] garantii. (kaks aastat)',
         'Raha saab tagasi ainult [kviitungiga]. (kviitung)',
         'Ilma [karbita] ei saa vahetada. (karp)',
         'Ma tahan jope [tagastada]. (tagastama)',
         'Kas ma saan suurust [vahetada]? (vahetama)',
+        'Sinu kord: ma töötan või õpin sel nädalal kuni [esmaspäevani|teisipäevani|kolmapäevani|neljapäevani|reedeni|laupäevani]. (sina ise)',
       ], '', 'full'), { task: 'G02' }),
       teach(tag(v6(B.choice('034_p_pron', 'Hääldusnurk: õ, ä, ö, ü.', 'Kuula ja vali õige täishäälik. Siis räägi kaasa.', [
         ['Sõna 1', 'korv', 'kõrv'],

@@ -848,6 +848,7 @@ export const LESSONS = withShapes({
         'Sa loed igal õhtul. Sinu hobi on [lugemine]. (lugema)',
         'Vanaema teeb sulle sokke. Tema hobi on [kudumine]. (kuduma)',
         'Sa oled laupäeval vaba. Sa käid trennis [laupäeviti]. (laupäev)',
+        'Sinu kord: mida sa vabal ajal teed? Ma käin [ujumas|jooksmas|laulmas|tantsimas|trennis|kinos|jalutamas] … (sina ise)',
       ], '', 'half'), { task: 'G08' })),
       teach(tag(v6(B.choice('046_p_pron', 'Hääldusnurk: ö, õ või ü?', 'Kuula õpetajat. Vali kuuldud sõna. Siis ütle lause.', [
         ['Sõna 1', 'tööl', 'tool'],
@@ -955,6 +956,7 @@ export const LESSONS = withShapes({
         'Sõber ei taha õue minna. Talle [ei meeldi] talv. (meeldima)',
         'Laps naerab ja mängib. Talle [meeldivad] lauamängud. (meeldima)',
         'Täna on vaba õhtu. Mulle [meeldib] kodus filmi vaadata. (meeldima)',
+        'Sinu kord: mis sulle meeldib ja mis ei meeldi? Mulle [meeldib|meeldivad|ei meeldi] … (sina ise)',
       ], '', 'half'), { task: 'G03' })),
       teach(tag(v6(B.choice('047_p_pron', 'Hääldusnurk: küsimus või vastus?', 'Kuula lauset. Kas see on küsimus? Vali ja korda.', [
         ['Lause 1', 'küsimus', 'vastus'],
@@ -1144,6 +1146,7 @@ export const LESSONS = withShapes({
         'Sõber küsib nõu. Ma [soovitan] sul raamatukokku [minna]. (soovitama; minema)',
         'Lapsed ei maksa midagi. Lastele on sissepääs [tasuta]. (ei maksa)',
         'Sa oled nädalavahetusel vaba. Lähme [laupäeval] kinno! (laupäev)',
+        'Sinu kord: kutsu sõber kuhugi. Lähme [laupäeval|pühapäeval|reedel|homme|täna] [kinno|kontserdile|ujulasse|parki|teatrisse]! (sina ise)',
       ], '', 'half'), { task: 'G02' })),
       teach(tag(v6(B.speaking('049_p_pron', 'Hääldusnurk: räägi kaasa.', 'Kuula õpetajat. Räägi kohe kaasa, kaks korda.', [
         'Töötuba on laupäeval kella kümnest kaheni.',

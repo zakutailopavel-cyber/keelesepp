@@ -762,6 +762,7 @@ export const LESSONS = withShapes({
         'Neljapäeval läheb Toomas [ujulasse] [ujuma]. (ujula; ma ujun)',
         'Kas sa tuled homme [raamatukokku|raamatukogusse] raamatuid [laenama]? (raamatukogu; ma laenan)',
         'Laupäeval läheme [kinno] uut filmi [vaatama]. (kino; ma vaatan)',
+        'Sinu kord: kuhu sa lähed nädalavahetusel? Ma lähen [poodi|kinno|ujulasse|parki|raamatukokku|apteeki|tööle|kooli|turule] … [ostma|vaatama|ujuma|jalutama|laenama|töötama|õppima|sööma] (sina ise)',
       ], '', 'half'), { task: 'G03' }),
       teach(tag(v6(B.choice('021_p_pron', 'Hääldusnurk: pikk ja lühike.', 'Kuula õpetajat ja vali sõna. Siis varjuta üks lause.', [
         ['Sõna 1', 'linna', 'lina'],
@@ -872,6 +873,7 @@ export const LESSONS = withShapes({
         'Kõnni kuni [kirikuni] ja pööra [vasakule]. (kirik; ←)',
         'Sõida kuni [valgusfoorini]. (valgusfoor)',
         'Kohvik on [kiriku] juures. (kirik)',
+        'Sinu kord: sinu tee poodi. Mine kuni [ristmikuni|valgusfoorini|kirikuni|sillani] ja pööra [paremale|vasakule]. (sina ise)',
       ], '', 'half'), { task: 'G08' }),
       teach(tag(v6(B.choice('022_p_pron', 'Hääldusnurk: õ, ä, ö, ü.', 'Kuula õpetajat ja vali sõna. Siis loe read paarilisele.', [
         ['Sõna 1', 'sõda', 'süda', 'sööda'],
@@ -968,6 +970,7 @@ export const LESSONS = withShapes({
         'Emale: [Mine] eest uksest sisse. (minema)',
         'Turistidele: [Minge] üle tee. (minema)',
         'Lapsele: [Tule] siia ja [ära unusta] kotti! (tulema; unustama)',
+        'Sinu kord: ütle sõbrale, mida teha. [Tule|Mine|Vali|Vajuta|Võta|Oota|Helista|Kirjuta] … (sina ise, sina-vorm)',
       ], '', 'full'), { task: 'G03' }),
       teach((v6(tag(B.dictation('023_p_dict', 'Etteütlus ja hääldus: pikk ja lühike.', 'Kuula, korda ja kirjuta. Märka pikka häälikut.', [
         'Osta pilet automaadist.',
@@ -1084,6 +1087,7 @@ export const LESSONS = withShapes({
         ['Postkontor · P suletud', 'Pühapäeval …', 'Pühapäeval on postkontor kinni.|Pühapäeval on postkontor suletud.'],
         ['Juuksur · T–L 10–19', 'Juuksur töötab …', 'Juuksur töötab teisipäevast laupäevani kella kümnest seitsmeni.'],
         ['Lõuna · 13–14', 'Lõunapaus on …', 'Lõunapaus on kella ühest kaheni.'],
+        ['Sinu töö või kool', 'Sinu kord: Ma töötan / õpin …', 'Ma töötan kella kaheksast neljani.|Ma töötan kella üheksast viieni.|Ma töötan kella üheksast kuueni.|Ma õpin kella kaheksast kolmeni.|Ma töötan esmaspäevast reedeni.|Ma õpin esmaspäevast reedeni.'],
       ]), [
         'E–P = iga päev; 8 → kaheksast, 22 → kümneni (õhtul; ka „kahekümne kaheni” on õige).',
         'E–R = tööpäeviti; 17 → viieni.',
@@ -1091,6 +1095,7 @@ export const LESSONS = withShapes({
         'suletud = kinni.',
         'T–L = teisipäevast laupäevani.',
         '13–14 = kella ühest kaheni.',
+        'Sinu kord: oma tööaeg, kella …-st …-ni.',
       ]), { task: 'R07' }), 'Üks-ühele: õpilane kirjutab ja loeb lause ette; õpetaja küsib „Kas see sobib sulle? Millal sa lähed?”.'),
       teach(tag(B.rolecards('024_p_roles', 'Broneeri aeg.', 'A helistab juuksurisse, B vastab kaardi järgi. Siis vahetage.',
         'Sa tahad juuksurisse laupäeval enne kella kahte. Küsi, millal juuksur avatud on ja kas aega on. Lepi aeg kokku ja ütle oma nimi.',
