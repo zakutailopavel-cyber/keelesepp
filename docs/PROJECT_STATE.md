@@ -6,6 +6,14 @@
 - Kontrollid: `node --check site-form.js` → OK; Playwright (failid kettalt `page.route` kaudu) 1200 ja 390 px, 5 olekut → õige `src`/alt, fade keskel opacity 0,24, lõpus 1; ET→RU lüliti muudab alt-i; `?aine=eksam9` → `eksam9.webp`; `ru/lasteklubi.html` vene alt; 11 lehe eelvalitud pilt õige; lehe JS-vigu 0.
 - Piirangud: telefonis on pilt kiipide kohal, seega vahetus pole kiibi klõpsamisel nähtav. Vana `site-art/a2-012-kasuta-1.webp` jääb alles (`default.webp` on selle väiksem koopia).
 - Järgmine ohutu samm: omanik vaatab maketi (`docs/review/form-pictures-2026-12/00-overview.png`) ja ütleb OK; siis genereerida 3 pilti lähteülesannete järgi ja lisada `PICS`-i.
+## 2026-12-09 — Keeleprofiil samm 2: tase · % taseme sees + Harno üldtase (agent/level-percent)
+
+- Main kontrollitud: 4660077 (2026-12-09). Haru `agent/level-percent`, draft-PR. Roll arendaja. Ainult puhtad funktsioonid + docs: liides, reeglid, funktsioonid ja Firestore'i andmed muutmata; deploy'd pole vaja.
+- Tulemus: `crm-v2/src/features/learner/levelPercent.js` — `levelPercent(score, {points})` → `{level, pct (5 kaupa, ≤ 95), step, confidence, provisional, text}`; `examPct`, `examAt` (Harno: keskmine ≥ 60 ja ükski oskus pole üle taseme allpool); `overallLevel({kuulamine, lugemine, kirjutamine, raakimine})` → üldtase, % = keskmine − L, kindlus (brainSummary.confidenceOf), `missing`, `exam`, `next`. Mudel ja omaniku otsused: `docs/KEELEPROFIIL.md`.
+- Failid: `crm-v2/src/features/learner/{levelPercent.js,levelPercent.test.js}`, `docs/KEELEPROFIIL.md`, see kirje.
+- Kontrollid: vitest `src/features/learner/levelPercent` → 14 testi läbi (maketi näited: 2,74 → A2 · 75; B1 · 75 ja B2-eksam 51); vitest `src/features/learner` + `src/features/students` → 58 faili, 474 testi läbi; `npm run lint` → 0 viga (118 vana hoiatust); `npm run build` → läbi.
+- Piirangud: funktsioone ei kasuta veel ükski ekraan; kuulamise/lugemise/kirjutamise skoore pole veel (sammud 1 ja 3).
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; siis samm 1 (kirjutamine EVKK + AI-tuvastus) omaniku „jah”-iga production'i kirjutamisele.
 
 ## 2026-12-09 — Kõneprofiili informatiivsed mõõdikud ilma kaaluta (agent/speech-info-fields)
 
