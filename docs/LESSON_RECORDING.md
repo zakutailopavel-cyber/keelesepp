@@ -318,6 +318,9 @@ lesson level too high (B2− 3.74, CRM B1) and most GEC „errors” false. Four
    error gets `unsure: true` → the CRM shows „kontrolli salvestisest” and leaves it out of homework, Harjuta and the
    after-lesson list (no CRM change). The second look sees „(распознавание неуверенное)” next to such a correction.
    `ANALYSIS_VERSION` stays 7 (old lessons are not re-analysed).
+   Because the read-aloud text is where whisper is least sure, the GEC step now also leaves out sentences read from the
+   lesson's sheets (`readAloud.js` `readMatcher`: the same exact 70 % + fuzzy 60 % test as `profile.py`, kept in step
+   by `readAloud.test.js` / `test_profile.py`); `index.js` reads `lessonSources` once, before GEC, for both.
 3. **Ollama timeout** (`httpJson.js`): Node's global `fetch` (undici) drops a response whose headers take over 300 s
    (`headersTimeout`) or whose body is silent for 300 s (`bodyTimeout`); with `stream: false` Ollama sends the headers
    only when the answer is ready, so the 8–10 min `AbortSignal.timeout` never applied (the second look failed after
@@ -339,7 +342,7 @@ look): see the PR / `docs/PROJECT_STATE.md` entry. Old profiles change only with
 
 ```sh
 cd ~/KeeleSeppTranscriber && B=app-backup-$(date +%Y%m%d-%H%M) && cp -Rp app "$B"     # backup
-for f in analysis.js index.js lessonSources.js profile.py httpJson.js; do
+for f in analysis.js index.js lessonSources.js profile.py httpJson.js readAloud.js; do
   git -C <repo> show origin/main:tools/lesson-transcriber/$f > app/$f; done                # code from fresh origin/main
 launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber                              # restart the worker
 tail -f transcriber.log                                                                    # expect no „worksheet texts skipped” / „speech profile skipped”

@@ -13,6 +13,7 @@ const { createMonologueWorker } = require('./monologue');
 const { speechProfile } = require('./speechProfile');
 const { lessonSources } = require('./lessonSources');
 const { postJson } = require('./httpJson');
+const { readMatcher } = require('./readAloud');
 
 const run = promisify(execFile);
 const env = (k, d) => process.env[k] || d;
@@ -317,7 +318,9 @@ async function analyzeNext() {
     const recasts = teacherRecasts(transcript, rec.language || 'et', forms);
     const recast = new Set(recasts.map((e) => e.said));
     const errors = recasts.filter((e) => !isDismissed(dismissed, e.said, e.corrected));
-    const sentences = learnerSentences(transcript, rec.language || 'et', forms).filter((s) => !recast.has(s.text));
+    // the lesson's worksheet texts (profile v2) — also for GEC: a sentence read aloud from them is not the learner's error
+    const sources = (rec.language || 'et') === 'et' ? await lessonSources(db, parts[0], { log }) : [];
+    const sentences = learnerSentences(transcript, rec.language || 'et', forms, { isRead: readMatcher(sources) }).filter((s) => !recast.has(s.text));
     if (hasGec) {
       for (const [i, s] of sentences.entries()) {
         if (i % 8 === 0) { current = { ...current, detail: `vead ${i}/${sentences.length}` }; await beat(); }
@@ -351,8 +354,7 @@ async function analyzeNext() {
     // „Kuidas õpilane räägib”: the learner's constructions without AI (EstNLTK/Vabamorf); missing → skipped, never fatal
     current = { ...current, detail: 'kõneprofiil' };
     await beat();
-    // profile v2: the worksheet texts of the lesson, so that reading them aloud is not counted as the learner's speech
-    const sources = (rec.language || 'et') === 'et' ? await lessonSources(db, parts[0], { log }) : [];
+    // profile v2: the same worksheet texts (read above), so that reading them aloud is not counted as the learner's speech
     const profile = await speechProfile(transcript, rec.language || 'et', { log, sources });
     progress();
     // the whole lesson's analysis goes on its first part; the other parts only point to it

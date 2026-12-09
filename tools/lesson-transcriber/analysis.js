@@ -83,8 +83,9 @@ const UNSURE_SHARE = 1 / 3; // more unsure words than this share (and more than 
 const ECHO_MS = 20000; // the learner repeats the teacher's line within this time
 const SELF_FIX_MS = 30000; // the learner says the sentence again, corrected, within this time (the teacher may help between)
 
-function learnerSentences(transcript = [], lang = 'et', forms = null) {
-  const all = rawLearnerSentences(transcript, lang, forms);
+// isRead (readAloud.js readMatcher, 2026-12-10): a sentence read aloud from the lesson's worksheets is not judged
+function learnerSentences(transcript = [], lang = 'et', forms = null, { isRead = null } = {}) {
+  const all = rawLearnerSentences(transcript, lang, forms).filter((s) => !(isRead && isRead(s.text)));
   const teacher = transcript.filter((l) => l.speaker === 'teacher');
   return all.filter((s, i) => {
     // an echo: the teacher said (almost) the same just before — repeating or reading after the teacher
