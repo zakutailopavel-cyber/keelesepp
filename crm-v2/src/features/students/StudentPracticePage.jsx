@@ -132,7 +132,7 @@ export default function StudentPracticePage({
       Promise.resolve().then(() => (preview?.studentId ? petRepository.lessonStatsForStudents?.([preview.studentId]) : petRepository.lessonStats?.(user.uid))).catch(() => []),
       Promise.resolve().then(() => loadWordAudio()).catch(() => null),
     ]);
-    return loadStudentPractice({ student: main, lessons, words, stats: stats || [], loaders: courseLoaders, seed: `${user.uid}|${today}`, canListen: (item) => hasWordAudio(fullSentence(item)), grammar, today });
+    return loadStudentPractice({ student: main, lessons, words, stats: stats || [], loaders: courseLoaders, seed: `${user.uid}|${today}`, canListen: (item) => hasWordAudio(fullSentence(item)), grammar, today, ownSchedule: progress.practice.own || null });
   };
   // a grammar practice from the card: „Harjuta seda teemat”, „Kontrolltöö”, „Minu vead”
   const topic = topicId ? overview?.path?.find((entry) => entry.id === topicId && entry.state !== 'locked') || null : null;

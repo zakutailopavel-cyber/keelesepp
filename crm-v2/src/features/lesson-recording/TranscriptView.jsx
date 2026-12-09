@@ -18,6 +18,7 @@ import { lessonTrend } from './lessonTrend.js';
 import { lessonVerdict } from './lessonVerdict.js';
 import { lessonReport } from './lessonReport.js';
 import SpeechProfileBlock from './SpeechProfileBlock.jsx';
+import OwnPracticeBlock from './OwnPracticeBlock.jsx';
 import './lessonRecording.css';
 
 const clock = (ms) => { const s = Math.floor((ms || 0) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -377,6 +378,7 @@ export function RecordingText({ recording, transcriber = null, reviewService, on
     return recording.transcript?.length
       ? <>
         <LessonReport recording={recording} history={history} sheets={sheets} studentName={studentName} studentId={studentId} />
+        <OwnPracticeBlock recording={recording} studentName={studentName} isAdmin={isAdmin} service={reviewService?.lessonPractice ? reviewService : lessonRecordingsService} />
         {isAdmin ? <SpeechProfileBlock recording={recording} history={history} studentName={studentName} studentId={studentId} /> : null}
         {marks}
         {ai && ai.key !== 'ready' ? <p className={`lesson-ai__status is-${ai.key}`} role="status">{ai.label}</p> : null}

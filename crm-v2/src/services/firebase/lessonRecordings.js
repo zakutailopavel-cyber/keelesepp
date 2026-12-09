@@ -1,4 +1,4 @@
-import { arrayUnion, collection, doc, getDocs, onSnapshot, query, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
+import { arrayUnion, collection, deleteField, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
 import './storageClient.js';
 import { requireFirebaseClient } from './client.js';
@@ -170,7 +170,33 @@ export const lessonRecordingsService = {
     batch.update(doc(db, 'lessonRecordings', recording.id), { [`errorReview.${key}`]: entry });
     batch.set(doc(db, 'analyzerFeedback', `${recording.id}_${key}`), feedbackEntry({ entry, recording }));
     await batch.commit();
+    // „Pole viga” also turns the sentence off in the learner's Harjuta (owner 2026-12-09); the lesson may have no such
+    // sentence or no pet stats at all — the mark itself is saved either way
+    try {
+      const stats = await getDoc(doc(db, 'petLessonStats', recording.id));
+      const listed = stats.exists() && (stats.data().practice || []).some((item) => item?.key === key);
+      if (listed && !stats.data().hidden?.[key]) await updateDoc(stats.ref, { [`hidden.${key}`]: { byUid: user?.uid || '', at: serverTimestamp() } });
+    } catch { /* not the lesson's teacher (rules) or offline: the switch in „Harjutusse lähevad” stays */ }
     return { key, entry };
+  },
+
+  // „Harjutusse lähevad” (owner 2026-12-09): the learner's own sentences of one lesson in Harjuta (petLessonStats/{first
+  // part id}, written by the school Mac); null when the lesson has none
+  async lessonPractice(recordingId) {
+    if (!recordingId) return null;
+    const { db } = requireFirebaseClient();
+    const snapshot = await getDoc(doc(db, 'petLessonStats', recordingId));
+    return snapshot.exists() ? { id: snapshot.id, ...snapshot.data() } : null;
+  },
+  // the lesson's teacher or an admin turns sentences off (`hidden.<key>` = { byUid, at: serverTimestamp() }) or back
+  // on (the key is deleted); the rules allow only this field, ≤ 10 keys
+  async setPracticeHidden({ id, keys = [], hidden = true, user }) {
+    const clean = [...new Set(keys)].filter((key) => /^[a-z0-9]{1,40}$/.test(key));
+    if (!id || !clean.length || !user?.uid) throw new Error('Lauset ei leitud.');
+    const { db } = requireFirebaseClient();
+    const value = () => (hidden ? { byUid: user.uid, at: serverTimestamp() } : deleteField());
+    await updateDoc(doc(db, 'petLessonStats', id), Object.fromEntries(clean.map((key) => [`hidden.${key}`, value()])));
+    return clean;
   },
 
   // undo: the mark stays with who and when undid it; the copy for the Mac is removed

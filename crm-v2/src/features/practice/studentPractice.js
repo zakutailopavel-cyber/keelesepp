@@ -1,11 +1,12 @@
 // „Täna” step „Laused ja grammatika” (owner 2026-11-09): one practice lesson for the student — course sentences and
 // grammar of his level and current module, only from lessons already held (coveredPool, owner 2026-12-01) (engine/, docs/PRACTICE_ENGINE.md) plus his own wrong sentences from both
-// mistake sources (engine/ownSentences.js). The course file of his level loads only when the step starts.
+// mistake sources (engine/ownSentences.js; lesson sentences on their own 1 → 3 → 7 day schedule, engine/ownSchedule.js).
+// The course file of his level loads only when the step starts.
 import { coursePath } from '../students/levelProgress.js';
 import { mainSubject } from '../students/subjects.js';
 import { COURSE_LEVELS, extractCourseItems } from './engine/extract.js';
 import { buildLesson, LESSON_MIN } from './engine/lesson.js';
-import { OWN_MAX, ownSentenceItems, ownSentencePairs } from './engine/ownSentences.js';
+import { formsFinder, needsForms, OWN_MAX, ownSentenceItems, ownSentencePairs } from './engine/ownSentences.js';
 import { pictureWordsFor } from './engine/pictures.js';
 import { loadWordsForLessons } from '../vocabulary/lessonWords.js';
 import { historyFor, mistakeItems, openItems, TEST_SIZE, testPool, TOPIC_PRACTICE, topicPath, topicsOf } from './grammarStats.js';
@@ -136,8 +137,10 @@ function dailyFocus(path) {
  * repeats learned topics (weak first); locked topics never come in; a sentence seen in the last 7 days is left out while
  * the lesson can still be full; the item types of his last lesson come last.
  */
-export async function loadStudentPractice({ student, lessons = [], words = [], stats = [], loaders, seed = 'tana', canListen = false, loadMeanings, loadScenes, grammar = null, today = '' }) {
-  const own = ownSentenceItems(ownSentencePairs({ words, stats }), { max: OWN_MAX, seed });
+export async function loadStudentPractice({ student, lessons = [], words = [], stats = [], loaders, seed = 'tana', canListen = false, loadMeanings, loadScenes, grammar = null, today = '', ownSchedule = null, now = Date.now(), loadForms = loadLexiconForms }) {
+  const pairs = ownSentencePairs({ words, stats, schedule: ownSchedule || {}, today, now });
+  const formsOf = needsForms(pairs, OWN_MAX) ? await loadForms() : null;
+  const own = ownSentenceItems(pairs, { max: OWN_MAX, seed, formsOf });
   const course = practiceCourseFor(student);
   let lessonItems = [];
   let moduleId = '';
@@ -205,6 +208,17 @@ export async function loadGrammarPractice({ student, lessons = [], loaders, gram
   }
   items = await withScenes(items, loadScenes);
   return { items, mode, topicId, types: [...new Set(items.map((item) => item.type))] };
+}
+
+// the generator's form lexicon (Vabamorf forms, no network) for the third option of „Paranda oma lause”; loaded only
+// when a one-word choice is in the lesson; without it the choice has two options
+async function loadLexiconForms() {
+  try {
+    const { lexemes } = await import('../worksheet-generator/lexicon/index.js');
+    return formsFinder(lexemes());
+  } catch {
+    return null;
+  }
 }
 
 async function picturesFor(words, lessonIds, loadMeanings) {

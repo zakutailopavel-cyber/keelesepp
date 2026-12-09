@@ -283,9 +283,31 @@ Run it on the school Mac (`PROFILE_PYTHON` = the venv) from a fresh `origin/main
   `span = { said: [from, to), corrected: [from, to) }` word indexes (text split on spaces) of the changed words.
   `visibleFrom` = the next morning 8:00 Tallinn time after the lesson start; `teacherUid` = the recording's teacher.
   Old documents (written before 2026-12-09) have only `{ said, corrected }` items and no `visibleFrom`: readers must
-  treat them as visible at once. The cabinet does not read the new fields yet (PR 3); the teacher's switch `hidden`
-  needs a rules change (PR 2, deploy only with the owner's yes). A lesson is rewritten only when it is analysed again
-  (`backfillPetStats` touches only lessons that never had pet stats).
+  treat them as visible at once. A lesson is rewritten only when it is analysed again (`backfillPetStats` touches only
+  lessons that never had pet stats).
+  The teacher's switch (PR 2, rules live 2026-12-09): `hidden: { <key>: { byUid, at } }` — the lesson's teacher
+  (`teacherUid`) or an admin, only this field, ≤ 10 keys; written `updateDoc(ref, { 'hidden.<key>': { byUid,
+  at: serverTimestamp() } })`, turned back on with `deleteField()` (`lessonRecordings.js` `setPracticeHidden`).
+  The client (PR 3, 2026-12-09):
+  - Cabinet „Täna” (`practice/engine/ownSentences.js`, `ownSchedule.js`): a lesson item with `key` comes only from
+    `visibleFrom` on, never when `hidden[key]` is set, and only when due on its schedule in
+    `users/{uid}.practice.own` = `{ <key>: { step, next?, done?, at } }` — the day after the lesson, then +3, then +7
+    days (a right answer moves on; „almost” counts as right), then learned; a wrong answer → the next day from step 0.
+    The map is written whole (`presence.saveOwn`, `mergeFields: ['practice.own']`), at most 120 keys. The card
+    „Paranda oma lause”: chip „Sinu lause tunnist · <date>”, his sentence with `span.said` framed; one word changed and
+    ≤ 8 words → pick of 3 (right, his word, one more form of the same word from the generator lexicon, loaded lazily;
+    without it 2), one word in a longer sentence → type the word, more words → tiles / typed as before. After the
+    answer: the whole right sentence, the „Reegel” card of `rule` (`RULE_CARDS`; empty → no rule) and when it comes
+    back. Items without `key` (old documents) work exactly as before; „Minu vead” and the pet's „Paranda” skip hidden
+    and not-yet-visible sentences but keep no schedule.
+  - „Tunni analüüs” (`lesson-recording/OwnPracticeBlock.jsx`, rows in `ownPracticeRows.js`): block „Harjutusse lähevad
+    · N lauset” under the lesson report — said (the error struck out) / right (the fix in green) / topic / task /
+    switch, the model's doubtful fixes and „Pole viga” sentences shown switched off with the reason, „Õpilasele homme
+    <date> kell 8:00”, „Lülita kõik välja”. Switches work for the lesson's teacher or an admin; others see them disabled.
+    Nothing is shown when the lesson has no practice sentences.
+  - „Pole viga” (`lessonRecordings.dismissError`) also sets `hidden.<key>` when that sentence is in the lesson's
+    practice (best effort; the mark is saved either way). „Taasta” does not turn it back on — the switch does.
+  - Labs (fictional data): `/own-lab.html` (the card), `/tunni-lab.html?teacher` (the block).
 - `transcriberStatus/{workerId}`: staff read, written only by the worker (Admin SDK).
 - Storage: `lessonRecordings/{recordingId}/*` written only by the recording teacher while `recording`, audio < 20 MB.
 - Tests: `functions/lesson-recording-emulator.integration.js` (rules; not in `test:emulator`, run it by name),

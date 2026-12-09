@@ -50,10 +50,26 @@ const sheets = [{ id: 'w1', lessonId: 'b1-12', status: 'done', lessonTitle: 'Ter
   score: { pct: 86, correct: 43, total: 50, perGoal: { g1: { ok: 9, total: 10 }, g2: { ok: 8, total: 10 }, g3: { ok: 2, total: 5 } } },
   worksheetDoc: { meta: { goals: { g1: 'lugemine', g2: 'sõnavara', g3: 'kirjutamine' } } } }];
 
+// „Harjutusse lähevad” (mockup harjuta-own 02): the learner's own sentences of the lesson, read and switched in memory
+const practiceStats = {
+  id: 'r1', teacherUid: 't-lab', date: '2026-12-07T15:00:00Z', visibleFrom: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() + 1, 6)).toISOString(), hidden: {},
+  practice: [
+    { said: 'Ma pean minna arsti juurde.', corrected: 'Ma pean minema arsti juurde.', key: 'elab1', topic: 'verb', rule: '', startMs: 81000, span: { said: [2, 3], corrected: [2, 3] } },
+    { said: 'Arst ütles, et ma pean juua palju teed.', corrected: 'Arst ütles, et ma pean jooma palju teed.', key: 'elab2', topic: 'verb', rule: '', startMs: 21000, span: { said: [5, 6], corrected: [5, 6] } },
+    { said: 'Ma olin haige kaks päev.', corrected: 'Ma olin haige kaks päeva.', key: 'elab3', topic: 'form', rule: 'forms', startMs: 141000, span: { said: [4, 5], corrected: [4, 5] } },
+    { said: 'Laupäeval me sõitsime Tartu.', corrected: 'Laupäeval sõitsime me Tartusse.', key: 'elab4', topic: 'order', rule: 'word-order', startMs: 134000, span: { said: [1, 4], corrected: [1, 4] } },
+  ],
+};
+now.analysis.errors.push({ said: 'Ma tahan broneerida aega.', corrected: 'Ma tahaksin aega broneerida.', kind: 'vorm', unsure: true, startMs: 220000 });
+const labService = {
+  lessonPractice: async () => practiceStats,
+  setPracticeHidden: async ({ keys, hidden }) => { keys.forEach((k) => { if (hidden) practiceStats.hidden[k] = { byUid: 't-lab', at: 'now' }; else delete practiceStats.hidden[k]; }); return keys; },
+};
+
 createRoot(document.getElementById('root')).render(<MemoryRouter>
   <AuthContext.Provider value={{ user: { uid: 't-lab', displayName: 'Õpetaja', roles: [asAdmin ? 'admin' : 'teacher'] } }}>
     <Modal open title="Tunni analüüs · 7. dets, 17:00 · Tervis 2" onClose={() => {}} className="modal--transcript">
-      <RecordingText recording={now} history={[old1, old2, now]} sheets={sheets} studentName="Mari Tamm" studentId="st-lab" isAdmin={asAdmin} />
+      <RecordingText recording={now} history={[old1, old2, now]} sheets={sheets} studentName="Mari Tamm" studentId="st-lab" isAdmin={asAdmin} reviewService={labService} />
     </Modal>
   </AuthContext.Provider>
 </MemoryRouter>);
