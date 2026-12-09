@@ -1,3 +1,12 @@
+## 2026-12-09 — Kõne taseme kalibreerimine omaniku hinnangute järgi (agent/speech-calibration)
+
+- Main kontrollitud: f6490c8 (2026-12-09). Haru `agent/speech-calibration`, draft-PR. Roll arendaja. Ainult sait: reeglid, funktsioonid, Firestore'i andmed muutmata, deploy'd pole vaja.
+- Tulemus: 8 piloodi õpilase (A…H, nimedeta) omaniku hinnangu vastu annab praegune valem 4/8 täpselt, C +1, G −1, H −1, E +2. Lahknevused on järjekorra vahetused (H mõõdab alla D, G ≈ B, E üle A/F), mitte kokkusurutud skaala; 15 300 ankru/kaalu/venituse komplektist parim annab kõigil 8-l 5/8, leave-one-out'is 3/8 ja kaks õpilast 2–3 sammu mööda → `ANCHORS`/`WEIGHTS` jäävad samaks, valemi versioon ei muutu.
+- Parandatud: `speechLevel().score` lõigatakse 2 komakohani (mitte ümardatakse) ja `step`/`stepIndex`/`range`/`text` tulevad sellest → `step === stepLabel(score)` alati (2,668 → 2,66 = A2+, enne 2,67 = B1−).
+- Failid: `crm-v2/src/features/lesson-recording/{speechLevel.js,speechCalibrationFixture.js,speechCalibration.test.js,speechLevelView.test.js}`, `tools/speech-calibration/loo.mjs`, `docs/LESSON_RECORDING.md` („Kalibreerimine”).
+- Kontrollid: vitest lesson-recording/students/learner → 83 faili, 620 testi läbi; `npm run lint` → 0 viga (117 vana hoiatust); `npm run build` → läbi; `node tools/speech-calibration/loo.mjs` → täna 4/8, parim 5/8, LOO 3/8.
+- Piirangud: 8 hinnangut on kalibreerimiseks liiga vähe; ettelugemist väljaspool CRM-i teksti v2 profiil ei näe (E).
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; omanik hindab veel ≥ 12 õpilast (kokku ≥ 20), siis `loo.mjs` uuesti.
 ## 2026-12-09 — Harjuta grammatika: kursus toimunud tundide järgi (agent/harjuta-grammar-fix)
 
 - Main kontrollitud: f6490c8 (2026-12-09). Haru `agent/harjuta-grammar-fix`, draft-PR. Roll arendaja. Ainult sait: reeglid, funktsioonid ja Firestore'i andmed muutmata, deploy'd pole vaja.
