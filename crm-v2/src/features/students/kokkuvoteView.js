@@ -1,5 +1,6 @@
 // „Kokkuvõte” tab (owner 2026-12-08, step 2 of 2): small pure helpers of the view. The numbers themselves come only from
 // buildStudentSummary() (studentSummary.js); here they are only worded and laid out. Fields: docs/KOKKUVOTE_MODEL.md.
+import { speechLevel } from '../lesson-recording/speechLevel.js';
 import { WINDOW_DAYS, harjutaOf } from './studentSummary.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -52,4 +53,29 @@ export function evidenceLine({ lessons = [], assignments = [], recordings = [], 
   if (recorded) parts.push(`${recorded} salvestatud ${recorded === 1 ? 'tund' : 'tundi'}`);
   if (harjuta) parts.push(`Harjuta ${harjuta} ${harjuta === 1 ? 'päev' : 'päeva'}`);
   return parts.length ? `Viimase ${WINDOW_DAYS} päeva põhjal · ${parts.join(' · ')}` : '';
+}
+
+/**
+ * „Rääkimine” from the lesson recordings (owner 2026-12-09): when the worksheets give no speaking data, the row shows the
+ * „Kõne tase” level (speechLevel v2, the same recordings the tab read) — „tundide salvestustest”, or „esialgne” when the
+ * estimate is preliminary. Trend = steps against the level 30 days earlier (null when there was none). Only the rendered
+ * row changes: buildStudentSummary(), the verdict sentence and the parent text stay on the worksheet data.
+ * The caller passes this only to admins (like „Kõne areng”). → criteria unchanged when nothing to add.
+ */
+export function speakingFromSpeech(criteria = [], recordings = [], now = Date.now()) {
+  const row = criteria.find((c) => c.key === 'speaking');
+  if (!row || !row.noData || !Array.isArray(recordings) || !recordings.length) return criteria;
+  const at = new Date(now);
+  const lv = speechLevel(recordings, { at });
+  if (!lv.lessons) return criteria;
+  const before = speechLevel(recordings, { at: new Date(at.getTime() - WINDOW_DAYS * DAY) });
+  const trend = before.lessons ? lv.stepIndex - before.stepIndex : null;
+  const preliminary = lv.confidence === 'esialgne';
+  const speech = {
+    text: lv.text,
+    note: preliminary ? 'esialgne' : 'tundide salvestustest',
+    trend,
+    basis: `Kõne tase tundide salvestustest: ${lv.lessons} ${lv.lessons === 1 ? 'tund' : 'tundi'}, ${lv.words} õpilase sõna · usaldus ${lv.confidence}${trend === null ? '' : ` · ${WINDOW_DAYS} päeva tagasi ${before.text}`}`,
+  };
+  return criteria.map((c) => (c === row ? { ...c, speech } : c));
 }

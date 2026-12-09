@@ -21,6 +21,8 @@
 .kokkuvote-crit:last-of-type { border-bottom: 0; }
 .kokkuvote-crit__none { grid-column: 2 / -1; color: var(--kv-mut); font-size: .85rem; font-style: italic; }
 .kokkuvote-crit.is-empty .kokkuvote-crit__label { color: var(--kv-mut); }
+.kokkuvote-crit__speech { grid-column: 2 / 4; font-size: .85rem; color: var(--kv-mut); }
+.kokkuvote-crit__speech strong { color: var(--kv-ink); }
 .kokkuvote-bar { display: block; height: 10px; overflow: hidden; border-radius: 99px; background: var(--kv-soft); }
 .kokkuvote-bar i { display: block; height: 100%; border-radius: 99px; background: var(--kv-blue); }
 .kokkuvote-crit__pct { font-size: .85rem; text-align: right; }

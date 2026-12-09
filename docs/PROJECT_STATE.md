@@ -7,6 +7,15 @@
 - Kontrollid: `npx vitest run src/features/learner src/features/parents src/features/lesson-recording src/features/students src/features/progress-points` → 88 faili, 614 testi läbi (uus: segatud v1 + v2 sama kõnega → „püsib”); `npm run lint` → 0 viga (117 vana hoiatust); `npm run build` → läbi. Playwright 390 / 1200 px `parent-lab.html`: eelvaade, kiri (functions `composeParentReport` päris mall, ilma PNG-ta) ja kabineti „Kõne” vahekaart ilma graafikuta; `&chart=1` = endine vaade võrdluseks. functions'i teste ei käivitatud (functions muutmata).
 - Piirangud: eeltäidetud tekstis on endiselt numbrid („5 → 6 sõna”) — õpetaja parandab. Tunnid, mille profiil on vanem, on võrdlusest väljas kuni backfill'ini (`profile-backfill.js`, omaniku „jah”). Kabinet näitab juba saadetud vana kokkuvõtte „Mis muutus” lauseid kahe tekstina.
 - Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast ühendamist tavaline saidi väljalase (deploy'd pole vaja).
+## 2026-12-09 — „Kokkuvõte”: „Rääkimine” kõne tasemest, kui töölehtedel andmeid pole (agent/rakimine-from-speech)
+
+- Main kontrollitud: e910d37 (2026-12-09). Haru `agent/rakimine-from-speech`, draft-PR (vt GitHub). Roll arendaja. Ainult sait; reegleid ega functions'it ei muudetud, deploy'd pole vaja.
+- Probleem: vahelehel „Kokkuvõte” oli „Rääkimine” = „andmeid pole”, kuigi allpool „Kõne tase” (speechLevel v2) arvutab taseme salvestatud tundidest.
+- Lahendus: `speakingFromSpeech(criteria, recordings, now)` (`students/kokkuvoteView.js`) — kui töölehtedel rääkimise andmeid pole ja vähemalt üks v2 tund loeb: rea sisu „A2+ · tundide salvestustest” (usaldus keskmine / kindel) või „… · esialgne”; trend = astmete vahe 30 päeva tagusega (▲ 1); `title` = tunde, sõnu, usaldus. Ainult admin (`isAdmin`, nagu „Kõne areng”); õpetaja näeb „andmeid pole” nagu enne (Kokkuvõtet näevad ka õpetajad). Rea paigutus sama (grid, üks uus klass `kokkuvote-crit__speech`); otsuse lause, „Vanema aruanne” ja `buildStudentSummary` ei muutu.
+- Failid: `crm-v2/src/features/students/KokkuvoteTab.jsx`, `kokkuvoteView.js`, `kokkuvote.css`, uus test `speakingFromSpeech.test.jsx`, labor `src/test/kokkuvoteLab/main.jsx` (`&role=teacher`), `docs/KOKKUVOTE_MODEL.md`, ekraanipildid `docs/review/rakimine-from-speech/` (väljamõeldud andmed).
+- Kontrollid: `npx vitest run src/features/students src/features/lesson-recording` → 68 faili, 483 testi läbi; `npm run lint` → 0 viga (117 vana hoiatust); `npm run build` → läbi. Labor (`kokkuvote-lab.html?view=growth`, 1200 / 390 px): admin „A2+ … B1 · tundide salvestustest ▲ 1”, `&lessons=4` „A2+ · esialgne”, `&role=teacher` „andmeid pole”.
+- Piirangud: trend on astmetes (mitte protsentides) — sama veerg; tase ei mõjuta otsuse lauset ega värvi. „Mozg” makett (viis lampi) ootab omaniku OK-d, see PR seda ei joonista.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast ühendamist tavaline saidi väljalase.
 
 ## 2026-12-09 — „Kuu kokkuvõte vanemale” telefonis: nupud veerus (agent/kuu-kokkuvote-390)
 
