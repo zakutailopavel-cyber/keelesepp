@@ -1,3 +1,13 @@
+## 2026-12-09 — „Kuu kokkuvõte vanemale” telefonis: nupud veerus (agent/kuu-kokkuvote-390)
+
+- Main kontrollitud: 949ba3d (2026-12-09). Haru `agent/kuu-kokkuvote-390`, draft-PR. Roll arendaja. Ainult sait (CSS + kaks klassinime), reegleid ega functions'it ei muudetud, deploy'd pole vaja.
+- Probleem 390 px juures: alumine nupurida (`.form-actions`, `justify-content: flex-end`, ilma murdmiseta) lükkas „Kopeeri” ja „Saada vanemale” ekraani vasakust servast välja (x = −276 / −154), ülemises reas oli keelevalik 28 px lai.
+- Lahendus (`@media (max-width: 480px)`, `parentSpeech.css`): `monthly-report__setup` — Kuu ja Keel kõrvuti, „Koosta kokkuvõte” täislaiuses; `monthly-report__actions` — nupud ühes veerus, igaüks täislaiuses, kõrgus ≥ 44 px, vahe 8 px. Uusi värve pole. 1200 px vaade sama (nuppude koordinaadid identsed).
+- Failid: `crm-v2/src/features/learner/MonthlyReportCard.jsx` (2 klassinime), `crm-v2/src/features/learner/parentSpeech.css`, ekraanipildid `docs/review/kuu-kokkuvote-390/` (enne / pärast, 390 ja 1200, `parent-lab.html?view=report`, väljamõeldud andmed).
+- Kontrollid: `npx vitest run src/features/learner src/features/parents` → 19 faili, 109 testi läbi; `npm run lint` → 0 viga (117 vana hoiatust); `npm run build` → läbi. Playwright 390 px: 5 nuppu 320 × 44 px, vahe 8 px, scrollWidth 390; 1200 px: nuppude asukohad samad mis enne, scrollWidth 1200, konsoolivigu 0.
+- Piirangud: telefonis on nupurida pikem (5 × 44 px). Aken „Saada kokkuvõte vanemale?” (Modal) jäi muutmata.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast ühendamist tavaline saidi väljalase.
+
 ## 2026-12-09 — „Harjuta õpilase enda lausetest” PR 3/3: kabinet + „Tunni analüüs” (agent/harjuta-own-3)
 
 - Main kontrollitud: 6fe6725 (2026-12-09). Haru `agent/harjuta-own-3`, draft-PR #1660. Roll arendaja; makett 01/02 kinnitatud 2026-12-09; PR 1 (#1651) ja PR 2 (#1652) ühendatud, reeglid live 2026-12-09. Reegleid ega functions'it ei muudetud, deploy'd pole vaja — ainult sait.

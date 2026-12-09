@@ -40,3 +40,17 @@
 .monthly-report__check { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; font-weight: 600; cursor: pointer; }
 .monthly-report__to { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; border: 0; }
 .monthly-report__to legend { margin-bottom: 4px; font-weight: 700; }
+
+/* „Kuu kokkuvõte vanemale” on a phone (≤ 480 px): the rows no longer push buttons off the screen.
+   Month + language side by side, „Koosta” full width; the send/copy buttons in one column, each ≥ 44 px tall.
+   Desktop keeps the old single right-aligned row. Only layout — no new colours. */
+@media (max-width: 480px) {
+  .monthly-report .monthly-report__setup { flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+  .monthly-report .monthly-report__setup > .field { flex: 1 1 calc(50% - 4px); min-width: 0; }
+  .monthly-report .monthly-report__setup > .field select,
+  .monthly-report .monthly-report__setup > .field input { width: 100%; min-height: 44px; box-sizing: border-box; }
+  .monthly-report .monthly-report__setup > .button { flex: 1 1 100%; }
+  .monthly-report .monthly-report__actions { flex-direction: column; align-items: stretch; gap: 8px; margin-top: 12px; }
+  .monthly-report .monthly-report__setup > .button,
+  .monthly-report .monthly-report__actions > .button { width: 100%; min-height: 44px; margin-top: 0; }
+}
