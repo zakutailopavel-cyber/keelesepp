@@ -269,6 +269,23 @@ Run it on the school Mac (`PROFILE_PYTHON` = the venv) from a fresh `origin/main
   rooms): then the invitation's `roomKey` must equal it and `liveGroupRooms/{groupRoomId}` must exist with the same
   `teacherUid` (`lessonMomentRoomValid`). Students and parents: no access. Tests:
   `functions/lesson-moments-emulator.integration.js` (in `test:emulator`).
+- `petLessonStats/{first part id}` (the learner's pet and Harjuta; written only by the worker, merged so a CRM field
+  added later stays): `{ studentId, studentUid, date, minutes, studentWords, estonianWords, share, longest, lang,
+  practice[], teacherUid?, visibleFrom?, updatedAt }`. Read: staff, or the learner (`studentUid == uid`); parents not.
+  „Harjuta õpilase enda lausetest” (owner 2026-12-09, PR 1 of 3 — the Mac only): `practice` holds at most 6 of the
+  learner's own sentences, chosen as in `errorHomework.js` `ownRows` (`analysis.js` `petPractice` / `practiceProblem`):
+  3–22 words, a fix of at most a third of the line, not unsure, not a teacher's recast, not marked „Pole viga”
+  (`errorReview` of the first part, by key or the same pair), one sentence once, the lesson's main topic (counted
+  without „Pole viga”) first, then in lesson order. Item: `{ said, corrected, key, kind, topic, rule, startMs, span }` —
+  `key` = `errorKey` (the same hash as „Pole viga”; a test compares it with the CRM function), `topic` = the Mac's
+  topic key (`order, cases, form, verb, missing, extra, vocab`), `rule` = the „Miks?” card id in
+  `practice/engine/ruleCards.js` (`order → word-order`, `cases → locatives`, `form → forms`, else `''` = no rule),
+  `span = { said: [from, to), corrected: [from, to) }` word indexes (text split on spaces) of the changed words.
+  `visibleFrom` = the next morning 8:00 Tallinn time after the lesson start; `teacherUid` = the recording's teacher.
+  Old documents (written before 2026-12-09) have only `{ said, corrected }` items and no `visibleFrom`: readers must
+  treat them as visible at once. The cabinet does not read the new fields yet (PR 3); the teacher's switch `hidden`
+  needs a rules change (PR 2, deploy only with the owner's yes). A lesson is rewritten only when it is analysed again
+  (`backfillPetStats` touches only lessons that never had pet stats).
 - `transcriberStatus/{workerId}`: staff read, written only by the worker (Admin SDK).
 - Storage: `lessonRecordings/{recordingId}/*` written only by the recording teacher while `recording`, audio < 20 MB.
 - Tests: `functions/lesson-recording-emulator.integration.js` (rules; not in `test:emulator`, run it by name),
