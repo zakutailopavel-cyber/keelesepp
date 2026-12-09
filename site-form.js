@@ -12,7 +12,14 @@
     mata: { language: 'Eesti keel', label: 'Matemaatika 10–12' },
     lapsed: { language: 'Eesti keel', label: 'Laste vestlusklubi' }
   };
-  var TEXT = {
+  // page language picks the visitor texts (ru/lasteklubi.html has lang="ru"); what the school receives stays Estonian
+  var TEXT = document.documentElement.lang === 'ru' ? {
+    required: 'Пожалуйста, напишите имя и e-mail.',
+    email: 'Пожалуйста, проверьте адрес e-mail.',
+    sending: 'Отправляем…',
+    failed: 'Не удалось отправить. Попробуйте ещё раз или напишите нам напрямую: ',
+    tooMany: 'Слишком много заявок. Попробуйте через час или напишите нам напрямую: '
+  } : {
     required: 'Palun kirjuta oma nimi ja e-post.',
     email: 'Palun kontrolli e-posti aadressi.',
     sending: 'Saadan…',
