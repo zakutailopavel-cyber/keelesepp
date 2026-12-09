@@ -9,13 +9,27 @@ Russian-speaking learners (V2, agreement, negation, ma/da, direction case, numer
 The transcriber (index.js → speechProfile.js) runs it after the lesson analysis and saves the result as
 `lessonRecordings/{id}.analysis.profile`. Input on stdin, output on stdout, both JSON:
 
-    echo '{"lines": [{"text": "Eile ma läksin poodi.", "startMs": 1000}]}' | python3 profile.py
+    echo '{"lines": [{"text": "Eile ma läksin poodi.", "startMs": 1000, "prev": "Mida sa eile tegid?"}],
+           "sources": ["the text of the lesson worksheet …"]}' | python3 profile.py
 
-`lines` are only the learner's own (Estonian) lines. Output: {"profile": {...}} or {"profile": null} when there is
-too little speech. Prototype and research: docs/review/tunnianaluus-sygav-2026-12/RAPORT.md (PR „sügav analüüs”).
+`lines` are only the learner's own (Estonian) lines; `prev` is the teacher's line right before (optional), `sources` the
+texts of the lesson's worksheets (optional). Output: {"profile": {...}} or {"profile": null} when there is too little
+speech. Prototype and research: docs/review/tunnianaluus-sygav-2026-12/RAPORT.md (PR „sügav analüüs”).
 Tests (fictional lessons only, never real transcripts — the repository is public): `python3 -m pytest test_profile.py`.
+
+Version 2 (owner 2026-12-09, „если это будет точное — да”), so that the level formula is not fooled:
+- a sentence the learner reads aloud from the worksheet or repeats after the teacher (≥ 70 % of its word n-grams are in
+  the worksheet texts or the teacher's line before) is left out of everything and only counted in `readAloud`;
+- sentence length and the subordinate share are measured on the learner's own statements (sentences of ≥ 3 words);
+  short answers („jah”, „ei tea”, „okei”) are counted apart in `shortAnswers`;
+- a case or a tense counts as a kind the learner uses only when it occurs ≥ 3 times and ≥ 0.5 times per 100 words
+  (one accidental täisminevik is not a tense; a long lesson does not get more kinds just by being long);
+- word levels are found also in the installed copy (`./didactics`, as analysis.js), by form, lemma, -mine noun or a
+  compound of two listed parts (the same order as analysis.js `wordLevel`); `vocabulary.aboveA1` = % of the leveled
+  words above A1.
 """
 import json
+import os
 import re
 import sys
 from collections import Counter
@@ -24,14 +38,22 @@ from pathlib import Path
 from estnltk import Text
 from estnltk.vabamorf.morf import Vabamorf, spellcheck
 
-VERSION = 1
+VERSION = 2
 ENGINE = 'estnltk-1.7.5-vabamorf'
-ROOT = Path(__file__).resolve().parents[2]
-DIDACTICS = ROOT / 'crm-v2/src/features/worksheet-studio/didactics'
+HERE = Path(__file__).resolve().parent
+# the level word lists: $DIDACTICS_DIR, the installed copy (~/KeeleSeppTranscriber/app/didactics, made like
+# analysis.js DIDACTICS_DIRS) or the repository; v1 looked only in the repository, so on the Mac every word was „—”
+DIDACTICS_DIRS = [Path(p) for p in [os.environ.get('DIDACTICS_DIR')] if p] + [
+    HERE / 'didactics', HERE.parents[1] / 'crm-v2/src/features/worksheet-studio/didactics']
 LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1']
 MIN_WORDS = 20          # less learner speech than this → no profile (nothing to say about a lesson of „jah, ei”)
 MAX_EXAMPLES = 3        # example sentences per error kind and good examples (the document stays small)
 MAX_TEXT = 200          # characters of one example sentence
+STATEMENT_WORDS = 3     # a sentence of at least this many words is the learner's own statement, shorter = a short answer
+KIND_MIN = 3            # a case / tense counts as used only with at least this many occurrences …
+KIND_PER100 = 0.5       # … and at least this many per 100 learner words
+READ_OVERLAP = 0.7      # this share of a sentence's word n-grams in the worksheet / the teacher's line = read or repeated
+READ_MIN_WORDS = 3      # shorter sentences are not checked (their n-grams are everywhere)
 
 # ── word lists for the rules ──
 PERS_NOM = {'mina': '1sg', 'ma': '1sg', 'sina': '2sg', 'sa': '2sg', 'tema': '3sg', 'ta': '3sg', 'meie': '1pl', 'me': '1pl',
@@ -68,17 +90,79 @@ RULE_KINDS = {'v2', 'agree', 'neg', 'inf', 'dir', 'num', 'palju', 'obj', 'meeldi
 _LEVELS = None
 
 
+def didactics_dir():
+    return next((d for d in DIDACTICS_DIRS if (d / 'levelForms.A1.json').exists()), None)
+
+
 def load_levels():
-    """word form → the first level (A1…C1) whose list has it (levelForms.*.json, built from the course texts)."""
+    """word form → the first level (A1…C1) whose list has it (levelForms.*.json, EKI etLex forms). {} without the lists."""
     global _LEVELS
     if _LEVELS is None:
         _LEVELS = {}
-        for lvl in LEVELS:
-            f = DIDACTICS / f'levelForms.{lvl}.json'
+        d = didactics_dir()
+        for lvl in LEVELS if d else []:
+            f = d / f'levelForms.{lvl}.json'
             if f.exists():
                 for w in json.loads(f.read_text(encoding='utf-8'))['forms'].split('\n'):
-                    _LEVELS.setdefault(w.lower(), lvl)
+                    if w:
+                        _LEVELS.setdefault(w.lower(), lvl)
     return _LEVELS
+
+
+_MINE = re.compile(r'^(.{2,})mi(ne|se|st|sel|sele|selt|ses|sesse|sest|seks|seni|sena|seta|sega|sed|ste|si|sid|sile|sil|silt|sis|sisse|sist|siks)$')
+
+
+def word_level(low, lemma, levels):
+    """The level of a word as analysis.js wordLevel finds it (form, -mine noun → its verb, compound of two listed
+    parts), plus the lemma Vabamorf gave (a form the lists do not have). None = not in the lists."""
+    if not levels or not low:
+        return None
+    if low in levels:
+        return levels[low]
+    lem = str(lemma or '').lower().replace('_', '').replace('=', '')
+    if lem and lem in levels:
+        return levels[lem]
+    m = _MINE.match(low)
+    if m and f'{m.group(1)}ma' in levels:
+        return levels[f'{m.group(1)}ma']
+    for i in range(3, len(low) - 2):
+        a, b = levels.get(low[:i]), levels.get(low[i:])
+        if a and b:
+            return max(a, b, key=LEVELS.index)
+    return None
+
+
+# ── read aloud / repeated: word n-grams of the worksheet texts and of the teacher's line before ──
+def norm_words(text):
+    return re.findall(r'[^\W\d_]+', str(text or '').lower())
+
+
+def ngram_size(n_words):
+    return 3 if n_words >= 6 else 2
+
+
+def ngrams(words, n):
+    return {tuple(words[i:i + n]) for i in range(len(words) - n + 1)}
+
+
+def source_grams(texts):
+    """{2: set of bigrams, 3: set of trigrams} of the given texts (each text on its own: no n-gram across two texts)."""
+    out = {2: set(), 3: set()}
+    for t in texts or []:
+        w = norm_words(t)
+        out[2] |= ngrams(w, 2)
+        out[3] |= ngrams(w, 3)
+    return out
+
+
+def read_overlap(sentence, grams):
+    """The share of the sentence's word n-grams found in `grams` (0 for sentences under READ_MIN_WORDS words)."""
+    w = norm_words(sentence)
+    if len(w) < READ_MIN_WORDS:
+        return 0.0
+    n = ngram_size(len(w))
+    own = [tuple(w[i:i + n]) for i in range(len(w) - n + 1)]
+    return sum(1 for g in own if g in grams[n]) / len(own) if own else 0.0
 
 
 def tokens_of(sentence):
@@ -339,27 +423,41 @@ def clip(text):
     return text if len(text) <= MAX_TEXT else text[:MAX_TEXT - 1].rstrip() + '…'
 
 
-def analyse_lines(lines):
-    """Per sentence of the learner's lines: its words, the errors found (kind, evidence) and the constructions used."""
+def analyse_lines(lines, sources=None):
+    """Per sentence of the learner's lines: its words, the errors found (kind, evidence) and the constructions used.
+    A sentence read from the worksheet (`sources`) or repeated after the teacher (the line's `prev`) gets read=True."""
+    grams = source_grams(sources)
     out = []
     for line in lines:
         text = str(line.get('text') or '').strip()
         if not text:
             continue
+        prev = source_grams([line.get('prev')]) if line.get('prev') else None
         for s in sentences(text):
+            overlap = max(read_overlap(s, grams), read_overlap(s, prev) if prev else 0.0)
             words, found, uses = analyse_sentence(s, is_question_sentence(s))
             if words:
-                out.append({'text': s, 'startMs': line.get('startMs'), 'words': words, 'found': found, 'uses': uses})
+                out.append({'text': s, 'startMs': line.get('startMs'), 'words': words, 'found': found, 'uses': uses,
+                            'read': overlap >= READ_OVERLAP})
     return out
 
 
-def lesson_profile(lines, word_level=None):
-    """The learner's speech profile of one lesson, or None when the learner said fewer than MIN_WORDS words.
+def used_kinds(counts, n_words):
+    """The kinds (cases or tenses) the learner really uses: ≥ KIND_MIN times and ≥ KIND_PER100 per 100 words."""
+    need = max(KIND_MIN, KIND_PER100 * n_words / 100)
+    return sorted(k for k, v in counts.items() if v >= need)
 
-    lines: [{"text": str, "startMs": int|None}] — only the learner's own lines (the caller leaves out the teacher and
-    other languages). The result is small (counts and a few example sentences) and fits a Firestore field."""
-    word_level = load_levels() if word_level is None else word_level
-    sents = analyse_lines(lines)
+
+def lesson_profile(lines, word_levels=None, sources=None):
+    """The learner's speech profile of one lesson, or None when the learner said fewer than MIN_WORDS own words.
+
+    lines: [{"text": str, "startMs": int|None, "prev": str|None}] — only the learner's own lines (the caller leaves out
+    the teacher and other languages); prev = the teacher's line right before. sources: the worksheet texts of the
+    lesson. The result is small (counts and a few example sentences) and fits a Firestore field."""
+    word_levels = load_levels() if word_levels is None else word_levels
+    analysed = analyse_lines(lines, sources)
+    sents = [s for s in analysed if not s['read']]
+    read = [s for s in analysed if s['read']]
     words_all = [t for s in sents for t in s['words']]
     if len(words_all) < MIN_WORDS:
         return None
@@ -369,15 +467,22 @@ def lesson_profile(lines, word_level=None):
     errors = [{'kind': k, 'evidence': ev, 'said': s['text'], 'startMs': s['startMs']} for s in sents for k, ev in s['found']]
     error_kinds = Counter(e['kind'] for e in errors)
 
-    lens = [len(s['words']) for s in sents]
+    statements = [s for s in sents if len(s['words']) >= STATEMENT_WORDS]
+    lens = [len(s['words']) for s in statements]
+    lens_all = [len(s['words']) for s in sents]
     sub = {'et': uses.get('sub:et', 0), 'kui': uses.get('sub:kui', 0), 'sest': uses.get('sub:sest', 0),
            'misKes': uses.get('sub:mis/kes', 0)}
-    with_sub = sum(1 for s in sents if any(k.startswith('sub:') for k in s['uses']))
+    with_sub = sum(1 for s in statements if any(k.startswith('sub:') for k in s['uses']))
     cases = {k[5:]: v for k, v in sorted(uses.items()) if k.startswith('case:')}
     tenses = {k: uses.get(k, 0) for k in ('olevik', 'lihtminevik', 'täisminevik', 'enneminevik', 'tingiv')}
+    case_used = used_kinds(cases, len(words_all))
+    tense_used = used_kinds(tenses, len(words_all))
     content = [t for t in words_all if t['pos'] in ('S', 'V', 'A', 'D') and t['known']]
     lemmas = {t['lemma'] for t in content}
-    levels = Counter(word_level.get(t['low'], '—') for t in words_all if t['pos'] not in ('H', 'Z', 'Y') and t['known'])
+    levels = Counter((word_level(t['low'], t['lemma'], word_levels) or '—') for t in words_all
+                     if t['pos'] not in ('H', 'Z', 'Y') and t['known'])
+    leveled = sum(v for k, v in levels.items() if k in LEVELS)
+    above = sum(v for k, v in levels.items() if k in LEVELS[1:])
 
     by_kind = []
     for kind, count in error_kinds.most_common():
@@ -403,15 +508,21 @@ def lesson_profile(lines, word_level=None):
     return {
         'version': VERSION, 'engine': ENGINE,
         'lines': sum(1 for l in lines if str(l.get('text') or '').strip()), 'sentences': len(sents), 'words': len(words_all),
-        'sentenceLength': {'avg': round(sum(lens) / max(1, len(lens)), 1), 'max': max(lens or [0]),
-                           'long': sum(1 for n in lens if n >= 8)},
-        'subordinate': {**sub, 'sentences': with_sub, 'share': round(100 * with_sub / max(1, len(sents)))},
-        'cases': cases, 'caseKinds': len(cases),
-        'tenses': tenses, 'tenseKinds': sum(1 for v in tenses.values() if v),
+        # sentence length = the learner's own statements (≥ 3 words); avgAll = every sentence, as in version 1
+        'sentenceLength': {'avg': round(sum(lens) / max(1, len(lens)), 1), 'avgAll': round(sum(lens_all) / max(1, len(lens_all)), 1),
+                           'max': max(lens_all or [0]), 'long': sum(1 for n in lens if n >= 8)},
+        'statements': {'count': len(statements), 'words': sum(lens), 'share': round(100 * len(statements) / max(1, len(sents)))},
+        'shortAnswers': {'count': len(sents) - len(statements), 'share': round(100 * (len(sents) - len(statements)) / max(1, len(sents)))},
+        'readAloud': {'sentences': len(read), 'words': sum(len(s['words']) for s in read)},
+        'subordinate': {**sub, 'sentences': with_sub, 'share': round(100 * with_sub / max(1, len(statements)))},
+        'cases': cases, 'caseKinds': len(case_used), 'caseKindsUsed': case_used,
+        'tenses': tenses, 'tenseKinds': len(tense_used), 'tenseKindsUsed': tense_used,
+        'kindRule': {'min': KIND_MIN, 'per100': KIND_PER100},
         'infinitive': {'ma': uses.get('inf:ma', 0), 'da': uses.get('inf:da', 0)},
         'questions': uses.get('küsimus', 0), 'negations': uses.get('neg', 0),
         'vocabulary': {'lemmas': len(lemmas), 'ratio': round(len(lemmas) / max(1, len(content)), 2),
-                       'levels': {k: levels[k] for k in LEVELS + ['—'] if levels.get(k)}},
+                       'levels': {k: levels[k] for k in LEVELS + ['—'] if levels.get(k)},
+                       'aboveA1': round(100 * above / leveled, 1) if leveled else None},
         'errors': by_kind, 'errorCount': len(errors), 'errorsPer100': round(100 * len(errors) / max(1, len(words_all)), 1),
         'map': construction_map(uses, error_kinds),
         'examples': examples,
@@ -420,7 +531,8 @@ def lesson_profile(lines, word_level=None):
 
 def main():
     data = json.loads(sys.stdin.read() or '{}')
-    profile = lesson_profile(data.get('lines') or [])
+    sources = [str(s) for s in (data.get('sources') or []) if s]
+    profile = lesson_profile(data.get('lines') or [], sources=sources)
     sys.stdout.write(json.dumps({'profile': profile}, ensure_ascii=False))
 
 

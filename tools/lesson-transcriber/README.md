@@ -57,7 +57,9 @@ transcribed it keeps the Mac awake (`caffeinate`). Re-run the script after `git 
 
 - „Kuidas õpilane räägib”: with each lesson analysis also the learner's speech profile without AI
   (`profile.py`, EstNLTK 1.7.5 in `~/KeeleSeppTranscriber/venv`, made by `install-mac.sh`) → `analysis.profile`;
-  missing EstNLTK only logs „speech profile skipped”. Tests: `python3 -m pytest test_profile.py`. Details:
+  missing EstNLTK only logs „speech profile skipped”. Version 2 leaves out what the learner read aloud from the lesson's
+  worksheets (`lessonSources.js`) or repeated after the teacher; old lessons: `node profile-backfill.js` (dry run, then
+  `--write` on the owner's yes). Tests: `python3 -m pytest test_profile.py`. Details:
   `docs/LESSON_RECORDING.md`.
 
 - „Kuu monoloog”: students' monthly monologues (`studentMonologues`) with audio and no text for the current take
