@@ -160,7 +160,7 @@ export default function MonthlyReportCard({ student, user, repository = api, now
 
   return <Card className="monthly-report">
     <div className="section-heading"><div><span className="eyebrow">Ainult administraatorile</span><h2>Kuu kokkuvõte vanemale</h2></div></div>
-    <div className="form-actions">
+    <div className="form-actions monthly-report__setup">
       <label className="field"><span className="field__label">Kuu</span><input type="month" value={month} max={thisMonth} onChange={(event) => setMonth(event.target.value || defaultMonth(now))} /></label>
       <label className="field"><span className="field__label">Keel</span><select value={language} onChange={(event) => chooseLanguage(event.target.value)}>
         {REPORT_LANGUAGES.map((code) => <option key={code} value={code}>{LANGUAGE_LABEL[code]}</option>)}</select></label>
@@ -185,7 +185,7 @@ export default function MonthlyReportCard({ student, user, repository = api, now
       </section> : null}
       <label className="textarea-field"><span>Kontrolli ja paranda enne saatmist ({monthLabel(draftMonth)}, {LANGUAGE_LABEL[language]} keeles)</span>
         <textarea rows={14} maxLength={4000} value={text} onChange={(event) => setText(event.target.value)} /></label>
-      <div className="form-actions">
+      <div className="form-actions monthly-report__actions">
         <Button variant="secondary" disabled={!text.trim()} onClick={copy}><Copy size={15} /> Kopeeri</Button>
         <Button loading={busy === 'mail'} disabled={!text.trim() || Boolean(busy)} onClick={openMail}><Mail size={15} /> Saada vanemale</Button>
         <Button variant="secondary" loading={busy === 'mark'} disabled={!text.trim() || Boolean(busy)} onClick={markSent}><Check size={15} /> Märgi saadetuks</Button>
