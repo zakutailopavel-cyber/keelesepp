@@ -17,7 +17,7 @@ import { B, tag, teach, withShapes } from '../../blocks.js';
 import { RUBRIC_SCALES } from '../../../../../worksheet-studio/engine/blocks/harnoScales.js';
 import { EXPLAIN as KEY } from './module01Key.js';
 import {
-  oldKit, withData, withInstruction, inLesson, purpose, withReview, mainTask, homeLines, harjuta, plays, peerReply, mediaLog,
+  oldKit, withData, withInstruction, inLesson, purpose, withReview, mainTask, harjuta, plays, peerReply, mediaLog,
   atHome, coldTalk, coldWrite, revision, draft, exitTalk, exitLine, selfCheck, planNote, writingRubric,
 } from './v6kit.js';
 
@@ -1135,7 +1135,7 @@ const LESSONS_V6 = {
     title: 'Turning points',
     canDo: 'I can write a semi-formal letter of about 120 words to a museum project, describing a turning point in my family\'s story and asking for information.',
     discover: [
-      teach(revision('en_b2_003_d_rev', 'en-b2-002', 'story'), `${planNote(P003)}\n„Revised version”: см. заметку блока. После — вопрос: „Who has been a turning point in someone\'s life you know?”`),
+      teach(revision('en_b2_003_d_rev', 'en-b2-002', 'story'), `${planNote(P003)}\n„Revised version”: см. заметку блока. После — вопрос: „Who has been a turning point in someone's life you know?”`),
       tag(withReview(O('en-b2-003', 'en_b2_003_d_vocab'), ['stereotype', 'volunteer', 'savings']), { topic: ['turning point', 'retrain'] }),
       teach(plays(O('en-b2-003', 'en_b2_003_d_podcast'), 2), 'Слушание — единственный вход, 9 минут: учитель читает транскрипт два раза (без записи), до этого ученики 1 мин читают пропуски и предсказывают. Старые слова урока (stereotype, volunteer) — в подкасте; savings — в ситуациях Harjuta. Подкаст — учебный текст KeeleSepp, люди выдуманы.'),
       O('en-b2-003', 'en_b2_003_d_know'),
