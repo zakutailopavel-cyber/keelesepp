@@ -2,6 +2,8 @@
 // неизвестными”). Pure: everything the student did that the CRM keeps, newest first — signing in, a sheet opened from
 // the course on his own, started, handed in (with the result), words added and practised, „Minu vead”, homework marked
 // done, lessons. Nothing is written; the teacher reads it on the student card.
+import { practiceDaysOf } from '../practice/progress.js';
+
 const time = (value) => { const at = Date.parse(value || ''); return Number.isNaN(at) ? 0 : at; };
 const day = (at) => new Date(at).toISOString().slice(0, 10);
 const answered = (answers = {}) => Object.values(answers).filter((value) => value !== undefined && value !== null && String(value).trim() !== '').length;
@@ -16,6 +18,9 @@ export function activityFeed({ words = [], assignments = [], homework = [], less
   if (presence?.lastSeenAt) push(Number(presence.lastSeenAt), 'seen', 'Oli KeeleSepas sees');
   const practice = presence?.practice;
   (Array.isArray(practice?.days) ? practice.days : []).forEach((date) => push(time(`${date}T12:00:00`), 'errors', `Kordas „Minu vead”${practice.errorsDate === date && practice.errorsPct !== undefined ? ` · ${practice.errorsPct}%` : ''}`));
+  // Harjuta days (practice.learnDays): a day already shown as „Minu vead” is not repeated
+  const errorDays = new Set(Array.isArray(practice?.days) ? practice.days : []);
+  practiceDaysOf(practice).filter((date) => !errorDays.has(date)).forEach((date) => push(time(`${date}T12:00:00`), 'practice', 'Harjutas ise (Harjuta, sõnad, töölehed)'));
 
   // words: one line per day (added / practised)
   const wordDays = new Map();

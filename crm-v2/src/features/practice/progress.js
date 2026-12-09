@@ -75,6 +75,14 @@ export function nextPracticeToday(current = {}, { date = localDate(), done = [],
   };
 }
 
+// Every day the student practised on his own, as staff should see it (SYSTEM_MAP fix 1, 2026-12-10): the „Täna” /
+// Harjuta days (`learnDays`, written on every finished practice) together with the old „Minu vead” days (`days`).
+// Before this the risk list and the learner snapshot read only `days` and missed almost every Harjuta day.
+export function practiceDaysOf(practice) {
+  const list = [...(Array.isArray(practice?.days) ? practice.days : []), ...(Array.isArray(practice?.learnDays) ? practice.learnDays : [])];
+  return [...new Set(list.filter((day) => ISO.test(String(day || ''))))].sort();
+}
+
 // days in a row with finished practice, ending today or yesterday (a streak is not lost before the day is over)
 export function learnStreak(learnDays = [], today = localDate()) {
   const days = new Set(learnDays);

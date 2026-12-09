@@ -7,7 +7,7 @@ const path = require('node:path');
 const { execFile, spawn } = require('node:child_process');
 const { promisify } = require('node:util');
 const admin = require('firebase-admin');
-const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, needsAnalysis } = require('./analysis');
+const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, needsAnalysis, failedAnalysisUpdate } = require('./analysis');
 const { parseHoursWindow, inHoursWindow, isEnglishNoise, cleanText, parseWhisperJson, mergeDialogue, isAudioExpired, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, parseDetectedLanguage, chooseLanguage } = require('./lib');
 const { createMonologueWorker } = require('./monologue');
 const { speechProfile } = require('./speechProfile');
@@ -239,7 +239,7 @@ async function writePetStats(parts, transcript, errors, lang) {
 // A finished recording holds its whole transcript and analysis (often 100 KB or more). Reading every finished one each
 // minute cost about 5 GB of Firestore download a day (Oct 2026), so the loops look at these few fields and load a
 // full document only when there is work to do.
-const SCAN_FIELDS = ['status', 'invitationId', 'startedAt', 'endedAt', 'language', 'analysis.version', 'analysis.error', 'analysis.attempts', 'analysis.parts', 'analysis.petStatsAt'];
+const SCAN_FIELDS = ['status', 'invitationId', 'startedAt', 'endedAt', 'language', 'analysis.version', 'analysis.error', 'analysis.attempts', 'analysis.parts', 'analysis.petStatsAt', 'analysis.retry'];
 const scanDone = async () => (await db.collection('lessonRecordings').where('status', '==', 'done').select(...SCAN_FIELDS).get())
   .docs.map((d) => ({ id: d.id, ref: d.ref, ...d.data() }));
 const fullRecording = async (ref) => { const s = await ref.get(); return s.exists ? { id: s.id, ref: s.ref, ...s.data() } : null; };
@@ -370,9 +370,9 @@ async function analyzeNext() {
     log('analyzed', first.id, `${parts.length} part(s)`, `${errors.length} errors`, summary ? 'summary' : 'no summary');
   } catch (err) {
     // saved so a broken recording is not tried again every minute; a new ANALYSIS_VERSION retries all
-    // a passing failure (Ollama busy, a timeout) is tried again on a later tick, at most three times
-    const attempts = (rec.analysis?.version === ANALYSIS_VERSION ? Number(rec.analysis.attempts) || 0 : 0) + 1;
-    await rec.ref.update({ analysis: { version: ANALYSIS_VERSION, error: String(err.message || err).slice(0, 300), attempts, analyzedAt: new Date().toISOString() } });
+    // a passing failure (Ollama busy, a timeout) is tried again on a later tick, at most three times; an earlier analysis
+    // of the recording is kept and the failure goes next to it (failedAnalysisUpdate, SYSTEM_MAP fix 9)
+    await rec.ref.update(failedAnalysisUpdate(rec.analysis, err));
     log('analysis failed', rec.id, err.message);
   } finally {
     current = { state: 'idle', recordingId: '' };
