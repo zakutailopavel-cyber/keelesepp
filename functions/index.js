@@ -6115,6 +6115,8 @@ async function deliverEmail(message, context = {}) {
       content,
       contentBase64: content.toString("base64"),
       size: content.length,
+      // an inline picture (<img src="cid:…">): the parent summary's speech chart
+      ...(attachment.cid ? { cid: String(attachment.cid).slice(0, 100) } : {}),
     };
   });
   const attachmentBytes = attachments.reduce((sum, attachment) => sum + attachment.size, 0);
@@ -6173,6 +6175,7 @@ async function deliverEmail(message, context = {}) {
           filename: attachment.filename,
           content: attachment.content,
           contentType: attachment.contentType,
+          ...(attachment.cid ? { cid: attachment.cid } : {}),
         })),
       });
       providerId = info.messageId || "";
@@ -9251,6 +9254,16 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
       } else {
         res.json(await service.savePreferences(String(req.body?.token || ""), { optOut: req.body?.optOut === true, language: req.body?.language }, "page"));
       }
+      return;
+    }
+    // „Kokkuvõte vanemale” → „Saada vanemale” (owner 2026-12-09, functions/parent-report-mail.js): admins only, sent only
+    // by this button (no trigger, no schedule), only to the card's parent addresses that did not opt out
+    if (req.path === "/parent-report/recipients" || req.path === "/parent-report/send") {
+      const actor = await requireAdminUser(req);
+      res.set("Cache-Control", "no-store");
+      const service = require("./parent-report-mail").createParentReportMail({ db, deliver: deliverEmail, tokenKey: () => learnerEmails().tokenKey() });
+      if (req.path === "/parent-report/recipients") res.json(await service.recipients(req.body?.studentId));
+      else res.json(await service.send({ actor: { uid: actor.decoded.uid, name: actor.profile.displayName || actor.decoded.name || actor.decoded.email || "" }, body: req.body || {} }));
       return;
     }
     // Seaded → E-kirjad: preview with sample data (unsaved texts included) and one test e-mail to the administrator

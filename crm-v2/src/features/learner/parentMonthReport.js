@@ -266,7 +266,9 @@ export function progressLines(facts, language = 'ru') {
   return lines;
 }
 
-export function parentMessage({ facts, student = {}, language = reportLanguage(student) }) {
+// `speech`: the speech part („Kuidas kõne areneb”, parentSpeechReport.js) as { heading, lines } — the lead, „Mis muutus”
+// and the „not an exam” note — or null
+export function parentMessage({ facts, student = {}, language = reportLanguage(student), speech = null }) {
   const lang = T[language] ? language : 'ru';
   const t = T[lang];
   const bullets = (items) => items.map((x) => `• ${x}`);
@@ -277,6 +279,7 @@ export function parentMessage({ facts, student = {}, language = reportLanguage(s
     [t.title(monthLabel(facts.month, lang), clean(student.name), shortDate(facts.until)), t.lessons(facts.lessonsHeld)],
     facts.topics.length ? [t.covered, ...bullets(facts.topics)] : [],
     progress.length ? [t.progress, ...bullets(progress)] : [],
+    speech?.lines?.length ? [speech.heading, ...speech.lines] : [],
     [t.next, ...(next.length ? bullets(next) : [`• ${t.onward}`])],
     t.closing,
   ];

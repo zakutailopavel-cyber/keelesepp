@@ -7,6 +7,10 @@ import ProgressPointsCard from '../../features/progress-points/ProgressPointsCar
 import StudentProgressPage from '../../features/students/StudentProgressPage.jsx';
 import { toIsoDate } from '../../features/calendar/calendarView.js';
 import { demoFamily, demoRepositories } from './demoFamily.js';
+import MonthlyReportCard from '../../features/learner/MonthlyReportCard.jsx';
+import { parentSpeechSnapshot, speechChanges } from '../../features/learner/parentSpeechReport.js';
+import { speechGrowthRecordings } from '../kokkuvoteLab/speechGrowthFixture.js';
+import { svgToPngBase64 } from '../../services/firebase/parentReportMail.js';
 import '../../styles/index.css';
 
 // A page outside the app (vite dev only, not in the production build): „Minu pere” with a FAKE demo family and fake
@@ -15,10 +19,29 @@ import '../../styles/index.css';
 //   /parent-lab.html?family=audit                  a child who has just begun + a lesson over today (audit 06, 19)
 //   /parent-lab.html?view=staff                    the student card's „Keeleoskus tasemele” as the admin sees it
 //   /parent-lab.html?view=student                  the student's own „Minu areng” (Artur)
+//   /parent-lab.html?view=report&lang=ru|et        the admin's „Kuu kokkuvõte vanemale” with the speech preview
+//   „Kõne” tab of the parent's page: the first child has a sent summary (November, Russian), the others too few lessons
 const params = new URLSearchParams(globalThis.location.search);
 const family = params.get('family') || 'two';
 const data = demoFamily(toIsoDate(), family);
-const repositories = demoRepositories(data);
+// FICTIONAL recordings (speechGrowthFixture): the speech part of a sent November summary for the first child
+const recordings = speechGrowthRecordings();
+const sentSpeech = parentSpeechSnapshot(recordings, { month: '2026-11', target: { to: 'B1' } });
+const speechService = { latestForStudents: async (ids) => {
+  if (ids.includes(data.students[0]?.id)) return { studentId: ids[0], month: '2026-11', language: 'ru', speech: sentSpeech, changes: speechChanges(sentSpeech, 'ru'), sentAt: '2026-12-09T10:42:00Z' };
+  return { studentId: ids[0], month: '2026-11', language: 'et', speech: { v: 1, month: '2026-11', thin: true, lessons: 3 }, changes: [], sentAt: '2026-12-09T10:42:00Z' };
+} };
+const repositories = { ...demoRepositories(data), speechService };
+const reportRepository = {
+  words: async () => [], assignments: async () => [], homework: async () => [], summaries: async () => [],
+  lessons: async () => ['2026-11-03', '2026-11-05', '2026-11-10', '2026-11-12', '2026-11-17', '2026-11-24', '2026-11-26'].map((date, i) => ({ date, status: 'Toimunud', topic: ['Ostud ja hinnad', 'Nädalavahetuse plaanid', 'Lihtminevik'][i % 3] })),
+  recordings: async () => recordings, reports: async () => [{ id: 'r0', month: '2026-10', sentAt: '2026-11-06T10:00:00Z', byName: 'Admin', channel: 'copy' }],
+  markSent: async () => { throw new Error('Demo: ei salvesta.'); }, send: async () => { throw new Error('Demo: ei saada.'); },
+  // „Saada vanemale”: fictional addresses; nothing leaves the page — the request is kept on window.__parentMail for a look
+  mailRecipients: async () => [{ email: 'jaan.tamm@example.com', optOut: false }, { email: 'liis.tamm@example.com', optOut: true }],
+  chartPng: (svg) => svgToPngBase64(svg),
+  mail: async (input) => { globalThis.__parentMail = input; return { sent: input.to, failed: [], sentAt: '2026-12-09T10:42:00Z' }; },
+};
 const parent = { uid: 'demo-parent', displayName: 'Jelena Petrova', roles: ['parent'] };
 const adminUser = { uid: 'demo-admin', displayName: 'Admin', roles: ['admin'] };
 const noWrites = { ...repositories.pointsService, add: async () => { throw new Error('Demo: ei salvesta.'); }, update: async () => { throw new Error('Demo: ei salvesta.'); }, remove: async () => {} };
@@ -33,7 +56,9 @@ const studentPage = <MemoryRouter>
 </MemoryRouter>;
 
 createRoot(document.getElementById('root')).render(
-  params.get('view') === 'student' ? studentPage
+  params.get('view') === 'report'
+    ? <main className="page-content" style={{ maxWidth: 1100 }}><MonthlyReportCard student={{ id: 'demo-s1', name: 'Mari Tamm', parentName: 'Jaan Tamm', preferredLanguage: params.get('lang') || 'ru', level: 'A2', targetLevel: 'B1', subject: 'Eesti keel' }} user={adminUser} repository={reportRepository} now={Date.parse('2026-12-09T12:00:00+02:00')} /></main>
+  : params.get('view') === 'student' ? studentPage
   : params.get('view') === 'staff'
     ? <main className="page-content" style={{ maxWidth: 900 }}><ProgressPointsCard student={data.students[0]} user={adminUser} isAdmin service={noWrites} loadSheets={async (id) => data.assignments.filter((item) => item.studentId === id)} className="" /></main>
     : <MemoryRouter>

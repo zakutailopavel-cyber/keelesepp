@@ -1,0 +1,42 @@
+/* „Kokkuvõte vanemale” — the speech part (owner 2026-12-09, mockup docs/review/vanema-kokkuvote-2026-12/): blue / black /
+   white, the chart is one image (the same as in the e-mail) */
+.ps-speech { display: grid; gap: 8px; min-width: 0; }
+.ps-label { margin: 6px 0 0; color: #1d4ed8;color:light-dark(#1d4ed8,#93b4ff); font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.ps-ru { color: var(--muted, #64748b); font-weight: 400; letter-spacing: 0; text-transform: none; }
+.ps-lead { margin: 0; font-size: .98rem; line-height: 1.45; }
+.ps-chart { display: block; width: 100%; max-width: 340px; height: auto; border-radius: 10px; background: #fff; }
+.ps-changes { display: grid; margin: 0; padding: 0; list-style: none; }
+.ps-changes li { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid #e2e8f0;border-top:1px solid light-dark(#e2e8f0,#2e353c); line-height: 1.45; }
+.ps-changes li:first-child { border-top: 0; }
+.ps-dot { display: inline-grid; place-items: center; flex: 0 0 24px; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: #2563eb; color: #fff; }
+.ps-changes li.is-same .ps-dot { background: transparent; border: 1.5px solid #94a3b8; color: #0f172a;color:light-dark(#0f172a,#e2e8f0); box-sizing: border-box; }
+.ps-changes li.is-down .ps-dot { background: #0f172a;background:light-dark(#0f172a,#e2e8f0); color: #fff;color:light-dark(#fff,#0f172a); }
+.ps-note { display: flex; gap: 8px; margin: 2px 0 0; padding: 10px 12px; border-radius: 10px; background: #f1f5f9;background:light-dark(#f1f5f9,#1e252d); color: #475569;color:light-dark(#475569,#b8c2cc); font-size: .84rem; line-height: 1.45; }
+.ps-note svg { flex: 0 0 auto; margin-top: 2px; }
+.ps-note b { color: #0f172a;color:light-dark(#0f172a,#e2e8f0); }
+.ps-speech.is-thin { padding: 12px; border-radius: 10px; background: #f1f5f9;background:light-dark(#f1f5f9,#1e252d); }
+.ps-thin { margin: 0; font-weight: 600; }
+.ps-speech.is-thin small { color: var(--muted, #64748b); font-size: .84rem; line-height: 1.4; }
+
+/* the admin's preview inside „Kuu kokkuvõte vanemale” */
+.monthly-report__speech { display: grid; gap: 10px; margin: 10px 0; padding: 14px; border: 1px solid #dbe4f0;border:1px solid light-dark(#dbe4f0,#2e353c); border-radius: 12px; }
+.monthly-report__speech-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.monthly-report__speech-head h3 { margin: 0; font-size: 1rem; }
+.monthly-report__speech-head small { color: var(--muted, #64748b); }
+.monthly-report__speech-body { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.monthly-report__edit { display: grid; gap: 6px; }
+.monthly-report__edit label { display: grid; gap: 2px; font-size: .82rem; color: var(--muted, #64748b); }
+.monthly-report__edit input[type="text"] { width: 100%; box-sizing: border-box; }
+@media (max-width: 760px) { .monthly-report__speech-body { grid-template-columns: minmax(0, 1fr); } }
+
+/* the family's cabinet: one card, two tabs „Keeleoskus · Kõne” (owner 2026-12-09) */
+.pf-tabs { display: flex; gap: 4px; margin: 0 0 4px; padding: 3px; border-radius: 10px; background: #f1f5f9;background:light-dark(#f1f5f9,#1e252d); width: max-content; max-width: 100%; }
+.pf-tabs button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+.pf-tabs button[aria-selected="true"] { background: #0f172a;background:light-dark(#0f172a,#e2e8f0); color: #fff;color:light-dark(#fff,#0f172a); }
+.ps-level { display: flex; align-items: baseline; gap: 8px; margin: 0; }
+.ps-level strong { font-size: 2rem; line-height: 1.05; }
+.ps-level span { color: var(--muted, #64748b); font-weight: 600; }
+.ps-when { margin: 0; color: var(--muted, #64748b); font-size: .84rem; }
+.monthly-report__check { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; font-weight: 600; cursor: pointer; }
+.monthly-report__to { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; border: 0; }
+.monthly-report__to legend { margin-bottom: 4px; font-weight: 700; }
