@@ -27,6 +27,7 @@ function Lamp({ lamp, onOpen, open }) {
       </span>
       {lamp.state === 'none' ? <span className="brain-lamp__need">{lamp.need}</span> : <>
         <span className="brain-lamp__value">{lamp.value}{lamp.valueNote ? <small>{lamp.valueNote}</small> : null}</span>
+        {lamp.caption ? <span className="brain-lamp__need">{lamp.caption}</span> : null}
         <span className={`brain-lamp__trend is-${lamp.trend.tone}`}>{lamp.trend.text}</span>
         <Spark series={lamp.series} />
       </>}
@@ -39,6 +40,8 @@ function Lamp({ lamp, onOpen, open }) {
 /** brain: buildBrainSummary(); criteria: the old „Suured kriteeriumid” card, shown when a lamp is opened */
 export default function BrainBlock({ brain, evidence = '', criteria = null, open = false, onToggle = () => {} }) {
   const { hero, goal, lamps, steps, unknown, certainty, thin } = brain;
+  // a thin picture has only the next lesson and the check (N4)
+  const stepsTitle = steps.length === 3 ? 'Järgmised 3 sammu' : 'Järgmised sammud';
   return (
     <div className="brain">
       <div className={`brain-hero${thin ? ' is-thin' : ''}${goal ? '' : ' no-goal'}`}>
@@ -77,8 +80,8 @@ export default function BrainBlock({ brain, evidence = '', criteria = null, open
 
       <div className={`brain-grid${steps.length ? '' : ' is-single'}`}>
         {steps.length ? (
-          <section className="brain-card" aria-label="Järgmised 3 sammu">
-            <h2>Järgmised 3 sammu</h2>
+          <section className="brain-card" aria-label={stepsTitle}>
+            <h2>{stepsTitle}</h2>
             <p className="brain-kick">tehtud kriteeriumidest · õpetaja otsustab</p>
             <ol className="brain-steps">
               {steps.map((s, i) => (

@@ -3,7 +3,7 @@
 // invented (public repo).
 import { describe, expect, it } from 'vitest';
 import { speechGrowthRecordings } from '../../test/kokkuvoteLab/speechGrowthFixture.js';
-import { buildBrainSummary, etaTrusted } from './brainSummary.js';
+import { buildBrainSummary, etaRange } from './brainSummary.js';
 import { courseSummary, reviewList } from './studentSummary.js';
 
 const now = Date.parse('2026-12-08T12:00:00Z');
@@ -111,7 +111,7 @@ describe('B11 — the hero text', () => {
   it('no Harjuta items in the hero, one dot, capital letters', () => {
     const b = brain(summaryOf({ speaking: [60, 6], grammar: [30, 6], reading: [62, 6], attendance: [100, 8] }, { review }));
     expect(b.hero.sentence).not.toMatch(/aias|saaremaal|\.\./);
-    expect(b.hero.sentence).toMatch(/Järgmises tunnis grammatika, Harjutas kordab 2 asja toimunud tundidest\./);
+    expect(b.hero.sentence).toMatch(/Järgmises tunnis grammatika\. Harjutuses kordame 2 asja toimunud tundidest\./);
   });
   it('a pupil\'s „word” card longer than 3 words (his own wrong sentence) is not a word to review', () => {
     const words = [{ id: 'a', word: 'ma õpin eesti kellt sestkeel', box: 0, reviews: 2 }, { id: 'b', word: 'retsept', box: 0, reviews: 2 }];
@@ -127,12 +127,12 @@ describe('B11 — the hero text', () => {
 });
 
 describe('B12 — one target, the real module check, a trusted time estimate', () => {
-  it('the course goal is named by the card target', () => {
+  it('the course goal names the course step and the card target (N2: the A2 modules are not the way to B1)', () => {
     const course = { noData: false, courseTitle: 'A2', modulesTotal: 6, modulesDone: 1, currentModule: { title: 'Kodu' }, sideModules: [] };
     const card = { ...student, level: 'A1', targetLevel: 'B1' };
     const b = buildBrainSummary({ summary: summaryOf({ speaking: [60, 6], grammar: [55, 6], reading: [62, 6], attendance: [100, 8] }, { course }), student: card, lessons: regularLessons, now });
     expect(b.hero.sentence).toMatch(/siht B1/);
-    expect(b.goal.kicker).toBe('Tee sihini · B1');
+    expect(b.goal.kicker).toBe('Kursus A2 · siht B1');
   });
   it('„Viimane kontroll”: not a check of another course, not the final test beyond the current module, not 1 of 3 phases', () => {
     const lesson = (n, m, extra = {}) => ({ id: `a2b1-${String(n).padStart(3, '0')}`, title: `Tund ${n}`, level: 'B1', roadmapModuleTitle: `M${m}`, roadmapModuleNumber: m, roadmapLessonNumber: n, ...extra });
@@ -149,10 +149,10 @@ describe('B12 — one target, the real module check, a trusted time estimate', (
     const c = courseSummary({ student, curriculum, assignments, lessons });
     expect(c.lastModuleCheck).toMatchObject({ pct: 80, title: 'Kontroll 1' });
   });
-  it('the time estimate needs ≥ 3 months and a rise; a flat last month gives none', () => {
-    const m = (i, score) => ({ at: now - (3 - i) * 30 * DAY, score });
-    expect(etaTrusted([m(0, 2.5), m(1, 2.6)])).toBe(false);
-    expect(etaTrusted([m(0, 2.6), m(1, 2.67), m(2, 2.67)])).toBe(false);
-    expect(etaTrusted([m(0, 2.5), m(1, 2.6), m(2, 2.7)])).toBe(true);
+  it('the time estimate needs ≥ 3 full months and a rise (N9: etaRange)', () => {
+    const m = (i, score) => ({ at: now - (4 - i) * 30 * DAY, score });
+    expect(etaRange([m(0, 2.5), m(1, 2.6)], 2.6, 3, now)).toBeNull();
+    expect(etaRange([m(0, 2.6), m(1, 2.62), m(2, 2.63)], 2.63, 3, now)).toBeNull();
+    expect(etaRange([m(0, 2.5), m(1, 2.6), m(2, 2.7)], 2.7, 3, now)).not.toBeNull();
   });
 });

@@ -62,7 +62,7 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
     ]);
     return {
       assignments: assignments || [], recordings: recordings || [], stats: stats || [], words: words || [],
-      practice: presence?.practice || null, curriculum: curriculum || [], items: items || [],
+      practice: presence?.practice || null, hasAccount: typeof presence?.hasAccount === 'boolean' ? presence.hasAccount : null, curriculum: curriculum || [], items: items || [],
       partial: [assignments, recordings, stats, words].some((item) => item === null),
       loadedAt: Date.now(),
     };
@@ -83,7 +83,7 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
     // „Õpilase aju” (owner OK 2026-12-09): the card's own calendar occurrences ahead; the speech level only for admins
     const today = toIsoDate(new Date(at));
     const occurrences = Array.isArray(schedule) && schedule.length ? occurrencesForDates(schedule, Array.from({ length: AHEAD_DAYS }, (_, i) => shiftDate(today, i))) : [];
-    const brain = buildBrainSummary({ summary, student, lessons, assignments, recordings, words, practice, curriculum: state.data.curriculum, occurrences, isAdmin, now: at });
+    const brain = buildBrainSummary({ summary, student, lessons, assignments, recordings, words, practice, curriculum: state.data.curriculum, occurrences, isAdmin, hasAccount: state.data.hasAccount ?? null, now: at });
     return { summary: criteria === summary.criteria ? summary : { ...summary, criteria }, evidence, brain, recordings };
   }, [state.data, keep, student, card, subject, lessons, schedule, now, isAdmin]);
 

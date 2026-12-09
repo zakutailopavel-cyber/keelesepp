@@ -129,7 +129,7 @@ Loeb ainult `buildStudentSummary()` tulemust ja samu andmeid, mida vahekaart jub
 esinemised). Uusi Firestore'i välju, reegleid ega funktsioone pole.
 
 ```
-buildBrainSummary({ summary, student, lessons, assignments, recordings, words, practice, curriculum, occurrences, isAdmin, now })
+buildBrainSummary({ summary, student, lessons, assignments, recordings, words, practice, curriculum, occurrences, isAdmin, hasAccount, now })
 → { name, thin, hero { kicker, sentence, sub, confidence {level, note} }, goal, lamps[5], steps[≤3], unknown[], certainty }
 ```
 
@@ -155,7 +155,7 @@ buildBrainSummary({ summary, student, lessons, assignments, recordings, words, p
   - *Siht ja kontroll (B12):* siht = kaardi `targetLevel` igal pool (kõne skaala mõõdab kursuse sammu, erinevus öeldakse).
     „Viimane kontroll” = selle kursuse põhiliini kontroll, mitte praegusest moodulist kaugemal, kõik faasid tehtud (ühe
     lehe kontroll nagu on); tulemus = lehtede keskmine, pealkiri = Õppevara tunni pealkiri. Aeg sihini („Praeguse
-    tempoga …”) ainult ≥ 3 kuu, viimase 3 kuu tõusu ≥ 0,05 astet kuus ja tõusva viimase kuu korral (`etaTrusted`).
+    tempoga …”) — vt N9 (`etaRange`), endine `etaTrusted` on eemaldatud.
 - **Regulaarsus (B9):** üks 30 päeva aken: lambi number = nõrgem harjumus (kohalkäimine „tundides” või kodutöö + Harjuta),
   tema nimi, värv ja trend; faktid „tunnid 7 / 11 toimus”, „kodutööd 1 / 8 tehtud”, „Harjutas viimati” (`learnDays`).
 - **Lambid** (järjekord): Rääkimine, Grammatika ja täpsus, Sõnavara, Lugemine ja kuulamine, Regulaarsus.
@@ -182,6 +182,36 @@ buildBrainSummary({ summary, student, lessons, assignments, recordings, words, p
   sõnavara trendi lünk) — mitte kunagi „0 %”.
 - **Vähe andmeid (`thin`)**: kõik lambid `none` või esialgsed → lause „Esialgne pilt: N tundi, N töölehte … vaja veel
   …” (`FIRM_LESSONS` 5, `FIRM_SHEETS` 3), siht ja sammud jäävad ära.
+
+- **Teine ring (kontrollija 2026-12-09 päris andmetel, N1–N10; `brainRound2.test.js`):**
+  - *N1 kursus:* `heldCourse` vaatab viimast `RECENT_SPINE` = 3 toimunud **põhiliini** tundi (päeviku kuupäeva järgi):
+    enamuse kursus; viik → kaardi kursus, kui see on viigis, muidu uusima tunni kursus. Kogu ajaloos peab sellel kursusel
+    olema ≥ 2 põhiliini tundi, muidu otsustab kaart. Vanad diagnostikatunnid teisest kursusest ei vii õppijat tagasi.
+  - *N2 skaala:* kõne skaala läheb kaardi sihini, kui see on skaalal (A1→B1: kuni B1, A2 vahepeal); pealkiri = skaala
+    lõpp („Tee sihini · B1”). Siht väljaspool kõne skaalat (C1) → „Samm B2 · siht C1”. Marker ≤ 95 %, kuni kaardi siht pole
+    kindla tasemega käes. Kursuse skaalal, kui kursuse samm ≠ kaardi siht: „Kursus A2 · siht B1”, marker ≤ 95 %.
+  - *N3 Harjuta vs kodutöö:* kodutöö = ainult tähtajaga lehed (`homeworkOf`). Neid pole → Regulaarsuse rida on „Harjuta”
+    („ainult Harjuta päevad”), fakt „kodutööd: tähtajata — ei mõõdeta”; lause ja samm ei nimeta kodutööd nõrgaks kohaks.
+    Lambil on oma sõnad: `nextSaid`, `focusTask`.
+  - *N4 thin:* `thin` loetakse admini ja õpetaja ühistel andmetel (Rääkimine töölehe/tunnianalüüsi rea järgi); admini kõne
+    tase võib ainult lisada, mitte võtta. `thin` korral jäävad sammud „Järgmine tund” (kuupäev + põhiliini järgmine tund)
+    ja „Kontroll”; Harjuta sammu ja nõrka kohta pole. Pealkiri „Järgmised sammud” (kui samme pole 3).
+  - *N5 üks keelelamp:* olek „ainus mõõdetud” + `caption` „X % teest sihini — võrrelda pole veel millegagi”. Kindla
+    andmetega keelelamp, mis langes ≥ `FALL_PCT` (15) p.p. 30 päevaga → lauses „grammatika langes N punkti kuuga”.
+  - *N6 kirjutamine:* oma lampi pole; fakt „kirjutamine X % õigeid” lambis „Grammatika ja täpsus” ja kandidaat
+    „pidurdab” (piisavalt vastuseid ja < 60 %), samm „üks lühike kirjutamisülesanne”.
+  - *N7 tekst:* kaks lauset: „Järgmises tunnis … . Harjutuses kordame N asja toimunud tundidest.”; fakt „viimane Harjuta päev”.
+  - *N8 tüüpvead:* töölehe rida ilma grammatikareeglita, mille ülesanne on juhend (`isInstruction`: tühi, < 3 tähte, lõpeb
+    „.”/„!”/„?”, sisaldab „→”), ei ole veatüüp.
+  - *N9 aeg sihini (`etaRange`):* ainult täis kalendrikuud (praegune kuu ei loe), ≥ 3; tõus = vähimruutude sirge viimase 3 kuu
+    kaudu ≥ 0,05 astet kuus; vahemik = tõus ± müra (`SPEECH_STEADY` mõlemas otsas) → aastaaeg(ad) („suvi–sügis 2027”,
+    „talv 2028” = dets 2027 – veebr 2028), üle 24 kuu → „üle kahe aasta”.
+  - *N10:* esialgne 0 % → „—”; kontroll päevikus toimunud, aga hinnatud lehte pole → „Varasema kontrolli tulemust pole
+    salvestatud”; kaardi tase ja kõne tase ≥ 2 CEFR-astet lahku → „Mida veel ei tea” → „Kaart: Kaardil A1, kõnes B1 —
+    kontrolli kaarti” (ainult admin); `hasAccount === false` (presence.forStudent) → „Harjuta konto puudub”, Harjuta päevi
+    ei loeta ega lepita kokku; üldine usaldus ≤ keskmine, kui andmed on ainult ≤ 2 keelesuunast 4-st (rääkimine,
+    grammatika, sõnavara, lugemine/kuulamine); õpetaja „Kui kindel see pilt on?” ei nimeta kõne taset.
+  - Labor: `kokkuvote-lab.html?view=growth&score=2.5&card=A1-B1` (N2 skaala). Ekraanipildid: `docs/review/mozg-fix-round2-2026-12/`.
 
 ### Liides (PR 2/2)
 

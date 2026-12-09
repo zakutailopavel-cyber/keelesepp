@@ -36,8 +36,8 @@ describe('B1 — Harjuta activity is practice.learnDays, not practice.days („M
   const brain = buildBrainSummary({ summary, student, lessons, practice, curriculum: b2Course(), now });
   const regularity = brain.lamps.find((l) => l.key === 'regularity');
 
-  it('„Harjutas viimati” = today, not 35 days ago', () => {
-    expect(regularity.facts.find((f) => f.label === 'Harjutas viimati').value).toBe('täna');
+  it('„viimane Harjuta päev” = today, not 35 days ago', () => {
+    expect(regularity.facts.find((f) => f.label === 'viimane Harjuta päev').value).toBe('täna');
   });
   it('the homework + Harjuta criterion counts the learnDays', () => {
     expect(summary.criteria.find((c) => c.key === 'homework').basis).toMatch(/Harjuta 13 päeva \/ 30 p/);
@@ -47,7 +47,7 @@ describe('B1 — Harjuta activity is practice.learnDays, not practice.days („M
   });
   it('a practice with only the old days key counts as no Harjuta', () => {
     const old = buildBrainSummary({ summary, student, lessons, practice: { days: [daysAgo(1)] }, curriculum: b2Course(), now });
-    expect(old.lamps.find((l) => l.key === 'regularity').facts.find((f) => f.label === 'Harjutas viimati').value).toBe('pole veel');
+    expect(old.lamps.find((l) => l.key === 'regularity').facts.find((f) => f.label === 'viimane Harjuta päev').value).toBe('pole veel');
   });
 });
 
@@ -179,7 +179,7 @@ describe('B9 — Regularity: one 30-day window for the number, the facts and the
   });
   it('the lamp shows the weaker habit (homework 13 %), named and coloured by it', () => {
     expect(lamp.value).toBe('13 %');
-    expect(lamp.valueNote).toBe('kodutöö ja Harjuta');
+    expect(lamp.valueNote).toBe('kodutöö');
     expect(lamp.said).toBe('kodune töö');
     expect(lamp.state).toBe('alarm');
     expect(lamp.facts.find((f) => f.label === 'kodutööd').value).toBe('1 / 8 tehtud');
