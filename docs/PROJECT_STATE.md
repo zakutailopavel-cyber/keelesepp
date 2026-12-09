@@ -1,3 +1,11 @@
+## 2026-12-09 — „Õpilase aju” parandused päris andmete järgi, PR B: hindamise loogika (agent/mozg-fix-logic)
+
+- Main kontrollitud: 569572e (2026-12-09). Haru `agent/mozg-fix-logic` PR A (`agent/mozg-fix-data`, #1667) peal, draft-PR. Roll arendaja. Ainult sait: reeglid, funktsioonid, andmed muutmata.
+- B4 keelelambid enda keskmise järgi („ees / samas tempos / jääb maha”, mitte punane); B5 „siht käes” ainult kindla kõne tasemega, üldine usaldus madalam vähemate lampidega, `thin` = < 2 kindlat keelelampi; B7 pidurdab = miinimum (usaldus ≥ keskmine), „kasvab” ≥ +5 p.p.; B8 esialgne ei pidurda; B10 0/100 % 1–2 punktiga → esialgne, kaart vastupidi → „kontrolli kaarti”, kuulamine puudub → „Mida veel ei tea”; B11 lauses Harjuta elemente pole, punktid/suurtähed, > 3 sõna „sõnad” välja, kohalkäimise samm; B12 üks siht, „Viimane kontroll” ainult selle kursuse ja kõigi faasidega, ETA ≥ 3 kuud + tõus.
+- Failid: `crm-v2/src/features/students/{brainSummary.js,studentSummary.js,BrainBlock.jsx (legend),brainLogic.test.js,brainSummary.test.js,brainRealShapes.test.js,studentSummary.test.js,KokkuvoteTab.test.jsx}`, `docs/KOKKUVOTE_MODEL.md`, ekraanipildid `docs/review/mozg-fix-2026-12/b-*`.
+- Piirangud: lävendid (REL_GAP 10, RISE_PCT 5, ETA 0,05/kuu) on eeldused; õpetaja vaates on õpilased sagedamini „Esialgne pilt” (ausam, aga vähem samme).
+- Järgmine ohutu samm: kontrollija vaatab üle PR A, siis PR B.
+
 ## 2026-12-09 — „Õpilase aju” parandused päris andmete järgi, PR A: andmed (agent/mozg-fix-data)
 
 - Main kontrollitud: 569572e (2026-12-09). Haru `agent/mozg-fix-data`, draft-PR. Roll arendaja. Ainult sait: reeglid, funktsioonid ja Firestore'i andmed muutmata, deploy'd pole vaja.

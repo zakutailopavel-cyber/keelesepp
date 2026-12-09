@@ -148,8 +148,9 @@ describe('B6 — the course is the one most held lessons belong to', () => {
     const assignments = [];
     const summary = buildStudentSummary({ student, lessons, assignments, course: { curriculum }, now });
     const brain = buildBrainSummary({ summary, student, lessons, assignments, curriculum, now });
-    expect(brain.goal.lines.join(' ')).toMatch(/Kursus tundide järgi: B2 \(kaardi järgi B1\)/);
-    expect(brain.steps[0].text).toMatch(/kaardi järgi B1/);
+    // lessons only, no sheets: a thin picture — the mark is in the line under it
+    expect(brain.thin).toBe(true);
+    expect(brain.hero.sub).toMatch(/Kursus tundide järgi: B2 \(kaardi järgi B1\)/);
   });
   it('no held course lessons → the card\'s course, no mark', () => {
     const c = courseSummary({ student, curriculum, lessons: [] });

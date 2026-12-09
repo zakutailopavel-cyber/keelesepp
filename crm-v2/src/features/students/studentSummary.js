@@ -31,6 +31,7 @@ export const MISTAKE_LESSONS = 5;
 export const MISTAKES_MAX = 4;
 export const LESSONS_MAX = 4;
 export const REVIEW_MAX = 5;
+export const WORD_MAX_WORDS = 3;
 // Harjuta as a habit: 3 practice days a week = 100 % (owner plan to Dec 4: „Harjuta habit”); an assumption not yet
 // confirmed by the owner („kinnitamata”, docs/KOKKUVOTE_MODEL.md)
 export const HARJUTA_WEEK_GOAL = 3;
@@ -365,8 +366,18 @@ export function courseSummary({ student, curriculum = [], assignments = [], less
   // the module of the newest held main-line lesson, else the first module not done (side modules never move it)
   const current = newestHeldModule(lessons, modules) || modules.find((m) => !m.lessons.every(isDone)) || null;
   const lessonsById = new Map(curriculum.map((c) => [c?.id, c]));
-  const check = assignments.filter((a) => isCheckSheet(a, lessonsById) && pctOf(a.score) !== null).sort((a, b) => time(b.completedAt) - time(a.completedAt))[0];
-  const checkPct = check ? pctOf(check.score) : null;
+  // „Viimane kontroll” (B12): a check of THIS course's main line, not beyond the current module (a final test done as a
+  // diagnosis is not a module result), with all its phases done; the result = the mean of its sheets
+  const at = new Map(modules.flatMap((m, mi) => m.lessons.map((l) => [l.id, mi])));
+  const currentAt = current ? modules.indexOf(current) : -1;
+  const map = progressMap(assignments);
+  // a check in phases (Avasta / Harjuta / Kasuta) counts when all three are done; a one-sheet check (no phase) as is
+  const allPhases = (a) => !(a.phase || a.worksheetDoc?.meta?.phase) || lessonProgress(a.lessonId, map).done === 3;
+  const checkSheets = assignments.filter((a) => isCheckSheet(a, lessonsById) && pctOf(a.score) !== null && at.has(a.lessonId) && at.get(a.lessonId) <= currentAt && allPhases(a));
+  const newestId = checkSheets.sort((a, b) => time(b.completedAt) - time(a.completedAt))[0]?.lessonId;
+  const phases = checkSheets.filter((a) => a.lessonId === newestId);
+  const check = phases[0] ? { ...phases[0], title: clean(lessonsById.get(newestId)?.title) || clean(phases[0].title).replace(/\s·\s[^·]+$/, '') } : null;
+  const checkPct = phases.length ? Math.round(phases.reduce((n, a) => n + pctOf(a.score), 0) / phases.length) : null;
   // side modules he has started: shown apart from the main line
   const sideModules = found.side.map((m) => ({ key: m.key, title: m.label, done: m.lessons.filter(isDone).length, total: m.lessons.length })).filter((m) => m.done);
   return {
@@ -403,7 +414,8 @@ export function reviewList({ items = [], grammar = null, words = [], lessons = [
       out.push({ kind: 'sentence', id: item.id, label: text, why: 'Minu vead', lessonId: item.lessonId });
     });
   }
-  words.filter((w) => (w?.box || 0) === 0 && (w?.reviews || 0) > 0)
+  // a „word” card of more than WORD_MAX_WORDS words is a whole (often wrong) sentence of the pupil, not a word (B11)
+  words.filter((w) => (w?.box || 0) === 0 && (w?.reviews || 0) > 0 && clean(w.word).split(' ').length <= WORD_MAX_WORDS)
     .sort((a, b) => time(b.reviewedAt) - time(a.reviewedAt))
     .forEach((w) => out.push({ kind: 'word', id: w.id, label: clean(w.word), why: clean(w.translation) || 'ununeb' }));
   return out.slice(0, max);

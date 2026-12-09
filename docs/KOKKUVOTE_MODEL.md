@@ -133,6 +133,29 @@ buildBrainSummary({ summary, student, lessons, assignments, recordings, words, p
 → { name, thin, hero { kicker, sentence, sub, confidence {level, note} }, goal, lamps[5], steps[≤3], unknown[], certainty }
 ```
 
+- **Hindamise reeglid (PR B, kontrollija 2026-12-09):**
+  - *Keelelambid (B4):* „% teest sihini” võrreldakse õppija enda keskmisega (lambid usaldusega ≥ keskmine, vähemalt 2):
+    ≥ 10 p.p. üle → „ees” (sinine), ±10 → „samas tempos” (sinine), ≥ 10 alla → „jääb maha” (jälgi). Keelelamp ei ole kunagi
+    punane; punane ainult absoluutne: harjumus (Regulaarsus < 60 %) või kõne taseme langus ≥ 0,15 (kindla tasemega).
+    Ainult üks kindel keelelamp → „võrdlus puudub”.
+  - *Esialgne (B8, B10):* lamp alla 3 andmepunkti (nt 0 % või 100 % ühe lehe järgi) → olek „esialgne”, ei pidurda kunagi.
+    Admini kõne lamp ilma 30 päeva taguse tasemeta või esialgse tasemega → „esialgne”.
+  - *Siht käes (B5):* ainult kõne taseme usaldusega ≥ keskmine; muidu „on kõne järgi esialgu …”. Üldine usaldus: andmetega
+    lampe 1 → esialgne, 2 → kõige rohkem keskmine. `thin`: alla 2 keelelambi (mitte Regulaarsus) usaldusega ≥ keskmine;
+    siis lause ütleb, millistel oskustel on mõõtmisi vähe.
+  - *Pidurdab / kasvab (B7):* pidurdab = usaldusega ≥ keskmine lambist: punane, siis „jääb maha” (suurima vahega), siis
+    tasane kõne. „Kasvab” trendist ≥ +5 p.p. (kõnel ≥ +0,1 astet, võrdlus ümardamata — B12), mitte pidurdava lambi kohta.
+    Kirjutamisel lampi pole (ainult „Suured kriteeriumid” ja „Mida veel ei tea”), seepärast võib `studentVerdict`
+    nimetada teist nõrka kohta.
+  - *Kaart vastupidi (B10):* siht < tase (nt B2 → B1) → keelelampidel „% teed” ei arvutata, „kontrolli kaarti”
+    (lause, `goal`, „Mida veel ei tea” → „Kaart”). Kuulamist pole → „Mida veel ei tea” → „Kuulamine”.
+  - *Tekst (B11):* lauses Harjuta elemente (sõnu, õpilase lauseid) ei ole — „Harjutas kordab N asja / grammatikat”;
+    üks punkt lause lõpus, suur algustäht. „Sõna” üle 3 sõna (`WORD_MAX_WORDS`) ei lähe kordamisse. Nõrk kohalkäimine →
+    „räägi tunniaegadest” ja samm „kokkulepe kindlate tunniaegade kohta”.
+  - *Siht ja kontroll (B12):* siht = kaardi `targetLevel` igal pool (kõne skaala mõõdab kursuse sammu, erinevus öeldakse).
+    „Viimane kontroll” = selle kursuse põhiliini kontroll, mitte praegusest moodulist kaugemal, kõik faasid tehtud (ühe
+    lehe kontroll nagu on); tulemus = lehtede keskmine, pealkiri = Õppevara tunni pealkiri. Aeg sihini („Praeguse
+    tempoga …”) ainult ≥ 3 kuu, viimase 3 kuu tõusu ≥ 0,05 astet kuus ja tõusva viimase kuu korral (`etaTrusted`).
 - **Regulaarsus (B9):** üks 30 päeva aken: lambi number = nõrgem harjumus (kohalkäimine „tundides” või kodutöö + Harjuta),
   tema nimi, värv ja trend; faktid „tunnid 7 / 11 toimus”, „kodutööd 1 / 8 tehtud”, „Harjutas viimati” (`learnDays`).
 - **Lambid** (järjekord): Rääkimine, Grammatika ja täpsus, Sõnavara, Lugemine ja kuulamine, Regulaarsus.

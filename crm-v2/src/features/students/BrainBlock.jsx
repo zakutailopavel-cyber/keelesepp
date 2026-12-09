@@ -67,8 +67,8 @@ export default function BrainBlock({ brain, evidence = '', criteria = null, open
         <p className="brain-kick">väärtus · muutus 30 päevaga · millest see on arvutatud · kui kindel</p>
         <div className="brain-lamps">{lamps.map((lamp) => <Lamp key={lamp.key} lamp={lamp} open={open} onOpen={onToggle} />)}</div>
         <div className="brain-legend">
-          <span><i className="brain-legend__dot is-good" />korras</span><span><i className="brain-legend__dot is-watch" />jälgi</span>
-          <span><i className="brain-legend__dot is-alarm" />probleem — tegele kohe</span><span><i className="brain-legend__dot is-none" />andmeid pole</span>
+          <span><i className="brain-legend__dot is-good" />korras · ees · samas tempos</span><span><i className="brain-legend__dot is-watch" />jälgi · jääb maha · esialgne</span>
+          <span><i className="brain-legend__dot is-alarm" />probleem (harjumus, kõne langus) — tegele kohe</span><span><i className="brain-legend__dot is-none" />andmeid pole</span>
           <span>usaldus: <Confidence level="kindel" /> <Confidence level="keskmine" /> <Confidence level="esialgne" /></span>
           <button type="button" className="brain-legend__more" onClick={onToggle} aria-expanded={open}>{open ? 'Peida 8 kriteeriumi' : 'Kõik 8 kriteeriumi'}</button>
         </div>

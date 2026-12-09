@@ -16,10 +16,9 @@ describe('KokkuvoteTab — full data (fictional learner)', () => {
     expect(screen.getByText(/Viimase 30 päeva põhjal · \d+ tundi/)).toBeInTheDocument();
     // „Õpilase aju”: five lamps, three next steps, „Mida veel ei tea”; the 8 rows open from a lamp
     expect(document.querySelectorAll('.brain-lamp')).toHaveLength(5);
-    expect(screen.getByText('Järgmised 3 sammu')).toBeInTheDocument();
-    expect(screen.getByText(/Järgmine tund · reede 11\.12/)).toBeInTheDocument();
-    expect(screen.getByText('„Tervis 3” + üks rääkimisülesanne (paaris või monoloog)')).toBeInTheDocument();
-    expect(screen.getByText(/^Kontroll · 2 tunni pärast \(≈ 18\.12\)/)).toBeInTheDocument();
+    // 2 recorded lessons, 1–2 points for grammar: only one language lamp is firm → „Esialgne pilt”, no steps (B5)
+    expect(screen.getByText(/^Esialgne pilt: \d+ tundi/)).toBeInTheDocument();
+    expect(screen.queryByText('Järgmised 3 sammu')).toBeNull();
     expect(screen.getByText('Mida veel ei tea')).toBeInTheDocument();
     expect(document.querySelectorAll('.kokkuvote-crit')).toHaveLength(0);
     fireEvent.click(screen.getByRole('button', { name: 'Kõik 8 kriteeriumi' }));
@@ -80,7 +79,17 @@ describe('KokkuvoteTab — full data (fictional learner)', () => {
     render(<KokkuvoteTab student={fx.student} lessons={fx.lessons} schedule={fx.schedule} user={user} isAdmin={false} repository={repository} now={fx.now} />);
     await screen.findByText('Viis suurt kriteeriumi', {}, { timeout: 4000 });
     expect(document.body.textContent).not.toMatch(/Kõne tase|A2\+ … B1|tempoga/);
-    expect(screen.getByText(/^Mari on kaardil A2, siht B1\./)).toBeInTheDocument();
+    expect(screen.getByText(/^Esialgne pilt: .*Keeleoskuste kohta on mõõtmisi veel vähe/)).toBeInTheDocument();
+  });
+
+  it('an admin with 24 recorded lessons gets the 3 steps from the course and the calendar', async () => {
+    const { speechGrowthRecordings } = await import('../../test/kokkuvoteLab/speechGrowthFixture.js');
+    const repository = { ...fx.repository, recordings: async () => [...(await fx.repository.recordings()), ...speechGrowthRecordings({})] };
+    render(<KokkuvoteTab student={fx.student} lessons={fx.lessons} schedule={fx.schedule} user={user} isAdmin repository={repository} now={fx.now} />);
+    await screen.findByText('Järgmised 3 sammu', {}, { timeout: 4000 });
+    expect(screen.getByText(/Järgmine tund · reede 11\.12/)).toBeInTheDocument();
+    expect(screen.getByText('„Tervis 3”')).toBeInTheDocument();
+    expect(screen.getByText(/^Kontroll · 2 tunni pärast \(≈ 18\.12\)/)).toBeInTheDocument();
   });
 });
 
