@@ -1,3 +1,13 @@
+## 2026-12-09 — „Õpilase aju”, PR 1/2: mudel `brainSummary.js` (agent/mozg-model)
+
+- Main kontrollitud: 0f0002d (2026-12-09). Haru `agent/mozg-model`, draft-PR. Roll arendaja. Ainult sait: `firestore.rules` ja `functions/*` muutmata, uusi Firestore'i andmeid pole, deploy'd pole vaja.
+- Omanik kinnitas maketi „Мозг ученика” (2026-12-09). See PR = ainult andmekiht: `buildBrainSummary()` — lause tasemest ja sihist, 5 lampi (lävendid 75 / 60 nagu `verdictSentence`, usaldus iga lambi kohta, 30 päeva trend, kuni 3 fakti, allikas), „Järgmised 3 sammu” (graafiku kuupäev + kursuse järgmine toimumata tund, Harjuta `review`, mooduli kontroll), „Mida veel ei tea”. Kõne tase ainult adminile. Leping: `docs/KOKKUVOTE_MODEL.md` „Õpilase aju”.
+- Väikesed muudatused: `studentSummary.js` ekspordib `courseModules()` (courseSummary kasutab sama), `criteria[].points`; `studentVerdict.js` annab `points` edasi.
+- Failid: `crm-v2/src/features/students/{brainSummary.js,brainSummary.test.js,studentSummary.js,studentVerdict.js}`, `docs/KOKKUVOTE_MODEL.md`.
+- Kontrollid: vt PR-i kirjeldust (vitest students/learner/lesson-recording, lint).
+- Lõpetamata: PR 2/2 `agent/mozg-ui` (komponent + labor + ekraanipildid) on selle peal.
+- Järgmine ohutu samm: kontrollija vaatab PR 1 üle; PR 2 ühendatakse pärast seda.
+
 ## 2026-12-09 — Kõne profiilid: ainult üks versioon võrdluses + vanema kokkuvõte ilma graafikuta (agent/speech-version-fix)
 
 - Main kontrollitud: e910d37 (2026-12-09). Haru `agent/speech-version-fix`, draft-PR. Roll arendaja. Ainult sait: `firestore.rules` ja `functions/*` muutmata, deploy'd pole vaja.

@@ -107,7 +107,7 @@ function buildCriteria({ verdict, estimate, assignments, lessons, harjutaDays, n
       const nowRow = writingRow(assignments, now);
       trend = past && nowRow && past.items >= 8 ? delta(nowRow.pct, past.pct) : null;
     } else if (pct !== null) trend = estimate.skills.find((s) => s.key === key)?.trend ?? null;
-    return { key, label, pct, trend, noData: pct === null, basis: c?.basis || '' };
+    return { key, label, pct, trend, noData: pct === null, basis: c?.basis || '', points: Number.isFinite(c?.points) ? c.points : null };
   });
 }
 
@@ -281,18 +281,28 @@ function isCheckSheet(a, lessonsById) {
 }
 const pctOf = (score) => (Number.isFinite(score?.pct) ? score.pct : score?.total ? Math.round((Number(score.correct) / Number(score.total)) * 100) : null);
 
-export function courseSummary({ student, curriculum = [], assignments = [], lessons = [] }) {
-  const empty = { courseTitle: null, modulesTotal: null, modulesDone: null, currentModule: null, lastModuleCheck: null, noData: true };
+/**
+ * The course of the card's step (level → target) from Õppevara: { key, title, modules (with lessons), isDone(lesson) } —
+ * a lesson is done when held with the teacher or its three sheets are done. null when unknown / reached / not in Õppevara.
+ */
+export function courseModules({ student, curriculum = [], assignments = [], lessons = [] }) {
   const levels = estimateLevels(student || {});
   const est = coursePath(levels.level, levels.target);
-  if (!curriculum.length || !est.known || est.reached) return empty;
+  if (!curriculum.length || !est.known || est.reached) return null;
   const key = courseKeyFor(est.step, levels.subject);
   const entry = buildTopicCatalog(curriculum).levels.find((level) => level.key === key);
-  if (!entry?.modules?.length) return empty;
+  const modules = (entry?.modules || []).filter((m) => m.lessons.length);
+  if (!modules.length) return null;
   const map = progressMap(assignments);
   const held = heldCourseLessons(lessons);
-  const isDone = (lesson) => held.has(lesson.id) || lessonProgress(lesson.id, map).done === 3;
-  const modules = entry.modules.filter((m) => m.lessons.length);
+  return { key, title: entry.label || key, modules, isDone: (lesson) => held.has(lesson.id) || lessonProgress(lesson.id, map).done === 3 };
+}
+
+export function courseSummary({ student, curriculum = [], assignments = [], lessons = [] }) {
+  const empty = { courseTitle: null, modulesTotal: null, modulesDone: null, currentModule: null, lastModuleCheck: null, noData: true };
+  const found = courseModules({ student, curriculum, assignments, lessons });
+  if (!found) return empty;
+  const { modules, isDone } = found;
   const done = modules.filter((m) => m.lessons.every(isDone)).length;
   // the module of the newest held course lesson, else the first module not done
   const newestHeld = [...lessons].filter((l) => l.topicLessonId && isHeld(l)).sort((a, b) => day(b.date).localeCompare(day(a.date)))
@@ -302,7 +312,7 @@ export function courseSummary({ student, curriculum = [], assignments = [], less
   const check = assignments.filter((a) => isCheckSheet(a, lessonsById) && pctOf(a.score) !== null).sort((a, b) => time(b.completedAt) - time(a.completedAt))[0];
   const checkPct = check ? pctOf(check.score) : null;
   return {
-    courseTitle: entry.label || key, modulesTotal: modules.length, modulesDone: done,
+    courseTitle: found.title, modulesTotal: modules.length, modulesDone: done,
     currentModule: current ? { key: current.key, title: current.label } : null,
     lastModuleCheck: check ? { pct: checkPct, grade: suggestedGrade(checkPct), title: clean(check.title), date: day(check.completedAt) } : null,
     noData: false,
