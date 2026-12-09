@@ -80,8 +80,10 @@ export default [
     accent: "the highest-priority risk cell and its preparedness action",
     text: [],
     learningJob: "express degrees of certainty, compare impact and probability and prioritise proportionate preparation",
-    alt: "Liis ja Viktor paigutavad neli kriisiriski tõenäosuse ning mõju maatriksisse.",
+    alt: "Kaks valla töötajat paigutavad neli kriisiriski tõenäosuse ning mõju maatriksisse.",
     caption: "Pilt 1. Riskihinnang ühendab ebakindluse, mõju ja ettevalmistuse.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Milline risk on pildil kõige suurema mõjuga?", "Miks tuleb valmistuda ka ebatõenäoliseks sündmuseks?", "Millise riski jaoks oled sina oma kodus valmis?"],
   },
   {
     id: "est-c1-097-kasuta-1",
@@ -92,8 +94,10 @@ export default [
     accent: "the synthesis diagram supporting the speaker's central thesis",
     text: [],
     learningJob: "synthesise multiple sources into a public argument and respond calmly to a critical question",
-    alt: "Anna esitab tulevikuvisiooni, sünteesib kolm allikat ja vastab Markuse kriitilisele küsimusele.",
+    alt: "Esineja ühendab konverentsil kolm allikat üheks teesiks ja vastab kolleegi kriitilisele küsimusele.",
     caption: "Pilt 1. C1 ettekanne ühendab allikad selgeks teesiks.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Kuidas on pildil kolm allikat omavahel seotud?", "Miks usaldab publik esinejat, kes näitab ka teist poolt?", "Millest sina tööl või koolis ettekande peaksid?"],
   },
   {
     id: "est-c1-098-kasuta-1",
@@ -104,8 +108,10 @@ export default [
     accent: "the diagnosis path connecting one error to its reason and correction strategy",
     text: [],
     learningJob: "classify language errors, explain their likely cause and choose a prevention strategy",
-    alt: "Anna ja Jaan diagnoosivad kliendikirja vead ning seovad parandused kontrollivõtetega.",
+    alt: "Kaks kolleegi diagnoosivad kliendikirja vead ning seovad parandused kontrollivõtetega.",
     caption: "Pilt 1. Veaparandus algab veatüübi ja põhjuse mõistmisest.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Milliseid veatüüpe näitavad pildil kaardid?", "Miks võib väike keeleviga kliendi usaldust kahjustada?", "Milline viga kordub sinu enda kirjades?"],
   },
   {
     id: "est-c1-099-kasuta-1",
@@ -116,8 +122,10 @@ export default [
     accent: "the integrated grammar map connecting the five structures into one coherent text",
     text: [],
     learningJob: "select several grammar resources for meaning and revise a flat text into a precise coherent whole",
-    alt: "Liis ja Sofia ühendavad objekti, ajad, kõneviisid, kesksõnad ning tegumoe sidusaks tekstiks.",
+    alt: "Kaks õppijat ühendavad objekti, ajad, kõneviisid, kesksõnad ning tegumoe sidusaks tekstiks.",
     caption: "Pilt 1. C1 grammatika toimib tekstis ühtse süsteemina.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Mis muutub pildil, kui laused seotakse tervikuks?", "Miks hinnatakse eksamil ka teksti sidusust?", "Milline grammatika on sinu jaoks eksamil kõige raskem?"],
   },
   {
     id: "est-c1-100-kasuta-1",
@@ -130,5 +138,7 @@ export default [
     learningJob: "review course-wide evidence, identify a remaining priority and formulate a sustainable post-course plan",
     alt: "Õppijad vaatavad C1 arengukaarti ning valivad järgmise isikliku keele-eesmärgi.",
     caption: "Pilt 1. Kursuse lõpp avab iseseisva keelekasutuse järgmise tee.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Millised teed koonduvad pildil arengukaardi keskele?", "Mida tähendab iseseisev keelekasutus pärast kursust?", "Milline on sinu järgmine samm eesti keeles?"],
   },
 ];

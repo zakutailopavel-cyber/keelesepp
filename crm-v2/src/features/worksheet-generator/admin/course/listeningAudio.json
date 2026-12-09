@@ -4549,6 +4549,16 @@
     "seconds": 228.1,
     "hash": "97e0361f75ff207880abe6e954b3683883908f82"
   },
+  "est-c1-096:c1_096_d_forecastb": {
+    "src": "/audio/est-c1-096/c1_096_d_forecastb.mp3",
+    "seconds": 206.4,
+    "hash": "ed6af0e38a46b63fb4b36e56137246ddddc4bf1b"
+  },
+  "est-c1-097:c1_097_d_lectureb": {
+    "src": "/audio/est-c1-097/c1_097_d_lectureb.mp3",
+    "seconds": 216,
+    "hash": "44a6d61b881b118034d801f7cd9a11d176b2905a"
+  },
   "est-c1-099:c1_099_d_l1": {
     "src": "/audio/est-c1-099/c1_099_d_l1.mp3",
     "seconds": 162,
