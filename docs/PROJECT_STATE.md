@@ -1,3 +1,12 @@
+## 2026-12-10 — Süsteemi kaart: ühenduvuse audit (agent/system-map)
+
+- Main kontrollitud: 2b8eba3 (2026-12-10). Haru `agent/system-map`, draft-PR. Roll kontrollija. Ainult docs; kood, reeglid, funktsioonid ja andmed muutmata; production loeti ainult lugemiseks.
+- Tulemus: `docs/SYSTEM_MAP.md` — voogude skeem, tabel mehhanism → tarbija → seis, dublid, täituvus 72 aktiivse õpilase seas, 10 parandust.
+- Suurim leid: Harjutuses 14 päeva jooksul aktiivsest 15-st näevad töötajate riskiloend ja „õpilase pilt” 1 (loevad vana `practice.days`, mitte `learnDays`).
+- Kontrollid: koodi lugemine + productioni koondpäringud; teste ega buildi ei käivitatud (koodi ei muudetud).
+- Riskid: „lugejat ei leitud” põhineb staatilisel otsingul — enne eemaldamist kontrollida uuesti.
+- Järgmine ohutu samm: arendaja teeb paranduse nr 1 eraldi PR-is.
+
 ## 2026-12-09 — Keeleprofiil samm 2: tase · % taseme sees + Harno üldtase (agent/level-percent)
 
 - Main kontrollitud: 4660077 (2026-12-09). Haru `agent/level-percent`, draft-PR. Roll arendaja. Ainult puhtad funktsioonid + docs: liides, reeglid, funktsioonid ja Firestore'i andmed muutmata; deploy'd pole vaja.
