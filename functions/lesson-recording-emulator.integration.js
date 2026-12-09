@@ -117,7 +117,7 @@ test('a teacher asks the school Mac for sentences; only the asker reads the answ
   assert.equal(patchRes.status, 403, 'the browser does not answer');
 });
 
-test('the pet lesson numbers: the learner reads his own, nobody writes from the browser', async () => {
+test('the pet lesson numbers: the learner reads his own, the browser never creates them', async () => {
   if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT });
   const teacher = await account('teacher');
   const learner = await account('student');
@@ -200,4 +200,58 @@ test('„Pole viga”: the recording teacher or an admin marks errors; the Mac c
   assert.equal(await del(teacher, 'inv-pv_1_eabc'), 200, 'undo');
   assert.equal(await del(teacher, 'inv-pv_1_ehij'), 200, 'the recording teacher undoes an admin mark');
   assert.equal(await del(teacher, 'inv-pv_1_enone'), 200, 'undo of a copy already gone');
+});
+
+// „Harjutusse lähevad” (owner 2026-12-09): the admin or the lesson's teacher turns a sentence off/on in `hidden`;
+// the value is { byUid: own uid, at: serverTimestamp() }, nothing else in the document changes, ≤ 10 keys.
+test('petLessonStats: only the lesson teacher or an admin changes `hidden`, nothing else', async () => {
+  if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT });
+  const teacher = await account('teacher');
+  const otherTeacher = await account('teacher');
+  const boss = await account('admin');
+  const learner = await account('student');
+  const parent = await account('parent');
+  const doc = `projects/${PROJECT}/databases/(default)/documents/petLessonStats/les-h`;
+  await admin.firestore().doc('petLessonStats/les-h').set({ studentId: 's1', studentUid: learner.uid, teacherUid: teacher.uid, share: 70, practice: [{ said: 'Mina lähen koolis.', corrected: 'Mina lähen kooli.' }] });
+  // as the app writes it: updateDoc(ref, { 'hidden.<key>': { byUid, at: serverTimestamp() } })
+  const hide = (who, key, byUid = who.uid, server = true) => fetch(`${base}:commit`, {
+    method: 'POST', headers: { Authorization: `Bearer ${who.token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ writes: [{
+      update: { name: doc, fields: { hidden: enc({ [key]: server ? { byUid } : { byUid, at: 'eile' } }) } },
+      updateMask: { fieldPaths: [`hidden.${key}`] },
+      ...(server ? { updateTransforms: [{ fieldPath: `hidden.${key}.at`, setToServerValue: 'REQUEST_TIME' }] } : {}),
+    }] }),
+  }).then((r) => r.status);
+  const patchStats = (who, data) => fetch(`${base}/petLessonStats/les-h?${Object.keys(data).map((k) => `updateMask.fieldPaths=${k}`).join('&')}`, {
+    method: 'PATCH', headers: { Authorization: `Bearer ${who.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fields(data) }),
+  }).then((r) => r.status);
+  const stored = async () => (await admin.firestore().doc('petLessonStats/les-h').get()).data();
+
+  assert.equal(await hide(teacher, 'k1'), 200);
+  assert.equal((await stored()).hidden.k1.byUid, teacher.uid);
+  assert.equal(await hide(boss, 'k2'), 200);
+  // not the lesson's teacher, the student, a parent: refused
+  assert.equal(await hide(otherTeacher, 'k3'), 403);
+  assert.equal(await hide(learner, 'k3'), 403);
+  assert.equal(await hide(parent, 'k3'), 403);
+  // someone else's uid or a made-up time: refused
+  assert.equal(await hide(teacher, 'k3', boss.uid), 403);
+  assert.equal(await hide(teacher, 'k3', teacher.uid, false), 403);
+  // other fields stay as the Mac wrote them
+  assert.equal(await patchStats(teacher, { share: 100 }), 403);
+  assert.equal(await patchStats(boss, { practice: [] }), 403);
+  // turning back on: the key goes away, the other hidden entry stays untouched
+  const h = (await stored()).hidden;
+  assert.equal(await fetch(`${base}/petLessonStats/les-h?updateMask.fieldPaths=hidden`, {
+    method: 'PATCH', headers: { Authorization: `Bearer ${teacher.token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields: { hidden: { mapValue: { fields: { k2: { mapValue: { fields: { byUid: { stringValue: h.k2.byUid }, at: { timestampValue: h.k2.at.toDate().toISOString() } } } } } } } } }),
+  }).then((r) => r.status), 200);
+  assert.deepEqual(Object.keys((await stored()).hidden), ['k2']);
+  // at most 10 sentences off
+  for (let i = 0; i < 9; i += 1) assert.equal(await hide(teacher, `m${i}`), 200);
+  assert.equal(await hide(teacher, 'm9'), 403);
+  // the parent still does not read the document; creating or deleting stays the Mac's job
+  assert.equal(await fetch(`${base}/petLessonStats/les-h`, { headers: { Authorization: `Bearer ${parent.token}` } }).then((r) => r.status), 403);
+  assert.equal(await fetch(`${base}/petLessonStats/les-h`, { method: 'DELETE', headers: { Authorization: `Bearer ${boss.token}` } }).then((r) => r.status), 403);
+  assert.equal(await fetch(`${base}/petLessonStats?documentId=les-new`, { method: 'POST', headers: { Authorization: `Bearer ${boss.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fields({ studentUid: learner.uid, teacherUid: boss.uid }) }) }).then((r) => r.status), 403);
 });

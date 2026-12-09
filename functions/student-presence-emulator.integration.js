@@ -56,6 +56,8 @@ test('last visit and the practice result on the own account only', async () => {
   assert.equal(await patch(learner, learner.uid, 'practice', enc({ errorsDate: '2026-10-23', stars: 5 })), 403);
   assert.equal(await patch(learner, learner.uid, 'practice', enc({ days: Array.from({ length: 61 }, () => '2026-10-23') })), 403);
   assert.equal(await patch(other, learner.uid, 'practice', enc({ errorsDate: '2026-10-23', errorsPct: 10 })), 403);
+  // „Harjuta õpilase enda lausetest” (owner 2026-12-09): repeats of the own lesson sentences live under practice.own
+  assert.equal(await patch(learner, learner.uid, 'practice', enc({ errorsDate: '2026-10-23', own: { k1: { step: 1, next: '2026-10-26' } } })), 200);
 });
 
 // „Täna” (crm-v2/src/features/practice/progress.js): today's steps and practice XP, capped per day, only growing
