@@ -4,7 +4,7 @@
 // React. An estimate from the lesson recordings, never an exam result (the block says so).
 import { coursePath } from '../students/levelProgress.js';
 import { mainSubject } from '../students/subjects.js';
-import { ANCHORS, MIN_PROFILE_VERSION, MIN_WORDS, WEIGHTS, WINDOW_DAYS, speechLevel, stepIndex, stepLabel } from './speechLevel.js';
+import { ANCHORS, MIN_PROFILE_VERSION, MIN_WORDS, STEPS, WEIGHTS, WINDOW_DAYS, speechLevel, stepIndex } from './speechLevel.js';
 
 // the score where a level starts (speechLevel.ANCHORS: A2 = 2, B1 = 3, B2 = 4); C1 is above the formula's scale
 export const TARGET_SCORE = { A2: 2, B1: 3, B2: 4 };
@@ -12,6 +12,7 @@ const ANCHOR_INDEX = { A2: 0, B1: 1, B2: 2 };
 // the step labels and where each starts on the scale (speechLevel.STEPS)
 export const STEP_STARTS = [[1.67, 'A2−'], [2, 'A2'], [2.33, 'A2+'], [2.67, 'B1−'], [3, 'B1'], [3.33, 'B1+'], [3.67, 'B2−'], [4, 'B2']];
 const MAX_MONTHS = 6;
+const STEP_WORDS = ['', 'üks', 'kaks', 'kolm', 'neli', 'viis', 'kuus', 'seitse'];
 const ETA_MAX_DAYS = 730;
 
 export const MEASURES = {
@@ -58,7 +59,7 @@ function monthPoints(recordings, at) {
   for (;;) {
     const end = Math.min(Date.UTC(y, m + 1, 1) - 1, now);
     const lv = speechLevel(recordings, { at: new Date(end) });
-    if (lv.lessons) out.push({ key: `${y}-${m + 1}`, month: MONTH[m], year: y, at: end, score: lv.score, label: stepLabel(lv.score), text: lv.text, lessons: lv.lessons, per: lv.per, current: end === now });
+    if (lv.lessons) out.push({ key: `${y}-${m + 1}`, month: MONTH[m], year: y, at: end, score: lv.score, label: lv.level || lv.step, text: lv.text, lessons: lv.lessons, per: lv.per, current: end === now });
     if (end === now) break;
     m += 1;
     if (m === 12) { m = 0; y += 1; }
@@ -81,9 +82,9 @@ function targetRows(per, to) {
 }
 
 // when the target is reached at the pace of the months shown (null text when the estimate is preliminary)
-function eta(points, score, targetScore, at, confidence) {
+function eta(points, score, targetScore, at, confidence, reached) {
   if (confidence === 'esialgne') return null;
-  if (score >= targetScore) return { reached: true, text: 'siht on käes' };
+  if (reached) return { reached: true, text: 'siht on käes' };
   const first = points[0];
   const last = points.at(-1);
   const days = last && first ? (last.at - first.at) / 864e5 : 0;
@@ -126,12 +127,14 @@ export function speechLevelView(recordings = [], { at = new Date(), target = nul
   const rows = target ? targetRows(now.per, target.to) : null;
   let goal = null;
   if (target) {
-    const reached = now.score >= targetScore;
-    const steps = reached ? 0 : Math.max(1, stepIndex(targetScore) - stepIndex(now.score));
-    const here = stepLabel(now.score);
+    // from the step the tile shows (speechLevel's exact score), not from the rounded score: 2,668 is A2+, not B1−
+    const toIndex = stepIndex(targetScore);
+    const reached = now.stepIndex >= toIndex;
+    const steps = reached ? 0 : toIndex - now.stepIndex;
+    const path = reached ? [] : STEPS.slice(now.stepIndex, toIndex + 1).map(([, label]) => label);
     goal = { ...target, score: targetScore, reached, steps, rows, ok: rows.filter((r) => r.ok).length,
-      distance: reached ? `Siht ${target.to} on hinnangu järgi käes.` : `Sihini veel ${steps === 1 ? 'üks samm' : `${steps} sammu`} (${here} → ${target.to})`,
-      eta: eta(points, now.score, targetScore, at, now.confidence) };
+      distance: reached ? `Siht ${target.to} on hinnangu järgi käes.` : `Sihini veel ${STEP_WORDS[steps] || steps} ${steps === 1 ? 'samm' : 'sammu'} (${path.join(' → ')})`,
+      eta: eta(points, now.score, targetScore, at, now.confidence, reached) };
   }
   return {
     text: now.text, level: now.level, score: now.score, range: now.range, rangeText: now.range[0] === now.range[1] ? now.range[0] : `${now.range[0]} … ${now.range[1]}`,

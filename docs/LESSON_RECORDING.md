@@ -231,6 +231,11 @@ five ways the v1 profile misleads; `profile.py` `VERSION = 2` fixes them:
 - One sentence: up to 2 measures whose score rose ≥ 0.2 since the first month shown; the brake = the weakest measure
   still under the target bar (without a target: the weakest).
 - Always the line „Hinnang tundide salvestuste põhjal, mitte eksam”.
+- One step everywhere (fix 2026-12-09): the tile, the chart point labels and „Sihini veel …” all take the step of the
+  **exact** score (`speechLevel().step` / `.stepIndex`, = `text` when the range is narrow), never `stepLabel(score)` of
+  the rounded `score` (2,668 is A2+, but rounded 2,67 would be B1−). Steps count from that step to the target's start
+  and list every step: „Sihini veel kaks sammu (A2+ → B1− → B1)”; „siht käes” also from the step. The point's height
+  stays on the score. With a wide range the chart point shows the central step.
 
 **Backfill** (`tools/lesson-transcriber/profile-backfill.js`): computes v2 for every analysed Estonian lesson's first
 part. DRY-RUN by default (prints old → new numbers only, no sentences); `--write` (owner's yes) overwrites only

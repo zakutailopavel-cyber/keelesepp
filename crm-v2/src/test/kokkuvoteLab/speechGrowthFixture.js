@@ -32,3 +32,17 @@ export function speechGrowthRecordings({ count = 24, thin = true } = {}) {
   }
   return out;
 }
+
+// fictional lessons whose every measure sits at the same level-scale score `score` (speechLevel.ANCHORS, A2 → B1), so the
+// level is exactly `score` with no spread: for the step start boundary (2,668 is still A2+, 2,672 already B1−)
+export function speechBoundaryRecordings(score = 2.668, { count = 6, at = Date.parse('2026-12-08T12:00:00Z') } = {}) {
+  const v = (a, b) => a + (score - 2) * (b - a);
+  const base = fictionalProfile({ words: 400, avg: v(5, 7), share: v(5, 18), caseKinds: v(5, 8), per100: v(10, 6) });
+  const profile = { ...base, version: 2, sentenceLength: { ...base.sentenceLength, avg: v(5, 7) }, subordinate: { ...base.subordinate, share: v(5, 18) },
+    caseKinds: v(5, 8), tenseKinds: v(1, 3), errorsPer100: v(10, 6), vocabulary: { ...base.vocabulary, aboveA1: v(20, 35) } };
+  return Array.from({ length: count }, (_, i) => {
+    const id = `piir-${i + 1}`;
+    return { id, invitationId: id, status: 'done', language: 'et', title: 'Tund', startedAt: new Date(at - (i * 5 + 1) * 864e5).toISOString(),
+      transcript: [{ speaker: 'student', text: 'Ma elan Tallinnas.', startMs: 0 }], analysis: { errors: [], profile } };
+  });
+}
