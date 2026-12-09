@@ -1,6 +1,6 @@
 ## 2026-12-09 — „Harjuta õpilase enda lausetest”, PR 1/3: Mac kirjutab uued väljad (agent/harjuta-own-1)
 
-- Main kontrollitud: f45ad4d (2026-12-09). Haru `agent/harjuta-own-1`, draft-PR (number PR-is). Roll arendaja; midagi ei avaldatud, Macile ei paigaldatud, reegleid ega functions'it ei muudetud.
+- Main kontrollitud: f45ad4d (2026-12-09). Haru `agent/harjuta-own-1`, draft-PR #1651. Roll arendaja; midagi ei avaldatud, Macile ei paigaldatud, reegleid ega functions'it ei muudetud.
 - Omanik kiitis maketi heaks 2026-12-09; vaikimisi: õpilasele järgmisel päeval kell 8:00, kuni 6 lauset, kordus 1 → 3 → 7 päeva (kordus = PR 3).
 - Tehtud (`tools/lesson-transcriber/analysis.js`): `petLessonStats.practice[]` — kuni 6 õpilase lauset, valik nagu `errorHomework.js` `ownRows` (`petPractice` / `practiceProblem`: 3–22 sõna, parandus ≤ ⅓, mitte unsure, mitte õpetaja recast, mitte „Pole viga” esimese osa `errorReview` järgi, kordused välja, tunni põhiteema ees, siis tunni järjekorras). Igal real lisaks `key` (= CRM-i `errorKey`, test võrdleb mõlemat), `kind`, `topic` (Maci teemavõti), `rule` (RULE_CARDS id: order → word-order, cases → locatives, form → forms, muu → ''), `startMs`, `span` (muudetud sõnade vahemik). Dokumendis `teacherUid` ja `visibleFrom` (järgmine hommik 8:00 Tallinna aja järgi). `index.js`: kirjutamine `merge: true`, et PR 3 väli `hidden` uuel analüüsil alles jääks.
 - Vanad dokumendid (`{ said, corrected }`, ilma `visibleFrom`-ita) jäävad samaks; kabinet (`ownSentences.js`) loeb endiselt ainult `said` / `corrected`.
