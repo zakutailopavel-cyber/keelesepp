@@ -16,9 +16,11 @@ describe('KokkuvoteTab — full data (fictional learner)', () => {
     expect(screen.getByText(/Viimase 30 päeva põhjal · \d+ tundi/)).toBeInTheDocument();
     // „Õpilase aju”: five lamps, three next steps, „Mida veel ei tea”; the 8 rows open from a lamp
     expect(document.querySelectorAll('.brain-lamp')).toHaveLength(5);
-    // 2 recorded lessons, 1–2 points for grammar: only one language lamp is firm → „Esialgne pilt”, no steps (B5)
+    // 2 recorded lessons, 1–2 points for grammar: only one language lamp is firm → „Esialgne pilt” (B5); the next lesson
+    // and the check stay (N4)
     expect(screen.getByText(/^Esialgne pilt: \d+ tundi/)).toBeInTheDocument();
-    expect(screen.queryByText('Järgmised 3 sammu')).toBeNull();
+    expect(screen.getByText('Järgmised sammud')).toBeInTheDocument();
+    expect(screen.getAllByText(/^Järgmine tund · /).length).toBe(1);
     expect(screen.getByText('Mida veel ei tea')).toBeInTheDocument();
     expect(document.querySelectorAll('.kokkuvote-crit')).toHaveLength(0);
     fireEvent.click(screen.getByRole('button', { name: 'Kõik 8 kriteeriumi' }));
@@ -112,6 +114,7 @@ describe('KokkuvoteTab — no data', () => {
     await screen.findByText('Viis suurt kriteeriumi', {}, { timeout: 4000 });
     expect(screen.getByText('Esialgne pilt: 2 tundi, 1 tööleht, salvestusi pole. Kindla järelduse jaoks on vaja veel 3 tundi ja 2 töölehte.')).toBeInTheDocument();
     expect(screen.queryByText('Järgmised 3 sammu')).toBeNull();
+    expect(screen.queryByText(/^Harjuta · /)).toBeNull();
     [...document.querySelectorAll('.brain-lamp, .brain-miss li, .brain-hero')].forEach((el) => expect(el.textContent).not.toMatch(/\b0 ?%/));
   });
 });

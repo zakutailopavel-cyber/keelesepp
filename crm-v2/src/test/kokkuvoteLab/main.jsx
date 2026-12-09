@@ -19,6 +19,7 @@ import { speechBoundaryRecordings, speechGrowthRecordings } from './speechGrowth
 //   /kokkuvote-lab.html?view=real    the shapes of the production data (kontrollija 2026-12-09): two subjects (Eesti +
 //                                    Inglise keel), an English sheet stored with the main subject, a „Suuline osa” side
 //                                    lesson held last, a card whose level does not lead to the course held (B1 → B2 card)
+//   &card=A1-B1                        the card's level and target (with view=growth&score=2.5: the N2 scale to B1)
 //   &role=teacher                      the tab as a teacher sees it (no „Kõne areng”, „Rääkimine” from the sheets only)
 const params = new URLSearchParams(globalThis.location.search);
 const fx = kokkuvoteFixture();
@@ -28,7 +29,9 @@ const fresh = params.get('view') === 'new';
 const real = params.get('view') === 'real';
 const count = Number(params.get('lessons')) || 24;
 const base = fresh ? fx.newStudent : real ? fx.realStudent : fx.student;
-const student = params.get('target') === 'none' ? { ...base, level: '', targetLevel: '' } : base;
+// &card=A1-B1: the card's level and target (N2: the scale to a target beyond the course step)
+const card = /^([ABC][12])-([ABC][12])$/.exec(params.get('card') || '');
+const student = params.get('target') === 'none' ? { ...base, level: '', targetLevel: '' } : card ? { ...base, level: card[1], targetLevel: card[2] } : base;
 const repository = real ? fx.realRepository : fresh ? fx.newRepository : empty ? fx.emptyRepository : growth ? { ...fx.repository, recordings: async () => (params.get('score') ? speechBoundaryRecordings(Number(params.get('score'))) : [...(await fx.repository.recordings()), ...speechGrowthRecordings({ count })]) } : fx.repository;
 
 createRoot(document.getElementById('root')).render(<MemoryRouter><main className="page-content" style={{ maxWidth: 1180 }}>

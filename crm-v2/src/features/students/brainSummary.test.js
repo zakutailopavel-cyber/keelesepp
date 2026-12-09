@@ -57,7 +57,7 @@ describe('buildBrainSummary — admin', () => {
     expect(b.thin).toBe(false);
     expect(b.hero.sentence).toMatch(/^Mari on A2\+ … B1 piiril ja liigub B1 poole\./);
     // nothing lags behind his own average with a firm confidence: no brake; Harjuta in plain words, not its items (B11)
-    expect(b.hero.sentence).toMatch(/Rääkimine kasvab\. Harjutas kordab 2 asja toimunud tundidest\.$/);
+    expect(b.hero.sentence).toMatch(/Rääkimine kasvab\. Harjutuses kordame 2 asja toimunud tundidest\.$/);
     expect(b.hero.sentence).not.toMatch(/retsept|palavik|\.\./);
     expect(b.goal.kind).toBe('speech');
     expect(b.goal.ticks.map((t) => t.label)).toEqual(['A2', 'A2+', 'B1−', 'B1']);

@@ -187,6 +187,13 @@ function groupOf(wrong, right, fallback) {
   return fallback;
 }
 
+// a sheet task label that is an instruction, not a kind of error (N8 2026-12-09): empty, shorter than 3 letters, a
+// sentence („Paranda vead.”), or an answer pattern with an arrow („jah → ei”)
+export const isInstruction = (task) => {
+  const t = clean(task);
+  return t.replace(/[^\p{L}]/gu, '').length < 3 || /[.!?]$/.test(t) || /→|->/.test(t);
+};
+
 /**
  * Recurring error types since the window start: recordings (`analysis.errors` {said, corrected, kind, unsure}) and
  * worksheet `errorLog` entries ({key, answer} of the sheet studio — read through `describe`, or the older
@@ -221,7 +228,10 @@ export function recurringMistakes({ grouped = [], assignments = [], since = '', 
       const right = clean(d ? d.expected : entry?.correct ?? entry?.expected);
       if (!wrong || wrong === '(vastamata)' || !right) return;
       const task = clean(d?.task || entry?.blockLabel || '').replace(/^Ülesanne \d+\s*·\s*/, '');
-      add(groupOf(wrong, right, { key: `task:${task.toLocaleLowerCase('et') || 'tööleht'}`, label: task || 'Töölehe ülesanne' }), wrong, right, 'sheet');
+      const group = groupOf(wrong, right, null);
+      // no grammar rule and the task is a sheet's instruction („Paranda vead.”, „jah → ei.”) or empty: not an error type (N8)
+      if (!group && isInstruction(task)) return;
+      add(group || { key: `task:${task.toLocaleLowerCase('et')}`, label: task }, wrong, right, 'sheet');
     });
   }
   return [...groups.values()]
@@ -308,36 +318,48 @@ function cardCourse(student, catalog) {
   return entry ? { key, title: entry.label || key } : null;
 }
 
-// the course most of his held course lessons belong to (≥ HELD_MAJORITY of them); null when too few
+// the course of his newest held main-line lessons (N1 2026-12-09: a learner moved on from A2→B1 diagnostics to B1→B2
+// is on B1→B2, however many old lessons he has): the RECENT_SPINE newest held spine lessons (journal date), the course
+// with most of them; a tie → the card's course when it is one of the tied, else the course of the newest lesson.
+// At least HELD_MAJORITY held spine lessons of that course among them; else null (the card decides).
 export const HELD_MAJORITY = 2;
-function heldCourse(lessons, catalog) {
+export const RECENT_SPINE = 3;
+function heldCourse(lessons, catalog, raw, cardKey = '') {
+  const seen = new Set();
+  const recent = [...lessons].filter((l) => l?.topicLessonId && isHeld(l))
+    .sort((a, b) => day(b.date).localeCompare(day(a.date)))
+    .map((l) => ({ id: l.topicLessonId, level: catalog.byId.get(l.topicLessonId)?.level }))
+    .filter((l) => l.level && isSpineLesson({ id: l.id }, raw.get(l.id)) && !seen.has(l.id) && seen.add(l.id))
+    .slice(0, RECENT_SPINE);
+  if (!recent.length) return null;
   const counts = new Map();
-  for (const id of heldCourseLessons(lessons)) {
-    const level = catalog.byId.get(id)?.level;
-    if (level) counts.set(level, (counts.get(level) || 0) + 1);
-  }
-  const [key, count] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0] || [];
-  if (!key || count < HELD_MAJORITY) return null;
+  for (const l of recent) counts.set(l.level, (counts.get(l.level) || 0) + 1);
+  const top = Math.max(...counts.values());
+  const tied = [...counts.keys()].filter((k) => counts.get(k) === top);
+  const key = tied.length === 1 ? tied[0] : tied.includes(cardKey) ? cardKey : recent[0].level;
+  // the whole history of that course must have ≥ HELD_MAJORITY lessons (one lesson is not a course yet)
+  const total = [...heldCourseLessons(lessons)].filter((id) => catalog.byId.get(id)?.level === key && isSpineLesson({ id }, raw.get(id))).length;
+  if (total < HELD_MAJORITY) return null;
   const entry = catalog.levels.find((level) => level.key === key);
-  return entry ? { key, title: entry.label || key, count } : null;
+  return entry ? { key, title: entry.label || key, count: total } : null;
 }
 
 /**
  * The learner's course from Õppevara: { key, title, modules (main line, with lessons), side (side modules), isDone(lesson),
  * card: { key, title } | null, mismatch } — a lesson is done when held with the teacher or its three sheets are done.
- * The course is the one most held course lessons belong to (B6: a card left at A2→B1 while the teacher holds B1→B2
- * lessons); when that differs from the card's step, `mismatch` is true and the card's course is in `card`. No held
+ * The course is the one of his newest held main-line lessons (heldCourse, N1; B6: a card left at A2→B1 while the
+ * teacher holds B1→B2 lessons); when that differs from the card's step, `mismatch` is true and the card's course is in `card`. No held
  * course lessons → the card's step. null when neither is known or the course is not in Õppevara.
  */
 export function courseModules({ student, curriculum = [], assignments = [], lessons = [] }) {
   if (!curriculum.length) return null;
   const catalog = buildTopicCatalog(curriculum);
   const card = cardCourse(student, catalog);
-  const held = heldCourse(lessons, catalog);
+  const raw = new Map(curriculum.map((c) => [c?.id, c]));
+  const held = heldCourse(lessons, catalog, raw, card?.key || '');
   const chosen = held || card;
   if (!chosen) return null;
   const entry = catalog.levels.find((level) => level.key === chosen.key);
-  const raw = new Map(curriculum.map((c) => [c?.id, c]));
   const all = (entry?.modules || []).filter((m) => m.lessons.length);
   const isSpineModule = (m) => m.lessons.some((l) => isSpineLesson(l, raw.get(l.id)));
   const modules = all.filter(isSpineModule);

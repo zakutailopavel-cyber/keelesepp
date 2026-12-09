@@ -1,3 +1,12 @@
+## 2026-12-09 — „Õpilase aju”, teine ring päris andmete järgi N1–N10 (agent/mozg-fix-round2)
+
+- Main kontrollitud: 88a2238 (2026-12-09). Haru `agent/mozg-fix-round2`, draft-PR. Roll arendaja. Ainult sait: reeglid, funktsioonid, Firestore'i andmed muutmata, deploy'd pole vaja.
+- Allikas: kontrollija aruanne 20261209-1848, osa 2. N1 kursus viimase 3 põhiliini tunni järgi; N2 skaala pealkiri = skaala samm, marker < 100 % enne kaardi sihti; N3 tähtajata kodutöö → lamp „Harjuta”; N4 `thin` ühistel andmetel, „Järgmine tund” + „Kontroll” jäävad; N5 üks keelelamp → „X % teest sihini — võrrelda pole veel millegagi”, langus ≥ 15 p.p. lausesse; N6 kirjutamine fakt + pidurdaja kandidaat; N7 kaks lauset, „Harjutuses kordame”; N8 töölehe juhendid pole veatüüp; N9 aeg sihini aastaaja vahemikuna, ≥ 3 täis kuud, 3 punkti silumine; N10 „—”, „tulemust pole salvestatud”, kaardi/kõne lahknevus (admin), „Harjuta konto puudub”, usaldus ≤ keskmine 2/4 suunaga, õpetajale kõne taset ei nimetata.
+- Failid: `crm-v2/src/features/students/{brainSummary.js,studentSummary.js,BrainBlock.jsx,KokkuvoteTab.jsx,brainRound2.test.js,brainLogic.test.js,brainSummary.test.js,brainRealShapes.test.js,KokkuvoteTab.test.jsx}`, `crm-v2/src/test/kokkuvoteLab/main.jsx` (`&card=`), `docs/KOKKUVOTE_MODEL.md`, `docs/review/mozg-fix-round2-2026-12/*.png`.
+- Kontrollid: vitest students/learner/lesson-recording → 82 faili, 617 testi läbi; `npm run lint` → 0 viga (117 vana hoiatust); `npm run build` → läbi; Playwright labor 1200 / 390 px.
+- Piirangud: `thin` — admini kindel kõne tase võib pildi kindlaks teha ka siis, kui õpetajal on see esialgne (admin näeb rohkem, mitte vähem); lävendid RECENT_SPINE 3, FALL_PCT 15, CARD_GAP_STEPS 2, ETA müra ±0,05 on eeldused. Õpetaja kursuse skaala „0 %” 12–18 tunniga (moodul loeb ainult täis moodulit) jäi muutmata.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle ja kordab päris andmete kontrolli samadel 14 kaardil.
+
 ## 2026-12-09 — „Õpilase aju” parandused päris andmete järgi, PR B: hindamise loogika (agent/mozg-fix-logic)
 
 - Main kontrollitud: 569572e (2026-12-09). Haru `agent/mozg-fix-logic` PR A (`agent/mozg-fix-data`, #1667) peal, draft-PR. Roll arendaja. Ainult sait: reeglid, funktsioonid, andmed muutmata.
