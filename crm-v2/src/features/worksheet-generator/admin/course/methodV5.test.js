@@ -8,6 +8,8 @@ import { depthProblems } from '../../../worksheet-studio/didactics/depth.js';
 import { RUBRIC_SCALES } from '../../../worksheet-studio/engine/blocks/harnoScales.js';
 import STRICT_V5 from './strictModulesV5.json';
 import BASELINE_C1 from './methodV5BaselineC1.json';
+import BASELINE_EN from './methodV5BaselineEn.json';
+import BASELINE_ENB2 from './methodV5BaselineEnB2.json';
 
 // Methodology v5 „lesson budget” (docs/METHODOLOGY_B1_B2_V5.md §6): a B1 / B2 module listed in strictModulesV5.json
 // passes every gate G1–G13. A module is switched on when it is rewritten; before that,
@@ -41,6 +43,18 @@ describe('methodV5BaselineC1.json: the C1 backlog', () => {
   it.each(c1.map((m) => [m.MODULE.id, m]))('%s does not grow (lower it with method-v5.mjs --course c1 --write-baseline)', (id, m) => {
     const { problems } = methodV5Report(m);
     expect(problems.length, `${id}: ${problems.length} v5 violations, baseline ${BASELINE_C1[id].total}`).toBeLessThanOrEqual(BASELINE_C1[id].total);
+  });
+});
+
+// English (docs/EN_V6_PLAN.md §4, „EN gates” 2026-12-09): own profiles V5.en / V5.enb2, backlogs that may fall, never rise
+describe.each([['en', BASELINE_EN, 'methodV5BaselineEn.json'], ['enb2', BASELINE_ENB2, 'methodV5BaselineEnB2.json']])('the English backlog of course %s', (course, baseline, file) => {
+  const mods = COURSE_MODULES.filter((m) => m.MODULE.course === course && !m.MODULE.supplement);
+  it(`${file} covers every module of the course`, () => {
+    expect(Object.keys(baseline).sort()).toEqual(mods.map((m) => m.MODULE.id).sort());
+  });
+  it.each(mods.map((m) => [m.MODULE.id, m]))('%s does not grow (lower it with method-v5.mjs --course <en|enb2> --write-baseline)', (id, m) => {
+    const { problems } = methodV5Report(m);
+    expect(problems.length, `${id}: ${problems.length} v5 violations, baseline ${baseline[id].total}`).toBeLessThanOrEqual(baseline[id].total);
   });
 });
 
@@ -395,5 +409,82 @@ describe('the report', () => {
     const lines = formatMethodV5Report(methodV5Report(COURSE_MODULES.find((m) => m.MODULE.id === 'a2-module-01')));
     expect(lines[1]).toMatch(/tund ≤ 14 plokki, ≤ 65 min/);
     expect(lines.some((l) => /a2-001 \[diagnostic\]/.test(l))).toBe(true);
+  });
+});
+
+// docs/EN_V6_PLAN.md §4 p. 1–2 and §7 (owner 2026-12-09): a lesson ≤ 90 min of work with the Estonian B2 budget; the
+// English lengths, not the Estonian B1 stages
+describe('the English B2 gates on a synthetic lesson (V5.enb2)', () => {
+  const inference = [['Why does the author mention the town?', 'x'], ['What does the writer imply about work?', 'y']];
+  const meta = { level: 'B2', phase: 'discover', methodV5: true };
+  const lesson = (blocks, n = 3) => ({ id: 'en-b2-module-01', course: 'enb2', title: 'Test', lessons: { [`en-b2-${String(n).padStart(3, '0')}`]: { kind: 'lesson', n, sheets: { discover: { meta, blocks } } } } });
+  const en = (blocks, n) => codes(lesson(blocks, n));
+  const read = (n) => B.reading('r', 'Read.', 'Read.', 'T', text(n), inference);
+  const heard = (sec, plays, harno) => { const l = B.examListen('l', 'Listen.', 'Listen.', 'truefalse', text(Math.round((sec / 60) * V5.wpm)), Array.from({ length: 10 }, (_, i) => [`Statement ${i}`, true])); return { ...l, tag: harno ? { harno } : undefined, data: { ...l.data, plays } }; };
+  it('G1 the B2 budget: ≤ 4 blocks on Avasta, ≤ 14 a lesson, ≤ 90 min', () => {
+    expect(V5.budget.enb2).toEqual({ discover: 4, practice: 4, transfer: 5, lesson: 14 });
+    expect(en([read(400), ...Array.from({ length: 4 }, (_, i) => B.notice(`n${i}`, 'a', ['a']))])).toContain('G1-sheet');
+  });
+  it('G3 reading B1+ 250–500 (001–015), B2- / B2 300–700; writing 100–220; a turn 105–180 s', () => {
+    expect(en([read(480)], 3)).not.toContain('G3-text');
+    expect(en([read(600)], 3)).toContain('G3-text');
+    expect(en([read(600)], 21)).not.toContain('G3-text');
+    expect(en([read(280)], 21)).toContain('G3-input-short');
+    expect(en([read(400), B.letter('w', 'Letter.', 'Write.', '', '', [180, 220])])).not.toContain('G3-writing');
+    expect(en([read(400), B.letter('w', 'Letter.', 'Write.', '', '', [200, 260])])).toContain('G3-writing');
+    expect(en([read(400), B.letter('w', 'Letter.', 'Write.', '', '', [60, 80])])).toContain('G3-writing-short');
+    expect(en([read(400), B.speaking('s', 'Talk.', 'Talk.', ['Why?'], [60, 90])])).toContain('G3-speech-short');
+    expect(en([read(400), B.speaking('s', 'Talk.', 'Talk.', ['Why?'], [105, 180])])).not.toContain('G3-speech-short');
+  });
+  it('G3 / G6 listening up to 5 min; EL1 heard once, every other recording twice', () => {
+    expect(en([heard(280, 2)])).not.toContain('G3-audio');
+    expect(en([heard(360, 2)])).toContain('G3-audio');
+    expect(en([heard(200, 2)])).not.toContain('G6-plays');
+    expect(en([heard(200, 1)])).toContain('G6-plays');
+    expect(en([heard(200, 1, 'EL1')])).not.toContain('G6-plays');
+    expect(en([heard(200, 2, 'EL1')])).toContain('G6-plays');
+  });
+  it('G4 reads English inference questions; G10 asks an analytic rubric for long writing', () => {
+    expect(en([read(400)])).not.toContain('G4-input');
+    expect(en([B.reading('r', 'Read.', 'Read.', 'T', text(400), [['What is the title?', 'x']])])).toContain('G4-input');
+    expect(en([read(400), B.letter('w', 'Letter.', 'Write.', '', '', [180, 220])])).toContain('G10-rubric');
+  });
+  it('005 is the diagnostic (one sheet, ≤ 10 blocks); 030 and 050 are the full mocks', () => {
+    expect(V5.mocks.enb2).toEqual([30, 50]);
+    const mod = { MODULE: { id: 'en-b2-module-01', course: 'enb2', title: 'P' }, LESSONS: { 'en-b2-005': { assessment: true }, 'en-b2-010': { assessment: true }, 'en-b2-030': { assessment: true } } };
+    const kinds = methodV5Input(mod, Object.fromEntries(['en-b2-005', 'en-b2-010', 'en-b2-030'].map((id) => [id, { discover: { meta, blocks: [] } }]))).lessons;
+    expect(kinds['en-b2-005'].kind).toBe('diagnostic');
+    expect(kinds['en-b2-010'].kind).toBe('control');
+    expect(kinds['en-b2-030'].kind).toBe('mock');
+  });
+  it('G11 a control names the B2 line 75 % and the course target 80 %', () => {
+    const control = (line) => ({ id: 'en-b2-module-02', course: 'enb2', title: 'T', lessons: { 'en-b2-010': { kind: 'control', n: 10, sheets: { discover: { meta, blocks: [B.notice('n', 'Pass', [line])] } } } } });
+    expect(codes(control('B2 from 75 %; our target is 80 % in every part.'))).not.toContain('G11-thresholds');
+    expect(codes(control('Our target is 80 % in every part.'))).toContain('G11-thresholds');
+  });
+});
+
+describe('the English A2 + B1 gates on a synthetic lesson (V5.en)', () => {
+  const meta = { level: 'B1', phase: 'discover', methodV5: true };
+  const lesson = (id, blocks) => ({ id: 'en-a2-module-01', course: 'en', title: 'Test', lessons: { [id]: { kind: 'lesson', n: Number(id.slice(-3)), sheets: { discover: { meta, blocks } } } } });
+  const en = (id, blocks) => codes(lesson(id, blocks));
+  const read = (n) => B.reading('r', 'Read.', 'Read.', 'T', text(n), [['Why?', 'x']]);
+  it('the budget is the Estonian B2 one (≤ 90 min of work: ≈ 60 in class + ≈ 30 Harjuta / home)', () => {
+    expect(V5.budget.en).toEqual({ discover: 4, practice: 4, transfer: 5, lesson: 14 });
+    expect(V5.lessonMinutes).toBe(90);
+  });
+  it('G3 the stage comes from the lesson id: A2 texts 80–150, B1 150–300', () => {
+    expect(en('en-a2-012', [read(140)])).not.toContain('G3-text');
+    expect(en('en-a2-012', [read(200)])).toContain('G3-text');
+    expect(en('en-b1-012', [read(200)])).not.toContain('G3-text');
+    expect(en('en-b1-012', [read(100)])).toContain('G3-input-short');
+    expect(en('en-a2-012', [read(120), B.speaking('s', 'Talk.', 'Talk.', ['Why?'], [60, 120])])).not.toContain('G3-speech');
+    expect(en('en-b1-012', [read(200), B.letter('w', 'E-mail.', 'Write.', '', '', [100, 120])])).not.toContain('G3-writing');
+    expect(en('en-a2-012', [read(120), B.letter('w', 'E-mail.', 'Write.', '', '', [100, 120])])).toContain('G3-writing');
+  });
+  it('G5 a short dictation stays in English A2, not in B1', () => {
+    const dict = B.dictation('d', 'Dictation.', 'Write.', ['One.', 'Two.']);
+    expect(en('en-a2-012', [read(120), dict])).not.toContain('G5-dictation');
+    expect(en('en-b1-012', [read(200), dict])).toContain('G5-dictation');
   });
 });
