@@ -50,7 +50,7 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
   const student = useMemo(() => studentForSubject(card, subject), [card, subject]);
   const lessons = useMemo(() => (subject && !chosenSubject ? itemsOfSubject(cardLessons, subject, card) : cardLessons), [cardLessons, subject, chosenSubject, card]);
   const schedule = useMemo(() => (subject && !chosenSubject ? itemsOfSubject(cardSchedule, subject, card) : cardSchedule), [cardSchedule, subject, chosenSubject, card]);
-  const course = practiceCourseFor(student);
+  const course = practiceCourseFor(student, lessons);
   // the card gives a new `lessons` array on every render: the reads depend only on the learner, the user and the course
   const state = useAsyncData(async () => {
     const settle = (fn) => Promise.resolve().then(fn).catch(() => null);

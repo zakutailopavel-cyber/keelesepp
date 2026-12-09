@@ -211,7 +211,7 @@ five ways the v1 profile misleads; `profile.py` `VERSION = 2` fixes them:
    `~/KeeleSeppTranscriber/app` (lists in `./didactics`), so every word was „—”. v2 looks in `$DIDACTICS_DIR`,
    `./didactics`, then the repository, and finds a word by form, lemma, -mine noun → verb, or a compound of two listed
    parts (as `analysis.js` `wordLevel`). `vocabulary.aboveA1` = % of the leveled words above A1 (null without lists).
-5. **Formula** (`crm-v2/src/features/lesson-recording/speechLevel.js`, pure, vitest): only v2 profiles with ≥ 150 own
+5. **Formula** (checked against 8 owner ratings 2026-12-09, see „Kalibreerimine”; `crm-v2/src/features/lesson-recording/speechLevel.js`, pure, vitest): only v2 profiles with ≥ 150 own
    words, last 120 days, weight = recency (half-life 30 days) × min(1, words/400); 6 measures on the scale A2 = 2, B1 = 3,
    B2 = 4 (anchors `ANCHORS`, weights `WEIGHTS`; a missing measure is left out and the rest scaled up); level = weighted
    mean, range = ± weighted SD; `level` (A2, B1−, …) only when the range spans ≤ 1 step, else `text` „A2+ … B1”;
@@ -219,6 +219,29 @@ five ways the v1 profile misleads; `profile.py` `VERSION = 2` fixes them:
    first guess [3, 8, 15] always gave the top score: real lessons have 15–31 %, A2 words count as „above A1”).
    **Ankrud kalibreeritud 1 õpilase peal (omaniku hinnang A2+), vaja ≥ 8 õpilast enne vanemale näitamist.**
    Calibrate the rest against Tasememõõt after the pilot.
+
+**Kalibreerimine (2026-12-09, owner's own level of 8 pilot learners).** Fixture without names:
+`crm-v2/src/features/lesson-recording/speechCalibrationFixture.js` (learners A…H, per v2 lesson only date, words and the
+6 measures); test `speechCalibration.test.js` pins today's distance; `node tools/speech-calibration/loo.mjs` repeats the
+search (read-only). Result: today's formula 4/8 exact, C +1, G −1, H −1, E +2.
+- Why the misses are not a scale problem: they are **order** inversions. H (owner B1+) measures below D (owner B1) on
+  len, cas and voc and equal on err; G (B2−) and B (B1+) have almost the same six numbers (G more words above A1, B
+  longer sentences); E (A2) has more cases (8,2 vs 5,5–7,7) and more subordinate clauses (23,6 % vs 16–18 %) than the two
+  A2+ learners, and A (A2+) has the most errors (7,7 / 100 words) and the highest voc (25 %). No monotone stretch fixes
+  an inversion, and voc 15–25 % for everyone (anchors 20/35/50) only shifts all learners by about −0,1 alike.
+- E's high sub / cas are not read-aloud the profile could catch: `profile.py` already leaves out sentences that match the
+  lesson's worksheets or the teacher's line (`readAloud`, 8 % of E's words, D 9 %). Reading from a text that is not in
+  the CRM (book, screen) is invisible in a v2 profile; two of E's lessons (sub 32 % and 39 %) look like it. Only the
+  transcript would show it.
+- Search (15 300 sets: weight moves of 0,05 / 0,1, voc and err anchor sets, a final stretch c + k (score − c)): the best
+  set on all 8 reaches 5/8 (no set reaches 6/8 with everyone within one step except degenerate weights like err 0,45 +
+  voc 0,35), and in **leave-one-out** it falls to 3/8 with two learners 2–3 steps off — worse than today. So `ANCHORS`
+  and `WEIGHTS` stay unchanged and no formula version change.
+- Better next: ≥ 20 owner ratings (or Tasememõõt), and measures the v2 profile lacks — the learner's speaking time /
+  pace and hesitations (profile v3 in `tools/lesson-transcriber`, a separate PR).
+- `score` is now **cut** to 2 decimals (2,668 → 2,66), not rounded, and `step`, `stepIndex`, `range`, `text` come from
+  that number, so `step === stepLabel(score)` always (rounding crossed a step start: 2,668 → 2,67 = B1− while the step
+  was A2+). The level itself does not move (≤ 0,01 lower in the shown number).
 
 **„Kõne tase” in „Kõne areng”** (owner 2026-12-09: „новая формула точнее”; mockup PR 1636; logic
 `speechLevelView.js`, view `SpeechLevelPanel.jsx`, admins only like the whole block):

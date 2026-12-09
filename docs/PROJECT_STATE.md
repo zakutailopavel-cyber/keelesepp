@@ -9,6 +9,25 @@
 - Piirangud: 16 kursusega õpilast — 0,03 erinevus on müra piires; reegel puudutab praegu ühte tundi. PR 1672 (kalibreerimise fikstuur) puudutab samu faile (`speechLevel.js`, `LESSON_RECORDING.md`) erinevates kohtades; `quality.mjs` kasutab fikstuuri, kui see on puus.
 - Järgmine ohutu samm: kontrollija vaatab PR-i üle (pärast PR 1672-t).
 
+## 2026-12-09 — Kõne taseme kalibreerimine omaniku hinnangute järgi (agent/speech-calibration)
+
+- Main kontrollitud: f6490c8 (2026-12-09). Haru `agent/speech-calibration`, draft-PR. Roll arendaja. Ainult sait: reeglid, funktsioonid, Firestore'i andmed muutmata, deploy'd pole vaja.
+- Tulemus: 8 piloodi õpilase (A…H, nimedeta) omaniku hinnangu vastu annab praegune valem 4/8 täpselt, C +1, G −1, H −1, E +2. Lahknevused on järjekorra vahetused (H mõõdab alla D, G ≈ B, E üle A/F), mitte kokkusurutud skaala; 15 300 ankru/kaalu/venituse komplektist parim annab kõigil 8-l 5/8, leave-one-out'is 3/8 ja kaks õpilast 2–3 sammu mööda → `ANCHORS`/`WEIGHTS` jäävad samaks, valemi versioon ei muutu.
+- Parandatud: `speechLevel().score` lõigatakse 2 komakohani (mitte ümardatakse) ja `step`/`stepIndex`/`range`/`text` tulevad sellest → `step === stepLabel(score)` alati (2,668 → 2,66 = A2+, enne 2,67 = B1−).
+- Failid: `crm-v2/src/features/lesson-recording/{speechLevel.js,speechCalibrationFixture.js,speechCalibration.test.js,speechLevelView.test.js}`, `tools/speech-calibration/loo.mjs`, `docs/LESSON_RECORDING.md` („Kalibreerimine”).
+- Kontrollid: vitest lesson-recording/students/learner → 83 faili, 620 testi läbi; `npm run lint` → 0 viga (117 vana hoiatust); `npm run build` → läbi; `node tools/speech-calibration/loo.mjs` → täna 4/8, parim 5/8, LOO 3/8.
+- Piirangud: 8 hinnangut on kalibreerimiseks liiga vähe; ettelugemist väljaspool CRM-i teksti v2 profiil ei näe (E).
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; omanik hindab veel ≥ 12 õpilast (kokku ≥ 20), siis `loo.mjs` uuesti.
+## 2026-12-09 — Harjuta grammatika: kursus toimunud tundide järgi (agent/harjuta-grammar-fix)
+
+- Main kontrollitud: f6490c8 (2026-12-09). Haru `agent/harjuta-grammar-fix`, draft-PR. Roll arendaja. Ainult sait: reeglid, funktsioonid ja Firestore'i andmed muutmata, deploy'd pole vaja.
+- Põhjus (production ainult lugemine, 24 Harjuta kontot): kursus valiti ainult kaardi taseme järgi (`practiceCourseFor`), õpetaja tunnid olid aga teisest kursusest (kaart B1→B2, tunnid `a2b1-*`; kaart A2→B1, tund `a2-001` jne). 10 eesti keele kontol oli `coveredPool` tühi → lauseharjutuses polnud ühtegi kursuse lauset; 2 kontol, kus `practice.grammar` oli, oli `points: 0`. Kirjutamine (`presence.saveGrammar`, reegel `validPresence`) töötab.
+- Parandus: `heldPracticeCourse()` + `courseOfLessonId()` (`a2-`/`a2b1-`/`b1b2-`/`est-c1-`) — sama reegel nagu „Õpilase aju” `heldCourse` (3 uusimat põhiliini tundi, ≥ 2 tundi); muidu kaardi kursus, kui seal on midagi toimunud, muidu uusima toimunud tunni kursus. `practiceCourseFor(student, lessons)` kasutavad Harjuta, avaleht ja `KokkuvoteTab`.
+- Päris kujud pärast parandust: 10-st tühjast 8 saavad 7–8 kursuse lauset, 2–5 grammatikateemat; tühjaks jäävad konto ilma tundideta ja konto ainult inglise / Õppevara-väliste tundidega. Inglise keele kaartidel Harjuta grammatikat pole (endine piirang).
+- Failid: `crm-v2/src/features/practice/studentPractice.js`, `heldCourse.test.js` (uus), `crm-v2/src/features/students/{StudentPracticePage.jsx,StudentDashboardPage.jsx,KokkuvoteTab.jsx}`, labor `crm-v2/harjuta-lab.html` + `src/test/harjutaLab/main.jsx`, `docs/review/harjuta-grammar-2026-12/harjuta-390.png`.
+- Kontrollid: vitest practice/learner/students → 74 faili, 630 testi läbi; `npm run lint` → 0 viga (117 vana hoiatust); `npm run build` → läbi; Playwright labor 390 px, konsoolis 0 viga.
+- Piirangud: 12 kontol oli kursus juba õige, aga lauseharjutust pärast 2026-12-01 pole lõpetatud — see on kasutus, mitte kood. Õpilane näeb nüüd teise kursuse teemasid kui kaardil (nagu „Õpilase aju”).
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast väljalaset kontrollida nädala pärast `practice.grammar.points` samadel kontodel.
 ## 2026-12-09 — Laste vestlusklubi: hind 24 € ja venekeelne leht /ru/lasteklubi (agent/lasteklubi-price-ru)
 
 - Main kontrollitud: f6490c8 (2026-12-09). Haru `agent/lasteklubi-price-ru`, draft-PR. Roll arendaja. Ainult avalik sait www.epkoolitus.ee (vercel CLI, EI deploy'tud). CRM, reeglid, funktsioonid, andmed muutmata.

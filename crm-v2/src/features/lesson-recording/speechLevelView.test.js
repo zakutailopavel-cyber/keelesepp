@@ -83,9 +83,9 @@ describe('chartScale', () => {
 describe('the step start boundary (A2+ / B1− = 2,67): tile, chart label and „Sihini” agree', () => {
   const lessons = (s) => speechBoundaryRecordings(s, { at: AT.getTime() });
 
-  it('2,668 (rounds to 2,67): A2+ everywhere, two steps to B1', () => {
+  it('2,668 (cut to 2,66, never rounded up to the step start 2,67): A2+ everywhere, two steps to B1', () => {
     const v = speechLevelView(lessons(2.668), { at: AT, target: B1 });
-    expect(v.score).toBe(2.67); // the stored (rounded) score is on the boundary
+    expect(v.score).toBe(2.66); // the shown score is cut, so its label is the step (2,67 would read B1−)
     expect(v.text).toBe('A2+');
     expect(v.months.at(-1).label).toBe('A2+');
     expect(v.months.every((m) => m.label === m.text)).toBe(true);
@@ -94,15 +94,15 @@ describe('the step start boundary (A2+ / B1− = 2,67): tile, chart label and �
 
   it('2,672 (also 2,67 rounded, just past the step start): B1− everywhere, one step to B1', () => {
     const v = speechLevelView(lessons(2.672), { at: AT, target: B1 });
-    expect(v.score).toBe(2.67); // the stored (rounded) score is on the boundary
+    expect(v.score).toBe(2.67); // cut to 2,67 = the step start, label B1−
     expect(v.text).toBe('B1−');
     expect(v.months.at(-1).label).toBe('B1−');
     expect(v.goal).toMatchObject({ steps: 1, distance: 'Sihini veel üks samm (B1− → B1)' });
   });
 
-  it('2,996 (rounds to 3,00) is not yet B1: no „siht on käes”', () => {
+  it('2,996 (cut to 2,99, not 3,00) is not yet B1: no „siht on käes”', () => {
     const v = speechLevelView(lessons(2.996), { at: AT, target: B1 });
-    expect(v.score).toBe(3);
+    expect(v.score).toBe(2.99);
     expect(v.text).toBe('B1−');
     expect(v.goal.reached).toBe(false);
     expect(v.goal.distance).toBe('Sihini veel üks samm (B1− → B1)');

@@ -183,7 +183,7 @@ export default function StudentDashboardPage({
   // the one decider (nextStep.js): with the monologue and practice; practice leads to the „Harjuta” tab
   const tasks = state.data.tasks;
   const main = students.find((student) => !student.isSelfStudent) || students[0];
-  const sentences = sentencesAvailable({ student: main, words });
+  const sentences = sentencesAvailable({ student: main, lessons: state.data.lessons, words });
   const step = nextStep({ occurrences, homework, assignments, tasks, words, sentences, done: practice.today.done, today });
   // the day's practice and the teacher's next task, exactly as „Harjuta” shows them (todaySteps)
   const plan = todaySteps({ occurrences: occurrences.filter((item) => item.occurrenceDate <= shiftDate(today, 1)), homework, assignments, submissions, tasks, words, sentences, selfStudent: students.some((student) => student.isSelfStudent), done: practice.today.done, today });

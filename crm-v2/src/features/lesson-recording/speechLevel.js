@@ -13,8 +13,10 @@
 // 3. Level = weighted mean, range = ± one weighted standard deviation. The level label (A2, B1−, …) is shown only when
 //    the range spans at most one step; otherwise the range itself („A2+ … B1”). Fewer than 5 lessons (or 1500 words) →
 //    „esialgne”.
-// The anchors are a first guess (CEFR descriptions + the lesson lab) and are calibrated against Tasememõõt after the
-// pilot. v2 measures sentence length on own statements (≥ 3 words) and counts a case / tense only when it is really used
+// The anchors are a first guess (CEFR descriptions + the lesson lab). Checked 2026-12-09 against the owner's level of 8
+// pilot learners (speechCalibrationFixture.js): 4 of 8 exact, the rest ±1 (one +2); no anchor / weight / stretch set
+// did better in leave-one-out, so they stay (docs/LESSON_RECORDING.md „Kalibreerimine”). Recalibrate with ≥ 20 ratings.
+// v2 measures sentence length on own statements (≥ 3 words) and counts a case / tense only when it is really used
 // (≥ 3 times and ≥ 0.5 per 100 words), so those two anchors are lower than in the first mockup.
 
 import { newestVersion, profileVersion } from './profileVersion.js';
@@ -118,18 +120,22 @@ export function speechLevel(recordings = [], { at = new Date() } = {}) {
     per[k] = w ? { score: has.reduce((t, l) => t + l.weight * subScore(k, measures(l.profile)[k]), 0) / w,
       value: has.reduce((t, l) => t + l.weight * measures(l.profile)[k], 0) / w } : null;
   }
-  const lo = stepLabel(score - sd);
-  const hi = stepLabel(score + sd);
-  const narrow = stepIndex(score + sd) - stepIndex(score - sd) <= 1;
+  // the shown score is cut (not rounded) to 2 decimals and every label comes from it, so `step` = stepLabel(score)
+  // always: the step starts have ≤ 2 decimals, and rounding up crossed them (2,668 → 2,67 = B1− while the step was A2+)
+  const shown = Math.floor(score * 100 + 1e-9) / 100;
+  const shownSd = Math.round(sd * 100) / 100;
+  const lo = stepLabel(shown - shownSd);
+  const hi = stepLabel(shown + shownSd);
+  const narrow = stepIndex(shown + shownSd) - stepIndex(shown - shownSd) <= 1;
   const lessons = used.length;
   const words = used.reduce((t, l) => t + l.words, 0);
   const confidence = lessons < PRELIMINARY_LESSONS || words < PRELIMINARY_WORDS ? 'esialgne' : lessons >= SOLID_LESSONS && words >= SOLID_WORDS ? 'kindel' : 'keskmine';
-  const step = stepLabel(score); // from the exact score: `score` below is rounded and may cross a step start (2,668 → 2,67)
+  const step = stepLabel(shown);
   return {
     level: narrow ? step : null, // the main label only when the range is at most one step
     text: narrow ? step : `${lo} … ${hi}`,
-    step, stepIndex: stepIndex(score), // the central step; labels and step counts take this, never stepLabel(score rounded)
-    score: Math.round(score * 100) / 100, sd: Math.round(sd * 100) / 100, range: [lo, hi],
+    step, stepIndex: stepIndex(shown), // the central step = stepLabel(score), also for the returned (cut) score
+    score: shown, sd: shownSd, range: [lo, hi],
     confidence, preliminary: confidence === 'esialgne', lessons, words, per, skipped,
   };
 }
