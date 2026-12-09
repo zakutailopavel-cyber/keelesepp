@@ -1,5 +1,12 @@
 // KeeleSepp English B1, module 1 „People around me”, lessons en-b1-002…005 (see module01.js).
-import { B } from '../../blocks.js';
+import { B, hide } from '../../blocks.js';
+import { exitCheck } from '../../stationBlocks.js';
+
+// v6 layer for the B1 gap „question tags” (docs/EN_V6_PLAN.md §5 a, 2026-12-09): the Harjuta sheet gets ONE situation +
+// construction task (en_b1_004_p_tagsit, last line „Your turn”) in place of the dictation (no dictation in B1), the
+// question-tag rule box shows the forms in bold (G15), the lesson ends with a 30-second exit check (G14). The RU hints
+// of the rule boxes moved to the teacher's key (module01Key.js); the translation task stays until the full B1 retrofit.
+const V6_NO_DICTATION = 'v6 (2026-12-09): no dictation in B1; the slot is the situation + construction task (docs/EN_V6_PLAN.md §5 a)';
 
 export const LESSONS_B = {  'en-b1-002': {
     title: 'What are you like?',
@@ -556,7 +563,7 @@ export const LESSONS_B = {  'en-b1-002': {
         ['Most students ask the receptionist', 'direct questions', 'no questions', 'written questions'],
         ['Priya thinks that Estonians are', 'more direct, but not rude', 'very rude', 'too polite'],
       ], 'full'),
-      B.tip('en_b1_004_d_rule', 'Indirect questions', 'After Could you tell me…? / Do you know…? / I was wondering… the word order is like a statement: Where is the station? → Could you tell me where the station is? Do / does / did disappear: When does it close? → Do you know when it closes? For yes / no questions use if or whether: Is it open? → Do you know if it is open? RU: в косвенном вопросе порядок слов как в утверждении, а do / does исчезают.', 'full'),
+      B.tip('en_b1_004_d_rule', 'Indirect questions', 'After Could you tell me…? / Do you know…? / I was wondering… the word order is like a statement: Where is the station? → Could you tell me where the station is? Do / does / did disappear: When does it close? → Do you know when it closes? For yes / no questions use if or whether: Is it open? → Do you know if it is open?', 'full'),
       B.gaps('en_b1_004_d_gaps', 'Complete the indirect questions.', 'Complete the indirect question with the words from the direct question.', [
         'Where is the bus station? → Could you tell me where [the bus station is]?',
         'What time does the library close? → Do you know what time [the library closes]?',
@@ -581,7 +588,14 @@ export const LESSONS_B = {  'en-b1-002': {
         ['Has the lesson started?', 'Do you know…?', 'Do you know if the lesson has started?|Do you know whether the lesson has started?'],
         ['Why is the shop closed?', 'Do you know…?', 'Do you know why the shop is closed?'],
       ]),
-      B.tip('en_b1_004_d_tagrule', 'Question tags', 'A question tag is a short question at the end of a sentence. We use it to check something we think is true or to sound friendly. Positive sentence → negative tag: You\'re Anita, aren\'t you? Negative sentence → positive tag: You haven\'t got a map, have you? The tag repeats the auxiliary verb (be, have, can, will…) with a pronoun. With no auxiliary, use do / does / did: The library closes at five, doesn\'t it? Special forms: I\'m late, aren\'t I? Let\'s go, shall we? Intonation: falling ↘ = I am almost sure, please agree; rising ↗ = I really don\'t know. RU: «…, правда? / не так ли?» — в английском хвостик повторяет вспомогательный глагол.', 'full'),
+      B.notice('en_b1_004_d_tagrule', 'Question tags', [
+        'A question tag is a short question at the end of a sentence: we check something we think is true, or we sound friendly.',
+        'Positive sentence → negative tag: You\'re Anita, **aren\'t you**? · This is the bus to the centre, **isn\'t it**?',
+        'Negative sentence → positive tag: You haven\'t got a map, **have you**? · She can\'t come, **can she**?',
+        'The tag repeats the auxiliary verb (be, have, can, will…) + a pronoun. No auxiliary → do / does / did: The library closes at five, **doesn\'t it**? · You came by train, **didn\'t you**?',
+        'Special forms: I\'m late, **aren\'t I**? · Let\'s go, **shall we**?',
+        'Intonation: falling ↘ = I am almost sure, please agree; rising ↗ = I really don\'t know.',
+      ], 'full'),
       B.gaps('en_b1_004_d_tags', 'Add the question tag.', 'Complete each sentence with a question tag.', [
         'You\'re the new exchange student, [aren\'t you]?',
         'The library closes at five, [doesn\'t it]?',
@@ -611,7 +625,7 @@ export const LESSONS_B = {  'en-b1-002': {
       B.writing('en_b1_004_d_write', 'Questions for a stranger', 'You arrive in a new city. Write eight polite questions you might need on your first day. Make two of them question tags that check information.', [8, 10], ['Could you tell me', 'Do you know', 'if', 'I was wondering'], 3),
     ],
     practice: [
-      B.tip('en_b1_004_p_rule', 'Polite requests', 'Could you…? / Would you…? + infinitive: Could you help me? Would you mind + -ing: Would you mind opening the window? Answer: No, not at all (= I don\'t mind, I\'ll do it). Do you mind if I + present: Do you mind if I sit here? RU: на Would you mind…? согласие звучит как «No, not at all» — «нет, не против».', 'full'),
+      B.tip('en_b1_004_p_rule', 'Polite requests', 'Could you…? / Would you…? + infinitive: Could you help me? Would you mind + -ing: Would you mind opening the window? Answer: No, not at all (= I don\'t mind, I\'ll do it). Do you mind if I + present: Do you mind if I sit here?', 'full'),
       B.dialogue('en_b1_004_p_dialogue', 'At the school office', 'Read the dialogue in pairs. Then change the information and act it again.', 'Kaisa', 'Secretary', [
         ['A', 'Excuse me, I was wondering if you could help me. I\'m an exchange student from Estonia.'],
         ['B', 'Of course. What do you need?'],
@@ -671,7 +685,7 @@ export const LESSONS_B = {  'en-b1-002': {
         ['Would you mind closing the door? — Yes, of course I close it.', 'Would you mind closing the door? — No, not at all.'],
         ['She lives near the school, isn\'t she?', 'She lives near the school, doesn\'t she?'],
       ]),
-      B.dictation('en_b1_004_p_dict', 'Dictation', 'Your teacher reads eight sentences twice. Write them down.', [
+      hide(B.dictation('en_b1_004_p_dict', 'Dictation', 'Your teacher reads eight sentences twice. Write them down.', [
         'Could you tell me where the ticket office is?',
         'Do you know when the next train leaves?',
         'I was wondering if you could help me with my bag.',
@@ -680,7 +694,17 @@ export const LESSONS_B = {  'en-b1-002': {
         'Do you know whether the café is open?',
         'Could you speak a bit more slowly, please?',
         'You\'re the new student, aren\'t you?',
-      ], 8),
+      ], 8), V6_NO_DICTATION),
+      B.transformation('en_b1_004_p_tagsit', 'Situation and question tag', 'Read the situation. Write the whole sentence with a question tag. Last line: your turn.', [
+        ['You meet a new classmate and want to check her name.', 'You\'re Anna, …? (be)', 'You\'re Anna, aren\'t you?|You are Anna, aren\'t you?'],
+        ['You are on the platform and think this is your train.', 'This is the train to Tartu, …? (be)', 'This is the train to Tartu, isn\'t it?'],
+        ['At your host family you think breakfast is at eight.', 'Breakfast starts at eight, …? (do)', 'Breakfast starts at eight, doesn\'t it?'],
+        ['You missed yesterday\'s lesson and check with a classmate.', 'You watched a film in class, …? (do)', 'You watched a film in class, didn\'t you?'],
+        ['Your friend looks worried before the test.', 'You haven\'t finished your project, …? (have)', 'You haven\'t finished your project, have you?'],
+        ['You come late to the club and smile at the coach.', 'I\'m late again, …? (be)', 'I\'m late again, aren\'t I?'],
+        ['Your group is tired after a long walk. You suggest a break.', 'Let\'s stop for a drink, …? (suggestion)', 'Let\'s stop for a drink, shall we?'],
+        ['Your turn — check one thing you think is true about your partner.', 'You …, …?', 'Own sentence… e.g. You live near the school, don\'t you? / You\'ve got a brother, haven\'t you? / You can swim, can\'t you?'],
+      ]),
       B.rolecards('en_b1_004_p_station', 'At the information desk', 'Work in pairs. One person is a tourist, the other works at an information desk. Then swap roles.',
         'You are a tourist in Tallinn. You need to find out: the way to the Old Town, the price of a day ticket, if the museums are open on Monday, where to buy a SIM card. Use indirect questions. Check one thing you think you know with a question tag.', 'You work at the information desk. Answer the questions. Once, ask the tourist to wait (Would you mind…?).',
         ['Could you tell me…?', 'Do you know if…?', '…, isn\'t it?'], ['Would you mind waiting a moment?', 'Let me check…', 'Here you are.']),
@@ -782,6 +806,7 @@ export const LESSONS_B = {  'en-b1-002': {
         'My e-mail is 100–120 words long.',
       ]),
       B.speaking('en_b1_004_t_say', 'A phone call to the camp', 'Imagine you are phoning the camp. Ask your questions politely for about two minutes and check two facts with question tags. Your teacher answers.', ['Introduce yourself and say why you are calling.', 'Ask about dates, places and what to bring.', 'Check two facts with question tags: The course starts on 14 July, doesn\'t it?', 'Thank them and end the call.'], [120, 180]),
+      exitCheck(B.speaking('en_b1_004_t_exit', 'Exit check: 30 seconds', 'Check three things about your partner with question tags. Your partner answers only yes or no.', ['You live near the school, don\'t you?', 'You haven\'t been to London, have you?', 'One more: …, …?'], [30, 45])),
       B.selfcheck('en_b1_004_t_self', ['I understand a web page with information.', 'I can catch details in a phone call.', 'I can write a formal e-mail asking for information.', 'I can make a polite phone call and check facts with question tags.'], 'Summer camper', 'Can I do it?'),
     ],
   },
@@ -790,7 +815,7 @@ export const LESSONS_B = {  'en-b1-002': {
     canDo: 'I can do the basic school English exam tasks (B1) about people, relationships and communication.',
     assessment: true,
     discover: [
-      B.text('en_b1_005_d_intro', 'Check in exam form', 'This check follows the basic school English exam (B1). Sheet 1 is the reading part. Sheet 2 is listening and language use. Sheet 3 is writing and speaking. Work alone and keep to the time your teacher gives.'),
+      B.text('en_b1_005_d_intro', 'Check in exam form', 'This check follows the basic school English exam (B1). Sheet 1 is the reading part. Sheet 2 is listening and language use. Sheet 3 is writing and speaking. Work alone and keep to the time your teacher gives. To pass the check, no part may be 0 points.'),
       B.vocab('en_b1_005_d_words', 'Module 1 words to remember', ['usually', 'at the moment', 'reliable', 'patient', 'get on with', 'fall out', 'rely on', 'good at', 'proud of', 'Could you tell me']),
       B.reading('en_b1_005_d_read', 'Reading 1: a magazine article (8 points).', 'Read the article. Answer the questions in short sentences.', 'The twins who live 3,000 km apart', [
         'Anna and Liisa Kask are identical twins. They grew up in Viljandi, they went to the same school and, until they were eighteen, they shared a bedroom.',
@@ -932,7 +957,7 @@ export const LESSONS_B = {  'en-b1-002': {
         'My mum is {*fed up|fed down|fed in} with the noise, but I think he is quite good {*at|in|on} it.',
         'Yesterday I asked him {*if he plays|does he play|if does he play} in a band.',
         'He said he {*takes|is taking|take} after his dad, who is a musician.',
-        'He seems a bit shy, but I think we will {*get|make|take} on well.',
+        'He seems a bit shy, {*doesn\'t he|isn\'t he|does he}? But I think we will {*get|make|take} on well.',
         'I\'m going to ask him if he wants to {*hang|catch|look} out with us on Saturday.',
       ]),
       B.errorfix('en_b1_005_p_fix', 'Language 2: correct the mistake (10 points).', 'Each sentence has one mistake. Write it correctly.', [

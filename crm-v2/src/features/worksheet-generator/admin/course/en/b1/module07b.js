@@ -1,5 +1,14 @@
 // KeeleSepp English B1, module 7 „Health and lifestyle”, second part of the lessons (see module07.js).
-import { B } from '../../blocks.js';
+import { B, hide } from '../../blocks.js';
+import { exitCheck } from '../../stationBlocks.js';
+
+// v6 layer for the B1 gap „third conditional + wish + past perfect” (docs/EN_V6_PLAN.md §5 a, 2026-12-09): the Harjuta
+// sheet gets ONE situation + construction task (en_b1_033_p_ifsit, last line „Your turn”) in place of the dictation (no
+// dictation in B1); the true / false recall of the advice column is hidden (text facts belong to Avasta); the rule box
+// shows the forms in bold (G15); the lesson ends with a 30-second exit check (G14). The RU hints of the rule boxes moved to
+// the teacher's key (module07Key.js); the translation tasks stay until the full B1 retrofit (docs/EN_V6_PLAN.md §5 c).
+const V6_NO_DICTATION = 'v6 (2026-12-09): no dictation in B1; the slot is the situation + construction task (docs/EN_V6_PLAN.md §5 a)';
+const V6_NO_RECALL = 'v6 (2026-12-09): no questions on the facts of a text on the Harjuta sheet — situation + construction instead (docs/EN_V6_PLAN.md §3, G26)';
 
 export const LESSONS_B = {
   'en-b1-033': {
@@ -38,7 +47,13 @@ export const LESSONS_B = {
         ['Mrs Saar says you can say no', 'in different ways', 'only once', 'only to adults'],
         ['According to Mrs Saar, peer pressure is', 'strong', 'not important', 'easy to ignore'],
       ], 'full'),
-      B.tip('en_b1_033_d_rule', 'Imagined now, imagined past and I wish', 'Imagined now (second conditional): If I knew, I would say no. would = I am sure what I would do; could = I would be able to; might = maybe I would. Imagined past (third conditional), when it is too late to change: If + had + past participle, would have + past participle: If he had known, he wouldn\'t have drunk so many (but he didn\'t know, and he drank them). Never use would have after if. I wish + past simple = I want the present to be different: I wish I were braver (but I am not). I wish + past perfect = I regret the past: I wish I had said no (but I said yes). RU: «если бы тогда знал — не сделал бы» = If I had known, I wouldn\'t have…; «жаль, что я тогда не…» = I wish I had + третья форма.', 'full'),
+      B.notice('en_b1_033_d_rule', 'Imagined now, imagined past and I wish', [
+        'Imagined now (second conditional): If I knew, I **would say** no. **would** = I am sure what I would do; **could** = I would be able to; **might** = maybe I would.',
+        'Imagined past (third conditional), when it is too late to change: If + had + past participle, would have + past participle: If he **had known**, he **wouldn\'t have drunk** so many (but he didn\'t know, and he drank them).',
+        'Never use would have after if: If I **had left** earlier, I **would have caught** the bus.',
+        'I wish + past simple = I want the present to be different: I wish I **were** braver (but I am not).',
+        'I wish + past perfect = I regret the past: I wish I **had said** no (but I said yes). · I wish I **hadn\'t gone**.',
+      ], 'full'),
       B.categorize('en_b1_033_d_sort', 'Sure or not sure?', 'Sort the sentences: is the speaker sure about the imagined result, or not sure?', [
         ['Sure (would)', ['I would say no.', 'Then nobody would argue.', 'I would refuse and explain why.', 'Nobody would ask me again.', 'I would take the can and hold it.']],
         ['Not sure (might)', ['I might feel stupid.', 'They might stop too.', 'Others might say no too.', 'My friends might laugh at me.', 'I might try a different way.']],
@@ -84,7 +99,7 @@ export const LESSONS_B = {
       B.writing('en_b1_033_d_write', 'My answer to the situation', 'Write what you would do at the party and why (80–100 words).', [7, 10], ['I would…', 'If they…, I might…', 'I could…', 'I wish…'], 3),
     ],
     practice: [
-      B.tip('en_b1_033_p_rule', 'Giving advice in difficult situations', 'If I were you, I would… / I wouldn\'t… You could try… Why don\'t you…? It might help to… Be careful: I wish is for yourself; for advice use should or If I were you. RU: «на твоём месте я бы не…» — If I were you, I wouldn\'t…', 'full'),
+      B.tip('en_b1_033_p_rule', 'Giving advice in difficult situations', 'If I were you, I would… / I wouldn\'t… You could try… Why don\'t you…? It might help to… Be careful: I wish is for yourself; for advice use should or If I were you.', 'full'),
       B.reading('en_b1_033_p_read', 'Read the advice column.', 'Read the problem and the answer from a teen magazine. Answer the questions.', 'Ask Anna: I can\'t stop scrolling', [
         'Dear Anna, I\'m fifteen, and I spend every evening on my phone. I start watching short videos at nine, and suddenly it\'s one o\'clock. In the morning I\'m so tired that I can\'t concentrate at school. My grades are getting worse, and my mum is angry with me. I wish I could stop, but I don\'t know how. Ellie',
         '',
@@ -102,7 +117,7 @@ export const LESSONS_B = {
         ['What could Ellie set on the app?', 'A timer.'],
         ['Why do you think telling friends might help?', 'Own answer, for example because they would stop sending videos late at night.'],
       ]),
-      B.truefalse('en_b1_033_p_tf', 'True or false?', 'Read the text again. Decide if each sentence is true or false.', [
+      hide(B.truefalse('en_b1_033_p_tf', 'True or false?', 'Read the text again. Decide if each sentence is true or false.', [
         ['Ellie is fifteen years old.', true],
         ['Ellie usually stops watching at ten o\'clock.', false],
         ['Her grades are getting better.', false],
@@ -113,7 +128,7 @@ export const LESSONS_B = {
         ['Anna suggests watching more videos before bed.', false],
         ['Anna thinks the plan will work on the first day.', false],
         ['After two weeks Ellie would probably notice a difference.', true],
-      ], 'full'),
+      ], 'full'), V6_NO_RECALL),
       B.cloze('en_b1_033_p_cloze', 'Choose the correct form.', 'Choose the correct option for each gap.', 'Advice for a tired friend', [
         'If I {*were|am|would be} you, I would go to bed earlier.',
         'You {*could|can to|would to} set a timer on your phone.',
@@ -148,7 +163,7 @@ export const LESSONS_B = {
         ['Ellie didn\'t tell her mum about the problem. She regrets it.', 'Ellie wishes…', 'Ellie wishes she had told her mum about the problem.'],
         ['Ellie stayed up late on Sunday. She regrets it.', 'Ellie wishes…', 'Ellie wishes she hadn\'t stayed up late on Sunday.|Ellie wishes she had gone to bed early on Sunday.'],
       ]),
-      B.dictation('en_b1_033_p_dict', 'Dictation', 'Your teacher reads eight sentences twice. Write them down.', [
+      hide(B.dictation('en_b1_033_p_dict', 'Dictation', 'Your teacher reads eight sentences twice. Write them down.', [
         'I would say no, but it wouldn\'t be easy.',
         'If my friends laughed at me, I might feel stupid.',
         'I wish I were braver sometimes.',
@@ -157,7 +172,17 @@ export const LESSONS_B = {
         'If I had known, I wouldn\'t have said yes.',
         'It might help to find another evening activity.',
         'If you tried for two weeks, you would notice a difference.',
-      ], 8),
+      ], 8), V6_NO_DICTATION),
+      B.transformation('en_b1_033_p_ifsit', 'Situation and third conditional', 'Read the situation. Write the whole sentence with the verb in brackets. Last line: your turn.', [
+        ['You didn\'t take an umbrella yesterday and got wet.', 'If I … an umbrella, I wouldn\'t have got wet. (take)', 'If I had taken an umbrella, I wouldn\'t have got wet.|If I\'d taken an umbrella, I wouldn\'t have got wet.'],
+        ['Your alarm didn\'t ring and you missed the first lesson.', 'If my alarm had rung, I … the lesson. (not / miss)', 'If my alarm had rung, I wouldn\'t have missed the lesson.|If my alarm had rung, I would not have missed the lesson.'],
+        ['You forgot your best friend\'s birthday last week.', 'I wish I … her birthday. (remember)', 'I wish I had remembered her birthday.|I wish I\'d remembered her birthday.'],
+        ['You didn\'t revise and failed the maths test.', 'If I …, I would have passed. (revise)', 'If I had revised, I would have passed.|If I\'d revised, I would have passed.'],
+        ['You bought a cheap phone, and it broke after a week.', 'I wish I … such a cheap phone. (not / buy)', 'I wish I hadn\'t bought such a cheap phone.|I wish I had not bought such a cheap phone.'],
+        ['You played games until two and felt terrible at school.', 'If I … to bed earlier, I wouldn\'t have felt so tired. (go)', 'If I had gone to bed earlier, I wouldn\'t have felt so tired.|If I\'d gone to bed earlier, I wouldn\'t have felt so tired.'],
+        ['Your team lost the final; your best player was ill.', 'If Mark had played, we … (win)', 'If Mark had played, we would have won.|If Mark had played, we might have won.|If Mark had played, we could have won.'],
+        ['Your turn — a choice from last year you think about.', 'If I had …, I would have …', 'Own sentence… e.g. If I had joined the drama club, I would have made new friends.'],
+      ]),
       B.rolecards('en_b1_033_p_pastchoice', 'A past decision', 'Work in pairs. Talk for about four minutes about a decision from the past. Ask what would have happened if your partner had decided differently. Then swap roles.',
         'Tell your partner about a real or invented decision from last year: a hobby you started or stopped, a party you went to or missed, a test you prepared for or didn\'t. Say what happened and what you wish you had done.', 'Listen and ask questions: What would have happened if you hadn\'t…? Do you wish you had…? Would you decide the same way again? Then tell your own story.',
         ['If I had…, I would have…', 'If I hadn\'t…, I wouldn\'t have…', 'I wish I had…'], ['What would have happened if…?', 'Do you wish you had…?', 'Would you do the same again?']),
@@ -242,6 +267,7 @@ export const LESSONS_B = {
         'My e-mail is 100–120 words.',
       ]),
       B.speaking('en_b1_033_t_say', 'Would you try it?', 'Talk for about two minutes about the Sleep Challenge.', ['Would you try the challenge? Why or why not?', 'Which rule would be the hardest for you?', 'What might change if you slept more?', 'Think of a day when you were very tired. What would have been different if you had slept more?'], [120, 180]),
+      exitCheck(B.speaking('en_b1_033_t_exit', 'Exit check: 30 seconds', 'Tell your partner about one past decision. What would have happened if you had decided differently?', ['If I had …, I would have …', 'I wish I had / hadn\'t …'], [30, 45])),
       B.selfcheck('en_b1_033_t_self', ['I understand rules and results of a challenge.', 'I can catch details in a spoken story.', 'I can write an e-mail with advice and wishes.', 'I can talk about what I would do and why.'], 'Sleep champion', 'Can I do it?'),
     ],
   },
@@ -516,7 +542,7 @@ export const LESSONS_B = {
     canDo: 'I can do the basic school English exam tasks (B1) about food, healthy habits, imagined situations and health problems.',
     assessment: true,
     discover: [
-      B.text('en_b1_035_d_intro', 'Check in exam form', 'This check follows the basic school English exam (B1). Sheet 1 is the reading part. Sheet 2 is listening and language use. Sheet 3 is writing and speaking. Work alone and keep to the time your teacher gives.'),
+      B.text('en_b1_035_d_intro', 'Check in exam form', 'This check follows the basic school English exam (B1). Sheet 1 is the reading part. Sheet 2 is listening and language use. Sheet 3 is writing and speaking. Work alone and keep to the time your teacher gives. To pass the check, no part may be 0 points.'),
       B.vocab('en_b1_035_d_words', 'Module 7 words to remember', ['much', 'many', 'a few', 'a little', 'enough', 'would', 'I wish', 'had better', 'symptom', 'healthy']),
       B.reading('en_b1_035_d_read', 'Reading 1: a magazine article (8 points).', 'Read the article. Answer the questions in short sentences.', 'The phone-free week', [
         'Last spring, class 9B at a school in Viljandi tried something unusual: one week without smartphones. The idea came from their class teacher, Mr Kask, who was worried that his students were always tired.',
