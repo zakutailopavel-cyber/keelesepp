@@ -79,6 +79,7 @@ function repairs(a, b) {
 }
 // how many words of `a` are in `b` (in some form)
 const matched = (a, b) => { const B = bag(b); return bag(a).filter((w) => B.some((x) => sameWord(w, x))).length; };
+const UNSURE_SHARE = 1 / 3; // more unsure words than this share (and more than one) → the sentence is misheard, not judged
 const ECHO_MS = 20000; // the learner repeats the teacher's line within this time
 const SELF_FIX_MS = 30000; // the learner says the sentence again, corrected, within this time (the teacher may help between)
 
@@ -102,13 +103,21 @@ function rawLearnerSentences(transcript = [], lang = 'et', forms = null) {
   for (const line of transcript) {
     if (line.speaker !== 'student') continue;
     if (line.lang ? line.lang !== lang : CYRILLIC.test(line.text)) continue;
-    // the transcriber was unsure of a word: the line may be misheard, so it is not judged
-    if (line.unsure?.length) continue;
+    // 2026-12-10 (analyzer check): a line with words the transcriber was unsure of is no longer skipped whole — about
+    // half of a learner's lines have one, and exactly there the learner's real errors were. Per sentence: too many unsure
+    // words (more than a third, and more than one) → misheard, not judged; a few → judged, and its error is marked
+    // `unsure` (the CRM shows „kontrolli salvestisest” and keeps it out of homework, Harjuta and the after-lesson list)
+    const unsureAt = new Set(Array.isArray(line.unsure) ? line.unsure : []);
+    let first = 0; // index of the sentence's first word in `line.text.split(' ')` (lib.js parseWhisperJson)
     for (const sentence of String(line.text).split(/(?<=[.!?…])\s+/)) {
+      const n = sentence.split(' ').length;
+      const unsure = [...unsureAt].filter((i) => i >= first && i < first + n).length;
+      first += n;
       const text = sentence.trim();
       if (words(text).length < 2 || CYRILLIC.test(text) || !/\p{L}/u.test(text)) continue;
+      if (unsure > 1 && unsure / words(text).length > UNSURE_SHARE) continue;
       if (lang === 'et' && (!looksEstonian(text) || isFormList(text) || !knownEnough(text, forms))) continue;
-      out.push({ startMs: line.startMs, text, unsure: false });
+      out.push({ startMs: line.startMs, text, unsure: unsure > 0 });
       if (out.length >= MAX_SENTENCES * 2) return out;
     }
   }
@@ -600,7 +609,8 @@ function ekiGrammar(profile, key) {
 // after-lesson list) or noise (taken out, kept in review.dropped for checking). The teacher's recasts are not sent: they
 // are the most reliable errors. Its own corrections are not used: in tests its Estonian was weaker than the GEC model's.
 function reviewPrompt(items = []) {
-  const list = items.map((e, i) => `${i + 1}. сказал(а): «${e.said}» → исправлено: «${e.corrected}»`).join('\n');
+  // an error from a sentence with unsure words (2026-12-10) is marked, so the model weighs a possible mishearing
+  const list = items.map((e, i) => `${i + 1}. сказал(а): «${e.said}» → исправлено: «${e.corrected}»${e.unsure ? ' (распознавание неуверенное)' : ''}`).join('\n');
   return `Ты опытный преподаватель эстонского языка. Ниже автоматические исправления речи ученика на уроке. Фразы получены распознаванием речи, поэтому часть «ошибок» — ошибки распознавания (бессмыслица, обрывки, повторы, русские слова) или неудачные исправления.
 Для КАЖДОЙ строки верни вердикт:
 - "real" — настоящая ошибка ученика, исправление верное;

@@ -11,10 +11,24 @@ test('takes the learner\'s Estonian sentences only', () => {
     { speaker: 'student', startMs: 3000, text: 'Mul on kaks vend.' }, // an older line without `lang`
     { speaker: 'student', startMs: 4000, text: 'Ну это Mul on' },
   ];
-  // a line with unsure words is left out (it may be misheard)
+  // a sentence with one unsure word is judged, marked unsure (2026-12-10: was left out with its whole line)
   assert.deepEqual(learnerSentences(transcript), [
+    { startMs: 1000, text: 'Ma elan Tallinnas koos minu ema.', unsure: true },
     { startMs: 3000, text: 'Mul on kaks vend.', unsure: false },
   ]);
+});
+
+test('unsure words are counted per sentence: a misheard sentence is left out, its sure neighbour is judged', () => {
+  const line = (text, unsure) => ({ speaker: 'student', startMs: 0, text, lang: 'et', unsure });
+  // words: 0 Tulla 1 meelde 2 kust 3 ma | 4 Ma 5 lähen 6 homme 7 pood.
+  assert.deepEqual(learnerSentences([line('Tulla meelde kust ma. Ma lähen homme pood.', [0, 1, 3])]), [
+    { startMs: 0, text: 'Ma lähen homme pood.', unsure: false },
+  ]);
+  // the unsure word is in the second sentence: only that one is marked
+  assert.deepEqual(learnerSentences([line('Mul on kaks vend. Ma lähen homme pood.', [7])]).map((s) => s.unsure), [false, true]);
+  // two unsure words of six (a third) is still judged; three of six is not
+  assert.equal(learnerSentences([line('Eile ma käisin poes ja ostsin.', [1, 4])]).length, 1);
+  assert.equal(learnerSentences([line('Eile ma käisin poes ja ostsin.', [1, 3, 4])]).length, 0);
 });
 
 test('a correction counts only when words changed', () => {
@@ -173,6 +187,7 @@ test('applyReview drops noise, marks doubtful unsure and keeps the rest', () => 
   const silent = { said: 'x', corrected: 'y' };
   const sent = [real, noise, doubt, silent];
   assert.match(reviewPrompt(sent), /4\. сказал\(а\): «x» → исправлено: «y»/);
+  assert.match(reviewPrompt([{ said: 'Ma lähen pood.', corrected: 'Ma lähen poodi.', unsure: true }]), /«Ma lähen poodi\.» \(распознавание неуверенное\)/);
   const verdicts = parseReview('```json\n{"items":[{"n":1,"verdict":"real"},{"n":2,"verdict":"noise","why":"бессмыслица"},{"n":3,"verdict":"doubtful","why":"jalgsi"},{"n":9,"verdict":"noise"}]}\n```', sent.length);
   assert.equal(verdicts.size, 3);
   const out = applyReview([teacher, ...sent], sent, verdicts);
