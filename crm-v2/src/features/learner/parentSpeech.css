@@ -38,3 +38,5 @@
 .ps-level span { color: var(--muted, #64748b); font-weight: 600; }
 .ps-when { margin: 0; color: var(--muted, #64748b); font-size: .84rem; }
 .monthly-report__check { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; font-weight: 600; cursor: pointer; }
+.monthly-report__to { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; border: 0; }
+.monthly-report__to legend { margin-bottom: 4px; font-weight: 700; }
