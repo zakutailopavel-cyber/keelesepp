@@ -8,6 +8,15 @@
 - Kontrollid: vitest practice/learner/students → 74 faili, 630 testi läbi; `npm run lint` → 0 viga (117 vana hoiatust); `npm run build` → läbi; Playwright labor 390 px, konsoolis 0 viga.
 - Piirangud: 12 kontol oli kursus juba õige, aga lauseharjutust pärast 2026-12-01 pole lõpetatud — see on kasutus, mitte kood. Õpilane näeb nüüd teise kursuse teemasid kui kaardil (nagu „Õpilase aju”).
 - Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast väljalaset kontrollida nädala pärast `practice.grammar.points` samadel kontodel.
+## 2026-12-09 — Laste vestlusklubi: hind 24 € ja venekeelne leht /ru/lasteklubi (agent/lasteklubi-price-ru)
+
+- Main kontrollitud: f6490c8 (2026-12-09). Haru `agent/lasteklubi-price-ru`, draft-PR. Roll arendaja. Ainult avalik sait www.epkoolitus.ee (vercel CLI, EI deploy'tud). CRM, reeglid, funktsioonid, andmed muutmata.
+- Omaniku hind: 24 € kohtumine, 2 tundi (2 × 45 min + suupiste). `lasteklubi.html`: vormi all „Kohtumine 24 € · 2 tundi (2 × 45 min + suupiste)” (oli „Esimene tund 25 € · 60 min”), hind ka „Praktiline info” ja chips'ides; RU nupp → `/ru/lasteklubi`, hreflang et/ru/x-default oma lehtedele.
+- Uus `ru/lasteklubi.html` (sama v2 makett, vene keeles vanematele; ET → `/lasteklubi`; menüü lingid eesti lehtedele, sest neil pole vene versiooni). Vorm sama: `site-form.js` → websiteLeadApi, `locale: ru`; `<option value>` eesti keeles, et kool saaks sama teksti. `site-form.js`: kasutaja veateated vene keeles, kui `<html lang="ru">` (eesti lehed muutmata).
+- `vercel.json` rewrite + Content-Type `/ru/lasteklubi(/)`; `.vercelignore` `!/ru/lasteklubi.html` (kaetud ka `!/ru`-ga); `sitemap.xml` uus URL. `ru/index.html` (vana kujundus) ei sisalda lasteklubi linki — muutmata.
+- Vanus, päev, kellaaeg, grupid muutmata (omanik pole andnud).
+- Kontrollid: Playwright staatika (python http.server) 390 / 1200 px mõlemal lehel: horisontaalset kerimist pole, JS-vigu 0, keelelingid õiged, tühi saatmine RU lehel → „Пожалуйста, напишите имя и e-mail.”; `vercel.json` JSON korras. Pildid `docs/review/lasteklubi-price-ru-2026-12/`. Päris päringut ei saadetud.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast ühendamist omaniku loal `vercel` CLI väljalase ja kontroll, et /ru/lasteklubi avaneb.
 
 ## 2026-12-09 — „Õpilase aju”, teine ring päris andmete järgi N1–N10 (agent/mozg-fix-round2)
 
