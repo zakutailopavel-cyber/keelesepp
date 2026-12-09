@@ -78,6 +78,10 @@ describe('buildBrainSummary — admin', () => {
     expect(check.kicker).toBe(`Kontroll · 2 tunni pärast (≈ ${inDays(10).slice(8, 10)}.${inDays(10).slice(5, 7)})`);
     expect(check.text).toMatch(/Viimane kontroll: 78 %, hinne 4\./);
   });
+  it('a day already in the journal is not the next lesson', async () => {
+    const [lesson] = (await brainOf({ occurrences: [{ occurrenceDate: fx.lessons[0].date, time: '15:00' }, { occurrenceDate: inDays(3), time: '15:00' }] })).steps;
+    expect(lesson.kicker).toMatch(/^Järgmine tund · reede /);
+  });
   it('without a calendar the next lesson says the date is missing', async () => {
     const [lesson, , check] = (await brainOf({ occurrences: [] })).steps;
     expect(lesson.kicker).toBe('Järgmine tund · kuupäev graafikus puudub');

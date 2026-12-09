@@ -220,10 +220,12 @@ export function courseAhead({ student, curriculum = [], assignments = [], lesson
   return { title: found.title, next, check };
 }
 
-// the first future occurrences (calendarView.occurrencesForDates: { occurrenceDate, time, status }), sorted
-function futureOccurrences(occurrences = [], now) {
+// the first future occurrences (calendarView.occurrencesForDates: { occurrenceDate, time, status }), sorted; a day that
+// already has a lesson in the journal (held, absent, cancelled) is not „next” any more
+function futureOccurrences(occurrences = [], now, lessons = []) {
   const today = iso(now);
-  return occurrences.filter((o) => o?.occurrenceDate && o.occurrenceDate >= today && o.status !== 'Tühistatud')
+  const marked = new Set(lessons.map((l) => day(l?.date)).filter(Boolean));
+  return occurrences.filter((o) => o?.occurrenceDate && o.occurrenceDate >= today && o.status !== 'Tühistatud' && !marked.has(o.occurrenceDate))
     .sort((a, b) => `${a.occurrenceDate} ${a.time || ''}`.localeCompare(`${b.occurrenceDate} ${b.time || ''}`));
 }
 const dayLabel = (date, now) => {
@@ -242,9 +244,9 @@ const FOCUS_TASK = {
   regularity: 'kokkulepe kodutöö ja Harjuta päevade kohta',
 };
 
-function nextSteps({ weak, summary, ahead, occurrences, now }) {
+function nextSteps({ weak, summary, ahead, occurrences, lessons, now }) {
   const steps = [];
-  const future = futureOccurrences(occurrences, now);
+  const future = futureOccurrences(occurrences, now, lessons);
   const focusKey = weak ? (weak.key === 'input' ? weak.said : weak.key) : '';
   const focus = weak ? FOCUS_TASK[focusKey] || '' : '';
   // 1. the next lesson
@@ -424,7 +426,7 @@ export function buildBrainSummary({ summary, student = null, lessons = [], assig
     hero: { kicker: `Kus ${name} praegu on`, sentence, sub, confidence },
     goal: thin ? null : goalOf({ speechView: speech?.view || null, target, course: summary?.course, isAdmin }),
     lamps,
-    steps: thin ? [] : nextSteps({ weak, summary: summary || {}, ahead, occurrences, now }),
+    steps: thin ? [] : nextSteps({ weak, summary: summary || {}, ahead, occurrences, lessons, now }),
     unknown: unknownList({ lamps, criteria: summary?.criteria || [], isAdmin, speechLessons: speech?.now?.lessons || 0 }),
     certainty: certaintyText(lamps),
   };
