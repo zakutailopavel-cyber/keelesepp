@@ -1,12 +1,12 @@
 ## 2026-12-09 — Inglise keel → metoodika v6: plaan, väravad enb2 jaoks (agent/en-v6-plan)
 
-- Main kontrollitud: f45ad4d (2026-12-09). Haru `agent/en-v6-plan`, draft-PR (number PR-is). Roll metodist; tunde ei kirjutatud ümber, midagi ei avaldatud ega deploy'tud, production'it ei puudutatud.
+- Main kontrollitud: f45ad4d (2026-12-09). Haru `agent/en-v6-plan`, draft-PR #1650. Roll metodist; tunde ei kirjutatud ümber, midagi ei avaldatud ega deploy'tud, production'it ei puudutatud.
 - Tehtud: `docs/EN_V6_PLAN.md` — mis v6-st kehtib inglise keelele (külm ülesanne, väljund = oskus, põhiülesannete vaheldus, ≤ 90 min, Harjuta = olukord + konstruktsioon + „Your turn”, exit check, kontroll lävedega), mis muutub (leht inglise keeles, õpetaja võti vene keeles, TTS-i pole — õpetaja loeb, „Vene keeles” rida pole, hääldusnurk inglise fookustega), PR „EN gates” sisu (§4), tööde järjekord (B1 lüngad — sisu juba PR #1045-s, jääb v6-kiht; enb2 moodul 1 pilootretrofit; moodulid 2–10; siis en A2/B1 retrofit) ja enb2 moodulite 2–10 kaart (teema, grammatika, põhiülesanded, eksamiformaadid, kontroll; 030 ja 050 täispikad proovieksamid).
 - Väravad: `tools/course-audit/method-v5.mjs --course en | enb2` — uus aruanderežiim (mõõdab Eesti B1 normidega, ainult info). `method-v6.mjs --course enb2` — nüüd baseline'iga (`methodV6Baseline.json`: `en-b2-module-01` 58; `--write-baseline` ainult alla); `en` jääb aruandeks. `methodV6.test.js`: enb2 mõõdetakse nagu runner (ilma EKI leksikaprofiilita). Reegleid ei nõrgendatud; a2/b1/b2/c1 ei muutunud.
 - Aruanded: v6 en A2 423, en B1 487, enb2 m1 58; v5 (Eesti normid) en A2 690, en B1 832, enb2 m1 86 (tunnid ≈ 122–142 min). enb2 m1 rikkumised loetletud plaani §2.1.
 - Ülesanded õpetajale (`opetaja-inglise`, väljaspool repot): `~/.keelesepp-helpers/office/tasks/en-b1-gaps.md`, `enb2-m1.md` … `enb2-m10.md`.
 - Failid: `docs/EN_V6_PLAN.md`, `tools/course-audit/method-v5.mjs`, `tools/course-audit/method-v6.mjs`, `crm-v2/src/features/worksheet-generator/admin/course/methodV6Baseline.json`, `methodV6.test.js`, `docs/PROJECT_STATE.md`.
-- Kontrollid: vt PR-i kirjeldus (vitest worksheet-generator + curriculum).
+- Kontrollid: `npx vitest run src/features/worksheet-generator src/features/curriculum` → 110 faili läbi (1 vahele jäetud), 2042 testi läbi, 13 vahele, 0 viga; method-v6 `--retrofit` → 0; method-v5/v6 a2, b1, b2, c1 → 0 / 0.
 - Piirangud: kuni PR „EN gates” puudub, mõõdavad väravad inglise keelt osaliselt Eesti normidega (G3, G22, G23); moodulid 2–10 alles pärast seda. Omaniku küsimused: tunni pikkus (60 klassis + 30 kodus?), heli, IELTS/TOEFL/B2F proovid, A1.
 - Järgmine ohutu samm: kontrollija vaatab PR-i üle; siis PR „EN gates” (`docs/EN_V6_PLAN.md` §4).
 
