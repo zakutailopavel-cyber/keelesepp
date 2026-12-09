@@ -20,11 +20,18 @@ buildStudentSummary({ student, lessons, assignments, recordings, harjuta, course
 | `recordings` | `lessonRecordings` (toores; siin `groupRecordings`) | `startedAt`, `status`, `transcript`, `analysis {checked, errors[{said,corrected,kind,unsure,source}], speech}` |
 | `harjuta.stats` | `petLessonStats` | rääkimise hinnang (skillEstimate) |
 | `harjuta.words` | `studentWords` | `box`, `reviews`, `reviewedAt` (sõnavara, unustatud sõnad) |
-| `harjuta.grammar` | `users/{uid}.practice.grammar` | `points`, `wrong` (grammarStats.js) |
-| `harjuta.days` | `users/{uid}.practice.days` | Harjuta päevad (harjumus) |
+| `harjuta.grammar` | `users/{uid}.practice.grammar` | `points`, `wrong` (grammarStats.js). Production 2026-12-09: ainult 2 kontol 24-st → „grammatika enne” töötab harva |
+| `harjuta.days` | `users/{uid}.practice.learnDays` | Harjuta aktiivsus (iga lõpetatud samm, sõna või lause; progress.js). **Mitte** `practice.days` — see on ainult vanad „Minu vead” päevad (B1, kontrollija 2026-12-09) |
 | `harjuta.items` | Harjuta kursuse laused (`practice/engine/extract.js`) | `lessonId`, `grammar`, `id` |
 | `course.curriculum` | Õppevara (`libraryService.listCurriculum`) | moodulid ja tunnid (buildTopicCatalog), `roadmapKind`, `roadmapTag` |
 | `describe` | valikuline `describeAutoErrors` (errorText.js) | stuudio-töölehe `errorLog {key, answer}` → vale / õige |
+
+**Üks õppeaine korraga (B3, `kokkuvoteSubject.js`).** Mitme ainega kaardil on Kokkuvõte valitud aine kohta (valik
+„kõik” → kaardi põhiaine, vahekaart ütleb seda reaga). Kaart filtreerib tunnid ja graafiku; vahekaart filtreerib ise
+(admin ja õpetaja): töölehed — Õppevara tunni `subject`, siis `en-` id, siis andnud õpetaja (lehe enda `subject` on
+kaardi põhiaine ja on viimane variant); salvestused — `language: 'en'` = Inglise keel, muu = Eesti keel (muu aine:
+selle aine tundide päevad); sõnad — salvestuse keel `invitationId` järgi, muu = Eesti keel; Harjuta (`practice`) ainult
+Eesti keelel. `student` = kaart selle aine õppesuunaga (`studentForSubject`), nii et tase, siht ja kursus on selle aine omad.
 
 ## Väljund
 
@@ -43,7 +50,10 @@ buildStudentSummary({ student, lessons, assignments, recordings, harjuta, course
   - `trend`: viimased 30 päeva miinus eelmised 30 (kohalolek, kodutöö + Harjuta, kirjutamine); keeleoskustel
     skillEstimate'i 4 nädala trend (28 päeva). Kui ühes aknas on liiga vähe andmeid → `null`.
   - Kodutöö + Harjuta = kodutööde % ja Harjuta harjumuse % keskmine (kui ainult üks on olemas, siis see).
-    Harjuta harjumus: 3 päeva nädalas = 100 % (`HARJUTA_WEEK_GOAL`) — **eeldus, vajab omaniku kinnitust**.
+    Harjuta harjumus: `learnDays` 30 päevas, 3 päeva nädalas = 100 % (`HARJUTA_WEEK_GOAL`) — **kinnitamata** (eeldus,
+    vajab omaniku kinnitust).
+  - **Kohalkäimine ja kodutöö + Harjuta: üks 30 päeva aken** (B9): number, `basis` ja trend samast aknast
+    (`attendanceOf` / `homeworkOf` 30 päeva). „Õpilase hinnang” (`studentVerdict`) loeb endiselt 60 päeva.
   - **Rääkimine salvestustest (ainult admin, 2026-12-09):** kui töölehtedel rääkimise andmeid pole (`noData`), lisab
     vaade (`speakingFromSpeech`, `kokkuvoteView.js`) reale `speech { text, note, trend, basis }` „Kõne taseme” järgi
     (`lesson-recording/speechLevel.js` v2, samad salvestused): `text` = tase või vahemik („A2+ … B1”), `note` =
@@ -56,8 +66,16 @@ buildStudentSummary({ student, lessons, assignments, recordings, harjuta, course
   (`kind`), töölehel ülesande nimi.
 - `lessons[≤4] { date, lessonId, title, note, tag }` — `tag`: 'puudus' (puudumine), 'hästi' / 'kordame'
   (sama päeva salvestatud tunni `lessonVerdict` toon; salvestuseta tunni teema töölehtede % ≥ 75 / < 50), muidu `null`.
-- `course { courseTitle, modulesTotal, modulesDone, currentModule {key,title}, lastModuleCheck {pct, grade, title, date}, noData }`
+- `course { courseTitle, modulesTotal, modulesDone, currentModule {key,title}, lastModuleCheck {pct, grade, title, date}, sideModules[], cardCourse, mismatch, noData }`
   — moodul on läbitud, kui kõik tema tunnid on toimunud õpetajaga või kolm lehte tehtud; hinne `gradeSuggestion.js`.
+  - **Põhiliin ja lisamoodulid (B2):** tund kuulub põhiliini, kui tema id lõpeb numbriga (`a2b1-013`, `b1b2-006`,
+    `en-b2-012`; `isSpineLesson`). Lisamoodulid (`MODULE.supplement`: „Käänete kordamine” `b1b2-k…`, „Suuline osa”
+    `…-s…`, A2 „Kontrolltöö” `a2-kt…`, `a2-l…`, e-eksam `a2b1-ee…`) on Õppevara nimekirja lõpus ja ei määra, kus õppija
+    kursusel on: `modulesTotal`, `currentModule` ja järgmine tund loetakse ainult põhiliinist; alustatud lisamoodulid
+    on eraldi `sideModules [{title, done, total}]`.
+  - **Kursus toimunud tundide järgi (B6):** kursus = see, kuhu kuulub enamik toimunud tundide `topicLessonId`-sid
+    (vähemalt 2); kui see erineb kaardi tasemest → `mismatch: true`, `cardCourse` = kaardi kursus. Toimunud
+    kursusetunde pole → kaardi tase → siht nagu enne.
 - `review[≤5] { kind: 'grammar'|'sentence'|'word', id, label, why }` — **ainult juba toimunud tundidest**
   (`coveredPool`, omanik 2026-12-01), grammatika enne: nõrgad grammatikateemad, siis „Minu vead” laused, siis unustatud
   sõnad (`box 0` pärast kordamist).
@@ -115,6 +133,8 @@ buildBrainSummary({ summary, student, lessons, assignments, recordings, words, p
 → { name, thin, hero { kicker, sentence, sub, confidence {level, note} }, goal, lamps[5], steps[≤3], unknown[], certainty }
 ```
 
+- **Regulaarsus (B9):** üks 30 päeva aken: lambi number = nõrgem harjumus (kohalkäimine „tundides” või kodutöö + Harjuta),
+  tema nimi, värv ja trend; faktid „tunnid 7 / 11 toimus”, „kodutööd 1 / 8 tehtud”, „Harjutas viimati” (`learnDays`).
 - **Lambid** (järjekord): Rääkimine, Grammatika ja täpsus, Sõnavara, Lugemine ja kuulamine, Regulaarsus.
   `state`: `good` (korras) ≥ 75 %, `watch` (jälgi) ≥ 60 %, `alarm` (probleem) < 60 % — samad lävendid nagu
   `verdictSentence` (`STRONG_PCT` / `WEAK_PCT`); `none` = andmeid pole (`need` ütleb, mida on vaja). Kaks rida koos
@@ -131,7 +151,8 @@ buildBrainSummary({ summary, student, lessons, assignments, recordings, words, p
 - **Siht (`goal`):** admin + kõne tase + kaardi siht → skaala A2…B1 jne ja „Praeguse tempoga … ≈ kuu aasta” ainult
   siis, kui `speechLevelView` annab kuupäeva (`goal.eta.at`); muidu kursuse moodulid.
 - **Järgmised 3 sammu:** (1) järgmine tund: kuupäev graafiku esinemistest (puudub → „kuupäev graafikus puudub”) +
-  kursuse järgmine toimumata tund pärast kõige kaugemat tehtud tundi (`courseAhead`) + nõrgima lambi ülesanne;
+  kursuse **põhiliini** esimene toimumata tund pärast viimati (kuupäeva järgi) toimunud põhiliini tundi; päevikus pole →
+  pärast kõige kaugemat lehtedega tehtud tundi (`courseAhead`, B2); kursus vastu kaarti → märge (B6) + nõrgima lambi ülesanne;
   (2) Harjuta: `summary.review` (ainult toimunud tunnid); (3) kontroll: sama mooduli järgmine `checkByKind` tund, mitu
   tundi enne seda ja graafiku järgi ligikaudne kuupäev.
 - **Mida veel ei tea:** puuduvad andmed sõnadega (kirjutamine, `none`-lambid, esialgsed lambid koos andmepunktidega,

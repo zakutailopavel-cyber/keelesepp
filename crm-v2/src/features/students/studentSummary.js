@@ -31,7 +31,8 @@ export const MISTAKE_LESSONS = 5;
 export const MISTAKES_MAX = 4;
 export const LESSONS_MAX = 4;
 export const REVIEW_MAX = 5;
-// Harjuta as a habit: 3 practice days a week = 100 % (owner plan to Dec 4: „Harjuta habit”); an assumption, see docs
+// Harjuta as a habit: 3 practice days a week = 100 % (owner plan to Dec 4: „Harjuta habit”); an assumption not yet
+// confirmed by the owner („kinnitamata”, docs/KOKKUVOTE_MODEL.md)
 export const HARJUTA_WEEK_GOAL = 3;
 
 const time = (value) => {
@@ -65,7 +66,8 @@ export const CRITERIA = [
 const writingRow = (assignments, now) => autoSkills({ assignments, now }).find((row) => row.skill === 'Kirjutamine') || null;
 const doneBy = (assignments, cutoff) => assignments.filter((a) => a?.status !== 'done' || (time(a.completedAt) && time(a.completedAt) <= cutoff));
 
-// Harjuta practice days (users/{uid}.practice.days, 'YYYY-MM-DD') in the window ending at `end`
+// Harjuta practice days in the window ending at `end`: users/{uid}.practice.learnDays ('YYYY-MM-DD', every day with a
+// finished step, word or sentence — progress.js). NOT practice.days: that is only the old „Minu vead” days.
 export function harjutaOf(days = [], end = Date.now(), windowDays = WINDOW_DAYS) {
   const from = iso(end - windowDays * DAY); const to = iso(end);
   const list = [...new Set((Array.isArray(days) ? days : []).map(day).filter((d) => d > from && d <= to))];
@@ -80,7 +82,7 @@ function habitWindow(key, { lessons, assignments, harjutaDays }, end) {
   const hw = homeworkOf(assignments, end, WINDOW_DAYS);
   return combineHomework(hw.enough ? hw.pct : null, harjutaOf(harjutaDays, end).pct);
 }
-const combineHomework = (homework, harjuta) => {
+export const combineHomework = (homework, harjuta) => {
   const parts = [homework, harjuta].filter((n) => n !== null && n !== undefined);
   return parts.length ? Math.round(parts.reduce((n, x) => n + x, 0) / parts.length) : null;
 };
@@ -91,18 +93,23 @@ function buildCriteria({ verdict, estimate, assignments, lessons, harjutaDays, n
   const before = now - WINDOW_DAYS * DAY;
   return CRITERIA.map(({ key, label, from }) => {
     const c = byKey.get(from) || null;
+    // the habits: one 30-day window for the number, its basis and its trend (B9 2026-12-09; studentVerdict counts 60)
     if (key === 'homework') {
-      const hw = c?.enough ? c.pct : null;
+      const hw = homeworkOf(assignments, now, WINDOW_DAYS);
       const harjuta = harjutaOf(harjutaDays, now);
-      const pct = combineHomework(hw, harjuta.pct);
+      const pct = combineHomework(hw.enough ? hw.pct : null, harjuta.pct);
       const data = { lessons, assignments, harjutaDays };
-      const basis = [c?.basis, harjuta.days ? `Harjuta ${harjuta.days} päeva / ${WINDOW_DAYS} p` : 'Harjuta pole kasutanud'].filter(Boolean).join(' · ');
+      const basis = [hw.given ? hw.basis : '', harjuta.days ? `Harjuta ${harjuta.days} päeva / ${WINDOW_DAYS} p` : 'Harjuta pole kasutanud'].filter(Boolean).join(' · ');
       return { key, label, pct, trend: pct === null ? null : delta(habitWindow(key, data, now), habitWindow(key, data, before)), noData: pct === null, basis };
+    }
+    if (key === 'attendance') {
+      const att = attendanceOf(lessons, now, WINDOW_DAYS);
+      const pct = att.enough ? att.pct : null;
+      return { key, label, pct, trend: pct === null ? null : delta(pct, habitWindow(key, { lessons }, before)), noData: pct === null, basis: att.basis, points: att.held + att.absent };
     }
     const pct = c?.enough ? c.pct : null;
     let trend = null;
-    if (pct !== null && key === 'attendance') trend = delta(habitWindow(key, { lessons }, now), habitWindow(key, { lessons }, before));
-    else if (pct !== null && key === 'writing') {
+    if (pct !== null && key === 'writing') {
       const past = writingRow(doneBy(assignments, before), before);
       const nowRow = writingRow(assignments, now);
       trend = past && nowRow && past.items >= 8 ? delta(nowRow.pct, past.pct) : null;
@@ -281,40 +288,92 @@ function isCheckSheet(a, lessonsById) {
 }
 const pctOf = (score) => (Number.isFinite(score?.pct) ? score.pct : score?.total ? Math.round((Number(score.correct) / Number(score.total)) * 100) : null);
 
-/**
- * The course of the card's step (level → target) from Õppevara: { key, title, modules (with lessons), isDone(lesson) } —
- * a lesson is done when held with the teacher or its three sheets are done. null when unknown / reached / not in Õppevara.
- */
-export function courseModules({ student, curriculum = [], assignments = [], lessons = [] }) {
+// A lesson of the course's main line: its id ends in a number (a2b1-013, b1b2-006, en-b2-012). The side modules —
+// „Käänete kordamine” (b1b2-k04), „Suuline osa” (a2b1-s03), A2 „Kontrolltöö” (a2-kt01), „Lihtminevik” (a2-l02), the
+// e-exam practice (a2b1-ee1-l) — are MODULE.supplement: extra sheets given by hand, listed at the END of the course.
+// They never decide where the learner is on the course (kontrollija 2026-12-09, B2).
+export function isSpineLesson(lesson, raw = null) {
+  if (raw?.supplement === true || raw?.roadmapSupplement === true) return false;
+  return /-\d+$/.test(String(lesson?.id || ''));
+}
+
+// the catalogue level (course) of a card's step: { key, title } or null when unknown / reached
+function cardCourse(student, catalog) {
   const levels = estimateLevels(student || {});
   const est = coursePath(levels.level, levels.target);
-  if (!curriculum.length || !est.known || est.reached) return null;
+  if (!est.known || est.reached) return null;
   const key = courseKeyFor(est.step, levels.subject);
-  const entry = buildTopicCatalog(curriculum).levels.find((level) => level.key === key);
-  const modules = (entry?.modules || []).filter((m) => m.lessons.length);
+  const entry = catalog.levels.find((level) => level.key === key);
+  return entry ? { key, title: entry.label || key } : null;
+}
+
+// the course most of his held course lessons belong to (≥ HELD_MAJORITY of them); null when too few
+export const HELD_MAJORITY = 2;
+function heldCourse(lessons, catalog) {
+  const counts = new Map();
+  for (const id of heldCourseLessons(lessons)) {
+    const level = catalog.byId.get(id)?.level;
+    if (level) counts.set(level, (counts.get(level) || 0) + 1);
+  }
+  const [key, count] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0] || [];
+  if (!key || count < HELD_MAJORITY) return null;
+  const entry = catalog.levels.find((level) => level.key === key);
+  return entry ? { key, title: entry.label || key, count } : null;
+}
+
+/**
+ * The learner's course from Õppevara: { key, title, modules (main line, with lessons), side (side modules), isDone(lesson),
+ * card: { key, title } | null, mismatch } — a lesson is done when held with the teacher or its three sheets are done.
+ * The course is the one most held course lessons belong to (B6: a card left at A2→B1 while the teacher holds B1→B2
+ * lessons); when that differs from the card's step, `mismatch` is true and the card's course is in `card`. No held
+ * course lessons → the card's step. null when neither is known or the course is not in Õppevara.
+ */
+export function courseModules({ student, curriculum = [], assignments = [], lessons = [] }) {
+  if (!curriculum.length) return null;
+  const catalog = buildTopicCatalog(curriculum);
+  const card = cardCourse(student, catalog);
+  const held = heldCourse(lessons, catalog);
+  const chosen = held || card;
+  if (!chosen) return null;
+  const entry = catalog.levels.find((level) => level.key === chosen.key);
+  const raw = new Map(curriculum.map((c) => [c?.id, c]));
+  const all = (entry?.modules || []).filter((m) => m.lessons.length);
+  const isSpineModule = (m) => m.lessons.some((l) => isSpineLesson(l, raw.get(l.id)));
+  const modules = all.filter(isSpineModule);
   if (!modules.length) return null;
   const map = progressMap(assignments);
-  const held = heldCourseLessons(lessons);
-  return { key, title: entry.label || key, modules, isDone: (lesson) => held.has(lesson.id) || lessonProgress(lesson.id, map).done === 3 };
+  const heldIds = heldCourseLessons(lessons);
+  return {
+    key: chosen.key, title: chosen.title, modules, side: all.filter((m) => !isSpineModule(m)),
+    card, mismatch: Boolean(card && held && card.key !== held.key) || Boolean(!card && held && estimateLevels(student || {}).level),
+    isDone: (lesson) => heldIds.has(lesson.id) || lessonProgress(lesson.id, map).done === 3,
+  };
+}
+
+// the newest held lesson (journal) of these modules → its module; the main line only
+function newestHeldModule(lessons, modules) {
+  return [...lessons].filter((l) => l.topicLessonId && isHeld(l)).sort((a, b) => day(b.date).localeCompare(day(a.date)))
+    .map((l) => modules.find((m) => m.lessons.some((x) => x.id === l.topicLessonId))).find(Boolean) || null;
 }
 
 export function courseSummary({ student, curriculum = [], assignments = [], lessons = [] }) {
-  const empty = { courseTitle: null, modulesTotal: null, modulesDone: null, currentModule: null, lastModuleCheck: null, noData: true };
+  const empty = { courseTitle: null, modulesTotal: null, modulesDone: null, currentModule: null, lastModuleCheck: null, sideModules: [], cardCourse: null, noData: true };
   const found = courseModules({ student, curriculum, assignments, lessons });
   if (!found) return empty;
   const { modules, isDone } = found;
   const done = modules.filter((m) => m.lessons.every(isDone)).length;
-  // the module of the newest held course lesson, else the first module not done
-  const newestHeld = [...lessons].filter((l) => l.topicLessonId && isHeld(l)).sort((a, b) => day(b.date).localeCompare(day(a.date)))
-    .map((l) => modules.find((m) => m.lessons.some((x) => x.id === l.topicLessonId))).find(Boolean);
-  const current = newestHeld || modules.find((m) => !m.lessons.every(isDone)) || null;
+  // the module of the newest held main-line lesson, else the first module not done (side modules never move it)
+  const current = newestHeldModule(lessons, modules) || modules.find((m) => !m.lessons.every(isDone)) || null;
   const lessonsById = new Map(curriculum.map((c) => [c?.id, c]));
   const check = assignments.filter((a) => isCheckSheet(a, lessonsById) && pctOf(a.score) !== null).sort((a, b) => time(b.completedAt) - time(a.completedAt))[0];
   const checkPct = check ? pctOf(check.score) : null;
+  // side modules he has started: shown apart from the main line
+  const sideModules = found.side.map((m) => ({ key: m.key, title: m.label, done: m.lessons.filter(isDone).length, total: m.lessons.length })).filter((m) => m.done);
   return {
     courseTitle: found.title, modulesTotal: modules.length, modulesDone: done,
     currentModule: current ? { key: current.key, title: current.label } : null,
     lastModuleCheck: check ? { pct: checkPct, grade: suggestedGrade(checkPct), title: clean(check.title), date: day(check.completedAt) } : null,
+    sideModules, cardCourse: found.mismatch ? (found.card?.title || null) : null, mismatch: found.mismatch,
     noData: false,
   };
 }
@@ -388,7 +447,7 @@ const mistakeLine = (m) => (m.example ? `${m.label}: „${m.example.wrong}” �
  * assignments: worksheetAssignments (normalized: status, completedAt, dueDate, score, errorLog, worksheetDoc, lessonId);
  * recordings: lessonRecordings (raw; grouped here like SkillEstimateCard does);
  * harjuta: { stats: petLessonStats, words: studentWords, grammar: users/{uid}.practice.grammar,
- *            days: users/{uid}.practice.days, items: Harjuta course items (extract.js) };
+ *            days: users/{uid}.practice.learnDays (not .days = „Minu vead” only), items: Harjuta course items (extract.js) };
  * course: { curriculum: Õppevara lessons }; describe: optional errorText.describeAutoErrors.
  */
 export function buildStudentSummary({ student = null, lessons = [], assignments = [], recordings = [], harjuta = {}, course = {}, now = Date.now(), describe = null } = {}) {

@@ -16,7 +16,7 @@ import { speechLevel } from '../lesson-recording/speechLevel.js';
 import { STEP_STARTS, TARGET_SCORE, courseTarget, speechLevelView } from '../lesson-recording/speechLevelView.js';
 import { cleanGrammar } from '../practice/grammarStats.js';
 import { estimateLevels } from './skillEstimate.js';
-import { STRONG_PCT, WEAK_PCT, WINDOW_DAYS, checkByKind, courseModules, harjutaOf } from './studentSummary.js';
+import { STRONG_PCT, WEAK_PCT, WINDOW_DAYS, checkByKind, combineHomework, courseModules, harjutaOf } from './studentSummary.js';
 import { attendanceOf, homeworkOf } from './studentVerdict.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -176,6 +176,9 @@ function weeklyActivity(lessons, practiceDays, now) {
   });
 }
 
+// one 30-day window for everything on this lamp (B9 2026-12-09): the criteria rows `attendance` / `homework` count the
+// same window (studentSummary.buildCriteria), so the number, its facts and its trend agree. The lamp shows the weaker
+// of the two habits — its number, its name and its trend.
 function regularityLamp({ attendance, homework, lessons, assignments, practiceDays, now }) {
   const base = { key: 'regularity', label: 'Regulaarsus', said: 'regulaarsus' };
   const att = attendanceOf(lessons, now, WINDOW_DAYS);
@@ -187,23 +190,28 @@ function regularityLamp({ attendance, homework, lessons, assignments, practiceDa
     hw.given ? { label: 'kodutööd', value: `${hw.done} / ${hw.given} tehtud` } : null,
     { label: 'Harjutas viimati', value: last ? daysAgoText(Math.round((Date.parse(iso(now)) - Date.parse(last)) / DAY)) : 'pole veel' },
   ].filter(Boolean);
-  const rows = [attendance, homework].filter((r) => r && !r.noData);
+  const rows = [
+    { said: 'kohalkäimine', note: 'tundides', pct: att.enough ? att.pct : null, trend: attendance?.trend ?? null },
+    { said: 'kodune töö', note: 'kodutöö ja Harjuta', pct: combineHomework(hw.enough ? hw.pct : null, harjuta.pct), trend: homework?.trend ?? null },
+  ].filter((r) => r.pct !== null);
   if (!rows.length) {
     return { ...base, state: 'none', value: '', trend: pctTrend(null), facts, source: 'Tunnipäevik + kodutööd + Harjuta päevad', confidence: null, rising: [],
       need: 'Hinnangu jaoks on vaja vähemalt 3 märgitud tundi.' };
   }
   const weak = [...rows].sort((a, b) => a.pct - b.pct)[0];
-  const main = attendance && !attendance.noData ? attendance : weak;
-  return { ...base, said: weak === homework ? 'kodune töö' : 'kohalkäimine', weakValue: `${weak.pct} %`, state: lampState(weak.pct), value: `${main.pct} %`, valueNote: main === attendance ? 'tundides' : 'kodutöö ja Harjuta',
+  return { ...base, said: weak.said, weakValue: `${weak.pct} %`, state: lampState(weak.pct), value: `${weak.pct} %`, valueNote: weak.note,
     trend: pctTrend(weak.trend, harjuta.days ? ` · Harjuta ${harjuta.days} / ${WINDOW_DAYS} p` : ''), facts,
-    source: 'Tunnipäevik + kodutööd + Harjuta päevad', confidence: confidenceOf(att.held + att.absent), pointsText: pointsText(att.held + att.absent, 'märgitud tund', 'märgitud tundi'),
+    source: `Tunnipäevik + kodutööd + Harjuta päevad · ${WINDOW_DAYS} päeva`, confidence: confidenceOf(att.held + att.absent), pointsText: pointsText(att.held + att.absent, 'märgitud tund', 'märgitud tundi'),
     series: weeklyActivity(lessons, practiceDays, now), rising: [] };
 }
 
 // ---------------------------------------------------------------- course: next lesson and next check
 
 /**
- * The course lessons in order with module numbers; `next` = the first lesson not done after the furthest done one;
+ * The main line of the course in order with module numbers (side modules — „Suuline osa”, „Käänete kordamine”,
+ * A2 „Kontrolltöö” — are left out: they sit at the end of the course list and are given by hand; B2 2026-12-09).
+ * `next` = the first lesson not done after the newest held main-line lesson (journal date; a teacher who holds one
+ * lesson far ahead does not move it if later lessons are back on the line), else after the furthest done one (sheets);
  * `check` = the next lesson of its module that is a check (checkByKind), with how many course lessons come before it.
  */
 export function courseAhead({ student, curriculum = [], assignments = [], lessons = [] }) {
@@ -211,13 +219,19 @@ export function courseAhead({ student, curriculum = [], assignments = [], lesson
   if (!found) return null;
   const raw = new Map(curriculum.map((c) => [c?.id, c]));
   const flat = found.modules.flatMap((m, mi) => m.lessons.map((l, li) => ({ ...l, module: mi + 1, moduleTitle: m.label, inModule: li + 1, moduleSize: m.lessons.length })));
-  const furthest = flat.reduce((at, l, i) => (found.isDone(l) ? i : at), -1);
-  const nextIndex = flat.findIndex((l, i) => i > furthest && !found.isDone(l));
-  if (nextIndex < 0) return { title: found.title, next: null, check: null };
+  const at = new Map(flat.map((l, i) => [l.id, i]));
+  const newest = [...lessons].filter((l) => l?.topicLessonId && isHeld(l) && at.has(l.topicLessonId))
+    .sort((x, y) => day(y.date).localeCompare(day(x.date)))[0];
+  const from = newest ? at.get(newest.topicLessonId) : flat.reduce((pos, l, i) => (found.isDone(l) ? i : pos), -1);
+  let nextIndex = flat.findIndex((l, i) => i > from && !found.isDone(l));
+  // everything after the newest held lesson is done: the first gap earlier on the line
+  if (nextIndex < 0) nextIndex = flat.findIndex((l) => !found.isDone(l));
+  const base = { title: found.title, mismatch: found.mismatch, cardTitle: found.card?.title || '' };
+  if (nextIndex < 0) return { ...base, next: null, check: null };
   const next = flat[nextIndex];
   const checkIndex = flat.findIndex((l, i) => i >= nextIndex && l.module === next.module && checkByKind(raw.get(l.id)) === true);
   const check = checkIndex >= 0 ? { ...flat[checkIndex], ahead: checkIndex - nextIndex } : null;
-  return { title: found.title, next, check };
+  return { ...base, next, check };
 }
 
 // the first future occurrences (calendarView.occurrencesForDates: { occurrenceDate, time, status }), sorted; a day that
@@ -254,7 +268,7 @@ function nextSteps({ weak, summary, ahead, occurrences, lessons, now }) {
   const kicker = date ? `Järgmine tund · ${dayLabel(date, now)}` : 'Järgmine tund · kuupäev graafikus puudub';
   if (ahead?.next) {
     steps.push({ key: 'lesson', kicker, title: `„${ahead.next.title}”${focus ? ` + ${focus}` : ''}`,
-      text: [weak ? `${capital(weak.said)} on nõrgim (${weak.weakValue || weak.value}).` : '', `Teema tuleb kursuse teelt: moodul ${ahead.next.module}, järgmine toimumata tund.`].filter(Boolean).join(' '),
+      text: [weak ? `${capital(weak.said)} on nõrgim (${weak.weakValue || weak.value}).` : '', `Teema tuleb kursuse ${ahead.title} põhiliinilt: moodul ${ahead.next.module}, järgmine toimumata tund.`, ahead.mismatch ? `Kursus on leitud toimunud tundide järgi${ahead.cardTitle ? ` (kaardi järgi ${ahead.cardTitle})` : ''}.` : ''].filter(Boolean).join(' '),
       tags: [weak ? { text: weak.said, accent: true } : null, { text: `moodul ${ahead.next.module} · tund ${ahead.next.inModule} / ${ahead.next.moduleSize}` }].filter(Boolean) });
   } else if (weak) {
     steps.push({ key: 'lesson', kicker, title: capital(focus || weak.said), text: `${capital(weak.said)} on nõrgim (${weak.weakValue || weak.value}). Kursuse järgmist tundi ei leitud (kursus puudub Õppevaras või on läbi).`, tags: [{ text: weak.said, accent: true }] });
@@ -318,6 +332,16 @@ function heroSentence({ name, speechView, levels, target, isAdmin, lamps, weak, 
   return parts.filter(Boolean).join(' ');
 }
 
+// the course read from held lessons ≠ the card's step (B6), and side modules started (B2): said under the goal
+function courseNotes(course) {
+  if (!course || course.noData) return [];
+  const side = (course.sideModules || []).map((m) => `${m.title} ${m.done} / ${m.total}`);
+  return [
+    course.mismatch ? `Kursus tundide järgi: ${course.courseTitle}${course.cardCourse ? ` (kaardi järgi ${course.cardCourse})` : ''} — kontrolli kaardi taset ja sihti.` : '',
+    side.length ? `Lisamoodulid eraldi: ${side.join(', ')}.` : '',
+  ].filter(Boolean);
+}
+
 function goalOf({ speechView, target, course, isAdmin }) {
   const courseLine = course && !course.noData ? `${course.modulesDone} ${course.modulesDone === 1 ? 'moodul' : 'moodulit'} ${course.modulesTotal}-st läbi.` : '';
   if (isAdmin && speechView?.goal && target) {
@@ -331,11 +355,11 @@ function goalOf({ speechView, target, course, isAdmin }) {
     const eta = goal.eta?.at ? `Praeguse tempoga ${target.to} ≈ ${MONTH[new Date(goal.eta.at).getUTCMonth()]} ${new Date(goal.eta.at).getUTCFullYear()}.` : '';
     return { kicker: `Tee sihini · ${target.to}`, kind: 'speech', marker: pos(speechView.score),
       ticks: ticks.map(([s, label]) => ({ label, at: pos(s) })),
-      lines: [`Kõne tase ${speechView.scoreText} / ${target.to} algab ${goal.score.toFixed(1).replace('.', ',')}.`, goal.reached ? `Siht ${target.to} on kõne järgi käes.` : eta, courseLine].filter(Boolean) };
+      lines: [`Kõne tase ${speechView.scoreText} / ${target.to} algab ${goal.score.toFixed(1).replace('.', ',')}.`, goal.reached ? `Siht ${target.to} on kõne järgi käes.` : eta, courseLine, ...courseNotes(course)].filter(Boolean) };
   }
   if (course && !course.noData && course.modulesTotal) {
     return { kicker: target ? `Tee sihini · ${target.to}` : 'Kursus', kind: 'course', marker: Math.round((course.modulesDone / course.modulesTotal) * 100),
-      ticks: [], lines: [courseLine, course.currentModule ? `Käib „${course.currentModule.title}”.` : ''].filter(Boolean) };
+      ticks: [], lines: [courseLine, course.currentModule ? `Käib „${course.currentModule.title}”.` : '', ...courseNotes(course)].filter(Boolean) };
   }
   return null;
 }
@@ -388,7 +412,8 @@ function thinSentence({ lessons, assignments, recordings, now }) {
 
 /**
  * summary: buildStudentSummary() result (the same object the tab renders); student: the card; lessons, assignments,
- * recordings: as the tab read them; words: studentWords; practice: users/{uid}.practice ({ days, grammar });
+ * recordings: as the tab read them; words: studentWords; practice: users/{uid}.practice ({ learnDays, grammar } — the
+ * old `days` key is „Minu vead” only and is not read);
  * curriculum: Õppevara lessons; occurrences: the card's calendar occurrences (calendarView.occurrencesForDates), may be [];
  * isAdmin: speech level visible. → { name, thin, hero, goal, lamps[5], steps[≤3], unknown[], certainty }
  */
@@ -402,7 +427,8 @@ export function buildBrainSummary({ summary, student = null, lessons = [], assig
     const lvNow = speechLevel(recordings, { at });
     if (lvNow.lessons) speech = { now: lvNow, before: speechLevel(recordings, { at: new Date(now - WINDOW_DAYS * DAY) }), view: speechLevelView(recordings, { at, target }) };
   }
-  const practiceDays = Array.isArray(practice?.days) ? practice.days : [];
+  // Harjuta activity: practice.learnDays (progress.js); practice.days is only the old „Minu vead” days (B1 2026-12-09)
+  const practiceDays = Array.isArray(practice?.learnDays) ? practice.learnDays : [];
   const mistakes = summary?.mistakes || [];
   const lamps = [
     speakingLamp({ row: byKey.get('speaking'), speech, isAdmin, recordedCount: speech?.now?.lessons || 0 }),

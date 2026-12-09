@@ -119,3 +119,23 @@ describe('kokkuvoteView helpers', () => {
     expect(evidenceLine({ now: fx.now })).toBe('');
   });
 });
+
+describe('KokkuvoteTab — a card with two subjects (B3, fictional learner)', () => {
+  const two = { ...fx.student, enrollments: [{ subject: 'Eesti keel', level: 'A2', targetLevel: 'B1' }, { subject: 'Inglise keel', level: 'A2', targetLevel: 'B1' }] };
+  const englishSheet = { id: 'en1', lessonId: 'en-a2-001', subject: 'Eesti keel', status: 'done', completedAt: new Date(fx.now - 2 * 864e5).toISOString(), title: 'Unit 1',
+    score: { correct: 1, total: 10, pct: 10 }, errorLog: [{ blockLabel: 'negatives and questions', given: 'he not go', correct: "he doesn't go" }, { blockLabel: 'negatives and questions', given: 'she not like', correct: "she doesn't like" }] };
+  const repository = { ...fx.repository, assignments: async () => [...(await fx.repository.assignments()), englishSheet] };
+
+  it('„all” chosen → the main subject, said in a line; English sheet mistakes stay out', async () => {
+    render(<KokkuvoteTab student={two} lessons={fx.lessons} schedule={fx.schedule} user={user} isAdmin repository={repository} now={fx.now} />);
+    await screen.findByText('Viis suurt kriteeriumi', {}, { timeout: 4000 });
+    expect(screen.getByText(/^Kokkuvõte: Eesti keel\./)).toBeInTheDocument();
+    expect(screen.queryByText(/negatives and questions/)).toBeNull();
+  });
+  it('Inglise keel chosen → its own sheet is in, Estonian sheets are out', async () => {
+    render(<KokkuvoteTab student={two} lessons={[]} schedule={[]} subject="Inglise keel" user={user} isAdmin repository={repository} now={fx.now} />);
+    expect((await screen.findAllByText(/negatives and questions/, {}, { timeout: 4000 })).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/^Kokkuvõte: /)).toBeNull();
+    expect(screen.queryByText(/Osastav/)).toBeNull();
+  });
+});

@@ -1,3 +1,15 @@
+## 2026-12-09 — „Õpilase aju” parandused päris andmete järgi, PR A: andmed (agent/mozg-fix-data)
+
+- Main kontrollitud: 569572e (2026-12-09). Haru `agent/mozg-fix-data`, draft-PR. Roll arendaja. Ainult sait: reeglid, funktsioonid ja Firestore'i andmed muutmata, deploy'd pole vaja.
+- Allikas: kontrollija aruanne 20261209-1809 (vead B1–B12). Siin B1, B2, B3, B6, B9; B4, B5, B7, B8, B10, B11, B12 → PR B `agent/mozg-fix-logic` (selle peal).
+- B1: Harjuta aktiivsus = `practice.learnDays` (mitte `practice.days` = vanad „Minu vead”); norm 3 päeva nädalas jääb, dokumendis „kinnitamata”.
+- B3: uus `students/kokkuvoteSubject.js` — mitme ainega kaardil töölehed (Õppevara tunni `subject` / `en-` id / õpetaja), salvestused (`language`), sõnad ja Harjuta valitud aine järgi, ka adminile; valik „kõik” → põhiaine + rida vahekaardil. `StudentProfilePage` annab `subject`.
+- B2 + B6: `isSpineLesson` (id lõpeb numbriga); lisamoodulid (`…-k…`, `…-s…`, `a2-kt…`, `a2b1-ee…`) ei määra järgmist tundi ega praegust moodulit, on eraldi `sideModules`; järgmine tund pärast viimati toimunud põhiliini tundi; kursus = enamik toimunud `topicLessonId`-sid (≥ 2), erinevus kaardist → `mismatch` + märge.
+- B9: kohalkäimine ja kodutöö + Harjuta kriteeriumid ja Regulaarsuse lamp ühest 30 päeva aknast; lamp näitab nõrgemat harjumust.
+- Failid: `crm-v2/src/features/students/{kokkuvoteSubject.js,brainSummary.js,studentSummary.js,KokkuvoteTab.jsx,StudentProfilePage.jsx,brainRealShapes.test.js,KokkuvoteTab.test.jsx,studentSummary.test.js,brainSummary.test.js}`, labor `src/test/kokkuvoteLab/{fixture.js,main.jsx}` (`?view=real`), `docs/KOKKUVOTE_MODEL.md`, ekraanipildid `docs/review/mozg-fix-2026-12/a-*`.
+- Kontrollid: vt PR-i kirjeldust.
+- Järgmine ohutu samm: kontrollija vaatab PR A üle (siis PR B).
+
 ## 2026-12-09 — „Õpilase aju”, PR 2/2: liides vahekaardi „Kokkuvõte” ülaosas (agent/mozg-ui)
 
 - Main kontrollitud: 0f0002d (2026-12-09). Haru `agent/mozg-ui` (PR 1/2 `agent/mozg-model` peal), draft-PR. Roll arendaja. Ainult sait: reeglid, funktsioonid ja Firestore'i andmed muutmata, deploy'd pole vaja.

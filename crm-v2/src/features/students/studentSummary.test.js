@@ -49,7 +49,7 @@ describe('buildStudentSummary — only attendance', () => {
 
   it('fills only Kohalkäimine; the language rows stay noData', () => {
     const att = s.criteria.find((c) => c.key === 'attendance');
-    expect(att).toMatchObject({ pct: 80, noData: false });
+    expect(att).toMatchObject({ pct: 75, noData: false }); // 30 days: 3 of 4 (the lesson 40 days ago is outside)
     expect(s.criteria.filter((c) => !c.noData).map((c) => c.key)).toEqual(['attendance']);
     expect(s.noData).toBe(false);
   });
@@ -68,7 +68,7 @@ describe('criteria trend', () => {
     // 30–60 days ago: 2 held, 2 absent (50 %); the last 30 days: 4 of 4 (100 %)
     const lessons = [held(3), held(10), held(17), held(24), held(35), absent(40), held(45), absent(50)];
     const att = buildStudentSummary({ lessons, now }).criteria.find((c) => c.key === 'attendance');
-    expect(att.pct).toBe(75); // the verdict's 60-day number
+    expect(att.pct).toBe(100); // the same 30-day window as the trend (B9), not the verdict's 60 days
     expect(att.trend).toBe(50);
   });
 
@@ -202,7 +202,7 @@ describe('buildStudentSummary — full data (fictional learner Mari Tamm)', () =
     expect(by.listening.noData).toBe(false);
     expect(by.grammar.noData).toBe(false);
     expect(by.speaking.noData).toBe(false);
-    expect(by.attendance.pct).toBe(83);
+    expect(by.attendance.pct).toBe(80); // 30 days: 4 held of 5
     expect(by.homework.noData).toBe(false);
     expect(by.homework.basis).toMatch(/Harjuta 3 päeva/);
     expect(by.vocabulary).toMatchObject({ noData: true, pct: null });

@@ -13,7 +13,7 @@ async function brainOf({ isAdmin = true, recordings = null, occurrences = [3, 6,
   const r = fx.repository;
   const [assignments, base, words, presence, curriculum] = await Promise.all([r.assignments(), r.recordings(), r.words(), r.presence(), r.curriculum()]);
   const recs = recordings ?? [...base, ...speechGrowthRecordings({})];
-  const summary = buildStudentSummary({ student: fx.student, lessons: fx.lessons, assignments, recordings: recs, harjuta: { words, days: presence.practice.days, items: [] }, course: { curriculum }, now: fx.now });
+  const summary = buildStudentSummary({ student: fx.student, lessons: fx.lessons, assignments, recordings: recs, harjuta: { words, days: presence.practice.learnDays, items: [] }, course: { curriculum }, now: fx.now });
   return buildBrainSummary({ summary, student: fx.student, lessons: fx.lessons, assignments, recordings: recs, words, practice: presence.practice, curriculum, occurrences, isAdmin, now: fx.now });
 }
 
