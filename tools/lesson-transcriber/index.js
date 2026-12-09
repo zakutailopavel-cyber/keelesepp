@@ -12,6 +12,7 @@ const { parseHoursWindow, inHoursWindow, isEnglishNoise, cleanText, parseWhisper
 const { createMonologueWorker } = require('./monologue');
 const { speechProfile } = require('./speechProfile');
 const { lessonSources } = require('./lessonSources');
+const { postJson } = require('./httpJson');
 
 const run = promisify(execFile);
 const env = (k, d) => process.env[k] || d;
@@ -213,9 +214,9 @@ const REVIEW_MODEL = env('REVIEW_MODEL', 'gemma4:26b-a4b');
 // Ollama answers 500 now and then while it swaps models in memory (GEC ↔ gemma3, 2026-10-11): tried again twice
 async function ollama(body, timeoutMs = 10 * 60 * 1000) {
   for (let attempt = 0; ; attempt += 1) {
-    const res = await fetch(`${OLLAMA}/api/generate`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stream: false, ...body }), signal: AbortSignal.timeout(timeoutMs),
-    });
+    // node:http, not fetch: fetch (undici) drops an answer whose headers take over 300 s (httpJson.js), and with
+    // stream: false a loading model sends them only at the end — the second look failed so on 2026-12-10
+    const res = await postJson(`${OLLAMA}/api/generate`, { stream: false, ...body }, { timeoutMs });
     if (res.ok) return (await res.json()).response || '';
     if (res.status < 500 || attempt >= 2) throw new Error(`Ollama ${res.status}`);
     await new Promise((resolve) => setTimeout(resolve, (attempt + 1) * 20000));
