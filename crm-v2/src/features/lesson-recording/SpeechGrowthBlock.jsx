@@ -4,6 +4,8 @@ import { Modal } from '../../components/ui/index.js';
 import { groupRecordings } from './lessonTimeline.js';
 import { RANGE_LABELS, axisX, fmt, shortDay, speechGrowth } from './speechGrowth.js';
 import { RecordingText } from './TranscriptView.jsx';
+import SpeechLevelPanel from './SpeechLevelPanel.jsx';
+import { courseTarget, speechLevelView } from './speechLevelView.js';
 import './speechGrowth.css';
 
 // „Kõne areng” (owner OK 2026-12-09, mockup docs/review/kone-areng-2026-12/): student card → „Kokkuvõte”, admins
@@ -44,7 +46,7 @@ function Chart({ view, row, thin, selected, onPick }) {
 const CHIP = { good: 'good', bad: 'bad', flat: 'flat' };
 
 /** the block itself, from ready lessons (parts joined, „Pole viga” applied) — the lab page and the tests use it */
-export function SpeechGrowthView({ lessons, studentName = '', onOpen }) {
+export function SpeechGrowthView({ lessons, studentName = '', onOpen, level = null }) {
   const [range, setRange] = useState('all');
   const view = useMemo(() => speechGrowth(lessons, { name: studentName, range }), [lessons, studentName, range]);
   const [picked, setPicked] = useState('');
@@ -59,6 +61,7 @@ export function SpeechGrowthView({ lessons, studentName = '', onOpen }) {
       <span className="speech-growth__meta">kõik salvestatud tunnid · <b>{view.meta}</b> · õpilase enda laused, Vabamorf</span>
     </header>
     <p className="speech-growth__lead">{view.lead}{view.sub ? <span>{view.sub}</span> : null}</p>
+    <SpeechLevelPanel view={level} />
 
     <div className="speech-growth__tiles">
       <div><small>Tunde arvestatud</small><b>{view.counted}</b></div>
@@ -95,12 +98,16 @@ export function SpeechGrowthView({ lessons, studentName = '', onOpen }) {
 }
 
 /** „Kokkuvõte”: the block from the recordings the tab already read; the button opens „Tunni analüüs” in a window */
-export default function SpeechGrowthBlock({ recordings = [], studentName = '', studentId = '', reviewService = null }) {
+export default function SpeechGrowthBlock({ recordings = [], studentName = '', studentId = '', reviewService = null, student = null, now }) {
   const lessons = useMemo(() => groupRecordings(Array.isArray(recordings) ? recordings : []), [recordings]);
+  // „Kõne tase” (owner 2026-12-09: formula v2 OK) from the raw recordings: speechLevel.js picks the v2 profiles
+  // and the card's course target (courseTarget: A2 / B1 / B2; none → the level without a target)
+  const target = useMemo(() => courseTarget(student), [student]);
+  const level = useMemo(() => speechLevelView(Array.isArray(recordings) ? recordings : [], { at: now ? new Date(now) : new Date(), target }), [recordings, target, now]);
   const [open, setOpen] = useState(null);
   const lesson = open ? lessons.find((l) => l.id === open) : null;
   return <>
-    <SpeechGrowthView lessons={lessons} studentName={studentName} onOpen={setOpen} />
+    <SpeechGrowthView lessons={lessons} studentName={studentName} onOpen={setOpen} level={level} />
     {lesson ? <Modal open title={`Tunni analüüs · ${shortDay(lesson.startedAt)} · ${lesson.title || 'Tund'}`} onClose={() => setOpen(null)} className="modal--transcript">
       <RecordingText recording={lesson} reviewService={reviewService || undefined} history={lessons} studentName={studentName} studentId={studentId} isAdmin />
     </Modal> : null}

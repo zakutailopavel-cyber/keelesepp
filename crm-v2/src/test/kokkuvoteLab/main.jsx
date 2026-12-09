@@ -12,12 +12,16 @@ import { speechGrowthRecordings } from './speechGrowthFixture.js';
 //   /kokkuvote-lab.html              the tab with data
 //   /kokkuvote-lab.html?view=empty   a learner with no data („andmeid pole”)
 //   /kokkuvote-lab.html?view=growth  + „Kõne areng” (admin pilot) on 24 fictional lessons with a speech profile
+//     &lessons=4                       only the first 4 lessons („Kõne tase” usaldus esialgne, no time estimate)
+//     &target=none                     a card without level / target („Kõne tase” without „Kursuse siht”)
 const params = new URLSearchParams(globalThis.location.search);
 const fx = kokkuvoteFixture();
 const empty = params.get('view') === 'empty';
 const growth = params.get('view') === 'growth';
-const repository = empty ? fx.emptyRepository : growth ? { ...fx.repository, recordings: async () => speechGrowthRecordings() } : fx.repository;
+const count = Number(params.get('lessons')) || 24;
+const student = params.get('target') === 'none' ? { ...fx.student, level: '', targetLevel: '' } : fx.student;
+const repository = empty ? fx.emptyRepository : growth ? { ...fx.repository, recordings: async () => speechGrowthRecordings({ count }) } : fx.repository;
 
 createRoot(document.getElementById('root')).render(<MemoryRouter><main className="page-content" style={{ maxWidth: 1180 }}>
-  <KokkuvoteTab student={fx.student} lessons={empty ? [] : fx.lessons} user={{ uid: 't', displayName: 'Õpetaja' }} isAdmin repository={repository} now={fx.now} />
+  <KokkuvoteTab student={student} lessons={empty ? [] : fx.lessons} user={{ uid: 't', displayName: 'Õpetaja' }} isAdmin repository={repository} now={fx.now} />
 </main></MemoryRouter>);

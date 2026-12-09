@@ -36,6 +36,14 @@ describe('SpeechGrowthBlock („Kõne areng”)', () => {
     const user = { uid: 't1', displayName: 'Õpetaja' };
     const { unmount } = render(<MemoryRouter><KokkuvoteTab student={fx.student} lessons={fx.lessons} user={user} isAdmin repository={repository} now={fx.now} /></MemoryRouter>);
     await screen.findByRole('heading', { name: 'Kõne areng' }, { timeout: 4000 });
+    // „Kõne tase”: level now, the course target A2→B1 with 6 measures, months, one sentence, „not an exam”
+    expect(screen.getByText('Kõne tase praegu · hinnang')).toBeInTheDocument();
+    expect(screen.getByText(/usaldus: kindel/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Kursuse siht · A2→B1' })).toBeInTheDocument();
+    expect(document.querySelectorAll('.speech-level__rows li')).toHaveLength(6);
+    expect(document.querySelectorAll('.speech-level__pt')).toHaveLength(4);
+    expect(screen.getByText(/^Taset tõstsid/)).toBeInTheDocument();
+    expect(screen.getByText(/mitte eksam/)).toBeInTheDocument();
     unmount();
     render(<MemoryRouter><KokkuvoteTab student={fx.student} lessons={fx.lessons} user={user} isAdmin={false} repository={repository} now={fx.now} /></MemoryRouter>);
     await screen.findByText('Suured kriteeriumid', {}, { timeout: 4000 });
