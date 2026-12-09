@@ -26,7 +26,7 @@ export const SOLID_LESSONS = 12;
 export const SOLID_WORDS = 5000;
 
 // [A2 starts, B1 starts, B2 starts]; for errors fewer is better
-export const ANCHORS = { len: [5, 7, 9.5], sub: [5, 18, 30], cas: [5, 8, 10], ten: [1, 3, 4], err: [10, 6, 3], voc: [3, 8, 15] };
+export const ANCHORS = { len: [5, 7, 9.5], sub: [5, 18, 30], cas: [5, 8, 10], ten: [1, 3, 4], err: [10, 6, 3], voc: [20, 35, 50] };
 export const WEIGHTS = { len: 0.2, sub: 0.2, cas: 0.15, ten: 0.1, err: 0.25, voc: 0.1 };
 export const STEPS = [[1.67, 'A1'], [2, 'A2−'], [2.33, 'A2'], [2.67, 'A2+'], [3, 'B1−'], [3.33, 'B1'], [3.67, 'B1+'], [4, 'B2−'], [Infinity, 'B2']];
 

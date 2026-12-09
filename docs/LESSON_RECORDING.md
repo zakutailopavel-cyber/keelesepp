@@ -194,8 +194,10 @@ five ways the v1 profile misleads; `profile.py` `VERSION = 2` fixes them:
    words, last 120 days, weight = recency (half-life 30 days) × min(1, words/400); 6 measures on the scale A2 = 2, B1 = 3,
    B2 = 4 (anchors `ANCHORS`, weights `WEIGHTS`; a missing measure is left out and the rest scaled up); level = weighted
    mean, range = ± weighted SD; `level` (A2, B1−, …) only when the range spans ≤ 1 step, else `text` „A2+ … B1”;
-   < 5 lessons or < 1500 words = `esialgne`, ≥ 12 and ≥ 5000 = `kindel`. Anchors are a first guess; calibrate against
-   Tasememõõt after the pilot.
+   < 5 lessons or < 1500 words = `esialgne`, ≥ 12 and ≥ 5000 = `kindel`. Vocabulary anchor `voc` = [20, 35, 50] % of words above A1 (the
+   first guess [3, 8, 15] always gave the top score: real lessons have 15–31 %, A2 words count as „above A1”).
+   **Ankrud kalibreeritud 1 õpilase peal (omaniku hinnang A2+), vaja ≥ 8 õpilast enne vanemale näitamist.**
+   Calibrate the rest against Tasememõõt after the pilot.
 
 **Backfill** (`tools/lesson-transcriber/profile-backfill.js`): computes v2 for every analysed Estonian lesson's first
 part. DRY-RUN by default (prints old → new numbers only, no sentences); `--write` (owner's yes) overwrites only

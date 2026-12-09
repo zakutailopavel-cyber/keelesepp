@@ -6,7 +6,7 @@ const AT = new Date('2026-12-09T12:00:00Z');
 const day = (n) => new Date(AT.getTime() - n * 864e5).toISOString();
 // a version-2 profile on the B1 boundary of every measure (score 3), changed by `over`
 const prof = (over = {}) => ({ version: 2, words: 400, sentenceLength: { avg: 7 }, subordinate: { share: 18 }, caseKinds: 8, tenseKinds: 3,
-  errorsPer100: 6, vocabulary: { aboveA1: 8 }, ...over });
+  errorsPer100: 6, vocabulary: { aboveA1: 35 }, ...over });
 const rec = (id, daysAgo, profile) => ({ id, startedAt: day(daysAgo), analysis: { profile } });
 
 describe('speechLevel', () => {
@@ -18,6 +18,14 @@ describe('speechLevel', () => {
     expect(subScore('err', 3)).toBe(4);
     expect(subScore('err', 30)).toBe(1);
     expect(lessonScore(prof())).toBeCloseTo(3);
+  });
+
+  it('vocabulary anchors fit real lessons (15–31 % above A1): A2 = 20, B1 = 35, B2 = 50, no top score', () => {
+    expect(subScore('voc', 20)).toBe(2);
+    expect(subScore('voc', 35)).toBe(3);
+    expect(subScore('voc', 50)).toBe(4);
+    expect(subScore('voc', 15)).toBeCloseTo(2 - 5 / 15);
+    expect(subScore('voc', 31)).toBeLessThan(3);
   });
 
   it('a missing measure (no word levels) is left out, the others count fully', () => {
@@ -48,8 +56,8 @@ describe('speechLevel', () => {
     const steady = speechLevel([1, 5, 9, 13, 17].map((d) => rec(`s${d}`, d, prof())), { at: AT });
     expect(steady.level).toBe('B1');
     expect(steady.text).toBe('B1');
-    const a2 = prof({ sentenceLength: { avg: 5 }, subordinate: { share: 5 }, caseKinds: 5, tenseKinds: 1, errorsPer100: 10, vocabulary: { aboveA1: 3 } });
-    const b2 = prof({ sentenceLength: { avg: 9.5 }, subordinate: { share: 30 }, caseKinds: 10, tenseKinds: 4, errorsPer100: 3, vocabulary: { aboveA1: 15 } });
+    const a2 = prof({ sentenceLength: { avg: 5 }, subordinate: { share: 5 }, caseKinds: 5, tenseKinds: 1, errorsPer100: 10, vocabulary: { aboveA1: 20 } });
+    const b2 = prof({ sentenceLength: { avg: 9.5 }, subordinate: { share: 30 }, caseKinds: 10, tenseKinds: 4, errorsPer100: 3, vocabulary: { aboveA1: 50 } });
     const mixed = speechLevel([rec('x1', 1, a2), rec('x2', 2, b2), rec('x3', 3, a2), rec('x4', 4, b2), rec('x5', 5, a2)], { at: AT });
     expect(mixed.level).toBeNull();
     expect(mixed.text).toBe('A2− … B2−');
