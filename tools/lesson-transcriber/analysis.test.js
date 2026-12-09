@@ -71,8 +71,18 @@ test("the pet gets only simple numbers and the learner's own corrected sentences
     { speaker: 'student', text: 'Как это сказать?', lang: 'ru' },
     { speaker: 'teacher', text: 'Väga hea!', lang: 'et' },
   ];
-  const stats = petLessonStats({ parts, transcript, errors: [{ said: 'a b', corrected: 'a c' }, { said: 'x y', corrected: 'x z', unsure: true }] });
-  assert.deepEqual(stats, { studentId: 's1', studentUid: 'u1', date: '2026-10-09T15:00:00Z', minutes: 40, studentWords: 9, estonianWords: 6, share: 67, longest: 6, practice: [{ said: 'a b', corrected: 'a c' }], lang: 'et' });
+  const errors = [
+    { startMs: 1000, said: 'Ma lähen pood täna.', corrected: 'Ma lähen poodi täna.', kind: 'vorm' },
+    { startMs: 2000, said: 'Ma elan Tallinn.', corrected: 'Ma elan Tallinnas.', kind: 'vorm', unsure: true },
+  ];
+  const stats = petLessonStats({ parts, transcript, errors });
+  assert.deepEqual(stats, {
+    studentId: 's1', studentUid: 'u1', date: '2026-10-09T15:00:00Z', minutes: 40, studentWords: 9, estonianWords: 6, share: 67, longest: 6,
+    practice: [{ said: 'Ma lähen pood täna.', corrected: 'Ma lähen poodi täna.', key: stats.practice[0].key, kind: 'vorm', topic: 'form', rule: 'forms', startMs: 1000, span: { said: [2, 3], corrected: [2, 3] } }],
+    visibleFrom: '2026-10-10T05:00:00.000Z', lang: 'et',
+  });
+  assert.match(stats.practice[0].key, /^e[0-9a-z]+$/);
+  assert.equal(petLessonStats({ parts: [{ ...parts[0], teacherUid: 't1' }], transcript, errors }).teacherUid, 't1');
   assert.equal(petLessonStats({ parts: [{ id: 'b' }], transcript }), null);
 });
 
@@ -172,4 +182,64 @@ test('applyReview drops noise, marks doubtful unsure and keeps the rest', () => 
   assert.deepEqual(out.dropped, [{ said: 'Tulla meelde, kust ma.', corrected: 'Tuleb nii kuus.', why: 'бессмыслица' }]);
   assert.equal(out.doubtful, 1);
   assert.equal(parseReview('not json', 3).size, 0);
+});
+
+test("Harjuta from the learner's own sentences: chosen like „Koosta kodutöö vigadest”", () => {
+  const { petPractice, practiceProblem } = require('./analysis');
+  const e = (said, corrected, extra = {}) => ({ said, corrected, kind: 'vorm', ...extra });
+  assert.equal(practiceProblem(e('Ma lähen', 'Ma lähen ära')), 'short');
+  assert.equal(practiceProblem(e(Array(23).fill('sõna').join(' '), `${Array(22).fill('sõna').join(' ')} veel`)), 'long');
+  assert.equal(practiceProblem(e('Ma lähen pood täna.', 'Ma lähen poodi täna.', { unsure: true })), 'unsure');
+  assert.equal(practiceProblem(e('Ma lähen pood täna.', 'Ma lähen poodi täna.', { unsure: ['pood'] })), 'unsure');
+  assert.equal(practiceProblem(e('Ma lähen pood täna.', 'Ma lähen poodi täna.', { source: 'teacher' })), 'teacher');
+  assert.equal(practiceProblem(e('Ma lähen pood täna.', 'Sina tuled koolist eile.')), 'rewrite');
+  assert.equal(practiceProblem(e('Ma lähen poodi.', 'Ma lähen poodi!')), 'same');
+  assert.equal(practiceProblem(e('Ma lähen pood täna.', 'Ma lähen poodi täna.')), '');
+
+  // at most 6, the main topic first, then back in lesson order; one sentence once
+  const many = [
+    e('Mina elan suur maja.', 'Mina elan suures majas.', { startMs: 100 }),
+    e('Täna ma lähen kooli.', 'Täna lähen ma kooli.', { kind: 'sõnajärg', startMs: 200 }),
+    e('Eile ma käisin poes.', 'Eile käisin ma poes.', { kind: 'sõnajärg', startMs: 300 }),
+    e('Täna ma lähen kooli.', 'Täna lähen ma kooli.', { kind: 'sõnajärg', startMs: 350 }),
+    e('Mul on palju sõbrad.', 'Mul on palju sõpru.', { startMs: 400 }),
+    e('Ma ostan kaks leib.', 'Ma ostan kaks leiba.', { startMs: 500 }),
+    e('Ma joon kohv hommikul.', 'Ma joon kohvi hommikul.', { startMs: 600 }),
+    e('Homme ma sõidan Tartu.', 'Homme sõidan ma Tartusse.', { kind: 'sõnajärg, vorm', startMs: 700 }),
+    e('Ma näen see film.', 'Ma näen seda filmi.', { startMs: 800 }),
+  ];
+  const list = petPractice(many, { topicKey: 'order' });
+  assert.equal(list.length, 6);
+  assert.deepEqual(list.filter((x) => x.topic === 'order').map((x) => x.startMs), [200, 300, 700]);
+  assert.deepEqual(list.map((x) => x.startMs), [...list.map((x) => x.startMs)].sort((a, b) => a - b));
+  assert.equal(list.filter((x) => x.corrected === 'Täna lähen ma kooli.').length, 1);
+  assert.equal(list.find((x) => x.topic === 'order').rule, 'word-order');
+  assert.deepEqual(list.find((x) => x.startMs === 200).span, { said: [1, 3], corrected: [1, 3] });
+
+  // „Pole viga” (an active mark by key, or the same pair at another time) is left out; an undone mark is not
+  const [a, b] = [many[0], many[4]];
+  const { errorKey } = require('./analysis');
+  const review = {
+    [errorKey(a)]: { said: a.said, corrected: a.corrected, at: '2026-12-09T10:00:00Z' },
+    x: { said: b.said, corrected: b.corrected, at: '2026-12-09T10:00:00Z', undoneAt: '2026-12-09T10:05:00Z' },
+  };
+  const kept = petPractice([a, b, { ...a, startMs: 9999 }], { review });
+  assert.deepEqual(kept.map((x) => x.said), [b.said]);
+});
+
+test('Harjuta key is the CRM errorKey (the same id as „Pole viga”)', async () => {
+  const { errorKey } = require('./analysis');
+  const crm = await import('../../crm-v2/src/features/lesson-recording/errorReview.js');
+  for (const x of [{}, { startMs: 1234.6, said: 'Ma lähen pood.', corrected: 'Ma lähen poodi.' }, { startMs: 0, said: 'Õhtul söön ma šokolaadi', corrected: 'Õhtul söön šokolaadi' }]) {
+    assert.equal(errorKey(x), crm.errorKey(x));
+  }
+});
+
+test('Harjuta shows the sentences the next morning at 8:00 Tallinn time', () => {
+  const { visibleFrom } = require('./analysis');
+  assert.equal(visibleFrom('2026-12-09T15:00:00Z'), '2026-12-10T06:00:00.000Z'); // winter, +2
+  assert.equal(visibleFrom('2026-12-09T22:30:00Z'), '2026-12-11T06:00:00.000Z'); // already the 10th in Tallinn
+  assert.equal(visibleFrom('2026-07-01T10:00:00Z'), '2026-07-02T05:00:00.000Z'); // summer, +3
+  assert.equal(visibleFrom('2026-03-28T12:00:00Z'), '2026-03-29T05:00:00.000Z'); // summer time starts that night
+  assert.equal(visibleFrom(''), '');
 });

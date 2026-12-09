@@ -384,7 +384,111 @@ const withoutGap = (sentence) => String(sentence).replace(/\[([^\]]+)\]/, '$1');
 // ── the learner's pet (student-readable `petLessonStats/{lessonId}`) ──
 // Only simple, checked numbers and the learner's own sentences with their corrections: never the model's summary
 // (that is for the teacher). Numbers come from the transcript, so the pet cannot be „farmed”.
-const PET_PRACTICE = 5;
+// „Harjuta õpilase enda lausetest” (owner 2026-12-09, PR 1 of 3): `practice` holds at most 6 sentences, chosen like the
+// CRM's „Koosta kodutöö vigadest” (crm-v2/src/features/lesson-recording/errorHomework.js ownRows): 3–22 words, a fix of
+// at most a third of the line, not unsure, not a teacher's recast, not marked „Pole viga”, one sentence once, the
+// lesson's main topic first. Each item: { said, corrected, key, kind, topic, rule, startMs, span }. The document also
+// gets `teacherUid` and `visibleFrom` (the next morning 8:00 Tallinn time: the learner practises the day after).
+// Old documents have only { said, corrected } items; readers must keep working with them.
+const PET_PRACTICE = 6;
+const PET_MIN_WORDS = 3;
+const PET_MAX_WORDS = 22;
+const PET_VISIBLE_HOUR = 8;
+// the Mac's topic keys → the „Miks?” rule card of Harjuta (crm-v2/src/features/practice/engine/ruleCards.js RULE_CARDS);
+// no card that fits (verb forms, missing/extra words, word choice) → no rule, the learner sees only the right sentence
+const TOPIC_RULE = { order: 'word-order', cases: 'locatives', form: 'forms' };
+
+// the same short id as the CRM's errorKey (crm-v2/src/features/lesson-recording/errorReview.js), so a „Pole viga” mark
+// and the teacher's switch (PR 3) point to the same sentence; the test checks both give the same id
+function errorKey(error = {}) {
+  const text = `${Math.round(Number(error.startMs) || 0)}|${error.said || ''}|${error.corrected || ''}`;
+  let h1 = 5381; let h2 = 52711;
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 33) >>> 0;
+    h2 = Math.imul(h2 ^ c, 31) >>> 0;
+  }
+  return `e${h1.toString(36)}${h2.toString(36)}`;
+}
+const activeDismissal = (entry) => Boolean(entry && typeof entry === 'object' && entry.at && !entry.undoneAt);
+
+// word-level edit distance (two neighbouring words swapped = 1), as errorHomework.js wordDistance
+function wordDistance(a = [], b = []) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (__, j) => (i === 0 ? j : j === 0 ? i : 0)));
+  for (let i = 1; i <= a.length; i += 1) {
+    for (let j = 1; j <= b.length; j += 1) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+// why a sentence is not a practice item ('' = it is one); the same reasons as errorHomework.js rowProblem
+function practiceProblem(error = {}) {
+  if (!error?.said || !error?.corrected) return 'empty';
+  if (error.source === 'teacher') return 'teacher';
+  if (error.unsure === true || (Array.isArray(error.unsure) && error.unsure.length)) return 'unsure';
+  const a = bag(error.said); const b = bag(error.corrected);
+  if (a.length < PET_MIN_WORDS || b.length < PET_MIN_WORDS) return 'short';
+  if (a.length > PET_MAX_WORDS) return 'long';
+  const d = wordDistance(a, b);
+  if (d === 0) return 'same';
+  if (d > Math.max(2, Math.round(Math.max(a.length, b.length) * 0.34))) return 'rewrite';
+  return '';
+}
+// the changed words: [from, to) word indexes in the sentence as written (split on spaces), for the frame around the
+// error in `said` and the gap in `corrected`; found from the common start and end of both sentences
+function changedSpan(said, corrected) {
+  const a = words(said); const b = words(corrected);
+  const same = (x, y) => plain(x) === plain(y);
+  let start = 0;
+  while (start < a.length && start < b.length && same(a[start], b[start])) start += 1;
+  let end = 0;
+  while (end < a.length - start && end < b.length - start && same(a[a.length - 1 - end], b[b.length - 1 - end])) end += 1;
+  return { said: [start, a.length - end], corrected: [start, b.length - end] };
+}
+// the learner's practice sentences of one lesson: at most `max`, the main topic first, then in lesson order
+function petPractice(errors = [], { review = {}, topicKey = '', max = PET_PRACTICE } = {}) {
+  const marks = review && typeof review === 'object' ? review : {};
+  const gone = new Set(Object.values(marks).filter((m) => activeDismissal(m) && m.said && m.corrected).map((m) => `${plain(m.said)}→${plain(m.corrected)}`));
+  const seen = new Set();
+  const kept = [];
+  for (const e of errors) {
+    if (practiceProblem(e)) continue;
+    const key = errorKey(e);
+    const said = plain(e.said); const right = plain(e.corrected);
+    if (activeDismissal(marks[key]) || gone.has(`${said}→${right}`) || seen.has(said) || seen.has(right)) continue;
+    seen.add(said); seen.add(right);
+    kept.push({ e, key, topics: errorTopicKeys(e) });
+  }
+  const onTopic = (x) => (topicKey && x.topics.includes(topicKey) ? 0 : 1);
+  return kept
+    .map((x, i) => ({ ...x, i }))
+    .sort((x, y) => onTopic(x) - onTopic(y) || x.i - y.i)
+    .slice(0, max)
+    .sort((x, y) => (Number(x.e.startMs) || 0) - (Number(y.e.startMs) || 0) || x.i - y.i)
+    .map(({ e, key, topics }) => {
+      const topic = topicKey && topics.includes(topicKey) ? topicKey : topics[0] || '';
+      return {
+        said: e.said, corrected: e.corrected, key, kind: String(e.kind || ''), topic, rule: TOPIC_RULE[topic] || '',
+        startMs: Math.round(Number(e.startMs) || 0), span: changedSpan(e.said, e.corrected),
+      };
+    });
+}
+// the next morning at 8:00 in Tallinn after the lesson's start, as an ISO time ('' when the start is unknown)
+function tallinnOffsetMs(ms) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Tallinn', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    .formatToParts(new Date(ms)).filter((p) => p.type !== 'literal').map((p) => [p.type, Number(p.value)]));
+  return Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second) - ms;
+}
+function visibleFrom(startedAt, hour = PET_VISIBLE_HOUR) {
+  const start = Date.parse(startedAt || '');
+  if (!Number.isFinite(start)) return '';
+  const local = new Date(start + tallinnOffsetMs(start));
+  const wall = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + 1, hour);
+  // the wall-clock time back to UTC (the offset of that morning, in case summer time changed overnight)
+  return new Date(wall - tallinnOffsetMs(wall - tallinnOffsetMs(wall))).toISOString();
+}
 // the learner's words and the words in the lesson language (foreign noise tagged as the lesson language left out)
 function learnerSpeech(transcript = [], lang = 'et') {
   const said = transcript.filter((l) => l.speaker === 'student');
@@ -400,10 +504,15 @@ function petLessonStats({ parts = [], transcript = [], errors = [], lang = 'et' 
   const longest = learnerSentences(transcript, lang).reduce((max, s) => Math.max(max, words(s.text).length), 0);
   const ends = parts.map((p) => Date.parse(p.endedAt || p.updatedAt || p.startedAt || '') || 0);
   const minutes = Math.max(0, Math.round((Math.max(...ends) - (Date.parse(first.startedAt || '') || 0)) / 60000));
+  // the main topic is counted without the sentences the teacher marked „Pole viga”
+  const review = first.errorReview && typeof first.errorReview === 'object' ? first.errorReview : {};
+  const topicKey = errorTopics(errors.filter((e) => !activeDismissal(review[errorKey(e)])), 1)[0]?.key || '';
+  const from = visibleFrom(first.startedAt);
   return {
     studentId: first.studentId, studentUid: first.studentUid, date: first.startedAt || '', minutes,
     studentWords: all, estonianWords: langWords, share: all ? Math.round((langWords / all) * 100) : 0, longest,
-    practice: errors.filter((e) => !e.unsure && e.said && e.corrected).slice(0, PET_PRACTICE).map((e) => ({ said: e.said, corrected: e.corrected })),
+    practice: petPractice(errors, { review, topicKey }),
+    ...(first.teacherUid ? { teacherUid: first.teacherUid } : {}), ...(from ? { visibleFrom: from } : {}),
     lang,
   };
 }
@@ -533,4 +642,4 @@ function applyReview(errors = [], reviewed = [], verdicts = new Map()) {
 
 module.exports = { reviewPrompt, parseReview, applyReview,
   FEEDBACK_MIN, feedbackPair, dismissedPairs, isDismissed,
-  looksEstonian, isFormList, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, errorKind, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, needsAnalysis };
+  looksEstonian, isFormList, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, petPractice, practiceProblem, changedSpan, visibleFrom, errorKey, TOPIC_RULE, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, errorKind, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, needsAnalysis };
