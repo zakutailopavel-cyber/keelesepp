@@ -19,9 +19,9 @@ import BASELINE from './methodV6Baseline.json';
 const FORMS = Object.fromEntries(['A1', 'A2', 'B1', 'B2', 'C1'].map((l) => [l, new Set(String(JSON.parse(fs.readFileSync(`src/features/worksheet-studio/didactics/levelForms.${l}.json`, 'utf8')).forms || '').split('\n'))]));
 
 describe('strictModulesV6.json', () => {
-  it('lists A2, B1, B2 and C1 modules of the right course that are v5 modules too', () => {
-    expect(Object.keys(STRICT_V6).sort()).toEqual(['a2', 'b1', 'b2', 'c1']);
-    for (const course of ['a2', 'b1', 'b2', 'c1']) {
+  it('lists A2, B1, B2, C1 and English B2 modules of the right course that are v5 modules too', () => {
+    expect(Object.keys(STRICT_V6).sort()).toEqual(['a2', 'b1', 'b2', 'c1', 'enb2']);
+    for (const course of ['a2', 'b1', 'b2', 'c1', 'enb2']) {
       for (const id of STRICT_V6[course]) {
         const mod = COURSE_MODULES.find((m) => m.MODULE.id === id);
         expect(mod, `${id} is not a course module`).toBeTruthy();
@@ -33,7 +33,8 @@ describe('strictModulesV6.json', () => {
   it('every strict module passes the v6 gates G14–G26', () => {
     const ids = Object.values(STRICT_V6).flat();
     const problems = COURSE_MODULES.filter((m) => ids.includes(m.MODULE.id))
-      .flatMap((m) => methodV6Problems(methodV5Input(m), { forms: FORMS }).map((p) => `${m.MODULE.id} ${p.lessonId} ${p.phase} ${p.gate}: ${p.text}`));
+      // English (enb2) has no EKI lexical profile: measured as the runner measures it (docs/EN_V6_PLAN.md §3)
+      .flatMap((m) => methodV6Problems(methodV5Input(m), { forms: ['en', 'enb2'].includes(m.MODULE.course) ? null : FORMS }).map((p) => `${m.MODULE.id} ${p.lessonId} ${p.phase} ${p.gate}: ${p.text}`));
     expect(problems).toEqual([]);
   });
 });
