@@ -9,7 +9,7 @@
 export const EN_B2_CURRICULUM_ID = 'en-b2-v1';
 export const EN_B2_CURRICULUM_TITLE = 'KeeleSepp English B2';
 export const EN_B2_LEVEL = 'English B2';
-export const EN_B2_VERSION = '2026-12-10.1';
+export const EN_B2_VERSION = '2026-12-10.2';
 export const EN_B2_LESSONS = 50;
 
 // the module plan (§5): title, stage, the module's goal; `lessons`: [title, focus] as each module is written
@@ -28,7 +28,13 @@ export const EN_B2_MODULES = Object.freeze([
     ['Explaining it simply', 'an interview on work experience week (exam listening task 3); a formal school notice explained to a younger pupil (mediation); the module\'s forms together; a short guide.'],
     ['Module check: learning and work', 'one task of each exam part on learning and work: listening task 1, reading task 4, a 120-word letter and a topic card, with the parallel of the cold task of lesson 6.'],
   ] },
-  { number: 3, title: 'Living with nature', stage: 'English B1+', goal: 'Climate, Estonian nature and sustainable consumption; all conditionals, mixed conditionals, wish and if only.', lessons: [] },
+  { number: 3, title: 'Living with nature', stage: 'English B1+', goal: 'Climate, Estonian nature and sustainable consumption; all conditionals, mixed conditionals, wish and if only.', lessons: [
+    ['A greener way to live?', 'nature, climate and energy (topic page); conditionals 0–III; a report on two pie charts comparing pupils and parents (exam writing task 2, report); exam listening task 5 (a talk on a bog).'],
+    ['The forest we argue about', 'an article on the forest debate (exam reading task 2 length); mixed conditionals; words in bold in context (exam reading task 5.2); a debate on clear-cutting.'],
+    ['Buy less, live better?', 'a radio interview on a year of buying nothing new; unless / provided / as long as; a multiple-choice cloze on repair cafés (exam reading task 1); a ranking task.'],
+    ['A greener school', 'a school green audit; wish / if only / would rather; two photos (exam speaking task 1); a school eco-plan presented to the class council (project).'],
+    ['Module check: living with nature', 'one task of each exam part on people and the environment: listening task 5, reading task 5.2, a short report and two photos, with the parallel of the cold task of lesson 11.'],
+  ] },
   { number: 4, title: 'Science around us', stage: 'English B2-', goal: 'Discoveries, medicine, Estonian science and technology; the passive in all tenses, have something done.', lessons: [] },
   { number: 5, title: 'Media and truth', stage: 'English B2-', goal: 'News, social media, fact and persuasion, AI and data; reported speech and reporting verbs.', lessons: [] },
   { number: 6, title: 'Estonia in the world', stage: 'English B2-', goal: 'The e-state, the EU, migration and Estonia\'s image; relative and participle clauses, articles; full mock 1.', lessons: [] },

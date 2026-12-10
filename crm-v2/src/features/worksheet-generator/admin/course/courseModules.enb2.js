@@ -5,5 +5,6 @@
 //     'English B2', language: 'en', design: 'v2', template: 'v4' };
 import * as enb2m01 from './en/b2/module01.js';
 import * as enb2m02 from './en/b2/module02.js';
+import * as enb2m03 from './en/b2/module03.js';
 
-export const MODULES = [enb2m01, enb2m02];
+export const MODULES = [enb2m01, enb2m02, enb2m03];

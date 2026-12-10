@@ -96,4 +96,49 @@ export const EN_B2_LESSON_GOALS = {
     },
     success: 'The learner reaches at least 80 % in every part (the exam\'s B2 line is 75 %) and no part scores 0 points; the teacher compares the cold-task parallel with lesson 006.',
   },
+  // module 3 „Living with nature” (en/b2/module03.js), written new under methodology v6
+  'en-b2-011': {
+    goals: {
+      g_read: 'The learner understands a topic page about nature, climate and energy and a short talk on a bog heard twice (state exam listening task 5), and uses their words (wetland, carbon footprint, renewable energy).',
+      g_notice: 'The learner chooses between the zero, first, second and third conditional in situations and puts no will or would after if.',
+      g_use: 'The learner speaks for two minutes on a statement without help (cold task) and drafts in class a report of about 200 words on two pie charts (state exam writing task 2, report).',
+    },
+    tags: { en_b2_011_d_vocab: 'g_read', en_b2_011_t_exit: 'g_use' },
+    success: 'The learner\'s report has the header Subject / From / To / Date, compares the two age groups with numbers and explains the two biggest differences.',
+  },
+  'en-b2-012': {
+    goals: {
+      g_read: 'The learner understands a 480-word article on the forest debate, infers the writer\'s attitude and matches words in bold with their meanings (ER5b).',
+      g_notice: 'The learner uses mixed conditionals: a past condition with a present result and a present condition with a past result.',
+      g_use: 'The learner revises the report, gives an opening statement of at least 1 minute 45 seconds and takes part in a debate on clear-cutting.',
+    },
+    tags: { en_b2_012_d_vocab: 'g_read', en_b2_012_t_exit: 'g_use' },
+    success: 'The learner gives a view with two reasons, answers an argument of the other side and uses a mixed conditional correctly at least twice.',
+  },
+  'en-b2-013': {
+    goals: {
+      g_read: 'The learner understands a radio interview on a year of buying nothing new (heard twice) and completes a multiple-choice cloze in the exam\'s form (ER1).',
+      g_notice: 'The learner sets conditions with unless, provided and as long as and uses the present after them.',
+      g_use: 'The learner agrees with a partner on the three best ways for a family to cut its waste and drafts a post for the school eco-blog.',
+    },
+    tags: { en_b2_013_d_vocab: 'g_read', en_b2_013_t_exit: 'g_notice' },
+    success: 'The pair agrees on three ideas with reasons, and the learner gives each idea a condition with unless, provided or as long as in the present.',
+  },
+  'en-b2-014': {
+    goals: {
+      g_read: 'The learner understands a school green audit, finds its numbers and infers what the writers mean.',
+      g_notice: 'The learner uses wish and if only about the present and the past, wish + would and would rather.',
+      g_use: 'The learner compares two photos (state exam speaking task 1) and presents a school eco-plan with the group to the class council.',
+    },
+    tags: { en_b2_014_d_vocab: 'g_read', en_b2_014_t_exit: 'g_notice' },
+    success: 'The group\'s plan has four actions with a cost and a target, and the learner answers a council question and uses wish, if only or would rather correctly at least twice.',
+  },
+  'en-b2-015': {
+    goals: {
+      g_read: 'The learner does one listening part (EL5, heard twice) and one reading part (ER5b) of the state exam in the given time.',
+      g_notice: 'The learner shows control of the module\'s words and of words from module 2 in context.',
+      g_use: 'The learner writes a short report on data (EW2), compares two photos (ES1) and repeats the cold tasks of lesson 011 on a new topic, so the teacher can compare.',
+    },
+    success: 'The learner reaches at least 80 % in every part (the exam\'s B2 line is 75 %) and no part scores 0 points; the teacher compares the cold-task parallel with lesson 011.',
+  },
 };
