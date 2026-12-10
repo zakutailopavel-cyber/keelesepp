@@ -73,6 +73,8 @@ def profile():
             out.append({'id': t['id'], 'corpus': t['corpus'], 'level': t['level'], 'words': p['words'],
                         'len': p['sentenceLength']['avg'], 'sub': p['subordinate']['share'], 'cas': p['caseKinds'],
                         'ten': p['tenseKinds'], 'err': p['errorsPer100'], 'voc': p['vocabulary']['aboveA1'],
+                        'stw': p['statements']['words'], 'lexB1': p['info']['lexB1Share'],
+                        'conn': p['info']['b2Connectors'],
                         'errKinds': {e['kind']: e['count'] for e in p['errors']}})
         if i % 200 == 0:
             print(i, file=sys.stderr)

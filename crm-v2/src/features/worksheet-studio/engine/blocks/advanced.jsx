@@ -4,6 +4,7 @@ import { norm, normFor, splitList } from '../schema.js';
 import { Recorder } from './productive.jsx';
 import { crosswordClean, crosswordLayout, crosswordWord, withLetter } from '../crosswordLayout.js';
 import { Area, Num, Rows, Sentence, Text } from '../../editor/fields.jsx';
+import { WrittenMeta, useWrittenStyle, wordGoal, wordsPart } from '../writtenStyle.jsx';
 
 const lines = (value) => String(value || '').split('\n').map((x) => x.trim()).filter(Boolean);
 const scoreRows = (rows, get, answerKey = 'answer') => (rows || []).map((row, i) => ({
@@ -176,9 +177,14 @@ export const phrasebank = {
 export const guidedletter = {
   type: 'guidedletter', label: 'Suunatud pikk kiri', group: 'Kõne ja kirjutamine', icon: 'FilePenLine', task: true, width: 'full', tone: 'cream',
   create: () => ({ title: 'Kirjuta kiri.', instruction: 'Koosta terviklik ametlik kiri.', opening: 'Lugupeetud linnavalitsuse esindaja', closing: 'Lugupidamisega', minWords: 120, maxWords: 150, lines: 16 }),
-  View: ({ data, ctx }) => { const value = ctx.get('text') || ''; const count = String(value).trim() ? String(value).trim().split(/\s+/).length : 0; return <div className="ws-guidedletter">{data.opening ? <p>{data.opening}</p> : null}<textarea className="ws-ruled" readOnly={!ctx.interactive} tabIndex={ctx.interactive ? 0 : -1} rows={Number(data.lines) || 12} value={value} onChange={(e) => ctx.set('text', e.target.value)} aria-label="Kiri" /><p>{data.closing}</p>{data.partOf && !data.closing ? null : <small>{count} sõna · eesmärk {data.minWords}–{data.maxWords}</small>}</div>; },
+  View: function GuidedLetter({ data, ctx }) {
+    const value = ctx.get('text') || '';
+    const count = String(value).trim() ? String(value).trim().split(/\s+/).length : 0;
+    const written = useWrittenStyle() && (ctx.interactive || ctx.review);
+    return <div className="ws-guidedletter">{data.opening ? <p>{data.opening}</p> : null}<textarea className="ws-ruled" readOnly={!ctx.interactive} tabIndex={ctx.interactive ? 0 : -1} rows={Number(data.lines) || 12} value={value} onChange={(e) => ctx.set('text', e.target.value)} aria-label="Kiri" /><p>{data.closing}</p>{data.partOf && !data.closing ? null : written ? <WrittenMeta parts={[wordsPart(count, wordGoal(data))]} /> : <small>{count} sõna · eesmärk {data.minWords}–{data.maxWords}</small>}</div>;
+  },
   answerKeys: () => ['text'],
-  Editor: ({ data, set }) => <><Text label="Algus" value={data.opening} onChange={(opening) => set({ opening })} /><Text label="Lõpetus" value={data.closing} onChange={(closing) => set({ closing })} /><div className="ed-row"><Num label="Min sõnu" value={data.minWords} max={1000} onChange={(minWords) => set({ minWords })} /><Num label="Max sõnu" value={data.maxWords} max={1000} onChange={(maxWords) => set({ maxWords })} /></div><Num label="Kirjutamisridu" value={data.lines} max={30} onChange={(value) => set({ lines: value })} /></>,
+  Editor: ({ data, set }) => <><Num label="Soovituslik aeg, min (0 = pole)" value={data.minutes} min={0} max={240} onChange={(v) => set({ minutes: v })} /><Text label="Algus" value={data.opening} onChange={(opening) => set({ opening })} /><Text label="Lõpetus" value={data.closing} onChange={(closing) => set({ closing })} /><div className="ed-row"><Num label="Min sõnu" value={data.minWords} max={1000} onChange={(minWords) => set({ minWords })} /><Num label="Max sõnu" value={data.maxWords} max={1000} onChange={(maxWords) => set({ maxWords })} /></div><Num label="Kirjutamisridu" value={data.lines} max={30} onChange={(value) => set({ lines: value })} /></>,
 };
 
 export const rubric = {

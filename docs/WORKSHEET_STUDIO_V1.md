@@ -362,6 +362,25 @@ Owner: printed / A4 pages must not end half empty. `engine/Sheet.jsx` measures e
   with its first part).
 - No block is ever moved past another (no reordering). Known gap: a vocabulary + scheme pair still moves whole.
 
+## Ajaarvestus in written homework (2026-12-10, agent/ajaarvestus)
+
+A learner's homework sheet with a written task gets „Alusta”, a clock (current task / total, suggested time from the
+block field „Soovituslik aeg, min”) and paste/drop blocked; the teacher's review shows active time, pauses, minutes and
+words per task, speed, paste tries, leaves, a time line and „iseseisev / kontrolli”. The log is a `$` bookkeeping value
+in `answers` (`sheet:$time`), no rules change. Details: `docs/AJAARVESTUS.md`.
+
+## Written tasks, variant B „Ajakiri” (2026-12-10, agent/written-style-b)
+
+On the learner's own sheet (DocWorksheetPlayer: student, not Live/board, not an e-exam, has a written task) the blocks
+`writing`, `guidedletter`, `examwriting`, `email` are drawn as white paper: a blue kicker „N · TITLE”, the quoted question
+of the instruction in a large serif with a blue bar (`splitPrompt`), the rest grey, ruled lines with black serif text,
+and one line of counts instead of the pills: the word target when the task names one (`wordGoal`: `minWords`/`maxWords`,
+else „250–300 sõna” in the instruction) — „19 / 250–300 SÕNA · 2 LAUSET · SALVESTATUD hh:mm” — else the sentence target
+with its unit „19 SÕNA · 2 / 6–8 LAUSET”. While the clock runs, the phone's top bar number is the clock's task
+(`clockPlace`), and cards/fields keep `scroll-margin-top` so the sticky clock never covers a task's start. `engine/writtenStyle.jsx` holds the context
+(off by default), the CSS is screen-only and scoped to `.ws-written-b … .is-written`, so print/PDF, the studio and every
+teacher view keep their look. The Ajaarvestus clock shows one segment per written task (written white, current blue).
+
 ## Not in this slice
 
 1. (done in slice 2)

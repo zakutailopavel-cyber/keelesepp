@@ -26,6 +26,8 @@ async function loadDoc(set) {
   if (set === 'personal') return personalDoc();
   // the e-exam's interactions (docs/E_EXAM_ENGINE.md): eexam-w | eexam-l | eexam-r
   if (examSheets[set]) return examSheets[set]();
+  // Ajaarvestus (docs/AJAARVESTUS.md): a C1 writing sheet; &review=1 opens the teacher's review of it
+  if (set === 'kirjand') return (await import('./timeSample.jsx')).kirjandDoc();
   if (set === 'legacy-converted') return convertLegacyWorksheet(legacyWorksheetData(), { title: 'Vana tööleht', level: 'A2' });
   // course:<lessonId>:<phase>[:v3]: a real course sheet; v3: the archived template v3 file, the copy old assignments hold
   const [, lessonId, phase, old] = set.split(':');
@@ -139,6 +141,11 @@ async function start() {
   if (params.get('live')) {
     const { default: LiveRoomLab } = await import('./liveRoomLab.jsx');
     createRoot(document.getElementById('root')).render(<LiveRoomLab assignment={assignment} focus={params.get('focus') || ''} />);
+    return;
+  }
+  if (params.get('review')) {
+    const { ReviewLab } = await import('./timeSample.jsx');
+    createRoot(document.getElementById('root')).render(<ReviewLab />);
     return;
   }
   createRoot(document.getElementById('root')).render(<Lab assignment={assignment} />);

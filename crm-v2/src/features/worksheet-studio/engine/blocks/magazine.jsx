@@ -1,6 +1,7 @@
 import { Line, Md } from '../ui.jsx';
 import { norm, splitList } from '../schema.js';
 import { Text, Area, Num, Rows } from '../../editor/fields.jsx';
+import { WrittenMeta, useWrittenStyle, wordGoal, wordsPart } from '../writtenStyle.jsx';
 
 // Blocks from the owner's Miro worksheet samples (2026-12-03, docs/TEXTBOOK_VISUAL_STYLE.md „Moodne”): an e-mail window,
 // a personal form (Isikuankeet), the end-of-lesson summary with faces and marking the parts of a letter. Open tasks
@@ -18,6 +19,7 @@ export const email = {
     const count = wordCount(text);
     const rows = Number(data.lines) || 7;
     const inRange = count >= (Number(data.minWords) || 0) && (!Number(data.maxWords) || count <= Number(data.maxWords));
+    const written = useWrittenStyle() && (ctx.interactive || ctx.review);
     return (
       <div className="ws-mail">
         <div className="ws-mail-bar" aria-hidden="true"><i /><i /><i /></div>
@@ -31,7 +33,8 @@ export const email = {
             onChange={(e) => ctx.set('text', e.target.value)} aria-label="Kirja tekst" spellCheck={false} />
         </div>
         <div className="ws-mail-foot">
-          {(ctx.interactive || ctx.review) && Number(data.minWords) > 0
+          {written ? <WrittenMeta parts={[wordsPart(count, wordGoal({ minWords: data.minWords, maxWords: data.maxWords }))]} />
+            : (ctx.interactive || ctx.review) && Number(data.minWords) > 0
             ? <span className={`ws-pill ${inRange ? 'ok' : 'warn'}`}>Sõnu: {count} / {data.minWords}{Number(data.maxWords) ? `–${data.maxWords}` : '+'}</span>
             : <span />}
           <span className="ws-mail-send" aria-hidden="true">Saada</span>
@@ -47,6 +50,7 @@ export const email = {
       <Text label="Pöördumine (valikuline)" value={data.greeting} onChange={(greeting) => set({ greeting })} />
       <div className="ed-row"><Num label="Min sõnu" value={data.minWords} min={0} max={400} onChange={(minWords) => set({ minWords })} /><Num label="Max sõnu" value={data.maxWords} min={0} max={600} onChange={(maxWords) => set({ maxWords })} /></div>
       <Num label="Ridu lehel" value={data.lines} max={20} onChange={(v) => set({ lines: v })} />
+      <Num label="Soovituslik aeg, min (0 = pole)" value={data.minutes} min={0} max={240} onChange={(v) => set({ minutes: v })} />
     </>
   ),
 };
