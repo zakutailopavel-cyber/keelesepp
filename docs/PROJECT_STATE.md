@@ -6,7 +6,7 @@
 - Failid: uus `functions/invoice-reminder-email-core.js` (puhas koostaja) + `invoice-reminder-email-core.test.js` (9 testi; `composeInvoiceEmail` käivitatakse otse `index.js`-i lähtekoodist); `functions/index.js` — ainult haru `isReminder` → uus koostaja.
 - Kontrollid: `cd functions && npm test` → 746 testi, 746 läbi, 0 viga.
 - Käsitsi värav: kehtib alles pärast functions'i deploy'd (omaniku „jah”), siis kirje `docs/DEPLOY_LEDGER.md`-sse. Saidi väljalaset pole vaja.
-- Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast ühendamist omaniku „jah” korral `firebase deploy --only functions:api,functions:sendInvoicePaymentReminders`.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast ühendamist omaniku „jah” korral `firebase deploy --only functions:invoiceApi,functions:sendInvoicePaymentReminders`.
 
 ## 2026-12-10 — Kursuse uued tunnid Õppevarasse ainult loomisega: `tools/course-publish-new` (agent/course-publish-new)
 
