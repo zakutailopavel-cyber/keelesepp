@@ -1,7 +1,7 @@
 // The weekly teacher-quality report as Markdown and as one static HTML page (Russian, for the owner).
 // Input: the model built by buildWeek() (weekly.mjs). The report holds teachers' and learners' names and quotes, so it
 // is written only outside the repository (~/.keelesepp-helpers/office/shared/teacher-quality/).
-import { CHECKS, clock, pickExamples, strengthsAndGrowth } from './metrics.mjs';
+import { CHECKS, DEFAULT_LEVEL, SCHOOL_MIN_LESSONS, clock, pickExamples, strengthsAndGrowth, targetText } from './metrics.mjs';
 
 const RATE = { good: '🟢', mid: '🟡', low: '🔴' };
 const fmt = (v, unit = '') => (v == null ? '—' : `${v}${unit}`);
@@ -9,9 +9,10 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const day = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`; };
 
 // which quotes illustrate a remark (growth) or a strength
-const GROWTH_EXAMPLES = { studentShare: 'monologue', teacherOther: 'otherLanguage', avgTurn: 'monologue', monologues: 'monologue', openShare: 'closedQuestion',
-  rushed: 'rushed', interruptions: 'interruption', reacted: 'missedError', plan: null };
-const STRENGTH_EXAMPLES = { openShare: 'openQuestion', reacted: 'recast' };
+const GROWTH_EXAMPLES = { ownShare: 'monologue', teacherOther: 'otherLanguage', monologues: 'monologue', openShare: 'closedQuestion',
+  rushed: 'rushed', interruptions: 'interruption', promptShare: 'recast', plan: null };
+const STRENGTH_EXAMPLES = { openShare: 'openQuestion', promptShare: 'prompt', corrections: 'recast', uptake: 'prompt' };
+const schoolCell = (x) => (x.schoolNote ? `школа: ${x.schoolNote}` : `школа ${fmt(x.school, x.unit)}`);
 
 export function lessonRef(l) {
   return `${day(l.startedAt)} ${l.studentName || l.studentId || ''}`.trim();
@@ -29,18 +30,21 @@ function quote(e) {
 
 function teacherBlock(t, school) {
   const { strengths, growth } = strengthsAndGrowth(t.agg, school);
+  const lvl = Object.entries(t.agg.levels || {}).map(([r, n]) => `${r === '?' ? `уровень не указан (пороги ${DEFAULT_LEVEL})` : r} ×${n}`).join(', ');
   const lines = [`### ${t.name} — уроков ${t.agg.lessons} (с текстом ${t.agg.analysed}), ${t.agg.minutes} мин`, ''];
+  if (lvl) lines.push(`Уровень учеников (строка §3b, дети до 12 и 9 кл. — на строку ниже): ${lvl}.`, '');
+  if (t.agg.analysed < SCHOOL_MIN_LESSONS) lines.push(`Мало данных: меньше ${SCHOOL_MIN_LESSONS} записанных уроков — со школой не сравниваем, выводы предварительные.`, '');
   lines.push('**Сильные стороны (по данным):**', '');
   if (!strengths.length) lines.push('- по целевым значениям — нет зелёных показателей на этой неделе', '');
   strengths.slice(0, 4).forEach((s) => {
-    lines.push(`- ${s.label}: ${fmt(s.value, s.unit)} (цель ${s.target}; школа ${fmt(s.school, s.unit)})`);
+    lines.push(`- ${s.label}: ${fmt(s.value, s.unit)} (цель ${s.target}; ${schoolCell(s)})`);
     const key = STRENGTH_EXAMPLES[s.key];
     if (key) pickExamples(t.lessons, key, 3).forEach((e) => lines.push(`  - ${quote(e)}`));
   });
   lines.push('', '**Зоны роста (по данным):**', '');
   if (!growth.length) lines.push('- все измеренные показатели в зелёной зоне');
   growth.slice(0, 4).forEach((g) => {
-    lines.push(`- ${RATE[g.rate]} ${g.label}: ${fmt(g.value, g.unit)} (цель ${g.target}; школа ${fmt(g.school, g.unit)})`);
+    lines.push(`- ${RATE[g.rate]} ${g.label}: ${fmt(g.value, g.unit)} (цель ${g.target}; ${schoolCell(g)})`);
     const key = GROWTH_EXAMPLES[g.key];
     if (key) pickExamples(t.lessons, key, 5).forEach((e) => lines.push(`  - ${quote(e)}`));
     if (g.key === 'plan') t.lessons.filter((l) => l.metrics.plan?.missed?.length).slice(0, 3)
@@ -55,7 +59,7 @@ function teacherBlock(t, school) {
   }
   const ranked = t.lessons.filter((l) => l.metrics.enough && !l.groupDuplicate && l.score != null).sort((a, b) => b.score - a.score);
   const best = ranked.slice(0, 2); const worst = ranked.length > 3 ? ranked.slice(-2).reverse() : [];
-  const brief = (l) => `${l.ref} (${l.title || 'урок'}, ${l.metrics.minutes} мин): балл ${l.score}; ученик ${fmt(l.metrics.talk.studentShare, ' %')}, не-эст. речь учителя ${fmt(l.metrics.language.teacherOtherShare, ' %')}, открытые вопросы ${fmt(l.metrics.questions.openShare, ' %')}, перебиваний ${l.metrics.interruptions.count}`;
+  const brief = (l) => `${l.ref} (${l.title || 'урок'}, ${l.metrics.minutes} мин, ${l.metrics.level?.known ? l.metrics.level.row : 'ур. ?'}): балл ${l.score}; своя эст. речь ученика ${fmt(l.metrics.learner?.ownShare, ' %')} (${l.metrics.learner?.ownWords ?? 0} сл.), чтение вслух ${fmt(l.metrics.learner?.readMin, ' мин')}, не-эст. речь учителя ${fmt(l.metrics.language.teacherOtherShare, ' %')}, открытые вопросы ${fmt(l.metrics.questions.openShare, ' %')}, перебиваний ${l.metrics.interruptions.count}`;
   if (best.length) { lines.push('', '**Лучшие уроки недели:**', ''); best.forEach((l) => lines.push(`- ${brief(l)}`)); }
   if (worst.length) { lines.push('', '**Слабее всего:**', ''); worst.forEach((l) => lines.push(`- ${brief(l)}`)); }
   lines.push('', '<details><summary>Все уроки</summary>', '', '| Урок | Мин | Балл | ' + CHECKS.map((c) => c.label).join(' | ') + ' |', '|' + '---|'.repeat(CHECKS.length + 3));
@@ -71,6 +75,8 @@ function teacherBlock(t, school) {
 export function renderMarkdown(week) {
   const { school, teachers } = week;
   const head = ['Показатель', 'Цель', ...teachers.map((t) => t.name), 'Школа'];
+  const sv = (v, unit = '') => (school.enough ? fmt(v, unit) : 'мало данных');
+  const target = (c) => (c.byLevel ? 'по уровню (§3b)' : c.target());
   const out = [
     `# Качество уроков: ${day(week.from)}–${day(week.to)}`, '',
     `Записей за период: ${week.recordings} · уроков (части склеены): ${week.lessonCount} · с текстом для анализа: ${school.analysed} · учителей: ${teachers.length}.`,
@@ -80,18 +86,26 @@ export function renderMarkdown(week) {
     week.gec ? `Ошибки речи учителя: проверено моделью ${week.gec.model} (${week.gec.checked} предложений).` : 'Ошибки речи учителя: модель GEC не запускалась.',
     '', 'Все цифры — оценка по автоматической расшифровке, не оценка учителя. Только онлайн-уроки Live с согласием ученика на запись; уроки в классе не записываются. Методика и ограничения: docs/TEACHER_QUALITY.md.', '',
     '## Школа: средние за неделю', '',
+    school.enough
+      ? `Школа = среднее учителей с ≥ ${SCHOOL_MIN_LESSONS} записанными уроками (${school.teachers}), каждый учитель с одним весом.`
+      : `Школьное среднее: мало данных (нужно ≥ 2 учителя с ≥ ${SCHOOL_MIN_LESSONS} записанными уроками, сейчас ${school.teachers}).`,
+    'Речь ученика: «своя эстонская» — без чтения листа вслух и без повтора за учителем (листы урока и 14 дней до него); цвета — по уровню ученика каждого урока (§3b).', '',
     `| ${head.join(' | ')} |`, `|${'---|'.repeat(head.length)}`,
-    ...CHECKS.map((c) => `| ${c.label} | ${c.target} | ${teachers.map((t) => `${RATE[t.agg.rates[c.key]] || ''} ${fmt(t.agg.values[c.key], c.unit)}`).join(' | ')} | ${fmt(school.values[c.key], c.unit)} |`),
+    ...CHECKS.map((c) => `| ${c.label} | ${target(c)} | ${teachers.map((t) => `${RATE[t.agg.rates[c.key]] || ''} ${fmt(t.agg.values[c.key], c.unit)}`).join(' | ')} | ${sv(school.values[c.key], c.unit)} |`),
+    `| Уровень учеников (строка §3b) | — | ${teachers.map((t) => Object.entries(t.agg.levels || {}).map(([r, n]) => `${r} ×${n}`).join(', ') || '—').join(' | ')} | — |`,
+    `| Своя эст. речь ученика / чтение вслух / не по-эстонски, мин (всего) | — | ${teachers.map((t) => `${t.agg.extra.ownMin} / ${t.agg.extra.readMin} / ${t.agg.extra.otherMin}`).join(' | ')} | ${school.extra.ownMin} / ${school.extra.readMin} / ${school.extra.otherMin} |`,
+    `| Ученик говорит на любом языке, вкл. чтение (справочно) | — | ${teachers.map((t) => fmt(t.agg.extra.studentShare, ' %')).join(' | ')} | ${sv(school.extra.studentShare, ' %')} |`,
     `| Live-уроков за период / записанных уроков | — | ${teachers.map((t) => `${fmt(t.live)} / ${t.agg.lessons}`).join(' | ')} | — |`,
-    `| Доля урока, где кто-то говорит (распознано) | — | ${teachers.map((t) => fmt(t.agg.extra.speechShare, ' %')).join(' | ')} | ${fmt(school.extra.speechShare, ' %')} |`,
-    `| Вопросы учителя на языке урока | — | ${teachers.map((t) => fmt(t.agg.extra.questionsInLang, ' %')).join(' | ')} | ${fmt(school.extra.questionsInLang, ' %')} |`,
-    `| Вопросов учителя на 10 мин | — | ${teachers.map((t) => fmt(t.agg.extra.questionsPerTen)).join(' | ')} | ${fmt(school.extra.questionsPerTen)} |`,
-    `| Медианная пауза до ответа ученика | ≥ 3 с | ${teachers.map((t) => fmt(t.agg.extra.medianWaitMs == null ? null : Math.round(t.agg.extra.medianWaitMs / 100) / 10, ' с')).join(' | ')} | ${fmt(school.extra.medianWaitMs == null ? null : Math.round(school.extra.medianWaitMs / 100) / 10, ' с')} |`,
-    `| Recast / явных исправлений (всего) | — | ${teachers.map((t) => `${t.agg.extra.recasts} / ${t.agg.extra.explicit}`).join(' | ')} | ${school.extra.recasts} / ${school.extra.explicit} |`,
-    `| Ученик говорит не по-эстонски | — | ${teachers.map((t) => fmt(t.agg.extra.studentOther, ' %')).join(' | ')} | ${fmt(school.extra.studentOther, ' %')} |`,
-    `| Слов листа употребил ученик (в среднем) | — | ${teachers.map((t) => fmt(t.agg.extra.learnerUsed)).join(' | ')} | ${fmt(school.extra.learnerUsed)} |`,
+    `| Доля урока, где кто-то говорит (распознано) | — | ${teachers.map((t) => fmt(t.agg.extra.speechShare, ' %')).join(' | ')} | ${sv(school.extra.speechShare, ' %')} |`,
+    `| Вопросов учителя на 10 мин | — | ${teachers.map((t) => fmt(t.agg.extra.questionsPerTen)).join(' | ')} | ${sv(school.extra.questionsPerTen)} |`,
+    `| Средняя реплика учителя, слов (справочно) | — | ${teachers.map((t) => fmt(t.agg.extra.avgTurn)).join(' | ')} | ${sv(school.extra.avgTurn)} |`,
+    `| Медианная пауза до ответа ученика (справочно: быстрый ответ — хорошо) | — | ${teachers.map((t) => fmt(t.agg.extra.medianWaitMs == null ? null : Math.round(t.agg.extra.medianWaitMs / 100) / 10, ' с')).join(' | ')} | ${sv(school.extra.medianWaitMs == null ? null : Math.round(school.extra.medianWaitMs / 100) / 10, ' с')} |`,
+    `| Recast / явных / подсказок (всего) | — | ${teachers.map((t) => `${t.agg.extra.recasts} / ${t.agg.extra.explicit} / ${t.agg.extra.prompts}`).join(' | ')} | ${school.extra.recasts} / ${school.extra.explicit} / ${school.extra.prompts} |`,
+    `| Ошибки ученика (засчитываемые, без «неуверенных») | — | ${teachers.map((t) => t.agg.extra.learnerErrors).join(' | ')} | ${school.extra.learnerErrors} |`,
+    `| Ученик говорит не по-эстонски | — | ${teachers.map((t) => fmt(t.agg.extra.studentOther, ' %')).join(' | ')} | ${sv(school.extra.studentOther, ' %')} |`,
+    `| Слов листа употребил ученик в своей речи (в среднем) | — | ${teachers.map((t) => fmt(t.agg.extra.learnerUsed)).join(' | ')} | ${sv(school.extra.learnerUsed)} |`,
     `| Уроков с открытым листом | — | ${teachers.map((t) => `${t.agg.extra.withSheet}/${t.agg.analysed}`).join(' | ')} | ${school.extra.withSheet}/${school.analysed} |`,
-    `| Падежей / времён в речи ученика (профиль) | — | ${teachers.map((t) => `${fmt(t.agg.extra.caseKinds)} / ${fmt(t.agg.extra.tenseKinds)}`).join(' | ')} | ${fmt(school.extra.caseKinds)} / ${fmt(school.extra.tenseKinds)} |`,
+    `| Падежей / времён в речи ученика (профиль) | — | ${teachers.map((t) => `${fmt(t.agg.extra.caseKinds)} / ${fmt(t.agg.extra.tenseKinds)}`).join(' | ')} | ${sv(school.extra.caseKinds)} / ${sv(school.extra.tenseKinds)} |`,
     '', '## По учителям', '',
   ];
   teachers.forEach((t) => out.push(...teacherBlock(t, school)));

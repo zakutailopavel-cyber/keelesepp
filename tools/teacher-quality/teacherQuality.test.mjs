@@ -3,8 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  aggregate, changedWords, isExplicitCorrection, isOpenQuestion, lessonMetrics, markEchoes, pickExamples, rateLesson, sheetKeywords,
-  strengthsAndGrowth, turnsOf,
+  aggregate, changedWords, CHECKS, gradeOf, isExplicitCorrection, isOpenQuestion, isPrompt, learnerSpeechSplit, lessonLevel, lessonMetrics, markEchoes,
+  parseLevel, pickExamples, rateLesson, schoolAverage, sheetKeywords, strengthsAndGrowth, turnsOf,
 } from './metrics.mjs';
 import { clearFormError, teacherSentences } from './teacherGec.mjs';
 import { buildWeek, insideGit, lessonsFrom, markGroupDuplicates } from './weekly.mjs';
@@ -93,13 +93,91 @@ test('lesson metrics on the fictional lesson', () => {
   assert.equal(m.turns.monologues, 2, 'the 68-second Russian turn and the long closing line');
   assert.equal(m.corrections.recasts, 1);
   assert.equal(m.corrections.explicit, 1);
+  assert.equal(m.corrections.prompts, 0);
+  assert.equal(m.corrections.moves, 2);
   assert.equal(m.corrections.learnerErrors, 2);
-  // one GEC error answered by the teacher („Tartusse” inside the Russian line), one not, plus the recast: 2 of 3
-  assert.equal(m.corrections.reacted, 1);
-  assert.equal(m.corrections.reactedShare, 67);
-  assert.equal(m.examples.missedError.length, 1);
+  // the learner repaired after both: „…läksin raamatukokku…” after the recast, the full sentence after „Не так…”
+  assert.equal(m.corrections.uptake, 2);
+  assert.equal(m.corrections.uptakeShare, 100);
+  assert.equal(m.corrections.promptShare, 0);
+  // „Me sõitsime rongiga Tartusse ja jalutasime vanalinnas.” is the sheet read aloud, and „Ma lugesin raamatut Eesti
+  // ajaloost…” has 3 of its 5 content stems in the sheet's order (the transcriber's fuzzy rule): not own speech
+  assert.equal(m.learner.readWords, 7 + 7);
+  assert.ok(m.learner.ownWords > 30);
+  assert.ok(m.learner.ownShare < m.talk.studentShare);
   assert.ok(m.plan.coverage >= 50);
   assert.ok(m.plan.learnerUsed >= 3);
+});
+
+test('learner speech: own Estonian, read aloud (sheet or after the teacher), another language', () => {
+  const lines = [
+    T(0, 3, 'Loe esimene lause.', 'et'),
+    S(4, 10, 'Me sõitsime rongiga Tartusse ja jalutasime vanalinnas.', 'et'),
+    T(11, 14, 'Ütle: ma elan Tallinnas.', 'et'),
+    S(15, 17, 'Ma elan Tallinnas.', 'et'),
+    T(18, 20, 'Mida sa nädalavahetusel tegid?', 'et'),
+    S(21, 27, 'Ma käisin vanaemal külas ja aitasin aias.', 'et'),
+    S(28, 31, 'Я не знаю, как сказать.', 'ru'),
+  ];
+  const x = learnerSpeechSplit(lines, { lang: 'et', readSources: sheet });
+  assert.equal(x.readWords, 7 + 3, 'the sheet sentence and the repeat after the teacher');
+  assert.equal(x.ownWords, 7);
+  assert.equal(x.otherWords, 5);
+  assert.equal(x.ownMs, 6000);
+  assert.deepEqual(x.ownTexts, ['Ma käisin vanaemal külas ja aitasin aias.']);
+  // without the sheet only the repeat is left out
+  assert.equal(learnerSpeechSplit(lines, { lang: 'et' }).readWords, 3);
+});
+
+test('level: CEFR from the card, the lowest in a group, a child and the 9th grade one row lower', () => {
+  assert.equal(parseLevel('B1'), 'B1');
+  assert.equal(parseLevel('Eelkool'), 'A1');
+  assert.equal(parseLevel('12. klass emakeel'), 'C1');
+  assert.equal(parseLevel(''), null);
+  assert.equal(gradeOf('5. klass'), 5);
+  assert.equal(gradeOf('9.klass'), 9);
+  assert.equal(gradeOf('Täiskasvanu'), null);
+  assert.deepEqual(lessonLevel([{ level: 'B1', grade: 'Täiskasvanu' }]), { row: 'B1', level: 'B1', lowered: false, why: '', known: true });
+  assert.equal(lessonLevel([{ level: 'B1', grade: '5. klass' }]).row, 'A2');
+  assert.equal(lessonLevel([{ level: 'B2', grade: '9. klass' }]).row, 'B1');
+  assert.equal(lessonLevel([{ level: 'A1', grade: '3. klass' }]).row, 'A1', 'nothing below A1');
+  assert.equal(lessonLevel([{ level: 'B2' }, { level: 'A2' }]).row, 'A2', 'a group: the lowest level');
+  assert.deepEqual(lessonLevel([{ level: '' }]), { row: 'B1', level: null, lowered: false, known: false });
+});
+
+test('thresholds follow the learner level (§3b)', () => {
+  const base = lessonMetrics(lesson(), { lang: 'et', errors, sheetTexts: sheet });
+  const rate = (row, key) => rateLesson({ ...base, level: { row, known: true } }).rated.find((r) => r.key === key).rate;
+  // about two thirds of the teacher's words are Russian: still 🟡 at A1 (≤ 80 %), 🔴 at B1 and C1
+  assert.equal(rate('A1', 'teacherOther'), 'mid');
+  assert.equal(rate('B1', 'teacherOther'), 'low');
+  assert.equal(rate('C1', 'teacherOther'), 'low');
+  assert.ok(!CHECKS.some((c) => c.key === 'avgTurn' || c.key === 'reacted' || c.key === 'studentShare'), 'average turn and „reaction” are no longer checks');
+});
+
+test('prompts: elicitation, metalinguistic clue, the error repeated as a question; uptake after a prompt', () => {
+  assert.equal(isPrompt('Kuidas öelda õigesti?'), true);
+  assert.equal(isPrompt('Mis kääne siin on?'), true);
+  assert.equal(isPrompt('Peab …?'), true);
+  assert.equal(isPrompt('Какое окончание?'), true);
+  assert.equal(isPrompt('Ma läksin raamatukogu?', 'Ma läksin raamatukogu.'), true);
+  assert.equal(isPrompt('Mida sa eile tegid?', 'Ma läksin raamatukogu.'), false);
+  assert.equal(isPrompt('Kuidas öelda õigesti.'), false, 'not a question');
+  const m = lessonMetrics([
+    S(0, 4, 'Eile ma läksin raamatukogu.', 'et'),
+    T(5, 7, 'Läksid kuhu? Mis kääne?', 'et'),
+    S(9, 12, 'Raamatukokku. Ma läksin raamatukokku.', 'et'),
+    S(20, 24, 'Mulle meeldib lugeda.', 'et'),
+    T(25, 27, 'Väga hea.', 'et'),
+  ], { lang: 'et', errors: [
+    { startMs: 0, said: 'Eile ma läksin raamatukogu.', corrected: 'Eile ma läksin raamatukokku.' },
+    { startMs: 20000, said: 'Mulle meeldib lugeda.', corrected: 'Mulle meeldib lugeda raamatuid.', unsure: ['lugeda'] },
+  ] });
+  assert.equal(m.corrections.prompts, 1);
+  assert.equal(m.corrections.promptShare, 100);
+  assert.equal(m.corrections.uptake, 1);
+  assert.equal(m.corrections.learnerErrors, 1, 'an unsure error is not countable');
+  assert.equal(m.corrections.perTenOwnMin, null, 'less than a minute of own speech');
 });
 
 test('a lesson without a worksheet has no plan number', () => {
@@ -177,6 +255,28 @@ test('the week: teachers, school average, examples and the report text', () => {
   assert.match(html, /^<!doctype html>/);
   assert.match(html, /<table>/);
   assert.doesNotMatch(html, /\*\*/);
+});
+
+test('the school average: only teachers with ≥ 4 lessons, each with one weight; else „мало данных”', () => {
+  const long = [...lesson(), ...Array.from({ length: 10 }, (_, i) => S(320 + i * 30, 330 + i * 30, `Lause number ${i + 1} on minu oma lause.`, 'et'))];
+  const many = (uid, name, stu, n) => Array.from({ length: n }, (_, i) => rec(`${uid}${i}`, { teacherUid: uid, teacherName: name, studentId: stu, invitationId: `${uid}inv${i}`,
+    startedAt: `2026-12-0${i + 3}T${uid === 'teacherA' ? 10 : 14}:00:00.000Z`, transcript: long }));
+  const few = buildWeek([...many('teacherA', 'Kati Kuusk', 'stu1', 4), ...many('teacherB', 'Peeter Saar', 'stu2', 1)],
+    { from: '2026-12-03T00:00:00Z', to: '2026-12-10T00:00:00Z', students: new Map([['stu1', { level: 'B1' }], ['stu2', { level: 'A2', grade: '5. klass' }]]) });
+  assert.equal(few.school.enough, false);
+  assert.equal(few.school.values.ownShare, null);
+  const md = renderMarkdown(few);
+  assert.match(md, /Школьное среднее: мало данных/);
+  assert.match(md, /Peeter Saar[^]*Мало данных: меньше 4/);
+  assert.match(md, /A1 ×1/, 'A2 child → the A1 row');
+  const sg = strengthsAndGrowth(few.teachers.find((t) => t.name === 'Peeter Saar').agg, few.school);
+  assert.ok([...sg.strengths, ...sg.growth].every((x) => x.schoolNote === 'мало данных'));
+  const enough = buildWeek([...many('teacherA', 'Kati Kuusk', 'stu1', 4), ...many('teacherB', 'Peeter Saar', 'stu2', 4)],
+    { from: '2026-12-03T00:00:00Z', to: '2026-12-10T00:00:00Z' });
+  assert.equal(enough.school.enough, true);
+  assert.equal(enough.school.teachers, 2);
+  assert.ok(enough.school.values.ownShare != null);
+  assert.equal(schoolAverage([{ agg: { analysed: 9, values: { ownShare: 40 } } }]).enough, false, 'one teacher is not a school');
 });
 
 test('aggregate ignores lessons with too little text', () => {
