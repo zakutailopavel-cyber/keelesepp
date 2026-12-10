@@ -289,15 +289,65 @@ ${topics.map((t) => `- ${focusLine(t)}`).join('\n')}
 ${text}`;
 }
 
+// The model's JSON answer → an object (null when there is none). gemma3 with format:'json' gives bare JSON; gemma4 and
+// qwen3 answer nothing with format:'json' in Ollama 0.40 (2026-12-10), so they are asked without it and wrap the JSON
+// in a ```json fence, sometimes with words around it and, for the gap sentences, a note and a second „corrected”
+// block after it (2026-12-11): the fences are dropped and the first whole {...} object is taken.
+function firstObject(t) {
+  for (let start = t.indexOf('{'); start >= 0; start = t.indexOf('{', start + 1)) {
+    let depth = 0; let inString = false; let escaped = false;
+    for (let i = start; i < t.length; i += 1) {
+      const c = t[i];
+      if (inString) { if (escaped) escaped = false; else if (c === '\\') escaped = true; else if (c === '"') inString = false; continue; }
+      if (c === '"') inString = true;
+      else if (c === '{') depth += 1;
+      else if (c === '}' && --depth === 0) { try { return JSON.parse(t.slice(start, i + 1)); } catch { break; } }
+    }
+  }
+  return null;
+}
+function jsonOf(raw) {
+  if (raw && typeof raw === 'object') return raw;
+  const t = String(raw ?? '').replace(/```(?:json)?/gi, '').trim();
+  try { return JSON.parse(t); } catch { /* cut out below */ }
+  const object = firstObject(t);
+  if (object) return object;
+  // a bare list of sentences with words around it
+  const a = t.indexOf('['); const b = t.lastIndexOf(']');
+  if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch { /* not JSON */ } }
+  return null;
+}
+// models that think and ignore format:'json' (see jsonOf): asked without format and with thinking off
+const FENCED_JSON_MODEL = /^(gemma4|qwen3)/i;
+// the /api/generate body for a JSON answer from this model; gemma3 keeps format:'json' exactly as before
+function jsonRequest(model, body = {}) {
+  return FENCED_JSON_MODEL.test(String(model || '')) ? { model, ...body, think: false } : { model, ...body, format: 'json' };
+}
+
 // the model's JSON → a small, safe shape (strings only, short, a few items)
 function parseSummary(raw) {
-  let data;
-  try { data = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return null; }
+  const data = jsonOf(raw);
   if (!data || typeof data !== 'object') return null;
   const str = (v, max = 600) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
   const list = (v) => (Array.isArray(v) ? v.map((x) => str(x, 300)).filter(Boolean).slice(0, 5) : []);
-  const summary = { kokkuvote: str(data.kokkuvote), meeldis: list(data.meeldis), raske: list(data.raske), jargmiseks: list(data.jargmiseks) };
+  // gemma4 now and then misspells a key („jargmaks”, „järgmiseks” for „jargmiseks”, 2026-12-11): a key is found by its
+  // start, without diacritics, when the exact one is missing
+  const plain = (k) => String(k).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const field = (name, start) => (name in data ? data[name] : data[Object.keys(data).find((k) => plain(k).startsWith(start))]);
+  const summary = { kokkuvote: str(field('kokkuvote', 'kokku')), meeldis: list(field('meeldis', 'meeld')), raske: list(field('raske', 'rask')), jargmiseks: list(field('jargmiseks', 'jarg')) };
   return summary.kokkuvote || summary.meeldis.length || summary.raske.length || summary.jargmiseks.length ? summary : null;
+}
+// a summary the teacher can use: the overview and advice for the next lesson are there („meeldis” may be empty by design)
+const summaryComplete = (s) => Boolean(s && s.kokkuvote && s.jargmiseks.length);
+// ask(attempt) → the model's raw answer. gemma4 now and then stops early or skips „jargmiseks” (1 of 4 lessons,
+// 2026-12-10): an unparsable or incomplete answer is asked once more. A failing first call throws as before; a
+// failing second one keeps the first answer.
+async function askSummary(ask) {
+  const first = parseSummary(await ask(0));
+  if (summaryComplete(first)) return first;
+  const second = parseSummary(await Promise.resolve().then(() => ask(1)).catch(() => ''));
+  if (summaryComplete(second)) return second;
+  return first || second;
 }
 
 // The parts of one lesson: recordings of the same invitation started on the same (local) day, in time order. Their
@@ -382,8 +432,7 @@ Vasta ainult JSON-ina: {"laused": ["...", "..."]}`;
 }
 // the model's JSON → sentences with exactly one [gap], cleaned, unique, at most `count`
 function parseSentences(raw, count = 12) {
-  let data;
-  try { data = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return []; }
+  const data = jsonOf(raw);
   const list = Array.isArray(data?.laused) ? data.laused : Array.isArray(data) ? data : [];
   const seen = new Set();
   return list.map((x) => String(x || '').replace(/\s+/g, ' ').trim())
@@ -541,8 +590,7 @@ Lisa ${qn + 1} küsimust teksti kohta, igaühele lühike õige vastus (1–4 sõ
 Vasta ainult JSON-ina: {"pealkiri": "...", "tekst": "...", "kysimused": [{"kysimus": "...", "vastus": "..."}]}`;
 }
 function parseReading(raw) {
-  let data;
-  try { data = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return null; }
+  const data = jsonOf(raw);
   const passage = String(data?.tekst || '').replace(/[ \t]+/g, ' ').trim();
   if (wordsOf(passage) < 20) return null;
   const questions = (Array.isArray(data?.kysimused) ? data.kysimused : [])
@@ -626,12 +674,7 @@ function reviewPrompt(items = []) {
 ${list}`;
 }
 function parseReview(text = '', count = 0) {
-  const t = String(text).replace(/```(json)?/g, '');
-  let data = null;
-  try { data = JSON.parse(t); } catch {
-    const a = t.indexOf('{'); const b = t.lastIndexOf('}');
-    if (a >= 0 && b > a) { try { data = JSON.parse(t.slice(a, b + 1)); } catch { data = null; } }
-  }
+  const data = jsonOf(String(text ?? ''));
   const out = new Map();
   for (const item of (data && Array.isArray(data.items) ? data.items : [])) {
     const n = Number(item && item.n);
@@ -659,4 +702,4 @@ function applyReview(errors = [], reviewed = [], verdicts = new Map()) {
 
 module.exports = { reviewPrompt, parseReview, applyReview,
   FEEDBACK_MIN, feedbackPair, dismissedPairs, isDismissed,
-  looksEstonian, isFormList, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, petPractice, practiceProblem, changedSpan, visibleFrom, errorKey, TOPIC_RULE, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, errorKind, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, needsAnalysis };
+  looksEstonian, isFormList, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, petPractice, practiceProblem, changedSpan, visibleFrom, errorKey, TOPIC_RULE, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, errorKind, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, summaryComplete, askSummary, jsonOf, jsonRequest, needsAnalysis };

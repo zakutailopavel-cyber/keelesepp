@@ -1,3 +1,14 @@
+## 2026-12-11 — Tunni kokkuvõte gemma4:26b-a4b peale (agent/summary-gemma4-json)
+
+- Main kontrollitud: 665671f (2026-12-11). Haru `agent/summary-gemma4-json`, draft-PR. Roll arendaja. Ainult `tools/lesson-transcriber` + 2 dokumenti; CRM, `firestore.rules`, funktsioonid ja Firestore'i andmed muutmata; production'i ei kirjutatud.
+- Eesmärk: kokkuvõte (`SUMMARY_MODEL`) gemma3:12b → gemma4:26b-a4b, et gemma3 saaks Macist kustutada. Leiud: gemma4 + `format:'json'` annab Ollama 0.40.2-s tühja vastuse; ilma selleta on JSON ```json-aias; võti on vahel valesti kirjutatud (`"jargmaks"` — see oli „tühja jargmiseks” põhjus, mitte katkemine); lünklausetes lisab mudel pärast JSON-i märkuse ja teise ploki.
+- Tehtud (`analysis.js`): `jsonOf` (aed maha, esimene terve `{...}` sulgude loendusega), `jsonRequest(model, body)` (gemma4/qwen3: ilma `format`, `think:false`; gemma3: `format:'json'` nagu enne), `parseSummary` leiab võtme alguse järgi ilma diakriitikata, `askSummary` — üks kordus, kui JSON ei parsi või `kokkuvote`/`jargmiseks` puudub (teine katse temp 0.4; teise vea korral jääb esimene). `parseReading`/`parseSentences`/`parseReview` kasutavad `jsonOf`.
+- `index.js`: vaikimisi `SUMMARY_MODEL=gemma4:26b-a4b` (gemma3 env-iga endiselt); uus `WRITE_MODEL` (vaikimisi = `SUMMARY_MODEL`) lugemistekstile ja lünklausetele; lünklaused `num_predict: 1000, num_ctx: 8192`.
+- Kontrollid: `cd tools/lesson-transcriber && npm test` → 78 testi, 78 läbi (uued 3). Kokkuvõtte võrdlus samal 4 tunnil uue koodiga (Firestore ainult lugemine, kohalik Ollama): 3 järjestikust käiku, 12/12 kokkuvõtet kõigi 4 osaga (meeldis 1–3, raske 5, jargmiseks 3), kordust polnud vaja; gemma3 (`SUMMARY_MODEL=gemma3:12b`) 1 tund → täielik. Lugemistekst gemma4-ga A2/B1/C1 ~10–27 s, parsib; lünklaused 9–16 lauset ~10–30 s.
+- Riskid: 2 korda (lugemistekst 240 s, lünklaused 180 s) tuli aegumine kohe pärast kokkuvõtte käiku — tõenäoliselt mudeli uuesti laadimine (num_ctx 32768 → 8192), korrata ei õnnestunud; CRM-is näeb kasutaja siis „failed” ja proovib uuesti. 1 lugemistekst 11-st ei parsinud (ei kordunud). gemma4 lünklausete kvaliteet ebaühtlane (sageli sama sõna „[ema]”), GEC filtreerib.
+- Käsitsi värav: Mac jookseb kopeeritud koodist `~/KeeleSeppTranscriber/app`; pärast ühendamist omaniku „jah” korral uuendada see (install-mac.sh) — alles siis kustutada gemma3.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle.
+
 ## 2026-12-10 — Maksemeeldetuletused kahes keeles (ET + RU) (agent/reminder-bilingual)
 
 - Main kontrollitud: 7c73dd6 (2026-12-10). Haru `agent/reminder-bilingual`, draft-PR. Roll arendaja. Ainult `functions/`; liides, `firestore.rules`, Firestore'i andmed muutmata; deploy'd ei tehtud.
