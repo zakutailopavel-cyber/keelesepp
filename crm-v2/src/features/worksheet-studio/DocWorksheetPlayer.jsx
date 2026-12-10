@@ -31,7 +31,8 @@ import { announcePractice } from '../practice/events.js';
 import { START_KEY, examLockBlock, formatClock, partScore } from './engine/examMode.js';
 import { hasWritingTask, sheetTasks, suggestedMinutes } from './engine/timeLog.js';
 import { useTimeTracking } from './useTimeTracking.js';
-import { TimeTrackerClock, TimeTrackerStart } from './TimeTracker.jsx';
+import { TimeTrackerClock, TimeTrackerLock, TimeTrackerStart } from './TimeTracker.jsx';
+import { WrittenStyleContext } from './engine/writtenStyle.jsx';
 import { useSecondsLeft } from './engine/blocks/harno.jsx';
 import { useLearnerSheetLanguage } from './useLearnerSheetLanguage.js';
 
@@ -197,6 +198,12 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   const tracking = useTimeTracking({ enabled: trackOn, answers, setMeta, canvasRef });
   const trackTasks = useMemo(() => (trackOn ? sheetTasks(doc) : []), [trackOn, doc]);
   const trackMinutes = useMemo(() => (trackOn ? suggestedMinutes(doc) : 0), [trackOn, doc]);
+  // „Ajakiri” (variant B, owner 2026-12-10; engine/writtenStyle.jsx): written tasks on a learner's own sheet; not in the
+  // live lesson, not on the e-exam (it copies EIS), never for staff — the teacher's views and print keep their look
+  const writtenOn = isStudent && !board && !inline && !lockBlock && !doc?.meta?.exam && hasWritingTask(doc);
+  const writtenSaved = saveState === 'saving' ? 'Salvestan…' : saveState === 'failed' ? '' : draftSaved || saveState === 'saved' || autosaved ? `Salvestatud${autosaved ? ` ${autosaved}` : ''}` : '';
+  const writtenStyle = useMemo(() => (writtenOn ? { saved: writtenSaved } : null), [writtenOn, writtenSaved]);
+  const doneTasks = useMemo(() => new Set(trackTasks.filter((t) => String(answers[`${t.id}:text`] || '').trim()).map((t) => t.id)), [trackTasks, answers]);
 
   // the cabinet pet stays silent while a worksheet is open; it celebrates after the student is back
   useEffect(() => {
@@ -369,7 +376,7 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   const examClock = clockOn ? <ExamClockBar left={secondsLeft} preview={isStaff} over={timeUp} /> : null;
   const flowBar = flow && !review ? <FlowBar answered={progress.answered} total={progress.total} state={saveState} time={autosaved} saved={draftSaved} tools={<>{examClock}<AnswerFontMenu /></>} /> : null;
   const timeTracker = !trackOn ? null : tracking.started
-    ? <TimeTrackerClock clock={tracking.clock} tasks={trackTasks} minutes={trackMinutes} pasteNote={tracking.pasteNote} />
+    ? <TimeTrackerClock clock={tracking.clock} tasks={trackTasks} minutes={trackMinutes} pasteNote={tracking.pasteNote} done={doneTasks} />
     : <TimeTrackerStart tasks={trackTasks} minutes={trackMinutes} onStart={tracking.start} />;
   const part = useMemo(() => (submitted && score ? partScore(doc, answers) : null), [submitted, score, doc, answers]);
 
@@ -384,7 +391,7 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   };
   const markLine = mark ? <p className="ws-mark-line">© {OWNER} · ainult isiklikuks õppimiseks · {mark.split(' · ©')[0]}</p> : null;
   const body = (
-    <article className={`worksheet-player ws-studio ws-doc-player ${inline ? 'is-inline' : ''} ${mark ? 'is-marked' : ''} ${flow ? 'ws-narrow' : ''}`} style={watermarkStyle(mark)} onCopy={onCopy}>
+    <article className={`worksheet-player ws-studio ws-doc-player ${inline ? 'is-inline' : ''} ${mark ? 'is-marked' : ''} ${flow ? 'ws-narrow' : ''} ${writtenOn ? 'ws-written-b' : ''}`} style={watermarkStyle(mark)} onCopy={onCopy}>
       {flowBar}
       {flow ? null : examClock}
       <header><div><span className="eyebrow">{assignment.subject || 'Õppetöö'} · {assignment.level || doc.meta?.level || 'Tööleht'}</span><p>{assignment.topic || assignment.note || doc.meta?.canDo || 'Õpetaja määratud tööleht'}</p></div><div className="ws-player-tools"><AnswerFontMenu />{submitted ? <Badge tone="success">Esitatud</Badge> : readOnly ? <Badge tone="neutral">Ainult vaatamiseks</Badge> : <Badge tone="info">Täitmisel</Badge>}</div></header>
@@ -398,10 +405,13 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
       <div className="st-canvas" ref={setCanvas} onDoubleClick={words.onDoubleClick} onPointerUp={words.onPointerUp}>
         <SheetAnnotations annotations={teacherMarks}>
         <div className="st-zoom" style={zoomStyle}>
+          <WrittenStyleContext.Provider value={writtenStyle}>
           <Sheet flow={flow} doc={stepped.doc} mode={review ? 'review' : 'interactive'} answers={answers} setAnswer={review ? undefined : setAnswer} results={checked?.results || shownMarks} focusId={review ? '' : focusId} blockPopovers={answerNotes || teacherKey.notes} onPick={teacherKey.onPick} transcripts={transcripts} />
+          </WrittenStyleContext.Provider>
         </div>
         </SheetAnnotations>
       </div>
+      {trackOn && tracking.started ? <TimeTrackerLock /> : null}
       <MistakesPanel mistakes={mistakes} />
       {checked ? <GoalEvidence doc={doc} evidence={checked} learner /> : null}
       {words.popup}

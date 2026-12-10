@@ -31,7 +31,7 @@ describe('Ajaarvestus in the player', () => {
     const { container } = asUser(['student'], <DocWorksheetPlayer assignment={assignment()} repository={repository} onClose={() => {}} />);
     expect(screen.getByText(/soovituslik aeg 50 min/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Alusta/ }));
-    expect(await screen.findByText('Kleepimine on välja lülitatud')).toBeInTheDocument();
+    expect(await screen.findByText('Kleepimine on välja lülitatud — kirjuta ise')).toBeInTheDocument();
     const field = container.querySelector('.ws-page textarea');
     const paste = new Event('paste', { bubbles: true, cancelable: true });
     act(() => { field.dispatchEvent(paste); });

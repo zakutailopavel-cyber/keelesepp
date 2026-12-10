@@ -1,0 +1,43 @@
+/* „Ajakiri” (variant B, owner 2026-12-10): written tasks on the learner's own sheet, site colours only — white, black
+   #121214, blue #1f4fd8 (+ soft #eef3ff), greys for text. Turned on by DocWorksheetPlayer (.ws-written-b + the context
+   in engine/writtenStyle.jsx); the card carries .is-written. Screen only: print and PDF keep the sheet's own look. */
+@media screen {
+  .ws-written-b { --wb-ink: #121214; --wb-blue: #1f4fd8; --wb-soft: #eef3ff; --wb-muted: #667085; --wb-line: #e4e7ec; --wb-rule: #d8dde6; --wb-serif: 'Lora', Georgia, 'Times New Roman', serif; --wb-ui: 'DM Sans', system-ui, sans-serif; }
+
+  /* the paper: white, a thin frame, no tone of the block */
+  .ws-written-b .ws-root .ws-card.is-written { background: #fff !important; border: 1px solid var(--wb-line); border-radius: 6px; box-shadow: none; padding: 22px 20px 18px; }
+  .ws-written-b .ws-root .ws-card.is-written.focused { outline: 2px solid var(--wb-blue); outline-offset: 2px; }
+
+  /* the kicker: „2 · ARUTLEV KIRJAND” in blue capitals, a line to the right */
+  .ws-written-b .ws-root .ws-card.is-written .ws-ch { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin: 0 0 4px; }
+  .ws-written-b .ws-root .ws-card.is-written .ws-ch > div { display: contents; }
+  .ws-written-b .ws-root .ws-card.is-written .ws-num { display: inline-flex; align-items: center; width: auto; height: auto; min-width: 0; padding: 0; border-radius: 0; background: none !important; box-shadow: none; color: var(--wb-blue); font: 800 11.5px/1.3 var(--wb-ui) !important; letter-spacing: .12em; }
+  .ws-written-b .ws-root .ws-card.is-written .ws-num::after { content: ' ·'; }
+  .ws-written-b .ws-root .ws-card.is-written .ws-ch h3 { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; border: 0; background: none; font: 800 11.5px/1.3 var(--wb-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--wb-blue) !important; }
+  .ws-written-b .ws-root .ws-card.is-written .ws-ch h3::after { content: ''; flex: 1 1 24px; height: 1px; background: var(--wb-line); }
+  .ws-written-b .ws-root .ws-card.is-written .ws-ch h3 span { font: inherit; }
+  .ws-written-b .ws-root .ws-card.is-written .ws-points { order: 2; color: var(--wb-muted); }
+
+  /* the question: a large serif, a blue bar on the left; the requirements in grey under it */
+  .ws-written-b .ws-root .ws-card.is-written .ws-ch .ws-wq { order: 3; flex: 1 0 100%; margin: 12px 0 6px; padding-left: 12px; border-left: 4px solid var(--wb-blue); font: 600 24px/1.25 var(--wb-serif); color: var(--wb-ink); }
+  .ws-written-b .ws-root .ws-card.is-written .ws-ch .ws-wq-sub { order: 4; flex: 1 0 100%; margin: 0 0 14px 16px; font: 500 13.5px/1.45 var(--wb-ui); color: var(--wb-muted); }
+  .ws-written-b .ws-root .ws-card.is-written .ws-ch .ws-inlesson { order: 5; flex: 1 0 100%; }
+
+  /* the field: ruled paper, the student's text in black (a serif unless she chose „Käekiri” or „Suur” in „Aa”) */
+  .ws-written-b .ws-root .ws-card.is-written .ws-ruled { color: var(--wb-ink); border: 0; border-radius: 0; box-shadow: none; outline: none; }
+  .ws-written-b .ws-root .ws-card.is-written .ws-ruled:focus { outline: none; box-shadow: none; }
+  .ws-written-b .ws-root:is(.ans-plain, .ans-serif) .ws-card.is-written .ws-ruled { font: 400 17px/34px var(--wb-serif); padding: 0 2px; background: transparent repeating-linear-gradient(to bottom, transparent 0, transparent 33px, var(--wb-rule) 33px, var(--wb-rule) 34px); min-height: 238px; }
+  .ws-written-b .ws-root .ws-card.is-written :is(.ws-guidedletter, .ws-mail-body) > p { font: 400 17px/1.5 var(--wb-serif); color: var(--wb-ink); }
+  .ws-written-b .ws-root .ws-card.is-written .ws-mail { border-color: var(--wb-line); }
+
+  /* the line under the paper: „27 SÕNA · EESMÄRK 250–300 · SALVESTATUD 10:41” */
+  .ws-written-b .ws-wmeta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--wb-ink); font: 800 12px/1.35 var(--wb-ui); letter-spacing: .04em; text-transform: uppercase; color: var(--wb-ink); }
+  .ws-written-b .ws-wmeta-saved { color: var(--wb-muted); }
+  .ws-written-b .ws-mail-foot .ws-wmeta { flex: 1; margin: 0; }
+
+  /* the thin top bar of a phone: blue progress, „Salvestatud” in grey */
+  .ws-written-b .ws-flow-bar { color: var(--wb-ink); }
+  .ws-written-b .ws-flow-track { background: var(--wb-soft); }
+  .ws-written-b .ws-flow-track i { background: var(--wb-blue); }
+  .ws-written-b .ws-flow-save.is-saved { color: var(--wb-muted); }
+}

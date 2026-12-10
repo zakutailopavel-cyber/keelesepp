@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Photo, Speech, Check, Md } from '../ui.jsx';
 import { norm, splitList } from '../schema.js';
 import { Text, Area, Num, ImagePick } from '../../editor/fields.jsx';
+import { WrittenMeta, useWrittenStyle, wordCount } from '../writtenStyle.jsx';
 
 // Speaking, writing and self-assessment: open tasks. The system measures what it can (duration,
 // sentence count, required words) and leaves the judgement to the teacher.
@@ -94,12 +95,16 @@ export const writing = {
     const text = ctx.get('text') || '';
     const c = countWriting(text, data);
     const lines = Number(data.lines) || 7;
+    const written = useWrittenStyle();
+    const keywords = splitList(data.keywords).length > 0;
     return (
       <div className="ws-write">
         <textarea className="ws-ruled" style={{ minHeight: `calc(7.4mm * ${lines})` }} readOnly={!ctx.interactive} tabIndex={ctx.interactive ? 0 : -1} value={text}
           onChange={(e) => ctx.set('text', e.target.value)} aria-label="Kirjutamise väli" spellCheck={false} />
         {data.img?.src && <img className="ws-note-img" src={data.img.src} alt="" />}
-        {(ctx.interactive || ctx.review) && (
+        {written && (ctx.interactive || ctx.review) ? (
+          <WrittenMeta parts={[`${wordCount(text)} sõna`, `${c.sentences} lauset · eesmärk ${data.minSent}–${data.maxSent}`, keywords ? `märksõnu ${c.used.length} / ${data.minKeywords}` : '']} />
+        ) : (ctx.interactive || ctx.review) && (
           <div className="ws-counters">
             <span className={`ws-pill ${c.sentences >= data.minSent && c.sentences <= data.maxSent ? 'ok' : 'warn'}`}>Lauseid: {c.sentences} / {data.minSent}–{data.maxSent}</span>
             {splitList(data.keywords).length > 0 && <span className={`ws-pill ${c.used.length >= data.minKeywords ? 'ok' : 'warn'}`}>Märksõnu: {c.used.length} / {data.minKeywords}{c.used.length ? ` (${c.used.join(', ')})` : ''}</span>}

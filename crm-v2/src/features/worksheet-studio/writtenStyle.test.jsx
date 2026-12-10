@@ -1,0 +1,64 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { vi } from 'vitest';
+import { AuthContext } from '../../app/AuthContext.jsx';
+import DocWorksheetPlayer from './DocWorksheetPlayer.jsx';
+import { SCHEMA } from './engine/schema.js';
+import { splitPrompt } from './engine/writtenStyle.jsx';
+
+// „Ajakiri” (variant B, owner 2026-12-10): the look of written tasks on a learner's own sheet (engine/writtenStyle.jsx)
+globalThis.ResizeObserver = globalThis.ResizeObserver || class { observe() {} disconnect() {} };
+
+const doc = {
+  schema: SCHEMA, id: 'doc-b', meta: { title: 'Kirjand', level: 'C1' },
+  blocks: [
+    { id: 'w1', type: 'guidedletter', width: 'full', tone: 'cream', data: { title: 'Ametlik kiri', instruction: 'Kirjuta kiri.', opening: 'Lugupeetud', closing: 'Lugupidamisega', minWords: 150, maxWords: 200, lines: 6, minutes: 40 } },
+    { id: 'w2', type: 'writing', width: 'full', tone: 'cream', data: { title: 'Arutlev kirjand', instruction: '„Kas kaugtöö teeb ühiskonna tugevamaks?” Kirjuta 250–300 sõna.', lines: 6, minSent: 12, maxSent: 30, keywords: '', minKeywords: 0, minutes: 50 } },
+    { id: 'g', type: 'truefalse', data: { title: 'Õige?', statements: [{ text: 'Jah.', answer: 'true' }] } },
+  ],
+};
+const repo = () => ({ saveWorksheetDraft: vi.fn().mockResolvedValue({}), submitWorksheet: vi.fn().mockResolvedValue({}), saveSelfAssessment: vi.fn() });
+const open = (roles, patch = {}) => render(<AuthContext.Provider value={{ user: { uid: 'u1', roles } }}><DocWorksheetPlayer assignment={{ id: 'a', studentId: 'st-1', title: 'Kirjand', status: 'new', answers: {}, worksheetDoc: doc, ...patch }} repository={repo()} onClose={() => {}} /></AuthContext.Provider>);
+
+describe('splitPrompt', () => {
+  it('takes the quoted question apart from the requirements', () => {
+    expect(splitPrompt('„Kas kaugtöö teeb ühiskonna tugevamaks?” Kirjuta 250–300 sõna.')).toEqual({ question: 'Kas kaugtöö teeb ühiskonna tugevamaks?', rest: 'Kirjuta 250–300 sõna.' });
+    expect(splitPrompt('Kirjuta teema „Minu linn” kohta 100 sõna.')).toEqual({ question: 'Minu linn', rest: 'Kirjuta teema kohta 100 sõna.' });
+    expect(splitPrompt('Kirjuta kiri.')).toEqual({ question: 'Kirjuta kiri.', rest: '' });
+    expect(splitPrompt('')).toEqual({ question: '', rest: '' });
+  });
+});
+
+describe('variant B in the player', () => {
+  it('a learner: written cards are paper with the question apart and one line of counts; other blocks stay as they were', () => {
+    const { container } = open(['student']);
+    expect(container.querySelector('.ws-doc-player.ws-written-b')).not.toBeNull();
+    const essay = container.querySelector('.ws-page .ws-card[data-type="writing"]');
+    expect(essay.classList.contains('is-written')).toBe(true);
+    expect(essay.querySelector('.ws-wq')).toHaveTextContent('Kas kaugtöö teeb ühiskonna tugevamaks?');
+    expect(essay.querySelector('.ws-wq-sub')).toHaveTextContent('Kirjuta 250–300 sõna.');
+    expect(essay.querySelector('.ws-pill')).toBeNull();
+    fireEvent.change(essay.querySelector('textarea'), { target: { value: 'Kaugtöö on mugav. Aga see on ka raske.' } });
+    expect(container.querySelector('.ws-page .ws-card[data-type="writing"] .ws-wmeta')).toHaveTextContent('8 sõna · 2 lauset · eesmärk 12–30');
+    expect(container.querySelector('.ws-page .ws-card[data-type="guidedletter"] .ws-wmeta')).toHaveTextContent('0 sõna · eesmärk 150–200');
+    const other = container.querySelector('.ws-page .ws-card[data-type="truefalse"]');
+    expect(other.classList.contains('is-written')).toBe(false);
+    expect(other.querySelector('.ws-wq')).toBeNull();
+  });
+
+  it('the clock bar has a segment per written task and the grey lock line under the sheet', () => {
+    const { container } = open(['student']);
+    fireEvent.click(screen.getByRole('button', { name: /Alusta/ }));
+    expect(container.querySelectorAll('.tt-seg > i')).toHaveLength(2);
+    expect(screen.getByText('Kleepimine on välja lülitatud — kirjuta ise')).toBeInTheDocument();
+  });
+
+  it('is off for the teacher and on an e-exam sheet', () => {
+    const { container, unmount } = open(['teacher']);
+    expect(container.querySelector('.ws-written-b')).toBeNull();
+    expect(container.querySelector('.is-written, .ws-wq, .ws-wmeta')).toBeNull();
+    expect(container.querySelector('.ws-card[data-type="writing"] .ws-pill')).not.toBeNull();
+    unmount();
+    const exam = open(['student'], { worksheetDoc: { ...doc, meta: { ...doc.meta, exam: true } } });
+    expect(exam.container.querySelector('.ws-written-b, .is-written')).toBeNull();
+  });
+});

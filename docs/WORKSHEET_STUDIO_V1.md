@@ -369,6 +369,15 @@ block field „Soovituslik aeg, min”) and paste/drop blocked; the teacher's re
 words per task, speed, paste tries, leaves, a time line and „iseseisev / kontrolli”. The log is a `$` bookkeeping value
 in `answers` (`sheet:$time`), no rules change. Details: `docs/AJAARVESTUS.md`.
 
+## Written tasks, variant B „Ajakiri” (2026-12-10, agent/written-style-b)
+
+On the learner's own sheet (DocWorksheetPlayer: student, not Live/board, not an e-exam, has a written task) the blocks
+`writing`, `guidedletter`, `examwriting`, `email` are drawn as white paper: a blue kicker „N · TITLE”, the quoted question
+of the instruction in a large serif with a blue bar (`splitPrompt`), the rest grey, ruled lines with black serif text,
+and one line „N SÕNA · EESMÄRK … · SALVESTATUD hh:mm” instead of the pills. `engine/writtenStyle.jsx` holds the context
+(off by default), the CSS is screen-only and scoped to `.ws-written-b … .is-written`, so print/PDF, the studio and every
+teacher view keep their look. The Ajaarvestus clock shows one segment per written task (written white, current blue).
+
 ## Not in this slice
 
 1. (done in slice 2)
