@@ -8,6 +8,7 @@
 // The teacher's own grades (students.skillMap) stay next to it; nothing here is written anywhere.
 import { scoreDocument } from '../worksheet-studio/engine/registry.js';
 import { TASK_SKILL } from './skillTasks.js';
+import { countableErrors } from '../lesson-recording/countableErrors.js';
 
 export const AUTO_SKILLS = ['Rääkimine', 'Grammatika', 'Sõnavara', 'Lugemine', 'Kuulamine', 'Kirjutamine'];
 const HALF_LIFE_DAYS = 45;
@@ -52,14 +53,14 @@ export function speakingOf(recording) {
   if (speech?.words >= 20) {
     return {
       share: Math.round((speech.langWords / speech.words) * 100),
-      accuracy: !Array.isArray(recording.analysis?.errors) || !checked ? null : Math.round(Math.max(0, 1 - recording.analysis.errors.length / checked) * 100),
+      accuracy: !Array.isArray(recording.analysis?.errors) || !checked ? null : Math.round(Math.max(0, 1 - countableErrors(recording.analysis.errors).length / checked) * 100),
     };
   }
   if (all < 20) return null;
   const inLang = said.filter((l) => (l.lang ? l.lang === lang : !CYRILLIC.test(l.text))).reduce((n, l) => n + wordsIn(l.text), 0);
   const sentences = said.filter((l) => (l.lang ? l.lang === lang : !CYRILLIC.test(l.text)))
     .flatMap((l) => String(l.text).split(/(?<=[.!?…])\s+/)).filter((s) => wordsIn(s) >= 2).length;
-  const errors = Array.isArray(recording.analysis?.errors) ? recording.analysis.errors.length : null;
+  const errors = Array.isArray(recording.analysis?.errors) ? countableErrors(recording.analysis.errors).length : null;
   return {
     share: Math.round((inLang / all) * 100),
     accuracy: errors === null || !sentences ? null : Math.round(Math.max(0, 1 - errors / sentences) * 100),

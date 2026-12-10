@@ -6,6 +6,7 @@
 import { createBlock } from '../worksheet-studio/engine/registry.js';
 import { newDocument } from '../worksheet-studio/engine/schema.js';
 import { errorKey, errorTopicKeys, isActiveDismissal } from '../lesson-recording/errorReview.js';
+import { countableErrors, isUnsureError } from '../lesson-recording/countableErrors.js';
 
 export const WARMUP_MIN = 3;
 export const WARMUP_MAX = 5;
@@ -43,7 +44,7 @@ export function wordEdits(a = [], b = []) {
 // A usable learner sentence: the learner's line (not the teacher's recast), short, a real change of one to three
 // words — long lines and big rewrites are mostly transcription noise; stutters („ma ma lähen”) are left out too.
 export function usableError(error) {
-  if (!error || error.source === 'teacher' || error.unsure) return null;
+  if (!error || error.source === 'teacher' || isUnsureError(error)) return null;
   const said = clean(error.said);
   const corrected = clean(error.corrected);
   if (!said || !corrected) return null;
@@ -169,7 +170,7 @@ export function lessonHints(lessons = [], { currentInvitationId = '', maxLessons
       }
     }
     // older analyses have no counted topics: count the learner's errors here (same rules as the Mac)
-    for (const error of lesson.analysis.errors) {
+    for (const error of countableErrors(lesson.analysis.errors)) {
       if (error?.source === 'teacher') continue;
       for (const key of errorTopicKeys(error)) {
         const item = topics.get(key) || { key, count: 0, example: null };

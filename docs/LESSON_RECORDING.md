@@ -125,6 +125,18 @@ with local models (`tools/lesson-transcriber/analysis.js`: TartuNLP GEC for the 
    tööleht „…””, `worksheetAssignmentId`, `source: 'lesson-errors'`, `recordingId`; the homework list shows „Tunni
    vigadest”). Scoring (errorfix + choice), review and the student's cabinet are unchanged. No rules change.
 
+## Unsure errors are never counted (2026-12-10)
+
+An error is *unsure* when `unsure === true`, `unsure` is a non-empty list of word indexes, or it has a `guard` mark
+(the GEC guard always adds `unsure: true` with it). The teacher sees it in the error list („kontrolli salvestisest”),
+but it is left out of every number in the CRM: the trend „Areng tundide kaupa” (`errors`, `per100`, `kinds`; the
+unsure ones are in `unsure`), the lesson report light, „Rääkimine” accuracy (`autoSkills.js`), the grammar measure
+of „Teekond sihttasemeni” (`skillEstimate.js`), the parent's month report error share, recurring mistakes in
+„Kokkuvõte”, the warm-up and top-topic counts, and the topic counts `focus` (the Mac counted unsure errors there,
+so `applyErrorReview` counts them again without them). One function for all of it:
+`crm-v2/src/features/lesson-recording/countableErrors.js` (`countableErrors()`, `isUnsureError()`); a new place that
+counts analysis errors must use it.
+
 ## Second look at the corrections (2026-12-03)
 
 After the GEC model (llammas-gec) corrects the learner's sentences, a general model (`REVIEW_MODEL`, default
@@ -132,7 +144,7 @@ After the GEC model (llammas-gec) corrects the learner's sentences, a general mo
 `real` (kept), `doubtful` (kept with `unsure: true` and `review: <why>` — the CRM leaves unsure errors out of the error
 homework and the after-lesson list) or `noise` (removed from `errors`, kept in `analysis.review.dropped`). Its own
 corrections are not used (its Estonian was weaker than the GEC model's in tests). `analysis.review` = `{ model, checked,
-answered, dropped[], doubtful }`; `ANALYSIS_VERSION` stays 7, so old lessons are not re-analysed. Test (Darina 30.11):
+answered, dropped[], doubtful }`; `ANALYSIS_VERSION` stays 7, so old lessons are not re-analysed. Test (one lesson 30.11):
 31 checked, 6 noise (repeats, „davai”, fragments), 3 doubtful, 51 s. Code: `tools/lesson-transcriber/analysis.js`
 `reviewPrompt` / `parseReview` / `applyReview`.
 
