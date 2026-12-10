@@ -88,7 +88,7 @@ kuulamine 6-l**; ülejäänutel 1 leht või vähem. Kolm õpilast, keda omanik p
 1 leht → `few-sheets` (ühe lehe järgi oleks üks C1-lehe järgi ~B2 · 85 %, teine B1+ lehe 2/6 järgi A2+ — just see müra
 on põhjus, miks 1 leht ei anna numbrit).
 
-
+## Riskid
 
 - Vale täpsus: „75 %” paistab nagu eksamitulemus → kiri „hinnang, mitte eksam”, „esialgne”, 5 % samm.
 - Kolm erinevat protsenti (progressPoints „keeleoskus %”, Teekond „% teest”, uus % taseme sees) — pärast sammu 4
