@@ -118,8 +118,10 @@ async function buildWritingProfile(doc, { profile = profileText, now = new Date(
   };
 }
 
+// the „seen” mark carries the profile version: after a version bump every handed-in work is looked at again
+const seenMark = (d) => `${WRITING_VERSION}:${d.completedAt || d.updatedAt || ''}`;
 const needsLook = (d, seen) => !(Number(d.writingProfile?.version) === WRITING_VERSION && d.writingProfile?.hash)
-  && seen[d.id] !== String(d.completedAt || d.updatedAt || '');
+  && seen[d.id] !== seenMark(d);
 
 function loadSeen(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return {}; } }
 
@@ -141,7 +143,7 @@ async function work(db, { write = false, limit = Infinity, id = '', log = () => 
     const snap = await ref.get();
     if (!snap.exists) continue;
     const doc = { id: snap.id, ...snap.data() };
-    const mark = String(doc.completedAt || doc.updatedAt || '');
+    const mark = seenMark(doc);
     const wp = await buildWritingProfile(doc, { profile });
     if (!wp) { seen[doc.id] = mark; results.push({ id: doc.id, result: 'no texts' }); continue; }
     const brief = { id: doc.id, timed: wp.timed, texts: wp.texts.map((t) => ({ type: t.type, words: t.words, ...t.m, errKinds: undefined })) };
@@ -186,4 +188,4 @@ async function main() {
 
 if (require.main === module) main().then(() => process.exit(0)).catch((err) => { console.error(err); process.exit(1); });
 
-module.exports = { WRITING_VERSION, MIN_TEXT_WORDS, WRITING_TYPES, writingTexts, blockTypes, timedWork, isEstonianWork, textsHash, compact, profileText, buildWritingProfile, work, needsLook, parseArgs };
+module.exports = { WRITING_VERSION, MIN_TEXT_WORDS, WRITING_TYPES, writingTexts, blockTypes, timedWork, isEstonianWork, textsHash, compact, profileText, buildWritingProfile, work, needsLook, seenMark, parseArgs };

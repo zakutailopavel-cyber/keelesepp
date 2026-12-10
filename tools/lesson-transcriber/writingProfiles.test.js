@@ -85,6 +85,12 @@ test('work: texts changed between profile and write → skip', async () => {
   assert.equal(db.writes.length, 0);
 });
 
+test('needsLook: a work seen under an older profile version is profiled again', () => {
+  const old = doc({ writingProfile: { version: W.WRITING_VERSION - 1, hash: 'x' } });
+  assert.equal(W.needsLook(old, { a1: old.completedAt }), true); // the mark of a run before the version bump
+  assert.equal(W.needsLook(old, { a1: W.seenMark(old) }), false);
+});
+
 test('parseArgs: dry run by default', () => {
   assert.deepEqual(W.parseArgs([]), { write: false, limit: Infinity, id: '' });
   assert.equal(W.parseArgs(['--write', '--limit', '5']).limit, 5);
