@@ -30,6 +30,21 @@ describe('KeeleprofiilTab', () => {
     expect(screen.getByText(/Hinnanguks on vaja vähemalt kahte osaoskust/)).toBeInTheDocument();
   });
 
+  it('the head line counts only Estonian; the course lessons are read only for a card with several subjects', async () => {
+    let courses = 0;
+    const counting = { ...repo(fixtureFew(NOW)), curriculum: async () => { courses += 1; return []; } };
+    const lessons = [{ id: 'a', status: 'Toimunud', subject: 'Eesti keel' }, { id: 'b', status: 'Toimunud', subject: 'Inglise keel' }];
+    const one = render(<KeeleprofiilTab student={student} lessons={[lessons[0]]} user={user} isAdmin repository={counting} now={NOW} />);
+    await screen.findByText('Neli osaoskust', {}, { timeout: 4000 });
+    expect(courses).toBe(0);
+    one.unmount();
+    const two = { ...student, subject: 'Inglise keel', level: 'C1', enrollments: [{ subject: 'Inglise keel', level: 'C1' }, { subject: 'Eesti keel', level: 'A2' }] };
+    render(<KeeleprofiilTab student={two} lessons={lessons} user={user} isAdmin repository={counting} now={NOW} />);
+    await screen.findByText('Neli osaoskust', {}, { timeout: 4000 });
+    expect(courses).toBe(1);
+    expect(screen.getByText(/^Eesti keel · kaardil A2 · 1 tund · 1 tööleht /)).toBeInTheDocument();
+  });
+
   it('a card without Estonian says so and reads nothing', async () => {
     let read = 0;
     const counting = { ...repo(fixtureB1(NOW)), assignments: async () => { read += 1; return []; } };

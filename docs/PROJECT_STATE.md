@@ -1,3 +1,9 @@
+## 2026-12-10 — Keeleprofiil samm 4: kontrollija parandused (PR 1696)
+
+- Parandatud: eksami lause („B2 eksam jääks … taha”) ainult siis, kui kõik 4 oskust on teada (nagu Harno kast); „samal tasemel” ainult sama taseme korral; trend ei võrdle „esialgse” seisuga; päise tunnid / „kaardil” / „siht” on eesti keele omad (+ ainsus); grammatika ja sõnavara skaalal „taset ei arvutata”; `curriculumLessons` loetakse ainult mitme ainega kaardil.
+- Kontrollid: vitest `learner students styles` 64 faili / 533 testi ✓; lint 0 viga; build ✓; lab 390/1200 ilma ülevooluta; õpetaja lugemised Firestore'i emulaatoris päris `firestore.rules`-iga lubatud. Production'i ei loetud ega kirjutatud.
+- Järgmine ohutu samm: omanik ütleb „jah” → PR 1696 ühendada, tavaline väljalase (deploy'd pole vaja).
+
 ## 2026-12-10 — Keeleprofiil samm 4: vaheleht „Keeleprofiil” õpilase kaardil (agent/keeleprofiil-step4)
 
 - Main kontrollitud: 42d6e46 (2026-12-10). Haru `agent/keeleprofiil-step4`, draft-PR. Roll arendaja. Ainult CRM-i liides + puhas vaate-loogika + lab + docs; `firestore.rules`, funktsioonid ja Firestore'i andmed muutmata; deploy'd pole vaja (ainult saidi väljalase).

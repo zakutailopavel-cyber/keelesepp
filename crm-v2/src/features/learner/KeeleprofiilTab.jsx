@@ -6,13 +6,13 @@ import { lessonRecordingsService } from '../../services/firebase/lessonRecording
 import { libraryService } from '../../services/firebase/library.js';
 import { presenceService } from '../../services/firebase/presence.js';
 import { studentWordsService } from '../../services/firebase/studentWords.js';
-import { forSubject } from '../students/kokkuvoteSubject.js';
-import { subjectsOf } from '../students/subjects.js';
+import { forSubject, itemsOfSubject } from '../students/kokkuvoteSubject.js';
+import { subjectsOf, tracksOf } from '../students/subjects.js';
 import { LEVELS } from './levelPercent.js';
 import { keeleprofiilView, rulerPos } from './keeleprofiilView.js';
 import './keeleprofiil.css';
 
-// the same reads „Kokkuvõte” makes; nothing is written. A teacher gets only their own recordings (listForStudent).
+// reads like „Kokkuvõte” (a part of them); nothing is written. A teacher gets only their own recordings (listForStudent).
 const keeleprofiilRepository = {
   assignments: (studentId) => homeworkService.listWorksheetAssignmentsByStudentIds([studentId]),
   recordings: ({ studentId, user, isAdmin }) => lessonRecordingsService.listForStudent({ studentId, user, isAdmin }),
@@ -29,18 +29,21 @@ const ESTONIAN = 'Eesti keel';
  */
 export default function KeeleprofiilTab({ student, lessons = [], user, isAdmin = false, keep = null, homeworkApi, recordingApi, repository = keeleprofiilRepository, now }) {
   const studentId = student?.id;
-  const estonian = subjectsOf(student || {}).includes(ESTONIAN);
+  const subjects = subjectsOf(student || {});
+  const estonian = subjects.includes(ESTONIAN);
+  // the course lessons only tell the subjects of a card with several apart: one subject → the collection is not read
+  const several = subjects.length > 1;
   const state = useAsyncData(async () => {
     if (!estonian) return null;
     const settle = (fn) => Promise.resolve().then(fn).catch(() => null);
     const listAssignments = homeworkApi?.listWorksheetAssignmentsByStudentIds ? () => homeworkApi.listWorksheetAssignmentsByStudentIds([studentId]) : () => repository.assignments(studentId);
     const listRecordings = recordingApi?.listForStudent ? () => recordingApi.listForStudent({ studentId, user, isAdmin }) : () => repository.recordings({ studentId, user, isAdmin });
     const [assignments, recordings, words, presence, curriculum] = await Promise.all([
-      settle(listAssignments), settle(listRecordings), settle(() => repository.words(studentId)), settle(() => repository.presence?.(studentId)), settle(() => repository.curriculum?.()),
+      settle(listAssignments), settle(listRecordings), settle(() => repository.words(studentId)), settle(() => repository.presence?.(studentId)), settle(() => (several ? repository.curriculum?.() : [])),
     ]);
     return { assignments: assignments || [], recordings: recordings || [], words: words || [], practice: presence?.practice || null, curriculum: curriculum || [],
       partial: [assignments, recordings, words].some((x) => x === null), loadedAt: Date.now() };
-  }, [homeworkApi, isAdmin, recordingApi, repository, studentId, estonian, user?.uid]);
+  }, [homeworkApi, isAdmin, recordingApi, repository, studentId, estonian, several, user?.uid]);
 
   const view = useMemo(() => {
     if (!state.data) return null;
@@ -56,9 +59,13 @@ export default function KeeleprofiilTab({ student, lessons = [], user, isAdmin =
     if (state.error) return <Card><p className="form-hint">Andmeid ei saanud laadida. <button type="button" className="ls-link" onClick={state.reload}>Proovi uuesti</button></p></Card>;
     return <Card><LoadingState label="Koostan keeleprofiili…" /></Card>;
   }
-  const held = lessons.filter((l) => !l?.status || l.status === 'Toimunud').length;
-  const meta = [ESTONIAN, student.level ? `kaardil ${student.level}` : '', student.targetLevel ? `siht ${student.targetLevel}` : '', `${held} tundi`,
-    `${view.counts.sheets} töölehte lugemise/kuulamisega`, `${view.counts.texts} kirjatööd`, `Harjuta ${view.counts.harjutaDays} päeva / 30`].filter(Boolean).join(' · ');
+  // the head line is about Estonian only: its lessons, and the level and target of that study direction
+  const held = itemsOfSubject(lessons, ESTONIAN, student).filter((l) => !l?.status || l.status === 'Toimunud').length;
+  const level = tracksOf(student).find((t) => t.subject === ESTONIAN)?.level || '';
+  const own = (student.enrollments || []).find((t) => t && (t.subject || student.subject) === ESTONIAN);
+  const target = own?.targetLevel || (several ? '' : student.targetLevel) || '';
+  const meta = [ESTONIAN, level ? `kaardil ${level}` : '', target ? `siht ${target}` : '', `${held} ${held === 1 ? 'tund' : 'tundi'}`,
+    `${view.counts.sheets} ${view.counts.sheets === 1 ? 'tööleht' : 'töölehte'} lugemise/kuulamisega`, `${view.counts.texts} ${view.counts.texts === 1 ? 'kirjatöö' : 'kirjatööd'}`, `Harjuta ${view.counts.harjutaDays} päeva / 30`].filter(Boolean).join(' · ');
   return <KeeleprofiilView view={view} name={student.name || ''} meta={meta} partial={state.data.partial} />;
 }
 
@@ -70,13 +77,13 @@ function Trend({ points }) {
   return <span className={`kp-trend ${points > 0 ? 'is-up' : 'is-down'}`}>{points > 0 ? '↑ +' : '↓ −'}{Math.abs(points)} p 30 päevaga</span>;
 }
 
-function ScaleRow({ name, sub, level, score, kind = '' }) {
+function ScaleRow({ name, sub, level, score, kind = '', none = 'andmeid vähe' }) {
   const pos = Number.isFinite(score) && level ? rulerPos(score) : null;
   return (
     <div className={`kp-srow ${kind ? `kp-srow--${kind}` : ''}`}>
       <div className="kp-srow__nm">{name}{sub ? <i>{sub}</i> : null}</div>
       <div className="kp-track">
-        {pos !== null ? <><div className="kp-fill" style={{ width: `${pos}%` }} /><div className={`kp-dot ${level.provisional ? 'is-pre' : ''}`} style={{ left: `${pos}%` }} /></> : <span className="kp-track__none">andmeid vähe</span>}
+        {pos !== null ? <><div className="kp-fill" style={{ width: `${pos}%` }} /><div className={`kp-dot ${level.provisional ? 'is-pre' : ''}`} style={{ left: `${pos}%` }} /></> : <span className="kp-track__none">{none}</span>}
       </div>
       <div className="kp-srow__val">{level ? level.text : '—'}<i>{level ? (level.provisional ? 'esialgne' : level.step) : 'taset pole'}</i></div>
     </div>
@@ -134,7 +141,7 @@ export function KeeleprofiilView({ view, name = '', meta = '', partial = false }
             <div className="kp-sep" />
             {view.skills.map((s) => <ScaleRow key={s.key} name={s.label} sub="osaoskus · 25 %" level={s.level} score={s.score} />)}
             <div className="kp-sep" />
-            {view.base.map((s) => <ScaleRow key={s.key} name={s.label} sub="alus" level={null} kind="base" />)}
+            {view.base.map((s) => <ScaleRow key={s.key} name={s.label} sub="alus" level={null} kind="base" none="taset ei arvutata" />)}
           </div>
           {meta ? <p className="kp-note">{meta}</p> : null}
         </div>

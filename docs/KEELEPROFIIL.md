@@ -112,17 +112,19 @@ arendajal), mööda ei mindud. Skript: `~/.keelesepp-helpers/office/shared/keele
 `crm-v2/src/features/learner/KeeleprofiilTab.jsx` (+ `keeleprofiil.css`) näitab ainult `keeleprofiilView.js`-i tulemust; see ei
 arvuta midagi ise, vaid kutsub `receptiveLevels` + `receptiveObservations`, `writingLevel`, `speechLevel`, `overallLevel`,
 `levelPercent`. Lugemised samad mis „Kokkuvõttel” (`worksheetAssignments`, `lessonRecordings`, `studentWords`,
-`users/{uid}.practice`, `curriculum` aine filtriks); ainult eesti keel (`forSubject`), midagi ei kirjutata.
+`users/{uid}.practice`, `curriculum` aine filtriks); ainult eesti keel (`forSubject`), midagi ei kirjutata. `curriculumLessons` (terve kogu) loetakse ainult mitme ainega kaardil;
+  päise tunnid, „kaardil” ja „siht” on eesti keele omad.
 
 - Näeb: kõik, kes avavad õpilase kaardi (`staffPage` + kaardi õigus); õpilane ja vanem mitte (eraldi otsus hiljem).
 - Üldtase: alles ≥ 2 hinnatud oskusest (`MIN_SKILLS`); iga oskuse kindlus antakse `overallLevel`-ile edasi (esialgne 0,
   keskmine 3, kindel 6 punkti), nii et kirjutamise ja kõne oma kindlusreegel jääb kehtima; kokku = nõrgim.
 - Harno read ainult siis, kui kõik 4 oskust on teada; muidu „puudu: …”.
 - Trend 30 päeva: samad funktsioonid hetkel „täna − 30 päeva” (lehed kuni selle päevani), vahe × 100, 5 kaupa;
-  oskusel ainult kui praegune pole esialgne; kokkuvõttel ainult samade oskustega ja mitte esialgne.
+  oskusel ainult kui ei praegune ega toonane pole esialgne; kokkuvõttel ainult samade oskustega ja kumbki mitte esialgne.
 - Lause: reeglid (ilma AI-ta) — tugevaim ja nõrgim oskus ≥ ⅔ taset lahus → „Räägib juba B2 tasemel, kirjutab B1+.”,
   muidu „Ühtlane B1: …”; järgmise taseme eksam ei läbi → „B2 eksam jääks praegu kuulamise ja kirjutamise taha.”
-  (oskused, mille eksami-% < 60); puuduvad oskused → „Veel ei tea: …”.
+  (oskused, mille eksami-% < 60) — ainult kui kõik 4 oskust on teada; puuduvad oskused → „Veel ei tea: …”. „samal tasemel” ainult
+  siis, kui kõigil teada oskustel on sama tase, muidu „on lähestikku”.
 - Grammatika ja sõnavara: „alus, kaaluta”, **ainult faktid** (Harjuta teemad / õiged %, sõnakaardid / ununeb), taset ei
   arvutata enne, kui selle arvutus on ehitatud (tabel „Aspects”).
 - Lab: `/keeleprofiil-lab.html` (vite dev; `?view=few`, `?view=empty`, `?data=/kohalik.json` — päris andmed ainult

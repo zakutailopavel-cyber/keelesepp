@@ -84,6 +84,23 @@ describe('helpers', () => {
     expect(rulerPos(3)).toBe(40);
     expect(rulerPos(6.5)).toBe(100);
   });
+  it('a missing skill → no word about the next exam (as in the Harno box)', () => {
+    const lv = (s) => ({ score: s, level: levelPercent(s, { points: 6 }) });
+    const skills = { kuulamine: { level: null }, lugemine: lv(3.8), kirjutamine: { level: null }, raakimine: lv(3.35) };
+    const overall = { level: 'B1', missing: ['kuulamine', 'kirjutamine'], next: { level: 'B2', pass: false } };
+    expect(profileSentence(skills, overall)).toBe('Ühtlane B1: teadaolevad osaoskused samal tasemel. Veel ei tea: kuulamine ja kirjutamine.');
+  });
+  it('close skills on both sides of a level start are not called the same level', () => {
+    const lv = (s) => ({ score: s, level: levelPercent(s, { points: 6 }) });
+    const skills = { kuulamine: lv(2.9), lugemine: lv(3.4), kirjutamine: lv(3.4), raakimine: lv(3.4) };
+    const overall = { level: 'B1', missing: [], next: { level: 'B2', pass: true } };
+    expect(profileSentence(skills, overall)).toBe('Ühtlane B1: kõik neli osaoskust on lähestikku.');
+  });
+  it('no trend against an „esialgne” starting point', () => {
+    const view = keeleprofiilView({ ...fixtureB1(NOW), now: NOW });
+    // 30 days ago there were only two reading sheets (esialgne): today's keskmine number has nothing sure to compare with
+    expect(view.skills.find((s) => s.key === 'lugemine')).toMatchObject({ confidence: 'keskmine', trend: null });
+  });
   it('even skills → „Ühtlane”', () => {
     const lv = (s) => ({ score: s, level: levelPercent(s, { points: 6 }) });
     const skills = { kuulamine: lv(2.65), lugemine: lv(2.8), kirjutamine: lv(2.7), raakimine: lv(2.8) };

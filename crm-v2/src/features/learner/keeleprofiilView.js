@@ -128,10 +128,14 @@ export function profileSentence(skills, overall) {
     const head = `${VERB[top[0]].charAt(0).toUpperCase()}${VERB[top[0]].slice(1)} juba ${top[1].level.step} tasemel`;
     parts.push(`${head}, ${VERB[low[0]]} ${low[1].level.step}.`);
   } else {
-    parts.push(`Ühtlane ${overall.level}: ${rows.length === 4 ? 'kõik neli osaoskust' : 'teadaolevad osaoskused'} samal tasemel.`);
+    const who = rows.length === 4 ? 'kõik neli osaoskust' : 'teadaolevad osaoskused';
+    // „samal tasemel” only when every skill card shows the same level; a small gap across a level start is „lähestikku”
+    const same = rows.every(([, s]) => s.level.level === overall.level);
+    parts.push(`Ühtlane ${overall.level}: ${who} ${same ? 'samal tasemel' : 'on lähestikku'}.`);
   }
   const next = overall.next;
-  if (next && !next.pass) {
+  // like the Harno box: nothing about an exam until all four skills are known
+  if (next && !next.pass && !overall.missing.length) {
     const weak = rows.map(([k, s]) => [k, examPct(s.score, next.level)]).filter(([, p]) => p < 60).sort((a, b) => a[1] - b[1]).map(([k]) => GENITIVE[k]);
     if (weak.length) parts.push(`${next.level} eksam jääks praegu ${join(weak.slice(0, 2))} taha.`);
   }
@@ -161,7 +165,7 @@ export function keeleprofiilView({ assignments = [], recordings = [], words = []
   const skills = SKILLS.map((key) => {
     const s = nowSkills[key];
     const b = beforeSkills[key];
-    const trend = s.level && b.level && !s.level.provisional ? trendPoints(s.score, b.score) : null;
+    const trend = s.level && b.level && !s.level.provisional && !b.level.provisional ? trendPoints(s.score, b.score) : null;
     return { key, label: SKILL_LABEL[key], score: s.level ? s.score : null, level: s.level || null, confidence: s.level?.confidence || null,
       trend, facts: factsOf(key, s), source: SOURCE[key], unknown: unknownOf(key, s) };
   });
@@ -178,7 +182,7 @@ export function keeleprofiilView({ assignments = [], recordings = [], words = []
   const levelIndex = overall ? LEVELS.indexOf(overall.level) : -1;
   return {
     overall,
-    trend: overall && sameSkills && !overall.provisional ? trendPoints(overall.mean, before.mean) : null,
+    trend: overall && sameSkills && !overall.provisional && !before.provisional ? trendPoints(overall.mean, before.mean) : null,
     nextLevel: levelIndex >= 0 && levelIndex < LEVELS.length - 1 ? LEVELS[levelIndex + 1] : null,
     harno,
     sentence: profileSentence(nowSkills, overall),
