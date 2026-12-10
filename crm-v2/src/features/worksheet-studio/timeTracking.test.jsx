@@ -50,6 +50,22 @@ describe('Ajaarvestus in the player', () => {
     expect(score).toEqual(checkDocument(worksheetDoc, { 'w1:text': 'Tere' }).score);
   });
 
+  it('counts a word built by a phone keyboard once, not once per composition step', async () => {
+    const repository = repo();
+    const { container } = asUser(['student'], <DocWorksheetPlayer assignment={assignment()} repository={repository} onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: /Alusta/ }));
+    const field = container.querySelector('.ws-page textarea');
+    fireEvent.focusIn(field);
+    for (const value of ['T', 'Te', 'Ter', 'Tere']) {
+      fireEvent.keyDown(field, { key: 'Unidentified' });
+      fireEvent.input(field, { target: { value }, inputType: 'insertCompositionText', data: value });
+    }
+    window.confirm = vi.fn().mockReturnValue(true);
+    fireEvent.click(screen.getByRole('button', { name: /Esita tööleht/ }));
+    await waitFor(() => expect(repository.submitWorksheet).toHaveBeenCalledTimes(1));
+    expect(repository.submitWorksheet.mock.calls[0][0].answers[TIME_KEY]).toMatchObject({ typed: 4, jumps: 0 });
+  });
+
   it('is off for staff, on a sheet without writing and for a submitted sheet', () => {
     const { unmount } = asUser(['teacher'], <DocWorksheetPlayer assignment={assignment()} repository={repo()} onClose={() => {}} />);
     expect(screen.queryByRole('button', { name: /Alusta/ })).toBeNull();

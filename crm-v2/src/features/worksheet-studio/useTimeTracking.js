@@ -82,11 +82,13 @@ export function useTimeTracking({ enabled, answers, setMeta, canvasRef }) {
       if (!isField(el)) return;
       const now = Date.now();
       const length = lengthOf(el);
-      const before = lengths.has(el) ? lengths.get(el) : length;
+      const known = lengths.has(el);
+      const before = known ? lengths.get(el) : length;
       lengths.set(el, length);
       const type = event.inputType || '';
-      const inserted = typeof event.data === 'string' && type !== 'insertReplacementText' ? event.data.length
-        : type.startsWith('insert') || !type ? Math.max(0, length - before) : 0;
+      // how much the field grew: a phone keyboard reports the whole word in `data` on every composition step
+      const inserted = type && !type.startsWith('insert') ? 0
+        : known ? Math.max(0, length - before) : String(event.data || '').length;
       if (!state.current) start();
       state.current = input(state.current, now, { inserted, keyed, blockId: blockOf(el) });
       keyed = false;
