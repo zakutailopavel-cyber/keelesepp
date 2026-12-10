@@ -1,4 +1,4 @@
-import { coursePath, courseKeyFor } from '../students/levelProgress.js';
+import { LEVELS, coursePath, courseKeyFor } from '../students/levelProgress.js';
 import { mainSubject, tracksOf } from '../students/subjects.js';
 
 // „Õpi ise” (owner 2026-10-12): the course on one's own. Progress of a lesson = its three sheets (Avasta, Harjuta,
@@ -36,10 +36,33 @@ export function lessonProgress(lessonId, map) {
   return { phases, done: phases.filter((phase) => phase.status === 'done').length };
 }
 
-// where to go on: the first lesson of the level that was started but is not finished, else the first untouched one
-export function nextLesson(lessons = [], map = {}) {
-  const started = lessons.find((lesson) => { const p = lessonProgress(lesson.id, map); return p.done < 3 && p.phases.some((ph) => ph.status !== 'none'); });
-  return started || lessons.find((lesson) => lessonProgress(lesson.id, map).phases.every((ph) => ph.status === 'none')) || null;
+// a sheet the learner really began: done, in progress or with answers. A sheet the teacher assigned and he never opened
+// (status 'new') is not „begun” — it must not pull „Järgmine tund” back to an old homework of module 1 (2026-12-10).
+const begun = (entry) => entry.status === 'done' || (entry.assignment?.status && entry.assignment.status !== 'new')
+  || Object.keys(entry.assignment?.answers || {}).length > 0;
+// the course's main line: the id ends in a number (b1b2-006); side modules (b1b2-k01 „Käänete kordamine”, a2b1-s03)
+// are extra sheets the teacher gives by hand and never the next lesson of the course
+const isMainLine = (lesson) => /-\d+$/.test(String(lesson?.id || ''));
+
+/**
+ * Where to go on in the shown course (owner 2026-12-10: „не начинать с незаконченных уроков ниже”, the module by the
+ * lessons held). Lessons held with the teacher in this course (`held`) → the first lesson after the last held one that
+ * is not held and not done (a sheet given from a far module — exam writing as extra — does not jump the course).
+ * Nothing held → from the furthest lesson with a sheet (given by the teacher or begun) on, the first he began and did
+ * not finish, else the first he has not begun. Old unfinished lessons before that point stay in the course list but
+ * never pull „Järgmine tund” back; side modules are never the next lesson. → the lesson or null (all done)
+ */
+export function nextLesson(lessons = [], map = {}, held = new Set()) {
+  const line = lessons.filter(isMainLine);
+  const list = line.length ? line : lessons;
+  const isBegun = (lesson) => PHASES.some((phase) => map[`${lesson.id}|${phase.key}`] && begun(map[`${lesson.id}|${phase.key}`]));
+  const given = (lesson) => PHASES.some((phase) => map[`${lesson.id}|${phase.key}`]);
+  const last = (test) => list.reduce((found, lesson, index) => (test(lesson) ? index : found), -1);
+  const lastHeld = last((lesson) => held.has(lesson.id));
+  const open = (lesson) => !held.has(lesson.id) && lessonProgress(lesson.id, map).done < 3;
+  if (lastHeld >= 0) return list.slice(lastHeld + 1).find(open) || null;
+  const ahead = list.slice(Math.max(0, last(given))).filter(open);
+  return ahead.find(isBegun) || ahead.find((lesson) => !isBegun(lesson)) || null;
 }
 
 // a course lesson held with the teacher (Live Classroom, the calendar topic) counts as done like its three sheets
@@ -49,8 +72,11 @@ const CHILDREN_COURSE = /^(Eelkool|Kooliks valmis|\d+\.–\d+\. klass)/;
 const gradeOf = (student) => Number(String(student?.grade || '').match(/\d+/)?.[0]) || 0;
 
 /**
- * Which courses a card is offered in „Minu kursus” and which opens: its way from level to target (the same `step` as
- * „Minu areng”), a course named by its own level („Eelkool”, „9. klass”), and any course he already has work in.
+ * Which courses a card is offered in „Minu kursus” and which opens. Courses are transitions named by the level they lead
+ * to („B2” = B1→B2, „C1” = B2→C1; owner 2026-11-02), so a card opens the course AFTER its level: B1 → „B2”, B2 → „C1” —
+ * also when its target is reached or below its level (a card „B2, target B1” is not sent back to B1→B2). A course below
+ * the card's level is offered only when he has work in it (a lesson held or a sheet given by the teacher); the course
+ * of the level he already has (B1 for a B1 card) is not. A course named by a non-CEFR level („Eelkool”, „9. klass”).
  * A card with no matching course sees all but the children's courses, which a pupil above grade 3 is not offered.
  * → { offered: catalogue levels, current: the one to open }
  */
@@ -58,19 +84,30 @@ export function courseChoice(student, levels = [], touchedLessonIds = new Set())
   if (!student) return { offered: levels, current: levels[0] || null };
   const main = mainSubject(student);
   const path = coursePath(student.level, student.targetLevel);
+  const exists = (key) => levels.some((entry) => entry.key === key);
+  // the course he takes now: the next level's; a level reached (or a target below it) → still the next one, when the
+  // catalogue has it (C1 has no C2 course: the C1 course stays)
+  const stepOf = (p, subject) => {
+    const next = LEVELS[Math.min(LEVELS.length - 1, p.a + 1)];
+    return p.reached && exists(courseKeyFor(next, subject)) ? next : p.step;
+  };
+  // the way from the course after his level to the target's (never the course of the level he already has)
+  const way = (p, subject) => { const step = stepOf(p, subject); return [step, ...p.levels.filter((level) => LEVELS.indexOf(level) > LEVELS.indexOf(step))].map((level) => courseKeyFor(level, subject)); };
   // no language level on the card („Eelkool”, „9. klass”, empty): no way to walk, only what the card names
-  const wanted = new Set(path.known ? path.levels.map((level) => courseKeyFor(level, main)) : []);
+  const wanted = new Set(path.known ? way(path, main) : []);
   tracksOf(student).forEach((track) => {
     const own = coursePath(track.level, '');
-    if (track.subject !== main && own.known) own.levels.forEach((level) => wanted.add(courseKeyFor(level, track.subject)));
+    if (track.subject !== main && own.known) way(own, track.subject).forEach((key) => wanted.add(key));
   });
-  const named = [student.level, ...tracksOf(student).map((track) => track.level)].map((value) => String(value || '').trim()).filter(Boolean);
+  // a course named by the card's own level is a child's / school course („Eelkool”, „9. klass”), not a CEFR level: „B1”
+  // must not pull in „B1 noorkeele õppija” or „B1 eksperimentaalkursus” (courses TO B1, below a B1 card)
+  const named = [student.level, ...tracksOf(student).map((track) => track.level)].map((value) => String(value || '').trim()).filter((value) => value && !coursePath(value, '').known);
   const isOwn = (entry) => wanted.has(entry.key) || named.some((name) => entry.key === name || entry.key.startsWith(`${name} `))
     || entry.modules?.some((module) => module.lessons.some((lesson) => touchedLessonIds.has(lesson.id)));
   const own = levels.filter(isOwn);
   const grade = gradeOf(student);
   const offered = own.length ? own : levels.filter((entry) => !(grade > 3 && CHILDREN_COURSE.test(entry.key)));
-  const current = (path.known ? offered.find((entry) => entry.key === courseKeyFor(path.step, main)) : null)
+  const current = (path.known ? offered.find((entry) => entry.key === courseKeyFor(stepOf(path, main), main)) : null)
     || offered.find((entry) => named.some((name) => entry.key === name || entry.key.startsWith(`${name} `)))
     || offered[0] || null;
   return { offered, current };

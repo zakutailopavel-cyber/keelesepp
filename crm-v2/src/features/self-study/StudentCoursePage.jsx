@@ -56,7 +56,7 @@ export default function StudentCoursePage({ repository = api }) {
   }, [state.data, student, held]);
   const shown = levels.find((entry) => entry.key === level) || current;
   const lessons = useMemo(() => (shown?.modules || []).flatMap((module) => module.lessons), [shown]);
-  const next = nextLesson(lessons.filter((lesson) => !held.has(lesson.id)), map);
+  const next = nextLesson(lessons, map, held);
 
   if (state.loading) return <LoadingState label="Laen kursust…" />;
   if (state.error) return <ErrorState message={state.error.message || String(state.error)} onRetry={state.reload} />;
