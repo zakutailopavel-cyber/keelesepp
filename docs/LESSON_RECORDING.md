@@ -361,6 +361,65 @@ tail -f transcriber.log                                                         
 # rollback: rm -rf app && mv "$B" app && launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber
 ```
 
+## Analyzer fixes 2: the methodist's review (2026-12-10, stacked on „analyzer fixes”)
+
+The methodist re-checked the same real lesson (review outside the repository, it holds the lesson's lines) and asked
+for four more things. All in `tools/lesson-transcriber`, no CRM change; `profile.py` `revision: 2` (`VERSION` stays 2,
+`ANALYSIS_VERSION` stays 7).
+
+1. **GEC guard** (`gecGuard.js` → `profile.py` with `{"gec": [...]}`, Vabamorf, no AI; runs after GEC, before the
+   second look; teacher recasts are not judged). Per correction:
+   - `drop` (→ `analysis.guard.dropped`): the correction replaces a misheard word (unknown to the
+     speller) with a word that is not in the dictionary / the level lists and nothing else changes („Teha uut inikart” →
+     „uus inimkart”);
+   - `check` → `unsure: true` + `guard: <reason>` (the CRM shows „kontrolli salvestisest”, keeps it out of homework,
+     Harjuta and the pet): a partitive turned into a nominative / genitive (kontrollija 2026-12-10: was `drop`, but the
+     same change is the usual learner error — „Mul on autot”, „lugesin selle raamatut läbi” — so it is never dropped),
+     a misheard word replaced by another word, a compound not in the lists;
+   - `lessonWord {said, sheet}`: an unknown form close to a worksheet word (same 4 first letters, difflib ≥ 0.7:
+     „elanikute” ~ „elanikke”) — the learner's try at the lesson word; the second look is told so and can only mark it
+     doubtful, never drop it as noise.
+   Python / EstNLTK missing → the errors stay as they were (a warning in the log).
+2. **New `profile.py` rules** (errors, in `errorsPer100`): `copula` — a clause of ≥ 3 words with a nominative subject and
+   a predicative adjective / final adverb but no verb at all („Dokumendi asjad väga aeglased, sest …”; not on clauses
+   with a misheard word, „et/kui” fragments, „Kõik hästi”); `comp` — „väga + keskvõrre” („väga aeglasem”); `conn` —
+   „sellest” opening a clause as a reason („… ja sellest ma pöördusin” → „seepärast”; not with verbs that take the
+   elative: rääkima, saama, teadma …), it replaces that sentence's V2 alarm. A comparative with nothing to compare to
+   („see on aeglasem süsteem”, no „kui / palju / veel …”, not after a comparison question) is only a hint
+   (`profile.hints`, no weight): elliptic comparatives are normal Estonian, so as an error its precision would be low.
+3. **Lesson forms** (`lessonForm`): the same worksheet test turns a „vale vorm” of a sheet word into „tunni sõna vale
+   vorm” with the sheet form in the evidence (`elanikute (lehel: elanikke)`).
+4. **Learning points** (`profile.learningPoints`, copied to `analysis.learningPoints`; teacher only, no weight): ≥ 3
+   different tries of one word in a row (≤ 2 other learner sentences between, within 120 s, at least two tries in
+   answers of ≤ 3 words): `{forms, tries, startMs, endMs, last, lastKnown, sheet?}`. Showing them in the CRM needs a
+   mockup first.
+
+**err and `unsure`.** `profile.errorsPer100` (the level's `err`) never skipped `unsure` lines — `profileLines` takes
+every learner line; only the GEC list did, and it does not feed the level. So the level's downward `err` bias came from
+read-aloud text (fixed in „analyzer fixes”) and from errors the rules did not see; the new rules raise `err` a little.
+
+Before → after on the same four lessons (code of „analyzer fixes” → this, production read only, data deleted after;
+GEC answers of llammas-gec cached once, no second look):
+
+| lesson | level | errors / 100 words | profile errors | GEC errors (sure) | GEC dropped |
+|---|---|---|---|---|---|
+| checked | B1+ 3.34 → B1 3.29 | 4.8 → 5.5 | 28 → 32 | 36 (14) → 34 (8) | 2 |
+| 2 | A2+ 2.49 → 2.49 | 7.2 → 7.2 | 23 → 23 | 18 (12) → 16 (7) | 2 |
+| 3 | A2+ 2.55 → 2.51 | 5.8 → 6.5 | 8 → 9 | 10 (8) → 10 (5) | 0 |
+| 4 | B1 3.03 → 3.03 | 4.8 → 4.8 | 18 → 18 | 33 (21) → 32 (16) | 1 |
+
+(Table made before the partitive rule changed from `drop` to `check`: now fewer rows are dropped and some more are
+„kontrolli”.)
+
+On the checked lesson all of the methodist's misses are now found („asjad väga aeglasemal” → `copula` + `comp`,
+„sellest ma” → `conn`, „elanikute” → `lessonForm`) and four learning points („probleem/probleemi/probleeme”,
+„numbril/numbri/number”, „haldusfirma…”, five tries of „elanikke”); the „koosolekul” tries are too misheard to link.
+The GEC corrections dropped in that run were all wrong or meaningless; the other lessons got no new `copula` / `comp` / `conn`
+alarms (their `lessonForm` errors were `form` before).
+
+**Mac update** as in „Analyzer fixes” above, with `gecGuard.js` added to the file list:
+`for f in analysis.js index.js lessonSources.js profile.py httpJson.js readAloud.js monologue.js gecGuard.js; do …`.
+
 ## Kalibreerimine v3: the system's own quality, without labels (2026-12-09)
 
 Owner 2026-12-09: „калибровка самой системы, а не ученика; для учителя минимум действий; система должна максимально точно
