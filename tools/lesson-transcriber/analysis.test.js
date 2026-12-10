@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { learnerSentences, isCorrection, parseSummary, needsAnalysis, summaryPrompt, ANALYSIS_VERSION } = require('./analysis');
+const { learnerSentences, isCorrection, parseSummary, needsAnalysis, summaryPrompt, ANALYSIS_VERSION, teacherRecasts, petLessonStats } = require('./analysis');
 
 test('takes the learner\'s Estonian sentences only', () => {
   const transcript = [
@@ -257,4 +257,22 @@ test('Harjuta shows the sentences the next morning at 8:00 Tallinn time', () => 
   assert.equal(visibleFrom('2026-07-01T10:00:00Z'), '2026-07-02T05:00:00.000Z'); // summer, +3
   assert.equal(visibleFrom('2026-03-28T12:00:00Z'), '2026-03-29T05:00:00.000Z'); // summer time starts that night
   assert.equal(visibleFrom(''), '');
+});
+
+test('review 2026-12-10: unsure sentences stay marked in recasts and out of „Pikim lause”', () => {
+  const transcript = [
+    { speaker: 'student', startMs: 0, lang: 'et', text: 'Ma lähen homme raamatukogu.', unsure: [3] },
+    { speaker: 'teacher', startMs: 3000, lang: 'et', text: 'Ma lähen homme raamatukokku.' },
+    { speaker: 'student', startMs: 60000, lang: 'et', text: 'Mul on suur pere.' },
+  ];
+  assert.equal(teacherRecasts(transcript)[0].unsure, true);
+  const stats = petLessonStats({ parts: [{ studentUid: 'u', studentId: 's', startedAt: '2026-12-01T10:00:00Z' }], transcript, errors: [] });
+  assert.equal(stats.longest, 4);
+});
+
+test('review 2026-12-10: sentences read aloud do not use up the sentence cap', () => {
+  const read = Array.from({ length: 130 }, (_, i) => ({ speaker: 'student', startMs: i * 60000, lang: 'et', text: 'Ma loen seda teksti praegu.' }));
+  const own = { speaker: 'student', startMs: 130 * 60000, lang: 'et', text: 'Mul on kaks vend.' };
+  const out = learnerSentences([...read, own], 'et', null, { isRead: (t) => t.startsWith('Ma loen') });
+  assert.deepEqual(out.map((s) => s.text), ['Mul on kaks vend.']);
 });

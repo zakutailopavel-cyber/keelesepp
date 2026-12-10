@@ -85,7 +85,7 @@ const SELF_FIX_MS = 30000; // the learner says the sentence again, corrected, wi
 
 // isRead (readAloud.js readMatcher, 2026-12-10): a sentence read aloud from the lesson's worksheets is not judged
 function learnerSentences(transcript = [], lang = 'et', forms = null, { isRead = null } = {}) {
-  const all = rawLearnerSentences(transcript, lang, forms).filter((s) => !(isRead && isRead(s.text)));
+  const all = rawLearnerSentences(transcript, lang, forms, isRead);
   const teacher = transcript.filter((l) => l.speaker === 'teacher');
   return all.filter((s, i) => {
     // an echo: the teacher said (almost) the same just before — repeating or reading after the teacher
@@ -99,7 +99,8 @@ function learnerSentences(transcript = [], lang = 'et', forms = null, { isRead =
   }).slice(0, MAX_SENTENCES);
 }
 
-function rawLearnerSentences(transcript = [], lang = 'et', forms = null) {
+// isRead is applied here, before the cap: sheet sentences read aloud must not use up the places of the learner's own
+function rawLearnerSentences(transcript = [], lang = 'et', forms = null, isRead = null) {
   const out = [];
   for (const line of transcript) {
     if (line.speaker !== 'student') continue;
@@ -118,6 +119,7 @@ function rawLearnerSentences(transcript = [], lang = 'et', forms = null) {
       if (words(text).length < 2 || CYRILLIC.test(text) || !/\p{L}/u.test(text)) continue;
       if (unsure > 1 && unsure / words(text).length > UNSURE_SHARE) continue;
       if (lang === 'et' && (!looksEstonian(text) || isFormList(text) || !knownEnough(text, forms))) continue;
+      if (isRead && isRead(text)) continue;
       out.push({ startMs: line.startMs, text, unsure: unsure > 0 });
       if (out.length >= MAX_SENTENCES * 2) return out;
     }
@@ -197,7 +199,7 @@ function teacherRecasts(transcript = [], lang = 'et', forms = null) {
       }
       if (corrected) break;
     }
-    if (corrected) out.push({ startMs: s.startMs, said: s.text, corrected, kind: errorKind(s.text, corrected), source: 'teacher' });
+    if (corrected) out.push({ startMs: s.startMs, said: s.text, corrected, kind: errorKind(s.text, corrected), source: 'teacher', ...(s.unsure ? { unsure: true } : {}) });
   }
   return out;
 }
@@ -511,7 +513,8 @@ function petLessonStats({ parts = [], transcript = [], errors = [], lang = 'et' 
   const first = parts[0] || {};
   if (!first.studentUid || !first.studentId) return null;
   const { words: all, langWords } = learnerSpeech(transcript, lang);
-  const longest = learnerSentences(transcript, lang).reduce((max, s) => Math.max(max, words(s.text).length), 0);
+  // parents see „Pikim lause”: only sentences the transcriber was sure of (a misheard one would inflate it)
+  const longest = learnerSentences(transcript, lang).filter((s) => !s.unsure).reduce((max, s) => Math.max(max, words(s.text).length), 0);
   const ends = parts.map((p) => Date.parse(p.endedAt || p.updatedAt || p.startedAt || '') || 0);
   const minutes = Math.max(0, Math.round((Math.max(...ends) - (Date.parse(first.startedAt || '') || 0)) / 60000));
   // the main topic is counted without the sentences the teacher marked „Pole viga”
