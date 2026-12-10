@@ -256,6 +256,35 @@ def test_info_short_answers_only_have_no_long_turns_and_lemma_levels_count_once(
     assert r['info']['lexB1Share'] == round(100 * 1 / 7, 1)       # elama, meeldima, kohv, töötama, pood, sõitma, buss: 1 of 7
 
 
+# „Kirjutamise tase” (docs/KEELEPROFIIL.md): a handed-in text goes through the same lesson_profile, one text line = one
+# learner line, no `prev`, no sources (writing_profiles.js). A fictional letter, not a learner's text.
+WRITTEN = """Tere, Mari!
+Kirjutan sulle, sest eelmisel nädalal kolisin uude korterisse Tartus.
+Korter on väike, aga väga hele ja soe, kuigi aknad on vanad.
+Mulle meeldib, et pood ja bussipeatus on maja lähedal.
+Hommikuti sõidan bussiga tööle ja õhtuti jalutan jõe ääres.
+Kui sul on aega, tule mulle külla, siis näitan sulle linna.
+Ma arvan, et sulle meeldiks Tartu, sest siin on palju noori ja ilusaid kohvikuid.
+Kirjuta mulle, millal sa saaksid tulla.
+Ma ootan sind väga ja loodan, et sul läheb tööl hästi.
+Parimate soovidega
+Jaan"""
+
+
+def test_written_text_profile_has_the_writing_measures():
+    lines = [{'text': s} for s in WRITTEN.split('\n') if s.strip()]
+    p = sp.lesson_profile(lines)
+    assert p is not None and p['version'] == 2
+    assert p['words'] >= 80 and p['readAloud']['sentences'] == 0          # nothing is „read” without sources
+    for key in ('caseKinds', 'errorsPer100'):
+        assert isinstance(p[key], (int, float))
+    assert p['sentenceLength']['avg'] > 5 and 0 < p['subordinate']['share'] <= 100
+    assert p['info']['lexB1Share'] is None or 0 <= p['info']['lexB1Share'] <= 100
+    # the same text in one line gives the same measures as line by line (sentences are split inside a line)
+    one = sp.lesson_profile([{'text': ' '.join(s for s in WRITTEN.split('\n') if s.strip())}])
+    assert one['words'] == p['words'] and one['caseKinds'] == p['caseKinds']
+
+
 # ── revision 1 (2026-12-10): the recogniser spoils reading aloud; fuzzy match by stems in the same order ──
 def test_r1_misheard_reading_is_left_out_but_own_words_about_the_sheet_count():
     # read from WORKSHEET, but the recogniser changed endings, dropped and misheard words (exact n-grams fail)
