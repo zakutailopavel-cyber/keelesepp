@@ -4,5 +4,6 @@
 //   export const MODULE = { id: 'en-b2-module-NN', course: 'enb2', title, level: 'English B1+' | 'English B2-' |
 //     'English B2', language: 'en', design: 'v2', template: 'v4' };
 import * as enb2m01 from './en/b2/module01.js';
+import * as enb2m02 from './en/b2/module02.js';
 
-export const MODULES = [enb2m01];
+export const MODULES = [enb2m01, enb2m02];
