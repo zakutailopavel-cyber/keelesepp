@@ -1,3 +1,13 @@
+## 2026-12-10 — Kursuse uued tunnid Õppevarasse ainult loomisega: `tools/course-publish-new` (agent/course-publish-new)
+
+- Main kontrollitud: e527c47 (2026-12-10). Haru `agent/course-publish-new`, draft-PR. Roll arendaja. Liides, reeglid, funktsioonid muutmata.
+- Leid: English B2 kursust ei olnud Õppevaras üldse — ka moodul 1 (en-b2-001…005) puudus (`curriculumLessons` level „English B2” = 0); `coursepub.mjs` uuendab ainult olemasolevaid lehti, seepärast „SKIP no sheet”.
+- Tehtud: `tools/course-publish-new/publish-new.mjs` + README. Loob puuduvad tunnid kursuse koodist: `curriculumLessons/<id>` (`enB2CurriculumRecords` + createdAt/createdBy/updatedAt + `worksheetPhases`), `worksheets/<faas>` v1 avaldatud, `worksheetVersions/<id>_<faas>_studio_v1`; üks tund = üks `create()`-partii, olemasolev tund = SKIP; vaikimisi kuivkäivitus; `--build-only`, `--verify`; kursused `COURSES`-is (praegu `enb2`).
+- Production (omaniku luba: en-b2-006…010): `--write` lõi en-b2-006…010 (5 tundi, 13 lehte, 13 versiooni). `--verify`: kõik lehed avaldatud v1, plokid koodiga võrdsed, Õppevara „English B2” 5 tundi järjekorras 006→010. Kordne kuivkäivitus: 006…010 SKIP, ainult 001…005 ootavad.
+- Kontrollid: `--build-only` → 10 tundi, lehed valideeruvad; kuivkäivitus enne kirjutamist → 10 loomiseks, 0 vahele.
+- Piirang: en-b2-001…005 on Õppevaras puudu (luba oli ainult 006…010-le) — kursus algab praegu 6. tunnist.
+- Järgmine ohutu samm: omaniku „jah” korral `node tools/course-publish-new/publish-new.mjs enb2 en-b2-001 en-b2-002 en-b2-003 en-b2-004 en-b2-005 --write`.
+
 ## 2026-12-10 — Keeleprofiil samm 4: kontrollija parandused (PR 1696)
 
 - Parandatud: eksami lause („B2 eksam jääks … taha”) ainult siis, kui kõik 4 oskust on teada (nagu Harno kast); „samal tasemel” ainult sama taseme korral; trend ei võrdle „esialgse” seisuga; päise tunnid / „kaardil” / „siht” on eesti keele omad (+ ainsus); grammatika ja sõnavara skaalal „taset ei arvutata”; `curriculumLessons` loetakse ainult mitme ainega kaardil.
