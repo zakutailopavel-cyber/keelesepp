@@ -57,9 +57,7 @@
   "en-b2-module-01": [
     "*|*|av-opener"
   ],
-  "course:enb2": [
-    "*|*|av-topics"
-  ],
+  "course:enb2": [],
   "course:b1": [
     "*|*|av-genres"
   ],
