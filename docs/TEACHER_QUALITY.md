@@ -27,42 +27,55 @@ a teacher (pay, contract): GDPR art. 22 and §7 below. No UI in the CRM yet (a m
 
 | # | Metric | How | Why (source) |
 |---|---|---|---|
-| 2.1 | Learner's share of talk time | sum of line durations, learner / (learner + teacher); also by words | Nation N4 output strand, TBLT; school target ≥ 50–60 % (`LESSON_RECORDING.md` „Kõneaeg” 60 % line) |
+| 2.1 | **Learner's own Estonian speech** (v2, §3a.1–2) | learner lines in the lesson language, split into sentences; a sentence read aloud from a sheet (the sheets opened in the lesson and in the 14 days before, `lessonSources.js`) or repeated after the teacher's line before is left out — the transcriber's own rule `tools/lesson-transcriber/readAloud.js` (= `profile.py` v2 rev. 1), imported, not copied; a line's time is shared by words. Scored: own time / all speech time (teacher + learner). Rated, not scored: own words per 50 min of lesson. Info: reading aloud and other-language minutes; the old „learner talks in any language” share | Nation N4 output strand, TBLT |
 | 2.2 | Teacher's talk not in the lesson language | words of teacher lines whose `lang` ≠ lesson language (no `lang`: Cyrillic → ru) / all teacher words | input in the target language (N4 meaning-focused input) |
-| 2.3 | Average teacher turn; monologues | lines of one speaker with gaps ≤ 1.5 s = one turn; words per turn; turns ≥ 60 s | long teacher talk takes the learner's time |
+| 2.3 | Monologues; average teacher turn (info only, v2) | lines of one speaker with gaps ≤ 1.5 s = one turn; turns ≥ 60 s; words per turn | long teacher talk takes the learner's time |
 | 2.4 | Questions, open share | teacher sentences ending with „?”; open = a wh-word (et/ru/en) in the first 3 words after fillers; „kas…?” / „…ли…?” closed | referential/open questions make longer answers |
-| 2.5 | Wait time | a teacher line ending with „?”: the next line is the learner's → wait = gap; the teacher again within 3 s → „без паузы”; median wait shown | Rowe (1986): ≥ 3 s wait gives longer answers |
+| 2.5 | Question without a pause | a teacher line ending with „?”: the teacher again within 3 s → „без паузы” (scored); the median gap before the learner's answer is info only (a fast answer is good, §3a.3) | Rowe (1986) |
 | 2.6 | Interruptions | the teacher starts a line of ≥ 3 words while a learner line (≥ 2 s, ≥ 3 words) runs (0.5 s after its start, 0.7 s before its end); short backchannels („jah”, „да”) not counted | the learner loses the turn |
-| 2.7 | Corrections | recasts = `analysis.errors` with `source: 'teacher'` (else `teacherRecasts`); explicit = a teacher line ≤ 15 s after a learner line in the lesson language with „vale / ei ole õige / õige on / не так / неправильно / правильно будет / не X, а Y…”; reaction share = (recasts + GEC errors after which the teacher recast, corrected explicitly or said the corrected word within 15 s of the learner's line) / (recasts + GEC errors, not `unsure`) | corrective feedback (Lyster & Ranta 1997): recast vs explicit; **informative only** |
-| 2.8 | Plan adherence | top 40 keywords (≥ 5 letters, not instruction words) of the worksheets opened in the lesson; share whose 5-letter stem was said by anyone; „learner used” = stems the learner said himself | the lesson follows its sheet; **informative only** (crude) |
+| 2.7 | Corrective moves (v2, §3a.4) | after a learner line in the lesson language (≤ 15 s): **recast** = `analysis.errors` with `source: 'teacher'` (else `teacherRecasts`); **prompt** = a teacher question that makes the learner find the form (elicitation „Kuidas öelda …?”, „Peab …?”, metalinguistic „Mis kääne?” / „Какое окончание?”, clarification, the learner's words repeated as a question); **explicit** = „vale / õige on / не так …” not a prompt. Moves per 10 min of the learner's own Estonian speech (≥ 1 min of it), prompt share of the moves, **uptake** = the learner says the corrected word / ≥ 50 % of the recast (or, after a prompt or explicit move, any real Estonian line) within 15 s. Learner errors counted only when countable (not `unsure`, not dismissed, with said + corrected, as the CRM shows them) — info | Lyster & Ranta 1997; **informative only** |
+| 2.8 | Plan adherence | top 40 keywords (≥ 5 letters, not instruction words) of the worksheets opened in the lesson; share whose 5-letter stem was said by anyone; „learner used” = stems the learner said in his own speech (not read aloud) | the lesson follows its sheet; **informative only** (crude) |
 | 2.9 | Teacher's own errors | optional `--gec`: teacher sentences in Estonian, 3–14 words, not read from the sheet, not a quote of the learner's line ≤ 20 s before, max 40 a lesson → local `llammas-gec`; kept only when exactly one word changed into a form of the same word (same first 3 letters) | **places to listen to, not errors**: in the first run (2026-12-10, 237 sentences) a manual check found almost all 42 candidates to be recognition noise or a disputable model change |
 | 2.10 | Learner's grammar range | from `analysis.profile` (EstNLTK): cases and tenses used | what the learner really used |
 
 Also shown: Live lessons held (invitations `closed`/`accepted`) vs recorded lessons, the share of the lesson with any
 recognised speech, questions in the lesson language, learner's talk not in the lesson language.
 
-## 3. Thresholds (school working targets, owner may change)
+## 3. Thresholds (school working targets, owner may change) — v2, 2026-12-10
 
 | Check | 🟢 | 🟡 | 🔴 | Weight in the lesson score |
 |---|---|---|---|---|
-| Learner's share of talk time | ≥ 50 % | 35–49 % | < 35 % | 3 |
-| Teacher not in the lesson language | ≤ 30 % | 31–60 % | > 60 % | 2 |
-| Average teacher turn | ≤ 20 words | 21–35 | > 35 | 1 |
+| Learner's own Estonian speech, share of speech time | §3b by level | between | §3b by level | 3 |
+| Teacher not in the lesson language | §3b by level | §3b | §3b | 2 |
 | Monologues ≥ 1 min | ≤ 1 | 2–3 | > 3 | 1 |
 | Open questions | ≥ 40 % | 20–39 % | < 20 % | 1 |
 | Question without a pause (< 3 s) | ≤ 20 % | 21–40 % | > 40 % | 1 |
 | Interruptions per 10 min | ≤ 1 | 1–3 | > 3 | 1 |
-| Reaction to learner errors | ≥ 25 % | 10–24 % | < 10 % | not scored |
+| Learner's own Estonian words per 50 min | §3b by level | between | < half of 🟢 | not scored (overlaps the share) |
+| Teacher's questions in Estonian | §3b by level | 🟢 − 20 points | below | not scored |
+| Corrective moves per 10 min of own speech | ≥ 2 | 1–2 | < 1 | not scored |
+| Prompt share of the moves | ≥ 30 % | 15–29 % | < 15 % | not scored |
+| Uptake | ≥ 50 % | 25–49 % | < 25 % | not scored |
 | Sheet keywords said | ≥ 50 % | 25–49 % | < 25 % | not scored |
 
 Lesson score = weighted share of 🟢 (2) / 🟡 (1) / 🔴 (0) over the scored checks with data, 0–100; it only orders the
-teacher's own lessons („лучшие / слабее всего”). The 30 % lesson-language target is a working target for A2+ learners;
-with A1 / young learners more Russian is expected — read it together with the learner's level.
+teacher's own lessons („лучшие / слабее всего”). Each lesson is rated against its learner's level row (§3b); a teacher's
+week colour = the average of his lessons' colours (🟢 ≥ 1.5 points, 🔴 < 0.5). The 🔴 of „own words” (half of 🟢) and
+the 🟡 of „questions in Estonian” (🟢 − 20) are the code's choice, §3b gives only 🟢.
 
-### 3a. Methodist review 2026-12-10: what to change in the metrics (planned, not in the code yet)
+**Level** (`weekly.mjs`, read only `students/<id>.level` + `.grade`): CEFR from the card („Eelkool” = A1, „emakeel” = C1);
+a group lesson = the lowest level of its learners; grade ≤ 6 (≈ ≤ 12 years) or grade 9 → one row lower (never below A1);
+no level → the B1 row, shown as „уровень не указан”.
+
+**School average** (methodist 2026-12-10): only teachers with ≥ 4 analysed lessons in the period, each teacher with one
+weight (one teacher's many lessons are not „the school”); fewer than 2 such teachers → „мало данных”. A teacher with
+< 4 lessons is not compared with the school („школа: мало данных”) and gets a „мало данных” note.
+
+### 3a. Methodist review 2026-12-10: what to change in the metrics (in the code since v2, `agent/teacher-quality-v2`)
 
 Checked against `METHODOLOGY_STANDARD.md` §3, `METHODOLOGY_V6.md` and a manual line-by-line check of one 55-min B1
-lesson (analyzer check 2026-12-10, outside the repository). Until these are in `metrics.mjs`, read the report with them.
+lesson (analyzer check 2026-12-10, outside the repository). Done in v2: 1, 2, 3, 4 (moves per 10 min, prompt share,
+uptake), 5; not done: the ≥ 5 s wait target for open questions, the „Russian explanation > 5 min / off-topic > 2 min” rule.
 
 1. **Reading aloud is not speaking.** In the checked B1 lesson ~60–65 % of the learner's Estonian was reading the sheet
    aloud; her own free Estonian was ~140 words in 55 min, yet the report showed „learner talks 46 %” and „sheet words said
@@ -124,7 +137,8 @@ transcript and the opened sheet:
 
 - Header: what was counted and what not (no text yet, too short, echo, waiting on the Mac, teachers without recorded
   lessons — **no data is not „good”**).
-- „Школа: средние”: each teacher against the targets and the school average (each lesson weighs the same).
+- „Школа: средние”: each teacher against the targets (by the learners' level) and the school average (teachers with
+  ≥ 4 lessons, each teacher one weight; else „мало данных”). Rows below the checks are info only.
 - Per teacher: strengths (🟢 checks, with examples where a quote helps), growth areas (🔴 first) with 3–5 quotes,
   each `date learner · mm:ss` from the lesson start — open „Tunni analüüs” of that lesson and play from that moment.
 - „Лучшие уроки / слабее всего” by the lesson score; „Все уроки” table at the end.
@@ -139,7 +153,8 @@ GOOGLE_APPLICATION_CREDENTIALS=~/KeeleSeppTranscriber/service-account.json \
 
 - Read-only: `lessonRecordings` (select: status, language, teacher/student uid + name, invitation, startedAt, title,
   transcript, analysis), `liveLessonInvitations` (roomKey; period counts), `worksheetAssignments` of the recorded
-  students (select: room, opened at, sheet, title), `users` with `role == 'teacher'` (name). No writes.
+  students (select: room, opened / assigned at, sheet, title; the lesson's sheets for the plan, + 14 days for reading
+  aloud), `students/<id>` level and grade only, `users` with `role == 'teacher'` (name). No writes.
 - Output (never inside the repository; the script refuses a path in it): `~/.keelesepp-helpers/office/shared/
   teacher-quality/<date>-quality.{md,html,json}` + `latest.html`. `weekly.sh` deletes reports older than 8 weeks.
 - `--gec` needs Ollama with `llammas-gec` on this Mac (~1 s a sentence, ~5 min a week); nothing leaves the Mac.
@@ -173,9 +188,14 @@ Log: `~/.keelesepp-helpers/office/log/teacher-quality.log`. `TQ_GEC=0` by defaul
   Classroom lessons (Laki 11b), lessons in other tools and students without consent are not in the report, so a
   teacher's week may be represented by a few lessons. The header shows Live lessons held vs recorded.
 - **Language tag per line.** A line is either et or ru; a Russian sentence with Estonian words counts as Russian.
-- **Level matters.** More Russian and more teacher talk is normal with A1 learners and children; the code does not
-  know the learner's level yet — use the table in §3b by hand until it does.
-- **Reading aloud** counts as learner talk until §3a.1 is in the code: a lesson with long reading looks better than it is.
+- **Level** comes from the card (`students.level`, `grade`); a wrong or old level on the card gives wrong colours. The
+  „child” rule uses the school grade (≤ 6), not the birth date (the card has none).
+- **Reading aloud** is found by the transcriber's rule (n-grams ≥ 0.7 or content stems in order ≥ 0.6); reading spoilt
+  by recognition beyond that, short answers („jah”, „ei tea”) and drill answers still count as own speech. On the
+  checked B1 lesson v2 finds 530 read words (the stored profile 20), own speech is still ~4× the methodist's manual count
+  of free speech — compare a teacher with himself, not as an absolute number.
+- **Prompts** are found by phrases and by „the learner's words again with a question mark”; a prompt by intonation only
+  (without „?” in the transcript) is missed, so the prompt share is a lower estimate.
 - **Open/closed questions** by the first words only; display questions („Mis see on?”) count as open.
 - **Plan adherence** by keywords of the opened sheets only; a lesson without an opened sheet has no number.
 - **Teacher's own errors** (2.9): not reliable enough to use without listening.

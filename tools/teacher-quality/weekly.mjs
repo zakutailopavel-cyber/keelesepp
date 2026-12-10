@@ -2,7 +2,8 @@
 // Weekly teacher-quality report from the existing lesson recordings (owner 2026-12-10). Method: docs/TEACHER_QUALITY.md.
 //
 // READ-ONLY: reads `lessonRecordings` (transcript, analysis, teacher/student uid + name), `liveLessonInvitations`
-// (roomKey) and `worksheetAssignments` of the recorded students (the sheets opened in the lesson). Writes nothing to the
+// (roomKey), `worksheetAssignments` of the recorded students (the sheets opened in the lesson and in the 14 days before)
+// and `students/<id>` level + grade only (§3b). Writes nothing to the
 // database and sends nothing anywhere. The report holds names and quotes, so it is written OUTSIDE the repository.
 // Optional: the teacher's own Estonian sentences go to the local GEC model on this Mac (Ollama, nothing leaves the Mac).
 //
@@ -15,14 +16,14 @@ import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { aggregate, lessonMetrics, rateLesson } from './metrics.mjs';
+import { aggregate, lessonLevel, lessonMetrics, rateLesson, schoolAverage } from './metrics.mjs';
 import { lessonRef, renderHtml, renderMarkdown } from './report.mjs';
 import { clearFormError, teacherSentences } from './teacherGec.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
 const { joinedTranscript, lessonParts, GEC_PROMPT } = require('../lesson-transcriber/analysis.js');
-const { lessonAssignments, worksheetTexts } = require('../lesson-transcriber/lessonSources.js');
+const { lessonAssignments, worksheetTexts, RECENT_DAYS } = require('../lesson-transcriber/lessonSources.js');
 
 // ── pure: recordings → lessons → teachers ──
 
@@ -60,20 +61,22 @@ export function markGroupDuplicates(lessons = []) {
     list.forEach((l, i) => {
       const [s, e] = span(l);
       const keeper = list.slice(0, i).find((o) => !o.groupDuplicate && o.studentId !== l.studentId && (() => { const [s2, e2] = span(o); return s < e2 && s2 < e; })());
-      if (keeper) { l.groupDuplicate = true; keeper.group = true; l.group = true; }
+      if (keeper) { l.groupDuplicate = true; keeper.group = true; l.group = true; keeper.groupStudents = [...new Set([...(keeper.groupStudents || [keeper.studentId]), l.studentId])]; }
     });
   }
   return lessons;
 }
 
-export function buildWeek(recordings, { from, to, sheets = new Map(), teacherErrors = new Map(), gec = null, live = new Map(), staff = [] } = {}) {
+export function buildWeek(recordings, { from, to, sheets = new Map(), teacherErrors = new Map(), gec = null, live = new Map(), staff = [], students = new Map() } = {}) {
   const { lessons, skipped } = lessonsFrom(recordings);
   markGroupDuplicates(lessons);
   for (const l of lessons) {
     l.ref = lessonRef(l);
     l.title = sheets.get(l.id)?.title || l.title;
-    l.metrics = lessonMetrics(l.transcript, { lang: l.language, errors: l.analysis?.errors || null, profile: l.analysis?.profile || null,
-      sheetTexts: sheets.get(l.id)?.texts || [], teacherErrors: teacherErrors.get(l.id) || [] });
+    // §3b: the lowest level of the lesson's learners (a group: all of them), from students/<id> (level, grade)
+    const level = lessonLevel((l.groupStudents || [l.studentId]).map((id) => students.get(id)).filter(Boolean));
+    l.metrics = lessonMetrics(l.transcript, { lang: l.language, errors: l.analysis?.errors || null, profile: l.analysis?.profile || null, level,
+      sheetTexts: sheets.get(l.id)?.texts || [], readSources: sheets.get(l.id)?.readTexts || sheets.get(l.id)?.texts || [], teacherErrors: teacherErrors.get(l.id) || [] });
     Object.assign(l, rateLesson(l.metrics));
     if (!l.metrics.enough) skipped.short += 1;
   }
@@ -83,9 +86,10 @@ export function buildWeek(recordings, { from, to, sheets = new Map(), teacherErr
   const teachers = [...byTeacher.entries()].map(([uid, ls]) => ({ uid, name: ls[0].teacherName || uid.slice(0, 6), lessons: ls.sort((a, b) => String(a.startedAt).localeCompare(String(b.startedAt))), agg: aggregate(ls) }))
     .sort((a, b) => b.agg.minutes - a.agg.minutes);
   teachers.forEach((t) => { t.live = live.get(t.uid) ?? null; });
+  const school = { ...aggregate(counted), ...schoolAverage(teachers), all: aggregate(counted).values };
   // teachers with no recorded lesson in the period: no data, not „good”
   const noData = staff.filter((p) => !byTeacher.has(p.uid)).map((p) => ({ ...p, live: live.get(p.uid) ?? 0 }));
-  return { from, to, recordings: recordings.length, lessonCount: lessons.length, skipped, school: aggregate(counted), teachers, noData, gec,
+  return { from, to, recordings: recordings.length, lessonCount: lessons.length, skipped, school, teachers, noData, gec,
     waiting: recordings.filter((r) => r.status === 'uploaded' || r.status === 'transcribing').length };
 }
 
@@ -115,14 +119,16 @@ async function sheetsOf(db, lessons) {
       if (l.invitationId) { const inv = await db.collection('liveLessonInvitations').doc(l.invitationId).get(); if (inv.exists && inv.get('roomKey')) roomKey = inv.get('roomKey'); }
       if (!cache.has(l.studentId)) {
         const snap = await db.collection('worksheetAssignments').where('studentId', '==', l.studentId)
-          .select('liveRoomKey', 'liveOpenedAt', 'worksheetDoc', 'worksheetData', 'lessonTitle', 'title').get();
+          .select('liveRoomKey', 'liveOpenedAt', 'assignedAt', 'worksheetDoc', 'worksheetData', 'lessonTitle', 'title').get();
         cache.set(l.studentId, snap.docs.map((d) => ({ id: d.id, ...d.data() })));
       }
-      // recentDays 0: the sheets of THIS lesson only (the transcriber also takes the last 14 days, for reading aloud)
+      // the plan: the sheets of THIS lesson only; reading aloud: also the sheets of the 14 days before (as the transcriber)
+      const textsOf = (as) => [...new Set(as.flatMap((a) => worksheetTexts(a.worksheetDoc?.blocks?.length ? a.worksheetDoc : a.worksheetData)))];
       const as = lessonAssignments(cache.get(l.studentId), { roomKey, startedAt: l.startedAt, recentDays: 0 });
-      const texts = [...new Set(as.flatMap((a) => worksheetTexts(a.worksheetDoc?.blocks?.length ? a.worksheetDoc : a.worksheetData)))];
+      const texts = textsOf(as);
+      const readTexts = textsOf(lessonAssignments(cache.get(l.studentId), { roomKey, startedAt: l.startedAt, recentDays: RECENT_DAYS }));
       const title = [...new Set(as.map((a) => a.lessonTitle || a.title).filter(Boolean))].join(' + ');
-      out.set(l.id, { texts, title });
+      out.set(l.id, { texts, readTexts, title });
     } catch (err) { console.error('sheets skipped', l.id, String(err?.message || err).slice(0, 120)); }
   }
   return out;
@@ -168,8 +174,14 @@ async function main() {
   const pre = lessonsFrom(recordings).lessons;
   markGroupDuplicates(pre);
   const sheets = await sheetsOf(db, pre);
+  // §3b: the learners' level and grade (read only; nothing else of the card)
+  const students = new Map();
+  for (const id of new Set(recordings.map((r) => r.studentId).filter(Boolean))) {
+    try { const d = await db.collection('students').doc(id).get(); if (d.exists) students.set(id, { level: d.get('level') || '', grade: d.get('grade') || '' }); }
+    catch (err) { console.error('student level skipped', id, String(err?.message || err).slice(0, 120)); }
+  }
   const g = process.argv.includes('--gec') ? await teacherGec(pre, sheets) : { errors: new Map(), info: null };
-  const week = buildWeek(recordings, { from: from.toISOString(), to: to.toISOString(), sheets, teacherErrors: g.errors, gec: g.info, live, staff });
+  const week = buildWeek(recordings, { from: from.toISOString(), to: to.toISOString(), sheets, teacherErrors: g.errors, gec: g.info, live, staff, students });
   const md = renderMarkdown(week);
   if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true });
   const stamp = to.toLocaleDateString('sv-SE');
