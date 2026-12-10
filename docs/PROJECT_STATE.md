@@ -1,3 +1,13 @@
+## 2026-12-10 — Maksemeeldetuletused kahes keeles (ET + RU) (agent/reminder-bilingual)
+
+- Main kontrollitud: 7c73dd6 (2026-12-10). Haru `agent/reminder-bilingual`, draft-PR. Roll arendaja. Ainult `functions/`; liides, `firestore.rules`, Firestore'i andmed muutmata; deploy'd ei tehtud.
+- Eesmärk: omanik 2026-12-10 „да, сделай на двух языках”. Meeldetuletuse kiri (`composeInvoiceEmail` type `reminder` ja `due10`) on üks kiri kahes keeles: eesti plokk, siis vene plokk; teema „Meeldetuletus: arve N tasumine / Напоминание об оплате счёта N”; tabeli sildid ja lõpurida kahes keeles (vene kuunimed omastavas).
+- Sissejuhatus sõltub tähtajast Tallinna tänase kuupäeva suhtes: täna / enne tähtaega / tähtaeg möödas (kehtib mõlemale tüübile). Arvekiri ise (type `invoice`) on muutmata (testis sama tekst ja HTML-i sha256 nagu main'is). FIE arved nagu enne: FIE saaja, kaardimakse link puudub.
+- Failid: uus `functions/invoice-reminder-email-core.js` (puhas koostaja) + `invoice-reminder-email-core.test.js` (9 testi; `composeInvoiceEmail` käivitatakse otse `index.js`-i lähtekoodist); `functions/index.js` — ainult haru `isReminder` → uus koostaja.
+- Kontrollid: `cd functions && npm test` → 746 testi, 746 läbi, 0 viga.
+- Käsitsi värav: kehtib alles pärast functions'i deploy'd (omaniku „jah”), siis kirje `docs/DEPLOY_LEDGER.md`-sse. Saidi väljalaset pole vaja.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast ühendamist omaniku „jah” korral `firebase deploy --only functions:api,functions:sendInvoicePaymentReminders`.
+
 ## 2026-12-10 — Kursuse uued tunnid Õppevarasse ainult loomisega: `tools/course-publish-new` (agent/course-publish-new)
 
 - Main kontrollitud: e527c47 (2026-12-10). Haru `agent/course-publish-new`, draft-PR. Roll arendaja. Liides, reeglid, funktsioonid muutmata.
