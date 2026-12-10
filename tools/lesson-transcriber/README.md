@@ -55,6 +55,14 @@ transcribed it keeps the Mac awake (`caffeinate`). Re-run the script after `git 
   and hourly. Reading every finished recording in full each minute cost about 5 GB of Firestore download a day in
   October 2026 (Google Cloud bill 18,19 €).
 
+- Noise filter for the learner's errors (`gecNoise.js`, owner 2026-12-11, no AI): every correction (GEC and the
+  teacher's recasts) must look like a small repair of what the learner said, or it is left out of `analysis.errors`, the
+  topics and their „— N раз”. Dropped: interjections (≤ 3 words, mostly „no nii”, „okei”, „enne vaid”), more than half
+  of the words changed, length changed by more than a third, a ≤ 3-word fragment with a word added or swapped, a word
+  swapped for an unrelated one in a short sentence or a grammar word swapped for a content word („see” → „selge”).
+  Word order alone, forms of one word (keskusse → keskusesse) and known pairs (seda/see, ma/mina, saad/võid, kus/kui,
+  koju/kodus) are fine; a sound-alike word („uja” → „tuju”) or one unrelated content word in a long sentence is kept
+  with `unsure: true`. The dropped ones are saved in `analysis.noise.dropped` for checking.
 - „Kuidas õpilane räägib”: with each lesson analysis also the learner's speech profile without AI
   (`profile.py`, EstNLTK 1.7.5 in `~/KeeleSeppTranscriber/venv`, made by `install-mac.sh`) → `analysis.profile`;
   missing EstNLTK only logs „speech profile skipped”. Version 2 leaves out what the learner read aloud from the lesson's
