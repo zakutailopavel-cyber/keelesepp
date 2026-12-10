@@ -254,3 +254,49 @@ def test_info_short_answers_only_have_no_long_turns_and_lemma_levels_count_once(
     monkeypatch.setattr(sp, '_LEVELS', None)
     r = sp.lesson_profile(lines)
     assert r['info']['lexB1Share'] == round(100 * 1 / 7, 1)       # elama, meeldima, kohv, töötama, pood, sõitma, buss: 1 of 7
+
+
+# ── revision 1 (2026-12-10): the recogniser spoils reading aloud; fuzzy match by stems in the same order ──
+def test_r1_misheard_reading_is_left_out_but_own_words_about_the_sheet_count():
+    # read from WORKSHEET, but the recogniser changed endings, dropped and misheard words (exact n-grams fail)
+    misheard = ['Turistit jalutava kitsastes tänavates ja vaatava kõrge kirikutornid, mis näha juba kauge mere.',
+                'Talvel seisab platsil suure jõulukuuse ja seal jõuluturu, kus müüakse soojad sokid ja piparkoogid.']
+    # the learner's own answer about the sheet: the sheet's words, other order, own sentence
+    own_about = 'Mulle meeldib jõuluturg, sest seal on piparkoogid ja sooja jooki ning Raekoja plats on talvel ilus.'
+    grams = sp.source_grams([WORKSHEET])
+    src = [sp.stems(WORKSHEET)]
+    for s in misheard:
+        assert sp.read_overlap(s, grams) < sp.READ_OVERLAP
+        assert sp.read_fuzzy(s, src) >= sp.READ_FUZZY
+    assert sp.read_fuzzy(own_about, src) < sp.READ_FUZZY
+    assert sp.read_fuzzy('Ma elan Tartus.', src) == 0.0          # too few content words to judge
+    p = sp.lesson_profile(lines_of(misheard + [own_about] + OWN), sources=[WORKSHEET])
+    assert p['readAloud']['sentences'] == 2 and p['readAloud']['fuzzy'] == 2
+    assert p['revision'] == sp.REVISION and p['version'] == 2
+    assert any('jõuluturg' in x['text'] for x in p['examples']) or p['words'] > sp.lesson_profile(lines_of(OWN))['words']
+
+
+def test_r1_v2_subject_with_its_attribute_is_not_a_word_order_error():
+    for ok in ['Selle koha teade tuleb kahe nädala jooksul.', 'Haigusega inimene peab minema arsti juurde.',
+               'Linn või vald korraldab seda.', 'Lasteta pere saab väiksema toetuse.', 'Minu ema töötab poes.',
+               'No ma kutsun sind külla.', 'Okei, me läheme koju.']:
+        assert [k for k, _ in sp.analyse_sentence(ok, False)[1] if k == 'v2'] == [], ok
+    for wrong in ['Pühapäeval Mari ostis leiba.', 'Eile ma läksin poodi.', 'Koolis lapsed õpivad matemaatikat.']:
+        assert 'v2' in [k for k, _ in sp.analyse_sentence(wrong, False)[1]], wrong
+
+
+def test_r1_tuleb_plus_da_is_necessity_not_a_ma_da_error():
+    for ok in ['Uuest elukohast tuleb teatada kahe nädala jooksul.', 'Mul tuli kõik uuesti teha.', 'Sul tuleks arsti juurde minna.']:
+        assert 'inf' not in [k for k, _ in sp.analyse_sentence(ok, False)[1]], ok
+    for wrong in ['Ma pean minna poodi.', 'Ma tahan minema koju.', 'Me hakkame õppida eesti keelt.']:
+        assert 'inf' in [k for k, _ in sp.analyse_sentence(wrong, False)[1]], wrong
+
+
+def test_r1_unknown_forms_are_not_past_tense_errors_on_the_map():
+    lines = lines_of(['Ma käisin eile poes ja ostsin leiba.', 'Siis ma läksin koju ja tegin süüa.',
+                      'Ma nägin tänaval oma sõpra.', 'Ta ütles, et ta oli haige.', 'Kõrval oli mingi plõksimaja ja trullakas.',
+                      'Ma jõin kohvi ja lugesin raamatut.', 'Pärast seda ma vaatasin telekat.'])
+    p = sp.lesson_profile(lines)
+    assert any(e['kind'] == 'form' for e in p['errors'])
+    row = next(m for m in p['map'] if m['key'] == 'lihtminevik')
+    assert row['errors'] == 0 and row['state'] == 'uses'
