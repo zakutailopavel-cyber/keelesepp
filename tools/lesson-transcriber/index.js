@@ -7,7 +7,7 @@ const path = require('node:path');
 const { execFile, spawn } = require('node:child_process');
 const { promisify } = require('node:util');
 const admin = require('firebase-admin');
-const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, needsAnalysis } = require('./analysis');
+const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, askSummary, jsonOf, jsonRequest, needsAnalysis } = require('./analysis');
 const { parseHoursWindow, inHoursWindow, isEnglishNoise, cleanText, parseWhisperJson, mergeDialogue, isAudioExpired, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, parseDetectedLanguage, chooseLanguage } = require('./lib');
 const { createMonologueWorker } = require('./monologue');
 const { speechProfile } = require('./speechProfile');
@@ -212,7 +212,11 @@ async function liveWork() {
 // ── didactic analysis (local Ollama; skipped quietly when Ollama is not running) ──
 const OLLAMA = env('OLLAMA_URL', 'http://127.0.0.1:11434');
 const GEC_MODEL = env('GEC_MODEL', 'llammas-gec');
-const SUMMARY_MODEL = env('SUMMARY_MODEL', 'gemma3:12b');
+// the lesson summary; gemma3:12b still works (SUMMARY_MODEL=gemma3:12b),
+// gemma4 answers in a ```json fence and is asked without format (analysis.js jsonRequest / jsonOf)
+const SUMMARY_MODEL = env('SUMMARY_MODEL', 'gemma4:26b-a4b');
+// the CRM's reading texts and gap sentences („Paku laused”): the summary model unless set apart
+const WRITE_MODEL = env('WRITE_MODEL', SUMMARY_MODEL);
 // the second look at the GEC corrections (analysis.js reviewPrompt); none installed → the step is skipped
 const REVIEW_MODEL = env('REVIEW_MODEL', 'gemma4:26b-a4b');
 // Ollama answers 500 now and then while it swaps models in memory (GEC ↔ gemma3, 2026-10-11): tried again twice
@@ -365,7 +369,9 @@ async function analyzeNext() {
     if (hasSummary) {
       current = { ...current, detail: 'kokkuvõte' };
       await beat();
-      summary = withFocus(parseSummary(await ollama({ model: SUMMARY_MODEL, prompt: summaryPrompt(transcript, errorTopics(errors)), format: 'json', options: { temperature: 0.2, num_ctx: 32768 } })), errorTopics(errors));
+      const prompt = summaryPrompt(transcript, errorTopics(errors));
+      // the second try a little warmer, so that it does not stop at the same place again
+      summary = withFocus(await askSummary((attempt) => ollama(jsonRequest(SUMMARY_MODEL, { prompt, options: { temperature: attempt ? 0.4 : 0.2, num_ctx: 32768 } }))), errorTopics(errors));
       progress();
     }
     // „Kuidas õpilane räägib”: the learner's constructions without AI (EstNLTK/Vabamorf); missing → skipped, never fatal
@@ -408,8 +414,8 @@ async function answerAiRequests() {
   if (snap.empty) return;
   const models = await ollamaModels();
   for (const d of snap.docs) {
-    // writing needs gemma3; the EKI evaluation needs nothing local; a learner text uses the GEC model when it is there
-    if (['sentences', 'reading'].includes(d.data().kind) && !models.includes(SUMMARY_MODEL)) continue;
+    // writing needs WRITE_MODEL; the EKI evaluation needs nothing local; a learner text uses the GEC model when it is there
+    if (['sentences', 'reading'].includes(d.data().kind) && !models.includes(WRITE_MODEL)) continue;
     const claimed = await db.runTransaction(async (tx) => {
       const fresh = await tx.get(d.ref);
       if (fresh.data()?.status !== 'new') return false;
@@ -452,13 +458,13 @@ async function answerAiRequests() {
         continue;
       }
       if (req.kind === 'reading') {
-        let reading = parseReading(await ollama({ model: SUMMARY_MODEL, prompt: readingPrompt({ ...req, norm }), format: 'json', options: { temperature: 0.6, num_ctx: 8192 } }, 4 * 60 * 1000));
+        let reading = parseReading(await ollama(jsonRequest(WRITE_MODEL, { prompt: readingPrompt({ ...req, norm }), options: { temperature: 0.6, num_ctx: 8192 } }), 4 * 60 * 1000));
         if (!reading) throw new Error('Mudel ei kirjutanud sobivat teksti. Proovi uuesti.');
         let hard = hardWords(reading.passage, key, did?.forms);
         // too many words above the level: one simplification round
         if (hard.length > wordsOf(reading.passage) * 0.08) {
-          const simpler = await ollama({ model: SUMMARY_MODEL, prompt: simplifyPrompt(reading.passage, hard, norm?.label || key), format: 'json', options: { temperature: 0.3, num_ctx: 8192 } }, 4 * 60 * 1000).catch(() => '');
-          try { const text = String(JSON.parse(simpler).tekst || '').trim(); if (wordsOf(text) >= wordsOf(reading.passage) * 0.6) { reading = { ...reading, passage: text }; hard = hardWords(text, key, did?.forms); } } catch { /* keep the first text */ }
+          const simpler = await ollama(jsonRequest(WRITE_MODEL, { prompt: simplifyPrompt(reading.passage, hard, norm?.label || key), options: { temperature: 0.3, num_ctx: 8192 } }), 4 * 60 * 1000).catch(() => '');
+          try { const text = String(jsonOf(simpler)?.tekst || '').trim(); if (wordsOf(text) >= wordsOf(reading.passage) * 0.6) { reading = { ...reading, passage: text }; hard = hardWords(text, key, did?.forms); } } catch { /* keep the first text */ }
         }
         const flagged = [];
         for (const sentence of reading.passage.split(/(?<=[.!?…])\s+/).filter((x) => wordsOf(x) >= 3).slice(0, 30)) {
@@ -467,13 +473,15 @@ async function answerAiRequests() {
           progress();
         }
         const result = { ...reading, words: wordsOf(reading.passage), hard: hard.slice(0, 30), flagged, level: norm?.label || key };
-        await d.ref.update({ status: 'done', result, doneAt: new Date().toISOString(), models: { write: SUMMARY_MODEL, ...(models.includes(GEC_MODEL) ? { check: GEC_MODEL } : {}) } });
+        await d.ref.update({ status: 'done', result, doneAt: new Date().toISOString(), models: { write: WRITE_MODEL, ...(models.includes(GEC_MODEL) ? { check: GEC_MODEL } : {}) } });
         log('ai reading', d.id, `${result.words} words`, `${hard.length} hard`, `${flagged.length} flagged`);
         continue;
       }
       const count = Math.max(1, Math.min(12, Number(req.count) || 8));
-      // twice as many as asked: what is too long or above the level is dropped
-      const candidates = parseSentences(await ollama({ model: SUMMARY_MODEL, prompt: sentencesPrompt({ ...req, count: Math.min(20, count * 2), norm, grammarList }), format: 'json', options: { temperature: 0.5 } }, 3 * 60 * 1000), 20);
+      // twice as many as asked: what is too long or above the level is dropped. num_predict: 20 sentences are ~500
+      // tokens; gemma4 likes to add a note and a second list after the JSON, which only cost time (jsonOf takes the first);
+      // num_ctx as for the reading text, so that Ollama does not load the model again between the two
+      const candidates = parseSentences(await ollama(jsonRequest(WRITE_MODEL, { prompt: sentencesPrompt({ ...req, count: Math.min(20, count * 2), norm, grammarList }), options: { temperature: 0.5, num_predict: 1000, num_ctx: 8192 } }), 3 * 60 * 1000), 20);
       const result = [];
       for (const text of candidates) {
         if (result.filter((r) => r.ok).length >= count) break;
@@ -488,7 +496,7 @@ async function answerAiRequests() {
       }
       result.sort((a, b) => Number(b.ok) - Number(a.ok));
       result.splice(count);
-      await d.ref.update({ status: 'done', result, doneAt: new Date().toISOString(), models: { write: SUMMARY_MODEL, ...(models.includes(GEC_MODEL) ? { check: GEC_MODEL } : {}) } });
+      await d.ref.update({ status: 'done', result, doneAt: new Date().toISOString(), models: { write: WRITE_MODEL, ...(models.includes(GEC_MODEL) ? { check: GEC_MODEL } : {}) } });
       log('ai sentences', d.id, `${candidates.length} written`, `${result.length} kept`, `${result.filter((r) => !r.ok).length} flagged`);
     } catch (err) {
       await d.ref.update({ status: 'failed', error: String(err.message || err).slice(0, 300), doneAt: new Date().toISOString() });

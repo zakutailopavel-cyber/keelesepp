@@ -2,7 +2,7 @@
 
 Owner decision 2026-09-29: record Live Classroom lessons and turn them into text for free, so the teacher can see after
 the lesson what the student said and where they struggled. Since October 2026 the school Mac also analyses the lesson
-with local models (`tools/lesson-transcriber/analysis.js`: TartuNLP GEC for the learner's errors, gemma3 summary).
+with local models (`tools/lesson-transcriber/analysis.js`: TartuNLP GEC for the learner's errors, summary by `SUMMARY_MODEL`, default gemma4:26b-a4b since 2026-12-11; gemma3:12b still works via the env).
 
 ## Consent and privacy
 
