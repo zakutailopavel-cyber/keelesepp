@@ -86,6 +86,7 @@ A function changed on main after its row above is **not live** — compare with
 
 Newest first. One line per deploy: date UTC · target(s) · commit · who · note.
 
+- 2026-12-10 15:20 · functions:invoiceApi,sendInvoicePaymentReminders · `cc54ca3` · owner · bilingual ET+RU payment reminders (#1701)
 - 2026-12-02 22:51 · functions:financeApi,functions:syncLessonTokens · `534166d` · Claude (Oleksiy bug 2026-12-02, urgent) · #1492 token cost by paid lesson length
 - 2026-12-02 20:21 · functions:invoiceApi,functions:financeApi,functions:sendInvoicePaymentReminders · `e8a392d` · Claude (owner 2026-12-02: „да, делай с января”) · #1490 due day 5 from January 2027
 - 2026-12-02 20:14 · firestore:rules · `c674651` · Claude (owner 2026-12-02: „да, начинай”) · #1453 Harjuta Minu vead + grammar topics + Kontrolltöö (`practice.grammar`)
