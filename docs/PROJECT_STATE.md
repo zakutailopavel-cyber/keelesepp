@@ -12,6 +12,14 @@
 - Käsitsi värav: production'i kirjutamine (`--write`, `WRITING_PROFILES=on`) ainult omaniku uue selge „jah”-i järel; vana „jah” ei kehti.
 - Järgmine ohutu samm: kontrollija vaatab PR #1678 üle.
 - Kontrollija (2026-12-10): võib ühendada. EVKK tekstid uuesti profileeritud (1652, erinevusi 0), vitest 486/486, transkribeerija 75/75, pytest 32/32, lint 0 viga, build ✓. Parandatud: `WRITING_PROFILE_VERSION` tõstmisel loetakse ka `seen.json`-is olevad tööd uuesti (+ test).
+## 2026-12-10 — Avalik sait: „Loo konto” nupp eesti lehtedel (agent/site-register-button)
+
+- Kontrollitud main: fba1474 (2026-12-10). Omanik: „Да” (uued õpilased peavad registreerimise leidma sama lihtsalt kui sisselogimise).
+- Tehtud: 10 eesti lehte + ru/lasteklubi.html — päises „Loo konto” (laiadel ekraanidel ≥ 1321 px, sinine tekstilink „Logi sisse” kõrval) ja mobiilimenüüs eraldi nupp „Loo konto” (`.mreg`). Link: crm.epkoolitus.ee/registreeru. site.css: 5 rida. Vene avaleht (ru/index.html) oli juba „Создать кабинет”.
+- Kontroll: Playwright kuvatõmmised 1440 / 1280 / 390 + mobiilimenüü; päis ei lähe üle ääre.
+- Risk: väike, ainult staatiline HTML/CSS. Avaldamine www: vercel CLI (www-deploy-cli).
+- Järgmine samm: pärast avaldamist kontrollida www.epkoolitus.ee päist.
+
 ## 2026-12-10 — Õpetajate tunnikvaliteet v2: metodisti parandused koodis (agent/teacher-quality-v2)
 
 - Main kontrollitud: fec5f4d (2026-12-10, PR #1685 ühendatud). Haru `agent/teacher-quality-v2`, draft-PR. Roll arendaja. Ainult `tools/teacher-quality/*` + `docs/TEACHER_QUALITY.md` + see kirje; CRM, reeglid, funktsioonid ja Firestore'i andmed muutmata; deploy'd pole vaja; launchd-tööd ei installitud, õpetajatele midagi ei saadetud.
