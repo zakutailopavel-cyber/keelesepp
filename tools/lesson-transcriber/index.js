@@ -14,6 +14,7 @@ const { speechProfile } = require('./speechProfile');
 const { lessonSources } = require('./lessonSources');
 const { postJson } = require('./httpJson');
 const { readMatcher } = require('./readAloud');
+const { gecGuard } = require('./gecGuard');
 
 const run = promisify(execFile);
 const env = (k, d) => process.env[k] || d;
@@ -330,6 +331,15 @@ async function analyzeNext() {
         progress();
       }
     }
+    // GEC guard (2026-12-10): corrections that teach something wrong out, doubtful ones „kontrolli”, worksheet words kept
+    let guard = null;
+    if (hasGec) {
+      current = { ...current, detail: 'vigade kontroll' };
+      await beat();
+      const guarded = await gecGuard(errors, { log, sources });
+      errors.splice(0, errors.length, ...guarded.errors);
+      guard = guarded.guard;
+    }
     // second look: recogniser garbage out of the errors, doubtful corrections marked unsure (owner 2026-12-03)
     let review = null;
     const toReview = errors.filter((e) => e.source !== 'teacher');
@@ -361,7 +371,9 @@ async function analyzeNext() {
     const analyzedAt = new Date().toISOString();
     const [first, ...rest] = parts;
     await first.ref.update({ analysis: {
-      version: ANALYSIS_VERSION, parts: parts.map((p) => p.id), errors, ...(summary ? { summary } : {}), ...(review ? { review } : {}), ...(profile ? { profile } : {}),
+      version: ANALYSIS_VERSION, parts: parts.map((p) => p.id), errors, ...(summary ? { summary } : {}), ...(review ? { review } : {}), ...(guard ? { guard } : {}), ...(profile ? { profile } : {}),
+      // „учебная точка” (2026-12-10): the learner kept trying forms of one word — for the teacher, no weight anywhere
+      ...(profile && Array.isArray(profile.learningPoints) && profile.learningPoints.length ? { learningPoints: profile.learningPoints } : {}),
       focus: errorTopics(errors).map(({ key, topic, count, teacher, examples }) => ({ key, topic, count, teacher, examples })),
       // what the CRM's „Rääkimine” counts: the sentences that were checked and the learner's (Estonian) words
       checked: (hasGec ? sentences.length : 0) + recast.size, speech: learnerSpeech(transcript, rec.language || 'et'),
