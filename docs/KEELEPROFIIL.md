@@ -54,7 +54,7 @@ Grammatika ja sõnavara on alus: neid näidatakse eraldi kaartidel, üldtasemess
    (allpool „Kirjutamine”); AI-tuvastus veel puudu; omaniku „jah” production'i kirjutamisele vajalik.
 2. **See samm:** `levelPercent` + `overallLevel` (puhtad funktsioonid, testid). Liides ei muutu.
 3. **Tehtud (PR, 2026-12-10):** lugemine ja kuulamine töölehtede tulemustest lehe taseme järgi (`receptiveLevel.js`, vt allpool).
-4. Koondekraan „Keeleprofiil” õpilase kaardil (makett enne, siis ehitus).
+4. **Tehtud (PR, 2026-12-10):** vaheleht „Keeleprofiil” õpilase kaardil (makett kinnitatud 2026-12-10), vt allpool.
 
 ## Lugemine ja kuulamine (samm 3)
 
@@ -106,6 +106,29 @@ kursustes, `adsmatch` 45, `insertion` 21, `match` g_read 16) — parandatud üla
 kaardistusega on tegemata:** Claude Code'i kaitse keelas teenusekonto võtmega käivituse (nii kontrollijal kui
 arendajal), mööda ei mindud. Skript: `~/.keelesepp-helpers/office/shared/keeleprofiil-step3/run.mjs`
 (`SUFFIX=-v2 node run.mjs`, ainult lugemine) — käivitab omanik või luba andes agent.
+
+## Vaheleht „Keeleprofiil” (samm 4)
+
+`crm-v2/src/features/learner/KeeleprofiilTab.jsx` (+ `keeleprofiil.css`) näitab ainult `keeleprofiilView.js`-i tulemust; see ei
+arvuta midagi ise, vaid kutsub `receptiveLevels` + `receptiveObservations`, `writingLevel`, `speechLevel`, `overallLevel`,
+`levelPercent`. Lugemised samad mis „Kokkuvõttel” (`worksheetAssignments`, `lessonRecordings`, `studentWords`,
+`users/{uid}.practice`, `curriculum` aine filtriks); ainult eesti keel (`forSubject`), midagi ei kirjutata. `curriculumLessons` (terve kogu) loetakse ainult mitme ainega kaardil;
+  päise tunnid, „kaardil” ja „siht” on eesti keele omad.
+
+- Näeb: kõik, kes avavad õpilase kaardi (`staffPage` + kaardi õigus); õpilane ja vanem mitte (eraldi otsus hiljem).
+- Üldtase: alles ≥ 2 hinnatud oskusest (`MIN_SKILLS`); iga oskuse kindlus antakse `overallLevel`-ile edasi (esialgne 0,
+  keskmine 3, kindel 6 punkti), nii et kirjutamise ja kõne oma kindlusreegel jääb kehtima; kokku = nõrgim.
+- Harno read ainult siis, kui kõik 4 oskust on teada; muidu „puudu: …”.
+- Trend 30 päeva: samad funktsioonid hetkel „täna − 30 päeva” (lehed kuni selle päevani), vahe × 100, 5 kaupa;
+  oskusel ainult kui ei praegune ega toonane pole esialgne; kokkuvõttel ainult samade oskustega ja kumbki mitte esialgne.
+- Lause: reeglid (ilma AI-ta) — tugevaim ja nõrgim oskus ≥ ⅔ taset lahus → „Räägib juba B2 tasemel, kirjutab B1+.”,
+  muidu „Ühtlane B1: …”; järgmise taseme eksam ei läbi → „B2 eksam jääks praegu kuulamise ja kirjutamise taha.”
+  (oskused, mille eksami-% < 60) — ainult kui kõik 4 oskust on teada; puuduvad oskused → „Veel ei tea: …”. „samal tasemel” ainult
+  siis, kui kõigil teada oskustel on sama tase, muidu „on lähestikku”.
+- Grammatika ja sõnavara: „alus, kaaluta”, **ainult faktid** (Harjuta teemad / õiged %, sõnakaardid / ununeb), taset ei
+  arvutata enne, kui selle arvutus on ehitatud (tabel „Aspects”).
+- Lab: `/keeleprofiil-lab.html` (vite dev; `?view=few`, `?view=empty`, `?data=/kohalik.json` — päris andmed ainult
+  kohalikus failis, mitte repos).
 
 ## Riskid
 

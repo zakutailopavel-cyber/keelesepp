@@ -8,6 +8,20 @@
 - Piirang: en-b2-001…005 on Õppevaras puudu (luba oli ainult 006…010-le) — kursus algab praegu 6. tunnist.
 - Järgmine ohutu samm: omaniku „jah” korral `node tools/course-publish-new/publish-new.mjs enb2 en-b2-001 en-b2-002 en-b2-003 en-b2-004 en-b2-005 --write`.
 
+## 2026-12-10 — Keeleprofiil samm 4: kontrollija parandused (PR 1696)
+
+- Parandatud: eksami lause („B2 eksam jääks … taha”) ainult siis, kui kõik 4 oskust on teada (nagu Harno kast); „samal tasemel” ainult sama taseme korral; trend ei võrdle „esialgse” seisuga; päise tunnid / „kaardil” / „siht” on eesti keele omad (+ ainsus); grammatika ja sõnavara skaalal „taset ei arvutata”; `curriculumLessons` loetakse ainult mitme ainega kaardil.
+- Kontrollid: vitest `learner students styles` 64 faili / 533 testi ✓; lint 0 viga; build ✓; lab 390/1200 ilma ülevooluta; õpetaja lugemised Firestore'i emulaatoris päris `firestore.rules`-iga lubatud. Production'i ei loetud ega kirjutatud.
+- Järgmine ohutu samm: omanik ütleb „jah” → PR 1696 ühendada, tavaline väljalase (deploy'd pole vaja).
+
+## 2026-12-10 — Keeleprofiil samm 4: vaheleht „Keeleprofiil” õpilase kaardil (agent/keeleprofiil-step4)
+
+- Main kontrollitud: 42d6e46 (2026-12-10). Haru `agent/keeleprofiil-step4`, draft-PR. Roll arendaja. Ainult CRM-i liides + puhas vaate-loogika + lab + docs; `firestore.rules`, funktsioonid ja Firestore'i andmed muutmata; deploy'd pole vaja (ainult saidi väljalase).
+- Eesmärk: omanik ütles 2026-12-10 maketile „jah” (`~/.keelesepp-helpers/office/shared/mock/keeleprofiil-maket.html`). Uus vaheleht „Keeleprofiil” (Kokkuvõtte järel) — näeb igaüks, kes avab õpilase kaardi (admin, õpetaja; õpetaja salvestised ainult oma), õpilane ja vanem mitte.
+- Tehtud: `learner/keeleprofiilView.js` ainult paneb kokku olemasolevad funktsioonid (`receptiveLevels`, `writingLevel`, `speechLevel`, `overallLevel`/`examAt`, `levelPercent`): üldtase „B1 · 55 %”, muutus 30 päevaga (sama funktsioon 30 päeva tagasi), Harno read (eksam tasemel + järgmine, ainult kui kõik 4 oskust teada), lause reeglitega (ilma AI-ta), 4 oskust kindluse / trendi / allikaga, „Mida veel ei tea”, „Kuidas see on arvutatud”. Üldtase alles ≥ 2 oskusest; vähe andmeid → „andmeid vähe”. **Grammatika ja sõnavara: ainult faktid (Harjuta teemad, õiged %, sõnakaardid), taset ei arvutata** — selle arvutus pole veel ehitatud (`docs/KEELEPROFIIL.md` „Aspects”). Failid: `KeeleprofiilTab.jsx`, `keeleprofiil.css`, `keeleprofiilFixture.js` (väljamõeldud), testid, `StudentProfilePage.jsx` (vaheleht), lab `keeleprofiil-lab.html` + `src/test/keeleprofiilLab/`.
+- Kontrollid: vitest `src/features/learner src/features/students src/styles` → 64 faili, 529 testi läbi (uued `keeleprofiilView.test.js` 9, `KeeleprofiilTab.test.jsx` 3, `StudentProfilePage.test.jsx` + vaheleht õpetajale); `npm run lint` → 0 viga (118 vana hoiatust); `npm run build` → ✓ (pärast `npm ci`). Lab'i pildid 390/1200 (väljamõeldud kaart ja „vähe andmeid”) ja 3 päris õpilast (prod ainult lugemine, eksport ja pildid nimedega ainult `~/.keelesepp-helpers/office/shared/keeleprofiil-step4/`); horisontaalset ülevoolu 0.
+- Piirangud: kirjutamine on praegu kõigil „andmeid vähe” — `writingProfile` kirjutab Maci töötaja alles pärast omaniku „jah” (PR 1678). Kokkuvõtte kindlus = nõrgim oskus (`overallLevel` leping); maketi näites oli esialgse kuulamisega „keskmine” — ehitatud lepingu järgi. Kokkuvõtte trend ainult siis, kui samad oskused olid teada ka 30 päeva tagasi ja tulemus pole esialgne.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; siis tavaline väljalase (reegleid/funktsioone pole).
 ## 2026-12-10 — English B2 moodul 2 „Learning and work” (en-b2-006…010) metoodika v6 järgi (agent/enb2-m2-v6)
 
 - Main kontrollitud: 42d6e46 (2026-12-10). Haru `agent/enb2-m2-v6`, draft-PR. Roll õpetaja (inglise). Ainult sisutsoon; liides, reeglid, funktsioonid, Firestore muutmata; avaldamist ega deploy'd ei tehtud.
