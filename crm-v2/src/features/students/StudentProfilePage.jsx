@@ -72,6 +72,8 @@ const PROFILE_TABS = [
   { id: 'overview', label: 'Ülevaade' },
   // „Kokkuvõte” (owner 2026-12-08): admin and teachers (a teacher only opens own learners; lessons and works are scoped)
   { id: 'summary', label: 'Kokkuvõte', staffOnly: true },
+  // „Keeleprofiil” (owner 2026-12-10): everyone who can open the card; not the learner or the parent
+  { id: 'keeleprofiil', label: 'Keeleprofiil' },
   { id: 'lessons', label: 'Tunnid' },
   { id: 'works', label: 'Tööd' },
   { id: 'plan', label: 'Õppeplaan' },
@@ -84,6 +86,8 @@ const PROFILE_TABS = [
 const StudentWorksPanel = lazyComponent(() => import('./StudentWorksPanel.jsx'));
 // „Kokkuvõte” loads its data and the course file only when the tab is opened
 const KokkuvoteTab = lazyComponent(() => import('./KokkuvoteTab.jsx'));
+// „Keeleprofiil” reads the works and recordings only when the tab is opened
+const KeeleprofiilTab = lazyComponent(() => import('../learner/KeeleprofiilTab.jsx'));
 
 export default function StudentProfilePage({ parentApi, directionsApi, studentApi = studentsService, lessonApi = lessonsService, invoiceApi = invoicesService, scheduleApi = scheduleService, groupApi = groupsService, planApi = revenuePlansService, assessmentApi = initialAssessmentsService, homeworkApi = homeworkService, recordingApi = lessonRecordingsService, studyPlanApi, accountApi, tokensApi, petApi, monologueApi, teacherApi, topicsApi, actor, learnerRepository, placementApi, reportApi, trashApi, estimateApi, progressApi, measureApi, mergeApi, studentId: shownId = '', embedded = false }) {
   // `embedded` (owner 2026-11-09): the card opens in the side drawer over any page (EntityDrawer.jsx) — it gets the id
@@ -272,6 +276,10 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
 
         {activeTab === 'summary' && isStaff ? (
           <Suspense fallback={<Card><LoadingState label="Koostan kokkuvõtet…" /></Card>}><KokkuvoteTab student={student} lessons={subjectLessons} schedule={subjectSchedule} subject={chosen || (subjects.length === 1 ? subjects[0] : '')} user={currentUser} isAdmin={canAssignTeacher} keep={keepWork} homeworkApi={homeworkApi} recordingApi={recordingApi} /></Suspense>
+        ) : null}
+
+        {activeTab === 'keeleprofiil' ? (
+          <Suspense fallback={<Card><LoadingState label="Koostan keeleprofiili…" /></Card>}><KeeleprofiilTab student={student} lessons={state.lessons} user={currentUser} isAdmin={canAssignTeacher} keep={keepWork} homeworkApi={homeworkApi} recordingApi={recordingApi} /></Suspense>
         ) : null}
 
         {activeTab === 'lessons' ? (
