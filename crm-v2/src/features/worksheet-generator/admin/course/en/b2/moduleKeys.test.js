@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import * as mod01 from './module01.js';
 import * as mod02 from './module02.js';
 import * as mod03 from './module03.js';
+import * as mod04 from './module04.js';
 import { moduleSheets } from '../../registry.js';
 import { answerKeyOf } from '../../../../../worksheet-studio/engine/answerKey.js';
 
 // English B2 (course enb2): every sheet is English, and the teacher's key (Russian, as in English B1) explains every
 // item of every task that has items; a task with only a teacher's note (speaking, role cards) needs no lines.
-describe.each([['English B2 module 1', mod01], ['English B2 module 2', mod02], ['English B2 module 3', mod03]])('%s', (_, mod) => {
+describe.each([['English B2 module 1', mod01], ['English B2 module 2', mod02], ['English B2 module 3', mod03], ['English B2 module 4', mod04]])('%s', (_, mod) => {
   const sheets = Object.values(moduleSheets(mod)).flatMap((phases) => Object.values(phases));
   const tasks = sheets.flatMap((doc) => answerKeyOf(doc));
 

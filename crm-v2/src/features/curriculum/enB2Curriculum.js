@@ -9,7 +9,7 @@
 export const EN_B2_CURRICULUM_ID = 'en-b2-v1';
 export const EN_B2_CURRICULUM_TITLE = 'KeeleSepp English B2';
 export const EN_B2_LEVEL = 'English B2';
-export const EN_B2_VERSION = '2026-12-10.2';
+export const EN_B2_VERSION = '2026-12-11.1';
 export const EN_B2_LESSONS = 50;
 
 // the module plan (§5): title, stage, the module's goal; `lessons`: [title, focus] as each module is written
@@ -35,7 +35,13 @@ export const EN_B2_MODULES = Object.freeze([
     ['A greener school', 'a school green audit; wish / if only / would rather; two photos (exam speaking task 1); a school eco-plan presented to the class council (project).'],
     ['Module check: living with nature', 'one task of each exam part on people and the environment: listening task 5, reading task 5.2, a short report and two photos, with the parallel of the cold task of lesson 11.'],
   ] },
-  { number: 4, title: 'Science around us', stage: 'English B2-', goal: 'Discoveries, medicine, Estonian science and technology; the passive in all tenses, have something done.', lessons: [] },
+  { number: 4, title: 'Science around us', stage: 'English B2-', goal: 'Discoveries, medicine, Estonian science and technology; the passive in all tenses, have something done.', lessons: [
+    ['Science you use every day', 'everyday science and Estonian research (topic page); the passive in all tenses; a science presenter\'s answers and the questions (exam listening task 4); explaining an invention to younger pupils.'],
+    ['Two discoveries', 'penicillin and Öpik\'s comet cloud, two texts in a jigsaw; it is said / is believed to (have done); a gapped text on how medicines are tested (exam reading task 5.1).'],
+    ['Meet a scientist', 'a radio interview at a gene centre; have / get something done; word formation (exam reading task 6); interviewing a scientist; a letter to a research lab (exam writing task 1).'],
+    ['What does our class think about science?', 'a survey report on trust in science; the passive with modals, present and past; a topic card (exam speaking task 2); a class survey.'],
+    ['Module check: science around us', 'one task of each exam part on science and technology: listening task 4, reading task 5.1, a 120-word letter and a topic card, with the parallel of the cold task of lesson 16.'],
+  ] },
   { number: 5, title: 'Media and truth', stage: 'English B2-', goal: 'News, social media, fact and persuasion, AI and data; reported speech and reporting verbs.', lessons: [] },
   { number: 6, title: 'Estonia in the world', stage: 'English B2-', goal: 'The e-state, the EU, migration and Estonia\'s image; relative and participle clauses, articles; full mock 1.', lessons: [] },
   { number: 7, title: 'Culture and creativity', stage: 'English B2', goal: 'Books, film, music and art, comparing works; modal perfects, adjective order and intensifiers.', lessons: [] },
