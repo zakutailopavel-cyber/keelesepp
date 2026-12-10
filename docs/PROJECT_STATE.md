@@ -9,6 +9,13 @@
 - Järgmine ohutu samm: kontrollija vaatab PR-i üle; siis tavaline väljalase (reegleid/funktsioone pole).
 - Kontrollija (2026-12-10): **mitte ühendada** enne parandusi. (1) Päris brauseris kustutab DOM-kuulajas tehtud `setState` teksti (esimene täht kaob; telefoniklaviatuuri kompositsioon dubleerib sõnu; CI `sheet-layout` punane) — kontrollitud parandus: `~/.keelesepp-helpers/office/shared/kontrollija-1692/lost-chars-fix.patch`. (2) Enne „Sulge” viimase 10 s loendurid ei salvestu → vale „Kontrolli”. (3) Juba alustatud töö vana tekst loetakse „väljaspool ajaarvestust” + vale kiirus. Tehtud siin: trükitud märgid loetakse välja kasvu järgi (+ test).
 - Arendaja (2026-12-10), kontrollija 3 blokeerijat parandatud: (1) `setMeta`/kella start/kleepimise teade DOM-kuulajast `setTimeout(…,0)` kaudu (kontrollija patch) — tekst ei kao ega dubleeru; (2) „Alusta” / esimese tähe hetkel olemasolev kirjaliku ülesande tekst salvestub `pre: {words, chars}`; seda ei kontrollita ega arvestata kiirusesse, õpetajale neutraalne rida „Kirjutatud enne ajaarvestuse algust: N sõna”; (3) iga teksti lisav sisestus märgib loendurid salvestamiseks (`dirty`) → lähevad sama autosalvestusega, varane „Sulge” ei anna vale „Kontrolli”. Testid: vitest worksheet-studio+homework+learner 134 faili / 1024 testi ✓; uued päris brauseri testid `e2e/layout/sheets.spec.cjs` › Ajaarvestus (4) — ilma parandusteta kõik punased, parandustega layout 46/46 ✓; eslint 0 viga (118 vana hoiatust); build ✓. Järgmine samm: kontrollija kordusülevaade #1692.
+## 2026-12-10 — Avalik sait: „Loo konto” nupp eesti lehtedel (agent/site-register-button)
+
+- Kontrollitud main: fba1474 (2026-12-10). Omanik: „Да” (uued õpilased peavad registreerimise leidma sama lihtsalt kui sisselogimise).
+- Tehtud: 10 eesti lehte + ru/lasteklubi.html — päises „Loo konto” (laiadel ekraanidel ≥ 1321 px, sinine tekstilink „Logi sisse” kõrval) ja mobiilimenüüs eraldi nupp „Loo konto” (`.mreg`). Link: crm.epkoolitus.ee/registreeru. site.css: 5 rida. Vene avaleht (ru/index.html) oli juba „Создать кабинет”.
+- Kontroll: Playwright kuvatõmmised 1440 / 1280 / 390 + mobiilimenüü; päis ei lähe üle ääre.
+- Risk: väike, ainult staatiline HTML/CSS. Avaldamine www: vercel CLI (www-deploy-cli).
+- Järgmine samm: pärast avaldamist kontrollida www.epkoolitus.ee päist.
 
 ## 2026-12-10 — Õpetajate tunnikvaliteet v2: metodisti parandused koodis (agent/teacher-quality-v2)
 
