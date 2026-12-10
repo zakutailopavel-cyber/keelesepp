@@ -79,11 +79,13 @@ function repairs(a, b) {
 }
 // how many words of `a` are in `b` (in some form)
 const matched = (a, b) => { const B = bag(b); return bag(a).filter((w) => B.some((x) => sameWord(w, x))).length; };
+const UNSURE_SHARE = 1 / 3; // more unsure words than this share (and more than one) → the sentence is misheard, not judged
 const ECHO_MS = 20000; // the learner repeats the teacher's line within this time
 const SELF_FIX_MS = 30000; // the learner says the sentence again, corrected, within this time (the teacher may help between)
 
-function learnerSentences(transcript = [], lang = 'et', forms = null) {
-  const all = rawLearnerSentences(transcript, lang, forms);
+// isRead (readAloud.js readMatcher, 2026-12-10): a sentence read aloud from the lesson's worksheets is not judged
+function learnerSentences(transcript = [], lang = 'et', forms = null, { isRead = null } = {}) {
+  const all = rawLearnerSentences(transcript, lang, forms, isRead);
   const teacher = transcript.filter((l) => l.speaker === 'teacher');
   return all.filter((s, i) => {
     // an echo: the teacher said (almost) the same just before — repeating or reading after the teacher
@@ -97,18 +99,28 @@ function learnerSentences(transcript = [], lang = 'et', forms = null) {
   }).slice(0, MAX_SENTENCES);
 }
 
-function rawLearnerSentences(transcript = [], lang = 'et', forms = null) {
+// isRead is applied here, before the cap: sheet sentences read aloud must not use up the places of the learner's own
+function rawLearnerSentences(transcript = [], lang = 'et', forms = null, isRead = null) {
   const out = [];
   for (const line of transcript) {
     if (line.speaker !== 'student') continue;
     if (line.lang ? line.lang !== lang : CYRILLIC.test(line.text)) continue;
-    // the transcriber was unsure of a word: the line may be misheard, so it is not judged
-    if (line.unsure?.length) continue;
+    // 2026-12-10 (analyzer check): a line with words the transcriber was unsure of is no longer skipped whole — about
+    // half of a learner's lines have one, and exactly there the learner's real errors were. Per sentence: too many unsure
+    // words (more than a third, and more than one) → misheard, not judged; a few → judged, and its error is marked
+    // `unsure` (the CRM shows „kontrolli salvestisest” and keeps it out of homework, Harjuta and the after-lesson list)
+    const unsureAt = new Set(Array.isArray(line.unsure) ? line.unsure : []);
+    let first = 0; // index of the sentence's first word in `line.text.split(' ')` (lib.js parseWhisperJson)
     for (const sentence of String(line.text).split(/(?<=[.!?…])\s+/)) {
+      const n = sentence.split(' ').length;
+      const unsure = [...unsureAt].filter((i) => i >= first && i < first + n).length;
+      first += n;
       const text = sentence.trim();
       if (words(text).length < 2 || CYRILLIC.test(text) || !/\p{L}/u.test(text)) continue;
+      if (unsure > 1 && unsure / words(text).length > UNSURE_SHARE) continue;
       if (lang === 'et' && (!looksEstonian(text) || isFormList(text) || !knownEnough(text, forms))) continue;
-      out.push({ startMs: line.startMs, text, unsure: false });
+      if (isRead && isRead(text)) continue;
+      out.push({ startMs: line.startMs, text, unsure: unsure > 0 });
       if (out.length >= MAX_SENTENCES * 2) return out;
     }
   }
@@ -187,7 +199,7 @@ function teacherRecasts(transcript = [], lang = 'et', forms = null) {
       }
       if (corrected) break;
     }
-    if (corrected) out.push({ startMs: s.startMs, said: s.text, corrected, kind: errorKind(s.text, corrected), source: 'teacher' });
+    if (corrected) out.push({ startMs: s.startMs, said: s.text, corrected, kind: errorKind(s.text, corrected), source: 'teacher', ...(s.unsure ? { unsure: true } : {}) });
   }
   return out;
 }
@@ -501,7 +513,8 @@ function petLessonStats({ parts = [], transcript = [], errors = [], lang = 'et' 
   const first = parts[0] || {};
   if (!first.studentUid || !first.studentId) return null;
   const { words: all, langWords } = learnerSpeech(transcript, lang);
-  const longest = learnerSentences(transcript, lang).reduce((max, s) => Math.max(max, words(s.text).length), 0);
+  // parents see „Pikim lause”: only sentences the transcriber was sure of (a misheard one would inflate it)
+  const longest = learnerSentences(transcript, lang).filter((s) => !s.unsure).reduce((max, s) => Math.max(max, words(s.text).length), 0);
   const ends = parts.map((p) => Date.parse(p.endedAt || p.updatedAt || p.startedAt || '') || 0);
   const minutes = Math.max(0, Math.round((Math.max(...ends) - (Date.parse(first.startedAt || '') || 0)) / 60000));
   // the main topic is counted without the sentences the teacher marked „Pole viga”
@@ -600,7 +613,8 @@ function ekiGrammar(profile, key) {
 // after-lesson list) or noise (taken out, kept in review.dropped for checking). The teacher's recasts are not sent: they
 // are the most reliable errors. Its own corrections are not used: in tests its Estonian was weaker than the GEC model's.
 function reviewPrompt(items = []) {
-  const list = items.map((e, i) => `${i + 1}. сказал(а): «${e.said}» → исправлено: «${e.corrected}»`).join('\n');
+  // an error from a sentence with unsure words (2026-12-10) is marked, so the model weighs a possible mishearing
+  const list = items.map((e, i) => `${i + 1}. сказал(а): «${e.said}» → исправлено: «${e.corrected}»${e.unsure ? ' (распознавание неуверенное)' : ''}`).join('\n');
   return `Ты опытный преподаватель эстонского языка. Ниже автоматические исправления речи ученика на уроке. Фразы получены распознаванием речи, поэтому часть «ошибок» — ошибки распознавания (бессмыслица, обрывки, повторы, русские слова) или неудачные исправления.
 Для КАЖДОЙ строки верни вердикт:
 - "real" — настоящая ошибка ученика, исправление верное;
