@@ -334,3 +334,10 @@ export function timeReport(doc, answers = {}) {
     verdict,
   };
 }
+
+// which written task the clock is on: { n: 2, of: 2 } — the clock and the thin top bar show the same number
+export function clockPlace(clock, tasks) {
+  const writing = tasks.filter((t) => t.writing);
+  const n = clock ? writing.findIndex((t) => t.id === clock.blockId) : -1;
+  return n >= 0 ? { n: n + 1, of: writing.length } : null;
+}

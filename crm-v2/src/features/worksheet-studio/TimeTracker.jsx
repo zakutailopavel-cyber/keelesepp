@@ -2,6 +2,7 @@
 // the current task's time (of its suggested time, when the sheet gives one) and the total. docs/AJAARVESTUS.md
 import { Lock, Play } from 'lucide-react';
 import { formatClock } from './engine/metaKeys.js';
+import { clockPlace } from './engine/timeLog.js';
 import './timeTracking.css';
 
 export function TimeTrackerStart({ tasks, minutes, onStart }) {
@@ -26,13 +27,13 @@ export function TimeTrackerClock({ clock, tasks, minutes, pasteNote = false, don
   const limit = task?.minutes ? task.minutes * 60 : 0;
   const share = limit ? Math.min(100, Math.round((clock.task / limit) * 100)) : 100;
   const writing = tasks.filter((t) => t.writing);
-  const place = task ? writing.findIndex((t) => t.id === task.id) : -1;
+  const place = clockPlace(clock, tasks);
   return (
     <div className="tt-wrap">
       <div className={`tt-clock ${clock.paused ? 'is-paused' : ''} ${limit && clock.task > limit ? 'is-over' : ''}`} role="timer" aria-live="off">
         <div className="tt-clock__row">
           <div className="tt-clock__task">
-            <span title={task?.title || ''}>{task ? `Ülesanne ${place >= 0 ? `${place + 1} / ${writing.length}` : task.num}` : 'Vali ülesanne ja kirjuta'}{clock.paused ? ' · paus' : ''}</span>
+            <span title={task?.title || ''}>{task ? `Ülesanne ${place ? `${place.n} / ${place.of}` : task.num}` : 'Vali ülesanne ja kirjuta'}{clock.paused ? ' · paus' : ''}</span>
             <b>{formatClock(task ? clock.task : 0)}{limit ? <small> / {formatClock(limit)}</small> : null}</b>
           </div>
           <div className="tt-clock__total">

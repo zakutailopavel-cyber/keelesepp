@@ -1,7 +1,7 @@
 import { Line, Md } from '../ui.jsx';
 import { norm, splitList } from '../schema.js';
 import { Text, Area, Num, Rows } from '../../editor/fields.jsx';
-import { WrittenMeta, useWrittenStyle } from '../writtenStyle.jsx';
+import { WrittenMeta, useWrittenStyle, wordGoal, wordsPart } from '../writtenStyle.jsx';
 
 // Blocks from the owner's Miro worksheet samples (2026-12-03, docs/TEXTBOOK_VISUAL_STYLE.md „Moodne”): an e-mail window,
 // a personal form (Isikuankeet), the end-of-lesson summary with faces and marking the parts of a letter. Open tasks
@@ -33,7 +33,7 @@ export const email = {
             onChange={(e) => ctx.set('text', e.target.value)} aria-label="Kirja tekst" spellCheck={false} />
         </div>
         <div className="ws-mail-foot">
-          {written ? <WrittenMeta parts={[`${count} sõna`, Number(data.minWords) > 0 ? `eesmärk ${data.minWords}${Number(data.maxWords) ? `–${data.maxWords}` : '+'}` : '']} />
+          {written ? <WrittenMeta parts={[wordsPart(count, wordGoal({ minWords: data.minWords, maxWords: data.maxWords }))]} />
             : (ctx.interactive || ctx.review) && Number(data.minWords) > 0
             ? <span className={`ws-pill ${inRange ? 'ok' : 'warn'}`}>Sõnu: {count} / {data.minWords}{Number(data.maxWords) ? `–${data.maxWords}` : '+'}</span>
             : <span />}

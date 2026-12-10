@@ -56,3 +56,8 @@
 
 /* paper and PDF: the clock and the paste line are screen only */
 @media print { .tt-start, .tt-wrap, .tt-lock { display: none !important; } }
+
+/* the sticky clock never hides the start of a task: a card or a field brought into view (scrollIntoView, focus, the
+   next-field jump) stops below it — on a phone below the thin top bar (44 px) and the clock (~96 px), wide below the clock */
+.worksheet-player.ws-doc-player:has(> .tt-wrap) :is(.ws-card, textarea, input) { scroll-margin-top: 120px; }
+.worksheet-player.ws-doc-player.ws-narrow:has(> .tt-wrap) :is(.ws-card, textarea, input) { scroll-margin-top: 164px; }

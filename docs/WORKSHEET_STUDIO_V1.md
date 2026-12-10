@@ -374,7 +374,10 @@ in `answers` (`sheet:$time`), no rules change. Details: `docs/AJAARVESTUS.md`.
 On the learner's own sheet (DocWorksheetPlayer: student, not Live/board, not an e-exam, has a written task) the blocks
 `writing`, `guidedletter`, `examwriting`, `email` are drawn as white paper: a blue kicker „N · TITLE”, the quoted question
 of the instruction in a large serif with a blue bar (`splitPrompt`), the rest grey, ruled lines with black serif text,
-and one line „N SÕNA · EESMÄRK … · SALVESTATUD hh:mm” instead of the pills. `engine/writtenStyle.jsx` holds the context
+and one line of counts instead of the pills: the word target when the task names one (`wordGoal`: `minWords`/`maxWords`,
+else „250–300 sõna” in the instruction) — „19 / 250–300 SÕNA · 2 LAUSET · SALVESTATUD hh:mm” — else the sentence target
+with its unit „19 SÕNA · 2 / 6–8 LAUSET”. While the clock runs, the phone's top bar number is the clock's task
+(`clockPlace`), and cards/fields keep `scroll-margin-top` so the sticky clock never covers a task's start. `engine/writtenStyle.jsx` holds the context
 (off by default), the CSS is screen-only and scoped to `.ws-written-b … .is-written`, so print/PDF, the studio and every
 teacher view keep their look. The Ajaarvestus clock shows one segment per written task (written white, current blue).
 

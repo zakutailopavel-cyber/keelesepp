@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Photo, Speech, Check, Md } from '../ui.jsx';
 import { norm, splitList } from '../schema.js';
 import { Text, Area, Num, ImagePick } from '../../editor/fields.jsx';
-import { WrittenMeta, useWrittenStyle, wordCount } from '../writtenStyle.jsx';
+import { WrittenMeta, useWrittenStyle, wordCount, wordGoal, wordsPart } from '../writtenStyle.jsx';
 
 // Speaking, writing and self-assessment: open tasks. The system measures what it can (duration,
 // sentence count, required words) and leaves the judgement to the teacher.
@@ -87,6 +87,17 @@ const countWriting = (text, data) => {
   return { sentences, used };
 };
 
+// the count line of variant B: the word target when the task names one („19 / 250–300 sõna · 2 lauset”), else the
+// sentence target, always with its unit („19 sõna · 2 / 6–8 lauset”) — a bare „eesmärk 12–30” read as words
+const writingParts = (text, data, c, keywords) => {
+  const goal = wordGoal(data);
+  return [
+    wordsPart(wordCount(text), goal),
+    goal ? `${c.sentences} lauset` : `${c.sentences} / ${data.minSent}–${data.maxSent} lauset`,
+    keywords ? `märksõnu ${c.used.length} / ${data.minKeywords}` : '',
+  ];
+};
+
 export const writing = {
   type: 'writing', label: 'Kirjuta (tekst)', group: 'Kõne ja kirjutamine', icon: 'PenLine', task: true, width: 'half', tone: 'cream',
   answerKeys: () => ['text'],
@@ -103,7 +114,7 @@ export const writing = {
           onChange={(e) => ctx.set('text', e.target.value)} aria-label="Kirjutamise väli" spellCheck={false} />
         {data.img?.src && <img className="ws-note-img" src={data.img.src} alt="" />}
         {written && (ctx.interactive || ctx.review) ? (
-          <WrittenMeta parts={[`${wordCount(text)} sõna`, `${c.sentences} lauset · eesmärk ${data.minSent}–${data.maxSent}`, keywords ? `märksõnu ${c.used.length} / ${data.minKeywords}` : '']} />
+          <WrittenMeta parts={writingParts(text, data, c, keywords)} />
         ) : (ctx.interactive || ctx.review) && (
           <div className="ws-counters">
             <span className={`ws-pill ${c.sentences >= data.minSent && c.sentences <= data.maxSent ? 'ok' : 'warn'}`}>Lauseid: {c.sentences} / {data.minSent}–{data.maxSent}</span>

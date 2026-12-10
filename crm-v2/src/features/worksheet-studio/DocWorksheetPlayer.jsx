@@ -29,7 +29,7 @@ import { mistakesOf } from './engine/mistakes.js';
 import AnswerFontMenu from './AnswerFontMenu.jsx';
 import { announcePractice } from '../practice/events.js';
 import { START_KEY, examLockBlock, formatClock, partScore } from './engine/examMode.js';
-import { hasWritingTask, sheetTasks, suggestedMinutes } from './engine/timeLog.js';
+import { clockPlace, hasWritingTask, sheetTasks, suggestedMinutes } from './engine/timeLog.js';
 import { useTimeTracking } from './useTimeTracking.js';
 import { TimeTrackerClock, TimeTrackerLock, TimeTrackerStart } from './TimeTracker.jsx';
 import { WrittenStyleContext } from './engine/writtenStyle.jsx';
@@ -64,12 +64,14 @@ async function persistRecordings({ doc, answers, assignment, repository }) {
 }
 
 // The one thin line that stays on top of the column: how far she is and whether her work is safe.
-export function FlowBar({ answered, total, state = 'idle', time = '', saved = false, tools = null }) {
+// current: { n, of } while the written-work clock runs — the number then names the task she is on, the same as the
+// clock's „Ülesanne n / of” (TimeTracker.jsx, engine/timeLog.js); the blue track still fills by the answered tasks
+export function FlowBar({ answered, total, state = 'idle', time = '', saved = false, tools = null, current = null }) {
   const offline = globalThis.navigator?.onLine === false;
   const text = state === 'failed' ? (offline ? 'Võrku pole · salvestan, kui võrk tuleb' : 'Ei salvestunud · proovin uuesti') : state === 'saving' ? 'Salvestan…' : saved || state === 'saved' ? `Salvestatud${time ? ` ${time}` : ''}` : '';
   return (
     <div className="ws-flow-bar">
-      <b aria-label={`Vastatud ${answered}, kokku ${total}`}>{answered}/{total}</b>
+      {current ? <b aria-label={`Ülesanne ${current.n}, kokku ${current.of}`}>{current.n}/{current.of}</b> : <b aria-label={`Vastatud ${answered}, kokku ${total}`}>{answered}/{total}</b>}
       <span className="ws-flow-track" aria-hidden="true"><i style={{ width: `${total ? Math.round((answered / total) * 100) : 0}%` }} /></span>
       <span className={`ws-flow-save is-${state}`} role={state === 'failed' ? 'alert' : undefined}>{text}</span>
       {tools}
@@ -374,7 +376,8 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   // the exam part's clock, always in sight (sticky); a teacher's preview shows it without the lock
   const clockOn = Boolean(lockBlock) && !readOnly && !submitted && !board && Boolean(startedAt);
   const examClock = clockOn ? <ExamClockBar left={secondsLeft} preview={isStaff} over={timeUp} /> : null;
-  const flowBar = flow && !review ? <FlowBar answered={progress.answered} total={progress.total} state={saveState} time={autosaved} saved={draftSaved} tools={<>{examClock}<AnswerFontMenu /></>} /> : null;
+  const trackPlace = trackOn && tracking.started ? clockPlace(tracking.clock, trackTasks) : null;
+  const flowBar = flow && !review ? <FlowBar answered={progress.answered} total={progress.total} current={trackPlace} state={saveState} time={autosaved} saved={draftSaved} tools={<>{examClock}<AnswerFontMenu /></>} /> : null;
   const timeTracker = !trackOn ? null : tracking.started
     ? <TimeTrackerClock clock={tracking.clock} tasks={trackTasks} minutes={trackMinutes} pasteNote={tracking.pasteNote} done={doneTasks} />
     : <TimeTrackerStart tasks={trackTasks} minutes={trackMinutes} onStart={tracking.start} />;
