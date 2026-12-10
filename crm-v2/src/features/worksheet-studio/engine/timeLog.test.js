@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { answerProgress, checkDocument } from './registry.js';
 import {
   IDLE_MS, TIME_KEY, activity, blocked, clock, hasWritingTask, input, parseWindows, sheetTasks, snapshot, startLog,
-  startTracker, suggestedMinutes, tick, timeReport, visibility,
+  startTracker, suggestedMinutes, tick, timeReport, visibility, writtenText,
 } from './timeLog.js';
 
 const doc = {
@@ -197,5 +197,37 @@ describe('the teacher report', () => {
     const r = timeReport(doc, { [TIME_KEY]: log });
     expect(r).not.toBeNull();
     expect(r.activeMin).toBe(0);
+  });
+});
+
+describe('kontrollija #1692', () => {
+  it('every typed character marks the counters for saving (closing early keeps them)', () => {
+    let s = startTracker(startLog(T0), T0);
+    s = input(s, sec(1), { inserted: 3, keyed: true, blockId: 'w1' });
+    expect(s.dirty).toBe(true);
+    expect(snapshot(s).typed).toBe(3);
+    // a focus change without text is no change of the counters
+    expect(input({ ...s, dirty: false }, sec(2), { inserted: 0, blockId: 'w2' }).dirty).toBe(false);
+  });
+
+  it('text written before the clock started is „written before”: not checked, not in the speed', () => {
+    const old = Array.from({ length: 100 }, () => 'vana').join(' ');
+    const before = writtenText(doc, { 'w1:text': old, 'g:0': 'olen' });
+    expect(before).toEqual({ words: 100, chars: 400 });
+    const log0 = startLog(T0, before);
+    expect(log0.pre).toEqual({ words: 100, chars: 400 });
+    expect(startLog(T0, { words: 0, chars: 0 }).pre).toBeUndefined();
+    // 2 minutes of typing 10 new words (one character a second)
+    let s = startTracker(log0, T0);
+    s = typeFor(s, 'w1', 0, 120);
+    const text = `${old} ${Array.from({ length: 10 }, () => 'uus').join(' ')}`;
+    const r = timeReport(doc, { 'w1:text': text, [TIME_KEY]: snapshot(s) });
+    expect(r.preWords).toBe(100);
+    expect(r.untracked).toBe(0);
+    expect(r.wpm).toBe(5);
+    expect(r.verdict.ok).toBe(true);
+    // the same text without „pre” (the old behaviour) would have been checked
+    const bad = timeReport(doc, { 'w1:text': text, [TIME_KEY]: { ...snapshot(s), pre: undefined } });
+    expect(bad.verdict.ok).toBe(false);
   });
 });

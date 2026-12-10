@@ -194,7 +194,7 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   // a guest of a link). The log is a bookkeeping value with the answers: it never starts the exam clock.
   const setMeta = useCallback((key, value) => { edited.current = true; setAnswers((a) => ({ ...a, [key]: value })); }, []);
   const trackOn = isStudent && !review && !board && !inline && hasWritingTask(doc);
-  const tracking = useTimeTracking({ enabled: trackOn, answers, setMeta, canvasRef });
+  const tracking = useTimeTracking({ enabled: trackOn, answers, setMeta, canvasRef, doc });
   const trackTasks = useMemo(() => (trackOn ? sheetTasks(doc) : []), [trackOn, doc]);
   const trackMinutes = useMemo(() => (trackOn ? suggestedMinutes(doc) : 0), [trackOn, doc]);
 

@@ -7,7 +7,7 @@
 //   - every closed 10-second window is written into the answers, so the autosave stores it with them.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  TIME_KEY, activity, blocked, clock, focusTask, input, isLog, snapshot, startLog, startTracker, tick, visibility,
+  TIME_KEY, activity, blocked, clock, focusTask, input, isLog, snapshot, startLog, startTracker, tick, visibility, writtenText,
 } from './engine/timeLog.js';
 
 const FIELD = 'textarea, input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]), [contenteditable="true"]';
@@ -17,8 +17,9 @@ const lengthOf = (el) => String(el?.value ?? el?.textContent ?? '').length;
 const NOTE_MS = 4000;
 
 // enabled: a learner's own sheet with a written task, not submitted. setMeta(key, value) stores a bookkeeping value with
-// the answers (no exam clock start, no „answered”). canvasRef: the sheet's element.
-export function useTimeTracking({ enabled, answers, setMeta, canvasRef }) {
+// the answers (no exam clock start, no „answered”). canvasRef: the sheet's element. doc: the sheet (the text already
+// written in its written tasks when the clock starts is remembered as „written before”, docs/AJAARVESTUS.md).
+export function useTimeTracking({ enabled, answers, setMeta, canvasRef, doc }) {
   const stored = isLog(answers?.[TIME_KEY]) ? answers[TIME_KEY] : null;
   const started = Boolean(stored);
   const state = useRef(null);
@@ -27,22 +28,27 @@ export function useTimeTracking({ enabled, answers, setMeta, canvasRef }) {
   const noteTimer = useRef(null);
   const setMetaRef = useRef(setMeta);
   useEffect(() => { setMetaRef.current = setMeta; }, [setMeta]);
+  // the answers as React has them: inside the input listener this is the text before the keystroke being handled
+  const answersRef = useRef(answers);
+  const docRef = useRef(doc);
+  useEffect(() => { answersRef.current = answers; docRef.current = doc; }, [answers, doc]);
 
   // keep the stored log in step with the tracker (only when something new was closed)
   const flush = useCallback(() => {
     const s = state.current;
     if (!s || !s.dirty) return;
     state.current = { ...s, dirty: false };
-    setMetaRef.current(TIME_KEY, snapshot(s));
+    const log = snapshot(s);
+    // never set state inside a DOM listener: it would run before React's onChange and reset the field
+    setTimeout(() => setMetaRef.current(TIME_KEY, log), 0);
   }, []);
 
   const start = useCallback(() => {
     if (state.current) return;
     const now = Date.now();
-    const log = startLog(now);
+    const log = startLog(now, writtenText(docRef.current, answersRef.current));
     state.current = startTracker(log, now);
-    setMetaRef.current(TIME_KEY, log);
-    setView(clock(state.current, now));
+    setTimeout(() => { setMetaRef.current(TIME_KEY, log); setView(clock(state.current, now)); }, 0);
   }, []);
 
   // a log stored earlier (a reload, another day): go on counting from it
@@ -65,7 +71,7 @@ export function useTimeTracking({ enabled, answers, setMeta, canvasRef }) {
       if (!state.current) start();
       state.current = blocked(state.current, Date.now());
       flush();
-      setPasteNote(true);
+      setTimeout(() => setPasteNote(true), 0);
       clearTimeout(noteTimer.current);
       noteTimer.current = setTimeout(() => setPasteNote(false), NOTE_MS);
     };
