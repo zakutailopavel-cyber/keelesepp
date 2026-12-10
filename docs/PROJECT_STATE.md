@@ -11,6 +11,7 @@
 - Piirangud: enamikul õpilastel 1–3 teksti → „esialgne”; vigu loeb reeglistik (õigekirja pole); kodutöö võib olla abiga kirjutatud; AI/tõlkija tuvastust (omaniku otsus) selles PR-is pole; pilootõpilaste tabel KEELEPROFIIL-is on revision 0 järgi (prod'i uuesti ei loetud).
 - Käsitsi värav: production'i kirjutamine (`--write`, `WRITING_PROFILES=on`) ainult omaniku uue selge „jah”-i järel; vana „jah” ei kehti.
 - Järgmine ohutu samm: kontrollija vaatab PR #1678 üle.
+- Kontrollija (2026-12-10): võib ühendada. EVKK tekstid uuesti profileeritud (1652, erinevusi 0), vitest 486/486, transkribeerija 75/75, pytest 32/32, lint 0 viga, build ✓. Parandatud: `WRITING_PROFILE_VERSION` tõstmisel loetakse ka `seen.json`-is olevad tööd uuesti (+ test).
 ## 2026-12-10 — Õpetajate tunnikvaliteet v2: metodisti parandused koodis (agent/teacher-quality-v2)
 
 - Main kontrollitud: fec5f4d (2026-12-10, PR #1685 ühendatud). Haru `agent/teacher-quality-v2`, draft-PR. Roll arendaja. Ainult `tools/teacher-quality/*` + `docs/TEACHER_QUALITY.md` + see kirje; CRM, reeglid, funktsioonid ja Firestore'i andmed muutmata; deploy'd pole vaja; launchd-tööd ei installitud, õpetajatele midagi ei saadetud.
