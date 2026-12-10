@@ -362,6 +362,13 @@ Owner: printed / A4 pages must not end half empty. `engine/Sheet.jsx` measures e
   with its first part).
 - No block is ever moved past another (no reordering). Known gap: a vocabulary + scheme pair still moves whole.
 
+## Ajaarvestus in written homework (2026-12-10, agent/ajaarvestus)
+
+A learner's homework sheet with a written task gets „Alusta”, a clock (current task / total, suggested time from the
+block field „Soovituslik aeg, min”) and paste/drop blocked; the teacher's review shows active time, pauses, minutes and
+words per task, speed, paste tries, leaves, a time line and „iseseisev / kontrolli”. The log is a `$` bookkeeping value
+in `answers` (`sheet:$time`), no rules change. Details: `docs/AJAARVESTUS.md`.
+
 ## Not in this slice
 
 1. (done in slice 2)

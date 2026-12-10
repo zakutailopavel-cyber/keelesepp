@@ -118,6 +118,7 @@ export const writing = {
   Editor: ({ data, set }) => (
     <>
       <Num label="Ridu lehel" value={data.lines} max={20} onChange={(v) => set({ lines: v })} />
+      <Num label="Soovituslik aeg, min (0 = pole)" value={data.minutes} min={0} max={240} onChange={(v) => set({ minutes: v })} />
       <div className="ed-row"><Num label="Min lauseid" value={data.minSent} max={40} onChange={(v) => set({ minSent: v })} /><Num label="Max lauseid" value={data.maxSent} max={60} onChange={(v) => set({ maxSent: v })} /></div>
       <Area label="Märksõnad, mida kasutada" value={data.keywords} onChange={(v) => set({ keywords: v })} hint="Komaga. Õpilane näeb, mitu ta kasutas." />
       <Num label="Min märksõnu" value={data.minKeywords} min={0} max={20} onChange={(v) => set({ minKeywords: v })} />

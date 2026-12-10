@@ -326,6 +326,7 @@ export const examwriting = {
   Editor: ({ data, set }) => (
     <>
       <Select label="Žanr" value={data.genre} onChange={(genre) => set({ genre })} options={Object.entries(WRITING_GENRES)} />
+      <Num label="Soovituslik aeg, min (0 = pole)" value={data.minutes} min={0} max={240} onChange={(v) => set({ minutes: v })} />
       <Area label="Olukord" value={data.situation} onChange={(situation) => set({ situation })} />
       <Text label="Kiri: teema (e-eksam 1. ülesanne)" value={data.letterSubject} onChange={(letterSubject) => set({ letterSubject })} />
       <Rows label="Kiri: laused ja märkmed servas" rows={data.letter || []} onChange={(letter) => set({ letter })} make={() => ({ text: '', note: '', side: 'right' })} addLabel="Lisa kirja rida" max={20}
