@@ -89,6 +89,14 @@ export function buildWeek(recordings, { from, to, sheets = new Map(), teacherErr
     waiting: recordings.filter((r) => r.status === 'uploaded' || r.status === 'transcribing').length };
 }
 
+// the report holds names and quotes: never inside a git checkout (this repository is public), also for a relative path
+export function insideGit(dir) {
+  for (let d = resolve(dir); ; d = dirname(d)) {
+    if (existsSync(join(d, '.git'))) return true;
+    if (d === dirname(d)) return false;
+  }
+}
+
 // ── prod (read-only) ──
 const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : null; };
 const FIELDS = ['status', 'language', 'teacherUid', 'teacherName', 'studentId', 'studentName', 'invitationId', 'startedAt', 'title', 'transcript', 'analysis'];
@@ -110,7 +118,8 @@ async function sheetsOf(db, lessons) {
           .select('liveRoomKey', 'liveOpenedAt', 'worksheetDoc', 'worksheetData', 'lessonTitle', 'title').get();
         cache.set(l.studentId, snap.docs.map((d) => ({ id: d.id, ...d.data() })));
       }
-      const as = lessonAssignments(cache.get(l.studentId), { roomKey, startedAt: l.startedAt });
+      // recentDays 0: the sheets of THIS lesson only (the transcriber also takes the last 14 days, for reading aloud)
+      const as = lessonAssignments(cache.get(l.studentId), { roomKey, startedAt: l.startedAt, recentDays: 0 });
       const texts = [...new Set(as.flatMap((a) => worksheetTexts(a.worksheetDoc?.blocks?.length ? a.worksheetDoc : a.worksheetData)))];
       const title = [...new Set(as.map((a) => a.lessonTitle || a.title).filter(Boolean))].join(' + ');
       out.set(l.id, { texts, title });
@@ -143,8 +152,8 @@ async function main() {
   const days = Number(arg('--days')) || 7;
   const to = arg('--to') ? new Date(`${arg('--to')}T23:59:59`) : new Date();
   const from = new Date(to.getTime() - days * 864e5);
-  const outDir = arg('--out') || join(homedir(), '.keelesepp-helpers/office/shared/teacher-quality');
-  if (outDir.startsWith(ROOT)) { console.error('refusing to write the report inside the repository (names, quotes)'); process.exit(1); }
+  const outDir = resolve(arg('--out') || join(homedir(), '.keelesepp-helpers/office/shared/teacher-quality'));
+  if (insideGit(outDir)) { console.error('refusing to write the report inside a git repository (names, quotes)'); process.exit(1); }
   const admin = loadAdmin();
   if (!admin.apps.length) admin.initializeApp();
   const db = admin.firestore();

@@ -7,7 +7,7 @@ import {
   strengthsAndGrowth, turnsOf,
 } from './metrics.mjs';
 import { clearFormError, teacherSentences } from './teacherGec.mjs';
-import { buildWeek, lessonsFrom, markGroupDuplicates } from './weekly.mjs';
+import { buildWeek, insideGit, lessonsFrom, markGroupDuplicates } from './weekly.mjs';
 import { renderHtml, renderMarkdown } from './report.mjs';
 
 const T = (s, e, text, lang) => ({ speaker: 'teacher', startMs: s * 1000, endMs: e * 1000, text, ...(lang ? { lang } : {}) });
@@ -182,4 +182,9 @@ test('the week: teachers, school average, examples and the report text', () => {
 test('aggregate ignores lessons with too little text', () => {
   const short = { metrics: lessonMetrics(lesson().slice(0, 3), { lang: 'et' }) };
   assert.equal(aggregate([short]).analysed, 0);
+});
+
+test('the report is never written inside a git checkout, also with a relative path', () => {
+  assert.equal(insideGit('tools/teacher-quality/out'), true);
+  assert.equal(insideGit('/'), false);
 });
