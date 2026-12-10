@@ -489,6 +489,66 @@ Findings:
 - Next lever for accuracy (not tested here): language routing — 54 % of chunks went to the Russian model; some learner
   Estonian ends up in Russian/Latin mixes („Lišnje skala”). A check needs a human listener.
 
+### Round 2 — decoding, VAD, recording, ESPnet, teacher post-correction, fine-tune (2026-12-10)
+
+Same method (copy in `/tmp`, `nice`, launchd / `app/` untouched), a bigger Estonian sample: 7 lessons, 3 teachers,
+28 files (2 parts × 2 tracks), 535 Estonian chunks = 34.8 min of Estonian speech (teacher 2 144 words, learner 1 364).
+Every variant transcribed the same 535 chunks; the base reproduced the per-chunk production output exactly.
+Mini-reference: 16 snippets, 228 words (10 teacher, 6 learner), written by the agent from the outputs (Whisper + ESPnet)
+and grammar **without listening**; 10 unclear snippets left out. It is built mostly from the base, so every variant that
+differs is penalised: a variant must beat the base clearly to count.
+
+| Variant | WER ref | Differs from base (teacher / learner) | Unsure p<0.4 (t / l) | Non-words (t / l) | Verdict |
+|---|---|---|---|---|---|
+| Base: `-bs 5 -bo 5`, fallback, `-mc 0 -sns` | **6.6 %** | — | 5.1 / 5.6 % | 3.6 / 7.9 % | keep |
+| `-bs 1` (greedy) | 7.0 % | 8.3 / 11.7 % | 4.9 / 5.4 % | 3.6 / 8.4 % | no |
+| `-bs 8` | 7.0 % | 6.7 / 7.6 % | 5.3 / 5.8 % | 4.4 / 7.9 % | no |
+| `-bo 1` | 6.6 % | 1.0 / 1.4 % | 5.0 / 5.6 % | same | no effect |
+| `-nf` (no temperature fallback) | 6.6 % | 5.1 / 13.7 % | 7.8 / 12.9 % | 3.4 / 7.7 % | no (learner unsure doubles) |
+| `-et 2.8` | 6.6 % | 0 / 0.4 % | same | same | no effect |
+| `-lpt -0.5` | 8.3 % | 6.2 / 9.1 % | 2.2 / 2.1 % | 3.6 / 8.5 % | no |
+| without `-sns` | 6.6 % | 3.6 / 1.0 % | 5.2 / 5.5 % | 4.0 / 7.8 % | no |
+| previous chunk of the same file as prompt, `-mc 64` | 9.6 % | 21 / 30 % | 6.9 / 9.1 % | 3.9 / 8.5 % | no (drops text) |
+| VAD `-vt 0.35` | 8.8 % | | 5.3 / 5.3 % | 4.2 / 7.2 % | no |
+| chunks ≤ 15 s | 7.0 % | | 5.0 / 5.6 % | 3.3 / 8.3 % | no |
+| longer chunks (gap 3 s, ≤ 28 s) | 18.0 %* | | 5.7 / 6.2 % | 4.2 / 6.3 % | no |
+| chunk padding 500 ms | 11.8 %* | | 4.7 / 5.0 % | 3.2 / 7.8 % | no |
+| TalTech ESPnet conformer (CPU, Python 3.11 venv in `/tmp`) | 11.8 % | 29 / 52 % | — | 3.6 / 6.2 % | no |
+| ESPnet + its LM (0.3) | 11.0 % | 29 / 50 % | — | 2.8 / 4.2 % | no |
+| one more Opus pass 16 / 32 / 64 kbps | 9.6 / 9.2 / 8.8 % | 13–19 / 10–13 / 7–10 % | ≈ | ≈ | see recording |
+
+\* chunk variants are scored by word time inside the base chunk; the edges add some error.
+
+- **Decoding:** nothing beats the production flags. Beam / best-of / thresholds change a few words either way.
+- **Speed:** a batch run (one model load for all chunks) was x5.8 of Estonian speech vs x3.8 per chunk — the resident
+  model (`whisper-server`) is still the speed lever, not accuracy.
+- **Recording at the source (proposal, code unchanged):** files are Opus 48 kHz mono, ~27 kbps (`AUDIO_BITS = 32000`,
+  `RoomRecorder.jsx`). The teacher track is the local microphone with the browser's default processing (echo
+  cancellation, noise suppression, auto gain all on); the learner track is the *received WebRTC stream* re-encoded by
+  MediaRecorder: two lossy passes, plus network loss. One extra Opus pass changed 7–19 % of words and cost ~2–3 points
+  on the reference (the checked diffs were real losses: a dropped „Kuidas sa”, a split compound); the bitrate of that
+  pass mattered less (16 → 64 kbps ≈ 0.8 points). So the lever is fewer passes for the learner: record the learner's
+  own microphone in the learner's browser (one pass, no network loss) and upload it like the teacher's track. Raising
+  `AUDIO_BITS` to 48–64 kbps is cheap but small. Keep echo cancellation (without it the teacher's track gets the learner
+  from the speakers); turning noise suppression off is worth an A/B on the device-check page only, as it is shared with
+  the call. Needs a mockup / owner OK and a separate PR (Live classroom).
+- **Teacher-only post-correction:** Vabamorf's first suggestion for non-words: 6.5 → 8.4 % on the teacher snippets
+  (non-words are mostly names and loanwords: YouTube, Pinterest, Maret; suggestions like „seitsi → seisti”);
+  only unsure words: no change; TartuNLP GEC: 6.5 → 25.3 % (rewrites spoken style and would hide the teacher's real
+  slips). Upper bound of any non-word fix: 3.6 % of teacher words. Not added.
+- **Fine-tune (plan only):** TalTech trained on ~1 400 h manual verbatim + ~4 000 h auto ERR + ~500 h English, no
+  Russian (model card). For small in-domain sets the literature shows most of the gain in the first 1–10 h
+  (child / L2 speech, ~10–30 % relative); from our already adapted base expect ~10–20 % relative with 5–10 h of
+  carefully verbatim-corrected lessons. Mac (24 GB): LoRA with PyTorch MPS + PEFT (bf16/fp32) fits; ~1–3× real time per
+  epoch → 10 h × 3 epochs ≈ one night to a weekend; merge, `convert-h5-to-ggml.py`, optional q5_0. Risks: LoRA scaling
+  α/r too high makes it hallucinate on silence (keep ≤ 0.2), overfitting to a few speakers (hold out whole people),
+  label style must match TalTech verbatim, Russian code-switch needs one convention. First need: a listened test set
+  (≥ 1 h, unseen speakers) — without it no gain can be shown. 5–10 h of corrected transcript ≈ 50–100 h of human work.
+- **Incident:** round 2 ran past 02:00 into the work window; at the same time the production worker made no progress
+  from 02:36 to 07:27 (its 30-min watchdog restarted it) and 4 lessons stayed `uploaded` for the next night. The likely
+  cause is memory/GPU contention (experiment whisper + ESPnet + the worker's Ollama models on 24 GB). Experiments on
+  this Mac must finish before the work window opens.
+
 ## Data and rules
 
 - `lessonRecordings/{invitationId}_{ms}`: `invitationId, teacherUid, teacherName, studentId, studentUid, studentName,

@@ -1,3 +1,10 @@
+## 2026-12-10 — Kõnetuvastus, 2. voor: dekodeerimine, VAD, salvestus, ESPnet, õpetaja järelparandus, fine-tune plaan (agent/asr-improve)
+
+- Main kontrollitud: 819eea2 (2026-12-10). Sama haru ja draft-PR #1683, ainult docs. Production ainult lugemiseks (7 tunni heli Storage'ist, Firestore), heli ja tekstid kustutatud `/tmp`-st.
+- Tulemus: 535 eesti tükki (34,8 min). Ükski dekodeerimise (beam, best-of, fallback, läved), VAD-i / tüki pikkuse, konteksti, ESPnet-i (ka LM-iga) ega õpetaja järelparanduse (Vabamorf, GEC) variant ei paranda ≥ 2 p.p. — transkribeerija seadistus jääb. Suurim hoob: õpilase rada on kaks korda Opus-kodeeritud (WebRTC + MediaRecorder); ettepanek salvestada õpilase mikrofon tema brauseris (makett + omaniku OK, eraldi Live Classroomi PR). Fine-tune: plaan, vaja ≥ 1 h kuulatud testikomplekti ja 5–10 h parandatud teksti. Tabel: `docs/LESSON_RECORDING.md` „Round 2”.
+- Intsident: katse jooksis üle 02:00; töötaja seisis 02:36–07:27, 4 tundi jäid `uploaded` (järgmine öö). Katsed peavad lõppema enne tööakna avanemist.
+- Järgmine ohutu samm: omanik otsustab, kas teha makett „õpilase rada salvestatakse tema brauseris”.
+
 ## 2026-12-10 — Kõnetuvastuse variantide kontroll: praegune seadistus jääb (agent/asr-improve)
 
 - Main kontrollitud: 4660077 (2026-12-09). Haru `agent/asr-improve`, draft-PR. Roll arendaja. Ainult docs: kood, transkribeerija seadistus, reeglid, funktsioonid ja Firestore'i andmed muutmata; production loeti ainult lugemiseks (6 tunni heli, Storage), heli ja tekstid kustutati `/tmp`-st.
