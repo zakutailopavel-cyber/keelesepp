@@ -1,3 +1,13 @@
+## 2026-12-10 — Ebakindlad vead („kontrolli”) ei lähe numbritesse (agent/crm-unsure)
+
+- Main kontrollitud: 6e3ef47 (2026-12-10). Haru `agent/crm-unsure`, draft-PR. Roll arendaja. Ainult CRM-i puhas loogika (`lesson-recording/`, `students/`, `learner/`, `live-classroom/warmup.js`) + docs; liides, reeglid, funktsioonid ja Firestore'i andmed muutmata; deploy'd pole vaja.
+- Põhjus (kontrollija 2026-12-10, PR 1686/1687): uus analüsaator märgib palju rohkem vigu `unsure`/`guard` („kontrolli salvestisest”), CRM luges need protsentidesse, tasemetesse ja trendidesse. See PR on eeltingimus uue analüsaatori Maci paigaldusele.
+- Tehtud: uus `countableErrors.js` (`countableErrors()`, `isUnsureError()`: `unsure === true`, mittetühi `unsure` indeksite loend või `guard`). Kasutavad: `lessonTrend.js` (vead, /100 sõna, liigid; uus väli `unsure` = ebakindlate arv), `skillEstimate.js` (grammatika), `autoSkills.js` (Rääkimise täpsus), `parentMonthReport.js` (vigade osa), `studentSummary.js` (korduvad vead), `warmup.js`, `errorHomework.js` (`topTopic`, `rowProblem`), `errorReview.js` (teemade `focus` loetakse uuesti ilma ebakindlateta — Mac luges need sisse), `afterLesson.js`, `errorWorksheet.js`, `ownPracticeRows.js`, `personalWorksheet.js`, `TranscriptView.jsx` (ainult loendus). Õpetaja vigade loend näitab ebakindlaid edasi.
+- Docs: `docs/PROGRESS_ESTIMATE.md` grammatika rida; `docs/LESSON_RECORDING.md` uus lõik „Unsure errors are never counted”; samas failis õpilase nimi asendatud („one lesson 30.11”) — git'i ajaloos jääb.
+- Kontrollid: `npx vitest run src/features/lesson-recording src/features/students src/features/learner src/features/live-classroom` → 133 faili, 921 testi läbi; uus `countableErrors.test.js` 8/8 (filtri väljalülitamisel kukub 7/8); `npx eslint src` → 0 viga (118 vana hoiatust); `npm run build` → läbi.
+- Piirangud: teema, millel olid ainult ebakindlad vead, kaob „Vigade teemad” loendist (vead ise jäävad loendisse). Vanade tundide numbrid võivad veidi muutuda (paremuse poole), kui neis oli `unsure` vigu. Pealkiri „Õpilase vead (N)” loeb kõiki (ka ebakindlaid) — muutmiseks vaja maketti.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast ühendamist ja väljalaset võib uue analüsaatori Maci panna.
+
 ## 2026-12-10 — „Minu kursus”: õige kursus ja „Järgmine tund” B1/B2/C1 õpilastele (agent/selfstudy-level)
 
 - Main kontrollitud: eea7ea7 (2026-12-10). Haru `agent/selfstudy-level`, draft-PR. Roll arendaja. Ainult `self-study/` (puhas mudel + üks rida lehel) + kursuse labor; reeglid, funktsioonid ja Firestore'i andmed muutmata; deploy'd pole vaja. Production loeti **ainult lugemiseks** (41 kaarti tasemega B1/B2/C1: students, lessons, worksheetAssignments, curriculumLessons); midagi ei kirjutatud.

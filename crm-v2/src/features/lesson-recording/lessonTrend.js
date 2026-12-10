@@ -3,6 +3,7 @@
 // (transcript + the school Mac's `analysis`); nothing new is written. The lessons come from groupRecordings, so the
 // teacher's „Pole viga” marks are already applied (errorReview.js).
 import { lessonAnalysis } from './lessonTimeline.js';
+import { countableErrors } from './countableErrors.js';
 
 const CYRILLIC = /[а-яё]/i;
 const round1 = (n) => Math.round(n * 10) / 10;
@@ -28,7 +29,8 @@ export function lessonTrend(lessons = []) {
     const a = lessonAnalysis(r.transcript);
     const lines = r.transcript.filter((l) => l.speaker === 'student' && wordCount(l.text));
     const analysed = Boolean(r.analysis && !r.analysis.error && Array.isArray(r.analysis.errors));
-    const errors = analysed ? r.analysis.errors : [];
+    // unsure errors („kontrolli salvestisest”) are shown to the teacher but not counted (countableErrors.js)
+    const errors = analysed ? countableErrors(r.analysis.errors) : [];
     // errors are judged only in the lesson language: per 100 of those words (the Mac's count, else the transcript's)
     const vocabulary = new Set(lines.flatMap((l) => lessonWords(l, lang)));
     const langWords = Number(r.analysis?.speech?.langWords) || lines.reduce((n, l) => n + lessonWords(l, lang).length, 0);
@@ -40,6 +42,7 @@ export function lessonTrend(lessons = []) {
       words: a.student.words,
       utterance: lines.length ? round1(a.student.words / lines.length) : 0,
       errors: analysed ? errors.length : null,
+      unsure: analysed ? r.analysis.errors.length - errors.length : 0,
       per100: analysed && langWords ? round1((errors.length / langWords) * 100) : null,
       kinds: analysed ? topErrorKinds(errors) : [],
       dismissed: Array.isArray(r.analysis?.dismissedErrors) ? r.analysis.dismissedErrors.length : 0,
