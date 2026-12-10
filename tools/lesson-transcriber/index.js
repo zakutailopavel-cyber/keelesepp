@@ -16,6 +16,7 @@ const writingProfiles = require('./writing_profiles');
 const { postJson } = require('./httpJson');
 const { readMatcher } = require('./readAloud');
 const { gecGuard } = require('./gecGuard');
+const { gecNoise } = require('./gecNoise');
 
 const run = promisify(execFile);
 const env = (k, d) => process.env[k] || d;
@@ -332,6 +333,11 @@ async function analyzeNext() {
         progress();
       }
     }
+    // noise filter (owner 2026-12-11, gecNoise.js): a „correction” that is another sentence (misheard speech, the
+    // teacher's next line taken as a recast, an interjection) is not the learner's error and is not counted anywhere
+    const cleaned = gecNoise(errors);
+    errors.splice(0, errors.length, ...cleaned.errors);
+    const noise = cleaned.noise;
     // GEC guard (2026-12-10): corrections that teach something wrong out, doubtful ones „kontrolli”, worksheet words kept
     let guard = null;
     if (hasGec) {
@@ -372,7 +378,7 @@ async function analyzeNext() {
     const analyzedAt = new Date().toISOString();
     const [first, ...rest] = parts;
     await first.ref.update({ analysis: {
-      version: ANALYSIS_VERSION, parts: parts.map((p) => p.id), errors, ...(summary ? { summary } : {}), ...(review ? { review } : {}), ...(guard ? { guard } : {}), ...(profile ? { profile } : {}),
+      version: ANALYSIS_VERSION, parts: parts.map((p) => p.id), errors, ...(summary ? { summary } : {}), ...(review ? { review } : {}), ...(guard ? { guard } : {}), ...(noise.checked ? { noise } : {}), ...(profile ? { profile } : {}),
       // „учебная точка” (2026-12-10): the learner kept trying forms of one word — for the teacher, no weight anywhere
       ...(profile && Array.isArray(profile.learningPoints) && profile.learningPoints.length ? { learningPoints: profile.learningPoints } : {}),
       focus: errorTopics(errors).map(({ key, topic, count, teacher, examples }) => ({ key, topic, count, teacher, examples })),
