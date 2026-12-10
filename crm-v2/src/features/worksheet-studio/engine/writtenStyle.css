@@ -12,7 +12,7 @@
   .ws-written-b .ws-root .ws-card.is-written .ws-ch { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin: 0 0 4px; }
   .ws-written-b .ws-root .ws-card.is-written .ws-ch > div:not(.ws-num) { display: contents; }
   .ws-written-b .ws-root .ws-card.is-written .ws-num { display: inline-flex; align-items: center; width: auto; height: auto; min-width: 0; padding: 0; border-radius: 0; background: none !important; box-shadow: none; color: var(--wb-blue); font: 800 11.5px/1.3 var(--wb-ui) !important; letter-spacing: .12em; }
-  .ws-written-b .ws-root .ws-card.is-written .ws-num::after { content: ' ·'; }
+  .ws-written-b .ws-root .ws-card.is-written .ws-num::after { content: '\00a0·'; }
   .ws-written-b .ws-root .ws-card.is-written .ws-ch h3 { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; border: 0; background: none; font: 800 11.5px/1.3 var(--wb-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--wb-blue) !important; }
   .ws-written-b .ws-root .ws-card.is-written .ws-ch h3::after { content: ''; flex: 1 1 24px; height: 1px; background: var(--wb-line); }
   .ws-written-b .ws-root .ws-card.is-written .ws-ch h3 span { font: inherit; }
@@ -46,3 +46,6 @@
   .ws-written-b.ws-narrow .ws-root .ws-card.is-written .ws-ch .ws-wq-sub { font-size: 14px; }
   .ws-written-b.ws-narrow .ws-wmeta { font-size: 14px; }
 }
+
+/* paper and PDF of the player: the counts stay, „Salvestatud” does not print */
+@media print { .ws-wmeta-saved { display: none; } }
