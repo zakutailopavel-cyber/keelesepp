@@ -1,3 +1,13 @@
+## 2026-12-10 — 9. klassi eksam · I Kirjutamine · variant 3 Õppevarasse + õpetaja materjal ainult töötajatele (agent/eksam9-v3-kirjutamine)
+
+- Main kontrollitud: 7c73dd6 (2026-12-10). Haru `agent/eksam9-v3-kirjutamine`, draft-PR. Roll arendaja. Rakenduse kood, reeglid, funktsioonid muutmata; deploy'd pole vaja.
+- Tehtud: `tools/eksam9-v3/create.mjs` (ühekordne, create-only, rakenduse kood vite SSR-i kaudu). Õpilase leht `curriculumLessons/az1Y6cgFZCMBobpugZZW` (+ `worksheetVersions/<id>_studio_v1`, activityLog): Eesti keel · B1 · `__exam__kirjutamine` → Õppevara „Eksamiks harjutamine” → „Eksam: Kirjutamine” (nagu `suuline-eksam-9kl-paaris*`). Plokid: päis (tekst), examwriting 1 (Mardi kiri 5 märkusega, u 100 sõna, 25 min), sektordiagramm 38/30/18/14, examwriting 2 (u 160 sõna, 40 min), 2 × E9W rubriik (0–5 + 0–5), „Sõnavara abiks” (2 tabelit: 3 vormi + vene keel, tegusõnad ma/da/tema) ja fraasid; `meta.minutes` 70. Kellelegi ei määratud.
+- Ilma eksamilukuta (`exampart.lock`): lukk lülitab stiili B välja (DocWorksheetPlayer: e-eksam kopeerib EIS-i) ja lisab teise „Alusta” nupu — Ajaarvestus ja stiil B töötavad, sheet lab'is kontrollitud.
+- Õpetaja materjal (näidisvastused, mida kontrollida, skaala, tüüpvead): konstruktori mall `worksheetTemplates/T32HjLRdbRoNzxbPA52s` „ÕPETAJALE · 9. kl eksam · …” — reeglid: loevad ainult töötajad (`isStaff`). Eraldi leht `curriculumLessons`-is ei sobi: `courseReader` lubab iga kaardiga õpilasel kõiki lehti lugeda. Avamine: konstruktor → „Fail” → „Uus mallist…”.
+- Kontrollid: `--build-only` → mõlemad dokumendid valideeruvad (`validateWorksheetDoc`, `templateRecord`); kuivkäivitus → 4 × CREATE, 0 määramist; `--write` → kirjutatud; `--verify` → avaldatud v1, 10 plokki, Õppevara test/B1|__exam__, määramisi 0; mall 9 plokki. Sheet lab (vite dev, headless Chrome): õpilase leht 5 lk, õpetaja mall 3 lk.
+- Risk: kui õpetaja salvestab malli päris lehele, muutub see õpilastele loetavaks — malli esimene plokk hoiatab.
+- Järgmine ohutu samm: omanik/õpetaja avab Õppevaras „Eksam: Kirjutamine” lehe ja konstruktoris malli ning kinnitab sisu.
+
 ## 2026-12-10 — Kursuse uued tunnid Õppevarasse ainult loomisega: `tools/course-publish-new` (agent/course-publish-new)
 
 - Main kontrollitud: e527c47 (2026-12-10). Haru `agent/course-publish-new`, draft-PR. Roll arendaja. Liides, reeglid, funktsioonid muutmata.
