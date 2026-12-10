@@ -40,6 +40,7 @@ const {
 const dueDayCore = require("./due-day-core");
 const linkpay = require("./linkpay-core");
 const issuerCore = require("./invoice-issuer-core");
+const invoiceReminderEmail = require("./invoice-reminder-email-core");
 const invoiceIssuer = require("./invoice-issuer");
 const liveTurnCore = require("./live-turn-core");
 const { invoiceNumberingPlan } = require("./invoice-numbering-core");
@@ -6005,6 +6006,25 @@ function composeInvoiceEmail(invoice, student, type = "invoice", payUrl = "") {
   const previousNumber = Array.isArray(invoice.previousInvoiceNumbers)
     ? invoice.previousInvoiceNumbers.at(-1) || ""
     : "";
+  // payment reminders go in two languages, Estonian first, then Russian (owner 2026-12-10); the invoice letter below is unchanged
+  if (isReminder) {
+    return invoiceReminderEmail.composeReminderEmail({
+      num: invoice.num || "",
+      isParent: invoiceIsParentTarget(invoice),
+      partyName,
+      desc,
+      previousNumber,
+      creditedText: creditedAmount > 0 ? money(creditedAmount) : "",
+      amountText: amount,
+      due,
+      dueText: formatEtDate(due),
+      reference,
+      payee,
+      payUrl,
+      today: localDate(new Date(), APP_TIME_ZONE),
+      appBaseUrl: APP_BASE_URL,
+    });
+  }
   const subject = isReminder
     ? `Meeldetuletus: arve ${invoice.num || ""} tasumine`
     : `${previousNumber ? "Parandatud " : ""}arve ${invoice.num || ""} - KeeleSepp`;
