@@ -33,8 +33,8 @@ Version 2 (owner 2026-12-09, „если это будет точное — да
   (`conn`, replaces the V2 alarm of that sentence); an unknown form close to a worksheet word („elanikute” ~
   „elanikke”) is `lessonForm` (the learner's form of the lesson word), not `form`; `learningPoints` (teacher only, no
   weight): ≥ 3 different tries of one word in a row. With {"gec": [...]} on stdin it judges GEC corrections instead
-  (`gec_guard`, called by gecGuard.js: a correct partitive made nominative or a made-up word is dropped);
- on the learner's own statements (sentences of ≥ 3 words);
+  (`gec_guard`, called by gecGuard.js: a made-up word is dropped, a partitive made nominative is „check”);
+- sentence length and the subordinate share are measured on the learner's own statements (sentences of ≥ 3 words);
   short answers („jah”, „ei tea”, „okei”) are counted apart in `shortAnswers`;
 - a case or a tense counts as a kind the learner uses only when it occurs ≥ 3 times and ≥ 0.5 times per 100 words
   (one accidental täisminevik is not a tense; a long lesson does not get more kinds just by being long);
@@ -839,12 +839,10 @@ def lesson_profile(lines, word_levels=None, sources=None):
 
 # ── GEC guard (revision 2, methodist P1.1): harmful GEC corrections never reach the learner ──
 # gecGuard.js sends the lesson's GEC corrections {"gec": [{"said", "corrected"}], "sources": [...]}; each gets a verdict:
-#   drop  — the correction teaches something wrong: it only turns a correct partitive into a nominative / genitive
-#           („Eesti probleeme” → „probleemid”, „uut” → „uus”) or it guesses a non-dictionary word from a misheard one
-#           („inikart” → „inimkart”);
-#   check — keep it, but „kontrolli salvestisest” (unsure): a partitive change next to other changes (not rewritten:
-#           putting back one word breaks the agreement, „uue probleemi” → „uut probleemi”), a misheard word replaced by
-#           another word, or a compound not in the word lists;
+#   drop  — taken out: the correction only guesses a non-dictionary word from a misheard one („inikart” → „inimkart”);
+#   check — keep it, but „kontrolli salvestisest” (unsure): a partitive made nominative / genitive („Eesti probleeme” →
+#           „probleemid”, but also the real error „Mul on autot”), a misheard word replaced by another word, or a
+#           compound not in the word lists;
 #   keep  — nothing found; `lessonWord` when an unknown form is close to a worksheet word („elanikute” ~ „elanikke”):
 #           the learner's form of the lesson word, which the second look must not throw away as garbage.
 TOTAL_CASES = {'n', 'g'}
@@ -853,10 +851,6 @@ TOTAL_CASES = {'n', 'g'}
 def _readings(word):
     """All Vabamorf readings of one word (no disambiguation), for comparing lemmas and finding compounds."""
     return Vabamorf.instance().analyze([word], disambiguate=False, guess=True)[0]['analysis']
-
-
-def _plain(text):
-    return ' '.join(norm_words(text))
 
 
 def guard_one(said, corrected, sheet, levels):
@@ -879,13 +873,10 @@ def guard_one(said, corrected, sheet, levels):
             pairs.append((w, x))
     lesson = next(({'said': w['low'], 'sheet': sheet_form(w['low'], sheet)} for w in removed
                    if not w['known'] and sheet_form(w['low'], sheet)), None)
-    # 1) a correct partitive turned into a nominative / genitive: with the partitive back, nothing else changed → drop
+    # 1) a partitive turned into a nominative / genitive → „check”, never „drop” (review 2026-12-10): the model may spoil
+    # a right form („Eesti probleeme”), but the same change is also the usual learner error („Mul on autot”, „Ma lugesin
+    # selle raamatut läbi”), and the forms alone cannot tell them apart
     revert = [(w, x) for w, x in pairs if w['known'] and case_of(w) == 'p' and case_of(x) in TOTAL_CASES]
-    fixed = corrected
-    for w, x in revert:
-        fixed = re.sub(rf'(?<![^\W\d_]){re.escape(x["text"])}(?![^\W\d_])', w['text'], fixed, count=1)
-    if revert and _plain(fixed) == _plain(said):
-        return {'verdict': 'drop', 'reason': 'osastav oli õige'}
     # 2) a word GEC made up or guessed: not a dictionary word, or a misheard word replaced by another one
     paired = {id(x) for _, x in pairs}
     guessed = []
@@ -906,7 +897,7 @@ def guard_one(said, corrected, sheet, levels):
         return {'verdict': 'drop', 'reason': 'sõna pole sõnastikus'}
     reasons = []
     if revert:
-        reasons.append('osastav jäeti')
+        reasons.append('osastav võis olla õige')
     if guessed:
         reasons.append('sõna pole sõnastikus')
     if misheard and not lesson:

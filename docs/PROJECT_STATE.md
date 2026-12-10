@@ -7,6 +7,7 @@
 - Kontrollid: `npm test` (tools/lesson-transcriber) → 65/65; `pytest test_profile.py` → 31/31 (estnltk Maci venv, pytest /tmp-s). crm-v2 ei muudetud.
 - Piirangud / riskid: GEC-is rohkem „kontrolli” ridu (kindlaid vähem); „koosolekul” katsed on tuvastusest liiga moonutatud, et neid siduda; `lessonForm` ei kuulu CRM-i „Pole viga” vormide hulka (`speechGrowth.js` FORM_KINDS) — vajadusel eraldi CRM-PR; vanad profiilid muutuvad ainult backfill'iga (omaniku jah).
 - Käsitsi värav: pärast mõlema PR-i ühendamist Maci koopia uuendus (failide loendis ka `gecGuard.js`), omaniku jah'iga, väljaspool tööakent 02–07.
+- Kontrollija (2026-12-10): GEC-i kaitse ei viska enam osastava → nimetava/omastava parandust välja (11 väljamõeldud päris õppijaviga 11-st läks kaduma) — nüüd `check` („kontrolli salvestisest”). `npm test` 67/67, `pytest test_profile.py` 31/31.
 - Järgmine ohutu samm: kontrollija vaatab PR 1686 ja selle virna PR-i.
 
 ## 2026-12-10 — Kõneanalüsaatori parandused päris tunni kontrolli järgi (agent/analyzer-fixes)

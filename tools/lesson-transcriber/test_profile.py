@@ -364,9 +364,12 @@ def guard(said, corrected, sources=None):
     return sp.gec_guard([{'said': said, 'corrected': corrected}], sources)[0]
 
 
-def test_r2_gec_guard_drops_a_correct_partitive_made_nominative():
-    assert guard('Eesti probleeme.', 'Eesti probleemid.')['verdict'] == 'drop'
-    assert guard('Ma ostsin leiba ja piima.', 'Ma ostsin leiva ja piima.')['verdict'] == 'drop'
+def test_r2_gec_guard_marks_a_partitive_made_nominative_and_never_drops_it():
+    assert guard('Eesti probleeme.', 'Eesti probleemid.') == {'verdict': 'check', 'reason': 'osastav võis olla õige'}
+    # the same shape of change is a real learner error here: it must stay in the list
+    for said, right in [('Mul on autot.', 'Mul on auto.'), ('Talle meeldib seda filmi.', 'Talle meeldib see film.'),
+                        ('Ma lugesin selle raamatut läbi.', 'Ma lugesin selle raamatu läbi.')]:
+        assert guard(said, right)['verdict'] == 'check', said
     mixed = guard('See võiks teha uut probleem.', 'See võib tekitada uue probleemi.')
     assert mixed['verdict'] == 'check' and 'osastav' in mixed['reason'] and 'corrected' not in mixed
     assert guard('Vajavad muutused.', 'Vajavad muutusi.')['verdict'] == 'keep'          # nominative → partitive stays
@@ -388,7 +391,7 @@ def test_r2_gec_guard_keeps_a_try_at_a_worksheet_word():
 def test_r2_gec_guard_on_the_command_line():
     out = subprocess.run([sys.executable, str(HERE / 'profile.py')], capture_output=True, text=True, check=True,
                          input=json.dumps({'gec': [{'said': 'Eesti probleeme.', 'corrected': 'Eesti probleemid.'}], 'sources': []}))
-    assert json.loads(out.stdout) == {'gec': [{'verdict': 'drop', 'reason': 'osastav oli õige'}]}
+    assert json.loads(out.stdout) == {'gec': [{'verdict': 'check', 'reason': 'osastav võis olla õige'}]}
 
 
 def test_r2_missing_copula_is_not_judged_on_fragments_or_misheard_words():

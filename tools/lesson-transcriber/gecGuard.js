@@ -2,8 +2,8 @@
 // GEC guard (methodist's review 2026-12-10, P1.1): the GEC model sometimes „corrects” a correct form into a wrong one
 // („Eesti probleeme” → „probleemid”, „Teha uut inikart” → „uus inimkart”). profile.py (Vabamorf, no AI) judges each GEC
 // correction of the lesson once, before the second look:
-//   drop  — taken out (kept in analysis.guard.dropped for checking): only a correct partitive turned into a nominative /
-//           genitive, or a non-dictionary word guessed from a misheard one;
+//   drop  — taken out (kept in analysis.guard.dropped for checking): a non-dictionary word guessed from a misheard one
+//           (a partitive made nominative / genitive is only „check”: it is also the usual learner error);
 //   check — kept with unsure: true (the CRM shows „kontrolli salvestisest”, keeps it out of homework, Harjuta and the
 //           pet) and guard: the reason;
 //   keep  — unchanged; lessonWord {said, sheet} when an unknown form is close to a worksheet word („elanikute” ~
