@@ -1,3 +1,13 @@
+## 2026-12-10 — Leht „C1 diagnostika · kirjutamine” loodud ja määratud testkaardile (agent/c1-diag-kirjutamine)
+
+- main: `6986e91` (2026-12-10). Omaniku ülesanne: kirjutamise diagnostikaleht Õppevarasse ja määramine omaniku testkaardile.
+- Production (omaniku sõnadega, ainult create): `curriculumLessons/LF58O4Cx5FgXZi89BNT2` (avaldatud v1), `worksheetVersions/LF58O4Cx5FgXZi89BNT2_studio_v1`, `worksheetAssignments/65Uf5leIDogrAzKB8sbO` → `students/self_5NJ27OT29YRzZdqVCnjZj411Mck1`, 2 × `activityLog`. Midagi ei muudetud ega kustutatud.
+- Kuidas: `tools/c1-diagnostika/create.mjs` — rakenduse enda kood (vite SSR: `newDocument`, `BLOCKS`, `validateWorksheetDoc`, `buildLibraryItems`), dokumendid täpselt nagu `worksheetDocsService.save(published)` ja `libraryService.assign` (worksheet); sama pealkirjaga leht peatab käivituse.
+- Leht: juhis (90 min, ilma sõnaraamatu/tõlke/AI-ta) + 2 × `examwriting` (kiri 150–180 sõna, `minutes: 40`; kirjand 250–300 sõna, `minutes: 50`), `meta.minutes: 90`. Õpetaja hindamisjuhis lehel EI ole (iga lehe väli jõuab õpilase koopiasse).
+- Kontrollid: `--build-only` valideerib; dry-run → sama plaan; `--write` → kirjutatud; `--verify` → published v1, ülesanne `new`, vastuseid 0. Sheet lab (PR 1694 haru, lokaalne set) ekraanipilt 1200 px.
+- Piirang: kell ja stiil B töötavad õpilasel alles pärast PR 1692 + 1694 väljalaset; seni tavaline pleier, `minutes` väljad on lihtsalt andmed.
+- Järgmine ohutu samm: pärast 1692/1694 väljalaset omanik avab „Vaheta roll” → õpilane ja vaatab lehte kodutöödes.
+
 ## 2026-12-10 — Keeleprofiil PR 1: kirjutamise tase (arvutus, ilma UI-ta), värske main sisse (agent/writing-level)
 
 - Main kontrollitud: fba1474 (2026-12-10, PR #1690 ühendatud), sisse liidetud merge-commit'iga (force-push'ita). Haru `agent/writing-level`, draft-PR #1678. Roll arendaja. Reeglid, funktsioonid ja Firestore'i andmed muutmata; production'i ei loetud ega kirjutatud (`--write` ei käivitatud); transkribeerijat ei paigaldatud ümber.
