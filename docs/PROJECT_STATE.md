@@ -1,3 +1,11 @@
+## 2026-12-10 — Keeleprofiil samm 3: lugemine ja kuulamine töölehtedest (agent/keeleprofiil-step3)
+
+- Main kontrollitud: fba1474 (2026-12-10). Haru `agent/keeleprofiil-step3`, draft-PR. Roll arendaja. Ainult puhas loogika `crm-v2/src/features/learner/` + docs; liides, reeglid, funktsioonid ja Firestore'i andmed muutmata; deploy'd pole vaja.
+- Tehtud: `receptiveEvidence.js` (esitatud lehe lugemis-/kuulamisülesanded uuesti hinnatud `scoreDocument`-iga → vaatlused `{ skill, stage, ok, total, day }`), `receptiveLevel.js` (lehe tase skaalal, ühe lehe hinnang 75 % = lehe tase, piirid −1 / +0,5, kaal vastuste ja vanuse järgi, piiri tabanud tulemus ei tõmba keskmist, vähe andmeid → `null` + põhjus). Mudel: `docs/KEELEPROFIIL.md` „Lugemine ja kuulamine (samm 3)”.
+- Kontrollid: `npx vitest run src/features/learner` → 12 faili, 77 testi läbi (uued 2 faili); `npx eslint src/features/learner/receptive*.js` → 0 viga. Prod ainult lugemine: 23 õpilast andmetega, lugemine hinnatud 12, kuulamine 6; tulemused nimedega ainult `~/.keelesepp-helpers/office/shared/keeleprofiil-step3/`.
+- Piirangud: andmeid on vähe (157 esitatud lehte), enamik hinnanguid „esialgne”; konstandid (75 %, 40, +0,5) on kalibreerimata — võrrelda metodisti esmase tasemetestiga, kui see valmib. `choice`/`truefalse` `g_read` võib olla ka kuulamisteksti küsimus (plokk ise ei ütle).
+- Järgmine ohutu samm: kontrollija vaatab PR-i; seejärel samm 4 (koondekraani makett, omaniku OK).
+
 ## 2026-12-10 — Õpetajate tunnikvaliteet v2: metodisti parandused koodis (agent/teacher-quality-v2)
 
 - Main kontrollitud: fec5f4d (2026-12-10, PR #1685 ühendatud). Haru `agent/teacher-quality-v2`, draft-PR. Roll arendaja. Ainult `tools/teacher-quality/*` + `docs/TEACHER_QUALITY.md` + see kirje; CRM, reeglid, funktsioonid ja Firestore'i andmed muutmata; deploy'd pole vaja; launchd-tööd ei installitud, õpetajatele midagi ei saadetud.
