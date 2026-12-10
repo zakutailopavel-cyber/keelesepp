@@ -1,0 +1,143 @@
+// Teacher's key explanations for English B2 module 4 „Science around us” (Õpetaja võti), in Russian for the teachers:
+// why each answer is right. One line per item, in the order of the teacher's key (engine/answerKey.js). Students never
+// see these lines. Open lines („Your turn”, open questions) say what to accept. L1 contrast (Russian) lives only here.
+
+export const EXPLAIN = {
+  // ---------- en-b2-016 ----------
+  en_b2_016_p_sit: [
+    'Present simple passive, множественное число: calls are made. По-русски часто „звонят” (неопределённо-личное) — по-английски пассив.',
+    'Present simple passive, единственное число: it is sent (it\'s sent тоже верно).',
+    'Past simple passive: was written (write – wrote – written: V3, не wrote).',
+    'Past simple passive: was discovered; by accident — не by + деятель.',
+    'Present perfect passive: have been tested — результат к сейчас; „have tested” значило бы, что роботы сами кого-то тестировали.',
+    'Present continuous passive: is being built — строят прямо сейчас (being обязательно).',
+    'Past continuous passive: were being checked — в процессе, когда случилось другое действие.',
+    'Future passive: will be published.',
+    'Past perfect passive: had been collected — к моменту в прошлом (by 2010).',
+    'Открытая строка: засчитываем любое верное пассивное предложение о себе (My phone was made in …, My bike was bought …).',
+  ],
+  en_b2_016_t_el4: [
+    'Ответ 1 → How did you become …? — „Almost by accident … I was invited onto TV”.',
+    'Ответ 2 → the hardest part — „Keeping it simple without making it wrong”.',
+    'Ответ 3 → things go wrong — „our volcano exploded too early”.',
+    'Ответ 4 → the experiment viewers like most — „The egg and the bottle … People still send me videos”.',
+    'Ответ 5 → make sure your facts are right — „Every script is read by a real scientist”.',
+    'Ответ 6 → everyday objects — „A spoon or a balloon can show a big idea”.',
+    'Ответ 7 → a good explanation — „A question at the start and a surprise in the middle”.',
+    'Ответ 8 → next season — „A series about the human body. Each episode will be filmed …”.',
+  ],
+
+  // ---------- en-b2-017 ----------
+  en_b2_017_d_read: [
+    'Text A, абз. 1: вокруг плесени бактерии исчезли.',
+    'Text A, абз. 2: он не мог получить достаточно пенициллина; другие учёные считали, что лекарством он не станет.',
+    'Text A, абз. 3 (вывод): лекарства было слишком мало — у первого пациента оно закончилось.',
+    'Text A, абз. 4: бактерии меняются и становятся устойчивыми (resistant).',
+    'Text B, абз. 1: кометы исчезают на сотни лет; они не могут вечно кружить вокруг Солнца.',
+    'Text B, абз. 2: проходящая звезда толкает ледяное тело к Солнцу.',
+    'Text B, абз. 2: облако никто не мог увидеть или доказать; идея казалась слишком странной.',
+    'Text B, абз. 4 (смысл): облако известно из расчётов, а не потому, что его видно. Засчитываем перефразировку.',
+  ],
+  en_b2_017_p_sit: [
+    'Сейчас: is said to be (to + глагол). Нельзя: It is said it to be.',
+    'Раньше: is believed to have saved (to have + V3) — спасал в прошлом.',
+    'Раньше: is thought to have written (write – wrote – written).',
+    'Общая истина сейчас: are known to change (bacteria — множественное число → are).',
+    'Старое мнение: It was believed that … (past simple passive).',
+    'It is said that … — безличная конструкция. По-русски „говорят, что …” — без подлежащего, по-английски нужно It.',
+    'Сейчас: is believed to be.',
+    'Раньше: is said to have built (build – built – built).',
+    'Раньше: is thought / believed to have fallen (fall – fell – fallen).',
+    'Открытая строка: засчитываем любое верное предложение о своём городе или семье с is said / believed / thought to (+ have V3).',
+  ],
+  en_b2_017_p_er5a: [
+    'Пропуск 1: Most new drugs never get that far — „that far” = до аптеки; дальше: only a few survive.',
+    'Пропуск 2: Scientists want to know whether it works … — объясняет, зачем тесты в лаборатории; дальше: If the results look promising.',
+    'Пропуск 3: They are paid … — They = volunteers из предыдущего предложения.',
+    'Пропуск 4: Half of them … — them = patients; дальше: Neither the patients nor their doctors know who has received what.',
+    'Пропуск 5: This way … — вывод из „никто не знает”: надежды не влияют на результат.',
+    'Пропуск 6: Only then can the medicine be sold — после проверки агентством; инверсия после Only then. Лишние: про плесень (не по теме абзацев) и про покупку онлайн.',
+  ],
+
+  // ---------- en-b2-018 ----------
+  en_b2_018_d_radio: [
+    '„I spend most of the day at a computer” → computer.',
+    '„why do some people get a side effect from a medicine” → side effect.',
+    '„At school I wanted to be a vet” → vet.',
+    '„we had our own DNA taken out of a little saliva” → saliva.',
+    '„kept in freezers at minus eighty degrees” → eighty degrees / 80 degrees.',
+    '„Every donor signed a consent form” → consent form.',
+    '„he had his cholesterol checked for the first time at forty” → cholesterol.',
+    '„could my employer see my genes? … By law, they can\'t” → genes.',
+    '„The hardest part? Waiting.” → waiting.',
+    '„Join a science club” → science club.',
+  ],
+  en_b2_018_p_sit: [
+    'need to + have / get + my eyes + tested. Порядок: have + предмет + V3. По-русски „мне надо проверить зрение” — по-английски не „I need to test my eyes” (сам себе?), а have my eyes tested.',
+    'should + get / have + your blood pressure + checked.',
+    'Past simple: had / got my DNA analysed (британское analysed, засчитываем analyzed).',
+    'Past simple с местоимением: had it repaired — it стоит между had и V3.',
+    'Present continuous: is having / getting the lab painted — время показывает have.',
+    'Past continuous: was having / getting my teeth checked.',
+    'Неприятность: had his phone stolen (steal – stole – stolen); got his phone stolen — разговорно, засчитываем.',
+    'Future: will have / get the results checked.',
+    'going to + have / get it printed (it = the poster).',
+    'Открытая строка: засчитываем любое верное предложение had / got + предмет + V3 о себе (I had my hair cut, I got my bike fixed).',
+  ],
+  en_b2_018_p_er6: [
+    'Существительное после The: discover → discovery.',
+    'Прилагательное перед papers: science → scientific.',
+    'Люди, множественное число (Two): research → researchers.',
+    'Существительное после The new: treat → treatment.',
+    'one of the most famous + множественное: invent → inventions.',
+    'Существительное-подлежащее, с заглавной: prevent → Prevention.',
+    'Many + множественное: ill → illnesses (не illness, не ills).',
+    'Прилагательное после was not: rely → reliable (слово модуля 2).',
+    'Отрицательное прилагательное (без вакцины): possible → impossible.',
+  ],
+
+  // ---------- en-b2-019 ----------
+  en_b2_019_d_read: [
+    'Абз. 2: больше всего — врачам и медсёстрам (78 %), меньше всего — инфлюэнсерам (9 %).',
+    'Абз. 3: видео выглядит настоящим, поэтому думают, что его сделал эксперт.',
+    'Абз. 3 (вывод): исследование должны проверить другие учёные до публикации.',
+    'Абз. 4: запрет опытов на животных (48 % / 31 %, остальные не уверены).',
+    'Абз. 4: машина не может взять за руку — нет человеческой заботы.',
+    'Абз. 5: больше времени на проверку источников; приглашать настоящих учёных на уроки.',
+    'Абз. 6 (отношение): результаты обнадёживают, но не идеальны — нужны навыки защиты от плохой информации.',
+    'Открытый вопрос: засчитываем любой результат с причиной (2–3 предложения).',
+  ],
+  en_b2_019_p_sit: [
+    'Вопрос опроса: Should + подлежащее + be + V3? По-русски порядок свободный („Надо ли запретить …”), по-английски модальный глагол впереди, be после подлежащего.',
+    'can + be + used.',
+    'must / has to + be + checked (has to — тоже верно).',
+    'Догадка о прошлом: might / could / may have been made (have been + V3).',
+    'Несбывшаяся возможность в прошлом: could have been prevented.',
+    'Отрицание: shouldn\'t / should not be taught.',
+    'Вопрос: Can fake news be stopped? — news неисчисляемое, единственное число.',
+    'Мнение: should be invited.',
+    'Уверенная догадка о прошлом: must have been caused (might — тоже верно).',
+    'Открытая строка: засчитываем любое верное предложение modal + be + V3 о своей школе (Phones should be allowed …).',
+  ],
+
+  // ---------- en-b2-020 ----------
+  en_b2_020_d_el4: [
+    'Ответ 1 → Why did you choose to work on the island? — „I grew up on the island … I came back”.',
+    'Ответ 2 → How many people do you look after? — „About two thousand people”.',
+    'Ответ 3 → How does technology help? — „a small monitor … The data are sent to me every morning”.',
+    'Ответ 4 → Were older patients afraid? — „she refused to wear the monitor” (по смыслу, без слова afraid).',
+    'Ответ 5 → Can online medicine replace a visit? — „Never completely … I still drive around the island” (mixed conditional — модуль 3).',
+    'Ответ 6 → What worries people most? — „Data protection, definitely”.',
+    'Ответ 7 → in ten years — „by then every village will have been connected” (future perfect — модуль 2).',
+  ],
+  en_b2_020_d_er5a: [
+    'Пропуск 1: It was about the size of a suitcase … — описание робота сразу после „saw a delivery robot”.',
+    'Пропуск 2: Every route had been mapped … — продолжает „first tested on a university campus”; past perfect passive.',
+    'Пропуск 3: Cameras and sensors help … — как робот находит путь по готовым маршрутам; конец абзаца о разработке.',
+    'Пропуск 4: If the engineers had expected …, they would have used bigger wheels — ответ на „got stuck in deep snow” (third conditional — модуль 3).',
+    'Пропуск 5: The lid … can only be opened with that code — that code = код из предыдущего предложения.',
+    'Пропуск 6: Others complain … — Others продолжает „Some people … Shop workers worry”.',
+    'Пропуск 7: New routes are about to be opened … — продолжение проекта на два года (be about to — модуль 2).',
+    'Пропуск 8: She laughed and said … — She = supervisor из вопроса репортёра. Лишние: „fly over the river” (роботы ездят) и „bicycle couriers” (не связано ни с одним пропуском).',
+  ],
+};
