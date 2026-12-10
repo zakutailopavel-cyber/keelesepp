@@ -59,8 +59,21 @@ describe('receptiveSkill', () => {
   it('a perfect easy sheet does not pull a stronger learner down (it is a bound, not a value)', () => {
     const list = [obs('kuulamine', 3.67, 12, 15), obs('kuulamine', 2.33, 8, 8, '2026-12-02'), obs('kuulamine', 3.67, 20, 24, '2026-12-03')];
     const r = receptiveSkill(list, { skill: 'kuulamine', today: TODAY });
-    expect(r.points).toBe(3); // the easy sheet still counts as data
+    expect(r).toMatchObject({ sheets: 3, points: 2 }); // the easy sheet is data, but the score rests on the other two
     expect(r.score).toBeGreaterThan(3.7);
+  });
+
+  it('a score never rests on one sheet because the second one was too easy (thresholds after the bounds)', () => {
+    const list = [obs('kuulamine', 3.67, 12, 15), obs('kuulamine', 2.33, 8, 8, '2026-12-02')];
+    const r = receptiveSkill(list, { skill: 'kuulamine', today: TODAY });
+    expect(r).toMatchObject({ score: null, level: null, reason: 'few-valued', sheets: 2, points: 1, items: 23 });
+    expect(r.reasonText).toMatch(/liiga kerged/);
+  });
+
+  it('the items threshold also counts only the sheets left', () => {
+    const list = [obs('lugemine', 3, 3, 4), obs('lugemine', 3, 2, 3, '2026-12-02'), obs('lugemine', 2, 10, 10, '2026-12-03')];
+    const r = receptiveSkill(list, { skill: 'lugemine', today: TODAY });
+    expect(r).toMatchObject({ reason: 'few-valued', sheets: 3, points: 2, items: 17, score: null }); // 7 items left
   });
 
   it('a perfect sheet above the rest is a real result and lifts the mean', () => {

@@ -62,8 +62,16 @@ Allikas: õpilase **esitatud** töölehed (`worksheetAssignments`, `status: done
 hoiab ainult eesmärkide summasid, seepärast kontrollitakse iga leht uuesti oma mootoriga (`scoreDocument`) selle lehe
 vastu, mille õpilane sai (`assignment.worksheetDoc`) — nagu `worksheet-studio/engine/itemStats.js`.
 
-- Ülesanne → oskus (`receptiveEvidence.receptiveSkillOf`): `listening` → kuulamine; `reading` → lugemine;
-  `choice` / `truefalse` eesmärgiga `g_read` → lugemine, `g_listen` → kuulamine; `cloze` / `profiles` ainult `g_read`.
+- Ülesanne → oskus (`receptiveEvidence.receptiveSkillOf` / `receptiveBlocks`):
+  - `listening`, `examlisten` (Harno L1, L2, L4) → kuulamine **eesmärgist sõltumata** (examlisten kannab tihti `g_read`,
+    aga õpilane vastab salvestuse järgi);
+  - `reading`, `adsmatch` (Harno R1 olukorrad ↔ kuulutused), `insertion` (Harno R4 laused teksti) → lugemine eesmärgist
+    sõltumata (ülesanne ise on loetav tekst; kursustes ka `g_notice` / `g_use`);
+  - `cloze`, `profiles`, `match` → lugemine ainult `g_read`-iga (`match` on muidu sõnad ↔ tähendused; `g_read`-iga
+    olukorrad ↔ repliigid);
+  - `choice` / `truefalse`: `g_listen` → kuulamine; `g_read` → lugemine, **v.a** kui plokk tuleb kohe salvestuse
+    (`listening` / `examlisten`) järel (vahele võivad jääda ainult `exampart`, `image`, `tip`, `notice`) või pealkiri
+    algab „Kuula…” → kuulamine (kursustes 4 sellist: b1b2 „Kuulamine 3: õige või vale?”, C1 „Osa 2: vali õige vastus”).
   **Ei lähe arvesse:** etteütlus (õigekiri), sõnavara-lünktekst, grammatika. Vastamata, „Ei hinnata” ja tunnis tehtav
   plokk jäetakse välja (nagu õpilase enda tulemuses).
 - Lehe tase: `worksheetDoc.meta.level`, puudumisel `assignment.level` (`stageScore`): A2 = 2, A2+ = 2,33, B1− = 2,67,
@@ -74,9 +82,13 @@ vastu, mille õpilane sai (`assignment.worksheetDoc`) — nagu `worksheet-studio
 - Piiri tabanud tulemus on **piir, mitte väärtus**: 100 % kergel lehel ütleb „vähemalt …”. Kui see on keskmisest
   madalam (või 0 % raskel lehel kõrgem), ei tõmba see keskmist (leht loeb andmepunktina). Ilma selleta langetas üks
   ideaalne A2+ kuulamisleht B2 poole liikuva õpilase hinnangu 3,79 → 3,39 (prod-läbijooks).
-- Vähe andmeid → `score: null` + põhjus: `no-sheets`, `few-sheets` (< 2 lehte), `few-items` (< 8 vastust).
-  Kindlus = `confidenceOf(lehtede arv)`: 2 lehte on alati „esialgne”.
-- Väljund `receptiveLevels(observations, { today })` → `{ lugemine, kuulamine }`, igaüks `{ score, points, items, pct,
+- Vähe andmeid → `score: null` + põhjus: `no-sheets`, `few-sheets` (< 2 lehte), `few-items` (< 8 vastust) kõigi
+  lehtede peale; seejärel **samad lävendid uuesti** lehtedel, mis jäävad pärast piiride kõrvalejätmist → `few-valued`
+  („teised lehed olid liiga kerged”). Hinnang ei toetu kunagi ühele lehele (kontrollija 2026-12-10: kuulamine 3,79
+  oli ühe lehe põhjal, teine A2+ leht 8/8 oli piir).
+  `sheets` = kõik lehed aknas, `points` = lehed, millele hinnang toetub; kindlus = `confidenceOf(points)`: 2 lehte on
+  alati „esialgne”.
+- Väljund `receptiveLevels(observations, { today })` → `{ lugemine, kuulamine }`, igaüks `{ score, points, sheets, items, pct,
   level (levelPercent), reason, reasonText }` — sobib otse `overallLevel({ lugemine: { score, points }, … })`-le.
 
 ### Prod-läbijooks 2026-12-10 (ainult lugemine)
@@ -88,12 +100,23 @@ kuulamine 6-l**; ülejäänutel 1 leht või vähem. Kolm õpilast, keda omanik p
 1 leht → `few-sheets` (ühe lehe järgi oleks üks C1-lehe järgi ~B2 · 85 %, teine B1+ lehe 2/6 järgi A2+ — just see müra
 on põhjus, miks 1 leht ei anna numbrit).
 
+**Parandus 2026-12-10 (kontrollija leiud).** Esimene läbijooks ei lugenud eksamivorme (`examlisten` 146 plokki
+kursustes, `adsmatch` 45, `insertion` 21, `match` g_read 16) — parandatud ülal. Lävendite parandus vanadel vaatlustel:
+18 hinnangust muutus 1 (kuulamine 3,79 ühe lehe põhjal → `few-valued`), ülejäänud samad. **Prod-läbijooks uue
+kaardistusega on tegemata:** Claude Code'i kaitse keelas teenusekonto võtmega käivituse (nii kontrollijal kui
+arendajal), mööda ei mindud. Skript: `~/.keelesepp-helpers/office/shared/keeleprofiil-step3/run.mjs`
+(`SUFFIX=-v2 node run.mjs`, ainult lugemine) — käivitab omanik või luba andes agent.
+
 ## Riskid
 
 - Vale täpsus: „75 %” paistab nagu eksamitulemus → kiri „hinnang, mitte eksam”, „esialgne”, 5 % samm.
 - Kolm erinevat protsenti (progressPoints „keeleoskus %”, Teekond „% teest”, uus % taseme sees) — pärast sammu 4
   vanad eemaldada või ümber nimetada.
 - Kuulamise andmeid on vähe → üldtase on tihti esialgne.
+- „Salvestuse järel” on reegel, mitte plokis märgitud fakt: käsitsi lehel võib lugemise küsimus juhuslikult olla
+  kuulamisploki all. Kindlam: autor märgib küsimustele `g_listen`.
+- Konstruktoris uue lehe tase on vaikimisi A2 (`engine/schema.js`): isiklik leht, mille taset ei muudetud, hinnatakse
+  A2 lehena. Praegustel andmetel mõju tõestamata; lahendus enne sammu 4 (nt lehe tase vaikimisi õpilase kaardilt).
 
 ## Aspects
 

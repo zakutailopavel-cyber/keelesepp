@@ -11,8 +11,10 @@
 //    last WINDOW_DAYS. A long reading task weighs more than a three-item one; an old sheet fades.
 //  • A result at the cap is a bound, not a value: 100 % on an easy sheet says „at least stage + ½”. Such a bound
 //    that is below the mean of all sheets (or a floor result above it) is consistent with them and does not
-//    pull the mean (it still counts as a sheet). Without this, an easy A2 sheet done perfectly lowers a B2 learner.
-//  • Too little data → score null with a reason (no guessing): fewer than MIN_SHEETS sheets or MIN_ITEMS items.
+//    pull the mean. Without this, an easy A2 sheet done perfectly lowers a B2 learner.
+//  • Too little data → score null with a reason (no guessing): fewer than MIN_SHEETS sheets or MIN_ITEMS items, counted
+//    first over all sheets and then again over the sheets left after the bounds are set aside ('few-valued'): a score
+//    never rests on one sheet because a second, too easy one was done perfectly. `points` = the sheets left.
 import { levelPercent, LEVEL_SCORE } from './levelPercent.js';
 
 export const RECEPTIVE_SKILLS = ['lugemine', 'kuulamine'];
@@ -30,6 +32,7 @@ export const REASON_TEXT = {
   'no-sheets': 'Esitatud töölehtedel pole selle oskuse ülesandeid.',
   'few-sheets': `Vähem kui ${MIN_SHEETS} esitatud töölehte selle oskuse ülesannetega.`,
   'few-items': `Vähem kui ${MIN_ITEMS} hinnatud vastust.`,
+  'few-valued': `Tase selgub vähem kui ${MIN_SHEETS} töölehest või ${MIN_ITEMS} vastusest: teised lehed olid liiga kerged (näitavad ainult, et tase on kõrgem).`,
 };
 
 const THIRD = 1 / 3;
@@ -68,8 +71,9 @@ const dayNumber = (day) => {
 };
 
 /**
- * observations of one skill → { skill, score, points, items, pct, level, reason, reasonText }
- * `score` is null when there is too little data; `level` = levelPercent(score, { points: sheets }).
+ * observations of one skill → { skill, score, points, sheets, items, pct, level, reason, reasonText }
+ * `score` is null when there is too little data; `sheets` = all sheets in the window, `points` = those the score rests
+ * on (without the set-aside bounds); `level` = levelPercent(score, { points }).
  */
 export function receptiveSkill(observations = [], { skill = '', today } = {}) {
   const now = dayNumber(today) ?? Math.max(...observations.map((o) => dayNumber(o.day) ?? 0), 0);
@@ -80,20 +84,24 @@ export function receptiveSkill(observations = [], { skill = '', today } = {}) {
   const sheets = new Set(rows.map((o) => o.sheet ?? `${o.day}|${o.stage}`)).size;
   const items = rows.reduce((n, o) => n + o.total, 0);
   const ok = rows.reduce((n, o) => n + Math.min(o.ok, o.total), 0);
-  const base = { skill, points: sheets, items, pct: items ? Math.round((ok / items) * 100) : null };
+  const base = { skill, points: sheets, sheets, items, pct: items ? Math.round((ok / items) * 100) : null };
   const reason = !rows.length ? 'no-sheets' : sheets < MIN_SHEETS ? 'few-sheets' : items < MIN_ITEMS ? 'few-items' : '';
   if (reason) return { ...base, score: null, level: null, reason, reasonText: REASON_TEXT[reason] };
   const scored = rows.map((o) => {
     const estimate = sheetEstimate(o.stage, o.ok, o.total);
     const bound = estimate >= o.stage + UP_CAP - 1e-9 ? 'floor' : estimate <= o.stage - DOWN_CAP + 1e-9 ? 'ceiling' : '';
-    return { estimate, bound, w: Math.min(o.total, ITEM_CAP) * 0.5 ** (o.age / HALF_LIFE_DAYS) };
+    return { ...o, estimate, bound, w: Math.min(o.total, ITEM_CAP) * 0.5 ** (o.age / HALF_LIFE_DAYS) };
   });
   const mean = (list) => list.reduce((s, o) => s + o.w * o.estimate, 0) / list.reduce((s, o) => s + o.w, 0);
   const first = mean(scored);
   const kept = scored.filter((o) => !(o.bound === 'floor' && o.estimate < first) && !(o.bound === 'ceiling' && o.estimate > first));
-  const value = mean(kept.length ? kept : scored);
-  const score = Math.round(value * 100) / 100;
-  return { ...base, score, level: levelPercent(score, { points: sheets }), reason: '', reasonText: '' };
+  const keptSheets = new Set(kept.map((o) => o.sheet ?? `${o.day}|${o.stage}`)).size;
+  const keptItems = kept.reduce((n, o) => n + o.total, 0);
+  if (keptSheets < MIN_SHEETS || keptItems < MIN_ITEMS) {
+    return { ...base, points: keptSheets, score: null, level: null, reason: 'few-valued', reasonText: REASON_TEXT['few-valued'] };
+  }
+  const score = Math.round(mean(kept) * 100) / 100;
+  return { ...base, points: keptSheets, score, level: levelPercent(score, { points: keptSheets }), reason: '', reasonText: '' };
 }
 
 /** both receptive skills → { lugemine, kuulamine }, each as receptiveSkill(); ready for overallLevel({ score, points }) */
