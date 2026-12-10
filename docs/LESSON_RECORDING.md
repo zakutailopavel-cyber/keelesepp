@@ -342,7 +342,7 @@ look): see the PR / `docs/PROJECT_STATE.md` entry. Old profiles change only with
 
 ```sh
 cd ~/KeeleSeppTranscriber && B=app-backup-$(date +%Y%m%d-%H%M) && cp -Rp app "$B"     # backup
-for f in analysis.js index.js lessonSources.js profile.py httpJson.js readAloud.js; do
+for f in analysis.js index.js lessonSources.js profile.py httpJson.js readAloud.js monologue.js; do
   git -C <repo> show origin/main:tools/lesson-transcriber/$f > app/$f; done                # code from fresh origin/main
 launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber                              # restart the worker
 tail -f transcriber.log                                                                    # expect no „worksheet texts skipped” / „speech profile skipped”

@@ -6,6 +6,8 @@
 - Kontrollid: `npm test` (tools/lesson-transcriber) → 62/62; `pytest test_profile.py` → 19/19 (estnltk Maci venv, pytest eraldi kaustas /tmp). crm-v2 ei muudetud (lint/vitest pole vaja).
 - Piirangud / riskid: GEC-is on nüüd rohkem „kontrolli” ridu (ettelugemine lünkadega harjutusest moonutub nii, et lehega ei seostu); need ei lähe kodutöösse ega Harjutasse, aga õpetaja näeb neid loendis. Teine pilk (gemma4) peaks osa välja viskama — ei käivitatud (teenuse tööaken 02–07). Hägus lävi kontrollitud 4 tunnil; vanad profiilid muutuvad ainult backfill'iga (`profile-backfill.js --write --force`, omaniku jah).
 - Käsitsi värav: Maci koopia uuendus pärast ühendamist — käsud varukoopia ja tagasipööramisega `docs/LESSON_RECORDING.md` „Analyzer fixes …”.
+- Kontrollija (2026-12-10): 4 parandust — ebakindel lause jääb `unsure` ka õpetaja recast'i vea juures; monoloogis ja `petLessonStats.longest` (vanemale „Pikim lause”) seda ei loeta; ettelugemine ei täida enam 120 lause piiri. `npm test` 64/64.
+- NB enne Maci uuendust: CRM (`lessonTrend.js`, `skillEstimate.js` grammatika, `autoSkills.js`) loeb vigade arvu ka `unsure` vigadega — uute tundide numbrid pole vanadega võrreldavad (väike CRM-PR). `monologue.js` ja `readAloud.js` lisada kopeeritavate failide hulka.
 - Järgmine ohutu samm: kontrollija vaatab PR-i; seejärel omaniku jah'iga Maci koopia uuendus väljaspool tööakent.
 ## 2026-12-10 — „Minu kursus”: õige kursus ja „Järgmine tund” B1/B2/C1 õpilastele (agent/selfstudy-level)
 
