@@ -47,6 +47,7 @@ export const email = {
       <Text label="Pöördumine (valikuline)" value={data.greeting} onChange={(greeting) => set({ greeting })} />
       <div className="ed-row"><Num label="Min sõnu" value={data.minWords} min={0} max={400} onChange={(minWords) => set({ minWords })} /><Num label="Max sõnu" value={data.maxWords} min={0} max={600} onChange={(maxWords) => set({ maxWords })} /></div>
       <Num label="Ridu lehel" value={data.lines} max={20} onChange={(v) => set({ lines: v })} />
+      <Num label="Soovituslik aeg, min (0 = pole)" value={data.minutes} min={0} max={240} onChange={(v) => set({ minutes: v })} />
     </>
   ),
 };

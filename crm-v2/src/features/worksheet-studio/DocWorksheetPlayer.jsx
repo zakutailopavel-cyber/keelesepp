@@ -29,6 +29,9 @@ import { mistakesOf } from './engine/mistakes.js';
 import AnswerFontMenu from './AnswerFontMenu.jsx';
 import { announcePractice } from '../practice/events.js';
 import { START_KEY, examLockBlock, formatClock, partScore } from './engine/examMode.js';
+import { hasWritingTask, sheetTasks, suggestedMinutes } from './engine/timeLog.js';
+import { useTimeTracking } from './useTimeTracking.js';
+import { TimeTrackerClock, TimeTrackerStart } from './TimeTracker.jsx';
 import { useSecondsLeft } from './engine/blocks/harno.jsx';
 import { useLearnerSheetLanguage } from './useLearnerSheetLanguage.js';
 
@@ -187,6 +190,14 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
     setDraftSaved(false); setSaveState('saving');
   };
 
+  // Ajaarvestus (docs/AJAARVESTUS.md): a learner's own sheet with a written task, at home (not in the live lesson, not
+  // a guest of a link). The log is a bookkeeping value with the answers: it never starts the exam clock.
+  const setMeta = useCallback((key, value) => { edited.current = true; setAnswers((a) => ({ ...a, [key]: value })); }, []);
+  const trackOn = isStudent && !review && !board && !inline && hasWritingTask(doc);
+  const tracking = useTimeTracking({ enabled: trackOn, answers, setMeta, canvasRef });
+  const trackTasks = useMemo(() => (trackOn ? sheetTasks(doc) : []), [trackOn, doc]);
+  const trackMinutes = useMemo(() => (trackOn ? suggestedMinutes(doc) : 0), [trackOn, doc]);
+
   // the cabinet pet stays silent while a worksheet is open; it celebrates after the student is back
   useEffect(() => {
     petQuiet(true);
@@ -280,7 +291,7 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
     try {
       // no network: say so at once (the answers are on this device), do not wait for the upload or the write
       if (browserOffline()) throw new Error(SAVE_OFFLINE_MESSAGE);
-      const stored = await persistRecordings({ doc, answers, assignment, repository });
+      const stored = await persistRecordings({ doc, answers: tracking.withLog(answers), assignment, repository });
       const saved = await repository.saveWorksheetDraft({ assignmentId: assignment.id, answers: stored });
       if (saved?.skipped && saved.status === 'done') { adopt.current(saved); onSubmitted?.(); return; }
       setAnswers(stored); setDraftSaved(true); setSaveState('saved'); onSubmitted?.();
@@ -315,7 +326,7 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
     try {
       // no network: say so at once (the answers are on this device), do not wait for the upload or the write
       if (browserOffline()) throw new Error(SUBMIT_OFFLINE_MESSAGE);
-      const stored = await persistRecordings({ doc, answers, assignment, repository });
+      const stored = await persistRecordings({ doc, answers: tracking.withLog(answers), assignment, repository });
       const result = checkDocument(doc, stored);
       const errorLog = Object.entries(result.results).filter(([, v]) => v === 'bad').slice(0, 20)
         .map(([key]) => ({ key, answer: String(stored[key] ?? '') }));
@@ -357,6 +368,9 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   const clockOn = Boolean(lockBlock) && !readOnly && !submitted && !board && Boolean(startedAt);
   const examClock = clockOn ? <ExamClockBar left={secondsLeft} preview={isStaff} over={timeUp} /> : null;
   const flowBar = flow && !review ? <FlowBar answered={progress.answered} total={progress.total} state={saveState} time={autosaved} saved={draftSaved} tools={<>{examClock}<AnswerFontMenu /></>} /> : null;
+  const timeTracker = !trackOn ? null : tracking.started
+    ? <TimeTrackerClock clock={tracking.clock} tasks={trackTasks} minutes={trackMinutes} pasteNote={tracking.pasteNote} />
+    : <TimeTrackerStart tasks={trackTasks} minutes={trackMinutes} onStart={tracking.start} />;
   const part = useMemo(() => (submitted && score ? partScore(doc, answers) : null), [submitted, score, doc, answers]);
 
   // whose screen: a student's sheet carries his name as a faint watermark and on copied text (staff see none)
@@ -380,6 +394,7 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
       {error ? <div className="action-error" role="alert">{error}<button onClick={() => setError('')}>×</button></div> : null}
       {readOnly && !submitted ? <div className="worksheet-readonly"><Clock3 size={19} /><p>Õpilane ei ole seda töölehte veel esitanud.</p></div> : null}
       {stepped.hidden > 0 ? <div className="ws-live-wait" role="status"><Clock3 size={17} aria-hidden="true" /> Õpetaja avab ülesandeid ükshaaval. Järgmine tuleb peagi.</div> : null}
+      {timeTracker}
       <div className="st-canvas" ref={setCanvas} onDoubleClick={words.onDoubleClick} onPointerUp={words.onPointerUp}>
         <SheetAnnotations annotations={teacherMarks}>
         <div className="st-zoom" style={zoomStyle}>
