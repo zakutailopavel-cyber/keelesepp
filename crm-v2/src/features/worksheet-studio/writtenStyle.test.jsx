@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
 import { AuthContext } from '../../app/AuthContext.jsx';
 import DocWorksheetPlayer from './DocWorksheetPlayer.jsx';
@@ -64,10 +64,11 @@ describe('variant B in the player', () => {
     expect(other.querySelector('.ws-wq')).toBeNull();
   });
 
-  it('the clock bar has a segment per written task and the grey lock line under the sheet', () => {
+  it('the clock bar has a segment per written task and the grey lock line under the sheet', async () => {
     const { container } = open(['student']);
     fireEvent.click(screen.getByRole('button', { name: /Alusta/ }));
-    expect(container.querySelectorAll('.tt-seg > i')).toHaveLength(2);
+    // the clock appears a moment after the click (state is set outside the DOM listener, useTimeTracking.js)
+    await waitFor(() => expect(container.querySelectorAll('.tt-seg > i')).toHaveLength(2));
     expect(screen.getByText('Kleepimine on välja lülitatud — kirjuta ise')).toBeInTheDocument();
   });
 

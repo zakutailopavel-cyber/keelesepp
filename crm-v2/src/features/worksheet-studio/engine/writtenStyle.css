@@ -40,4 +40,9 @@
   .ws-written-b .ws-flow-track { background: var(--wb-soft); }
   .ws-written-b .ws-flow-track i { background: var(--wb-blue); }
   .ws-written-b .ws-flow-save.is-saved { color: var(--wb-muted); }
+
+  /* one column (phone, tablet): no text under 14 px, the rule of the phone view (docs/WORKSHEET_PHONE_VIEW.md) */
+  .ws-written-b.ws-narrow .ws-root .ws-card.is-written :is(.ws-num, .ws-ch h3) { font-size: 14px !important; letter-spacing: .08em; }
+  .ws-written-b.ws-narrow .ws-root .ws-card.is-written .ws-ch .ws-wq-sub { font-size: 14px; }
+  .ws-written-b.ws-narrow .ws-wmeta { font-size: 14px; }
 }
