@@ -19,6 +19,7 @@ import { coursePath } from './levelProgress.js';
 import { estimateLevels } from './skillEstimate.js';
 import { STRONG_PCT, WEAK_PCT, WINDOW_DAYS, checkByKind, combineHomework, courseModules, harjutaOf } from './studentSummary.js';
 import { attendanceOf, homeworkOf } from './studentVerdict.js';
+import { CONFIDENCE, FEW_POINTS, SOLID_POINTS, confidenceOf } from './confidence.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -38,10 +39,8 @@ const shortDate = (d) => { const [, m, dd] = day(d).split('-'); return m && dd ?
 // ---------------------------------------------------------------- lamp rules
 
 export const LAMP_STATE = { good: 'korras', watch: 'jälgi', alarm: 'probleem', none: 'andmeid pole' };
-export const CONFIDENCE = ['esialgne', 'keskmine', 'kindel'];
-// data points of a criterion (sheets, analysed lessons): below FEW → esialgne, from SOLID → kindel
-export const FEW_POINTS = 3;
-export const SOLID_POINTS = 6;
+// CONFIDENCE / FEW_POINTS / SOLID_POINTS / confidenceOf live in confidence.js (shared with learner/levelPercent.js)
+export { CONFIDENCE, FEW_POINTS, SOLID_POINTS, confidenceOf };
 // the speech level moves in tenths of the scale: a change below this in 30 days is „sama”
 const SPEECH_STEADY = 0.05;
 const SPEECH_FALL = 0.15;
@@ -75,12 +74,6 @@ export function lampState(pct) {
   return 'alarm';
 }
 
-/** the data points behind a number → 'esialgne' | 'keskmine' | 'kindel' */
-export function confidenceOf(points) {
-  const n = Number(points) || 0;
-  if (n < FEW_POINTS) return 'esialgne';
-  return n >= SOLID_POINTS ? 'kindel' : 'keskmine';
-}
 const pointsText = (n, one, many) => (Number.isFinite(n) ? `${n} ${n === 1 ? one : many}` : '');
 const lowestConfidence = (list) => CONFIDENCE[Math.min(...list.map((c) => CONFIDENCE.indexOf(c)).filter((i) => i >= 0))] || 'esialgne';
 
