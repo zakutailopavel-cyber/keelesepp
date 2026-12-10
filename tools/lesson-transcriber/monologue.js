@@ -68,7 +68,8 @@ function transcriptFields({ lines, seconds, take, host, model, now = new Date(),
 // the learner's sentences (the whole monologue is the student's) checked one by one; same rules as a lesson
 async function analyseText({ lines, gec, forms = null, dismissed = new Set() }) {
   const transcript = lines.map((l) => ({ ...l, speaker: 'student' }));
-  const sentences = learnerSentences(transcript, 'et', forms);
+  // a monologue's errors are shown to the student without „kontrolli salvestisest”: unsure sentences are not judged
+  const sentences = learnerSentences(transcript, 'et', forms).filter((s) => !s.unsure);
   const errors = [];
   for (const s of sentences) {
     const corrected = String(await gec(s.text) || '').trim();

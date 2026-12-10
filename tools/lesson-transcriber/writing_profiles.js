@@ -102,16 +102,18 @@ async function buildWritingProfile(doc, { profile = profileText, now = new Date(
   const out = [];
   let engine = '';
   let profileVersion = null;
+  let profileRevision = null;
   for (const t of texts) {
     const p = await profile(t.text);
     if (!p) continue;
     engine = p.engine || engine;
     profileVersion = p.version ?? profileVersion;
+    profileRevision = p.revision ?? profileRevision;
     out.push({ key: t.key, type: t.type, words: t.words, timed: t.timed, m: compact(p) });
   }
   if (!out.length) return null;
   return {
-    version: WRITING_VERSION, profileVersion, engine, computedAt: now.toISOString(), hash: textsHash(texts),
+    version: WRITING_VERSION, profileVersion, profileRevision, engine, computedAt: now.toISOString(), hash: textsHash(texts),
     completedAt: doc.completedAt || null, timed: out.some((t) => t.timed), texts: out,
   };
 }

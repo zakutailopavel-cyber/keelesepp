@@ -20,6 +20,20 @@ Tests (fictional lessons only, never real transcripts — the repository is publ
 Version 2 (owner 2026-12-09, „если это будет точное — да”), so that the level formula is not fooled:
 - a sentence the learner reads aloud from the worksheet or repeats after the teacher (≥ 70 % of its word n-grams are in
   the worksheet texts or the teacher's line before) is left out of everything and only counted in `readAloud`;
+- revision 1 (2026-12-10, analyzer check on a real lesson): the speech recogniser spoils read-aloud text (median exact
+  n-gram overlap of read sentences was 0.31), so a sentence also counts as read when ≥ 60 % of its content words
+  (≥ 5 of them, 5-letter stems, without small function words) come IN THE SAME ORDER inside a short window of one
+  worksheet text (`read_fuzzy`). A learner's own answer that reuses the sheet's words scored ≤ 0.5 on the checked lessons;
+  revision 1 also stops three false alarms: V2 on a subject with its own attribute („Selle koha teade tuleb”, „Haigusega
+  inimene peab”, „Linn või vald korraldab”), „tuleb/tuli/tuleks + da” as a ma/da error, and „vale vorm” on the map row
+  „Lihtminevik”. The version stays 2 (`revision` tells the profiles apart); old profiles change only by a backfill;
+- revision 2 (2026-12-10, the methodist's review of the same lesson): three new error rules — missing „on” in a clause
+  with a subject and a predicative but no verb (`copula`), „väga + keskvõrre” (`comp`; a comparative with nothing to
+  compare to is only a hint in `hints`, no weight), „sellest” opening a clause as a reason instead of „seepärast”
+  (`conn`, replaces the V2 alarm of that sentence); an unknown form close to a worksheet word („elanikute” ~
+  „elanikke”) is `lessonForm` (the learner's form of the lesson word), not `form`; `learningPoints` (teacher only, no
+  weight): ≥ 3 different tries of one word in a row. With {"gec": [...]} on stdin it judges GEC corrections instead
+  (`gec_guard`, called by gecGuard.js: a made-up word is dropped, a partitive made nominative is „check”);
 - sentence length and the subordinate share are measured on the learner's own statements (sentences of ≥ 3 words);
   short answers („jah”, „ei tea”, „okei”) are counted apart in `shortAnswers`;
 - a case or a tense counts as a kind the learner uses only when it occurs ≥ 3 times and ≥ 0.5 times per 100 words
@@ -42,6 +56,7 @@ import os
 import re
 import sys
 from collections import Counter
+from difflib import SequenceMatcher
 from pathlib import Path
 
 from estnltk import Text
@@ -63,6 +78,13 @@ KIND_MIN = 3            # a case / tense counts as used only with at least this 
 KIND_PER100 = 0.5       # … and at least this many per 100 learner words
 READ_OVERLAP = 0.7      # this share of a sentence's word n-grams in the worksheet / the teacher's line = read or repeated
 READ_MIN_WORDS = 3      # shorter sentences are not checked (their n-grams are everywhere)
+READ_FUZZY = 0.6        # revision 1: this share of the content-word stems in the same order in a worksheet window = read
+READ_FUZZY_MIN = 5      # … only for sentences with at least this many content words (shorter ones match by chance)
+STEM = 5                # letters of a word kept for the fuzzy match (case endings and misheard endings are ignored)
+FUZZY_STOP = {'ja', 'on', 'et', 'ma', 'sa', 'see', 'kui', 'ei', 'ka', 'ta', 'mis', 'kes', 'aga', 'või', 'oma', 'siis', 'seda',
+              'selle', 'nii', 'nad', 'me', 'te', 'mina', 'sina', 'tema', 'kas', 'veel', 'väga', 'ole', 'olen', 'oli', 'okei',
+              'jah', 'noh', 'mhm', 'no', 'siin', 'seal'}
+REVISION = 2            # 1: fuzzy read-aloud, V2 attribute, tuleb + da, map (2026-12-10); 2: methodist's review (below)
 LONG_TURN_WORDS = 20    # info.longTurnShare: a turn of at least this many own words is a long turn
 # info.b2Connectors: connectors that grow only from B2 on (EVKK medians per 100 words: A2 0, B1 0, B2 0.4, C1 0.8)
 INFO_CONNECTORS = {'seega', 'sellegipoolest', 'kuigi', 'samas', 'ometi', 'seetõttu', 'siiski', 'pealegi', 'niisiis',
@@ -82,6 +104,7 @@ MA_INF = {'ma', 'mas', 'mast', 'maks', 'mata'}
 NEEDS_MA = {'pidama', 'hakkama', 'minema', 'tulema', 'harjuma', 'õppima', 'aitama', 'jääma', 'kutsuma', 'käima'}
 NEEDS_DA = {'tahtma', 'oskama', 'võima', 'saama', 'armastama', 'meeldima', 'proovima', 'püüdma', 'unustama', 'otsustama',
             'lootma', 'julgema', 'tohtima', 'suutma', 'plaanima', 'kavatsema', 'soovima', 'viitsima'}
+NECESSIVE_FORMS = {'b', 's', 'ks', 'nud', 'vat'}   # tulema + da-infinitive in these forms = necessity, not an error
 MOTION = {'minema', 'tulema', 'sõitma', 'lendama', 'jooksma', 'kolima', 'kõndima', 'tormama'}
 TIME_NOUNS = {'kell', 'aeg', 'tund', 'minut', 'päev', 'nädal', 'kuu', 'aasta', 'kord', 'hommik', 'õhtu'}
 TRANSITIVE = {'ostma', 'lugema', 'leidma', 'vaatama', 'tegema', 'sööma', 'jooma', 'õppima', 'teadma', 'otsima', 'tellima',
@@ -89,7 +112,10 @@ TRANSITIVE = {'ostma', 'lugema', 'leidma', 'vaatama', 'tegema', 'sööma', 'joom
               'koristama', 'pesema', 'tundma', 'kasutama', 'parandama'}
 ATELIC = {'vaatama', 'otsima', 'armastama', 'ootama', 'kuulama', 'teadma', 'tundma', 'õppima', 'kasutama'}
 SUBORD = {'et', 'kui', 'sest', 'kuna', 'kuigi', 'kuni', 'mis', 'kes', 'mida', 'mille', 'kus', 'kuhu', 'kust', 'kuidas', 'millal', 'miks', 'kas'}
-CONJ = {'ja', 'aga', 'või', 'ning', 'kuid', 'jah', 'ei', 'tere', 'aitäh', 'oo', 'noh', 'nojah'}
+# words before the verb that do not take the first place (V2): conjunctions and discourse particles; revision 1 adds the
+# spoken „no / nu / okei / ahah / mhm” („No ma kutsun.” is not a word-order error)
+CONJ = {'ja', 'aga', 'või', 'ning', 'kuid', 'jah', 'ei', 'tere', 'aitäh', 'oo', 'noh', 'nojah', 'no', 'nu', 'noo', 'okei', 'ok',
+        'ahah', 'ahaa', 'aha', 'mhm'}
 QWORDS = {'kes', 'mis', 'kus', 'kuhu', 'kust', 'millal', 'miks', 'kuidas', 'kas', 'mitu', 'milline', 'missugune', 'kui'}
 PAST_TIME = re.compile(r'\b(eile|üleeile|eelmisel|möödunud|eelmine|mullu|\d{4}\. aastal)\b', re.I)
 CASE_ET = {'n': 'nimetav', 'g': 'omastav', 'p': 'osastav', 'ill': 'sisseütlev', 'adt': 'sisseütlev', 'in': 'seesütlev',
@@ -99,7 +125,41 @@ KIND_ET = {'v2': 'sõnajärg (V2)', 'agree': 'ühildumine', 'neg': 'eitus', 'inf
            'num': 'arvsõna + osastav', 'palju': 'palju + osastav', 'obj': 'sihitise kääne', 'meeldima': 'mulle meeldib',
            'form': 'vale vorm', 'tense': 'aja valik', 'gov': 'rektsioon', 'order': 'määrsõna koht', 'vocab': 'sõnavalik',
            'missing': 'sõna puudu'}
-RULE_KINDS = {'v2', 'agree', 'neg', 'inf', 'dir', 'num', 'palju', 'obj', 'meeldima', 'form', 'tense', 'gov'}
+KIND_ET.update({'copula': '„on” puudu', 'comp': 'väga + keskvõrre', 'conn': 'põhjus: seepärast, mitte sellest',
+                'lessonForm': 'tunni sõna vale vorm'})
+RULE_KINDS = {'v2', 'agree', 'neg', 'inf', 'dir', 'num', 'palju', 'obj', 'meeldima', 'form', 'tense', 'gov', 'copula', 'comp',
+              'conn', 'lessonForm'}
+
+# ── revision 2 (methodist's review 2026-12-10, docs/LESSON_RECORDING.md „Analyzer fixes 2”) ──
+# missing „on” („Dokumendi asjad väga aeglased.”): a statement of ≥ 3 words with no verb at all, a subject (noun or
+# pronoun in the nominative) and after it a predicative adjective / comparative (not followed by a noun) or a final adverb
+COPULA_SKIP_SUBJ = {'kõik', 'mis', 'kes', 'too'}   # „Kõik hästi / korras” is a set phrase, „mis/kes” ask
+COPULA_SKIP_PRED = {'väga', 'nii', 'liiga', 'ka', 'ju', 'siis', 'veel', 'ainult', 'juba', 'kõige', 'ikka', 'just', 'nüüd',
+                    'praegu', 'täna', 'eile', 'homme', 'seal', 'siin', 'kus', 'mitte', 'vist', 'muidugi', 'jah', 'ei', 'okei',
+                    'no', 'noh', 'aga', 'ja', 'või', 'samuti', 'kindlasti', 'tegelikult', 'kuidas', 'nagu', 'sest'}
+# a comparative that already compares („palju kiirem”, „kiirem kui”, „minust vanem”) or a fixed comparative word;
+# without any of these it is only a hint (an ellipsis „Ma tahan suuremat korterit” is normal Estonian), not an error
+COMP_MARKERS = {'kui', 'palju', 'veel', 'natuke', 'veidi', 'pisut', 'aina', 'üha', 'järjest', 'märksa', 'tunduvalt',
+                'oluliselt', 'mida', 'seda', 'kõige', 'korda', 'võrreldes', 'võrrelda', 'kumb', 'kumma', 'pigem', 'hoopis',
+                'kaugelt', 'tublisti', 'kaks', 'kolm'}
+COMP_FIXED = {'parem', 'halvem', 'suurem', 'väiksem', 'vanem', 'noorem', 'hilisem', 'varasem', 'edasisem', 'ülem', 'alam',
+              'eelmine', 'järgmine', 'keskmine', 'enam', 'rohkem', 'vähem'}
+# „Sellest …” at the start as a reason („Sellest ma pöördusin politseisse” → „Seepärast …”) — not when a verb of the
+# sentence takes the elative („Sellest me räägime”, „Sellest sai hea film”) or an elative noun follows („Sellest ajast”)
+ELATIVE_VERBS = {'rääkima', 'kirjutama', 'mõtlema', 'teadma', 'saama', 'unistama', 'loobuma', 'huvituma', 'sõltuma',
+                 'olenema', 'kuulma', 'lugema', 'rõõmustama', 'hoolima', 'keelduma', 'vabanema', 'tulenema', 'järeldama',
+                 'piisama', 'sündima', 'tegema', 'arvama', 'hoiduma', 'algama', 'alustama', 'jutustama', 'teatama',
+                 'teavitama', 'informeerima', 'küsima', 'õppima', 'puuduma', 'möödama', 'aru', 'kahju', 'puudu', 'üle'}
+CONN_LEAD = {'ja', 'aga', 'no', 'noh', 'nii', 'et', 'siis', 'okei'}
+LESSON_FORM_MIN = 4      # an unknown word is a form of a sheet word when they share this many first letters …
+LESSON_FORM_RATIO = 0.7  # … and are this similar (difflib ratio): „elanikute” ~ „elanikke” (0.82)
+# „учебная точка” (learning point): the learner tries ≥ 3 different forms of one word in a row („Elanikuid. —
+# Eleanike. — Elanikke.”) within LP_SPAN_MS, at least two of the tries in short answers (≤ LP_SHORT words)
+LP_MIN_FORMS = 3
+LP_SPAN_MS = 120000
+LP_SHORT = 3
+LP_GAP = 2               # at most this many other learner sentences between two tries
+LP_MAX = 5
 
 
 _LEVELS = None
@@ -180,6 +240,37 @@ def read_overlap(sentence, grams):
     return sum(1 for g in own if g in grams[n]) / len(own) if own else 0.0
 
 
+def stems(text):
+    """The content-word stems of a text for the fuzzy read-aloud match (words of ≥ 3 letters, no function words)."""
+    return [w[:STEM] for w in norm_words(text) if len(w) >= 3 and w not in FUZZY_STOP]
+
+
+def _lcs(a, b):
+    prev = [0] * (len(b) + 1)
+    for x in a:
+        cur = [0]
+        for j, y in enumerate(b):
+            cur.append(prev[j] + 1 if x == y else max(prev[j + 1], cur[j]))
+        prev = cur
+    return prev[-1]
+
+
+def read_fuzzy(sentence, source_stems):
+    """The share of the sentence's content-word stems found in the same order inside one window (2 × n + 4 stems) of one
+    worksheet text; 0 for sentences with fewer than READ_FUZZY_MIN content words. `source_stems`: [stems(text), …]."""
+    w = stems(sentence)
+    if len(w) < READ_FUZZY_MIN:
+        return 0.0
+    need, best, width = set(w), 0.0, 2 * len(w) + 4
+    for s in source_stems:
+        pos = [p for p, x in enumerate(s) if x in need]
+        if len({s[p] for p in pos}) / len(w) <= best:
+            continue
+        for p in pos:
+            best = max(best, _lcs(w, s[p:p + width]) / len(w))
+    return best
+
+
 def tokens_of(sentence):
     t = Text(sentence).tag_layer('morph_analysis')
     out = []
@@ -236,7 +327,94 @@ def clauses_of(toks):
     return out
 
 
-def analyse_sentence(sent, is_question):
+# ── revision 2 detectors (methodist's review 2026-12-10) ──
+def sheet_vocabulary(sources):
+    """The worksheet words by their first LESSON_FORM_MIN letters: {prefix: {word, …}} (for `sheet_form`)."""
+    out = {}
+    for t in sources or []:
+        for w in norm_words(t):
+            if len(w) >= LESSON_FORM_MIN:
+                out.setdefault(w[:LESSON_FORM_MIN], set()).add(w)
+    return out
+
+
+def sheet_form(low, sheet):
+    """The worksheet word an unknown form is closest to („elanikute” → „elanikke”), or None: same first letters and a
+    difflib ratio ≥ LESSON_FORM_RATIO. Then the learner tried a word of the lesson, not recogniser garbage."""
+    if not sheet or len(low) < LESSON_FORM_MIN:
+        return None
+    best, score = None, LESSON_FORM_RATIO
+    for w in sorted(sheet.get(low[:LESSON_FORM_MIN], ())):
+        r = SequenceMatcher(None, low, w).ratio()
+        if w != low and r >= score:
+            best, score = w, r
+    return best
+
+
+def missing_copula(words, is_question):
+    """„Dokumendi asjad väga aeglased.” (one clause): no verb at all, a nominative subject and after it a predicative adjective (not
+    before a noun) or a final adverb → the evidence, else None."""
+    if is_question or len(words) < STATEMENT_WORDS or words[0]['low'] in SUBORD:
+        return None
+    if any(t['pos'] == 'V' or t['low'] in ('ei', 'pole', 'polnud') for t in words):
+        return None
+    # a fragment of a subordinate clause („…, et parasjagu”) or a misheard word / letter: not judged
+    if any(t['low'] in SUBORD or not t['known'] or len(t['low']) == 1 for t in words):
+        return None
+    subj = None
+    for i, t in enumerate(words):
+        if subj is None:
+            if t['pos'] in ('S', 'P') and case_of(t) == 'n' and t['low'] not in COPULA_SKIP_SUBJ and t['lemma'] not in COPULA_SKIP_SUBJ:
+                subj = i
+            continue
+        nxt = words[i + 1] if i + 1 < len(words) else None
+        if (t['pos'] in ('A', 'C') and not (nxt and nxt['pos'] in ('S', 'H', 'A', 'C'))) or \
+                (t['pos'] == 'D' and nxt is None and t['low'] not in COPULA_SKIP_PRED):
+            return ' '.join(x['text'] for x in words[subj:i + 1])
+    return None
+
+
+def comparative(words, prev=''):
+    """(error evidence, hint evidence): „väga + keskvõrre” („väga aeglasem”) is an error; a comparative with nothing it
+    compares to (no „kui”, no „palju/veel …”, no elative before it, not in the teacher's line before) is only a hint."""
+    error = hint = None
+    lows = {t['low'] for t in words}
+    prev_words = set(norm_words(prev))
+    for i, t in enumerate(words):
+        if t['pos'] != 'C':
+            continue
+        if i and words[i - 1]['low'] == 'väga':
+            error = error or f"väga {t['text']}"
+            continue
+        if t['low'] in COMP_FIXED or t['lemma'] in COMP_FIXED or lows & COMP_MARKERS:
+            continue
+        if i and case_of(words[i - 1]) == 'el':
+            continue
+        if prev_words & COMP_MARKERS or any(w[:5] == t['low'][:5] for w in prev_words):
+            continue
+        hint = hint or t['text']
+    return error, hint
+
+
+def sellest_reason(clauses):
+    """„… ja sellest ma pöördusin politseisse”: a clause that opens with „sellest” used as „seepärast” → evidence."""
+    for cl in clauses:
+        ct = cl['toks']
+        i = 0
+        while i < len(ct) and ct[i]['low'] in CONN_LEAD:
+            i += 1
+        if i + 1 >= len(ct) or ct[i]['low'] != 'sellest' or cl['opener'] not in (None, 'ja', 'aga'):
+            continue
+        nxt = ct[i + 1]
+        if nxt['low'] in ('et', 'kui', 'mis', 'kes', 'mida') or case_of(nxt) == 'el':
+            continue
+        if not any(t['pos'] == 'V' for t in ct) or any(t['lemma'] in ELATIVE_VERBS for t in ct):
+            continue
+        return f"sellest {nxt['text']}"
+    return None
+
+
+def analyse_sentence(sent, is_question, sheet=None, prev=''):
     toks = tokens_of(sent)
     words = [t for t in toks if t['pos'] != 'Z']
     found = []   # (kind, evidence)
@@ -260,7 +438,13 @@ def analyse_sentence(sent, is_question):
                 subj_is_pron = subj['lemma'] in ('mina', 'sina', 'tema', 'meie', 'teie', 'nemad') and case_of(subj) == 'n'
                 subj_is_noun = subj['pos'] in ('S', 'H') and case_of(subj) == 'n'
                 rest = content[:-1]
-                attr = all(t['pos'] in ('A', 'N', 'P') and case_of(t) in ('n', 'g') for t in rest)
+                # revision 1: the subject's own attributes are not a fronted adverbial — a genitive noun („Selle koha
+                # teade”), a comitative / abessive noun („Haigusega inimene”, „Lasteta pere”) or a coordinated subject
+                # („Linn või vald korraldab”); an adverbial in another case („Pühapäeval Mari ostis”) still is one
+                coordinated = any(t['low'] in ('ja', 'või', 'ning', 'ega') for t in before)
+                attr = all((t['pos'] in ('A', 'N', 'P') and case_of(t) in ('n', 'g'))
+                           or (t['pos'] in ('S', 'H') and (case_of(t) in ('g', 'kom', 'ab') or (coordinated and case_of(t) == 'n')))
+                           for t in rest)
                 fronted = bool(rest) and (subj_is_pron or (subj_is_noun and not attr))
                 if fronted:
                     found.append(('v2', ' '.join(t['text'] for t in before + [ct[fv]])))
@@ -303,6 +487,9 @@ def analyse_sentence(sent, is_question):
                             continue
                         need = 'ma' if t['lemma'] in NEEDS_MA else 'da'
                         got = 'ma' if u['form'] in MA_INF else 'da'
+                        # revision 1: impersonal „tuleb / tuli / tuleks + da” = „one must” („Elukohast tuleb teatada”)
+                        if t['lemma'] == 'tulema' and got == 'da' and t['form'] in NECESSIVE_FORMS:
+                            break
                         if need != got:
                             found.append(('inf', f"{t['text']} … {u['text']}"))
                         break
@@ -354,9 +541,11 @@ def analyse_sentence(sent, is_question):
                     if case_of(u) in ('n', 'p', 'g') and u['pos'] in ('P', 'S'):
                         found.append(('gov', f"{u['text']} aru"))
                         break
-            # a word the speller does not know (non-existent form); names and acronyms left out
+            # a word the speller does not know (non-existent form); names and acronyms left out. Revision 2: close to a
+            # word of the lesson's worksheet („elanikute” ~ „elanikke”) = the learner's form of the lesson word
             if not t['known'] and not t['text'][:1].isupper() and t['pos'] not in ('H', 'Y', 'G'):
-                found.append(('form', t['text']))
+                near = sheet_form(t['low'], sheet)
+                found.append(('lessonForm', f"{t['text']} (lehel: {near})") if near else ('form', t['text']))
         # täisminevik: present of „olema” + nud participle; with an explicit past time it is the wrong tense
         for i, t in enumerate(ct):
             if t['lemma'] == 'olema' and t['form'] in PRESENT and any(u['pos'] == 'V' and u['form'] == 'nud' for u in ct[i + 1:i + 4]):
@@ -380,13 +569,27 @@ def analyse_sentence(sent, is_question):
             uses[f'case:{CASE_ET[c]}'] += 1
     if is_question:
         uses['küsimus'] += 1
+    # revision 2: missing „on”, „väga + keskvõrre”, „sellest” as a reason; a comparative alone is only a hint
+    hints = []
+    # per clause: „Dokumendi asjad väga aeglased, sest see ongi aeglane.” misses „on” in its first clause
+    copula = next((c for c in (missing_copula(cl['toks'], is_question) for cl in cls) if c), None)
+    if copula:
+        found.append(('copula', copula))
+    comp_error, comp_hint = comparative(words, prev)
+    if comp_error:
+        found.append(('comp', comp_error))
+    elif comp_hint and not is_question:
+        hints.append(('compAlone', comp_hint))
+    conn = sellest_reason(cls)
+    if conn:   # the word order is not the problem there, the connector is
+        found = [x for x in found if x[0] != 'v2'] + [('conn', conn)]
     # one error per kind per sentence (the teacher counts sentences, not tokens)
     seen, uniq = set(), []
     for k, ev in found:
         if k not in seen:
             seen.add(k)
             uniq.append((k, ev))
-    return words, uniq, uses
+    return words, uniq, uses, hints
 
 
 def sentences(text):
@@ -403,7 +606,9 @@ def is_question_sentence(s):
 # the construction map the teacher sees: (key, name, use counters, error kinds)
 MAP = [
     ('olevik', 'Olevik', ['olevik'], ['agree']),
-    ('lihtminevik', 'Lihtminevik', ['lihtminevik'], ['form']),
+    # revision 1: „vale vorm” (a word the speller does not know, often the recogniser's) is not a past-tense error;
+    # it stays in the error list, but no row of the map gets it
+    ('lihtminevik', 'Lihtminevik', ['lihtminevik'], []),
     ('taisminevik', 'Täisminevik', ['täisminevik'], ['tense']),
     ('eitus', 'Eitus (ei + vorm)', ['neg'], ['neg']),
     ('infinitiiv', 'ma-/da-vorm', ['inf:ma', 'inf:da'], ['inf']),
@@ -442,6 +647,8 @@ def analyse_lines(lines, sources=None):
     """Per sentence of the learner's lines: its words, the errors found (kind, evidence) and the constructions used.
     A sentence read from the worksheet (`sources`) or repeated after the teacher (the line's `prev`) gets read=True."""
     grams = source_grams(sources)
+    src_stems = [x for x in (stems(t) for t in sources or []) if x]
+    sheet = sheet_vocabulary(sources)
     out = []
     turn, count, last_prev = None, 0, object()
     for line in lines:
@@ -459,11 +666,60 @@ def analyse_lines(lines, sources=None):
         prev = source_grams([line.get('prev')]) if line.get('prev') else None
         for s in sentences(text):
             overlap = max(read_overlap(s, grams), read_overlap(s, prev) if prev else 0.0)
-            words, found, uses = analyse_sentence(s, is_question_sentence(s))
+            fuzzy = overlap < READ_OVERLAP and read_fuzzy(s, src_stems) >= READ_FUZZY
+            words, found, uses, hints = analyse_sentence(s, is_question_sentence(s), sheet, line.get('prev') or '')
             if words:
                 out.append({'text': s, 'startMs': line.get('startMs'), 'words': words, 'found': found, 'uses': uses,
-                            'read': overlap >= READ_OVERLAP, 'turn': turn})
+                            'hints': hints, 'read': overlap >= READ_OVERLAP or fuzzy, 'fuzzy': fuzzy, 'turn': turn})
     return out
+
+
+def _same_word(a, b):
+    """Two tries of one word: the same lemma (both known), or the same first 4 letters and similar enough
+    („elanikuid” / „eleanike” / „elanikke”)."""
+    if a['low'] == b['low']:
+        return True
+    if a['known'] and b['known']:   # two real words: the same lemma or not („elan” is not a try at „elanikke”)
+        return a['lemma'] == b['lemma'] and len(a['lemma']) >= 4
+    if min(len(a['low']), len(b['low'])) < 0.7 * max(len(a['low']), len(b['low'])):
+        return False
+    r = SequenceMatcher(None, a['low'], b['low']).ratio()
+    return r >= 0.75 or (a['low'][:3] == b['low'][:3] and r >= 0.6) or (a['low'][:2] == b['low'][:2] and r >= 0.7)
+
+
+def learning_points(sents, sheet=None):
+    """„Учебная точка” for the teacher (no weight in the level): the learner tries ≥ LP_MIN_FORMS different forms of
+    one word in a row (≤ LP_GAP other sentences between tries, within LP_SPAN_MS, at least two tries in short answers
+    of ≤ LP_SHORT words) — the place the learner is learning, not recogniser garbage. `sents` = analysed sentences in
+    order (read ones left out by the caller)."""
+    chains = []
+    for k, s in enumerate(sents):
+        ms = s['startMs'] if isinstance(s.get('startMs'), (int, float)) else None
+        short = len(s['words']) <= LP_SHORT
+        for t in s['words']:
+            if len(t['low']) < 4 or t['pos'] in ('J', 'Z', 'I', 'P', 'K') or t['low'] in FUZZY_STOP:
+                continue
+            open_ = [c for c in chains if k - c['last'] <= LP_GAP + 1 and k != c['last']
+                     and (ms is None or c['ms0'] is None or 0 <= ms - c['ms0'] <= LP_SPAN_MS)
+                     and any(_same_word(t, x) for x in c['toks'])]
+            if open_:
+                c = open_[-1]
+                c['toks'].append(t)
+                c['last'], c['short'] = k, c['short'] + short
+                c['msN'] = ms if ms is not None else c['msN']
+            else:
+                chains.append({'toks': [t], 'first': k, 'last': k, 'short': int(short), 'ms0': ms, 'msN': ms})
+    out = []
+    for c in chains:
+        forms = list(dict.fromkeys(t['low'] for t in c['toks']))
+        if len(forms) < LP_MIN_FORMS or c['short'] < 2:
+            continue
+        last = c['toks'][-1]
+        near = next((sheet_form(f, sheet) for f in reversed(forms) if sheet_form(f, sheet)), None) if sheet else None
+        out.append({'forms': forms[:8], 'tries': len(c['toks']), 'startMs': c['ms0'], 'endMs': c['msN'],
+                    'last': last['low'], 'lastKnown': bool(last['known']),
+                    **({'sheet': near} if near else {})})
+    return out[:LP_MAX]
 
 
 def used_kinds(counts, n_words):
@@ -509,6 +765,8 @@ def lesson_profile(lines, word_levels=None, sources=None):
     for s in sents:
         uses += s['uses']
     errors = [{'kind': k, 'evidence': ev, 'said': s['text'], 'startMs': s['startMs']} for s in sents for k, ev in s['found']]
+    hints = [{'kind': k, 'label': 'keskvõrre ilma võrdluseta (kui …?)', 'evidence': clip(ev), 'said': clip(s['text']),
+              'startMs': s['startMs']} for s in sents for k, ev in s.get('hints', [])][:MAX_EXAMPLES * 2]
     error_kinds = Counter(e['kind'] for e in errors)
 
     statements = [s for s in sents if len(s['words']) >= STATEMENT_WORDS]
@@ -550,14 +808,15 @@ def lesson_profile(lines, word_levels=None, sources=None):
             break
 
     return {
-        'version': VERSION, 'engine': ENGINE,
+        'version': VERSION, 'revision': REVISION, 'engine': ENGINE,
         'lines': sum(1 for l in lines if str(l.get('text') or '').strip()), 'sentences': len(sents), 'words': len(words_all),
         # sentence length = the learner's own statements (≥ 3 words); avgAll = every sentence, as in version 1
         'sentenceLength': {'avg': round(sum(lens) / max(1, len(lens)), 1), 'avgAll': round(sum(lens_all) / max(1, len(lens_all)), 1),
                            'max': max(lens_all or [0]), 'long': sum(1 for n in lens if n >= 8)},
         'statements': {'count': len(statements), 'words': sum(lens), 'share': round(100 * len(statements) / max(1, len(sents)))},
         'shortAnswers': {'count': len(sents) - len(statements), 'share': round(100 * (len(sents) - len(statements)) / max(1, len(sents)))},
-        'readAloud': {'sentences': len(read), 'words': sum(len(s['words']) for s in read)},
+        'readAloud': {'sentences': len(read), 'words': sum(len(s['words']) for s in read),
+                      'fuzzy': sum(1 for s in read if s.get('fuzzy'))},
         'subordinate': {**sub, 'sentences': with_sub, 'share': round(100 * with_sub / max(1, len(statements)))},
         'cases': cases, 'caseKinds': len(case_used), 'caseKindsUsed': case_used,
         'tenses': tenses, 'tenseKinds': len(tense_used), 'tenseKindsUsed': tense_used,
@@ -572,12 +831,104 @@ def lesson_profile(lines, word_levels=None, sources=None):
         'examples': examples,
         # informative only (owner 2026-12-09): no weight in the level, the version stays 2 (see the module docstring)
         'info': info_measures(sents, content, word_levels),
+        # revision 2, for the teacher only (no weight in the level): hints and the places the learner kept trying a form
+        'hints': hints,
+        'learningPoints': learning_points(sents, sheet_vocabulary(sources)),
     }
+
+
+# ── GEC guard (revision 2, methodist P1.1): harmful GEC corrections never reach the learner ──
+# gecGuard.js sends the lesson's GEC corrections {"gec": [{"said", "corrected"}], "sources": [...]}; each gets a verdict:
+#   drop  — taken out: the correction only guesses a non-dictionary word from a misheard one („inikart” → „inimkart”);
+#   check — keep it, but „kontrolli salvestisest” (unsure): a partitive made nominative / genitive („Eesti probleeme” →
+#           „probleemid”, but also the real error „Mul on autot”), a misheard word replaced by another word, or a
+#           compound not in the word lists;
+#   keep  — nothing found; `lessonWord` when an unknown form is close to a worksheet word („elanikute” ~ „elanikke”):
+#           the learner's form of the lesson word, which the second look must not throw away as garbage.
+TOTAL_CASES = {'n', 'g'}
+
+
+def _readings(word):
+    """All Vabamorf readings of one word (no disambiguation), for comparing lemmas and finding compounds."""
+    return Vabamorf.instance().analyze([word], disambiguate=False, guess=True)[0]['analysis']
+
+
+def guard_one(said, corrected, sheet, levels):
+    s_toks = [t for t in tokens_of(said) if t['pos'] != 'Z']
+    c_toks = [t for t in tokens_of(corrected) if t['pos'] != 'Z']
+    s_low = Counter(t['low'] for t in s_toks)
+    c_low = Counter(t['low'] for t in c_toks)
+    removed = [t for t in s_toks if s_low[t['low']] > c_low.get(t['low'], 0)]
+    added = [t for t in c_toks if c_low[t['low']] > s_low.get(t['low'], 0)]
+    lemmas = {}
+
+    def lemma_set(t):
+        if t['low'] not in lemmas:
+            lemmas[t['low']] = {str(r['lemma']).lower().replace('=', '') for r in _readings(t['text'])} | {t['lemma'].lower()}
+        return lemmas[t['low']]
+    pairs = []
+    for x in added:
+        w = next((w for w in removed if lemma_set(w) & lemma_set(x) and w not in [p[0] for p in pairs]), None)
+        if w is not None:
+            pairs.append((w, x))
+    lesson = next(({'said': w['low'], 'sheet': sheet_form(w['low'], sheet)} for w in removed
+                   if not w['known'] and sheet_form(w['low'], sheet)), None)
+    # 1) a partitive turned into a nominative / genitive → „check”, never „drop” (review 2026-12-10): the model may spoil
+    # a right form („Eesti probleeme”), but the same change is also the usual learner error („Mul on autot”, „Ma lugesin
+    # selle raamatut läbi”), and the forms alone cannot tell them apart
+    revert = [(w, x) for w, x in pairs if w['known'] and case_of(w) == 'p' and case_of(x) in TOTAL_CASES]
+    # 2) a word GEC made up or guessed: not a dictionary word, or a misheard word replaced by another one
+    paired = {id(x) for _, x in pairs}
+    guessed = []
+    for x in added:
+        if id(x) in paired and x['known']:
+            continue
+        listed = not levels or x['low'] in levels or str(x['lemma']).lower() in levels
+        compound = any('_' in str(r.get('root', '')) for r in _readings(x['text']))
+        if not x['known'] or (compound and not listed):
+            guessed.append(x)
+    misheard = [w for w in removed if not w['known'] and not w['text'][:1].isupper()]
+    # drop only when the guess replaces a misheard word and nothing else changes (besides a partitive put back):
+    # „Teha uut inikart” → „uus inimkart”; a longer correction with real errors next to the guess stays („check”)
+    guess_of = [(w, x) for x in guessed for w in misheard if SequenceMatcher(None, w['low'], x['low']).ratio() >= 0.6]
+    used_w = {id(w) for w, _ in guess_of} | {id(w) for w, _ in revert}
+    used_x = {id(x) for _, x in guess_of} | {id(x) for _, x in revert}
+    if guess_of and not lesson and all(id(w) in used_w for w in removed) and all(id(x) in used_x for x in added):
+        return {'verdict': 'drop', 'reason': 'sõna pole sõnastikus'}
+    reasons = []
+    if revert:
+        reasons.append('osastav võis olla õige')
+    if guessed:
+        reasons.append('sõna pole sõnastikus')
+    if misheard and not lesson:
+        reasons.append('tuvastus ebakindel')
+    out = {'verdict': 'check' if reasons else 'keep'}
+    if reasons:
+        out['reason'] = ', '.join(reasons)
+    if lesson:
+        out['lessonWord'] = lesson
+    return out
+
+
+def gec_guard(items, sources=None, levels=None):
+    levels = load_levels() if levels is None else levels
+    sheet = sheet_vocabulary(sources)
+    out = []
+    for it in items or []:
+        said, corrected = str(it.get('said') or ''), str(it.get('corrected') or '')
+        try:
+            out.append(guard_one(said, corrected, sheet, levels) if said and corrected else {'verdict': 'keep'})
+        except Exception as err:  # one odd sentence never stops the lesson's analysis
+            out.append({'verdict': 'keep', 'error': str(err)[:100]})
+    return out
 
 
 def main():
     data = json.loads(sys.stdin.read() or '{}')
     sources = [str(s) for s in (data.get('sources') or []) if s]
+    if 'gec' in data:
+        sys.stdout.write(json.dumps({'gec': gec_guard(data.get('gec'), sources)}, ensure_ascii=False))
+        return
     profile = lesson_profile(data.get('lines') or [], sources=sources)
     sys.stdout.write(json.dumps({'profile': profile}, ensure_ascii=False))
 

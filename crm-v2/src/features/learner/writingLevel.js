@@ -9,15 +9,19 @@
 // 1. Each text gives 5 measures. Their anchors are the MEDIANS of the EVKK expert subcorpus („Eesti keel teise
 //    keelena”, level assessed by ≥ 2 specialists, 553 texts of ≥ 80 words; tools/speech-calibration/evkk-writing.mjs):
 //    a text at the A2 median is in the MIDDLE of A2 (2,5), at the B1 median 3,5, B2 4,5, C1 5,5 — linear in between,
-//    the end segments extended, clamped 1 … 6 (the shared scale of levelPercent.js). Weights = how well each measure
+//    the end segments extended, clamped 1 … 6 (the scale of levelPercent.js: A1 = 1 … C1 = 5; above 5 shows „C1 · 95 %”). Weights = how well each measure
 //    alone separates neighbouring levels on EVKK (adjacent AUC − 0,5), normalised.
-//    Leave-one-out on the expert texts: AUC A2/B1 0,79 · B1/B2 0,81 · B2/C1 0,91; on the exam subcorpus (not used for
-//    the anchors) 0,82 · 0,95 · 0,90.
+//    Leave-one-out on the expert texts: AUC A2/B1 0,79 · B1/B2 0,81 · B2/C1 0,92; on the exam subcorpus (not used for
+//    the anchors) 0,76 · 0,95 · 0,91 (profile.py revision 2, 2026-12-10).
 // 2. Texts of the last WINDOW_DAYS count; weight = recency (half every HALF_LIFE_DAYS) × length (words / FULL_WORDS, at
 //    most 1) × TIMED_WEIGHT for work written on time (exam / proovieksam / kontrolltöö — no help, no dictionary, so it
 //    shows the learner's own level best).
 // 3. Level = weighted mean, ± one weighted standard deviation. Fewer than PRELIMINARY_TEXTS texts (or no timed one and
 //    fewer than PRELIMINARY_WORDS words) → „esialgne”.
+// 4. Shown like every Keeleprofiil skill through the shared levelPercent.js („B1 · 35 %”), with the writing's own
+//    confidence (texts and timed texts, not the plain data-point count of confidenceOf).
+
+import { levelPercent } from './levelPercent.js';
 
 export const WRITING_PROFILE_VERSION = 1;
 export const MIN_TEXT_WORDS = 80;
@@ -32,13 +36,13 @@ export const SOLID_TIMED = 2;
 
 // the level middles the medians stand for
 export const MIDS = [2.5, 3.5, 4.5, 5.5];
-// EVKK expert medians A2 / B1 / B2 / C1 (2026-12-09, profile.py v2); for errors fewer is better
+// EVKK expert medians A2 / B1 / B2 / C1 (2026-12-10, profile.py v2 revision 2); for errors fewer is better
 export const ANCHORS = {
   lexB1: [14, 18.25, 25.6, 34.2], // % of distinct content lemmas of level B1 or higher (profile info.lexB1Share)
   cas: [5, 6, 8, 10], // cases really used (caseKinds)
   sub: [18, 33, 39, 45], // % of own statements with a subordinate clause (subordinate.share)
   len: [8.4, 9.8, 11.2, 13.1], // words per own statement (sentenceLength.avg)
-  err: [7, 4.9, 3.6, 1.9], // errors found per 100 words (errorsPer100)
+  err: [6.8, 4.7, 3.3, 1.6], // errors found per 100 words (errorsPer100; profile.py revision 2)
 };
 export const WEIGHTS = { lexB1: 0.24, cas: 0.22, sub: 0.12, len: 0.17, err: 0.25 };
 export const LOWER_BETTER = { err: true };
@@ -105,10 +109,14 @@ export function usableTexts(assignments = [], at = new Date()) {
   return { used, skipped };
 }
 
-/** → the written level from all texts up to `at`: { score, sd, texts, timed, words, confidence, preliminary, per } */
+/**
+ * → the written level from all texts up to `at`:
+ *   { score, sd, texts, timed, words, confidence, preliminary, per, skipped, level }
+ * `level` = levelPercent(score) („B1 · 35 %”, step, …) with this writing confidence; null without texts.
+ */
 export function writingLevel(assignments = [], { at = new Date() } = {}) {
   const { used, skipped } = usableTexts(assignments, at);
-  if (!used.length) return { score: null, texts: 0, timed: 0, words: 0, skipped };
+  if (!used.length) return { score: null, texts: 0, timed: 0, words: 0, skipped, level: null };
   const sw = used.reduce((t, x) => t + x.weight, 0);
   const score = used.reduce((t, x) => t + x.weight * x.score, 0) / sw;
   const sd = Math.sqrt(used.reduce((t, x) => t + x.weight * (x.score - score) ** 2, 0) / sw);
@@ -124,8 +132,11 @@ export function writingLevel(assignments = [], { at = new Date() } = {}) {
   const words = used.reduce((t, x) => t + x.words, 0);
   const preliminary = texts < PRELIMINARY_TEXTS || (!timed && words < PRELIMINARY_WORDS);
   const confidence = preliminary ? 'esialgne' : texts >= SOLID_TEXTS && timed >= SOLID_TIMED ? 'kindel' : 'keskmine';
+  const rounded = Math.floor(score * 100 + 1e-9) / 100;
+  const shown = levelPercent(rounded, { points: texts });
   return {
-    score: Math.floor(score * 100 + 1e-9) / 100, sd: Math.round(sd * 100) / 100,
+    score: rounded, sd: Math.round(sd * 100) / 100,
     texts, timed, words, confidence, preliminary, per, skipped,
+    level: shown && { ...shown, confidence, provisional: preliminary },
   };
 }

@@ -1,36 +1,87 @@
-# Keeleprofiil — the learner's level per language aspect
+# Keeleprofiil — üks tase „A2 · 75 %” nelja oskuse järgi
 
-Owner 2026-12-09: „Keeleprofiil” is approved — every aspect of the language gets its own level, shown the same way as
-**level · % inside the level** („B1 · 45 %”). This document is the model and the contract; the UI comes later (a mockup
-first, owner's OK, then a separate PR).
+Seis: 2026-12-09. Samm 2 neljast (puhtad funktsioonid, ilma liideseta). Kood: `crm-v2/src/features/learner/levelPercent.js`.
 
-## The shared scale (`crm-v2/src/features/learner/levelPercent.js`)
+## Eesmärk
 
-One score for every aspect: **1 = A1 starts, 2 = A2 starts, 3 = B1, 4 = B2, 5 = C1, 6 = C2 starts.**
-`levelPercent(score, { provisional })` → `{ level: 'A2', pct: 75, provisional, text: 'A2 · 75 %' }`:
+Üks number „tase · % taseme sees” Harno tasemeeksami loogika järgi asendab hiljem mitu eraldi hinnangut
+(„Kõne tase”, „Teekond sihttasemeni”, „Õpilase aju” lambid). Number on **hinnang, mitte eksam**: vähese andmega
+oskus on alati „esialgne”.
 
-- level = the whole part of the score; pct = the rest, **cut down** to a 5 % step (2,999 = „A2 · 95 %”, never rounded up
-  into the next level, so a learner is never shown above what the numbers say);
-- below 1 → A1 · 0 %, from 6 → C2 · 0 %; no score → `null`;
-- `provisional` is the aspect's own „esialgne” flag (too few lessons / texts), passed through, never computed here.
+## Mudel
 
-The speech score (`speechLevel.js`) is already on this scale (it is clamped to 1 … 4,5, so speech shows at most
-„B2 · 50 %”). The older speech step labels („A2+”, „B1−”) stay for „Kõne tase” as it is; „B1−” there = the top third of
-A2 (score 2,67 … 3).
+- Pidev skaala: A1 = 1, A2 = 2, B1 = 3, B2 = 4, C1 = 5 (sama mis `lesson-recording/speechLevel.js` ANCHORS).
+- `levelPercent(score, { points })` → `{ level, pct, step, score, confidence, provisional, text }`:
+  - `level` = skaala täisosa (A1…C1, alla 1 → A1 0 %, üle C1 → C1 95 %);
+  - `pct` = (score − tase) × 100, ümardatud 5 kaupa, **kõige rohkem 95** (100 % on juba järgmine tase);
+  - `step` = kolmandikud nagu `speechLevelView.STEP_STARTS`: A2 (2,00) · A2+ (2,33) · B1− (2,67);
+  - `confidence` = `students/brainSummary.confidenceOf(points)`: < 3 andmepunkti esialgne, 3–5 keskmine, ≥ 6 kindel.
+    Ilma `points`-ita on number alati esialgne.
+- `examPct(score, L)` = 60 + 40 × (oskus − L), piiratud 0…100: oskus taseme alguses = 60 % (napilt sooritatud),
+  järgmiseks tasemeks valmis = 100 %.
+- `examAt(skills, L)` → `{ level, avg, pass, weakest, below }`: nelja oskuse keskmine eksami-% tasemel L.
+  `pass` = keskmine ≥ 60 **ja** ükski oskus pole üle ühe taseme allpool L (`below`; see on meie asendus Harno
+  reeglile „ükski osa ei tohi olla 0”).
+- `overallLevel({ kuulamine, lugemine, kirjutamine, raakimine })` (number või `{ score, points }`):
+  - üldtase = kõrgeim L, mille `examAt(…, L).pass` on tõene (vähemalt A1);
+  - % taseme sees = nelja oskuse keskmine − L, 5 kaupa, ≤ 95;
+  - kindlus = kõige nõrgem oskuste kindlusest; puuduv oskus jäetakse keskmisest välja, nimetatakse `missing`-us ja
+    teeb tulemuse esialgseks;
+  - `exam` = eksam üldtasemel, `next` = eksam ühe taseme võrra kõrgemal (null C1 juures).
+
+Grammatika ja sõnavara on alus: neid näidatakse eraldi kaartidel, üldtasemesse need ei lähe.
+
+## Näited (testides, väljamõeldud õpilased)
+
+| õpilane | kuulamine | lugemine | kirjutamine | rääkimine | tulemus |
+|---|---|---|---|---|---|
+| ühtlane A2 | 2,65 | 2,80 | 2,70 | 2,80 | **A2 · 75 %**; A2-eksam ~90 (sooritaks), B1 ~50 (veel mitte, nõrgim kuulamine) |
+| räägib B2, kirjutab B1 | 3,40 | 3,85 | 3,70 | 4,10 | **B1 · 75 %**; B2-eksam ~51 (veel mitte) |
+
+## Omaniku otsused (2026-12-09)
+
+- Reegel „oskus taseme alguses = 60 %, järgmiseks valmis = 100 %” ja „ükski oskus pole üle taseme allpool” — kinnitatud
+  (makett `~/.keelesepp-helpers/office/log/20261209-2340-arendaja.md`).
+- **Kes näeb:** kõik, kes saavad õpilase profiili avada (sama õigus mis õpilase kaardil).
+- **Kirjutamine:** arvesse lähevad kõik tekstid (ka kodused) + AI / tõlkija tuvastus, mis kahtlase teksti kõrvale jätab
+  (samm 1).
+- **Esmane tasemetest:** teeb metodist (pooleli); selle tulemus on hiljem oskuste esimene andmepunkt.
+
+## Sammud
+
+1. Kirjutamine EVKK normide järgi (`worksheetAssignments.writingProfile`, Maci töötaja) — PR 1678, kood ja normid valmis
+   (allpool „Kirjutamine”); AI-tuvastus veel puudu; omaniku „jah” production'i kirjutamisele vajalik.
+2. **See samm:** `levelPercent` + `overallLevel` (puhtad funktsioonid, testid). Liides ei muutu.
+3. Lugemine ja kuulamine tunni taseme järgi (`receptiveLevel.js`).
+4. Koondekraan „Keeleprofiil” õpilase kaardil (makett enne, siis ehitus).
+
+## Riskid
+
+- Vale täpsus: „75 %” paistab nagu eksamitulemus → kiri „hinnang, mitte eksam”, „esialgne”, 5 % samm.
+- Kolm erinevat protsenti (progressPoints „keeleoskus %”, Teekond „% teest”, uus % taseme sees) — pärast sammu 4
+  vanad eemaldada või ümber nimetada.
+- Kuulamise andmeid on vähe → üldtase on tihti esialgne.
 
 ## Aspects
 
 | aspect | source | computed where | status |
 |---|---|---|---|
 | **Kõne** (speaking) | every analysed lesson recording: `lessonRecordings.analysis.profile` (profile.py v2) | `lesson-recording/speechLevel.js` | live (docs/LESSON_RECORDING.md „Kõne tase”) |
-| **Kirjutamine** (writing) | every handed-in free text ≥ 80 words: `worksheetAssignments.writingProfile` | `learner/writingLevel.js` | this PR: numbers only, no UI, the Mac job is off until the owner's yes |
+| **Kirjutamine** (writing) | every handed-in free text ≥ 80 words: `worksheetAssignments.writingProfile` | `learner/writingLevel.js` | PR 1678: numbers only, no UI, the Mac job is off until the owner's yes |
 | Lugemine / kuulamine | exam blocks of proovieksam worksheets (points per part) | — | not built: too few handed-in mock exams; next candidate |
 | Sõnavara / grammatika | Harjuta (SRS cards, grammar engine), worksheet error log | — | not built; must not repeat speech / writing (same errors) |
 
-Each aspect stays its own number — they are never averaged into one „overall level” without the owner's decision (a
-learner may speak B1 and write A2+, that is the information).
+Each aspect keeps its own number on the card; `overallLevel` (above) combines the four Harno skills into one level by
+the owner's rule of 2026-12-09 — a learner may speak B1 and write A2+, both stay visible.
 
-## Kirjutamine (writing level)
+## Kirjutamine (writing level, samm 1 — PR 1678)
+
+Shown through the shared `levelPercent.js`: `writingLevel(…).level` = `levelPercent(score, { points: texts })` with the
+writing's **own** confidence (below) instead of the plain data-point count — e.g. `{ level: 'B1', pct: 35, step,
+text: 'B1 · 35 %', confidence, provisional }`. No second scale or rounding of its own: above 5 (C1 median 5,5) it shows
+„C1 · 50 %” … „C1 · 95 %”, never C2. The AI / translator check of the owner's decision is **not** in this PR (next step).
+`confidenceOf` lives in `students/confidence.js` (a leaf module, re-exported by `brainSummary.js`), so Node tools can
+import `levelPercent.js` / `writingLevel.js` without the UI graph.
 
 ### Which texts
 
@@ -53,7 +104,7 @@ Stored per assignment (no sentences — the learner can read the document):
 ```
 worksheetAssignments/{id}.writingProfile = {
   version: 1,                 // WRITING_PROFILE_VERSION (writingLevel.js) = WRITING_VERSION (writing_profiles.js)
-  profileVersion: 2, engine, computedAt, completedAt,
+  profileVersion: 2, profileRevision: 2, engine, computedAt, completedAt,
   hash,                       // sha1 of the profiled texts: a changed answer → profiled again
   timed,                      // any text timed
   texts: [{ key: 'w1:text', type: 'writing', words, timed,
@@ -102,7 +153,7 @@ measure alone separates neighbouring levels (AUC, 0,5 = chance; expert | exam):
 | cas — cases really used | `caseKinds` | 5 / 6 / 8 / 10 | 0,68 · 0,72 · 0,77 | 0,61 · 0,58 · 0,71 |
 | sub — % statements with a subordinate clause | `subordinate.share` | 18 / 33 / 39 / 45 | 0,65 · 0,59 · 0,63 | 0,93 · 0,85 · 0,55 |
 | len — words per statement | `sentenceLength.avg` | 8,4 / 9,8 / 11,2 / 13,1 | 0,65 · 0,65 · 0,71 | 0,83 · 0,80 · 0,72 |
-| err — errors per 100 words (fewer = better) | `errorsPer100` | 7 / 4,9 / 3,6 / 1,9 | 0,75 · 0,68 · 0,80 | 0,71 · 0,78 · 0,63 |
+| err — errors per 100 words (fewer = better) | `errorsPer100` | 6,8 / 4,7 / 3,3 / 1,6 | 0,75 · 0,69 · 0,82 | 0,57 · 0,77 · 0,67 |
 | *voc (not used)* | `vocabulary.aboveA1` | 15,8 / 19,9 / 25,8 / 32,2 | 0,67 · 0,76 · 0,73 | 0,15 · 0,87 · 0,97 |
 | *conn (not used)* | `info.b2Connectors` | 0 / 0 / 0,47 / 1,04 | 0,52 · 0,63 · 0,73 | 0,15 · 0,56 · 0,71 |
 | *ten (not used)* | `tenseKinds` | 1,5 / 2 / 2 / 3 | 0,59 · 0,66 · 0,66 | 0,54 · 0,57 · 0,59 |
@@ -116,15 +167,24 @@ Accuracy (`node tools/speech-calibration/evkk-writing.mjs`, the target was adjac
 
 | check | AUC A2/B1 | B1/B2 | B2/C1 | exact level | ±1 level |
 |---|---|---|---|---|---|
-| leave-one-out, expert texts | **0,79** | **0,81** | **0,91** | 58 % | 97 % |
-| frozen `writingLevel.js`, expert | 0,79 | 0,81 | 0,92 | 59 % | 98 % |
-| frozen, exam subcorpus (not used for the anchors) | 0,82 | 0,95 | 0,90 | 53 % | 99 % |
+| leave-one-out, expert texts | **0,79** | **0,81** | **0,92** | 60 % | 98 % |
+| frozen `writingLevel.js`, expert | 0,80 | 0,81 | 0,92 | 60 % | 98 % |
+| frozen, exam subcorpus (not used for the anchors) | 0,76 | 0,95 | 0,91 | 54 % | 99 % |
+
+**profile.py revision 2 (2026-12-10, merged from main: copula, comparative, V2 attribute, tuleb + da, unknown forms are
+not past-tense errors)** changed only the error count: the EVKK texts were profiled again (`/tmp/evkk/rev2`), the `err`
+anchors moved from 7 / 4,9 / 3,6 / 1,9 to 6,8 / 4,7 / 3,3 / 1,6, the other measures and the weights did not change (the
+table above is revision 2). Revision 0 for comparison: frozen expert 0,79 · 0,81 · 0,92, exam 0,82 · 0,95 · 0,90 — the
+exam A2/B1 check fell to 0,76 (still ≥ 0,75). `writingProfile.profileRevision` stores the revision a text was profiled
+with; a later revision that moves the anchors = re-run this research and raise `WRITING_PROFILE_VERSION`.
+The CRM rule „unsure errors (`check`) are not counted” (`lesson-recording/countableErrors.js`, PR 1689) does not apply
+here: the writing level uses only profile.py's own rule errors (`errorsPer100`), never the GEC list of a lesson.
 
 Other measure sets checked (leave-one-out expert · exam): + voc 0,79/0,83/0,92 · 0,70/0,96/0,95 (the exam A2/B1 falls
 below 0,75: A2 exam prompts carry B1 words); without sub 0,79/0,82/0,93 · 0,77/0,94/0,92; + conn no gain; ≥ 150 words
 only: A2 has 37 texts left. The five measures of the brief are kept: the only set with every AUC ≥ 0,75 in both.
 
-One text is a weak witness (exact level 58 %), so the learner level is the weighted mean of all texts:
+One text is a weak witness (exact level 60 %), so the learner level is the weighted mean of all texts:
 
 - texts of the last **365 days**, weight = 0,5^(age / **120 days**) × min(1, words / **250**) × **3 for a timed text**
   (homework may be written with a dictionary, a translator or help; a timed text shows the learner's own level);
@@ -132,7 +192,7 @@ One text is a weak witness (exact level 58 %), so the learner level is the weigh
 - `confidence`: **esialgne** with < 3 texts (or no timed text and < 600 words), **kindel** with ≥ 6 texts of which ≥ 2
   timed, otherwise keskmine.
 
-### First look at production (read only, 2026-12-09)
+### First look at production (read only, 2026-12-09, profile.py revision 0 — not re-run with revision 2)
 
 The pilot learners A…J with the owner's speaking level (the same letters as `speechCalibrationFixture.js`; texts
 profiled locally, nothing written):

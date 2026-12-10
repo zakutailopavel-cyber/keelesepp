@@ -22,7 +22,7 @@ describe('writing anchors (EVKK expert medians)', () => {
   });
   it('linear between medians, end segments extended, clamped 1 … 6', () => {
     expect(subScore('cas', 7)).toBeCloseTo(4, 6); // halfway B1 6 → B2 8
-    expect(subScore('err', 4.25)).toBeCloseTo(4, 6); // fewer errors is better
+    expect(subScore('err', 4)).toBeCloseTo(4, 6); // fewer errors is better: halfway B1 4,7 → B2 3,3
     expect(subScore('cas', 12)).toBeCloseTo(6, 6);
     expect(subScore('cas', 40)).toBe(6);
     expect(subScore('err', 40)).toBe(1);
@@ -76,6 +76,15 @@ describe('writingLevel', () => {
     expect(many.sd).toBe(0);
     const mid = writingLevel(Array.from({ length: PRELIMINARY_TEXTS }, (_, i) => assignment(`b${i}`, '2026-12-01', [text(MED(1))])), { at: AT });
     expect(mid.confidence).toBe('keskmine');
+  });
+  it('shown through the shared levelPercent, with the writing confidence', () => {
+    expect(writingLevel([], { at: AT }).level).toBeNull();
+    const few = writingLevel([assignment('a', '2026-12-01', [text(MED(1), { timed: true })])], { at: AT });
+    expect(few.level).toMatchObject({ level: 'B1', pct: 50, text: 'B1 · 50 %', confidence: 'esialgne', provisional: true });
+    const many = writingLevel(Array.from({ length: 6 }, (_, i) => assignment(`a${i}`, `2026-11-2${i}T10:00:00Z`, [text(MED(1), { timed: i < 2 })])), { at: AT });
+    expect(many.level).toMatchObject({ level: 'B1', confidence: 'kindel', provisional: false });
+    // a C1-median text (5,5) is the middle of C1 (the last level of the scale, never „C2”)
+    expect(writingLevel([assignment('c', '2026-12-01', [text(MED(3))])], { at: AT }).level).toMatchObject({ level: 'C1', pct: 50 });
   });
   it('per-measure means for the later UI', () => {
     const r = writingLevel([assignment('a', '2026-12-01', [text(MED(3))])], { at: AT });
