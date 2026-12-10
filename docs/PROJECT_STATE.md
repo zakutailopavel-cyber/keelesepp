@@ -16,6 +16,7 @@
 - Kontrollid: `npx vitest run` (kogu crm-v2) → 740 faili, 6581 testi läbi (13 vahele jäetud); uued `timeLog.test.js` 13/13, `timeTracking.test.jsx` 5/5; `npx eslint src` → 0 viga (118 vana hoiatust); `npm run build` → ✓ (pärast `npm ci` tööpuus). Sheet lab'is (vite dev) ekraanipildid 390 ja 1200, õpilane ja õpetaja, lehe vigu 0 — `~/.keelesepp-helpers/office/log/20261210-1021-arendaja-shots/`.
 - Piirangud: autorsust ei tõesta (käsitsi ümber trükitud tekst, teine seade); ülesande lugemine on aktiivne aeg; vanadel töödel logi pole (plokki ei näidata); vana (mitte-Studio) WorksheetPlayer ja „Saada link” külalised ilma ajaarvestuseta; mitu vahelehte korraga võib logi üle kirjutada (viimane salvestus võidab).
 - Järgmine ohutu samm: kontrollija vaatab PR-i üle; siis tavaline väljalase (reegleid/funktsioone pole).
+- Kontrollija (2026-12-10): **mitte ühendada** enne parandusi. (1) Päris brauseris kustutab DOM-kuulajas tehtud `setState` teksti (esimene täht kaob; telefoniklaviatuuri kompositsioon dubleerib sõnu; CI `sheet-layout` punane) — kontrollitud parandus: `~/.keelesepp-helpers/office/shared/kontrollija-1692/lost-chars-fix.patch`. (2) Enne „Sulge” viimase 10 s loendurid ei salvestu → vale „Kontrolli”. (3) Juba alustatud töö vana tekst loetakse „väljaspool ajaarvestust” + vale kiirus. Tehtud siin: trükitud märgid loetakse välja kasvu järgi (+ test).
 
 ## 2026-12-10 — Õpetajate tunnikvaliteet v2: metodisti parandused koodis (agent/teacher-quality-v2)
 
