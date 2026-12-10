@@ -1,6 +1,7 @@
 // „Pärast tundi” (owner 2026-10-12): from the lesson analysis to the next steps in two clicks — homework on the
 // learner's error topics and word cards from the corrected sentences (the learner writes his own sentence right).
 import { localDate } from '../../utils/localDate.js';
+import { countableErrors, isUnsureError } from './countableErrors.js';
 const DAY = 24 * 60 * 60 * 1000;
 const short = (value, max) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
 
@@ -13,7 +14,7 @@ const topicName = (topic) => short(String(topic).split('(')[0].split(':')[0], 80
 
 export function homeworkFromAnalysis({ analysis, recording, now = Date.now() }) {
   const topics = focusTopics(analysis);
-  const errors = (analysis?.errors || []).filter((e) => !e.unsure && e.said && e.corrected).slice(0, 6);
+  const errors = countableErrors(analysis?.errors).filter((e) => e.said && e.corrected).slice(0, 6);
   if (!topics.length && !errors.length) return null;
   const task = topics.length ? `Korda tunni teemasid: ${topics.slice(0, 2).map((t) => topicName(t.topic)).join('; ')}` : 'Paranda oma laused tunnist';
   const note = [
@@ -35,7 +36,7 @@ export function homeworkFromAnalysis({ analysis, recording, now = Date.now() }) 
 export function cardsFromErrors(errors = []) {
   const seen = new Set();
   return (Array.isArray(errors) ? errors : [])
-    .filter((e) => !e?.unsure && e?.said && e?.corrected)
+    .filter((e) => !isUnsureError(e) && e?.said && e?.corrected)
     .map((e) => ({ word: short(e.corrected, 120), translation: short(`Sinu lause: ${e.said}`, 200) }))
     .filter((card) => card.word && !seen.has(card.word) && seen.add(card.word))
     .slice(0, 10);
@@ -46,7 +47,7 @@ export function cardsFromErrors(errors = []) {
 // (firestore.rules, lessonRecordings). The teacher reads and edits it before it goes into the lesson summary.
 export function parentNoteFromAnalysis({ analysis }) {
   const topics = focusTopics(analysis).map((t) => topicName(t.topic)).filter(Boolean);
-  const fixed = (analysis?.errors || []).filter((e) => !e.unsure && e.said && e.corrected).length;
+  const fixed = countableErrors(analysis?.errors).filter((e) => e.said && e.corrected).length;
   if (!topics.length && !fixed) return '';
   const et = [
     fixed ? `Tunnis rääkisime palju ja parandasime ${fixed} lauset.` : 'Tunnis rääkisime palju.',

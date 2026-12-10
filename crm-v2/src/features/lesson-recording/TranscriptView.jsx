@@ -20,6 +20,7 @@ import { lessonReport } from './lessonReport.js';
 import SpeechProfileBlock from './SpeechProfileBlock.jsx';
 import OwnPracticeBlock from './OwnPracticeBlock.jsx';
 import './lessonRecording.css';
+import { countableErrors } from './countableErrors.js';
 
 const clock = (ms) => { const s = Math.floor((ms || 0) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const dateLabel = (iso) => (iso ? new Date(iso).toLocaleString('et-EE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
@@ -199,7 +200,7 @@ const SUMMARY_PARTS = [['meeldis', 'Meeldis / aktiivne', 'is-good'], ['raske', '
 // „Tee tööleht vigadest”: the learner's own sentences of this lesson as a draft in the constructor (not saved yet)
 function useErrorsDraft(recording, analysis) {
   const navigate = useNavigate();
-  const usable = (analysis?.errors || []).filter((e) => !e.unsure).length;
+  const usable = countableErrors(analysis?.errors).length;
   const open = () => {
     const date = recording?.startedAt ? new Date(recording.startedAt).toLocaleDateString('et-EE', { day: 'numeric', month: 'numeric' }) : '';
     const document = errorsWorksheet({ errors: analysis?.errors || [], studentName: recording?.studentName || '', date });

@@ -10,6 +10,7 @@ import { isDue } from '../vocabulary/wordsModel.js';
 import { levelProfile } from '../worksheet-studio/didactics/levels.js';
 import { errorsWorksheet } from '../lesson-recording/errorWorksheet.js';
 import { ownErrors } from '../self-study/reviewModel.js';
+import { isUnsureError } from '../lesson-recording/countableErrors.js';
 
 const MAX_WORDS = 10;
 
@@ -18,7 +19,7 @@ export function personalWorksheet({ student = {}, lessons = [], words = [], skil
   const level = norm.label.replace('A2+/B1-', 'B1');
   // the newest lessons first, their errors together (at most 8, as said and as corrected)
   const spoken = [...lessons].sort((a, b) => String(b.startedAt).localeCompare(String(a.startedAt)))
-    .flatMap((lesson) => (Array.isArray(lesson.analysis?.errors) ? lesson.analysis.errors : [])).filter((e) => !e.unsure);
+    .flatMap((lesson) => (Array.isArray(lesson.analysis?.errors) ? lesson.analysis.errors : [])).filter((e) => !isUnsureError(e));
   // his „Sinu lause” cards not learned yet (owner 2026-10-23): wrong sentences from submitted sheets and lessons
   const written = ownErrors(words.filter((word) => (word.box || 0) < 3));
   const seen = new Set();

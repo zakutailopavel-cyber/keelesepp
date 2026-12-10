@@ -5,7 +5,9 @@
 // it (tools/lesson-transcriber/analysis.js `dismissedPairs`).
 // Everything in the CRM that counts or uses the errors reads the analysis through `withErrorReview`: the error list,
 // „Pärast tundi” (homework, cards, the parent note), „Tee tööleht vigadest”, the trend, „Rääkimine” and the personal
-// worksheet. Dismissed errors are left out there and the topic counts (`focus`) are counted again without them.
+// worksheet. Dismissed errors are left out there and the topic counts (`focus`) are counted again without them —
+// and without the unsure ones („kontrolli salvestisest”, countableErrors.js), which stay in the list for the teacher.
+import { countableErrors, isUnsureError } from './countableErrors.js';
 
 // a short stable id of one flagged error in its lesson (its time, what was said, the correction)
 export function errorKey(error = {}) {
@@ -58,11 +60,16 @@ export function applyErrorReview(analysis, review = {}) {
     if (isActiveDismissal(marks[key])) dismissed.push({ ...error, key, review: marks[key] });
     else kept.push(error);
   }
-  if (!dismissed.length) return { ...analysis, dismissedErrors: [] };
+  // unsure errors („kontrolli salvestisest”) stay in the list for the teacher but not in the topic counts: the Mac's
+  // `focus` counted them, so the counts are made again here without them (countableErrors.js, 2026-12-10)
+  const unsure = kept.filter(isUnsureError);
+  if (!dismissed.length && !unsure.length) return { ...analysis, dismissedErrors: [] };
+  const counted = countableErrors(kept);
   const focus = Array.isArray(analysis.focus) ? analysis.focus.map((topic) => {
     if (!topic?.key) return topic;
-    const left = kept.filter((e) => errorTopicKeys(e).includes(topic.key));
-    const gone = (x) => dismissed.some((d) => d.said === x.said && d.corrected === x.corrected);
+    const left = counted.filter((e) => errorTopicKeys(e).includes(topic.key));
+    const same = (x) => (d) => d.said === x.said && d.corrected === x.corrected;
+    const gone = (x) => dismissed.some(same(x)) || (unsure.some(same(x)) && !counted.some(same(x)));
     return { ...topic, count: left.length, teacher: left.filter((e) => e.source === 'teacher').length, examples: (topic.examples || []).filter((x) => !gone(x)) };
   }).filter((topic) => !topic?.key || topic.count > 0) : analysis.focus;
   return { ...analysis, errors: kept, dismissedErrors: dismissed, ...(focus ? { focus } : {}) };

@@ -15,6 +15,7 @@ import { suggestedGrade } from '../homework/gradeSuggestion.js';
 import { ruleForFix } from '../grammar-rules/ruleForFix.js';
 import { groupRecordings } from '../lesson-recording/lessonTimeline.js';
 import { lessonTrend } from '../lesson-recording/lessonTrend.js';
+import { countableErrors } from '../lesson-recording/countableErrors.js';
 import { lessonVerdict } from '../lesson-recording/lessonVerdict.js';
 import { cleanGrammar, mistakeItems, topicPath, topicsOf } from '../practice/grammarStats.js';
 import { fullSentence } from '../practice/engine/items.js';
@@ -211,9 +212,9 @@ export function recurringMistakes({ grouped = [], assignments = [], since = '', 
   };
   for (const r of grouped) {
     if (r?.status !== 'done' || day(r.startedAt) < since || !Array.isArray(r.analysis?.errors)) continue;
-    for (const e of r.analysis.errors) {
+    for (const e of countableErrors(r.analysis.errors)) {
       const wrong = clean(e?.said); const right = clean(e?.corrected);
-      if (e?.unsure || !wrong || !right) continue;
+      if (!wrong || !right) continue;
       const kind = clean(String(e.kind || '').split(',')[0]).toLocaleLowerCase('et');
       add(groupOf(wrong, right, { key: `kind:${kind || 'muu'}`, label: KIND_LABEL[kind] || capital(kind) || 'Muu viga' }), wrong, right, 'lesson');
     }
