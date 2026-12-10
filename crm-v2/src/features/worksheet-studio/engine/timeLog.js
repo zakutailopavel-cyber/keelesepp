@@ -73,8 +73,21 @@ export function taskText(answers, blockId) {
 
 // ---- the stored log ----
 
-export function startLog(now) {
-  return { v: 1, startedAt: now, lastAt: now, t: [], w: '', leaves: 0, leaveSec: 0, pastes: 0, jumps: 0, typed: 0, jumped: 0 };
+// `before` = the text already in the written tasks when the clock starts (an older sheet she had begun): kept as
+// `pre` so the report neither checks it nor counts it in the speed
+export function startLog(now, before = null) {
+  const log = { v: 1, startedAt: now, lastAt: now, t: [], w: '', leaves: 0, leaveSec: 0, pastes: 0, jumps: 0, typed: 0, jumped: 0 };
+  const words = Math.max(0, Math.round(num(before?.words)));
+  const chars = Math.max(0, Math.round(num(before?.chars)));
+  return words || chars ? { ...log, pre: { words, chars } } : log;
+}
+
+// the text of the sheet's written tasks as it is now: words and characters (spaces left out, as in the report)
+export function writtenText(doc, answers) {
+  return sheetTasks(doc).filter((t) => t.writing).reduce((sum, t) => {
+    const text = taskText(answers, t.id);
+    return { words: sum.words + wordCount(text), chars: sum.chars + text.replace(/\s+/g, '').length };
+  }, { words: 0, chars: 0 });
 }
 
 export const isLog = (value) => Boolean(value && typeof value === 'object' && value.v === 1 && num(value.startedAt) > 0);
@@ -186,6 +199,8 @@ export function input(state, now, { inserted = 0, keyed = false, blockId = '' } 
   next = { ...next, lastActivity: now };
   const chars = Math.max(0, Math.round(num(inserted)));
   if (!chars) return next;
+  // every change of the counters is stored with the text (dirty), so closing the sheet never leaves the text without them
+  next = { ...next, dirty: true };
   if (keyed) return { ...next, log: { ...next.log, typed: next.log.typed + chars }, burst: { at: 0, chars: 0, flagged: false } };
   const same = next.burst.at && now - next.burst.at < JUMP_MS;
   const burst = same ? { ...next.burst, chars: next.burst.chars + chars } : { at: now, chars, flagged: false };
@@ -299,11 +314,15 @@ export function timeReport(doc, answers = {}) {
   const writingIds = new Set(writing.map((t) => t.id));
   const otherSec = Object.entries(perTask).filter(([id]) => !writingIds.has(id)).reduce((sum, [, s]) => sum + s, 0);
   const words = writing.reduce((sum, t) => sum + t.words, 0);
+  // text written before the clock started (an older sheet): neither checked nor counted in the speed
+  const preWords = Math.max(0, num(log.pre?.words));
+  const preChars = Math.max(0, num(log.pre?.chars));
+  const newWords = Math.max(0, words - preWords);
   const writingSec = writing.reduce((sum, t) => sum + t.sec, 0);
-  const wpm = writingSec >= 60 && words ? round1(words / (writingSec / 60)) : null;
+  const wpm = writingSec >= 60 && newWords ? round1(newWords / (writingSec / 60)) : null;
   const textChars = writing.reduce((sum, t) => sum + t.chars, 0);
-  // characters of the final text that no tracked typing or jump explains (written before „Alusta”, elsewhere)
-  const untracked = Math.max(0, textChars - (num(log.typed) + num(log.jumped)));
+  // characters of the final text that no tracked typing or jump explains (written elsewhere and brought in)
+  const untracked = Math.max(0, textChars - preChars - (num(log.typed) + num(log.jumped)));
 
   const checks = [];
   if (num(log.jumps)) checks.push(`suur tekst ilmus korraga ${log.jumps} ${log.jumps === 1 ? 'kord' : 'korda'}`);
@@ -323,6 +342,7 @@ export function timeReport(doc, answers = {}) {
     writing,
     otherMin: Math.round(otherSec / 60),
     words,
+    preWords,
     wpm,
     pastes: num(log.pastes),
     jumps: num(log.jumps),

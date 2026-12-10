@@ -77,6 +77,23 @@ describe('Ajaarvestus in the player', () => {
     expect(screen.queryByRole('button', { name: /Alusta/ })).toBeNull();
   });
 
+  it('a sheet begun before Ajaarvestus remembers its text at „Alusta”', async () => {
+    const repository = repo();
+    const old = 'Vana tekst on siin juba olemas.';
+    const { container } = asUser(['student'], <DocWorksheetPlayer assignment={assignment({ status: 'in_progress', answers: { 'w1:text': old } })} repository={repository} onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: /Alusta/ }));
+    const field = container.querySelector('.ws-page textarea');
+    fireEvent.focusIn(field);
+    fireEvent.keyDown(field, { key: 'U' });
+    fireEvent.change(field, { target: { value: `${old} Uus` } });
+    window.confirm = vi.fn().mockReturnValue(true);
+    fireEvent.click(screen.getByRole('button', { name: /Esita tööleht/ }));
+    await waitFor(() => expect(repository.submitWorksheet).toHaveBeenCalledTimes(1));
+    const { answers } = repository.submitWorksheet.mock.calls[0][0];
+    expect(answers['w1:text']).toBe(`${old} Uus`);
+    expect(answers[TIME_KEY].pre).toEqual({ words: 6, chars: 26 });
+  });
+
   it('a reloaded sheet with a log goes on with the clock, without „Alusta”', () => {
     asUser(['student'], <DocWorksheetPlayer assignment={assignment({ status: 'in_progress', answers: { [TIME_KEY]: startLog(Date.now() - 60_000) } })} repository={repo()} onClose={() => {}} />);
     expect(screen.queryByRole('button', { name: /Alusta/ })).toBeNull();
@@ -96,6 +113,17 @@ describe('the teacher report', () => {
     expect(screen.getByText('Ülesanne 1 · Arutlev kirjand (50 min)')).toBeInTheDocument();
     expect(screen.getByText('6 sõna/min')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('iseseisev');
+  });
+
+  it('names the text written before the clock started, neutrally', () => {
+    const t0 = Date.UTC(2026, 11, 10, 9);
+    const old = Array.from({ length: 100 }, () => 'vana').join(' ');
+    let s = startTracker(startLog(t0, { words: 100, chars: 400 }), t0);
+    for (let t = 0; t < 30; t += 1) { s = input(s, t0 + t * 1000, { inserted: 1, keyed: true, blockId: 'w1' }); s = tick(s, t0 + (t + 1) * 1000); }
+    render(<TimeReport worksheetDoc={worksheetDoc} answers={{ 'w1:text': `${old} uus lause`, [TIME_KEY]: snapshot(s) }} />);
+    expect(screen.getByText('Kirjutatud enne ajaarvestuse algust')).toBeInTheDocument();
+    expect(screen.getByText('100 sõna')).toBeInTheDocument();
+    expect(screen.getByRole('status')).not.toHaveTextContent('Kontrolli');
   });
 
   it('shows nothing for a sheet written before Ajaarvestus', () => {

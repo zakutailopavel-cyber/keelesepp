@@ -23,6 +23,7 @@ export default function TimeReport({ worksheetDoc, answers }) {
         {r.writing.map((t) => (
           <tr key={t.id}><td>Ülesanne {t.num} · {t.title}{t.minutes ? ` (${t.minutes} min)` : ''}</td><td>{t.min} min · {t.words} sõna</td></tr>
         ))}
+        {r.preWords ? <tr><td>Kirjutatud enne ajaarvestuse algust</td><td>{r.preWords} sõna</td></tr> : null}
         {r.otherMin ? <tr><td>Muud ülesanded</td><td>{r.otherMin} min</td></tr> : null}
         <tr><td>Kirjutamise kiirus</td><td>{r.wpm === null ? '—' : `${comma(r.wpm)} sõna/min`}</td></tr>
         <tr className={r.pastes ? 'is-flag' : ''}><td>Kleepimise katsed</td><td>{times(r.pastes)}</td></tr>

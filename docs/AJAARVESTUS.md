@@ -24,7 +24,11 @@ korraga) and one line: „✓ … tõenäoliselt iseseisev” or „Kontrolli: �
 
 „Kontrolli” when any of: a large text appeared at once (> 40 characters within 2 s without keys — dictation, an
 extension, a drop that slipped past), a paste was tried, more than 40 characters of the final text are not explained by
-tracked typing (written before the clock or elsewhere), or the speed is over 30 words/min. Nothing is decided for the
+tracked typing (written elsewhere and brought in), or the speed is over 30 words/min.
+
+A sheet begun before the clock (an older work, text already in its written tasks at „Alusta” or at the first
+keystroke): that text is remembered as `pre` and is neither checked nor counted in the speed (only the new words over
+the writing time). The teacher sees a neutral row „Kirjutatud enne ajaarvestuse algust: N sõna”. Nothing is decided for the
 teacher: it is a hint for the conversation, not a grade.
 
 ## Data
@@ -36,8 +40,11 @@ learner may already write `answers`.
 
 ```
 { v: 1, startedAt, lastAt, t: [blockId…], w: "i,a,b,f i,a,b,f …",
-  leaves, leaveSec, pastes, jumps, typed, jumped }
+  leaves, leaveSec, pastes, jumps, typed, jumped, pre?: { words, chars } }
 ```
+
+Every keystroke that adds text marks the counters for saving: the log goes into the answers together with the text, so
+closing the sheet (Sulge) in the first seconds never leaves text without its counters.
 
 `w` = 10-second windows with activity or an event only: `i` window number since the start, `a` active seconds (0–10),
 `b` index in `t`, `f` flags (`p` paste stopped, `j` large text at once, `h` page left). Up to 1500 windows (~4 h,
@@ -48,7 +55,11 @@ learner may already write `answers`.
 - `crm-v2/src/features/worksheet-studio/engine/timeLog.js` — pure: tracker (`startTracker`, `tick`, `activity`, `input`,
   `blocked`, `visibility`, `snapshot`, `clock`) and the report (`timeReport`). Tests `timeLog.test.js`.
 - `worksheet-studio/useTimeTracking.js` — browser events → tracker; the log goes into the answers via `setMeta` (it
-  never starts an exam part's clock).
+  never starts an exam part's clock). **Never set React state inside these DOM listeners**: they run before React's
+  `onChange` of the controlled field and reset it (lost first letter, doubled words of a phone keyboard). `setMeta`,
+  the clock's start and the paste note are deferred with `setTimeout(…, 0)`.
+- Real-browser checks: `e2e/layout/sheets.spec.cjs` › „Ajaarvestus” (typing without „Alusta”, phone composition,
+  „Sulge” in the first seconds, a sheet begun before) — CI `sheet-layout`.
 - `worksheet-studio/TimeTracker.jsx` (learner), `homework/TimeReport.jsx` (teacher), `worksheet-studio/timeTracking.css`.
 - Sheet lab: `/sheet-lab.html?set=kirjand` (learner), `&review=1` (teacher), `&review=1&check=1` (a case to check).
 
