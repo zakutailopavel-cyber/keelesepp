@@ -51,4 +51,49 @@ export const EN_B2_LESSON_GOALS = {
     },
     success: 'The teacher places the learner on the B1/B2 line in every part of the exam (no part scores 0 points) and names the two weakest skills for the next modules.',
   },
+  // module 2 „Learning and work” (en/b2/module02.js), written new under methodology v6
+  'en-b2-006': {
+    goals: {
+      g_read: 'The learner understands a topic page about school systems and roads into work and a podcast heard once (state exam listening task 1), and uses their words (apprenticeship, vocational school, qualification).',
+      g_notice: 'The learner chooses between the future continuous (in progress at a future time), the future perfect (finished by a time) and be about to in situations.',
+      g_use: 'The learner speaks for two minutes on a statement without help (cold task) and answers at least six questions in an interview for a summer programme.',
+    },
+    tags: { en_b2_006_d_vocab: 'g_read', en_b2_006_t_exit: 'g_notice' },
+    success: 'The learner answers six interview questions with reasons and uses will be + -ing and will have + past participle correctly at least three times.',
+  },
+  'en-b2-007': {
+    goals: {
+      g_read: 'The learner understands a radio interview about applications (heard twice) and fills a one-word open cloze in the exam\'s form (ER4).',
+      g_notice: 'The learner tells apart stop, remember and try + -ing and + to by meaning and uses look forward to + -ing.',
+      g_use: 'The learner plans and writes in class an application of about 120 words (state exam writing task EW1) that covers every point.',
+    },
+    tags: { en_b2_007_d_vocab: 'g_read', en_b2_007_t_exit: 'g_use' },
+    success: 'The learner writes an application of about 120 words with all four points, a polite opening and closing and two polite questions.',
+  },
+  'en-b2-008': {
+    goals: {
+      g_read: 'The learner understands a 470-word article on automation and lifelong learning, infers the writer\'s attitude and forms job words (ER6).',
+      g_notice: 'The learner uses the complex object: want / expect / ask / allow someone to do and let / make someone do, never „want that”.',
+      g_use: 'The learner revises the application and speaks for at least 1 minute 45 seconds on a topic card about work in the future (state exam speaking task ES2).',
+    },
+    tags: { en_b2_008_d_vocab: 'g_read', en_b2_008_t_exit: 'g_notice' },
+    success: 'The learner talks for at least 1 minute 45 seconds, answers every question on the card with reasons and uses the complex object correctly at least three times.',
+  },
+  'en-b2-009': {
+    goals: {
+      g_read: 'The learner understands an interview on work experience week (state exam listening task 3, heard twice) and a formal school notice.',
+      g_notice: 'The learner rewrites formal phrases simply and uses the module\'s forms (will be doing, remember to, they want you to) in one role.',
+      g_use: 'The learner explains the notice to a younger pupil for two minutes (mediation) and answers the listener\'s questions.',
+    },
+    tags: { en_b2_009_d_vocab: 'g_read', en_b2_009_t_exit: 'g_use' },
+    success: 'The younger pupil can say what, when, what to bring and what is expected after the explanation, and the learner used simple words instead of the notice\'s formal ones.',
+  },
+  'en-b2-010': {
+    goals: {
+      g_read: 'The learner does one listening part (EL1, heard once) and one reading part (ER4) of the state exam in the given time.',
+      g_notice: 'The learner shows control of the module\'s forms and of module 1\'s past perfect in the parts\' language items.',
+      g_use: 'The learner writes a 120-word letter (EW1), speaks on a topic card (ES2) and repeats the cold tasks of lesson 006 on a new topic, so the teacher can compare.',
+    },
+    success: 'The learner reaches at least 80 % in every part (the exam\'s B2 line is 75 %) and no part scores 0 points; the teacher compares the cold-task parallel with lesson 006.',
+  },
 };

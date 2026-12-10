@@ -9,7 +9,7 @@
 export const EN_B2_CURRICULUM_ID = 'en-b2-v1';
 export const EN_B2_CURRICULUM_TITLE = 'KeeleSepp English B2';
 export const EN_B2_LEVEL = 'English B2';
-export const EN_B2_VERSION = '2026-11-03.2';
+export const EN_B2_VERSION = '2026-12-10.1';
 export const EN_B2_LESSONS = 50;
 
 // the module plan (§5): title, stage, the module's goal; `lessons`: [title, focus] as each module is written
@@ -21,7 +21,13 @@ export const EN_B2_MODULES = Object.freeze([
     ['Leaving home', 'young people leaving home in Estonia and Europe (Eurostat 2023, exam reading task 2); question tags; a topic-card monologue and a photo comparison (exam speaking tasks 2 and 1); an opinion piece.'],
     ['Diagnostic: where am I?', 'a short diagnostic in the English state exam\'s form: three listening tasks, reading and language tasks, a letter and both speaking tasks; places the learner on the B1/B2 line.'],
   ] },
-  { number: 2, title: 'Learning and work', stage: 'English B1+', goal: 'School systems, studying abroad, careers, a CV and an interview; future forms, gerund vs infinitive.', lessons: [] },
+  { number: 2, title: 'Learning and work', stage: 'English B1+', goal: 'School systems, studying abroad, careers, a CV and an interview; future forms, gerund vs infinitive.', lessons: [
+    ['Many roads into work', 'school systems and roads into work in Estonia, Finland and Germany (topic page); the future continuous, future perfect and be about to; an interview for a summer programme; exam listening task 1 (heard once).'],
+    ['Applying for a place', 'a radio interview on what makes an application stand out; stop / remember / try + -ing or to; an application letter to a summer camp (exam writing task 1); exam reading task 4 (open cloze).'],
+    ['Will a robot take my job?', 'an article on automation and lifelong learning (exam reading task 2 length); the complex object (want / expect / let someone (to) do); a topic-card talk (exam speaking task 2); word formation (exam reading task 6).'],
+    ['Explaining it simply', 'an interview on work experience week (exam listening task 3); a formal school notice explained to a younger pupil (mediation); the module\'s forms together; a short guide.'],
+    ['Module check: learning and work', 'one task of each exam part on learning and work: listening task 1, reading task 4, a 120-word letter and a topic card, with the parallel of the cold task of lesson 6.'],
+  ] },
   { number: 3, title: 'Living with nature', stage: 'English B1+', goal: 'Climate, Estonian nature and sustainable consumption; all conditionals, mixed conditionals, wish and if only.', lessons: [] },
   { number: 4, title: 'Science around us', stage: 'English B2-', goal: 'Discoveries, medicine, Estonian science and technology; the passive in all tenses, have something done.', lessons: [] },
   { number: 5, title: 'Media and truth', stage: 'English B2-', goal: 'News, social media, fact and persuasion, AI and data; reported speech and reporting verbs.', lessons: [] },
