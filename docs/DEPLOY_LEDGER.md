@@ -50,6 +50,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| invoiceApi, sendInvoicePaymentReminders | 2026-12-10 15:12 UTC | `cc54ca3` (#1701 bilingual ET+RU payment reminders; owner's „да, выкладывай”). From a clean checkout of `origin/main`, „Deploy complete” |
 | staffOperationsApi | 2026-12-09 14:19 UTC | `b291871` (#1658 „Saada vanemale”: `/parent-report/recipients` and `/parent-report/send`, admin only, sent only by the button, inline speech chart; owner's „да, функцию отправки тоже выкатывай”). From a clean checkout of `origin/main`, „Deploy complete” |
 | staffOperationsApi | 2026-12-06 17:30 UTC | `0079ae1` (#1575 „Saada link” spoken answers: `/worksheet-link/guest/recording` → Storage `worksheetLinkAttempts/…`; owner's „Да”). From a clean checkout of `origin/main`, „Deploy complete” |
 | all functions (`firebase deploy --only functions`) | 2026-12-05 ~13:00 EET | `da2cccd` (#1552 security patch bumps in functions/package-lock.json: websocket-driver 0.8.3, fast-xml-parser 5.12.1; owner's „Да, выложи функции”). From a clean checkout of `origin/main`, „Deploy complete” |
