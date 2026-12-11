@@ -1,6 +1,10 @@
-// The pet's condition 1–5 (owner 2026-12-11): how the pet looks depends on how much the learner studied lately.
-//   1 Unine (asleep, ruffled, pale) · 2 Igatseb (dull, one tear) · 3 Tavaline (the usual look, the start)
-//   4 Rõõmus (brighter, blush, bow tie) · 5 Särav (glow, crown, sparkles)
+// The pet's condition 1–9 (owner 2026-12-11): how the pet looks depends on how much the learner studied lately.
+//   1 Kurnatud (lies on the floor, very pale, half-closed eyes, empty bowl, dark room, cobweb)
+//   2 Näljane (thin, empty bowl, tummy rumbles „urr”, wilted plant) · 3 Üksildane (alone in the corner, rain cloud)
+//   4 Väsinud (dark circles under the eyes, drooping ears / spines, dull)
+//   5 Unine (asleep, ruffled, pale) · 6 Igatseb (dull, one tear) · 7 Tavaline (the usual look, the start)
+//   8 Rõõmus (brighter, blush, bow tie) · 9 Särav (glow, crown, sparkles)
+// Child-friendly: sad and in need of help, never dying, ill or scary; every low state shows one clear way to help.
 // Rule, day by day: a learning day → one step up; 2 days in a row without → one step down. Never below 1, never dies.
 // Coming back after a pause (2+ days without): the first learning day lifts 2 steps at once.
 // A learning day = any of: users/{uid}.practice.learnDays (Harjuta, words, worksheets, pet games…), a homework marked
@@ -9,18 +13,25 @@
 import { localDate } from '../../utils/localDate.js';
 
 export const CONDITIONS = {
-  1: { et: 'Unine', ru: 'сонный' },
-  2: { et: 'Igatseb', ru: 'скучает' },
-  3: { et: 'Tavaline', ru: 'обычный' },
-  4: { et: 'Rõõmus', ru: 'радостный' },
-  5: { et: 'Särav', ru: 'сияющий' },
+  1: { et: 'Kurnatud', ru: 'совсем без сил' },
+  2: { et: 'Näljane', ru: 'голодный' },
+  3: { et: 'Üksildane', ru: 'одинокий' },
+  4: { et: 'Väsinud', ru: 'усталый' },
+  5: { et: 'Unine', ru: 'сонный' },
+  6: { et: 'Igatseb', ru: 'скучает' },
+  7: { et: 'Tavaline', ru: 'обычный' },
+  8: { et: 'Rõõmus', ru: 'радостный' },
+  9: { et: 'Särav', ru: 'сияющий' },
 };
-export const START_CONDITION = 3;
+export const MAX_CONDITION = 9;
+export const START_CONDITION = 7;
+/** Below this the pet needs help (1–4): the hint names one concrete thing to do. */
+export const LOW_CONDITION = 4;
 export const WINDOW_DAYS = 60;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-const clamp = (n) => Math.max(1, Math.min(5, n));
+const clamp = (n) => Math.max(1, Math.min(MAX_CONDITION, n));
 const shift = (date, n) => localDate(new Date(Date.parse(`${date}T12:00:00`) + n * DAY_MS));
 // '2026-12-01' stays a calendar day; a timestamp becomes the learner's local day
 const dayOf = (value) => {
@@ -51,7 +62,7 @@ function step(state, active) {
 }
 
 /**
- * The condition today. `startedAt` (the pet's chosenAt) starts the count at 3; without it the count starts WINDOW_DAYS
+ * The condition today. `startedAt` (the pet's chosenAt) starts the count at 7; without it the count starts WINDOW_DAYS
  * ago (learnDays keeps ≤ 60 days). Returns { level, todayActive, idle, daysToShine, today }.
  */
 export function petCondition({ days, startedAt = '', today = localDate() } = {}) {
@@ -64,10 +75,10 @@ export function petCondition({ days, startedAt = '', today = localDate() } = {})
   for (; cursor < today; cursor = shift(cursor, 1)) state = step(state, set.has(cursor));
   const todayActive = set.has(today);
   if (todayActive) state = step(state, true);
-  // how many learning days in a row (from today, or tomorrow if today is done) until 5
+  // how many learning days in a row (from today, or tomorrow if today is done) until 9
   let ahead = { ...state };
   let daysToShine = 0;
-  while (ahead.level < 5 && daysToShine < 10) { ahead = step(ahead, true); daysToShine += 1; }
+  while (ahead.level < MAX_CONDITION && daysToShine < 12) { ahead = step(ahead, true); daysToShine += 1; }
   return { level: state.level, todayActive, idle: state.idle, daysToShine, today };
 }
 
@@ -83,11 +94,23 @@ export function todayDone({ practice = {}, homework = [], submissions = [], word
 }
 
 const plural = (n) => (n === 1 ? 'õppepäev' : 'õppepäeva');
-/** The hint under the bar: always forward, never a reproach. */
+const ruDays = (n) => (n === 1 ? 'день' : n < 5 ? 'дня' : 'дней');
+// one clear way to help for every low state (1–4)
+const HELP = {
+  1: { et: 'Tal pole jõudu — õpi täna 5 minutit ja toida teda sõnadega.', ru: 'У него нет сил — позанимайся сегодня 5 минут и покорми его словами.' },
+  2: { et: 'Ta on näljane — toida teda 3 sõnaga.', ru: 'Он голоден — покорми его 3 словами.' },
+  3: { et: 'Ta on üksi — tee temaga koos üks Harjuta.', ru: 'Ему одиноко — сделай с ним одно упражнение Harjuta.' },
+  4: { et: 'Ta on väsinud — õpi 5 minutit, siis ta puhkab välja.', ru: 'Он устал — позанимайся 5 минут, и он отдохнёт.' },
+};
+/** The hint under the bar: always forward, never a reproach; a low state names one way to help. */
 export function conditionHint({ level, daysToShine, todayActive }) {
-  if (level >= 5) return { et: 'Ta on särav! Õpi ka homme — siis jääb ta nii.', ru: 'Он сияет! Позанимайся и завтра — и он таким останется.' };
+  if (level <= LOW_CONDITION) {
+    if (todayActive) return { et: 'Aitäh! Täna said teda juba aidata. Homme jätka — siis läheb tal veel paremini.', ru: 'Спасибо! Сегодня ты уже помог. Продолжи завтра — и ему станет ещё лучше.' };
+    return HELP[level];
+  }
+  if (level >= MAX_CONDITION) return { et: 'Ta on särav! Õpi ka homme — siis jääb ta nii.', ru: 'Он сияет! Позанимайся и завтра — и он таким останется.' };
   const when = todayActive ? 'Homme jätka' : 'Alusta täna';
-  return { et: `Veel ${daysToShine} ${plural(daysToShine)} — ja ta on särav. ${when}!`, ru: `Ещё ${daysToShine} ${daysToShine === 1 ? 'день' : 'дня'} учёбы — и он засияет.` };
+  return { et: `Veel ${daysToShine} ${plural(daysToShine)} — ja ta on särav. ${when}!`, ru: `Ещё ${daysToShine} ${ruDays(daysToShine)} учёбы — и он засияет.` };
 }
 
 /** The moment of change since this browser last showed the pet: 'up', 'down' or ''. */
@@ -97,14 +120,16 @@ export function conditionChange(previous, level) {
   return level > before ? 'up' : 'down';
 }
 
-export function changeMessage(change, name) {
+export function changeMessage(change, name, level = START_CONDITION) {
   if (change === 'up') return { et: `${name} kasvas!`, ru: `${name} вырос!` };
+  if (change === 'down' && level <= LOW_CONDITION) return { et: `${name} vajab sinu abi. Õpi 5 minutit — ja tal hakkab parem.`, ru: `${name}: ему нужна твоя помощь. Позанимайся 5 минут — и ему станет лучше.` };
   if (change === 'down') return { et: `${name} igatseb sind. Õpi 5 minutit — ja ta ärkab.`, ru: `${name} скучает. Позанимайся 5 минут — и он проснётся.` };
   return null;
 }
 
 // the last level this browser showed (a per-viewer convenience only: no Firestore write)
-const KEY = (uid) => `ks-pet-condition-${uid || 'anon'}`;
+// v9: the scale grew from 5 to 9 steps, so a level seen on the old scale is not compared
+const KEY = (uid) => `ks-pet-condition9-${uid || 'anon'}`;
 export function readSeenCondition(uid, storage = globalThis.localStorage) {
   try { return Number(storage?.getItem(KEY(uid))) || 0; } catch { return 0; }
 }

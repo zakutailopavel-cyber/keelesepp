@@ -29,8 +29,8 @@ const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 export { PetArt };
 
 // The pet in its room: the room grows with learning (petRoom.js); a bought background shows in the window
-// condition 1–5 (petCondition.js) changes the pet and the room: dim or sunny, wilted or blooming, toys
-function PetRoom({ progress, pet, mood, condition = 3, flash = false }) {
+// condition 1–9 (petCondition.js) changes the pet and the room: dim or sunny, wilted or blooming, toys
+function PetRoom({ progress, pet, mood, condition = 7, flash = false }) {
   const { bg = '', ...wearing } = pet.wearing || {};
   return (
     <div className={`pet-home__art pet-scene${flash ? ' is-flash' : ''}`}>
@@ -84,7 +84,7 @@ export default function PetCard({ user, studentId = '', readOnly = false, lesson
   const { speech, topics } = material;
   // one progress meter (owner 2026-11-09): the level counts the „Täna” practice XP too; the streak is days with a step done
   const { xp: practiceXp, streak, practice } = usePracticeProgress(user, { readOnly });
-  // condition 1–5 from the learning days the cabinet already has (no new data); the change since this browser's last visit
+  // condition 1–9 from the learning days the cabinet already has (no new data); the change since this browser's last visit
   const today = localDate();
   const condition = useMemo(() => petCondition({
     days: learningDays({ learnDays: practice?.learnDays, homework, submissions, words }), startedAt: pet?.chosenAt, today,

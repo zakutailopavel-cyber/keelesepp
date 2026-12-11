@@ -68,7 +68,7 @@ export default function RoomPet({
   }, [active, homeworkService, invitationId, studentId]);
 
   if (!pet) return null;
-  // condition 1–5 from the Harjuta learning days on the account (the lesson room loads nothing else for it)
+  // condition 1–9 from the Harjuta learning days on the account (the lesson room loads nothing else for it)
   const { level } = petCondition({ days: learningDays({ learnDays: user?.profile?.practice?.learnDays }), startedAt: pet.chosenAt });
   return (
     <div className="room-pet" aria-live="polite">

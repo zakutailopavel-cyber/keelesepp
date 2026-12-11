@@ -14,9 +14,9 @@ const shot = async (path, width, file, full = true) => {
   await page.close();
 };
 await shot('/pet-lab.html', 1200, 'koik-1200.png');
-for (const kind of ['siil', 'rebane', 'kakk', 'draakon']) for (const c of [1, 2, 3, 4, 5]) await shot(`/pet-lab.html?kind=${kind}&c=${c}`, 390, `${kind}-${c}-390.png`);
-await shot('/pet-lab.html?kind=siil&c=4&change=up', 1200, 'siil-4-kasvas-1200.png');
-await shot('/pet-lab.html?kind=rebane&c=2&change=down', 1200, 'rebane-2-igatseb-1200.png');
-await shot('/pet-lab.html?kind=draakon&c=5&change=up', 390, 'draakon-5-kasvas-390.png');
+for (const kind of ['siil', 'rebane', 'kakk', 'draakon']) for (const c of [1, 2, 3, 4, 5, 6, 7, 8, 9]) await shot(`/pet-lab.html?kind=${kind}&c=${c}`, 390, `${kind}-${c}-390.png`);
+await shot('/pet-lab.html?kind=siil&c=8&change=up', 1200, 'siil-8-kasvas-1200.png');
+await shot('/pet-lab.html?kind=rebane&c=2&change=down', 1200, 'rebane-2-naljane-1200.png');
+await shot('/pet-lab.html?kind=draakon&c=9&change=up', 390, 'draakon-9-kasvas-390.png');
 await browser.close();
 console.log('ok');
