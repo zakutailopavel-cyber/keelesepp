@@ -1,3 +1,12 @@
+## 2026-12-12 — Kontaktitund: `room` raja hääled lahku Maci transkriptoris (agent/kontaktitund-diarization)
+
+- Main kontrollitud: 27939c8 (2026-12-11). Haru `agent/kontaktitund-diarization`, draft-PR. Roll arendaja. Ainult `tools/lesson-transcriber` (+ CI-s 2 uut testifaili, docs); `firestore.rules`, funktsioonid, CRM muutmata; production'i ainult LOETI (Firestore + Storage, mõõtmiseks), midagi ei kirjutatud, deploy'd pole, Maci töötavasse koopiasse ei paigaldatud.
+- Eesmärk: omanik 2026-12-11 „давай сейчас” — kontaktitund salvestub ühe rajana `room`; transkriptor peab ise eristama õpetaja ja õpilase, täiesti lokaalselt ja tasuta.
+- Tehtud: `diarize.js` (sherpa-onnx 2.0.3 diariseerimine, klastrite sildid, ühe kõnelejaga tükid whisperile, `diarization`/`speakerConfidence` kokkuvõte), `teacherVoice.js` (õpetaja hääleprofiil tema veebitundide `teacher` rajast, vahemälu `~/KeeleSeppTranscriber/voices/`), `index.js` (`roomChunks`, `transcribeSegment` `room` rajale, ka live), `analysis.js` (kokkuvõttes „Klass”), `models/download.sh` (+ `.gitignore`), `install-mac.sh`, `diarize-eval.js` (täpsuse kontroll, ainult lugemine), README, `docs/LESSON_RECORDING.md` „Kontaktitund”.
+- Uued väljad salvestusel (kirjutab Mac): `speakerConfidence` (`high`/`low`/`none`), `diarization` (ainult numbrid). Ilma profiilita → `low`; ilma mudeliteta → kõneleja `room`, õpilase veana ei loeta.
+- Kontrollid: `cd tools/lesson-transcriber && npm test` → 102 läbi, 0 kukkus (uued `diarize.test.js` 12, `teacherVoice.test.js` 4); eslint recommended (node) uutel/muudetud failidel → 0 viga; `sh -n` skriptidel OK. Simulatsioon 4 päris veebitunniga (2 õpetajat, 12 × 5 min): täpsus 94,2–99,7 %, keskmiselt 97,8 %; whisperiga 64/67 rida õigele kõnelejale.
+- Piirangud / risk: simulatsioon = kaks puhast kõrvaklapi rada; päris klassis kaja, üks mikrofon, võib-olla mitu õpilast — esimene kontaktitund kuulata üle. Ilma profiilita üks 12-st osast pöördus täiesti. Sait peab ▶ Kuula jaoks oskama `room` rada mängida (`recordingAudio.js` `clipAt`) — saidi ülesanne.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; pärast ühendamist omanik paigaldab Macile (`install-mac.sh` laeb mudelid alla) ja kuulab esimese kontaktitunni üle.
 ## 2026-12-12 — „Puuduta sõna”: tõlge ka tunnilingi külalisele ja tunnis olevale õpilasele (agent/own-word-guest)
 
 - Main kontrollitud: 27939c8 (2026-12-12). Haru `agent/own-word-guest`, draft-PR. Roll arendaja. Live Classroomi parandus; `firestore.rules` muutmata; production'i ei loetud ega kirjutatud, deploy'd pole.

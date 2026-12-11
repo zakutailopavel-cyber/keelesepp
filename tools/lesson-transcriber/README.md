@@ -1,6 +1,6 @@
 # KeeleSepp lesson transcriber (free, runs on the school Mac)
 
-Live Classroom records a lesson as two audio tracks (teacher, student) in 5-minute files in Firebase Storage
+Live Classroom records a web lesson as two audio tracks (teacher, student; a classroom lesson as one track `room`, see „Kontaktitund” below) in 5-minute files in Firebase Storage
 `lessonRecordings/{recordingId}/`. This worker turns them into a dialogue with timestamps, for free, with
 whisper.cpp on the Mac. No audio goes to any other service. Audio is deleted after 60 days; the text stays on
 `lessonRecordings/{recordingId}.transcript = [{ speaker: teacher|student, startMs, endMs, text }]`.
@@ -74,6 +74,35 @@ transcribed it keeps the Mac awake (`caffeinate`). Re-run the script after `git 
   are transcribed after the lessons (recent months every 5 min, all months at start and hourly) → `transcript`,
   `words`, `wpm` on the monologue; with the GEC model also the staff-only error check
   `studentMonologueAnalysis/{id}`. Details: `docs/LESSON_RECORDING.md` „Kuu monoloog on the same Mac”.
+
+- **„Kontaktitund”: one `room` track, voices separated on the Mac** (owner 2026-12-11; `diarize.js`, `teacherVoice.js`).
+  A classroom lesson is recorded as ONE track `room` (`mode: 'classroom'`, `tracks: ['room']`). Its voices are separated
+  fully locally and free with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (npm `sherpa-onnx-node` 2.0.3,
+  Apache-2.0): pyannote segmentation 3.0 + the WeSpeaker ResNet34-LM speaker embedding, both from k2-fsa's official GitHub
+  releases. No account, no Hugging Face token, no audio leaves the Mac. Models (~33 MB, SHA-256 checked) once:
+  `npm run models` (= `sh models/download.sh`, also run by `install-mac.sh`); they live in `models/` (git-ignored;
+  another folder: `DIARIZATION_MODELS`).
+  - **Who is the teacher.** His voice profile is one speaker embedding made from the `teacher` track of his web lessons
+    (`lessonRecordings` with the same `teacherUid`, newest 3 finished ones with audio, 2 files each from the middle;
+    in each file the cluster that talks most, so the learner leaking into his microphone does not count). Cached as
+    numbers only in `~/KeeleSeppTranscriber/voices/<teacherUid>.json` (`VOICES_DIR`), remade after 30 days or with
+    another embedding model. In a room file the cluster closest to the profile is the teacher, the cluster least like him
+    (with ≥ 5 s of talk) is the learner, and every other cluster goes to the voice it sounds closer to.
+  - **No profile** (a teacher without web lessons): the cluster that talks most is the teacher; his voice is then
+    carried to the next 5-min files of the same recording. Marked `speakerConfidence: 'low'`.
+  - **Models missing or an error**: the plain VAD chunks with speaker `room` (shown as text, the summary calls it
+    „Klass”, never counted as the learner's speech or errors), `speakerConfidence: 'none'`.
+  - The rest is the same pipe: every chunk has one speaker, so whisper lines keep their real time in the recording
+    (`seg.startMs + chunk.startMs`, ▶ Kuula), and the analysis takes errors only from `student` lines.
+  - Saved on the recording (numbers only): `speakerConfidence` (`high` | `low` | `none`, the worst part wins) and
+    `diarization: { model, speakerConfidence, parts: [{ path, startMs, method, speakerConfidence, clusters, teacherMs,
+    studentMs, bestScore }] }`.
+  - Settings: `DIARIZATION_THRESHOLD` (clustering, default 0.9; bigger = fewer voices), `speakerCount` on the recording
+    (if the site sets it) forces the number of voices.
+  - **Accuracy check, read-only** (`diarize-eval.js`): a web lesson's teacher and student tracks are mixed into one
+    (what a classroom sounds like) and the separation is compared with the separate tracks; prints numbers only, the
+    audio is downloaded to a temp folder and deleted. `GOOGLE_APPLICATION_CREDENTIALS=… node diarize-eval.js <recordingId> --segments=3 [--no-profile]`.
+    Results: `docs/LESSON_RECORDING.md` „Kontaktitund”.
 
 If the Mac is off, recordings wait and are processed when it is back. On an M-series Mac one hour of lesson takes a
 few minutes (a 15-second two-track test took about 2 seconds). Tests: `npm test`.
