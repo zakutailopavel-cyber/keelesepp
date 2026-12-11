@@ -1,4 +1,4 @@
-import { Check, CheckCircle2, ChevronDown, ChevronRight, Clock3, Languages, ListTodo, Mic, Paperclip, PlayCircle, Target } from 'lucide-react';
+import { Check, CheckCircle2, ChevronDown, ChevronRight, Clock3, Languages, ListTodo, Lock, Mic, Paperclip, PlayCircle, Target } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext.jsx';
@@ -27,6 +27,8 @@ import WorksheetPlayer from './WorksheetPlayer.jsx';
 import { PHASES, TASK_STATE, mergeTasks, taskCount, taskDueText, tasksForSkill } from './taskList.js';
 import { buildPath, isLateTask, isWordTask, taskLink, taskMinutes } from './taskPath.js';
 import { isAudioFile } from './voiceTask.js';
+import { learnerView, sheetPercent } from './sheetQueue.js';
+import { answerProgress } from '../worksheet-studio/engine/registry.js';
 import './interactiveLesson.css';
 import '../students/practiceFlow.css';
 import '../students/studentHome.css';
@@ -112,6 +114,9 @@ function TaskStep({ task, phaseStep = false, current = false, today, canAct, isN
   const sameAsTop = current && todo && !((task.kind === 'homework' || task.kind === 'voice') && !isWordTask(task));
   const primary = sameAsTop ? <Badge tone="success">Järgmine samm ↑</Badge> : primaryAction(task, { canAct, busy, actions });
   const word = todo && canAct && isWordTask(task);
+  // a sheet to do says how far it is: „alustamata” or „pooleli 40 %” (the answered share)
+  const percent = todo && task.kind === 'sheet' ? sheetPercent(task.sheet, answerProgress) : null;
+  const progress = todo && task.kind === 'sheet' ? (task.started ? `pooleli${percent ? ` ${percent} %` : ''}` : 'alustamata') : '';
 
   return <article id={stepId(task)} className={`lt-step${current ? ' is-current' : ''}${todo ? '' : ' is-done'}`} aria-label={phase ? `${phase.label}: ${task.title}` : task.title}>
     <StepIcon task={task} index={phase?.step || 0} />
@@ -120,7 +125,8 @@ function TaskStep({ task, phaseStep = false, current = false, today, canAct, isN
       {current && task.goal ? <p className="lt-goal"><Target size={14} aria-hidden="true" /> <span>{task.goal}</span></p> : null}
       {task.kind === 'voice' && todo && homework?.prompts?.length ? <ul className="voice-answer__prompts">{homework.prompts.map((line) => <li key={line}>{line}</li>)}</ul> : null}
       {task.state === TASK_STATE.REVIEWED && task.feedback ? <p className="lt-feedback">{task.feedback}</p> : null}
-      {minutes || due || late || result || subjectTag || (!todo && task.doneAt) ? <p className="lt-facts">
+      {minutes || due || late || progress || result || subjectTag || (!todo && task.doneAt) ? <p className="lt-facts">
+        {progress ? <span className={`lt-state${task.started ? ' is-started' : ''}`}>{progress}</span> : null}
         {minutes ? <span>umbes {minutes} min</span> : null}
         {due ? <span><Clock3 size={13} aria-hidden="true" /> {due}</span> : null}
         {late ? <span className="lt-late">hilinenud</span> : null}
@@ -220,6 +226,31 @@ function SkillFilter({ skill, count, todo, studentRole }) {
   </div>;
 }
 
+/**
+ * „Järgmisena” (owner 2026-12-11): the sheets waiting their turn, locked — the title is seen, nothing opens. Two are
+ * named, the rest is „… +N”. A sheet opens when one of „Praegu” is handed in (sheetQueue.js).
+ */
+function NextUp({ tasks, studentRole }) {
+  if (!tasks.length) return null;
+  const named = tasks.slice(0, 2);
+  const more = tasks.length - named.length;
+  return <section className="lt-group lt-queue" id="jargmisena" aria-labelledby="jargmisena-title">
+    <h2 id="jargmisena-title">Järgmisena<span className="lt-ru" lang="ru"> · дальше</span><span className="lt-count">{tasks.length}</span></h2>
+    <ul className="lt-locked">
+      {named.map((task) => {
+        const phase = PHASES[task.phase];
+        return <li key={task.key} aria-label={`Lukus: ${task.title}`}>
+          <span className="lt-locked__icon" aria-hidden="true"><Lock size={14} /></span>
+          <span className="lt-locked__title">{task.title}{phase ? <small> · {phase.label}</small> : null}</span>
+          {task.due ? <small className="lt-locked__due">{shortDay(`${task.due}T12:00:00`)}</small> : null}
+        </li>;
+      })}
+      {more > 0 ? <li className="lt-locked__more">… +{more}</li> : null}
+    </ul>
+    <p className="lt-fold__hint">{studentRole ? 'Avaneb, kui esitad ühe praegustest lehtedest.' : 'Avaneb, kui laps esitab ühe praegustest lehtedest.'}<span className="lt-ru" lang="ru"> · {studentRole ? 'Откроется, когда сдашь один из текущих листов.' : 'Откроется, когда ребёнок сдаст один из текущих листов.'}</span></p>
+  </section>;
+}
+
 /** A folded part of the path: „Vanad ülesanded (N)” and „Tehtud (N)”. Opens by itself when it holds what is asked for. */
 function Fold({ id, title, ru, count, hint, open, onToggle, children }) {
   return <section className="lt-fold" id={id} aria-labelledby={`${id}-title`}>
@@ -303,8 +334,11 @@ export default function LearnerTasksPage({ repository = homeworkService, student
   const skillParam = new globalThis.URLSearchParams(location.search).get('oskus') || '';
   const askedKey = new globalThis.URLSearchParams(location.search).get('ava') || '';
   const skill = isTaskSkill(skillParam) ? skillParam : '';
-  const shownTasks = useMemo(() => tasksForSkill(tasks, skill), [skill, tasks]);
   const today = localDate();
+  // the queue (sheetQueue.js): „Praegu” up to 3 sheets, the rest locked („Järgmisena”), a deadline missed by more than
+  // a week out of the list, done work older than a week in „Arhiiv”. Computed only — nothing is changed in the data.
+  const view = useMemo(() => learnerView(tasks, { today }), [tasks, today]);
+  const shownTasks = useMemo(() => tasksForSkill(view.visible, skill), [skill, view]);
   const path = useMemo(() => buildPath(shownTasks, today), [shownTasks, today]);
 
   const loaded = Boolean(state.data);
@@ -317,6 +351,11 @@ export default function LearnerTasksPage({ repository = homeworkService, student
       opened.current = true;
       // a folded older copy (+N varasemat) still opens by its own key
       const task = tasks.find((item) => item.key === askedKey) || tasks.flatMap((item) => item.earlier || []).find((item) => item.key === askedKey);
+      if (task && view.next.includes(task)) {
+        globalThis.setTimeout(() => { try { document.getElementById('jargmisena')?.scrollIntoView?.({ block: 'start' }); } catch { /* no element */ } }, 0);
+        return;
+      }
+      if (task && view.missed.includes(task)) return;
       if (task) {
         // after this render: the sheet opens, or the page scrolls to the task (its fold opened)
         globalThis.setTimeout(() => (task.kind === 'sheet' && task.state === TASK_STATE.TODO ? setPlaying(task.sheet) : focusStep(task, false)), 0);
@@ -324,7 +363,7 @@ export default function LearnerTasksPage({ repository = homeworkService, student
       }
     }
     if (!location.hash) return;
-    const fold = location.hash === '#vanad' ? 'old' : location.hash === '#vaadatud' || location.hash === '#tehtud' ? 'done' : '';
+    const fold = location.hash === '#vanad' ? 'old' : location.hash === '#vaadatud' || location.hash === '#tehtud' ? 'done' : location.hash === '#arhiiv' ? 'archive' : '';
     try { globalThis.setTimeout(() => { if (fold) setFolds((current) => ({ ...current, [fold]: true })); document.getElementById(location.hash.slice(1) === 'vaadatud' ? 'tehtud' : location.hash.slice(1))?.scrollIntoView?.({ block: 'start' }); }, 0); } catch { /* an odd hash */ }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, location.hash, askedKey]);
@@ -338,7 +377,8 @@ export default function LearnerTasksPage({ repository = homeworkService, student
   function focusStep(task, answer) {
     const inOld = path.old.some((node) => node.tasks.includes(task));
     const inDone = path.done.some((node) => node.tasks.includes(task));
-    if (inOld || inDone) setFolds((current) => ({ ...current, ...(inOld ? { old: true } : {}), ...(inDone ? { done: true } : {}) }));
+    const inArchive = view.archive.includes(task);
+    if (inOld || inDone || inArchive) setFolds((current) => ({ ...current, ...(inOld ? { old: true } : {}), ...(inDone ? { done: true } : {}), ...(inArchive ? { archive: true } : {}) }));
     if (answer && canAct && task.homework?.id) setAnswering(task.homework.id);
     try { globalThis.setTimeout(() => document.getElementById(stepId(task))?.scrollIntoView?.({ block: 'center', behavior: 'smooth' }), 0); } catch { /* no element */ }
   }
@@ -384,10 +424,13 @@ export default function LearnerTasksPage({ repository = homeworkService, student
       isNew={task.state === TASK_STATE.REVIEWED && (Date.parse(task.reviewedAt || '') || 0) > seenAt}
       subjectTag={subjects.length > 1 ? itemSubject(task.sheet || task.homework || task, record) : ''} />;
   };
-  const nothing = !shownTasks.length;
+  const nothing = !shownTasks.length && !(skill ? 0 : view.next.length + view.archive.length);
   const newFeedback = path.done.some((node) => node.tasks.some((task) => task.state === TASK_STATE.REVIEWED && (Date.parse(task.reviewedAt || '') || 0) > seenAt));
   const oldOpen = folds.old ?? false;
   const doneOpen = folds.done ?? newFeedback;
+  const archiveOpen = folds.archive ?? false;
+  const nextUp = skill ? [] : view.next;
+  const archive = skill ? [] : view.archive;
   const nextNode = path.path.find((node) => node.tasks.includes(path.next)) || null;
   const nodes = (list) => <ol className="lt-path">{list.map((node) => <LessonNode key={node.key} node={node} next={path.next} renderStep={renderStep} />)}</ol>;
 
@@ -406,15 +449,20 @@ export default function LearnerTasksPage({ repository = homeworkService, student
       : 'Kui õpetaja annab lapsele ülesande, näete seda siin. · Когда учитель задаст задание, оно появится здесь.'} action={studentRole ? <Link className="button button--secondary" to="/student/sonavara">Ava sõnad</Link> : null} /></div> : <>
       <NextStep next={path.next} node={nextNode} canAct={canAct} studentRole={studentRole} busy={busy} actions={actions} today={today} />
       {path.path.length ? <section className="lt-group" id="tee-nuud" aria-labelledby="tee-nuud-title">
-        <h2 id="tee-nuud-title">{studentRole ? 'Sinu tee' : 'Vaja teha'}<span className="lt-ru" lang="ru"> · {studentRole ? 'твой путь' : 'нужно сделать'}</span><span className="lt-count">{path.open - path.oldCount}</span></h2>
+        <h2 id="tee-nuud-title">Praegu<span className="lt-ru" lang="ru"> · сейчас</span><span className="lt-count">{path.open - path.oldCount}</span></h2>
         {nodes(path.path)}
       </section> : null}
+      <NextUp tasks={nextUp} studentRole={studentRole} />
       {path.old.length ? <Fold id="vanad" title="Vanad ülesanded" ru="старые задания" count={path.oldCount} open={oldOpen} onToggle={() => setFolds((current) => ({ ...current, old: !oldOpen }))}
         hint={<>Üle kahe nädala vanad. Neid saab ikka teha.<span className="lt-ru" lang="ru"> · Старше двух недель. Их всё ещё можно сделать.</span></>}>
         {nodes(path.old)}
       </Fold> : null}
       {path.done.length ? <Fold id="tehtud" title="Tehtud" ru="сделано" count={path.done.reduce((sum, node) => sum + node.total, 0)} open={doneOpen} onToggle={() => setFolds((current) => ({ ...current, done: !doneOpen }))}>
         {nodes(path.done)}
+      </Fold> : null}
+      {archive.length ? <Fold id="arhiiv" title="Arhiiv" ru="архив" count={archive.length} open={archiveOpen} onToggle={() => setFolds((current) => ({ ...current, archive: !archiveOpen }))}
+        hint={<>Tehtud üle nädala tagasi. Saad neid alati avada.<span className="lt-ru" lang="ru"> · Сделано больше недели назад. Их всегда можно открыть.</span></>}>
+        <div className="lt-steps lt-archive">{archive.map((task) => renderStep(task))}</div>
       </Fold> : null}
     </>}
 

@@ -65,6 +65,20 @@ export function nextLesson(lessons = [], map = {}, held = new Set()) {
   return ahead.find(isBegun) || ahead.find((lesson) => !isBegun(lesson)) || null;
 }
 
+// „Minu kursus” for a student with a teacher, variant C (owner 2026-12-11: pered näevad ainult seda, mida avame): only
+// (1) lessons with a sheet the teacher gave him and (2) lessons he has passed — held with the teacher (marked
+// „Toimunud”) or a sheet submitted — for review. Everything else of the course stays out of the page; the next lesson
+// is shown apart, its title only, locked (`nextLocked`) unless the teacher already gave its sheets.
+// → { modules: [{ ...module, lessons: [{ ...lesson, passed }] }] (only modules with a lesson left), nextLocked }
+export function openedCourse(modules = [], map = {}, held = new Set(), next = null) {
+  const sheets = (lesson) => PHASES.map((phase) => map[`${lesson.id}|${phase.key}`]).filter(Boolean);
+  const passed = (lesson) => held.has(lesson.id) || sheets(lesson).some((entry) => entry.status === 'done');
+  const opened = modules
+    .map((module) => ({ ...module, lessons: module.lessons.filter((lesson) => passed(lesson) || sheets(lesson).length).map((lesson) => ({ ...lesson, passed: passed(lesson) })) }))
+    .filter((module) => module.lessons.length);
+  return { modules: opened, nextLocked: Boolean(next) && !sheets(next).length };
+}
+
 // a course lesson held with the teacher (Live Classroom, the calendar topic) counts as done like its three sheets
 export const heldCourseLessons = (lessons = []) => new Set(lessons.filter((lesson) => lesson.topicLessonId && (!lesson.status || lesson.status === 'Toimunud')).map((lesson) => lesson.topicLessonId));
 
