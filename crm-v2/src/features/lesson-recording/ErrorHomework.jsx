@@ -15,7 +15,8 @@ const DEFAULT_SERVICES = { worksheets: studentWorksheetsService, homework: homew
 const shortDate = (iso) => (iso ? new Date(iso).toLocaleDateString('et-EE', { day: 'numeric', month: 'numeric' }) : '');
 const displayDate = (ymd) => (ymd ? new Date(`${ymd}T12:00:00`).toLocaleDateString('et-EE', { day: 'numeric', month: 'long' }) : '');
 
-export default function ErrorHomework({ analysis, recording, services = DEFAULT_SERVICES, now = new Date() }) {
+// label: the start button's text („Õpilase pilt” calls it „Koosta tund nendest” on the errors of its 3 topics)
+export default function ErrorHomework({ analysis, recording, services = DEFAULT_SERVICES, now = new Date(), label = 'Koosta kodutöö vigadest' }) {
   const user = useContext(AuthContext)?.user || null;
   const [draft, setDraft] = useState(null);
   const [empty, setEmpty] = useState(false);
@@ -55,7 +56,7 @@ export default function ErrorHomework({ analysis, recording, services = DEFAULT_
   }
   if (!draft) {
     return <div className="error-homework__start">
-      <Button variant="secondary" onClick={open}><ClipboardList size={15} aria-hidden="true" /> Koosta kodutöö vigadest</Button>
+      <Button variant="secondary" onClick={open}><ClipboardList size={15} aria-hidden="true" /> {label}</Button>
       {error ? <p className="form-error" role="alert">{error}</p> : null}
       {empty ? <p className="form-hint" role="status">Selles tunnis pole kodutööks sobivaid lauseid (liiga lühikesed, ebakindlad või märgitud „Pole viga”).</p> : null}
     </div>;
