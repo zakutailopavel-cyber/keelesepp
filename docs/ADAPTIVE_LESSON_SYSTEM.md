@@ -539,8 +539,9 @@ until a teacher explicitly configures a response. See
 
 ## Õpilase pilt — loogika (andmeleping, 2026-12-11)
 
-Puhas moodul `crm-v2/src/features/learner/studentPicture.js` (ilma Firestore'i ja Reactita, midagi ei kirjutata). UI-d veel
-pole: makett (vestlus 2026-12-11) ootab omaniku OK-d.
+Puhas moodul `crm-v2/src/features/learner/studentPicture.js` (ilma Firestore'i ja Reactita, midagi ei kirjutata). Liides
+(omaniku OK maketile 2026-12-11): `learner/StudentPictureCard.jsx` õpilase kaardi „Kokkuvõte” vahekaardil esimesena, ainult
+töötajatele (admin + õpetaja); „Koosta tund nendest” = `ErrorHomework` sisendiga `learner/studentPictureCompose.js`.
 
 Sisend: `studentPicture({ recordings, lessons, assignments, practice, speechLevel?, target? | student?, hasAccount?, now })`
 — `recordings` = tunnisalvestused nagu salvestatud (osad + `errorReview` märgid), `lessons` = tunnipäevik

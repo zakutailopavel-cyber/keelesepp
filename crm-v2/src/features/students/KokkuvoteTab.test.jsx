@@ -75,12 +75,15 @@ describe('KokkuvoteTab — full data (fictional learner)', () => {
     expect(assignments).toHaveBeenCalledWith(['demo']);
   });
 
-  it('a teacher sees the lamps without the speech level', async () => {
+  it('a teacher sees „Õpilase pilt” (owner 2026-12-11: admin + teacher) and the lamps without „Kõne tase” / „Kõne areng”', async () => {
     const { speechGrowthRecordings } = await import('../../test/kokkuvoteLab/speechGrowthFixture.js');
     const repository = { ...fx.repository, recordings: async () => speechGrowthRecordings({}) };
     render(<KokkuvoteTab student={fx.student} lessons={fx.lessons} schedule={fx.schedule} user={user} isAdmin={false} repository={repository} now={fx.now} />);
     await screen.findByText('Viis suurt kriteeriumi', {}, { timeout: 4000 });
-    expect(document.body.textContent).not.toMatch(/Kõne tase|A2\+ … B1|tempoga/);
+    const picture = screen.getByRole('region', { name: 'Õpilase pilt' });
+    expect(picture).toHaveTextContent(/Tase praegu/);
+    // outside the card: the lamps keep the old rule (no speech level for a teacher)
+    expect(document.body.textContent.replace(picture.textContent, '')).not.toMatch(/Kõne tase|A2\+ … B1|tempoga/);
     expect(screen.getByText(/^Esialgne pilt: .*Keeleoskuste kohta on mõõtmisi veel vähe/)).toBeInTheDocument();
   });
 
