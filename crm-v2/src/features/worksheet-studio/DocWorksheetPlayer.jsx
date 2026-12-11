@@ -6,6 +6,7 @@ import { AuthContext } from '../../app/AuthContext.jsx';
 import { studentWordsService } from '../../services/firebase/studentWords.js';
 import { browserOffline, isOfflineError, SAVE_OFFLINE_MESSAGE, SUBMIT_OFFLINE_MESSAGE } from '../../services/firebase/offlineWrite.js';
 import { cleanAnswers, clearLocalAnswers, saveLocalAnswers, startAnswers } from './localAnswers.js';
+import { withoutBlockAnswers } from './liveBlockOps.js';
 import { errorCards } from './engine/errorCards.js';
 import { copyWithMark, markLabel, OWNER, watermarkStyle } from './contentMark.js';
 import { Badge, Button, Modal, Select } from '../../components/ui/index.js';
@@ -167,6 +168,10 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   const mistakes = useMemo(() => (checked && !(readOnly && isStaff) ? mistakesOf(doc, answers, checked.results) : null), [checked, readOnly, isStaff, doc, answers]);
 
   const [focusId, setFocusId] = useState(assignment.liveFocus?.blockId || '');
+  // „Näita suurelt mõlemale” (the teacher's block menu): the board zooms to the pointed task instead of only showing it
+  const [focusBig, setFocusBig] = useState(Boolean(assignment.liveFocus?.big));
+  // „Tühjenda vastused”: the teacher cleared a task's answers; this copy drops them too (else autosave brings them back)
+  const clearedAt = useRef(assignment.liveCleared?.at || '');
   const [teacherMarks, setTeacherMarks] = useState(assignment.annotations || []);
   // live lesson: the teacher opens tasks one by one and shows the right answers of a task
   const [liveStep, setLiveStep] = useState(assignment.liveStep || null);
@@ -264,7 +269,12 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
       // opened from an older copy (a list loaded before the last autosave): start from the stored answers, never
       // autosave the old, emptier ones over them; once the student types, her own answers lead
       if (!review && !edited.current && next.answers && typeof next.answers === 'object') setAnswers(next.answers);
-      if (!review) setFocusId(next.liveFocus?.blockId || '');
+      if (!review) { setFocusId(next.liveFocus?.blockId || ''); setFocusBig(Boolean(next.liveFocus?.big)); }
+      const cleared = next.liveCleared;
+      if (!review && cleared?.at && cleared.at !== clearedAt.current) {
+        clearedAt.current = cleared.at;
+        setAnswers((current) => withoutBlockAnswers(current, cleared.blockIds || []));
+      }
       setTeacherMarks(next.annotations || []);
       setLiveStep(next.liveStep || null);
       setLiveShown(next.liveShown || []);
@@ -275,9 +285,9 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
     if (!focusId) return;
     const el = canvasRef.current?.querySelector(`.ws-page [data-block="${focusId}"]`);
     // on the board the board moves to the task (scrolling would shift the sheet inside it, see StudentBoard)
-    if (el && board && !flow) el.dispatchEvent(new globalThis.CustomEvent('ws-reveal', { bubbles: true }));
+    if (el && board && !flow) el.dispatchEvent(new globalThis.CustomEvent(focusBig ? 'ws-zoom' : 'ws-reveal', { bubbles: true }));
     else if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, [focusId, board, flow]);
+  }, [focusId, focusBig, board, flow]);
 
   // „Õpi ise”: the sheet in the learner's translation language (useLearnerSheetLanguage.js); other sheets as stored
   const shownDoc = useLearnerSheetLanguage(doc, assignment);
