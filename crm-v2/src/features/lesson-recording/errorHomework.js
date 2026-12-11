@@ -10,7 +10,7 @@ import { createBlock } from '../worksheet-studio/engine/registry.js';
 import { newDocument } from '../worksheet-studio/engine/schema.js';
 import { generatePatternSentences } from '../worksheet-generator/patterns/engine.js';
 import { inflect, lexeme, lexemesWithTags, placeForms } from '../worksheet-generator/lexicon/index.js';
-import { errorTopicKeys } from './errorReview.js';
+import { TOPIC_LABEL, errorTopicKeys } from './errorReview.js';
 import { countableErrors, isUnsureError } from './countableErrors.js';
 
 export const OWN_MIN = 4;
@@ -19,16 +19,8 @@ export const GENERATED_MIN = 4;
 export const GENERATED_MAX = 6;
 export const TOTAL_MAX = 10;
 
-// the topic keys of the school Mac (analysis.js TOPICS), in plain Estonian for the teacher and the sheet
-export const TOPIC_LABEL = {
-  order: 'Sõnajärg: tegusõna on teisel kohal',
-  cases: 'Kohakäänded: kus? kuhu? kust?',
-  form: 'Sõnavormid: kääne ja arv',
-  verb: 'Tegusõna vormid',
-  missing: 'Puuduvad sõnad',
-  extra: 'Liigsed sõnad',
-  vocab: 'Sõnavalik',
-};
+// the topic labels live next to errorTopicKeys (errorReview.js); re-exported for the callers of this module
+export { TOPIC_LABEL };
 
 const words = (s) => String(s || '').toLocaleLowerCase('et').replace(/[.,!?;:…"„“”«»()]+/g, ' ').split(/\s+/).filter(Boolean);
 const pairKey = (said, corrected) => `${words(said).join(' ')}→${words(corrected).join(' ')}`;
