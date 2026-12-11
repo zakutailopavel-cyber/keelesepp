@@ -23,6 +23,21 @@ export function errorKey(error = {}) {
 
 export const isActiveDismissal = (entry) => Boolean(entry && typeof entry === 'object' && entry.at && !entry.undoneAt);
 
+// „Viga” (owner 2026-12-11): the teacher listened to an unsure error („kontrolli salvestisest”) and confirms it is the
+// learner's error. Kept in the same `errorReview` map (the rules already allow it) under `c<key>` as
+// { confirmedAt, byUid, byName } — without `at`, `said` or `corrected`, so nothing reads it as a „Pole viga” mark
+// (isActiveDismissal here, warmup.js, speechGrowth.js, the school Mac's activeDismissal/petPractice).
+// A confirmed error loses its unsure marks and counts like any other; „Pole viga” still wins over it.
+export const confirmKey = (key) => `c${key}`;
+export const isActiveConfirmation = (entry) => Boolean(entry && typeof entry === 'object' && entry.confirmedAt && !entry.undoneAt && !entry.at);
+export function confirmationEntry({ user, at = new Date().toISOString() }) {
+  return { confirmedAt: at, byUid: user?.uid || '', byName: String(user?.displayName || user?.email || '').replace(/\s+/g, ' ').trim().slice(0, 160) };
+}
+const confirmed = (error, entry) => {
+  const { guard: _guard, ...rest } = error;
+  return { ...rest, unsure: false, confirmed: entry };
+};
+
 // ── the error topics, counted the same way as the school Mac (analysis.js errorTopicKeys) ──
 const plain = (s) => String(s || '').toLocaleLowerCase('et').replace(/[.,!?;:…"„“”«»()-]+/g, ' ').split(/\s+/).filter(Boolean);
 function sameWord(w, x) {
@@ -58,12 +73,12 @@ export function applyErrorReview(analysis, review = {}) {
   for (const error of analysis.errors) {
     const key = errorKey(error);
     if (isActiveDismissal(marks[key])) dismissed.push({ ...error, key, review: marks[key] });
-    else kept.push(error);
+    else kept.push(isUnsureError(error) && isActiveConfirmation(marks[confirmKey(key)]) ? confirmed(error, marks[confirmKey(key)]) : error);
   }
   // unsure errors („kontrolli salvestisest”) stay in the list for the teacher but not in the topic counts: the Mac's
   // `focus` counted them, so the counts are made again here without them (countableErrors.js, 2026-12-10)
   const unsure = kept.filter(isUnsureError);
-  if (!dismissed.length && !unsure.length) return { ...analysis, dismissedErrors: [] };
+  if (!dismissed.length && !unsure.length) return { ...analysis, errors: kept, dismissedErrors: [] };
   const counted = countableErrors(kept);
   const focus = Array.isArray(analysis.focus) ? analysis.focus.map((topic) => {
     if (!topic?.key) return topic;

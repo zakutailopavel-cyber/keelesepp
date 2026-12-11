@@ -1,6 +1,6 @@
 import { Fragment, useContext, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, BarChart3, BookOpen, FilePlus2, Languages, PenLine, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, BarChart3, BookOpen, Check, FilePlus2, Languages, PenLine, Play, Sparkles, Square, Users } from 'lucide-react';
 import { AuthContext } from '../../app/AuthContext.jsx';
 import { homeworkService } from '../../services/firebase/homework.js';
 import { studentWordsService } from '../../services/firebase/studentWords.js';
@@ -9,6 +9,7 @@ import { lessonSummariesService } from '../../services/firebase/lessonSummaries.
 import { Badge, Button, Card, EmptyState, Input, Modal, LoadingState } from '../../components/ui/index.js';
 import { RECORDING_STATUS, lessonRecordingsService } from '../../services/firebase/lessonRecordings.js';
 import { applyErrorReview, errorKey } from './errorReview.js';
+import { ERROR_CLIP_MS, ERROR_LEAD_MS, canPlayAt, playableSegments, useClipPlayer } from './recordingAudio.js';
 import { lessonAnalysis, wordDiff } from './lessonTimeline.js';
 import { analysisStatus, useTranscriberStatus } from './transcriberStatus.js';
 import { errorsWorksheet } from './errorWorksheet.js';
@@ -20,7 +21,7 @@ import { lessonReport } from './lessonReport.js';
 import SpeechProfileBlock from './SpeechProfileBlock.jsx';
 import OwnPracticeBlock from './OwnPracticeBlock.jsx';
 import './lessonRecording.css';
-import { countableErrors } from './countableErrors.js';
+import { countableErrors, isUnsureError } from './countableErrors.js';
 
 const clock = (ms) => { const s = Math.floor((ms || 0) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const dateLabel = (iso) => (iso ? new Date(iso).toLocaleString('et-EE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
@@ -104,8 +105,11 @@ const Diff = ({ error }) => <span>{wordDiff(error.said, error.corrected).map((w,
 ))}</span>;
 
 // „Pole viga” (owner 2026-11-04): the teacher marks a flag of the model as wrong (with a short reason if he wants);
-// it leaves the counts, „Pärast tundi”, the worksheet and the trend, and can be undone below the list
-function LearnerErrors({ errors, dismissed = [], onDismiss = null, onRestore = null }) {
+// it leaves the counts, „Pärast tundi”, the worksheet and the trend, and can be undone below the list.
+// „▶ Kuula” (owner 2026-12-11): each error with a time plays the learner's track from 2 s before it for ~8 s
+// (recordingAudio.js); a second click stops it. Not after the 60-day audio deletion. An unsure error („kontrolli
+// salvestisest”) is tinted and gets „Viga”: confirmed after listening, it counts like any other (errorReview.js).
+function LearnerErrors({ errors, dismissed = [], onDismiss = null, onRestore = null, onConfirm = null, segments = [], player = null }) {
   const [asking, setAsking] = useState('');
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState('');
@@ -114,12 +118,20 @@ function LearnerErrors({ errors, dismissed = [], onDismiss = null, onRestore = n
     setBusy(key); setFailure('');
     try { await action(); setAsking(''); setReason(''); } catch (err) { setFailure(err?.message || 'Ei õnnestunud.'); } finally { setBusy(''); }
   };
+  const listen = (key, error) => (player.playingId === key ? player.stop()
+    : player.play(segments, error.startMs, { id: key, track: 'student', lead: ERROR_LEAD_MS, length: ERROR_CLIP_MS }));
   return <div className="lesson-ai__errors">
     <b>Õpilase vead ({errors.length})</b>
     {errors.length ? <ol>{errors.map((e, i) => {
       const key = errorKey(e);
-      return <li key={key || i}><time>{clock(e.startMs)}</time><Diff error={e} />
-        <span className="lesson-ai__errors-side">{e.unsure ? <small title="Kõnetuvastus polnud selles lauses kindel">kontrolli salvestisest</small> : null}
+      const unsure = isUnsureError(e);
+      const on = player?.playingId === key;
+      return <li key={key || i} className={unsure ? 'is-unsure' : undefined}><time>{clock(e.startMs)}</time><Diff error={e} />
+        <span className="lesson-ai__errors-side">{unsure ? <small title="Kõnetuvastus polnud selles lauses kindel">kontrolli salvestisest</small> : null}
+          {e.confirmed ? <small className="lesson-ai__confirmed" title={`${e.confirmed.byName || 'Õpetaja'} · ${dateLabel(e.confirmed.confirmedAt)}`}><Check size={12} aria-hidden="true" /> kuulatud</small> : null}
+          {player && canPlayAt(e.startMs, segments) ? <button type="button" className={`lesson-ai__listen${on ? ' is-on' : ''}`} aria-pressed={on} aria-label={on ? `Peata ${clock(e.startMs)}` : `Kuula viga ${clock(e.startMs)}`} onClick={() => listen(key, e)}>
+            {on ? <Square size={11} aria-hidden="true" /> : <Play size={11} aria-hidden="true" />}{on ? 'Peata' : 'Kuula'}</button> : null}
+          {unsure && onConfirm && asking !== key ? <button type="button" className="lesson-ai__notanerror" title="Kuulasin üle: see on õpilase viga" disabled={busy === key} onClick={() => act(key, () => onConfirm(e))}>Viga</button> : null}
           {onDismiss && asking !== key ? <button type="button" className="lesson-ai__notanerror" title="Mudel eksis: see ei ole õpilase viga" onClick={() => { setAsking(key); setReason(''); }}>Pole viga</button> : null}</span>
         {asking === key ? <div className="lesson-ai__dismiss-form">
           <Input id={`dismiss-reason-${key}`} label="Põhjus (valikuline)" value={reason} maxLength={200} onChange={(event) => setReason(event.target.value)} placeholder="nt õige vorm, kõnetuvastuse viga" />
@@ -135,6 +147,7 @@ function LearnerErrors({ errors, dismissed = [], onDismiss = null, onRestore = n
         <small className="lesson-ai__why">{e.review?.byName || 'Õpetaja'} · {dateLabel(e.review?.at)}{e.review?.reason ? ` · „${e.review.reason}”` : ''}</small>
       </li>)}</ol>
     </details> : null}
+    {player?.failure ? <p className="form-error" role="alert">{player.failure}</p> : null}
     {failure ? <p className="form-error" role="alert">{failure}</p> : null}
   </div>;
 }
@@ -218,11 +231,21 @@ export function LessonAi({ analysis: given, recording = null, reviewService = le
   const raw = recording?.analysisRaw || given;
   const analysis = useMemo(() => (Array.isArray(raw?.errors) ? applyErrorReview(raw, { ...(recording?.errorReview || {}), ...marks }) : raw), [raw, recording?.errorReview, marks]);
   const draft = useErrorsDraft(recording, analysis);
+  // „▶ Kuula” at each error: the lesson's audio while it is kept (60 days), through the same service as „Hetked”
+  const segments = useMemo(() => playableSegments(recording), [recording]);
+  const { audioRef, ...player } = useClipPlayer(reviewService);
+  const listening = Boolean(reviewService?.audioUrl && segments.length);
   const has = (part) => parts.includes(part);
   if (!analysis || analysis.error || (!analysis.summary && !analysis.errors)) return null;
   const canReview = Boolean(user && recording?.id && reviewService?.dismissError);
   const dismiss = async (error, reason) => {
     const { key, entry } = await reviewService.dismissError({ recording, error, reason, user });
+    setMarks((current) => ({ ...current, [key]: entry }));
+    onChanged?.();
+  };
+  const canConfirm = Boolean(canReview && reviewService?.confirmError);
+  const confirm = async (error) => {
+    const { key, entry } = await reviewService.confirmError({ recording, error, user });
     setMarks((current) => ({ ...current, [key]: entry }));
     onChanged?.();
   };
@@ -239,7 +262,8 @@ export function LessonAi({ analysis: given, recording = null, reviewService = le
       <div key={k} className={cls}><b>{label}</b><ul>{s[k].map((t, i) => <li key={i}>{t}</li>)}</ul></div>
     ))}</div> : null}
     {has('after') ? <AfterLesson analysis={analysis} recording={recording} /> : null}
-    {has('errors') && Array.isArray(analysis.errors) ? <LearnerErrors errors={analysis.errors} dismissed={analysis.dismissedErrors || []} onDismiss={canReview ? dismiss : null} onRestore={canReview ? restore : null} /> : null}
+    {has('errors') && Array.isArray(analysis.errors) ? <LearnerErrors errors={analysis.errors} dismissed={analysis.dismissedErrors || []} onDismiss={canReview ? dismiss : null} onRestore={canReview ? restore : null} onConfirm={canConfirm ? confirm : null} segments={segments} player={listening ? player : null} /> : null}
+    {has('errors') && listening ? <audio ref={audioRef} preload="none" hidden aria-hidden="true" /> : null}
     {has('draft') && draft.usable ? <div><Button variant="secondary" onClick={draft.open}><FilePlus2 size={15} aria-hidden="true" /> Tee tööleht vigadest ({draft.usable})</Button></div> : null}
     {has('errors') && recording && Array.isArray(analysis.errors) && analysis.errors.length ? <ErrorHomework analysis={analysis} recording={recording} services={homeworkServices || undefined} /> : null}
   </section>;
