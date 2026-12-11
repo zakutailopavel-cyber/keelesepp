@@ -25,7 +25,8 @@ export const canPlayAt = (ms, segments = []) => Number.isFinite(ms) && segments.
  */
 export function clipAt(segments = [], ms = 0, { track = 'student', lead = MOMENT_LEAD_MS, length = 0 } = {}) {
   const from = Math.max(0, Math.round((Number(ms) || 0) - lead));
-  const found = segmentAt(segments, from, track) || segmentAt(segments, from, track === 'student' ? 'teacher' : 'student');
+  // a classroom lesson has one track `room` (owner 2026-12-11): it plays whatever track the lesson has
+  const found = segmentAt(segments, from, track) || segmentAt(segments, from, track === 'student' ? 'teacher' : 'student') || segmentAt(segments, from, 'room');
   if (!found) return null;
   const offset = found.offsetMs / 1000;
   return { path: found.segment.path, offset, at: from, track: found.segment.track, until: length > 0 ? offset + length / 1000 : null };
