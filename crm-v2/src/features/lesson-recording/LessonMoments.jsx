@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Flag, Play } from 'lucide-react';
-import { clockLabel, lessonLengthMs, momentsForLesson, playFrom, segmentAt, wallLabel } from './lessonMoments.js';
+import { clockLabel, lessonLengthMs, momentsForLesson, wallLabel } from './lessonMoments.js';
+import { playableSegments, useClipPlayer } from './recordingAudio.js';
 
 const TRACKS = [['student', 'Õpilane'], ['teacher', 'Õpetaja']];
 const percent = (ms, length) => `${Math.min(100, Math.max(0, (ms / length) * 100)).toFixed(2)}%`;
@@ -12,49 +13,17 @@ const percent = (ms, length) => `${Math.min(100, Math.max(0, (ms / length) * 100
 export default function LessonMoments({ recording = null, moments = [], errors = [], service = null }) {
   const list = useMemo(() => (recording ? momentsForLesson(recording, moments)
     : [...moments].sort((a, b) => String(a.at).localeCompare(String(b.at))).map((m) => ({ ...m, offsetMs: null }))), [moments, recording]);
-  const segments = useMemo(() => (recording?.segments || []).filter((s) => s?.path), [recording?.segments]);
+  // after the 60-day deletion (`audioDeletedAt`) there is no player; the marks stay (recordingAudio.js)
+  const segments = useMemo(() => playableSegments(recording), [recording]);
   const canPlay = Boolean(segments.length && service?.audioUrl);
   const [track, setTrack] = useState('student');
-  const [source, setSource] = useState(null);
-  const [failure, setFailure] = useState('');
-  const urls = useRef({});
-  const audioRef = useRef(null);
-
-  // a new place to play: load the file if it is another one, then seek and play
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio || !source) return undefined;
-    const seek = () => {
-      try { audio.currentTime = source.offset; } catch { /* not loaded yet */ }
-      try { audio.play?.()?.catch?.(() => {}); } catch { /* autoplay blocked: the controls stay */ }
-    };
-    if (audio.getAttribute('src') !== source.url) {
-      audio.setAttribute('src', source.url);
-      audio.addEventListener('loadedmetadata', seek, { once: true });
-      try { audio.load?.(); } catch { /* jsdom */ }
-      return () => audio.removeEventListener('loadedmetadata', seek);
-    }
-    seek();
-    return undefined;
-  }, [source]);
+  const { audioRef, source, failure, play } = useClipPlayer(service);
 
   if (!list.length && !canPlay) return null;
   const timed = errors.filter((e) => Number.isFinite(e?.startMs));
   const length = canPlay ? lessonLengthMs({ segments, transcript: recording?.transcript || [], errors: timed, moments: list }) : 0;
 
-  const jump = async (ms, onTrack = track) => {
-    const from = playFrom(ms);
-    const found = segmentAt(segments, from, onTrack) || segmentAt(segments, from, onTrack === 'student' ? 'teacher' : 'student');
-    if (!found) { setFailure('Selle koha heli ei ole.'); return; }
-    setFailure('');
-    try {
-      const { path } = found.segment;
-      if (!urls.current[path]) urls.current[path] = await service.audioUrl(path);
-      setSource({ url: urls.current[path], offset: found.offsetMs / 1000, at: from });
-    } catch {
-      setFailure('Heli ei saanud avada. Salvestiste heli kustutatakse 60 päeva pärast; tekst ja hetked jäävad alles.');
-    }
-  };
+  const jump = (ms, onTrack = track) => play(segments, ms, { track: onTrack });
 
   return <section className="lesson-moments" aria-label="Hetked">
     <header><Flag size={15} aria-hidden="true" /><b>Hetked ({list.length})</b><small>õpetaja märgid tunnist · õpilane neid ei näe</small></header>

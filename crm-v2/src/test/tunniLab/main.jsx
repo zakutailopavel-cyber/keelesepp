@@ -5,6 +5,7 @@ import { Modal } from '../../components/ui/index.js';
 import { RecordingText } from '../../features/lesson-recording/TranscriptView.jsx';
 import '../../styles/index.css';
 import { fictionalProfile } from './speechProfileFixture.js';
+import { confirmKey, errorKey as errorKeyOf } from '../../features/lesson-recording/errorReview.js';
 
 // A page outside the app (vite dev only, not in the production build): the „Tunni analüüs” window on a FICTIONAL
 // learner (Mari Tamm), no sign-in and no Firebase. For screenshots: /tunni-lab.html
@@ -61,7 +62,25 @@ const practiceStats = {
   ],
 };
 now.analysis.errors.push({ said: 'Ma tahan broneerida aega.', corrected: 'Ma tahaksin aega broneerida.', kind: 'vorm', unsure: true, startMs: 220000 });
+// „▶ Kuula” at each error: fictional audio files (a short silent WAV); `?deleted` = after the 60-day audio deletion
+now.segments = [
+  { track: 'student', path: 'lessonRecordings/r1/student_000.webm', startMs: 0, durationMs: 300000 },
+  { track: 'teacher', path: 'lessonRecordings/r1/teacher_000.webm', startMs: 0, durationMs: 300000 },
+];
+if (/[?&]deleted\b/.test(globalThis.location?.search || '')) now.audioDeletedAt = '2026-12-10T00:00:00Z';
+const silentWav = () => {
+  const rate = 4000; const n = rate * 300; /* 5 min, as long as the fictional files */ const buf = new DataView(new ArrayBuffer(44 + n));
+  const text = (o, t) => [...t].forEach((c, i) => buf.setUint8(o + i, c.charCodeAt(0)));
+  text(0, 'RIFF'); buf.setUint32(4, 36 + n, true); text(8, 'WAVEfmt '); buf.setUint32(16, 16, true); buf.setUint16(20, 1, true); buf.setUint16(22, 1, true);
+  buf.setUint32(24, rate, true); buf.setUint32(28, rate, true); buf.setUint16(32, 1, true); buf.setUint16(34, 8, true); text(36, 'data'); buf.setUint32(40, n, true);
+  for (let i = 0; i < n; i += 1) buf.setUint8(44 + i, 128);
+  return URL.createObjectURL(new globalThis.Blob([buf], { type: 'audio/wav' }));
+};
 const labService = {
+  audioUrl: async () => silentWav(),
+  dismissError: async ({ error, reason }) => ({ key: errorKeyOf(error), entry: { said: error.said, corrected: error.corrected, reason, byName: 'Õpetaja', at: new Date().toISOString() } }),
+  restoreError: async ({ key }) => ({ key, undoneAt: new Date().toISOString() }),
+  confirmError: async ({ error }) => ({ key: confirmKey(errorKeyOf(error)), entry: { confirmedAt: new Date().toISOString(), byUid: 't-lab', byName: 'Õpetaja' } }),
   lessonPractice: async () => practiceStats,
   setPracticeHidden: async ({ keys, hidden }) => { keys.forEach((k) => { if (hidden) practiceStats.hidden[k] = { byUid: 't-lab', at: 'now' }; else delete practiceStats.hidden[k]; }); return keys; },
 };

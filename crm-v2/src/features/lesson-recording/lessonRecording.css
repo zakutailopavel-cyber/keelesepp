@@ -99,6 +99,17 @@
 .lesson-ai__dismiss-form .field { flex: 1 1 220px; }
 .lesson-ai__dismissed { margin-top: 8px; }
 .lesson-ai__dismissed summary { cursor: pointer; font-size: .82rem; color: var(--muted, var(--gray-500)); font-weight: 700; }
+/* „▶ Kuula” (recordingAudio.js): plays the learner's track around the error; unsure errors are tinted to check by ear */
+.lesson-ai__errors-side { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.lesson-ai__listen { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--green, #3859ff); background: var(--surface); color: var(--green-text); border-radius: var(--radius-pill); padding: 2px 10px; font-size: .74rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.lesson-ai__listen:hover { background: var(--green-soft); }
+.lesson-ai__listen.is-on { background: var(--green, #3859ff); color: #fff; }
+.lesson-ai__errors li.is-unsure { background: var(--warning-soft); box-shadow: inset 3px 0 0 #f5c26b;box-shadow:inset 3px 0 0 light-dark(#f5c26b,#7a5a1c); }
+.lesson-ai__errors .lesson-ai__confirmed { display: inline-flex; align-items: center; gap: 3px; color: var(--muted, var(--gray-500)); }
+@media (max-width: 560px) {
+  .lesson-ai__errors li { grid-template-columns: 40px minmax(0, 1fr); }
+  .lesson-ai__errors-side { grid-column: 2 / -1; justify-content: flex-start; }
+}
 .lesson-ai__errors .lesson-ai__why { grid-column: 2 / -1; color: var(--muted, var(--gray-500)); font-size: .74rem; }
 
 /* „Hetked” (LessonMoments.jsx): the teacher's marks from the room, the lesson's audio and its time line */
