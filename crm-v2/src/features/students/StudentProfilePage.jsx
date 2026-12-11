@@ -72,7 +72,8 @@ const PROFILE_TABS = [
   { id: 'overview', label: 'Ülevaade' },
   // „Kokkuvõte” (owner 2026-12-08): admin and teachers (a teacher only opens own learners; lessons and works are scoped)
   { id: 'summary', label: 'Kokkuvõte', staffOnly: true },
-  // „Keeleprofiil” (owner 2026-12-10): everyone who can open the card; not the learner or the parent
+  // „Keeleprofiil” (owner 2026-12-10): everyone who can open the card; not the learner or the parent. Its „Osaoskuse
+  // koond” (a click on a skill, owner 2026-12-11) only for the admin and the learner's own teacher (`isStaff` here)
   { id: 'keeleprofiil', label: 'Keeleprofiil' },
   { id: 'lessons', label: 'Tunnid' },
   { id: 'works', label: 'Tööd' },
@@ -279,7 +280,7 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
         ) : null}
 
         {activeTab === 'keeleprofiil' ? (
-          <Suspense fallback={<Card><LoadingState label="Koostan keeleprofiili…" /></Card>}><KeeleprofiilTab student={student} lessons={state.lessons} user={currentUser} isAdmin={canAssignTeacher} keep={keepWork} homeworkApi={homeworkApi} recordingApi={recordingApi} /></Suspense>
+          <Suspense fallback={<Card><LoadingState label="Koostan keeleprofiili…" /></Card>}><KeeleprofiilTab student={student} lessons={state.lessons} user={currentUser} isAdmin={canAssignTeacher} detail={isStaff} keep={keepWork} homeworkApi={homeworkApi} recordingApi={recordingApi} /></Suspense>
         ) : null}
 
         {activeTab === 'lessons' ? (
