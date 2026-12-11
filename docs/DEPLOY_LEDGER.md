@@ -50,6 +50,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| languageApi | 2026-12-11 23:00 UTC | `5661a6d` (#1717 „Puuduta sõna” translation for a student or link guest in a lesson now, quota per user / per invitation; owner's „все делай и выкладывай”). From the PR branch merged with `origin/main`, „Deploy complete” |
 | invoiceApi, sendInvoicePaymentReminders | 2026-12-10 15:12 UTC | `cc54ca3` (#1701 bilingual ET+RU payment reminders; owner's „да, выкладывай”). From a clean checkout of `origin/main`, „Deploy complete” |
 | staffOperationsApi | 2026-12-09 14:19 UTC | `b291871` (#1658 „Saada vanemale”: `/parent-report/recipients` and `/parent-report/send`, admin only, sent only by the button, inline speech chart; owner's „да, функцию отправки тоже выкатывай”). From a clean checkout of `origin/main`, „Deploy complete” |
 | staffOperationsApi | 2026-12-06 17:30 UTC | `0079ae1` (#1575 „Saada link” spoken answers: `/worksheet-link/guest/recording` → Storage `worksheetLinkAttempts/…`; owner's „Да”). From a clean checkout of `origin/main`, „Deploy complete” |
