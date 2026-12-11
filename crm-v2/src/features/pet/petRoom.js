@@ -34,7 +34,10 @@ function windowView(part, s, bg) {
 
 // the plant stands under the window, left of the pet
 const PX = 66;
-function plant(level) {
+// condition (petCondition.js): 1–3 and 5 wilted (brown, drooping, no flower), 4 and 6 pale without a flower, 9 always in bloom
+function plant(level, condition = 7) {
+  if (condition <= 6) return wiltedPlant(Math.max(1, level), condition === 4 || condition === 6 ? 'pale' : 'brown');
+  if (condition === 9) level = Math.max(level, 4);
   const pot = `<path d="M${PX - 11} 182 h22 l-3 16 h-16 z" fill="#c2410c" stroke="${O}" stroke-width="2"/>`;
   if (!level) return pot + `<path d="M${PX} 182 v-4" stroke="#2f7d4c" stroke-width="2.5"/>`;
   const h = [0, 14, 26, 38, 44][level];
@@ -48,7 +51,40 @@ function plant(level) {
   return `<path d="M${PX} 182 v-${h}" stroke="#2f7d4c" stroke-width="3" stroke-linecap="round"/>${leaves}${flower}${pot}`;
 }
 
-export function roomSvg({ progress = {}, now = Date.now(), bg = '' } = {}) {
+function wiltedPlant(level, look) {
+  const pot = `<path d="M${PX - 11} 182 h22 l-3 16 h-16 z" fill="#c2410c" stroke="${O}" stroke-width="2"/>`;
+  const h = [0, 14, 22, 28, 32][level];
+  const leaf = look === 'brown' ? '#a8a06a' : '#9fd4a8';
+  let leaves = '';
+  for (let i = 1; i <= level + 1; i += 1) {
+    const y = 182 - (h * i) / (level + 2);
+    const d = i % 2 ? -1 : 1;
+    leaves += `<ellipse cx="${PX + d * 6}" cy="${y + 3}" rx="7" ry="3" fill="${leaf}" stroke="${O}" stroke-width="1.5" transform="rotate(${d * 35} ${PX + d * 6} ${y + 3})"/>`;
+  }
+  const stem = look === 'brown' ? `<path d="M${PX} 182 q0 -${h} ${h * 0.45} -${h * 0.85}" fill="none" stroke="#8a7a3a" stroke-width="3" stroke-linecap="round"/>` : `<path d="M${PX} 182 v-${h}" stroke="#6aa57a" stroke-width="3" stroke-linecap="round"/>`;
+  return stem + leaves + pot;
+}
+
+// light and toys of condition 8–9: the sun through the window, a ball, blocks and a garland of flags
+function brightRoom(condition) {
+  const beam = `<path class="room-sun" d="M92 30 L92 96 L210 200 L120 200 Z" fill="#fde68a" opacity="${condition === 9 ? 0.38 : 0.22}"/>`;
+  const ball = `<g><circle cx="214" cy="186" r="8" fill="#2563eb" stroke="${O}" stroke-width="2"/><path d="M206 186 q8 -5 16 0" fill="none" stroke="#fff" stroke-width="2"/></g>`;
+  if (condition === 8) return beam + ball;
+  const blocks = `<g stroke="${O}" stroke-width="1.5"><rect x="186" y="182" width="11" height="11" fill="#f5b301"/><rect x="197" y="182" width="11" height="11" fill="#dc2626"/><rect x="191" y="171" width="11" height="11" fill="#2563eb"/></g>`;
+  const flags = `<path d="M100 10 q65 18 130 0" fill="none" stroke="${O}" stroke-width="1.5"/>` + [0, 1, 2, 3, 4, 5].map((i) => {
+    const x = 108 + i * 20, y = 13 + Math.sin((i + 0.5) / 6 * Math.PI) * 6;
+    return `<path d="M${x} ${y} l12 0 l-6 11 z" fill="${['#2563eb', '#f5b301', '#dc2626', '#2563eb', '#f5b301', '#dc2626'][i]}" stroke="${O}" stroke-width="1"/>`;
+  }).join('');
+  return beam + ball + blocks + flags;
+}
+
+// a cobweb in the top right corner of the room (condition 1): the room has been quiet for a while
+const webPoint = (r, deg) => [320 - r * Math.cos(deg * Math.PI / 180), r * Math.sin(deg * Math.PI / 180)];
+const COBWEB = `<g class="room-cobweb" fill="none" stroke="#475569" stroke-width="1.2" stroke-linecap="round" opacity=".85">${[0, 30, 60, 90].map((a) => `<path d="M320 0 L${webPoint(46, a).join(' ')}"/>`).join('')}${[14, 26, 38].map((r) => `<path d="M${webPoint(r, 0).join(' ')}${[30, 60, 90].map((a) => { const [mx, my] = webPoint(r * 0.86, a - 15); const [x, y] = webPoint(r, a); return ` Q${mx} ${my} ${x} ${y}`; }).join('')}"/>`).join('')}</g>`;
+// how dark the room is in a low condition: the lower, the darker (never black)
+const DIM = { 1: 0.42, 2: 0.34, 3: 0.28, 4: 0.22, 5: 0.18, 6: 0.1 };
+
+export function roomSvg({ progress = {}, now = Date.now(), bg = '', condition = 7 } = {}) {
   const part = dayPart(now);
   const s = season(now);
   const c = roomContents(progress);
@@ -94,8 +130,11 @@ export function roomSvg({ progress = {}, now = Date.now(), bg = '' } = {}) {
     ${books}
     ${cups}
     <ellipse cx="150" cy="182" rx="74" ry="11" fill="#fca5a5" opacity=".55"/>
-    ${plant(c.plant)}
+    ${condition >= 8 ? brightRoom(condition) : ''}
+    ${plant(c.plant, condition)}
     ${tree}
     ${night ? '<rect width="320" height="200" fill="#1e1b4b" opacity=".12"/>' : ''}
+    ${DIM[condition] ? `<rect class="room-dim" width="320" height="200" fill="#1e2a4f" opacity="${DIM[condition]}"/>` : ''}
+    ${condition === 1 ? COBWEB : ''}
   </svg>`;
 }
