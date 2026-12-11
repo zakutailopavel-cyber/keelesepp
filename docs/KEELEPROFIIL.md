@@ -130,6 +130,41 @@ arvuta midagi ise, vaid kutsub `receptiveLevels` + `receptiveObservations`, `wri
 - Lab: `/keeleprofiil-lab.html` (vite dev; `?view=few`, `?view=empty`, `?data=/kohalik.json` — päris andmed ainult
   kohalikus failis, mitte repos).
 
+## Osaoskuse koond (samm 5, omanik 2026-12-11)
+
+Klikk Keeleprofiili osaoskusel (rida skaalal või kaart: Kuulamine, Lugemine, Kirjutamine, Rääkimine, Grammatika, Sõnavara)
+avab dialoogi „<oskus> · kõik, millel hinnang põhineb” (`learner/SkillDetailPanel.jsx` + `skillDetail.css`; 390 px =
+täisekraan). Arvutus on puhas moodul `learner/skillDetail.js` (`skillDetail(key, data, { now })`), testid
+`skillDetail.test.js`, väljamõeldud andmed `skillDetailFixture.js`. Uusi kogusid, reegleid ega funktsioone pole; loeb sama,
+mis vaheleht juba laadis.
+
+- **Näeb:** ainult admin ja õpilase oma õpetaja (`StudentProfilePage` annab `detail={isStaff}`; kaart ise avaneb õpetajale
+  ainult oma õpilasel). Õpilane ja vanem mitte midagi. Ilma `detail`-ita read ja kaardid pole klikitavad.
+- **Miks see tase:** Rääkimine — `speechLevel().per` 6 mõõdikut järgmise taseme ankru kõrval (`speechLevel.ANCHORS`,
+  nt „Lause pikkus 5,1 sõna · B1 ≥ 7”); Kirjutamine — `writingLevel().per` järgmise taseme EVKK mediaani kõrval;
+  Lugemine/Kuulamine — õigete % ja lehtede arv + reegel (75 % = lehe tase); Grammatika — kõne mõõdikud sub/cas/ten/err;
+  Sõnavara — „sõnad üle A1”. Grammatika ja sõnavara taset eraldi ei arvutata (seda öeldakse).
+- **Tundide kaupa:** iga salvestatud tund (osad liidetud, „Pole viga” arvestatud: `groupRecordings`) — kuupäev, kõne
+  samm, sõnu, lause pikkus / üle A1 %, vigu (ebakindlad eraldi), vigu / 100 sõna. Lugemine/Kuulamine: iga leht
+  (kuupäev, lehe tase, õiged / kokku) ja avades iga küsimus (õige/vale, õpilase vastus, vale korral õige vastus
+  `blockAnswerKey`-st). Kirjutamine: iga tekst (≥ 80 sõna) — kuupäev, sõnu, samm, vigu / 100, vealiigid (`errKinds`,
+  profile.py `KIND_ET`), avades tekst ise. **Vigade kohti tekstis ei salvestata** (`writing_profiles.js` hoiab ainult
+  arve), seepärast on vealiigid tekstikaardil, mitte tekstis esile tõstetud.
+- **Kõik vead (Rääkimine; Grammatika = cases/verb/order/form; Sõnavara = vocab/missing/extra):** iga loetav viga
+  (`countableErrors`, ebakindlad ja „Pole viga” mitte): kuupäev · aeg tunnis · teema, „ütles”, „õige” **ainult**
+  `isSmallRepair` korral (muidu „Parandus pole kindel — kuula salvestist”), lõik ± 1 rida transkriptist (`contextAt`),
+  „▶ Kuula” (`recordingAudio.useClipPlayer`, −2 s, 8 s; pärast 60 päeva heli kustutust nuppu pole). Filtrid teema ja
+  tund, lehekülg 20 (`pageOfErrors`).
+- **Head laused:** profile.py `examples` (veata, ≥ 5 sõna, kõrvallause/minevik eespool) iga tunni kohta + põhjus
+  („pikk lause (N sõna)”, „kõrvallausega”) + „▶ Kuula”.
+- **Sügavam analüüs (`topicAnalysis`):** iga teema — mitu korda, mitmes tunnis, tulbad tundide kaupa, trend (3 uusimat
+  analüüsitud tundi vs 3 eelmist, vigu / 100 sõna; muutus ≥ max(0,3; 20 %) → „väheneb” / „kasvab”), tüüpilised vormid
+  (`typicalForms`: usaldusväärsete paranduste sõnapaarid → lõpu muutus, nt „-st → -ga · bussist → bussiga”; ainult
+  liikunud sõna ei loe), mis seda harjutab (`TOPIC_GRAMMAR`: Harjuta grammatikapunktid tulemusega; „Kodutöö vigadest”
+  lehed, mille `meta.goals.g_topic` = teema silt, tulemusega). Üleval „3 kõige püsivamat viga” (≥ 2 tunnis, ei vähene,
+  kõige rohkemates tundides) ja „Mis paranes” (trend „väheneb”).
+- Lab: `/keeleprofiil-lab.html` (väljamõeldud Jaan Kask, klikk oskusel). Pildid: `docs/review/oskuse-koond/`.
+
 ## Riskid
 
 - Vale täpsus: „75 %” paistab nagu eksamitulemus → kiri „hinnang, mitte eksam”, „esialgne”, 5 % samm.

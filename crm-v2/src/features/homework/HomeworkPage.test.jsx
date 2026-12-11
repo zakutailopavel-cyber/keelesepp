@@ -87,7 +87,7 @@ describe('HomeworkPage: finishing and closing tasks', () => {
   it('a parent sees the family wording, not the student\'s', async () => {
     const data = repositories([], [], [{ id: 'h3', studentId: 'student-1', studentName: 'Mari', task: 'Õpi sõnad', status: 'Ootel', due: today }]);
     renderPage({ uid: 'parent-user-1', displayName: 'Ema', roles: ['parent'] }, data);
-    expect(await screen.findByRole('heading', { name: /Vaja teha/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Praegu/ })).toBeInTheDocument();
     expect(screen.getAllByText('Õpi sõnad').length).toBeGreaterThan(0);
     expect(screen.queryByRole('heading', { name: /Tee nüüd/ })).not.toBeInTheDocument();
     expect(data.repository.listWorksheetAssignmentsByStudentIds).toHaveBeenCalledWith(['student-1']);
@@ -187,8 +187,8 @@ describe('HomeworkPage', () => {
     const data = repositories([reviewed]);
     renderPage({ uid: 'student-user-1', displayName: 'Mari', roles: ['student'] }, data);
 
-    // done work is folded under „Tehtud” (new feedback opens it by itself; here an earlier visit has seen it)
-    const fold = await screen.findByRole('button', { name: /^Tehtud \(1\)/ });
+    // done work more than a week old is folded under „Arhiiv” and still opens
+    const fold = await screen.findByRole('button', { name: /^Arhiiv \(1\)/ });
     if (fold.getAttribute('aria-expanded') !== 'true') fireEvent.click(fold);
     fireEvent.click(await screen.findByRole('button', { name: 'Vaata tagasisidet' }));
     const dialog = screen.getByRole('dialog', { name: 'Pere tööleht' });
@@ -204,7 +204,7 @@ describe('HomeworkPage', () => {
 
   it('lets a student complete and submit an assigned worksheet in CRM v2', async () => {
     const assignment = {
-      id: 'assignment-1', studentId: 'student-1', studentName: 'Mari', title: 'Pere tööleht', status: 'new', subject: 'Eesti keel', level: 'A1', dueDate: '2026-08-10', answers: {},
+      id: 'assignment-1', studentId: 'student-1', studentName: 'Mari', title: 'Pere tööleht', status: 'new', subject: 'Eesti keel', level: 'A1', dueDate: '2099-08-10', answers: {},
       worksheetData: { blocks: [
         { id: 'fill-1', type: 'fill', instruction: 'Täida lünk', text: 'Minu [ema] nimi on Mari.' },
         { id: 'choice-1', type: 'choice', questions: [{ q: 'Kus Mari elab?', opts: ['Tallinnas', 'Tartus'], correct: 0 }] },
@@ -300,19 +300,17 @@ describe('HomeworkPage', () => {
     expect(screen.queryByRole('button', { name: /Esita tööleht/ })).toBeNull();
   });
 
-  it('a started sheet says „Jätka” and leads; a long-late one waits folded under „Vanad ülesanded”, gently', async () => {
+  it('a started sheet says „Jätka” and leads; a sheet missed by more than a week leaves the learner\'s list', async () => {
     const started = { id: 'a-3', studentId: 'student-1', studentName: 'Mari', title: 'Pooleli leht', status: 'in_progress', dueDate: '2099-01-01', answers: { 'b1:0': 'x' }, worksheetDoc: sampleDocument() };
     const late = { id: 'a-4', studentId: 'student-1', studentName: 'Mari', title: 'Hiline leht', status: 'new', dueDate: '2000-01-01', answers: {}, worksheetDoc: sampleDocument() };
     renderPage({ uid: 'student-user-1', displayName: 'Mari', roles: ['student'] }, repositories([], [started, late], []));
     const next = await screen.findByRole('region', { name: 'Järgmine samm' });
     expect(next).toHaveTextContent('Pooleli leht');
     expect(within(next).getByRole('button', { name: 'Jätka' })).toBeInTheDocument();
+    expect(within(next).getByText(/alustatud/)).toBeInTheDocument();
+    // computed only (sheetQueue.js): the teacher sees it under „Vahele jäänud”; nothing is deleted
     expect(screen.queryByText('Hiline leht')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Vanad ülesanded \(1\)/ }));
-    const lateStep = screen.getByRole('article', { name: 'Hiline leht' });
-    expect(lateStep).toHaveTextContent('hilinenud');
-    expect(lateStep).not.toHaveTextContent(/Tähtaeg oli/);
-    expect(within(lateStep).getByRole('button', { name: 'Alusta' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Vanad ülesanded/ })).toBeNull();
     expect(screen.queryByText(/õpilast/)).toBeNull();
   });
 

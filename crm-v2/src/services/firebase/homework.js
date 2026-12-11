@@ -387,6 +387,20 @@ export const homeworkService = {
     if (snapshot.data().status === 'done') throw new Error('Esitatud tööd ei saa eemaldada: see on õpilase tulemus.');
     await deleteDoc(reference);
   },
+  // „Määra uuesti” (owner 2026-12-11): a sheet the student missed by more than a week (features/homework/sheetQueue.js)
+  // gets a new deadline and joins the student's queue again. Only the deadline changes (staff may, under the rules);
+  // the old one is kept beside it, the answers stay. A handed-in sheet is a result and is not given again here.
+  async setWorksheetDueDate(id, dueDate) {
+    if (!id || !/^\d{4}-\d{2}-\d{2}$/.test(String(dueDate || ''))) throw new Error('Vali uus tähtaeg.');
+    const { db } = requireFirebaseClient();
+    const reference = doc(db, 'worksheetAssignments', id);
+    const snapshot = await getDoc(reference);
+    if (!snapshot.exists()) throw new Error('Töölehte ei leitud.');
+    const current = snapshot.data();
+    if (current.status === 'done') throw new Error('Esitatud tööd ei saa uuesti määrata: see on õpilase tulemus.');
+    const now = new Date().toISOString();
+    await updateDoc(reference, { dueDate, previousDueDate: current.dueDate || '', reassignedAt: now, updatedAt: now });
+  },
   async reviewSubmission({ submission, teacherGrade, teacherFeedback, user, skillGrades = null }) {
     const collectionName = submission?.submissionKind === 'worksheet' ? 'worksheetAssignments' : 'exerciseResults';
     const grade = teacherGrade === '' || teacherGrade == null ? null : Number(teacherGrade);

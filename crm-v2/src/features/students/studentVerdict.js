@@ -5,6 +5,7 @@
 //   habits   — attendance (lessons collection: held vs absent) and homework (sheets with a deadline: done, on time).
 // The verdict names what is ahead and what lags (a habit problem first) and one next step for the teacher.
 // Admin only, like the estimate it extends.
+import { visibleAssignments } from '../homework/sheetQueue.js';
 
 export const BANDS = [
   { min: 85, key: 'great', label: 'Väga hea' },
@@ -48,7 +49,9 @@ export function attendanceOf(lessons = [], now = Date.now(), days = 60) {
 }
 
 // homework over the last `days`: sheets whose deadline has passed — done at all, and done by the deadline (+1 day)
-export function homeworkOf(assignments = [], now = Date.now(), days = 60) {
+export function homeworkOf(list = [], now = Date.now(), days = 60) {
+  // a sheet still locked in the learner's queue („Järgmisena”, homework/sheetQueue.js) is not his to do yet
+  const assignments = visibleAssignments(list, now);
   const from = iso(now - days * DAY); const today = iso(now);
   let given = 0; let done = 0; let onTime = 0;
   for (const a of assignments) {
