@@ -1,7 +1,8 @@
 // Fictional learners only (the repository is public).
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import KeeleprofiilTab from './KeeleprofiilTab.jsx';
 import { fixtureB1, fixtureFew } from './keeleprofiilFixture.js';
+import { skillDetailFixture } from './skillDetailFixture.js';
 
 const NOW = Date.parse('2026-12-10T12:00:00Z');
 const user = { uid: 't1', displayName: 'Õpetaja' };
@@ -51,5 +52,41 @@ describe('KeeleprofiilTab', () => {
     render(<KeeleprofiilTab student={{ ...student, subject: 'Matemaatika' }} user={user} repository={counting} now={NOW} />);
     expect(await screen.findByText(/Keeleprofiil on eesti keele jaoks/)).toBeInTheDocument();
     expect(read).toBe(0);
+  });
+
+  it('„Osaoskuse koond”: only with `detail` (admin + own teacher) a skill opens everything it rests on', async () => {
+    const data = skillDetailFixture(NOW);
+    const audio = { audioUrl: async () => 'blob:fictional' };
+    const plain = render(<KeeleprofiilTab student={student} user={user} isAdmin repository={repo(data)} now={NOW} />);
+    await screen.findByText('Neli osaoskust', {}, { timeout: 4000 });
+    expect(screen.queryAllByRole('button', { name: /kõik, millel hinnang põhineb/ })).toHaveLength(0);
+    plain.unmount();
+    render(<KeeleprofiilTab student={student} user={user} isAdmin detail repository={{ ...repo(data), audio }} now={NOW} />);
+    await screen.findByText('Neli osaoskust', {}, { timeout: 4000 });
+    const cards = screen.getAllByRole('button', { name: 'Rääkimine: kõik, millel hinnang põhineb' });
+    fireEvent.click(cards.at(-1));
+    const dialog = await screen.findByRole('dialog', {}, { timeout: 4000 });
+    expect(within(dialog).getByText('3 kõige püsivamat viga')).toBeInTheDocument();
+    expect(within(dialog).getByText('Miks see tase')).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('tab', { name: /^Vead \(27\)/ }));
+    expect(within(dialog).getByText('Vigade analüüs teemade kaupa')).toBeInTheDocument();
+    expect(dialog.querySelectorAll('.skd-err')).toHaveLength(20);
+    expect(within(dialog).getAllByRole('button', { name: /^Kuula: / }).length).toBeGreaterThan(0);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Järgmised →' }));
+    expect(dialog.querySelectorAll('.skd-err')).toHaveLength(7);
+    fireEvent.click(within(dialog).getByRole('tab', { name: /^Head laused/ }));
+    expect(within(dialog).getAllByText(/Kui ma olin väike/).length).toBeGreaterThan(0);
+  });
+
+  it('„Osaoskuse koond” of reading lists each sheet and, opened, each question', async () => {
+    render(<KeeleprofiilTab student={student} user={user} isAdmin detail repository={repo(skillDetailFixture(NOW))} now={NOW} />);
+    await screen.findByText('Neli osaoskust', {}, { timeout: 4000 });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Lugemine: kõik, millel hinnang põhineb' }).at(-1));
+    const dialog = await screen.findByRole('dialog', {}, { timeout: 4000 });
+    const rows = dialog.querySelectorAll('.skd-row-btn');
+    expect(rows).toHaveLength(4);
+    fireEvent.click(rows[rows.length - 1]);
+    expect(dialog.querySelectorAll('.skd-qs li')).toHaveLength(10);
+    expect(within(dialog).getAllByText(/Vastas: vale/).length).toBe(2);
   });
 });
