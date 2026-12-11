@@ -4,6 +4,7 @@ import { TASK_STATE, groupTasks, isTaskLate, mergeTasks } from '../homework/task
 import { nextLesson } from '../pet/petLife.js';
 import { invoiceBalanceCents, isInvoiceOverdue } from '../students/studentFinance.js';
 import { tallinnLocal } from '../calendar/unmarkedLessons.js';
+import { learnerView } from '../homework/sheetQueue.js';
 
 const clean = (value) => String(value ?? '').trim();
 const time = (value) => Date.parse(value || '') || 0;
@@ -45,7 +46,8 @@ export function upcomingLessons(occurrences = [], now = new Date()) {
 
 export function childSummary({ homework = [], assignments = [], submissions = [], lessons = [], occurrences = [], today }) {
   const tasks = mergeTasks({ homework, assignments, submissions });
-  const { todo } = groupTasks(tasks);
+  // the open work the child can do now (sheetQueue.js): a locked or long-missed sheet is not counted as „to do”
+  const { todo } = groupTasks(learnerView(tasks, today ? { today } : {}).visible);
   return {
     next: nextLesson(occurrences),
     total: tasks.length,
