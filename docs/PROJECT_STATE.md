@@ -1,3 +1,12 @@
+## 2026-12-11 — Keeleprofiil: „Osaoskuse koond” + sügavam vigade analüüs (agent/oskuse-koond)
+
+- Main kontrollitud: c126380 (2026-12-11). Haru `agent/oskuse-koond`, draft-PR. Roll arendaja. Ainult CRM-i liides + puhas moodul; `firestore.rules`, funktsioonid, kogud muutmata; production'i ei loetud ega kirjutatud, deploy'd pole.
+- Eesmärk: omaniku „да” (2026-12-11) — õpetaja klõpsab Keeleprofiili osaoskusel ja näeb kõike, millel hinnang põhineb, ning õpilase vigade sügavamat analüüsi.
+- Tehtud: uus `crm-v2/src/features/learner/skillDetail.js` (`skillDetail`, `lessonsOf`, `errorItems`, `contextAt`, `pageOfErrors`, `topicAnalysis`, `typicalForms`, `topicCoverage`, `goodSentences`, `speechWhy`, `writingWhy`, `writingRows`, `receptiveSheets`) + `skillDetail.test.js` (19) + `skillDetailFixture.js` (väljamõeldud); `SkillDetailPanel.jsx` + `skillDetail.css` (dialoog, 390 px täisekraan); `KeeleprofiilTab.jsx` — skaala read ja kaardid klikitavad ainult `detail` korral, „Vaata kõike →”; `StudentProfilePage.jsx` annab `detail={isStaff}` (admin + oma õpetaja); lab `keeleprofiil-lab.html` kasutab uut fiktuuri. Leping: `docs/KEELEPROFIIL.md` „Osaoskuse koond”.
+- Kontrollid: vt PR-i kirjeldust (vitest, lint, Playwright 1200 / 390 px, `scrollWidth` = laius). Pildid `docs/review/oskuse-koond/` (16 tk, väljamõeldud Jaan Kask).
+- Piirangud: kirjatöö vigade kohti tekstis ei salvestata → vealiigid kaardil, mitte tekstis esile tõstetud (vajaks Maci `writing_profiles.js` muutust = eraldi otsus). „Head laused” = profile.py `examples` (≤ 3 tunnis). Teema ↔ Harjuta punkti vastavus (`TOPIC_GRAMMAR`) on käsitsi kaart. Trend vajab ≥ 4 analüüsitud tundi. Uus liides ehitati omaniku „да” peale ülesandele ilma eraldi PNG-maketita — pildid PR-is on makett; ühendada alles pärast omaniku OK-d.
+- Järgmine ohutu samm: omanik vaatab pildid `docs/review/oskuse-koond/` üle; kontrollija vaatab PR-i; väljalase tavalise partiiga (reegleid/funktsioone pole).
+
 ## 2026-12-11 — „Õpilase pilt”: kaart õpilase kaardil (agent/opilase-pilt-kaart)
 
 - Main kontrollitud: 5a93321 (2026-12-11). Haru `agent/opilase-pilt-kaart`, draft-PR. Roll arendaja. Ainult CRM-i liides; `studentPicture.js` arvutus, `firestore.rules`, funktsioonid muutmata; production'i ei loetud ega kirjutatud, deploy'd pole.
