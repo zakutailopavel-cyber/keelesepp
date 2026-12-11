@@ -34,7 +34,10 @@ function windowView(part, s, bg) {
 
 // the plant stands under the window, left of the pet
 const PX = 66;
-function plant(level) {
+// condition (petCondition.js): 1 wilted (brown, drooping, no flower), 2 pale without a flower, 5 always in bloom
+function plant(level, condition = 3) {
+  if (condition <= 2) return wiltedPlant(Math.max(1, level), condition);
+  if (condition === 5) level = Math.max(level, 4);
   const pot = `<path d="M${PX - 11} 182 h22 l-3 16 h-16 z" fill="#c2410c" stroke="${O}" stroke-width="2"/>`;
   if (!level) return pot + `<path d="M${PX} 182 v-4" stroke="#2f7d4c" stroke-width="2.5"/>`;
   const h = [0, 14, 26, 38, 44][level];
@@ -48,7 +51,34 @@ function plant(level) {
   return `<path d="M${PX} 182 v-${h}" stroke="#2f7d4c" stroke-width="3" stroke-linecap="round"/>${leaves}${flower}${pot}`;
 }
 
-export function roomSvg({ progress = {}, now = Date.now(), bg = '' } = {}) {
+function wiltedPlant(level, condition) {
+  const pot = `<path d="M${PX - 11} 182 h22 l-3 16 h-16 z" fill="#c2410c" stroke="${O}" stroke-width="2"/>`;
+  const h = [0, 14, 22, 28, 32][level];
+  const leaf = condition === 1 ? '#a8a06a' : '#9fd4a8';
+  let leaves = '';
+  for (let i = 1; i <= level + 1; i += 1) {
+    const y = 182 - (h * i) / (level + 2);
+    const d = i % 2 ? -1 : 1;
+    leaves += `<ellipse cx="${PX + d * 6}" cy="${y + 3}" rx="7" ry="3" fill="${leaf}" stroke="${O}" stroke-width="1.5" transform="rotate(${d * 35} ${PX + d * 6} ${y + 3})"/>`;
+  }
+  const stem = condition === 1 ? `<path d="M${PX} 182 q0 -${h} ${h * 0.45} -${h * 0.85}" fill="none" stroke="#8a7a3a" stroke-width="3" stroke-linecap="round"/>` : `<path d="M${PX} 182 v-${h}" stroke="#6aa57a" stroke-width="3" stroke-linecap="round"/>`;
+  return stem + leaves + pot;
+}
+
+// light and toys of condition 4–5: the sun through the window, a ball, blocks and a garland of flags
+function brightRoom(condition) {
+  const beam = `<path class="room-sun" d="M92 30 L92 96 L210 200 L120 200 Z" fill="#fde68a" opacity="${condition === 5 ? 0.38 : 0.22}"/>`;
+  const ball = `<g><circle cx="214" cy="186" r="8" fill="#2563eb" stroke="${O}" stroke-width="2"/><path d="M206 186 q8 -5 16 0" fill="none" stroke="#fff" stroke-width="2"/></g>`;
+  if (condition === 4) return beam + ball;
+  const blocks = `<g stroke="${O}" stroke-width="1.5"><rect x="186" y="182" width="11" height="11" fill="#f5b301"/><rect x="197" y="182" width="11" height="11" fill="#dc2626"/><rect x="191" y="171" width="11" height="11" fill="#2563eb"/></g>`;
+  const flags = `<path d="M100 10 q65 18 130 0" fill="none" stroke="${O}" stroke-width="1.5"/>` + [0, 1, 2, 3, 4, 5].map((i) => {
+    const x = 108 + i * 20, y = 13 + Math.sin((i + 0.5) / 6 * Math.PI) * 6;
+    return `<path d="M${x} ${y} l12 0 l-6 11 z" fill="${['#2563eb', '#f5b301', '#dc2626', '#2563eb', '#f5b301', '#dc2626'][i]}" stroke="${O}" stroke-width="1"/>`;
+  }).join('');
+  return beam + ball + blocks + flags;
+}
+
+export function roomSvg({ progress = {}, now = Date.now(), bg = '', condition = 3 } = {}) {
   const part = dayPart(now);
   const s = season(now);
   const c = roomContents(progress);
@@ -94,8 +124,10 @@ export function roomSvg({ progress = {}, now = Date.now(), bg = '' } = {}) {
     ${books}
     ${cups}
     <ellipse cx="150" cy="182" rx="74" ry="11" fill="#fca5a5" opacity=".55"/>
-    ${plant(c.plant)}
+    ${condition >= 4 ? brightRoom(condition) : ''}
+    ${plant(c.plant, condition)}
     ${tree}
     ${night ? '<rect width="320" height="200" fill="#1e1b4b" opacity=".12"/>' : ''}
+    ${condition <= 2 ? `<rect class="room-dim" width="320" height="200" fill="#1e2a4f" opacity="${condition === 1 ? 0.3 : 0.14}"/>` : ''}
   </svg>`;
 }

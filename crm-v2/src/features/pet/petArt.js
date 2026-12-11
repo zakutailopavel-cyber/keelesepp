@@ -14,6 +14,7 @@ export const MOODS = {
   sad:   { label: 'Kurb', why: 'Питомец голоден, устал или скучает. Повтор слов, домашка или игра его порадуют.' },
 };
 export const STAGES = { 1: 'Beebi', 2: 'Noor', 3: 'Täiskasvanu' };
+const CONDITION_LABELS = { 1: 'unine', 2: 'igatseb', 3: 'tavaline', 4: 'rõõmus', 5: 'särav' };
 const O = 'var(--outline)';
 function face(mood, cx, cy, r) {
   const ex = r * 0.38, ey = cy - r * 0.05;
@@ -72,12 +73,57 @@ function accessories(wearing, cx, headY, headR, headTop, faceY, bodyY, bodyRy) {
   if (wearing.hat === 'wizard') out += `<path d="M${cx - 32} ${headTop + 8} l32 -58 l32 58 z" fill="#6d28d9" stroke="${O}" stroke-width="3" stroke-linejoin="round"/><circle cx="${cx - 6}" cy="${headTop - 18}" r="3" fill="#fde68a"/><circle cx="${cx + 8}" cy="${headTop - 30}" r="2.4" fill="#fde68a"/>`;
   if (wearing.hat === 'santa') out += `<path d="M${cx - headR * 0.8} ${headTop + 16} q${headR * 0.5} -${headR * 0.9} ${headR * 1.25} -${headR * 0.55} q${headR * 0.4} ${headR * 0.2} ${headR * 0.5} ${headR * 0.75} z" fill="#dc2626" stroke="${O}" stroke-width="3" stroke-linejoin="round"/><rect x="${cx - headR * 0.88}" y="${headTop + 8}" width="${headR * 1.76}" height="12" rx="6" fill="#fff" stroke="${O}" stroke-width="3"/><circle cx="${cx + headR * 0.95}" cy="${headTop + 24}" r="8" fill="#fff" stroke="${O}" stroke-width="3"/>`;
   if (wearing.hat === 'nightcap') out += `<path d="M${cx - headR * 0.8} ${headTop + 16} q${headR * 0.3} -${headR * 0.8} ${headR * 1.2} -${headR * 0.7} q${headR * 0.5} ${headR * 0.1} ${headR * 0.9} ${headR * 0.6} q-${headR * 0.5} -${headR * 0.25} -${headR * 0.55} ${headR * 0.1} z" fill="#93c5fd" stroke="${O}" stroke-width="3" stroke-linejoin="round"/><circle cx="${cx + headR * 1.3}" cy="${headTop + 12}" r="7" fill="#fde68a" stroke="${O}" stroke-width="3"/>`;
+  // condition 4–5 (petCondition.js): a bow tie when nothing is worn on the neck; not sold in the shop
+  if (wearing.neck === 'bowtie') out += `<g transform="translate(${cx} ${neckY})"><path d="M0 0 l-15 -8 q-3 8 0 16z M0 0 l15 -8 q3 8 0 16z" fill="#2563eb" stroke="${O}" stroke-width="3" stroke-linejoin="round"/><rect x="-4.5" y="-4.5" width="9" height="9" rx="2.5" fill="#0b2a4f"/></g>`;
   if (wearing.hat === 'flower') out += `<g transform="translate(${cx + headR * 0.55} ${headTop + 10})">${[0, 72, 144, 216, 288].map((a) => `<ellipse rx="6" ry="10" transform="rotate(${a}) translate(0 -9)" fill="#f9a8d4" stroke="${O}" stroke-width="2"/>`).join('')}<circle r="6" fill="#f5b301" stroke="${O}" stroke-width="2"/></g>`;
   return out;
 }
 
-export function petSvg(kind, mood = 'calm', stage = 2, wearing = {}) {
+// Condition 1–5 (petCondition.js) as layers; 3 draws exactly the usual pet.
+const COND_SATURATE = { 1: 0.3, 2: 0.6, 4: 1.2, 5: 1.35 };
+const COND_POSE = {
+  1: 'translate(100 196) scale(1.05 .9) translate(-100 -196)',
+  2: 'rotate(-4 100 196)',
+  4: 'translate(0 -3)',
+  5: 'translate(0 -6)',
+};
+export function conditionMood(mood, condition) {
+  if (condition === 1 && (mood === 'calm' || mood === 'sad' || mood === 'sleep')) return 'sleep';
+  if (condition >= 4 && mood === 'calm') return 'happy';
+  return mood;
+}
+function conditionDefs(c, kind) {
+  if (c === 3) return '';
+  const pale = c === 1 ? '<feComponentTransfer><feFuncR type="linear" slope=".85" intercept=".12"/><feFuncG type="linear" slope=".85" intercept=".12"/><feFuncB type="linear" slope=".85" intercept=".14"/></feComponentTransfer>' : '';
+  const glow = c === 5 ? `<radialGradient id="pglow-${kind}" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#fde68a" stop-opacity=".95"/><stop offset=".6" stop-color="#fde68a" stop-opacity=".45"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient>` : '';
+  return `<filter id="pcond-${c}" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix type="saturate" values="${COND_SATURATE[c]}"/>${pale}</filter>${glow}`;
+}
+// ruffled fur / feathers / scales: little zigzags on the head and the sides of the body
+function ruffle(s, cx, headTop, headR, bodyY, bodyRx) {
+  const zig = (x, y, d) => `<path d="M${x} ${y} l${d * 5} -8 l${d * 3} 7 l${d * 5} -9 l${d * 3} 8" fill="none" stroke="${s.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return zig(cx - 12, headTop + 6, 1) + zig(cx - headR * 0.9, headTop + headR * 0.55, 1) + zig(cx + headR * 0.9, headTop + headR * 0.55, -1)
+    + zig(cx - bodyRx * 0.95, bodyY - 4, 1) + zig(cx + bodyRx * 0.95, bodyY + 2, -1);
+}
+function conditionFace(c, mood, cx, faceY, headR) {
+  let out = '';
+  if (c === 2 && mood !== 'happy' && mood !== 'proud' && mood !== 'sad') {
+    const ex = headR * 0.38, ey = faceY - headR * 0.05;
+    out += `<path class="tear" d="M${cx + ex + 4} ${ey + 10} q-4 7 0 10 q4 -3 0 -10z" fill="#60a5fa" stroke="${O}" stroke-width="1.5"/>`;
+  }
+  if (c >= 4) out += [-1, 1].map((d) => `<ellipse cx="${cx + d * headR * 0.62}" cy="${faceY + headR * 0.2}" rx="9" ry="5.5" fill="#f472b6" opacity=".45"/>`).join('');
+  return out;
+}
+function sparkles(cx, headTop, bodyY) {
+  const at = [[cx - 74, headTop + 6], [cx + 70, headTop + 20], [cx - 64, bodyY + 12], [cx + 76, bodyY - 18], [cx + 4, headTop - 34]];
+  return at.map(([x, y], i) => `<path class="spark ${['', 's2', 's3'][i % 3]}" d="M0 -8 L2.2 -2.2 8 0 2.2 2.2 0 8 -2.2 2.2 -8 0 -2.2 -2.2Z" transform="translate(${x} ${y})" fill="#f5b301" stroke="${O}" stroke-width="1"/>`).join('');
+}
+
+export function petSvg(kind, mood = 'calm', stage = 2, wearing = {}, condition = 3) {
   const s = SPECIES[kind];
+  const c = [1, 2, 3, 4, 5].includes(Number(condition)) ? Number(condition) : 3;
+  mood = conditionMood(mood, c);
+  // 4–5 wear a bow tie and 5 a crown, unless the learner put on own things
+  const worn = { ...wearing, ...(c >= 4 && !wearing.neck ? { neck: 'bowtie' } : {}), ...(c === 5 && !wearing.hat ? { hat: 'crown' } : {}) };
   const cx = 100;
   const headR = { 1: 50, 2: 45, 3: 41 }[stage];
   const bodyRx = { 1: 34, 2: 42, 3: 48 }[stage];
@@ -95,9 +141,11 @@ export function petSvg(kind, mood = 'calm', stage = 2, wearing = {}) {
     const n = { 1: 7, 2: 9, 3: 12 }[stage];
     const len = { 1: 1.22, 2: 1.38, 3: 1.5 }[stage];
     back = Array.from({ length: n }, (_, i) => {
-      const a = Math.PI * (0.95 + (i / (n - 1)) * 1.1);
+      const messy = c === 1 ? (i % 2 ? -0.09 : 0.07) : 0;
+      const a = Math.PI * (0.95 + (i / (n - 1)) * 1.1) + messy;
       const x1 = cx + Math.cos(a - 0.12) * headR * 0.95, y1 = headY + Math.sin(a - 0.12) * headR * 0.95;
-      const x2 = cx + Math.cos(a) * headR * len, y2 = headY + Math.sin(a) * headR * len;
+      const l = c === 1 ? len * (i % 3 === 0 ? 0.9 : i % 3 === 1 ? 1.1 : 1) : len;
+      const x2 = cx + Math.cos(a) * headR * l, y2 = headY + Math.sin(a) * headR * l;
       const x3 = cx + Math.cos(a + 0.12) * headR * 0.95, y3 = headY + Math.sin(a + 0.12) * headR * 0.95;
       return `M${x1} ${y1} L${x2} ${y2} L${x3} ${y3}`;
     }).join(' ');
@@ -131,11 +179,14 @@ export function petSvg(kind, mood = 'calm', stage = 2, wearing = {}) {
   const faceY = kind === 'kakk' ? headY - headR * 0.02 : headY - headR * 0.04;
   const faceSvg = kind === 'kakk' ? face(mood, cx, faceY, headR * 0.98).replace(/fill="#f28b82"/g, 'fill="#f28b82" opacity=".35"') : face(mood, cx, faceY, headR);
 
-  return `<svg class="pet m-${mood}" viewBox="0 0 200 200" role="img" aria-label="${s.name}: ${MOODS[mood].label.toLowerCase()}, ${STAGES[stage].toLowerCase()}" xmlns="http://www.w3.org/2000/svg">
-    <defs><radialGradient id="pg-${kind}" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="${s.light}"/><stop offset=".65" stop-color="${s.body}"/><stop offset="1" stop-color="${s.accent}"/></radialGradient></defs>
+  const condLabel = c === 3 ? '' : `, ${CONDITION_LABELS[c]}`;
+  const open = c === 3 ? '' : `<g class="pet-cond" filter="url(#pcond-${c})" transform="${COND_POSE[c]}">`;
+  return `<svg class="pet m-${mood}${c === 3 ? '' : ` c-${c}`}" viewBox="0 0 200 200" role="img" aria-label="${s.name}: ${MOODS[mood].label.toLowerCase()}, ${STAGES[stage].toLowerCase()}${condLabel}" xmlns="http://www.w3.org/2000/svg">
+    <defs><radialGradient id="pg-${kind}" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="${s.light}"/><stop offset=".65" stop-color="${s.body}"/><stop offset="1" stop-color="${s.accent}"/></radialGradient>${conditionDefs(c, kind)}</defs>
     ${BACKGROUNDS[wearing.bg] || ''}
+    ${c === 5 ? `<circle class="pet-glow" cx="${cx}" cy="${headY + 10}" r="98" fill="url(#pglow-${kind})"/>` : ''}
     <ellipse cx="${cx}" cy="194" rx="${bodyRx + 14}" ry="5" fill="${O}" opacity=".12"/>
-    <g class="jump"><g class="breathe">
+    ${open}<g class="jump"><g class="breathe">
       ${back}
       <ellipse cx="${cx}" cy="${bodyY}" rx="${bodyRx}" ry="${bodyRy}" fill="${fill}" ${st}/>
       <ellipse cx="${cx}" cy="${bodyY + bodyRy * 0.12}" rx="${bodyRx * 0.62}" ry="${bodyRy * 0.7}" fill="${s.belly}"/>
@@ -145,10 +196,12 @@ export function petSvg(kind, mood = 'calm', stage = 2, wearing = {}) {
       <circle cx="${cx}" cy="${headY}" r="${headR}" fill="${fill}" ${st}/>
       <ellipse cx="${cx - headR * 0.38}" cy="${headY - headR * 0.5}" rx="${headR * 0.3}" ry="${headR * 0.14}" fill="#fff" opacity=".35" transform="rotate(-28 ${cx - headR * 0.38} ${headY - headR * 0.5})"/>
       ${headExtra}
-      ${faceSvg}
-      ${item(stage, mood, cx, headTop, bodyY, wearing)}
-      ${accessories(wearing, cx, headY, headR, headTop, faceY, bodyY, bodyRy)}
-    </g></g>
+      ${c === 1 ? ruffle(s, cx, headTop, headR, bodyY, bodyRx) : ''}
+      ${faceSvg}${c === 3 ? '' : conditionFace(c, mood, cx, faceY, headR)}
+      ${item(stage, mood, cx, headTop, bodyY, worn)}
+      ${accessories(worn, cx, headY, headR, headTop, faceY, bodyY, bodyRy)}
+    </g></g>${c === 3 ? '' : '</g>'}
+    ${c === 5 ? sparkles(cx, headTop, bodyY) : ''}
   </svg>`;
 }
 

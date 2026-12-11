@@ -4,6 +4,7 @@ import { homeworkService as defaultHomework } from '../../services/firebase/home
 import { petsService } from '../../services/firebase/pets.js';
 import { studentWordsService } from '../../services/firebase/studentWords.js';
 import { PetArt } from './PetArtView.jsx';
+import { learningDays, petCondition } from './petCondition.js';
 import './pet.css';
 
 const SHOW_MS = 5000;
@@ -67,11 +68,13 @@ export default function RoomPet({
   }, [active, homeworkService, invitationId, studentId]);
 
   if (!pet) return null;
+  // condition 1–5 from the Harjuta learning days on the account (the lesson room loads nothing else for it)
+  const { level } = petCondition({ days: learningDays({ learnDays: user?.profile?.practice?.learnDays }), startedAt: pet.chosenAt });
   return (
     <div className="room-pet" aria-live="polite">
       {say ? <div className="room-pet__bubble" role="status"><p>{say.text}</p><small lang="ru">{say.hint}</small></div> : null}
       <button type="button" className="room-pet__art" aria-label={`${pet.name}: peida jutumull`} onClick={() => setSay(null)}>
-        <PetArt kind={pet.kind} mood={say ? 'happy' : 'calm'} stage={2} wearing={pet.wearing || {}} />
+        <PetArt kind={pet.kind} mood={say ? 'happy' : 'calm'} stage={2} wearing={pet.wearing || {}} condition={level} />
       </button>
     </div>
   );
