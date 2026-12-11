@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { errorKey } from '../lesson-recording/errorReview.js';
 import { speechGrowthRecordings } from '../../test/kokkuvoteLab/speechGrowthFixture.js';
-import { nextFocus, pctTo5, per100To5, stepsTo5, studentPicture } from './studentPicture.js';
+import { CRITERIA as LESSON_CRITERIA, bandFor } from '../lesson-recording/lessonVerdict.js';
+import { MANY_ERRORS, nextFocus, pctTo5, per100To5, stepsTo5, studentPicture } from './studentPicture.js';
 
 const NOW = new Date('2026-12-09T12:00:00Z');
 const B1 = { from: 'A2', to: 'B1', title: 'A2→B1' };
@@ -108,7 +109,7 @@ describe('edge cases', () => {
     expect(p.nextFocus).toEqual([]);
     const grammar = p.criteria.find((c) => c.key === 'grammar');
     expect(grammar).toMatchObject({ score1to5: 5, confidence: 'esialgne' });
-    expect(grammar.basis).toMatch(/0 viga 1 analüüsitud tunnis · 2 ebakindlat ei loe/);
+    expect(grammar.basis).toMatch(/0 viga 1 analüüsitud tunnis · 6 sõna · 2 ebakindlat ei loe/);
     expect(p.confidence).toBe('esialgne');
   });
 
@@ -143,5 +144,85 @@ describe('edge cases', () => {
     const hw = p.criteria.find((c) => c.key === 'homework');
     expect(hw).toMatchObject({ score1to5: 2 });
     expect(hw.basis).toMatch(/Harjuta konto puudub/);
+  });
+});
+
+// owner 2026-12-11: real data gave model garbage as „õige” and one sentence in several topics (invented sentences here)
+describe('„Järgmises tunnis” examples are trustworthy', () => {
+  const lesson = (id, day, errors, extra = {}) => ({ id, invitationId: id, status: 'done', language: 'et', startedAt: `2026-12-${day}T15:00:00Z`,
+    segments: [{ path: `lessons/${id}/student-0.webm`, track: 'student', startMs: 0 }],
+    transcript: [{ speaker: 'student', text: 'Ma elan Tallinn ja käin koolis', startMs: 0 }], analysis: { errors }, ...extra });
+  const GARBAGE_SWAP = { said: 'Seal on see suur maja, kus lapsed.', corrected: 'Seal on selge suur maja, kus lapsed.', kind: 'vorm' };
+  const GARBAGE_REWRITE = { said: 'Minnes, karssad minnes selle.', corrected: 'Mine seda vagni.', kind: 'vorm' };
+  const BIG = { said: 'Eile ma läks pood ja ostis leib', corrected: 'Eile läksin ma poodi ja ostsin leiba', kind: 'vorm' };
+
+  it('a correction that is another sentence is not shown as „õige”: only „ütles” + the place to listen', () => {
+    const focus = nextFocus([lesson('g1', '08', [{ ...GARBAGE_SWAP, startMs: 1200 }, { ...GARBAGE_REWRITE, startMs: 2400 }])]);
+    expect(focus.find((t) => t.key === 'form').count).toBe(2); // still counted (the count is the Mac's; only the example is guarded)
+    const examples = focus.flatMap((t) => t.examples);
+    expect(examples).toHaveLength(2); // each sentence once, though the rewrite is in two topics
+    for (const x of examples) expect(x).toMatchObject({ correct: null, recordingId: 'g1', audio: true });
+    expect(examples.map((x) => x.startMs).sort()).toEqual([1200, 2400]);
+  });
+
+  it('a big rewrite (more than 2 words) is not shown as „õige” either', () => {
+    const examples = nextFocus([lesson('g2', '08', [{ ...BIG, startMs: 500 }])]).flatMap((t) => t.examples);
+    expect(examples).toEqual([expect.objectContaining({ said: BIG.said, correct: null, startMs: 500 })]);
+  });
+
+  it('a small plain repair wins over said-only examples in the same topic', () => {
+    const [topic] = nextFocus([lesson('g3', '08', [{ ...GARBAGE_SWAP, startMs: 100 }, { ...CASE, startMs: 900 }])]);
+    expect(topic.examples).toEqual([expect.objectContaining({ said: CASE.said, correct: CASE.corrected, startMs: 900 })]);
+  });
+
+  it('an error with two topics shows its sentence in the more precise one only', () => {
+    const both = { ...CASE, kind: 'vorm, sõnajärg' };
+    const focus = nextFocus([lesson('g4', '08', [{ ...both, startMs: 100 }, { ...ORDER, startMs: 300 }]), lesson('g5', '07', [{ ...both, startMs: 700 }])]);
+    const by = Object.fromEntries(focus.map((t) => [t.key, t]));
+    expect(by.cases.count).toBe(2);
+    expect(by.order.count).toBe(3);
+    expect(by.cases.examples.map((x) => x.said)).toEqual([CASE.said]);
+    expect(by.order.examples.map((x) => x.said)).toEqual([ORDER.said]);
+    const all = focus.flatMap((t) => t.examples.map((x) => x.said));
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it('the same sentence said in several lessons is shown once (the newest)', () => {
+    const [topic] = nextFocus([lesson('g6', '01', [{ ...CASE, startMs: 10 }]), lesson('g7', '08', [{ ...CASE, said: 'ma elan Tallinn!', startMs: 20 }])]);
+    expect(topic.examples).toHaveLength(1);
+    expect(topic.examples[0]).toMatchObject({ recordingId: 'g7', startMs: 20 });
+  });
+});
+
+describe('Grammatika and many errors', () => {
+  it('2,9 errors per 100 words is „Väga hea” in „Tunni hinnang” and 5 here — the same border (≤ 3)', () => {
+    const per100 = LESSON_CRITERIA.find((c) => c.key === 'per100');
+    expect(bandFor(per100, 2.9).key).toBe('great');
+    expect(per100To5(2.9)).toBe(5);
+    expect(bandFor(per100, 3.1).key).toBe('good');
+    expect(per100To5(3.1)).toBe(4);
+  });
+
+  it('60+ errors in the topics next to a 5: the basis explains the count (much speech, per 100 words, double topics)', () => {
+    const text = Array.from({ length: 2140 }, () => 'kodu').join(' ');
+    const errors = Array.from({ length: 62 }, (_, i) => ({ ...CASE, kind: i < 10 ? 'vorm, sõnajärg' : 'vorm', startMs: 1000 + i * 10 }));
+    const unsure = [{ ...ORDER, unsure: true, startMs: 99 }];
+    const rec = { id: 'm1', invitationId: 'm1', status: 'done', language: 'et', startedAt: '2026-12-08T15:00:00Z',
+      transcript: [{ speaker: 'student', text, startMs: 0 }], analysis: { errors: [...errors, ...unsure] } };
+    const p = studentPicture({ recordings: [rec], now: NOW });
+    const grammar = p.criteria.find((c) => c.key === 'grammar');
+    expect(p.nextFocus.reduce((n, t) => n + t.count, 0)).toBeGreaterThanOrEqual(60);
+    expect(grammar.score1to5).toBe(5);
+    expect(grammar.basis).toMatch(/^2,9 viga 100 sõna kohta · 62 viga 1 analüüsitud tunnis · 2140 sõna · 1 ebakindlat ei loe/);
+    expect(grammar.basis).toMatch(/Vigu on arvult palju, sest kõnet oli palju \(2140 sõna\): hinne loeb vigu 100 sõna kohta/);
+    expect(grammar.basis).toMatch(/üks viga olla mitmes teemas/);
+  });
+
+  it('few errors or a weak grade: no explanation', () => {
+    const rec = { id: 'm2', invitationId: 'm2', status: 'done', language: 'et', startedAt: '2026-12-08T15:00:00Z',
+      transcript: [{ speaker: 'student', text: 'Ma elan Tallinn', startMs: 0 }], analysis: { errors: [{ ...CASE, startMs: 5 }] } };
+    expect(MANY_ERRORS).toBe(30);
+    const grammar = studentPicture({ recordings: [rec], now: NOW }).criteria.find((c) => c.key === 'grammar');
+    expect(grammar.basis).not.toMatch(/Vigu on arvult palju/);
   });
 });

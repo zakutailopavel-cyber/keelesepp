@@ -1,3 +1,14 @@
+## 2026-12-11 — „Õpilase pilt”: usaldusväärsed näited „Järgmises tunnis” (agent/opilase-pilt-naited)
+
+- Main kontrollitud: 5b1fd77 (2026-12-11). Haru `agent/opilase-pilt-naited`, draft-PR (PR 1708 järg). Roll arendaja. Ainult loogika: UI, CSS, `firestore.rules`, funktsioonid ja Maci analüsaator muutmata; production'i ei loetud ega kirjutatud.
+- Põhjus: pärisandmetel (B1→B2 õpilane, 3 tundi) tuli `nextFocus.examples`-isse mudeli prügiparandusi „õige” all (teine lause, valesti kuuldud kõne) ja sama lause kordus mitmes teemas.
+- Tehtud: uus `crm-v2/src/features/lesson-recording/correctionNoise.js` — Maci `tools/lesson-transcriber/gecNoise.js` `judgeNoise` ES-mooduli koopia (samad reeglid ja sõnarühmad) + `correctionSize` (muutunud sõnad ükshaaval, ainult liikunud sõna = 0) + `isSmallRepair` (Maci filter: mitte drop, mitte unsure; 1–2 sõna muutunud; pikkus ± 2 sõna; muutus olemas). `correctionNoise.test.js` võrdleb mõlemat faili samadel lausetel (koopia triivi kaitse).
+- `studentPicture.js` `nextFocus`: näites `correct` ainult `isSmallRepair` korral; kui teemal sobivat pole, näited on „ütles” + koht salvestises (`correct: null`, „▶ Kuula”). Üks lause ainult ühes näidatud teemas — kõige täpsemas (`TOPIC_PRECISION`: cases, verb, order, missing, extra, form, vocab). Teemade arvud (`count`) on samad nagu enne (Maci arv; valvatakse ainult näidet).
+- Grammatika: 2,9 viga / 100 sõna → 5 on kooskõlas „Tunni hinnanguga” (`lessonVerdict` per100 ≤ 3 = „Väga hea”), piire ei muudetud. `basis` näitab nüüd ka sõnade arvu (`lessonTrend` reale lisandus väli `langWords`); kui hinne on 4–5 ja „Järgmises tunnis” on ≥ 30 (`MANY_ERRORS`) viga, lisab `basis` selgituse („Vigu on arvult palju, sest kõnet oli palju (N sõna): hinne loeb vigu 100 sõna kohta …”; kui teemade summa > vigade arv, ka „üks viga võib olla mitmes teemas”).
+- Kontrollid: `npx vitest run src/features/learner src/features/lesson-recording src/features/students` → 94 faili, 746 testi läbi; kogu `npx vitest run` → 749 faili läbi (1 vahele jäetud), 6721 testi läbi, 13 vahele jäetud; `node --test tools/lesson-transcriber/gecNoise.test.js` → 8 läbi; eslint muudetud failidel → 0 viga.
+- Piirangud: `correctionNoise.js` on koopia — Maci reeglite muutmisel tuleb muuta mõlemat (test annab märku). Vanad analüüsid, kus parandus oli mitme sõnaga, näitavad nüüd ainult „ütles” + Kuula.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; UI tuleb eraldi PR-is pärast omaniku OK-d maketile.
+
 ## 2026-12-11 — „Õpilase pilt”: ainult loogika, ilma liideseta (agent/opilase-pilt-logic)
 
 - Main kontrollitud: ebd59e7 (2026-12-11). Haru `agent/opilase-pilt-logic`, draft-PR. Roll arendaja. UI, CSS, `firestore.rules`, funktsioonid muutmata; production'i ei loetud ega kirjutatud.

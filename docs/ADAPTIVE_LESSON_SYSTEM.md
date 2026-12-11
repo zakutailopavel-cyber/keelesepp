@@ -569,5 +569,11 @@ score1to5, basis, trend: 'up'|'down'|'same'|null, confidence }], nextFocus: [{ k
   näited (≤ 2, õpetaja parandused ja uuemad ees, sama lause üks kord) koos `recordingId` (liidetud tunni = esimese osa
   id) ja `startMs` (tunni ajateljel) „▶ Kuula” jaoks; `audio: false`, kui heli on 60 päeva järel kustutatud
   (`audioDeletedAt`) või faile pole — tekst jääb.
+- Näidete usaldusväärsus (omanik 2026-12-11, pärast prügiparandusi pärisandmetel): `correct` ainult siis, kui parandus
+  on väike ja selge (`lesson-recording/correctionNoise.js` `isSmallRepair` = Maci `gecNoise.judgeNoise` koopia: mitte
+  drop/unsure, 1–2 sõna muutunud, pikkus ± 2 sõna); muidu `correct: null` (näita „ütles” + „▶ Kuula”, mitte „õige”).
+  Üks lause ainult ühes näidatud teemas — kõige täpsemas (`TOPIC_PRECISION`).
+- Grammatika `basis` näitab sõnade arvu; hinne 4–5 ja „Järgmises tunnis” ≥ `MANY_ERRORS` (30) viga → selgitus, et
+  hinne on 100 sõna kohta („Tunni hinnangu” piirid, nt 2,9 → 5 = „Väga hea”).
 - Nähtavus on kutsuja asi: Kõne tasemest tulev (tase, Rääkimine, Sõnavara) ainult töötajatele nagu „Kõne tase”;
   õpilasele ja vanemale mitte ilma omaniku otsuseta.
