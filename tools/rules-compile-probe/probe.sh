@@ -56,7 +56,7 @@ PY
   if echo "$out" | grep -q "Deploy complete"; then echo OK
   elif echo "$out" | grep -q "too complex"; then echo TOO_COMPLEX
   elif echo "$out" | grep -qE 'actual: [0-9]+ bytes'; then echo "SIZE $(echo "$out" | grep -oE 'actual: [0-9]+' | grep -oE '[0-9]+' | head -1)"
-  else echo "OTHER $(echo "$out" | grep -iE 'error' | head -1 | cut -c1-160)"; fi
+  else echo "OTHER $(echo "$out" | grep -E '^Error' | head -1 | cut -c1-160)"; fi
 }
 
 # retry while Google answers TOO_COMPLEX / OTHER
