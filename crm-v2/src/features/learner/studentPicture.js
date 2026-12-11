@@ -12,6 +12,7 @@
 // Visibility (the caller's job): the speech level and everything from it (level, Rääkimine, Sõnavara) is staff-only
 // like „Kõne tase”; nothing here may be shown to students or parents without the owner's decision.
 import { countableErrors } from '../lesson-recording/countableErrors.js';
+import { isSmallRepair } from '../lesson-recording/correctionNoise.js';
 import { TOPIC_LABEL, errorTopicKeys } from '../lesson-recording/errorReview.js';
 import { groupRecordings } from '../lesson-recording/lessonTimeline.js';
 import { lessonTrend } from '../lesson-recording/lessonTrend.js';
@@ -37,6 +38,8 @@ export const TREND_PCT = 5;
 export const TREND_LEVEL = 0.1;
 // fewer scored criteria than this → the whole picture is „esialgne”
 export const MIN_CRITERIA = 3;
+// „Järgmises tunnis” shows this many errors or more while Grammatika is 4–5: the basis says why that is no contradiction
+export const MANY_ERRORS = 30;
 
 // ── the scale 1–5 (the only new thing here) ──
 // percentages (attendance, homework + Harjuta): the „Kokkuvõte” bands STRONG_PCT 75 / WEAK_PCT 60 are the 4 / 3 border
@@ -90,7 +93,7 @@ function vocabularyCriterion(view, before) {
 // speechLevelView keeps the per-measure scores inside its months; the current month's point is the level now
 const speechPer = (view) => (view.months || []).find((p) => p.current)?.per?.voc || view.per?.voc || null;
 
-function grammarCriterion(rows) {
+function grammarCriterion(rows, focus = []) {
   const base = { key: 'grammar', label: 'Grammatika' };
   const analysed = rows.filter((r) => r.per100 !== null && r.per100 !== undefined);
   if (!analysed.length) return noScore(base.key, base.label, 'Analüüsitud tunde pole (vigade analüüs puudub).');
@@ -102,9 +105,17 @@ function grammarCriterion(rows) {
   const avg = (xs) => (xs.length >= 2 ? xs.reduce((n, r) => n + r.per100, 0) / xs.length : null);
   const a = avg(analysed.slice(-3)); const b = avg(analysed.slice(-6, -3));
   const trend = a !== null && b !== null ? trendOf(a, b, Math.max(0.5, b * 0.1), true) : null;
+  const words = used.reduce((n, r) => n + (Number(r.langWords) || 0), 0);
+  const score = per100To5(mean);
+  // many errors in „Järgmises tunnis” next to a good grade: the grade is per 100 words („Tunni hinnang” bands), and a
+  // learner who talks a lot makes many errors in number; one error may also be counted in two topics there
+  const shown = focus.reduce((n, t) => n + (t.count || 0), 0);
+  const why = score >= 4 && shown >= MANY_ERRORS
+    ? ` · Vigu on arvult palju, sest kõnet oli palju${words ? ` (${words} sõna)` : ''}: hinne loeb vigu 100 sõna kohta nagu „Tunni hinnang”${shown > errors ? '; teemade arvus võib üks viga olla mitmes teemas' : ''}`
+    : '';
   return {
-    ...base, score1to5: per100To5(mean),
-    basis: `${fmt(mean)} viga 100 sõna kohta · ${plural(errors, 'viga', 'viga')} ${plural(used.length, 'analüüsitud tunnis', 'viimases analüüsitud tunnis')}${unsure ? ` · ${unsure} ebakindlat ei loe` : ''}`,
+    ...base, score1to5: score,
+    basis: `${fmt(mean)} viga 100 sõna kohta · ${plural(errors, 'viga', 'viga')} ${plural(used.length, 'analüüsitud tunnis', 'viimases analüüsitud tunnis')}${words ? ` · ${words} sõna` : ''}${unsure ? ` · ${unsure} ebakindlat ei loe` : ''}${why}`,
     trend, confidence: confidenceOf(used.length),
   };
 }
@@ -144,7 +155,20 @@ function attendanceCriterion(lessons, now) {
 // here: that file is a React hook module)
 const hasAudio = (lesson) => !lesson?.audioDeletedAt && (Array.isArray(lesson?.segments) ? lesson.segments : []).some((s) => s?.path);
 
-/** the error topics of the newest analysed lessons („Pole viga” left out, unsure errors not counted), most frequent first */
+// one sentence is shown in one topic only: the most precise of the shown topics it belongs to (a case ending says
+// more than „a form”, „a form” more than „word choice”)
+export const TOPIC_PRECISION = ['cases', 'verb', 'order', 'missing', 'extra', 'form', 'vocab'];
+const precision = (key) => { const i = TOPIC_PRECISION.indexOf(key); return i < 0 ? TOPIC_PRECISION.length : i; };
+const sentenceKey = (said) => String(said || '').toLocaleLowerCase('et').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/**
+ * the error topics of the newest analysed lessons („Pole viga” left out, unsure errors not counted), most frequent
+ * first. Examples (owner 2026-12-11, after the real data showed model garbage as „õige”): a correction is shown only
+ * when it is a small plain repair (correctionNoise.isSmallRepair — the school Mac's noise check: not dropped, not
+ * unsure, 1–2 words changed, about the same length); when a topic has none, its examples are only „ütles” + the place
+ * in the recording (`correct: null`) — the teacher listens instead of reading a wrong „õige”. A sentence appears in one
+ * topic only (TOPIC_PRECISION).
+ */
 export function nextFocus(lessons = [], { limit = FOCUS_TOPICS, window = FOCUS_LESSONS } = {}) {
   const analysed = lessons.filter((l) => l?.analysis && !l.analysis.error && Array.isArray(l.analysis.errors))
     .sort((a, b) => String(b.startedAt || '').localeCompare(String(a.startedAt || ''))).slice(0, window);
@@ -152,29 +176,43 @@ export function nextFocus(lessons = [], { limit = FOCUS_TOPICS, window = FOCUS_L
   for (const lesson of analysed) {
     const audio = hasAudio(lesson);
     for (const e of countableErrors(lesson.analysis.errors)) {
+      const repair = Boolean(e.said && e.corrected) && isSmallRepair(e.said, e.corrected);
       for (const key of errorTopicKeys(e)) {
         const t = topics.get(key) || { key, topic: TOPIC_LABEL[key] || key, count: 0, lessonIds: new Set(), examples: [] };
         t.count += 1;
         t.lessonIds.add(lesson.id);
-        if (e.said && e.corrected) {
-          t.examples.push({ said: e.said, correct: e.corrected, recordingId: lesson.id, startMs: Number.isFinite(Number(e.startMs)) ? Math.round(Number(e.startMs)) : null,
-            audio, date: String(lesson.startedAt || '').slice(0, 10), teacher: e.source === 'teacher' });
+        if (sentenceKey(e.said)) {
+          t.examples.push({ said: e.said, correct: repair ? e.corrected : null, recordingId: lesson.id,
+            startMs: Number.isFinite(Number(e.startMs)) ? Math.round(Number(e.startMs)) : null,
+            audio, date: String(lesson.startedAt || '').slice(0, 10), teacher: e.source === 'teacher', sentence: sentenceKey(e.said) });
         }
         topics.set(key, t);
       }
     }
   }
-  return [...topics.values()]
+  const shown = [...topics.values()]
     .sort((a, b) => b.count - a.count || b.lessonIds.size - a.lessonIds.size || a.key.localeCompare(b.key))
-    .slice(0, limit)
-    .map(({ lessonIds, examples, ...t }) => {
-      // the teacher's own corrections first, then the newest; one sentence once
-      const seen = new Set();
-      const picked = [...examples].sort((x, y) => Number(y.teacher) - Number(x.teacher) || y.date.localeCompare(x.date))
-        .filter((x) => (seen.has(x.said) ? false : seen.add(x.said))).slice(0, FOCUS_EXAMPLES)
-        .map(({ teacher: _teacher, ...x }) => x);
-      return { ...t, lessons: lessonIds.size, examples: picked };
-    });
+    .slice(0, limit);
+  // each sentence → the most precise shown topic it was found in
+  const owner = new Map();
+  for (const t of shown) {
+    for (const x of t.examples) {
+      const was = owner.get(x.sentence);
+      if (!was || precision(t.key) < precision(was)) owner.set(x.sentence, t.key);
+    }
+  }
+  // the teacher's own corrections first, then the newest; one sentence once (a shown correction wins over said-only)
+  const order = (x, y) => Number(y.teacher) - Number(x.teacher) || y.date.localeCompare(x.date);
+  const pick = (list) => {
+    const seen = new Set();
+    return [...list].sort(order).filter((x) => (seen.has(x.sentence) ? false : seen.add(x.sentence))).slice(0, FOCUS_EXAMPLES)
+      .map(({ teacher: _teacher, sentence: _sentence, ...x }) => x);
+  };
+  return shown.map(({ lessonIds, examples, ...t }) => {
+    const own = examples.filter((x) => owner.get(x.sentence) === t.key);
+    const repaired = own.filter((x) => x.correct);
+    return { ...t, lessons: lessonIds.size, examples: repaired.length ? pick(repaired) : pick(own) };
+  });
 }
 
 // ---------------------------------------------------------------- the card
@@ -200,9 +238,10 @@ export function studentPicture({ recordings = [], lessons = [], assignments = []
   const sheets = Array.isArray(assignments) ? assignments : [];
   const harjutaDays = Array.isArray(practice?.learnDays) ? practice.learnDays : [];
 
+  const focus = nextFocus(joined);
   const criteria = [
     speakingCriterion(view, before),
-    grammarCriterion(rows),
+    grammarCriterion(rows, focus),
     vocabularyCriterion(view, before),
     homeworkCriterion(sheets, harjutaDays, at, hasAccount),
     attendanceCriterion(journal, at),
@@ -217,7 +256,7 @@ export function studentPicture({ recordings = [], lessons = [], assignments = []
 
   const analysed = rows.filter((r) => r.per100 !== null && r.per100 !== undefined).length;
   return {
-    level, criteria, nextFocus: nextFocus(joined), confidence,
+    level, criteria, nextFocus: focus, confidence,
     basis: { recordedLessons: rows.length, analysedLessons: analysed, speechLessons: view?.lessons || 0, solidSpeechLessons: SOLID_LESSONS },
   };
 }
