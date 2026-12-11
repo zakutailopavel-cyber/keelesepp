@@ -1,3 +1,12 @@
+## 2026-12-11 — „Õpilase pilt”: ainult loogika, ilma liideseta (agent/opilase-pilt-logic)
+
+- Main kontrollitud: ebd59e7 (2026-12-11). Haru `agent/opilase-pilt-logic`, draft-PR. Roll arendaja. UI, CSS, `firestore.rules`, funktsioonid muutmata; production'i ei loetud ega kirjutatud.
+- Eesmärk: ülesanne „Õpilase pilt — AINULT loogika”: makett (vestlus 2026-12-11) ootab omaniku OK-d, seepärast ainult puhas moodul, mida UI hiljem kasutab.
+- Tehtud: uus `crm-v2/src/features/learner/studentPicture.js` — `studentPicture(...)` → tase (praegu / siht / tempo / lause Kõne tasemest, muidu kaardilt), 5 kriteeriumi 1–5 (Rääkimine, Grammatika, Sõnavara, Kodutööd ja Harjuta, Kohalkäimine) koos `basis`, 30 päeva trendi ja kindlusega, „Järgmises tunnis” 3 veateemat koos arvu, tundide arvu ja näidetega (`recordingId`, `startMs`, `audio`). Ainult olemasolevad allikad (speechLevel/speechLevelView, errorReview + countableErrors, lessonTrend + lessonVerdict ribad, attendanceOf, homeworkOf, harjutaOf). `TOPIC_LABEL` kolis `errorHomework.js`-ist `errorReview.js`-i (sealt re-eksport, käitumine sama), et moodul ei tõmbaks generaatorit kaasa. Andmeleping: `docs/ADAPTIVE_LESSON_SYSTEM.md` „Õpilase pilt — loogika”.
+- Kontrollid: `npx vitest run src/features/learner/studentPicture.test.js` → 13 testi läbi (piirjuhud: 0 tundi, ainult ebakindlad vead, kinnitatud „Viga”, „Pole viga”, heli kustutatud, siht teadmata, kontot pole); `npx vitest run src/features/learner src/features/lesson-recording src/features/students src/features/live-classroom` → 140 faili, 996 testi läbi; eslint muudetud failidel 0 viga.
+- Piirangud: 1–5 üleminek (protsendid 90/75/60/40, sammud sihini) on uus ja omanikuga kinnitamata; Grammatika loeb kõiki vealiike (ka sõnavalik); Rääkimine ja Sõnavara on ilma sihita (inglise, C1) `null`.
+- Järgmine ohutu samm: omanik vaatab maketi üle; pärast OK-d eraldi PR liidesega, mis kasutab seda moodulit.
+
 ## 2026-12-11 — „▶ Kuula” iga õpilase vea juures + „Viga” ebakindlale veale (agent/kuula-viga)
 
 - Main kontrollitud: bf11841 (2026-12-11). Haru `agent/kuula-viga`, draft-PR. Roll arendaja. Ainult CRM-i liides (`crm-v2`); `firestore.rules`, `storage.rules`, funktsioonid ja Maci analüsaator muutmata; production'i ei kirjutatud, deploy'd ei tehtud.

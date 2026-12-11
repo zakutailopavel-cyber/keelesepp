@@ -39,6 +39,16 @@ const confirmed = (error, entry) => {
 };
 
 // ── the error topics, counted the same way as the school Mac (analysis.js errorTopicKeys) ──
+// the topic keys of the school Mac (analysis.js TOPICS), in plain Estonian for the teacher and the sheet
+export const TOPIC_LABEL = {
+  order: 'Sõnajärg: tegusõna on teisel kohal',
+  cases: 'Kohakäänded: kus? kuhu? kust?',
+  form: 'Sõnavormid: kääne ja arv',
+  verb: 'Tegusõna vormid',
+  missing: 'Puuduvad sõnad',
+  extra: 'Liigsed sõnad',
+  vocab: 'Sõnavalik',
+};
 const plain = (s) => String(s || '').toLocaleLowerCase('et').replace(/[.,!?;:…"„“”«»()-]+/g, ' ').split(/\s+/).filter(Boolean);
 function sameWord(w, x) {
   if (w === x) return true;

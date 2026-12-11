@@ -536,3 +536,38 @@ worksheet combines all five. Option and gap IDs are declarative stable values; e
 still receives its own immutable activity ID. Legacy templates remain unchanged and noninteractive
 until a teacher explicitly configures a response. See
 [LESSON_BUILDER_INTERACTIVE_TEMPLATES_V1.md](LESSON_BUILDER_INTERACTIVE_TEMPLATES_V1.md).
+
+## Õpilase pilt — loogika (andmeleping, 2026-12-11)
+
+Puhas moodul `crm-v2/src/features/learner/studentPicture.js` (ilma Firestore'i ja Reactita, midagi ei kirjutata). UI-d veel
+pole: makett (vestlus 2026-12-11) ootab omaniku OK-d.
+
+Sisend: `studentPicture({ recordings, lessons, assignments, practice, speechLevel?, target? | student?, hasAccount?, now })`
+— `recordings` = tunnisalvestused nagu salvestatud (osad + `errorReview` märgid), `lessons` = tunnipäevik
+(`date`, `status`: Toimunud / Puudus* / Tühistatud), `assignments` = worksheetAssignments (`status`, `score`, `dueDate`,
+`completedAt`), `practice` = `users/{uid}.practice` (`learnDays` = Harjuta päevad), `speechLevel` = valmis
+`speechLevelView()` tulemus (muidu arvutatakse `recordings`-ist), `target` = `{ from, to }` või `student` →
+`courseTarget()`.
+
+Väljund: `{ level: { now, target, pace, sentence, source: 'speech'|'card'|null, confidence }, criteria: [{ key, label,
+score1to5, basis, trend: 'up'|'down'|'same'|null, confidence }], nextFocus: [{ key, topic, count, lessons, examples:
+[{ said, correct, recordingId, startMs, audio, date }] }], confidence, basis }`.
+
+- Uut mõõdikut pole; iga arv tuleb olemasolevast funktsioonist. Uus on ainult üleminek 1–5 skaalale:
+  - **Rääkimine** — Kõne tase (`speechLevelView`, v2 profiilid, 120 päeva) sammudes sihini: siht käes = 5, iga samm
+    (⅓ taset) allpool −1, vähemalt 1. Siht teadmata (inglise, C1, tühi kaart) → `score1to5: null`.
+  - **Grammatika** — vead 100 sõna kohta (`lessonTrend`, `countableErrors`: „Pole viga” ja ebakindlad välja,
+    kinnitatud „Viga” loeb) viimases 5 analüüsitud tunnis, „Tunni hinnangu” ribad (`lessonVerdict` per100 ≤ 3 / 6 / 10 / 15)
+    → 5 … 1. Loeb kõiki vealiike (ka sõnavalik).
+  - **Sõnavara** — kõneprofiili `vocabulary.aboveA1` mõõdu skoor (`speechLevel` `voc`) sammudes sihini nagu Rääkimine.
+  - **Kodutööd ja Harjuta** — `homeworkOf` + `harjutaOf` → `combineHomework`, 30 päeva; **Kohalkäimine** — `attendanceOf`,
+    30 päeva (≥ 3 märgitud tundi). Protsent → 1–5: ≥ 90 = 5, ≥ 75 = 4, ≥ 60 = 3, ≥ 40 = 2, muidu 1 (75 / 60 = „Kokkuvõtte” piirid).
+- `trend`: sama mõõt 30 päeva tagasi (tase ± 0,1; protsent ± 5 p); grammatika: 3 uuemat analüüsitud tundi vs 3 eelmist.
+- `confidence` iga kriteeriumi juures (`confidenceOf` / Kõne taseme oma); kogu pilt = madalaim, alla 3 hinnatud
+  kriteeriumi → `esialgne`.
+- `nextFocus`: 5 uusima analüüsitud tunni loetavad vead teemadeks (`errorTopicKeys`, sildid `TOPIC_LABEL`), 3 sagedamat;
+  näited (≤ 2, õpetaja parandused ja uuemad ees, sama lause üks kord) koos `recordingId` (liidetud tunni = esimese osa
+  id) ja `startMs` (tunni ajateljel) „▶ Kuula” jaoks; `audio: false`, kui heli on 60 päeva järel kustutatud
+  (`audioDeletedAt`) või faile pole — tekst jääb.
+- Nähtavus on kutsuja asi: Kõne tasemest tulev (tase, Rääkimine, Sõnavara) ainult töötajatele nagu „Kõne tase”;
+  õpilasele ja vanemale mitte ilma omaniku otsuseta.
