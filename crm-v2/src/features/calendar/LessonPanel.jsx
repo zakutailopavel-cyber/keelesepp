@@ -10,6 +10,7 @@ import SubjectTag from './SubjectTag.jsx';
 import DeviceCheckNotice from '../device-check/DeviceCheckNotice.jsx';
 import GroupDeviceCheckNotice from '../device-check/GroupDeviceCheckNotice.jsx';
 import ClassroomRecordButton from '../lesson-recording/ClassroomRecordButton.jsx';
+import { holidayFor, holidayLine } from './schoolHolidays.js';
 
 const STATUS_LABEL = { Toimunud: 'Toimunud', Puudus_eta: 'Puudus (ei teatanud)', Puudus_p: 'Puudus (teatas ette)', Planeeritud: 'Planeeritud' };
 
@@ -125,6 +126,8 @@ export default function LessonPanel({ item, notice = '', history = [], catalog, 
       </header>
 
       {error ? <p className="form-error" role="alert">{error}</p> : null}
+      {/* school holiday (owner 2026-12-12): ask the family early whether the lesson takes place; staff-only panel */}
+      {!done && holidayFor(item.occurrenceDate) ? <p className="lp-holiday" title={holidayLine(holidayFor(item.occurrenceDate))}><span className="lp-holiday__tag">{holidayFor(item.occurrenceDate).emoji} Koolivaheaeg</span> uuri perelt, kas tund toimub</p> : null}
       {notice ? <p className="lp-hint lp-notice" role="status">{notice}</p> : null}
 
       {onStartLive && !item.isGroup && !done && item.occurrenceDate === today ? (

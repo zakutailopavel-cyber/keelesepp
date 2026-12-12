@@ -15,3 +15,38 @@
 .lbm-due__ok { background: var(--green); color: #fff; }
 .lbm-due__ok:disabled { opacity: .55; cursor: default; }
 .lbm-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2600; margin: 0; padding: 10px 16px; border-radius: var(--radius-pill); background: var(--ink); color: #fff; font-size: .88rem; box-shadow: var(--shadow-md); }
+/* groups (Tund · Õpilane · Leht · Ohtlik) and „Veel ›” (owner 2026-12-12 „добавь больше функций”) */
+.lbm { max-height: calc(100dvh - 16px); overflow-y: auto; }
+.lbm-group { display: grid; gap: 1px; padding-top: 4px; }
+.lbm-group + .lbm-group { margin-top: 4px; border-top: 1px solid var(--border); }
+.lbm-group__label { padding: 2px 10px 2px; color: var(--muted); font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.lbm-group.is-danger .lbm-group__label { color: var(--danger-text); }
+.lbm-group > button, .lbm > .lbm-back, .lbm > button { color: var(--ink); }
+.lbm-group > button:hover:not(:disabled), .lbm-group > button:focus-visible, .lbm > .lbm-back:hover, .lbm > .lbm-back:focus-visible { background: var(--green-soft); outline-color: var(--green); }
+.lbm-group > button.is-danger { color: var(--danger-text); }
+.lbm-more .lbm-chevron { margin-left: auto; color: var(--muted); font-size: 1rem; }
+.lbm-back { font-weight: 600; }
+.lbm-due textarea { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 8px; font: inherit; color: inherit; background: var(--surface); resize: vertical; min-height: 60px; }
+.lbm-result { margin: 4px 6px 2px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--green-soft); color: var(--ink); font-size: .88rem; }
+/* „Prindi see ülesanne”: only this task on the page */
+.lbm-print { display: none; }
+@media print {
+  body.lbm-printing > *:not(.lbm-print) { display: none !important; }
+  body.lbm-printing > .lbm-print { display: block !important; }
+  body.lbm-printing, html:has(body.lbm-printing) { background: #fff !important; }
+}
+.lbm-group > button { display: flex; align-items: center; gap: 8px; border: 0; background: transparent; text-align: left; padding: 7px 10px; border-radius: var(--radius-sm); font: inherit; font-size: .88rem; cursor: pointer; }
+.lbm-group > button:disabled { opacity: .5; cursor: default; }
+.lbm-group > button:focus-visible, .lbm > .lbm-back:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+/* on the sheets (the learner's and the teacher's): „Fookus siia”, „Lukusta”, the teacher's note, „Märgi kordamiseks” */
+.ws-card.is-live-dim { opacity: .38; filter: grayscale(.5); transition: opacity .25s; }
+.ws-card.is-live-locked input, .ws-card.is-live-locked textarea, .ws-card.is-live-locked select, .ws-card.is-live-locked button { pointer-events: none; }
+.ws-card.is-live-locked > :not(.ws-card-badge) { opacity: .7; }
+.ws-live-lock, .ws-live-sticky, .ws-live-repeat { display: inline-flex; align-items: center; gap: 1.5mm; padding: 1mm 2.5mm; border-radius: 99px; font-size: 9.5pt; font-weight: 700; }
+.ws-live-lock { background: #1c1c1e; color: #fff; }
+.ws-live-repeat { background: #eef1ff; color: #2a3fc0; }
+.ws-live-sticky { display: block; max-width: 62mm; border-radius: 2mm; background: #eef1ff; color: #1c1c1e; border: 1px solid #3859ff; font-weight: 500; line-height: 1.35; white-space: normal; box-shadow: 0 2px 8px rgba(16, 35, 57, .12); }
+.ws-live-sticky b { color: #2a3fc0; }
+.ws-live-sticky em { font-style: normal; color: #6b6f7b; }
+.ws-live-badges { display: inline-flex; flex-wrap: wrap; gap: 1.5mm; justify-content: flex-end; }
+.lbm-group > button .lbm-hint { margin-left: auto; padding-left: 6px; white-space: nowrap; }

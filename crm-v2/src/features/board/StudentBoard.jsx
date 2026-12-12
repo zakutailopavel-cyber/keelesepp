@@ -1228,7 +1228,8 @@ export default function StudentBoard({
   // a text selected in the sheet (a student, or where no popup of the sheet took it): a small „Järjehoidja” beside it
   const checkSelection = (event) => {
     const node = underlayNode;
-    if (!node) return;
+    // a right-click on the selection opens the teacher's text menu (useLiveBlockMenu), not this chip
+    if (!node || event.button === 2) return;
     const touch = event.changedTouches?.[0];
     const at = { x: touch ? touch.clientX : event.clientX, y: touch ? touch.clientY : event.clientY };
     globalThis.setTimeout(() => {
