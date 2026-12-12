@@ -62,7 +62,25 @@ function services(assignment) {
       submitWorksheet: async () => {},
       saveSelfAssessment: async () => {},
       // the teacher's block menu (right-click on a task): kept in memory, the room reacts as with Firestore
-      setWorksheetLiveFocus: async ({ blockId, big }) => { patch({ liveFocus: { blockId, ...(big ? { big } : {}), at: new Date().toISOString() } }); },
+      setWorksheetLiveFocus: async ({ blockId, big, spot }) => { patch({ liveFocus: { blockId, ...(big ? { big } : {}), ...(spot ? { spot } : {}), at: new Date().toISOString() } }); },
+      setWorksheetBlockFlag: async ({ blockId, flag, on, text }) => {
+        if (flag === 'lock') { patch({ liveLocked: on ? [...new Set([...(sheet.liveLocked || []), blockId])] : (sheet.liveLocked || []).filter((id) => id !== blockId) }); return; }
+        const field = flag === 'note' ? 'liveNotes' : 'liveRepeat';
+        const map = { ...(sheet[field] || {}) };
+        if (on) map[blockId] = { ...(flag === 'note' ? { text } : {}), at: new Date().toISOString() }; else delete map[blockId];
+        patch({ [field]: map });
+      },
+      readWorksheetBlockAloud: async ({ blockId }) => { patch({ liveRead: { blockId, at: new Date().toISOString() } }); },
+      moveWorksheetBlock: async ({ blockId, dir }) => {
+        const blocks = [...sheet.worksheetDoc.blocks]; const at = blocks.findIndex((b) => b.id === blockId); const to = at + (dir === 'up' ? -1 : 1);
+        if (to < 0 || to >= blocks.length) throw new Error('Serv'); [blocks[at], blocks[to]] = [blocks[to], blocks[at]];
+        sheet = { ...sheet, worksheetDoc: { ...sheet.worksheetDoc, blocks } }; emit();
+      },
+      duplicateWorksheetBlock: async ({ blockId }) => {
+        const blocks = sheet.worksheetDoc.blocks; const at = blocks.findIndex((b) => b.id === blockId);
+        sheet = { ...sheet, worksheetDoc: { ...sheet.worksheetDoc, blocks: [...blocks.slice(0, at + 1), { ...blocks[at], id: `${blockId}-k${Date.now()}` }, ...blocks.slice(at + 1)] } }; emit();
+      },
+      saveSubmissionAnnotations: async ({ annotations }) => { patch({ annotations }); },
       setWorksheetLiveStep: async ({ on, open }) => { patch({ liveStep: { on, open } }); },
       setWorksheetShown: async ({ shown }) => { patch({ liveShown: shown }); },
       copyWorksheetBlock: async ({ blockId }) => ({ id: `copy-${blockId}` }),
