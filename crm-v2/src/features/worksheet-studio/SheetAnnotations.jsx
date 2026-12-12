@@ -39,6 +39,14 @@ export default function SheetAnnotations({ annotations = [], editable = false, o
   // on the lesson board: „Järjehoidja” on the selected text; the popup and the bookmark sheet never stay open together
   const board = useContext(BoardBookmarkContext);
   useEffect(() => board?.register?.(() => { setDraft(null); setOpen(''); }), [board]);
+  // the teacher's menu on selected text opened over the sheet: this composer gives way (`ws-close-popups`)
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return undefined;
+    const away = () => { setDraft(null); setOpen(''); };
+    wrap.addEventListener('ws-close-popups', away);
+    return () => wrap.removeEventListener('ws-close-popups', away);
+  }, []);
   useEffect(() => { if (draft) board?.onPopup?.(); }, [draft ? `${draft.blockId}:${draft.start}:${draft.end}` : '', board]); // eslint-disable-line react-hooks/exhaustive-deps
   const toBookmark = () => {
     const { blockId, start, end } = draft;
@@ -107,7 +115,8 @@ export default function SheetAnnotations({ annotations = [], editable = false, o
   const markPicked = () => { justPicked.current = true; setTimeout(() => { justPicked.current = false; }, 0); };
   const pick = (event) => {
     justPicked.current = false;
-    if (!editable) return;
+    // a right-click opens the teacher's menu on the selected text (useLiveBlockMenu), not the mark composer
+    if (!editable || event.button === 2) return;
     const wrap = wrapRef.current;
     const base = wrap.getBoundingClientRect();
     const target = event.target;

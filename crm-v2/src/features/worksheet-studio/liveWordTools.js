@@ -58,6 +58,10 @@ export function liveWordTools({ studentId, invitationId = '', user, tools = lang
       if (sameWord(existing, card.word)) return { already: true };
       return words.add({ studentId, invitationId, user, ...card });
     },
+    // the teacher's menu on selected text („Tõlgi”): et → ru, as the word lookup
+    translate: typeof tools.translate === 'function' ? (text) => tools.translate({ text, src: 'et', tgt: 'ru' }) : null,
+    // „Lisa õpilase vigade hulka” (block menu): a task's wrong answers as the student's sentence cards (engine/errorCards.js)
+    addErrors: typeof words.addSheetErrors === 'function' ? (cards) => words.addSheetErrors({ studentId, cards, user }) : null,
     addError({ said, corrected }) {
       return words.add({ studentId, invitationId, user, word: corrected, translation: `${ERROR_PREFIX} ${said}` });
     },
