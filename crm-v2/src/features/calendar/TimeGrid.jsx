@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PX_PER_MIN, SNAP, canMove, gridRange, layoutColumn, snapMinutes, teacherTone, toClock, toMinutes } from './calendarGrid.js';
 import SubjectTag from './SubjectTag.jsx';
 import { LESSON_MARKS, LESSON_STATE_LABELS, lessonMark, lessonState } from './calendarView.js';
+import { holidayFor, holidayLine, holidayRuns, holidaySpan, holidayTitle, isHatched } from './schoolHolidays.js';
 
 const statusOf = lessonState;
 // the mark in the top right corner: a coloured tag with a symbol per state (calendarView.js LESSON_MARKS, calendarV2.css .tg-mark)
@@ -52,7 +53,20 @@ function crowdedClusters(laid, columnCount) {
 // Planner (2026-10-25): `item.blockClass` adds classes to a block (draft / flags); onDragChange(item | null) tells which
 // lesson is being dragged (the planner colours the cells for it); onDropItem(column, time) takes a dragged chip from
 // outside the grid (HTML drag and drop, half-hour snap).
-export default function TimeGrid({ tones = null, columns, allowColumnChange = true, canDrag = canMove, onSlot, onOpen, onQuickDone, onMove, showTeacher = true, bands = null, marks = null, paint = null, onPaint, onBandClick, onDragChange, onDropItem }) {
+// holidays (owner 2026-12-12): the staff calendar shows Estonian school holidays — a band under the day heads that starts
+// on the first holiday day, and lightly hatched day columns (holidays I–IV only; the summer gets the band alone).
+export function HolidayBand({ run, wide }) {
+  const { holiday } = run;
+  return (
+    <div className={`tg-holiday${isHatched(holiday) ? '' : ' is-summer'}`} style={{ gridColumn: `${run.start + 2} / span ${run.span}` }} title={holidayLine(holiday)} role="note" aria-label={holidayLine(holiday)}>
+      <span aria-hidden="true">{holiday.emoji}</span>
+      {wide ? <><b>Koolivaheaeg · {holiday.name}</b><span className="tg-holiday__rest">{holidaySpan(holiday)} · koolides tunde pole{holiday.note ? ` (${holiday.note})` : ''}</span></>
+        : <b>{holidayTitle(holiday)}{run.startsHere ? ' algab' : ''}</b>}
+    </div>
+  );
+}
+
+export default function TimeGrid({ tones = null, columns, allowColumnChange = true, canDrag = canMove, onSlot, onOpen, onQuickDone, onMove, showTeacher = true, bands = null, marks = null, paint = null, onPaint, onBandClick, onDragChange, onDropItem, holidays = false }) {
   const bodyRef = useRef(null);
   const columnRefs = useRef(new Map());
   const [drag, setDrag] = useState(null);
@@ -176,6 +190,8 @@ export default function TimeGrid({ tones = null, columns, allowColumnChange = tr
   };
 
   const height = (GRID_END - GRID_START) * PX_PER_MIN;
+  const holidayRunList = holidays ? holidayRuns(columns) : [];
+  const hatched = (column) => holidays && isHatched(holidayFor(column.date));
   return (
     <div className={`tg ${paint ? `is-painting paint-${paint.kind}` : ''}`} style={{ '--tg-cols': columns.length }}>
       <div className="tg-head" aria-hidden="false">
@@ -185,6 +201,7 @@ export default function TimeGrid({ tones = null, columns, allowColumnChange = tr
             <span>{column.subtitle}</span><strong>{column.title}</strong>
           </div>
         ))}
+        {holidayRunList.map((run) => <HolidayBand key={`${run.holiday.id}-${run.start}`} run={run} wide={run.span >= 3 || columns.length <= 2} />)}
       </div>
       <div className="tg-body" ref={bodyRef} onPointerMove={(event) => { moveDrag(event); movePaint(event); }} onPointerUp={() => { endDrag(); endPaint(); }} onPointerCancel={() => { if (drag?.moved) onDragChange?.(null); setDrag(null); setPainting(null); }}>
         <div className="tg-inner" style={{ height }}>
@@ -196,7 +213,7 @@ export default function TimeGrid({ tones = null, columns, allowColumnChange = tr
             const ghost = drag && drag.moved && drag.column === column.key ? drag : null;
             return (
               <div
-                className={`tg-col ${column.isToday ? 'is-today' : ''}`}
+                className={`tg-col ${column.isToday ? 'is-today' : ''}${hatched(column) ? ' is-holiday' : ''}`}
                 key={column.key}
                 ref={(element) => { if (element) columnRefs.current.set(column.key, element); else columnRefs.current.delete(column.key); }}
                 onClick={(event) => slotClick(event, column)}

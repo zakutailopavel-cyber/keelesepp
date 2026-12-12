@@ -556,3 +556,25 @@ button.cal2-colors__swatch { cursor: pointer; }
 .cal2-more-toggle.is-active { border-color: var(--green); color: var(--green-text); }
 .cal2-legend { flex-basis: 100%; display: grid; gap: 2px; }
 .lp-all-present { width: 100%; }
+
+/* school holidays (owner 2026-12-12, schoolHolidays.js): staff calendar only — band under the day heads, light hatching
+   on holiday columns (I–IV; the summer gets the band alone). Brand blue, no underline; the hatching is a background
+   image, so lessons, clicks and drags work as before. */
+.tg-holiday { grid-row: 2; display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0 3px 6px; padding: 3px 10px; border: 1px solid rgba(56,89,255,.35); border-radius: 8px; background-color: var(--green-soft); background-image: repeating-linear-gradient(135deg, rgba(56,89,255,.10) 0 6px, transparent 6px 13px); color: var(--green-text); font-size: .78rem; line-height: 1.35; white-space: nowrap; overflow: hidden; }
+.tg-holiday b { font-weight: 750; overflow: hidden; text-overflow: ellipsis; }
+.tg-holiday__rest { overflow: hidden; text-overflow: ellipsis; opacity: .9; }
+.tg-holiday.is-summer { background-image: none; }
+.tg-col.is-holiday { background-image: repeating-linear-gradient(135deg, rgba(56,89,255,.055) 0 7px, transparent 7px 16px); }
+.cal2 .month-grid > section.has-holiday { position: relative; }
+.cal2 .month-grid > section.is-holiday { background-image: repeating-linear-gradient(135deg, rgba(56,89,255,.06) 0 6px, transparent 6px 14px); }
+.month-holiday { display: flex; align-items: center; gap: 4px; height: 20px; margin: -7px -7px 4px; padding: 0 7px; background: var(--green-soft); border-top: 1px solid rgba(56,89,255,.28); border-bottom: 1px solid rgba(56,89,255,.28); color: var(--green-text); font-size: .7rem; white-space: nowrap; overflow: hidden; }
+.month-holiday b { font-weight: 750; }
+.month-holiday i { display: block; }
+.cal-holiday-note { margin: 0 0 10px; padding: 8px 12px; border: 1px solid rgba(56,89,255,.35); border-radius: 10px; background-color: var(--green-soft); background-image: repeating-linear-gradient(135deg, rgba(56,89,255,.09) 0 6px, transparent 6px 13px); color: var(--green-text); font-size: .82rem; line-height: 1.4; }
+.cal-holiday-note.is-summer { background-image: none; }
+.cal-holiday-chip, .lp-holiday__tag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid rgba(56,89,255,.35); border-radius: 999px; background: var(--green-soft); color: var(--green-text); font-size: .72rem; font-weight: 750; white-space: nowrap; }
+.cal-holiday-chip { margin-left: 8px; vertical-align: middle; text-transform: none; letter-spacing: 0; }
+.lp-holiday { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: .82rem; }
+.lp-holiday__tag { font-size: .78rem; }
+/* the label of a week row's band may run over the next holiday days (they carry the same band) */
+.month-holiday.is-start { position: relative; z-index: 1; overflow: visible; }
