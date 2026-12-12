@@ -608,6 +608,44 @@ student does nothing (no QR, no phone).
   „▶ Kuula” plays the `room` file (`clipAt`). `analysis.js` writes no `petLessonStats` without `studentUid`, so the
   learner's Harjuta gets nothing from classroom lessons yet.
 
+## Kontaktitund: one `room` track, voices separated on the Mac (2026-12-11)
+
+Owner 2026-12-11 („давай сейчас”). A classroom lesson is recorded as one track `room` (`lessonRecordings.mode:
+'classroom'`, `tracks: ['room']`; the site part is a separate task). The Mac transcriber separates the voices fully
+locally and free: sherpa-onnx (`sherpa-onnx-node` 2.0.3, Apache-2.0), pyannote segmentation 3.0 + WeSpeaker ResNet34-LM
+embedding from k2-fsa's GitHub releases (`tools/lesson-transcriber/models/download.sh`, SHA-256 checked). No account,
+no token, no audio leaves the Mac. Code: `diarize.js` (pure parts tested in `diarize.test.js`), `teacherVoice.js`
+(`teacherVoice.test.js`), wiring in `index.js` `roomChunks` / `transcribeSegment`. Details: the transcriber README.
+
+- **Teacher = his web-lesson voice.** Profile = mean speaker embedding of his `teacher` track (same `teacherUid`, 3 newest
+  finished web lessons × 2 files), cached as numbers in `~/KeeleSeppTranscriber/voices/`. In a room file: closest cluster
+  → teacher, the cluster least like him → learner, every other cluster to the nearer of the two.
+- **No profile** → most talk = teacher, carried over to the later files of the same recording; `speakerConfidence: 'low'`.
+- **No models / error / nobody heard** → speaker `room` (summary: „Klass”), never counted as the learner; `'none'`.
+- Each whisper chunk has one speaker, so lines keep their real time (▶ Kuula) and errors come only from `student` lines.
+- New fields on the recording (written by the Mac, admin SDK; rules unchanged): `speakerConfidence`, `diarization`
+  (`model`, `parts[]` with `method`, `clusters`, `teacherMs`, `studentMs`, `bestScore`; numbers only).
+- **Site must** play a `room` segment for ▶ Kuula: `recordingAudio.js` `clipAt` looks for `student`, then `teacher`
+  track — a `room` fallback belongs to the site task.
+
+### Täpsus (simulation, 2026-12-11/12, read-only)
+
+`diarize-eval.js` mixed the teacher and student tracks of real web lessons into one track and compared the separation
+with the separate tracks (10 ms frames where exactly one person speaks; truth = silero VAD per track). 4 lessons of 2
+teachers, 3 five-minute parts each, profile from the teacher's other lessons (6 pieces), clustering threshold 0.9:
+
+| | parts | accuracy | „student” time really the student |
+|---|---|---|---|
+| with profile | 12 | 94.2–99.7 %, mean 97.8 % | 64.8–100 %, mean 93.5 % (64.8 % = a part with only seconds of student speech) |
+| no profile (talk time) | 12 | 11 parts same as above; 1 part flipped (5.3 %) | — |
+
+End to end with whisper (TalTech model) on 2 mixed parts: 64 of 67 lines with a known speaker went to the right person;
+3 wrong words out of 653; every line's time inside its own 5-min file. A fifth lesson was left out: its middle was
+almost silent (student 2 short phrases in 15 min). Speed on the M-series Mac: 12–23 s per 5-min file (whisper itself
+takes longer). Thresholds 0.6 → 0.8 → 0.9: 11–14 → 2–6 clusters, accuracy 94.7–99.3 → 96.5–99.3 → 96.9–99.3 %.
+Limits: a real classroom has room echo, one laptop microphone and maybe several learners — the simulation is two clean
+headset tracks; check the first real kontaktitund by ear.
+
 ## Data and rules
 
 - `lessonRecordings/{invitationId}_{ms}`: `invitationId, teacherUid, teacherName, studentId, studentUid, studentName,

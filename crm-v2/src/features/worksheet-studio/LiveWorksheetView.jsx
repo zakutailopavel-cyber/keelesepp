@@ -16,6 +16,7 @@ import { liveWordTools } from './liveWordTools.js';
 import { setPath } from './engine/inlineEdit.js';
 import { AuthContext } from '../../app/AuthContext.jsx';
 import { BOARD_SHEET_SCALE, useFitScale } from './useFitScale.js';
+import { useLiveBlockMenu } from './useLiveBlockMenu.jsx';
 import './engine/sheet.css';
 import './worksheetStudio.css';
 
@@ -149,6 +150,10 @@ export default function LiveWorksheetView({ assignmentId, repository = homeworkS
     ? <Sheet doc={doc} mode="edit" onEditText={editText} />
     : <Sheet doc={doc} mode="review" answers={answers} results={marks} focusId={focusId} onPick={point} blockClasses={blockClasses} blockNotes={blockNotes} blockPopovers={blockPopovers} blockBadges={blockBadges} transcripts={transcripts} />;
 
+  // the teacher's block menu (right-click / long press on a task) on the board's sheet: homework, show big, hide, timer,
+  // rule, next lesson, clear, remove (useLiveBlockMenu.jsx, owner 2026-12-12)
+  const { attach: attachBlockMenu, view: blockMenuView } = useLiveBlockMenu({ enabled: board && !editing && Boolean(assignment?.worksheetDoc), assignment, repository, user, step, onError: setFocusError });
+
   // marks go to the assignment; the student's player is subscribed and shows them at once
   // double-click a word: „Viga”, „Märkus” or „Sõna” (three key forms → the student's „Sõnad”); a corrected answer can go
   // to the student's „Minu vead”
@@ -169,7 +174,8 @@ export default function LiveWorksheetView({ assignmentId, repository = homeworkS
   // on the board: the sheet first and nothing above it, so it lies exactly like the student's copy; the rest below
   if (board) {
     return (
-      <div className="ws-studio ws-live is-embedded is-board">
+      <div className="ws-studio ws-live is-embedded is-board" ref={attachBlockMenu}>
+        {blockMenuView}
         <div className="st-canvas" ref={fitRef}>
           <SheetAnnotations annotations={assignment.annotations || []} editable={!editing} onChange={saveMarks} words={words} analysis={{ level: doc?.meta?.level || 'A2' }}>
             <div className="st-zoom" style={{ zoom: scale }}>

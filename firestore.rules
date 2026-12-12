@@ -132,18 +132,6 @@ service cloud.firestore {
         );
     }
 
-    function teacherCanInviteStudent(studentId) {
-      return isAdmin()
-        || (
-          isTeacher()
-          && exists(studentPath(studentId))
-          && (
-            studentDoc(studentId).get('teacherUid', '') == uid()
-            || studentDoc(studentId).get('teacherUids', []).hasAny([uid()])
-          )
-        );
-    }
-
     // Homework, submissions and messages of a student: the administrator, or a teacher of that student's card
     // (teacherUid / teacherUids; the by-name mode of the 2026-08 rollout is gone). Owner decision 2026-10-11:
     // a teacher sees only their own students' correspondence and homework.
@@ -181,25 +169,6 @@ service cloud.firestore {
         );
     }
 
-    function liveGroupOpenParticipant(roomId) {
-      return liveGroupParticipant(roomId) && get(liveGroupRoomPath(roomId)).data.status == 'open';
-    }
-
-    function liveGroupInvites(roomId, studentUid) {
-      return exists(liveGroupRoomPath(roomId))
-        && get(liveGroupRoomPath(roomId)).data.teacherUid == uid()
-        && get(liveGroupRoomPath(roomId)).data.status == 'open'
-        && get(liveGroupRoomPath(roomId)).data.memberUids.hasAny([studentUid]);
-    }
-
-    function validLiveGroupMembers(data) {
-      return data.memberUids is list
-        && data.memberUids.size() >= 1
-        && data.memberUids.size() <= 4
-        && data.members is list
-        && data.members.size() == data.memberUids.size();
-    }
-
     // The teacher's countdown timer in a Live Classroom room (owner 2026-11-04): one map `countdown` on the invitation
     // (1:1) or the group room, read by the students who already read that doc. The remaining time is anchored to the
     // server time of the write (`updatedAt == request.time`), so readers derive it without per-second writes.
@@ -217,26 +186,6 @@ service cloud.firestore {
       );
     }
 
-    function canUseLiveLessonInvitation(invitationId) {
-      return signedIn()
-        && exists(liveLessonInvitationPath(invitationId))
-        && get(liveLessonInvitationPath(invitationId)).data.status == 'accepted'
-        && (
-          get(liveLessonInvitationPath(invitationId)).data.teacherUid == uid()
-          || get(liveLessonInvitationPath(invitationId)).data.studentUid == uid()
-        );
-    }
-
-    function canReadLiveLessonRoom(invitationId) {
-      return signedIn()
-        && exists(liveLessonInvitationPath(invitationId))
-        && get(liveLessonInvitationPath(invitationId)).data.status in ['accepted', 'closed']
-        && (
-          get(liveLessonInvitationPath(invitationId)).data.teacherUid == uid()
-          || get(liveLessonInvitationPath(invitationId)).data.studentUid == uid()
-        );
-    }
-
     // Live Classroom guest link (functions/live-guest.js): the server writes liveGuestGrants/{uid} for a guest who
     // opened the teacher's link; the grant opens only that card's board and the worksheets of that lesson room.
     function liveGuestGrantPath() {
@@ -249,400 +198,6 @@ service cloud.firestore {
         && exists(liveGuestGrantPath())
         && get(liveGuestGrantPath()).data.studentId == studentId
         && get(liveGuestGrantPath()).data.expiresAt > request.time;
-    }
-
-    function liveGuestRoomSheet(data) {
-      return liveGuestFor(data.studentId)
-        && data.get('liveRoomKey', '') == get(liveGuestGrantPath()).data.invitationId;
-    }
-
-    function validLiveLessonWhiteboardStroke(data) {
-      return data is map
-        && data.keys().hasOnly([
-          'type',
-          'points',
-          'color',
-          'strokeWidth',
-          'updatedAt',
-          'updatedByUid',
-          'updatedByName',
-          'lastClientId',
-          'revision'
-        ])
-        && data.keys().hasAll([
-          'type',
-          'points',
-          'color',
-          'strokeWidth',
-          'updatedAt',
-          'updatedByUid',
-          'updatedByName',
-          'lastClientId',
-          'revision'
-        ])
-        && data.type == 'stroke'
-        && data.points is list
-        && data.points.size() >= 2
-        && data.points.size() <= 800
-        && data.color is string
-        && data.color.size() > 0
-        && data.color.size() <= 32
-        && data.strokeWidth is number
-        && data.strokeWidth > 0
-        && data.strokeWidth <= 40
-        && data.updatedAt == request.time
-        && data.updatedByUid == uid()
-        && data.updatedByName is string
-        && data.updatedByName.size() <= 160
-        && data.lastClientId is string
-        && data.lastClientId.size() > 0
-        && data.lastClientId.size() <= 120
-        && data.revision == 1;
-    }
-
-    function liveLessonSignalRoleMatches(invitationId, role) {
-      return (
-          role == 'teacher'
-          && get(liveLessonInvitationPath(invitationId)).data.teacherUid == uid()
-        )
-        || (
-          role == 'student'
-          && get(liveLessonInvitationPath(invitationId)).data.studentUid == uid()
-        );
-    }
-
-    function validInitialAssessment(data, studentId) {
-      return data is map
-        && data.keys().hasOnly([
-          'studentId',
-          'assessmentDate',
-          'currentLevel',
-          'targetLevel',
-          'overallStatus',
-          'grammarData',
-          'vocabularyData',
-          'skillsData',
-          'strengths',
-          'developmentAreas',
-          'learningFocus',
-          'createdAt',
-          'updatedAt',
-          'createdByUid',
-          'createdByName',
-          'updatedByUid',
-          'updatedByName',
-          'version'
-        ])
-        && data.keys().hasAll([
-          'studentId',
-          'assessmentDate',
-          'currentLevel',
-          'targetLevel',
-          'overallStatus',
-          'grammarData',
-          'vocabularyData',
-          'skillsData',
-          'strengths',
-          'developmentAreas',
-          'learningFocus',
-          'createdAt',
-          'updatedAt',
-          'createdByUid',
-          'createdByName',
-          'updatedByUid',
-          'updatedByName',
-          'version'
-        ])
-        && data.studentId == studentId
-        && data.assessmentDate is string
-        && data.assessmentDate.size() <= 10
-        && data.currentLevel is string
-        && data.currentLevel.size() <= 40
-        && data.targetLevel is string
-        && data.targetLevel.size() <= 40
-        && data.overallStatus in ['needs_work', 'developing', 'near_target', 'target_reached']
-        && data.grammarData is list
-        && data.grammarData.size() <= 60
-        && data.vocabularyData is list
-        && data.vocabularyData.size() <= 60
-        && data.skillsData is list
-        && data.skillsData.size() <= 20
-        && data.strengths is list
-        && data.strengths.size() <= 30
-        && data.developmentAreas is list
-        && data.developmentAreas.size() <= 30
-        && data.learningFocus is string
-        && data.learningFocus.size() <= 6000
-        && data.createdAt is string
-        && data.updatedAt is string
-        && data.createdByUid is string
-        && data.createdByName is string
-        && data.updatedByUid is string
-        && data.updatedByName is string
-        && data.version == 1;
-    }
-
-    function validLiveSceneSource(source) {
-      return source is map
-        && source.keys().hasOnly(['kind', 'id', 'type'])
-        && source.keys().hasAll(['kind', 'id', 'type'])
-        && source.kind is string
-        && source.kind.size() > 0
-        && source.kind.size() <= 40
-        && source.id is string
-        && source.id.size() > 0
-        && source.id.size() <= 180
-        && source.type is string
-        && source.type.size() <= 40;
-    }
-
-    function validLiveScene(scene, expectedVersion) {
-      return scene is map
-        && scene.keys().hasOnly([
-          'type',
-          'title',
-          'body',
-          'options',
-          'version',
-          'publishedAt',
-          'source',
-          'actionUrl'
-        ])
-        && scene.keys().hasAll(['type', 'version'])
-        && scene.type in ['welcome', 'message', 'choice', 'short_answer', 'screen']
-        && scene.version == expectedVersion
-        && (
-          !('title' in scene)
-          || (
-            scene.title is string
-            && scene.title.size() <= 160
-          )
-        )
-        && (
-          !('body' in scene)
-          || (
-            scene.body is string
-            && scene.body.size() <= 4000
-          )
-        )
-        && (
-          !('options' in scene)
-          || (
-            scene.options is list
-            && scene.options.size() <= 8
-          )
-        )
-        && (
-          scene.type != 'choice'
-          || (
-            'options' in scene
-            && scene.options is list
-            && scene.options.size() >= 2
-          )
-        )
-        && (
-          !('publishedAt' in scene)
-          || (
-            scene.publishedAt is string
-            && scene.publishedAt.size() <= 40
-          )
-        )
-        && (
-          !('source' in scene)
-          || validLiveSceneSource(scene.source)
-        )
-        && (
-          !('actionUrl' in scene)
-          || (
-            scene.actionUrl is string
-            && scene.actionUrl.size() <= 500
-            && (
-              scene.actionUrl.matches('^/haldus-exercises/.*')
-              || scene.actionUrl.matches('^/haldus-worksheet/.*')
-            )
-          )
-        );
-    }
-
-    function validLiveScreenShare(screenShare) {
-      return screenShare is map
-        && screenShare.keys().hasOnly(['status', 'shareId', 'startedAtIso'])
-        && screenShare.keys().hasAll(['status', 'shareId'])
-        && screenShare.status in ['idle', 'active']
-        && screenShare.shareId is string
-        && screenShare.shareId.size() <= 180
-        && (
-          !('startedAtIso' in screenShare)
-          || (
-            screenShare.startedAtIso is string
-            && screenShare.startedAtIso.size() <= 40
-          )
-        )
-        && (
-          (screenShare.status == 'idle' && screenShare.shareId == '')
-          || (screenShare.status == 'active' && screenShare.shareId != '')
-        );
-    }
-
-    function validLiveLessonSummaryV1(summary) {
-      return summary is map
-        && summary.keys().hasOnly([
-          'teacherComment',
-          'achievedGoals',
-          'nextHomework',
-          'homeworkDue',
-          'homeworkId'
-        ])
-        && summary.keys().hasAll([
-          'teacherComment',
-          'achievedGoals',
-          'nextHomework',
-          'homeworkDue',
-          'homeworkId'
-        ])
-        && summary.teacherComment is string
-        && summary.teacherComment.size() > 0
-        && summary.teacherComment.size() <= 3000
-        && summary.achievedGoals is list
-        && summary.achievedGoals.size() <= 12
-        && summary.nextHomework is string
-        && summary.nextHomework.size() <= 2000
-        && summary.homeworkDue is string
-        && summary.homeworkDue.size() <= 10
-        && (
-          summary.homeworkDue == ''
-          || summary.homeworkDue.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        )
-        && summary.homeworkId is string
-        && summary.homeworkId.size() <= 180
-        && (
-          (
-            summary.nextHomework == ''
-            && summary.homeworkDue == ''
-            && summary.homeworkId == ''
-          )
-          || (
-            summary.nextHomework != ''
-            && summary.homeworkId != ''
-          )
-        );
-    }
-
-    function validLiveLessonSummaryV2(summary) {
-      return summary is map
-        && summary.keys().hasOnly([
-          'teacherComment',
-          'achievedGoals',
-          'curriculumGoalIds',
-          'curriculumGoalLabels',
-          'curriculumSkillIds',
-          'curriculumSubject',
-          'curriculumLevel',
-          'nextHomework',
-          'homeworkDue',
-          'homeworkId'
-        ])
-        && summary.keys().hasAll([
-          'teacherComment',
-          'achievedGoals',
-          'curriculumGoalIds',
-          'curriculumGoalLabels',
-          'curriculumSkillIds',
-          'curriculumSubject',
-          'curriculumLevel',
-          'nextHomework',
-          'homeworkDue',
-          'homeworkId'
-        ])
-        && summary.teacherComment is string
-        && summary.teacherComment.size() > 0
-        && summary.teacherComment.size() <= 3000
-        && summary.achievedGoals is list
-        && summary.achievedGoals.size() <= 12
-        && summary.curriculumGoalIds is list
-        && summary.curriculumGoalIds.size() <= 12
-        && summary.curriculumGoalLabels is list
-        && summary.curriculumGoalLabels.size()
-          == summary.curriculumGoalIds.size()
-        && summary.curriculumSkillIds is list
-        && summary.curriculumSkillIds.size() <= 48
-        && summary.curriculumSubject is string
-        && summary.curriculumSubject.size() <= 80
-        && summary.curriculumLevel is string
-        && summary.curriculumLevel.size() <= 40
-        && (
-          (
-            summary.curriculumGoalIds.size() == 0
-            && summary.curriculumSkillIds.size() == 0
-          )
-          || (
-            summary.curriculumGoalIds.size() > 0
-            && summary.curriculumSkillIds.size() > 0
-            && summary.curriculumSubject != ''
-            && summary.curriculumLevel != ''
-          )
-        )
-        && summary.nextHomework is string
-        && summary.nextHomework.size() <= 2000
-        && summary.homeworkDue is string
-        && summary.homeworkDue.size() <= 10
-        && (
-          summary.homeworkDue == ''
-          || summary.homeworkDue.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        )
-        && summary.homeworkId is string
-        && summary.homeworkId.size() <= 180
-        && (
-          (
-            summary.nextHomework == ''
-            && summary.homeworkDue == ''
-            && summary.homeworkId == ''
-          )
-          || (
-            summary.nextHomework != ''
-            && summary.homeworkId != ''
-          )
-        );
-    }
-
-    function liveLessonProgressMatches(classroomId, studentId, summary) {
-      return summary.curriculumGoalIds.size() == 0
-        || (
-          existsAfter(studentPath(studentId))
-          && getAfter(studentPath(studentId)).data.lastLiveLessonId
-            == classroomId
-          && getAfter(studentPath(studentId)).data.lastCurriculumGoalIds
-            == summary.curriculumGoalIds
-          && getAfter(studentPath(studentId)).data.lastCurriculumSkillIds
-            == summary.curriculumSkillIds
-        );
-    }
-
-    function liveLessonHomeworkMatches(classroomId, studentId, summary) {
-      return summary.homeworkId == ''
-        || (
-          existsAfter(
-            /databases/$(database)/documents/homework/$(summary.homeworkId)
-          )
-          && getAfter(
-            /databases/$(database)/documents/homework/$(summary.homeworkId)
-          ).data.studentId == studentId
-          && getAfter(
-            /databases/$(database)/documents/homework/$(summary.homeworkId)
-          ).data.sourceType == 'live_classroom'
-          && getAfter(
-            /databases/$(database)/documents/homework/$(summary.homeworkId)
-          ).data.sourceRoomId == classroomId
-          && getAfter(
-            /databases/$(database)/documents/homework/$(summary.homeworkId)
-          ).data.task == summary.nextHomework
-        );
-    }
-
-    // fields of the teacher's check of a student's work (grade, feedback, skill-map movement)
-    function teacherReviewFields() {
-      return ['teacherGrade', 'teacherFeedback', 'reviewedAt', 'reviewedBy', 'reviewedByName',
-        'skillGrades', 'skillDeltas', 'skillCreated', 'seenByTeacher', 'annotations'];
     }
 
     function ownsInvoice(invoice) {
@@ -664,40 +219,6 @@ service cloud.firestore {
         );
     }
 
-    function changesInvoiceFinancialSource() {
-      return request.resource.data.diff(resource.data).affectedKeys().hasAny([
-        'accountingExcluded',
-        'accountingExcludedReason',
-        'accountingExcludedAt',
-        'accountingExcludedBy',
-        'amount',
-        'amountCents',
-        'lessonCount',
-        'lessonPrice',
-        'lessonPriceCents',
-        'lessonIds',
-        'lines',
-        'lineVersion',
-        'billingMode',
-        'pricingMode',
-        'tariffIds',
-        'tariffAssignmentIds',
-        'creationSignature',
-        'creditedAmount',
-        'creditedAmountCents',
-        'effectiveAmount',
-        'effectiveAmountCents',
-        'correctedLessonIds',
-        'creditNoteIds',
-        'corrections',
-        'correctionStatus',
-        'overpaymentResolutionIds',
-        'lastOverpaymentResolvedAt',
-        'issuer',
-        'issuerDetails'
-      ]);
-    }
-
     // „Arve väljastaja” (owner 2026-11-09, docs/ACCOUNTING.md „FIE arved”): an invoice of the owner's own sole
     // proprietorship (`issuer: 'fie'`) is read only by the owner (superAdmin) and the family it belongs to — never by
     // another administrator or the bookkeeper. An invoice without the field is the company's (a single get). A list
@@ -708,334 +229,193 @@ service cloud.firestore {
       return data.get('issuer', 'company') == 'company';
     }
 
-    function changesLessonBillingSource() {
-      return request.resource.data.diff(resource.data).affectedKeys().hasAny([
-        'billingStatus',
-        'invoiceId',
-        'invoiceNum',
-        'invoiceLineIndex',
-        'billedAmount',
-        'billedAmountCents',
-        'pricingSource',
-        'billedTariffId',
-        'billedTariffName',
-        'billedTariffAssignmentId',
-        'invoicedAt',
-        'billingUpdatedAt',
-        'billingDispositionReason',
-        'billingUpdatedBy',
-        'creditNoteId',
-        'creditNoteNum',
-        'creditedAt',
-        'creditReason',
-        'directPaymentId',
-        'directPaymentAmount',
-        'directPaymentAmountCents',
-        'directPaidAt',
-        'bankTransactionId',
-        'sourceCreditId',
-        'financialUpdatedAt',
-        // „Makstud sularahas” (owner 2026-11-10): written and cleared only by financeApi /cash/lesson(/undo)
-        'cashPaid'
-      ]);
-    }
-
-    // the same keys as changesLessonBillingSource (except cashPaid, checked on its own): no lesson is created already
-    // billed, invoiced, credited or paid — only the server (Admin SDK) writes them
-    function createsNoLessonBillingSource() {
-      return !request.resource.data.keys().hasAny([
-        'billingStatus',
-        'invoiceId',
-        'invoiceNum',
-        'invoiceLineIndex',
-        'billedAmount',
-        'billedAmountCents',
-        'pricingSource',
-        'billedTariffId',
-        'billedTariffName',
-        'billedTariffAssignmentId',
-        'invoicedAt',
-        'billingUpdatedAt',
-        'billingDispositionReason',
-        'billingUpdatedBy',
-        'creditNoteId',
-        'creditNoteNum',
-        'creditedAt',
-        'creditReason',
-        'directPaymentId',
-        'directPaymentAmount',
-        'directPaymentAmountCents',
-        'directPaidAt',
-        'bankTransactionId',
-        'sourceCreditId',
-        'financialUpdatedAt'
-      ]);
-    }
-
-    function changesLessonBillingBasis() {
-      return request.resource.data.diff(resource.data).affectedKeys().hasAny([
-        'studentId',
-        'date',
-        'duration',
-        'status'
-      ]);
-    }
-
-    function createsNoLessonPackageSource() {
-      return !request.resource.data.keys().hasAny([
-        'packageAccountingSource',
-        'packageConsumptionStatus',
-        'packageStudentPackageId',
-        'packageProductName',
-        'packageConsumptionEntryId',
-        'packageRestorationEntryId',
-        'packageConsumptionCycle',
-        'packageSyncError',
-        'packageSyncedAt'
-      ]);
-    }
-
-    function changesLessonPackageSource() {
-      return request.resource.data.diff(resource.data).affectedKeys().hasAny([
-        'packageAccountingSource',
-        'packageConsumptionStatus',
-        'packageStudentPackageId',
-        'packageProductName',
-        'packageConsumptionEntryId',
-        'packageRestorationEntryId',
-        'packageConsumptionCycle',
-        'packageSyncError',
-        'packageSyncedAt'
-      ]);
-    }
-
-    function changesStudentTariffSource() {
-      return request.resource.data.diff(resource.data).affectedKeys().hasAny([
-        'latestTariffAssignmentId',
-        'latestTariffId',
-        'latestTariffName',
-        'latestTariffUnitPriceCents',
-        'latestTariffUnitPrice',
-        'latestTariffEffectiveFrom',
-        'tariffUpdatedAt'
-      ]);
-    }
-
-    function changesStudentOwnership() {
-      return request.resource.data.diff(resource.data).affectedKeys().hasAny([
-        'teacher',
-        'linkedUserId',
-        'studentUid',
-        'linkedUserIds',
-        'linkedParentId',
-        'parentUid',
-        'guardianUid',
-        'linkedParentIds'
-      ]);
-    }
-
-    // the trash fields of a student / teacher card (functions/card-trash.js): administrator only
-    function changesCardTrash() {
-      return request.resource.data.diff(resource.data).affectedKeys().hasAny([
-        'deletedAt',
-        'deletedBy',
-        'purgeAfter',
-        'trashState',
-        'purgeBlocked',
-        'purgeBlockedAt',
-        'purgedAt',
-        'anonymised',
-        'restoredFromTrashAt'
-      ]);
-    }
-
-    function safeSelfUserFields() {
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-        'displayName',
-        'email',
-        'childName',
-        'preferredTeacher',
-        'phone',
-        'updatedAt',
-        'parentReviewStatus',
-        'parentReviewKey',
-        'termsAcceptedAt',
-        'termsVersion',
-        'pet',
-        'lastSeenAt',
-        'practice',
-        'calendarColors',
-        'deviceCheck'
-      ])
-        && validTermsAcceptance(request.resource.data)
-        && validDeviceCheck(request.resource.data)
-        && validCalendarColors(request.resource.data)
-        && validPet(request.resource.data)
-        && validPresence(request.resource.data)
-        // stars spent on outfits never go back down, bought items are never lost
-        && request.resource.data.get('pet', {}).get('spentStars', 0) >= resource.data.get('pet', {}).get('spentStars', 0)
-        && request.resource.data.get('pet', {}).get('owned', []).hasAll(resource.data.get('pet', {}).get('owned', []));
-    }
-
-    // „Seadme kontroll” (/kontroll, owner 2026-11-04): the student's last device check, read by staff before a lesson.
-    // Only a status, known issue codes (crm-v2/src/features/device-check/deviceCheckModel.js ISSUE_CODES) and a short
-    // browser label — no device names / ids, no addresses.
-    function validDeviceCheck(data) {
-      return !('deviceCheck' in data)
-        || (
-          data.deviceCheck is map
-          && data.deviceCheck.keys().hasAll(['at', 'status', 'issues', 'browser'])
-          && data.deviceCheck.keys().hasOnly(['at', 'status', 'issues', 'browser'])
-          && data.deviceCheck.at is string
-          && data.deviceCheck.at.size() <= 30
-          && data.deviceCheck.at.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$')
-          && data.deviceCheck.status in ['ok', 'warn', 'fail']
-          && data.deviceCheck.issues is list
-          && data.deviceCheck.issues.size() <= 12
-          && data.deviceCheck.issues.hasOnly(['in-app', 'insecure', 'ios-old', 'no-webrtc', 'browser-other', 'mic-denied', 'mic-busy', 'mic-missing', 'mic-error', 'mic-silent', 'camera-denied', 'camera-busy', 'camera-missing', 'camera-error', 'speakers', 'no-audio-context', 'no-recorder', 'offline', 'hosting', 'slow', 'ice-blocked', 'stun', 'relay', 'functions', '2g', '3g', 'screen-ios', 'screen-mobile', 'screen'])
-          && data.deviceCheck.browser is string
-          && data.deviceCheck.browser.size() <= 40
-        );
-    }
-
-    // the viewer's own colour of each teacher in the calendar (owner 2026-10-29): { teacherKey: tone 0–11 }, ≤ 80 keys
-    function validCalendarColors(data) {
-      return !('calendarColors' in data)
-        || (
-          data.calendarColors is map
-          && data.calendarColors.size() <= 80
-          && data.calendarColors.values().hasOnly([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
-        );
-    }
-
-    // Student cabinet pet: the chosen kind and a short name plus three own flags; growth is derived, never stored.
-    // playedAt: the last word game (care only, gives no xp or stars).
-    // the teacher sees when the student was last in the CRM and his last „Minu vead” review (owner 2026-10-23):
-    // the visit time is always the server's, the review is a small map with the last result and recent practice days
-    function validPresence(data) {
-      return (
-          !('lastSeenAt' in data)
-          || data.lastSeenAt == resource.data.get('lastSeenAt', null)
-          || data.lastSeenAt == request.time
-        )
-        && (
-          !('practice' in data)
-          || (
-            data.practice is map
-            && data.practice.keys().hasOnly(['errorsDate', 'errorsPct', 'days', 'today', 'xp', 'learnDays', 'grammar', 'own'])
-            && (!('errorsDate' in data.practice) || (data.practice.errorsDate is string && data.practice.errorsDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
-            && (!('errorsPct' in data.practice) || (data.practice.errorsPct is int && data.practice.errorsPct >= 0 && data.practice.errorsPct <= 100))
-            && (!('days' in data.practice) || (data.practice.days is list && data.practice.days.size() <= 60))
-            && (!('learnDays' in data.practice) || (data.practice.learnDays is list && data.practice.learnDays.size() <= 60))
-            && validPracticeToday(data.practice)
-          )
-        );
-    }
-
-    // „Täna” (owner 2026-11-09, crm-v2/src/features/practice/progress.js): today's finished steps and practice XP.
-    // A day gives at most 30 XP; the total only grows, and by no more than today's XP grew. `day` is the UTC day number
-    // of the student's date: never earlier than the stored one, never more than a day ahead of the server.
-    function validPracticeToday(practice) {
-      let before = resource.data.get('practice', {});
-      let beforeToday = before.get('today', {});
-      let today = practice.get('today', {});
-      let gain = today.get('xp', 0) - (beforeToday.get('day', -1) == today.get('day', -2) ? beforeToday.get('xp', 0) : 0);
-      return (
-          !('today' in practice)
-          || (
-            today is map
-            && today.keys().hasOnly(['date', 'day', 'done', 'xp'])
-            && today.date is string && today.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-            && today.day is int && today.day >= beforeToday.get('day', 0)
-            && today.day * 86400000 <= request.time.toMillis() + 2 * 86400000
-            && today.done is list && today.done.size() <= 6
-            && today.done.hasOnly(['lesson', 'homework', 'words', 'sentences', 'course', 'pet'])
-            && today.xp is int && today.xp >= 0 && today.xp <= 30
-          )
-        )
-        && (
-          !('xp' in practice)
-          || (
-            practice.xp is int
-            && practice.xp >= before.get('xp', 0)
-            && practice.xp - before.get('xp', 0) <= gain
-          )
-        );
-    }
-
-    function validPet(data) {
-      return !('pet' in data)
-        || (
-          data.pet is map
-          && data.pet.keys().hasOnly(['kind', 'name', 'chosenAt', 'tourDoneAt', 'hidden', 'optedOut', 'owned', 'wearing', 'spentStars', 'playedAt'])
-          && (!('owned' in data.pet) || (data.pet.owned is list && data.pet.owned.size() <= 40))
-          && (!('wearing' in data.pet) || (data.pet.wearing is map && data.pet.wearing.keys().hasOnly(['bg', 'hat', 'glasses', 'neck'])))
-          && (!('spentStars' in data.pet) || (data.pet.spentStars is int && data.pet.spentStars >= 0 && data.pet.spentStars <= 100000))
-          && (('kind' in data.pet) == ('name' in data.pet))
-          && (!('kind' in data.pet) || data.pet.kind in ['siil', 'rebane', 'kakk', 'draakon'])
-          && (!('name' in data.pet) || (data.pet.name is string && data.pet.name.size() > 0 && data.pet.name.size() <= 24))
-          && (!('chosenAt' in data.pet) || (data.pet.chosenAt is string && data.pet.chosenAt.size() <= 40))
-          && (!('tourDoneAt' in data.pet) || (data.pet.tourDoneAt is string && data.pet.tourDoneAt.size() <= 40))
-          && (!('playedAt' in data.pet) || (data.pet.playedAt is string && data.pet.playedAt.size() <= 40))
-          && (!('hidden' in data.pet) || data.pet.hidden is bool)
-          && (!('optedOut' in data.pet) || data.pet.optedOut is bool)
-        );
-    }
-
-    function validTermsAcceptance(data) {
-      return (
-          !('termsAcceptedAt' in data)
-          || (
-            data.termsAcceptedAt is string
-            && data.termsAcceptedAt.size() >= 10
-            && data.termsAcceptedAt.size() <= 40
-          )
-        )
-        && (
-          !('termsVersion' in data)
-          || (
-            data.termsVersion is string
-            && data.termsVersion.matches('^\\d{4}-\\d{2}-\\d{2}$')
-          )
-        );
-    }
-
-    function safeSelfUserCreate() {
-      return request.resource.data.keys().hasOnly([
-          'role',
+    match /users/{userId} {
+      function safeSelfUserFields() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'displayName',
           'email',
           'childName',
           'preferredTeacher',
           'phone',
-          'parentPhone',
-          'createdAt',
           'updatedAt',
           'parentReviewStatus',
           'parentReviewKey',
           'termsAcceptedAt',
           'termsVersion',
-          'approvalStatus'
+          'pet',
+          'lastSeenAt',
+          'practice',
+          'calendarColors',
+          'deviceCheck'
         ])
-        && request.resource.data.keys().hasAll([
-          'role',
-          'displayName',
-          'email',
-          'createdAt',
-          'approvalStatus'
-        ])
-        && request.resource.data.approvalStatus == 'pending'
-        && request.resource.data.role in ['parent', 'student']
-        && request.resource.data.displayName is string
-        && request.resource.data.displayName.size() > 0
-        && request.resource.data.displayName.size() <= 160
-        && request.resource.data.email is string
-        && request.resource.data.email.size() > 0
-        && request.resource.data.email.size() <= 320
-        && validTermsAcceptance(request.resource.data);
-    }
+          && validTermsAcceptance(request.resource.data)
+          && validDeviceCheck(request.resource.data)
+          && validCalendarColors(request.resource.data)
+          && validPet(request.resource.data)
+          && validPresence(request.resource.data)
+          // stars spent on outfits never go back down, bought items are never lost
+          && request.resource.data.get('pet', {}).get('spentStars', 0) >= resource.data.get('pet', {}).get('spentStars', 0)
+          && request.resource.data.get('pet', {}).get('owned', []).hasAll(resource.data.get('pet', {}).get('owned', []));
+      }
 
-    match /users/{userId} {
+      // „Seadme kontroll” (/kontroll, owner 2026-11-04): the student's last device check, read by staff before a lesson.
+      // Only a status, known issue codes (crm-v2/src/features/device-check/deviceCheckModel.js ISSUE_CODES) and a short
+      // browser label — no device names / ids, no addresses.
+      function validDeviceCheck(data) {
+        return !('deviceCheck' in data)
+          || (
+            data.deviceCheck is map
+            && data.deviceCheck.keys().hasAll(['at', 'status', 'issues', 'browser'])
+            && data.deviceCheck.keys().hasOnly(['at', 'status', 'issues', 'browser'])
+            && data.deviceCheck.at is string
+            && data.deviceCheck.at.size() <= 30
+            && data.deviceCheck.at.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$')
+            && data.deviceCheck.status in ['ok', 'warn', 'fail']
+            && data.deviceCheck.issues is list
+            && data.deviceCheck.issues.size() <= 12
+            && data.deviceCheck.issues.hasOnly(['in-app', 'insecure', 'ios-old', 'no-webrtc', 'browser-other', 'mic-denied', 'mic-busy', 'mic-missing', 'mic-error', 'mic-silent', 'camera-denied', 'camera-busy', 'camera-missing', 'camera-error', 'speakers', 'no-audio-context', 'no-recorder', 'offline', 'hosting', 'slow', 'ice-blocked', 'stun', 'relay', 'functions', '2g', '3g', 'screen-ios', 'screen-mobile', 'screen'])
+            && data.deviceCheck.browser is string
+            && data.deviceCheck.browser.size() <= 40
+          );
+      }
+
+      // the viewer's own colour of each teacher in the calendar (owner 2026-10-29): { teacherKey: tone 0–11 }, ≤ 80 keys
+      function validCalendarColors(data) {
+        return !('calendarColors' in data)
+          || (
+            data.calendarColors is map
+            && data.calendarColors.size() <= 80
+            && data.calendarColors.values().hasOnly([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
+          );
+      }
+
+      // Student cabinet pet: the chosen kind and a short name plus three own flags; growth is derived, never stored.
+      // playedAt: the last word game (care only, gives no xp or stars).
+      // the teacher sees when the student was last in the CRM and his last „Minu vead” review (owner 2026-10-23):
+      // the visit time is always the server's, the review is a small map with the last result and recent practice days
+      function validPresence(data) {
+        return (
+            !('lastSeenAt' in data)
+            || data.lastSeenAt == resource.data.get('lastSeenAt', null)
+            || data.lastSeenAt == request.time
+          )
+          && (
+            !('practice' in data)
+            || (
+              data.practice is map
+              && data.practice.keys().hasOnly(['errorsDate', 'errorsPct', 'days', 'today', 'xp', 'learnDays', 'grammar', 'own'])
+              && (!('errorsDate' in data.practice) || (data.practice.errorsDate is string && data.practice.errorsDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+              && (!('errorsPct' in data.practice) || (data.practice.errorsPct is int && data.practice.errorsPct >= 0 && data.practice.errorsPct <= 100))
+              && (!('days' in data.practice) || (data.practice.days is list && data.practice.days.size() <= 60))
+              && (!('learnDays' in data.practice) || (data.practice.learnDays is list && data.practice.learnDays.size() <= 60))
+              && validPracticeToday(data.practice)
+            )
+          );
+      }
+
+      // „Täna” (owner 2026-11-09, crm-v2/src/features/practice/progress.js): today's finished steps and practice XP.
+      // A day gives at most 30 XP; the total only grows, and by no more than today's XP grew. `day` is the UTC day number
+      // of the student's date: never earlier than the stored one, never more than a day ahead of the server.
+      function validPracticeToday(practice) {
+        let before = resource.data.get('practice', {});
+        let beforeToday = before.get('today', {});
+        let today = practice.get('today', {});
+        let gain = today.get('xp', 0) - (beforeToday.get('day', -1) == today.get('day', -2) ? beforeToday.get('xp', 0) : 0);
+        return (
+            !('today' in practice)
+            || (
+              today is map
+              && today.keys().hasOnly(['date', 'day', 'done', 'xp'])
+              && today.date is string && today.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+              && today.day is int && today.day >= beforeToday.get('day', 0)
+              && today.day * 86400000 <= request.time.toMillis() + 2 * 86400000
+              && today.done is list && today.done.size() <= 6
+              && today.done.hasOnly(['lesson', 'homework', 'words', 'sentences', 'course', 'pet'])
+              && today.xp is int && today.xp >= 0 && today.xp <= 30
+            )
+          )
+          && (
+            !('xp' in practice)
+            || (
+              practice.xp is int
+              && practice.xp >= before.get('xp', 0)
+              && practice.xp - before.get('xp', 0) <= gain
+            )
+          );
+      }
+
+      function validPet(data) {
+        return !('pet' in data)
+          || (
+            data.pet is map
+            && data.pet.keys().hasOnly(['kind', 'name', 'chosenAt', 'tourDoneAt', 'hidden', 'optedOut', 'owned', 'wearing', 'spentStars', 'playedAt'])
+            && (!('owned' in data.pet) || (data.pet.owned is list && data.pet.owned.size() <= 40))
+            && (!('wearing' in data.pet) || (data.pet.wearing is map && data.pet.wearing.keys().hasOnly(['bg', 'hat', 'glasses', 'neck'])))
+            && (!('spentStars' in data.pet) || (data.pet.spentStars is int && data.pet.spentStars >= 0 && data.pet.spentStars <= 100000))
+            && (('kind' in data.pet) == ('name' in data.pet))
+            && (!('kind' in data.pet) || data.pet.kind in ['siil', 'rebane', 'kakk', 'draakon'])
+            && (!('name' in data.pet) || (data.pet.name is string && data.pet.name.size() > 0 && data.pet.name.size() <= 24))
+            && (!('chosenAt' in data.pet) || (data.pet.chosenAt is string && data.pet.chosenAt.size() <= 40))
+            && (!('tourDoneAt' in data.pet) || (data.pet.tourDoneAt is string && data.pet.tourDoneAt.size() <= 40))
+            && (!('playedAt' in data.pet) || (data.pet.playedAt is string && data.pet.playedAt.size() <= 40))
+            && (!('hidden' in data.pet) || data.pet.hidden is bool)
+            && (!('optedOut' in data.pet) || data.pet.optedOut is bool)
+          );
+      }
+
+      function validTermsAcceptance(data) {
+        return (
+            !('termsAcceptedAt' in data)
+            || (
+              data.termsAcceptedAt is string
+              && data.termsAcceptedAt.size() >= 10
+              && data.termsAcceptedAt.size() <= 40
+            )
+          )
+          && (
+            !('termsVersion' in data)
+            || (
+              data.termsVersion is string
+              && data.termsVersion.matches('^\\d{4}-\\d{2}-\\d{2}$')
+            )
+          );
+      }
+
+      function safeSelfUserCreate() {
+        return request.resource.data.keys().hasOnly([
+            'role',
+            'displayName',
+            'email',
+            'childName',
+            'preferredTeacher',
+            'phone',
+            'parentPhone',
+            'createdAt',
+            'updatedAt',
+            'parentReviewStatus',
+            'parentReviewKey',
+            'termsAcceptedAt',
+            'termsVersion',
+            'approvalStatus'
+          ])
+          && request.resource.data.keys().hasAll([
+            'role',
+            'displayName',
+            'email',
+            'createdAt',
+            'approvalStatus'
+          ])
+          && request.resource.data.approvalStatus == 'pending'
+          && request.resource.data.role in ['parent', 'student']
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() > 0
+          && request.resource.data.displayName.size() <= 160
+          && request.resource.data.email is string
+          && request.resource.data.email.size() > 0
+          && request.resource.data.email.size() <= 320
+          && validTermsAcceptance(request.resource.data);
+      }
+
       // A waiting account may read its own profile (to show "waiting for approval"), nothing else; disabled ones not even that.
       // a new account reads its profile before it exists (registration): that read is allowed, not an evaluation error
       allow read: if (request.auth != null && uid() == userId && (resource == null || resource.data.get('disabled', false) != true)) || isStaff();
@@ -1047,6 +427,46 @@ service cloud.firestore {
     }
 
     match /students/{studentId} {
+      function changesStudentTariffSource() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'latestTariffAssignmentId',
+          'latestTariffId',
+          'latestTariffName',
+          'latestTariffUnitPriceCents',
+          'latestTariffUnitPrice',
+          'latestTariffEffectiveFrom',
+          'tariffUpdatedAt'
+        ]);
+      }
+
+      function changesStudentOwnership() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'teacher',
+          'linkedUserId',
+          'studentUid',
+          'linkedUserIds',
+          'linkedParentId',
+          'parentUid',
+          'guardianUid',
+          'linkedParentIds'
+        ]);
+      }
+
+      // the trash fields of a student / teacher card (functions/card-trash.js): administrator only
+      function changesCardTrash() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'deletedAt',
+          'deletedBy',
+          'purgeAfter',
+          'trashState',
+          'purgeBlocked',
+          'purgeBlockedAt',
+          'purgedAt',
+          'anonymised',
+          'restoredFromTrashAt'
+        ]);
+      }
+
       // List queries must be provable from the candidate document itself. Calling
       // ownsStudent(studentId) here performs a get() and makes an otherwise safe
       // `where('linkedUserId', '==', uid)` query fail as permission-denied.
@@ -1103,6 +523,77 @@ service cloud.firestore {
     }
 
     match /studentInitialAssessments/{studentId} {
+      function validInitialAssessment(data, studentIdArg) {
+        return data is map
+          && data.keys().hasOnly([
+            'studentId',
+            'assessmentDate',
+            'currentLevel',
+            'targetLevel',
+            'overallStatus',
+            'grammarData',
+            'vocabularyData',
+            'skillsData',
+            'strengths',
+            'developmentAreas',
+            'learningFocus',
+            'createdAt',
+            'updatedAt',
+            'createdByUid',
+            'createdByName',
+            'updatedByUid',
+            'updatedByName',
+            'version'
+          ])
+          && data.keys().hasAll([
+            'studentId',
+            'assessmentDate',
+            'currentLevel',
+            'targetLevel',
+            'overallStatus',
+            'grammarData',
+            'vocabularyData',
+            'skillsData',
+            'strengths',
+            'developmentAreas',
+            'learningFocus',
+            'createdAt',
+            'updatedAt',
+            'createdByUid',
+            'createdByName',
+            'updatedByUid',
+            'updatedByName',
+            'version'
+          ])
+          && data.studentId == studentIdArg
+          && data.assessmentDate is string
+          && data.assessmentDate.size() <= 10
+          && data.currentLevel is string
+          && data.currentLevel.size() <= 40
+          && data.targetLevel is string
+          && data.targetLevel.size() <= 40
+          && data.overallStatus in ['needs_work', 'developing', 'near_target', 'target_reached']
+          && data.grammarData is list
+          && data.grammarData.size() <= 60
+          && data.vocabularyData is list
+          && data.vocabularyData.size() <= 60
+          && data.skillsData is list
+          && data.skillsData.size() <= 20
+          && data.strengths is list
+          && data.strengths.size() <= 30
+          && data.developmentAreas is list
+          && data.developmentAreas.size() <= 30
+          && data.learningFocus is string
+          && data.learningFocus.size() <= 6000
+          && data.createdAt is string
+          && data.updatedAt is string
+          && data.createdByUid is string
+          && data.createdByName is string
+          && data.updatedByUid is string
+          && data.updatedByName is string
+          && data.version == 1;
+      }
+
       allow read: if isAdmin()
         || (
           isTeacher()
@@ -1193,6 +684,107 @@ service cloud.firestore {
     }
 
     match /lessons/{lessonId} {
+      function changesLessonBillingSource() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'billingStatus',
+          'invoiceId',
+          'invoiceNum',
+          'invoiceLineIndex',
+          'billedAmount',
+          'billedAmountCents',
+          'pricingSource',
+          'billedTariffId',
+          'billedTariffName',
+          'billedTariffAssignmentId',
+          'invoicedAt',
+          'billingUpdatedAt',
+          'billingDispositionReason',
+          'billingUpdatedBy',
+          'creditNoteId',
+          'creditNoteNum',
+          'creditedAt',
+          'creditReason',
+          'directPaymentId',
+          'directPaymentAmount',
+          'directPaymentAmountCents',
+          'directPaidAt',
+          'bankTransactionId',
+          'sourceCreditId',
+          'financialUpdatedAt',
+          // „Makstud sularahas” (owner 2026-11-10): written and cleared only by financeApi /cash/lesson(/undo)
+          'cashPaid'
+        ]);
+      }
+
+      // the same keys as changesLessonBillingSource (except cashPaid, checked on its own): no lesson is created already
+      // billed, invoiced, credited or paid — only the server (Admin SDK) writes them
+      function createsNoLessonBillingSource() {
+        return !request.resource.data.keys().hasAny([
+          'billingStatus',
+          'invoiceId',
+          'invoiceNum',
+          'invoiceLineIndex',
+          'billedAmount',
+          'billedAmountCents',
+          'pricingSource',
+          'billedTariffId',
+          'billedTariffName',
+          'billedTariffAssignmentId',
+          'invoicedAt',
+          'billingUpdatedAt',
+          'billingDispositionReason',
+          'billingUpdatedBy',
+          'creditNoteId',
+          'creditNoteNum',
+          'creditedAt',
+          'creditReason',
+          'directPaymentId',
+          'directPaymentAmount',
+          'directPaymentAmountCents',
+          'directPaidAt',
+          'bankTransactionId',
+          'sourceCreditId',
+          'financialUpdatedAt'
+        ]);
+      }
+
+      function changesLessonBillingBasis() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'studentId',
+          'date',
+          'duration',
+          'status'
+        ]);
+      }
+
+      function createsNoLessonPackageSource() {
+        return !request.resource.data.keys().hasAny([
+          'packageAccountingSource',
+          'packageConsumptionStatus',
+          'packageStudentPackageId',
+          'packageProductName',
+          'packageConsumptionEntryId',
+          'packageRestorationEntryId',
+          'packageConsumptionCycle',
+          'packageSyncError',
+          'packageSyncedAt'
+        ]);
+      }
+
+      function changesLessonPackageSource() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'packageAccountingSource',
+          'packageConsumptionStatus',
+          'packageStudentPackageId',
+          'packageProductName',
+          'packageConsumptionEntryId',
+          'packageRestorationEntryId',
+          'packageConsumptionCycle',
+          'packageSyncError',
+          'packageSyncedAt'
+        ]);
+      }
+
       // marking a lesson first reads its id (the transaction makes sure it is not marked twice): a teacher reading a
       // lesson that does not exist yet is allowed, not an evaluation error (owner 2026-10-14, Teacher Y)
       allow read: if isAdmin() || (resource == null && isStaff()) || teacherCanRead(resource.data) || ownsStudent(resource.data.studentId);
@@ -1277,6 +869,40 @@ service cloud.firestore {
     }
 
     match /invoices/{invoiceId} {
+      function changesInvoiceFinancialSource() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'accountingExcluded',
+          'accountingExcludedReason',
+          'accountingExcludedAt',
+          'accountingExcludedBy',
+          'amount',
+          'amountCents',
+          'lessonCount',
+          'lessonPrice',
+          'lessonPriceCents',
+          'lessonIds',
+          'lines',
+          'lineVersion',
+          'billingMode',
+          'pricingMode',
+          'tariffIds',
+          'tariffAssignmentIds',
+          'creationSignature',
+          'creditedAmount',
+          'creditedAmountCents',
+          'effectiveAmount',
+          'effectiveAmountCents',
+          'correctedLessonIds',
+          'creditNoteIds',
+          'corrections',
+          'correctionStatus',
+          'overpaymentResolutionIds',
+          'lastOverpaymentResolvedAt',
+          'issuer',
+          'issuerDetails'
+        ]);
+      }
+
       // Teachers only mark lessons; money is the administrator's and the bookkeeper's (owner decision 2026-10-11).
       // FIE invoices: the owner and the invoice's family only (companyInvoice above).
       allow get: if superAdmin()
@@ -1669,23 +1295,24 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // „Sobivad ajad” on a student's card (owner 2026-10-21): the student or the parent writes their own; the
-    // administrator writes any and marks it reviewed; the student's teacher reads it
-    function availabilityValid(data, studentId) {
-      return data.keys().hasOnly(['studentId', 'slots', 'preferred', 'message', 'changedAt', 'changedByUid', 'changedByName',
-          'changedByRole', 'previousSlots', 'previousPreferred', 'updatedAt', 'reviewedAt', 'reviewedByName', 'weeks', 'perWeek'])
-        && data.studentId == studentId
-        // lessons a week the learner wants, per course (owner 2026-10-29): { 'eesti-keel': 2 }, at most 10 courses
-        && (!('perWeek' in data) || (data.perWeek is map && data.perWeek.size() <= 10))
-        // dated weeks that differ from the usual one (owner 2026-10-29), at most 8: { 'YYYY-MM-DD': { slots, preferred } }
-        && (!('weeks' in data) || (data.weeks is map && data.weeks.size() <= 8))
-        && data.slots is list && data.slots.size() <= 336
-        && data.preferred is list && data.preferred.size() <= 336
-        && (!('message' in data) || (data.message is string && data.message.size() <= 1000))
-        && (!('previousSlots' in data) || (data.previousSlots is list && data.previousSlots.size() <= 336))
-        && (!('previousPreferred' in data) || (data.previousPreferred is list && data.previousPreferred.size() <= 336));
-    }
     match /studentAvailability/{studentId} {
+      // „Sobivad ajad” on a student's card (owner 2026-10-21): the student or the parent writes their own; the
+      // administrator writes any and marks it reviewed; the student's teacher reads it
+      function availabilityValid(data, studentIdArg) {
+        return data.keys().hasOnly(['studentId', 'slots', 'preferred', 'message', 'changedAt', 'changedByUid', 'changedByName',
+            'changedByRole', 'previousSlots', 'previousPreferred', 'updatedAt', 'reviewedAt', 'reviewedByName', 'weeks', 'perWeek'])
+          && data.studentId == studentIdArg
+          // lessons a week the learner wants, per course (owner 2026-10-29): { 'eesti-keel': 2 }, at most 10 courses
+          && (!('perWeek' in data) || (data.perWeek is map && data.perWeek.size() <= 10))
+          // dated weeks that differ from the usual one (owner 2026-10-29), at most 8: { 'YYYY-MM-DD': { slots, preferred } }
+          && (!('weeks' in data) || (data.weeks is map && data.weeks.size() <= 8))
+          && data.slots is list && data.slots.size() <= 336
+          && data.preferred is list && data.preferred.size() <= 336
+          && (!('message' in data) || (data.message is string && data.message.size() <= 1000))
+          && (!('previousSlots' in data) || (data.previousSlots is list && data.previousSlots.size() <= 336))
+          && (!('previousPreferred' in data) || (data.previousPreferred is list && data.previousPreferred.size() <= 336));
+      }
+
       allow read: if isAdmin() || staffCanAccessStudent(studentId) || ownsStudent(studentId);
       allow create: if availabilityValid(request.resource.data, studentId)
         && (isAdmin() || (ownsStudent(studentId) && !request.resource.data.keys().hasAny(['reviewedAt', 'reviewedByName'])
@@ -1697,30 +1324,31 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // „Teated” (owner 2026-10-24): the administrator's announcements that a student / parent must read or answer
-    // before using the CRM. Only the administrator reads and writes them here; learners get their own announcements
-    // and send answers through staffOperationsApi /announcements/* (functions/announcements-service.js), which
-    // matches the audience on the server — so no learner can list announcements or answers meant for others.
-    function announcementValid(data) {
-      return data.keys().hasOnly(['title', 'body', 'audience', 'subjects', 'levels', 'studentIds', 'activeFrom', 'activeTo',
-          'responseType', 'question', 'allowChange', 'status', 'createdAt', 'createdByUid', 'createdByName', 'updatedAt',
-          'updatedByUid', 'publishedAt', 'archivedAt'])
-        && data.title is string && data.title.size() > 0 && data.title.size() <= 200
-        && data.body is string && data.body.size() <= 5000
-        && data.audience in ['students', 'parents', 'both']
-        && data.subjects is list && data.subjects.size() <= 20
-        && data.levels is list && data.levels.size() <= 20
-        && data.studentIds is list && data.studentIds.size() <= 500
-        && data.activeFrom is string && data.activeFrom.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && data.activeTo is string && (data.activeTo == '' || (data.activeTo.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && data.activeTo >= data.activeFrom))
-        && data.responseType in ['read', 'question', 'availability']
-        && data.question is map && data.question.keys().hasOnly(['mode', 'options', 'allowOther'])
-        && data.question.get('mode', 'text') in ['text', 'single', 'multiple']
-        && data.question.get('options', []) is list && data.question.get('options', []).size() <= 12
-        && data.allowChange is bool
-        && data.status in ['draft', 'published', 'archived'];
-    }
     match /announcements/{announcementId} {
+      // „Teated” (owner 2026-10-24): the administrator's announcements that a student / parent must read or answer
+      // before using the CRM. Only the administrator reads and writes them here; learners get their own announcements
+      // and send answers through staffOperationsApi /announcements/* (functions/announcements-service.js), which
+      // matches the audience on the server — so no learner can list announcements or answers meant for others.
+      function announcementValid(data) {
+        return data.keys().hasOnly(['title', 'body', 'audience', 'subjects', 'levels', 'studentIds', 'activeFrom', 'activeTo',
+            'responseType', 'question', 'allowChange', 'status', 'createdAt', 'createdByUid', 'createdByName', 'updatedAt',
+            'updatedByUid', 'publishedAt', 'archivedAt'])
+          && data.title is string && data.title.size() > 0 && data.title.size() <= 200
+          && data.body is string && data.body.size() <= 5000
+          && data.audience in ['students', 'parents', 'both']
+          && data.subjects is list && data.subjects.size() <= 20
+          && data.levels is list && data.levels.size() <= 20
+          && data.studentIds is list && data.studentIds.size() <= 500
+          && data.activeFrom is string && data.activeFrom.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && data.activeTo is string && (data.activeTo == '' || (data.activeTo.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && data.activeTo >= data.activeFrom))
+          && data.responseType in ['read', 'question', 'availability']
+          && data.question is map && data.question.keys().hasOnly(['mode', 'options', 'allowOther'])
+          && data.question.get('mode', 'text') in ['text', 'single', 'multiple']
+          && data.question.get('options', []) is list && data.question.get('options', []).size() <= 12
+          && data.allowChange is bool
+          && data.status in ['draft', 'published', 'archived'];
+      }
+
       allow read: if isAdmin();
       allow create: if isAdmin() && announcementValid(request.resource.data) && request.resource.data.createdByUid == uid();
       allow update: if isAdmin() && announcementValid(request.resource.data)
@@ -1733,14 +1361,15 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // „Puuduvad andmed” (owner 2026-10-25): which items a student / parent is asked after login and which of them
-    // block the CRM. Only the administrator reads and writes the setting; learners get their questions and send their
-    // answers through staffOperationsApi /missing-data/* (functions/missing-data-service.js), which writes only the
-    // missing fields of the caller's own cards and an audit record here — no learner writes these collections.
-    function missingDataModeValid(items, key) {
-      return !(key in items) || items[key] in ['required', 'optional', 'off'];
-    }
     match /missingDataSettings/{settingId} {
+      // „Puuduvad andmed” (owner 2026-10-25): which items a student / parent is asked after login and which of them
+      // block the CRM. Only the administrator reads and writes the setting; learners get their questions and send their
+      // answers through staffOperationsApi /missing-data/* (functions/missing-data-service.js), which writes only the
+      // missing fields of the caller's own cards and an audit record here — no learner writes these collections.
+      function missingDataModeValid(items, key) {
+        return !(key in items) || items[key] in ['required', 'optional', 'off'];
+      }
+
       allow read: if isAdmin();
       allow create, update: if isAdmin() && settingId == 'current'
         && request.resource.data.keys().hasOnly(['items', 'updatedAt', 'updatedByUid'])
@@ -1791,35 +1420,35 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // „Vead” (admin 2026-11-04): client error tracking. Anyone signed in reports one record from his browser (a
-    // lesson-link guest only while his grant is valid, as role „guest”); exactly the reporter's fields with fixed sizes,
-    // his own uid, status „new”, `lastAt` = the server's time. No personal data by design (crm-v2 clientErrorReporter.js).
-    // Only an admin reads, changes the status (new / ack / fixed) and deletes.
-    function clientErrorReporterOk() {
-      return request.auth.token.get('liveGuest', false) != true
-        || (exists(liveGuestGrantPath()) && get(liveGuestGrantPath()).data.expiresAt > request.time);
-    }
-
-    function validClientError(data) {
-      return data.keys().hasOnly(['message', 'kind', 'route', 'build', 'role', 'uid', 'browser', 'frame', 'count', 'fingerprint', 'status', 'firstAt', 'lastAt'])
-        && data.keys().hasAll(['message', 'kind', 'route', 'build', 'role', 'uid', 'browser', 'frame', 'count', 'fingerprint', 'status', 'firstAt', 'lastAt'])
-        && data.message is string && data.message.size() > 0 && data.message.size() <= 500
-        && data.kind in ['error', 'rejection', 'render', 'permission', 'call', 'media']
-        && data.route is string && data.route.size() > 0 && data.route.size() <= 200 && data.route.matches('^/[^?#]*$')
-        && data.build is string && data.build.size() <= 40
-        && data.role in ['admin', 'teacher', 'finance', 'parent', 'student', 'guest', 'none']
-        && (data.role == 'guest') == (request.auth.token.get('liveGuest', false) == true)
-        && data.uid == uid()
-        && data.browser is string && data.browser.size() <= 60
-        && data.frame is string && data.frame.size() <= 200
-        && data.count is int && data.count >= 1 && data.count <= 1000
-        && data.fingerprint is string && data.fingerprint.matches('^[0-9a-f]{16}$')
-        && data.status == 'new'
-        && data.firstAt is timestamp
-        && data.lastAt == request.time;
-    }
-
     match /clientErrors/{errorId} {
+      // „Vead” (admin 2026-11-04): client error tracking. Anyone signed in reports one record from his browser (a
+      // lesson-link guest only while his grant is valid, as role „guest”); exactly the reporter's fields with fixed sizes,
+      // his own uid, status „new”, `lastAt` = the server's time. No personal data by design (crm-v2 clientErrorReporter.js).
+      // Only an admin reads, changes the status (new / ack / fixed) and deletes.
+      function clientErrorReporterOk() {
+        return request.auth.token.get('liveGuest', false) != true
+          || (exists(liveGuestGrantPath()) && get(liveGuestGrantPath()).data.expiresAt > request.time);
+      }
+
+      function validClientError(data) {
+        return data.keys().hasOnly(['message', 'kind', 'route', 'build', 'role', 'uid', 'browser', 'frame', 'count', 'fingerprint', 'status', 'firstAt', 'lastAt'])
+          && data.keys().hasAll(['message', 'kind', 'route', 'build', 'role', 'uid', 'browser', 'frame', 'count', 'fingerprint', 'status', 'firstAt', 'lastAt'])
+          && data.message is string && data.message.size() > 0 && data.message.size() <= 500
+          && data.kind in ['error', 'rejection', 'render', 'permission', 'call', 'media']
+          && data.route is string && data.route.size() > 0 && data.route.size() <= 200 && data.route.matches('^/[^?#]*$')
+          && data.build is string && data.build.size() <= 40
+          && data.role in ['admin', 'teacher', 'finance', 'parent', 'student', 'guest', 'none']
+          && (data.role == 'guest') == (request.auth.token.get('liveGuest', false) == true)
+          && data.uid == uid()
+          && data.browser is string && data.browser.size() <= 60
+          && data.frame is string && data.frame.size() <= 200
+          && data.count is int && data.count >= 1 && data.count <= 1000
+          && data.fingerprint is string && data.fingerprint.matches('^[0-9a-f]{16}$')
+          && data.status == 'new'
+          && data.firstAt is timestamp
+          && data.lastAt == request.time;
+      }
+
       allow read: if isAdmin();
       allow create: if signedIn() && clientErrorReporterOk() && validClientError(request.resource.data);
       allow update: if isAdmin()
@@ -1835,25 +1464,30 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
-    // „Õpi ise” (owner 2026-10-12): a student opens a course lesson's sheet on his own — only for his own card, as
-    // 'self_study', unscored and new, with the sheet exactly as published in the course (nothing of his own in it)
-    function selfStudySheet(data) {
-      return ownsStudent(data.studentId)
-        && data.keys().hasOnly(['lessonId', 'lessonTitle', 'phase', 'subject', 'level', 'topic', 'worksheetDoc', 'files',
-          'studentId', 'studentName', 'assignedBy', 'assignedByName', 'assignedAt', 'dueDate', 'note', 'status', 'score',
-          'completedAt', 'answers', 'source'])
-        && data.source == 'self_study'
-        && data.status == 'new'
-        && data.assignedBy == uid()
-        && data.get('score', null) == null
-        && data.get('completedAt', '') == ''
-        && data.get('answers', {}) == {}
-        && data.phase in ['discover', 'practice', 'transfer']
-        && data.lessonId is string
-        && data.worksheetDoc == get(/databases/$(database)/documents/curriculumLessons/$(data.lessonId)/worksheets/$(data.phase)).data.publishedWorksheetDoc;
-    }
-
     match /worksheetAssignments/{assignmentId} {
+      function liveGuestRoomSheet(data) {
+        return liveGuestFor(data.studentId)
+          && data.get('liveRoomKey', '') == get(liveGuestGrantPath()).data.invitationId;
+      }
+
+      // „Õpi ise” (owner 2026-10-12): a student opens a course lesson's sheet on his own — only for his own card, as
+      // 'self_study', unscored and new, with the sheet exactly as published in the course (nothing of his own in it)
+      function selfStudySheet(data) {
+        return ownsStudent(data.studentId)
+          && data.keys().hasOnly(['lessonId', 'lessonTitle', 'phase', 'subject', 'level', 'topic', 'worksheetDoc', 'files',
+            'studentId', 'studentName', 'assignedBy', 'assignedByName', 'assignedAt', 'dueDate', 'note', 'status', 'score',
+            'completedAt', 'answers', 'source'])
+          && data.source == 'self_study'
+          && data.status == 'new'
+          && data.assignedBy == uid()
+          && data.get('score', null) == null
+          && data.get('completedAt', '') == ''
+          && data.get('answers', {}) == {}
+          && data.phase in ['discover', 'practice', 'transfer']
+          && data.lessonId is string
+          && data.worksheetDoc == get(/databases/$(database)/documents/curriculumLessons/$(data.lessonId)/worksheets/$(data.phase)).data.publishedWorksheetDoc;
+      }
+
       allow read: if staffCanAccessStudent(resource.data.studentId) || ownsStudent(resource.data.studentId) || liveGuestRoomSheet(resource.data);
       allow create: if (staffCanAccessStudent(request.resource.data.get('studentId', ''))
         && (
@@ -1894,6 +1528,12 @@ service cloud.firestore {
     }
 
     match /exerciseResults/{resultId} {
+      // fields of the teacher's check of a student's work (grade, feedback, skill-map movement)
+      function teacherReviewFields() {
+        return ['teacherGrade', 'teacherFeedback', 'reviewedAt', 'reviewedBy', 'reviewedByName',
+          'skillGrades', 'skillDeltas', 'skillCreated', 'seenByTeacher', 'annotations'];
+      }
+
       allow read: if staffCanAccessStudent(resource.data.get('studentId', '')) || ownsStudent(resource.data.studentId);
       allow create: if staffCanAccessStudent(request.resource.data.get('studentId', ''))
         || (
@@ -1982,27 +1622,29 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // „Pole viga” copies for the school Mac (tools/lesson-transcriber skips a correction dismissed in 2+ lessons).
-    // Written by the recording's teacher or an admin with their own uid; read by admins (and the Mac's Admin SDK).
-    function analyzerFeedbackValid(data) {
-      return data.keys().hasOnly(['said', 'corrected', 'kind', 'source', 'reason', 'lang', 'recordingId', 'byUid', 'byName', 'at'])
-        && data.keys().hasAll(['said', 'corrected', 'recordingId', 'byUid', 'at'])
-        && data.byUid == uid()
-        && data.said is string && data.said.size() > 0 && data.said.size() <= 600
-        && data.corrected is string && data.corrected.size() > 0 && data.corrected.size() <= 600
-        && data.get('kind', '') is string && data.get('kind', '').size() <= 60
-        && data.get('source', '') in ['', 'gec', 'teacher']
-        && data.get('reason', '') is string && data.get('reason', '').size() <= 200
-        && data.get('lang', '') in ['', 'et', 'en']
-        && data.get('byName', '') is string && data.get('byName', '').size() <= 160
-        && data.at is string && data.at.size() <= 40
-        && data.recordingId is string && data.recordingId.size() > 0 && data.recordingId.size() <= 200;
-    }
-    function teachesRecording(recordingId) {
-      return exists(/databases/$(database)/documents/lessonRecordings/$(recordingId))
-        && get(/databases/$(database)/documents/lessonRecordings/$(recordingId)).data.teacherUid == uid();
-    }
     match /analyzerFeedback/{feedbackId} {
+      // „Pole viga” copies for the school Mac (tools/lesson-transcriber skips a correction dismissed in 2+ lessons).
+      // Written by the recording's teacher or an admin with their own uid; read by admins (and the Mac's Admin SDK).
+      function analyzerFeedbackValid(data) {
+        return data.keys().hasOnly(['said', 'corrected', 'kind', 'source', 'reason', 'lang', 'recordingId', 'byUid', 'byName', 'at'])
+          && data.keys().hasAll(['said', 'corrected', 'recordingId', 'byUid', 'at'])
+          && data.byUid == uid()
+          && data.said is string && data.said.size() > 0 && data.said.size() <= 600
+          && data.corrected is string && data.corrected.size() > 0 && data.corrected.size() <= 600
+          && data.get('kind', '') is string && data.get('kind', '').size() <= 60
+          && data.get('source', '') in ['', 'gec', 'teacher']
+          && data.get('reason', '') is string && data.get('reason', '').size() <= 200
+          && data.get('lang', '') in ['', 'et', 'en']
+          && data.get('byName', '') is string && data.get('byName', '').size() <= 160
+          && data.at is string && data.at.size() <= 40
+          && data.recordingId is string && data.recordingId.size() > 0 && data.recordingId.size() <= 200;
+      }
+
+      function teachesRecording(recordingId) {
+        return exists(/databases/$(database)/documents/lessonRecordings/$(recordingId))
+          && get(/databases/$(database)/documents/lessonRecordings/$(recordingId)).data.teacherUid == uid();
+      }
+
       allow read: if isAdmin();
       allow create, update: if isStaff()
         && analyzerFeedbackValid(request.resource.data)
@@ -2012,36 +1654,36 @@ service cloud.firestore {
       allow delete: if isAdmin() || (isStaff() && (resource == null || resource.data.byUid == uid() || teachesRecording(resource.data.recordingId)));
     }
 
-    // „Hetk” (Live Classroom, owner 2026-11-04): the teacher's marks of moments in a lesson, with the offset in the
-    // running recording (`atMs`, null without one) and the clock time. The lesson's teacher (the invitation's
-    // teacherUid) and admins read and write them; students and parents have no access.
-    function lessonMomentValid(data) {
-      return data.keys().hasOnly(['invitationId', 'recordingId', 'teacherUid', 'studentId', 'atMs', 'at', 'label', 'byUid', 'byName', 'createdAt', 'groupRoomId'])
-        && data.keys().hasAll(['invitationId', 'teacherUid', 'studentId', 'at', 'label', 'byUid', 'createdAt'])
-        && data.invitationId is string && data.invitationId.size() > 0 && data.invitationId.size() <= 200
-        && data.studentId is string && data.studentId.size() > 0 && data.studentId.size() <= 200
-        && data.teacherUid is string && data.teacherUid.size() > 0
-        && data.get('recordingId', '') is string
-        && (data.get('recordingId', '') == '' || data.get('recordingId', '').matches('^' + data.invitationId + '_[0-9]+$'))
-        && (data.get('atMs', null) == null || (data.atMs is int && data.atMs >= 0 && data.atMs <= 28800000))
-        && (data.get('atMs', null) == null || data.get('recordingId', '') != '')
-        && data.at is string && data.at.size() > 0 && data.at.size() <= 40
-        && data.label is string && data.label.size() <= 80
-        && data.byUid == uid()
-        && data.get('byName', '') is string && data.get('byName', '').size() <= 160
-        && data.createdAt is string && data.createdAt.size() <= 40
-        && data.get('groupRoomId', '') is string && data.get('groupRoomId', '').size() <= 200;
-    }
-
-    // a group room's moment (one per student): the student's invitation belongs to that room and the room to the teacher
-    function lessonMomentRoomValid(data) {
-      return data.get('groupRoomId', '') == ''
-        || (get(liveLessonInvitationPath(data.invitationId)).data.get('roomKey', '') == data.groupRoomId
-          && exists(liveGroupRoomPath(data.groupRoomId))
-          && get(liveGroupRoomPath(data.groupRoomId)).data.teacherUid == data.teacherUid);
-    }
-
     match /lessonMoments/{momentId} {
+      // „Hetk” (Live Classroom, owner 2026-11-04): the teacher's marks of moments in a lesson, with the offset in the
+      // running recording (`atMs`, null without one) and the clock time. The lesson's teacher (the invitation's
+      // teacherUid) and admins read and write them; students and parents have no access.
+      function lessonMomentValid(data) {
+        return data.keys().hasOnly(['invitationId', 'recordingId', 'teacherUid', 'studentId', 'atMs', 'at', 'label', 'byUid', 'byName', 'createdAt', 'groupRoomId'])
+          && data.keys().hasAll(['invitationId', 'teacherUid', 'studentId', 'at', 'label', 'byUid', 'createdAt'])
+          && data.invitationId is string && data.invitationId.size() > 0 && data.invitationId.size() <= 200
+          && data.studentId is string && data.studentId.size() > 0 && data.studentId.size() <= 200
+          && data.teacherUid is string && data.teacherUid.size() > 0
+          && data.get('recordingId', '') is string
+          && (data.get('recordingId', '') == '' || data.get('recordingId', '').matches('^' + data.invitationId + '_[0-9]+$'))
+          && (data.get('atMs', null) == null || (data.atMs is int && data.atMs >= 0 && data.atMs <= 28800000))
+          && (data.get('atMs', null) == null || data.get('recordingId', '') != '')
+          && data.at is string && data.at.size() > 0 && data.at.size() <= 40
+          && data.label is string && data.label.size() <= 80
+          && data.byUid == uid()
+          && data.get('byName', '') is string && data.get('byName', '').size() <= 160
+          && data.createdAt is string && data.createdAt.size() <= 40
+          && data.get('groupRoomId', '') is string && data.get('groupRoomId', '').size() <= 200;
+      }
+
+      // a group room's moment (one per student): the student's invitation belongs to that room and the room to the teacher
+      function lessonMomentRoomValid(data) {
+        return data.get('groupRoomId', '') == ''
+          || (get(liveLessonInvitationPath(data.invitationId)).data.get('roomKey', '') == data.groupRoomId
+            && exists(liveGroupRoomPath(data.groupRoomId))
+            && get(liveGroupRoomPath(data.groupRoomId)).data.teacherUid == data.teacherUid);
+      }
+
       allow read: if isAdmin() || (isStaff() && resource.data.teacherUid == uid());
       allow create: if isStaff()
         && lessonMomentValid(request.resource.data)
@@ -2056,39 +1698,42 @@ service cloud.firestore {
       allow delete: if isAdmin() || (isStaff() && resource.data.teacherUid == uid());
     }
 
-    // The student's own word list (Live Classroom „Sõnad”). Staff add and edit words; the student or a linked parent
-    // reads them and writes only the flashcard practice fields.
-    function studentWordTextValid(data) {
-      return data.word is string && data.word.size() > 0 && data.word.size() <= 120
-        && data.get('translation', '') is string && data.get('translation', '').size() <= 200
-        && data.get('example', '') is string && data.get('example', '').size() <= 400
-        && data.get('forms', '') is string && data.get('forms', '').size() <= 200
-        && data.get('formItems', []) is list && data.get('formItems', []).size() <= 8
-        // „Lisa oma sõna” (2026-11-04): where the word came from and the spelling check's verdict
-        && data.get('source', '') is string && data.get('source', '').size() <= 40
-        && data.get('checked', '') in ['', 'ok', 'suggest', 'unknown', 'unchecked'];
-    }
-    // spaced repetition (2026-11-09, docs/VOCABULARY_SRS.md): `srs: { v, r, p }`, one side per direction
-    // (r = et → meaning, p = meaning → et); written by the student with the practice fields, never at create
-    // kept short: the update rule also runs ownsStudent() and the practice checks, and a request may evaluate at most
-    // 1000 expressions (the first, longer version hit that limit in the emulator)
-    function studentWordSrsSideValid(side) {
-      return side is map
-        && side.keys().hasOnly(['state', 's', 'd', 'due', 'last', 'reps', 'lapses', 'step', 'intro'])
-        && side.get('state', 'new') in ['new', 'learning', 'review', 'relearning']
-        && side.get('s', 0) is number && side.get('d', 0) is number
-        && side.get('due', '').size() <= 40 && side.get('last', '').size() <= 40
-        && side.get('reps', 0) is int && side.get('lapses', 0) is int && side.get('step', 0) is int
-        && side.get('intro', '').size() <= 10;
-    }
-    function studentWordSrsValid(data) {
-      return !('srs' in data) || (data.srs is map
-        && data.srs.keys().hasOnly(['v', 'r', 'p'])
-        && data.srs.get('v', 1) is int
-        && (!('r' in data.srs) || studentWordSrsSideValid(data.srs.r))
-        && (!('p' in data.srs) || studentWordSrsSideValid(data.srs.p)));
-    }
     match /studentWords/{wordId} {
+      // The student's own word list (Live Classroom „Sõnad”). Staff add and edit words; the student or a linked parent
+      // reads them and writes only the flashcard practice fields.
+      function studentWordTextValid(data) {
+        return data.word is string && data.word.size() > 0 && data.word.size() <= 120
+          && data.get('translation', '') is string && data.get('translation', '').size() <= 200
+          && data.get('example', '') is string && data.get('example', '').size() <= 400
+          && data.get('forms', '') is string && data.get('forms', '').size() <= 200
+          && data.get('formItems', []) is list && data.get('formItems', []).size() <= 8
+          // „Lisa oma sõna” (2026-11-04): where the word came from and the spelling check's verdict
+          && data.get('source', '') is string && data.get('source', '').size() <= 40
+          && data.get('checked', '') in ['', 'ok', 'suggest', 'unknown', 'unchecked'];
+      }
+
+      // spaced repetition (2026-11-09, docs/VOCABULARY_SRS.md): `srs: { v, r, p }`, one side per direction
+      // (r = et → meaning, p = meaning → et); written by the student with the practice fields, never at create
+      // kept short: the update rule also runs ownsStudent() and the practice checks, and a request may evaluate at most
+      // 1000 expressions (the first, longer version hit that limit in the emulator)
+      function studentWordSrsSideValid(side) {
+        return side is map
+          && side.keys().hasOnly(['state', 's', 'd', 'due', 'last', 'reps', 'lapses', 'step', 'intro'])
+          && side.get('state', 'new') in ['new', 'learning', 'review', 'relearning']
+          && side.get('s', 0) is number && side.get('d', 0) is number
+          && side.get('due', '').size() <= 40 && side.get('last', '').size() <= 40
+          && side.get('reps', 0) is int && side.get('lapses', 0) is int && side.get('step', 0) is int
+          && side.get('intro', '').size() <= 10;
+      }
+
+      function studentWordSrsValid(data) {
+        return !('srs' in data) || (data.srs is map
+          && data.srs.keys().hasOnly(['v', 'r', 'p'])
+          && data.srs.get('v', 1) is int
+          && (!('r' in data.srs) || studentWordSrsSideValid(data.srs.r))
+          && (!('p' in data.srs) || studentWordSrsSideValid(data.srs.p)));
+      }
+
       allow read: if isStaff() || ownsStudent(resource.data.studentId);
       // staff in lessons; the student (or a linked parent) from the course decks of „Sõnavara” and „Lisa oma sõna”
       allow create: if (isStaff() || ownsStudent(request.resource.data.studentId))
@@ -2144,13 +1789,14 @@ service cloud.firestore {
       return (!('rule' in d) || (d.rule is map && d.rule.size() <= 4 && d.rule.id is string))
         && (!('gov' in d) || (d.gov is map && d.gov.size() <= 3));
     }
-    function studentNoteFieldsValid(data) {
-      return data.text is string && data.text.size() <= 2000
-        && data.ink is list && data.ink.size() <= 60
-        && data.color is string && data.color.size() <= 9
-        && data.updatedAt is string && data.updatedAt.size() <= 40;
-    }
     match /studentNotes/{noteId} {
+      function studentNoteFieldsValid(data) {
+        return data.text is string && data.text.size() <= 2000
+          && data.ink is list && data.ink.size() <= 60
+          && data.color is string && data.color.size() <= 9
+          && data.updatedAt is string && data.updatedAt.size() <= 40;
+      }
+
       allow read: if isStaff() || ownsStudent(resource.data.studentId);
       allow create: if (isStaff() || ownsStudent(request.resource.data.studentId))
         && request.resource.data.keys().hasOnly(['studentId', 'kind', 'text', 'ink', 'color', 'pageId', 'pageTitle', 'byStaff',
@@ -2174,70 +1820,70 @@ service cloud.firestore {
       allow delete: if isStaff() || (resource.data.createdByUid == uid() && ownsStudent(resource.data.studentId));
     }
 
-    // „Kiirküsimus” (quick poll) of a Live Classroom room (2026-11-04, crm-v2/src/features/live-classroom/quickPoll.js):
-    // one doc per room `livePolls/{kind}_{roomId}` (kind 'lesson' = 1:1 invitation, 'group' = group room). Only the room's
-    // teacher asks, while the room is live, and only to the room's students (`participantUids` = the invitation's
-    // student / the group's members). The right option stays in the teacher-only `key/current` until „Näita vastust”.
-    // A student writes only his own answer `answers/{uid}`, only to the open round; the teacher reads all answers.
-    function livePollPath(pollId) {
-      return /databases/$(database)/documents/livePolls/$(pollId);
-    }
-
-    function livePollRoomLive(data) {
-      return (
-          data.kind == 'lesson'
-          && exists(liveLessonInvitationPath(data.roomId))
-          && get(liveLessonInvitationPath(data.roomId)).data.teacherUid == uid()
-          && get(liveLessonInvitationPath(data.roomId)).data.status == 'accepted'
-          && data.participantUids == [get(liveLessonInvitationPath(data.roomId)).data.studentUid]
-        )
-        || (
-          data.kind == 'group'
-          && exists(liveGroupRoomPath(data.roomId))
-          && get(liveGroupRoomPath(data.roomId)).data.teacherUid == uid()
-          && get(liveGroupRoomPath(data.roomId)).data.status == 'open'
-          && data.participantUids == get(liveGroupRoomPath(data.roomId)).data.memberUids
-        );
-    }
-
-    function livePollOptionOk(options, index) {
-      return options.size() <= index || (options[index] is string && options[index].size() > 0 && options[index].size() <= 120);
-    }
-
-    function livePollValid(data, pollId) {
-      return data.keys().hasOnly(['kind', 'roomId', 'teacherUid', 'participantUids', 'round', 'mode', 'question', 'sentence',
-          'options', 'timeLimitSec', 'status', 'correctIndex', 'startedAt', 'updatedAt'])
-        && data.keys().hasAll(['kind', 'roomId', 'teacherUid', 'participantUids', 'round', 'mode', 'question', 'sentence',
-          'options', 'timeLimitSec', 'status', 'correctIndex', 'startedAt', 'updatedAt'])
-        && data.kind in ['lesson', 'group']
-        && data.roomId is string && data.roomId.size() > 0 && data.roomId.size() <= 200
-        && pollId == data.kind + '_' + data.roomId
-        && data.teacherUid == uid()
-        && data.participantUids is list && data.participantUids.size() >= 1 && data.participantUids.size() <= 4
-        && data.round is int && data.round >= 1 && data.round <= 100000
-        && data.mode in ['choice', 'gap']
-        && data.question is string && data.question.size() <= 300
-        && data.sentence is string && data.sentence.size() <= 300
-        && data.options is list && data.options.size() >= 2 && data.options.size() <= 4
-        && livePollOptionOk(data.options, 0) && livePollOptionOk(data.options, 1)
-        && livePollOptionOk(data.options, 2) && livePollOptionOk(data.options, 3)
-        && data.timeLimitSec is int && data.timeLimitSec >= 0 && data.timeLimitSec <= 600
-        && data.status in ['open', 'revealed', 'closed']
-        && data.correctIndex is int && data.correctIndex >= -1 && data.correctIndex < data.options.size()
-        && data.startedAt is timestamp
-        && data.updatedAt == request.time;
-    }
-
-    // a new question: open, no right option shown, started now, to the room's students while the room is live
-    function livePollNewRound(data, pollId) {
-      return livePollValid(data, pollId)
-        && data.status == 'open'
-        && data.correctIndex == -1
-        && data.startedAt == request.time
-        && livePollRoomLive(data);
-    }
-
     match /livePolls/{pollId} {
+      // „Kiirküsimus” (quick poll) of a Live Classroom room (2026-11-04, crm-v2/src/features/live-classroom/quickPoll.js):
+      // one doc per room `livePolls/{kind}_{roomId}` (kind 'lesson' = 1:1 invitation, 'group' = group room). Only the room's
+      // teacher asks, while the room is live, and only to the room's students (`participantUids` = the invitation's
+      // student / the group's members). The right option stays in the teacher-only `key/current` until „Näita vastust”.
+      // A student writes only his own answer `answers/{uid}`, only to the open round; the teacher reads all answers.
+      function livePollPath(pollIdArg) {
+        return /databases/$(database)/documents/livePolls/$(pollIdArg);
+      }
+
+      function livePollRoomLive(data) {
+        return (
+            data.kind == 'lesson'
+            && exists(liveLessonInvitationPath(data.roomId))
+            && get(liveLessonInvitationPath(data.roomId)).data.teacherUid == uid()
+            && get(liveLessonInvitationPath(data.roomId)).data.status == 'accepted'
+            && data.participantUids == [get(liveLessonInvitationPath(data.roomId)).data.studentUid]
+          )
+          || (
+            data.kind == 'group'
+            && exists(liveGroupRoomPath(data.roomId))
+            && get(liveGroupRoomPath(data.roomId)).data.teacherUid == uid()
+            && get(liveGroupRoomPath(data.roomId)).data.status == 'open'
+            && data.participantUids == get(liveGroupRoomPath(data.roomId)).data.memberUids
+          );
+      }
+
+      function livePollOptionOk(options, index) {
+        return options.size() <= index || (options[index] is string && options[index].size() > 0 && options[index].size() <= 120);
+      }
+
+      function livePollValid(data, pollIdArg) {
+        return data.keys().hasOnly(['kind', 'roomId', 'teacherUid', 'participantUids', 'round', 'mode', 'question', 'sentence',
+            'options', 'timeLimitSec', 'status', 'correctIndex', 'startedAt', 'updatedAt'])
+          && data.keys().hasAll(['kind', 'roomId', 'teacherUid', 'participantUids', 'round', 'mode', 'question', 'sentence',
+            'options', 'timeLimitSec', 'status', 'correctIndex', 'startedAt', 'updatedAt'])
+          && data.kind in ['lesson', 'group']
+          && data.roomId is string && data.roomId.size() > 0 && data.roomId.size() <= 200
+          && pollIdArg == data.kind + '_' + data.roomId
+          && data.teacherUid == uid()
+          && data.participantUids is list && data.participantUids.size() >= 1 && data.participantUids.size() <= 4
+          && data.round is int && data.round >= 1 && data.round <= 100000
+          && data.mode in ['choice', 'gap']
+          && data.question is string && data.question.size() <= 300
+          && data.sentence is string && data.sentence.size() <= 300
+          && data.options is list && data.options.size() >= 2 && data.options.size() <= 4
+          && livePollOptionOk(data.options, 0) && livePollOptionOk(data.options, 1)
+          && livePollOptionOk(data.options, 2) && livePollOptionOk(data.options, 3)
+          && data.timeLimitSec is int && data.timeLimitSec >= 0 && data.timeLimitSec <= 600
+          && data.status in ['open', 'revealed', 'closed']
+          && data.correctIndex is int && data.correctIndex >= -1 && data.correctIndex < data.options.size()
+          && data.startedAt is timestamp
+          && data.updatedAt == request.time;
+      }
+
+      // a new question: open, no right option shown, started now, to the room's students while the room is live
+      function livePollNewRound(data, pollIdArg) {
+        return livePollValid(data, pollIdArg)
+          && data.status == 'open'
+          && data.correctIndex == -1
+          && data.startedAt == request.time
+          && livePollRoomLive(data);
+      }
+
       // a doc that does not exist yet is readable (the room's screens listen before the first question)
       allow read: if signedIn() && (resource == null || resource.data.teacherUid == uid() || resource.data.participantUids.hasAny([uid()]) || isAdmin());
       allow create: if isStaff() && livePollNewRound(request.resource.data, pollId);
@@ -2297,32 +1943,36 @@ service cloud.firestore {
       }
     }
 
-    // „Kuu monoloog” (2026-11-04): once a month the student records two minutes on the fixed prompt of their level.
-    // `studentMonologues/{studentId}_{YYYY-MM}`. Only an account linked as the card's student (no parent; staff
-    // in Vaheta roll) writes it, in that month (UTC, or 3 h ahead for Tallinn), and may replace the take; the card's teacher and
-    // admins read; any student account linked to the card reads it too. The text fields (transcript, words, wpm,
-    // transcribedAt, transcriber, transcribedTake, analyzedTake …) are written by the school Mac's transcriber
-    // (tools/lesson-transcriber, Admin SDK, bypasses these rules); no app user may set them (create/update hasOnly).
-    // The teacher's note is NOT on this document (the student could read it): see studentMonologueNotes.
-    function monthOf(t) {
-      return string(t.year()) + '-' + (t.month() < 10 ? '0' : '') + string(t.month());
-    }
-    function monologueMonthNow(month) {
-      return month == monthOf(request.time) || month == monthOf(request.time + duration.value(3, 'h'));
-    }
-    function monologueStudent(studentId) {
-      return signedIn() && userRole(uid()) != 'parent' && studentAccountOwns(studentId, uid());
-    }
-    function monologueTakeValid(data) {
-      return data.audioPath is string
-        && data.audioPath.matches('^homework/' + data.studentId + '/monologues/' + data.month + '[.](webm|m4a|ogg)$')
-        && data.contentType is string && data.contentType.matches('^audio/[a-z0-9.+-]{1,40}$')
-        && data.seconds is int && data.seconds >= 1 && data.seconds <= 130
-        && data.promptId is string && data.promptId.size() <= 60
-        && data.level in ['A2', 'B1', 'B2', 'C1']
-        && data.updatedAt is string && data.updatedAt.size() <= 40;
-    }
     match /studentMonologues/{monologueId} {
+      // „Kuu monoloog” (2026-11-04): once a month the student records two minutes on the fixed prompt of their level.
+      // `studentMonologues/{studentId}_{YYYY-MM}`. Only an account linked as the card's student (no parent; staff
+      // in Vaheta roll) writes it, in that month (UTC, or 3 h ahead for Tallinn), and may replace the take; the card's teacher and
+      // admins read; any student account linked to the card reads it too. The text fields (transcript, words, wpm,
+      // transcribedAt, transcriber, transcribedTake, analyzedTake …) are written by the school Mac's transcriber
+      // (tools/lesson-transcriber, Admin SDK, bypasses these rules); no app user may set them (create/update hasOnly).
+      // The teacher's note is NOT on this document (the student could read it): see studentMonologueNotes.
+      function monthOf(t) {
+        return string(t.year()) + '-' + (t.month() < 10 ? '0' : '') + string(t.month());
+      }
+
+      function monologueMonthNow(month) {
+        return month == monthOf(request.time) || month == monthOf(request.time + duration.value(3, 'h'));
+      }
+
+      function monologueStudent(studentId) {
+        return signedIn() && userRole(uid()) != 'parent' && studentAccountOwns(studentId, uid());
+      }
+
+      function monologueTakeValid(data) {
+        return data.audioPath is string
+          && data.audioPath.matches('^homework/' + data.studentId + '/monologues/' + data.month + '[.](webm|m4a|ogg)$')
+          && data.contentType is string && data.contentType.matches('^audio/[a-z0-9.+-]{1,40}$')
+          && data.seconds is int && data.seconds >= 1 && data.seconds <= 130
+          && data.promptId is string && data.promptId.size() <= 60
+          && data.level in ['A2', 'B1', 'B2', 'C1']
+          && data.updatedAt is string && data.updatedAt.size() <= 40;
+      }
+
       allow read: if staffCanAccessStudent(resource.data.studentId)
         || monologueStudent(resource.data.studentId);
       allow create: if request.resource.data.keys().hasOnly(['studentId', 'studentUid', 'month', 'promptId', 'level', 'audioPath',
@@ -2354,21 +2004,22 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // The teacher's short note on one monologue, staff only (the student and parents never read it).
-    // `studentMonologueNotes/{monologueId}` { studentId, monologueId, text ≤ 500, byUid, byName, updatedAt }.
-    function monologueNoteValid(data, monologueId) {
-      return data.keys().hasOnly(['studentId', 'monologueId', 'text', 'byUid', 'byName', 'updatedAt'])
-        && data.keys().hasAll(['studentId', 'monologueId', 'text', 'byUid', 'updatedAt'])
-        && data.monologueId == monologueId
-        && data.byUid == uid()
-        && data.text is string && data.text.size() >= 1 && data.text.size() <= 500
-        && data.get('byName', '') is string && data.get('byName', '').size() <= 160
-        && data.updatedAt is string && data.updatedAt.size() <= 40
-        && staffCanAccessStudent(data.studentId)
-        && exists(/databases/$(database)/documents/studentMonologues/$(monologueId))
-        && get(/databases/$(database)/documents/studentMonologues/$(monologueId)).data.studentId == data.studentId;
-    }
     match /studentMonologueNotes/{monologueId} {
+      // The teacher's short note on one monologue, staff only (the student and parents never read it).
+      // `studentMonologueNotes/{monologueId}` { studentId, monologueId, text ≤ 500, byUid, byName, updatedAt }.
+      function monologueNoteValid(data, monologueIdArg) {
+        return data.keys().hasOnly(['studentId', 'monologueId', 'text', 'byUid', 'byName', 'updatedAt'])
+          && data.keys().hasAll(['studentId', 'monologueId', 'text', 'byUid', 'updatedAt'])
+          && data.monologueId == monologueIdArg
+          && data.byUid == uid()
+          && data.text is string && data.text.size() >= 1 && data.text.size() <= 500
+          && data.get('byName', '') is string && data.get('byName', '').size() <= 160
+          && data.updatedAt is string && data.updatedAt.size() <= 40
+          && staffCanAccessStudent(data.studentId)
+          && exists(/databases/$(database)/documents/studentMonologues/$(monologueIdArg))
+          && get(/databases/$(database)/documents/studentMonologues/$(monologueIdArg)).data.studentId == data.studentId;
+      }
+
       allow read: if staffCanAccessStudent(resource.data.studentId);
       allow create: if monologueNoteValid(request.resource.data, monologueId);
       allow update: if staffCanAccessStudent(resource.data.studentId)
@@ -2377,22 +2028,6 @@ service cloud.firestore {
       allow delete: if staffCanAccessStudent(resource.data.studentId);
     }
 
-    // What the student and parents see after a Live Classroom lesson; written by the lesson's teacher when it ends.
-    function lessonSummaryValid(data, invitationId) {
-      let invitation = get(/databases/$(database)/documents/liveLessonInvitations/$(invitationId)).data;
-      return data.keys().hasOnly(['invitationId', 'studentId', 'teacherUid', 'teacherName', 'title', 'subject',
-          'startedAt', 'endedAt', 'note', 'pages', 'updatedAt'])
-        && data.invitationId == invitationId
-        && data.teacherUid == uid()
-        && data.studentId is string
-        && data.get('teacherName', '') is string && data.get('teacherName', '').size() <= 160
-        && data.get('title', '') is string && data.get('title', '').size() <= 200
-        && data.get('subject', '') is string && data.get('subject', '').size() <= 200
-        && data.get('note', '') is string && data.get('note', '').size() <= 2000
-        && data.get('pages', []) is list && data.get('pages', []).size() <= 40
-        && invitation.teacherUid == uid()
-        && invitation.studentId == data.studentId;
-    }
     // „Kuu kokkuvõte vanemale” marked as sent by an admin (the text he sent himself, when, by whom): admins only,
     // written once, never changed; nothing is sent from here
     match /parentReports/{reportId} {
@@ -2412,18 +2047,20 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // „Kokkuvõte vanemale” — the speech part of the last summary sent (owner 2026-12-09, PR 1639 mockup): one document
-    // per card, plain numbers only (the level month by month, three lines) + the „Mis muutus” sentences as sent. Only
-    // the card's PARENT reads it (not the student, not teachers); only an admin writes it (when sending the summary),
-    // never lessons left or prices. The history of what was sent stays in parentReports.
-    function parentLinked(student) {
-      return student.get('linkedParentId', '') == uid() || student.get('parentUid', '') == uid()
-        || student.get('guardianUid', '') == uid() || student.get('linkedParentIds', []).hasAny([uid()]);
-    }
-    function parentOfStudent(studentId) {
-      return signedIn() && exists(studentPath(studentId)) && parentLinked(studentDoc(studentId));
-    }
     match /parentSpeech/{studentId} {
+      // „Kokkuvõte vanemale” — the speech part of the last summary sent (owner 2026-12-09, PR 1639 mockup): one document
+      // per card, plain numbers only (the level month by month, three lines) + the „Mis muutus” sentences as sent. Only
+      // the card's PARENT reads it (not the student, not teachers); only an admin writes it (when sending the summary),
+      // never lessons left or prices. The history of what was sent stays in parentReports.
+      function parentLinked(student) {
+        return student.get('linkedParentId', '') == uid() || student.get('parentUid', '') == uid()
+          || student.get('guardianUid', '') == uid() || student.get('linkedParentIds', []).hasAny([uid()]);
+      }
+
+      function parentOfStudent(studentIdArg) {
+        return signedIn() && exists(studentPath(studentIdArg)) && parentLinked(studentDoc(studentIdArg));
+      }
+
       allow read: if isAdmin() || parentOfStudent(studentId);
       allow create, update: if isAdmin()
         && request.resource.data.keys().hasOnly(['studentId', 'month', 'language', 'speech', 'changes', 'sentAt', 'byUid', 'byName'])
@@ -2462,26 +2099,27 @@ service cloud.firestore {
         && request.resource.data.months.matches('^[0-9,-]{2,23}$');
     }
 
-    // „Keeleoskus” curve (owner 2026-11-04): one measured point of the learner's proficiency toward a level, in %.
-    // `progressPoints/{id}` { studentId, date 'YYYY-MM-DD', level, percent 0–100, kind estimate|exam|teacher, label,
-    // createdBy, createdByName, createdAt, updatedAt }. Written only by an admin or the student's own teacher (the
-    // teacher changes / deletes only his own points); read by them, the student and the linked parents.
-    function progressPointValid(data) {
-      return data.keys().hasOnly(['studentId', 'date', 'level', 'percent', 'kind', 'label', 'createdBy', 'createdByName', 'createdAt', 'updatedAt'])
-        && data.keys().hasAll(['studentId', 'date', 'level', 'percent', 'kind', 'createdBy', 'createdAt'])
-        && data.studentId is string && data.studentId.size() > 0 && data.studentId.size() <= 200
-        && data.date is string && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && data.level in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
-        && (data.percent is int || data.percent is float) && data.percent >= 0 && data.percent <= 100
-        && data.kind in ['estimate', 'exam', 'teacher']
-        && data.get('label', '') is string && data.get('label', '').size() <= 80
-        && data.get('createdByName', '') is string && data.get('createdByName', '').size() <= 160
-        && data.createdBy is string
-        && data.createdAt is string && data.createdAt.size() <= 40
-        && data.get('updatedAt', '') is string && data.get('updatedAt', '').size() <= 40
-        && staffCanAccessStudent(data.studentId);
-    }
     match /progressPoints/{pointId} {
+      // „Keeleoskus” curve (owner 2026-11-04): one measured point of the learner's proficiency toward a level, in %.
+      // `progressPoints/{id}` { studentId, date 'YYYY-MM-DD', level, percent 0–100, kind estimate|exam|teacher, label,
+      // createdBy, createdByName, createdAt, updatedAt }. Written only by an admin or the student's own teacher (the
+      // teacher changes / deletes only his own points); read by them, the student and the linked parents.
+      function progressPointValid(data) {
+        return data.keys().hasOnly(['studentId', 'date', 'level', 'percent', 'kind', 'label', 'createdBy', 'createdByName', 'createdAt', 'updatedAt'])
+          && data.keys().hasAll(['studentId', 'date', 'level', 'percent', 'kind', 'createdBy', 'createdAt'])
+          && data.studentId is string && data.studentId.size() > 0 && data.studentId.size() <= 200
+          && data.date is string && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && data.level in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
+          && (data.percent is int || data.percent is float) && data.percent >= 0 && data.percent <= 100
+          && data.kind in ['estimate', 'exam', 'teacher']
+          && data.get('label', '') is string && data.get('label', '').size() <= 80
+          && data.get('createdByName', '') is string && data.get('createdByName', '').size() <= 160
+          && data.createdBy is string
+          && data.createdAt is string && data.createdAt.size() <= 40
+          && data.get('updatedAt', '') is string && data.get('updatedAt', '').size() <= 40
+          && staffCanAccessStudent(data.studentId);
+      }
+
       allow read: if staffCanAccessStudent(resource.data.studentId) || ownsStudent(resource.data.studentId);
       allow create: if progressPointValid(request.resource.data) && request.resource.data.createdBy == uid();
       allow update: if staffCanAccessStudent(resource.data.studentId)
@@ -2493,6 +2131,23 @@ service cloud.firestore {
     }
 
     match /lessonSummaries/{invitationId} {
+      // What the student and parents see after a Live Classroom lesson; written by the lesson's teacher when it ends.
+      function lessonSummaryValid(data, invitationIdArg) {
+        let invitation = get(/databases/$(database)/documents/liveLessonInvitations/$(invitationIdArg)).data;
+        return data.keys().hasOnly(['invitationId', 'studentId', 'teacherUid', 'teacherName', 'title', 'subject',
+            'startedAt', 'endedAt', 'note', 'pages', 'updatedAt'])
+          && data.invitationId == invitationIdArg
+          && data.teacherUid == uid()
+          && data.studentId is string
+          && data.get('teacherName', '') is string && data.get('teacherName', '').size() <= 160
+          && data.get('title', '') is string && data.get('title', '').size() <= 200
+          && data.get('subject', '') is string && data.get('subject', '').size() <= 200
+          && data.get('note', '') is string && data.get('note', '').size() <= 2000
+          && data.get('pages', []) is list && data.get('pages', []).size() <= 40
+          && invitation.teacherUid == uid()
+          && invitation.studentId == data.studentId;
+      }
+
       allow read: if isStaff() || ownsStudent(resource.data.studentId);
       allow create: if isStaff()
         && exists(/databases/$(database)/documents/liveLessonInvitations/$(invitationId))
@@ -2539,15 +2194,15 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // petLessonStats.hidden: every value is an old one or { byUid: the writer, at: request.time }
-    function hiddenOk(after, before) {
-      return after is map && after.size() <= 10
-        && after.values().hasOnly(before.values().concat([{ 'byUid': uid(), 'at': request.time }]));
-    }
-
     // The learner's pet: the simple numbers of a recorded lesson and the learner's own corrected sentences, written by
     // the school Mac (never the teacher's AI summary). The learner reads his own; staff read them for the pet preview.
     match /petLessonStats/{lessonId} {
+      // petLessonStats.hidden: every value is an old one or { byUid: the writer, at: request.time }
+      function hiddenOk(after, before) {
+        return after is map && after.size() <= 10
+          && after.values().hasOnly(before.values().concat([{ 'byUid': uid(), 'at': request.time }]));
+      }
+
       allow read: if isStaff() || (signedIn() && resource.data.studentUid == uid());
       // „Harjutusse lähevad” (owner 2026-12-09): the admin or the lesson's teacher turns a sentence off or on.
       // Only `hidden` { key: { byUid, at } } (≤ 10) changes; a new value is the writer's uid + serverTimestamp().
@@ -2578,6 +2233,18 @@ service cloud.firestore {
     }
 
     match /liveGroupRooms/{roomId} {
+      function liveGroupOpenParticipant(roomIdArg) {
+        return liveGroupParticipant(roomIdArg) && get(liveGroupRoomPath(roomIdArg)).data.status == 'open';
+      }
+
+      function validLiveGroupMembers(data) {
+        return data.memberUids is list
+          && data.memberUids.size() >= 1
+          && data.memberUids.size() <= 4
+          && data.members is list
+          && data.members.size() == data.memberUids.size();
+      }
+
       allow read: if isAdmin()
         || (signedIn() && resource.data.teacherUid == uid())
         || (signedIn() && resource.data.memberUids.hasAny([uid()]));
@@ -2661,6 +2328,13 @@ service cloud.firestore {
     // The group board of a group room: everyone in the room draws and writes; teacher materials (images/PDFs) stay
     // staff-only like on a student's board.
     match /groupBoards/{roomId} {
+      // Element shape plus "only staff add images/PDFs", for rules that have already checked board access once.
+      // Students add their own photos too (owner, 2026-10-09): an image marked byStudent, uploaded to the board's
+      // student folder in Storage.
+      function whiteboardElementCreateValid(data) {
+        return whiteboardElementCreateValidAs(data, isAdmin() || isTeacher());
+      }
+
       allow read: if liveGroupParticipant(roomId);
       allow create, update: if liveGroupParticipant(roomId)
         && request.resource.data.updatedByUid == uid()
@@ -2724,6 +2398,100 @@ service cloud.firestore {
     }
 
     match /liveLessonInvitations/{invitationId} {
+      function teacherCanInviteStudent(studentId) {
+        return isAdmin()
+          || (
+            isTeacher()
+            && exists(studentPath(studentId))
+            && (
+              studentDoc(studentId).get('teacherUid', '') == uid()
+              || studentDoc(studentId).get('teacherUids', []).hasAny([uid()])
+            )
+          );
+      }
+
+      function liveGroupInvites(roomId, studentUid) {
+        return exists(liveGroupRoomPath(roomId))
+          && get(liveGroupRoomPath(roomId)).data.teacherUid == uid()
+          && get(liveGroupRoomPath(roomId)).data.status == 'open'
+          && get(liveGroupRoomPath(roomId)).data.memberUids.hasAny([studentUid]);
+      }
+
+      function canUseLiveLessonInvitation(invitationIdArg) {
+        return signedIn()
+          && exists(liveLessonInvitationPath(invitationIdArg))
+          && get(liveLessonInvitationPath(invitationIdArg)).data.status == 'accepted'
+          && (
+            get(liveLessonInvitationPath(invitationIdArg)).data.teacherUid == uid()
+            || get(liveLessonInvitationPath(invitationIdArg)).data.studentUid == uid()
+          );
+      }
+
+      function canReadLiveLessonRoom(invitationIdArg) {
+        return signedIn()
+          && exists(liveLessonInvitationPath(invitationIdArg))
+          && get(liveLessonInvitationPath(invitationIdArg)).data.status in ['accepted', 'closed']
+          && (
+            get(liveLessonInvitationPath(invitationIdArg)).data.teacherUid == uid()
+            || get(liveLessonInvitationPath(invitationIdArg)).data.studentUid == uid()
+          );
+      }
+
+      function validLiveLessonWhiteboardStroke(data) {
+        return data is map
+          && data.keys().hasOnly([
+            'type',
+            'points',
+            'color',
+            'strokeWidth',
+            'updatedAt',
+            'updatedByUid',
+            'updatedByName',
+            'lastClientId',
+            'revision'
+          ])
+          && data.keys().hasAll([
+            'type',
+            'points',
+            'color',
+            'strokeWidth',
+            'updatedAt',
+            'updatedByUid',
+            'updatedByName',
+            'lastClientId',
+            'revision'
+          ])
+          && data.type == 'stroke'
+          && data.points is list
+          && data.points.size() >= 2
+          && data.points.size() <= 800
+          && data.color is string
+          && data.color.size() > 0
+          && data.color.size() <= 32
+          && data.strokeWidth is number
+          && data.strokeWidth > 0
+          && data.strokeWidth <= 40
+          && data.updatedAt == request.time
+          && data.updatedByUid == uid()
+          && data.updatedByName is string
+          && data.updatedByName.size() <= 160
+          && data.lastClientId is string
+          && data.lastClientId.size() > 0
+          && data.lastClientId.size() <= 120
+          && data.revision == 1;
+      }
+
+      function liveLessonSignalRoleMatches(invitationIdArg, role) {
+        return (
+            role == 'teacher'
+            && get(liveLessonInvitationPath(invitationIdArg)).data.teacherUid == uid()
+          )
+          || (
+            role == 'student'
+            && get(liveLessonInvitationPath(invitationIdArg)).data.studentUid == uid()
+          );
+      }
+
       allow read: if isAdmin()
         || (signedIn() && resource.data.teacherUid == uid())
         || (signedIn() && resource.data.studentUid == uid());
@@ -3018,20 +2786,6 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // „Õppesuunad” (owner 2026-10-24: „самому ставить учебные направления”): the school's list of study directions,
-    // kept by the administrator in Seaded; staff and finance read it to choose a subject. Never deleted, only archived.
-    function studyDirectionValid(data) {
-      return data.keys().hasOnly(['name', 'shortLabel', 'color', 'levels', 'aliases', 'status', 'order', 'createdAt',
-          'updatedAt', 'updatedByUid', 'updatedByName'])
-        && data.name is string && data.name.size() > 0 && data.name.size() <= 80
-        && data.get('shortLabel', '') is string && data.get('shortLabel', '').size() <= 6
-        && data.get('color', '') is string && (data.get('color', '') == '' || data.get('color', '').matches('^#[0-9a-fA-F]{6}$'))
-        && data.get('levels', []) is list && data.get('levels', []).size() <= 30
-        && data.get('aliases', []) is list && data.get('aliases', []).size() <= 20
-        && data.status in ['active', 'archived']
-        && data.get('order', 0) is int && data.get('order', 0) >= 0 && data.get('order', 0) <= 999
-        && data.updatedByUid == uid();
-    }
     // „Planeerija” (owner 2026-10-25): one record per „Kinnita ajakava” — which weekly lessons it created for which
     // students (the schedule e-mail reads it on the server). The administrator creates it once, with fixed keys;
     // nobody changes or deletes it from the app (the server updates its status with the admin SDK).
@@ -3183,30 +2937,31 @@ service cloud.firestore {
         && request.resource.data.updatedByUid == uid();
       allow delete: if false;
     }
-    // „Kampaaniad” (owner 2026-10-27): offers, ad campaigns and events prepared by the administrator; archived, never deleted
-    function campaignValid(data) {
-      return data.keys().hasOnly(['title', 'kind', 'status', 'startDate', 'endDate', 'audience', 'offer', 'goal', 'targetSignups', 'signups',
-          'budgetCents', 'spentCents', 'groupId', 'channels', 'posts', 'checklist', 'notes', 'createdAt', 'createdByUid', 'createdByName', 'updatedAt'])
-        && data.title is string && data.title.size() > 0 && data.title.size() <= 120
-        && data.kind in ['offer', 'ad', 'event']
-        && data.status in ['idea', 'preparing', 'ready', 'live', 'done', 'archived']
-        && data.startDate is string && data.startDate.size() <= 10
-        && data.endDate is string && data.endDate.size() <= 10
-        && data.audience is string && data.audience.size() <= 300
-        && data.offer is string && data.offer.size() <= 1000
-        && data.goal is string && data.goal.size() <= 300
-        && data.notes is string && data.notes.size() <= 3000
-        && data.targetSignups is int && data.targetSignups >= 0
-        && data.signups is int && data.signups >= 0
-        && data.budgetCents is int && data.budgetCents >= 0
-        && data.spentCents is int && data.spentCents >= 0
-        && data.groupId is string && data.groupId.size() <= 128
-        && data.channels is list && data.channels.size() <= 6
-        && data.posts is list && data.posts.size() <= 30
-        && data.checklist is list && data.checklist.size() <= 40
-        && data.createdAt is string && data.createdByUid is string && data.createdByName is string && data.updatedAt is string;
-    }
     match /campaigns/{campaignId} {
+      // „Kampaaniad” (owner 2026-10-27): offers, ad campaigns and events prepared by the administrator; archived, never deleted
+      function campaignValid(data) {
+        return data.keys().hasOnly(['title', 'kind', 'status', 'startDate', 'endDate', 'audience', 'offer', 'goal', 'targetSignups', 'signups',
+            'budgetCents', 'spentCents', 'groupId', 'channels', 'posts', 'checklist', 'notes', 'createdAt', 'createdByUid', 'createdByName', 'updatedAt'])
+          && data.title is string && data.title.size() > 0 && data.title.size() <= 120
+          && data.kind in ['offer', 'ad', 'event']
+          && data.status in ['idea', 'preparing', 'ready', 'live', 'done', 'archived']
+          && data.startDate is string && data.startDate.size() <= 10
+          && data.endDate is string && data.endDate.size() <= 10
+          && data.audience is string && data.audience.size() <= 300
+          && data.offer is string && data.offer.size() <= 1000
+          && data.goal is string && data.goal.size() <= 300
+          && data.notes is string && data.notes.size() <= 3000
+          && data.targetSignups is int && data.targetSignups >= 0
+          && data.signups is int && data.signups >= 0
+          && data.budgetCents is int && data.budgetCents >= 0
+          && data.spentCents is int && data.spentCents >= 0
+          && data.groupId is string && data.groupId.size() <= 128
+          && data.channels is list && data.channels.size() <= 6
+          && data.posts is list && data.posts.size() <= 30
+          && data.checklist is list && data.checklist.size() <= 40
+          && data.createdAt is string && data.createdByUid is string && data.createdByName is string && data.updatedAt is string;
+      }
+
       allow read: if isAdmin();
       allow create: if isAdmin() && campaignValid(request.resource.data) && request.resource.data.createdByUid == uid();
       allow update: if isAdmin() && campaignValid(request.resource.data)
@@ -3235,6 +2990,21 @@ service cloud.firestore {
     }
 
     match /studyDirections/{directionId} {
+      // „Õppesuunad” (owner 2026-10-24: „самому ставить учебные направления”): the school's list of study directions,
+      // kept by the administrator in Seaded; staff and finance read it to choose a subject. Never deleted, only archived.
+      function studyDirectionValid(data) {
+        return data.keys().hasOnly(['name', 'shortLabel', 'color', 'levels', 'aliases', 'status', 'order', 'createdAt',
+            'updatedAt', 'updatedByUid', 'updatedByName'])
+          && data.name is string && data.name.size() > 0 && data.name.size() <= 80
+          && data.get('shortLabel', '') is string && data.get('shortLabel', '').size() <= 6
+          && data.get('color', '') is string && (data.get('color', '') == '' || data.get('color', '').matches('^#[0-9a-fA-F]{6}$'))
+          && data.get('levels', []) is list && data.get('levels', []).size() <= 30
+          && data.get('aliases', []) is list && data.get('aliases', []).size() <= 20
+          && data.status in ['active', 'archived']
+          && data.get('order', 0) is int && data.get('order', 0) >= 0 && data.get('order', 0) <= 999
+          && data.updatedByUid == uid();
+      }
+
       allow read: if isStaff() || isFinance();
       allow create, update: if isAdmin() && studyDirectionValid(request.resource.data);
       allow delete: if false;
@@ -3248,81 +3018,81 @@ service cloud.firestore {
       allow read, write: if isStaff();
     }
 
-    // „Väljamaksed” on /finance/payroll (owner 2026-11-09: one teacher-pay figure per month with a „paid out” mark).
-    // Doc id `{YYYY-MM}_{teacherUid}`. Only the administrator marks or undoes; the bookkeeper may read; the teacher never
-    // reads it (activityLog gets a line without the amount). Never deleted: an undo sets status „cancelled” (the mark
-    // itself unchanged) and `history` is append-only, its last line written by the caller.
-    function payoutActor(value) {
-      return value is map
-        && value.keys().hasOnly(['uid', 'name'])
-        && value.uid == uid()
-        && value.name is string
-        && value.name.size() <= 160;
-    }
-
-    function payoutHistoryAppended(data, action) {
-      return data.history is list
-        && data.history.size() >= 1
-        && data.history.size() <= 100
-        && (resource == null
-          ? data.history.size() == 1
-          : (data.history.size() == resource.data.history.size() + 1
-            && data.history[0:resource.data.history.size()] == resource.data.history))
-        && data.history[data.history.size() - 1] is map
-        && data.history[data.history.size() - 1].keys().hasOnly(['action', 'amountCents', 'paidAt', 'method', 'note', 'byUid', 'byName', 'atIso'])
-        && data.history[data.history.size() - 1].action == action
-        && data.history[data.history.size() - 1].byUid == uid()
-        && data.history[data.history.size() - 1].amountCents == data.amountCents
-        && data.history[data.history.size() - 1].note is string
-        && data.history[data.history.size() - 1].note.size() <= 500
-        && data.history[data.history.size() - 1].atIso is string
-        && data.history[data.history.size() - 1].atIso.size() <= 40;
-    }
-
-    function validPayoutMark(payoutId) {
-      let data = request.resource.data;
-      return data.keys().hasOnly(['teacherUid', 'teacherName', 'month', 'status', 'amountCents', 'paidAt', 'method', 'note', 'markedBy', 'markedAtIso', 'history'])
-        && data.keys().hasAll(['teacherUid', 'month', 'status', 'amountCents', 'paidAt', 'markedBy', 'markedAtIso', 'history'])
-        && (resource == null || resource.data.status == 'cancelled')
-        && data.status == 'paid'
-        && data.teacherUid is string
-        && data.teacherUid.size() > 0
-        && data.teacherUid.size() <= 128
-        && data.month is string
-        && data.month.matches('^20[0-9]{2}-(0[1-9]|1[0-2])$')
-        && payoutId == data.month + '_' + data.teacherUid
-        && data.get('teacherName', '') is string
-        && data.get('teacherName', '').size() <= 160
-        && data.amountCents is int
-        && data.amountCents > 0
-        && data.amountCents <= 10000000
-        && data.paidAt is string
-        && data.paidAt.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
-        && data.get('method', '') in ['', 'pank', 'sularaha', 'muu']
-        && data.get('note', '') is string
-        && data.get('note', '').size() <= 500
-        && payoutActor(data.markedBy)
-        && data.markedAtIso is string
-        && data.markedAtIso.size() <= 40
-        && payoutHistoryAppended(data, 'paid');
-    }
-
-    function validPayoutUndo() {
-      let data = request.resource.data;
-      return resource != null
-        && resource.data.status == 'paid'
-        && data.status == 'cancelled'
-        && data.diff(resource.data).affectedKeys().hasOnly(['status', 'cancelledBy', 'cancelledAtIso', 'cancelReason', 'history'])
-        && payoutActor(data.cancelledBy)
-        && data.cancelledAtIso is string
-        && data.cancelledAtIso.size() <= 40
-        && data.cancelReason is string
-        && data.cancelReason.size() >= 3
-        && data.cancelReason.size() <= 500
-        && payoutHistoryAppended(data, 'cancelled');
-    }
-
     match /teacherPayouts/{payoutId} {
+      // „Väljamaksed” on /finance/payroll (owner 2026-11-09: one teacher-pay figure per month with a „paid out” mark).
+      // Doc id `{YYYY-MM}_{teacherUid}`. Only the administrator marks or undoes; the bookkeeper may read; the teacher never
+      // reads it (activityLog gets a line without the amount). Never deleted: an undo sets status „cancelled” (the mark
+      // itself unchanged) and `history` is append-only, its last line written by the caller.
+      function payoutActor(value) {
+        return value is map
+          && value.keys().hasOnly(['uid', 'name'])
+          && value.uid == uid()
+          && value.name is string
+          && value.name.size() <= 160;
+      }
+
+      function payoutHistoryAppended(data, action) {
+        return data.history is list
+          && data.history.size() >= 1
+          && data.history.size() <= 100
+          && (resource == null
+            ? data.history.size() == 1
+            : (data.history.size() == resource.data.history.size() + 1
+              && data.history[0:resource.data.history.size()] == resource.data.history))
+          && data.history[data.history.size() - 1] is map
+          && data.history[data.history.size() - 1].keys().hasOnly(['action', 'amountCents', 'paidAt', 'method', 'note', 'byUid', 'byName', 'atIso'])
+          && data.history[data.history.size() - 1].action == action
+          && data.history[data.history.size() - 1].byUid == uid()
+          && data.history[data.history.size() - 1].amountCents == data.amountCents
+          && data.history[data.history.size() - 1].note is string
+          && data.history[data.history.size() - 1].note.size() <= 500
+          && data.history[data.history.size() - 1].atIso is string
+          && data.history[data.history.size() - 1].atIso.size() <= 40;
+      }
+
+      function validPayoutMark(payoutIdArg) {
+        let data = request.resource.data;
+        return data.keys().hasOnly(['teacherUid', 'teacherName', 'month', 'status', 'amountCents', 'paidAt', 'method', 'note', 'markedBy', 'markedAtIso', 'history'])
+          && data.keys().hasAll(['teacherUid', 'month', 'status', 'amountCents', 'paidAt', 'markedBy', 'markedAtIso', 'history'])
+          && (resource == null || resource.data.status == 'cancelled')
+          && data.status == 'paid'
+          && data.teacherUid is string
+          && data.teacherUid.size() > 0
+          && data.teacherUid.size() <= 128
+          && data.month is string
+          && data.month.matches('^20[0-9]{2}-(0[1-9]|1[0-2])$')
+          && payoutIdArg == data.month + '_' + data.teacherUid
+          && data.get('teacherName', '') is string
+          && data.get('teacherName', '').size() <= 160
+          && data.amountCents is int
+          && data.amountCents > 0
+          && data.amountCents <= 10000000
+          && data.paidAt is string
+          && data.paidAt.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
+          && data.get('method', '') in ['', 'pank', 'sularaha', 'muu']
+          && data.get('note', '') is string
+          && data.get('note', '').size() <= 500
+          && payoutActor(data.markedBy)
+          && data.markedAtIso is string
+          && data.markedAtIso.size() <= 40
+          && payoutHistoryAppended(data, 'paid');
+      }
+
+      function validPayoutUndo() {
+        let data = request.resource.data;
+        return resource != null
+          && resource.data.status == 'paid'
+          && data.status == 'cancelled'
+          && data.diff(resource.data).affectedKeys().hasOnly(['status', 'cancelledBy', 'cancelledAtIso', 'cancelReason', 'history'])
+          && payoutActor(data.cancelledBy)
+          && data.cancelledAtIso is string
+          && data.cancelledAtIso.size() <= 40
+          && data.cancelReason is string
+          && data.cancelReason.size() >= 3
+          && data.cancelReason.size() <= 500
+          && payoutHistoryAppended(data, 'cancelled');
+      }
+
       allow read: if isAdmin() || isFinance();
       allow create, update: if isAdmin() && (validPayoutMark(payoutId) || validPayoutUndo());
       allow delete: if false;
@@ -3342,15 +3112,15 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
-    // finance entries (finance.* / invoice.* / payment.* / expense.* / accounting.*) are read by admin / finance only
-    // (review 2026-11-11: old finance.revenue_plan_updated entries carry lesson prices); the rest by staff. No client
-    // lists activityLog; a staff query must not return a finance entry (rules are not filters).
-    function financeActivity(data) {
-      return data.get('type', '') is string
-        && data.get('type', '').matches('^(finance|invoice|payment|expense|accounting)[.].*');
-    }
-
     match /activityLog/{entryId} {
+      // finance entries (finance.* / invoice.* / payment.* / expense.* / accounting.*) are read by admin / finance only
+      // (review 2026-11-11: old finance.revenue_plan_updated entries carry lesson prices); the rest by staff. No client
+      // lists activityLog; a staff query must not return a finance entry (rules are not filters).
+      function financeActivity(data) {
+        return data.get('type', '') is string
+          && data.get('type', '').matches('^(finance|invoice|payment|expense|accounting)[.].*');
+      }
+
       allow read: if isAdmin() || (isFinance() && financeActivity(resource.data)) || (isStaff() && !financeActivity(resource.data));
       allow create: if member()
         && request.resource.data.byUid == uid()
@@ -3382,30 +3152,30 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // The course is the school's own material (owner 2026-10-12: protect it from being spread): only staff and approved
-    // students linked to a student card read it. „signedIn()” alone let any self-made account without a profile
-    // download every lesson.
-    function courseReader() {
-      return isStaff()
-        || (signedIn() && hasUserDoc(uid())
-          && get(userPath(uid())).data.get('role', '') == 'student'
-          && get(userPath(uid())).data.get('linkedStudentIds', []).size() > 0);
-    }
-
-    // a teacher's save of the Õpik page: a draft waiting for the admin („Ootab avaldamist”); what students see (the
-    // published copy) stays exactly as it was, and only an admin can mark a change turned down
-    function opikTeacherSave() {
-      let next = request.resource.data;
-      let before = resource == null ? {} : resource.data;
-      return next.get('worksheetDocStatus', 'draft') == 'draft'
-        && next.get('publishedWorksheetDoc', null) == before.get('publishedWorksheetDoc', null)
-        && next.get('publishedWorksheetDocVersion', null) == before.get('publishedWorksheetDocVersion', null)
-        && next.get('publishedWorksheetDocUpdatedAt', null) == before.get('publishedWorksheetDocUpdatedAt', null)
-        && next.get('review', {}).get('state', 'pending') == 'pending'
-        && next.get('review', {}).get('byUid', uid()) == uid();
-    }
-
     match /curriculumLessons/{lessonId} {
+      // The course is the school's own material (owner 2026-10-12: protect it from being spread): only staff and approved
+      // students linked to a student card read it. „signedIn()” alone let any self-made account without a profile
+      // download every lesson.
+      function courseReader() {
+        return isStaff()
+          || (signedIn() && hasUserDoc(uid())
+            && get(userPath(uid())).data.get('role', '') == 'student'
+            && get(userPath(uid())).data.get('linkedStudentIds', []).size() > 0);
+      }
+
+      // a teacher's save of the Õpik page: a draft waiting for the admin („Ootab avaldamist”); what students see (the
+      // published copy) stays exactly as it was, and only an admin can mark a change turned down
+      function opikTeacherSave() {
+        let next = request.resource.data;
+        let before = resource == null ? {} : resource.data;
+        return next.get('worksheetDocStatus', 'draft') == 'draft'
+          && next.get('publishedWorksheetDoc', null) == before.get('publishedWorksheetDoc', null)
+          && next.get('publishedWorksheetDocVersion', null) == before.get('publishedWorksheetDocVersion', null)
+          && next.get('publishedWorksheetDocUpdatedAt', null) == before.get('publishedWorksheetDocUpdatedAt', null)
+          && next.get('review', {}).get('state', 'pending') == 'pending'
+          && next.get('review', {}).get('byUid', uid()) == uid();
+      }
+
       allow read: if courseReader();
       allow write: if isStaff();
 
@@ -3531,24 +3301,6 @@ service cloud.firestore {
       allow write: if isStaff();
     }
 
-    // One persistent canvas per student. Admin always has access. A teacher
-    // may open a board only for a student they own (same teacherUid scoping
-    // rule used everywhere else once the migration flag is enforced, with
-    // the same permissive name-matching fallback during migration). The
-    // linked student/parent can always reach their own board.
-    //
-    // Each drawn object is its OWN document in the elements subcollection —
-    // whiteboards/{studentId}/elements/{elementId} — so two people editing
-    // different objects at once can never overwrite each other; only two
-    // simultaneous edits to the SAME object fall back to Firestore's normal
-    // last-write-wins, which is the deliberately simple model here (no CRDT).
-    function whiteboardAccessAllowed(studentId) {
-      return isAdmin()
-        || (isTeacher() && exists(studentPath(studentId)) && teacherCanRead(studentDoc(studentId)))
-        || ownsStudent(studentId)
-        || liveGuestFor(studentId);
-    }
-
     // Firestore rules cannot cheaply validate every point in a stroke's
     // point list, so this caps the point count and overall shape of each
     // element type; per-point numeric shape is left to the client plus
@@ -3659,60 +3411,6 @@ service cloud.firestore {
         );
     }
 
-    // Lesson-scoped board pages live alongside the one persistent board
-    // above: same student, same access rule, but their own subcollection so
-    // the always-on canvas is never touched by lesson-page reads/writes.
-    // Creating/completing pages is a teaching action (staff only); anyone
-    // with board access can still read them and draw on their elements,
-    // same as the persistent board.
-    function whiteboardStaffAction(studentId) {
-      return isAdmin() || (isTeacher() && whiteboardAccessAllowed(studentId));
-    }
-
-    // Access is checked once: whiteboardStaffAction() would evaluate whiteboardAccessAllowed() a second time and a
-    // teacher's image/PDF create then hit Firestore's 1000-expression limit (permission-denied). With access already
-    // granted, "staff action" is exactly admin or teacher.
-    function whiteboardElementCreateAllowed(studentId, data) {
-      let admin = isAdmin();
-      let teacher = isTeacher();
-      return whiteboardAccessAs(studentId, admin, teacher)
-        && whiteboardElementCreateValidAs(data, admin || teacher);
-    }
-
-    // Board access with the caller's roles already known: every isAdmin()/isTeacher() costs many expressions, and
-    // board writes sit close to Firestore's 1000-expression limit (a teacher's image on a lesson page).
-    function whiteboardAccessAs(studentId, admin, teacher) {
-      return admin
-        || (
-          teacher
-          && exists(studentPath(studentId))
-          && (
-            studentDoc(studentId).get('teacherUid', '') == uid()
-            || studentDoc(studentId).get('teacherUids', []).hasAny([uid()])
-          )
-        )
-        || ownsStudent(studentId)
-        || liveGuestFor(studentId);
-    }
-
-    function whiteboardPageElementCreateAllowed(studentId, pageId, data) {
-      let admin = isAdmin();
-      let teacher = isTeacher();
-      return whiteboardAccessAs(studentId, admin, teacher)
-        && (
-          (lessonPageLive(studentId, pageId) && whiteboardElementCreateValidAs(data, admin || teacher))
-          || ((admin || teacher) && snapshotPageActive(studentId, pageId) && validWhiteboardElement(data))
-        );
-    }
-
-    function whiteboardPageElementUpdateAllowed(studentId, pageId, before, after) {
-      let admin = isAdmin();
-      let teacher = isTeacher();
-      return whiteboardAccessAs(studentId, admin, teacher)
-        && lessonPageLive(studentId, pageId)
-        && whiteboardElementUpdateValid(before, after, admin || teacher);
-    }
-
     function whiteboardMaterialSourceUnchanged(before, after) {
       return after.type == before.type
         && after.get('url', '') == before.get('url', '')
@@ -3758,26 +3456,6 @@ service cloud.firestore {
         );
     }
 
-    function whiteboardElementUpdateAllowed(studentId, before, after) {
-      let admin = isAdmin();
-      let teacher = isTeacher();
-      return whiteboardAccessAs(studentId, admin, teacher)
-        && whiteboardElementUpdateValid(before, after, admin || teacher);
-    }
-
-    function whiteboardElementDeleteAllowed(studentId, data) {
-      return whiteboardAccessAllowed(studentId)
-        && data.get('locked', false) != true
-        && whiteboardMaterialStaffOnly(data);
-    }
-
-    // Element shape plus "only staff add images/PDFs", for rules that have already checked board access once.
-    // Students add their own photos too (owner, 2026-10-09): an image marked byStudent, uploaded to the board's
-    // student folder in Storage.
-    function whiteboardElementCreateValid(data) {
-      return whiteboardElementCreateValidAs(data, isAdmin() || isTeacher());
-    }
-
     function whiteboardElementCreateValidAs(data, staff) {
       return validWhiteboardElement(data)
         && (
@@ -3789,23 +3467,6 @@ service cloud.firestore {
           )
           || staff
         );
-    }
-
-    function lessonPagePath(studentId, pageId) {
-      return /databases/$(database)/documents/whiteboards/$(studentId)/lessonPages/$(pageId);
-    }
-
-    // Lesson page state only; board access is checked once by the caller (checking it again for every helper made
-    // teacher writes on lesson pages exceed Firestore's 1000-expression limit).
-    function lessonPageLive(studentId, pageId) {
-      return exists(lessonPagePath(studentId, pageId))
-        && get(lessonPagePath(studentId, pageId)).data.isSnapshot != true;
-    }
-
-    function snapshotPageActive(studentId, pageId) {
-      return exists(lessonPagePath(studentId, pageId))
-        && get(lessonPagePath(studentId, pageId)).data.isSnapshot == true
-        && get(lessonPagePath(studentId, pageId)).data.status == 'active';
     }
 
     function validLessonPage(data) {
@@ -3837,6 +3498,108 @@ service cloud.firestore {
     }
 
     match /whiteboards/{studentId} {
+      // One persistent canvas per student. Admin always has access. A teacher
+      // may open a board only for a student they own (same teacherUid scoping
+      // rule used everywhere else once the migration flag is enforced, with
+      // the same permissive name-matching fallback during migration). The
+      // linked student/parent can always reach their own board.
+      //
+      // Each drawn object is its OWN document in the elements subcollection —
+      // whiteboards/{studentId}/elements/{elementId} — so two people editing
+      // different objects at once can never overwrite each other; only two
+      // simultaneous edits to the SAME object fall back to Firestore's normal
+      // last-write-wins, which is the deliberately simple model here (no CRDT).
+      function whiteboardAccessAllowed(studentIdArg) {
+        return isAdmin()
+          || (isTeacher() && exists(studentPath(studentIdArg)) && teacherCanRead(studentDoc(studentIdArg)))
+          || ownsStudent(studentIdArg)
+          || liveGuestFor(studentIdArg);
+      }
+
+      // Lesson-scoped board pages live alongside the one persistent board
+      // above: same student, same access rule, but their own subcollection so
+      // the always-on canvas is never touched by lesson-page reads/writes.
+      // Creating/completing pages is a teaching action (staff only); anyone
+      // with board access can still read them and draw on their elements,
+      // same as the persistent board.
+      function whiteboardStaffAction(studentIdArg) {
+        return isAdmin() || (isTeacher() && whiteboardAccessAllowed(studentIdArg));
+      }
+
+      // Access is checked once: whiteboardStaffAction() would evaluate whiteboardAccessAllowed() a second time and a
+      // teacher's image/PDF create then hit Firestore's 1000-expression limit (permission-denied). With access already
+      // granted, "staff action" is exactly admin or teacher.
+      function whiteboardElementCreateAllowed(studentIdArg, data) {
+        let admin = isAdmin();
+        let teacher = isTeacher();
+        return whiteboardAccessAs(studentIdArg, admin, teacher)
+          && whiteboardElementCreateValidAs(data, admin || teacher);
+      }
+
+      // Board access with the caller's roles already known: every isAdmin()/isTeacher() costs many expressions, and
+      // board writes sit close to Firestore's 1000-expression limit (a teacher's image on a lesson page).
+      function whiteboardAccessAs(studentIdArg, admin, teacher) {
+        return admin
+          || (
+            teacher
+            && exists(studentPath(studentIdArg))
+            && (
+              studentDoc(studentIdArg).get('teacherUid', '') == uid()
+              || studentDoc(studentIdArg).get('teacherUids', []).hasAny([uid()])
+            )
+          )
+          || ownsStudent(studentIdArg)
+          || liveGuestFor(studentIdArg);
+      }
+
+      function whiteboardPageElementCreateAllowed(studentIdArg, pageId, data) {
+        let admin = isAdmin();
+        let teacher = isTeacher();
+        return whiteboardAccessAs(studentIdArg, admin, teacher)
+          && (
+            (lessonPageLive(studentIdArg, pageId) && whiteboardElementCreateValidAs(data, admin || teacher))
+            || ((admin || teacher) && snapshotPageActive(studentIdArg, pageId) && validWhiteboardElement(data))
+          );
+      }
+
+      function whiteboardPageElementUpdateAllowed(studentIdArg, pageId, before, after) {
+        let admin = isAdmin();
+        let teacher = isTeacher();
+        return whiteboardAccessAs(studentIdArg, admin, teacher)
+          && lessonPageLive(studentIdArg, pageId)
+          && whiteboardElementUpdateValid(before, after, admin || teacher);
+      }
+
+      function whiteboardElementUpdateAllowed(studentIdArg, before, after) {
+        let admin = isAdmin();
+        let teacher = isTeacher();
+        return whiteboardAccessAs(studentIdArg, admin, teacher)
+          && whiteboardElementUpdateValid(before, after, admin || teacher);
+      }
+
+      function whiteboardElementDeleteAllowed(studentIdArg, data) {
+        return whiteboardAccessAllowed(studentIdArg)
+          && data.get('locked', false) != true
+          && whiteboardMaterialStaffOnly(data);
+      }
+
+      function lessonPagePath(studentIdArg, pageId) {
+        return /databases/$(database)/documents/whiteboards/$(studentIdArg)/lessonPages/$(pageId);
+      }
+
+      // Lesson page state only; board access is checked once by the caller (checking it again for every helper made
+      // teacher writes on lesson pages exceed Firestore's 1000-expression limit).
+      function lessonPageLive(studentIdArg, pageId) {
+        return exists(lessonPagePath(studentIdArg, pageId))
+          && get(lessonPagePath(studentIdArg, pageId)).data.isSnapshot != true;
+      }
+
+      function snapshotPageActive(studentIdArg, pageId) {
+        return exists(lessonPagePath(studentIdArg, pageId))
+          && get(lessonPagePath(studentIdArg, pageId)).data.isSnapshot == true
+          && get(lessonPagePath(studentIdArg, pageId)).data.status == 'active';
+      }
+
       // The parent document holds board metadata (schemaVersion, updatedAt)
       // and, only for boards created before the element-subcollection
       // migration, a legacy `elements` array kept around for one-time,
@@ -3905,38 +3668,40 @@ service cloud.firestore {
       }
     }
 
-    // E-mails to students and parents (docs/EMAIL_NOTIFICATIONS.md): Seaded → E-kirjad. Only the administrator reads
-    // and writes the settings (every type off until switched on); the log (no addresses) is read by the administrator
-    // and written only by the server. Jobs, preferences and the link key (learnerEmailJobs, learnerEmailRuns,
-    // emailPreferences, serverConfig) stay server-only (the closing match below).
-    function learnerEmailTypeOk(entry) {
-      return entry is map
-        && entry.keys().hasOnly(['enabled', 'enabledAt', 'subjectEt', 'subjectRu', 'introEt', 'introRu'])
-        && entry.keys().hasAll(['enabled', 'enabledAt', 'subjectEt', 'subjectRu', 'introEt', 'introRu'])
-        && entry.enabled is bool
-        && entry.enabledAt is string && entry.enabledAt.size() <= 40
-        && entry.subjectEt is string && entry.subjectEt.size() <= 200
-        && entry.subjectRu is string && entry.subjectRu.size() <= 200
-        && entry.introEt is string && entry.introEt.size() <= 1000
-        && entry.introRu is string && entry.introRu.size() <= 1000;
-    }
-    function learnerEmailSettingsOk(d) {
-      return d.keys().hasOnly(['dailyHour', 'siteAddress', 'types', 'updatedAt', 'updatedBy', 'updatedByName'])
-        && d.dailyHour is int && d.dailyHour >= 6 && d.dailyHour <= 21
-        && d.get('siteAddress', '') is string && d.get('siteAddress', '').size() <= 200
-        && d.types is map
-        && d.types.keys().hasOnly(['lessonReminder', 'lessonMoved', 'lessonCancelled', 'newSchedule', 'homeworkDue', 'homeworkChecked', 'announcement'])
-        && d.types.keys().hasAll(['lessonReminder', 'lessonMoved', 'lessonCancelled', 'newSchedule', 'homeworkDue', 'homeworkChecked', 'announcement'])
-        && learnerEmailTypeOk(d.types.lessonReminder)
-        && learnerEmailTypeOk(d.types.lessonMoved)
-        && learnerEmailTypeOk(d.types.lessonCancelled)
-        && learnerEmailTypeOk(d.types.newSchedule)
-        && learnerEmailTypeOk(d.types.homeworkDue)
-        && learnerEmailTypeOk(d.types.homeworkChecked)
-        && learnerEmailTypeOk(d.types.announcement)
-        && d.get('updatedBy', '') == uid();
-    }
     match /emailSettings/{settingsId} {
+      // E-mails to students and parents (docs/EMAIL_NOTIFICATIONS.md): Seaded → E-kirjad. Only the administrator reads
+      // and writes the settings (every type off until switched on); the log (no addresses) is read by the administrator
+      // and written only by the server. Jobs, preferences and the link key (learnerEmailJobs, learnerEmailRuns,
+      // emailPreferences, serverConfig) stay server-only (the closing match below).
+      function learnerEmailTypeOk(entry) {
+        return entry is map
+          && entry.keys().hasOnly(['enabled', 'enabledAt', 'subjectEt', 'subjectRu', 'introEt', 'introRu'])
+          && entry.keys().hasAll(['enabled', 'enabledAt', 'subjectEt', 'subjectRu', 'introEt', 'introRu'])
+          && entry.enabled is bool
+          && entry.enabledAt is string && entry.enabledAt.size() <= 40
+          && entry.subjectEt is string && entry.subjectEt.size() <= 200
+          && entry.subjectRu is string && entry.subjectRu.size() <= 200
+          && entry.introEt is string && entry.introEt.size() <= 1000
+          && entry.introRu is string && entry.introRu.size() <= 1000;
+      }
+
+      function learnerEmailSettingsOk(d) {
+        return d.keys().hasOnly(['dailyHour', 'siteAddress', 'types', 'updatedAt', 'updatedBy', 'updatedByName'])
+          && d.dailyHour is int && d.dailyHour >= 6 && d.dailyHour <= 21
+          && d.get('siteAddress', '') is string && d.get('siteAddress', '').size() <= 200
+          && d.types is map
+          && d.types.keys().hasOnly(['lessonReminder', 'lessonMoved', 'lessonCancelled', 'newSchedule', 'homeworkDue', 'homeworkChecked', 'announcement'])
+          && d.types.keys().hasAll(['lessonReminder', 'lessonMoved', 'lessonCancelled', 'newSchedule', 'homeworkDue', 'homeworkChecked', 'announcement'])
+          && learnerEmailTypeOk(d.types.lessonReminder)
+          && learnerEmailTypeOk(d.types.lessonMoved)
+          && learnerEmailTypeOk(d.types.lessonCancelled)
+          && learnerEmailTypeOk(d.types.newSchedule)
+          && learnerEmailTypeOk(d.types.homeworkDue)
+          && learnerEmailTypeOk(d.types.homeworkChecked)
+          && learnerEmailTypeOk(d.types.announcement)
+          && d.get('updatedBy', '') == uid();
+      }
+
       allow read: if isAdmin();
       allow create, update: if isAdmin() && settingsId == 'learner' && learnerEmailSettingsOk(request.resource.data);
       allow delete: if false;

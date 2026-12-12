@@ -17,6 +17,7 @@ import { useQuickPoll } from './useQuickPoll.js';
 import { pageSelectionText } from '../board/selectionText.js';
 import { groupSheetTabs } from './sheetTabs.js';
 import RoomWorksheetPanel, { RoomWorksheetContent } from '../worksheet-studio/RoomWorksheetPanel.jsx';
+import { LiveRoomActionsContext } from '../worksheet-studio/liveRoomActions.js';
 import { usePastSheets } from './usePastSheets.jsx';
 import MomentButton from './MomentButton.jsx';
 import { useRecentLessons } from './useRecentLessons.js';
@@ -320,6 +321,15 @@ export default function LiveRoom({
     ...(pollService ? { service: pollService } : {}),
   });
   const pollLive = Boolean(quick.poll && quick.poll.status !== 'closed');
+  // the teacher's block menu on the board's sheet (worksheet-studio/useLiveBlockMenu.jsx): the room's timer and notice
+  const startTimerRef = useRef(null);
+  startTimerRef.current = timer.actions.start;
+  const roomActions = useMemo(() => (teacher ? {
+    invitationId: invitation.id,
+    studentId: invitation.studentId,
+    startTimer: (ms, label) => startTimerRef.current?.(ms, label),
+    notify: setNotice,
+  } : null), [teacher, invitation.id, invitation.studentId]);
 
   // the sheet tabs (teacher and student alike): only the latest lesson's sheets; older ones in „Varasemad tunnid” (sheetTabs.js)
   const [openedOlder, setOpenedOlder] = useState(() => new Set());
@@ -608,7 +618,7 @@ export default function LiveRoom({
       {/* the board takes the whole width; the video tiles and drawers float over its right edge (owner, 2026-10-09) */}
       <div className="lr-body lr-body--float">
         <main className="lr-stage">
-          <StudentBoard
+          <LiveRoomActionsContext.Provider value={roomActions}><StudentBoard
             studentId={invitation.studentId}
             user={user}
             staff={teacher}
@@ -628,7 +638,7 @@ export default function LiveRoom({
             insetRight={insetRight}
             sheetTabs={sheetTabs}
             compactTabs={phone}
-          />
+          /></LiveRoomActionsContext.Provider>
           {/* the left column over the board (under the tab bar, above the zoom bar): countdown, the teacher's device
               warning and „Täna harjutada” stack one under another and stay left of the video windows */}
           <div className="lr-stack" style={insetRight ? { right: insetRight } : undefined}>

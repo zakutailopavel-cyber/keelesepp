@@ -43,6 +43,10 @@ echo "olemas"
 say "npm install"
 (cd "$HERE" && npm install --omit=dev --no-audit --no-fund)
 
+say "Kontaktitund: häälte eraldamise mudelid (sherpa-onnx, k2-fsa GitHub, ~33 MB)"
+# üks `room` rada → õpetaja / õpilane (diarize.js). Kui ei õnnestu, jääb klassitunni tekst kõnelejata („Klass”).
+sh "$HERE/models/download.sh" || echo "HOIATUS: häälte eraldamise mudeleid ei saanud alla laadida"
+
 say "Kõneprofiil: Python + EstNLTK 1.7.5 ($DATA/venv)"
 # „Kuidas õpilane räägib” (profile.py). Oma venv: Homebrew'i Python ei luba pip'i süsteemi paigaldada.
 # Kui see ei õnnestu, töötab transkribeerija edasi ilma profiilita (logis „speech profile skipped”).
