@@ -1573,26 +1573,48 @@ service cloud.firestore {
     }
 
     match /lessonRecordings/{recordingId} {
+      function recordingTeacherOwnsCard(studentId) {
+        return isAdmin()
+          || (
+            isTeacher()
+            && exists(studentPath(studentId))
+            && (
+              studentDoc(studentId).get('teacherUid', '') == uid()
+              || studentDoc(studentId).get('teacherUids', []).hasAny([uid()])
+            )
+          );
+      }
       // the student only sees that a lesson is being recorded right now (the room's indicator); the finished
       // recording and its transcript are for the teacher and admins only (owner, 2026-10-04)
       allow read: if isAdmin()
         || (signedIn() && resource.data.teacherUid == uid())
         || (signedIn() && resource.data.studentUid == uid() && resource.data.status == 'recording');
+      // „Salvesta tund klassis” (2026-12-11): a classroom lesson on the teacher's device, no invitation — one track
+      // `room`, the card's own teacher (or an admin), `studentUid` empty so the student never reads it
       allow create: if isStaff()
         && request.resource.data.keys().hasOnly([
           'invitationId', 'teacherUid', 'teacherName', 'studentId', 'studentUid', 'studentName',
-          'title', 'language', 'status', 'segments', 'startedAt', 'updatedAt'
+          'title', 'language', 'status', 'segments', 'startedAt', 'updatedAt', 'mode', 'tracks', 'scheduleId', 'occurrenceDate'
         ])
         && request.resource.data.teacherUid == uid()
         && request.resource.data.status == 'recording'
         && request.resource.data.segments == []
         && request.resource.data.language in ['et', 'en']
-        && recordingId.matches('^' + request.resource.data.invitationId + '_[0-9]+$')
-        && exists(/databases/$(database)/documents/liveLessonInvitations/$(request.resource.data.invitationId))
-        && get(/databases/$(database)/documents/liveLessonInvitations/$(request.resource.data.invitationId)).data.teacherUid == uid()
-        && get(/databases/$(database)/documents/liveLessonInvitations/$(request.resource.data.invitationId)).data.status == 'accepted'
-        && get(/databases/$(database)/documents/liveLessonInvitations/$(request.resource.data.invitationId)).data.studentId == request.resource.data.studentId
-        && get(/databases/$(database)/documents/liveLessonInvitations/$(request.resource.data.invitationId)).data.studentUid == request.resource.data.studentUid
+        && (
+          (request.resource.data.get('mode', '') == 'classroom'
+            && request.resource.data.tracks == ['room']
+            && request.resource.data.studentUid == ''
+            && !('invitationId' in request.resource.data)
+            && request.resource.data.get('scheduleId', '').size() <= 200
+            && recordingId.matches('^class_' + request.resource.data.studentId + '_[0-9]+$')
+            && recordingTeacherOwnsCard(request.resource.data.studentId))
+          || (!('mode' in request.resource.data)
+            && recordingId.matches('^' + request.resource.data.invitationId + '_[0-9]+$')
+            && get(/databases/$(database)/documents/liveLessonInvitations/$(request.resource.data.invitationId)).data.teacherUid == uid()
+            && get(/databases/$(database)/documents/liveLessonInvitations/$(request.resource.data.invitationId)).data.status == 'accepted'
+            && get(/databases/$(database)/documents/liveLessonInvitations/$(request.resource.data.invitationId)).data.studentId == request.resource.data.studentId
+            && get(/databases/$(database)/documents/liveLessonInvitations/$(request.resource.data.invitationId)).data.studentUid == request.resource.data.studentUid)
+        )
         && exists(studentPath(request.resource.data.studentId))
         && studentDoc(request.resource.data.studentId).get('recordingConsent', false) == true;
       allow update: if (isStaff()

@@ -574,6 +574,40 @@ Only then a weight may be proposed — as a new profile version, its own PR and 
 Mac: the measures appear only after the installed copy `~/KeeleSeppTranscriber/app` gets the new `profile.py` and
 `speechProfile.js` (see the PR / PROJECT_STATE entry for the exact commands); lessons before that have no `info`.
 
+## „Salvesta tund klassis”: a classroom lesson on the teacher's device (2026-12-11)
+
+Owner 2026-12-11: a lesson in the classroom (not online) is recorded with ONE button on the teacher's device; the
+student does nothing (no QR, no phone).
+
+- **Where:** the calendar lesson card (`LessonPanel.jsx`) of an individual lesson **today**, for staff, under
+  „Alusta tundi”: „● Salvesta tund klassis” (`ClassroomRecordButton.jsx`). While it records: „Salvestan klassis ·
+  12:34” + „■ Lõpeta”, „laen üles N”. Needs `recordingConsent == true` on the card (otherwise the button is off with
+  the hint). Group lessons: not yet (a recording belongs to one student card).
+- **Recorder (`classroomRecorder.js`):** `getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true,
+  autoGainControl: true } })` → the same `TrackRecorder` as the room (now in `trackRecorder.js`; 5-minute standalone
+  files, `AUDIO_BITS` 32 kbit/s), ONE track `room` → Storage `lessonRecordings/{id}/room_NNN.webm`. It lives outside
+  React: closing the card or opening another CRM page does not stop it; the shell shows a pill „Salvestan klassis ·
+  12:34 · ■ Lõpeta” (`ClassroomRecordingPill.jsx`, hidden while the card itself shows the recording); closing or
+  reloading the tab asks first (`beforeunload`). One recording per tab. State: `classroomRecordingState.js`.
+- **Screen lock:** the Wake Lock API keeps the screen on (asked again when the tab is visible again); without it (or
+  refused) the card says „Hoia ekraan sees — lukus ekraaniga võib salvestus katkeda.” A microphone taken by a call
+  or another app says so at once (`ended` event); the files recorded so far stay.
+- **Document** `lessonRecordings/class_<studentId>_<ms>`: `mode: 'classroom'`, `tracks: ['room']`, `teacherUid`,
+  `teacherName`, `studentId`, `studentUid: ''`, `studentName`, `title`, `language`, `status`, `segments`,
+  `startedAt`, `updatedAt`, and the calendar lesson `scheduleId` + `occurrenceDate` (the same link as a Live
+  invitation's `lesson`). No `invitationId`. `studentUid` is empty on purpose: the student's „Tundi salvestatakse”
+  read rule never matches, the student and the parent see nothing.
+- **Rules (`firestore.rules` `lessonRecordings` create):** two branches. Classroom: `mode == 'classroom'`,
+  `tracks == ['room']`, `studentUid == ''`, no `invitationId`, id `^class_<studentId>_[0-9]+$`, the card's teacher
+  (`teacherUid`/`teacherUids`) or an admin (`teacherCanInviteStudent`), consent on the card. Live: no `mode`, the
+  accepted invitation as before. Update / read / Storage rules unchanged (Storage checks the recording's teacher and
+  `status == 'recording'`, any track name). Emulator: `functions/lesson-recording-emulator.integration.js`
+  („classroom recordings …”), `functions/storage-rules-emulator.integration.js` („classroom recording: room track …”).
+- **School Mac:** transcribes `room` like any track (speaker `room`, shown as „Klass”); separating teacher and
+  student voices is a separate task. Until then the speaking share leaves `room` lines out (`lessonAnalysis`), and
+  „▶ Kuula” plays the `room` file (`clipAt`). `analysis.js` writes no `petLessonStats` without `studentUid`, so the
+  learner's Harjuta gets nothing from classroom lessons yet.
+
 ## Kontaktitund: one `room` track, voices separated on the Mac (2026-12-11)
 
 Owner 2026-12-11 („давай сейчас”). A classroom lesson is recorded as one track `room` (`lessonRecordings.mode:
