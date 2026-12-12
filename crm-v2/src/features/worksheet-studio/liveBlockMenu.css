@@ -1,0 +1,17 @@
+/* the teacher's menu on a task of the lesson's sheet (LiveBlockMenu.jsx): the right-click menu's look, brand blue */
+.lbm { width: 286px; z-index: 2600; }
+.lbm > button { color: var(--ink); }
+.lbm > button:hover:not(:disabled), .lbm > button:focus-visible { background: var(--green-soft); outline-color: var(--green); }
+.lbm > button.is-danger { color: var(--danger-text); }
+.lbm-icon { width: 20px; flex: none; text-align: center; font-size: 15px; line-height: 1; }
+.lbm-hint { color: var(--muted); font-size: .72rem; }
+.lbm-note { color: var(--green-text); }
+.lbm-due { display: grid; gap: 8px; padding: 6px 8px 8px; border-radius: var(--radius-sm); background: var(--green-soft); }
+.lbm-due label { display: grid; gap: 4px; font-size: .8rem; color: var(--muted); }
+.lbm-due input { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 8px; font: inherit; color: inherit; background: var(--surface); }
+.lbm-due__actions { display: flex; gap: 6px; justify-content: flex-end; }
+.lbm-due__actions button { border: 0; border-radius: var(--radius-sm); padding: 6px 10px; font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
+.lbm-due__back { background: transparent; color: inherit; }
+.lbm-due__ok { background: var(--green); color: #fff; }
+.lbm-due__ok:disabled { opacity: .55; cursor: default; }
+.lbm-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2600; margin: 0; padding: 10px 16px; border-radius: var(--radius-pill); background: var(--ink); color: #fff; font-size: .88rem; box-shadow: var(--shadow-md); }
