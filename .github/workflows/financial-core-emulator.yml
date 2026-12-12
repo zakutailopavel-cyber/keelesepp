@@ -162,7 +162,7 @@ jobs:
       - name: Run unit tests
         run: npm test --prefix functions
       - name: Run tool tests (the v1 root modules were retired 2026-10-19)
-        run: node --test tools/lesson-transcriber/lib.test.js
+        run: node --test tools/lesson-transcriber/lib.test.js tools/lesson-transcriber/diarize.test.js tools/lesson-transcriber/teacherVoice.test.js
       - name: Run emulator integration tests
         run: >-
           npx --yes firebase-tools@15.22.3 emulators:exec
