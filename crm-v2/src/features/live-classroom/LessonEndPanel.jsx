@@ -4,6 +4,7 @@ import { lessonSummariesService } from '../../services/firebase/lessonSummaries.
 import { lessonCopiesService } from '../../services/firebase/studentBoard.js';
 import { pagesToCopy } from '../board/lessonBoards.js';
 import { studentWordsService } from '../../services/firebase/studentWords.js';
+import { lessonWordsOf } from '../vocabulary/wordsModel.js';
 import { saveLessonHandoff, unfinishedSheets } from './lessonHandoff.js';
 import { localDay, lessonLinkFor, looseLessonKey } from './lessonLink.js';
 import { calendarStatusOf, markLabel } from './roomAttendance.js';
@@ -40,9 +41,11 @@ export default function LessonEndPanel({
   const [giving, setGiving] = useState('');
   useEffect(() => {
     try {
-      return wordsService.subscribeForStudent(invitation.studentId, (items) => setWords(items.filter((item) => item.invitationId === invitation.id)), () => {});
+      // the lesson's words as „Sõnad” shows them: linked to the lesson + the student's own ones added during it
+      const since = Date.parse(startedAt) ? new Date(Date.parse(startedAt) - 2 * 60 * 1000).toISOString() : '';
+      return wordsService.subscribeForStudent(invitation.studentId, (items) => setWords(lessonWordsOf(items, { invitationId: invitation.id, since })), () => {});
     } catch { return undefined; }
-  }, [invitation.id, invitation.studentId, wordsService]);
+  }, [invitation.id, invitation.studentId, wordsService, startedAt]);
   useEffect(() => {
     let alive = true;
     Promise.resolve().then(() => homeworkService.listForLesson?.({ studentId: invitation.studentId, invitationId: invitation.id }) || [])

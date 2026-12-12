@@ -21,8 +21,8 @@ const flag = (name) => params.get(name) === '1';
 const deviceService = { forStudent: async () => ({ deviceCheck: { status: 'warn', issues: ['speaker'], browser: 'Chrome / Windows', at: new Date().toISOString() } }) };
 const unsub = () => noop;
 const teacherRole = params.get('liveRole') === 'teacher';
-const user = teacherRole ? { uid: 'lab-teacher-uid', displayName: 'Pavel Zakutailo', roles: ['teacher'] } : { uid: 'lab-student-uid', displayName: 'Mari Lab', roles: ['student'] };
-const invitation = { id: 'lab-inv', roomKey: 'lab-inv', studentId: 'lab-student', studentUid: 'lab-student-uid', studentName: 'Mari Lab', teacherName: 'Pavel Zakutailo', title: 'Eesti keel', status: 'accepted', respondedAt: new Date().toISOString() };
+const user = teacherRole ? { uid: 'lab-teacher-uid', displayName: 'Jaan Kask', roles: ['teacher'] } : { uid: 'lab-student-uid', displayName: 'Mari Lab', roles: ['student'] };
+const invitation = { id: 'lab-inv', roomKey: 'lab-inv', studentId: 'lab-student', studentUid: 'lab-student-uid', studentName: 'Mari Lab', teacherName: 'Jaan Kask', title: 'Eesti keel', status: 'accepted', respondedAt: new Date().toISOString() };
 
 function services(assignment) {
   // as Firestore does: every saved draft comes back to every listener as a new copy of the assignment

@@ -6,7 +6,8 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { lazyComponent } from '../../app/lazyComponent.js';
 import { holdReloads } from '../../app/staleBuild.js';
 import { loadEnd, loadHints, loadHomework, loadMaterials, loadRecorder, loadRulesTab, loadWarmup, loadWords, prefetchRoomPanels } from './roomPanels.js';
-import TeacherSidePanel, { useTeacherPanel } from './TeacherSidePanel.jsx';
+import TeacherSidePanel from './TeacherSidePanel.jsx';
+import { useTeacherPanel } from './teacherPanelState.js';
 import RoomPartBoundary from './RoomPartBoundary.jsx';
 import { LoadingState } from '../../components/ui/index.js';
 import StudentBoard from '../board/StudentBoard.jsx';
