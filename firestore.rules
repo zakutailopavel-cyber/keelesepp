@@ -1573,6 +1573,17 @@ service cloud.firestore {
     }
 
     match /lessonRecordings/{recordingId} {
+      function recordingTeacherOwnsCard(studentId) {
+        return isAdmin()
+          || (
+            isTeacher()
+            && exists(studentPath(studentId))
+            && (
+              studentDoc(studentId).get('teacherUid', '') == uid()
+              || studentDoc(studentId).get('teacherUids', []).hasAny([uid()])
+            )
+          );
+      }
       // the student only sees that a lesson is being recorded right now (the room's indicator); the finished
       // recording and its transcript are for the teacher and admins only (owner, 2026-10-04)
       allow read: if isAdmin()
@@ -1596,7 +1607,7 @@ service cloud.firestore {
             && !('invitationId' in request.resource.data)
             && request.resource.data.get('scheduleId', '').size() <= 200
             && recordingId.matches('^class_' + request.resource.data.studentId + '_[0-9]+$')
-            && teacherCanInviteStudent(request.resource.data.studentId))
+            && recordingTeacherOwnsCard(request.resource.data.studentId))
           || (!('mode' in request.resource.data)
             && recordingId.matches('^' + request.resource.data.invitationId + '_[0-9]+$')
             && get(/databases/$(database)/documents/liveLessonInvitations/$(request.resource.data.invitationId)).data.teacherUid == uid()
