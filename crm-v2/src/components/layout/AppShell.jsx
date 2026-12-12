@@ -27,6 +27,8 @@ const PetCompanion = lazyComponent(() => import('../../features/pet/PetCompanion
 const PracticeRecorder = lazyComponent(() => import('../../features/practice/PracticeRecorder.jsx'));
 // staff only: the student search, the right-click menu and the administrator's menu counts download for them only, so a
 // student's or parent's first load (and the login page) does not carry the calendar, lesson and finance code they use
+// staff only: „Salvestan klassis” while a classroom recording runs (owner 2026-12-11); a tiny chunk
+const ClassroomRecordingPill = lazyComponent(() => import('../../features/lesson-recording/ClassroomRecordingPill.jsx'));
 const GlobalStudentSearch = lazyComponent(() => import('./GlobalStudentSearch.jsx'));
 const EntityContextMenu = lazyComponent(() => import('../EntityContextMenu.jsx'));
 // a student's card, a lesson or an invoice in a side drawer over any page (entityDrawer.js); tiny until one is opened
@@ -137,6 +139,7 @@ export default function AppShell({ approvals = accountApprovalsService, messages
       {/* fallback={null} for this menu, the topbar search/notifications and the pet: small helper widgets around the
           page — a spinner there would flicker on every load; the page itself has its own loading view */}
       {hasAnyRole(user.roles, ['admin', 'teacher', 'finance']) && !preview ? <Suspense fallback={null}><EntityContextMenu roles={user.roles} /><EntityDrawer roles={user.roles} /></Suspense> : null}
+      {isStaff ? <Suspense fallback={null}><ClassroomRecordingPill /></Suspense> : null}
     <MissingDataGate enabled={gated} user={user} onSignOut={signOut} {...(missingData ? { service: missingData } : {})}>
     <div className={`app-shell ${sidebar.rail ? 'is-collapsed' : ''}`}>
       <button className={`backdrop ${menuOpen ? 'is-open' : ''}`} onClick={() => setMenuOpen(false)} aria-label="Sulge menüü" />
