@@ -194,6 +194,13 @@ describe('„Lisa sõnastikku”', () => {
     expect(words.add).toHaveBeenCalledWith(expect.objectContaining({ studentId: 's1', word: 'minema' }));
     expect(words.addStudentWord).not.toHaveBeenCalled();
   });
+  it("in a lesson room the teacher's word is a word of that lesson (Live „Sõnad”, 2026-12-12); the student's own cannot be linked", async () => {
+    const words = { listForStudent: vi.fn(async () => []), add: vi.fn(async (input) => input), addStudentWord: vi.fn(async (input) => input) };
+    await addToDictionary(words, { studentId: 's1', user, staff: true, card, lessonId: 'inv-1' });
+    expect(words.add).toHaveBeenCalledWith(expect.objectContaining({ invitationId: 'inv-1', word: 'minema' }));
+    await addToDictionary(words, { studentId: 's1', user, card, lessonId: 'inv-1' });
+    expect(words.addStudentWord.mock.calls[0][0].invitationId).toBeFalsy();
+  });
   it('a word already there (same text or base form) is not added twice', async () => {
     const words = { listForStudent: async () => [{ id: 'old', word: 'Minema' }], add: vi.fn(), addStudentWord: vi.fn() };
     expect(await addToDictionary(words, { studentId: 's1', user, card })).toMatchObject({ already: true, word: { id: 'old' } });

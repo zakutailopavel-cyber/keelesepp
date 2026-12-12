@@ -21,8 +21,8 @@ const flag = (name) => params.get(name) === '1';
 const deviceService = { forStudent: async () => ({ deviceCheck: { status: 'warn', issues: ['speaker'], browser: 'Chrome / Windows', at: new Date().toISOString() } }) };
 const unsub = () => noop;
 const teacherRole = params.get('liveRole') === 'teacher';
-const user = teacherRole ? { uid: 'lab-teacher-uid', displayName: 'Pavel Zakutailo', roles: ['teacher'] } : { uid: 'lab-student-uid', displayName: 'Mari Lab', roles: ['student'] };
-const invitation = { id: 'lab-inv', roomKey: 'lab-inv', studentId: 'lab-student', studentUid: 'lab-student-uid', studentName: 'Mari Lab', teacherName: 'Pavel Zakutailo', title: 'Eesti keel', status: 'accepted', respondedAt: new Date().toISOString() };
+const user = teacherRole ? { uid: 'lab-teacher-uid', displayName: 'Jaan Kask', roles: ['teacher'] } : { uid: 'lab-student-uid', displayName: 'Mari Lab', roles: ['student'] };
+const invitation = { id: 'lab-inv', roomKey: 'lab-inv', studentId: 'lab-student', studentUid: 'lab-student-uid', studentName: 'Mari Lab', teacherName: 'Jaan Kask', title: 'Eesti keel', status: 'accepted', respondedAt: new Date().toISOString() };
 
 function services(assignment) {
   // as Firestore does: every saved draft comes back to every listener as a new copy of the assignment
@@ -109,7 +109,20 @@ function services(assignment) {
     },
     plan: { subscribe: (_k, onChange) => { onChange(null); return noop; }, save: async () => {} },
     moments: { add: async (r) => ({ id: 'm1', ...r }), addMany: async (rs) => rs.map((r, i) => ({ id: `m${i}`, ...r })), setLabel: async () => {}, remove: async () => {} },
-    words: { subscribe: unsub, add: async () => {}, list: async () => [] },
+    // „Sõnad” of the lesson: one word of the teacher (linked to the lesson) and one the student added himself just now
+    words: (() => {
+      let list = [
+        { id: 'w1', studentId: 'lab-student', invitationId: 'lab-inv', word: 'hommikusöök', translation: 'завтрак', forms: 'hommikusöök, hommikusöögi, hommikusööki', createdAt: new Date(Date.now() - 600000).toISOString() },
+        { id: 'w2', studentId: 'lab-student', invitationId: '', source: 'student', word: 'tavaliselt', translation: 'обычно', createdAt: new Date(Date.now() + 1000).toISOString() },
+      ];
+      const listeners = new Set();
+      return {
+        subscribe: unsub, list: async () => list, listForStudent: async () => list,
+        subscribeForStudent: (_id, onData) => { listeners.add(onData); onData(list); return () => listeners.delete(onData); },
+        add: async (input) => { list = [...list, { id: `w${list.length + 1}`, ...input, createdAt: new Date().toISOString() }]; listeners.forEach((fn) => fn(list)); },
+        remove: async (id) => { list = list.filter((item) => item.id !== id); listeners.forEach((fn) => fn(list)); },
+      };
+    })(),
     pet: { subscribe: unsub, load: async () => null },
   };
 }
@@ -143,7 +156,7 @@ export default function LiveRoomLab({ assignment, focus = '' }) {
   }, []);
   return <AuthContext.Provider value={auth}><MemoryRouter>
     <LiveRoom invitation={invitation} role={teacherRole ? 'teacher' : 'student'} user={user} planService={s.plan} momentsService={s.moments} callProps={{ ...s.call, onMediaStreams: setStreams }} boardService={s.board} messagesRepository={s.chat} library={s.library}
-      worksheetProps={{ homework: s.homework, library: s.library }} homeworkService={s.homework} recordingService={s.recording} countdownService={s.countdown} pollService={s.poll}
+      worksheetProps={{ homework: s.homework, library: s.library }} homeworkService={s.homework} recordingService={s.recording} countdownService={s.countdown} pollService={s.poll} wordsService={s.words}
       stageNotice={teacherRole && flag('device') ? <DeviceCheckNotice className="dcn-room" viewer={user} studentId="lab-student" onClose={noop} service={deviceService} /> : null}
       streams={streams} labCall={labCall} onLeave={noop} onEndLesson={noop} student={{ subject: 'Eesti keel', recordingConsent: false }} />
   </MemoryRouter></AuthContext.Provider>;

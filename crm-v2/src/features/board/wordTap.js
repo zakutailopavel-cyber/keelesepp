@@ -170,7 +170,9 @@ export async function lookupWord(service, word, tgt) {
 // „Lisa sõnastikku”: the base form goes to the student's words (a word already there — same text or base form — is not
 // added twice). The student's own add is marked like „Lisa oma sõna” (source 'student'); the teacher's is a normal
 // lesson word. → { already: true, word } | { added: true, word }
-export async function addToDictionary(words, { studentId, user, staff = false, card }) {
+// `lessonId` (the lesson room's invitation): the teacher's word is a word of this lesson (LessonWordsPanel). The student's
+// own word cannot carry it (rules: only staff link a word to a lesson) — the panel finds it by its time instead.
+export async function addToDictionary(words, { studentId, user, staff = false, card, lessonId = '' }) {
   if (!studentId || !user?.uid) throw new Error('Õpilane puudub.');
   const word = card.lemma || card.word;
   const existing = typeof words.listForStudent === 'function' ? await words.listForStudent(studentId) : [];
@@ -178,7 +180,7 @@ export async function addToDictionary(words, { studentId, user, staff = false, c
   if (duplicate) return { already: true, word: duplicate };
   const input = { studentId, user, word, translation: card.translation || '', forms: card.formsLine || '', formItems: card.formItems || [] };
   const saved = staff || typeof words.addStudentWord !== 'function'
-    ? await words.add(input)
+    ? await words.add({ ...input, ...(staff && lessonId ? { invitationId: lessonId } : {}) })
     : await words.addStudentWord({ ...input, checked: card.status || 'unchecked' });
   return { added: true, word: saved };
 }

@@ -151,6 +151,8 @@ export default function StudentBoard({
   live = null, presenting = false, followView = false, onFollowBreak,
   // Live Classroom: how much of the board's right edge the video tiles cover; a worksheet is fitted beside them
   insetRight = 0,
+  // the lesson room's invitation: the teacher's „Lisa sõnastikku” on the board is a word of this lesson
+  lessonId = '',
   // „Järjehoidja / Kleebis”: the bookmarks are kept for the student in „Minu vead” (studentNotes)
   noteService = studentNotesService,
   // „Pildid”: the school picture bank to search (tests / sheet-lab pass their own; default mediaBankService)
@@ -1760,7 +1762,7 @@ export default function StudentBoard({
     return (
       <div className="sb sb--room">
         {pageTabs('sb-room-pages')}
-        <BoardLanguageTools dictionaryFor={notesStudentId} user={user} staff={staff} />
+        <BoardLanguageTools dictionaryFor={notesStudentId} user={user} staff={staff} lessonId={lessonId} />
         {stage}
         {error ? <p className="sb-room-error" role="alert">{error}</p> : null}
         {reading ? null : <div className="sb-zoombar" aria-label="Suum">{zoomControls}</div>}
@@ -1802,7 +1804,7 @@ export default function StudentBoard({
   return (
     <div className="sb">
       {pageTabs('sb-pages')}
-      <BoardLanguageTools dictionaryFor={notesStudentId} user={user} staff={staff} />
+      <BoardLanguageTools dictionaryFor={notesStudentId} user={user} staff={staff} lessonId={lessonId} />
       <div className="sb-toolbar" role="toolbar" aria-label="Tahvli tööriistad">
         {TOOLS.map(toolButton)}
         {ruleButton}

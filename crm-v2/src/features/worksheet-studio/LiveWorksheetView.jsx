@@ -1,4 +1,5 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { Icons } from './icons.js';
 import { homeworkService } from '../../services/firebase/homework.js';
@@ -17,6 +18,7 @@ import { setPath } from './engine/inlineEdit.js';
 import { AuthContext } from '../../app/AuthContext.jsx';
 import { BOARD_SHEET_SCALE, useFitScale } from './useFitScale.js';
 import { useLiveBlockMenu } from './useLiveBlockMenu.jsx';
+import { LiveRoomActionsContext } from './liveRoomActions.js';
 import './engine/sheet.css';
 import './worksheetStudio.css';
 
@@ -33,6 +35,7 @@ export default function LiveWorksheetView({ assignmentId, repository = homeworkS
   const [fitRef, fitted] = useFitScale();
   const scale = board ? BOARD_SHEET_SCALE : fitted;
   const user = useContext(AuthContext)?.user;
+  const roomActions = useContext(LiveRoomActionsContext);
 
   useEffect(() => repository.subscribeWorksheetAssignment(
     assignmentId,
@@ -168,7 +171,9 @@ export default function LiveWorksheetView({ assignmentId, repository = homeworkS
   // marks go to the assignment; the student's player is subscribed and shows them at once
   // double-click a word: „Viga”, „Märkus” or „Sõna” (three key forms → the student's „Sõnad”); a corrected answer can go
   // to the student's „Minu vead”
-  const words = useMemo(() => liveWordTools({ studentId: assignment?.studentId, invitationId: assignment?.liveRoomKey || '', user, ...wordServices }), [assignment?.studentId, assignment?.liveRoomKey, user, wordServices]);
+  // in a lesson room the word belongs to that lesson (a sheet of an earlier lesson keeps its old room key)
+  const lessonKey = roomActions?.invitationId || assignment?.liveRoomKey || '';
+  const words = useMemo(() => liveWordTools({ studentId: assignment?.studentId, invitationId: lessonKey.startsWith('prep_') ? '' : lessonKey, user, ...wordServices }), [assignment?.studentId, lessonKey, user, wordServices]);
   const saveMarks = (annotations) => repository.saveSubmissionAnnotations({ submission: { ...assignment, submissionKind: 'worksheet' }, annotations, user });
   // „Tõsta esile” (the menu on selected text): a note-coloured mark without words, like the ones SheetAnnotations makes
   const highlight = typeof repository.saveSubmissionAnnotations === 'function'
@@ -189,6 +194,18 @@ export default function LiveWorksheetView({ assignmentId, repository = homeworkS
   </div>;
   // on the board: the sheet first and nothing above it, so it lies exactly like the student's copy; the rest below
   if (board) {
+    // the teacher's info about the sheet: under the sheet, or — in a lesson room with the teacher's side panel — in its
+    // „Plaan” tab (owner 2026-12-12, mockup A: nothing of the teacher's under the sheet)
+    const sideParts = <>
+      <header className="st-bar"><div className="st-title"><b>Otse tunnis: {assignment.studentName || 'õpilane'}</b><span>{doc.meta?.title}</span></div>{editToggle}{liveStats}</header>
+      {editBanner}
+      {focusError && <div className="st-banner error" role="alert">{focusError}</div>}
+      {/* the lesson's teacher page (hook, minute plan, plan B …), open: the teacher glances at it */}
+      <TeacherPagePanel page={doc.meta?.teacherPage} user={user} defaultOpen />
+      <GoalEvidence doc={doc} evidence={checked} title="Tunni eesmärgid praegu" />
+      {canStep ? <LiveTaskPanel stats={stats} step={step} shown={shown} busy={busy} done={done} onStep={toggleStep} onOpen={openTask} onShow={showTask} onShowAll={keyedIds.length ? showAll : null} /> : null}
+    </>;
+    const slot = roomActions?.planSlot || null;
     return (
       <div className="ws-studio ws-live is-embedded is-board" ref={attachBlockMenu}>
         {blockMenuView}
@@ -199,13 +216,7 @@ export default function LiveWorksheetView({ assignmentId, repository = homeworkS
             </div>
           </SheetAnnotations>
         </div>
-        <header className="st-bar"><div className="st-title"><b>Otse tunnis: {assignment.studentName || 'õpilane'}</b><span>{doc.meta?.title}</span></div>{editToggle}{liveStats}</header>
-        {editBanner}
-        {focusError && <div className="st-banner error" role="alert">{focusError}</div>}
-        {/* the lesson's teacher page (hook, minute plan, plan B …) under the sheet, open: the teacher glances at it */}
-        <TeacherPagePanel page={doc.meta?.teacherPage} user={user} defaultOpen />
-        <GoalEvidence doc={doc} evidence={checked} title="Tunni eesmärgid praegu" />
-        {canStep ? <LiveTaskPanel stats={stats} step={step} shown={shown} busy={busy} done={done} onStep={toggleStep} onOpen={openTask} onShow={showTask} onShowAll={keyedIds.length ? showAll : null} /> : null}
+        {slot ? createPortal(<div className="ws-studio ws-live is-embedded ws-live-side" aria-label="Tööleht">{sideParts}</div>, slot) : sideParts}
       </div>
     );
   }

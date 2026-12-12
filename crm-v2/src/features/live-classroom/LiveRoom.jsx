@@ -5,7 +5,9 @@ import {
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { lazyComponent } from '../../app/lazyComponent.js';
 import { holdReloads } from '../../app/staleBuild.js';
-import { loadEnd, loadHints, loadHomework, loadMaterials, loadRecorder, loadWarmup, loadWords, prefetchRoomPanels } from './roomPanels.js';
+import { loadEnd, loadHints, loadHomework, loadMaterials, loadRecorder, loadRulesTab, loadWarmup, loadWords, prefetchRoomPanels } from './roomPanels.js';
+import TeacherSidePanel from './TeacherSidePanel.jsx';
+import { useTeacherPanel } from './teacherPanelState.js';
 import RoomPartBoundary from './RoomPartBoundary.jsx';
 import { LoadingState } from '../../components/ui/index.js';
 import StudentBoard from '../board/StudentBoard.jsx';
@@ -30,6 +32,8 @@ import { useLiveCall } from './useLiveCall.js';
 import { useObserverPeers } from './useLessonObserver.js';
 import ObserverMedia from './ObserverMedia.jsx';
 import { studentBoardService } from '../../services/firebase/studentBoard.js';
+import { studentWordsService } from '../../services/firebase/studentWords.js';
+import { lessonWordsOf } from '../vocabulary/wordsModel.js';
 import { homeworkService as firebaseHomework } from '../../services/firebase/homework.js';
 import { fileKind } from './roomMaterials.js';
 import LessonPlanPanel, { LessonPlanPill } from './LessonPlanPanel.jsx';
@@ -53,6 +57,7 @@ const LessonWordsPanel = lazyComponent(loadWords);
 const LessonHomeworkPanel = lazyComponent(loadHomework);
 const LessonEndPanel = lazyComponent(loadEnd);
 const MaterialsPanel = lazyComponent(loadMaterials);
+const TeacherRulesTab = lazyComponent(loadRulesTab);
 
 const dateLabel = (date = new Date()) => new Intl.DateTimeFormat('et-EE', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date);
 const clock = (ms) => {
@@ -203,6 +208,16 @@ function DevicesPanel({ call, stream }) {
   </div>;
 }
 
+// how many words came into the lesson since the teacher last looked at „Sõnad” (the side panel's tab badge)
+function useNewLessonWords({ enabled, service, studentId, invitationId, since, seenAt }) {
+  const [words, setWords] = useState([]);
+  useEffect(() => {
+    if (!enabled || !studentId || typeof service?.subscribeForStudent !== 'function') return undefined;
+    try { return service.subscribeForStudent(studentId, setWords, () => setWords([])); } catch { return undefined; }
+  }, [enabled, service, studentId]);
+  return useMemo(() => (enabled ? lessonWordsOf(words, { invitationId, since, seenAt }).filter((item) => item.isNew).length : 0), [enabled, words, invitationId, since, seenAt]);
+}
+
 /**
  * The Live Classroom room: full-screen lesson with the call in the top bar, the student's board in the middle,
  * video tiles on the right and drawers for chat, participants, materials and the lesson worksheet.
@@ -324,12 +339,15 @@ export default function LiveRoom({
   // the teacher's block menu on the board's sheet (worksheet-studio/useLiveBlockMenu.jsx): the room's timer and notice
   const startTimerRef = useRef(null);
   startTimerRef.current = timer.actions.start;
+  // the teacher's side panel (owner 2026-12-12, mockup A): words, mistakes and hints, plan, homework — desktop / tablet
+  const [planSlot, setPlanSlot] = useState(null);
   const roomActions = useMemo(() => (teacher ? {
     invitationId: invitation.id,
     studentId: invitation.studentId,
     startTimer: (ms, label) => startTimerRef.current?.(ms, label),
     notify: setNotice,
-  } : null), [teacher, invitation.id, invitation.studentId]);
+    planSlot,
+  } : null), [teacher, invitation.id, invitation.studentId, planSlot]);
 
   // the sheet tabs (teacher and student alike): only the latest lesson's sheets; older ones in „Varasemad tunnid” (sheetTabs.js)
   const [openedOlder, setOpenedOlder] = useState(() => new Set());
@@ -461,12 +479,28 @@ export default function LiveRoom({
   // phones (owner 2026-12-03, mockup „живой урок на телефоне”): one top bar, the other person as a round avatar (the video
   // windows stay mounted for the sound and open from it), the pages as „Leht n/m ▾” at the bottom, the main action there
   const phone = !wide && typeof globalThis.matchMedia === 'function';
+  const side = useTeacherPanel();
+  const sidePanel = teacher && wide;
+  const sideOpen = sidePanel && side.open;
+  // „Sõnad”: words added since the teacher last looked at the tab are „uus” (and counted on the tab)
+  const lessonSince = useMemo(() => new Date(startedAt - 2 * 60 * 1000).toISOString(), [startedAt]);
+  const [wordsSeenAt, setWordsSeenAt] = useState(lessonSince);
+  const wordsShown = sideOpen && side.tab === 'words';
+  useEffect(() => { if (!wordsShown) return undefined; return () => setWordsSeenAt(new Date().toISOString()); }, [wordsShown]);
+  const newWords = useNewLessonWords({ enabled: sidePanel && !guest, service: wordsService || studentWordsService, studentId: invitation.studentId, invitationId: invitation.id, since: lessonSince, seenAt: wordsSeenAt });
   const [videoOpen, setVideoOpen] = useState(false);
   const showVideo = !phone || videoOpen || Boolean(call.needsPlay);
   const speaking = useSpeaking(streams?.remote, phone && call.connected);
-  const insetRight = wide && !showScreen ? rightInset(Object.values(layouts), globalThis.innerWidth || 1280) : 0;
+  const insetRight = wide && !showScreen ? rightInset(Object.values(layouts), (globalThis.innerWidth || 1280) - (sideOpen ? 352 : 0)) : 0;
   const observerVideo = watching.observers.some((item) => watching.streams?.[item.uid || item.id]?.getVideoTracks?.().length);
-  const toggle = (name) => { setMenu(''); setPanel((current) => (current === name ? '' : name)); };
+  // words, plan and homework live in the teacher's side panel when there is one
+  const inSide = (name) => sidePanel && ['words', 'plan', 'homework'].includes(name);
+  const openPanel = (name) => { setMenu(''); if (inSide(name)) { side.show(name); setPanel(''); return; } setPanel(name); };
+  const toggle = (name) => {
+    setMenu('');
+    if (inSide(name)) { if (side.open && side.tab === name) side.fold(); else { side.show(name); setPanel(''); } return; }
+    setPanel((current) => (current === name ? '' : name));
+  };
   const openTasks = () => { setMenu(''); if (sheet && !teacher) { boardRef.current?.openWorksheet?.(); return; } toggle('tasks'); };
   const headerRef = useRef(null);
   const foldSteps = useMemo(() => liveRoomFoldSteps({ teacher, guest }), [teacher, guest]);
@@ -556,8 +590,10 @@ export default function LiveRoom({
           {teacher && !folded('timer') ? <IconButton label="Taimer" active={panel === 'timer' || timer.active} onClick={() => toggle('timer')}><Timer size={18} /></IconButton> : null}
           {teacher && !guest && !folded('poll') ? <IconButton label="Kiirküsimus" active={panel === 'poll' || pollLive} onClick={() => toggle('poll')}><Sparkles size={18} /></IconButton> : null}
           {teacher && !folded('materials') ? <button type="button" aria-label="Materjalid" title="Materjalid" className={`lr-text-btn ${panel === 'materials' ? 'is-active' : ''}`} onClick={() => toggle('materials')}><LibraryBig size={17} /><span className="lr-label">Materjalid</span></button> : null}
-          {!guest && !folded('words') ? <button type="button" aria-label="Sõnad" title="Sõnad" className={`lr-text-btn ${panel === 'words' ? 'is-active' : ''}`} onClick={() => toggle('words')}><Languages size={17} /><span className="lr-label">Sõnad</span></button> : null}
+          {!guest && !sidePanel && !folded('words') ? <button type="button" aria-label="Sõnad" title="Sõnad" className={`lr-text-btn ${panel === 'words' ? 'is-active' : ''}`} onClick={() => toggle('words')}><Languages size={17} /><span className="lr-label">Sõnad</span></button> : null}
           {!folded('tasks') ? <button type="button" aria-label={sheet ? 'Ülesanded · tööleht on avatud' : 'Ülesanded'} title="Ülesanded" className={`lr-text-btn ${panel === 'tasks' ? 'is-active' : ''}`} onClick={openTasks}><ClipboardList size={17} /><span className="lr-label">Ülesanded</span>{sheet ? <span className="lr-dot" aria-label="Tööleht on avatud" /> : null}</button> : null}
+          {/* the teacher ends the lesson from the bar itself (mockup A: „teema · õpilane · aeg · salvestus · video · Lõpeta”) */}
+          {teacher && !phone ? <button type="button" className="lr-end" disabled={ending} onClick={() => { setMenu(''); setPanel('end'); }}>Lõpeta</button> : null}
         </div>
         {menu === 'info' ? <div className="lr-menu lr-menu--left" role="dialog" aria-label="Tunni info">
           <strong>{invitation.title}</strong>
@@ -593,13 +629,13 @@ export default function LiveRoom({
           {!guest && folded('chat') ? <button type="button" role="menuitem" onClick={() => toggle('chat')}><MessageSquare size={16} aria-hidden="true" /> Vestlus{unread ? ` (${unread} uut)` : ''}</button> : null}
           {teacher && folded('timer') ? <button type="button" role="menuitem" onClick={() => toggle('timer')}><Timer size={16} aria-hidden="true" /> Taimer{timer.active ? ' · käib' : ''}</button> : null}
           {teacher && !guest && folded('poll') ? <button type="button" role="menuitem" onClick={() => toggle('poll')}><Sparkles size={16} aria-hidden="true" /> Kiirküsimus{pollLive ? ' · käib' : ''}</button> : null}
-          {!guest && folded('words') ? <button type="button" role="menuitem" onClick={() => toggle('words')}><Languages size={16} aria-hidden="true" /> Sõnad</button> : null}
+          {!guest && !sidePanel && folded('words') ? <button type="button" role="menuitem" onClick={() => toggle('words')}><Languages size={16} aria-hidden="true" /> Sõnad</button> : null}
           {teacher && folded('materials') ? <button type="button" role="menuitem" onClick={() => toggle('materials')}><LibraryBig size={16} aria-hidden="true" /> Materjalid</button> : null}
           {folded('people') ? <button type="button" role="menuitem" onClick={() => toggle('people')}><Users size={16} aria-hidden="true" /> Osalejad</button> : null}
           {fold.size > 1 ? <hr /> : null}
           {teacher ? <button type="button" role="menuitem" onClick={() => { setMenu(''); boardRef.current?.newPage(`Tund ${lessonDate}`).catch((error) => setNotice(error?.message || 'Uut lehte ei saanud luua.')); }}>Uus tunnileht „Tund {lessonDate}”</button> : null}
-          {teacher ? <button type="button" role="menuitem" onClick={() => { setMenu(''); setPanel('plan'); }}>Tunniplaan ja kohalolu{folded('plan') && planState.clock.started && !planState.clock.done ? ` · samm ${planState.clock.index + 1}/${planState.clock.count}` : ''}</button> : null}
-          {teacher ? <button type="button" role="menuitem" onClick={() => { setMenu(''); setPanel('homework'); }}>Anna kodutöö</button> : null}
+          {teacher ? <button type="button" role="menuitem" onClick={() => openPanel('plan')}>Tunniplaan ja kohalolu{folded('plan') && planState.clock.started && !planState.clock.done ? ` · samm ${planState.clock.index + 1}/${planState.clock.count}` : ''}</button> : null}
+          {teacher ? <button type="button" role="menuitem" onClick={() => openPanel('homework')}>Anna kodutöö</button> : null}
           {teacher && !guest ? <button type="button" role="menuitem" onClick={() => { setMenu(''); setPanel('warmup'); }}>Soojendus eelmise tunni lausetest</button> : null}
           {teacher ? <button type="button" role="menuitem" onClick={() => { setMenu(''); setPanel('record'); }}>Tunni salvestamine{folded('norec') && !recState.recording && consent === false ? ' · ei salvesta' : ''}</button> : null}
           {!teacher ? <button type="button" role="menuitemcheckbox" aria-checked={follow} onClick={() => { setMenu(''); setFollow(!follow); }}>{follow ? 'Ära jälgi õpetaja lehte' : 'Jälgi õpetaja lehte'}</button> : null}
@@ -616,7 +652,7 @@ export default function LiveRoom({
       {notice ? <p className="lr-toast" role="status">{notice}</p> : null}
 
       {/* the board takes the whole width; the video tiles and drawers float over its right edge (owner, 2026-10-09) */}
-      <div className="lr-body lr-body--float">
+      <div className={`lr-body lr-body--float${sidePanel ? ' has-tpanel' : ''}${sideOpen ? ' is-tpanel-open' : ''}`}>
         <main className="lr-stage">
           <LiveRoomActionsContext.Provider value={roomActions}><StudentBoard
             studentId={invitation.studentId}
@@ -630,7 +666,8 @@ export default function LiveRoom({
             worksheets={boardSheets}
             pastWorksheets={pastSheets}
             onPageChange={onPageChange}
-            {...(teacher ? { onAssignPage: (page) => { setMenu(''); setAssignPage(page); setPanel('homework'); } } : {})}
+            lessonId={guest ? '' : invitation.id}
+            {...(teacher ? { onAssignPage: (page) => { setAssignPage(page); openPanel('homework'); } } : {})}
             {...(teacher ? { onPointer: sendPointer } : { pointer: roomChannelOpen ? pointer : null })}
             live={live}
             {...(teacher ? { presenting: presenting && roomChannelOpen } : { followView: followView && teacherLeads, onFollowBreak: () => setFollowView(false) })}
@@ -655,7 +692,7 @@ export default function LiveRoom({
               </div>
             </div> : null}
             {/* fallback={null}: hints are an optional overlay on the video stage — a spinner would cover the call */}
-            {teacher && !guest ? <RoomPartBoundary label="Vihjeid"><Suspense fallback={null}><LessonHints invitation={invitation} lessons={recent.lessons} loading={recent.loading} hidden={call.screenSharing} onWarmup={() => { setMenu(''); setPanel('warmup'); }} /></Suspense></RoomPartBoundary> : null}
+            {teacher && !guest && !sidePanel ? <RoomPartBoundary label="Vihjeid"><Suspense fallback={null}><LessonHints invitation={invitation} lessons={recent.lessons} loading={recent.loading} hidden={call.screenSharing} onWarmup={() => { setMenu(''); setPanel('warmup'); }} /></Suspense></RoomPartBoundary> : null}
           </div>
           {!teacher && !guest ? <QuickPollCard quick={quick} timer={timer} /> : null}
           {remoteScreen.active ? <ScreenStage stream={remoteScreen.stream} name={call.peerName} visible={showScreen} /> : null}
@@ -664,7 +701,7 @@ export default function LiveRoom({
         </main>
 
         {/* the video windows: moved, resized and made small by hand, remembered in this browser (owner 2026-11-04) */}
-        <FloatingLayer inset={{ ...FLOAT_INSET, right: panel && wide ? 362 : 0 }}>
+        <FloatingLayer inset={{ ...FLOAT_INSET, right: panel && wide ? 362 : sideOpen ? 352 : sidePanel ? 52 : 0 }}>
           <FloatingWindow id="room-remote" label={`Video: ${call.peerName}`} heightFor={remoteHeight} defaultLayout={remoteDefault} onLayoutChange={onLayoutChange} restoreLabel={`Näita videot: ${call.peerName}`}
             restoreContent={<><span>{call.peerName}</span><Signal status={call.connected ? 'connected' : call.peerOnline ? 'waiting' : 'idle'} label={`${call.peerName} ${peerLabel}`} /></>}>
             <figure className={`lr-tile lr-tile--remote ${call.connected ? 'is-live' : ''}`}>
@@ -690,6 +727,17 @@ export default function LiveRoom({
           </FloatingWindow> : <ObserverMedia observers={watching.observers} streams={watching.streams || {}} showVideo={false} />}
         </FloatingLayer>
 
+        {sidePanel ? <TeacherSidePanel panel={side} badges={{ words: wordsShown ? 0 : newWords }} tabs={{
+          words: <LessonWordsPanel studentId={invitation.studentId} invitationId={invitation.id} user={user} teacher since={lessonSince} seenAt={wordsSeenAt} lang={/inglise|english/i.test(subject) ? 'en' : 'et'} {...(wordsService ? { service: wordsService } : {})} />,
+          rules: <TeacherRulesTab invitation={invitation} sheets={sheetList} lessons={guest ? [] : recent.lessons} loading={recent.loading} onWarmup={guest ? undefined : () => { setMenu(''); setPanel('warmup'); }} />,
+          plan: <>
+            <section className="lr-tpanel-sec" aria-label="Tunniplaan"><h3>Tunniplaan</h3><LessonPlanPanel planState={planState} participants={participants} startMs={attendanceStart}
+              attendanceNote="„Lõpeta tund” viib märke kalendrisse: Kohal / Hilines → Toimunud, Puudub → Puudus (ei teatanud). Hilinemise minutid jäävad tunniplaani." /></section>
+            {/* the open worksheet's teacher page, goals and tasks (LiveWorksheetView puts them here) */}
+            <section className="lr-tpanel-sec lr-tpanel-sheet" ref={setPlanSlot} aria-label="Tööleht" />
+          </>,
+          homework: <LessonHomeworkPanel key={assignPage?.id || 'homework'} invitation={invitation} user={user} boardPage={assignPage || (myPage ? { id: myPage, title: myPageTitle || 'Tahvlileht' } : null)} assignPage={Boolean(assignPage)} worksheet={sheet ? { id: sheet.id, title: worksheet?.title || 'Tööleht' } : null} sheets={homeworkSheets} {...(homeworkService ? { service: homeworkService } : {})} />,
+        }} /> : null}
         <aside className={`lr-side ${panel ? 'has-drawer' : ''}`} aria-label="Paneelid">
 
           {panel === 'chat' ? <Drawer title="Vestlus" onClose={() => setPanel('')}><ChatPanel invitation={invitation} user={user} repository={messagesRepository} messages={messages} error={chatError} /></Drawer> : null}
@@ -700,11 +748,11 @@ export default function LiveRoom({
             </ul>
           </Drawer> : null}
           {panel === 'devices' ? <Drawer title="Kaamera ja mikrofon" onClose={() => setPanel('')}><DevicesPanel call={call} stream={streams?.local} /></Drawer> : null}
-          {panel === 'words' ? <Drawer title="Sõnad" onClose={() => setPanel('')}><LessonWordsPanel studentId={invitation.studentId} invitationId={invitation.id} user={user} teacher={teacher} lang={/inglise|english/i.test(subject) ? 'en' : 'et'} {...(wordsService ? { service: wordsService } : {})} /></Drawer> : null}
-          {panel === 'homework' && teacher ? <Drawer title="Kodutöö" onClose={() => { setPanel(''); setAssignPage(null); }}><LessonHomeworkPanel key={assignPage?.id || 'homework'} invitation={invitation} user={user} boardPage={assignPage || (myPage ? { id: myPage, title: myPageTitle || 'Tahvlileht' } : null)} assignPage={Boolean(assignPage)} worksheet={sheet ? { id: sheet.id, title: worksheet?.title || 'Tööleht' } : null} sheets={homeworkSheets} {...(homeworkService ? { service: homeworkService } : {})} /></Drawer> : null}
+          {panel === 'words' && !sidePanel ? <Drawer title="Sõnad" onClose={() => setPanel('')}><LessonWordsPanel studentId={invitation.studentId} invitationId={invitation.id} user={user} teacher={teacher} since={lessonSince} lang={/inglise|english/i.test(subject) ? 'en' : 'et'} {...(wordsService ? { service: wordsService } : {})} /></Drawer> : null}
+          {panel === 'homework' && teacher && !sidePanel ? <Drawer title="Kodutöö" onClose={() => { setPanel(''); setAssignPage(null); }}><LessonHomeworkPanel key={assignPage?.id || 'homework'} invitation={invitation} user={user} boardPage={assignPage || (myPage ? { id: myPage, title: myPageTitle || 'Tahvlileht' } : null)} assignPage={Boolean(assignPage)} worksheet={sheet ? { id: sheet.id, title: worksheet?.title || 'Tööleht' } : null} sheets={homeworkSheets} {...(homeworkService ? { service: homeworkService } : {})} /></Drawer> : null}
           {panel === 'end' && teacher ? <Drawer title="Tunni lõpp" onClose={() => setPanel('')}><LessonEndPanel invitation={invitation} user={user} subject={subject} startedAt={new Date(startedAt).toISOString()} pages={pagesSeen} sheets={sheetList.map((item) => ({ id: item.id, title: sheetBoardTitle(item), status: item.status, completedAt: item.completedAt, lessonId: item.lessonId || '' }))} ending={ending} attendance={studentMark} onEnd={(info = {}) => onEndLesson({ confirmed: true, ...info })}
             {...(summaryService ? { summaryService } : {})} {...(wordsService ? { wordsService } : {})} {...(homeworkService ? { homeworkService } : {})} {...(boardCopies ? { boardCopies } : {})} /></Drawer> : null}
-          {panel === 'plan' && teacher ? <Drawer title="Tunniplaan" onClose={() => setPanel('')}><LessonPlanPanel planState={planState} participants={participants} startMs={attendanceStart}
+          {panel === 'plan' && teacher && !sidePanel ? <Drawer title="Tunniplaan" onClose={() => setPanel('')}><LessonPlanPanel planState={planState} participants={participants} startMs={attendanceStart}
             attendanceNote="„Lõpeta tund” viib märke kalendrisse: Kohal / Hilines → Toimunud, Puudub → Puudus (ei teatanud). Hilinemise minutid jäävad tunniplaani." /></Drawer> : null}
           {panel === 'warmup' && teacher ? <Drawer title="Soojendus" onClose={() => setPanel('')}><WarmupPanel invitation={invitation} user={user} student={student} lessons={recent.lessons} loading={recent.loading} error={recent.error} {...((worksheetProps.library || library)?.assign ? { library: worksheetProps.library || library } : {})} {...(worksheetProps.homework ? { homework: worksheetProps.homework } : {})} onPlaced={() => { setPanel(''); setNotice('Soojendus on tahvlil.'); }} /></Drawer> : null}
           {panel === 'timer' && teacher ? <Drawer title="Taimer" onClose={() => setPanel('')}><CountdownControls timer={timer} /></Drawer> : null}

@@ -1,0 +1,44 @@
+import { BookOpen, ClipboardCheck, Languages, ListChecks } from 'lucide-react';
+import { useCallback, useState } from 'react';
+
+// The state of the teacher's side panel in the lesson room (TeacherSidePanel.jsx): open / folded and the tab, kept in
+// this browser (a per-viewer convenience; a private window starts from the default).
+export const PANEL_TABS = Object.freeze([
+  { id: 'words', label: 'Sõnad', icon: Languages },
+  { id: 'rules', label: 'Reeglid', icon: BookOpen },
+  { id: 'plan', label: 'Plaan', icon: ListChecks },
+  { id: 'homework', label: 'Kodutöö', icon: ClipboardCheck },
+]);
+const TAB_IDS = PANEL_TABS.map((tab) => tab.id);
+const STORE = 'keelesepp.liveTeacherPanel';
+
+export function readPanelState(width = globalThis.innerWidth || 1280) {
+  let saved = null;
+  try { saved = JSON.parse(globalThis.localStorage?.getItem(STORE) || 'null'); } catch { saved = null; }
+  return {
+    // first time: open on a wide screen, folded on a tablet (the sheet needs the room)
+    open: typeof saved?.open === 'boolean' ? saved.open : width >= 1100,
+    tab: TAB_IDS.includes(saved?.tab) ? saved.tab : 'plan',
+  };
+}
+
+function savePanelState(state) {
+  try { globalThis.localStorage?.setItem(STORE, JSON.stringify(state)); } catch { /* private window */ }
+}
+
+/** The panel's state: { open, tab, show(tab), fold(), unfold() } — remembered in this browser. */
+export function useTeacherPanel() {
+  const [state, setState] = useState(() => readPanelState());
+  const update = useCallback((patch) => setState((current) => {
+    const next = { ...current, ...patch };
+    savePanelState(next);
+    return next;
+  }), []);
+  return {
+    ...state,
+    show: useCallback((tab) => update({ open: true, ...(TAB_IDS.includes(tab) ? { tab } : {}) }), [update]),
+    fold: useCallback(() => update({ open: false }), [update]),
+    unfold: useCallback(() => update({ open: true }), [update]),
+  };
+}
+
