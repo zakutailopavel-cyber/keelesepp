@@ -18,7 +18,7 @@ function cacheFor(service) {
  * „õ ä ö ü” — LetterBar over the focused answer field / board text.
  * dictionaryFor: the student whose `studentWords` „Lisa sõnastikku” writes to ('' on a group board: lookup only).
  */
-export default function BoardLanguageTools({ dictionaryFor = '', user = null, staff = false, service = wordTapService }) {
+export default function BoardLanguageTools({ dictionaryFor = '', user = null, staff = false, service = wordTapService, lessonId = '' }) {
   const [root, setRoot] = useState(null);
   // the board's root (`.sb`): this component's marker sits directly in it
   const marker = useCallback((node) => setRoot(node?.parentElement || null), []);
@@ -101,7 +101,7 @@ export default function BoardLanguageTools({ dictionaryFor = '', user = null, st
     const key = card.key;
     setCard((current) => (current?.key === key ? { ...current, saving: true, addError: '' } : current));
     try {
-      const result = await addToDictionary(service.words, { studentId: dictionaryFor, user, staff, card: { ...card.data, word: card.word } });
+      const result = await addToDictionary(service.words, { studentId: dictionaryFor, user, staff, card: { ...card.data, word: card.word }, lessonId });
       setCard((current) => (current?.key === key ? { ...current, saving: false, saved: result.already ? 'already' : 'added' } : current));
     } catch (error) {
       setCard((current) => (current?.key === key ? { ...current, saving: false, addError: error?.message?.includes('permission') ? 'Sõna ei saanud lisada (õigused).' : 'Sõna ei saanud lisada.' } : current));
