@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { wordTapService } from '../../services/firebase/wordTap.js';
+import { clientErrors } from '../client-errors/clientErrorReporter.js';
 import LetterBar from './LetterBar.jsx';
 import WordTapCard from './WordTapCard.jsx';
 import { addToDictionary, createLookupCache, isTap, lookupWord, rangeAnchor, tapIntent, translationTarget, wordRangeAt } from './wordTap.js';
@@ -7,6 +8,10 @@ import './languageTools.css';
 
 // one lookup per word and language for the whole session (per service: the tests pass their own)
 const caches = new WeakMap();
+// a lookup that failed (403, 429, timeout…) goes to clientErrors (bug 2026-12-12: guests got 403, the card swallowed it)
+// — the server's reason only, never the word; the reporter throttles repeats
+const reportLookupError = (message) => clientErrors.report('error', `word tap lookup failed: ${String(message || 'error').slice(0, 160)}`);
+
 function cacheFor(service) {
   if (!caches.has(service)) caches.set(service, createLookupCache((word, tgt) => lookupWord(service, word, tgt)));
   return caches.get(service);
@@ -18,26 +23,31 @@ function cacheFor(service) {
  * „õ ä ö ü” — LetterBar over the focused answer field / board text.
  * dictionaryFor: the student whose `studentWords` „Lisa sõnastikku” writes to ('' on a group board: lookup only).
  */
-export default function BoardLanguageTools({ dictionaryFor = '', user = null, staff = false, service = wordTapService, lessonId = '' }) {
+export default function BoardLanguageTools({ dictionaryFor = '', user = null, staff = false, service = wordTapService, reportError = reportLookupError, lessonId = '' }) {
   const [root, setRoot] = useState(null);
   // the board's root (`.sb`): this component's marker sits directly in it
   const marker = useCallback((node) => setRoot(node?.parentElement || null), []);
   const [card, setCard] = useState(null);
   const seq = useRef(0);
-  const live = useRef({ dictionaryFor, staff, service });
-  useEffect(() => { live.current = { dictionaryFor, staff, service }; });
+  const live = useRef({ dictionaryFor, staff, service, reportError });
+  useEffect(() => { live.current = { dictionaryFor, staff, service, reportError }; });
 
   const close = useCallback(() => setCard(null), []);
 
   // the base form and translation of the card's word; a failed or partial answer can be asked again („Proovi uuesti”)
   const lookup = useCallback((key, word) => {
-    const { service: words, dictionaryFor: student } = live.current;
+    const { service: words, dictionaryFor: student, reportError: report } = live.current;
     setCard((current) => (current?.key === key ? { ...current, loading: true } : current));
+    const failed = (message) => { try { report?.(message); } catch { /* reporting never breaks the card */ } };
     (async () => {
       const tgt = translationTarget(await Promise.resolve(words.preferredLanguage?.(student)).catch(() => ''));
       const data = await cacheFor(words).get(word, tgt);
+      if (data?.error) failed(data.error);
       setCard((current) => (current?.key === key ? { ...current, loading: false, tgt, data } : current));
-    })().catch((error) => setCard((current) => (current?.key === key ? { ...current, loading: false, data: { word, lemma: '', translation: '', error: error?.message || 'error' } } : current)));
+    })().catch((error) => {
+      failed(error?.message);
+      setCard((current) => (current?.key === key ? { ...current, loading: false, data: { word, lemma: '', translation: '', error: error?.message || 'error' } } : current));
+    });
   }, []);
   const retry = () => { if (card && !card.loading) lookup(card.key, card.word); };
 

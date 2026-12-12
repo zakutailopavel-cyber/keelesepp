@@ -115,3 +115,22 @@ test('uploads: SVG and HTML are never stored (they run scripts when opened), the
   assert.equal(await upload(boss, 'eesti_soned.json', 'application/json'), 200, 'the word list is replaced as JSON');
   assert.equal(await upload(boss, 'eesti_soned.json', 'text/html'), 403, 'never as HTML');
 });
+
+// „Salvesta tund klassis” (owner 2026-12-11): the classroom recording's one `room` track goes to the same folder as
+// a Live lesson's tracks; the same rule: the recording's teacher while it runs, audio only; the student never reads it.
+test('classroom recording: room track files by the recording teacher only', async () => {
+  safe();
+  if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT });
+  const teacher = await account('teacher');
+  const other = await account('teacher');
+  const learner = await account('student');
+  const id = `class_st-room_${Date.now()}`;
+  await admin.firestore().doc(`lessonRecordings/${id}`).set({ mode: 'classroom', tracks: ['room'], teacherUid: teacher.uid, studentId: 'st-room', studentUid: '', status: 'recording', segments: [] });
+  assert.equal(await upload(teacher, `lessonRecordings/${id}/room_000.webm`, 'audio/webm'), 200);
+  assert.equal(await upload(teacher, `lessonRecordings/${id}/room_001.webm`, 'image/png'), 403, 'audio only');
+  assert.equal(await upload(other, `lessonRecordings/${id}/room_001.webm`, 'audio/webm'), 403, 'not another teacher');
+  assert.equal(await read(teacher, `lessonRecordings/${id}/room_000.webm`), 200);
+  assert.equal(await read(learner, `lessonRecordings/${id}/room_000.webm`), 403, 'the student never hears it');
+  await admin.firestore().doc(`lessonRecordings/${id}`).update({ status: 'uploaded' });
+  assert.equal(await upload(teacher, `lessonRecordings/${id}/room_002.webm`, 'audio/webm'), 403, 'closed after „Lõpeta”');
+});

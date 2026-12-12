@@ -29,7 +29,8 @@ const STATUS = {
   recording: ['Salvestamisel', 'info'], uploaded: ['Ootab tekstiks tegemist', 'neutral'], transcribing: ['Teen tekstiks…', 'info'],
   done: ['Tekst valmis', 'success'], failed: ['Viga', 'danger'],
 };
-const SPEAKER = { teacher: 'Õpetaja', student: 'Õpilane' };
+// `room`: a classroom lesson recorded on one device (owner 2026-12-11) until the Mac separates the voices
+const SPEAKER = { teacher: 'Õpetaja', student: 'Õpilane', room: 'Klass' };
 // each line knows its language since the transcriber detects it per phrase (older lines have none)
 export const LANGUAGE = { et: 'Eesti keel', ru: 'Vene keel', en: 'Inglise keel' };
 const IN_LANGUAGE = { et: 'eesti keeles', ru: 'vene keeles', en: 'inglise keeles' };

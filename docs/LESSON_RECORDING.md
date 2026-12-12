@@ -574,6 +574,78 @@ Only then a weight may be proposed — as a new profile version, its own PR and 
 Mac: the measures appear only after the installed copy `~/KeeleSeppTranscriber/app` gets the new `profile.py` and
 `speechProfile.js` (see the PR / PROJECT_STATE entry for the exact commands); lessons before that have no `info`.
 
+## „Salvesta tund klassis”: a classroom lesson on the teacher's device (2026-12-11)
+
+Owner 2026-12-11: a lesson in the classroom (not online) is recorded with ONE button on the teacher's device; the
+student does nothing (no QR, no phone).
+
+- **Where:** the calendar lesson card (`LessonPanel.jsx`) of an individual lesson **today**, for staff, under
+  „Alusta tundi”: „● Salvesta tund klassis” (`ClassroomRecordButton.jsx`). While it records: „Salvestan klassis ·
+  12:34” + „■ Lõpeta”, „laen üles N”. Needs `recordingConsent == true` on the card (otherwise the button is off with
+  the hint). Group lessons: not yet (a recording belongs to one student card).
+- **Recorder (`classroomRecorder.js`):** `getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true,
+  autoGainControl: true } })` → the same `TrackRecorder` as the room (now in `trackRecorder.js`; 5-minute standalone
+  files, `AUDIO_BITS` 32 kbit/s), ONE track `room` → Storage `lessonRecordings/{id}/room_NNN.webm`. It lives outside
+  React: closing the card or opening another CRM page does not stop it; the shell shows a pill „Salvestan klassis ·
+  12:34 · ■ Lõpeta” (`ClassroomRecordingPill.jsx`, hidden while the card itself shows the recording); closing or
+  reloading the tab asks first (`beforeunload`). One recording per tab. State: `classroomRecordingState.js`.
+- **Screen lock:** the Wake Lock API keeps the screen on (asked again when the tab is visible again); without it (or
+  refused) the card says „Hoia ekraan sees — lukus ekraaniga võib salvestus katkeda.” A microphone taken by a call
+  or another app says so at once (`ended` event); the files recorded so far stay.
+- **Document** `lessonRecordings/class_<studentId>_<ms>`: `mode: 'classroom'`, `tracks: ['room']`, `teacherUid`,
+  `teacherName`, `studentId`, `studentUid: ''`, `studentName`, `title`, `language`, `status`, `segments`,
+  `startedAt`, `updatedAt`, and the calendar lesson `scheduleId` + `occurrenceDate` (the same link as a Live
+  invitation's `lesson`). No `invitationId`. `studentUid` is empty on purpose: the student's „Tundi salvestatakse”
+  read rule never matches, the student and the parent see nothing.
+- **Rules (`firestore.rules` `lessonRecordings` create):** two branches. Classroom: `mode == 'classroom'`,
+  `tracks == ['room']`, `studentUid == ''`, no `invitationId`, id `^class_<studentId>_[0-9]+$`, the card's teacher
+  (`teacherUid`/`teacherUids`) or an admin (`teacherCanInviteStudent`), consent on the card. Live: no `mode`, the
+  accepted invitation as before. Update / read / Storage rules unchanged (Storage checks the recording's teacher and
+  `status == 'recording'`, any track name). Emulator: `functions/lesson-recording-emulator.integration.js`
+  („classroom recordings …”), `functions/storage-rules-emulator.integration.js` („classroom recording: room track …”).
+- **School Mac:** transcribes `room` like any track (speaker `room`, shown as „Klass”); separating teacher and
+  student voices is a separate task. Until then the speaking share leaves `room` lines out (`lessonAnalysis`), and
+  „▶ Kuula” plays the `room` file (`clipAt`). `analysis.js` writes no `petLessonStats` without `studentUid`, so the
+  learner's Harjuta gets nothing from classroom lessons yet.
+
+## Kontaktitund: one `room` track, voices separated on the Mac (2026-12-11)
+
+Owner 2026-12-11 („давай сейчас”). A classroom lesson is recorded as one track `room` (`lessonRecordings.mode:
+'classroom'`, `tracks: ['room']`; the site part is a separate task). The Mac transcriber separates the voices fully
+locally and free: sherpa-onnx (`sherpa-onnx-node` 2.0.3, Apache-2.0), pyannote segmentation 3.0 + WeSpeaker ResNet34-LM
+embedding from k2-fsa's GitHub releases (`tools/lesson-transcriber/models/download.sh`, SHA-256 checked). No account,
+no token, no audio leaves the Mac. Code: `diarize.js` (pure parts tested in `diarize.test.js`), `teacherVoice.js`
+(`teacherVoice.test.js`), wiring in `index.js` `roomChunks` / `transcribeSegment`. Details: the transcriber README.
+
+- **Teacher = his web-lesson voice.** Profile = mean speaker embedding of his `teacher` track (same `teacherUid`, 3 newest
+  finished web lessons × 2 files), cached as numbers in `~/KeeleSeppTranscriber/voices/`. In a room file: closest cluster
+  → teacher, the cluster least like him → learner, every other cluster to the nearer of the two.
+- **No profile** → most talk = teacher, carried over to the later files of the same recording; `speakerConfidence: 'low'`.
+- **No models / error / nobody heard** → speaker `room` (summary: „Klass”), never counted as the learner; `'none'`.
+- Each whisper chunk has one speaker, so lines keep their real time (▶ Kuula) and errors come only from `student` lines.
+- New fields on the recording (written by the Mac, admin SDK; rules unchanged): `speakerConfidence`, `diarization`
+  (`model`, `parts[]` with `method`, `clusters`, `teacherMs`, `studentMs`, `bestScore`; numbers only).
+- **Site must** play a `room` segment for ▶ Kuula: `recordingAudio.js` `clipAt` looks for `student`, then `teacher`
+  track — a `room` fallback belongs to the site task.
+
+### Täpsus (simulation, 2026-12-11/12, read-only)
+
+`diarize-eval.js` mixed the teacher and student tracks of real web lessons into one track and compared the separation
+with the separate tracks (10 ms frames where exactly one person speaks; truth = silero VAD per track). 4 lessons of 2
+teachers, 3 five-minute parts each, profile from the teacher's other lessons (6 pieces), clustering threshold 0.9:
+
+| | parts | accuracy | „student” time really the student |
+|---|---|---|---|
+| with profile | 12 | 94.2–99.7 %, mean 97.8 % | 64.8–100 %, mean 93.5 % (64.8 % = a part with only seconds of student speech) |
+| no profile (talk time) | 12 | 11 parts same as above; 1 part flipped (5.3 %) | — |
+
+End to end with whisper (TalTech model) on 2 mixed parts: 64 of 67 lines with a known speaker went to the right person;
+3 wrong words out of 653; every line's time inside its own 5-min file. A fifth lesson was left out: its middle was
+almost silent (student 2 short phrases in 15 min). Speed on the M-series Mac: 12–23 s per 5-min file (whisper itself
+takes longer). Thresholds 0.6 → 0.8 → 0.9: 11–14 → 2–6 clusters, accuracy 94.7–99.3 → 96.5–99.3 → 96.9–99.3 %.
+Limits: a real classroom has room echo, one laptop microphone and maybe several learners — the simulation is two clean
+headset tracks; check the first real kontaktitund by ear.
+
 ## Data and rules
 
 - `lessonRecordings/{invitationId}_{ms}`: `invitationId, teacherUid, teacherName, studentId, studentUid, studentName,

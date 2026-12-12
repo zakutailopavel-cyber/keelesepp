@@ -10,9 +10,9 @@ function Answer() {
   return <><input aria-label="Vastus" value={value} onChange={(event) => setValue(event.target.value)} /><output data-testid="state">{value}</output></>;
 }
 
-function Board({ tool = 'fill', staff = false, service, user = { uid: 'u1', displayName: 'Mari' } }) {
+function Board({ tool = 'fill', staff = false, service, user = { uid: 'u1', displayName: 'Mari' }, reportError = () => {} }) {
   return <div className="sb sb--room">
-    <BoardLanguageTools dictionaryFor="s1" user={user} staff={staff} service={service} />
+    <BoardLanguageTools dictionaryFor="s1" user={user} staff={staff} service={service} reportError={reportError} />
     <div className={`sb-stage tool-${tool} has-worksheet`}>
       <div className="sb-underlay"><p data-testid="text">Kass jookseb aeda</p><Answer /></div>
       <svg />
@@ -110,14 +110,53 @@ describe('„Puuduta sõna” on the board', () => {
     const checkOwnWord = vi.fn()
       .mockRejectedValueOnce(new Error('Keeletööriist ei vastanud õigel ajal.'))
       .mockResolvedValueOnce({ status: 'unchecked', lemma: '', translation: 'бежит', words: [], partial: true, missing: ['spelling', 'forms'] });
-    render(<Board service={service({ checkOwnWord })} />);
+    const reportError = vi.fn();
+    render(<Board service={service({ checkOwnWord })} reportError={reportError} />);
     pointAtWord();
     fireEvent.doubleClick(screen.getByTestId('text'), { clientX: 10, clientY: 10 });
-    expect(await screen.findByText('Tõlget ei saanud praegu leida.')).toBeTruthy();
+    expect((await screen.findByText('Tõlge ei õnnestunud — proovi uuesti.')).getAttribute('role')).toBe('alert');
+    expect(reportError).toHaveBeenCalledWith('Keeletööriist ei vastanud õigel ajal.');
     fireEvent.click(screen.getByText('Proovi uuesti'));
     expect(await screen.findByText('бежит')).toBeTruthy();
     expect(screen.getByText('Põhivormi ei jõudnud leida.')).toBeTruthy();
     expect(screen.getByText('Proovi uuesti')).toBeTruthy();
+  });
+
+  it('a refused lookup (403 for a guest, 429 quota) shows the error line, logs it once, and a retry can succeed', async () => {
+    const checkOwnWord = vi.fn()
+      .mockRejectedValueOnce(new Error('Account not active'))
+      .mockResolvedValueOnce({ status: 'ok', lemma: 'jooksma', translation: 'бегать', words: [] });
+    const reportError = vi.fn();
+    render(<Board service={service({ checkOwnWord })} reportError={reportError} />);
+    pointAtWord();
+    fireEvent.doubleClick(screen.getByTestId('text'), { clientX: 10, clientY: 10 });
+    expect(await screen.findByText('Tõlge ei õnnestunud — proovi uuesti.')).toBeTruthy();
+    expect(screen.queryByText('Tõlget ei leitud.')).toBeNull();
+    expect(reportError).toHaveBeenCalledTimes(1);
+    expect(reportError).toHaveBeenCalledWith('Account not active');
+    fireEvent.click(screen.getByText('Proovi uuesti'));
+    expect(await screen.findByText('бегать')).toBeTruthy();
+    expect(reportError).toHaveBeenCalledTimes(1);
+  });
+
+  it('a finger tap opens the card the same way as a double click', async () => {
+    const tools = service();
+    render(<Board service={tools} />);
+    pointAtWord();
+    const text = screen.getByTestId('text');
+    fireEvent.pointerDown(text, { pointerType: 'touch', pointerId: 7, isPrimary: true, clientX: 10, clientY: 10 });
+    fireEvent.pointerUp(text, { pointerType: 'touch', pointerId: 7, clientX: 11, clientY: 10 });
+    expect(await screen.findByText('бегать')).toBeTruthy();
+    expect(tools.checkOwnWord).toHaveBeenCalledWith(expect.objectContaining({ text: 'jookseb', lang: 'et', tgt: 'ru' }));
+  });
+
+  it('an empty preferredLanguage falls back to a working language (no failed call)', async () => {
+    const tools = service({ preferredLanguage: vi.fn(async () => '') });
+    render(<Board service={tools} />);
+    pointAtWord();
+    fireEvent.doubleClick(screen.getByTestId('text'), { clientX: 10, clientY: 10 });
+    expect(await screen.findByText('бегать')).toBeTruthy();
+    expect(['ru', 'en', 'uk']).toContain(tools.checkOwnWord.mock.calls[0][0].tgt);
   });
 
   it('marks the board so the sheet’s own double-click card stands aside', () => {

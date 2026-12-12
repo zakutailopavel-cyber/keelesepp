@@ -82,6 +82,48 @@ test('lesson recordings follow consent and roles', async () => {
   assert.equal(await consentPatch(stranger, 'st-norec', own(stranger, false)), 200, 'can withdraw');
 });
 
+// „Salvesta tund klassis” (owner 2026-12-11): a classroom lesson recorded on the teacher's device — no invitation,
+// one track `room`, only the card's teacher or an admin, only with consent; the student never reads it.
+test('classroom recordings: the card teacher, one room track, consent, never the student', async () => {
+  if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT });
+  const db = admin.firestore();
+  const teacher = await account('teacher');
+  const other = await account('teacher');
+  const boss = await account('admin');
+  const learner = await account('student');
+  await db.doc('students/st-class').set({ name: 'Mari', linkedUserId: learner.uid, teacherUid: teacher.uid, recordingConsent: true });
+  await db.doc('students/st-class-no').set({ name: 'Jaan', teacherUid: teacher.uid });
+  const rec = (sid, extra = {}) => ({ mode: 'classroom', tracks: ['room'], teacherUid: teacher.uid, teacherName: 'Kati', studentId: sid, studentUid: '', studentName: 'Mari', title: 'Eesti keel · 10:00', language: 'et', status: 'recording', segments: [], startedAt: '2026-12-11T10:00:00Z', updatedAt: '2026-12-11T10:00:00Z', scheduleId: 'sch-1', occurrenceDate: '2026-12-11', ...extra });
+
+  assert.equal(await create(teacher, 'class_st-class-no_1', rec('st-class-no')), 403, 'no consent');
+  assert.equal(await create(other, 'class_st-class_1', { ...rec('st-class'), teacherUid: other.uid }), 403, 'not the card\'s teacher');
+  assert.equal(await create(teacher, 'class_st-class_1', rec('st-class', { tracks: ['teacher', 'student'] })), 403, 'one room track only');
+  assert.equal(await create(teacher, 'class_st-class_1', rec('st-class', { studentUid: learner.uid })), 403, 'the student does not read it');
+  assert.equal(await create(teacher, 'class_st-class_1', rec('st-class', { mode: 'live' })), 403, 'mode is classroom');
+  assert.equal(await create(teacher, 'class_st-class_1', rec('st-class', { invitationId: 'inv-x' })), 403, 'no invitation');
+  assert.equal(await create(teacher, 'class_other_1', rec('st-class')), 403, 'id belongs to the card');
+  assert.equal(await create(teacher, 'st-class_1', rec('st-class')), 403, 'id is a class_ id');
+  assert.equal(await create(teacher, 'class_st-class_1', rec('st-class', { status: 'done' })), 403, 'starts as recording');
+  assert.equal(await create(teacher, 'class_st-class_1', rec('st-class', { audio: 'x' })), 403, 'no other fields');
+  assert.equal(await create(teacher, 'class_st-class_1', rec('st-class')), 200);
+  assert.equal(await create(boss, 'class_st-class_2', { ...rec('st-class'), teacherUid: boss.uid }), 200, 'an admin records any card');
+
+  assert.equal(await read(learner, 'class_st-class_1'), 403, 'the student sees nothing, not even while it runs');
+  assert.equal(await read(other, 'class_st-class_1'), 403);
+  assert.equal(await read(teacher, 'class_st-class_1'), 200);
+  assert.equal(await patch(teacher, 'class_st-class_1', { segments: [{ track: 'room', seq: 0, path: 'lessonRecordings/class_st-class_1/room_000.webm', startMs: 0, durationMs: 300000 }], updatedAt: '2026-12-11T10:05:00Z' }), 200);
+  assert.equal(await patch(teacher, 'class_st-class_1', { mode: 'live' }), 403, 'the mode stays');
+  assert.equal(await patch(teacher, 'class_st-class_1', { status: 'uploaded', endedAt: '2026-12-11T10:45:00Z' }), 200);
+  assert.equal(await read(learner, 'class_st-class_1'), 403);
+
+  // a Live recording cannot pretend to be a classroom one to skip the invitation, nor carry `mode`
+  await db.doc('liveLessonInvitations/inv-cl').set({ teacherUid: teacher.uid, studentId: 'st-class', studentUid: learner.uid, status: 'accepted' });
+  const live = { invitationId: 'inv-cl', teacherUid: teacher.uid, teacherName: 'Kati', studentId: 'st-class', studentUid: learner.uid, studentName: 'Mari', title: 'Eesti keel', language: 'et', status: 'recording', segments: [], startedAt: '2026-12-11T10:00:00Z', updatedAt: '2026-12-11T10:00:00Z' };
+  assert.equal(await create(teacher, 'inv-cl_1', { ...live, mode: 'classroom', tracks: ['room'] }), 403);
+  assert.equal(await create(teacher, 'inv-missing_1', { ...live, invitationId: 'inv-missing' }), 403, 'no invitation, no Live recording');
+  assert.equal(await create(teacher, 'inv-cl_1', live), 200, 'the Live recording works as before');
+});
+
 test('transcriber heartbeat: staff read, nobody writes from the browser', async () => {
   if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT });
   const teacher = await account('teacher');

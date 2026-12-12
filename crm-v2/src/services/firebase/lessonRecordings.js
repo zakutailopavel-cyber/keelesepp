@@ -21,6 +21,9 @@ export function recordingLanguage(subject = '') {
   return /inglise|english/i.test(subject) ? 'en' : 'et';
 }
 
+// a classroom recording's id: never the pattern of a Live one (`<invitationId>_<ms>`), checked by the rules
+export const classroomRecordingId = (studentId, now = Date.now()) => `class_${studentId}_${now}`;
+
 export function normalizeRecording(id, data = {}) {
   return {
     id,
@@ -50,6 +53,35 @@ export const lessonRecordingsService = {
       segments: [],
       startedAt,
       updatedAt: startedAt,
+    };
+    await setDoc(doc(db, 'lessonRecordings', id), record);
+    return { id, ...record };
+  },
+
+  // „Salvesta tund klassis” (owner 2026-12-11): a lesson in the classroom, recorded by the teacher's own device — one
+  // track `room` (the Mac's transcriber separates the voices later). Tied to the calendar lesson like a Live invitation
+  // (`scheduleId` + `occurrenceDate`). `studentUid` stays empty: the student and the parent never read it (rules).
+  async startClassroom({ student, lesson = {}, user, subject = '' }) {
+    if (!student?.id) throw new Error('Õpilane puudub.');
+    const { db } = requireFirebaseClient();
+    const startedAt = new Date().toISOString();
+    const id = classroomRecordingId(student.id);
+    const occurrenceDate = /^\d{4}-\d{2}-\d{2}$/.test(lesson.occurrenceDate || '') ? lesson.occurrenceDate : '';
+    const record = {
+      mode: 'classroom',
+      tracks: ['room'],
+      teacherUid: user.uid,
+      teacherName: user.displayName || '',
+      studentId: student.id,
+      studentUid: '',
+      studentName: student.name || '',
+      title: String(lesson.title || subject || 'Tund klassis').slice(0, 200),
+      language: recordingLanguage(subject || student.subject || ''),
+      status: RECORDING_STATUS.recording,
+      segments: [],
+      startedAt,
+      updatedAt: startedAt,
+      ...(lesson.scheduleId && occurrenceDate ? { scheduleId: String(lesson.scheduleId).slice(0, 200), occurrenceDate } : {}),
     };
     await setDoc(doc(db, 'lessonRecordings', id), record);
     return { id, ...record };
