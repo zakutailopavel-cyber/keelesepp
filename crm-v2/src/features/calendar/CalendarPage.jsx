@@ -37,6 +37,7 @@ import CalendarColors from './CalendarColors.jsx';
 import { withMarkedLesson } from './markInPlace.js';
 import { buildTopicCatalog, suggestTopic, topicFields, topicLine } from './lessonTopic.js';
 import TimeGrid, { LessonKindsLegend } from './TimeGrid.jsx';
+import { holidayFor, holidayLine, holidaySpan, holidayTitle, holidaysInRange, isHatched } from './schoolHolidays.js';
 import { unplannedStudents } from './unplannedStudents.js';
 import { markingSplit } from './unmarkedLessons.js';
 import QuickMarkButtons, { MarkUndoToast } from './QuickMarkButtons.jsx';
@@ -926,7 +927,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
 
   const agenda = (list) => (list.length ? <div className="cal-agenda">{[...new Set(list.map((item) => item.occurrenceDate))].map((date) => (
     <section key={date}>
-      <h3 className={date === today ? 'is-today' : ''}>{new Date(`${date}T12:00:00`).toLocaleDateString('et-EE', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
+      <h3 className={date === today ? 'is-today' : ''}>{new Date(`${date}T12:00:00`).toLocaleDateString('et-EE', { weekday: 'long', day: 'numeric', month: 'long' })}{holidayFor(date) ? <span className="cal-holiday-chip" title={holidayLine(holidayFor(date))}>{holidayFor(date).emoji} Koolivaheaeg</span> : null}</h3>
       {list.filter((item) => item.occurrenceDate === date).map((item) => {
         // a past planned lesson gets the buttons right in the row (owner 2026-11-09: marking in ~10 s on a phone)
         const past = isPastLesson(item, today, nowClock);
@@ -1078,8 +1079,8 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     /> : null}
     <div className={`cal2-main ${panelItem ? 'has-panel' : ''} ${plannerOpen ? 'is-hidden' : ''}`}>
       <div className="cal2-view">
-        {view === 'month' ? <div className="month-grid">{dates.map((date) => { const daily = occurrences.filter((item) => item.occurrenceDate === date); const inMonth = date.slice(0, 7) === anchor.slice(0, 7); return <section className={`${date === today ? 'is-today ' : ''}${inMonth ? '' : 'is-outside'}`} key={date}><button className="month-day" onClick={() => { setAnchor(date); setView('day'); }}>{date.slice(-2)}</button><div>{daily.slice(0, 3).map((item) => <LessonButton compact item={item} onClick={openPanel} onComplete={quickDone} completing={false} key={item.occurrenceId} />)}{daily.length > 3 ? <button className="more-lessons" onClick={() => { setAnchor(date); setView('day'); }}>+{daily.length - 3} veel</button> : null}</div></section>; })}</div>
-          : narrow ? agenda(view === 'day' ? occurrences.filter((item) => item.occurrenceDate === anchor) : occurrences)
+        {view === 'month' ? <div className="month-grid">{dates.map((date, index) => { const daily = occurrences.filter((item) => item.occurrenceDate === date); const inMonth = date.slice(0, 7) === anchor.slice(0, 7); const holiday = holidayFor(date); const bandStart = holiday && (index % 7 === 0 || date === holiday.from); return <section className={`${date === today ? 'is-today ' : ''}${inMonth ? '' : 'is-outside'}${holiday ? ` has-holiday${isHatched(holiday) ? ' is-holiday' : ''}` : ''}`} key={date}>{holiday ? <span className={`month-holiday${bandStart ? ' is-start' : ''}`} title={holidayLine(holiday)}>{bandStart ? <>{holiday.emoji} <b>{holidayTitle(holiday)}</b> {holidaySpan(holiday)}</> : <i aria-hidden="true" />}</span> : null}<button className="month-day" onClick={() => { setAnchor(date); setView('day'); }}>{date.slice(-2)}</button><div>{daily.slice(0, 3).map((item) => <LessonButton compact item={item} onClick={openPanel} onComplete={quickDone} completing={false} key={item.occurrenceId} />)}{daily.length > 3 ? <button className="more-lessons" onClick={() => { setAnchor(date); setView('day'); }}>+{daily.length - 3} veel</button> : null}</div></section>; })}</div>
+          : narrow ? <>{holidaysInRange(dates[0], dates.at(-1)).map((holiday) => <p className={`cal-holiday-note${isHatched(holiday) ? '' : ' is-summer'}`} role="note" key={holiday.id}><span aria-hidden="true">{holiday.emoji}</span> <b>Koolivaheaeg · {holiday.name}</b> {holidaySpan(holiday)} · koolides tunde pole{holiday.note ? ` (${holiday.note})` : ''}</p>)}{agenda(view === 'day' ? occurrences.filter((item) => item.occurrenceDate === anchor) : occurrences)}</>
             : <>
               <TimeGrid
                 tones={tones}
@@ -1097,6 +1098,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
                 paint={paint && paintTeacher ? paint : null}
                 onPaint={onPaint}
                 onBandClick={onBandClick}
+                holidays
               />
               {!occurrences.length ? <p className="cal2-empty">{hasActiveFilters ? <>Filtritele vastavaid tunde ei leitud · <button type="button" className="link-button" onClick={() => setFilters(emptyFilters())}>Tühjenda filtrid</button></> : 'Valitud perioodil tunde ei ole — klõpsa kalendris vabal ajal, et lisada tund.'}</p> : null}
             </>}
