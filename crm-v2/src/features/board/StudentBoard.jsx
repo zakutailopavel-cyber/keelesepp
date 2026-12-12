@@ -6,14 +6,14 @@ import { createPortal } from 'react-dom';
 import { Button, LoadingState } from '../../components/ui/index.js';
 import { studentBoardService } from '../../services/firebase/studentBoard.js';
 import { COLORS, FONTS, NOTE_COLORS, ROOM_COLORS, SIZES, clampPoint, clampView, scrollbarFor, scrollView, fitPage, fitView, fitSheet, WORKSHEET_WIDTH, worksheetPageTitle, fontCss, imageSize, movable, pageBounds, pathFor, screenToWorld, shapeFromDrag, teacherMaterial, textAt, textBox, textBoxOf, TEXT_MIN_WIDTH, wheelView, zoomAt, pinchView, focusShift,
-  BACKGROUNDS, MARKER_COLORS, POINTER_TOOL, backgroundOf, boardTool, copyData, fitRect, frameFrom, growBounds, isMarker, markerColor, markerWidth, movePatch, resizePatch, touchesBox, unionBounds, viewRect } from './boardModel.js';
+  BACKGROUNDS, MARKER_COLORS, POINTER_TOOL, backgroundOf, boardTool, copyData, fitRect, frameFrom, growBounds, isMarker, markerColor, markerWidth, movePatch, resizePatch, touchesBox, unionBounds, viewRect, zoomToBox } from './boardModel.js';
 import { EMPTY_REMOTE, createThrottle, cursorMessage, draftMessage, dropStale, moveMessage, reduceRemote, remoteOnPage, typingMessage, viewMessage } from './liveDrafts.js';
 import { SheetFlowContext } from '../worksheet-studio/sheetFlow.js';
 import { studentNotesService } from '../../services/firebase/studentNotes.js';
 import { worksheetTemplatesService } from '../../services/firebase/worksheetTemplates.js';
 import { ARROW_TOOLS, CALLOUT_FONT, arrowFromDrag, arrowHeads, arrowPathD, bendPatch, calloutBox, curveMiddle, endpointPatch, isArrowLike } from './arrows.js';
 import { INK_BOX, RULE_CHIP_SIZE, anchorTint, bookmarkElement, bookmarkEmpty, isAnchoredBookmark, isBookmark, isRuleBookmark, isRuleChip, notePatch, noteRecord } from './bookmarkModel.js';
-import { anchorFromOffsets, anchorFromPoint, anchorFromRange, anchorLabel, locateAnchor, spotOf } from './bookmarkAnchor.js';
+import { anchorFromOffsets, anchorFromPoint, blockHeadAnchor, anchorFromRange, anchorLabel, locateAnchor, spotOf } from './bookmarkAnchor.js';
 import { BoardBookmarkContext } from './bookmarkContext.js';
 import { spanCss, spansOf, textPatch } from './richText.js';
 import BookmarkDialog from './BookmarkDialog.jsx';
@@ -979,6 +979,8 @@ export default function StudentBoard({
   // of the view; a pointed task (`ws-reveal` from the sheet) is brought into view the same way.
   const moveViewRef = useRef(null);
   moveViewRef.current = moveView;
+  const insetRightRef = useRef(0);
+  useLayoutEffect(() => { insetRightRef.current = insetRight || 0; }, [insetRight]);
   const stageRef = useCallback((el) => {
     if (!el) return undefined;
     // every wheel on the board moves or zooms the board (wheelView): the browser must not zoom the page, and a sideways
@@ -1031,12 +1033,24 @@ export default function StudentBoard({
       const dy = box.top + box.height * 0.2 - target.top;
       moveViewRef.current?.((current) => ({ ...current, y: current.y + dy }));
     };
+    // „Näita suurelt” (the teacher's block menu, the learner's sheet following it): the task fills the board
+    const zoomToTask = (event) => {
+      if (el.classList.contains('is-reading')) { event.stopPropagation(); event.target?.scrollIntoView?.({ block: 'center', behavior: 'smooth' }); return; }
+      const target = event.target?.getBoundingClientRect?.();
+      const box = el.getBoundingClientRect();
+      if (!target || !box.width || !box.height) return;
+      event.stopPropagation();
+      const rel = { left: target.left - box.left, top: target.top - box.top, width: target.width, height: target.height };
+      // the video windows (insetRight) and the tool dock below stay clear of the task
+      moveViewRef.current?.((current) => zoomToBox(current, rel, box.width, box.height, { right: insetRightRef.current || 0, bottom: 84 }));
+    };
     el.addEventListener('wheel', stopPageZoom, { passive: false });
     // Safari sends its own gesture events for a pinch
     el.addEventListener('gesturestart', stopGesture);
     el.addEventListener('gesturechange', stopGesture);
     el.addEventListener('scroll', unscroll);
     el.addEventListener('ws-reveal', reveal);
+    el.addEventListener('ws-zoom', zoomToTask);
     viewport?.addEventListener?.('resize', keyboard);
     return () => {
       viewport?.removeEventListener?.('resize', keyboard);
@@ -1045,6 +1059,7 @@ export default function StudentBoard({
       el.removeEventListener('gesturechange', stopGesture);
       el.removeEventListener('scroll', unscroll);
       el.removeEventListener('ws-reveal', reveal);
+      el.removeEventListener('ws-zoom', zoomToTask);
     };
   }, []);
   // Moving the board without the hand tool: two fingers (pan + pinch) with any tool, one finger on a worksheet page
@@ -1173,7 +1188,7 @@ export default function StudentBoard({
     if (svg) svg.style.pointerEvents = 'none';
     try { return anchorFromPoint(underlayNode, x, y, { sentence }); } finally { if (svg) svg.style.pointerEvents = before; }
   };
-  const openAnchored = (anchor) => {
+  const openAnchored = (anchor, mode = '') => {
     if (!anchor) return;
     // the marker sits after the quote's last line; without a layout (hidden page) in the middle of the view
     const spot = underlayNode ? spotOf(locateAnchor(underlayNode, anchor), underlayNode) : null;
@@ -1181,7 +1196,7 @@ export default function StudentBoard({
     const pin = spot?.pin || screenToWorld({ x: (rect?.width || 800) / 2, y: (rect?.height || 600) / 3 }, view);
     bookmarkSeq.current += 1;
     globalThis.getSelection?.()?.removeAllRanges?.();
-    openBookmark({ x: pin.x, y: pin.y, anchor, key: `anchor-${bookmarkSeq.current}` });
+    openBookmark({ x: pin.x, y: pin.y, anchor, key: `anchor-${bookmarkSeq.current}`, ...(mode ? { mode } : {}) });
   };
   const openAnchoredRef = useRef(openAnchored);
   useLayoutEffect(() => { openAnchoredRef.current = openAnchored; });
@@ -1189,10 +1204,25 @@ export default function StudentBoard({
   useLayoutEffect(() => { underlayRef.current = underlayNode; }, [underlayNode]);
   // for the sheet under the board (SheetAnnotations): its popup's „Järjehoidja”, and only one popup open at a time
   const sheetBookmarks = useMemo(() => ({
-    open: (where) => openAnchoredRef.current(anchorFromOffsets(underlayRef.current, where || {})),
+    // `head` (the block menu's „Lisa reegel selle juurde”): the block's first sentence; `mode: 'rule'` opens „Reegel”
+    open: (where) => openAnchoredRef.current(where?.head ? blockHeadAnchor(underlayRef.current, where.blockId) : anchorFromOffsets(underlayRef.current, where || {}), where?.mode || ''),
     onPopup: () => { setSelChip(null); setBookmark((current) => (current ? null : current)); },
     register: (close) => { sheetPopups.current.add(close); return () => sheetPopups.current.delete(close); },
   }), []);
+  // the teacher's right-click on the drawing layer over a task of the sheet goes to the task (its block menu,
+  // worksheet-studio/useLiveBlockMenu.jsx); a drawn element there keeps it, and the learner's right-click never changes
+  const sheetMenu = (event) => {
+    if (!staff || !underlayNode || event.shiftKey || event.target?.closest?.('[data-element-id]')) return;
+    const svg = svgRef.current;
+    const before = svg?.style.pointerEvents || '';
+    if (svg) svg.style.pointerEvents = 'none';
+    let card = null;
+    try { card = globalThis.document?.elementFromPoint?.(event.clientX, event.clientY)?.closest?.('.ws-page [data-block]') || null; } finally { if (svg) svg.style.pointerEvents = before; }
+    if (!card || !underlayNode.contains(card)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    card.dispatchEvent(new globalThis.CustomEvent('ws-block-menu', { bubbles: true, detail: { x: event.clientX, y: event.clientY } }));
+  };
   // a text selected in the sheet (a student, or where no popup of the sheet took it): a small „Järjehoidja” beside it
   const checkSelection = (event) => {
     const node = underlayNode;
@@ -1598,7 +1628,7 @@ export default function StudentBoard({
     {onWorksheet ? <div ref={setUnderlayNode} id="sb-worksheet" className="sb-underlay" style={{ width: WORKSHEET_WIDTH, transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }} onMouseUp={checkSelection} onTouchEnd={checkSelection}>
       <BoardBookmarkContext.Provider value={sheetBookmarks}>{activeSheet.content}</BoardBookmarkContext.Provider>
     </div> : null}
-    <svg ref={svgRef} role="img" aria-label="Õpilase tahvel" style={(filling && !grabbing) || overMedia ? { pointerEvents: 'none' } : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={tool === 'laser' ? () => onPointer?.(null) : undefined} onWheel={filling ? undefined : wheel} onDoubleClick={(event) => {
+    <svg ref={svgRef} role="img" aria-label="Õpilase tahvel" style={(filling && !grabbing) || overMedia ? { pointerEvents: 'none' } : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={tool === 'laser' ? () => onPointer?.(null) : undefined} onWheel={filling ? undefined : wheel} onContextMenu={sheetMenu} onDoubleClick={(event) => {
       const point = screenToWorld(local(event), view);
       const callout = byId.get(event.target?.closest?.('[data-element-id]')?.dataset?.elementId);
       const hit = editableText(callout) ? callout : textAt(elements, point);
@@ -1703,7 +1733,7 @@ export default function StudentBoard({
     /> : null}
     {bookmark ? <BookmarkDialog key={bookmark.element?.id || bookmark.key || `${bookmark.x}:${bookmark.y}`} initial={bookmark.element || null} forStudent={notesStudentId} saving={bookmarkSaving}
       anchor={bookmark.element?.anchor || bookmark.anchor || null} readOnly={Boolean(bookmark.element) && !canEdit(bookmark.element)}
-      allowRule={staff} uploadImage={uploadImage}
+      allowRule={staff} uploadImage={uploadImage} startMode={staff && bookmark.mode === 'rule' ? 'rule' : ''}
       onCancel={() => setBookmark(null)} onSave={saveBookmark} /> : null}
     {ruleCardElement ? <div className="sb-rulecard"><RuleCard rule={ruleCardElement.rule} gov={ruleCardElement.gov} quote={ruleCardElement.anchor?.quote || ''} note={ruleCardElement.text || ''}
       onClose={closeRuleCard} onEdit={canEdit(ruleCardElement) ? editRuleCard : undefined} /></div> : null}

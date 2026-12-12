@@ -22,13 +22,14 @@ export function AnchorQuote({ anchor, className = 'sb-bookmark__quote' }) {
  * `anchor` (bookmarkAnchor.js): the word / sentence of the page it belongs to, shown at the top. `readOnly`: someone
  * else's bookmark (a teacher's for the student) is only read.
  */
-export default function BookmarkDialog({ initial = null, onSave, onCancel, forStudent = '', saving = false, anchor = null, readOnly = false, allowRule = false, uploadImage = null }) {
+export default function BookmarkDialog({ initial = null, onSave, onCancel, forStudent = '', saving = false, anchor = null, readOnly = false, allowRule = false, uploadImage = null, startMode = '' }) {
   const [text, setText] = useState(initial?.text || '');
   const [ink, setInk] = useState(() => cleanInk(initial?.ink));
   const [color, setColor] = useState(initial?.color || BOOKMARK_COLORS[0]);
   const [pen, setPen] = useState(INK_COLORS[0]);
   const ruleOnly = Boolean(initial?.rule?.id);
-  const [mode, setMode] = useState(ruleOnly ? 'rule' : initial?.text && !initial?.ink?.length ? 'type' : 'pen');
+  // `startMode` 'rule': the teacher's block menu „Lisa reegel selle juurde” opens straight in „Reegel”
+  const [mode, setMode] = useState(ruleOnly || (allowRule && !initial && startMode === 'rule') ? 'rule' : initial?.text && !initial?.ink?.length ? 'type' : 'pen');
   const [picked, setPicked] = useState(() => ({ rule: initial?.rule || null, gov: initial?.gov || null }));
   const [live, setLive] = useState(null);
   const pad = useRef(null);
