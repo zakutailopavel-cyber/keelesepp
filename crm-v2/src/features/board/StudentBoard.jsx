@@ -1,5 +1,5 @@
 import { askConfirm } from '../../components/ui/ConfirmHost.jsx';
-import { ArrowLeftRight, ArrowUpRight, BookmarkPlus, ChevronDown, MessageSquareText, Spline, Circle, ClipboardList, Copy, Crosshair, Eraser, Highlighter, FilePlus2, FileText, Images, MoreHorizontal, Hand, ImagePlus, Maximize, Minus, MousePointer2, PenLine, Plus, Shapes, Square, StickyNote, Trash2, Type, X } from 'lucide-react';
+import { ArrowLeftRight, ArrowUpRight, BookOpen, BookmarkPlus, ChevronDown, MessageSquareText, Spline, Circle, ClipboardList, Copy, Crosshair, Eraser, Highlighter, FilePlus2, FileText, Images, MoreHorizontal, Hand, ImagePlus, Maximize, Minus, MousePointer2, PenLine, Plus, Shapes, Square, StickyNote, Trash2, Type, X } from 'lucide-react';
 import { Suspense, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { lazyComponent } from '../../app/lazyComponent.js';
 import { createPortal } from 'react-dom';
@@ -10,12 +10,15 @@ import { COLORS, FONTS, NOTE_COLORS, ROOM_COLORS, SIZES, clampPoint, clampView, 
 import { EMPTY_REMOTE, createThrottle, cursorMessage, draftMessage, dropStale, moveMessage, reduceRemote, remoteOnPage, typingMessage, viewMessage } from './liveDrafts.js';
 import { SheetFlowContext } from '../worksheet-studio/sheetFlow.js';
 import { studentNotesService } from '../../services/firebase/studentNotes.js';
+import { worksheetTemplatesService } from '../../services/firebase/worksheetTemplates.js';
 import { ARROW_TOOLS, CALLOUT_FONT, arrowFromDrag, arrowHeads, arrowPathD, bendPatch, calloutBox, curveMiddle, endpointPatch, isArrowLike } from './arrows.js';
 import { INK_BOX, RULE_CHIP_SIZE, anchorTint, bookmarkElement, bookmarkEmpty, isAnchoredBookmark, isBookmark, isRuleBookmark, isRuleChip, notePatch, noteRecord } from './bookmarkModel.js';
 import { anchorFromOffsets, anchorFromPoint, blockHeadAnchor, anchorFromRange, anchorLabel, locateAnchor, spotOf } from './bookmarkAnchor.js';
 import { BoardBookmarkContext } from './bookmarkContext.js';
 import { spanCss, spansOf, textPatch } from './richText.js';
 import BookmarkDialog from './BookmarkDialog.jsx';
+import { HOLD_MS, finishStroke, recognizeShape, smoothPathFor, streamlinePoint } from './ink.js';
+import { useInkReveal } from './useInkReveal.js';
 import RuleCard from '../grammar-rules/RuleCard.jsx';
 import BoardLanguageTools from './BoardLanguageTools.jsx';
 import BoardPageTabs from './BoardPageTabs.jsx';
@@ -29,6 +32,8 @@ import './board.css';
 
 // „Pildid” (search pictures and drag them onto the board): its own chunk, loaded when the teacher opens it
 const MediaSearchPanel = lazyComponent(() => import('./MediaSearchPanel.jsx'));
+// „📘 Reegel” (teacher, owner 2026-12-12): one search over the grammar rules; its own chunk as well
+const RuleSearchPanel = lazyComponent(() => import('../grammar-rules/RuleSearchPanel.jsx'));
 
 // One pointer, „Vali ja täida” (owner 2026-11-05, it replaced „Täida töölehte” + „Vali ja liiguta”): the worksheet's
 // fields take clicks and typing as before, a click on the board's own part (text, note, picture, shape, arrow, sticker)
@@ -63,6 +68,34 @@ const HISTORY_LIMIT = 50;
 // „Järjehoidja” on a word: a press this long (ms) or a second tap this soon takes its whole sentence
 const LONG_PRESS = 550;
 const DOUBLE_TAP = 280;
+// a task of the sheet (its outermost block) and its first words, for „📘 Reegel”
+const topBlock = (node) => {
+  let top = node || null;
+  for (let up = top?.parentElement?.closest?.('[data-block]'); up; up = up.parentElement?.closest?.('[data-block]')) top = up;
+  return top;
+};
+// what a task shows on screen (text lines, fields, pictures): a rule chip is put beside it, not over it
+const busyRects = (block) => {
+  const doc = block.ownerDocument;
+  const rects = [];
+  const walker = doc.createTreeWalker(block, 4);
+  for (let node = walker.nextNode(), seen = 0; node && seen < 400; node = walker.nextNode(), seen += 1) {
+    if (!node.textContent.trim()) continue;
+    const range = doc.createRange();
+    range.selectNodeContents(node);
+    for (const rect of range.getClientRects?.() || []) if (rect.width) rects.push(rect);
+  }
+  block.querySelectorAll('input, textarea, select, button, img, svg, canvas, video, audio, [contenteditable="true"]').forEach((node) => {
+    const rect = node.getBoundingClientRect();
+    if (rect.width) rects.push(rect);
+  });
+  return rects;
+};
+const blockLabel = (block) => {
+  const head = block.querySelector('h1, h2, h3, h4, h5, b, strong') || block;
+  const words = String(head.textContent || '').replace(/\s+/g, ' ').trim();
+  return words.length > 60 ? `${words.slice(0, 57)}…` : words;
+};
 
 /**
  * The student's persistent board (and the v1 lesson pages), shared live by the student, parents and the teacher.
@@ -122,6 +155,8 @@ export default function StudentBoard({
   noteService = studentNotesService,
   // „Pildid”: the school picture bank to search (tests / sheet-lab pass their own; default mediaBankService)
   mediaBank,
+  // „📘 Reegel” → „Minu reeglid”: the worksheet block templates (worksheetTemplatesService; tests / sheet-lab pass their own)
+  ruleTemplates = worksheetTemplatesService,
   // Live Classroom (student): which worksheet pages are tabs — { hidden: Set<sheetId> (no tab unless open),
   // closable: Set<sheetId> (a × after the tab), onClose(sheetId), extra(pagedSheetIds) → node after the tabs }
   sheetTabs = null,
@@ -181,6 +216,11 @@ export default function StudentBoard({
   const bookmarkSeq = useRef(0);
   // „Pildid” panel (teacher in the live room) and the result being put on the board
   const [mediaOpen, setMediaOpen] = useState(false);
+  // „📘 Reegel”: the search panel and where the chosen rule will go ({ x, y, label })
+  const [ruleSpot, setRuleSpot] = useState(null);
+  const [rulePlacing, setRulePlacing] = useState(false);
+  // the task of the sheet the teacher last pressed: the rule goes next to it
+  const lastBlock = useRef('');
   const [placing, setPlacing] = useState('');
   // the rich text editor of an open text element
   const richRef = useRef(null);
@@ -237,6 +277,8 @@ export default function StudentBoard({
   const ready = loaded.key === pageKey;
   const livePage = pageId || '';
   const here = useMemo(() => remoteOnPage(remote, livePage), [remote, livePage]);
+  // the other side's line in progress, drawn out smoothly between the messages (useInkReveal.js)
+  const remoteDraft = useInkReveal(here.draft?.draft || null);
   // a text with answer boxes is as tall as the browser draws it (GapTextBox): the selection frame, the resize handle and
   // the page size follow the measured height, not the plain-text estimate (owner 2026-12-03: the frame cut the text)
   const [gapHeights, setGapHeights] = useState({});
@@ -725,8 +767,9 @@ export default function StudentBoard({
       }
     } else if (tool === 'pen' || tool === 'marker') {
       const style = tool === 'marker' ? { color: markerColor(marker), strokeWidth: markerWidth(width) } : { color, strokeWidth: width };
-      gesture.current = { kind: 'pen', points: [world], style };
-      setDraft({ type: 'stroke', points: [world], ...style });
+      const first = streamlinePoint(null, world);
+      gesture.current = { kind: 'pen', points: [first], raw: first, style, hold: tool === 'pen', scale: view.scale };
+      setDraft({ type: 'stroke', points: [first], ...style });
     } else if (SHAPE_KEYS.includes(tool)) {
       gesture.current = { kind: 'shape', start: world };
     } else if (tool === 'bookmark') {
@@ -788,11 +831,26 @@ export default function StudentBoard({
     if (current.kind === 'pan') {
       moveView({ ...current.view, x: current.view.x + screen.x - current.start.x, y: current.view.y + screen.y - current.start.y });
     } else if (current.kind === 'pen') {
+      // smooth pen (ink.js): the hand's tremble is filtered out while drawing; the lifted line is rounded off on save
       const last = current.points[current.points.length - 1];
-      if (Math.hypot(world.x - last.x, world.y - last.y) * view.scale < 3 || current.points.length >= 800) return;
-      current.points = [...current.points, { x: Math.round(world.x * 100) / 100, y: Math.round(world.y * 100) / 100 }];
+      if (Math.hypot(world.x - current.raw.x, world.y - current.raw.y) * view.scale < 3 || current.points.length >= 800) return;
+      current.raw = { x: world.x, y: world.y };
+      current.points = [...current.points, streamlinePoint(last, world)];
       setDraft({ type: 'stroke', points: current.points, ...current.style });
       push?.('d', draftMessage(livePage, { type: 'stroke', points: current.points, ...current.style }));
+      // „hold the pen → a clean shape”: a pen held still turns a line, an arrow, a circle or a box into that shape
+      if (current.hold) {
+        globalThis.clearTimeout(current.timer);
+        current.timer = globalThis.setTimeout(() => {
+          if (gesture.current !== current) return;
+          const found = recognizeShape([...current.points, current.raw]);
+          if (!found) return;
+          current.kind = 'held';
+          current.shape = { type: 'shape', ...found, color: current.style.color, strokeWidth: Math.min(40, Math.max(1, current.style.strokeWidth)) };
+          setDraft(current.shape);
+          push?.('d', draftMessage(livePage, current.shape));
+        }, HOLD_MS);
+      }
     } else if (current.kind === 'shape') {
       const shape = { type: 'shape', ...shapeOf(current.start, world), color, strokeWidth: shapeWidth };
       setDraft(shape);
@@ -833,9 +891,15 @@ export default function StudentBoard({
       pendingWord.current = waiting;
       return;
     }
+    globalThis.clearTimeout(current.timer);
     if (current.kind === 'pen') {
-      if (current.points.length > 1) add({ type: 'stroke', points: current.points, ...current.style }, 'Joont ei saanud salvestada.').finally(endDraft);
+      // the line ends where the pen lifted (the smoothing lags a little behind the pen)
+      const last = current.points[current.points.length - 1];
+      const points = current.points.length > 1 && Math.hypot(current.raw.x - last.x, current.raw.y - last.y) > 0.5 ? [...current.points, streamlinePoint(null, current.raw)] : current.points;
+      if (points.length > 1) add({ type: 'stroke', points: finishStroke(points, { scale: current.scale }), ...current.style }, 'Joont ei saanud salvestada.').finally(endDraft);
       else endDraft();
+    } else if (current.kind === 'held') {
+      add(current.shape, 'Kujundit ei saanud salvestada.').finally(endDraft);
     } else if (current.kind === 'shape') {
       const end = clampPoint(screenToWorld(local(event), view), drawBounds);
       const box = shapeOf(current.start, end);
@@ -1231,8 +1295,7 @@ export default function StudentBoard({
   const editRuleCard = () => { if (ruleCardElement) openBookmark({ element: ruleCardElement }); };
   // „Järjehoidja / Kleebis”: the sheet on the board and the student's note in „Minu vead” (not on a group board)
   const notesStudentId = service.root === 'groupBoards' ? '' : studentId;
-  const saveBookmark = async ({ text, ink, color: paper, rule = null, gov = null }) => {
-    const current = bookmark;
+  const saveBookmark = async ({ text, ink, color: paper, rule = null, gov = null }, current = bookmark) => {
     if (!current || bookmarkEmpty({ text, ink, rule }) || (current.element && !canEdit(current.element))) return;
     setBookmarkSaving(true);
     const element = current.element || null;
@@ -1259,6 +1322,68 @@ export default function StudentBoard({
       setBookmarkSaving(false);
       if (noteError) setError(noteError);
     }
+  };
+  // ── „📘 Reegel”: a rule of the catalogue / „Minu reeglid” as a rule chip next to the task (bookmarkModel.js) ──
+  const noteBlock = (event) => {
+    const id = topBlock(event.target?.closest?.('.ws-page [data-block]'))?.dataset?.block;
+    if (id) lastBlock.current = id;
+  };
+  const findRuleSpot = () => {
+    const rect = svgRef.current?.getBoundingClientRect();
+    const middle = () => {
+      const center = screenToWorld({ x: (rect?.width || 800) / 2, y: (rect?.height || 600) / 3 }, view);
+      return { x: Math.round(center.x - RULE_CHIP_SIZE.w / 2), y: Math.round(center.y), label: '' };
+    };
+    if (!underlayNode) return middle();
+    const blocks = [...underlayNode.querySelectorAll('.ws-page [data-block]')].filter((node) => topBlock(node) === node);
+    let block = blocks.find((node) => node.dataset.block === lastBlock.current) || null;
+    if (!block && rect) {
+      // none pressed yet: the task nearest the upper third of what is on screen
+      const aim = rect.top + rect.height / 3;
+      const near = (node) => { const box = node.getBoundingClientRect(); return box.bottom < rect.top || box.top > rect.bottom ? Infinity : Math.abs(box.top - aim); };
+      block = blocks.reduce((best, node) => (near(node) < (best ? near(best) : Infinity) ? node : best), null);
+    }
+    if (!block) return middle();
+    const base = underlayNode.getBoundingClientRect();
+    const box = block.getBoundingClientRect();
+    const scale = view.scale || 1;
+    // the first free place at the task's right edge, from the top down: the chip must not cover its heading, words,
+    // fields or pictures; with no free place it goes just under the task (the teacher can still move it)
+    const chip = { w: RULE_CHIP_SIZE.w * scale, h: RULE_CHIP_SIZE.h * scale };
+    const left = box.right - chip.w - 8 * scale;
+    const taken = busyRects(block);
+    let y = null;
+    for (let top = box.top + 8 * scale; top + chip.h <= box.bottom - 4 * scale; top += 8 * scale) {
+      if (!taken.some((rect) => rect.right > left - 4 && rect.left < left + chip.w + 4 && rect.bottom > top - 4 && rect.top < top + chip.h + 4)) { y = top; break; }
+    }
+    if (y === null) {
+      // no free place in the task: the rule is pinned to the task's heading (a small blue marker, as „Järjehoidja” →
+      // „Reegel” on a word), so nothing of the task is covered; the student opens the card from the marker
+      const head = block.querySelector('h1, h2, h3, h4, h5, b, strong');
+      const range = head ? underlayNode.ownerDocument.createRange() : null;
+      range?.selectNodeContents(head);
+      const anchor = range ? anchorFromRange(underlayNode, range) : null;
+      const pin = anchor ? spotOf(locateAnchor(underlayNode, anchor), underlayNode)?.pin : null;
+      if (anchor && pin) return { x: pin.x, y: pin.y, anchor, label: blockLabel(block) };
+    }
+    return {
+      x: Math.round(Math.max(0, (left - base.left) / scale)),
+      y: Math.round(y === null ? (box.top - base.top) / scale + 8 : (y - base.top) / scale),
+      label: blockLabel(block),
+    };
+  };
+  const toggleRules = () => {
+    if (ruleSpot) { setRuleSpot(null); return; }
+    setMediaOpen(false);
+    setRuleSpot(findRuleSpot());
+  };
+  const placeRule = async ({ rule, gov = null }) => {
+    if (!ruleSpot || rulePlacing) return;
+    setRulePlacing(true);
+    try {
+      await saveBookmark({ text: '', ink: [], color: undefined, rule, gov }, { x: ruleSpot.x, y: ruleSpot.y, key: 'rule', ...(ruleSpot.anchor ? { anchor: ruleSpot.anchor } : {}) });
+      setRuleSpot(null);
+    } finally { setRulePlacing(false); }
   };
   const pickImage = async (file) => {
     if (!file || !uploadImage) return;
@@ -1305,7 +1430,7 @@ export default function StudentBoard({
 
   const render = (element) => {
     const common = { 'data-element-id': element.id };
-    if (element.type === 'stroke') return <path {...common} d={pathFor(element.points)} fill="none" stroke={element.color || COLORS[0]} strokeWidth={element.strokeWidth || 4} strokeLinecap="round" strokeLinejoin="round" style={isMarker(element) ? { mixBlendMode: 'multiply' } : undefined} />;
+    if (element.type === 'stroke') return <path {...common} d={element.live ? smoothPathFor(element.points) : pathFor(element.points)} fill="none" stroke={element.color || COLORS[0]} strokeWidth={element.strokeWidth || 4} strokeLinecap="round" strokeLinejoin="round" style={isMarker(element) ? { mixBlendMode: 'multiply' } : undefined} />;
     if (element.type === 'shape') {
       const stroke = { stroke: element.color || COLORS[0], strokeWidth: element.strokeWidth || 3, fill: 'none' };
       if (element.shape === 'ellipse') return <ellipse {...common} {...stroke} cx={element.x + element.w / 2} cy={element.y + element.h / 2} rx={Math.abs(element.w / 2)} ry={Math.abs(element.h / 2)} />;
@@ -1497,7 +1622,7 @@ export default function StudentBoard({
   </div>;
   const stage = reading ? readingStage : <div ref={stageRef} className={`sb-stage tool-${spaceHeld ? 'hand' : tool} ${onWorksheet ? 'has-worksheet' : ''}`} onWheel={filling ? wheel : undefined}
     onDragOver={mediaDragOver} onDrop={mediaDrop}
-    onPointerDownCapture={(event) => { if (event.target?.closest?.('.sb-gap')) return; if (!mediaDown(event)) { sheetPointerDown(event); navDown(event); } }} onPointerMove={stageMarquee} onPointerUp={stageMarquee} onPointerCancel={stageMarquee} onPointerMoveCapture={(event) => { mediaHover(event); navMove(event); }} onPointerUpCapture={navUp} onPointerCancelCapture={navUp} onPointerLeave={push ? () => push('cur', cursorMessage(livePage, null), { now: true }) : undefined}>
+    onPointerDownCapture={(event) => { noteBlock(event); if (event.target?.closest?.('.sb-gap')) return; if (!mediaDown(event)) { sheetPointerDown(event); navDown(event); } }} onPointerMove={stageMarquee} onPointerUp={stageMarquee} onPointerCancel={stageMarquee} onPointerMoveCapture={(event) => { mediaHover(event); navMove(event); }} onPointerUpCapture={navUp} onPointerCancelCapture={navUp} onPointerLeave={push ? () => push('cur', cursorMessage(livePage, null), { now: true }) : undefined}>
     {room ? null : boardToggle}
     {!staff && elements.some(fillable) ? <p className="sb-fill-hint" role="note">Kirjuta vastused kastidesse · Впиши ответы</p> : null}
     {onWorksheet ? <div ref={setUnderlayNode} id="sb-worksheet" className="sb-underlay" style={{ width: WORKSHEET_WIDTH, transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }} onMouseUp={checkSelection} onTouchEnd={checkSelection}>
@@ -1527,8 +1652,8 @@ export default function StudentBoard({
           const shown = resizing?.id === element.id ? { ...element, ...resizing.patch } : typed ? { ...element, ...typed } : element;
           return <g key={element.id} transform={shift ? `translate(${shift.dx} ${shift.dy})` : undefined} pointerEvents={pointerFor(element)}>{render(shown)}</g>;
         })}
-        {here.draft ? <g key="__remote" className="sb-remote-draft" data-testid="remote-draft" pointerEvents="none">{render({ ...here.draft.draft, id: '__remote' })}</g> : null}
-        {draft ? <g key="__draft">{render({ ...draft, id: draft.id || '__draft' })}</g> : null}
+        {here.draft ? <g key="__remote" className="sb-remote-draft" data-testid="remote-draft" pointerEvents="none">{render({ ...(remoteDraft || here.draft.draft), id: '__remote', live: true })}</g> : null}
+        {draft ? <g key="__draft">{render({ ...draft, id: draft.id || '__draft', live: true })}</g> : null}
         {here.typing && byId.get(here.typing.id) ? (() => {
           const element = byId.get(here.typing.id);
           return <text className="sb-typing" data-testid="remote-typing" x={element.x} y={element.y - 6 / view.scale} fontSize={12 / view.scale} pointerEvents="none">{`${live?.peerName || 'Teine'} kirjutab…`}</text>;
@@ -1623,6 +1748,11 @@ export default function StudentBoard({
     {ready && !elements.length && !draft && !onWorksheet && !lostSheet ? <div className="sb-empty">{room ? (staff ? 'Tühi tahvel. Lisa materjal nupust „Materjalid” või joonista ja kirjuta — õpilane näeb kõike kohe.' : 'Tühi tahvel. Kui õpetaja lisab materjali, näed seda siin. Võid ka ise joonistada ja kirjutada.') : 'Tühi tahvel: joonista, lisa märkmepaber või tekst. Õpetaja ja õpilane näevad muudatusi kohe.'}</div> : null}
   </div>;
 
+  const ruleButton = staff ? <button type="button" className={ruleSpot ? 'is-active' : ''} aria-label="Grammatikareegel" aria-pressed={Boolean(ruleSpot)} title="Reegel: otsi grammatikareeglit ja pane see ülesande juurde" onClick={toggleRules}><BookOpen size={20} /></button> : null;
+  const rulePanel = staff && ruleSpot ? <Suspense fallback={<aside className="gr-panel" aria-label="Reegel tahvlile"><LoadingState inline label="Laen…" /></aside>}>
+    <RuleSearchPanel user={user} templates={ruleTemplates} target={ruleSpot.label} placing={rulePlacing} onPlace={placeRule} onClose={() => setRuleSpot(null)} />
+  </Suspense> : null;
+
   if (room) {
     const shapeActive = SHAPES.find(([key]) => key === tool) || SHAPES[0];
     const ShapeIcon = SHAPES.some(([key]) => key === tool) ? shapeActive[2] : Shapes;
@@ -1641,16 +1771,18 @@ export default function StudentBoard({
             {shapesOpen ? <span className="sb-dock__menu" role="menu" aria-label="Kujundid">{SHAPES.map(toolButton)}</span> : null}
           </span>
           {TOOLS.filter(([key]) => ['pen', 'marker', 'eraser', 'text', 'note', 'bookmark'].includes(key)).map(toolButton)}
+          {ruleButton}
           {uploadImage ? <>
             <input ref={fileInput} className="sr-only" type="file" accept="image/*" aria-label="Lisa pilt tahvlile" onChange={(event) => { pickImage(event.target.files?.[0]); event.target.value = ''; }} />
             <button type="button" aria-label="Pilt" title={staff ? 'Lisa pilt' : 'Lisa foto (nt vihikust)'} disabled={uploading} onClick={() => fileInput.current?.click()}><ImagePlus size={20} /></button>
           </> : null}
-          {staff ? <button type="button" className={mediaOpen ? 'is-active' : ''} aria-label="Pildid" aria-pressed={mediaOpen} title="Pildid: otsi ja lohista tahvlile" onClick={() => setMediaOpen(!mediaOpen)}><Images size={20} /></button> : null}
+          {staff ? <button type="button" className={mediaOpen ? 'is-active' : ''} aria-label="Pildid" aria-pressed={mediaOpen} title="Pildid: otsi ja lohista tahvlile" onClick={() => { setRuleSpot(null); setMediaOpen(!mediaOpen); }}><Images size={20} /></button> : null}
           <button type="button" className={`sb-dock__more ${stylesOpen ? 'is-open' : ''}`} aria-label={stylesOpen ? 'Peida värvid' : 'Näita värve'} aria-pressed={stylesOpen} onClick={() => setStylesOpen(!stylesOpen)}><ChevronDown size={18} /><span className="sb-dock__swatch" style={{ background: activeColor }} aria-hidden="true" /></button>
         </div>
         {staff && mediaOpen ? <Suspense fallback={<aside className="sb-media" aria-label="Pildid"><LoadingState inline className="sb-media__hint" label="Laen…" /></aside>}>
           <MediaSearchPanel onPlace={(item) => placeMedia(item)} onClose={() => setMediaOpen(false)} placing={placing} {...(mediaBank ? { bank: mediaBank } : {})} />
         </Suspense> : null}
+        {rulePanel}
         {/* a phone (Live Classroom, owner 2026-12-04): the panel opens as a sheet from below; a tap beside it closes it */}
         {stylesOpen && !reading ? <div className="sb-style-backdrop" aria-hidden="true" onClick={() => setStylesOpen(false)} /> : null}
         {stylesOpen && !reading ? <div className="sb-style" aria-label="Värv ja suurus">
@@ -1672,6 +1804,7 @@ export default function StudentBoard({
       <BoardLanguageTools dictionaryFor={notesStudentId} user={user} staff={staff} />
       <div className="sb-toolbar" role="toolbar" aria-label="Tahvli tööriistad">
         {TOOLS.map(toolButton)}
+        {ruleButton}
         <span className="sb-sep" />
         {palette.map((value) => <button type="button" key={value} className={`sb-color ${activeColor === value ? 'is-active' : ''}`} style={{ background: value }} aria-label={`Värv ${value}`} onMouseDown={(event) => event.preventDefault()} onClick={() => chooseColor(value)} />)}
         {tool === 'text' || editingText() ? <><span className="sb-sep" />{fontButtons}</> : null}
@@ -1681,6 +1814,7 @@ export default function StudentBoard({
       </div>
       {error ? <p className="form-error" role="alert">{error}</p> : null}
       {stage}
+      {rulePanel}
       <p className="sb-hint"><FileText size={14} /> Sama tahvel, mis vanas CRM-is: varem joonistatu on alles. Rattaga suumid, „Liiguta tahvlit” või tühjast kohast lohistades nihutad.</p>
     </div>
   );
