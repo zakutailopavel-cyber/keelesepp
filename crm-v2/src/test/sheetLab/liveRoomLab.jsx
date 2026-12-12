@@ -14,6 +14,7 @@ import DeviceCheckNotice from '../../features/device-check/DeviceCheckNotice.jsx
 // &hints=1 the teacher's „Täna harjutada” box; &device=1 the teacher's warning about the student's device.
 // &screen=1 the other side shares a wide screen (a drawn 2560×1280 desktop with small text: ScreenStage zoom);
 // &sharing=1 the teacher shares the screen (the „Juhi vaadet” hint).
+// With &liveRole=teacher a right-click on a task opens the teacher's block menu (its actions change the in-memory sheet).
 const noop = () => {};
 const params = new globalThis.URLSearchParams(globalThis.location?.search || '');
 const flag = (name) => params.get(name) === '1';
@@ -60,6 +61,13 @@ function services(assignment) {
       saveWorksheetDraft: async (payload) => { drafts.push(payload); globalThis.setTimeout(() => patch({ answers: payload.answers, status: 'in_progress' }), 50); },
       submitWorksheet: async () => {},
       saveSelfAssessment: async () => {},
+      // the teacher's block menu (right-click on a task): kept in memory, the room reacts as with Firestore
+      setWorksheetLiveFocus: async ({ blockId, big }) => { patch({ liveFocus: { blockId, ...(big ? { big } : {}), at: new Date().toISOString() } }); },
+      setWorksheetLiveStep: async ({ on, open }) => { patch({ liveStep: { on, open } }); },
+      setWorksheetShown: async ({ shown }) => { patch({ liveShown: shown }); },
+      copyWorksheetBlock: async ({ blockId }) => ({ id: `copy-${blockId}` }),
+      clearWorksheetBlockAnswers: async ({ blockId }) => { patch({ answers: Object.fromEntries(Object.entries(sheet.answers || {}).filter(([key]) => !key.startsWith(`${blockId}:`))) }); },
+      removeWorksheetBlock: async ({ blockId }) => { sheet = { ...sheet, worksheetDoc: { ...sheet.worksheetDoc, blocks: sheet.worksheetDoc.blocks.filter((block) => block.id !== blockId) } }; emit(); },
     },
     call: {
       signalService: { subscribe: unsub, send: async () => {} },

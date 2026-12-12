@@ -81,12 +81,13 @@ function boardService() {
   const data = {};
   const listeners = {};
   const key = (pageId) => pageId || 'board';
-  const emit = (pageId) => listeners[key(pageId)]?.([...(data[key(pageId)] || [])]);
+  // ?pair=1 has two boards on one page: every listener of a page hears its changes
+  const emit = (pageId) => (listeners[key(pageId)] || new Set()).forEach((fn) => fn([...(data[key(pageId)] || [])]));
   let next = 0;
   return {
     root: 'whiteboards',
     subscribePages: (_s, onChange) => { onChange(pages); return () => {}; },
-    subscribeElements: (_s, pageId, onChange) => { listeners[key(pageId)] = onChange; onChange([...(data[key(pageId)] || [])]); return () => {}; },
+    subscribeElements: (_s, pageId, onChange) => { (listeners[key(pageId)] ||= new Set()).add(onChange); onChange([...(data[key(pageId)] || [])]); return () => listeners[key(pageId)].delete(onChange); },
     add: async (_s, pageId, element) => { next += 1; const id = `el-${next}`; data[key(pageId)] = [...(data[key(pageId)] || []), { id, ...element, revision: 1 }]; emit(pageId); return id; },
     update: async (_s, pageId, element, patch) => { data[key(pageId)] = (data[key(pageId)] || []).map((item) => (item.id === element.id ? { ...item, ...patch } : item)); emit(pageId); },
     remove: async (_s, pageId, id) => { data[key(pageId)] = (data[key(pageId)] || []).filter((item) => item.id !== id); emit(pageId); },
@@ -96,6 +97,18 @@ function boardService() {
 // „Pildid”: a small school bank instead of Firestore's mediaAssets
 const labBank = { list: async () => [{ id: 'lab-1', kind: 'image', src: '/textbook-art/a2/a2-001/a2-001-avasta-1.webp', caption: 'Anna keelekeskuses', tags: ['anna', 'keelekeskus'], width: 1600, height: 1067 }] };
 const labNotes = { add: async (record) => { (globalThis.__labNotes ||= []).push(record); return `note-${globalThis.__labNotes.length}`; }, update: async () => {} };
+// „📘 Reegel” → „Minu reeglid”: one invented own rule of the lab teacher, kept in memory
+const labRules = (() => {
+  const list = [{ id: 'lab-rule-1', ownerUid: 'lab-teacher', title: 'Kellaajad', block: { type: 'notice', data: { title: 'Kellaajad', lines: 'kell kolm = 15.00\npool neli = 15.30', ownRule: true } } }];
+  return { list: async () => [...list], create: async (record) => { const made = { id: `lab-rule-${list.length + 1}`, ownerUid: 'lab-teacher', ...record }; list.unshift(made); return made; } };
+})();
+// ?room=1&pair=1: the teacher's board (left) and the student's (right) side by side, joined by an in-memory „call”
+// (liveDrafts.js messages) — to see the teacher's pen on the student's screen
+function labChannel() {
+  const ends = [new Set(), new Set()];
+  const end = (me, name) => ({ peerName: name, send: (message) => ends[1 - me].forEach((fn) => fn(message)), subscribe: (fn) => { ends[me].add(fn); return () => ends[me].delete(fn); } });
+  return [end(0, 'Mari Lab'), end(1, 'Õpetaja Lab')];
+}
 
 function Lab({ assignment }) {
   const pushers = useMemo(() => [], []);
@@ -103,12 +116,23 @@ function Lab({ assignment }) {
   const [open, setOpen] = useState(true);
   const teacher = params.get('role') === 'teacher';
   const service = useMemo(() => boardService(), []);
+  const pair = useMemo(() => labChannel(), []);
   const auth = useMemo(() => ({ user: teacher ? { uid: 'lab-teacher', displayName: 'Õpetaja Lab', roles: ['teacher'] } : user }), [teacher]);
   if (params.get('room')) {
     const content = <RoomWorksheetContent current={assignment} role={teacher ? 'teacher' : 'student'} homework={repository} />;
     // ?room=1&board=1: the plain board page (no worksheet) to try the drawing tools
     const sheet = params.get('board') ? {} : { worksheet: { id: assignment.id, title: 'Labori tööleht', content }, initialPageId: 'pg-1' };
-    return <AuthContext.Provider value={auth}><div className="lab-room" style={{ position: 'fixed', inset: 0 }}><StudentBoard studentId="lab-student" user={auth.user} staff={teacher} variant="room" service={service} noteService={labNotes} mediaBank={labBank} insetRight={Number(params.get('inset') || 0)} {...sheet} /></div></AuthContext.Provider>;
+    if (params.get('pair')) {
+      const [teacherEnd, studentEnd] = pair;
+      const studentContent = <RoomWorksheetContent current={assignment} role="student" homework={repository} />;
+      const studentSheet = params.get('board') ? {} : { worksheet: { id: assignment.id, title: 'Labori tööleht', content: studentContent }, initialPageId: 'pg-1' };
+      const teacherUser = { uid: 'lab-teacher', displayName: 'Õpetaja Lab', roles: ['teacher'] };
+      return <div style={{ position: 'fixed', inset: 0, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, background: '#e4e7ec' }}>
+        <AuthContext.Provider value={{ user: teacherUser }}><div className="lab-room" style={{ position: 'relative' }}><StudentBoard studentId="lab-student" user={teacherUser} staff variant="room" service={service} noteService={labNotes} mediaBank={labBank} ruleTemplates={labRules} live={teacherEnd} {...sheet} /></div></AuthContext.Provider>
+        <AuthContext.Provider value={{ user }}><div className="lab-room" style={{ position: 'relative' }}><StudentBoard studentId="lab-student" user={user} variant="room" service={service} noteService={labNotes} live={studentEnd} {...studentSheet} /></div></AuthContext.Provider>
+      </div>;
+    }
+    return <AuthContext.Provider value={auth}><div className="lab-room" style={{ position: 'fixed', inset: 0 }}><StudentBoard studentId="lab-student" user={auth.user} staff={teacher} variant="room" service={service} noteService={labNotes} mediaBank={labBank} ruleTemplates={labRules} insetRight={Number(params.get('inset') || 0)} {...sheet} /></div></AuthContext.Provider>;
   }
   if (!open) return <button type="button" onClick={() => setOpen(true)}>Ava</button>;
   return <AuthContext.Provider value={auth}><WorksheetPlayer assignment={assignment} repository={repository} readOnly={params.get('readonly') === '1'} onClose={() => setOpen(false)} onSubmitted={() => {}} /></AuthContext.Provider>;

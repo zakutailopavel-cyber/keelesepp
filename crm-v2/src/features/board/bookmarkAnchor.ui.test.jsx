@@ -4,6 +4,8 @@ import { afterEach, vi } from 'vitest';
 import StudentBoard from './StudentBoard.jsx';
 import BookmarkDialog from './BookmarkDialog.jsx';
 import SheetAnnotations from '../worksheet-studio/SheetAnnotations.jsx';
+import * as React from 'react';
+import { BoardBookmarkContext } from './bookmarkContext.js';
 
 globalThis.PointerEvent = globalThis.PointerEvent || class PointerEvent extends globalThis.MouseEvent {};
 globalThis.ResizeObserver = globalThis.ResizeObserver || class { observe() {} disconnect() {} };
@@ -136,5 +138,46 @@ describe('BookmarkDialog', () => {
     render(<BookmarkDialog onSave={vi.fn()} onCancel={vi.fn()} />);
     expect(screen.getByRole('dialog', { name: 'Järjehoidja' })).not.toHaveTextContent('Sõna:');
     expect(screen.getByRole('dialog', { name: 'Järjehoidja' })).toHaveAttribute('data-letters-box');
+  });
+});
+
+// the teacher's block menu on the lesson's sheet (owner 2026-12-12): the board's part of it
+describe('block menu hand-over and „Lisa reegel selle juurde”', () => {
+  afterEach(() => { delete document.elementFromPoint; });
+
+  it('a teacher\'s right-click on the drawing layer over a task goes to that task; a student keeps the browser menu', async () => {
+    const service = fakeService(sheetPage);
+    const { container, unmount } = render(<StudentBoard studentId="s-1" user={teacher} staff variant="room" service={service} noteService={notes()}
+      worksheets={[{ id: 'as-1', title: 'Avasta', content: reading }]} initialPageId="pg-a" />);
+    const block = (await screen.findByText('Lugemine')).closest('[data-block]');
+    const got = vi.fn();
+    block.addEventListener('ws-block-menu', (event) => got(event.detail));
+    document.elementFromPoint = () => block.querySelector('h3');
+    const svg = container.querySelector('svg[aria-label="Õpilase tahvel"]');
+    const event = new globalThis.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 30, clientY: 40 });
+    svg.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(got).toHaveBeenCalledWith({ x: 30, y: 40 });
+    unmount();
+
+    const own = render(<StudentBoard studentId="s-1" user={student} variant="room" service={fakeService(sheetPage)} noteService={notes()}
+      worksheets={[{ id: 'as-1', title: 'Avasta', content: reading }]} initialPageId="pg-a" />);
+    await screen.findByText('Lugemine');
+    const plain = new globalThis.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 30, clientY: 40 });
+    own.container.querySelector('svg[aria-label="Õpilase tahvel"]').dispatchEvent(plain);
+    expect(plain.defaultPrevented).toBe(false);
+  });
+
+  it('opens a rule bookmark on the task\'s first sentence, straight in „Reegel”', async () => {
+    const service = fakeService(sheetPage);
+    let bookmarks = null;
+    const Probe = () => { bookmarks = React.useContext(BoardBookmarkContext); return reading; };
+    render(<StudentBoard studentId="s-1" user={teacher} staff variant="room" service={service} noteService={notes()}
+      worksheets={[{ id: 'as-1', title: 'Avasta', content: <Probe /> }]} initialPageId="pg-a" />);
+    await screen.findByText('Lugemine');
+    act(() => bookmarks.open({ blockId: 't1', head: true, mode: 'rule' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Järjehoidja' });
+    expect(dialog).toHaveTextContent('Lugemine');
+    expect(screen.getByRole('button', { name: /Reegel/, pressed: true })).toBeInTheDocument();
   });
 });
