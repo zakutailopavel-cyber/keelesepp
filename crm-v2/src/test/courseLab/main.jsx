@@ -12,6 +12,9 @@ import '../../styles/index.css';
 //   /course-lab.html?case=b1b1     card B1 with target B1 (was sent to A2→B1, „A2 lähtepunkt”; now B1→B2)
 //   /course-lab.html?case=fresh    variant C (2026-12-11): a new student with a teacher, nothing held → only the next lesson, locked
 //   /course-lab.html?case=given    variant C: lessons 4–6 held, the teacher already gave lesson 7's Avasta → lesson 7 open
+//   /course-lab.html?case=self-new   „Õpi ise” (2026-12-13): a new self-learner → lesson 1 open, the rest locked
+//   /course-lab.html?case=self-low   „Õpi ise”: lesson 1 done 86 %, lesson 2 all in but 64 % → the yellow box, „Tee uuesti”
+//   /course-lab.html?case=self-given „Õpi ise”: lesson 1 done, the teacher gave lesson 5's Avasta → lesson 5 open out of order
 const COURSES = [
   ['a2b1', 'B1', 'est-a2-b1-roadmap-v1', ['A2 lähtepunkt ja igapäevaelu', 'Kodu ja pere', 'Töö ja õpingud']],
   ['b1b2', 'B2', 'est-b1-b2-roadmap-v1', ['Igapäevaelu ja B1 lähtepunkt', 'Linn, teenused ja asjaajamine', 'Minevik ja kogemused']],
@@ -29,13 +32,17 @@ const CASES = {
   b1b1: { student: { level: 'B1', targetLevel: 'B1' }, held: [], sheets: [] },
   fresh: { student: { level: 'B1', targetLevel: 'B2' }, held: [], sheets: [] },
   given: { student: { level: 'B1', targetLevel: 'B2' }, held: ['b1b2-004', 'b1b2-005', 'b1b2-006'], sheets: [['b1b2-004', 'discover', 'done'], ['b1b2-007', 'discover', 'new']] },
+  'self-new': { student: { level: 'B1', targetLevel: 'B2', isSelfStudent: true }, held: [], sheets: [] },
+  'self-low': { student: { level: 'B1', targetLevel: 'B2', isSelfStudent: true }, held: [], sheets: [['b1b2-001', 'discover', 'done', 90], ['b1b2-001', 'practice', 'done', 82], ['b1b2-001', 'transfer', 'done'],
+    ['b1b2-002', 'discover', 'done', 80], ['b1b2-002', 'practice', 'done', 48], ['b1b2-002', 'transfer', 'done']] },
+  'self-given': { student: { level: 'B1', targetLevel: 'B2', isSelfStudent: true }, held: [], sheets: [['b1b2-001', 'discover', 'done', 95], ['b1b2-001', 'practice', 'done', 88], ['b1b2-001', 'transfer', 'done'], ['b1b2-005', 'discover', 'new']] },
 };
 const scenario = CASES[new URLSearchParams(globalThis.location.search).get('case')] || CASES.held;
 const user = { uid: 'demo-student', displayName: 'Mari Tamm', roles: ['student'] };
 const repository = {
   students: async () => [{ id: 'demo-card', name: 'Mari Tamm', subject: 'Eesti keel', ...scenario.student }],
   curriculum: async () => curriculum,
-  assignments: async () => scenario.sheets.map(([lessonId, phase, status], i) => ({ id: `a${i}`, studentId: 'demo-card', lessonId, phase, status, lessonTitle: lessonId, answers: {} })),
+  assignments: async () => scenario.sheets.map(([lessonId, phase, status, pct], i) => ({ id: `a${i}`, studentId: 'demo-card', lessonId, phase, status, score: pct === undefined ? null : { pct }, lessonTitle: lessonId, answers: {} })),
   lessons: async () => scenario.held.map((topicLessonId, i) => ({ id: `l${i}`, studentId: 'demo-card', topicLessonId, status: 'Toimunud', date: `2026-11-0${i + 1}` })),
   sheets: async () => [],
   start: async () => { throw new Error('Demo: ei salvesta.'); },
