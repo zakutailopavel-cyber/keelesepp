@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import Sheet from './Sheet.jsx';
-import { STYLE_PRESETS, styleOf, styleSameType, themedTone, withStyle } from './look.js';
+import { PAPER, STYLE_PRESETS, styleOf, styleSameType, themedTone, withStyle } from './look.js';
 import { TONES } from './schema.js';
 import { sampleDocument } from './sample.js';
 
@@ -35,5 +35,29 @@ describe('ready-made styles and sheet themes', () => {
     expect(card.className).toContain('head-tab');
     expect(card.className).toContain('num-square');
     expect(card.getAttribute('style')).toContain('--ws-badge');
+  });
+
+  // owner 2026-12-13 („белый фон для всех листов”): the tone stays in the data, the card is drawn white everywhere
+  it('every card is white whatever its tone and theme; the tone still colours the number; the teacher box is marked', () => {
+    for (const theme of ['', 'opik', 'kids', 'pastel', 'moodne']) {
+      for (const mode of ['print', 'interactive']) {
+        const doc = sampleDocument();
+        doc.meta.theme = theme || undefined;
+        const task = doc.blocks.find((b) => b.type === 'gaps' || b.type === 'truefalse' || b.type === 'choice');
+        task.tone = 'cream';
+        doc.blocks.push({ id: 'teach', type: 'notice', tone: 'sky', width: 'full', data: { title: 'Õpetajale · 1. osa', lines: 'Plaan' } });
+        const before = JSON.stringify(doc);
+        const { container, unmount } = render(<Sheet doc={doc} mode={mode} />);
+        const card = container.querySelector(`.ws-page [data-block="${task.id}"]`);
+        expect(card.style.background).toBe('rgb(255, 255, 255)');
+        expect(PAPER).toBe('#ffffff');
+        expect(card.getAttribute('style')).toContain(`--ws-badge: ${themedTone(theme, 'cream', TONES.cream).badge}`);
+        const teacher = container.querySelector('.ws-page [data-block="teach"]');
+        expect(teacher.className).toContain('plain');
+        expect(teacher.querySelector('.ws-notice').className).toContain('is-teacher');
+        expect(JSON.stringify(doc)).toBe(before);
+        unmount();
+      }
+    }
   });
 });

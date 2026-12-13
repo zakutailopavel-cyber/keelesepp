@@ -7,8 +7,8 @@ const path = require('node:path');
 const { execFile, spawn } = require('node:child_process');
 const { promisify } = require('node:util');
 const admin = require('firebase-admin');
-const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, needsAnalysis } = require('./analysis');
-const { parseHoursWindow, inHoursWindow, isEnglishNoise, cleanText, parseWhisperJson, mergeDialogue, isAudioExpired, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, parseDetectedLanguage, chooseLanguage } = require('./lib');
+const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, askSummary, jsonOf, jsonRequest, needsAnalysis } = require('./analysis');
+const { parseHoursWindow, inHoursWindow, isEnglishNoise, parseWhisperJson, mergeDialogue, isAudioExpired, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, parseDetectedLanguage, chooseLanguage } = require('./lib');
 const { createMonologueWorker } = require('./monologue');
 const { speechProfile } = require('./speechProfile');
 const { lessonSources } = require('./lessonSources');
@@ -16,6 +16,9 @@ const writingProfiles = require('./writing_profiles');
 const { postJson } = require('./httpJson');
 const { readMatcher } = require('./readAloud');
 const { gecGuard } = require('./gecGuard');
+const { gecNoise } = require('./gecNoise');
+const diarize = require('./diarize');
+const { teacherProfile } = require('./teacherVoice');
 
 const run = promisify(execFile);
 const env = (k, d) => process.env[k] || d;
@@ -38,6 +41,8 @@ const WORK_HOURS = parseHoursWindow(env('TRANSCRIBE_HOURS', ''));
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 const HOST = os.hostname().replace(/\.local$/, '');
 const STARTED_AT = new Date().toISOString();
+// the teachers' voice profiles for „kontaktitund” (teacherVoice.js): numbers only, never audio
+const VOICES_DIR = env('VOICES_DIR', path.join(os.homedir(), 'KeeleSeppTranscriber', 'voices'));
 
 admin.initializeApp({ storageBucket: BUCKET }); // credentials: GOOGLE_APPLICATION_CREDENTIALS
 const db = admin.firestore();
@@ -58,31 +63,99 @@ async function claim() {
   return mine;
 }
 
-// One track segment (5 min of one speaker): speech is cut into chunks (VAD), the language of each chunk is detected
-// (Estonian → TalTech's Estonian model, Russian / English → the general model) and every chunk is transcribed on its
-// own without carrying text from the previous one (-mc 0), which stops whisper's repetition loops.
-async function transcribeSegment(seg, lessonLang, dir) {
-  const src = path.join(dir, path.basename(seg.path));
+// a Storage file → 16 kHz mono WAV in `dir`
+async function toWav(storagePath, dir) {
+  const src = path.join(dir, path.basename(storagePath));
   const wav = `${src}.wav`;
-  await bucket.file(seg.path).download({ destination: src });
+  await bucket.file(storagePath).download({ destination: src });
   await run(FFMPEG, ['-y', '-loglevel', 'error', '-i', src, '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', wav]);
+  return wav;
+}
+
+// ── „kontaktitund”: one `room` track, voices separated on the Mac (diarize.js, teacherVoice.js) ──
+// The teacher's profile per teacherUid; „none” is remembered for 6 h so a teacher without web lessons is not looked up
+// for every 5-min file.
+const profiles = new Map();
+async function profileFor(rec) {
+  const uid = rec?.teacherUid;
+  if (!uid) return null;
+  const known = profiles.get(uid);
+  if (known && Date.now() - known.at < 6 * 60 * 60 * 1000) return known.profile;
+  let profile = null;
+  try {
+    profile = await teacherProfile({
+      teacherUid: uid, cacheDir: VOICES_DIR, model: diarize.embeddingModelName(), exclude: [rec.id], log,
+      listRecordings: async () => (await db.collection('lessonRecordings').where('teacherUid', '==', uid)
+        .select('status', 'mode', 'segments', 'startedAt', 'audioDeletedAt').get()).docs.map((d) => ({ id: d.id, ...d.data() })),
+      voiceOf: async (storagePath) => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-voice-'));
+        try {
+          const r = diarize.diarizeWav(await toWav(storagePath, dir));
+          return r.clusters.find((c) => r.speakers[c.cluster] === 'teacher')?.embedding || null;
+        } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+      },
+      mean: diarize.meanVector,
+    });
+  } catch (err) { log('voice profile error', err.message); }
+  profiles.set(uid, { at: Date.now(), profile });
+  return profile;
+}
+// without a profile the teacher's voice learned from the first parts of this recording carries over to the next ones
+const learnedVoices = new Map();
+
+// the room's speech as chunks of one speaker each (+ a note for the recording's `diarization`); models missing or an
+// error → the plain VAD chunks with speaker 'room' (shown as text, never counted as the learner's speech)
+async function roomChunks(wav, totalMs, seg, rec, vadChunks) {
+  const base = { path: seg.path, startMs: seg.startMs || 0 };
+  if (!diarize.diarizationAvailable()) return { chunks: vadChunks.map((c) => ({ ...c, speaker: 'room' })), note: { ...base, method: 'none', speakerConfidence: 'none' } };
+  try {
+    const profile = await profileFor(rec);
+    const learned = learnedVoices.get(rec?.id) || null;
+    const r = diarize.diarizeWav(wav, { teacherProfile: profile?.embedding || learned, profileSource: profile ? 'profile' : 'recording', numSpeakers: Number(rec?.speakerCount) || 0 });
+    if (!profile && rec?.id) {
+      const voice = r.clusters.filter((c) => r.speakers[c.cluster] === 'teacher' && c.embedding?.length).map((c) => c.embedding);
+      if (voice.length) learnedVoices.set(rec.id, diarize.meanVector([...(learned ? [learned] : []), ...voice]));
+    }
+    const chunks = diarize.speakerChunks(r.turns, r.speakers, { totalMs });
+    // the separation heard nobody but the VAD did (very quiet speech): kept as undivided room speech, not lost
+    if (!chunks.length && vadChunks.length) return { chunks: vadChunks.map((c) => ({ ...c, speaker: 'room' })), note: { ...base, method: 'empty', speakerConfidence: 'none' } };
+    return { chunks, note: { ...base, ...diarize.partNote(r, chunks) } };
+  } catch (err) {
+    log('diarization error', seg.path, err.message);
+    return { chunks: vadChunks.map((c) => ({ ...c, speaker: 'room' })), note: { ...base, method: 'error', speakerConfidence: 'none' } };
+  }
+}
+
+// One track segment (5 min of one speaker; a `room` track: the whole classroom): speech is cut into chunks (VAD, or
+// the voice separation for `room`), the language of each chunk is detected (Estonian → TalTech's Estonian model,
+// Russian / English → the general model) and every chunk is transcribed on its own without carrying text from the
+// previous one (-mc 0), which stops whisper's repetition loops. `notes` collects the room's diarization notes.
+async function transcribeSegment(seg, lessonLang, dir, { rec = null, notes = null } = {}) {
+  const wav = await toWav(seg.path, dir);
+  const src = wav.replace(/\.wav$/, '');
   const totalMs = Math.round(((fs.statSync(wav).size - 44) / 32000) * 1000);
   let chunks = [{ startMs: 0, endMs: totalMs }];
   if (fs.existsSync(VAD_BIN) && fs.existsSync(VAD_MODEL)) {
     const { stdout } = await run(VAD_BIN, ['-vm', VAD_MODEL, '-f', wav], { maxBuffer: 16 * 1024 * 1024 });
     chunks = groupChunks(parseVadSegments(stdout), { totalMs });
   }
+  if (seg.track === 'room') {
+    const room = await roomChunks(wav, totalMs, seg, rec, chunks);
+    chunks = room.chunks;
+    notes?.push(room.note);
+  }
   const lines = [];
   for (const [index, chunk] of chunks.entries()) {
     if (chunk.endMs - chunk.startMs < 400) continue;
+    const speaker = chunk.speaker || seg.track;
     const piece = `${src}.${index}.wav`;
     await run(FFMPEG, ['-y', '-loglevel', 'error', '-ss', String(chunk.startMs / 1000), '-t', String((chunk.endMs - chunk.startMs) / 1000), '-i', wav, '-c', 'copy', piece]);
     const detect = await run(WHISPER, ['-m', MODEL, '-l', 'auto', '-dl', '-t', THREADS, '-f', piece], { maxBuffer: 16 * 1024 * 1024 }).catch((err) => err);
-    const lang = chooseLanguage(parseDetectedLanguage(`${detect?.stderr || ''}${detect?.stdout || ''}`), lessonLang, { ruMin: seg.track === 'student' ? 0.8 : 0.5 });
+    const lang = chooseLanguage(parseDetectedLanguage(`${detect?.stderr || ''}${detect?.stdout || ''}`), lessonLang, { ruMin: speaker === 'student' ? 0.8 : 0.5 });
     // -ojf: token probabilities, so words whisper was unsure of are marked in the transcript
     await run(WHISPER, ['-m', modelFor(lang), '-l', lang, '-t', THREADS, '-f', piece, '-ojf', '-of', piece, '-np', '-mc', '0', '-sns'], { maxBuffer: 64 * 1024 * 1024 });
     const json = JSON.parse(fs.readFileSync(`${piece}.json`, 'utf8'));
-    lines.push(...parseWhisperJson(json, { speaker: seg.track, offsetMs: (seg.startMs || 0) + chunk.startMs }).filter((line) => !isEnglishNoise(line.text, lang)).map((line) => ({ ...line, lang })));
+    lines.push(...parseWhisperJson(json, { speaker, offsetMs: (seg.startMs || 0) + chunk.startMs }).filter((line) => !isEnglishNoise(line.text, lang)).map((line) => ({ ...line, lang })));
     progress();
   }
   return lines;
@@ -121,13 +194,18 @@ async function transcribe(rec) {
     const lines = [...(rec.rawLines || [])];
     const left = segmentsLeft(rec);
     const total = (rec.segments || []).length || left.length;
+    const notes = [];
     for (const [index, seg] of left.entries()) {
       current = { state: 'transcribing', recordingId: rec.id, progress: { done: total - left.length + index, total } };
       await beat();
-      lines.push(...await transcribeSegment(seg, rec.language || 'et', dir));
+      lines.push(...await transcribeSegment(seg, rec.language || 'et', dir, { rec, notes }));
     }
     const transcript = mergeDialogue(lines);
+    // a classroom lesson: how its voices were told apart (speakerConfidence 'low' = no teacher profile, check by ear)
+    const voices = notes.length ? diarize.diarizationSummary(rec.diarization, notes, diarize.embeddingModelName()) : null;
+    learnedVoices.delete(rec.id);
     await rec.ref.update({
+      ...(voices ? { diarization: voices, speakerConfidence: voices.speakerConfidence } : {}),
       rawLines: lines, doneSegments: (rec.segments || []).map((seg) => seg.path),
       status: 'done', transcript, transcribedAt: new Date().toISOString(),
       transcriptModel: path.basename(modelFor(rec.language || 'et')), transcribeSeconds: Math.round((Date.now() - started) / 1000), error: admin.firestore.FieldValue.delete(),
@@ -189,11 +267,14 @@ async function liveWork() {
     current = { state: 'transcribing', recordingId: rec.id };
     try {
       for (const seg of segmentsLeft(rec)) {
-        const lines = await transcribeSegment(seg, rec.language || 'et', dir);
+        const notes = [];
+        const lines = await transcribeSegment(seg, rec.language || 'et', dir, { rec, notes });
         // read again: other segments may have been added meanwhile; only this segment's text is appended
         const fresh = (await rec.ref.get()).data() || {};
         const raw = [...(fresh.rawLines || []), ...lines];
+        const voices = notes.length ? diarize.diarizationSummary(fresh.diarization, notes, diarize.embeddingModelName()) : null;
         await rec.ref.update({
+          ...(voices ? { diarization: voices, speakerConfidence: voices.speakerConfidence } : {}),
           rawLines: raw, transcript: mergeDialogue(raw),
           doneSegments: admin.firestore.FieldValue.arrayUnion(seg.path), textDoneAt: new Date().toISOString(),
         });
@@ -211,7 +292,11 @@ async function liveWork() {
 // ── didactic analysis (local Ollama; skipped quietly when Ollama is not running) ──
 const OLLAMA = env('OLLAMA_URL', 'http://127.0.0.1:11434');
 const GEC_MODEL = env('GEC_MODEL', 'llammas-gec');
-const SUMMARY_MODEL = env('SUMMARY_MODEL', 'gemma3:12b');
+// the lesson summary; gemma3:12b still works (SUMMARY_MODEL=gemma3:12b),
+// gemma4 answers in a ```json fence and is asked without format (analysis.js jsonRequest / jsonOf)
+const SUMMARY_MODEL = env('SUMMARY_MODEL', 'gemma4:26b-a4b');
+// the CRM's reading texts and gap sentences („Paku laused”): the summary model unless set apart
+const WRITE_MODEL = env('WRITE_MODEL', SUMMARY_MODEL);
 // the second look at the GEC corrections (analysis.js reviewPrompt); none installed → the step is skipped
 const REVIEW_MODEL = env('REVIEW_MODEL', 'gemma4:26b-a4b');
 // Ollama answers 500 now and then while it swaps models in memory (GEC ↔ gemma3, 2026-10-11): tried again twice
@@ -332,6 +417,11 @@ async function analyzeNext() {
         progress();
       }
     }
+    // noise filter (owner 2026-12-11, gecNoise.js): a „correction” that is another sentence (misheard speech, the
+    // teacher's next line taken as a recast, an interjection) is not the learner's error and is not counted anywhere
+    const cleaned = gecNoise(errors);
+    errors.splice(0, errors.length, ...cleaned.errors);
+    const noise = cleaned.noise;
     // GEC guard (2026-12-10): corrections that teach something wrong out, doubtful ones „kontrolli”, worksheet words kept
     let guard = null;
     if (hasGec) {
@@ -359,7 +449,9 @@ async function analyzeNext() {
     if (hasSummary) {
       current = { ...current, detail: 'kokkuvõte' };
       await beat();
-      summary = withFocus(parseSummary(await ollama({ model: SUMMARY_MODEL, prompt: summaryPrompt(transcript, errorTopics(errors)), format: 'json', options: { temperature: 0.2, num_ctx: 32768 } })), errorTopics(errors));
+      const prompt = summaryPrompt(transcript, errorTopics(errors));
+      // the second try a little warmer, so that it does not stop at the same place again
+      summary = withFocus(await askSummary((attempt) => ollama(jsonRequest(SUMMARY_MODEL, { prompt, options: { temperature: attempt ? 0.4 : 0.2, num_ctx: 32768 } }))), errorTopics(errors));
       progress();
     }
     // „Kuidas õpilane räägib”: the learner's constructions without AI (EstNLTK/Vabamorf); missing → skipped, never fatal
@@ -372,7 +464,7 @@ async function analyzeNext() {
     const analyzedAt = new Date().toISOString();
     const [first, ...rest] = parts;
     await first.ref.update({ analysis: {
-      version: ANALYSIS_VERSION, parts: parts.map((p) => p.id), errors, ...(summary ? { summary } : {}), ...(review ? { review } : {}), ...(guard ? { guard } : {}), ...(profile ? { profile } : {}),
+      version: ANALYSIS_VERSION, parts: parts.map((p) => p.id), errors, ...(summary ? { summary } : {}), ...(review ? { review } : {}), ...(guard ? { guard } : {}), ...(noise.checked ? { noise } : {}), ...(profile ? { profile } : {}),
       // „учебная точка” (2026-12-10): the learner kept trying forms of one word — for the teacher, no weight anywhere
       ...(profile && Array.isArray(profile.learningPoints) && profile.learningPoints.length ? { learningPoints: profile.learningPoints } : {}),
       focus: errorTopics(errors).map(({ key, topic, count, teacher, examples }) => ({ key, topic, count, teacher, examples })),
@@ -402,8 +494,8 @@ async function answerAiRequests() {
   if (snap.empty) return;
   const models = await ollamaModels();
   for (const d of snap.docs) {
-    // writing needs gemma3; the EKI evaluation needs nothing local; a learner text uses the GEC model when it is there
-    if (['sentences', 'reading'].includes(d.data().kind) && !models.includes(SUMMARY_MODEL)) continue;
+    // writing needs WRITE_MODEL; the EKI evaluation needs nothing local; a learner text uses the GEC model when it is there
+    if (['sentences', 'reading'].includes(d.data().kind) && !models.includes(WRITE_MODEL)) continue;
     const claimed = await db.runTransaction(async (tx) => {
       const fresh = await tx.get(d.ref);
       if (fresh.data()?.status !== 'new') return false;
@@ -446,13 +538,13 @@ async function answerAiRequests() {
         continue;
       }
       if (req.kind === 'reading') {
-        let reading = parseReading(await ollama({ model: SUMMARY_MODEL, prompt: readingPrompt({ ...req, norm }), format: 'json', options: { temperature: 0.6, num_ctx: 8192 } }, 4 * 60 * 1000));
+        let reading = parseReading(await ollama(jsonRequest(WRITE_MODEL, { prompt: readingPrompt({ ...req, norm }), options: { temperature: 0.6, num_ctx: 8192 } }), 4 * 60 * 1000));
         if (!reading) throw new Error('Mudel ei kirjutanud sobivat teksti. Proovi uuesti.');
         let hard = hardWords(reading.passage, key, did?.forms);
         // too many words above the level: one simplification round
         if (hard.length > wordsOf(reading.passage) * 0.08) {
-          const simpler = await ollama({ model: SUMMARY_MODEL, prompt: simplifyPrompt(reading.passage, hard, norm?.label || key), format: 'json', options: { temperature: 0.3, num_ctx: 8192 } }, 4 * 60 * 1000).catch(() => '');
-          try { const text = String(JSON.parse(simpler).tekst || '').trim(); if (wordsOf(text) >= wordsOf(reading.passage) * 0.6) { reading = { ...reading, passage: text }; hard = hardWords(text, key, did?.forms); } } catch { /* keep the first text */ }
+          const simpler = await ollama(jsonRequest(WRITE_MODEL, { prompt: simplifyPrompt(reading.passage, hard, norm?.label || key), options: { temperature: 0.3, num_ctx: 8192 } }), 4 * 60 * 1000).catch(() => '');
+          try { const text = String(jsonOf(simpler)?.tekst || '').trim(); if (wordsOf(text) >= wordsOf(reading.passage) * 0.6) { reading = { ...reading, passage: text }; hard = hardWords(text, key, did?.forms); } } catch { /* keep the first text */ }
         }
         const flagged = [];
         for (const sentence of reading.passage.split(/(?<=[.!?…])\s+/).filter((x) => wordsOf(x) >= 3).slice(0, 30)) {
@@ -461,13 +553,15 @@ async function answerAiRequests() {
           progress();
         }
         const result = { ...reading, words: wordsOf(reading.passage), hard: hard.slice(0, 30), flagged, level: norm?.label || key };
-        await d.ref.update({ status: 'done', result, doneAt: new Date().toISOString(), models: { write: SUMMARY_MODEL, ...(models.includes(GEC_MODEL) ? { check: GEC_MODEL } : {}) } });
+        await d.ref.update({ status: 'done', result, doneAt: new Date().toISOString(), models: { write: WRITE_MODEL, ...(models.includes(GEC_MODEL) ? { check: GEC_MODEL } : {}) } });
         log('ai reading', d.id, `${result.words} words`, `${hard.length} hard`, `${flagged.length} flagged`);
         continue;
       }
       const count = Math.max(1, Math.min(12, Number(req.count) || 8));
-      // twice as many as asked: what is too long or above the level is dropped
-      const candidates = parseSentences(await ollama({ model: SUMMARY_MODEL, prompt: sentencesPrompt({ ...req, count: Math.min(20, count * 2), norm, grammarList }), format: 'json', options: { temperature: 0.5 } }, 3 * 60 * 1000), 20);
+      // twice as many as asked: what is too long or above the level is dropped. num_predict: 20 sentences are ~500
+      // tokens; gemma4 likes to add a note and a second list after the JSON, which only cost time (jsonOf takes the first);
+      // num_ctx as for the reading text, so that Ollama does not load the model again between the two
+      const candidates = parseSentences(await ollama(jsonRequest(WRITE_MODEL, { prompt: sentencesPrompt({ ...req, count: Math.min(20, count * 2), norm, grammarList }), options: { temperature: 0.5, num_predict: 1000, num_ctx: 8192 } }), 3 * 60 * 1000), 20);
       const result = [];
       for (const text of candidates) {
         if (result.filter((r) => r.ok).length >= count) break;
@@ -482,7 +576,7 @@ async function answerAiRequests() {
       }
       result.sort((a, b) => Number(b.ok) - Number(a.ok));
       result.splice(count);
-      await d.ref.update({ status: 'done', result, doneAt: new Date().toISOString(), models: { write: SUMMARY_MODEL, ...(models.includes(GEC_MODEL) ? { check: GEC_MODEL } : {}) } });
+      await d.ref.update({ status: 'done', result, doneAt: new Date().toISOString(), models: { write: WRITE_MODEL, ...(models.includes(GEC_MODEL) ? { check: GEC_MODEL } : {}) } });
       log('ai sentences', d.id, `${candidates.length} written`, `${result.length} kept`, `${result.filter((r) => !r.ok).length} flagged`);
     } catch (err) {
       await d.ref.update({ status: 'failed', error: String(err.message || err).slice(0, 300), doneAt: new Date().toISOString() });
@@ -567,7 +661,7 @@ let petStatsChecked = false;
 
 async function main() {
   if (!fs.existsSync(MODEL)) throw new Error(`Whisper model not found: ${MODEL}`);
-  log('lesson transcriber started', { hours: WORK_HOURS ? `${WORK_HOURS.from}-${WORK_HOURS.to}` : 'always', bucket: BUCKET, model: path.basename(MODEL), modelEt: path.basename(modelFor('et')), vad: fs.existsSync(VAD_MODEL) });
+  log('lesson transcriber started', { hours: WORK_HOURS ? `${WORK_HOURS.from}-${WORK_HOURS.to}` : 'always', bucket: BUCKET, model: path.basename(MODEL), modelEt: path.basename(modelFor('et')), vad: fs.existsSync(VAD_MODEL), diarization: diarize.diarizationAvailable() });
   if (process.argv.includes('--once')) { await tick(); await deleteOldAudio(); return; }
   await beat();
   setInterval(beat, 60 * 1000).unref?.();

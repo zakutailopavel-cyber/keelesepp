@@ -141,4 +141,49 @@ export const EN_B2_LESSON_GOALS = {
     },
     success: 'The learner reaches at least 80 % in every part (the exam\'s B2 line is 75 %) and no part scores 0 points; the teacher compares the cold-task parallel with lesson 011.',
   },
+  // module 4 „Science around us” (en/b2/module04.js), written new under methodology v6
+  'en-b2-016': {
+    goals: {
+      g_read: 'The learner understands a topic page on everyday science and a science presenter\'s interview answers heard twice (state exam listening task 4, answers and questions).',
+      g_notice: 'The learner uses the passive in the present, past, present perfect, continuous, future and past perfect, and adds by only when the doer matters.',
+      g_use: 'The learner speaks for two minutes on a statement without help (cold task), drafts a „Science explained” article and explains an invention to younger pupils in two minutes.',
+    },
+    tags: { en_b2_016_d_vocab: 'g_read', en_b2_016_t_exit: 'g_use' },
+    success: 'The learner\'s explanation starts with a question, gives one picture in words and uses the passive correctly in at least two tenses.',
+  },
+  'en-b2-017': {
+    goals: {
+      g_read: 'The learner understands one of two texts on great discoveries (penicillin, the comet cloud), infers the writer\'s meaning and puts removed sentences back into a text (ER5a).',
+      g_notice: 'The learner uses it is said that, is said / believed / thought to + verb and to have + past participle for earlier actions.',
+      g_use: 'The learner revises the article and retells their discovery to a partner without the text in a jigsaw exchange.',
+    },
+    tags: { en_b2_017_d_vocab: 'g_read', en_b2_017_t_exit: 'g_use' },
+    success: 'The learner retells the discovery in the right order, answers two questions and uses it is said / is believed to correctly at least twice.',
+  },
+  'en-b2-018': {
+    goals: {
+      g_read: 'The learner understands a radio interview with a researcher at a gene centre (heard twice) and forms words in the exam\'s word-formation task (ER6).',
+      g_notice: 'The learner uses have / get + object + past participle in different tenses, also for bad experiences (had his phone stolen).',
+      g_use: 'The learner interviews a scientist with follow-up questions and drafts a letter to a research lab (state exam writing task 1).',
+    },
+    tags: { en_b2_018_d_vocab: 'g_read', en_b2_018_t_exit: 'g_notice' },
+    success: 'The learner asks at least six questions and two follow-up questions and uses have / get something done correctly at least twice.',
+  },
+  'en-b2-019': {
+    goals: {
+      g_read: 'The learner understands a survey report on who teenagers trust about science, finds its numbers and infers the writers\' attitude.',
+      g_notice: 'The learner uses modal passives for rules, opinions and survey questions (should be banned) and for guesses about the past (must have been made).',
+      g_use: 'The learner revises the letter, speaks on a topic card (state exam speaking task 2) and runs and reports a class survey with the group.',
+    },
+    tags: { en_b2_019_d_vocab: 'g_read', en_b2_019_t_exit: 'g_use' },
+    success: 'The group\'s four questions use a modal passive correctly, and the learner reports the results with numbers and says what should be done.',
+  },
+  'en-b2-020': {
+    goals: {
+      g_read: 'The learner does one listening part (EL4, heard twice) and one reading part (ER5a) of the state exam in the given time.',
+      g_notice: 'The learner shows control of the module\'s passive forms and of forms from modules 2 and 3 in context.',
+      g_use: 'The learner writes a 120-word letter (EW1), speaks on a topic card (ES2) and repeats the cold tasks of lesson 016 on a new topic, so the teacher can compare.',
+    },
+    success: 'The learner reaches at least 80 % in every part (the exam\'s B2 line is 75 %) and no part scores 0 points; the teacher compares the cold-task parallel with lesson 016.',
+  },
 };

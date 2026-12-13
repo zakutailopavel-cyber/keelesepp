@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lessonProgress, nextLesson, progressMap } from './selfStudyModel.js';
+import { lessonProgress, nextLesson, openedCourse, progressMap } from './selfStudyModel.js';
 
 const assignments = [
   { lessonId: 'a', phase: 'discover', status: 'done', score: { correct: 9, total: 10 } },
@@ -60,5 +60,23 @@ describe('where to go on in the course (2026-12-10, real cases without names)', 
   it('everything of the main line behind him → null (all done)', () => {
     const held = new Set(course.filter((lesson) => lesson.id !== 'b1b2-k01').map((lesson) => lesson.id));
     expect(nextLesson(course, {}, held)).toBe(null);
+  });
+});
+
+describe('openedCourse (variant C, owner 2026-12-11)', () => {
+  const modules = [
+    { key: 'm1', lessons: [{ id: 'x-001' }, { id: 'x-002' }] },
+    { key: 'm2', lessons: [{ id: 'x-003' }, { id: 'x-004' }] },
+  ];
+  it('keeps held, submitted and given lessons; drops the rest and empty modules', () => {
+    const map = progressMap([{ lessonId: 'x-002', phase: 'transfer', status: 'done' }, { lessonId: 'x-003', phase: 'discover', status: 'new' }]);
+    const view = openedCourse(modules, map, new Set(['x-001']), { id: 'x-004' });
+    expect(view.modules.map((m) => m.lessons.map((l) => [l.id, l.passed]))).toEqual([[['x-001', true], ['x-002', true]], [['x-003', false]]]);
+    expect(view.nextLocked).toBe(true);
+  });
+  it('the next lesson is not locked once the teacher gave its sheets; nothing opened → no modules', () => {
+    expect(openedCourse(modules, progressMap([{ lessonId: 'x-001', phase: 'discover' }]), new Set(), { id: 'x-001' }).nextLocked).toBe(false);
+    expect(openedCourse(modules, {}, new Set(), { id: 'x-001' })).toEqual({ modules: [], nextLocked: true });
+    expect(openedCourse(modules, {}, new Set(), null).nextLocked).toBe(false);
   });
 });

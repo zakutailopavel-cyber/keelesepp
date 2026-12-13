@@ -5,11 +5,13 @@ import { AuthContext } from '../../app/AuthContext.jsx';
 import HomeworkPage from '../../features/homework/HomeworkPage.jsx';
 import StudentDashboardPage from '../../features/students/StudentDashboardPage.jsx';
 import StudentPracticePage from '../../features/students/StudentPracticePage.jsx';
+import StudentWorksPanel from '../../features/students/StudentWorksPanel.jsx';
 import { localDate } from '../../utils/localDate.js';
 import { COURSE_LOADERS } from '../../features/worksheet-generator/admin/course/courseLoaders.js';
 import { demoTasks, shift } from './demoTasks.js';
 import { grammarLab } from './grammarLab.js';
 import '../../styles/index.css';
+import '../../features/students/studentProfileTabs.css';
 
 // A page outside the app (vite dev only, not in the production build): the student's „Ülesanded” and „Harjuta” with FAKE
 // demo tasks (demoTasks.js), no sign-in and no Firebase. For screenshots and a quick look:
@@ -24,6 +26,7 @@ import '../../styles/index.css';
 //   /tasks-lab.html?view=home               the student's home „Täna” (one next step, the pet's request, the week)
 //   &pet=1                                  with a demo pet („Miku”); &days=4 — that many learning days before today
 //   /tasks-lab.html?view=harjuta&alusta=1   „Harjuta” started from home's „Alusta”: the full-screen session, then the finale
+//   /tasks-lab.html?view=teacher            the teacher's „Tööd” of the same card: the queue, „Vahele jäänud”, „Määra uuesti”
 //   &theme=dark                             the dark theme
 //   &tolge=uk|en|none                       the demo card's translation language (home → „Kõik muu” → „Seaded”)
 //   /tasks-lab.html?view=harjuta&grammatika=1   „Harjuta” with 12 held lessons of the real B1 course and FAKE grammar
@@ -55,7 +58,10 @@ const practiceService = { saveToday: async () => null, saveGrammar: async () => 
 
 const view = params.get('view') || 'tasks';
 const entry = view === 'home' ? '/student' : view === 'harjuta' ? `/student/harjuta${params.get('kaardid') ? `?kaardid=${params.get('kaardid')}` : params.get('alusta') ? '?alusta=1' : params.get('teema') ? `?teema=${params.get('teema')}` : ''}` : `/homework${params.get('ava') ? `?ava=${params.get('ava')}` : ''}${params.get('fold') ? `#${params.get('fold')}` : ''}`;
-const page = view === 'home'
+const teacherApi = { ...homeworkRepository, setWorksheetDueDate: async (id, due) => { const sheet = data.sheets.find((item) => item.id === id); if (sheet) sheet.dueDate = due; } };
+const page = view === 'teacher'
+  ? <div className="profile-grid"><StudentWorksPanel student={data.student} user={{ uid: 'demo-teacher', roles: ['teacher'] }} homeworkApi={teacherApi} privateWorksheetApi={{ listDraftsByStudent: async () => [] }} /></div>
+  : view === 'home'
   ? <StudentDashboardPage studentRepository={studentRepository} homeworkRepository={homeworkRepository} scheduleRepository={scheduleRepository}
     invoiceRepository={{ listByStudent: async () => [] }} lessonRepository={{ listByStudent: async () => [] }} petRepository={petRepository} monologueRepository={null}
     practiceService={practiceService} changeRequests={{ listForStudents: async () => [] }} announcementService={null} consentService={{}} wordsService={wordsService} paymentsApi={{ config: async () => ({ enabled: false }) }} />

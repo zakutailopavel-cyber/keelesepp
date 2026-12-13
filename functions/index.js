@@ -40,6 +40,7 @@ const {
 const dueDayCore = require("./due-day-core");
 const linkpay = require("./linkpay-core");
 const issuerCore = require("./invoice-issuer-core");
+const invoiceReminderEmail = require("./invoice-reminder-email-core");
 const invoiceIssuer = require("./invoice-issuer");
 const liveTurnCore = require("./live-turn-core");
 const { invoiceNumberingPlan } = require("./invoice-numbering-core");
@@ -465,6 +466,21 @@ async function requireActiveUser(req) {
   const snap = await db.collection("users").doc(decoded.uid).get();
   if (!hasActiveProfile(snap.exists, snap.exists ? snap.data() : {})) throw httpError(403, "Account not active");
   return decoded;
+}
+
+// /own-word: an active account as requireActiveUser, or a student / link guest in a lesson now (own-word-access.js);
+// an account switched off by hand (`disabled: true`) or rejected never passes; one still pending approval passes only in a lesson.
+// → { decoded, quotaKey }
+async function requireOwnWordCaller(req) {
+  const decoded = await requireFirebaseUser(req);
+  if (isSuperAdmin(decoded)) return { decoded, quotaKey: decoded.uid };
+  const snap = await db.collection("users").doc(decoded.uid).get();
+  const profile = snap.exists ? snap.data() : {};
+  if (profile.disabled === true || profile.approvalStatus === "rejected") throw httpError(403, "Account disabled");
+  const { ownWordAccess } = require("./own-word-access");
+  const access = await ownWordAccess({ db, decoded, activeProfile: hasActiveProfile(snap.exists, profile) });
+  if (!access) throw httpError(403, "Account not active");
+  return { decoded, quotaKey: access.quotaKey };
 }
 
 async function requireStaffUser(req) {
@@ -6005,6 +6021,25 @@ function composeInvoiceEmail(invoice, student, type = "invoice", payUrl = "") {
   const previousNumber = Array.isArray(invoice.previousInvoiceNumbers)
     ? invoice.previousInvoiceNumbers.at(-1) || ""
     : "";
+  // payment reminders go in two languages, Estonian first, then Russian (owner 2026-12-10); the invoice letter below is unchanged
+  if (isReminder) {
+    return invoiceReminderEmail.composeReminderEmail({
+      num: invoice.num || "",
+      isParent: invoiceIsParentTarget(invoice),
+      partyName,
+      desc,
+      previousNumber,
+      creditedText: creditedAmount > 0 ? money(creditedAmount) : "",
+      amountText: amount,
+      due,
+      dueText: formatEtDate(due),
+      reference,
+      payee,
+      payUrl,
+      today: localDate(new Date(), APP_TIME_ZONE),
+      appBaseUrl: APP_BASE_URL,
+    });
+  }
   const subject = isReminder
     ? `Meeldetuletus: arve ${invoice.num || ""} tasumine`
     : `${previousNumber ? "Parandatud " : ""}arve ${invoice.num || ""} - KeeleSepp`;
@@ -13531,11 +13566,11 @@ async function readOwnWordCache(input) {
   }
 }
 
-async function checkOwnWord({ decoded, body }) {
+async function checkOwnWord({ decoded, quotaKey = "", body }) {
   const { ownWordRequest, spellVerdict, correctedText } = require("./language-core");
   const input = ownWordRequest(body || {});
   // the quota counts every check, as before; the cache is read meanwhile
-  const [, cachedAnswer] = await Promise.all([takeLanguageQuota(decoded.uid), readOwnWordCache(input)]);
+  const [, cachedAnswer] = await Promise.all([takeLanguageQuota(quotaKey || decoded.uid), readOwnWordCache(input)]);
   if (cachedAnswer) return { ...cachedAnswer, text: input.text, partial: false, missing: [], cached: true };
 
   const timing = OWN_WORD_TIMING;
@@ -13692,9 +13727,10 @@ exports.languageApi = functions.runWith({ secrets: ["EKILEX_API_KEY"], timeoutSe
       return;
     }
     if (req.path === "/own-word") {
-      // „Lisa oma sõna”: any active school account (the student, a parent, staff), quota per user, nothing saved here
-      const decoded = await requireActiveUser(req);
-      res.json(await checkOwnWord({ decoded, body: req.body }));
+      // „Lisa oma sõna” / „Puuduta sõna”: any active school account (the student, a parent, staff), and also a student
+      // or a link guest who is in a lesson now (functions/own-word-access.js); quota per user (a guest: per invitation)
+      const { decoded, quotaKey } = await requireOwnWordCaller(req);
+      res.json(await checkOwnWord({ decoded, quotaKey, body: req.body }));
       return;
     }
     if (req.path === "/student-word") {

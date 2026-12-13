@@ -6,5 +6,6 @@
 import * as enb2m01 from './en/b2/module01.js';
 import * as enb2m02 from './en/b2/module02.js';
 import * as enb2m03 from './en/b2/module03.js';
+import * as enb2m04 from './en/b2/module04.js';
 
-export const MODULES = [enb2m01, enb2m02, enb2m03];
+export const MODULES = [enb2m01, enb2m02, enb2m03, enb2m04];

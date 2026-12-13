@@ -56,12 +56,13 @@ describe('„Ülesanded” as a path (owner 2026-11-10: „делай как д�
     expect(next).toHaveTextContent('umbes 5 min');
     expect(next).toHaveTextContent('hilinenud');
     expect(within(next).getAllByRole('button')).toHaveLength(1);
-    const path = screen.getByRole('heading', { name: /Sinu tee/ }).closest('section');
+    const path = screen.getByRole('heading', { name: /Praegu/ }).closest('section');
     expect(within(path).getByRole('region', { name: 'Tund: Minu päev' })).toBeInTheDocument();
     expect(within(path).getByRole('button', { name: 'Alusta' })).toBeInTheDocument();
-    // done work is folded; opening shows the teacher's real grade
+    // done work more than a week old is in „Arhiiv”, folded; opening shows the teacher's real grade
     expect(screen.queryByText('Kirjuta kolm lauset')).not.toBeInTheDocument();
-    openFold(/^Tehtud \(2\)/);
+    expect(screen.queryByRole('button', { name: /^Tehtud \(/ })).not.toBeInTheDocument();
+    openFold(/^Arhiiv \(2\)/);
     expect(screen.getByText('Kirjuta kolm lauset')).toBeInTheDocument();
     expect(screen.getByText(/Hinne 5/)).toBeInTheDocument();
     expect(screen.getByText('Väga hea töö!')).toBeInTheDocument();
@@ -72,7 +73,7 @@ describe('„Ülesanded” as a path (owner 2026-11-10: „делай как д�
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
   });
 
-  it('a lesson is ONE node: Avasta 1/3 · Harjuta 2/3 · Kasuta 3/3, the teacher line once; a month-old lesson waits folded', async () => {
+  it('a lesson is ONE node: Avasta 1/3 · Harjuta 2/3 · Kasuta 3/3, the teacher line once; a lesson missed by a month leaves the list', async () => {
     const fresh = oldLesson('b1-12', 'Tervis', 1, { dueDate: shift(5) });
     const old = oldLesson('b1-07', 'Minu nädal', 32);
     const data = repositories({ sheets: [...old, ...fresh], items: [...linkedLines(old, 'Testülesanne'), ...linkedLines(fresh, 'Tee lehed järjest')] });
@@ -87,23 +88,38 @@ describe('„Ülesanded” as a path (owner 2026-11-10: „делай как д�
     // the step that is next does not repeat the big button
     expect(within(node).getByText('Järgmine samm ↑')).toBeInTheDocument();
     expect(within(node).getAllByRole('button', { name: 'Alusta' })).toHaveLength(2);
-    // the old lesson: folded, still doable, nothing red
+    // each sheet to do says how far it is
+    expect(within(node).getAllByText('alustamata')).toHaveLength(3);
+    // the lesson whose deadline passed a month ago (owner 2026-12-11: more than 7 days): not in the learner's list any
+    // more — the teacher sees it under „Vahele jäänud” and may give it again; nothing was deleted
     expect(screen.queryByRole('region', { name: 'Tund: Minu nädal' })).not.toBeInTheDocument();
-    openFold(/Vanad ülesanded \(3\)/);
-    const oldNode = screen.getByRole('region', { name: 'Tund: Minu nädal' });
-    expect(within(oldNode).getAllByText('Õpetaja: Testülesanne')).toHaveLength(1);
-    expect(within(oldNode).getAllByText('hilinenud')).toHaveLength(3);
-    expect(within(oldNode).getAllByRole('button', { name: 'Alusta' })).toHaveLength(3);
-    fireEvent.click(within(oldNode).getAllByRole('button', { name: 'Alusta' })[1]);
+    expect(screen.queryByRole('button', { name: /Vanad ülesanded/ })).not.toBeInTheDocument();
+    fireEvent.click(within(node).getAllByRole('button', { name: 'Alusta' })[1]);
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
   });
 
-  it('everything a month old: the newest old lesson is the next step, the rest folded', async () => {
+  it('every sheet missed by more than a week: the list is empty for the learner (computed, nothing deleted)', async () => {
     const a = oldLesson('b1-07', 'Minu nädal', 32);
     const b = oldLesson('b1-08', 'Ilm', 30);
     renderPage(asStudent, repositories({ sheets: [...a, ...b] }));
-    expect(await nextCard()).toHaveTextContent('Ilm · Avasta 1/3');
-    expect(screen.getByRole('button', { name: /Vanad ülesanded \(3\)/ })).toHaveAttribute('aria-expanded', 'false');
+    expect(await screen.findByText('Praegu ülesandeid ei ole')).toBeInTheDocument();
+    expect(screen.queryByText(/Ilm/)).not.toBeInTheDocument();
+  });
+
+  it('the queue: three sheets „Praegu”, the rest locked under „Järgmisena” (two named + „… +N”); a locked one never opens', async () => {
+    const list = [1, 2, 3, 4, 5, 6].map((n) => sheet(`q${n}`, { lessonId: `b1-1${n}`, lessonTitle: `Tund ${n}`, title: `Tund ${n} · Harjuta`, dueDate: shift(n), assignedAt: stamp(-1) }));
+    list[5] = { ...list[5], answers: { g: 'loen' } }; // begun: never locked, even with the latest deadline
+    renderPage(asStudent, repositories({ sheets: list }), {}, '/homework?ava=sheet-q4');
+    const now = (await screen.findByRole('heading', { name: /Praegu/ })).closest('section');
+    expect(within(now).getAllByRole('region').map((node) => node.getAttribute('aria-label'))).toEqual(expect.arrayContaining(['Tund: Tund 1', 'Tund: Tund 2', 'Tund: Tund 6']));
+    expect(within(now).getAllByRole('region')).toHaveLength(3);
+    expect(within(now).getByText(/^pooleli/)).toBeInTheDocument();
+    const next = screen.getByRole('heading', { name: /Järgmisena/ }).closest('section');
+    expect(within(next).getAllByRole('listitem').map((item) => item.textContent)).toEqual([expect.stringContaining('Tund 3'), expect.stringContaining('Tund 4'), '… +1']);
+    expect(within(next).queryByRole('button')).not.toBeInTheDocument();
+    expect(next).toHaveTextContent('Avaneb, kui esitad ühe praegustest lehtedest.');
+    // `?ava=` to a locked sheet does not open it
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('a word-card task opens its cards in „Harjuta”; „Tehtud” and „Lisa vastus” stay', async () => {
@@ -189,7 +205,7 @@ describe('„Ülesanded” for a parent', () => {
   it('one child at a time, read only, without the child\'s imperative', async () => {
     const data = family();
     renderPage(asParent, data);
-    expect(await screen.findByRole('heading', { name: /Vaja teha/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Praegu/ })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Järgmine samm' })).toHaveTextContent('Järgmisena');
     expect(screen.getAllByText('Mia ülesanne').length).toBeGreaterThan(0);
     expect(screen.queryByText('Oskari ülesanne')).not.toBeInTheDocument();
@@ -279,7 +295,7 @@ describe('the same sheet given again (audit 2026-11-24, finding 05)', () => {
     const copy = (id, daysAgo) => sheet(id, { lessonId: 'a2-07', lessonTitle: 'Tee küsimine ja juhatamine', title: 'Tee küsimine ja juhatamine · Harjuta', assignedAt: stamp(-daysAgo) });
     const data = repositories({ sheets: [copy('first', 6), copy('second', 4), copy('third', 1)] });
     renderPage(asStudent, data);
-    const path = (await screen.findByRole('heading', { name: /Sinu tee/ })).closest('section');
+    const path = (await screen.findByRole('heading', { name: /Praegu/ })).closest('section');
     expect(within(path).getAllByRole('article')).toHaveLength(1);
     const fold = within(path).getByText(/\+2 varasemat/);
     fireEvent.click(fold);

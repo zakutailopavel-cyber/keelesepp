@@ -9,6 +9,8 @@ import '../google-calendar/googleCalendar.css';
 import SubjectTag from './SubjectTag.jsx';
 import DeviceCheckNotice from '../device-check/DeviceCheckNotice.jsx';
 import GroupDeviceCheckNotice from '../device-check/GroupDeviceCheckNotice.jsx';
+import ClassroomRecordButton from '../lesson-recording/ClassroomRecordButton.jsx';
+import { holidayFor, holidayLine } from './schoolHolidays.js';
 
 const STATUS_LABEL = { Toimunud: 'Toimunud', Puudus_eta: 'Puudus (ei teatanud)', Puudus_p: 'Puudus (teatas ette)', Planeeritud: 'Planeeritud' };
 
@@ -124,6 +126,8 @@ export default function LessonPanel({ item, notice = '', history = [], catalog, 
       </header>
 
       {error ? <p className="form-error" role="alert">{error}</p> : null}
+      {/* school holiday (owner 2026-12-12): ask the family early whether the lesson takes place; staff-only panel */}
+      {!done && holidayFor(item.occurrenceDate) ? <p className="lp-holiday" title={holidayLine(holidayFor(item.occurrenceDate))}><span className="lp-holiday__tag">{holidayFor(item.occurrenceDate).emoji} Koolivaheaeg</span> uuri perelt, kas tund toimub</p> : null}
       {notice ? <p className="lp-hint lp-notice" role="status">{notice}</p> : null}
 
       {onStartLive && !item.isGroup && !done && item.occurrenceDate === today ? (
@@ -132,6 +136,9 @@ export default function LessonPanel({ item, notice = '', history = [], catalog, 
           <p className="lp-hint">{liveBlocked || liveHint || `${item.studentName || 'Õpilane'} saab kutse oma kabinetti; tunniruum avaneb kohe.`}</p>
         </section>
       ) : null}
+
+      {/* „Salvesta tund klassis” (owner 2026-12-11): a classroom lesson of today, recorded on this device with one button */}
+      {!item.isGroup && item.occurrenceDate === today && student?.id && viewer?.uid ? <ClassroomRecordButton item={item} student={student} user={viewer} /> : null}
 
       {/* the student's last „Seadme kontroll” (owner 2026-11-04): a warning before the lesson, nothing when all is fine */}
       {!item.isGroup && !done && student?.id ? <DeviceCheckNotice studentId={student.id} viewer={viewer} {...(deviceCheck ? { service: deviceCheck } : {})} /> : null}

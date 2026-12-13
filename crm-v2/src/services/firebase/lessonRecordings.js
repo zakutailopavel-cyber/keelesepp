@@ -2,7 +2,7 @@ import { arrayUnion, collection, deleteField, doc, getDoc, getDocs, onSnapshot, 
 import { getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
 import './storageClient.js';
 import { requireFirebaseClient } from './client.js';
-import { dismissalEntry, errorKey, feedbackEntry } from '../../features/lesson-recording/errorReview.js';
+import { confirmKey, confirmationEntry, dismissalEntry, errorKey, feedbackEntry } from '../../features/lesson-recording/errorReview.js';
 
 // Lesson recordings from the Live Classroom room.
 // The teacher's browser records two audio tracks (teacher microphone, student's incoming audio) in 5-minute
@@ -20,6 +20,9 @@ const MAX_SEGMENT_BYTES = 19 * 1024 * 1024;
 export function recordingLanguage(subject = '') {
   return /inglise|english/i.test(subject) ? 'en' : 'et';
 }
+
+// a classroom recording's id: never the pattern of a Live one (`<invitationId>_<ms>`), checked by the rules
+export const classroomRecordingId = (studentId, now = Date.now()) => `class_${studentId}_${now}`;
 
 export function normalizeRecording(id, data = {}) {
   return {
@@ -50,6 +53,35 @@ export const lessonRecordingsService = {
       segments: [],
       startedAt,
       updatedAt: startedAt,
+    };
+    await setDoc(doc(db, 'lessonRecordings', id), record);
+    return { id, ...record };
+  },
+
+  // „Salvesta tund klassis” (owner 2026-12-11): a lesson in the classroom, recorded by the teacher's own device — one
+  // track `room` (the Mac's transcriber separates the voices later). Tied to the calendar lesson like a Live invitation
+  // (`scheduleId` + `occurrenceDate`). `studentUid` stays empty: the student and the parent never read it (rules).
+  async startClassroom({ student, lesson = {}, user, subject = '' }) {
+    if (!student?.id) throw new Error('Õpilane puudub.');
+    const { db } = requireFirebaseClient();
+    const startedAt = new Date().toISOString();
+    const id = classroomRecordingId(student.id);
+    const occurrenceDate = /^\d{4}-\d{2}-\d{2}$/.test(lesson.occurrenceDate || '') ? lesson.occurrenceDate : '';
+    const record = {
+      mode: 'classroom',
+      tracks: ['room'],
+      teacherUid: user.uid,
+      teacherName: user.displayName || '',
+      studentId: student.id,
+      studentUid: '',
+      studentName: student.name || '',
+      title: String(lesson.title || subject || 'Tund klassis').slice(0, 200),
+      language: recordingLanguage(subject || student.subject || ''),
+      status: RECORDING_STATUS.recording,
+      segments: [],
+      startedAt,
+      updatedAt: startedAt,
+      ...(lesson.scheduleId && occurrenceDate ? { scheduleId: String(lesson.scheduleId).slice(0, 200), occurrenceDate } : {}),
     };
     await setDoc(doc(db, 'lessonRecordings', id), record);
     return { id, ...record };
@@ -200,6 +232,17 @@ export const lessonRecordingsService = {
   },
 
   // undo: the mark stays with who and when undid it; the copy for the Mac is removed
+  // „Viga” (owner 2026-12-11): an unsure error („kontrolli salvestisest”) confirmed after listening — only the
+  // `errorReview` map, as „Pole viga” (firestore.rules allow it), under `c<key>` (errorReview.js confirmKey)
+  async confirmError({ recording, error, user }) {
+    if (!recording?.id || !error) throw new Error('Viga puudub.');
+    const { db } = requireFirebaseClient();
+    const key = confirmKey(errorKey(error));
+    const entry = confirmationEntry({ user });
+    await updateDoc(doc(db, 'lessonRecordings', recording.id), { [`errorReview.${key}`]: entry });
+    return { key, entry };
+  },
+
   async restoreError({ recording, key, user }) {
     if (!recording?.id || !key) throw new Error('Viga puudub.');
     const { db } = requireFirebaseClient();

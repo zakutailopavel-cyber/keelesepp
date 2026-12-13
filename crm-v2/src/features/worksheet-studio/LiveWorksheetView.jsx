@@ -1,4 +1,5 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { Icons } from './icons.js';
 import { homeworkService } from '../../services/firebase/homework.js';
@@ -16,6 +17,8 @@ import { liveWordTools } from './liveWordTools.js';
 import { setPath } from './engine/inlineEdit.js';
 import { AuthContext } from '../../app/AuthContext.jsx';
 import { BOARD_SHEET_SCALE, useFitScale } from './useFitScale.js';
+import { useLiveBlockMenu } from './useLiveBlockMenu.jsx';
+import { LiveRoomActionsContext } from './liveRoomActions.js';
 import './engine/sheet.css';
 import './worksheetStudio.css';
 
@@ -32,6 +35,7 @@ export default function LiveWorksheetView({ assignmentId, repository = homeworkS
   const [fitRef, fitted] = useFitScale();
   const scale = board ? BOARD_SHEET_SCALE : fitted;
   const user = useContext(AuthContext)?.user;
+  const roomActions = useContext(LiveRoomActionsContext);
 
   useEffect(() => repository.subscribeWorksheetAssignment(
     assignmentId,
@@ -110,7 +114,20 @@ export default function LiveWorksheetView({ assignmentId, repository = homeworkS
   }, [doc]);
   // „Õiged vastused on õpilasele näha”: a label over the card's edge (owner 2026-11-04: nothing that appears during the
   // lesson may push the task or the sheet)
-  const blockBadges = useMemo(() => Object.fromEntries(shown.filter((id) => id !== keyId).map((id) => [id, <span key={id} className="ws-live-shown"><Icons.Eye size={14} aria-hidden="true" /> Õiged vastused on õpilasele näha</span>])), [shown, keyId]);
+  // and what the block menu left on a task (teacher's view): locked, a note to the learner, marked for repetition
+  const locked = assignment?.liveLocked;
+  const liveNotes = assignment?.liveNotes;
+  const repeat = assignment?.liveRepeat;
+  const blockBadges = useMemo(() => {
+    const ids = new Set([...shown.filter((id) => id !== keyId), ...(locked || []), ...Object.keys(liveNotes || {}), ...Object.keys(repeat || {})]);
+    if (!ids.size) return null;
+    return Object.fromEntries([...ids].map((id) => [id, <span key={id} className="ws-live-badges">
+      {shown.includes(id) && id !== keyId ? <span className="ws-live-shown"><Icons.Eye size={14} aria-hidden="true" /> Õiged vastused on õpilasele näha</span> : null}
+      {(locked || []).includes(id) ? <span className="ws-live-lock">🔒 Lukus</span> : null}
+      {repeat?.[id] ? <span className="ws-live-repeat">⭐ Kordamiseks</span> : null}
+      {liveNotes?.[id]?.text ? <span className="ws-live-sticky" title="Õpilane näeb seda märkust"><b>✍</b> {liveNotes[id].text}</span> : null}
+    </span>]));
+  }, [shown, keyId, locked, liveNotes, repeat]);
   // the answers of the task the teacher clicked float next to that task (FloatingNote), on the teacher's screen only
   const blockPopovers = useMemo(() => {
     const task = keyId ? blockAnswerKey(doc, keyId) : null;
@@ -149,11 +166,20 @@ export default function LiveWorksheetView({ assignmentId, repository = homeworkS
     ? <Sheet doc={doc} mode="edit" onEditText={editText} />
     : <Sheet doc={doc} mode="review" answers={answers} results={marks} focusId={focusId} onPick={point} blockClasses={blockClasses} blockNotes={blockNotes} blockPopovers={blockPopovers} blockBadges={blockBadges} transcripts={transcripts} />;
 
+  // the teacher's block menu (right-click / long press on a task) on the board's sheet: homework, show big, hide, timer,
+  // rule, next lesson, clear, remove (useLiveBlockMenu.jsx, owner 2026-12-12)
   // marks go to the assignment; the student's player is subscribed and shows them at once
   // double-click a word: „Viga”, „Märkus” or „Sõna” (three key forms → the student's „Sõnad”); a corrected answer can go
   // to the student's „Minu vead”
-  const words = useMemo(() => liveWordTools({ studentId: assignment?.studentId, invitationId: assignment?.liveRoomKey || '', user, ...wordServices }), [assignment?.studentId, assignment?.liveRoomKey, user, wordServices]);
+  // in a lesson room the word belongs to that lesson (a sheet of an earlier lesson keeps its old room key)
+  const lessonKey = roomActions?.invitationId || assignment?.liveRoomKey || '';
+  const words = useMemo(() => liveWordTools({ studentId: assignment?.studentId, invitationId: lessonKey.startsWith('prep_') ? '' : lessonKey, user, ...wordServices }), [assignment?.studentId, lessonKey, user, wordServices]);
   const saveMarks = (annotations) => repository.saveSubmissionAnnotations({ submission: { ...assignment, submissionKind: 'worksheet' }, annotations, user });
+  // „Tõsta esile” (the menu on selected text): a note-coloured mark without words, like the ones SheetAnnotations makes
+  const highlight = typeof repository.saveSubmissionAnnotations === 'function'
+    ? (mark) => saveMarks([...(assignment.annotations || []), { ...mark, color: 'note', parandus: '', selgitus: '', id: `a${Date.now()}`, createdAt: new Date().toISOString() }])
+    : null;
+  const { attach: attachBlockMenu, view: blockMenuView } = useLiveBlockMenu({ enabled: board && !editing && Boolean(assignment?.worksheetDoc), assignment, repository, user, step, onError: setFocusError, words, onHighlight: highlight });
 
   if (error) return <div className="ws-studio-error" role="alert">{error} {!embedded && <Link to={back.to}>Tagasi</Link>}</div>;
   if (!assignment) return <p className="ws-studio-loading">Ühendan tunniga…</p>;
@@ -168,8 +194,21 @@ export default function LiveWorksheetView({ assignmentId, repository = homeworkS
   </div>;
   // on the board: the sheet first and nothing above it, so it lies exactly like the student's copy; the rest below
   if (board) {
+    // the teacher's info about the sheet: under the sheet, or — in a lesson room with the teacher's side panel — in its
+    // „Plaan” tab (owner 2026-12-12, mockup A: nothing of the teacher's under the sheet)
+    const sideParts = <>
+      <header className="st-bar"><div className="st-title"><b>Otse tunnis: {assignment.studentName || 'õpilane'}</b><span>{doc.meta?.title}</span></div>{editToggle}{liveStats}</header>
+      {editBanner}
+      {focusError && <div className="st-banner error" role="alert">{focusError}</div>}
+      {/* the lesson's teacher page (hook, minute plan, plan B …), open: the teacher glances at it */}
+      <TeacherPagePanel page={doc.meta?.teacherPage} user={user} defaultOpen />
+      <GoalEvidence doc={doc} evidence={checked} title="Tunni eesmärgid praegu" />
+      {canStep ? <LiveTaskPanel stats={stats} step={step} shown={shown} busy={busy} done={done} onStep={toggleStep} onOpen={openTask} onShow={showTask} onShowAll={keyedIds.length ? showAll : null} /> : null}
+    </>;
+    const slot = roomActions?.planSlot || null;
     return (
-      <div className="ws-studio ws-live is-embedded is-board">
+      <div className="ws-studio ws-live is-embedded is-board" ref={attachBlockMenu}>
+        {blockMenuView}
         <div className="st-canvas" ref={fitRef}>
           <SheetAnnotations annotations={assignment.annotations || []} editable={!editing} onChange={saveMarks} words={words} analysis={{ level: doc?.meta?.level || 'A2' }}>
             <div className="st-zoom" style={{ zoom: scale }}>
@@ -177,13 +216,7 @@ export default function LiveWorksheetView({ assignmentId, repository = homeworkS
             </div>
           </SheetAnnotations>
         </div>
-        <header className="st-bar"><div className="st-title"><b>Otse tunnis: {assignment.studentName || 'õpilane'}</b><span>{doc.meta?.title}</span></div>{editToggle}{liveStats}</header>
-        {editBanner}
-        {focusError && <div className="st-banner error" role="alert">{focusError}</div>}
-        {/* the lesson's teacher page (hook, minute plan, plan B …) under the sheet, open: the teacher glances at it */}
-        <TeacherPagePanel page={doc.meta?.teacherPage} user={user} defaultOpen />
-        <GoalEvidence doc={doc} evidence={checked} title="Tunni eesmärgid praegu" />
-        {canStep ? <LiveTaskPanel stats={stats} step={step} shown={shown} busy={busy} done={done} onStep={toggleStep} onOpen={openTask} onShow={showTask} onShowAll={keyedIds.length ? showAll : null} /> : null}
+        {slot ? createPortal(<div className="ws-studio ws-live is-embedded ws-live-side" aria-label="Tööleht">{sideParts}</div>, slot) : sideParts}
       </div>
     );
   }

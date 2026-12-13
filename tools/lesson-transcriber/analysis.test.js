@@ -44,6 +44,57 @@ test('the summary is reduced to short strings; broken output gives nothing', () 
   assert.equal(parseSummary('{}'), null);
 });
 
+test('gemma4 / qwen3 JSON in a ```json fence with words around it is read; gemma3 bare JSON as before', () => {
+  const { jsonOf, parseSentences, parseReading } = require('./analysis');
+  const body = { kokkuvote: 'Tund', meeldis: ['a'], raske: ['b'], jargmiseks: ['c'] };
+  assert.deepEqual(parseSummary('```json\n' + JSON.stringify(body) + '\n```'), body);
+  assert.deepEqual(parseSummary('Вот разбор:\n```json\n' + JSON.stringify(body) + '\n```\nНадеюсь, поможет.'), body);
+  assert.deepEqual(parseSummary(JSON.stringify(body)), body);
+  assert.equal(parseSummary('```json\n{"kokkuvote": "Tund", "meeldis": ['), null); // cut off mid-answer
+  assert.equal(jsonOf(''), null);
+  // a misspelt key (gemma4 wrote „jargmaks”) still lands in its place
+  assert.deepEqual(parseSummary('```json\n{"kokkuvõte": "Tund", "meeldis": [], "raske": ["b"], "jargmaks": ["c"]}\n```'), { kokkuvote: 'Tund', meeldis: [], raske: ['b'], jargmiseks: ['c'] });
+  assert.deepEqual(parseSummary('{"kokkuvote": "Tund", "järgmiseks": ["c"]}').jargmiseks, ['c']);
+  assert.deepEqual(parseSentences('```json\n{"laused": ["Minu [ema] on õpetaja."]}\n```'), ['Minu [ema] on õpetaja.']);
+  assert.deepEqual(parseSentences('```json\n["Mul on [koer]."]\n```'), ['Mul on [koer].']);
+  // gemma4 adds a note and a second block after the first one: the first block is used
+  const twice = '```json\n{"laused": ["Minu [ema] on õpetaja.", "Ta ütles: \\"tere {sõber}\\" [mulle]."]}\n```\n\n*Märkus: lünk {x} …*\n\n```json\n{"laused": ["See on [teine]."';
+  assert.deepEqual(parseSentences(twice), ['Minu [ema] on õpetaja.', 'Ta ütles: "tere {sõber}" [mulle].']);
+  assert.equal(parseReading('```json\n' + JSON.stringify({ pealkiri: 'P', tekst: 'Mari ärkab kell seitse. '.repeat(6), kysimused: [] }) + '\n```').title, 'P');
+});
+
+test('gemma3 is asked with format json, gemma4 / qwen3 without it and with thinking off', () => {
+  const { jsonRequest } = require('./analysis');
+  const body = { prompt: 'p', options: { temperature: 0.2 } };
+  assert.deepEqual(jsonRequest('gemma3:12b', body), { model: 'gemma3:12b', prompt: 'p', options: { temperature: 0.2 }, format: 'json' });
+  assert.deepEqual(jsonRequest('gemma4:26b-a4b', body), { model: 'gemma4:26b-a4b', prompt: 'p', options: { temperature: 0.2 }, think: false });
+  assert.equal(jsonRequest('qwen3:14b', body).format, undefined);
+  assert.equal(jsonRequest('qwen3:14b', body).think, false);
+});
+
+test('an incomplete or broken summary is asked once more; the better answer is kept', async () => {
+  const { askSummary } = require('./analysis');
+  const full = { kokkuvote: 'Tund', meeldis: [], raske: ['b'], jargmiseks: ['c'] };
+  const noAdvice = { ...full, jargmiseks: [] };
+  const run = async (answers) => { const asked = []; const s = await askSummary(async (n) => { asked.push(n); const a = answers[n]; if (a instanceof Error) throw a; return a; }); return { s, asked }; };
+  // complete at once: one call
+  assert.deepEqual(await run(['```json\n' + JSON.stringify(full) + '\n```']), { s: full, asked: [0] });
+  // „jargmiseks” empty → second try fills it
+  assert.deepEqual(await run([JSON.stringify(noAdvice), JSON.stringify(full)]), { s: full, asked: [0, 1] });
+  // unparsable (cut off / empty) → second try
+  assert.deepEqual(await run(['', JSON.stringify(full)]), { s: full, asked: [0, 1] });
+  // both incomplete → the first one stays
+  assert.deepEqual((await run([JSON.stringify(noAdvice), '{"kokkuvote": "Muu"}'])).s, noAdvice);
+  // first broken, second incomplete → the second one
+  assert.deepEqual((await run(['', JSON.stringify(noAdvice)])).s, noAdvice);
+  // the second call fails → the first answer is kept, no throw
+  assert.deepEqual((await run([JSON.stringify(noAdvice), new Error('Ollama 500')])).s, noAdvice);
+  // both broken → null, never more than two calls
+  assert.deepEqual(await run(['', 'x']), { s: null, asked: [0, 1] });
+  // the first call failing throws as before
+  await assert.rejects(() => run([new Error('Ollama 500')]));
+});
+
 test('only finished recordings with text and without this analysis version are analysed', () => {
   const done = { status: 'done', transcript: [{ speaker: 'student', text: 'Tere' }] };
   assert.equal(needsAnalysis(done), true);

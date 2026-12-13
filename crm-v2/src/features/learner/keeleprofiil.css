@@ -100,3 +100,10 @@
   .kp-ruler > div:not(.kp-ruler__r) { display: none; }
   .kp-sk { padding: 14px; }
 }
+
+/* „Osaoskuse koond” (owner 2026-12-11): a skill row / card opens SkillDetailPanel for the admin and the own teacher */
+.kp-srow.is-open, .kp-sk.is-open { cursor: pointer; border-radius: 10px; transition: background .12s, box-shadow .12s; }
+.kp-srow.is-open:hover { background: var(--kp-blue-soft); }
+.kp-sk.is-open:hover { box-shadow: 0 0 0 2px var(--kp-blue); }
+.kp-srow.is-open:focus-visible, .kp-sk.is-open:focus-visible { outline: 3px solid var(--kp-blue); outline-offset: 2px; }
+.kp-more { color: var(--kp-blue); font-size: 12.5px; font-weight: 800; }
