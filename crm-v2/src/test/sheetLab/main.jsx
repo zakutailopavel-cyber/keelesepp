@@ -153,6 +153,12 @@ async function start() {
       const [{ withTranslationLanguage, loadTranslationDictionary }, { withLabTranslations }] = await Promise.all([import('../../features/curriculum/translationLanguage.js'), import('./translationSample.js')]);
       return withTranslationLanguage(loaded, language, { dictionary: withLabTranslations(await loadTranslationDictionary()) });
     })() : loaded;
+    // the constructor's views of the same sheet (studioLab.jsx): ?view=edit | print
+    if (params.get('view')) {
+      const { StudioLab } = await import('./studioLab.jsx');
+      createRoot(document.getElementById('root')).render(<StudioLab doc={doc} view={params.get('view')} pick={params.get('pick') || 'notice'} />);
+      return;
+    }
     const theme = params.get('theme');
     const density = params.get('density');
     assignment = { ...base, title: doc.meta?.title || base.title, worksheetDoc: { ...doc, meta: { ...doc.meta, ...(theme ? { theme } : {}), ...(density ? { density } : {}) } } };

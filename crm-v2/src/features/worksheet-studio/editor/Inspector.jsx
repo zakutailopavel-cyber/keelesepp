@@ -61,7 +61,8 @@ export function BlockInspector({ block, doc, update }) {
 
       {block.type === 'reading' ? <div className="ed-section"><AiReading meta={doc.meta} onUse={(patch) => set(patch)} /></div> : null}
       {block.type === 'gaps' ? <div className="ed-section"><AiSentences meta={doc.meta} onAdd={(lines) => set({ sentences: [String(block.data.sentences || '').trim(), ...lines].filter(Boolean).join('\n') })} /></div> : null}
-      <div className="ed-section"><def.Editor data={block.data} set={set} /></div>
+      {/* `meta`: the sheet's level for a field that depends on it (the scheme of a „Märka!” block) */}
+      <div className="ed-section"><def.Editor data={block.data} set={set} meta={doc.meta} /></div>
       {block.type === 'selfcheck' ? <div className="ed-section"><UseCases level={doc.meta.level} title="Lisa „Ma oskan” rida (EKI)" actions={[['Lisa', (x) => set({ items: [String(block.data.items || '').trim(), x].filter(Boolean).join('\n') })]]} /></div> : null}
       {block.type === 'gaps' || block.type === 'wordorder' ? <div className="ed-section"><SentenceFlags sentences={block.data.sentences} docId={doc.id} blockType={block.type} onRemove={(line) => set({ sentences: String(block.data.sentences || '').split('\n').filter((x) => x !== line).join('\n') })} /></div> : null}
     </div>

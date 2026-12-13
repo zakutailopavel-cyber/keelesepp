@@ -1382,3 +1382,27 @@ button.ws-pt { cursor: pointer; }
 .ws-root.ws-root :is(.ws-notice, .ws-tip, .ws-passage) { background: #fff; border: .3mm solid var(--md-rule, #dfe3ea); }
 .ws-root.theme-selge.theme-selge :is(.ws-bank, .ws-textblock, .ws-vocab) { background: #fff; border: .3mm solid #dfe3ea; }
 .ws-root.ws-root :is(.ws-notice, .ws-tip).is-teacher { border: .3mm solid color-mix(in srgb, var(--md-blue, #3859ff) 35%, #fff); border-left: 1.4mm solid var(--md-blue, #3859ff); }
+
+/* the grammar scheme of a „Märka!” box (grammar-rules/NoticeScheme.jsx, 2026-12-14): a small card at the right of the
+   rule, a tap opens the scheme on the whole screen; KeeleSepp blue / black / white, like the rule card on the board */
+.ws-notice.has-scheme { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4mm; align-items: start; }
+.ws-notice.has-scheme .ws-notice__main { margin: 0; min-width: 0; }
+.ws-scheme { display: grid; gap: 1.2mm; width: 34mm; margin: 0; padding: 2mm; border: .3mm solid #dbe4ff; border-radius: 3mm; background: #fff; color: #111827; font: inherit; text-align: left; cursor: zoom-in; }
+.ws-card:not(.full) .ws-scheme { width: 27mm; }
+.ws-scheme__label { font-family: var(--font-head); font-weight: 800; font-size: .64em; line-height: 1.2; letter-spacing: .08em; text-transform: uppercase; color: #1f4fd8; }
+.ws-scheme__pic { position: relative; display: block; }
+.ws-scheme__pic img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: contain; border: .25mm solid #eef2ff; border-radius: 1.6mm; background: #fff; }
+.ws-scheme__zoom { position: absolute; right: 1mm; bottom: 1mm; display: grid; place-items: center; width: 5.5mm; height: 5.5mm; border-radius: 1.6mm; background: #1f4fd8; color: #fff; }
+.ws-scheme__text { display: grid; gap: .5mm; }
+.ws-scheme__text strong { font-family: var(--font-head); font-weight: 700; font-size: .74em; line-height: 1.25; color: #111827; }
+.ws-scheme__text em { font-style: normal; font-weight: 400; font-size: .6em; line-height: 1.3; color: #5a6785; }
+.ws-scheme:focus-visible { outline: .6mm solid #1f4fd8; outline-offset: .6mm; }
+.ws-scheme.is-print { cursor: default; }
+.ws-root.mode-edit .ws-scheme { cursor: pointer; }
+/* the learner's phone or tablet column: the card under the rule, the picture at the left */
+.ws-root.is-flow .ws-notice.has-scheme { grid-template-columns: minmax(0, 1fr); gap: 2mm; }
+.ws-root.is-flow .ws-scheme { width: 100%; grid-template-columns: 16mm minmax(0, 1fr); grid-template-areas: "pic label" "pic text"; column-gap: 3mm; align-items: center; }
+.ws-root.is-flow .ws-scheme__label { grid-area: label; align-self: end; }
+.ws-root.is-flow .ws-scheme__pic { grid-area: pic; }
+.ws-root.is-flow .ws-scheme__text { grid-area: text; align-self: start; }
+@media print { .ws-scheme { cursor: default; } .ws-scheme__zoom, .ws-scheme__text em { display: none; } }
