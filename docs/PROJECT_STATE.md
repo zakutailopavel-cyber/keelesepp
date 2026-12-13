@@ -8,6 +8,17 @@
 - Käsitsi värav: enne saidi väljalaset deploy (omaniku jah) `firestore:rules` + `functions:staffOperationsApi` → „Deploy complete” → sait → `docs/DEPLOY_LEDGER.md`. Kui sait läheb enne functions'it, näeb õppija uudist tavalise täisekraani teatena („Sain aru”) — mitte katki, aga mitte makett.
 - Uudise avaldamine on admini töö (Suhtlus → Teated → Uus teade → „Uudis”, lühike tekst ET + RU, saajad) — seda agent ei teinud.
 - Järgmine ohutu samm: kontrollija vaatab PR-i üle; omanik vaatab ekraanipildid ja annab deploy-loa.
+## 2026-12-13 — Vanema kabinet vahekaartidega + „Tunniplaan” (agent/vanem-tunniplaan)
+
+- Main kontrollitud: d3a9b6e (2026-12-13). Haru `agent/vanem-tunniplaan`, draft-PR (vt GitHub). Makett omaniku OK 2026-12-13 („ок, только тем кто не отметил”), idee administraatorilt.
+- `ParentDashboardPage.jsx`: volditud lõigud asendatud vahekaartidega (et + ru): telefonis Ülevaade · Tunniplaan · Areng · Arved (kerib külgsuunas), arvutis (≥ 900 px) lisaks Tahvlid · Teated. Telefonis on tahvlid „Arengus” ja teated „Ülevaate” lõpus — sisu ei kao. Vahekaart on lingis (`#tunniplaan`, `#areng`, `#arved`, `#tahvlid`, `#teated`; vaikimisi Ülevaade); vanad lingid `#tunnid`, `#sobivad-ajad` → Tunniplaan. Laste vahetaja ja „Arve ootab tasumist” jäävad vahekaartide kohale.
+- „Tunniplaan”: järgmised tunnid kuupäevaplokiga (aeg–lõpp, õpetaja, „veebis” / kabineti nimi kui ajakavas on), „Ei saa tulla?” nagu enne; koolivaheajad samast allikast mis kalendri riba (`calendar/schoolHolidays.js`, PR #1723) — reegel „vanemad ei näe” muutus omaniku maketi OK-ga; „Millal tund sobib?” nüüd nädalavõrguga (mitte compact); „Viimased tunnid”.
+- Sinine kast „märgi sobivad ajad” (Ülevaate ja Tunniplaani ülal): ainult kui `/announcements/mine` annab selle lapse kohta aktiivse „Sobivad ajad” teate (sama, mis teeb teate-värava „Märgi ajad”) JA teatele pole vastatud JA lapse `studentAvailability` on tühi või `changedAt` < teate `publishedAt`/`activeFrom`. Tähtaeg = teate `activeTo` (kui on). Nupp avab Tunniplaanis redaktori; pärast salvestamist kast kaob. Puhas loogika: `features/parents/parentTabs.js` (`timesAsk`, `scheduleRows`, `tabFromHash`).
+- `AvailabilityCard.jsx`: uued valikulised prop'id `editRequest` (avab redaktori) ja `onSaved`. `LearnerAnnouncementsCard.jsx`: valikuline `emptyText`. Uusi andmeid, reegleid ega functions'eid pole; jääke/hindu ei näidata; admini eelvaade: vahekaardid töötavad, nupud peidus.
+- **Ei tehtud:** märge „Kui tunniplaan muutub, saadame kirja” — vanem ei saa lugeda `emailSettings/learner` (reeglid: ainult admin), seega tingimust „kiri sisse lülitatud” ei saa kontrollida ilma uue serveriväljata; ülesande järgi siis ei näidata.
+- Labor: `/parent-lab.html#tunniplaan` jne, `?ask=1` = kool kogub aegu ja esimesel lapsel neid pole (väljamõeldud andmed).
+- Kontrollid: `npx vitest run src/features/parents src/features/availability-poll src/features/announcements src/features/calendar/schoolHolidays` → 20 faili, 126 testi läbi; täis-vitest vt PR; `npm run lint` → 0 viga; `npm run build` → OK; Playwright parent-lab 390 + 1200, kõik vahekaardid + sinine kast: `docs/review/vanem-tunniplaan/enne-*.png`, `parast-*.png`, scrollWidth 390 / 1200, 0 konsooli viga.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; kui omanik soovib e-kirja märget, eraldi PR: `/announcements/mine` vastusesse lipp `scheduleMail` (functions, deploy omaniku loal).
 
 ## 2026-12-10 — Süsteemi sidusus, parandused 1, 5 ja 9 (agent/coherence-fix-1)
 

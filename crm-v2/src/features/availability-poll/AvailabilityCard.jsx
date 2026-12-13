@@ -1,5 +1,5 @@
 import { CalendarClock, Check, Pencil } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Badge, Button, Card, LoadingState } from '../../components/ui/index.js';
 import { useAsyncData } from '../../hooks/useAsyncData.js';
 import { needsReview, studentAvailabilityService } from '../../services/firebase/studentAvailability.js';
@@ -22,7 +22,7 @@ const summaryText = (cells) => summaryOf(cells).map((row) => `${DAY_NAMES[row.da
 // times (a shift worker), otherwise the usual week holds (pollModel.js timesForWeek).
 // Lessons a week (team 2026-10-29): one „Mitu korda nädalas?” field per course of the card (`subjects`, subjects.js
 // subjectsOf), stored as studentAvailability.perWeek; it belongs to the card, not to a week.
-export default function AvailabilityCard({ studentId, studentName = '', user, mode = 'own', service = studentAvailabilityService, compact = false, today = localToday(), subjects = [], onlySubjects = false }) {
+export default function AvailabilityCard({ studentId, studentName = '', user, mode = 'own', service = studentAvailabilityService, compact = false, today = localToday(), subjects = [], onlySubjects = false, editRequest = 0, onSaved }) {
   const state = useAsyncData(() => service.get(studentId), [service, studentId]);
   const [editing, setEditing] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -41,6 +41,16 @@ export default function AvailabilityCard({ studentId, studentName = '', user, mo
   const perWeekLine = perWeekText(saved?.perWeek, subjects, { only: onlySubjects });
   const countFields = perWeekFields(subjects);
   const title = mode === 'own' ? 'Millal sulle tund sobib?' : 'Sobivad ajad';
+  const startEditing = () => { setNotice(''); setEditing({ cells, message: saved?.message || '', perWeek: perWeekDraft(saved?.perWeek, subjects) }); };
+  // „Märgi ajad” elsewhere on the page (the parent's blue box, owner 2026-12-13): each new request opens the editor once
+  const handled = useRef(0);
+  const cardRef = useRef(null);
+  useEffect(() => {
+    if (!editRequest || handled.current === editRequest || state.loading || !canEdit) return;
+    handled.current = editRequest;
+    startEditing();
+    try { cardRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); } catch { /* no scrolling here */ }
+  });
 
   const save = async () => {
     setBusy(true); setError(''); setNotice('');
@@ -48,6 +58,7 @@ export default function AvailabilityCard({ studentId, studentName = '', user, mo
       await service.save(studentId, { ...pollPayload(editing.cells), message: editing.message, week, perWeek: cleanPerWeek(editing.perWeek) }, user, saved);
       setEditing(null); setNotice(mode === 'own' ? 'Salvestatud. Kool näeb sinu aegu ja pakub vajadusel uue tunniaja.' : 'Salvestatud.');
       await state.reload();
+      onSaved?.();
     } catch (caught) { setError(caught.message || 'Salvestamine ebaõnnestus.'); } finally { setBusy(false); }
   };
   const reset = async () => {
@@ -64,11 +75,11 @@ export default function AvailabilityCard({ studentId, studentName = '', user, mo
   };
 
   return (
-    <Card className={`availability-card ${changed ? 'is-changed' : ''}`} id="sobivad-ajad">
+    <Card className={`availability-card ${changed ? 'is-changed' : ''}`} id="sobivad-ajad" ref={cardRef}>
       <div className="section-heading">
         <div><span className="eyebrow"><CalendarClock size={13} /> {studentName || 'Tunniplaan'}</span><h2>{title}</h2></div>
         {changed ? <Badge tone="warning">Muutunud {when(saved.changedAt)}</Badge> : null}
-        {canEdit && !editing ? <Button variant="secondary" onClick={() => { setNotice(''); setEditing({ cells, message: saved?.message || '', perWeek: perWeekDraft(saved?.perWeek, subjects) }); }}><Pencil size={15} /> {saved ? 'Muuda' : 'Märgi ajad'}{chosen ? ` (${short(chosen.monday)}–${short(chosen.sunday)})` : ''}</Button> : null}
+        {canEdit && !editing ? <Button variant="secondary" onClick={startEditing}><Pencil size={15} /> {saved ? 'Muuda' : 'Märgi ajad'}{chosen ? ` (${short(chosen.monday)}–${short(chosen.sunday)})` : ''}</Button> : null}
       </div>
       {state.loading ? <LoadingState inline className="form-hint" label="Laen…" /> : null}
       {!state.loading && (saved || canEdit) ? <div className="availability-weeks" role="group" aria-label="Milline nädal">
