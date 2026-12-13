@@ -22,8 +22,8 @@ export function kokkuvoteFixture(now = Date.parse('2026-12-08T12:00:00Z')) {
     worksheetDoc: { blocks: [{ id: 'b' }] }, answers: { 'b:0': 'x' }, score: { correct: pct, total: 100, pct, perGoal }, ...extra,
   });
   const assignments = [
-    sheet('s1', 3, 'b1-12', 86, { g_read: { ok: 9, total: 10 }, g_listen: { ok: 8, total: 10 }, g_vocab: { ok: 7, total: 10 } }, { errorLog: [{ blockLabel: 'Eitus', given: 'Ma ei oskan.', correct: 'Ma ei oska.' }] }),
-    sheet('s2', 6, 'b1-11', 72, { g_read: { ok: 8, total: 10 }, g_listen: { ok: 6, total: 10 }, g_write: { ok: 5, total: 10 } }, { errorLog: [{ blockLabel: 'Osastav', given: 'kaks kass', correct: 'kaks kassi' }, { blockLabel: 'Osastav', given: 'kolm raamat', correct: 'kolm raamatut' }] }),
+    sheet('s1', 3, 'b1-12', 86, { g_read: { ok: 9, total: 10 }, g_listen: { ok: 8, total: 10 }, g_vocab: { ok: 7, total: 10 } }, { errorLog: [{ blockLabel: 'Eitus', given: 'Ma ei oskan.', correct: 'Ma ei oska.' }], reviewStatus: 'reviewed', reviewedAt: `${daysAgo(2)}T10:00:00Z`, teacherGrade: 4, skillGrades: { Grammatika: 3, Lugemine: 4 } }),
+    sheet('s2', 6, 'b1-11', 72, { g_read: { ok: 8, total: 10 }, g_listen: { ok: 6, total: 10 }, g_write: { ok: 5, total: 10 } }, { errorLog: [{ blockLabel: 'Osastav', given: 'kaks kass', correct: 'kaks kassi' }, { blockLabel: 'Osastav', given: 'kolm raamat', correct: 'kolm raamatut' }], reviewStatus: 'reviewed', reviewedAt: `${daysAgo(5)}T10:00:00Z`, teacherGrade: 3, skillGrades: { Grammatika: 3 } }),
     sheet('s3', 9, 'b1-10', 78, {}, { score: { correct: 78, total: 100, pct: 78 } }),
     sheet('s4', 13, 'b1-9', 64, { g_read: { ok: 7, total: 10 }, g_listen: { ok: 7, total: 10 }, g_write: { ok: 6, total: 10 } }),
     sheet('s5', 20, 'b1-8', 81, { g_read: { ok: 8, total: 10 }, g_listen: { ok: 7, total: 10 } }),
