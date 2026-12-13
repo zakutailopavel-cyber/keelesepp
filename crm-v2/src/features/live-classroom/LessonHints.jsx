@@ -12,15 +12,17 @@ const dateLabel = (iso) => (iso ? iso.split('-').reverse().join('.') : '');
 // analysed lessons, one example each and the „Järgmiseks tunniks” advice. It is not part of the board (the student's
 // board is synced through Firestore, this box is not), and it hides itself while the teacher shares the screen.
 // Group room: `switcher` (GroupLessonHints) picks the member whose hints are shown; it sits on top of the body.
-export default function LessonHints({ invitation, lessons = [], loading = false, hidden = false, onWarmup, switcher = null }) {
+// `alwaysOpen`: inside the teacher's side panel (TeacherRulesTab) — no fold, the panel itself folds
+export default function LessonHints({ invitation, lessons = [], loading = false, hidden = false, onWarmup, switcher = null, alwaysOpen = false }) {
   const hints = useMemo(() => lessonHints(lessons, { currentInvitationId: invitation.id }), [lessons, invitation.id]);
-  const [open, setOpen] = useState(readOpen);
+  const [openState, setOpen] = useState(readOpen);
+  const open = alwaysOpen || openState;
   if (hidden || loading || !hints) return null;
   const toggle = () => { setOpen(!open); saveOpen(!open); };
   const analysisHref = `/students/${encodeURIComponent(invitation.studentId)}?tab=learning`;
   return (
     <aside className={`lesson-hints ${open ? 'is-open' : ''}`} aria-label="Täna harjutada (näeb ainult õpetaja)">
-      <button type="button" className="lesson-hints__head" aria-expanded={open} onClick={toggle} title="Näeb ainult õpetaja">
+      <button type="button" className="lesson-hints__head" aria-expanded={open} onClick={alwaysOpen ? undefined : toggle} title="Näeb ainult õpetaja">
         <Lightbulb size={15} aria-hidden="true" /> <strong>Täna harjutada</strong>
         {hints.topics.length ? <span className="lesson-hints__count">{hints.topics.length}</span> : null}
         {open ? <ChevronDown size={15} aria-hidden="true" /> : <ChevronUp size={15} aria-hidden="true" />}

@@ -7,6 +7,7 @@
 import { localDate } from '../../utils/localDate.js';
 import { groupRecordings } from '../lesson-recording/lessonTimeline.js';
 import { monthSteps } from './monthSteps.js';
+import { countableErrors } from '../lesson-recording/countableErrors.js';
 
 export const REPORT_LANGUAGES = ['ru', 'et', 'en', 'uk'];
 export const LANGUAGE_LABEL = { ru: 'vene', et: 'eesti', en: 'inglise', uk: 'ukraina' };
@@ -88,7 +89,7 @@ function recordingMonth(lessons) {
   const analysed = lessons.filter((r) => r.analysis && !r.analysis.error && Array.isArray(r.analysis.errors));
   const counted = analysed.filter((r) => Number(r.analysis.checked) > 0);
   const checked = counted.reduce((n, r) => n + Number(r.analysis.checked), 0);
-  const errors = counted.reduce((n, r) => n + r.analysis.errors.filter((e) => e?.source !== 'teacher').length, 0);
+  const errors = counted.reduce((n, r) => n + countableErrors(r.analysis.errors).filter((e) => e?.source !== 'teacher').length, 0);
   const topics = new Map();
   for (const r of analysed) {
     for (const t of Array.isArray(r.analysis.focus) ? r.analysis.focus : []) {

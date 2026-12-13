@@ -21,11 +21,13 @@ import FloatingNote from './FloatingNote.jsx';
 import { courseBadge } from '../../curriculum/courseNames.js';
 // Tiptap is loaded only when a teacher opens a text for formatting (students never download it)
 const RichInlineEditor = lazyComponent(() => import('./RichInlineEditor.jsx'));
-import { themeClass, themedTone } from './look.js';
+import { PAPER, themeClass, themedTone } from './look.js';
 import { SPLITTABLE, canShrink, canSplit, canStack, itemCount, minItemsOf, packPages, shiftKey, sliceBlock, stackedBlock } from './pageSplit.js';
 import { focusNextField } from '../sheetFlow.js';
 import { answerFontClass, useAnswerFont } from '../answerFont.js';
 import { TranscriptContext, hasCheck, hasTranscript } from './transcript.js';
+import { splitPrompt, useWrittenStyle } from './writtenStyle.jsx';
+import { WRITING_TYPES } from './timeLog.js';
 
 // texts that may carry formatting (bold, colour, highlight) — they are rendered with <Md>
 const RICH_FIELDS = new Set(['instruction', 'text', 'passage']);
@@ -73,13 +75,17 @@ function Card({ block, num, mode, ctx, theme = '', selected, hovered = false, on
     cardRef.current = node;
     if (typeof dndRef === 'function') dndRef(node);
   }, [dndRef]);
+  // „Ajakiri” (engine/writtenStyle.jsx): a written task on the learner's own sheet — the question apart from the rest
+  const written = Boolean(useWrittenStyle()) && WRITING_TYPES.has(block.type) && mode !== 'edit' && mode !== 'print';
   const def = BLOCKS[block.type];
   if (!def) return null;
+  // owner 2026-12-13: every block is drawn on a white card (look.js PAPER); block.tone only picks the heading / number
+  // colour now, the stored value stays as it is
   const tone = themedTone(theme, block.tone || 'white', TONES[block.tone] || TONES.white);
   const look = block.look || {};
   const accent = look.accent ? themedTone(theme, look.accent, TONES[look.accent] || tone).badge : null;
   const LookIcon = LOOK_ICON[look.icon] || null;
-  const plain = !def.task && block.tone === 'white' && !look.frame;
+  const plain = !def.task && !look.frame;
   // a part of a task split over pages (pageSplit.js): only its items, answer keys shifted to the items' place
   const sliced = part ? sliceBlock(block, part.from, part.to) : null;
   const from = sliced?.start || 0;
@@ -109,10 +115,10 @@ function Card({ block, num, mode, ctx, theme = '', selected, hovered = false, on
   // measuring copy, so a lookup by block id finds the drawn card
   return (
     <section
-      className={`ws-card ${plain ? 'plain' : ''} ${block.width === 'full' ? 'full' : ''} ${selected ? 'selected' : ''} ${focused ? 'focused' : ''} ${onPick ? 'pickable' : ''} ${hasExample ? 'has-example' : ''} ${block.minHeightMm && !flow ? 'is-tall' : ''} ${look.frame ? `frame-${look.frame}` : ''} ${joinedBefore && !flow ? 'joined-before' : ''} ${joinedAbove && !flow ? 'joined-above' : ''} ${joinedAfter && !flow ? 'joined-after' : ''} ${hovered && !selected ? 'hovered' : ''} ${dropHint ? `drop-${dropHint}` : ''} ${dragging ? 'is-dragging' : ''} ${part ? (continued ? 'is-part-cont' : 'is-part-first') : ''} ${part && SPLITTABLE[block.type]?.stacked ? 'is-part-stack' : ''} ${look.head ? `head-${look.head}` : ''} ${look.num ? `num-${look.num}` : ''} ${extraClass}`}
+      className={`ws-card ${plain ? 'plain' : ''} ${block.width === 'full' ? 'full' : ''} ${selected ? 'selected' : ''} ${focused ? 'focused' : ''} ${onPick ? 'pickable' : ''} ${hasExample ? 'has-example' : ''} ${block.minHeightMm && !flow ? 'is-tall' : ''} ${look.frame ? `frame-${look.frame}` : ''} ${joinedBefore && !flow ? 'joined-before' : ''} ${joinedAbove && !flow ? 'joined-above' : ''} ${joinedAfter && !flow ? 'joined-after' : ''} ${hovered && !selected ? 'hovered' : ''} ${dropHint ? `drop-${dropHint}` : ''} ${dragging ? 'is-dragging' : ''} ${part ? (continued ? 'is-part-cont' : 'is-part-first') : ''} ${part && SPLITTABLE[block.type]?.stacked ? 'is-part-stack' : ''} ${look.head ? `head-${look.head}` : ''} ${look.num ? `num-${look.num}` : ''} ${written ? 'is-written' : ''} ${extraClass}`}
       data-cols={opts.cols > 1 && !flow ? opts.cols : undefined}
       data-size={flow ? undefined : opts.size || undefined}
-      style={{ ...(plain ? {} : { background: tone.card }), ...(flow ? {} : { gridColumn: `span ${spanOf(block)}` }), ...(block.minHeightMm && !flow ? { minHeight: `${block.minHeightMm}mm` } : {}), ...(accent ? { '--ws-accent': accent } : {}), '--ws-badge': accent || tone.badge }}
+      style={{ ...(plain ? {} : { background: PAPER }), ...(flow ? {} : { gridColumn: `span ${spanOf(block)}` }), ...(block.minHeightMm && !flow ? { minHeight: `${block.minHeightMm}mm` } : {}), ...(accent ? { '--ws-accent': accent } : {}), '--ws-badge': accent || tone.badge }}
       data-block={block.id}
       data-type={block.type}
       data-entity={entity ? 'block' : undefined}
@@ -131,7 +137,7 @@ function Card({ block, num, mode, ctx, theme = '', selected, hovered = false, on
             {/* kontrolltöö points float at the right of the title, whatever the theme's header grid */}
             {blockPoints(block) && !continued ? <span className="ws-points" title="Punktid">{points?.got == null ? '___' : fmtPoints(points.got)} / {fmtPoints(blockPoints(block))} p</span> : null}
             <h3>{LookIcon ? <LookIcon className="ws-look-icon" aria-hidden="true" /> : null}{/* a title stays plain text (edited in place on the sheet) unless it holds a formula */}{String(d.title || '').includes('$') ? <Md text={d.title} /> : d.title}{d.titleMore ? <span> {d.titleMore}</span> : null}{continued ? <span className="ws-cont"> (järg)</span> : null}</h3>
-            {d.instruction && !continued && <p><Md text={d.instruction} /></p>}
+            {d.instruction && !continued && (written ? <WrittenPrompt text={d.instruction} /> : <p><Md text={d.instruction} /></p>)}
             {isInLesson(block) && !continued ? <p className="ws-inlesson">👥 {IN_LESSON_LABEL}</p> : null}
           </div>
         </div>
@@ -149,6 +155,11 @@ function Card({ block, num, mode, ctx, theme = '', selected, hovered = false, on
       {mode === 'edit' && onInsertAfter ? <button type="button" className="ws-insert" title="Lisa plokk selle järele" aria-label="Lisa plokk selle järele" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onInsertAfter(block.id); }}>+</button> : null}
     </section>
   );
+}
+
+function WrittenPrompt({ text }) {
+  const { question, rest } = splitPrompt(text);
+  return <>{question ? <p className="ws-wq"><Md text={question} /></p> : null}{rest ? <p className="ws-wq-sub"><Md text={rest} /></p> : null}</>;
 }
 
 // a single card (a part of a split task is drawn through it) — exported for the block tests

@@ -2,7 +2,7 @@ import { Sparkles, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { studentWordsService } from '../../services/firebase/studentWords.js';
 import { languageToolsService } from '../../services/firebase/languageTools.js';
-import { WORD_LIMITS, newestFirst, sameWord } from './wordsModel.js';
+import { WORD_LIMITS, lessonWordsOf, sameWord } from './wordsModel.js';
 import OwnWordForm from './OwnWordForm.jsx';
 import './vocabulary.css';
 
@@ -12,7 +12,9 @@ const EMPTY = { word: '', translation: '', example: '', forms: '', formItems: []
  * Live Classroom drawer „Sõnad”: the teacher writes a new word (translation and example optional) and it goes straight
  * into the student's own word list; the student sees the words of this lesson appear and practises them later.
  */
-export default function LessonWordsPanel({ studentId, invitationId, user, teacher = false, service = studentWordsService, toolsService = languageToolsService, lang = 'et' }) {
+// `since`: the lesson's start (ISO) — words the student added himself during the lesson count too; `seenAt`: words added
+// after it get „uus” (the teacher's side panel: when the tab was last looked at)
+export default function LessonWordsPanel({ studentId, invitationId, user, teacher = false, service = studentWordsService, toolsService = languageToolsService, lang = 'et', since = '', seenAt = '' }) {
   const [words, setWords] = useState([]);
   const [ownOpen, setOwnOpen] = useState(false);
   const ownToolsService = toolsService?.checkOwnWord ? toolsService : null;
@@ -27,7 +29,7 @@ export default function LessonWordsPanel({ studentId, invitationId, user, teache
       return undefined;
     }
   }, [service, studentId]);
-  const lessonWords = useMemo(() => newestFirst(words.filter((item) => item.invitationId === invitationId)), [invitationId, words]);
+  const lessonWords = useMemo(() => lessonWordsOf(words, { invitationId, since, seenAt }), [invitationId, since, seenAt, words]);
   const duplicate = sameWord(words, form.word);
   // „Leia tõlge ja vormid”: TartuNLP translation + Ekilex forms through our server; the teacher can still edit both
   const [looking, setLooking] = useState(false);
@@ -93,7 +95,7 @@ export default function LessonWordsPanel({ studentId, invitationId, user, teache
       {error ? <p className="vw-error" role="alert">{error}</p> : null}
       <h3 className="vw-heading">Selle tunni sõnad ({lessonWords.length})</h3>
       {lessonWords.length ? <ul className="vw-list">{lessonWords.map((item) => <li key={item.id}>
-        <span><strong>{item.word}</strong>{item.translation ? <> — {item.translation}</> : null}{item.forms ? <small className="vw-forms">{item.forms}</small> : null}{item.example ? <small>{item.example}</small> : null}</span>
+        <span><span className="vw-line">{item.isNew ? <em className="vw-new">uus</em> : null}<strong>{item.word}</strong>{item.translation ? <> — {item.translation}</> : null}{item.source === 'student' ? <small className="vw-by">õpilane lisas</small> : null}</span>{item.forms ? <small className="vw-forms">{item.forms}</small> : null}{item.example ? <small>{item.example}</small> : null}</span>
         {teacher ? <button type="button" className="vw-icon" aria-label={`Kustuta „${item.word}”`} onClick={() => remove(item)}><Trash2 size={15} /></button> : null}
       </li>)}</ul> : <p className="vw-muted">Selles tunnis pole veel sõnu lisatud.</p>}
       <p className="vw-muted">Sõnastikus kokku {words.length} sõna.</p>

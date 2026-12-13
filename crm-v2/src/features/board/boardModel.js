@@ -191,6 +191,22 @@ export function fitRect(rect, width, height, { byWidth = false } = {}) {
   return { scale, x: width / 2 - ((rect.x1 + rect.x2) / 2) * scale, y: height / 2 - ((rect.y1 + rect.y2) / 2) * scale };
 }
 
+// „Näita suurelt” (the teacher's block menu, owner 2026-12-12): one task of the sheet fills the stage. `box` is the task's
+// rectangle on screen relative to the stage (as drawn with `view`); the task is centred and as large as fits, with a
+// margin, never smaller than now when it already fits and never larger than `maxScale`.
+// `right` / `bottom`: px of the stage covered (the video windows at the right, the tool dock below): the task fits the rest.
+export function zoomToBox(view, box, width, height, { margin = 0.9, maxScale = 2.2, right = 0, bottom = 0 } = {}) {
+  if (!view || !box || !width || !height || !(box.width > 0) || !(box.height > 0)) return view;
+  const free = { w: Math.max(240, width - right), h: Math.max(200, height - bottom) };
+  const s = view.scale || 1;
+  const w = box.width / s;
+  const h = box.height / s;
+  const cx = (box.left + box.width / 2 - view.x) / s;
+  const cy = (box.top + box.height / 2 - view.y) / s;
+  const scale = clampScale(Math.min(maxScale, (free.w * margin) / w, (free.h * margin) / h));
+  return { ...view, scale, x: free.w / 2 - cx * scale, y: free.h / 2 - cy * scale };
+}
+
 // the whole sheet on screen
 export function fitPage(bounds, width, height, padding = 16) {
   if (!width || !height) return { x: 0, y: 0, scale: 1 };

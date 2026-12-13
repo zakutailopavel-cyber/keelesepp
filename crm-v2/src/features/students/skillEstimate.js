@@ -14,6 +14,7 @@ import { buildTopicCatalog } from '../calendar/lessonTopic.js';
 import { heldCourseLessons, lessonProgress, progressMap } from '../self-study/selfStudyModel.js';
 import { courseKeyFor, coursePath } from './levelProgress.js';
 import { tracksOf } from './subjects.js';
+import { countableErrors } from '../lesson-recording/countableErrors.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 export const TREND_DAYS = 28;
@@ -78,10 +79,11 @@ function goalMeasure(assignments, goal, rule, cutoff) {
 }
 
 // grammar: share of the learner's checked sentences that had no error (teacher-added corrections are not counted:
-// they are not the analyser's check, and „Pole viga” marks are already applied by groupRecordings)
+// they are not the analyser's check, and „Pole viga” marks are already applied by groupRecordings; unsure errors —
+// „kontrolli salvestisest” — are not counted either: countableErrors.js)
 function grammarMeasure(lessons, rule, cutoff) {
   const rows = lessons.filter((r) => r?.status === 'done' && Number(r.analysis?.checked) > 0 && Array.isArray(r.analysis?.errors))
-    .map((r) => ({ at: time(r.startedAt), checked: Number(r.analysis.checked), errors: r.analysis.errors.filter((e) => e?.source !== 'teacher').length }))
+    .map((r) => ({ at: time(r.startedAt), checked: Number(r.analysis.checked), errors: countableErrors(r.analysis.errors).filter((e) => e?.source !== 'teacher').length }))
     .filter((r) => !cutoff || (r.at && r.at <= cutoff))
     .sort((a, b) => b.at - a.at).slice(0, rule.window);
   const checked = rows.reduce((n, r) => n + r.checked, 0);

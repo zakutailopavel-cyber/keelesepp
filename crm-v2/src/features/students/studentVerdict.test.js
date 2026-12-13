@@ -76,3 +76,15 @@ describe('studentVerdict', () => {
     expect(v.tone).toBe('good');
   });
 });
+
+describe('homeworkOf and the learner\'s queue (owner 2026-12-11)', () => {
+  it('a sheet still locked under „Järgmisena” does not count against the learner', () => {
+    const now = Date.parse('2026-12-11T10:00:00');
+    const given = '2026-12-01T09:00:00.000Z';
+    const sheet = (id, dueDate, extra = {}) => ({ id, studentId: 's1', status: 'active', answers: {}, assignedAt: given, dueDate, ...extra });
+    // four open sheets, all late: the learner sees three („Praegu”), the fourth waits locked
+    const list = [sheet('a', '2026-12-07'), sheet('b', '2026-12-08'), sheet('c', '2026-12-09'), sheet('d', '2026-12-10'),
+      sheet('e', '2026-12-06', { status: 'done', completedAt: '2026-12-06T10:00:00' })];
+    expect(homeworkOf(list, now)).toMatchObject({ given: 4, done: 1 });
+  });
+});

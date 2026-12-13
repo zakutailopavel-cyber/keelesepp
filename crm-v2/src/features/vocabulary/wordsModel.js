@@ -69,6 +69,18 @@ export function isDue(word, now = Date.now()) {
   return !Number.isFinite(due) || due <= now;
 }
 
+/**
+ * The words of one lesson (Live Classroom „Sõnad”, owner 2026-12-12): the ones linked to it (`invitationId`, written
+ * by the teacher) and — `since`, the lesson's start (ISO) — the unlinked ones added during it: the student's own
+ * „Lisa sõnastikku” on the board cannot carry the lesson (rules: only staff link a word to a lesson). Newest first;
+ * `isNew` marks the ones added after `seenAt` (the teacher last looked at the tab).
+ */
+export function lessonWordsOf(words = [], { invitationId = '', since = '', seenAt = '' } = {}) {
+  const inLesson = (item) => (invitationId && item.invitationId === invitationId)
+    || (since && !item.invitationId && String(item.createdAt || '') >= since);
+  return newestFirst(words.filter(inLesson)).map((item) => ({ ...item, isNew: Boolean(seenAt) && String(item.createdAt || '') > seenAt }));
+}
+
 export function newestFirst(words = []) {
   return [...words].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }

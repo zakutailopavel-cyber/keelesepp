@@ -5,7 +5,7 @@
 // A skill's „exam %” at level L = 60 + 40 × (skill − L), clipped to 0…100: at the start of the level it would just
 // pass (60 %), ready for the next level = 100 %. Harno: 4 skills × 25 %, pass with ≥ 60 % in total and no skill at 0;
 // our stand-in for „no 0” is „no skill more than one level below L”.
-import { CONFIDENCE, confidenceOf } from '../students/brainSummary.js';
+import { CONFIDENCE, confidenceOf } from '../students/confidence.js';
 
 export const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'];
 export const LEVEL_SCORE = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5 };
@@ -30,7 +30,7 @@ function stepOf(index, fraction) {
 
 /**
  * one score on the scale → { level, pct, step, score, confidence, provisional, text } or null.
- * `points` = data points behind the score (sheets, lessons, texts); below 3 → esialgne (brainSummary.confidenceOf).
+ * `points` = data points behind the score (sheets, lessons, texts); below 3 → esialgne (students/confidence.js confidenceOf).
  * Without `points` the number counts as esialgne: a number with unknown data is never shown as sure.
  */
 export function levelPercent(score, { points } = {}) {

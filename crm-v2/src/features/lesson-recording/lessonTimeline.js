@@ -99,6 +99,8 @@ export function lessonAnalysis(transcript = []) {
   let longest = '';
   const questions = [];
   for (const line of transcript) {
+    // a classroom lesson's `room` lines (both voices, not yet separated) are nobody's share
+    if (line.speaker === 'room') continue;
     const who = line.speaker === 'teacher' ? 'teacher' : 'student';
     const count = words(line.text);
     totals[who].words += count;

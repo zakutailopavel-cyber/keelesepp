@@ -18,6 +18,8 @@ import { buildStudentSummary } from './studentSummary.js';
 import { buildBrainSummary } from './brainSummary.js';
 import { forSubject, itemsOfSubject, studentForSubject, summarySubject } from './kokkuvoteSubject.js';
 import BrainBlock from './BrainBlock.jsx';
+import StudentPictureCard from '../learner/StudentPictureCard.jsx';
+import { studentPicture } from '../learner/studentPicture.js';
 import { occurrencesForDates, shiftDate, toIsoDate } from '../calendar/calendarView.js';
 import './kokkuvote.css';
 
@@ -84,7 +86,9 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
     const today = toIsoDate(new Date(at));
     const occurrences = Array.isArray(schedule) && schedule.length ? occurrencesForDates(schedule, Array.from({ length: AHEAD_DAYS }, (_, i) => shiftDate(today, i))) : [];
     const brain = buildBrainSummary({ summary, student, lessons, assignments, recordings, words, practice, curriculum: state.data.curriculum, occurrences, isAdmin, hasAccount: state.data.hasAccount ?? null, now: at });
-    return { summary: criteria === summary.criteria ? summary : { ...summary, criteria }, evidence, brain, recordings };
+    // „Õpilase pilt” (owner OK 2026-12-11): staff only — this tab is shown to admins and teachers, never to families
+    const picture = studentPicture({ recordings, lessons, assignments, practice, student, hasAccount: state.data.hasAccount ?? null, now: at });
+    return { summary: criteria === summary.criteria ? summary : { ...summary, criteria }, evidence, brain, recordings, picture };
   }, [state.data, keep, student, card, subject, lessons, schedule, now, isAdmin]);
 
   if (!studentId) return null;
@@ -97,13 +101,14 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
   const growth = isAdmin ? <SpeechGrowthBlock recordings={view.recordings} studentName={student?.name || ''} studentId={studentId} reviewService={recordingApi || null} student={student} now={now ?? state.data.loadedAt} /> : null;
   // a card with several subjects and „all” chosen: say which subject the summary is about
   const subjectNote = subject && !chosenSubject ? `Kokkuvõte: ${subject}. Teise aine kokkuvõtte jaoks vali aine üleval.` : '';
-  return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} brain={view.brain} subjectNote={subjectNote} />;
+  const picture = <StudentPictureCard picture={view.picture} studentName={student?.name || ''} recordings={view.recordings} reviewService={recordingApi || lessonRecordingsService} now={now ?? state.data.loadedAt} />;
+  return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} brain={view.brain} subjectNote={subjectNote} picture={picture} />;
 }
 
 const copyText = async (text) => { try { await globalThis.navigator.clipboard.writeText(text); return true; } catch { return false; } };
 
 // the layout of the approved mockup; `summary` = buildStudentSummary() as is
-export function KokkuvoteView({ summary, evidence = '', partial = false, growth = null, brain = null, subjectNote = '' }) {
+export function KokkuvoteView({ summary, evidence = '', partial = false, growth = null, brain = null, subjectNote = '', picture = null }) {
   const [open, setOpen] = useState('');
   const [allCriteria, setAllCriteria] = useState(false);
   const [copied, setCopied] = useState('');
@@ -139,6 +144,7 @@ export function KokkuvoteView({ summary, evidence = '', partial = false, growth 
   );
   return (
     <section className="kokkuvote" aria-label="Õpilase kokkuvõte">
+      {picture}
       <div className="kokkuvote__actions">
         <Button variant="secondary" onClick={() => { setCopied(''); setOpen('parent'); }}>Vanema aruanne</Button>
         <Button variant="primary" onClick={() => setOpen('before')}>Enne tundi <ArrowRight size={16} /></Button>

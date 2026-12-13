@@ -1,5 +1,5 @@
 import { Flame, Star } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button, Card, Input } from '../../components/ui/index.js';
 import { petsService } from '../../services/firebase/pets.js';
 import { SPECIES, STAGES } from './petArt.js';
@@ -17,6 +17,9 @@ import { lessonWorksheetsService } from '../../services/firebase/lessonWorksheet
 import { roomSvg } from './petRoom.js';
 import { seasonalWear } from './petLife.js';
 import { usePracticeProgress } from '../practice/usePracticeProgress.js';
+import PetCondition from './PetCondition.jsx';
+import { conditionChange, learningDays, petCondition, readSeenCondition, todayDone, writeSeenCondition } from './petCondition.js';
+import { localDate } from '../../utils/localDate.js';
 import './pet.css';
 
 // Estonian: singular after 1, partitive otherwise (1 tund, 3 tundi)
@@ -26,12 +29,13 @@ const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 export { PetArt };
 
 // The pet in its room: the room grows with learning (petRoom.js); a bought background shows in the window
-function PetRoom({ progress, pet, mood }) {
+// condition 1–9 (petCondition.js) changes the pet and the room: dim or sunny, wilted or blooming, toys
+function PetRoom({ progress, pet, mood, condition = 7, flash = false }) {
   const { bg = '', ...wearing } = pet.wearing || {};
   return (
-    <div className="pet-home__art pet-scene">
-      <div className="pet-scene__room" dangerouslySetInnerHTML={{ __html: roomSvg({ progress, bg }) }} />
-      <PetArt kind={pet.kind} mood={mood} stage={progress.stage} wearing={seasonalWear(wearing)} className="pet-scene__pet" />
+    <div className={`pet-home__art pet-scene${flash ? ' is-flash' : ''}`}>
+      <div className="pet-scene__room" dangerouslySetInnerHTML={{ __html: roomSvg({ progress, bg, condition }) }} />
+      <PetArt kind={pet.kind} mood={mood} stage={progress.stage} wearing={seasonalWear(wearing)} condition={condition} className="pet-scene__pet" />
     </div>
   );
 }
@@ -79,7 +83,20 @@ export default function PetCard({ user, studentId = '', readOnly = false, lesson
   const material = usePetMaterial({ uid: user?.uid, studentId, readOnly, lessons, repository, assignmentsService, courseSheets });
   const { speech, topics } = material;
   // one progress meter (owner 2026-11-09): the level counts the „Täna” practice XP too; the streak is days with a step done
-  const { xp: practiceXp, streak } = usePracticeProgress(user, { readOnly });
+  const { xp: practiceXp, streak, practice } = usePracticeProgress(user, { readOnly });
+  // condition 1–9 from the learning days the cabinet already has (no new data); the change since this browser's last visit
+  const today = localDate();
+  const condition = useMemo(() => petCondition({
+    days: learningDays({ learnDays: practice?.learnDays, homework, submissions, words }), startedAt: pet?.chosenAt, today,
+  }), [homework, pet?.chosenAt, practice?.learnDays, submissions, today, words]);
+  const doneToday = useMemo(() => todayDone({ practice, homework, submissions, words, today }), [homework, practice, submissions, today, words]);
+  // the level this browser showed last time, read once per visit; the new level is remembered for the next visit
+  const [seenBefore] = useState(() => (readOnly ? 0 : readSeenCondition(user?.uid)));
+  const change = conditionChange(seenBefore, condition.level);
+  const hasPet = Boolean(pet?.kind);
+  useEffect(() => {
+    if (!readOnly && hasPet && user?.uid) writeSeenCondition(user.uid, condition.level);
+  }, [condition.level, hasPet, readOnly, user?.uid]);
   useEffect(() => {
     let alive = true;
     Promise.resolve().then(() => repository.get(user?.uid))
@@ -124,7 +141,8 @@ export default function PetCard({ user, studentId = '', readOnly = false, lesson
   return (
     <Card className="pet-card">
       <div className="pet-page">
-        <div className="pet-page__room"><PetRoom progress={progress} pet={pet} mood={mood} /></div>
+        <div className="pet-page__room"><PetRoom progress={progress} pet={pet} mood={mood} condition={condition.level} flash={change === 'up'} />
+          <PetCondition name={pet.name} condition={condition} done={doneToday} change={change} readOnly={readOnly} /></div>
         <div className="pet-home__body">
           <PetLoop user={user} studentId={studentId} pet={pet} variant="page" readOnly={readOnly} lessons={lessons} submissions={submissions} homework={homework} words={words} subject={subject}
             pendingHomework={pendingHomework} lessonToday={lessonToday} material={material} repository={repository} practiceXp={practiceXp} streak={streak} onPetChange={setPet} onMood={setMood} />

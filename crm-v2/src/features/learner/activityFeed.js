@@ -3,10 +3,12 @@
 // the course on his own, started, handed in (with the result), words added and practised, „Minu vead”, homework marked
 // done, lessons. Nothing is written; the teacher reads it on the student card.
 import { practiceDaysOf } from '../practice/progress.js';
+import { isMetaKey } from '../worksheet-studio/engine/metaKeys.js';
 
 const time = (value) => { const at = Date.parse(value || ''); return Number.isNaN(at) ? 0 : at; };
 const day = (at) => new Date(at).toISOString().slice(0, 10);
-const answered = (answers = {}) => Object.values(answers).filter((value) => value !== undefined && value !== null && String(value).trim() !== '').length;
+// a bookkeeping value (the exam clock, Ajaarvestus „sheet:$time”) is no answer
+const answered = (answers = {}) => Object.entries(answers).filter(([key, value]) => !isMetaKey(key) && value !== undefined && value !== null && String(value).trim() !== '').length;
 const pctOf = (score) => (score && Number.isFinite(Number(score.pct)) ? Number(score.pct) : score?.total ? Math.round((score.correct / score.total) * 100) : null);
 const LESSON = { Toimunud: 'Tund toimus', Puudus_p: 'Puudus tunnist (teatas ette)', Puudus_eta: 'Puudus tunnist (ei teatanud)' };
 

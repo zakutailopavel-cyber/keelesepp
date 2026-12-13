@@ -341,6 +341,42 @@ describe('homeworkService submissions', () => {
     await expect(homeworkService.setWorksheetTranscript({ assignmentId: 'as-1', on: true })).rejects.toThrow();
   });
 
+  it('the block menu\'s lock / note / repeat: staff-only fields from the stored value, never answers or score', async () => {
+    const stored = { liveLocked: ['a'], liveNotes: { a: { text: 'Vana' } }, answers: { 'b:0': 'x' }, score: { pct: 50 } };
+    const transaction = { get: vi.fn().mockResolvedValue({ data: () => stored }), update: vi.fn() };
+    firestore.runTransaction.mockImplementation((_db, fn) => fn(transaction));
+    const user = { uid: 't1', displayName: 'Mari Tamm' };
+    expect(await homeworkService.setWorksheetBlockFlag({ assignmentId: 'as-1', blockId: 'b', flag: 'lock', on: true, user })).toEqual(['a', 'b']);
+    expect(transaction.update.mock.calls[0][1]).toEqual({ liveLocked: ['a', 'b'] });
+    await homeworkService.setWorksheetBlockFlag({ assignmentId: 'as-1', blockId: 'b', flag: 'note', on: true, text: '  Loe lause uuesti.  ', user });
+    expect(transaction.update.mock.calls[1][1]).toEqual({ liveNotes: { a: { text: 'Vana' }, b: { text: 'Loe lause uuesti.', at: expect.any(String), byUid: 't1', byName: 'Mari Tamm' } } });
+    await homeworkService.setWorksheetBlockFlag({ assignmentId: 'as-1', blockId: 'a', flag: 'note', on: false, user });
+    expect(transaction.update.mock.calls[2][1]).toEqual({ liveNotes: {} });
+    await homeworkService.setWorksheetBlockFlag({ assignmentId: 'as-1', blockId: 'b', flag: 'repeat', on: true, user });
+    expect(Object.keys(transaction.update.mock.calls[3][1])).toEqual(['liveRepeat']);
+    await expect(homeworkService.setWorksheetBlockFlag({ assignmentId: 'as-1', blockId: 'b', flag: 'answers' })).rejects.toThrow();
+    await homeworkService.readWorksheetBlockAloud({ assignmentId: 'as-1', blockId: 'b' });
+    expect(firestore.updateDoc).toHaveBeenLastCalledWith(expect.anything(), { liveRead: { blockId: 'b', at: expect.any(String) } });
+    await homeworkService.setWorksheetLiveFocus({ assignmentId: 'as-1', blockId: 'b', spot: true });
+    expect(firestore.updateDoc).toHaveBeenLastCalledWith(expect.anything(), { liveFocus: { blockId: 'b', at: expect.any(String), spot: true } });
+  });
+
+  it('moves and duplicates a task on the student\'s copy only, never on a handed-in sheet', async () => {
+    const worksheetDoc = { meta: {}, blocks: [{ id: 'a', type: 'text' }, { id: 'b', type: 'gaps', joined: true }] };
+    let stored = { status: 'in_progress', worksheetDoc, answers: { 'b:0': 'x' } };
+    const transaction = { get: vi.fn(async () => ({ exists: () => true, data: () => stored })), update: vi.fn() };
+    firestore.runTransaction.mockImplementation((_db, fn) => fn(transaction));
+    await homeworkService.moveWorksheetBlock({ assignmentId: 'as-1', blockId: 'b', dir: 'up' });
+    expect(transaction.update.mock.calls[0][1].worksheetDoc.blocks.map((b) => b.id)).toEqual(['b', 'a']);
+    expect(Object.keys(transaction.update.mock.calls[0][1]).sort()).toEqual(['worksheetDoc', 'worksheetEditedAt']);
+    await expect(homeworkService.moveWorksheetBlock({ assignmentId: 'as-1', blockId: 'a', dir: 'up' })).rejects.toThrow('alguses');
+    const copy = await homeworkService.duplicateWorksheetBlock({ assignmentId: 'as-1', blockId: 'b' });
+    expect(copy.worksheetDoc.blocks.map((b) => b.id)).toEqual(['a', 'b', copy.id]);
+    expect(copy.worksheetDoc.blocks[2].joined).toBeUndefined();
+    stored = { ...stored, status: 'done' };
+    await expect(homeworkService.duplicateWorksheetBlock({ assignmentId: 'as-1', blockId: 'b' })).rejects.toThrow('esitatud');
+  });
+
   it('opens a worksheet in a live room and streams the room worksheets for one student', async () => {
     await homeworkService.openWorksheetInRoom({ assignmentId: 'as-1', roomKey: 'inv-1' });
     expect(firestore.updateDoc).toHaveBeenLastCalledWith(expect.anything(), { liveRoomKey: 'inv-1', liveOpenedAt: expect.any(String) });

@@ -22,7 +22,22 @@ test('lessonAssignments: the sheets of the lesson room or of the lesson day', ()
     { id: 'c', liveRoomKey: 'room9', liveOpenedAt: '2026-11-20T09:00:00Z', worksheetDoc: sheet },
     { id: 'd', liveRoomKey: 'room1' },
   ];
-  assert.deepEqual(lessonAssignments(list, { roomKey: 'room1', startedAt: '2026-12-01T08:55:00Z' }).map((a) => a.id), ['a', 'b']);
+  assert.deepEqual(lessonAssignments(list, { roomKey: 'room1', startedAt: '2026-12-01T08:55:00Z' }).map((a) => a.id), ['a', 'b', 'c']);
+});
+
+test('lessonAssignments: a sheet of the last 14 days counts (the lesson goes on with the reading text of the lesson before)', () => {
+  const at = '2026-12-06T13:00:00Z';
+  const list = [
+    { id: 'prev', liveRoomKey: 'roomOld', liveOpenedAt: '2026-11-29T13:02:00Z', worksheetDoc: sheet },   // 7 days before
+    { id: 'homework', assignedAt: '2026-11-25T10:00:00Z', worksheetData: sheet },                       // assigned, never opened live
+    { id: 'old', liveRoomKey: 'roomOlder', liveOpenedAt: '2026-11-15T13:00:00Z', worksheetDoc: sheet },  // 21 days before
+    { id: 'later', liveRoomKey: 'roomNext', liveOpenedAt: '2026-12-08T13:00:00Z', worksheetDoc: sheet }, // after the lesson
+    { id: 'reopened', liveRoomKey: 'roomNext', assignedAt: '2026-11-01T10:00:00Z', liveOpenedAt: '2026-12-08T13:00:00Z', worksheetDoc: sheet },
+    { id: 'empty', liveOpenedAt: '2026-12-01T13:00:00Z' },                                              // no sheet
+  ];
+  assert.deepEqual(lessonAssignments(list, { roomKey: 'roomNow', startedAt: at }).map((a) => a.id), ['prev', 'homework']);
+  assert.deepEqual(lessonAssignments(list, { roomKey: 'roomNow', startedAt: at, recentDays: 30 }).map((a) => a.id), ['prev', 'homework', 'old']);
+  assert.deepEqual(lessonAssignments(list, { roomKey: 'roomNow', startedAt: '' }).map((a) => a.id), []);
 });
 
 function fakeDb({ invitation, assignments }) {

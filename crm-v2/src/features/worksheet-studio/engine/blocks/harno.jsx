@@ -10,6 +10,7 @@ import { speakers } from './speakers.jsx';
 import { DropTask } from './bankDrop.jsx';
 import { START_KEY, formatClock, playLimit } from '../metaKeys.js';
 import { ListenAudio, ListenTranscript } from '../ListenTranscript.jsx';
+import { WrittenMeta, useWrittenStyle } from '../writtenStyle.jsx';
 import { Recorder } from './productive.jsx';
 import { E9_EXAM, E9_EXAM_DATA, E9_RULE, ENGLISH_EXAMS, EN_STATE_EXAM, EN_STATE_EXAM_DATA, EXAM_PART_DEFAULTS as EXAM_PARTS, HARNO_EXAMS, HARNO_LEVELS, HARNO_PASS, PASS_SHARE, RUBRIC_SCALES, WRITING_GENRES, examFor, examPartDefaults, isEnglishExam } from './harnoScales.js';
 
@@ -293,6 +294,7 @@ export const examwriting = {
     const text = ctx.get('text') || '';
     const n = wordCount(text);
     const inRange = n >= Number(data.minWords || 0) && n <= Number(data.maxWords || Infinity);
+    const written = useWrittenStyle() && (ctx.interactive || ctx.review);
     return (
       <div className="ws-examwrite">
         <div className="ws-taskcard">
@@ -315,7 +317,8 @@ export const examwriting = {
             <textarea className="ws-ruled" readOnly={!ctx.interactive} tabIndex={ctx.interactive ? 0 : -1} rows={Number(data.lines) || 10} value={text} onChange={(e) => ctx.set('text', e.target.value)} aria-label={T(data).yourText} />
             {data.closing ? <p>{data.closing}</p> : null}
             {/* data.about (e-exam): the counter only counts, „u 100 sõna” beside it, no range colours — as in EIS */}
-            {data.about && (ctx.interactive || ctx.review) ? <span className="ws-pill" role="status">{n} {T(data).words} · {data.about}</span>
+            {written ? <WrittenMeta parts={data.about ? [`${n} ${T(data).words}`, data.about] : [T(data).wordsPill(n, target(data))]} />
+              : data.about && (ctx.interactive || ctx.review) ? <span className="ws-pill" role="status">{n} {T(data).words} · {data.about}</span>
               : ctx.interactive || ctx.review ? <span className={`ws-pill ${inRange ? 'ok' : 'warn'}`}>{T(data).wordsPill(n, target(data))}</span> : <small>{data.about ? `${T(data).wordsLine(data.about)}` : T(data).wordsLine(target(data))}</small>}
           </div>
         )}
@@ -326,6 +329,7 @@ export const examwriting = {
   Editor: ({ data, set }) => (
     <>
       <Select label="Žanr" value={data.genre} onChange={(genre) => set({ genre })} options={Object.entries(WRITING_GENRES)} />
+      <Num label="Soovituslik aeg, min (0 = pole)" value={data.minutes} min={0} max={240} onChange={(v) => set({ minutes: v })} />
       <Area label="Olukord" value={data.situation} onChange={(situation) => set({ situation })} />
       <Text label="Kiri: teema (e-eksam 1. ülesanne)" value={data.letterSubject} onChange={(letterSubject) => set({ letterSubject })} />
       <Rows label="Kiri: laused ja märkmed servas" rows={data.letter || []} onChange={(letter) => set({ letter })} make={() => ({ text: '', note: '', side: 'right' })} addLabel="Lisa kirja rida" max={20}

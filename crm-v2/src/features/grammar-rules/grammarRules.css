@@ -68,3 +68,35 @@
 .fix-rule__open { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1.5px solid #1f4fd8; border-radius: 999px; background: #eaf0ff; color: #1f4fd8; font-weight: 700; font-size: .82rem; cursor: pointer; }
 .fix-rule__open .is-open { transform: rotate(180deg); }
 .fix-rule--learner .gr-card { width: 100%; margin-top: 4px; }
+
+/* „📘 Reegel” on the Live board (RuleSearchPanel.jsx): one search, one click → the rule next to the task */
+.gr-panel { position: absolute; left: 14px; top: 60px; bottom: 84px; z-index: 5; display: flex; flex-direction: column; gap: 8px; width: min(360px, calc(100% - 28px)); padding: 12px; border: 1px solid #d6d9e4; border-radius: 16px; background: #fff; color: #111827; box-shadow: 0 12px 34px rgba(16, 16, 20, .16); }
+.gr-panel__head { display: flex; align-items: center; justify-content: space-between; }
+.gr-panel__head strong { display: inline-flex; align-items: center; gap: 6px; font-size: .95rem; }
+.gr-panel__head svg { color: #1f4fd8; }
+.gr-panel__close { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: #111827; cursor: pointer; }
+.gr-panel__close:hover { background: #f2f4f7; }
+.gr-panel__target { margin: 0; color: #4b5563; font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gr-panel__target b { color: #111827; }
+.gr-panel__results { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 10px; }
+.gr-panel__results h4 { margin: 0 0 4px; color: #6b7280; font-size: .7rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.gr-panel__list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.gr-panel__list button { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; width: 100%; padding: 7px 8px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.gr-panel__list button:hover, .gr-panel__list button:focus-visible { border-color: #c7d3fb; background: #f5f7ff; outline: none; }
+.gr-panel__title { font-size: .88rem; font-weight: 700; }
+.gr-panel__levels { display: inline-flex; gap: 3px; }
+.gr-panel__text { grid-column: 1 / -1; color: #6b7280; font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gr-panel__empty { margin: 0; color: #6b7280; font-size: .85rem; }
+.gr-panel__add { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; border: 1px dashed #1f4fd8; border-radius: 10px; background: #fff; color: #1f4fd8; font: inherit; font-weight: 700; cursor: pointer; }
+.gr-panel__add:hover { background: #f5f7ff; }
+.gr-panel__form { display: grid; gap: 8px; }
+.gr-panel__form input[type="text"], .gr-panel__form input:not([type]), .gr-panel__form textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #d6d9e4; border-radius: 10px; font: inherit; font-size: 16px; }
+.gr-panel__keep { display: flex; gap: 6px; align-items: center; color: #4b5563; font-size: .8rem; }
+.gr-panel__actions { display: flex; justify-content: flex-end; gap: 8px; }
+.gr-panel__ghost, .gr-panel__primary { height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; }
+.gr-panel__ghost { border: 1px solid #d6d9e4; background: #fff; color: #111827; }
+.gr-panel__primary { border: 0; background: #1f4fd8; color: #fff; }
+.gr-panel__primary:disabled { opacity: .6; cursor: default; }
+@media (max-width: 760px) {
+  .gr-panel { left: 8px; right: 8px; top: auto; bottom: 64px; width: auto; height: 60%; }
+}

@@ -23,11 +23,16 @@ describe('childSummary', () => {
   it('counts the merged list: a homework and its sheet are one, a course sheet of his own none', () => {
     const summary = childSummary({
       today: '2026-11-10',
-      homework: [{ id: 'h', task: 'Tee leht', status: 'Ootel', due: '2026-11-01', worksheetAssignmentId: 's' }, { id: 'p', task: 'Õpi', status: 'Tehtud' }],
-      assignments: [{ id: 's', title: 'Leht', status: 'new', dueDate: '2026-11-01' }, { id: 'own', title: 'Ise', status: 'new', source: 'self_study' }],
+      homework: [{ id: 'h', task: 'Tee leht', status: 'Ootel', due: '2026-11-05', worksheetAssignmentId: 's' }, { id: 'p', task: 'Õpi', status: 'Tehtud' }],
+      assignments: [{ id: 's', title: 'Leht', status: 'new', dueDate: '2026-11-05' }, { id: 'own', title: 'Ise', status: 'new', source: 'self_study' }],
     });
     expect(summary.todo.map((task) => task.title)).toEqual(['Leht']);
     expect(summary).toMatchObject({ total: 2, late: 1, done: 1 });
+  });
+
+  it('a sheet missed more than 7 days ago is no longer „to do” for the child (sheetQueue.js)', () => {
+    const summary = childSummary({ today: '2026-11-10', assignments: [{ id: 's', title: 'Leht', status: 'new', dueDate: '2026-11-01' }] });
+    expect(summary.todo).toEqual([]);
   });
 });
 
