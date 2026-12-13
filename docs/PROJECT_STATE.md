@@ -1,3 +1,14 @@
+## 2026-12-13 — Turvauuendused: npm audit 0 nii crm-v2-s kui ka functions'is (agent/turva-uuendused)
+
+- Main kontrollitud: 96f0b10 (2026-12-13). Haru `agent/turva-uuendused`, draft-PR. Roll arendaja. Ülesanne omanikult: „обновления безопасности ночью”. MAJOR-uuendusi ei tehtud.
+- **crm-v2:** `vite` 7.3.6 → 7.3.8 (patch; parandab 5 dependabot-hoiatust, sh 1 high), lockfile'is `nanoid` 3.3.20 ja `zod` 4.6.7 (`npm audit fix`, arendustööriistad). Lisaks PR #1553 grupp sõna-sõnalt: tiptap 3.32.0 → 3.35.1 (9 paketti), `firebase` 13.1.0 → 13.4.0, `lucide-react` 1.61.0 → 1.84.0.
+- **functions:** eemaldatud kasutamata `firebase-functions-test` (devDependency; koodis ei kasutata, testid käivad `node --test`-iga) — koos sellega kaovad jest, `ts-deepmerge`, haavatavad `glob`/`minimatch`. `protobufjs` 7.6.5 → 7.6.6, `gaxios` 7.1.3 → 7.3.1 (lockfile; `googleapis-common` 8.0.3 → 8.0.1, sest 8.0.3 lukustab haavatava gaxios 7.1.3, 8.0.1 lubab `^7`), `overrides: { uuid: "^11.1.1" }` (firebase-admin 13 alamsõltuvused google-gax / teeny-request / gaxios 6 kasutavad ainult `uuid.v4`, mis 11-s olemas).
+- npm audit enne → pärast: crm-v2 3 high → 0; functions 32 moderate → 0.
+- Asendab: #1688 (protobufjs), #1553 (crm-v2 grupp), #1457 (uuid; firebase-admin 14 osa jäetud). Ei asenda: #1160 (vite 8), #1158 (firebase-admin 14), #1157 (googleapis 190) — haavatavuste jaoks pole vaja. Dependabot-PR-e ei suletud.
+- Kontrollid: crm-v2 `npm run lint` → 0 viga (121 hoiatust, nagu enne); `npm run build` → OK; `npx vitest run` → 771 faili läbi / 1 vahele, 6906 testi läbi / 13 vahele; functions `npm test` → 753/753 läbi; `require('./main.js')` laeb; emulaatori testid jooksevad CI-s.
+- **Käsitsi värav:** functions'i sõltuvused muutusid → enne saidi väljalaset functions deploy omaniku loal + `docs/DEPLOY_LEDGER.md`. Ise ei deploy'tud.
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle (CI, sh emulaatori testid); siis omaniku luba functions deploy'ks.
+
 ## 2026-12-13 — Vanema kabinet vahekaartidega + „Tunniplaan” (agent/vanem-tunniplaan)
 
 - Main kontrollitud: d3a9b6e (2026-12-13). Haru `agent/vanem-tunniplaan`, draft-PR (vt GitHub). Makett omaniku OK 2026-12-13 („ок, только тем кто не отметил”), idee administraatorilt.
