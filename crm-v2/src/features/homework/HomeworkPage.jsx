@@ -48,7 +48,7 @@ function SubmissionList({ items, onOpen, onConfirm, confirming = '' }) {
     const key = `${item.submissionKind}-${item.id}`;
     const row = <button className="submission-row" data-entity="homework" data-entity-action="open" data-assignment-id={item.id} data-entity-title={item.title || undefined} data-student-id={item.studentId || undefined} key={grade ? undefined : key} onClick={() => onOpen(item)}>
       <i>{item.submissionKind === 'worksheet' ? <FileText size={20} /> : <ClipboardCheck size={20} />}</i>
-      <span className="submission-row__main"><strong>{item.title}</strong><small>{item.studentName || 'Õpilane'} · {formatDate(item.completedAt)}</small></span>
+      <span className="submission-row__main"><strong>{item.title}</strong><small>{item.studentName || 'Õpilane'} · {formatDate(item.completedAt)}{item.source?.viaLink ? ' · esitatud lingiga' : ''}</small></span>
       <span className="submission-row__score">{item.percentage != null ? <b>{item.percentage}%</b> : null}{item.teacherGrade ? <small>Hinne {item.teacherGrade}</small> : null}</span>
       <Badge tone={reviewed ? 'success' : 'info'}>{reviewed ? 'Tagasiside antud' : item.percentage != null ? 'Ootab hinnet' : 'Ootab kontrolli'}</Badge>
       <Eye size={18} />

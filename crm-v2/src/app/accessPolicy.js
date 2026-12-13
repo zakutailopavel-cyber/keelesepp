@@ -40,6 +40,7 @@ export const ROUTE_ACCESS = Object.freeze({
   '/library/lessons/:lessonId/worksheets': ACCESS.STAFF,
   '/library/lessons/:lessonId/worksheets/:worksheetId': ACCESS.STAFF,
   '/library/worksheets/:lessonId': ACCESS.STAFF,
+  '/library/lingid/:linkId': ACCESS.STAFF,
   '/parents': ACCESS.STAFF,
   // owner 2026-11-11: Kassa only for the admin and the accountant (finance role, read only)
   '/kassa': ACCESS.FINANCE,
@@ -81,6 +82,8 @@ export const ROUTE_ACCESS = Object.freeze({
   '/finance/inf3': ACCESS.ADMIN,
   // „Kuu võrdlus” (owner 2026-11-26): the month's money against invoices, lessons and cash — admin only
   '/kuu-vordlus': ACCESS.ADMIN,
+  // „Firma kuu” (owner 2026-12-04): the owner alone — the route needs admin, the page itself checks the owner's e-mail
+  '/firma-kuu': ACCESS.ADMIN,
   '/ai/connect': ACCESS.ADMIN,
 });
 

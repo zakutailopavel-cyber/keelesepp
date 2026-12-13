@@ -70,6 +70,11 @@ function SocialRow({ label, contact }) {
 
 const PROFILE_TABS = [
   { id: 'overview', label: 'Ülevaade' },
+  // „Kokkuvõte” (owner 2026-12-08): admin and teachers (a teacher only opens own learners; lessons and works are scoped)
+  { id: 'summary', label: 'Kokkuvõte', staffOnly: true },
+  // „Keeleprofiil” (owner 2026-12-10): everyone who can open the card; not the learner or the parent. Its „Osaoskuse
+  // koond” (a click on a skill, owner 2026-12-11) only for the admin and the learner's own teacher (`isStaff` here)
+  { id: 'keeleprofiil', label: 'Keeleprofiil' },
   { id: 'lessons', label: 'Tunnid' },
   { id: 'works', label: 'Tööd' },
   { id: 'plan', label: 'Õppeplaan' },
@@ -80,6 +85,10 @@ const PROFILE_TABS = [
 
 // the works tab opens the sheet viewer: downloaded when the tab is opened, not with every card
 const StudentWorksPanel = lazyComponent(() => import('./StudentWorksPanel.jsx'));
+// „Kokkuvõte” loads its data and the course file only when the tab is opened
+const KokkuvoteTab = lazyComponent(() => import('./KokkuvoteTab.jsx'));
+// „Keeleprofiil” reads the works and recordings only when the tab is opened
+const KeeleprofiilTab = lazyComponent(() => import('../learner/KeeleprofiilTab.jsx'));
 
 export default function StudentProfilePage({ parentApi, directionsApi, studentApi = studentsService, lessonApi = lessonsService, invoiceApi = invoicesService, scheduleApi = scheduleService, groupApi = groupsService, planApi = revenuePlansService, assessmentApi = initialAssessmentsService, homeworkApi = homeworkService, recordingApi = lessonRecordingsService, studyPlanApi, accountApi, tokensApi, petApi, monologueApi, teacherApi, topicsApi, actor, learnerRepository, placementApi, reportApi, trashApi, estimateApi, progressApi, measureApi, mergeApi, studentId: shownId = '', embedded = false }) {
   // `embedded` (owner 2026-11-09): the card opens in the side drawer over any page (EntityDrawer.jsx) — it gets the id
@@ -101,6 +110,7 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
   const staffTeachers = useTeacherNames(canAssignTeacher, teacherApi);
   const directions = useStudyDirections(directionsApi);
   const canViewFinance = currentUser.roles?.some((role) => [ROLES.ADMIN, ROLES.FINANCE].includes(role));
+  const isStaff = currentUser.roles?.some((role) => role === ROLES.ADMIN || role === ROLES.TEACHER);
   const teacherScope = canAssignTeacher ? '' : canonicalTeacherName(currentUser.displayName);
   const [state, setState] = useState({ loading: true, error: null, forbidden: false, student: null, lessons: [], invoices: [], schedule: [], groupSchedule: [], plan: null });
   const [editing, setEditing] = useState(() => searchParams.get('edit') === '1'); // the student menu „Muuda andmeid”
@@ -150,11 +160,16 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
     const fresh = await studentApi.getById(studentId);
     if (fresh) setState((current) => ({ ...current, student: fresh }));
   };
+  // a link inside the card (e.g. „Ava Kokkuvõte” in „Tunni analüüs”) changes `?tab=`: the open tab follows it
+  const tabParam = searchParams.get('tab');
   useEffect(() => {
-    if (!canViewFinance && activeTab === 'finance') setActiveTab('overview');
-  }, [activeTab, canViewFinance]);
+    if (tabParam && PROFILE_TABS.some((tab) => tab.id === tabParam)) setActiveTab(tabParam);
+  }, [tabParam]);
+  useEffect(() => {
+    if ((!canViewFinance && activeTab === 'finance') || (!isStaff && activeTab === 'summary')) setActiveTab('overview');
+  }, [activeTab, canViewFinance, isStaff]);
 
-  const visibleTabs = PROFILE_TABS.filter((tab) => !tab.financeOnly || canViewFinance);
+  const visibleTabs = PROFILE_TABS.filter((tab) => (!tab.financeOnly || canViewFinance) && (!tab.staffOnly || isStaff));
 
   if (state.loading) return <div className="page-content"><Card><LoadingState label="Laen õpilase profiili…" /></Card></div>;
   if (state.error) return <div className="page-content"><Card><ErrorState message={state.error.message} onRetry={load} /></Card></div>;
@@ -258,6 +273,14 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
             <AvailabilityCard studentId={student.id} user={currentUser} mode={canAssignTeacher ? 'admin' : 'view'} subjects={subjects} onlySubjects={Boolean(ownTracks?.length)} />
             <PetOverview studentIds={[student.id]} lessons={state.lessons} {...(petApi ? { repository: petApi } : {})} />
           </div>
+        ) : null}
+
+        {activeTab === 'summary' && isStaff ? (
+          <Suspense fallback={<Card><LoadingState label="Koostan kokkuvõtet…" /></Card>}><KokkuvoteTab student={student} lessons={subjectLessons} schedule={subjectSchedule} subject={chosen || (subjects.length === 1 ? subjects[0] : '')} user={currentUser} isAdmin={canAssignTeacher} keep={keepWork} homeworkApi={homeworkApi} recordingApi={recordingApi} /></Suspense>
+        ) : null}
+
+        {activeTab === 'keeleprofiil' ? (
+          <Suspense fallback={<Card><LoadingState label="Koostan keeleprofiili…" /></Card>}><KeeleprofiilTab student={student} lessons={state.lessons} user={currentUser} isAdmin={canAssignTeacher} detail={isStaff} keep={keepWork} homeworkApi={homeworkApi} recordingApi={recordingApi} /></Suspense>
         ) : null}
 
         {activeTab === 'lessons' ? (

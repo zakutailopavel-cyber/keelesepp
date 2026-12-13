@@ -148,10 +148,10 @@ describe('student profile tabs and role access', () => {
     });
 
     await screen.findByRole('tab', { name: 'Tunnid' }, { timeout: 4000 });
-    expect(screen.queryByText('04.08.2026 · 14:00')).not.toBeInTheDocument();
+    expect(screen.queryByText('T 04.08.2026 · 14:00')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Tunnid' }));
-    expect(await screen.findByText('04.08.2026 · 14:00', {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(await screen.findByText('T 04.08.2026 · 14:00', {}, { timeout: 4000 })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Areng' }));
     expect(await screen.findByText('Lugemine')).toBeInTheDocument();
@@ -215,6 +215,8 @@ describe('student profile tabs and role access', () => {
 
     expect(await screen.findByText('Mari Maas')).toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: 'Finantsid' })).not.toBeInTheDocument();
+    // „Keeleprofiil” (owner 2026-12-10): everyone who opens the card, the teacher too
+    expect(screen.getByRole('tab', { name: 'Keeleprofiil' })).toBeInTheDocument();
     // „Teekond sihttasemeni” is the administrator's (owner 2026-11-04)
     expect(screen.queryByRole('heading', { name: 'Teekond sihttasemeni' })).toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: 'Tunnid' }));

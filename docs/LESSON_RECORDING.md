@@ -2,7 +2,7 @@
 
 Owner decision 2026-09-29: record Live Classroom lessons and turn them into text for free, so the teacher can see after
 the lesson what the student said and where they struggled. Since October 2026 the school Mac also analyses the lesson
-with local models (`tools/lesson-transcriber/analysis.js`: TartuNLP GEC for the learner's errors, gemma3 summary).
+with local models (`tools/lesson-transcriber/analysis.js`: TartuNLP GEC for the learner's errors, summary by `SUMMARY_MODEL`, default gemma4:26b-a4b since 2026-12-11; gemma3:12b still works via the env).
 
 ## Consent and privacy
 
@@ -125,6 +125,24 @@ with local models (`tools/lesson-transcriber/analysis.js`: TartuNLP GEC for the 
    tööleht „…””, `worksheetAssignmentId`, `source: 'lesson-errors'`, `recordingId`; the homework list shows „Tunni
    vigadest”). Scoring (errorfix + choice), review and the student's cabinet are unchanged. No rules change.
 
+Failed re-analysis (SYSTEM_MAP fix 9, 2026-12-10, `analysis.js` `failedAnalysisUpdate`): when a recording already has
+an analysis with a result (errors / summary / profile, e.g. of an older `ANALYSIS_VERSION`) and the new run fails, the
+old `analysis` stays whole and the failure goes to `analysis.retry` = `{ version, error, attempts, at }`. `needsAnalysis`
+applies the same rule to it (a passing error — Ollama 5xx, timeout — up to three attempts; any other error stops).
+The next successful run writes `analysis` whole, so `retry` goes away. Without an earlier result the failure note
+replaces `analysis`, as before. The CRM reads nothing new (it already ignores only `analysis.error`).
+## Unsure errors are never counted (2026-12-10)
+
+An error is *unsure* when `unsure === true`, `unsure` is a non-empty list of word indexes, or it has a `guard` mark
+(the GEC guard always adds `unsure: true` with it). The teacher sees it in the error list („kontrolli salvestisest”),
+but it is left out of every number in the CRM: the trend „Areng tundide kaupa” (`errors`, `per100`, `kinds`; the
+unsure ones are in `unsure`), the lesson report light, „Rääkimine” accuracy (`autoSkills.js`), the grammar measure
+of „Teekond sihttasemeni” (`skillEstimate.js`), the parent's month report error share, recurring mistakes in
+„Kokkuvõte”, the warm-up and top-topic counts, and the topic counts `focus` (the Mac counted unsure errors there,
+so `applyErrorReview` counts them again without them). One function for all of it:
+`crm-v2/src/features/lesson-recording/countableErrors.js` (`countableErrors()`, `isUnsureError()`); a new place that
+counts analysis errors must use it.
+
 ## Second look at the corrections (2026-12-03)
 
 After the GEC model (llammas-gec) corrects the learner's sentences, a general model (`REVIEW_MODEL`, default
@@ -132,9 +150,507 @@ After the GEC model (llammas-gec) corrects the learner's sentences, a general mo
 `real` (kept), `doubtful` (kept with `unsure: true` and `review: <why>` — the CRM leaves unsure errors out of the error
 homework and the after-lesson list) or `noise` (removed from `errors`, kept in `analysis.review.dropped`). Its own
 corrections are not used (its Estonian was weaker than the GEC model's in tests). `analysis.review` = `{ model, checked,
-answered, dropped[], doubtful }`; `ANALYSIS_VERSION` stays 7, so old lessons are not re-analysed. Test (Darina 30.11):
+answered, dropped[], doubtful }`; `ANALYSIS_VERSION` stays 7, so old lessons are not re-analysed. Test (one lesson 30.11):
 31 checked, 6 noise (repeats, „davai”, fragments), 3 doubtful, 51 s. Code: `tools/lesson-transcriber/analysis.js`
 `reviewPrompt` / `parseReview` / `applyReview`.
+
+## „Kuidas õpilane räägib”: speech profile without AI (2026-12-09, step 1 of 2)
+
+After the errors, the second look and the summary, the transcriber runs `tools/lesson-transcriber/profile.py`
+(EstNLTK 1.7.5 / Vabamorf, offline, free) with the learner's own Estonian lines (`speechProfile.js` → `profileLines`:
+speaker `student`, not Cyrillic, `looksEstonian`; English lessons get none) and saves the answer as
+`analysis.profile` on the lesson's first part, in the same update as the rest of `analysis`:
+`{ version: 1, engine, lines, sentences, words, sentenceLength: { avg, max, long (≥ 8 words) }, subordinate: { et, kui,
+sest, misKes, sentences, share % }, cases: { nimetav: n, … }, caseKinds, tenses: { olevik, lihtminevik, täisminevik,
+enneminevik, tingiv }, tenseKinds, infinitive: { ma, da }, questions, negations, vocabulary: { lemmas, ratio, levels:
+{ A1…C1, '—' } }, errors: [{ kind, label, count, examples: [{ said, evidence, startMs }] ≤ 3 }], errorCount,
+errorsPer100, map: [{ key, name, uses, errors, state: uses|errors|avoids }] (12 rows), examples: [{ text, startMs,
+words }] ≤ 3 (the learner's own longest sentences without a found error) }` — about 4 KB. Fewer than 20 learner words → no
+profile. The 12 rule kinds: `v2`, `agree`, `neg`, `inf`, `dir`, `num`, `palju`, `obj`, `meeldima`, `form`, `tense`, `gov`.
+EstNLTK or its venv missing, a crash or a 3-minute timeout → log „speech profile skipped” and the analysis is saved
+without `profile` (never fails the lesson). `PROFILE=off` turns it off; `PROFILE_PYTHON` (plist:
+`~/KeeleSeppTranscriber/venv/bin/python`, made by `install-mac.sh`) chooses the interpreter. Lessons analysed before
+this are not re-analysed (no `ANALYSIS_VERSION` bump: that would rerun the GEC model on every lesson). The worker writes
+with the service account (Admin SDK), so `firestore.rules` do not change. Accuracy on the fictional fixtures
+(`tools/lesson-transcriber/fixtures/`, never real transcripts): 55/56 written errors of the 12 kinds caught, 0 false
+alarms; on the holdout lesson written before the rules 13/16 caught, 4 false alarms. Tests:
+`python3 -m pytest tools/lesson-transcriber/test_profile.py` (needs EstNLTK) and `npm test` (the Node wrapper).
+Research and mockup: `docs/review/tunnianaluus-sygav-2026-12.html` (prototype branch `agent/sygav-analuus`). Step 2 (the
+CRM block under the lesson summary) is a separate PR.
+
+**Step 2 — the CRM block (2026-12-09, admins only, two-week pilot).** `lesson-recording/speechProfileView.js` (pure)
+turns `analysis.profile` into the block „Kuidas <eesnimi> räägib” of the „Tunni analüüs” window
+(`SpeechProfileBlock.jsx`, right under `LessonReport`): a plain conclusion, the map in three columns (Kasutab ise /
+Kasutab, aga vigadega / Väldib), the learner's own sentences (the Mac's GEC correction from `analysis.errors` when its
+`said` matches the sentence, else the rule's evidence; one good example), „Mida edasi harjutada” (top 3 rule kinds and
+whether they were in the earlier lessons), tiles (sentence length, subordinate clauses, tenses, distinct words) with the
+case bars (nominative left out), and „Viimased N tundi” — this lesson against up to 4 earlier lessons **with a
+profile** (avg length, subordinate share, case kinds, the top error kind per 100 words, errors per 100 words; „kasvab /
+langeb / püsib” against the earlier average, ±10 %). Shown only when `isAdmin` (role `admin`, the owner included) is
+passed down `LessonsCard` → `RecordingText`; no profile → nothing is rendered. Rules: admins already read
+`lessonRecordings` (unchanged). Lab: `crm-v2/tunni-lab.html` (`?teacher` = the teacher's view, no block).
+
+## „Kõne areng”: the speech profile over all lessons (2026-12-09)
+
+Student card → „Kokkuvõte”, admins only (pilot; mockup `docs/review/kone-areng-2026-12/` on branch `agent/kone-areng-mockup`).
+Computed in the browser from the recordings the tab already reads (`listForStudent`) — no summary field, no new query,
+no rules change. Logic: `crm-v2/src/features/lesson-recording/speechGrowth.js` (pure), view `SpeechGrowthBlock.jsx`.
+
+- Every lesson with `analysis.profile` from the first one (parts joined, „Pole viga” applied: `groupRecordings`). English
+  lessons are left out.
+- A lesson with fewer than 40 learner words (`MIN_WORDS`) is „vähe andmeid”: a grey dot, not counted.
+- „Pole viga” marks (`errorReview`) take an error off the profile counts when the mark's sentence and time match one of
+  the profile's example sentences and the families agree (GEC „sõnajärg” → `v2`, „vorm” → the form rules). profile.py keeps
+  only 3 examples per kind, so marks beyond them are not matched.
+- „algus” / „praegu” = mean of the first / last 3 lessons (fewer under 6 lessons, never overlapping). A direction only with
+  ≥ 3 lessons and a change ≥ the measure's smallest step, ≥ 10 % of „algus” and larger than the usual lesson-to-lesson swing;
+  otherwise „püsib”.
+- „Erinevad sõnad” = distinct content lemmas per 100 words (the raw count grows with a longer lesson by itself; the ratio
+  still falls slightly with length — a fixed-window measure would need profile.py).
+- „Tunni analüüs” trend rows get a „Kogu aeg” line: first 3 lessons (enough speech, before this one) → this lesson; earlier
+  thin lessons are left out of the 5-lesson trend.
+- Not yet: the speech level tile (separate mockup waits for the owner). ASR-uncertain and repeated sentences are not
+  marked in the profile, so they cannot be left out yet (see the PR for what profile.py would need).
+## Profile v2 and „Kõne tase” (2026-12-09, owner: „если это будет точное — да”)
+
+A check of the level formula (mockup PR 1636) on one real learner's five lessons (data not in the repository) found
+five ways the v1 profile misleads; `profile.py` `VERSION = 2` fixes them:
+
+1. **Read aloud / repeated.** The transcriber passes `sources` = the texts of the lesson's worksheets
+   (`lessonSources.js`: `worksheetAssignments` of the student with `liveRoomKey` = the invitation's `roomKey`, or opened on
+   the lesson day; every string of `worksheetDoc.blocks` with ≥ 3 words) and each learner line's `prev` = the teacher's
+   last line before it. A learner sentence (≥ 3 words) whose word n-grams (trigrams from 6 words, else bigrams) are ≥ 70 %
+   in the sheet or in `prev` is left out of everything and counted only in `readAloud: { sentences, words }`.
+2. **Short answers.** `sentenceLength.avg` and `subordinate.share` are over the learner's own statements (≥ 3 words);
+   `sentenceLength.avgAll` is the v1 number; `statements: { count, words, share }`, `shortAnswers: { count, share }`.
+3. **One odd form.** `caseKinds` / `tenseKinds` count a case / tense only with ≥ 3 occurrences and ≥ 0.5 per 100 words
+   (`kindRule`); the kinds are listed in `caseKindsUsed` / `tenseKindsUsed`; raw counts stay in `cases` / `tenses`.
+4. **Word levels.** v1 looked for `levelForms.*.json` only in the repository; the Mac runs the copy
+   `~/KeeleSeppTranscriber/app` (lists in `./didactics`), so every word was „—”. v2 looks in `$DIDACTICS_DIR`,
+   `./didactics`, then the repository, and finds a word by form, lemma, -mine noun → verb, or a compound of two listed
+   parts (as `analysis.js` `wordLevel`). `vocabulary.aboveA1` = % of the leveled words above A1 (null without lists).
+5. **Formula** (checked against 8 owner ratings 2026-12-09, see „Kalibreerimine”; `crm-v2/src/features/lesson-recording/speechLevel.js`, pure, vitest): only v2 profiles with ≥ 150 own
+   words, last 120 days, weight = recency (half-life 30 days) × min(1, words/400); 6 measures on the scale A2 = 2, B1 = 3,
+   B2 = 4 (anchors `ANCHORS`, weights `WEIGHTS`; a missing measure is left out and the rest scaled up); level = weighted
+   mean, range = ± weighted SD; `level` (A2, B1−, …) only when the range spans ≤ 1 step, else `text` „A2+ … B1”;
+   < 5 lessons or < 1500 words = `esialgne`, ≥ 12 and ≥ 5000 = `kindel`. Vocabulary anchor `voc` = [20, 35, 50] % of words above A1 (the
+   first guess [3, 8, 15] always gave the top score: real lessons have 15–31 %, A2 words count as „above A1”).
+   **Ankrud kalibreeritud 1 õpilase peal (omaniku hinnang A2+), vaja ≥ 8 õpilast enne vanemale näitamist.**
+   Calibrate the rest against Tasememõõt after the pilot.
+
+**Kalibreerimine (2026-12-09, owner's own level of 8 pilot learners).** Fixture without names:
+`crm-v2/src/features/lesson-recording/speechCalibrationFixture.js` (learners A…H, per v2 lesson only date, words and the
+6 measures); test `speechCalibration.test.js` pins today's distance; `node tools/speech-calibration/loo.mjs` repeats the
+search (read-only). Result: today's formula 4/8 exact, C +1, G −1, H −1, E +2.
+- Why the misses are not a scale problem: they are **order** inversions. H (owner B1+) measures below D (owner B1) on
+  len, cas and voc and equal on err; G (B2−) and B (B1+) have almost the same six numbers (G more words above A1, B
+  longer sentences); E (A2) has more cases (8,2 vs 5,5–7,7) and more subordinate clauses (23,6 % vs 16–18 %) than the two
+  A2+ learners, and A (A2+) has the most errors (7,7 / 100 words) and the highest voc (25 %). No monotone stretch fixes
+  an inversion, and voc 15–25 % for everyone (anchors 20/35/50) only shifts all learners by about −0,1 alike.
+- E's high sub / cas are not read-aloud the profile could catch: `profile.py` already leaves out sentences that match the
+  lesson's worksheets or the teacher's line (`readAloud`, 8 % of E's words, D 9 %). Reading from a text that is not in
+  the CRM (book, screen) is invisible in a v2 profile; two of E's lessons (sub 32 % and 39 %) look like it. Only the
+  transcript would show it.
+- Search (15 300 sets: weight moves of 0,05 / 0,1, voc and err anchor sets, a final stretch c + k (score − c)): the best
+  set on all 8 reaches 5/8 (no set reaches 6/8 with everyone within one step except degenerate weights like err 0,45 +
+  voc 0,35), and in **leave-one-out** it falls to 3/8 with two learners 2–3 steps off — worse than today. So `ANCHORS`
+  and `WEIGHTS` stay unchanged and no formula version change.
+- Better next: ≥ 20 owner ratings (or Tasememõõt), and measures the v2 profile lacks — the learner's speaking time /
+  pace and hesitations (profile v3 in `tools/lesson-transcriber`, a separate PR).
+- `score` is now **cut** to 2 decimals (2,668 → 2,66), not rounded, and `step`, `stepIndex`, `range`, `text` come from
+  that number, so `step === stepLabel(score)` always (rounding crossed a step start: 2,668 → 2,67 = B1− while the step
+  was A2+). The level itself does not move (≤ 0,01 lower in the shown number).
+
+**„Kõne tase” in „Kõne areng”** (owner 2026-12-09: „новая формула точнее”; mockup PR 1636; logic
+`speechLevelView.js`, view `SpeechLevelPanel.jsx`, admins only like the whole block):
+- *Kõne tase praegu · hinnang*: `speechLevel().text`, range, score, confidence, base (lessons, words, 120 days).
+- *Kursuse siht* (`courseTarget(student)`): the level the card works towards (`coursePath(level, targetLevel)`, the same
+  rule as the practice course); only A2 / B1 / B2 (C1 is above the formula scale), Estonian only; none → no target card.
+  The 6 measures (120-day weighted value) against the anchor where the target starts (✓ / ○); steps left; a time
+  estimate (pace = first → last month point) only when confidence ≠ „esialgne”.
+- *Tase kuude kaupa*: one `speechLevel({ at: month end })` per month (current month = now), last 6 months.
+- One sentence: up to 2 measures whose score rose ≥ 0.2 since the first month shown; the brake = the weakest measure
+  still under the target bar (without a target: the weakest).
+- Always the line „Hinnang tundide salvestuste põhjal, mitte eksam”.
+- One step everywhere (fix 2026-12-09): the tile, the chart point labels and „Sihini veel …” all take the step of the
+  **exact** score (`speechLevel().step` / `.stepIndex`, = `text` when the range is narrow), never `stepLabel(score)` of
+  the rounded `score` (2,668 is A2+, but rounded 2,67 would be B1−). Steps count from that step to the target's start
+  and list every step: „Sihini veel kaks sammu (A2+ → B1− → B1)”; „siht käes” also from the step. The point's height
+  stays on the score. With a wide range the chart point shows the central step.
+
+**One profile version per comparison** (owner 2026-12-09; `profileVersion.js`). Fictional lessons with the same speech
+showed „käänded 9 → 4” only because v1 and v2 count cases differently. Rule everywhere:
+- `profileVersion(p)` = `p.version`, a profile without one = 1. Profiles of different versions are never averaged, drawn
+  on one line or compared.
+- „Kõne areng” (`speechGrowth`): only the learner's **newest** version; `older` / `olderNote` „N tundi vanema arvutusega,
+  võrdlusest väljas” under the lead.
+- „Tunni analüüs” (`speechProfileView`, `allTimeLines`): the trend, „Kogu aeg” and „ka N varasemas tunnis” use only
+  lessons of **this lesson's** version (an old v1 lesson opened later compares with v1 lessons); `versionNote` names the
+  others (also when there is no trend left: the first lesson of a new version).
+- „Kõne tase” and the parent snapshot (`speechLevel.usableLessons`, `levelVersion`, `speechLevelView` month points): the
+  newest version that is ≥ `MIN_PROFILE_VERSION` (2); the others count in `skipped.old`.
+- After a backfill to a new version the old lessons rejoin the comparison automatically (same version again).
+Tests: `profileVersion.test.js` (mixed v1 + v2 with the same speech → „püsib”, no fall).
+
+**Parent's summary without the chart** (owner 2026-12-09: no speech chart / curve / level for the family yet;
+`PARENT_SPEECH_CHART = false` in `learner/parentSpeechReport.js`). With the flag off:
+- the admin's preview („Kuu kokkuvõte vanemale”) shows „Kõne kirjas · õpetaja kommentaar”: two texts in the letter's
+  language — „Mis läks paremaks” / „Что стало лучше” and „Mida edasi harjutada” / „Над чем работать дальше” (≤ 240
+  characters each), prefilled from „Mis muutus” (`teacherNotes`: up / same → better, down → next, whole sentences only),
+  the admin or teacher edits them; both empty → no speech part in the letter and nothing to the cabinet;
+- the letter's speech part = heading „Kõne: õpetaja kommentaar” / „Речь: комментарий преподавателя” + the two lines; no
+  chart PNG, no `chartAlt`, no level, no „не экзамен” note;
+- the cabinet („Kõne” tab, `SpeechPanel`) shows only the two texts and the month — no level, no target, no chart; an older
+  stored summary with „Mis muutus” sentences is shown the same way (sorted into the two texts);
+- the two texts travel in the existing `changes` field (keys `better` / `next`, dir up / same) and `speech` is still the
+  real snapshot, so `firestore.rules` `parentSpeech` and `functions/parent-report-mail*.js` are unchanged (the function
+  draws the chart only when a PNG comes, otherwise a plain paragraph).
+- The chart code stays; `PARENT_SPEECH_CHART = true` (or the components' `speechChart` / `chart` prop) switches it back.
+  Lab: `parent-lab.html?view=report&lang=ru` (comment) and `&chart=1` (chart version).
+
+**Backfill** (`tools/lesson-transcriber/profile-backfill.js`): computes v2 for every analysed Estonian lesson's first
+part. DRY-RUN by default (prints old → new numbers only, no sentences); `--write` (owner's yes) overwrites only
+`analysis.profile` in a transaction that checks the analysis was not redone meanwhile (`analyzedAt`) and the stored
+profile is older than v2 (`--force` also v2); the new profile gets `backfilledAt`, `replacedVersion`; the old profile is
+appended to `~/KeeleSeppTranscriber/profile-backfill/<date>.jsonl` (outside the repository). `--limit N`, `--id <rec>`.
+Run it on the school Mac (`PROFILE_PYTHON` = the venv) from a fresh `origin/main` copy. Reads: one invitation + one
+`worksheetAssignments` query per student (cached) per lesson.
+
+## Analyzer fixes after a real-lesson check (2026-12-10, PR „analyzer fixes”)
+
+A check of the new analyzer on one real lesson (report outside the repository, it holds the lesson's lines) found the
+lesson level too high (B2− 3.74, CRM B1) and most GEC „errors” false. Four fixes, each its own commit:
+
+1. **Read-aloud sources** (`lessonSources.js`): a lesson often goes on with a sheet opened in an EARLIER lesson (the
+   reading text of the lesson before) without opening it again. Now also every sheet of the student opened or assigned
+   in the `RECENT_DAYS = 14` days before the lesson is a source (never one first opened after the lesson's day). More
+   sources only leave out more read sentences; a sheet the learner did not read changes nothing.
+   **Fuzzy match** (`profile.py` `read_fuzzy`, `revision: 1`): the recogniser spoils reading (median exact n-gram
+   overlap of read sentences 0.31), so a sentence with ≥ 5 content words also counts as read when ≥ 60 % of their
+   5-letter stems (small function words left out) come **in the same order** inside a window (2 × n + 4 stems) of one
+   sheet text. Own answers that reuse the sheet's words scored ≤ 0.5 on the four checked lessons. `readAloud.fuzzy` =
+   how many read sentences were found only so. The exact 70 % rule is unchanged.
+2. **GEC and `unsure`** (`analysis.js` `rawLearnerSentences`): a line with words whisper was unsure of was skipped
+   whole — about half of a learner's lines have one, and exactly there the learner's real errors were. Now per
+   sentence: more than a third of its words unsure (and more than one) → misheard, not judged; otherwise judged, and its
+   error gets `unsure: true` → the CRM shows „kontrolli salvestisest” and leaves it out of homework, Harjuta and the
+   after-lesson list (no CRM change). The second look sees „(распознавание неуверенное)” next to such a correction.
+   `ANALYSIS_VERSION` stays 7 (old lessons are not re-analysed).
+   Because the read-aloud text is where whisper is least sure, the GEC step now also leaves out sentences read from the
+   lesson's sheets (`readAloud.js` `readMatcher`: the same exact 70 % + fuzzy 60 % test as `profile.py`, kept in step
+   by `readAloud.test.js` / `test_profile.py`); `index.js` reads `lessonSources` once, before GEC, for both.
+3. **Ollama timeout** (`httpJson.js`): Node's global `fetch` (undici) drops a response whose headers take over 300 s
+   (`headersTimeout`) or whose body is silent for 300 s (`bodyTimeout`); with `stream: false` Ollama sends the headers
+   only when the answer is ready, so the 8–10 min `AbortSignal.timeout` never applied (the second look failed after
+   301.9 s while gemma4 was loading). `index.js` `ollama()` now posts through `node:http` (no hidden limits, no new
+   dependency) with only our own limit: 60 s per GEC sentence, 8 min second look, 10 min summary. Errors still read
+   „timeout …” / „fetch failed: …”, so a passing failure is retried as before.
+4. **`profile.py` false alarms** (`revision: 1`, `VERSION` stays 2): V2 no longer fires on a subject with its own
+   attribute (genitive noun „Selle koha teade tuleb”, comitative / abessive „Haigusega inimene peab”, a coordinated
+   subject „Linn või vald korraldab”) nor after spoken „no / okei / ahah”; an adverbial in another case („Pühapäeval
+   Mari ostis”) still does. „tuleb / tuli / tuleks + da” is necessity, not a ma/da error. „vale vorm” (a word the
+   speller does not know, often the recogniser's) stays in the error list but no longer turns the map row
+   „Lihtminevik” into „errors”.
+
+Before → after on the same lesson and three others (read only, data deleted after; GEC = llammas-gec alone, no second
+look): see the PR / `docs/PROJECT_STATE.md` entry. Old profiles change only with `profile-backfill.js --write --force`
+(owner's yes).
+
+**Mac update (owner's yes, not during the work window 02–07 or a lesson):**
+
+```sh
+cd ~/KeeleSeppTranscriber && B=app-backup-$(date +%Y%m%d-%H%M) && cp -Rp app "$B"     # backup
+for f in analysis.js index.js lessonSources.js profile.py httpJson.js readAloud.js monologue.js; do
+  git -C <repo> show origin/main:tools/lesson-transcriber/$f > app/$f; done                # code from fresh origin/main
+launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber                              # restart the worker
+tail -f transcriber.log                                                                    # expect no „worksheet texts skipped” / „speech profile skipped”
+# rollback: rm -rf app && mv "$B" app && launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber
+```
+
+## Analyzer fixes 2: the methodist's review (2026-12-10, stacked on „analyzer fixes”)
+
+The methodist re-checked the same real lesson (review outside the repository, it holds the lesson's lines) and asked
+for four more things. All in `tools/lesson-transcriber`, no CRM change; `profile.py` `revision: 2` (`VERSION` stays 2,
+`ANALYSIS_VERSION` stays 7).
+
+1. **GEC guard** (`gecGuard.js` → `profile.py` with `{"gec": [...]}`, Vabamorf, no AI; runs after GEC, before the
+   second look; teacher recasts are not judged). Per correction:
+   - `drop` (→ `analysis.guard.dropped`): the correction replaces a misheard word (unknown to the
+     speller) with a word that is not in the dictionary / the level lists and nothing else changes („Teha uut inikart” →
+     „uus inimkart”);
+   - `check` → `unsure: true` + `guard: <reason>` (the CRM shows „kontrolli salvestisest”, keeps it out of homework,
+     Harjuta and the pet): a partitive turned into a nominative / genitive (kontrollija 2026-12-10: was `drop`, but the
+     same change is the usual learner error — „Mul on autot”, „lugesin selle raamatut läbi” — so it is never dropped),
+     a misheard word replaced by another word, a compound not in the lists;
+   - `lessonWord {said, sheet}`: an unknown form close to a worksheet word (same 4 first letters, difflib ≥ 0.7:
+     „elanikute” ~ „elanikke”) — the learner's try at the lesson word; the second look is told so and can only mark it
+     doubtful, never drop it as noise.
+   Python / EstNLTK missing → the errors stay as they were (a warning in the log).
+2. **New `profile.py` rules** (errors, in `errorsPer100`): `copula` — a clause of ≥ 3 words with a nominative subject and
+   a predicative adjective / final adverb but no verb at all („Dokumendi asjad väga aeglased, sest …”; not on clauses
+   with a misheard word, „et/kui” fragments, „Kõik hästi”); `comp` — „väga + keskvõrre” („väga aeglasem”); `conn` —
+   „sellest” opening a clause as a reason („… ja sellest ma pöördusin” → „seepärast”; not with verbs that take the
+   elative: rääkima, saama, teadma …), it replaces that sentence's V2 alarm. A comparative with nothing to compare to
+   („see on aeglasem süsteem”, no „kui / palju / veel …”, not after a comparison question) is only a hint
+   (`profile.hints`, no weight): elliptic comparatives are normal Estonian, so as an error its precision would be low.
+3. **Lesson forms** (`lessonForm`): the same worksheet test turns a „vale vorm” of a sheet word into „tunni sõna vale
+   vorm” with the sheet form in the evidence (`elanikute (lehel: elanikke)`).
+4. **Learning points** (`profile.learningPoints`, copied to `analysis.learningPoints`; teacher only, no weight): ≥ 3
+   different tries of one word in a row (≤ 2 other learner sentences between, within 120 s, at least two tries in
+   answers of ≤ 3 words): `{forms, tries, startMs, endMs, last, lastKnown, sheet?}`. Showing them in the CRM needs a
+   mockup first.
+
+**err and `unsure`.** `profile.errorsPer100` (the level's `err`) never skipped `unsure` lines — `profileLines` takes
+every learner line; only the GEC list did, and it does not feed the level. So the level's downward `err` bias came from
+read-aloud text (fixed in „analyzer fixes”) and from errors the rules did not see; the new rules raise `err` a little.
+
+Before → after on the same four lessons (code of „analyzer fixes” → this, production read only, data deleted after;
+GEC answers of llammas-gec cached once, no second look):
+
+| lesson | level | errors / 100 words | profile errors | GEC errors (sure) | GEC dropped |
+|---|---|---|---|---|---|
+| checked | B1+ 3.34 → B1 3.29 | 4.8 → 5.5 | 28 → 32 | 36 (14) → 34 (8) | 2 |
+| 2 | A2+ 2.49 → 2.49 | 7.2 → 7.2 | 23 → 23 | 18 (12) → 16 (7) | 2 |
+| 3 | A2+ 2.55 → 2.51 | 5.8 → 6.5 | 8 → 9 | 10 (8) → 10 (5) | 0 |
+| 4 | B1 3.03 → 3.03 | 4.8 → 4.8 | 18 → 18 | 33 (21) → 32 (16) | 1 |
+
+(Table made before the partitive rule changed from `drop` to `check`: now fewer rows are dropped and some more are
+„kontrolli”.)
+
+On the checked lesson all of the methodist's misses are now found („asjad väga aeglasemal” → `copula` + `comp`,
+„sellest ma” → `conn`, „elanikute” → `lessonForm`) and four learning points („probleem/probleemi/probleeme”,
+„numbril/numbri/number”, „haldusfirma…”, five tries of „elanikke”); the „koosolekul” tries are too misheard to link.
+The GEC corrections dropped in that run were all wrong or meaningless; the other lessons got no new `copula` / `comp` / `conn`
+alarms (their `lessonForm` errors were `form` before).
+
+**Mac update** as in „Analyzer fixes” above, with `gecGuard.js` added to the file list:
+`for f in analysis.js index.js lessonSources.js profile.py httpJson.js readAloud.js monologue.js gecGuard.js; do …`.
+
+## Kalibreerimine v3: the system's own quality, without labels (2026-12-09)
+
+Owner 2026-12-09: „калибровка самой системы, а не ученика; для учителя минимум действий; система должна максимально точно
+высчитывать уровень на основе уже имеющихся данных”. No new button or form for the teacher (the trial and the exam entry
+were cancelled). So the formula is judged by three numbers the data already gives
+(`crm-v2/src/features/lesson-recording/speechQuality.js`, pure, vitest; production run, read-only, numbers only:
+`node tools/speech-calibration/quality.mjs`, see its header for `NODE_PATH` / credentials):
+
+- **1a test-retest** — two lessons of one learner ≤ 14 days apart: `reliability` = 1 − (mean squared difference / 2) /
+  variance of all lesson scores (scale-free, 1 = no noise); `noiseToSpread` = lesson noise / spread between learners;
+  `levelJump` = how far the shown level moves between those two lessons.
+- **1b growth** — per learner the least-squares slope of the lesson scores per 30 days; the school mean must not be < 0.
+- **1c separation** — learners of the A2 / A2→B1 / B1→B2 course (the most frequent course of their 3 newest held
+  main-line lessons, curriculum `level` A2 / B1 / B2) must come out in that order: `concordance` = share of learner pairs
+  from two courses in the right order (0.5 = chance); `lessonConcordance` = the same per lesson (course of the journal
+  lesson that day).
+- Owner check: the 8 owner levels (fixture A…H of PR 1672) — only „not worse”, never fitted.
+
+**Research 2026-12-09** (production read-only; 18 learners with ≥ 3 analysed lessons, 122 lessons, 79 retest pairs,
+16 learners with a course; harness = the same metrics; transcripts and course texts stayed on the Mac, not in the
+repository). A difference counts only when a paired bootstrap over learners (400 resamples, 90 %) is not below 0 on
+any of 1a–1c and the owner check does not get worse. Baseline 90 % range: reliability 0.52–0.73, concordance 0.56–0.90
+— so with this few learners only clear changes are visible.
+
+| Candidate | 1a reliability | 1a noise/spread | 1a level jump | 1b growth /30 d (falling) | 1c learners | 1c lessons | owner exact / Σ steps | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| **v2 today** | 0.644 | 0.71 | 0.071 | −0.006 (9/17) | 0.738 | 0.614 | 4/8 / 5 | — |
+| **≥ 60 words in own statements (taken)** | **0.649** | **0.70** | 0.071 | **+0.007 (8/17)** | 0.738 | **0.628** | 4/8 / 5 | never worse in the bootstrap, taken |
+| ≥ 100 words in own statements | 0.644 | 0.71 | 0.072 | +0.010 | 0.738 | 0.636 | 4/8 / 5 | reliability can fall (−0.013) |
+| ≥ 150 words in own statements | 0.537 | 0.81 | 0.073 | +0.008 | 0.713 | 0.647 | 2/8 / 7 | worse |
+| weighted median of lessons | 0.644 | 0.71 | 0.081 | −0.006 | 0.689 | 0.614 | 1/8 / 9 | worse |
+| trimmed mean 10–25 % / Huber | 0.644 | 0.71 | 0.074–0.076 | −0.006 | 0.728–0.738 | 0.614 | 3/8 / 6–7 | worse |
+| lesson weight = own-statement words | 0.644 | 0.71 | 0.070 | −0.006 | 0.738–0.748 | 0.614 | 3–4/8 / 6 | no gain |
+| half-life 20 / 45 / 60 / 90 days; window 60–180 | 0.644 | 0.71 | 0.064–0.078 | −0.006 | 0.728–0.738 | 0.614 | 3–4/8 / 5–7 | no gain (jump ↓, owner ↓) |
+| measures pooled over lessons before scoring | 0.644 | 0.71 | 0.069–0.072 | −0.006 | 0.738 | 0.614 | 2–4/8 / 5–8 | no gain |
+| weights: no voc / no cas / no ten / equal | 0.613–0.651 | 0.70–0.76 | 0.064–0.089 | −0.021…+0.019 | 0.738–0.757 | 0.607–0.634 | 1–3/8 / 6–9 | owner worse |
+| read-aloud: + every course text + all the learner's sheets (≥ 3–4 words) | 0.638–0.647 | 0.68–0.69 | 0.076–0.077 | −0.005…+0.003 | 0.786 | 0.632–0.642 | 3/8 / 6 | **rejected**: a hand check of the extra „read” sentences found mostly free speech that shares everyday 4–5-word phrases with 13 MB of course text (only sentences of ≥ 8 words were really read); owner F +1 |
+| read-aloud: same, only sentences ≥ 6 words | 0.643–0.644 | 0.70–0.72 | 0.072–0.074 | −0.005…+0.013 | 0.728–0.748 | 0.606–0.609 | 3–4/8 / 6–7 | no gain (≥ 8 words: 10 sentences in 40 lessons) |
+| leave out lines the ASR marks `unsure` (> 50 / 30 / 15 / 0 %) | 0.641 → 0.543 | 0.72–0.83 | 0.078–0.094 | −0.007…+0.076 | 0.748 → 0.699 | 0.610 → 0.576 | 3/8 / 7–10 | worse |
+| errors / cases / tenses on own statements only (profile.py) | 0.640–0.647 | 0.70–0.71 | 0.073–0.085 | −0.008…+0.001 | 0.728–0.748 | 0.601–0.616 | 3–4/8 / 6–8 | no gain |
+| cases / tenses in a fixed 100–200-word window (length-free) | single measure 0.26–0.37 (now 0.48) | | | | single 0.44–0.57 (now 0.53) | | | worse: speech length carries real level signal (cas ~ log words r = 0.58) |
+| pace (words / min from the ASR timestamps) | single 0.61–0.63 | | | | **0.36–0.41 (reversed: A2 course fastest)** | | | rejected: segment times are not a level signal |
+| mean / median / 90th turn length, long-turn share, speaking-time share | single −0.01…0.72 | | | | single 0.59–0.67 | | | each weaker than today's formula (0.738) |
+| worksheet accuracy (`worksheetAssignments.score`) as a 2nd signal | retest 0.17 (50 pairs) | | | | 0.72 (10 learners, no A2 course) | | | rejected: too few and too noisy; sheet difficulty follows the course |
+| `progressPoints` kind `exam` | — | | | | | | | none in production (2 points, both `teacher`) |
+
+Single measures of today's formula (for the next try): err is the best separator (0.767 / 0.710) but noisy; voc is almost
+pure noise (noise/spread 1.69, no order between courses); cas reverses B1 / B2 and falls over time (−0.15 / 30 d).
+
+**Taken (formula, no profile change, no backfill):** `enoughSpeech(profile)` = ≥ 150 words **and** ≥ 60 words in own
+statements (`statements.words`, sentences of ≥ 3 words; a profile without the count is judged by words only). A lesson of
+short exercise answers („jah”, „kolm”, „ei tea”) is not free speech: in production one lesson (171 words, 46 in
+statements, 90 % short answers) — the rule mostly guards the coming kids' / A2 lessons. Used by `usableLessons`,
+`speechLevelView` month points and `speechQuality`. After the change (quality.mjs, same production data):
+reliability 0.640 → 0.645, level jump 0.071 → 0.070, growth −0.006 → +0.007 / 30 d (falling 9 → 8 of 17), lesson
+concordance 0.617 → 0.633, learner concordance 0.708 = 0.708, owner 4/8, Σ 5 = unchanged. (quality.mjs counts learners
+with ≥ 3 counted lessons, the research harness with ≥ 3 analysed lessons, so its absolute numbers differ a little.)
+`profile.py` is unchanged (`VERSION = 2`), so the Mac transcriber needs no update and no backfill.
+
+**Next (when there is more data):** with 16 learners a 0.03 change is inside the noise; re-run `quality.mjs` monthly and
+at ≥ 30 learners per course try again: err with its own reliability weight, a lower voc weight, a length-aware cas.
+
+## EVKK võrdlus: the norms against learner texts with a known level (2026-12-09)
+
+Owner 2026-12-09: „берём EVKK и сверяем данные”. Source: Eesti vahekeele korpus (EVKK) in ELLE, Tallinn University
+(https://elle.tlu.ee; the old evkk.tlu.ee redirects there, `vers1` is broken). **License:** ELLE „Meist” — „ELLE tarkvara
+on kasutatav MIT-litsentsi alusel ja EVKK tekstikogu CC BY 4.0 litsentsi alusel. Palume viidata Tallinna Ülikooli
+digitehnoloogiate instituudile ja leheküljele elle.tlu.ee.” The download window says „Litsents: CC BY 4.0” too. So
+internal analysis is allowed with attribution; the repository keeps only aggregated numbers (the texts carry the
+writers' background data — never committed, they stay in `/tmp/evkk`). Access: the public ELLE API, the same calls as
+„Päring” → „Laadi alla”, no login (`POST /api/texts/detailneparing`, `POST /api/texts/tekstidfailina`); 9 list queries
+and 8 ZIP downloads with pauses.
+
+**What the corpus has:** subcorpus „Eesti keele tasemeeksamid” (`clWmOIrLa`, 8 520 texts, 1 065 with a level: A2 303,
+B1 290, B2 243, C1 229 — the level of the exam taken; passed or not is not public) and „Eesti keel teise keelena”
+(`cFOoRQekA`, level assessed by ≥ 2 specialists: A2 92, B1 297, B2 152, C1 46). **No spoken subcorpus** (only 2 written
+„kõne” exercise texts) and **no public error annotation** → errors are counted by our own rules (profile.py).
+
+**Method** (`tools/speech-calibration/evkk.py` download / profile → `evkk.mjs`): every text goes through the same
+`profile.py` v2 as a lesson (one text line = one learner line, no worksheet sources). Texts with ≥ 150 words (as
+`MIN_WORDS`): 1 067 of 1 652. Medians (quartiles: `node tools/speech-calibration/evkk.mjs`):
+
+| EVKK level (both subcorpora) | n | words | len | sub % | cas | ten | err /100 | voc % | today's score → step |
+|---|---|---|---|---|---|---|---|---|---|
+| A2 | 126 | 165 | 6.9 | 0 | 6 | 2 | 7.3 | 18.9 | 2.42 → A2+ |
+| B1 | 325 | 238 | 9.4 | 31 | 8 | 2 | 5.2 | 16.8 | 3.25 → B1 |
+| B2 | 345 | 250 | 11.0 | 40 | 8 | 2 | 3.7 | 23.5 | 3.57 → B1+ |
+| C1 | 271 | 277 | 12.9 | 45 | 9 | 2 | 2.8 | 36.6 | 3.85 → B2− |
+| *our speech, owner A2 / B1 / B2 (4 / 3 / 1 learners)* | | 325 / 604 / 676 | 5.3 / 7.4 / 7.6 | 17 / 28 / 28 | 6.8 / 9 / 9 | 2 / 2 / 2 | 5.5 / 3.9 / 4.6 | 17.5 / 15.9 / 23.1 | |
+
+Level order (share of text pairs of two levels that the score puts in the right order, 0.5 = chance): **today's formula
+0.888**; single measures voc 0.828, len 0.786, err 0.777, sub 0.747, cas 0.679, ten 0.612.
+
+**Writing vs speech:** comparable — voc (the same values at the same level, and the same A2 ≥ B1 inversion), cas (speech
+lessons are longer, ~500 words, and reach the same 6–9 kinds), ten (2 kinds at every level in both: it separates nothing
+above A2). Not comparable — len (speech ≈ 0.78 × writing at the same level), sub (A2 exam letters have none, A2 speech
+17 % from „kui / et / kas” in dialogue), err (speech has fewer errors per 100 words at the same level, and 63 % of speech
+errors are `form` — non-existent forms, partly ASR / cut words — against 40–45 % in writing, where V2 is 35–46 %).
+
+**Where our anchors sit:** voc [20, 35, 50] is far above both (written C1 median 36.6 ≈ our B1 start); cas B2 start 10
+and ten B1 start 3 are hardly ever reached; err B2 start 3 ≈ the written B2/C1 border. So the top of the scale is
+compressed: written B2 comes out B1+, C1 comes out B2−. A2 and B1 land on their own step.
+
+**Candidates checked** (speech: `speechQuality` on production numbers, read-only, 18 learners / 113 lessons; corpus:
+level order):
+
+| Candidate | reliability | growth /30 d | learner conc. | lesson conc. | owner exact / Σ | corpus order |
+|---|---|---|---|---|---|---|
+| **today** | 0.645 | +0.007 | 0.708 | 0.633 | 4/8 / 5 | 0.888 |
+| all anchors from EVKK (voc 15/20/30, cas 5/7/9, ten 1/2/3, err 7.5/4.7/3.3, len 5/6.4/8) | 0.631 | +0.019 | 0.708 | 0.631 | 1/8 / 9 | 0.885 |
+| voc 15/20/30 (also 14/18/22, 12/17/22, 12/20/28, 14/22/30) | 0.628–0.637 | +0.015…0.022 | 0.708–0.723 | 0.631–0.636 | 1–2/8 / 7–9 | 0.895 (15/20/30) |
+| cas 5/7/9 · ten 1/2/3 · len 5/6.4/8 | 0.632–0.658 | +0.005…0.014 | 0.708–0.738 | 0.621–0.634 | 1–2/8 / 7–8 | — |
+| err 9/6.25/4.45 (writing borders) · 7.5/4.7/3.3 (speech-scaled) | 0.677 · 0.630 | −0.001 · −0.006 | 0.723 · 0.738 | 0.643 · 0.649 | 2/8 / 7 · 4/8 / 6 | — |
+| only the B2 end (cas 5/8/9, voc 20/35/40, err 10/6/3.5) | 0.622 | +0.004 | 0.708 | 0.622 | 1/8 / 8 | 0.888 |
+| len 5/7/8.5 | 0.653 | +0.018 | 0.708 | 0.631 | 4/8 / 5 | 0.886 |
+| weights ten 0.05 → voc 0.15 / ten 0 → voc 0.2 / cas 0.1 → voc 0.15 | 0.637–0.645 | +0.014…0.022 | 0.692–0.723 | 0.627–0.640 | 3–4/8 / 6–8 | 0.899–0.909 |
+
+**Verdict: no change.** Every anchor move towards the corpus lifts all our learners by about a third of a step and the
+owner check falls from 4/8 to 1–2/8; weight moves that help the written order (more voc, less ten) make the speech
+learner order or the owner check worse. Only len 5/7/8.5 is „not worse” everywhere, but its gain (+0.008 reliability)
+is inside the noise (90 % range 0.52–0.73), so it is not taken. What EVKK does tell us: (1) the formula orders 1 067
+independent learner texts by CEFR level well (0.888) — it measures a real level signal, not our lesson setup; (2) the B2
+end is compressed — the B2 anchors of cas / ten / voc can move only when there are B2 learners with an owner level;
+(3) ten is the weakest measure in writing too — the first candidate to lose weight at ≥ 30 learners per course.
+Re-run: `python3 tools/speech-calibration/evkk.py download`, then
+`$HOME/KeeleSeppTranscriber/venv/bin/python tools/speech-calibration/evkk.py profile`, then
+`node tools/speech-calibration/evkk.mjs`.
+
+## Informatiivsed mõõdikud (kaalu pole) (2026-12-09)
+
+Owner 2026-12-09 („yes” to the next step of the research arendaja 2026-12-09 23:04): `profile.py` now also records three
+measures that may separate B2 speech from B1+, **without any weight in the level**. They live in
+`analysis.profile.info`, are optional, and change nothing else:
+
+- the profile `version` stays **2** — `profileVersion.js`, `speechLevel.js`, „Kõne areng”, „Kõne tase” and the parent's
+  summary compare and count exactly as before; old v2 profiles simply have no `info` (no backfill, no recalculation);
+- the old measures are byte-for-byte the same (pytest: the same lessons with and without `turn` give the same profile
+  apart from `info`);
+- nothing shows them in the CRM (not even a hidden admin line).
+
+| field | what | research (10 pilot learners A–J, owner levels; EVKK 1 652 texts) |
+|---|---|---|
+| `info.longTurnShare` | % of the learner's own words (not read aloud, not repeated) said in turns of ≥ 20 own words. A turn = the learner's lines with no teacher line between (`turn` from `speechProfile.js` = number of teacher lines before; without it, consecutive lines with the same `prev`). Also `info.turns`, `info.longTurns`. | the only measure where the three B2 learners (70–78 %) are above all others (≤ 57 %); not testable on EVKK (written texts have no turns); leave-one-out not better than today |
+| `info.lexB1Share` | % of the distinct content lemmas (S, V, A, D, known to Vabamorf) with a level that are B1 or higher; a lemma's level = its first occurrence (`word_level`, as `vocabulary.levels`). `null` without leveled lemmas. | best on EVKK (medians A2 9.5 / B1 12 / B2 22 / C1 32 %), but in lessons the topic sets the vocabulary (A2+ = B1+) |
+| `info.b2Connectors` | connectors of `INFO_CONNECTORS` (seega, siiski, seetõttu, kuigi, pealegi, …) per 100 own words | EVKK medians 0 / 0 / 0.4 / 0.8, weak (AUC B1/B2 0.59) |
+
+Why no weight yet: on 10 rated learners a fitted weight is overfitting, and `longTurnShare` depends on how well the
+recogniser splits teacher and learner and on the lesson format (monologue tasks). **Re-check on 2027-01-06**, when the
+owner has rated ≥ 20 learners (`tools/speech-calibration`: `loo.mjs`, `quality.mjs`) and enough new lessons have `info`.
+Only then a weight may be proposed — as a new profile version, its own PR and the owner's yes.
+
+Mac: the measures appear only after the installed copy `~/KeeleSeppTranscriber/app` gets the new `profile.py` and
+`speechProfile.js` (see the PR / PROJECT_STATE entry for the exact commands); lessons before that have no `info`.
+
+## „Salvesta tund klassis”: a classroom lesson on the teacher's device (2026-12-11)
+
+Owner 2026-12-11: a lesson in the classroom (not online) is recorded with ONE button on the teacher's device; the
+student does nothing (no QR, no phone).
+
+- **Where:** the calendar lesson card (`LessonPanel.jsx`) of an individual lesson **today**, for staff, under
+  „Alusta tundi”: „● Salvesta tund klassis” (`ClassroomRecordButton.jsx`). While it records: „Salvestan klassis ·
+  12:34” + „■ Lõpeta”, „laen üles N”. Needs `recordingConsent == true` on the card (otherwise the button is off with
+  the hint). Group lessons: not yet (a recording belongs to one student card).
+- **Recorder (`classroomRecorder.js`):** `getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true,
+  autoGainControl: true } })` → the same `TrackRecorder` as the room (now in `trackRecorder.js`; 5-minute standalone
+  files, `AUDIO_BITS` 32 kbit/s), ONE track `room` → Storage `lessonRecordings/{id}/room_NNN.webm`. It lives outside
+  React: closing the card or opening another CRM page does not stop it; the shell shows a pill „Salvestan klassis ·
+  12:34 · ■ Lõpeta” (`ClassroomRecordingPill.jsx`, hidden while the card itself shows the recording); closing or
+  reloading the tab asks first (`beforeunload`). One recording per tab. State: `classroomRecordingState.js`.
+- **Screen lock:** the Wake Lock API keeps the screen on (asked again when the tab is visible again); without it (or
+  refused) the card says „Hoia ekraan sees — lukus ekraaniga võib salvestus katkeda.” A microphone taken by a call
+  or another app says so at once (`ended` event); the files recorded so far stay.
+- **Document** `lessonRecordings/class_<studentId>_<ms>`: `mode: 'classroom'`, `tracks: ['room']`, `teacherUid`,
+  `teacherName`, `studentId`, `studentUid: ''`, `studentName`, `title`, `language`, `status`, `segments`,
+  `startedAt`, `updatedAt`, and the calendar lesson `scheduleId` + `occurrenceDate` (the same link as a Live
+  invitation's `lesson`). No `invitationId`. `studentUid` is empty on purpose: the student's „Tundi salvestatakse”
+  read rule never matches, the student and the parent see nothing.
+- **Rules (`firestore.rules` `lessonRecordings` create):** two branches. Classroom: `mode == 'classroom'`,
+  `tracks == ['room']`, `studentUid == ''`, no `invitationId`, id `^class_<studentId>_[0-9]+$`, the card's teacher
+  (`teacherUid`/`teacherUids`) or an admin (`teacherCanInviteStudent`), consent on the card. Live: no `mode`, the
+  accepted invitation as before. Update / read / Storage rules unchanged (Storage checks the recording's teacher and
+  `status == 'recording'`, any track name). Emulator: `functions/lesson-recording-emulator.integration.js`
+  („classroom recordings …”), `functions/storage-rules-emulator.integration.js` („classroom recording: room track …”).
+- **School Mac:** transcribes `room` like any track (speaker `room`, shown as „Klass”); separating teacher and
+  student voices is a separate task. Until then the speaking share leaves `room` lines out (`lessonAnalysis`), and
+  „▶ Kuula” plays the `room` file (`clipAt`). `analysis.js` writes no `petLessonStats` without `studentUid`, so the
+  learner's Harjuta gets nothing from classroom lessons yet.
+
+## Kontaktitund: one `room` track, voices separated on the Mac (2026-12-11)
+
+Owner 2026-12-11 („давай сейчас”). A classroom lesson is recorded as one track `room` (`lessonRecordings.mode:
+'classroom'`, `tracks: ['room']`; the site part is a separate task). The Mac transcriber separates the voices fully
+locally and free: sherpa-onnx (`sherpa-onnx-node` 2.0.3, Apache-2.0), pyannote segmentation 3.0 + WeSpeaker ResNet34-LM
+embedding from k2-fsa's GitHub releases (`tools/lesson-transcriber/models/download.sh`, SHA-256 checked). No account,
+no token, no audio leaves the Mac. Code: `diarize.js` (pure parts tested in `diarize.test.js`), `teacherVoice.js`
+(`teacherVoice.test.js`), wiring in `index.js` `roomChunks` / `transcribeSegment`. Details: the transcriber README.
+
+- **Teacher = his web-lesson voice.** Profile = mean speaker embedding of his `teacher` track (same `teacherUid`, 3 newest
+  finished web lessons × 2 files), cached as numbers in `~/KeeleSeppTranscriber/voices/`. In a room file: closest cluster
+  → teacher, the cluster least like him → learner, every other cluster to the nearer of the two.
+- **No profile** → most talk = teacher, carried over to the later files of the same recording; `speakerConfidence: 'low'`.
+- **No models / error / nobody heard** → speaker `room` (summary: „Klass”), never counted as the learner; `'none'`.
+- Each whisper chunk has one speaker, so lines keep their real time (▶ Kuula) and errors come only from `student` lines.
+- New fields on the recording (written by the Mac, admin SDK; rules unchanged): `speakerConfidence`, `diarization`
+  (`model`, `parts[]` with `method`, `clusters`, `teacherMs`, `studentMs`, `bestScore`; numbers only).
+- **Site must** play a `room` segment for ▶ Kuula: `recordingAudio.js` `clipAt` looks for `student`, then `teacher`
+  track — a `room` fallback belongs to the site task.
+
+### Täpsus (simulation, 2026-12-11/12, read-only)
+
+`diarize-eval.js` mixed the teacher and student tracks of real web lessons into one track and compared the separation
+with the separate tracks (10 ms frames where exactly one person speaks; truth = silero VAD per track). 4 lessons of 2
+teachers, 3 five-minute parts each, profile from the teacher's other lessons (6 pieces), clustering threshold 0.9:
+
+| | parts | accuracy | „student” time really the student |
+|---|---|---|---|
+| with profile | 12 | 94.2–99.7 %, mean 97.8 % | 64.8–100 %, mean 93.5 % (64.8 % = a part with only seconds of student speech) |
+| no profile (talk time) | 12 | 11 parts same as above; 1 part flipped (5.3 %) | — |
+
+End to end with whisper (TalTech model) on 2 mixed parts: 64 of 67 lines with a known speaker went to the right person;
+3 wrong words out of 653; every line's time inside its own 5-min file. A fifth lesson was left out: its middle was
+almost silent (student 2 short phrases in 15 min). Speed on the M-series Mac: 12–23 s per 5-min file (whisper itself
+takes longer). Thresholds 0.6 → 0.8 → 0.9: 11–14 → 2–6 clusters, accuracy 94.7–99.3 → 96.5–99.3 → 96.9–99.3 %.
+Limits: a real classroom has room echo, one laptop microphone and maybe several learners — the simulation is two clean
+headset tracks; check the first real kontaktitund by ear.
 
 ## Data and rules
 
@@ -160,6 +676,45 @@ answered, dropped[], doubtful }`; `ANALYSIS_VERSION` stays 7, so old lessons are
   rooms): then the invitation's `roomKey` must equal it and `liveGroupRooms/{groupRoomId}` must exist with the same
   `teacherUid` (`lessonMomentRoomValid`). Students and parents: no access. Tests:
   `functions/lesson-moments-emulator.integration.js` (in `test:emulator`).
+- `petLessonStats/{first part id}` (the learner's pet and Harjuta; written only by the worker, merged so a CRM field
+  added later stays): `{ studentId, studentUid, date, minutes, studentWords, estonianWords, share, longest, lang,
+  practice[], teacherUid?, visibleFrom?, updatedAt }`. Read: staff, or the learner (`studentUid == uid`); parents not.
+  „Harjuta õpilase enda lausetest” (owner 2026-12-09, PR 1 of 3 — the Mac only): `practice` holds at most 6 of the
+  learner's own sentences, chosen as in `errorHomework.js` `ownRows` (`analysis.js` `petPractice` / `practiceProblem`):
+  3–22 words, a fix of at most a third of the line, not unsure, not a teacher's recast, not marked „Pole viga”
+  (`errorReview` of the first part, by key or the same pair), one sentence once, the lesson's main topic (counted
+  without „Pole viga”) first, then in lesson order. Item: `{ said, corrected, key, kind, topic, rule, startMs, span }` —
+  `key` = `errorKey` (the same hash as „Pole viga”; a test compares it with the CRM function), `topic` = the Mac's
+  topic key (`order, cases, form, verb, missing, extra, vocab`), `rule` = the „Miks?” card id in
+  `practice/engine/ruleCards.js` (`order → word-order`, `cases → locatives`, `form → forms`, else `''` = no rule),
+  `span = { said: [from, to), corrected: [from, to) }` word indexes (text split on spaces) of the changed words.
+  `visibleFrom` = the next morning 8:00 Tallinn time after the lesson start; `teacherUid` = the recording's teacher.
+  Old documents (written before 2026-12-09) have only `{ said, corrected }` items and no `visibleFrom`: readers must
+  treat them as visible at once. A lesson is rewritten only when it is analysed again (`backfillPetStats` touches only
+  lessons that never had pet stats).
+  The teacher's switch (PR 2, rules live 2026-12-09): `hidden: { <key>: { byUid, at } }` — the lesson's teacher
+  (`teacherUid`) or an admin, only this field, ≤ 10 keys; written `updateDoc(ref, { 'hidden.<key>': { byUid,
+  at: serverTimestamp() } })`, turned back on with `deleteField()` (`lessonRecordings.js` `setPracticeHidden`).
+  The client (PR 3, 2026-12-09):
+  - Cabinet „Täna” (`practice/engine/ownSentences.js`, `ownSchedule.js`): a lesson item with `key` comes only from
+    `visibleFrom` on, never when `hidden[key]` is set, and only when due on its schedule in
+    `users/{uid}.practice.own` = `{ <key>: { step, next?, done?, at } }` — the day after the lesson, then +3, then +7
+    days (a right answer moves on; „almost” counts as right), then learned; a wrong answer → the next day from step 0.
+    The map is written whole (`presence.saveOwn`, `mergeFields: ['practice.own']`), at most 120 keys. The card
+    „Paranda oma lause”: chip „Sinu lause tunnist · <date>”, his sentence with `span.said` framed; one word changed and
+    ≤ 8 words → pick of 3 (right, his word, one more form of the same word from the generator lexicon, loaded lazily;
+    without it 2), one word in a longer sentence → type the word, more words → tiles / typed as before. After the
+    answer: the whole right sentence, the „Reegel” card of `rule` (`RULE_CARDS`; empty → no rule) and when it comes
+    back. Items without `key` (old documents) work exactly as before; „Minu vead” and the pet's „Paranda” skip hidden
+    and not-yet-visible sentences but keep no schedule.
+  - „Tunni analüüs” (`lesson-recording/OwnPracticeBlock.jsx`, rows in `ownPracticeRows.js`): block „Harjutusse lähevad
+    · N lauset” under the lesson report — said (the error struck out) / right (the fix in green) / topic / task /
+    switch, the model's doubtful fixes and „Pole viga” sentences shown switched off with the reason, „Õpilasele homme
+    <date> kell 8:00”, „Lülita kõik välja”. Switches work for the lesson's teacher or an admin; others see them disabled.
+    Nothing is shown when the lesson has no practice sentences.
+  - „Pole viga” (`lessonRecordings.dismissError`) also sets `hidden.<key>` when that sentence is in the lesson's
+    practice (best effort; the mark is saved either way). „Taasta” does not turn it back on — the switch does.
+  - Labs (fictional data): `/own-lab.html` (the card), `/tunni-lab.html?teacher` (the block).
 - `transcriberStatus/{workerId}`: staff read, written only by the worker (Admin SDK).
 - Storage: `lessonRecordings/{recordingId}/*` written only by the recording teacher while `recording`, audio < 20 MB.
 - Tests: `functions/lesson-recording-emulator.integration.js` (rules; not in `test:emulator`, run it by name),

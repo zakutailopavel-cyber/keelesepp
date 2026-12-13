@@ -59,3 +59,15 @@ describe('server clock', () => {
     expect(serverNow(1000)).toBe(1000);
   });
 });
+
+describe('roomExitReason', () => {
+  it('names why a learner room is no longer shown', async () => {
+    const { roomExitReason } = await import('./invitationModel.js');
+    const before = { id: 'a', status: 'accepted' };
+    expect(roomExitReason({ before, streamError: 'x' })).toBe('listener error');
+    expect(roomExitReason({})).toBe('invitation gone from list');
+    expect(roomExitReason({ before: { id: 'a', status: 'pending' } })).toBe('status pending');
+    expect(roomExitReason({ before, now: { id: 'b', status: 'pending' }, routeId: 'a' })).toBe('another invitation (pending)');
+    expect(roomExitReason({ before, now: before })).toBe('route lost ?invitation');
+  });
+});

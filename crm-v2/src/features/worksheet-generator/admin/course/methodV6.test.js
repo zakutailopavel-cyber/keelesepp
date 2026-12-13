@@ -16,12 +16,12 @@ import BASELINE from './methodV6Baseline.json';
 //   node tools/course-audit/method-v6.mjs --course b1 --module 13
 
 // the EKI level forms for the lexical profile (G22), read as the runner reads them (cwd = crm-v2)
-const FORMS = Object.fromEntries(['A1', 'A2', 'B1', 'B2'].map((l) => [l, new Set(String(JSON.parse(fs.readFileSync(`src/features/worksheet-studio/didactics/levelForms.${l}.json`, 'utf8')).forms || '').split('\n'))]));
+const FORMS = Object.fromEntries(['A1', 'A2', 'B1', 'B2', 'C1'].map((l) => [l, new Set(String(JSON.parse(fs.readFileSync(`src/features/worksheet-studio/didactics/levelForms.${l}.json`, 'utf8')).forms || '').split('\n'))]));
 
 describe('strictModulesV6.json', () => {
-  it('lists A2, B1 and B2 modules of the right course that are v5 modules too', () => {
-    expect(Object.keys(STRICT_V6).sort()).toEqual(['a2', 'b1', 'b2']);
-    for (const course of ['a2', 'b1', 'b2']) {
+  it('lists A2, B1, B2, C1 and English B2 modules of the right course that are v5 modules too', () => {
+    expect(Object.keys(STRICT_V6).sort()).toEqual(['a2', 'b1', 'b2', 'c1', 'enb2']);
+    for (const course of ['a2', 'b1', 'b2', 'c1', 'enb2']) {
       for (const id of STRICT_V6[course]) {
         const mod = COURSE_MODULES.find((m) => m.MODULE.id === id);
         expect(mod, `${id} is not a course module`).toBeTruthy();
@@ -30,10 +30,11 @@ describe('strictModulesV6.json', () => {
       }
     }
   });
-  it('every strict module passes the v6 gates G14–G25', () => {
+  it('every strict module passes the v6 gates G14–G26', () => {
     const ids = Object.values(STRICT_V6).flat();
     const problems = COURSE_MODULES.filter((m) => ids.includes(m.MODULE.id))
-      .flatMap((m) => methodV6Problems(methodV5Input(m), { forms: FORMS }).map((p) => `${m.MODULE.id} ${p.lessonId} ${p.phase} ${p.gate}: ${p.text}`));
+      // English (enb2) has no EKI lexical profile: measured as the runner measures it (docs/EN_V6_PLAN.md §3)
+      .flatMap((m) => methodV6Problems(methodV5Input(m), { forms: ['en', 'enb2'].includes(m.MODULE.course) ? null : FORMS }).map((p) => `${m.MODULE.id} ${p.lessonId} ${p.phase} ${p.gate}: ${p.text}`));
     expect(problems).toEqual([]);
   });
 });
@@ -45,7 +46,8 @@ describe('methodV6Baseline.json: the retrofit backlog of the v5 modules', () => 
     Object.keys(BASELINE).forEach((id) => expect(COURSE_MODULES.some((m) => m.MODULE.id === id), id).toBe(true));
   });
   it.each(listed.map((m) => [m.MODULE.id, m]))('%s does not grow (lower it with method-v6.mjs --retrofit --write-baseline)', (id, m) => {
-    const { total } = methodV6Report(m, { forms: FORMS });
+    // English (en, enb2; docs/EN_V6_PLAN.md) is measured as the runner measures it: no Estonian lexical profile
+    const { total } = methodV6Report(m, { forms: ['en', 'enb2'].includes(m.MODULE.course) ? null : FORMS });
     expect(total, `${id}: ${total} v6 violations, baseline ${BASELINE[id].total}`).toBeLessThanOrEqual(BASELINE[id].total);
   });
 });
@@ -205,6 +207,108 @@ describe('the course-specific v6 gates', () => {
   it('G20 B2: the control is not lighter than the lessons (≥ 150 s, paraphrased gap answers)', () => {
     const listen = B.listening('075_d_listen', 'Kuula.', 'Kuula ja kirjuta.', ['Torm oli öösel ja kask kukkus.'], ['Öösel oli [torm].', 'Kukkus [kask].']);
     expect(b2((l) => { l['a2b1-075'].sheets.discover.blocks.push(listen); })).toContain('G20-level');
+  });
+  // C1 süvakursus (docs/C1_V6_PLAN.md): an upper course like B2, with the EKI profile A1–C1
+  const asC1 = (input) => {
+    input.course = 'c1'; input.id = 'est-c1-module-05';
+    Object.values(input.lessons).forEach((l) => Object.values(l.sheets).forEach((s) => {
+      s.meta.level = 'C1';
+      // G26: the Harjuta form task ends with „Sinu kord” (the learner's own line)
+      s.blocks.filter((b) => b.type === 'gaps').forEach((b) => { b.data.sentences += '\nSinu kord: minu töös jäi koosolek haiguse [tõttu] ära.'; });
+    }));
+    return input;
+  };
+  const c1 = (fn, opts) => { const input = asC1(cleanB1()); fn(input.lessons); return codes(input, opts); };
+  it('C1: no pronunciation corner, a 25-word ceiling, the B2 draft + revision and control level', () => {
+    expect(c1(() => {})).toEqual([]);
+    expect(c1((l) => { l['a2b1-071'].sheets.discover.blocks.pop(); })).not.toContain('G23-pron');
+    const mid = 'Loe tekst läbi ja vasta küsimustele ühe-kahe sõnaga, siis räägi paarilisega, mida sa tormist tead ja miks see oli.';
+    expect(c1((l) => { l['a2b1-071'].n = 21; blockOf(l, 'a2b1-071', 'discover', '071_d_read').data.instruction = mid; })).not.toContain('G22-instruction');
+    const long = 'Loe tekst läbi ja vasta küsimustele ühe-kahe sõnaga, aga enne seda räägi paarilisega, mida sa tormist tead ja mida sinu pere tormi ajal tavaliselt kodus teeb ja miks see oluline on.';
+    expect(c1((l) => { blockOf(l, 'a2b1-071', 'discover', '071_d_read').data.instruction = long; })).toContain('G22-instruction');
+    const letter = B.letter('071_t_home', 'Kiri.', 'Kirjuta kiri. Harjuta → moodul 15.', '', '', [220, 260]);
+    expect(c1((l) => { l['a2b1-071'].sheets.transfer.blocks[3] = homeTask(letter); })).toEqual(expect.arrayContaining(['G16-draft', 'G16-revision']));
+    const listen = B.listening('075_d_listen', 'Kuula.', 'Kuula ja kirjuta.', ['Torm oli öösel ja kask kukkus.'], ['Öösel oli [torm].', 'Kukkus [kask].']);
+    expect(c1((l) => { l['a2b1-075'].sheets.discover.blocks.push(listen); })).toContain('G20-level');
+  });
+  it('G26 C1 Harjuta = situation + construction: no text recall, a form task, „Sinu kord”', () => {
+    const practice = (l) => l['a2b1-071'].sheets.practice.blocks;
+    const recall = B.truefalse('071_p_tf', 'Õige või vale?', 'Märgi tekstist.', [['Tormi ajal oli koolis tund.', false]]);
+    expect(c1((l) => { practice(l).push(recall); })).toContain('G26-recall');
+    expect(c1((l) => { practice(l).splice(1, 1); })).toContain('G26-form');
+    expect(c1((l) => { const g = practice(l).find((b) => b.type === 'gaps'); g.data.sentences = g.data.sentences.split('\n').filter((x) => !/Sinu kord/.test(x)).join('\n'); })).toContain('G26-turn');
+    expect(GATES_V6.G26).toMatch(/Sinu kord/);
+  });
+  it('G26 A2 / B1 / B2 Harjuta: no text recall and a form task; „Sinu kord” in A2 (B1 / B2 get it module by module)', () => {
+    const recall = B.truefalse('071_p_tf', 'Õige või vale?', 'Märgi tekstist.', [['Tormi ajal oli koolis tund.', false]]);
+    const quiz = B.choice('071_p_quiz', 'Vali.', 'Vali tekstist õige vastus.', [['Mis kukkus katusele?', 'kask', 'mänd']]);
+    expect(edit((l) => { l['a2b1-071'].sheets.practice.blocks.push(recall); })).toContain('G26-recall');
+    expect(edit((l) => { l['a2b1-071'].sheets.practice.blocks.push(quiz); })).toContain('G26-recall');
+    expect(b2((l) => { l['a2b1-071'].sheets.practice.blocks.push(recall); })).toContain('G26-recall');
+    expect(edit((l) => { l['a2b1-071'].sheets.practice.blocks = l['a2b1-071'].sheets.practice.blocks.filter((b) => b.type !== 'gaps'); })).toContain('G26-form');
+    // the pronunciation corner (minimal pairs) and a declared situation task are not text recall
+    const pron = { ...quiz, id: '071_p_pron', data: { ...quiz.data, title: 'Hääldusnurk: lühike või pikk?', pronunciation: 'välted' } };
+    const who = { ...quiz, id: '071_p_who', data: { ...quiz.data, situation: true } };
+    expect(edit((l) => { l['a2b1-071'].sheets.practice.blocks.push(pron); })).not.toContain('G26-recall');
+    expect(edit((l) => { l['a2b1-071'].sheets.practice.blocks.push(who); })).not.toContain('G26-recall');
+    // the Avasta sheet keeps its reading and listening questions
+    expect(edit((l) => { l['a2b1-071'].sheets.discover.blocks.push(recall); })).not.toContain('G26-recall');
+    // „Sinu kord”: asked in A2 (and C1), not yet in B1 / B2
+    expect(edit(() => {})).not.toContain('G26-turn');
+    expect(b2(() => {})).not.toContain('G26-turn');
+    const a2 = (fn) => { const input = cleanB1(); input.course = 'a2'; input.id = 'a2-module-15'; fn(input.lessons); return codes(input); };
+    expect(a2(() => {})).toContain('G26-turn');
+    expect(a2((l) => { Object.values(l).flatMap((x) => x.sheets.practice?.blocks || []).filter((b) => b.type === 'gaps').forEach((b) => { b.data.sentences += '\nSinu kord: Ma lähen [poodi|kinno] … (sina ise)'; }); })).not.toContain('G26-turn');
+  });
+  // English (docs/EN_V6_PLAN.md §4 p. 3, „EN gates” 2026-12-09): the synthetic module renamed to English lessons
+  const asEnglish = (input, course, stage) => {
+    const prefix = course === 'enb2' ? 'en-b2' : `en-${stage}`;
+    input.course = course; input.id = `${prefix}-module-15`;
+    input.lessons = Object.fromEntries(Object.entries(input.lessons).map(([id, l]) => [id.replace('a2b1', prefix), l]));
+    Object.values(input.lessons).forEach((l) => Object.values(l.sheets).forEach((s) => {
+      s.meta.level = course === 'enb2' ? 'B2' : stage.toUpperCase();
+      s.blocks.filter((b) => b.data?.pronunciation).forEach((b) => { b.data.pronunciation = 'stress'; });
+      s.blocks.filter((b) => b.type === 'gaps').forEach((b) => { b.data.sentences += '\nYour turn: I stayed at home [because of] the storm.'; });
+    }));
+    return input;
+  };
+  const english = (course, stage, fn) => { const input = asEnglish(cleanB1(), course, stage); fn(input.lessons); return codes(input); };
+  it('English B2 (enb2): an upper course — no pronunciation corner, 25-word instructions, „Your turn”', () => {
+    expect(english('enb2', 'b2', () => {})).toEqual([]);
+    expect(english('enb2', 'b2', (l) => { l['en-b2-071'].sheets.discover.blocks.pop(); })).not.toContain('G23-pron');
+    const mid = 'Read the text and answer the questions in one or two words, then tell your partner what you know about storms.';
+    expect(english('enb2', 'b2', (l) => { blockOf(l, 'en-b2-071', 'discover', '071_d_read').data.instruction = mid; })).not.toContain('G22-instruction');
+    const letter = B.letter('071_t_home', 'Letter.', 'Write a letter. Harjuta → module 15.', '', '', [180, 220]);
+    expect(english('enb2', 'b2', (l) => { l['en-b2-071'].sheets.transfer.blocks[3] = homeTask(letter); })).toEqual(expect.arrayContaining(['G16-draft', 'G16-revision']));
+    const noTurn = (l) => { const g = l['en-b2-071'].sheets.practice.blocks.find((b) => b.type === 'gaps'); g.data.sentences = g.data.sentences.split('\n').filter((x) => !/Your turn/.test(x)).join('\n'); };
+    expect(english('enb2', 'b2', noTurn)).toContain('G26-turn');
+  });
+  it('English A2 / B1 (en): the English pronunciation corner, ceilings A2 ≤ 12 and B1 ≤ 18 words', () => {
+    expect(english('en', 'b1', () => {})).toEqual([]);
+    expect(english('en', 'b1', (l) => { l['en-b1-071'].sheets.discover.blocks.pop(); })).toContain('G23-pron');
+    // the Estonian strand does not count on an English sheet
+    expect(english('en', 'b1', (l) => { blockOf(l, 'en-b1-071', 'discover', '071_d_pron').data.pronunciation = 'välted'; })).toContain('G23-pron');
+    expect(V6.enPronunciation).toEqual(['stress', 'weak-forms', 'endings', 'intonation']);
+    const fifteen = 'Read the text and answer each question in one or two words, then check with your partner.';
+    expect(english('en', 'b1', (l) => { blockOf(l, 'en-b1-071', 'discover', '071_d_read').data.instruction = fifteen; })).not.toContain('G22-instruction');
+    expect(english('en', 'a2', (l) => { blockOf(l, 'en-a2-071', 'discover', '071_d_read').data.instruction = fifteen; })).toContain('G22-instruction');
+  });
+  it('English controls: G21 reads „no part may be 0 points”; G25 names „My English network”', () => {
+    const intro = (line) => (l) => { blockOf(l, Object.keys(l).find((id) => id.endsWith('075')), 'discover', '075_d_intro').data.text = line; };
+    expect(english('en', 'b1', intro('Our target: 80 % in every part, and no part may be 0 points.'))).not.toContain('G21-zero');
+    expect(english('en', 'b1', intro('Our target: 80 % in every part.'))).toContain('G21-zero');
+    const input = asEnglish(cleanB1(), 'en', 'b1');
+    Object.values(input.lessons).forEach((l) => Object.values(l.sheets).forEach((s) => s.blocks.forEach((b) => { if (b.data) delete b.data.mediaLog; })));
+    expect(methodV6Problems(input).find((p) => p.code === 'G25-media')?.text).toMatch(/My English network/);
+  });
+  it('C1: words of the EKI C1 list are within the level, for B2 they are not', () => {
+    const rare = ['kahjukäsitleja', 'katkestusteade', 'omavalitsused', 'tekstiilijäätmed'];
+    // every other word (and no part of a rare compound) is A1
+    const forms = { A1: { has: (w) => !rare.some((r) => r.includes(w)) }, A2: new Set(), B1: new Set(), B2: new Set(), C1: new Set(rare) };
+    const passage = (l) => { blockOf(l, 'a2b1-071', 'discover', '071_d_read').data.passage = text(`${'üks kaks kolm neli viis kuus seitse kaheksa üheksa kümme '.repeat(2)}${rare.join(' ')}`); };
+    const beyond = (input) => { passage(input.lessons); return methodV6Problems(input, { forms }).filter((p) => p.code === 'G22-lexis').map((p) => p.text).join(' '); };
+    expect(beyond(asB2(cleanB1()))).toContain('kahjukäsitleja');
+    expect(beyond(asC1(cleanB1()))).not.toContain('kahjukäsitleja');
   });
   it('A2: 12-word instructions', () => {
     const input = cleanB1();

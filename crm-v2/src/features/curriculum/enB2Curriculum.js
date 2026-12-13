@@ -9,7 +9,7 @@
 export const EN_B2_CURRICULUM_ID = 'en-b2-v1';
 export const EN_B2_CURRICULUM_TITLE = 'KeeleSepp English B2';
 export const EN_B2_LEVEL = 'English B2';
-export const EN_B2_VERSION = '2026-11-03.2';
+export const EN_B2_VERSION = '2026-12-11.1';
 export const EN_B2_LESSONS = 50;
 
 // the module plan (§5): title, stage, the module's goal; `lessons`: [title, focus] as each module is written
@@ -21,9 +21,27 @@ export const EN_B2_MODULES = Object.freeze([
     ['Leaving home', 'young people leaving home in Estonia and Europe (Eurostat 2023, exam reading task 2); question tags; a topic-card monologue and a photo comparison (exam speaking tasks 2 and 1); an opinion piece.'],
     ['Diagnostic: where am I?', 'a short diagnostic in the English state exam\'s form: three listening tasks, reading and language tasks, a letter and both speaking tasks; places the learner on the B1/B2 line.'],
   ] },
-  { number: 2, title: 'Learning and work', stage: 'English B1+', goal: 'School systems, studying abroad, careers, a CV and an interview; future forms, gerund vs infinitive.', lessons: [] },
-  { number: 3, title: 'Living with nature', stage: 'English B1+', goal: 'Climate, Estonian nature and sustainable consumption; all conditionals, mixed conditionals, wish and if only.', lessons: [] },
-  { number: 4, title: 'Science around us', stage: 'English B2-', goal: 'Discoveries, medicine, Estonian science and technology; the passive in all tenses, have something done.', lessons: [] },
+  { number: 2, title: 'Learning and work', stage: 'English B1+', goal: 'School systems, studying abroad, careers, a CV and an interview; future forms, gerund vs infinitive.', lessons: [
+    ['Many roads into work', 'school systems and roads into work in Estonia, Finland and Germany (topic page); the future continuous, future perfect and be about to; an interview for a summer programme; exam listening task 1 (heard once).'],
+    ['Applying for a place', 'a radio interview on what makes an application stand out; stop / remember / try + -ing or to; an application letter to a summer camp (exam writing task 1); exam reading task 4 (open cloze).'],
+    ['Will a robot take my job?', 'an article on automation and lifelong learning (exam reading task 2 length); the complex object (want / expect / let someone (to) do); a topic-card talk (exam speaking task 2); word formation (exam reading task 6).'],
+    ['Explaining it simply', 'an interview on work experience week (exam listening task 3); a formal school notice explained to a younger pupil (mediation); the module\'s forms together; a short guide.'],
+    ['Module check: learning and work', 'one task of each exam part on learning and work: listening task 1, reading task 4, a 120-word letter and a topic card, with the parallel of the cold task of lesson 6.'],
+  ] },
+  { number: 3, title: 'Living with nature', stage: 'English B1+', goal: 'Climate, Estonian nature and sustainable consumption; all conditionals, mixed conditionals, wish and if only.', lessons: [
+    ['A greener way to live?', 'nature, climate and energy (topic page); conditionals 0–III; a report on two pie charts comparing pupils and parents (exam writing task 2, report); exam listening task 5 (a talk on a bog).'],
+    ['The forest we argue about', 'an article on the forest debate (exam reading task 2 length); mixed conditionals; words in bold in context (exam reading task 5.2); a debate on clear-cutting.'],
+    ['Buy less, live better?', 'a radio interview on a year of buying nothing new; unless / provided / as long as; a multiple-choice cloze on repair cafés (exam reading task 1); a ranking task.'],
+    ['A greener school', 'a school green audit; wish / if only / would rather; two photos (exam speaking task 1); a school eco-plan presented to the class council (project).'],
+    ['Module check: living with nature', 'one task of each exam part on people and the environment: listening task 5, reading task 5.2, a short report and two photos, with the parallel of the cold task of lesson 11.'],
+  ] },
+  { number: 4, title: 'Science around us', stage: 'English B2-', goal: 'Discoveries, medicine, Estonian science and technology; the passive in all tenses, have something done.', lessons: [
+    ['Science you use every day', 'everyday science and Estonian research (topic page); the passive in all tenses; a science presenter\'s answers and the questions (exam listening task 4); explaining an invention to younger pupils.'],
+    ['Two discoveries', 'penicillin and Öpik\'s comet cloud, two texts in a jigsaw; it is said / is believed to (have done); a gapped text on how medicines are tested (exam reading task 5.1).'],
+    ['Meet a scientist', 'a radio interview at a gene centre; have / get something done; word formation (exam reading task 6); interviewing a scientist; a letter to a research lab (exam writing task 1).'],
+    ['What does our class think about science?', 'a survey report on trust in science; the passive with modals, present and past; a topic card (exam speaking task 2); a class survey.'],
+    ['Module check: science around us', 'one task of each exam part on science and technology: listening task 4, reading task 5.1, a 120-word letter and a topic card, with the parallel of the cold task of lesson 16.'],
+  ] },
   { number: 5, title: 'Media and truth', stage: 'English B2-', goal: 'News, social media, fact and persuasion, AI and data; reported speech and reporting verbs.', lessons: [] },
   { number: 6, title: 'Estonia in the world', stage: 'English B2-', goal: 'The e-state, the EU, migration and Estonia\'s image; relative and participle clauses, articles; full mock 1.', lessons: [] },
   { number: 7, title: 'Culture and creativity', stage: 'English B2', goal: 'Books, film, music and art, comparing works; modal perfects, adjective order and intensifiers.', lessons: [] },

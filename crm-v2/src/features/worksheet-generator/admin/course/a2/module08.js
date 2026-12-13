@@ -881,6 +881,7 @@ export const LESSONS = withShapes({
         'Ma tulen pärast [tööd]. (töö)',
         'Kell kümme on mulle liiga vara. Kas saab [hiljem]? (hilja)',
         'Kell viis on liiga hilja. Kas saab [varem]? (vara)',
+        'Sinu kord: millal sulle arsti juurde minna sobib? Mulle sobib pärast [tööd|kooli|lõunat|trenni|tundi]. (sina ise)',
       ], '', 'half'), { task: 'G08' })),
       teach(tag(v6(B.choice('036_p_pron', 'Hääldusnurk: tundi või tunni?', 'Kuula sõna, vali õige. Siis ütle lause kaasa.', [
         ['Sõna 1', 'tundi', 'tunni'],
@@ -975,6 +976,7 @@ export const LESSONS = withShapes({
         'Telefoniga ei tohi valjusti [rääkida]. (rääkima)',
         'Fotot ei pea kaasa [tooma]. (tuua)',
         'Kas siin [tohib] pildistada? (tohtima)',
+        'Sinu kord: mida sa pead homme tegema? Ma pean homme [töötama|õppima|minema|tulema|tegema|maksma|helistama|ostma] … (sina ise)',
       ], '', 'half'), { task: 'G03' })),
       teach(tag(v6(B.choice('037_p_pron', 'Hääldusnurk: küsimus või reegel?', 'Kuula lauset. Vali: küsimus või reegel. Siis korda.', [
         ['Lause 1', 'küsimus', 'reegel'],
@@ -1063,6 +1065,7 @@ export const LESSONS = withShapes({
         '[Tooge] homme ka foto. (tooma)',
         '[Ärge] [unustage] allkirja! (ära unusta)',
         '[Valige] endale arst. (valima)',
+        'Sinu kord: sa töötad kassas. Ütle kliendile üks palve teie-vormis. Palun [tulge|oodake|istuge|täitke|kirjutage|võtke|andke|helistage|makske] … (sina ise)',
       ], '', 'half'), { task: 'G05' })),
       teach(half(v6(tag(B.dictation('038_p_dict', 'Etteütlus ja varjutamine: juhised.', 'Kuula, räägi kaasa ja kirjuta lause.', [
         'Palun täitke see vorm.',
@@ -1138,6 +1141,7 @@ export const LESSONS = withShapes({
         'Kas te saate arve e-posti [saata]? (saatma)',
         'Ma tulin poodi uut telefoni [vaatama]. (vaadata)',
         'Mulle ei meeldi telefoniga kaua [oodata]. (ootama)',
+        'Sinu kord: mida sa tahad sel nädalal teha? Ma tahan [puhata|osta|lugeda|minna|sõita|õppida|vaadata|teha|magada] … (sina ise)',
       ], '', 'half'), { task: 'G02' })),
       teach(tag(v6(B.choice('039_p_pron', 'Hääldusnurk: õ, ü, ä.', 'Kuula ja vali õige sõna. Siis räägi kaasa.', [
         ['Sõna 1', 'kõik', 'kiik'],

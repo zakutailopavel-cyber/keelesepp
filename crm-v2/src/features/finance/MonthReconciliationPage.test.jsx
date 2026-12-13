@@ -44,6 +44,16 @@ function setup(user = admin, overrides = {}) {
 }
 
 describe('MonthReconciliationPage', () => {
+  it('opens without waiting for the cash box (a server function that can wake up slowly)', async () => {
+    let release = () => {};
+    const slow = new Promise((resolve) => { release = resolve; });
+    setup(admin, { financeRepository: { cashSummary: vi.fn(() => slow), recordPayment: vi.fn(), recordTeacherCash: vi.fn(), allocateBankTransaction: vi.fn() } });
+    expect(await screen.findByRole('list', { name: 'Ei klapi' })).toBeInTheDocument();
+    expect(screen.getByText(/Laen kassat/)).toBeInTheDocument();
+    release({ entries: [] });
+    await waitFor(() => expect(screen.queryByText(/Laen kassat/)).toBeNull());
+  });
+
   it('shows one number, only the students that do not match, and the matched ones folded into one line', async () => {
     setup();
     const list = await screen.findByRole('list', { name: 'Ei klapi' });

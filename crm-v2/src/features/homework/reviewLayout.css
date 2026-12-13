@@ -83,3 +83,5 @@
 .paper-form__row{display:grid;grid-template-columns:minmax(0,1fr) 80px 80px auto;gap:8px;align-items:end}
 .paper-form__row .icon-button{margin-bottom:6px}
 @media(max-width:650px){.paper-form__row{grid-template-columns:minmax(0,1fr) 64px 64px auto}}
+.learner-text__send { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.learner-text__check { display: flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--gray-600); } .learner-text__check input { width: auto; margin: 0; }

@@ -1,63 +1,13 @@
-/* global MediaRecorder, MediaStream, Blob, setInterval, clearInterval, setTimeout */
+/* global MediaRecorder, setInterval, clearInterval, setTimeout */
 import { useEffect, useRef, useState } from 'react';
 import { Circle, FileText, Square } from 'lucide-react';
 import { Button } from '../../components/ui/index.js';
-import { lessonRecordingsService, SEGMENT_MS } from '../../services/firebase/lessonRecordings.js';
+import { lessonRecordingsService } from '../../services/firebase/lessonRecordings.js';
+import { AUDIO_BITS, TrackRecorder, clock } from './trackRecorder.js';
 import { Transcript } from './TranscriptView.jsx';
 import './lessonRecording.css';
 
-function pickMime() {
-  if (typeof MediaRecorder === 'undefined') return '';
-  return ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find((m) => MediaRecorder.isTypeSupported?.(m)) || '';
-}
-const clock = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-
-// speech needs far less than music: 32 kbit/s Opus keeps the transcript as good and the files ~4× smaller
-export const AUDIO_BITS = 32000;
-
-// One audio track recorded in standalone 5-minute files (each file plays and transcribes on its own).
-// `nextSeq` numbers the files per track across restarts (reconnect, another microphone), so a restarted track never
-// overwrites an uploaded file (Storage allows overwrites while the recording is open).
-class TrackRecorder {
-  constructor({ track, stream, t0, onSegment, nextSeq }) {
-    this.track = track; this.t0 = t0; this.onSegment = onSegment; this.nextSeq = nextSeq; this.stopped = false;
-    this.stream = new MediaStream(stream.getAudioTracks());
-    this.mime = pickMime();
-    this.next();
-    this.timer = setInterval(() => this.rotate(), SEGMENT_MS);
-  }
-  next() {
-    const rec = new MediaRecorder(this.stream, { ...(this.mime ? { mimeType: this.mime } : {}), audioBitsPerSecond: AUDIO_BITS });
-    const chunks = [];
-    const startMs = Date.now() - this.t0;
-    const seq = this.nextSeq();
-    rec.ondataavailable = (e) => { if (e.data?.size) chunks.push(e.data); };
-    rec.onstop = () => {
-      const blob = new Blob(chunks, { type: rec.mimeType || this.mime || 'audio/webm' });
-      this.onSegment({ track: this.track, seq, blob, startMs, durationMs: Date.now() - this.t0 - startMs });
-    };
-    rec.start();
-    this.rec = rec;
-  }
-  rotate() {
-    if (this.stopped) return;
-    const old = this.rec;
-    this.next();
-    if (old?.state === 'recording') old.stop();
-  }
-  // „Tekst kohe”: close the current file now (and start the 5-minute clock again)
-  cutNow() {
-    if (this.stopped) return;
-    clearInterval(this.timer);
-    this.rotate();
-    this.timer = setInterval(() => this.rotate(), SEGMENT_MS);
-  }
-  stop() {
-    this.stopped = true;
-    clearInterval(this.timer);
-    if (this.rec?.state === 'recording') this.rec.stop();
-  }
-}
+export { AUDIO_BITS };
 
 // Teacher control in the lesson room. Needs the student's consent on the student card.
 // `auto`: recording starts by itself as soon as the teacher's microphone is on and stops (files closed) when the call
@@ -74,6 +24,7 @@ export default function RoomRecorder({
   const ctx = useRef({ id: '', t0: 0, teacher: null, student: null, uploads: [], seq: { teacher: 0, student: 0 } });
   const recorder = (track, stream) => new TrackRecorder({
     track, stream, t0: ctx.current.t0, onSegment: upload,
+    onFail: () => { if (alive.current) setError(track === 'teacher' ? 'Salvestus katkes: mikrofoni ei saanud kasutada. Kontrolli mikrofoni ja alusta uuesti.' : 'Õpilase heli salvestus katkes.'); },
     nextSeq: () => { const c = ctx.current; const value = c.seq[track]; c.seq[track] = value + 1; return value; },
   });
 

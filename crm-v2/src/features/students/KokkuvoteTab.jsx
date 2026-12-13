@@ -1,0 +1,226 @@
+import { ArrowRight, Copy } from 'lucide-react';
+import SpeechGrowthBlock from '../lesson-recording/SpeechGrowthBlock.jsx';
+import { useMemo, useState } from 'react';
+import { Button, Card, LoadingState, Modal } from '../../components/ui/index.js';
+import { useAsyncData } from '../../hooks/useAsyncData.js';
+import { homeworkService } from '../../services/firebase/homework.js';
+import { lessonRecordingsService } from '../../services/firebase/lessonRecordings.js';
+import { libraryService } from '../../services/firebase/library.js';
+import { petsService } from '../../services/firebase/pets.js';
+import { presenceService } from '../../services/firebase/presence.js';
+import { studentWordsService } from '../../services/firebase/studentWords.js';
+import { extractCourseItems } from '../practice/engine/extract.js';
+import { practiceCourseFor } from '../practice/studentPractice.js';
+import { COURSE_LOADERS } from '../worksheet-generator/admin/course/courseLoaders.js';
+import { describeAutoErrors } from '../worksheet-studio/engine/errorText.js';
+import { REVIEW_KIND, TAG_LABEL, courseSegments, evidenceLine, shortDate, speakingFromSpeech, trendOf } from './kokkuvoteView.js';
+import { buildStudentSummary } from './studentSummary.js';
+import { buildBrainSummary } from './brainSummary.js';
+import { forSubject, itemsOfSubject, studentForSubject, summarySubject } from './kokkuvoteSubject.js';
+import BrainBlock from './BrainBlock.jsx';
+import StudentPictureCard from '../learner/StudentPictureCard.jsx';
+import { studentPicture } from '../learner/studentPicture.js';
+import { occurrencesForDates, shiftDate, toIsoDate } from '../calendar/calendarView.js';
+import './kokkuvote.css';
+
+// the same reads the card already makes („Areng”, „Õpilase pilt”, „Õpilase hinnang”); nothing is written.
+// recordings: a teacher gets only their own (listForStudent filters by teacherUid unless isAdmin).
+const kokkuvoteRepository = {
+  assignments: (studentId) => homeworkService.listWorksheetAssignmentsByStudentIds([studentId]),
+  recordings: ({ studentId, user, isAdmin }) => lessonRecordingsService.listForStudent({ studentId, user, isAdmin }),
+  stats: (studentId) => petsService.lessonStatsForStudents([studentId]),
+  words: (studentId) => studentWordsService.listForStudent(studentId),
+  presence: (studentId) => presenceService.forStudent(studentId),
+  curriculum: () => libraryService.listCurriculum(),
+  // Harjuta course items of his course; buildStudentSummary keeps only the lessons already held (coveredPool).
+  // The course file loads only when this tab opens.
+  courseItems: async (course) => (course && COURSE_LOADERS[course] ? extractCourseItems(course, (await COURSE_LOADERS[course]()).MODULES) : []),
+};
+
+/**
+ * „Kokkuvõte” (owner 2026-12-08, mockup docs/review/kokkuvote-mockup-2026-12.html): ONLY renders buildStudentSummary().
+ * `lessons` = the card's lessons of the chosen subject (a teacher's are already only their own); `keep` = the card's
+ * filter of a teacher's own works on a shared child.
+ */
+// the calendar weeks looked ahead for the next lesson and the next check
+const AHEAD_DAYS = 42;
+
+export default function KokkuvoteTab({ student: card, lessons: cardLessons = [], schedule: cardSchedule = [], subject: chosenSubject = '', user, isAdmin = false, keep = null, homeworkApi, recordingApi, repository = kokkuvoteRepository, now }) {
+  const studentId = card?.id;
+  // one subject at a time (kontrollija 2026-12-09, B3): the chosen one, or the main one of a card with several
+  const subject = summarySubject(card, chosenSubject);
+  const student = useMemo(() => studentForSubject(card, subject), [card, subject]);
+  const lessons = useMemo(() => (subject && !chosenSubject ? itemsOfSubject(cardLessons, subject, card) : cardLessons), [cardLessons, subject, chosenSubject, card]);
+  const schedule = useMemo(() => (subject && !chosenSubject ? itemsOfSubject(cardSchedule, subject, card) : cardSchedule), [cardSchedule, subject, chosenSubject, card]);
+  const course = practiceCourseFor(student, lessons);
+  // the card gives a new `lessons` array on every render: the reads depend only on the learner, the user and the course
+  const state = useAsyncData(async () => {
+    const settle = (fn) => Promise.resolve().then(fn).catch(() => null);
+    const listAssignments = homeworkApi?.listWorksheetAssignmentsByStudentIds ? () => homeworkApi.listWorksheetAssignmentsByStudentIds([studentId]) : () => repository.assignments(studentId);
+    const listRecordings = recordingApi?.listForStudent ? () => recordingApi.listForStudent({ studentId, user, isAdmin }) : () => repository.recordings({ studentId, user, isAdmin });
+    const [assignments, recordings, stats, words, presence, curriculum, items] = await Promise.all([
+      settle(listAssignments), settle(listRecordings), settle(() => repository.stats(studentId)), settle(() => repository.words(studentId)),
+      settle(() => repository.presence?.(studentId)), settle(() => repository.curriculum?.()), settle(() => repository.courseItems?.(course)),
+    ]);
+    return {
+      assignments: assignments || [], recordings: recordings || [], stats: stats || [], words: words || [],
+      practice: presence?.practice || null, hasAccount: typeof presence?.hasAccount === 'boolean' ? presence.hasAccount : null, curriculum: curriculum || [], items: items || [],
+      partial: [assignments, recordings, stats, words].some((item) => item === null),
+      loadedAt: Date.now(),
+    };
+  }, [homeworkApi, isAdmin, recordingApi, repository, studentId, course, user?.uid]);
+
+  const view = useMemo(() => {
+    if (!state.data) return null;
+    const kept = keep ? state.data.assignments.filter(keep) : state.data.assignments;
+    const { assignments, recordings, words, practice } = forSubject({ subject, student: card, lessons, assignments: kept, recordings: state.data.recordings, words: state.data.words, practice: state.data.practice, curriculum: state.data.curriculum });
+    // Harjuta activity = practice.learnDays (every finished step, word or sentence); practice.days is only the old
+    // „Minu vead” days (progress.js) — kontrollija 2026-12-09, B1
+    const harjuta = { stats: state.data.stats, words, grammar: practice?.grammar || null, days: practice?.learnDays || [], items: state.data.items };
+    const at = now ?? state.data.loadedAt;
+    const summary = buildStudentSummary({ student, lessons, assignments, recordings, harjuta, course: { curriculum: state.data.curriculum }, now: at, describe: describeAutoErrors });
+    const evidence = summary.noData ? '' : evidenceLine({ lessons, assignments, recordings, harjutaDays: harjuta.days, now: at });
+    // „Rääkimine” without worksheet data → the „Kõne tase” level, admins only (the same rule as „Kõne areng” below)
+    const criteria = isAdmin ? speakingFromSpeech(summary.criteria, recordings, at) : summary.criteria;
+    // „Õpilase aju” (owner OK 2026-12-09): the card's own calendar occurrences ahead; the speech level only for admins
+    const today = toIsoDate(new Date(at));
+    const occurrences = Array.isArray(schedule) && schedule.length ? occurrencesForDates(schedule, Array.from({ length: AHEAD_DAYS }, (_, i) => shiftDate(today, i))) : [];
+    const brain = buildBrainSummary({ summary, student, lessons, assignments, recordings, words, practice, curriculum: state.data.curriculum, occurrences, isAdmin, hasAccount: state.data.hasAccount ?? null, now: at });
+    // „Õpilase pilt” (owner OK 2026-12-11): staff only — this tab is shown to admins and teachers, never to families
+    const picture = studentPicture({ recordings, lessons, assignments, practice, student, hasAccount: state.data.hasAccount ?? null, now: at });
+    return { summary: criteria === summary.criteria ? summary : { ...summary, criteria }, evidence, brain, recordings, picture };
+  }, [state.data, keep, student, card, subject, lessons, schedule, now, isAdmin]);
+
+  if (!studentId) return null;
+  if (!view) {
+    if (state.error) return <Card><p className="form-hint">Andmeid ei saanud laadida. <button type="button" className="ls-link" onClick={state.reload}>Proovi uuesti</button></p></Card>;
+    return <Card><LoadingState label="Koostan kokkuvõtet…" /></Card>;
+  }
+  // „Kõne areng” (owner OK 2026-12-09): admins only (pilot), from the recordings read above
+  // + „Kõne tase” with the card's course target
+  const growth = isAdmin ? <SpeechGrowthBlock recordings={view.recordings} studentName={student?.name || ''} studentId={studentId} reviewService={recordingApi || null} student={student} now={now ?? state.data.loadedAt} /> : null;
+  // a card with several subjects and „all” chosen: say which subject the summary is about
+  const subjectNote = subject && !chosenSubject ? `Kokkuvõte: ${subject}. Teise aine kokkuvõtte jaoks vali aine üleval.` : '';
+  const picture = <StudentPictureCard picture={view.picture} studentName={student?.name || ''} recordings={view.recordings} reviewService={recordingApi || lessonRecordingsService} now={now ?? state.data.loadedAt} />;
+  return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} brain={view.brain} subjectNote={subjectNote} picture={picture} />;
+}
+
+const copyText = async (text) => { try { await globalThis.navigator.clipboard.writeText(text); return true; } catch { return false; } };
+
+// the layout of the approved mockup; `summary` = buildStudentSummary() as is
+export function KokkuvoteView({ summary, evidence = '', partial = false, growth = null, brain = null, subjectNote = '', picture = null }) {
+  const [open, setOpen] = useState('');
+  const [allCriteria, setAllCriteria] = useState(false);
+  const [copied, setCopied] = useState('');
+  const { verdict, criteria, mistakes, lessons, course, review, beforeLesson, parentText } = summary;
+  const segments = courseSegments(course);
+  // the 8 rows: under the five lamps (opened by a lamp), or in the grid when there is no brain (tests of the old view)
+  const criteriaCard = (
+    <Card className="kokkuvote-card">
+      <h2>Suured kriteeriumid</h2><p className="kokkuvote-card__kicker">tase · muutus viimase kuuga</p>
+      {criteria.map((c) => {
+        const trend = trendOf(c.speech ? c.speech.trend : c.trend);
+        if (c.speech) {
+          return (
+            <div key={c.key} className="kokkuvote-crit" title={c.speech.basis}>
+              <span className="kokkuvote-crit__label">{c.label}</span>
+              <span className="kokkuvote-crit__speech"><strong>{c.speech.text}</strong> · {c.speech.note}</span>
+              <span className={`kokkuvote-crit__trend is-${trend.tone || 'none'}`}>{trend.text}</span>
+            </div>
+          );
+        }
+        return (
+          <div key={c.key} className={`kokkuvote-crit${c.noData ? ' is-empty' : ''}`} title={c.basis || undefined}>
+            <span className="kokkuvote-crit__label">{c.label}</span>
+            {c.noData ? <span className="kokkuvote-crit__none">andmeid pole</span> : <>
+              <span className="kokkuvote-bar" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, c.pct))}%` }} /></span>
+              <strong className="kokkuvote-crit__pct">{c.pct}%</strong>
+              <span className={`kokkuvote-crit__trend is-${trend.tone || 'none'}`}>{trend.text}</span>
+            </>}
+          </div>
+        );
+      })}
+    </Card>
+  );
+  return (
+    <section className="kokkuvote" aria-label="Õpilase kokkuvõte">
+      {picture}
+      <div className="kokkuvote__actions">
+        <Button variant="secondary" onClick={() => { setCopied(''); setOpen('parent'); }}>Vanema aruanne</Button>
+        <Button variant="primary" onClick={() => setOpen('before')}>Enne tundi <ArrowRight size={16} /></Button>
+      </div>
+
+      {subjectNote ? <p className="form-hint kokkuvote__partial">{subjectNote}</p> : null}
+      {brain ? <BrainBlock brain={brain} evidence={evidence} criteria={criteriaCard} open={allCriteria} onToggle={() => setAllCriteria((v) => !v)} /> : (
+      <div className={`kokkuvote-verdict is-${verdict.tone || 'none'}`}>
+        <div className="kokkuvote-verdict__main">
+          <p className="kokkuvote-verdict__big">{verdict.sentence}</p>
+          {evidence ? <p className="kokkuvote-verdict__evidence">{evidence}</p> : null}
+        </div>
+        {verdict.nextStep ? <div className="kokkuvote-verdict__next"><b>Järgmine samm</b>{verdict.nextStep}</div> : null}
+      </div>
+      )}
+      {partial ? <p className="form-hint kokkuvote__partial">Osa andmeid jäi laadimata — kokkuvõte põhineb sellel, mis laadis.</p> : null}
+
+      <div className="kokkuvote__grid">
+        {brain ? null : criteriaCard}
+
+        <Card className="kokkuvote-card">
+          <h2>Tüüpvead</h2><p className="kokkuvote-card__kicker">korduvad viimastes tundides</p>
+          {mistakes.length ? mistakes.map((m) => (
+            <div key={m.key} className="kokkuvote-err">
+              <div><span>{m.label}</span>{m.example ? <span className="kokkuvote-err__ex">„{m.example.wrong}” → {m.example.right}</span> : null}</div>
+              <strong>{m.count}×</strong>
+            </div>
+          )) : <p className="kokkuvote-card__empty">andmeid pole</p>}
+          <p className="kokkuvote-card__foot">Allikas: vead töölehtedel ja salvestatud tundide analüüs.</p>
+        </Card>
+
+        <Card className="kokkuvote-card">
+          <h2>Viimased tunnid</h2><p className="kokkuvote-card__kicker">üks rida tunni kohta</p>
+          {lessons.length ? lessons.map((l) => (
+            <div key={`${l.date}-${l.lessonId}`} className="kokkuvote-les">
+              <span className="kokkuvote-les__date">{shortDate(l.date)}</span>
+              <span>{l.title}{l.note ? <span className="kokkuvote-les__note">{l.note}</span> : null}</span>
+              <span className={`kokkuvote-tag${l.tag ? ` is-${l.tag === 'hästi' ? 'good' : l.tag === 'kordame' ? 'again' : 'absent'}` : ''}`}>{TAG_LABEL[l.tag] || '—'}</span>
+            </div>
+          )) : <p className="kokkuvote-card__empty">andmeid pole</p>}
+        </Card>
+
+        <Card className="kokkuvote-card">
+          <h2>Kursuse tee</h2><p className="kokkuvote-card__kicker">{course.noData ? 'kursus' : `${course.courseTitle} · ${course.modulesTotal} moodulit`}</p>
+          {course.noData ? <p className="kokkuvote-card__empty">andmeid pole</p> : <>
+            <div className="kokkuvote-path" aria-label={`${course.modulesDone} moodulit ${course.modulesTotal}-st läbi`}>{segments.map((s, index) => <i key={index} className={s ? `is-${s}` : ''} />)}</div>
+            <p className="kokkuvote-card__foot">
+              {course.modulesDone} {course.modulesDone === 1 ? 'moodul' : 'moodulit'} läbi
+              {course.currentModule ? <> · käib „{course.currentModule.title}”</> : null}
+              {course.mismatch ? <> · kursus tundide järgi{course.cardCourse ? ` (kaardil ${course.cardCourse})` : ''}</> : null}
+              {course.sideModules?.length ? <> · lisamoodulid: {course.sideModules.map((m) => `${m.title} ${m.done}/${m.total}`).join(', ')}</> : null}
+              {course.lastModuleCheck ? <> · {course.lastModuleCheck.title || 'mooduli kontroll'}: {course.lastModuleCheck.pct}%{course.lastModuleCheck.grade ? ` (hinne ${course.lastModuleCheck.grade})` : ''}</> : <> · mooduli kontrolli pole veel</>}
+            </p>
+          </>}
+          <h2 className="kokkuvote-card__second">Korda Harjutas</h2>
+          {review.length ? <ul className="kokkuvote-review">{review.map((r) => <li key={`${r.kind}:${r.id}`}>{r.label} <span>· {REVIEW_KIND[r.kind] || r.kind}</span></li>)}</ul> : <p className="kokkuvote-card__empty">andmeid pole</p>}
+          <p className="kokkuvote-card__foot">Ainult juba toimunud tundidest, mitte ette.</p>
+        </Card>
+      </div>
+
+      {growth}
+
+      <Modal open={open === 'before'} title="Enne tundi" className="kokkuvote-modal" onClose={() => setOpen('')}>
+        <p className="kokkuvote-before__sentence">{beforeLesson.sentence}</p>
+        <h3>Kaks viga</h3>
+        {beforeLesson.twoMistakes.length ? <ul>{beforeLesson.twoMistakes.map((line) => <li key={line}>{line}</li>)}</ul> : <p className="kokkuvote-card__empty">andmeid pole</p>}
+        <h3>Korda</h3>
+        {beforeLesson.review.length ? <ul>{beforeLesson.review.map((line) => <li key={line}>{line}</li>)}</ul> : <p className="kokkuvote-card__empty">andmeid pole</p>}
+      </Modal>
+
+      <Modal open={open === 'parent'} title="Vanema aruanne" className="kokkuvote-modal" onClose={() => setOpen('')}
+        footer={<Button variant="primary" onClick={async () => setCopied(await copyText(parentText) ? 'Kopeeritud.' : 'Kopeerimine ei õnnestunud — vali tekst ja kopeeri käsitsi.')}><Copy size={16} /> Kopeeri tekst</Button>}>
+        <p className="kokkuvote-parent__text">{parentText}</p>
+        <p className="form-hint">Midagi ei saadeta automaatselt: kopeeri tekst ja saada see ise lapsevanemale.</p>
+        {copied ? <p className="form-hint" role="status">{copied}</p> : null}
+      </Modal>
+    </section>
+  );
+}

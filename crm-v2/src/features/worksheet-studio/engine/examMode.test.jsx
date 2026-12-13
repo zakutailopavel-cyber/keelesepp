@@ -98,6 +98,22 @@ describe('player: exam mode locks and hands in at 0', () => {
     expect(Number(saved['p:$startedAt'])).toBeGreaterThan(Date.now() - 5000);
     expect(container.querySelector('.ws-exam-clock')?.textContent).toMatch(/Aega jäänud 1:3[45]:/);
   });
+  it('in the live lesson (on the board) the part is not timed: no start, no lock, no hand-in (owner 2026-12-07)', async () => {
+    const repository = repo();
+    const { container } = render(<DocWorksheetPlayer assignment={{ id: 'a4', studentId: 's', title: 'Eksam', status: 'new', answers: {}, worksheetDoc: lockedDoc }} repository={repository} inline board />);
+    fireEvent.change(container.querySelectorAll('.ws-page select')[0], { target: { value: '0' } });
+    await waitFor(() => expect(repository.saveWorksheetDraft).toHaveBeenCalled());
+    expect(repository.saveWorksheetDraft.mock.calls.at(-1)[0].answers['p:$startedAt']).toBeUndefined();
+    expect(container.querySelector('.ws-exam-clock')).toBeNull();
+  });
+  it('a start already stored does not lock or hand in the sheet on the board', async () => {
+    const repository = repo();
+    const answers = { 'p:$startedAt': Date.now() - 96 * 60_000 };
+    const { container } = render(<DocWorksheetPlayer assignment={{ id: 'a5', studentId: 's', title: 'Eksam', status: 'new', answers, worksheetDoc: lockedDoc }} repository={repository} inline board />);
+    await new Promise((r) => { globalThis.setTimeout(r, 50); });
+    expect(repository.submitWorksheet).not.toHaveBeenCalled();
+    expect(container.querySelector('.ws-page select')).not.toBeNull();
+  });
   it('a teacher previewing sees the clock but no lock', async () => {
     const repository = repo();
     const answers = { 'p:$startedAt': Date.now() - 96 * 60_000 };

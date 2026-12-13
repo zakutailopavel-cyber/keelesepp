@@ -1,0 +1,309 @@
+{
+  "id": "est-ek12-emakeel-v1",
+  "version": "2026-12-08.1",
+  "title": "KeeleSepp 12. klass emakeel (riigieksam)",
+  "subject": "Eesti keel",
+  "level": "12. klass emakeel",
+  "exam": {
+    "name": "Eesti keele riigieksam",
+    "date": "2027-04-12",
+    "points": 100,
+    "minutes": 360,
+    "reading": 40,
+    "writing": 60,
+    "essayWords": 400,
+    "essayZeroBelow": 250
+  },
+  "lessonCount": 30,
+  "moduleCount": 6,
+  "modules": [
+    {
+      "id": "ek12-module-01",
+      "number": 1,
+      "title": "Riigieksami alused: alustekst, seisukoht ja kirjand",
+      "goal": "Riigieksami vormi ja hindamise tundmine; alusteksti autori seisukoha ja argumentide leidmine, lühivastus 50–100 sõnaga ja esimene arutlev kirjand.",
+      "lessons": [
+        {
+          "id": "ek12-001",
+          "number": 1,
+          "title": "Riigieksam: mis ootab ees? Alustekst ja autori seisukoht",
+          "focus": "Eksami vorm ja hindamine (100 p, 360 min, lugemine 40 p, kirjutamine 60 p); lähtetaseme diagnostika; publitsistliku alusteksti teema, probleem ja autori seisukoht.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-002",
+          "number": 2,
+          "title": "Argumentatsioon: väide, põhjendus ja näide",
+          "focus": "Argumendi osad ja liigid, vastuargument ja selle ümberlükkamine, argumendi tugevuse hindamine; põhjust ja vastandust väljendavad sidesõnad.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-003",
+          "number": 3,
+          "title": "Lühivastus 50–100 sõnaga",
+          "focus": "Küsimuse märksõnad ja ülesande verb, vastuse ülesehitus, tsiteerimine ja refereerimine, keeleline korrektsus; hindamine sisu ja keele järgi.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-004",
+          "number": 4,
+          "title": "Arutlev kirjand: teemast seisukohani",
+          "focus": "Pealkiri ja probleem, seisukoht ehk tees, kava, sissejuhatus ja lõpetus; alusteksti ja oma näidete kasutamine kirjandis.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-005",
+          "number": 5,
+          "title": "Mooduli 1 kontroll: esimene proovikirjand",
+          "focus": "Alusteksti avatud ülesanne ja arutlev kirjand (umbes 400 sõna) Harno kriteeriumide järgi: sisu, õigsus, stiil ja vorm.",
+          "kind": "check",
+          "minutes": 60
+        }
+      ]
+    },
+    {
+      "id": "ek12-module-02",
+      "number": 2,
+      "title": "Tekstikogum ja funktsionaalne lugemine",
+      "goal": "Mitme alusteksti, tabeli ja joonise võrdlemine, järelduste tegemine ning kokkuvõte oma sõnadega.",
+      "lessons": [
+        {
+          "id": "ek12-006",
+          "number": 6,
+          "title": "Tekstikogum: kaks seisukohta ühel teemal",
+          "focus": "Kahe autori seisukohtade ja argumentide võrdlemine; ühisosa ja erinevus; võrdlevad sidesõnad.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-007",
+          "number": 7,
+          "title": "Teabetekst, tabel ja joonis: andmetest järelduseni",
+          "focus": "Andmete lugemine, osakaal ja muutus, põhjendatud ja põhjendamata järeldus; arvude ja lühendite kirjutamine.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-008",
+          "number": 8,
+          "title": "Populaarteaduslik tekst: mõiste, põhjus ja tagajärg",
+          "focus": "Mõiste defineerimine, põhjus-tagajärg seosed, termin ja selle seletus; oskuskeel.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-009",
+          "number": 9,
+          "title": "Kokkuvõte mitme alusteksti põhjal",
+          "focus": "Olulise eristamine, üldistamine, refereerimine kaudse kõneviisiga, kokkuvõtte pikkus ja keel.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-010",
+          "number": 10,
+          "title": "Mooduli 2 kontroll: lugemisosa eksami vormis",
+          "focus": "Tekstikogum ja kolm avatud ülesannet ajaga, hindamine sisu ja keele järgi.",
+          "kind": "check",
+          "minutes": 60
+        }
+      ]
+    },
+    {
+      "id": "ek12-module-03",
+      "number": 3,
+      "title": "Keel, mõjutamine ja ühiskond",
+      "goal": "Mõjutamisvõtete äratundmine, keele ja identiteedi, keelenormi ning keele muutumise arutelu alustekstide põhjal.",
+      "lessons": [
+        {
+          "id": "ek12-011",
+          "number": 11,
+          "title": "Retoorika ja mõjutamisvõtted meediatekstis",
+          "focus": "Eetos, paatos ja logos, hinnangulised sõnad, üldistus ja manipulatsioon; kriitiline lugemine.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-012",
+          "number": 12,
+          "title": "Keel ja identiteet: eesti keel teiste keelte keskel",
+          "focus": "Keele ülesanded, mitmekeelsus, keelekontaktid ja keelepoliitika; arutlev lühivastus.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-013",
+          "number": 13,
+          "title": "Keelenorm, register ja keele muutumine",
+          "focus": "Normikirjakeel ja ÕS, keele variandid, uued sõnad ja laenud; registri valik.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-014",
+          "number": 14,
+          "title": "Ilukirjanduslik alustekst: tegelase valik ja ühiskond",
+          "focus": "Tegelase valik, võim ja vaim, sümbol ja peamõte; ilukirjandusliku teksti tõlgendus lühivastuses.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-015",
+          "number": 15,
+          "title": "Mooduli 3 kontroll: alustekst ja kolm avatud ülesannet",
+          "focus": "Riigieksami lugemisosa ühe alusteksti põhjal ajaga.",
+          "kind": "check",
+          "minutes": 60
+        }
+      ]
+    },
+    {
+      "id": "ek12-module-04",
+      "number": 4,
+      "title": "Arutlev kirjand I: probleem ja argumendid",
+      "goal": "Probleemi sõnastamine, seisukoha põhjendamine mitmekesiste näidetega ja alusteksti kasutamine kirjandis.",
+      "lessons": [
+        {
+          "id": "ek12-016",
+          "number": 16,
+          "title": "Probleemi sõnastamine ja seisukoha täpsustamine",
+          "focus": "Teema, probleem ja tees; laia teema kitsendamine; pealkirja tõlgendamine.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-017",
+          "number": 17,
+          "title": "Näited kirjandusest, ajaloost ja ühiskonnast",
+          "focus": "Näite valik ja analüüs, üldistuse ja näite seos, isikliku kogemuse koht kirjandis.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-018",
+          "number": 18,
+          "title": "Vastuargument ja selle ümberlükkamine",
+          "focus": "Vastuväite esitamine, järeleandmine ja ümberlükkamine; mitmekülgne arutlus.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-019",
+          "number": 19,
+          "title": "Alusteksti kasutamine kirjandis: viitamine ja tsiteerimine",
+          "focus": "Alusteksti seisukohaga nõustumine ja vaidlemine, viitamine, tsitaat ja refereering.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-020",
+          "number": 20,
+          "title": "Mooduli 4 kontroll: kirjand alusteksti põhjal",
+          "focus": "Arutlev kirjand alusteksti põhjal Harno kriteeriumide järgi.",
+          "kind": "check",
+          "minutes": 60
+        }
+      ]
+    },
+    {
+      "id": "ek12-module-05",
+      "number": 5,
+      "title": "Arutlev kirjand II: ülesehitus, stiil ja õigsus",
+      "goal": "Sidus lõik, sobiv stiil, korrektne lausestus ja õigekiri; oma teksti toimetamine.",
+      "lessons": [
+        {
+          "id": "ek12-021",
+          "number": 21,
+          "title": "Lõik ja sidusus: teemalause, arendus ja üleminek",
+          "focus": "Lõigu ülesehitus, sidusvahendid, lõikude järjestus ja üleminekud.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-022",
+          "number": 22,
+          "title": "Stiil: sõnavalik, register ja kantseliit",
+          "focus": "Täpne sõnavalik, kõnekeel ja kantseliit, kordused ja liiasused.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-023",
+          "number": 23,
+          "title": "Lausestus ja kirjavahemärgid keerukas lauses",
+          "focus": "Lauselühend, kiil, lisand, mitmekordne liitlause; sõnajärg ja rektsioon.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-024",
+          "number": 24,
+          "title": "Õigekiri ja ÕS: tüüpvead kirjandites",
+          "focus": "Kokku- ja lahkukirjutus, algustäht, võõrsõnad, arvud; õigekeelsussõnaraamatu kasutamine.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-025",
+          "number": 25,
+          "title": "Mooduli 5 kontroll: toimetamine ja kirjand",
+          "focus": "Teksti toimetamine ja arutlev kirjand Harno kriteeriumide järgi.",
+          "kind": "check",
+          "minutes": 60
+        }
+      ]
+    },
+    {
+      "id": "ek12-module-06",
+      "number": 6,
+      "title": "Proovieksamid",
+      "goal": "Kogu riigieksam ajaga, analüüs hindamisjuhendi järgi ja isiklik kordamisplaan.",
+      "lessons": [
+        {
+          "id": "ek12-026",
+          "number": 26,
+          "title": "Proovieksam 1: lugemisosa ajaga",
+          "focus": "Neljast alustekstist ühe valik ja kolm avatud ülesannet 120 minutiga.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-027",
+          "number": 27,
+          "title": "Proovieksam 1: kirjand ajaga",
+          "focus": "Arutlev kirjand umbes 400 sõna 240 minutiga, pealkiri ja kava.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-028",
+          "number": 28,
+          "title": "Proovieksami analüüs hindamisjuhendi järgi",
+          "focus": "Oma töö hindamine sisu, õigsuse, stiili ja vormi järgi; vigade liigid ja kordamisplaan.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-029",
+          "number": 29,
+          "title": "Eksamistrateegia ja ajakava",
+          "focus": "Aja jaotus, alusteksti valik, mustand ja puhtand, ÕS-i kasutamine eksamil.",
+          "kind": "theme",
+          "minutes": 60
+        },
+        {
+          "id": "ek12-030",
+          "number": 30,
+          "title": "Mooduli 6 kontroll: proovieksam 2",
+          "focus": "Kogu riigieksam: lugemisosa ja arutlev kirjand.",
+          "kind": "check",
+          "minutes": 60
+        }
+      ]
+    }
+  ]
+}

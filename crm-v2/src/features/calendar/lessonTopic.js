@@ -58,6 +58,26 @@ export function topicFields(lesson, note = '') {
   return { topic: lesson.title, topicLevel: lesson.level, topicModule: lesson.moduleTitle, topicLessonId: lesson.id, notes: cleanNote };
 }
 
+// Where a mark's topic came from (lessons.topicSource, 2026-12-10, docs/SYSTEM_MAP.md fix 4): 'panel' = the teacher saw
+// it in the lesson panel (picked or the pre-selected suggestion), 'room' = the Live Classroom's worksheet, 'suggested'
+// = a one-tap mark outside the panel wrote the calendar's suggestion unseen. No field = an older mark or no topic known.
+export const TOPIC_SOURCE = Object.freeze({ PANEL: 'panel', ROOM: 'room', SUGGESTED: 'suggested' });
+
+// the held lessons of one learner, newest first — the history suggestTopic reads (one definition for every mark path)
+export const markHistory = (lessons = [], studentId = '') => lessons
+  .filter((lesson) => lesson.studentId === studentId && ['Toimunud', undefined, ''].includes(lesson.status))
+  .sort((a, b) => `${b.date} ${b.time || ''}`.localeCompare(`${a.date} ${a.time || ''}`));
+
+// ONE rule for the topic of a one-tap „Toimunud” (calendar „Tund toimus”, the phone agenda, the dashboard
+// „Märkimata tunnid”, „Täna”, the „Märkimata tunnid” page): the calendar's suggestion (suggestTopic) as record fields.
+// Without a catalogue nothing is known: no topic fields at all (not „Individuaalne tund”, which says something false).
+export function markTopicFields(catalog, { student = null, history = [] } = {}) {
+  if (!catalog) return {};
+  const suggestion = suggestTopic(catalog, { studentLevel: student?.level || '', history, plan: student?.studyPlan });
+  const fields = topicFields(suggestion);
+  return { topic: fields.topic, topicLevel: fields.topicLevel, topicModule: fields.topicModule, topicLessonId: fields.topicLessonId, topicSource: TOPIC_SOURCE.SUGGESTED };
+}
+
 // What the teacher picked (level → module → lesson) as record fields; a module without a lesson is a valid topic too.
 export function topicFromPick(catalog, pick = {}, note = '') {
   const lesson = pick.lessonId ? catalog?.byId.get(pick.lessonId) || null : null;

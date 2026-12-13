@@ -488,3 +488,29 @@ button.lr-plan-pill:hover, .lr-plan-pill.is-active { background: #eef1ff;backgro
   :root:not([data-theme="light"]) .lr-phone-action:not(.is-start) { background: #ececf0; color: #121214; }
 }
 :root[data-theme="dark"] .lr--phone .lr-phone-action:not(.is-start) { background: #ececf0; color: #121214; }
+/* Tööruum on a phone (owner 2026-12-04, mockup „Tööruum telefonis”): uses the room's phone frame (.lr--phone) */
+@media (max-width: 760px) {
+  .lw--phone .lw-top--phone { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; height: var(--lr-top-h); min-height: 0; padding: 0 4px; }
+  .lw-phone-pick { flex: 1 1 auto; min-width: 0; }
+  .lw-phone-pick .lw-picker { width: 100%; height: 40px; }
+  .lw-phone-pick .lw-picker input { font-size: 16px; }
+  .lw-phone-search { display: flex; align-items: center; gap: 6px; height: 40px; }
+  .lw-phone-search input { min-width: 0; font-size: 16px; }
+  .lw--phone .lw-top--phone .lr-icon { width: 44px; height: 44px; }
+  .lw--phone .lw-top--phone .lr-icon.is-active { background: #eef1ff; background: light-dark(#eef1ff, #161b2d); }
+  .lw-menu { left: 8px; right: 8px; width: auto; }
+  .lw-menu .lw-mode { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .lw-menu .lw-mode button { justify-content: center; height: 40px; }
+  .lw-menu > button { min-height: 46px; font-size: .95rem; }
+  .lw-menu .field, .lw-menu input { width: 100%; font-size: 16px; }
+  .lw-menu .lw-active__list { position: fixed; left: 8px; right: 8px; min-width: 0; }
+  .lw-phone-status { flex: none; display: flex; flex-wrap: wrap; gap: 6px; }
+  .lw-phone-status .lw-guest { width: 100%; }
+  .lw-phone-status .lw-guest__url { min-width: 0; font-size: 16px; }
+  .lw-phone-history { position: absolute; top: 10px; right: 10px; z-index: 4; display: flex; gap: 4px; }
+  .lw-phone-history .lr-icon { width: 40px; height: 40px; border: 1px solid #e9eaef; border: 1px solid light-dark(#e9eaef, #2e2f35); background: var(--surface); }
+  .lw--phone .lr-stage { overflow: hidden; border-radius: 14px 14px 0 0; }
+  .lw--phone .lw-group { padding-bottom: 80px; }
+  .lw--phone .lw-empty { padding: 16px; }
+  .lw-phone-cancel { background: #b42318 !important; }
+}

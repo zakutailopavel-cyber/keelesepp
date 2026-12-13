@@ -43,6 +43,24 @@ echo "olemas"
 say "npm install"
 (cd "$HERE" && npm install --omit=dev --no-audit --no-fund)
 
+say "Kontaktitund: häälte eraldamise mudelid (sherpa-onnx, k2-fsa GitHub, ~33 MB)"
+# üks `room` rada → õpetaja / õpilane (diarize.js). Kui ei õnnestu, jääb klassitunni tekst kõnelejata („Klass”).
+sh "$HERE/models/download.sh" || echo "HOIATUS: häälte eraldamise mudeleid ei saanud alla laadida"
+
+say "Kõneprofiil: Python + EstNLTK 1.7.5 ($DATA/venv)"
+# „Kuidas õpilane räägib” (profile.py). Oma venv: Homebrew'i Python ei luba pip'i süsteemi paigaldada.
+# Kui see ei õnnestu, töötab transkribeerija edasi ilma profiilita (logis „speech profile skipped”).
+command -v python3 >/dev/null || brew install python
+if [ ! -x "$DATA/venv/bin/python" ]; then python3 -m venv "$DATA/venv" || echo "HOIATUS: venv'i ei saanud luua"; fi
+if [ -x "$DATA/venv/bin/python" ]; then
+  "$DATA/venv/bin/python" -m pip install --quiet --upgrade pip || true
+  if "$DATA/venv/bin/python" -m pip install --quiet "estnltk==1.7.5"; then
+    echo "olemas: estnltk $("$DATA/venv/bin/python" -c 'import estnltk; print(estnltk.__version__)')"
+  else
+    echo "HOIATUS: estnltk==1.7.5 paigaldus ebaõnnestus — tunni analüüs töötab, kõneprofiil jääb vahele."
+  fi
+fi
+
 say "Automaatne käivitus (launchd)"
 mkdir -p "$(dirname "$PLIST")"
 sed -e "s#__REPO__#$REPO#" -e "s#__HOME__#$HOME#g" -e "s#__NODE__#$NODE#" -e "s#__WHISPER__#$WHISPER#" -e "s#__FFMPEG__#$FFMPEG#" \

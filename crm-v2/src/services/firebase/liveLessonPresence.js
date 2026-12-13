@@ -55,7 +55,9 @@ export const liveLessonPresenceService = {
       // still open is a real fault and is reported here
       if (isPermissionDenied(error)) {
         const room = await getDocFromServer(doc(db, 'liveLessonInvitations', invitationId)).catch(() => null);
-        if (room?.exists?.() && room.data()?.status === 'accepted') clientErrors.reportPermissionDenied(reference?.path || `liveLessonInvitations/${invitationId}/presence/${uid}`, 'set');
+        const data = room?.exists?.() ? room.data() : null;
+        // a fault only when this user really is the open lesson's teacher or student
+        if (data?.status === 'accepted' && [data.teacherUid, data.studentUid].includes(uid)) clientErrors.reportPermissionDenied(reference?.path || `liveLessonInvitations/${invitationId}/presence/${uid}`, 'set');
       }
       throw error;
     });

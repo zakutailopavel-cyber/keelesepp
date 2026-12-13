@@ -106,7 +106,7 @@ export default function StudentPracticePage({
   const today = toIsoDate();
   const grammar = progress.grammar;
   const overview = useMemo(() => {
-    if (!practiceCourseFor(mainCard(state.data?.students || []))) return null; // English / no level: no course grammar
+    if (!practiceCourseFor(mainCard(state.data?.students || []), state.data?.lessons || [])) return null; // English / no level: no course grammar
     if (!coursePool) return { loading: true };
     if (!coursePool.pool?.length) return null;
     return grammarOverview({ pool: coursePool.pool, grammar, today, modules: coursePool.modules, covered: coursePool.covered });
@@ -122,7 +122,7 @@ export default function StudentPracticePage({
   const lang = langOf(main?.subject || '');
   const occurrences = occurrencesForDates(state.data.schedule, [today, shiftDate(today, 1)]);
   const plan = todaySteps({
-    occurrences, homework, assignments: sheets, submissions, tasks, words, sentences: sentencesAvailable({ student: main, words }),
+    occurrences, homework, assignments: sheets, submissions, tasks, words, sentences: sentencesAvailable({ student: main, lessons, words }),
     selfStudent: students.some((student) => student.isSelfStudent), done: progress.today.done, today,
   });
   // when the sentences step starts: his recorded lessons' corrected sentences (the second source of „my mistakes”) and the
@@ -132,7 +132,7 @@ export default function StudentPracticePage({
       Promise.resolve().then(() => (preview?.studentId ? petRepository.lessonStatsForStudents?.([preview.studentId]) : petRepository.lessonStats?.(user.uid))).catch(() => []),
       Promise.resolve().then(() => loadWordAudio()).catch(() => null),
     ]);
-    return loadStudentPractice({ student: main, lessons, words, stats: stats || [], loaders: courseLoaders, seed: `${user.uid}|${today}`, canListen: (item) => hasWordAudio(fullSentence(item)), grammar, today });
+    return loadStudentPractice({ student: main, lessons, words, stats: stats || [], loaders: courseLoaders, seed: `${user.uid}|${today}`, canListen: (item) => hasWordAudio(fullSentence(item)), grammar, today, ownSchedule: progress.practice.own || null });
   };
   // a grammar practice from the card: „Harjuta seda teemat”, „Kontrolltöö”, „Minu vead”
   const topic = topicId ? overview?.path?.find((entry) => entry.id === topicId && entry.state !== 'locked') || null : null;

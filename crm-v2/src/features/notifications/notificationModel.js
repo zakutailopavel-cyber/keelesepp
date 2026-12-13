@@ -48,8 +48,9 @@ export function messageNotifications(messages, user) {
   }));
 }
 
+// a work handed in by a „Saada link” link (viaLink) has its own notice below (worksheetLinkNotifications), not a second one
 export function homeworkNotifications(submissions) {
-  return submissions.filter((item) => item.reviewStatus !== 'reviewed').map((item) => ({
+  return submissions.filter((item) => item.reviewStatus !== 'reviewed' && item.source?.viaLink !== true).map((item) => ({
     id: `homework:${item.submissionKind}:${item.id}`,
     category: 'homework',
     severity: 'success',
@@ -95,6 +96,20 @@ export function availabilityNotifications(items = [], names = new Map()) {
     detail: item.changedByName ? `Muutis ${item.changedByName}${item.changedByRole === 'parent' ? ' (lapsevanem)' : ''}` : 'Paku vajadusel uus tunniaeg',
     meta: 'sobivad ajad',
     to: `/students/${encodeURIComponent(item.studentId)}#sobivad-ajad`,
+  }));
+}
+
+// „Saada link” (functions/worksheet-link.js): a child handed in a sheet on the teacher's link; gone once the teacher
+// opens that work in „Vaata vastuseid”
+export function worksheetLinkNotifications(items = []) {
+  return items.map((item) => ({
+    id: `worksheet-link:${item.id}`,
+    category: 'homework',
+    severity: 'success',
+    title: `${item.childName || 'Õpilane'} esitas töölehe „${item.title || 'Tööleht'}”${item.score?.total ? ` · ${item.score.correct}/${item.score.total}` : ''}`,
+    detail: 'Esitatud lingiga',
+    meta: item.submittedAt ? formatDue(String(item.submittedAt).slice(0, 10)) : '',
+    to: `/library/lingid/${item.linkId}?katse=${encodeURIComponent(item.id)}`,
   }));
 }
 

@@ -1,24 +1,42 @@
 // „Täna” step „Laused ja grammatika” (owner 2026-11-09): one practice lesson for the student — course sentences and
 // grammar of his level and current module, only from lessons already held (coveredPool, owner 2026-12-01) (engine/, docs/PRACTICE_ENGINE.md) plus his own wrong sentences from both
-// mistake sources (engine/ownSentences.js). The course file of his level loads only when the step starts.
+// mistake sources (engine/ownSentences.js; lesson sentences on their own 1 → 3 → 7 day schedule, engine/ownSchedule.js).
+// The course file of his level loads only when the step starts.
 import { coursePath } from '../students/levelProgress.js';
+import { learnerCourse } from '../students/learnerCourse.js';
 import { mainSubject } from '../students/subjects.js';
 import { COURSE_LEVELS, extractCourseItems } from './engine/extract.js';
 import { buildLesson, LESSON_MIN } from './engine/lesson.js';
-import { OWN_MAX, ownSentenceItems, ownSentencePairs } from './engine/ownSentences.js';
+import { formsFinder, needsForms, OWN_MAX, ownSentenceItems, ownSentencePairs } from './engine/ownSentences.js';
 import { pictureWordsFor } from './engine/pictures.js';
 import { loadWordsForLessons } from '../vocabulary/lessonWords.js';
 import { historyFor, mistakeItems, openItems, TEST_SIZE, testPool, TOPIC_PRACTICE, topicPath, topicsOf } from './grammarStats.js';
 
 const COURSE_OF_STEP = { A2: 'a2', B1: 'b1', B2: 'b2', C1: 'c1' };
 
-// the practice course of a card: the level he is working towards (B1 course = A2 → B1, owner 2026-11-02); Estonian only
-export function practiceCourseFor(student) {
+const COURSE_OF_ID = [[/^a2b1-/, 'b1'], [/^b1b2-/, 'b2'], [/^est-c1-/, 'c1'], [/^a2-/, 'a2']];
+// the practice course of a course lesson id (the course files' own ids: a2-001, a2b1-013, b1b2-006, est-c1-004); '' for
+// English and other courses
+export const courseOfLessonId = (id) => (COURSE_OF_ID.find(([re]) => re.test(String(id || ''))) || [])[1] || '';
+/**
+ * The practice course of the lessons held with the teacher (2026-12-09: 22 of 24 practice accounts had no grammar — the
+ * card said A2→B1 while the teacher held a2b1 / b1b2 / a2 lessons, so „Harjuta” loaded a course he had nothing held in
+ * and the grammar lesson came out empty). The one rule of students/learnerCourse.js (also „Kokkuvõte”, „Õpilase aju”,
+ * „Teekond”, „Minu kursus”) on the practice courses; '' = nothing held in any practice course.
+ */
+export function heldPracticeCourse(lessons = [], cardCourse = '') {
+  const found = learnerCourse(lessons, { courseOf: courseOfLessonId, cardKey: cardCourse });
+  return found.anyHeld ? found.key : '';
+}
+
+// the practice course: the course of the lessons he has had with the teacher (heldPracticeCourse), else the level he is
+// working towards (B1 course = A2 → B1, owner 2026-11-02); Estonian only
+export function practiceCourseFor(student, lessons = []) {
   if (!student) return '';
   if (/inglise|english/i.test(mainSubject(student) || student.subject || '')) return '';
   const path = coursePath(student.level, student.targetLevel);
-  if (!path.known) return '';
-  return COURSE_OF_STEP[path.reached ? path.from : path.step] || '';
+  const card = path.known ? COURSE_OF_STEP[path.reached ? path.from : path.step] || '' : '';
+  return heldPracticeCourse(lessons, card) || card;
 }
 
 // his current module: the module of the newest lesson held with the teacher that the course has, else the first module
@@ -48,8 +66,8 @@ export function coveredPool(items = [], lessons = []) {
 }
 
 // whether the step has something to do, without loading the course: a course for his level, or own sentences
-export function sentencesAvailable({ student, words = [], stats = [] }) {
-  return { available: Boolean(practiceCourseFor(student)), own: ownSentencePairs({ words, stats }).length };
+export function sentencesAvailable({ student, lessons = [], words = [], stats = [] }) {
+  return { available: Boolean(practiceCourseFor(student, lessons)), own: ownSentencePairs({ words, stats }).length };
 }
 
 // the Russian meaning of each picture word from the course lesson vocabulary (vocabulary/lessonWords) → { word: 'имя' }
@@ -87,7 +105,7 @@ const heldKey = (lessons = []) => lessons
  * and `covered` = how many of them he has reached. Empty pool when there is no course or nothing held yet.
  */
 export async function loadCoursePool({ student, lessons = [], loaders }) {
-  const course = practiceCourseFor(student);
+  const course = practiceCourseFor(student, lessons);
   const empty = { course, pool: [], moduleId: '', modules: 0, covered: 0 };
   if (!course || !loaders?.[course]) return empty;
   const load = loaders[course];
@@ -136,9 +154,11 @@ function dailyFocus(path) {
  * repeats learned topics (weak first); locked topics never come in; a sentence seen in the last 7 days is left out while
  * the lesson can still be full; the item types of his last lesson come last.
  */
-export async function loadStudentPractice({ student, lessons = [], words = [], stats = [], loaders, seed = 'tana', canListen = false, loadMeanings, loadScenes, grammar = null, today = '' }) {
-  const own = ownSentenceItems(ownSentencePairs({ words, stats }), { max: OWN_MAX, seed });
-  const course = practiceCourseFor(student);
+export async function loadStudentPractice({ student, lessons = [], words = [], stats = [], loaders, seed = 'tana', canListen = false, loadMeanings, loadScenes, grammar = null, today = '', ownSchedule = null, now = Date.now(), loadForms = loadLexiconForms }) {
+  const pairs = ownSentencePairs({ words, stats, schedule: ownSchedule || {}, today, now });
+  const formsOf = needsForms(pairs, OWN_MAX) ? await loadForms() : null;
+  const own = ownSentenceItems(pairs, { max: OWN_MAX, seed, formsOf });
+  const course = practiceCourseFor(student, lessons);
   let lessonItems = [];
   let moduleId = '';
   let focus = '';
@@ -205,6 +225,17 @@ export async function loadGrammarPractice({ student, lessons = [], loaders, gram
   }
   items = await withScenes(items, loadScenes);
   return { items, mode, topicId, types: [...new Set(items.map((item) => item.type))] };
+}
+
+// the generator's form lexicon (Vabamorf forms, no network) for the third option of „Paranda oma lause”; loaded only
+// when a one-word choice is in the lesson; without it the choice has two options
+async function loadLexiconForms() {
+  try {
+    const { lexemes } = await import('../worksheet-generator/lexicon/index.js');
+    return formsFinder(lexemes());
+  } catch {
+    return null;
+  }
 }
 
 async function picturesFor(words, lessonIds, loadMeanings) {

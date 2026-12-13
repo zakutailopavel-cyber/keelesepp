@@ -54,6 +54,31 @@ describe('RoomRecorder', () => {
     expect(await screen.findByRole('button', { name: 'Alusta salvestamist' })).toBeInTheDocument();
   });
 
+  it('a new file takes the microphone as it is now; a refused start retries with defaults, then says the recording stopped', async () => {
+    const service = { start: vi.fn(async () => ({ id: 'inv-1_9' })), uploadSegment: vi.fn(async () => ({})), finish: vi.fn(async () => ''), requestText: vi.fn(async () => '2026-12-05T00:00:00.000Z'), subscribeRecording: vi.fn(() => () => {}) };
+    let tracks = [{ kind: 'audio', readyState: 'live', id: 'mic-1' }];
+    const local = { getAudioTracks: () => tracks };
+    render(<RoomRecorder invitation={invitation} user={user} streams={{ local, remote: null }} consent service={service} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Alusta salvestamist' }));
+    await screen.findByText(/Salvestan/);
+    // the microphone is switched: the next file records the new track, not the ended one
+    tracks = [{ kind: 'audio', readyState: 'live', id: 'mic-2' }];
+    fireEvent.click(screen.getByRole('button', { name: /Tekst kohe/ }));
+    expect(FakeRecorder.all.at(-1).stream.getAudioTracks()[0].id).toBe('mic-2');
+    // the browser refuses the tuned options once: the plain recorder is used
+    const start = FakeRecorder.prototype.start;
+    let refusals = 1;
+    FakeRecorder.prototype.start = function startOnce() { if (this.opts && refusals > 0) { refusals -= 1; throw new Error('NotSupportedError'); } return start.call(this); };
+    fireEvent.click(screen.getByRole('button', { name: /Tekst kohe/ }));
+    expect(FakeRecorder.all.at(-1).opts).toBeUndefined();
+    expect(FakeRecorder.all.at(-1).state).toBe('recording');
+    // no live microphone any more: the room says so (no throw from the timer)
+    FakeRecorder.prototype.start = start;
+    tracks = [{ kind: 'audio', readyState: 'ended', id: 'mic-2' }];
+    fireEvent.click(screen.getByRole('button', { name: /Tekst kohe/ }));
+    expect(await screen.findByText(/Salvestus katkes/)).toBeInTheDocument();
+  });
+
   it('„Tekst kohe” closes the files at once, asks the Mac for text and shows it as it comes; speech at 32 kbit/s', async () => {
     let push = () => {};
     const service = {

@@ -23,6 +23,8 @@ import { isOldTask, pathQueue, taskLink } from '../homework/taskPath.js';
 import { dailyPlan } from '../vocabulary/dailyReview.js';
 import { DAILY_GOAL_MINUTES } from '../practice/progress.js';
 import { toIsoDate } from '../calendar/calendarView.js';
+import { learnerView } from '../homework/sheetQueue.js';
+import { localDate } from '../../utils/localDate.js';
 
 export const SOON_MINUTES = 30;
 export const DUE_SOON_DAYS = 2;
@@ -69,9 +71,10 @@ export function lessonLaterToday(occurrences = [], today, now = Date.now()) {
 
 // open work given by the teacher, the very list of „Ülesanded” (homework/taskList.js), so home and that page never
 // disagree; the monologue has its own place in the order, so it is not counted here
-export function openWork({ homework = [], assignments = [], tasks = [] } = {}) {
+export function openWork({ homework = [], assignments = [], tasks = [], today = localDate() } = {}) {
   const extra = tasks.filter((task) => task && task.kind !== 'monologue');
-  return groupTasks([...mergeTasks({ homework, assignments }), ...extra]).todo.map((task) => ({ id: task.key, title: task.title, due: task.due, minutes: task.minutes || 0 }));
+  // only what the learner can open now: a sheet locked in the queue or missed long ago is not listed (sheetQueue.js)
+  return groupTasks(learnerView([...mergeTasks({ homework, assignments }), ...extra], { today }).visible).todo.map((task) => ({ id: task.key, title: task.title, due: task.due, minutes: task.minutes || 0 }));
 }
 
 const openMonologue = (tasks = []) => tasks.find((task) => task?.kind === 'monologue' && task.state === TASK_STATE.TODO) || null;
@@ -95,7 +98,7 @@ export function homeworkQueue({ homework = [], assignments = [], tasks = [], tod
     if (task.due && task.due <= soonDue) return 'due-soon';
     return 'homework';
   };
-  return pathQueue(all, today).map((task) => ({
+  return pathQueue(learnerView(all, { today }).visible, today).map((task) => ({
     id: task.key, title: task.kind === 'monologue' ? task.title || 'Kuu monoloog' : task.title, due: task.due || '',
     minutes: task.kind === 'monologue' ? 5 : task.minutes || 0, kind: kindOf(task), started: Boolean(task.started), phase: task.phase || '',
     to: task.kind === 'monologue' ? task.to || '/homework' : taskLink(task),

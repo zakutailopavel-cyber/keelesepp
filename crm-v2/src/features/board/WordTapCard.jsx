@@ -62,7 +62,7 @@ export default function WordTapCard({ card, canAdd, onAdd, onRetry, onClose }) {
       {card.loading ? <p className="sb-word-tap__muted" role="status"><Loader2 size={14} className="spin" aria-hidden="true" /> Otsin…</p> : null}
       {data?.lemma ? <p className="sb-word-tap__lemma">Põhivorm: <b>{data.lemma}</b></p> : null}
       {data?.translation ? <p className="sb-word-tap__tr" lang={card.tgt}><span>{LANGUAGE_NAMES[card.tgt] || card.tgt}</span> {data.translation}</p> : null}
-      {data && !data.translation && !card.loading ? <p className="sb-word-tap__muted" role={failed ? 'alert' : undefined}>{failed ? 'Tõlget ei saanud praegu leida.' : 'Tõlget ei leitud.'}</p> : null}
+      {data && !data.translation && !card.loading ? <p className="sb-word-tap__muted" role={failed ? 'alert' : undefined}>{data.error ? 'Tõlge ei õnnestunud — proovi uuesti.' : failed ? 'Tõlget ei saanud praegu leida.' : 'Tõlget ei leitud.'}</p> : null}
       {data && !data.lemma && !card.loading && data.missing?.includes('spelling') ? <p className="sb-word-tap__muted">Põhivormi ei jõudnud leida.</p> : null}
       {retryable && onRetry ? <button type="button" className="sb-word-tap__retry" onClick={onRetry}><RotateCw size={14} aria-hidden="true" /> Proovi uuesti</button> : null}
       {canAdd && data ? (card.saved

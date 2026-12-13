@@ -29,6 +29,15 @@ describe('FinanceDashboard (calendar lessons)', () => {
     expect(screen.queryByText('Tulu · oktoober 2026')).toBeNull();
   });
 
+  it('leaves out the owner’s own students („Maksab otse omanikule”): their money is not the firm’s', async () => {
+    ['keelesepp.financeDashboard.period', 'keelesepp.financeDashboard.hidden'].forEach((key) => globalThis.localStorage?.removeItem?.(key));
+    const repository = { students: vi.fn(async () => [{ id: 's1', name: 'Mia', active: true }, { id: 'own', name: 'Oma', active: true }]), schedule: vi.fn(async () => [{ id: 'w1', studentId: 's1', recurring: true, day: 'Mon', startDate: '2026-09-01', time: '17:00', duration: 60, status: 'Planeeritud' }, { id: 'w2', studentId: 'own', recurring: true, day: 'Tue', startDate: '2026-09-01', time: '17:00', duration: 60, status: 'Planeeritud' }]), groups: vi.fn(async () => []) };
+    render(<FinanceDashboard today={new Date('2026-10-20T12:00:00')} repository={repository} plans={[{ studentId: 's1', lessonPriceCents: 2500 }, { studentId: 'own', lessonPriceCents: 9900, paysOwnerDirectly: true }]} lessons={[]} />);
+    const revenue = (await screen.findByText('Tulu · oktoober 2026')).closest('.fd-kpi');
+    expect(revenue).toHaveTextContent('kuu lõpuks 100 €');
+    expect(screen.getByText(/Ilma õpilasteta märkega „Maksab otse omanikule” \(1\)/)).toBeInTheDocument();
+  });
+
   it('switches the period: sums from month to year and the same months ahead', async () => {
     ['keelesepp.financeDashboard.period', 'keelesepp.financeDashboard.hidden'].forEach((key) => globalThis.localStorage?.removeItem?.(key));
     const repository = { students: vi.fn(async () => [{ id: 's1', name: 'Mia', active: true }]), schedule: vi.fn(async () => [{ id: 'w1', studentId: 's1', recurring: true, day: 'Mon', startDate: '2026-09-01', time: '17:00', duration: 60, status: 'Planeeritud' }]), groups: vi.fn(async () => []) };

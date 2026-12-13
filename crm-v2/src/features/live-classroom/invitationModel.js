@@ -95,3 +95,14 @@ export function newestInvitation(invitations = [], statuses = DEFAULT_INVITATION
     .filter((invitation) => statuses.includes(invitation.status) && !invitation.expired)
     .sort((left, right) => timestampMillis(right.createdAt) - timestampMillis(left.createdAt))[0] || null;
 }
+
+// Why the learner's room for invitation `before` is no longer shown (LiveClassroomPage report, 2026-12-07): the
+// listener failed, the invitation vanished from the list, its status changed, or the page now shows another one.
+export function roomExitReason({ before, now, streamError = '', routeId = '' } = {}) {
+  if (streamError) return 'listener error';
+  if (!before) return 'invitation gone from list';
+  if (before.status !== INVITATION_STATUS.ACCEPTED) return `status ${before.status || '?'}`;
+  if (now && now.id !== before.id) return `another invitation (${now.status || '?'})`;
+  if (!routeId) return 'route lost ?invitation';
+  return 'unknown';
+}

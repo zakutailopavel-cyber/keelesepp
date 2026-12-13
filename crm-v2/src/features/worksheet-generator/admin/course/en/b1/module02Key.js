@@ -577,7 +577,7 @@ export const EXPLAIN = {
     'Luckily, …',
   ],
   en_b1_009_p_strong: [
-    'very tired → exhausted.',
+    'very tired → exhausted. (L1: с сильными прилагательными very не используют — absolutely или really: absolutely exhausted.)',
     'very scared → terrified.',
     'huge / enormous.',
     'very small → tiny.',
@@ -619,15 +619,15 @@ export const EXPLAIN = {
     'meanwhile — наречие; для «пока» нужно while.',
     'Событие: went out.',
   ],
-  en_b1_009_p_dict: [
-    'last bus of the night.',
-    'At first; only passenger.',
-    'As soon as + запятая.',
-    'Unfortunately + запятая.',
-    'Meanwhile + запятая.',
-    'Eventually.',
-    'In the end.',
-    'absolutely exhausted.',
+  en_b1_009_p_pastsit: [
+    'Автобус ушёл раньше, чем я пришёл → had already left (already между had и причастием).',
+    'Ключ потерян раньше, чем я не смог войти → had lost.',
+    'Футбол на выходных — раньше усталости в понедельник → had played.',
+    'Фильм видел раньше приглашения → had already seen.',
+    'Гости ушли до моего прихода → had gone (went = ушли при мне).',
+    'Повторял раньше теста → had revised.',
+    'never между had и причастием: had never flown; fly — flew — flown.',
+    'Your turn: свободный ответ; засчитываем had + третья форма для действия раньше «When I got home». L1: в русском одно прошедшее время, «уже ушёл» — по-английски для «раньше другого прошлого» нужен past perfect (had + третья форма).',
   ],
   en_b1_009_p_feel: [
     'Не спала 20 часов → exhausted.',
@@ -670,11 +670,6 @@ export const EXPLAIN = {
     'Неправда: наоборот.',
     'Ответ: Правда.',
     'Неправда: 40 рассказов не приняли.',
-  ],
-  en_b1_009_t_sort: [
-    ...same(3, 'Начало: что увидел, открыв дверь.'),
-    ...same(4, 'Проблема: путаница и новые сюрпризы.'),
-    ...same(4, 'Конец: сестра пришла, праздник удался.'),
   ],
   en_b1_009_t_better: [
     'Сильное прилагательное без very.',

@@ -1,61 +1,158 @@
-// A2 course (A1 → A2 roadmap), module 4 „Kodu ja ümbrus” (a2-016…020), stage A2 algus (lessons 001–020).
-// Methodology v5 for A2 (docs/METHODOLOGY_A2_V5.md, normative; strictModulesV5.json „a2”), made on the model of modules
-// 1–3: one real communicative outcome a lesson, one input, ≤ 5 / 4 / 5 blocks a sheet and ≤ 14 a lesson in a 60-minute
-// lesson; the module control is one sheet (≤ 10 blocks, 45 min). Lengths of the stage: input text 80–120 words, audio
-// ≤ 75 s, writing 20–45 words, speech 35–60 s (a pair card up to 120 s). At most one short dictation a lesson (≤ 6
-// sentences), here in 019 (my street); 016, 017 and 018 have a true/false meaning task instead. Ready
-// phrases (tipText, role-card phrases, a given opening) help in 016–018 and are gone from the main speaking and writing of
-// 019, the module's last teaching lesson. One learning picture per teaching lesson carries its pair task
-// (art/visuals/a2-module-04.js). No lesson uses the continuing story's cast (G7).
+// A2 course (A1 → A2 roadmap), module 4 „Kodu ja ümbrus” (a2-016…020), stage A1+ (lessons 001–020).
+// Methodology v5 for A2 (docs/METHODOLOGY_A2_V5.md) AND methodology v6 (docs/METHODOLOGY_V6.md, gates G14–G26,
+// 2026-12-08), in the pattern of A2 modules 1–3 and 5–20, at A1+ size: texts 80–120 words, audio ≤ 75 s, writing 20–45
+// words, speech 30–60 s, instructions ≤ 12 words in plain words.
+//   - every teaching lesson (016–019): ≤ 14 blocks (≤ 5 / 4 / 5) in a 60-minute lesson; one input; the teacher's plan in
+//     minutes (lesson.teacherPage, printed in the teacher note of the lesson's „Mäletad?” block); a pronunciation corner
+//     on the Harjuta sheet (data.pronunciation: 016 õ or o, 017 välted kappi / kapi, 018 ä or a, 019 õ or ö);
+//   - the rule box („Märka”, bold forms, one „Vene keeles … — eesti keeles …” line) replaces the „Leia reegel” tables of
+//     016, 018 and 019 (017_d_rule stays: the module's one table); its forms are produced by the Harjuta form task, whose
+//     hints are the dictionary form;
+//   - Harjuta = situation + the module's construction (G26, METHODOLOGY_V6.md §2 m): every form item is one line of an
+//     everyday situation (sina / mina in at least half of them) and the learner writes the target form; no questions about
+//     a text on the Harjuta sheet (016_p_tf, 017_p_tf and 018_p_tf are off the sheet, their questions are oral at the
+//     input); every Harjuta form task ends with „Sinu kord”;
+//   - Kasuta: main task (data.taskType, data.support = „Abikaart”, data.stretch = „Lisaväljakutse”) → home task
+//     (homeTask, always „Harjuta → moodul 4”) → exit check (exitCheck: the main task's skill, 30 s or two sentences)
+//     beside the self-check (three success criteria 0–1–2 + one own sentence);
+//   - main-task types rotate: 016 infogap (describe your home, the partner draws the plan), 017 roleplay (agree on the
+//     phone who goes where), 018 message (a note for guests; a course-mate reads it as the guest and answers), 019 phone
+//     (call about a flat ad, the agent holds hidden information);
+//   - spaced retrieval: every vocab block carries data.review (3 words of lessons 3–15 back, used again in the lesson);
+//   - real network: 018's note goes to a course-mate who plays the guest and answers (data.peerReply); 019's home task is
+//     the media log („Minu eesti keele võrgustik”: the nearest stop on the real page peatus.ee);
+//   - COLD TASK of the module: 016_d_cold („Proovi kohe: minu kodu”, 30 s without help, before the rule); its parallel is
+//     the control's speaking (020_d_say) — the teacher compares the two notes.
 //   016 LUGE R→S  „Minu kodu” — Liina's text about her new flat (reading). Outcome: describe your home (rooms,
-//                 furniture, kus? -s: köögis on laud) so that a friend can draw the plan on a video call; two flat plans
-//                 are the information gap (five differences); a short message to a friend about your home.
+//                 furniture, kus? -s: köögis on laud) so that a friend can draw the plan; two flat plans = five
+//                 differences; a short message to a friend about your home.
 //   017 AVAS L→W  „Kus? Kuhu? Kust? — sees” — a mother's voice message (listening). Outcome: say where someone is,
 //                 where they go and where they come from (kodus, koju, kodust; poes, poodi, poest), agree on the phone
 //                 who goes where, and leave a note on the fridge; the house cross-section is the pair task.
 //   018 KIRJ R→W  „Kus? Kuhu? Kust? — peal” — a host's welcome note for guests (reading). Outcome: say where things are
 //                 and where to put them (laual, lauale, laualt; tööl, tööle, töölt; sees or peal), help a guest on the
-//                 phone and write a welcome note; the room „everything is in the wrong place” is the pair task.
+//                 phone and write a welcome note that a course-mate answers.
 //   019 RÄÄK L→S  „Korter ja naabruskond” — an agent describes a flat on the phone (listening). The module's last
-//                 teaching lesson: call about a flat without ready phrases (the agent holds hidden information, G9),
-//                 say what is near your home (maja kõrval, pargi vastas) and write to a friend how to get to you after
-//                 looking up the nearest stop on peatus.ee (a real public page, G13); the map of two houses = pair
-//                 decision.
+//                 teaching lesson: call about a flat without ready phrases (hidden information), say what is near your
+//                 home (pargi vastas, poe kõrval) and, at home, write to a friend how to get to you after looking up the
+//                 nearest stop on peatus.ee.
 //   020 EKS       Control 4 (one sheet, 45 min) and the end of the course's first 20 lessons: reading, listening,
 //                 writing and speaking, 10 points each; raw points, the Harno scale (× 2), the thresholds named one way,
-//                 control 3 and the placement diagnostic (lesson 1) beside them.
-// Removed blocks stay in this file as hide(block, why) — ids and learners' answers are kept, and the practice engine
-// (practice/engine/extract.js) still builds Harjuta items from their form tasks. The previous version (template v4, one
-// storyline through the whole module) is in git history (main before this PR).
+//                 „ükski osa ei tohi olla 0 punkti”; 4 of the 20 closed items recycle modules 1–3 (teacher note
+//                 „Varasemast”); the speaking is parallel to the cold task 016_d_cold.
+// Dictation (A2 keeps it): 019 (019_p_dict), five sentences. Removed blocks stay in this file as hide(block, why) — ids
+// and learners' answers are kept, and the practice engine (practice/engine/extract.js) still builds Harjuta items from
+// their form tasks. No lesson uses the continuing story's cast (G7). No recording was changed (no text of a listening
+// block with audio was touched); no new pictures — the pair-task pictures (art/visuals/a2-module-04.js) stay on their
+// blocks.
 import { B, hide, tag, teach, why, withShapes } from '../blocks.js';
+import { exitCheck, homeTask } from '../stationBlocks.js';
 
 export const MODULE = { id: 'a2-module-04', course: 'a2', title: 'Kodu ja ümbrus', level: 'A2', design: 'v2', template: 'v4' };
 
 // one line for every block taken off the sheets by the v5 rewrite
 const V5_CUT = 'v5 (2026-11-25): lehelt maha — tunni eelarve (60 min), üks sisend, loo tegelased ainult ühes tunnis';
 const V5_DRILL = 'v5 (2026-11-25): drill Harjutasse — lehelt maha, ülesanded jäävad Harjuta harjutusteks';
+const V6_CUT = 'v6 (2026-12-08): lehelt maha — tunni eelarve (60 min), Harjuta = olukord + konstruktsioon, reeglikast, väljumine, kodutöö ja hääldusnurk tulid asemele';
+const V6_TEXTQ = 'v6 (2026-12-08): tekstiküsimus Harjutast maha (G26) — mõtteküsimused on nüüd suuliselt sisendi juures (õpetaja märge)';
+// more fields on a block (v6 markers: taskType, support, stretch, review, pronunciation, peerReply, mediaLog)
+const v6 = (block, data) => ({ ...block, data: { ...block.data, ...data } });
+// the self-check of v6 (G24): the main task's three success criteria rated 0–1–2 and one own sentence as evidence
+const selfcheck = (id, criteria, stamp) => {
+  const b = B.selfcheck(id, criteria, stamp, 'Kuidas mul läks?');
+  return { ...b, data: { ...b.data, instruction: 'Hinda iga rida: 0, 1 või 2. Kirjuta üks oma lause.', criteria, scale: [0, 1, 2], evidence: true } };
+};
+// the teacher's plan of a lesson, shown today in the teacher note of its first block (A2 sheets do not render
+// lesson.teacherPage yet; METHODOLOGY_V6.md §2 i)
+const planNote = (p) => [
+  `Õpetaja leht. Eesmärk: ${p.goal}`,
+  `Põhitee (60 min): ${p.core}`,
+  `Lühike tee (45 min): ${p.short}`,
+  `Alternatiiv: ${p.alt}`,
+  `Kui aega jääb: ${p.extra}`,
+  `Tüüpvead: ${p.errors.join(' · ')}`,
+].join('\n');
 // a recording is heard twice (methodV5.js G6); in the control the player is locked
 const twice = (block, lock = false) => ({ ...block, data: { ...block.data, plays: 2, ...(lock ? { lockPlays: true } : {}) } });
 // a block beside another one on the page (two columns)
 const half = (block) => ({ ...block, width: 'half', span: 6 });
 // a check is one sheet with its own label (no „Avasta” subtitle)
 const checkSheet = (label, subtitle) => ({ discover: { label, slot: 1, subtitle } });
+// a real addressee (methodV5.js G13): the learner sends the text to a real person
+const toAddressee = (block, who) => ({ ...block, data: { ...block.data, realAddressee: who } });
 // the thresholds, named one way everywhere (METHODOLOGY_A2_V5.md §2.9)
 const THRESHOLDS = 'Harno: eksam on sooritatud alates 60 %-st ja ükski osa ei tohi olla 0 punkti. KeeleSepp: eksamiks valmis alates 70 %-st, meie sertifikaat alates 80 %-st (sisemine lävi, et eksamil oleks varu).';
+
+// ---------------------------------------------------------------- the teacher's plans (minutes), one per lesson
+const P016 = {
+  goal: 'õppija räägib kõigepealt ilma abita oma kodust (mooduli külm ülesanne), loeb Liina teksti „Minu uus kodu”, ütleb kus-vormi (köögis, toas, esikus; Köögis on laud), kirjeldab oma kodu nii, et paariline joonistab plaani, ja kirjutab sõbrale lühikese sõnumi.',
+  core: 'Mäletad? suuliselt (3) → PROOVI KOHE: minu kodu, ilma abita (3) → sõnad (3) → lugemine (8) → Märka (3) → olukorrad: köögis, toas (6) → hääldusnurk: õ või o (3) → mida sa ütled? (2) → kaks korterit, paaris (6) → VIDEOKÕNE: MINU KODU (10) → sõnum sõbrale (6) → kodutöö, kaart lehel (1) → väljumine: 30 s (3) → enesekontroll (2) = 59.',
+  short: 'Proovi kohe → lugemine → Märka → olukorrad → videokõne → väljumine; korterid, hääldus ja sõnum koju (Harjuta).',
+  alt: 'päris plaan: õppija joonistab oma kodu plaani ja räägib selle järgi; õpetaja küsib kolm küsimust (Mis on köögis? Kas sul on rõdu?).',
+  extra: 'õppija räägib, mis tal kodus puudu on ja mida ta tahab osta (Elutoas ei ole riiulit. Ma tahan osta …).',
+  errors: ['„Köök on laud” → Köögis on laud', '„tubas” → toas', '„köökis” → köögis (k → g)', '„rõdus” → rõdul (peal, tund 18)'],
+};
+const P017 = {
+  goal: 'õppija saab aru ema häälsõnumist (kus keegi on, kuhu minna, kust midagi tuua), leiab tabelis reegli kus? kuhu? kust? (kodus, koju, kodust; poes, poodi, poest), lepib telefonis kokku, kes kuhu läheb, ja kirjutab perele sõnumi külmkapile.',
+  core: 'Mäletad? suuliselt (3) → sõnad (3) → häälsõnum 2× (7) → Leia reegel: tabel (5) → Proovi kohe: kus, kuhu, kust? (4) → olukorrad: koju, poodi, poest (6) → Märka (3) → hääldusnurk: kappi või kapi (3) → meie maja, paaris (5) → TELEFONIS: KES KUHU LÄHEB? (10) → sõnum külmkapile (5) → kodutöö, kaart lehel (1) → väljumine: 30 s (3) → enesekontroll (2) = 60.',
+  short: 'häälsõnum → Leia reegel → olukorrad → telefonikõne → väljumine; maja pilt, hääldus ja sõnum koju (Harjuta).',
+  alt: 'päris päev: õppija ütleb oma homse päeva kohta kuus lauset (kus? kuhu? kust?) ja õpetaja joonistab tema tee kaardiks.',
+  extra: 'õppija räägib, kuhu ta nädalavahetusel läheb ja kust ta tagasi tuleb.',
+  errors: ['„Ma lähen kodus” → koju', '„Ta on poodi” → poes', '„Ma tulen linnas” → linnast', '„Pane piim külmkapis” → külmkappi'],
+};
+const P018 = {
+  goal: 'õppija loeb Kaido teadet külalistele, ütleb peal-vormi (laual, lauale, laualt; tööl, tööle, töölt) ja valib sees või peal (kapis, aga riiulil), aitab telefonis külalist ja kirjutab uutele külalistele teate, millele kursusekaaslane külalisena vastab.',
+  core: 'Mäletad? suuliselt (3) → sõnad (3) → lugemine (8) → Märka (4) → Proovi kohe: mis on laual? (3) → olukorrad: laual, tööle, töölt (6) → hääldusnurk: ä või a (3) → kuhu sa lähed? (2) → kõik on valel kohal, paaris (5) → telefonis: kus on …? (6) → TEADE KÜLALISTELE + kaaslase vastus (10) → kodutöö, kaart lehel (1) → väljumine: kaks lauset (2) → enesekontroll (2) = 58.',
+  short: 'lugemine → Märka → olukorrad → teade külalistele → väljumine; tuba, hääldus ja telefonikõne koju (Harjuta).',
+  alt: 'päris tuba: õpetaja paneb klassis asju valesse kohta (raamat põrandal, tass toolil) ja õppija ütleb, kuhu need panna.',
+  extra: 'õppija kirjutab teatesse veel kaks reeglit (Viige prügi …, Pange võti …).',
+  errors: ['„Ma lähen töösse” → tööle', '„Ma tulen tööst” → töölt', '„Pane tass laual” → lauale', '„Raamat on riiulis” → riiulil'],
+};
+const P019 = {
+  goal: 'õppija saab aru maakleri kõnest, ütleb, mis on maja lähedal (pargi vastas, poe kõrval, kooli ees, neljandal korrusel), helistab ilma valmis fraasideta kuulutuse peale (varjatud info) ja kirjutab kodus sõbrale, kuidas tema juurde tulla (päris leht peatus.ee).',
+  core: 'Mäletad? suuliselt (3) → sõnad (3) → maakleri kõne 2× (7) → Märka (4) → Proovi kohe: minu tänav (4) → olukorrad: pargi vastas, poe kõrval (6) → etteütlus (4) → hääldusnurk: õ või ö (3) → kumb korter? paaris (6) → KÕNE MAAKLERILE, ilma fraasideta (12) → kodutöö: sõnum sõbrale + peatus.ee (1) → väljumine: 30 s (3) → enesekontroll (2) = 58.',
+  short: 'maakleri kõne → Märka → olukorrad → kõne maaklerile → väljumine; etteütlus, hääldus ja kaart koju (Harjuta).',
+  alt: 'päris kaart: õppija avab telefonis oma kodu kaardi ja räägib selle järgi, mis on maja kõrval, vastas ja lähedal.',
+  extra: 'õppija võrdleb oma kodu ümbrust ja maakleri korterit: mis on parem?',
+  errors: ['„pood kõrval” → poe kõrval', '„park vastas” → pargi vastas', '„kõrvas” → kõrval', '„viiendas korrusel” → viiendal korrusel'],
+};
+const P020 = {
+  goal: 'kontroll ilma abita: lugemine, kuulamine, kirjutamine ja rääkimine, igaüks 10 punkti; rääkimine on tunni 16 külma ülesande („Proovi kohe: minu kodu”) paralleel; õppija võrdleb tulemust kontrolliga 3 ja esimese tunniga.',
+  core: 'sissejuhatus (2) → lugemine 1 ja 2 (8) → kuulamine 1 ja 2, kumbki 2× (10) → kirjutamine (10) → rääkimine, üks-ühele (5) → tulemus ja võrdlus (5) → hindamine pärast tundi (5) = 45.',
+  short: 'sama, rääkimine eraldi 5 minutiga järgmise tunni alguses.',
+  alt: 'kui õppija on rühmas, räägib ta eksamineerijaga eraldi; teised teevad samal ajal kirjutamist.',
+  extra: 'õppija kirjutab ühe lause: mis läks paremini kui tunnis 16 („Proovi kohe”).',
+  errors: ['punktid toorpunktidena ja protsentidena segi: võrdle protsente', 'osa 0 punkti → ükski osa ei tohi olla 0 punkti'],
+};
 
 export const LESSONS = withShapes({
   // ---------------------------------------------------------------- 016 reading: my home
   'a2-016': {
     title: 'Minu kodu',
     canDo: 'Ma räägin oma kodust (toad, mööbel, mis kus on: köögis on laud) nii, et sõber saab joonistada plaani, ja kirjutan talle lühikese sõnumi oma kodust.',
+    teacherPage: P016,
     discover: [
-      B.review('016_d_review', [['Mida sa teed nädalavahetusel? Ütle kolm lauset.', 'a2-014'], ['Kus sa elad? Mis on sinu aadress?', 'a2-004'], 'Mitu tuba on sinu kodus?']),
-      tag(B.vocab('016_d_vocab', 'Tunni sõnad.', ['tuba — комната', 'köök — кухня', 'vannituba — ванная', 'esik — прихожая', 'elutuba — гостиная', 'magamistuba — спальня', 'rõdu — балкон', 'voodi — кровать', 'kapp — шкаф', 'peegel — зеркало']), { topic: ['tuba', 'köök', 'rõdu'] }),
-      teach(tag(B.reading('016_d_read', 'Liina uus kodu.', 'Arva enne lugemist: mitu tuba on Liina korteris? Siis loe ja vasta 1–3 sõnaga.', 'Minu uus kodu',
+      half(teach(B.review('016_d_review', [['Mida sa teed nädalavahetusel? Ütle kolm lauset.', 'a2-014'], ['Kus sa elad? Mis on sinu aadress?', 'a2-004'], 'Mitu tuba on sinu kodus?']), planNote(P016))),
+      half(teach(tag(B.speaking('016_d_cold', 'Proovi kohe: minu kodu.', 'Räägi oma kodust 30 sekundit. Ilma abita.', [
+        'Kus sa elad? Mitu tuba on sinu kodus?',
+        'Mis on sinu toas? Mis sulle kodus meeldib?',
+      ], [20, 45], '', 'g_use'), { task: 'S09', level: 3 }),
+      'MOODULI KÜLM ÜLESANNE (3 min, enne sõnu ja reeglit): õpilane räägib ilma abita, õpetaja ei aita, ei paranda ega anna näidist. Märgi kolm rida 0–2: 1) sisu: vähemalt kolm tuba või asja; 2) kus-vorm (köögis, toas) ja lause algus kohast (Köögis on …); 3) seotud laused (ja, aga, sest). Hoia märkmed alles: kontrolli 4 rääkimine (tund 20, 020_d_say) on selle paralleel — võrdle.')),
+      tag(v6(B.vocab('016_d_vocab', 'Tunni sõnad.', ['tuba — комната', 'köök — кухня', 'vannituba — ванная', 'esik — прихожая', 'elutuba — гостиная', 'magamistuba — спальня', 'rõdu — балкон', 'voodi — кровать', 'kapp — шкаф', 'peegel — зеркало']),
+        { review: ['korrus', 'praegu', 'hommikul'] }), { topic: ['tuba', 'köök', 'rõdu', 'nagi', 'pesumasin', 'riidekapp', 'kirjutuslauda', 'raamaturiiul', 'Annelinnas'] }),
+      teach(tag(B.reading('016_d_read', 'Liina uus kodu.', 'Arva enne: mitu tuba on Liina korteris? Loe ja vasta.', 'Minu uus kodu',
         'Tere! Minu nimi on Liina. Ma elan nüüd uues korteris Tartus, Annelinnas. Korter on kolmandal korrusel ja majas on lift.\n\nKorteris on kaks tuba, köök, vannituba ja esik. Esikus on nagi ja suur peegel. Köögis on laud, neli tooli ja külmkapp. Vannitoas on dušš ja pesumasin, aga vanni ei ole.\n\nElutoas on diivan, teler ja raamaturiiul. Magamistoas on voodi ja riidekapp. Kirjutuslauda mul veel ei ole, nii et praegu töötan ma köögis.\n\nKõige rohkem meeldib mulle rõdu. Rõdul on kaks tooli ja palju lilli. Hommikul joon ma seal kohvi.',
-        [['Mitmendal korrusel on korter?', 'kolmandal|kolmandal korrusel|3.'], ['Mitu tuba korteris on?', 'kaks|2|kaks tuba'], ['Mis on esikus?', 'nagi ja peegel|nagi ja suur peegel|nagi|peegel'], ['Mida vannitoas ei ole?', 'vanni|vann'], ['Mis on elutoas?', 'diivan, teler ja raamaturiiul|diivan ja teler|diivan'], ['Kus Liina praegu töötab?', 'köögis'], ['Mis Liinale kõige rohkem meeldib?', 'rõdu']]), { task: 'R13' }),
-      'Üks-ühele: enne lugemist ütleb õpilane, mitu tuba ja mis mööbel Liina korteris tema arvates on; õpetaja kirjutab arvamused üles. Pärast lugemist kontrollib õpilane arvamusi ja vastab küsimustele. Lõpus küsi: „Kas sinu kodu on sarnane?”'),
-      teach(tag(why(B.table('016_d_rule', 'Leia reegel: köögis on laud.', 'Kirjuta puuduv kus-vorm. Kõik vormid on Liina tekstis.', 'Sõna, Kus?, Lause', [
+        [['Mitmendal korrusel on korter?', 'kolmandal|kolmandal korrusel|3.'], ['Mitu tuba korteris on?', 'kaks|2|kaks tuba'], ['Mis on esikus?', 'nagi ja peegel|nagi ja suur peegel|nagi|peegel'], ['Mida vannitoas ei ole?', 'vanni|vann'], ['Kus Liina praegu töötab?', 'köögis']]), { task: 'R13' }),
+      'Lugemine, 8 min. Enne lugemist ütleb õpilane, mitu tuba ja mis mööbel Liina korteris tema arvates on; õpetaja kirjutab arvamused üles. Pärast lugemist võrdlevad nad arvamusi tekstiga ja õpilane vastab küsimustele. Siis mõtteküsimused suuliselt (endine Harjuta õige / vale, G26): „Kas Liina majas on lift? Kas vannitoas on vann? Mis on elutoas? Mis Liinale kõige rohkem meeldib?” — õpilane parandab: „Ei, vanni ei ole, seal on dušš.” Lõpus küsi: „Kas sinu kodu on sarnane?”'),
+      B.notice('016_d_notice', 'Märka: kus? köögis', [
+        'Kus? → -s: köök → **köögis**, esik → **esikus**, korter → **korteris**',
+        'tuba → **toas**: vannituba → vannitoas, elutuba → elutoas',
+        'kapp → **kapis**, maja → **majas**',
+        'Lause algab kohast: **Köögis** on laud. Toas on voodi.',
+        'Aga rõdu → **rõdul** (peal, tund 18).',
+        'Vene keeles „на кухне стол” — eesti keeles köögis on laud (kus? + on + mis?).',
+      ], 'full'),
+      hide(teach(tag(why(B.table('016_d_rule', 'Leia reegel: köögis on laud.', 'Kirjuta puuduv kus-vorm. Kõik vormid on Liina tekstis.', 'Sõna, Kus?, Lause', [
         'köök | [köögis] | Köögis on laud ja neli tooli.',
         'esik | [esikus] | Esikus on nagi.',
         'vannituba | [vannitoas] | Vannitoas on dušš.',
@@ -73,8 +170,8 @@ export const LESSONS = withShapes({
         'korter → korteris.',
         'maja → majas.',
         'rõdu → rõdul: rõdu on „peal” (-l). Sellest räägime tunnis 18.',
-      ]), { task: 'G01', level: 1 }), 'Üks-ühele: õpilane leiab vormid Liina tekstist ja täidab tabeli. Reegli ütleb õpilane ise: kus? = -s; lause algab kohaga: Köögis on laud. Tüvi võib muutuda: köök → köögis, tuba → toas. Rõdul on teine vorm (peal, tund 18). Ära ütle reeglit enne, kui õpilane on proovinud.'),
-      teach(tag(B.speaking('016_d_survey', 'Proovi kohe.', 'Küsi õpetajalt tema kodu kohta. Siis küsib õpetaja sinult.', [
+      ]), { task: 'G01', level: 1 }), 'Üks-ühele: õpilane leiab vormid Liina tekstist ja täidab tabeli. Reegli ütleb õpilane ise: kus? = -s; lause algab kohaga: Köögis on laud. Tüvi võib muutuda: köök → köögis, tuba → toas. Rõdul on teine vorm (peal, tund 18). Ära ütle reeglit enne, kui õpilane on proovinud.'), V6_CUT),
+      hide(teach(tag(B.speaking('016_d_survey', 'Proovi kohe.', 'Küsi õpetajalt tema kodu kohta. Siis küsib õpetaja sinult.', [
         'Kas sa elad korteris või majas?',
         'Mitu tuba sinu kodus on?',
         'Mis on sinu köögis?',
@@ -82,7 +179,7 @@ export const LESSONS = withShapes({
         'Kas sul on rõdu või aed?',
         'Mis koht sulle kodus kõige rohkem meeldib?',
       ], [35, 60], ['Ma elan korteris / majas.', 'Meil on … tuba.', 'Köögis on …', 'Ja sina? Mis sinu toas on?']), { task: 'S09', level: 3 }),
-      'Üks-ühele: õpilane küsib, õpetaja vastab lühidalt; siis vastupidi. Paranda ainult kus-vormi ja sõnajärge (Köögis on …, mitte „Köök on laud”).'),
+      'Üks-ühele: õpilane küsib, õpetaja vastab lühidalt; siis vastupidi. Paranda ainult kus-vormi ja sõnajärge (Köögis on …, mitte „Köök on laud”).'), V6_CUT),
       hide(B.text('016_d_goal', 'Moodul 4: kodu ja ümbrus', 'Sofia elab nüüd Tallinnas. Ta üürib tuba Malle Pärna juures Mustamäel. Korteris elab ka üliõpilane Grete. Selles moodulis räägid kodust, toast ja mööblist. Sa ütled, kus asjad on ja kuhu sa lähed. Mooduli lõpus otsid koos Sofiaga väikest korterit. Sa loed kuulutusi, helistad maaklerile ja kirjutad, millist kodu sa tahad.'), V5_CUT),
       hide(tag(B.listening('016_d_video', 'Videokõne Katiga.', 'Sofia näitab sõbrale Katile telefonis oma uut kodu. Kirjuta igasse lünka üks sõna.', [
         'Kati: Tere, Sofia! Näita mulle oma uut kodu!',
@@ -101,14 +198,6 @@ export const LESSONS = withShapes({
         'Kati: Väga hubane! Aga kus sa oma raamatuid hoiad?',
         'Sofia: Praegu kastis voodi all. Laupäeval ostan riiuli.',
       ], ['Sofia esikus ripub seina peal [peegel].', 'Ühises köögis on laua ümber neli [tooli].', 'Sofia toit on külmkapi ülemisel [riiulil].', 'Duši kõrval seisab vannitoas [pesumasin].', 'Grete elab toas, mis on [köögi] kõrval.', 'Sofia tuba asub koridori [lõpus].', 'Riided paneb Sofia oma toas [riidekappi].', 'Sofia toa aken vaatab [pargi] poole.']), { task: 'L03' }), V5_CUT),
-      hide(B.notice('016_d_notice', 'Märka: kus? → -s', [
-        'Kus on laud? — Laud on **köögis**.',
-        '**Köögis on** laud ja neli tooli. (kus? + on + mis?)',
-        'köök → **köögis**, tuba → **toas**, kapp → **kapis**',
-        'esik → **esikus**, korter → **korteris**, maja → **majas**',
-        'vannituba → vanni**toas**, elutuba → elu**toas**',
-        'Aga peal (-l): rõdu → **rõdul**, korrus → **korrusel**',
-      ], 'full'), V5_CUT),
       hide(B.categorize('016_d_rooms', 'Mis on kus?', 'Kus need asjad tavaliselt on? Pane iga sõna õigesse ruumi.', [
         ['köögis', ['pliit', 'külmkapp', 'kraanikauss', 'pann', 'taldrik']],
         ['vannitoas', ['dušš', 'vann', 'hambahari', 'seep', 'peegel']],
@@ -120,15 +209,46 @@ export const LESSONS = withShapes({
       hide(B.planning('016_d_plan', 'Minu kodu: märksõnad.', 'Sofia päevik on näide. Kirjuta oma kodu kohta märksõnad samas järjekorras.', ['Kus sinu kodu asub? Mitmendal korrusel?', 'Mitu tuba seal on? Kes seal elavad?', 'Mis mööbel on sinu toas?', 'Mis on köögis ja vannitoas?', 'Mis koht sulle kõige rohkem meeldib? Miks?', 'Mida sa tahad veel osta?'], 2), V5_CUT),
     ],
     practice: [
-      half(tag(B.gaps('016_p_gaps', 'Kus see on?', 'Kirjuta sulgudes olev sõna kus-vormis.', [
+      teach(tag(B.gaps('016_p_where', 'Kus see on?', 'Loe olukorda. Kirjuta kus-vorm.', [
+        'Sõber helistab ja küsib, kus sa oled. Ma olen [köögis]. (köök)',
+        'Külaline tuleb sisse. Nagi ja peegel on [esikus]. (esik)',
+        'Sa näitad sõbrale oma tuba. Minu [toas] on voodi ja laud. (tuba)',
+        'Naaber küsib: „Kas sa elad majas?” Ei, ma elan [korteris]. (korter)',
+        'Sa otsid puhast särki. Särgid on [kapis]. (kapp)',
+        'Laps tahab käsi pesta. Seep on [vannitoas]. (vannituba)',
+        'Sõber küsib: „Kas teil on lift?” Jah, [majas] on lift. (maja)',
+        'Hommikul on ilus ilm. Ma joon kohvi [rõdul]. (rõdu)',
+        'Sinu kord: sinu kodu. [Köögis|Toas|Esikus|Elutoas|Magamistoas|Vannitoas|Rõdul|Korteris|Majas] on … (sina ise)',
+      ], '', 'full'), { task: 'G03' }),
+      'Olukord + konstruktsioon (Harjuta), 6 min: iga rida on üks päris olukord; õpilane kirjutab kus-vormi ja loeb terve lause valjusti. Võti: köögis, esikus, toas, korteris, kapis, vannitoas, majas, rõdul. Rida 8: rõdu on „peal” (-l), sellest räägime tunnis 18. „Sinu kord” lause ütleb õpilane õpetajale tõeselt ja õpetaja küsib edasi: „Ja mis veel?”'),
+      half(teach(tag(v6(B.choice('016_p_pron', 'Hääldusnurk: õ või o?', 'Kuula õpetajat: õ või o? Vali ja korda.', [
+        ['Sõna 1', 'õ', 'o'],
+        ['Sõna 2', 'o', 'õ'],
+        ['Sõna 3', 'õ', 'o'],
+        ['Sõna 4', 'o', 'õ'],
+      ], 'half', 'g_notice'), { pronunciation: 'õ' }), { task: 'G13', fluency: true }),
+      'Hääldusnurk, 3 min, õ: ütle sõnad rõdu, kodu, põrand, tool (võti: õ, o, õ, o); õpilane valib ja kordab. Õ on nagu o, aga huuled ei ole ümarad — naerata natuke. Siis varjutamine: „Rõdul on kaks tooli.” — õpilane loeb sinuga koos kaks korda.')),
+      half(teach(tag(B.match('016_p_guest', 'Mida sa ütled?', 'Külas ja kodus: mida sa ütled? Ühenda.', [
+        ['Külaline tuleb uksest sisse.', 'Tere tulemast!'],
+        ['Sa oled külas. Sa otsid WC-d.', 'Vabandust, kus on WC?'],
+        ['Sõber näitab oma uut tuba.', 'Väga ilus tuba!'],
+        ['Külaline küsib, kuhu jope panna.', 'Nagi on esikus.'],
+      ], 'half', 'g_read'), { task: 'R01', level: 2 }),
+      'Kodu fraasid olukorras, 2 min. Võti: Tere tulemast!, Vabandust, kus on WC?, Väga ilus tuba!, Nagi on esikus. Pärast küsi: „Mida sina ütled, kui sõber tuleb sulle külla?”')),
+      teach(tag(B.rolecards('016_p_roles', 'Kaks korterit: leia viis erinevust.', 'A vaatab korterit A, B korterit B. Leidke viis erinevust.',
+        'Sa vaatad korterit A. Ütle, mis igas toas on (Köögis on …). Küsi, kas korteris B on sama. Kirjuta erinevused üles.',
+        'Sa vaatad korterit B. Kuula ja vasta: „Jah, minu köögis on ka …” või „Ei, minu köögis on …”. Kirjuta erinevused üles.',
+        ['Minu köögis on …', 'Kas sinu elutoas on ka …?', 'Mis on sinu vannitoas?'], ['Jah, minu … on ka …', 'Ei, minu … on …', 'See on erinevus!']), { task: 'S05' }),
+      'Üks-ühele: õpetaja vaatab korterit B, õpilane korterit A; siis vahetage. Viis erinevust: köögis on A-s neli tooli, B-s kaks; vannitoas on A-s vann, B-s dušš; elutoas on A-s teler, B-s raamaturiiul; magamistoas on A-s riidekapp, B-s kirjutuslaud; rõdul on A-s lilled, B-s jalgratas. Esik on sama. Kui kõik viis on leitud, küsi: „Kumb korter sulle meeldib? Miks?”'),
+      hide(half(tag(B.gaps('016_p_gaps', 'Kus see on?', 'Kirjuta sulgudes olev sõna kus-vormis.', [
         'Diivan on [elutoas]. (elutuba)', 'Pesumasin on [vannitoas]. (vannituba)', 'Külmkapp on [köögis]. (köök)', 'Jope on [esikus]. (esik)',
         'Riided on [kapis]. (kapp)', 'Voodi on [magamistoas]. (magamistuba)', 'Me elame [korteris]. (korter)', '[Toas] on suur aken. (tuba)',
-      ], '', 'half'), { task: 'G03' })),
-      half(tag(B.truefalse('016_p_tf', 'Liina kodu: õige või vale?', 'Mõtle Liina tekstile. Kas lause on õige või vale?', [
+      ], '', 'half'), { task: 'G03' })), V6_CUT),
+      hide(half(tag(B.truefalse('016_p_tf', 'Liina kodu: õige või vale?', 'Mõtle Liina tekstile. Kas lause on õige või vale?', [
         ['Liina korter on kolmandal korrusel.', true], ['Liina majas ei ole lifti.', false], ['Köögis on laud ja neli tooli.', true],
         ['Vannitoas on vann.', false], ['Liina töötab köögis.', true], ['Liinale meeldib kõige rohkem elutuba.', false],
-      ], 'half'), { task: 'R14' })),
-      teach(why(B.transformation('016_p_trans', 'Alusta kohast.', 'Kirjuta lause teisiti. Alusta kohast: Köögis on … Kirjuta terve lause.', [
+      ], 'half'), { task: 'R14' })), V6_TEXTQ),
+      hide(teach(why(B.transformation('016_p_trans', 'Alusta kohast.', 'Kirjuta lause teisiti. Alusta kohast: Köögis on … Kirjuta terve lause.', [
         ['Laud on köögis.', 'Köögis …', 'Köögis on laud.'],
         ['Voodi on magamistoas.', 'Magamistoas …', 'Magamistoas on voodi.'],
         ['Peegel on esikus.', 'Esikus …', 'Esikus on peegel.'],
@@ -142,12 +262,7 @@ export const LESSONS = withShapes({
         'Elutoas + on + diivan ja teler.',
         'Vannitoas + on + dušš.',
         'Majas + on + lift.',
-      ]), 'Üks-ühele: õpilane kirjutab laused ja loeb need ette. Õpetaja küsib iga lause järel „Ja sinu kodus?” ja õpilane ütleb lause oma kodu kohta (Minu köögis on …).'),
-      teach(tag(B.rolecards('016_p_roles', 'Kaks korterit: leia viis erinevust.', 'A vaatab korterit A, B korterit B (kata teine pool). Leidke viis erinevust.',
-        'Sa vaatad korterit A. Ütle, mis igas toas on (Köögis on …). Küsi, kas korteris B on sama. Kirjuta erinevused üles.',
-        'Sa vaatad korterit B. Kuula ja vasta: „Jah, minu köögis on ka …” või „Ei, minu köögis on …”. Kirjuta erinevused üles.',
-        ['Minu köögis on …', 'Kas sinu elutoas on ka …?', 'Mis on sinu vannitoas?'], ['Jah, minu … on ka …', 'Ei, minu … on …', 'See on erinevus!']), { task: 'S05' }),
-      'Üks-ühele: õpetaja vaatab korterit B, õpilane korterit A; siis vahetage. Viis erinevust: köögis on A-s neli tooli, B-s kaks; vannitoas on A-s vann, B-s dušš; elutoas on A-s teler, B-s raamaturiiul; magamistoas on A-s riidekapp, B-s kirjutuslaud; rõdul on A-s lilled, B-s jalgratas. Esik on sama. Kui kõik viis on leitud, küsi: „Kumb korter sulle meeldib? Miks?”'),
+      ]), 'Üks-ühele: õpilane kirjutab laused ja loeb need ette. Õpetaja küsib iga lause järel „Ja sinu kodus?” ja õpilane ütleb lause oma kodu kohta (Minu köögis on …).'), V6_CUT),
       hide(B.choice('016_p_phrases', 'Külas ja kodus.', 'Mida sa sellises olukorras ütled? Vali üks lause.', [
         ['Külaline tuleb uksest sisse. Mida sa ütled?', 'Tere tulemast!', 'Head aega!', 'Palju õnne!'],
         ['Sa tahad teada, kus on tualett. Mida sa küsid?', 'Vabandust, kus on WC?', 'Kui palju see maksab?', 'Mis kell on?'],
@@ -185,25 +300,32 @@ export const LESSONS = withShapes({
       hide(tag(B.writing('016_p_free', 'Minu lemmikkoht kodus.', 'Kirjuta 8 minutit ilma peatumata oma lemmikkohast kodus. Ära paranda, kirjuta edasi.', [7, 9], ['toas', 'köögis', 'meeldib', 'sest'], 2), { task: 'W06', fluency: true }), V5_CUT),
     ],
     transfer: [
-      B.text('016_t_sit', 'Olukord: videokõne sõbraga', 'Sinu sõber elab teises linnas. Ta ei ole sinu kodu kunagi näinud. Täna on teil videokõne: sina kirjeldad oma kodu ja sõber joonistab plaani. Siis kirjeldab sõber oma kodu ja sina joonistad. Lõpus võrdlete plaane: kumb kodu on suurem? Pärast kirjutad sõbrale lühikese sõnumi.'),
-      teach(tag(B.rolecards('016_t_picture', 'Videokõne: minu kodu.', 'A kirjeldab oma kodu, B joonistab plaani ja küsib. Siis vahetage.',
+      teach(tag(v6(B.rolecards('016_t_picture', 'Videokõne: minu kodu.', 'A kirjeldab oma kodu, B joonistab plaani ja küsib. Siis vahetage.',
         'Kirjelda oma kodu: mis toad seal on ja mis igas toas on. Alusta esikust. Ütle vähemalt kuus lauset (Köögis on …). Ütle lõpus, mis sulle kodus kõige rohkem meeldib ja miks.',
         'Kuula ja joonista plaan. Küsi vähemalt kolm küsimust (Mis on köögis? Kas sul on rõdu?). Lõpus näita plaani ja küsi: kas see on õige? Kui ei, paranda plaani.',
-        ['Esikus on …', 'Köögis on …, aga … ei ole.', 'Kõige rohkem meeldib mulle …'], ['Mis on …?', 'Kas sul on ka …?', 'Kus sa õpid või töötad?']), { task: 'S01', main: true, level: 4 }),
-      'Üks-ühele: õpilane kirjeldab, õpetaja joonistab plaani ja küsib (vähemalt üks küsimus, millele õpilane vastab uue sõnaga). Lõpus näitab õpetaja plaani ja õpilane parandab: „Ei, köögis on …”. Siis kirjeldab õpetaja oma kodu ja õpilane joonistab.'),
+        ['Esikus on …', 'Köögis on …, aga … ei ole.', 'Kõige rohkem meeldib mulle …'], ['Mis on …?', 'Kas sul on ka …?', 'Kus sa õpid või töötad?']), {
+        taskType: 'infogap',
+        support: ['Minu kodus on … tuba: …', 'Köögis on … Toas on …', 'Kõige rohkem meeldib mulle …, sest …'],
+        stretch: 'Ütle ka, mida sinu kodus ei ole ja mida sa tahad osta.',
+      }), { task: 'S01', main: true, level: 4 }),
+      'Põhiülesanne, 10 min. Olukord: sõber elab teises linnas ega ole sinu kodu näinud; videokõnes kirjeldad sa kodu ja sõber joonistab plaani. Üks-ühele: õpilane kirjeldab, õpetaja joonistab ja küsib (vähemalt üks küsimus, millele õpilane vastab uue sõnaga). Lõpus näitab õpetaja plaani ja õpilane parandab: „Ei, köögis on …”. Siis kirjeldab õpetaja oma kodu ja õpilane joonistab. Paranda pärast ainult kus-vormi (köögis, toas) ja lause algust kohast. Abikaart: kolm lausealgust (märgi kasutamine). Lisaväljakutse: mis puudu on.'),
+      homeTask(teach(tag(B.speaking('016_t_say', 'Kodus: minu tuba.', 'Räägi oma toast. Salvesta kaks korda. Harjuta → moodul 4.', [
+        'Kas sinu tuba on suur või väike?',
+        'Mis mööbel sinu toas on?',
+        'Mis sulle toas meeldib ja mida sa tahad muuta?',
+      ], [35, 60]), { task: 'S15', level: 3, fluency: true }),
+      'Kodutöö: õpilane salvestab kaks korda, teine kord ilma märkmeteta ja sujuvamalt. Järgmise tunni alguses kuulab õpetaja salvestuse ja küsib kaks küsimust („Kus sa õpid?”, „Mis värvi on sinu tuba?”). Harjuta → moodul 4: kus-vorm olukordades (10 min).')),
       teach(tag(B.examWriting('016_t_letter', 'Sõnum sõbrale: minu kodu.', 'Vasta sõbrale 25–40 sõnaga. Kirjuta kõigist neljast punktist.', 'kiri', {
         situation: 'Sõber kirjutas pärast videokõnet: „Kirjuta mulle veel oma kodust!”',
         points: ['kus sa elad (linn, maja või korter, korrus)', 'mitu tuba sinu kodus on ja mis on köögis', 'mis on sinu toas', 'mis sulle kodus kõige rohkem meeldib'],
         words: [25, 40], opening: 'Tere, …!',
       }), { task: 'W08' }),
-      'Üks-ühele: õpilane kirjutab sõnumi; õpetaja vastab sõbrana ühe küsimusega („Kus sa õpid?”) ja õpilane lisab sõnumisse ühe lause.'),
-      teach(tag(B.speaking('016_t_say', 'Kodus: minu tuba.', 'Räägi oma toast ja salvesta kaks korda: teine kord ilma märkmeteta ja sujuvamalt.', [
-        'Kas sinu tuba on suur või väike?',
-        'Mis mööbel sinu toas on?',
-        'Mis sulle toas meeldib ja mida sa tahad muuta?',
-      ], [35, 60], ['Minu toas on …', 'Mulle meeldib …, sest …', 'Ma tahan osta …']), { task: 'S15', level: 3, fluency: true }),
-      'Kodune monoloog. Tunnis kuulab õpetaja salvestuse ja küsib kaks küsimust („Kus sa õpid?”, „Mis värvi on sinu tuba?”).'),
-      B.selfcheck('016_t_self', ['Ma nimetan toad ja mööbli.', 'Ma ütlen, mis kus on: köögis on laud.', 'Ma kirjeldan oma kodu nii, et teine saab joonistada plaani.', 'Ma kirjutan sõbrale lühikese sõnumi oma kodust.'], 'Tund 16 on läbitud'),
+      'Kirjutamine, 6 min: õpilane kirjutab sõnumi videokõne järgi; õpetaja vastab sõbrana ühe küsimusega („Kus sa õpid?”) ja õpilane lisab sõnumisse ühe lause.'),
+      half(exitCheck(teach(tag(B.speaking('016_t_exit', 'Väljumine: minu kodu.', 'Ütle 30 sekundiga: mis toad on sinu kodus ja mis seal on?', [
+        'Minu kodus on … Köögis on … Minu toas on …',
+      ], [20, 40], '', 'g_use'), { task: 'S01', level: 3, fluency: true }), 'Väljumine, 3 min: õpilane räägib üksi 30 sekundit. Kontrolli ainult üht: kus-vorm ja lause algus kohast (Köögis on …). Võrdle külma ülesandega 016_d_cold: mis on nüüd parem?'))),
+      half(teach(selfcheck('016_t_self', ['Saan Liina tekstist aru: mis toad ja mis mööbel tal on.', 'Ütlen kus-vormi: köögis, toas, esikus; Köögis on laud.', 'Kirjeldan oma kodu nii, et teine joonistab plaani.'], 'Tund 16 on läbitud'), 'Üks-ühele: õpilane hindab kolme rida ja kirjutab ühe lause oma kodust tõendiks („Minu toas on voodi ja suur aken.”).')),
+      hide(B.text('016_t_sit', 'Olukord: videokõne sõbraga', 'Sinu sõber elab teises linnas. Ta ei ole sinu kodu kunagi näinud. Täna on teil videokõne: sina kirjeldad oma kodu ja sõber joonistab plaani. Siis kirjeldab sõber oma kodu ja sina joonistad. Lõpus võrdlete plaane: kumb kodu on suurem? Pärast kirjutad sõbrale lühikese sõnumi.'), V6_CUT),
       hide(B.insertion('016_t_helgi', 'Ema kiri Tartust.', 'Helgi kirjast on viis lauset puudu. Pane need õigesse kohta.', 'Kallis Sofia!', [
         'Kallis Sofia! Kuidas sul läheb? [[Ma mõtlen sinu peale iga päev.]] Sa elad nüüd Malle juures, aga ma ei tea sinu kodust midagi!',
         '',
@@ -224,10 +346,12 @@ export const LESSONS = withShapes({
   'a2-017': {
     title: 'Kus? Kuhu? Kust? — sees',
     canDo: 'Ma ütlen, kus keegi on, kuhu ta läheb ja kust ta tuleb (kodus, koju, kodust; poes, poodi, poest), lepin telefonis kokku, kes kuhu läheb, ja kirjutan perele sõnumi külmkapile.',
+    teacherPage: P017,
     discover: [
-      B.review('017_d_review', [['Mis on sinu köögis? Ütle kolm lauset.', 'a2-016'], ['Kes on sinu peres? Kus nad elavad?', 'a2-006'], 'Kuhu sa täna pärast tundi lähed?']),
-      tag(B.vocab('017_d_vocab', 'Tunni sõnad.', ['kodus — дома', 'koju — домой', 'kodust — из дома', 'pood — магазин', 'raamatukogu — библиотека', 'kelder — подвал', 'saun — сауна', 'sahtel — ящик', 'kott — сумка', 'võti — ключ']), { topic: ['kodus', 'koju', 'sahtel'] }),
-      twice(tag(B.listening('017_d_msg', 'Ema häälsõnum.', 'Ema saatis pojale Rasmusele häälsõnumi. Kuula kaks korda. Kirjuta lünka üks sõna.', [
+      teach(B.review('017_d_review', [['Mis on sinu köögis? Ütle kolm lauset.', 'a2-016'], ['Kes on sinu peres? Kus nad elavad?', 'a2-006'], 'Kuhu sa täna pärast tundi lähed?']), planNote(P017)),
+      tag(v6(B.vocab('017_d_vocab', 'Tunni sõnad.', ['kodus — дома', 'koju — домой', 'kodust — из дома', 'pood — магазин', 'raamatukogu — библиотека', 'kelder — подвал', 'saun — сауна', 'sahtel — ящик', 'linn — город', 'lasteaed — детский сад']),
+        { review: ['kott', 'õhtul', 'vanemad'] }), { topic: ['kodus', 'koju', 'sahtel', 'poekott', 'keldrist', 'spordihallis', 'trenn', 'lasteaiast'] }),
+      teach(twice(tag(B.listening('017_d_msg', 'Ema häälsõnum.', 'Ema saatis pojale Rasmusele häälsõnumi. Kuula kaks korda. Kirjuta lünka üks sõna.', [
         'Ema: Tere, Rasmus! Ma olen praegu linnas, raamatukogus.',
         'Ema: Ma tulen koju umbes kell kuus.',
         'Ema: Kui sa tuled koolist koju, söö kõigepealt. Supp on külmkapis.',
@@ -240,13 +364,14 @@ export const LESSONS = withShapes({
         'Ema: Pärast trenni läheme kõik sauna.',
         'Ema: Ja palun too keldrist kartuleid! Aitäh, kallistan!',
       ], ['Ema on praegu [raamatukogus|linnas].', 'Ema tuleb koju kell [kuus|6|18].', 'Pärast kooli peab Rasmus minema [poodi].', 'Raha on köögis, laua [sahtlis].', 'Piim tuleb panna [külmkappi].', 'Isa tuleb täna [Tartust].', 'Pärast trenni lähevad kõik [sauna].', 'Kartulid on [keldris].']), { task: 'L07' })),
+      'Kuulamine, 7 min: enne kuulamist küsi „Mida ema pojale ütleb, kui ta ise kodus ei ole?” Kuula kaks korda. Siis mõtteküsimused suuliselt (endine Harjuta õige / vale, G26): „Kas ema on kodus? Kus on raha? Mis kell isa koju tuleb?” — õpilane parandab: „Ei, ema on raamatukogus.”'),
       teach(tag(why(B.table('017_d_rule', 'Leia reegel: kus? kuhu? kust?', 'Kirjuta puuduv vorm. Paljud vormid olid häälsõnumis.', 'Sõna, Kus? (-s), Kuhu? (-sse / lühike), Kust? (-st)', [
         'kodu | kodus | [koju] | [kodust]',
         'pood | [poes] | [poodi] | poest',
         'linn | [linnas] | linna | [linnast]',
         'kool | [koolis] | [kooli] | koolist',
         'köök | köögis | [kööki] | [köögist]',
-        'Tartu | Tartus | [Tartusse] | [Tartust]',
+        'Tartu | Tartus | [Tartusse/Tartu] | [Tartust]',
         'kelder | [keldris] | [keldrisse] | keldrist',
         'saun | [saunas] | [sauna] | [saunast]',
       ], 'g_notice'), [
@@ -255,7 +380,7 @@ export const LESSONS = withShapes({
         'linn: linnas, linna (lühike), linnast.',
         'kool: koolis, kooli (lühike), koolist.',
         'köök: köögis, kööki, köögist.',
-        'Tartu: Tartus, Tartusse (-sse), Tartust.',
+        'Tartu: Tartus, Tartusse (-sse; ka lühike Tartu), Tartust.',
         'kelder: keldris, keldrisse, keldrist.',
         'saun: saunas, sauna (lühike), saunast.',
       ]), { task: 'G02', level: 1 }), 'Üks-ühele: õpilane leiab häälsõnumist linnas, koju, poodi, köögis, poest, külmkappi, Tartust, sauna, keldrist ja täidab tabeli (vajadusel mängi lõik uuesti). Reegli ütleb õpilane ise: kus? = -s, kust? = -st, kuhu? = -sse; sagedastel sõnadel on lühike kuhu-vorm (koju, poodi, linna, kooli, sauna). Ära ütle reeglit enne, kui õpilane on proovinud.'),
@@ -266,7 +391,7 @@ export const LESSONS = withShapes({
         'Kus sa tavaliselt toitu ostad?',
         'Kuhu sa nädalavahetusel lähed?',
         'Kus on praegu sinu võtmed?',
-      ], [35, 60], ['Ma olen …', 'Ma lähen … (koju, poodi, linna).', 'Ma tulen … (tööst, koolist, kodust).', 'Ja sina? Kuhu sina lähed?']), { task: 'S02', level: 3 }),
+      ], [35, 60], ['Ma olen …', 'Ma lähen … (koju, poodi, linna).', 'Ma tulen … (kodust, koolist, poest).', 'Ja sina? Kuhu sina lähed?']), { task: 'S02', level: 3 }),
       'Üks-ühele: õpilane küsib, õpetaja vastab lühidalt; siis vastupidi. Paranda ainult vormi küsimuse järgi: kus? -s, kuhu? -sse või lühike vorm, kust? -st.'),
       hide(B.text('017_d_hook', 'Laupäeva hommik', 'On laupäev, kell on pool üheksa. Malle ja Grete lähevad hommikul ära. Sofia jääb üksi koju. Ta tahab puhata ja raamatut lugeda. Aga siis juhtub midagi. Loe maja vestlust ja kuula, kes kuhu läheb.'), V5_CUT),
       hide(tag(B.reading('017_d_chat', 'Maja vestlus.', 'Sofia kirjutab maja vestlusesse. Loe naabrite sõnumeid ja vasta lühidalt.', 'Akadeemia tee 30: naabrid',
@@ -286,14 +411,6 @@ export const LESSONS = withShapes({
         ['Malle hommikul', 'läheb poodi ja siis linna'], ['Malle kell kaks', 'tuleb tagasi koju'], ['Grete päeval', 'läheb tööle'], ['Grete õhtul', 'läheb sõbraga kinno'],
         ['Sofia', 'jääb koju ja läheb tuppa lugema'], ['vesi', 'tuleb pesumasinast ja jookseb esikusse'], ['Helju', 'elab alumisel korrusel'], ['Helju vannituppa', 'tuleb laest vett'],
       ]), V5_CUT),
-      hide(B.notice('017_d_notice', 'Märka: kus? kuhu? kust? (sees)', [
-        'Kus? **-s**: kodu**s**, poe**s**, vannitoa**s** · Kust? **-st**: kodu**st**, poe**st**, vannitoa**st**',
-        'Kuhu? **-sse**: esiku**sse**, keldri**sse**, Tartu**sse**, haigla**sse**',
-        'Kuhu? sageli **lühike vorm**: kodu → **koju**, pood → **poodi**, kool → **kooli**, linn → **linna**',
-        'tuba → **tuppa**, köök → **kööki**, saun → **sauna**, kino → **kinno**, pea → **pähe**',
-        'Mõnel sõnal on kaks vormi: **majja = majasse**, **kööki = köögisse**',
-        'NB! **tööle, maale** on peal-vormid (-le). Neist räägime järgmises tunnis.',
-      ], 'full'), V5_CUT),
       hide(B.diagram('017_d_map', 'mind', { title: 'Kus? Kuhu? Kust?', instruction: 'Täida skeem: kirjuta igale sõnale kuhu- ja kust-vorm.', center: 'sees', nodes: 'kodu\n- kus? kodus\n- kuhu? [koju]\n- kust? [kodust]\npood\n- kus? poes\n- kuhu? [poodi]\n- kust? [poest]\nlinn\n- kus? linnas\n- kuhu? [linna]\n- kust? [linnast]\ntuba\n- kus? toas\n- kuhu? [tuppa]\n- kust? [toast]\nkool\n- kus? koolis\n- kuhu? [kooli]\n- kust? [koolist]\nsaun\n- kus? saunas\n- kuhu? [sauna]\n- kust? [saunast]' }, 'full'), V5_DRILL),
       hide(B.categorize('017_d_sort', 'Kus, kuhu või kust?', 'Leia vormid vestlusest ja kuulamisest. Pane iga vorm õigesse rühma.', [
         ['kus?', ['poes', 'kodus', 'vannitoas', 'köögis', 'keldris']],
@@ -305,15 +422,47 @@ export const LESSONS = withShapes({
       hide(tag(B.writing('017_d_join', 'Sofia laupäev järjekorras.', 'Kirjuta Sofia laupäevast 7–9 lauset. Ühenda laused sõnadega kõigepealt, siis, pärast seda, sest.', [7, 9], ['kõigepealt', 'siis', 'sest', 'koju'], 2), { task: 'W09' }), V5_CUT),
     ],
     practice: [
-      half(tag(B.gaps('017_p_gaps', 'Kus, kuhu või kust?', 'Vaata küsimust sulgudes ja kirjuta sõna õiges vormis.', [
+      teach(tag(B.gaps('017_p_go', 'Kus, kuhu või kust?', 'Loe olukorda. Kirjuta kus, kuhu või kust.', [
+        'Tund on läbi. Ma lähen [koju]. (kodu)',
+        'Sõber helistab õhtul. Ma olen [kodus]. (kodu)',
+        'Õpetaja küsib, kust sa tuled. Ma tulen [kodust]. (kodu)',
+        'Külmkapis ei ole piima. Ma lähen [poodi]. (pood)',
+        'Ema helistab. Sa ostad leiba. Ma olen [poes]. (pood)',
+        'Sul on kaks kotti. Ma tulen [poest]. (pood)',
+        'Sinu laps on seitse. Hommikul läheb ta [kooli]. (kool)',
+        'Sinu vanemad elavad Tartus. Reedel sõidan ma [Tartusse|Tartu]. (Tartu)',
+        'Sa oled väsinud. Ma lähen oma [tuppa]. (tuba)',
+        'Sinu kord: täna õhtul. Ma lähen [koju|poodi|kooli|linna|sauna|trenni|tuppa|kööki|Tartusse|raamatukokku|apteeki|lasteaeda] … (sina ise)',
+      ], '', 'full'), { task: 'G08' }),
+      'Olukord + konstruktsioon (Harjuta), 6 min: iga rida on üks päris olukord; õpilane kirjutab kus-, kuhu- või kust-vormi ja loeb terve lause valjusti. Võti: koju, kodus, kodust, poodi, poes, poest, kooli, Tartusse (ka Tartu), tuppa. Küsi iga rea järel: „Kus? Kuhu? Kust?” „Sinu kord”: õpilane ütleb tõeselt ja õpetaja küsib: „Ja kust sa siis tuled?”'),
+      half(teach(B.notice('017_d_notice', 'Märka: kus? kuhu? kust?', [
+        'kodu: **kodus** (kus?) · **koju** (kuhu?) · **kodust** (kust?)',
+        'pood: **poes** · **poodi** · **poest**',
+        'Kuhu? -sse: **Tartusse**, **keldrisse** · lühike: **kooli**, **linna**, **sauna**',
+        'tuba → **tuppa**, köök → **kööki**',
+        'Vene keeles „иду домой / в магазин” — eesti keeles lähen koju / poodi (kuhu?).',
+      ], 'half'), 'Märka, 3 min, pärast olukordi (kast on hääldusnurga kõrval): õpilane kontrollib kasti järgi oma vastuseid ja ütleb igast reast ühe oma näite (Ma lähen pärast tundi poodi). Reegli avastas ta juba Avasta tabelis.')),
+      half(teach(tag(v6(B.choice('017_p_pron', 'Hääldusnurk: lühike või pikk?', 'Kuula õpetajat: kappi või kapi? Vali ja korda.', [
+        ['Sõna 1', 'kappi', 'kapi'],
+        ['Sõna 2', 'linna', 'lina'],
+        ['Sõna 3', 'kooli', 'koli'],
+        ['Sõna 4', 'kotti', 'koti'],
+      ], 'half', 'g_notice'), { pronunciation: 'välted' }), { task: 'L01', fluency: true }),
+      'Hääldusnurk, 3 min, välted: ütle igast reast võtmes oleva sõna (kappi, linna, kooli, kotti); õpilane valib ja kordab. Pikkus muudab tähendust: „Pane jope kappi.” (pikk pp, kuhu?) — „kapi uks” (lühike p). Siis varjutamine: „Pane piim külmkappi ja võti kotti.” — õpilane loeb sinuga koos kaks korda.')),
+      teach(tag(B.rolecards('017_p_tell', 'Meie maja: kes kus on ja kuhu läheb?', 'Vaata pilti. A räägib, B kirjutab. Siis vahetage.',
+        'Vaata pilti. Ütle iga inimese kohta kaks lauset: kus ta on ja kuhu ta läheb (Vanaema on elutoas. Ta läheb aeda.). Ütle ka, kust kass tuleb. Ära näita pilti.',
+        'Kata pilt käega. Kuula ja kirjuta: kes, kus, kuhu. Küsi üle, kui sa ei saa aru (Kuhu ta läheb?). Lõpus vaata pilti ja kontrolli.',
+        ['… on …', 'Ta läheb …', 'Kass tuleb …'], ['Kus on …?', 'Kuhu ta läheb?', 'Kust kass tuleb?']), { task: 'S06' }),
+      'Üks-ühele: õpilane räägib pildi järgi, õpetaja kirjutab ja küsib üle; siis vahetage — õpetaja räägib ja õpilane kirjutab. Pildil: ema köögis → kelder, isa vannitoas → saun, vanaema elutoas → aed, poeg magamistoas → kool, tütar esikus → pood; kass tuleb keldrist ja läheb kööki. Õpilane peab ise tegema vormi: keldrisse, sauna, aeda, kooli, poodi, keldrist.'),
+      hide(half(tag(B.gaps('017_p_gaps', 'Kus, kuhu või kust?', 'Vaata küsimust sulgudes ja kirjuta sõna õiges vormis.', [
         'Ma olen praegu [kodus]. (kodu, kus?)', 'Pärast tööd lähen ma [poodi]. (pood, kuhu?)', 'Isa tuleb [linnast] kell seitse. (linn, kust?)', 'Pane piim [külmkappi]! (külmkapp, kuhu?)',
         'Võti on [kotis]. (kott, kus?)', 'Lapsed tulevad [koolist] kell kaks. (kool, kust?)', 'Laupäeval läheme [sauna]. (saun, kuhu?)', 'Too [keldrist] kartuleid. (kelder, kust?)',
-      ], '', 'half'), { task: 'G08' })),
-      half(tag(B.truefalse('017_p_tf', 'Häälsõnum: õige või vale?', 'Mõtle ema häälsõnumile. Kas lause on õige või vale?', [
+      ], '', 'half'), { task: 'G08' })), V6_CUT),
+      hide(half(tag(B.truefalse('017_p_tf', 'Häälsõnum: õige või vale?', 'Mõtle ema häälsõnumile. Kas lause on õige või vale?', [
         ['Ema on praegu kodus.', false], ['Rasmus peab poest leiba ja piima ostma.', true], ['Raha on esikus.', false],
         ['Poekott on kapis.', true], ['Isa tuleb koju kell üheksa.', false], ['Pärast trenni lähevad kõik sauna.', true],
-      ], 'half'), { task: 'L05' })),
-      teach(why(B.errorfix('017_p_fix', 'Paranda viga.', 'Igas lauses on vale kohavorm. Kirjuta lause õigesti.', [
+      ], 'half'), { task: 'L05' })), V6_TEXTQ),
+      hide(teach(why(B.errorfix('017_p_fix', 'Paranda viga.', 'Igas lauses on vale kohavorm. Kirjuta lause õigesti.', [
         ['Ma lähen kodus.', 'Ma lähen koju.'],
         ['Ta on poodi.', 'Ta on poes.'],
         ['Me tuleme linnas kell viis.', 'Me tuleme linnast kell viis.'],
@@ -331,12 +480,7 @@ export const LESSONS = withShapes({
         'Kuhu? → Tartusse.',
         'Kust? → sahtlist.',
         'Kuhu? → sauna.',
-      ]), 'Üks-ühele: õpilane parandab ja loeb laused ette; õpetaja küsib iga lause järel „Kus?”, „Kuhu?” või „Kust?” ja õpilane vastab ühe sõnaga.'),
-      teach(tag(B.rolecards('017_p_tell', 'Meie maja: kes kus on ja kuhu läheb?', 'Vaata pilti. A vaatab pilti, B katab pildi käega ja kirjutab. Siis vahetage.',
-        'Vaata pilti. Ütle iga inimese kohta kaks lauset: kus ta on ja kuhu ta läheb (Vanaema on elutoas. Ta läheb aeda.). Ütle ka, kust kass tuleb. Ära näita pilti.',
-        'Kata pilt käega. Kuula ja kirjuta: kes, kus, kuhu. Küsi üle, kui sa ei saa aru (Kuhu ta läheb?). Lõpus vaata pilti ja kontrolli.',
-        ['… on …', 'Ta läheb …', 'Kass tuleb …'], ['Kus on …?', 'Kuhu ta läheb?', 'Kust kass tuleb?']), { task: 'S06' }),
-      'Üks-ühele: õpilane räägib pildi järgi, õpetaja kirjutab ja küsib üle; siis vahetage — õpetaja räägib ja õpilane kirjutab. Pildil: ema köögis → kelder, isa vannitoas → saun, vanaema elutoas → aed, poeg magamistoas → kool, tütar esikus → pood; kass tuleb keldrist ja läheb kööki. Õpilane peab ise tegema vormi: keldrisse, sauna, aeda, kooli, poodi, keldrist.'),
+      ]), 'Üks-ühele: õpilane parandab ja loeb laused ette; õpetaja küsib iga lause järel „Kus?”, „Kuhu?” või „Kust?” ja õpilane vastab ühe sõnaga.'), V6_CUT),
       hide(B.formtext('017_p_form', 'Malle päev.', 'Malle päevast on puudu kohavormid. Pane sulgudes sõna õigesse vormi.', 'Malle tavaline päev', [
         'Malle ärkab tavaliselt kell seitse. Kõigepealt läheb ta [kööki|köögisse] (köök) ja keedab kohvi.',
         '',
@@ -379,21 +523,28 @@ export const LESSONS = withShapes({
       })), V5_CUT),
     ],
     transfer: [
-      B.text('017_t_sit', 'Olukord: kiire päev', 'Sinu pere päev on kiire: kõik lähevad eri kohtadesse. Täna lepid telefonis pereliikmega kokku, kes kuhu läheb ja kes mida toob. Laps on lasteaias ja lasteaed läheb kinni kell kuus. Pärast kirjutad perele sõnumi külmkapile.'),
-      teach(tag(B.rolecards('017_t_roles', 'Telefonis: kes kuhu läheb?', 'Leppige kokku, kes läheb poodi ja kes toob lapse lasteaiast.',
+      teach(tag(v6(B.rolecards('017_t_roles', 'Telefonis: kes kuhu läheb?', 'Leppige kokku, kes läheb poodi ja kes toob lapse lasteaiast.',
         'Sa oled tööl kella viieni. Pärast tööd pead minema apteeki. Küsi, kus B on ja kuhu ta läheb. Leppige kokku, kes läheb poodi ja kes toob lapse lasteaiast (lasteaed läheb kinni kell kuus).',
         'Sa oled linnas, raamatukogus. Kell neli lähed sa trenni, trenn on kuni kella kuueni. Ütle, kus sa oled ja kuhu sa lähed. Leppige kokku, kes läheb poodi ja kes toob lapse lasteaiast.',
-        ['Kus sa praegu oled?', 'Kuhu sa pärast lähed?', 'Mina lähen …, sina mine …'], ['Ma olen praegu …', 'Kell neli lähen ma …', 'Ma tulen … kell …']), { task: 'S03', main: true, level: 4 }),
-      'Üks-ühele: õpetaja on B ja ütleb ühe korra koha valesti („Ma olen poes … ei, raamatukogus!”), õpilane küsib üle. Plaan peab töötama: laps tuleb lasteaiast enne kella kuut ja keegi ei ole korraga kahes kohas. Lõpus kordab õpilane plaani: kes kuhu läheb ja mis kell kumbki koju tuleb. Siis vahetage.'),
+        ['Kus sa praegu oled?', 'Kuhu sa pärast lähed?', 'Mina lähen …, sina mine …'], ['Ma olen praegu …', 'Kell neli lähen ma …', 'Ma tulen … kell …']), {
+        taskType: 'roleplay',
+        support: ['Ma olen praegu … Kus sina oled?', 'Kell … lähen ma … Kas sa saad minna …?', 'Hästi: mina lähen …, sina tood …'],
+        stretch: 'Ütle lõpus kogu plaan: kes kuhu läheb ja mis kell kumbki koju tuleb.',
+      }), { task: 'S03', main: true, level: 4 }),
+      'Põhiülesanne, 10 min. Olukord: pere päev on kiire, laps on lasteaias ja lasteaed läheb kinni kell kuus. Üks-ühele: õpetaja on B ja ütleb ühe korra koha valesti („Ma olen poes … ei, raamatukogus!”), õpilane küsib üle. Plaan peab töötama: laps tuleb lasteaiast enne kella kuut ja keegi ei ole korraga kahes kohas. Siis vahetage. Paranda pärast ainult kus? kuhu? kust? vormi. Abikaart: kolm lausealgust (märgi kasutamine). Lisaväljakutse: kogu plaan lõpus.'),
       teach(tag(B.writing('017_t_memo', 'Sõnum külmkapil.', 'Kirjuta perele 3–5 lauset: kus sa oled, kuhu lähed, millal koju tuled.', [3, 5], ['koju', 'poodi', 'kodus'], 1), { task: 'W02' }),
-      'Üks-ühele: õpilane kirjutab sõnumi; õpetaja loeb seda pereliikmena ja küsib ühe küsimuse („Kust ma leiva saan?”); õpilane lisab ühe lause.'),
-      teach(tag(B.speaking('017_t_say', 'Kodus: kuhu ma lähen?', 'Räägi oma päevast ja salvesta kaks korda: teine kord ilma märkmeteta ja sujuvamalt.', [
+      'Kirjutamine, 5 min: õpilane kirjutab sõnumi telefonikõne plaani järgi; õpetaja loeb seda pereliikmena ja küsib ühe küsimuse („Kust ma leiva saan?”); õpilane lisab ühe lause.'),
+      homeTask(teach(tag(B.speaking('017_t_say', 'Kodus: kuhu ma lähen?', 'Kuhu sa lähed? Räägi ja salvesta kaks korda. Harjuta → moodul 4.', [
         'Kuhu sa hommikul lähed?',
         'Kus sa päeval oled?',
         'Mis kell ja kust sa koju tuled? Kuhu sa õhtul lähed?',
-      ], [35, 60], ['Hommikul lähen ma …', 'Päeval olen ma …', 'Kell … tulen ma … koju.']), { task: 'S15', level: 3, fluency: true }),
-      'Kodune monoloog. Tunnis kuulab õpetaja salvestuse ja küsib kaks küsimust („Kust sa täna tulid?”, „Kuhu sa nädalavahetusel lähed?”).'),
-      B.selfcheck('017_t_self', ['Ma ütlen: kodus, koju, kodust; poes, poodi, poest.', 'Ma saan aru häälsõnumist: kus keegi on ja kuhu ta läheb.', 'Ma lepin telefonis kokku, kes kuhu läheb.', 'Ma kirjutan perele lühikese sõnumi.'], 'Tund 17 on läbitud'),
+      ], [35, 60]), { task: 'S15', level: 3, fluency: true }),
+      'Kodutöö: õpilane salvestab kaks korda, teine kord ilma märkmeteta ja sujuvamalt. Järgmise tunni alguses kuulab õpetaja salvestuse ja küsib kaks küsimust („Kust sa täna tulid?”, „Kuhu sa nädalavahetusel lähed?”). Harjuta → moodul 4: kus? kuhu? kust? olukordades (10 min).')),
+      half(exitCheck(teach(tag(B.speaking('017_t_exit', 'Väljumine: kuhu sa lähed?', 'Ütle 30 sekundiga: kus sa oled, kuhu lähed, millal tuled koju?', [
+        'Ma olen praegu … Pärast lähen ma … Kell … tulen ma … koju.',
+      ], [20, 40], '', 'g_use'), { task: 'S03', level: 3, fluency: true }), 'Väljumine, 3 min: õpilane räägib üksi 30 sekundit nagu telefonis. Kontrolli ainult üht: kas kus? kuhu? kust? vorm on õige (poes, poodi, poest; koju).'))),
+      half(teach(selfcheck('017_t_self', ['Saan häälsõnumist aru: kus keegi on ja kuhu ta läheb.', 'Ütlen: kodus, koju, kodust; poes, poodi, poest.', 'Lepin telefonis kokku, kes kuhu läheb.'], 'Tund 17 on läbitud'), 'Üks-ühele: õpilane hindab kolme rida ja kirjutab ühe lause tõendiks („Pärast tundi lähen ma poodi ja siis koju.”).')),
+      hide(B.text('017_t_sit', 'Olukord: kiire päev', 'Sinu pere päev on kiire: kõik lähevad eri kohtadesse. Täna lepid telefonis pereliikmega kokku, kes kuhu läheb ja kes mida toob. Laps on lasteaias ja lasteaed läheb kinni kell kuus. Pärast kirjutad perele sõnumi külmkapile.'), V6_CUT),
       hide(tag(B.listening('017_t_messages', 'Kolm häälsõnumit.', 'Sofia kuulab telefonis sõnumeid. Kirjuta märkmetesse, mida Sofia peab tegema.', [
         'Arvo: Tere, head elanikud! Siin majahaldur Arvo Lind.',
         'Arvo: Homme kella kümnest kaheni on majas vesi kinni. Meister tuleb keldrisse ja parandab torusid.',
@@ -417,15 +568,24 @@ export const LESSONS = withShapes({
   // ---------------------------------------------------------------- 018 reading: on top — where? where to? where from?
   'a2-018': {
     title: 'Kus? Kuhu? Kust? — peal',
-    canDo: 'Ma räägin telefonis, kus asjad on ja kuhu need panna (laual, lauale, laualt; tööl, tööle, töölt), ja kirjutan külalistele teate, kus mis on.',
+    canDo: 'Ma räägin telefonis, kus asjad on ja kuhu need panna (laual, lauale, laualt; tööl, tööle, töölt), ja kirjutan külalistele teate, kus mis on; kursusekaaslane vastab mulle.',
+    teacherPage: P018,
     discover: [
-      B.review('018_d_review', [['Kuhu sa pärast tundi lähed? Kust sa tavaliselt tundi tuled?', 'a2-017'], ['Kirjelda üht oma pereliiget: milline ta on?', 'a2-008'], 'Mis on praegu sinu laual?']),
-      tag(B.vocab('018_d_vocab', 'Tunni sõnad.', ['laud — стол', 'sein — стена', 'põrand — пол', 'aken — окно', 'riiul — полка', 'rätik — полотенце', 'töö — работа', 'turg — рынок', 'külaline — гость', 'prügi — мусор']), { topic: ['laud', 'riiul', 'rätik', 'prügi'] }),
-      teach(tag(B.reading('018_d_read', 'Tere tulemast!', 'Kaido annab oma korteri nädalavahetuseks külalistele. Loe tema teadet ja vasta 1–3 sõnaga.', 'Tere tulemast!',
-        'Tere tulemast minu korterisse! Ma olen nädalavahetusel tööl Tartus. Siin on mõned juhised.\n\nVõti on laual, esikus. Rätikud on riiulil, vannitoas. Wifi parool on seinal, köögis.\n\nKülmkapis on piim ja juust. Laual on leib ja kohv. Võtke julgelt!\n\nRõdul on kaks tooli. Õhtul on seal ilus vaade. Hommikul on turul värske leib ja kala. Turule on viis minutit.\n\nKui te lähete ära, pange võti lauale ja rätikud vannituppa, põrandale. Viige prügi maja taha.\n\nMa tulen töölt koju pühapäeval kell kuus. Head puhkust! Kaido',
-        [['Kus on Kaido nädalavahetusel?', 'tööl|Tartus|tööl Tartus'], ['Kus on võti?', 'laual|laual esikus|esikus'], ['Kus on rätikud?', 'riiulil|riiulil vannitoas|vannitoas'], ['Kus on wifi parool?', 'seinal|köögis|seinal köögis'], ['Kus saab hommikul osta värsket leiba?', 'turul'], ['Kuhu peavad külalised võtme panema, kui nad ära lähevad?', 'lauale'], ['Millal tuleb Kaido töölt koju?', 'pühapäeval kell kuus|pühapäeval|kell kuus']]), { task: 'R12' }),
-      'Üks-ühele: enne lugemist küsi: „Mida külaline tahab teada, kui ta tuleb võõrasse korterisse?” Õpilane ütleb kaks asja (võti, wifi …). Pärast lugemist vastab ta küsimustele ja ütleb, mida teates veel vaja on.'),
-      teach(tag(why(B.table('018_d_rule', 'Leia reegel: laual, lauale, laualt.', 'Kirjuta puuduv vorm. Leia Kaido teatest: laual, riiulil, seinal, turul, tööl, lauale, turule, töölt.', 'Sõna, Kus? (-l), Kuhu? (-le), Kust? (-lt)', [
+      teach(B.review('018_d_review', [['Kuhu sa pärast tundi lähed? Kust sa tavaliselt tundi tuled?', 'a2-017'], ['Kirjelda üht oma pereliiget: milline ta on?', 'a2-008'], 'Mis on praegu sinu laual?']), planNote(P018)),
+      tag(v6(B.vocab('018_d_vocab', 'Tunni sõnad.', ['laud — стол', 'sein — стена', 'põrand — пол', 'aken — окно', 'riiul — полка', 'rätik — полотенце', 'lamp — лампа', 'turg — рынок', 'külaline — гость', 'prügi — мусор']),
+        { review: ['võti', 'kell', 'nädalavahetus'] }), { topic: ['laud', 'riiul', 'rätik', 'prügi', 'internet', 'interneti'] }),
+      teach(tag(B.reading('018_d_read', 'Tere tulemast!', 'Kaido annab korteri külalistele. Loe teadet ja vasta.', 'Tere tulemast!',
+        'Tere tulemast minu korterisse! Ma olen nädalavahetusel tööl Tartus. Loe, kus mis on.\n\nVõti on laual, esikus. Rätikud on riiulil, vannitoas. Interneti kood on seinal, köögis. Külmkapis on piim ja juust. Laual on leib ja kohv. Võtke julgelt!\n\nRõdul on kaks tooli. Õhtul on seal väga ilus. Hommikul on turul värske leib ja kala. Turule on viis minutit. Kui te lähete ära, pange võti lauale ja rätikud vannituppa, põrandale. Viige prügi maja taha.\n\nMa tulen töölt koju pühapäeval kell kuus. Head puhkust! Kaido',
+        [['Kus on Kaido nädalavahetusel?', 'tööl|Tartus|tööl Tartus'], ['Kus on võti?', 'laual|laual esikus|esikus'], ['Kus on rätikud?', 'riiulil|riiulil vannitoas|vannitoas'], ['Kuhu peavad külalised võtme panema, kui nad ära lähevad?', 'lauale'], ['Millal tuleb Kaido töölt koju?', 'pühapäeval kell kuus|pühapäeval|kell kuus']]), { task: 'R12' }),
+      'Lugemine, 8 min. Enne lugemist küsi: „Mida külaline tahab teada, kui ta tuleb võõrasse korterisse?” Õpilane ütleb kaks asja (võti, internet …). Pärast lugemist vastab ta küsimustele. Siis mõtteküsimused suuliselt (endine Harjuta õige / vale, G26): „Kas Kaido on nädalavahetusel kodus? Kas rätikud on köögis? Kus on interneti kood? Kus saab hommikul osta värsket leiba? Kas turg on kaugel?” — õpilane parandab: „Ei, rätikud on riiulil, vannitoas.” Lõpus: mida teates veel vaja on?'),
+      half(B.notice('018_d_notice', 'Märka: laual, lauale, laualt', [
+        'Peal: **laual** (kus?) · **lauale** (kuhu?) · **laualt** (kust?)',
+        'riiul → **riiulil**, sein → **seinal**, aken → **aknal**',
+        'Alati -l: **tööl** · **tööle** · **töölt**; turg → **turul**',
+        'Sees või peal? Kohv on **kapis** (sees), raamat on **riiulil** (peal).',
+        'Vene keeles „на работу / с работы” — eesti keeles tööle / töölt (mitte „töösse”, „tööst”).',
+      ], 'half')),
+      hide(teach(tag(why(B.table('018_d_rule', 'Leia reegel: laual, lauale, laualt.', 'Kirjuta puuduv vorm. Leia Kaido teatest: laual, riiulil, seinal, turul, tööl, lauale, turule, töölt.', 'Sõna, Kus? (-l), Kuhu? (-le), Kust? (-lt)', [
         'laud | laual | [lauale] | [laualt]',
         'riiul | [riiulil] | [riiulile] | riiulilt',
         'sein | [seinal] | seinale | [seinalt]',
@@ -443,16 +603,14 @@ export const LESSONS = withShapes({
         'töö: tööl, tööle, töölt — alati -l, -le, -lt.',
         'turg → turul, turule, turult (g kaob).',
         'rõdu: rõdul, rõdule, rõdult.',
-      ]), { task: 'G02', level: 1 }), 'Üks-ühele: õpilane täidab tabeli ja võrdleb seda tunni 17 tabeliga. Reegli ütleb õpilane ise: sees = -s, -sse, -st (kapis, kappi, kapist); peal = -l, -le, -lt (riiulil, riiulile, riiulilt). Mõned kohad on alati -l: tööl, turul, rõdul. Ära ütle reeglit enne, kui õpilane on proovinud.'),
-      teach(tag(B.speaking('018_d_say', 'Proovi kohe.', 'Vaata ringi ja vasta. Siis küsi õpetajalt samad küsimused.', [
+      ]), { task: 'G02', level: 1 }), 'Üks-ühele: õpilane täidab tabeli ja võrdleb seda tunni 17 tabeliga. Reegli ütleb õpilane ise: sees = -s, -sse, -st (kapis, kappi, kapist); peal = -l, -le, -lt (riiulil, riiulile, riiulilt). Mõned kohad on alati -l: tööl, turul, rõdul. Ära ütle reeglit enne, kui õpilane on proovinud.'), V6_CUT),
+      half(teach(tag(B.speaking('018_d_say', 'Proovi kohe.', 'Vaata ringi ja vasta. Siis küsi õpetajalt samad küsimused.', [
         'Mis on praegu sinu laual?',
         'Mis on sinu toas seinal?',
-        'Mis on sinu köögis aknal?',
         'Mis kell sa lähed tööle või kooli?',
         'Mis kell sa tuled töölt või koolist koju?',
-        'Kas sa käid turul? Mida sa sealt ostad?',
       ], [35, 60], ['Laual on …', 'Seinal on …', 'Ma lähen tööle kell …', 'Ma tulen töölt kell …']), { task: 'S02', level: 3 }),
-      'Üks-ühele: õpilane vastab, siis küsib õpetajalt. Paranda ainult -l / -le / -lt ja -s / -sse / -st vahet (töölt, aga koolist).'),
+      'Üks-ühele: õpilane vastab, siis küsib õpetajalt. Paranda ainult -l / -le / -lt ja -s / -sse / -st vahet (töölt, aga koolist).')),
       hide(B.text('018_d_hook', 'Maale onu juurde', 'Pühapäeval sõidavad Sofia ja Grete maale. Onu Viktoril on Kõrvemaal talu. Talus on vana maja, saun ja suur aed. Maja taga on mets ja järv. Viktor kirjutab Sofiale, kuidas talusse saab.'), V5_CUT),
       hide(B.listening('018_d_tour', 'Viktor näitab talu.', 'Viktor näitab külalistele talu. Kuula kaks korda ja kirjuta lünka üks sõna.', [
         'Viktor: Tere tulemast maale! Pange kotid maja ette, trepile.',
@@ -473,27 +631,51 @@ export const LESSONS = withShapes({
         'Grete: Ma võtan oma raamatu ja loen õues terrassil.',
         'Viktor: Väga hea. Mina lähen nüüd põllule. Kell neli olen jälle siin.',
       ], ['Külaliste kotid jäävad maja ette [trepile].', 'Viktori põllul kasvavad [kartulid].', 'Viktori aias kasvavad [õunapuud].', 'Väike saun seisab [järve] ääres.', 'Töökoja laual on rattad ja [tööriistad].', 'Saunapuud toovad tüdrukud [kuurist].', 'Korvis olevad õunad lähevad [lauale].', 'Viktori kass Miisu magab [katusel].'], 'g_vocab'), V5_CUT),
-      hide(B.notice('018_d_notice', 'Märka: peal (-l, -le, -lt)', [
-        'Kus? **-l**: laua**l**, põllu**l**, terrassi**l**, töö**l**, maa**l**',
-        'Kuhu? **-le**: laua**le**, põllu**le**, töö**le**, maa**le**',
-        'Kust? **-lt**: laua**lt**, põllu**lt**, töö**lt**, maa**lt**',
-        'Pind, mille peal midagi on: laud, põrand, sein, riiul, aken, katus, trepp',
-        'Tegevus või sündmus: töö, turg, pidu, koosolek → tööle, turule, peole, koosolekule',
-        'Aga sees: **saunas – sauna – saunast**, **järves – järve – järvest** · õu: **õues – õue – õuest**',
-      ], 'full'), V5_CUT),
       hide(teach(tag(B.speaking('018_d_432', 'Minu lemmikkoht kolm korda.', 'Kirjelda lemmikkohta looduses kolmele paarilisele: 2, 1,5 ja 1 minut.', ['Kus see koht on ja kuidas sinna saab?', 'Mis seal on: mets, järv, põld või meri?', 'Mida sa seal teed?', 'Kellega sa sinna lähed?', 'Miks see koht sulle meeldib?'], [60, 120], ['Minu lemmikkoht on …', 'Sinna saab …', 'Seal ma …']), { task: 'S08' }),
         'Üks-ühele: õpilane kirjeldab sama kohta õpetajale kolm korda (2, 1,5 ja 1 minut); õpetaja hoiab aega ja küsib vahel ühe uue küsimuse.'), V5_CUT),
     ],
     practice: [
-      half(tag(B.gaps('018_p_gaps', 'Kus, kuhu või kust? (peal)', 'Kirjuta sulgudes olev sõna: -l, -le või -lt.', [
+      teach(tag(B.gaps('018_p_on', 'Laual, lauale, laualt.', 'Loe olukorda. Kirjuta -l, -le või -lt.', [
+        'Külaline küsib, kus on võti. Võti on [laual]. (laud)',
+        'Sa koristad tuba. Ma panen raamatu [riiulile]. (riiul)',
+        'Laps tahab juua. Võta tass [laualt]. (laud)',
+        'Kell on kaheksa hommikul. Ma lähen [tööle]. (töö)',
+        'Sõber helistab päeval. Ma olen praegu [tööl]. (töö)',
+        'Kell on viis. Ma tulen [töölt] koju. (töö)',
+        'Külaline küsib internetti. Kood on [seinal]. (sein)',
+        'Sinu kass vaatab õue. Ta istub [aknal]. (aken)',
+        'Laupäeva hommikul ostad kala. Ma olen [turul]. (turg)',
+        'Sinu kord: sinu laud. [Laual|Riiulil|Seinal|Aknal|Toolil|Põrandal|Kapis] on … (sina ise)',
+      ], '', 'full'), { task: 'G03' }),
+      'Olukord + konstruktsioon (Harjuta), 6 min: iga rida on üks päris olukord; õpilane kirjutab peal- või sees-vormi ja loeb terve lause valjusti. Võti: laual, riiulile, laualt, tööle, tööl, töölt, seinal, aknal, turul. Küsi: „Peal või sees?” (kapis = sees, riiulil = peal) „Sinu kord”: õpilane vaatab oma lauda ja ütleb kaks lauset.'),
+      half(teach(tag(v6(B.choice('018_p_pron', 'Hääldusnurk: ä või a?', 'Kuula õpetajat: ä või a? Vali ja korda.', [
+        ['Sõna 1', 'ä', 'a'],
+        ['Sõna 2', 'a', 'ä'],
+        ['Sõna 3', 'ä', 'a'],
+        ['Sõna 4', 'a', 'ä'],
+      ], 'half', 'g_notice'), { pronunciation: 'ä' }), { task: 'G13', fluency: true }),
+      'Hääldusnurk, 3 min, ä: ütle sõnad rätik, laual, pärast, aknal (võti: ä, a, ä, a); õpilane valib ja kordab. Ä on lahti suu ja keel all, a on suu taga. Siis varjutamine: „Rätikud on riiulil, vannitoas.” — õpilane loeb sinuga koos kaks korda.')),
+      half(teach(tag(B.match('018_p_go', 'Kuhu sa lähed?', 'Kuhu sa lähed? Ühenda olukord ja vastus.', [
+        ['Sul on vaja leiba.', 'Ma lähen poodi.'],
+        ['Sinu tööpäev algab kell kaheksa.', 'Ma lähen tööle.'],
+        ['Sa tahad osta värsket kala.', 'Ma lähen turule.'],
+        ['Sinu sõbral on sünnipäev.', 'Ma lähen peole.'],
+      ], 'half', 'g_read'), { task: 'G04', level: 2 }),
+      'Sees või peal, 2 min. Võti: poodi (sees), tööle, turule, peole (peal). Pärast küsi: „Kuhu sina täna pärast tundi lähed?” — õpilane vastab tõeselt.')),
+      teach(tag(B.rolecards('018_p_roles', 'Kõik on valel kohal!', 'Vaata pilti. A ütleb, kuhu asi panna. B kontrollib.',
+        'Vaata pilti. Ütle iga asja kohta, kus see on ja kuhu see panna (Lamp on põrandal. Pane lamp lauale.). Ütle vähemalt kuus asja.',
+        'Vaata pilti ja kuula. Kui sa arvad teisiti, ütle seda (Ei, pane pilt seinale!). Lõpus ütle, mis toas jääb oma kohale.',
+        ['… on põrandal / toolil …', 'Pane … lauale / riiulile …', 'Võta … voodilt.'], ['Ei, minu arvates …', 'Hästi, ja kuhu panna …?', 'See võib jääda …']), { task: 'S03' }),
+      'Üks-ühele: õpilane räägib, õpetaja kontrollib pildilt ja vaidleb ühe korra vastu („Ei, pane lill aknale!”), et õpilane vastaks. Pildil on valel kohal: lamp põrandal, pilt toolil, raamatud aknal, kass laual, lill voodil, jope põrandal, tass riiulil. Õiged kohad: lamp lauale, pilt seinale, raamatud riiulile, kass põrandale, lill aknale, jope nagisse (sees!), tass lauale.'),
+      hide(half(tag(B.gaps('018_p_gaps', 'Kus, kuhu või kust? (peal)', 'Kirjuta sulgudes olev sõna: -l, -le või -lt.', [
         'Võti on [laual]. (laud, kus?)', 'Pane raamat [riiulile]. (riiul, kuhu?)', 'Võta tass [laualt]. (laud, kust?)', 'Ma lähen kell kaheksa [tööle]. (töö, kuhu?)',
         'Pilt on [seinal]. (sein, kus?)', 'Kass hüppab [aknale]. (aken, kuhu?)', 'Me ostame kartuleid [turult]. (turg, kust?)', 'Lapsed mängivad [põrandal]. (põrand, kus?)',
-      ], '', 'half'), { task: 'G03' })),
-      half(tag(B.truefalse('018_p_tf', 'Kaido teade: õige või vale?', 'Mõtle Kaido teatele. Kas lause on õige või vale?', [
+      ], '', 'half'), { task: 'G03' })), V6_CUT),
+      hide(half(tag(B.truefalse('018_p_tf', 'Kaido teade: õige või vale?', 'Mõtle Kaido teatele. Kas lause on õige või vale?', [
         ['Kaido on nädalavahetusel kodus.', false], ['Võti on laual.', true], ['Rätikud on köögis.', false],
         ['Külalised võivad võtta leiba ja kohvi.', true], ['Turg on kaugel.', false], ['Kaido tuleb koju pühapäeval.', true],
-      ], 'half'), { task: 'R06' })),
-      teach(why(B.transformation('018_d_trans', 'Sees või peal?', 'Kirjuta lause uuesti. Pane sulgudes olev sõna õigesse vormi.', [
+      ], 'half'), { task: 'R06' })), V6_TEXTQ),
+      hide(teach(why(B.transformation('018_d_trans', 'Sees või peal?', 'Kirjuta lause uuesti. Pane sulgudes olev sõna õigesse vormi.', [
         ['Raamat on (riiul).', 'Raamat on …', 'Raamat on riiulil.'],
         ['Raamat on (kapp).', 'Raamat on …', 'Raamat on kapis.'],
         ['Pane tassid (laud).', 'Pane tassid …', 'Pane tassid lauale.'],
@@ -507,12 +689,7 @@ export const LESSONS = withShapes({
         'külmkapp = sees, kuhu? → külmkappi.',
         'töö: alati -l, kust? → töölt.',
         'pood: sees, kust? → poest.',
-      ]), 'Üks-ühele: õpilane kirjutab ja ütleb iga paari kohta, miks vorm on erinev (riiulil = peal, kapis = sees). Siis küsib õpetaja „Ja sinu kodus? Kus on sinu raamatud?”'),
-      teach(tag(B.rolecards('018_p_roles', 'Kõik on valel kohal!', 'Vaata pilti. A ütleb, kus asi on ja kuhu see panna. B kontrollib.',
-        'Vaata pilti. Ütle iga asja kohta, kus see on ja kuhu see panna (Lamp on põrandal. Pane lamp lauale.). Ütle vähemalt kuus asja.',
-        'Vaata pilti ja kuula. Kui sa arvad teisiti, ütle seda (Ei, pane pilt seinale!). Lõpus ütle, mis toas jääb oma kohale.',
-        ['… on põrandal / toolil …', 'Pane … lauale / riiulile …', 'Võta … voodilt.'], ['Ei, minu arvates …', 'Hästi, ja kuhu panna …?', 'See võib jääda …']), { task: 'S03' }),
-      'Üks-ühele: õpilane räägib, õpetaja kontrollib pildilt ja vaidleb ühe korra vastu („Ei, pane lill aknale!”), et õpilane vastaks. Pildil on valel kohal: lamp põrandal, pilt toolil, raamatud aknal, kass laual, lill voodil, jope põrandal, tass riiulil. Õiged kohad: lamp lauale, pilt seinale, raamatud riiulile, kass põrandale, lill aknale, jope nagisse (sees!), tass lauale.'),
+      ]), 'Üks-ühele: õpilane kirjutab ja ütleb iga paari kohta, miks vorm on erinev (riiulil = peal, kapis = sees). Siis küsib õpetaja „Ja sinu kodus? Kus on sinu raamatud?”'), V6_CUT),
       hide(B.choice('018_p_choice', 'Sees või peal?', 'Mis vorm sobib lünka: sees- või peal-vorm? Vali üks.', [
         ['Viktor parandab jalgrattaid oma ___.', 'töökojas', 'töökojal', 'töökoda'],
         ['Viktori kartulid kasvavad maja taga ___.', 'põllul', 'põllus', 'põld'],
@@ -569,25 +746,35 @@ export const LESSONS = withShapes({
       ]), V5_DRILL),
     ],
     transfer: [
-      B.text('018_t_sit', 'Olukord: külalised sinu kodus', 'Sinu sõbrad elavad nädalavahetusel sinu kodus, sest sa oled tööl teises linnas. Sõber helistab sulle: ta ei leia asju ja toas ei põle lamp. Sa seletad telefonis, kus asjad on ja kust ta saab uue lambi. Pärast kirjutad järgmistele külalistele teate, kus mis on.'),
-      teach(tag(B.rolecards('018_t_call', 'Telefonis: kus on …?', 'A on külaline, B on korteri omanik ja on tööl. Siis vahetage.',
-        'Sa oled sõbra korteris. Sa ei leia võtit, rätikuid, kohvi ja wifi parooli. Küsi, kus need on. Ütle ka, et lamp toas ei põle, ja küsi, kust saab uue lambi. Lõpus korda, kus asjad on.',
-        'Sa oled tööl. Vasta, kus asjad on (laual, riiulil, kapis, seinal). Ütle, kust saab uue lambi (riiulilt, kapist), ja mis kell sa töölt koju tuled. Küsi, kas kõik on nüüd selge.',
-        ['Vabandust, kus on …?', 'Ma ei leia …', 'Kust ma saan …?'], ['… on … laual / riiulil / kapis.', 'Võta … riiulilt / kapist.', 'Ma tulen töölt kell …']), { task: 'S13', main: true, level: 4 }),
-      'Üks-ühele: õpetaja on külaline ja küsib. Takistus: kui õpilane ütleb, kus võti on, ütleb õpetaja „Laual ei ole võtit!” — õpilane peab mõtlema uue koha (esikus, riiulil, kotis). Lõpus kordab õpetaja: „Hästi, võti on …, rätikud on …” ja õpilane kontrollib. Siis vahetage: õpilane on külaline.'),
-      teach(tag(B.examWriting('018_t_invite', 'Teade külalistele.', 'Kirjuta külalistele 25–40 sõna. Kirjuta kõigist neljast punktist.', 'teade', {
-        situation: 'Järgmisel nädalavahetusel tulevad sinu koju uued külalised. Kirjuta teade, mis jääb lauale.',
-        points: ['kus on võti ja kuhu see panna, kui külalised ära lähevad', 'kus on rätikud', 'mis on külmkapis või laual', 'mis kell sa töölt koju tuled'],
-        words: [25, 40], opening: 'Tere tulemast!',
-      }), { task: 'W03' }),
-      'Üks-ühele: õpilane kirjutab teate; õpetaja loeb seda külalisena ja „otsib” asju teate järgi. Kui koht puudub, küsib õpetaja („Kuhu ma panen rätikud?”) ja õpilane lisab lause.'),
-      teach(tag(B.speaking('018_t_say', 'Kodus: minu laud ja minu tee tööle.', 'Räägi ja salvesta kaks korda: teine kord ilma märkmeteta ja sujuvamalt.', [
+      teach(tag(B.phoneCards('018_t_phone', 'Telefonis: kus on …?', 'A on külaline, B on omanik ja on tööl. Siis vahetage.', 'Sõbrad elavad nädalavahetusel sinu kodus. Sa oled tööl teises linnas. Sõber helistab sulle.',
+        ['Külaline', ['Ütle, et sa ei leia võtit ja rätikuid. Küsi, kus need on.', 'Küsi, kus on kohv ja interneti kood.', 'Ütle, et lamp toas ei põle. Küsi, kust saab uue lambi.', 'Korda lõpus, kus asjad on.']],
+        ['Omanik', ['Võti on laual, esikus. Rätikud on riiulil, vannitoas.', 'Kohv on kapis, köögis. Kood on seinal.', 'Uus lamp on riiulil, esikus. Võta see riiulilt.', 'Ma tulen töölt koju pühapäeval kell kuus.']], [60, 120]), { task: 'S13', level: 3 }),
+      'Telefonikõne, 6 min. Üks-ühele: õpetaja on külaline ja küsib. Takistus: kui õpilane ütleb, kus võti on, ütleb õpetaja „Laual ei ole võtit!” — õpilane peab mõtlema uue koha (esikus, riiulil, kotis). Siis vahetage: õpilane on külaline ja kordab lõpus, kus asjad on.'),
+      homeTask(teach(tag(B.speaking('018_t_say', 'Kodus: minu laud ja minu tee tööle.', 'Räägi oma lauast ja teest tööle. Salvesta. Harjuta → moodul 4.', [
         'Mis on sinu laual ja sinu toas seinal?',
         'Mis kell sa lähed tööle või kooli ja mis kell tuled koju?',
         'Kuhu sa lähed pärast tööd: poodi, turule, trenni?',
-      ], [35, 60], ['Minu laual on …', 'Ma lähen tööle kell …', 'Pärast tööd lähen ma …']), { task: 'S15', level: 3, fluency: true }),
-      'Kodune monoloog. Tunnis kuulab õpetaja salvestuse ja küsib kaks küsimust („Mis on sinu aknal?”, „Kust sa täna tulid?”).'),
-      B.selfcheck('018_t_self', ['Ma ütlen: laual, lauale, laualt; tööl, tööle, töölt.', 'Ma valin: sees (kapis) või peal (riiulil).', 'Ma ütlen telefonis, kus asjad on.', 'Ma kirjutan külalistele teate, kus mis on.'], 'Tund 18 on läbitud'),
+      ], [35, 60]), { task: 'S15', level: 3, fluency: true }),
+      'Kodutöö: õpilane salvestab kaks korda, teine kord ilma märkmeteta ja sujuvamalt. Järgmise tunni alguses kuulab õpetaja salvestuse ja küsib kaks küsimust („Mis on sinu aknal?”, „Kust sa täna tulid?”). Harjuta → moodul 4: laual, tööle, töölt olukordades (10 min).')),
+      teach(tag(v6(toAddressee(B.examWriting('018_t_invite', 'Teade külalistele.', 'Kirjuta külalistele 25–40 sõna. Kirjuta kõigist neljast punktist.', 'teade', {
+        situation: 'Järgmisel nädalavahetusel tulevad sinu koju uued külalised. Kirjuta teade, mis jääb lauale. Kursusekaaslane on külaline: ta loeb teate ja vastab.',
+        points: ['kus on võti ja kuhu see panna, kui külalised ära lähevad', 'kus on rätikud', 'mis on külmkapis või laual', 'mis kell sa töölt koju tuled'],
+        words: [25, 40], opening: 'Tere tulemast!',
+      }), 'kursusekaaslane külalise rollis, kes loeb teate ja vastab ühe küsimusega'), {
+        taskType: 'message',
+        peerReply: true,
+        support: ['Võti on … Kui te lähete ära, pange võti …', 'Rätikud on … Külmkapis on …', 'Ma tulen töölt koju …'],
+        stretch: 'Kirjuta veel üks reegel: kuhu viia prügi või kus on lamp.',
+      }), { task: 'W03', main: true, level: 4 }),
+      'Põhiülesanne, 10 min. Õpilane kirjutab teate; siis vahetavad kursusekaaslased teated (üks-ühele: õpetaja on külaline). Külaline loeb teate, „otsib” asju ja kirjutab ühe vastuse või küsimuse („Aitäh! Aga kuhu ma panen rätikud?”); kirjutaja vastab ühe lausega. Paranda pärast ainult peal- ja sees-vormi (laual, lauale, kapis). Abikaart: kolm lausealgust (märgi kasutamine). Lisaväljakutse: üks reegel juurde.'),
+      half(exitCheck(teach(tag(B.writing('018_t_exit', 'Väljumine: kus on võti?', 'Kirjuta kaks lauset: kus on võti ja kuhu see panna?', [2, 2], ['laual', 'lauale'], 2, 'g_use'), { task: 'W02', level: 3 }), 'Väljumine, 2 min: kaks lauset, sama oskus kui teates. Kontrolli ainult üht: kus? -l ja kuhu? -le (Võti on laual. Pane võti lauale.).'))),
+      half(teach(selfcheck('018_t_self', ['Saan Kaido teatest aru: kus asjad on ja kuhu need panna.', 'Ütlen: laual, lauale, laualt; tööl, tööle, töölt; kapis, aga riiulil.', 'Kirjutan külalistele teate, millest nad kõik leiavad.'], 'Tund 18 on läbitud'), 'Üks-ühele: õpilane hindab kolme rida ja kirjutab ühe lause tõendiks („Võti on laual, esikus.”).')),
+      hide(B.text('018_t_sit', 'Olukord: külalised sinu kodus', 'Sinu sõbrad elavad nädalavahetusel sinu kodus, sest sa oled tööl teises linnas. Sõber helistab sulle: ta ei leia asju ja toas ei põle lamp. Sa seletad telefonis, kus asjad on ja kust ta saab uue lambi. Pärast kirjutad järgmistele külalistele teate, kus mis on.'), V6_CUT),
+      hide(teach(tag(B.rolecards('018_t_call', 'Telefonis: kus on …?', 'A on külaline, B on korteri omanik ja on tööl. Siis vahetage.',
+        'Sa oled sõbra korteris. Sa ei leia võtit, rätikuid, kohvi ja interneti koodi. Küsi, kus need on. Ütle ka, et lamp toas ei põle, ja küsi, kust saab uue lambi. Lõpus korda, kus asjad on.',
+        'Sa oled tööl. Vasta, kus asjad on (laual, riiulil, kapis, seinal). Ütle, kust saab uue lambi (riiulilt, kapist), ja mis kell sa töölt koju tuled. Küsi, kas kõik on nüüd selge.',
+        ['Vabandust, kus on …?', 'Ma ei leia …', 'Kust ma saan …?'], ['… on … laual / riiulil / kapis.', 'Võta … riiulilt / kapist.', 'Ma tulen töölt kell …']), { task: 'S13', level: 3 }),
+      'Telefonikõne, 6 min. Olukord: sõbrad elavad nädalavahetusel sinu kodus, sest sa oled tööl teises linnas; sõber ei leia asju ja toas ei põle lamp. Üks-ühele: õpetaja on külaline ja küsib. Takistus: kui õpilane ütleb, kus võti on, ütleb õpetaja „Laual ei ole võtit!” — õpilane peab mõtlema uue koha (esikus, riiulil, kotis). Siis vahetage: õpilane on külaline.'), 'v6 (2026-12-08): telefonikaardid 018_t_phone tulid asemele (rollikaarte oli moodulis üle 20 %)'),
       hide(B.phrasebank('018_t_phrases', [['Kus asjad on?', ['Rätikud on riiulil.', 'Taldrikud on kapis.', 'Puud on kuuris.']], ['Kuhu panna?', ['Pane toit lauale.', 'Vii rätikud sauna.', 'Too puud sauna juurde.']], ['Kokkulepe', ['Mina teen …, sina teed …', 'Kas see sobib?', 'Hästi, lepime nii kokku.']]]), V5_CUT),
       hide(tag(B.listening('018_t_kadri', 'Kadri häälsõnum.', 'Kadri jätab Sofiale sõnumi. Kirjuta märkmetesse, mida pere vajab ja miks.', [
         'Kadri: Tere, Sofia! Siin Kadri. Jaan ütles, et laupäeval on saunaõhtu maal.',
@@ -620,10 +807,12 @@ export const LESSONS = withShapes({
   'a2-019': {
     title: 'Korter ja naabruskond',
     canDo: 'Ma saan aru korteri kirjeldusest, helistan ilma valmis fraasideta kuulutuse peale ja küsin korteri ning ümbruse kohta; ma räägin ja kirjutan, mis on minu kodu lähedal (poe kõrval, pargi vastas).',
+    teacherPage: P019,
     discover: [
-      B.review('019_d_review', [['Kus on sinu kodus võti? Kuhu sa selle õhtul paned?', 'a2-018'], ['Mis on sinu telefoninumber? Ütle see aeglaselt.', 'a2-004'], 'Mis on sinu kodu lähedal?']),
-      tag(B.vocab('019_d_vocab', 'Tunni sõnad.', ['asuma — находиться', 'lähedal — рядом, близко', 'kõrval — рядом с', 'vastas — напротив', 'ees — перед', 'taga — за', 'korrus — этаж', 'lift — лифт', 'parkla — парковка', 'üür — арендная плата']), { topic: ['kõrval', 'vastas'] }),
-      twice(tag(B.listening('019_p_agent', 'Maakler räägib korterist.', 'Sa helistasid kuulutuse peale. Maakler räägib korterist. Kuula kaks korda. Kirjuta lünka 1–2 sõna.', [
+      teach(B.review('019_d_review', [['Kus on sinu kodus võti? Kuhu sa selle õhtul paned?', 'a2-018'], ['Mis on sinu telefoninumber? Ütle see aeglaselt.', 'a2-004'], 'Mis on sinu kodu lähedal?']), planNote(P019)),
+      tag(v6(B.vocab('019_d_vocab', 'Tunni sõnad.', ['asuma — находиться', 'lähedal — рядом, близко', 'kõrval — рядом с', 'vastas — напротив', 'ees — перед', 'taga — за', 'korrus — этаж', 'lift — лифт', 'parkla — парковка', 'üür — арендная плата']),
+        { review: ['aadress', 'naaber', 'avatud'] }), { topic: ['kõrval', 'vastas', 'maakler', 'Lasnamäel', 'mänguväljak', 'kesklinna'] }),
+      teach(twice(tag(B.listening('019_p_agent', 'Maakler räägib korterist.', 'Maakler räägib korterist. Kuula kaks korda. Kirjuta 1–2 sõna.', [
         'Maakler: Tere! Jah, korter on veel vaba. Korter asub Pae tänaval, Lasnamäel.',
         'Maakler: Korter on neljandal korrusel. Majas on lift.',
         'Maakler: Korteris on kaks tuba, köök ja vannituba. Rõdu on ka.',
@@ -634,7 +823,14 @@ export const LESSONS = withShapes({
         'Maakler: Üür on nelisada viiskümmend eurot kuus.',
         'Maakler: Korterit saab vaadata laupäeval kell üksteist.',
       ], ['Korter asub [Pae] tänaval.', 'Korter asub [neljandal|4.] korrusel.', 'Maja kõrval on pood ja [apteek].', 'Maja [vastas] on park.', 'Bussipeatus on maja [ees].', 'Parkla on maja [taga].', 'Üür on [450|nelisada viiskümmend] eurot kuus.', 'Korterit saab vaadata [laupäeval].']), { task: 'L10' })),
-      teach(tag(why(B.table('019_d_rule', 'Leia reegel: maja kõrval, pargi vastas.', 'Kirjuta sõna õiges vormis (mille?). Esimesed kaks olid kõnes.', 'Sõna, Lause', [
+      'Kuulamine, 7 min. Olukord: sa helistasid korteri kuulutuse peale. Enne kuulamist küsi: „Mida sa tahad korteri kohta teada?” — õpilane ütleb kolm asja (korrus, lift, üür …). Kuula kaks korda. Siis suuliselt: „Kas see korter sobib sulle? Miks?”'),
+      half(B.notice('019_d_notice', 'Märka: maja kõrval, pargi vastas', [
+        'Mille kõrval? pood → **poe** kõrval, park → **pargi** vastas',
+        'kool → **kooli** ees, turg → **turu** lähedal, jaam → **jaama** taga',
+        'Mitmendal korrusel? Ma elan **neljandal** korrusel (peal: -l).',
+        'Vene keeles „рядом с магазином” — eesti keeles poe kõrval (mille? + kõrval).',
+      ], 'half')),
+      hide(teach(tag(why(B.table('019_d_rule', 'Leia reegel: maja kõrval, pargi vastas.', 'Kirjuta sõna õiges vormis (mille?). Esimesed kaks olid kõnes.', 'Sõna, Lause', [
         'maja | Pood on [maja] kõrval.',
         'maja | Parkla on [maja] taga.',
         'park | Kool on [pargi] vastas.',
@@ -652,16 +848,14 @@ export const LESSONS = withShapes({
         'kirik → kiriku + lähedal.',
         'turg → turu + vastas.',
         'jaam → jaama + kõrval.',
-      ]), { task: 'G01', level: 1 }), 'Üks-ühele: õpilane täidab tabeli. Reegli ütleb õpilane ise: mille? (omastav, nagu moodulis 2: ema auto, pargi nimi) + kõrval / vastas / ees / taga / lähedal. Pane lauale tass ja raamat ja küsi: „Kus on tass?” — „Tass on raamatu kõrval / ees / taga.”'),
-      teach(tag(B.speaking('019_d_say', 'Proovi kohe.', 'Küsi õpetajalt tema kodu ümbruse kohta. Siis küsib õpetaja sinult.', [
-        'Kus sinu kodu asub?',
+      ]), { task: 'G01', level: 1 }), 'Üks-ühele: õpilane täidab tabeli. Reegli ütleb õpilane ise: mille? (omastav, nagu moodulis 2: ema auto, pargi nimi) + kõrval / vastas / ees / taga / lähedal. Pane lauale tass ja raamat ja küsi: „Kus on tass?” — „Tass on raamatu kõrval / ees / taga.”'), V6_CUT),
+      half(teach(tag(B.speaking('019_d_say', 'Proovi kohe.', 'Küsi õpetajalt tema kodu ümbruse kohta. Siis küsib õpetaja sinult.', [
+        'Mis on sinu aadress? Kus sinu kodu asub?',
         'Mis on sinu maja kõrval?',
-        'Mis on sinu maja vastas?',
-        'Kus on lähim bussipeatus või pood?',
-        'Kas sinu kodu lähedal on park?',
-        'Mis sulle sinu kodu ümbruses meeldib ja miks?',
-      ], [35, 60], ['Minu kodu asub …', 'Maja kõrval on …', '… on maja vastas.', 'Mulle meeldib …, sest …']), { task: 'S11', level: 3 }),
-      'Üks-ühele: õpilane küsib, õpetaja vastab; siis vastupidi. Paranda ainult mille?-vormi (pargi vastas, poe kõrval) ja korrust (neljandal korrusel).'),
+        'Kus on lähim pood? Mis kellani see avatud on?',
+        'Kas sa tunned oma naabreid?',
+      ], [35, 60], ['Minu kodu asub …', 'Maja kõrval on …', '… on maja vastas.', 'Mulle meeldib …, sest …']), { task: 'S11', level: 3, fluency: true }),
+      'Üks-ühele: õpilane küsib, õpetaja vastab; siis vastupidi. Paranda ainult mille?-vormi (pargi vastas, poe kõrval) ja korrust (neljandal korrusel).')),
       hide(B.text('019_d_hook', 'Malle näitab Mustamäed', 'Sofia elab Mustamäel, aga ta ei tea veel, kus on apteek, raamatukogu või hea kohvik. Pühapäeval jalutab Malle Sofiaga maja ümber. Malle teab siin kõike, sest ta elab Mustamäel 40 aastat. Sofia mõtleb ka oma väikesele korterile. Kas Mustamäel on hea elada?'), V5_CUT),
       hide(B.examListen('019_d_walk', 'Jalutuskäik Mallega.', 'Malle näitab Sofiale naabruskonda. Kuula kaks korda ja vali õige vastus.', 'choice', [
         'Malle: Vaata, Sofia! Meie maja kõrval on toidupood. See on avatud iga päev.',
@@ -689,14 +883,6 @@ export const LESSONS = withShapes({
       hide(tag(B.reading('019_d_read', 'Mustamäe.', 'Loe linnaosa lehe teksti. Kirjuta: õige, vale või ei selgu.', 'Mustamäe – roheline linnaosa',
         'Mustamäe on Tallinna linnaosa. See asub kesklinnast umbes viie kilomeetri kaugusel. Siin elab üle 60 000 inimese. Enamik inimesi elab suurtes kortermajades. Paljud majad on viie- või üheksakorruselised.\n\nMustamäel on palju rohelust. Majade vahel on pargid ja mänguväljakud. Metsa on ainult kümme minutit jalgsi. Talvel saab seal suusatada.\n\nLinnaosas on mitu kooli ja palju lasteaedu. Ka Tallinna Tehnikaülikool asub Mustamäel. Poode on igal pool. Mustamäe keskus asub Tammsaare teel.\n\nKesklinna sõidavad bussid. Sõit kestab umbes kakskümmend minutit.\n\nMustamäe korterid on odavamad kui kesklinnas. Seepärast elab siin palju noori peresid ja üliõpilasi. Paljud vanemad inimesed elavad siin juba 40 või 50 aastat. Nad tunnevad oma naabreid hästi. Elanikud ütlevad: „Siin on rahulik ja kõik on lähedal.”\n\nMustamäel on ka probleeme. Hommikul on bussid väga täis ja parklates ei ole alati kohta. Vanades majades ei ole lifti. Paljud majad on nüüd uued: neil on uued aknad ja soojad seinad.',
         [['Mustamäe asub kesklinnas.', 'vale'], ['Enamik inimesi elab kortermajades.', 'õige'], ['Metsas saab talvel suusatada.', 'õige'], ['Mustamäel on kolm suurt ujulat.', 'ei selgu'], ['Bussiga on kesklinna umbes tund aega.', 'vale'], ['Mustamäel on korterid odavamad kui kesklinnas.', 'õige'], ['Kõigis vanades majades on lift.', 'vale']]), { task: 'R06' }), V5_CUT),
-      hide(B.notice('019_d_notice', 'Märka: mille kõrval? — omastav + kaassõna', [
-        'Pood on maja **kõrval**. — Mille kõrval? → **maja** kõrval',
-        'Kool on poe **vastas**. · Peatus on maja **lähedal**.',
-        'Staadion on kooli **taga**. · Pink on poe **ees**.',
-        'pood → **poe** kõrval, park → **pargi** lähedal, pank → **panga** kõrval',
-        'Maja **asub** Akadeemia teel. (asuma = olema mingis kohas)',
-        'Kuhu? maja **ette**, maja **taha**, kooli **juurde**',
-      ], 'full'), V5_CUT),
       hide(B.transformation('019_d_trans', 'Kus see asub?', 'Vasta lausega, kus on tegusõna „asub”. Pane vihje esimene sõna omastavasse.', [
         ['Kus on pood? Vihje: maja + kõrval', 'Pood asub …', 'Pood asub maja kõrval.'],
         ['Kus on kool? Vihje: pood + vastas', 'Kool asub …', 'Kool asub poe vastas.'],
@@ -713,12 +899,37 @@ export const LESSONS = withShapes({
       }), V5_CUT),
     ],
     practice: [
-      half(tag(B.gaps('019_p_gaps', 'Mis on kus?', 'Kirjuta sulgudes olev sõna sobivas vormis (mille? kus?).', [
+      teach(tag(B.gaps('019_p_near', 'Mis on maja lähedal?', 'Loe olukorda. Kirjuta sõna sulgudest õigesti.', [
+        'Sõber tuleb bussiga. Peatus on [kooli] ees. (kool)',
+        'Naaber küsib apteeki. Apteek on [poe] kõrval. (pood)',
+        'Sinu laps tahab mängida. Mänguväljak on [pargi] kõrval. (park)',
+        'Sa ostad laupäeval kala. Turg on [jaama] lähedal. (jaam)',
+        'Sõber otsib autole kohta. Parkla on [poe] taga. (pood)',
+        'Sa elad kesklinnas. Minu kodu on [turu] vastas. (turg)',
+        'Külaline küsib, kus sa elad. Ma elan [neljandal] korrusel. (neljas)',
+        'Sõber otsib kohvikut. Kohvik on [kiriku] kõrval. (kirik)',
+        'Sinu kord: sinu maja. Minu maja [kõrval|vastas|ees|taga|lähedal] on … (sina ise)',
+      ], '', 'full'), { task: 'G08' }),
+      'Olukord + konstruktsioon (Harjuta), 6 min: iga rida on üks päris olukord; õpilane kirjutab mille?-vormi ja loeb terve lause valjusti. Võti: kooli, poe, pargi, jaama, poe, turu, neljandal, kiriku. Küsi: „Mille kõrval?” „Sinu kord”: õpilane ütleb kaks lauset oma maja kohta ja õpetaja küsib: „Ja mis on maja vastas?”'),
+      half(teach(tag(B.dictation('019_p_dict', 'Etteütlus. Minu tänav.', 'Õpetaja loeb viis lauset tänavast, iga lauset kaks korda. Kirjuta need üles.', ['Minu kodu asub kesklinna lähedal.', 'Maja kõrval on väike pood.', 'Pargi vastas on kool.', 'Bussipeatus on maja ees.', 'Minu korter on teisel korrusel.'], 5), { task: 'L08' }),
+      'Etteütlus, 4 min (A2 hoiab etteütlust): loe iga lause kaks korda, rahulikult. Pärast kontrollib õpilane ise tahvli järgi ja parandab mille?-vormi (pargi, poe) ja korruse (teisel korrusel).')),
+      half(teach(tag(v6(B.choice('019_p_pron', 'Hääldusnurk: õ või ö?', 'Kuula õpetajat. Kas sõnas on õ või ö? Vali.', [
+        ['Sõna 1', 'õ', 'ö'],
+        ['Sõna 2', 'ö', 'õ'],
+        ['Sõna 3', 'õ', 'ö'],
+        ['Sõna 4', 'ö', 'õ'],
+      ], 'half', 'g_notice'), { pronunciation: 'õ ö' }), { task: 'G11', fluency: true }),
+      'Hääldusnurk, 3 min, õ / ö: ütle sõnad kõrval, tööle, võti, öösel (võti: õ, ö, õ, ö); õpilane valib ja kordab. Ö on ümarate huultega, õ ilma. Siis varjutamine: „Pood on maja kõrval, töö on kesklinnas.” — õpilane loeb sinuga koos kaks korda.')),
+      teach(tag(B.rolecards('019_p_roles', 'Kumb korter?', 'Vaata kaarti. Rääkige, mis on maja lähedal, ja valige üks korter.',
+        'Sul on kaks last. Sulle on tähtis, et kool ja park on lähedal ja maja on vaikne. Räägi kaardi järgi ja paku üht maja.',
+        'Sa töötad kesklinnas ja sul on auto. Sulle on tähtis, et bussipeatus ja parkla on lähedal ja pood on maja kõrval. Räägi kaardi järgi ja paku üht maja.',
+        ['Maja A kõrval on …', 'Kool on maja … lähedal.', 'Minu arvates sobib …, sest …'], ['Maja B ees on …', 'Aga parkla on …', 'Hästi, me valime …']), { task: 'S12' }),
+      'Üks-ühele: õpetaja võtab rolli B ja eelistab alguses maja B; õpilane põhjendab kaardi järgi (maja A kõrval on kool, vastas park; maja B ees on bussipeatus, taga parkla). Lõpus öeldakse kokkulepe ühe lausega.'),
+      hide(half(tag(B.gaps('019_p_gaps', 'Mis on kus?', 'Kirjuta sulgudes olev sõna sobivas vormis (mille? kus?).', [
         'Bussipeatus on [kaupluse] ees. (kauplus)', 'Kohvik on [pargi] kõrval. (park)', 'Apteek on [poe] vastas. (pood)', 'Parkla on [kooli] taga. (kool)',
         'Meie maja [asub] Pae tänaval. (asuma)', 'Mänguväljak on [järve] lähedal. (järv)', 'Pood on [jaama] vastas. (jaam)', 'Kas [majas] on lift? (maja)',
-      ], '', 'half'), { task: 'G08' })),
-      half(tag(B.dictation('019_p_dict', 'Etteütlus. Minu tänav.', 'Õpetaja loeb viis lauset tänavast, iga lauset kaks korda. Kirjuta need üles.', ['Minu kodu asub kesklinna lähedal.', 'Maja kõrval on väike pood.', 'Pargi vastas on kool.', 'Bussipeatus on maja ees.', 'Minu korter on teisel korrusel.'], 5), { task: 'L08' })),
-      teach(why(B.errorfix('019_p_fix', 'Paranda viga.', 'Igas lauses on üks viga. Kirjuta lause õigesti.', [
+      ], '', 'half'), { task: 'G08' })), V6_CUT),
+      hide(teach(why(B.errorfix('019_p_fix', 'Paranda viga.', 'Igas lauses on üks viga. Kirjuta lause õigesti.', [
         ['Pood on maja kõrvas.', 'Pood on maja kõrval.'],
         ['Park on kool vastas.', 'Park on kooli vastas.'],
         ['Parkla on pood taga.', 'Parkla on poe taga.'],
@@ -732,12 +943,7 @@ export const LESSONS = withShapes({
         'mille? kesklinn → kesklinna lähedal.',
         'korrus on „peal”: viiendal korrusel.',
         'Kus? → majas on lift.',
-      ]), 'Üks-ühele: õpilane parandab ja loeb ette; õpetaja küsib iga lause järel „Ja sinu kodu?” ja õpilane ütleb sama mustriga lause oma kodu kohta.'),
-      teach(tag(B.rolecards('019_p_roles', 'Kumb korter?', 'Vaata kaarti. Rääkige, mis on maja lähedal, ja valige üks korter.',
-        'Sul on kaks last. Sulle on tähtis, et kool ja park on lähedal ja maja on vaikne. Räägi kaardi järgi ja paku üht maja.',
-        'Sa töötad kesklinnas ja sul on auto. Sulle on tähtis, et bussipeatus ja parkla on lähedal ja pood on maja kõrval. Räägi kaardi järgi ja paku üht maja.',
-        ['Maja A kõrval on …', 'Kool on maja … lähedal.', 'Minu arvates sobib …, sest …'], ['Maja B ees on …', 'Aga parkla on …', 'Hästi, me valime …']), { task: 'S12' }),
-      'Üks-ühele: õpetaja võtab rolli B ja eelistab alguses maja B; õpilane põhjendab kaardi järgi (maja A kõrval on kool, vastas park; maja B ees on bussipeatus, taga parkla). Lõpus öeldakse kokkulepe ühe lausega.'),
+      ]), 'Üks-ühele: õpilane parandab ja loeb ette; õpetaja küsib iga lause järel „Ja sinu kodu?” ja õpilane ütleb sama mustriga lause oma kodu kohta.'), V6_CUT),
       hide(B.adsmatch('019_p_ads', 'Kes mida otsib?', 'Loe kuulutusi. Milline kuulutus sobib igale inimesele? Kirjuta kuulutuse täht.', [
         ['A. Tuba üürile', 'Tuba Mustamäel, 200 € kuus. Köök on ühine. Sobib üliõpilasele.'],
         ['B. Kolmetoaline korter', 'Suur korter Lasnamäel. Maja taga on parkla, lähedal on kool ja lasteaed.'],
@@ -755,24 +961,31 @@ export const LESSONS = withShapes({
         'Üks-ühele: õpilane räägib õpetajale kolm korda, iga kord natuke kiiremini; õpetaja ütleb vahel vastupidise arvamuse („Kesklinnas on parem”) ja õpilane põhjendab.'), V5_CUT),
     ],
     transfer: [
-      B.text('019_t_sit', 'Olukord: uus korter', 'Sa otsid uut korterit. Sa nägid kuulutust ja helistad maaklerile. Pärast kirjutad sõbrale, kus sa elad ja kuidas sinu juurde tulla. Täna räägid ja kirjutad ilma märkmete ja valmis fraasideta.'),
-      teach(tag(B.phoneCards('019_t_call', 'Helista kuulutuse peale.', 'A otsib korterit ja helistab, B on maakler. Siis vahetage kaardid.', 'Sa nägid kuulutust: „Üürile anda kahetoaline korter, Kase tänav 12, 3. korrus, 420 eurot.” Sa helistad maaklerile.',
-        ['Helistaja', ['Tervita ja ütle, miks sa helistad.', 'Küsi korruse ja lifti kohta.', 'Küsi, mis on maja lähedal: pood, bussipeatus, park.', 'Küsi, kui palju maksab korter kuus.', 'Lepi kokku aeg korterit vaatama.']],
-        ['Maakler', ['Korter on 3. korrusel, majas on lift.', 'Maja kõrval on pood, maja ees on bussipeatus.', 'Park on kümme minutit jalgsi.', 'Üür on 420 eurot kuus.', 'Korterit saab vaadata neljapäeval kell kuus.']], [60, 120]), { task: 'S04', main: true, level: 4 }),
-      'Mooduli viimane tund: ilma valmis fraasideta. Üks-ühele: õpetaja on maakler. Varjatud info: üürile lisanduvad kommunaalkulud, umbes 120 eurot kuus, ja lift on praegu katki (parandatakse järgmisel kuul) — maakler ütleb seda ainult siis, kui õpilane küsib („Kas see on kõik?”, „Kas lift töötab?”). Kui õpilane ei küsi, ütle lõpus „Ah jaa, kommunaalkulud on eraldi” ja vaata, kas ta küsib, kui palju. Takistus: neljapäev kell kuus on juba täis — õpilane peab pakkuma teise aja. Siis vahetage kaardid. Paranda pärast, mitte rääkimise ajal: pane kirja kaks viga (mille? + kõrval, korrus).'),
-      teach(tag(B.examWriting('019_t_mail', 'Kuidas minu juurde tulla. Sõnum sõbrale.', 'Kirjuta sõbrale sõnum (30–45 sõna). Kirjuta kõigist neljast punktist.', 'kiri', {
-        situation: 'Sõber tuleb sulle esimest korda külla. Vaata enne kirjutamist lehelt „Peatus.ee” (https://peatus.ee), mis buss või tramm sõidab sinu kodu lähedale ja kus on lähim peatus.',
-        points: ['mis tänaval ja mitmendal korrusel sa elad', 'mis buss või tramm sõidab sinu juurde ja kus on peatus', 'mis on sinu maja lähedal (kõrval, vastas, ees)', 'mis kell sõber võib tulla'],
-        words: [30, 45],
-      }), { task: 'W04', main: true }),
-      'Mooduli viimane tund: ilma antud alguse ja märksõnadeta. Üks-ühele: õpetaja näitab vajadusel telefonis lehte peatus.ee; õpilane leiab oma kodu lähima peatuse ja kirjutab sõnumi. Õpetaja loeb seda sõbrana ja ütleb, kas ta leiaks maja üles; kui ei, küsib ühe küsimuse.'),
-      teach(tag(B.speaking('019_t_say', 'Kodus: minu kodu ja ümbrus.', 'Räägi oma kodu ümbrusest ja salvesta kaks korda: teine kord ilma märkmeteta.', [
+      teach(tag(v6(B.phoneCards('019_t_call', 'Helista kuulutuse peale.', 'A otsib korterit ja helistab, B on maakler. Siis vahetage kaardid.', 'Sa nägid kuulutust: „Üürile anda korter, kaks tuba, Kase tänav 12, 3. korrus, 420 eurot.” Sa helistad maaklerile.',
+        ['Helistaja', ['Tervita ja ütle, miks sa helistad.', 'Küsi korruse ja lifti kohta.', 'Küsi, mis on maja lähedal: pood, bussipeatus, park.', 'Küsi, kui palju maksab korter kuus.', 'Lepi kokku, millal sa saad korterit vaatama tulla.']],
+        ['Maakler', ['Korter on 3. korrusel, majas on lift.', 'Maja kõrval on pood, maja ees on bussipeatus.', 'Park on kümme minutit jalgsi.', 'Üür on 420 eurot kuus.', 'Korterit saab vaadata neljapäeval kell kuus.']], [60, 120]), {
+        taskType: 'phone',
+        support: ['Tere, ma helistan kuulutuse pärast.', 'Mitmendal korrusel …? Mis on maja lähedal?', 'Kas … kell … sobib?'],
+        stretch: 'Küsi ka: „Kas see on kõik? Kas on veel kulusid?”',
+      }), { task: 'S04', main: true, level: 4 }),
+      'Põhiülesanne, 12 min. Olukord: sa otsid uut korterit ja helistad kuulutuse peale. Mooduli viimane tund: ilma märkmete ja valmis fraasideta; abikaart on ainult nõrgemale õppijale ja ainult siis, kui ta jääb vait (märgi kasutamine). Üks-ühele: õpetaja on maakler. Varjatud info: üürile lisanduvad kommunaalkulud, umbes 120 eurot kuus, ja lift on praegu katki (parandatakse järgmisel kuul) — maakler ütleb seda ainult siis, kui õpilane küsib („Kas see on kõik?”, „Kas lift töötab?”). Kui õpilane ei küsi, ütle lõpus „Ah jaa, kommunaalkulud on eraldi” ja vaata, kas ta küsib, kui palju. Takistus: neljapäev kell kuus on juba täis — õpilane peab pakkuma teise aja. Siis vahetage kaardid. Paranda pärast, mitte rääkimise ajal: pane kirja kaks viga (mille? + kõrval, korrus).'),
+      homeTask(teach(tag(B.speaking('019_t_say', 'Kodus: minu kodu ja ümbrus.', 'Räägi oma kodu ümbrusest. Salvesta kaks korda, teine kord ilma märkmeteta.', [
         'Kus sinu kodu asub ja milline see on?',
         'Mis on sinu maja lähedal?',
         'Mis sulle sinu kodu ümbruses meeldib ja mis ei meeldi?',
       ], [35, 60]), { task: 'S15', level: 3, fluency: true }),
-      'Kodune monoloog ilma fraasideta. Tunnis kuulab õpetaja salvestuse ja küsib kaks küsimust („Mis on sinu maja vastas?”, „Kuhu sa sealt tavaliselt lähed?”).'),
-      B.selfcheck('019_t_self', ['Ma kirjeldan oma kodu: toad ja mööbel.', 'Ma ütlen: köögis, kööki, köögist; laual, lauale, laualt.', 'Ma saan aru korteri kirjeldusest telefonis.', 'Ma helistan kuulutuse peale ja küsin korteri kohta.', 'Ma ütlen, mis on maja kõrval, vastas, ees ja taga.', 'Ma kirjutan sõbrale ilma abita, kuidas minu juurde tulla.'], 'Moodul 4: kodu ja ümbrus'),
+      'Kodune monoloog ilma fraasideta (1 min kodus, sama päev kui sõnum sõbrale). Järgmise tunni alguses kuulab õpetaja salvestuse ja küsib kaks küsimust („Mis on sinu maja vastas?”, „Kuhu sa sealt tavaliselt lähed?”).')),
+      homeTask(teach(v6(tag(B.examWriting('019_t_mail', 'Kodus: kuidas minu juurde tulla?', 'Kirjuta sõbrale 30–45 sõna: kuidas sinu juurde tulla? Harjuta → moodul 4.', 'kiri', {
+        situation: 'Sõber tuleb sulle esimest korda külla. Vaata enne kirjutamist lehelt „Peatus.ee” (https://peatus.ee), mis buss või tramm sõidab sinu kodu lähedale ja kus on lähim peatus.',
+        points: ['mis tänaval ja mitmendal korrusel sa elad', 'mis buss või tramm sõidab sinu juurde ja kus on peatus', 'mis on sinu maja lähedal (kõrval, vastas, ees)', 'mis kell sõber võib tulla'],
+        words: [30, 45],
+      }), { task: 'W04' }), { mediaLog: true }),
+      'Kodutöö ja meediapäevik („Minu eesti keele võrgustik”): õpilane avab päris lehe peatus.ee, leiab oma kodu lähima peatuse ja bussi või trammi ning kirjutab sõbrale ilma antud alguse ja märksõnadeta. Sõnum läheb päris sõbrale või kursusekaaslasele. Järgmise tunni alguses näitab ta peatuse pilti ja loeb sõnumi ette; õpetaja ütleb, kas ta leiaks maja üles. Harjuta → moodul 4: maja kõrval, pargi vastas olukordades (10 min).')),
+      half(exitCheck(teach(tag(B.speaking('019_t_exit', 'Väljumine: minu maja.', 'Ütle 30 sekundiga: mis on sinu maja lähedal?', [
+        'Minu maja kõrval on … Maja vastas on … Peatus on …',
+      ], [20, 40], '', 'g_use'), { task: 'S04', level: 3, fluency: true }), 'Väljumine, 3 min: õpilane räägib üksi 30 sekundit. Kontrolli ainult üht: mille?-vorm enne kõrval / vastas / lähedal (poe kõrval, pargi vastas).'))),
+      half(teach(selfcheck('019_t_self', ['Saan maakleri kõnest aru: korrus, üür, mis on maja lähedal.', 'Ütlen: poe kõrval, pargi vastas, kooli ees, neljandal korrusel.', 'Helistan kuulutuse peale ja lepin aja kokku ilma valmis fraasideta.'], 'Moodul 4: kodu ja ümbrus'), 'Üks-ühele: õpilane hindab kolme rida ja kirjutab ühe lause tõendiks („Minu maja vastas on park.”). See on mooduli viimane tund: küsi, mida ta tahab enne kontrolli veel korrata.')),
+      hide(B.text('019_t_sit', 'Olukord: uus korter', 'Sa otsid uut korterit. Sa nägid kuulutust ja helistad maaklerile. Pärast kirjutad sõbrale, kus sa elad ja kuidas sinu juurde tulla. Täna räägid ja kirjutad ilma märkmete ja valmis fraasideta.'), V6_CUT),
       hide(B.profiles('019_t_ads', 'Neli korterit.', 'Loe kuulutuste kaarte. Kirjuta lünka, mis sobib ja mis ei sobi Sofiale.', [
         ['Ehitajate tee (Mustamäe)', ['ühetoaline, 28 m²', '3. korrus, lift', 'mööbel on olemas', 'bussipeatus maja ees', 'üür 420 € + kulud 100 €', 'maakler Raul Pihl'], ['Sofia ei pea mööblit [ostma].', 'Bussipeatus on maja [ees].', 'Kokku maksab Sofia kuus umbes [520|viissada kakskümmend] eurot.', 'Rõdu ei ole, aga majas on [lift].']],
         ['Vabaduse puiestee (Nõmme)', ['kahetoaline puumajas, 45 m²', '1. korrus, väike aed', 'rongijaam lähedal', 'mööblit ei ole', 'üür 550 €', 'loomad on lubatud'], ['Korter on Sofiale [suur|liiga suur].', 'Mööbel tuleb ise [osta].', 'Kesklinna saab [rongiga].', 'See sobib inimesele, kellel on [koer|loom].']],
@@ -789,18 +1002,20 @@ export const LESSONS = withShapes({
     assessment: true,
     phases: checkSheet('Kontroll', 'Lugemine, kuulamine, kirjutamine ja rääkimine, igaüks 10 punkti (45 min)'),
     canDo: 'Ma näitan ilma abita, et loen ja kuulan lühikesi tekste kodust ja ümbrusest, kirjutan sõbrale oma kodust ja räägin oma kodust; ma tean oma punkte ja lävendeid ning näen, kui palju ma 20 tunniga edasi olen jõudnud.',
+    teacherPage: P020,
     discover: [
-      B.text('020_d_situation', 'Kontroll 4: kuidas punkte loetakse', `Kontrollis on neli osa, igas 10 punkti, kokku 40. Töötad 45 minutit ilma abita. Harno A2 eksamil on igas osas 20 punkti: korruta oma punktid kahega. ${THRESHOLDS} See on kursuse esimese 20 tunni lõpp: lõpus võrdled tulemust kontrolliga 3 (tund 15) ja oma esimese tunniga (tund 1).`),
+      teach(B.text('020_d_situation', 'Kontroll 4: kuidas punkte loetakse', 'Kontrollis on neli osa. Igas osas on 10 punkti, kokku 40. Sa töötad 45 minutit ilma abita. Ükski osa ei tohi olla 0 punkti. Hea tulemus: 60 % (Harno), 70 % (eksamiks valmis), 80 % (sertifikaat). See on kursuse esimese 20 tunni lõpp: lõpus võrdled tulemust kontrolliga 3 (tund 15) ja oma esimese tunniga (tund 1).'),
+      `${planNote(P020)}\n\nPunktid ja lävendid (ütle õpilasele lihtsalt, tabel on allpool): Harno A2 eksamil on igas osas 20 punkti — korruta kontrolli punktid kahega. ${THRESHOLDS}\n\nVarasemast (moodulid 1–3, ≈ 20 % suletud küsimustest, 4/20): lugemine 1 küsimused 2 ja 5 (lahtiolekuajad, kelle-vorm), lugemine 2 küsimus 5 (mis päevadel ja mis kellast), kuulamine 1 lünk 5 (kellaaeg).`),
       tag(B.choice('020_p_signs', 'Lugemine 1. Sildid ja teated.', 'Mida silt või teade tähendab? Vali üks vastus. (5 punkti)', [
         ['Silt trepikojas: „LIFT ON REMONDIS”', 'Lift ei tööta.', 'Lift on uus.', 'Lift on tasuta.'],
-        ['Silt uksel: „Võti on postkastis.”', 'Võtme saab võtta postkastist.', 'Võti on kadunud.', 'Võti on uksel.'],
+        ['Silt poe uksel: „E–R 9–18, L 10–15, P suletud”', 'Laupäeval on pood avatud kella kümnest kolmeni.', 'Laupäeval on pood kinni.', 'Pood on iga päev avatud kella üheksast.'],
         ['Kuulutus: „Üürile anda tuba koos mööbliga.”', 'Toas on mööbel olemas.', 'Tuba on müügil.', 'Toas ei ole mööblit.'],
         ['Teade: „Viige prügi maja taha, konteinerisse.”', 'Prügikonteiner on maja taga.', 'Prügi tuleb panna trepile.', 'Prügikonteiner on maja ees.'],
-        ['Silt parklas: „Ainult maja elanikele”', 'Siin võivad autot hoida ainult maja elanikud.', 'Parkla on kõigile tasuta.', 'Parkla on kinni.'],
+        ['Teade trepil: „Kelle jalgratas see on? Palun viige see keldrisse!”', 'Jalgratas peab olema keldris, mitte trepil.', 'Jalgratas on kadunud.', 'Keldris ei tohi jalgratast hoida.'],
       ], 'full', 'g_read'), { task: 'R01' }),
       tag(B.reading('020_d_read', 'Lugemine 2. Korteri kuulutus.', 'Loe kuulutust. Vasta igale küsimusele 1–3 sõnaga. (5 punkti)', 'Üürile anda: hubane korter Tartus',
-        'Üürile anda kahetoaline korter Tartus, Karlovas. Maja on vana ja ilus kahekorruseline puumaja. Korter on teisel korrusel.\n\nKorteris on elutuba, magamistuba, köök ja vannituba. Elutoas on diivan, laud ja suur raamaturiiul. Magamistoas on voodi ja riidekapp. Köök on väike, aga uus: seal on pliit, külmkapp ja nõudepesumasin. Vannitoas on dušš, vanni ei ole.\n\nMaja taga on aed. Seal võivad elanikud suvel grillida. Maja kõrval on väike pood ja kohvik. Kesklinna on kümme minutit jalgsi. Bussipeatus on maja ees. Majas on ka kelder, seal saab hoida jalgrattaid. Naabrid on vaiksed ja sõbralikud.\n\nÜür on 480 eurot kuus. Kommunaalkulud on talvel umbes 150 eurot. Korterisse ei tohi tuua koera ega kassi, sest naabril on allergia.\n\nKorterit saab vaadata esmaspäevast reedeni pärast kella viit. Helistage numbril 5123 4567, Kristiina.',
-        [['Mitmendal korrusel on korter?', 'teisel|teisel korrusel|2.'], ['Mis on maja taga?', 'aed'], ['Mis on maja kõrval?', 'pood ja kohvik|väike pood ja kohvik|pood|kohvik'], ['Kui palju on üür kuus?', '480 eurot|480|nelisada kaheksakümmend eurot'], ['Kas korterisse võib tuua kassi?', 'ei|ei või|ei tohi']]), { task: 'R15' }),
+        'Üürile anda korter Tartus, Karlovas. Korteris on kaks tuba. Maja on vana ja ilus puumaja. Korter on teisel korrusel.\n\nKorteris on elutuba, magamistuba, köök ja vannituba. Elutoas on diivan, laud ja suur raamaturiiul. Magamistoas on voodi ja kapp. Köök on väike, aga uus: seal on pliit, külmkapp ja nõudepesumasin. Vannitoas on dušš, vanni ei ole.\n\nMaja taga on aed. Seal võivad elanikud suvel süüa ja puhata. Maja kõrval on väike pood ja kohvik. Kesklinna on kümme minutit jalgsi. Bussipeatus on maja ees. Majas on ka kelder, seal saab hoida jalgrattaid. Naabrid on vaiksed ja sõbralikud.\n\nÜür on 480 eurot kuus. Talvel tuleb maksta veel umbes 150 eurot. Korterisse ei tohi tuua koera ega kassi, sest naabri laps on loomade pärast haige.\n\nKorterit saab vaadata esmaspäevast reedeni pärast kella viit. Helistage numbril 5123 4567, Kristiina.',
+        [['Mitmendal korrusel on korter?', 'teisel|teisel korrusel|2.'], ['Mis on maja kõrval?', 'pood ja kohvik|väike pood ja kohvik|pood|kohvik'], ['Kui palju on üür kuus?', '480 eurot|480|nelisada kaheksakümmend eurot'], ['Kas korterisse võib tuua kassi?', 'ei|ei või|ei tohi'], ['Millal saab korterit vaadata?', 'pärast kella viit|pärast viit|esmaspäevast reedeni|E–R pärast viit']]), { task: 'R15' }),
       twice(tag(B.listening('020_p_listen', 'Kuulamine 1. Sõbra uus kodu.', 'Sõber räägib oma uuest kodust. Kuula kaks korda. Kirjuta lünka 1–2 sõna. (5 punkti)', [
         'Triin: Tere! Siin Triin. Mul on uus kodu!',
         'Triin: Ma elan nüüd Tallinnas, Kalamajas, vanas puumajas.',
@@ -836,7 +1051,7 @@ export const LESSONS = withShapes({
         'Mis on sinu kodu lähedal? Kuhu sa sealt tavaliselt lähed?',
         'Küsi õpetajalt kaks küsimust tema kodu kohta.',
       ], [35, 60]), { task: 'S01' }),
-      'Üks-ühele: õpetaja on eksamineerija; see on kontrolli 3 rääkimise paralleel (uus teema, sama hindamine). Ära aita. Küsi vajadusel üks lisaküsimus („Mis on sinu maja vastas?”). Hinda allpool oleva juhendi järgi.'),
+      'Üks-ühele: õpetaja on eksamineerija; see on tunni 16 külma ülesande („Proovi kohe: minu kodu”, 016_d_cold) paralleel — sama teema, nüüd ka ümbrus ja küsimused; võrdle oma märkmetega (sisu, kus-vorm, seotud laused). Ära aita. Küsi vajadusel üks lisaküsimus („Mis on sinu maja vastas?”). Hinda allpool oleva juhendi järgi.'),
       teach(B.table('020_d_score', 'Hindamine: kirjutamine ja rääkimine.', 'Õpetaja annab igale reale 0, 1 või 2 punkti: kirjutamine 10, rääkimine 10 punkti.', 'Hindamisrida (0 / 1 / 2), Punktid', [
         'Kirjutamine, sisu: 2 = kõik neli punkti; 1 = kaks-kolm punkti; 0 = üks punkt või vähem. | ',
         'Kirjutamine, pikkus ja sõnum: 2 = 25–40 sõna ja kõik on arusaadav; 1 = alla 25 sõna või osa on segane; 0 = sõnumist ei saa aru. | ',

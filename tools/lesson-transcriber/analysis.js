@@ -79,11 +79,13 @@ function repairs(a, b) {
 }
 // how many words of `a` are in `b` (in some form)
 const matched = (a, b) => { const B = bag(b); return bag(a).filter((w) => B.some((x) => sameWord(w, x))).length; };
+const UNSURE_SHARE = 1 / 3; // more unsure words than this share (and more than one) → the sentence is misheard, not judged
 const ECHO_MS = 20000; // the learner repeats the teacher's line within this time
 const SELF_FIX_MS = 30000; // the learner says the sentence again, corrected, within this time (the teacher may help between)
 
-function learnerSentences(transcript = [], lang = 'et', forms = null) {
-  const all = rawLearnerSentences(transcript, lang, forms);
+// isRead (readAloud.js readMatcher, 2026-12-10): a sentence read aloud from the lesson's worksheets is not judged
+function learnerSentences(transcript = [], lang = 'et', forms = null, { isRead = null } = {}) {
+  const all = rawLearnerSentences(transcript, lang, forms, isRead);
   const teacher = transcript.filter((l) => l.speaker === 'teacher');
   return all.filter((s, i) => {
     // an echo: the teacher said (almost) the same just before — repeating or reading after the teacher
@@ -97,18 +99,28 @@ function learnerSentences(transcript = [], lang = 'et', forms = null) {
   }).slice(0, MAX_SENTENCES);
 }
 
-function rawLearnerSentences(transcript = [], lang = 'et', forms = null) {
+// isRead is applied here, before the cap: sheet sentences read aloud must not use up the places of the learner's own
+function rawLearnerSentences(transcript = [], lang = 'et', forms = null, isRead = null) {
   const out = [];
   for (const line of transcript) {
     if (line.speaker !== 'student') continue;
     if (line.lang ? line.lang !== lang : CYRILLIC.test(line.text)) continue;
-    // the transcriber was unsure of a word: the line may be misheard, so it is not judged
-    if (line.unsure?.length) continue;
+    // 2026-12-10 (analyzer check): a line with words the transcriber was unsure of is no longer skipped whole — about
+    // half of a learner's lines have one, and exactly there the learner's real errors were. Per sentence: too many unsure
+    // words (more than a third, and more than one) → misheard, not judged; a few → judged, and its error is marked
+    // `unsure` (the CRM shows „kontrolli salvestisest” and keeps it out of homework, Harjuta and the after-lesson list)
+    const unsureAt = new Set(Array.isArray(line.unsure) ? line.unsure : []);
+    let first = 0; // index of the sentence's first word in `line.text.split(' ')` (lib.js parseWhisperJson)
     for (const sentence of String(line.text).split(/(?<=[.!?…])\s+/)) {
+      const n = sentence.split(' ').length;
+      const unsure = [...unsureAt].filter((i) => i >= first && i < first + n).length;
+      first += n;
       const text = sentence.trim();
       if (words(text).length < 2 || CYRILLIC.test(text) || !/\p{L}/u.test(text)) continue;
+      if (unsure > 1 && unsure / words(text).length > UNSURE_SHARE) continue;
       if (lang === 'et' && (!looksEstonian(text) || isFormList(text) || !knownEnough(text, forms))) continue;
-      out.push({ startMs: line.startMs, text, unsure: false });
+      if (isRead && isRead(text)) continue;
+      out.push({ startMs: line.startMs, text, unsure: unsure > 0 });
       if (out.length >= MAX_SENTENCES * 2) return out;
     }
   }
@@ -187,7 +199,7 @@ function teacherRecasts(transcript = [], lang = 'et', forms = null) {
       }
       if (corrected) break;
     }
-    if (corrected) out.push({ startMs: s.startMs, said: s.text, corrected, kind: errorKind(s.text, corrected), source: 'teacher' });
+    if (corrected) out.push({ startMs: s.startMs, said: s.text, corrected, kind: errorKind(s.text, corrected), source: 'teacher', ...(s.unsure ? { unsure: true } : {}) });
   }
   return out;
 }
@@ -262,9 +274,9 @@ const isDismissed = (pairs, said, corrected) => Boolean(pairs?.size) && pairs.ha
 const GEC_PROMPT = (sentence) => `### Instruction:\nReply with a corrected version of the input sentence in Estonian with all grammatical and spelling errors fixed. If there are no errors, reply with a copy of the original sentence.\n\n### Input:\n${sentence}\n\n### Response:\n`;
 
 function summaryPrompt(transcript = [], topics = []) {
-  let text = transcript.map((l) => `[${clock(l.startMs)}] ${l.speaker === 'student' ? 'Õpilane' : 'Õpetaja'}: ${l.text}`).join('\n');
+  let text = transcript.map((l) => `[${clock(l.startMs)}] ${l.speaker === 'student' ? 'Õpilane' : l.speaker === 'room' ? 'Klass' : 'Õpetaja'}: ${l.text}`).join('\n');
   if (text.length > MAX_TRANSCRIPT_CHARS) text = `${text.slice(0, MAX_TRANSCRIPT_CHARS)}\n[…]`;
-  return `Ты опытный методист, преподаватель эстонского языка как второго. Ниже расшифровка урока эстонского языка (автоматическое распознавание речи, возможны ошибки распознавания). «Õpilane» — ученик, «Õpetaja» — учитель. Родной язык ученика обычно русский.
+  return `Ты опытный методист, преподаватель эстонского языка как второго. Ниже расшифровка урока эстонского языка (автоматическое распознавание речи, возможны ошибки распознавания). «Õpilane» — ученик, «Õpetaja» — учитель.${transcript.some((l) => l.speaker === 'room') ? ' «Klass» — речь в классе, где голоса не разделены: не приписывай её ученику.' : ''} Родной язык ученика обычно русский.
 
 Напиши учителю короткий разбор урока на русском языке в виде JSON, только JSON, без другого текста:
 {"kokkuvote": "2-3 предложения о том, что было на уроке", "meeldis": ["что ученику понравилось или где он был активен — с доказательством из текста"], "raske": ["что было трудно: где ученик запинался, переходил на русский, отвечал односложно"], "jargmiseks": ["2-3 конкретных совета на следующий урок"]}
@@ -277,15 +289,65 @@ ${topics.map((t) => `- ${focusLine(t)}`).join('\n')}
 ${text}`;
 }
 
+// The model's JSON answer → an object (null when there is none). gemma3 with format:'json' gives bare JSON; gemma4 and
+// qwen3 answer nothing with format:'json' in Ollama 0.40 (2026-12-10), so they are asked without it and wrap the JSON
+// in a ```json fence, sometimes with words around it and, for the gap sentences, a note and a second „corrected”
+// block after it (2026-12-11): the fences are dropped and the first whole {...} object is taken.
+function firstObject(t) {
+  for (let start = t.indexOf('{'); start >= 0; start = t.indexOf('{', start + 1)) {
+    let depth = 0; let inString = false; let escaped = false;
+    for (let i = start; i < t.length; i += 1) {
+      const c = t[i];
+      if (inString) { if (escaped) escaped = false; else if (c === '\\') escaped = true; else if (c === '"') inString = false; continue; }
+      if (c === '"') inString = true;
+      else if (c === '{') depth += 1;
+      else if (c === '}' && --depth === 0) { try { return JSON.parse(t.slice(start, i + 1)); } catch { break; } }
+    }
+  }
+  return null;
+}
+function jsonOf(raw) {
+  if (raw && typeof raw === 'object') return raw;
+  const t = String(raw ?? '').replace(/```(?:json)?/gi, '').trim();
+  try { return JSON.parse(t); } catch { /* cut out below */ }
+  const object = firstObject(t);
+  if (object) return object;
+  // a bare list of sentences with words around it
+  const a = t.indexOf('['); const b = t.lastIndexOf(']');
+  if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch { /* not JSON */ } }
+  return null;
+}
+// models that think and ignore format:'json' (see jsonOf): asked without format and with thinking off
+const FENCED_JSON_MODEL = /^(gemma4|qwen3)/i;
+// the /api/generate body for a JSON answer from this model; gemma3 keeps format:'json' exactly as before
+function jsonRequest(model, body = {}) {
+  return FENCED_JSON_MODEL.test(String(model || '')) ? { model, ...body, think: false } : { model, ...body, format: 'json' };
+}
+
 // the model's JSON → a small, safe shape (strings only, short, a few items)
 function parseSummary(raw) {
-  let data;
-  try { data = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return null; }
+  const data = jsonOf(raw);
   if (!data || typeof data !== 'object') return null;
   const str = (v, max = 600) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
   const list = (v) => (Array.isArray(v) ? v.map((x) => str(x, 300)).filter(Boolean).slice(0, 5) : []);
-  const summary = { kokkuvote: str(data.kokkuvote), meeldis: list(data.meeldis), raske: list(data.raske), jargmiseks: list(data.jargmiseks) };
+  // gemma4 now and then misspells a key („jargmaks”, „järgmiseks” for „jargmiseks”, 2026-12-11): a key is found by its
+  // start, without diacritics, when the exact one is missing
+  const plain = (k) => String(k).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const field = (name, start) => (name in data ? data[name] : data[Object.keys(data).find((k) => plain(k).startsWith(start))]);
+  const summary = { kokkuvote: str(field('kokkuvote', 'kokku')), meeldis: list(field('meeldis', 'meeld')), raske: list(field('raske', 'rask')), jargmiseks: list(field('jargmiseks', 'jarg')) };
   return summary.kokkuvote || summary.meeldis.length || summary.raske.length || summary.jargmiseks.length ? summary : null;
+}
+// a summary the teacher can use: the overview and advice for the next lesson are there („meeldis” may be empty by design)
+const summaryComplete = (s) => Boolean(s && s.kokkuvote && s.jargmiseks.length);
+// ask(attempt) → the model's raw answer. gemma4 now and then stops early or skips „jargmiseks” (1 of 4 lessons,
+// 2026-12-10): an unparsable or incomplete answer is asked once more. A failing first call throws as before; a
+// failing second one keeps the first answer.
+async function askSummary(ask) {
+  const first = parseSummary(await ask(0));
+  if (summaryComplete(first)) return first;
+  const second = parseSummary(await Promise.resolve().then(() => ask(1)).catch(() => ''));
+  if (summaryComplete(second)) return second;
+  return first || second;
 }
 
 // The parts of one lesson: recordings of the same invitation started on the same (local) day, in time order. Their
@@ -370,8 +432,7 @@ Vasta ainult JSON-ina: {"laused": ["...", "..."]}`;
 }
 // the model's JSON → sentences with exactly one [gap], cleaned, unique, at most `count`
 function parseSentences(raw, count = 12) {
-  let data;
-  try { data = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return []; }
+  const data = jsonOf(raw);
   const list = Array.isArray(data?.laused) ? data.laused : Array.isArray(data) ? data : [];
   const seen = new Set();
   return list.map((x) => String(x || '').replace(/\s+/g, ' ').trim())
@@ -384,7 +445,111 @@ const withoutGap = (sentence) => String(sentence).replace(/\[([^\]]+)\]/, '$1');
 // ── the learner's pet (student-readable `petLessonStats/{lessonId}`) ──
 // Only simple, checked numbers and the learner's own sentences with their corrections: never the model's summary
 // (that is for the teacher). Numbers come from the transcript, so the pet cannot be „farmed”.
-const PET_PRACTICE = 5;
+// „Harjuta õpilase enda lausetest” (owner 2026-12-09, PR 1 of 3): `practice` holds at most 6 sentences, chosen like the
+// CRM's „Koosta kodutöö vigadest” (crm-v2/src/features/lesson-recording/errorHomework.js ownRows): 3–22 words, a fix of
+// at most a third of the line, not unsure, not a teacher's recast, not marked „Pole viga”, one sentence once, the
+// lesson's main topic first. Each item: { said, corrected, key, kind, topic, rule, startMs, span }. The document also
+// gets `teacherUid` and `visibleFrom` (the next morning 8:00 Tallinn time: the learner practises the day after).
+// Old documents have only { said, corrected } items; readers must keep working with them.
+const PET_PRACTICE = 6;
+const PET_MIN_WORDS = 3;
+const PET_MAX_WORDS = 22;
+const PET_VISIBLE_HOUR = 8;
+// the Mac's topic keys → the „Miks?” rule card of Harjuta (crm-v2/src/features/practice/engine/ruleCards.js RULE_CARDS);
+// no card that fits (verb forms, missing/extra words, word choice) → no rule, the learner sees only the right sentence
+const TOPIC_RULE = { order: 'word-order', cases: 'locatives', form: 'forms' };
+
+// the same short id as the CRM's errorKey (crm-v2/src/features/lesson-recording/errorReview.js), so a „Pole viga” mark
+// and the teacher's switch (PR 3) point to the same sentence; the test checks both give the same id
+function errorKey(error = {}) {
+  const text = `${Math.round(Number(error.startMs) || 0)}|${error.said || ''}|${error.corrected || ''}`;
+  let h1 = 5381; let h2 = 52711;
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 33) >>> 0;
+    h2 = Math.imul(h2 ^ c, 31) >>> 0;
+  }
+  return `e${h1.toString(36)}${h2.toString(36)}`;
+}
+const activeDismissal = (entry) => Boolean(entry && typeof entry === 'object' && entry.at && !entry.undoneAt);
+
+// word-level edit distance (two neighbouring words swapped = 1), as errorHomework.js wordDistance
+function wordDistance(a = [], b = []) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (__, j) => (i === 0 ? j : j === 0 ? i : 0)));
+  for (let i = 1; i <= a.length; i += 1) {
+    for (let j = 1; j <= b.length; j += 1) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+// why a sentence is not a practice item ('' = it is one); the same reasons as errorHomework.js rowProblem
+function practiceProblem(error = {}) {
+  if (!error?.said || !error?.corrected) return 'empty';
+  if (error.source === 'teacher') return 'teacher';
+  if (error.unsure === true || (Array.isArray(error.unsure) && error.unsure.length)) return 'unsure';
+  const a = bag(error.said); const b = bag(error.corrected);
+  if (a.length < PET_MIN_WORDS || b.length < PET_MIN_WORDS) return 'short';
+  if (a.length > PET_MAX_WORDS) return 'long';
+  const d = wordDistance(a, b);
+  if (d === 0) return 'same';
+  if (d > Math.max(2, Math.round(Math.max(a.length, b.length) * 0.34))) return 'rewrite';
+  return '';
+}
+// the changed words: [from, to) word indexes in the sentence as written (split on spaces), for the frame around the
+// error in `said` and the gap in `corrected`; found from the common start and end of both sentences
+function changedSpan(said, corrected) {
+  const a = words(said); const b = words(corrected);
+  const same = (x, y) => plain(x) === plain(y);
+  let start = 0;
+  while (start < a.length && start < b.length && same(a[start], b[start])) start += 1;
+  let end = 0;
+  while (end < a.length - start && end < b.length - start && same(a[a.length - 1 - end], b[b.length - 1 - end])) end += 1;
+  return { said: [start, a.length - end], corrected: [start, b.length - end] };
+}
+// the learner's practice sentences of one lesson: at most `max`, the main topic first, then in lesson order
+function petPractice(errors = [], { review = {}, topicKey = '', max = PET_PRACTICE } = {}) {
+  const marks = review && typeof review === 'object' ? review : {};
+  const gone = new Set(Object.values(marks).filter((m) => activeDismissal(m) && m.said && m.corrected).map((m) => `${plain(m.said)}→${plain(m.corrected)}`));
+  const seen = new Set();
+  const kept = [];
+  for (const e of errors) {
+    if (practiceProblem(e)) continue;
+    const key = errorKey(e);
+    const said = plain(e.said); const right = plain(e.corrected);
+    if (activeDismissal(marks[key]) || gone.has(`${said}→${right}`) || seen.has(said) || seen.has(right)) continue;
+    seen.add(said); seen.add(right);
+    kept.push({ e, key, topics: errorTopicKeys(e) });
+  }
+  const onTopic = (x) => (topicKey && x.topics.includes(topicKey) ? 0 : 1);
+  return kept
+    .map((x, i) => ({ ...x, i }))
+    .sort((x, y) => onTopic(x) - onTopic(y) || x.i - y.i)
+    .slice(0, max)
+    .sort((x, y) => (Number(x.e.startMs) || 0) - (Number(y.e.startMs) || 0) || x.i - y.i)
+    .map(({ e, key, topics }) => {
+      const topic = topicKey && topics.includes(topicKey) ? topicKey : topics[0] || '';
+      return {
+        said: e.said, corrected: e.corrected, key, kind: String(e.kind || ''), topic, rule: TOPIC_RULE[topic] || '',
+        startMs: Math.round(Number(e.startMs) || 0), span: changedSpan(e.said, e.corrected),
+      };
+    });
+}
+// the next morning at 8:00 in Tallinn after the lesson's start, as an ISO time ('' when the start is unknown)
+function tallinnOffsetMs(ms) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Tallinn', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    .formatToParts(new Date(ms)).filter((p) => p.type !== 'literal').map((p) => [p.type, Number(p.value)]));
+  return Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second) - ms;
+}
+function visibleFrom(startedAt, hour = PET_VISIBLE_HOUR) {
+  const start = Date.parse(startedAt || '');
+  if (!Number.isFinite(start)) return '';
+  const local = new Date(start + tallinnOffsetMs(start));
+  const wall = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + 1, hour);
+  // the wall-clock time back to UTC (the offset of that morning, in case summer time changed overnight)
+  return new Date(wall - tallinnOffsetMs(wall - tallinnOffsetMs(wall))).toISOString();
+}
 // the learner's words and the words in the lesson language (foreign noise tagged as the lesson language left out)
 function learnerSpeech(transcript = [], lang = 'et') {
   const said = transcript.filter((l) => l.speaker === 'student');
@@ -397,13 +562,19 @@ function petLessonStats({ parts = [], transcript = [], errors = [], lang = 'et' 
   const first = parts[0] || {};
   if (!first.studentUid || !first.studentId) return null;
   const { words: all, langWords } = learnerSpeech(transcript, lang);
-  const longest = learnerSentences(transcript, lang).reduce((max, s) => Math.max(max, words(s.text).length), 0);
+  // parents see „Pikim lause”: only sentences the transcriber was sure of (a misheard one would inflate it)
+  const longest = learnerSentences(transcript, lang).filter((s) => !s.unsure).reduce((max, s) => Math.max(max, words(s.text).length), 0);
   const ends = parts.map((p) => Date.parse(p.endedAt || p.updatedAt || p.startedAt || '') || 0);
   const minutes = Math.max(0, Math.round((Math.max(...ends) - (Date.parse(first.startedAt || '') || 0)) / 60000));
+  // the main topic is counted without the sentences the teacher marked „Pole viga”
+  const review = first.errorReview && typeof first.errorReview === 'object' ? first.errorReview : {};
+  const topicKey = errorTopics(errors.filter((e) => !activeDismissal(review[errorKey(e)])), 1)[0]?.key || '';
+  const from = visibleFrom(first.startedAt);
   return {
     studentId: first.studentId, studentUid: first.studentUid, date: first.startedAt || '', minutes,
     studentWords: all, estonianWords: langWords, share: all ? Math.round((langWords / all) * 100) : 0, longest,
-    practice: errors.filter((e) => !e.unsure && e.said && e.corrected).slice(0, PET_PRACTICE).map((e) => ({ said: e.said, corrected: e.corrected })),
+    practice: petPractice(errors, { review, topicKey }),
+    ...(first.teacherUid ? { teacherUid: first.teacherUid } : {}), ...(from ? { visibleFrom: from } : {}),
     lang,
   };
 }
@@ -419,8 +590,7 @@ Lisa ${qn + 1} küsimust teksti kohta, igaühele lühike õige vastus (1–4 sõ
 Vasta ainult JSON-ina: {"pealkiri": "...", "tekst": "...", "kysimused": [{"kysimus": "...", "vastus": "..."}]}`;
 }
 function parseReading(raw) {
-  let data;
-  try { data = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return null; }
+  const data = jsonOf(raw);
   const passage = String(data?.tekst || '').replace(/[ \t]+/g, ' ').trim();
   if (wordsOf(passage) < 20) return null;
   const questions = (Array.isArray(data?.kysimused) ? data.kysimused : [])
@@ -469,9 +639,31 @@ const PASSING = /Ollama 5\d\d|timeout|aborted|fetch failed|DEADLINE/i;
 function needsAnalysis(rec = {}) {
   if (!(rec.status === 'done' && Array.isArray(rec.transcript) && rec.transcript.length > 0)) return false;
   const a = rec.analysis;
+  // an older analysis kept after a failed re-run of this version (failedAnalysisUpdate): the same three-attempt rule
+  const retry = a?.retry && a.retry.version === ANALYSIS_VERSION ? a.retry : null;
+  if (retry) return PASSING.test(String(retry.error || '')) && (Number(retry.attempts) || 1) < 3;
   if (!(a && a.version >= ANALYSIS_VERSION)) return true;
   // a passing failure of this version is tried again (three attempts in all)
   return Boolean(a.error) && a.version === ANALYSIS_VERSION && PASSING.test(a.error) && (Number(a.attempts) || 1) < 3;
+}
+
+// an analysis with something in it (errors, a summary or a speech profile) — not a failure note, not a later part's pointer
+const hasResult = (a) => Boolean(a && !a.error && (Array.isArray(a.errors) || a.summary || a.profile));
+
+/**
+ * The Firestore update after a failed analysis (SYSTEM_MAP fix 9, 2026-12-10). A recording that already has an older
+ * analysis keeps it whole: the failure goes to `analysis.retry` (version, error, attempts, at) and the CRM goes on showing
+ * the old errors, summary and profile. Without an earlier result the failure note replaces `analysis`, as before. The
+ * next successful run writes `analysis` whole, so `retry` goes away with it.
+ */
+function failedAnalysisUpdate(previous, error, at = new Date().toISOString()) {
+  const message = String(error?.message || error || '').slice(0, 300);
+  if (hasResult(previous)) {
+    const before = previous.retry && previous.retry.version === ANALYSIS_VERSION ? Number(previous.retry.attempts) || 0 : 0;
+    return { 'analysis.retry': { version: ANALYSIS_VERSION, error: message, attempts: before + 1, at } };
+  }
+  const attempts = (previous?.version === ANALYSIS_VERSION ? Number(previous.attempts) || 0 : 0) + 1;
+  return { analysis: { version: ANALYSIS_VERSION, error: message, attempts, analyzedAt: at } };
 }
 
 // the EKI grammar of a profile key: topics new on the level (targets) and those before (known)
@@ -491,7 +683,9 @@ function ekiGrammar(profile, key) {
 // after-lesson list) or noise (taken out, kept in review.dropped for checking). The teacher's recasts are not sent: they
 // are the most reliable errors. Its own corrections are not used: in tests its Estonian was weaker than the GEC model's.
 function reviewPrompt(items = []) {
-  const list = items.map((e, i) => `${i + 1}. сказал(а): «${e.said}» → исправлено: «${e.corrected}»`).join('\n');
+  // an error from a sentence with unsure words (2026-12-10) is marked, so the model weighs a possible mishearing
+  // a form close to a worksheet word (gecGuard.js, 2026-12-10) is the learner's try at the lesson word, not garbage
+  const list = items.map((e, i) => `${i + 1}. сказал(а): «${e.said}» → исправлено: «${e.corrected}»${e.unsure ? ' (распознавание неуверенное)' : ''}${e.lessonWord ? ` (слово из листа урока: «${e.lessonWord.sheet}»)` : ''}`).join('\n');
   return `Ты опытный преподаватель эстонского языка. Ниже автоматические исправления речи ученика на уроке. Фразы получены распознаванием речи, поэтому часть «ошибок» — ошибки распознавания (бессмыслица, обрывки, повторы, русские слова) или неудачные исправления.
 Для КАЖДОЙ строки верни вердикт:
 - "real" — настоящая ошибка ученика, исправление верное;
@@ -502,12 +696,7 @@ function reviewPrompt(items = []) {
 ${list}`;
 }
 function parseReview(text = '', count = 0) {
-  const t = String(text).replace(/```(json)?/g, '');
-  let data = null;
-  try { data = JSON.parse(t); } catch {
-    const a = t.indexOf('{'); const b = t.lastIndexOf('}');
-    if (a >= 0 && b > a) { try { data = JSON.parse(t.slice(a, b + 1)); } catch { data = null; } }
-  }
+  const data = jsonOf(String(text ?? ''));
   const out = new Map();
   for (const item of (data && Array.isArray(data.items) ? data.items : [])) {
     const n = Number(item && item.n);
@@ -524,6 +713,8 @@ function applyReview(errors = [], reviewed = [], verdicts = new Map()) {
   for (const e of errors) {
     const v = byItem.get(e);
     if (!v || v.verdict === 'real') { kept.push(e); continue; }
+    // a try at a worksheet word (lessonWord) is never thrown away as garbage: kept for the teacher to check
+    if (v.verdict === 'noise' && e.lessonWord) { doubtful += 1; kept.push({ ...e, unsure: true, review: v.why }); continue; }
     if (v.verdict === 'noise') { dropped.push({ said: e.said, corrected: e.corrected, why: v.why }); continue; }
     doubtful += 1;
     kept.push({ ...e, unsure: true, review: v.why });
@@ -533,4 +724,4 @@ function applyReview(errors = [], reviewed = [], verdicts = new Map()) {
 
 module.exports = { reviewPrompt, parseReview, applyReview,
   FEEDBACK_MIN, feedbackPair, dismissedPairs, isDismissed,
-  looksEstonian, isFormList, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, errorKind, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, needsAnalysis };
+  looksEstonian, isFormList, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, petPractice, practiceProblem, changedSpan, visibleFrom, errorKey, TOPIC_RULE, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, errorKind, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, summaryComplete, askSummary, jsonOf, jsonRequest, needsAnalysis, failedAnalysisUpdate };

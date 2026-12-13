@@ -1,14 +1,18 @@
 // C1 course, module 3 „Teenused, tarbimine ja raha” (est-c1-021…030, data/keelesepp-c1-curriculum-03.json).
-// All three phases. C1 norms as in module 1 (Harno C1: 2-minute talk, 220–260-word texts). 024 practice has a radio
-// interview heard once; 028 and 029 are grammar lessons; 030 is the check in Harno C1 form. Lessons 026–030 are in module03b.js.
-import { B } from '../blocks.js';
+// All three phases. C1 norms as in module 1 (Harno C1: 2-minute talk, 220–260-word texts). 022 and 024 have a radio
+// programme heard once; 028 and 029 are grammar lessons; 030 is the check in Harno C1 form. Lessons 026–030 are in module03b.js.
+import { B, tag, teach } from '../blocks.js';
+import { homeTask } from '../stationBlocks.js';
 import { LESSONS_B } from './module03b.js';
+import { oldKit, withData, withInstruction, inLesson, purpose, withReview, mainTask, questions, homeLines, harjuta, revision, draft, exitTalk, selfCheck, planNote, writingRubric, talk2, longer } from './v6kit.js';
 
 export const MODULE = { id: 'est-c1-module-03', course: 'c1', title: 'Teenused, tarbimine ja raha', level: 'C1', design: 'v2', template: 'v3' };
 
 const TR = (id, rows) => B.translation(id, 'Tõlgi eesti keelde.', 'Kirjuta loomulik ja täpne eestikeelne lause.', rows);
 
-const LESSONS_A = {
+// ---- the v3 lessons 021–025 (2026-10): every block stays here with its id; the v6 lessons at the end of the file take
+// what they reuse (by id, O(lessonId, blockId)) and hide the rest in their old phase (retire)
+const OLD_A = {
   'est-c1-021': {
     title: 'Teenuse kvaliteet ja kliendikogemus',
     canDo: 'Ma kirjeldan teenuse kvaliteeti täpselt, eristan fakti hinnangust ja sõnastan põhjendatud, konstruktiivse tagasiside, mis aitab teenusepakkujal midagi muuta.',
@@ -465,6 +469,543 @@ const LESSONS_A = {
   },
 
 
+};
+
+
+// ===================================================================================================================
+// Methodology v6 (docs/METHODOLOGY_V6.md, docs/C1_V6_PLAN.md §3–§4, §8), lessons 021–025 (2026-12-09). The C1 pilot recipe
+// of modules 1–2 (module01.js, module02.js, v6kit.js): ≤ 14 blocks, ≤ 90 min, ONE input per lesson.
+//   Avasta  : (021) the cold task — 2 min talk + 6 sentences, no help; (022–025) the 5-min „Parandatud versioon” of the
+//             previous lesson's text (G16) → the words (12 + 3 review words, G18) → the ONE input with its Harno form →
+//             one short follow-up table.
+//   Harjuta : the rule box („Märka”: the bold forms are the answers of the next task, G15) → ONE situational form task
+//             (G26: a work / everyday situation line + the module construction, last line „Sinu kord”) → (022, 023, 025)
+//             a 2-min talk (Harno C1 S1) → the 10-min DRAFT of the home text in class (G16).
+//   Kasuta  : the main task (data.taskType + „Abikaart” + „Lisaväljakutse”) → the EXIT, 30–60 s of speech (G14) → the
+//             self-check → the home text (homeTask, „Harjuta → moodul 3”) → the Harno C1 writing rubric.
+//   021 ranking       R1 (12 statements ↔ paragraphs A–G + 3 inference)              fakt, mõju, ettepanek (tingiv kõneviis)
+//   022 mediation     L1 + L2: a NEW radio programme c1_022_d_radiob (1×)             tõenäosus ja kahtlus (vaevalt, ei pruugi)
+//   023 phone         R3 (12 answers of 1–4 words), hidden information               lepingu keel (kohustub + ma, välja arvatud)
+//   024 roleplay      L1 + L2: the radio programme re-recorded as c1_024_d_radiob (1×) + media log   pretensiooni keel
+//   025 infogap       R2 (8 sentence gaps, 10 sentences) + chart → W1 summary        arvulise info keel (osakaal, võrra)
+// Home text required in 021 (peer reply), 023 and 025 (W1); in 022 and 024 the voice message + Harjuta, the text optional.
+// No dictation, no translation from Russian (the TR tasks stay hidden), no story cast (the names Kadri and Liisa of the v3
+// texts are gone from the visible blocks). Every old block not reused stays in OLD_A and comes back hidden: ids and saved
+// answers are kept. No recording was changed: 021_p_news, 022_p_news, 023_p_radio, 024_p_radio and 025_p_radio keep
+// their mp3s (the blocks are hidden); 022_d_radiob and 024_d_radiob are new Neurokõne recordings.
+const V6_CUT = 'v6 C1 module 3 (2026-12-09): a 90-min lesson ≤ 14 blocks with one input; second inputs, drills and the translation task go to Harjuta / home (docs/C1_V6_PLAN.md §4, §8)';
+const { O, retire } = oldKit(OLD_A, V6_CUT);
+const HARJUTA = harjuta(3);
+const goalOf = (goal, b) => ({ ...b, goal });
+// the in-class draft: 6–8 C1 sentences take ≈ 2 lines each, so the draft (the first part of the home text) fills its page
+const roomy = (b) => withData(b, { lines: 24 });
+// final-shape V12: ONE exam corner a lesson — other Harno-form tasks keep their form but not the corner tag
+const noCorner = (b) => ({ ...b, tag: Object.fromEntries(Object.entries(b.tag || {}).filter(([k]) => k !== 'harno')) });
+const talkIn = (...args) => inLesson(talk2(...args));
+// G25: the module's peer exchange and media log
+const peerReply = (b, who) => withData(b, { peerReply: `Kursusekaaslane loeb teksti ${who} ja vastab kahe-kolme lausega: mis on selge, mis jääb küsitavaks ja kas ta oleks vastusega rahul.`, realAddressee: 'kursusekaaslane' });
+const mediaLog = (b) => withData(b, { mediaLog: true });
+const OPTIONAL = 'Kohustuslik: häälsõnum 1 min ja Harjuta. Kodutekst on valikuline.';
+// a v3 text with a story-cast name (G7): the same text with another (invented) person
+const renamed = (b, from, to) => {
+  const swap = (v) => (typeof v === 'string' ? v.split(from).join(to) : Array.isArray(v) ? v.map(swap) : v);
+  return withData(b, Object.fromEntries(Object.entries(b.data).map(([k, v]) => [k, swap(v)])));
+};
+
+const P021 = {
+  goal: 'külm ülesanne suuliselt ja kirjalikult (mooduli algtase), artikkel kliendikogemusest (Harno C1 R1: väide ↔ lõik), fakti, mõju ja ettepaneku keel (tingiv kõneviis), kirja mustand ja koosolek, kus järjestatakse muudatused; kodus kiri klientidele, kaaslane vastab kliendina.',
+  plan: [
+    '0–8: külm ülesanne suuliselt — väide, 3 min mõtlemist, 2 min rääkimist ilma abita; sina märgid (vt märkus külma ülesande juures)',
+    '8–14: külm ülesanne kirjalikult — samal teemal 6 lauset ilma abita; korja lehed või tee foto',
+    '14–18: tunni sõnad (12 + 3 kordamiseks), õppija ütleb iga sõnaga ühe lause oma viimasest teenusekogemusest',
+    '18–38: artikkel (10 min lugemist), 12 väidet lõikudele A–G (Harno C1 R1) ja 3 järeldusküsimust; küsi, millise lause järgi õppija lõigu valis',
+    '38–42: lubatu ja tegelik (tabel artikli põhjal)',
+    '42–46: reeglikast „Märka”: fakt, mõju, ettepanek, pehmendatud hinnang, konkreetne kiitus',
+    '46–55: olukorrad + konstruktsioon (8 lünka), viimane rida „Sinu kord” suuliselt ja kirjalikult',
+    '55–64: mustand — kirja esimene lõik klientidele; tagasiside ainult toonile (tunnistab, ei õigusta)',
+    '64–78: koosolek paaris 7 min (juhataja ↔ kogenud õpetaja), kolm muudatust järjekorras, siis vahetus; abikaart / lisaväljakutse',
+    '78–82: väljumine 30–60 s',
+    '82–88: enesehinnang, kodutöö (kiri 220–260 sõna, hindamisjuhend, kaaslane vastab), Harjuta',
+    '88–90: puhver',
+  ],
+  short: 'külm ülesanne 5 min + 4 lauset; artiklist lõigud A–D ja väited 1–7; vormiülesandest 6 rida; mustand 4 lauset; koosolek 4 minutit ilma vahetuseta (õpetaja oled sina).',
+  extra: 'paarid kirjutavad artikli hambaarsti näite (lõik A) ümber nii, et visiidi lõpp oleks hea: mida registratuur ütleb, kui arve on vale? Üks lause fakti, üks mõju ja üks ettepanekuga.',
+  errors: ['„oleks abiks, kui ooteaeg on ekraanil” → kui ooteaeg oleks ekraanil (tingiv mõlemas pooles)', '„võiksid kaaluda” kliendikirjas → võiksite kaaluda (teie-vorm)', '„ootasin kakskümmend minutid” → kakskümmend minutit (arv + ainsuse osastav)', '„eriti hindasin, et” → eriti hindasin seda, et (sihitis + et-lause)'],
+};
+const P022 = {
+  goal: 'parandatud versioon, raadiosaade tarbijanõustajaga (kuulamine üks kord, Harno C1 L1 + L2), tõenäosuse ja kahtluse keel, 2-minutiline ettekanne, selgituse mustand ja vahendamine eakale naabrile; kodus häälsõnum, selgitus naabrile soovi korral.',
+  plan: [
+    '0–5: parandatud versioon (kirja kolm märgitud lauset) + avaküsimus: „Mis on sinu viimane ost, mida kahetsesid?”',
+    '5–9: tunni sõnad, kordamiseks kogukulu, haavatav rühm, vahendama',
+    '9–29: raadiosaade: 2 min lünkade ja küsimuste lugemist, salvestus ≈ 3 min üks kord, 10 lünka (1–3 sõna) ja 8 küsimust kõneleja tegevuse kohta (vastus oma sõnadega), kontroll koos',
+    '29–33: reeglikast: kindel → tõenäoline → võimalik → ebatõenäoline, pehmendus',
+    '33–42: olukorrad + konstruktsioon (8 lünka), „Sinu kord”',
+    '42–50: ettekanne 2 min: minu ostuotsus; kaaslane küsib ühe küsimuse',
+    '50–59: selgituse mustand naabrile: esimene lõik; tagasiside ainult kindluse astmele (ei luba liiga palju, ei hirmuta)',
+    '59–75: vahendamine: A kuulas saadet, B on eakas naaber; vahetus; abikaart / lisaväljakutse',
+    '75–79: väljumine 30–60 s',
+    '79–87: enesehinnang, kodutöö (häälsõnum 1 min + Harjuta; selgitus naabrile 160–200 sõna soovi korral)',
+    '87–90: puhver',
+  ],
+  short: 'saade üks kord, lüngad 1–5 ja küsimused 1–4; vormiülesandest 6 rida; ettekanne 90 sekundit; mustand 4 lauset; vahendamine 4 minutit.',
+  extra: 'kuulake saate lõpp (alates „Saatejuht: Kas eakad on”) teist korda ja leidke kaks kohta, kus nõustaja parandab saatejuhi oletust („Ma ei ütleks”, „Pigem”).',
+  errors: ['„vaevalt nad kasutavad” → vaevalt nad kasutaksid (vaevalt + tingiv)', '„ei pruugi olema” → ei pruugi olla (da-tegevusnimi)', '„tõenäosemalt” → tõenäolisemalt', 'kindluse aste ei sobi: „kindlasti on börsipakett soodsam” — kui sa ei tea, ütle „tõenäoliselt”'],
+};
+const P023 = {
+  goal: 'parandatud versioon, artikkel üürilepingust (Harno C1 R3: vastus 1–4 sõna), lepingu keel (kohustub + ma, vastutab mille eest, välja arvatud juhul, kui), vastuse mustand ja telefonivestlus üürileandjaga (varjatud info); kodus vastus üürileandjale.',
+  plan: [
+    '0–5: parandatud versioon (selgituse kolm märgitud lauset) + avaküsimus: „Millise lepingu sa viimati allkirjastasid ilma lugemata?”',
+    '5–9: tunni sõnad, kordamiseks kompromiss, tõendama, kahtlemata',
+    '9–28: artikkel (10 min lugemist) ja 10 küsimust (8 min), vastus 1–4 sõna; 9 ja 10 nõuavad järeldust — lase näidata tekstikohta',
+    '28–32: lepingu lõigud: võtmesõna, tähendus ja risk (tabel)',
+    '32–36: reeglikast: kohustus, vastutus, erand, tingimus, tõendamine',
+    '36–45: olukorrad + konstruktsioon (8 lünka), „Sinu kord”',
+    '45–53: ettekanne 2 min: üks leping minu elus; kaaslane küsib ühe küsimuse',
+    '53–62: vastuse mustand üürileandjale: esimene lõik; tagasiside ainult registrile (rahulik ja kindel, mitte süüdistav)',
+    '62–76: telefonivestlus üürileandjaga 6 min (varjatud info on üürileandja kaardil), vahetus; abikaart / lisaväljakutse',
+    '76–80: väljumine 30–60 s',
+    '80–88: enesehinnang, kodutöö (vastus 220–260 sõna), Harjuta',
+    '88–90: puhver',
+  ],
+  short: 'artiklist küsimused 1–6 ja 9–10; vormiülesandest 6 rida; ettekanne 90 sekundit; mustand 4 lauset; telefonivestlus 4 minutit ilma vahetuseta (üürileandja oled sina).',
+  extra: 'paarid kirjutavad artikli kolmanda lõigu tingimuse ümber üürnikule õiglasemaks („Väiksemad remonditööd kuni 100 euroni, välja arvatud …”) ja ütlevad, kumb pool sellega võidab.',
+  errors: ['„kohustub hoida” → kohustub hoidma (kohustuma + ma-tegevusnimi)', '„vastutab kahjud” → vastutab kahjude eest', '„välja arvatud, kui” → välja arvatud juhul, kui', '„tingimusel kui” → tingimusel, et'],
+};
+const P024 = {
+  goal: 'parandatud versioon, raadiosaade tarbijaõiguse juristiga (kuulamine üks kord, Harno C1 L1 + L2), pretensiooni keel, 2-minutiline ettekanne vaidlusest, pretensiooni mustand ja lepitus veebipoe ja kliendi vahel; kodus häälsõnum + meediapäevik, pretensioon soovi korral.',
+  plan: [
+    '0–5: parandatud versioon (vastuse kolm märgitud lauset) + avaküsimus: „Kas sa oled kunagi midagi poodi tagasi viinud?”',
+    '5–9: tunni sõnad, kordamiseks tõendama, välja arvatud, kohustuma',
+    '9–29: raadiosaade: 2 min lünkade ja küsimuste lugemist, salvestus ≈ 3,5 min üks kord, 10 lünka (1–3 sõna) ja 8 küsimust kõneleja tegevuse kohta, kontroll koos',
+    '29–33: reeglikast: pretensiooni viis osa ja nende keel',
+    '33–42: olukorrad + konstruktsioon (8 lünka), „Sinu kord”',
+    '42–50: ettekanne 2 min: üks vaidlus, positsioonid ja huvid; kaaslane küsib ühe küsimuse',
+    '50–59: pretensiooni mustand: puudus faktina, nõue ja tähtaeg; tagasiside registrile (ilma emotsioonita)',
+    '59–75: lepitus paaris 7 min (poe esindaja ↔ pahane klient), siis vahetus; abikaart / lisaväljakutse',
+    '75–79: väljumine 30–60 s',
+    '79–87: enesehinnang, kodutöö (häälsõnum 1 min + meediapäevik; pretensioon 160–200 sõna soovi korral), Harjuta',
+    '87–90: puhver',
+  ],
+  short: 'saade üks kord, lüngad 1–5 ja küsimused 1–4; vormiülesandest 6 rida; ettekanne 90 sekundit; mustand 4 lauset; lepitus 5 minutit ilma vahetuseta (klient oled sina).',
+  extra: 'paarid kirjutavad kliendi sotsiaalmeedia postituse („Ärge ostke midagi sellest poest!”) ümber pretensiooniks: fakt, nõue, tähtaeg — ja ütlevad, kumb lahendab vaidluse kiiremini.',
+  errors: ['„esitan pretensiooni seoses ostuga” — seoses + kaasaütlev (-ga), mitte „seoses ostust”', '„palun parandama” → palun parandada (palun + da)', '„hiljemalt 14 päeva” → hiljemalt 14 päeva jooksul / hiljemalt 20. maiks', '„nõuan raha tagasi kohe” ilma järjekorrata → palun parandada või asendada; kui see ei õnnestu, nõuan …'],
+};
+const P025 = {
+  goal: 'parandatud versioon, artikkel isiklikust rahandusest (Harno C1 R2: lause lünka 10 lausest), diagramm, arvulise info keel, 2-minutiline ettekanne artikli põhjal, kokkuvõtte mustand ja infolüngaga vestlus pangas; kodus kokkuvõte diagrammist (W1).',
+  plan: [
+    '0–5: parandatud versioon (pretensiooni kolm märgitud lauset) + avaküsimus: „Mitme kuu kulud sinu reserv kataks?” (vastata ei pea)',
+    '5–9: tunni sõnad, kordamiseks kogukulu, tõenäoliselt, ei pruugi',
+    '9–30: artikkel lünkadega (Harno C1 R2): 8 lünka, 10 lauset A–J, kaks jääb üle; 12 min lugemist ja valikut, küsimused 9–11 (3 min), kontroll koos (5 min) — miks B ja H ei sobi?',
+    '30–34: diagramm: kelle reserv on kõige väiksem?',
+    '34–38: reeglikast: osakaal, muutus, ligikaudsus, võrdlus, tõlgendus',
+    '38–47: olukorrad + konstruktsioon (8 lünka), „Sinu kord”',
+    '47–55: ettekanne 2 min artikli põhjal: miks on raske säästa; kaaslane küsib ühe küsimuse',
+    '55–63: kokkuvõtte mustand: üldistus ja kaks vanuserühma; tagasiside ülesande täitmisele (ilma arvamuseta)',
+    '63–77: infolünk pangas 7 min (kummalgi eri andmed), ühine otsus; abikaart / lisaväljakutse',
+    '77–81: väljumine 30–60 s',
+    '81–88: enesehinnang, kodutöö (kokkuvõte 160–200 sõna), Harjuta',
+    '88–90: puhver',
+  ],
+  short: 'artiklist lüngad 1–6 ja küsimus 9; diagrammist kaks rida; vormiülesandest 6 rida; ettekanne 90 sekundit; mustand 4 lauset; infolünk 5 minutit.',
+  extra: 'paarid arvutavad artikli telefoni näite põhjal, kui palju maksaks 600-eurone telefon samade tingimustega (umbes 780 €), ja ütlevad tulemuse kahel viisil: eurodes ja osakaaluna („üle neljandiku rohkem”).',
+  errors: ['„kolmandik peredest ei suudaks” — kolmandik + seestütlev mitmus (peredest), mitte „kolmandik pered”', '„kasvas viiendik võrra” → viiendiku võrra (omastav + võrra)', '„46 % noorte” → 46 % noortest (protsent + seestütlev)', 'kokkuvõttes arvamus („see on kurb”) — W1 kokkuvõttes oma arvamust ei ole'],
+};
+
+const LESSONS_A = {
+  'est-c1-021': retire('est-c1-021', {
+    title: 'Teenuse kvaliteet ja kliendikogemus',
+    canDo: 'Ma loen artiklit kliendikogemusest, eristan tagasisides fakti, mõju ja ettepanekut (võiksite, oleks abiks, kui), arutlen koosolekul, milliseid muudatusi teha esimesena, ja kirjutan klientidele 220–260-sõnalise kirja.',
+    template: 'v4',
+    teacherPage: P021,
+    discover: [
+      teach(purpose(tag(inLesson(B.speaking('c1_021_d_cold', 'Külm algus: kaks minutit ilma abita.', 'Väide: „Hea teenindus on tähtsam kui madal hind.” Kolm minutit mõtle, siis räägi kaks minutit ilma abita.', [
+        'Kas oled väitega nõus, osaliselt nõus või ei ole nõus?',
+        'Too üks näide oma elust ja ütle, mida vastaksid inimesele, kes valib alati kõige odavama pakkuja.',
+      ], [120, 150])), { task: 'S18', fluency: true }), 'Õpetaja paneb kirja, kust sinu mooduli tee algab; mooduli lõpus võrdlete.'),
+      `${planNote(P021)}\nKülm ülesanne (mooduli 3 algtase): ära aita, ära anna fraase ega paranda. Märgi: kas seisukoht on esimeses lauses, mitu põhjendust ja näidet, kas tuleb vastuargument või mööndus, kas fakt ja hinnang on eristatud, mitu sidendit ja 2–3 korduvat viga. Hoia märkmed alles: mooduli kontrollis (est-c1-030, rääkimise 1. osa) teeb õppija paralleelse ülesande uuel teemal ja te võrdlete.`),
+      teach(purpose(tag({ ...B.letter('c1_021_d_coldw', 'Külm algus kirjalikult: 6 lauset.', 'Teenindus või hind? Kirjuta kuus lauset: oma seisukoht, üks näide ja üks vastuargument. Ilma abi ja sõnaraamatuta.', '', '', [50, 80]), goal: 'g_use' }, { task: 'W14', level: 3 }), 'Ka kirjutamise algtase läheb kirja; mooduli lõpus kirjutad paralleeli.'),
+        'Külm ülesanne kirjalikult, 6 minutit (C1 plaan §8 p. 5: algtase ja kontroll mõõdavad kaht oskust). Kohe pärast suulist osa, samal teemal. Ära aita ega paranda. Korja lehed või tee foto ja hoia alles: kontrollis (est-c1-030) kirjutab õppija 6 lauset uuel teemal ja te võrdlete — seisukoht esimeses lauses, sidendid, mööndus, korduvad vead.'),
+      tag(withReview(B.vocab('c1_021_d_vocab', 'Tunni sõnad.', ['kokkupuutepunkt — kliendi iga kohtumine ettevõttega (koduleht ja kassa)', 'kliendikogemus — kliendi tunded ja mälestused teenusest', 'ootus — kliendi lootus teenuse suhtes', 'tagasiside — kliendi arvamus teenuse kohta', 'rahulolu — kui rahul klient on', 'kaebus — rahulolematuse avaldus suuliselt või kirjalikult', 'ükskõiksus — huvi puudumine teise mure vastu', 'lojaalne — jääb samale ettevõttele truuks', 'tunnistama — viga omaks võtma', 'konstruktiivne — aitab midagi paremaks teha', 'survestama — kedagi millekski sundima', 'paindlik — valmis reeglist veidi kõrvale kalduma']),
+        ['kättesaadavus', 'kompromiss', 'kaalutletud']), { topic: ['kliendikogemus', 'kokkupuutepunkt', 'tagasiside', 'rahulolu', 'kaebus'] }),
+      teach(tag(withInstruction(questions(renamed(O('est-c1-021', 'c1_021_d_read'), 'Kadri Org', 'Triin Org'), [
+        'Selgitatakse, miks kliendi lõplik hinnang ei ole kõigi muljete keskmine. [A]',
+        'Tuuakse näide, kuidas ebameeldiv hetk visiidi lõpus rikub kogu mulje. [A]',
+        'Kirjeldatakse ettevõtet, mis kavatses raha kulutada vale probleemi lahendamiseks. [B]',
+        'Näidatakse, et rahulolu võib kasvada ka siis, kui teenus ise ei muutu. [B]',
+        'Soovitatakse lubada kliendile pigem vähem, kui suudetakse pakkuda. [C]',
+        'Väidetakse, et pettumuse põhjus on sageli lõhe lubatu ja tegeliku vahel. [C]',
+        'Märgitakse, et enamik rahulolematuid kliente lahkub vaikselt. [D]',
+        'Selgitatakse, miks emotsionaalsest kirjast on ettevõttel raske midagi õppida. [D]',
+        'Kirjeldatakse kolme osa, millest koosneb kasulik tagasiside. [E]',
+        'Rõhutatakse, et ka kiitus aitab töötajaid ainult siis, kui see on konkreetne. [F]',
+        'Väidetakse, et kliendid andestavad vea, kuid mitte ükskõiksust. [G]',
+        'Soovitatakse lubada töötajatel probleeme ise lahendada. [G]',
+        'Miks tõusis kliiniku patsientide rahulolu, kuigi ooteaeg jäi samaks? [nad teadsid, mida oodata|ebakindlus kadus]',
+        'Millist hoiakut näitab autor emotsionaalsete kaebuste suhtes lõigus D? [mõistvat, kuid kriitilist|need ei aita ettevõttel õppida]',
+        'Mida järeldab autor lõigus G hea teenuse kohta? [tähtis on, kuidas vigadele reageeritakse|vigu ei saa vältida]',
+      ]), 'Loe artiklit (umbes 10 minutit). Kirjuta väidete 1–12 juurde lõigu täht A–G. Küsimustele 13–15 vasta lühidalt oma sõnadega.'), { task: 'R17', level: 1 }),
+        'Lugemine, 20 minutit (Harno C1 R1 vorm, C1 plaan §8 p. 2): 10 min lugemist, 7 min väiteid, 3 min järeldusküsimusi. Väited on ümber sõnastatud — õppija peab leidma mõtte, mitte sama sõna. Kontrollis küsi: millise lause järgi sa lõigu valisid? Küsimused 13–15 nõuavad järeldust: lase näidata tekstikohta. Enne lugemist: mida pealkiri „Miks üks halb hetk kaalub üles kümme head?” lubab? Artikkel on KeeleSepa õppetekst, teenusedisainer ja kliinik on väljamõeldud.'),
+    ],
+    practice: [
+      teach(tag(B.table('c1_021_p_promise', 'Lubatu ja tegelik.', 'Leia artiklist, mis klienti tegelikult häiris või mida ettevõte õppis. Kirjuta lünka 1–4 sõna.', 'Ettevõte arvas või tegi, Tegelikult', [
+        'Kliinik arvas, et suurim mure on pikk ootejärjekord (B) | patsiente häiris [teadmatus ooteaja kohta/ebakindlus]',
+        'Kliinik kavatses palgata lisaarsti (B) | rahulolu tõstis hoopis [ekraan ooteajaga/ooteaja ekraan]',
+        'Hambaarst oli terve visiidi sõbralik (A) | patsiendile jäi meelde [arusaamatus arvega/viimane hetk]',
+        'Ettevõte ootab, et rahulolematu klient kaebab (D) | enamik kliente [ei tule tagasi/lahkub vaikselt]',
+        'Ettevõte pakub veatut, kuid isikupäratut teenindust (G) | lojaalsemad on kliendid, kelle muret [märgatakse/märkab töötaja]',
+      ], 'g_read'), { task: 'R05', level: 1 }), 'Lubatu ja tegelik, 4 minutit pärast lugemist: õppija leiab artiklist iga rea tegeliku põhjuse. Need read on koosoleku argumendid („Kliente häirib rohkem teadmatus kui ootamine”). Küsi lõpuks: kas kättesaadavus (kordamissõna) on sama mis kiirus?'),
+      teach(B.notice('c1_021_d_notice', 'Märka: fakt, mõju ja ettepanek.', [
+        'Fakt (täpne, minevik): ootasin kassas **kakskümmend minutit** · tipptunnil **oli** avatud ainult üks kassa.',
+        'Mõju: **selle tõttu** jäin lasteaeda hiljaks · ebakindlus **häiris** mind rohkem kui ootamine.',
+        'Ettepanek (tingiv kõneviis): **võiksite** kaaluda teist kassat · **oleks abiks**, kui ooteaeg **oleks** ekraanil näha.',
+        'Pehmendatud hinnang: **minu kogemuse põhjal** … · mulle **jäi mulje**, et …',
+        'Konkreetne kiitus: **eriti hindasin** seda, et teenindaja **selgitas** mudeleid rahulikult.',
+      ], 'full'), 'Reeglikast, 4 minutit. Õppija leiab artiklist iga rea kohta näite (fakt ja mõju: lõik E; konkreetne kiitus: lõik F). Rõhuta: ettepanek kliendikirjas on teie-vormis tingivas kõneviisis (võiksite), „oleks abiks, kui” järel on ka teises pooles tingiv (oleks). Rõhutatud vormid toodab järgmine olukordade ülesanne; vihjes on ainult kihi nimi.'),
+      teach(purpose(tag(B.gaps('c1_021_p_layers', 'Olukord ja konstruktsioon.', 'Igas reas on olukord. Kirjuta lünka sobiv sõna või väljend reeglikastist. Viimane rida on sinu kord.', [
+        'Täidad poe tagasisidevormi pika järjekorra pärast. — Ootasin kassas [kakskümmend minutit|kakskümmend viis minutit], sest avatud [oli] ainult üks kassa. (fakt)',
+        'Jäid järjekorra pärast lapsele järele minemisega hiljaks. — [Selle tõttu] jäin lasteaeda hiljaks. (mõju)',
+        'Kliiniku ootesaalis ei öelnud keegi, kui kaua veel oodata tuleb. — Mind [häiris] rohkem teadmatus kui ootamine ise. (mõju)',
+        'Pakud kauplusele lahendust tipptunni järjekorrale. — [Võiksite] tipptunnil avada teise kassa. (ettepanek, teie)',
+        'Teed kliinikule ettepaneku ootesaali kohta. — [Oleks abiks], kui ooteaeg [oleks] ekraanil näha. (ettepanek)',
+        'Tahad anda hinnangu klienditoele, kuid mitte süüdistada. — [Minu kogemuse põhjal] vastab klienditugi e-kirjadele aeglaselt. (pehme hinnang)',
+        'Teenindaja tundus kiirustavat, kuid sa ei ole kindel. — Mulle [jäi mulje], et teenindajal ei olnud aega. (pehme hinnang)',
+        'Kiidad müüjat, kes ei survestanud sind kallimat mudelit ostma. — [Eriti hindasin] seda, et müüja [selgitas] erinevusi rahulikult. (kiitus)',
+        'Sinu kord — üks teenus, mida hiljuti kasutasid: [Minu kogemuse põhjal|Võiksite|Eriti hindasin] … (kirjuta terve lause endast)',
+      ], '', 'full', 'g_notice'), { task: 'G03', level: 2 }), 'Harjutad tagasisidet, mis on aus, kuid aitab teenusepakkujal midagi muuta.'),
+      'Olukord + konstruktsioon (v6 G26), 9 minutit: vihjes on kihi nimi (fakt, mõju, ettepanek), vormi toodab õppija ise. Pärast lünki loeb õppija kaks rida ette ja ütleb, kas lause on fakt või hinnang. „Sinu kord”: terve lause oma teenusekogemusest; sama lause võib minna mustandisse. Need olukorrad lähevad ka õppija Harjutasse.'),
+      roomy(draft('c1_021_p_draft', 'kiri klientidele', 'Kirjuta keelekooli nimel kirja algus (6–8 lauset): tänu tagasiside eest, üks tunnistatud viga ja üks muudatus koos ajaga.', 'register ja toon (tunnistab vea, ei õigusta ega luba liiga palju)', ['täname', 'tunnistame', 'alates järgmisest kuust', 'oleks abiks, kui'], [6, 8], 'g_use')),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(withInstruction(O('est-c1-021', 'c1_021_t_meeting'), 'Koosolek keelekoolis, 7 minutit. Kolm kaebust, raha on kahe muudatuse jaoks. Järjestage muudatused kaalutletult ja leppige kokku vastutajad.'), {
+        title: 'Koosolek: millised muudatused teeme esimesena?',
+        roleA: 'Oled keelekooli juhataja. Sinu andmed: küsitluses on tundide õigel ajal algusega rahul pool vastanutest, e-kirjade vastamisega kolmandik, registreerimisega alla poole. Kodulehel lubatakse vastata ühe päevaga. Klienditugi on üks inimene osalise koormusega; sinu jaoks on kõige tähtsam klienditoe kättesaadavus. Juhi koosolekut: kolm kaebust → kaks muudatust järjekorras → vastutajad.',
+        roleB: 'Oled kogenud õpetaja. Arvad, et kliendid liialdavad: hilinemine on paar minutit. Sinu andmed: rühmade vahel on ainult viis minutit, eelmine rühm ei jõua lahkuda; veebivormi saab uuendada alles järgmisel aastal, lihtsaid muudatusi kohe. Lõpuks nõustu üht muudatust juhtima.',
+        phrasesA: 'Tagasisidest selgub, et …\nVõiksime kaaluda …\nKes võtaks vastutuse …?',
+        phrasesB: 'Minu kogemuse põhjal …\nSee on ainult paar minutit …\nOlgu, ma võin …',
+      })), 'Koosolek otsustab, mida klient järgmisel kuul tegelikult märkab.'),
+      'ranking', ['Tagasisidest selgub, et …', 'Kõige kiiremini saaks muuta …, sest …', 'Võiksime kaaluda …; oleks abiks, kui …'],
+      'Sõnastage iga muudatus fakti ja mõjuga (mis muutub, millal ja mida klient märkab) ning nimetage üks kompromiss, mille tegite.', { task: 'S19', fluency: true, harno: 'S2' }),
+      'Põhiülesanne (ranking), 14 minutit: 1 min kaartide lugemist, 6–7 min koosolekut, siis vahetage rollid. Kumbki teab ainult osa andmetest: hea koosolek küsib teise andmeid enne järjestamist. Õnnestunud, kui järjestus on põhjendatud (mis aitab kõige rohkem klientidest ja maksab kõige vähem), igal muudatusel on aeg ja vastutaja ning hinnang on pehmendatud (minu kogemuse põhjal, ma ei ole kindel). Kuula: kas õppija eristab fakti ja hinnangut? Üks-ühele: kogenud õpetaja oled sina.'),
+      goalOf('g_notice', exitTalk('c1_021_t_exit', 'Esita 30–60 sekundiga suuline tagasiside ühele teenusele, mida kasutad: fakt, mõju ja üks ettepanek.', ['Teenus → mis juhtus (fakt) → kuidas see sind mõjutas → mida võiksid nad teha teisiti (tingiv kõneviis).'], 'Kas fakt, mõju ja ettepanek on eristatud ning ettepanek tingivas kõneviisis (võiksite, oleks abiks, kui)?', 'S11')),
+      selfCheck('c1_021_t_self', ['Leidsin väidetele õige lõigu ja oskan näidata lauset, mis seda tõendab.', 'Eristasin tagasisides fakti, mõju ja ettepanekut (võiksite, oleks abiks, kui).', 'Järjestasin koosolekul muudatused ja põhjendasin järjekorda.'], 'Kliendikogemus', 'Ma annan tagasisidet ja otsustan'),
+      peerReply(tag(homeTask(homeLines(purpose(B.examWriting('c1_021_t_letterb', 'Kodus: kiri klientidele (220–260 sõna).', `Lõpeta mustand: tänu, vigade tunnistamine, kaks muudatust ajaga ja kutse tagasisidet anda. Saada kaaslasele, tema vastab kliendina. ${HARJUTA}`, 'kiri', { words: [220, 260] }), 'Harno C1 kirjutamise 2. osa: põhjendatud ametlik kiri.'), 12)), { task: 'W17', main: true }), 'kliendina'),
+      writingRubric('c1_021_t_crit', 'Hindamisjuhend: kiri klientidele (12 punkti).', 'Piiripealne näidis (7/12 ≈ 58 %, veel mitte 60 %): kiri on 230 sõna ja tänab, kuid õigustab („Meie töötajad on väga hõivatud”) ega tunnista viga; muudatused on ilma ajata („püüame paremini”). Hinnang: ülesanne 2, ülesehitus 2, sõnavara 1 (tagasiside on hinnang, mitte fakt), grammatika 2 („oleks abiks, kui te kirjutate”). Mida parandada: üks tunnistatud viga, kaks muudatust kuupäevaga, ettepanek tingivas kõneviisis.'),
+    ],
+  }),
+
+  'est-c1-022': retire('est-c1-022', {
+    title: 'Tarbimisotsused ja võrdlemine',
+    canDo: 'Ma saan kuuldust aru (raadiosaade tarbimisotsustest, kõneleja hoiak), väljendan täpselt kindluse astet (tõenäoliselt, vaevalt, ei pruugi) ja selgitan suuliselt eakale naabrile pakkumiste erinevused.',
+    template: 'v4',
+    teacherPage: P022,
+    discover: [
+      teach(revision('c1_022_d_rev', 'est-c1-021', 'kirjas klientidele või selle mustandis', 'W10'), `${planNote(P022)}\n„Parandatud versioon”: vt ploki juhend. Avaküsimus pärast seda: „Mis on sinu viimane ost, mida kahetsesid?”`),
+      tag(withReview(B.vocab('c1_022_d_vocab', 'Tunni sõnad.', ['ostuhind — summa poes ostu hetkel', 'kasutuskulu — mida seade maksab igal aastal (elekter ja vesi)', 'kogusumma — kõik maksed kokku', 'börsihind — iga tunniga muutuv elektri hind', 'fikseeritud hind — lepingu ajal muutumatu hind', 'riskitasu — müüja lisatasu kindluse eest', 'telefonimüük — müük kliendile helistades', 'taganema — lepingust loobuma', 'nutifunktsioon — seadme lisavõimalus telefoni või interneti kaudu', 'garantii — lubadus viga tasuta parandada', 'ööpäev — 24 tundi', 'järelmaks — osade kaupa makstav ost']),
+        ['kogukulu', 'haavatav', 'vahendama']), { topic: ['ostuhind', 'kasutuskulu', 'kogusumma', 'börsihind', 'fikseeritud hind', 'riskitasu', 'telefonimüük', 'nutifunktsioon', 'taganema'] }),
+      teach(tag(withData(B.listening('c1_022_d_radiob', 'Kuulamine: raadiosaade „Kas odav tuleb kallis?”', 'Saadet kuuled ainult üks kord. Kuula, tee märkmeid ja täida lüngad 1–3 sõnaga.', [
+        'Saatejuht: Tere! Saates „Tarbija tund” räägime täna sellest, miks odav ost võib lõpuks kalliks minna. Stuudios on tarbijanõustaja Merike Saar. Merike, kas odav on alati kallis?',
+        'Merike: Alati kindlasti mitte. Aga sagedamini, kui inimesed arvavad. Poes vaatame peaaegu alati ostuhinda, kuid harva seda, mida asi maksab kogu oma eluea jooksul.',
+        'Saatejuht: Too palun näide.',
+        'Merike: Hiljuti käis minu juures pere, kes valis kolme pesumasina vahel. Odavaim maksis kolmsada eurot, keskmine viissada. Nad tegid enne ostu väikese arvutuse ja selgus, et odavaim masin kulutab aastas umbes nelikümmend eurot rohkem elektrit ja vett. Kümne aasta jooksul kattis see vahe peaaegu kogu hinnaerinevuse.',
+        'Saatejuht: Nii et nad ostsid kõige kallima?',
+        'Merike: Ei, keskmise. Kõige kallimal olid nutifunktsioonid, mida nad vaevalt kunagi kasutaksid. Ja mida rohkem on seadmes elektroonikat, seda tõenäolisemalt läheb midagi katki.',
+        'Saatejuht: Räägime ka elektrilepingutest. Kuulajad kurdavad, et neile helistatakse mitu korda nädalas.',
+        'Merike: Jah, telefonimüügi kohta tuleb meile praegu kõige rohkem kaebusi. Müüja ütleb, et pakkumine kehtib ainult täna. Ausalt öeldes ei ole ma veel kohanud ühtegi pakkumist, mis homme päriselt kaoks.',
+        'Saatejuht: Seega homme helistatakse uuesti.',
+        'Merike: Tõenäoliselt küll. Ja tasub meeles pidada, et telefoni teel sõlmitud lepingust saab taganeda neljateist päeva jooksul.',
+        'Saatejuht: Milline pakett siis on kõige soodsam: börsihind või fikseeritud hind?',
+        'Merike: Sellele ei ole ühte vastust. Fikseeritud hind annab kindluse, kuid sisaldab müüja riskitasu, nii et aasta kokkuvõttes ei pruugi see olla soodsam. Börsihind sobib inimesele, kes saab pesumasina öösel tööle panna. Eakale inimesele, kes kardab suurt talvearvet, on segapakett sageli mõistlik kompromiss: pool elektrist fikseeritud hinnaga, pool börsihinnaga.',
+        'Saatejuht: Kas eakad on telefonimüügi suhtes naiivsemad?',
+        'Merike: Ma ei ütleks, et nad on naiivsemad. Pigem on nad viisakamad ega taha kõnet katkestada. Soovitan neil öelda lihtsalt: saatke mulle pakkumine kirjalikult, ma loen selle rahulikult läbi. Korralik müüja on sellega nõus.',
+        'Saatejuht: Ja kui ei ole?',
+        'Merike: Siis on vastus juba käes.',
+        'Saatejuht: Ja järelmaks? Poes tundub see ju väga mugav.',
+        'Merike: Mugav küll, aga see on laen. Kuumakse viiskümmend eurot tundub väike, kuid kahe aasta pärast võib tuhandeeurone telefon maksta kokku üle tuhande kolmesaja euro. Seda numbrit poes suurelt ei näidata.',
+        'Saatejuht: Mis on teie kõige olulisem nõuanne?',
+        'Merike: Enne suuremat ostu oodake üks ööpäev. Kui soov on järgmisel päeval endiselt olemas, on see tõenäoliselt päris vajadus. Ja võrrelge alati kogusummat, mitte ainult kuumakset.',
+        'Saatejuht: Aitäh! Pean tunnistama, et ostsin eelmisel kuul järelmaksuga telefoni ja kogusummat ma ei arvutanud.',
+        'Merike: Siis on teil tänaseks kodutöö olemas.',
+      ], [
+        'Poes vaatavad inimesed nõustaja sõnul peaaegu alati ainult [ostuhinda|hinda].',
+        'Odavaim pesumasin kulutas igal aastal umbes [nelikümmend eurot|40 eurot] rohkem elektrit ja vett.',
+        'Kümne aastaga kattis suurem kasutuskulu peaaegu kogu [hinnaerinevuse|hinnavahe].',
+        'Pere ostis lõpuks [keskmise masina|keskmise].',
+        'Praegu saab nõustaja kõige rohkem kaebusi [telefonimüügi kohta|telefonimüügist].',
+        'Telefonis sõlmitud lepingust võib loobuda [neljateist päeva|14 päeva] jooksul.',
+        'Fikseeritud hind ei pruugi olla soodsam, sest sellesse on arvestatud müüja [riskitasu].',
+        'Kõige kallimal masinal olid [nutifunktsioonid|nutikad funktsioonid], mida pere vaevalt kasutaks.',
+        'Korralik müüja on nõus saatma pakkumise [kirjalikult|kirjas].',
+        'Enne suuremat ostu soovitab nõustaja oodata [üks ööpäev|ööpäeva|24 tundi].',
+      ], 'g_read'), { plays: 1 }), { task: 'L04', level: 1, harno: 'L1' }),
+        'Kuulamine, 20 minutit (Harno C1 L1 + L2, C1 plaan §8 p. 1): 2 min — loe lüngad ja küsimused läbi ning ennusta vastuseid. Salvestus ≈ 3 min, kuulatakse üks kord. Siis 4 min lünki (kolm vastust on ümber sõnastatud: lünk 3, 6 ja 7), 5 min küsimusi kõneleja tegevuse kohta, kontroll koos: millal nõustaja on irooniline ja millal ta saatejuhi oletust parandab? Uus Neurokõne salvestis c1_022_d_radiob (vana uudis c1_022_p_news ja selle mp3 jäid muutmata, plokk on peidetud). Saade on KeeleSepa õppetekst, nõustaja on väljamõeldud.'),
+      teach(tag(B.table('c1_022_d_why', 'Kuulamine: mida kõneleja teeb?', 'Mida nõustaja või saatejuht teeb või arvab? Vasta kuuldu ja märkmete põhjal 1–5 sõnaga.', 'Küsimus, Vastus', [
+        'Kuidas vastab nõustaja küsimusele, kas odav on alati kallis? | [piirab väidet/alati mitte, kuid sageli/ei nõustu täielikult]',
+        'Miks räägib nõustaja pesumasinate loo? | [näitab kogukulu/tõestab, et odav võib olla kallis]',
+        'Kuidas suhtub nõustaja nutifunktsioonidesse? | [kahtlevalt/peab neid tarbetuks]',
+        'Mida teeb nõustaja, kui ütleb, et pakkumine ei kao kunagi homme? | [ironiseerib/on irooniline/naerab müüjate üle]',
+        'Miks ei anna nõustaja ühte vastust paketi kohta? | [sõltub inimesest/igaühele sobib eri pakett]',
+        'Kuidas reageerib nõustaja saatejuhi oletusele eakate kohta? | [parandab seda/ei nõustu/ütleb, et nad on viisakad]',
+        'Mida tahab nõustaja öelda lausega „Siis on vastus juba käes”? | [müüjat ei tasu usaldada/müüja ei ole korralik]',
+        'Mida tunnistab saatejuht saate lõpus? | [ta ei arvutanud kogusummat/tegi ise sama vea]',
+      ], 'g_read'), { task: 'L12', level: 3 }), 'Kõneleja tegevus ja hoiak (Harno C1 L2 mõte, avatud vastusega), 5 minutit: küsimused küsivad, mida kõneleja teeb või arvab, mitte sõna salvestusest; sisuliselt õige vastus oma sõnadega on õige. Need mõtted annab õppija hiljem vahendamises naabrile edasi; haavatav rühm (kordamissõna) on saate eakate lõik.'),
+    ],
+    practice: [
+      teach(B.notice('c1_022_d_notice', 'Märka: kui kindel sa oled?', [
+        'Kindel: alati **kindlasti** mitte · on **selge**, et seadus kaitseb ostjat kaks aastat.',
+        'Tõenäoline: homme helistatakse **tõenäoliselt** uuesti · mida rohkem elektroonikat, seda **tõenäolisemalt** läheb midagi katki.',
+        'Võimalik, kuid mitte kindel: fikseeritud hind **ei pruugi** olla soodsam (ei pruugi + da-tegevusnimi).',
+        'Ebatõenäoline: funktsioonid, mida nad **vaevalt** kunagi kasutaksid (vaevalt + tingiv kõneviis).',
+        'Pehmendus ja parandus: **ma ei ütleks**, et nad on naiivsed; **pigem** on nad viisakad.',
+      ], 'full'), 'Reeglikast, 4 minutit. Kõik näited on saatest. Õppija paneb astmed ritta (kindel → ebatõenäoline) ja ütleb, millise astmega lubab müüja („kindlasti kõige soodsam”) ja millisega nõustaja. Rõhuta: vaevalt + tingiv, ei pruugi + da.'),
+      teach(purpose(tag(B.gaps('c1_022_p_modal', 'Olukord ja konstruktsioon.', 'Igas reas on olukord. Kirjuta lünka kindluse aste reeglikastist. Viimane rida on sinu kord.', [
+        'Müüja lubab telefonis, et börsihind langeb talvel. — [Vaevalt] see nii läheks, sest talvel kulub elektrit rohkem. (ebatõenäoline)',
+        'Naaber küsib, kas fikseeritud hind on alati soodsam. — Fikseeritud hind [ei pruugi] aasta kokkuvõttes soodsam olla. (võimalik)',
+        'Sõber kaalub kõige kallimat nutikat pesumasinat. — Mida rohkem elektroonikat, seda [tõenäolisemalt] läheb midagi katki. (tõenäoline)',
+        'Telefonimüüja helistas sel nädalal juba kolmandat korda. — Homme helistab ta [tõenäoliselt] uuesti. (tõenäoline)',
+        'Kolleeg küsib, kas odav seade tuleb alati kallis. — Alati [kindlasti] mitte, kuid sagedamini, kui arvatakse. (kindel)',
+        'Tuttav ütleb, et eakad on naiivsed ostjad. — [Ma ei ütleks], et nad on naiivsed; [pigem] on nad viisakad. (pehmendus)',
+        'Poes pakutakse lisagarantiid 49 euro eest. — On [selge], et seadus kaitseb ostjat kaks aastat ka ilma selleta. (kindel)',
+        'Kaalud öist pesu börsipaketiga. — Kui pesen öösel, oleks börsihind mulle [suure tõenäosusega|tõenäoliselt] soodsam. (tõenäoline)',
+        'Sinu kord — üks ost, mida praegu kaalud: [Tõenäoliselt|Vaevalt|… ei pruugi] … (kirjuta terve lause endast)',
+      ], '', 'full', 'g_notice'), { task: 'G03', level: 2 }), 'Ütled täpselt, kui kindel sa oled — nii ei luba sa liiga palju ega hirmuta asjata.'),
+      'Olukord + konstruktsioon (v6 G26), 9 minutit: vihjes on kindluse aste, vormi toodab õppija ise. Küsi iga rea järel: kas see aste sobib, kui sa ei tea kindlalt? „Sinu kord”: terve lause oma ostust; see võib minna mustandisse. Need olukorrad lähevad ka õppija Harjutasse. Kordamissõnad (kogukulu, haavatav rühm, vahendama) tulevad saates ja vahendamises tagasi.'),
+      noCorner(talkIn(O('est-c1-022', 'c1_022_d_say'), 'Räägi 2 minutit ühest suuremast ostust: mida võrdlesid, mida jätsid arvestamata ja kas valiksid täna teisiti?', 'Teemakaart: minu ostuotsus. Mis ost → mida võrdlesin (hind või kogukulu) → mis jäi arvestamata → mida teeksin nüüd (kindluse aste).', 'Kuula: kas õppija ütleb kindluse astme täpselt (tõenäoliselt, vaevalt, ei pruugi) ja võrdleb kogukulu, mitte ainult hinda?')),
+      roomy(draft('c1_022_p_draft', 'selgitus naabrile', 'Kirjuta eakale naabrile selgituse algus (6–8 lauset): kolm elektripaketti lihtsalt ja mida teha, kui müüja kiirustab.', 'kindluse aste (ei luba liiga palju ega hirmuta: tõenäoliselt, ei pruugi, vaevalt)', ['lihtsamalt öeldes', 'tõenäoliselt', 'ei pruugi', 'vaevalt'], [6, 8], 'g_notice')),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(withInstruction(O('est-c1-022', 'c1_022_t_neighbour'), 'Vahendamine, 6 minutit. A kuulas raadiosaadet, eakas naaber B ei kuulnud. A selgitab, B otsustab ise.'), {
+        title: 'Vahendamine: mida tarbijanõustaja raadios ütles?',
+        roleA: 'Kuulasid raadiost tarbijanõustajat. Eakas naaber tahab kohe allkirjastada fikseeritud hinnaga lepingu, sest müüja ütles, et pakkumine kehtib ainult täna. Anna edasi nõustaja kolm mõtet (riskitasu, segapakett, 14 päeva) allikaga ja õige kindluse astmega. Naaber on telefonimüügi suhtes haavatav: ära otsusta tema eest.',
+        roleB: 'Oled eakas naaber, raadiosaadet ei kuulnud. Sul on väike pension, pesed päeval ja kardad suurt talvearvet. Müüja helistas kaks korda. Küsi: „Mis see börsihind on?”, „Mis juhtub, kui hinnad tõusevad?”, „Mis teie ise valiksite?” Otsusta lõpuks ise.',
+        phrasesA: 'Nõustaja sõnul …\nLihtsamalt öeldes …\nVaevalt et …',
+        phrasesB: 'Müüja ütles, et ainult täna …\nMis see … on?\nMis te ise valiksite?',
+      })), 'Vahendamine: annad teise inimese mõtted edasi nii, et kuulaja saab aru ja otsustab ise.'),
+      'mediation', ['Nõustaja sõnul …', 'Lihtsamalt öeldes …', 'Fikseeritud hind ei pruugi …'],
+      'Eristage kogu aeg: mis on nõustaja väide, mis sinu tõlgendus ja mis sinu enda arvamus; kasuta kolme eri kindluse astet.', { task: 'S13', fluency: true }),
+      'Põhiülesanne (mediation), 16 minutit: 6 min, siis vahetus (teine olukord: B on noor sõber, kes tahab osta kõige kallima nutika pesumasina järelmaksuga). Õnnestunud, kui õppija annab edasi vähemalt kolm nõustaja mõtet allikaga, kasutab lihtsat keelt, ütleb kindluse astme täpselt ja jätab otsuse naabrile. Üks-ühele: naaber oled sina.'),
+      exitTalk('c1_022_t_exit', 'Ütle 30–60 sekundiga, milline elektripakett sobiks sulle ja kui kindel sa selles oled. Kasuta kaht kindluse astet.', ['Pakett → miks see sobib (tõenäoliselt) → mis võib valesti minna (ei pruugi / vaevalt).'], 'Kas õppija põhjendab valikut kogukuluga ja ütleb kindluse astme täpselt?', 'S11'),
+      selfCheck('c1_022_t_self', ['Kuulsin saatest põhiinfo ja nõustaja hoiaku.', 'Ütlesin kindluse astme täpselt (kindlasti, tõenäoliselt, ei pruugi, vaevalt).', 'Vahendasin nõustaja mõtted lihtsalt ja jätsin otsuse naabrile.'], 'Kaalutletud ost', 'Ma kaalun ja vahendan'),
+      tag(homeTask(homeLines(purpose(B.examWriting('c1_022_t_writeb', 'Kodus: häälsõnum; selgitus naabrile soovi korral (160–200 sõna).', `${OPTIONAL} Soovi korral lõpeta selgitus naabrile: kolm paketti, riskid ja nõuanne müüja kohta. ${HARJUTA}`, 'selgitus', { words: [160, 200] }), 'Häälsõnum on selle tunni kodutöö; selgitus naabrile on lisaharjutus.'), 10)), { task: 'W15', main: true }),
+      writingRubric('c1_022_t_crit', 'Hindamisjuhend: selgitus naabrile (12 punkti).', 'Piiripealne näidis (7/12): selgitus on 175 sõna, kuid täis termineid („marginaal”, „riskipreemia”) ja otsustab naabri eest („Võtke kindlasti segapakett!”); 14 päeva taganemisõigust ei mainita. Hinnang: ülesanne 2, ülesehitus 2, sõnavara 1 (liiga erialane, kindluse aste vale), grammatika 2. Mida parandada: lihtne keel, täpne kindluse aste (tõenäoliselt, ei pruugi), taganemisõigus ja otsus naabrile.'),
+    ],
+  }),
+
+  'est-c1-023': retire('est-c1-023', {
+    title: 'Lepingud, tingimused ja kohustused',
+    canDo: 'Ma loen lepingut ja leian tingimused, erandid ja vastutuse, kasutan lepingu keelt (kohustub + ma, vastutab mille eest, välja arvatud juhul, kui) ja helistan üürileandjale, et lahendada üürileandjaga tagatisraha vaidluse.',
+    template: 'v4',
+    teacherPage: P023,
+    discover: [
+      teach(revision('c1_023_d_rev', 'est-c1-022', 'selgituses naabrile või selle mustandis', 'G06'), `${planNote(P023)}\n„Parandatud versioon”: vt ploki juhend. Avaküsimus pärast seda: „Millise lepingu sa viimati allkirjastasid ilma lugemata?”`),
+      tag(withReview(B.vocab('c1_023_d_vocab', 'Tunni sõnad.', ['üürnik — üüritud korteris elav inimene', 'üürileandja — korteri välja üüriv omanik', 'kohustuma — lubama midagi kindlasti teha', 'vastutama — kahju korral maksma või vastust andma', 'tavapärane kulumine — elamisest tekkinud loomulikud jäljed', 'tõendama — tõendiga näitama', 'erand — juhtum väljaspool üldreeglit', 'tagatisraha — üürniku makse alguses kindluse eest', 'oma kulul — oma raha eest', 'ülesütlemine — lepingu lõpetamine ühe poole otsusega', 'etteteatamine — teatamine enne tähtaega', 'üleandmise akt — paber korteri seisukorra kohta']),
+        ['kompromiss', 'tõendama', 'kahtlemata']), { topic: ['üürileandja', 'tavapärane kulumine', 'tagatisraha', 'ülesütlemine', 'etteteatamine', 'üleandmise akt', 'erand', 'vastutama'] }),
+      teach(tag(withInstruction(questions(withData(O('est-c1-023', 'c1_023_d_read'), { passage: O('est-c1-023', 'c1_023_d_read').data.passage.replace('üldsõnaliste lõikude', 'üldiste lõikude').replace('esmapilgul süütu', 'esimesel pilgul süütu').replace('aja jooksul pleekinud põranda', 'aja jooksul kulunud põranda') }), [
+        'Kui sageli pöördub nõustaja poole üürivaidlusega inimesi? [iga nädal|mitu korda nädalas]',
+        'Mida tegi üürnik enamasti enne vaidlust valesti? [allkirjastas lugemata|ei lugenud lepingut]',
+        'Mis teeb lepingu keele raskeks peale pikkade lausete? [viited paragrahvidele|viited seadusele]',
+        'Mille eest maksavad paljud üürnikud asjatult? [kogu korteri värvimise eest|värvimise eest]',
+        'Kellel on teise lõigu järgi tõendamiskohustus? [üürnikul]',
+        'Mida soovitab nõustaja enne sissekolimist teha? [korter pildistada|pildistada ja vead kirja panna]',
+        'Kui suur on kolmanda lõigu näites remondi piirsumma? [kaheksasada eurot|üks kuuüür]',
+        'Kuidas võiks remondi tingimust enne allkirjastamist muuta? [summat piirata|tööd täpselt loetleda]',
+        'Miks võib rikkumise korral leping lõppeda kiiremini? [erandi tõttu|välja arvatud juhul]',
+        'Mida tahab nõustaja öelda, et leping pole „dikteeritud reeglistik”? [tingimusi saab läbi rääkida|üürnik võib muudatusi pakkuda]',
+      ]), 'Loe artiklit umbes 10 minutit. Vasta igale küsimusele 1–4 sõnaga, nagu Harno C1 lugemise 3. osas.'), { task: 'R19', level: 1, harno: 'R3' }),
+        'Lugemine, 18 minutit (Harno C1 R3 vorm, C1 plaan §8 p. 2; tunni eksaminurk): 10 min lugemist, 8 min küsimusi (10, teksti järjekorras), vastus 1–4 sõna. Enne lugemist: mis lepingus sind kõige rohkem üllatanud on? Küsimused 9 ja 10 nõuavad järeldust: lase õppijal näidata lauset, millele vastus toetub. Võtmes on mitu sõnastust; sisuliselt õige lühivastus on õige. Artikkel on KeeleSepa õppetekst, nõustaja on väljamõeldud.'),
+      teach(goalOf('g_read', withInstruction(O('est-c1-023', 'c1_023_d_table'), 'Täida tabel artikli põhjal: mida tähendab lõigu võtmesõna ja milline risk on üürnikule? Kirjuta 1–3 sõna.')),
+        'Lepingu lõigud, 4 minutit pärast küsimusi: iga rida on üks risk. Need neli rida on hiljem telefonivestluse argumendid (tavapärane kulumine, tõendamine, remondi piir, erand).'),
+    ],
+    practice: [
+      teach(B.notice('c1_023_d_notice', 'Märka: lepingu keel.', [
+        'Kohustus: üürnik **kohustub** eluruumi heas korras **hoidma** (kohustuma + ma-tegevusnimi).',
+        'Vastutus: üürnik vastutab kahjude **eest** · väiksemad remonditööd jäävad üürniku **kanda**.',
+        'Õigus ja etteteatamine: üürileandja võib korterit kontrollida, **teatades** sellest kolm päeva ette.',
+        'Erand: leping lõpeb kolme kuu pärast, **välja arvatud** juhul, kui üürnik rikub seda oluliselt.',
+        'Tingimus ja tõendamine: **tingimusel**, et hüvitan kahjud · üürnik ei vastuta, kui ta **tõendab**, et …',
+        'Tähtaeg: tagatisraha tagastatakse **hiljemalt** kuu aja jooksul.',
+      ], 'full'), 'Reeglikast, 4 minutit. Õppija leiab artiklist kolm rida (kohustub hoidma, vastutab kahjude eest, välja arvatud juhul, kui). Rõhuta: kohustuma + ma, vastutama + mille eest, „välja arvatud juhul, kui” muudab kogu lõigu tähenduse. Kõige sagedasem viga: „kohustub hoida”.'),
+      teach(purpose(tag(B.gaps('c1_023_p_contract', 'Olukord ja konstruktsioon.', 'Loe olukord ja täida lünk lepingu keelega reeglikastist. Viimases reas kirjuta oma lause.', [
+        'Kirjutad üürilepingusse, mida üürnik peab tegema. — Üürnik [kohustub] eluruumi heas korras [hoidma]. (kohustus)',
+        'Sõber küsib, kes maksab, kui tema koer ukse lõhub. — Üürnik vastutab kahjude [eest], mida tekitab tema loom. (vastutus)',
+        'Uus kraan maksab vähem kui üks kuuüür. — Väiksemad remonditööd jäävad üürniku [kanda]. (vastutus)',
+        'Üürileandja tahab homme korterit vaatama tulla. — Ta võib korterit kontrollida, [teatades] sellest kolm päeva ette. (etteteatamine)',
+        'Naabri lakke jõudis vesi, kuid süüdi oli vana toru. — Üürnik ei vastuta, kui ta [tõendab], et kahju tekkis temast sõltumatult.',
+        'Tahad korterisse kassi võtta. — Võin kassi pidada [tingimusel], et hüvitan tema tekitatud kahjud. (tingimus)',
+        'Üürileandja ütleb, et leping võib lõppeda ka kiiresti. — Leping lõpeb kolme kuu pärast, [välja arvatud] juhul, kui üürnik rikub seda oluliselt. (erand)',
+        'Kolid välja ja küsid, millal raha tagasi tuleb. — Tagatisraha tagastatakse [hiljemalt] kuu aja jooksul. (tähtaeg)',
+        'Sinu kord — üks tingimus sinu lepingus (telefon, spordiklubi, üür): [Kohustun|Vastutan … eest|… välja arvatud juhul, kui] … (kirjuta terve lause endast)',
+      ], '', 'full', 'g_notice'), { task: 'G08', level: 2 }), 'Harjutad lepingu keelt olukordades, mis üürnikuga päriselt ette tulevad.'),
+      'Olukord + konstruktsioon (v6 G26), 9 minutit: vihjes on lõigu liik (kohustus, erand, tingimus), vormi toodab õppija ise. Küsi iga rea järel: kes kannab riski? „Sinu kord”: terve lause oma lepingust; see võib minna vastuse mustandisse. Need olukorrad lähevad ka õppija Harjutasse. Kordamissõnad (kompromiss, tõendama, kahtlemata) tulevad tagasi telefonivestluses.'),
+      noCorner(talkIn(O('est-c1-023', 'c1_023_p_mono'), 'Räägi 2 minutit ühest lepingust, mille oled sõlminud (telefon, spordiklubi, üür): kohustused, üks erand ja mida teeksid nüüd teisiti.', 'Teemakaart: üks leping minu elus. Mis leping → minu kohustused → üks erand või üllatus → mida teeksin teisiti.', 'Kuula: kas õppija kasutab lepingu keelt (kohustun, vastutan … eest, välja arvatud juhul, kui) ja selgitab erandi tähendust lihtsalt?')),
+      roomy(draft('c1_023_p_draft', 'vastus üürileandjale', 'Kirjuta üürileandjale vastuse algus (6–8 lauset): tunnista üks nõue, vaidlusta üks lepingu punktile viidates. Ole rahulik.', 'register (ametlik, rahulik ja kindel; mitte süüdistav)', ['lepingu punkti … kohaselt', 'tunnistan, et', 'välja arvatud', 'teen ettepaneku'], [6, 8], 'g_notice')),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(withInstruction(O('est-c1-023', 'c1_023_t_landlord'), 'Telefonivestlus üürileandjaga, 6 minutit. A kolib välja ja tahab tagatisraha tagasi, B tahab 600 eurot kinni pidada. Leidke kompromiss.'), {
+        title: 'Telefonivestlus: tagatisraha.',
+        roleA: 'Kolid pärast kolme aastat üürikorterist välja. Tagatisraha on 800 eurot. Üürileandja tahab kinni pidada 600: seinte värvimine 400, köögikapi uks 100, vannitoa vuugid 100. Sul on sissekolimise akt ja fotod: vuugid olid juba siis tumedad. Uks läks katki sinu süül. Viita lepingule (punkt 4: tavapärane kulumine), tunnista ukse kahju ja küsi, kui palju parandus tegelikult maksab.',
+        roleB: 'Oled üürileandja. Leiad, et korter on kulunud ja tagatisraha on just remondi jaoks. Ähvarda alguses üürikomisjoniga. Varjatud info: uued üürnikud kolivad sisse juba kuu alguses ja meistri hinnapakkumine ukse kohta on tegelikult 45 eurot. Ütle see ainult siis, kui üürnik küsib otse hinda. Nõustu kompromissiga, kui üürnik on rahulik ja veenev.',
+        hiddenInfo: true,
+      })), 'Telefonikõne otsustab, kui palju raha üürnik tagasi saab; rahulik ja täpne pool võidab.'),
+      'phone', ['Lepingu punkti 4 kohaselt …', 'Kahtlemata on uks minu viga; olen valmis hüvitama …', 'Kas teil on ukse kohta kirjalik hinnapakkumine?'],
+      'Leia vestluses üürileandja varjatud info ja paku kompromiss, mis vastab just sellele (nt ukse tegelik hind ja kiire kokkulepe enne uute üürnike tulekut).', { task: 'S10', fluency: true }),
+      'Põhiülesanne (phone), 14 minutit: 1 min kaardi lugemist, 6 min kõnet, siis vahetus. Varjatud info: üürileandja kaardil on ukse tegelik hind (45 €) ja kiire — uued üürnikud tulevad kuu alguses. Õnnestunud, kui õppija jääb rahulikuks, viitab lepingule ja aktile (tavapärane kulumine, fotod), tunnistab ukse kahju, küsib otse hinda ja pakub konkreetse kompromissi. Üks-ühele: üürileandja oled sina.'),
+      exitTalk('c1_023_t_exit', 'Selgita 30–60 sekundiga sõbrale üht üürilepingu punkti lihtsas keeles: mis on kohustus, mis on erand ja mis on risk.', ['Punkt → kohustus (kohustub …) → erand (välja arvatud juhul, kui …) → mida see sõbrale tähendab.'], 'Kas õppija kasutab lepingu keelt õigesti ja selgitab erandi mõju lihtsalt?', 'S07'),
+      selfCheck('c1_023_t_self', ['Vastasin artikli küsimustele lühidalt ja täpselt.', 'Kasutasin lepingu keelt õigesti (kohustub hoidma, vastutab … eest, välja arvatud juhul, kui).', 'Jäin telefonis rahulikuks, viitasin lepingule ja leidsin kompromissi.'], 'Leping loetud', 'Ma loen lepingut ja kaitsen oma huve'),
+      tag(homeTask(homeLines(purpose(B.examWriting('c1_023_t_replyb', 'Kodus: vastus üürileandjale (220–260 sõna).', `Lõpeta mustand: tunnista üks nõue, vaidlusta ülejäänud lepingule ja aktile viidates, paku kompromiss ja tähtaeg. ${HARJUTA}`, 'kiri', { words: [220, 260] }), 'Harno C1 kirjutamise 2. osa: põhjendatud ametlik kiri.'), 12)), { task: 'W17', main: true }),
+      writingRubric('c1_023_t_crit', 'Hindamisjuhend: vastus üürileandjale (12 punkti).', 'Piiripealne näidis (7/12): vastus on 240 sõna, kuid süüdistav („Te tahate mind lihtsalt petta”), lepingule ei viidata ja kompromissi ei pakuta; „kohustub hoida” ja „vastutan kahjud” on valed. Hinnang: ülesanne 2, ülesehitus 2, sõnavara 1 (toon ei sobi), grammatika 2. Mida parandada: viide punktile 4 ja aktile, üks tunnistatud nõue, konkreetne kompromiss, kohustuma + ma ja vastutama + eest.'),
+    ],
+  }),
+
+  'est-c1-024': retire('est-c1-024', {
+    title: 'Kaebus, pretensioon ja vaidluse lahendamine',
+    canDo: 'Ma saan kuuldust aru (raadiosaade tarbija õigustest), kirjutan pretensiooni faktide, nõude ja tähtajaga ning vestlen kliendi ja poe vahel nii, et kaitsen oma huve ja jään koostööaltiks.',
+    template: 'v4',
+    teacherPage: P024,
+    discover: [
+      teach(revision('c1_024_d_rev', 'est-c1-023', 'vastuses üürileandjale', 'G12'), `${planNote(P024)}\n„Parandatud versioon”: vt ploki juhend. Avaküsimus pärast seda: „Kas sa oled kunagi midagi poodi tagasi viinud?”`),
+      tag(withReview(B.vocab('c1_024_d_vocab', 'Tunni sõnad.', ['pretensioon — ametlik kirjalik nõue kauplejale', 'kaupleja — müüv pood või firma', 'puudus — toote viga', 'ilmnema — nähtavaks saama', 'nõue — tarbija soov kauplejale', 'asendama — vigase toote uue vastu vahetama', 'hinna alandamine — osa raha tagasi', 'tarbijavaidluste komisjon — tasuta vaidluste lahendamise koht', 'tõend — juhtunut näitav dokument või foto', 'kinkekaart — samas poes kasutatav kaart', 'järjekindel — ei anna alla', 'koostööaldis — valmis koos lahendust otsima']),
+        ['kompromiss', 'vastutama', 'tõendama']), { topic: ['pretensioon', 'kaupleja', 'nõue', 'hinna alandamine', 'tarbijavaidluste komisjon', 'kinkekaart'] }),
+      teach(tag(withData(B.listening('c1_024_d_radiob', 'Kuulamine: raadiosaade „Tarbija õigus”.', 'Juristi kuuled ainult üks kord, nagu eksamil. Märkmete põhjal kirjuta lünka 1–3 sõna.',
+        longer({ id: 'c1_024_p_radio', data: { transcript: O('est-c1-024', 'c1_024_p_radio').data.transcript.split('Kadri').join('Pille') } }, 'Saatejuht: Viimane küsimus.', [
+          'Saatejuht: Paljud kirjutavad kõigepealt sotsiaalmeediasse. Kas see aitab?',
+          'Pille: Mõnikord aitab see kiiremini kui kiri, sest ükski firma ei taha avalikku tüli. Aga postitus ei asenda pretensiooni. Komisjon küsib, kas te kirjutasite kauplejale, mitte seda, mitu inimest teie postitust jagas.',
+        ]), [
+        'Paljud kuulajad peavad pretensiooni esitamist [aja raiskamiseks].',
+        'Enamik vaidlusi laheneb juba esimese [kirjaliku pretensiooniga|pretensiooniga].',
+        'Paljud loobuvad kohe, kui saavad telefonis [eitava vastuse|suulise eitava vastuse].',
+        'Kirjalikku pretensiooni saab hiljem komisjonis kasutada [tõendina|tõendiks].',
+        'Esimesel aastal peab üldjuhul [kaupleja] näitama, et puudust ostes ei olnud.',
+        'Enne raha tagastamist võib kaupleja toote parandada või [välja vahetada|asendada].',
+        'Pöördumine tarbijavaidluste komisjoni poole on tarbijale [tasuta].',
+        'Eakad on juristi sõnul oma nõudmistes sageli [järjekindlamad].',
+        'Komisjoni menetlus võtab aega [mõned kuud|mitu kuud].',
+        'Kui tahad raha tagasi, ei tasu leppida [kinkekaardiga].',
+      ], 'g_read'), { plays: 1 }), { task: 'L04', level: 1, harno: 'L1' }),
+        'Kuulamine, 20 minutit (Harno C1 L1 + L2, C1 plaan §8 p. 1): 2 min — loe lüngad ja küsimused läbi. Salvestus ≈ 3,5 min, kuulatakse üks kord. Siis 4 min lünki (kolm vastust on ümber sõnastatud: lünk 3, 5 ja 10), 5 min küsimusi kõneleja tegevuse kohta, kontroll koos: kus jurist teeb nalja ja kus ta saatejuhi väidet piirab? Uus Neurokõne salvestis c1_024_d_radiob (sama saade, jurist on nüüd Pille Mänd; vana c1_024_p_radio ja selle mp3 jäid muutmata, plokk on peidetud). Saade on KeeleSepa õppetekst, jurist on väljamõeldud.'),
+      teach(tag(B.table('c1_024_d_why', 'Kuulamine: mida kõneleja teeb?', 'Mida jurist või saatejuht teeb või arvab? Vasta kuuldu ja märkmete põhjal 1–5 sõnaga.', 'Küsimus, Vastus', [
+        'Kuidas vastab jurist küsimusele, kas kuulajad on liiga pessimistlikud? | [naljaga/osaliselt nõustub/ütleb, et nad on realistlikud]',
+        'Mida tunnistab jurist oma kogemuse kohta? | [ka tema on kuulnud kummalisi põhjendusi/mõistab kuulajaid]',
+        'Mida tahab jurist öelda, et mälestused on „väga paindlikud”? | [suulist kokkulepet ei saa tõendada/mälu muutub]',
+        'Kuidas suhtub jurist emotsionaalsetesse lausetesse kirjas? | [peab neid kahjulikuks/need ei aita]',
+        'Kuidas reageerib jurist saatejuhi väitele, et kaupleja meelitab kliendi lõksu? | [piirab väidet/ei ütleks, et meelega]',
+        'Miks tekib juristi sõnul klientidel pettumus? | [ootavad kohe raha tagasi/ei tea järjekorda]',
+        'Miks täidavad kauplejad komisjoni otsuseid vabatahtlikult? | [kardavad nimekirja sattuda/maine pärast]',
+        'Kuidas on saatejuhi hoiak saate lõpuks muutunud? | [kirjutamine ei ole aja raiskamine/ta on veendunud]',
+      ], 'g_read'), { task: 'L12', level: 3 }), 'Kõneleja tegevus ja hoiak (Harno C1 L2 mõte, avatud vastusega), 5 minutit: sisuliselt õige vastus oma sõnadega on õige. Need mõtted on pretensiooni ja lepituse sisu (kirjalik, ilma emotsioonita, nõuete järjekord, kinkekaart). Kordamissõna tõendama tuleb siin tagasi: kes peab esimesel aastal tõendama?'),
+    ],
+    practice: [
+      teach(B.notice('c1_024_d_notice', 'Märka: pretensiooni keel.', [
+        'Sissejuhatus: esitan pretensiooni **seoses** kohvimasina ostuga 3. märtsil.',
+        'Puudus faktina: **alates** teisest kuust lekib masina alt vett · puudus **seisneb** selles, et …',
+        'Õiguslik alus (ilma ähvarduseta): esitan pretensiooni **võlaõigusseaduse** alusel.',
+        'Nõue järjekorras: palun masin **parandada** või **asendada**; kui see ei õnnestu, **nõuan** raha tagastamist.',
+        'Tähtaeg ja lisad: palun **vastata** **hiljemalt** 14 päeva jooksul · **lisan** tšeki koopia ja fotod.',
+      ], 'full'), 'Reeglikast, 4 minutit. Need on saates nimetatud neli asja (toode ja ostuaeg, milles puudus seisneb, nõue, tähtaeg) pluss lisad. Rõhuta: palun + da (palun parandada), seoses + -ga, nõuete järjekord (enne parandus või asendus, siis raha). Ütle üks emotsionaalne lause („Teie firma on petis!”) ja lase õppijal see neutraalseks teha.'),
+      teach(purpose(tag(B.gaps('c1_024_p_claim', 'Olukord ja konstruktsioon.', 'Iga rida on pretensiooni üks osa. Täida lünk reeglikasti abil; viimases reas kirjuta oma lause.', [
+        'Kirjutad poele katkise jalgratta pärast. — Esitan pretensiooni [seoses] jalgratta ostuga 3. märtsil. (sissejuhatus)',
+        'Kett kukub maha juba kolmandast nädalast. — [Alates] kolmandast nädalast kukub kett pidevalt maha. (puudus)',
+        'Klienditeenindaja küsib, mis täpselt valesti on. — Puudus [seisneb] selles, et käiguvahetaja ei tööta. (puudus)',
+        'Tahad näidata, et tead oma õigusi, kuid ei ähvarda. — Esitan pretensiooni [võlaõigusseaduse] alusel. (õiguslik alus)',
+        'Sa ei taha kohe raha, vaid töötavat ratast. — Palun jalgratas [parandada] või [asendada] uuega. (nõue)',
+        'Pood ei ole kuu aja jooksul ratast korda teinud. — Kuna parandus ei õnnestunud, [nõuan] ostuhinna tagastamist. (nõue)',
+        'Tahad vastust kahe nädala jooksul. — Palun [vastata] [hiljemalt] neljateistkümne päeva jooksul. (tähtaeg)',
+        'Saadad kirjaga ka tõendid. — [Lisan] koopia ostutšekist ja kolm fotot. (lisad)',
+        'Sinu kord — üks asi, mis sul katki läks või ei töötanud: Esitan pretensiooni [seoses|alates] … (kirjuta terve lause endast)',
+      ], '', 'full', 'g_notice'), { task: 'G14', level: 2 }), 'Kirjutad nõude nii, et kaupleja saab kohe aru, mida sa tahad ja mis ajaks.'),
+      'Olukord + konstruktsioon (v6 G26), 9 minutit: vihjes on pretensiooni osa, vormi toodab õppija ise. Küsi iga rea järel: kas see lause on fakt või emotsioon? „Sinu kord”: terve lause oma kogemusest; see võib minna mustandisse. Need olukorrad lähevad ka õppija Harjutasse.'),
+      noCorner(talkIn(O('est-c1-024', 'c1_024_d_say'), 'Räägi 2 minutit ühest vaidlusest (ost, teenus või töö), mida oled kogenud või näinud: positsioonid, tegelikud huvid ja kiirem lahendus.', 'Teemakaart: üks vaidlus. Mis juhtus → poolte positsioonid → tegelikud huvid → kuidas oleks saanud kiiremini lahendada.', 'Kuula: kas õppija eristab positsiooni ja huvi ning kirjeldab vaidlust faktidega, mitte hinnangutega?')),
+      roomy(draft('c1_024_p_draft', 'pretensioon', 'Kirjuta pretensiooni algus (6–8 lauset) poele, kust ostsid vigase toote: puudus faktina, nõue järjekorras ja tähtaeg.', 'register (fakt, mitte emotsioon; nõue on selge, kuid ei ähvarda)', ['esitan pretensiooni seoses', 'alates', 'palun parandada või asendada', 'hiljemalt'], [6, 8], 'g_notice')),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(withInstruction(O('est-c1-024', 'c1_024_t_mediation'), 'Lepitus, 7 minutit. A esindab veebipoodi, B on pahane klient, kelle kohvimasin lekib. Leidke lahendus, millega mõlemad on nõus.'), {
+        title: 'Lepitus: lekkiv kohvimasin.',
+        roleA: 'Esindad veebipoodi. Klient ostis kaks kuud tagasi kohvimasina (350 €), see lekib ja rikkus köögilaua. Pretensioonile pole kolm päeva vastatud (teenindaja oli haige). Pood vastutab puuduse eest kaks aastat. Sama mudeli kohta on veel kaks lekkekaebust; tootja asendab masinad tasuta. Juhataja lubab laua eest kuni poole hinnast, kui klient võtab uue masina, mitte raha. Tunnista viga, kuula ja paku kaks lahendust.',
+        roleB: 'Oled klient. Masin lekkis ja rikkus köögilaua (200 €). Kirjutasid ka sotsiaalmeediasse. Nõuad raha tagasi ja laua hüvitist. Sinu tegelik huvi: hommikul on vaja töötavat masinat ja kedagi, kes vabandab. Ära nõustu kinkekaardiga. Lõpuks nõustu mõistliku lahendusega.',
+        phrasesA: 'Mõistan teie pettumust ja vabandame, et …\nSaame pakkuda kahte lahendust: …\nKas see sobiks teile?',
+        phrasesB: 'Ma ootan, et …\nKes maksab mu laua eest?\nOlgu, kui te …',
+      })), 'Lepitus otsustab, kas klient jääb poe kliendiks ja kas postitus muutub.'),
+      'roleplay', ['Mõistan, et see ei ole teie isiklik viga, kuid …', 'Seaduse järgi …; seetõttu palun …', 'Kinnitan kokkuleppe: …'],
+      'Leidke kliendi tegelik huvi (positsioon ↔ huvi) ja kinnitage lõpus kompromiss täpselt: mis, millal ja kes.', { task: 'S03', fluency: true }),
+      'Põhiülesanne (roleplay), 16 minutit: 1 min kaartide lugemist, 7 min lepitust, siis vahetage rollid (teine toode: jalgratas, mille käiguvahetaja ei tööta). Õnnestunud, kui poe esindaja tunnistab viivituse, eristab positsiooni ja huvi, pakub kaks konkreetset lahendust ning klient kaitseb oma õigust (seadus, järjekord), kuid jääb koostööaldis. Lõpus on kokkulepe kinnitatud. Üks-ühele: klient oled sina.'),
+      exitTalk('c1_024_t_exit', 'Esita 30–60 sekundiga telefonis klienditeenindajale oma pretensioon: mis toode, milles puudus seisneb, mida nõuad ja mis ajaks.', ['Toode ja ostuaeg → puudus (alates …) → nõue (palun parandada või asendada) → tähtaeg (hiljemalt …).'], 'Kas pretensioon on rahulik ja konkreetne: neli osa, nõuete järjekord ja tähtaeg?', 'S11'),
+      selfCheck('c1_024_t_self', ['Kuulsin saatest põhiinfo ja juristi hoiaku.', 'Sõnastasin pretensiooni faktide, nõude ja tähtajaga, ilma emotsioonita.', 'Lepitusel eristasin positsiooni ja huvi ning kinnitasin kokkuleppe.'], 'Vaidlus lahendatud', 'Ma kaitsen oma õigusi rahulikult'),
+      mediaLog(tag(homeTask(homeLines(purpose(B.examWriting('c1_024_t_writeb', 'Kodus: häälsõnum ja meediapäevik; pretensioon soovi korral (160–200 sõna).', `${OPTIONAL} Meediapäevik: üks tarbija nõuanne lehelt https://www.ttja.ee. Soovi korral lõpeta pretensioon. ${HARJUTA}`, 'pretensioon', { words: [160, 200] }), 'Häälsõnum ja meediapäevik on selle tunni kodutöö; pretensioon on lisaharjutus.'), 10)), { task: 'W15', main: true })),
+      writingRubric('c1_024_t_crit', 'Hindamisjuhend: pretensioon (12 punkti).', 'Piiripealne näidis (7/12): pretensioon on 180 sõna, puudus on kirjeldatud, kuid toon on vihane („Te müüsite mulle prügi!”), nõue on ainult „raha kohe tagasi” ja tähtaega ei ole. Hinnang: ülesanne 2, ülesehitus 2, sõnavara 1 (emotsioon, mitte fakt), grammatika 2 („palun parandama”). Mida parandada: puudus faktina (alates …), nõuete järjekord, tähtaeg (hiljemalt …), lisad ja palun + da.'),
+    ],
+  }),
+
+  'est-c1-025': retire('est-c1-025', {
+    title: 'Isiklik rahandus ja eelarveotsused',
+    canDo: 'Ma loen artiklit isiklikust rahandusest, ütlen arvulise info täpselt (kolmandik, viiendiku võrra, ligikaudu), kirjutan diagrammist 160–200-sõnalise kokkuvõtte ja vestlen pangas, et otsustada, kas laen on jõukohane.',
+    template: 'v4',
+    teacherPage: P025,
+    discover: [
+      teach(revision('c1_025_d_rev', 'est-c1-024', 'pretensioonis või selle mustandis', 'G06'), `${planNote(P025)}\n„Parandatud versioon”: vt ploki juhend. Avaküsimus pärast seda: „Mitme kuu kulud sinu reserv kataks?” (vastata ei pea).`),
+      tag(withReview(B.vocab('c1_025_d_vocab', 'Tunni sõnad.', ['leibkond — koos elavad ja kulusid jagavad inimesed', 'sissetulek — inimese raha kuus', 'reserv — ootamatu kulu jaoks hoitud raha', 'hädaabifond — reserv kolme kuni kuue kuu kulude jaoks', 'intress — laenaja tasu pangale', 'krediidi kulukuse määr — laenu kogu hind aastas protsentides', 'järelmaks — osade kaupa makstav ost', 'tagasimakse — igakuine laenumakse', 'püsimakse — igal kuul automaatne makse', 'tootlus — säästude aastane kasv', 'liitintress — intress ka eelmise intressi pealt', 'osakaal — osa tervikust']),
+        ['kogukulu', 'tõenäoliselt', 'vaevalt']), { topic: ['hädaabifond', 'intress', 'krediidi kulukuse määr', 'tagasimakse', 'püsimakse', 'tootlus', 'liitintress', 'osakaal'] }),
+      teach(tag(B.reading('c1_025_d_read2', 'Lugemine: vali lünka sobiv lause.', 'Loe artiklit. Lünkadesse 1–8 sobivad laused A–J, kaks lauset jääb üle. Küsimustele 9–10 vasta oma sõnadega.', 'Kolm protsenti, mis muudavad kõike', [
+        'Ühe hiljutise uuringu järgi ei suudaks peaaegu kolmandik Eesti leibkondadest katta ootamatut viiesajaeurost kulu ilma laenu võtmata või sõpradelt raha küsimata. (1) …… Ka keskmise ja kõrgema sissetulekuga perede seas on palju neid, kellel ei ole reservi, sest nende kulud on kasvanud sama kiiresti kui sissetulek. Majandusajakirjanik Mari Tamm nimetab seda elustiili inflatsiooniks: palga tõustes kolitakse suuremasse korterisse, ostetakse uuem auto ja tellitakse rohkem teenuseid, nii et säästmiseks ei jää endiselt midagi.',
+        '',
+        'Tamme sõnul on isikliku rahanduse kõige olulisem põhimõte väga lihtne, kuid raske järgida: maksa kõigepealt iseendale. See tähendab, et kohe palgapäeval kantakse kindel osa sissetulekust, näiteks kümme protsenti, säästukontole, ja alles ülejäänuga planeeritakse kuu kulud. (2) …… Esimene eesmärk peaks olema hädaabifond, mis katab vähemalt kolme kuni kuue kuu hädavajalikud kulud. Selline reserv aitab üle elada töökaotuse, haiguse või ootamatu remondi ilma kalli laenuta.',
+        '',
+        'Artikli teine osa käsitleb laenamist. Tamm märgib, et kõik laenud ei ole halvad. Kodulaen, mis võimaldab soetada eluaseme, on pikaajaline investeering, mille intress on tavaliselt suhteliselt madal. (3) …… Selle illustreerimiseks toob ajakirjanik näite. Kui osta tuhandeeurone telefon järelmaksuga, mille krediidi kulukuse määr on kolmkümmend protsenti aastas, ja maksta seda tagasi kahe aasta jooksul, maksab telefon lõpuks umbes tuhat kolmsada eurot. (4) …… Tamme sõnul sisaldab krediidi kulukuse määr lisaks intressile ka lepingutasu ja haldustasusid ning on seetõttu parem näitaja kui intressimäär üksi.',
+        '',
+        'Artikli kolmas osa räägib väikestest harjumustest. Paljud pered ei tea täpselt, kui palju nad kulutavad kohvile kaasa, toidu kojuvedule, voogedastusteenustele ja mobiilirakendustele. (5) …… Lisaks kulus toidu kojuvedule keskmiselt kakssada eurot kuus. Pärast analüüsi loobus pere kolmest tellimusest ja hakkas kojuvedu tellima ainult nädalavahetusel, mis vabastas kuus umbes sada viiskümmend eurot. (6) ……',
+        '',
+        'Tamme sõnul ei tähenda mõistlik rahakasutus kõigest loobumist ega pidevat kokkuhoidu, mis muudab elu kurvaks. (7) …… Ta soovitab vähemalt kord aastas vaadata üle kõik püsimaksed ja küsida iga kohta, kas see on endiselt vajalik.',
+        '',
+        'Lõpuks käsitleb artikkel pikaajalist säästmist. Kui inimene säästab kolmekümnendast eluaastast alates iga kuu sada eurot ja selle raha keskmine tootlus on viis protsenti aastas, on tal kuuekümne viie aastaselt kogunenud ligikaudu sada kümme tuhat eurot. Kui ta alustab sama summaga alles neljakümne viie aastaselt, koguneb vaid umbes nelikümmend tuhat eurot. Tamme sõnul näitab see liitintressi jõudu: aeg on säästmisel olulisem kui summa. (8) ……',
+        '',
+        '',
+        '**Laused (kaks jääb üle):** A Pigem on see teadlik valik: kulutada raha asjadele, mis on päriselt olulised, ja loobuda sellest, mis on muutunud lihtsalt harjumuseks. B Seetõttu soovitab Tamm võtta hädaabifondi loomiseks väikese tarbimislaenu. C Kui säästmine jäetakse kuu lõppu, ei jää sageli midagi üle, sest kulud kipuvad täitma kogu olemasoleva raha. D Ühe pere kolme kuu kulude analüüsist selgus, et nad maksid kuus üle saja euro tellimuste eest, millest pooli nad peaaegu ei kasutanud. E Uuringu autorite sõnul ei ole selle põhjuseks alati madal sissetulek. F Seetõttu ei tasu oodata hetke, mil sissetulek on suurem, vaid alustada kohe, isegi väikese summaga. G Kolmsada eurot lisakulu on rohkem kui neljandik algsest hinnast. H Kõige kindlam viis säästa on oodata, kuni palk on piisavalt suureks kasvanud. I Seevastu tarbimislaenud ja järelmaksud, millega ostetakse telefone, mööblit või puhkusereise, on sageli väga kallid. J Aastas teeb see tuhat kaheksasada eurot, millest piisaks juba arvestatava hädaabifondi loomiseks.',
+      ], [
+        ['Lünk 1', 'E'], ['Lünk 2', 'C'], ['Lünk 3', 'I'], ['Lünk 4', 'G'], ['Lünk 5', 'D'], ['Lünk 6', 'J'], ['Lünk 7', 'A'], ['Lünk 8', 'F'],
+        ['Miks kasutab autor näitena ootamatut 500-eurost kulu?', 'see näitab, kui paljudel pole reservi|isegi väike kulu on probleem'],
+        ['Mida tahab Tamm öelda, et aeg on säästmisel olulisem kui summa?', 'tasub alustada varakult|varane algus annab rohkem'],
+      ]), { task: 'R18', level: 1, harno: 'R2' }),
+        'Lugemine, 21 minutit (Harno C1 R2 vorm: 8 lünka, 10 lauset, kaks jääb üle; C1 plaan §8 p. 2; tunni eksaminurk): 12 min lugemist ja lünki, 3 min küsimusi 9–10, 6 min kontroll koos. Küsi iga lünga juures, mis seob lause eelmise ja järgmise lausega (seevastu, seetõttu, pigem). Üleliigsed B ja H on tekstiga vastuolus (laenu reservi jaoks ei soovitata; oodata ei tasu). Artikkel on KeeleSepa õppetekst, uuring ja ajakirjanik on väljamõeldud.'),
+      teach(O('est-c1-025', 'c1_025_d_chart'), 'Diagramm (väljamõeldud näidisandmed, õppeülesanne), 4 minutit: õppija ütleb järelduse — reservita on kõige rohkem noori (46 %), kõige vähem 45–64-aastaseid (29 %); üle 65-aastaste seas on reservita rohkem kui keskeas. Sama diagramm on mustandi ja kodutöö (Harno C1 W1) allikas.'),
+    ],
+    practice: [
+      teach(B.notice('c1_025_d_notice', 'Märka: arvulise info keel.', [
+        'Osa tervikust: ligi **kolmandik** leibkondadest · üle **neljandiku** hinnast · **iga kolmas** noor',
+        'Muutus: kulud kasvasid **viiendiku** võrra · fond **kahekordistus** · kulu vähenes **poole** võrra',
+        'Ligikaudsus: **ligikaudu** sada kümme tuhat · **üle** tuhande · **vähem kui** pool',
+        'Võrdlus: noorte seas on reservita inimesi palju, keskealiste seas **seevastu** vähem.',
+        'Tõlgendus: see **tähendab**, et … · arvud **näitavad**, et …',
+      ], 'full'), 'Reeglikast, 4 minutit. Kõik näited on artiklist ja diagrammist. Rõhuta: osa + seestütlev mitmus (kolmandik leibkondadest), muutus + omastav + võrra (viiendiku võrra). Kokkuvõttes (Harno C1 W1) on tõlgendus („see tähendab”) lubatud, oma arvamus mitte.'),
+      teach(purpose(tag(B.gaps('c1_025_p_numbers', 'Olukord ja konstruktsioon.', 'Ütle arvud sõnadega: täida lünk reeglikasti väljendiga. Viimases reas kirjuta lause oma eelarvest.', [
+        'Kolleeg küsib, kui suur osa peredest on reservita (32 %). — Ligi [kolmandik] peredest ei suudaks ootamatut kulu katta. (osa)',
+        'Telefon maksis 1000 eurot, järelmaksuga 1300. — Lisakulu on [üle] [neljandiku] algsest hinnast. (osa)',
+        'Sinu üür tõusis 500 eurolt 600 eurole. — Minu üür kasvas [viiendiku] võrra. (muutus)',
+        'Sõbra hädaabifond oli 1000 eurot, nüüd on 2000. — Tema hädaabifond [kahekordistus] aastaga. (muutus)',
+        'Pere vähendas kojuveo kulu 200-lt 100 eurole. — Kojuveo kulu vähenes [poole] võrra. (muutus)',
+        'Diagrammil: noortest on reservita 46 %, 45–64-aastastest 29 %. — Noorte seas on reservita palju, keskealiste seas [seevastu] [vähem kui] kolmandik. (võrdlus)',
+        'Kogunenud summa on 109 800 eurot. — Kuuekümne viie aastaselt on kogunenud [ligikaudu|umbes] sada kümme tuhat eurot. (ligikaudsus)',
+        'Ülemus küsib, mida näitab 34 % „ei” vastust. — See [tähendab], et [iga kolmas] vastaja ei saaks hakkama. (tõlgendus)',
+        'Sinu kord — sinu oma eelarvest: Umbes [kolmandik|pool|neljandik] minu sissetulekust kulub … (kirjuta terve lause endast)',
+      ], '', 'full', 'g_notice'), { task: 'G13', level: 2 }), 'Ütled numbrid nii, et kuulaja saab kohe aru, mida need tähendavad.'),
+      'Olukord + konstruktsioon (v6 G26), 9 minutit: vihjes on info liik (osa, muutus, võrdlus), vormi toodab õppija ise. Kontrolli osastavat mitmust (kolmandik peredest) ja „võrra”. „Sinu kord”: terve lause oma eelarvest (vastata võib ka üldiselt, kui ei soovi isiklikku jagada); see võib minna mustandisse. Need olukorrad lähevad ka õppija Harjutasse.'),
+      goalOf('g_read', noCorner(talkIn(O('est-c1-025', 'c1_025_p_mono'), 'Räägi 2 minutit artikli põhjal: miks on paljudel raske säästa ja mida autor soovitab? Too artiklist üks number ja oma näide.', 'Teemakaart: miks on raske säästa. Artikli peamine põhjus → üks väike harjumus, mis maksab palju (number artiklist) → autori nõuanne → minu näide.', 'Kuula: kas õppija annab artikli mõtte edasi täpselt (number, põhjus, nõuanne), ütleb arvud õigesti (kolmandik, viiendiku võrra, ligikaudu) ja eristab autori mõtet enda omast?'))),
+      roomy(draft('c1_025_p_draft', 'kokkuvõte diagrammist', 'Kirjuta diagrammi põhjal kokkuvõtte algus (6–8 lauset): üldistus ja kaks vanuserühma. Oma arvamust ära anna.', 'ülesande täitmine (üldistus esimeses lauses, peamised erinevused, mitte kõik numbrid järjest; arvamust ei ole)', ['ligi pooled', 'võrreldes … -ga', 'seevastu', 'see tähendab, et'], [6, 8], 'g_use')),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(withInstruction(O('est-c1-025', 'c1_025_p_bank'), 'Infolünk pangas, 7 minutit. Teil on eri andmed. Jagage infot, arvutage koos ja otsustage, kas autolaen on jõukohane.'), {
+        title: 'Pangas: kas autolaen on jõukohane?',
+        roleA: 'Oled pangatöötaja. Sinu andmed: laen 12 000 €, 5 aastat, tagasimakse umbes 260 € kuus, krediidi kulukuse määr umbes 10,5 %, kokku makstakse tagasi ligikaudu 15 800 € (laenu kogukulu); auto peab olema kaskokindlustusega (umbes 50 € kuus). Kliendi eelarvet sa ei tea. Küsi see välja ja ütle ausalt, mida numbrid tähendavad.',
+        roleB: 'Oled klient. Sinu andmed: palk 1400 € kuus, üür 500 €, muud kulud umbes 400 €, vanematele saadad 100 €. Säästud puuduvad. Vaevalt et saad autota tööle: buss sõidab kaks korda päevas. Kolleeg pakub ühist sõitu (kütus pooleks). Laenu tingimusi sa ei tea. Küsi need välja.',
+        phrasesA: 'Lihtsamalt öeldes maksate kokku …\nSee tähendab, et …\nKui suur osa teie palgast …?',
+        phrasesB: 'Minu palgast kulub umbes …\nMis on krediidi kulukuse määr?\nKas oleks mõistlikum …?',
+      })), 'Infolünk: kumbki teab ainult poolt pildist; otsus on hea ainult siis, kui numbrid on koos.'),
+      'infogap', ['Minu andmete järgi …', 'See on ligikaudu … ehk üle … sissetulekust.', 'Tõenäoliselt oleks mõistlikum …'],
+      'Arvutage koos, kui suur osa kliendi sissetulekust jääb pärast laenu ja kindlustust üle, ning sõnastage otsus koos ühe alternatiiviga.', { task: 'S05', fluency: true }),
+      'Põhiülesanne (infogap), 16 minutit: 1 min kaartide lugemist, 7 min vestlust, 3 min ühist otsust, siis vahetus (teine olukord: tarbimislaen 3000 € puhkusereisiks, kulukuse määr 18 %). Õnnestunud, kui mõlemad küsivad teise andmeid, arvutavad õigesti (laen + kindlustus ≈ 310 € = üle viiendiku palgast; reservi ei ole) ja otsus on kaalutletud koos alternatiiviga (ühine sõit, odavam kasutatud auto). Üks-ühele: klient oled sina.'),
+      goalOf('g_notice', exitTalk('c1_025_t_exit', 'Selgita 30–60 sekundiga üht laenu numbrit (nt krediidi kulukuse määr) ja ütle, mida see laenuvõtjale tähendab.', ['Number → mida see näitab → mida see tähendab inimese eelarvele (see tähendab, et …).'], 'Kas õppija ütleb numbri täpselt (protsent, osakaal) ja tõlgendab seda selgelt?', 'S11')),
+      selfCheck('c1_025_t_self', ['Valisin lünkadesse laused teksti loogika järgi ja oskan seda põhjendada.', 'Ütlesin arvud täpselt (kolmandik, viiendiku võrra, ligikaudu) ja tõlgendasin neid.', 'Jagasin infolüngas oma andmeid, küsisin teise omi ja tegime kaalutletud otsuse.'], 'Raha numbrites', 'Ma loen ja selgitan numbreid'),
+      tag(homeTask(homeLines(purpose(B.examWriting('c1_025_t_sumb', 'Kodus: kokkuvõte diagrammist (160–200 sõna).', `Lõpeta mustand: kirjelda diagrammi põhjal peamisi erinevusi vanuserühmade vahel ja tee üldistus. Oma arvamust ära anna. ${HARJUTA}`, 'kokkuvõte', { words: [160, 200] }), 'Harno C1 kirjutamise 1. osa: andmete kokkuvõte.'), 10)), { task: 'W16', main: true }),
+      writingRubric('c1_025_t_crit', 'Hindamisjuhend: kokkuvõte diagrammist (12 punkti).', 'Piiripealne näidis (7/12): kokkuvõte loetleb kõik numbrid järjest („18–29 54 ja 46, 30–44 66 ja 34 …”), ei too välja peamist erinevust (noorte reserv on kõige väiksem) ja lõpeb arvamusega („Noored peaksid rohkem säästma”). Hinnang: ülesanne 1, ülesehitus 2, sõnavara 2, grammatika 2 („kolmandik pered”). Mida parandada: üldistus esimeses lauses, kaks peamist erinevust, kolmandik + seestütlev, arvamust ei ole.'),
+    ],
+  }),
 };
 
 export const LESSONS = { ...LESSONS_A, ...LESSONS_B };

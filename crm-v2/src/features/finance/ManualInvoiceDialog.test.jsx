@@ -35,6 +35,25 @@ describe('ManualInvoiceDialog', () => {
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith({ id: 'inv-1' }, { note: { id: 'inv-1', text: 'sisemine' } }));
   });
 
+  it('warns before a school invoice to a student who pays the owner directly; a second press creates it anyway', async () => {
+    api.listStudents.mockResolvedValue([{ id: 's1', name: 'Anna', payerEmail: 'anna@example.ee' }]);
+    api.create.mockClear();
+    api.create.mockResolvedValue({ invoice: { id: 'inv-own' } });
+    const planRepository = { get: vi.fn(async () => ({ paysOwnerDirectly: true })) };
+    render(<ManualInvoiceDialog planRepository={planRepository} />);
+    fireEvent.click(screen.getByRole('button', { name: /Lisa arve/ }));
+    await screen.findByRole('option', { name: 'Anna' });
+    fireEvent.change(screen.getByLabelText('Õpilane'), { target: { value: 'Anna' } });
+    fireEvent.change(screen.getByLabelText('Kirjeldus'), { target: { value: 'Keeletunnid' } });
+    fireEvent.change(screen.getByLabelText('Summa (€)'), { target: { value: '100' } });
+    expect(await screen.findByTestId('manual-invoice-owner-direct')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Loo arve' }));
+    expect(await screen.findByText(/maksab otse omanikule \(kaardil/)).toBeInTheDocument();
+    expect(api.create).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Loo arve' }));
+    await waitFor(() => expect(api.create).toHaveBeenCalledWith(expect.objectContaining({ studentId: 's1' })));
+  });
+
   it('creates the invoice and downloads the real generated PDF', async () => {
     api.listStudents.mockResolvedValue([{ id: 's1', name: 'Anna', payerEmail: 'anna@example.ee' }]);
     api.create.mockResolvedValue({ invoice: { id: 'inv-pdf' } });

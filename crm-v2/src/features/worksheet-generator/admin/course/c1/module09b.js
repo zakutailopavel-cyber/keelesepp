@@ -1,7 +1,16 @@
 // C1 module 9, lessons est-c1-086…090 (see module09.js): crisis information and official communication, debate and
 // weighing arguments, punctuation in complex sentences, reference clarity and cohesion, progress check 9.
-import { B } from '../blocks.js';
+// Lessons 086–090 are v6 (docs/C1_V6_PLAN.md §8): 086 R1 (the old case, ten statements + three inferences), 087 a new
+// radio debate about filming council sessions (L1 + L2, heard once), 088 a new R2 text about a school-bus notice that
+// was misread (the comma rules come from it), 089 a new media programme about a news correction (L1 + L2, heard once;
+// the reference rules come from it); 090 the progress check (its speaking part 1 and 6 sentences are the parallel of
+// the cold task 081_d_cold / 081_d_coldw). The v3 lessons stay in OLD_B with every id.
+import { B, tag, teach } from '../blocks.js';
+import { homeTask } from '../stationBlocks.js';
+import { oldKit, withData, withInstruction, inLesson, purpose, withReview, mainTask, questions, homeLines, harjuta, revision, draft, exitTalk, selfCheck, planNote, writingRubric } from './v6kit.js';
 
+// ---- the v3 lessons 086–090 (2026-10): every block stays here with its id; the v6 lessons at the end of the file take
+// what they reuse (by id, O(lessonId, blockId)) and hide the rest in their old phase (retire)
 // texts of the Harno C1 progress check 090 (reading 1, listening)
 const READ_090 = [
   '**A** Mõnes riigis, näiteks Austraalias ja Belgias, on valimistel osalemine kohustuslik ning ilma mõjuva põhjuseta koju jääja peab maksma trahvi. Eestis on valimine vabatahtlik, kuid pärast iga madala aktiivsusega valimist kerkib avalikus arutelus taas üles küsimus, kas sund võiks olla lahendus. Pole ime, et ettepanek kõlab kõige valjemalt valimisõhtul, mil kaotajatel on vaja seletust ja võitjatel pole midagi kaotada. Kommentaatorite jaoks on see mugav teema, sest see kõlab otsustavalt ega nõua kelleltki erilist pingutust. Politoloog Taavi Sepp, kes on teemat aastaid uurinud, hoiatab siiski lihtsate vastuste eest. Ta meenutab, et sama ettepanek on Riigikogus korduvalt arutlusele tulnud, kuid jõudnud iga kord vaid komisjoni sahtlisse. Selle põhjuseks pole tema arvates poliitikute laiskus, vaid asjaolu, et küsimus on palju keerulisem, kui valimisõhtu loosungid lubavad. Tema sõnul põimuvad selles vaidluses faktid ja väärtused nii tihedalt, et vaidlejad räägivad sageli teineteisest mööda.',
@@ -37,7 +46,7 @@ const LISTEN_090 = [
   'Saatejuht: Volikogu arutab küsimust järgmisel kuul ja meie jälgime seda. Aitäh mõlemale!',
 ];
 
-export const LESSONS_B = {
+const OLD_B = {
   'est-c1-086': {
     title: 'Kriisiinfo ja ametlik kommunikatsioon',
     canDo: 'Ma tuvastan kriisiolukorras prioriteetse info, hindan ametliku sõnumi selgust ning koostan lühikese ja tegevusele suunatud teavituse.',
@@ -365,4 +374,516 @@ export const LESSONS_B = {
       B.selfcheck('c1_090_t_self', ['Ma võtan andmed kokku neutraalselt ja ilma oma arvamuseta.', 'Ma kirjutan institutsioonile põhjendatud arvamusloo.', 'Ma esinen 2 minutit tööga seotud teemal ja vastan küsimustele.', 'Ma võtan arutelus sõna, hoian seda ja annan edasi.'], 'Moodul 9 läbitud'),
     ],
   },
+};
+
+const V6_CUT = 'v6 C1 module 9 part 2 (2026-12-09): a 90-min lesson ≤ 14 blocks with one input; second inputs, drills, the translation task and the old grammar essays go to Harjuta / home (docs/C1_V6_PLAN.md §4, §8)';
+const CUT_CONTROL = 'v6 C1 control (2026-12-09): ONE sheet, ≤ 10 blocks, ≈ 55 min — Harno C1 reading part 1, the radio conversation (listening) and speaking part 1 (the parallel of the cold task 081_d_cold) + 6 sentences (parallel of 081_d_coldw); the data summary, the opinion text, the debate, reading part 2 and the language parts go to the lessons and Harjuta (docs/C1_V6_PLAN.md §3, §8)';
+const { O, retire } = oldKit(OLD_B, V6_CUT);
+const control = oldKit(OLD_B, CUT_CONTROL);
+const HARJUTA = harjuta(9);
+const goalOf = (goal, b) => ({ ...b, goal });
+// an exam part header of the control
+const PART = (id, skill, o) => ({ ...B.examPart(id, skill, o), goal: ['R', 'L'].includes(skill) ? 'g_read' : 'g_use' });
+// the in-class draft: 6–8 C1 sentences take ≈ 2 lines each, so the draft (the first part of the home text) fills its page
+const roomy = (b) => withData(b, { lines: 24 });
+// the exit as a 2-minute talk (Harno C1 S1 length) where the lesson has no other 2-minute monologue (v5 G3: C1 talk ≥ 120 s)
+const longExit = (b) => withData(b, { title: 'Väljumine: kaks minutit.', minSec: 90, maxSec: 120 });
+// C1 plan §8 p. 6: a home text in 086 and 087 (with 081, 082, 084 = 5 of 9); in 088 and 089 the voice message and
+// Harjuta are the homework and the text is optional
+const OPTIONAL = 'Kohustuslik: häälsõnum 1 min ja Harjuta. Kodutekst on valikuline.';
+// Harno C1 speaking part 1 in the control: monologue descriptors (as module 1, docs/review/c1-m01-review.md)
+const C1_SPEAKING = [
+  { name: 'Ülesande täitmine ja arutluskäik', max: 5, hint: 'seisukoht on selge, põhjendused ja näide on arendatud, vastuargument ja vastus kaaslase küsimusele on kaalutletud' },
+  { name: 'Sujuvus ja sidusus', max: 5, hint: 'räägib 2 minutit pikkade pausideta, sissejuhatus – arendus – kokkuvõte, sidendid on mitmekesised' },
+  { name: 'Sõnavara ja register', max: 5, hint: 'täpne ja nüansirikas (hinnang, pehmendus, kujund), sobib olukorraga, klišeesid ei ole' },
+  { name: 'Grammatika ja hääldus', max: 5, hint: 'keerukad laused on enamasti veatud, vead ei sega mõistmist, hääldus ja intonatsioon on loomulikud' },
+];
+
+const P086 = {
+  goal: 'parandatud versioon, juhtum joogivee reostusest (Harno C1 R1: väide ↔ lõik), kriisiteate keel (ära …-mata / ärge …; püsige; me ei tea veel, kui kaua …, kuid …; … võib …, sest …; järgmine teade tuleb …), kriisiteate mustand ja infolünk valla kriisimeeskonnas; kodus lühisõnum ja kodulehe teade.',
+  plan: [
+    '0–5: parandatud versioon (häälsõnumi, meediapäeviku või plaani kolm märgitud lauset) + avaküsimus: „Kust said sina viimati teada mõnest ohust — tormist, katkestusest, liiklusõnnetusest?”',
+    '5–9: tunni sõnad, kordamiseks vabatahtlik, usaldamatus, erand',
+    '9–29: juhtum (10 min lugemist), 10 väidet lõikudele A–D (Harno C1 R1) ja 3 järeldusküsimust; küsi, millise lause järgi õppija lõigu valis',
+    '29–33: halb ja hea kriisiteade (tabel juhtumi põhjal)',
+    '33–36: reeglikast: ära …-mata, ärge jooge, püsige, me ei tea veel …, kuid …, … võib …, sest …, järgmine teade tuleb',
+    '36–45: olukorrad + konstruktsioon (9 lünka), „Sinu kord”',
+    '45–53: kriisiteate mustand: lühisõnum ja kodulehe teate algus; tagasiside ainult sellele, kas tegevusjuhis on esimene',
+    '53–69: infolünk 7 min (kriisijuht ↔ kommunikatsioonispetsialist varjatud infoga), 2 min ühine lühisõnum, siis vahetus; abikaart / lisaväljakutse',
+    '69–74: väljumine: 2 minutit — mis teeb kriisiteatest hea teate',
+    '74–82: enesehinnang, kodutöö (kriisiteade 160–200 sõna, hindamisjuhend), Harjuta',
+    '82–90: puhver',
+  ],
+  short: 'juhtumist lõigud A–C ja väited 1–8, järeldusküsimus 12; tabelist 3 rida; vormiülesandest 6 rida; mustand ainult lühisõnum; infolünk 5 minutit ilma vahetuseta (kommunikatsioonispetsialist oled sina).',
+  extra: 'paarid saavad kolm halba teadet („Palume vältida vee tarbimist.”, „Olukord laheneb kindlasti homseks.”, „See on vale info, ärge uskuge.”) ja kirjutavad igaühe ümber: üks tegevusjuhiseks, üks ausaks ja üks ümberlükkamiseks koos põhjusega.',
+  errors: ['„ära joo keetmatu vett” → ära joo vett keetmata (-mata, mitte omadussõna)', '„ärge joo” → ärge jooge (teie-keeld: ärge + -ge)', '„me ei tea veel, kui kaua see kestab” on õige; „me ei tea veel kui kaua kestab see” → koma ja tavaline sõnajärg', '„pesemiseks võib vett kasutada, sest bakterid on ohtlik” → ohtlikud (ühildub)'],
+};
+const P087 = {
+  goal: 'parandatud versioon, raadiodebatt volikogu istungite ülekandest (kuulamine üks kord, Harno C1 L1 + L2), argumendi kaalumise keel (ühine alus; möönan, et …; tõsi küll, et …, ometi …; isegi kui …, kaalub … üles; kas teil on andmeid; mõlemad on nõus, et …, erimeelsus on selles, kas …), kokkuvõtte mustand ja debatt raamatukogu pühapäevadest; kodus debati kokkuvõte.',
+  plan: [
+    '0–5: parandatud versioon (kriisiteate kolm märgitud lauset) + avaküsimus: „Millal muutsid sina vaidluses oma arvamust — ja miks?”',
+    '5–9: tunni sõnad, kordamiseks huvirühm, kaaluma, sõltumatu',
+    '9–28: raadiodebatt: 2 min lünkade lugemist, salvestus ≈ 3,9 min üks kord, 10 lünka (1–3 sõna), kontroll koos',
+    '28–34: mida vaidlejad teevad: 14 küsimust (vastus oma sõnadega)',
+    '34–37: reeglikast: ühine alus, mööndus, kaalumine, tõendi küsimine, õiglane kokkuvõte',
+    '37–46: olukorrad + konstruktsioon (9 lünka), „Sinu kord”',
+    '46–54: debati kokkuvõtte mustand: esimene lõik; tagasiside ainult õiglusele (mõlemal poolel sama palju ruumi)',
+    '54–70: debatt 8 min (raamatukogu juhataja ↔ lugejate esindaja varjatud infoga), 1 min ühine alus, siis vahetus; abikaart / lisaväljakutse',
+    '70–75: väljumine: 2 minutit — kuidas kaaluda kaht head argumenti',
+    '75–83: enesehinnang, kodutöö (kokkuvõte 220–260 sõna, hindamisjuhend), Harjuta',
+    '83–90: puhver',
+  ],
+  short: 'debatt üks kord, lüngad 1–6; vaidlejate tabelist 5 rida; vormiülesandest 6 rida; mustand 4 lauset; debatt 5 minutit ilma vahetuseta (lugejate esindaja oled sina).',
+  extra: 'paarid saavad kolm väidet („Kodutöö tuleks koolis keelata.”, „Ühistransport peaks olema tasuta.”, „Kaugtöö on parem kui kontor.”); üks ütleb väite poolt ühe argumendi, teine vastab mööndusega („Tõsi küll, et …, ometi …”) ja kolmas võtab kokku: „Mõlemad on nõus, et …; erimeelsus on selles, kas …”.',
+  errors: ['„ma möönan, et sul on õigus, aga” → möönan, et …, ometi / kuid … (pärast möönmist tuleb oma seisukoht)', '„isegi kui see juhtub, läbipaistvus kaalub üle” → kaalub selle üles / on olulisem', '„kas teil on andmed” → kas teil on andmeid (eitus ja küsimus: osastav)', '„erimeelsus on selles, et kas” → erimeelsus on selles, kas …'],
+};
+const P088 = {
+  goal: 'parandatud versioon, artikkel koolibussi teatest, millest sai aru kahel viisil (Harno C1 R2: lause lünka 10 lausest), kirjavahemärgid keerukas lauses (koma kõrvallause ees ja mõlemal pool; ja / ning / või ees koma pole, aga / kuid / vaid ees on; võrdluse kui ilma komata; tsitaat „…,” ütles; koolon loetelu ja tsitaadi ees), teate mustand ja esitlus toimetuse koosolekul; kodus häälsõnum, teade soovi korral.',
+  plan: [
+    '0–5: parandatud versioon (debati kokkuvõtte kolm märgitud lauset) + avaküsimus: „Kas sinu emakeeles pannakse koma sinna, kus hingad, või kus lause muutub?”',
+    '5–9: tunni sõnad, kordamiseks taotlus, vaie, tingimus',
+    '9–30: tekst lünkadega (Harno C1 R2): 8 lünka, 10 lauset A–J, kaks jääb üle; 12 min lugemist ja valikut, küsimused 9–11 (3 min), kontroll koos (5 min) — miks I ja J ei sobi?',
+    '30–35: koma või mitte? (9 lauset tekstist, õppija sõnastab reegli ise)',
+    '35–38: reeglikast: kõrvallause, ja / vaid, võrdlus, tsitaat, koolon',
+    '38–47: olukorrad + konstruktsioon (9 lünka), „Sinu kord”',
+    '47–55: teate mustand: tagasiside ainult kirjavahemärkidele (kõrvallause mõlemal pool, ja ees pole koma)',
+    '55–71: esitlus 7 min (toimetaja ↔ noor ajakirjanik varjatud infoga), siis vahetus; abikaart / lisaväljakutse',
+    '71–76: väljumine: 2 minutit — kolm komareeglit koos näitega',
+    '76–84: enesehinnang, kodutöö (häälsõnum 1 min + Harjuta; teade 160–200 sõna soovi korral)',
+    '84–90: puhver',
+  ],
+  short: 'tekstist lüngad 1–6 ja küsimus 10; tabelist 4 rida; vormiülesandest 6 rida; mustand 4 lauset; esitlus 5 minutit ilma vahetuseta (noor ajakirjanik oled sina).',
+  extra: 'paarid kirjutavad sama lause kahel viisil nii, et tähendus muutub (nt „Lapsed, kes elavad kaugel, ja lasteaia rühmad sõidavad tasuta.” / „Lapsed, kes elavad kaugel ja käivad lasteaias, sõidavad tasuta.”) ja kaaslane ütleb, kes kummas lauses tasuta sõidab.',
+  errors: ['„teade mille vald saatis, oli segane” → teade, mille vald saatis, oli segane (koma mõlemal pool)', '„ta lubas tulla, ja tuli” → ta lubas tulla ja tuli (ja ees koma pole)', '„pikem, kui vana” → pikem kui vana (võrdlus ilma tegusõnata)', '„Vabandame”, ütles vallavanem → „Vabandame,” ütles vallavanem (koma jutumärkide sees)'],
+};
+const P089 = {
+  goal: 'parandatud versioon, raadiosaade uudise parandusest (kuulamine üks kord, Harno C1 L1 + L2; viitamise reegli tuletab õppija saatest), viiteselgus (kahe inimese puhul nimi või roll; viimane / esimene kirjas; „see” → nimeta asi; selline otsus; kes viitab lähimale), uudise mustand ja intervjuu segaselt rääkiva tunnistajaga; kodus häälsõnum, uudis soovi korral.',
+  plan: [
+    '0–5: parandatud versioon (teate või häälsõnumi kolm märgitud lauset) + avaküsimus: „Kas oled kunagi saanud sõnumi, millest ei saanud aru, kellest jutt on?”',
+    '5–9: tunni sõnad, kordamiseks faktiväide, kuulujutt, usaldamatus',
+    '9–27: raadiosaade: 2 min lünkade lugemist, salvestus ≈ 3,3 min üks kord, 10 lünka (1–3 sõna), kontroll koos',
+    '27–33: mida kõnelejad teevad: 14 küsimust (vastus oma sõnadega) — õppija sõnastab viitamise reegli ise, alles siis reeglikast',
+    '33–36: reeglikast: nimi või roll, viimane, nimeta asi, selline otsus, kes',
+    '36–45: olukorrad + konstruktsioon (9 lünka), „Sinu kord”',
+    '45–53: uudise mustand: tagasiside ainult viidetele (iga „ta” ja „see” on ühemõtteline)',
+    '53–69: intervjuu 7 min (reporter ↔ tunnistaja varjatud infoga), 1 min kolm lauset uudisesse, siis vahetus; abikaart / lisaväljakutse',
+    '69–74: väljumine: 2 minutit — kuidas rääkida nii, et kuulaja teab, kellest jutt on',
+    '74–82: enesehinnang, kodutöö (häälsõnum 1 min + Harjuta; uudis 160–200 sõna soovi korral)',
+    '82–90: puhver',
+  ],
+  short: 'saade üks kord, lüngad 1–6; kõnelejate tabelist 5 rida; vormiülesandest 6 rida; mustand 4 lauset; intervjuu 5 minutit ilma vahetuseta (tunnistaja oled sina).',
+  extra: 'paarid saavad kolm kahemõttelist lauset („Ema helistas tütrele, kui ta oli haige.”, „Juht kiitis kolleegi, sest ta oli hästi töötanud.”, „Hinnad tõusid ja palgad langesid. See on mure.”) ja kirjutavad igaühe kaheks selgeks versiooniks; kaaslane ütleb, kumba autor mõtles.',
+  errors: ['„Vallavanem kohtus klubi juhiga. Ta lubas …” → Klubi juht lubas … (kahe inimese puhul roll)', '„viimane ütles” raadios → nimi või roll (kuulaja ei saa tagasi vaadata)', '„See tekitas pahameelt.” → Remondi edasilükkamine tekitas pahameelt (nimeta asi)', '„ema ütles tütrele, et tema telefon” → et tütre telefon / et ema telefon'],
+};
+
+// the lesson 087 input: a NEW recording „…b” (Neurokõne) — a radio debate about filming council sessions (KeeleSepp
+// text; the municipalities and the people are invented)
+const DEBATE_087 = [
+  'Saatejuht: Tere õhtust, algab „Vaidlusruum”! Täna vaidleme selle üle, kas kõik volikogu istungid peaksid olema internetis otseülekandena ja salvestusena kõigile kättesaadavad. Poolt räägib Järveküla vallavolikogu liige Helen Rand, vastu Metsaküla vallavolikogu esimees Toomas Kivi. Reeglid on lihtsad: kumbki saab kaks minutit avasõnaks ja seejärel vastavad nad teineteisele. Helen, palun.',
+  'Helen: Aitäh. Minu põhiväide on lihtne: volikogu otsustab avaliku raha üle, seega peab avalikkus nägema, kuidas otsused sünnivad. Praegu ilmub istungist protokoll, kus on kirjas ainult hääletuse tulemus. Miks keegi poolt või vastu hääletas, jääb elanikule teadmata. Meie vallas alustasime ülekannetega eelmisel aastal. Esimesel kuul vaatas istungit keskmiselt sada kakskümmend inimest, mis on rohkem kui kõigil viimase viie aasta istungitel kokku kohal käinud. Tehniline kulu oli üks kaamera ja mikrofonid, kokku umbes kaks tuhat eurot.',
+  'Saatejuht: Toomas, teie kord.',
+  'Toomas: Kõigepealt tahan öelda, et läbipaistvuse vastu ei ole keegi. Kui ma Helenit õigesti mõistan, on tema peamine argument see, et elanik peab teadma, miks volinik nii hääletas. Sellega olen täiesti nõus. Küsimus on selles, kas kaamera on selleks parim vahend. Minu kogemus on, et kaamera muudab arutelu. Volinikud hakkavad pidama kõnesid valijatele, mitte otsima lahendust kolleegidega. Keeruline kompromiss sünnib sageli just istungi vaheajal, kus inimesed julgevad öelda: olgu, ma eksisin.',
+  'Helen: Aga see on ju täpselt see, mida avalikkus ei näe! Kui kompromiss sünnib koridoris, on see tagatoapoliitika.',
+  'Toomas: Ma ei räägi salajastest kokkulepetest. Lõplik otsus tehakse ikka istungil ja hääletatakse avalikult. Mul on ka teine mure. Mõnikord arutab volikogu üksiku elaniku muret, näiteks sotsiaaltoetust või maavaidlust. Kas see inimene peab nõustuma, et tema lugu jääb igaveseks internetti?',
+  'Saatejuht: Helen, kas see on teie arvates kaalukas vastuväide?',
+  'Helen: On küll, ja ma möönan, et selles on iva. Meie lahendus oli, et isikuandmetega punktid arutatakse kinniselt, nagu seadus niikuinii ette näeb. Ülejäänud osa on avalik. Mis puudutab kõnede pidamist kaamerale, siis isegi kui see mõnikord juhtub, kaalub läbipaistvuse kasu selle minu meelest üles. Pealegi näeb valija siis, kes räägib sisust ja kes ainult iseendast.',
+  'Toomas: Isegi kui see nii on, jääb küsimus kulude kohta. Väikese valla jaoks ei ole kaks tuhat eurot väike raha, ja keegi peab salvestisi ka haldama.',
+  'Helen: Kas teil on andmeid, kui palju see teie vallale tegelikult maksaks?',
+  'Toomas: Täpset arvutust meil veel ei ole. See on hinnang.',
+  'Saatejuht: Hea küll, võtan vahepeal kokku. Mõlemad on nõus, et elanik peab teadma, miks otsus tehti. Erimeelsus on selles, kas kaamera aitab seda või muudab arutelu pinnapealsemaks. Faktidest on Helenil vaatajate arv, Toomasel seni hinnang kulude kohta. Väärtustest kaalub Helen kõige rohkem läbipaistvust, Toomas arutelu kvaliteeti ja elaniku privaatsust. Lõpusõna, kumbki üks lause. Toomas?',
+  'Toomas: Proovime ülekandeid ühe aasta ja mõõdame siis, kas arutelu muutus.',
+  'Helen: Avalik raha, avalik arutelu — see on minu meelest demokraatia miinimum.',
+  'Saatejuht: Aitäh mõlemale! Kuulajad saavad oma arvamuse jätta saate kodulehel.',
+];
+
+// the lesson 088 input: a NEW R2 text (KeeleSepp; the municipality, the people and the numbers are invented) — the
+// punctuation rules of the lesson come from it (C1 plan §8 p. 4)
+const COMMA_088 = [
+  'Eelmise aasta augustis saatis Kaasiku vald peredele teate koolibussi uue korra kohta. Teates oli lause: „Koolibussiga sõidavad tasuta lapsed, kes elavad koolist kaugemal kui kolm kilomeetrit ja lasteaia rühmad.” (1) …… Mõned vanemad said aru, et tasuta sõit kehtib kõigile lasteaialastele, teised arvasid, et ka lasteaia rühmad peavad elama koolist kaugel.',
+  '',
+  'Esimesel koolinädalal jäi bussipeatusesse kakskümmend last, kelle vanemad olid teadet lugenud teisiti kui bussijuht. (2) …… Mitu vanemat pidi tööle hiljaks jääma, et lapsed ise kooli viia, ja valla telefon helises terve hommiku. Vallavanem palus vabandust ja lubas, et edaspidi läheb iga teade enne avaldamist keeletoimetajale.',
+  '',
+  'Keeletoimetajaks palgati osalise koormusega endine ajakirjanik Riin Saar. Tema esimene soovitus oli lihtne: pikka lauset ei ole mõtet päästa komadega, see tuleb jagada kaheks. (3) …… „Koolibussiga sõidavad tasuta lapsed, kes elavad koolist kaugemal kui kolm kilomeetrit. Tasuta sõidavad ka lasteaia rühmad.”',
+  '',
+  'Saare sõnul tekib enamik komavigu kõrvallause piiril. (4) …… Kui kõrvallause on lause keskel, eraldatakse see komaga mõlemalt poolt: „Teade, mille vald saatis, oli segane.” Paljud kirjutajad unustavad just teise koma. Erand on võrdlus: „kaugemal kui kolm kilomeetrit” koma ei vaja, sest kui järel ei ole tegusõna.',
+  '',
+  'Teine levinud viga on koma ja-sõna ees. (5) …… Seevastu aga, kuid ja vaid ees on koma alati vajalik. Kui sõnale „ja” eelneb lause sisse pandud kõrvallause, sulgeb koma selle kõrvallause, mitte ei ava uut: „Lapsed, kes elavad kaugel, ja lasteaia rühmad sõidavad tasuta.” Saare sõnul oleks just see üks koma augustis kakskümmend last peatusest ära päästnud.',
+  '',
+  'Kolmandana võttis Saar ette jutumärgid. Vallas oli kombeks kirjutada tsitaate inglise moodi või hoopis ilma jutumärkideta. (6) …… Kui tsitaadile järgneb saatelause, eraldatakse need komaga, mis jääb jutumärkide sisse: „Vabandame segaduse pärast,” ütles vallavanem.',
+  '',
+  'Kõik ametnikud ei olnud uuendustega rahul. Mõni leidis, et keeletoimetaja aeglustab tööd ja et elanikud ei loe teateid nii hoolikalt niikuinii. (7) …… Aasta jooksul ei tulnud vallale ühtegi kaebust teadete sõnastuse kohta, varem oli neid paarkümmend aastas. Ka infotelefonile helistati teadete pärast poole harvem, sest inimesed ei pidanud enam küsima, mida ametnik oli mõelnud.',
+  '',
+  'Saare sõnul ei ole kirjavahemärgid pedantide mänguasi, vaid lugeja teejuht. (8) …… Seepärast soovitab ta igal ametnikul lugeda oma teade enne saatmist valjusti ette: kus hääl teeb pausi, seal tasub vähemalt kontrollida, kas lause ehitus nõuab koma.',
+  '',
+  '**Laused (kaks jääb üle):** A Bussijuht keeldus neid peale võtmast, sest tema nimekirjas neid lapsi ei olnud. B Lause oli peaaegu korrektne, kuid sellest sai aru kahel viisil. C Nii kirjutas ta augustikuu lause ümber kahe lausena: D Eesti tekstis algavad jutumärgid all ja lõpevad üleval, nagu selleski artiklis. E Koma kirjutatakse selle sõna ette, millega kõrvallause algab, näiteks et, kui, sest, mis, kes ja kuigi. F Saar vastab neile arvudega. G Kui ja, ning, ega või või ühendavad kaht lauseosa, siis koma nende ette ei panda. H Koma näitab, kus üks mõte lõpeb ja teine algab, ning valesti pandud koma võib muuta lause tähendust. I Seetõttu otsustas vald koolibussi tasuta sõidu kõigile lastele kaotada. J Keeletoimetaja soovitas kirjutada võimalikult pikki lauseid, et teated näeksid ametlikumad välja.',
+];
+
+// the lesson 089 input: a NEW recording „…b” (Neurokõne) — a media programme about a news correction (C1 plan §8 p. 4:
+// the grammar lesson's input is a real text; the portal, the municipality and the people are invented)
+const MEDIA_089 = [
+  'Saatejuht: Tere! Saates „Meediapeegel” vaatame, kuidas uudised sünnivad ja miks need vahel valesti lähevad. Stuudios on uudisportaali lugejate esindaja Eva Lill ja sama portaali uudistetoimetaja Rein Mets. Eva, eelmisel nädalal avaldasite parandusteate, mis sai rohkem tähelepanu kui uudis ise. Mis juhtus?',
+  'Eva: Meie reporter kirjutas kohtumisest, kus vallavanem arutas spordiklubi juhiga uue spordihalli ehitamist. Uudises oli kaks lauset: „Vallavanem kohtus klubi juhiga. Ta lubas, et hall valmib kahe aasta pärast.” Enamik lugejaid sai aru, et lubaduse andis vallavanem.',
+  'Saatejuht: Aga tegelikult?',
+  'Eva: Tegelikult ütles seda klubi juht, ja temagi pigem lootis, kui lubas. Vallavanem oli kohtumisel väga ettevaatlik ja ütles ainult, et raha alles otsitakse.',
+  'Rein: Ja siis läks lahti. Opositsioon kirjutas samal päeval, et vallavanem jagab katteta lubadusi. Vallavanema nõunik helistas meile kaks korda.',
+  'Saatejuht: Rein, kuidas selline viga üldse tekib? Reporter ju teadis, kes mida ütles.',
+  'Rein: Just see ongi probleem. Kirjutaja teab, kellele „ta” viitab, ja seepärast ei näe ta oma tekstis kahemõttelisust. Lugejal seda teadmist ei ole. Eesti keeles ei ütle „ta” isegi seda, kas jutt on mehest või naisest, nii et kui lõigus on kaks inimest, on asesõna sageli lõks.',
+  'Saatejuht: Mis oleks olnud õige?',
+  'Eva: Kõige lihtsam on nimi või roll uuesti öelda: „Klubi juht lootis, et hall valmib kahe aasta pärast.” Kordus ei ole uudises viga, vaid selgus. Koolis õpetatakse, et sama sõna ei tohi korrata, aga uudises on segadus palju suurem patt kui kordus.',
+  'Rein: Teine võimalus on öelda „viimane” või „esimene”, kuid see sobib pigem kirjalikku ja ametlikku teksti. Raadios ei saa kuulaja tagasi kerida ega kontrollida, kes oli viimane.',
+  'Saatejuht: Kas „see” on samasugune lõks?',
+  'Eva: Isegi suurem. Samas uudises oli ka lause: „Volikogu kärpis eelarvet ja lükkas staadioni remondi edasi. See tekitas elanikes pahameelt.” Mis tekitas pahameelt, kas kärpimine või remondi edasilükkamine? Parem oleks olnud öelda „Remondi edasilükkamine tekitas pahameelt” või „Selline otsus tekitas pahameelt”, kui mõeldakse mõlemat.',
+  'Saatejuht: Mida te pärast seda juhtumit muutsite?',
+  'Rein: Toimetuses on nüüd lihtne reegel: kui eelmises lauses on nimetatud kaks inimest, ei alga järgmine lause sõnaga „ta”. Ja reporter küsib intervjuus alati üle: kes täpselt seda ütles ja kas see oli lubadus või lootus?',
+  'Eva: Lugejad kirjutasid meile, et parandusteade oli aus. Mõni kirjutas ka, et usaldab portaali nüüd rohkem kui enne. Viga tunnistada ei ole häbi, häbi on seda varjata.',
+  'Saatejuht: Ja vallavanem?',
+  'Rein: Vallavanem saatis meile lühikese kirja: „Aitäh, et parandasite. Halli raha otsime endiselt.”',
+  'Saatejuht: Aitäh teile mõlemale!',
+];
+
+export const LESSONS_B = {
+  'est-c1-086': retire('est-c1-086', {
+    title: 'Kriisiinfo ja ametlik kommunikatsioon',
+    canDo: 'Ma seon juhtumi väited lõikudega, sõnastan kriisiteate tegevusjuhisest alates (ära …-mata, ärge …; me ei tea veel …, kuid …; järgmine teade tuleb …), lepin infolüngas kolleegiga suuliselt kokku, mida elanikele öelda, ja kirjutan kodus 160–200-sõnalise teate.',
+    template: 'v4',
+    teacherPage: P086,
+    discover: [
+      teach(revision('c1_086_d_rev', 'est-c1-085', 'häälsõnumis, meediapäevikus või kaasavuse plaanis', 'G06'), `${planNote(P086)}\n„Parandatud versioon”: vt ploki juhend. Avaküsimus pärast seda: „Kust said sina viimati teada mõnest ohust — tormist, katkestusest, liiklusõnnetusest?”`),
+      tag(withReview(B.vocab('c1_086_d_vocab', 'Tunni sõnad.', ['kriisiteade — lühike ametlik teade ohu ja vajaliku tegevuse kohta', 'tegevusjuhis — lause mis ütleb mida inimene peab kohe tegema', 'teabetühimik — aeg mil ametlikku infot veel ei ole', 'kuulujutt — kinnitamata jutt mis levib suust suhu', 'ümber lükkama — näitama et väide ei ole tõsi', 'lühisõnum — telefoni saadetav lühike tekst', 'infotelefon — number kust saab kriisi ajal teavet', 'reostus — kahjulike ainete sattumine vette või pinnasesse', 'keetma — vett kuumutama kuni see mullitab', 'kanal — viis kuidas info inimesteni jõuab', 'mall — valmis tekstipõhi mida saab kiiresti täita', 'haavatav — kergesti kahju saav ja abi vajav']),
+        ['vabatahtlik', 'usaldamatus', 'erand']), { topic: ['kriisiteade', 'tegevusjuhis', 'teabetühimik', 'kuulujutt', 'ümber lükkama', 'lühisõnum', 'infotelefon', 'reostus', 'kanal', 'mall', 'haavatav'] }),
+      teach(tag(withInstruction(questions(O('est-c1-086', 'c1_086_d_read'), [
+        'Teade vastas küll seadustele, kuid kraanivee joojale ei olnud sellest esialgu kasu. [A]',
+        'Info jõudis elanikeni alles siis, kui paljud olid kraanivett juba tarvitanud. [A]',
+        'Hädaolukorras loevad inimesed tavaliselt ainult teksti algust. [A]',
+        'Kui ametlikku ja selget infot ei tule, hakkavad levima oletused. [B]',
+        'Pöörde tõi lühike sõnum, mis ütles ka, kust saab tasuta vett. [B]',
+        'Ka ebamugavat teadmatust on parem ausalt tunnistada kui varjata. [C]',
+        'Närvilisel inimesel on raske pikka ja keerulist teksti mõista. [C]',
+        'Liiga lootusrikas teade võib hiljem usaldust õõnestada. [C]',
+        'Ühest kanalist ei piisa, sest eri vanuses inimesed jälgivad eri kanaleid. [D]',
+        'Valla järeldused kriisist puudutasid nii keelt kui ka tehnikat. [D]',
+        'Miks kasvas segadus ka siis, kui elanikud helistasid infotelefonile? [vald ei olnud sinna infot andnud|ei osatud midagi kindlat öelda]',
+        'Mida tahab Saar öelda, kui lisab kuivalt, et järgmine kriis ei küsi, kas mallid on valmis? [valmistuda tuleb enne kriisi|kriis tuleb ootamatult]',
+        'Milline on Saare hoiak valla esimese teate suhtes ja millest see on näha? [kriitiline, nimetab seda klassikaliseks veaks|kriitiline]',
+      ]), 'Loe juhtumit kümme minutit. Millises lõigus (A–D) on väidete 1–10 mõte? Küsimustele 11–13 vasta oma sõnadega.'), { task: 'R17', level: 1, harno: 'R1' }),
+        'Lugemine, 20 minutit (Harno C1 R1 vorm, C1 plaan §8 p. 2; tunni eksaminurk): 10 min lugemist, 6 min väiteid, 3 min järeldusküsimusi. Väited on ümber sõnastatud (nt „õõnestama” = kahjustama) — õppija peab leidma mõtte, mitte sama sõna. Kontrollis küsi: millise lause järgi sa lõigu valisid? Küsimused 11–13 nõuavad järeldust: lase näidata tekstikohta. Juhtumi tekst on sama mis vanas c1_086_d_read (579 sõna, lõigud A–D); vana väidete tabel c1_086_d_paragraphs on peidetud. Väikelinn ja ekspert on väljamõeldud. Kordamissõnad (vabatahtlik, usaldamatus, erand) on infolünga kaartidel.'),
+      teach(tag(B.table('c1_086_d_better', 'Halb ja hea kriisiteade.', 'Mida juhtumi järgi teha teisiti? Kirjuta iga vea juurde parem lahendus juhtumi põhjal (1–5 sõna).', 'Mis läks valesti, Parem lahendus', [
+        'Kõige olulisem juhis oli teate viimases lõigus. | [tegevusjuhis esimeseks/alusta juhisega]',
+        'Teates oli kirjas „vältige vee tarbimist”. | [ära joo keetmata/ära joo kraanivett keetmata]',
+        'Teade ilmus esialgu ainult valla kodulehel. | [mitu kanalit korraga/lühisõnum ja raadio]',
+        'Teade oli kirjutatud ainult eesti keeles. | [mitmes keeles/ka vene ja inglise keeles]',
+        'Kuulujutule vastati ainult, et see on vale. | [ütle, mis on tõsi ja miks/selgita põhjust]',
+        'Teatest ei selgunud, millal tuleb uut infot. | [järgmise teate aeg/järgmine teade tuleb …]',
+      ], 'g_read'), { task: 'G02', level: 1 }), 'Halb ja hea, 4 minutit pärast lugemist: iga rida on juhtumist. Need read on infolünga ja kriisiteate karkass. Küsi lõpuks: millist kanalit kasutaks kriisis sinu pere vanim liige?'),
+    ],
+    practice: [
+      teach(B.notice('c1_086_d_notice2', 'Märka: kriisiteate keel.', [
+        'Keeld sinale: **ära** **joo** kraanivett **keetmata** (ära + käskiv; -mata = ilma keetmiseta).',
+        'Keeld ja käsk teile: **ärge** **jooge** · **püsige** siseruumides · **keetke** vett üks minut.',
+        'Ausus: **me** **ei** **tea** **veel**, kui kaua katkestus **kestab**, **kuid** anname teada iga päev kell kümme.',
+        'Ümberlükkamine põhjusega: pesemiseks **võib** vett kasutada, **sest** bakterid on ohtlikud ainult allaneelamisel.',
+        'Järgmine samm: **järgmine** **teade** **tuleb** homme kell kümme · **lisateave** infotelefonil.',
+      ], 'full'), 'Reeglikast, 3 minutit. Read on juhtumist. Rõhuta: ära + käskiva tüvi (ära joo), teile ärge + -ge (ärge jooge); -mata näitab, mida pole tehtud (keetmata, pesemata); „me ei tea veel, kui kaua …” — kaudne küsimus tavalise sõnajärjega; „võib …, sest …” = ümberlükkamine koos põhjusega. Lase õppijal öelda üks keeld kahel viisil: sinale ja teile.'),
+      teach(purpose(tag(B.gaps('c1_086_p_alert', 'Olukord ja konstruktsioon.', 'Iga rida on olukord, kus teatad ohust. Kirjuta lünka sobiv vorm. Viimane rida on sinu kord.', [
+        'Saadad majagruppi sõnumi joogivee reostusest. — [Ära] joo kraanivett [keetmata] (keetma) enne uut teadet. (keeld sinale)',
+        'Kirjutad valla kodulehele kõigile elanikele. — [Ärge] [jooge] (jooma) kraanivett enne, kui vald teatab, et see on ohutu. (keeld teile)',
+        'Teatad kooli nimel tormist lastevanematele. — [Püsige] (püsima) homme kella kahest kuueni siseruumides. (käsk teile)',
+        'Naaber küsib, millal elekter majja tagasi tuleb. — Me ei tea veel, kui kaua katkestus [kestab] (kestma), kuid anname teada iga kahe tunni järel. (ausus)',
+        'Majagrupis levib jutt, et ka pesta ei tohi. — Pesemiseks [võib] (võima) vett kasutada, sest bakterid on ohtlikud ainult allaneelamisel. (ümberlükkamine)',
+        'Lõpetad valla lühisõnumi elanikele. — Järgmine teade [tuleb] (tulema) homme kell kümme valla kodulehel ja raadios. (järgmine teade)',
+        'Teatad majagrupis, kust saab tasuta vett. — Tasuta joogivett [jagatakse] (jagama) kella kolmest koolimaja juures. (umbisikuline)',
+        'Selgitad eakale naabrile, miks vett tuleb keeta. — Keeda vett vähemalt üks minut, et bakterid [hukkuksid] (hukkuma). (eesmärk)',
+        'Sõber tahab kohe edasi saata hirmutava postituse. — [Ära] [jaga] (jagama) infot, mida ükski ametlik allikas pole kinnitanud. (keeld sinale)',
+        'Sinu kord — üks oht sinu kodukohas (torm, lumi, katkestus, reostus): [Ära …-mata …|Me ei tea veel …, kuid …|Järgmine teade tuleb …] … (kirjuta terve lause endast)',
+      ], '', 'full', 'g_notice'), { task: 'G03', level: 2 }), 'Kirjutad kriisis nii, et inimene teab kohe, mida teha.'),
+        'Olukord + konstruktsioon (v6 G26), 9 minutit: vihjes on rea nimi (keeld sinale, ausus, ümberlükkamine), sulgudes algvorm — vormi toodab õppija ise. Kontrolli ära / ärge + -ge, -mata-vormi, kaudse küsimuse sõnajärge (kui kaua katkestus kestab) ja eesmärgilauset tingivaga (et bakterid hukkuksid). „Sinu kord”: terve lause oma kodukoha ohust; see võib minna kriisiteatesse. Need olukorrad lähevad ka õppija Harjutasse.'),
+      tag(roomy(draft('c1_086_p_draft', 'kriisiteade', 'Talvel on pikk elektrikatkestus. Kirjuta valla nimel lühisõnum (kuni 50 sõna) ja kodulehe teate algus.', 'tegevusjuhis kõigepealt (esimene lause ütleb, mida teha — mitte taust ega põhjus)', ['ärge …', 'me ei tea veel', 'järgmine teade tuleb', 'lisateave'], [6, 8], 'g_use')), { task: 'W12' }),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(withInstruction(O('est-c1-086', 'c1_086_p_press'), 'Infolünk, 7 minutit. Valla kriisimeeskonnas teab kumbki pool infost. Pange kokku lühisõnum elanikele: tegevusjuhis, ausus, järgmine teade.'), {
+        title: 'Infolünk: talvine elektrikatkestus',
+        roleA: 'Oled valla kriisijuht. Torm lõhkus öösel alajaama ja 1200 majapidamist on ilma elektrita. Väljas on miinus viisteist kraadi. Elektrifirma ei oska veel öelda, kui kaua remont kestab. Koolimaja on soe (generaator) ja avatud kõigile kella kuueteistkümnest. Infotelefon töötab ööpäev läbi. Küsi kolleegilt, mida tema teab, ja kirjutage koos lühisõnum (kuni 50 sõna), mis algab tegevusjuhisega.',
+        roleB: 'Oled valla kommunikatsioonispetsialist. Sotsiaalmeedias levib kuulujutt, et katkestus kestab nädal ja vesi külmub torudes. Sul on nimekiri 40 üksi elavast eakast; vabatahtlik naabrivalve on valmis nende juurde minema. Kohalik omavalitsus saab teate tõlkida vene ja inglise keelde. Usaldamatus valla vastu on pärast eelmist kriisi suur, seega peab teade olema aus. Varjatud info: hooldekodu generaatori kütus jätkub ainult hommikuni. Ütle see alles siis, kui kolleeg küsib kõige haavatavamate kohta. Erand: hooldekodu teavitatakse telefoni teel, mitte lühisõnumiga.',
+        hiddenInfo: true,
+        phrasesA: 'Esimene lause peab ütlema, mida teha …\nMida me veel ei tea?\nKes on kõige haavatavamad?',
+        phrasesB: 'Sotsiaalmeedias väidetakse, et …\nLükkame selle ümber: …\nVarjatud mure on …',
+      })), 'Infolünk: kriisimeeskond paneb kokku teate, mis ütleb kohe, mida teha.'),
+      'infogap', ['Esimene lause on tegevusjuhis: …', 'Me ei tea veel …, kuid …', 'Järgmine teade tuleb …'],
+      'Leia varjatud info hooldekodu kohta ja otsusta koos, kes helistab ja millal; lisa lühisõnumisse üks lause, mis lükkab kuulujutu põhjusega ümber.', { task: 'S14', fluency: true }),
+        'Põhiülesanne (infogap), 16 minutit: 1 min kaartide lugemist, 7 min infovahetust, 2 min ühine lühisõnum kirja (kuni 50 sõna), siis vahetage rollid (teine olukord: suvine kuumalaine ja joogivee piirang; üks teab veefirma andmeid, teine elanike küsimusi; varjatud info: lasteaia kraanivesi on juba piiratud). Varjatud info (hooldekodu generaator) tuleb välja ainult siis, kui kriisijuht küsib haavatavate kohta — hea kriisijuht küsib. Õnnestunud, kui lühisõnum algab tegevusjuhisega, ütleb ausalt, mida ei teata, nimetab järgmise teate aja ja hooldekodule on oma samm. Kordamissõnad (vabatahtlik, usaldamatus, erand) on kommunikatsioonispetsialisti kaardil. Üks-ühele: kommunikatsioonispetsialist oled sina.'),
+      goalOf('g_notice', longExit(exitTalk('c1_086_t_exit', 'Räägi kaks minutit: mis teeb kriisiteatest hea teate? Too näide juhtumist ja oma kodukohast.', ['Esimene lause … → ära / ärge … → me ei tea veel …, kuid … → järgmine teade tuleb … → kanalid ja keeled …'], 'Kas õppija nimetab vähemalt kolm hea teate tunnust, toob näite juhtumist ja kasutab ära / ärge-vormi õigesti?', 'S11'))),
+      selfCheck('c1_086_t_self', ['Leidsin väidetele lõigu ja oskan näidata tõendavat lauset.', 'Kirjutasin kriisiteate, mis algab tegevusjuhisega (ära …-mata, ärge …, järgmine teade tuleb …).', 'Infolüngas leidsin varjatud info ja panime koos kokku lühisõnumi.'], 'Teade selge', 'Ma teavitan'),
+      writingRubric('c1_086_t_crit', 'Hindamisjuhend: kriisiteade (12 punkti).', 'Piiripealne näidis (7/12): teade on 180 sõna ja sisaldab kõiki fakte, kuid algab katkestuse põhjusega („Öise tormi tagajärjel tekkis alajaamas rike …”), tegevusjuhis on alles kolmandas lõigus, järgmise teate aega ei ole ja kuulujutule vastatakse „see ei vasta tõele”. Hinnang: ülesanne 1, ülesehitus 1, sõnavara 2, grammatika 3. Mida parandada: tegevusjuhis esimeseks, ümberlükkamine koos põhjusega, järgmise teate aeg.'),
+      tag(homeTask(homeLines(purpose(B.examWriting('c1_086_t_writeb', 'Kodus: kriisiteade elanikele (160–200 sõna).', `Lõpeta mustand: lühisõnum ja kodulehe teade — tegevusjuhis, ausus, ümberlükkamine, lisateave ja järgmise teate aeg. ${HARJUTA}`, 'kriisiteade', { words: [160, 200] }), 'Kodus kirjutad päris teate, mille järgi inimene oskab kohe tegutseda.'), 8)), { task: 'W12', main: true }),
+    ],
+  }),
+
+  'est-c1-087': retire('est-c1-087', {
+    title: 'Debatt ja argumentide kaalumine',
+    canDo: 'Ma saan ühe kuulamisega aru raadiodebatist ja sellest, mida vaidlejad teevad, arutlen debatis ja kaalun argumente (möönan, et …; isegi kui …, kaalub … üles; kas teil on andmeid?), võtan debati suuliselt õiglaselt kokku ja kirjutan kodus 220–260-sõnalise kokkuvõtte.',
+    template: 'v4',
+    teacherPage: P087,
+    discover: [
+      teach(revision('c1_087_d_rev', 'est-c1-086', 'kriisiteates või selle mustandis', 'G03'), `${planNote(P087)}\n„Parandatud versioon”: vt ploki juhend. Avaküsimus pärast seda: „Millal muutsid sina vaidluses oma arvamust — ja miks?”`),
+      tag(withReview(B.vocab('c1_087_d_vocab', 'Tunni sõnad.', ['avasõna — debati esimene sõnavõtt seisukoha esitamiseks', 'vastuväide — argument teise poole väite vastu', 'möönma — osaliselt nõustuma või tunnistama', 'kaalukas — tähtis ja arvestamist vääriv', 'üles kaaluma — olema tähtsam kui miski muu', 'läbipaistvus — võimalus näha kuidas otsused sünnivad', 'tagatoapoliitika — otsuste tegemine avalikkuse eest varjatult', 'protokoll — koosoleku ametlik kirjalik ülevaade', 'privaatsus — inimese õigus oma elu avalikkuse eest hoida', 'ühine alus — see milles mõlemad pooled on nõus', 'erimeelsus — punkt milles pooled ei ole nõus', 'lõpusõna — debati viimane lühike sõnavõtt']),
+        ['huvirühm', 'kaaluma', 'sõltumatu']), { topic: ['avasõna', 'vastuväide', 'möönma', 'kaalukas', 'üles kaaluma', 'läbipaistvus', 'tagatoapoliitika', 'protokoll', 'privaatsus', 'ühine alus', 'erimeelsus', 'lõpusõna'] }),
+      teach(tag(withData(B.listening('c1_087_d_debateb', 'Kuulamine: raadiodebatt „Vaidlusruum”.', 'Kuulad debatti ainult üks kord. Märgi kuulamise ajal märksõnad ja täida lüngad 1–3 sõnaga. Võid kasutada oma sõnu.', DEBATE_087, [
+        'Saate reeglite järgi saab kumbki vaidleja oma seisukoha esitamiseks avasõnaks [kaks minutit|2 minutit].',
+        'Praegu on volikogu istungi protokollis kirjas ainult [hääletuse tulemus|tulemus], mitte põhjendused.',
+        'Järvekülas vaatas istungit ülekannete esimesel kuul keskmiselt [sada kakskümmend|120] inimest.',
+        'Ülekannete tehniline kulu oli Järveküla vallas kokku umbes [kaks tuhat|2000] eurot kaamera ja mikrofonide eest.',
+        'Vastaspoole kogemuse järgi hakkavad volinikud kaamera ees pidama kõnesid [valijatele|valijatele, mitte kolleegidele].',
+        'Tema sõnul sünnib keeruline kompromiss sageli just istungi [vaheajal|pausil], kus julgetakse viga tunnistada.',
+        'Teine mure puudutab üksikut elanikku, kelle [sotsiaaltoetust|maavaidlust|muret] volikogu istungil arutab.',
+        'Järveküla lahenduse järgi arutatakse isikuandmetega punkte volikogus [kinniselt|kinnisel istungil], nagu seadus ette näeb.',
+        'Kui poolehoidja küsib kulude kohta andmeid, selgub, et vastasel on seni ainult [hinnang|oletus], mitte arvutus.',
+        'Saatejuhi kokkuvõtte järgi on mõlemad nõus, et elanik peab teadma, [miks otsus tehti|otsuse põhjusi].',
+      ], 'g_read'), { plays: 1 }), { task: 'L11', level: 1, harno: 'L1' }),
+        'Kuulamine, 19 minutit (Harno C1 L1, C1 plaan §8 p. 1: debatt 1×; tunni eksaminurk): 2 min — loe lüngad läbi ja ennusta vastuseid. Salvestus ≈ 3,9 min, kuulatakse üks kord. Siis 4 min lünki (lüngad 5–10 on ümber sõnastatud), kontroll koos: kumb vaidleja muutis debati jooksul oma seisukohta ja kui palju? Lünkades loe õigeks ka sama mõte oma sõnadega. Uus Neurokõne salvestis c1_087_d_debateb (vana juhtum c1_087_d_read on peidetud, plokk alles). Debatt on KeeleSepa õppetekst, vallad ja inimesed on väljamõeldud. Kordamissõnad (huvirühm, kaaluma, sõltumatu) on debati kaartidel.'),
+      teach(tag(B.table('c1_087_d_moves', 'Kuulamine: mida vaidlejad teevad?', 'Mida vaidleja või saatejuht teeb või arvab? Vasta kuuldu ja märkmete põhjal 1–5 sõnaga.', 'Küsimus, Vastus', [
+        'Miks ütleb vastaspool alguses, et läbipaistvuse vastu ei ole keegi? | [leiab ühise aluse/ei taha tunduda läbipaistvuse vastasena]',
+        'Mida teeb ta lausega „Kui ma Helenit õigesti mõistan …”? | [võtab vastase argumendi kokku/näitab, et kuulas]',
+        'Mida teeb poolehoidja sõnaga „tagatoapoliitika”? | [esitab terava vastuväite/kritiseerib koridorikokkuleppeid]',
+        'Milleks toob vastaspool näite sotsiaaltoetusest? | [uus argument privaatsusest/näitab riski elanikule]',
+        'Mida teeb poolehoidja, kui ütleb „ma möönan, et selles on iva”? | [möönab osaliselt/tunnistab vastuväite kaalu]',
+        'Kuidas kaalub poolehoidja kõnede pidamist kaamerale? | [läbipaistvus on olulisem/kasu kaalub kahju üles]',
+        'Miks küsib poolehoidja kulude kohta andmeid? | [nõuab tõendit/näitab, et väide on hinnang]',
+        'Mida teeb saatejuht vahekokkuvõttes? | [eraldab faktid ja väärtused/võtab õiglaselt kokku]',
+        'Kuidas erinevad kahe vaidleja lõpusõnad? | [katse vs põhimõte/üks pakub kompromissi]',
+        'Mida teeb saatejuht kohe alguses, kui kirjeldab debati reegleid? | [annab võrdse aja/teeb debati ausaks]',
+        'Mida tahab poolehoidja näidata vaatajate arvuga esimesel kuul? | [huvi on suur/ülekanded toimivad]',
+        'Milline on vastaspoole tegelik hoiak läbipaistvuse suhtes? | [poolt, kuid kahtleb vahendis/nõus eesmärgiga]',
+        'Miks rõhutab vastaspool, et ta ei räägi salajastest kokkulepetest? | [lükkab süüdistuse ümber/kaitseb end]',
+        'Mida teeb poolehoidja lausega, et valija näeb, kes räägib ainult iseendast? | [pöörab vastuväite enda kasuks/lisab argumendi]',
+      ], 'g_read'), { task: 'L12', level: 2 }), 'Vaidlejate tegevus (Harno C1 L2 mõte, avatud vastusega), 6 minutit: küsimused küsivad, mida kõneleja teeb või arvab, mitte sõna salvestusest; sisuliselt õige vastus oma sõnadega on õige. Õppija sõnastab siin kaalumise võtted ise, alles siis tuleb reeglikast.'),
+    ],
+    practice: [
+      teach(B.notice('c1_087_d_notice2', 'Märka: argumendi kaalumine.', [
+        'Ühine alus: läbipaistvuse **vastu** **ei** **ole** **keegi**; küsimus on **selles**, **kas** kaamera aitab.',
+        'Mööndus: **ma** **möönan**, **et** selles on iva · **tõsi** **küll**, et ülekanne maksab, **ometi** …',
+        'Kaalumine: **isegi** **kui** see juhtub, **kaalub** läbipaistvuse kasu selle **üles**.',
+        'Tõendi küsimine: **kas** **teil** **on** **andmeid**, kui palju see maksaks? · see on **hinnang**, mitte fakt.',
+        'Õiglane kokkuvõte: **mõlemad** **on** **nõus**, et …; **erimeelsus** **on** **selles**, kas …',
+      ], 'full'), 'Reeglikast, 3 minutit. Read on debatist. Rõhuta: mööndus ei ole alla andmine — pärast „möönan, et …” tuleb oma seisukoht (ometi, kuid); „kaalub üles” + osastav/omastav (kaalub selle üles); „kas teil on andmeid” — küsimuses osastav; kokkuvõttes „erimeelsus on selles, kas …” (mitte „et kas”). Lase õppijal võtta kaaslase seisukoht kokku ühe lausega „Mõlemad on nõus, et …”.'),
+      teach(purpose(tag(B.gaps('c1_087_p_weigh', 'Olukord ja konstruktsioon.', 'Iga rida on olukord vaidluses. Kirjuta lünka sobiv vorm. Viimane rida on sinu kord.', [
+        'Kolleeg ütleb koosolekul, et kaugtöö rikub meeskonna. — [Isegi] [kui] see vahel juhtub, [kaalub] (kaaluma) paindlikkuse kasu selle üles. (kaalumine)',
+        'Naaber kritiseerib uut parklat ja tal on osaliselt õigus. — [Möönan] (möönma), et parkla võtab rohelust, kuid liiklus muutub ohutumaks. (mööndus)',
+        'Väitled kooli hoolekogus telefonikeelu üle. — Telefonide vastu ei ole keegi; küsimus on [selles] (see), kas need segavad tundi. (ühine alus)',
+        'Vastane esitab väite kulude kohta ilma allikata. — Kas teil on [andmeid] (andmed), et kulu on nii suur? (tõend)',
+        'Juhid arutelu ja võtad seisukohad kokku. — [Mõlemad] on nõus, et liiklus on probleem; [erimeelsus] on selles, kuidas seda lahendada. (kokkuvõte)',
+        'Tahad näidata, et kuulasid vastast hoolikalt. — Kui ma teid õigesti [mõistan] (mõistma), on teie peamine mure müra. (ümbersõnastus)',
+        'Vastaspool esitab oma arvamuse faktina. — See on [hinnang] (hindama), mitte fakt, mida saaks kontrollida. (eristamine)',
+        'Lõpusõnas pakud volikogule kompromissi. — [Proovime] (proovima) uut korda ühe aasta ja mõõdame siis tulemust. (ettepanek)',
+        'Tunnistad, et vastasel on hea punkt, aga jääd oma juurde. — Tõsi küll, et ülekanne maksab, [ometi] on avalikkus olulisem. (vastandus)',
+        'Sinu kord — üks vaidlus, milles sina osalesid kodus, tööl või koolis: [Möönan, et …, ometi …|Isegi kui …, kaalub … üles|Mõlemad on nõus, et …] … (kirjuta terve lause endast)',
+      ], '', 'full', 'g_notice'), { task: 'G08', level: 2 }), 'Vaidled nii, et kaalud argumente, mitte ei korda oma seisukohta.'),
+        'Olukord + konstruktsioon (v6 G26), 9 minutit: vihjes on rea nimi (kaalumine, mööndus, tõend), sulgudes algvorm — vormi toodab õppija ise. Kontrolli „isegi kui …, kaalub … üles”, möönma + et-lause, küsimuse osastavat (andmeid) ja „erimeelsus on selles, kas”. „Sinu kord”: terve lause oma elust; see võib minna debatti. Need olukorrad lähevad ka õppija Harjutasse.'),
+      tag(roomy(draft('c1_087_p_draft', 'debati kokkuvõte', 'Kirjuta kohalikule lehele raadiodebati kokkuvõtte algus (6–8 lauset): mõlema poole põhiargument ja ühine alus.', 'õiglus (mõlemal poolel on sama palju ruumi ja vastase väide on edasi antud täpselt)', ['mõlemad on nõus', 'erimeelsus on selles', 'möönis', 'kaalub üles'], [6, 8], 'g_use')), { task: 'W17' }),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(withInstruction(O('est-c1-087', 'c1_087_t_moderate'), 'Debatt, 8 minutit. Kas linna raamatukogu peaks pühapäeviti olema iseteenindus ilma töötajata? Kaaluge argumente ja nimetage lõpus ühine alus.'), {
+        title: 'Debatt: raamatukogu pühapäeval ilma töötajata?',
+        roleA: 'Oled raamatukogu juhataja ja oled poolt. Faktid: küsitluse järgi tahaks pühapäeval tulla 60 % lugejatest; iseteeninduse süsteem (kaart, kaamerad, laenutusautomaat) maksab 8000 eurot üks kord, töötaja pühapäevane palk maksaks 15 000 eurot aastas; naaberlinnas on süsteem töötanud kaks aastat ilma vargusteta. Mööna vähemalt üks vastase argument, küsi tõendit ja kaalu, mis on olulisem.',
+        roleB: 'Oled sõltumatu lugejate esindaja ja oled vastu. Raamatukogu ei ole ainult laenutus: eakad vajavad abi e-teenustega ja noorte huvirühm vajab täiskasvanut. Küsi, kas iseteenindus on kõigile ligipääsetav. Varjatud info: eelmisel kuul jäi lugemissaalis üks eakas lugeja haigeks ja raamatukoguhoidja kutsus kiirabi. Ütle see alles siis, kui juhataja küsib, mida töötaja teeb peale laenutamise.',
+        hiddenInfo: true,
+        phrasesA: 'Küsitluse järgi …\nMöönan, et …, ometi …\nMida töötaja teeb peale laenutamise?',
+        phrasesB: 'Raamatukogu ei ole ainult …\nKas teil on andmeid, et …?\nIsegi kui …, kaalub … üles.',
+      })), 'Debatt: kaalud argumente ja leiad ühise aluse.'),
+      'debate', ['Möönan, et …, ometi …', 'Isegi kui …, kaalub … üles.', 'Mõlemad oleme nõus, et …'],
+      'Leia vastase varjatud info, mööna seda avalikult ja paku lahendus (nt pühapäeval üks vabatahtlik või valvenupp), millega ühine alus kasvab.', { task: 'S19', fluency: true }),
+        'Põhiülesanne (debate), 16 minutit: 1 min kaartide lugemist, 8 min debatti (avasõna 1 min kummalgi, siis vastused), 1 min ühine alus ja erimeelsus ühe lausega, siis vahetage rollid (teine teema: kas kooli söökla peaks kaks päeva nädalas pakkuma ainult taimetoitu; kokk ↔ lapsevanem; varjatud info: pool toidust jääb neil päevil praegu järele). Varjatud info (kiirabi) tuleb välja ainult siis, kui juhataja küsib töötaja tegelikku rolli — hea vaidleja küsib. Õnnestunud, kui mõlemad möönavad vähemalt korra, üks küsib tõendit ja lõpus on ühine alus. Kordamissõnad (huvirühm, kaaluma, sõltumatu) on kaartidel. Üks-ühele: lugejate esindaja oled sina.'),
+      goalOf('g_notice', longExit(exitTalk('c1_087_t_exit', 'Räägi kaks minutit: kuidas kaaluda kaht head argumenti? Too näide raadiodebatist või oma debatist.', ['Mõlemal poolel on hea punkt: … → möönan, et …, ometi … → isegi kui …, kaalub … üles → seepärast …'], 'Kas õppija möönab, kaalub („kaalub üles”, „olulisem kui”) ja jõuab järelduseni, mitte ei korda ainult oma seisukohta?', 'S11'))),
+      selfCheck('c1_087_t_self', ['Kuulsin debatist põhiinfo ja vaidlejate võtted ühe kuulamisega.', 'Kaalusin argumente (möönan, et …; isegi kui …, kaalub … üles; kas teil on andmeid?).', 'Debatis leidsin varjatud info ja sõnastasime ühise aluse.'], 'Argumendid kaalutud', 'Ma kaalun'),
+      writingRubric('c1_087_t_crit', 'Hindamisjuhend: debati kokkuvõte (12 punkti).', 'Piiripealne näidis (7/12): kokkuvõte on 240 sõna, kuid poolehoidja argumentidele kulub kolm lõiku ja vastasele üks lause, vastase privaatsusargumenti ei mainita ning järeldus on hinnang („Helen võitis selgelt”). Hinnang: ülesanne 1, ülesehitus 2, sõnavara 2, grammatika 2 („erimeelsus on selles, et kas”, „kaalub üle seda”). Mida parandada: mõlemale poolele sama palju ruumi, kõik põhiargumendid, kaalutud järeldus koos põhjusega.'),
+      tag(homeTask(homeLines(purpose(B.examWriting('c1_087_t_writeb', 'Kodus: debati kokkuvõte (220–260 sõna).', `Lõpeta mustand: kummagi poole kaks argumenti, ühine alus, erimeelsus ja sinu kaalutud järeldus põhjusega. ${HARJUTA}`, 'kokkuvõte', { words: [220, 260] }), 'Harno C1 kirjutamise 2. osa mõte: arutlev tekst, mis kaalub mõlemat poolt.'), 10)), { task: 'W17', main: true }),
+    ],
+  }),
+
+  'est-c1-088': retire('est-c1-088', {
+    title: 'Grammatika: kirjavahemärgid keerukas lauses',
+    level: 'C1',
+    canDo: 'Ma valin artikli lünkadesse laused teksti loogika järgi, panen keerukas lauses komad lause ehituse järgi (kõrvallause mõlemal pool, ja ees mitte, vaid ees alati, võrdluses mitte), kirjutan tsitaadi ja loetelu õigete märkidega ning esitlen toimetuses komareegleid näidetega.',
+    template: 'v4',
+    teacherPage: P088,
+    discover: [
+      teach(revision('c1_088_d_rev', 'est-c1-087', 'debati kokkuvõttes või selle mustandis', 'G05'), `${planNote(P088)}\n„Parandatud versioon”: vt ploki juhend. Avaküsimus pärast seda: „Kas sinu emakeeles pannakse koma sinna, kus hingad, või kus lause muutub?”`),
+      tag(withReview(B.vocab('c1_088_d_vocab', 'Tunni sõnad.', ['kirjavahemärk — märk mis näitab lause ehitust näiteks koma või koolon', 'kõrvallause — lause osa mis algab näiteks sõnaga et või kes', 'pealause — lause põhiosa mis võib olla ka üksinda', 'saatelause — lause mis ütleb kes tsitaadi ütles', 'tsitaat — kellegi täpsed sõnad jutumärkides', 'koolon — kaks punkti üksteise all enne loetelu või tsitaati', 'mõttekriips — pikk kriips mis eraldab lisamõtte', 'kahemõtteline — kahel viisil mõistetav', 'keeletoimetaja — inimene kes parandab teksti keele ja märgid', 'pedant — inimene kes nõuab ülemäärast täpsust', 'teejuht — see mis näitab õiget teed', 'valjusti — kuuldava häälega']),
+        ['taotlus', 'vaie', 'tingimus']), { topic: ['kirjavahemärk', 'kõrvallause', 'pealause', 'saatelause', 'tsitaat', 'koolon', 'mõttekriips', 'kahemõtteline', 'keeletoimetaja', 'pedant', 'teejuht'] }),
+      teach(tag(B.reading('c1_088_d_read2', 'Lugemine: vali lünka sobiv lause.', 'Tekstist on välja jäetud kaheksa lauset. Vali igasse lünka lause A–J; kaks jääb üle. Küsimustele 9–11 vasta oma sõnadega.', 'Üks koma ja kakskümmend last', COMMA_088.join('\n'), [
+        ['Lünk 1', 'B'], ['Lünk 2', 'A'], ['Lünk 3', 'C'], ['Lünk 4', 'E'], ['Lünk 5', 'G'], ['Lünk 6', 'D'], ['Lünk 7', 'F'], ['Lünk 8', 'H'],
+        ['Miks oli augustikuu lause halb, kuigi selles polnud suurt viga?', 'sellest sai aru kahel viisil|oli kahemõtteline'],
+        ['Miks oleks üks koma pärast „kolm kilomeetrit” augustikuu lause selgeks teinud?', 'see oleks sulgenud kõrvallause|siis oleks selge, et lasteaia rühmad on eraldi'],
+        ['Mida tahab Saar öelda, kui nimetab kirjavahemärke lugeja teejuhiks?', 'märgid aitavad lauset õigesti mõista|koma näitab, kus mõte lõpeb'],
+      ]), { task: 'R18', level: 1, harno: 'R2' }),
+        'Lugemine, 21 minutit (Harno C1 R2 vorm: 8 lünka, 10 lauset, kaks jääb üle; C1 plaan §8 p. 2 ja p. 4: grammatikatunni sisend on sisuline tekst): 12 min lugemist ja lünki, 3 min küsimusi 9–11, 6 min kontroll koos. Küsi iga lünga juures, mis seob lause eelmise ja järgmisega (lause — kahel viisil; ümber kahe lausena — koolon ja tsitaat; ametnikud polnud rahul — Saar vastab arvudega). Üleliigsed I ja J on tekstiga vastuolus (vald ei kaotanud tasuta sõitu; Saar soovitas lauseid jagada). Uus KeeleSepa tekst (vana grammatikakäsitlus c1_088_d_read on peidetud, plokk alles); vald ja inimesed on väljamõeldud. Kordamissõnad (taotlus, vaie, tingimus) on esitluse kaartidel.'),
+      teach(tag(B.table('c1_088_d_comma', 'Koma või mitte?', 'Kas lauses on koma (või mitu) ja miks? Vasta teksti põhjal 1–5 sõnaga.', 'Lause tekstist, Koma? Miks?', [
+        'Lapsed elavad koolist kaugemal kui kolm kilomeetrit. | [ei, võrdlus/võrdluse kui ilma komata]',
+        'Teade, mille vald saatis, oli segane. | [kaks, kõrvallause keskel/mõlemal pool kõrvallauset]',
+        'Lapsed, kes elavad kaugel, ja lasteaia rühmad sõidavad tasuta. | [jah, kõrvallause lõpeb/koma sulgeb kõrvallause]',
+        'Vallavanem palus vabandust ja lubas toimetamist. | [ei, ja ühendab/ja ees koma pole]',
+        'Kirjavahemärgid ei ole mänguasi, vaid lugeja teejuht. | [jah, vaid ees/vaid ees alati]',
+        '„Vabandame segaduse pärast,” ütles vallavanem. | [jah, tsitaat ja saatelause/koma jutumärkide sees]',
+        'Nii kirjutas ta lause ümber kahe lausena: „…” | [koolon, enne tsitaati/koolon tsitaadi ees]',
+        'Mõned vanemad said aru, et tasuta sõit kehtib kõigile. | [jah, et ees/kõrvallause algab]',
+        'Jäi kakskümmend last, kelle vanemad lugesid teadet teisiti kui bussijuht. | [kelle ees jah, kui ees ei/kõrvallause ja võrdlus]',
+      ], 'g_read'), { task: 'G02', level: 1 }), 'Koma või mitte, 5 minutit pärast lugemist: kõik laused on tekstist. Õppija sõnastab reegli ise (miks siin koma on või ei ole), alles siis tuleb reeglikast. Küsi lõpuks: kumb reegel on sinu emakeeles teistsugune?'),
+    ],
+    practice: [
+      teach(B.notice('c1_088_d_notice2', 'Märka: koma lause ehituse järgi.', [
+        'Koma **kõrvallause** ees: vald teatab, et … · lapsed, kes … · sest, mis, kuigi, kui (tingimus).',
+        'Kui **kõrvallause** on lause keskel, on kaks koma: teade, mille vald saatis, oli segane.',
+        '**ja**, ning, ega, või ees koma pole: palus vabandust ja lubas … (v.a kui koma sulgeb kõrvallause).',
+        'aga, kuid, **vaid** ees on koma alati: ei ole mänguasi, vaid teejuht.',
+        '**võrdlus** ilma tegusõnata koma ei saa: kaugemal kui kolm kilomeetrit · **tsitaat**: „Vabandame,” ütles … · **koolon** loetelu ja tsitaadi ees.',
+      ], 'full'), 'Reeglikast, 3 minutit. Read on tekstist. Rõhuta: eesti koma käib lause ehituse, mitte hingamise järgi; kõrvallause keskel on kaks koma (teine ununeb kõige sagedamini); ja ees koma ei ole — erand on ainult siis, kui see koma sulgeb kõrvallause; vaid / kuid / aga ees alati; „kui” võrdluses ilma tegusõnata koma ei saa; tsitaadi koma jääb jutumärkide sisse. Lase õppijal kirjutada üks lause oma töö e-kirjast ja öelda, miks iga koma seal on.'),
+      teach(purpose(tag(B.gaps('c1_088_p_comma', 'Olukord ja konstruktsioon.', 'Iga rida on olukord, kus kirjutad teadet. Kirjuta lünka koma, koolon või kriips (–), kui märki pole vaja. Viimane rida on sinu kord.', [
+        'Kirjutad vanematele teadet koolibussi kohta. — Vald teatab [,] et buss väljub alates esmaspäevast kell seitse. (kõrvallause ees)',
+        'Kirjeldad valla kodulehel, kes sõidab tasuta. — Lapsed [,] kes elavad kaugel [,] ja lasteaia rühmad sõidavad tasuta. (kõrvallause keskel)',
+        'Võrdled kolleegile kaht marsruuti. — Uus marsruut on pikem [–] kui vana, kuid see on lastele ohutum. (võrdlus)',
+        'Teatad naabritele bussi muudatusest. — Buss ei peatu enam kiriku juures [,] vaid sõidab otse kooli. (vaid ees)',
+        'Kirjutad volikogu koosoleku protokolli. — Vallavanem vabandas [–] ja lubas teated edaspidi enne avaldamist toimetada. (ja ees)',
+        'Tsiteerid kohalikus uudises vallavanemat. — „Vabandame segaduse pärast [,]” ütles vallavanem raadiole. (tsitaat)',
+        'Kirjutad taotluse juhendisse, mida lisada. — Taotlusele lisage kaks dokumenti [:] isikut tõendav dokument ja elukoha tõend. (loetelu)',
+        'Selgitad sõbrale, miks laps peatusse jäi. — Laps jäi peatusse [,] sest bussijuhi nimekirjas teda ei olnud. (sest ees)',
+        'Kirjutad kooli uudiskirja vaide kohta. — Kuigi vaie esitati hilja [,] vaatas vald selle siiski läbi. (kõrvallause järel)',
+        'Sinu kord — üks teade või sõnum, mille sina hiljuti kirjutasid: [… , et …|… , kes … , …|… , vaid …] … (kirjuta terve lause endast ja pane märgid)',
+      ], '', 'full', 'g_notice'), { task: 'G05', level: 2 }), 'Paned komad nii, et lugeja saab lausest aru ühel viisil.'),
+        'Olukord + konstruktsioon (v6 G26), 9 minutit: vihjes on rea nimi (kõrvallause ees, keskel, ja ees, võrdlus), lünka läheb märk või kriips. Kontrolli teist koma kõrvallause lõpus, ja / vaid vahet, võrdlust ilma komata ja tsitaadi koma jutumärkide sees. „Sinu kord”: terve lause oma sõnumist või e-kirjast; õppija ütleb iga koma põhjuse. Need olukorrad lähevad ka õppija Harjutasse.'),
+      tag(roomy(draft('c1_088_p_draft', 'teade vanematele', 'Kirjuta kooli nimel teade bussi uue sõiduplaani kohta (6–8 lauset): kes sõidab, millal, mis muutus ja tsitaat direktorilt.', 'kirjavahemärgid (kõrvallause mõlemal pool koma, ja ees koma pole, tsitaat „…,” ütles)', ['et', 'kes …,', 'vaid', '„…,” ütles'], [6, 8], 'g_use')), { task: 'W15' }),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(withInstruction(O('est-c1-088', 'c1_088_t_explain'), 'Esitlus, 7 minutit. Tutvustad toimetuse koosolekul kolme komareeglit. Noor ajakirjanik kahtleb. Vasta talle näidetega.'), {
+        title: 'Esitlus: kolm komareeglit toimetusele',
+        roleA: 'Oled maakonnalehe vastutav toimetaja. Esitle kolm reeglit koos näitega: 1) kõrvallause keskel kaks koma („Teade, mille vald saatis, oli segane.”), 2) ja ees koma pole, vaid ees alati, 3) tsitaat „…,” ütles. Tõend: Kaasiku vallas ei tulnud pärast toimetamist aasta jooksul ühtegi kaebust (varem paarkümmend). Vasta kahtlustele rahulikult ja küsi, kas kolleegi tekstiga on mõni arusaamatus juhtunud.',
+        roleB: 'Oled noor ajakirjanik. Ütled: „Ma panen koma sinna, kus lugedes peatun!” ja „Inglise keeles käib ja ette koma!” Sinu arvates loevad lugejad niikuinii ainult pealkirja. Varjatud info: eelmisel nädalal puudus sinu uudises tsitaadi lõpust jutumärk ja lugejad arvasid, et sinu enda lause („taotlus on mõttetu ja vaie lootusetu”) ütles vallavanem; vald nõudis parandust. Ütle see alles siis, kui toimetaja küsib arusaamatuste kohta. Tingimus: tunnista viga ainult siis, kui toimetaja ei naera sinu üle.',
+        hiddenInfo: true,
+        phrasesA: 'Esimene reegel on …\nVaata seda lauset: …\nKas sinu tekstiga on juhtunud arusaamatusi?',
+        phrasesB: 'Ma panen koma sinna, kus peatun!\nInglise keeles on teisiti …\nOlgu, ma tunnistan, et …',
+      })), 'Esitlus: tutvustad komareegleid näidetega ja vastad kahtlejale.'),
+      'presentation', ['Esimene reegel on …', 'Vaata: „…” — siin on koma, sest …', 'Tõendiks: …'],
+      'Leia ajakirjaniku varjatud juhtum, kirjuta tema tsitaadilause koos temaga õigesti ja ütle, mida üks puuduv märk lugejale tähendas.', { task: 'S15', fluency: true }),
+        'Põhiülesanne (presentation, esitlus ja küsimused), 16 minutit: 1 min kaartide lugemist, 7 min esitlust koos küsimustega, siis vahetage rollid (teine olukord: firma sisekommunikatsiooni juht tutvustab e-kirjade reegleid, kauaaegne müügijuht arvab, et koma on ajaraisk; varjatud info: tema kirja „Klient, kes maksis hilja ja ei vastanud saab allahindluse” mõistis raamatupidaja valesti). Varjatud info (puuduv jutumärk) tuleb välja ainult siis, kui toimetaja küsib arusaamatuste kohta — hea esitleja küsib. Õnnestunud, kui igal reeglil on näide, tõendiks on arv ja ajakirjaniku lause kirjutatakse koos õigeks. Kordamissõnad (taotlus, vaie, tingimus) on ajakirjaniku kaardil. Üks-ühele: noor ajakirjanik oled sina.'),
+      goalOf('g_notice', longExit(exitTalk('c1_088_t_exit', 'Räägi kaks minutit: millised on kolm komareeglit, mida eesti keeles kõige sagedamini eksitakse? Too iga reegli kohta näide.', ['Esimene reegel: kõrvallause … → näiteks … → teiseks ja / vaid … → kolmandaks tsitaat …'], 'Kas õppija selgitab koma lause ehituse (mitte pausi) järgi ja toob iga reegli juurde näite?', 'S11'))),
+      selfCheck('c1_088_t_self', ['Valisin lünkadesse laused teksti loogika järgi ja oskan öelda, miks kaks lauset ei sobi.', 'Panin komad lause ehituse järgi (kõrvallause mõlemal pool, ja ees mitte, vaid ees alati).', 'Esitluses tõin igale reeglile näite ja leidsin kahtleja varjatud juhtumi.'], 'Komad õiges kohas', 'Ma toimetan'),
+      teach(tag(homeTask(homeLines(purpose(B.examWriting('c1_088_t_writeb', 'Kodus: häälsõnum; teade vanematele soovi korral (160–200 sõna).', `${OPTIONAL} Häälsõnum kolleegile: kolm komareeglit koos näitega. ${HARJUTA}`, 'teade', { words: [160, 200] }), 'Häälsõnum on selle tunni kodutöö; teade on lisaharjutus.'), 8)), { task: 'W15', main: true }), 'Üks-ühele: häälsõnum saadetakse õpetajale; teate asemel võib õppija toimetada oma töökoha päris teate.'),
+      writingRubric('c1_088_t_crit', 'Hindamisjuhend: teade vanematele (12 punkti).', 'Piiripealne näidis (7/12): teade on 175 sõna ja kogu info on olemas, kuid kahes kõrvallauses puudub teine koma („Bussid, mis sõidavad Kaasikule on uued.”), ja ees on kolm koma ning tsitaadi koma on jutumärkide taga. Hinnang: ülesanne 2, ülesehitus 2, sõnavara 2, grammatika 1 (kirjavahemärgid segavad mõistmist). Mida parandada: kõrvallause mõlemale poole koma, ja eest koma ära, tsitaat „…,” ütles.'),
+    ],
+  }),
+
+  'est-c1-089': retire('est-c1-089', {
+    title: 'Grammatika: viiteselgus ja tekstiline sidusus',
+    level: 'C1',
+    canDo: 'Ma saan meediasaatest ühe kuulamisega aru, leian tekstist kahemõttelised viited ja parandan need (kahe inimese puhul nimi või roll; „see” asemel asi nimega; selline otsus), küsin intervjuus segaselt rääkivalt tunnistajalt üle ja kirjutan uudise, kus iga viide on selge.',
+    template: 'v4',
+    teacherPage: P089,
+    discover: [
+      teach(revision('c1_089_d_rev', 'est-c1-088', 'teates, häälsõnumis või teate mustandis', 'G06'), `${planNote(P089)}\n„Parandatud versioon”: vt ploki juhend. Avaküsimus pärast seda: „Kas oled kunagi saanud sõnumi, millest ei saanud aru, kellest jutt on?”`),
+      tag(withReview(B.vocab('c1_089_d_vocab', 'Tunni sõnad.', ['viitama — näitama millele või kellele sõna vastab', 'asesõna — sõna mis asendab nimisõna näiteks ta või see', 'kahemõttelisus — võimalus mõista lauset kahel viisil', 'parandusteade — väljaande teade oma vea parandamisest', 'lugejate esindaja — inimene kes vastab lugejate kaebustele', 'katteta lubadus — lubadus mille täitmiseks pole raha ega plaani', 'opositsioon — volikogu liikmed kes ei ole võimul', 'kärpima — vähendama näiteks eelarvet', 'edasi lükkama — hilisemaks jätma', 'tagasi kerima — salvestist algusesse tagasi keerama', 'üle küsima — uuesti küsima et täpselt aru saada', 'tunnistaja — inimene kes nägi sündmust oma silmaga']),
+        ['faktiväide', 'kuulujutt', 'usaldamatus']), { topic: ['viitama', 'asesõna', 'kahemõttelisus', 'parandusteade', 'lugejate esindaja', 'katteta lubadus', 'opositsioon', 'kärpima', 'edasi lükkama', 'üle küsima', 'tunnistaja'] }),
+      teach(tag(withData(B.listening('c1_089_d_mediab', 'Kuulamine: saade „Meediapeegel”.', 'Saade mängib ainult üks kord. Kirjuta kuulamise ajal märksõnad ja täida lüngad 1–3 sõnaga, ka oma sõnadega.', MEDIA_089, [
+        'Uudis rääkis kohtumisest, kus vallavanem ja klubi juht arutasid uue [spordihalli] ehitamist.',
+        'Uudise teise lause järgi pidi hall valmima [kahe aasta pärast|kahe aastaga], nagu keegi lubas.',
+        'Enamik lugejaid sai uudisest aru, et lubaduse halli kohta andis [vallavanem].',
+        'Tegelikult rääkis halli valmimisest [klubi juht|spordiklubi juht], ja temagi pigem lootis.',
+        'Opositsioon süüdistas vallavanemat samal päeval [katteta lubadustes|katteta lubaduste jagamises].',
+        'Toimetaja sõnul ei märka reporter oma kahemõttelisust, sest ta [teab|teadis], kellele asesõna viitab.',
+        'Lugejate esindaja meelest on uudises segadus palju suurem patt kui sama sõna [kordus|kordamine].',
+        'Raadios ei sobi sõna „viimane” hästi, sest kuulaja ei saa salvestist [tagasi kerida|kontrollida].',
+        'Teises lauses jäi selgusetuks, kas pahameelt tekitas kärpimine või staadioni [remondi edasilükkamine|edasilükkamine].',
+        'Uue reegli järgi küsib reporter intervjuus üle, kas öeldu oli lubadus või [lootus].',
+      ], 'g_read'), { plays: 1 }), { task: 'L11', level: 1, harno: 'L1' }),
+        'Kuulamine, 18 minutit (Harno C1 L1, C1 plaan §8 p. 1 ja p. 4: grammatikatunni sisend on sisuline tekst): 2 min — loe lüngad läbi ja ennusta vastuseid. Salvestus ≈ 3,3 min, kuulatakse üks kord. Siis 4 min lünki (lüngad 5–10 on ümber sõnastatud), kontroll koos: miks reporter ise viga ei märganud? Lünkades loe õigeks ka sama mõte oma sõnadega. Uus Neurokõne salvestis c1_089_d_mediab (vana grammatikakäsitlus c1_089_d_read on peidetud, plokk alles; vanade lugude tegelasi lehel enam ei ole). Saade on KeeleSepa õppetekst, portaal, vald ja inimesed on väljamõeldud. Kordamissõnad (faktiväide, kuulujutt, usaldamatus) on intervjuu kaartidel.'),
+      teach(tag(B.table('c1_089_d_who', 'Kuulamine: mida kõnelejad teevad?', 'Mida lugejate esindaja, toimetaja või vallavanem teeb või arvab? Vasta märkmete põhjal 1–5 sõnaga.', 'Küsimus, Vastus', [
+        'Miks tsiteerib lugejate esindaja uudise kaht lauset sõna-sõnalt? | [näitab viga/et kuulaja kuuleks kahemõttelisust]',
+        'Mida annab ta mõista, öeldes, et klubi juht pigem lootis, kui lubas? | [lubadust polnud/sõna oli liiga tugev]',
+        'Milleks räägib toimetaja nõuniku telefonikõnedest? | [näitab tagajärgi/viga oli tõsine]',
+        'Kuidas selgitab toimetaja, miks reporter viga ei märganud? | [kirjutaja teab, lugeja ei tea]',
+        'Mida soovitab lugejate esindaja koolireegli „ära korda” asemel? | [korda nime või rolli/selgus enne ilu]',
+        'Miks peab toimetaja sõna „viimane” raadios halvaks? | [kuulaja ei saa tagasi kerida]',
+        'Milleks toob lugejate esindaja teise näite sõnaga „see”? | [ka see on lõks/teine viitamise oht]',
+        'Kuidas hindab lugejate esindaja parandusteadet ja selle mõju? | [aus/suurendas usaldust]',
+        'Mida näitab vallavanema lühike kiri toimetusele? | [ta oli rahul/raha pole veel leitud]',
+        'Mida tähendab toimetaja lause „Ja siis läks lahti”? | [algas suur kära/tekkis poliitiline tüli]',
+        'Mida rõhutab toimetaja, kui ütleb, et „ta” ei näita isegi sugu? | [eesti keeles on oht suurem/asesõna ei aita]',
+        'Mida muudab toimetuse uus reegel reporteri töös? | [kohustab üle küsima/„ta” ei tule kahe inimese järel]',
+        'Miks peab lugejate esindaja vea varjamist häbiks? | [usaldus kaob/ausus on tähtsam]',
+        'Miks pidas lugejate esindaja kordust uudises paremaks kui ilusat stiili? | [selgus on tähtsam/segadus on suurem patt]',
+      ], 'g_read'), { task: 'L12', level: 2 }), 'Kõnelejate tegevus (Harno C1 L2 mõte, avatud vastusega), 6 minutit pärast kuulamist (C1 plaan §8 p. 4): õppija sõnastab siin viitamise reeglid ise — kahe inimese puhul nimi või roll, „see” asemel asi, raadios „viimane” ei sobi —, alles siis tuleb reeglikast. Sisuliselt õige vastus oma sõnadega on õige.'),
+    ],
+    practice: [
+      teach(B.notice('c1_089_d_notice2', 'Märka: kes on „ta” ja mis on „see”?', [
+        'Kaks inimest — korda nime või rolli: vallavanem kohtus klubi juhiga. Klubi juht lootis … · linnapea kohtus ministriga. **Minister** lubas …',
+        'Kirjas võib „esimene / **viimane**”: … kohtus klubi juhiga; viimane lootis, et … (raadios mitte).',
+        '„See” asemel nimeta asi (-mine): remondi edasilükkamine · raamatukogu **sulgemine** tekitas pahameelt.',
+        'Kui mõeldakse mõlemat: **selline** otsus / selline olukord tekitas pahameelt.',
+        'Kõrvallause viitab lähimale: vallavanem kohtus klubi juhiga, **kes** lootis … (kes = klubi juht).',
+      ], 'full'), 'Reeglikast, 3 minutit. Read on saatest. Rõhuta: eesti „ta” ei näita sugu, seega kahe inimese puhul on asesõna lõks; kordus on uudises selgus, mitte viga; „see” asemel nimisõna (-mine-tuletis: edasilükkamine, sulgemine); kes / mis viitab lähimale nimisõnale. Lase õppijal muuta oma eelmise kodutöö üks „ta” või „see” nimeks või rolliks.'),
+      teach(purpose(tag(B.gaps('c1_089_p_ref', 'Olukord ja konstruktsioon.', 'Iga rida on olukord, kus räägid kahest inimesest või asjast. Kirjuta lünka selge viide. Viimane rida on sinu kord.', [
+        'Kirjutad uudist linnapea ja ministri kohtumisest. — Linnapea kohtus ministriga. [Minister] lubas toetust järgmisel aastal. (roll)',
+        'Teed protokolli direktori ja õpetaja vestlusest. — Direktor ja õpetaja arutasid tunniplaani; [viimane] soovis rohkem aega. (kahest teine, kirjas)',
+        'Kirjutad aruannet valla otsustest. — Vald kärpis eelarvet ja sulges raamatukogu. Raamatukogu [sulgemine] (sulgema) tekitas pahameelt. (nimeta asi)',
+        'Räägid raadios naabrite tülist. — Naaber laenas teisele naabrile auto ja [laenaja] (laenama) sai selle katkisena tagasi. (roll)',
+        'Kirjutad sõbrale, miks pere eelarve on pingeline. — Hinnad tõusid ja palgad jäid samaks. [Selline] olukord teeb paljud pered murelikuks. (kogu mõte)',
+        'Kirjutad uudise kohtumisest. — Vallavanem kohtus klubi juhiga, [kes] lootis halli valmimist kahe aasta pärast. (kõrvallause)',
+        'Toimetad kolleegi lauset „Ema ütles tütrele, et tema telefon on katki.” — Ema ütles tütrele, et [tütre] (tütar) telefon on katki. (omastav)',
+        'Tunnistaja ütleb, et keegi tõstis häält ja midagi kukkus. — Kes täpselt [karjus] (karjuma): kas juht või klient? (täpsustav küsimus)',
+        'Kirjutad pressiteate. — Ettevõte ostis vana maja ja remontis selle. [Remont] (remontima) kestis kaks aastat. (nimeta asi)',
+        'Sinu kord — üks lugu sinu elust, kus on kaks inimest: [… kohtus …-ga. Roll / nimi …|… , kes …|Selline …] … (kirjuta kaks lauset endast)',
+      ], '', 'full', 'g_notice'), { task: 'G09', level: 2 }), 'Kirjutad nii, et lugeja teab alati, kellest või millest jutt on.'),
+        'Olukord + konstruktsioon (v6 G26), 9 minutit: vihjes on rea nimi (roll, nimeta asi, kogu mõte), sulgudes algvorm — vormi toodab õppija ise. Kontrolli -mine-tuletist (sulgemine), omastavat (tütre telefon), kes-lause viidet lähimale ja täpsustavat küsimust. „Sinu kord”: kaks lauset oma elust; kaaslane ütleb, kas iga „ta” on selge. Need olukorrad lähevad ka õppija Harjutasse.'),
+      tag(roomy(draft('c1_089_p_draft', 'uudis kohtumisest', 'Kirjuta valla lehele lühiuudise algus kohtumisest, kus osales kaks inimest (6–8 lauset): kes mida ütles, lootis või lubas.', 'viite selgus (iga „ta” ja „see” on ühemõtteline; kahe inimese puhul nimi või roll)', ['… juht', 'viimane', 'selline otsus', ', kes'], [6, 8], 'g_use')), { task: 'W15' }),
+    ],
+    transfer: [
+      teach(mainTask(purpose(inLesson(withData(withInstruction(O('est-c1-089', 'c1_089_t_explain'), 'Intervjuu, 7 minutit. Reporter küsitleb poes juhtunu tunnistajat, kes räägib segaselt. Küsi üle, kuni on selge, kes mida tegi.'), {
+        title: 'Intervjuu: mis juhtus kaupluses?',
+        roleA: 'Oled kohaliku portaali reporter. Elektroonikapoes oli tüli ja üks inimene sai haiget. Pead kirjutama kolm lauset uudisesse ja iga väide peab olema selge (kes, mida, kellele). Tunnistaja räägib „ta” ja „see”. Küsi iga kord üle: „Kes täpselt? Kas klient või turvatöötaja?” Eralda faktiväide oletusest ja küsi, kas keegi filmis.',
+        roleB: 'Oled tunnistaja. Räägid segaselt: „Ta tahtis seda tagastada, aga ta ei lubanud. Siis ta lükkas seda ja see kukkus talle jalale.” Tegelikkus: klient tahtis telerit tagastada, turvatöötaja palus oodata juhatajat, klient lükkas riiulit ja riiul kukkus turvatöötaja jalale. Ütle selgelt ainult siis, kui reporter küsib üle. Varjatud info: filmisid kõike telefoniga ja video lükkab ümber sotsiaalmeedia kuulujutu, et turvatöötaja lõi klienti. Ütle see alles siis, kui reporter küsib, kas keegi filmis. Usaldamatus: alguses kardad, et reporter moonutab su sõnu.',
+        hiddenInfo: true,
+        phrasesA: 'Kes täpselt seda tegi?\nKas te mõtlete klienti või turvatöötajat?\nKas keegi filmis?',
+        phrasesB: 'Ta tahtis seda …\nAa, ma mõtlen klienti …\nMul on tegelikult video …',
+      })), 'Intervjuu: küsid üle, kuni iga „ta” ja „see” on selge.'),
+      'interview', ['Kes täpselt …?', 'Kas te mõtlete … või …?', 'Kui ma õigesti mõistan, siis klient …'],
+      'Leia varjatud video, kirjuta uudisesse kolm lauset, kus pole ühtegi kahemõttelist „ta”, ja üks lause, mis lükkab kuulujutu ümber.', { task: 'S01', fluency: true }),
+        'Põhiülesanne (interview), 16 minutit: 1 min kaartide lugemist, 7 min intervjuud, 1 min kolm lauset uudisesse, siis vahetage rollid (teine olukord: koolihoovis kukkus jalgrattur; tunnistaja räägib „ta sõitis talle otsa”; tegelikult sõitis vanem õpilane noorema õpilase rattale otsa; varjatud info: koolikaamera salvestis on olemas). Varjatud info (video) tuleb välja ainult siis, kui reporter küsib — hea reporter küsib. Õnnestunud, kui uudise kolmes lauses on iga tegija nimetatud rolliga, faktiväide ja oletus on lahus ning kuulujutt on ümber lükatud. Kordamissõnad (faktiväide, kuulujutt, usaldamatus) on kaartidel. Üks-ühele: tunnistaja oled sina.'),
+      goalOf('g_notice', longExit(exitTalk('c1_089_t_exit', 'Räägi kaks minutit: kuidas rääkida ja kirjutada nii, et kuulaja teab alati, kellest jutt on? Too näide saatest.', ['Kui on kaks inimest … → näiteks spordihalli uudis … → „see” asemel … → raadios ei sobi …'], 'Kas õppija selgitab, miks „ta” on eesti keeles lõks, toob saatest näite ja kasutab ise rolle selgelt?', 'S11'))),
+      selfCheck('c1_089_t_self', ['Kuulsin saatest põhiinfo ja kõnelejate seisukohad ühe kuulamisega.', 'Parandasin kahemõttelised viited (nimi või roll, asi nimega, selline otsus).', 'Intervjuus küsisin üle ja leidsin varjatud info.'], 'Viited selged', 'Ma viitan selgelt'),
+      teach(tag(homeTask(homeLines(purpose(B.examWriting('c1_089_t_writeb', 'Kodus: häälsõnum; uudis kohtumisest soovi korral (160–200 sõna).', `${OPTIONAL} Häälsõnum kolleegile: mis poes juhtus — iga tegija rolliga. ${HARJUTA}`, 'uudis', { words: [160, 200] }), 'Häälsõnum on selle tunni kodutöö; uudis on lisaharjutus.'), 8)), { task: 'W15', main: true }), 'Üks-ühele: häälsõnum saadetakse õpetajale; uudise asemel võib õppija toimetada oma vana kodutöö viited selgeks.'),
+      writingRubric('c1_089_t_crit', 'Hindamisjuhend: uudis kohtumisest (12 punkti).', 'Piiripealne näidis (7/12): uudis on 180 sõna ja faktid on õiged, kuid kolmes kohas algab lause sõnaga „ta”, kuigi eelmises lauses on kaks inimest, ja kahes kohas viitab „see” tervele lõigule. Hinnang: ülesanne 2, ülesehitus 1 (viiteahel katkeb), sõnavara 2, grammatika 2. Mida parandada: kahe inimese puhul roll või nimi, „see” asemel asi nimega (edasilükkamine, otsus).'),
+    ],
+  }),
+
+  'est-c1-090': control.retire('est-c1-090', {
+    title: 'Kontroll 9: lugemine, kuulamine ja rääkimine (Harno C1)',
+    assessment: true,
+    template: 'v4',
+    canDo: 'Ma loen Harno C1 vormis umbes 590-sõnalist artiklit ja seon väited lõikudega, kuulan 3,9-minutilist raadiovestlust üks kord, räägin pärast 3-minutilist ettevalmistust 2 minutit ja kirjutan ilma abita 6 seotud lauset; Harno lävi on 60 %.',
+    discover: [
+      teach(PART('c1_090_d_rpart', 'R', { minutes: 25, points: 12, tasks: 1, note: 'Kontrollis on lugemine (12 p), kuulamine (12 p) ja rääkimine (20 p), kokku 44 punkti, ning lõpus 6 lauset kirjalikult (punkte ei anna). Artikkel umbes 590 sõna, osa 1: 12 väidet ja 4 lõiku, sõnaraamatuta. Harno: sooritatud alates 60 % (27 punkti) ja ükski osa ei tohi olla 0 punkti. KeeleSepp: eksamiks valmis alates 70 % (31), tunnistus alates 80 % (36) — sisemine lävi.' }),
+        'Kontroll, ≈ 55 minutit (v5 §5, v6 G20–G21): lugemine 25 min vaikselt ja sõnaraamatuta, kuulamine 12 min (vestlus ≈ 3,9 min, mängib üks kord), rääkimine 3 + 2 min igaühel, 6 lauset kirjalikult (≈ 8 min). Rääkimise osa 1 ja 6 lauset on mooduli külma ülesande (est-c1-081, „Külm algus” suuliselt ja kirjalikult) paralleelid uuel teemal: võta oma 081 märkmed ja lehed ning võrdle — seisukoht esimeses lauses, põhjendused ja näide, mööndus, sidendid, korduvad vead. Ütle õppijale üks tugevus ja üks järgmine samm. Umbes 20 % on vana materjal: väited lõikudega (R1, tunnid 084 ja 086) ja hoiakuküsimused (L2, tunnid 081, 082, 087 ja 089). Toorpunktid lähevad ühele reale; kui mõni osa on 0 punkti, ei ole kontroll Harno reegli järgi sooritatud.'),
+      teach(withData(O('est-c1-090', 'c1_090_p_read'), { title: 'Lugemine: artikkel.', instruction: 'Loe artiklit kohustuslikust valimisest umbes 10 minutit ilma sõnaraamatuta. Siis lahenda osa 1: väide ja lõik.', questions: '' }), 'Lugemine, 10 minutit vaikselt ja sõnaraamatuta. Ära seleta sõnu ega vasta sisuküsimustele. Üks-ühele samamoodi: õppija loeb üksi, sina ootad.'),
+      tag(withData(O('est-c1-090', 'c1_090_p_r1t'), { title: 'Lugemine, osa 1: väide ja lõik (12 punkti).', instruction: 'Kirjuta iga väite juurde lõigu täht A–D. Iga lõigu kohta on täpselt kolm väidet.' }), { task: 'R17', harno: 'R1' }),
+      PART('c1_090_d_lpart', 'L', { minutes: 12, points: 12, tasks: 2, note: 'Raadiovestlus umbes 3,9 minutit, kuulad üks kord (Harno C1: pikem salvestus 1×). 6 lünka (1–3 sõna, ka oma sõnadega) ja 6 valikküsimust hoiakute ja järelduste kohta.' }),
+      teach(tag(goalOf('g_listen', withData(O('est-c1-090', 'c1_090_p_listen'), {
+        title: 'Kuulamine: raadiovestlus (6 punkti).',
+        instruction: 'Kuulad vestlust üks kord. Tee märkmeid ja täida lüngad 1–3 sõnaga; võid kasutada oma sõnu.',
+        lockPlays: true,
+        plays: 1,
+      })), { task: 'L11', harno: 'L1' }), 'Kuulamine, 12 minutit: vestlus mängib üks kord (≈ 3,9 min, Harno C1 pikem salvestus 1×). Ära peata salvestust (olemasolev c1_090_p_listen.mp3, tekst ja fail on muutmata). Lünkades loe õigeks ka sama mõte oma sõnadega (vt võtme variandid).'),
+      tag(goalOf('g_listen', withData(O('est-c1-090', 'c1_090_p_lchoice'), { title: 'Kuulamine: hoiakud ja järeldused (6 punkti).', instruction: 'Vali märkmete põhjal, mida kõnelejad arvavad või annavad mõista. Õige on üks vastus.' })), { task: 'L12', harno: 'L2' }),
+      PART('c1_090_d_spart', 'S', { minutes: 10, points: 20, tasks: 1, note: 'Osa 1: sõnavõtt 2 minutit pärast 3-minutilist ettevalmistust ja kaaslase küsimus. Hindamisjuhend: 4 kriteeriumi, igaüks 0–5 punkti. Arutelu ja debatti (osa 2) harjutati tundides 082, 084 ja 087.' }),
+      teach(purpose(tag(inLesson(withData(O('est-c1-090', 'c1_090_t_say'), {
+        title: 'Rääkimine, osa 1: sõnavõtt (2 minutit).',
+        instruction: 'Sinu väide: „Riik peaks saatma kriisi ajal hoiatuse kõigile telefonidele, ka neile, kes seda ei soovi.” Valmistu 3 minutit ja räägi 2 minutit ilma fraasipangata.',
+        questions: ['Kas oled väitega nõus, osaliselt nõus või ei ole nõus? Põhjenda.', 'Too üks näide: kriis, mida sa ise mäletad, või mõni moodulist tuttav juhtum.', 'Nimeta üks vastuargument ja vasta sellele (mööndus: „Tõsi küll, et …, ometi …”).', 'Vasta kaaslase küsimusele: „Kas see ei ole liiga suur sekkumine inimese ellu?”'].join('\n'),
+        tipTitle: 'Pea meeles',
+        tipText: 'Seisukoht kohe esimeses lauses. Iga põhjenduse juurde üks näide. Lõpus üks lause kokkuvõtteks: „Kokkuvõttes arvan, et …”',
+        minSec: 120,
+        maxSec: 150,
+      })), { task: 'S18', harno: 'S1' }), 'See on sinu mooduli alguse külma ülesande paralleel: õpetaja võrdleb, kui palju sa kasvasid.'),
+        'Rääkimise osa 1 = külma ülesande paralleel (est-c1-081, „Kas riik peaks pakkuma toetusi automaatselt või peab inimene ise oma õigusi teadma?”): sama vorm (väide, 3 min mõtlemist, 2 min rääkimist, ilma fraasideta), uus teema mooduli teisest poolest (kriisiinfo ja riigi roll). Ära aita. Hinda juhendi järgi ja võrdle 081 märkmetega.'),
+      teach(purpose(tag({ ...B.letter('c1_090_d_coldw', 'Lõpuks kirjalikult: 6 lauset (punkte ei anna).', 'Kas riik peaks saatma kriisi ajal hoiatuse kõigile telefonidele? Kirjuta kuus lauset: seisukoht, üks näide ja üks vastuargument. Ilma abi ja sõnaraamatuta.', '', '', [50, 110]), goal: 'g_use' }, { task: 'W14', level: 3 }), 'Mooduli alguse 6 lause paralleel: näed, kui palju sinu kirjutamine kasvas.'),
+        'Kirjalik paralleel, 8 minutit (rühmas kirjutavad teised ajal, mil õpetaja kuulab sõnavõtte ükshaaval): sama vorm mis est-c1-081 „Külm algus kirjalikult”, uus teema (kriisihoiatus kõigile telefonidele). Ära aita. Pane lehed kõrvuti 081 lehega ja märgi kolm muutust (seisukoht esimeses lauses, mööndus, sidendid, kirjavahemärgid ja selged viited) ja üks korduv viga. Punkte ei anna; tulemus läheb õppija pildile.'),
+      teach(goalOf('g_use', withData(B.rubricSpeaking('c1_090_d_srub', 'Hindamine: rääkimine (20 punkti).'), { criteria: C1_SPEAKING })), 'Hinda sõnavõttu, 4 kriteeriumi × 0–5. Lugemise (12) ja kuulamise (12) punktid tulevad võtmest. Kokku 44: Harno 60 % = 27 punkti, KeeleSepp 70 % = 31, 80 % = 36; ükski osa (lugemine, kuulamine, rääkimine) ei tohi olla 0 punkti.'),
+    ],
+  }),
 };

@@ -63,6 +63,15 @@ test('student notes: teacher and student write, the author or staff change, outs
   assert.equal(await create(learner, 'na2', note(learner, { anchor: 'kassi' })), 403, 'the anchor is a map');
   assert.equal(await patch(learner, 'na1', { anchor: { ...anchor, quote: 'koera' } }), 403, 'the anchor is never changed');
 
+  // a rule bookmark (2026-12-06): the grammar rule and „Mis mõjutab?”, changed when the teacher edits the bookmark
+  const rule = { id: 'osastav-kogused', title: 'Osastav ja kogused' };
+  const gov = { verb: 'külastama', question: 'mida?', case: 'osastav' };
+  assert.equal(await create(teacher, 'nr1', note(teacher, { byStaff: true, anchor, rule, gov })), 200, 'a rule note');
+  assert.equal(await create(teacher, 'nr2', note(teacher, { byStaff: true, rule: 'osastav' })), 403, 'the rule is a map');
+  assert.equal(await create(teacher, 'nr2', note(teacher, { byStaff: true, gov: { ...gov, extra: 'x' } })), 403, '≤ 3 gov fields');
+  assert.equal(await patch(teacher, 'nr1', { rule: { id: 'sihitis', title: 'Täissihitis ja osasihitis' }, gov: {}, updatedAt: '2026-11-04T11:00:00Z' }), 200, 'staff change the rule');
+  assert.equal(await patch(teacher, 'nr1', { rule: { title: 'x' } }), 403, 'the rule keeps an id');
+
   assert.equal(await read(learner, 'n1'), 200);
   assert.equal(await read(parent, 'n1'), 200);
   assert.equal(await read(stranger, 'n1'), 403);

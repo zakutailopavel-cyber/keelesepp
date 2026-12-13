@@ -5,6 +5,7 @@ import { onEntityChanged } from '../../components/entityDrawer/entityDrawer.js';
 import StudentLessonsPanel from './StudentLessonsPanel.jsx';
 import { shiftDate } from '../calendar/calendarView.js';
 import { localDate } from '../../utils/localDate.js';
+import { monthLabel, shiftMonth, weekOf } from './lessonMonths.js';
 import { displayDate } from '../finance/finance.js';
 
 const DAY_IDS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -53,6 +54,7 @@ it('shows how long each lesson is and marks double lessons (team 2026-10-29)', (
     { id: 'l2', date: shiftDate(now, -14), time: '16:00', duration: 45, status: 'Toimunud' },
   ];
   render(<MemoryRouter><StudentLessonsPanel student={{ id: 's', name: 'Agata' }} lessons={lessons} schedule={schedule} /></MemoryRouter>);
+  fireEvent.change(screen.getByLabelText('Vali kuu'), { target: { value: 'all' } });
   expect(screen.getAllByText('120 min · Topelttund')).toHaveLength(2);
   expect(screen.getByText('45 min')).toBeInTheDocument();
   expect(screen.getByText(`${displayDate(shiftDate(now, 1))} · 16:00–18:00`, { exact: false })).toBeInTheDocument();
@@ -67,6 +69,7 @@ it('a mark changed on the card (also in the side drawer) tells the page undernea
   const changes = [];
   const stop = onEntityChanged('lesson', (change) => changes.push(change));
   render(<MemoryRouter><StudentLessonsPanel student={{ id: 's', name: 'Agata' }} lessons={lessons} schedule={[]} canManage lessonApi={lessonApi} user={{ uid: 'a1' }} onChanged={onChanged} /></MemoryRouter>);
+  fireEvent.change(screen.getByLabelText('Vali kuu'), { target: { value: 'all' } });
   fireEvent.change(screen.getByLabelText(`Tunni ${lessons[0].date} staatus`), { target: { value: 'Puudus_p' } });
   await waitFor(() => expect(onChanged).toHaveBeenCalled());
   stop();
@@ -95,4 +98,45 @@ it('lists the group lessons the child is enrolled in, and not the ones they are 
   expect(screen.getAllByText(/Grupp: Pühapäeva grupp/).length).toBeGreaterThan(1);
   expect(screen.queryByText(/13:00/)).toBeNull();
   expect(screen.queryByText(/12:00 ·|· 12:00/)).toBeNull();
+});
+
+// owner 2026-12-04: „сделай так чтобы можно было удобно по месяцам смотреть” — the journal opens on the current month,
+// shows the month's totals and the lessons by week; the arrows and the list change the month
+it('shows the held lessons month by month with the month totals', () => {
+  const now = localDate();
+  const month = now.slice(0, 7);
+  const prev = shiftMonth(month, -1);
+  const lessons = [
+    { id: 'a', date: `${month}-01`, time: '16:00', duration: 60, status: 'Toimunud', subject: 'Eesti keel' },
+    { id: 'b', date: `${month}-01`, time: '17:00', duration: 60, status: 'Puudus_p', subject: 'Eesti keel' },
+    { id: 'c', date: `${prev}-10`, time: '16:00', duration: 60, status: 'Toimunud', subject: 'Matemaatika' },
+    { id: 'd', date: `${prev}-12`, time: '16:00', duration: 90, status: 'Toimunud', subject: 'Eesti keel' },
+    { id: 'e', date: `${prev}-20`, time: '16:00', duration: 60, status: 'Puudus_eta', subject: 'Eesti keel' },
+  ];
+  render(<MemoryRouter><StudentLessonsPanel student={{ id: 's', name: 'Georg' }} lessons={lessons} schedule={[]} /></MemoryRouter>);
+  expect(screen.getByLabelText('Vali kuu').value).toBe(month);
+  expect(screen.getByRole('option', { name: monthLabel(prev) })).toBeInTheDocument();
+  expect(screen.getAllByLabelText(`Ava tund ${month}-01`)).toHaveLength(2);
+  expect(screen.queryByLabelText(`Ava tund ${prev}-10`)).toBeNull();
+  const totals = () => [...document.querySelectorAll('.student-lessons__totals strong')].map((node) => node.textContent);
+  expect(totals()).toEqual(['1', '1', '0', '1 h']);
+  expect(screen.getByRole('region', { name: weekOf(`${month}-01`).label })).toBeInTheDocument();
+
+  fireEvent.click(screen.getByLabelText('Eelmine kuu'));
+  expect(screen.getByLabelText('Vali kuu').value).toBe(prev);
+  expect(totals()).toEqual(['2', '0', '1', '2,5 h']);
+  expect(screen.getByText('Eesti keel 1 · Matemaatika 1')).toBeInTheDocument();
+  expect(screen.queryAllByLabelText(`Ava tund ${month}-01`)).toHaveLength(0);
+
+  fireEvent.change(screen.getByLabelText('Vali kuu'), { target: { value: 'all' } });
+  expect(screen.getByText('5 tundi · 5,5 h')).toBeInTheDocument();
+});
+
+it('month helpers: label, shift across the year, ISO week', () => {
+  expect(monthLabel('2026-12')).toBe('Detsember 2026');
+  expect(shiftMonth('2026-12', 1)).toBe('2027-01');
+  expect(shiftMonth('2027-01', -1)).toBe('2026-12');
+  expect(weekOf('2026-11-30').label).toBe('Nädal 49 · 30.11–06.12');
+  expect(weekOf('2026-12-06').label).toBe('Nädal 49 · 30.11–06.12');
+  expect(weekOf('2027-01-01').label).toBe('Nädal 53 · 28.12–03.01');
 });

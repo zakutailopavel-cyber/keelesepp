@@ -155,3 +155,49 @@ describe('waitingReviews', () => {
     expect(rows.has('gone')).toBe(false);
   });
 });
+
+// owner 2026-12-06: a Sunday group is stored as one journal record per child (same group, date, time, 120 min). The card
+// counted every child's record as a lesson of its own at the individual rate (56 lessons, 70 h, 700 € instead of 45, 48 h, 522 €).
+describe('teacherLoad — a group lesson stored per child is one session', () => {
+  const kati = { id: 'tk', name: 'Kati Kask', role: 'teacher', workHourlyRateCents: 1000, workGroupHourlyRateCents: 1700 };
+  const kids = ['c1', 'c2', 'c3', 'c4', 'c5'].map((id, index) => ({ id, name: `Laps ${index + 1}`, teacher: 'Kati Kask', teacherUid: 'tk', active: true }));
+  const solo = { id: 'p1', name: 'Jaan', teacher: 'Kati Kask', teacherUid: 'tk', active: true };
+  const days = Array.from({ length: 30 }, (_, index) => `2026-11-${String(index + 1).padStart(2, '0')}`);
+  // 42 individual 60-minute lessons in the journal (no calendar series)
+  const individual = days.flatMap((date) => [date, date]).slice(0, 42).map((date, index) => ({ id: `i${index}`, studentId: 'p1', date, time: index % 2 ? '12:00' : '09:00', duration: 60, status: 'Toimunud', teacher: 'Kati Kask', teacherUid: 'tk' }));
+  // 14 records of the group on three Sundays: 5 + 6 (one child twice, one record without a name) + 3
+  const record = (id, studentId, date, extra = {}) => ({ id, studentId, studentName: `x${studentId}`, groupId: 'gS', groupName: 'Pühapäeva grupp', groupLessonId: 'old', date, time: '10:00', duration: 120, status: 'Toimunud', teacher: 'Kati Kask', teacherUid: 'tk', ...extra });
+  const group = [
+    ...['c1', 'c2', 'c3', 'c4', 'c5'].map((id) => record(`a${id}`, id, '2026-11-15')),
+    ...['c1', 'c2', 'c3', 'c4'].map((id) => record(`b${id}`, id, '2026-11-22')),
+    record('bdup', 'c1', '2026-11-22', { groupLessonId: 'older' }),
+    record('bnoname', 'c5', '2026-11-22', { studentName: '' }),
+    ...['c1', 'c2', 'c3'].map((id) => record(`d${id}`, id, '2026-11-29')),
+  ];
+  const input = { teachers: [kati], students: [solo, ...kids], schedule: [], groups: [], lessons: [...individual, ...group], period: periodRange('month', '2026-11'), today: '2026-12-06' };
+
+  it('counts 42 individual + 3 group sessions, 48 h and 42 × 10 + 6 × 17 = 522 €', () => {
+    expect(group).toHaveLength(14);
+    const [row] = teacherLoad(input);
+    expect(row.held).toBe(45);
+    expect(row.hours).toBe(48);
+    expect(row.pay).toMatchObject({ givenHours: 48, groupHours: 6, payCents: 52200 });
+  });
+
+  it('a group still in the calendar is the same session as the records of its children', () => {
+    const groups = [{ id: 'gS', name: 'Pühapäeva grupp', teacher: 'Kati Kask', teacherUid: 'tk', students: ['c1', 'c2', 'c3'], lessons: [{ id: 'now', recurring: true, day: 'Sun', startDate: '2026-11-01', date: '2026-11-01', time: '10:00', duration: 120 }] }];
+    const [row] = teacherLoad({ ...input, groups, lessons: group, students: kids });
+    // 1.11 and 8.11 have no mark (past → unmarked), 15/22/29.11 held: three held sessions, each once
+    expect(row.held).toBe(3);
+    expect(row.hours).toBe(6);
+    expect(row.pastUnmarked).toBe(2);
+    expect(row.pay.payCents).toBe(5 * 2 * 1700);
+  });
+
+  it('a record without a time joins the one session of its group that day; the group name alone also matches', () => {
+    const lessons = [record('x1', 'c1', '2026-11-15'), record('x2', 'c2', '2026-11-15', { time: '' }), record('x3', 'c3', '2026-11-15', { groupId: '', groupLessonId: '' })];
+    const [row] = teacherLoad({ ...input, lessons, students: kids, groups: [{ id: 'gS', name: 'Pühapäeva grupp', teacher: 'Kati Kask', teacherUid: 'tk', students: [], lessons: [] }] });
+    expect(row.held).toBe(1);
+    expect(row.pay.payCents).toBe(2 * 1700);
+  });
+});

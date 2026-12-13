@@ -41,7 +41,9 @@ export default function LoginPage({ initialMode }) {
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
 
   if (!configured) return <main className="standalone-state"><ErrorState title="Firebase ei ole seadistatud" message="Lisa .env faili KeeleSepp Firebase veebikonfiguratsioon." /></main>;
-  if (user) return <Navigate to="/" replace />;
+  // a session that comes back (or was already there) goes on to the page it came from, not the home page: a learner
+  // whose session blinked in a lesson landed on „Avaleht” instead of back in the room (2026-12-07)
+  if (user) return <Navigate to={landingPath(location.state?.from, user.roles)} replace />;
 
   const set = (key) => (event) => setForm({ ...form, [key]: event.target.type === 'checkbox' ? event.target.checked : event.target.value });
   const switchMode = (next) => { setMode(next); setError(''); setInfo(''); setForm((current) => ({ ...EMPTY, email: current.email })); };

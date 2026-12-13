@@ -20,6 +20,7 @@ export const EXPECTED = [
   'transformation', 'dictation', 'translation', 'crossword', 'planning', 'guidedletter', 'rubric', 'diagram',
   'adsmatch', 'examlisten', 'examwriting', 'examrubric', 'coloring', 'counting', 'letterhunt', 'video',
   'mathtask',
+  'email', 'ankeet', 'summary', 'letterparts',
 ];
 
 export const doc = (blocks) => ({ ...sampleDocument(), blocks });
@@ -208,6 +209,28 @@ export const CASES = {
     review: (card, block) => block.data.rows.forEach((row, i) => expect(crosswordCells(card, block, i).map((x) => x.textContent || x.value).join('').toLowerCase()).toBe(row.answer)),
   },
   planning: { right: () => (key) => `Plaan ${key}` },
+  email: { right: () => ({ text: 'Tere! Vabal ajal ma loen ja käin trennis.' }) },
+  ankeet: { right: () => (key) => `Väli ${key}` },
+  // three lines typed and a face clicked
+  summary: {
+    drive: (card) => {
+      [...card().querySelectorAll('.ws-summary-lines textarea')].forEach((f, i) => fireEvent.change(card().querySelectorAll('.ws-summary-lines textarea')[i], { target: { value: `Õppisin ${i}` } }));
+      fireEvent.click(card().querySelector('.ws-summary-faces button[aria-label="Hästi"]'));
+    },
+    review: (card) => {
+      expect(values(card)).toEqual(['Õppisin 0', 'Õppisin 1', 'Õppisin 2']);
+      expect(card.querySelector('.ws-summary-faces .on').textContent).toBe('🙂');
+    },
+  },
+  letterparts: {
+    drive: (card, block, { wrong = false } = {}) => {
+      [...card().querySelectorAll('.ws-letterparts select')].forEach((sel, i) => {
+        if (wrong && i > 0) return;
+        fireEvent.change(sel, { target: { value: wrong ? 'allkiri' : block.data.rows[i].part } });
+      });
+    },
+    review: (card, block) => expect([...card.querySelectorAll('.ws-letterparts-answer')].map((x) => x.textContent)).toEqual(block.data.rows.map((r) => r.part)),
+  },
   comic: { right: () => (key) => `Jutumull ${key}` },
   guidedletter: { right: () => ({ text: 'Lugupeetud esindaja, kirjutan teile pargi pärast.' }) },
   rubric: {

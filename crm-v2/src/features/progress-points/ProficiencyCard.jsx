@@ -16,7 +16,8 @@ const WORDS = {
  * The level curve for the family or the learner (owner 2026-11-04, quiet version): one heading line (level, the value
  * now, the change since the start), the chart, „Mida see näitab?” and the table behind small toggles.
  */
-export function ProficiencyView({ curve, level = '', loading = false, audience = 'parent', name = '', doneSheets = 0, learnedWords = 0 }) {
+// `tabs`: the family cabinet's „Keeleoskus · Kõne” switch on top of the card (ChildProgressCard), or nothing
+export function ProficiencyView({ curve, level = '', loading = false, audience = 'parent', name = '', doneSheets = 0, learnedWords = 0, tabs = null }) {
   const words = WORDS[audience] || WORDS.parent;
   const title = level ? words.title(level, name) : 'Keeleoskus';
   const line = curve?.line || [];
@@ -29,11 +30,11 @@ export function ProficiencyView({ curve, level = '', loading = false, audience =
     <h2>{title}{level ? <Ru>{words.ru(level)}</Ru> : null}</h2>
     {latest && !thin ? <p className="pf-now"><strong>{formatPercent(latest.percent)}</strong>{summary.change !== null ? <b className={summary.change >= 0 ? 'is-up' : 'is-down'}>{changeText(summary)}</b> : null}</p> : null}
   </header>;
-  if (loading) return <section className="pf-card" aria-label="Areng">{head}<LoadingState inline className="pf-empty" label="Laen…" /></section>;
-  if (!line.length && !exams.length) return <section className="pf-card" aria-label="Areng">{head}
+  if (loading) return <section className="pf-card" aria-label="Areng">{tabs}{head}<LoadingState inline className="pf-empty" label="Laen…" /></section>;
+  if (!line.length && !exams.length) return <section className="pf-card" aria-label="Areng">{tabs}{head}
     <p className="pf-empty"><span>Andmeid veel pole.<Ru>данных пока нет</Ru></span><small>{words.empty}</small></p>
   </section>;
-  if (thin) return <section className="pf-card" aria-label="Areng">{head}
+  if (thin) return <section className="pf-card" aria-label="Areng">{tabs}{head}
     <div className="pf-empty pf-thin" role="status">
       <span>Andmeid on veel vähe.<Ru>данных пока мало</Ru></span>
       {doneSheets || learnedWords ? <ul className="pf-did" aria-label={words.did}>
@@ -43,7 +44,7 @@ export function ProficiencyView({ curve, level = '', loading = false, audience =
       <small>{words.thin}</small>
     </div>
   </section>;
-  return <section className="pf-card" aria-label="Areng">{head}
+  return <section className="pf-card" aria-label="Areng">{tabs}{head}
     {line.length + exams.length < 2
       ? <p className="pf-empty"><span>Kõver tekib, kui mõõtmisi on vähemalt kaks.<Ru>график появится после второго измерения</Ru></span></p>
       : <ProficiencyChart line={line} exams={exams} level={level} />}
@@ -67,8 +68,8 @@ export function ProficiencyView({ curve, level = '', loading = false, audience =
 
 // the page passes the learner's card ids, his sheets (already read) and the target level
 // `wordsService`: the live word lists (studentWords), for the „learned words” of the neutral state
-export default function ProficiencyCard({ studentIds = [], assignments = [], targetLevel = '', service, loadGoals, wordsService, audience = 'parent', name = '' }) {
+export default function ProficiencyCard({ studentIds = [], assignments = [], targetLevel = '', service, loadGoals, wordsService, audience = 'parent', name = '', tabs = null }) {
   const { curve, level, loading } = useLevelCurve({ studentIds, assignments, targetLevel, ...(service ? { service } : {}), ...(loadGoals ? { loadGoals } : {}) });
   const words = useStudentWords(isThinCurve(curve) ? studentIds : [], ...(wordsService ? [wordsService] : []));
-  return <ProficiencyView curve={curve} level={level} loading={loading} audience={audience} name={name} doneSheets={doneSheetCount(assignments)} learnedWords={wordGrowth(words).learned} />;
+  return <ProficiencyView curve={curve} level={level} loading={loading} audience={audience} name={name} doneSheets={doneSheetCount(assignments)} learnedWords={wordGrowth(words).learned} tabs={tabs} />;
 }

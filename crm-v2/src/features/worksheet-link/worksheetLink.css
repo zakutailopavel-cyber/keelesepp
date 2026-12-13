@@ -1,0 +1,30 @@
+/* „Saada link” (functions/worksheet-link.js): the child's page /leht/:token, the constructor's dialog, the answers view */
+.worksheet-link-name { display: grid; gap: 8px; padding: 16px 18px; margin: 0 auto 12px; max-width: 720px; }
+.worksheet-link-name h1 { margin: 0; font-size: 1.3rem; line-height: 1.25; }
+.worksheet-link-name .field input { font-size: 1.05rem; min-height: 44px; }
+.worksheet-link-hello { margin: 0; font-weight: 800; color: var(--ink); }
+.worksheet-link-page .ws-inline-footer .button:last-child { min-height: 48px; padding-inline: 22px; font-size: 1.02rem; }
+@media (max-width: 640px) {
+  .worksheet-link-page.guest-sheet-page.is-player { padding: 8px 8px 40px; }
+  .worksheet-link-page .ws-inline-footer .button:last-child { flex: 1 1 auto; }
+}
+
+.worksheet-link-dialog { display: grid; gap: 12px; }
+.worksheet-link-dialog textarea { width: 100%; box-sizing: border-box; }
+.worksheet-link-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.worksheet-link-url { flex: 1 1 260px; min-width: 0; font: 600 .9rem ui-monospace, SFMono-Regular, Menlo, monospace; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); }
+.worksheet-link-hints { margin: 0; padding-left: 18px; color: var(--muted); font-size: .86rem; display: grid; gap: 2px; }
+.worksheet-link-error { margin: 0; color: var(--danger-text); font-size: .86rem; }
+.worksheet-link-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.worksheet-link-list li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-soft); }
+.worksheet-link-list small { color: var(--muted); }
+
+.worksheet-link-attempts { display: grid; gap: 14px; }
+.worksheet-link-attempts__layout { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 14px; align-items: start; }
+.worksheet-link-attempts__list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.worksheet-link-attempts__list button { width: 100%; }
+.worksheet-link-attempts__list button { display: flex; justify-content: space-between; gap: 8px; align-items: center; text-align: left; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; }
+.worksheet-link-attempts__list button[aria-pressed="true"] { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+.worksheet-link-attempts__list small { color: var(--muted); display: block; }
+@media (max-width: 860px) { .worksheet-link-attempts__layout { grid-template-columns: 1fr; } }
+.worksheet-link-note { margin: 0; color: var(--success-text); font-size: .86rem; font-weight: 700; }

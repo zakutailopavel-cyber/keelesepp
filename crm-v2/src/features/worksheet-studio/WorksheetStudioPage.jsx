@@ -60,6 +60,8 @@ import TextToTasks from './editor/TextToTasks.jsx';
 import { VOCABULARY_FOR, loadLevelForms } from './didactics/levelVocabulary.js';
 import { levelKey } from './didactics/levels.js';
 import InsightsPanel from './InsightsPanel.jsx';
+// „Saada link” (functions/worksheet-link.js): the dialog loads only when the teacher opens it
+const WorksheetLinkDialog = lazyComponent(() => import('../worksheet-link/WorksheetLinkDialog.jsx'));
 import { addAlternative } from './engine/insights.js';
 import { formalLetterDocument } from './engine/templates.js';
 import { CopyMoveDialog, TemplateDialog } from './editor/ReuseDialogs.jsx';
@@ -402,6 +404,12 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
     return undefined;
   }, [doc, focusBlockId]);
 
+  // „Saada link”: the published sheet (canAssign: published and saved) as a link for a child without a login
+  const [linkOpen, setLinkOpen] = useState(false);
+  const linkSheet = useMemo(() => ({
+    worksheetDoc: doc, title: doc?.meta?.title || '', subject: doc?.meta?.subject || '', level: doc?.meta?.level || '',
+    lessonId: lessonId || '', phase: worksheetId || '', sheetKey: `${lessonId || ''}:${worksheetId || ''}`,
+  }), [doc, lessonId, worksheetId]);
   if (loadError) return <div className="page-content"><div className="ws-studio-error" role="alert">{loadError} <Link to={backTo}>Tagasi: {backLabel}</Link></div></div>;
   if (!doc) return <div className="page-content"><LoadingState label="Laen töölehte…" /></div>;
 
@@ -1205,6 +1213,8 @@ export default function WorksheetStudioPage({ repository = worksheetDocsService,
             <button type="button" className="st-btn st-icon" onClick={toggleFocus} aria-pressed={focus} title={focus ? 'Näita CRM-i menüüd' : 'Konstruktor kogu aknas'} aria-label={focus ? 'Näita menüüd' : 'Täisekraan'}>{focus ? <Icons.Minimize2 size={16} aria-hidden="true" /> : <Icons.Maximize2 size={16} aria-hidden="true" />}</button>
             <button type="button" className="st-btn" disabled={saving || (!dirty && !isNew)} onClick={() => save('draft')}>{saving ? 'Salvestan…' : 'Salvesta'}</button>
             {canAssign ? <Link className="st-btn" to={assignUrl}>Määra õpilastele</Link> : null}
+            {canAssign ? <button type="button" className="st-btn" onClick={() => setLinkOpen(true)} title="Link lapsele, kellel pole kontot"><Icons.Link2 size={15} aria-hidden="true" /> Saada link</button> : null}
+            {linkOpen ? <Suspense fallback={null}><WorksheetLinkDialog open sheet={linkSheet} user={user} onClose={() => setLinkOpen(false)} /></Suspense> : null}
             {/* `publishLock` (the Õpik page for a teacher, owner 2026-11-11): „Salvesta” sends the change to the admin, who publishes */}
             {publishLock
               ? <span className="st-chip st-publish-lock" title={publishLock.title}>{publishLock.label}</span>

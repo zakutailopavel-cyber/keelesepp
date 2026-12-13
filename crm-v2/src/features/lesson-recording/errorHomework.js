@@ -10,7 +10,8 @@ import { createBlock } from '../worksheet-studio/engine/registry.js';
 import { newDocument } from '../worksheet-studio/engine/schema.js';
 import { generatePatternSentences } from '../worksheet-generator/patterns/engine.js';
 import { inflect, lexeme, lexemesWithTags, placeForms } from '../worksheet-generator/lexicon/index.js';
-import { errorTopicKeys } from './errorReview.js';
+import { TOPIC_LABEL, errorTopicKeys } from './errorReview.js';
+import { countableErrors, isUnsureError } from './countableErrors.js';
 
 export const OWN_MIN = 4;
 export const OWN_MAX = 6;
@@ -18,16 +19,8 @@ export const GENERATED_MIN = 4;
 export const GENERATED_MAX = 6;
 export const TOTAL_MAX = 10;
 
-// the topic keys of the school Mac (analysis.js TOPICS), in plain Estonian for the teacher and the sheet
-export const TOPIC_LABEL = {
-  order: 'Sõnajärg: tegusõna on teisel kohal',
-  cases: 'Kohakäänded: kus? kuhu? kust?',
-  form: 'Sõnavormid: kääne ja arv',
-  verb: 'Tegusõna vormid',
-  missing: 'Puuduvad sõnad',
-  extra: 'Liigsed sõnad',
-  vocab: 'Sõnavalik',
-};
+// the topic labels live next to errorTopicKeys (errorReview.js); re-exported for the callers of this module
+export { TOPIC_LABEL };
 
 const words = (s) => String(s || '').toLocaleLowerCase('et').replace(/[.,!?;:…"„“”«»()]+/g, ' ').split(/\s+/).filter(Boolean);
 const pairKey = (said, corrected) => `${words(said).join(' ')}→${words(corrected).join(' ')}`;
@@ -50,7 +43,7 @@ export function wordDistance(a = [], b = []) {
 export function rowProblem(error = {}) {
   if (!error?.said || !error?.corrected) return 'empty';
   if (error.source === 'teacher') return 'teacher';
-  if (error.unsure === true || (Array.isArray(error.unsure) && error.unsure.length)) return 'unsure';
+  if (isUnsureError(error)) return 'unsure';
   const a = words(error.said);
   const b = words(error.corrected);
   if (a.length < 3 || b.length < 3) return 'short';
@@ -93,7 +86,7 @@ export function topTopic(analysis = {}) {
   const focus = (Array.isArray(analysis?.focus) ? analysis.focus : []).filter((t) => t?.key && (t.count ?? 1) > 0);
   if (focus.length) return focus[0].key;
   const counts = {};
-  for (const e of analysis?.errors || []) for (const key of errorTopicKeys(e)) counts[key] = (counts[key] || 0) + 1;
+  for (const e of countableErrors(analysis?.errors)) for (const key of errorTopicKeys(e)) counts[key] = (counts[key] || 0) + 1;
   return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
 }
 

@@ -11,7 +11,7 @@ vi.mock('firebase/firestore', () => ({
   collection: vi.fn(),
   doc: vi.fn((_db, ...segments) => ({ path: segments.join('/') })),
   getDoc: vi.fn(async () => ({ exists: () => firestore.cached !== null, data: () => ({ status: firestore.cached }) })),
-  getDocFromServer: vi.fn(async () => { if (firestore.offline) throw new Error('offline'); return { exists: () => firestore.status !== null, data: () => ({ status: firestore.status }) }; }),
+  getDocFromServer: vi.fn(async () => { if (firestore.offline) throw new Error('offline'); return { exists: () => firestore.status !== null, data: () => ({ status: firestore.status, teacherUid: firestore.teacherUid ?? 't1', studentUid: 's1' }) }; }),
   onSnapshot: vi.fn(),
   serverTimestamp: vi.fn(() => 'SERVER_TIME'),
   setDoc: firestore.setDoc,
@@ -69,5 +69,14 @@ describe('a refused heartbeat (2026-12-03)', () => {
     firestore.setDoc.mockRejectedValueOnce(denied());
     await expect(liveLessonPresenceService.heartbeat('inv-1', teacher)).rejects.toThrow();
     expect(reporter.reportPermissionDenied).toHaveBeenCalledWith('liveLessonInvitations/inv-1/presence/t1', 'set');
+  });
+
+  it('an administrator who is not the lesson’s teacher or student: refused, not reported', async () => {
+    firestore.status = 'accepted';
+    firestore.teacherUid = 'other-teacher';
+    firestore.setDoc.mockRejectedValueOnce(denied());
+    await expect(liveLessonPresenceService.heartbeat('inv-1', teacher)).rejects.toThrow();
+    expect(reporter.reportPermissionDenied).not.toHaveBeenCalled();
+    firestore.teacherUid = undefined;
   });
 });

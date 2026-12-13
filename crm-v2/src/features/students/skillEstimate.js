@@ -12,8 +12,10 @@
 // only the data that existed 4 weeks ago.
 import { buildTopicCatalog } from '../calendar/lessonTopic.js';
 import { heldCourseLessons, lessonProgress, progressMap } from '../self-study/selfStudyModel.js';
+import { isSpineLesson, learnerCourse } from './learnerCourse.js';
 import { courseKeyFor, coursePath } from './levelProgress.js';
 import { tracksOf } from './subjects.js';
+import { countableErrors } from '../lesson-recording/countableErrors.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 export const TREND_DAYS = 28;
@@ -78,10 +80,11 @@ function goalMeasure(assignments, goal, rule, cutoff) {
 }
 
 // grammar: share of the learner's checked sentences that had no error (teacher-added corrections are not counted:
-// they are not the analyser's check, and „Pole viga” marks are already applied by groupRecordings)
+// they are not the analyser's check, and „Pole viga” marks are already applied by groupRecordings; unsure errors —
+// „kontrolli salvestisest” — are not counted either: countableErrors.js)
 function grammarMeasure(lessons, rule, cutoff) {
   const rows = lessons.filter((r) => r?.status === 'done' && Number(r.analysis?.checked) > 0 && Array.isArray(r.analysis?.errors))
-    .map((r) => ({ at: time(r.startedAt), checked: Number(r.analysis.checked), errors: r.analysis.errors.filter((e) => e?.source !== 'teacher').length }))
+    .map((r) => ({ at: time(r.startedAt), checked: Number(r.analysis.checked), errors: countableErrors(r.analysis.errors).filter((e) => e?.source !== 'teacher').length }))
     .filter((r) => !cutoff || (r.at && r.at <= cutoff))
     .sort((a, b) => b.at - a.at).slice(0, rule.window);
   const checked = rows.reduce((n, r) => n + r.checked, 0);
@@ -162,11 +165,15 @@ function describe(key, m) {
   return { points: m.goal.works + (m.cards?.cards ? 1 : 0), basis: [goal, cards].filter(Boolean).join(' · ') || 'sõnakaarte ega sõnavaraülesandeid pole' };
 }
 
-// the course of the step he works on: lessons done (three sheets, or held with the teacher) / all lessons
+// the course he is on (learnerCourse.js: the lessons held with the teacher, else the card's step — the same course as
+// Harjuta and „Kokkuvõte”): lessons done (three sheets, or held with the teacher) / all lessons
 export function coursePosition({ curriculum = [], assignments = [], lessons = [], step, subject = '' }) {
   if (!curriculum.length || !step) return null;
   const catalog = buildTopicCatalog(curriculum);
-  const key = courseKeyFor(step, subject);
+  const raw = new Map(curriculum.map((c) => [c?.id, c]));
+  const cardKey = courseKeyFor(step, subject);
+  const found = learnerCourse(lessons, { courseOf: (id) => catalog.byId.get(id)?.level || '', isSpine: (id) => isSpineLesson({ id }, raw.get(id)), cardKey });
+  const key = catalog.levels.some((level) => level.key === found.key) ? found.key : cardKey;
   const entry = catalog.levels.find((level) => level.key === key);
   if (!entry) return null;
   const list = entry.modules.flatMap((module) => module.lessons);

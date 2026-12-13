@@ -1,0 +1,30 @@
+# VÄLJAMÕELDUD kontrolltund (holdout), kirjutatud ENNE reeglite kirjutamist; reegleid selle järgi ei sätitud.
+== H1 | 2026-12-06 | b1-06 Nädalavahetus ja reis | lihtminevik,täisminevik,et-lause,sest-lause,ma/da,V2
+T|Mida sa eile tegid?
+S|Eile mina koristasin korterit.|v2
+S|Siis ma läksin turg.|v2,dir
+S|Ma ostsin neli kartulid ja kapsas.|num,obj
+S|Turul oli külm, sest tuul oli tugev.|
+S|Ma räägisin müüjaga eesti keeles.|
+S|Müüja ütles, et minu eesti keel on hea.|
+S|Õhtul tulid külalised meile.|
+S|Nad tuleb Narvast.|agree
+S|Me sõime suppi ja jõime teed.|
+S|Ma ei tahtnud süüa liha.|
+S|Mu vend ei sõi midagi.|form
+S|Ta peab homme varakult tööle minna.|inf
+S|Kas sa oled kunagi Narvas olnud?|
+S|Ma armastan oma linna, aga ma tahan elama Tallinnas.|inf
+S|Järgmisel aastal me kolime pealinna.|v2
+S|Me otsime suur korter.|obj
+S|Ma olen juba vaadanud viis korterid.|num
+S|Need olid väga kallis.|agree
+S|Mul pole palju raha, seepärast ma pean säästa.|v2,inf
+S|Ma loodan, et kõik läheb hästi.|
+S|Ma käin koolis kaks korda nädalas.|
+S|Ma kuulan raadiot autos, kui ma sõidan tööle.|
+S|Minule meeldib eesti muusika väga.|
+S|Kui ma olin noor, ma elasin külas.|v2
+S|Külas ei olnud kino.|
+S|Ma tihti mõtlen sellest ajast.|order
+S|Aitäh tunni eest!|

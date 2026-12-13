@@ -28,7 +28,7 @@ A skill below its minimum data shows „vähe andmeid”, not a number. **Averag
 | Skill | Measure | Window | Minimum | low → high |
 |---|---|---|---|---|
 | Lugemine | right answers / all answers in goal `g_read` of submitted sheets (`score.perGoal`) | newest 8 sheets | 2 sheets, 8 answers | 40 → 85 |
-| Grammatika täpsus | 1 − (sentences with an analyser error / checked sentences) in recorded lessons (`analysis.errors` with `source !== 'teacher'`, `analysis.checked`; „Pole viga” marks applied) | newest 6 lessons | 2 lessons, 10 checked sentences | 30 → 80 |
+| Grammatika täpsus | 1 − (sentences with an analyser error / checked sentences) in recorded lessons (`analysis.errors` with `source !== 'teacher'` and not unsure — `countableErrors()`, `analysis.checked`; „Pole viga” marks applied) | newest 6 lessons | 2 lessons, 10 checked sentences | 30 → 80 |
 | Kõnelemine | 0.7 × band(average Estonian share of his words, 30 → 90) + 0.3 × band(average longest sentence, 4 → target length) from `petLessonStats` (lessons with ≥ 20 learner words); a lesson without stats uses `analysis.speech` (share only) | newest 6 lessons | 2 lessons | see measure |
 | Sõnavara | mean of: band(`g_vocab` right %, 40 → 85) and band(share of word cards learned = Leitner box ≥ 3, 10 → 60); a part without enough data is left out | 8 sheets / all cards | 2 sheets + 8 answers; 20 cards | see measure |
 | Kuulamine | right % in goal `g_listen` | newest 8 sheets | 2 sheets, 8 answers | 40 → 85 |
@@ -113,8 +113,23 @@ Harjutan = a result that is not yet Oskan and ≥ 50 % (also ≥ 70 % from one s
 tegemata = no result yet. Both show only the lights (a dot and the word), no percentages. The month = the lessons with a
 sheet in the last 30 days (all sheets of those lessons count). Difference left: these cards group by the learner's
 promise text (a lesson whose goals are written for the teacher shows one „Ma oskan …” step for the lesson), the curve
-counts each course goal apart. Staff views keep the percentages and the older 80 % / 50 % thresholds of
-`learner/monthSteps.js` (`LearnerSnapshotCard`, the admin's monthly parent report).
+counts each course goal apart. Staff views keep the percentages of `learner/monthSteps.js` (`LearnerSnapshotCard`, the
+admin's monthly parent report), but since 2026-12-10 with the SAME rule (before: „Selge” from 80 % on one sheet).
+
+**One rule in code (2026-12-10, `docs/SYSTEM_MAP.md` fix 8):** `learner/goalMastery.js` (`OSKAN_PCT` = 70,
+`OSKAN_SHEETS` = 2, `PRACTISE` = 50, `goalState`) is the only place of the rule; `progress-points/levelCurve.js`,
+`learner/goalLights.js`, `learner/monthSteps.js` and `lesson-recording/lessonReport.js` (one sheet: 70 %) import it.
+Not mastery rules: the pet's reward for a goal fully right on one sheet (`pet/petModel.js`) and the study plan's
+„lesson learned” (`students/studyPlanModel.js`, a whole lesson at 85 %).
+
+**One habit window (2026-12-10):** attendance and homework count the last `HABIT_WINDOW_DAYS` = 30 days
+(`students/studentVerdict.js`) in „Õpilase hinnang” and in „Kokkuvõte” / „Õpilase aju” (`studentSummary.js`
+`WINDOW_DAYS`); before, the verdict counted 60.
+
+**One course (2026-12-10, fix 3):** „mis kursusel õpilane on” = `students/learnerCourse.js` for Harjuta, „Kokkuvõte”,
+„Õpilase aju”, „Teekond sihttasemeni” (`coursePosition`) and „Minu kursus” (`courseChoice`): the majority of the 3
+newest held main-line lessons when that course has ≥ 2 held, else the card's course when something is held in it or
+nothing is held, else the course of the newest held course lesson.
 
 **Where it is shown:** the parent („Minu pere” → „Areng”, heading „<child's first name> B1 keeleoskus”) and the student
 („Minu areng”, top, „Sinu B1 keeleoskus”) see the same component (`progress-points/ProficiencyCard.jsx`); only the

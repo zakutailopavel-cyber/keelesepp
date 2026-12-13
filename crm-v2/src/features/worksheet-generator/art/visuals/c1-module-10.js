@@ -10,8 +10,10 @@ export default [
     accent: "the outreach idea selected for a pilot with a new audience",
     text: [],
     learningJob: "compare science-outreach ideas, match them to excluded audiences and justify a measurable pilot",
-    alt: "Jaan, Sofia ja Liis valivad teadusfestivali piloodi uue sihtrühmani jõudmiseks.",
+    alt: "Kolm töörühma liiget valivad teadusfestivali piloodi uue sihtrühmani jõudmiseks.",
     caption: "Pilt 1. Teadus jõuab inimesteni sobiva koha ja tegevuse kaudu.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Millise teadusürituse idee töörühm valib?", "Miks ei jõua teadusuudised paljude inimesteni?", "Kuidas selgitaksid sina ühe teadusuudise oma sugulasele?"],
   },
   {
     id: "est-c1-092-kasuta-1",
@@ -22,8 +24,10 @@ export default [
     accent: "the guaranteed handoff path from chatbot to human service",
     text: [],
     learningJob: "weigh access and efficiency against exclusion and define conditions for responsible AI service",
-    alt: "Sofia, Viktor ja Liis hindavad teenindusrobotit ning tagavad alati tee inimteenindajani.",
+    alt: "Volikogu liikmed hindavad teenindusrobotit ning tagavad alati tee inimteenindajani.",
     caption: "Pilt 1. Digiteenus peab jätma inimesele päris abi võimaluse.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Milliseid kaht teed näitab pildil ekraan?", "Miks peab robotiga teenuse juures olema ka inimene?", "Millist digiteenust kasutad sina ja mida sa sellelt nõuaksid?"],
   },
   {
     id: "est-c1-093-kasuta-1",
@@ -34,8 +38,10 @@ export default [
     accent: "the caution marker separating correlation from causation",
     text: [],
     learningJob: "interpret a statistical association, identify confounders and formulate a proportionate conclusion",
-    alt: "Anna ja Markus eristavad tasuta koolilõuna seost õpitulemustega põhjuslikust järeldusest.",
+    alt: "Kaks volikogu liiget eristavad tasuta koolilõuna seost õpitulemustega põhjuslikust järeldusest.",
     caption: "Pilt 1. Koos muutuvad näitajad ei tõesta veel põhjust.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Mida näitab pildil olev diagramm ja mida mitte?", "Millised segavad tegurid võivad tulemust mõjutada?", "Millise arvuga uudist oled sina hiljuti kahtlustanud?"],
   },
   {
     id: "est-c1-094-kasuta-1",
@@ -46,8 +52,10 @@ export default [
     accent: "the robust training action shared by both future scenarios",
     text: [],
     learningJob: "compare alternative futures and choose a present action that remains useful under uncertainty",
-    alt: "Anna, Liis ja Markus valivad kahe tulevikustsenaariumi jaoks ühise ümberõppesammu.",
+    alt: "Arendusnõukogu liikmed valivad kahe tulevikustsenaariumi jaoks ühise ümberõppesammu.",
     caption: "Pilt 1. Hea tulevikuotsus töötab mitmes võimalikus stsenaariumis.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Milliseid tulevikke pildil võrreldakse?", "Miks valitakse samm, mis sobib mõlemasse tulevikku?", "Milline sinu oskus on kümne aasta pärast kõige vajalikum?"],
   },
   {
     id: "est-c1-095-kasuta-1",
@@ -58,8 +66,10 @@ export default [
     accent: "the safeguards making limited monitoring conditionally acceptable",
     text: [],
     learningJob: "balance legitimate security interests with privacy and formulate concrete ethical safeguards",
-    alt: "Anna, Markus ja Liis seavad töötajate jälgimisele läbipaistvad ning proportsionaalsed tingimused.",
+    alt: "Töötajate esindaja ja juhid seavad töötajate jälgimisele läbipaistvad ning proportsionaalsed tingimused.",
     caption: "Pilt 1. Eetiline tehnoloogiakasutus vajab selgeid piire ja kaitsemeetmeid.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Mis on pildil kaalukausi kummalgi poolel?", "Millistel tingimustel võiks jälgimine olla vastuvõetav?", "Milliseid oma andmeid sa töökohal kellegagi ei jagaks?"],
   },
   {
     id: "est-c1-096-kasuta-1",
@@ -70,8 +80,10 @@ export default [
     accent: "the highest-priority risk cell and its preparedness action",
     text: [],
     learningJob: "express degrees of certainty, compare impact and probability and prioritise proportionate preparation",
-    alt: "Liis ja Viktor paigutavad neli kriisiriski tõenäosuse ning mõju maatriksisse.",
+    alt: "Kaks valla töötajat paigutavad neli kriisiriski tõenäosuse ning mõju maatriksisse.",
     caption: "Pilt 1. Riskihinnang ühendab ebakindluse, mõju ja ettevalmistuse.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Milline risk on pildil kõige suurema mõjuga?", "Miks tuleb valmistuda ka ebatõenäoliseks sündmuseks?", "Millise riski jaoks oled sina oma kodus valmis?"],
   },
   {
     id: "est-c1-097-kasuta-1",
@@ -82,8 +94,10 @@ export default [
     accent: "the synthesis diagram supporting the speaker's central thesis",
     text: [],
     learningJob: "synthesise multiple sources into a public argument and respond calmly to a critical question",
-    alt: "Anna esitab tulevikuvisiooni, sünteesib kolm allikat ja vastab Markuse kriitilisele küsimusele.",
+    alt: "Esineja ühendab konverentsil kolm allikat üheks teesiks ja vastab kolleegi kriitilisele küsimusele.",
     caption: "Pilt 1. C1 ettekanne ühendab allikad selgeks teesiks.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Kuidas on pildil kolm allikat omavahel seotud?", "Miks usaldab publik esinejat, kes näitab ka teist poolt?", "Millest sina tööl või koolis ettekande peaksid?"],
   },
   {
     id: "est-c1-098-kasuta-1",
@@ -94,8 +108,10 @@ export default [
     accent: "the diagnosis path connecting one error to its reason and correction strategy",
     text: [],
     learningJob: "classify language errors, explain their likely cause and choose a prevention strategy",
-    alt: "Anna ja Jaan diagnoosivad kliendikirja vead ning seovad parandused kontrollivõtetega.",
+    alt: "Kaks kolleegi diagnoosivad kliendikirja vead ning seovad parandused kontrollivõtetega.",
     caption: "Pilt 1. Veaparandus algab veatüübi ja põhjuse mõistmisest.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Milliseid veatüüpe näitavad pildil kaardid?", "Miks võib väike keeleviga kliendi usaldust kahjustada?", "Milline viga kordub sinu enda kirjades?"],
   },
   {
     id: "est-c1-099-kasuta-1",
@@ -106,8 +122,10 @@ export default [
     accent: "the integrated grammar map connecting the five structures into one coherent text",
     text: [],
     learningJob: "select several grammar resources for meaning and revise a flat text into a precise coherent whole",
-    alt: "Liis ja Sofia ühendavad objekti, ajad, kõneviisid, kesksõnad ning tegumoe sidusaks tekstiks.",
+    alt: "Kaks õppijat ühendavad objekti, ajad, kõneviisid, kesksõnad ning tegumoe sidusaks tekstiks.",
     caption: "Pilt 1. C1 grammatika toimib tekstis ühtse süsteemina.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Mis muutub pildil, kui laused seotakse tervikuks?", "Miks hinnatakse eksamil ka teksti sidusust?", "Milline grammatika on sinu jaoks eksamil kõige raskem?"],
   },
   {
     id: "est-c1-100-kasuta-1",
@@ -120,5 +138,7 @@ export default [
     learningJob: "review course-wide evidence, identify a remaining priority and formulate a sustainable post-course plan",
     alt: "Õppijad vaatavad C1 arengukaarti ning valivad järgmise isikliku keele-eesmärgi.",
     caption: "Pilt 1. Kursuse lõpp avab iseseisva keelekasutuse järgmise tee.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Millised teed koonduvad pildil arengukaardi keskele?", "Mida tähendab iseseisev keelekasutus pärast kursust?", "Milline on sinu järgmine samm eesti keeles?"],
   },
 ];

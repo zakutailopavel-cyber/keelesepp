@@ -1,5 +1,5 @@
 import { askConfirm } from '../../components/ui/ConfirmHost.jsx';
-import { ClipboardCheck, Eye, FileText } from 'lucide-react';
+import { CalendarClock, ClipboardCheck, Eye, FileText, Lock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge, Button, Card, EmptyState, ErrorState, LoadingState, Modal } from '../../components/ui/index.js';
@@ -12,6 +12,7 @@ import { sortWorks } from '../homework/workOrder.js';
 import { formatDate } from '../homework/submissionFormat.js';
 import { studentWorksheetsService } from '../../services/firebase/studentWorksheets.js';
 import { localDate } from '../../utils/localDate.js';
+import { MISSED_DAYS, NOW_LIMIT, reassignDue, sheetQueue } from '../homework/sheetQueue.js';
 
 // Student card „Tööd”: worksheets given but not handed in yet (open live: the teacher sees the answers as they are now,
 // autosaved by the student's player) and every worksheet and exercise the student handed in, opened in the large
@@ -28,6 +29,50 @@ function openState(assignment) {
     overdue,
   };
 }
+const daysLate = (due) => Math.round((Date.parse(`${today()}T12:00:00`) - Date.parse(`${due}T12:00:00`)) / 864e5);
+
+/**
+ * „Vahele jäänud” (owner 2026-12-11): sheets whose deadline passed more than a week ago — the student no longer sees
+ * them (homework/sheetQueue.js). „Määra uuesti” gives the same sheet a new deadline (only `dueDate` changes, the old
+ * one is kept) and it joins the student's queue again. Nothing here is deleted.
+ */
+function MissedSheets({ sheets, homeworkApi, onChanged }) {
+  const [editing, setEditing] = useState('');
+  const [due, setDue] = useState(reassignDue(today()));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  if (!sheets.length) return null;
+  const canReassign = Boolean(homeworkApi.setWorksheetDueDate);
+  const save = async (sheet) => {
+    setBusy(true); setError('');
+    try { await homeworkApi.setWorksheetDueDate(sheet.id, due); setEditing(''); onChanged(`„${sheet.title}” on uuesti määratud, tähtaeg ${due}.`); }
+    catch (failure) { setError(failure.message || 'Tähtaega ei saanud muuta.'); }
+    finally { setBusy(false); }
+  };
+  return (
+    <section className="student-works__open student-works__missed" aria-label="Vahele jäänud">
+      <h3>Vahele jäänud ({sheets.length})</h3>
+      {error ? <p className="action-error" role="alert">{error}</p> : null}
+      <div className="submission-list">
+        {sheets.map((sheet) => (
+          <div className="submission-row submission-row--static" key={sheet.id}>
+            <i><CalendarClock size={20} /></i>
+            <span className="submission-row__main"><strong>{sheet.title}</strong><small>{`tähtaeg ${sheet.dueDate} · ${daysLate(sheet.dueDate)} p möödas`}{Object.keys(sheet.answers || {}).length ? ' · pooleli' : ' · alustamata'}</small></span>
+            {editing === sheet.id ? (
+              <span className="student-works__reassign">
+                <label>Uus tähtaeg <input type="date" value={due} min={today()} onChange={(event) => setDue(event.target.value)} /></label>
+                <Button loading={busy} disabled={!due || due < today()} onClick={() => save(sheet)}>Salvesta</Button>
+                <Button variant="secondary" disabled={busy} onClick={() => setEditing('')}>Loobu</Button>
+              </span>
+            ) : canReassign ? <Button variant="secondary" onClick={() => { setDue(reassignDue(today())); setEditing(sheet.id); setError(''); }}>Määra uuesti</Button> : null}
+          </div>
+        ))}
+      </div>
+      <p className="form-hint">Õpilane näeb korraga kuni {NOW_LIMIT} lehte („Praegu”), lähim tähtaeg ees; teised ootavad lukus („Järgmisena”) ja avanevad, kui ta ühe esitab. Leht, mille tähtajast on möödas üle {MISSED_DAYS} päeva, kaob õpilase nimekirjast ja jääb siia. „Määra uuesti” annab samale lehele uue tähtaja — vastused jäävad alles. Tehtud lehed lähevad nädala pärast õpilase „Arhiivi”. Midagi ei kustutata.</p>
+    </section>
+  );
+}
+
 // `keep`: which works this viewer sees (a teacher of one subject of a shared child sees only their subject's works)
 export default function StudentWorksPanel({ student, user, homeworkApi, privateWorksheetApi = studentWorksheetsService, onSkillMap, keep = null }) {
   const [state, setState] = useState({ loading: true, error: '', items: [], open: [], drafts: [], draftError: '' });
@@ -76,6 +121,11 @@ export default function StudentWorksPanel({ student, user, homeworkApi, privateW
   const items = keep ? state.items.filter(keep) : state.items;
   const open = keep ? state.open.filter(keep) : state.open;
   const pending = items.filter((item) => item.reviewStatus !== 'reviewed').length;
+  // the student's queue as he sees it (sheetQueue.js): which open sheets wait locked, which are missed
+  const queue = sheetQueue(open.filter((item) => item.source !== 'self_study'), { today: today() });
+  const locked = new Set(queue.next.map((item) => item.id));
+  const missed = queue.missed;
+  const waiting = open.filter((item) => !missed.includes(item));
 
   return (
     <Card className="profile-wide student-works">
@@ -88,16 +138,17 @@ export default function StudentWorksPanel({ student, user, homeworkApi, privateW
           <div className="submission-list">{state.drafts.map((draft) => <Link className="submission-row" key={draft.id} to={`/students/${encodeURIComponent(student.id)}/worksheets/${encodeURIComponent(draft.id)}`}><i><FileText size={20} /></i><span className="submission-row__main"><strong>{draft.title}</strong><small>Nähtav ainult õpetajatele, kuni määrad selle õpilasele</small></span><Badge tone="neutral">Mustand</Badge></Link>)}</div>
         </section>
       ) : null}
-      {!state.loading && !state.error && open.length ? (
+      {!state.loading && !state.error && waiting.length ? (
         <section className="student-works__open" aria-label="Määratud, veel esitamata">
-          <h3>Määratud, veel esitamata ({open.length})</h3>
+          <h3>Määratud, veel esitamata ({waiting.length})</h3>
           <div className="submission-list">
-            {open.map((assignment, index) => {
+            {waiting.map((assignment, index) => {
               const info = openState(assignment);
               return (
                 <button type="button" className="submission-row" key={assignment.id} onClick={() => setWatching(assignment)}>
                   <i><FileText size={20} /></i>
                   <span className="submission-row__main"><strong><span className="work-step" aria-label={`${index + 1}. samm`}>{index + 1}.</span> {assignment.title}</strong><small>{[assignment.assignedAt ? `määratud ${formatDate(assignment.assignedAt)}` : '', assignment.dueDate ? `tähtaeg ${assignment.dueDate}` : ''].filter(Boolean).join(' · ')}</small></span>
+                  {locked.has(assignment.id) ? <Badge tone="neutral"><Lock size={12} aria-hidden="true" /> Järjekorras</Badge> : null}
                   <Badge tone={info.tone}>{info.overdue ? `${info.label} · hilinenud` : info.label}</Badge>
                   <Eye size={18} aria-hidden="true" />
                 </button>
@@ -106,6 +157,7 @@ export default function StudentWorksPanel({ student, user, homeworkApi, privateW
           </div>
         </section>
       ) : null}
+      {!state.loading && !state.error ? <MissedSheets sheets={missed} homeworkApi={homeworkApi} onChanged={(message) => { setNotice(message); load(); }} /> : null}
       {!state.loading && !state.error && open.length ? <h3 className="student-works__subhead">Esitatud tööd</h3> : null}
       {state.loading ? <LoadingState label="Laen töid…" /> : state.error ? <ErrorState message={state.error} onRetry={load} /> : items.length ? (
         <div className="submission-list">

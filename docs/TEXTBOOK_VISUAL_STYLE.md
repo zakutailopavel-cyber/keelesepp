@@ -220,3 +220,10 @@ Before a module is accepted into a textbook:
 - captions/labels print clearly;
 - page remains balanced with no large accidental empty zone;
 - recurring visuals are stylistically consistent.
+
+### Ajakirja plokid (2026-12-04, `engine/blocks/magazine.jsx`)
+Omaniku Miro näidistest: **E-kiri (aken)** `email` (Saaja / Teema / tekst / „Saada”, sõnaloendur; teema võib kirjutada õpilane), **Ankeet** `ankeet` (väljad reahaaval, jooned ühes veerus), **Kokkuvõte (näod)** `summary` (N rida + 🙂 😐 🙁, tuju läheb tõendiks `evidence.mood`), **Kirja osad** `letterparts` (lõik + valik osade pangast, hinnatakse). **Rollikaardid** said valikulise kolmanda rolli (`roleC`, `phrasesC`). Kitsas kaardis (≤120 mm) lähevad rollid, näod ja kirja osad üksteise alla. Avatud plokke ei hinnata.
+
+### Kontrolltöö punktid (2026-12-04, `engine/points.js`)
+Ülesandel võib olla `block.points` (Inspector „Punktid”). Lehel: ülesande pealkirja kõrval „___ / N p”, pealkirja all „Kokku ____ / summa p” (koma: 12,5). Õpetaja ülevaatusel täidab süsteem automaatselt hinnatud ülesannete punktid (õigete osakaal, ümardus 0,5); avatud ülesanded (kirjutamine, kõne, e-kiri…) jäävad õpetajale: „Kokku 42 + ? / 100 p”. Hinne ja salvestatud tulemus (`checkDocument`) ei muutu.
+

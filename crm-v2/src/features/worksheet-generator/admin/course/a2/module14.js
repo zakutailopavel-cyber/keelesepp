@@ -1,29 +1,103 @@
-// A2 course (A1 → A2 roadmap), module 14 „Õppimine, kool ja keel” (a2-066…070), level A2, in the final shape
-// (docs/COURSE_FINAL_SHAPE_A2.md, row m14 = m6: RÄÄK LUGE PROJ KIRJ, with the leads of modules 11–19; gates
-// V1–V16 of docs/COURSE_FINAL_SHAPE_B1.md §8). One storyline, one year before the B1 course (docs/COURSE_CAST.md): May. The spring course at
-// Keelekool Sõna (teacher Maret, administrator Ene) ends on Friday 28 May; the last test is on Friday 21 May. Students Sofia, Tom, Lucía,
-// Dmitri and Olga choose a summer course (from 7 June). Lucía says „jah” when she has not understood; Tom misses a lesson. The new teacher
-// Aune helps them with the study card (the module product) and the two-week plan (31 May – 13 June). Pictures of the Kasuta sheets
-// (art/visuals/a2-module-14.js): 068 Sofia and Aune at the study plan, 070 Aune's cards.
-//   066 RÄÄK R→S  the course and the timetable: kursusel / kursusele / kursuselt, tunnis / tundi / tunnist, esmaspäeviti, kaks korda
-//                 nädalas; corner S2 (one asks, the other answers, S05); main: the learner talks about the course (S02).
-//   067 LUGE R→W  asking for help: korda / korrake, rääkige aeglasemalt, Mida see sõna tähendab?, Kas te saate …?; corner R4 (a text on
-//                 Maret's Italian); main: a 50–70-word letter to the teacher (W08).
-//   068 PROJ L→S  the study card: tahan / proovin + da, hakkan + ma; corner L4 (a talk on personal life, matching); main: the pair agrees
-//                 on the cards (S03); home recording: the picture (S06).
-//   069 KIRJ L→W  the two-week plan: iga päev, kaks korda nädalas, igal õhtul, pean / hakkan + ma; corner W1 (a text from a business card);
-//                 main: a 60–80-word plan (W05), planned and edited.
-//   070 EKS       the module exam, every part timed (B.examPart); tasks tagged R1–R5, L1–L4, W1, W2a, W2b, S0, S1, S2.
-// Every teaching lesson: „Mäletad?” naming the previous lesson and one of modules 11–12, an in-lesson pair task, a home recording in
-// Kasuta, two fluency tasks, one exam corner. No tingiv kõneviis (A2): „Kas te saate …?”, never „Kas te saaksite …?”.
-import { B, tag, teach, withShapes } from '../blocks.js';
+// A2 course (A1 → A2 roadmap), module 14 „Õppimine, kool ja keel” (a2-066…070), stage A2 (lessons 051–100).
+// Methodology v5 for A2 (docs/METHODOLOGY_A2_V5.md) AND methodology v6 (docs/METHODOLOGY_V6.md, gates G14–G26), in the
+// pattern of A2 modules 5–13:
+//   - every teaching lesson: ≤ 14 blocks (≤ 5 / 4 / 5) in a 60-minute lesson; one input; one learning picture on the page of
+//     its task (art/visuals/a2-module-14.js); a 4–5-minute pronunciation corner (data.pronunciation: 066 välted — tunni /
+//     tundi, koti / kotti, kapi / kappi, panga / panka; 067 intonatsioon — a polite request and a Kas-question go down at
+//     the end; 068 vokaalid — õ, ä, ö, ü in õppima, rääkima, töö, ülesanne; 069 varjutamine — habit sentences); the rule
+//     box („Märka”, bold forms, one „Vene keeles … — eesti keeles …” line) is produced by the Harjuta form task, whose hints
+//     are the dictionary form or a question word, never the answer;
+//   - Harjuta = situation + the module's construction (G26, METHODOLOGY_V6.md §2 m): every form item is one line of an
+//     everyday situation (sina / mina in at least half of them) and the learner writes the target form; no questions about
+//     a text on the Harjuta sheet (the course notice, the tips page, the friends' talk and the radio tips are in Avasta);
+//     every Harjuta form task ends with a „Sinu kord” line;
+//   - Kasuta in the standard order: main task (data.taskType, data.support = „Abikaart”, data.stretch = „Lisaväljakutse”)
+//     → home task (homeTask, always „Harjuta → moodul 14”) → exit check (exitCheck: 30 s of speech after a speaking main
+//     task, one rewritten line after a writing one) beside the self-check (three success criteria 0–1–2 + one own sentence);
+//   - main-task types rotate: 066 phone (registering for a course at the info desk), 067 message (to a classmate after a
+//     missed lesson; the classmate answers: data.peerReply), 068 ranking with HIDDEN INFORMATION (two learners with
+//     different shifts agree on a two-week plan; G9), 069 mediation (the learner passes a language café's business card on
+//     to a friend — the W1 corner);
+//   - spaced retrieval: every vocab block carries data.review (3 words from 3–15 lessons back, used again in the lesson);
+//   - real network: 066's home task is the media log („Minu eesti keele võrgustik”: a real Estonian course on
+//     https://www.integratsioon.ee or https://www.keeleklikk.ee), 067's message goes to a classmate who answers;
+//   - Harno A2 exam corners (COURSE_FINAL_SHAPE_A2.md, finalShape.js profile a2): 066 S2 (idea card: one asks, the other
+//     answers), 067 R4 (the tips page — the lesson's input), 068 L4 (two friends talk about learning — the input), 069 W1
+//     (a text from a business card — the main task); the control tags R3, R5, L2, L3, W2b, S2.
+//   066 RÄÄK R→S  „Kus ja millal sa õpid?” — the culture house's course notice (reading): käin kursusel, lähen
+//                 kursusele / tundi / kooli, tulen tunnist, esmaspäeviti, õhtuti; the module's COLD TASK („Proovi kohe:
+//                 räägi oma õppimisest” without help, its parallel is the control's speaking 1); the S2 corner; main: a
+//                 phone call to the info desk (register for a course).
+//   067 LUGE R→W  „Palun korrake!” — a tips page „Kui sa tunnis aru ei saa” (reading = the R4 corner): korda / korrake,
+//                 räägi / rääkige aeglasemalt, kirjuta / kirjutage, Kas te saate seda korrata / selgitada?, Mida see sõna
+//                 tähendab?; main: a message to a classmate after a missed lesson; the classmate reads and answers.
+//   068 PROJ L→S  „Ma tahan rohkem rääkida” — two friends talk about how they learn (listening = the L4 corner): tahan /
+//                 proovin + da, hakkan / hakkab + ma; main: a two-week plan in pairs, ranked, with hidden information.
+//   069 KIRJ L→W  „Iga päev natuke” — a radio talk with a teacher's tips (listening): iga päev, iga nädal, igal hommikul,
+//                 igal õhtul, kord nädalas, kaks korda nädalas, kord kuus, esmaspäeviti, hommikuti; the dictation (5
+//                 sentences); the module's last teaching lesson: one speech and one text without ready phrases or a given
+//                 opening (G9); main: a language café's business card passed on to a friend (W1, 35–50 words).
+//   070 EKS       Control 14 (one sheet, 10 blocks, 45 min): reading, listening, writing, speaking 10 points each; raw points,
+//                 the Harno scale (× 2), the thresholds named one way, „ükski osa ei tohi olla 0 punkti”; 4 of the 20 closed
+//                 items recycle modules 10–13 (teacher note „Varasemast”); speaking 1 parallel to 066's cold task. Two new
+//                 recordings (070_t_l2b, 070_t_l3b); the old 070_t_l1 … l4 files stay. The old 070 was a 3-sheet mock of
+//                 about 140 minutes in a 60-minute lesson; METHODOLOGY_A2_V5.md §5 keeps the full mocks for 097, 099, 100.
+// No lesson uses the continuing story's cast (G7). Dictation: one, in 069 (5 sentences). Texts are learning texts; the
+// people, the culture house, the language café and the radio show are invented; real pages are named only by title and URL.
+// The final-shape module (2026-10-29, one storyline: Sofia's spring course at Keelekool Sõna) is kept below as OLD: every
+// old block keeps its id and comes back hidden (retire), so learners' saved answers keep their key and Harjuta still draws
+// on the old form tasks. The audit points of module 14 (audit-a2/lang-D.md 10–13, 25, 32, 57–78, the term „ajasõna”, the
+// sina / teie mix of 070, the exam cards without data) are gone from the sheets with the old blocks; the new texts use
+// „Mida see sõna tähendab?”, „Mul on raske”, „esimeses tunnis”, „ajaväljend” and give both cards their data. The old
+// recordings are not changed. New recordings (TartuNLP Neurokõne): 068_d_friends, 069_d_tips, 070_t_l2b, 070_t_l3b.
+// Pictures: art/visuals/a2-module-14.js (hand-drawn SVG line art).
+
+import { B, hide, tag, teach, withShapes } from '../blocks.js';
+import { exitCheck, homeTask } from '../stationBlocks.js';
 
 export const MODULE = { id: 'a2-module-14', course: 'a2', title: 'Õppimine, kool ja keel', level: 'A2', design: 'v2', template: 'v4' };
 
 // the part header of an exam lesson belongs to the goal of its part (B.examPart has none of its own)
 const PART = (id, skill, o) => ({ ...B.examPart(id, skill, o), goal: ['R', 'L'].includes(skill) ? 'g_read' : 'g_use' });
+// one line for every block taken off the sheets by the v5 / v6 rewrite
+const V6_CUT = 'v5+v6 (2026-12-08): lehelt maha — tunni eelarve (60 min), üks sisend, loo tegelased mitte, Harjuta = olukord + konstruktsioon, uus tunni ülesanne';
+// a recording is heard twice (methodV5.js G6); in the control the player is locked
+const twice = (block, lock = false) => ({ ...block, data: { ...block.data, plays: 2, ...(lock ? { lockPlays: true } : {}) } });
+// a block beside another one on the page (two columns)
+const half = (block) => ({ ...block, width: 'half', span: 6 });
+// more fields on a block (v6 markers: taskType, support, stretch, review, pronunciation, peerReply, mediaLog, hiddenInfo)
+const v6 = (block, data) => ({ ...block, data: { ...block.data, ...data } });
+// the self-check of v6 (G24): the main task's three success criteria rated 0–1–2 and one own sentence as evidence
+const selfcheck = (id, criteria, stamp) => {
+  const b = B.selfcheck(id, criteria, stamp, 'Kuidas mul läks?');
+  return { ...b, data: { ...b.data, instruction: 'Hinda iga rida: 0, 1 või 2. Kirjuta üks oma lause.', criteria, scale: [0, 1, 2], evidence: true } };
+};
+// a check is one sheet with its own label (no „Avasta” subtitle)
+const checkSheet = (label, subtitle) => ({ discover: { label, slot: 1, subtitle } });
+// the thresholds, named one way everywhere (METHODOLOGY_A2_V5.md §2.9)
+const THRESHOLDS = 'Harno: eksam on sooritatud alates 60 %-st ja ükski osa ei tohi olla 0 punkti. KeeleSepp: eksamiks valmis alates 70 %-st, meie sertifikaat alates 80 %-st (sisemine lävi, et eksamil oleks varu).';
+// the teacher's plan of a lesson, shown today in the teacher note of its first block (A2 sheets do not render
+// lesson.teacherPage yet; METHODOLOGY_V6.md §2 i)
+const planNote = (p) => [
+  `Õpetaja leht. Eesmärk: ${p.goal}`,
+  `Põhitee (60 min): ${p.core}`,
+  `Lühike tee (45 min): ${p.short}`,
+  `Alternatiiv: ${p.alt}`,
+  `Kui aega jääb: ${p.extra}`,
+  `Tüüpvead: ${p.errors.join(' · ')}`,
+].join('\n');
+// the old blocks the new lesson does not reuse come back hidden, in their old phase
+const PHASES = ['discover', 'practice', 'transfer'];
+function retire(old, lesson) {
+  const used = new Set(PHASES.flatMap((p) => (lesson[p] || []).map((b) => b.id)));
+  const out = { ...lesson };
+  PHASES.forEach((p) => { out[p] = [...(lesson[p] || []), ...(old[p] || []).filter((b) => !used.has(b.id)).map((b) => hide(b, V6_CUT))]; });
+  return out;
+}
 
-export const LESSONS = withShapes({
+// ---------------------------------------------------------------- the final-shape module (2026-10-29, one storyline): every
+// block stays here with its id; the v6 lessons below take what they reuse and hide the rest (retire).
+const OLD = {
   'a2-066': {
     title: 'Õppimine ja kursus',
     canDo: 'Ma loen kursuse infot ja räägin oma eesti keele kursusest vähemalt kuue lausega: kus ja millal on tunnid, mida me teeme ja miks ma õpin.',
@@ -652,6 +726,500 @@ export const LESSONS = withShapes({
       B.selfcheck('070_t_self', ['Ma saan tunniplaanist ja teadetest aru.', 'Ma palun abi, kui ma ei saa aru.', 'Ma kirjutan oma õppimisest ja plaanist.', 'Ma kirjeldan pilti ja vastan küsimustele.'], 'Moodul 14 on läbitud'),
     ],
   },
+};
+
+// ---------------------------------------------------------------- the v6 lessons
+const P066 = {
+  goal: 'õppija loeb kultuurimaja kursuste kuulutust, ütleb käin kursusel, lähen tundi, tulen tunnist, esmaspäeviti, kaks korda nädalas ning helistab infolauda ja registreerub kursusele.',
+  core: 'Mäletad? suuliselt, ilma vaatamata: kellena sa töötad (tund 61), mis kellast mis kellani sa homme töötad või õpid (tund 63), üks juhis uuele kolleegile (tund 64) (3) → KÜLM ÜLESANNE „Proovi kohe: räägi oma õppimisest” ilma abita, õpetaja paneb kirja 3 märget (3) → sõnad (4) → kursuste kuulutus: ennusta ja loe (8) → Märka (4) → lüngad (5) → hääldusnurk: tunni / tundi (3) → olukord ↔ kursus (5) → eksaminurk S2: kursus või klubi? (9) → kõne infolauda (10) → väljumine: 30 s (2) → kodutöö ja enesekontroll (3).',
+  short: 'Proovi kohe → kuulutus → Märka → lüngad → kõne infolauda → väljumine; hääldusnurk ja ideekaart koju (Harjuta).',
+  alt: 'kultuurimaja kuulutuse asemel päris kursus: õppija avab oma linna, kooli või töökoha kursuste lehe ja paar mängib kõne selle kursuse kohta.',
+  extra: 'õppija ütleb oma õppimisnädalast viis lauset mustriga: …-ti käin ma …-l või …-s, kaks korda nädalas …, pärast tundi …',
+  errors: ['„käin kursusele” → käin kursusel (kus?; vene „хожу на курс”)', '„lähen tunnis” → lähen tundi (kuhu?)', '„tulen tunnilt” → tulen tunnist (kust?)', '„iga esmaspäevadel” → esmaspäeviti või igal esmaspäeval'],
+};
+const P067 = {
+  goal: 'õppija loeb nõuandeid (eksaminurk R4), palub tunnis ja tööl abi sina- ja teie-vormis (korda / korrake, räägi / rääkige aeglasemalt, Kas te saate seda korrata?, Mida see sõna tähendab?) ning kirjutab pärast puudumist kursusekaaslasele sõnumi, millele kaaslane vastab.',
+  core: 'Mäletad? suuliselt: mis päevadel sa käid kursusel või trennis (tund 66), mida sa pead tööl iga päev tegema (tund 62), mis kellast mis kellani on sinu tööpäev (tund 63) (3) → sõnad (4) → eksaminurk R4: nõuanded, ennusta ja loe (9) → proovi: mida sa ütled? (3) → Märka (4) → lüngad (5) → hääldusnurk: palve hääl (3) → paaris: ma ei saanud aru (5) → sõnum kursusekaaslasele (10) → loe kaaslase sõnumit ja vasta (5) → väljumine: üks lause uuesti (2) → kodutöö ja enesekontroll (2).',
+  short: 'nõuanded → Märka → lüngad → sõnum kursusekaaslasele → kaaslase vastus → väljumine; paaristöö ja hääldusnurk koju (Harjuta).',
+  alt: 'tunni puudumise asemel töö: õppija ei olnud koosolekul ja kirjutab kolleegile — mida koosolekul räägiti, mida ta peab tegema, mida tähendab üks uus sõna.',
+  extra: 'paar teeb kaardi „Kui ma ei saa aru” — viis lauset, mida ta tunnis, poes ja arsti juures ütleb (sina- ja teie-vormis), ja paneb selle õpiku vahele.',
+  errors: ['„korrage” → korrake (kordama → korrake)', '„rääkite aeglasemalt!” → rääkige aeglasemalt', '„Kas te saate korrake?” → Kas te saate korrata? (saama + da-vorm)', '„Mis see sõna tähendab?” → Mida see sõna tähendab?'],
+};
+const P068 = {
+  goal: 'õppija saab aru kahe sõbra vestlusest, kes kuidas keelt õpib (eksaminurk L4), ütleb tahan rääkida, proovin lugeda, hakkan käima ning lepib kaaslasega varjatud info järgi kokku kahe nädala õppeplaani.',
+  core: 'Mäletad? suuliselt: mida sa ütled, kui sa ei saa aru (tund 67), kus ja millal sa õpid (tund 66), mida sa oskad hästi teha (tund 62) (3) → sõnad (4) → sõprade vestlus 2×, eksaminurk L4 (9) → Märka (4) → proovi: mida sa tahad? (3) → lüngad (5) → hääldusnurk: õ, ä, ö, ü (4) → paaris: kuidas sa õpid? (4) → meie kahe nädala plaan, VARJATUD INFOGA (12) → väljumine: 30 s (2) → kodutöö ja enesekontroll (3).',
+  short: 'vestlus → Märka → lüngad → kahe nädala plaan → väljumine; paaristöö ja hääldusnurk koju (Harjuta).',
+  alt: 'kaartide asemel päris elu: kumbki kirjutab paberile oma päris nädala (töö, kool, pere) ja paar otsib kaks aega, millal nad saavad koos eesti keelt harjutada.',
+  extra: 'õppija ütleb ühe lause iga pildi kohta: Ma tahan …-da / Ma proovin …-da / Ma hakkan …-ma, ja kaaslane ütleb, mis talle sobib.',
+  errors: ['„tahan rääkima” → tahan rääkida (tahtma + da-vorm)', '„hakkan käia” → hakkan käima (hakkama + ma-vorm)', '„ma proovin loen” → ma proovin lugeda', '„ma tahan, et rääkida” → ma tahan rääkida'],
+};
+const P069 = {
+  goal: 'õppija saab aru raadiosaatest, kuidas iga päev natuke õppida, ütleb ja kirjutab iga päev, igal õhtul, kord nädalas, kaks korda nädalas, hommikuti, kirjutab etteütluse ning kirjutab visiitkaardi järgi sõbrale keelekohvikust (eksaminurk W1).',
+  core: 'Mäletad? suuliselt: mida sa tahad ja hakkad õppimiseks tegema (tund 68), mida sa ütled, kui keegi räägib kiiresti (tund 67), mis kellast mis kellani on sinu tööpäev (tund 63) (3) → sõnad (4) → raadiosaade 2× (9) → Märka (4) → proovi: kui tihti? (3) → lüngad (5) → hääldusnurk: räägi kaasa (3) → etteütlus (5) → olukord ↔ võimalus (5) → keelekohvik: kiri sõbrale (10) → väljumine: üks lause (2) → kodutöö ja enesekontroll (2).',
+  short: 'raadiosaade → Märka → lüngad → kiri sõbrale → väljumine; etteütlus, olukorrad ja hääldusnurk koju (Harjuta).',
+  alt: 'keelekohviku asemel päris koht: õppija toob oma linna raamatukogu, spordiklubi või kooli visiitkaardi või kuulutuse ja kirjutab sellest sõbrale samade punktide järgi.',
+  extra: 'õppija kirjutab oma kahe nädala plaani viie reaga (iga päev …, igal õhtul …, kord nädalas …) ja kaaslane ütleb, mis on plaanis kõige parem.',
+  errors: ['„iga õhtul” → igal õhtul (millal? -l)', '„kaks korda nädal” → kaks korda nädalas', '„kord kuul” → kord kuus', '„esmaspäevati” → esmaspäeviti'],
+};
+const P070 = {
+  goal: 'kontroll 14: neli oskust 10 punkti, toorpunktid, Harno skaala ja lävendid; võrdlus kontrolliga 13; rääkimise 1. osa on tunni 66 külma ülesande paralleel.',
+  core: 'kuidas punkte loetakse (2) → lugemine 1–2 (14) → kuulamine 1–2 (10) → kirjutamine (9) → rääkimine üks-ühele (5) → tulemus ja võrdlus (5).',
+  short: 'kui aega on 35 minutit: lugemine, kuulamine ja kirjutamine tunnis, rääkimine järgmise tunni alguses (5 min).',
+  alt: 'rühmas: rääkimise 2. osa paaris (üks küsib kaardi järgi, teine vastab; siis vahetus), õpetaja hindab kahte õppijat korraga sama juhendi järgi.',
+  extra: 'õppija võrdleb oma tunni 66 külma ülesande märkmeid ja kontrolli rääkimist ning kirjutab kaks lauset: mida ta nüüd oskab ja mida Harjutas kordab.',
+  errors: ['lugemisel valitakse silt ühe sõna järgi, mitte mõtte järgi (ruum 4 ↔ ruum 7)', 'kirjutamisel puudub, kui tihti (iga päev, kord nädalas)', 'rääkimisel „käin kursusele” → kursusel, „tahan rääkima” → rääkida'],
+};
+
+export const LESSONS = withShapes({
+  // ---------------------------------------------------------------- 066 reading → speaking: courses (phone call to the info desk)
+  'a2-066': retire(OLD['a2-066'], {
+    title: 'Kus ja millal sa õpid?',
+    canDo: 'Ma räägin, kus, millal ja kui tihti ma õpin, loen kursuse kuulutust ja panen end telefonis kursusele kirja.',
+    teacherPage: P066,
+    discover: [
+      half(teach(tag(B.speaking('066_d_cold', 'Proovi kohe: räägi oma õppimisest.', 'Uus tuttav küsib, kuidas sa õpid. Vasta ilma abita.', [
+        'Mida sa õpid? Kus sa õpid?',
+        'Mis päevadel ja mis kell on sinu tunnid?',
+        'Miks sa õpid? Mis on raske?',
+      ], [45, 60]), { task: 'S02', level: 3 }),
+      `${planNote(P066)}\n\nMOODULI KÜLM ÜLESANNE (2–3 min, enne sõnu ja reeglit): õpetaja on uus tuttav, õpilane räägib ilma abita oma õppimisest (eesti keel, kool, kursus, trenn). Õpetaja küsib ainult „Ja siis?” ega aita ega paranda. Pane kirja kolm märget: kas õpilane ütleb koha kus-vormis (käin kursusel, mitte „käin kursusele”), kas ta ütleb liikumise kuhu- või kust-vormis (lähen tundi, tulen tunnist), kas ta ütleb, kui tihti (esmaspäeviti, kaks korda nädalas). Kontrolli 14 rääkimise 1. osa on selle paralleel (uus tuttav küsib; samad kriteeriumid) — võrdle.`)),
+      half(tag(v6(B.vocab('066_d_vocab', 'Tunni sõnad.', ['kursus — курс', 'tund — урок', 'õpik — учебник', 'test — тест', 'algaja — начинающий', 'tase — уровень', 'rühm — группа', 'ruum — помещение', 'registreerima — записываться', 'tasuta — бесплатно']),
+        { review: ['tööaeg', 'vahetus', 'kuulutus'] }), { topic: ['kursus', 'kursused', 'kursusel', 'kursusele', 'kursuselt', 'tund', 'tunnis', 'tundi', 'tunnist', 'kodutöö', 'kodutööd', 'õpik', 'õpikut', 'algaja', 'algajatele', 'tase', 'taset', 'rühm', 'rühma', 'registreerima', 'registreerida', 'registreerin', 'ruum', 'ruumis', 'test', 'testi', 'infolaud', 'infolauas', 'infolauda', 'tasuta', 'vestlusklubi', 'klubisse', 'arvutikursus', 'kultuurimaja', 'kultuurimajja', 'esmaspäeviti', 'kolmapäeviti', 'neljapäeviti', 'teisipäeviti', 'reedeti', 'õhtuti'] })),
+      teach(tag(B.reading('066_d_info', 'Kultuurimaja kuulutus.', 'Enne ennusta pealkirja järgi. Siis loe ja vasta lühidalt.', 'Kultuurimaja kursused',
+        'See kuulutus on kõigile, kes tahavad sügisel midagi uut õppida. Kõik kursused algavad 1. septembril.\n\nEesti keel algajatele: esmaspäeviti ja kolmapäeviti kell 18–19.30, ruumis 4. Kursus sobib inimesele, kes käib päeval tööl. Kui sul on õhtune vahetus, tule laupäeva hommikul rühma B. Esimeses tunnis teeme väikese testi, et leida sulle õige tase.\n\nVestlusklubi: kord nädalas, neljapäeviti kell 17. Õpikut ja kodutööd ei ole. Räägime elust, tööst ja uudistest. Klubisse võid tulla ka otse tunnist.\n\nArvutikursus: kaks korda nädalas, teisipäeviti ja reedeti kell 10–12. Kursusel õpid kirju saatma ja töökuulutusi lugema.\n\nKõik kursused on tasuta. Kursusele tuleb end registreerida telefonil 600 1234 või infolauas. Infolaua tööaeg: esmaspäevast reedeni kella üheksast viieni.',
+        [['Mis päevadel on eesti keele tunnid algajatele?', 'esmaspäeviti ja kolmapäeviti|esmaspäeval ja kolmapäeval|E ja K'], ['Kus on eesti keele tunnid?', 'ruumis 4|ruumis neli|kultuurimajas|ruumis 4 kultuurimajas'], ['Kuhu läheb inimene, kellel on õhtune vahetus?', 'rühma B|laupäeva hommikul rühma B|laupäeval rühma B|laupäeva hommikul'], ['Mitu korda nädalas on vestlusklubi?', 'kord nädalas|üks kord|üks kord nädalas|üks kord nädalas neljapäeviti'], ['Mida vestlusklubis ei ole?', 'õpikut ja kodutööd|õpikut|kodutööd'], ['Mida õpid arvutikursusel?', 'kirju saatma|töökuulutusi lugema|kirju saatma ja töökuulutusi lugema'], ['Kui palju kursused maksavad?', 'ei maksa midagi|tasuta|mitte midagi|need on tasuta'], ['Miks on esimeses tunnis test?', 'et leida õige tase|õige tase|et leida sulle õige tase|taseme pärast']], 'g_read'), { task: 'R08', level: 3 }),
+      'Tunni sisend, 8 min, ilma abita: kultuurimaja kuulutus ≈ 115 sõna, kaheksa küsimust. Lugemisstrateegia (ennusta ja kontrolli): enne lugemist ütleb õpilane pealkirja järgi kolm kursust, mis kuulutuses võiksid olla; siis loeb esimest korda kiiresti (mis kursused?) ja teist korda küsimuste järgi. Siis joonib õpilane alla kõik kursusel / kursusele, tunnis / tunnist ja kõik …-ti (esmaspäeviti, reedeti) — Märka-kastis teeb ta nendest reegli. Vanad sõnad: kuulutus (tund 62), tööaeg ja vahetus (tund 63).'),
+      B.notice('066_d_notice', 'Märka: käin kursusel, lähen tundi', [
+        'Kus? Ma käin **kursusel**. Ma olen **tunnis**, **koolis**.',
+        'Kuhu? Ma lähen **kursusele**, **tundi**, **kooli**.',
+        'Kust? Ma tulen **kursuselt**, **tunnist**, **koolist**.',
+        'Kui tihti? iga esmaspäev = **esmaspäeviti** · iga õhtu = **õhtuti** · kaks korda nädalas',
+        'Vene keeles „хожу на курс” — eesti keeles käin kursusel (kus?), mitte „käin kursusele”.',
+      ]),
+    ],
+    practice: [
+      half(tag(B.gaps('066_p_gaps', 'Kus, kuhu või kust?', 'Mis on olukord? Kirjuta kursus, tund või kool õiges vormis.', [
+        'Sa õpid eesti keelt. Sa käid [kursusel]. (kursus, kus?)',
+        'Ma tahan õppida arvutit. Ma lähen [kursusele]. (kursus, kuhu?)',
+        'Kell on kaheksa. Sa tuled [kursuselt] koju. (kursus, kust?)',
+        'Telefon heliseb, aga ma olen [tunnis]. (tund, kus?)',
+        'Ma hilinen! Ma jooksen [tundi]. (tund, kuhu?)',
+        'Sa tuled [tunnist] ja lähed poodi. (tund, kust?)',
+        'Sinu laps läheb septembris [kooli]. (kool, kuhu?)',
+        'Sinu tunnid on iga esmaspäev. Need on [esmaspäeviti]. (esmaspäev)',
+        'Ma kordan sõnu iga õhtu. Ma kordan [õhtuti]. (õhtu)',
+        'Sinu kord: Ma käin [kursusel|tunnis|koolis|kursustel|trennis] … (sinu õppimine)',
+      ], '', 'half'), { task: 'G08' })),
+      half(teach(tag(v6(B.choice('066_p_pron', 'Hääldusnurk: lühem või pikem?', 'Kuula sõna. Mis sõna kõlas? Vali ja ütle järele.', [
+        ['Sõna 1', 'tundi', 'tunni'],
+        ['Sõna 2', 'koti', 'kotti'],
+        ['Sõna 3', 'kappi', 'kapi'],
+        ['Sõna 4', 'panga', 'panka'],
+      ], 'half', 'g_notice'), { pronunciation: 'välted' }), { task: 'G13', fluency: true }),
+      'Hääldusnurk, 4 min, välted. Ütle igast reast võtmes oleva sõna (tundi, koti, kappi, panga); õpilane valib ja kordab. Selgita: tunni (урока) — lühem, II välde; tundi (на урок, kuhu?) — pikk, III välde; sama koti / kotti (сумки / в сумку) ja kapi / kappi (шкафа / в шкаф). ja panga / panka (банка / в банк — kuhu?: panka). Kuhu-vorm on tihti pikem — see aitab Märka-kastis. Siis varjutamine: loe „Ma lähen tundi. Tunni lõpus lähen koju.”, õpilane räägib kohe kaasa, kaks korda.')),
+      teach(tag(B.adsmatch('066_p_match', 'Mis kursus sobib?', 'Loe olukorda. Kirjuta sobiva kursuse täht.', [
+        ['A. Eesti keel algajatele', 'Esmaspäeviti ja kolmapäeviti kell 18–19.30, ruum 4. Tasuta.'],
+        ['B. Eesti keel, laupäeva rühm', 'Laupäeviti kell 10–12. Sobib, kui sul on õhtune vahetus.'],
+        ['C. Vestlusklubi', 'Neljapäeviti kell 17. Õpikut ja kodutööd ei ole, ainult räägime.'],
+        ['D. Arvutikursus', 'Teisipäeviti ja reedeti kell 10–12. Õpid kirju saatma.'],
+        ['E. Ujumine lastele', 'Laupäeviti kell 9. Lapsed 5–8 aastat.'],
+      ], [
+        ['Sa töötad päeval ja tahad õhtul eesti keelt õppida.', 'A'],
+        ['Sul on õhtune vahetus, aga laupäev on vaba.', 'B'],
+        ['Ma oskan juba natuke eesti keelt ja tahan ainult rääkida.', 'C'],
+        ['Sa tahad õppida, kuidas arvutis kirja saata.', 'D'],
+        ['Sinu poeg on kuus aastat vana ja tahab ujuda.', 'E'],
+        ['Ma ei taha kodutööd teha, aga tahan neljapäeval rääkida.', 'C'],
+      ]), { task: 'R07', level: 3 }),
+      'Olukord ↔ kuulutus (Harjuta = olukord + konstruktsioon), 5 min, ilma abita: õpilane loeb olukorra ja otsib kuulutusest mõtte, mitte ühe sõna (õhtune vahetus → laupäeva rühm B). Võti: A, B, C, D, E, C. Siis ütleb õpilane ühe lause: Mulle sobib kursus …, sest … — ja kirjutab selle ka Harjutasse.'),
+      teach(tag(B.rolecards('066_p_ask', 'Eksaminurk: kursus või klubi?', 'A küsib klubi kohta, B vastab kaardi järgi. Siis vahetage.',
+        'Sinu kaart: ARVUTIKURSUS — kultuurimaja, ruum 2; teisipäeviti ja reedeti kell 10–12; kaks korda nädalas; tasuta; kodutöö iga nädal. Küsi kõigepealt B-lt vestlusklubi kohta: Kus? Millal? Mitu korda nädalas? Hind? Kodutöö? Siis vasta B küsimustele oma kaardi järgi.',
+        'Sinu kaart: VESTLUSKLUBI — raamatukogu kohvik; neljapäeviti kell 17; kord nädalas; 3 eurot, kohv on hinnas; kodutööd ei ole. Vasta A küsimustele oma kaardi järgi. Siis küsi A-lt arvutikursuse kohta: Kus? Millal? Mitu korda nädalas? Hind? Kodutöö?',
+        [], []), { task: 'S05', harno: 'S2', level: 3, fluency: true }),
+      'Eksaminurk nagu Harno A2 rääkimise 2. osas (ideekaart: üks küsib, teine vastab, siis vahetage), 9 min. Pildil on kaks ideekaarti märksõnade ja ikoonidega (kus, millal, kui tihti, hind, kodutöö). Küsija ei näe partneri kaarti. Küsimus ja vastus täislausega (Kus vestlusklubi on? — Vestlusklubi on raamatukogu kohvikus.). Paranda ainult kursusel / klubis ja …-ti. Üks-ühele: õpetaja on kõigepealt B, siis A. „Sinu kord”: õpilane ütleb lõpus, kumb sobib talle ja miks. Kui aega on, vahetage kaardid ja räägite teist korda kiiremini.'),
+    ],
+    transfer: [
+      teach(tag(v6(B.rolecards('066_t_call', 'Kõne kultuurimajja.', 'A helistab ja paneb end kursusele kirja. B on infolauas. Vahetage.',
+        'Sina tahad õppida. Helista kultuurimajja. Ütle oma nimi ja mis kursusele sa tahad tulla. Küsi: Mis päevadel ja mis kell on tunnid? Kus? Kas õpikut on vaja osta? Ütle, millal sa saad tulla.',
+        'Sina töötad infolauas. Vaata kultuurimaja kuulutust. Küsi helistaja nimi ja telefon. Küsi: Kas te käite päeval tööl? Kas teil on vahetused? Paku sobiv kursus või rühm ja ütle päevad, kellaaeg ja ruum.',
+        [], []), {
+        taskType: 'phone',
+        support: ['Tere! Ma tahan end registreerida … kursusele.', 'Mis päevadel tunnid on?', 'Ma saan tulla …-ti.'],
+        stretch: 'Küsi ka: mis juhtub, kui ma ühte tundi tulla ei saa?',
+      }), { task: 'S04', main: true, level: 4 }),
+      'Põhiülesanne, 10 min: kõne infolauda. A ja B istuvad seljaga teineteise poole (nagu telefonis). A ütleb, mis kursusele ta tahab, ja küsib päevi, kellaaega, kohta ja õpikut; B küsib nime, telefoni ja tööaega ning pakub kuulutuse järgi sobiva kursuse või rühma (õhtune vahetus → laupäeva rühm B). Siis vahetage. Üks-ühele: õpetaja on infolauas ja räägib alguses natuke kiiresti — õpilane küsib, kuni kõik on selge. Paranda ainult kursusele (kuhu?), tundi ja …-ti. Abikaart: kolm lausealgust (märgi kasutamine). Lisaväljakutse: küsimus puudumise kohta.'),
+      half(homeTask(teach(v6(tag(B.examWriting('066_t_home', 'Kodus: minu eesti keele võrgustik.', 'Leia päris eesti keele kursus. Kirjuta 25–40 sõna. Harjuta → moodul 14.', 'teade', {
+        situation: 'Ava Integratsiooni Sihtasutuse leht (https://www.integratsioon.ee) või Keeleklikk (https://www.keeleklikk.ee) ja leia üks eesti keele kursus. Kirjuta meediapäevikusse.',
+        points: ['mis lehte sa vaatasid', 'mis kursus see on', 'kus ja millal (või internetis)', 'kas see sobib sulle ja miks'],
+        words: [25, 40],
+      }), { task: 'W12' }), { mediaLog: true }),
+      'Meediapäevik „Minu eesti keele võrgustik” (mooduli kirje): õppija avab ise päris eestikeelse kursuste lehe (lehte sisse ei kopeerita) ja kirjutab neli punkti ühe päris kursuse kohta, kasutades käin kursusel, …-ti, kaks korda nädalas. Järgmise tunni „Mäletad?” küsib, mis kursuse ta leidis. Harjuta → moodul 14: kursusel / kursusele / kursuselt, tunnis / tundi / tunnist, esmaspäeviti, õhtuti (10 min).'))),
+      half(exitCheck(tag(B.speaking('066_t_exit', 'Väljumine: minu õppimine.', 'Ütle 30 sekundiga: kus, millal ja miks sa õpid?', [
+        'Kus sa käid? Mis päevadel? Kui tihti? Miks?',
+      ], [30, 45]), { task: 'S16', level: 3, fluency: true }))),
+      teach(selfcheck('066_t_self', ['Leian kuulutusest kursuse aja, koha ja hinna.', 'Ütlen: käin kursusel, lähen tundi, tulen tunnist, esmaspäeviti.', 'Helistan infolauda ja registreerun kursusele.'], 'Tund 66 on läbitud'), 'Üks-ühele: õpilane hindab kolme rida; õpetaja („infolaud”) ütleb, kas ta sai kõigest aru. Õpilane kirjutab ühe lause (…-ti käin ma …-l.) tõendiks.'),
+    ],
+  }),
+
+  // ---------------------------------------------------------------- 067 reading → writing: asking for help (message to a classmate who answers)
+  'a2-067': retire(OLD['a2-067'], {
+    title: 'Palun korrake!',
+    canDo: 'Ma loen nõuandeid, palun abi, kui ma ei saa aru, ja kirjutan pärast puudumist kursusekaaslasele sõnumi, millele ta vastab.',
+    teacherPage: P067,
+    discover: [
+      teach(tag(v6(B.vocab('067_d_vocab', 'Tunni sõnad.', ['aru saama — понимать', 'kordama — повторять', 'tähendama — значить', 'selgitama — объяснять', 'näide — пример', 'aeglaselt — медленно', 'paluma — просить', 'puuduma — отсутствовать', 'sõnum — сообщение', 'kursusekaaslane — однокурсник']),
+        { review: ['juhis', 'unustama', 'helistama'] }), { topic: ['aru', 'saama', 'saanud', 'kordama', 'korda', 'korrake', 'korrata', 'tähendama', 'tähendab', 'selgitama', 'selgita', 'selgitage', 'selgitada', 'näide', 'näite', 'aeglaselt', 'aeglasemalt', 'tahvel', 'tahvlile', 'kursusekaaslane', 'kursusekaaslasele', 'kursusekaaslast', 'puuduma', 'puudusid', 'sõnum', 'paluma', 'paluda', 'palun', 'nõuanded', 'meelega'] }), planNote(P067)),
+      teach(tag(B.reading('067_d_tips', 'Eksaminurk: kui sa ei saa aru.', 'Enne ennusta: mida sina ütled? Siis loe ja vasta lühidalt.', 'Kui sa tunnis aru ei saa',
+        'Keelt õppides ei saa keegi kõigest aru. See on normaalne. Halb on ainult üks asi. Sa ütled „jah”, aga ei tea, mida teha.\n\nÕpetaja räägib liiga kiiresti? Ütle siis nii. „Palun rääkige aeglasemalt.” Sa ei kuulnud? Ütle siis nii. „Vabandust, palun korrake.” Sa ei tea sõna? Küsi siis nii. „Mida see sõna tähendab?” Või küsi nii. „Kas te saate näite tuua?”\n\nJuhis on raske? Ära karda. Küsi õpetajalt. „Mida me peame tegema?” Võid paluda ka nii. „Palun kirjutage see tahvlile.” Uued sõnad kirjuta kohe vihikusse. Korda neid õhtul.\n\nSa olid haige ja puudusid tunnist? Ära unusta kursusekaaslast. Helista talle või kirjuta sõnum. Küsi, mida tunnis tehti ja mis on kodutöö.\n\nKa poes ja tööl võid nii öelda. „Ma õpin eesti keelt. Palun rääkige aeglasemalt.” Enamik inimesi aitab hea meelega.',
+        [['Mis on keeleõppes normaalne?', 'keegi ei saa kõigest aru|et keegi ei saa kõigest aru|kõigest aru mitte saada'], ['Mis on halb?', 'öelda jah, aga mitte aru saada|kui ütled jah, aga ei tea, mida teha|öelda jah|sa ütled jah, aga ei tea, mida teha|kui sa ütled jah, aga ei tea'], ['Mida öelda, kui õpetaja räägib liiga kiiresti?', 'Palun rääkige aeglasemalt|rääkige aeglasemalt'], ['Mida öelda, kui sa ei kuulnud?', 'Vabandust, palun korrake|palun korrake|korrake'], ['Mida küsida, kui sa ei tea sõna?', 'Mida see sõna tähendab|Kas te saate näite tuua|Mida see sõna tähendab?'], ['Mida võid paluda, kui juhis on raske?', 'kirjutada tahvlile|Palun kirjutage see tahvlile|et õpetaja kirjutab tahvlile'], ['Mida teha uute sõnadega?', 'kirjutada vihikusse ja korrata|kirjuta vihikusse|korda õhtul|kirjutada vihikusse'], ['Kellele kirjutada, kui sa puudusid tunnist?', 'kursusekaaslasele|kaaslasele'], ['Mida teeb enamik inimesi poes ja tööl?', 'aitab|aitavad|aitab hea meelega|aitavad hea meelega']], 'g_read'), { task: 'R13', harno: 'R4', level: 3 }),
+      'Tunni sisend ja eksaminurk nagu Harno A2 lugemise 4. osas, 9 min, ilma abita: nõuannete leht ≈ 140 sõna nagu eksamil, üheksa küsimust (eksamil on samad küsimused valikvastustega A, B, C). Lugemisstrateegia (ennusta ja kontrolli): enne lugemist ütleb õpilane kaks lauset, mida tema ütleb, kui ta ei saa aru; siis loeb ja kontrollib, kas tema lause on tekstis. Siis joonib õpilane alla kõik palved (rääkige, korrake, kirjutage) ja küsimused (Mida …? Kas te saate …?) — Märka-kastis teeb ta nendest reegli. Vanad sõnad: juhis, unustama, helistama (tund 64).'),
+      half(teach(tag(v6(B.writing('067_d_try', 'Proovi: mida sa ütled?', 'Õpetaja räägib kiiresti. Kirjuta kaks palvet.', [2, 2]), { lines: 2 }), { task: 'W10', level: 3 }),
+      'Lugemistund, 1. katse enne Märka-kasti (3 min): õpilane kirjutab kaks palvet ilma reeglita. Õpetaja ei paranda, vaid kirjutab tahvlile kaks nähtud vormi (nt „korrage”, „Kas te saate korrake?”); pärast lünkade ülesannet parandab õpilane need ise (korrake, Kas te saate korrata?).')),
+      half(B.notice('067_d_notice', 'Märka: palun korrake!', [
+        'Sõbrale: **korda** · **räägi** aeglasemalt · **kirjuta** · **selgita**',
+        'Teie (viisakas): **korrake** · **rääkige** aeglasemalt · **kirjutage** · **selgitage**',
+        'Kas te saate + da-vorm: Kas te saate seda **korrata**? … **selgitada**? … **kirjutada**?',
+        'Sõna: **Mida** see sõna **tähendab**? Kuidas see on eesti keeles?',
+        'Vene keeles „повторите, пожалуйста” — eesti keeles palun korrake (teie-vorm).',
+      ])),
+    ],
+    practice: [
+      half(tag(B.gaps('067_p_gaps', 'Palu abi.', 'Loe olukorda. Kirjuta palve õiges vormis.', [
+        'Õpetaja räägib kiiresti. Sa ütled: Palun [rääkige] aeglasemalt! (rääkima)',
+        'Sa ei kuulnud küsimust. Sa ütled õpetajale: Palun [korrake]! (kordama)',
+        'Sõber räägib kiiresti. Sa ütled talle: Palun [räägi] aeglasemalt! (rääkima)',
+        'Sa ei kuulnud sõpra. Sa ütled: [Korda] palun! (kordama)',
+        'Arst ütleb pika sõna. Sa küsid: Kas te saate seda [korrata]? (kordama)',
+        'Sa ei tea sõna „tähtaeg”. Sa küsid: [Mida] see sõna [tähendab]? (mis?, tähendama)',
+        'Õpetaja ütles uue reegli. Kas te saate seda [selgitada]? (selgitama)',
+        'Ma ei näe hästi. Palun [kirjutage] see tahvlile! (kirjutama)',
+        'Kolleeg ütleb numbri kiiresti. Sa ütled: [Kirjuta] see mulle üles! (kirjutama)',
+        'Sinu kord: Tunnis ma ütlen: Palun [korrake|rääkige|kirjutage|selgitage] … (sinu palve)',
+      ], '', 'half'), { task: 'G03' })),
+      half(teach(tag(v6(B.speaking('067_p_pron', 'Hääldusnurk: viisakas palve.', 'Ütle laused õpetajaga kaasa. Hääl läheb lõpus alla.', [
+        'Vabandust, ma ei saanud aru.',
+        'Palun korrake.',
+        'Kas te saate seda selgitada?',
+        'Sinu kord: palu kaaslaselt abi oma lausega.',
+      ], [30, 45], '', 'g_notice'), { pronunciation: 'intonatsioon' }), { task: 'G04', fluency: true }),
+      'Hääldusnurk, 3 min, intonatsioon ja varjutamine: loe iga lause rahulikult, õpilane räägib kohe kaasa, kaks korda. Eesti palve ja Kas-küsimus lähevad lõpus alla (mitte üles nagu vene küsimuses); viisakaks teeb sõna (palun, vabandust, Kas te saate …?), mitte kõrge hääl. Rõhk on esimesel silbil (KORrake, SELgitada, VAbandust). Lõpus „Sinu kord”: õpilane palub kaaslaselt abi oma lausega.')),
+      teach(tag(B.rolecards('067_p_pair', 'Paaris: ma ei saanud aru.', 'A loeb kiiresti, B palub abi. Siis vahetage.',
+        'Loe kiiresti: „Homme on tund ruumis 12, kell 17.45. Võtke kaasa õpik ja vihik. Kodutöö on leheküljel 34.” Korda, kui B palub. Siis kuula B kaarti ja palu abi vähemalt kolm korda.',
+        'Palu A-lt abi vähemalt kolm korda (korrake, rääkige aeglasemalt, kirjutage). Siis ütle info tagasi. Siis loe kiiresti: „Reedel tundi ei ole. Kontroll on esmaspäeval kell 18, ruumis 4.”',
+        [], []), { task: 'S10', level: 3, fluency: true }),
+      'Paaristöö tunnis, 5 min (üks-ühele: õpetaja loeb kiiresti, siis vahetus). Kuulaja palub abi vähemalt kolm korda ja ütleb info lõpus tagasi (Homme on tund ruumis 12, kell viisteist minutit kuus läbi? — Ei, kolmveerand kuus.). Paranda ainult korrake / rääkige ja Kas te saate + da-vorm. „Sinu kord” lause kirjutab õpilane ka Harjutasse.'),
+    ],
+    transfer: [
+      teach(tag(v6(B.examWriting('067_t_msg', 'Sõnum kursusekaaslasele.', 'Sa puudusid tunnist. Kirjuta kursusekaaslasele 30–50 sõna.', 'teade', {
+        situation: 'Sa olid haige ja ei olnud eile eesti keele tunnis. Kirjuta kursusekaaslasele sõnum. Ta loeb selle ja vastab sulle.',
+        points: ['miks sa tunnis ei olnud', 'küsi, mida tunnis tehti ja mis on kodutöö', 'küsi ühe sõna tähendust', 'palu tal saata kodutöö pilt'],
+        words: [30, 50],
+      }), {
+        taskType: 'message', peerReply: true, realAddressee: 'kursusekaaslane, kes loeb sõnumi ja vastab sulle',
+        support: ['Tere! Ma ei olnud eile tunnis, sest …', 'Mida te tunnis tegite?', 'Mida tähendab sõna …?'],
+        stretch: 'Paku ka, kuidas sina saad teda järgmisel nädalal aidata.',
+      }), { task: 'W04', main: true, level: 4 }),
+      'Põhiülesanne, 10 min, igaüks ise: sõnum kursusekaaslasele (miks ma tunnis ei olnud, mida tehti, mis on kodutöö, ühe sõna tähendus, palve). Siis kaaslase vastus (mooduli kaaslase vahetus): lehed liiguvad ja kaaslane vastab nagu tunnis olnud inimene — pildil on tahvel eilse tunniga (tekst, kodutöö, uus sõna tähtaeg). Üks-ühele: õpetaja on kaaslane. Kontrolli: Mida …?, Kas sa saad / te saate + da-vorm, palun + käsk. Abikaart: kolm lausealgust (märgi kasutamine). Lisaväljakutse: abi pakkumine.'),
+      half(teach(tag(v6(B.writing('067_t_reply', 'Vasta kaaslasele.', 'Loe kaaslase sõnumit. Vaata tahvlit. Vasta 2–3 lausega.', [2, 3], [], 0, 'g_read'), { lines: 3 }), { task: 'R15', level: 3 }),
+      'Kaaslase sõnum kui lugemistekst, 5 min: õpilane loeb kaaslase sõnumi tähenduse pärast ja vastab tema küsimustele tahvli pildi järgi (Eile lugesime teksti „Kui sa tunnis aru ei saa”. Kodutöö on leheküljel 34, ülesanne 5. Tähtaeg tähendab …). Kui ta ei leia sõnumist küsimust, on sõnumis punkt puudu — see on kirjutajale tagasiside. Kirjutaja loeb vastuse ja parandab väljumisel ühe lause.')),
+      half(homeTask(teach(tag(B.speaking('067_t_home', 'Kodus: kui ma ei saa aru.', 'Salvesta 45 sekundit: kuidas sa palud abi. Harjuta → moodul 14.', [
+        'Mida sa ütled tunnis, poes ja arsti juures, kui sa ei saa aru? Ütle viis lauset.',
+      ], [45, 60]), { task: 'S15' }),
+      'Kodune salvestus: õppija ütleb viis oma palvet kolmes kohas (tunnis, poes, arsti juures), sina- ja teie-vormis. Tunnis kuulab õpetaja salvestuse ja küsib ühe küsimuse. Harjuta → moodul 14: korda / korrake, räägi / rääkige, kirjuta / kirjutage, Kas te saate + da-vorm, Mida see sõna tähendab? (10 min).'))),
+      half(exitCheck(tag(v6(B.writing('067_t_exit', 'Väljumine: parem lause.', 'Kirjuta üks sõnumi lause uuesti, kaaslase vastuse järgi.', [1, 2]), { lines: 2 }), { task: 'W10', level: 3 }))),
+      half(teach(selfcheck('067_t_self', ['Leian tekstist, mida öelda, kui ma ei saa aru.', 'Kirjutan ja ütlen: korrake, rääkige aeglasemalt, Kas te saate seda korrata?', 'Kaaslane saab mu sõnumist aru ja vastab.'], 'Tund 67 on läbitud'), 'Üks-ühele: õpilane hindab kolme rida; õpetaja (kaaslane) ütleb, kas sõnumist sai aru. Õpilane kirjutab ühe lause (Palun …-ge …) tõendiks.')),
+    ],
+  }),
+
+  // ---------------------------------------------------------------- 068 listening → speaking: learning plans (ranking, hidden information)
+  'a2-068': retire(OLD['a2-068'], {
+    title: 'Ma tahan rohkem rääkida',
+    canDo: 'Ma saan vestlusest aru, kes kuidas keelt õpib, ütlen, mida ma tahan ja hakkan tegema, ning lepin kaaslasega kokku meie kahe nädala plaani.',
+    teacherPage: P068,
+    discover: [
+      teach(tag(v6(B.vocab('068_d_vocab', 'Tunni sõnad.', ['eesmärk — цель', 'plaan — план', 'proovima — пробовать', 'hakkama — начинать', 'harjutama — упражняться', 'raadio — радио', 'raamatukogu — библиотека', 'keelekohvik — языковое кафе', 'sari — сериал', 'õpisõber — партнёр по учёбе']),
+        { review: ['töögraafik', 'kuulutus', 'vahetus'] }), { topic: ['eesmärk', 'eesmärgi', 'plaan', 'plaani', 'harjutama', 'harjutan', 'harjutada', 'proovima', 'proovin', 'proovib', 'hakkama', 'hakkan', 'hakkab', 'hakkate', 'keelekohvik', 'keelekohvikus', 'keelekohvikusse', 'sari', 'sarja', 'raamatukogu', 'raamatukogus', 'õpisõber', 'õpisõbraga', 'subtiitrid', 'subtiitritega', 'lasteraamatuid', 'lasteraamat', 'sõnamängu', 'sõnamäng', 'lugemisring'] }), planNote(P068)),
+      twice(teach(tag(B.examListen('068_d_friends', 'Eksaminurk: kuidas sa õpid?', 'Kuula vestlust kaks korda. Ühenda, kes mida teeb.', 'match', [
+        'Kärt: Andres, tere! Kas sa käid ikka eesti keele kursusel?',
+        'Andres: Ei käi. Minu töögraafik muutus, mul on nüüd õhtune vahetus. Ma ei jõua õhtul tundi.',
+        'Kärt: Kahju! Kuidas sa nüüd õpid?',
+        'Andres: Ma kuulan igal hommikul bussis raadiot. Ja ma tahan rohkem rääkida, nii et hakkan laupäeviti keelekohvikus käima.',
+        'Kärt: Tore! Minu vend õpib teistmoodi. Ta vaatab igal õhtul eesti sarja.',
+        'Andres: Kas ta saab aru?',
+        'Kärt: Alguses ei saanud. Nüüd vaatab ta eestikeelsete subtiitritega ja kirjutab uued sõnad vihikusse.',
+        'Andres: Minu naine proovib lugeda lasteraamatuid. Need on lühikesed ja pildid aitavad.',
+        'Kärt: Hea mõte. Ma tahan ka rohkem lugeda. Raamatukogus on lihtsas eesti keeles raamatuid.',
+        'Andres: Ja mida sa veel teed?',
+        'Kärt: Mul on õpisõber, Liina. Me harjutame kaks korda nädalas telefonis, ainult eesti keeles.',
+        'Andres: Ja kui sa ei tea sõna?',
+        'Kärt: Siis ma küsin: „Mida see tähendab?” Liina selgitab. Ja ma kirjutan iga päev kolm lauset oma päevast.',
+        'Andres: Minu kolleeg Igor mängib telefonis sõnamängu. Kümme minutit päevas.',
+        'Kärt: Kas see aitab?',
+        'Andres: Tema arvates küll. Aga ta ütleb, et rääkida on ikka raske.',
+        'Kärt: Siis tulge koos keelekohvikusse! Mina tulen ka. Ma nägin kuulutust: laupäeval kell kaksteist, raamatukogus.',
+        'Andres: Kokku lepitud!',
+      ], [
+        ['Andres ei jõua enam tundi, sest', 'tal on õhtune vahetus'],
+        ['Andres kuulab raadiot', 'igal hommikul bussis'],
+        ['Laupäeviti hakkab Andres', 'käima keelekohvikus'],
+        ['Kärdi vend', 'vaatab igal õhtul eesti sarja'],
+        ['Andrese naine', 'proovib lugeda lasteraamatuid'],
+        ['Kärt tahab ka', 'rohkem lugeda'],
+        ['Kärt ja Liina', 'harjutavad kaks korda nädalas telefonis'],
+        ['Kärt kirjutab iga päev', 'kolm lauset'],
+        ['Andrese kolleeg', 'mängib telefonis sõnamängu'],
+        ['Keelekohvik on', 'laupäeval raamatukogus'],
+        ['Liina', 'selgitab Kärdile sõnu'],
+        ['Igori arvates on ikka raske', 'rääkida'],
+      ], 'g_listen'), { task: 'L09', harno: 'L4', level: 3 }),
+      'Tunni sisend ja eksaminurk nagu Harno A2 kuulamise 4. osas: kahe sõbra vestlus isiklikust elust (≈ 2 min), kaksteist paari ühendada, kaks korda. 9–10 min, ilma abita. Kuulamisstrateegia (küsimused enne): „Loe enne vasak tulp. Kuula, kes ja mida teeb.” Esimesel korral ühendab õpilane kindlad paarid, teisel korral ülejäänud. Siis loe stsenaariumist kõik „tahan …”, „proovib …” ja „hakkan …” — Märka-kastis teeb õpilane nendest reegli. Vanad sõnad: kuulutus (tund 62), töögraafik ja vahetus (tund 63). Uus salvestus (068_d_friends).')),
+      half(B.notice('068_d_notice', 'Märka: tahan rääkida, hakkan käima', [
+        'Tahan / proovin + da-vorm: ma **tahan** **rääkida** · ma **proovin** **lugeda**',
+        'Hakkan + ma-vorm (tulevik): ma **hakkan** **käima** · ta **hakkab** **kuulama**',
+        'Eitus: ma ei taha, ma ei hakka',
+        'Vene keeles „я буду ходить” — eesti keeles ma hakkan käima (hakkama + ma-vorm).',
+      ])),
+      half(teach(tag(v6(B.writing('068_d_try', 'Proovi: mida sa tahad?', 'Kirjuta kaks lauset: mida sa tahad ja hakkad tegema.', [2, 2]), { lines: 2 }), { task: 'W11', level: 3 }),
+      'Kuulamistund, 1. katse pärast Märka-kasti (3 min): õpilane kirjutab ilma abita kaks lauset. Õpetaja kirjutab tahvlile kaks nähtud vormi (nt „tahan rääkima”, „hakkan käia”); pärast lünkade ülesannet parandab õpilane need ise (tahan rääkida, hakkan käima).')),
+    ],
+    practice: [
+      half(tag(B.gaps('068_p_gaps', 'Tahan, proovin, hakkan.', 'Mida sa tahad või hakkad tegema? Kirjuta tegusõna.', [
+        'Rääkimine on sulle raske. Sa tahad rohkem [rääkida]. (rääkima)',
+        'Ma ostsin lasteraamatu. Ma [proovin] seda lugeda. (proovima)',
+        'Raamat on lihtne. Sa proovid seda [lugeda]. (lugema)',
+        'Keelekohvik on laupäeviti. Ma [hakkan] seal käima. (hakkama)',
+        'Sinu sõber [hakkab] igal õhtul sarja vaatama. (hakkama)',
+        'Bussis on aega. Ma hakkan igal hommikul raadiot [kuulama]. (ma kuulan)',
+        'Sinu õde hakkab septembris kursusel [käima]. (ta käib)',
+        'Sõnu on palju. Ma tahan iga päev viis sõna [õppida]. (õppima)',
+        'Sul on uus õpisõber. Sa [tahad] temaga telefonis rääkida. (tahtma)',
+        'Sinu kord: Järgmisel nädalal ma [tahan|proovin|hakkan] … (sinu plaan)',
+      ], '', 'half'), { task: 'G02' })),
+      half(teach(tag(v6(B.choice('068_p_pron', 'Hääldusnurk: õ, ä, ö või ü?', 'Kuula. Mis täht on sõnas? Vali ja ütle järele.', [
+        ['Sõna 1', 'sõna', 'sona'],
+        ['Sõna 2', 'käin', 'kain'],
+        ['Sõna 3', 'kööki', 'kooki'],
+        ['Sõna 4', 'üks', 'uks'],
+      ], 'half', 'g_notice'), { pronunciation: 'vokaalid' }), { task: 'G13' }),
+      'Hääldusnurk, 4 min, täishäälikud. Ütle igast reast võtmes oleva sõna (sõna, käin, kööki, üks); õpilane valib. Näita suu kuju: õ — huuled laiad, keel taga (mitte „ы”, mitte o); ä — suu lahti, nagu vene „э” laiemalt; ö — huuled ümarad nagu o, keel ees nagu e; ü — huuled ümarad nagu u, keel ees. Siis varjutamine: loe „Ma õpin õhtuti ja räägin kaks korda nädalas.”, õpilane räägib kohe kaasa, kaks korda.')),
+      teach(tag(B.speaking('068_p_say', 'Paaris: kuidas sa õpid?', 'Vaata pilti. Küsi kolmelt kaaslaselt. Kes tahab kõige rohkem?', [
+        'Mida sa tahad eesti keeles paremini osata?',
+        'Mida sa proovid lugeda või vaadata?',
+        'Mida sa hakkad järgmisel nädalal tegema?',
+      ], [45, 75]), { task: 'S06', level: 3, fluency: true }),
+      'Paaristöö tunnis, 4 min (üks-ühele: õpilane küsib õpetajalt kolm korda, õpetaja vastab iga kord teise inimesena). Pildil on kuus õppimise viisi ikoonidega (raadio, sari, raamat, telefon, keelekohvik, sõnamäng): vastaja näitab pildile ja vastab täislausega (Ma hakkan hommikuti raadiot kuulama.). Paranda ainult tahan / proovin + da ja hakkan + ma. „Sinu kord” lause kirjutab õpilane ka Harjutasse.'),
+    ],
+    transfer: [
+      teach(tag(v6(B.rolecards('068_t_plan', 'Meie kahe nädala plaan.', 'Valige koos neli tegevust. Pange need järjekorda: 1 on kõige parem.',
+        'Sinu nädal: sa töötad E–R kella seitsmest kolmeni, õhtud on vabad. Sa tahad rohkem rääkida. Sinu kaardil on neli võimalust: keelekohvik laupäeval kell 12; eesti keele klubi kolmapäeval kell 18; eesti sari igal õhtul; raadio igal hommikul bussis. Räägi B-le oma võimalustest ja küsi tema omi.',
+        'Sinu nädal: sa töötad E–R kella kolmest üheteistkümneni, hommikud on vabad. Sa tahad rohkem lugeda ja kirjutada. Sinu kaardil on neli võimalust: lasteraamat 15 minutit päevas; kiri õpisõbrale kord nädalas; raamatukogu lugemisring teisipäeval kell 11; sõnamäng telefonis iga päev. Räägi A-le oma võimalustest ja küsi tema omi.',
+        [], []), {
+        taskType: 'ranking', hiddenInfo: true,
+        support: ['Ma tahan …, sest …', 'Kas sa saad …-ti?', 'Me hakkame … kord nädalas.'],
+        stretch: 'Ütle, mis on teie plaanis kõige tähtsam ja miks.',
+      }), { task: 'S03', main: true, level: 4 }),
+      'Kahe nädala plaan varjatud infoga, 12 min. A ja B ei näita kaarti: kumbki räägib oma neljast võimalusest ja tööajast, siis valivad nad koos neli tegevust (kaks sobivad mõlemale, kaks igaühele oma) ja panevad need järjekorda. VARJATUD INFO (ütle alles siis, kui paar on kokku leppinud; kaartidel seda ei ole): „Raamatukogu helistas — järgmisel laupäeval on keelekohvik kinni, aga pühapäeval kell 12 on lugemisring.” Paar muudab plaani ja ütleb, mida nad selle asemel hakkavad tegema. Üks-ühele: õpetaja on B. Paranda ainult tahan + da ja hakkan + ma. Abikaart: kolm lausealgust (märgi kasutamine). Lisaväljakutse: kõige tähtsam ja miks.'),
+      half(homeTask(teach(tag(B.examWriting('068_t_home', 'Kodus: minu kahe nädala plaan.', 'Kirjuta oma plaan 30–40 sõna. Harjuta → moodul 14.', 'jutt', {
+        situation: 'Kirjuta oma kahe nädala õppeplaan. Tunnis loeb seda kaaslane.',
+        points: ['mida sa tahad paremini osata', 'mida sa hakkad tegema ja millal', 'mida sa proovid esimest korda'],
+        words: [30, 40],
+      }), { task: 'W06' }),
+      'Kodune kirjutamine: õppija kirjutab oma päris kahe nädala plaani (tahan …-da, hakkan …-ma, proovin …-da). Tunnis 69 loeb kaaslane plaani ja ütleb, mis on selles kõige parem; tunni 69 kodune salvestus on sama plaan suuliselt. Harjuta → moodul 14: tahan / proovin + da-vorm, hakkan / hakkab + ma-vorm (10 min).'))),
+      half(exitCheck(tag(B.speaking('068_t_exit', 'Väljumine: meie plaan.', 'Ütle 30 sekundiga: mida te hakkate tegema ja millal?', [
+        'Mida me hakkame tegema? Millal? Mida ma tahan veel proovida?',
+      ], [30, 45]), { task: 'S16', level: 3, fluency: true }))),
+      teach(selfcheck('068_t_self', ['Saan vestlusest aru, kes kuidas õpib.', 'Ütlen: tahan rääkida, proovin lugeda, hakkan käima.', 'Lepin kaaslasega kokku meie plaani.'], 'Tund 68 on läbitud'), 'Üks-ühele: õpilane hindab kolme rida; õpetaja (kaaslane) ütleb, kas plaan oli selge. Õpilane kirjutab ühe lause (Ma hakkan …-ma.) tõendiks.'),
+    ],
+  }),
+
+  // ---------------------------------------------------------------- 069 listening → writing: habits (mediation from a business card, W1; the module's last teaching lesson)
+  'a2-069': retire(OLD['a2-069'], {
+    title: 'Iga päev natuke',
+    canDo: 'Ma saan raadiosaatest aru, kuidas iga päev natuke õppida, ütlen, kui tihti ma midagi teen, ja kirjutan visiitkaardi järgi sõbrale keelekohvikust.',
+    teacherPage: P069,
+    discover: [
+      teach(tag(v6(B.vocab('069_d_vocab', 'Tunni sõnad.', ['nõuanne — совет', 'kalender — календарь', 'korraga — за один раз', 'vähemalt — по крайней мере', 'minut — минута', 'laul — песня', 'kord — раз', 'visiitkaart — визитка']),
+        { review: ['tööpäev', 'hilinema', 'töögraafik'] }), { topic: ['nõuanne', 'nõuannet', 'harjumus', 'harjumused', 'kalender', 'kalendrisse', 'korraga', 'väsinud', 'vähemalt', 'visiitkaart', 'visiitkaarti', 'visiitkaardi', 'juhendaja', 'keelekohvik', 'keelekohvikus', 'iga', 'igal', 'kord', 'korda', 'nädalas', 'kuus', 'hommikuti', 'esmaspäeviti', 'etteütlus'] }), planNote(P069)),
+      twice(teach(tag(B.listening('069_d_tips', 'Raadio: iga päev natuke.', 'Kuula saadet kaks korda. Kirjuta lünka 1–2 sõna.', [
+        'Saatejuht: Tere, kuulajad! Täna on saates keeleõpetaja Helen Rand. Helen, kuidas õppida keelt, kui aega on vähe?',
+        'Helen: Tere! Paljud ütlevad: mul on pikk tööpäev ja õhtul olen väsinud. Aga keelt ei pea õppima kolm tundi korraga. Parem on iga päev natuke.',
+        'Helen: Esimene nõuanne: kuula raadiot igal hommikul, kui sõidad tööle. Kakskümmend minutit bussis on hea aeg. Kui buss hilineb, kuula veel ühte laulu.',
+        'Helen: Teine nõuanne: korda sõnu igal õhtul enne magamist. Ainult kümme minutit, aga iga päev.',
+        'Helen: Kolmas: räägi eesti keeles vähemalt kord nädalas. Paljudes linnades on keelekohvik. Seal ei pea kartma, sest kõik õpivad.',
+        'Helen: Neljas: kirjuta kõik kalendrisse. Telefon ütleb sulle, millal on aeg. Kui sul on vahetustega töö, vaata kõigepealt oma töögraafikut.',
+        'Helen: Viies: leia õpisõber. Helista talle kaks korda nädalas ja räägi ainult eesti keeles. Kümme minutit on juba hea.',
+        'Helen: Ja viimane: kui ühel päeval ei jõua, ära ole kurb. Järgmisel päeval alusta uuesti. Iga päev natuke on parem kui üks pikk päev.',
+        'Saatejuht: Aitäh, Helen! Head õppimist, kuulajad!',
+      ], ['Keelt ei pea õppima kolm tundi [korraga].', 'Raadiot kuula igal [hommikul], kui sõidad tööle.', 'Bussis on hea aeg [kakskümmend|20] minutit.', 'Sõnu korda igal [õhtul] enne magamist.', 'Sõnu korda ainult [kümme|10] minutit.', 'Eesti keeles räägi vähemalt kord [nädalas].', 'Paljudes linnades on [keelekohvik].', 'Kõik kirjuta [kalendrisse].', 'Kui sul on vahetustega töö, vaata oma [töögraafikut|graafikut].', 'Õpisõbrale helista kaks korda [nädalas].', 'Kui ühel päeval ei jõua, alusta [järgmisel] päeval uuesti.', 'Iga päev natuke on parem kui üks pikk [päev].'], 'g_listen'), { task: 'L03', level: 3 }),
+      'Tunni sisend, 8 min, ilma abita: raadiosaade (≈ 90 s), kaksteist lünka, kaks korda. Kuulamisstrateegia (küsimused enne): „Loe enne lüngad. Kuula, kui tihti ja kui kaua.” Esimesel korral kirjutab õpilane kindlad vastused, teisel korral ülejäänud. Siis loe stsenaariumist kõik ajaväljendid (iga päev, igal hommikul, igal õhtul, kord nädalas) — Märka-kastis teeb õpilane nendest reegli. Vanad sõnad: tööpäev (tund 64), hilinema (tund 57), töögraafik (tund 63). Uus salvestus (069_d_tips); vana 069_d_radio jääb alles.')),
+      B.notice('069_d_notice', 'Märka: iga päev, igal õhtul', [
+        'Kui tihti? **iga päev** · **iga nädal**',
+        'Millal? **igal hommikul** · **igal õhtul**',
+        '**kord nädalas** · **kaks korda nädalas** · **kord kuus**',
+        'iga esmaspäev = **esmaspäeviti** · iga hommik = **hommikuti**',
+        'Vene keeles „два раза в неделю” — eesti keeles kaks korda nädalas (nädal → nädalas).',
+      ], 'half'),
+      half(teach(tag(B.speaking('069_d_try', 'Proovi: kui tihti?', 'Ütle kaaslasele kolm lauset: mida sa teed ja kui tihti.', [
+        'Mida sa teed iga päev? Mida kord nädalas?',
+      ], [30, 45]), { task: 'S12', level: 3, fluency: true }),
+      'Mooduli viimane tund, 1. katse pärast Märka-kasti, ilma valmis lauseteta (3 min): õpilane ütleb oma sõnadega kolm lauset. Õpetaja kirjutab tahvlile kaks kuuldud vormi (nt „iga õhtul”, „kaks korda nädal”); pärast lünkade ülesannet parandab õpilane need ise (igal õhtul, kaks korda nädalas).')),
+    ],
+    practice: [
+      half(tag(B.gaps('069_p_gaps', 'Kui tihti?', 'Loe olukorda. Kirjuta, kui tihti või millal.', [
+        'Sa kuulad raadiot, kui sõidad hommikul tööle. Sa kuulad [igal hommikul|hommikuti]. (hommik)',
+        'Ma kordan sõnu enne magamist. Ma kordan [igal õhtul|õhtuti]. (õhtu)',
+        'Sa õpid seitse päeva nädalas. Sa õpid [iga päev]. (päev)',
+        'Keelekohvik on ainult laupäeviti. See on [kord nädalas]. (1 × nädal)',
+        'Sinu tunnid on teisipäeval ja reedel. Need on [kaks korda nädalas]. (2 × nädal)',
+        'Ma maksan kursuse eest ühe korra igas kuus. Ma maksan [kord kuus]. (kuu)',
+        'Sinu vestlusklubi on iga esmaspäev. See on [esmaspäeviti]. (esmaspäev)',
+        'Ma loen bussis uudiseid iga hommik. Ma loen [hommikuti|igal hommikul]. (hommik)',
+        'Sa saad uue kodutöö igal nädalal. Kodutöö on [iga nädal|igal nädalal]. (nädal)',
+        'Sinu kord: Ma õpin eesti keelt [iga päev|igal õhtul|igal hommikul|kord nädalas|kaks korda nädalas|esmaspäeviti|hommikuti|õhtuti] … (sinu harjumus)',
+      ], '', 'half'), { task: 'G05' })),
+      half(teach(tag(v6(B.speaking('069_p_pron', 'Hääldusnurk: räägi kaasa.', 'Räägi õpetajaga samal ajal. Korda iga lauset kaks korda.', [
+        'Igal hommikul kuulan ma raadiot.',
+        'Kord nädalas käin ma keelekohvikus.',
+        'Iga päev kirjutan ma kolm lauset.',
+        'Sinu kord: ütle sama mustriga oma harjumus.',
+      ], [30, 45], '', 'g_notice'), { pronunciation: 'varjutamine' }), { task: 'G04', fluency: true }),
+      'Hääldusnurk, 3 min, varjutamine: loe iga lause rahulikult, õpilane räägib kohe kaasa (mitte pärast), kaks korda. Rõhk on sõna esimesel silbil (Igal HOmmikul, KEElekohvikus); kui ajaväljend on lause alguses, tuleb tegusõna kohe järgmisena (Igal hommikul kuulan ma …). Lõpus „Sinu kord”: õpilane ütleb sama mustriga oma harjumuse.')),
+      teach(tag(B.dictation('069_p_dict', 'Etteütlus: minu harjumused.', 'Kuula iga lauset kaks korda ja kirjuta see vihikusse.', [
+        'Igal hommikul kuulan ma raadiot.',
+        'Õhtuti kordan ma uusi sõnu.',
+        'Kord nädalas käin ma keelekohvikus.',
+        'Me räägime kaks korda nädalas telefonis.',
+        'Ma tahan rohkem rääkida.',
+      ], 5), { task: 'L08' }),
+      'Etteütlus, 5 min (A2 etteütlus jääb, moodulis üks): loe iga lause kaks korda rahulikult; õpilane kordab valjusti ja kirjutab. Kontrolli: igal (l), hommikul (mm), õhtuti (õ, h), kordan (rd), keelekohvikus (ee, h), nädalas (ä), räägime (ää), rääkida. Õpilane parandab oma vead ise võtme järgi ja kirjutab ühe vea Harjutas „Minu vead” alla õigesti.'),
+      teach(tag({ ...B.adsmatch('069_p_match', 'Mis sulle sobib?', 'Loe olukorda. Kirjuta sobiva võimaluse täht.', [
+        ['A. Keelekohvik', 'Kord nädalas, laupäeviti kell 12–14, raamatukogus.'],
+        ['B. Raadio', 'Uudised lihtsas eesti keeles iga päev kell 8, kümme minutit.'],
+        ['C. Õpisõber', 'Kaks korda nädalas telefonis, 20 minutit, ainult eesti keeles.'],
+        ['D. Sõnamäng', 'Telefonis iga päev viis uut sõna, kümme minutit.'],
+        ['E. Lugemisring', 'Kord kuus raamatukogus. Loeme ühe lühikese raamatu.'],
+      ], [
+        ['Sa sõidad igal hommikul kell kaheksa bussiga tööle.', 'B'],
+        ['Sul on aega ainult kümme minutit õhtul enne magamist.', 'D'],
+        ['Ma tahan rääkida, aga vaba on ainult laupäev.', 'A'],
+        ['Sa tahad rääkida, aga õhtuti oled lastega kodus.', 'C'],
+        ['Ma loen hea meelega, aga mul on aega ainult kord kuus.', 'E'],
+        ['Sa tahad uusi sõnu, aga mitte kodust välja minna.', 'D'],
+      ]), goal: 'g_use' }, { task: 'R01', level: 3 }),
+      'Olukord ↔ võimalus (Harjuta = olukord + konstruktsioon), 5 min, ilma abita: õpilane loeb olukorra ja otsib mõtte, mitte ühe sõna (lapsed õhtul kodus → telefon, C). Võti: B, D, A, C, E, D. Siis ütleb õpilane ilma valmis lauseteta kaks lauset: mis sobib talle ja kui tihti ta seda teeb (Mulle sobib …, sest ma … igal …) — ja kirjutab ühe neist Harjutasse.'),
+    ],
+    transfer: [
+      teach(tag(v6(B.examWriting('069_t_card', 'Keelekohvik: kiri sõbrale.', 'Loe visiitkaarti. Kirjuta sõbrale 40–60 sõna.', 'kiri', {
+        situation: 'Sinu sõber tahab rohkem eesti keelt rääkida. Sa leidsid visiitkaardi: KEELEKOHVIK „RÄÄGIME!” · linnaraamatukogu, 2. korrus · laupäeviti kell 12–14 · kohv 2 €, vesi tasuta · kontakt: Helen Rand, tel 5123 4567. Kirjuta sõbrale sellest kohast.',
+        points: ['mis see on ja kus see on', 'millal ja kui tihti', 'kellele helistada', 'millal te koos lähete'],
+        words: [40, 60],
+      }), {
+        taskType: 'mediation', realAddressee: 'sõber, kes tahab rohkem eesti keelt rääkida ja loeb sinu kirja',
+        support: ['mis · kus · millal · kui tihti · kontakt · koos'],
+        stretch: 'Lisa üks raadio nõuanne: kuidas iga päev natuke õppida.',
+      }), { task: 'W07', harno: 'W1', main: true, level: 4 }),
+      'Põhiülesanne ja eksaminurk nagu Harno A2 kirjutamise 1. osas (tekst visiitkaardi järgi, neli punkti; eksamil vähemalt 25 sõna, siin 40–60), 10 min, igaüks ise, mooduli viimane tund — ilma antud alguse ja valmis lauseteta, abikaart on ainult märksõnad. Visiitkaart on pildil ja juhises. Õpilane ei kopeeri kaarti, vaid kirjutab lausetega (Laupäeviti kell kaksteist on raamatukogus keelekohvik.) ja lisab, millal nad koos lähevad. Siis loeb kaaslane kirja nagu sõber ja ütleb, kas ta teab nüüd: kus, millal, kellele helistada. Üks-ühele: õpetaja on sõber. Kontrolli: ajaväljendid (laupäeviti, kord nädalas), kus-vorm (raamatukogus, teisel korrusel), tahan / hakkan. Lisaväljakutse: raadio nõuanne.'),
+      half(homeTask(teach(tag(B.speaking('069_t_home', 'Kodus: minu kahe nädala plaan.', 'Salvesta 60 sekundit: mida sa teed ja kui tihti. Harjuta → moodul 14.', [
+        'Mida sa hakkad tegema iga päev, igal õhtul ja kord nädalas? Mida sa tahad proovida?',
+      ], [45, 60]), { task: 'S15' }),
+      'Kodune salvestus: õppija räägib oma kahe nädala plaanist (tund 68) ilma paberita (iga päev …, igal õhtul …, kord nädalas …, hakkan …-ma). Tunnis kuulab õpetaja salvestuse enne kontrolli 14 ja küsib ühe küsimuse. Harjuta → moodul 14: iga päev, igal hommikul, igal õhtul, kord nädalas, kaks korda nädalas, kord kuus, esmaspäeviti, hommikuti (10 min); kirjuta oma üks viga Harjutas „Minu vead” alla õigesti.'))),
+      half(exitCheck(tag(v6(B.writing('069_t_exit', 'Väljumine: üks lause veel.', 'Kirjuta üks kirja lause paremini, kaaslase märkuse järgi.', [1, 2]), { lines: 2 }), { task: 'W10', level: 3 }))),
+      half(teach(selfcheck('069_t_self', ['Saan raadiosaatest aru: mida, kui tihti, kui kaua.', 'Kirjutan ja ütlen: iga päev, igal õhtul, kord nädalas, hommikuti.', 'Sõber saab mu kirjast aru: kus, millal, kellele helistada.'], 'Moodul 14: õppimine, kool ja keel'), 'Üks-ühele: õpilane hindab kolme rida; õpetaja (sõber) ütleb, kas kirjast sai aru. Õpilane kirjutab ühe lause (Igal … ma …) tõendiks.')),
+    ],
+  }),
+
+  // ---------------------------------------------------------------- 070 control 14: one sheet, four skills
+  'a2-070': retire(OLD['a2-070'], {
+    title: 'Kontroll 14 — õppimine ja keel',
+    assessment: true,
+    phases: checkSheet('Kontroll', 'Lugemine, kuulamine, kirjutamine ja rääkimine, igaüks 10 punkti (45 min)'),
+    canDo: 'Ma näitan ilma abita, et loen silte ja kirja, saan aru raadiosaatest ja häälsõnumist, kirjutan oma õppimisest ja räägin oma õppimisest; ma tean oma punkte ja lävendeid.',
+    teacherPage: P070,
+    discover: [
+      teach(PART('070_d_rpart', 'R', { exam: 'A2', minutes: 16, points: 10, tasks: 2, note: `Kontrollis on neli osa, igas 10 punkti, kokku 40; töötad 45 minutit ilma abita. Harno A2 eksamil on igas osas 20 punkti: korruta oma punktid kahega. ${THRESHOLDS} Lõpus võrdled tulemust kontrolliga 13 (tund 65).` }), planNote(P070)),
+      teach(tag(B.adsmatch('070_d_r3', 'Lugemine 1. Sildid ja teated.', 'Loe silte. Kirjuta olukorra juurde sobiv täht. (5 punkti)', [
+        ['A. Raamatukogu uksel', 'Lugemissaal on lahti esmaspäevast reedeni kella kümnest seitsmeni, laupäeval kella kümnest kolmeni.'],
+        ['B. Ruumi 4 uksel', 'Tänane eesti keele tund on ruumis 7. Ruumis 4 on koosolek.'],
+        ['C. Infolauas', 'Registreerimine sügiskursustele kuni 25. augustini. Kursused on tasuta.'],
+        ['D. Kohviku uksel', 'Laupäeval, 12. oktoobril keelekohvikut ei ole. Järgmine kord 19. oktoobril.'],
+        ['E. Bussipeatuses', 'Buss 5 ei sõida 1.–3. oktoobrini. Kasuta bussi 18.'],
+        ['F. Kooli koridoris', 'Kontroll on reedel. Võtke kaasa pastakas, telefon jääb kotti.'],
+      ], [
+        ['Sa tuled eesti keele tundi, aga ruumis 4 on palju võõraid inimesi.', 'B'],
+        ['Sa tahad laupäeval kell neli raamatukogus lugeda.', 'A'],
+        ['Sa tahad 2. oktoobril bussiga 5 kultuurimajja sõita.', 'E'],
+        ['Sa tahad septembris uuele kursusele minna.', 'C'],
+        ['Sa tahad 12. oktoobril keelekohvikus rääkida.', 'D'],
+      ]), { harno: 'R3', task: 'R07' }),
+      'Sildid ja teated nagu Harno A2 lugemise 3. osas (olukord ↔ silt), lühem (5 olukorda, 6 silti, F jääb üle). Iga õige vastus 1 punkt. Võti: B, A, E, C, D. Vastus tuleb mõttest, mitte ühest sõnast (laupäeval kell neli on lugemissaal juba kinni — A; septembris saab veel registreeruda — C). Varasemast: 3. olukord (buss ei sõida, moodul 12).'),
+      teach(tag(B.cloze('070_d_r5', 'Lugemine 2. Kiri sõbrale.', 'Loe kirja. Vali iga lünga jaoks õige sõna. (5 punkti)', 'Tere, Merike!', [
+        'Mul on uudis: ma käin nüüd eesti keele {*kursusel|kursusele|kursuselt}.',
+        'Tunnid on {*teisipäeviti|teisipäev|teisipäevas} kell kuus.',
+        'Õpetaja räägib kiiresti, aga ma ei karda. Ma ütlen: „Palun {*korrake|korda|kordama}!”',
+        'Järgmisel kuul hakkan ma ka keelekohvikus {*käima|käia|käin}.',
+        'Tööl olen ma {*kella kaheksast viieni|kell kaheksa viis|kella kaheksa viieni}, nii et õhtul on mul aega.',
+        'Kirjuta, kuidas sul läheb!',
+        'Kallistan, Ira',
+      ], 'g_read'), { harno: 'R5', task: 'R03' }),
+      'Isiklik kiri nagu Harno A2 lugemise 5. osas, lühem (5 lünka, igas kolm valikut). Varasemast: 5. lünk (kella kaheksast viieni, moodul 13). Iga õige vastus 1 punkt. Kallistan — kiri sõbrale.'),
+      teach(PART('070_d_lpart', 'L', { exam: 'A2', minutes: 10, points: 10, tasks: 2, note: 'Iga salvestus kõlab kaks korda.' }), 'Kuulamise osa: kaks salvestust, mõlemad kaks korda, mängija on lukus.'),
+      twice(teach(tag(B.examListen('070_t_l2b', 'Kuulamine 1. Raadiosaade.', 'Kuula saadet kaks korda. Kas lause on õige või vale? (5 punkti)', 'truefalse', [
+        'Saatejuht: Tere! Täna on saates Marko. Ta on pärit Ukrainast ja õpib eesti keelt. Marko, kui kaua sa juba õpid?',
+        'Marko: Tere! Ma õpin juba kaks aastat. Alguses käisin kursusel kolm korda nädalas, nüüd ainult kord nädalas.',
+        'Saatejuht: Miks ainult kord nädalas?',
+        'Marko: Mul on uus töö. Ma töötan bussijuhina ja tööpäev on pikk.',
+        'Saatejuht: Kuidas sa veel õpid?',
+        'Marko: Igal hommikul kuulan ma raadiot. Ja laupäeval käin ma raamatukogus keelekohvikus.',
+        'Saatejuht: Mis on sulle raske?',
+        'Marko: Kui inimesed räägivad väga kiiresti. Siis ma ütlen: palun rääkige aeglasemalt. Ja kõik aitavad!',
+      ], [
+        ['Marko on õppinud eesti keelt kaks aastat.', true],
+        ['Praegu käib Marko kursusel kolm korda nädalas.', false],
+        ['Marko töötab bussijuhina.', true],
+        ['Marko kuulab raadiot igal õhtul.', false],
+        ['Kui inimesed räägivad kiiresti, palub Marko neil aeglasemalt rääkida.', true],
+      ], 'g_listen'), { harno: 'L2', task: 'L05' }),
+      'Raadiosaade nagu Harno A2 kuulamise 2. osas (dialoog, õige / vale), lühem (5 lauset). Varasemast: 3. lause (töötab bussijuhina — moodul 13). Iga õige vastus 1 punkt. Uus salvestus (070_t_l2b); vana 070_t_l2 jääb alles.'), true),
+      twice(teach(tag(B.listening('070_t_l3b', 'Kuulamine 2. Häälsõnum.', 'Kuula infolaua sõnumit kaks korda. Kirjuta lünka 1–2 sõna. (5 punkti)', [
+        'Administraator: Tere! Siin kultuurimaja infolaud. Teie eesti keele kursus algab esmaspäeval, kolmandal oktoobril.',
+        'Administraator: Tunnid on esmaspäeval ja kolmapäeval kella kuuest poole kaheksani.',
+        'Administraator: Esimeses tunnis olete ruumis seitse, teisel korrusel. Võtke kaasa vihik ja pastakas, õpiku annab õpetaja.',
+        'Administraator: Kui te ei saa tulla, helistage meile numbril kuus null null, üks kaks kolm neli. Nägemist!',
+      ], ['Kursus algab [esmaspäeval|kolmandal oktoobril|3. oktoobril].', 'Tunnid on esmaspäeval ja [kolmapäeval|kolmapäeviti].', 'Tund lõpeb kell [pool kaheksa|19.30].', 'Esimeses tunnis on ruum [seitse|7].', 'Tundi tuleb tuua vihik ja [pastakas].'], 'g_listen'), { harno: 'L3', task: 'L03' }),
+      'Häälsõnum nagu Harno A2 kuulamise 3. osas (monoloog, lühivastused 1–2 sõna), lühem (5 lünka). Varasemast: 3. lünk (kella kuuest poole kaheksani — kellaaeg, moodul 13). Iga õige vastus 1 punkt. Uus salvestus (070_t_l3b); vana 070_t_l3 jääb alles.'), true),
+      teach(tag(B.examWriting('070_t_write', 'Kirjutamine (10 min). Kuidas ma eesti keelt õpin.', 'Kirjuta oma õppimisest 30–40 sõna. (10 punkti)', 'jutt', {
+        situation: 'Kirjuta lühike tekst teemal „Kuidas ma eesti keelt õpin”.',
+        points: ['kus ja millal sa õpid', 'mida sa teed iga päev või kord nädalas', 'mida sa tahad või hakkad veel tegema'],
+        words: [30, 40],
+      }), { task: 'W05', harno: 'W2b' }),
+      'Üks-ühele: õpilane kirjutab üksi, ilma abita ja ilma antud alguseta. Sama vorm kui Harno A2 kirjutamise 2. osa (kirjeldus teemal, kolm punkti, vähemalt 30 sõna). Hinda allpool oleva juhendi järgi (kirjutamise viis rida).'),
+      teach(tag(B.speaking('070_t_say', 'Rääkimine (5 min). Minu õppimine.', 'Räägi oma õppimisest. Siis küsi klubi kohta. (10 punkti)', [
+        '1. osa: uus tuttav küsib — mida ja kus sa õpid, mis päevadel ja kui tihti, miks sa õpid?',
+        '2. osa: sõber käib vestlusklubis. Küsi: kus, millal, kui tihti, kui palju see maksab?',
+        '2. osa: kas see klubi sobib sulle? Miks?',
+      ], [45, 75]), { task: 'S05', harno: 'S2' }),
+      'Üks-ühele: õpetaja on uus tuttav, siis sõber (kaardi võti: vestlusklubi on raamatukogu kohvikus, neljapäeviti kell 17, kord nädalas, 3 eurot, kohv on hinnas), siis eksamineerija. 1. osa on tunni 66 külma ülesande („Proovi kohe: räägi oma õppimisest”) tõeline paralleel — sama olukord (uus inimene küsib sinu õppimise kohta), samad kolm märget (kus-vorm: käin kursusel; kuhu / kust-vorm: lähen tundi, tulen tunnist; kui tihti: …-ti, kaks korda nädalas), uus küsija. Võrdle oma märkmetega. Ära aita. Hinda allpool oleva juhendi järgi.'),
+      teach(B.table('070_t_score', 'Hindamine: kirjutamine ja rääkimine.', 'Õpetaja hindab ridu: igal real 0, 1 või 2 punkti.', 'Hindamisrida (0 / 1 / 2), Punktid', [
+        'Kirjutamine, sisu: 2 = vastab kõigile kolmele punktile; 1 = kahele; 0 = ühele või mitte ühelegi. | ',
+        'Kirjutamine, pikkus ja selgus: 2 = 30–40 sõna ja lugejal on kõik selge; 1 = alla 30 sõna või osa on segane; 0 = tekstist ei saa aru. | ',
+        'Kirjutamine, vormid: 2 = kursusel / tundi, iga päev / igal õhtul / kord nädalas, tahan + da, hakkan + ma peaaegu alati õiged; 1 = mitu viga, aga arusaadav; 0 = vormidest ei saa aru. | ',
+        'Kirjutamine, sõnavara: 2 = õppimise sõnad õiged; 1 = mõni sõna puudub või on vale; 0 = sõnu on väga vähe. | ',
+        'Kirjutamine, laused: 2 = terved laused, algus ja lõpp; 1 = osa on ainult sõnad; 0 = ainult sõnad. | ',
+        'Rääkimine, minu õppimine: 2 = ütleb, mida, kus, kui tihti ja miks; 1 = üks-kaks asja; 0 = vastust ei ole. | ',
+        'Rääkimine, vormid: 2 = käin kursusel, lähen tundi, tulen tunnist, esmaspäeviti, kord nädalas peaaegu alati õiged; 1 = mitu viga, aga arusaadav; 0 = raske aru saada. | ',
+        'Rääkimine, küsimused: 2 = neli küsimust kaardi järgi, arusaadavad; 1 = kaks-kolm küsimust või ainult sõnad; 0 = ei küsi. | ',
+        'Rääkimine, sõnavara: 2 = kursuse, tunni ja aja sõnad õiged; 1 = mõni sõna puudub; 0 = sõnu on väga vähe. | ',
+        'Rääkimine, arusaadavus: 2 = kuulaja saab kõigest aru (pausid on lubatud); 1 = kuulaja peab mõnikord üle küsima; 0 = raske aru saada. | ',
+      ]), 'Õpetajale: kirjutamise viis rida annavad kirjutamise punktid (/10), rääkimise viis rida rääkimise punktid (/10). Lugemine 5 + 5 küsimust ja kuulamine 5 + 5 küsimust, iga õige vastus 1 punkt — kokku 10 + 10 + 10 + 10 = 40.'),
+      teach(B.table('070_t_result', 'Minu tulemus: kontroll 14.', 'Kirjuta oma punktid. Võrdle kontrolliga 13. Ükski osa ei tohi olla 0 punkti.', 'Osa, Punktid (/10), Harno skaala (/20), Kontroll 13 (%), Mida harjutada?', [
+        'Lugemine |  |  |  | ',
+        'Kuulamine |  |  |  | ',
+        'Kirjutamine |  |  |  | ',
+        'Rääkimine |  |  |  | ',
+        'Kokku (/40) |  |  |  | ',
+      ]), 'Õpetajale: Harno järgi sooritatud = kokku ≥ 24/40 (60 %) ja ükski osa ei ole 0. KeeleSepa sisemine lävi: eksamiks valmis ≥ 28/40 (70 %), sertifikaat ≥ 32/40 (80 %). See on mooduli kontroll, mitte proovieksam: eksamivalmidust näitavad täis proovieksamid (tunnid 97, 99 ja 100). Kui osa on alla 6/10, anna üks parandusülesanne: lugemine → Harjuta „Lugemine” (moodul 14), kuulamine → tunni 68 vestlus või tunni 69 raadiosaade uuesti ilma tekstita, kirjutamine → sama tekst parandatult, rääkimine → uus salvestus „Minu eesmärk”. Varasemast (moodulid 12–13) on 4 küsimust 20-st (20 %): lugemine 1.3 ja 2.5, kuulamine 1.3 ja 2.3.'),
+    ],
+  }),
 }, {
   'a2-066': 'RÄÄK R→S', 'a2-067': 'LUGE R→W', 'a2-068': 'PROJ L→S', 'a2-069': 'KIRJ L→W', 'a2-070': 'EKS',
 });

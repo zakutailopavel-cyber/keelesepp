@@ -35,7 +35,14 @@ export function textBox(text = '', fontSize = 18, minWidth = 260, { width } = {}
 
 // the size of a text element after editing: as wide as its lines need, never narrower than it already is (a width the
 // user dragged), and boxes from before wrapping (up to 1600 wide) come back to a readable TEXT_MAX_WIDTH
-export const textBoxOf = (element, text = element?.text || '', fontSize = element?.fontSize || 18) => textBox(text, fontSize, Math.max(120, Math.min(TEXT_MAX_WIDTH, element?.w || 0)));
+// A new text starts as narrow as its first letters and grows while typing (owner 2026-12-06: one word „Pood” sat in a
+// 260-wide, two-line box). 260 was the old default width of every new text, not a width anyone dragged, so it fits too.
+export const TEXT_OLD_DEFAULT_W = 260;
+export const TEXT_MIN_WIDTH = 40;
+export const textBoxOf = (element, text = element?.text || '', fontSize = element?.fontSize || 18) => {
+  const set = element?.w && Math.round(element.w) !== TEXT_OLD_DEFAULT_W ? element.w : 0;
+  return textBox(text, fontSize, Math.max(TEXT_MIN_WIDTH, Math.min(TEXT_MAX_WIDTH, set)));
+};
 
 // the topmost text or note under a board point (for editing with a double click or the text tool)
 export function textAt(elements = [], point) {
@@ -182,6 +189,22 @@ export function fitRect(rect, width, height, { byWidth = false } = {}) {
   }
   const scale = clampScale(Math.min(width / w, height / h));
   return { scale, x: width / 2 - ((rect.x1 + rect.x2) / 2) * scale, y: height / 2 - ((rect.y1 + rect.y2) / 2) * scale };
+}
+
+// „Näita suurelt” (the teacher's block menu, owner 2026-12-12): one task of the sheet fills the stage. `box` is the task's
+// rectangle on screen relative to the stage (as drawn with `view`); the task is centred and as large as fits, with a
+// margin, never smaller than now when it already fits and never larger than `maxScale`.
+// `right` / `bottom`: px of the stage covered (the video windows at the right, the tool dock below): the task fits the rest.
+export function zoomToBox(view, box, width, height, { margin = 0.9, maxScale = 2.2, right = 0, bottom = 0 } = {}) {
+  if (!view || !box || !width || !height || !(box.width > 0) || !(box.height > 0)) return view;
+  const free = { w: Math.max(240, width - right), h: Math.max(200, height - bottom) };
+  const s = view.scale || 1;
+  const w = box.width / s;
+  const h = box.height / s;
+  const cx = (box.left + box.width / 2 - view.x) / s;
+  const cy = (box.top + box.height / 2 - view.y) / s;
+  const scale = clampScale(Math.min(maxScale, (free.w * margin) / w, (free.h * margin) / h));
+  return { ...view, scale, x: free.w / 2 - cx * scale, y: free.h / 2 - cy * scale };
 }
 
 // the whole sheet on screen

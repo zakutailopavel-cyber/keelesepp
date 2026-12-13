@@ -26,6 +26,7 @@ const STATUS = {
   package: { label: 'Tunnipakett', tone: 'neutral' },
   // per-subject billing (owner 2026-11-06): „Pärast toimunud tunde” and a subject billed ahead cannot share one invoice
   'mixed-timing': { label: 'Arveldusviisid ei sobi', tone: 'danger' },
+  'owner-direct': { label: 'Maksab otse omanikule', tone: 'neutral' },
 };
 
 // Finance v2 §2, tab "Kuuarved": one invoice per student for the lessons planned in the chosen month, with last

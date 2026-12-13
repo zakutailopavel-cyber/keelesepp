@@ -1,8 +1,8 @@
-import { arrayUnion, collection, doc, getDocs, onSnapshot, query, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
+import { arrayUnion, collection, deleteField, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
 import './storageClient.js';
 import { requireFirebaseClient } from './client.js';
-import { dismissalEntry, errorKey, feedbackEntry } from '../../features/lesson-recording/errorReview.js';
+import { confirmKey, confirmationEntry, dismissalEntry, errorKey, feedbackEntry } from '../../features/lesson-recording/errorReview.js';
 
 // Lesson recordings from the Live Classroom room.
 // The teacher's browser records two audio tracks (teacher microphone, student's incoming audio) in 5-minute
@@ -20,6 +20,9 @@ const MAX_SEGMENT_BYTES = 19 * 1024 * 1024;
 export function recordingLanguage(subject = '') {
   return /inglise|english/i.test(subject) ? 'en' : 'et';
 }
+
+// a classroom recording's id: never the pattern of a Live one (`<invitationId>_<ms>`), checked by the rules
+export const classroomRecordingId = (studentId, now = Date.now()) => `class_${studentId}_${now}`;
 
 export function normalizeRecording(id, data = {}) {
   return {
@@ -50,6 +53,35 @@ export const lessonRecordingsService = {
       segments: [],
       startedAt,
       updatedAt: startedAt,
+    };
+    await setDoc(doc(db, 'lessonRecordings', id), record);
+    return { id, ...record };
+  },
+
+  // „Salvesta tund klassis” (owner 2026-12-11): a lesson in the classroom, recorded by the teacher's own device — one
+  // track `room` (the Mac's transcriber separates the voices later). Tied to the calendar lesson like a Live invitation
+  // (`scheduleId` + `occurrenceDate`). `studentUid` stays empty: the student and the parent never read it (rules).
+  async startClassroom({ student, lesson = {}, user, subject = '' }) {
+    if (!student?.id) throw new Error('Õpilane puudub.');
+    const { db } = requireFirebaseClient();
+    const startedAt = new Date().toISOString();
+    const id = classroomRecordingId(student.id);
+    const occurrenceDate = /^\d{4}-\d{2}-\d{2}$/.test(lesson.occurrenceDate || '') ? lesson.occurrenceDate : '';
+    const record = {
+      mode: 'classroom',
+      tracks: ['room'],
+      teacherUid: user.uid,
+      teacherName: user.displayName || '',
+      studentId: student.id,
+      studentUid: '',
+      studentName: student.name || '',
+      title: String(lesson.title || subject || 'Tund klassis').slice(0, 200),
+      language: recordingLanguage(subject || student.subject || ''),
+      status: RECORDING_STATUS.recording,
+      segments: [],
+      startedAt,
+      updatedAt: startedAt,
+      ...(lesson.scheduleId && occurrenceDate ? { scheduleId: String(lesson.scheduleId).slice(0, 200), occurrenceDate } : {}),
     };
     await setDoc(doc(db, 'lessonRecordings', id), record);
     return { id, ...record };
@@ -170,10 +202,47 @@ export const lessonRecordingsService = {
     batch.update(doc(db, 'lessonRecordings', recording.id), { [`errorReview.${key}`]: entry });
     batch.set(doc(db, 'analyzerFeedback', `${recording.id}_${key}`), feedbackEntry({ entry, recording }));
     await batch.commit();
+    // „Pole viga” also turns the sentence off in the learner's Harjuta (owner 2026-12-09); the lesson may have no such
+    // sentence or no pet stats at all — the mark itself is saved either way
+    try {
+      const stats = await getDoc(doc(db, 'petLessonStats', recording.id));
+      const listed = stats.exists() && (stats.data().practice || []).some((item) => item?.key === key);
+      if (listed && !stats.data().hidden?.[key]) await updateDoc(stats.ref, { [`hidden.${key}`]: { byUid: user?.uid || '', at: serverTimestamp() } });
+    } catch { /* not the lesson's teacher (rules) or offline: the switch in „Harjutusse lähevad” stays */ }
     return { key, entry };
   },
 
+  // „Harjutusse lähevad” (owner 2026-12-09): the learner's own sentences of one lesson in Harjuta (petLessonStats/{first
+  // part id}, written by the school Mac); null when the lesson has none
+  async lessonPractice(recordingId) {
+    if (!recordingId) return null;
+    const { db } = requireFirebaseClient();
+    const snapshot = await getDoc(doc(db, 'petLessonStats', recordingId));
+    return snapshot.exists() ? { id: snapshot.id, ...snapshot.data() } : null;
+  },
+  // the lesson's teacher or an admin turns sentences off (`hidden.<key>` = { byUid, at: serverTimestamp() }) or back
+  // on (the key is deleted); the rules allow only this field, ≤ 10 keys
+  async setPracticeHidden({ id, keys = [], hidden = true, user }) {
+    const clean = [...new Set(keys)].filter((key) => /^[a-z0-9]{1,40}$/.test(key));
+    if (!id || !clean.length || !user?.uid) throw new Error('Lauset ei leitud.');
+    const { db } = requireFirebaseClient();
+    const value = () => (hidden ? { byUid: user.uid, at: serverTimestamp() } : deleteField());
+    await updateDoc(doc(db, 'petLessonStats', id), Object.fromEntries(clean.map((key) => [`hidden.${key}`, value()])));
+    return clean;
+  },
+
   // undo: the mark stays with who and when undid it; the copy for the Mac is removed
+  // „Viga” (owner 2026-12-11): an unsure error („kontrolli salvestisest”) confirmed after listening — only the
+  // `errorReview` map, as „Pole viga” (firestore.rules allow it), under `c<key>` (errorReview.js confirmKey)
+  async confirmError({ recording, error, user }) {
+    if (!recording?.id || !error) throw new Error('Viga puudub.');
+    const { db } = requireFirebaseClient();
+    const key = confirmKey(errorKey(error));
+    const entry = confirmationEntry({ user });
+    await updateDoc(doc(db, 'lessonRecordings', recording.id), { [`errorReview.${key}`]: entry });
+    return { key, entry };
+  },
+
   async restoreError({ recording, key, user }) {
     if (!recording?.id || !key) throw new Error('Viga puudub.');
     const { db } = requireFirebaseClient();

@@ -25,6 +25,7 @@ const weeklyText = (value) => String(value || '').replace('.', ',');
 const NO_SHOW_TEXT = 'Ette teatamata puudumine on tasuline (erandi saab teha tunni juures)';
 const CASH_HELP = 'Õpetaja nupp „Toimus” muutub nupuks „Toimus · makstud sularahas”: üks puudutus märgib tunni toimunuks ja raha õpetaja kätte. '
   + 'Summa on selle aine tunni hind tunni pikkuse järgi (õpetaja seda muuta ei saa; vale summa parandad Kassas). Tund tuleb kuuarvelt maha, tunnipaketist tundi ei võeta. Raha ei lähe raamatupidamisse.';
+const OWNER_HELP = 'Omaniku enda õpilane, kes maksab talle otse (isiklikule kontole või sularahas). „Kuu arved” ei tee talle kooli arvet ja kuu võrdluses ei ole ta võlglane. Tunnid märgitakse nagu ikka.';
 const GROUP_PRICE_HELP = 'Grupitund on kalendrigrupi tund. Grupid arveldatakse kuuarvega: grupitunnid tulevad tavalisele kuuarvele eraldi reale „<aine> · grupp” selle hinnaga. '
   + 'Kui grupi hinda pole, arveldatakse grupitunnid aine individuaalse hinnaga ja arvete juures näed hoiatust. Grupi hind on lihtsalt tunnitasu: soodustuse põhjust pole vaja ka alla 25 € / h. '
   + '„Grupitunde nädalas” läheb ainult tuluprognoosi (kaardi „Tunde nädalas” loeb individuaalseid tunde).';
@@ -60,6 +61,7 @@ function formOf(plan, student) {
     validFrom: today(),
     // „Maksab sularahas” (owner 2026-11-11): the subjects paid in cash at the lesson (stored ["*"] = every subject)
     cashSubjects: cashSubjectsOfPlan(plan, subjectsOf(student || {})),
+    paysOwnerDirectly: plan?.paysOwnerDirectly === true,
     // billing per subject (owner 2026-11-06): a further subject's own mode / weekly lessons / no-show rule; '' or null =
     // „Sama mis kaardil” (the card's value, which the main subject's tab edits)
     subjectBilling: Object.fromEntries(extra.map((subject) => {
@@ -166,6 +168,7 @@ export default function BillingSettingsCard({ student, plan, canEdit, onSave }) 
       ...(Object.keys(billingValues).length || Object.keys(plan?.subjectBilling || {}).length ? { subjectBilling: billingValues } : {}),
       // „Maksab sularahas”: sent when a subject pays in cash or did (the emptied list removes it)
       ...(form.cashSubjects.length || (plan?.cashSubjects || []).length ? { cashSubjects: storedCashSubjects(form.cashSubjects, subjects) } : {}),
+      ...(form.paysOwnerDirectly || plan?.paysOwnerDirectly ? { paysOwnerDirectly: form.paysOwnerDirectly } : {}),
       // group prices: sent when the card has a group direction or had a group price (the emptied map removes it)
       ...(Object.keys(form.groupPrices || {}).length || Object.keys(plan?.groupPrices || {}).length ? { groupPrices: group.values } : {}),
       ...(Object.keys(form.subjects).length || Object.keys(plan?.subjectPrices || {}).length ? { subjectPrices: Object.fromEntries(Object.entries(prices.subjectPrices).map(([subject, own]) => [subject, { lessonPrice: String(own.lessonPriceCents / 100), lessonMinutes: String(own.lessonMinutes) }])) } : {}),
@@ -373,6 +376,10 @@ export default function BillingSettingsCard({ student, plan, canEdit, onSave }) 
         {tabPanel(shownSubject)}
         {errors.mixedTiming ? <p className="action-error billing-settings__mixed" role="alert">{errors.mixedTiming}</p> : null}
         {many ? <p className="billing-settings__shared-title">Ühine kõigile ainetele</p> : null}
+        <div className="billing-settings__check" data-billing-owner>
+          <label><input type="checkbox" checked={form.paysOwnerDirectly} disabled={!canEdit} onChange={(e) => set({ paysOwnerDirectly: e.target.checked })} /> Maksab otse omanikule (kooli arvet ei tehta)</label>
+          <FieldHelp label="Maksab otse omanikule" text={OWNER_HELP} />
+        </div>
         <Input label="Kehtib alates" type="date" help="Päev, millest uus hind või tunni pikkus kehtib. Varasemad tunnid jäävad vana hinnaga (Varasemad hinnad)." value={form.validFrom} disabled={!canEdit} onChange={(e) => set({ validFrom: e.target.value })} />
         {plan?.priceTermsChangedAt ? <p className="billing-settings__changed">Hinnatingimused muudetud {displayDate(String(plan.priceTermsChangedAt).slice(0, 10))}{plan.priceTermsChangedBy ? ` · ${plan.priceTermsChangedBy}` : ''}</p> : null}
         {errors.form ? <p className="action-error" role="alert">{errors.form}</p> : null}

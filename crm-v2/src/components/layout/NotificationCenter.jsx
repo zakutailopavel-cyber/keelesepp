@@ -14,6 +14,7 @@ import { systemHealthService } from '../../services/firebase/systemHealth.js';
 import { UNMARKED_CHANGED_EVENT, unmarkedLessonsService } from '../../services/firebase/unmarkedLessons.js';
 import { teacherDigestService } from '../../services/firebase/teacherDigest.js';
 import { cashBoxService } from '../../services/firebase/cashBox.js';
+import { worksheetLinkService } from '../../services/firebase/worksheetLink.js';
 import {
   CATEGORY_LABEL,
   cashHandoverNotifications,
@@ -28,12 +29,13 @@ import {
   taskNotifications,
   unmarkedNotifications,
   weeklyDigestNotifications,
+  worksheetLinkNotifications,
 } from '../../features/notifications/notificationModel.js';
 import { useTasks } from '../../features/tasks/useTasks.js';
 import IconButton from '../ui/IconButton.jsx';
 import '../../features/notifications/notifications.css';
 
-const defaultRepositories = { students: studentsService, messages: messagesService, homework: homeworkService, invoices: invoicesService, tasks: tasksService, changeRequests: lessonChangeRequestsService, availability: studentAvailabilityService, missingData: missingDataService, unmarked: unmarkedLessonsService, health: systemHealthService, weeklyDigest: teacherDigestService, cashBox: cashBoxService };
+const defaultRepositories = { students: studentsService, messages: messagesService, homework: homeworkService, invoices: invoicesService, tasks: tasksService, changeRequests: lessonChangeRequestsService, availability: studentAvailabilityService, missingData: missingDataService, unmarked: unmarkedLessonsService, health: systemHealthService, weeklyDigest: teacherDigestService, cashBox: cashBoxService, worksheetLinks: worksheetLinkService };
 const ICONS = { task: ListTodo, message: MessageSquareText, homework: BookOpenCheck, lesson: CalendarClock, student: UserRound, invoice: ReceiptText, cash: HandCoins, system: Activity };
 const quiet = (promise) => Promise.resolve(promise).catch(() => []);
 
@@ -49,7 +51,7 @@ async function loadSources(user, repositories) {
     : { items: [] };
   const ids = studentResult.items.map((student) => student.id);
   const names = new Map(studentResult.items.map((student) => [student.id, student.name]));
-  const [messages, submissions, invoices, lessonRequests, availability, missingData, health, cashHandovers] = await Promise.all([
+  const [messages, submissions, invoices, lessonRequests, availability, missingData, health, cashHandovers, linkSubmissions] = await Promise.all([
     staff ? quiet(admin ? (repositories.messages.listUnread || repositories.messages.list).call(repositories.messages) : repositories.messages.listByStudentIds(ids)) : [],
     staff ? quiet(repositories.homework.listSubmissionsByStudentIds(ids)) : [],
     invoicesRead,
@@ -59,6 +61,8 @@ async function loadSources(user, repositories) {
     admin && repositories.health?.both ? Promise.resolve(repositories.health.both()).catch(() => null) : null,
     // „Minu kassa” (owner 2026-11-11): cash a colleague handed to this person, waiting for „Sain kätte”
     staff && repositories.cashBox?.pendingIncoming ? quiet(repositories.cashBox.pendingIncoming(user.uid)) : [],
+    // „Saada link”: children's hand-ins on this teacher's links (no login, no card needed)
+    staff && repositories.worksheetLinks?.inbox ? quiet(repositories.worksheetLinks.inbox()) : [],
   ]);
   return {
     messages,
@@ -69,6 +73,7 @@ async function loadSources(user, repositories) {
     missingData: missingDataNotifications(missingData),
     health: health ? systemHealthNotifications(health) : [],
     cash: cashHandoverNotifications(cashHandovers, { isAdmin: admin }),
+    worksheetLinks: worksheetLinkNotifications(linkSubmissions),
   };
 }
 
@@ -105,6 +110,7 @@ export default function NotificationCenter({ user, repositories = defaultReposit
     ...(sources.data?.missingData || []),
     ...(sources.data?.health || []),
     ...(sources.data?.cash || []),
+    ...(sources.data?.worksheetLinks || []),
     ...unmarkedNotifications(unmarked.data),
     ...weeklyDigestNotifications(weeklyDigest.data),
     ...invoiceNotifications(sources.data?.invoices || []),

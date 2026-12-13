@@ -164,13 +164,16 @@ export default function FinanceDashboard({ plans = [], lessons = [], repository 
     return { students, schedule, groups, teachers, settings };
   }, [repository]);
 
+  // the owner's own students („Maksab otse omanikule”) are his money, not the firm's — not in these numbers
+  const direct = useMemo(() => new Set(plans.filter((plan) => plan.paysOwnerDirectly === true).map((plan) => plan.studentId || plan.id)), [plans]);
+  const firmStudents = useMemo(() => (state.data ? state.data.students.filter((student) => !direct.has(student.id)) : []), [state.data, direct]);
   const model = useMemo(() => {
     if (!state.data) return null;
     // the period and the one before it (for the change), and as many months ahead; the chart shows at least half a year back
     const back = Math.max(period * 2 + lag, 24);
     const ahead = Math.max(period, 3);
     const months = [...monthRange(current, back), ...Array.from({ length: ahead }, (_, index) => shiftMonth(current, index + 1))];
-    const rows = lessonRevenue({ months, today: todayIso, students: state.data.students, plans, schedule: state.data.schedule, groups: state.data.groups, lessons });
+    const rows = lessonRevenue({ months, today: todayIso, students: firmStudents, plans, schedule: state.data.schedule, groups: state.data.groups, lessons });
     const shownBack = Math.max(period + lag, 6);
     const window = rows.slice(back - shownBack);
     // the chart starts at the first month with lessons (a young school has no empty year on it)
@@ -180,12 +183,12 @@ export default function FinanceDashboard({ plans = [], lessons = [], repository 
     // the months that can be chosen: from the first month with lessons up to this one
     const firstAny = rows.findIndex((row) => row.heldCents || row.plannedCents);
     const choices = rows.slice(firstAny < 0 ? back - 1 : firstAny, back).map((row) => row.month);
-    const report = businessReport({ current: anchor, months: period, today: todayIso, students: state.data.students, plans, schedule: state.data.schedule, groups: state.data.groups, lessons, teachers: state.data.teachers, settings: savedSettings || state.data.settings });
+    const report = businessReport({ current: anchor, months: period, today: todayIso, students: firmStudents, plans, schedule: state.data.schedule, groups: state.data.groups, lessons, teachers: state.data.teachers, settings: savedSettings || state.data.settings });
     return { columns, choices, summary: periodSummary({ rows, current: anchor, months: period }), report };
-  }, [state.data, plans, lessons, current, todayIso, period, savedSettings, anchor, lag]);
+  }, [state.data, firmStudents, plans, lessons, current, todayIso, period, savedSettings, anchor, lag]);
   // a year month by month for the bars' split and the small trend lines (the same report, a longer period)
-  const trend = useMemo(() => (state.data ? businessReport({ current, months: 12, today: todayIso, students: state.data.students, plans, schedule: state.data.schedule, groups: state.data.groups, lessons, teachers: state.data.teachers, settings: savedSettings || state.data.settings }) : null),
-    [state.data, plans, lessons, current, todayIso, savedSettings]);
+  const trend = useMemo(() => (state.data ? businessReport({ current, months: 12, today: todayIso, students: firmStudents, plans, schedule: state.data.schedule, groups: state.data.groups, lessons, teachers: state.data.teachers, settings: savedSettings || state.data.settings }) : null),
+    [state.data, firmStudents, plans, lessons, current, todayIso, savedSettings]);
   // a click on a past month of the chart chooses it for the numbers too
   const chooseMonth = (month) => { setSelected(month); if (month <= current) setAnchor(month); };
   const stepMonth = (by) => { const list = model?.choices || []; const next = list[list.indexOf(anchor) + by]; if (next) chooseMonth(next); };
@@ -233,6 +236,7 @@ export default function FinanceDashboard({ plans = [], lessons = [], repository 
           <h3>Tulu kuude kaupa ja kuhu see läks <small>klõps kuul valib selle</small></h3>
           <div className="fd-legend" aria-hidden="true"><span className="is-profit">Kasum</span><span className="is-pay">Õpetajate tasu</span><span className="is-fixed">Püsikulud</span><span className="is-forecast">Kalendris (prognoos)</span></div>
           <RevenueChart columns={model.columns} parts={partsOf} forecast={model.report.forecast} selected={selected} onSelect={chooseMonth} />
+          {direct.size ? <p className="form-hint">Ilma õpilasteta märkega „Maksab otse omanikule” ({direct.size}) — see raha ei ole firma oma.</p> : null}
           {column ? <p className="fd-detail" aria-live="polite" data-testid="fd-detail"><b>{monthName(column.month, 'long')}</b>{column.future
             ? ` · kalendris ${money(column.plannedCents)} · ${column.plannedLessons} tundi`
             : ` · toimunud ${money(column.heldCents)} (${column.heldLessons} tundi${column.unmarkedLessons ? `, neist ${column.unmarkedLessons} märkimata` : ''})${column.plannedCents ? ` · kalendris veel ${money(column.plannedCents)} (${column.plannedLessons} tundi)` : ''}`}{column.noPrice ? ` · ${column.noPrice} tundi ilma hinnata` : ''}{column.groupNoPrice ? ` · ${column.groupNoPrice} grupitundi individuaalse hinnaga (grupi hind puudub)` : ''}</p> : null}

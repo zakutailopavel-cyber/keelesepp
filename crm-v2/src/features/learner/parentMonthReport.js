@@ -7,6 +7,7 @@
 import { localDate } from '../../utils/localDate.js';
 import { groupRecordings } from '../lesson-recording/lessonTimeline.js';
 import { monthSteps } from './monthSteps.js';
+import { countableErrors } from '../lesson-recording/countableErrors.js';
 
 export const REPORT_LANGUAGES = ['ru', 'et', 'en', 'uk'];
 export const LANGUAGE_LABEL = { ru: 'vene', et: 'eesti', en: 'inglise', uk: 'ukraina' };
@@ -88,7 +89,7 @@ function recordingMonth(lessons) {
   const analysed = lessons.filter((r) => r.analysis && !r.analysis.error && Array.isArray(r.analysis.errors));
   const counted = analysed.filter((r) => Number(r.analysis.checked) > 0);
   const checked = counted.reduce((n, r) => n + Number(r.analysis.checked), 0);
-  const errors = counted.reduce((n, r) => n + r.analysis.errors.filter((e) => e?.source !== 'teacher').length, 0);
+  const errors = counted.reduce((n, r) => n + countableErrors(r.analysis.errors).filter((e) => e?.source !== 'teacher').length, 0);
   const topics = new Map();
   for (const r of analysed) {
     for (const t of Array.isArray(r.analysis.focus) ? r.analysis.focus : []) {
@@ -266,7 +267,9 @@ export function progressLines(facts, language = 'ru') {
   return lines;
 }
 
-export function parentMessage({ facts, student = {}, language = reportLanguage(student) }) {
+// `speech`: the speech part („Kuidas kõne areneb”, parentSpeechReport.js) as { heading, lines } — the lead, „Mis muutus”
+// and the „not an exam” note — or null
+export function parentMessage({ facts, student = {}, language = reportLanguage(student), speech = null }) {
   const lang = T[language] ? language : 'ru';
   const t = T[lang];
   const bullets = (items) => items.map((x) => `• ${x}`);
@@ -277,6 +280,7 @@ export function parentMessage({ facts, student = {}, language = reportLanguage(s
     [t.title(monthLabel(facts.month, lang), clean(student.name), shortDate(facts.until)), t.lessons(facts.lessonsHeld)],
     facts.topics.length ? [t.covered, ...bullets(facts.topics)] : [],
     progress.length ? [t.progress, ...bullets(progress)] : [],
+    speech?.lines?.length ? [speech.heading, ...speech.lines] : [],
     [t.next, ...(next.length ? bullets(next) : [`• ${t.onward}`])],
     t.closing,
   ];

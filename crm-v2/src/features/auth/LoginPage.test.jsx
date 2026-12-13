@@ -109,4 +109,18 @@ describe('login page', () => {
     await waitFor(() => expect(auth.resetPasswordFor).toHaveBeenCalledWith('mari@example.ee'));
     expect(await screen.findByRole('status')).toHaveTextContent('mari@example.ee');
   });
+  it('a session that comes back sends the learner on to the page it came from (the lesson room), not home', async () => {
+    render(
+      <AuthContext.Provider value={{ configured: true, user: { uid: 'u1', roles: ['student'] }, signIn: vi.fn(), signInWithGoogle: vi.fn(), register: vi.fn(), resetPasswordFor: vi.fn() }}>
+        <MemoryRouter initialEntries={[{ pathname: '/login', state: { from: { pathname: '/live-classroom', search: '?invitation=i1' } } }]}>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/live-classroom" element={<p>Tunniruum</p>} />
+            <Route path="/" element={<p>Avaleht</p>} />
+          </Routes>
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    );
+    expect(await screen.findByText('Tunniruum')).toBeInTheDocument();
+  });
 });

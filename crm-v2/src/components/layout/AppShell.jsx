@@ -5,7 +5,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { navigationFor, settingsNavigation } from '../../app/navigation.js';
 import { useAuth, usePreviewNavigation, useStudentRoleNavigation } from '../../app/AuthContext.jsx';
 import { maySwitchToStudent } from '../../app/studentRole.js';
-import { hasAnyRole, roleLabels } from '../../utils/roles.js';
+import { hasAnyRole, isOwnerEmail, roleLabels } from '../../utils/roles.js';
 import IconButton from '../ui/IconButton.jsx';
 import LessonInvitationOverlay from './LessonInvitationOverlay.jsx';
 import ThemeMenu from './ThemeMenu.jsx';
@@ -27,6 +27,8 @@ const PetCompanion = lazyComponent(() => import('../../features/pet/PetCompanion
 const PracticeRecorder = lazyComponent(() => import('../../features/practice/PracticeRecorder.jsx'));
 // staff only: the student search, the right-click menu and the administrator's menu counts download for them only, so a
 // student's or parent's first load (and the login page) does not carry the calendar, lesson and finance code they use
+// staff only: „Salvestan klassis” while a classroom recording runs (owner 2026-12-11); a tiny chunk
+const ClassroomRecordingPill = lazyComponent(() => import('../../features/lesson-recording/ClassroomRecordingPill.jsx'));
 const GlobalStudentSearch = lazyComponent(() => import('./GlobalStudentSearch.jsx'));
 const EntityContextMenu = lazyComponent(() => import('../EntityContextMenu.jsx'));
 // a student's card, a lesson or an invoice in a side drawer over any page (entityDrawer.js); tiny until one is opened
@@ -85,11 +87,11 @@ export default function AppShell({ approvals = accountApprovalsService, messages
     if (!staffAccount || !user.uid || !cashPending?.subscribePendingIncoming) return undefined;
     try { return cashPending.subscribePendingIncoming(user.uid, (items) => setCashToConfirm(items.length), () => setCashToConfirm(0)); } catch { return undefined; }
   }, [cashPending, staffAccount, user.uid]);
-  const flags = { myCash: teacherOnly };
+  const flags = { myCash: teacherOnly, owner: isOwnerEmail(user.email) };
   const visibleNavigation = useMemo(() => navigationFor(user.roles)
     .filter((item) => hasAnyRole(user.roles, item.roles) && (!item.onlyWith || flags[item.onlyWith])),
   // eslint-disable-next-line react-hooks/exhaustive-deps -- flags is rebuilt each render from the one boolean below
-  [user.roles, flags.myCash]);
+  [user.roles, flags.myCash, flags.owner]);
   const showSettings = hasAnyRole(user.roles, settingsNavigation.roles);
   const canSearchStudents = hasAnyRole(user.roles, ['admin', 'teacher']);
   const showNotifications = hasAnyRole(user.roles, ['admin', 'teacher', 'finance']);
@@ -137,6 +139,7 @@ export default function AppShell({ approvals = accountApprovalsService, messages
       {/* fallback={null} for this menu, the topbar search/notifications and the pet: small helper widgets around the
           page — a spinner there would flicker on every load; the page itself has its own loading view */}
       {hasAnyRole(user.roles, ['admin', 'teacher', 'finance']) && !preview ? <Suspense fallback={null}><EntityContextMenu roles={user.roles} /><EntityDrawer roles={user.roles} /></Suspense> : null}
+      {isStaff ? <Suspense fallback={null}><ClassroomRecordingPill /></Suspense> : null}
     <MissingDataGate enabled={gated} user={user} onSignOut={signOut} {...(missingData ? { service: missingData } : {})}>
     <div className={`app-shell ${sidebar.rail ? 'is-collapsed' : ''}`}>
       <button className={`backdrop ${menuOpen ? 'is-open' : ''}`} onClick={() => setMenuOpen(false)} aria-label="Sulge menüü" />

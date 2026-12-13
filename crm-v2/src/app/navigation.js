@@ -1,4 +1,4 @@
-import { Award, ClipboardCheck, Dumbbell, BookOpen, BookOpenCheck, PawPrint, SpellCheck, CalendarDays, CircleDollarSign, GraduationCap, HandCoins, HeartHandshake, Inbox, Languages, Layers3, TrendingUp, LayoutDashboard, LibraryBig, ListTodo, Megaphone, MessageSquareText, PenLine, Settings, Trash2, UserRoundCog, UserRoundPlus, Users, Video, Wallet } from 'lucide-react';
+import { Award, ClipboardCheck, Landmark, Dumbbell, BookOpen, BookOpenCheck, PawPrint, SpellCheck, CalendarDays, CircleDollarSign, GraduationCap, HandCoins, HeartHandshake, Inbox, Languages, Layers3, TrendingUp, LayoutDashboard, LibraryBig, ListTodo, Megaphone, MessageSquareText, PenLine, Settings, Trash2, UserRoundCog, UserRoundPlus, Users, Video, Wallet } from 'lucide-react';
 import { ACCESS } from './accessPolicy.js';
 
 // Grouped so the menu stays short on a laptop screen: own pages first, then teaching, people, communication and money.
@@ -28,6 +28,8 @@ export const navigation = [
   { to: '/kassa', label: 'Kassa', icon: Wallet, roles: ACCESS.FINANCE, group: 'Suhtlus ja raha' },
   // „Kuu võrdlus” (owner 2026-11-26): is the month's money in? — admin only
   { to: '/kuu-vordlus', label: 'Kuu võrdlus', icon: ClipboardCheck, roles: ACCESS.ADMIN, group: 'Suhtlus ja raha' },
+  // „Firma kuu” (owner 2026-12-04): „эта вкладка только для меня и никого больше” — shown to the owner's e-mail only
+  { to: '/firma-kuu', label: 'Firma kuu', icon: Landmark, roles: ACCESS.ADMIN, group: 'Suhtlus ja raha', onlyWith: 'owner' },
   // „Minu kassa”: every teacher (AppShell `onlyWith`; since 2026-11-26 the teacher records cash there too); an admin has Kassa
   { to: '/kassa/minu', label: 'Minu kassa', icon: HandCoins, roles: ACCESS.STAFF, group: 'Suhtlus ja raha', onlyWith: 'myCash' },
 ];

@@ -7,6 +7,7 @@ import {
   Minus,
   MoveRight,
   Layers,
+  Link2,
   ArrowDown,
   ArrowDownUp,
   ArrowLeft,
@@ -102,6 +103,8 @@ import {
   Newspaper,
   Phone,
   Timer,
+  Mail,
+  IdCard,
 } from 'lucide-react';
 
 export const Icons = {
@@ -110,6 +113,7 @@ export const Icons = {
   Minus,
   MoveRight,
   Layers,
+  Link2,
   ArrowDown,
   ArrowDownUp,
   ArrowLeft,
@@ -205,4 +209,6 @@ export const Icons = {
   Newspaper,
   Phone,
   Timer,
+  Mail,
+  IdCard,
 };

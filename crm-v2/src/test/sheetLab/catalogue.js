@@ -48,7 +48,9 @@ const marks = [{ id: 'm1', kind: 'arrow', x1: 10, y1: 10, x2: 60, y2: 40, color:
 const EXTRA = (block) => {
   if (block.type === 'gaps') return { ...block, opts: { cols: 3, size: 'large' }, minHeightMm: 120, look: { frame: 'bold', head: 'band', num: 'square', accent: 'green', icon: 'write' }, marks };
   if (block.type === 'choice') return { ...block, opts: { cols: 2, example: true, shuffle: false, keepOrder: true } };
-  if (block.type === 'truefalse') return { ...block, opts: { cols: 2 } };
+  // kontrolltöö points (engine/points.js) on two tasks, so the layout check sees the chip and the title total
+  if (block.type === 'truefalse') return { ...block, opts: { cols: 2 }, points: 12.5 };
+  if (block.type === 'email') return { ...block, points: 20 };
   if (block.type === 'reading') return { ...block, opts: { cols: 2, size: 'small' } };
   if (block.type === 'selfcheck') return { ...block, opts: { cols: 3 } };
   return block;

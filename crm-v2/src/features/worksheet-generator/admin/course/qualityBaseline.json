@@ -23,6 +23,35 @@
   "b1eksp-002|practice|neighbour",
   "b1eksp-002|practice|practice-sentence"
  ],
+ "est-c1-module-02": [
+  "est-c1-011|discover|did-reading-copy-c1_011_d_read",
+  "est-c1-011|discover|didactic",
+  "est-c1-013|discover|did-sentence-avg",
+  "est-c1-013|discover|didactic",
+  "est-c1-014|discover|did-reading-copy-c1_014_d_read2",
+  "est-c1-014|discover|didactic",
+  "est-c1-015|discover|did-sentence-avg",
+  "est-c1-015|discover|didactic",
+  "est-c1-020|discover|didactic"
+ ],
+ "est-c1-module-03": [
+  "est-c1-021|discover|did-reading-copy-c1_021_d_read",
+  "est-c1-021|discover|didactic",
+  "est-c1-022|discover|did-sentence-avg",
+  "est-c1-022|discover|didactic",
+  "est-c1-024|discover|did-sentence-avg",
+  "est-c1-024|discover|didactic",
+  "est-c1-025|discover|did-reading-copy-c1_025_d_read2",
+  "est-c1-030|discover|didactic"
+ ],
+ "est-c1-module-06": [
+  "est-c1-057|discover|did-sentence-avg",
+  "est-c1-057|discover|didactic",
+  "est-c1-058|discover|did-reading-copy-c1_058_d_guide",
+  "est-c1-058|discover|didactic",
+  "est-c1-059|discover|did-sentence-avg",
+  "est-c1-059|discover|didactic"
+ ],
  "kaanded-module-01": [
   "*|discover|module-same",
   "*|practice|module-same",

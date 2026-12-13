@@ -40,6 +40,7 @@ const {
 const dueDayCore = require("./due-day-core");
 const linkpay = require("./linkpay-core");
 const issuerCore = require("./invoice-issuer-core");
+const invoiceReminderEmail = require("./invoice-reminder-email-core");
 const invoiceIssuer = require("./invoice-issuer");
 const liveTurnCore = require("./live-turn-core");
 const { invoiceNumberingPlan } = require("./invoice-numbering-core");
@@ -465,6 +466,21 @@ async function requireActiveUser(req) {
   const snap = await db.collection("users").doc(decoded.uid).get();
   if (!hasActiveProfile(snap.exists, snap.exists ? snap.data() : {})) throw httpError(403, "Account not active");
   return decoded;
+}
+
+// /own-word: an active account as requireActiveUser, or a student / link guest in a lesson now (own-word-access.js);
+// an account switched off by hand (`disabled: true`) or rejected never passes; one still pending approval passes only in a lesson.
+// → { decoded, quotaKey }
+async function requireOwnWordCaller(req) {
+  const decoded = await requireFirebaseUser(req);
+  if (isSuperAdmin(decoded)) return { decoded, quotaKey: decoded.uid };
+  const snap = await db.collection("users").doc(decoded.uid).get();
+  const profile = snap.exists ? snap.data() : {};
+  if (profile.disabled === true || profile.approvalStatus === "rejected") throw httpError(403, "Account disabled");
+  const { ownWordAccess } = require("./own-word-access");
+  const access = await ownWordAccess({ db, decoded, activeProfile: hasActiveProfile(snap.exists, profile) });
+  if (!access) throw httpError(403, "Account not active");
+  return { decoded, quotaKey: access.quotaKey };
 }
 
 async function requireStaffUser(req) {
@@ -6005,6 +6021,25 @@ function composeInvoiceEmail(invoice, student, type = "invoice", payUrl = "") {
   const previousNumber = Array.isArray(invoice.previousInvoiceNumbers)
     ? invoice.previousInvoiceNumbers.at(-1) || ""
     : "";
+  // payment reminders go in two languages, Estonian first, then Russian (owner 2026-12-10); the invoice letter below is unchanged
+  if (isReminder) {
+    return invoiceReminderEmail.composeReminderEmail({
+      num: invoice.num || "",
+      isParent: invoiceIsParentTarget(invoice),
+      partyName,
+      desc,
+      previousNumber,
+      creditedText: creditedAmount > 0 ? money(creditedAmount) : "",
+      amountText: amount,
+      due,
+      dueText: formatEtDate(due),
+      reference,
+      payee,
+      payUrl,
+      today: localDate(new Date(), APP_TIME_ZONE),
+      appBaseUrl: APP_BASE_URL,
+    });
+  }
   const subject = isReminder
     ? `Meeldetuletus: arve ${invoice.num || ""} tasumine`
     : `${previousNumber ? "Parandatud " : ""}arve ${invoice.num || ""} - KeeleSepp`;
@@ -6115,6 +6150,8 @@ async function deliverEmail(message, context = {}) {
       content,
       contentBase64: content.toString("base64"),
       size: content.length,
+      // an inline picture (<img src="cid:…">): the parent summary's speech chart
+      ...(attachment.cid ? { cid: String(attachment.cid).slice(0, 100) } : {}),
     };
   });
   const attachmentBytes = attachments.reduce((sum, attachment) => sum + attachment.size, 0);
@@ -6173,6 +6210,7 @@ async function deliverEmail(message, context = {}) {
           filename: attachment.filename,
           content: attachment.content,
           contentType: attachment.contentType,
+          ...(attachment.cid ? { cid: attachment.cid } : {}),
         })),
       });
       providerId = info.messageId || "";
@@ -9197,6 +9235,46 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
       else res.status(404).json({ error: "Not found" });
       return;
     }
+    // „Saada link” (functions/worksheet-link.js): staff send a constructor sheet as a link (optionally for a card), see
+    // its children's answers and the bell's new hand-ins …
+    if (req.path.startsWith("/worksheet-link/staff/")) {
+      const actor = await requireStaffUser(req);
+      const worksheetLink = require("./worksheet-link");
+      const staff = { uid: actor.decoded.uid, name: actor.profile.displayName || actor.decoded.name || "", isAdmin: isSuperAdmin(actor.decoded) || actor.roles.has("admin") };
+      const body = req.body || {};
+      const action = req.path.slice("/worksheet-link/staff/".length);
+      if (action === "create") {
+        res.json(await worksheetLink.createWorksheetLink({
+          db, Timestamp: admin.firestore.Timestamp, FieldValue: admin.firestore.FieldValue, actor: staff,
+          worksheetDoc: body.worksheetDoc, title: body.title, subject: body.subject, level: body.level, lessonId: body.lessonId, phase: body.phase,
+          sheetKey: body.sheetKey, studentId: body.studentId, days: body.days, note: body.note,
+          origin: req.get("Origin") || body.origin || "", originAllowed: (origin) => originAllowed(origin, allowedCorsOrigins()),
+        }));
+      } else if (action === "list") res.json(await worksheetLink.listWorksheetLinks({ db, actor: staff, sheetKey: body.sheetKey }));
+      else if (action === "attempts") res.json(await worksheetLink.worksheetLinkAttempts({ db, actor: staff, linkId: body.linkId }));
+      else if (action === "seen") res.json(await worksheetLink.markAttemptSeen({ db, actor: staff, attemptId: body.attemptId }));
+      else if (action === "inbox") res.json(await worksheetLink.worksheetLinkInbox({ db, actor: staff }));
+      else res.status(404).json({ error: "Not found" });
+      return;
+    }
+    // … and the child who has the link (no account): the token opens the sheet, the attempt secret on the device one work.
+    // Bodies are never logged (sendError logs only server errors, not the request).
+    if (req.path.startsWith("/worksheet-link/guest/")) {
+      res.set("Cache-Control", "no-store");
+      const worksheetLink = require("./worksheet-link");
+      const body = req.body || {};
+      const attempt = { db, token: body.token, attemptId: String(body.attemptId || ""), secret: String(body.secret || "") };
+      const bucket = () => admin.storage().bucket();
+      const recordingPrefix = (attemptId) => worksheetLink.recordingPrefixOf(bucket().name, attemptId);
+      const action = req.path.slice("/worksheet-link/guest/".length);
+      if (action === "open") res.json(await worksheetLink.openWorksheetLink({ ...attempt, FieldValue: admin.firestore.FieldValue }));
+      else if (action === "save") res.json(await worksheetLink.saveWorksheetLinkAttempt({ ...attempt, answers: body.answers, childName: body.childName, recordingPrefix }));
+      else if (action === "submit") res.json(await worksheetLink.submitWorksheetLinkAttempt({ ...attempt, answers: body.answers, score: body.score, errorLog: body.errorLog, childName: body.childName, recordingPrefix }));
+      else if (action === "assess") res.json(await worksheetLink.assessWorksheetLinkAttempt({ ...attempt, difficulty: body.difficulty, comment: body.comment }));
+      else if (action === "recording") res.json(await worksheetLink.uploadWorksheetLinkRecording({ ...attempt, bucket: bucket(), blockId: body.blockId, contentType: body.contentType, data: body.data }));
+      else res.status(404).json({ error: "Not found" });
+      return;
+    }
     // E-mails to students and parents (functions/learner-email-service.js, docs/EMAIL_NOTIFICATIONS.md). The recipient's
     // own page /e-kirjad/<token> (no login: the signed link is the permission, one address only) and the one-click
     // unsubscribe that mail programs POST to (List-Unsubscribe-Post). Invoices and payment reminders are not affected.
@@ -9211,6 +9289,16 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
       } else {
         res.json(await service.savePreferences(String(req.body?.token || ""), { optOut: req.body?.optOut === true, language: req.body?.language }, "page"));
       }
+      return;
+    }
+    // „Kokkuvõte vanemale” → „Saada vanemale” (owner 2026-12-09, functions/parent-report-mail.js): admins only, sent only
+    // by this button (no trigger, no schedule), only to the card's parent addresses that did not opt out
+    if (req.path === "/parent-report/recipients" || req.path === "/parent-report/send") {
+      const actor = await requireAdminUser(req);
+      res.set("Cache-Control", "no-store");
+      const service = require("./parent-report-mail").createParentReportMail({ db, deliver: deliverEmail, tokenKey: () => learnerEmails().tokenKey() });
+      if (req.path === "/parent-report/recipients") res.json(await service.recipients(req.body?.studentId));
+      else res.json(await service.send({ actor: { uid: actor.decoded.uid, name: actor.profile.displayName || actor.decoded.name || actor.decoded.email || "" }, body: req.body || {} }));
       return;
     }
     // Seaded → E-kirjad: preview with sample data (unsaved texts included) and one test e-mail to the administrator
@@ -13478,11 +13566,11 @@ async function readOwnWordCache(input) {
   }
 }
 
-async function checkOwnWord({ decoded, body }) {
+async function checkOwnWord({ decoded, quotaKey = "", body }) {
   const { ownWordRequest, spellVerdict, correctedText } = require("./language-core");
   const input = ownWordRequest(body || {});
   // the quota counts every check, as before; the cache is read meanwhile
-  const [, cachedAnswer] = await Promise.all([takeLanguageQuota(decoded.uid), readOwnWordCache(input)]);
+  const [, cachedAnswer] = await Promise.all([takeLanguageQuota(quotaKey || decoded.uid), readOwnWordCache(input)]);
   if (cachedAnswer) return { ...cachedAnswer, text: input.text, partial: false, missing: [], cached: true };
 
   const timing = OWN_WORD_TIMING;
@@ -13639,9 +13727,10 @@ exports.languageApi = functions.runWith({ secrets: ["EKILEX_API_KEY"], timeoutSe
       return;
     }
     if (req.path === "/own-word") {
-      // „Lisa oma sõna”: any active school account (the student, a parent, staff), quota per user, nothing saved here
-      const decoded = await requireActiveUser(req);
-      res.json(await checkOwnWord({ decoded, body: req.body }));
+      // „Lisa oma sõna” / „Puuduta sõna”: any active school account (the student, a parent, staff), and also a student
+      // or a link guest who is in a lesson now (functions/own-word-access.js); quota per user (a guest: per invitation)
+      const { decoded, quotaKey } = await requireOwnWordCaller(req);
+      res.json(await checkOwnWord({ decoded, quotaKey, body: req.body }));
       return;
     }
     if (req.path === "/student-word") {

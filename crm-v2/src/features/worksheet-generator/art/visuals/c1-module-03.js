@@ -83,7 +83,7 @@ export default [
     alt: "Liis ja Markus uurivad kindlustusotsuse osi ning võrdlevad vaidlustatavat tingimust fototõendiga.",
     caption: "Pilt 1. Kindlustusotsust hinnatakse poliisi ja tõendite järgi.",
     // the questions beside the picture (owner 2026-10-18)
-    prompts: ["Millised kolm kihti on pildil kindlustuse otsuse kohta?", "Kumba osa keeldumisest peaks Markus sinu arvates vaidlustama?", "Kuidas kirjutada kindlustusseltsile vaie nii, et see oleks veenev?"],
+    prompts: ["Millised kolm osa on pildil kindlustuse otsuses: mis on hüvitatud, mis on omavastutus ja mille üle vaieldakse?", "Kuidas seletaksid eakale sugulasele lihtsalt ja näitega, mis on omavastutus?", "Mida peab kahjuteates olema, et kindlustusselts saaks kohe otsustada?"],
   },
   {
     id: "est-c1-027-kasuta-1",
@@ -97,7 +97,7 @@ export default [
     alt: "Anna ja Viktor näitavad avalikul arutelul paranduse, vahetuse ja laenutuse ringi.",
     caption: "Pilt 1. Parandus- ja jagamiskeskus hoiab esemed kasutuses.",
     // the questions beside the picture (owner 2026-10-18)
-    prompts: ["Kuidas liiguvad asjad pildil kasutatud asjade keskuse ringteel?", "Milliseid asju oleksid sina valmis parandama, vahetama või laenutama?", "Kes võiks sellise keskuse vastu olla ja mida talle vastata?"],
+    prompts: ["Kuidas liiguvad asjad pildil keskuse ringteel?", "Kes võiks sellise keskuse vastu olla? Mööna üht tema argumenti ja vasta sellele („küll …, aga”).", "Kas tarbija saab maailma päästa või on see tootjate ülesanne?"],
   },
   {
     id: "est-c1-028-kasuta-1",
@@ -111,7 +111,7 @@ export default [
     alt: "Anna ja Markus korrastavad uudisloo ajajoont varasemast planeerimisest praeguse tulemuseni.",
     caption: "Pilt 1. Ajavormid näitavad, mis juhtus enne ja mis on tähtis praegu.",
     // the questions beside the picture (owner 2026-10-18)
-    prompts: ["Mis on pildil ajajoonel varasem, mis järjestikune ja mis praegu oluline?", "Miks on uudisloos õige ajavormi valik tähtis?", "Too näide, kuidas vale ajavorm muudab lause tähendust."],
+    prompts: ["Mis on pildil ajajoonel varasem, mis juhtus järjest ja mis on praegu oluline?", "Räägi ühest muutusest oma töös: mis oli enne juhtunud, mis juhtus ja mida oled nüüdseks teinud?", "Miks kõlab „eelmisel aastal olen juhtinud” tööintervjuul valesti?"],
   },
   {
     id: "est-c1-029-kasuta-1",
@@ -125,7 +125,7 @@ export default [
     alt: "Liis ja Sofia muudavad kinnitamata tehaseuudise ettevaatlikuks ning koostavad järelepärimise.",
     caption: "Pilt 1. Kõneviis näitab, kui kindel info on.",
     // the questions beside the picture (owner 2026-10-18)
-    prompts: ["Mis vahe on pildil kuulujutul ja viisakal järelepärimisel?", "Kuidas muudab kõneviis kinnitamata info lugeja jaoks ausaks?", "Millal peab ajakirjanik kirjutama „väidetavalt” või „olevat”?"],
+    prompts: ["Mis vahe on pildil kuulujutul ja viisakal järelepärimisel?", "Ütle üks fakt ja üks kuulujutt oma linnast nii, et kuulaja kuuleb vahet.", "Millal kirjutaksid uudisesse „väidetavalt”, „olevat” või „… sõnul”?"],
   },
   {
     id: "est-c1-030-kasuta-1",
@@ -139,6 +139,6 @@ export default [
     alt: "Anna ja Liis vaatavad progressikaarti ning valivad ajavormide ja kõneviiside järgmise harjutuse.",
     caption: "Pilt 1. Progressikontroll suunab järgmise õpisammuni.",
     // the questions beside the picture (owner 2026-10-18)
-    prompts: ["Millised rajad on pildil valmis ja mis vajab veel harjutamist?", "Milline oskus on sinu jaoks moodulis 3 kõige rohkem arenenud?", "Mis on sinu järgmine konkreetne samm ja kuidas sa seda kontrollid?"],
+    prompts: ["Millised rajad on pildil valmis ja mis vajab veel harjutamist?", "Võrdle oma tänast sõnavõttu mooduli alguse külma ülesandega: mis on muutunud?", "Mis on sinu järgmine konkreetne samm ja kuidas sa seda kontrollid?"],
   },
 ];

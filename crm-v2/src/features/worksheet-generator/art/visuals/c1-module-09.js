@@ -10,8 +10,10 @@ export default [
     accent: "the selected service path from the citizen's need to the responsible institution",
     text: [],
     learningJob: "map a public-service need to the correct institution, channel and next action",
-    alt: "Liis aitab Viktoril leida oma vajadusele õige asutuse ja teeninduskanali.",
+    alt: "Teenindaja aitab elanikul leida oma vajadusele õige asutuse ja teeninduskanali.",
     caption: "Pilt 1. Avalik teenus algab õige vastutaja leidmisest.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Millist asutust ja teeninduskanalit pildil valitakse?", "Miks on õige asutuse leidmine paljudele inimestele raske?", "Kuidas selgitaksid sina naabrile, kuhu tal pöörduda tuleb?"],
   },
   {
     id: "est-c1-082-kasuta-1",
@@ -22,8 +24,10 @@ export default [
     accent: "the fair exception-and-appeal path balancing right and obligation",
     text: [],
     learningJob: "distinguish rights and duties, test a rule for proportionality and propose a fair appeal route",
-    alt: "Anna ja Markus kaaluvad korteriühistu reegli õigusi, kohustusi ning erandivõimalust.",
+    alt: "Kaks naabrit kaaluvad korteriühistu reegli õigusi, kohustusi ning erandivõimalust.",
     caption: "Pilt 1. Õiglane reegel tasakaalustab õiguse, kohustuse ja erandi.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Millist korteriühistu reeglit naabrid kaaluvad?", "Mis on selles reeglis tingimus ja mis on erand?", "Millise reegli sõnastaksid sina oma majas teisiti ja miks?"],
   },
   {
     id: "est-c1-083-kasuta-1",
@@ -34,8 +38,10 @@ export default [
     accent: "the volunteer action card matching a local need with an owner",
     text: [],
     learningJob: "identify a community need, recruit participation and turn civic interest into assigned action",
-    alt: "Sofia, Jaan ja Viktor seovad naabruskonna abivajadused vabatahtlike konkreetsete ülesannetega.",
+    alt: "Kolm naabrit seovad naabruskonna abivajadused vabatahtlike konkreetsete ülesannetega.",
     caption: "Pilt 1. Kodanikuosalus muutub nähtavaks ühises tegevuses.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Milliseid abivajadusi naabrid vabatahtlike ülesannetega seovad?", "Mis paneb inimesi kogukonna töös osalema?", "Millises ühises ettevõtmises oleksid sina valmis kaasa lööma?"],
   },
   {
     id: "est-c1-084-kasuta-1",
@@ -46,8 +52,10 @@ export default [
     accent: "the balanced decision area where the four public interests meet",
     text: [],
     learningJob: "compare stakeholder interests, weigh evidence and justify a transparent public decision",
-    alt: "Liis, Anna ja Viktor kaaluvad pargi asukoha otsuses turvalisust, ligipääsu, loodust ning eelarvet.",
+    alt: "Kolm elanikku kaaluvad pargi asukoha otsuses turvalisust, ligipääsu, loodust ning eelarvet.",
     caption: "Pilt 1. Avalik otsus näitab, kuidas eri huve kaaluti.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Milliseid huve elanikud pargi asukoha valikul kaaluvad?", "Mis on pildil fakt ja mis on väärtus?", "Millise kompromissi pakuksid sina?"],
   },
   {
     id: "est-c1-085-kasuta-1",
@@ -58,8 +66,10 @@ export default [
     accent: "the shared agreement connecting the three different needs",
     text: [],
     learningJob: "recognise different perspectives, challenge exclusion and formulate an inclusive community agreement",
-    alt: "Anna, Sofia ja Viktor ühendavad erinevad vajadused kaasavaks naabruskonna kokkuleppeks.",
+    alt: "Kolm naabrit ühendavad erinevad vajadused kaasavaks naabruskonna kokkuleppeks.",
     caption: "Pilt 1. Sotsiaalne sidusus sünnib kuulamisest ja õiglasest kokkuleppest.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Milliseid erinevaid vajadusi naabrid oma kokkuleppes arvestavad?", "Mis aitab erineva taustaga inimestel end teretulnuna tunda?", "Mida saaksid sina oma majas või töökohas teha?"],
   },
   {
     id: "est-c1-086-kasuta-1",
@@ -70,8 +80,10 @@ export default [
     accent: "the three-step public action instruction in the crisis message",
     text: [],
     learningJob: "prioritise verified facts, formulate actionable instructions and separate known information from uncertainty",
-    alt: "Liis ja Markus panevad elektrikatkestuse kriisiteate info ning tegevusjuhised selgesse järjekorda.",
+    alt: "Kaks kriisimeeskonna liiget panevad elektrikatkestuse kriisiteate info ning tegevusjuhised selgesse järjekorda.",
     caption: "Pilt 1. Kriisiteade ütleb, mis on teada ja mida inimene peab tegema.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Mis on pildil oleva kriisiteate esimene tegevusjuhis?", "Mida kriisimeeskond veel ei tea ja kuidas seda ausalt öelda?", "Millise lühisõnumi saadaksid sina oma majaelanikele?"],
   },
   {
     id: "est-c1-087-kasuta-1",
@@ -82,8 +94,10 @@ export default [
     accent: "the evidence scale where the opposing school-access arguments are weighed",
     text: [],
     learningJob: "represent both sides fairly, assess evidence and state what remains unresolved",
-    alt: "Liis kaalub Sofia ja Markuse vastandlikke argumente kooliesise liikluse kohta.",
+    alt: "Moderaator kaalub kahe vaidleja vastandlikke argumente kooliesise liikluse kohta.",
     caption: "Pilt 1. Õiglane debatikokkuvõte kaalub argumente ja vastuväiteid.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Milliseid argumente moderaator pildil kaalub?", "Mis on kummalgi poolel fakt ja mis väärtus?", "Millise ühise aluse sõnastaksid sina selles vaidluses?"],
   },
   {
     id: "est-c1-088-kasuta-1",
@@ -94,8 +108,10 @@ export default [
     accent: "the corrected punctuation mark clarifying the complex sentence",
     text: [],
     learningJob: "identify sentence boundaries and choose punctuation that makes a public notice unambiguous",
-    alt: "Anna ja Liis parandavad raamatukogu teate keeruka lause kirjavahemärgi.",
+    alt: "Kaks toimetajat parandavad raamatukogu teate keeruka lause kirjavahemärgi.",
     caption: "Pilt 1. Kirjavahemärk näitab keeruka lause ehitust.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Millise märgi toimetajad pildil lausesse lisavad?", "Kuidas muutuks lause tähendus, kui see koma puuduks?", "Millist komareeglit unustad sina kõige sagedamini?"],
   },
   {
     id: "est-c1-089-kasuta-1",
@@ -106,8 +122,10 @@ export default [
     accent: "the corrected reference arrow linking the pronoun to the right project lead",
     text: [],
     learningJob: "resolve ambiguous pronouns, maintain a clear reference chain and reduce unnecessary repetition",
-    alt: "Anna ja Liis parandavad aruandes ebaselge viite ning seovad ülesande õige projektijuhiga.",
+    alt: "Kaks toimetajat parandavad aruandes ebaselge viite ning seovad ülesande õige projektijuhiga.",
     caption: "Pilt 1. Selge viiteahel näitab, kes mida tegi.",
+    // the questions beside the picture (owner 2026-10-18)
+    prompts: ["Kellele viitas aruandes valesti paigutatud „ta”?", "Kuidas saab lauset parandada nii, et kordus ei häiri?", "Kas sinu viimases sõnumis oli mõni „ta”, millest võis valesti aru saada?"],
   },
   {
     id: "est-c1-090-kasuta-1",

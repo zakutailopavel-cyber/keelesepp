@@ -21,19 +21,29 @@ describe('SkillEstimateCard', () => {
   it('shows per-skill bars, the average, the course position and „vähe andmeid” for thin skills', async () => {
     const repository = repo();
     render(<SkillEstimateCard student={{ id: 's1', level: 'A2', targetLevel: 'B1' }} lessons={[{ topicLessonId: 'b1-1', status: 'Toimunud' }]} repository={repository} now={now} />);
-    const reading = (await screen.findByText('Lugemine', {}, { timeout: 4000 })).closest('.auto-skills__row');
+    // the skill names also appear on the verdict tiles: take the row of the estimate
+    const row = (label) => screen.getAllByText(label).map((el) => el.closest('.auto-skills__row')).find(Boolean);
+    await screen.findAllByText('Lugemine', {}, { timeout: 4000 });
+    const reading = row('Lugemine');
     expect(within(reading).getByText('100%')).toBeInTheDocument();
     expect(within(reading).getByText(/3 töölehte · 40 vastust/)).toBeInTheDocument();
-    const grammar = screen.getByText('Grammatika täpsus').closest('.auto-skills__row');
+    const grammar = row('Grammatika täpsus');
     // 35 checked, 14 with an error → 60 % → (60 − 30) / 50 = 60 %
     expect(within(grammar).getByText('60%')).toBeInTheDocument();
-    const listening = screen.getByText('Kuulamine').closest('.auto-skills__row');
+    const listening = row('Kuulamine');
     expect(within(listening).getByText(/vähe andmeid/)).toBeInTheDocument();
     expect(screen.getByText('80%')).toBeInTheDocument(); // average of reading and grammar
     expect(screen.getByText('1 / 2')).toBeInTheDocument();
     expect(screen.getByText(/Hinnang, mitte eksam/)).toBeInTheDocument();
     expect(screen.getByText(/Osa andmeid jäi laadimata/)).toBeInTheDocument();
     expect(repository.recordings).toHaveBeenCalledWith('s1');
+    // „Õpilase hinnang”: the conclusion first, one tile per criterion
+    const verdict = screen.getByRole('region', { name: 'Hinnang' });
+    expect(within(verdict).getByText(/Teekond A2 → B1: keskmiselt 80% läbitud/)).toBeInTheDocument();
+    expect(within(verdict).getByText('Järgmine samm:')).toBeInTheDocument();
+    expect(verdict.querySelector('[data-criterion="reading"]')).toHaveTextContent('100% teest · ees');
+    expect(verdict.querySelector('[data-criterion="listening"]')).toHaveTextContent('vähe andmeid');
+    expect(verdict.querySelector('[data-criterion="attendance"]')).toHaveTextContent('vähe andmeid');
   });
 
   it('„Salvesta punkt” saves the average as a „Keeleoskus” point (kind estimate, target level); nothing before the press', async () => {

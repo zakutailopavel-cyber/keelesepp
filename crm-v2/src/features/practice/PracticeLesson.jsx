@@ -7,6 +7,7 @@ import { OptionChoice, PictureChoice, TypedAnswer } from './AnswerInputs.jsx';
 import { fullSentence, inputOf, tileSet } from './engine/items.js';
 import { ALMOST_HINT } from './engine/compare.js';
 import { grammarLabel } from './engine/grammar.js';
+import { RULE_CARDS } from './engine/ruleCards.js';
 import { advance, createSession, currentItem, isRetry, progressOf, submitAnswer, summaryOf } from './engine/session.js';
 import { announcePractice } from './events.js';
 import './practice.css';
@@ -61,7 +62,8 @@ export default function PracticeLesson({ items, lang = 'ru', onExit, onDone = on
     const result = submitAnswer(session, response);
     setSession(result.session);
     setFeedback(result.feedback);
-    if (!test && result.feedback?.verdict === 'wrong') setWhy({ given: response.tiles ? response.tiles.join(' ') : response.option || response.text || '' });
+    // his own lesson sentence shows its rule in the feedback itself (mockup harjuta-own 01), no sheet over it
+    if (!test && result.feedback?.verdict === 'wrong' && !item.ownKey) setWhy({ given: response.tiles ? response.tiles.join(' ') : response.option || response.text || '' });
     onStep?.({ progress: progressOf(result.session), verdict: result.feedback?.verdict || '', retry: isRetry(result.session) });
   }, [item, feedback, ready, input, draft, tiles, session, onStep]);
   // after a check the button („Edasi”) takes the focus: Enter / Space goes on
@@ -144,7 +146,8 @@ const translationOf = (item, lang) => {
 };
 
 function Feedback({ feedback, item, lang, aside = null, gain = false, hints = true, extra = null }) {
-  const v = VERDICT[feedback.verdict];
+  // his own lesson sentence (mockup harjuta-own 01): „Veel mitte”, then „Õige: <the whole sentence>”
+  const v = item.ownKey && feedback.verdict === 'wrong' ? OWN_WRONG : VERDICT[feedback.verdict];
   const point = item.grammar?.[0];
   const picture = item.type === 'picture' || item.type === 'hear';
   const right = feedback.verdict === 'correct';
@@ -159,17 +162,40 @@ function Feedback({ feedback, item, lang, aside = null, gain = false, hints = tr
         <strong>{v.et}</strong>{right && gain ? <b className="pr-feedback__xp"> +1 XP</b> : null}{lang !== 'et' && v[lang] ? <span lang={lang}> {v[lang]}</span> : null}
       </p>
       {picture ? <WordReveal item={item} lang={lang} /> : null}
-      {feedback.verdict !== 'correct' && !picture ? <p className="pr-feedback__answer" lang="et">{feedback.expected}</p> : null}
+      {feedback.verdict !== 'correct' && !picture ? <p className="pr-feedback__answer" lang="et">{item.ownKey ? `Õige: ${fullSentence(item)}` : feedback.expected}</p> : null}
       {whole ? <p className="pr-feedback__answer" lang="et">{whole}</p> : null}
       {meaning ? <p className="pr-feedback__meaning" lang={lang}>{meaning}</p> : null}
       {feedback.verdict === 'almost' ? (
         <p className="pr-feedback__hint">{ALMOST_HINT.et}{lang !== 'et' && ALMOST_HINT[lang] ? <span lang={lang}> {ALMOST_HINT[lang]}</span> : null}{feedback.letters?.length ? <b> ({feedback.letters.join(', ')})</b> : null}</p>
       ) : null}
       {hints && item.explain?.et ? <p className="pr-feedback__rule" lang="et"><b>Märka: </b>{item.explain.et}{item.explain?.[lang] && lang !== 'et' ? <span lang={lang}> · {item.explain[lang]}</span> : null}</p> : null}
+      {item.ownKey ? <OwnAfter item={item} lang={lang} verdict={feedback.verdict} /> : null}
       {extra}
       {hints && point ? <p className="pr-feedback__point">{grammarLabel(point, 'et')}{lang !== 'et' ? <span lang={lang}> · {grammarLabel(point, lang)}</span> : null}</p> : null}
     </div>
   );
+}
+
+const OWN_WRONG = { et: 'Veel mitte', ru: 'Пока нет', en: 'Not yet' };
+const OWN_AGAIN = { et: 'See lause tuleb täna veel kord', ru: 'Повторим сегодня ещё раз', en: 'This sentence comes again today' };
+// after his own lesson sentence (mockup harjuta-own 01): the rule card of its topic (none → only the right sentence) and
+// when it comes back (ownSchedule.js: wrong → again in this practice and tomorrow; right → in 3, then 7 days, then learned)
+function OwnAfter({ item, lang, verdict }) {
+  const card = item.rule ? RULE_CARDS[item.rule] : null;
+  const local = lang !== 'et';
+  const days = Number(item.nextDays) || 0;
+  const when = verdict === 'wrong'
+    ? [OWN_AGAIN.et, OWN_AGAIN[lang] || OWN_AGAIN.ru]
+    : days ? [`Järgmine kordus ${days} päeva pärast`, lang === 'en' ? `Next time in ${days} days` : `Повтор через ${days} ${days < 5 ? 'дня' : 'дней'}`]
+      : ['Selle lause oled selgeks saanud', lang === 'en' ? 'You have learned this sentence' : 'Эту фразу ты выучил'];
+  return <>
+    {card ? <div className="pr-own__rule">
+      <b>Reegel</b>
+      <p lang="et">{card.et}</p>
+      {local && card[lang] ? <p className="pr-own__rule-local" lang={lang}>{card[lang]}</p> : null}
+    </div> : null}
+    <p className="pr-own__when">{when[0]}{local ? <span lang={lang}> · {when[1]}</span> : null}</p>
+  </>;
 }
 
 export function LessonSummary({ summary, lang = 'ru', onExit, onRestart, doneLabel = 'Valmis' }) {

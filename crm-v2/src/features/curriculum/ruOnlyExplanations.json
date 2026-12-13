@@ -177,6 +177,494 @@
       "columns": [
         "По-русски"
       ]
+    },
+    "041_d_notice": {
+      "lessons": [
+        "a2-041"
+      ],
+      "lines": [
+        "Vene keeles „у меня болит голова” — eesti keeles mul valutab pea (ilma sõnata „on”)."
+      ]
+    },
+    "042_d_notice": {
+      "lessons": [
+        "a2-042"
+      ],
+      "lines": [
+        "Vene keeles „у меня нет температуры” — eesti keeles osastav: mul ei ole palavikku."
+      ]
+    },
+    "043_d_notice": {
+      "lessons": [
+        "a2-043"
+      ],
+      "lines": [
+        "Vene keeles „два дня назад” — eesti keeles kaks päeva tagasi (tagasi on lõpus)."
+      ]
+    },
+    "044_d_notice": {
+      "lessons": [
+        "a2-044"
+      ],
+      "lines": [
+        "Vene keeles „две таблетки” (родительный падеж) — eesti keeles kaks tabletti (osastav)."
+      ]
+    },
+    "046_d_notice": {
+      "lessons": [
+        "a2-046"
+      ],
+      "lines": [
+        "Vene keeles „я хожу плавать” — eesti keeles ma käin ujumas (-mas, mitte „ujuma”)."
+      ]
+    },
+    "047_d_notice": {
+      "lessons": [
+        "a2-047"
+      ],
+      "lines": [
+        "Vene keeles „мне нравится” — eesti keeles mulle meeldib (kellele? mulle, mitte „mina”)."
+      ]
+    },
+    "048_d_notice": {
+      "lessons": [
+        "a2-048"
+      ],
+      "lines": [
+        "Vene keeles „пойти в кино” — eesti keeles minna kinno (kuhu?), mitte „kinos”."
+      ]
+    },
+    "049_d_notice": {
+      "lessons": [
+        "a2-049"
+      ],
+      "lines": [
+        "Vene keeles „с десяти до двух” — eesti keeles kella kümnest kaheni (-st … -ni)."
+      ]
+    },
+    "051_d_notice": {
+      "lessons": [
+        "a2-051"
+      ],
+      "lines": [
+        "Vene keeles „идёт дождь” — eesti keeles sajab vihma (mitte „vihm läheb”)."
+      ]
+    },
+    "052_d_notice": {
+      "lessons": [
+        "a2-052"
+      ],
+      "lines": [
+        "Vene keeles „теплее, чем в Таллинне” — eesti keeles soojem kui Tallinnas (sama vorm mõlemal pool)."
+      ]
+    },
+    "053_d_notice": {
+      "lessons": [
+        "a2-053"
+      ],
+      "lines": [
+        "Vene keeles „пошёл снег” — eesti keeles hakkas sadama lund (hakkama + ma-vorm)."
+      ]
+    },
+    "054_d_notice": {
+      "lessons": [
+        "a2-054"
+      ],
+      "lines": [
+        "Vene keeles „надеть куртку” — eesti keeles panna jope selga (kuhu? selga, pähe, jalga)."
+      ]
+    },
+    "056_d_notice": {
+      "lessons": [
+        "a2-056"
+      ],
+      "lines": [
+        "Vene keeles „ехать на автобусе” — eesti keeles sõita bussiga (mitte „bussil”)."
+      ]
+    },
+    "057_d_notice": {
+      "lessons": [
+        "a2-057"
+      ],
+      "lines": [
+        "Vene keeles „поезд отправляется из Таллинна” — eesti keeles rong väljub Tallinnast (kust? -st)."
+      ]
+    },
+    "058_d_notice": {
+      "lessons": [
+        "a2-058"
+      ],
+      "lines": [
+        "Vene keeles „два билета” — eesti keeles kaks piletit (pärast numbrit osastav)."
+      ]
+    },
+    "059_d_notice": {
+      "lessons": [
+        "a2-059"
+      ],
+      "lines": [
+        "Vene keeles „я был в Тарту” — eesti keeles ma käisin Tartus (käima + kus?)."
+      ]
+    },
+    "061_d_notice": {
+      "lessons": [
+        "a2-061"
+      ],
+      "lines": [
+        "Vene keeles „работать продавцом” — eesti keeles töötada müüjana (-na)."
+      ]
+    },
+    "062_d_notice": {
+      "lessons": [
+        "a2-062"
+      ],
+      "lines": [
+        "Vene keeles „я должен работать” — eesti keeles ma pean töötama, aga „я умею работать” — ma oskan töötada."
+      ]
+    },
+    "063_d_notice": {
+      "lessons": [
+        "a2-063"
+      ],
+      "lines": [
+        "Vene keeles „с восьми до пяти” — eesti keeles kella kaheksast viieni (mitte „kell kaheksa kuni viis”)."
+      ]
+    },
+    "064_d_notice": {
+      "lessons": [
+        "a2-064"
+      ],
+      "lines": [
+        "Vene keeles „не забудь” — eesti keeles ära unusta (ära + sina-vorm)."
+      ]
+    },
+    "066_d_notice": {
+      "lessons": [
+        "a2-066"
+      ],
+      "lines": [
+        "Vene keeles „хожу на курс” — eesti keeles käin kursusel (kus?), mitte „käin kursusele”."
+      ]
+    },
+    "067_d_notice": {
+      "lessons": [
+        "a2-067"
+      ],
+      "lines": [
+        "Vene keeles „повторите, пожалуйста” — eesti keeles palun korrake (teie-vorm)."
+      ]
+    },
+    "068_d_notice": {
+      "lessons": [
+        "a2-068"
+      ],
+      "lines": [
+        "Vene keeles „я буду ходить” — eesti keeles ma hakkan käima (hakkama + ma-vorm)."
+      ]
+    },
+    "069_d_notice": {
+      "lessons": [
+        "a2-069"
+      ],
+      "lines": [
+        "Vene keeles „два раза в неделю” — eesti keeles kaks korda nädalas (nädal → nädalas)."
+      ]
+    },
+    "071_d_notice": {
+      "lessons": [
+        "a2-071"
+      ],
+      "lines": [
+        "Vene keeles „проходите, садитесь” — eesti keeles tulge sisse, võtke istet (teie-vorm)."
+      ]
+    },
+    "072_d_notice": {
+      "lessons": [
+        "a2-072"
+      ],
+      "lines": [
+        "Vene keeles „можете помочь?” — eesti keeles Kas te saate aidata? (saama + da-vorm)."
+      ]
+    },
+    "073_d_notice": {
+      "lessons": [
+        "a2-073"
+      ],
+      "lines": [
+        "Vene keeles „к сожалению, не могу прийти” — eesti keeles kahjuks ma ei saa tulla (saama + da-vorm)."
+      ]
+    },
+    "074_d_notice": {
+      "lessons": [
+        "a2-074"
+      ],
+      "lines": [
+        "Vene keeles „спасибо за приглашение” — eesti keeles aitäh kutse eest (kelle? mille? + eest)."
+      ]
+    },
+    "076_d_notice": {
+      "lessons": [
+        "a2-076"
+      ],
+      "lines": [
+        "Vene keeles „я не ходил” — eesti keeles ma ei käinud (mitte „ei käisin”)."
+      ]
+    },
+    "077_d_notice": {
+      "lessons": [
+        "a2-077"
+      ],
+      "lines": [
+        "Vene keeles „сначала …, потом …, наконец …” — eesti keeles kõigepealt …, siis …, lõpuks … (+ tegusõna)."
+      ]
+    },
+    "078_d_notice": {
+      "lessons": [
+        "a2-078"
+      ],
+      "lines": [
+        "Vene keeles „в прошлую пятницу, два дня назад” — eesti keeles eelmisel reedel, kaks päeva tagasi."
+      ]
+    },
+    "079_d_notice": {
+      "lessons": [
+        "a2-079"
+      ],
+      "lines": [
+        "Vene keeles „я бывал в Тарту” — eesti keeles ma olen Tartus käinud (olema + nud)."
+      ]
+    },
+    "081_d_notice": {
+      "lessons": [
+        "a2-081"
+      ],
+      "lines": [
+        "Vene keeles „я пойду, мы поедем” — eesti keeles olevik: ma lähen, me sõidame (+ aeg)."
+      ]
+    },
+    "082_d_notice": {
+      "lessons": [
+        "a2-082"
+      ],
+      "lines": [
+        "Vene keeles „мне подходит” — eesti keeles mulle sobib (kellele? + sobib)."
+      ]
+    },
+    "083_d_notice": {
+      "lessons": [
+        "a2-083"
+      ],
+      "lines": [
+        "Vene keeles „если пойдёт дождь” — eesti keeles kui sajab (olevik, mitte tulevik)."
+      ]
+    },
+    "084_d_notice": {
+      "lessons": [
+        "a2-084"
+      ],
+      "lines": [
+        "Vene keeles „вместо шести” — eesti keeles kella kuue asemel (mitte „kell kuus asemel”)."
+      ]
+    },
+    "086_d_notice": {
+      "lessons": [
+        "a2-086"
+      ],
+      "lines": [
+        "Vene keeles „просим не парковать” — eesti keeles palume mitte parkida (mitte + da-vorm)."
+      ]
+    },
+    "087_d_notice": {
+      "lessons": [
+        "a2-087"
+      ],
+      "lines": [
+        "Vene keeles „с третьей платформы” — eesti keeles kolmandalt perroonilt (kust? -lt)."
+      ]
+    },
+    "088_d_notice": {
+      "lessons": [
+        "a2-088"
+      ],
+      "lines": [
+        "Vene keeles „выберите / выбери” — eesti keeles valige / vali (teie / sina)."
+      ]
+    },
+    "089_d_notice": {
+      "lessons": [
+        "a2-089"
+      ],
+      "lines": [
+        "Vene keeles „двенадцатого ноября” — eesti keeles kaheteistkümnendal novembril (järgarv + -l)."
+      ]
+    },
+    "091_d_notice": {
+      "lessons": [
+        "a2-091"
+      ],
+      "lines": [
+        "Vene keeles „ответь до четверга” — eesti keeles vasta neljapäevaks (mis ajaks? -ks)."
+      ]
+    },
+    "092_d_notice": {
+      "lessons": [
+        "a2-092"
+      ],
+      "lines": [
+        "Vene keeles „возьму один торт” — eesti keeles võtan ühe koogi (terve asi)."
+      ]
+    },
+    "093_d_notice": {
+      "lessons": [
+        "a2-093"
+      ],
+      "lines": [
+        "Vene keeles „сначала я поехал” — eesti keeles kõigepealt sõitsin ma (tegusõna enne „ma”)."
+      ]
+    },
+    "094_d_notice": {
+      "lessons": [
+        "a2-094"
+      ],
+      "lines": [
+        "Vene keeles „я расскажу о своей работе” — eesti keeles ma räägin oma tööst (millest? -st)."
+      ]
+    },
+    "096_d_notice": {
+      "lessons": [
+        "a2-096"
+      ],
+      "lines": [
+        "Vene keeles „я должен заниматься” — eesti keeles ma pean harjutama (ma-vorm), aga ma tahan harjutada (da-vorm)."
+      ]
+    },
+    "098_d_notice": {
+      "lessons": [
+        "a2-098"
+      ],
+      "lines": [
+        "Vene keeles „я не пошёл домой” — eesti keeles ma ei läinud koju (eitus: nud-vorm, kuhu? koju)."
+      ]
+    },
+    "002_d_notice": {
+      "lessons": [
+        "a2-002"
+      ],
+      "lines": [
+        "Vene keeles „Как тебя зовут?” — eesti keeles Mis su nimi on? (nimi + olema)"
+      ]
+    },
+    "003_d_notice": {
+      "lessons": [
+        "a2-003"
+      ],
+      "lines": [
+        "Vene keeles „я не работаю” — eesti keeles ma ei tööta (mitte „ma ei töötan”)."
+      ]
+    },
+    "004_d_notice": {
+      "lessons": [
+        "a2-004"
+      ],
+      "lines": [
+        "Vene keeles „родилась 21 марта” — eesti keeles sündinud 21. märtsil (mitte „21. märts”)."
+      ]
+    },
+    "006_d_notice": {
+      "lessons": [
+        "a2-006"
+      ],
+      "lines": [
+        "Vene keeles „у меня нет брата” — eesti keeles mul ei ole venda (mitte „mul ei ole vend”)."
+      ]
+    },
+    "007_d_notice": {
+      "lessons": [
+        "a2-007"
+      ],
+      "lines": [
+        "Vene keeles „это ключ Тома” — eesti keeles see on Tomi võti (kelle-sõna enne asja)."
+      ]
+    },
+    "008_d_notice": {
+      "lessons": [
+        "a2-008"
+      ],
+      "lines": [
+        "Vene keeles „у неё светлые волосы” — eesti keeles tal on heledad juuksed (tal on, mitte „ta on”)."
+      ]
+    },
+    "009_d_notice": {
+      "lessons": [
+        "a2-009"
+      ],
+      "lines": [
+        "Vene keeles „он живёт в Нарве” — eesti keeles ta elab Narvas (ta …-b, mitte „ta elan”)."
+      ]
+    },
+    "011_d_notice": {
+      "lessons": [
+        "a2-011"
+      ],
+      "lines": [
+        "Vene keeles „утром я пью кофе” — eesti keeles hommikul joon ma kohvi (tegusõna teisel kohal)."
+      ]
+    },
+    "012_d_notice": {
+      "lessons": [
+        "a2-012"
+      ],
+      "lines": [
+        "Vene keeles „с десяти до шести” — eesti keeles kella kümnest kuueni (-st ja -ni, mitte „kella kümme kuni kuus”)."
+      ]
+    },
+    "013_d_notice": {
+      "lessons": [
+        "a2-013"
+      ],
+      "lines": [
+        "Vene keeles „хожу плавать” — eesti keeles käin ujumas (-mas, mitte „käin ujuma”)."
+      ]
+    },
+    "014_d_notice": {
+      "lessons": [
+        "a2-014"
+      ],
+      "lines": [
+        "Vene keeles „в понедельник” — eesti keeles esmaspäeval (-l, ilma eessõnata)."
+      ]
+    },
+    "016_d_notice": {
+      "lessons": [
+        "a2-016"
+      ],
+      "lines": [
+        "Vene keeles „на кухне стол” — eesti keeles köögis on laud (kus? + on + mis?)."
+      ]
+    },
+    "017_d_notice": {
+      "lessons": [
+        "a2-017"
+      ],
+      "lines": [
+        "Vene keeles „иду домой / в магазин” — eesti keeles lähen koju / poodi (kuhu?)."
+      ]
+    },
+    "018_d_notice": {
+      "lessons": [
+        "a2-018"
+      ],
+      "lines": [
+        "Vene keeles „на работу / с работы” — eesti keeles tööle / töölt (mitte „töösse”, „tööst”)."
+      ]
+    },
+    "019_d_notice": {
+      "lessons": [
+        "a2-019"
+      ],
+      "lines": [
+        "Vene keeles „рядом с магазином” — eesti keeles poe kõrval (mille? + kõrval)."
+      ]
     }
   }
 }

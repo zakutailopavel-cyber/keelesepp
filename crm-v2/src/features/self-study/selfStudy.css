@@ -68,3 +68,7 @@
 .ss-note__label { font-size: .74rem; font-weight: 700; color: #92400e;color:light-dark(#92400e,#f5b56b); }
 .ss-note footer { display: flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--gray-600); }
 .ss-note footer button { margin-left: auto; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: var(--radius-sm); background: rgba(255, 255, 255, .6);background:light-dark(rgba(255, 255, 255, .6),rgba(28,33,39,0.6)); cursor: pointer; }
+/* variant C (owner 2026-12-11): the next lesson of a student with a teacher, title only, locked until the lesson */
+.course-next__lock { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; row-gap: 2px; margin: 0; padding: 6px 12px; border-radius: 12px; background: var(--gray-100); color: var(--gray-600); font-size: .85rem; font-weight: 600; }
+.course-empty { margin: 4px 2px 0; }
+.course-next__lock span { font-weight: 500; }

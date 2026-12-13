@@ -1,0 +1,149 @@
+# VÄLJAMÕELDUD tunnid (fictional). Õpilane on väljamõeldud: venekeelne täiskasvanu, A2 → B1. Ühtegi päris
+# transkripti pole kasutatud. Rida: S|tekst|vead (gold, komaga) või T|tekst. Vead:
+#   v2 sõnajärg pärast algust · agree ühildumine · neg eitus · inf ma/da · dir suuna kääne · num arvsõna + osastav
+#   palju palju + osastav · meeldima mulle/mina · obj sihitise kääne · form olematu vorm · tense aja valik
+#   gov verbi rektsioon · order määrsõna koht · vocab sõnavalik · missing sõna puudu
+# Tunni eesmärk (b1-06 „Nädalavahetus ja reis”): lihtminevik, täisminevik, et-lause, sest-lause, ma/da, V2.
+
+== L1 | 2026-11-07 | b1-02 Minu päev | olevik,ma/da,küsimus
+T|Tere! Räägi oma päevast.
+S|Tere. Ma ärkan kell kuus.|
+S|Siis ma joon kohvi.|v2
+S|Ma lähen tööle bussiga.|
+S|Töö on poes.|
+S|Ma olen müüja.|
+T|Mis sa õhtul teed?
+S|Õhtul ma vaatan telekat.|v2
+S|Ma tahan õppida eesti keel.|obj
+S|Ma ei tea.|
+S|Mu tütar läheb kool.|dir
+S|Ta on kaheksa.|
+S|Ma pean süüa teha.|inf
+S|Jah.|
+S|Ei, ma ei sõida autoga.|
+S|Ma meeldib kohv.|meeldima
+
+== L2 | 2026-11-14 | b1-03 Pood ja hinnad | osastav,arv+osastav,küsimus
+T|Mida sa poest ostad?
+S|Ma ostan leib ja piim.|obj
+S|Ja kaks jogurtid.|num
+S|Kui palju see maksab?|
+S|Kas teil on kott?|
+S|Ma maksan kaardiga.|
+S|Eile ma käisin poes.|v2
+S|Ma ostsin kolm õunad.|num
+S|Poes oli palju inimesed.|palju
+S|Ma ei leidnud piim.|obj
+S|Müüja aitas mind.|
+S|Ma ei tea, kus on sool.|
+S|Mulle meeldib see pood.|
+S|Seal on odav.|
+
+== L3 | 2026-11-21 | b1-04 Töö | lihtminevik,et-lause,ma/da
+T|Räägi oma tööst.
+S|Ma töötan poes kolm aastat.|
+S|Eelmisel nädalal ma töötasin kuus päeva.|v2
+S|Ma olin väga väsinud.|
+S|Ülemus ütles, et ma töötan hästi.|
+S|Ma arvan, et see on hea töö.|
+S|Ma hakkasin seal töötada kevadel.|inf
+S|Kliendid küsivad palju küsimusi.|
+S|Mõnikord ma ei saa aru.|
+S|Siis ma küsin kolleegilt.|v2
+S|Ma tahan leida parem töö.|obj
+S|Ma ei teadsin, kuidas kassa töötab.|neg
+S|Nüüd ma tean.|v2
+S|Kas sa töötad ka laupäeval?|
+
+== L4 | 2026-11-28 | b1-05 Tervis | sest-lause,pidama+ma,lihtminevik
+T|Kuidas sa ennast tunned?
+S|Ma olin haige eelmisel nädalal.|
+S|Ma ei läinud tööle, sest mul oli palavik.|
+S|Ma käisin arsti juures.|
+S|Arst ütles, et ma pean puhkama.|
+S|Ma pidin kodus olla kolm päeva.|inf
+S|Ma jõin palju teed.|
+S|Täna ma tunnen ennast paremini.|v2
+S|Mu tütar ka oli haige.|order
+S|Ta ei käinud koolis, sest ta köhis.|
+S|Ma ostsin apteegist rohud.|
+S|Kas sa oled ka haige olnud?|
+S|Talvel ma olen alati haige.|v2
+S|Ma pean rohkem sportima.|vocab
+S|Ma tahan olla terve.|
+
+== L5 | 2026-12-05 | b1-06 Nädalavahetus ja reis | lihtminevik,täisminevik,et-lause,sest-lause,ma/da,V2
+T|Tere! Kuidas läks su nädalavahetus?
+S|Tere! Hästi, aitäh.|
+S|Laupäeval me sõitsime Tartu.|v2,dir
+T|Oo, Tartusse! Kellega sa sõitsid?
+S|Minu sõbraga.|
+S|Ta elab Tartus juba kaks aastat.|
+S|Me sõitsime bussiga, sest rong oli liiga kallis.|
+T|Kui kaua sõit kestis?
+S|Umbes kaks ja pool tundi.|
+S|Bussis ma lugesin raamat.|v2,obj
+T|Mis raamatut sa lugesid?
+S|Ühte lasteraamatut. See oli lihtne.|
+S|Tartus me käisime AHHAA keskuses.|v2
+S|Seal oli väga palju inimesed.|palju
+S|Kõik lapsed mängisid ja karjusid.|
+T|Mis sulle seal kõige rohkem meeldis?
+S|Mina meeldis see robot, mis mängib malet.|meeldima
+T|Mulle meeldis. Mulle.
+S|Jah, mulle meeldis robot.|
+S|Pärast me läksime kohvikus.|v2,dir
+S|Ma tellisin kohvi ja kaks saiad.|num
+S|Mu sõber ei söönud midagi, sest ta ei olnud näljane.|
+S|Ta ütles, et ta pead dieeti pidama.|agree
+T|Ahaa, ta peab dieeti pidama.
+S|Jah. Õhtul me vaatasime filmi kinos.|v2
+S|Pärast filmi me söösime pitsat.|v2,form
+S|Film oli inglise keeles, aga subtiitrid olid eesti keeles.|
+S|Ma ei saanud kõik aru.|gov
+S|Pühapäeval ostsin ma emale kingituse.|
+S|Pühapäeval ma olin väga väsinud.|v2
+S|Me jalutasime jõe ääres ja tegime palju pilte.|
+S|Siis ma pidin koju minna.|v2,inf
+T|Pidin koju minema. Pidama – ma-tegevusnimi.
+S|Jah, pidin minema. Buss läks kell viis.|
+S|Bussis ma magasin kogu aeg.|v2
+T|Kas sa oled varem Tartus käinud?
+S|Jah, ma olen käinud Tartus kolm korda.|
+S|Eelmisel aastal ma olen käinud seal kooliga.|v2,tense
+S|Me elasime hotellis ja see oli lõbus.|
+T|Mida te seal tegite?
+S|Me käisime ülikooli muuseumis ja vaatasime vanad asjad.|obj
+S|Ma tahan veel minema Tartusse.|inf
+S|Võib-olla järgmisel kuul, kui mul on aega.|
+T|Väga tore. Räägime nüüd sinu tööst. Mida sa nädala sees teed?
+S|Ma töötan poes. Ma olen müüja.|
+S|Iga päev ma ärkan kell kuus.|v2
+S|Minu töö algab kell kaheksa ja lõpeb kell neli.|
+S|Pärast tööd ma teen sporti.|v2,vocab
+S|Mulle meeldib minu töö, aga see on raske.|
+S|Kliendid tahavad, et ma räägin eesti keelt.|
+S|Mõnikord ma ei saa aru, mida nad küsivad.|
+S|Ma ei tea, kuidas see eesti keeles.|missing
+S|Siis ma küsin uuesti.|v2
+S|Minu ülemus on hea inimene, ta alati aitab mind.|order
+S|Eelmisel nädalal ma ei läinud tööle, sest ma olin haige.|
+S|Ma käisin arsti juures ja ta andis mulle rohud.|
+S|Ma pidin kolm päevad kodus olema.|num
+S|Ma ei olen harjunud haige olla.|neg,inf
+T|Ma ei ole harjunud haige olema. Jah.
+S|Jah, ma ei ole harjunud. Ma tahan alati midagi teha.|
+T|Mis sa homme teed?
+S|Homme ma lähen ujulasse koos tütrega.|v2
+S|Mu tütar on kaheksa aastat vana ja ta ujub väga hästi.|
+S|Ta õpis ujuma eelmisel suvel.|form
+S|Ma ei oska ujuma hästi.|inf
+S|Seepärast ma tahan ka õppida.|v2
+S|Kas sa tead hea treener?|obj
+T|Ma võin sulle ühe nime saata.
+S|Aitäh! See on väga hea.|
+S|Kui ma saan raha, ma ostan uued ujumisprillid.|v2
+S|Ma unustasin oma prillid hotelli.|
+S|Ma mõtlen, et järgmine kord ma olen targem.|
+T|Väga hea. Aitäh, kohtume neljapäeval!
+S|Aitäh, head aega!|

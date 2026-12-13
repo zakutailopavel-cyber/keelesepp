@@ -1,6 +1,6 @@
 import { Fragment, useContext, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BarChart3, BookOpen, FilePlus2, Languages, PenLine, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, BarChart3, BookOpen, Check, FilePlus2, Languages, PenLine, Play, Sparkles, Square, Users } from 'lucide-react';
 import { AuthContext } from '../../app/AuthContext.jsx';
 import { homeworkService } from '../../services/firebase/homework.js';
 import { studentWordsService } from '../../services/firebase/studentWords.js';
@@ -9,12 +9,19 @@ import { lessonSummariesService } from '../../services/firebase/lessonSummaries.
 import { Badge, Button, Card, EmptyState, Input, Modal, LoadingState } from '../../components/ui/index.js';
 import { RECORDING_STATUS, lessonRecordingsService } from '../../services/firebase/lessonRecordings.js';
 import { applyErrorReview, errorKey } from './errorReview.js';
+import { ERROR_CLIP_MS, ERROR_LEAD_MS, canPlayAt, playableSegments, useClipPlayer } from './recordingAudio.js';
 import { lessonAnalysis, wordDiff } from './lessonTimeline.js';
 import { analysisStatus, useTranscriberStatus } from './transcriberStatus.js';
 import { errorsWorksheet } from './errorWorksheet.js';
 import LessonMoments from './LessonMoments.jsx';
 import ErrorHomework from './ErrorHomework.jsx';
+import { lessonTrend } from './lessonTrend.js';
+import { lessonVerdict } from './lessonVerdict.js';
+import { lessonReport } from './lessonReport.js';
+import SpeechProfileBlock from './SpeechProfileBlock.jsx';
+import OwnPracticeBlock from './OwnPracticeBlock.jsx';
 import './lessonRecording.css';
+import { countableErrors, isUnsureError } from './countableErrors.js';
 
 const clock = (ms) => { const s = Math.floor((ms || 0) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const dateLabel = (iso) => (iso ? new Date(iso).toLocaleString('et-EE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
@@ -22,7 +29,8 @@ const STATUS = {
   recording: ['Salvestamisel', 'info'], uploaded: ['Ootab tekstiks tegemist', 'neutral'], transcribing: ['Teen tekstiks…', 'info'],
   done: ['Tekst valmis', 'success'], failed: ['Viga', 'danger'],
 };
-const SPEAKER = { teacher: 'Õpetaja', student: 'Õpilane' };
+// `room`: a classroom lesson recorded on one device (owner 2026-12-11) until the Mac separates the voices
+const SPEAKER = { teacher: 'Õpetaja', student: 'Õpilane', room: 'Klass' };
 // each line knows its language since the transcriber detects it per phrase (older lines have none)
 export const LANGUAGE = { et: 'Eesti keel', ru: 'Vene keel', en: 'Inglise keel' };
 const IN_LANGUAGE = { et: 'eesti keeles', ru: 'vene keeles', en: 'inglise keeles' };
@@ -98,8 +106,11 @@ const Diff = ({ error }) => <span>{wordDiff(error.said, error.corrected).map((w,
 ))}</span>;
 
 // „Pole viga” (owner 2026-11-04): the teacher marks a flag of the model as wrong (with a short reason if he wants);
-// it leaves the counts, „Pärast tundi”, the worksheet and the trend, and can be undone below the list
-function LearnerErrors({ errors, dismissed = [], onDismiss = null, onRestore = null }) {
+// it leaves the counts, „Pärast tundi”, the worksheet and the trend, and can be undone below the list.
+// „▶ Kuula” (owner 2026-12-11): each error with a time plays the learner's track from 2 s before it for ~8 s
+// (recordingAudio.js); a second click stops it. Not after the 60-day audio deletion. An unsure error („kontrolli
+// salvestisest”) is tinted and gets „Viga”: confirmed after listening, it counts like any other (errorReview.js).
+function LearnerErrors({ errors, dismissed = [], onDismiss = null, onRestore = null, onConfirm = null, segments = [], player = null }) {
   const [asking, setAsking] = useState('');
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState('');
@@ -108,12 +119,20 @@ function LearnerErrors({ errors, dismissed = [], onDismiss = null, onRestore = n
     setBusy(key); setFailure('');
     try { await action(); setAsking(''); setReason(''); } catch (err) { setFailure(err?.message || 'Ei õnnestunud.'); } finally { setBusy(''); }
   };
+  const listen = (key, error) => (player.playingId === key ? player.stop()
+    : player.play(segments, error.startMs, { id: key, track: 'student', lead: ERROR_LEAD_MS, length: ERROR_CLIP_MS }));
   return <div className="lesson-ai__errors">
     <b>Õpilase vead ({errors.length})</b>
     {errors.length ? <ol>{errors.map((e, i) => {
       const key = errorKey(e);
-      return <li key={key || i}><time>{clock(e.startMs)}</time><Diff error={e} />
-        <span className="lesson-ai__errors-side">{e.unsure ? <small title="Kõnetuvastus polnud selles lauses kindel">kontrolli salvestisest</small> : null}
+      const unsure = isUnsureError(e);
+      const on = player?.playingId === key;
+      return <li key={key || i} className={unsure ? 'is-unsure' : undefined}><time>{clock(e.startMs)}</time><Diff error={e} />
+        <span className="lesson-ai__errors-side">{unsure ? <small title="Kõnetuvastus polnud selles lauses kindel">kontrolli salvestisest</small> : null}
+          {e.confirmed ? <small className="lesson-ai__confirmed" title={`${e.confirmed.byName || 'Õpetaja'} · ${dateLabel(e.confirmed.confirmedAt)}`}><Check size={12} aria-hidden="true" /> kuulatud</small> : null}
+          {player && canPlayAt(e.startMs, segments) ? <button type="button" className={`lesson-ai__listen${on ? ' is-on' : ''}`} aria-pressed={on} aria-label={on ? `Peata ${clock(e.startMs)}` : `Kuula viga ${clock(e.startMs)}`} onClick={() => listen(key, e)}>
+            {on ? <Square size={11} aria-hidden="true" /> : <Play size={11} aria-hidden="true" />}{on ? 'Peata' : 'Kuula'}</button> : null}
+          {unsure && onConfirm && asking !== key ? <button type="button" className="lesson-ai__notanerror" title="Kuulasin üle: see on õpilase viga" disabled={busy === key} onClick={() => act(key, () => onConfirm(e))}>Viga</button> : null}
           {onDismiss && asking !== key ? <button type="button" className="lesson-ai__notanerror" title="Mudel eksis: see ei ole õpilase viga" onClick={() => { setAsking(key); setReason(''); }}>Pole viga</button> : null}</span>
         {asking === key ? <div className="lesson-ai__dismiss-form">
           <Input id={`dismiss-reason-${key}`} label="Põhjus (valikuline)" value={reason} maxLength={200} onChange={(event) => setReason(event.target.value)} placeholder="nt õige vorm, kõnetuvastuse viga" />
@@ -129,13 +148,14 @@ function LearnerErrors({ errors, dismissed = [], onDismiss = null, onRestore = n
         <small className="lesson-ai__why">{e.review?.byName || 'Õpetaja'} · {dateLabel(e.review?.at)}{e.review?.reason ? ` · „${e.review.reason}”` : ''}</small>
       </li>)}</ol>
     </details> : null}
+    {player?.failure ? <p className="form-error" role="alert">{player.failure}</p> : null}
     {failure ? <p className="form-error" role="alert">{failure}</p> : null}
   </div>;
 }
 
 // „Pärast tundi”: the learner's error topics and two next steps — homework on them, word cards from his corrected
 // sentences (owner 2026-10-12). Both are written only when the teacher presses the button.
-export function AfterLesson({ analysis, recording, homework = homeworkService, words = studentWordsService, summaries = lessonSummariesService }) {
+export function AfterLesson({ analysis, recording, homework = homeworkService, words = studentWordsService, summaries = lessonSummariesService, compact = false, extra = null }) {
   // outside the app (tests, previews) there may be no signed-in user: then the buttons are not shown
   const user = useContext(AuthContext)?.user || null;
   const [busy, setBusy] = useState('');
@@ -147,7 +167,7 @@ export function AfterLesson({ analysis, recording, homework = homeworkService, w
   // „Kokkuvõte vanemale”: the teacher reads and edits the plain text before it goes to the family's lesson summary
   const [parentText, setParentText] = useState(null);
   const parentDraft = recording?.invitationId ? parentNoteFromAnalysis({ analysis }) : '';
-  if (!user || !recording?.studentId || (!plan && !cards.length)) return null;
+  if (!user || !recording?.studentId || (!plan && !cards.length)) return compact && extra ? <div className="lesson-ai__actions">{extra}</div> : null;
   const run = (key, action) => async () => {
     setBusy(key); setError('');
     try { const result = await action(); setDone((current) => ({ ...current, [key]: result })); } catch (failure) { setError(failure?.message || 'Ei õnnestunud.'); } finally { setBusy(''); }
@@ -165,13 +185,14 @@ export function AfterLesson({ analysis, recording, homework = homeworkService, w
     setParentText(null);
     return 'Kokkuvõte on õpilase ja vanema „Tunnid” all.';
   });
-  return <div className="lesson-ai__after">
-    <b>Pärast tundi</b>
-    {topics.length ? <ul className="lesson-ai__topics">{topics.map((t) => <li key={t.key || t.topic}><span>{String(t.topic).split('(')[0].trim()}</span><em>{t.count}×{t.teacher ? ` · ${t.teacher} õpetajalt` : ''}</em></li>)}</ul> : null}
+  return <div className={`lesson-ai__after${compact ? ' is-compact' : ''}`}>
+    {compact ? null : <b>Pärast tundi</b>}
+    {topics.length && !compact ? <ul className="lesson-ai__topics">{topics.map((t) => <li key={t.key || t.topic}><span>{String(t.topic).split('(')[0].trim()}</span><em>{t.count}×{t.teacher ? ` · ${t.teacher} õpetajalt` : ''}</em></li>)}</ul> : null}
     <div className="lesson-ai__actions">
-      {plan ? <Button variant="secondary" loading={busy === 'homework'} disabled={Boolean(done.homework)} onClick={giveHomework}><BookOpen size={15} aria-hidden="true" /> {done.homework ? 'Kodutöö antud' : 'Anna kodutöö teemade järgi'}</Button> : null}
+      {plan ? <Button variant={compact ? 'primary' : 'secondary'} loading={busy === 'homework'} disabled={Boolean(done.homework)} onClick={giveHomework}><BookOpen size={15} aria-hidden="true" /> {done.homework ? 'Kodutöö antud' : 'Anna kodutöö teemade järgi'}</Button> : null}
       {parentDraft && parentText === null ? <Button variant="secondary" disabled={Boolean(done.parent)} onClick={() => setParentText(parentDraft)}><Users size={15} aria-hidden="true" /> {done.parent ? 'Kokkuvõte saadetud' : 'Kokkuvõte vanemale'}</Button> : null}
       {cards.length ? <Button variant="secondary" loading={busy === 'cards'} disabled={Boolean(done.cards)} onClick={addCards}><Languages size={15} aria-hidden="true" /> {done.cards ? 'Kaardid lisatud' : `Lisa parandused kaartidele (${cards.length})`}</Button> : null}
+      {extra}
     </div>
     {parentText !== null ? <div className="lesson-ai__parent">
       <label className="textarea-field"><span>Kokkuvõte vanemale ja õpilasele (ainult teemad, mitte transkriptsioon)</span>
@@ -190,17 +211,42 @@ export function AfterLesson({ analysis, recording, homework = homeworkService, w
 
 const SUMMARY_PARTS = [['meeldis', 'Meeldis / aktiivne', 'is-good'], ['raske', 'Oli raske', 'is-hard'], ['jargmiseks', 'Järgmiseks tunniks', 'is-next']];
 // The didactic analysis made on the school Mac with local models (nothing leaves the Mac). Teacher and admins only.
-export function LessonAi({ analysis: given, recording = null, reviewService = lessonRecordingsService, onChanged = null, homeworkServices = null }) {
+// „Tee tööleht vigadest”: the learner's own sentences of this lesson as a draft in the constructor (not saved yet)
+function useErrorsDraft(recording, analysis) {
   const navigate = useNavigate();
+  const usable = countableErrors(analysis?.errors).length;
+  const open = () => {
+    const date = recording?.startedAt ? new Date(recording.startedAt).toLocaleDateString('et-EE', { day: 'numeric', month: 'numeric' }) : '';
+    const document = errorsWorksheet({ errors: analysis?.errors || [], studentName: recording?.studentName || '', date });
+    if (document) navigate('/library/worksheets/new', { state: { document, from: 'lesson-errors' } });
+  };
+  return { usable, open };
+}
+
+// `parts` (owner OK 2026-12-09, „Tunni analüüs”): the window shows the AI summary and the error list in two folded
+// blocks; the next-step buttons („Pärast tundi”, „Tee tööleht vigadest”) moved up to „Korda järgmiseks tunniks”
+export function LessonAi({ analysis: given, recording = null, reviewService = lessonRecordingsService, onChanged = null, homeworkServices = null, parts = ['summary', 'after', 'errors', 'draft'] }) {
   const user = useContext(AuthContext)?.user || null;
   // „Pole viga” marks made here are shown at once; the saved ones come with the recording (errorReview.js)
   const [marks, setMarks] = useState({});
   const raw = recording?.analysisRaw || given;
   const analysis = useMemo(() => (Array.isArray(raw?.errors) ? applyErrorReview(raw, { ...(recording?.errorReview || {}), ...marks }) : raw), [raw, recording?.errorReview, marks]);
+  const draft = useErrorsDraft(recording, analysis);
+  // „▶ Kuula” at each error: the lesson's audio while it is kept (60 days), through the same service as „Hetked”
+  const segments = useMemo(() => playableSegments(recording), [recording]);
+  const { audioRef, ...player } = useClipPlayer(reviewService);
+  const listening = Boolean(reviewService?.audioUrl && segments.length);
+  const has = (part) => parts.includes(part);
   if (!analysis || analysis.error || (!analysis.summary && !analysis.errors)) return null;
   const canReview = Boolean(user && recording?.id && reviewService?.dismissError);
   const dismiss = async (error, reason) => {
     const { key, entry } = await reviewService.dismissError({ recording, error, reason, user });
+    setMarks((current) => ({ ...current, [key]: entry }));
+    onChanged?.();
+  };
+  const canConfirm = Boolean(canReview && reviewService?.confirmError);
+  const confirm = async (error) => {
+    const { key, entry } = await reviewService.confirmError({ recording, error, user });
     setMarks((current) => ({ ...current, [key]: entry }));
     onChanged?.();
   };
@@ -210,24 +256,132 @@ export function LessonAi({ analysis: given, recording = null, reviewService = le
     onChanged?.();
   };
   const s = analysis.summary;
-  // „Tee tööleht vigadest”: the learner's own sentences of this lesson as a draft in the constructor (not saved yet)
-  const draft = () => {
-    const date = recording?.startedAt ? new Date(recording.startedAt).toLocaleDateString('et-EE', { day: 'numeric', month: 'numeric' }) : '';
-    const document = errorsWorksheet({ errors: analysis.errors || [], studentName: recording?.studentName || '', date });
-    if (document) navigate('/library/worksheets/new', { state: { document, from: 'lesson-errors' } });
-  };
-  const usableErrors = (analysis.errors || []).filter((e) => !e.unsure).length;
   return <section className="lesson-ai" aria-label="Tunni analüüs (AI)">
-    <header><Sparkles size={15} aria-hidden="true" /><b>AI analüüs</b><small>kohalik mudel kooli arvutis · ainult õpetajale · kontrolli üle</small></header>
-    {s?.kokkuvote ? <p>{s.kokkuvote}</p> : null}
-    {s ? <div className="lesson-ai__parts">{SUMMARY_PARTS.filter(([k]) => s[k]?.length).map(([k, label, cls]) => (
+    {has('summary') ? <header><Sparkles size={15} aria-hidden="true" /><b>AI analüüs</b><small>kohalik mudel kooli arvutis · ainult õpetajale · kontrolli üle</small></header> : null}
+    {has('summary') && s?.kokkuvote ? <p>{s.kokkuvote}</p> : null}
+    {has('summary') && s ? <div className="lesson-ai__parts">{SUMMARY_PARTS.filter(([k]) => s[k]?.length).map(([k, label, cls]) => (
       <div key={k} className={cls}><b>{label}</b><ul>{s[k].map((t, i) => <li key={i}>{t}</li>)}</ul></div>
     ))}</div> : null}
-    <AfterLesson analysis={analysis} recording={recording} />
-    {Array.isArray(analysis.errors) ? <LearnerErrors errors={analysis.errors} dismissed={analysis.dismissedErrors || []} onDismiss={canReview ? dismiss : null} onRestore={canReview ? restore : null} /> : null}
-    {usableErrors ? <div><Button variant="secondary" onClick={draft}><FilePlus2 size={15} aria-hidden="true" /> Tee tööleht vigadest ({usableErrors})</Button></div> : null}
-    {recording && Array.isArray(analysis.errors) && analysis.errors.length ? <ErrorHomework analysis={analysis} recording={recording} services={homeworkServices || undefined} /> : null}
+    {has('after') ? <AfterLesson analysis={analysis} recording={recording} /> : null}
+    {has('errors') && Array.isArray(analysis.errors) ? <LearnerErrors errors={analysis.errors} dismissed={analysis.dismissedErrors || []} onDismiss={canReview ? dismiss : null} onRestore={canReview ? restore : null} onConfirm={canConfirm ? confirm : null} segments={segments} player={listening ? player : null} /> : null}
+    {has('errors') && listening ? <audio ref={audioRef} preload="none" hidden aria-hidden="true" /> : null}
+    {has('draft') && draft.usable ? <div><Button variant="secondary" onClick={draft.open}><FilePlus2 size={15} aria-hidden="true" /> Tee tööleht vigadest ({draft.usable})</Button></div> : null}
+    {has('errors') && recording && Array.isArray(analysis.errors) && analysis.errors.length ? <ErrorHomework analysis={analysis} recording={recording} services={homeworkServices || undefined} /> : null}
   </section>;
+}
+
+const VERDICT_TONE = { good: 'Hea tund', watch: 'Üks asi vajab tähelepanu', alarm: 'Vajab tähelepanu', none: 'Liiga vähe kõnet' };
+const CHANGE = { better: '✓ tavalisest parem', worse: '✗ tavalisest halvem' };
+// „Tunni hinnang” (owner 2026-12-08): the conclusion of one lesson first — one sentence, four criteria with a band and
+// the change against the learner's own last lessons, one next step (lessonVerdict.js)
+export function LessonVerdict({ recording, history = [] }) {
+  const verdict = useMemo(() => {
+    const rows = lessonTrend(history.some((r) => r?.id === recording.id) ? history : [...history, recording]);
+    const at = rows.findIndex((r) => r.id === recording.id);
+    return at === -1 ? null : lessonVerdict(rows[at], rows.slice(0, at));
+  }, [recording, history]);
+  if (!verdict) return null;
+  return <section className={`lesson-verdict is-${verdict.tone}`} aria-label="Tunni hinnang">
+    <div className="lesson-verdict__head">
+      <span className="lesson-verdict__tone">Tunni hinnang · {VERDICT_TONE[verdict.tone]}</span>
+      <p className="lesson-verdict__text">{verdict.verdict}</p>
+      {verdict.next ? <p className="lesson-verdict__next"><strong>Järgmises tunnis:</strong> {verdict.next}</p> : null}
+    </div>
+    {verdict.criteria.length ? <div className="lesson-verdict__grid">{verdict.criteria.map((c) => (
+      <div key={c.key} className={`lesson-verdict__tile is-${c.band?.key || 'thin'}`} data-criterion={c.key}>
+        <span>{c.label}</span>
+        <strong>{c.value === null ? 'ei analüüsitud' : `${String(c.value).replace('.', ',')}${c.unit} · ${c.band.label}`}</strong>
+        <small>{c.change ? `${CHANGE[c.change]} (tavaliselt ${String(c.usual).replace('.', ',')}${c.unit})` : c.usual !== null ? `tavaliselt ${String(c.usual).replace('.', ',')}${c.unit}` : 'võrdlust veel pole'}</small>
+      </div>))}</div> : null}
+  </section>;
+}
+
+const DOT = { green: 'is-green', yellow: 'is-yellow', red: 'is-red', gray: 'is-gray' };
+const TAG_TONE = { hästi: 'is-green', kordame: 'is-yellow' };
+const minutesOf = (recording) => {
+  const ends = (recording.transcript || []).map((l) => Number(l.endMs) || 0);
+  return ends.length ? Math.max(1, Math.round(Math.max(...ends) / 60000)) : 0;
+};
+
+// „ma pean ~~juua~~” → ma pean **jooma**: what was said with the wrong words struck, then the right sentence
+function SaidRight({ said, corrected }) {
+  const diff = wordDiff(said, corrected);
+  const side = (skip, Mark) => diff.filter((w) => w.type !== skip).map((w, k) => <Fragment key={k}>{k ? ' ' : ''}{w.type === 'same' ? w.text : <Mark>{w.text}</Mark>}</Fragment>);
+  return <>„{side('ins', 's')}” → {side('del', 'ins')}</>;
+}
+
+// „Korda järgmiseks tunniks”: the lesson's error topics (most frequent first) with one of the learner's sentences,
+// then the next-step buttons that were under „Pärast tundi” (homework, word cards) and „Tee tööleht vigadest”
+function RepeatCard({ report, recording }) {
+  const draft = useErrorsDraft(recording, recording.analysis);
+  return <section className="lesson-report__card" aria-label="Korda järgmiseks tunniks">
+    <h3>Korda järgmiseks tunniks</h3>
+    <p className="lesson-report__kicker">Ainult selle ja varasemate tundide asjad, mitte ette</p>
+    {report.repeat.length ? <ol className="lesson-report__repeat">{report.repeat.map((item) => (
+      <li key={item.key}><span className="lesson-report__n" aria-hidden="true">{item.n}</span>
+        <div><b>{item.topic}</b>{item.said ? <small className="lesson-report__ex"><SaidRight said={item.said} corrected={item.corrected} /></small> : null}</div>
+        <em>{item.count}× tunnis</em></li>
+    ))}</ol> : <p className="form-hint">{Array.isArray(recording.analysis?.errors) ? 'Selles tunnis korduvaid vigu ei leitud.' : 'Vigade teemad ilmuvad, kui AI analüüs on valmis.'}</p>}
+    <AfterLesson analysis={recording.analysis} recording={recording} compact
+      extra={draft.usable ? <Button variant="secondary" onClick={draft.open}><FilePlus2 size={15} aria-hidden="true" /> Tee tööleht vigadest ({draft.usable})</Button> : null} />
+  </section>;
+}
+
+// „Kokkuvõttes”: this lesson among the learner's last recorded lessons, tagged as in „Kokkuvõte”, and the way there
+function SummaryCard({ report, studentId = '' }) {
+  return <section className="lesson-report__card" aria-label="Kokkuvõttes">
+    <h3>Kokkuvõttes</h3>
+    <p className="lesson-report__kicker">See tund õpilase üldpildis</p>
+    <ul className="lesson-report__lessons">{report.recent.map((r) => (
+      <li key={r.id} className={r.current ? 'is-current' : undefined}><span>{r.date}</span>
+        <div><b>{r.title}</b>{r.note ? <small>{r.note}</small> : null}</div>
+        {r.tag ? <span className={`lesson-report__tag ${TAG_TONE[r.tag] || ''}`}>{r.tag}</span> : <span />}</li>
+    ))}</ul>
+    {report.typical ? <ul className="lesson-report__flow"><li>Tüüpvead: {report.typical.topic} nüüd <b>{report.typical.total}×</b> (selles tunnis +{report.typical.thisLesson})</li></ul> : null}
+    {report.studentId || studentId ? <Link className="button button--secondary lesson-report__open" to={`/students/${encodeURIComponent(report.studentId || studentId)}?tab=summary`}>Ava Kokkuvõte <ArrowRight size={15} aria-hidden="true" /></Link> : null}
+  </section>;
+}
+
+// „Tunni analüüs” (owner OK 2026-12-09, docs/review/tunnianaluus-mockup-2026-12.html): the conclusion first — one
+// plain sentence with the next step, five traffic lights, what to repeat, the lesson in the summary (lessonReport.js)
+export function LessonReport({ recording, history = [], sheets = null, studentName = '', studentId = '' }) {
+  const report = useMemo(() => lessonReport({ recording, history, sheets, name: studentName }), [recording, history, sheets, studentName]);
+  if (!report) return null;
+  const minutes = minutesOf(recording);
+  return <section className={`lesson-report is-${report.tone}`} aria-label="Tunni kokkuvõte">
+    <div className="lesson-report__meta">
+      {minutes ? <span className="lesson-report__pill">salvestatud {minutes} min</span> : null}
+      <span className="lesson-report__pill">{report.compared ? `võrreldud ${report.compared} varasema tunniga` : 'esimene salvestatud tund'}</span>
+    </div>
+    <div className="lesson-report__verdict">
+      <div>
+        <span className="lesson-report__tone"><i className={`lesson-report__dot ${report.tone === 'good' ? 'is-green' : report.tone === 'none' ? 'is-gray' : report.tone === 'alarm' ? 'is-red' : 'is-yellow'}`} aria-hidden="true" />{report.toneLabel}</span>
+        <p className="lesson-report__headline">{report.headline}</p>
+        <p className="lesson-report__evidence">{report.evidence}</p>
+      </div>
+      {report.next ? <div className="lesson-report__next"><b>Järgmises tunnis</b>{report.next}</div> : null}
+    </div>
+    {report.lights.length ? <div className="lesson-report__lights">{report.lights.map((l) => (
+      <div key={l.key} className={`lesson-report__light ${DOT[l.light]}`} data-light={l.key}>
+        <span className="lesson-report__label"><i className={`lesson-report__dot ${DOT[l.light]}`} aria-hidden="true" />{l.label}</span>
+        <strong>{l.value}</strong>
+        <span className="lesson-report__word">{l.word}</span>
+        {l.detail ? <small>{l.detail}</small> : null}
+      </div>
+    ))}</div> : null}
+    <div className="lesson-report__grid">
+      <RepeatCard report={report} recording={recording} />
+      <SummaryCard report={report} studentId={studentId} />
+    </div>
+  </section>;
+}
+
+// the old blocks stay, folded, so nothing is lost (owner 2026-12-09)
+function Fold({ title, hint, children, open = false }) {
+  return <details className="lesson-fold" open={open || undefined}>
+    <summary><b>{title}</b>{hint ? <span>{hint}</span> : null}</summary>
+    <div className="lesson-fold__body">{children}</div>
+  </details>;
 }
 
 const WAITING = {
@@ -239,12 +393,32 @@ const WAITING = {
 
 // The text of one recording as it is now: analysis + transcript when done, otherwise what it waits for.
 // „Hetked” (the teacher's marks from the room) and the lesson's audio come first, whatever the text's status.
-export function RecordingText({ recording, transcriber = null, reviewService, onChanged = null, moments = [] }) {
+// `isAdmin`: „Kuidas õpilane räägib” (analysis.profile) is a two-week pilot for admins only (owner 2026-12-09).
+export function RecordingText({ recording, transcriber = null, reviewService, onChanged = null, moments = [], history = [], sheets = null, studentName = '', studentId = '', isAdmin = false }) {
   const marks = <LessonMoments recording={recording} moments={moments} errors={Array.isArray(recording.analysis?.errors) ? recording.analysis.errors : []} service={reviewService || lessonRecordingsService} />;
   if (recording.status === RECORDING_STATUS.done) {
     const ai = analysisStatus(recording, transcriber || {});
+    const errors = Array.isArray(recording.analysis?.errors) ? recording.analysis.errors.length : null;
+    const hasSummary = Boolean(recording.analysis?.summary && !recording.analysis.error);
+    const words = (who) => wordsIn(recording.transcript.filter((l) => l.speaker === who));
     return recording.transcript?.length
-      ? <><Analysis recording={recording} />{marks}{ai && ai.key !== 'ready' ? <p className={`lesson-ai__status is-${ai.key}`} role="status">{ai.label}</p> : null}<LessonAi analysis={recording.analysis} recording={recording} reviewService={reviewService} onChanged={onChanged} /><Transcript recording={recording} /></>
+      ? <>
+        <LessonReport recording={recording} history={history} sheets={sheets} studentName={studentName} studentId={studentId} />
+        <OwnPracticeBlock recording={recording} studentName={studentName} isAdmin={isAdmin} service={reviewService?.lessonPractice ? reviewService : lessonRecordingsService} />
+        {isAdmin ? <SpeechProfileBlock recording={recording} history={history} studentName={studentName} studentId={studentId} /> : null}
+        {marks}
+        {ai && ai.key !== 'ready' ? <p className={`lesson-ai__status is-${ai.key}`} role="status">{ai.label}</p> : null}
+        {errors !== null ? <Fold title={`Õpilase vead (${errors})`} hint="mudeli leitud · õpetaja kontrollib · „Pole viga”">
+          <LessonAi analysis={recording.analysis} recording={recording} reviewService={reviewService} onChanged={onChanged} parts={['errors']} />
+        </Fold> : null}
+        {hasSummary ? <Fold title="AI analüüs" hint="kohalik mudel · vene keeles · meeldis / raske / järgmiseks">
+          <LessonAi analysis={recording.analysis} recording={recording} reviewService={reviewService} onChanged={onChanged} parts={['summary']} />
+        </Fold> : null}
+        <Fold title="Arvud ja võrdlus" hint="tunni hinnang · kõne osa · küsimused">
+          <LessonVerdict recording={recording} history={history} /><Analysis recording={recording} />
+        </Fold>
+        <Fold title="Tunni tekst" hint={`${words('student')} + ${words('teacher')} sõna · otsing · kes räägib`}><Transcript recording={recording} /></Fold>
+      </>
       : <>{marks}<p className="form-hint">Salvestisest ei leitud kõnet (liiga lühike või vaikne).</p></>;
   }
   return <>{marks}<p className="form-hint">{WAITING[recording.status] || WAITING.uploaded}{recording.error ? ` ${recording.error}` : ''}</p></>;
@@ -252,10 +426,13 @@ export function RecordingText({ recording, transcriber = null, reviewService, on
 
 // Teacher/admin: the student's Live Classroom lessons; each opens the lesson analysis (transcript) or its board.
 // `inline` (one lesson opened from the student card): the text of each recording is shown right away.
-export default function LessonsCard({ rows, studentId, loading, error, onReload, inline = false, transcriberService }) {
+export default function LessonsCard({ rows, studentId, loading, error, onReload, inline = false, transcriberService, history: allLessons = null, sheets = null, studentName = '', isAdmin = false }) {
   const [open, setOpen] = useState(null);
   const transcriber = useTranscriberStatus(transcriberService ? { service: transcriberService } : {});
   const statuses = rows.map((row) => analysisStatus(row.recording, transcriber));
+  // all the learner's recordings: each lesson's verdict compares it with the lessons before it
+  // (`history` when the rows are only a part of them, e.g. one day opened from the student card)
+  const history = useMemo(() => allLessons || rows.map((row) => row.recording).filter(Boolean), [allLessons, rows]);
   // while an analysis is waiting or running the list refreshes itself, so „valmis” appears without a reload
   const pendingAi = statuses.some((st) => st && (st.key === 'waiting' || st.key === 'running'));
   useEffect(() => {
@@ -278,7 +455,7 @@ export default function LessonsCard({ rows, studentId, loading, error, onReload,
               {r && !inline ? <Button variant="secondary" onClick={() => setOpen(r)}><BarChart3 size={15} /> Tunni analüüs</Button> : null}
               {r || row.pageId ? <Link className="button button--secondary" to={`/board/${studentId}${row.pageId ? `?page=${encodeURIComponent(row.pageId)}` : ''}`}><PenLine size={15} /> Tahvel</Link> : null}
             </span>
-            {inline && r ? <div className="lesson-rows__text"><RecordingText recording={r} transcriber={transcriber} reviewService={transcriberService} onChanged={onReload} moments={row.moments || []} /></div> : null}
+            {inline && r ? <div className="lesson-rows__text"><RecordingText recording={r} transcriber={transcriber} reviewService={transcriberService} onChanged={onReload} moments={row.moments || []} history={history} sheets={sheets} studentName={studentName} studentId={studentId} isAdmin={isAdmin} /></div> : null}
             {!r && row.moments?.length ? <div className="lesson-rows__text"><LessonMoments moments={row.moments} /></div> : null}
           </div>;
         })}</div>
@@ -286,7 +463,7 @@ export default function LessonsCard({ rows, studentId, loading, error, onReload,
       {open ? <Modal open title={`Tunni analüüs · ${dateLabel(open.startedAt)} · ${open.title || 'Tund'}`} onClose={() => setOpen(null)} className="modal--transcript">
         {(() => {
           const row = rows.find((item) => item.recording?.id === open.id);
-          return <RecordingText recording={row?.recording || open} transcriber={transcriber} reviewService={transcriberService} onChanged={onReload} moments={row?.moments || []} />;
+          return <RecordingText recording={row?.recording || open} transcriber={transcriber} reviewService={transcriberService} onChanged={onReload} moments={row?.moments || []} history={history} sheets={sheets} studentName={studentName} studentId={studentId} isAdmin={isAdmin} />;
         })()}
       </Modal> : null}
     </Card>

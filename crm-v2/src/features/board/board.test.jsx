@@ -99,6 +99,19 @@ describe('StudentBoard', () => {
     await waitFor(() => expect(service.remove).toHaveBeenCalledWith('s-1', null, 'new-2'));
   });
 
+  it('a quick second tap of the eraser does not delete the same element again', async () => {
+    const service = fakeService({ board: [{ id: 'n1', type: 'shape', shape: 'rect', x: 10, y: 10, w: 50, h: 30, color: '#1C2B3A', strokeWidth: 3 }] });
+    let finish;
+    service.remove.mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
+    const { container } = render(<StudentBoard studentId="s-1" user={user} service={service} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Kustutaja' }));
+    const target = container.querySelector('[data-element-id="n1"]');
+    fireEvent.pointerDown(target, { clientX: 20, clientY: 20, button: 0 });
+    fireEvent.pointerDown(target, { clientX: 20, clientY: 20, button: 0 });
+    expect(service.remove).toHaveBeenCalledTimes(1);
+    await act(async () => { finish(); });
+  });
+
   it("a student's eraser leaves the teacher's unlocked image; the teacher can erase it", async () => {
     const board = [{ id: 'i1', type: 'image', x: 400, y: 200, w: 200, h: 150, url: 'https://example.com/a.jpg', locked: false }];
     const service = fakeService({ board });
@@ -211,7 +224,12 @@ describe('StudentBoard', () => {
     fireEvent.pointerMove(svg, { clientX: 40, clientY: 40 });
     fireEvent.pointerMove(svg, { clientX: 80, clientY: 60 });
     fireEvent.pointerUp(svg, { clientX: 80, clientY: 60 });
-    await waitFor(() => expect(service.add).toHaveBeenCalledWith('s-1', null, expect.objectContaining({ type: 'stroke', points: [{ x: 10, y: 10 }, { x: 40, y: 40 }, { x: 80, y: 60 }] }), user));
+    await waitFor(() => expect(service.add).toHaveBeenCalledWith('s-1', null, expect.objectContaining({ type: 'stroke' }), user));
+    // the line is stored smoothed (ink.js): it starts and ends where the pen did, its corner is rounded off
+    const points = service.add.mock.calls[0][2].points;
+    expect(points[0]).toEqual({ x: 10, y: 10 });
+    expect(points[points.length - 1]).toEqual({ x: 80, y: 60 });
+    expect(points.length).toBeGreaterThan(2);
     fireEvent.click(screen.getByRole('tab', { name: 'Tund 3' }));
     expect(await screen.findByText('Lehe tekst')).toBeInTheDocument();
     expect(service.subscribeElements).toHaveBeenLastCalledWith('s-1', 'pg1', expect.any(Function), expect.any(Function));
@@ -482,6 +500,9 @@ describe('board text wraps', () => {
     expect(textBoxOf({ type: 'text', w: 1600, fontSize: 18 }, paragraph).w).toBe(TEXT_MAX_WIDTH);
     // a width the user dragged wider than the text needs is kept
     expect(textBoxOf({ type: 'text', w: 500, fontSize: 18 }, 'Tere').w).toBe(500);
+    // one word: a narrow box, also for a text that still has the old default width 260 (owner 2026-12-06, „Pood”)
+    expect(textBoxOf({ type: 'text', w: 260, fontSize: 18 }, 'Pood').w).toBeLessThan(80);
+    expect(textBoxOf({ type: 'text', w: 40, fontSize: 18 }, 'Pood').h).toBe(textBox('Pood', 18, 40).h);
   });
 });
 
