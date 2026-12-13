@@ -16,6 +16,8 @@ import { WhatsNewDialog } from '../../features/guide/WhatsNew.jsx';
 import AnnouncementGate from '../../features/announcements/AnnouncementGate.jsx';
 import { isLearnerAccount } from '../../features/announcements/announcementModel.js';
 import MissingDataGate from '../../features/missing-data/MissingDataGate.jsx';
+import NewsNavItem from '../../features/announcements/NewsNavItem.jsx';
+import NewsPopup from '../../features/announcements/NewsPopup.jsx';
 import useSidebarRail from './useSidebarRail.js';
 import './appShell.css';
 
@@ -163,6 +165,7 @@ export default function AppShell({ approvals = accountApprovalsService, messages
         <div className="sidebar-footer">
           {canSwitch && hasOwnCard ? <button type="button" className="nav-item nav-item--switch" title={railTitle('Vaheta roll')} onClick={() => { setMenuOpen(false); sidebar.onNavigate?.(); if (studentRole) studentRoleNavigation.stop(); else studentRoleNavigation.start(); }}><ArrowLeftRight size={19} /><span className="nav-label">Vaheta roll<small className="nav-hint">{studentRole ? 'tagasi õpetajaks' : 'õpi oma õpilase kaardiga'}</small></span></button> : null}
           {canSwitch && hasOwnCard === false && !studentRole ? <div className="nav-item nav-item--switch is-unavailable" aria-disabled="true" title={railTitle('Vaheta roll')}><ArrowLeftRight size={19} /><span className="nav-label">Vaheta roll<small className="nav-hint">Õpilase kaart puudub — admin seob selle „Seo kontoga” kaudu</small></span></div> : null}
+          <NewsNavItem title={railTitle('Uudised')} onNavigate={() => { setMenuOpen(false); sidebar.onNavigate?.(); }} />
           {showSettings ? <NavLink to={settingsNavigation.to} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`} title={railTitle(settingsNavigation.label)} onClick={sidebar.onNavigate}><settingsNavigation.icon size={19} /><span className="nav-label">{settingsNavigation.label}</span></NavLink> : null}
           <div className="profile-chip">
             <div className="avatar" title={railTitle(user.displayName)}>{initials(user.displayName)}</div>
@@ -178,6 +181,7 @@ export default function AppShell({ approvals = accountApprovalsService, messages
         <LessonInvitationOverlay />
         <GuideBanner user={user} preview={preview} />
         <WhatsNewDialog user={user} preview={preview} />
+        {gated ? <NewsPopup user={user} /> : null}
         {testSessionName() && !preview ? <div className="preview-banner" role="status"><span><strong>Testõpilase seanss: {testSessionName()}</strong><small>Sa oled sisse logitud testõpilasena · administraatoriks naasmiseks logi uuesti sisse</small></span><button onClick={() => { clearTestSession(); signOut(); }}>Lõpeta testseanss</button></div> : null}
         {studentRole && !preview ? <div className="preview-banner" role="status"><span><strong>Sa oled praegu õpilase rollis</strong><small>Sama konto, õpilase õigused · õpetaja menüü on peidus</small></span><button onClick={studentRoleNavigation.stop}>Tagasi õpetajaks</button></div> : null}
         {preview ? <div className="preview-banner" role="status"><span><strong>Vaatad süsteemi kasutajana: {user.displayName || user.email}</strong><small>Read-only tugivaade · administraatori seanss jääb aktiivseks</small></span><button onClick={previewNavigation.close}>Lõpeta vaade</button></div> : null}
