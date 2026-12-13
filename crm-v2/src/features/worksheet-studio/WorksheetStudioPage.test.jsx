@@ -139,7 +139,9 @@ describe('WorksheetStudioPage', () => {
     const toolbar = await screen.findByRole('toolbar', { name: 'Ploki tööriistad' });
     fireEvent.click(within(toolbar).getByRole('button', { name: 'Värv' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Taust: Roheline' }));
-    await waitFor(() => expect(card().getAttribute('style')).toContain('rgb(236, 246, 233)'));
+    // owner 2026-12-13: the card stays white; the tone (kept in the data) colours the number / heading
+    await waitFor(() => expect(card().getAttribute('style')).toContain('--ws-badge: #2f7d4c'));
+    expect(card().getAttribute('style')).toContain('background: rgb(255, 255, 255)');
     fireEvent.click(within(screen.getByRole('toolbar', { name: 'Ploki tööriistad' })).getByRole('button', { name: 'Raam' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Kriipsud' }));
     await waitFor(() => expect(card().className).toContain('frame-dashed'));
