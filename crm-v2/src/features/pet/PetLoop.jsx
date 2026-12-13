@@ -38,7 +38,7 @@ export default function PetLoop({
   user, studentId = '', pet: initialPet, variant = 'home', readOnly = false, lessons = [], submissions = [], homework = [], assignments, words = [], subject = '', pendingHomework = 0, lessonToday = '', material,
   practiceXp = 0, streak = 0, reaction = '', ready = false, ask = null,
   repository = petsService, assignmentsService = homeworkService, courseSheets = lessonWorksheetsService,
-  onPetChange, onMood, now: nowProp,
+  onPetChange, onMood, onXp, now: nowProp,
 }) {
   const [pet, setLocalPet] = useState(initialPet);
   useEffect(() => { setLocalPet(initialPet); }, [initialPet]);
@@ -77,6 +77,8 @@ export default function PetLoop({
   const glad = Boolean(reaction) || done || back || news;
   const mood = glad ? (progress.mood === 'proud' ? 'proud' : 'happy') : progress.mood === 'proud' ? 'proud' : 'calm';
   useEffect(() => { onMood?.(mood); }, [mood, onMood]);
+  // the page's XP pill shows the very number the level is counted from (home „Rada”, 2026-12-13)
+  useEffect(() => { onXp?.(progress.xp); }, [progress.xp, onXp]);
 
   const buy = async () => {
     setBusy(true); setError('');

@@ -1,5 +1,6 @@
 import { CheckCircle2, ChevronDown, ChevronRight, Circle, CircleDot, Lock, PlayCircle, RotateCw } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext.jsx';
 import { Button, Card, EmptyState, ErrorState, LoadingState, PageHeader } from '../../components/ui/index.js';
 import { useAsyncData } from '../../hooks/useAsyncData.js';
@@ -49,6 +50,8 @@ export default function StudentCoursePage({ repository = api }) {
   const [playing, setPlaying] = useState(null);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+  // „Rada” on the home page opens one lesson here: /student/kursus?tund=<lesson id> (its module open, the row in view)
+  const target = useSearchParams()[0].get('tund') || '';
   const student = state.data?.students.find((s) => s.isSelfStudent) || state.data?.students[0] || null;
   const map = useMemo(() => progressMap(state.data?.assignments || []), [state.data]);
   // the same count as „Minu areng”: a lesson held with the teacher is done
@@ -68,11 +71,18 @@ export default function StudentCoursePage({ repository = api }) {
   const retry = nextView?.result.submitted && !nextView.result.passed ? nextView.result.weakest : null;
   const firstLocked = own ? own.modules.flatMap((module) => module.lessons).find((lesson) => lesson.locked)?.id : '';
 
+  const targetShown = Boolean(target) && view.modules.some((module) => module.lessons.some((lesson) => lesson.id === target));
+  useEffect(() => {
+    if (!targetShown || state.loading) return;
+    globalThis.document?.getElementById(`tund-${target}`)?.scrollIntoView?.({ block: 'center' });
+  }, [targetShown, target, state.loading]);
+
   if (state.loading) return <LoadingState label="Laen kursust…" />;
   if (state.error) return <ErrorState message={state.error.message || String(state.error)} onRetry={state.reload} />;
   if (!student || !shown) return <div className="page-content"><EmptyState title="Kursust veel ei ole" description="Kui õpetaja määrab sinu taseme, ilmub kursus siia." /></div>;
   // the module with the next lesson opens by itself; when it is not on the page (variant C), the latest opened one
-  const defaultModule = (view.modules.find((module) => module.lessons.some((lesson) => lesson.id === next?.id)) || view.modules.at(-1))?.key;
+  const defaultModule = ((targetShown ? view.modules.find((module) => module.lessons.some((lesson) => lesson.id === target)) : null)
+    || view.modules.find((module) => module.lessons.some((lesson) => lesson.id === next?.id)) || view.modules.at(-1))?.key;
 
   // again: a new try of a sheet already done — the try begun and not finished, else a new copy (the best result counts)
   const open = async (lesson, phase, again = false) => {
@@ -115,13 +125,13 @@ export default function StudentCoursePage({ repository = api }) {
           const progress = lessonProgress(lesson.id, map);
           const title = <span className="course-lesson__title">{lesson.number ? `${lesson.number}. ` : ''}{lesson.title}</span>;
           if (lesson.locked) {
-            return <li key={lesson.id} className="is-locked">{title}<Lock size={15} aria-label="Lukus" className="course-lesson__lock" />
+            return <li key={lesson.id} id={`tund-${lesson.id}`} className={`is-locked${lesson.id === target ? ' is-target' : ''}`}>{title}<Lock size={15} aria-label="Lukus" className="course-lesson__lock" />
               {lesson.id === firstLocked ? <p className="course-lesson__locktext">{LOCK_ET}<span lang="ru"> · {LOCK_RU}</span></p> : null}</li>;
           }
           const result = own ? lesson.result : null;
           const badge = result && result.pct !== null ? <span className={`course-lesson__pct ${lesson.done ? 'is-ok' : 'is-low'}`}>{lesson.done ? '✓ ' : ''}{result.pct} %</span>
             : own && lesson.done ? <span className="course-lesson__pct is-ok">✓</span> : null;
-          return <li key={lesson.id} className={lesson.id === next?.id ? 'is-next' : ''}>{title}{badge}
+          return <li key={lesson.id} id={`tund-${lesson.id}`} className={`${lesson.id === next?.id ? 'is-next' : ''}${lesson.id === target ? ' is-target' : ''}`}>{title}{badge}
             <span className="course-phases">{progress.phases.map((phase) => {
               const Icon = ICON[phase.status];
               const can = phase.assignment || lesson.passed;

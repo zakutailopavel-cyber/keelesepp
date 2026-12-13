@@ -124,3 +124,19 @@ describe('courseLessons', () => {
     expect(courseLessons([{ id: 'old' }]).map((lesson) => lesson.id)).toEqual(['old']);
   });
 });
+
+describe('StudentCoursePage — a lesson opened from the home page\'s „Rada” (?tund=)', () => {
+  it('opens the module of that lesson and marks its row', async () => {
+    const lessons = [1, 2, 3, 4].map((n) => ({ id: `b1b2-00${n}`, type: 'lesson', level: 'B2', curriculumId: 'est-b1-b2-roadmap-v1', subject: 'Eesti keel', roadmapManaged: true, roadmapLessonId: `b1b2-00${n}`,
+      roadmapModuleId: `b1b2-module-0${n < 3 ? 1 : 2}`, roadmapModuleNumber: n < 3 ? 1 : 2, roadmapModuleTitle: n < 3 ? 'Esimene' : 'Teine', topic: `0${n < 3 ? 1 : 2}. ${n < 3 ? 'Esimene' : 'Teine'}`, roadmapLessonNumber: n, order: n, title: `Teema ${n}` }));
+    const repository = {
+      students: async () => [{ id: 'c1', level: 'B1', targetLevel: 'B2', isSelfStudent: true }], curriculum: async () => lessons, assignments: async () => [], lessons: async () => [],
+      sheets: async () => [], start: async () => null,
+    };
+    const { container } = render(<MemoryRouter initialEntries={['/student/kursus?tund=b1b2-003']}><AuthContext.Provider value={{ user: { uid: 'u1', roles: ['student'] } }}><StudentCoursePage repository={repository} /></AuthContext.Provider></MemoryRouter>);
+    // without the link the first module (the next lesson's) would be the open one
+    await waitFor(() => expect(container.querySelector('#tund-b1b2-003')).not.toBeNull());
+    expect(container.querySelector('#tund-b1b2-003')).toHaveClass('is-target', 'is-locked');
+    expect(container.querySelector('#tund-b1b2-002')).toBeNull();
+  });
+});

@@ -1,4 +1,4 @@
-import { CalendarClock, CalendarDays, Check, ChevronDown, ChevronRight, Flame, Languages, ListTodo, Megaphone, MessageSquareText, PawPrint, PenLine, Play, Sparkles, SpellCheck, TrendingUp, WalletCards } from 'lucide-react';
+import { CalendarClock, CalendarDays, Check, ChevronDown, ChevronRight, Flame, Languages, ListTodo, Megaphone, MessageSquareText, PawPrint, PenLine, Play, Sparkles, SpellCheck, TrendingUp, Video, WalletCards } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext.jsx';
@@ -15,17 +15,18 @@ import { announcementsService } from '../../services/firebase/announcements.js';
 import { isAbsenceOnly, requestFor } from '../calendar/rescheduleModel.js';
 import RescheduleDialog from './RescheduleDialog.jsx';
 import { readDone } from '../self-study/reviewStore.js';
-import { courseCatalog, selfStudyNext } from '../self-study/selfStudyNext.js';
+import { selfStudyNext } from '../self-study/selfStudyNext.js';
 import { libraryService } from '../../services/firebase/library.js';
+import { loadNewsFonts } from '../announcements/articles/newsFonts.js';
 import PetLoop from '../pet/PetLoop.jsx';
 import { petNeeds } from '../pet/petCare.js';
 import { langOf } from '../pet/petLoop.js';
+import { petProgress } from '../pet/petModel.js';
 import { petRequest } from '../pet/petRequest.js';
 import { nextLesson as firstLessonAhead } from '../pet/petLife.js';
 import { studentMonologuesService } from '../../services/firebase/studentMonologues.js';
 import { monologueLevel, monologueTask } from '../monologue/monologueModel.js';
-import { LESSON_SIZE } from '../practice/engine/lesson.js';
-import { DAILY_XP_CAP, weekOf } from '../practice/progress.js';
+import { weekOf } from '../practice/progress.js';
 import { sentencesAvailable } from '../practice/studentPractice.js';
 import { usePracticeProgress } from '../practice/usePracticeProgress.js';
 import { occurrencesForDates, shiftDate, toIsoDate } from '../calendar/calendarView.js';
@@ -37,11 +38,14 @@ import RecordingConsentPrompt from '../lesson-recording/RecordingConsentPrompt.j
 import { useStudentWords } from '../vocabulary/useStudentWords.js';
 import SubjectSwitcher from './SubjectSwitcher.jsx';
 import { itemSubject, onlySubject, subjectsOf } from './subjects.js';
-import { dailyPlan } from '../vocabulary/dailyReview.js';
-import { feedbackSeenAt, homeNotes, homeSections, newFeedback, nextStep, ownWords, PRACTICE_PATH, todaySteps } from './nextStep.js';
+import { feedbackSeenAt, homeNotes, homeSections, newFeedback, PRACTICE_PATH, todaySteps } from './nextStep.js';
+import CoursePath from './CoursePath.jsx';
+import { loadCourseCatalog } from './courseCatalogCache.js';
+import { coursePath } from './coursePath.js';
 import WeekDots from './WeekDots.jsx';
 import LessonSoonPrefetch from '../live-classroom/LessonSoonPrefetch.jsx';
 import './studentHome.css';
+import './studentPath.css';
 import { StudentTranslationLanguage } from './TranslationLanguageCard.jsx';
 
 function unique(items) {
@@ -70,7 +74,7 @@ function lessonWhen(lesson, today) {
 const NOTE_ICON = { feedback: MessageSquareText, announcement: Megaphone, invoice: WalletCards, availability: CalendarClock };
 const SECTION_ICON = { tasks: ListTodo, words: Languages, mistakes: SpellCheck, boards: PenLine, progress: TrendingUp };
 
-// while the first data loads: the greeting, the next step beside the pet, the week and the short rows
+// while the first data loads: the pills, the pet's box and the path
 function StudentHomeSkeleton() {
   return <SkeletonScreen className="page-content sh-page" label="Laen sinu õpinguid…">
     <Skeleton lines={1} className="skeleton--heading" />
@@ -141,7 +145,7 @@ export default function StudentDashboardPage({
     const requests = await Promise.resolve().then(() => changeRequests?.listForStudents?.(studentIds) || []).catch(() => []);
     // a self-study card: the course, so „Kursus” names the same next lesson as „Minu kursus” (owner 2026-12-13)
     const catalog = students.some((student) => student.isSelfStudent)
-      ? await Promise.resolve().then(() => curriculumRepository?.listCurriculum?.()).then((list) => (list ? courseCatalog(list) : null)).catch(() => null) : null;
+      ? await Promise.resolve().then(() => loadCourseCatalog(curriculumRepository)).catch(() => null) : null;
     const monologue = monologueCard && Array.isArray(monologues) ? monologueTask({ student: monologueCard, monologues }) : null;
     return {
       pet: pet || null, sheets, students, homework, submissions, schedule: unique(scheduleLists.flat()), invoices: unique(invoiceLists.flat()), lessons: unique(lessonLists.flat()), requests,
@@ -166,14 +170,26 @@ export default function StudentDashboardPage({
   // „Minu vead” practised today (this device or the account), and today's „Harjuta” progress (practice/progress.js)
   const reviewedToday = readDone(user?.uid).errors?.date === today || user?.profile?.practice?.errorsDate === today;
   const practice = usePracticeProgress(user, { readOnly: Boolean(preview), ...(practiceService ? { service: practiceService } : {}) });
+  // „Rada” (owner 2026-12-13, mockup B): the course map of every card, read AFTER the first screen is drawn and kept in
+  // this browser for half a day (courseCatalogCache.js) — the home page does not wait for the whole Õppevara
+  const [lateCatalog, setLateCatalog] = useState(undefined);
+  const wantCatalog = Boolean(state.data?.students.length) && !state.data.catalog;
+  useEffect(() => {
+    if (!wantCatalog) return undefined;
+    let live = true;
+    Promise.resolve().then(() => loadCourseCatalog(curriculumRepository)).then((catalog) => { if (live) setLateCatalog(catalog || null); }).catch(() => { if (live) setLateCatalog(null); });
+    return () => { live = false; };
+  }, [curriculumRepository, wantCatalog]);
+  // the public site's fonts (Onest, Caveat) for the new look of this page
+  useEffect(() => { loadNewsFonts(); }, []);
+  const [petXp, setPetXp] = useState(null);
   if (state.loading) return <StudentHomeSkeleton />;
   if (state.error) return <ErrorState message={state.error.message} onRetry={state.reload} />;
 
   const { students, submissions, invoices, sheets, pet } = state.data;
-  const greeting = <h1 className="sh-hello">Tere, {firstName(user.displayName)}!</h1>;
-  const hello = <header className="sh-top">{greeting}{practice.streak ? <span className="sh-streak" title="Õppimise päevi järjest"><Flame size={17} aria-hidden="true" /> {practice.streak} {practice.streak === 1 ? 'päev' : 'päeva'}</span> : null}</header>;
+  const name = firstName(user.displayName);
   if (!students.length) {
-    return <div className="page-content sh-page"><div className="sh">{hello}<Card><EmptyState title="Õpilase profiil ei ole kontoga seotud" description="Palu administraatoril siduda õpilase kaart sinu kontoga. Nime või e-posti põhjal profiili automaatselt ei seostata." /></Card></div></div>;
+    return <div className="page-content sh-page"><div className="sh"><header className="sh-top"><h1 className="sh-hello">Tere, {name}!</h1></header><Card><EmptyState title="Õpilase profiil ei ole kontoga seotud" description="Palu administraatoril siduda õpilase kaart sinu kontoga. Nime või e-posti põhjal profiili automaatselt ei seostata." /></Card></div></div>;
   }
 
   const studentMap = new Map(students.map((student) => [student.id, student]));
@@ -187,87 +203,89 @@ export default function StudentDashboardPage({
   const nextRequest = requestFor(state.data.requests, lessonAhead);
   const cancelRequest = async () => { try { await changeRequests.cancel(nextRequest.id); } finally { state.reload(); } };
 
-  // the one decider (nextStep.js): with the monologue and practice; practice leads to the „Harjuta” tab
+  // the one decider (nextStep.js): the day's practice and the teacher's next task, exactly as „Harjuta” shows them
   const tasks = state.data.tasks;
   const main = students.find((student) => !student.isSelfStudent) || students[0];
   const sentences = sentencesAvailable({ student: main, lessons: state.data.lessons, words });
   const courseNext = selfStudyNext({ students, catalog: state.data.catalog, assignments: sheets, lessons: state.data.lessons });
-  const step = nextStep({ occurrences, homework, assignments, tasks, words, sentences, courseNext, done: practice.today.done, today });
-  // the day's practice and the teacher's next task, exactly as „Harjuta” shows them (todaySteps)
   const plan = todaySteps({ occurrences: occurrences.filter((item) => item.occurrenceDate <= shiftDate(today, 1)), homework, assignments, submissions, tasks, words, sentences, selfStudent: students.some((student) => student.isSelfStudent), courseNext, done: practice.today.done, today });
   const sections = homeSections({ homework, assignments, submissions, tasks, words, mistakesDoneToday: reviewedToday, done: practice.today.done, today });
   const upcoming = occurrences.filter((item) => item.status !== 'Tühistatud').slice(0, 5);
   // one progress meter: the pet's level counts the practice XP; the streak is days with a „Harjuta” step done
   const { streak } = practice;
-  const learnDays = practice.practice.learnDays || [];
-  const week = weekOf(learnDays, today);
+  const week = weekOf(practice.practice.learnDays || [], today);
   const offerPet = !preview && !pet?.optedOut && !pet?.kind;
   const unpaid = invoices.filter((invoice) => invoice.status !== 'Tühistatud' && invoiceBalanceCents(invoice) > 0);
   const unpaidCents = unpaid.reduce((sum, invoice) => sum + invoiceBalanceCents(invoice), 0);
   const notes = homeNotes({ feedback: newFeedback(submissions, feedbackSeenAt(user.uid)), announcements: preview ? [] : pendingNotes, unpaidCents, money });
 
-  // the first screen (owner 2026-11-28, mockup 1): ONE big step. While the day's practice waits it is „Tänane harjutus”
-  // (how much, about how long, XP, the day of the streak); otherwise the one next step of nextStep.js as before.
-  const practiceNext = step.key === 'review' || step.key === 'sentences';
-  const wordStep = plan.steps.find((item) => item.key === 'words');
-  const sentenceStep = plan.steps.find((item) => item.key === 'sentences');
-  // „N sõna” counts words; XP is one per card (a word can come both ways round)
-  const wordPlan = wordStep?.state === 'todo' ? dailyPlan(ownWords(words), { today }) : null;
-  const wordCount = wordPlan?.words.length || 0;
-  const cardCount = wordPlan?.count || 0;
-  const sentencesLeft = sentenceStep?.state === 'todo';
-  const practiceParts = [wordCount ? `${wordCount} sõna` : '', sentencesLeft ? (wordCount ? 'laused' : 'Laused ja grammatika') : ''].filter(Boolean).join(' ja ');
-  const practiceMinutes = Math.max(1, plan.steps.filter((item) => item.state === 'todo' && item.key !== 'course').reduce((sum, item) => sum + item.minutes, 0));
-  const xpLeft = Math.max(0, Math.min(DAILY_XP_CAP - practice.today.xp, cardCount + (sentencesLeft ? LESSON_SIZE : 0)));
-  const streakDay = learnDays.includes(today) ? streak : streak + 1;
-  const begun = plan.steps.some((item) => item.state === 'done');
+  // the fixed bar „Tänane harjutus” (mockup B): the day's words and sentences of „Harjuta”, never the course step
+  const drills = plan.steps.filter((item) => item.key !== 'course');
+  const drillsTodo = drills.filter((item) => item.state === 'todo');
+  const practiceMinutes = Math.max(1, drillsTodo.reduce((sum, item) => sum + item.minutes, 0));
+  const practiceDone = !drillsTodo.length && drills.some((item) => item.state === 'done');
+  const practiceEmpty = !drillsTodo.length && !practiceDone;
+  const begun = drillsTodo.length > 0 && drills.some((item) => item.state === 'done');
+  const weekText = `${week.done}/${week.goal} päeva sel nädalal`;
   // the pet's one request of the day: the day's practice itself (petRequest.js), with „Kõht”
   const hasPet = Boolean(pet?.kind && !pet.optedOut);
   const ask = hasPet ? petRequest({ plan, words, today, lang: langOf(chosen || main?.subject || ''), needs: petNeeds({ words, homework: state.data.homework, submissions, lessons: state.data.lessons, playedAt: pet.playedAt }) }) : null;
   const task = plan.task;
-  const planOpen = step.to === '#tunniplaan' || Boolean(nextRequest);
+  const live = plan.live;
+  // „Rada”: the same course, next lesson and locks as „Minu kursus” (coursePath.js)
+  const catalog = state.data.catalog || lateCatalog || null;
+  const path = catalog ? coursePath({ students, catalog, assignments: sheets, lessons: state.data.lessons }) : null;
+  const pathLoading = !catalog && wantCatalog && lateCatalog === undefined;
+  const xp = petXp ?? petProgress({ lessons: state.data.lessons, submissions, homework: state.data.homework, words, practiceXp: practice.xp }).xp;
 
-  return <div className="page-content sh-page"><div className="sh">
-    {hello}
+  return <div className="page-content sh-page kb-page"><div className="sh kb">
+    {/* mockup B „Rada” (owner 2026-12-13): pills, the pet's blue box, the teacher's task, the path; the day's practice is the bar */}
+    <header className="kb-top">
+      {hasPet ? <h1 className="sr-only">Tere, {name}!</h1> : null}
+      <ul className="kb-pills" aria-label="Minu seis">
+        <li className="kb-pill" title="Õppimise päevi järjest"><Flame size={16} aria-hidden="true" /> {streak}<span className="sr-only"> päeva järjest</span></li>
+        <li className="kb-pill" title="Kogutud punktid"><Sparkles size={15} aria-hidden="true" /> {xp} XP</li>
+        <li><Link className="kb-pill" to="/student/kursus">{path ? `${path.course.label} · tund ${path.position}/${path.total}` : 'Minu kursus'}</Link></li>
+      </ul>
+    </header>
     {!preview?.studentId ? <RecordingConsentPrompt students={students} user={user} role="student" {...(consentService ? { service: consentService } : {})} /> : null}
     <SubjectSwitcher subjects={subjects} value={subject} onChange={setSubject} label="Minu õppeained" />
+    {live ? <Link className="kb-live" to="/live-classroom">
+      <Video size={22} aria-hidden="true" />
+      <span><b>{live.started ? 'Tund käib praegu' : `Tund algab kell ${live.time}`}</b>{live.teacher ? <small>{live.teacher}</small> : null}</span>
+      <em>Ava tund</em>
+    </Link> : null}
 
-    {/* the first screen (owner 2026-11-28, mockup 1): one big step, the pet's one request, the week; the rest is short */}
-    <div className="sh-hero">
-      <div className="sh-main">
-        {practiceNext ? <section className="sh-step sh-step--practice" aria-label="Järgmine samm">
-          <small>Järgmine samm <span lang="ru">· следующий шаг</span></small>
-          <strong>Tänane harjutus</strong>
-          <span>{practiceParts} · umbes {practiceMinutes} {practiceMinutes === 1 ? 'minut' : 'minutit'}</span>
-          <p className="sh-step__chips">
-            {xpLeft ? <span><Sparkles size={15} aria-hidden="true" /> kuni +{xpLeft} XP</span> : null}
-            <span><Flame size={15} aria-hidden="true" /> {streakDay}. päev järjest</span>
-          </p>
-          <Link to={`${PRACTICE_PATH}?alusta=1`}><Play size={18} aria-hidden="true" /> {begun ? 'Jätka' : 'Alusta'}</Link>
-        </section> : <section className={`sh-step ${step.key === 'done' ? 'is-done' : ''}`} aria-label="Järgmine samm">
-          <small>Järgmine samm <span lang="ru">· следующий шаг</span></small>
-          <strong>{step.title}</strong>
-          <span>{step.detail}</span>
-          {step.to.startsWith('#') ? <a href={step.to}>{step.button} <ChevronRight size={17} aria-hidden="true" /></a> : <Link to={step.to}>{step.button} <ChevronRight size={17} aria-hidden="true" /></Link>}
-        </section>}
-        <section className="sh-week" aria-label="See nädal">
-          <header><h2>See nädal</h2><span>eesmärk: {week.goal} päeva · tehtud {week.done}</span></header>
-          <WeekDots week={week} />
-        </section>
+    <div className="kb-grid">
+      <div className="kb-main">
+        <div className="kb-hero">
+          {hasPet ? <PetLoop user={user} studentId={students[0].id} pet={pet} readOnly={Boolean(preview)} lessons={state.data.lessons} submissions={submissions} homework={state.data.homework} assignments={sheets} words={words} subject={chosen || students[0].subject || ''}
+            practiceXp={practice.xp} streak={streak} ask={ask} repository={petRepository} onXp={setPetXp} />
+            : offerPet ? <Link className="kb-hero__box" to="/student/lemmik"><i><PawPrint size={44} aria-hidden="true" /></i><span><h1>Tere, {name}!</h1><strong>Vali endale sõber</strong><small>Õppesõber kasvab koos sinuga</small></span></Link>
+              : <div className="kb-hero__box"><span><h1>Tere, {name}!</h1><small className="kb-hand">{practiceDone ? 'tänane harjutus on tehtud' : `täna ${practiceMinutes} minutit — ja päev on tehtud`}</small></span></div>}
+        </div>
+
+        {/* the teacher's next task, above the path: one row, „Ava” opens that very task (the one order of nextStep.js) */}
+        {task ? <section className="kb-task" aria-label="Õpetaja ülesanne">
+          <ListTodo size={22} aria-hidden="true" />
+          <span><b>Õpetaja ülesanne{task.kind === 'overdue' ? ' · hilinenud' : task.due ? ` · tähtaeg ${dateLabel(task.due)}` : ''}</b><small>{task.title}</small></span>
+          <Link className="kb-btn kb-btn--small" to={task.to}>Ava</Link>
+          {task.count > 1 ? <Link className="kb-task__more" to="/homework">+{task.count - 1} veel <ChevronRight size={15} aria-hidden="true" /></Link> : null}
+        </section> : null}
+
+        <CoursePath path={path} loading={pathLoading} when={lessonAhead ? lessonWhen(lessonAhead, today) : ''} />
       </div>
-      <div className="sh-side">
-        {hasPet ? <PetLoop user={user} studentId={students[0].id} pet={pet} readOnly={Boolean(preview)} lessons={state.data.lessons} submissions={submissions} homework={state.data.homework} assignments={sheets} words={words} subject={chosen || students[0].subject || ''}
-          practiceXp={practice.xp} streak={streak} ask={ask} repository={petRepository} /> : null}
-        {offerPet ? <Link className="sh-pet" to="/student/lemmik"><i style={{ display: 'grid', placeItems: 'center' }}><PawPrint size={40} aria-hidden="true" /></i><span><strong>Vali endale sõber</strong><small>Õppesõber kasvab koos sinuga</small></span></Link> : null}
 
-        {/* what the teacher gave and the next lesson: one short row each (nothing is lost: the rows open the same pages / lines) */}
-        <section className="sh-rows" aria-label="Õpetaja ja tunnid">
-          {task ? <Link className="sh-row" to="/homework">
-            <ListTodo size={20} aria-hidden="true" />
-            <span><b>Õpetaja ülesanne</b> <small>· {task.kind === 'overdue' ? 'hilinenud' : task.due ? `tähtaeg ${dateLabel(task.due)}` : task.title}</small></span>
-            <em aria-label={`${task.count} ootel`}>{task.count}</em>
-          </Link> : null}
-          <details className="sh-plan" id="tunniplaan" open={planOpen || undefined}>
+      <div className="kb-side">
+        <section className={`kb-bar${practiceDone ? ' is-done' : ''}`} aria-label="Tänane harjutus">
+          <span><b>Tänane harjutus</b><small>{practiceDone ? 'Tehtud ✓ · homme jälle' : practiceEmpty ? weekText : `${practiceMinutes} min · ${weekText}`}</small></span>
+          {practiceDone ? <i className="kb-bar__ok"><Check size={22} strokeWidth={3} aria-hidden="true" /></i>
+            : <Link className="kb-btn" to={practiceEmpty ? PRACTICE_PATH : `${PRACTICE_PATH}?alusta=1`}>{practiceEmpty ? null : <Play size={15} fill="currentColor" aria-hidden="true" />}{practiceEmpty ? 'Ava' : begun ? 'Jätka' : 'Alusta'}</Link>}
+        </section>
+
+        {/* the next lesson with the teacher: one short row (it opens the same lines as before) */}
+        <section className="sh-rows" aria-label="Tunnid õpetajaga">
+          <details className="sh-plan" id="tunniplaan" open={Boolean(nextRequest) || undefined}>
             <summary className="sh-row">
               <CalendarDays size={20} aria-hidden="true" />
               <span><b>Järgmine tund</b> <small>· {lessonAhead ? <>{lessonWhen(lessonAhead, today)}{subjects.length > 1 ? ` · ${itemSubject(lessonAhead, studentOf(lessonAhead))}` : ''}</> : 'tunde ei ole plaanis'}</small></span>
@@ -293,31 +311,36 @@ export default function StudentDashboardPage({
             </div> : null}
           </details>
         </section>
+
+        <section className="sh-week" aria-label="See nädal">
+          <header><h2>See nädal</h2><span>eesmärk: {week.goal} päeva · tehtud {week.done}</span></header>
+          <WeekDots week={week} />
+        </section>
+
+        {notes.length ? <ul className="sh-notes" aria-label="Sulle on uudiseid">{notes.map((note) => {
+          if (note.key === 'invoice') return <InvoiceNote key={note.key} note={note} invoices={unpaid} readOnly={Boolean(preview)} {...(paymentsApi ? { api: paymentsApi } : {})} />;
+          const Icon = NOTE_ICON[note.key];
+          return <li key={note.key}><Link to={note.to}><Icon size={17} aria-hidden="true" /> {note.text} <ChevronRight size={15} aria-hidden="true" /></Link></li>;
+        })}</ul> : null}
+
+        {/* everything else stays one tap away, folded: one short row per section with a small count */}
+        <details className="sh-more">
+          <summary>Kõik muu: sõnad, vead, areng <ChevronDown size={18} aria-hidden="true" /></summary>
+          <section className="sh-sections" aria-label="Minu õppimine">
+            <ul>{sections.map((item) => {
+              const Icon = SECTION_ICON[item.key];
+              return <li key={item.key} className={item.done ? 'is-done' : ''}><Link to={item.to}>
+                <Icon size={18} aria-hidden="true" />
+                <b>{item.label}</b>
+                <small>{item.detail}</small>
+                {item.count ? <em>{item.count}</em> : item.done ? <Check size={16} className="sh-sections__done" aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
+              </Link></li>;
+            })}</ul>
+          </section>
+          {main ? <StudentTranslationLanguage key={main.id} student={main} readOnly={Boolean(preview)} /> : null}
+        </details>
       </div>
     </div>
-
-    {notes.length ? <ul className="sh-notes" aria-label="Sulle on uudiseid">{notes.map((note) => {
-      if (note.key === 'invoice') return <InvoiceNote key={note.key} note={note} invoices={unpaid} readOnly={Boolean(preview)} {...(paymentsApi ? { api: paymentsApi } : {})} />;
-      const Icon = NOTE_ICON[note.key];
-      return <li key={note.key}><Link to={note.to}><Icon size={17} aria-hidden="true" /> {note.text} <ChevronRight size={15} aria-hidden="true" /></Link></li>;
-    })}</ul> : null}
-
-    {/* everything else stays one tap away, folded: one short row per section with a small count */}
-    <details className="sh-more">
-      <summary>Kõik muu: sõnad, vead, areng <ChevronDown size={18} aria-hidden="true" /></summary>
-      <section className="sh-sections" aria-label="Minu õppimine">
-        <ul>{sections.map((item) => {
-          const Icon = SECTION_ICON[item.key];
-          return <li key={item.key} className={item.done ? 'is-done' : ''}><Link to={item.to}>
-            <Icon size={18} aria-hidden="true" />
-            <b>{item.label}</b>
-            <small>{item.detail}</small>
-            {item.count ? <em>{item.count}</em> : item.done ? <Check size={16} className="sh-sections__done" aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
-          </Link></li>;
-        })}</ul>
-      </section>
-      {main ? <StudentTranslationLanguage key={main.id} student={main} readOnly={Boolean(preview)} /> : null}
-    </details>
     {rescheduling && lessonAhead ? <RescheduleDialog lesson={lessonAhead} student={studentMap.get(lessonAhead.studentId) || students[0]} user={user} role="student"
       busy={occurrences.slice(0, 6).map((item) => ({ date: item.occurrenceDate, time: item.time, duration: item.duration }))} requests={changeRequests}
       onClose={() => setRescheduling(false)} onSent={() => { setRescheduling(false); state.reload(); }} /> : null}

@@ -66,7 +66,7 @@ const begun = (entry) => entry.status === 'done' || (entry.assignment?.status &&
   || Object.keys(entry.assignment?.answers || {}).length > 0;
 // the course's main line: the id ends in a number (b1b2-006); side modules (b1b2-k01 „Käänete kordamine”, a2b1-s03)
 // are extra sheets the teacher gives by hand and never the next lesson of the course
-const isMainLine = (lesson) => /-\d+$/.test(String(lesson?.id || ''));
+export const isMainLine = (lesson) => /-\d+$/.test(String(lesson?.id || ''));
 
 /**
  * Where to go on in the shown course (owner 2026-12-10: „не начинать с незаконченных уроков ниже”, the module by the
