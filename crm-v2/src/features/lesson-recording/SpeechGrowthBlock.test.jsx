@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { SpeechGrowthView } from './SpeechGrowthBlock.jsx';
 import KokkuvoteTab from '../students/KokkuvoteTab.jsx';
@@ -42,7 +42,9 @@ describe('SpeechGrowthBlock („Kõne areng”)', () => {
     expect(screen.getByRole('heading', { name: 'Kursuse siht · A2→B1' })).toBeInTheDocument();
     expect(document.querySelectorAll('.speech-level__rows li')).toHaveLength(6);
     expect(document.querySelectorAll('.speech-level__pt')).toHaveLength(4);
-    expect(screen.getByText(/^Taset tõstsid/)).toBeInTheDocument();
+    // the same sentence is also in „Õpilase pilt” at the top of the tab: here the one in „Kõne areng”
+    const growth = screen.getByRole('heading', { name: 'Kõne areng' }).closest('section');
+    expect(within(growth).getByText(/^Taset tõstsid/)).toBeInTheDocument();
     expect(screen.getByText(/mitte eksam/)).toBeInTheDocument();
     unmount();
     render(<MemoryRouter><KokkuvoteTab student={fx.student} lessons={fx.lessons} user={user} isAdmin={false} repository={repository} now={fx.now} /></MemoryRouter>);

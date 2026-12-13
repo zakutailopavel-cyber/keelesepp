@@ -102,3 +102,16 @@
   .lt-node__card { padding: 12px 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .lt-fold__toggle svg { transition: none; } }
+
+/* the queue (owner 2026-12-11, sheetQueue.js): a sheet's state on its card, „Järgmisena” locked, „Arhiiv” */
+.lt-state { padding: 0 7px; border-radius: var(--radius-pill); background: var(--surface-soft); color: var(--ink); font-weight: 600; }
+.lt-state.is-started { background: var(--green-soft); color: var(--green-text); }
+.lt-locked { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.lt-locked li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border: 1px dashed var(--border); border-radius: 12px; background: var(--surface); color: var(--muted); }
+.lt-locked__icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--surface-soft); color: var(--muted); }
+.lt-locked__title { flex: 1; min-width: 0; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.lt-locked__title small { color: var(--muted); font-weight: 400; }
+.lt-locked__due { flex: none; font-size: .8rem; }
+.lt-locked li.lt-locked__more { justify-content: center; border-style: dotted; font-weight: 600; }
+.lt-queue .lt-fold__hint { margin: 8px 0 0; }
+.lt-archive { display: grid; gap: 8px; }

@@ -9,19 +9,29 @@ describe('courseChoice', () => {
   it('A2 towards B1 opens the B1 course, as „Minu areng” says, and offers no children\'s course to a 9th-grader', () => {
     const choice = courseChoice({ level: 'A2', targetLevel: 'B1', grade: '9. klass', subject: 'Eesti keel' }, levels);
     expect(choice.current.key).toBe('B1');
-    expect(keys(choice)).toEqual(['A2', 'B1']);
+    expect(keys(choice)).toEqual(['B1']);
   });
 
-  it('a level reached opens that level; a card without a target goes to the next one', () => {
-    expect(courseChoice({ level: 'B2', targetLevel: 'B2' }, levels).current.key).toBe('B2');
+  it('courses are transitions: a card opens the course AFTER its level, also when the target is reached or below', () => {
     expect(courseChoice({ level: 'B1' }, levels).current.key).toBe('B2');
+    expect(courseChoice({ level: 'B1', targetLevel: 'B1' }, levels).current.key).toBe('B2');
+    expect(courseChoice({ level: 'B2', targetLevel: 'B2' }, levels).current.key).toBe('C1');
+    expect(courseChoice({ level: 'B2', targetLevel: 'B1' }, levels).current.key).toBe('C1');
+    expect(keys(courseChoice({ level: 'B2', targetLevel: 'C1' }, levels))).toEqual(['C1']);
+    // no C2 course: a C1 card keeps the C1 course
+    expect(courseChoice({ level: 'C1', targetLevel: 'C1' }, levels).current.key).toBe('C1');
+  });
+
+  it('the course of the level he already has is not offered, nor a „B1 …” special course to a B1 card', () => {
+    const withSpecial = [...levels, level('B1 noorkeele õppija'), level('B1 eksperimentaalkursus')];
+    expect(keys(courseChoice({ level: 'B1', targetLevel: 'B2' }, withSpecial))).toEqual(['B2']);
   });
 
   it('English goes by the English course, a second subject of the card is offered too', () => {
     expect(courseChoice({ level: 'A2', targetLevel: 'B1', subject: 'Inglise keel' }, levels).current.key).toBe('English B1');
     const both = courseChoice({ level: 'A2', targetLevel: 'B1', subject: 'Eesti keel', enrollments: [{ subject: 'Eesti keel', level: 'A2' }, { subject: 'Inglise keel', level: 'A2' }] }, levels);
     expect(both.current.key).toBe('B1');
-    expect(keys(both)).toEqual(['A2', 'B1', 'English A2', 'English B1']);
+    expect(keys(both)).toEqual(['B1', 'English B1']);
   });
 
   it('a course named by the card\'s own level opens: a child, a school grade', () => {
@@ -29,8 +39,10 @@ describe('courseChoice', () => {
     expect(courseChoice({ level: '9. klass', subject: 'Emakeel' }, levels).current.key).toBe('9. klass emakeel');
   });
 
-  it('a course he already has work in stays reachable', () => {
-    expect(keys(courseChoice({ level: 'B1', targetLevel: 'B2' }, levels, new Set(['A2-1'])))).toEqual(['A2', 'B1', 'B2']);
+  it('a course below his level stays reachable only when he has work in it, and never opens first', () => {
+    const choice = courseChoice({ level: 'B1', targetLevel: 'B2' }, levels, new Set(['A2-1']));
+    expect(keys(choice)).toEqual(['A2', 'B2']);
+    expect(choice.current.key).toBe('B2');
   });
 
   it('no matching course: everything except the children\'s courses for a pupil above grade 3', () => {

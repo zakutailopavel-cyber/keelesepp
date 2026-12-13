@@ -10,6 +10,7 @@ import { paperMeasured, paperWorkPayload } from '../../features/homework/paperWo
 import { fileToJpegBlob } from '../../features/worksheet-studio/engine/image.js';
 import { effectiveScore, loadScoreChecker, needsScoreCheck, scoreCheckerLoaded, scorePct } from '../../features/worksheet-studio/engine/storedScore.js';
 import { localDate } from '../../utils/localDate.js';
+import { duplicatedBlockDoc, movedBlockDoc, singleBlockDoc, toggledIds, withoutBlockAnswers } from '../../features/worksheet-studio/liveBlockOps.js';
 
 // Student-scoped reads (homework, worksheetAssignments, exerciseResults) are checked per student card by the rules
 // (staffCanAccessStudent: one get() per card + the teacher's profile + securityMigrations). Firestore allows at most 10
@@ -160,6 +161,23 @@ function withPhase(title, data) {
   const own = typeof data.worksheetDoc?.meta?.phaseLabel === 'string' ? data.worksheetDoc.meta.phaseLabel.trim() : '';
   const label = own || PHASE_LABEL[phase] || '';
   return label && !String(title).includes(label) ? `${title} · ${label}` : title;
+}
+
+// one change of a student's copy of the sheet in a transaction (never on a handed-in sheet)
+async function changeSheet(assignmentId, change) {
+  if (!assignmentId) throw new Error('Töölehte ei leitud.');
+  const { db } = requireFirebaseClient();
+  const ref = doc(db, 'worksheetAssignments', assignmentId);
+  return runTransaction(db, async (transaction) => {
+    const snapshot = await transaction.get(ref);
+    if (!snapshot.exists()) throw new Error('Töölehte ei leitud.');
+    const current = snapshot.data() || {};
+    if (current.status === 'done') throw new Error('Tööleht on juba esitatud: ülesanded jäävad nii, nagu on.');
+    const { worksheetDoc, ...rest } = change(current);
+    const now = new Date().toISOString();
+    transaction.update(ref, { worksheetDoc, worksheetEditedAt: now });
+    return { worksheetDoc, ...rest };
+  });
 }
 
 export function normalizeWorksheetAssignment(id, data = {}) {
@@ -387,6 +405,20 @@ export const homeworkService = {
     if (snapshot.data().status === 'done') throw new Error('Esitatud tööd ei saa eemaldada: see on õpilase tulemus.');
     await deleteDoc(reference);
   },
+  // „Määra uuesti” (owner 2026-12-11): a sheet the student missed by more than a week (features/homework/sheetQueue.js)
+  // gets a new deadline and joins the student's queue again. Only the deadline changes (staff may, under the rules);
+  // the old one is kept beside it, the answers stay. A handed-in sheet is a result and is not given again here.
+  async setWorksheetDueDate(id, dueDate) {
+    if (!id || !/^\d{4}-\d{2}-\d{2}$/.test(String(dueDate || ''))) throw new Error('Vali uus tähtaeg.');
+    const { db } = requireFirebaseClient();
+    const reference = doc(db, 'worksheetAssignments', id);
+    const snapshot = await getDoc(reference);
+    if (!snapshot.exists()) throw new Error('Töölehte ei leitud.');
+    const current = snapshot.data();
+    if (current.status === 'done') throw new Error('Esitatud tööd ei saa uuesti määrata: see on õpilase tulemus.');
+    const now = new Date().toISOString();
+    await updateDoc(reference, { dueDate, previousDueDate: current.dueDate || '', reassignedAt: now, updatedAt: now });
+  },
   async reviewSubmission({ submission, teacherGrade, teacherFeedback, user, skillGrades = null }) {
     const collectionName = submission?.submissionKind === 'worksheet' ? 'worksheetAssignments' : 'exerciseResults';
     const grade = teacherGrade === '' || teacherGrade == null ? null : Number(teacherGrade);
@@ -560,11 +592,13 @@ export const homeworkService = {
     await Promise.all(snapshot.docs.map((item) => updateDoc(item.ref, { liveRoomKey: toKey })));
     return snapshot.size;
   },
-  // Staff only (existing rule): the task the teacher points at during the lesson.
-  async setWorksheetLiveFocus({ assignmentId, blockId }) {
+  // Staff only (existing rule): the task the teacher points at during the lesson. `big` („Näita suurelt mõlemale”):
+  // the learner's board zooms to the task instead of only bringing it into view.
+  // `spot` („Fookus siia”): the learner's sheet scrolls to the task, lights it and dims the others.
+  async setWorksheetLiveFocus({ assignmentId, blockId, big = false, spot = false }) {
     if (!assignmentId) throw new Error('Töölehte ei leitud.');
     const { db } = requireFirebaseClient();
-    const liveFocus = { blockId: blockId || '', at: new Date().toISOString() };
+    const liveFocus = { blockId: blockId || '', at: new Date().toISOString(), ...(big && blockId ? { big: true } : {}), ...(spot && blockId ? { spot: true } : {}) };
     await updateDoc(doc(db, 'worksheetAssignments', assignmentId), { liveFocus });
     return liveFocus;
   },
@@ -635,6 +669,144 @@ export const homeworkService = {
       const liveTranscripts = [...set].slice(0, 200);
       transaction.update(ref, { liveTranscripts, liveTranscriptsBy: { ...(current.liveTranscriptsBy || {}), [id]: entry } });
       return liveTranscripts;
+    });
+  },
+  // The teacher's block menu in the lesson (live-classroom, owner 2026-12-12): one task of the lesson's sheet becomes a
+  // new assignment of its own — „Määra kodutööks…” (with a due date) or „Kopeeri järgmisse tundi” (`roomKey`
+  // prep_<student>: it lies on the next lesson's board, like a sheet put there while preparing). The same shape as the
+  // library's „one task” (LibraryPage singleTaskItem: `block` + a sheet with that block only); the lesson's own copy and
+  // its answers are not touched. Staff create worksheetAssignments under the existing rule.
+  async copyWorksheetBlock({ source, blockId, dueDate = '', roomKey = '', invitationId = '', note = '', user }) {
+    const one = singleBlockDoc(source?.worksheetDoc, blockId);
+    if (!source?.studentId || !one) throw new Error('Ülesannet ei leitud.');
+    const { db } = requireFirebaseClient();
+    const now = new Date().toISOString();
+    const block = one.blocks[0];
+    const name = String(block.data?.title || '').trim() || 'ülesanne';
+    const baseTitle = String(source.lessonTitle || source.title || one.meta?.title || 'Tööleht').slice(0, 160);
+    const value = {
+      lessonId: source.lessonId || '',
+      lessonTitle: `${baseTitle} · ${name}`.slice(0, 200),
+      ...(source.phase ? { phase: source.phase } : {}),
+      block: blockId,
+      subject: source.subject || '',
+      level: source.level || one.meta?.level || '',
+      topic: source.topic || '',
+      curriculumId: source.curriculumId || '',
+      curriculumTitle: source.curriculumTitle || '',
+      worksheetData: { meta: { title: `${baseTitle} · ${name}`.slice(0, 200), subject: source.subject || '', level: source.level || '', topic: source.topic || '' }, blocks: [] },
+      worksheetDoc: one,
+      ...(source.translationLanguage ? { translationLanguage: source.translationLanguage } : {}),
+      files: [],
+      studentId: source.studentId,
+      studentName: source.studentName || '',
+      assignedBy: user?.uid || '',
+      assignedByName: String(user?.displayName || user?.email || '').slice(0, 160),
+      assignedAt: now,
+      dueDate: String(dueDate || '').slice(0, 10),
+      note: String(note || '').slice(0, 2000),
+      status: 'new',
+      score: null,
+      completedAt: null,
+      answers: {},
+      source: 'learning_library',
+      copiedFrom: { assignmentId: source.id || '', blockId, invitationId: String(invitationId || '').slice(0, 200), at: now },
+      ...(roomKey ? { liveRoomKey: roomKey, liveOpenedAt: now } : {}),
+    };
+    const reference = await addDoc(collection(db, 'worksheetAssignments'), value);
+    return normalizeWorksheetAssignment(reference.id, value);
+  },
+  // „Tühjenda vastused”: one task's answers go; the others stay. A sheet already handed in is never changed.
+  // `liveCleared` tells the learner's open player to drop its own copy of them (it would save them back otherwise).
+  async clearWorksheetBlockAnswers({ assignmentId, blockId, user = null }) {
+    if (!assignmentId || !blockId) throw new Error('Ülesannet ei leitud.');
+    const { db } = requireFirebaseClient();
+    const ref = doc(db, 'worksheetAssignments', assignmentId);
+    return runTransaction(db, async (transaction) => {
+      const snapshot = await transaction.get(ref);
+      if (!snapshot.exists()) throw new Error('Töölehte ei leitud.');
+      const current = snapshot.data() || {};
+      if (current.status === 'done') throw new Error('Tööleht on juba esitatud: vastused jäävad alles.');
+      const now = new Date().toISOString();
+      const answers = withoutBlockAnswers(current.answers, [blockId]);
+      const liveCleared = { blockIds: [blockId], at: now, byUid: user?.uid || '' };
+      transaction.update(ref, { answers, liveCleared, updatedAt: now });
+      return { answers, liveCleared };
+    });
+  },
+  // „Eemalda tänasest tunnist”: the task leaves this student's copy of the sheet (the library sheet stays). The block is
+  // kept on the assignment (`liveRemovedBlocks`, the last 20) and its answers stay in `answers`, so nothing is lost.
+  async removeWorksheetBlock({ assignmentId, blockId, user = null }) {
+    if (!assignmentId || !blockId) throw new Error('Ülesannet ei leitud.');
+    const { db } = requireFirebaseClient();
+    const ref = doc(db, 'worksheetAssignments', assignmentId);
+    return runTransaction(db, async (transaction) => {
+      const snapshot = await transaction.get(ref);
+      if (!snapshot.exists()) throw new Error('Töölehte ei leitud.');
+      const current = snapshot.data() || {};
+      if (current.status === 'done') throw new Error('Tööleht on juba esitatud: ülesanded jäävad alles.');
+      const blocks = current.worksheetDoc?.blocks || [];
+      const block = blocks.find((entry) => entry.id === blockId);
+      if (!block) throw new Error('Ülesannet ei leitud.');
+      if (blocks.length < 2) throw new Error('Lehel on ainult see ülesanne.');
+      const now = new Date().toISOString();
+      const worksheetDoc = { ...current.worksheetDoc, blocks: blocks.filter((entry) => entry.id !== blockId) };
+      const liveRemovedBlocks = [...(current.liveRemovedBlocks || []), { block, index: blocks.indexOf(block), at: now, byUid: user?.uid || '' }].slice(-20);
+      transaction.update(ref, { worksheetDoc, worksheetEditedAt: now, liveRemovedBlocks });
+      return { worksheetDoc };
+    });
+  },
+  // More of the teacher's block menu (owner 2026-12-12 „добавь больше функций”). Staff-only fields of the assignment like
+  // liveShown (the learner may write only answers / status, so no rule change); each from the stored value in a
+  // transaction, so two quick clicks never undo each other. Answers and score are never touched here.
+  //   liveLocked [blockId]                       — „Lukusta”: the learner's player does not take answers there (UI lock)
+  //   liveNotes  { blockId: { text, at, by… } }  — „Lisa märkus õpilasele”: a sticky next to the task
+  //   liveRepeat { blockId: { at, by… } }        — „Märgi kordamiseks”: the teacher's own mark (staff only)
+  //   liveRead   { blockId, at }                 — „Loe ette”: the learner's player reads the task aloud once
+  async setWorksheetBlockFlag({ assignmentId, blockId, flag, on = true, text = '', user = null }) {
+    if (!assignmentId || !blockId) throw new Error('Ülesannet ei leitud.');
+    if (!['lock', 'note', 'repeat'].includes(flag)) throw new Error('Tundmatu muudatus.');
+    const { db } = requireFirebaseClient();
+    const ref = doc(db, 'worksheetAssignments', assignmentId);
+    const id = String(blockId);
+    const by = { at: new Date().toISOString(), byUid: user?.uid || '', byName: String(user?.displayName || user?.email || 'Õpetaja').slice(0, 160) };
+    return runTransaction(db, async (transaction) => {
+      const current = (await transaction.get(ref)).data() || {};
+      if (flag === 'lock') {
+        const liveLocked = toggledIds(current.liveLocked, id, on);
+        transaction.update(ref, { liveLocked });
+        return liveLocked;
+      }
+      const field = flag === 'note' ? 'liveNotes' : 'liveRepeat';
+      const map = { ...(current[field] && typeof current[field] === 'object' ? current[field] : {}) };
+      const note = String(text || '').trim().slice(0, 500);
+      if (on && (flag !== 'note' || note)) map[id] = { ...(flag === 'note' ? { text: note } : {}), ...by };
+      else delete map[id];
+      transaction.update(ref, { [field]: map });
+      return map;
+    });
+  },
+  async readWorksheetBlockAloud({ assignmentId, blockId }) {
+    if (!assignmentId || !blockId) throw new Error('Ülesannet ei leitud.');
+    const { db } = requireFirebaseClient();
+    const liveRead = { blockId: String(blockId), at: new Date().toISOString() };
+    await updateDoc(doc(db, 'worksheetAssignments', assignmentId), { liveRead });
+    return liveRead;
+  },
+  // „Liiguta üles / alla” and „Dubleeri plokk”: only this student's copy of the sheet (the library sheet stays). A sheet
+  // already handed in is never changed. A copy gets a new id, so it starts without answers.
+  async moveWorksheetBlock({ assignmentId, blockId, dir }) {
+    return changeSheet(assignmentId, (current) => {
+      const worksheetDoc = movedBlockDoc(current.worksheetDoc, blockId, dir);
+      if (!worksheetDoc) throw new Error(dir === 'up' ? 'Ülesanne on juba lehe alguses.' : 'Ülesanne on juba lehe lõpus.');
+      return { worksheetDoc };
+    });
+  },
+  async duplicateWorksheetBlock({ assignmentId, blockId }) {
+    return changeSheet(assignmentId, (current) => {
+      const copy = duplicatedBlockDoc(current.worksheetDoc, blockId);
+      if (!copy) throw new Error('Ülesannet ei leitud.');
+      return { worksheetDoc: copy.doc, id: copy.id };
     });
   },
   // Live lesson: the teacher corrects a task on the student's copy of the sheet; the student's player is subscribed.

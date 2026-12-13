@@ -1,0 +1,54 @@
+/* The teacher's side panel in the lesson room (TeacherSidePanel.jsx, owner 2026-12-12 mockup A): a column on the right
+   of the board; the board (and its video windows) end left of it. Folded: a narrow tab at the right edge. */
+:root { --lr-tpanel-w: 340px; }
+@media (max-width: 1100px) { :root { --lr-tpanel-w: 300px; } }
+@media (min-width: 761px) {
+  .lr-body--float.is-tpanel-open > .lr-stage { right: calc(var(--lr-tpanel-w) + var(--lr-gap)); }
+  .lr-body--float.has-tpanel:not(.is-tpanel-open) > .lr-stage { right: 52px; }
+}
+.lr-tpanel { position: absolute; top: 0; right: 0; bottom: 0; z-index: 5; width: var(--lr-tpanel-w); display: flex; flex-direction: column; min-height: 0;
+  border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-sm); overflow: hidden; }
+.lr-tpanel__head { flex: none; display: flex; align-items: center; gap: 4px; padding: 8px 6px 0 10px; border-bottom: 1px solid var(--border-faint); }
+.lr-tpanel__tabs { flex: 1; display: flex; gap: 2px; min-width: 0; }
+.lr-tpanel__tabs button { position: relative; flex: 1 1 auto; min-width: 0; padding: 8px 6px 10px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--muted); font-size: .84rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.lr-tpanel__tabs button:hover { color: var(--ink); }
+.lr-tpanel__tabs button.is-active { color: var(--green); border-bottom-color: var(--green); }
+.lr-tpanel__tabs button:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; border-radius: var(--radius-sm); }
+.lr-tpanel__fold { width: 34px; height: 34px; margin-bottom: 4px; color: var(--muted); }
+.lr-tpanel__body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px 16px; display: grid; align-content: start; gap: 12px; }
+.lr-tpanel__body[hidden] { display: none; }
+.lr-tpanel-badge { display: inline-grid; place-items: center; min-width: 17px; height: 17px; margin-left: 4px; padding: 0 4px; border-radius: var(--radius-pill); background: var(--green); color: #fff; font-style: normal; font-size: 10.5px; font-weight: 800; vertical-align: 1px; }
+.lr-tpanel-open { position: absolute; top: 0; right: 0; z-index: 5; width: 44px; display: grid; justify-items: center; gap: 6px; padding: 10px 0; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); cursor: pointer; }
+.lr-tpanel-open:hover { background: var(--green-soft); color: var(--green); }
+.lr-tpanel-open__tab { position: relative; display: grid; place-items: center; width: 30px; height: 30px; color: var(--muted); }
+.lr-tpanel-open__tab .lr-tpanel-badge { position: absolute; top: -4px; right: -6px; margin: 0; }
+/* the sections inside a tab */
+.lr-tpanel-sec { display: grid; gap: 8px; }
+.lr-tpanel-sec > h3 { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.lr-tpanel-sec + .lr-tpanel-sec { padding-top: 12px; border-top: 1px solid var(--border-faint); }
+.lr-tpanel-muted { margin: 0; color: var(--muted); font-size: .84rem; }
+.lr-tpanel-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lr-tpanel-list li { display: grid; gap: 2px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--surface-soft); font-size: .86rem; }
+.lr-tpanel-list small { color: var(--muted); }
+.lr-tpanel-list s { color: var(--danger-text); }
+.lr-tpanel-list b.is-fix { color: var(--success-text); }
+/* the sheet's teacher info moved here (LiveWorksheetView portals it): the panel is narrow */
+.lr-tpanel .ws-live-side { display: grid; gap: 10px; }
+.lr-tpanel .ws-live-side .st-bar { position: static; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.lr-tpanel .ws-live-side .st-actions { flex-wrap: wrap; }
+.lr-tpanel .ws-live-side .ws-live-panel, .lr-tpanel .ws-live-side aside { position: static; width: auto; max-height: none; }
+.lr-tpanel .lesson-hints { position: static; width: auto; max-width: none; box-shadow: none; }
+.lr-tpanel[hidden] { display: none; }
+/* „Lõpeta” in the bar (teacher, desktop / tablet) */
+.lr-end { flex: none; height: 40px; padding: 0 16px; border: 1px solid #f1c6c2; border: 1px solid light-dark(#f1c6c2, #5a2a26); border-radius: 14px; background: var(--danger-soft); color: var(--danger-text); font-size: .84rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.lr-end:hover:not(:disabled) { background: var(--danger); color: #fff; border-color: var(--danger); }
+/* the sheet's title, live numbers and goals, narrow */
+.lr-tpanel .ws-live-side .st-title { width: 100%; margin: 0; }
+.lr-tpanel .ws-live-side .st-title span { max-width: none; }
+.lr-tpanel .st-evidence { display: grid; gap: 4px; margin: 0; padding: 0; border: 0; }
+.lr-tpanel .st-evidence h3, .lr-tpanel .st-evidence h4 { margin: 0 0 2px; font-size: .86rem; }
+.lr-tpanel .st-ev { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border-faint); font-size: .82rem; line-height: 1.35; }
+.lr-tpanel .st-ev b { flex: none; color: var(--muted); font-weight: 700; }
+/* the portal carries the sheet's own classes (its styles are scoped to .ws-studio) — but not its frame */
+.lr-tpanel .ws-studio.ws-live-side { height: auto; min-height: 0; overflow: visible; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.lr-tpanel .ws-live-side .ws-live-tasks { max-height: none; width: auto; border: 0; padding: 0; background: transparent; }

@@ -4,6 +4,7 @@
 import { createBlock } from '../worksheet-studio/engine/registry.js';
 import { newDocument } from '../worksheet-studio/engine/schema.js';
 import { wordDiff } from './lessonTimeline.js';
+import { isUnsureError } from './countableErrors.js';
 
 const MAX_ROWS = 10;
 const strip = (w) => String(w || '').replace(/^[„"«(]+|[.,!?;:…"”»)]+$/g, '');
@@ -30,7 +31,7 @@ export function firstChange(said, corrected) {
 }
 
 export function errorsWorksheet({ errors = [], studentName = '', date = '', level = '' } = {}) {
-  const usable = errors.filter((e) => e?.said && e?.corrected && !e.unsure).slice(0, MAX_ROWS);
+  const usable = errors.filter((e) => e?.said && e?.corrected && !isUnsureError(e)).slice(0, MAX_ROWS);
   if (!usable.length) return null;
   const doc = newDocument();
   doc.meta = { ...doc.meta, title: `Minu vead tunnist${date ? ` ${date}` : ''}`, subtitle: studentName ? `${studentName} · laused tunnist` : 'Laused tunnist', ...(level ? { level } : {}) };

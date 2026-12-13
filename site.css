@@ -509,3 +509,8 @@ footer .legal a{color:#c9cad0}footer .legal a:hover{color:#fff}
 .book img{width:100%;height:auto;transition:opacity .2s ease}
 .book img.swap{opacity:0}
 @media(prefers-reduced-motion:reduce){.book img{transition:none}}
+/* „Loo konto” next to „Logi sisse” (owner 2026-12-10: new students must find registration as easily as login).
+   Shown in the header only on wide screens; on laptops and phones it lives in the menu (.mreg) so the header never overflows */
+header .login.reg{font-weight:700;color:var(--blue,#1f4fd8)}
+@media(max-width:1320px){header .login.reg{display:none!important}}
+.mnav .mreg{display:block;width:100%;margin-top:10px;text-align:center}

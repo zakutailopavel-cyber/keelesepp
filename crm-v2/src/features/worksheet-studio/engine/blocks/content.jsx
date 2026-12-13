@@ -24,11 +24,15 @@ export const text = {
   ),
 };
 
+// a box for the teacher (its title starts „Õpetajale”, e.g. the kids' lesson plan): on the white sheet it keeps a blue
+// edge so it never reads as a task (owner 2026-12-13)
+export const teacherBox = (title) => /^\s*Õpetajale\b/i.test(String(title || ''));
+
 export const notice = {
   type: 'notice', label: 'Märka! (näited)', group: 'Kujundus', icon: 'Lightbulb', task: false, width: 'half', tone: 'white',
   create: () => ({ title: 'Märka!', lines: 'Ma ärkan tavaliselt kell 7.\nMa söön lõunat päeval.' }),
   View: ({ data }) => (
-    <aside className="ws-notice">
+    <aside className={`ws-notice ${teacherBox(data.title) ? 'is-teacher' : ''}`}>
       <b><Bulb />{data.title}</b>
       {String(data.lines || '').split('\n').filter(Boolean).map((l, i) => <div key={i}><Md text={l} /></div>)}
     </aside>
@@ -45,7 +49,7 @@ export const tip = {
   type: 'tip', label: 'Vihje', group: 'Kujundus', icon: 'MessageCircle', task: false, width: 'half', tone: 'white',
   create: () => ({ title: 'Kasuta erinevaid ajamarkereid:', text: 'hommikul, päeval, õhtul, tavaliselt, enne, pärast.' }),
   View: ({ data }) => (
-    <div className="ws-tip"><Speech /><div><b>{data.title}</b><br /><Md text={data.text} /></div></div>
+    <div className={`ws-tip ${teacherBox(data.title) ? 'is-teacher' : ''}`}><Speech /><div><b>{data.title}</b><br /><Md text={data.text} /></div></div>
   ),
   Editor: ({ data, set }) => (
     <>

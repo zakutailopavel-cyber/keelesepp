@@ -28,7 +28,7 @@ A skill below its minimum data shows „vähe andmeid”, not a number. **Averag
 | Skill | Measure | Window | Minimum | low → high |
 |---|---|---|---|---|
 | Lugemine | right answers / all answers in goal `g_read` of submitted sheets (`score.perGoal`) | newest 8 sheets | 2 sheets, 8 answers | 40 → 85 |
-| Grammatika täpsus | 1 − (sentences with an analyser error / checked sentences) in recorded lessons (`analysis.errors` with `source !== 'teacher'`, `analysis.checked`; „Pole viga” marks applied) | newest 6 lessons | 2 lessons, 10 checked sentences | 30 → 80 |
+| Grammatika täpsus | 1 − (sentences with an analyser error / checked sentences) in recorded lessons (`analysis.errors` with `source !== 'teacher'` and not unsure — `countableErrors()`, `analysis.checked`; „Pole viga” marks applied) | newest 6 lessons | 2 lessons, 10 checked sentences | 30 → 80 |
 | Kõnelemine | 0.7 × band(average Estonian share of his words, 30 → 90) + 0.3 × band(average longest sentence, 4 → target length) from `petLessonStats` (lessons with ≥ 20 learner words); a lesson without stats uses `analysis.speech` (share only) | newest 6 lessons | 2 lessons | see measure |
 | Sõnavara | mean of: band(`g_vocab` right %, 40 → 85) and band(share of word cards learned = Leitner box ≥ 3, 10 → 60); a part without enough data is left out | 8 sheets / all cards | 2 sheets + 8 answers; 20 cards | see measure |
 | Kuulamine | right % in goal `g_listen` | newest 8 sheets | 2 sheets, 8 answers | 40 → 85 |

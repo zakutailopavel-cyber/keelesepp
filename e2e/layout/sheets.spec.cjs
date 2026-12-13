@@ -321,3 +321,70 @@ test.describe('e-exam sheets', () => {
     expect(await page.locator('.ws-page button.ws-dropchip').count()).toBe(0);
   });
 });
+
+// Ajaarvestus (docs/AJAARVESTUS.md) in a real browser: the clock must never change what the learner types
+test.describe('Ajaarvestus', () => {
+  const sentence = 'Kaugtöö muudab linna elu ja inimeste suhteid iga päev. ';
+  const report = (page) => page.evaluate(async () => {
+    const m = await import('/src/features/worksheet-studio/engine/timeLog.js');
+    const answers = globalThis.__lab.log.drafts.at(-1)?.answers;
+    if (!answers) return { text: '' };
+    const r = m.timeReport(globalThis.__labDoc, answers);
+    return { text: answers['k1:text'] || '', log: answers['sheet:$time'], untracked: r.untracked, preWords: r.preWords, wpm: r.wpm, ok: r.verdict.ok };
+  });
+  const area = (page) => page.locator('.ws-page textarea').first();
+
+  test('typing without „Alusta” keeps every letter and starts the clock', async ({ page }) => {
+    await open(page, 'set=kirjand');
+    await area(page).click();
+    await page.keyboard.type('Tere, see on minu esimene lause.', { delay: 30 });
+    await expect(area(page)).toHaveValue('Tere, see on minu esimene lause.');
+    await expect(page.getByRole('timer')).toBeVisible();
+  });
+
+  test('a phone keyboard (composition) gives each word once', async ({ page }) => {
+    await open(page, 'set=kirjand');
+    await page.getByRole('button', { name: 'Alusta' }).click();
+    await area(page).click();
+    const cdp = await page.context().newCDPSession(page);
+    for (const word of ['raamatukogus', 'keskkonnakaitse']) {
+      for (let i = 1; i <= word.length; i += 1) {
+        await cdp.send('Input.imeSetComposition', { text: word.slice(0, i), selectionStart: i, selectionEnd: i });
+        await page.waitForTimeout(60);
+      }
+      await cdp.send('Input.insertText', { text: word });
+      await cdp.send('Input.insertText', { text: ' ' });
+    }
+    await expect(area(page)).toHaveValue('raamatukogus keskkonnakaitse ');
+  });
+
+  test('closing in the first seconds keeps the counters with the text: nothing to check', async ({ page }) => {
+    await open(page, 'set=kirjand');
+    await page.getByRole('button', { name: 'Alusta' }).click();
+    await area(page).click();
+    await page.keyboard.type(sentence.repeat(2), { delay: 15 });
+    // the text's own autosave has gone (it runs while she types); the 10-second window is still open
+    await page.waitForTimeout(1000);
+    await page.getByRole('button', { name: 'Sulge' }).first().click();
+    await expect.poll(async () => (await report(page)).text.length, { timeout: 5000 }).toBe(sentence.repeat(2).length);
+    const r = await report(page);
+    expect(r.log.typed).toBe(sentence.repeat(2).length);
+    expect(r.untracked).toBe(0);
+    expect(r.ok).toBe(true);
+  });
+
+  test('a sheet begun before Ajaarvestus: the old text is „written before”, not checked', async ({ page }) => {
+    const old = sentence.repeat(12);
+    await open(page, `set=kirjand&answers=${encodeURIComponent(JSON.stringify({ 'k1:text': old }))}`);
+    await page.getByRole('button', { name: 'Alusta' }).click();
+    await area(page).click();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type(sentence, { delay: 30 });
+    await expect.poll(async () => (await report(page)).text.length, { timeout: 5000 }).toBe(old.length + sentence.length);
+    const r = await report(page);
+    expect(r.log.pre).toEqual({ words: 12 * 9, chars: old.replace(/\s+/g, '').length });
+    expect(r.preWords).toBe(108);
+    expect(r.untracked).toBe(0);
+    expect(r.ok).toBe(true);
+  });
+});

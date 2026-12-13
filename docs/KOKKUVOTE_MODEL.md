@@ -213,6 +213,15 @@ buildBrainSummary({ summary, student, lessons, assignments, recordings, words, p
     grammatika, sõnavara, lugemine/kuulamine); õpetaja „Kui kindel see pilt on?” ei nimeta kõne taset.
   - Labor: `kokkuvote-lab.html?view=growth&score=2.5&card=A1-B1` (N2 skaala). Ekraanipildid: `docs/review/mozg-fix-round2-2026-12/`.
 
+- **Õpetaja hinne (SYSTEM_MAP parandus 5, 2026-12-10, `students/teacherGrades.js`).** Eraldi signaal, kõne tase
+  (`speechLevel`) ei muutu. Viimase 90 päeva kontrollitud tööd: `skillGrades` (Lugemine/Kuulamine → „Lugemine ja
+  kuulamine”, Grammatika ja Kirjutamine → „Grammatika ja täpsus”, Sõnavara, Rääkimine; võtme suurtäht ei loe) ja ainult
+  `teacherGrade`-ga töö oskustele, mida lehe plokid treenivad (`suggestedSkills`). Lamp saab esimeseks faktiks
+  „õpetaja hinne: 4 / 5 · 2 tööd”. Kaal: mõõdetud andmed võidavad — hinne ei tõsta lampi ega muuda %-i; ta **täidab** tühja
+  lambi (≥ 2 tööd: `lampState(gradePercent)`, 1 töö: esialgne; selline lamp ei tee pilti „kindlaks”) ja **langetab**
+  „korras” → „jälgi” („õpetaja hinne madal”), kui ≥ 2 hinde keskmine ≤ 2,5 (siis võib lamp ka „pidurdada”).
+  `students.skillMap` = ainult fakt („60 % oskuste kaardil”) lambile, millel hinnatud tööd pole, ja ainult eesti keele pildis.
+
 ### Liides (PR 2/2)
 
 `KokkuvoteTab.jsx` arvutab `buildBrainSummary()` samas `useMemo`'s nagu kokkuvõtte; graafik = kaardi

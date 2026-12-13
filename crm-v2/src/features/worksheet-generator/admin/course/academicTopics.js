@@ -96,6 +96,9 @@ export const TOPIC_MAP = Object.freeze({
   // English B2 (docs/COURSE_FINAL_SHAPE_EN_B2.md §5): the state exam's topic areas, module by module
   enb2: {
     'en-b2-module-01': m('en_society', ['en_culture'], 'Identity and generations: generation labels, 1992 and the kroon, life stories, leaving home'),
+    'en-b2-module-02': m('en_work', ['en_world'], 'Learning and work: school systems, applications, the jobs of the future, work experience'),
+    'en-b2-module-03': m('en_environment', ['en_science'], 'Living with nature: climate, bogs and forests, sustainable consumption, a greener school'),
+    'en-b2-module-04': m('en_science', ['en_society'], 'Science around us: everyday technology, penicillin and the comet cloud, a gene centre, trust in science'),
   },
 });
 

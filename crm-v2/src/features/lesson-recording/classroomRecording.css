@@ -1,0 +1,24 @@
+/* „Salvesta tund klassis” (owner 2026-12-11): brand blue / black / white; the red dot only says „recording now”. */
+.crec { display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border, #d6dde5); background: var(--surface, #fff); }
+.crec__start { justify-self: start; }
+.crec.is-on { border-color: #175cd3; border-color: var(--info-text, #175cd3); background: #eff6ff; background: light-dark(#eff6ff, #101b2b); }
+.crec__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.crec__time { font-size: 1.05rem; font-variant-numeric: tabular-nums; color: var(--text, #14243a); }
+.crec__stop { margin-left: auto; }
+.crec__meta, .crec__hint, .crec__note, .crec__done { margin: 0; font-size: .84rem; line-height: 1.4; color: var(--muted, #5b6678); }
+.crec__meta svg, .crec__hint svg, .crec__done svg { vertical-align: -2px; margin-right: 4px; }
+.crec__note .crec__dot { vertical-align: -1px; margin-right: 6px; }
+.crec__meta:empty { display: none; }
+.crec__done { color: var(--info-text, #175cd3); font-weight: 600; }
+.crec__dot { width: 11px; height: 11px; flex: none; border-radius: 50%; background: #e5372b; display: inline-block; box-shadow: 0 0 0 0 rgba(229, 55, 43, .45); animation: crec-pulse 1.4s infinite; }
+.crec__dot.is-idle { animation: none; box-shadow: none; }
+@keyframes crec-pulse { 0% { box-shadow: 0 0 0 0 rgba(229, 55, 43, .45); } 70% { box-shadow: 0 0 0 8px rgba(229, 55, 43, 0); } 100% { box-shadow: 0 0 0 0 rgba(229, 55, 43, 0); } }
+@media (prefers-reduced-motion: reduce) { .crec__dot { animation: none; } }
+
+/* the shell pill: bottom centre, above everything, thumb-reachable on a phone */
+.crec-pill { position: fixed; z-index: 90; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px); padding: 8px 8px 8px 14px; border-radius: 999px; background: #14243a; color: #fff; box-shadow: 0 8px 24px rgba(20, 36, 58, .28); }
+.crec-pill__text { display: grid; font-weight: 700; font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.crec-pill__text small { font-weight: 500; opacity: .75; font-size: .75rem; overflow: hidden; text-overflow: ellipsis; }
+.crec-pill__stop { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #fff; color: #14243a; font-weight: 700; cursor: pointer; }
+.crec-pill__stop:disabled { opacity: .6; cursor: default; }
+.crec-pill__stop:focus-visible { outline: 3px solid #93b8f5; outline-offset: 2px; }

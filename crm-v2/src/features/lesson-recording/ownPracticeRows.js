@@ -3,6 +3,7 @@
 import { grammarLabel } from '../practice/engine/grammar.js';
 import { ownTaskKind, spanOf } from '../practice/engine/ownSentences.js';
 import { errorKey } from './errorReview.js';
+import { isUnsureError } from './countableErrors.js';
 
 export const clock = (ms) => { const s = Math.floor((Number(ms) || 0) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const TASK = { choice: 'vali vorm', word: 'kirjuta sõna', tiles: 'pane sõnad järjekorda', type: 'kirjuta lause' };
@@ -39,7 +40,7 @@ export function practiceRows(stats, analysis) {
   const fits = (e) => e?.said && e?.corrected && e.source !== 'teacher' && words(e.said).length >= 3 && words(e.said).length <= 22;
   const other = [
     ...(analysis?.dismissedErrors || []).filter(fits).map((e) => ({ e, why: 'Märgitud „Pole viga”' })),
-    ...(analysis?.errors || []).filter((e) => fits(e) && (e.unsure === true || (Array.isArray(e.unsure) && e.unsure.length))).map((e) => ({ e, why: 'Kahtlane parandus (mudel ei ole kindel)' })),
+    ...(analysis?.errors || []).filter((e) => fits(e) && isUnsureError(e)).map((e) => ({ e, why: 'Kahtlane parandus (mudel ei ole kindel)' })),
   ].filter(({ e }) => !seen.has(e.key || errorKey(e))).slice(0, OTHER_MAX).map(({ e, why }) => ({
     key: e.key || errorKey(e), said: e.said, corrected: why.startsWith('Märgitud') ? '' : e.corrected, startMs: e.startMs, span: null,
     topic: SHORT_TOPIC[String(e.kind || '').includes('sõnajärg') ? 'order' : 'form'], task: '', on: false, switchable: false, why,
