@@ -41,7 +41,7 @@ import { holidayFor, holidayLine, holidaySpan, holidayTitle, holidaysInRange, is
 import { unplannedStudents } from './unplannedStudents.js';
 import { markingSplit } from './unmarkedLessons.js';
 import QuickMarkButtons, { MarkUndoToast } from './QuickMarkButtons.jsx';
-import { askLessonNote } from './LessonNoteHost.jsx';
+import { askLessonMark, askLessonNote } from './LessonNoteHost.jsx';
 import LessonNoteField from './LessonNoteField.jsx';
 import { isLessonNoteReady } from './lessonNote.js';
 import { MARK_LABELS, useMarkUndo } from './quickMark.js';
@@ -398,6 +398,8 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
       if (typed == null) return;
       heldNotes = typed;
     }
+    // „Mis oli raske?” tapped in the room's „Lõpeta tund” (lessonHandoff.js)
+    const heldHard = !heldAbsent && Array.isArray(heldHandoff?.difficulties) ? { difficulties: heldHandoff.difficulties } : {};
     setHeldState('saving'); setActionError('');
     try {
       let item = heldPlanned;
@@ -410,7 +412,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
         item = { ...candidate, id: created.id, occurrenceDate: held.date, occurrenceId: `${created.id}:${held.date}` };
       }
       const suggestion = catalog ? suggestTopic(catalog, { studentLevel: heldStudent.level || '', history: historyOf(heldStudent.id), plan: heldStudent.studyPlan }) : null;
-      await lessonRepository.completeFromSchedule(item, user, handoffFields({ ...topicFields(handoffTopic(catalog, heldHandoff, suggestion), heldNotes), topicSource: roomTopicSource(heldHandoff) }, heldHandoff));
+      await lessonRepository.completeFromSchedule(item, user, handoffFields({ ...topicFields(handoffTopic(catalog, heldHandoff, suggestion), heldNotes), topicSource: roomTopicSource(heldHandoff), ...heldHard }, heldHandoff));
       setHeldState('done');
       await state.reload();
     } catch (error) { setHeldState(''); setActionError(error.message || 'Tundi ei saanud märkida.'); }
@@ -747,14 +749,16 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
       return true;
     } catch (error) { setPanelError(error.message || 'Muudatust ei saanud salvestada.'); return false; } finally { setPanelSaving(false); }
   };
+  // what the mark window need not read again: the catalogue, the card and the journal the calendar already has
+  const markKnown = (item) => ({ ...(catalog ? { catalog } : {}), ...(studentMap.get(item.studentId) ? { student: studentMap.get(item.studentId) } : {}), lessons: lessonRecords });
   const quickDone = async (item) => {
     if (quickCompleting) return;
     // owner 2026-12-13: a held lesson carries the teacher's note (lessonNote.js); „Loobu” marks nothing
-    const notes = await askLessonNote(item);
-    if (notes == null) return;
+    const mark = await askLessonMark(item, { user, known: markKnown(item) });
+    if (mark == null) return;
     setQuickCompleting(item.occurrenceId); setActionError('');
     try {
-      const record = await lessonRepository.completeFromSchedule(item, user, { ...markTopicFields(catalog, { student: studentMap.get(item.studentId), history: historyOf(item.studentId) }), notes });
+      const record = await lessonRepository.completeFromSchedule(item, user, { ...markTopicFields(catalog, { student: studentMap.get(item.studentId), history: historyOf(item.studentId) }), ...mark.fields, notes: mark.notes });
       showMark(record, item);
     } catch (error) { setActionError(error.message || 'Tunni arvestamine ebaõnnestus.'); } finally { setQuickCompleting(''); }
   };
@@ -763,12 +767,13 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
   const inlineMark = async (item, status) => {
     if (inlineBusy) return;
     // a held lesson: the note first (owner 2026-12-13); an absence needs none
-    const notes = status === 'Toimunud' ? await askLessonNote(item) : '';
-    if (status === 'Toimunud' && notes == null) return;
+    const mark = status === 'Toimunud' ? await askLessonMark(item, { user, known: markKnown(item) }) : null;
+    if (status === 'Toimunud' && mark == null) return;
     setInlineBusy(`${item.occurrenceId}|${status}`); setActionError('');
     try {
-      // an absence has no topic (as in the lesson panel); a held lesson the one-tap rule (markTopicFields)
-      const topic = status === 'Toimunud' ? { ...markTopicFields(catalog, { student: studentMap.get(item.studentId), history: historyOf(item.studentId) }), notes } : {};
+      // an absence has no topic (as in the lesson panel); a held lesson the one-tap rule (markTopicFields) and what
+      // the mark window added (the course lesson the teacher changed, „Mis oli raske?”)
+      const topic = status === 'Toimunud' ? { ...markTopicFields(catalog, { student: studentMap.get(item.studentId), history: historyOf(item.studentId) }), ...mark.fields, notes: mark.notes } : {};
       const record = await lessonRepository.completeFromSchedule(item, user, { ...topic, status });
       const label = `${item.studentName || 'Õpilane'} ${item.time || ''}: ${MARK_LABELS[status]}`;
       const cashable = status === 'Toimunud' && canMarkLessonCash(item, { uid: user.uid, isAdmin });

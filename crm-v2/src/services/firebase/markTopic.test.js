@@ -65,4 +65,14 @@ describe('one topic rule for a one-tap mark', () => {
     await markHeldWithTopic(item, { uid: 't1' }, { status: 'Puudus_p', lessons: journal, deps });
     expect(lessons.completeFromSchedule).toHaveBeenCalledWith(item, { uid: 't1' }, { status: 'Puudus_p' });
   });
+
+  // owner 2026-12-13: what the mark window added wins over the unseen suggestion; an absence never carries it
+  it('writes the mark window\'s fields (course lesson changed by the teacher, „Mis oli raske?”) with the note', async () => {
+    lessons.completeFromSchedule.mockClear();
+    const fields = { topic: 'Tund 3', topicLevel: 'B1', topicModule: 'Kodu', topicLessonId: 'a2b1-003', topicSource: 'teacher', difficulties: ['cases'] };
+    await markHeldWithTopic(item, { uid: 't1' }, { lessons: journal, deps, notes: 'Tegime: partitiiv ja lugemine.', fields });
+    expect(lessons.completeFromSchedule).toHaveBeenCalledWith(item, { uid: 't1' }, expect.objectContaining({ topicLessonId: 'a2b1-003', topicSource: 'teacher', difficulties: ['cases'], notes: 'Tegime: partitiiv ja lugemine.', status: 'Toimunud' }));
+    await markHeldWithTopic(item, { uid: 't1' }, { status: 'Puudus_eta', lessons: journal, deps, fields });
+    expect(lessons.completeFromSchedule).toHaveBeenLastCalledWith(item, { uid: 't1' }, { status: 'Puudus_eta' });
+  });
 });

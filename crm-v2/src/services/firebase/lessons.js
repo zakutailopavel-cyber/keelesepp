@@ -3,6 +3,7 @@ import { financeApi } from './financeApi.js';
 import { requireFirebaseClient } from './client.js';
 import { shareInFlight } from './shareInFlight.js';
 import { canonicalTeacherName } from '../../utils/teachers.js';
+import { cleanDifficulties } from '../../features/calendar/lessonDifficulty.js';
 
 export function normalizeLesson(id, data = {}) {
   return {
@@ -88,6 +89,7 @@ export const lessonsService = {
       // caller never offers „Võta tagasi” for a mark this tap did not write (Fable review T6)
       if (existing.exists()) return { ...normalizeLesson(existing.id, existing.data()), alreadyMarked: true };
       const createdAt = new Date().toISOString();
+      const status = ['Toimunud', 'Puudus_eta', 'Puudus_p'].includes(details.status) ? details.status : 'Toimunud';
       const value = {
         scheduleId: event.id,
         occurrenceDate,
@@ -103,10 +105,15 @@ export const lessonsService = {
         // where the topic came from (features/calendar/lessonTopic.js TOPIC_SOURCE); only when a topic was written
         ...(details.topicSource && (details.topic || details.topicLessonId) ? { topicSource: String(details.topicSource).slice(0, 20) } : {}),
         notes: String(details.notes || '').slice(0, 1000),
+        // „Mis oli raske?” (features/calendar/lessonDifficulty.js): written whenever the mark window showed the chips —
+        // an empty list means „nothing was hard”, no field means the window had no chips (an older or a server mark)
+        ...(Array.isArray(details.difficulties) && status === 'Toimunud' ? { difficulties: cleanDifficulties(details.difficulties) } : {}),
+        // the note was the confirmed draft of the lesson's recording („Kinnita mustand”)
+        ...(details.noteSource === 'draft' && status === 'Toimunud' ? { noteSource: 'draft' } : {}),
         date: occurrenceDate,
         time: event.time || '',
         duration: Math.max(5, Number(event.duration) || 60),
-        status: ['Toimunud', 'Puudus_eta', 'Puudus_p'].includes(details.status) ? details.status : 'Toimunud',
+        status,
         accountingSource: 'crm_v2',
         createdAt,
         createdByUid: user?.uid || '',
@@ -175,6 +182,7 @@ export const lessonsService = {
       topicLessonId: clean(details.topicLessonId, 160),
       ...(details.topicSource ? { topicSource: clean(details.topicSource, 20) } : {}),
       notes: clean(details.notes, 1000),
+      ...(Array.isArray(details.difficulties) ? { difficulties: cleanDifficulties(details.difficulties) } : {}),
       updatedAt: new Date().toISOString(),
       updatedByUid: user?.uid || '',
       updatedByName: user?.displayName || user?.email || '',

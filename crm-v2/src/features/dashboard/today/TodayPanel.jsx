@@ -7,7 +7,7 @@ import { timelineSplit } from '../calmModel.js';
 import { CALLED_DAYS, CALL_WINDOW_DAYS, lessonMeta } from './todayModel.js';
 import { HOMEWORK_WINDOW_DAYS } from './useTodaySignals.js';
 import { homeworkService } from '../../../services/firebase/homework.js';
-import { askLessonNote } from '../../calendar/LessonNoteHost.jsx';
+import { askLessonMark } from '../../calendar/LessonNoteHost.jsx';
 import { markHeldWithTopic } from '../../../services/firebase/markTopic.js';
 import { announceLessonMarked } from '../../calendar/lessonActions.js';
 import { LESSON_STATE_LABELS } from '../../calendar/calendarView.js';
@@ -57,7 +57,7 @@ function useBoardSheets(lessons, service) {
 
 // the one-tap rule of the calendar: the suggested topic (services/firebase/markTopic.js)
 // a held lesson carries the teacher's note (owner 2026-12-13), asked in the note dialog first
-const markApi = { markHeld: (item, user, { notes } = {}) => markHeldWithTopic(item.source, user, { notes }), askNote: (item) => askLessonNote(item.source || item) };
+const markApi = { markHeld: (item, user, { notes, fields } = {}) => markHeldWithTopic(item.source, user, { notes, fields }), askNote: (item, user) => askLessonMark(item.source || item, { user }) };
 
 // „Täna”: the next lessons ahead; „Näita kõiki” opens the rest of the day, the lessons over stay folded
 export function TodayTimeline({ lessons: given = [], allTeachers = false, user = null, sheetsService = homeworkService, markService = markApi }) {
@@ -69,11 +69,13 @@ export function TodayTimeline({ lessons: given = [], allTeachers = false, user =
   const lessons = useMemo(() => given.map((item) => (marked.has(item.key) ? { ...item, marked: true, status: 'Toimunud' } : item)), [given, marked]);
   const boardSheets = useBoardSheets(lessons, sheetsService);
   const onMark = user ? async (item) => {
-    const notes = await (markService.askNote || ((row) => askLessonNote(row.source || row)))(item);
-    if (notes == null) return;
+    // → { notes, fields } (the mark window) or, from an older service, the note alone
+    const asked = await (markService.askNote || markApi.askNote)(item, user);
+    if (asked == null) return;
+    const { notes, fields = {} } = typeof asked === 'string' ? { notes: asked } : asked;
     setMarking(item.key); setMarkError('');
     try {
-      await markService.markHeld(item, user, { notes });
+      await markService.markHeld(item, user, { notes, fields });
       setMarked((current) => new Set(current).add(item.key));
       announceLessonMarked(item.key);
     } catch (problem) { setMarkError(problem?.message || 'Märkimine ebaõnnestus.'); } finally { setMarking(''); }

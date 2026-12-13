@@ -578,3 +578,53 @@ score1to5, basis, trend: 'up'|'down'|'same'|null, confidence }], nextFocus: [{ k
   hinne on 100 sõna kohta („Tunni hinnangu” piirid, nt 2,9 → 5 = „Väga hea”).
 - Nähtavus on kutsuja asi: Kõne tasemest tulev (tase, Rääkimine, Sõnavara) ainult töötajatele nagu „Kõne tase”;
   õpilasele ja vanemale mitte ilma omaniku otsuseta.
+
+## Tunni märge — kursuse tund, raskused, salvestuse automaatika (andmeleping, 2026-12-13)
+
+Allikas: `crm-v2/src/features/calendar/lessonDifficulty.js`, `markAssist.js`, `lessonTopic.js`,
+`lesson-recording/lessonPlanMatch.js`. Kõik arvutatakse brauseris; uut funktsiooni ega välist teenust ei ole.
+
+### `lessons/{id}` väljad, mida märkimise aken kirjutab
+
+| Väli | Väärtus | Kes loeb |
+| --- | --- | --- |
+| `topicLessonId` (+ `topic`, `topicLevel`, `topicModule`) | kursuse tund (`curriculumLessons` id). **See ongi „kursuse tund”** — eraldi `courseLessonId` välja ei ole. | Harjuta (`coveredPool`, `currentModule`), „Teekond”, „Kokkuvõte”, õppeplaan, järgmise tunni pakkumine |
+| `topicSource` | `suggested` (pakutud, õpetaja ei muutnud) · `teacher` („Muuda” aknas) · `recording` (võetud „Salvestuse järgi …”) · `panel` (tunni paneeli valija) · `room` (Live'i tööleht) | analüüs: kui usaldusväärne on kursuse koht |
+| `notes` | õpetaja märkus, kohustuslik uuel „Toimunud” märkel (`lessonNote.js`) | õpilane, lapsevanem, töötajad |
+| `noteSource` | `'draft'` ainult siis, kui märkus on muutmata kinnitatud salvestuse mustand | analüüs |
+| `difficulties` | `[võti]`, ainult „Toimunud”; `[]` = õpetaja nägi kiipe ja midagi polnud raske; välja pole = aknas kiipe polnud (vana, serveri või rühma märge) | Harjuta, „Raskused · viimased N tundi”, tunni analüüs |
+
+### Raskuste võtmed (üks loend kogu CRM-is)
+
+| Võti | Kiip | Kooli Maci veateema (`analysis.focus[].key`) | Harjuta grammatikapunktid |
+| --- | --- | --- | --- |
+| `cases` | Käänded | `cases`, `form` | locatives, partitive, genitive, government, object, subject, plural, translative, essive, comitative, agreement |
+| `order` | Sõnajärg | `order` | word-order, questions, negation, connectors |
+| `verb` | Verbivormid | `verb` | past-simple, perfect, pluperfect, tenses, infinitives, ma-cases, conditional, imperative, impersonal, participles, future |
+| `pronunciation` | Hääldus | — | — |
+| `vocab` | Sõnavara | `vocab` | — |
+| `listening` | Kuulamine | — | — |
+| `speaking` | Julgus rääkida | — (õpilase kõne osa < 20 %) | — |
+
+Uus võti lisatakse ainult `DIFFICULTIES` loendisse; salvestatud tundmatu võti jäetakse lugemisel välja (`cleanDifficulties`).
+
+### Nähtavus
+
+Kiibid ja kaart „Raskused” on liideses ainult töötajatele. Õpilane näeb Harjutas rida „Käänded (sinu raskus)” (omaniku
+makett 2026-12-13); lapsevanem ei näe midagi peale märkuse. Väli asub tunni kirjel, mida õpilase konto loeb (Harjuta
+vajab seda) — tehniliselt ei ole see pere eest peidetud; täielik peitmine nõuaks eraldi kogu ja reeglite muudatust.
+
+### Automaatika salvestatud tunnist
+
+- Salvestis leitakse tunni päeva järgi: `lessonRecordings.occurrenceDate` (klassisalvestis alates 2026-12-11, Live alates 2026-12-13), `status: 'done'`, osad liidetud, „Pole viga” arvestatud.
+- Kiipide eelvalik: teema ≥ 2 loetud viga (`countableErrors` — ebakindlad vead ei loe); `speaking`, kui õpilase osa kõnest < 20 % ja hääled on eraldatud.
+- Kursuse tunni vaste: iga taseme tunni võtmesõnad (`vocabulary/lessonWords`) tunni eestikeelses tekstis, tüve järgi; sõna kaal = 1 / tundide arv, kus see esineb. Kindlus `high` (≥ 0,50 ja vahe teisega ≥ 0,15), `medium` (≥ 0,35 ja ≥ 0,08), muidu `low` — siis midagi ei pakuta. Alla 80 sõna teksti ja alla 6 võtmesõnaga tundi ei võrrelda.
+- „Kas tund läks plaani järgi?”: märke kursuse tunni võtmesõnad tekstis. Roheline ≥ 60 % kõlas ja õpilane ütles ise ≥ 30 %; kollane ≥ 30 %; punane alla selle; hall, kui märkel pole kursuse tundi või tunnil pole sõnavara.
+- Märkuse mustand: „Tegime: <kursuse tund> — sõnad: <kuni 4 õpilase öeldud võtmesõna>. Kodus harjuta: <raskused>; korda tunni sõnu.” Vigade arve mustandis ei ole (seda loeb pere).
+
+### Harjuta
+
+Viimase 4 märgitud tunni raskused (uuem kaalub rohkem) lisatakse õpilase enda valede vastuste kõrvale mootori nõrkadeks
+punktideks (`studentPractice.withDifficulties`). Laused tulevad ainult läbitud kursuse tundidest (`coveredPool`): raskus
+ei ava ühtegi teemat ette.
+

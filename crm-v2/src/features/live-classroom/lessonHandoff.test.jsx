@@ -58,7 +58,8 @@ describe('LessonEndPanel: closing the lesson', () => {
     fireEvent.change(screen.getByLabelText(/sõnum õpilasele/i), { target: { value: 'Tubli! Kodus harjuta sagedust.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Saada kokkuvõte ja lõpeta tund' }));
     await waitFor(() => expect(props.onEnd).toHaveBeenCalled());
-    expect(props.saveHandoff).toHaveBeenCalledWith(KEY, { notes: 'Tubli! Kodus harjuta sagedust.', lessonIds: ['b1-1', 'b1-2'] });
+    // „Mis oli raske?” untouched: an empty list goes along (the chips were shown)
+    expect(props.saveHandoff).toHaveBeenCalledWith(KEY, { notes: 'Tubli! Kodus harjuta sagedust.', lessonIds: ['b1-1', 'b1-2'], difficulties: [] });
   });
 
   it('does not mark the lesson when the teacher unticks it or the room did not start from the calendar', async () => {
