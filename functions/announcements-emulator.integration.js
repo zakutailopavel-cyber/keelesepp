@@ -88,7 +88,7 @@ test("Teated: rules, audience, answering once, parent per child, report", async 
   assert.equal(await put(boss, `announcements/ann-bad2-${run}`, { ...announcement({ activeTo: "2000-01-01" }), createdByUid: boss.uid }), 403, "end before start");
   assert.equal(await put(boss, `announcements/ann-bad3-${run}`, { ...announcement(), createdByUid: boss.uid, extra: 1 }), 403, "fixed keys");
   // „Uudised”: a news item stores only its article id (lower-case letters, digits, „-”)
-  assert.equal(await put(boss, `announcements/ann-n-${run}`, { ...announcement(), articleId: "jaanuar-2027", createdByUid: boss.uid }), 200, "news with an article id");
+  assert.equal(await put(boss, `announcements/ann-n-${run}`, { ...announcement(), status: "draft", articleId: "jaanuar-2027", createdByUid: boss.uid }), 200, "news with an article id (draft: stays out of the pending list below)");
   assert.equal(await put(boss, `announcements/ann-bad4-${run}`, { ...announcement(), articleId: "../Uus", createdByUid: boss.uid }), 403, "bad article id");
   assert.equal(await put(teacher, `announcements/ann-t-${run}`, { ...announcement(), createdByUid: teacher.uid }), 403, "teacher cannot");
   assert.equal(await put(mari, `announcements/ann-m-${run}`, { ...announcement(), createdByUid: mari.uid }), 403, "student cannot");
