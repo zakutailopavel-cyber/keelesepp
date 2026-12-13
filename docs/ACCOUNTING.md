@@ -541,6 +541,32 @@ paketiarve dialoog näitaksid sama summat, mille server arvele paneb.
 eraldi ega tule hinnakirjast, kuid „Hinnakirjast” kaardi grupitunni read saavad soodustuse. Üleminek vanadelt
 hindadelt: eraldi ekraan (PR „hinnad-uleminek”).
 
+### Üleminek vanadelt hindadelt (Rahandus → Seaded → Üleminek, ainult administraator)
+
+Ekraan näitab iga aktiivse kaardi praegust tunnihinda, hinda alates hinnakirja esimesest päevast (pärast maksja
+soodustust), märke ja prognoositud muutust kuus (`nädalatunnid × 52 / 12`, ainult prognoos). Loogika:
+`crm-v2/src/features/finance/priceTransition.js`; kirjutamine: `services/firebase/priceTransition.js`.
+
+| Kaart praegu | Mis juhtub |
+| --- | --- |
+| „Üldtingimused” või vana soodushind 20 / 15 / 12 € / h | läheb hinnakirja (linnuke vaikimisi sees) |
+| mõni aine kallineb rohkem kui 10 € / h | kollane „vaata üle”, linnuke vaikimisi väljas |
+| „Soodustus” muu oma hinnaga | „Erihind jääb”, ei kirjutata; põhjuseta → kollane |
+| tase puudub / ainet pole hinnakirjas / hind puudub / hind algab hiljem | ei saa rakendada, kollane |
+| juba hinnakirjas | ei kirjutata |
+| maksja puudub | ainult hoiatus, hind rakendub |
+
+„Rakenda alates …” küsib kinnitust; kinnitusnupp on lukus, kuni samas seansis on alla laaditud Excel (kaks lehte:
+read ja „Varukoopia” — iga plaani praegune sisu JSON-ina). Iga kaart on eraldi transaktsioon: plaan loetakse uuesti;
+kui see on vahepeal muutunud (`updatedAt`), jääb vahele („muudetud vahepeal”); puuduvat plaani ei looda; midagi ei
+kustutata. Kirjutatakse ainult `lessonPriceCents`, `subjectPrices`, hinnatingimuste väljad, `validFrom`,
+`priceHistory` (vana hind lisatakse ajalukku) ja `updatedAt/By`. Teine vajutus ei kirjuta midagi („juba
+hinnakirjas”). Grupihindu (`groupPrices`) ei muudeta. `firestore.rules` ja functions ei muutunud: kirjutab brauser
+administraatori õigustega olemasoleva reegli all; reegel võib üksiku rea tagasi lükata (näidatakse „viga: …”).
+
+Enne vajutamist: PR 1 functions peab olema deploy'tud (muidu ei loe arveldus `validFrom`-i ja uus hind kehtiks
+kohe ka detsembri arvetele). Vajutada **enne jaanuari arvete koostamist**.
+
 ## Arvete maksetähtaeg (owner 2026-11-01, changed 2026-12-02)
 
 - Invoices that fall due in a month before 2027-01 are due on the **10th**; from **January 2027** on the **5th** (rent is

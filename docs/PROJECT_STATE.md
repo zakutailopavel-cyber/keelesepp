@@ -1,3 +1,13 @@
+## 2026-12-13 — Hinnakiri 2027: üleminekuekraan, PR 2/2 (agent/hinnad-uleminek)
+
+- Main kontrollitud: d3a9b6e (2026-12-13). Haru `agent/hinnad-uleminek`, draft-PR, virnas PR 1728 (`agent/hinnakiri-2027`) peal. Roll arendaja. Makett 3 omanikult OK. Ainult finants.
+- Tehtud: Rahandus → Seaded → „Üleminek” (ainult administraator): kõik aktiivsed kaardid, praegu → hinnakirja algusest, soodustus, muutus kuus (prognoos), kollased märked (tase puudu, maksja puudu, hüpe > 10 € / h, erihind põhjuseta), „Laadi Excel” (read + plaanide varukoopia), „Rakenda alates …” kinnitusega. Kirjeldus: `docs/ACCOUNTING.md` → „Üleminek vanadelt hindadelt”.
+- Failid: `crm-v2/src/features/finance/priceTransition.js`, `PriceTransitionPanel.jsx`, `priceTransition.css`, `services/firebase/priceTransition.js` (+ testid), `FinanceSettingsPage.jsx`, `financeSettingsNavigation.js`; labor `crm-v2/hinnad-lab.html`. `firestore.rules` ja functions muutmata.
+- Andmed: nupp kirjutab `studentRevenuePlans/{id}` valitud väljad (hind, `subjectPrices`, tingimused, `validFrom`, `priceHistory`) + `activityLog`; create ei tee, ei kustuta, vahepeal muudetud plaani ei kirjuta üle. **Productionis EI käivitatud** — vajutab omanik ise pärast ülevaatust ja varukoopiat.
+- Kontrollid: vt PR-i kirjeldus (vitest finance + students + teenused, eslint, Playwright 1200 + 390 `docs/review/hinnad-2027/uleminek-*`). `vite build` lokaalselt ei õnnestu samal põhjusel mis PR 1-s (puuduv `@huggingface/transformers` jagatud `node_modules`-is).
+- Riskid: (1) enne vajutamist peab PR 1 functions olema deploy'tud; (2) vajutus pärast 01.01 hinnastab jaanuari tunnid ümber alates 01.01; (3) eelvaade ei kontrolli ette, kas reegel lubab rea (nt vana plaan vigase väljaga) — selline rida annab „viga: …” ja teised lähevad edasi; (4) kaardi tase loetakse eelvaate hetkel, mitte transaktsioonis; (5) rida on kõik-või-mitte-midagi: üks aine ilma hinnakirja reata peatab kogu kaardi.
+- Järgmine ohutu samm: kontrollija vaatab üle PR 1728, siis selle PR-i; omanik vaatab ekraanipildid.
+
 ## 2026-12-13 — Hinnakiri 2027 + mitme kursuse soodustus arvetes, PR 1/2 (agent/hinnakiri-2027)
 
 - Main kontrollitud: d3a9b6e (2026-12-13). Haru `agent/hinnakiri-2027`, draft-PR. Roll arendaja. Makett omanikult OK (2026-12-13). Ainult finants.
