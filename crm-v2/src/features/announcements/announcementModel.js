@@ -4,7 +4,11 @@
 import { cellsOf, summaryOf } from '../availability-poll/pollModel.js';
 
 export const AUDIENCE_LABELS = { students: 'Õpilased', parents: 'Lapsevanemad', both: 'Õpilased ja lapsevanemad' };
-export const TYPE_LABELS = { read: 'Loetud („Sain aru”)', question: 'Küsimus', availability: 'Sobivad ajad' };
+export const TYPE_LABELS = { read: 'Loetud („Sain aru”)', question: 'Küsimus', availability: 'Sobivad ajad', news: 'Uudis (artikkel, „Loe kohe”)' };
+// „Uudised” (owner 2026-12-13): a news item is a „Loetud” announcement with an article (articles/index.js); it does not
+// block the CRM — a small window offers „Loe kohe” / „Hiljem” and the menu keeps every news item under „Uudised”
+export const isNews = (announcement) => Boolean(announcement?.articleId);
+export const typeOf = (announcement) => (isNews(announcement) ? 'news' : announcement.responseType);
 export const MODE_LABELS = { text: 'Vaba tekst', single: 'Üks valik', multiple: 'Mitu valikut' };
 export const STATUS_LABELS = { draft: 'Mustand', published: 'Avaldatud', archived: 'Arhiveeritud' };
 export const STATUS_TONES = { draft: 'neutral', published: 'success', archived: 'neutral' };
@@ -20,7 +24,7 @@ const lower = (value) => clean(value).toLocaleLowerCase('et');
 export function emptyForm(today) {
   return {
     title: '', body: '', audience: 'both', subjects: [], levels: [], studentIds: [],
-    activeFrom: today, activeTo: '', responseType: 'read',
+    activeFrom: today, activeTo: '', responseType: 'read', articleId: '',
     question: { mode: 'single', options: ['', ''], allowOther: false }, allowChange: false,
   };
 }
@@ -28,7 +32,7 @@ export function emptyForm(today) {
 export function formOf(item) {
   return {
     title: item.title, body: item.body, audience: item.audience, subjects: [...item.subjects], levels: [...item.levels],
-    studentIds: [...item.studentIds], activeFrom: item.activeFrom, activeTo: item.activeTo, responseType: item.responseType,
+    studentIds: [...item.studentIds], activeFrom: item.activeFrom, activeTo: item.activeTo, responseType: typeOf(item), articleId: item.articleId || '',
     question: item.responseType === 'question' ? { ...item.question, options: item.question.options.length ? [...item.question.options] : ['', ''] } : { mode: 'single', options: ['', ''], allowOther: false },
     allowChange: item.allowChange,
   };
@@ -41,6 +45,7 @@ export function formErrors(form) {
   if (!clean(form.body)) errors.body = 'Tekst on puudu.';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(form.activeFrom)) errors.activeFrom = 'Alguskuupäev on puudu.';
   if (form.activeTo && form.activeTo < form.activeFrom) errors.activeTo = 'Lõpp ei saa olla enne algust.';
+  if (form.responseType === 'news' && !clean(form.articleId)) errors.articleId = 'Vali uudise artikkel.';
   if (form.responseType === 'question' && form.question.mode !== 'text') {
     const options = form.question.options.map(clean).filter(Boolean);
     if (options.length < 2) errors.options = 'Lisa vähemalt kaks vastusevarianti.';

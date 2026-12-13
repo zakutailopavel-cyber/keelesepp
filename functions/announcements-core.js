@@ -16,6 +16,10 @@ const QUESTION_MODES = ["text", "single", "multiple"];
 const STATUSES = ["draft", "published", "archived"];
 const MAX_OPTIONS = 12;
 const MAX_TEXT = 2000;
+// „Uudised” (owner 2026-12-13): an announcement with an article is a news item — a „Loetud” announcement whose long
+// text lives in the CRM code (crm-v2/src/features/announcements/articles); only its id is stored
+const ARTICLE_ID = /^[a-z0-9-]{1,64}$/;
+const articleIdOf = (value) => (ARTICLE_ID.test(clean(value, 64)) ? clean(value, 64) : "");
 
 const clean = (value, max = 200) => String(value ?? "").trim().slice(0, max);
 const cleanList = (value, max, itemMax = 200) => (Array.isArray(value) ? value : [])
@@ -57,7 +61,8 @@ function normalizeAnnouncement(id, data = {}) {
     studentIds: cleanList(data.studentIds, 500, 128),
     activeFrom: isoDate(data.activeFrom),
     activeTo: isoDate(data.activeTo),
-    responseType: RESPONSE_TYPES.includes(data.responseType) ? data.responseType : "read",
+    responseType: articleIdOf(data.articleId) ? "read" : (RESPONSE_TYPES.includes(data.responseType) ? data.responseType : "read"),
+    articleId: articleIdOf(data.articleId),
     question: normalizeQuestion(data.question),
     allowChange: data.allowChange === true,
     status: STATUSES.includes(data.status) ? data.status : "draft",
@@ -179,8 +184,8 @@ function availabilitySnapshot(announcement, availability) {
 
 // what a learner may see of an announcement: no audience lists, no other learners
 function publicAnnouncement(announcement) {
-  const { id, title, body, responseType, question, allowChange, activeFrom, activeTo, publishedAt } = announcement;
-  return { id, title, body, responseType, question, allowChange, activeFrom, activeTo, publishedAt };
+  const { id, title, body, responseType, articleId, question, allowChange, activeFrom, activeTo, publishedAt } = announcement;
+  return { id, title, body, responseType, articleId: articleId || "", question, allowChange, activeFrom, activeTo, publishedAt };
 }
 
 function publicResponse(response) {

@@ -55,6 +55,9 @@ export const ROUTE_ACCESS = Object.freeze({
   '/trash': ACCESS.ADMIN,
   '/vead': ACCESS.ADMIN,
   '/settings': ACCESS.ALL_AUTHENTICATED,
+  // „Uudised” (owner 2026-12-13): a learner's own news (matched on the server); staff see article previews
+  '/uudised': ACCESS.ALL_AUTHENTICATED,
+  '/uudised/:id': ACCESS.ALL_AUTHENTICATED,
   '/homework': ACCESS.HOMEWORK,
   '/messages': ACCESS.MESSAGES,
   '/messages/teated': ACCESS.ADMIN,
