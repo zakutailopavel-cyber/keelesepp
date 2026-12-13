@@ -14,6 +14,7 @@ import LearnerTextAnalysis, { learnerTexts } from './LearnerTextAnalysis.jsx';
 import { paperMeasured, paperStartGrades } from './paperWork.js';
 import { studentWordsService } from '../../services/firebase/studentWords.js';
 import { addFixesToErrors } from './fixesToErrors.js';
+import TimeReport from './TimeReport.jsx';
 
 
 function AnswerList({ answers }) {
@@ -92,6 +93,7 @@ export default function SubmissionReviewModal({ submission, staff, repository, u
         </div>
         <aside className="review-layout__side">
           <div className="submission-review__hero"><div><span className="eyebrow">{!staff ? 'Ülesanne' : paper ? 'Paberil töö' : current.submissionKind === 'worksheet' ? 'Tööleht' : 'Interaktiivne harjutus'}</span><strong>{current.studentName}</strong><small>{paper || !staff ? 'Tehtud' : 'Esitatud'} {formatDate(current.completedAt)}</small></div><div>{current.percentage != null ? <b>{current.percentage}%</b> : <ClipboardCheck size={28} />}{current.score?.total ? <small>{current.score.correct}/{current.score.total} {paper ? 'punkti' : 'õiget'}</small> : null}</div></div>
+          {staff && worksheetDoc?.blocks?.length ? <TimeReport worksheetDoc={worksheetDoc} answers={current.answers || {}} /> : null}
           {staff ? <LearnerTextAnalysis texts={learnerTexts({ worksheetDoc, answers: current.answers || {}, fields: submissionWritingFields(current) })} level={worksheetDoc?.meta?.level || 'A2'} onFeedback={(lines) => setReview((r) => ({ ...r, teacherFeedback: lines.reduce((text, line) => addLine(text, line), r.teacherFeedback || '') }))} onErrors={current.studentId ? toErrors : undefined} /> : null}
           {staff && errorsNote ? <p className="form-hint" role="status">{errorsNote}</p> : null}
           {current.selfAssessment ? <section className="submission-self"><strong>{staff ? 'Õpilase enesehinnang' : 'Enesehinnang'}</strong><p>{current.selfAssessment.difficulty ? `Raskus: ${current.selfAssessment.difficulty}. ` : ''}{current.selfAssessment.comment || 'Kommentaari ei lisatud.'}</p></section> : null}

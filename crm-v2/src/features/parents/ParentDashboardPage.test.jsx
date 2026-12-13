@@ -135,10 +135,10 @@ describe('ParentDashboardPage', () => {
     studentRepository: { listOwned: vi.fn().mockResolvedValue([{ id: 'c1', name: 'Mia Tamm', linkedParentId: 'parent-1', recordingConsent: false, recordingConsentAt: '2026-10-01' }, { id: 'c2', name: 'Oskar Tamm', linkedParentId: 'parent-1', recordingConsent: false, recordingConsentAt: '2026-10-01' }]) },
     homeworkRepository: {
       listByStudentIds: vi.fn().mockResolvedValue([
-        { id: 'h1', studentId: 'c1', task: 'Mia ülesanne', status: 'Ootel', due: '2000-01-01', worksheetAssignmentId: 's1' },
+        { id: 'h1', studentId: 'c1', task: 'Mia ülesanne', status: 'Ootel', due: shiftDate(toIsoDate(), -3), worksheetAssignmentId: 's1' },
         { id: 'h2', studentId: 'c2', task: 'Oskari töö', status: 'Tehtud' },
       ]),
-      listWorksheetAssignmentsByStudentIds: vi.fn().mockResolvedValue([{ id: 's1', studentId: 'c1', title: 'Minu päev · Avasta', lessonTitle: 'Minu päev', phase: 'discover', status: 'new', dueDate: '2000-01-01', answers: {} }]),
+      listWorksheetAssignmentsByStudentIds: vi.fn().mockResolvedValue([{ id: 's1', studentId: 'c1', title: 'Minu päev · Avasta', lessonTitle: 'Minu päev', phase: 'discover', status: 'new', dueDate: shiftDate(toIsoDate(), -3), answers: {} }]),
       listSubmissionsByStudentIds: vi.fn().mockResolvedValue([{ id: 'r1', submissionKind: 'worksheet', studentId: 'c2', title: 'Pere · Kasuta', reviewStatus: 'reviewed', teacherFeedback: 'Oskar on tubli.', teacherGrade: 5, reviewedAt: '2026-10-20T10:00:00.000Z' }]),
     },
     scheduleRepository: { listByStudent: vi.fn().mockResolvedValue([]) },

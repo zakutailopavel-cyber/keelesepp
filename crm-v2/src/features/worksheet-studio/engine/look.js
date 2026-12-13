@@ -157,6 +157,9 @@ export const DEFAULT_THEME = 'moodne';
 export const sheetTheme = (key) => key || DEFAULT_THEME;
 export const themeClass = (key) => (sheetTheme(key) === 'opik' ? '' : `theme-${sheetTheme(key)}`);
 export const themeOf = (key) => THEMES.find((theme) => theme.key === sheetTheme(key)) || THEMES[0];
+// owner 2026-12-13 („белый фон для всех листов”): a block's card is always white, on screen and in print; the tone
+// (stored on the block, kept as data) still gives the heading, number and frame colour (badge)
+export const PAPER = '#ffffff';
 // a tone as the sheet's theme draws it (falls back to the brand tone)
 export function themedTone(themeKey, tone, base) {
   const over = themeOf(themeKey).tones?.[tone];

@@ -224,7 +224,12 @@ describe('StudentBoard', () => {
     fireEvent.pointerMove(svg, { clientX: 40, clientY: 40 });
     fireEvent.pointerMove(svg, { clientX: 80, clientY: 60 });
     fireEvent.pointerUp(svg, { clientX: 80, clientY: 60 });
-    await waitFor(() => expect(service.add).toHaveBeenCalledWith('s-1', null, expect.objectContaining({ type: 'stroke', points: [{ x: 10, y: 10 }, { x: 40, y: 40 }, { x: 80, y: 60 }] }), user));
+    await waitFor(() => expect(service.add).toHaveBeenCalledWith('s-1', null, expect.objectContaining({ type: 'stroke' }), user));
+    // the line is stored smoothed (ink.js): it starts and ends where the pen did, its corner is rounded off
+    const points = service.add.mock.calls[0][2].points;
+    expect(points[0]).toEqual({ x: 10, y: 10 });
+    expect(points[points.length - 1]).toEqual({ x: 80, y: 60 });
+    expect(points.length).toBeGreaterThan(2);
     fireEvent.click(screen.getByRole('tab', { name: 'Tund 3' }));
     expect(await screen.findByText('Lehe tekst')).toBeInTheDocument();
     expect(service.subscribeElements).toHaveBeenLastCalledWith('s-1', 'pg1', expect.any(Function), expect.any(Function));

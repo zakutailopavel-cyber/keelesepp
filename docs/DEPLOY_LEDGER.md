@@ -30,7 +30,9 @@ was recorded; the commit is the head of `main` at that moment, not verified agai
 
 | Target | Live since | Commit | How verified |
 | --- | --- | --- | --- |
-| Firestore rules (`firestore.rules`) | 2026-12-09 14:19 UTC | `b291871` (#1657 „Kokkuvõte vanemale” speech: `parentSpeech/{studentId}` read by that card's parent and admin, write admin only; owner's „да, функцию отправки тоже выкатывай”). From a clean checkout of `origin/main`, „Deploy complete”; size checked first in rules-size-probe-c1939a (≈ 252 380 B) | `firebase deploy --only firestore:rules` |
+| Firestore rules (`firestore.rules`) | 2026-12-12 01:08 UTC | `f1825c5` (#1715 „Salvesta tund klassis”: `lessonRecordings` create with `mode: 'classroom'`, one `room` track, the card's own teacher or admin, empty `studentUid`, consent required; owner's „все делай и выкладывай”). From the PR branch merged with `origin/main`; compiled first in rules-size-probe-c1939a; emulator suite green in CI; „Deploy complete” | `firebase deploy --only firestore:rules` |
+| Firestore rules, previous deploy | 2026-12-12 00:14 UTC | `415f926` (#1719 scope refactor: 80 helper functions moved into the match blocks that use them, 130 → 43 at database level, behaviour unchanged; Google started refusing the old ruleset „too complex to compile”; owner's „все делай и выкладывай”). From the PR branch merged with `origin/main`; compiled first in rules-size-probe-c1939a; financial-core emulator suite green; „Deploy complete” | `firebase deploy --only firestore:rules` |
+| Firestore rules, previous deploy | 2026-12-09 14:19 UTC | `b291871` (#1657 „Kokkuvõte vanemale” speech: `parentSpeech/{studentId}` read by that card's parent and admin, write admin only; owner's „да, функцию отправки тоже выкатывай”). From a clean checkout of `origin/main`, „Deploy complete”; size checked first in rules-size-probe-c1939a (≈ 252 380 B) | `firebase deploy --only firestore:rules` |
 | Firestore rules, previous deploy | 2026-12-09 13:58 UTC | `6fe6725` (#1652 „Harjuta õpilase enda lausetest”: `petLessonStats/{id}` update only by admin or the lesson's teacher, only the `hidden` map (≤ 10 keys, own uid, server time); `practice.own` key on the own users doc; owner's „Да, правила выкатывай”). From a clean checkout of `origin/main` (rules identical to `f23ef41`), „Deploy complete”; size checked first in rules-size-probe-c1939a (≈ 249 592 B) | `firebase deploy --only firestore:rules` |
 | Firestore rules, previous deploy | 2026-12-06 ~15:3x UTC | `addbfdd` (#1572 board bookmark „Reegel”: `rule`/`gov` maps on board notes and studentNotes; owner's „Выкладывай”). From a clean checkout of `origin/main`, „Deploy complete”; size checked first in rules-size-probe-c1939a | `firebase deploy --only firestore:rules` |
 | Firestore rules, previous deploy | 2026-12-05 07:08 UTC | `76398b1` (#1547 „Pank ise arvutab”: `ownerBankLines/{id}` owner-only, only category changes, no delete; `personalBank*`/`personalCashCents` on `ownerFinance/settings`; owner's „Да, делай”). From a clean checkout of `origin/main`, „Deploy complete”, live source = repo (Admin SDK compare) | `firebase deploy --only firestore:rules` |
@@ -50,6 +52,8 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| languageApi | 2026-12-11 23:00 UTC | `5661a6d` (#1717 „Puuduta sõna” translation for a student or link guest in a lesson now, quota per user / per invitation; owner's „все делай и выкладывай”). From the PR branch merged with `origin/main`, „Deploy complete” |
+| invoiceApi, sendInvoicePaymentReminders | 2026-12-10 15:12 UTC | `cc54ca3` (#1701 bilingual ET+RU payment reminders; owner's „да, выкладывай”). From a clean checkout of `origin/main`, „Deploy complete” |
 | staffOperationsApi | 2026-12-09 14:19 UTC | `b291871` (#1658 „Saada vanemale”: `/parent-report/recipients` and `/parent-report/send`, admin only, sent only by the button, inline speech chart; owner's „да, функцию отправки тоже выкатывай”). From a clean checkout of `origin/main`, „Deploy complete” |
 | staffOperationsApi | 2026-12-06 17:30 UTC | `0079ae1` (#1575 „Saada link” spoken answers: `/worksheet-link/guest/recording` → Storage `worksheetLinkAttempts/…`; owner's „Да”). From a clean checkout of `origin/main`, „Deploy complete” |
 | all functions (`firebase deploy --only functions`) | 2026-12-05 ~13:00 EET | `da2cccd` (#1552 security patch bumps in functions/package-lock.json: websocket-driver 0.8.3, fast-xml-parser 5.12.1; owner's „Да, выложи функции”). From a clean checkout of `origin/main`, „Deploy complete” |
@@ -86,6 +90,7 @@ A function changed on main after its row above is **not live** — compare with
 
 Newest first. One line per deploy: date UTC · target(s) · commit · who · note.
 
+- 2026-12-10 15:20 · functions:invoiceApi,sendInvoicePaymentReminders · `cc54ca3` · owner · bilingual ET+RU payment reminders (#1701)
 - 2026-12-02 22:51 · functions:financeApi,functions:syncLessonTokens · `534166d` · Claude (Oleksiy bug 2026-12-02, urgent) · #1492 token cost by paid lesson length
 - 2026-12-02 20:21 · functions:invoiceApi,functions:financeApi,functions:sendInvoicePaymentReminders · `e8a392d` · Claude (owner 2026-12-02: „да, делай с января”) · #1490 due day 5 from January 2027
 - 2026-12-02 20:14 · firestore:rules · `c674651` · Claude (owner 2026-12-02: „да, начинай”) · #1453 Harjuta Minu vead + grammar topics + Kontrolltöö (`practice.grammar`)

@@ -6,6 +6,8 @@ import { AuthContext } from '../../app/AuthContext.jsx';
 import { studentWordsService } from '../../services/firebase/studentWords.js';
 import { browserOffline, isOfflineError, SAVE_OFFLINE_MESSAGE, SUBMIT_OFFLINE_MESSAGE } from '../../services/firebase/offlineWrite.js';
 import { cleanAnswers, clearLocalAnswers, saveLocalAnswers, startAnswers } from './localAnswers.js';
+import { isLockedKey, withoutBlockAnswers } from './liveBlockOps.js';
+import { liveBlockMarks, useLiveReadAloud } from './liveBlockMarks.jsx';
 import { errorCards } from './engine/errorCards.js';
 import { copyWithMark, markLabel, OWNER, watermarkStyle } from './contentMark.js';
 import { Badge, Button, Modal, Select } from '../../components/ui/index.js';
@@ -29,6 +31,10 @@ import { mistakesOf } from './engine/mistakes.js';
 import AnswerFontMenu from './AnswerFontMenu.jsx';
 import { announcePractice } from '../practice/events.js';
 import { START_KEY, examLockBlock, formatClock, partScore } from './engine/examMode.js';
+import { clockPlace, hasWritingTask, sheetTasks, suggestedMinutes } from './engine/timeLog.js';
+import { useTimeTracking } from './useTimeTracking.js';
+import { TimeTrackerClock, TimeTrackerLock, TimeTrackerStart } from './TimeTracker.jsx';
+import { WrittenStyleContext } from './engine/writtenStyle.jsx';
 import { useSecondsLeft } from './engine/blocks/harno.jsx';
 import { useLearnerSheetLanguage } from './useLearnerSheetLanguage.js';
 
@@ -60,12 +66,14 @@ async function persistRecordings({ doc, answers, assignment, repository }) {
 }
 
 // The one thin line that stays on top of the column: how far she is and whether her work is safe.
-export function FlowBar({ answered, total, state = 'idle', time = '', saved = false, tools = null }) {
+// current: { n, of } while the written-work clock runs — the number then names the task she is on, the same as the
+// clock's „Ülesanne n / of” (TimeTracker.jsx, engine/timeLog.js); the blue track still fills by the answered tasks
+export function FlowBar({ answered, total, state = 'idle', time = '', saved = false, tools = null, current = null }) {
   const offline = globalThis.navigator?.onLine === false;
   const text = state === 'failed' ? (offline ? 'Võrku pole · salvestan, kui võrk tuleb' : 'Ei salvestunud · proovin uuesti') : state === 'saving' ? 'Salvestan…' : saved || state === 'saved' ? `Salvestatud${time ? ` ${time}` : ''}` : '';
   return (
     <div className="ws-flow-bar">
-      <b aria-label={`Vastatud ${answered}, kokku ${total}`}>{answered}/{total}</b>
+      {current ? <b aria-label={`Ülesanne ${current.n}, kokku ${current.of}`}>{current.n}/{current.of}</b> : <b aria-label={`Vastatud ${answered}, kokku ${total}`}>{answered}/{total}</b>}
       <span className="ws-flow-track" aria-hidden="true"><i style={{ width: `${total ? Math.round((answered / total) * 100) : 0}%` }} /></span>
       <span className={`ws-flow-save is-${state}`} role={state === 'failed' ? 'alert' : undefined}>{text}</span>
       {tools}
@@ -161,6 +169,14 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   const mistakes = useMemo(() => (checked && !(readOnly && isStaff) ? mistakesOf(doc, answers, checked.results) : null), [checked, readOnly, isStaff, doc, answers]);
 
   const [focusId, setFocusId] = useState(assignment.liveFocus?.blockId || '');
+  // „Näita suurelt mõlemale” (the teacher's block menu): the board zooms to the pointed task instead of only showing it
+  const [focusBig, setFocusBig] = useState(Boolean(assignment.liveFocus?.big));
+  // more of the teacher's block menu (liveBlockMarks.jsx): „Fookus siia” dims the other tasks, a locked task takes no
+  // answers, the teacher's note sits next to its task, „Loe ette” reads a task aloud on this device
+  const [liveMore, setLiveMore] = useState(() => ({ spot: Boolean(assignment.liveFocus?.spot), locked: assignment.liveLocked || [], notes: assignment.liveNotes || null }));
+  const readAloud = useLiveReadAloud(assignment.liveRead);
+  // „Tühjenda vastused”: the teacher cleared a task's answers; this copy drops them too (else autosave brings them back)
+  const clearedAt = useRef(assignment.liveCleared?.at || '');
   const [teacherMarks, setTeacherMarks] = useState(assignment.annotations || []);
   // live lesson: the teacher opens tasks one by one and shows the right answers of a task
   const [liveStep, setLiveStep] = useState(assignment.liveStep || null);
@@ -182,10 +198,26 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   const setAnswer = (key, value) => {
     // the part's start button does nothing in the live lesson (see lockOn)
     if (board && startKey && key === startKey) return;
+    // the teacher locked this task („Lukusta vastamiseks”)
+    if (isLockedKey(key, liveMore.locked)) return;
     edited.current = true;
     setAnswers((a) => ({ ...a, [key]: value, ...(lockOn && startKey && !a[startKey] && key !== startKey ? { [startKey]: Date.now() } : {}) }));
     setDraftSaved(false); setSaveState('saving');
   };
+
+  // Ajaarvestus (docs/AJAARVESTUS.md): a learner's own sheet with a written task, at home (not in the live lesson, not
+  // a guest of a link). The log is a bookkeeping value with the answers: it never starts the exam clock.
+  const setMeta = useCallback((key, value) => { edited.current = true; setAnswers((a) => ({ ...a, [key]: value })); }, []);
+  const trackOn = isStudent && !review && !board && !inline && hasWritingTask(doc);
+  const tracking = useTimeTracking({ enabled: trackOn, answers, setMeta, canvasRef, doc });
+  const trackTasks = useMemo(() => (trackOn ? sheetTasks(doc) : []), [trackOn, doc]);
+  const trackMinutes = useMemo(() => (trackOn ? suggestedMinutes(doc) : 0), [trackOn, doc]);
+  // „Ajakiri” (variant B, owner 2026-12-10; engine/writtenStyle.jsx): written tasks on a learner's own sheet; not in the
+  // live lesson, not on the e-exam (it copies EIS), never for staff — the teacher's views and print keep their look
+  const writtenOn = isStudent && !board && !inline && !lockBlock && !doc?.meta?.exam && hasWritingTask(doc);
+  const writtenSaved = saveState === 'saving' ? 'Salvestan…' : saveState === 'failed' ? '' : draftSaved || saveState === 'saved' || autosaved ? `Salvestatud${autosaved ? ` ${autosaved}` : ''}` : '';
+  const writtenStyle = useMemo(() => (writtenOn ? { saved: writtenSaved } : null), [writtenOn, writtenSaved]);
+  const doneTasks = useMemo(() => new Set(trackTasks.filter((t) => String(answers[`${t.id}:text`] || '').trim()).map((t) => t.id)), [trackTasks, answers]);
 
   // the cabinet pet stays silent while a worksheet is open; it celebrates after the student is back
   useEffect(() => {
@@ -244,20 +276,27 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
       // opened from an older copy (a list loaded before the last autosave): start from the stored answers, never
       // autosave the old, emptier ones over them; once the student types, her own answers lead
       if (!review && !edited.current && next.answers && typeof next.answers === 'object') setAnswers(next.answers);
-      if (!review) setFocusId(next.liveFocus?.blockId || '');
+      if (!review) { setFocusId(next.liveFocus?.blockId || ''); setFocusBig(Boolean(next.liveFocus?.big)); }
+      setLiveMore({ spot: Boolean(next.liveFocus?.spot), locked: next.liveLocked || [], notes: next.liveNotes || null });
+      if (!review) readAloud(next.liveRead, next.worksheetDoc);
+      const cleared = next.liveCleared;
+      if (!review && cleared?.at && cleared.at !== clearedAt.current) {
+        clearedAt.current = cleared.at;
+        setAnswers((current) => withoutBlockAnswers(current, cleared.blockIds || []));
+      }
       setTeacherMarks(next.annotations || []);
       setLiveStep(next.liveStep || null);
       setLiveShown(next.liveShown || []);
       setLiveTranscripts(next.liveTranscripts || []);
     }, () => {});
-  }, [review, repository, assignment.id]);
+  }, [review, repository, assignment.id, readAloud]);
   useEffect(() => {
     if (!focusId) return;
     const el = canvasRef.current?.querySelector(`.ws-page [data-block="${focusId}"]`);
     // on the board the board moves to the task (scrolling would shift the sheet inside it, see StudentBoard)
-    if (el && board && !flow) el.dispatchEvent(new globalThis.CustomEvent('ws-reveal', { bubbles: true }));
+    if (el && board && !flow) el.dispatchEvent(new globalThis.CustomEvent(focusBig ? 'ws-zoom' : 'ws-reveal', { bubbles: true }));
     else if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, [focusId, board, flow]);
+  }, [focusId, focusBig, board, flow]);
 
   // „Õpi ise”: the sheet in the learner's translation language (useLearnerSheetLanguage.js); other sheets as stored
   const shownDoc = useLearnerSheetLanguage(doc, assignment);
@@ -273,6 +312,8 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
     }));
   }, [doc, liveShown, review]);
 
+  const marks = useMemo(() => (review ? null : liveBlockMarks({ doc, focusId, ...liveMore })), [review, doc, focusId, liveMore]);
+
   const transcripts = useMemo(() => ({ role: isStaff ? 'staff' : 'student', submitted, revealed: liveTranscripts, answersShown: liveShown }), [isStaff, submitted, liveTranscripts, liveShown]);
 
   const saveDraft = async () => {
@@ -280,7 +321,7 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
     try {
       // no network: say so at once (the answers are on this device), do not wait for the upload or the write
       if (browserOffline()) throw new Error(SAVE_OFFLINE_MESSAGE);
-      const stored = await persistRecordings({ doc, answers, assignment, repository });
+      const stored = await persistRecordings({ doc, answers: tracking.withLog(answers), assignment, repository });
       const saved = await repository.saveWorksheetDraft({ assignmentId: assignment.id, answers: stored });
       if (saved?.skipped && saved.status === 'done') { adopt.current(saved); onSubmitted?.(); return; }
       setAnswers(stored); setDraftSaved(true); setSaveState('saved'); onSubmitted?.();
@@ -315,7 +356,7 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
     try {
       // no network: say so at once (the answers are on this device), do not wait for the upload or the write
       if (browserOffline()) throw new Error(SUBMIT_OFFLINE_MESSAGE);
-      const stored = await persistRecordings({ doc, answers, assignment, repository });
+      const stored = await persistRecordings({ doc, answers: tracking.withLog(answers), assignment, repository });
       const result = checkDocument(doc, stored);
       const errorLog = Object.entries(result.results).filter(([, v]) => v === 'bad').slice(0, 20)
         .map(([key]) => ({ key, answer: String(stored[key] ?? '') }));
@@ -356,7 +397,11 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   // the exam part's clock, always in sight (sticky); a teacher's preview shows it without the lock
   const clockOn = Boolean(lockBlock) && !readOnly && !submitted && !board && Boolean(startedAt);
   const examClock = clockOn ? <ExamClockBar left={secondsLeft} preview={isStaff} over={timeUp} /> : null;
-  const flowBar = flow && !review ? <FlowBar answered={progress.answered} total={progress.total} state={saveState} time={autosaved} saved={draftSaved} tools={<>{examClock}<AnswerFontMenu /></>} /> : null;
+  const trackPlace = trackOn && tracking.started ? clockPlace(tracking.clock, trackTasks) : null;
+  const flowBar = flow && !review ? <FlowBar answered={progress.answered} total={progress.total} current={trackPlace} state={saveState} time={autosaved} saved={draftSaved} tools={<>{examClock}<AnswerFontMenu /></>} /> : null;
+  const timeTracker = !trackOn ? null : tracking.started
+    ? <TimeTrackerClock clock={tracking.clock} tasks={trackTasks} minutes={trackMinutes} pasteNote={tracking.pasteNote} done={doneTasks} />
+    : <TimeTrackerStart tasks={trackTasks} minutes={trackMinutes} onStart={tracking.start} />;
   const part = useMemo(() => (submitted && score ? partScore(doc, answers) : null), [submitted, score, doc, answers]);
 
   // whose screen: a student's sheet carries his name as a faint watermark and on copied text (staff see none)
@@ -370,7 +415,7 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   };
   const markLine = mark ? <p className="ws-mark-line">© {OWNER} · ainult isiklikuks õppimiseks · {mark.split(' · ©')[0]}</p> : null;
   const body = (
-    <article className={`worksheet-player ws-studio ws-doc-player ${inline ? 'is-inline' : ''} ${mark ? 'is-marked' : ''} ${flow ? 'ws-narrow' : ''}`} style={watermarkStyle(mark)} onCopy={onCopy}>
+    <article className={`worksheet-player ws-studio ws-doc-player ${inline ? 'is-inline' : ''} ${mark ? 'is-marked' : ''} ${flow ? 'ws-narrow' : ''} ${writtenOn ? 'ws-written-b' : ''}`} style={watermarkStyle(mark)} onCopy={onCopy}>
       {flowBar}
       {flow ? null : examClock}
       <header><div><span className="eyebrow">{assignment.subject || 'Õppetöö'} · {assignment.level || doc.meta?.level || 'Tööleht'}</span><p>{assignment.topic || assignment.note || doc.meta?.canDo || 'Õpetaja määratud tööleht'}</p></div><div className="ws-player-tools"><AnswerFontMenu />{submitted ? <Badge tone="success">Esitatud</Badge> : readOnly ? <Badge tone="neutral">Ainult vaatamiseks</Badge> : <Badge tone="info">Täitmisel</Badge>}</div></header>
@@ -380,13 +425,17 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
       {error ? <div className="action-error" role="alert">{error}<button onClick={() => setError('')}>×</button></div> : null}
       {readOnly && !submitted ? <div className="worksheet-readonly"><Clock3 size={19} /><p>Õpilane ei ole seda töölehte veel esitanud.</p></div> : null}
       {stepped.hidden > 0 ? <div className="ws-live-wait" role="status"><Clock3 size={17} aria-hidden="true" /> Õpetaja avab ülesandeid ükshaaval. Järgmine tuleb peagi.</div> : null}
+      {timeTracker}
       <div className="st-canvas" ref={setCanvas} onDoubleClick={words.onDoubleClick} onPointerUp={words.onPointerUp}>
         <SheetAnnotations annotations={teacherMarks}>
         <div className="st-zoom" style={zoomStyle}>
-          <Sheet flow={flow} doc={stepped.doc} mode={review ? 'review' : 'interactive'} answers={answers} setAnswer={review ? undefined : setAnswer} results={checked?.results || shownMarks} focusId={review ? '' : focusId} blockPopovers={answerNotes || teacherKey.notes} onPick={teacherKey.onPick} transcripts={transcripts} />
+          <WrittenStyleContext.Provider value={writtenStyle}>
+          <Sheet flow={flow} doc={stepped.doc} mode={review ? 'review' : 'interactive'} answers={answers} setAnswer={review ? undefined : setAnswer} results={checked?.results || shownMarks} focusId={review ? '' : focusId} blockPopovers={answerNotes || teacherKey.notes} onPick={teacherKey.onPick} transcripts={transcripts} blockClasses={marks?.classes || null} blockBadges={marks?.badges || null} />
+          </WrittenStyleContext.Provider>
         </div>
         </SheetAnnotations>
       </div>
+      {trackOn && tracking.started ? <TimeTrackerLock /> : null}
       <MistakesPanel mistakes={mistakes} />
       {checked ? <GoalEvidence doc={doc} evidence={checked} learner /> : null}
       {words.popup}
@@ -403,7 +452,7 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
       <div className="st-canvas" ref={setCanvas} onDoubleClick={words.onDoubleClick} onPointerUp={words.onPointerUp}>
         <SheetAnnotations annotations={teacherMarks}>
         <div className="st-zoom" style={zoomStyle}>
-          <Sheet flow={flow} doc={stepped.doc} mode={review ? 'review' : 'interactive'} answers={answers} setAnswer={review ? undefined : setAnswer} results={checked?.results || shownMarks} focusId={review ? '' : focusId} blockPopovers={answerNotes || teacherKey.notes} onPick={teacherKey.onPick} transcripts={transcripts} />
+          <Sheet flow={flow} doc={stepped.doc} mode={review ? 'review' : 'interactive'} answers={answers} setAnswer={review ? undefined : setAnswer} results={checked?.results || shownMarks} focusId={review ? '' : focusId} blockPopovers={answerNotes || teacherKey.notes} onPick={teacherKey.onPick} transcripts={transcripts} blockClasses={marks?.classes || null} blockBadges={marks?.badges || null} />
         </div>
         </SheetAnnotations>
       </div>

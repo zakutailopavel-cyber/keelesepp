@@ -10,6 +10,8 @@ import '../../styles/index.css';
 //   /course-lab.html?case=held     card B1 → B2, lessons 4–6 held with the teacher, an old homework of lesson 1 never opened
 //   /course-lab.html?case=b2       card B2 with target B1 (was sent back to the B1→B2 course; now B2→C1)
 //   /course-lab.html?case=b1b1     card B1 with target B1 (was sent to A2→B1, „A2 lähtepunkt”; now B1→B2)
+//   /course-lab.html?case=fresh    variant C (2026-12-11): a new student with a teacher, nothing held → only the next lesson, locked
+//   /course-lab.html?case=given    variant C: lessons 4–6 held, the teacher already gave lesson 7's Avasta → lesson 7 open
 const COURSES = [
   ['a2b1', 'B1', 'est-a2-b1-roadmap-v1', ['A2 lähtepunkt ja igapäevaelu', 'Kodu ja pere', 'Töö ja õpingud']],
   ['b1b2', 'B2', 'est-b1-b2-roadmap-v1', ['Igapäevaelu ja B1 lähtepunkt', 'Linn, teenused ja asjaajamine', 'Minevik ja kogemused']],
@@ -25,6 +27,8 @@ const CASES = {
   held: { student: { level: 'B1', targetLevel: 'B2' }, held: ['b1b2-004', 'b1b2-005', 'b1b2-006'], sheets: [['b1b2-001', 'discover', 'new'], ['b1b2-002', 'transfer', 'done']] },
   b2: { student: { level: 'B2', targetLevel: 'B1' }, held: [], sheets: [] },
   b1b1: { student: { level: 'B1', targetLevel: 'B1' }, held: [], sheets: [] },
+  fresh: { student: { level: 'B1', targetLevel: 'B2' }, held: [], sheets: [] },
+  given: { student: { level: 'B1', targetLevel: 'B2' }, held: ['b1b2-004', 'b1b2-005', 'b1b2-006'], sheets: [['b1b2-004', 'discover', 'done'], ['b1b2-007', 'discover', 'new']] },
 };
 const scenario = CASES[new URLSearchParams(globalThis.location.search).get('case')] || CASES.held;
 const user = { uid: 'demo-student', displayName: 'Mari Tamm', roles: ['student'] };

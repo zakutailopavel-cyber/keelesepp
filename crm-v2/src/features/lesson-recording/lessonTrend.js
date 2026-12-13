@@ -43,6 +43,8 @@ export function lessonTrend(lessons = []) {
       utterance: lines.length ? round1(a.student.words / lines.length) : 0,
       errors: analysed ? errors.length : null,
       unsure: analysed ? r.analysis.errors.length - errors.length : 0,
+      // the words the errors are counted against (Õpilase pilt shows them next to the error count)
+      langWords,
       per100: analysed && langWords ? round1((errors.length / langWords) * 100) : null,
       kinds: analysed ? topErrorKinds(errors) : [],
       dismissed: Array.isArray(r.analysis?.dismissedErrors) ? r.analysis.dismissedErrors.length : 0,

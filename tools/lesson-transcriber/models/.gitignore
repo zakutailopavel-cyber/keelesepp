@@ -1,0 +1,4 @@
+# downloaded by models/download.sh (k2-fsa/sherpa-onnx GitHub releases); never committed
+*
+!.gitignore
+!download.sh

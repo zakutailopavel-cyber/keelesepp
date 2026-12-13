@@ -215,3 +215,7 @@
   .vw-btn { min-height: 40px; }
   .vs-question small { font-size: 12px; }
 }
+/* Live Classroom „Sõnad”: a word added since the teacher last looked („uus”) and the student's own word */
+.vw-new { display: inline-block; margin-right: 6px; padding: 0 7px; border-radius: var(--radius-pill); background: var(--green); color: #fff; font-style: normal; font-size: 11px; font-weight: 700; line-height: 18px; vertical-align: 1px; }
+.vw-list small.vw-by { display: inline; margin-left: 6px; color: var(--muted); font-size: 11px; }
+.vw-list li span.vw-line { display: block; }

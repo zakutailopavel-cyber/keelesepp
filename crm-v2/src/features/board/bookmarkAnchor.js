@@ -307,6 +307,17 @@ export function anchorFromOffsets(root, { blockId = '', start, end }) {
   return anchorIn(root, block, start, end);
 }
 
+/** The first sentence (heading or instruction) of a worksheet block: „Lisa reegel selle juurde” in the block menu. */
+export function blockHeadAnchor(root, blockId) {
+  const block = root && blockId ? findBlock(root, blockId) : null;
+  if (!block) return null;
+  const model = textModel(block);
+  const first = model.text.search(/\S/);
+  if (first < 0) return null;
+  const head = sentenceAt(model.text, first, first + 1, model.breaks);
+  return anchorIn(root, block, head.start, head.end);
+}
+
 // the text position under a screen point (the layers above it must let the pointer through)
 export function caretAt(doc, x, y) {
   try {

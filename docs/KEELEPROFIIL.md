@@ -1,6 +1,7 @@
 # Keeleprofiil — üks tase „A2 · 75 %” nelja oskuse järgi
 
-Seis: 2026-12-09. Samm 2 neljast (puhtad funktsioonid, ilma liideseta). Kood: `crm-v2/src/features/learner/levelPercent.js`.
+Seis: 2026-12-10. Sammud 2 ja 3 neljast (puhtad funktsioonid, ilma liideseta). Kood: `crm-v2/src/features/learner/levelPercent.js`,
+`receptiveLevel.js`, `receptiveEvidence.js`.
 
 ## Eesmärk
 
@@ -52,8 +53,117 @@ Grammatika ja sõnavara on alus: neid näidatakse eraldi kaartidel, üldtasemess
 1. Kirjutamine EVKK normide järgi (`worksheetAssignments.writingProfile`, Maci töötaja) — PR 1678, kood ja normid valmis
    (allpool „Kirjutamine”); AI-tuvastus veel puudu; omaniku „jah” production'i kirjutamisele vajalik.
 2. **See samm:** `levelPercent` + `overallLevel` (puhtad funktsioonid, testid). Liides ei muutu.
-3. Lugemine ja kuulamine tunni taseme järgi (`receptiveLevel.js`).
-4. Koondekraan „Keeleprofiil” õpilase kaardil (makett enne, siis ehitus).
+3. **Tehtud (PR, 2026-12-10):** lugemine ja kuulamine töölehtede tulemustest lehe taseme järgi (`receptiveLevel.js`, vt allpool).
+4. **Tehtud (PR, 2026-12-10):** vaheleht „Keeleprofiil” õpilase kaardil (makett kinnitatud 2026-12-10), vt allpool.
+
+## Lugemine ja kuulamine (samm 3)
+
+Allikas: õpilase **esitatud** töölehed (`worksheetAssignments`, `status: done` või `completedAt`). Salvestatud `score`
+hoiab ainult eesmärkide summasid, seepärast kontrollitakse iga leht uuesti oma mootoriga (`scoreDocument`) selle lehe
+vastu, mille õpilane sai (`assignment.worksheetDoc`) — nagu `worksheet-studio/engine/itemStats.js`.
+
+- Ülesanne → oskus (`receptiveEvidence.receptiveSkillOf` / `receptiveBlocks`):
+  - `listening`, `examlisten` (Harno L1, L2, L4) → kuulamine **eesmärgist sõltumata** (examlisten kannab tihti `g_read`,
+    aga õpilane vastab salvestuse järgi);
+  - `reading`, `adsmatch` (Harno R1 olukorrad ↔ kuulutused), `insertion` (Harno R4 laused teksti) → lugemine eesmärgist
+    sõltumata (ülesanne ise on loetav tekst; kursustes ka `g_notice` / `g_use`);
+  - `cloze`, `profiles`, `match` → lugemine ainult `g_read`-iga (`match` on muidu sõnad ↔ tähendused; `g_read`-iga
+    olukorrad ↔ repliigid);
+  - `choice` / `truefalse`: `g_listen` → kuulamine; `g_read` → lugemine, **v.a** kui plokk tuleb kohe salvestuse
+    (`listening` / `examlisten`) järel (vahele võivad jääda ainult `exampart`, `image`, `tip`, `notice`) või pealkiri
+    algab „Kuula…” → kuulamine (kursustes 4 sellist: b1b2 „Kuulamine 3: õige või vale?”, C1 „Osa 2: vali õige vastus”).
+  **Ei lähe arvesse:** etteütlus (õigekiri), sõnavara-lünktekst, grammatika. Vastamata, „Ei hinnata” ja tunnis tehtav
+  plokk jäetakse välja (nagu õpilase enda tulemuses).
+- Lehe tase: `worksheetDoc.meta.level`, puudumisel `assignment.level` (`stageScore`): A2 = 2, A2+ = 2,33, B1− = 2,67,
+  „A2–B1” = 2,5. Inglise keel, emakeel, matemaatika → ei lähe arvesse.
+- Ühe lehe hinnang: tase + (õigete % − 75) / 40, piirid [tase − 1, tase + 0,5]. 75 % = lehe tase (kursuse ülesanded
+  on kergemad kui Harno eksam, kus 60 % on läbitud); 100 % ühel lehel tõestab kõige rohkem pool taset kõrgemal.
+- Oskus = kaalutud keskmine: kaal = min(vastuseid, 12) × ½^(vanus / 60 päeva), ainult viimased 180 päeva.
+- Piiri tabanud tulemus on **piir, mitte väärtus**: 100 % kergel lehel ütleb „vähemalt …”. Kui see on keskmisest
+  madalam (või 0 % raskel lehel kõrgem), ei tõmba see keskmist (leht loeb andmepunktina). Ilma selleta langetas üks
+  ideaalne A2+ kuulamisleht B2 poole liikuva õpilase hinnangu 3,79 → 3,39 (prod-läbijooks).
+- Vähe andmeid → `score: null` + põhjus: `no-sheets`, `few-sheets` (< 2 lehte), `few-items` (< 8 vastust) kõigi
+  lehtede peale; seejärel **samad lävendid uuesti** lehtedel, mis jäävad pärast piiride kõrvalejätmist → `few-valued`
+  („teised lehed olid liiga kerged”). Hinnang ei toetu kunagi ühele lehele (kontrollija 2026-12-10: kuulamine 3,79
+  oli ühe lehe põhjal, teine A2+ leht 8/8 oli piir).
+  `sheets` = kõik lehed aknas, `points` = lehed, millele hinnang toetub; kindlus = `confidenceOf(points)`: 2 lehte on
+  alati „esialgne”.
+- Väljund `receptiveLevels(observations, { today })` → `{ lugemine, kuulamine }`, igaüks `{ score, points, sheets, items, pct,
+  level (levelPercent), reason, reasonText }` — sobib otse `overallLevel({ lugemine: { score, points }, … })`-le.
+
+### Prod-läbijooks 2026-12-10 (ainult lugemine)
+
+Tulemused nimedega on ainult `~/.keelesepp-helpers/office/shared/keeleprofiil-step3/` (mitte repos).
+759 lehte, 157 esitatud; 23 õpilasel on vähemalt üks lugemis- või kuulamisülesanne. **Lugemine hinnatud 12-l,
+kuulamine 6-l**; ülejäänutel 1 leht või vähem. Kolm õpilast, keda omanik peab B2-ks: üks → lugemine B1 · 80 %
+(4 lehte, keskmine kindlus), kuulamine B1 · 80 % (esialgne) — üks samm alla B2, usutav; kahel teisel on mõlemas oskuses
+1 leht → `few-sheets` (ühe lehe järgi oleks üks C1-lehe järgi ~B2 · 85 %, teine B1+ lehe 2/6 järgi A2+ — just see müra
+on põhjus, miks 1 leht ei anna numbrit).
+
+**Parandus 2026-12-10 (kontrollija leiud).** Esimene läbijooks ei lugenud eksamivorme (`examlisten` 146 plokki
+kursustes, `adsmatch` 45, `insertion` 21, `match` g_read 16) — parandatud ülal. Lävendite parandus vanadel vaatlustel:
+18 hinnangust muutus 1 (kuulamine 3,79 ühe lehe põhjal → `few-valued`), ülejäänud samad. **Prod-läbijooks uue
+kaardistusega on tegemata:** Claude Code'i kaitse keelas teenusekonto võtmega käivituse (nii kontrollijal kui
+arendajal), mööda ei mindud. Skript: `~/.keelesepp-helpers/office/shared/keeleprofiil-step3/run.mjs`
+(`SUFFIX=-v2 node run.mjs`, ainult lugemine) — käivitab omanik või luba andes agent.
+
+## Vaheleht „Keeleprofiil” (samm 4)
+
+`crm-v2/src/features/learner/KeeleprofiilTab.jsx` (+ `keeleprofiil.css`) näitab ainult `keeleprofiilView.js`-i tulemust; see ei
+arvuta midagi ise, vaid kutsub `receptiveLevels` + `receptiveObservations`, `writingLevel`, `speechLevel`, `overallLevel`,
+`levelPercent`. Lugemised samad mis „Kokkuvõttel” (`worksheetAssignments`, `lessonRecordings`, `studentWords`,
+`users/{uid}.practice`, `curriculum` aine filtriks); ainult eesti keel (`forSubject`), midagi ei kirjutata. `curriculumLessons` (terve kogu) loetakse ainult mitme ainega kaardil;
+  päise tunnid, „kaardil” ja „siht” on eesti keele omad.
+
+- Näeb: kõik, kes avavad õpilase kaardi (`staffPage` + kaardi õigus); õpilane ja vanem mitte (eraldi otsus hiljem).
+- Üldtase: alles ≥ 2 hinnatud oskusest (`MIN_SKILLS`); iga oskuse kindlus antakse `overallLevel`-ile edasi (esialgne 0,
+  keskmine 3, kindel 6 punkti), nii et kirjutamise ja kõne oma kindlusreegel jääb kehtima; kokku = nõrgim.
+- Harno read ainult siis, kui kõik 4 oskust on teada; muidu „puudu: …”.
+- Trend 30 päeva: samad funktsioonid hetkel „täna − 30 päeva” (lehed kuni selle päevani), vahe × 100, 5 kaupa;
+  oskusel ainult kui ei praegune ega toonane pole esialgne; kokkuvõttel ainult samade oskustega ja kumbki mitte esialgne.
+- Lause: reeglid (ilma AI-ta) — tugevaim ja nõrgim oskus ≥ ⅔ taset lahus → „Räägib juba B2 tasemel, kirjutab B1+.”,
+  muidu „Ühtlane B1: …”; järgmise taseme eksam ei läbi → „B2 eksam jääks praegu kuulamise ja kirjutamise taha.”
+  (oskused, mille eksami-% < 60) — ainult kui kõik 4 oskust on teada; puuduvad oskused → „Veel ei tea: …”. „samal tasemel” ainult
+  siis, kui kõigil teada oskustel on sama tase, muidu „on lähestikku”.
+- Grammatika ja sõnavara: „alus, kaaluta”, **ainult faktid** (Harjuta teemad / õiged %, sõnakaardid / ununeb), taset ei
+  arvutata enne, kui selle arvutus on ehitatud (tabel „Aspects”).
+- Lab: `/keeleprofiil-lab.html` (vite dev; `?view=few`, `?view=empty`, `?data=/kohalik.json` — päris andmed ainult
+  kohalikus failis, mitte repos).
+
+## Osaoskuse koond (samm 5, omanik 2026-12-11)
+
+Klikk Keeleprofiili osaoskusel (rida skaalal või kaart: Kuulamine, Lugemine, Kirjutamine, Rääkimine, Grammatika, Sõnavara)
+avab dialoogi „<oskus> · kõik, millel hinnang põhineb” (`learner/SkillDetailPanel.jsx` + `skillDetail.css`; 390 px =
+täisekraan). Arvutus on puhas moodul `learner/skillDetail.js` (`skillDetail(key, data, { now })`), testid
+`skillDetail.test.js`, väljamõeldud andmed `skillDetailFixture.js`. Uusi kogusid, reegleid ega funktsioone pole; loeb sama,
+mis vaheleht juba laadis.
+
+- **Näeb:** ainult admin ja õpilase oma õpetaja (`StudentProfilePage` annab `detail={isStaff}`; kaart ise avaneb õpetajale
+  ainult oma õpilasel). Õpilane ja vanem mitte midagi. Ilma `detail`-ita read ja kaardid pole klikitavad.
+- **Miks see tase:** Rääkimine — `speechLevel().per` 6 mõõdikut järgmise taseme ankru kõrval (`speechLevel.ANCHORS`,
+  nt „Lause pikkus 5,1 sõna · B1 ≥ 7”); Kirjutamine — `writingLevel().per` järgmise taseme EVKK mediaani kõrval;
+  Lugemine/Kuulamine — õigete % ja lehtede arv + reegel (75 % = lehe tase); Grammatika — kõne mõõdikud sub/cas/ten/err;
+  Sõnavara — „sõnad üle A1”. Grammatika ja sõnavara taset eraldi ei arvutata (seda öeldakse).
+- **Tundide kaupa:** iga salvestatud tund (osad liidetud, „Pole viga” arvestatud: `groupRecordings`) — kuupäev, kõne
+  samm, sõnu, lause pikkus / üle A1 %, vigu (ebakindlad eraldi), vigu / 100 sõna. Lugemine/Kuulamine: iga leht
+  (kuupäev, lehe tase, õiged / kokku) ja avades iga küsimus (õige/vale, õpilase vastus, vale korral õige vastus
+  `blockAnswerKey`-st). Kirjutamine: iga tekst (≥ 80 sõna) — kuupäev, sõnu, samm, vigu / 100, vealiigid (`errKinds`,
+  profile.py `KIND_ET`), avades tekst ise. **Vigade kohti tekstis ei salvestata** (`writing_profiles.js` hoiab ainult
+  arve), seepärast on vealiigid tekstikaardil, mitte tekstis esile tõstetud.
+- **Kõik vead (Rääkimine; Grammatika = cases/verb/order/form; Sõnavara = vocab/missing/extra):** iga loetav viga
+  (`countableErrors`, ebakindlad ja „Pole viga” mitte): kuupäev · aeg tunnis · teema, „ütles”, „õige” **ainult**
+  `isSmallRepair` korral (muidu „Parandus pole kindel — kuula salvestist”), lõik ± 1 rida transkriptist (`contextAt`),
+  „▶ Kuula” (`recordingAudio.useClipPlayer`, −2 s, 8 s; pärast 60 päeva heli kustutust nuppu pole). Filtrid teema ja
+  tund, lehekülg 20 (`pageOfErrors`).
+- **Head laused:** profile.py `examples` (veata, ≥ 5 sõna, kõrvallause/minevik eespool) iga tunni kohta + põhjus
+  („pikk lause (N sõna)”, „kõrvallausega”) + „▶ Kuula”.
+- **Sügavam analüüs (`topicAnalysis`):** iga teema — mitu korda, mitmes tunnis, tulbad tundide kaupa, trend (3 uusimat
+  analüüsitud tundi vs 3 eelmist, vigu / 100 sõna; muutus ≥ max(0,3; 20 %) → „väheneb” / „kasvab”), tüüpilised vormid
+  (`typicalForms`: usaldusväärsete paranduste sõnapaarid → lõpu muutus, nt „-st → -ga · bussist → bussiga”; ainult
+  liikunud sõna ei loe), mis seda harjutab (`TOPIC_GRAMMAR`: Harjuta grammatikapunktid tulemusega; „Kodutöö vigadest”
+  lehed, mille `meta.goals.g_topic` = teema silt, tulemusega). Üleval „3 kõige püsivamat viga” (≥ 2 tunnis, ei vähene,
+  kõige rohkemates tundides) ja „Mis paranes” (trend „väheneb”).
+- Lab: `/keeleprofiil-lab.html` (väljamõeldud Jaan Kask, klikk oskusel). Pildid: `docs/review/oskuse-koond/`.
 
 ## Riskid
 
@@ -61,6 +171,10 @@ Grammatika ja sõnavara on alus: neid näidatakse eraldi kaartidel, üldtasemess
 - Kolm erinevat protsenti (progressPoints „keeleoskus %”, Teekond „% teest”, uus % taseme sees) — pärast sammu 4
   vanad eemaldada või ümber nimetada.
 - Kuulamise andmeid on vähe → üldtase on tihti esialgne.
+- „Salvestuse järel” on reegel, mitte plokis märgitud fakt: käsitsi lehel võib lugemise küsimus juhuslikult olla
+  kuulamisploki all. Kindlam: autor märgib küsimustele `g_listen`.
+- Konstruktoris uue lehe tase on vaikimisi A2 (`engine/schema.js`): isiklik leht, mille taset ei muudetud, hinnatakse
+  A2 lehena. Praegustel andmetel mõju tõestamata; lahendus enne sammu 4 (nt lehe tase vaikimisi õpilase kaardilt).
 
 ## Aspects
 
