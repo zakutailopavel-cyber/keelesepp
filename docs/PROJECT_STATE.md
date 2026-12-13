@@ -1,3 +1,9 @@
+## 2026-12-13 — „Teated” admini menüüs (agent/teated-menuus)
+
+- main `8ed6b17`. Omanik: adminid ei pea teateid kaua otsima. Menüüs „Suhtlus ja raha” uus punkt **Teated** (`/messages/teated`, ainult admin) kohe „Suhtluse” all; „Suhtlus” sai `end`, et mõlemad korraga aktiivsed ei oleks. Failid: `crm-v2/src/app/navigation.js`, `navigation.test.js`.
+- Kontroll: vitest src/app + src/components/layout 101/101, eslint 0 viga. Rules/functions ei muutu.
+- Järgmine samm: pole.
+
 ## 2026-12-13 — „Uudised” vanema ja õpilase kabinetis + jaanuari 2027 uudis (agent/uudised)
 
 - Main kontrollitud: d3a9b6e (2026-12-13). Haru `agent/uudised`, draft-PR. Roll arendaja. Makett A + aken (omaniku OK 2026-12-13). Ainult „Teated” / „Uudised” — kalendrit, finantsi, Live'i ega õppesisu ei puuduta; hindu ega arveid süsteemis ei muudetud, kirju ei saadetud, production'i ei loetud ega kirjutatud.
