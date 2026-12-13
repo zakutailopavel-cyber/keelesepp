@@ -93,9 +93,11 @@ export function priceTermsOf(plan, listTerms = null) {
 
 // The row choice for a stored lesson price: the standard rate (where offered), a fixed discount rate, or „Muu” with
 // the stored rate prefilled (`stored: true` — saved unchanged to the cent until the admin edits it).
-export function rateChoiceOf(lessonCents, minutes, { allowGeneral = false } = {}) {
-  if (allowGeneral && isStandardLessonPrice(lessonCents, minutes)) return { hourlyRate: GENERAL_RATE, customRate: '', stored: false };
-  const rate = DISCOUNT_HOURLY_RATES_CENTS.find((cents) => Number(lessonCents) === lessonCentsFromHourly(cents, minutes));
+// fixed: false (a price saved under the price list): an own rate that happens to equal an old fixed one is „Muu”;
+// generalCents: the list rate that reads as „Hinnakirjast” there (before the list: the standard 25 €)
+export function rateChoiceOf(lessonCents, minutes, { allowGeneral = false, fixed = true, generalCents = STANDARD_HOURLY_RATE_CENTS } = {}) {
+  if (allowGeneral && generalCents && Number(lessonCents) === lessonCentsFromHourly(generalCents, minutes)) return { hourlyRate: GENERAL_RATE, customRate: '', stored: false };
+  const rate = fixed ? DISCOUNT_HOURLY_RATES_CENTS.find((cents) => Number(lessonCents) === lessonCentsFromHourly(cents, minutes)) : 0;
   if (rate) return { hourlyRate: String(rate), customRate: '', stored: false };
   return { hourlyRate: CUSTOM_RATE, customRate: centsText(hourlyCentsFromLesson(lessonCents, minutes)), stored: true };
 }

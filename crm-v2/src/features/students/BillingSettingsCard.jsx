@@ -47,7 +47,10 @@ const startOf = (plan) => (/^\d{4}-\d{2}-\d{2}$/.test(String(plan?.validFrom || 
 
 function formOf(plan, student, priceList = null) {
   const priced = pricedPlan(plan, student);
-  const terms = priceTermsOf(priced, listTermsFor({ priceList, validFrom: plan?.validFrom || today(), student }));
+  // the list the stored price was saved under (null = a price from before the price list)
+  const savedList = listTermsFor({ priceList, validFrom: plan?.validFrom || today(), student });
+  const terms = priceTermsOf(priced, savedList);
+  const choice = (subject, more) => ({ ...more, ...(savedList ? { fixed: false, generalCents: savedList.rates[subject] || 0 } : {}) });
   const discount = terms.priceTerms === 'discount';
   const minutes = String(priced?.lessonMinutes || 60);
   const extra = subjectsOf(student || {}).filter((subject) => subject !== mainSubject(student || {}));
@@ -58,7 +61,7 @@ function formOf(plan, student, priceList = null) {
     legacy: terms.legacy,
     allowGeneral,
     // a fixed rate, or „Muu” prefilled with a stored rate that is none of them (kept to the cent until edited)
-    ...(discount && priced?.lessonPriceCents ? rateChoiceOf(priced.lessonPriceCents, minutes, { allowGeneral }) : NO_CHOICE),
+    ...(discount && priced?.lessonPriceCents ? rateChoiceOf(priced.lessonPriceCents, minutes, choice(mainSubject(student || {}), { allowGeneral })) : NO_CHOICE),
     discountReason: terms.discountReason,
     lessonMinutes: minutes,
     weeklyLessons: String(plan?.weeklyLessons || student?.weeklyLessons || 1).replace('.', ','),
@@ -91,7 +94,7 @@ function formOf(plan, student, priceList = null) {
       const own = priced?.subjectPrices?.[subject];
       const ownMinutes = own?.lessonMinutes || minutes;
       return [subject, {
-        ...(discount && own?.lessonPriceCents ? rateChoiceOf(own.lessonPriceCents, ownMinutes, { allowGeneral: true }) : { ...NO_CHOICE, hourlyRate: SAME_RATE }),
+        ...(discount && own?.lessonPriceCents ? rateChoiceOf(own.lessonPriceCents, ownMinutes, choice(subject, { allowGeneral: true })) : { ...NO_CHOICE, hourlyRate: SAME_RATE }),
         lessonMinutes: String(ownMinutes),
       }];
     })),
@@ -366,7 +369,7 @@ export default function BillingSettingsCard({ student, plan, canEdit, onSave, pr
             const own = groupPriceOf(plan, subject);
             return <li key={subject}>{subject} · grupp: {own ? <strong>{priceLine(own.lessonPriceCents, own.lessonMinutes)}</strong> : <span className="billing-settings__missing">grupi hind puudub</span>}</li>;
           })}</ul> : null}
-          <span className={`billing-settings__terms billing-settings__terms--${savedTerms.priceTerms}`}>{savedList ? (savedTerms.priceTerms === 'general' ? 'hinnakirjast' : 'Erihind') : savedTerms.priceTerms === 'general' ? `Üldtingimused · ${STANDARD_TEXT}` : 'Soodustus'}</span>
+          <span className={`billing-settings__terms billing-settings__terms--${savedTerms.priceTerms}${savedList ? ' billing-settings__terms--list' : ''}`}>{savedList ? (savedTerms.priceTerms === 'general' ? 'hinnakirjast' : 'Erihind') : savedTerms.priceTerms === 'general' ? `Üldtingimused · ${STANDARD_TEXT}` : 'Soodustus'}</span>
         </div> : <span className="billing-settings__missing">Hind määramata</span>}
       </div>
       {pending ? <p className="billing-settings__pending" role="note" data-billing-pending>Uus hind kehtib alates <strong>{displayDate(plan.validFrom)}</strong>. Kuni selle päevani arveldatakse varasema hinnaga: {priceLine(pending.lessonPriceCents, pending.lessonMinutes || 60)}.</p> : null}

@@ -88,3 +88,4 @@
 .payer-courses__note { margin: 0; font-size: .82rem; color: var(--text-muted, var(--gray-600)); }
 .payer-courses__muted { font-weight: 500; color: var(--text-muted, var(--gray-600)); }
 @media (max-width: 480px) { .payer-courses { padding: 12px; } .payer-courses__table th, .payer-courses__table td { padding: 7px 6px; } }
+.billing-settings__terms--list.billing-settings__terms--general { background: var(--green-soft); color: var(--green-text); }
