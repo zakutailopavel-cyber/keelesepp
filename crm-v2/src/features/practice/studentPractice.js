@@ -3,6 +3,7 @@
 // mistake sources (engine/ownSentences.js; lesson sentences on their own 1 → 3 → 7 day schedule, engine/ownSchedule.js).
 // The course file of his level loads only when the step starts.
 import { coursePath } from '../students/levelProgress.js';
+import { learnerCourse } from '../students/learnerCourse.js';
 import { mainSubject } from '../students/subjects.js';
 import { COURSE_LEVELS, extractCourseItems } from './engine/extract.js';
 import { buildLesson, LESSON_MIN } from './engine/lesson.js';
@@ -17,39 +18,15 @@ const COURSE_OF_ID = [[/^a2b1-/, 'b1'], [/^b1b2-/, 'b2'], [/^est-c1-/, 'c1'], [/
 // the practice course of a course lesson id (the course files' own ids: a2-001, a2b1-013, b1b2-006, est-c1-004); '' for
 // English and other courses
 export const courseOfLessonId = (id) => (COURSE_OF_ID.find(([re]) => re.test(String(id || ''))) || [])[1] || '';
-// a lesson of the main line ends in a number; side modules (a2b1-s03, b1b2-k04, a2-l02, a2-kt01) do not
-const isSpineId = (id) => /-\d+$/.test(String(id || ''));
-const isHeldLesson = (lesson) => Boolean(lesson?.topicLessonId) && (!lesson.status || lesson.status === 'Toimunud');
-const RECENT_SPINE = 3;
-const HELD_MAJORITY = 2;
-
 /**
  * The practice course of the lessons held with the teacher (2026-12-09: 22 of 24 practice accounts had no grammar — the
  * card said A2→B1 while the teacher held a2b1 / b1b2 / a2 lessons, so „Harjuta” loaded a course he had nothing held in
- * and the grammar lesson came out empty). Same rule as „Õpilase aju” (studentSummary.js heldCourse): the course with
- * most of his RECENT_SPINE newest held main-line lessons (tie → the card's course if tied, else the newest), when that
- * course has at least HELD_MAJORITY held main-line lessons. Otherwise: the card's course if anything is held in it,
- * else the course of his newest held course lesson. '' = nothing held in any practice course.
+ * and the grammar lesson came out empty). The one rule of students/learnerCourse.js (also „Kokkuvõte”, „Õpilase aju”,
+ * „Teekond”, „Minu kursus”) on the practice courses; '' = nothing held in any practice course.
  */
 export function heldPracticeCourse(lessons = [], cardCourse = '') {
-  const held = [...lessons].filter(isHeldLesson)
-    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
-    .map((lesson) => ({ id: lesson.topicLessonId, course: courseOfLessonId(lesson.topicLessonId) }))
-    .filter((lesson) => lesson.course);
-  if (!held.length) return '';
-  const seen = new Set();
-  const recent = held.filter((lesson) => isSpineId(lesson.id) && !seen.has(lesson.id) && seen.add(lesson.id)).slice(0, RECENT_SPINE);
-  if (recent.length) {
-    const counts = new Map();
-    recent.forEach((lesson) => counts.set(lesson.course, (counts.get(lesson.course) || 0) + 1));
-    const top = Math.max(...counts.values());
-    const tied = [...counts.keys()].filter((key) => counts.get(key) === top);
-    const key = tied.length === 1 ? tied[0] : tied.includes(cardCourse) ? cardCourse : recent[0].course;
-    const total = new Set(held.filter((lesson) => lesson.course === key && isSpineId(lesson.id)).map((lesson) => lesson.id)).size;
-    if (total >= HELD_MAJORITY) return key;
-  }
-  if (cardCourse && held.some((lesson) => lesson.course === cardCourse)) return cardCourse;
-  return held[0].course;
+  const found = learnerCourse(lessons, { courseOf: courseOfLessonId, cardKey: cardCourse });
+  return found.anyHeld ? found.key : '';
 }
 
 // the practice course: the course of the lessons he has had with the teacher (heldPracticeCourse), else the level he is

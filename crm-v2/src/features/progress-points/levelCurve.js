@@ -4,18 +4,19 @@
 //  • Course = the course that leads to the target level (B1 → the a2b1 course, its lessonGoals.js). Its goals are every
 //    lesson's sub-goals (`lessonId|g_read`, …).
 //  • A goal is „Oskan” on a day when, up to that day, ≥ 2 submitted sheets of that lesson scored it automatically
-//    (`score.perGoal[goal].total > 0`) and together they have ≥ 70 % right (READY in students/levelProgress.js).
+//    (`score.perGoal[goal].total > 0`) and together they have ≥ 70 % right (the one rule: learner/goalMastery.js).
 //  • Without a starting point: level % = Oskan goals / all course goals.
 //  • Anchor = a measured point of kind 'teacher' („Algus”, a correction) or 'estimate' (the admin's saved skill
 //    estimate). From the newest anchor A on or before the day: level % = A % + (100 − A %) × (Oskan goals now − Oskan
 //    goals on A's day) / (all goals − Oskan goals on A's day). So the start counts what he already knew; only new
 //    coursework moves the curve, never past 100 %.
 //  • A mock exam ('exam') is a marker only: it never moves the curve (it confirms it).
-import { READY } from '../students/levelProgress.js';
+import { OSKAN_PCT, OSKAN_SHEETS, isGoalMastered } from '../learner/goalMastery.js';
 import { tallinnDay } from '../parents/nowLearning.js';
 
-export const MIN_SHEETS = 2;
-export const GOAL_READY = READY; // 70 %
+// the one „omandatud” rule (learner/goalMastery.js)
+export const MIN_SHEETS = OSKAN_SHEETS;
+export const GOAL_READY = OSKAN_PCT; // 70 %
 export const EXAM_GAP_WARNING = 15; // admin warning when a mock exam differs from the curve by more
 const PHASE_ID = /^ws_(.+)_(discover|practice|transfer)$/;
 const ANCHOR_KINDS = new Set(['teacher', 'estimate']);
@@ -59,7 +60,7 @@ export function masteredOn(results, day) {
     pooled.set(result.key, { ok: sum.ok + result.ok, total: sum.total + result.total, sheets: sum.sheets + 1 });
   });
   let count = 0;
-  pooled.forEach((sum) => { if (sum.sheets >= MIN_SHEETS && (sum.ok / sum.total) * 100 >= GOAL_READY) count += 1; });
+  pooled.forEach((sum) => { if (isGoalMastered(sum)) count += 1; });
   return count;
 }
 

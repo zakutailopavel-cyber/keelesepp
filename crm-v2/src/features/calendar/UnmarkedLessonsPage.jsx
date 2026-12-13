@@ -119,7 +119,7 @@ export default function UnmarkedLessonsPage({ repository = unmarkedLessonsServic
   const label = (item, status) => `${item.studentName || 'Õpilane'} ${dayLabel(item.occurrenceDate)}: ${MARK_LABELS[status] || status}`;
   // one mark through the calendar's own path; → the record (or null on an error, which is shown)
   async function markOne(item, status) {
-    const record = await repository.mark(item, user, status);
+    const record = await repository.mark(item, user, status, { lessons: state.data?.lessons });
     setDone((current) => new Map(current).set(item.occurrenceId, label(item, status)));
     return record;
   }

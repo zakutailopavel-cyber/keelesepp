@@ -9,7 +9,7 @@ import { useAsyncData } from '../../hooks/useAsyncData.js';
 import { groupsService } from '../../services/firebase/groups.js';
 import { homeworkService } from '../../services/firebase/homework.js';
 import { invoicesService } from '../../services/firebase/invoices.js';
-import { lessonsService } from '../../services/firebase/lessons.js';
+import { markHeldWithTopic } from '../../services/firebase/markTopic.js';
 import { presenceService } from '../../services/firebase/presence.js';
 import { scheduleService } from '../../services/firebase/schedule.js';
 import { studentWordsService } from '../../services/firebase/studentWords.js';
@@ -191,7 +191,7 @@ function CalmDashboard({ data, user, repositories, now }) {
   // the panels reuse the journal already read for the counts; only „Riskis õpilased” adds the words
   const unmarkedRepository = useMemo(() => ({
     lessons: async () => journal || [],
-    markHeld: repositories.unmarked?.markHeld || ((item, actor) => lessonsService.completeFromSchedule(item, actor, { status: 'Toimunud' })),
+    markHeld: repositories.unmarked?.markHeld || ((item, actor) => markHeldWithTopic(item, actor, { lessons: journal || [] })),
   }), [journal, repositories.unmarked]);
   // a teacher's daily „Märkimata tunnid” nudge (owner 2026-11-09): the „Märkimata tunnid” page's logic on the journal
   // and the calendar already read here, so it costs no extra read

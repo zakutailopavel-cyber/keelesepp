@@ -5,6 +5,7 @@
 // (bands, tone, the next step), afterLesson.js focusTopics (the Mac's error topics, „Pole viga” already applied).
 // The worksheet and goal tiles read the lesson's sheets (worksheetAssignments of the course lesson) when the caller
 // has them; without them the tile is grey („andmeid pole”), never red.
+import { OSKAN_PCT } from '../learner/goalMastery.js';
 import { goalEntries } from '../worksheet-studio/engine/goals.js';
 import { focusTopics } from './afterLesson.js';
 import { lessonTrend } from './lessonTrend.js';
@@ -17,8 +18,9 @@ export const NEW_WORDS_YELLOW = 5;
 // the lesson's sheet: as the lesson tag of „Kokkuvõte” (studentSummary.js SHEET_GOOD / SHEET_WEAK)
 export const SHEET_GREEN = 75;
 export const SHEET_YELLOW = 50;
-// a lesson goal on the sheet counts as reached from this share of right answers (goalLights.js OSKAN_PCT)
-export const GOAL_REACHED = 70;
+// a lesson goal on the sheet counts as reached from this share of right answers (one sheet: the one rule's
+// percentage, learner/goalMastery.js OSKAN_PCT)
+export const GOAL_REACHED = OSKAN_PCT;
 export const REPEAT_MAX = 3;
 export const HISTORY_MAX = 3;
 

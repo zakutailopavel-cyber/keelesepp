@@ -7,7 +7,7 @@ import { timelineSplit } from '../calmModel.js';
 import { CALLED_DAYS, CALL_WINDOW_DAYS, lessonMeta } from './todayModel.js';
 import { HOMEWORK_WINDOW_DAYS } from './useTodaySignals.js';
 import { homeworkService } from '../../../services/firebase/homework.js';
-import { lessonsService } from '../../../services/firebase/lessons.js';
+import { markHeldWithTopic } from '../../../services/firebase/markTopic.js';
 import { announceLessonMarked } from '../../calendar/lessonActions.js';
 import { LESSON_STATE_LABELS } from '../../calendar/calendarView.js';
 import './today.css';
@@ -54,7 +54,8 @@ function useBoardSheets(lessons, service) {
   return sheets;
 }
 
-const markApi = { markHeld: (item, user) => lessonsService.completeFromSchedule(item.source, user, { status: 'Toimunud' }) };
+// the one-tap rule of the calendar: the suggested topic (services/firebase/markTopic.js)
+const markApi = { markHeld: (item, user) => markHeldWithTopic(item.source, user) };
 
 // „Täna”: the next lessons ahead; „Näita kõiki” opens the rest of the day, the lessons over stay folded
 export function TodayTimeline({ lessons: given = [], allTeachers = false, user = null, sheetsService = homeworkService, markService = markApi }) {

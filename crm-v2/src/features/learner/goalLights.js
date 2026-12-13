@@ -3,7 +3,7 @@
 // Staff views keep the percentages of monthSteps.js. Formula: docs/PROGRESS_ESTIMATE.md („One meaning of „Oskan””).
 import { isTeacherGoal } from '../homework/taskList.js';
 import { goalEntries } from '../worksheet-studio/engine/goals.js';
-import { PRACTISE } from './monthSteps.js';
+import { OSKAN_PCT, OSKAN_SHEETS, goalState } from './goalMastery.js';
 
 const clean = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
 
@@ -18,16 +18,11 @@ export const STEP_LIGHT = Object.freeze({
 // — ≥ 2 sheets scored the goal automatically and together ≥ 70 % right. Harjutan: a result, not yet Oskan, ≥ 50 %
 // (or ≥ 70 % from one sheet only); Kordame: under 50 %; Veel tegemata: no result yet. The month = the lessons of the
 // sheets of the last 30 days (as „Kuu sammud”), the results of those lessons' goals from all their sheets.
-export const OSKAN_PCT = 70;
-export const OSKAN_SHEETS = 2;
+export { OSKAN_PCT, OSKAN_SHEETS };
 const time = (value) => (typeof value?.toMillis === 'function' ? value.toMillis() : Date.parse(value || '') || 0);
 
-export function goalLight({ ok = 0, total = 0, sheets = 0 }) {
-  if (!total) return 'todo';
-  const pct = (ok / total) * 100;
-  if (sheets >= OSKAN_SHEETS && pct >= OSKAN_PCT) return 'mastered';
-  return pct >= PRACTISE ? 'practise' : 'review';
-}
+// the one rule (goalMastery.js)
+export const goalLight = (step) => goalState(step);
 
 export function monthGoalSteps(assignments = [], { now = Date.now(), days = 30 } = {}) {
   const from = now - days * 86400000;
