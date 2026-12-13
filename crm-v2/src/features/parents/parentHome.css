@@ -25,17 +25,6 @@
 .pd-money { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; margin: 0 0 14px; padding: 8px 16px; border: 1px solid #f0dcc2;border:1px solid light-dark(#f0dcc2,#4f3714); border-radius: 14px; background: #fff9f1;background:light-dark(#fff9f1,#251d11); }
 .pd-money strong { display: block; font-size: 1rem; }
 .pd-money small { color: var(--muted, #52635c);color:var(--muted, light-dark(#52635c,#b5bdba)); font-size: .8rem; }
-.pd-sections { display: grid; gap: 8px; }
-.pd-section { border: 1px solid var(--border, #e4ece8);border:1px solid var(--border, light-dark(#e4ece8,#313a36)); border-radius: 14px; background: var(--surface); scroll-margin-top: 84px; }
-.pd-section__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 56px; padding: 8px 16px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.pd-section__head strong { display: block; font-size: .98rem; }
-.pd-section__head small { display: block; color: var(--muted, #52635c);color:var(--muted, light-dark(#52635c,#b5bdba)); font-size: .8rem; line-height: 1.3; }
-.pd-section__head svg { color: var(--muted, #52635c);color:var(--muted, light-dark(#52635c,#b5bdba)); transition: transform .15s; }
-.pd-section__head[aria-expanded="true"] svg { transform: rotate(90deg); }
-.pd-section__body { display: grid; gap: 14px; padding: 2px 12px 14px; }
-.pd-section__body .card { box-shadow: none; }
-.pd-section__body h3 { margin: 4px 4px 0; font-size: .92rem; }
-.pd-section__body .parent-home-grid, .pd-section__body > * { min-width: 0; }
 .pd-link-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; padding: 8px 16px; border: 1px solid var(--border, #e4ece8);border:1px solid var(--border, light-dark(#e4ece8,#313a36)); border-radius: 14px; background: var(--surface); color: inherit; text-decoration: none; }
 .pd-link-row strong { display: block; font-size: .98rem; }
 .pd-link-row small { color: var(--muted, #52635c);color:var(--muted, light-dark(#52635c,#b5bdba)); font-size: .8rem; }
@@ -44,6 +33,7 @@
 }
 /* 2026-11-04: the child's page — „Areng” and „Mida õpime praegu” first, short cards beside them on a wide screen */
 .pd-child { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0 0 14px; }
+.pd-child__head { display: flex; align-items: center; gap: 12px; }
 .pd-child__head h2 { margin: 0; font-size: 1.15rem; line-height: 1.25; overflow-wrap: anywhere; }
 .pd-child__head p { margin: 2px 0 0; color: var(--muted, #52635c);color:var(--muted, light-dark(#52635c,#b5bdba)); font-size: .86rem; line-height: 1.35; }
 .pd-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
@@ -89,3 +79,56 @@
 .pd-pay__claim textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-md); font: inherit; resize: vertical; }
 .pd-pay__claim-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 @media (max-width: 560px) { .pd-pay__more { padding-left: 0; } .pd-pay__claim { margin-left: 0; } }
+
+/* 2026-12-13 „Minu pere” in tabs (owner: mockup OK): brand blue / black / white */
+.pd-avatar { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--green, #3859ff); color: #fff; font-size: 1.15rem; font-weight: 800; }
+.pd-tabs { margin: 2px 0 4px; border-bottom: 1px solid var(--border, #e9eaef); }
+.pd-tabs [role="tablist"] { display: flex; gap: 4px; padding: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.pd-tabs [role="tablist"]::-webkit-scrollbar { display: none; }
+.pd-tabs button { display: grid; flex: none; gap: 0; min-height: 52px; padding: 6px 12px 8px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ink, #1c1c1e); font: inherit; text-align: left; cursor: pointer; }
+.pd-tabs button strong { font-size: .98rem; line-height: 1.2; }
+.pd-tabs button small { color: var(--muted, #6b6f7b); font-size: .74rem; line-height: 1.2; }
+.pd-tabs button.is-active { border-bottom-color: var(--green, #3859ff); color: var(--green-text, #2a3fc0); }
+.pd-tabs button.is-active small { color: var(--green-text, #2a3fc0); }
+.pd-tabs button:focus-visible { outline: 3px solid var(--green, #3859ff); outline-offset: -3px; border-radius: 8px; }
+.pd-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.pd-panel .pd-layout { margin: 0; }
+/* the blue box „märgi sobivad ajad”: only while the school collects times and the child's are not marked */
+.pd-ask { display: grid; gap: 4px; padding: 16px 18px; border-radius: var(--radius-xl, 18px); background: #2a45e0; color: #fff; }
+.pd-ask h2 { margin: 0; font-size: 1.12rem; line-height: 1.25; color: #fff; }
+.pd-ask p { margin: 0; font-size: .92rem; line-height: 1.4; color: #fff; }
+.pd-ask p + p:not(.pd-ask__ru) { margin-top: 6px; }
+.pd-ask .pd-ask__ru { color: rgba(255, 255, 255, .86); font-size: .86rem; }
+.pd-ask__btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; justify-self: start; min-height: 44px; margin-top: 10px; padding: 0 20px; border: 0; border-radius: 12px; background: #fff; color: #2a45e0; font: inherit; font-weight: 800; cursor: pointer; }
+.pd-ask__btn span { font-weight: 700; }
+.pd-ask__btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+/* „Tunniplaan”: next lessons with date blocks; holidays among them */
+.pd-plan-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+.pd-plan-grid__col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.pd-plan-grid .pd-card { margin: 0; }
+.pd-plan__list { display: grid; margin: 0; padding: 0 16px 6px; list-style: none; }
+.pd-plan__row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border, #e9eaef); }
+.pd-plan__row:first-child { border-top: 0; }
+.pd-date { display: grid; place-items: center; align-content: center; width: 52px; height: 56px; border-radius: 12px; background: var(--green-soft, #eef1ff); color: var(--green-text, #2a3fc0); line-height: 1.05; }
+.pd-date strong { font-size: 1.3rem; font-weight: 800; }
+.pd-date small { color: var(--ink, #1c1c1e); font-size: .76rem; }
+.pd-plan__text { display: grid; min-width: 0; }
+.pd-plan__text strong { font-size: 1rem; line-height: 1.3; }
+.pd-plan__text small { color: var(--muted, #6b6f7b); font-size: .84rem; line-height: 1.35; overflow-wrap: anywhere; }
+.pd-plan__empty { padding: 0 16px 14px; margin: 0; }
+.pd-pill { min-height: 40px; padding: 0 14px; border: 1.5px solid var(--green, #3859ff); border-radius: 999px; background: var(--surface, #fff); color: var(--green-text, #2a3fc0); font: inherit; font-size: .86rem; font-weight: 800; white-space: nowrap; cursor: pointer; }
+.pd-pill .pd-ru { color: inherit; font-weight: 400; }
+.pd-chip { padding: 4px 12px; border: 1.5px solid var(--ink, #1c1c1e); border-radius: 999px; font-size: .82rem; font-weight: 700; white-space: nowrap; }
+@media (max-width: 360px) {
+  .pd-pill .pd-ru { display: none; }
+  .pd-plan__row { grid-template-columns: 48px minmax(0, 1fr); }
+  .pd-plan__row > .pd-pill, .pd-plan__row > .badge, .pd-plan__row > .pd-chip { grid-column: 2; justify-self: start; }
+  .pd-date { width: 48px; height: 52px; }
+}
+@media (max-width: 520px) { .pd-pill .pd-ru { display: none; } }
+@media (min-width: 980px) {
+  .pd-plan-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "next times" "past times"; }
+  .pd-plan-grid__next { grid-area: next; }
+  .pd-plan-grid__times { grid-area: times; }
+  .pd-plan-grid__past { grid-area: past; }
+}
