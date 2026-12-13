@@ -8,6 +8,8 @@
 export const OPENVERSE_API = 'https://api.openverse.org/v1/images/';
 export const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
 export const PAGE_SIZE = 20;
+// Openverse licences we may use in a paid course AND change (crop, put on a sheet): CC0, public domain, CC BY, CC BY-SA
+export const OPENVERSE_LICENSES = 'commercial,modification';
 // the drag payload type between the panel and the board stage
 export const MEDIA_MIME = 'application/x-keelesepp-media';
 
@@ -33,10 +35,13 @@ export function creditLine({ author = '', license = '', origin = '' }) {
 }
 
 // ── Openverse ────────────────────────────────────────────────────
+// a result without an author or a licence is left out: the sheet must be able to say whose picture it is
 export function openverseItem(item) {
   if (!item?.id || !item.thumbnail) return null;
-  const license = `CC ${String(item.license || '').toUpperCase()} ${item.license_version || ''}`.trim();
+  const code = String(item.license || '').trim().toLowerCase();
   const author = str(item.creator, 120);
+  if (!code || !author) return null;
+  const license = code === 'pdm' ? 'Public Domain' : code === 'cc0' ? 'CC0' : `CC ${code.toUpperCase()} ${item.license_version || ''}`.trim();
   return {
     id: `openverse:${item.id}`, source: 'openverse',
     thumb: item.thumbnail, full: `${item.thumbnail}?full_size=true`,
@@ -48,7 +53,7 @@ export function openverseItem(item) {
 }
 
 export async function searchOpenverse(words, page = 1, fetcher = globalThis.fetch) {
-  const response = await fetcher(`${OPENVERSE_API}?q=${encodeURIComponent(words)}&page_size=${PAGE_SIZE}&page=${page}&mature=false`);
+  const response = await fetcher(`${OPENVERSE_API}?q=${encodeURIComponent(words)}&page_size=${PAGE_SIZE}&page=${page}&mature=false&license_type=${OPENVERSE_LICENSES}`);
   if (!response?.ok) throw new Error(`Openverse vastas veaga ${response?.status || ''}.`.replace(' .', '.'));
   const data = await response.json();
   const items = (data.results || []).map(openverseItem).filter(Boolean);
@@ -158,7 +163,7 @@ export function interleave(a = [], b = []) {
 // ── to the board ─────────────────────────────────────────────────
 // the drag payload: only what the board needs (no functions, no huge strings)
 export function dragPayload(item) {
-  return JSON.stringify({ id: item.id, source: item.source, full: item.full, thumb: item.thumb, width: item.width, height: item.height, title: item.title, credit: item.credit, sourceUrl: item.sourceUrl, own: Boolean(item.own), storagePath: item.storagePath || '' });
+  return JSON.stringify({ id: item.id, source: item.source, full: item.full, thumb: item.thumb, width: item.width, height: item.height, title: item.title, credit: item.credit, sourceUrl: item.sourceUrl, own: Boolean(item.own), storagePath: item.storagePath || '', hotlink: Boolean(item.hotlink), downloadLocation: item.downloadLocation || '' });
 }
 export function readPayload(text) {
   try {
@@ -188,7 +193,8 @@ export function mediaElement({ url, storagePath = '', width, height, credit = ''
 // an external picture is copied into our Storage (the student's browser then loads it from Firebase like any board
 // picture, and it stays if the original goes away); if that fails, the original https address is kept
 export async function placeableImage(item, { upload, fetcher = globalThis.fetch, FileCtor = globalThis.File } = {}) {
-  if (item.own || !upload) return { url: item.full, storagePath: item.storagePath || '' };
+  // Unsplash pictures are hotlinked (its API rules): the board keeps their own address, no copy of ours
+  if (item.own || item.hotlink || !upload) return { url: item.full, storagePath: item.own ? item.storagePath || '' : '' };
   try {
     const response = await fetcher(item.full);
     if (!response?.ok) throw new Error('download');

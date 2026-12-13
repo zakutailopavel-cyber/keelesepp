@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
 import { IMAGE_WORDS, lookupImageWords } from './imageWords.js';
 import { CLIP_DISTRACTORS, clipPrompt, contextQuery, toEnglish } from './searchQuery.js';
-import { iconItem, openverseUrl, searchIcons, searchStock } from './sources.js';
+import { iconItem, openverseUrl, resetStockForTests, searchIcons, searchStock, trackStockPick } from './sources.js';
 import { MIN_SIDE, cleanResults, hideResult, readHidden } from './results.js';
 import { FIT_THRESHOLD, createClipScorer, rankItems, resetClipScorerForTests } from './rank.js';
 import { bankMatches, webPage } from './smartSearch.js';
@@ -48,7 +48,7 @@ describe('what is searched', () => {
 describe('sources', () => {
   it('Openverse: only licences that allow commercial use, no mature results, the chosen kind', () => {
     const url = openverseUrl('cat', 2, 'illustration');
-    expect(url).toContain('license_type=commercial');
+    expect(new URL(url).searchParams.get('license_type')).toBe('commercial,modification');
     expect(url).toContain('mature=false');
     expect(url).toContain('category=illustration');
     expect(url).toContain('page=2');
@@ -69,21 +69,53 @@ describe('sources', () => {
     expect(phrase).toHaveBeenCalledTimes(2);
   });
 
-  it('Pexels / Unsplash stay off until the keys are set: no request at all', async () => {
+  it('Pexels / Unsplash: on by default, no request without a signed-in teacher; bad items out', async () => {
+    resetStockForTests();
     const fetcher = vi.fn();
+    expect(await searchStock('cat', 1, { fetcher, enabled: false, idToken: async () => 'token' })).toEqual({ items: [], next: null });
     expect(await searchStock('cat', 1, { fetcher })).toEqual({ items: [], next: null });
-    expect(await searchStock('cat', 1, { fetcher, enabled: true })).toEqual({ items: [], next: null });
+    expect(await searchStock('cat', 1, { fetcher, idToken: async () => null })).toEqual({ items: [], next: null });
     expect(fetcher).not.toHaveBeenCalled();
-    const on = vi.fn(async () => ({ ok: true, json: async () => ({ items: [{ id: 'stock:1', thumb: 'https://a/1.jpg', full: 'https://a/1b.jpg' }, { id: 'stock:2', thumb: 'http://bad' }], next: 2 }) }));
+    const on = vi.fn(async () => ({ ok: true, json: async () => ({ items: [{ id: 'stock:1', thumb: 'https://a/1.jpg', full: 'https://a/1b.jpg', credit: 'Photo by Bo on Unsplash' }, { id: 'stock:2', thumb: 'http://bad', credit: 'x' }, { id: 'stock:3', thumb: 'https://a/3.jpg', full: 'https://a/3b.jpg' }], next: 2 }) }));
     const page = await searchStock('cat', 1, { fetcher: on, enabled: true, idToken: async () => 'token' });
     expect(page.items.map((item) => item.id)).toEqual(['stock:1']);
     expect(on.mock.calls[0][1].headers.Authorization).toBe('Bearer token');
   });
 
+  it('the function not answering (not deployed, error, network) = no stock photos and no more requests in this tab', async () => {
+    resetStockForTests();
+    const down = vi.fn(async () => { throw new TypeError('Failed to fetch'); });
+    expect(await searchStock('cat', 1, { fetcher: down, idToken: async () => 'token' })).toEqual({ items: [], next: null });
+    expect(await searchStock('dog', 1, { fetcher: down, idToken: async () => 'token' })).toEqual({ items: [], next: null });
+    expect(down).toHaveBeenCalledTimes(1);
+    resetStockForTests();
+    const missing = vi.fn(async () => ({ ok: false, status: 404 }));
+    expect(await searchStock('cat', 1, { fetcher: missing, idToken: async () => 'token' })).toEqual({ items: [], next: null });
+    await searchStock('cat', 2, { fetcher: missing, idToken: async () => 'token' });
+    expect(missing).toHaveBeenCalledTimes(1);
+    resetStockForTests();
+  });
+
+  it('a picked Unsplash photo is reported through our function; others are not', async () => {
+    resetStockForTests();
+    const fetcher = vi.fn(async () => ({ ok: true, json: async () => ({ tracked: true }) }));
+    const location = 'https://api.unsplash.com/photos/ab/download?ixid=M3abc';
+    expect(await trackStockPick({ id: 'unsplash:ab', downloadLocation: location }, { fetcher, idToken: async () => 'token' })).toBe(true);
+    expect(new URL(fetcher.mock.calls[0][0]).searchParams.get('track')).toBe(location);
+    expect(await trackStockPick({ id: 'openverse:a' }, { fetcher, idToken: async () => 'token' })).toBe(false);
+    expect(await trackStockPick({ id: 'x', downloadLocation: 'https://evil.example.com/x' }, { fetcher, idToken: async () => 'token' })).toBe(false);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('Unsplash keeps its own credit wording on the sheet', () => {
+    expect(creditOf({ source: 'unsplash', author: 'Bo', license: 'Unsplash License', credit: 'Photo by Bo on Unsplash', sourceUrl: 'https://unsplash.com/photos/ab?utm_source=keelesepp&utm_medium=referral' }))
+      .toEqual({ caption: 'Photo by Bo on Unsplash', credit: 'Photo by Bo on Unsplash', source: 'https://unsplash.com/photos/ab?utm_source=keelesepp&utm_medium=referral' });
+  });
+
   it('one page: icons only first and not for photos only; one source failing still shows the others', async () => {
     const fetcher = vi.fn(async (url) => {
       if (String(url).includes('commons')) return { ok: false, status: 500 };
-      return { ok: true, json: async () => (String(url).includes('iconify') ? { icons: ['noto:cat'] } : { page_count: 2, results: [{ id: 'a', thumbnail: 'https://t/a', width: 900, height: 600 }] }) };
+      return { ok: true, json: async () => (String(url).includes('iconify') ? { icons: ['noto:cat'] } : { page_count: 2, results: [{ id: 'a', thumbnail: 'https://t/a', width: 900, height: 600, creator: 'A', license: 'by', license_version: '4.0' }, { id: 'nobody', thumbnail: 'https://t/n', width: 900, height: 600, license: 'by' }] }) };
     });
     const first = await webPage('cat', null, { fetcher });
     expect(first.icons).toHaveLength(1);
@@ -184,8 +216,8 @@ describe('ranking (made-up scores, the model is never loaded in tests)', () => {
   it('in the search: results show at once, then fitting ones first and the rest under „Vähem sobivad”; „Ei sobi” hides', async () => {
     globalThis.localStorage.removeItem('ks.imageSearch.hidden');
     const results = [
-      { id: 'good', thumbnail: 'https://t/good', title: 'Good cat', width: 1200, height: 800 },
-      { id: 'bad', thumbnail: 'https://t/bad', title: 'Cat logo', width: 1200, height: 800 },
+      { id: 'good', thumbnail: 'https://t/good', title: 'Good cat', width: 1200, height: 800, creator: 'A', license: 'cc0' },
+      { id: 'bad', thumbnail: 'https://t/bad', title: 'Cat logo', width: 1200, height: 800, creator: 'B', license: 'by-sa', license_version: '2.0' },
     ];
     const fetcher = vi.fn(async (url) => ({ ok: true, json: async () => (String(url).includes('openverse') ? { results, page_count: 1 } : String(url).includes('iconify') ? { icons: [] } : { query: { pages: {} } }) }));
     let release;

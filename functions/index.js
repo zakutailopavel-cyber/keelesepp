@@ -14253,8 +14253,10 @@ exports.sheetBuilderApi = functions.runWith({ timeoutSeconds: 60, memory: "512MB
 );
 
 // Photo banks for the image search (functions/stock-image-search.js, docs/IMAGE_SEARCH.md): teachers and administrators
-// only; the keys are server secrets set by the owner's own script and never reach the browser.
-exports.stockImageSearch = functions.runWith({ secrets: ["PEXELS_API_KEY", "UNSPLASH_ACCESS_KEY"], timeoutSeconds: 20, memory: "256MB" })
+// only; the keys are server secrets set by the owner's own script and never reach the browser. Only UNSPLASH_ACCESS_KEY
+// is bound: a deploy fails when a bound secret does not exist, and Pexels gives no new keys now. When a Pexels key
+// exists in Secret Manager, add "PEXELS_API_KEY" here; the code already reads it only when it is present.
+exports.stockImageSearch = functions.runWith({ secrets: ["UNSPLASH_ACCESS_KEY"], timeoutSeconds: 20, memory: "256MB" })
   .https.onRequest(
     { cors: false },
     require("./stock-image-search").createHandler({ requireStaffUser, applyCors, sendError }),

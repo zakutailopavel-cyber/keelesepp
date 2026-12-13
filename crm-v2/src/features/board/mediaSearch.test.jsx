@@ -2,7 +2,7 @@ import { createEvent, fireEvent, render, screen, waitFor } from '@testing-librar
 import { vi } from 'vitest';
 import MediaSearchPanel from './MediaSearchPanel.jsx';
 import StudentBoard from './StudentBoard.jsx';
-import { MEDIA_MIME, absoluteUrl, artItems, bankItems, commonsItems, commonsUrl, creditLine, dragPayload, interleave, mediaElement, openverseItem, placeableImage, readPayload, searchCommons } from './mediaSearch.js';
+import { MEDIA_MIME, absoluteUrl, artItems, bankItems, commonsItems, commonsUrl, creditLine, dragPayload, interleave, mediaElement, openverseItem, placeableImage, readPayload, searchCommons, searchOpenverse } from './mediaSearch.js';
 
 globalThis.PointerEvent = globalThis.PointerEvent || class PointerEvent extends globalThis.MouseEvent {};
 
@@ -44,6 +44,28 @@ const openverseResult = {
 };
 
 describe('media search sources', () => {
+  it('Openverse: only licences that allow commercial use and changes; no author or licence = left out', async () => {
+    const item = openverseItem(openverseResult);
+    expect(item).toMatchObject({ author: 'admiller', license: 'CC BY 2.0', sourceUrl: 'https://www.flickr.com/photos/1/2' });
+    expect(item.credit).toBe('Autor: admiller · CC BY 2.0 · Openverse / flickr');
+    expect(openverseItem({ ...openverseResult, creator: '' })).toBeNull();
+    expect(openverseItem({ ...openverseResult, license: '' })).toBeNull();
+    expect(openverseItem({ ...openverseResult, license: 'cc0', license_version: '1.0' }).license).toBe('CC0');
+    expect(openverseItem({ ...openverseResult, license: 'pdm' }).license).toBe('Public Domain');
+    const fetcher = vi.fn(async () => ({ ok: true, json: async () => ({ page_count: 1, results: [openverseResult] }) }));
+    await searchOpenverse('cat', 1, fetcher);
+    expect(new URL(fetcher.mock.calls[0][0]).searchParams.get('license_type')).toBe('commercial,modification');
+  });
+
+  it('Unsplash photos are hotlinked on the board: no copy uploaded', async () => {
+    const upload = vi.fn();
+    const fetcher = vi.fn();
+    expect(await placeableImage({ id: 'unsplash:ab', source: 'unsplash', full: 'https://images.unsplash.com/r', hotlink: true }, { upload, fetcher })).toEqual({ url: 'https://images.unsplash.com/r', storagePath: '' });
+    expect(upload).not.toHaveBeenCalled();
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(JSON.parse(dragPayload({ id: 'unsplash:ab', full: 'https://x', hotlink: true, downloadLocation: 'https://api.unsplash.com/photos/ab/download' }))).toMatchObject({ hotlink: true, downloadLocation: 'https://api.unsplash.com/photos/ab/download' });
+  });
+
   it('reads Wikimedia Commons results in search order, with author, licence and the file page; skips non-images', () => {
     const items = commonsItems(commonsAnswer);
     expect(items.map((item) => item.id)).toEqual(['commons:68960758', 'commons:9437797']);

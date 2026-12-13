@@ -24,6 +24,7 @@ import BoardLanguageTools from './BoardLanguageTools.jsx';
 import BoardPageTabs from './BoardPageTabs.jsx';
 import RichTextEditor, { FormatBar } from './RichTextEditor.jsx';
 import { MEDIA_MIME, mediaElement, placeableImage, readPayload } from './mediaSearch.js';
+import { trackStockPick } from '../media-search/sources.js';
 import { selectionText } from './selectionText.js';
 import { isWorksheetPage } from './lessonBoards.js';
 import BlankFillText, { GapTextBox } from './BlankFillText.jsx';
@@ -1415,6 +1416,7 @@ export default function StudentBoard({
       const { url, storagePath } = await placeableImage(item, { upload: uploadImage });
       const size = item.width && item.height ? { width: item.width, height: item.height } : await imageSize(url);
       await add(mediaElement({ url, storagePath, ...size, credit: item.credit, sourceUrl: item.sourceUrl }, screenToWorld(at, view), view, box), 'Pilti ei saanud tahvlile lisada.');
+      trackStockPick(item);
     } finally {
       setPlacing('');
     }

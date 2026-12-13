@@ -16,10 +16,10 @@ const loadArt = () => import('../worksheet-generator/art/textbookArt.js').then((
  * „Pildid”: search pictures during the lesson and drag one onto the board (or tap it: it goes to the middle of the
  * visible board). Teacher only. `onPlace(item)` puts it on the board; `placing` is the id being added.
  */
-export default function MediaSearchPanel({ onPlace, onClose, placing = '', fetcher = fetch, translate = null, bank = mediaBankService, art = loadArt, scorer }) {
+export default function MediaSearchPanel({ onPlace, onClose, placing = '', fetcher = fetch, translate = null, bank = mediaBankService, art = loadArt, scorer, stock }) {
   // „Otsing”: the smart search (the bank's pictures for the word, icons, open photos, best-fitting first) — the same as
   // in the sheet builder; „Kooli pank” and „Õpiku pildid” browse our own pictures
-  const smart = useSmartImageSearch({ fetcher, translate, bank, ...(scorer !== undefined ? { scorer } : {}) });
+  const smart = useSmartImageSearch({ fetcher, translate, bank, stock, ...(scorer !== undefined ? { scorer } : {}) });
   const [source, setSource] = useState('web');
   const [state, setState] = useState({ key: '', words: '', items: [], next: null, own: [] });
   const [busy, setBusy] = useState('');

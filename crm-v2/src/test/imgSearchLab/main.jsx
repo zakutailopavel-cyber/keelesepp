@@ -13,6 +13,9 @@ import MediaSearchPanel from '../../features/board/MediaSearchPanel.jsx';
 const params = new URLSearchParams(globalThis.location.search);
 const word = params.get('word') || 'rattaga sõitma';
 const bank = { list: async () => [] };
+// ?mock=1: no in-browser model and a made-up token, so a test page can answer the photo bank function itself
+const mock = params.get('mock') === '1';
+const extra = mock ? { scorer: null, stock: { idToken: async () => 'lab-token' } } : {};
 globalThis.__imgSearchLab = { picks: [] };
 
 function Lab() {
@@ -21,12 +24,12 @@ function Lab() {
     <div style={{ display: 'grid', gridTemplateColumns: '400px 380px', gap: 24, padding: 20, alignItems: 'start' }}>
       <section className="ws-studio" style={{ height: 'auto', minHeight: 0, padding: 14 }}>
         <h3 style={{ margin: '0 0 8px' }}>Tööleht: „Sõnad ja pildid”, sõna „{word}”</h3>
-        <ImageSearch compact autoRun bank={bank} context={{ word, topic: 'Hobid ja vaba aeg' }}
+        <ImageSearch compact autoRun bank={bank} {...extra} context={{ word, topic: 'Hobid ja vaba aeg' }}
           onPick={async (choice) => { globalThis.__imgSearchLab.picks.push(choice); setPicked(choice); }} />
         {picked ? <p data-testid="picked">Valitud: {picked.item?.id} — {picked.credit?.caption}</p> : null}
       </section>
       <section style={{ position: 'relative', height: 760 }}>
-        <MediaSearchPanel bank={bank} onPlace={(item) => setPicked({ item, credit: { caption: item.credit } })} onClose={() => {}} />
+        <MediaSearchPanel bank={bank} {...extra} onPlace={(item) => setPicked({ item, credit: { caption: item.credit } })} onClose={() => {}} />
       </section>
     </div>
   );

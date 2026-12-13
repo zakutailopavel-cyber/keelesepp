@@ -4,6 +4,8 @@
 /** The caption under the picture on the sheet and the full credit kept in the block. Own pictures keep theirs. */
 export function creditOf(item) {
   if (item.own) return { caption: /^(Foto|Ikoon|Pilt): /.test(item.credit || '') ? item.credit : '', credit: item.credit || '', source: item.sourceUrl || '' };
+  // Unsplash asks for its own wording („Photo by X on Unsplash”), the link carries its utm parameters
+  if (item.source === 'unsplash' && item.credit) return { caption: item.credit.slice(0, 200), credit: item.credit, source: item.sourceUrl || '' };
   const label = item.vector ? 'Ikoon' : 'Foto';
   return { caption: `${label}: ${item.author || 'tundmatu autor'} · ${item.license || 'vaba litsents'}`.slice(0, 200), credit: item.credit || '', source: item.sourceUrl || '' };
 }

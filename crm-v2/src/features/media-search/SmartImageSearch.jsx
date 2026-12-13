@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { OPENVERSE_KINDS } from './sources.js';
 import './smartImage.css';
 
-const SOURCE_LABEL = { openverse: 'Openverse', commons: 'Wikimedia', bank: 'Pank', art: 'Õpik', icons: 'Ikoon', stock: 'Foto' };
+const SOURCE_LABEL = { openverse: 'Openverse', commons: 'Wikimedia', bank: 'Pank', art: 'Õpik', icons: 'Ikoon', stock: 'Foto', unsplash: 'Unsplash', pexels: 'Pexels' };
 const mb = (bytes) => Math.round((Number(bytes) || 0) / 1e6);
 
 function RankStatus({ rank, ranked }) {
