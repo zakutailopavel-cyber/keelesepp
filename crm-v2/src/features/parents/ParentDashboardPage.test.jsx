@@ -59,7 +59,7 @@ describe('ParentDashboardPage', () => {
     ]) };
     const user = { uid: 'parent-1', displayName: 'Mari Ema', roles: ['parent'] };
     render(<MemoryRouter><AuthContext.Provider value={{ user }}><ParentDashboardPage studentRepository={studentRepository} homeworkRepository={empty} scheduleRepository={empty} invoiceRepository={invoiceRepository} lessonRepository={empty} /></AuthContext.Provider></MemoryRouter>);
-    fireEvent.click(await screen.findByRole('button', { name: /^Arved/ }));
+    fireEvent.click(await screen.findByRole('tab', { name: /^Arved/ }));
     const card = screen.getByRole('heading', { name: /Viimased arved/ }).closest('.card, section, article') || document.body;
     expect(within(card).getByText(/Arve KS-1/)).toBeInTheDocument();
     expect(within(card).getByText('Tasutud')).toBeInTheDocument();
@@ -80,7 +80,7 @@ describe('ParentDashboardPage', () => {
     const user = { uid: 'parent-1', displayName: 'Mari Ema', roles: ['parent'] };
     render(<MemoryRouter><AuthContext.Provider value={{ user }}><ParentDashboardPage studentRepository={studentRepository} homeworkRepository={empty} scheduleRepository={empty} invoiceRepository={empty} lessonRepository={lessonRepository} /></AuthContext.Provider></MemoryRouter>);
 
-    fireEvent.click(await screen.findByRole('button', { name: /^Tunnid/ }));
+    fireEvent.click(await screen.findByRole('tab', { name: /^Tunniplaan/ }));
     expect(screen.getByRole('heading', { name: /Viimased tunnid/ })).toBeInTheDocument();
     expect(screen.getByText('Partitiiv toidu juures')).toBeInTheDocument();
     expect(screen.getByText(/B1 · Toit ja teenindus/)).toBeInTheDocument();
@@ -172,7 +172,7 @@ describe('ParentDashboardPage', () => {
     renderFamily(family({ wordsService, invoiceRepository: { listByStudent: vi.fn().mockResolvedValue([{ id: 'i', amountCents: 9000, paidAmountCents: 9000, status: 'Makstud' }]) } }));
     await screen.findByRole('tablist', { name: /Laps/ });
     expect(screen.queryByText(/Tasumata/)).toBeNull();
-    expect(screen.getByRole('button', { name: /^Arved/ })).toHaveTextContent('Kõik arved on tasutud');
+    expect(screen.getByRole('region', { name: 'Arved' })).toHaveTextContent('Kõik arved on tasutud');
     expect(wordsService.subscribeForStudent).not.toHaveBeenCalled();
     expect(screen.queryByText('Sõnad')).toBeNull();
   });
@@ -184,4 +184,59 @@ describe('ParentDashboardPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Ei saa tulla/ }));
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
   });
+
+  // „Minu pere” in tabs (owner 2026-12-13)
+  const ask = (studentId, extra = {}) => ({ pending: [{ announcement: { id: 'a1', title: 'Jaanuari tunniplaan', responseType: 'availability', activeFrom: shiftDate(toIsoDate(), -2), activeTo: '2099-12-20', publishedAt: `${shiftDate(toIsoDate(), -2)}T08:00:00.000Z` }, target: { key: `c_${studentId}`, kind: 'parent', studentId }, response: null, active: true, ...extra }], past: [] });
+  const renderAt = (data, hash = '') => render(<MemoryRouter initialEntries={[`/parent${hash}`]}><AuthContext.Provider value={{ user: { uid: 'parent-1', displayName: 'Katrin Tamm', roles: ['parent'] } }}><ParentDashboardPage {...data} /></AuthContext.Provider></MemoryRouter>);
+
+  it('tabs: Ülevaade by default, the link opens a tab (#tunniplaan), old links still land, nothing of the content is lost', async () => {
+    const availabilityService = { get: vi.fn().mockResolvedValue(null), save: vi.fn() };
+    const view = renderAt(family({ availabilityService }));
+    const nav = await screen.findByRole('navigation', { name: /Lapse lehed/ });
+    expect(within(nav).getAllByRole('tab').map((tab) => tab.querySelector('strong').textContent)).toEqual(['Ülevaade', 'Tunniplaan', 'Areng', 'Arved', 'Tahvlid', 'Teated']);
+    expect(within(nav).getByRole('tab', { name: /^Ülevaade/ })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(within(nav).getByRole('tab', { name: /^Tunniplaan/ }));
+    expect(await screen.findByRole('heading', { name: /Millal sulle tund sobib/ })).toBeInTheDocument();
+    expect(within(nav).getByRole('tab', { name: /^Tunniplaan/ })).toHaveAttribute('aria-selected', 'true');
+    view.unmount();
+    renderAt(family({ availabilityService }), '#tunnid');
+    expect(await screen.findByRole('heading', { name: /Viimased tunnid/ })).toBeInTheDocument();
+  });
+
+  it('the blue box: only while the school collects times and this child has none (or older ones); it goes after marking', async () => {
+    const announcementService = { mine: vi.fn().mockResolvedValue(ask('c1')) };
+    const old = { slots: ['Mon-16:00'], changedAt: '2020-01-01T00:00:00.000Z' };
+    const fresh = { slots: ['Mon-16:00'], changedAt: '2099-01-01T00:00:00.000Z' };
+    const first = renderAt(family({ announcementService, availabilityService: { get: vi.fn().mockResolvedValue(old), save: vi.fn() } }));
+    const box = await screen.findByRole('region', { name: 'Märgi sobivad ajad' });
+    expect(box).toHaveTextContent('Märgi, millal Mia saab tunnis olla');
+    expect(box).toHaveTextContent('20. detsember');
+    fireEvent.click(within(box).getByRole('button', { name: /Märgi ajad/ }));
+    expect(await screen.findByText(/Märgi KÕIK ajad/)).toBeInTheDocument();
+    first.unmount();
+    // marked after the poll began: no box
+    const second = renderAt(family({ announcementService, availabilityService: { get: vi.fn().mockResolvedValue(fresh), save: vi.fn() } }));
+    await screen.findByRole('navigation', { name: /Lapse lehed/ });
+    await screen.findByText('Kõik arved on tasutud').catch(() => null);
+    expect(screen.queryByRole('region', { name: 'Märgi sobivad ajad' })).toBeNull();
+    second.unmount();
+    // no poll: no box, even without times
+    renderAt(family({ announcementService: { mine: vi.fn().mockResolvedValue({ pending: [], past: [] }) }, availabilityService: { get: vi.fn().mockResolvedValue(null), save: vi.fn() } }));
+    await screen.findByRole('navigation', { name: /Lapse lehed/ });
+    expect(screen.queryByRole('region', { name: 'Märgi sobivad ajad' })).toBeNull();
+  });
+
+  it('the administrator\'s preview: the tabs work, the box has no button and „Ei saa tulla?” is hidden', async () => {
+    const today = toIsoDate();
+    const data = family({ announcementService: { mine: vi.fn().mockResolvedValue(ask('c1')) }, availabilityService: { get: vi.fn().mockResolvedValue(null), save: vi.fn() },
+      scheduleRepository: { listByStudent: vi.fn(async (id) => (id === 'c1' ? [{ id: 'e1', studentId: 'c1', teacher: 'Pavel', date: shiftDate(today, 1), time: '15:00', duration: 60, status: 'Planeeritud', online: true }] : [])) } });
+    render(<MemoryRouter initialEntries={['/parent#tunniplaan']}><AuthContext.Provider value={{ user: { uid: 'parent-1', roles: ['parent'] }, preview: { readOnly: true } }}><ParentDashboardPage {...data} /></AuthContext.Provider></MemoryRouter>);
+    const plan = await screen.findByRole('region', { name: 'Järgmised tunnid' });
+    expect(plan).toHaveTextContent('15:00–16:00');
+    expect(plan).toHaveTextContent('Pavel · veebis');
+    expect(within(plan).queryByRole('button', { name: /Ei saa tulla/ })).toBeNull();
+    const box = await screen.findByRole('region', { name: 'Märgi sobivad ajad' });
+    expect(within(box).queryByRole('button')).toBeNull();
+  });
 });
+
