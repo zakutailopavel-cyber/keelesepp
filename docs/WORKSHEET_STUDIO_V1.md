@@ -31,6 +31,11 @@ header button "Töölehe konstruktor" and "Ava konstruktoris" in the material di
   updatedAt, updatedBy }
 ```
 
+`tone` (owner 2026-12-13): every card is drawn **white** on screen and in print (`engine/look.js` `PAPER`), and so are
+the notice / tip / reading boxes inside it (a thin grey rule). The stored `tone` is kept and only colours the number,
+heading and frame (`--ws-badge`); the editor's „Värv → Taust” buttons now change just that colour. A notice or tip whose
+title starts „Õpetajale” gets a blue left edge (`.is-teacher`).
+
 Also written: `worksheetDocSchema`, `worksheetDocUpdatedAt`, `updatedAt`, and an `activityLog` entry
 (`worksheet_doc.created|updated`). A new worksheet creates a new `curriculumLessons` document
 (`type: 'material'`, title/level/topic from meta). **`worksheetData` (v1) is never modified**, so CRM v1 and existing

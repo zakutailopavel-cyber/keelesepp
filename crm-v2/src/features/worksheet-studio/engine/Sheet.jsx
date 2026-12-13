@@ -21,7 +21,7 @@ import FloatingNote from './FloatingNote.jsx';
 import { courseBadge } from '../../curriculum/courseNames.js';
 // Tiptap is loaded only when a teacher opens a text for formatting (students never download it)
 const RichInlineEditor = lazyComponent(() => import('./RichInlineEditor.jsx'));
-import { themeClass, themedTone } from './look.js';
+import { PAPER, themeClass, themedTone } from './look.js';
 import { SPLITTABLE, canShrink, canSplit, canStack, itemCount, minItemsOf, packPages, shiftKey, sliceBlock, stackedBlock } from './pageSplit.js';
 import { focusNextField } from '../sheetFlow.js';
 import { answerFontClass, useAnswerFont } from '../answerFont.js';
@@ -79,11 +79,13 @@ function Card({ block, num, mode, ctx, theme = '', selected, hovered = false, on
   const written = Boolean(useWrittenStyle()) && WRITING_TYPES.has(block.type) && mode !== 'edit' && mode !== 'print';
   const def = BLOCKS[block.type];
   if (!def) return null;
+  // owner 2026-12-13: every block is drawn on a white card (look.js PAPER); block.tone only picks the heading / number
+  // colour now, the stored value stays as it is
   const tone = themedTone(theme, block.tone || 'white', TONES[block.tone] || TONES.white);
   const look = block.look || {};
   const accent = look.accent ? themedTone(theme, look.accent, TONES[look.accent] || tone).badge : null;
   const LookIcon = LOOK_ICON[look.icon] || null;
-  const plain = !def.task && block.tone === 'white' && !look.frame;
+  const plain = !def.task && !look.frame;
   // a part of a task split over pages (pageSplit.js): only its items, answer keys shifted to the items' place
   const sliced = part ? sliceBlock(block, part.from, part.to) : null;
   const from = sliced?.start || 0;
@@ -116,7 +118,7 @@ function Card({ block, num, mode, ctx, theme = '', selected, hovered = false, on
       className={`ws-card ${plain ? 'plain' : ''} ${block.width === 'full' ? 'full' : ''} ${selected ? 'selected' : ''} ${focused ? 'focused' : ''} ${onPick ? 'pickable' : ''} ${hasExample ? 'has-example' : ''} ${block.minHeightMm && !flow ? 'is-tall' : ''} ${look.frame ? `frame-${look.frame}` : ''} ${joinedBefore && !flow ? 'joined-before' : ''} ${joinedAbove && !flow ? 'joined-above' : ''} ${joinedAfter && !flow ? 'joined-after' : ''} ${hovered && !selected ? 'hovered' : ''} ${dropHint ? `drop-${dropHint}` : ''} ${dragging ? 'is-dragging' : ''} ${part ? (continued ? 'is-part-cont' : 'is-part-first') : ''} ${part && SPLITTABLE[block.type]?.stacked ? 'is-part-stack' : ''} ${look.head ? `head-${look.head}` : ''} ${look.num ? `num-${look.num}` : ''} ${written ? 'is-written' : ''} ${extraClass}`}
       data-cols={opts.cols > 1 && !flow ? opts.cols : undefined}
       data-size={flow ? undefined : opts.size || undefined}
-      style={{ ...(plain ? {} : { background: tone.card }), ...(flow ? {} : { gridColumn: `span ${spanOf(block)}` }), ...(block.minHeightMm && !flow ? { minHeight: `${block.minHeightMm}mm` } : {}), ...(accent ? { '--ws-accent': accent } : {}), '--ws-badge': accent || tone.badge }}
+      style={{ ...(plain ? {} : { background: PAPER }), ...(flow ? {} : { gridColumn: `span ${spanOf(block)}` }), ...(block.minHeightMm && !flow ? { minHeight: `${block.minHeightMm}mm` } : {}), ...(accent ? { '--ws-accent': accent } : {}), '--ws-badge': accent || tone.badge }}
       data-block={block.id}
       data-type={block.type}
       data-entity={entity ? 'block' : undefined}

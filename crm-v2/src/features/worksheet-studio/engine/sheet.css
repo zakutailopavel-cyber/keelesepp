@@ -1374,3 +1374,10 @@ button.ws-pt { cursor: pointer; }
 .ws-geo-label--axis { font-size: 13px; font-style: italic; fill: #0b2a4f; }
 .ws-geo figcaption { text-align: center; font-size: 0.92em; color: #5b6b7b; margin-top: 2px; }
 .ed-geo-measure { display: grid; gap: 4px; min-width: 120px; }
+
+/* ===== White sheets (owner 2026-12-13, „белый фон для всех листов”): every card is white (Sheet.jsx, look.js PAPER) and
+   so are the boxes inside it — a thin grey rule instead of a tint, in every theme, on screen and in print. Blue stays for
+   the headings, numbers, icons, the table header and the word pills. The teacher's box („Õpetajale …”) keeps a blue edge. */
+.ws-root.ws-root :is(.ws-notice, .ws-tip, .ws-passage) { background: #fff; border: .3mm solid var(--md-rule, #dfe3ea); }
+.ws-root.theme-selge.theme-selge :is(.ws-bank, .ws-textblock, .ws-vocab) { background: #fff; border: .3mm solid #dfe3ea; }
+.ws-root.ws-root :is(.ws-notice, .ws-tip).is-teacher { border: .3mm solid color-mix(in srgb, var(--md-blue, #3859ff) 35%, #fff); border-left: 1.4mm solid var(--md-blue, #3859ff); }
