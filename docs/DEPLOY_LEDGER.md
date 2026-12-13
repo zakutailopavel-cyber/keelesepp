@@ -53,6 +53,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| all functions | 2026-12-13 20:07 UTC | `482bd45` (#1730 security updates: protobufjs 7.6.6, gaxios 7.3.1, uuid override 11.1.1, firebase-functions-test removed; owner's „обновления безопасности ночью тоже”). From the PR branch merged with `origin/main`; functions npm test 754/754; „Deploy complete” |
 | staffOperationsApi | 2026-12-13 16:51 UTC | `ea4966f` (#1726 „Uudised”: `articleId` normalised and returned to learners in `/mine`; owner's „можно как превью для админа выложить”). From the PR branch merged with `origin/main`, „Deploy complete” |
 | languageApi | 2026-12-11 23:00 UTC | `5661a6d` (#1717 „Puuduta sõna” translation for a student or link guest in a lesson now, quota per user / per invitation; owner's „все делай и выкладывай”). From the PR branch merged with `origin/main`, „Deploy complete” |
 | invoiceApi, sendInvoicePaymentReminders | 2026-12-10 15:12 UTC | `cc54ca3` (#1701 bilingual ET+RU payment reminders; owner's „да, выкладывай”). From a clean checkout of `origin/main`, „Deploy complete” |
