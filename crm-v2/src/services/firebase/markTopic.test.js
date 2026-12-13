@@ -51,8 +51,18 @@ describe('one topic rule for a one-tap mark', () => {
     expect(await oneTapMarkFields(item, { uid: 't1' }, { status: 'Puudus_eta', lessons: journal, deps })).toEqual({ status: 'Puudus_eta' });
     const broken = { catalog: async () => { throw new Error('offline'); }, student: async () => student };
     expect(await oneTapMarkFields(item, { uid: 't1' }, { lessons: journal, deps: broken })).toEqual({ status: 'Toimunud' });
-    const record = await markHeldWithTopic(item, { uid: 't1' }, { lessons: journal, deps });
-    expect(lessons.completeFromSchedule).toHaveBeenCalledWith(item, { uid: 't1' }, expect.objectContaining({ topicLessonId: 'a2b1-002', topicSource: 'suggested', status: 'Toimunud' }));
+    const record = await markHeldWithTopic(item, { uid: 't1' }, { lessons: journal, deps, notes: ' Tegime: partitiiv ja lugemine. ' });
+    expect(lessons.completeFromSchedule).toHaveBeenCalledWith(item, { uid: 't1' }, expect.objectContaining({ topicLessonId: 'a2b1-002', topicSource: 'suggested', status: 'Toimunud', notes: 'Tegime: partitiiv ja lugemine.' }));
     expect(record.topicLessonId).toBe('a2b1-002');
+  });
+
+  // owner 2026-12-13: a new „Toimunud” carries the teacher's note; an absence needs none
+  it('a held mark without the note writes nothing; an absence is written without one', async () => {
+    lessons.completeFromSchedule.mockClear();
+    await expect(markHeldWithTopic(item, { uid: 't1' }, { lessons: journal, deps })).rejects.toMatchObject({ code: 'lesson-note-missing' });
+    await expect(markHeldWithTopic(item, { uid: 't1' }, { lessons: journal, deps, notes: 'Tegime: ' })).rejects.toMatchObject({ code: 'lesson-note-missing' });
+    expect(lessons.completeFromSchedule).not.toHaveBeenCalled();
+    await markHeldWithTopic(item, { uid: 't1' }, { status: 'Puudus_p', lessons: journal, deps });
+    expect(lessons.completeFromSchedule).toHaveBeenCalledWith(item, { uid: 't1' }, { status: 'Puudus_p' });
   });
 });

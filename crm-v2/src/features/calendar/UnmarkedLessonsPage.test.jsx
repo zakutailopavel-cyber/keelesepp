@@ -1,9 +1,13 @@
-import { afterEach } from 'vitest';
+import { afterEach, beforeEach } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthContext } from '../../app/AuthContext.jsx';
 import { announceLessonChanged, announceLessonMarked } from './lessonActions.js';
 import UnmarkedLessonsPage from './UnmarkedLessonsPage.jsx';
+
+// owner 2026-12-13: a one-tap „Toimunud” asks the teacher's note first (askLessonNote → the browser prompt in tests)
+const NOTE = 'Tegime: partitiiv ja lugemine.';
+beforeEach(() => { globalThis.prompt = () => NOTE; });
 
 const base = { studentId: 's1', teacherUid: 't1', teacher: 'Anna', time: '10:00', duration: 60, recurring: false, status: 'Planeeritud' };
 const items = [

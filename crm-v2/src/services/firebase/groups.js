@@ -308,7 +308,9 @@ export const groupsService = {
     });
   },
 
-  async setAttendance(group, lessonId, occurrenceDate, studentId, status, user, studentName = '') {
+  // `notes` (owner 2026-12-13): the teacher's note on the group lesson, written on a „Kohal” (= „Toimunud”) record so the
+  // learner and the parents see it under „Tunnid”; an absence keeps whatever note the record had
+  async setAttendance(group, lessonId, occurrenceDate, studentId, status, user, studentName = '', { notes = '' } = {}) {
     requireStaff(user);
     if (!group?.id || !lessonId || !studentId || !/^\d{4}-\d{2}-\d{2}$/.test(occurrenceDate || '')) throw new Error('Kohalolu seos on vigane.');
     const { db } = requireFirebaseClient();
@@ -374,6 +376,7 @@ export const groupsService = {
         time: (group.lessons || []).find((lesson) => lesson.id === lessonId)?.time || '',
         duration: Math.max(5, Number((group.lessons || []).find((lesson) => lesson.id === lessonId)?.duration) || 60),
         status: status === 'coming' ? 'Toimunud' : status === 'warned' ? 'Puudus_p' : 'Puudus_eta',
+        ...(status === 'coming' && clean(notes) ? { notes: String(notes).trim().slice(0, 1000) } : {}),
         accountingSource: 'crm_v2',
         // the first mark keeps its author and time
         ...(existing ? { updatedAt, updatedByUid: user.uid, updatedByName: user.displayName || user.email || '' } : { createdAt: updatedAt, createdByUid: user.uid, createdByName: user.displayName || user.email || '' }),

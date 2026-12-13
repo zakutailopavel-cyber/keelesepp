@@ -20,6 +20,10 @@ const renderPanel = (props = {}) => {
 describe('LessonEndPanel → server auto-mark', () => {
   it('ticked (default): endMark held, and the calendar handoff is still saved as the fallback', async () => {
     const { onEnd, saveHandoff } = renderPanel();
+    // the held mark carries the teacher's note (owner 2026-12-13)
+    fireEvent.click(screen.getByRole('button', { name: 'Lõpeta ilma kokkuvõtteta' }));
+    expect(onEnd).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText(/sõnum õpilasele/i), { target: { value: 'Tegime: partitiiv ja lugemine.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Lõpeta ilma kokkuvõtteta' }));
     await waitFor(() => expect(onEnd).toHaveBeenCalledWith({ endMark: 'held' }));
     expect(saveHandoff).toHaveBeenCalledWith('sched-1:2026-11-09|2026-11-09', expect.any(Object));

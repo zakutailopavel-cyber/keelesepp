@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { afterEach, vi } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 import CalendarPage from './CalendarPage.jsx';
 import { announceLessonChanged } from './lessonActions.js';
 import { shiftDate, toIsoDate } from './calendarView.js';
@@ -16,6 +16,10 @@ vi.mock('../../app/AuthContext.jsx', () => ({
 }));
 
 const today = toIsoDate();
+// owner 2026-12-13: a new „Toimunud” carries the teacher's note — one-tap marks ask it (askLessonNote → prompt here)
+const NOTE = 'Tegime: partitiiv ja lugemine.';
+beforeEach(() => { globalThis.prompt = () => NOTE; });
+const fillNote = (scope) => { const field = within(scope).getAllByRole('textbox').find((node) => node.closest('.lnote')); if (field && !field.value) fireEvent.change(field, { target: { value: NOTE } }); };
 const lesson = (extra = {}) => ({ id: 'schedule-1', studentId: 's1', studentName: 'Mari Maas', teacher: 'Pavel', teacherUid: 't1', date: today, startDate: today, time: '10:00', duration: 60, recurring: false, status: 'Planeeritud', ...extra });
 const curriculum = [
   { id: 'b1-1', title: 'Minu päev', level: 'B1', roadmapModuleTitle: 'Igapäevaelu', roadmapModuleNumber: 1, roadmapLessonNumber: 1 },
@@ -232,8 +236,33 @@ describe('calendar v2', () => {
     await waitFor(() => expect(props.lessonRepository.completeFromSchedule).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'schedule-1', occurrenceDate: today }),
       expect.objectContaining({ uid: 'admin-1' }),
-      expect.objectContaining({ topic: 'Sagedus', topicLevel: 'B1', topicModule: 'Igapäevaelu', topicLessonId: 'b1-2' }),
+      expect.objectContaining({ topic: 'Sagedus', topicLevel: 'B1', topicModule: 'Igapäevaelu', topicLessonId: 'b1-2', notes: NOTE }),
     ));
+  });
+
+  // owner 2026-12-13: „Loobu” in the note dialog marks nothing
+  it('one click on ✓ without the note (cancelled) marks nothing', async () => {
+    globalThis.prompt = () => null;
+    const props = renderCalendar({ events: [lesson()] });
+    await waitFor(() => expect(props.libraryRepository.list).toHaveBeenCalled());
+    fireEvent.click(await screen.findByLabelText('Märgi toimunuks: Mari Maas'));
+    await new Promise((resolve) => globalThis.setTimeout(resolve, 20));
+    expect(props.lessonRepository.completeFromSchedule).not.toHaveBeenCalled();
+  });
+
+  it('the panel: „Tund toimus” without the note writes nothing and shows the hint; „Puudus” needs none', async () => {
+    const props = renderCalendar({ events: [lesson()] });
+    await waitFor(() => expect(props.libraryRepository.list).toHaveBeenCalled());
+    const block = await screen.findByRole('button', { name: /10:00 Mari Maas/ });
+    fireEvent.pointerDown(block, { button: 0, clientX: 5, clientY: 100, pointerId: 1 });
+    fireEvent.pointerUp(block, { clientX: 5, clientY: 100, pointerId: 1 });
+    const panel = await screen.findByRole('dialog', { name: 'Tund: Mari Maas' });
+    await within(panel).findByText('Mida tunnis tehti?');
+    fireEvent.click(within(panel).getByRole('button', { name: /Tund toimus/ }));
+    expect(within(panel).getByRole('alert')).toHaveTextContent('Kirjuta 1–2 lauset: mida tegime ja mida harjutada.');
+    expect(props.lessonRepository.completeFromSchedule).not.toHaveBeenCalled();
+    fireEvent.click(within(panel).getByRole('button', { name: /Puudus \(teatas ette\)/ }));
+    await waitFor(() => expect(props.lessonRepository.completeFromSchedule).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.objectContaining({ status: 'Puudus_p' })));
   });
 
   it('the lesson panel records level → theme → lesson, a note and homework', async () => {
@@ -249,6 +278,7 @@ describe('calendar v2', () => {
     fireEvent.change(within(panel).getByLabelText(/Märkus/), { target: { value: 'harjutasime sagedust' } });
     fireEvent.change(within(panel).getByLabelText('Otsi kodutööd Õppevarast'), { target: { value: 'minu päev' } });
     fireEvent.click(within(panel).getByRole('button', { name: /Minu päev/ }));
+    fillNote(panel);
     fireEvent.click(within(panel).getByRole('button', { name: /Tund toimus/ }));
     await waitFor(() => expect(props.lessonRepository.completeFromSchedule).toHaveBeenCalledWith(
       expect.anything(), expect.anything(),
@@ -268,6 +298,7 @@ describe('calendar v2', () => {
     fireEvent.click(await within(panel).findByRole('button', { name: 'Ilma teemata' }));
     const loads = props.lessonRepository.listForCalendar.mock.calls.length;
     props.lessonRepository.listForCalendar.mockReturnValue(new Promise(() => {}));
+    fillNote(panel);
     fireEvent.click(within(panel).getByRole('button', { name: /Tund toimus/ }));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Tund: Mari Maas' })).not.toBeInTheDocument());
     expect(props.lessonRepository.listForCalendar.mock.calls.length).toBe(loads);
@@ -281,6 +312,7 @@ describe('calendar v2', () => {
     fireEvent.pointerUp(block, { clientX: 5, clientY: 100, pointerId: 1 });
     const panel = await screen.findByRole('dialog', { name: 'Tund: Mari Maas' });
     fireEvent.click(await within(panel).findByRole('button', { name: 'Ilma teemata' }));
+    fillNote(panel);
     fireEvent.click(within(panel).getByRole('button', { name: /Tund toimus/ }));
     await waitFor(() => expect(props.lessonRepository.completeFromSchedule).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.objectContaining({ topic: 'Individuaalne tund', topicLessonId: '' })));
   });
@@ -415,12 +447,17 @@ describe('calendar v2', () => {
     const panel = screen.getByRole('dialog', { name: 'Tund: A2 õhtune' });
     const olga = within(panel).getByText('Olga Arhiiv').closest('section');
     expect(within(olga).getByText('Arhiveeritud')).toBeInTheDocument();
+    // „Kohal” without the group's note writes nothing and says what is missing (owner 2026-12-13)
     fireEvent.click(within(olga).getByRole('button', { name: 'Kohal' }));
-    await waitFor(() => expect(props.groupRepository.setAttendance).toHaveBeenCalledWith(expect.objectContaining({ id: 'g1' }), 'gl1', today, 's9', 'coming', expect.anything(), 'Olga Arhiiv'));
+    expect(within(panel).getByRole('alert')).toHaveTextContent('Märkus on kohustuslik.');
+    expect(props.groupRepository.setAttendance).not.toHaveBeenCalled();
+    fillNote(panel);
+    fireEvent.click(within(olga).getByRole('button', { name: 'Kohal' }));
+    await waitFor(() => expect(props.groupRepository.setAttendance).toHaveBeenCalledWith(expect.objectContaining({ id: 'g1' }), 'gl1', today, 's9', 'coming', expect.anything(), 'Olga Arhiiv', { notes: NOTE }));
     const mari = within(await screen.findByRole('dialog', { name: 'Tund: A2 õhtune' })).getByText('Mari Maas').closest('section');
     expect(within(mari).getByRole('button', { name: 'Teatas' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(within(mari).getByRole('button', { name: 'Tühista märge' }));
-    await waitFor(() => expect(props.groupRepository.setAttendance).toHaveBeenCalledWith(expect.anything(), 'gl1', today, 's1', 'clear', expect.anything(), 'Mari Maas'));
+    await waitFor(() => expect(props.groupRepository.setAttendance).toHaveBeenCalledWith(expect.anything(), 'gl1', today, 's1', 'clear', expect.anything(), 'Mari Maas', {}));
   });
 
   // owner 2026-11-28: one tap for a whole group; marks already made are kept
@@ -435,6 +472,7 @@ describe('calendar v2', () => {
     render(<MemoryRouter initialEntries={['/calendar']}><Routes><Route path="/calendar" element={<CalendarPage {...props} />} /></Routes></MemoryRouter>);
     fireEvent.click(await screen.findByRole('button', { name: /18:00 A2 õhtune/ }));
     const panel = screen.getByRole('dialog', { name: 'Tund: A2 õhtune' });
+    fillNote(panel);
     fireEvent.click(within(panel).getByRole('button', { name: /Kõik olid kohal/ }));
     await waitFor(() => expect(props.groupRepository.setAttendance).toHaveBeenCalledTimes(2));
     const marked = props.groupRepository.setAttendance.mock.calls.map((call) => [call[3], call[4]]);
@@ -467,6 +505,7 @@ describe('calendar v2', () => {
     fireEvent.click(await screen.findByRole('button', { name: /18:00 A2 õhtune/ }));
     let release;
     props.groupRepository.list.mockImplementation(() => new Promise((resolve) => { release = () => resolve([group]); }));
+    fillNote(screen.getByRole('dialog', { name: 'Tund: A2 õhtune' }));
     const mari = within(screen.getByRole('dialog', { name: 'Tund: A2 õhtune' })).getByText('Mari Maas').closest('section');
     fireEvent.click(within(mari).getByRole('button', { name: 'Kohal' }));
     await waitFor(() => expect(props.groupRepository.setAttendance).toHaveBeenCalled());
@@ -743,7 +782,8 @@ describe('calendar v2', () => {
       fireEvent.click(await screen.findByRole('button', { name: /10:00 Mari Maas/ }));
       panel = screen.getByRole('dialog', { name: 'Tund: Mari Maas' });
       expect(within(panel).getByLabelText(/Märkus/)).toHaveValue('Harjutasime partitiivi');
-      fireEvent.click(within(panel).getByRole('button', { name: /Tund toimus/ }));
+      fillNote(panel);
+    fireEvent.click(within(panel).getByRole('button', { name: /Tund toimus/ }));
       await waitFor(() => expect(props.lessonRepository.completeFromSchedule).toHaveBeenCalledWith(expect.objectContaining({ id: 'schedule-1' }), expect.anything(), expect.objectContaining({ notes: 'Harjutasime partitiivi' })));
       await waitFor(() => expect([...memory.keys()].some((key) => key.startsWith('ks-lesson-draft:'))).toBe(false));
     } finally {
@@ -788,11 +828,11 @@ describe('calendar v2', () => {
   it('marks the lesson held after „Lõpeta tund” with the room note and the worksheet topic', async () => {
     const props = repositories({ events: [lesson()] });
     const key = `schedule-1:${today}|${today}`;
-    const takeHandoff = vi.fn(() => ({ notes: 'Tubli töö', lessonIds: ['b1-2'], savedAt: Date.now() }));
+    const takeHandoff = vi.fn(() => ({ notes: 'Tubli töö, harjutasime sagedust.', lessonIds: ['b1-2'], savedAt: Date.now() }));
     render(<MemoryRouter initialEntries={[`/calendar?lesson=${encodeURIComponent(key)}`]}><Routes><Route path="/calendar" element={<CalendarPage {...props} takeHandoff={takeHandoff} />} /></Routes></MemoryRouter>);
     await waitFor(() => expect(props.lessonRepository.completeFromSchedule).toHaveBeenCalledTimes(1));
     expect(takeHandoff).toHaveBeenCalledWith(key);
-    expect(props.lessonRepository.completeFromSchedule).toHaveBeenCalledWith(expect.objectContaining({ id: 'schedule-1' }), expect.anything(), expect.objectContaining({ topic: 'Sagedus', topicLessonId: 'b1-2', notes: 'Tubli töö' }));
+    expect(props.lessonRepository.completeFromSchedule).toHaveBeenCalledWith(expect.objectContaining({ id: 'schedule-1' }), expect.anything(), expect.objectContaining({ topic: 'Sagedus', topicLessonId: 'b1-2', notes: 'Tubli töö, harjutasime sagedust.' }));
   });
 
   it('the room’s attendance „Puudub” marks the lesson „Puudus_eta” through the same completeFromSchedule', async () => {
@@ -813,13 +853,13 @@ describe('calendar v2', () => {
 
   it('a Live Classroom lesson that was not in the calendar is added and marked held in one click', async () => {
     const props = repositories({ events: [] });
-    const takeHandoff = vi.fn(() => ({ notes: 'Tubli töö', lessonIds: ['b1-2'], savedAt: Date.now() }));
+    const takeHandoff = vi.fn(() => ({ notes: 'Tubli töö, harjutasime sagedust.', lessonIds: ['b1-2'], savedAt: Date.now() }));
     render(<MemoryRouter initialEntries={[`/calendar?student=s1&held=${encodeURIComponent(`${today}|18:15|45`)}`]}><Routes><Route path="/calendar" element={<CalendarPage {...props} takeHandoff={takeHandoff} />} /></Routes></MemoryRouter>);
     expect(await screen.findByText(/ei olnud kalendris/)).toBeInTheDocument();
     expect(takeHandoff).toHaveBeenCalledWith(`student:s1|${today}`);
     fireEvent.click(await screen.findByRole('button', { name: 'Lisa ja märgi toimunuks' }));
     await waitFor(() => expect(props.scheduleRepository.create).toHaveBeenCalledWith(expect.objectContaining({ studentId: 's1', date: today, time: '18:15', duration: 45, recurring: false })));
-    await waitFor(() => expect(props.lessonRepository.completeFromSchedule).toHaveBeenCalledWith(expect.objectContaining({ id: 'created-1', occurrenceDate: today, studentId: 's1' }), expect.anything(), expect.objectContaining({ topicLessonId: 'b1-2', notes: 'Tubli töö' })));
+    await waitFor(() => expect(props.lessonRepository.completeFromSchedule).toHaveBeenCalledWith(expect.objectContaining({ id: 'created-1', occurrenceDate: today, studentId: 's1' }), expect.anything(), expect.objectContaining({ topicLessonId: 'b1-2', notes: 'Tubli töö, harjutasime sagedust.' })));
     expect(await screen.findByText(/märgitud toimunuks koos märkusega/)).toBeInTheDocument();
   });
 

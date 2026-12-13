@@ -41,6 +41,9 @@ import { holidayFor, holidayLine, holidaySpan, holidayTitle, holidaysInRange, is
 import { unplannedStudents } from './unplannedStudents.js';
 import { markingSplit } from './unmarkedLessons.js';
 import QuickMarkButtons, { MarkUndoToast } from './QuickMarkButtons.jsx';
+import { askLessonNote } from './LessonNoteHost.jsx';
+import LessonNoteField from './LessonNoteField.jsx';
+import { isLessonNoteReady } from './lessonNote.js';
 import { MARK_LABELS, useMarkUndo } from './quickMark.js';
 import { canMarkLessonCash, euroShort, lessonCashLessonId, toimusUndo } from '../cash/lessonCash.js';
 import { useLessonCash } from '../cash/useLessonCashMarks.js';
@@ -185,6 +188,8 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
   const [panelError, setPanelError] = useState('');
   const [panelSaving, setPanelSaving] = useState(false);
   const [attendanceSaving, setAttendanceSaving] = useState('');
+  // a group lesson's one note (owner 2026-12-13): { key: occurrenceId, text, tried } — required for „Kohal”
+  const [groupNote, setGroupNote] = useState({ key: '', text: '', tried: false });
   // the calendar's header in one row (owner 2026-11-28): the rarer tools sit behind „Veel”, the colour key behind
   // „Selgitus” — both remembered on this device
   const [moreTools, setMoreTools] = useState(() => readFlag('cal2.moreTools'));
@@ -386,6 +391,13 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
   const heldMarked = heldDay.some((item) => item.lessonRecordId || item.status === 'Toimunud');
   const usualDuration = Number(events.find((item) => !item.isGroup && item.studentId === heldStudent?.id && Number(item.duration))?.duration) || held?.duration || 60;
   const markHeldLesson = async () => {
+    // a held lesson without the room's note (owner 2026-12-13): the note is asked here; an absence needs none
+    let heldNotes = heldHandoff?.notes || '';
+    if (!heldAbsent && !isLessonNoteReady(heldNotes)) {
+      const typed = await askLessonNote({ studentName: heldStudent?.name || '', occurrenceDate: held?.date, time: held?.time }, { initial: heldNotes });
+      if (typed == null) return;
+      heldNotes = typed;
+    }
     setHeldState('saving'); setActionError('');
     try {
       let item = heldPlanned;
@@ -398,7 +410,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
         item = { ...candidate, id: created.id, occurrenceDate: held.date, occurrenceId: `${created.id}:${held.date}` };
       }
       const suggestion = catalog ? suggestTopic(catalog, { studentLevel: heldStudent.level || '', history: historyOf(heldStudent.id), plan: heldStudent.studyPlan }) : null;
-      await lessonRepository.completeFromSchedule(item, user, handoffFields({ ...topicFields(handoffTopic(catalog, heldHandoff, suggestion), heldHandoff?.notes || ''), topicSource: roomTopicSource(heldHandoff) }, heldHandoff));
+      await lessonRepository.completeFromSchedule(item, user, handoffFields({ ...topicFields(handoffTopic(catalog, heldHandoff, suggestion), heldNotes), topicSource: roomTopicSource(heldHandoff) }, heldHandoff));
       setHeldState('done');
       await state.reload();
     } catch (error) { setHeldState(''); setActionError(error.message || 'Tundi ei saanud märkida.'); }
@@ -737,9 +749,12 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
   };
   const quickDone = async (item) => {
     if (quickCompleting) return;
+    // owner 2026-12-13: a held lesson carries the teacher's note (lessonNote.js); „Loobu” marks nothing
+    const notes = await askLessonNote(item);
+    if (notes == null) return;
     setQuickCompleting(item.occurrenceId); setActionError('');
     try {
-      const record = await lessonRepository.completeFromSchedule(item, user, markTopicFields(catalog, { student: studentMap.get(item.studentId), history: historyOf(item.studentId) }));
+      const record = await lessonRepository.completeFromSchedule(item, user, { ...markTopicFields(catalog, { student: studentMap.get(item.studentId), history: historyOf(item.studentId) }), notes });
       showMark(record, item);
     } catch (error) { setActionError(error.message || 'Tunni arvestamine ebaõnnestus.'); } finally { setQuickCompleting(''); }
   };
@@ -747,10 +762,13 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
   // suggested topic), then a 5-second undo that removes the mark again (lessons.removeMark — „Paranda märge → Eemalda”)
   const inlineMark = async (item, status) => {
     if (inlineBusy) return;
+    // a held lesson: the note first (owner 2026-12-13); an absence needs none
+    const notes = status === 'Toimunud' ? await askLessonNote(item) : '';
+    if (status === 'Toimunud' && notes == null) return;
     setInlineBusy(`${item.occurrenceId}|${status}`); setActionError('');
     try {
       // an absence has no topic (as in the lesson panel); a held lesson the one-tap rule (markTopicFields)
-      const topic = status === 'Toimunud' ? markTopicFields(catalog, { student: studentMap.get(item.studentId), history: historyOf(item.studentId) }) : {};
+      const topic = status === 'Toimunud' ? { ...markTopicFields(catalog, { student: studentMap.get(item.studentId), history: historyOf(item.studentId) }), notes } : {};
       const record = await lessonRepository.completeFromSchedule(item, user, { ...topic, status });
       const label = `${item.studentName || 'Õpilane'} ${item.time || ''}: ${MARK_LABELS[status]}`;
       const cashable = status === 'Toimunud' && canMarkLessonCash(item, { uid: user.uid, isAdmin });
@@ -884,12 +902,20 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
       return false;
     } finally { setPanelSaving(false); }
   };
+  const groupNoteText = groupNote.key === panelItem?.occurrenceId ? groupNote.text : '';
+  // „Kohal” (= „Toimunud”) needs the group's note; „Puudub” / „Teatas” / „Tühista märge” do not
+  const groupNoteMissing = () => {
+    if (isLessonNoteReady(groupNoteText)) return false;
+    setGroupNote({ key: panelItem?.occurrenceId || '', text: groupNoteText, tried: true });
+    return true;
+  };
   const setAttendance = async (studentId, status) => {
     if (!panelGroup || !panelItem?.occurrenceDate) return;
+    if (status === 'coming' && groupNoteMissing()) return;
     setAttendanceSaving(studentId); setPanelError('');
     try {
       const student = studentMap.get(studentId) || archivedMap.get(studentId);
-      await groupRepository.setAttendance(panelGroup, panelItem.groupLessonId, panelItem.occurrenceDate, studentId, status, user, student?.name || '');
+      await groupRepository.setAttendance(panelGroup, panelItem.groupLessonId, panelItem.occurrenceDate, studentId, status, user, student?.name || '', status === 'coming' ? { notes: groupNoteText.trim() } : {});
       await state.reload();
     } catch (error) { setPanelError(error.message || 'Kohalolu märkimine ebaõnnestus.'); } finally { setAttendanceSaving(''); }
   };
@@ -900,12 +926,12 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
     if (!panelGroup || !panelItem?.occurrenceDate || attendanceSaving) return;
     const item = panelItem;
     const open = panelMembers.filter((student) => !item.attendance?.[`${student.id}_${item.occurrenceDate}`]?.status);
-    if (!open.length) return;
+    if (!open.length || groupNoteMissing()) return;
     setAttendanceSaving('all'); setPanelError('');
     let saved = 0;
     try {
       for (const student of open) {
-        await groupRepository.setAttendance(panelGroup, item.groupLessonId, item.occurrenceDate, student.id, 'coming', user, student.name || '');
+        await groupRepository.setAttendance(panelGroup, item.groupLessonId, item.occurrenceDate, student.id, 'coming', user, student.name || '', { notes: groupNoteText.trim() });
         saved += 1;
       }
     } catch (error) {
@@ -999,7 +1025,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
       <LessonKindsLegend /></span> : null}
     </div>
     {heldStudent && (heldState === 'done' || !heldMarked) ? <div className="cal2-held" role="status">
-      {heldState === 'done' ? <span>Tund on kalendris ja märgitud {heldAbsent ? '„Puudus (ei teatanud)”' : 'toimunuks'}{heldHandoff?.notes ? ' koos märkusega' : ''}. Kui midagi on valesti, ava tund ja paranda.</span> : <>
+      {heldState === 'done' ? <span>Tund on kalendris ja märgitud {heldAbsent ? '„Puudus (ei teatanud)”' : 'toimunuks'}{heldAbsent ? '' : ' koos märkusega'}. Kui midagi on valesti, ava tund ja paranda.</span> : <>
         <span>{heldPlanned
           ? <>Live Classroomi tund lõppes ({heldStudent.name}). Märgi selle päeva tund kell {heldPlanned.time} {heldAbsent ? '„Puudus (ei teatanud)”' : 'toimunuks'}?</>
           : <>Live Classroomi tundi ({heldStudent.name}, {held.date} kell {held.time}) ei olnud kalendris. Lisa see ({usualDuration} min) ja märgi {heldAbsent ? '„Puudus (ei teatanud)”' : 'toimunuks'}?</>}</span>
@@ -1166,6 +1192,7 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
           {panelItem.isGroup ? (
             <div className="attendance-sheet lp-attendance">
               {panelMembers.length ? null : <p className="lp-hint">Selles tunnis ei ole õpilasi.</p>}
+              {panelMembers.length && panelItem.occurrenceDate <= today ? <LessonNoteField value={groupNoteText} onChange={(text) => setGroupNote({ key: panelItem.occurrenceId, text, tried: groupNote.key === panelItem.occurrenceId && groupNote.tried })} showError={groupNote.key === panelItem.occurrenceId && groupNote.tried} label="Märkus kogu grupile (näevad õpilased ja lapsevanemad)" rows={2} /> : null}
               {panelMembers.length > 1 && panelMembers.some((student) => !panelItem.attendance?.[`${student.id}_${panelItem.occurrenceDate}`]?.status) ? <Button className="lp-all-present" loading={attendanceSaving === 'all'} disabled={Boolean(attendanceSaving)} onClick={markAllPresent}><CheckCheck size={17} /> Kõik olid kohal</Button> : null}
               {panelMembers.map((student) => {
                 const current = panelItem.attendance?.[`${student.id}_${panelItem.occurrenceDate}`]?.status || '';

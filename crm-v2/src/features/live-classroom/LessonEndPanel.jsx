@@ -9,6 +9,8 @@ import { saveLessonHandoff, unfinishedSheets } from './lessonHandoff.js';
 import { localDay, lessonLinkFor, looseLessonKey } from './lessonLink.js';
 import { calendarStatusOf, markLabel } from './roomAttendance.js';
 import '../vocabulary/vocabulary.css';
+import LessonNoteField from '../calendar/LessonNoteField.jsx';
+import { isLessonNoteReady } from '../calendar/lessonNote.js';
 import { localDate } from '../../utils/localDate.js';
 
 const inWeek = () => localDate(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
@@ -39,6 +41,8 @@ export default function LessonEndPanel({
   const copyPages = pagesToCopy(pages);
   const [keepBoard, setKeepBoard] = useState(true);
   const [giving, setGiving] = useState('');
+  // „Lõpeta” tapped while a held mark still lacks its note (owner 2026-12-13)
+  const [noteTried, setNoteTried] = useState(false);
   useEffect(() => {
     try {
       // the lesson's words as „Sõnad” shows them: linked to the lesson + the student's own ones added during it
@@ -74,6 +78,8 @@ export default function LessonEndPanel({
   const finish = async (withSummary) => {
     setError('');
     const status = calendarStatusOf(attendance);
+    // the calendar marks this lesson held with the note: then the note is required (owner 2026-12-13, lessonNote.js)
+    if (markHeld && status !== 'Puudus_eta' && !isLessonNoteReady(note)) { setNoteTried(true); return; }
     if (lessonKey && markHeld) saveHandoff(lessonKey, { notes: note, lessonIds: sheets.map((sheet) => sheet.lessonId), ...(status ? { status } : {}) });
     if (withSummary) {
       setBusy(true);
@@ -120,8 +126,10 @@ export default function LessonEndPanel({
       {words.length ? <><p className="vw-muted">{words.map((item) => item.word).join(', ')}</p><p className="vw-muted">Õpilane leiab need Sõnavaras kaardipakina „Tund {new Date().toLocaleDateString('et-EE', { day: 'numeric', month: 'short' })}”.</p></> : <p className="vw-muted">Sõnu ei lisatud („Sõnad”).</p>}
       <h3 className="vw-heading">Kodutöö ({homework.length})</h3>
       {homework.length ? <ul className="vw-list">{homework.map((item) => <li key={item.id}><span>{item.task}</span></li>)}</ul> : <p className="vw-muted">Kodutööd ei antud („Rohkem” → „Anna kodutöö”).</p>}
-      <label className="vw-field"><span>Sõnum õpilasele (valikuline)</span>
-        <textarea rows={3} maxLength={2000} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Tubli töö! Järgmises tunnis kordame …" /></label>
+      {markHeld && attendance?.status !== 'absent'
+        ? <LessonNoteField className="vw-lnote" value={note} onChange={setNote} showError={noteTried} label="Märkus ja sõnum õpilasele (läheb ka päevikusse)" placeholder="Tegime: … Kodus harjuta: …" />
+        : <label className="vw-field"><span>Sõnum õpilasele (valikuline)</span>
+          <textarea rows={3} maxLength={2000} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Tubli töö! Järgmises tunnis kordame …" /></label>}
       {attendance ? <p className="vw-muted">Kohalolu tunniplaanis: <strong>{markLabel(attendance)}</strong>{attendance.auto ? ' (soovitus — muuda „Tunniplaanis”)' : ''}</p> : null}
       <label className="vw-check"><input type="checkbox" checked={markHeld} onChange={(event) => setMarkHeld(event.target.checked)} /> {attendance?.status === 'absent'
         ? `Märgi tund kalendris: Puudus (ei teatanud)${linked ? '' : ' — kalender pakub selle lisada'}`

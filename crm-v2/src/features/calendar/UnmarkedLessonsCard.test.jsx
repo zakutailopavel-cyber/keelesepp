@@ -1,7 +1,11 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, beforeEach } from 'vitest';
 import UnmarkedLessonsCard, { calendarLessonPath } from './UnmarkedLessonsCard.jsx';
+
+// owner 2026-12-13: a one-tap „Toimunud” asks the teacher's note first (askLessonNote → the browser prompt in tests)
+const NOTE = 'Tegime: partitiiv ja lugemine.';
+beforeEach(() => { globalThis.prompt = () => NOTE; });
 
 const schedule = [
   { id: 'week', studentId: 's1', studentName: 'Mia', recurring: true, day: 'Mon', startDate: '2026-10-19', time: '17:00', duration: 60, teacherUid: 't1' },
@@ -16,7 +20,7 @@ describe('UnmarkedLessonsCard (the ONE definition: from 1.11 up to yesterday)', 
     expect(repository.lessons).toHaveBeenCalledWith('t1');
     expect(screen.getByRole('link', { name: 'Muu…' }).getAttribute('href')).toBe(calendarLessonPath({ occurrenceId: 'week:2026-11-09', occurrenceDate: '2026-11-09' }));
     fireEvent.click(screen.getByRole('button', { name: 'Toimunud' }));
-    await waitFor(() => expect(repository.markHeld).toHaveBeenCalledWith(expect.objectContaining({ id: 'week', occurrenceDate: '2026-11-09', studentId: 's1' }), { uid: 't1' }, { lessons: expect.any(Array) }));
+    await waitFor(() => expect(repository.markHeld).toHaveBeenCalledWith(expect.objectContaining({ id: 'week', occurrenceDate: '2026-11-09', studentId: 's1' }), { uid: 't1' }, { lessons: expect.any(Array), notes: NOTE }));
     await waitFor(() => expect(screen.queryByText(/märkimata tund/)).toBeNull());
   });
 

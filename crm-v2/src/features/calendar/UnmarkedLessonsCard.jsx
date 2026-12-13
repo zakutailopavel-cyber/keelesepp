@@ -5,6 +5,7 @@ import { Card } from '../../components/ui/index.js';
 import { useAsyncData } from '../../hooks/useAsyncData.js';
 import { lessonsService } from '../../services/firebase/lessons.js';
 import { markHeldWithTopic } from '../../services/firebase/markTopic.js';
+import { askLessonNote } from './LessonNoteHost.jsx';
 import { onLessonMarked } from './lessonActions.js';
 import { startLabel, unmarkedLessons } from './unmarkedLessons.js';
 import '../retention/retention.css';
@@ -13,6 +14,8 @@ const api = {
   lessons: (teacherUid) => lessonsService.listForCalendar(teacherUid ? { teacherUid } : {}),
   // the one-tap rule of the calendar: the suggested topic (services/firebase/markTopic.js)
   markHeld: (item, user, options) => markHeldWithTopic(item, user, options),
+  // the teacher's note of a held lesson (owner 2026-12-13), asked before the mark; null = cancelled
+  askNote: (item) => askLessonNote(item),
 };
 const dayLabel = (iso) => new Intl.DateTimeFormat('et-EE', { weekday: 'short', day: 'numeric', month: 'numeric' }).format(new Date(`${iso}T12:00:00`));
 export const calendarLessonPath = (item) => `/calendar?lesson=${encodeURIComponent(`${item.occurrenceId}|${item.occurrenceDate}`)}`;
@@ -33,10 +36,12 @@ export default function UnmarkedLessonsCard({ schedule = [], teacherUid = '', to
   if (!items.length) return null;
 
   async function markHeld(item) {
+    const notes = await (repository.askNote || askLessonNote)(item);
+    if (notes == null) return;
     setBusy(item.occurrenceId);
     setError('');
     try {
-      await repository.markHeld(item, user, { lessons: state.data });
+      await repository.markHeld(item, user, { lessons: state.data, notes });
       setDone((current) => new Set(current).add(item.occurrenceId));
     } catch (problem) {
       setError(problem?.message || 'Märkimine ebaõnnestus.');

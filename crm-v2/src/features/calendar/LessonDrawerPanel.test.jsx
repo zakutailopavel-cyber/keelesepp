@@ -40,8 +40,9 @@ describe('LessonDrawerPanel (the side drawer’s lesson)', () => {
     expect(screen.queryByRole('button', { name: /Muuda aega/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Tühista tund/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Kooli kulul/ })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: /Märkus/ }), { target: { value: 'Tegime: partitiiv ja lugemine.' } });
     fireEvent.click(screen.getByRole('button', { name: /Tund toimus/ }));
-    await waitFor(() => expect(repos.lessonRepository.completeFromSchedule).toHaveBeenCalledWith(expect.objectContaining({ id: 'e1', occurrenceDate: '2025-01-06', occurrenceId: 'e1:2025-01-06', studentName: 'Mia' }), expect.objectContaining({ uid: 't1' }), expect.objectContaining({ status: 'Toimunud' })));
+    await waitFor(() => expect(repos.lessonRepository.completeFromSchedule).toHaveBeenCalledWith(expect.objectContaining({ id: 'e1', occurrenceDate: '2025-01-06', occurrenceId: 'e1:2025-01-06', studentName: 'Mia' }), expect.objectContaining({ uid: 't1' }), expect.objectContaining({ status: 'Toimunud', notes: 'Tegime: partitiiv ja lugemine.' })));
     expect(await screen.findByText('Tund märgiti toimunuks.')).toBeInTheDocument();
     expect(await screen.findByText('Toimunud')).toBeInTheDocument();
     stop();
