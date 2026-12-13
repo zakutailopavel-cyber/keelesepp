@@ -734,7 +734,8 @@
 .ws-points { float: right; margin: 0 0 1mm 3mm; white-space: nowrap; font: 700 10.5pt var(--font-head); color: var(--ks-green); border: .35mm solid currentColor; border-radius: 99mm; padding: .8mm 3mm; }
 /* tasks: a light page — white cards have no box, a tinted card is a soft panel */
 .ws-root.theme-moodne .ws-card:not(.plain) { border-radius: var(--radius); padding: 3.4mm 3.8mm 4mm; }
-.ws-root.theme-moodne .ws-card:not(.plain)[style*="background: rgb(255, 255, 255)"] { padding: 1.5mm .5mm 2mm; }
+/* a heading band (look.head band) bleeds to the card edge, so that card keeps the full padding (every card is white since 2026-12-13) */
+.ws-root.theme-moodne .ws-card:not(.plain):not(.head-band)[style*="background: rgb(255, 255, 255)"] { padding: 1.5mm .5mm 2mm; }
 .ws-root.theme-moodne .ws-ch { grid-template-columns: 8.5mm 1fr; gap: 2.6mm; align-items: center; margin-bottom: 2.6mm; }
 .ws-root.theme-moodne .ws-num { width: 8.5mm; height: 8.5mm; font: 700 12.5pt var(--font-head); }
 .ws-root.theme-moodne .ws-ch h3 { font: 700 13.5pt/1.2 var(--font-head); text-transform: uppercase; letter-spacing: .4pt; color: var(--ws-badge, var(--md-deep)); }
