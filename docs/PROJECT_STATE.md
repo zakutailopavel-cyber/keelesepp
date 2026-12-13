@@ -1,3 +1,12 @@
+## 2026-12-14 — grammarPlan aus: A2 umbisikuline ja tingiv ei ole kaetud (agent/grammarplan-aus)
+
+- Main kontrollitud: c0d85aa (2026-12-14). Haru `agent/grammarplan-aus`, draft-PR. Roll arendaja. Allikas: lünkade kaart (PR 1735), süsteemne lünk 3.
+- Tehtud: `crm-v2/src/features/worksheet-generator/admin/course/grammarPlan.js` — A2 `impersonal` (enne a2-037, a2-038, „osaliselt”) ja A2 `conditional` (enne a2-072) on nüüd ilma tundideta, st kursuse lüngad. Põhjus: a2-037 õpetab modaalverbe (pean ootama, võin oodata), a2-038 käskivat (täitke vorm), a2-072 „Kas te saate aidata?” kindlas kõneviisis; A2-s pole ühtegi reeglikasti vormidega tehakse / tehti ega -ksi-.
+- Test `grammarPlan.test.js`: lünkade loend + `a2 impersonal`, `a2 conditional`; uus test kontrollib, et need kolm tundi neid vorme ei õpeta (kui tund hakkab õpetama, tuleb plaan tagasi muuta).
+- Mõju: Harjuta `plannedGrammar` (practice/engine/grammar.js) ei pea enam a2-037/038 ülesandeid umbisikuliseks ega a2-072 omi tingivaks; a2-037 jääb `infinitives` alla. Kursuse sisu, reeglid, functions ja andmed muutmata.
+- Kontrollid: `npx vitest run src/features/worksheet-generator/admin/course/grammarPlan.test.js src/features/practice` → 18 faili, 176 testi läbi; `npx vitest run src/features/worksheet-generator src/features/practice src/features/students src/features/learner src/features/library` → 184 faili läbi + 1 vahele; 1 test (`LessonWorksheetStudioPage.review.test.jsx`) kukkus koormuse all ajaliselt, eraldi käivitades 4/4 läbi (selle PR-iga seotud ei ole); eslint muudetud failidel → 0 viga.
+- Järgmine ohutu samm: sisuagent lisab A2 moodulisse 15 tingiva (sooviksin, kas te saaksite) ja teenuste tundi umbisikulise — siis plaan tagasi täita.
+
 ## 2026-12-13 — Turvauuendused: npm audit 0 nii crm-v2-s kui ka functions'is (agent/turva-uuendused)
 
 - Main kontrollitud: 96f0b10 (2026-12-13). Haru `agent/turva-uuendused`, draft-PR. Roll arendaja. Ülesanne omanikult: „обновления безопасности ночью”. MAJOR-uuendusi ei tehtud.
