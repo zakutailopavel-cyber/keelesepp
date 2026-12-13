@@ -1,3 +1,4 @@
+/* global localStorage, URLSearchParams, location, setTimeout, clearTimeout */
 import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
