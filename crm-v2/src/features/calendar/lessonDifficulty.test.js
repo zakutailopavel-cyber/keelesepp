@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GRAMMAR_BY_ID } from '../practice/engine/grammar.js';
 import { TOPIC_LABEL } from '../lesson-recording/errorReview.js';
-import { DIFFICULTIES, cleanDifficulties, difficultiesFromAnalysis, difficultyOfMacKey, difficultyTrend, practiceDifficulties, toggleDifficulty } from './lessonDifficulty.js';
+import { DIFFICULTIES, cleanDifficulties, difficultiesFromAnalysis, difficultyOfMacKey, difficultyTrend, focusFromTopics, practiceDifficulties, practiceFocusTopics, toggleDifficulty, withStaffMarks } from './lessonDifficulty.js';
 
 const held = (date, difficulties, extra = {}) => ({ studentId: 's1', date, status: 'Toimunud', ...(difficulties ? { difficulties } : {}), ...extra });
 
@@ -80,5 +80,35 @@ describe('practiceDifficulties (what Harjuta repeats)', () => {
   });
   it('is empty without marked chips', () => {
     expect(practiceDifficulties([held('2026-12-01', null)])).toEqual({ keys: [], grammar: {} });
+  });
+});
+
+// owner 2026-12-14: the chips are staff-only (lessonStaffMarks); the learner's browser gets grammar topic weights only
+describe('staff-only marks and the learner\'s practice focus', () => {
+  const mark = (id, date, difficulties, extra = {}) => ({ id, studentId: 's1', date, time: '10:00', difficulties, ...extra });
+  it('practiceFocusTopics keeps only grammar topics, as whole numbers, from the last four marks', () => {
+    const topics = practiceFocusTopics([mark('a', '2026-12-03', ['order', 'speaking']), mark('b', '2026-12-02', ['cases', 'pronunciation']), mark('c', '2026-12-01', ['cases', 'listening', 'vocab'])]);
+    expect(topics).toEqual({ cases: 3, order: 3 });
+    expect(Object.keys(practiceFocusTopics([mark('a', '2026-12-03', ['speaking', 'listening', 'pronunciation', 'vocab'])]))).toEqual([]);
+    const five = ['05', '04', '03', '02', '01'].map((day, index) => mark(`m${index}`, `2026-12-${day}`, index === 4 ? ['verb'] : []));
+    expect(practiceFocusTopics(five)).toEqual({}); // the fifth newest no longer counts
+  });
+  it('focusFromTopics gives the engine the same shape and ignores anything else in the document', () => {
+    const focus = focusFromTopics({ cases: 3, order: 5, speaking: 9, text: 'õpetaja märkus', verb: 'x' });
+    expect(focus.keys).toEqual(['order', 'cases']);
+    expect(focus.grammar['word-order']).toBe(5);
+    expect(focus.grammar.partitive).toBe(3);
+    expect(focusFromTopics(null)).toEqual({ keys: [], grammar: {} });
+    // the round trip gives Harjuta what the staff side computes from the marks
+    const marks = [mark('a', '2026-12-03', ['order']), mark('b', '2026-12-02', ['cases'])];
+    expect(focusFromTopics(practiceFocusTopics(marks)).grammar).toEqual(practiceDifficulties(marks.map((m) => ({ ...m, status: 'Toimunud' }))).grammar);
+  });
+  it('withStaffMarks joins the marks to the lesson records by id, for staff screens', () => {
+    const lessons = [{ id: 'a', studentId: 's1', date: '2026-12-03', status: 'Toimunud' }, { id: 'b', studentId: 's1', date: '2026-12-02', status: 'Toimunud' }];
+    const joined = withStaffMarks(lessons, [mark('a', '2026-12-03', ['cases', 'nonsense'], { noteSource: 'draft' }), mark('zz', '2026-12-01', ['verb'])]);
+    expect(joined[0]).toMatchObject({ id: 'a', difficulties: ['cases'], noteSource: 'draft' });
+    expect(joined[1]).toEqual(lessons[1]);
+    expect(difficultyTrend(joined).total).toBe(1);
+    expect(withStaffMarks(lessons, [])).toBe(lessons);
   });
 });

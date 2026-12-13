@@ -19,6 +19,8 @@ import { buildBrainSummary } from './brainSummary.js';
 import { forSubject, itemsOfSubject, studentForSubject, summarySubject } from './kokkuvoteSubject.js';
 import BrainBlock from './BrainBlock.jsx';
 import DifficultyTrendCard from './DifficultyTrendCard.jsx';
+import { withStaffMarks } from '../calendar/lessonDifficulty.js';
+import { lessonStaffMarksService } from '../../services/firebase/lessonStaffMarks.js';
 import StudentPictureCard from '../learner/StudentPictureCard.jsx';
 import { studentPicture } from '../learner/studentPicture.js';
 import { occurrencesForDates, shiftDate, toIsoDate } from '../calendar/calendarView.js';
@@ -32,6 +34,8 @@ const kokkuvoteRepository = {
   stats: (studentId) => petsService.lessonStatsForStudents([studentId]),
   words: (studentId) => studentWordsService.listForStudent(studentId),
   presence: (studentId) => presenceService.forStudent(studentId),
+  // „Mis oli raske?” of his lessons: staff-only marks, never on the lesson record (services/firebase/lessonStaffMarks.js)
+  marks: (studentId) => lessonStaffMarksService.listForStudent(studentId),
   curriculum: () => libraryService.listCurriculum(),
   // Harjuta course items of his course; buildStudentSummary keeps only the lessons already held (coveredPool).
   // The course file loads only when this tab opens.
@@ -59,12 +63,13 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
     const settle = (fn) => Promise.resolve().then(fn).catch(() => null);
     const listAssignments = homeworkApi?.listWorksheetAssignmentsByStudentIds ? () => homeworkApi.listWorksheetAssignmentsByStudentIds([studentId]) : () => repository.assignments(studentId);
     const listRecordings = recordingApi?.listForStudent ? () => recordingApi.listForStudent({ studentId, user, isAdmin }) : () => repository.recordings({ studentId, user, isAdmin });
-    const [assignments, recordings, stats, words, presence, curriculum, items] = await Promise.all([
+    const [assignments, recordings, stats, words, presence, curriculum, items, marks] = await Promise.all([
       settle(listAssignments), settle(listRecordings), settle(() => repository.stats(studentId)), settle(() => repository.words(studentId)),
       settle(() => repository.presence?.(studentId)), settle(() => repository.curriculum?.()), settle(() => repository.courseItems?.(course)),
+      settle(() => repository.marks?.(studentId)),
     ]);
     return {
-      assignments: assignments || [], recordings: recordings || [], stats: stats || [], words: words || [],
+      assignments: assignments || [], recordings: recordings || [], stats: stats || [], words: words || [], marks: marks || [],
       practice: presence?.practice || null, hasAccount: typeof presence?.hasAccount === 'boolean' ? presence.hasAccount : null, curriculum: curriculum || [], items: items || [],
       partial: [assignments, recordings, stats, words].some((item) => item === null),
       loadedAt: Date.now(),
@@ -104,7 +109,7 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
   const subjectNote = subject && !chosenSubject ? `Kokkuvõte: ${subject}. Teise aine kokkuvõtte jaoks vali aine üleval.` : '';
   const picture = <StudentPictureCard picture={view.picture} studentName={student?.name || ''} recordings={view.recordings} reviewService={recordingApi || lessonRecordingsService} now={now ?? state.data.loadedAt} />;
   return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} brain={view.brain} subjectNote={subjectNote} picture={picture}
-    difficulties={<DifficultyTrendCard lessons={lessons} grammar={view.harjutaGrammar} recordings={view.recordings} studentId={studentId} />} />;
+    difficulties={<DifficultyTrendCard lessons={withStaffMarks(lessons, state.data.marks)} grammar={view.harjutaGrammar} recordings={view.recordings} studentId={studentId} />} />;
 }
 
 const copyText = async (text) => { try { await globalThis.navigator.clipboard.writeText(text); return true; } catch { return false; } };

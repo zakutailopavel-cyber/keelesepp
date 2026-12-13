@@ -12,7 +12,7 @@ import { markAssistFor } from '../../services/firebase/markTopic.js';
 // „Muuda”, the required note (the cursor is already in the field, the starters help; a recorded lesson brings a draft
 // to confirm) and the optional „Mis oli raske?” chips. „Salvesta · Toimus” writes the mark.
 //   askLessonMark(item, { user, known }) → { notes, fields } or null when cancelled (nothing is marked);
-//     fields = what goes on the lesson record next to the note: `difficulties`, the course lesson's topic fields when
+//     fields = what is saved next to the note: `difficulties` (staff-only, lessonStaffMarks), the course lesson's topic fields when
 //     the window knew one (with `topicSource` suggested | teacher | recording), `noteSource: 'draft'`.
 //   askLessonNote(item) → the note alone (the older call; the same window).
 // One <LessonNoteHost /> is mounted in App; without it (a page rendered alone in a unit test) it falls back to the

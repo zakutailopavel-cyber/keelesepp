@@ -3,7 +3,7 @@ import { financeApi } from './financeApi.js';
 import { requireFirebaseClient } from './client.js';
 import { shareInFlight } from './shareInFlight.js';
 import { canonicalTeacherName } from '../../utils/teachers.js';
-import { cleanDifficulties } from '../../features/calendar/lessonDifficulty.js';
+import { lessonStaffMarksService } from './lessonStaffMarks.js';
 
 export function normalizeLesson(id, data = {}) {
   return {
@@ -83,7 +83,7 @@ export const lessonsService = {
     const { db } = requireFirebaseClient();
     const id = accountingLessonId(`schedule_${event.id}`, occurrenceDate, event.studentId);
     const lessonRef = doc(db, 'lessons', id);
-    return runTransaction(db, async (batch) => {
+    const lesson = await runTransaction(db, async (batch) => {
       const existing = await batch.get(lessonRef);
       // already marked (another tab, another person, the Live room): that mark is returned as it is, flagged, so a
       // caller never offers „Võta tagasi” for a mark this tap did not write (Fable review T6)
@@ -105,11 +105,6 @@ export const lessonsService = {
         // where the topic came from (features/calendar/lessonTopic.js TOPIC_SOURCE); only when a topic was written
         ...(details.topicSource && (details.topic || details.topicLessonId) ? { topicSource: String(details.topicSource).slice(0, 20) } : {}),
         notes: String(details.notes || '').slice(0, 1000),
-        // „Mis oli raske?” (features/calendar/lessonDifficulty.js): written whenever the mark window showed the chips —
-        // an empty list means „nothing was hard”, no field means the window had no chips (an older or a server mark)
-        ...(Array.isArray(details.difficulties) && status === 'Toimunud' ? { difficulties: cleanDifficulties(details.difficulties) } : {}),
-        // the note was the confirmed draft of the lesson's recording („Kinnita mustand”)
-        ...(details.noteSource === 'draft' && status === 'Toimunud' ? { noteSource: 'draft' } : {}),
         date: occurrenceDate,
         time: event.time || '',
         duration: Math.max(5, Number(event.duration) || 60),
@@ -135,6 +130,13 @@ export const lessonsService = {
     });
     return normalizeLesson(id, value);
     });
+    // „Mis oli raske?” and „the note was the recording's draft” are for staff only: NOT on the lesson record (families
+    // read it) but in its staff-only companion (lessonStaffMarks.js), written whenever the mark window showed the
+    // chips — an empty list means „nothing was hard”, no mark means the window had no chips. A failure there never
+    // undoes the lesson mark. The returned lesson carries them in memory for the staff screen that made the mark.
+    if (lesson.alreadyMarked || lesson.status !== 'Toimunud' || !Array.isArray(details.difficulties)) return lesson;
+    const mark = await lessonStaffMarksService.saveQuiet(lesson, { difficulties: details.difficulties, noteSource: details.noteSource }, user);
+    return mark ? { ...lesson, difficulties: mark.difficulties, ...(mark.noteSource ? { noteSource: mark.noteSource } : {}) } : lesson;
   },
   // Fix a mark made by mistake from the calendar: another status (held / absent) or back to "planned".
   // A lesson already on an invoice or in a closed period is refused by the rules; that is corrected in Finantsid.
@@ -167,6 +169,8 @@ export const lessonsService = {
       meta: { lessonId: record.id, scheduleId: record.scheduleId || '', from: record.status || '', to: status },
     });
     await batch.commit();
+    // no longer held: its staff-only „Mis oli raske?” goes too (lessonStaffMarks.js)
+    if (status !== 'Toimunud') await lessonStaffMarksService.removeQuiet(record, user);
     return { ...record, status, ...(record.verified ? { verified: false } : {}) };
   },
   // The teacher changes the topic (level / module / lesson) or the note of a marked lesson; the student and the parent
@@ -182,13 +186,14 @@ export const lessonsService = {
       topicLessonId: clean(details.topicLessonId, 160),
       ...(details.topicSource ? { topicSource: clean(details.topicSource, 20) } : {}),
       notes: clean(details.notes, 1000),
-      ...(Array.isArray(details.difficulties) ? { difficulties: cleanDifficulties(details.difficulties) } : {}),
       updatedAt: new Date().toISOString(),
       updatedByUid: user?.uid || '',
       updatedByName: user?.displayName || user?.email || '',
     };
     await updateDoc(doc(db, 'lessons', record.id), value);
-    return { ...record, ...value };
+    // the chips, when the panel showed them: staff only, next to the record (lessonStaffMarks.js)
+    const mark = Array.isArray(details.difficulties) ? await lessonStaffMarksService.saveQuiet(record, { difficulties: details.difficulties, noteSource: record.noteSource }, user) : null;
+    return { ...record, ...value, ...(mark ? { difficulties: mark.difficulties } : {}) };
   },
   // Admin: a held lesson is marked "held and checked" (or the check is taken back). Billing is not affected.
   async setVerified(record, verified, user) {
@@ -216,6 +221,7 @@ export const lessonsService = {
     // older marks, and a mark that took a package credit (the server ledger gives the credit back)
     if (record.accountingSource !== 'crm_v2' || lessonHasPackageMovement(record)) {
       await removeMarkOnServer(record);
+      await lessonStaffMarksService.removeQuiet(record, user);
       return;
     }
     const { db } = requireFirebaseClient();
@@ -236,6 +242,8 @@ export const lessonsService = {
       if (!isPermissionDenied(error)) throw error;
       await removeMarkOnServer(record);
     }
+    // the staff-only companion of the removed mark (lessonStaffMarks.js)
+    await lessonStaffMarksService.removeQuiet(record, user);
   },
   // a teacher passes their uid: with teacher scope enforced the rules let a teacher read only their own entries
   async listByStudent(studentId, { teacherUid = '' } = {}) {

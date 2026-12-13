@@ -1572,6 +1572,39 @@ service cloud.firestore {
       allow delete: if isAdmin() || (isStaff() && resource.data.createdBy == uid());
     }
 
+    // „Mis oli raske?” (owner 2026-12-13/14): what the teacher marks about a lesson for staff eyes only — the lesson
+    // record itself is read by the student and the parents, this companion (same id as the lesson) never is
+    match /lessonStaffMarks/{markId} {
+      function markLesson() {
+        return get(/databases/$(database)/documents/lessons/$(markId)).data;
+      }
+      allow read: if isAdmin() || teacherCanRead(resource.data) || (isTeacher() && staffCanAccessStudent(resource.data.studentId));
+      allow create, update: if isStaff()
+        && request.resource.data.keys().hasOnly(['studentId', 'teacherUid', 'date', 'time', 'difficulties', 'noteSource', 'updatedAt', 'updatedByUid'])
+        && request.resource.data.difficulties is list && request.resource.data.difficulties.size() <= 7
+        && request.resource.data.get('noteSource', '') in ['', 'draft']
+        && request.resource.data.updatedByUid == uid()
+        && request.resource.data.studentId == markLesson().studentId
+        && request.resource.data.teacherUid == markLesson().get('teacherUid', '')
+        && (isAdmin() || teacherCanRead(markLesson()));
+      allow delete: if isAdmin() || teacherCanRead(resource.data);
+    }
+
+    // what „Harjuta” may know of those marks: only weights of the three grammar topics, per student card — no lesson,
+    // no date, no teacher's text; the student and the parents read their own, staff of the card write
+    match /practiceFocus/{studentId} {
+      allow read: if staffCanAccessStudent(studentId) || ownsStudent(studentId);
+      allow create, update: if staffCanAccessStudent(studentId)
+        && request.resource.data.keys().hasOnly(['topics', 'updatedAt', 'updatedByUid'])
+        && request.resource.data.topics is map
+        && request.resource.data.topics.keys().hasOnly(['cases', 'order', 'verb'])
+        && request.resource.data.topics.get('cases', 0) is int
+        && request.resource.data.topics.get('order', 0) is int
+        && request.resource.data.topics.get('verb', 0) is int
+        && request.resource.data.updatedByUid == uid();
+      allow delete: if false;
+    }
+
     match /lessonRecordings/{recordingId} {
       function recordingTeacherOwnsCard(studentId) {
         return isAdmin()

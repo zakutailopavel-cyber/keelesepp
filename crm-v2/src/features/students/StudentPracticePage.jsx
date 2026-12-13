@@ -5,6 +5,7 @@ import { Card, EmptyState, ErrorState, LoadingState, PageHeader } from '../../co
 import { useAsyncData } from '../../hooks/useAsyncData.js';
 import { homeworkService } from '../../services/firebase/homework.js';
 import { lessonsService } from '../../services/firebase/lessons.js';
+import { lessonStaffMarksService } from '../../services/firebase/lessonStaffMarks.js';
 import { petsService } from '../../services/firebase/pets.js';
 import { scheduleService } from '../../services/firebase/schedule.js';
 import { studentsService } from '../../services/firebase/students.js';
@@ -58,7 +59,7 @@ function useNearScreen(ref, ready) {
 export default function StudentPracticePage({
   studentRepository = studentsService, homeworkRepository = homeworkService, scheduleRepository = scheduleService,
   lessonRepository = lessonsService, petRepository = petsService, monologueRepository = studentMonologuesService,
-  wordsService = studentWordsService, practiceService, courseLoaders = COURSE_LOADERS,
+  wordsService = studentWordsService, practiceService, courseLoaders = COURSE_LOADERS, focusRepository = lessonStaffMarksService,
 }) {
   const { user, preview } = useAuth();
   const state = useAsyncData(async () => {
@@ -128,11 +129,13 @@ export default function StudentPracticePage({
   // when the sentences step starts: his recorded lessons' corrected sentences (the second source of „my mistakes”) and the
   // audio manifest (listening only for sentences with a stored recording); either may fail and is then left out
   const loadPractice = async () => {
-    const [stats] = await Promise.all([
+    const [stats, , focusTopics] = await Promise.all([
       Promise.resolve().then(() => (preview?.studentId ? petRepository.lessonStatsForStudents?.([preview.studentId]) : petRepository.lessonStats?.(user.uid))).catch(() => []),
       Promise.resolve().then(() => loadWordAudio()).catch(() => null),
+      // the grammar topics his teacher marked as hard: weights only (practiceFocus), never the teacher's marks themselves
+      Promise.resolve().then(() => focusRepository?.focusFor?.(main?.id)).catch(() => null),
     ]);
-    return loadStudentPractice({ student: main, lessons, words, stats: stats || [], loaders: courseLoaders, seed: `${user.uid}|${today}`, canListen: (item) => hasWordAudio(fullSentence(item)), grammar, today, ownSchedule: progress.practice.own || null });
+    return loadStudentPractice({ student: main, lessons, words, stats: stats || [], focusTopics, loaders: courseLoaders, seed: `${user.uid}|${today}`, canListen: (item) => hasWordAudio(fullSentence(item)), grammar, today, ownSchedule: progress.practice.own || null });
   };
   // a grammar practice from the card: „Harjuta seda teemat”, „Kontrolltöö”, „Minu vead”
   const topic = topicId ? overview?.path?.find((entry) => entry.id === topicId && entry.state !== 'locked') || null : null;

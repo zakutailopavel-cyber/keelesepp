@@ -16,6 +16,8 @@ vi.mock('firebase/firestore', () => firestore);
 vi.mock('./client.js', () => ({ requireFirebaseClient: () => ({ db: 'firebase-db' }) }));
 const financeApi = vi.hoisted(() => ({ deleteLessonJournal: vi.fn().mockResolvedValue({ deleted: true }) }));
 vi.mock('./financeApi.js', () => ({ financeApi }));
+const staffMarks = vi.hoisted(() => ({ saveQuiet: vi.fn(), removeQuiet: vi.fn().mockResolvedValue(undefined) }));
+vi.mock('./lessonStaffMarks.js', () => ({ lessonStaffMarksService: staffMarks }));
 
 import { lessonHasPackageMovement, lessonsService, normalizeLesson, removeMarkServerError } from './lessons.js';
 
@@ -65,6 +67,45 @@ describe('lessonsService accounting', () => {
     firestore.batch.set.mockClear();
     await lessonsService.completeFromSchedule(event, { uid: 'teacher-1' }, { status: 'Toimunud', topicSource: 'suggested' });
     expect(firestore.batch.set.mock.calls[0][1]).not.toHaveProperty('topicSource');
+  });
+
+  // owner 2026-12-14: families read the lesson record, so staff-only marks never go on it
+  it('keeps „Mis oli raske?” and the draft flag off the lesson record: they go to the staff-only companion', async () => {
+    const event = { id: 'schedule-1', occurrenceDate: '2026-08-04', studentId: 'student-1', teacherUid: 'teacher-1' };
+    staffMarks.saveQuiet.mockResolvedValue({ id: 'x', difficulties: ['cases'], noteSource: 'draft' });
+    const result = await lessonsService.completeFromSchedule(event, { uid: 'teacher-1' }, { notes: 'Tegime: käänded.', difficulties: ['cases', 'speaking'], noteSource: 'draft' });
+    const record = firestore.batch.set.mock.calls[0][1];
+    expect(record).not.toHaveProperty('difficulties');
+    expect(record).not.toHaveProperty('noteSource');
+    expect(staffMarks.saveQuiet).toHaveBeenCalledWith(expect.objectContaining({ id: result.id, studentId: 'student-1', teacherUid: 'teacher-1' }), { difficulties: ['cases', 'speaking'], noteSource: 'draft' }, { uid: 'teacher-1' });
+    expect(result).toMatchObject({ status: 'Toimunud', difficulties: ['cases'], noteSource: 'draft' }); // in memory, for the staff screen
+  });
+
+  it('writes no staff mark without chips, for an absence, or when the lesson was marked before; a failed staff mark keeps the lesson mark', async () => {
+    const event = { id: 'schedule-1', occurrenceDate: '2026-08-04', studentId: 'student-1' };
+    await lessonsService.completeFromSchedule(event, { uid: 'teacher-1' }, { notes: 'x' });
+    await lessonsService.completeFromSchedule(event, { uid: 'teacher-1' }, { status: 'Puudus_eta', difficulties: ['cases'] });
+    firestore.getDoc.mockResolvedValue({ exists: () => true, id: 'existing', data: () => ({ studentId: 'student-1', status: 'Toimunud' }) });
+    await lessonsService.completeFromSchedule(event, { uid: 'teacher-1' }, { difficulties: ['cases'] });
+    expect(staffMarks.saveQuiet).not.toHaveBeenCalled();
+    firestore.getDoc.mockResolvedValue({ exists: () => false });
+    staffMarks.saveQuiet.mockResolvedValue(null); // e.g. the rules are not deployed yet
+    const result = await lessonsService.completeFromSchedule(event, { uid: 'teacher-1' }, { difficulties: ['cases'] });
+    expect(result).toMatchObject({ status: 'Toimunud' });
+    expect(result).not.toHaveProperty('difficulties');
+  });
+
+  it('a later change of the chips goes to the staff mark, not the lesson record; a removed or absent mark drops it', async () => {
+    firestore.updateDoc = vi.fn().mockResolvedValue(undefined);
+    staffMarks.saveQuiet.mockResolvedValue({ difficulties: ['verb'] });
+    const record = { id: 'lesson-1', studentId: 'student-1', teacherUid: 'teacher-1', status: 'Toimunud', accountingSource: 'crm_v2' };
+    const updated = await lessonsService.updateDetails(record, { notes: 'Uus märkus tunnist.', difficulties: ['verb'] }, { uid: 'teacher-1' });
+    expect(firestore.updateDoc.mock.calls[0][1]).not.toHaveProperty('difficulties');
+    expect(staffMarks.saveQuiet).toHaveBeenCalledWith(record, { difficulties: ['verb'], noteSource: undefined }, { uid: 'teacher-1' });
+    expect(updated.difficulties).toEqual(['verb']);
+    await lessonsService.changeMark(record, 'Puudus_p', { uid: 'teacher-1' });
+    await lessonsService.removeMark(record, { uid: 'teacher-1' });
+    expect(staffMarks.removeQuiet).toHaveBeenCalledTimes(2);
   });
 
   it('a fresh mark is not flagged as marked before', async () => {

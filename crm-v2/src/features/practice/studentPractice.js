@@ -10,7 +10,7 @@ import { buildLesson, LESSON_MIN } from './engine/lesson.js';
 import { formsFinder, needsForms, OWN_MAX, ownSentenceItems, ownSentencePairs } from './engine/ownSentences.js';
 import { pictureWordsFor } from './engine/pictures.js';
 import { loadWordsForLessons } from '../vocabulary/lessonWords.js';
-import { DIFFICULTY_BY_KEY, practiceDifficulties } from '../calendar/lessonDifficulty.js';
+import { DIFFICULTY_BY_KEY, focusFromTopics } from '../calendar/lessonDifficulty.js';
 import { historyFor, mistakeItems, openItems, TEST_SIZE, testPool, TOPIC_PRACTICE, topicPath, topicsOf } from './grammarStats.js';
 
 const COURSE_OF_STEP = { A2: 'a2', B1: 'b1', B2: 'b2', C1: 'c1' };
@@ -189,11 +189,11 @@ export function practicePlan(items = [], { lessonId = '', hardKeys = [] } = {}) 
  * → { items, own, course, moduleId, pictures, focus, types, plan, hard } — own sentences first (at most OWN_MAX), then a course
  * lesson of LESSON_MIN items. `loaders`: worksheet-generator/admin/course/courseLoaders.js COURSE_LOADERS (injected in
  * tests). Picture items come from his own words that have a word picture and the picture words of his current module
- * (engine/pictures.js). With grammar topics (owner 2026-12-01) the lesson's focus is the topic he learns now, the rest
+ * (engine/pictures.js). `focusTopics` = practiceFocus.topics | null. With grammar topics (owner 2026-12-01) the lesson's focus is the topic he learns now, the rest
  * repeats learned topics (weak first); locked topics never come in; a sentence seen in the last 7 days is left out while
  * the lesson can still be full; the item types of his last lesson come last.
  */
-export async function loadStudentPractice({ student, lessons = [], words = [], stats = [], loaders, seed = 'tana', canListen = false, loadMeanings, loadScenes, grammar = null, today = '', ownSchedule = null, now = Date.now(), loadForms = loadLexiconForms }) {
+export async function loadStudentPractice({ student, lessons = [], words = [], stats = [], loaders, seed = 'tana', canListen = false, loadMeanings, loadScenes, grammar = null, today = '', ownSchedule = null, now = Date.now(), loadForms = loadLexiconForms, focusTopics = null }) {
   const pairs = ownSentencePairs({ words, stats, schedule: ownSchedule || {}, today, now });
   const formsOf = needsForms(pairs, OWN_MAX) ? await loadForms() : null;
   const own = ownSentenceItems(pairs, { max: OWN_MAX, seed, formsOf });
@@ -201,7 +201,9 @@ export async function loadStudentPractice({ student, lessons = [], words = [], s
   let lessonItems = [];
   let moduleId = '';
   let focus = '';
-  const hard = practiceDifficulties(lessons);
+  // the teacher's „Mis oli raske?” reaches the learner's browser only as `practiceFocus.topics` (grammar topic
+  // weights; services/firebase/lessonStaffMarks.js) — the chips themselves are staff-only (owner 2026-12-14)
+  const hard = focusFromTopics(focusTopics);
   if (course && loaders?.[course]) {
     try {
       const loaded = await loadCoursePool({ student, lessons, loaders });

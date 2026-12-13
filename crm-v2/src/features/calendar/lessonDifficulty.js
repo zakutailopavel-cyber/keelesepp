@@ -1,7 +1,7 @@
 // „Mis oli raske?” (owner 2026-12-13, mockup markimine-makett.png): the optional chips of a „Toimunud” mark. The
-// teacher taps what was hard in the lesson; it is stored on the lesson record as `difficulties: [key]` and read by
-// „Harjuta” (the learner repeats these topics), the student card („Raskused · viimased 8 tundi”) and the lesson
-// analysis. ONE list of keys for the whole CRM: the four grammar keys are the school Mac's error topic keys
+// teacher taps what was hard in the lesson; it is stored for staff only in `lessonStaffMarks/{lessonId}` (NOT on the
+// lesson record, which the student and the parents can read — owner 2026-12-14) and read by the student card
+// („Raskused · viimased 8 tundi”). „Harjuta” gets only `practiceFocus/{studentId}`: weights of the grammar topics. ONE list of keys for the whole CRM: the four grammar keys are the school Mac's error topic keys
 // (tools/lesson-transcriber/analysis.js TOPICS → `analysis.focus[].key`), so the chips can be pre-selected from a
 // recorded lesson's analysis; the last three have no counterpart in the analysis and only the teacher sets them.
 // Staff only in the interface: the learner and the parents see the note, never the chips (docs/ADAPTIVE_LESSON_SYSTEM.md).
@@ -111,19 +111,56 @@ export function difficultyTrend(lessons = [], options = {}) {
   return { total, rows };
 }
 
-/**
- * What „Harjuta” repeats now (owner 2026-12-01: only what was held): the chips of the learner's last `last` marked
- * lessons, the newest lesson counting most → { grammarId: weight } for the engine's weak points (engine/lesson.js
- * studentHistory.wrong) and the chip keys themselves, strongest first.
- */
-export function practiceDifficulties(lessons = [], { last = 4 } = {}) {
+// the learner's last `last` marked lessons, the newest counting most → Map(chip key → weight)
+function difficultyWeights(lessons, last) {
   const list = difficultyLessons(lessons, { last });
   const weight = new Map();
   list.forEach((lesson, index) => lesson.difficulties.forEach((key) => { if (DIFFICULTY_BY_KEY[key]) weight.set(key, (weight.get(key) || 0) + (list.length - index)); }));
-  const keys = [...weight].sort((a, b) => b[1] - a[1]).map(([key]) => key);
+  return weight;
+}
+
+// chip weights → what the practice engine takes: the chip keys, strongest first, and { grammarId: weight }
+function focusOfWeights(weight) {
+  const keys = [...weight].filter(([key, n]) => DIFFICULTY_BY_KEY[key] && n > 0).sort((a, b) => b[1] - a[1]).map(([key]) => key);
   const grammar = {};
   keys.forEach((key) => DIFFICULTY_BY_KEY[key].grammar.forEach((id) => { grammar[id] = (grammar[id] || 0) + weight.get(key); }));
   return { keys, grammar };
+}
+
+/**
+ * What „Harjuta” repeats now (owner 2026-12-01: only what was held): the chips of the learner's last `last` marked
+ * lessons, the newest lesson counting most → { grammarId: weight } for the engine's weak points (engine/lesson.js
+ * studentHistory.wrong) and the chip keys themselves, strongest first. Staff side only (the lessons carry the chips
+ * after withStaffMarks); the learner's own browser uses focusFromTopics.
+ */
+export function practiceDifficulties(lessons = [], { last = 4 } = {}) {
+  return focusOfWeights(difficultyWeights(lessons, last));
+}
+
+// the chips „Harjuta” can train (they have grammar points): the only keys that leave the staff-only marks
+export const FOCUS_KEYS = Object.freeze(DIFFICULTIES.filter((d) => d.grammar.length).map((d) => d.key));
+
+/**
+ * Staff marks (`lessonStaffMarks`, each { date, time, difficulties }) → the `topics` map of `practiceFocus/{studentId}`:
+ * { cases?: n, order?: n, verb?: n } — whole numbers, grammar topics only. „Julgus rääkida”, „Hääldus”, „Kuulamine”
+ * and „Sõnavara” never go there, nor does any lesson, date or text.
+ */
+export function practiceFocusTopics(marks = [], { last = 4 } = {}) {
+  const weight = difficultyWeights((Array.isArray(marks) ? marks : []).map((mark) => ({ ...mark, status: 'Toimunud' })), last);
+  return Object.fromEntries(FOCUS_KEYS.filter((key) => weight.get(key) > 0).map((key) => [key, Math.round(weight.get(key))]));
+}
+
+/** `practiceFocus.topics` as the learner's browser reads it → { keys, grammar } (the shape of practiceDifficulties) */
+export function focusFromTopics(topics = null) {
+  const source = topics && typeof topics === 'object' ? topics : {};
+  return focusOfWeights(new Map(FOCUS_KEYS.map((key) => [key, Math.max(0, Math.floor(Number(source[key]) || 0))])));
+}
+
+/** staff screens: the lesson records with their staff-only marks joined in memory (by lesson id); other lessons as they are */
+export function withStaffMarks(lessons = [], marks = []) {
+  const byId = new Map((Array.isArray(marks) ? marks : []).filter((mark) => mark?.id && Array.isArray(mark.difficulties)).map((mark) => [mark.id, mark]));
+  if (!byId.size) return lessons;
+  return lessons.map((lesson) => (byId.has(lesson?.id) ? { ...lesson, difficulties: cleanDifficulties(byId.get(lesson.id).difficulties), ...(byId.get(lesson.id).noteSource ? { noteSource: byId.get(lesson.id).noteSource } : {}) } : lesson));
 }
 
 /**
