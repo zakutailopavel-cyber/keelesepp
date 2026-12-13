@@ -797,6 +797,17 @@ be reached within 8 s, the CRM opens as usual — an announcement never locks an
   /announcements/report` (administrator) lists every account that must answer with its answer (CSV export in the
   browser). Pure rules: `functions/announcements-core.js`; loading / writing: `functions/announcements-service.js`.
 
+- „Uudised” (owner 2026-12-13): an announcement with `articleId` (`^[a-z0-9-]{1,64}$`, rules + server validate it) is a
+  news item — always `responseType: read`. It never blocks: `AnnouncementGate` keeps it out of the full-screen queue
+  and hands the caller's news items to `NewsContext`. The shell shows a small window (`NewsPopup`, „Loe kohe / Hiljem”;
+  „Hiljem” = until the next login, `sessionStorage` per uid, cleared when the shell unmounts on logout), the menu item
+  „Uudised” right above „Seaded” with the unread count (`NewsNavItem`), and the pages `/uudised` and `/uudised/:id`
+  (`NewsPages.jsx`; the id is the announcement id — a learner opens only what `/announcements/mine` returned).
+  Opening the article sends the usual `read` answer (`/announcements/respond`), so the administrator's „Vastused”
+  table and CSV show read / waiting. The long article text lives in code (`announcements/articles/`, one lazy chunk
+  per article, registry `articles/index.js`) — not in Firestore and with no public link; staff open
+  `/uudised/<articleId>` as a preview.
+
 ### „Puuduvad andmed” — missing card data after login (2026-10-25)
 
 Right after „Teated” (the `MissingDataGate` is a child of `AnnouncementGate` in `AppShell`, so it mounts only after

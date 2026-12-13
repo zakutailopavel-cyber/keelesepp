@@ -89,6 +89,9 @@ const StudentPracticePage = lazyComponent(() => import('../features/students/Stu
 const VocabularyPage = lazyComponent(() => import('../features/vocabulary/VocabularyPage.jsx'));
 const ClientErrorsPage = lazyComponent(() => import('../features/client-errors/ClientErrorsPage.jsx'));
 const SettingsPage = lazyComponent(() => import('../features/settings/SettingsPage.jsx'));
+// „Uudised” (owner 2026-12-13): news inside the cabinet only — a learner sees their own, staff a preview
+const NewsListPage = lazyComponent(() => import('../features/announcements/NewsListPage.jsx'));
+const NewsArticlePage = lazyComponent(() => import('../features/announcements/NewsArticlePage.jsx'));
 const BoardPage = lazyComponent(() => import('../features/board/BoardPage.jsx'));
 const StudentCoursePage = lazyComponent(() => import('../features/self-study/StudentCoursePage.jsx'));
 const TeacherGuidePage = lazyComponent(() => import('../features/guide/TeacherGuidePage.jsx'));
@@ -181,6 +184,8 @@ export default function AppRoutes() {
             <Route path="ai/connect" element={staffPage(<AiConnectPage />)} />
           </Route>
           <Route path="settings" element={staffPage(<SettingsPage />)} />
+          <Route path="uudised" element={staffPage(<NewsListPage />)} />
+          <Route path="uudised/:id" element={staffPage(<NewsArticlePage />)} />
           <Route element={<ProtectedRoute roles={ACCESS.HOMEWORK} />}>
             <Route path="homework" element={staffPage(<HomeworkPage />)} />
           </Route>

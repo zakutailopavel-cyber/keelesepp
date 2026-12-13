@@ -5,7 +5,7 @@ import { useAsyncData } from '../../hooks/useAsyncData.js';
 import { announcementsService } from '../../services/firebase/announcements.js';
 import AnnouncementResponder from './AnnouncementResponder.jsx';
 import AnnouncementText from './AnnouncementText.jsx';
-import { day } from './announcementModel.js';
+import { day, isNews } from './announcementModel.js';
 import './announcements.css';
 
 // „Teated” on the student's / parent's home: the announcements already answered (and ended ones) to read again.
@@ -13,7 +13,8 @@ import './announcements.css';
 export default function LearnerAnnouncementsCard({ user, service = announcementsService, availabilityService, emptyText = '' }) {
   const state = useAsyncData(() => Promise.resolve().then(() => service.mine()).catch(() => ({ pending: [], past: [] })), [service, user?.uid]);
   const [open, setOpen] = useState('');
-  const items = [...(state.data?.pending || []), ...(state.data?.past || [])];
+  // news items live under „Uudised” (NewsPage), not here
+  const items = [...(state.data?.pending || []), ...(state.data?.past || [])].filter((item) => !isNews(item.announcement));
   if (state.loading) return null;
   // the parent's „Teated” tab (owner 2026-12-13) says so instead of an empty page
   if (!items.length) return emptyText ? <Card className="learner-announcements"><p className="form-hint">{emptyText}</p></Card> : null;
