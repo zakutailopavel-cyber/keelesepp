@@ -26,7 +26,7 @@ import { hasWordAudio, loadWordAudio } from '../vocabulary/wordAudio.js';
 import { COURSE_LOADERS } from '../worksheet-generator/admin/course/courseLoaders.js';
 import { dailyPlan } from '../vocabulary/dailyReview.js';
 import { ownWords, todaySteps } from './nextStep.js';
-import PracticeFlow, { TeacherTaskCard } from './PracticeFlow.jsx';
+import PracticeFlow, { TeacherTaskCard, WeekCard } from './PracticeFlow.jsx';
 import WordTaskCard from './WordTaskCard.jsx';
 import { GrammarOverview, GrammarTopic } from './GrammarPanel.jsx';
 import GrammarRun from './GrammarRun.jsx';
@@ -181,24 +181,28 @@ export default function StudentPracticePage({
     </div>;
   }
 
+  // the pet's block of the day (its request and „Kõht”) stands inside the flow, between the pills and the path
+  const petCard = hasPet ? <PetLoop user={user} studentId={students[0].id} pet={pet} readOnly={Boolean(preview)} lessons={lessons} submissions={submissions} homework={homework} assignments={sheets} words={words}
+    subject={main?.subject || ''} practiceXp={progress.xp} streak={progress.streak} reaction={reaction === 'finished' ? '' : reaction} ready={plan.todo.length > 0} ask={ask} repository={petRepository} /> : null;
   return <div className="page-content">
     {header}
-    <div className="pf-page">
-      <div className="pf-column">
+    <div className="pf-page rada-page">
+      <div className="pf-column rada-main">
         {wordTask ? <WordTaskCard key={wordTask.id} homework={wordTask} words={words} language={main?.preferredLanguage || ''} wordsService={wordsService} repository={homeworkRepository}
           readOnly={Boolean(preview)} onTick={(key) => progress.save({ done: [key] })} onDone={() => { setReaction('words'); state.reload(); }} /> : null}
-        <PracticeFlow plan={plan} today={progress.today} streak={progress.streak} pet={pet} petStage={petStage} lang={lang} language={main?.preferredLanguage || ''}
-          words={words} wordsService={wordsService} readOnly={Boolean(preview)} loadPractice={loadPractice}
+        <PracticeFlow plan={plan} today={progress.today} streak={progress.streak} totalXp={progress.xp} pet={pet} petStage={petStage} lang={lang} language={main?.preferredLanguage || ''}
+          words={words} wordsService={wordsService} readOnly={Boolean(preview)} loadPractice={loadPractice} petSlot={petCard}
           autoStart={autoStart && !wordTask && wordsLoaded} onLeave={autoStart ? () => navigate('/student') : undefined}
           learnDays={progress.practice.learnDays || []} reward={reward} tomorrow={tomorrow} thanks={fedLine}
           onTick={(key) => progress.save({ done: [key] })} onReact={setReaction} onGrammar={(results, options) => progress.saveGrammar(results, options)} />
+      </div>
+      <div className="pf-column rada-side">
         {/* the teacher's next task: after the practice, never its first step (owner + review 2026-11-11) */}
         <TeacherTaskCard task={plan.task} hidden={Boolean(wordTask && plan.task?.id === `homework-${wordTask.id}`)} />
+        <WeekCard learnDays={progress.practice.learnDays || []} today={today} />
         {/* „Minu vead” and the grammar topics in course order (owner 2026-12-01): under the day's one button */}
         <div ref={grammarRef} className="pf-column"><GrammarOverview overview={overview} onOpen={openTopic} onMistakes={() => startGrammar('mistakes')} /></div>
       </div>
-      {hasPet ? <PetLoop user={user} studentId={students[0].id} pet={pet} readOnly={Boolean(preview)} lessons={lessons} submissions={submissions} homework={homework} assignments={sheets} words={words}
-        subject={main?.subject || ''} practiceXp={progress.xp} streak={progress.streak} reaction={reaction === 'finished' ? '' : reaction} ready={plan.todo.length > 0} ask={ask} repository={petRepository} /> : null}
     </div>
     {grammarScreen}
   </div>;

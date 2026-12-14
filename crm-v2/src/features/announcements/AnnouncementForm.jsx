@@ -2,11 +2,14 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Button, Input, Modal, Select } from '../../components/ui/index.js';
 import { AUDIENCE_LABELS, MODE_LABELS, cardMatches, formErrors, subjectsAndLevels } from './announcementModel.js';
+import { articleList } from './articles/index.js';
 
 const TYPES = [
   ['read', 'Loetud', 'Õpilane / vanem vajutab „Sain aru”.'],
   ['question', 'Küsimus', 'Kohustuslik vastus: vaba tekst või valikud.'],
   ['availability', 'Sobivad ajad', 'Märgib või kinnitab sobivad tunniajad (vanem iga lapse eest).'],
+  // „Uudised” (owner 2026-12-13): no full-screen stop — a small window „Loe kohe / Hiljem”, the article in the cabinet
+  ['news', 'Uudis', 'Väike aken „Loe kohe / Hiljem” ja artikkel menüüs „Uudised”. Artikli avamine = loetud.'],
 ];
 
 function Chips({ values, selected, onChange, label }) {
@@ -95,6 +98,13 @@ export default function AnnouncementForm({ open, initial, editing, students = []
               <label key={value}><input type="radio" name="responseType" checked={form.responseType === value} onChange={() => set({ responseType: value })} /><span><strong>{label}</strong><small>{hint}</small></span></label>
             ))}
           </div>
+          {form.responseType === 'news' ? <>
+            <Select label="Artikkel" value={form.articleId} onChange={(event) => set({ articleId: event.target.value })} error={tried ? errors.articleId : ''}>
+              <option value="">— vali —</option>
+              {articleList().map((article) => <option key={article.id} value={article.id}>{article.title.et} · {article.title.ru}</option>)}
+            </Select>
+            <small className="form-hint">Pealkiri ja tekst ülal = lühike tekst aknasse (eesti ja vene keeles). Pikk uudis on artiklis{form.articleId ? <> — <a href={`/uudised/${form.articleId}`} target="_blank" rel="noopener noreferrer">eelvaade</a></> : null}.</small>
+          </> : null}
           {form.responseType === 'question' ? <>
             <Select label="Vastuse viis" value={form.question.mode} onChange={(event) => setQuestion({ mode: event.target.value })}>
               {Object.entries(MODE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -112,7 +122,7 @@ export default function AnnouncementForm({ open, initial, editing, students = []
               <label className="announcement-form__check"><input type="checkbox" checked={form.question.allowOther} onChange={(event) => setQuestion({ allowOther: event.target.checked })} /><span>Lisa „Muu” oma tekstiga</span></label>
             </> : null}
           </> : null}
-          {form.responseType !== 'read' ? (
+          {form.responseType !== 'read' && form.responseType !== 'news' ? (
             <label className="announcement-form__check"><input type="checkbox" checked={form.allowChange} onChange={(event) => set({ allowChange: event.target.checked })} />
               <span>Luba vastust hiljem muuta<small>Muidu on saadetud vastus lõplik.</small></span></label>
           ) : null}

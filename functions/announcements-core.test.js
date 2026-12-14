@@ -122,3 +122,14 @@ test("report rows: not answered first, answer as text", () => {
   ], new Map([["u_a", { answer: { choices: ["E"], other: "laupäev" }, answeredAt: "2026-10-22T09:00:00.000Z" }]]));
   assert.deepEqual(rows.map((row) => [row.key, row.answered, row.answerText]), [["u_b", false, ""], ["u_a", true, "E; Muu: laupäev"]]);
 });
+
+test("„Uudised”: an article id makes a „Loetud” news item and reaches the learner; a bad id is dropped", () => {
+  const news = base({ articleId: "jaanuar-2027", responseType: "question" });
+  assert.equal(news.articleId, "jaanuar-2027");
+  assert.equal(news.responseType, "read", "a news item is always read-only");
+  assert.equal(base({ articleId: "../x" }).articleId, "");
+  assert.equal(base().articleId, "");
+  const view = core.learnerView([{ announcement: news, target: { key: "u_stu1", kind: "student", studentId: "s1", studentName: "Mari" }, response: null }], "2026-10-21");
+  assert.equal(view.pending[0].announcement.articleId, "jaanuar-2027");
+  assert.equal(core.learnerView([{ announcement: base(), target: { key: "u_stu1", kind: "student" }, response: null }], "2026-10-21").pending[0].announcement.articleId, "");
+});
