@@ -1,3 +1,14 @@
+## 2026-12-14 — „Harjuta” vahekaart stiilis „Rada” (agent/harjuta-rada)
+
+- Main kontrollitud: c0d85aa (2026-12-14). Haru `agent/harjuta-rada`, draft-PR (vt GitHub). Roll arendaja. Makett omaniku OK 2026-12-14 („ок, делай”): muutub AINULT `/student/harjuta`; avaleht, „Minu kursus” ja menüü jäävad (suletud PR 1734 ei ole kasutusel, koodi sealt ei võetud).
+- Tehtud (ainult vaade): pillid (päevi järjest · XP kokku · „täna X/N · ~M min”); lemmiku sinine plokk (sama `PetLoop` + `petRequest`, ainult CSS, jääb sammu ajal monteerituks); „Tänane rada · дорожка дня” — `plan.steps` siksakis sõlmedena (tehtud = sinine ✓, praegune = suur ▶ + „Alusta · ~N min”, ootel = ikoon, lõpus 🎁 „Päev tehtud”), klõps ootel sõlmel avab selle sammu (`begin(step)`), töötab iga sammude arvuga; üks nupp „Alusta tänast” / „Jätka” / „Tehtud · homme jälle”; õpetaja ülesande kaart uues stiilis; „See nädal” (`weekOf(learnDays)`). Laial ekraanil kaks veergu (rada | ülesanne, nädal, grammatika).
+- Ei muutunud: `nextStep.js`/`todaySteps`, XP, sõnad, grammatika (`GrammarOverview`, `GrammarRun`), kursus, `PetLoop.jsx`, terve ekraani jooks ja lõpuekraan (`PracticeSession.jsx`), andmed, rules, functions.
+- Failid: `crm-v2/src/features/students/PracticeFlow.jsx`, `StudentPracticePage.jsx`, `StudentPracticePage.test.jsx`, uus `practiceRada.css`; labor `crm-v2/harjuta-rada-lab.html` + `src/test/harjutaRadaLab/main.jsx` (väljamõeldud andmed, ainult dev); ekraanipildid `docs/review/harjuta-rada/` (16 tk + `shot.mjs`).
+- Kontrollid: `npx vitest run src/features/students src/features/pet` → 63 faili / 550 testi läbi (`StudentPracticePage.test.jsx` 12/12, +1 uus: klõps sõlmel); `npm run lint` → 0 viga (122 hoiatust, +1 = uus labor, sama hoiatus mis teistel laboritel); `npm run build` → OK. Kogu `npx vitest run` koormatud masinas: ajalõpud (timeout) Live'i, kalendri, töölehe-stuudio jt testides, mida see PR ei puuduta; samad failid eraldi käivitades läbi (178 faili / 1410 testi ja 113 faili / 932 testi) — lõplik sõna on CI-l. Playwright: 390 ja 1320 px, hele + tume, olekud 0/3, 1/3, kõik tehtud, ilma lemmikuta; horisontaalset kerimist ei ole.
+- Piirangud: kingi rida ütleb „kuni +30 XP” (päeva lagi `DAILY_XP_CAP`), mitte maketi „+30 XP”, sest XP sõltub õigetest vastustest; lemmiku plokis jäid nimi, tase ja link „Lemmik” lehele. Vanad `.pf-list` / `.pf-start` reeglid jäid `practiceFlow.css`-i (osa kasutab `WordTaskCard`).
+- Production'i ei loetud ega kirjutatud; deploy'd ei ole vaja (rules/functions ei muutu).
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle, omanik vaatab ekraanipildid.
+
 ## 2026-12-13 — Turvauuendused: npm audit 0 nii crm-v2-s kui ka functions'is (agent/turva-uuendused)
 
 - Main kontrollitud: 96f0b10 (2026-12-13). Haru `agent/turva-uuendused`, draft-PR. Roll arendaja. Ülesanne omanikult: „обновления безопасности ночью”. MAJOR-uuendusi ei tehtud.
