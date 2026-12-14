@@ -38,3 +38,31 @@
   .cash-row__what { grid-column: 1 / -1; order: -1; }
   .cash-row__actions { grid-column: 1 / -1; }
 }
+
+/* „Maksin välja” (owner 2026-12-14): the accent button, the month tile, the form, the red minus in „Kirjed” */
+.cash-page .button--accent { background: var(--green); color: #fff; }
+.cash-page .button--accent:not(:disabled):hover { background: var(--green-dark, #2a45e0); }
+.cash-page .button--accent:disabled { opacity: .55; cursor: not-allowed; }
+.cash-balance small { grid-column: 2; font-size: .8rem; color: var(--muted); }
+.cash-balance.is-paid-out svg { color: var(--green-text); }
+.my-cash-summary__calc { margin: 4px 0 0; font-size: .88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.my-cash-summary__calc b { color: var(--danger-text); font-weight: 700; }
+.cash-row__sum.is-out { color: var(--danger-text); }
+.cash-payout { display: grid; gap: 12px; padding: 16px; border-color: var(--green); }
+.cash-payout__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.cash-payout__head h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 1.05rem; }
+.cash-payout__head .icon-button { flex: none; width: 44px; height: 44px; }
+.cash-payout__form { display: grid; gap: 12px; }
+.cash-payout__form .field { margin: 0; }
+.cash-payout__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cash-payout__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.cash-payout__chips legend { margin-bottom: 6px; padding: 0; font-size: .8rem; font-weight: 700; color: var(--gray-700); }
+.cash-payout__chips label { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--border); border-radius: var(--radius-pill); font-weight: 700; cursor: pointer; }
+.cash-payout__chips label.is-chosen { border-color: var(--green); background: var(--green); color: #fff; }
+.cash-payout__chips input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.cash-payout__chips label:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 2px; }
+.cash-payout__form .button { min-height: 48px; }
+@media (max-width: 560px) {
+  .cash-payout__pair { grid-template-columns: 1fr; }
+  .cash-payout__form .button { width: 100%; }
+}

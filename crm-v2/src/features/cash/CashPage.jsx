@@ -1,4 +1,4 @@
-import { ArrowRightLeft, HandCoins, Link2, Pencil, Users, Wallet, X, XCircle } from 'lucide-react';
+import { ArrowRightLeft, Banknote, HandCoins, Link2, Pencil, Users, Wallet, X, XCircle } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext.jsx';
@@ -8,9 +8,10 @@ import { financeApi } from '../../services/firebase/financeApi.js';
 import { invoicesService } from '../../services/firebase/invoices.js';
 import { studentsService } from '../../services/firebase/students.js';
 import { ROLES } from '../../utils/roles.js';
-import { entryDate, entryLine, euro, heldByOthers, invoiceChoices, isLessonCash, isOffBooksCash, isTeacherCash, lessonLine, openReceipts, STATUS_LABEL, todayIso } from './cashModel.js';
+import { entryDate, entryLine, euro, heldByOthers, invoiceChoices, isLessonCash, isOffBooksCash, isPayout, isTeacherCash, lessonLine, openReceipts, payoutLine, payoutTile, STATUS_LABEL, todayIso } from './cashModel.js';
 import { lessonsLabel } from './myCashModel.js';
 import TeacherCashDialog from './TeacherCashDialog.jsx';
+import PayoutForm from './PayoutForm.jsx';
 import { amountCents, amountText } from './lessonCash.js';
 import { announceCashBoxChange } from '../../services/firebase/cashBox.js';
 import { HandoverDialog, MyCashSummary, PendingIncoming } from './MyCashParts.jsx';
@@ -19,7 +20,8 @@ import './myCash.css';
 
 // „Kassa” (owner 2026-10-18; 2026-11-11: only the administrator and the accountant). The administrator sees every
 // person's cash, records cash and hand-overs („Sain kätte”), links a receipt to the payer's invoice (a payment with
-// method „cash”), corrects a lesson's cash amount and voids a wrong entry. The accountant (finance role) only reads.
+// method „cash”), corrects a lesson's cash amount and voids a wrong entry. „− Maksin välja” (owner 2026-12-14): the
+// admin records cash that left the box (salary, purchase, rent, other). The accountant (finance role) only reads.
 // Teachers never open it: their cash comes from „Toimus · makstud sularahas” on the lesson.
 export default function CashPage({ api = financeApi, studentApi = studentsService, invoiceApi = invoicesService }) {
   const { user } = useAuth();
@@ -32,6 +34,7 @@ export default function CashPage({ api = financeApi, studentApi = studentsServic
     isAdmin && api.cashMine ? api.cashMine().catch(() => null) : Promise.resolve(null),
   ]), [api, studentApi, isAdmin]);
   const [giving, setGiving] = useState(false);
+  const [paying, setPaying] = useState(false);
   const [receipt, setReceipt] = useState(() => ({ studentId: searchParams.get('student') || '', amount: '', receivedAt: todayIso(), note: '', holderUid: '' }));
   const [handover, setHandover] = useState({ toUid: '', fromUid: '', amount: '', handedAt: todayIso(), note: '' });
   const [busy, setBusy] = useState('');
@@ -66,7 +69,7 @@ export default function CashPage({ api = financeApi, studentApi = studentsServic
     if (!globalThis.confirm?.(`Said ${row.name || 'õpetajalt'} kätte ${euro(cents)}?`)) return;
     await run(`collect-${row.uid}`, () => api.recordCashHandover({ fromUid: row.uid, toUid: user.uid, amount: (cents / 100).toFixed(2), handedAt: todayIso(), note: 'Sain kätte' }), `${row.name || 'Õpetaja'}: ${euro(cents)} on sinu käes.`);
   };
-  const boxDone = async (message) => { setGiving(false); setNotice(message || ''); setError(''); announceCashBoxChange(); await state.reload(); };
+  const boxDone = async (message) => { setGiving(false); setPaying(false); setNotice(message || ''); setError(''); announceCashBoxChange(); await state.reload(); };
   const voidEntry = async (entry) => {
     const reason = globalThis.prompt?.('Miks see kirje tühistatakse?') || '';
     if (!reason.trim()) return;
@@ -84,23 +87,27 @@ export default function CashPage({ api = financeApi, studentApi = studentsServic
   if (state.loading && !state.data) return <LoadingState label="Laen kassat…" />;
   if (state.error) return <ErrorState message={state.error.message} onRetry={state.reload} />;
   const waiting = openReceipts(summary.entries);
+  const paidOut = payoutTile(summary.payoutMonths);
 
   return (
     <div className="page-content cash-page">
       {state.loading ? <p className="page-refreshing" role="status">Uuendan andmeid…</p> : null}
-      <PageHeader eyebrow="Raha" title="Kassa" description={isAdmin ? 'Kelle käes on sularaha, mis on veel arvega sidumata ja kes kellele raha andis.' : 'Kelle käes on sularaha ja kes kellele raha andis (ainult vaatamiseks).'} />
+      <PageHeader eyebrow="Raha" title="Kassa" description={isAdmin ? 'Kelle käes on sularaha, mis on veel arvega sidumata, kes kellele raha andis ja mis on välja makstud.' : 'Kelle käes on sularaha, kes kellele raha andis ja mis on välja makstud (ainult vaatamiseks).'} />
       {error ? <p className="form-error" role="alert">{error}</p> : null}
       {notice ? <p className="form-hint cash-notice" role="status">{notice}</p> : null}
 
       {isAdmin && myBox ? <PendingIncoming incoming={myBox.incoming} api={api} onDone={boxDone} /> : null}
-      {isAdmin && myBox && (myBox.ever || myBox.onHandCents) ? <MyCashSummary box={myBox} title="Minu käes" onHandOver={() => setGiving(true)} /> : null}
+      {isAdmin && myBox && (myBox.ever || myBox.onHandCents) ? <MyCashSummary box={myBox} title="Minu käes" onHandOver={() => setGiving(true)} onPayOut={() => setPaying(true)} /> : null}
 
       <section className="cash-balances" aria-label="Kelle käes on raha">
         {summary.balances.length ? summary.balances.map((row) => (
           <Card key={row.uid} className="cash-balance"><Wallet size={18} aria-hidden="true" /><span>{row.name || 'Nimeta'}{row.inactive ? ' · lahkunud' : ''}</span><strong>{euro(row.cents)}</strong></Card>
         )) : <Card className="cash-balance"><Wallet size={18} aria-hidden="true" /><span>Kassa on tühi</span><strong>{euro(0)}</strong></Card>}
         {waiting.length ? <Card className="cash-balance is-todo"><Link2 size={18} aria-hidden="true" /><span>Arvega sidumata</span><strong>{waiting.length}</strong></Card> : null}
+        <Card className="cash-balance is-paid-out"><Banknote size={18} aria-hidden="true" /><span>{paidOut.title}</span><strong>{euro(paidOut.totalCents)}</strong><small>{paidOut.parts}</small></Card>
       </section>
+
+      {isAdmin && paying && myBox ? <PayoutForm api={api} people={people} availableCents={myBox.availableCents} onClose={() => setPaying(false)} onDone={boxDone} /> : null}
 
       {isAdmin ? <Card className="cash-held" as="section" aria-label="Õpetajate käes sularaha">
         <h2><Wallet size={18} aria-hidden="true" /> Õpetajate käes sularaha</h2>
@@ -161,10 +168,10 @@ export default function CashPage({ api = financeApi, studentApi = studentsServic
             {summary.entries.map((entry) => (
               <div role="row" key={entry.id} className={`cash-row is-${entry.status}`}>
                 <span role="cell">{entryDate(entry)}</span>
-                <span role="cell">{entry.type === 'handover' ? <Badge tone="neutral">üle antud</Badge> : isLessonCash(entry) ? <Badge tone="info">tunni eest</Badge> : isTeacherCash(entry) ? <Badge tone="info">õpetaja märkis</Badge> : <Badge tone="info">saadud</Badge>}</span>
-                <span role="cell" className="cash-row__what"><strong>{entryLine(entry)}</strong>{entry.type === 'receipt' ? <small>{isLessonCash(entry) ? `${lessonLine(entry)} · ` : ''}{isTeacherCash(entry) && entry.purpose === 'lessons' && entry.lessons ? `${lessonsLabel(entry.lessons)} · ` : ''}käes: {entry.holderName || '—'}{entry.note ? ` · ${entry.note}` : ''}</small> : entry.note ? <small>{entry.note}</small> : null}</span>
-                <span role="cell" className="cash-row__sum">{euro(entry.amountCents)}</span>
-                <span role="cell">{isTeacherCash(entry) && entry.status === 'open' ? <Badge tone="neutral" title="Õpetaja märkis ise „Minu kassas”. Arvega ei seota, tunnisaldot ega arvet ei muuda.">Raamatupidamisest väljas</Badge> : isLessonCash(entry) && entry.status === 'open' ? (entry.invoicedBefore?.length
+                <span role="cell">{isPayout(entry) ? <Badge tone="danger">välja makstud</Badge> : entry.type === 'handover' ? <Badge tone="neutral">üle antud</Badge> : isLessonCash(entry) ? <Badge tone="info">tunni eest</Badge> : isTeacherCash(entry) ? <Badge tone="info">õpetaja märkis</Badge> : <Badge tone="info">saadud</Badge>}</span>
+                <span role="cell" className="cash-row__what"><strong>{entryLine(entry)}</strong>{entry.type === 'receipt' ? <small>{isLessonCash(entry) ? `${lessonLine(entry)} · ` : ''}{isTeacherCash(entry) && entry.purpose === 'lessons' && entry.lessons ? `${lessonsLabel(entry.lessons)} · ` : ''}käes: {entry.holderName || '—'}{entry.note ? ` · ${entry.note}` : ''}</small> : isPayout(entry) ? <small>{payoutLine(entry)}</small> : entry.note ? <small>{entry.note}</small> : null}</span>
+                <span role="cell" className={`cash-row__sum${isPayout(entry) ? ' is-out' : ''}`}>{isPayout(entry) ? '−' : ''}{euro(entry.amountCents)}</span>
+                <span role="cell">{isPayout(entry) && entry.status !== 'void' ? <Badge tone="neutral" title="Sularaha väljamakse. Raamatupidaja näeb seda, aga otsustab ise, kas see läheb tema raamatutesse.">Raamatupidamisest väljas</Badge> : isTeacherCash(entry) && entry.status === 'open' ? <Badge tone="neutral" title="Õpetaja märkis ise „Minu kassas”. Arvega ei seota, tunnisaldot ega arvet ei muuda.">Raamatupidamisest väljas</Badge> : isLessonCash(entry) && entry.status === 'open' ? (entry.invoicedBefore?.length
                   ? <Badge tone="warning" title="Selle kuu arve oli juba tehtud; seda ei muudetud. Kuuarve tasaarveldus võtab tunni järgmiselt arvelt maha, „pärast toimunud tunde” arve puhul kontrolli käsitsi.">Makstud sularahas pärast arvet {entry.invoicedBefore.map((invoice) => invoice.num || invoice.id).join(', ')}</Badge>
                   : <Badge tone="neutral">Kuuarvelt maha</Badge>) : STATUS_LABEL[entry.status] ? <Badge tone={entry.status === 'open' || entry.status === 'pending' ? 'warning' : entry.status === 'rejected' ? 'danger' : entry.status === 'void' ? 'neutral' : 'success'}>{STATUS_LABEL[entry.status]}</Badge> : null}</span>
                 <span role="cell" className="cash-row__actions">

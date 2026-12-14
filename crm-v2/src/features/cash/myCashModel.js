@@ -14,6 +14,8 @@ export function myCashTotals(entries = [], uid = '') {
   for (const entry of entries) {
     if (!entry || entry.status === 'void') continue;
     if (entry.type === 'receipt' && entry.holderUid === uid) incoming += cents(entry);
+    // „Maksin välja” (2026-12-14): cash the person paid out of the box is no longer with them
+    if (entry.type === 'payout' && entry.fromUid === uid) out += cents(entry);
     if (entry.type !== 'handover') continue;
     if (entry.toUid === uid && moves(entry)) incoming += cents(entry);
     if (entry.toUid === uid && entry.status === 'pending') pendingIn += 1;
@@ -25,7 +27,8 @@ export function myCashTotals(entries = [], uid = '') {
     pendingOutCents: pendingOut,
     availableCents: incoming - out - pendingOut,
     pendingIn,
-    ever: entries.some((entry) => entry && (entry.holderUid === uid || entry.fromUid === uid || entry.toUid === uid)),
+    // the payee of a payout (their salary in cash) never held that cash through Kassa
+    ever: entries.some((entry) => entry && (entry.holderUid === uid || entry.fromUid === uid || (entry.toUid === uid && entry.type !== 'payout'))),
   };
 }
 

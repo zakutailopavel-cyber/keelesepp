@@ -3482,6 +3482,97 @@ test("cash box: a teacher takes cash, hands it over, an admin links it to the in
   assert.equal(clientWrite.status, 403);
 });
 
+test("„Maksin välja”: only an admin pays cash out of the box; the balance goes down, a void gives it back", async () => {
+  requireSafeEmulatorEnvironment();
+  if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT_ID });
+  const db = admin.firestore();
+  const adminToken = await createAdminToken();
+  const adminUid = tokenUid(adminToken);
+  const teacherToken = await createUserToken("payout-teacher@example.com");
+  const teacherUid = tokenUid(teacherToken);
+  const financeToken = await createUserToken("payout-finance@example.com");
+  await Promise.all([
+    db.collection("users").doc(adminUid).set({ role: "admin", displayName: "Pavel Admin", email: "zakutailo.pavel@gmail.com" }, { merge: true }),
+    db.collection("users").doc(teacherUid).set({ role: "teacher", displayName: "Payout Teacher", email: "payout-teacher@example.com" }),
+    db.collection("users").doc(tokenUid(financeToken)).set({ role: "finance", displayName: "Payout Finance", email: "payout-finance@example.com" }),
+    db.collection("students").doc("payout-student").set({ name: "Payout Student", teacherUid, active: true }),
+  ]);
+  const month = new Date().toISOString().slice(0, 7);
+  const balanceOf = async (uid) => (await financeRequest(adminToken, "/cash/summary", {})).body.balances.find(row => row.uid === uid)?.cents || 0;
+  const got = await financeRequest(adminToken, "/cash/receipts", { studentId: "payout-student", amount: 100, requestId: "emulator_payout_receipt_0001" });
+  assert.equal(got.status, 201, JSON.stringify(got.body));
+  const before = await balanceOf(adminUid);
+  assert.ok(before >= 10000);
+  const salary = { category: "palk", toUid: teacherUid, forMonth: month, amount: "42,00", note: "4 tundi", requestId: "emulator_payout_salary_0001" };
+
+  // a teacher and the accountant never record a payout
+  const byTeacher = await financeRequest(teacherToken, "/cash/payout", { ...salary, requestId: "emulator_payout_teacher_0001" });
+  assert.equal(byTeacher.status, 403, JSON.stringify(byTeacher.body));
+  const byFinance = await financeRequest(financeToken, "/cash/payout", { ...salary, requestId: "emulator_payout_finance_0001" });
+  assert.equal(byFinance.status, 403, JSON.stringify(byFinance.body));
+  assert.equal((await db.collection("cashLedger").doc("emulator_payout_teacher_0001").get()).exists, false);
+
+  // never more than is in the box; a salary needs its month
+  const tooMuch = await financeRequest(adminToken, "/cash/payout", { ...salary, amount: (before + 100) / 100, requestId: "emulator_payout_toomuch_0001" });
+  assert.equal(tooMuch.status, 409, JSON.stringify(tooMuch.body));
+  const noMonth = await financeRequest(adminToken, "/cash/payout", { ...salary, forMonth: "", requestId: "emulator_payout_nomonth_0001" });
+  assert.equal(noMonth.status, 400, JSON.stringify(noMonth.body));
+
+  const paid = await financeRequest(adminToken, "/cash/payout", salary);
+  assert.equal(paid.status, 201, JSON.stringify(paid.body));
+  assert.equal(paid.body.entry.offBooks, true);
+  const stored = (await db.collection("cashLedger").doc("emulator_payout_salary_0001").get()).data();
+  assert.equal(stored.type, "payout");
+  assert.equal(stored.fromUid, adminUid);
+  assert.equal(stored.toUid, teacherUid);
+  assert.equal(stored.toName, "Payout Teacher");
+  assert.equal(stored.category, "palk");
+  assert.equal(stored.forMonth, month);
+  assert.equal(stored.amountCents, 4200);
+  assert.equal(stored.status, "active");
+  assert.equal(stored.createdBy.uid, adminUid);
+  assert.equal((await db.collection("financialAudit").doc("cashbox_emulator_payout_salary_0001").get()).data().action, "cash.payout");
+  const again = await financeRequest(adminToken, "/cash/payout", salary);
+  assert.equal(again.status, 200);
+  assert.equal(again.body.idempotent, true);
+
+  // in hand = before − paid out; the payee gets no cash box
+  let summary = await financeRequest(adminToken, "/cash/summary", {});
+  assert.equal(summary.body.balances.find(row => row.uid === adminUid).cents, before - 4200);
+  assert.equal(summary.body.balances.find(row => row.uid === teacherUid), undefined);
+  const palkBefore = summary.body.payoutMonths[month].palkCents;
+  assert.ok(palkBefore >= 4200);
+  assert.ok(summary.body.payoutSalaryMonths[month].people[teacherUid] >= 4200);
+  const adminBox = await financeRequest(adminToken, "/cash/mine", {});
+  assert.equal(adminBox.body.onHandCents, before - 4200);
+  assert.ok(adminBox.body.paidOutCents >= 4200);
+  assert.equal(adminBox.body.gotCents - adminBox.body.paidOutCents, adminBox.body.onHandCents);
+  const teacherBox = await financeRequest(teacherToken, "/cash/mine", {});
+  assert.equal(teacherBox.body.onHandCents, 0);
+  assert.equal(teacherBox.body.ever, false);
+  // a purchase to a typed payee
+  const purchase = await financeRequest(adminToken, "/cash/payout", { category: "ost", toName: "Kontoritarbed OÜ", amount: 3, requestId: "emulator_payout_purchase_0001" });
+  assert.equal(purchase.status, 201, JSON.stringify(purchase.body));
+  assert.equal(purchase.body.entry.forMonth, null);
+  assert.equal(await balanceOf(adminUid), before - 4500);
+
+  // void: a teacher cannot; the admin's void (status, not delete) gives the money back
+  const teacherVoid = await financeRequest(teacherToken, "/cash/void", { entryId: "emulator_payout_salary_0001", reason: "proov" });
+  assert.equal(teacherVoid.status, 403);
+  const voided = await financeRequest(adminToken, "/cash/void", { entryId: "emulator_payout_salary_0001", reason: "vale summa" });
+  assert.equal(voided.status, 200, JSON.stringify(voided.body));
+  const after = (await db.collection("cashLedger").doc("emulator_payout_salary_0001").get()).data();
+  assert.equal(after.status, "void");
+  assert.equal(after.amountCents, 4200);
+  summary = await financeRequest(adminToken, "/cash/summary", {});
+  assert.equal(summary.body.balances.find(row => row.uid === adminUid).cents, before - 300);
+  assert.equal(summary.body.payoutMonths[month].palkCents, palkBefore - 4200);
+
+  // clients never write the ledger
+  const clientWrite = await firestoreDocumentRequest(adminToken, "PATCH", "cashLedger/emulator_payout_purchase_0001?updateMask.fieldPaths=amountCents", { fields: { amountCents: { integerValue: "1" } } });
+  assert.equal(clientWrite.status, 403);
+});
+
 test("„Makstud sularahas”: a teacher marks own lesson paid in cash, undoes it, the admin gets it; never on an invoice", async () => {
   requireSafeEmulatorEnvironment();
   if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT_ID });
