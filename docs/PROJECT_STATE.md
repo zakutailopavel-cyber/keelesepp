@@ -13403,3 +13403,10 @@ required corners — see below why module 18 cannot close it).
 - Kontroll: `npx vitest run src/features/homework` 155/155.
 - Piirang: väli pannakse praegu skriptiga; liideses lülitit „Test (alati avatud)” veel ei ole.
 - Järgmine samm: omaniku „да” → ühenda ja väljasta; siis lüliti määramisaknasse (makett enne).
+
+### 2026-12-14 · Tahvel: tööleht ei lõigu iPadis ega telefonis (agent/tahvel-leht-laius-2)
+- Omaniku teade (Live tund): iPadis oli lehe vasak serv ~30 px ära, iPhone'is õpilasel leht suurendatud ja mõlemalt poolt lõigatud.
+- `boardModel.js`: `fitSheet` ei pane enam 320 px põrandat (kitsal ekraanil, kus videoplaadid jätaks < 320 px, võtab leht kogu laiuse); uus `keepSheetInside` — pärast ekraani suuruse muutust jääb kasutaja suum, aga mahtuv leht nihutatakse küljelt tagasi nähtavale.
+- `StudentBoard.jsx`: ekraani muutus pärast kasutaja kerimist → `keepSheetInside`; õpetaja vaate jälgimine töölehel: õpilane sobitab lehe oma laiusele, õpetajalt tuleb ainult rida (ülaserv), mitte õpetaja suum ja külgnihe.
+- Kontroll: `npx vitest run src/features/board src/features/live-classroom` 65 faili, 482/482; uus `sheetFit.test.js` (iPhone 390, iPad 1180 + videoplaat, nihke parandus, suumi säilimine). Seadmel kontrollimata.
+- Järgmine samm: omaniku „да” → ühenda; järgmises tunnis iPadis ja telefonis üle vaadata.

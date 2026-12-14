@@ -5,7 +5,7 @@ import { lazyComponent } from '../../app/lazyComponent.js';
 import { createPortal } from 'react-dom';
 import { Button, LoadingState } from '../../components/ui/index.js';
 import { studentBoardService } from '../../services/firebase/studentBoard.js';
-import { COLORS, FONTS, NOTE_COLORS, ROOM_COLORS, SIZES, clampPoint, clampView, scrollbarFor, scrollView, fitPage, fitView, fitSheet, WORKSHEET_WIDTH, worksheetPageTitle, fontCss, imageSize, movable, pageBounds, pathFor, screenToWorld, shapeFromDrag, teacherMaterial, textAt, textBox, textBoxOf, TEXT_MIN_WIDTH, wheelView, zoomAt, pinchView, focusShift,
+import { COLORS, FONTS, NOTE_COLORS, ROOM_COLORS, SIZES, clampPoint, clampView, scrollbarFor, scrollView, fitPage, fitView, fitSheet, keepSheetInside, WORKSHEET_WIDTH, worksheetPageTitle, fontCss, imageSize, movable, pageBounds, pathFor, screenToWorld, shapeFromDrag, teacherMaterial, textAt, textBox, textBoxOf, TEXT_MIN_WIDTH, wheelView, zoomAt, pinchView, focusShift,
   BACKGROUNDS, MARKER_COLORS, POINTER_TOOL, backgroundOf, boardTool, copyData, fitRect, frameFrom, growBounds, isMarker, markerColor, markerWidth, movePatch, resizePatch, touchesBox, unionBounds, viewRect, zoomToBox } from './boardModel.js';
 import { EMPTY_REMOTE, createThrottle, cursorMessage, draftMessage, dropStale, moveMessage, reduceRemote, remoteOnPage, typingMessage, viewMessage } from './liveDrafts.js';
 import { SheetFlowContext } from '../worksheet-studio/sheetFlow.js';
@@ -517,7 +517,10 @@ export default function StudentBoard({
       const width = Math.round(node.getBoundingClientRect().width || 0);
       if (!width || width === last) return;
       last = width;
-      if (userMoved.current && fittedWorksheet.current === pageId) return;
+      if (userMoved.current && fittedWorksheet.current === pageId) {
+        setView((current) => keepSheetInside(current, WORKSHEET_WIDTH, width, { insetRight }));
+        return;
+      }
       fittedWorksheet.current = pageId;
       setView(sheetFit(width));
     });
@@ -549,7 +552,15 @@ export default function StudentBoard({
   useEffect(() => {
     if (!followView || !here.view) return;
     const [width, height] = screenSize();
-    const next = fitRect(here.view, width, height, { byWidth: onWorksheet });
+    // a worksheet: the student's own screen width fits the whole sheet; only the line (top) follows the teacher — his
+    // rectangle carried the teacher's zoom and side shift, a phone then saw the sheet cut on both sides (owner 2026-12-14)
+    if (onWorksheet) {
+      const own = sheetFit(width);
+      const next = { ...own, y: 16 - here.view.y1 * own.scale };
+      userMoved.current = true; setView(next);
+      return;
+    }
+    const next = fitRect(here.view, width, height);
     if (next) { userMoved.current = true; setView(next); }
   }, [followView, here.view, onWorksheet]);
   // the stage's height for the worksheet scrollbar
