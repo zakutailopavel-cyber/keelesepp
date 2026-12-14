@@ -34,19 +34,25 @@ function renderPage(data, auth = {}) {
   const user = { uid: 'user-1', displayName: 'Mari Õpilane', roles: ['student'] };
   return render(<MemoryRouter><AuthContext.Provider value={{ user, ...auth }}><StudentPracticePage {...data} /></AuthContext.Provider></MemoryRouter>);
 }
-const doneSteps = (region) => [...region.querySelectorAll('.pf-list li.is-done b')].map((node) => node.textContent);
+const stepNames = (region, only = '') => [...region.querySelectorAll(`.rada__path li${only}:not(.is-gift) b`)].map((node) => node.textContent.replace(/^\d+\. /, ''));
+const doneSteps = (region) => stepNames(region, '.is-done');
 
 describe('„Harjuta” — the daily practice tab', () => {
   beforeEach(() => { globalThis.sessionStorage?.clear?.(); globalThis.localStorage?.clear?.(); });
 
-  it('lists the steps in order with one button; no underlined text links', async () => {
+  it('lists the steps as a path in order with one big button; no underlined text links', async () => {
     const data = repositories(undefined, { wordsService: wordsOf(dueWords) });
     renderPage(data);
     const flow = await screen.findByRole('region', { name: 'Harjuta' });
     // the practice starts with words, never with homework (owner + review 2026-11-11)
-    await waitFor(() => expect([...flow.querySelectorAll('.pf-list b')].map((node) => node.textContent)).toEqual(['Sõnad', 'Laused ja grammatika']));
-    expect(within(flow).getAllByRole('button')).toHaveLength(1);
-    expect(within(flow).getByRole('button', { name: /Alusta tänast/ })).toHaveClass('button', 'button--primary');
+    await waitFor(() => expect(stepNames(flow)).toEqual(['Sõnad', 'Laused ja grammatika']));
+    // the path (mockup „Rada” 2026-12-14): the first step is the big current one, each waiting step opens by its circle, the gift ends the day
+    expect(flow.querySelector('.rada__path li.is-now')).toHaveTextContent(/1\. Sõnad.*Alusta · ~2 min/);
+    expect(flow.querySelector('.rada__path li.is-gift')).toHaveTextContent('Päev tehtud');
+    expect(within(flow).getAllByRole('button')).toHaveLength(3);
+    expect(within(flow).getByRole('button', { name: /Alusta tänast/ })).toHaveClass('button', 'rada-start');
+    expect(within(screen.getByRole('list', { name: 'Täna' })).getByText('täna 0/2 · ~6 min')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'See nädal' })).toHaveTextContent('0 / 5 päeva');
     expect(flow.querySelector('.link-button')).toBeNull();
     // the course file is not needed for the page: it loads only for the grammar card under the practice (owner
     // 2026-12-01), once that card comes near the screen (jsdom has no IntersectionObserver: right after the page)
@@ -62,7 +68,7 @@ describe('„Harjuta” — the daily practice tab', () => {
     const data = repositories(undefined, { wordsService: wordsOf([...dueWords, ownSentence]) });
     renderPage(data);
     const start = await screen.findByRole('region', { name: 'Harjuta' });
-    await waitFor(() => expect(start.querySelectorAll('.pf-list li')).toHaveLength(2));
+    await waitFor(() => expect(stepNames(start)).toHaveLength(2));
     fireEvent.click(within(start).getByRole('button', { name: /Alusta tänast/ }));
     // the run takes the whole screen: one top bar with the day's progress, today's XP and pause
     const flow = screen.getByRole('dialog', { name: 'Harjuta: Sõnad' });
@@ -101,9 +107,19 @@ describe('„Harjuta” — the daily practice tab', () => {
     fireEvent.click(within(finale).getByRole('button', { name: 'Valmis' }));
     const overview = screen.getByRole('region', { name: 'Harjuta' });
     expect(doneSteps(overview)).toEqual(['Sõnad', 'Laused ja grammatika']);
-    expect(within(overview).getByRole('heading', { name: 'Kõik on tehtud!' })).toBeInTheDocument();
+    expect(within(overview).getByRole('status')).toHaveTextContent('Tehtud · homme jälle');
+    expect(within(overview).queryByRole('button')).toBeNull();
     // the open homework does not undo the finished day; it waits in its own card
     expect(screen.getByRole('region', { name: 'Õpetaja ülesanne' })).toHaveTextContent('Õpi sõnad');
+  });
+
+  it('a click on a waiting step of the path opens that very step', async () => {
+    const data = repositories(undefined, { wordsService: wordsOf([...dueWords, ownSentence]) });
+    renderPage(data);
+    const flow = await screen.findByRole('region', { name: 'Harjuta' });
+    await waitFor(() => expect(stepNames(flow)).toHaveLength(2));
+    fireEvent.click(within(flow).getByRole('button', { name: /2\. Laused ja grammatika/ }));
+    expect(screen.getByRole('dialog', { name: 'Harjuta: Laused ja grammatika' })).toBeInTheDocument();
   });
 
   it('steps with nothing to do are skipped; English without own sentences → nothing to practise', async () => {
@@ -111,7 +127,7 @@ describe('„Harjuta” — the daily practice tab', () => {
     data.homeworkRepository.listByStudentIds.mockResolvedValue([]);
     renderPage(data);
     const flow = await screen.findByRole('region', { name: 'Harjuta' });
-    expect(within(flow).getByRole('heading', { name: 'Täna pole midagi harjutada' })).toBeInTheDocument();
+    expect(within(flow).getByText(/Täna pole midagi harjutada/)).toBeInTheDocument();
     expect(within(flow).queryByRole('button', { name: /Alusta/ })).toBeNull();
   });
 
@@ -152,7 +168,7 @@ describe('„Harjuta” — the daily practice tab', () => {
     data.homeworkRepository.listByStudentIds.mockResolvedValue([]);
     renderPage(data);
     const start = await screen.findByRole('region', { name: 'Harjuta' });
-    await waitFor(() => expect(start.querySelectorAll('.pf-list li')).toHaveLength(1));
+    await waitFor(() => expect(stepNames(start)).toHaveLength(1));
     fireEvent.click(within(start).getByRole('button', { name: /Alusta tänast/ }));
     const flow = screen.getByRole('dialog', { name: 'Harjuta: Sõnad' });
     for (let i = 0; i < 12 && within(flow).queryByRole('button', { name: 'Näita vastust' }); i += 1) {

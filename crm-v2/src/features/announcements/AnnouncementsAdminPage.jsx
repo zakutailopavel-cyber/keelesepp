@@ -8,7 +8,7 @@ import { announcementsService } from '../../services/firebase/announcements.js';
 import { studentsService } from '../../services/firebase/students.js';
 import AnnouncementForm from './AnnouncementForm.jsx';
 import AnnouncementText from './AnnouncementText.jsx';
-import { AUDIENCE_LABELS, STATUS_LABELS, STATUS_TONES, TYPE_LABELS, answerText, day, emptyForm, formOf, localToday, reportCsv, when } from './announcementModel.js';
+import { AUDIENCE_LABELS, STATUS_LABELS, STATUS_TONES, TYPE_LABELS, answerText, day, emptyForm, formOf, isNews, localToday, reportCsv, typeOf, when } from './announcementModel.js';
 import './announcements.css';
 
 function downloadCsv(content, filename) {
@@ -86,7 +86,7 @@ export default function AnnouncementsAdminPage({ service = announcementsService,
   return (
     <div className="page-content announcements-admin">
       <PageHeader eyebrow="Suhtlus" title="Teated" compact
-        description="Teade avaneb õpilasele või lapsevanemale kohe pärast sisselogimist ja KeeleSepp avaneb alles pärast vastamist."
+        description="Teade avaneb õpilasele või lapsevanemale kohe pärast sisselogimist ja KeeleSepp avaneb alles pärast vastamist. Uudis avaneb väikese aknana („Loe kohe / Hiljem”) ja jääb menüüsse „Uudised”."
         actions={<><Link className="button button--secondary" to="/messages"><ArrowLeft size={16} /> Suhtlus</Link><Button onClick={() => setEditing({ item: null, form: emptyForm(today) })}><Plus size={16} /> Uus teade</Button></>} />
       {error ? <p className="form-error" role="alert">{error}</p> : null}
       {state.loading ? <LoadingState label="Laen teateid…" /> : null}
@@ -108,12 +108,14 @@ export default function AnnouncementsAdminPage({ service = announcementsService,
                       <Badge tone={STATUS_TONES[item.status]}>{STATUS_LABELS[item.status]}</Badge>
                       {item.status === 'published' ? <Badge tone={running ? 'info' : 'neutral'}>{running ? 'Kehtib praegu' : item.activeFrom > today ? 'Algab hiljem' : 'Lõppenud'}</Badge> : null}
                       <span>{AUDIENCE_LABELS[item.audience]}{item.subjects.length ? ` · ${item.subjects.join(', ')}` : ''}{item.levels.length ? ` · ${item.levels.join(', ')}` : ''}{item.studentIds.length ? ` · ${item.studentIds.length} valitud õpilast` : ''}</span>
-                      <span>{TYPE_LABELS[item.responseType]}{item.allowChange ? ' · vastust saab muuta' : ''}</span>
+                      <span>{TYPE_LABELS[typeOf(item)]}{item.allowChange ? ' · vastust saab muuta' : ''}</span>
                       <span>{day(item.activeFrom)} – {item.activeTo ? day(item.activeTo) : '…'}</span>
                     </div>
                   </div>
                   <div className="announcement-row__actions">
-                    <Button variant="secondary" onClick={() => setPreview(item)}>Eelvaade</Button>
+                    {isNews(item)
+                      ? <Link className="button button--secondary" to={`/uudised/${item.articleId}`}>Eelvaade</Link>
+                      : <Button variant="secondary" onClick={() => setPreview(item)}>Eelvaade</Button>}
                     {item.status !== 'draft' ? <Button variant="secondary" onClick={() => setReport(item)}><Users size={15} /> Vastused</Button> : null}
                     {item.status !== 'archived' ? <Button variant="secondary" onClick={() => setEditing({ item, form: formOf(item) })}><Pencil size={15} /> Muuda</Button> : null}
                     {item.status === 'draft' ? <Button loading={busy === item.id} onClick={() => setStatus(item, 'published')}><Send size={15} /> Avalda</Button> : null}
