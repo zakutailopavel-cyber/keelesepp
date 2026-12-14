@@ -13395,3 +13395,11 @@ required corners — see below why module 18 cannot close it).
 
 ### 2026-12-04 — Image search: OpenMoji icons dropped (agent/icons-no-openmoji)
 - OpenMoji is CC BY-SA (author must be shown) but a sheet prints no credit under an icon → set removed from `features/media-search/sources.js`; Fluent Emoji (MIT) and Noto (Apache 2.0) stay. Tests: media-search 14 passed. Secrets for the coming `stockImageSearch` function are named `PEXELS_API_KEY` and `UNSPLASH_ACCESS_KEY` (owner's script `~/.keelesepp-helpers/set-photo-keys.sh`).
+
+### 2026-12-14 · Õpetaja test ilma järjekorrata (agent/test-ilma-jarjekorrata)
+- Omanik 2026-12-14 („3”): õpetaja kontrolltest avaneb õpilasele kohe, „Järgmisena” lukku ei lähe ega võta „Praegu” kolmest kohast ühtegi.
+- `crm-v2/src/features/homework/sheetQueue.js`: `isAlwaysOpen(sheet)` = `worksheetAssignments.alwaysOpen === true`; selline leht on alati `current`-is, NOW_LIMIT loeb ainult teisi lehti. Test `sheetQueue.test.js`.
+- Andmed: TNMT grupi 8 grammatikatesti (B2/C1 100 küsimust) said `alwaysOpen: true` (production, ainult see väli).
+- Kontroll: `npx vitest run src/features/homework` 155/155.
+- Piirang: väli pannakse praegu skriptiga; liideses lülitit „Test (alati avatud)” veel ei ole.
+- Järgmine samm: omaniku „да” → ühenda ja väljasta; siis lüliti määramisaknasse (makett enne).
