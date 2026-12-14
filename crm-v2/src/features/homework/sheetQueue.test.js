@@ -17,6 +17,15 @@ describe('sheetQueue', () => {
     expect(ids(q.next)).toEqual(['a', 'c']);
   });
 
+  it('a teacher\'s test (alwaysOpen) is never locked, even over the limit', () => {
+    const q = sheetQueue([
+      sheet('b', { dueDate: '2026-12-12' }), sheet('e', { dueDate: '2026-12-13' }), sheet('d', { dueDate: '2026-12-14' }),
+      sheet('t', { dueDate: '2026-12-27', alwaysOpen: true }), sheet('c'),
+    ], { today: TODAY, now: NOW });
+    expect(ids(q.current)).toEqual(['b', 'e', 'd', 't']);
+    expect(ids(q.next)).toEqual(['c']);
+  });
+
   it('same deadline: the order given, then Avasta → Harjuta → Kasuta', () => {
     const at = '2026-12-05T09:00:00.000Z';
     const q = sheetQueue([
