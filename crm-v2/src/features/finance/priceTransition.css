@@ -1,0 +1,60 @@
+/* „Üleminek 1.01.2027” (PriceTransitionPanel.jsx): brand blue / black / white, yellow only for „vaata üle”. */
+.pt { display: grid; gap: 16px; min-width: 0; }
+.pt__head h2 { margin: 0 0 4px; font-size: 1.25rem; }
+.pt__head p { margin: 0; color: var(--muted); font-size: .82rem; }
+
+.pt__tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pt__tiles > div { display: grid; gap: 2px; min-width: 0; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--green-soft); }
+.pt__tiles strong { font-size: 1.4rem; line-height: 1.2; color: var(--green-text); overflow-wrap: anywhere; }
+.pt__tiles span { font-size: .85rem; color: var(--ink); }
+
+.pt__table { width: 100%; border-collapse: collapse; }
+.pt__table thead th { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; font-size: .72rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); }
+.pt-row > * { padding: 10px 8px; border-bottom: 1px solid var(--border-faint); text-align: left; vertical-align: middle; font-size: .92rem; }
+.pt-row__check { width: 34px; color: var(--muted); }
+.pt-row__check input { width: 18px; height: 18px; margin: 0; accent-color: var(--green); vertical-align: middle; }
+.pt-row__name { font-weight: 500; overflow-wrap: anywhere; }
+.pt-row__now, .pt-row__new { white-space: nowrap; }
+.pt-row__now .pt-chip { margin-left: 6px; }
+.pt-row__chips { text-align: right; }
+.pt-row__chips .pt-chip { margin: 2px 0 2px 6px; }
+
+.pt-chip { display: inline-block; padding: 2px 9px; border-radius: var(--radius-pill); font-size: .75rem; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.pt-chip--blue { background: var(--green-soft); color: var(--green-text); }
+.pt-chip--dark { background: var(--ink); color: var(--surface); }
+.pt-chip--warn { background: var(--warning-soft); color: var(--warning-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--amber) 45%, transparent); }
+.pt-chip--muted { background: var(--gray-100); color: var(--gray-600); }
+
+.pt__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pt__note { margin: 0; color: var(--muted); font-size: .8rem; }
+.pt__empty { margin: 0; color: var(--muted); }
+.pt__error { margin: 0; color: var(--danger-text); font-weight: 600; }
+
+.pt__confirm, .pt__results { display: grid; gap: 8px; padding: 14px; border-radius: var(--radius-lg); background: var(--green-soft); }
+.pt__confirm p { margin: 0; font-size: .88rem; }
+.pt__backup { font-weight: 700; color: var(--warning-text); }
+.pt__backup.is-done { color: var(--green-text); }
+.pt__results { background: var(--surface-soft); }
+.pt__results ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pt__results li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; font-size: .88rem; }
+.pt__results .pt-chip { white-space: normal; }
+
+/* narrow screens: every card of the list becomes its own small card */
+@media (max-width: 640px) {
+  .pt__tiles { gap: 8px; }
+  .pt__tiles > div { padding: 10px; }
+  .pt__tiles strong { font-size: 1.1rem; }
+  .pt__tiles span { font-size: .76rem; }
+  .pt__table, .pt__table tbody { display: block; }
+  .pt__table thead { display: none; }
+  .pt-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr); gap: 4px 8px; padding: 12px 0; border-bottom: 1px solid var(--border-faint); }
+  .pt-row > * { padding: 0; border: 0; }
+  .pt-row__check { width: auto; grid-row: 1 / span 3; }
+  .pt-row__name { grid-column: 2 / -1; font-weight: 700; }
+  .pt-row__now, .pt-row__new { white-space: normal; }
+  .pt-row__now::before, .pt-row__new::before { content: attr(data-label); display: block; font-size: .68rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); }
+  .pt-row__chips { grid-column: 2 / -1; text-align: left; }
+  .pt-row__chips:empty { display: none; }
+  .pt-row__chips .pt-chip { margin: 2px 6px 2px 0; white-space: normal; }
+  .pt__actions .button { flex: 1 1 100%; }
+}
