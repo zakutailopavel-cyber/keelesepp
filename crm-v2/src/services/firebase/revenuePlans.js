@@ -158,13 +158,18 @@ export const WEEKLY_LESSONS_HELP = 'Mitu tundi nädalas see aine tavaliselt on. 
 export const NO_SHOW_HELP = 'Kui õpilane puudub ette teatamata: linnuke = tund on tasuline (kuuarvel ei tule tagasi, tunnipaketist võetakse tund). '
   + 'Ühe tunni erandi saab teha tunni juures.';
 
-// A new price or lesson length starts from `validFrom`; the previous one is kept so earlier lessons keep their price.
+// A new price or lesson length starts from `validFrom`; the previous one is kept so earlier lessons keep their price
+// (the invoices read it by date: finance/priceList.js planAt ↔ functions/price-list-core.js). Hinnakiri 2027: a changed
+// price of a further subject starts a new entry too, and the entry keeps the subject prices it replaced.
+const sortedPrices = (value) => JSON.stringify(Object.entries(subjectPricesOf(value)).sort(([left], [right]) => left.localeCompare(right)));
 export function nextPriceHistory(previous, next) {
   const history = Array.isArray(previous?.priceHistory) ? previous.priceHistory : [];
-  const changed = previous?.lessonPriceCents && (previous.lessonPriceCents !== next.lessonPriceCents || (previous.lessonMinutes || 60) !== next.lessonMinutes);
+  const subjectsChanged = next.subjectPrices !== undefined && sortedPrices(previous?.subjectPrices) !== sortedPrices(next.subjectPrices);
+  const changed = previous?.lessonPriceCents && (previous.lessonPriceCents !== next.lessonPriceCents || (previous.lessonMinutes || 60) !== next.lessonMinutes || subjectsChanged);
   if (!changed) return history;
   const terms = previous.priceTerms ? { priceTerms: previous.priceTerms, ...(previous.discountReason ? { discountReason: previous.discountReason } : {}) } : {};
-  return [...history, { lessonPriceCents: previous.lessonPriceCents, lessonMinutes: previous.lessonMinutes || 60, validFrom: previous.validFrom || '', validTo: next.validFrom, ...terms }].slice(-60);
+  const subjects = subjectPricesOf(previous.subjectPrices);
+  return [...history, { lessonPriceCents: previous.lessonPriceCents, lessonMinutes: previous.lessonMinutes || 60, validFrom: previous.validFrom || '', validTo: next.validFrom, ...terms, ...(Object.keys(subjects).length ? { subjectPrices: subjects } : {}) }].slice(-60);
 }
 
 // „Üldtingimused” / „Soodustus” (2026-10-29): the terms the price was set by, with who and when changed them.
@@ -251,7 +256,7 @@ export const revenuePlansService = {
       updatedBy,
       updatedByUid: user.uid,
       ...billing,
-      priceHistory: nextPriceHistory(previous, { lessonPriceCents: validation.lessonPriceCents, ...billing }),
+      priceHistory: nextPriceHistory(previous, { lessonPriceCents: validation.lessonPriceCents, ...billing, ...(values.subjectPrices ? { subjectPrices: subjects.prices } : {}) }),
       ...(values.subjectPrices ? { subjectPrices: subjects.prices } : {}),
       // written only when the form sends it (a card with own billing for a subject, or one that had it): a plan
       // without it bills every subject by the card's values, and saves keep working before the rules know the field

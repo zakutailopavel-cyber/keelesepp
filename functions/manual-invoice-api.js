@@ -4,10 +4,11 @@ const { appToday } = require('./local-date-core');
 const admin = require('firebase-admin');
 const crypto = require('crypto');
 const { manualInvoiceInput, manualInvoiceRecord } = require('./manual-invoice-core');
-const { monthlyInvoiceInput, monthlyInvoiceLines, monthlyInvoiceId } = require('./monthly-invoice-core');
+const { monthlyInvoiceInput, monthlyInvoiceId, withDiscount, discountFields } = require('./monthly-invoice-core');
+const priceListCore = require('./price-list-core');
 const { invoiceCancellationError, wasSent } = require('./invoice-cancellation-core');
 const { subjectName } = require('./student-enrollments-core');
-const { monthlyBillingBlocker, sameCardsInput, monthlyItemsInput, planForDirection, combinedMonthlyRecord, combinedManualRecord, combinedTokenRecord, billsCardForMonth } = require('./combined-invoice-core');
+const { monthlyBillingBlocker, sameCardsInput, monthlyItemsInput, planForDirection, monthlyPriced, combinedMonthlyRecord, combinedManualRecord, combinedTokenRecord, billsCardForMonth } = require('./combined-invoice-core');
 const { tokenInvoiceInput, tokenInvoiceLines, tokenInvoiceSubject, combinedTokenInput } = require('./lesson-tokens-core');
 const { cardPayerEmail, firstEmail, linkedParentIds } = require('./invoice-payer-core');
 const { mainSubject } = require('./student-enrollments-core');
@@ -146,6 +147,16 @@ async function linkedAccountEmail(transaction, card = {}) {
   return '';
 }
 
+// Hinnakiri 2027 („Mitme kursuse soodustus”): the price list in force and every card of the payer of these cards (the
+// linked parent account; a learner without one pays alone). Read inside the invoice's transaction, before any write.
+async function readDiscountContext(transaction, cards = []) {
+  const listSnap = await transaction.get(db.collection(priceListCore.PRICE_LIST_COLLECTION).doc(priceListCore.PRICE_LIST_ID));
+  const priceList = priceListCore.normalizePriceList(listSnap.exists ? listSnap.data() : null);
+  const payerId = priceListCore.payerIdOf(cards[0]);
+  const payerSnap = payerId ? await transaction.get(db.collection('students').where('linkedParentId', '==', payerId)) : null;
+  return { priceList, payerCards: payerSnap ? payerSnap.docs.map((doc) => ({ id: doc.id, ...doc.data() })) : [] };
+}
+
 async function createManualInvoice({ actor, values, requestId }) {
   let input;
   try {
@@ -252,6 +263,7 @@ async function createMonthlyInvoice({ actor, values }) {
     // billing per subject (owner 2026-11-06): a subject on lesson packages gets no monthly invoice
     const blocked = monthlyBillingBlocker(studentSnap.data(), planSnap.exists ? planSnap.data() : {}, values.subject);
     if (blocked) throw httpError(400, blocked);
+    const pricing = await readDiscountContext(transaction, [{ id: input.studentId, ...studentSnap.data() }]);
     let priced;
     try {
       // one subject of a card with several (owner 2026-10-20): that subject's price, its name on the invoice
@@ -259,8 +271,11 @@ async function createMonthlyInvoice({ actor, values }) {
       // a group direction's line (2026-11-18, direction-format-core.js): the subject's group price, „Eesti keel · grupp”
       const format = subject ? requestedFormat(values.format) : '';
       const title = subject && !/keel/i.test(subject) ? 'Tunnid' : '';
-      priced = monthlyInvoiceLines({ ...input, title }, planForDirection(planSnap.exists ? planSnap.data() : {}, subject, format));
+      // Hinnakiri 2027: the price in force in the billed month, last month's difference at last month's price
+      priced = monthlyPriced({ input, plan: planSnap.exists ? planSnap.data() : {}, subject, format, title, priceList: pricing.priceList });
       if (subject) priced = { ...priced, subject, ...(format ? { format } : {}), lines: priced.lines.map((line) => ({ ...line, description: `${subjectFormatLabel(subject, format)}: ${line.description}`, subject, ...(format ? { format } : {}) })) };
+      // „Mitme kursuse soodustus”: one extra line by the payer's courses (a card not priced „hinnakirjast” gets none)
+      priced = withDiscount(priced, priceListCore.multiCourseDiscount({ priceList: pricing.priceList, date: priceListCore.monthEnd(input.month), invoiceCards: [{ id: input.studentId, ...studentSnap.data() }], payerCards: pricing.payerCards }));
     } catch (error) {
       throw httpError(400, error.message);
     }
@@ -294,6 +309,7 @@ async function createMonthlyInvoice({ actor, values }) {
       correctionUnits: input.correctionUnits,
       ...(priced.subject ? { subject: priced.subject } : {}),
       ...(priced.format ? { format: priced.format } : {}),
+      ...discountFields(priced),
       ...issued.fields,
     };
     transaction.create(invoiceRef, invoice);
@@ -360,6 +376,7 @@ async function createCombinedMonthlyInvoice({ actor, values }) {
     const revision = existing.filter((doc) => doc.id.startsWith(`monthly_combined_${month}_${key}`)).length + 1;
     const invoiceId = revision === 1 ? `monthly_combined_${month}_${key}` : `monthly_combined_${month}_${key}-r${revision}`;
     const cardOf = (id) => cardSnaps[ids.indexOf(id)].data();
+    const pricing = await readDiscountContext(transaction, ids.map((id) => ({ id, ...cardOf(id) })));
     const lines = items.map((item) => subjectLine(context, cardOf(item.studentId), item.studentId, item.subject || mainSubject(cardOf(item.studentId))));
     // „Arve väljastaja” (owner 2026-11-09): the owner's own subject lines of an FIE card and the other teachers' lines
     // of the same family become two invoices made together — the company's (KS-) and the owner's FIE (FIE-)
@@ -382,6 +399,7 @@ async function createCombinedMonthlyInvoice({ actor, values }) {
       try {
         invoice = combinedMonthlyRecord({
           month, due, invoiceNum: issued.invoiceNum, nowIso, actor, requestId: groupInvoiceId, signature, linkedAccountEmail: payerAccountEmail,
+          priceList: pricing.priceList, payerCards: pricing.payerCards,
           parts: indexes.map((index) => {
             const input = inputs[index];
             const at = ids.indexOf(items[index].studentId);
@@ -485,14 +503,22 @@ async function createTokenInvoice({ actor, values, requestId }) {
     if (!studentSnap.exists) throw httpError(404, 'Student not found');
     if (dateLockSnap.exists) throw httpError(409, `Financial period ${todayIso.slice(0, 7)} is closed`);
     const student = studentSnap.data();
+    const pricing = await readDiscountContext(transaction, [{ id: input.studentId, ...student }]);
+    // Hinnakiri 2027: a package is priced by the plan in force on the day the invoice is made
+    const plan = priceListCore.planAt(planSnap.exists ? planSnap.data() : {}, todayIso);
     // the package's subject (Oleksiy 2026-11-03): one of the card's subjects, its price and its name on the invoice; the
     // package made from this invoice pays only that subject's lessons (lesson-tokens-core tokenInvoiceSubject)
     let priced;
     let subject;
     try {
       subject = tokenInvoiceSubject(input.subject, student);
-      priced = tokenInvoiceLines({ lessons: input.lessons, plan: planForDirection(planSnap.exists ? planSnap.data() : {}, subject, subject ? input.format : ''), subject: subject || String(student.subject || '').trim(), format: subject ? input.format : '' });
+      priced = tokenInvoiceLines({ lessons: input.lessons, plan: planForDirection(plan, subject, subject ? input.format : ''), subject: subject || String(student.subject || '').trim(), format: subject ? input.format : '' });
     } catch (error) { throw httpError(error.status || 400, error.message); }
+    // „Mitme kursuse soodustus”: one extra line by the payer's courses (a card not priced „hinnakirjast” gets none)
+    priced = withDiscount(
+      { ...priced, discountBaseCents: priceListCore.planDiscountable(plan) && priceListCore.priceListAt(pricing.priceList, todayIso) ? priced.amountCents : 0 },
+      priceListCore.multiCourseDiscount({ priceList: pricing.priceList, date: todayIso, invoiceCards: [{ id: input.studentId, ...student }], payerCards: pricing.payerCards }),
+    );
     const issued = await issueFor(transaction, actor, { context, requested: values.issuer, todayIso, lines: [subjectLine(context, student, input.studentId, subject || mainSubject(student))] });
     const { invoiceNum } = issued;
     const base = manualInvoiceRecord({
@@ -514,6 +540,8 @@ async function createTokenInvoice({ actor, values, requestId }) {
       lessonMinutes: priced.minutes,
       tokenCredits: input.lessons,
       tokenStatus: 'pending',
+      // a discounted package: what one lesson really cost (the package made from the invoice keeps this price)
+      ...(priced.discount ? { ...discountFields(priced), netLessonPriceCents: Math.round(priced.amountCents / input.lessons) } : {}),
       ...issued.fields,
     };
     transaction.create(invoiceRef, invoice);
@@ -552,6 +580,7 @@ async function createCombinedTokenInvoice({ actor, values, requestId }) {
     if (cardSnaps.some((snap) => !snap.exists)) throw httpError(404, 'Student not found');
     if (dateLockSnap.exists) throw httpError(409, `Financial period ${todayIso.slice(0, 7)} is closed`);
     const cardOf = (id) => cardSnaps[ids.indexOf(id)].data();
+    const pricing = await readDiscountContext(transaction, ids.map((id) => ({ id, ...cardOf(id) })));
     const issued = await issueFor(transaction, actor, { context, requested: values.issuer, todayIso, lines: input.items.map((item) => subjectLine(context, cardOf(item.studentId), item.studentId, item.subject || mainSubject(cardOf(item.studentId)))) });
     const { invoiceNum } = issued;
     const payerAccountEmail = await linkedAccountEmail(transaction, cardSnaps[0].data());
@@ -559,6 +588,7 @@ async function createCombinedTokenInvoice({ actor, values, requestId }) {
     try {
       invoice = combinedTokenRecord({
         due: input.due, note: input.note, invoiceNum, nowIso, actor, requestId: mutationId, signature, linkedAccountEmail: payerAccountEmail,
+        priceList: pricing.priceList, payerCards: pricing.payerCards, today: todayIso,
         parts: input.items.map((item) => {
           const at = ids.indexOf(item.studentId);
           return { card: { id: ids[at], ...cardSnaps[at].data() }, plan: planSnaps[at].exists ? planSnaps[at].data() : {}, subject: item.subject || '', format: item.format || '', lessons: item.lessons };

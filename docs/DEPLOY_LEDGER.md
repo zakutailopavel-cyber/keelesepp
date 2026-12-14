@@ -53,6 +53,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| all functions | 2026-12-14 ~18:5x UTC | `eb9bfae` (#1728 „Hinnakiri 2027”: `/price-list`, `/price-list/save`, price by `validFrom`/`priceHistory` on invoices and cash lessons, multi-course discount line; owner's „Да” 2026-12-14). PR branch merged with `origin/main` (functions on main were fully deployed at `482bd45`), `functions npm test` 767/767, „Deploy complete” |
 | all functions | 2026-12-13 20:07 UTC | `482bd45` (#1730 security updates: protobufjs 7.6.6, gaxios 7.3.1, uuid override 11.1.1, firebase-functions-test removed; owner's „обновления безопасности ночью тоже”). From the PR branch merged with `origin/main`; functions npm test 754/754; „Deploy complete” |
 | staffOperationsApi | 2026-12-13 16:51 UTC | `ea4966f` (#1726 „Uudised”: `articleId` normalised and returned to learners in `/mine`; owner's „можно как превью для админа выложить”). From the PR branch merged with `origin/main`, „Deploy complete” |
 | languageApi | 2026-12-11 23:00 UTC | `5661a6d` (#1717 „Puuduta sõna” translation for a student or link guest in a lesson now, quota per user / per invitation; owner's „все делай и выкладывай”). From the PR branch merged with `origin/main`, „Deploy complete” |
@@ -93,6 +94,7 @@ A function changed on main after its row above is **not live** — compare with
 
 Newest first. One line per deploy: date UTC · target(s) · commit · who · note.
 
+- 2026-12-14 ~18:5x · functions (all) · `eb9bfae` · Claude (owner 2026-12-14: „Да”) · #1728 Hinnakiri 2027 + multi-course discount
 - 2026-12-10 15:20 · functions:invoiceApi,sendInvoicePaymentReminders · `cc54ca3` · owner · bilingual ET+RU payment reminders (#1701)
 - 2026-12-02 22:51 · functions:financeApi,functions:syncLessonTokens · `534166d` · Claude (Oleksiy bug 2026-12-02, urgent) · #1492 token cost by paid lesson length
 - 2026-12-02 20:21 · functions:invoiceApi,functions:financeApi,functions:sendInvoicePaymentReminders · `e8a392d` · Claude (owner 2026-12-02: „да, делай с января”) · #1490 due day 5 from January 2027

@@ -1,7 +1,7 @@
 export const FINANCE_SETTINGS_DEFAULT = 'tuluprognoos';
-export const FINANCE_SETTINGS_SECTIONS = new Set(['tuluprognoos', 'perioodid', 'numeratsioon', 'ekirjad', 'kaardimaksed', 'audit', 'fie']);
+export const FINANCE_SETTINGS_SECTIONS = new Set(['tuluprognoos', 'hinnakiri', 'perioodid', 'numeratsioon', 'ekirjad', 'kaardimaksed', 'audit', 'fie']);
 
-const SETTINGS_ALIASES = { settings: 'tuluprognoos', seaded: 'tuluprognoos', forecast: 'tuluprognoos', numbering: 'numeratsioon', email: 'ekirjad', emails: 'ekirjad', periods: 'perioodid' };
+const SETTINGS_ALIASES = { settings: 'tuluprognoos', seaded: 'tuluprognoos', forecast: 'tuluprognoos', numbering: 'numeratsioon', email: 'ekirjad', emails: 'ekirjad', periods: 'perioodid', prices: 'hinnakiri', hinnad: 'hinnakiri' };
 
 export function normalizeFinanceSettingsSection(value = '') {
   const section = SETTINGS_ALIASES[value] || value;
