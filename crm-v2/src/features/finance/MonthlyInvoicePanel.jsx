@@ -10,6 +10,7 @@ import { parentsService } from '../../services/firebase/parents.js';
 import { LESSON_MINUTES, revenuePlansService } from '../../services/firebase/revenuePlans.js';
 import { studentsService } from '../../services/firebase/students.js';
 import { DUE_DAY_NOTE } from './dueDay.js';
+import { usePriceList } from './usePriceList.js';
 import { combinedMonthlyPayload, defaultBillingMonth, invoiceGroups, invoiceItems, monthlyBillingRows, monthlyInvoicePayload, shiftMonth } from './monthlyBilling.js';
 import './monthlyInvoicePanel.css';
 
@@ -119,9 +120,11 @@ export default function MonthlyInvoicePanel({
     return () => { alive = false; };
   }, [scheduleRepository, groupRepository, parentRepository]);
 
+  // Hinnakiri 2027: the price list gives every row its payer's multi-course discount (the server counts the same)
+  const { priceList } = usePriceList();
   const lessonsWithWaivers = useMemo(() => lessons.map((lesson) => (lesson.id in waived ? { ...lesson, billingWaived: waived[lesson.id] } : lesson)), [lessons, waived]);
-  const rows = useMemo(() => (calendar.loading ? [] : monthlyBillingRows({ month, students: allStudents, plans: allPlans, schedule: calendar.schedule, groups: calendar.groups, lessons: lessonsWithWaivers, invoices, parents: calendar.parents })),
-    [calendar, month, allStudents, allPlans, lessonsWithWaivers, invoices]);
+  const rows = useMemo(() => (calendar.loading ? [] : monthlyBillingRows({ month, students: allStudents, plans: allPlans, schedule: calendar.schedule, groups: calendar.groups, lessons: lessonsWithWaivers, invoices, parents: calendar.parents, priceList })),
+    [calendar, month, allStudents, allPlans, lessonsWithWaivers, invoices, priceList]);
   const search = query.trim().toLocaleLowerCase('et');
   const visible = rows.filter((row) => (mode === 'all' || row.mode === mode) && (!search || [row.student.name, row.student.parentName, row.student.payerName, row.payerEmail]
     .some((value) => String(value || '').toLocaleLowerCase('et').includes(search))));
@@ -198,7 +201,7 @@ export default function MonthlyInvoicePanel({
                   <span>{row.lessonCount}{row.plan && row.plannedUnits !== row.lessonCount ? <small>{num(row.plannedUnits)} ühikut</small> : null}</span>
                   <span>{row.correction.units ? <button type="button" className="linklike" aria-expanded={open === row.student.id} onClick={() => setOpen(open === row.student.id ? '' : row.student.id)}>{row.correction.units > 0 ? '+' : ''}{num(row.correction.units)}</button> : noShows.length ? <button type="button" className="linklike" onClick={() => setOpen(open === row.student.id ? '' : row.student.id)}>0</button> : '—'}</span>
                   <span title="Arvetega makstud tunnid miinus peetud tunnid">{row.lessonsLeft === null ? '—' : num(row.lessonsLeft)}{row.correction.unmarked ? <small>{num(row.correction.unmarked)} märkimata</small> : null}</span>
-                  <span><strong>{row.existing ? money(row.existing.amountCents) : row.priceCents ? money(row.totalCents) : '—'}</strong></span>
+                  <span><strong>{row.existing ? money(row.existing.amountCents) : row.priceCents ? money(row.totalCents) : '—'}</strong>{!row.existing && row.discount ? <small data-row-discount title={`Mitme kursuse soodustus: ${row.discount.courses} kursust, arvel eraldi real`}>−{row.discount.percent} % · {row.discount.courses} kursust</small> : null}</span>
                   <span>{dateLabel(row.existing?.due || row.due)}</span>
                   <span><Badge tone={status.tone}>{row.existing ? `${status.label} ${row.existing.num || ''}${row.existing.partOfCombined ? ' (ühisarve)' : ''}` : status.label}</Badge></span>
                 </div>

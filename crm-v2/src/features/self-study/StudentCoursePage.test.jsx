@@ -7,7 +7,8 @@ vi.mock('../homework/WorksheetPlayer.jsx', () => ({ default: ({ assignment }) =>
 vi.mock('../calendar/lessonTopic.js', () => ({
   buildTopicCatalog: () => ({ byId: new Map(), levels: [{ key: 'B2', label: 'B2', modules: [{ key: 'm1', label: 'Moodul 1', lessons: [{ id: 'b1b2-001', title: 'Tervitus', number: 1 }, { id: 'b1b2-002', title: 'Pere', number: 2 }] }, { key: 'm2', label: 'Moodul 2', lessons: [{ id: 'b1b2-003', title: 'Kodu', number: 3 }, { id: 'b1b2-004', title: 'Töö', number: 4 }] }] }] }),
 }));
-const { default: StudentCoursePage, courseLessons } = await import('./StudentCoursePage.jsx');
+const { default: StudentCoursePage } = await import('./StudentCoursePage.jsx');
+const { courseLessons } = await import('./selfStudyNext.js');
 
 const repo = (student, assignments = []) => ({
   students: vi.fn().mockResolvedValue([student]),
@@ -38,6 +39,45 @@ describe('Minu kursus (owner 2026-10-23)', () => {
     expect(screen.queryByText('Moodul 1')).toBeNull();
     expect(screen.queryByText(/Pere|Kodu|Töö/)).toBeNull();
     expect(repository.sheets).not.toHaveBeenCalled();
+  });
+});
+
+describe('Õpi ise: one lesson at a time, the next opens at ≥ 70 % (owner 2026-12-13)', () => {
+  const self = { id: 's9', name: 'Mari Tamm', level: 'B2', isSelfStudent: true };
+  it('a new self-learner: lesson 1 to start, lesson 2 locked with the reason', async () => {
+    const repository = repo(self);
+    renderPage(repository);
+    expect(await screen.findByRole('heading', { name: '1. Tervitus' })).toBeInTheDocument();
+    expect(screen.getByText(/Avaneb, kui eelmine tund on tehtud vähemalt 70 %-le/)).toBeInTheDocument();
+    expect(screen.getByText('2. Pere').closest('li')).toHaveClass('is-locked');
+    expect(screen.queryByText('Moodul 2')).toBeInTheDocument();
+  });
+
+  it('three sheets in but 64 %: the yellow box, lesson 2 stays locked, „Tee „Harjuta” uuesti” makes a new try', async () => {
+    const repository = repo(self, [
+      { id: 'd', lessonId: 'b1b2-001', phase: 'discover', status: 'done', score: { pct: 80 } },
+      { id: 'p', lessonId: 'b1b2-001', phase: 'practice', status: 'done', score: { pct: 48 } },
+      { id: 't', lessonId: 'b1b2-001', phase: 'transfer', status: 'done' },
+    ]);
+    repository.sheets.mockResolvedValue([{ id: 'practice', worksheetDocStatus: 'published', publishedWorksheetDoc: { blocks: [{ id: 'x', type: 'text' }] } }]);
+    renderPage(repository);
+    expect(await screen.findByText(/Praegu 64 %/)).toBeInTheDocument();
+    expect(screen.getByText('2. Pere').closest('li')).toHaveClass('is-locked');
+    fireEvent.click(screen.getAllByRole('button', { name: /Tee „Harjuta” uuesti/ })[0]);
+    await waitFor(() => expect(repository.start).toHaveBeenCalledWith(expect.objectContaining({ phase: 'practice', lesson: expect.objectContaining({ id: 'b1b2-001' }) })));
+  });
+
+  it('a second, better try counts: lesson 2 opens', async () => {
+    const repository = repo(self, [
+      { lessonId: 'b1b2-001', phase: 'discover', status: 'done', score: { pct: 80 } },
+      { lessonId: 'b1b2-001', phase: 'practice', status: 'done', score: { pct: 48 } },
+      { lessonId: 'b1b2-001', phase: 'practice', status: 'done', score: { pct: 90 } },
+      { lessonId: 'b1b2-001', phase: 'transfer', status: 'done' },
+    ]);
+    renderPage(repository);
+    expect(await screen.findByRole('heading', { name: '2. Pere' })).toBeInTheDocument();
+    expect(screen.queryByText(/Praegu \d+ %/)).toBeNull();
+    expect(screen.getByText('✓ 85 %')).toBeInTheDocument();
   });
 });
 

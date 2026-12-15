@@ -1207,13 +1207,12 @@ export const LESSONS = withPurposes(withShapes(withRetired({
     ],
     practice: [
       station(teach(B.notice('071_p_notice', 'Märka: väidetavalt suletakse — koguni 50 senti', [
-        'Saatest: „Kui väide ei ole kinnitatud, kirjutame „väidetavalt”.” · „Sõna „taas” ei ole fakt, vaid hinnang.” · „Kas buss muutub luksuseks?” on oletus.',
-        'Kordamine (B1): kindlasti, võib-olla: Homme tuleb võib-olla lund.',
-        'B2, kindluse redel: **kindlasti** (ma tean) → **tõenäoliselt** (peaaegu kindel) → **võib-olla** (ei tea) → **väidetavalt**, **kuuldavasti** (keegi teine ütleb, mina ei vastuta).',
-        'B2, sõnajärg: kui see sõna on lause alguses, tuleb tegusõna kohe järel: Tõenäoliselt tuleb homme lund. · Väidetavalt kolib pood ära.',
-        'B2, hinnangusõna teeb faktist arvamuse: **taas** (jälle — ja see on halb), **koguni** (üllatavalt palju), **alles** (liiga hilja), **ainult** (liiga vähe).',
-        'Vene keeles „вероятно, магазин закроют” — eesti keeles tegusõna kohe teisel kohal: Tõenäoliselt suletakse pood.',
-      ], 'full'), 'Kordamine ühe minutiga (kindlasti, võib-olla). Siis B2 samm: kindluse redel, tegusõna teisel kohal ja hinnangusõnad. Küsi iga näite juures: „Kui kindel see on — 100, 70, 50 protsenti või kellegi teise jutt?” L1 rida: vene keeles sõnajärg on vaba, eesti keeles tuleb tegusõna kohe teisena.'), 3, 20),
+        'Kordamine (B1): Homme tuleb võib-olla lund.',
+        'Kindluse redel: **kindlasti** (ma tean) → **tõenäoliselt** (peaaegu kindel) → **võib-olla** (ei tea) → **väidetavalt**, **kuuldavasti** (keegi teine ütleb)',
+        'sõnajärg → sõna lause alguses, tegusõna kohe: Tõenäoliselt tuleb homme lund. · Väidetavalt kolib pood ära.',
+        'hinnangusõna → **taas** (jälle, halb) · **koguni** (üllatavalt palju) · **alles** (liiga hilja) · **ainult** (liiga vähe)',
+        'Vene keeles „вероятно, магазин закроют” → Tõenäoliselt suletakse pood. (tegusõna teisel kohal)',
+      ], 'full'), 'Kordamine ühe minutiga (kindlasti, võib-olla). Siis B2 samm: kindluse redel, tegusõna teisel kohal ja hinnangusõnad. Küsi iga näite juures: „Kui kindel see on — 100, 70, 50 protsenti või kellegi teise jutt?” L1 rida: vene keeles sõnajärg on vaba, eesti keeles tuleb tegusõna kohe teisena. Kastist välja (ütle suuliselt): saate laused — „Kui väide ei ole kinnitatud, kirjutame „väidetavalt”.”; „Sõna „taas” ei ole fakt, vaid hinnang.”; „Kas buss muutub luksuseks?” on oletus; hinnangusõna teeb faktist arvamuse; väidetavalt: mina ei vastuta.'), 3, 20),
       why(teach(tag(B.gaps('071_p_forms', 'Uudisnupud raadiole.', 'Kui kindel on väide või milline on hinnang? Kirjuta lünka üks sõna. Sulgudes on tähendus. Panka ei ole.', [
         '(sa tead seda) Volikogu otsus on tehtud: pilet kallineb märtsist [kindlasti|kahtlemata].',
         '(peaaegu kindel) Sünoptiku sõnul tuleb nädalavahetusel [tõenäoliselt|ilmselt|arvatavasti] lund.',

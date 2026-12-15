@@ -30,7 +30,7 @@ import SubjectSwitcher from './SubjectSwitcher.jsx';
 import AvailabilityCard from '../availability-poll/AvailabilityCard.jsx';
 import { onlySubject, subjectName, subjectsOf, teacherTracks } from './subjects.js';
 import { homeworkService } from '../../services/firebase/homework.js';
-import BillingSettingsCard from './BillingSettingsCard.jsx';
+import BillingSettingsCard from './BillingSettingsWithPricing.jsx';
 import { revenuePlansService } from '../../services/firebase/revenuePlans.js';
 import StudentForm from './StudentForm.jsx';
 import StudentAccountCard from './StudentAccountCard.jsx';
@@ -328,7 +328,7 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
         {activeTab === 'assessment' ? <InitialAssessmentPanel student={student} user={currentUser} service={assessmentApi} /> : null}
 
         {activeTab === 'finance' && canViewFinance ? <>
-          <BillingSettingsCard student={student} plan={state.plan} canEdit={canAssignTeacher}
+          <BillingSettingsCard student={student} plan={state.plan} canEdit={canAssignTeacher} studentApi={studentApi} planApi={planApi}
             onSave={async (values) => { const plan = await planApi.save(student, values, currentUser, state.plan); setState((current) => ({ ...current, plan })); }} />
           <LessonBalanceCard student={student} plan={state.plan} invoices={state.invoices} lessons={state.lessons} />
           <LessonTokensCard student={student} {...(tokensApi ? { service: tokensApi } : {})} />

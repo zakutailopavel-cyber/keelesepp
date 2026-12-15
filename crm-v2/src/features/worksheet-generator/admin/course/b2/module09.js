@@ -1366,12 +1366,13 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(teach(B.notice('042_p_notice', 'Märka: kuidas nõu anda nii, et keegi ei solvu?', [
-        'Saatest: oleks mõistlik vaadata · tuleks pöörduda perearsti poole · tasuks helistada · „Oleksin pidanud varem küsima.”',
-        'Kordamine (B1): pehme nõuanne — sa **võiksid** + da · **tasuks** + da · oleks parem, kui … (käsk „Mine!” → „Sa võiksid minna.”)',
-        'B2: üldine soovitus ilma „sina”-ta — tuleks / ei **tohiks** + da · **soovitatakse** + da · oleks **mõistlik** + da. Nii räägib spetsialist.',
-        'B2: tagantjärele — oleks **pidanud** + ma (oleksid pidanud **helistama**) · oleks **võinud** + da (oleksid võinud **küsida**) · ma oleksin sinu asemel + -nud (oleksin end vaktsineerida **lasknud**).',
-        'Vene keeles: «тебе надо было позвонить» = sa oleksid pidanud helistama (pidama + ma); «мог бы спросить» = oleksid võinud küsida (võima + da); «на твоём месте я бы …» = ma oleksin sinu asemel … -nud.',
-      ], 'full'), 'Kordamine ühe minutiga (võiksid, tasuks). Siis B2 samm: üldine soovitus (nii räägib apteeker) ja nõuanne tagantjärele (nii räägid sõbraga, kes on juba vea teinud). Lase õpilasel leida saatest kolm soovitust ja öelda, kas need on „sulle” või „kõigile”. Rõhutatud on vormid, mida õppija sõnumis ise kirjutab; ülejäänud vormid on Harjutas.'), 3, 24),
+        'Kordamine (B1): sa **võiksid** + da · **tasuks** + da · oleks parem, kui … („Mine!” → „Sa võiksid minna.”)',
+        'üldine soovitus (spetsialist) → tuleks / ei **tohiks** + da · **soovitatakse** + da · oleks **mõistlik** + da',
+        'tagantjärele, kohustus → oleks **pidanud** + ma: oleksid pidanud **helistama**',
+        'tagantjärele, võimalus → oleks **võinud** + da: oleksid võinud **küsida**',
+        'minu asemel → ma oleksin sinu asemel + -nud: oleksin end vaktsineerida **lasknud**',
+        'Vene keeles «надо было позвонить» = oleksid pidanud helistama · «мог бы спросить» = oleksid võinud küsida',
+      ], 'full'), 'Kordamine ühe minutiga (võiksid, tasuks). Siis B2 samm: üldine soovitus (nii räägib apteeker) ja nõuanne tagantjärele (nii räägid sõbraga, kes on juba vea teinud). Lase õpilasel leida saatest kolm soovitust ja öelda, kas need on „sulle” või „kõigile”. Rõhutatud on vormid, mida õppija sõnumis ise kirjutab; ülejäänud vormid on Harjutas. Kastist välja (ütle suuliselt): saate laused — oleks mõistlik vaadata; tuleks pöörduda perearsti poole; tasuks helistada; „Oleksin pidanud varem küsima.”; «на твоём месте я бы …» = ma oleksin sinu asemel … -nud.'), 3, 24),
       hide(why(purpose(B.transformation('042_p_soft', 'Ütle teisiti.', 'Ütle iga mõte antud sõnadega: üldise soovitusena, pehmelt või tagantjärele. Panka ei ole.', [
         ['Ära osta antibiootikumi ilma retseptita! (üldine soovitus)', 'ei tohiks', 'Antibiootikumi ei tohiks osta ilma retseptita.|Ilma retseptita ei tohiks antibiootikumi osta.'],
         ['Sa ei küsinud apteekrilt. See oli viga. (tagantjärele)', 'oleksid pidanud', 'Sa oleksid pidanud apteekrilt küsima.'],
@@ -1542,12 +1543,14 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(teach(B.notice('043_p_notice', 'Märka: kuidas kaaluda kahte poolt?', [
-        'Artiklist: ühelt poolt ütleb südametunnistus …, teiselt poolt ütleb keha … · väsinud on pigem pea kui keha · ei loe niivõrd see, kui palju …, kuivõrd see, kui regulaarselt … · Kuigi reegel on lihtne, nõuab see siiski ausust.',
         'Kordamine (B1): **pigem** … kui … (samas vormis) · selle asemel, et + da · mitte …, **vaid** …',
-        'B2: kaalumine — **Ühelt poolt** …, **teiselt poolt** … · mitte **niivõrd** …, **kuivõrd** … (tähtsam on teine) · **Kuigi** …, … **siiski** … (kuigi-lause järel ei ole „aga”).',
-        'B2: veel üks põhjus ja tingimusest sõltumatus — …, seda **enam**, et … · **olenemata** sellest, kas … · olenemata / sõltumata + seestütlev: olenemata vanusest.',
-        'Vene keeles: «с одной стороны … с другой» = ühelt poolt … teiselt poolt; «не столько …, сколько …» = mitte niivõrd …, kuivõrd …; «тем более что» = seda enam, et …; «независимо от того, …» = olenemata sellest, kas …',
-      ], 'full'), 'Kordamine ühe minutiga (pigem … kui, mitte …, vaid). Siis B2 samm: kuidas kaaluda kahte poolt ja öelda, mis on tähtsam. Lase õpilasel leida artiklist neli sellist lauset ja öelda iga kohta: kas see kaalub, lisab põhjuse või möönab? Rõhutatud on vormid, mida õppija postituses ise kirjutab; ülejäänud vormid on Harjutas.'), 3, 24),
+        'kaks poolt → **Ühelt poolt** …, **teiselt poolt** …',
+        'tähtsam on teine → mitte **niivõrd** …, **kuivõrd** …',
+        'vastu, aga ikkagi → **Kuigi** …, … **siiski** … (ilma „aga”-ta)',
+        'veel üks põhjus → …, seda **enam**, et …',
+        'ükskõik → **olenemata** sellest, kas … · olenemata / sõltumata + -st: olenemata vanusest',
+        'Vene keeles «не столько …, сколько …» = mitte niivõrd …, kuivõrd … · «тем более что» = seda enam, et …',
+      ], 'full'), 'Kordamine ühe minutiga (pigem … kui, mitte …, vaid). Siis B2 samm: kuidas kaaluda kahte poolt ja öelda, mis on tähtsam. Lase õpilasel leida artiklist neli sellist lauset ja öelda iga kohta: kas see kaalub, lisab põhjuse või möönab? Rõhutatud on vormid, mida õppija postituses ise kirjutab; ülejäänud vormid on Harjutas. Kastist välja (ütle suuliselt): artikli laused — ühelt poolt ütleb südametunnistus …, teiselt poolt ütleb keha …; väsinud on pigem pea kui keha; ei loe niivõrd see, kui palju …, kuivõrd see, kui regulaarselt …; Kuigi reegel on lihtne, nõuab see siiski ausust; «с одной стороны … с другой» = ühelt poolt … teiselt poolt; «независимо от того, …» = olenemata sellest, kas …'), 3, 24),
       hide(why(purpose(B.transformation('043_p_weigh', 'Kaalu ja vali.', 'Tee kahest lausest üks. Kasuta antud sõnu. Panka ei ole.', [
         ['Mul on vaja liikuda. Samas olen väga väsinud.', 'ühelt poolt … teiselt poolt', 'Ühelt poolt on mul vaja liikuda, teiselt poolt olen väga väsinud.|Ühelt poolt on mul vaja liikuda, teiselt poolt olen ma väga väsinud.'],
         ['Tervisele on tähtis regulaarsus. Pingutuse suurus on vähem tähtis.', 'mitte niivõrd … kuivõrd', 'Tervisele on tähtis mitte niivõrd pingutuse suurus, kuivõrd regulaarsus.'],
@@ -1779,12 +1782,13 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(teach(B.notice('044_p_notice', 'Märka: milleks, et mitte ja mis sellest välja tuleb?', [
-        'Saatest: jalanõud ukse juurde, et mitte hommikul vabandusi otsida · nii väikeselt, et see tundub naeruväärne · uus tegevus muutub loomulikuks · harjumus muutub kohustuseks.',
-        'Kordamine (B1): eesmärk — **selleks**, et + da · et + tingiv: et ma ei **unustaks** · muutus — muutuma + saav kääne: on **muutunud** **loomulikuks**, lülitan **hääletuks**.',
-        'B2: eesmärk eitusega — et **mitte** + da: Panen telefoni teise tuppa, et mitte voodis uudiseid **sirvida**.',
-        'B2: tulemus ja muutus ajas — **nii** …, et … (nii väikeselt, et …) · …, nii et + tulemus · **üha** / järjest + keskvõrre (üha lihtsam) · muutus on **jäänud** püsima.',
-        'Vene keeles: «чтобы не …» = et mitte + da (et mitte unustada); «так …, что …» = nii …, et …; «всё лучше» = üha parem; «стало привычкой» = on muutunud harjumuseks (saav kääne).',
-      ], 'full'), 'Kordamine ühe minutiga (selleks, et; et + tingiv; muutub …ks). Siis B2 samm: eesmärk eitusega (et mitte + da) ja tulemus (nii …, et …; nii et …). Lase õpilasel leida saatest kolm sellist lauset ja öelda: kas see on eesmärk või tulemus? Rõhutatud on vormid, mida õppija plaanis ise kirjutab; ülejäänud vormid on Harjutas.'), 3, 25),
+        'Kordamine (B1): eesmärk → **selleks**, et + da · et + tingiv: et ma ei **unustaks**',
+        'muutus → muutuma + -ks: on **muutunud** **loomulikuks** · lülitan **hääletuks**',
+        'eesmärk eitusega → et **mitte** + da: Panen telefoni teise tuppa, et mitte voodis uudiseid **sirvida**.',
+        'tulemus → **nii** …, et …: nii väikeselt, et see tundub naeruväärne · …, nii et …',
+        'muutus ajas → **üha** / järjest + keskvõrre: üha lihtsam · muutus on **jäänud** püsima',
+        'Vene keeles «чтобы не …» = et mitte + da · «так …, что …» = nii …, et … · «всё лучше» = üha parem',
+      ], 'full'), 'Kordamine ühe minutiga (selleks, et; et + tingiv; muutub …ks). Siis B2 samm: eesmärk eitusega (et mitte + da) ja tulemus (nii …, et …; nii et …). Lase õpilasel leida saatest kolm sellist lauset ja öelda: kas see on eesmärk või tulemus? Rõhutatud on vormid, mida õppija plaanis ise kirjutab; ülejäänud vormid on Harjutas. Kastist välja (ütle suuliselt): saate laused — jalanõud ukse juurde, et mitte hommikul vabandusi otsida; uus tegevus muutub loomulikuks; harjumus muutub kohustuseks; «стало привычкой» = on muutunud harjumuseks (saav kääne).'), 3, 25),
       hide(why(purpose(B.gaps('044_p_plan', 'Eesmärk ja tulemus.', 'Kirjuta lünka üks sobiv sõna või sulgudes oleva sõna õige vorm. Panka ei ole.', [
         'Panen jooksujalanõud õhtul ukse juurde, et [mitte] hommikul vabandusi otsida.',
         'Kõnnin pärast lõunat kümme minutit, [selleks], et pea oleks pärastlõunal selgem.',

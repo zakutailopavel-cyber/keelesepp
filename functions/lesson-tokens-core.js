@@ -85,13 +85,14 @@ function tokenInvoiceParts(invoiceId, invoice = {}) {
     return [{
       index: 0, packageId: tokenPackageId(invoiceId), studentId: invoice.studentId, studentName: invoice.studentName || '',
       subject: invoice.subject || '', tokenCredits: Number(invoice.tokenCredits) || 0, ...(groupFormat(invoice.format) ? { format: 'group' } : {}),
-      amountCents: Number(invoice.amountCents) || 0, priceCents: Number(invoice.lessonPriceCents) || 0, combined: false,
+      // a discounted package („Mitme kursuse soodustus”): the lesson price really paid
+      amountCents: Number(invoice.amountCents) || 0, priceCents: Number(invoice.netLessonPriceCents) || Number(invoice.lessonPriceCents) || 0, combined: false,
     }];
   }
   return invoice.cardParts.map((part, index) => ({
     index, packageId: tokenPartPackageId(invoiceId, index), studentId: part.studentId, studentName: part.studentName || '',
     subject: part.subject || '', tokenCredits: Number(part.tokenCredits) || 0, ...(groupFormat(part.format) ? { format: 'group' } : {}),
-    amountCents: Number(part.amountCents) || 0, priceCents: Number(part.priceCents) || 0, combined: true,
+    amountCents: Number(part.amountCents) || 0, priceCents: Number(part.netPriceCents) || Number(part.priceCents) || 0, combined: true,
   }));
 }
 

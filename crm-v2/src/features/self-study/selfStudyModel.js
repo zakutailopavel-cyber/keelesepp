@@ -18,23 +18,46 @@ const pct = (assignment) => {
   return null;
 };
 
-// { `${lessonId}|${phase}`: { status: 'done' | 'started', pct, assignment } } — a done sheet wins over an open one
+// { `${lessonId}|${phase}`: { status: 'done' | 'started', pct, assignment, retry } } — a done sheet wins over an open
+// one; of several done copies (a sheet done again, „Õpi ise” 2026-12-13) the BEST result counts; `retry` = the newest
+// open copy of a sheet already done (a new try begun and not finished yet), else null
 export function progressMap(assignments = []) {
   const map = {};
+  const retries = {};
+  const stamp = (item) => Date.parse(item.assignedAt || '') || 0;
   for (const assignment of assignments) {
     const phase = phaseOf(assignment);
     if (!assignment.lessonId || !phase) continue;
     const key = `${assignment.lessonId}|${phase}`;
     const done = assignment.status === 'done' || Boolean(assignment.completedAt);
     const entry = { status: done ? 'done' : 'started', pct: done ? pct(assignment) : null, assignment };
-    if (!map[key] || (done && map[key].status !== 'done')) map[key] = entry;
+    if (!done && (!retries[key] || stamp(assignment) >= stamp(retries[key]))) retries[key] = assignment;
+    const before = map[key];
+    if (!before || (done && before.status !== 'done') || (done && (entry.pct ?? -1) > (before.pct ?? -1))) map[key] = entry;
   }
+  for (const [key, entry] of Object.entries(map)) entry.retry = entry.status === 'done' ? retries[key] || null : null;
   return map;
 }
 
 export function lessonProgress(lessonId, map) {
   const phases = PHASES.map((phase) => ({ ...phase, ...(map[`${lessonId}|${phase.key}`] || { status: 'none', pct: null }) }));
   return { phases, done: phases.filter((phase) => phase.status === 'done').length };
+}
+
+// „Õpi ise” one lesson at a time (owner 2026-12-13, mockup „Да”): the next lesson opens when this one is done —
+// its three sheets submitted and the mean of the automatically scored ones (pct not null) at least PASS_PCT. Unscored
+// sheets (writing, speaking) count once submitted; no scored sheet at all → submitted is enough.
+export const PASS_PCT = 70;
+
+/** → { phases, submitted (all three done), pct (mean of the scored done sheets or null), passed, weakest (the scored
+ *  done phase with the lowest result, for „Tee uuesti”, or null) } */
+export function lessonResult(lessonId, map) {
+  const { phases, done } = lessonProgress(lessonId, map);
+  const scored = phases.filter((phase) => phase.status === 'done' && phase.pct !== null && phase.pct !== undefined);
+  const mean = scored.length ? Math.round(scored.reduce((sum, phase) => sum + phase.pct, 0) / scored.length) : null;
+  const submitted = done === PHASES.length;
+  const weakest = scored.reduce((low, phase) => (!low || phase.pct < low.pct ? phase : low), null);
+  return { phases, submitted, pct: mean, passed: submitted && (mean === null || mean >= PASS_PCT), weakest };
 }
 
 // a sheet the learner really began: done, in progress or with answers. A sheet the teacher assigned and he never opened
@@ -78,6 +101,30 @@ export function openedCourse(modules = [], map = {}, held = new Set(), next = nu
     .map((module) => ({ ...module, lessons: module.lessons.filter((lesson) => passed(lesson) || sheets(lesson).length).map((lesson) => ({ ...lesson, passed: passed(lesson) })) }))
     .filter((module) => module.lessons.length);
   return { modules: opened, nextLocked: Boolean(next) && !sheets(next).length };
+}
+
+/**
+ * „Minu kursus” for a self-study card (owner 2026-12-13): one lesson at a time. A lesson is done when held with the
+ * teacher or lessonResult().passed. `next` = the first main-line lesson (id ends in a number) not done. Open: the done
+ * lessons (for review), `next`, every lesson with a sheet already (given by the teacher out of order or begun before —
+ * work once begun never closes) and the side modules (as before). Every other lesson is locked.
+ * → { modules: [{ ...module, lessons: [{ ...lesson, passed (may open its sheets), locked, done, result }] }], next }
+ */
+export function selfStudyCourse(modules = [], map = {}, held = new Set()) {
+  const all = modules.flatMap((module) => module.lessons);
+  const line = all.filter(isMainLine);
+  const isDone = (lesson) => held.has(lesson.id) || lessonResult(lesson.id, map).passed;
+  const next = (line.length ? line : all).find((lesson) => !isDone(lesson)) || null;
+  const hasSheet = (lesson) => PHASES.some((phase) => map[`${lesson.id}|${phase.key}`]);
+  const view = modules.map((module) => ({
+    ...module,
+    lessons: module.lessons.map((lesson) => {
+      const done = isDone(lesson);
+      const open = done || lesson.id === next?.id || hasSheet(lesson) || (line.length > 0 && !isMainLine(lesson));
+      return { ...lesson, passed: open, locked: !open, done, result: lessonResult(lesson.id, map) };
+    }),
+  }));
+  return { modules: view, next };
 }
 
 // a course lesson held with the teacher (Live Classroom, the calendar topic) counts as done like its three sheets

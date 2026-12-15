@@ -223,3 +223,8 @@
     flex-direction: column;
   }
 }
+
+/* a paid mark that no longer matches the work (audit 2026-12-14): top-up / overpaid stand apart from „Makstud” */
+.payroll-payouts-bar > span.payroll-payouts-bar__alert strong {
+  color: var(--danger-text);
+}

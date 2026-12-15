@@ -269,3 +269,20 @@ describe('one order with „Ülesanded” (homework/taskPath.js, owner 2026-11-1
     expect(task.to).toBe('/student/harjuta?kaardid=w');
   });
 });
+
+describe('a self-study card names the same next lesson as „Minu kursus” (owner 2026-12-13)', () => {
+  const today = '2026-12-13';
+  it('nextStep and the „Kursus” step show the course next lesson, not an old open copy of another lesson', () => {
+    const assignments = [{ id: 'old', source: 'self_study', status: 'new', lessonId: 'b1b2-009', lessonTitle: 'Vana tund' }];
+    const courseNext = { id: 'b1b2-002', title: 'Pere', number: 2, begun: false };
+    expect(nextStep({ today, assignments, courseNext })).toMatchObject({ key: 'self-study', title: '2. Pere', button: 'Alusta' });
+    expect(nextStep({ today, assignments, courseNext: { ...courseNext, begun: true } })).toMatchObject({ button: 'Jätka' });
+    const course = todaySteps({ today, assignments, selfStudent: true, courseNext }).steps.find((step) => step.key === 'course');
+    expect(course.detail).toBe('2. Pere');
+  });
+  it('the course all done (null) → no self-study step; unknown (undefined) → as before', () => {
+    const assignments = [{ id: 'old', source: 'self_study', status: 'new', lessonTitle: 'Vana tund' }];
+    expect(nextStep({ today, assignments, courseNext: null }).key).toBe('done');
+    expect(nextStep({ today, assignments }).title).toBe('Vana tund');
+  });
+});
