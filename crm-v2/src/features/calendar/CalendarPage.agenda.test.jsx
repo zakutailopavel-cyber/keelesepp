@@ -4,6 +4,10 @@ import { afterEach, beforeEach, vi } from 'vitest';
 import CalendarPage from './CalendarPage.jsx';
 import { shiftDate, startOfWeek, toIsoDate } from './calendarView.js';
 
+// owner 2026-12-13: a one-tap „Toimunud” asks the teacher's note first (askLessonNote → the browser prompt in tests)
+const NOTE = 'Tegime: partitiiv ja lugemine.';
+beforeEach(() => { globalThis.prompt = () => NOTE; });
+
 // the phone calendar (≤ 760 px): the agenda's inline „Toimus ✓ / Puudus ▾” (owner 2026-11-09)
 const auth = vi.hoisted(() => ({ user: null }));
 vi.mock('../../app/AuthContext.jsx', () => ({

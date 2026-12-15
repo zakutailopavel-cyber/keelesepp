@@ -28,6 +28,8 @@ describe('lesson handoff', () => {
   });
 });
 
+const NOTE = 'Tegime: partitiiv ja lugemine.';
+
 describe('LessonEndPanel: closing the lesson', () => {
   const invitation = { id: 'inv-1', studentId: 's1', studentName: 'Mari' };
   const base = (extra = {}) => ({
@@ -48,10 +50,15 @@ describe('LessonEndPanel: closing the lesson', () => {
     await waitFor(() => expect(props.homeworkService.createFromLesson).toHaveBeenCalledWith(expect.objectContaining({ task: 'Lõpeta tööleht „Minu päev”', worksheet: { id: 'w1', title: 'Minu päev' }, due: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) })));
     expect(await screen.findByText('Kodutööks antud ✓')).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: /Märgi tund kalendris toimunuks/ })).toBeChecked();
-    fireEvent.change(screen.getByLabelText(/Sõnum õpilasele/), { target: { value: 'Tubli!' } });
+    // a held mark needs the note (owner 2026-12-13): without it the lesson does not end
+    fireEvent.change(screen.getByLabelText(/sõnum õpilasele/i), { target: { value: 'Tubli!' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Saada kokkuvõte ja lõpeta tund' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Märkus on kohustuslik.');
+    expect(props.onEnd).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText(/sõnum õpilasele/i), { target: { value: 'Tubli! Kodus harjuta sagedust.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Saada kokkuvõte ja lõpeta tund' }));
     await waitFor(() => expect(props.onEnd).toHaveBeenCalled());
-    expect(props.saveHandoff).toHaveBeenCalledWith(KEY, { notes: 'Tubli!', lessonIds: ['b1-1', 'b1-2'] });
+    expect(props.saveHandoff).toHaveBeenCalledWith(KEY, { notes: 'Tubli! Kodus harjuta sagedust.', lessonIds: ['b1-1', 'b1-2'] });
   });
 
   it('does not mark the lesson when the teacher unticks it or the room did not start from the calendar', async () => {
@@ -65,6 +72,7 @@ describe('LessonEndPanel: closing the lesson', () => {
     const loose = base({ lessonKey: '' });
     render(<LessonEndPanel {...loose} />);
     expect(screen.getByRole('checkbox', { name: /Tund ei olnud kalendris/ })).toBeChecked();
+    fireEvent.change(screen.getByLabelText(/sõnum õpilasele/i), { target: { value: NOTE } });
     fireEvent.click(screen.getByRole('button', { name: 'Lõpeta ilma kokkuvõtteta' }));
     expect(loose.saveHandoff).toHaveBeenCalledWith(expect.stringMatching(/^student:s1\|\d{4}-\d{2}-\d{2}$/), expect.anything());
   });
@@ -85,6 +93,7 @@ describe('LessonEndPanel: closing the lesson', () => {
     render(<LessonEndPanel {...props} />);
     const keep = screen.getByRole('checkbox', { name: /Jäta õpilasele tunni tahvel \(Tund 4\.11\)/ });
     expect(keep).toBeChecked();
+    fireEvent.change(screen.getByLabelText(/sõnum õpilasele/i), { target: { value: NOTE } });
     fireEvent.click(screen.getByRole('button', { name: 'Saada kokkuvõte ja lõpeta tund' }));
     expect(await screen.findByText(/tahvli koopiat ei saanud salvestada \(Võrk puudub\)/)).toBeInTheDocument();
     expect(props.onEnd).not.toHaveBeenCalled();
@@ -100,6 +109,7 @@ describe('LessonEndPanel: closing the lesson', () => {
     const props = base({ lessonKey: KEY, boardCopies: { save } });
     render(<LessonEndPanel {...props} />);
     fireEvent.click(screen.getByRole('checkbox', { name: /Jäta õpilasele tunni tahvel \(Tahvel\)/ }));
+    fireEvent.change(screen.getByLabelText(/sõnum õpilasele/i), { target: { value: NOTE } });
     fireEvent.click(screen.getByRole('button', { name: 'Lõpeta ilma kokkuvõtteta' }));
     expect(props.onEnd).toHaveBeenCalled();
     expect(save).not.toHaveBeenCalled();

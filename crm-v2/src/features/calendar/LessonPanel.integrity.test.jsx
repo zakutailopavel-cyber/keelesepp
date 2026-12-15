@@ -73,6 +73,10 @@ it('„Kooli kulul” is the fourth way to close an unmarked lesson (admin), wit
   const confirm = screen.getByRole('button', { name: 'Tund toimus kooli kulul' });
   expect(confirm).toBeDisabled();
   fireEvent.change(screen.getByLabelText(/Põhjus/), { target: { value: 'õpetaja hilines' } });
+  // a held lesson, also on the school's account, carries the teacher's note (owner 2026-12-13)
+  fireEvent.click(confirm);
+  expect(onDone).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByRole('textbox', { name: /Märkus/ }), { target: { value: 'Tegime: partitiiv ja lugemine.' } });
   fireEvent.click(confirm);
   await waitFor(() => expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ status: 'Toimunud', schoolCoveredReason: 'õpetaja hilines' })));
 });

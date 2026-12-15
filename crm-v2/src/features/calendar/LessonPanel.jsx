@@ -11,6 +11,11 @@ import DeviceCheckNotice from '../device-check/DeviceCheckNotice.jsx';
 import GroupDeviceCheckNotice from '../device-check/GroupDeviceCheckNotice.jsx';
 import ClassroomRecordButton from '../lesson-recording/ClassroomRecordButton.jsx';
 import { holidayFor, holidayLine } from './schoolHolidays.js';
+import LessonNoteField from './LessonNoteField.jsx';
+import { isLessonNoteReady } from './lessonNote.js';
+
+// the panel puts the cursor in the note on a computer; on a phone the keyboard would cover the panel when it is only looked at
+const finePointer = () => { try { return Boolean(globalThis.matchMedia?.('(pointer: fine)').matches); } catch { return false; } };
 
 const STATUS_LABEL = { Toimunud: 'Toimunud', Puudus_eta: 'Puudus (ei teatanud)', Puudus_p: 'Puudus (teatas ette)', Planeeritud: 'Planeeritud' };
 
@@ -82,6 +87,8 @@ export default function LessonPanel({ item, notice = '', history = [], catalog, 
   const [substitute, setSubstitute] = useState(null);
   // editing the topic and the note of a marked lesson: { pick, notes } or null
   const [editing, setEditing] = useState(null);
+  // „Tund toimus” was tapped without the note (owner 2026-12-13): the field shows what is missing
+  const [noteTried, setNoteTried] = useState(false);
   useEffect(() => {
     if (!item?.occurrenceId) return;
     try {
@@ -98,6 +105,8 @@ export default function LessonPanel({ item, notice = '', history = [], catalog, 
   const last = history.find((lesson) => lesson.id !== item.lessonRecordId && (lesson.date < item.occurrenceDate || (lesson.date === item.occurrenceDate && !item.lessonRecordId)));
   const record = item.record;
   const save = async (status, schoolCoveredReason = '') => {
+    // a new „Toimunud” needs the teacher's note (lessonNote.js); an absence does not
+    if (status === 'Toimunud' && !isLessonNoteReady(notes)) { setNoteTried(true); document.getElementById(`lp-note-${item.occurrenceId}`)?.querySelector('textarea')?.focus(); return; }
     const ok = await (status === 'Toimunud'
       ? onDone({ status, ...topicFromPick(catalog, topic, notes), topicSource: TOPIC_SOURCE.PANEL, homework, ...(schoolCoveredReason ? { schoolCoveredReason } : {}) })
       : onDone({ status, ...topicFromPick(null, {}, notes), topic: '', homework: null }));
@@ -204,7 +213,7 @@ export default function LessonPanel({ item, notice = '', history = [], catalog, 
               <p className="lp-hint">{chosen || topic.module ? <>Õpilane ja lapsevanem näevad: <b>{topicLine(topicFromPick(catalog, topic))}</b></> : <>Teemata tund salvestub kui <b>„{INDIVIDUAL_TOPIC}”</b>.</>}{chosen || topic.level ? <> · <button type="button" className="link-button" onClick={() => setPicked({ level: '', module: '', lessonId: '' })}>Ilma teemata</button></> : null}</p>
             </>
           )}
-          <label className="lp-notes"><span>Märkus (näeb ka õpilane ja lapsevanem)</span><textarea rows={2} maxLength={1000} placeholder="Nt: harjutasime partitiivi, kooli kodutöö matemaatikas…" value={notes} onChange={(event) => setNotes(event.target.value)} /></label>
+          <div id={`lp-note-${item.occurrenceId}`}><LessonNoteField value={notes} onChange={setNotes} showError={noteTried} autoFocus={!draft?.notes && finePointer()} /></div>
           {notes.trim() || picked || homework ? <p className="lp-hint lp-draft">Mustand on selles brauseris alles ka akna sulgemisel. Õpilane näeb märkust pärast „Tund toimus”.</p> : null}
           <HomeworkPicker library={library} value={homework} onChange={setHomework} />
           </>}

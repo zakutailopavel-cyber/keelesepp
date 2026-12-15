@@ -9,6 +9,7 @@ import { toIsoDate } from './calendarView.js';
 import { EXCLUSION_REASONS, actionError, groupByDay, seriesEndDate, startLabel, summarizeUnmarked } from './unmarkedLessons.js';
 import { onLessonMarked } from './lessonActions.js';
 import { useEntityChanged } from '../../components/entityDrawer/useEntityChanged.js';
+import { askLessonNote } from './LessonNoteHost.jsx';
 import QuickMarkButtons, { MarkUndoToast } from './QuickMarkButtons.jsx';
 import { MARK_LABELS, useMarkUndo } from './quickMark.js';
 import { financeApi } from '../../services/firebase/financeApi.js';
@@ -118,16 +119,20 @@ export default function UnmarkedLessonsPage({ repository = unmarkedLessonsServic
 
   const label = (item, status) => `${item.studentName || 'Õpilane'} ${dayLabel(item.occurrenceDate)}: ${MARK_LABELS[status] || status}`;
   // one mark through the calendar's own path; → the record (or null on an error, which is shown)
-  async function markOne(item, status) {
-    const record = await repository.mark(item, user, status, { lessons: state.data?.lessons });
+  // a „Toimunud” carries the teacher's note (lessonNote.js), asked before; an absence needs none
+  async function markOne(item, status, notes = '') {
+    const record = await repository.mark(item, user, status, { lessons: state.data?.lessons, ...(status === 'Toimunud' ? { notes } : {}) });
     setDone((current) => new Map(current).set(item.occurrenceId, label(item, status)));
     return record;
   }
   async function mark(item, status) {
+    // owner 2026-12-13: a held lesson needs the note first; cancelling the note marks nothing
+    const notes = status === 'Toimunud' ? await askLessonNote(item) : '';
+    if (status === 'Toimunud' && notes == null) return;
     setBusy(`${item.occurrenceId}|${status}`);
     setError('');
     try {
-      const record = await markOne(item, status);
+      const record = await markOne(item, status, notes);
       const unmark = async () => {
         await repository.unmark(record, user, { recurring: item.recurring });
         setDone((current) => { const next = new Map(current); next.delete(item.occurrenceId); return next; });
@@ -160,8 +165,11 @@ export default function UnmarkedLessonsPage({ repository = unmarkedLessonsServic
     setError('');
     setBulkRun({ done: 0, total: list.length });
     for (const [index, item] of list.entries()) {
+      // every lesson its own note (owner 2026-12-13): „Loobu” on one stops the run, the ones marked stay
+      const notes = await askLessonNote(item);
+      if (notes == null) break;
       try {
-        await markOne(item, 'Toimunud');
+        await markOne(item, 'Toimunud', notes);
       } catch (problem) {
         setError(`${item.studentName || 'Õpilane'} ${dayLabel(item.occurrenceDate)}: ${actionError(problem, 'Märkimine ebaõnnestus.')} Ülejäänud jäid märkimata.`);
         break;

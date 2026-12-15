@@ -1,8 +1,12 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { vi } from 'vitest';
+import { vi, beforeEach } from 'vitest';
 import { BalancePanel, CallsPanel, HomeworkPanel, LeadsPanel, TodayTimeline } from './TodayPanel.jsx';
 import { todayLessons } from './todayModel.js';
+
+// owner 2026-12-13: a one-tap „Toimunud” asks the teacher's note first (askLessonNote → the browser prompt in tests)
+const NOTE = 'Tegime: partitiiv ja lugemine.';
+beforeEach(() => { globalThis.prompt = () => NOTE; });
 
 const events = ['08:00', '09:00', '12:30', '13:00', '14:00', '15:00', '16:00'].map((time, index) => ({ id: `e${index}`, date: '2026-11-04', time, duration: 45, studentId: `s${index}`, studentName: `Õpilane ${index}`, teacher: 'Kati', online: index === 2, status: 'Planeeritud' }));
 const lessons = todayLessons({ events, today: '2026-11-04', now: '12:40' });

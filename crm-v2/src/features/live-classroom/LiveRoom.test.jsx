@@ -223,10 +223,10 @@ describe('LiveRoom lesson end', () => {
     expect(await within(drawer).findByText('kass')).toBeInTheDocument();
     expect(within(drawer).queryByText(/vana/)).toBeNull();
     expect(await within(drawer).findByText('Korda sõnu')).toBeInTheDocument();
-    fireEvent.change(within(drawer).getByLabelText(/Sõnum õpilasele/), { target: { value: 'Tubli!' } });
+    fireEvent.change(within(drawer).getByLabelText(/sõnum õpilasele/i), { target: { value: 'Tubli! Kodus korda sõnu.' } });
     fireEvent.click(within(drawer).getByRole('button', { name: 'Saada kokkuvõte ja lõpeta tund' }));
     await waitFor(() => expect(props.onEndLesson).toHaveBeenCalledWith({ confirmed: true, endMark: 'held' }));
-    expect(summaryService.save).toHaveBeenCalledWith(expect.objectContaining({ note: 'Tubli!', pages: [{ id: 'p1', title: 'Tund 1' }], subject: 'Inglise keel', invitation: expect.objectContaining({ id: 'inv-1' }) }));
+    expect(summaryService.save).toHaveBeenCalledWith(expect.objectContaining({ note: 'Tubli! Kodus korda sõnu.', pages: [{ id: 'p1', title: 'Tund 1' }], subject: 'Inglise keel', invitation: expect.objectContaining({ id: 'inv-1' }) }));
     // „Tunni tahvlid”: the lesson page is copied read-only onto the student's board
     expect(boardCopies.save).toHaveBeenCalledWith(expect.objectContaining({ studentId: 's-1', sourceRoot: 'whiteboards', sourceId: 's-1', lessonKey: 'inv-1', pages: [{ id: 'p1', title: 'Tund 1' }] }));
   });
@@ -236,6 +236,7 @@ describe('LiveRoom lesson end', () => {
     const props = renderRoom('teacher', services(), { summaryService, wordsService: { subscribeForStudent: vi.fn(() => vi.fn()) }, homeworkService: { listForLesson: vi.fn(async () => []) } });
     fireEvent.click(screen.getByRole('button', { name: 'Rohkem' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Lõpeta tund' }));
+    fireEvent.change(await screen.findByLabelText(/sõnum õpilasele/i), { target: { value: 'Tegime: partitiiv ja lugemine.' } });
     fireEvent.click(await screen.findByRole('button', { name: 'Saada kokkuvõte ja lõpeta tund' }));
     expect(await screen.findByText(/Võrk puudub\. Võid tunni lõpetada ka ilma kokkuvõtteta/)).toBeInTheDocument();
     expect(props.onEndLesson).not.toHaveBeenCalled();

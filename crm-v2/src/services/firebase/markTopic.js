@@ -5,6 +5,7 @@
 // markTopicFields), with topicSource 'suggested'. A read that fails never blocks the mark: it is written without a
 // topic, as before.
 import { buildTopicCatalog, markHistory, markTopicFields } from '../../features/calendar/lessonTopic.js';
+import { LessonNoteMissing, isLessonNoteReady } from '../../features/calendar/lessonNote.js';
 import { libraryService } from './library.js';
 import { lessonsService } from './lessons.js';
 import { studentsService } from './students.js';
@@ -43,7 +44,11 @@ export async function oneTapMarkFields(item, user, { status = 'Toimunud', lesson
   }
 }
 
-// the mark itself through the calendar's path (lessons.completeFromSchedule)
-export async function markHeldWithTopic(item, user, { status = 'Toimunud', lessons, deps } = {}) {
-  return lessonsService.completeFromSchedule(item, user, await oneTapMarkFields(item, user, { status, lessons, deps }));
+// the mark itself through the calendar's path (lessons.completeFromSchedule). A „Toimunud” carries the teacher's note
+// (owner 2026-12-13, features/calendar/lessonNote.js): without one nothing is written (the caller asks with
+// askLessonNote first); an absence needs none.
+export async function markHeldWithTopic(item, user, { status = 'Toimunud', lessons, deps, notes = '' } = {}) {
+  if (status === 'Toimunud' && !isLessonNoteReady(notes)) throw new LessonNoteMissing();
+  const fields = await oneTapMarkFields(item, user, { status, lessons, deps });
+  return lessonsService.completeFromSchedule(item, user, status === 'Toimunud' ? { ...fields, notes: String(notes).trim() } : fields);
 }

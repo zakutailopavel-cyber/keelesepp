@@ -1,0 +1,17 @@
+/* the teacher's note on a held lesson (lessonNote.js): one field, sentence starters, the hint */
+.lnote { display: grid; gap: 6px; align-content: start; }
+.lnote__req { font-weight: 700; color: var(--green-text); }
+.lnote__starters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lnote__starters button { min-height: 32px; border: 1px solid #d6dde5;border:1px solid light-dark(#d6dde5,#363f48); border-radius: var(--radius-pill); background: #eef1ff;background:light-dark(#eef1ff,#1a2140); color: #2a3fc0;color:light-dark(#2a3fc0,#93a6ff); padding: 4px 12px; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+.lnote__starters button:hover { background: #dfe5ff;background:light-dark(#dfe5ff,#232c55); }
+.lnote__hint { margin: 0; font-size: .8rem; color: var(--gray-500); }
+.lnote__hint.is-wrong { color: #b42318;color:light-dark(#b42318,#f97066); font-weight: 700; }
+.lnote.is-wrong textarea { border-color: #f04438; }
+.lnote__count { font-weight: 400; }
+.lnote-dialog form { display: grid; gap: 10px; align-content: start; }
+.lnote-dialog__who { margin: 0; color: var(--gray-600); }
+@media (max-width: 600px) { .lnote__starters button { min-height: 40px; } }
+/* self-contained where the calendar's styles are not loaded (Live „Lõpeta tund”, the dialog on other pages) */
+.lnote .lp-notes { display: grid; gap: 4px; font-size: .78rem; font-weight: 700; color: var(--gray-500); }
+.lnote .lp-notes textarea { border: 1.5px solid #d6dde5;border:1.5px solid light-dark(#d6dde5,#363f48); border-radius: var(--radius-md, 10px); padding: 8px 10px; font: inherit; font-size: .95rem; font-weight: 400; color: #14243a;color:light-dark(#14243a,#cfd9e6); background: var(--surface, #fff); resize: vertical; }
+.lnote.is-wrong .lp-notes textarea { border-color: #f04438; }
