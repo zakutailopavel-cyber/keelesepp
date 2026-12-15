@@ -1,3 +1,10 @@
+## 2026-12-13 — Lünkade kaart: grammatika ja pildid (agent/lunkade-kaart)
+
+- Main kontrollitud: c1b3aad (2026-12-13). Haru `agent/lunkade-kaart`, draft-PR. Roll metoodik. Ainult analüüs: kursuste sisu, kood, reeglid ja functions muutmata.
+- Uus fail `docs/review/lunkade-kaart/LUNKADE_KAART.md`: 63 grammatikateemat (Harno A2–C1 + meie standard) × kursused a2/b1/b2/c1 — seletus, skeem, harjutus, kordus; TOP-15 lünka; pildid 1095 lehel (294 pilti, 0 katkist, 0 kaunistust, 41 pildita õppetundi); TOP-10 pikka reeglikasti tabeli/skeemi jaoks; soovitatud järjekord ja ülesanded `opetaja-eesti`-le.
+- Peamised leiud: 62 skeemist ükski pole töölehel; A2-s puuduvad umbisikuline ja tingiv kõneviis (`grammarPlan.js` näitab neid ekslikult osaliselt olemas); B2 reeglikastid 64 × ≥ 100 sõna.
+- Kontrollid: kursuste lehed ehitatud `registry.js` `moduleSheets` kaudu (a2 290, b1 260, b2 259, c1 286 lehte, vigadeta); `node tools/course-audit/method-v6.mjs --course b1 --module 17` → järeltöö 0 (tööriista kontroll). Analüüsiskript on ühekordne, PR-is pole.
+- Järgmine ohutu samm: omanik loeb kaardi §5 ja otsustab, kas alustada punktist 1 (skeem töölehele — makett) või 2 (`grammarPlan.js` parandus).
 ## 2026-12-14 — grammarPlan aus: A2 umbisikuline ja tingiv ei ole kaetud (agent/grammarplan-aus)
 
 - Main kontrollitud: c0d85aa (2026-12-14). Haru `agent/grammarplan-aus`, draft-PR. Roll arendaja. Allikas: lünkade kaart (PR 1735), süsteemne lünk 3.
