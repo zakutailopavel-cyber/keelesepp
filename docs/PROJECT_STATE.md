@@ -9,6 +9,15 @@
 - Järgmine ohutu samm: kontrollija vaatab üle PR 1728, siis selle PR-i; omanik vaatab ekraanipildid.
 
 
+### 2026-12-15 — „Salvesta Meet-tund”: Google Meeti tunni salvestus (haru `agent/meet-salvestus`)
+
+- Omaniku soov 2026-12-15 („А можно запись урока чтобы и в Гугл мит была?”, makett → „Да”). Tunnikaardil (kalender) tänase tunni juures teine nupp „Salvesta Meet-tund” kõrval „Salvesta tund klassis” — ainult arvutis Chrome'is/Edge'is (`canRecordMeet`: `getDisplayMedia`, mitte mobiil) ja õpilase nõusolekuga.
+- `classroomRecorder.startMeet`: `getDisplayMedia` (õpetaja valib Meeti vahelehe + „Jaga ka vahelehe heli”; video rada ei salvestata) + oma mikrofon (`MEET_MIC_AUDIO`, kajasummutusega). Kaks rada nagu Live-ruumis: `teacher` (mikrofon) ja `student` (Meeti vahelehe heli), 5-min failid `lessonRecordings/{id}/teacher_NNN.webm` / `student_NNN.webm`. Ilma vahelehe helita ei alga midagi (selge juhis). Jagamise lõpp / mikrofoni katkemine → hoiatus. Kaks helitugevuse riba ja „Meetist ei tule heli” 45 s vaikuse järel.
+- Dokument: `mode: 'meet'`, `tracks: ['teacher','student']`, id `class_<studentId>_<ms>`, `studentUid` tühi (õpilane ega vanem ei näe). Kooli Mac transkribeerib nagu Live-tunni (radade nimed samad); õpetaja hääleprofiil võtab ka Meeti `teacher` raja.
+- `firestore.rules`: `lessonRecordings` create lubab `mode == 'meet'` täpselt radadega `['teacher','student']` (muu nagu klassitunnil). Emulaatori test +3 kontrolli.
+- Kontrollid: vitest lesson-recording + calendar + services/firebase 788/788, eslint 0 viga, `npm run build` OK. Reeglid: rules-size-probe + prod deploy enne release'i (DEPLOY_LEDGER).
+- Piirang: Safari/telefon ei oska vahelehe heli jagada — seal nuppu pole. Järgmine samm: omanik proovib ühes Meeti tunnis ja vaatab, kas mõlemad hääled on tekstis.
+
 ### 2026-12-15 — Palk: juurdemakse ja ülemakse eraldi (haru `agent/palk-juurdemaks`)
 
 - `main` kontrollitud: 94cb7dd (2026-12-15).

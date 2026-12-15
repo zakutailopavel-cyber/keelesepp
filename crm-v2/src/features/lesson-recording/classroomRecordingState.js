@@ -8,6 +8,9 @@ export const clock = (ms) => { const s = Math.floor(ms / 1000); return `${Math.f
 
 export const IDLE = Object.freeze({
   status: 'idle', // idle | starting | recording | stopping
+  mode: 'classroom', // classroom (one room microphone) | meet (own microphone + the Meet tab's sound, owner 2026-12-15)
+  levels: null, // meet: { teacher, student } loudness 0–1 while recording
+  studentQuiet: false, // meet: no sound from the Meet tab for a while
   recordingId: '',
   studentId: '',
   studentName: '',
