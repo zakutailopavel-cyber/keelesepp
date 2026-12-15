@@ -9,6 +9,12 @@
 - Järgmine ohutu samm: kontrollija vaatab üle PR 1728, siis selle PR-i; omanik vaatab ekraanipildid.
 
 
+### 2026-12-15 — Live: õpilase oma „Lahku” ei ole enam veateade (haru `agent/live-lahku-teade`)
+
+- clientErrors 7 päeva: 11× „student room closed (route lost ?invitation)” 9 õpilaselt, 0× „student room restored”. Põhjus: õpilase oma nupp „Lahku tunniruumist” tühjendab aadressi meelega, aruanne pidas seda kaotatud ruumiks — päris kaotused olid valehäirete sees peidus.
+- `LiveClassroomPage.jsx`: aruannet ei saadeta, kui ruumist lahkuti oma nupuga (`leftByChoice`) ja aadressil pole `?invitation`. Test kontrollib (ilma paranduseta punane).
+- Kontrollid: LiveClassroomPage.test 16/16. Järgmine samm: nädala pärast vaadata clientErrors — kas „route lost” jääb alles (siis päris viga).
+
 ### 2026-12-15 — Palk: juurdemakse ja ülemakse eraldi (haru `agent/palk-juurdemaks`)
 
 - `main` kontrollitud: 94cb7dd (2026-12-15).
