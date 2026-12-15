@@ -9,6 +9,11 @@
 - Järgmine ohutu samm: kontrollija vaatab üle PR 1728, siis selle PR-i; omanik vaatab ekraanipildid.
 
 
+### 2026-12-15 — Sõna puudutus: üks kordus pärast aegumist (haru `agent/sona-kordus`)
+
+- clientErrors 7 päeva: 9× „word tap lookup failed: Keeletööriist ei vastanud õigel ajal.” 7 õpilaselt Live-tunnis. Server vastab `/own-word`-ile ~5 s jooksul, brauser ootab 8 s → need olid `languageApi` külmkäivitused.
+- `languageTools.checkOwnWord`: aegumise korral üks kordus 10 s ajapiiriga (server on siis soe); muid vigu ei korrata. Uus `languageTools.test.js` (2 testi). board + vocabulary + test 336/336, eslint 0.
+- Järgmine samm: nädala pärast clientErrors — kui ajaületusi jääb, kaaluda `languageApi` `minInstances: 1` (kulu, omaniku otsus).
 ### 2026-12-15 — Live: õpilase oma „Lahku” ei ole enam veateade (haru `agent/live-lahku-teade`)
 
 - clientErrors 7 päeva: 11× „student room closed (route lost ?invitation)” 9 õpilaselt, 0× „student room restored”. Põhjus: õpilase oma nupp „Lahku tunniruumist” tühjendab aadressi meelega, aruanne pidas seda kaotatud ruumiks — päris kaotused olid valehäirete sees peidus.
