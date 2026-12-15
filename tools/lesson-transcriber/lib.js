@@ -205,11 +205,13 @@ function inHoursWindow(date, window) {
 }
 
 // A 5-minute file that ffmpeg cannot open (a cut-off or empty webm: „invalid as first byte of an EBML number”,
-// „Invalid data found”, „End of file”) — production 2026-10-19 and 2026-12-08: one such file failed the whole lesson
+// „Invalid data found”, „moov atom not found”) — production 2026-10-19 and 2026-12-08: one such file failed the whole lesson
 // (45 and 23 files). Such a file is skipped; any other error (network, whisper) still fails the run as before.
 function isBrokenAudio(err) {
   const text = String(err?.stderr || '') + String(err?.message || err || '');
-  return /ffmpeg/i.test(text) && /EBML|Invalid data found|Error opening input|End of file|moov atom not found/i.test(text);
+  // only the file's own content: a local problem (no permission, missing file, full disk) is not „broken audio”
+  if (/Permission denied|No such file|No space left/i.test(text)) return false;
+  return /ffmpeg/i.test(text) && /EBML|Invalid data found|moov atom not found/i.test(text);
 }
 
 module.exports = {

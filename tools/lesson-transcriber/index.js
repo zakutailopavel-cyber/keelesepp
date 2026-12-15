@@ -207,8 +207,9 @@ async function transcribe(rec) {
         log('broken audio skipped', rec.id, seg.path);
       }
     }
-    // every file broken: nothing to show, fail as before
-    if (left.length && skipped.length === left.length && !(rec.rawLines || []).length) throw new Error(`all ${skipped.length} audio files broken`);
+    // every file broken (now or already during the lesson): nothing to show, fail as before
+    const allSkipped = new Set([...(rec.skippedSegments || []), ...skipped]);
+    if (allSkipped.size && !lines.length && allSkipped.size >= (rec.segments || []).length) throw new Error(`all ${allSkipped.size} audio files broken`);
     const transcript = mergeDialogue(lines);
     // a classroom lesson: how its voices were told apart (speakerConfidence 'low' = no teacher profile, check by ear)
     const voices = notes.length ? diarize.diarizationSummary(rec.diarization, notes, diarize.embeddingModelName()) : null;
@@ -216,7 +217,7 @@ async function transcribe(rec) {
     await rec.ref.update({
       ...(voices ? { diarization: voices, speakerConfidence: voices.speakerConfidence } : {}),
       rawLines: lines, doneSegments: (rec.segments || []).map((seg) => seg.path),
-      ...(skipped.length ? { skippedSegments: skipped } : {}),
+      ...(skipped.length ? { skippedSegments: admin.firestore.FieldValue.arrayUnion(...skipped) } : {}),
       status: 'done', transcript, transcribedAt: new Date().toISOString(),
       transcriptModel: path.basename(modelFor(rec.language || 'et')), transcribeSeconds: Math.round((Date.now() - started) / 1000), error: admin.firestore.FieldValue.delete(),
     });

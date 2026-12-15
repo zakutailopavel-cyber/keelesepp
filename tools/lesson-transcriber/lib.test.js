@@ -187,4 +187,6 @@ test('isBrokenAudio: an unreadable webm is skipped, other errors are not', () =>
   assert.equal(isBrokenAudio(new Error('Command failed: whisper-cli -m model.bin')), false);
   assert.equal(isBrokenAudio(new Error('14 UNAVAILABLE: No connection established')), false);
   assert.equal(isBrokenAudio(null), false);
+  assert.equal(isBrokenAudio(new Error('Command failed: ffmpeg -i a.webm\na.webm: Permission denied\nError opening input: End of file')), false);
+  assert.equal(isBrokenAudio(new Error('Command failed: ffmpeg -i a.webm\nError opening input: No such file or directory')), false);
 });
