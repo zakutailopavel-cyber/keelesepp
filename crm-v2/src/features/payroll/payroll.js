@@ -63,6 +63,7 @@ export function payoutView(rows = [], loadRows = null, payouts = []) {
     const payableCents = row.summary.approvedPayCents;
     const diffCents = lessons && lessons.payCents !== null ? payableCents - lessons.payCents : null;
     const payout = paid.get(row.teacher.id) || null;
+    const basisCents = row.approvedCount ? payableCents : (lessons?.payCents || 0);
     return [row.teacher.id, {
       workedMinutes: row.summary.approvedMinutes,
       payableCents,
@@ -70,37 +71,42 @@ export function payoutView(rows = [], loadRows = null, payouts = []) {
       diffCents,
       warn: diffCents !== null && Math.abs(diffCents) >= PAY_DIFF_WARN_CENTS,
       payout,
-      paidDiffers: Boolean(payout && payout.amountCents !== payableCents),
+      // the sum a mark is compared with: the approved work time, or — when nothing is approved yet — the lessons' pay
+      // (the mark form offers exactly that). Only a sure basis (nothing waiting for approval, a basis > 0) may say
+      // „juurde maksta” / „üle makstud”; otherwise the row only says the sums differ (owner's review 2026-12-15).
+      paidDiffers: Boolean(payout && payout.amountCents !== basisCents),
       // + = still to pay on top of the mark, − = paid too much; null without a mark
-      paidGapCents: payout ? payableCents - Number(payout.amountCents || 0) : null,
+      paidGapCents: payout ? basisCents - Number(payout.amountCents || 0) : null,
+      gapSure: Boolean(payout && basisCents > 0 && !row.pendingCount),
+      pendingCount: row.pendingCount || 0,
     }];
   }));
 }
 
-// month header: paid = every „paid” mark of the month; unpaid = the payable of the rows without one. A row that was
-// whose paid mark differs from its payable (a session approved or corrected after the mark, or another sum typed in) is not settled: what it still
-// owes is topUp (payable − paid > 0), what was paid too much is overpaid (paid − payable > 0) — shown apart, never
-// hidden inside „Makstud” (audit 2026-12-14). unpaid stays the rows without a mark, so the old figures do not move.
+// month header: paid = every „paid” mark of the month; unpaid = the payable of the rows without one (as before). A
+// marked row whose sure basis differs from the paid sum is not settled: topUp (basis − paid > 0) / overpaid (paid −
+// basis > 0), shown apart (audit 2026-12-14). A row with sessions waiting for approval or with no basis is never called
+// overpaid. A paid mark of a teacher who has no row this month is „orphan” — counted apart, never as overpaid.
 export function payoutTotals(rows = [], view = new Map(), payouts = []) {
   const paidList = payouts.filter((item) => item.status === 'paid');
   const items = rows.map((row) => view.get(row.teacher.id)).filter(Boolean);
   const open = items.filter((item) => !item.payout && item.payableCents > 0);
-  const marked = items.filter((item) => item.payout);
-  const gap = (item) => item.payableCents - Number(item.payout.amountCents || 0);
-  const short = marked.filter((item) => gap(item) > 0);
-  const over = marked.filter((item) => gap(item) < 0);
-  // a paid mark of a teacher who has no row this month any more (nothing approved left): all of it is overpaid
+  const sure = items.filter((item) => item.payout && item.gapSure);
+  const short = sure.filter((item) => item.paidGapCents > 0);
+  const over = sure.filter((item) => item.paidGapCents < 0);
   const inRows = new Set(rows.map((row) => row.teacher.id));
-  const orphan = paidList.filter((item) => !inRows.has(item.teacherUid) && Number(item.amountCents || 0) > 0);
+  const orphan = paidList.filter((item) => !inRows.has(item.teacherUid));
   return {
     paidCents: paidList.reduce((sum, item) => sum + Number(item.amountCents || 0), 0),
     paidCount: paidList.length,
     unpaidCents: open.reduce((sum, item) => sum + item.payableCents, 0),
     unpaidCount: open.length,
-    topUpCents: short.reduce((sum, item) => sum + gap(item), 0),
+    topUpCents: short.reduce((sum, item) => sum + item.paidGapCents, 0),
     topUpCount: short.length,
-    overpaidCents: over.reduce((sum, item) => sum - gap(item), 0) + orphan.reduce((sum, item) => sum + Number(item.amountCents || 0), 0),
-    overpaidCount: over.length + orphan.length,
+    overpaidCents: over.reduce((sum, item) => sum - item.paidGapCents, 0),
+    overpaidCount: over.length,
+    orphanPaidCents: orphan.reduce((sum, item) => sum + Number(item.amountCents || 0), 0),
+    orphanPaidCount: orphan.length,
   };
 }
 
@@ -152,11 +158,16 @@ const csvMoney = (cents) => (cents === null || cents === undefined ? '' : (Numbe
 const csvDate = (iso) => (iso ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}` : '');
 
 // „Laadi CSV”: one line per teacher of the month (Excel-friendly: BOM, „;”, decimal comma)
-export function payoutCsv(month, rows = [], view = new Map()) {
+export function payoutCsv(month, rows = [], view = new Map(), payouts = []) {
   const lines = [['Kuu', 'Õpetaja', 'Kinnitatud tunnid (h)', 'Antud tunde (tk)', 'Antud tunde (h)', 'Väljamaksmisele (€)', 'Tundide järgi (€)', 'Makstud (€)', 'Makstud kuupäev', 'Makseviis']];
   rows.forEach((row) => {
     const item = view.get(row.teacher.id) || {};
     lines.push([month, row.teacher.name, (Number(item.workedMinutes || 0) / 60).toFixed(2).replace('.', ','), item.lessons ? item.lessons.held : '', item.lessons ? String(item.lessons.hours).replace('.', ',') : '', csvMoney(item.payableCents), csvMoney(item.lessons?.payCents), csvMoney(item.payout?.amountCents), csvDate(item.payout?.paidAt), (PAYOUT_METHODS.find(([id]) => id === item.payout?.method) || [])[1] || '']);
+  });
+  // a paid mark without a row this month (no work time, no rate) still belongs in the export
+  const inRows = new Set(rows.map((row) => row.teacher.id));
+  payouts.filter((item) => item.status === 'paid' && !inRows.has(item.teacherUid)).forEach((item) => {
+    lines.push([month, item.teacherName || 'Töötaja', '', '', '', '', '', csvMoney(item.amountCents), csvDate(item.paidAt), (PAYOUT_METHODS.find(([id]) => id === item.method) || [])[1] || '']);
   });
   return `\uFEFF${lines.map((line) => line.map(csvCell).join(';')).join('\n')}`;
 }
