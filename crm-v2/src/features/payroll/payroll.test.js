@@ -19,7 +19,21 @@ describe('payouts (owner 2026-11-09: one figure per teacher-month with a paid ma
     const view = payoutView(rows, loadRows, payouts);
     expect(view.get('t1')).toMatchObject({ payableCents: 20000, workedMinutes: 600, lessons: { held: 9, hours: 9, payCents: 18000 }, diffCents: 2000, warn: true, payout: null });
     expect(view.get('t2')).toMatchObject({ payableCents: 4000, diffCents: -200, warn: false, payout: { amountCents: 4000 }, paidDiffers: false });
-    expect(payoutTotals(rows, view, payouts)).toEqual({ paidCents: 4000, paidCount: 1, unpaidCents: 20000, unpaidCount: 1 });
+    expect(payoutTotals(rows, view, payouts)).toEqual({ paidCents: 4000, paidCount: 1, unpaidCents: 20000, unpaidCount: 1, topUpCents: 0, topUpCount: 0, overpaidCents: 0, overpaidCount: 0 });
+  });
+
+  it('a row changed after its paid mark shows the top-up or the overpayment apart (audit 2026-12-14)', () => {
+    const marks = [
+      { teacherUid: 't1', status: 'paid', amountCents: 15000 },
+      { teacherUid: 't2', status: 'paid', amountCents: 5000 },
+    ];
+    const view = payoutView(rows, loadRows, marks);
+    expect(view.get('t1')).toMatchObject({ paidDiffers: true, paidGapCents: 5000 });
+    expect(view.get('t2')).toMatchObject({ paidDiffers: true, paidGapCents: -1000 });
+    expect(payoutTotals(rows, view, marks)).toEqual({ paidCents: 20000, paidCount: 2, unpaidCents: 0, unpaidCount: 0, topUpCents: 5000, topUpCount: 1, overpaidCents: 1000, overpaidCount: 1 });
+    expect(payoutView(rows, loadRows, []).get('t1').paidGapCents).toBeNull();
+    const gone = [...marks, { teacherUid: 't9', status: 'paid', amountCents: 700 }];
+    expect(payoutTotals(rows, payoutView(rows, loadRows, gone), gone)).toMatchObject({ paidCents: 20700, overpaidCents: 1700, overpaidCount: 2 });
   });
 
   it('without lesson data or a rate there is no check, never a guess', () => {
