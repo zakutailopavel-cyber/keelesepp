@@ -1592,7 +1592,8 @@ service cloud.firestore {
         || (signedIn() && resource.data.teacherUid == uid())
         || (signedIn() && resource.data.studentUid == uid() && resource.data.status == 'recording');
       // „Salvesta tund klassis” (2026-12-11): a classroom lesson on the teacher's device, no invitation — one track
-      // `room`, the card's own teacher (or an admin), `studentUid` empty so the student never reads it
+      // `room`, the card's own teacher (or an admin), `studentUid` empty so the student never reads it; „Salvesta
+      // Meet-tund” (2026-12-15) the same with mode 'meet' and the tracks teacher + student
       allow create: if isStaff()
         && request.resource.data.keys().hasOnly([
           'invitationId', 'teacherUid', 'teacherName', 'studentId', 'studentUid', 'studentName',
@@ -1603,8 +1604,8 @@ service cloud.firestore {
         && request.resource.data.segments == []
         && request.resource.data.language in ['et', 'en']
         && (
-          (request.resource.data.get('mode', '') == 'classroom'
-            && request.resource.data.tracks == ['room']
+          (((request.resource.data.get('mode', '') == 'classroom' && request.resource.data.tracks == ['room'])
+              || (request.resource.data.get('mode', '') == 'meet' && request.resource.data.tracks == ['teacher', 'student']))
             && request.resource.data.studentUid == ''
             && !('invitationId' in request.resource.data)
             && request.resource.data.get('scheduleId', '').size() <= 200

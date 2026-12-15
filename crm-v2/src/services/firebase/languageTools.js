@@ -6,6 +6,7 @@ const defaultLanguageApiUrl = 'https://us-central1-keelesepp-5136b.cloudfunction
 
 // /own-word answers within ~5 s on the server (partial when a service is slow); the browser gives up a little later
 export const OWN_WORD_CLIENT_TIMEOUT_MS = 8000;
+export const OWN_WORD_RETRY_TIMEOUT_MS = 10000;
 export const TIMEOUT_MESSAGE = 'Keeletööriist ei vastanud õigel ajal.';
 
 async function request(path, body, { timeoutMs = 0 } = {}) {
@@ -67,8 +68,15 @@ export const languageToolsService = {
   // „Lisa oma sõna”: spelling (EKI etLex + Ekilex), base form, forms and a translation (TartuNLP); saves nothing.
   // { text, lang, tgt, status: ok|suggest|unknown|unchecked, words: [{ text, lemma, known, suggestions }], suggestion,
   //   lemma, translation, translationOf, forms: { line, forms }, sources, partial, missing: ['spelling'|'forms'|'translation'] }
-  checkOwnWord({ text, lang = 'et', tgt = 'ru' }) {
-    return post('/own-word', { text, lang, tgt }, { timeoutMs: OWN_WORD_CLIENT_TIMEOUT_MS });
+  // clientErrors 2026-12-08…14: 9 word taps in Live lessons (7 learners) ran out of the 8 s — the server answers within
+  // ~5 s once running, so these were its cold start. One more try (the server is warm now) before the card says so.
+  async checkOwnWord({ text, lang = 'et', tgt = 'ru' }) {
+    try {
+      return await post('/own-word', { text, lang, tgt }, { timeoutMs: OWN_WORD_CLIENT_TIMEOUT_MS });
+    } catch (error) {
+      if (error?.message !== TIMEOUT_MESSAGE) throw error;
+      return post('/own-word', { text, lang, tgt }, { timeoutMs: OWN_WORD_RETRY_TIMEOUT_MS });
+    }
   },
   // „Lause lahti”: { text, translation, tokens: [{ text, lemma, pos, posEt, posRu, formEt, formRu, gloss, level, punct, space }],
   // expressions: [{ phrase, ru, government, tokens }] } (EKI etLex morphology + TartuNLP, cached on the server)
