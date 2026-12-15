@@ -226,12 +226,26 @@ export function fitWidth(bounds, width, padding = 16) {
 // board — as far right as the video tiles allow. The top of the sheet at the top.
 export function fitSheet(bounds, width, { insetRight = 0, padding = 16, maxScale = 1.4 } = {}) {
   if (!width) return { x: 0, y: 0, scale: 1 };
-  const free = Math.max(320, width - insetRight);
+  // a narrow screen (phone) whose video tiles would leave less than 320 px: the tiles float over, the sheet takes the
+  // whole width (owner 2026-12-14: a floor of 320 px made the sheet wider than an iPhone's free part — cut on the side)
+  const free = width - insetRight >= 320 ? width - insetRight : width;
   const w = Math.max(1, bounds.x2 - bounds.x1);
   const scale = clampScale(Math.min(maxScale, (free - padding * 2) / w));
   const shown = w * scale;
   const x = Math.max(padding, Math.min((width - shown) / 2, free - padding - shown));
   return { scale, x: x - bounds.x1 * scale, y: padding - bounds.y1 * scale };
+}
+// The screen changed size after the user's own scroll (iPad: toolbar and video tiles settle late, owner 2026-12-14 —
+// the sheet stayed shifted left with its first letters cut): the zoom stays the user's, but a sheet that fits in the free
+// width is moved back sideways so that all of its width is seen. A sheet zoomed wider than the screen is left alone.
+export function keepSheetInside(view, sheetWidth, width, { insetRight = 0, padding = 16 } = {}) {
+  if (!view || !width) return view;
+  const free = width - insetRight >= 320 ? width - insetRight : width;
+  const shown = sheetWidth * view.scale;
+  if (shown > free - padding * 2 + 0.5) return view;
+  const left = view.x;
+  const x = Math.max(padding, Math.min(left, free - padding - shown));
+  return x === left ? view : { ...view, x };
 }
 // panning never pushes the sheet off the screen: at least `keep` pixels of it stay visible on every side
 export function clampView(view, bounds, width, height, keep = 80) {

@@ -8,6 +8,7 @@
 
 const { manualInvoiceRecord } = require('./manual-invoice-core');
 const { monthlyInvoiceLines, monthLabel } = require('./monthly-invoice-core');
+const { planAt, monthEnd, previousMonth, priceListAt, planDiscountable, multiCourseDiscount, discountLine, allocateCents } = require('./price-list-core');
 const { subjectName, enrollmentsOf, mainSubject } = require('./student-enrollments-core');
 const { cardMonthlyMode, hasSubjectBilling, subjectBilling } = require('./subject-billing-core');
 const { tokenInvoiceLines, tokenInvoiceSubject, tokenSubjectKey } = require('./lesson-tokens-core');
@@ -58,6 +59,44 @@ function planForDirection(plan = {}, subject = '', format = '') {
   return planForFormat(planForSubject(plan, subject), plan, subject, format).plan;
 }
 
+// Hinnakiri 2027: one monthly line priced by date. The month's lessons at the plan in force at the end of that month,
+// last month's difference at the plan in force then („Kehtib alates”, price-list-core planAt) — so a plan that starts
+// on 1 January bills December at the old price whenever the invoice is made. A plan without a later start date and
+// history prices exactly as before. `discountBaseCents` = what the multi-course discount is counted from: only lines
+// of a card priced „hinnakirjast”, only months the price list is in force.
+function monthlyPriced({ input, plan = {}, subject = '', format = '', title = '', priceList = null }) {
+  const end = monthEnd(input.month);
+  const endBefore = monthEnd(previousMonth(input.month));
+  const now = planAt(plan, end);
+  const before = planAt(plan, endBefore);
+  const direction = (value) => (subject ? planForDirection(value || {}, subject, format) : (value || {}));
+  return monthlyInvoiceLines({
+    ...input,
+    title,
+    correctionPriceCents: Math.max(0, Math.round(Number(direction(before).lessonPriceCents) || 0)),
+    discountPlanned: planDiscountable(now) && Boolean(priceListAt(priceList, end)),
+    discountCorrection: planDiscountable(before) && Boolean(priceListAt(priceList, endBefore)),
+  }, direction(now));
+}
+
+// one discount line for a whole combined invoice, and every part's share of it (whole cents, the shares add up):
+// parts[i].amountCents becomes what the card really pays, grossCents keeps the sum of its lines
+function addCombinedDiscount({ lines, cardParts, bases, discount }) {
+  const baseCents = bases.reduce((sum, cents) => sum + cents, 0);
+  const total = lines.reduce((sum, line) => sum + line.amountCents, 0);
+  const line = discount && discount.percent > 0 ? discountLine({ courses: discount.courses, percent: discount.percent, baseCents }) : null;
+  if (!line || total + line.amountCents <= 0) return {};
+  const shares = allocateCents(-line.amountCents, bases);
+  cardParts.forEach((part, index) => {
+    if (!shares[index]) return;
+    part.grossCents = part.amountCents;
+    part.discountCents = shares[index];
+    part.amountCents -= shares[index];
+  });
+  lines.push(line);
+  return { grossAmountCents: total, discountPercent: discount.percent, discountCourses: discount.courses, discountCents: -line.amountCents };
+}
+
 // Billing per subject (owner 2026-11-06, subject-billing-core.js): why this card / subject gets no monthly invoice line
 // ('' = it may). A subject on lesson packages pays by package invoices; „Pärast toimunud tunde” next to a subject billed
 // ahead cannot share one monthly invoice. A plan without per-subject billing is never stopped here (exactly as before).
@@ -102,21 +141,21 @@ function combinedFields(cards, lines, cardParts) {
 
 // month: [{ card, plan, plannedUnits, correctionUnits, correctionNote }] → { record, amountCents }
 // a part may name its subject: then the subject's price and a line of its own (one card, several subjects)
-function combinedMonthlyRecord({ month, due, parts, invoiceNum, nowIso, actor, requestId, signature, linkedAccountEmail = '' }) {
+function combinedMonthlyRecord({ month, due, parts, invoiceNum, nowIso, actor, requestId, signature, linkedAccountEmail = '', priceList = null, payerCards = [] }) {
   const cards = [...new Map(parts.map((part) => [part.card.id, part.card])).values()];
   checkOnePayer(cards);
   const many = nameList(cards).length > 1;
   const lines = [];
   const cardParts = [];
+  const bases = [];
   for (const part of parts) {
     const blocked = monthlyBillingBlocker(part.card, part.plan || {}, part.subject);
     if (blocked) throw fail(400, blocked);
     let priced;
     try {
-      const subjectPlan = part.subject ? planForDirection(part.plan || {}, part.subject, part.format) : (part.plan || {});
       // a subject that is not a language is billed as „Tunnid”, not „Keeletunnid”
       const title = part.subject && !/keel/i.test(part.subject) ? 'Tunnid' : '';
-      priced = monthlyInvoiceLines({ month, plannedUnits: part.plannedUnits, correctionUnits: part.correctionUnits, correctionNote: part.correctionNote, title }, subjectPlan);
+      priced = monthlyPriced({ input: { month, plannedUnits: part.plannedUnits, correctionUnits: part.correctionUnits, correctionNote: part.correctionNote }, plan: part.plan || {}, subject: part.subject, format: part.format, title, priceList });
     } catch (error) {
       throw fail(400, `${lineLabel(part.card, true, part.subject)}: ${error.message === 'Lesson price missing' ? 'tunnihind puudub' : 'summa peab olema positiivne'}`);
     }
@@ -126,8 +165,11 @@ function combinedMonthlyRecord({ month, due, parts, invoiceNum, nowIso, actor, r
     const formatField = format ? { format } : {};
     priced.lines.forEach((line) => lines.push({ ...line, description: label ? `${label}: ${line.description}` : line.description, studentId: part.card.id, studentName: clean(part.card.name), subject, ...formatField }));
     cardParts.push({ studentId: part.card.id, studentName: clean(part.card.name), subject, ...formatField, plannedUnits: part.plannedUnits, correctionUnits: part.correctionUnits, priceCents: priced.priceCents, minutes: priced.minutes, amountCents: priced.amountCents });
+    bases.push(priced.discountBaseCents);
   }
-  const fields = combinedFields(cards, lines, cardParts);
+  // „Mitme kursuse soodustus” (Hinnakiri 2027): one line for the whole invoice, by the payer's courses
+  const discounted = addCombinedDiscount({ lines, cardParts, bases, discount: multiCourseDiscount({ priceList, date: monthEnd(month), invoiceCards: cards, payerCards }) });
+  const fields = { ...combinedFields(cards, lines, cardParts), ...discounted };
   const base = manualInvoiceRecord({
     input: { studentId: cards[0].id, description: `Keeletunnid, ${monthLabel(month)}`, amountCents: fields.amountCents, amount: fields.amount, due, note: '' },
     student: cards[0], invoiceNum, nowIso, actor, requestId, signature, linkedAccountEmail,
@@ -165,19 +207,23 @@ function combinedManualRecord({ description, due, note, parts, invoiceNum, nowIs
 // parts: [{ card, plan, subject, lessons }]. Every line is priced from its own card's plan (the subject's price, else the
 // card's price — never the request's) and keeps its card, subject and lessons (cardParts[i].tokenCredits); after payment
 // „Lisa tunnid” gives every line its own package (lesson-tokens-core tokenInvoiceParts).
-function combinedTokenRecord({ due, note = '', parts, invoiceNum, nowIso, actor, requestId, signature, linkedAccountEmail = '' }) {
+function combinedTokenRecord({ due, note = '', parts, invoiceNum, nowIso, actor, requestId, signature, linkedAccountEmail = '', priceList = null, payerCards = [], today = '' }) {
   const cards = [...new Map(parts.map((part) => [part.card.id, part.card])).values()];
   checkOnePayer(cards);
   const many = nameList(cards).length > 1;
   const lines = [];
   const cardParts = [];
+  const bases = [];
   const seen = new Set();
+  // Hinnakiri 2027: a package is priced by the plan in force on the day the invoice is made
+  const listNow = today ? priceListAt(priceList, today) : null;
   for (const part of parts) {
     let subject;
     let priced;
+    const plan = planAt(part.plan || {}, today);
     try {
       subject = tokenInvoiceSubject(part.subject, part.card);
-      priced = tokenInvoiceLines({ lessons: part.lessons, plan: planForDirection(part.plan || {}, subject, part.format), subject: subject || clean(part.card.subject, 80), format: part.format });
+      priced = tokenInvoiceLines({ lessons: part.lessons, plan: planForDirection(plan, subject, part.format), subject: subject || clean(part.card.subject, 80), format: part.format });
     } catch (error) {
       throw fail(error.status || 400, `${lineLabel(part.card, true, part.subject)}: ${error.message}`);
     }
@@ -189,8 +235,12 @@ function combinedTokenRecord({ due, note = '', parts, invoiceNum, nowIso, actor,
     const formatField = format ? { format } : {};
     priced.lines.forEach((line) => lines.push({ ...line, description: many ? `${studentName} · ${line.description}` : line.description, studentId: part.card.id, studentName, subject, ...formatField, tokenCredits: part.lessons }));
     cardParts.push({ studentId: part.card.id, studentName, subject, ...formatField, tokenCredits: part.lessons, priceCents: priced.priceCents, minutes: priced.minutes, amountCents: priced.amountCents });
+    bases.push(listNow && planDiscountable(plan) ? priced.amountCents : 0);
   }
-  const fields = combinedFields(cards, lines, cardParts);
+  const discounted = addCombinedDiscount({ lines, cardParts, bases, discount: multiCourseDiscount({ priceList, date: today, invoiceCards: cards, payerCards }) });
+  // what one lesson of a discounted line really cost (the package made from it keeps this price)
+  cardParts.forEach((part) => { if (part.discountCents) part.netPriceCents = Math.round(part.amountCents / part.tokenCredits); });
+  const fields = { ...combinedFields(cards, lines, cardParts), ...discounted };
   const credits = cardParts.reduce((sum, part) => sum + part.tokenCredits, 0);
   const base = manualInvoiceRecord({
     input: { studentId: cards[0].id, description: `Tunnipakett: ${credits} tundi`, amountCents: fields.amountCents, amount: fields.amount, due, note },
@@ -216,4 +266,4 @@ function billsCardForMonth(invoice = {}, cardId, month) {
 }
 
 module.exports = {
-  monthlyBillingBlocker, payerKey, sameCardsInput, monthlyItemsInput, planForSubject, planForDirection, checkOnePayer, combinedMonthlyRecord, combinedManualRecord, combinedTokenRecord, billsCardForMonth };
+  monthlyBillingBlocker, payerKey, sameCardsInput, monthlyItemsInput, planForSubject, planForDirection, monthlyPriced, addCombinedDiscount, checkOnePayer, combinedMonthlyRecord, combinedManualRecord, combinedTokenRecord, billsCardForMonth };

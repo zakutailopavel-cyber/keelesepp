@@ -6,6 +6,7 @@ import { requireFirebaseClient } from './client.js';
 // staffOperationsApi /announcements/* (functions/announcements-service.js), which matches the audience on the server.
 const clean = (value, max = 200) => String(value ?? '').trim().slice(0, max);
 const dateOf = (value) => (typeof value?.toDate === 'function' ? value.toDate().toISOString() : clean(value, 40));
+const articleIdOf = (value) => (/^[a-z0-9-]{1,64}$/.test(clean(value, 64)) ? clean(value, 64) : '');
 const list = (value, max = 500) => (Array.isArray(value) ? value.map((item) => clean(item, 128)).filter(Boolean).slice(0, max) : []);
 
 export function normalizeAnnouncement(id, data = {}) {
@@ -21,6 +22,10 @@ export function normalizeAnnouncement(id, data = {}) {
     activeFrom: clean(data.activeFrom, 10),
     activeTo: clean(data.activeTo, 10),
     responseType: ['read', 'question', 'availability'].includes(data.responseType) ? data.responseType : 'read',
+    // „Uudised” (owner 2026-12-13): a „Loetud” announcement with an article in the CRM code (features/announcements/articles)
+    articleId: articleIdOf(data.articleId),
+    // „Tingimused 2027” (owner 2026-12-15): the news item asks the payer to agree to the new terms
+    consent: Boolean(articleIdOf(data.articleId)) && data.consent === true,
     question: { mode, options: mode === 'text' ? [] : list(data.question?.options, 12), allowOther: mode !== 'text' && data.question?.allowOther === true },
     allowChange: data.allowChange === true,
     status: ['draft', 'published', 'archived'].includes(data.status) ? data.status : 'draft',
@@ -33,8 +38,12 @@ export function normalizeAnnouncement(id, data = {}) {
 }
 
 // the stored fields of a form (firestore.rules announcementValid)
-function recordOf(form) {
+// (articleId is written only for a news item or to clear an old one, so ordinary announcements save even before the
+// rules that know the field are deployed)
+function recordOf(form, current) {
   const mode = form.responseType === 'question' ? form.question.mode : 'text';
+  // a news item („Uudis”) is stored as a „Loetud” announcement with its article id
+  const news = form.responseType === 'news';
   return {
     title: clean(form.title),
     body: clean(form.body, 5000),
@@ -44,11 +53,14 @@ function recordOf(form) {
     studentIds: list(form.studentIds),
     activeFrom: clean(form.activeFrom, 10),
     activeTo: clean(form.activeTo, 10),
-    responseType: form.responseType,
+    responseType: news ? 'read' : form.responseType,
+    ...(news || current?.articleId ? { articleId: news ? articleIdOf(form.articleId) : '' } : {}),
+    // written only when asked for or to clear an old one (saves before the rules that know the field are deployed)
+    ...((news && form.consent === true) || current?.consent ? { consent: news && form.consent === true } : {}),
     question: form.responseType === 'question'
       ? { mode, options: mode === 'text' ? [] : list(form.question.options, 12), allowOther: mode !== 'text' && form.question.allowOther === true }
       : { mode: 'text', options: [], allowOther: false },
-    allowChange: form.allowChange === true,
+    allowChange: !news && form.allowChange === true,
   };
 }
 
@@ -78,7 +90,7 @@ export const announcementsService = {
   },
   async save(current, form, user, status) {
     const { db } = requireFirebaseClient();
-    const record = { ...recordOf(form), status, updatedAt: serverTimestamp(), updatedByUid: user.uid };
+    const record = { ...recordOf(form, current), status, updatedAt: serverTimestamp(), updatedByUid: user.uid };
     const publishing = status === 'published' && !current?.publishedAt;
     if (current?.id) {
       await updateDoc(doc(db, 'announcements', current.id), { ...record, ...(publishing ? { publishedAt: serverTimestamp() } : {}) });

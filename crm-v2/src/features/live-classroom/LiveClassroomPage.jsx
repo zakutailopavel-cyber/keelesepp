@@ -307,6 +307,9 @@ export default function LiveClassroomPage({
     if (!was || was === studentRoomId) return;
     const before = allInvitations.find((item) => item.id === was);
     if (before && [INVITATION_STATUS.CLOSED, INVITATION_STATUS.CANCELLED].includes(before.status)) return;
+    // her own „Lahku” is no error (2026-12-15: 11 of these reports in a week were „route lost ?invitation” — the
+    // button clears the address on purpose, so the real losses were hidden among them)
+    if (leftByChoice.current && !invitationId) return;
     clientErrors.report('call', `student room closed (${roomExitReason({ before, now: activeInvitation, streamError, routeId: invitationId })})`);
   }, [studentRoomId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => {

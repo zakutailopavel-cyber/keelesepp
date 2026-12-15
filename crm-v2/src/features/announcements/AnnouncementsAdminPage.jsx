@@ -8,7 +8,7 @@ import { announcementsService } from '../../services/firebase/announcements.js';
 import { studentsService } from '../../services/firebase/students.js';
 import AnnouncementForm from './AnnouncementForm.jsx';
 import AnnouncementText from './AnnouncementText.jsx';
-import { AUDIENCE_LABELS, STATUS_LABELS, STATUS_TONES, TYPE_LABELS, answerText, day, emptyForm, formOf, localToday, reportCsv, when } from './announcementModel.js';
+import { AUDIENCE_LABELS, STATUS_LABELS, STATUS_TONES, TYPE_LABELS, answerText, day, emptyForm, formOf, isNews, localToday, reportCsv, typeOf, when } from './announcementModel.js';
 import './announcements.css';
 
 function downloadCsv(content, filename) {
@@ -31,6 +31,12 @@ function Report({ announcement, service, onClose }) {
       {state.data ? <>
         <div className="announcement-report__summary">
           <strong>Vastanud {state.data.answered} / {state.data.total}</strong>
+          {state.data.consent ? <span className="announcement-report__consent" aria-label="Nõusolek uute tingimustega">
+            <span><small>Nõustus</small><b>{state.data.consent.agreed}</b></span>
+            <span><small>Küsimus</small><b>{state.data.consent.questions}</b></span>
+            <span><small>Ei ole vastanud</small><b>{state.data.consent.waiting}</b></span>
+            <small>maksjat kokku {state.data.consent.total}</small>
+          </span> : null}
           <Button variant="secondary" disabled={!rows.length} onClick={exportCsv}><Download size={15} /> Laadi alla (Excel / CSV)</Button>
         </div>
         {!rows.length ? <p className="form-hint">Sellele teatele ei vasta ükski konto (kontrolli saajaid; õpilasel või vanemal peab olema KeeleSepa konto).</p> : (
@@ -41,7 +47,7 @@ function Report({ announcement, service, onClose }) {
                 <tr key={row.key}>
                   <td>{row.studentName || '—'}{row.outside ? <small className="form-hint"> (pole enam saajate seas)</small> : null}</td>
                   <td>{(row.names || []).filter(Boolean).join(', ') || '—'}<br /><small className="form-hint">{row.kind === 'parent' ? 'Lapsevanem' : 'Õpilane'}</small></td>
-                  <td>{row.answered ? <Badge tone="success">Vastas</Badge> : <Badge tone="info">Ootab</Badge>}</td>
+                  <td>{row.answer?.consent === 'agree' ? <Badge tone="success">Nõustus</Badge> : row.answer?.consent === 'question' ? <Badge tone="warning">Küsimus</Badge> : row.answered ? <Badge tone="success">Vastas</Badge> : <Badge tone="info">{row.consent ? 'Ootab nõusolekut' : 'Ootab'}</Badge>}</td>
                   <td>{when(row.updatedAt || row.answeredAt)}{row.answeredByName && row.answered ? <><br /><small className="form-hint">{row.answeredByName}</small></> : null}</td>
                   <td>{answerText(announcement.responseType, row)}</td>
                 </tr>
@@ -86,7 +92,7 @@ export default function AnnouncementsAdminPage({ service = announcementsService,
   return (
     <div className="page-content announcements-admin">
       <PageHeader eyebrow="Suhtlus" title="Teated" compact
-        description="Teade avaneb õpilasele või lapsevanemale kohe pärast sisselogimist ja KeeleSepp avaneb alles pärast vastamist."
+        description="Teade avaneb õpilasele või lapsevanemale kohe pärast sisselogimist ja KeeleSepp avaneb alles pärast vastamist. Uudis avaneb väikese aknana („Loe kohe / Hiljem”) ja jääb menüüsse „Uudised”."
         actions={<><Link className="button button--secondary" to="/messages"><ArrowLeft size={16} /> Suhtlus</Link><Button onClick={() => setEditing({ item: null, form: emptyForm(today) })}><Plus size={16} /> Uus teade</Button></>} />
       {error ? <p className="form-error" role="alert">{error}</p> : null}
       {state.loading ? <LoadingState label="Laen teateid…" /> : null}
@@ -108,12 +114,14 @@ export default function AnnouncementsAdminPage({ service = announcementsService,
                       <Badge tone={STATUS_TONES[item.status]}>{STATUS_LABELS[item.status]}</Badge>
                       {item.status === 'published' ? <Badge tone={running ? 'info' : 'neutral'}>{running ? 'Kehtib praegu' : item.activeFrom > today ? 'Algab hiljem' : 'Lõppenud'}</Badge> : null}
                       <span>{AUDIENCE_LABELS[item.audience]}{item.subjects.length ? ` · ${item.subjects.join(', ')}` : ''}{item.levels.length ? ` · ${item.levels.join(', ')}` : ''}{item.studentIds.length ? ` · ${item.studentIds.length} valitud õpilast` : ''}</span>
-                      <span>{TYPE_LABELS[item.responseType]}{item.allowChange ? ' · vastust saab muuta' : ''}</span>
+                      <span>{TYPE_LABELS[typeOf(item)]}{item.allowChange ? ' · vastust saab muuta' : ''}</span>
                       <span>{day(item.activeFrom)} – {item.activeTo ? day(item.activeTo) : '…'}</span>
                     </div>
                   </div>
                   <div className="announcement-row__actions">
-                    <Button variant="secondary" onClick={() => setPreview(item)}>Eelvaade</Button>
+                    {isNews(item)
+                      ? <Link className="button button--secondary" to={`/uudised/${item.articleId}`}>Eelvaade</Link>
+                      : <Button variant="secondary" onClick={() => setPreview(item)}>Eelvaade</Button>}
                     {item.status !== 'draft' ? <Button variant="secondary" onClick={() => setReport(item)}><Users size={15} /> Vastused</Button> : null}
                     {item.status !== 'archived' ? <Button variant="secondary" onClick={() => setEditing({ item, form: formOf(item) })}><Pencil size={15} /> Muuda</Button> : null}
                     {item.status === 'draft' ? <Button loading={busy === item.id} onClick={() => setStatus(item, 'published')}><Send size={15} /> Avalda</Button> : null}

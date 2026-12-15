@@ -107,6 +107,10 @@ test('classroom recordings: the card teacher, one room track, consent, never the
   assert.equal(await create(teacher, 'class_st-class_1', rec('st-class', { audio: 'x' })), 403, 'no other fields');
   assert.equal(await create(teacher, 'class_st-class_1', rec('st-class')), 200);
   assert.equal(await create(boss, 'class_st-class_2', { ...rec('st-class'), teacherUid: boss.uid }), 200, 'an admin records any card');
+  // „Salvesta Meet-tund” (2026-12-15): mode meet with exactly the tracks teacher + student
+  assert.equal(await create(teacher, 'class_st-class_3', rec('st-class', { mode: 'meet', tracks: ['teacher', 'student'] })), 200, 'a Meet lesson');
+  assert.equal(await create(teacher, 'class_st-class_4', rec('st-class', { mode: 'meet', tracks: ['room'] })), 403, 'Meet has two tracks');
+  assert.equal(await create(teacher, 'class_st-class_4', rec('st-class', { mode: 'meet', tracks: ['teacher', 'student'], studentUid: learner.uid })), 403, 'the student does not read a Meet recording either');
 
   assert.equal(await read(learner, 'class_st-class_1'), 403, 'the student sees nothing, not even while it runs');
   assert.equal(await read(other, 'class_st-class_1'), 403);

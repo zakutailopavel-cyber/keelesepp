@@ -70,10 +70,17 @@ export class TrackRecorder {
     this.rotate();
     this.timer = setInterval(() => this.rotate(), SEGMENT_MS);
   }
+  // returns a promise that settles when the last file is handed to onSegment (or at once when nothing records)
   stop() {
     this.stopped = true;
     clearInterval(this.timer);
-    if (this.rec?.state === 'recording') this.rec.stop();
+    const rec = this.rec;
+    if (rec?.state !== 'recording') return Promise.resolve();
+    return new Promise((resolve) => {
+      const done = rec.onstop;
+      rec.onstop = (...args) => { try { done?.(...args); } finally { resolve(); } };
+      rec.stop();
+    });
   }
 }
 

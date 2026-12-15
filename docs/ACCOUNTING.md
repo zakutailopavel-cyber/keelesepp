@@ -473,6 +473,100 @@ administrator / the bookkeeper would miss them. `functions/tools/invoice-issuer-
 `--apply` with the owner's permission) adds `issuer: "company"` to invoices without the field — nothing else. Order:
 deploy functions → run the backfill → deploy rules + hosting.
 
+## Hinnakiri ja mitme kursuse soodustus (omanik 2026-12-13)
+
+Otsus: alates **01.01.2027** kehtib üks hinnakiri (€ / 60 min): A1–A2 25 · B1–B2 30 · C1 35 · emakeel 35 ·
+matemaatika 25 · inglise keel 25. Ühe maksja 2 kursust → −10 % kõigile, 3 ja rohkem → −20 % kõigile. Vanad
+soodushinnad 20 / 15 / 12 € / h lõpevad 31.12.2026; erihind jääb ainult põhjusega. FIE õpilased saavad samad hinnad
+(FIE arved on raamatupidaja eest endiselt peidus). Lapsevanem ja õpilane hinnakirja ei näe — ainult arveid.
+
+**Kus hinnakiri on.** `accountingSettings/priceList` (`validFrom`, `rates` sentides, `multiCourse` protsentides,
+`history` varasemate versioonidega). Kirjutab ainult financeApi `POST /price-list/save` (administraator, audit
+`price_list.updated`); loeb `GET /price-list` (administraator + raamatupidaja). Brauser seda dokumenti otse ei loe ega
+kirjuta, seega `firestore.rules` ei muutunud. Kui dokumenti pole, kehtivad koodis olevad omaniku otsuse väärtused
+(`DEFAULT_PRICE_LIST`). Liides: Rahandus → Seaded → **Hinnakiri** (ainult administraator).
+
+**Kood.** Kõik reeglid on ühes puhtas failis `functions/price-list-core.js`; brauseri koopia
+`crm-v2/src/features/finance/priceList.js` on sama sisuga (test võrdleb faile). Kes kumbagi muudab, muudab mõlemat.
+
+**Õpilase hind.** Hind on endiselt salvestatud plaanis (`studentRevenuePlans`), mitte ei arvutata iga kord tasemest:
+nii jääb ajalugu muutumatuks. Kaardil (Arveldus) on alates hinnakirja esimesest päevast kaks valikut:
+
+- „Hinnakirjast” (`priceTerms: 'general'`) — iga aine saab oma rea hinna. Rida: aine „emakeel” / „matemaatika” /
+  „inglise keel”; eesti keel taseme esimese CEFR-koodi järgi (A → A1–A2, B → B1–B2, C → C1). Tase puudub või ainet
+  hinnakirjas pole → salvestada ei saa, kaart ütleb miks.
+- „Erihind põhjusega” (`priceTerms: 'discount'`) — oma tunnitasu + kohustuslik põhjus. Fikseeritud 20 / 15 / 12 enam
+  valida ei saa.
+
+Kui õpilase tase pärast salvestamist muutub, hind ise ei muutu: kaart näitab hoiatust „tase on nüüd … — hinnakirjas
+… , kaardil …” ja administraator salvestab uue hinna. (Makett lubas „hind muutub järgmisest tunnist”; automaatset
+muutust ei tehtud, sest see muudaks arveid ilma inimese pilguta.)
+
+**Hind kuupäeva järgi (`planAt`).** Varem `validFrom` ja `priceHistory` ainult salvestati. Nüüd loeb arveldus neid:
+
+| Arve | Mis kuupäeva hind |
+| --- | --- |
+| kuuarve, kuu ette / tagantjärele | arveldatava kuu viimase päeva hind |
+| eelmise kuu korrektsioon kuuarvel | eelmise kuu hind |
+| tunnipakett | arve koostamise päeva hind |
+| sularaha tunni eest | tunni kuupäeva hind |
+
+Seega võib uue hinna (kehtib alates 01.01.2027) salvestada juba detsembris: detsembri arved ja detsembri tunnid
+jäävad vana hinnaga. `priceHistory` kirje hoiab nüüd ka asendatud `subjectPrices` ja tingimused.
+
+**Soodustus.** Maksja = kaardiga seotud lapsevanem (`linkedParentId`, siis `parentUid`, `guardianUid`); kui vanemat
+pole, maksab õpilane ise (ainult tema enda kursused). Kursus = aktiivne kaart × aktiivne aine; pausil või lõpetatud
+suund ei loe; sama aine grupi- ja individuaaltund on üks kursus. Reeglid:
+
+- soodustust saab ainult „Hinnakirjast” hinnaga kaart; „Erihind” ja vana (tingimusteta) plaan loevad kursuste hulka,
+  aga neile soodustust ei lisata;
+- kehtib ainult kuudele / kuupäevadele alates hinnakirja `validFrom`-ist; eelmise kuu korrektsioon saab soodustuse
+  ainult siis, kui ka eelmine kuu oli hinnakirja all;
+- sularahamaksele (tunni eest) soodustust ei arvutata.
+
+**Arve ja ümardamine.** Read jäävad täishinnaga; soodustus on arvel **üks eraldi rida** (`type:
+'multi_course_discount'`, „Mitme kursuse soodustus (N kursust) −X %”, negatiivne summa). Kõik summad on sentides.
+Üks ümardusreegel: `Math.round(soodustatavate ridade summa × protsent / 100)` — üks kord arve kohta, mitte rea kaupa.
+Arve `amountCents` on netosumma (see läheb ka raamatupidamise kandesse — kanne tehakse arve kogusummast, mitte
+ridadest); lisaväljad `grossAmountCents`, `discountPercent`, `discountCourses`, `discountCents`. Koondarvel jagatakse
+soodustus kaartide vahel suurima jäägi meetodil (`cardParts[].amountCents` neto, `grossCents`, `discountCents`), et
+osade summa oleks täpselt arve summa. Tunnipaketi tunni netohind (`netLessonPriceCents`) on see, millega tunnid
+maha kantakse. Näide (test + `docs/review/hinnad-2027/arve-soodustusega.png`): 240,00 + 100,00 + 100,00, 3 kursust,
+−20 % = −88,00 → 352,00.
+
+**Eelvaated brauseris** (`monthlyBilling.js`, `tokenInvoiceRows.js`) arvutavad sama koodiga, et „Kuu arved” ja
+paketiarve dialoog näitaksid sama summat, mille server arvele paneb.
+
+**Piirangud.** Hinnakirja muutmine ei muuda ühegi kaardi salvestatud hinda. Grupitunni hind (`groupPrices`) on kaardil
+eraldi ega tule hinnakirjast, kuid „Hinnakirjast” kaardi grupitunni read saavad soodustuse. Üleminek vanadelt
+hindadelt: eraldi ekraan (PR „hinnad-uleminek”).
+
+### Üleminek vanadelt hindadelt (Rahandus → Seaded → Üleminek, ainult administraator)
+
+Ekraan näitab iga aktiivse kaardi praegust tunnihinda, hinda alates hinnakirja esimesest päevast (pärast maksja
+soodustust), märke ja prognoositud muutust kuus (`nädalatunnid × 52 / 12`, ainult prognoos). Loogika:
+`crm-v2/src/features/finance/priceTransition.js`; kirjutamine: `services/firebase/priceTransition.js`.
+
+| Kaart praegu | Mis juhtub |
+| --- | --- |
+| „Üldtingimused” või vana soodushind 20 / 15 / 12 € / h | läheb hinnakirja (linnuke vaikimisi sees) |
+| mõni aine kallineb rohkem kui 10 € / h | kollane „vaata üle”, linnuke vaikimisi väljas |
+| „Soodustus” muu oma hinnaga | „Erihind jääb”, ei kirjutata; põhjuseta → kollane |
+| tase puudub / ainet pole hinnakirjas / hind puudub / hind algab hiljem | ei saa rakendada, kollane |
+| juba hinnakirjas | ei kirjutata |
+| maksja puudub | ainult hoiatus, hind rakendub |
+
+„Rakenda alates …” küsib kinnitust; kinnitusnupp on lukus, kuni samas seansis on alla laaditud Excel (kaks lehte:
+read ja „Varukoopia” — iga plaani praegune sisu JSON-ina). Iga kaart on eraldi transaktsioon: plaan loetakse uuesti;
+kui see on vahepeal muutunud (`updatedAt`), jääb vahele („muudetud vahepeal”); puuduvat plaani ei looda; midagi ei
+kustutata. Kirjutatakse ainult `lessonPriceCents`, `subjectPrices`, hinnatingimuste väljad, `validFrom`,
+`priceHistory` (vana hind lisatakse ajalukku) ja `updatedAt/By`. Teine vajutus ei kirjuta midagi („juba
+hinnakirjas”). Grupihindu (`groupPrices`) ei muudeta. `firestore.rules` ja functions ei muutunud: kirjutab brauser
+administraatori õigustega olemasoleva reegli all; reegel võib üksiku rea tagasi lükata (näidatakse „viga: …”).
+
+Enne vajutamist: PR 1 functions peab olema deploy'tud (muidu ei loe arveldus `validFrom`-i ja uus hind kehtiks
+kohe ka detsembri arvetele). Vajutada **enne jaanuari arvete koostamist**.
+
 ## Arvete maksetähtaeg (owner 2026-11-01, changed 2026-12-02)
 
 - Invoices that fall due in a month before 2027-01 are due on the **10th**; from **January 2027** on the **5th** (rent is

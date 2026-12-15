@@ -87,6 +87,11 @@ test("Teated: rules, audience, answering once, parent per child, report", async 
   assert.equal(await put(boss, `announcements/ann-bad-${run}`, { ...announcement({ audience: "all" }), createdByUid: boss.uid }), 403, "invalid audience");
   assert.equal(await put(boss, `announcements/ann-bad2-${run}`, { ...announcement({ activeTo: "2000-01-01" }), createdByUid: boss.uid }), 403, "end before start");
   assert.equal(await put(boss, `announcements/ann-bad3-${run}`, { ...announcement(), createdByUid: boss.uid, extra: 1 }), 403, "fixed keys");
+  // „Uudised”: a news item stores only its article id (lower-case letters, digits, „-”)
+  assert.equal(await put(boss, `announcements/ann-n-${run}`, { ...announcement(), status: "draft", articleId: "jaanuar-2027", createdByUid: boss.uid }), 200, "news with an article id (draft: stays out of the pending list below)");
+  assert.equal(await put(boss, `announcements/ann-bad4-${run}`, { ...announcement(), articleId: "../Uus", createdByUid: boss.uid }), 403, "bad article id");
+  assert.equal(await put(boss, `announcements/ann-c-${run}`, { ...announcement(), status: "draft", articleId: "jaanuar-2027", consent: true, createdByUid: boss.uid }), 200, "news asking the payer's consent");
+  assert.equal(await put(boss, `announcements/ann-bad5-${run}`, { ...announcement(), status: "draft", articleId: "jaanuar-2027", consent: "jah", createdByUid: boss.uid }), 403, "consent must be a bool");
   assert.equal(await put(teacher, `announcements/ann-t-${run}`, { ...announcement(), createdByUid: teacher.uid }), 403, "teacher cannot");
   assert.equal(await put(mari, `announcements/ann-m-${run}`, { ...announcement(), createdByUid: mari.uid }), 403, "student cannot");
   assert.equal(await get(mari, `announcements/${a1}`), 403, "student cannot read even their own directly");
