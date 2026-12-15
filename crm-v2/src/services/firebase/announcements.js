@@ -24,6 +24,8 @@ export function normalizeAnnouncement(id, data = {}) {
     responseType: ['read', 'question', 'availability'].includes(data.responseType) ? data.responseType : 'read',
     // „Uudised” (owner 2026-12-13): a „Loetud” announcement with an article in the CRM code (features/announcements/articles)
     articleId: articleIdOf(data.articleId),
+    // „Tingimused 2027” (owner 2026-12-15): the news item asks the payer to agree to the new terms
+    consent: Boolean(articleIdOf(data.articleId)) && data.consent === true,
     question: { mode, options: mode === 'text' ? [] : list(data.question?.options, 12), allowOther: mode !== 'text' && data.question?.allowOther === true },
     allowChange: data.allowChange === true,
     status: ['draft', 'published', 'archived'].includes(data.status) ? data.status : 'draft',
@@ -53,6 +55,8 @@ function recordOf(form, current) {
     activeTo: clean(form.activeTo, 10),
     responseType: news ? 'read' : form.responseType,
     ...(news || current?.articleId ? { articleId: news ? articleIdOf(form.articleId) : '' } : {}),
+    // written only when asked for or to clear an old one (saves before the rules that know the field are deployed)
+    ...((news && form.consent === true) || current?.consent ? { consent: news && form.consent === true } : {}),
     question: form.responseType === 'question'
       ? { mode, options: mode === 'text' ? [] : list(form.question.options, 12), allowOther: mode !== 'text' && form.question.allowOther === true }
       : { mode: 'text', options: [], allowOther: false },

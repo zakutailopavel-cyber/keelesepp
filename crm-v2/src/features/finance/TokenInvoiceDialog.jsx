@@ -13,7 +13,8 @@ import { useStudyDirections } from '../students/useStudyDirections.js';
 import { INVOICE_NOTE_MAX, invoiceNotesService, saveCreationNote } from '../../services/firebase/invoiceNotes.js';
 import { defaultBillingMonth, payerKey } from './monthlyBilling.js';
 import { defaultDueFor } from './dueDay.js';
-import { MIXED_PAYER_MESSAGE, TOKEN_INVOICE_NOT_SENT_HINT, groupPackageDefault, TOKEN_ROWS_MAX, tokenMoney as money, tokenRowPriceView, tokenRowState, tokenRowsError } from './tokenInvoiceRows.js';
+import { MIXED_PAYER_MESSAGE, TOKEN_INVOICE_NOT_SENT_HINT, groupPackageDefault, TOKEN_ROWS_MAX, tokenMoney as money, tokenRowPriceView, tokenRowState, tokenRowsError, tokenDiscount } from './tokenInvoiceRows.js';
+import { usePriceList } from './usePriceList.js';
 import { cardPayerEmail, cardPayerName } from './invoicePayer.js';
 
 // one request id per form (a retry after an error never makes a second invoice); outside the component so it is never
@@ -78,7 +79,9 @@ export default function TokenInvoiceDialog({ studentCards = [], plans = [], onCr
     return needle ? cards.filter((card) => `${card.name} ${subjectsOf(card).join(' ')} ${card.subject || ''} ${card.parentName || ''} ${card.parentEmail || ''}`.toLocaleLowerCase('et').includes(needle)) : cards;
   }, [cards, query]);
   const schoolSubjects = useMemo(() => activeDirections(directions).map((item) => item.name), [directions]);
-  const states = rows.map((row) => tokenRowState(row, { cards, plans, schoolSubjects }));
+  const todayIso = new Date().toLocaleDateString('sv-SE');
+  const { priceList } = usePriceList();
+  const states = rows.map((row) => tokenRowState(row, { cards, plans, schoolSubjects, today: todayIso }));
   const first = states[0];
   const card = first.card;
   const combined = rows.length > 1;
@@ -89,7 +92,9 @@ export default function TokenInvoiceDialog({ studentCards = [], plans = [], onCr
   // the other lines: the first card's payer's cards first (one parent's children); another payer cannot be combined
   const samePayerCards = cards.filter((item) => firstPayer && payerKey(item) === firstPayer);
   const otherCards = cards.filter((item) => !firstPayer || payerKey(item) !== firstPayer);
-  const total = states.reduce((sum, state) => sum + state.amountCents, 0);
+  // „Mitme kursuse soodustus” (Hinnakiri 2027): the server adds the line; here the administrator sees it beforehand
+  const discount = tokenDiscount(states, { cards, priceList, today: todayIso });
+  const total = discount.totalCents;
   const totalLessons = states.reduce((sum, state) => sum + state.count, 0);
   const complete = states.every((state) => state.priceCents && state.count);
   // a line whose card + subject has no price cannot be invoiced (the server refuses it too): „Loo arve” waits
@@ -225,7 +230,8 @@ export default function TokenInvoiceDialog({ studentCards = [], plans = [], onCr
         <Input label="Maksetähtaeg" type="date" value={due} onChange={(event) => setDue(event.target.value)} />
         <IssuerSelect id="token-invoice-issuer" value={issuer} onChange={setIssuer} />
         <Input label="Sisemine märkus (ainult töötajatele)" maxLength={INVOICE_NOTE_MAX} placeholder="Mille eest arve on — ei ilmu arvele ega e-kirja" value={note} onChange={(event) => setNote(event.target.value)} />
-        <p className="form-grid__wide" role="status"><strong>Kokku: {!complete ? '—' : combined ? `${totalLessons} tundi, ${rows.length} rida = ${money(total)}` : `${first.count} × ${money(first.priceCents)} = ${money(total)}`}</strong><br />
+        <p className="form-grid__wide" role="status"><strong>Kokku: {!complete ? '—' : combined ? `${totalLessons} tundi, ${rows.length} rida = ${money(total)}` : discount.cents ? `${first.count} × ${money(first.priceCents)} − ${discount.percent} % = ${money(total)}` : `${first.count} × ${money(first.priceCents)} = ${money(total)}`}</strong>
+          {complete && discount.cents ? <><br /><span data-token-discount>Mitme kursuse soodustus ({discount.courses} kursust) −{discount.percent} %: −{money(discount.cents)} (arvel eraldi real)</span></> : null}<br />
           <span className="form-hint">{combined
             ? 'Üks arve, üks makse. Pärast makse laekumist lisab „Lisa tunnid” iga rea tunnid selle õpilase kaardile ja ainele eraldi paketina.'
             : 'Tunnid lisatakse õpilasele pärast makse laekumist nupuga „Lisa tunnid” arvete nimekirjas. Iga selle aine toimunud tund (ja ette teatamata puudumine) võtab ühe tunni; teiste ainete tunnid sellest paketist ei võta.'}</span></p>

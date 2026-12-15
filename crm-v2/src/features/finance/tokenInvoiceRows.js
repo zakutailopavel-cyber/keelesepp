@@ -4,6 +4,7 @@ import { mainSubject, subjectsOf } from '../students/subjects.js';
 import { subjectBilling } from './subjectBilling.js';
 import { payerKey } from './monthlyBilling.js';
 import { formatsFor, planForFormat, subjectFormatLabel } from '../students/directionFormat.js';
+import { discountCents, multiCourseDiscount, payerIdOf, planAt, planDiscountable, priceListAt } from './priceList.js';
 
 // The lines of the „Tunnipakett” dialog (TokenInvoiceDialog.jsx). „Ühine tunnipakett” (owner 2026-11-04): several lines
 // of one payer become ONE invoice (manualInvoiceApi /create-tokens-combined); the server checks the same rules
@@ -15,9 +16,10 @@ export const MIXED_PAYER_MESSAGE = 'Kaartidel on erinev maksja: ühine tunnipake
 
 // one line of the dialog: its card, the subjects it may take, the chosen subject and that subject's price
 // (studentRevenuePlans.subjectPrices[subject], else the card's price — the server prices it the same way)
-export function tokenRowState(row, { cards = [], plans = [], schoolSubjects = [] } = {}) {
+// today (Hinnakiri 2027): a package is priced by the plan in force on the day the invoice is made (./priceList.js planAt)
+export function tokenRowState(row, { cards = [], plans = [], schoolSubjects = [], today = '' } = {}) {
   const card = cards.find((item) => item.id === row.studentId) || null;
-  const plan = plans.find((item) => (item.studentId || item.id) === row.studentId) || null;
+  const plan = planAt(plans.find((item) => (item.studentId || item.id) === row.studentId) || null, today);
   const ownSubjects = card ? subjectsOf(card) : [];
   // the card's subjects; a card that names none (every track ended) is offered the school's subjects
   const subjects = ownSubjects.length ? ownSubjects : schoolSubjects;
@@ -31,7 +33,7 @@ export function tokenRowState(row, { cards = [], plans = [], schoolSubjects = []
   // no total before the subject is chosen: each subject may have its own price
   const { priceCents, minutes, fallback } = subject ? tokenPlanPrice(plan, subject, format) : { priceCents: 0, minutes: 60, fallback: false };
   const count = Math.max(0, Math.floor(Number(row.lessons) || 0));
-  return { card, ownSubjects, subjects, subject, formats, format, label: subject ? subjectFormatLabel(subject, format) : '', priceFallback: Boolean(fallback), priceCents, minutes, count, amountCents: priceCents * count };
+  return { card, plan, ownSubjects, subjects, subject, formats, format, label: subject ? subjectFormatLabel(subject, format) : '', priceFallback: Boolean(fallback), priceCents, minutes, count, amountCents: priceCents * count };
 }
 
 // the price of one lesson exactly as the server takes it (functions/combined-invoice-core.js planForSubject →
@@ -68,6 +70,24 @@ export function tokenRowPriceView(state = {}) {
     lesson: state.minutes === 60 ? '' : `Tund ${state.minutes} min = ${tokenMoney(state.priceCents)}`,
     amount: state.count ? `${state.count} tundi × ${tokenMoney(state.priceCents)} = ${tokenMoney(state.amountCents)}` : '',
   };
+}
+
+// „Mitme kursuse soodustus” of a package invoice (Hinnakiri 2027), counted the way the server does
+// (functions/combined-invoice-core.js combinedTokenRecord): by the courses of the payer — the lines' cards plus every
+// card of the same parent account —, only from lines of a card priced „hinnakirjast”, rounded once per invoice.
+// → { percent, courses, cents, grossCents, totalCents } (cents 0 = no discount)
+export function tokenDiscount(states = [], { cards = [], priceList = null, today = '' } = {}) {
+  const grossCents = states.reduce((sum, state) => sum + (state.amountCents || 0), 0);
+  const none = { percent: 0, courses: 0, cents: 0, grossCents, totalCents: grossCents };
+  const invoiceCards = [...new Map(states.filter((state) => state.card).map((state) => [state.card.id, state.card])).values()];
+  if (!priceList || !today || !invoiceCards.length || !priceListAt(priceList, today)) return none;
+  const payerId = payerIdOf(invoiceCards[0]);
+  const payerCards = payerId ? cards.filter((card) => String(card.linkedParentId || '').trim() === payerId && !card.mergedIntoStudentId) : [];
+  const offer = multiCourseDiscount({ priceList, date: today, invoiceCards, payerCards });
+  const baseCents = states.reduce((sum, state) => sum + (planDiscountable(state.plan) ? state.amountCents || 0 : 0), 0);
+  const cents = discountCents(baseCents, offer.percent);
+  if (!cents || cents >= grossCents) return none;
+  return { percent: offer.percent, courses: offer.courses, cents, grossCents, totalCents: grossCents - cents };
 }
 
 // why these lines cannot be one invoice ('' = they can): every line complete, one payer, a card and subject once

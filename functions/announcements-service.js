@@ -74,7 +74,7 @@ async function respond(db, actor, body = {}, { FieldValue, now = new Date() } = 
   const caller = await callerContext(db, actor);
   const target = callerTargets(announcement, caller).find((item) => item.key === targetKey);
   if (!target) throw core.statusError(403, "See teade ei ole sulle.");
-  const answer = core.validateAnswer(announcement, body.answer);
+  const answer = core.validateAnswer(announcement, body.answer, target);
   let times = {};
   if (announcement.responseType === "availability") {
     const availability = await db.collection("studentAvailability").doc(target.studentId).get();
@@ -83,7 +83,7 @@ async function respond(db, actor, body = {}, { FieldValue, now = new Date() } = 
   const ref = db.collection("announcementResponses").doc(core.responseId(announcementId, targetKey));
   return db.runTransaction(async (tx) => {
     const current = await tx.get(ref);
-    if (current.exists && !announcement.allowChange) throw core.statusError(409, "Vastus on juba saadetud.");
+    if (current.exists && !core.mayReplace(announcement, target, current.data())) throw core.statusError(409, "Vastus on juba saadetud.");
     const value = {
       announcementId,
       targetKey,
@@ -134,7 +134,15 @@ async function report(db, body = {}) {
     key, kind: data.kind || "", names: [clean(data.answeredByName)], studentId: clean(data.studentId), studentName: clean(data.studentName), outside: true,
   })), responses).map((row) => ({ ...row, outside: true }));
   const all = [...rows, ...extra];
-  return { announcementId, total: rows.length, answered: rows.filter((row) => row.answered).length, rows: all };
+  // „Tingimused 2027”: the payers' answers apart (agreed / asked / not yet)
+  const payers = rows.filter((row) => row.consent);
+  const consent = announcement.consent ? {
+    total: payers.length,
+    agreed: payers.filter((row) => row.answer?.consent === "agree").length,
+    questions: payers.filter((row) => row.answer?.consent === "question").length,
+    waiting: payers.filter((row) => !row.answer?.consent).length,
+  } : null;
+  return { announcementId, total: rows.length, answered: rows.filter((row) => row.answered).length, consent, rows: all };
 }
 
 module.exports = { mine, respond, report, callerContext };

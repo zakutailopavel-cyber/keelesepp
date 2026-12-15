@@ -1,7 +1,8 @@
 // The learner's worksheet queue (owner 2026-12-11, „да” to the mockup): too many sheets at once is no plan.
 //   „Praegu”      at most NOW_LIMIT sheets at a time: the nearest deadline first; the same deadline → the order they
 //                 were given in, inside one lesson Avasta → Harjuta → Kasuta; no deadline last. A sheet already begun
-//                 and a sheet open on the Live board right now always stay here (never locked mid-work).
+//                 and a sheet open on the Live board right now always stay here (never locked mid-work). A teacher's
+//                 test (`alwaysOpen: true` on the assignment, owner 2026-12-14) is never queued either.
 //   „Järgmisena”  the other open sheets, locked: the title is seen, a sheet opens when one of „Praegu” is handed in.
 //   „Arhiiv”      work done more than ARCHIVE_DAYS days ago (completedAt + 7 days), still openable.
 //   missed        an open sheet whose deadline passed more than MISSED_DAYS days ago leaves the learner's list; the
@@ -44,6 +45,8 @@ export const phaseOfSheet = (sheet = {}) => sheet.phase || sheet.worksheetDoc?.m
 export const dueOf = (sheet = {}) => String(sheet.dueDate || sheet.due || '').slice(0, 10);
 export const isSheetDone = (sheet = {}) => sheet.status === 'done' || Boolean(sheet.completedAt) || sheet.reviewStatus === 'reviewed';
 export const isSheetStarted = (sheet = {}) => Object.keys(sheet.answers || {}).length > 0;
+// a teacher's test (grammar control etc.): open at once, over the NOW_LIMIT, never locked (owner 2026-12-14)
+export const isAlwaysOpen = (sheet = {}) => sheet.alwaysOpen === true;
 
 // open on the Live board in a lesson now: a real room (not the „prep_” shelf of prepared sheets), opened lately
 export function isLiveNow(sheet = {}, now = Date.now()) {
@@ -85,9 +88,11 @@ export function sheetQueue(sheets = [], { today = localDate(), now = Date.now(),
   const open = sheets.filter((sheet) => sheet && !isSheetDone(sheet));
   const missed = open.filter((sheet) => isSheetMissed(sheet, today, now)).sort(compareQueue);
   const active = open.filter((sheet) => !missed.includes(sheet)).sort(compareQueue);
-  const pinned = active.filter((sheet) => isSheetStarted(sheet) || isLiveNow(sheet, now));
+  const pinned = active.filter((sheet) => isSheetStarted(sheet) || isAlwaysOpen(sheet) || isLiveNow(sheet, now));
   const current = [...pinned];
-  active.forEach((sheet) => { if (current.length < limit && !current.includes(sheet)) current.push(sheet); });
+  // a test takes no place in the queue: the limit counts the other sheets
+  const used = () => current.filter((sheet) => !isAlwaysOpen(sheet)).length;
+  active.forEach((sheet) => { if (used() < limit && !current.includes(sheet)) current.push(sheet); });
   current.sort(compareQueue);
   return { current, next: active.filter((sheet) => !current.includes(sheet)), missed };
 }

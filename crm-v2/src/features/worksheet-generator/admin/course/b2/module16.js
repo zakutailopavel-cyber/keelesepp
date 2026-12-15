@@ -1301,13 +1301,13 @@ export const LESSONS = withPurposes(withShapes(withRetired({
     ],
     practice: [
       station(teach(B.notice('076_p_notice', 'Märka: kuigi kiri peab olema lühike, ei tohi …', [
-        'Raadiost: „Kuigi kiri peab olema lühike, ei tohi see olla ainult üks rida.” · „Juhul kui omanik soovib, võib lisada tingimuse.” · „Töötan öösiti, seetõttu olen päeval vaikselt.”',
-        'Kordamine (B1): kuna, sest, kui: Kuna töötan lähedal, sobib see korter mulle.',
-        'B2, vastandus: **kuigi** / **ehkki** + kõrvallause; pealause algab tegusõnaga: Kuigi korter on väike, on see valge.',
-        'B2, tingimus ja aeg: **juhul kui** (ametlikum kui „kui”) · **samal ajal kui** (aeg ja vastandus korraga).',
-        'B2, tagajärg: **seetõttu** + kohe tegusõna (Seetõttu otsin ma …) · koma + **mistõttu** + kõrvallause (…, mistõttu see sobib).',
-        'Vene keeles „хотя …, но …” — eesti keeles pärast kuigi-lauset „aga” ei tule: Kuigi mul on koer, on ta vaikne.',
-      ], 'full'), 'Kordamine ühe minutiga (kuna, sest, kui). Siis B2 samm: neli seost ja tegusõna koht. Küsi iga näite juures: „Mis seos see on — vastandus, tingimus, aeg või tagajärg? Kus on tegusõna?” L1 rida: vene „хотя …, но” annab vea „Kuigi …, aga …”.'), 3, 20),
+        'Kordamine (B1): Kuna töötan lähedal, sobib see korter mulle.',
+        'vastandus → **kuigi** / **ehkki** + kõrvallause, pealause algab tegusõnaga: Kuigi korter on väike, on see valge.',
+        'tingimus → **juhul kui** (ametlikum kui „kui”)',
+        'aeg ja vastandus → **samal ajal kui**',
+        'tagajärg → **seetõttu** + tegusõna kohe: Seetõttu otsin ma … · …, **mistõttu** see sobib.',
+        'Vene keeles „хотя …, но …” → pärast kuigi-lauset „aga” ei tule: Kuigi mul on koer, on ta vaikne.',
+      ], 'full'), 'Kordamine ühe minutiga (kuna, sest, kui). Siis B2 samm: neli seost ja tegusõna koht. Küsi iga näite juures: „Mis seos see on — vastandus, tingimus, aeg või tagajärg? Kus on tegusõna?” L1 rida: vene „хотя …, но” annab vea „Kuigi …, aga …”. Kastist välja (ütle suuliselt): raadio laused — „Kuigi kiri peab olema lühike, ei tohi see olla ainult üks rida.”; „Juhul kui omanik soovib, võib lisada tingimuse.”; „Töötan öösiti, seetõttu olen päeval vaikselt.”; kuna, sest, kui.'), 3, 20),
       why(teach(tag(B.gaps('076_p_forms', 'Kirja laused: vali seos.', 'Kirjuta lünka sidend. Sulgudes on seos. Panka ei ole.', [
         '(vastandus) [Kuigi|Ehkki] korter on väike, on see valge ja vaikne.',
         '(tagajärg, uus lause) Töötan öösiti haiglas. [Seetõttu|Seega] olen päeval kodus vaikselt.',
@@ -1441,13 +1441,13 @@ export const LESSONS = withPurposes(withShapes(withRetired({
     ],
     practice: [
       station(teach(B.notice('077_p_notice', 'Märka: alles seal said nad aru', [
-        'Tekstist: „Esimesel aastal tundub see paljudele külmusena.” · „Hiljem harjutakse.” · „Alles seal said nad aru …” · „Kui sind kutsutakse pere sauna, on see märk usaldusest.”',
         'Kordamine (B1): tegusõna teisel kohal: Täna lähen ma sauna.',
-        'B2, aeg või koht lause alguses → tegusõna kohe järel: Jaanipäeval **sõitsime** me maale. · Saunas **viskas** naaber leili.',
-        'B2, pealause pärast kõrvallauset algab tegusõnaga: Kui ma saunast välja astusin, **seisid** kõik aias.',
-        'B2, rõhk: rõhutatud sõna lause algusesse — Alles hiljem **sain** ma aru · Isegi vaikust **hakkasin** ma hindama; uus info lause lõppu.',
-        'Vene keeles „Потом я понял” — eesti keeles tuleb pärast „siis”, „hiljem”, „alles” tegusõna kohe: Hiljem mõistsin ma …',
-      ], 'full'), 'Kordamine ühe minutiga (tegusõna teisel kohal). Siis B2 samm: pealause pärast kõrvallauset ja rõhk. Küsi iga näite juures: „Mis on lause alguses ja kus on tegusõna?” L1 rida: vene keeles sõnajärg on vaba, eesti keeles tuleb tegusõna kohe teisena.'), 3, 18),
+        'aeg või koht alguses → tegusõna kohe: Jaanipäeval **sõitsime** me maale. · Saunas **viskas** naaber leili.',
+        'kõrvallause järel → pealause algab tegusõnaga: Kui ma saunast välja astusin, **seisid** kõik aias.',
+        'rõhk → rõhutatud sõna algusesse: Alles hiljem **sain** ma aru. · Isegi vaikust **hakkasin** ma hindama.',
+        'uus info → lause lõppu',
+        'Vene keeles „Потом я понял” → Hiljem mõistsin ma … (siis, hiljem, alles + tegusõna kohe)',
+      ], 'full'), 'Kordamine ühe minutiga (tegusõna teisel kohal). Siis B2 samm: pealause pärast kõrvallauset ja rõhk. Küsi iga näite juures: „Mis on lause alguses ja kus on tegusõna?” L1 rida: vene keeles sõnajärg on vaba, eesti keeles tuleb tegusõna kohe teisena. Kastist välja (ütle suuliselt): teksti laused — „Esimesel aastal tundub see paljudele külmusena.”; „Hiljem harjutakse.”; „Alles seal said nad aru …”; „Kui sind kutsutakse pere sauna, on see märk usaldusest.”'), 3, 18),
       why(teach(tag(B.errorfix('077_p_order', 'Loo laused enne eetrit.', 'Igas lauses on sõnajärje viga. Kirjuta lause õigesti.', [
         ['Kolmekümneaastasena ma nägin esimest korda lund.', 'Kolmekümneaastasena nägin ma esimest korda lund.|Kolmekümneaastasena nägin esimest korda lund.'],
         ['Jaanipäeval me sõitsime sõprade juurde Saaremaale.', 'Jaanipäeval sõitsime me sõprade juurde Saaremaale.|Jaanipäeval sõitsime sõprade juurde Saaremaale.'],
