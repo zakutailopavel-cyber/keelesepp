@@ -3,7 +3,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthContext } from '../../app/AuthContext.jsx';
 import CashPage from './CashPage.jsx';
-import { invoiceChoices, isOffBooksCash, openReceipts } from './cashModel.js';
+import { entryDate, entryLine, euro, invoiceChoices, isOffBooksCash, monthInside, monthLabel, openReceipts, payoutLine, payoutMonthChoices, payoutTile } from './cashModel.js';
+import { myCashTotals } from './myCashModel.js';
 
 const people = [{ uid: 'admin-1', name: 'Pavel' }, { uid: 'teacher-1', name: 'Oleksiy' }];
 const receipt = { id: 'r1', type: 'receipt', status: 'open', holderUid: 'teacher-1', holderName: 'Oleksiy', amountCents: 6000, receivedAt: '2026-10-15', studentId: 's1', studentName: 'Mia', payerName: 'Kati', createdAt: '2026-10-15T10:00:00Z' };
@@ -132,5 +133,101 @@ describe('cash model', () => {
     ], { amountCents: 6000 });
     expect(choices.map((invoice) => invoice.id)).toEqual(['b', 'a']);
     expect(openReceipts([receipt, { ...receipt, id: 'x', status: 'allocated' }]).map((entry) => entry.id)).toEqual(['r1']);
+  });
+});
+
+describe('„Maksin välja” in Kassa (owner 2026-12-14)', () => {
+  const month = new Date().toISOString().slice(0, 7);
+  const payout = { id: 'p1', type: 'payout', status: 'active', offBooks: true, fromUid: 'admin-1', fromName: 'Jaan Kask', toUid: 'teacher-1', toName: 'Mari Tamm', category: 'palk', forMonth: '2026-11', amountCents: 42000, paidAt: '2026-12-14', note: '44 tundi × 10 €', createdAt: '2026-12-14T10:00:00Z' };
+  const box = { onHandCents: 10400, availableCents: 10400, pendingOutCents: 0, gotCents: 52400, paidOutCents: 42000, ever: true, items: [], incoming: [], receivers: [{ uid: 'teacher-1', name: 'Mari Tamm' }] };
+  const summary = { isAdmin: true, entries: [payout, receipt], balances: [{ uid: 'admin-1', name: 'Jaan Kask', cents: 10400 }], people: [{ uid: 'admin-1', name: 'Jaan Kask' }, { uid: 'teacher-1', name: 'Mari Tamm' }], payoutMonths: { [month]: { totalCents: 42000, palkCents: 42000, ostCents: 0, uurCents: 0, muuCents: 0, count: 1 } } };
+  const adminUser = { uid: 'admin-1', displayName: 'Jaan Kask', roles: ['admin'] };
+
+  it('shows how „Minu käes” is counted, the month tile and the payout row in red with a minus', async () => {
+    const api = { cashSummary: vi.fn().mockResolvedValue(summary), cashMine: vi.fn().mockResolvedValue(box) };
+    renderPage(adminUser, { api, studentApi: { list: vi.fn().mockResolvedValue({ items: [] }) } });
+    const mine = await screen.findByRole('region', { name: 'Minu käes olev sularaha' });
+    expect(mine).toHaveTextContent('104,00 €');
+    expect(mine).toHaveTextContent('sain 524,00 € − välja makstud 420,00 € = 104,00 €');
+    expect(screen.getByText(`${monthInside(month)} välja makstud`).closest('.cash-balance')).toHaveTextContent('420,00 €palgad 420,00 € · ostud 0,00 €');
+    const row = screen.getByText('Jaan Kask → Mari Tamm').closest('[role="row"]');
+    expect(row).toHaveTextContent('välja makstud');
+    expect(row).toHaveTextContent('palk · november 2026 · 44 tundi × 10 €');
+    expect(within(row).getByText('−420,00 €')).toHaveClass('is-out');
+    expect(within(row).getByText('Raamatupidamisest väljas')).toBeInTheDocument();
+    expect(within(row).queryByRole('button', { name: /Seo arvega/ })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Maksin välja' })).toBeNull();
+  });
+
+  it('the admin opens the form, records a salary and can void a payout', async () => {
+    const api = { cashSummary: vi.fn().mockResolvedValue(summary), cashMine: vi.fn().mockResolvedValue(box), recordCashPayout: vi.fn().mockResolvedValue({}), voidCashEntry: vi.fn().mockResolvedValue({}) };
+    renderPage(adminUser, { api, studentApi: { list: vi.fn().mockResolvedValue({ items: [] }) } });
+    fireEvent.click(await screen.findByRole('button', { name: /Maksin välja/ }));
+    const form = screen.getByRole('region', { name: 'Maksin välja' });
+    expect(within(form).getByRole('radio', { name: 'Palk' })).toBeChecked();
+    expect(within(form).getByRole('button', { name: 'Märgi väljamakstuks' })).toBeDisabled();
+    fireEvent.change(within(form).getByLabelText('Kellele'), { target: { value: 'teacher-1' } });
+    fireEvent.change(within(form).getByLabelText('Mis kuu eest (palk)'), { target: { value: payoutMonthChoices()[0].value } });
+    fireEvent.change(within(form).getByLabelText('Summa (€)'), { target: { value: '420,00' } });
+    fireEvent.change(within(form).getByLabelText('Märkus (valikuline)'), { target: { value: '44 tundi × 10 €' } });
+    fireEvent.click(within(form).getByRole('button', { name: 'Märgi väljamakstuks' }));
+    await waitFor(() => expect(api.recordCashPayout).toHaveBeenCalledWith(expect.objectContaining({ category: 'palk', toUid: 'teacher-1', forMonth: payoutMonthChoices()[0].value, amount: '420,00', note: '44 tundi × 10 €', requestId: expect.stringMatching(/^cash_payout/) })));
+    expect(api.recordCashPayout.mock.calls[0][0]).not.toHaveProperty('toName');
+    expect(await screen.findByText('Väljamakse on kirjas: 420,00 € · Mari Tamm.')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Maksin välja' })).toBeNull();
+
+    const prompt = vi.spyOn(globalThis, 'prompt').mockReturnValue('vale summa');
+    fireEvent.click(within(screen.getByText('Jaan Kask → Mari Tamm').closest('[role="row"]')).getByRole('button', { name: 'Tühista kirje' }));
+    await waitFor(() => expect(api.voidCashEntry).toHaveBeenCalledWith('p1', 'vale summa'));
+    prompt.mockRestore();
+  });
+
+  it('a purchase: no salary month, a typed payee; the server error stays on the form', async () => {
+    const api = { cashSummary: vi.fn().mockResolvedValue(summary), cashMine: vi.fn().mockResolvedValue(box), recordCashPayout: vi.fn().mockRejectedValue(new Error('Jaan Kask on kassas ainult 104.00 €. Märgi enne saadud sularaha.')) };
+    renderPage(adminUser, { api, studentApi: { list: vi.fn().mockResolvedValue({ items: [] }) } });
+    fireEvent.click(await screen.findByRole('button', { name: /Maksin välja/ }));
+    const form = screen.getByRole('region', { name: 'Maksin välja' });
+    fireEvent.click(within(form).getByRole('radio', { name: 'Ost' }));
+    expect(within(form).queryByLabelText('Mis kuu eest (palk)')).toBeNull();
+    fireEvent.change(within(form).getByLabelText('Kellele'), { target: { value: '__other' } });
+    fireEvent.change(within(form).getByLabelText('Saaja nimi'), { target: { value: 'Kontoritarbed OÜ' } });
+    fireEvent.change(within(form).getByLabelText('Summa (€)'), { target: { value: '500' } });
+    fireEvent.click(within(form).getByRole('button', { name: 'Märgi väljamakstuks' }));
+    await waitFor(() => expect(api.recordCashPayout).toHaveBeenCalledWith(expect.objectContaining({ category: 'ost', toName: 'Kontoritarbed OÜ', amount: '500' })));
+    expect(api.recordCashPayout.mock.calls[0][0]).not.toHaveProperty('forMonth');
+    expect(api.recordCashPayout.mock.calls[0][0]).not.toHaveProperty('toUid');
+    expect(await within(form).findByRole('alert')).toHaveTextContent('on kassas ainult 104.00 €');
+  });
+
+  it('the accountant sees payouts and the tile but no button; a voided payout is marked', async () => {
+    const api = { cashSummary: vi.fn().mockResolvedValue({ ...summary, isAdmin: false, entries: [{ ...payout, status: 'void' }] }), cashMine: vi.fn() };
+    renderPage({ uid: 'fin-1', displayName: 'Raamatupidaja', roles: ['finance'] }, { api, studentApi: { list: vi.fn() } });
+    const row = (await screen.findByText('Jaan Kask → Mari Tamm')).closest('[role="row"]');
+    expect(row).toHaveClass('is-void');
+    expect(within(row).getByText('Tühistatud')).toBeInTheDocument();
+    expect(within(row).queryByText('Raamatupidamisest väljas')).toBeNull();
+    expect(screen.getByText(`${monthInside(month)} välja makstud`)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Maksin välja|Tühista kirje/ })).toBeNull();
+    expect(api.cashMine).not.toHaveBeenCalled();
+  });
+
+  it('model: names, months, the tile and the menu totals', () => {
+    expect(entryDate(payout)).toBe('2026-12-14');
+    expect(entryLine(payout)).toBe('Jaan Kask → Mari Tamm');
+    expect(entryLine({ ...payout, toName: '', category: 'uur' })).toBe('Jaan Kask → Üür / kommunaal');
+    expect(payoutLine({ ...payout, category: 'ost', forMonth: null, note: '' })).toBe('ost');
+    expect(monthLabel('2026-11')).toBe('november 2026');
+    expect(monthLabel('x')).toBe('');
+    expect(['2026-01', '2026-05', '2026-09', '2026-12'].map(monthInside)).toEqual(['Jaanuaris', 'Mais', 'Septembris', 'Detsembris']);
+    expect(payoutMonthChoices('2026-12-14', 4).map((item) => item.value)).toEqual(['2026-11', '2026-12', '2026-10', '2026-09']);
+    expect(payoutMonthChoices('2027-01-02', 3).map((item) => item.label)).toEqual(['detsember 2026', 'jaanuar 2027', 'november 2026']);
+    expect(payoutTile({ '2026-12': { totalCents: 51300, palkCents: 42000, ostCents: 300, uurCents: 9000, muuCents: 0 } }, '2026-12'))
+      .toEqual({ title: 'Detsembris välja makstud', totalCents: 51300, parts: `palgad ${euro(42000)} · ostud ${euro(300)} · üür ${euro(9000)}` });
+    expect(payoutTile(undefined, '2026-12').totalCents).toBe(0);
+    // the menu / dashboard line: the payer's cash goes down, a void gives it back, the payee gets no cash box
+    const own = [{ ...receipt, holderUid: 'admin-1', amountCents: 52400 }, payout];
+    expect(myCashTotals(own, 'admin-1')).toMatchObject({ onHandCents: 10400, availableCents: 10400, ever: true });
+    expect(myCashTotals([own[0], { ...payout, status: 'void' }], 'admin-1').onHandCents).toBe(52400);
+    expect(myCashTotals([payout], 'teacher-1')).toMatchObject({ onHandCents: 0, pendingIn: 0, ever: false });
   });
 });

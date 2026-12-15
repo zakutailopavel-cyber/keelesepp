@@ -1,4 +1,4 @@
-import { ArrowRightLeft, Check, HandCoins, Plus, X } from 'lucide-react';
+import { ArrowRightLeft, Check, HandCoins, Minus, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { Badge, Button, Card, Input, Modal } from '../../components/ui/index.js';
 import { financeRequestId } from '../../services/firebase/financeApi.js';
@@ -10,8 +10,9 @@ import { chosenCents, dayLabel, itemLine } from './myCashModel.js';
 // `box` = financeApi.cashMine() (functions/cash-core.js myCashView + receivers).
 
 /** „Sinu käes 50 €” + „Sain sularaha” (when `onReceive` is given, owner 2026-11-26) + „Andsin raha üle” (disabled
- * with nothing to give). */
-export function MyCashSummary({ box, onHandOver, onReceive = null, title = 'Sinu käes' }) {
+ * with nothing to give) + „− Maksin välja” (when `onPayOut` is given: the admin's Kassa, owner 2026-12-14). Once
+ * anything was paid out, a line under the sum shows how it is counted: „sain X − välja makstud Y = Z”. */
+export function MyCashSummary({ box, onHandOver, onReceive = null, onPayOut = null, title = 'Sinu käes' }) {
   const canGive = box.availableCents > 0 && (box.receivers || []).length > 0;
   return (
     <Card className="my-cash-summary" as="section" aria-label="Minu käes olev sularaha">
@@ -19,12 +20,16 @@ export function MyCashSummary({ box, onHandOver, onReceive = null, title = 'Sinu
         <span>{title}</span>
         <strong>{euro(box.onHandCents)}</strong>
         {box.pendingOutCents > 0 ? <small>sellest {euro(box.pendingOutCents)} ootab kinnitust</small> : null}
+        {box.paidOutCents > 0 ? <p className="my-cash-summary__calc">sain {euro(box.gotCents)} <b>− välja makstud {euro(box.paidOutCents)}</b> = {euro(box.onHandCents)}</p> : null}
       </div>
       <div className="my-cash-summary__actions">
         {onReceive ? <Button variant="secondary" onClick={onReceive}><Plus size={16} aria-hidden="true" /> Sain sularaha</Button> : null}
         <Button onClick={onHandOver} disabled={!canGive} title={canGive ? undefined : box.availableCents > 0 ? 'Kassa vastuvõtjaid pole määratud' : 'Üle anda pole midagi'}>
           <ArrowRightLeft size={16} aria-hidden="true" /> Andsin raha üle
         </Button>
+        {onPayOut ? <Button variant="accent" onClick={onPayOut} disabled={!(box.availableCents > 0)} title={box.availableCents > 0 ? undefined : 'Käes pole raha, mida välja maksta'}>
+          <Minus size={16} aria-hidden="true" /> Maksin välja
+        </Button> : null}
       </div>
     </Card>
   );

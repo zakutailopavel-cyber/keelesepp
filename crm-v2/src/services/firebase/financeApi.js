@@ -381,6 +381,10 @@ export const financeApi = {
   recordCashHandover(values) {
     return post("/cash/handover", { ...values, requestId: values.requestId || financeRequestId("cash_handover") });
   },
+  // „Maksin välja” (owner 2026-12-14): cash that left the box (salary, purchase, rent, other) — admin only
+  recordCashPayout(values) {
+    return post("/cash/payout", { ...values, requestId: values.requestId || financeRequestId("cash_payout") });
+  },
   allocateCashReceipt(receiptId, invoiceId) {
     return post("/cash/allocate", { receiptId, invoiceId });
   },

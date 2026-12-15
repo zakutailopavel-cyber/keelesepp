@@ -4921,6 +4921,10 @@ async function cashSummary({ actor }) {
     })),
     people: everyone.filter(person => person.active).map(({ uid, name }) => ({ uid, name })).sort((left, right) => left.name.localeCompare(right.name, "et")),
     receivers: await cashReceiverList(everyone),
+    // „Maksin välja” (owner 2026-12-14): cash paid out by the month it left the box, and cash salaries by the month
+    // they are for — the Kassa tile now; „Kuu võrdlus” / „Firma kuu” read the same two fields
+    payoutMonths: cashCore.payoutTotalsByMonth(all),
+    payoutSalaryMonths: cashCore.payoutSalariesByForMonth(all),
   };
 }
 
@@ -5197,6 +5201,51 @@ async function recordCashHandover({ actor, values = {}, requestId }) {
       fromUid, toUid, actor: actorSnapshot(actor), reason: entry.note || "Sularaha üle antud", createdAt: nowIso, requestId: id,
     });
     return { entry: { id, ...entry }, idempotent: false };
+  });
+}
+
+// „Maksin välja” (owner 2026-12-14; cash-core.js payoutEntry): cash that left the box for good — a salary, a
+// purchase, rent, other. An admin only; the payer (default: the actor) cannot pay out more than they can still give.
+// Voided like any entry (/cash/void → status "void"). No invoice, lesson or student is touched.
+async function recordCashPayout({ actor, values = {}, requestId }) {
+  const id = cleanRequestId(requestId);
+  const who = cashActor(actor);
+  if (!who.isAdmin) throw httpError(403, "Väljamakse märgib ainult administraator.");
+  const ref = db.collection("cashLedger").doc(id);
+  const nowIso = new Date().toISOString();
+  return db.runTransaction(async transaction => {
+    const existing = await transaction.get(ref);
+    if (existing.exists) {
+      if (existing.data().type !== "payout") throw httpError(409, "Kirje on juba olemas.");
+      return { entry: cashCore.withOffBooks({ id, ...existing.data() }), idempotent: true };
+    }
+    const fromUid = values.fromUid ? String(values.fromUid) : who.uid;
+    const toUid = String(values.toUid || "").trim();
+    const [own, fromSnap, toSnap] = await Promise.all([
+      readOwnCash(fromUid, transaction),
+      transaction.get(db.collection("users").doc(fromUid)),
+      toUid ? transaction.get(db.collection("users").doc(toUid)) : null,
+    ]);
+    if (!fromSnap.exists) throw httpError(404, "Maksja kontot ei leitud.");
+    if (toUid && !toSnap.exists) throw httpError(404, "Saaja kontot ei leitud.");
+    let entry;
+    try {
+      entry = cashCore.payoutEntry({
+        actor: who, isAdmin: who.isAdmin, values, nowIso,
+        from: { uid: fromUid, name: fromSnap.data().displayName || fromSnap.data().email || "" },
+        to: toUid ? { uid: toUid, name: toSnap.data().displayName || toSnap.data().email || "" } : null,
+        availableCents: cashCore.cashPosition(own, fromUid).availableCents,
+      });
+    } catch (error) {
+      throw httpError(error.status || 400, error.message);
+    }
+    transaction.create(ref, { ...entry, requestId: id });
+    transaction.create(db.collection("financialAudit").doc(`cashbox_${id}`), {
+      entityType: "cash", entityId: id, action: "cash.payout", amountCents: entry.amountCents, amount: centsToAmount(entry.amountCents),
+      fromUid: entry.fromUid, toUid: entry.toUid, toName: entry.toName, category: entry.category, forMonth: entry.forMonth,
+      actor: actorSnapshot(actor), reason: entry.note || "Sularaha välja makstud", createdAt: nowIso, requestId: id,
+    });
+    return { entry: cashCore.withOffBooks({ id, ...entry }), idempotent: false };
   });
 }
 
@@ -11450,6 +11499,12 @@ exports.financeApi = functions.runWith({ memory: "1GB" }).https.onRequest(async 
     }
     if (req.path === "/cash/handover") {
       const result = await recordCashHandover({ actor: await requireStaffUser(req), values: req.body, requestId: req.body?.requestId });
+      res.status(result.idempotent ? 200 : 201).json(result);
+      return;
+    }
+    // „Maksin välja” (owner 2026-12-14): a payout from the cash box — an admin only
+    if (req.path === "/cash/payout") {
+      const result = await recordCashPayout({ actor: await requireAdminUser(req), values: req.body || {}, requestId: req.body?.requestId });
       res.status(result.idempotent ? 200 : 201).json(result);
       return;
     }
