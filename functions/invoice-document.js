@@ -89,7 +89,7 @@ function lineDetails(line = {}) {
   const amount = lineAmount(line);
   const quantity = Number(line.quantity) || 1;
   const unitPrice = Number.isInteger(line.unitPriceCents) ? line.unitPriceCents / 100 : Number(line.unitPrice) || (quantity ? amount / quantity : amount);
-  const unit = line.unit || (line.type === "manual_charge" ? "tk" : "tund");
+  const unit = line.unit || (line.type === "manual_charge" || line.type === "multi_course_discount" ? "tk" : "tund");
   return { amount, quantity, unitPrice, unit };
 }
 
@@ -228,8 +228,10 @@ function buildInvoicePdf({ invoice, student = {}, paymentDetails: given = {}, pa
       const corrected = correctedIds.has(line.lessonId);
       const detail = lineDetails(line);
       const base = line.description || "Keeletund";
-      const withSubject = subject && !base.toLocaleLowerCase("et").includes(subject.toLocaleLowerCase("et")) ? `${base} · ${subject}` : base;
-      const name = `${withSubject}${line.date ? ` (${formatEtDate(line.date)})` : ""}${corrected ? " · krediteeritud" : ""}`;
+      // the discount line belongs to the whole invoice, not to one subject
+      const withSubject = line.type !== "multi_course_discount" && subject && !base.toLocaleLowerCase("et").includes(subject.toLocaleLowerCase("et")) ? `${base} · ${subject}` : base;
+      // the PDF's standard font has no „−” (U+2212): print a plain hyphen-minus instead
+      const name = `${withSubject.replace(/\u2212/g, "-")}${line.date ? ` (${formatEtDate(line.date)})` : ""}${corrected ? " · krediteeritud" : ""}`;
       const height = Math.max(22, document.font("Helvetica").fontSize(8.5).heightOfString(name, { width: columns[1].width - 8 }) + 12);
       if (y + height > 690) { document.addPage(); y = 46; drawRow(columns.map((column) => column.title), y, { header: true }); y += 22; }
       drawRow([index + 1, name, detail.unit, quantityText(detail.quantity), money(detail.unitPrice), money(detail.amount), "0,00", money(detail.amount)], y, { height, strike: corrected });

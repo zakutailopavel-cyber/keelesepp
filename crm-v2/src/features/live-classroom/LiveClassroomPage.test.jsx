@@ -4,6 +4,7 @@ import { AuthContext } from '../../app/AuthContext.jsx';
 import LiveClassroomPage from './LiveClassroomPage.jsx';
 import { beforeAll as preloadBeforeAll } from 'vitest';
 import { preloadLiveClassroomParts } from './lazyParts.testkit.js';
+import { clientErrors } from '../client-errors/clientErrorReporter.js';
 
 // the room's views and panels are lazy: load them once, so the tests wait for behaviour, not for module loading
 preloadBeforeAll(() => preloadLiveClassroomParts(), 60000);
@@ -195,10 +196,14 @@ describe('Live Classroom invitation lifecycle', () => {
     fireEvent.click(screen.getByRole('button', { name: 'drop route' }));
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/live-classroom?invitation=invite-1'));
     expect(await screen.findByRole('region', { name: 'Tunniruum' })).toBeInTheDocument();
+    const report = vi.spyOn(clientErrors, 'report');
     fireEvent.click(screen.getByRole('button', { name: 'Lahku tunniruumist' }));
     expect(await screen.findByRole('region', { name: 'Tund' })).toBeInTheDocument();
     await new Promise((r) => { globalThis.setTimeout(r, 50); });
     expect(screen.getByTestId('location')).toHaveTextContent(/^\/live-classroom$/);
+    // her own button is not reported as a lost room (2026-12-15: it was 11 false alarms a week)
+    expect(report.mock.calls.filter(([, message]) => /student room closed/.test(message))).toEqual([]);
+    report.mockRestore();
   });
 
   it('without a lesson „Tund” says the lesson has not started; the own board opens with one button', async () => {

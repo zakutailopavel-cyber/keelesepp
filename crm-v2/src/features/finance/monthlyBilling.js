@@ -4,6 +4,7 @@ import { cardPayerEmail, firstEmail, linkedParentIds } from './invoicePayer.js';
 import { cardBillingMode, cardMonthlyMode, hasSubjectBilling, subjectBilling } from './subjectBilling.js';
 import { formatOf, groupSubjects, lessonFormat, planForFormat, subjectFormatLabel } from '../students/directionFormat.js';
 import { defaultDueFor, dueDayFor, LEGACY_DUE_DAY } from './dueDay.js';
+import { discountCents, monthEnd, multiCourseDiscount, payerIdOf, planAt, planDiscountable, priceListAt } from './priceList.js';
 
 // Finance v2 §2: one invoice per student per month for the lessons planned in the calendar.
 // "current": invoiced at the start of the month. "advance": invoiced the month before. Both are due by the 10th (owner 2026-11-01);
@@ -214,7 +215,16 @@ const NO_CORRECTION = { units: 0, note: '', noShows: [], unmarked: 0 };
 // format ('individual' | 'group', 2026-11-18): one direction of a subject split by format — its lessons (lessonFormat:
 // a calendar group's lesson is a group lesson), its price (groupPrices; none → the individual price and priceFallback)
 // and its own balance. '' = the subject as one, exactly as before.
-function subjectPart({ student, plan, subject, main, mode, mine, actualLessons, previousLessons, invoices, lessons, events, previousMonth, split, month = '', format = '' }) {
+// the price of one direction of a plan (the subject's own price, a group direction's group price), as subjectPart reads it
+function directionPriceCents(plan, subject, main, format = '') {
+  if (!plan) return 0;
+  const own = plan.subjectPrices?.[subject];
+  const individual = own && subject !== main ? { ...plan, lessonPriceCents: own.lessonPriceCents, lessonMinutes: own.lessonMinutes || plan.lessonMinutes } : plan;
+  return Math.max(0, Math.round(Number(planForFormat(individual, plan, subject, format || 'individual').plan.lessonPriceCents) || 0));
+}
+
+// planBefore (Hinnakiri 2027): the plan in force last month — last month's difference is settled at that price
+function subjectPart({ student, plan, planBefore = null, subject, main, mode, mine, actualLessons, previousLessons, invoices, lessons, events, previousMonth, split, month = '', format = '' }) {
   const groupStart = format ? (firstGroupMonth(invoices, student.id, subject) || month) : '';
   const belongs = (item) => (itemSubject(item, student) || main) === subject && (!format || directionFormatOf(item, groupStart) === format);
   const own = plan.subjectPrices?.[subject];
@@ -229,19 +239,32 @@ function subjectPart({ student, plan, subject, main, mode, mine, actualLessons, 
   const balance = balanced ? lessonBalance({ student, plan: subjectPlan, invoices, lessons, events, upto: previousMonth, subject, main, ...(format ? { format, groupStart } : {}) }) : null;
   const fix = mode !== 'actual' ? correctionFor({ student, plan: subjectPlan, balance, previousLessons: previousLessons.filter(belongs) }) : NO_CORRECTION;
   const price = subjectPlan.lessonPriceCents || 0;
+  const correctionPrice = (planBefore && planBefore !== plan ? directionPriceCents(planBefore, subject, main, format) : 0) || price;
+  // the lines as the server makes them (functions/monthly-invoice-core.js): each rounded to whole cents
+  const plannedCents = Math.round(units * price);
+  const correctionCents = Math.round(fix.units * correctionPrice);
   return {
     subject,
     ...(format ? { format, label: subjectFormatLabel(subject, format) } : {}),
     // a group line without a group price is billed at the individual price: the admin sees a warning (formatWarnings)
     ...(direction.fallback ? { priceFallback: true } : {}),
-    plannedUnits: units, correction: fix, priceCents: price, minutes: subjectPlan.lessonMinutes || 60, lessonCount: held.length, totalCents: Math.round((units + fix.units) * price), balance,
+    plannedUnits: units, correction: fix, priceCents: price, minutes: subjectPlan.lessonMinutes || 60, lessonCount: held.length, plannedCents, correctionCents, totalCents: plannedCents + correctionCents, balance,
   };
 }
 
 export const GROUP_PRICE_MISSING = 'grupi hind puudub — grupitunnid arveldatakse individuaalse hinnaga. Määra grupi hind: õpilase kaart → Finantsid → Arveldus.';
 
-export function monthlyBillingRows({ month, students = [], plans = [], schedule = [], groups = [], lessons = [], invoices = [], parents = [] }) {
+// priceList (Hinnakiri 2027, ./priceList.js): with it every row carries the multi-course discount of its payer
+// (`discount: { percent, courses, cents }`, `grossCents`; `totalCents` is what the invoice will ask). Prices are read by
+// date: the month at the plan in force at its end, last month's difference at the plan in force then (planAt). The
+// server counts the same way (functions/combined-invoice-core.js monthlyPriced) and its sum is the one that is stored.
+export function monthlyBillingRows({ month, students = [], plans = [], schedule = [], groups = [], lessons = [], invoices = [], parents = [], priceList = null }) {
   const dates = monthDates(month);
+  const end = monthEnd(month);
+  const endBefore = monthEnd(shiftMonth(month, -1));
+  const listNow = priceList ? priceListAt(priceList, end) : null;
+  const listBefore = priceList ? priceListAt(priceList, endBefore) : null;
+  const counted = students.filter((student) => !student.mergedIntoStudentId);
   const previousMonth = shiftMonth(month, -1);
   const events = [...schedule, ...groupCalendarEvents(groups)];
   const occurrences = occurrencesForDates(events, dates);
@@ -251,7 +274,9 @@ export function monthlyBillingRows({ month, students = [], plans = [], schedule 
   return students
     .filter((student) => student.active !== false && !student.mergedIntoStudentId)
     .map((student) => {
-      const plan = planByStudent.get(student.id) || null;
+      const stored = planByStudent.get(student.id) || null;
+      const plan = planAt(stored, end);
+      const planBefore = planAt(stored, endBefore);
       const subjects = subjectsOf(student);
       const main = mainSubject(student);
       // the row's mode from its subjects' modes (subjectBilling.js); a plan without per-subject billing: the card's mode
@@ -264,7 +289,7 @@ export function monthlyBillingRows({ month, students = [], plans = [], schedule 
       const actualLessons = mode === 'actual' && plan ? lessons.filter((lesson) => lesson.studentId === student.id && String(lesson.date || '').startsWith(`${month}-`) && counts(lesson) && (split || isChargeable(lesson, plan))) : [];
       const previousLessons = lessons.filter((lesson) => lesson.studentId === student.id && String(lesson.date || '').startsWith(`${previousMonth}-`) && counts(lesson));
       const balanced = plan && mode !== 'actual' && mode !== 'package';
-      const shared = { student, plan, main, mode, mine, actualLessons, previousLessons, invoices, lessons, events, previousMonth, split, month };
+      const shared = { student, plan, planBefore, main, mode, mine, actualLessons, previousLessons, invoices, lessons, events, previousMonth, split, month };
       // „Õppesuunad: individuaalne / grupp” (2026-11-18): a subject with a stored group direction or a group price is
       // billed as two directions; a card without them is billed exactly as before
       const formatSubjects = plan ? groupSubjects(student, plan) : [];
@@ -300,8 +325,22 @@ export function monthlyBillingRows({ month, students = [], plans = [], schedule 
           : null;
       }
       const priceCents = plan?.lessonPriceCents || 0;
-      let totalCents = Math.round((plannedUnits + correction.units) * priceCents);
-      if (subjectParts) totalCents = subjectParts.reduce((sum, part) => sum + part.totalCents, 0);
+      const correctionPriceCents = (planBefore && planBefore !== plan ? planBefore.lessonPriceCents : 0) || priceCents;
+      let plannedCents = Math.round(plannedUnits * priceCents);
+      let correctionCents = Math.round(correction.units * correctionPriceCents);
+      if (subjectParts) {
+        plannedCents = subjectParts.reduce((sum, part) => sum + part.plannedCents, 0);
+        correctionCents = subjectParts.reduce((sum, part) => sum + part.correctionCents, 0);
+      }
+      const grossCents = plannedCents + correctionCents;
+      // „Mitme kursuse soodustus”: by the courses of the payer (the cards of the same parent account), only for a card
+      // priced „hinnakirjast”, only for months the price list is in force; rounded once per invoice
+      const payerId = payerIdOf(student);
+      const offer = priceList && plan ? multiCourseDiscount({ priceList, date: end, invoiceCards: [student], payerCards: payerId ? counted.filter((card) => String(card.linkedParentId || '').trim() === payerId) : [] }) : { courses: 0, percent: 0 };
+      const discountBaseCents = (listNow && planDiscountable(plan) ? plannedCents : 0) + (listBefore && planDiscountable(planBefore) ? correctionCents : 0);
+      const cut = grossCents > 0 ? discountCents(discountBaseCents, offer.percent) : 0;
+      const discount = cut > 0 && cut < grossCents ? { percent: offer.percent, courses: offer.courses, cents: cut, baseCents: discountBaseCents } : null;
+      const totalCents = grossCents - (discount ? discount.cents : 0);
       const existing = invoiceFor(student.id, month);
       let status = 'ready';
       if (existing) status = 'invoiced';
@@ -313,7 +352,7 @@ export function monthlyBillingRows({ month, students = [], plans = [], schedule 
       else if (layout.mixedTiming) status = 'mixed-timing';
       else if (!plan || !priceCents || (subjectParts || []).some((part) => !part.priceCents)) status = 'no-price';
       else if (!plannedUnits && correction.units <= 0) status = 'no-lessons';
-      else if (totalCents <= 0) status = 'nothing-to-pay';
+      else if (grossCents <= 0) status = 'nothing-to-pay';
       // group lines billed at the individual price (no group price): never silently — the row says so
       const formatWarnings = (subjectParts || []).filter((part) => part.priceFallback && (part.plannedUnits || part.correction.units)).map((part) => `${part.label}: ${GROUP_PRICE_MISSING}`);
       return {
@@ -327,6 +366,8 @@ export function monthlyBillingRows({ month, students = [], plans = [], schedule 
         correction,
         priceCents,
         totalCents: layout.mixedTiming ? 0 : totalCents,
+        grossCents: layout.mixedTiming ? 0 : grossCents,
+        discount: layout.mixedTiming ? null : discount,
         subjectParts,
         // subjects of the card paid by lesson packages (no monthly line)
         packageSubjects: subjects.length > 1 ? layout.packageSubjects : [],

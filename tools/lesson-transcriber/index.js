@@ -8,7 +8,7 @@ const { execFile, spawn } = require('node:child_process');
 const { promisify } = require('node:util');
 const admin = require('firebase-admin');
 const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, askSummary, jsonOf, jsonRequest, needsAnalysis, failedAnalysisUpdate } = require('./analysis');
-const { parseHoursWindow, inHoursWindow, isEnglishNoise, parseWhisperJson, mergeDialogue, isAudioExpired, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, parseDetectedLanguage, chooseLanguage } = require('./lib');
+const { isBrokenAudio, parseHoursWindow, inHoursWindow, isEnglishNoise, parseWhisperJson, mergeDialogue, isAudioExpired, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, parseDetectedLanguage, chooseLanguage } = require('./lib');
 const { createMonologueWorker } = require('./monologue');
 const { speechProfile } = require('./speechProfile');
 const { lessonSources } = require('./lessonSources');
@@ -195,11 +195,21 @@ async function transcribe(rec) {
     const left = segmentsLeft(rec);
     const total = (rec.segments || []).length || left.length;
     const notes = [];
+    const skipped = [];
     for (const [index, seg] of left.entries()) {
       current = { state: 'transcribing', recordingId: rec.id, progress: { done: total - left.length + index, total } };
       await beat();
-      lines.push(...await transcribeSegment(seg, rec.language || 'et', dir, { rec, notes }));
+      try {
+        lines.push(...await transcribeSegment(seg, rec.language || 'et', dir, { rec, notes }));
+      } catch (err) {
+        if (!isBrokenAudio(err)) throw err;
+        skipped.push(seg.path);
+        log('broken audio skipped', rec.id, seg.path);
+      }
     }
+    // every file broken (now or already during the lesson): nothing to show, fail as before
+    const allSkipped = new Set([...(rec.skippedSegments || []), ...skipped]);
+    if (allSkipped.size && !lines.length && allSkipped.size >= (rec.segments || []).length) throw new Error(`all ${allSkipped.size} audio files broken`);
     const transcript = mergeDialogue(lines);
     // a classroom lesson: how its voices were told apart (speakerConfidence 'low' = no teacher profile, check by ear)
     const voices = notes.length ? diarize.diarizationSummary(rec.diarization, notes, diarize.embeddingModelName()) : null;
@@ -207,6 +217,7 @@ async function transcribe(rec) {
     await rec.ref.update({
       ...(voices ? { diarization: voices, speakerConfidence: voices.speakerConfidence } : {}),
       rawLines: lines, doneSegments: (rec.segments || []).map((seg) => seg.path),
+      ...(skipped.length ? { skippedSegments: admin.firestore.FieldValue.arrayUnion(...skipped) } : {}),
       status: 'done', transcript, transcribedAt: new Date().toISOString(),
       transcriptModel: path.basename(modelFor(rec.language || 'et')), transcribeSeconds: Math.round((Date.now() - started) / 1000), error: admin.firestore.FieldValue.delete(),
     });
@@ -268,7 +279,16 @@ async function liveWork() {
     try {
       for (const seg of segmentsLeft(rec)) {
         const notes = [];
-        const lines = await transcribeSegment(seg, rec.language || 'et', dir, { rec, notes });
+        let lines;
+        try {
+          lines = await transcribeSegment(seg, rec.language || 'et', dir, { rec, notes });
+        } catch (err) {
+          if (!isBrokenAudio(err)) throw err;
+          // a broken file is never tried again (it would hold up every later file of the lesson)
+          await rec.ref.update({ doneSegments: admin.firestore.FieldValue.arrayUnion(seg.path), skippedSegments: admin.firestore.FieldValue.arrayUnion(seg.path) });
+          log('broken audio skipped', rec.id, seg.path);
+          continue;
+        }
         // read again: other segments may have been added meanwhile; only this segment's text is appended
         const fresh = (await rec.ref.get()).data() || {};
         const raw = [...(fresh.rawLines || []), ...lines];

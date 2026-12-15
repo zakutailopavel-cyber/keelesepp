@@ -71,3 +71,21 @@
 .billing-settings__group { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 16px; align-items: end; padding: 12px; border-radius: var(--radius-md); background: var(--surface-subtle, var(--surface-alt)); }
 .billing-settings__group-title { grid-column: 1 / -1; margin: 0; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
 @media (max-width: 760px) { .billing-settings__group { grid-template-columns: 1fr; } }
+
+/* Hinnakiri 2027: list price notes and the payer's multi-course discount (brand tokens only, no underlines) */
+.billing-settings__pending { margin: 0 0 12px; padding: 10px 14px; border-radius: var(--radius-md); background: var(--green-soft); color: var(--ink); font-size: .9rem; }
+.billing-settings__offlist { margin: 0 0 12px; padding: 10px 14px; border-radius: var(--radius-md); background: var(--warning-soft); color: var(--warning-text); font-size: .9rem; font-weight: 600; }
+.billing-settings__panel .billing-settings__offlist { grid-column: 1 / -1; margin: 0; }
+.payer-courses { margin: 0 0 16px; padding: 14px 16px; border-radius: var(--radius-md); background: var(--green-soft); color: var(--ink); display: grid; gap: 8px; }
+.payer-courses__title { margin: 0; font-weight: 800; }
+.payer-courses__who { margin: 0; font-size: .92rem; }
+.payer-courses__table { width: 100%; border-collapse: collapse; font-size: .92rem; background: var(--surface); border-radius: var(--radius-md); overflow: hidden; }
+.payer-courses__table th { text-align: left; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted, var(--gray-500)); padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.payer-courses__table td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.payer-courses__table tr:last-child td { border-bottom: 0; }
+.payer-courses__table td:last-child { font-weight: 800; }
+.payer-courses__table .is-own td:first-child { font-weight: 700; }
+.payer-courses__note { margin: 0; font-size: .82rem; color: var(--text-muted, var(--gray-600)); }
+.payer-courses__muted { font-weight: 500; color: var(--text-muted, var(--gray-600)); }
+@media (max-width: 480px) { .payer-courses { padding: 12px; } .payer-courses__table th, .payer-courses__table td { padding: 7px 6px; } }
+.billing-settings__terms--list.billing-settings__terms--general { background: var(--green-soft); color: var(--green-text); }
