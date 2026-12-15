@@ -1,3 +1,12 @@
+## 2026-12-13 — Avaliku saidi vene avaleht uues v2 disainis (agent/ru-sait)
+
+- main `c1b3aad`. Probleem: `ru/index.html` oli vana disain (Fraunces / IBM Plex, kreem), eesti lehed v2-s. Nüüd `ru/index.html` = sama struktuur, komponendid, `site.css` ja `site-art` pildid kui eesti `index.html`, tekst vene keeles („вы”). `lang="ru"`, vene title/description/OG, canonical `/ru/`, hreflang et/ru/x-default; vorm sama `site-form.js` (vene veateated `lang="ru"` järgi, kool saab eesti väärtused).
+- Keelevahetaja: eesti avalehel on RU nüüd link `/ru/` (enne lehesisene pooleldi tõlge), vene lehel ET → `/`. `site.css`: lingi polsterdus telefoni menüüs + `html[lang=ru] .hero h1` vahe (allajoon ei kata järgmist rida). `sitemap.xml` lastmod. `.vercelignore` muutmata (`/ru` juba lubatud, uusi faile pole).
+- Hinnad/faktid = täpselt eesti lehe omad (25 € esimene tund ja individuaaltund, tasemekursused 850–2300 €). Eesti lehel EI ole veel 2027 hindu (25/30/35 €, −10/−20 %) ega „proovitund tasuta ainult siis, kui ei meeldinud” — see on PR-is kirjeldatud erinevus, mõlemad lehed tuleb uuendada koos.
+- `ru/lasteklubi.html` oli juba v2 — ainult menüü lüliti parandus tuleb CSS-ist.
+- Kontroll: Playwright 390/1280, horisontaalset kerimist pole (scrollWidth = laius); kõik `ru/index.html` sisemised lingid ja pildid live-saidil 200; kohalik kontroll vercel.json reeglitega — 0 katkist linki kolmel lehel. Pildid `docs/review/ru-sait/` (enne/pärast).
+- Avaldamata: www on CLI-ga (`vercel`), avaldab omanik/Claude pärast OK-d. Rules/functions ei muutu.
+- Järgmine samm: omaniku OK → www deploy; siis 2027 hinnad mõlemale avalehele ühe PR-iga.
 ## 2026-12-13 — „Õpi ise”: üks tund korraga, järgmine avaneb ≥ 70 % (agent/oppi-ise-jarjest)
 
 - Main kontrollitud: c1b3aad (2026-12-13). Haru `agent/oppi-ise-jarjest`, draft-PR. Roll arendaja. Makett `jarjest-makett.png` (omaniku OK 2026-12-13). Ainult „Minu kursus” + kabineti „Kursus”/järgmine samm; kalendrit, finantsi, Live'i ega õppesisu ei puuduta. Rules/functions EI muutu, production'i ei loetud ega kirjutatud.
