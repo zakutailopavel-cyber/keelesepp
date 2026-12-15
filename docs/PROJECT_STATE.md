@@ -18,6 +18,14 @@
 - Kontrollid: `npx vitest run src/features/payroll` 18/18; eslint 0 viga. Teine arvamus: GPT-6.3 Astra (2 leidu, mõlemad parandatud).
 - Järgmine samm: omaniku „jah” → merge + release.
 
+
+### 2026-12-15 — Palk: „Üle makstud” ainult kindla aluse korral (haru `agent/palk-ulemakse-parandus`)
+
+- `main` kontrollitud: 175630b (2026-12-15).
+- Viga (PR 1748 järel, leidis omaniku teine assistent): kui tööaeg polnud kinnitatud ja makse märgiti tundide järgi, näitas rida ja päis „Üle makstud”; makstud märge ilma kuu reata ei jõudnud CSV-sse.
+- Tehtud: `payroll.js` — võrdlusalus = kinnitatud tööaeg, kinnitatud kirjete puudumisel tundide tasu; `gapSure` ainult kui alus > 0 ja ükski kirje ei oota kinnitamist; ainult siis „Juurde maksta / Üle makstud”. Reata makstud märge = `orphanPaidCents/Count` (eraldi kast „kontrolli”, mitte ülemakse) ja eraldi CSV rida. `PayrollPage.jsx`: tekstid, CSV nupp töötab ka ainult reata märgetega.
+- Kontrollid: payroll 19/19, eslint 0 viga; GPT-6.3 Astra 2 leidu parandatud. Andmeid ei muudetud.
+
 ## 2026-12-13 — Hinnakiri 2027 + mitme kursuse soodustus arvetes, PR 1/2 (agent/hinnakiri-2027)
 
 - Main kontrollitud: d3a9b6e (2026-12-13). Haru `agent/hinnakiri-2027`, draft-PR. Roll arendaja. Makett omanikult OK (2026-12-13). Ainult finants.
