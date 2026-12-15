@@ -1131,13 +1131,15 @@ export const LESSONS = withPurposes(withShapes({
     ],
     practice: [
       station(teach(B.notice('051_p_notice', 'Märka: tühistasin tellimuse — ei tühistanud tellimust', [
-        'Artiklist: kuni sa selle ise tühistad · kuu lõpus ei jää sageli midagi üle · pane osa sissetulekust kõrvale',
         'Kordamine (B1): eitus → osastav: Ma ei ostnud **kohvi**.',
-        'B2, täissihitis — tegevus on lõpuni tehtud, tulemus on terve: Tühistasin **tellimuse**. · Maksin kõik **arved** ära. · Käskivas ja „tuleb” järel nimetav: Tühista vanad **tellimused**! · Tuleb **kulud** kirja panna.',
-        'B2, osasihitis — eitus: Ma ei tühistanud **tellimust**. · tegevus kestab: Maksan **laenu** tagasi. · lahtine hulk: Ostsin **puuvilju**. · tunde- ja mõttetegusõna: vajan **reservi**, kahetsen **ostu**.',
-        'B2, olemasolu lause alus — terve ja kindel: Rahakotti jäid ainult **mündid**. · eitus: Kontole ei tulnud **palka**. · lahtine hulk: Postkastis oli **arveid**. · Sõna raha on mõlemas sama: Raha jäi üle. · Raha ei jäänud üle.',
-        'Vene keeles võib sihitis mõlemal juhul sama olla — eesti keeles küsi kaks küsimust: kas on eitus? Kas tulemus on terve ja valmis?',
-      ], 'full'), 'Kordamine ühe minutiga (eitus → osastav). Siis B2 samm: tulemus otsustab (täis- või osasihitis) ja olemasolu lause alus. Lase õppijal leida artiklist kolm lauset ja öelda, miks seal on just see vorm. L1 rida: vene keeles kääne ei muutu, eesti keeles muudab eitus ja tulemus.'), 3, 23),
+        'Sihitis sammhaaval:',
+        '1. Eitus? → osastav: Ma ei tühistanud **tellimust**.',
+        '2. Kestab, lahtine hulk või tunne? → osastav: Maksan **laenu** tagasi. Ostsin **puuvilju**. Vajan **reservi**, kahetsen **ostu**.',
+        '3. Lõpuni tehtud, tulemus terve? → täissihitis: Tühistasin **tellimuse**. Maksin kõik **arved** ära.',
+        '4. Käsk või tuleb + da → nimetav: Tühista vanad **tellimused**! Tuleb **kulud** kirja panna.',
+        'Lause alus: terve → jäid ainult **mündid** · eitus → ei tulnud **palka** · lahtine hulk → oli **arveid** · raha jäi / ei jäänud üle',
+        'Vene keeles kääne ei muutu — eesti keeles küsi: kas on eitus? kas tulemus on terve?',
+      ], 'full'), 'Kordamine ühe minutiga (eitus → osastav). Siis B2 samm: tulemus otsustab (täis- või osasihitis) ja olemasolu lause alus. Lase õppijal leida artiklist kolm lauset ja öelda, miks seal on just see vorm. L1 rida: vene keeles kääne ei muutu, eesti keeles muudab eitus ja tulemus. Kastist välja (ütle suuliselt): artikli laused — kuni sa selle ise tühistad; kuu lõpus ei jää sageli midagi üle; pane osa sissetulekust kõrvale; täislaused: Rahakotti jäid ainult mündid. Kontole ei tulnud palka. Postkastis oli arveid. Sõna raha on mõlemas sama.'), 3, 23),
       why(teach(tag(B.gaps('051_p_forms', 'Sõbranna kuu kokkuvõte.', 'Kas on eitus, kestev tegevus või terve tulemus? Kirjuta sulgudes olev sõna õiges vormis. Panka ei ole.', [
         'Septembris tühistasin lõpuks muusikaäpi [tellimuse]. (tellimus)',
         'Filmiplatvormi [tellimust] ma veel ei tühistanud, sest lapsed vaatavad seal multikaid. (tellimus)',
@@ -1313,14 +1315,14 @@ export const LESSONS = withPurposes(withShapes({
     ],
     practice: [
       station(teach(B.notice('052_p_notice', 'Märka: kehtiv pakkumine, allahinnatud jope', [
-        'Saatest: pakkumine kehtib veel kümme minutit · hind, mis kehtis enne allahindlust · tellimus muutub automaatselt tasuliseks',
         'Kordamine (B1): avatud uks, suletud pood — kesksõna on nagu omadussõna.',
-        'B2: **-v** — mis praegu toimub: pakkumine kehtib → **kehtiv** pakkumine · leping pikeneb → automaatselt **pikenev** leping',
-        'B2: **-tav** — mida saab või tuleb teha: toodet müüakse ainult internetis → ainult internetis **müüdav** toode · **tagastatav** kaup',
-        'B2: **-nud** — mis on juba juhtunud: kampaania algas reedel → reedel **alanud** kampaania · **aegunud** kupong',
-        'B2: **-tud** — mida keegi tegi: hinda alandati → **allahinnatud** jope · enne allahindlust **küsitud** hind',
-        'Laiend on kesksõna ees: automaatselt pikenev, enne allahindlust küsitud. Kesksõna käändub nagu omadussõna: kehtiva pakkumise, allahinnatud jopet. Vene keeles võib laiend olla ka järel — eesti keeles alati ees.',
-      ], 'full'), 'Kordamine ühe minutiga (avatud, suletud). Siis B2 samm: neli kesksõna ja laiend nende ees. Lase õppijal leida skeemist või saatest kolm kõrvallauset ja teha neist kesksõnafraas. L1 rida: vene keeles „цена, запрошенная до скидки” — eesti keeles „enne allahindlust küsitud hind”.'), 3, 25),
+        '**-v** = toimub praegu → **kehtiv** pakkumine · automaatselt **pikenev** leping',
+        '**-tav** = saab või tuleb teha → internetis **müüdav** toode · **tagastatav** kaup',
+        '**-nud** = on juba juhtunud → reedel **alanud** kampaania · **aegunud** kupong',
+        '**-tud** = keegi tegi → **allahinnatud** jope · enne allahindlust **küsitud** hind',
+        'laiend on ees ja kesksõna käändub: kehtiva pakkumise, allahinnatud jopet',
+        'Vene keeles võib laiend olla ka järel — eesti keeles alati ees.',
+      ], 'full'), 'Kordamine ühe minutiga (avatud, suletud). Siis B2 samm: neli kesksõna ja laiend nende ees. Lase õppijal leida skeemist või saatest kolm kõrvallauset ja teha neist kesksõnafraas. L1 rida: vene keeles „цена, запрошенная до скидки” — eesti keeles „enne allahindlust küsitud hind”. Kastist välja (ütle suuliselt): saate laused — pakkumine kehtib veel kümme minutit; hind, mis kehtis enne allahindlust; tellimus muutub automaatselt tasuliseks; teisendused: pakkumine kehtib → kehtiv pakkumine; toodet müüakse internetis → internetis müüdav toode; kampaania algas reedel → reedel alanud kampaania; hinda alandati → allahinnatud jope.'), 3, 25),
       why(teach(tag(B.gaps('052_p_forms', 'Ostja märkmed Black Fridayst.', 'Kirjuta sulgudes olev tegusõna kesksõnana õiges vormis. Mõtle: kas see toimub, juhtus või tehti? Panka ei ole.', [
         'Kas see on veel [kehtiv] pakkumine või lõppes see juba eile õhtul, kui ma poes käisin? (kehtima)',
         'Lugesin tingimused hoolikalt läbi: leping on automaatselt [pikenev] ega lõpe kunagi ise. (pikenema)',

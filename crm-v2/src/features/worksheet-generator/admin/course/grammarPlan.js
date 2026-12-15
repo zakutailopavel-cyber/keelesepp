@@ -16,8 +16,11 @@ export const GRAMMAR_PLAN = {
     { id: 'past-simple', label: 'lihtminevik', lessons: ['a2-059', 'a2-076'] },
     { id: 'perfect', label: 'täisminevik', lessons: ['a2-079'], partial: true },
     { id: 'pluperfect', label: 'enneminevik', lessons: [] },
-    { id: 'impersonal', label: 'umbisikuline tegumood (olevik, lihtminevik)', lessons: ['a2-037', 'a2-038'], partial: true },
-    { id: 'conditional', label: 'tingiv kõneviis', lessons: ['a2-072'] },
+    // not taught in A2 yet (gap map 2026-12-13, docs/review/lunkade-kaart): the lessons listed here before teach other
+    // things — a2-037 the modal verbs (pean ootama, võin oodata), a2-038 the imperative (täitke vorm), a2-072 „Kas te
+    // saate aidata?” in the indicative; no A2 lesson has a rule box or a task on tehakse / tehti or on the -ksi- forms
+    { id: 'impersonal', label: 'umbisikuline tegumood (olevik, lihtminevik)', lessons: [] },
+    { id: 'conditional', label: 'tingiv kõneviis (sooviksin, kas te saaksite)', lessons: [] },
     { id: 'imperative', label: 'käskiv kõneviis', lessons: ['a2-023', 'a2-064'] },
     { id: 'participles', label: 'nud-/tud-kesksõna (äratundmine)', lessons: [] },
     { id: 'infinitives', label: 'ma- ja da-infinitiiv, modaalverbid', lessons: ['a2-037', 'a2-062', 'a2-068'] },

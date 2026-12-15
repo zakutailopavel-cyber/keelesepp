@@ -514,3 +514,6 @@ footer .legal a{color:#c9cad0}footer .legal a:hover{color:#fff}
 header .login.reg{font-weight:700;color:var(--blue,#1f4fd8)}
 @media(max-width:1320px){header .login.reg{display:none!important}}
 .mnav .mreg{display:block;width:100%;margin-top:10px;text-align:center}
+/* ET ↔ RU switch is a link on index + lasteklubi (2026-12-13): keep the link padded inside the phone menu too */
+.mnav .mbot .lang a{padding:8px 12px}
+html[lang=ru] .hero h1{margin-bottom:38px}
