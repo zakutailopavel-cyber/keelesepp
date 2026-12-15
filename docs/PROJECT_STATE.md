@@ -1,3 +1,12 @@
+## 2026-12-14 — B2 reeglikastid: pidev tekst → read ja sammud (agent/b2-reeglid-tabeliks)
+
+- Main kontrollitud: c0d85aa (2026-12-13). Haru `agent/b2-reeglid-tabeliks`, draft-PR. Roll metoodik. Omanik 2026-12-13 „Делай все” (lünkade kaart PR 1735, p 4).
+- Tehtud: B2 (`b2`) kõik 46 nähtavat „Märka” reeglikasti ≥ 100 sõna (neist 6 ≥ 150) → read kujul `olukord → vorm: näide`, sihitisel ja vastuvaidlemisel nummerdatud otsustussammud. Keskmiselt 126 → 76 sõna, suurim nüüd 91. Tekstitsitaadid ja kõrvalmärkused läksid õpetaja märkusesse („Kastist välja (ütle suuliselt): …”), b1b2-002 sai `teach()`. Ploki id-d, tüübid, laius ja rõhutatud vormid samad (G15 roheline).
+- Failid: `crm-v2/src/features/worksheet-generator/admin/course/b2/module01.js` … `module18.js`; `docs/review/b2-reeglid/` (README + 6 ekraanipilti enne/pärast + `shot.mjs`). Liides, rules, functions — muutmata.
+- Kontrollid: `method-v6.mjs --course b2 --module 1…18` → enne 0 / pärast 0 igas moodulis; `method-v5.mjs --course b2` → 0 / 0; `npx vitest run src/features/worksheet-generator` → 94 faili läbi (1 vahele), 2041 testi läbi (13 vahele); eslint `b2/` → 0.
+- Piirang: `notice`-plokk ei joonista tabelit (ainult read) ja 5. plokk Harjutas rikuks G1 (≤ 4) → päris tabel / skeem vajab liidese muudatust (arendaja, makett, omaniku OK).
+- Käsitsi värav: pärast ühendamist B2 kursus Õppevaras uuesti avaldada (koodi kast ≠ avaldatud kast, kuni avaldatakse).
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle (keel ja ekraanipildid); siis ühendamine ja B2 uuesti avaldamine.
 ## 2026-12-13 — Lünkade kaart: grammatika ja pildid (agent/lunkade-kaart)
 
 - Main kontrollitud: c1b3aad (2026-12-13). Haru `agent/lunkade-kaart`, draft-PR. Roll metoodik. Ainult analüüs: kursuste sisu, kood, reeglid ja functions muutmata.

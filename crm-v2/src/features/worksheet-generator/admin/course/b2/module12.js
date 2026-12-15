@@ -1574,13 +1574,14 @@ export const LESSONS = withPurposes(withShapes(withRetired({
     ],
     practice: [
       station(teach(B.notice('058_p_notice', 'Märka: pilt avaldati, väidet ei ole kinnitatud', [
-        'Artiklist: inimestel **paluti** vastata · pilt **tehti** teises riigis · seda ei **näidatud** teile · pilt on **töödeldud** · väidet ei ole **kinnitatud**',
-        'Kordamine (B1): umbisikuline olevik: kontrollitakse, jagatakse (tund 56).',
-        'B2, lihtminevik -ti / -di: jagada → **jagati**, avaldada → **avaldati**, öelda → **öeldi**, leida → **leiti** · eitus: ei + -tud / -dud: **ei jagatud**, **ei leitud**',
-        'B2, täisminevik: on + -tud / -dud: pilti **on töödeldud**, uudist **on jagatud** tuhat korda · eitus: **ei ole kinnitatud**, **ei ole avaldatud**',
-        'Kumb? Lihtminevik — aeg on teada (eile, aastaid tagasi pilt tehti); täisminevik — tähtis on tulemus praegu (pilti on muudetud, seepärast ma seda ei usu).',
-        'Vene keeles on mõlemad sageli „было сделано” — eesti keeles küsi: kas aeg on teada (tehti) või on tähtis tulemus praegu (on tehtud)?',
-      ], 'full'), 'Kordamine ühe minutiga (kontrollitakse). Siis B2 samm: kaks minevikku ja nende eitus. Lase õppijal leida artiklist kolm vormi ja öelda, kas aeg on teada. L1 rida: vene keele üks vorm vastab kahele eesti vormile.'), 3, 20),
+        'Kordamine (B1): umbisikuline olevik → kontrollitakse, jagatakse (tund 56)',
+        'lihtminevik -ti / -di → **jagati** · **avaldati** · **öeldi** · **leiti**',
+        'eitus → **ei jagatud** · **ei leitud**',
+        'täisminevik on + -tud → pilti **on töödeldud** · uudist **on jagatud** tuhat korda',
+        'eitus → **ei ole kinnitatud** · **ei ole avaldatud**',
+        'Kumb? aeg on teada → tehti (eile pilt tehti) · tähtis on tulemus praegu → on tehtud (pilti on muudetud)',
+        'Vene keeles mõlemad „было сделано” — küsi: kas aeg on teada (tehti) või tulemus praegu (on tehtud)?',
+      ], 'full'), 'Kordamine ühe minutiga (kontrollitakse). Siis B2 samm: kaks minevikku ja nende eitus. Lase õppijal leida artiklist kolm vormi ja öelda, kas aeg on teada. L1 rida: vene keele üks vorm vastab kahele eesti vormile. Kastist välja (ütle suuliselt): artikli sõnad — inimestel paluti vastata; pilt tehti teises riigis; seda ei näidatud teile; pilt on töödeldud; väidet ei ole kinnitatud; jagada → jagati, avaldada → avaldati, öelda → öeldi, leida → leiti.'), 3, 20),
       why(teach(tag(B.formtext('058_p_check', 'Faktikontroll: „Üleujutus vanalinnas?”', 'Kirjuta sulgudes olev tegusõna umbisikulises minevikus. Kas aeg on teada või on tähtis tulemus? Panka ei ole.', 'Faktikontroll', [
         'Eile õhtul [jagati] (jagama) sotsiaalmeedias pilti, kus vanalinna tänav on vee all. Postituse all [kirjutati] (kirjutama), et vesi tõusis paari tunniga.',
         'Kontrollisime pilti. Selgus, et foto [tehti] (tegema) tegelikult teises riigis ja juba aastaid tagasi. Pilti [on töödeldud] (töötlema): taevas on tumedamaks muudetud.',
