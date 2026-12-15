@@ -14,7 +14,8 @@ export default function NewsPopup({ user }) {
   const [later, setLaterState] = useState(() => isLater(uid));
   const [dismissed, setDismissed] = useState(false);
   if (!news.enabled || later || dismissed || location.pathname.startsWith('/uudised')) return null;
-  const item = news.items.find((entry) => !entry.response);
+  // only a news item still running asks (an ended one stays in „Uudised”)
+  const item = news.items.find((entry) => !entry.response && entry.active !== false);
   if (!item) return null;
   const { announcement } = item;
   const titleId = `news-popup-${announcement.id}`;

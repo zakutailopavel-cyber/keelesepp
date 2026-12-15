@@ -152,6 +152,11 @@ test("„Tingimused 2027”: only the payer must consent; agree needs the tick a
   assert.deepEqual(core.validateAnswer(news, { consent: "question", text: "Kas vend saab ka −10 %?" }, payer), { consent: "question", text: "Kas vend saab ka −10 %?", terms: "jaanuar-2027" });
   assert.deepEqual(core.validateAnswer(news, {}, { key: "u_stu1", consent: false }), { acknowledged: true });
   assert.equal(core.mayReplace(news, payer, { answer: { consent: "question" } }), true);
+  assert.equal(core.mayReplace({ ...news, allowChange: true }, payer, { answer: { consent: "agree" } }), false, "an agreement is final");
+  assert.equal(core.mayReplace(news, payer, { answer: { acknowledged: true } }), true, "read before consent was asked");
+  assert.throws(() => core.validateAnswer(news, { consent: "agree", confirmed: true }, { key: "u_stu1", consent: false }), /maksja/);
+  const before = core.learnerView([{ announcement: news, target: { key: "p_par1", kind: "parent", consent: true }, response: { answer: { acknowledged: true } } }], "2026-12-20");
+  assert.equal(before.pending.length, 1, "a plain read does not settle the payer's consent");
   assert.equal(core.mayReplace(news, payer, { answer: { consent: "agree" } }), false);
   assert.equal(core.mayReplace(news, { consent: false }, { answer: { acknowledged: true } }), false);
   // the report: who must consent, what they answered

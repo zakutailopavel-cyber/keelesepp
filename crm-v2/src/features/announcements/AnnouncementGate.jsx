@@ -65,7 +65,7 @@ export default function AnnouncementGate({ enabled, user, onSignOut, service = a
   const news = useMemo(() => ({
     enabled: Boolean(enabled) && state.uid === uid,
     items: state.news,
-    unread: state.news.filter((item) => !item.response).length,
+    unread: state.news.filter((item) => !item.response && item.active !== false).length,
     markRead,
     answer,
   }), [answer, enabled, markRead, state.news, state.uid, uid]);

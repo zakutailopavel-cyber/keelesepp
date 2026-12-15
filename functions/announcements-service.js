@@ -140,7 +140,7 @@ async function report(db, body = {}) {
     total: payers.length,
     agreed: payers.filter((row) => row.answer?.consent === "agree").length,
     questions: payers.filter((row) => row.answer?.consent === "question").length,
-    waiting: payers.filter((row) => !row.answered).length,
+    waiting: payers.filter((row) => !row.answer?.consent).length,
   } : null;
   return { announcementId, total: rows.length, answered: rows.filter((row) => row.answered).length, consent, rows: all };
 }

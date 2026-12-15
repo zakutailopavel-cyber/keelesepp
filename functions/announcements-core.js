@@ -163,6 +163,8 @@ const responseId = (announcementId, key) => `${announcementId}__${key}`;
 
 // the learner's answer, checked against the announcement; returns what is stored
 function validateAnswer(announcement, answer = {}, target = null) {
+  // an agreement from someone who is not (or no longer) the payer is refused, never stored as a plain „Loetud”
+  if (target?.consent !== true && answer?.consent !== undefined) throw statusError(409, "Nõusolekut annab maksja (lapsevanem). Värskendage lehte.");
   if (target?.consent === true) {
     const choice = clean(answer?.consent, 20);
     if (!CONSENT_ANSWERS.includes(choice)) throw statusError(400, "Vali vastus.");
@@ -194,8 +196,10 @@ function validateAnswer(announcement, answer = {}, target = null) {
 // a stored answer may be replaced when the administrator allowed it, or when a payer who asked a question now agrees
 // (or asks again); an agreement is final — only the administrator can change it
 function mayReplace(announcement, target, current) {
-  if (announcement.allowChange) return true;
-  return target?.consent === true && current?.answer?.consent === "question";
+  if (current?.answer?.consent === "agree") return false;
+  // a payer whose earlier answer was a question, or a plain „Loetud” from before consent was asked
+  if (target?.consent === true) return true;
+  return announcement.allowChange === true;
 }
 
 // „Sobivad ajad”: the times must be saved after the announcement was published (the gate saves them right before)
@@ -235,7 +239,8 @@ function learnerView(entries = [], today) {
   const items = entries.filter(({ announcement }) => isVisible(announcement, today)).map(({ announcement, target, response }) => ({
     announcement: publicAnnouncement(announcement),
     target: { key: target.key, studentId: target.studentId, studentName: target.studentName, kind: target.kind, consent: target.consent === true },
-    response: publicResponse(response),
+    // a payer's plain „Loetud” (from before consent was asked) is not an answer yet
+    response: publicResponse(target.consent === true && !response?.answer?.consent ? null : response),
     active: isActive(announcement, today),
   }));
   const pending = items.filter((item) => item.active && !item.response).sort(oldestFirst);
