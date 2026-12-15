@@ -31,6 +31,12 @@ function Report({ announcement, service, onClose }) {
       {state.data ? <>
         <div className="announcement-report__summary">
           <strong>Vastanud {state.data.answered} / {state.data.total}</strong>
+          {state.data.consent ? <span className="announcement-report__consent" aria-label="Nõusolek uute tingimustega">
+            <span><small>Nõustus</small><b>{state.data.consent.agreed}</b></span>
+            <span><small>Küsimus</small><b>{state.data.consent.questions}</b></span>
+            <span><small>Ei ole vastanud</small><b>{state.data.consent.waiting}</b></span>
+            <small>maksjat kokku {state.data.consent.total}</small>
+          </span> : null}
           <Button variant="secondary" disabled={!rows.length} onClick={exportCsv}><Download size={15} /> Laadi alla (Excel / CSV)</Button>
         </div>
         {!rows.length ? <p className="form-hint">Sellele teatele ei vasta ükski konto (kontrolli saajaid; õpilasel või vanemal peab olema KeeleSepa konto).</p> : (
@@ -41,7 +47,7 @@ function Report({ announcement, service, onClose }) {
                 <tr key={row.key}>
                   <td>{row.studentName || '—'}{row.outside ? <small className="form-hint"> (pole enam saajate seas)</small> : null}</td>
                   <td>{(row.names || []).filter(Boolean).join(', ') || '—'}<br /><small className="form-hint">{row.kind === 'parent' ? 'Lapsevanem' : 'Õpilane'}</small></td>
-                  <td>{row.answered ? <Badge tone="success">Vastas</Badge> : <Badge tone="info">Ootab</Badge>}</td>
+                  <td>{row.answer?.consent === 'agree' ? <Badge tone="success">Nõustus</Badge> : row.answer?.consent === 'question' ? <Badge tone="warning">Küsimus</Badge> : row.answered ? <Badge tone="success">Vastas</Badge> : <Badge tone="info">{row.consent ? 'Ootab nõusolekut' : 'Ootab'}</Badge>}</td>
                   <td>{when(row.updatedAt || row.answeredAt)}{row.answeredByName && row.answered ? <><br /><small className="form-hint">{row.answeredByName}</small></> : null}</td>
                   <td>{answerText(announcement.responseType, row)}</td>
                 </tr>

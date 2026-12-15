@@ -77,3 +77,9 @@
 }
 .announcements-admin .page-header__actions { flex-wrap: wrap; }
 .announcements-admin .page-header__actions .button { white-space: nowrap; }
+
+/* „Tingimused 2027”: the payers' agreement in „Vastused” */
+.announcement-report__consent { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.announcement-report__consent > span { border: 1px solid var(--border); border-radius: 10px; padding: 4px 10px; display: grid; }
+.announcement-report__consent small { color: var(--muted); font-size: .72rem; }
+.announcement-report__consent b { font-size: 1.1rem; }
