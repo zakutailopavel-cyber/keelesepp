@@ -71,19 +71,36 @@ export function payoutView(rows = [], loadRows = null, payouts = []) {
       warn: diffCents !== null && Math.abs(diffCents) >= PAY_DIFF_WARN_CENTS,
       payout,
       paidDiffers: Boolean(payout && payout.amountCents !== payableCents),
+      // + = still to pay on top of the mark, − = paid too much; null without a mark
+      paidGapCents: payout ? payableCents - Number(payout.amountCents || 0) : null,
     }];
   }));
 }
 
-// month header: paid = every „paid” mark of the month; unpaid = the payable of the rows without one
+// month header: paid = every „paid” mark of the month; unpaid = the payable of the rows without one. A row that was
+// whose paid mark differs from its payable (a session approved or corrected after the mark, or another sum typed in) is not settled: what it still
+// owes is topUp (payable − paid > 0), what was paid too much is overpaid (paid − payable > 0) — shown apart, never
+// hidden inside „Makstud” (audit 2026-12-14). unpaid stays the rows without a mark, so the old figures do not move.
 export function payoutTotals(rows = [], view = new Map(), payouts = []) {
   const paidList = payouts.filter((item) => item.status === 'paid');
-  const open = rows.map((row) => view.get(row.teacher.id)).filter((item) => item && !item.payout && item.payableCents > 0);
+  const items = rows.map((row) => view.get(row.teacher.id)).filter(Boolean);
+  const open = items.filter((item) => !item.payout && item.payableCents > 0);
+  const marked = items.filter((item) => item.payout);
+  const gap = (item) => item.payableCents - Number(item.payout.amountCents || 0);
+  const short = marked.filter((item) => gap(item) > 0);
+  const over = marked.filter((item) => gap(item) < 0);
+  // a paid mark of a teacher who has no row this month any more (nothing approved left): all of it is overpaid
+  const inRows = new Set(rows.map((row) => row.teacher.id));
+  const orphan = paidList.filter((item) => !inRows.has(item.teacherUid) && Number(item.amountCents || 0) > 0);
   return {
     paidCents: paidList.reduce((sum, item) => sum + Number(item.amountCents || 0), 0),
     paidCount: paidList.length,
     unpaidCents: open.reduce((sum, item) => sum + item.payableCents, 0),
     unpaidCount: open.length,
+    topUpCents: short.reduce((sum, item) => sum + gap(item), 0),
+    topUpCount: short.length,
+    overpaidCents: over.reduce((sum, item) => sum - gap(item), 0) + orphan.reduce((sum, item) => sum + Number(item.amountCents || 0), 0),
+    overpaidCount: over.length + orphan.length,
   };
 }
 

@@ -8,6 +8,16 @@
 - Riskid: (1) enne vajutamist peab PR 1 functions olema deploy'tud; (2) vajutus pärast 01.01 hinnastab jaanuari tunnid ümber alates 01.01; (3) eelvaade ei kontrolli ette, kas reegel lubab rea (nt vana plaan vigase väljaga) — selline rida annab „viga: …” ja teised lähevad edasi; (4) kaardi tase loetakse eelvaate hetkel, mitte transaktsioonis; (5) rida on kõik-või-mitte-midagi: üks aine ilma hinnakirja reata peatab kogu kaardi.
 - Järgmine ohutu samm: kontrollija vaatab üle PR 1728, siis selle PR-i; omanik vaatab ekraanipildid.
 
+
+### 2026-12-15 — Palk: juurdemakse ja ülemakse eraldi (haru `agent/palk-juurdemaks`)
+
+- `main` kontrollitud: 94cb7dd (2026-12-15).
+- Eesmärk: auditi (2026-12-14) leid — kui õpetaja on märgitud makstuks ja tema arvestus hiljem muutub (või märgiti teine summa), kadus vahe kuu päisest: „Maksmata” arvestas ainult märketa ridu.
+- Tehtud: `features/payroll/payroll.js` — `payoutView` annab `paidGapCents` (+ juurde maksta, − üle makstud); `payoutTotals` annab lisaks `topUpCents/topUpCount` ja `overpaidCents/overpaidCount` (ka makstud märge õpetajale, kellel kuus rida enam pole). Vanad `paidCents`/`unpaidCents` ei muutu. `PayrollPage.jsx`: päises kaks lisakasti (ainult kui summa > 0), real „Juurde maksta X € / Üle makstud X €”. `payroll.css`: punane summa.
+- Andmeid ei muudetud, Firestore'i reegleid ega funktsioone ei puudutatud.
+- Kontrollid: `npx vitest run src/features/payroll` 18/18; eslint 0 viga. Teine arvamus: GPT-6.3 Astra (2 leidu, mõlemad parandatud).
+- Järgmine samm: omaniku „jah” → merge + release.
+
 ## 2026-12-13 — Hinnakiri 2027 + mitme kursuse soodustus arvetes, PR 1/2 (agent/hinnakiri-2027)
 
 - Main kontrollitud: d3a9b6e (2026-12-13). Haru `agent/hinnakiri-2027`, draft-PR. Roll arendaja. Makett omanikult OK (2026-12-13). Ainult finants.
