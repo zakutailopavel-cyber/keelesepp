@@ -2189,7 +2189,8 @@ async function createLessonInvoice({
     for (const date of [...new Set([todayIso, ...selectedLessons.map(lesson => lesson.date)])]) {
       await assertFinancialDateOpen(transaction, date);
     }
-    const lessonPrice = lessonPriceFor(student, revenuePlanSnap.exists ? revenuePlanSnap.data() : null);
+    // Hinnakiri 2027: a plan that starts later („Kehtib alates”) does not price today's invoice yet
+    const lessonPrice = lessonPriceFor(student, revenuePlanSnap.exists ? priceListCore.planAt(revenuePlanSnap.data(), todayIso) : null);
     const tariffAssignments = tariffAssignmentsSnap.docs
       .map(doc => ({ id: doc.id, ...doc.data() }));
     const lessonData = buildLessonInvoiceLines(
@@ -4862,6 +4863,7 @@ async function applyPayerCredit({ actor, creditId, allocations, lessonAllocation
 // Cash box (owner 2026-10-18; functions/cash-core.js): any staff member records cash they took and hands it over;
 // an administrator links a receipt to an invoice (an ordinary payment with method „cash”) or voids an entry.
 const cashCore = require("./cash-core");
+const priceListCore = require("./price-list-core");
 const { invoiceEmailSendLocked } = require("./invoice-email-lock-core");
 
 function cashActor(actor) {
@@ -5012,6 +5014,32 @@ async function cancelCashHandover({ actor, values = {} }) {
 }
 
 // Kassa → „Kassa vastuvõtjad” (admin): read or save who can receive teachers' cash
+// „Hinnakiri” (owner 2026-12-13, price-list-core.js): the school's hourly rates and the multi-course discount, one
+// document accountingSettings/priceList. Read by the administrator and the bookkeeper; saved only by an administrator
+// (`save`: { validFrom, rates, multiCourse }) with a financialAudit line. A new start date keeps the list it replaces
+// in `history`. No stored document = the owner's decided values (DEFAULT_PRICE_LIST).
+async function priceListSettings({ actor, save = null }) {
+  const ref = db.collection(priceListCore.PRICE_LIST_COLLECTION).doc(priceListCore.PRICE_LIST_ID);
+  if (save) {
+    const checked = priceListCore.validatePriceList(save);
+    if (!checked.valid) throw httpError(400, Object.values(checked.errors)[0]);
+    const nowIso = new Date().toISOString();
+    await db.runTransaction(async (transaction) => {
+      const before = await transaction.get(ref);
+      const next = priceListCore.nextPriceListDoc(before.exists ? before.data() : null, checked.list);
+      transaction.set(ref, { ...next, updatedAt: nowIso, updatedBy: actorSnapshot(actor) });
+      transaction.create(db.collection("financialAudit").doc(), {
+        entityType: "priceList", entityId: priceListCore.PRICE_LIST_ID, action: "price_list.updated",
+        next: checked.list, previous: before.exists ? { validFrom: before.data().validFrom || "", rates: before.data().rates || null, multiCourse: before.data().multiCourse || null } : null,
+        actor: actorSnapshot(actor), reason: "Hinnakiri muudetud", createdAt: nowIso,
+      });
+    });
+  }
+  const snap = await ref.get();
+  const data = snap.exists ? snap.data() : null;
+  return { priceList: priceListCore.normalizePriceList(data), saved: snap.exists, updatedAt: data ? data.updatedAt || "" : "", updatedByName: data && data.updatedBy ? data.updatedBy.name || "" : "" };
+}
+
 async function cashReceiverSettings({ actor, save = null }) {
   const ref = db.collection("cashSettings").doc("receivers");
   const everyone = await cashPeopleAll();
@@ -5300,7 +5328,8 @@ async function readLessonCashContext(transaction, key) {
   const entry = entrySnap.exists ? entrySnap.data() : null;
   const lesson = lessonSnap.exists ? lessonSnap.data() : null;
   const student = studentSnap.exists ? studentSnap.data() : null;
-  const plan = planSnap.exists ? planSnap.data() : null;
+  // Hinnakiri 2027: the cash price of a lesson is the plan in force on the lesson's own day („Kehtib alates”)
+  const plan = planSnap.exists ? priceListCore.planAt(planSnap.data(), String(key.occurrenceDate || (lesson && lesson.date) || "").slice(0, 10)) : null;
   const teacherUid = cashCore.lessonTeacherUid({ entry: entry || {}, lesson });
   // FIE only when the card bills through the owner's FIE and the owner taught this lesson (invoice-issuer.js lessonLine)
   const fieOwner = fieSnap.exists ? String(fieSnap.data().ownerUid || "") : "";
@@ -5430,7 +5459,7 @@ async function lessonCashMine({ actor }) {
 // main, prices } (cash-core lessonCashPayer). A teacher gets only the cards they teach (the price of their own students'
 // lessons, which the lesson's own cash mark shows anyway); an admin every card.
 async function lessonCashPayers(who) {
-  const plansSnap = await db.collection("studentRevenuePlans").select("cashSubjects", "lessonPriceCents", "lessonMinutes", "subjectPrices").get();
+  const plansSnap = await db.collection("studentRevenuePlans").select("cashSubjects", "lessonPriceCents", "lessonMinutes", "subjectPrices", "validFrom", "priceHistory").get();
   const plans = plansSnap.docs.filter(doc => cashCore.cashSubjectsOf(doc.data().cashSubjects).length);
   if (!plans.length) return {};
   const cards = await db.getAll(...plans.map(doc => db.collection("students").doc(doc.id)));
@@ -5439,7 +5468,8 @@ async function lessonCashPayers(who) {
     const card = cards[index].exists ? cards[index].data() : null;
     if (!card || card.active === false || card.mergedInto) return;
     if (!who.isAdmin && !cashCore.studentTeacherUids(card).includes(who.uid)) return;
-    const payer = cashCore.lessonCashPayer(doc.data(), mainSubject(card));
+    // the price shown on the teacher's button: the plan in force today (a plan starting later is not shown yet)
+    const payer = cashCore.lessonCashPayer(priceListCore.planAt(doc.data(), appToday(new Date().toISOString())), mainSubject(card));
     if (payer) out[doc.id] = payer;
   });
   return out;
@@ -11446,6 +11476,15 @@ exports.financeApi = functions.runWith({ memory: "1GB" }).https.onRequest(async 
       const service = req.path.endsWith("/exclude") ? excludeInvoiceFromAccounting : includeInvoiceInAccounting;
       const result = await service({ actor: await requireAccountingUser(req), invoiceId: req.body?.invoiceId, reason: req.body?.reason, requestId: req.body?.requestId });
       res.status(result.idempotent ? 200 : 201).json(result);
+      return;
+    }
+    if (req.path === "/price-list") {
+      // „Hinnakiri”: the administrator and the bookkeeper read it, only an administrator saves it
+      res.json(await priceListSettings({ actor: await requireAccountingUser(req) }));
+      return;
+    }
+    if (req.path === "/price-list/save") {
+      res.json(await priceListSettings({ actor: await requireAdminUser(req), save: req.body?.save || {} }));
       return;
     }
     if (req.path === "/cash/summary") {
