@@ -204,6 +204,15 @@ function inHoursWindow(date, window) {
   return window.from < window.to ? h >= window.from && h < window.to : h >= window.from || h < window.to;
 }
 
+// A 5-minute file that ffmpeg cannot open (a cut-off or empty webm: „invalid as first byte of an EBML number”,
+// „Invalid data found”, „End of file”) — production 2026-10-19 and 2026-12-08: one such file failed the whole lesson
+// (45 and 23 files). Such a file is skipped; any other error (network, whisper) still fails the run as before.
+function isBrokenAudio(err) {
+  const text = String(err?.stderr || '') + String(err?.message || err || '');
+  return /ffmpeg/i.test(text) && /EBML|Invalid data found|Error opening input|End of file|moov atom not found/i.test(text);
+}
+
 module.exports = {
+  isBrokenAudio,
   parseHoursWindow, inHoursWindow,
   isEnglishNoise, tokenWords, UNSURE_P, collapseRepeats, parseVadSegments, groupChunks, parseDetectedLanguage, chooseLanguage, isStaleTranscribing, pickModel, cleanText, parseWhisperJson, mergeDialogue, isAudioExpired, isAbandoned, workerId, heartbeat };
