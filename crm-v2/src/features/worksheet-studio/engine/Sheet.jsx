@@ -275,6 +275,9 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
     flow,
     exam: examSheet,
     review: mode === 'review',
+    // the sheet's level and the paper view, for a block that draws by them (the grammar scheme of a „Märka!” box)
+    level: doc.meta?.level || '',
+    print: mode === 'print',
     // a teacher or admin looks (the player's role, the studio): the points of an exam rubric are theirs to give
     staff: transcripts?.role === 'staff',
     // answers are only shown to the learner (and in teacher review); print and edit stay blank

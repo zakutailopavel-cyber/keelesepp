@@ -751,6 +751,35 @@ never becomes a payment, never reaches the accounting sync, the bank-books revie
 menu and `/cash/summary` = admin + finance; `/cash/receipts`, `/cash/handover`, `/cash/allocate`, `/cash/void`,
 `/cash/lesson/amount` = admin). Teachers never open Kassa and see no cash totals — they have „Minu kassa” (below).
 
+### „− Maksin välja” — a payout from the cash box (owner 2026-12-14)
+
+Cash that left the box for good (a salary paid in cash, a purchase, rent / utilities, other). Before it, „Minu käes”
+kept showing money that was no longer there.
+
+- **Data:** `cashLedger/{requestId}` `{ type: "payout", fromUid, fromName, toUid | null, toName, category: "palk" |
+  "ost" | "uur" | "muu", forMonth: "YYYY-MM" | null, amountCents, paidAt, note, status: "active" | "void", createdAt,
+  createdBy, requestId }`. `forMonth` only for `palk` (the month the salary is FOR, ≤ this month, ≤ 24 months back);
+  `paidAt` = the day the cash left (never in the future). `toUid` = a person of the school, or `null` + a typed `toName`.
+- **Balance:** in hand = receipts + hand-overs got − hand-overs given − payouts paid (`cash-core.js cashBalances`,
+  `cashPosition`: `gotCents`, `paidOutCents`; a payout takes the oldest money first). Only the payer's balance moves;
+  the payee gets no cash box (`ever` stays false, „Minu kassa” does not appear for them).
+- **Server:** `financeApi /cash/payout` — **admin only** (`requireAdminUser`; a teacher and the accountant get 403),
+  idempotent by `requestId`, refused with 409 when the amount is more than the payer can still give (`availableCents`:
+  on hand minus hand-overs waiting for the receiver). Audit `cash.payout`. Cancel = the usual `/cash/void` (admin,
+  `status: "void"`, never deleted) — the money is back in hand. `firestore.rules` unchanged: clients never write
+  `cashLedger`.
+- **Books:** off the books by default (`isOffBooks`, badge „Raamatupidamisest väljas”). It touches no invoice, no
+  lesson balance and no student. The accountant sees it in Kassa (read only) and decides herself what enters her books.
+- **Month sums:** `/cash/summary` → `payoutMonths` (`{ "YYYY-MM": { totalCents, palkCents, ostCents, uurCents,
+  muuCents, count } }`, by `paidAt`) and `payoutSalaryMonths` (`{ "YYYY-MM": { totalCents, people } }`, by `forMonth`)
+  — `cash-core.js payoutTotalsByMonth` / `payoutSalariesByForMonth`. The Kassa tile „<Kuu> välja makstud” reads the
+  first; „Kuu võrdlus” and „Firma kuu” are **not wired yet** (a separate finance PR): until then their cash costs are
+  still typed by hand there, so do not count the same salary twice.
+- **UI:** Kassa → „Minu käes” → „− Maksin välja” → form (Mille eest, Kellele, Mis kuu eest — only Palk, Summa, Kuupäev,
+  Märkus) → „Märgi väljamakstuks”; the line „sain X − välja makstud Y = Z”; „Kirjed”: red −sum.
+  `crm-v2/src/features/cash/PayoutForm.jsx`, `cashModel.js`. Browser scenario + review pictures:
+  `REVIEW_SHOTS=1 e2e/run.sh tests/kassa-valjamakse-shots.spec.cjs` → `docs/review/kassa-valjamakse/`.
+
 ### „Minu kassa” — teacher's own cash and hand-over to a receiver (owner 2026-11-11)
 
 „сделаем кассу для учителей, они могут принять наличку, потом передать мне или Олексию”. Same `cashLedger` model, extended:

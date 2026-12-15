@@ -15,6 +15,8 @@ import { announcementsService } from '../../services/firebase/announcements.js';
 import { isAbsenceOnly, requestFor } from '../calendar/rescheduleModel.js';
 import RescheduleDialog from './RescheduleDialog.jsx';
 import { readDone } from '../self-study/reviewStore.js';
+import { courseCatalog, selfStudyNext } from '../self-study/selfStudyNext.js';
+import { libraryService } from '../../services/firebase/library.js';
 import PetLoop from '../pet/PetLoop.jsx';
 import { petNeeds } from '../pet/petCare.js';
 import { langOf } from '../pet/petLoop.js';
@@ -110,6 +112,7 @@ export default function StudentDashboardPage({
   consentService,
   wordsService,
   paymentsApi,
+  curriculumRepository = libraryService,
 }) {
   const { user, preview } = useAuth();
   const [rescheduling, setRescheduling] = useState(false);
@@ -136,12 +139,16 @@ export default function StudentDashboardPage({
       monologueCard && !preview ? Promise.resolve().then(() => monologueRepository?.listByStudent?.(monologueCard.id)).catch(() => null) : null,
     ]);
     const requests = await Promise.resolve().then(() => changeRequests?.listForStudents?.(studentIds) || []).catch(() => []);
+    // a self-study card: the course, so „Kursus” names the same next lesson as „Minu kursus” (owner 2026-12-13)
+    const catalog = students.some((student) => student.isSelfStudent)
+      ? await Promise.resolve().then(() => curriculumRepository?.listCurriculum?.()).then((list) => (list ? courseCatalog(list) : null)).catch(() => null) : null;
     const monologue = monologueCard && Array.isArray(monologues) ? monologueTask({ student: monologueCard, monologues }) : null;
     return {
       pet: pet || null, sheets, students, homework, submissions, schedule: unique(scheduleLists.flat()), invoices: unique(invoiceLists.flat()), lessons: unique(lessonLists.flat()), requests,
       tasks: monologue ? [{ ...monologue, to: '/student/monoloog' }] : [],
+      catalog,
     };
-  }, [homeworkRepository, invoiceRepository, lessonRepository, preview?.studentId, scheduleRepository, studentRepository, user.uid]);
+  }, [curriculumRepository, homeworkRepository, invoiceRepository, lessonRepository, preview?.studentId, scheduleRepository, studentRepository, user.uid]);
 
   // the school's open announcements, after the page is drawn: a line appears if there is one (the gate shows them first)
   const [pendingNotes, setPendingNotes] = useState([]);
@@ -184,9 +191,10 @@ export default function StudentDashboardPage({
   const tasks = state.data.tasks;
   const main = students.find((student) => !student.isSelfStudent) || students[0];
   const sentences = sentencesAvailable({ student: main, lessons: state.data.lessons, words });
-  const step = nextStep({ occurrences, homework, assignments, tasks, words, sentences, done: practice.today.done, today });
+  const courseNext = selfStudyNext({ students, catalog: state.data.catalog, assignments: sheets, lessons: state.data.lessons });
+  const step = nextStep({ occurrences, homework, assignments, tasks, words, sentences, courseNext, done: practice.today.done, today });
   // the day's practice and the teacher's next task, exactly as „Harjuta” shows them (todaySteps)
-  const plan = todaySteps({ occurrences: occurrences.filter((item) => item.occurrenceDate <= shiftDate(today, 1)), homework, assignments, submissions, tasks, words, sentences, selfStudent: students.some((student) => student.isSelfStudent), done: practice.today.done, today });
+  const plan = todaySteps({ occurrences: occurrences.filter((item) => item.occurrenceDate <= shiftDate(today, 1)), homework, assignments, submissions, tasks, words, sentences, selfStudent: students.some((student) => student.isSelfStudent), courseNext, done: practice.today.done, today });
   const sections = homeSections({ homework, assignments, submissions, tasks, words, mistakesDoneToday: reviewedToday, done: practice.today.done, today });
   const upcoming = occurrences.filter((item) => item.status !== 'Tühistatud').slice(0, 5);
   // one progress meter: the pet's level counts the practice XP; the streak is days with a „Harjuta” step done

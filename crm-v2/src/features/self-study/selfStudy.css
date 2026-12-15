@@ -72,3 +72,14 @@
 .course-next__lock { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; row-gap: 2px; margin: 0; padding: 6px 12px; border-radius: 12px; background: var(--gray-100); color: var(--gray-600); font-size: .85rem; font-weight: 600; }
 .course-empty { margin: 4px 2px 0; }
 .course-next__lock span { font-weight: 500; }
+/* „Õpi ise” one lesson at a time (owner 2026-12-13): locked lessons, the lesson result, „Tee uuesti” */
+.course-lessons li.is-locked { opacity: .6; background: var(--gray-50); }
+.course-lessons li.is-locked .course-lesson__title { color: var(--gray-600); }
+.course-lesson__lock { margin-left: auto; color: var(--gray-500); flex: none; }
+.course-lesson__locktext { flex-basis: 100%; margin: 0; color: var(--gray-500); font-size: .8rem; }
+.course-lesson__pct { margin-left: auto; padding: 2px 9px; border-radius: var(--radius-pill); font-size: .78rem; font-weight: 700; }
+.course-lesson__pct.is-ok { background: var(--success-soft); color: var(--success-text); }
+.course-lesson__pct.is-low { background: #fff1d6;background:light-dark(#fff1d6,#33270f); color: var(--warning-text); }
+.course-retry { flex-basis: 100%; display: grid; gap: 4px; justify-items: start; padding: 8px 10px; border-radius: 10px; background: #fff8e6;background:light-dark(#fff8e6,#2a2210); font-size: .85rem; }
+.course-retry p { margin: 0; }
+.course-retry p[lang="ru"] { color: var(--gray-600); }

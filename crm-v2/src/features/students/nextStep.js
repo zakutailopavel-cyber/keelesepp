@@ -118,6 +118,7 @@ export function selfStudyOpen(assignments = []) {
     .filter((item) => item.source === 'self_study' && item.status !== 'done' && !item.completedAt)
     .sort((a, b) => stamp(b) - stamp(a))[0] || null;
 }
+const courseTitle = (lesson) => `${lesson.number ? `${lesson.number}. ` : ''}${lesson.title || ''}`;
 const selfStudyDoneToday = (assignments = [], today) => assignments.some((item) => item.source === 'self_study' && dayOf(item.completedAt) === today);
 
 // the words step works on his own words; his own wrong sentences go to the sentences step
@@ -139,7 +140,7 @@ const cardsText = (n) => `${n} ${n === 1 ? 'kaart' : 'kaarti'}`;
  */
 export function todaySteps({
   occurrences = [], homework = [], assignments = [], tasks = [], words = [], sentences = { available: false, own: 0 },
-  selfStudent = false, done = [], today, now = Date.now(),
+  selfStudent = false, courseNext, done = [], today, now = Date.now(),
 }) {
   const ticked = new Set(done);
   const live = lessonNow(occurrences, now);
@@ -175,7 +176,8 @@ export function todaySteps({
     steps.push({
       key: 'course', label: 'Kursus', ru: 'курс', to: '/student/kursus',
       state: ticked.has('course') || selfStudyDoneToday(assignments, today) ? 'done' : 'todo',
-      detail: open ? short(open.lessonTitle || open.title, 48) || 'Jätka alustatud tundi' : 'Järgmine tund kursusel',
+      // the same next lesson as „Minu kursus” (self-study/selfStudyNext.js, owner 2026-12-13); unknown → the old wording
+      detail: courseNext ? short(courseTitle(courseNext), 48) : courseNext === null ? 'Kursus on tehtud' : open ? short(open.lessonTitle || open.title, 48) || 'Jätka alustatud tundi' : 'Järgmine tund kursusel',
       minutes: COURSE_MINUTES,
     });
   }
@@ -196,7 +198,7 @@ export function todaySteps({
 }
 
 /** One line: the first thing to do now (the walking pet's hint and anything else that shows a single next step). */
-export function nextStep({ occurrences = [], homework = [], assignments = [], tasks = [], words = [], sentences = { available: false, own: 0 }, done = [], today, now = Date.now() }) {
+export function nextStep({ occurrences = [], homework = [], assignments = [], tasks = [], words = [], sentences = { available: false, own: 0 }, courseNext, done = [], today, now = Date.now() }) {
   const soon = lessonNow(occurrences, now);
   if (soon) {
     const started = startOf(soon) <= now;
@@ -237,7 +239,11 @@ export function nextStep({ occurrences = [], homework = [], assignments = [], ta
     const detail = [rest.kind === 'old' ? 'Vanem ülesanne' : rest.due ? `Tähtaeg ${dayLabel(rest.due)}` : '', more].filter(Boolean).join(' · ') || 'Õpetaja andis selle sulle';
     return { key: 'homework', title: short(rest.title), detail, button: 'Tee ära', to: rest.to };
   }
-  const course = selfStudyOpen(assignments);
+  // a self-study card: the next lesson of „Minu kursus” (one lesson at a time, owner 2026-12-13)
+  if (courseNext) {
+    return { key: 'self-study', title: short(courseTitle(courseNext)) || 'Kursuse tund', detail: courseNext.begun ? 'Alustasid seda ise kursusel' : 'Järgmine tund kursusel', button: courseNext.begun ? 'Jätka' : 'Alusta', to: '/student/kursus' };
+  }
+  const course = courseNext === undefined ? selfStudyOpen(assignments) : null;
   if (course) {
     return { key: 'self-study', title: short(course.lessonTitle || course.title) || 'Kursuse tund', detail: 'Alustasid seda ise kursusel', button: 'Jätka', to: '/student/kursus' };
   }

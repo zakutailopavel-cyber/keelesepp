@@ -1001,3 +1001,6 @@ textarea.ed-input { resize: vertical; }
 .ws-mistake-right { color: var(--success-text); font-weight: 700; }
 .ws-mistake-why { color: var(--text, inherit); }
 @media (max-width: 700px) { .ws-mistakes { margin: 0 14px 14px; } }
+
+/* the scheme a „Märka!” block shows (grammar-rules/NoticeScheme.jsx SchemeField) */
+.ws-studio .ed-scheme-thumb { width: 72px; height: auto; margin-top: 4px; border: 1px solid #dbe4ff; border-radius: 6px; background: #fff; }

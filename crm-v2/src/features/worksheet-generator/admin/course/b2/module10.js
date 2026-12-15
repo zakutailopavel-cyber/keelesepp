@@ -1339,12 +1339,14 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(teach(B.notice('047_p_notice', 'Märka: pettusin temas, solvus minu peale, ei vastanudki', [
-        'Saatest: ta on sõbras pettunud · võlgnik häbeneb, et … · Ta ei vastagi. · ei vasta isegi sõnumitele.',
-        'Kordamine (B1): **Kuna** … (põhjus lause alguses), seetõttu … · …, **mistõttu** … (tagajärg tervele mõttele).',
-        'B2: tunde sõna nõuab käänet — olen temas **pettunud** (pettuma kelleski) · olen tema **peale** solvunud (solvuma kelle peale) · ta **häbeneb** oma võlga (häbenema mida) · kahetsen **seda**, et … (kahetsema mida) · mures mille pärast · tänulik iga **nõuande** eest (millegi eest).',
-        'B2: rõhk — ei **tulnudki** (oodatud asi jäi tulemata; k, p, t, g, b, d, s, h järel -ki, muidu -gi) · **isegi** · keegi → ei ole **kellelegi** rääkinud (mitte keegi / midagi / kunagi + ei).',
-        'Vene keeles: «разочаровался в нём» = pettusin temas (seesütlev, mitte „temale”) · «обиделся на меня» = solvus minu peale · «так и не ответил» = ei vastanudki.',
-      ], 'full'), 'Kordamine ühe minutiga (kuna, seetõttu, mistõttu). Siis B2 samm: tunde sõna nõuab oma käänet ja -ki / -gi annab rõhu. Lase õpilasel leida saatest kolm tunnet ja öelda küsimus: kelles? kelle peale? mida? Postituse lüngad toodavad need vormid; teisendusread on Harjutas.'), 3, 25),
+        'Kordamine (B1): **Kuna** … (põhjus alguses), seetõttu … · …, **mistõttu** … (tagajärg)',
+        'pettuma kelleski → olen temas **pettunud**',
+        'solvuma kelle peale → olen tema **peale** solvunud',
+        'häbenema mida → ta **häbeneb** oma võlga · kahetsema mida → kahetsen **seda**, et …',
+        'tänulik millegi eest → tänulik iga **nõuande** eest · mures mille pärast',
+        'rõhk → ei **tulnudki** (k, p, t, g, b, d, s, h järel -ki, muidu -gi) · **isegi** · ei ole **kellelegi** rääkinud',
+        'Vene keeles «разочаровался в нём» = pettusin temas (mitte „temale”) · «так и не ответил» = ei vastanudki',
+      ], 'full'), 'Kordamine ühe minutiga (kuna, seetõttu, mistõttu). Siis B2 samm: tunde sõna nõuab oma käänet ja -ki / -gi annab rõhu. Lase õpilasel leida saatest kolm tunnet ja öelda küsimus: kelles? kelle peale? mida? Postituse lüngad toodavad need vormid; teisendusread on Harjutas. Kastist välja (ütle suuliselt): saate laused — ta on sõbras pettunud; võlgnik häbeneb, et …; Ta ei vastagi; ei vasta isegi sõnumitele; -ki / -gi: oodatud asi jäi tulemata; keegi / midagi / kunagi + ei; «обиделся на меня» = solvus minu peale.'), 3, 25),
       hide(why(teach(tag(purpose(B.transformation('047_p_ki', 'Ütle tunne täpselt.', 'Ütle iga mõte antud sõnadega. Mõtle, millist käänet tunde sõna nõuab. Panka ei ole.', [
         ['Ma ootasin raha mais. Raha ei tulnud.', 'ei …-ki', 'Ma ootasin raha mais, aga see ei tulnudki.|Ma ootasin raha mais, aga raha ei tulnudki.'],
         ['Ta ei helistanud mulle. Ta ei helistanud ka minu sünnipäeval.', 'isegi', 'Ta ei helistanud mulle isegi minu sünnipäeval.|Ta ei helistanud isegi minu sünnipäeval.'],
@@ -1515,12 +1517,13 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(teach(B.notice('048_p_notice', 'Märka: ta ütles, et …; ta palus, et …', [
-        'Artiklist: Naaber ütles, et ta töötab öösiti, ja palus, et reedeti pandaks muusika vaiksemaks.',
-        'Kordamine (B1): ütles, et … · küsis, **kas** … · küsis, **millal** … (küsisõna ees ei ole sõna et).',
-        'B2: tegusõna aeg ei muutu — „Ma töötan öösiti” → ta ütles, et ta **töötab** öösiti · „Remont peab valmis olema” → nad selgitasid, et remont **peab** … · muutuvad isik (ma → ta), koht (siin → seal) ja aeg (homme → **järgmisel** päeval).',
-        'B2: palve ja keeld — palus kellel + da (palusid naabritel **helistada**) · palus, et + tingiv (palus, et remont **toimuks** …) · palus **mitte** + da · väitis, et … **olevat** (sina ei vastuta väite eest) · umbisikuline: öeldi, paluti, **lepiti** kokku.',
-        'Vene keeles: «сказала, что работает» = ütles, et töötab (aeg ei muutu, mitte „töötas”) · «попросила позвонить» = palus helistada (mitte „palus helistama”).',
-      ], 'full'), 'Kordamine ühe minutiga (ütles, et; küsis, kas). Siis B2 samm: isik, koht ja aeg, palve ja keeld, -vat ja umbisikuline. Lase õpilasel leida artiklist kaks kaudse kõne lauset ja öelda, mida naaber täpselt ütles (otse kõnes). Protokolli lüngad toodavad rõhutatud vorme; teisendusread on Harjutas.'), 3, 22),
+        'Kordamine (B1): ütles, et … · küsis, **kas** … · küsis, **millal** … (küsisõna ees ei ole et)',
+        'aeg ei muutu → „Ma töötan öösiti.” → ta ütles, et ta **töötab** öösiti · remont **peab** valmis olema',
+        'muutub → isik (ma → ta) · koht (siin → seal) · aeg (homme → **järgmisel** päeval)',
+        'palve → palus kellel + da: palusid naabritel **helistada** · palus, et + tingiv: et remont **toimuks** … · palus **mitte** + da',
+        'väide → väitis, et … **olevat** · umbisikuline → öeldi, paluti, **lepiti** kokku',
+        'Vene keeles «сказала, что работает» = ütles, et töötab (mitte „töötas”) · «попросила позвонить» = palus helistada',
+      ], 'full'), 'Kordamine ühe minutiga (ütles, et; küsis, kas). Siis B2 samm: isik, koht ja aeg, palve ja keeld, -vat ja umbisikuline. Lase õpilasel leida artiklist kaks kaudse kõne lauset ja öelda, mida naaber täpselt ütles (otse kõnes). Protokolli lüngad toodavad rõhutatud vorme; teisendusread on Harjutas. Kastist välja (ütle suuliselt): artikli lause — Naaber ütles, et ta töötab öösiti, ja palus, et reedeti pandaks muusika vaiksemaks; „Remont peab valmis olema” → nad selgitasid, et remont peab …; -vat: sina ei vastuta väite eest; mitte „palus helistama”.'), 3, 22),
       hide(why(teach(tag(purpose(B.transformation('048_p_report', 'Majagrupist juhatusele.', 'Ütle iga sõnum kaudses kõnes, alusta antud sõnadega. Panka ei ole.', [
         ['Ülemine naaber: „Me teeme remonti ainult kaks nädalat.”', 'Ülemine naaber kirjutas, et', 'Ülemine naaber kirjutas, et nad teevad remonti ainult kaks nädalat.'],
         ['Ljudmila: „Kas te saaksite reede õhtul muusika vaiksemaks panna?”', 'Ljudmila küsis, kas', 'Ljudmila küsis, kas nad saaksid reede õhtul muusika vaiksemaks panna.'],
@@ -1746,13 +1749,14 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(teach(B.notice('049_p_notice', 'Märka: kuidas pakkuda nii, et teine kuulab?', [
-        'Raadiost: „Ma saan aru, et sa kardad suvel üksi jääda.” · „Mis oleks, kui me sõidaksime maale kümneks päevaks?” · „Kas saaksime minna pärast festivali?”',
-        'Kordamine (B1): tingiv kõneviis — me läheksime, sa saaksid, ta tuleks (-ks-).',
-        'B2: näita, et mõistad (fakt → kindel kõneviis): Ma saan aru, et vanaema **tahab** … · Mulle tundub, et isa **vajab** … · Kui keegi nõus ei **ole**, …',
-        'B2: paku (mõeldud olukord → tingiv): Mis oleks, kui me **sõidaksime** …? · Kas me **saaksime** …? · Kui ilm **peaks** halvaks minema, … (võimalik, aga mitte kindel muutus).',
-        'B2: tingimus ja vastutasu — olen nõus **tingimusel**, et … · eeldusel, et sa **helistad** (ka tingiv: helistaksid) · **Vastutasuks** … · kui just keegi haigeks ei **jää** (= välja arvatud siis, kui).',
-        'Vene keeles: «понимаю, что ты боишься» = ma saan aru, et sa kardad (fakt, mitte „kardaksid”) · «а что если бы мы поехали …?» = mis oleks, kui me sõidaksime …?',
-      ], 'full'), 'Kordamine ühe minutiga (läheksime, saaksime). Siis B2 samm: mõistmine kindla kõneviisiga, ettepanek tingivaga, järeleandmine tingimusega. Lase õpilasel leida saatest üks lause igast liigist. Pere vestluse lüngad toodavad rõhutatud vorme; vihje on algvorm ja kõneviisi valib õppija ise.'), 3, 22),
+        'Kordamine (B1): tingiv -ks- → me läheksime, sa saaksid, ta tuleks',
+        '1. näita, et mõistad (fakt → kindel kõneviis) → Ma saan aru, et vanaema **tahab** … · Mulle tundub, et isa **vajab** …',
+        '2. paku (mõeldud → tingiv) → Mis oleks, kui me **sõidaksime** …? · Kas me **saaksime** …?',
+        'võimalik muutus → Kui ilm **peaks** halvaks minema, …',
+        '3. tingimus → olen nõus **tingimusel**, et … · eeldusel, et sa **helistad** · **Vastutasuks** …',
+        'erand → kui just keegi haigeks ei **jää** · Kui keegi nõus ei **ole**, …',
+        'Vene keeles «понимаю, что ты боишься» = saan aru, et sa kardad (mitte „kardaksid”) · «а что если бы мы поехали?» = mis oleks, kui me sõidaksime?',
+      ], 'full'), 'Kordamine ühe minutiga (läheksime, saaksime). Siis B2 samm: mõistmine kindla kõneviisiga, ettepanek tingivaga, järeleandmine tingimusega. Lase õpilasel leida saatest üks lause igast liigist. Pere vestluse lüngad toodavad rõhutatud vorme; vihje on algvorm ja kõneviisi valib õppija ise. Kastist välja (ütle suuliselt): raadio laused — „Ma saan aru, et sa kardad suvel üksi jääda.”; „Mis oleks, kui me sõidaksime maale kümneks päevaks?”; „Kas saaksime minna pärast festivali?”; eeldusel, et … ka tingiv (helistaksid); kui just … = välja arvatud siis, kui.'), 3, 22),
       hide(why(teach(tag(purpose(B.gaps('049_p_mood', 'Jõulud: kus ja kellega?', 'Pere vaidleb, kus jõule veeta. Otsusta, kas lause vajab tingivat või kindlat kõneviisi, ja kirjuta sulgudes olev tegusõna õiges vormis. Panka ei ole.', [
         'Mis oleks, kui me [veedaksime] jõululaupäeva meil ja esimese püha vanaema juures? (veetma)',
         'Kas me [saaksime] sõita juba reedel, et laps ei peaks õhtul autos magama? (saama)',

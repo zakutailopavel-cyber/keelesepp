@@ -6,6 +6,8 @@ import { Text, Area, ImagePick, Select, Rows } from '../../editor/fields.jsx';
 import { FigureFlow } from '../FloatFigure.jsx';
 import { frameClass, shapeAspect } from '../figureFloat.js';
 import { FrameFields, TextFigureFields } from '../../editor/FigureFields.jsx';
+import { NoticeScheme, SchemeField } from '../../../grammar-rules/NoticeScheme.jsx';
+import { schemeRuleForNotice } from '../../../grammar-rules/sheetScheme.js';
 
 
 export const text = {
@@ -31,16 +33,24 @@ export const teacherBox = (title) => /^\s*Õpetajale\b/i.test(String(title || ''
 export const notice = {
   type: 'notice', label: 'Märka! (näited)', group: 'Kujundus', icon: 'Lightbulb', task: false, width: 'half', tone: 'white',
   create: () => ({ title: 'Märka!', lines: 'Ma ärkan tavaliselt kell 7.\nMa söön lõunat päeval.' }),
-  View: ({ data }) => (
-    <aside className={`ws-notice ${teacherBox(data.title) ? 'is-teacher' : ''}`}>
-      <b><Bulb />{data.title}</b>
-      {String(data.lines || '').split('\n').filter(Boolean).map((l, i) => <div key={i}><Md text={l} /></div>)}
-    </aside>
-  ),
-  Editor: ({ data, set }) => (
+  // the rule's scheme from the grammar catalogue next to the box (grammar-rules/sheetScheme.js): found at render time
+  // from the box's own words, so nothing is stored; `data.schemeOff` hides it, `data.schemeRule` picks it by hand
+  View: ({ data, ctx }) => {
+    const rule = schemeRuleForNotice(data, { level: ctx?.level });
+    const lines = String(data.lines || '').split('\n').filter(Boolean).map((l, i) => <div key={i}><Md text={l} /></div>);
+    if (!rule) return <aside className={`ws-notice ${teacherBox(data.title) ? 'is-teacher' : ''}`}><b><Bulb />{data.title}</b>{lines}</aside>;
+    return (
+      <aside className={`ws-notice has-scheme ${teacherBox(data.title) ? 'is-teacher' : ''}`}>
+        <div className="ws-notice__main"><b><Bulb />{data.title}</b>{lines}</div>
+        <NoticeScheme rule={rule} print={Boolean(ctx?.print)} />
+      </aside>
+    );
+  },
+  Editor: ({ data, set, meta }) => (
     <>
       <Text label="Pealkiri" value={data.title} onChange={(v) => set({ title: v })} />
       <Area label="Näitelaused (iga rida eraldi)" rows={5} value={data.lines} onChange={(v) => set({ lines: v })} />
+      <SchemeField data={data} set={set} level={meta?.level} />
     </>
   ),
 };

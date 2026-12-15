@@ -1173,13 +1173,14 @@ export const LESSONS = withPurposes(withShapes(withRetired({
     ],
     practice: [
       station(teach(B.notice('066_p_notice', 'Märka: üksi elav ema — valla pakutav teenus', [
-        'Artiklist: **üksi elav** ema · **valla pakutavad** teenused · **hinnatud** abivajaduse põhjal · **taotlust esitades** · nupp, millele **vajutades** · kriisi **ootamata**',
-        'Kordamine (B1): kes-lause: ema, kes elab üksi; teenus, mida vald pakub.',
-        'B2, kes-lause → kesksõna (ees, ilma komata): kes elab → **elav**, kes vajab → **vajav** · keda hooldatakse → **hooldatav**',
-        'B2, mida keegi teeb → omastav + -tav: mida vald pakub → **valla pakutav** · mida tehti → -tud: mida hinnati → **hinnatud**, mis lepiti kokku → **kokku lepitud**',
-        'B2, kui-lause → des-vorm (tegija on sama): Kui esitad taotluse, lisa volitus → Taotlust **esitades** lisa volitus. · ilma et ootaks → **ootamata**',
-        'Vene keeles „живущая одна мать”, „подавая заявление”, „не дожидаясь” — eesti keeles üksi elav ema, taotlust esitades, ootamata (ilma komata).',
-      ], 'full'), 'Kordamine ühe minutiga (kes-lause). Siis B2 samm: kes-lause muutub kesksõnaks, mida-lause omastav + -tav või -tud, kui-lause des-vormiks. Lase õppijal leida artiklist kolm sellist fraasi ja öelda need pika kes-lausena. L1 rida: vene keeles on sama vorm, kuid eesti keeles koma ei panda.'), 3, 20),
+        'Kordamine (B1): ema, kes elab üksi · teenus, mida vald pakub',
+        'kes teeb → -v (ees, ilma komata): kes elab → **elav** · kes vajab → **vajav**',
+        'keda tehakse → -tav: keda hooldatakse → **hooldatav** · mida vald pakub → **valla pakutav**',
+        'mida tehti → -tud: mida hinnati → **hinnatud** · mis lepiti kokku → **kokku lepitud**',
+        'kui-lause (tegija sama) → -des: Kui esitad taotluse, … → Taotlust **esitades** …',
+        'ilma et ootaks → **ootamata**',
+        'Vene keeles „живущая одна мать”, „подавая заявление”, „не дожидаясь” → üksi elav ema, taotlust esitades, ootamata',
+      ], 'full'), 'Kordamine ühe minutiga (kes-lause). Siis B2 samm: kes-lause muutub kesksõnaks, mida-lause omastav + -tav või -tud, kui-lause des-vormiks. Lase õppijal leida artiklist kolm sellist fraasi ja öelda need pika kes-lausena. L1 rida: vene keeles on sama vorm, kuid eesti keeles koma ei panda. Kastist välja (ütle suuliselt): artikli sõnad — üksi elav ema; valla pakutavad teenused; hinnatud abivajaduse põhjal; taotlust esitades; nupp, millele vajutades; kriisi ootamata; Taotlust esitades lisa volitus; eesti keeles ilma komata.'), 3, 20),
       why(teach(tag(B.gaps('066_p_forms', 'Valla teade eakate perele.', 'Kas on vaja kesksõna (-v, -tav, -tud), des-vormi või -mata? Kirjuta sõna õiges vormis. Panka ei ole.', [
         'Meie üksi [elav] ema ei julge talvel enam trepist alla minna. (elama)',
         'Abi [vajav] naaber võib ise helistada või paluda, et lähedane helistaks. (vajama)',
@@ -1471,13 +1472,13 @@ export const LESSONS = withPurposes(withShapes(withRetired({
     ],
     practice: [
       station(teach(B.notice('068_p_notice', 'Märka: seadus nõuab, et taotleja oskaks', [
-        'Artiklist: seadus **nõuab, et** taotlejal **oleks** püsiv sissetulek · taotlemine **eeldab** pikka elamist · inimene võib olla eksamitest **vabastatud** · ei **nõuta**, et ta **räägiks** aktsendita',
         'Kordamine (B1): peab, tuleb, ei pea, ei tohi: Taotleja peab eksami sooritama.',
-        'B2, nõue kõrvallausega: **nõuab, et** + tingiv: et taotleja **oskaks**, **elaks**, **sooritaks** · eitus: ei nõua, et ta **räägiks** aktsendita',
-        'B2, nõue nimisõnaga: **eeldab** + osastav: eeldab **keeleoskust**, **elamist** · **on nõutav** / **ei ole nõutav**',
-        'B2, erand: **on vabastatud** + -st: on **eksamist** vabastatud · lihtsas keeles: ei pea eksamit tegema (mitte: ei tohi).',
-        'Vene keeles „закон требует, чтобы заявитель знал” (чтобы + прошедшее время) — eesti keeles nõuab, et taotleja oskaks (et + tingiv kõneviis).',
-      ], 'full'), 'Kordamine ühe minutiga (peab, ei pea, ei tohi). Siis B2 samm: ametlik nõue — nõuab, et + tingiv; eeldab + osastav; on vabastatud + -st. Küsi iga näite juures: „Kuidas ütleksid seda sugulasele lihtsalt?” L1 rida: vene „чтобы” + minevik = eesti „et” + tingiv.'), 3, 22),
+        'nõue lausega → **nõuab, et** + tingiv: et taotleja **oskaks**, **elaks**, **sooritaks**',
+        'eitus → ei **nõuta**, et ta **räägiks** aktsendita',
+        'nõue nimisõnaga → **eeldab** + osastav: eeldab **keeleoskust**, **elamist** · **on nõutav** / **ei ole nõutav**',
+        'erand → **on vabastatud** + -st: on **eksamist** vabastatud = ei pea eksamit tegema (mitte „ei tohi”)',
+        'Vene keeles „требует, чтобы … знал” (чтобы + прошедшее) → nõuab, et … oskaks (et + tingiv)',
+      ], 'full'), 'Kordamine ühe minutiga (peab, ei pea, ei tohi). Siis B2 samm: ametlik nõue — nõuab, et + tingiv; eeldab + osastav; on vabastatud + -st. Küsi iga näite juures: „Kuidas ütleksid seda sugulasele lihtsalt?” L1 rida: vene „чтобы” + minevik = eesti „et” + tingiv. Kastist välja (ütle suuliselt): artikli laused — seadus nõuab, et taotlejal oleks püsiv sissetulek; taotlemine eeldab pikka elamist; inimene võib olla eksamitest vabastatud; ei nõuta, et ta räägiks aktsendita; ei nõua, et ta räägiks aktsendita.'), 3, 22),
       why(teach(tag(B.gaps('068_p_forms', 'Nõuded lühidalt.', 'Kas lause vajab tingivat kõneviisi, osastavat, -st-lõpu või ei pea / ei tohi? Kirjuta lünka õige vorm. Panka ei ole.', [
         'Seadus nõuab, et taotleja [oskaks] eesti keelt vähemalt B1-tasemel. (oskama)',
         'Samuti nõutakse, et taotleja [elaks] Eestis seaduslikult vähemalt kaheksa aastat. (elama)',
