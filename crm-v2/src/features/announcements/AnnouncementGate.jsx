@@ -39,8 +39,20 @@ export default function AnnouncementGate({ enabled, user, onSignOut, service = a
     return () => { alive = false; globalThis.clearTimeout(timer); if (uid) setLater(uid, false); };
   }, [enabled, service, uid]);
 
+  // „Tingimused 2027”: the payer's answer ({ consent: 'agree', confirmed } | { consent: 'question', text }); throws the
+  // server's message so the page can show it. A question may be followed by „Nõustun”.
+  const answer = useCallback(async (item, value) => {
+    await service.respond({ announcementId: item.announcement.id, targetKey: item.target.key, answer: value });
+    const at = new Date().toISOString();
+    const stored = value.consent === 'agree' ? { consent: 'agree' } : { consent: 'question', text: String(value.text || '').trim() };
+    setState((current) => ({ ...current, news: current.news.map((entry) => (entry.announcement.id === item.announcement.id && entry.target.key === item.target.key ? { ...entry, response: { answer: stored, answeredAt: entry.response?.answeredAt || at, updatedAt: at } } : entry)) }));
+    return true;
+  }, [service]);
+
   const markRead = useCallback(async (item) => {
     if (!item || item.response) return true;
+    // a payer who must agree is never marked read by opening the article
+    if (item.target?.consent) return true;
     try {
       await service.respond({ announcementId: item.announcement.id, targetKey: item.target.key, answer: {} });
     } catch {
@@ -55,7 +67,8 @@ export default function AnnouncementGate({ enabled, user, onSignOut, service = a
     items: state.news,
     unread: state.news.filter((item) => !item.response).length,
     markRead,
-  }), [enabled, markRead, state.news, state.uid, uid]);
+    answer,
+  }), [answer, enabled, markRead, state.news, state.uid, uid]);
 
   if (!enabled) return children;
   if (state.uid !== uid) return <div className="announcement-gate announcement-gate--loading" role="status"><span className="state-spinner" aria-hidden="true" /> Laen… · Загрузка…</div>;

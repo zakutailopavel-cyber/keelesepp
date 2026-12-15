@@ -26,6 +26,18 @@
 - Tehtud: `payroll.js` — võrdlusalus = kinnitatud tööaeg, kinnitatud kirjete puudumisel tundide tasu; `gapSure` ainult kui alus > 0 ja ükski kirje ei oota kinnitamist; ainult siis „Juurde maksta / Üle makstud”. Reata makstud märge = `orphanPaidCents/Count` (eraldi kast „kontrolli”, mitte ülemakse) ja eraldi CSV rida. `PayrollPage.jsx`: tekstid, CSV nupp töötab ka ainult reata märgetega.
 - Kontrollid: payroll 19/19, eslint 0 viga; GPT-6.3 Astra 2 leidu parandatud. Andmeid ei muudetud.
 
+
+### 2026-12-15 — „Tingimused 2027”: maksja nõusolek uudise lõpus (haru `agent/tingimused-2027`)
+
+- `main` kontrollitud: 1d4e845 (2026-12-15). Omaniku makett 1–3 ja „Делай” 2026-12-15.
+- Uudisel (teade + `articleId`) uus väli `consent: true`. Vastab ainult maksja: vanem (`p_<uid>`) või õpilane, kelle kaardil pole vanema kontot (`u_<uid>`). Laps loeb nagu enne (avamine = loetud).
+- Maksja: artikli lõpus `ConsentBox` — „Nõustun” ainult linnukesega „olen läbi lugenud” (lõplik, `answer: { consent: 'agree', terms: '<artikli id>' }`), „Mul on küsimus” (`{ consent: 'question', text }`, hiljem saab veel nõustuda). Artikli avamine ei märgi maksjal loetuks. Aken „Loe ja nõustu / Hiljem” tuleb igal sisselogimisel kuni vastuseni või `activeTo`-ni. Kabinetti ei lukustata.
+- Admin: vormis linnuke „Küsi maksjalt nõusolekut”; „Vastused” — Nõustus / Küsimus / Ei ole vastanud + olek real; CSV vastuse tekst „Nõustus” / „Küsimus: …”.
+- Server: `functions/announcements-core.js` (`consent`, `targetsForCaller/allTargets` `consent` lipp, `validateAnswer(…, target)`, `mayReplace`), `announcements-service.js` (respond, report `consent` loendid). `firestore.rules` `announcementValid`: võti `consent` (bool). Suurus: release proovprojektis `rules-size-probe-c1939a` õnnestus (alla piiri).
+- Kontrollid: functions `npm test` 768/768; crm-v2 vitest announcements + services/firebase 53 faili / 330 testi (uus `Consent.test.jsx` 5); eslint 0 viga; `npm run build` OK. Emulaatori test (+2 kontrolli consent) → CI.
+- Deploy järjekord: `firestore:rules` + `functions:staffOperationsApi` → „Deploy complete” → DEPLOY_LEDGER → sait. Klient kirjutab `consent` ainult siis, kui linnuke on peal.
+- Järgmine samm: admin avaldab uudise „jaanuar-2027” linnukesega ja lõpuga 31.12.2026.
+
 ## 2026-12-13 — Hinnakiri 2027 + mitme kursuse soodustus arvetes, PR 1/2 (agent/hinnakiri-2027)
 
 - Main kontrollitud: d3a9b6e (2026-12-13). Haru `agent/hinnakiri-2027`, draft-PR. Roll arendaja. Makett omanikult OK (2026-12-13). Ainult finants.

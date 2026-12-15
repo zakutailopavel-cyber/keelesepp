@@ -28,7 +28,9 @@ export default function NewsPopup({ user }) {
         {announcement.body ? <p className="news-popup__body">{announcement.body}</p> : null}
         {news.unread > 1 ? <p className="news-popup__more">Lugemata uudiseid · Непрочитанных новостей: {news.unread}</p> : null}
         <div className="news-popup__actions">
-          <button type="button" className="news-popup__primary" onClick={open}><strong>Loe kohe</strong><small>Прочитать сейчас</small></button>
+          {item.target?.consent
+            ? <button type="button" className="news-popup__primary" onClick={open}><strong>Loe ja nõustu</strong><small>Прочитать и согласиться</small></button>
+            : <button type="button" className="news-popup__primary" onClick={open}><strong>Loe kohe</strong><small>Прочитать сейчас</small></button>}
           <button type="button" className="news-popup__secondary" onClick={close}><strong>Hiljem</strong><small>Позже — напомним при следующем входе</small></button>
         </div>
       </div>

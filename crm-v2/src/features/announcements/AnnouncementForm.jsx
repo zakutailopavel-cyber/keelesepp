@@ -103,6 +103,7 @@ export default function AnnouncementForm({ open, initial, editing, students = []
               <option value="">— vali —</option>
               {articleList().map((article) => <option key={article.id} value={article.id}>{article.title.et} · {article.title.ru}</option>)}
             </Select>
+            <label className="announcement-form__check"><input type="checkbox" checked={form.consent === true} onChange={(event) => set({ consent: event.target.checked })} /> <span><strong>Küsi maksjalt nõusolekut uute tingimustega</strong><small> Vanem või ilma vanemata õpilane vajutab „Nõustun” (linnukesega „olen läbi lugenud”) või „Mul on küsimus”. Laps loeb nagu tavaliselt. Aken tuleb igal sisselogimisel tagasi kuni lõppkuupäevani.</small></span></label>
             <small className="form-hint">Pealkiri ja tekst ülal = lühike tekst aknasse (eesti ja vene keeles). Pikk uudis on artiklis{form.articleId ? <> — <a href={`/uudised/${form.articleId}`} target="_blank" rel="noopener noreferrer">eelvaade</a></> : null}.</small>
           </> : null}
           {form.responseType === 'question' ? <>
