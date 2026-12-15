@@ -57,7 +57,7 @@ export default function ClassroomRecordButton({ item, student, user, recorder = 
         <div className="crec__row">
           <span className="crec__dot" aria-hidden="true" />
           <strong className="crec__time">{state.status === 'starting' ? (meet ? 'Vali Meeti vaheleht…' : 'Alustan…') : state.status === 'stopping' ? 'Lõpetan…' : `${label} · ${clock(elapsed)}`}</strong>
-          <Button className="crec__stop" loading={state.status === 'stopping'} disabled={state.status !== 'recording'} onClick={() => recorder.stop()}><Square size={15} /> Lõpeta</Button>
+          <Button className="crec__stop" loading={state.status === 'stopping'} disabled={!(state.status === 'recording' || (meet && state.status === 'starting'))} onClick={() => recorder.stop()}><Square size={15} /> {meet && state.status === 'starting' ? 'Katkesta' : 'Lõpeta'}</Button>
         </div>
         {meet && state.status === 'recording' && state.levels ? (
           <div className="crec__meters">

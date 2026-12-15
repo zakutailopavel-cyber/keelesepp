@@ -16,6 +16,7 @@ export default function ClassroomRecordingPill({ store, stop }) {
     <div className="crec-pill" role="status" aria-live="polite">
       <span className="crec__dot" aria-hidden="true" />
       <span className="crec-pill__text">{state.status === 'stopping' ? 'Lõpetan…' : `${state.mode === 'meet' ? 'Salvestan Meet-tundi' : 'Salvestan klassis'} · ${clock(elapsed)}`}{state.studentName ? <small>{state.studentName}</small> : null}</span>
+      {state.error ? <span className="crec-pill__err" role="alert">{state.error}</span> : null}
       <button type="button" className="crec-pill__stop" disabled={state.status !== 'recording'} onClick={end}><Square size={13} aria-hidden="true" /> Lõpeta</button>
     </div>
   );

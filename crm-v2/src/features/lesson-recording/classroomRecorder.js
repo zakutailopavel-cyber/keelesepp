@@ -46,9 +46,10 @@ export function createClassroomRecorder({
     doc: typeof document !== 'undefined' ? document : null,
     win: typeof window !== 'undefined' ? window : null,
   }),
-  settleMs = 300,
+  stopWaitMs = 3000,
 } = {}) {
   let ctx = null;
+  let pendingStart = null; // Meet start in progress: { streams, cancelled } — „Katkesta” stops what was opened so far
   const set = (patch) => store.set(patch);
 
   async function keepAwake() {
@@ -75,8 +76,9 @@ export function createClassroomRecorder({
     event.returnValue = '';
   };
 
-  const upload = (seg) => {
-    const c = ctx;
+  // the recording a file belongs to is fixed when its recorder is made: a late last file of one lesson never lands
+  // in the next lesson's recording
+  const upload = (c, seg) => {
     if (!c) return;
     set({ pending: store.get().pending + 1 });
     const job = service.uploadSegment({ recordingId: c.id, ...seg })
@@ -116,7 +118,7 @@ export function createClassroomRecorder({
 
   const newCtx = (id, extra = {}) => ({ id, uploads: [], seq: { room: 0, teacher: 0, student: 0 }, t0: Date.now(), lock: null, recs: {}, streams: [], ...extra });
   const recorderFor = (c, track, stream, failText) => new TrackRecorder({
-    track, stream, t0: c.t0, onSegment: upload,
+    track, stream, t0: c.t0, onSegment: (seg) => upload(c, seg),
     nextSeq: () => { const value = c.seq[track]; c.seq[track] = value + 1; return value; },
     onFail: () => { if (ctx === c) set({ error: failText }); },
   });
@@ -137,34 +139,55 @@ export function createClassroomRecorder({
         return false;
       }
       set({ ...IDLE, mode: 'meet', status: 'starting', studentId: student?.id || '', studentName: student?.name || '', occurrenceId: lesson.occurrenceId || '' });
+      const pending = { streams: [], cancelled: false };
+      pendingStart = pending;
+      const stopAll = (streams) => streams.forEach((item) => item?.getTracks?.().forEach((t) => t.stop()));
+      const cancelled = () => {
+        if (!pending.cancelled) return false;
+        stopAll(pending.streams);
+        if (pendingStart === pending) pendingStart = null;
+        set({ ...IDLE, mode: 'meet' });
+        return true;
+      };
+      const fail = (error, streams = []) => {
+        stopAll(streams);
+        if (pendingStart === pending) pendingStart = null;
+        set({ ...IDLE, mode: 'meet', error });
+        return false;
+      };
       let display;
       try {
         display = await media.getDisplayMedia({ ...MEET_DISPLAY });
       } catch {
-        set({ ...IDLE, mode: 'meet', error: 'Jagamine katkestati. Vajuta uuesti ja vali Meeti vaheleht.' });
-        return false;
+        if (cancelled()) return false;
+        return fail('Jagamine katkestati. Vajuta uuesti ja vali Meeti vaheleht.');
       }
-      const stopAll = (streams) => streams.forEach((item) => item?.getTracks?.().forEach((t) => t.stop()));
+      pending.streams.push(display);
+      if (cancelled()) return false;
       const tabAudio = display.getAudioTracks?.() || [];
-      if (!tabAudio.length) {
-        stopAll([display]);
-        set({ ...IDLE, mode: 'meet', error: NO_TAB_AUDIO });
-        return false;
-      }
+      if (!tabAudio.length) return fail(NO_TAB_AUDIO, [display]);
       let mic;
       try {
         mic = await media.getUserMedia({ audio: { ...MEET_MIC_AUDIO } });
       } catch {
-        stopAll([display]);
-        set({ ...IDLE, mode: 'meet', error: 'Mikrofoni ei saanud kasutada. Luba brauseris mikrofon ja proovi uuesti.' });
-        return false;
+        if (cancelled()) return false;
+        return fail('Mikrofoni ei saanud kasutada. Luba brauseris mikrofon ja proovi uuesti.', [display]);
       }
+      pending.streams.push(mic);
+      if (cancelled()) return false;
       let rec;
       try {
         rec = await service.startClassroom({ student, lesson: { ...lesson, title: lesson.title ? `${lesson.title} · Meet` : 'Meet-tund' }, user, subject, mode: 'meet' });
       } catch (err) {
+        if (cancelled()) return false;
+        return fail(err?.message || 'Salvestamist ei saanud alustada.', [display, mic]);
+      }
+      if (pendingStart === pending) pendingStart = null;
+      if (pending.cancelled) {
+        // the document exists already: close it as an empty recording
         stopAll([display, mic]);
-        set({ ...IDLE, mode: 'meet', error: err?.message || 'Salvestamist ei saanud alustada.' });
+        service.finish(rec.id).catch(() => {});
+        set({ ...IDLE, mode: 'meet' });
         return false;
       }
       const studentStream = new MediaStream(tabAudio);
@@ -215,18 +238,27 @@ export function createClassroomRecorder({
     },
 
     async stop() {
+      // a Meet start still waiting for the share dialog, the microphone or the first write: cancel it
+      if (pendingStart && store.get().status === 'starting') {
+        pendingStart.cancelled = true;
+        pendingStart.streams.forEach((item) => item?.getTracks?.().forEach((t) => t.stop()));
+        return false;
+      }
       const c = ctx;
       if (!c || store.get().status !== 'recording') return false;
       set({ status: 'stopping' });
-      Object.values(c.recs).forEach((item) => item.stop());
       clearInterval(c.meterTimer);
-      // let the last file's onstop queue its upload
-      await new Promise((resolve) => setTimeout(resolve, settleMs));
+      // the last files are handed over (or the wait gives up), then the microphone and the shared tab are released at
+      // once — not only after the uploads, which may hang without a connection
+      await Promise.race([
+        Promise.allSettled(Object.values(c.recs).map((item) => item.stop())),
+        new Promise((resolve) => setTimeout(resolve, stopWaitMs)),
+      ]);
+      c.streams.forEach((item) => item?.getTracks?.().forEach((t) => t.stop()));
+      try { await c.audio?.close?.(); } catch { /* closed */ }
       await Promise.allSettled(c.uploads);
       let error = store.get().error;
       try { await service.finish(c.id); } catch (err) { error = err?.message || 'Salvestust ei saanud lõpetada.'; }
-      c.streams.forEach((item) => item?.getTracks?.().forEach((t) => t.stop()));
-      try { await c.audio?.close?.(); } catch { /* closed */ }
       try { await c.lock?.release?.(); } catch { /* already released */ }
       const { doc, win } = env();
       doc?.removeEventListener?.('visibilitychange', onVisible);

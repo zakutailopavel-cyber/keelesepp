@@ -235,3 +235,41 @@ describe('Meet recorder (own microphone + the Meet tab)', () => {
     expect(screen.getByText(/Meetist ei tule heli/)).toBeTruthy();
   });
 });
+
+describe('Meet recorder — stopping safely (Astra review)', () => {
+  it('„Katkesta” while the microphone prompt is open releases the shared tab and records nothing', async () => {
+    const { recorder, store, service, media, tabTrack } = meetSetup();
+    let allowMic;
+    media.getUserMedia = vi.fn(() => new Promise((resolve) => { allowMic = resolve; }));
+    const started = recorder.startMeet({ student, lesson: {}, user });
+    await waitFor(() => expect(media.getUserMedia).toHaveBeenCalled());
+    expect(store.get().status).toBe('starting');
+    await recorder.stop();
+    expect(tabTrack.stop).toHaveBeenCalled();
+    const micTrack = { stop: vi.fn() };
+    allowMic({ getAudioTracks: () => [micTrack], getTracks: () => [micTrack] });
+    expect(await started).toBe(false);
+    expect(micTrack.stop).toHaveBeenCalled();
+    expect(service.startClassroom).not.toHaveBeenCalled();
+    expect(store.get().status).toBe('idle');
+  });
+
+  it('a late last file of one lesson goes to that lesson, and the devices are released before the uploads end', async () => {
+    const { recorder, service, micTrack } = meetSetup();
+    const held = [];
+    service.uploadSegment = vi.fn(() => new Promise((resolve) => { held.push(resolve); }));
+    await recorder.startMeet({ student, lesson: {}, user });
+    const stopping = recorder.stop();
+    await waitFor(() => expect(micTrack.stop).toHaveBeenCalled());
+    expect(service.finish).not.toHaveBeenCalled();
+    held.forEach((resolve) => resolve({}));
+    await stopping;
+    expect(service.uploadSegment.mock.calls.every(([seg]) => seg.recordingId === 'class_st-1_1')).toBe(true);
+  });
+
+  it('the shell pill shows a recording problem', () => {
+    const store = createRecordingState({ ...IDLE, status: 'recording', mode: 'meet', t0: Date.now(), error: 'Meeti jagamine lõppes — õpilase heli enam ei salvestu. Vajuta „Lõpeta”.' });
+    render(<ClassroomRecordingPill store={store} stop={vi.fn()} />);
+    expect(screen.getByRole('alert').textContent).toMatch(/Meeti jagamine lõppes/);
+  });
+});
