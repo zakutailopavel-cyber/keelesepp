@@ -458,13 +458,14 @@ export const LESSONS = withShapes({
     ],
     practice: [
       station(teach(B.notice('001_p_notice', 'Märka: viisakas palve ja register.', [
-        'Tekstist: Kas me **võiksime** rääkida eesti keeles? · Tingiv kõneviis = tüvi + -ksi- + isikulõpp: ma **sooviksin**, me **võiksime**, te **saaksite**; ta-vorm on lühike: see **oleks**, firma **maksaks**',
-        'Viisakad algused: Kas te saaksite …? · Ma sooviksin … · Kas **oleks** võimalik …? · **Oleksin** tänulik, kui te **vastaksite** …',
-        'Tingimus ja pakkumine: kui tund algab kell 17.30, **jõuaksin** ma hiljem · **tuleksin** hea meelega ka laupäeval',
-        'Sõnajärg: viisakas küsimus lõpeb tegevusnimega — Kas te saaksite mulle arve saata? · Kas oleks võimalik kahes osas maksta?',
-        'Register: sõbrale sa ja „Tere!” · asutusele te, „Lugupeetud …!” ja „Lugupidamisega” · eitus: see ei oleks võimalik',
-        'Vene keeles „Вы не могли бы …?” — eesti keeles on sama viisakus tingiva kõneviisi lõpus: Kas te saaksite …? (mitte „Kas te saate …?”)',
-      ], 'full'), 'Kordamine (B1): tingiva kõneviisi tunnus -ksi-. B2 samm: register ja sõnajärg viisakas küsimuses. L1 rida: vene „не могли бы” = eesti tingiv te-vorm. Rõhutatud on vormid, mida õppija kirjutab kirjas keelekoolile.'), 3, 20),
+        'Tingiv = tüvi + -ksi- + isikulõpp: ma **sooviksin**, me **võiksime**, te **saaksite** · ta-vorm lühike: see **oleks**, firma **maksaks**',
+        'palve → Kas te saaksite …? · Ma sooviksin …',
+        'võimalus → Kas **oleks** võimalik kahes osas maksta?',
+        'tänu ette → **Oleksin** tänulik, kui te **vastaksite** …',
+        'tingimus, pakkumine → Kui tund algab kell 17.30, **jõuaksin** ma hiljem. · **Tuleksin** hea meelega.',
+        'register → sõbrale: sa, „Tere!” · asutusele: te, „Lugupeetud …!”, „Lugupidamisega”',
+        'Vene keeles „Вы не могли бы …?” → Kas te saaksite …? (mitte „Kas te saate …?”)',
+      ], 'full'), 'Kordamine (B1): tingiva kõneviisi tunnus -ksi-. B2 samm: register ja sõnajärg viisakas küsimuses. L1 rida: vene „не могли бы” = eesti tingiv te-vorm. Rõhutatud on vormid, mida õppija kirjutab kirjas keelekoolile. Kastist välja (ütle suuliselt): teksti lause — Kas me võiksime rääkida eesti keeles?; sõnajärg: viisakas küsimus lõpeb tegevusnimega (Kas te saaksite mulle arve saata?); eitus: see ei oleks võimalik; tuleksin hea meelega ka laupäeval.'), 3, 20),
       hide(why(purpose(B.transformation('001_p_polite', 'Ütle viisakamalt.', 'Tee käsust viisakas palve märksõnas antud algusega. Pane tähele: tegevusnimi on küsimuse lõpus.', [
         ['Saada mulle kursuse arve e-postiga.', 'kas te saaksite', 'Kas te saaksite mulle kursuse arve e-postiga saata?|Kas te saaksite mulle e-postiga kursuse arve saata?'],
         ['Helista mulle homme pärast kella viit tagasi.', 'kas te võiksite', 'Kas te võiksite mulle homme pärast kella viit tagasi helistada?'],
@@ -694,15 +695,15 @@ export const LESSONS = withShapes({
       ], 'g_listen'), 'Kuuled, kuidas teised pered tööd jagavad, ja saad ideid oma kodu jaoks.'), { voice: 'interview', task: 'L05' }), 2, 12), OLD_WHY['002_d_poll']), 'a 1-min radio poll with 5 voices: replaced by the 3.5-min radio talk 002_d_radio (v5 G4: B2 listening 3–4 min, 2 voices)'),
     ],
     practice: [
-      station(B.notice('002_p_notice', 'Märka: kuidas mõtteid siduda?', [
-        'Raadiost: **Kuigi** vahe on väiksem, **teevad** naised endiselt rohkem. (kuigi-lause ees → tegusõna kohe)',
-        'Põhjus: **kuna** (lause alguses), **sest** (lause keskel): **Kuna** tabel on koos tehtud, **ei tundu** see käsuna.',
-        'Vastand: **kuigi** (ilma „aga”-ta), **samas**, **teisest küljest**: **Samas on** üks töö, mida keegi ei märka.',
-        'Tagajärg: **seetõttu**, **nii et**, **mistõttu**: **Seetõttu ei pea** keegi teisele meelde tuletama. (tegusõna teisel kohal!)',
-        'Aeg: **enne kui**, **pärast seda kui**: Rääkige sellest **enne, kui** tüli tekib.',
-        'Nõuanne ilma käsuta: sa võiksid …, ma soovitaksin …, tasuks proovida …, kui ma oleksin sinu asemel, … (vt Abikaart jaamas 4)',
-        'Vene keeles „Хотя …, но …” — eesti keeles kuigi-lause järel „aga”-t ei ole: Kuigi vahe on väiksem, teevad naised endiselt rohkem.',
-      ], 'full'), 3, 23),
+      station(teach(B.notice('002_p_notice', 'Märka: kuidas mõtteid siduda?', [
+        'Sidesõna lause alguses → tegusõna kohe järele.',
+        'põhjus → **kuna** (alguses), **sest** (keskel): **Kuna** tabel on koos tehtud, **ei tundu** see käsuna.',
+        'vastand → **kuigi** (ilma „aga”-ta) · **samas** · **teisest küljest**: **Samas on** üks töö, mida keegi ei märka.',
+        'tagajärg → **seetõttu** · **nii et** · **mistõttu**: **Seetõttu ei pea** keegi meelde tuletama.',
+        'aeg → **enne kui** · **pärast seda kui**: Rääkige sellest **enne, kui** tüli tekib.',
+        'nõuanne ilma käsuta → sa võiksid … · ma soovitaksin … · tasuks proovida …',
+        'Vene keeles „Хотя …, но …” → **Kuigi** vahe on väiksem, **teevad** naised endiselt rohkem. (ilma „aga”-ta)',
+      ], 'full'), 'Kastist välja (ütle suuliselt): raadio lause — Kuigi vahe on väiksem, teevad naised endiselt rohkem (kuigi-lause järel tegusõna kohe); tagajärje sõnade järel tegusõna teisel kohal; nõuanne: kui ma oleksin sinu asemel, … (vt Abikaart jaamas 4).'), 3, 23),
       hide(why(purpose(B.transformation('002_p_join', 'Kaks lauset, üks sidesõna.', 'Ühenda kaks lauset märksõnas antud sidesõnaga. Pärast sidesõna või kõrvallauset tuleb tegusõna kohe.', [
         ['Mees jõuab koju varem. Tema teeb õhtusöögi.', 'kuna', 'Kuna mees jõuab koju varem, teeb tema õhtusöögi.|Kuna mees jõuab koju varem, teeb ta õhtusöögi.'],
         ['Supp ei tule veel nii hea. Naine kiidab teda.', 'kuigi', 'Kuigi supp ei tule veel nii hea, kiidab naine teda.'],

@@ -366,14 +366,14 @@ export const LESSONS = withShapes({
     ],
     practice: [
       teach(B.notice('082_d_notice', 'Märka: ametlik kiri ja viisakas palve.', [
-        'Ametlik kiri (asutus, võõras inimene): Lugupeetud proua …! · Pöördun teie poole seoses meie terrassi **loaga** (seoses + kaasaütlev) · Lugupidamisega',
-        'Viisakas palve — tingiv kõneviis: **Oleksin** tänulik, kui … · **Sooviksin** teada, kas … · **Sooviksime** kasutada … · Kas oleks võimalik …?',
-        'Pehmendus ja põhjus: **Kahjuks** / **paraku** ei ole ma … · …, **sest** / **kuna** esindaja on puhkusel.',
-        'Sihitis: eituses osastav — ei ole **nõusolekut** saanud · ootan teie **vastust** · enne loa **saamist** · saaksite tähtaega **pikendada** (saama + da).',
-        'Poolametlik (kolleeg, naabrid): Tere, Annika! · Parimate soovidega. Väldi kõnekeelt (tšau, kuule), käske (te peate) ja kantseliiti: „Käesolevaga teavitatakse” → „Anname teada”.',
-        'Viisakusvorm: ühele inimesele võib kirjas kirjutada Teie, Teid suure tähega — ole ühes kirjas järjekindel.',
-        'Vene keeles: «в связи с …» = seoses + -ga · «был бы благодарен» = oleksin tänulik · «не получил согласия» = ei ole nõusolekut saanud.',
-      ], 'full'), 'Reegel 5 minutit. Õpilane leiab raadiointervjuust kaks nõuannet, mis muudavad kirja kiiremaks, ja ütleb ühe järsu palve tingivas kõneviisis. Rõhutatud vormid toodab kiri „Pane sõnad ametlikku kirja”; järsk → viisakas ja tooni read on Harjutas.'),
+        'ametlik kiri → Lugupeetud proua …! · Pöördun teie poole seoses terrassi **loaga** (+ -ga) · Lugupidamisega',
+        'viisakas palve → **Oleksin** tänulik, kui … · **Sooviksin** teada, kas … · **Sooviksime** kasutada … · Kas oleks võimalik …?',
+        'pehmendus ja põhjus → **Kahjuks** / **paraku** … · …, **sest** / **kuna** esindaja on puhkusel',
+        'sihitis → eitus: ei ole **nõusolekut** saanud · ootan teie **vastust** · enne loa **saamist** · saaksite tähtaega **pikendada**',
+        'poolametlik → Tere, Annika! · Parimate soovidega (mitte tšau, kuule, te peate)',
+        'kantselii asemel → „Käesolevaga teavitatakse” → „Anname teada” · Teie, Teid suure tähega — ühes kirjas järjekindlalt',
+        'Vene keeles «в связи с …» = seoses + -ga · «был бы благодарен» = oleksin tänulik',
+      ], 'full'), 'Reegel 5 minutit. Õpilane leiab raadiointervjuust kaks nõuannet, mis muudavad kirja kiiremaks, ja ütleb ühe järsu palve tingivas kõneviisis. Rõhutatud vormid toodab kiri „Pane sõnad ametlikku kirja”; järsk → viisakas ja tooni read on Harjutas. Kastist välja (ütle suuliselt): ametlik kiri = asutus, võõras inimene; poolametlik = kolleeg, naabrid; saama + da; «не получил согласия» = ei ole nõusolekut saanud.'),
       hide(B.table('082_d_table', 'Järsk lause viisakaks.', 'Kirjuta lünka sulgudes oleva tegusõna tingiva kõneviisi vorm. Nii muutub palve viisakaks.', 'Järsk, Viisakas', [
         'Saatke pakkumine homseks! | Kas te [saaksite] (saama) pakkumise homseks saata?',
         'Ma tahan teada, mis see maksab. | [Sooviksin] (soovima) teada, mis see maksab.',

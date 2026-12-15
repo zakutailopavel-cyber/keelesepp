@@ -56,6 +56,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| financeApi | 2026-12-15 17:04 UTC | `10444fd` (#1744 Kassa „− Maksin välja”: `cashLedger` type `payout`, `/cash/payout`, payouts in balances and `/cash/summary`; owner's „Все да” 2026-12-15). From the PR branch merged with `origin/main`, functions npm test 777/777, „Deploy complete” |
 | staffOperationsApi | 2026-12-15 09:14 UTC | `998d53e` (#1750 „Tingimused 2027”: payer's consent on news, report counts; owner's „Делай” 2026-12-15). From the PR branch merged with `origin/main`, functions npm test 768/768, „Deploy complete” |
 | all functions | 2026-12-14 ~18:5x UTC | `eb9bfae` (#1728 „Hinnakiri 2027”: `/price-list`, `/price-list/save`, price by `validFrom`/`priceHistory` on invoices and cash lessons, multi-course discount line; owner's „Да” 2026-12-14). PR branch merged with `origin/main` (functions on main were fully deployed at `482bd45`), `functions npm test` 767/767, „Deploy complete” |
 | all functions | 2026-12-13 20:07 UTC | `482bd45` (#1730 security updates: protobufjs 7.6.6, gaxios 7.3.1, uuid override 11.1.1, firebase-functions-test removed; owner's „обновления безопасности ночью тоже”). From the PR branch merged with `origin/main`; functions npm test 754/754; „Deploy complete” |

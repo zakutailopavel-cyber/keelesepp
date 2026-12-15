@@ -10,7 +10,10 @@
 //               note, status: "open" | "allocated" | "void", invoiceId, paymentId }
 //   handover: { type: "handover", fromUid, fromName, toUid, toName, amountCents, handedAt, note,
 //               status: "active" | "pending" | "rejected" | "void", items?: [{ id, cents }] }
-// A person's cash = their open and allocated receipts + handovers received − handovers given (void entries ignored).
+//   payout:   { type: "payout", fromUid, fromName, toUid | null, toName, category: "palk" | "ost" | "uur" | "muu",
+//               forMonth: "YYYY-MM" | null (palk), amountCents, paidAt, note, status: "active" | "void" }
+// A person's cash = their open and allocated receipts + handovers received − handovers given − payouts they paid
+// (void entries ignored).
 // „Minu kassa” (owner 2026-11-11): a person's own hand-over starts as "pending" („ootab kinnitust”) and moves the money
 // only when the receiver presses „Sain kätte” ("active"); „Ei saanud” makes it "rejected" (the money stays with the
 // giver). Pending and rejected hand-overs never count in a balance; a pending one can no longer be given again.
@@ -83,6 +86,8 @@ function cashBalances(entries = []) {
     const cents = Number(entry.amountCents) || 0;
     if (entry.type === "receipt") add(entry.holderUid, entry.holderName, cents);
     if (handoverCounts(entry)) { add(entry.fromUid, entry.fromName, -cents); add(entry.toUid, entry.toName, cents); }
+    // „Maksin välja” (2026-12-14): the money left the cash box — only the payer's balance goes down
+    if (payoutCounts(entry)) add(entry.fromUid, entry.fromName, -cents);
   }
   return out;
 }
@@ -90,6 +95,11 @@ function cashBalances(entries = []) {
 // a hand-over moves money once it is confirmed: "active" (older entries know no other state); pending / rejected do not
 function handoverCounts(entry = {}) {
   return entry.type === "handover" && (entry.status === "active" || !entry.status);
+}
+
+// a payout takes money out of the box while it is not void ("active"; nothing else is ever written)
+function payoutCounts(entry = {}) {
+  return entry.type === "payout" && entry.status !== "void";
 }
 
 /** A handover: `from` gives cash to `to`. A teacher hands over only their own cash; nobody gives more than they hold. */
@@ -326,7 +336,11 @@ const OFF_BOOKS_SOURCES = Object.freeze(["lesson", "teacher"]);
 
 /** Is this cash-box entry kept out of the accountant's books (never linked to an invoice)? */
 function isOffBooks(entry = {}) {
-  return Boolean(entry) && entry.type === "receipt" && OFF_BOOKS_SOURCES.includes(String(entry.source || ""));
+  if (!entry) return false;
+  // „Maksin välja” (owner 2026-12-14): a cash payout is off the books by default — the accountant sees it in Kassa and
+  // decides herself whether it enters her books
+  if (entry.type === "payout") return true;
+  return entry.type === "receipt" && OFF_BOOKS_SOURCES.includes(String(entry.source || ""));
 }
 
 /** The entry as the browser gets it: the stored fields + `offBooks`. */
@@ -470,7 +484,7 @@ const MAX_RECEIVERS = 10;
 const MAX_HANDOVER_ITEMS = 400;
 
 const centsOf = (entry) => Math.round(Number(entry && entry.amountCents) || 0);
-const entryDay = (entry = {}) => String(entry.receivedAt || entry.handedAt || String(entry.createdAt || "").slice(0, 10));
+const entryDay = (entry = {}) => String(entry.receivedAt || entry.handedAt || entry.paidAt || String(entry.createdAt || "").slice(0, 10));
 const byTime = (left, right) => entryDay(left).localeCompare(entryDay(right))
   || String(left.createdAt || "").localeCompare(String(right.createdAt || "")) || String(left.id || "").localeCompare(String(right.id || ""));
 
@@ -487,8 +501,9 @@ function cashPosition(entries = [], uid = "") {
     .filter((entry) => (entry.type === "receipt" && entry.holderUid === uid) || (handoverCounts(entry) && entry.toUid === uid))
     .sort(byTime)
     .map((entry) => ({ entry, remaining: centsOf(entry) }));
+  // payouts (2026-12-14) leave the box like an amount-only hand-over: the oldest money first
   const outgoing = live
-    .filter((entry) => entry.type === "handover" && entry.fromUid === uid && (handoverCounts(entry) || entry.status === "pending"))
+    .filter((entry) => entry.fromUid === uid && ((entry.type === "handover" && (handoverCounts(entry) || entry.status === "pending")) || payoutCounts(entry)))
     .sort((left, right) => String(left.createdAt || "").localeCompare(String(right.createdAt || "")));
   const rows = new Map(incoming.map((row) => [row.entry.id, row]));
   for (const handover of outgoing) {
@@ -510,15 +525,109 @@ function cashPosition(entries = [], uid = "") {
   const sum = (list) => list.reduce((total, entry) => total + centsOf(entry), 0);
   const inCents = sum(incoming.map((row) => row.entry));
   const activeOut = sum(outgoing.filter(handoverCounts));
-  const pendingOut = sum(outgoing.filter((entry) => entry.status === "pending"));
+  const pendingOut = sum(outgoing.filter((entry) => entry.type === "handover" && entry.status === "pending"));
+  const paidOut = sum(outgoing.filter(payoutCounts));
   return {
-    onHandCents: inCents - activeOut,
+    onHandCents: inCents - activeOut - paidOut,
     pendingOutCents: pendingOut,
-    availableCents: inCents - activeOut - pendingOut,
+    availableCents: inCents - activeOut - paidOut - pendingOut,
+    // „sain X − välja makstud Y = Z”: X = gotCents (everything that came in minus what was handed on), Y = paidOutCents
+    gotCents: inCents - activeOut,
+    paidOutCents: paidOut,
     items: incoming.filter((row) => row.remaining > 0).map((row) => ({ ...row.entry, remainingCents: row.remaining })),
     remaining: Object.fromEntries(incoming.map((row) => [row.entry.id, row.remaining])),
-    ever: entries.some((entry) => entry && (entry.holderUid === uid || entry.fromUid === uid || entry.toUid === uid)),
+    ever: entries.some((entry) => entry && (entry.holderUid === uid || entry.fromUid === uid || (entry.toUid === uid && entry.type !== "payout"))),
   };
+}
+
+// ---- „Maksin välja” — a payout from the cash box (owner 2026-12-14, mockup kassa-valjamakse) ----
+// Cash that left the box for good: a salary paid in cash, a purchase, rent / utilities, something else. Without it
+// „Minu käes” kept showing money that was no longer there. An admin only (the owner is an admin) records it and voids
+// it (status "void", never deleted — /cash/void). It touches no invoice, no lesson balance and no student; it is off
+// the books (isOffBooks). `forMonth` (palk only) is the month the salary is FOR; `paidAt` is the day the cash left.
+const PAYOUT_CATEGORIES = Object.freeze(["palk", "ost", "uur", "muu"]);
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+const PAYOUT_MONTHS_BACK = 24;
+
+function payoutForMonth(value, nowIso) {
+  const month = String(value || "");
+  if (!MONTH.test(month)) throw cashError("Vali, mis kuu eest palk on.");
+  const current = appToday(nowIso).slice(0, 7);
+  if (month > current) throw cashError("Palga kuu ei saa olla tulevikus.");
+  const [year, monthNumber] = current.split("-").map(Number);
+  const oldest = new Date(Date.UTC(year, monthNumber - 1 - PAYOUT_MONTHS_BACK, 1)).toISOString().slice(0, 7);
+  if (month < oldest) throw cashError("Palga kuu on liiga vana.");
+  return month;
+}
+
+/**
+ * A new payout: `from` (default: the actor) paid `amount` out of the cash they hold. `to` = a person of the school
+ * ({ uid, name }) or null with a typed `values.toName`. Nobody pays out more than they can still give
+ * (`availableCents` = cashPosition(...).availableCents: on hand minus hand-overs waiting for the receiver).
+ */
+function payoutEntry({ actor, isAdmin, values = {}, from, to = null, availableCents, nowIso }) {
+  if (!actor?.uid) throw cashError("Sisselogimine puudub.", 401);
+  if (!isAdmin) throw cashError("Väljamakse märgib ainult administraator.", 403);
+  if (!from?.uid) throw cashError("Vali, kelle käest raha välja läks.");
+  const category = String(values.category || "");
+  if (!PAYOUT_CATEGORIES.includes(category)) throw cashError("Vali, mille eest maksid.");
+  const toName = clean(to?.uid ? to.name : values.toName, 120);
+  if (category === "palk" && !toName) throw cashError("Vali, kellele palk maksti.");
+  const amountCents = amountToCents(values.amount);
+  const paidAt = cashDay(values.paidAt, nowIso);
+  const forMonth = category === "palk" ? payoutForMonth(values.forMonth, nowIso) : null;
+  if (amountCents > (Number(availableCents) || 0)) {
+    throw cashError(`${from.name || "Maksjal"} on kassas ainult ${((Number(availableCents) || 0) / 100).toFixed(2)} €. Märgi enne saadud sularaha.`, 409);
+  }
+  return {
+    type: "payout",
+    fromUid: from.uid,
+    fromName: clean(from.name, 120),
+    toUid: to?.uid ? String(to.uid) : null,
+    toName,
+    category,
+    forMonth,
+    amountCents,
+    paidAt,
+    note: clean(values.note),
+    status: "active",
+    createdAt: nowIso,
+    createdBy: { uid: actor.uid, name: clean(actor.name, 120) },
+  };
+}
+
+/**
+ * Payouts by the month the cash left (paidAt): { "2026-12": { totalCents, palkCents, ostCents, uurCents, muuCents,
+ * count } }. Void payouts are left out. The one reader for the Kassa tile and for „Kuu võrdlus” / „Firma kuu” (cash
+ * costs of a month); salaries by the month they are FOR: payoutSalariesByForMonth.
+ */
+function payoutTotalsByMonth(entries = []) {
+  const out = {};
+  for (const entry of entries) {
+    if (!payoutCounts(entry)) continue;
+    const month = String(entry.paidAt || "").slice(0, 7);
+    if (!MONTH.test(month)) continue;
+    const row = out[month] || (out[month] = { totalCents: 0, palkCents: 0, ostCents: 0, uurCents: 0, muuCents: 0, count: 0 });
+    const cents = centsOf(entry);
+    const category = PAYOUT_CATEGORIES.includes(entry.category) ? entry.category : "muu";
+    row.totalCents += cents;
+    row[`${category}Cents`] += cents;
+    row.count += 1;
+  }
+  return out;
+}
+
+/** Cash salaries by the month they were earned in (forMonth): { "2026-11": { totalCents, people: { uid|name: cents } } }. */
+function payoutSalariesByForMonth(entries = []) {
+  const out = {};
+  for (const entry of entries) {
+    if (!payoutCounts(entry) || entry.category !== "palk" || !MONTH.test(String(entry.forMonth || ""))) continue;
+    const row = out[entry.forMonth] || (out[entry.forMonth] = { totalCents: 0, people: {} });
+    const key = entry.toUid || entry.toName || "";
+    row.totalCents += centsOf(entry);
+    row.people[key] = (row.people[key] || 0) + centsOf(entry);
+  }
+  return out;
 }
 
 /** The receivers to offer: [{ uid, name, isAdmin }] — the saved list, else the defaults; only active staff. */
@@ -609,13 +718,16 @@ const handoverView = (entry) => ({
 
 /** „Minu kassa”: what one person sees — only entries where they hold, give or get money; no one else's, no totals. */
 function myCashView(entries = [], uid = "") {
-  const own = entries.filter((entry) => entry && (entry.holderUid === uid || entry.fromUid === uid || entry.toUid === uid));
+  // a payout names its payee in toUid, but it is the payer's entry: the payee never held that cash through Kassa
+  const own = entries.filter((entry) => entry && (entry.holderUid === uid || entry.fromUid === uid || (entry.toUid === uid && entry.type !== "payout")));
   const position = cashPosition(own, uid);
   const newest = (left, right) => String(right.createdAt || "").localeCompare(String(left.createdAt || ""));
   return {
     onHandCents: position.onHandCents,
     pendingOutCents: position.pendingOutCents,
     availableCents: position.availableCents,
+    gotCents: position.gotCents,
+    paidOutCents: position.paidOutCents,
     ever: position.ever,
     items: position.items.map((entry) => ({
       id: entry.id, type: entry.type, source: entry.source || "", date: entryDay(entry), studentName: entry.studentName || "",
@@ -639,6 +751,7 @@ module.exports = {
   OFF_BOOKS_SOURCES, TEACHER_CASH_BACK_DAYS, isOffBooks, withOffBooks, teacherCashDayRange, teacherReceiptChangeRefusal, teacherReceiptEditPatch, teacherReceiptEntry,
   DEFAULT_CASH_RECEIVERS, cashPosition, cashReceivers, cleanReceiverUids, handoverAnswerPatch, handoverCancelRefusal, handoverCounts,
   handoverRequestEntry, myCashView,
+  PAYOUT_CATEGORIES, payoutCounts, payoutEntry, payoutSalariesByForMonth, payoutTotalsByMonth,
   amountToCents, cashBalances, cashError, cashSubjectsOf, handoverEntry, invoicesCoveringLesson, lessonCashEntry, lessonCashFlag, lessonCashId,
   directionCashPrice, lessonCashMarks, lessonCashPayer, lessonCashPriceCents, lessonCashUndoRefusal, lessonSettledRefusal, lessonTeacherUid, paysCashFor, receiptEntry,
   studentTeacherUids, visibleEntries,

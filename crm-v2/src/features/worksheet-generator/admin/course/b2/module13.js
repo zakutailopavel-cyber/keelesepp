@@ -1623,13 +1623,13 @@ export const LESSONS = withPurposes(withShapes(withRetired({
     ],
     practice: [
       station(teach(B.notice('064_p_notice', 'Märka: vaatamata kuumusele', [
-        'Saatest: **vaatamata põhjamaisele kliimale** tuleb kuumalaineid sagedamini · eakas ei tunne janu, **ehkki** keha vajab vedelikku · ventilaator **küll** liigutab õhku, **kuid** ei jahuta · **samas** aitavad odavad asjad',
-        'Kordamine (moodul 5): kuigi …, siiski: Kuigi oli palav, jõi ta vähe vett.',
-        'B2: **vaatamata** + alaleütlev: vaatamata **kuumusele**, vaatamata **hoiatusele** · terve lausega: vaatamata **sellele**, et …',
-        'B2: **ehkki** = kuigi, kirjalikum. Pärast kõrvallauset tuleb pealauses tegusõna kohe: Ehkki aken oli lahti, **oli** toas palav. Sõna „aga” ei lisata.',
-        'B2: **küll …, kuid** — tunnistad üht poolt ja ütled teise: Konditsioneer on küll kallis, kuid … · **samas** = teisalt.',
-        'Vene keeles „несмотря на жару” (на + винительный) ja „несмотря на то, что” — eesti keeles vaatamata kuumusele (alaleütlev) ja vaatamata sellele, et … (mitte „sellest”).',
-      ], 'full'), 'Kordamine ühe minutiga (kuigi …, siiski). Siis B2 samm: vaatamata + alaleütlev, ehkki koos tegusõnaga pealause alguses, küll …, kuid. Lase õppijal leida saatest (skeemi märkmetest) kaks lauset ja öelda, mida kõneleja tunnistab ja mida ta siiski ütleb. L1 rida: „несмотря на” + винительный → eesti keeles alaleütlev.'), 3, 22),
+        'Kordamine (moodul 5): Kuigi oli palav, jõi ta vähe vett.',
+        '**vaatamata** + -le → vaatamata **kuumusele** · vaatamata **hoiatusele**',
+        'terve lausega → vaatamata **sellele**, et … (mitte „sellest”)',
+        '**ehkki** = kuigi (kirjalikum) → pealause algab tegusõnaga: Ehkki aken oli lahti, **oli** toas palav. (ilma „aga”-ta)',
+        'üks pool + teine → **küll** …, **kuid** …: Konditsioneer on küll kallis, kuid … · **samas** = teisalt',
+        'Vene keeles „несмотря на жару” → vaatamata kuumusele · „несмотря на то, что” → vaatamata sellele, et …',
+      ], 'full'), 'Kordamine ühe minutiga (kuigi …, siiski). Siis B2 samm: vaatamata + alaleütlev, ehkki koos tegusõnaga pealause alguses, küll …, kuid. Lase õppijal leida saatest (skeemi märkmetest) kaks lauset ja öelda, mida kõneleja tunnistab ja mida ta siiski ütleb. L1 rida: „несмотря на” + винительный → eesti keeles alaleütlev. Kastist välja (ütle suuliselt): saate laused — vaatamata põhjamaisele kliimale tuleb kuumalaineid sagedamini; eakas ei tunne janu, ehkki keha vajab vedelikku; ventilaator küll liigutab õhku, kuid ei jahuta; samas aitavad odavad asjad; kuigi …, siiski.'), 3, 22),
       why(teach(tag(B.gaps('064_p_forms', 'Maja vestlusrühm kuumalaine ajal.', 'Vali ise: vaatamata, ehkki, küll …, kuid või samas. Kirjuta lünka õige sõna või vorm. Panka ei ole.', [
         'Vaatamata [kuumusele] läks eakas naaber keskpäeval aeda. (kuumus)',
         'Vaatamata [hoiatusele] jättis keegi akna päeval lahti. (hoiatus)',
