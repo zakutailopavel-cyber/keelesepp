@@ -1,3 +1,14 @@
+## 2026-12-14 — Grammatikaskeem töölehe reeglikastis (agent/skeem-lehel)
+
+- Main kontrollitud: c0d85aa (2026-12-14). Haru `agent/skeem-lehel`, draft-PR. Roll arendaja. Omanik 2026-12-13 („kõik avatud PR-idena”); allikas: lünkade kaart (PR 1735), süsteemne lünk 1 — 62 skeemi kataloogis, 0 töölehel.
+- Tehtud: plokk „Märka!” (`notice`) näitab oma reegli skeemi kataloogist (`grammar-rules/catalogue.js`) — väike kaart „Skeem”, puudutus → suur vaade (sama `SchemeViewer` mis tahvlil), telefonis kaart kasti all, trükis väike pilt. Skeem leitakse **renderdamise ajal** kasti pealkirjast ja ridadest (`grammar-rules/sheetScheme.js`), lehele midagi ei salvestata → ka avaldatud Õppevara lehed saavad skeemi ilma uuesti avaldamata. Kui kindlat vastet pole, jääb kast endiseks.
+- Õpetaja: ploki seadetes väli „Skeem” — Automaatne / Ära näita skeemi / vali reegel. Uued valikulised väljad `data.schemeOff`, `data.schemeRule` (kirjeldus: `docs/GRAMMAR_SCHEME_ON_SHEET.md`).
+- Katvus: 740 „Märka!” plokist (≈ 400 päris reeglikasti) saab skeemi 183 kasti 179 lehel, 49 reeglit. Ülejäänutel ei nimeta kast reeglit — katvust tõstab sisutöö (`schemeRule` või uus muster).
+- Failid: `crm-v2/src/features/grammar-rules/sheetScheme.js`, `NoticeScheme.jsx`, `sheetScheme.test.jsx`; `worksheet-studio/engine/blocks/content.jsx` (notice View + Editor), `engine/Sheet.jsx` (ploki ctx: `level`, `print`), `engine/sheet.css`, `worksheetStudio.css`, `editor/Inspector.jsx` (`meta` redaktorile); labor `src/test/sheetLab/studioLab.jsx` + `main.jsx` (`?view=edit|print`); `docs/GRAMMAR_SCHEME_ON_SHEET.md`; makett ja ekraanipildid `docs/review/skeem-lehel/`.
+- Kursuse sisu, `firestore.rules`, functions ja Firestore'i andmed muutmata; deploy'd pole vaja. Production'i ei loetud ega kirjutatud.
+- Kontrollid: `npx vitest run` (kogu crm-v2) → 773 faili läbi, 1 vahele; 6930 testi läbi, 13 vahele (uus `sheetScheme.test.jsx` 12 testi); `npx eslint src` → 0 viga (122 vana hoiatust, uusi pole); `npx vite build` → OK (pärast `npm ci` harus); Playwright sheet lab 390 + 1320: õpilane, suur vaade, redaktor, trükk — scrollWidth 390 / 1320, lehe vigu 0. `functions` teste ei käivitatud (functions ei muutunud).
+- Riskid: (1) makett on tehtud, aga omaniku OK tuleb alles hommikul — PR on draft, ühendada alles pärast OK-d; (2) kaart teeb kasti kitsamaks → mõnel lehel võib trükis plokk nihkuda järgmisele lehele (lehekülgede jaotus arvutatakse renderdamisel); (3) automaatne vaste võib olla ebatäpne — õpetaja saab peita; (4) reeglikataloog (≈ 45 kB) laetakse nüüd koos töölehe mootoriga.
+- Järgmine ohutu samm: omanik vaatab maketi ja ekraanipildid; kontrollija vaatab PR-i üle.
 ## 2026-12-14 — B2 reeglikastid: pidev tekst → read ja sammud (agent/b2-reeglid-tabeliks)
 
 - Main kontrollitud: c0d85aa (2026-12-13). Haru `agent/b2-reeglid-tabeliks`, draft-PR. Roll metoodik. Omanik 2026-12-13 „Делай все” (lünkade kaart PR 1735, p 4).
