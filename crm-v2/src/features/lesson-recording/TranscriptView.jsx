@@ -20,6 +20,7 @@ import { lessonVerdict } from './lessonVerdict.js';
 import { lessonReport } from './lessonReport.js';
 import SpeechProfileBlock from './SpeechProfileBlock.jsx';
 import OwnPracticeBlock from './OwnPracticeBlock.jsx';
+import PlanCheck from './PlanCheck.jsx';
 import './lessonRecording.css';
 import { countableErrors, isUnsureError } from './countableErrors.js';
 
@@ -369,6 +370,7 @@ export function LessonReport({ recording, history = [], sheets = null, studentNa
         {l.detail ? <small>{l.detail}</small> : null}
       </div>
     ))}</div> : null}
+    <PlanCheck recording={recording} />
     <div className="lesson-report__grid">
       <RepeatCard report={report} recording={recording} />
       <SummaryCard report={report} studentId={studentId} />

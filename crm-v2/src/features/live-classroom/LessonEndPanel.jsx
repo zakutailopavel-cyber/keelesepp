@@ -11,6 +11,7 @@ import { calendarStatusOf, markLabel } from './roomAttendance.js';
 import '../vocabulary/vocabulary.css';
 import LessonNoteField from '../calendar/LessonNoteField.jsx';
 import { isLessonNoteReady } from '../calendar/lessonNote.js';
+import { DifficultyChips } from '../calendar/MarkAssistParts.jsx';
 import { localDate } from '../../utils/localDate.js';
 
 const inWeek = () => localDate(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
@@ -43,6 +44,8 @@ export default function LessonEndPanel({
   const [giving, setGiving] = useState('');
   // „Lõpeta” tapped while a held mark still lacks its note (owner 2026-12-13)
   const [noteTried, setNoteTried] = useState(false);
+  // „Mis oli raske?” (owner 2026-12-13): goes to the calendar's mark with the note
+  const [hard, setHard] = useState([]);
   useEffect(() => {
     try {
       // the lesson's words as „Sõnad” shows them: linked to the lesson + the student's own ones added during it
@@ -80,7 +83,7 @@ export default function LessonEndPanel({
     const status = calendarStatusOf(attendance);
     // the calendar marks this lesson held with the note: then the note is required (owner 2026-12-13, lessonNote.js)
     if (markHeld && status !== 'Puudus_eta' && !isLessonNoteReady(note)) { setNoteTried(true); return; }
-    if (lessonKey && markHeld) saveHandoff(lessonKey, { notes: note, lessonIds: sheets.map((sheet) => sheet.lessonId), ...(status ? { status } : {}) });
+    if (lessonKey && markHeld) saveHandoff(lessonKey, { notes: note, lessonIds: sheets.map((sheet) => sheet.lessonId), ...(status ? { status } : {}), ...(status !== 'Puudus_eta' ? { difficulties: hard } : {}) });
     if (withSummary) {
       setBusy(true);
       try {
@@ -127,7 +130,8 @@ export default function LessonEndPanel({
       <h3 className="vw-heading">Kodutöö ({homework.length})</h3>
       {homework.length ? <ul className="vw-list">{homework.map((item) => <li key={item.id}><span>{item.task}</span></li>)}</ul> : <p className="vw-muted">Kodutööd ei antud („Rohkem” → „Anna kodutöö”).</p>}
       {markHeld && attendance?.status !== 'absent'
-        ? <LessonNoteField className="vw-lnote" value={note} onChange={setNote} showError={noteTried} label="Märkus ja sõnum õpilasele (läheb ka päevikusse)" placeholder="Tegime: … Kodus harjuta: …" />
+        ? <><LessonNoteField className="vw-lnote" value={note} onChange={setNote} showError={noteTried} label="Märkus ja sõnum õpilasele (läheb ka päevikusse)" placeholder="Tegime: … Kodus harjuta: …" />
+          <DifficultyChips value={hard} onChange={setHard} /></>
         : <label className="vw-field"><span>Sõnum õpilasele (valikuline)</span>
           <textarea rows={3} maxLength={2000} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Tubli töö! Järgmises tunnis kordame …" /></label>}
       {attendance ? <p className="vw-muted">Kohalolu tunniplaanis: <strong>{markLabel(attendance)}</strong>{attendance.auto ? ' (soovitus — muuda „Tunniplaanis”)' : ''}</p> : null}

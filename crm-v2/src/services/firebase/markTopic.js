@@ -6,6 +6,9 @@
 // topic, as before.
 import { buildTopicCatalog, markHistory, markTopicFields } from '../../features/calendar/lessonTopic.js';
 import { LessonNoteMissing, isLessonNoteReady } from '../../features/calendar/lessonNote.js';
+import { loadMarkAssist } from '../../features/calendar/markAssist.js';
+import { loadWordsForLessons } from '../../features/vocabulary/lessonWords.js';
+import { lessonRecordingsService } from './lessonRecordings.js';
 import { libraryService } from './library.js';
 import { lessonsService } from './lessons.js';
 import { studentsService } from './students.js';
@@ -47,8 +50,25 @@ export async function oneTapMarkFields(item, user, { status = 'Toimunud', lesson
 // the mark itself through the calendar's path (lessons.completeFromSchedule). A „Toimunud” carries the teacher's note
 // (owner 2026-12-13, features/calendar/lessonNote.js): without one nothing is written (the caller asks with
 // askLessonNote first); an absence needs none.
-export async function markHeldWithTopic(item, user, { status = 'Toimunud', lessons, deps, notes = '' } = {}) {
+// `fields` (owner 2026-12-13, the mark window — LessonNoteHost askLessonMark): what the teacher saw and chose there
+// (the course lesson when he changed it, `difficulties`, `noteSource`); they win over the one-tap suggestion.
+export async function markHeldWithTopic(item, user, { status = 'Toimunud', lessons, deps, notes = '', fields: chosen = {} } = {}) {
   if (status === 'Toimunud' && !isLessonNoteReady(notes)) throw new LessonNoteMissing();
   const fields = await oneTapMarkFields(item, user, { status, lessons, deps });
-  return lessonsService.completeFromSchedule(item, user, status === 'Toimunud' ? { ...fields, notes: String(notes).trim() } : fields);
+  return lessonsService.completeFromSchedule(item, user, status === 'Toimunud' ? { ...fields, ...chosen, notes: String(notes).trim() } : fields);
+}
+
+/**
+ * What the mark window shows before the teacher types (features/calendar/markAssist.js): the offered course lesson and,
+ * for a recorded lesson, the chips, the note draft and the recording's own course lesson. `known` = what the caller
+ * already has ({ catalog, student, lessons }) so nothing is read twice.
+ */
+export function markAssistFor(item, user, known = {}) {
+  return loadMarkAssist(item, user, {
+    catalog: () => (known.catalog ? known.catalog : topicCatalog()),
+    student: (id) => (known.student ? known.student : studentsService.getById(id)),
+    history: (lesson, actor) => readHistory(lesson, actor, known.lessons),
+    recordings: (query) => lessonRecordingsService.findForLesson(query),
+    words: (ids) => loadWordsForLessons(ids),
+  });
 }

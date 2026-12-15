@@ -127,8 +127,8 @@ export const unmarkedLessonsService = {
   },
   // the calendar's own „Toimunud / Puudus” path (lesson record + schedule status + activityLog in one transaction); a
   // held lesson gets the calendar's suggested topic (markTopic.js; `lessons` = the journal already loaded)
-  async mark(item, user, status = 'Toimunud', { lessons, notes = '' } = {}) {
-    const lesson = await markHeldWithTopic(item, user, { status, lessons, notes });
+  async mark(item, user, status = 'Toimunud', { lessons, notes = '', fields = {} } = {}) {
+    const lesson = await markHeldWithTopic(item, user, { status, lessons, notes, fields });
     unmarkedLessonsService.notifyChanged();
     return lesson;
   },

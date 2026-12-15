@@ -2,6 +2,7 @@
 // worksheets used) is handed to the calendar lesson it was started from, which marks it held („Toimunud”) on arrival.
 // Kept in the teacher's browser only, per lesson key, and used once; a bare `?lesson=` link never marks anything.
 import { isLessonKey } from './lessonLink.js';
+import { cleanDifficulties } from '../calendar/lessonDifficulty.js';
 
 const KEY = 'keelesepp.liveLessonHandoff';
 const MAX_AGE = 12 * 60 * 60 * 1000;
@@ -21,13 +22,15 @@ function readAll(store) {
 // the calendar statuses the room may hand over (the in-room attendance): the ones the calendar's own buttons write
 const HANDOFF_STATUS = ['Toimunud', 'Puudus_eta'];
 
-export function saveLessonHandoff(lessonKey, { notes = '', lessonIds = [], status = '' } = {}, store = storage(), now = Date.now()) {
+export function saveLessonHandoff(lessonKey, { notes = '', lessonIds = [], status = '', difficulties = null } = {}, store = storage(), now = Date.now()) {
   if (!isLessonKey(lessonKey) || !store) return;
   const fresh = Object.fromEntries(Object.entries(readAll(store)).filter(([, entry]) => now - (entry?.savedAt || 0) < MAX_AGE));
   fresh[lessonKey] = {
     notes: String(notes || '').trim().slice(0, 1000),
     lessonIds: [...new Set(lessonIds.filter((id) => typeof id === 'string' && id))].slice(0, 10),
     ...(HANDOFF_STATUS.includes(status) ? { status } : {}),
+    // „Mis oli raske?” of the room's end panel (features/calendar/lessonDifficulty.js); only when the chips were shown
+    ...(Array.isArray(difficulties) ? { difficulties: cleanDifficulties(difficulties) } : {}),
     savedAt: now,
   };
   try { store.setItem(KEY, JSON.stringify(fresh)); } catch { /* private mode: the teacher marks the lesson by hand */ }

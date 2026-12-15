@@ -364,3 +364,9 @@
   .own-practice__row > span:nth-child(4) { display: none; }
   .own-practice__row > span:nth-child(5) { grid-area: sw; justify-self: end; }
 }
+
+/* „Kas tund läks plaani järgi?” (PlanCheck.jsx, owner 2026-12-13) */
+.lesson-plan { display: grid; gap: 6px; margin-bottom: 14px; }
+.lesson-plan h3 { margin: 0; }
+.lesson-plan__line, .lesson-plan__sentence, .lesson-plan__fix { margin: 0; }
+.lesson-plan__sentence { font-weight: 600; }

@@ -578,3 +578,80 @@ score1to5, basis, trend: 'up'|'down'|'same'|null, confidence }], nextFocus: [{ k
   hinne on 100 sõna kohta („Tunni hinnangu” piirid, nt 2,9 → 5 = „Väga hea”).
 - Nähtavus on kutsuja asi: Kõne tasemest tulev (tase, Rääkimine, Sõnavara) ainult töötajatele nagu „Kõne tase”;
   õpilasele ja vanemale mitte ilma omaniku otsuseta.
+
+## Tunni märge — kursuse tund, raskused, salvestuse automaatika (andmeleping, 2026-12-13)
+
+Allikas: `crm-v2/src/features/calendar/lessonDifficulty.js`, `markAssist.js`, `lessonTopic.js`,
+`lesson-recording/lessonPlanMatch.js`. Kõik arvutatakse brauseris; uut funktsiooni ega välist teenust ei ole.
+
+### `lessons/{id}` väljad, mida märkimise aken kirjutab
+
+| Väli | Väärtus | Kes loeb |
+| --- | --- | --- |
+| `topicLessonId` (+ `topic`, `topicLevel`, `topicModule`) | kursuse tund (`curriculumLessons` id). **See ongi „kursuse tund”** — eraldi `courseLessonId` välja ei ole. | Harjuta (`coveredPool`, `currentModule`), „Teekond”, „Kokkuvõte”, õppeplaan, järgmise tunni pakkumine |
+| `topicSource` | `suggested` (pakutud, õpetaja ei muutnud) · `teacher` („Muuda” aknas) · `recording` (võetud „Salvestuse järgi …”) · `panel` (tunni paneeli valija) · `room` (Live'i tööleht) | analüüs: kui usaldusväärne on kursuse koht |
+| `notes` | õpetaja märkus, kohustuslik uuel „Toimunud” märkel (`lessonNote.js`) | õpilane, lapsevanem, töötajad |
+
+`difficulties` ja `noteSource` **EI OLE tunni kirjel** (omanik 2026-12-14: pere näeb ainult seda, mida me avame —
+`lessons/{id}` on õpilase ja lapsevanema kontole loetav). Need on eraldi kohas:
+
+### `lessonStaffMarks/{tunni id}` — ainult töötajad
+
+Sama id mis `lessons` kirjel. Teenus `crm-v2/src/services/firebase/lessonStaffMarks.js`.
+
+| Väli | Väärtus |
+| --- | --- |
+| `studentId`, `teacherUid`, `date`, `time` | tunni kirjelt (reeglid kontrollivad, et `studentId` ja `teacherUid` on samad mis tunnil) |
+| `difficulties` | `[võti]`, ainult „Toimunud”; `[]` = õpetaja nägi kiipe ja midagi polnud raske; dokumenti pole = aknas kiipe polnud (vana, serveri või rühma märge) |
+| `noteSource` | `'draft'` ainult siis, kui märkus on muutmata kinnitatud salvestuse mustand |
+| `updatedAt`, `updatedByUid` | kirjutaja |
+
+Reeglid: loeb ja kirjutab admin, tunni õpetaja ja kaardi õpetaja; õpilane, lapsevanem, teine õpetaja ja finants ei loe
+(ei `get` ega päringuga) ega kirjuta. Vaba teksti võtmeid ei ole. Kirjutatakse **pärast** tunni märget, eraldi
+(`saveQuiet`): kui see kirjutus ebaõnnestub (nt reeglid pole veel deploy'tud), jääb tunni märge alles ja kiibid jäävad
+salvestamata. Märke eemaldamisel või puudumiseks muutmisel kustutatakse (`removeQuiet`). Töötajate ekraanid liidavad
+märgid tundidele mälus (`withStaffMarks`).
+
+### `practiceFocus/{õpilase kaardi id}` — ainus, mis jõuab õpilase brauserisse
+
+`{ topics: { cases?, order?, verb? }, updatedAt, updatedByUid }` — viimase 4 märgitud tunni kaalud **ainult kolme
+grammatikateema** kohta (`practiceFocusTopics`; uuem tund kaalub rohkem), täisarvud. Ei tundi, kuupäeva, teksti ega
+kiipe „Julgus rääkida”, „Hääldus”, „Kuulamine”, „Sõnavara”. Kirjutab kaardi töötaja pärast iga märget
+(`refreshFocus`), loeb õpilane / lapsevanem (ainult oma kaart) ja kaardi töötajad. Harjuta: `loadStudentPractice({ focusTopics })`
+→ `focusFromTopics` → mootori nõrgad punktid ja rida „Käänded (sinu raskus)”.
+
+### Raskuste võtmed (üks loend kogu CRM-is)
+
+| Võti | Kiip | Kooli Maci veateema (`analysis.focus[].key`) | Harjuta grammatikapunktid |
+| --- | --- | --- | --- |
+| `cases` | Käänded | `cases`, `form` | locatives, partitive, genitive, government, object, subject, plural, translative, essive, comitative, agreement |
+| `order` | Sõnajärg | `order` | word-order, questions, negation, connectors |
+| `verb` | Verbivormid | `verb` | past-simple, perfect, pluperfect, tenses, infinitives, ma-cases, conditional, imperative, impersonal, participles, future |
+| `pronunciation` | Hääldus | — | — |
+| `vocab` | Sõnavara | `vocab` | — |
+| `listening` | Kuulamine | — | — |
+| `speaking` | Julgus rääkida | — (õpilase kõne osa < 20 %) | — |
+
+Uus võti lisatakse ainult `DIFFICULTIES` loendisse; salvestatud tundmatu võti jäetakse lugemisel välja (`cleanDifficulties`).
+
+### Nähtavus
+
+Kiibid ja kaart „Raskused” on liideses ainult töötajatele. Õpilane näeb Harjutas rida „Käänded (sinu raskus)” (omaniku
+makett 2026-12-13); lapsevanem ei näe midagi peale märkuse. Ka andmebaasis on kiibid pere eest peidus
+(`lessonStaffMarks`, reeglid + emulaatori test `functions/lesson-staff-marks-emulator.integration.js`); pere konto loeb
+ainult `practiceFocus` kolme grammatikateema kaalu.
+
+### Automaatika salvestatud tunnist
+
+- Salvestis leitakse tunni päeva järgi: `lessonRecordings.occurrenceDate` (klassisalvestis alates 2026-12-11, Live alates 2026-12-13), `status: 'done'`, osad liidetud, „Pole viga” arvestatud.
+- Kiipide eelvalik: teema ≥ 2 loetud viga (`countableErrors` — ebakindlad vead ei loe); `speaking`, kui õpilase osa kõnest < 20 % ja hääled on eraldatud.
+- Kursuse tunni vaste: iga taseme tunni võtmesõnad (`vocabulary/lessonWords`) tunni eestikeelses tekstis, tüve järgi; sõna kaal = 1 / tundide arv, kus see esineb. Kindlus `high` (≥ 0,50 ja vahe teisega ≥ 0,15), `medium` (≥ 0,35 ja ≥ 0,08), muidu `low` — siis midagi ei pakuta. Alla 80 sõna teksti ja alla 6 võtmesõnaga tundi ei võrrelda.
+- „Kas tund läks plaani järgi?”: märke kursuse tunni võtmesõnad tekstis. Roheline ≥ 60 % kõlas ja õpilane ütles ise ≥ 30 %; kollane ≥ 30 %; punane alla selle; hall, kui märkel pole kursuse tundi või tunnil pole sõnavara.
+- Märkuse mustand: „Tegime: <kursuse tund> — sõnad: <kuni 4 õpilase öeldud võtmesõna>. Kodus harjuta: <raskused>; korda tunni sõnu.” Vigade arve mustandis ei ole (seda loeb pere).
+
+### Harjuta
+
+Viimase 4 märgitud tunni grammatikaraskuste kaalud (`practiceFocus.topics`, uuem tund kaalub rohkem) lisatakse õpilase enda valede vastuste kõrvale mootori nõrkadeks
+punktideks (`studentPractice.withDifficulties`). Laused tulevad ainult läbitud kursuse tundidest (`coveredPool`): raskus
+ei ava ühtegi teemat ette.
+

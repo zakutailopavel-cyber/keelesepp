@@ -10,6 +10,7 @@ import { buildLesson, LESSON_MIN } from './engine/lesson.js';
 import { formsFinder, needsForms, OWN_MAX, ownSentenceItems, ownSentencePairs } from './engine/ownSentences.js';
 import { pictureWordsFor } from './engine/pictures.js';
 import { loadWordsForLessons } from '../vocabulary/lessonWords.js';
+import { DIFFICULTY_BY_KEY, focusFromTopics } from '../calendar/lessonDifficulty.js';
 import { historyFor, mistakeItems, openItems, TEST_SIZE, testPool, TOPIC_PRACTICE, topicPath, topicsOf } from './grammarStats.js';
 
 const COURSE_OF_STEP = { A2: 'a2', B1: 'b1', B2: 'b2', C1: 'c1' };
@@ -146,15 +147,53 @@ function dailyFocus(path) {
   return done[0]?.id || '';
 }
 
+// the newest lesson held with the teacher that names a course lesson
+export const lastHeldLessonId = (lessons = []) => [...lessons]
+  .filter((lesson) => lesson?.topicLessonId && (!lesson.status || lesson.status === 'Toimunud'))
+  .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))[0]?.topicLessonId || '';
+
+// the teacher's „Mis oli raske?” as the engine's weak points: added on top of the learner's own wrong answers, so the
+// repeated part of the lesson takes these topics first. Only grammar he has had can come in (the pool is coveredPool).
+const HARD_WEIGHT = 3;
+export function withDifficulties(history = {}, hardGrammar = {}) {
+  const wrong = { ...(history.wrong || {}) };
+  Object.entries(hardGrammar).forEach(([id, weight]) => { wrong[id] = (wrong[id] || 0) + weight * HARD_WEIGHT; });
+  return { ...history, wrong };
+}
+
 /**
- * → { items, own, course, moduleId, pictures, focus, types } — own sentences first (at most OWN_MAX), then a course
+ * „Koostatud sinu tundide järgi” (owner 2026-12-13, mockup markimine-makett.png screen 2): what today's lesson is made
+ * of, each item counted once — the last course lesson held, the teacher's difficulty topics, his own sentences, the rest.
+ * → [{ key, label, count }] without empty rows.
+ */
+export function practicePlan(items = [], { lessonId = '', hardKeys = [] } = {}) {
+  const rows = new Map();
+  const add = (key, label) => rows.set(key, { key, label, count: (rows.get(key)?.count || 0) + 1 });
+  const hard = hardKeys.map((key) => DIFFICULTY_BY_KEY[key]).filter((d) => d?.grammar.length);
+  items.forEach((item) => {
+    if (!item?.course) {
+      if (item?.type === 'picture' || item?.type === 'hear') add('pictures', 'Sõnad piltidega');
+      else add('own', 'Sinu laused tunnist');
+      return;
+    }
+    if (lessonId && item.lessonId === lessonId) { add('lesson', `Viimane tund: ${item.lessonTitle || 'kursuse tund'}`); return; }
+    const topic = hard.find((d) => (item.grammar || []).some((id) => d.grammar.includes(id)));
+    if (topic) add(`hard:${topic.key}`, `${topic.label} (sinu raskus)`);
+    else add('review', 'Kordamine: varasemad tunnid');
+  });
+  const order = (row) => (row.key === 'lesson' ? 0 : row.key.startsWith('hard:') ? 1 : row.key === 'own' ? 2 : row.key === 'pictures' ? 3 : 4);
+  return [...rows.values()].sort((a, b) => order(a) - order(b));
+}
+
+/**
+ * → { items, own, course, moduleId, pictures, focus, types, plan, hard } — own sentences first (at most OWN_MAX), then a course
  * lesson of LESSON_MIN items. `loaders`: worksheet-generator/admin/course/courseLoaders.js COURSE_LOADERS (injected in
  * tests). Picture items come from his own words that have a word picture and the picture words of his current module
- * (engine/pictures.js). With grammar topics (owner 2026-12-01) the lesson's focus is the topic he learns now, the rest
+ * (engine/pictures.js). `focusTopics` = practiceFocus.topics | null. With grammar topics (owner 2026-12-01) the lesson's focus is the topic he learns now, the rest
  * repeats learned topics (weak first); locked topics never come in; a sentence seen in the last 7 days is left out while
  * the lesson can still be full; the item types of his last lesson come last.
  */
-export async function loadStudentPractice({ student, lessons = [], words = [], stats = [], loaders, seed = 'tana', canListen = false, loadMeanings, loadScenes, grammar = null, today = '', ownSchedule = null, now = Date.now(), loadForms = loadLexiconForms }) {
+export async function loadStudentPractice({ student, lessons = [], words = [], stats = [], loaders, seed = 'tana', canListen = false, loadMeanings, loadScenes, grammar = null, today = '', ownSchedule = null, now = Date.now(), loadForms = loadLexiconForms, focusTopics = null }) {
   const pairs = ownSentencePairs({ words, stats, schedule: ownSchedule || {}, today, now });
   const formsOf = needsForms(pairs, OWN_MAX) ? await loadForms() : null;
   const own = ownSentenceItems(pairs, { max: OWN_MAX, seed, formsOf });
@@ -162,6 +201,9 @@ export async function loadStudentPractice({ student, lessons = [], words = [], s
   let lessonItems = [];
   let moduleId = '';
   let focus = '';
+  // the teacher's „Mis oli raske?” reaches the learner's browser only as `practiceFocus.topics` (grammar topic
+  // weights; services/firebase/lessonStaffMarks.js) — the chips themselves are staff-only (owner 2026-12-14)
+  const hard = focusFromTopics(focusTopics);
   if (course && loaders?.[course]) {
     try {
       const loaded = await loadCoursePool({ student, lessons, loaders });
@@ -172,7 +214,8 @@ export async function loadStudentPractice({ student, lessons = [], words = [], s
       const pictures = await picturesFor(words, moduleLessons, loadMeanings);
       const path = topicPath(topicsOf(pool), grammar, today);
       focus = dailyFocus(path);
-      const history = historyFor(grammar, pool, today);
+      // the teacher's „Mis oli raske?” of the last lessons joins his own weak points (owner 2026-12-13)
+      const history = withDifficulties(historyFor(grammar, pool, today), hard.grammar);
       const options = { pool: openItems(pool, path), level: COURSE_LEVELS[course], moduleId: focus ? '' : moduleId, grammarFocus: focus, size: LESSON_MIN + (pictures.length ? 2 : 0), canListen, pictures, seed, lastTypes: grammar?.types || [] };
       let built = buildLesson({ ...options, studentHistory: history });
       // too few new sentences in what he has had: the ones seen longest ago may come back (the course needs more)
@@ -188,7 +231,8 @@ export async function loadStudentPractice({ student, lessons = [], words = [], s
     if (pictures.length) lessonItems = buildLesson({ pool: [], pictures, canListen, seed }).items;
   }
   const types = [...new Set(lessonItems.filter((item) => item.course).map((item) => item.type))];
-  return { items: [...own, ...lessonItems], own: own.length, course, moduleId, focus, types, pictures: lessonItems.filter((item) => item.type === 'picture' || item.type === 'hear').length };
+  const items = [...own, ...lessonItems];
+  return { items, own: own.length, course, moduleId, focus, types, pictures: lessonItems.filter((item) => item.type === 'picture' || item.type === 'hear').length, hard: hard.keys, plan: practicePlan(items, { lessonId: lastHeldLessonId(lessons), hardKeys: hard.keys }) };
 }
 
 /**

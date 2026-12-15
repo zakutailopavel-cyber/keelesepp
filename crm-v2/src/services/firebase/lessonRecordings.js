@@ -2,6 +2,7 @@ import { arrayUnion, collection, deleteField, doc, getDoc, getDocs, onSnapshot, 
 import { getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
 import './storageClient.js';
 import { requireFirebaseClient } from './client.js';
+import { localDate } from '../../utils/localDate.js';
 import { confirmKey, confirmationEntry, dismissalEntry, errorKey, feedbackEntry } from '../../features/lesson-recording/errorReview.js';
 
 // Lesson recordings from the Live Classroom room.
@@ -53,6 +54,9 @@ export const lessonRecordingsService = {
       segments: [],
       startedAt,
       updatedAt: startedAt,
+      // the lesson's day (2026-12-13): the mark dialog finds the recording of a calendar lesson by it (findForLesson);
+      // the rules already allow the key on any recording
+      occurrenceDate: localDate(new Date(startedAt)),
     };
     await setDoc(doc(db, 'lessonRecordings', id), record);
     return { id, ...record };
@@ -143,6 +147,19 @@ export const lessonRecordingsService = {
     const snapshot = await getDocs(query(collection(db, 'lessonRecordings'), ...filters));
     return snapshot.docs.map((d) => normalizeRecording(d.id, d.data()))
       .sort((a, b) => String(b.startedAt).localeCompare(String(a.startedAt)));
+  },
+
+  // staff: the recordings of one calendar lesson — the learner's recordings of that day (`occurrenceDate`: classroom
+  // recordings since 2026-12-11, Live ones since 2026-12-13; older Live recordings have no day and are not found).
+  // Equality filters only: no index, and only that day's documents are read (a recording carries its whole text).
+  async findForLesson({ studentId, date, user, isAdmin = false }) {
+    if (!studentId || !/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return [];
+    const { db } = requireFirebaseClient();
+    const filters = [where('studentId', '==', studentId), where('occurrenceDate', '==', date)];
+    if (!isAdmin) filters.push(where('teacherUid', '==', user.uid));
+    const snapshot = await getDocs(query(collection(db, 'lessonRecordings'), ...filters));
+    return snapshot.docs.map((d) => normalizeRecording(d.id, d.data()))
+      .sort((a, b) => String(a.startedAt).localeCompare(String(b.startedAt)));
   },
 
   // staff: consent for recording lives on the student card (students cannot change it)

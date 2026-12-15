@@ -13,6 +13,8 @@ import ClassroomRecordButton from '../lesson-recording/ClassroomRecordButton.jsx
 import { holidayFor, holidayLine } from './schoolHolidays.js';
 import LessonNoteField from './LessonNoteField.jsx';
 import { isLessonNoteReady } from './lessonNote.js';
+import { COURSE_SOURCE, DifficultyChips, NoteDraft } from './MarkAssistParts.jsx';
+import { useMarkAssist } from './useMarkAssist.js';
 
 // the panel puts the cursor in the note on a computer; on a phone the keyboard would cover the panel when it is only looked at
 const finePointer = () => { try { return Boolean(globalThis.matchMedia?.('(pointer: fine)').matches); } catch { return false; } };
@@ -73,7 +75,7 @@ function readDraft(item) {
   try { return JSON.parse(window.localStorage.getItem(draftKey(item)) || 'null'); } catch { return null; }
 }
 
-export default function LessonPanel({ item, notice = '', history = [], catalog, library, loadingLibrary = false, student, saving = false, error = '', today = '', onClose, onDone, onUpdateDetails, onEdit, onCancelLesson, onDeleteLesson, onChangeMark, onRemoveMark, onSchoolCovered, onCancelGroupLesson, onSubstitute, teachers = [], onStartLive, liveBlocked = '', liveHint = '', startingLive = false, deviceCheck, viewer = null, groupStudents = [], children }) {
+export default function LessonPanel({ item, notice = '', history = [], catalog, library, loadingLibrary = false, student, saving = false, error = '', today = '', onClose, onDone, onUpdateDetails, onEdit, onCancelLesson, onDeleteLesson, onChangeMark, onRemoveMark, onSchoolCovered, onCancelGroupLesson, onSubstitute, teachers = [], onStartLive, liveBlocked = '', liveHint = '', startingLive = false, deviceCheck, viewer = null, groupStudents = [], markAssist, children }) {
   const done = Boolean(item?.recordProblem || item?.lessonRecordId || ['Toimunud', 'Puudus_eta', 'Puudus_p'].includes(item?.status));
   const suggestion = useMemo(() => (catalog && item && !item.isGroup ? suggestTopic(catalog, { studentLevel: student?.level || '', history, plan: student?.studyPlan }) : null), [catalog, history, item, student?.level, student?.studyPlan]);
   const [draft] = useState(() => readDraft(item));
@@ -89,18 +91,28 @@ export default function LessonPanel({ item, notice = '', history = [], catalog, 
   const [editing, setEditing] = useState(null);
   // „Tund toimus” was tapped without the note (owner 2026-12-13): the field shows what is missing
   const [noteTried, setNoteTried] = useState(false);
+  // „Mis oli raske?” (owner 2026-12-13): null = untouched, the recording's pre-selection applies
+  const [hard, setHard] = useState(draft?.hard || null);
+  // the note taken from the recording's draft („Kinnita mustand”), and the course lesson taken from the recording
+  const [fromDraft, setFromDraft] = useState('');
+  const [fromRecording, setFromRecording] = useState('');
+  // a recorded lesson's help (chips, note draft, „Salvestuse järgi …”); read only for a lesson that can be marked held
+  const assist = useMarkAssist(!done && item && !item.isGroup && !(today && item.occurrenceDate > today) ? item : null, viewer, { catalog, student, history, load: markAssist });
   useEffect(() => {
     if (!item?.occurrenceId) return;
     try {
-      if (notes.trim() || picked || homework) window.localStorage.setItem(draftKey(item), JSON.stringify({ notes, picked, homework, savedAt: Date.now() }));
+      if (notes.trim() || picked || homework || hard) window.localStorage.setItem(draftKey(item), JSON.stringify({ notes, picked, homework, ...(hard ? { hard } : {}), savedAt: Date.now() }));
       else window.localStorage.removeItem(draftKey(item));
     } catch { /* storage may be disabled */ }
-  }, [item, notes, picked, homework]);
+  }, [item, notes, picked, homework, hard]);
   if (!item) return null;
   // A lesson can be marked held only on its day or later; an absence announced in advance can be marked any time.
   const future = Boolean(today && item.occurrenceDate > today);
   const topic = picked || (suggestion ? { level: suggestion.level, module: suggestion.moduleKey, lessonId: suggestion.id } : { level: '', module: '', lessonId: '' });
   const chosen = topic.lessonId ? catalog?.byId.get(topic.lessonId) || null : null;
+  const difficulties = hard ?? assist.difficulties;
+  // the recording points to another course lesson than the one chosen now
+  const recorded = assist.suggestion?.lesson && assist.suggestion.id !== topic.lessonId ? assist.suggestion : null;
   // "Last time" is the lesson before this one, never this lesson's own mark.
   const last = history.find((lesson) => lesson.id !== item.lessonRecordId && (lesson.date < item.occurrenceDate || (lesson.date === item.occurrenceDate && !item.lessonRecordId)));
   const record = item.record;
@@ -108,7 +120,7 @@ export default function LessonPanel({ item, notice = '', history = [], catalog, 
     // a new „Toimunud” needs the teacher's note (lessonNote.js); an absence does not
     if (status === 'Toimunud' && !isLessonNoteReady(notes)) { setNoteTried(true); document.getElementById(`lp-note-${item.occurrenceId}`)?.querySelector('textarea')?.focus(); return; }
     const ok = await (status === 'Toimunud'
-      ? onDone({ status, ...topicFromPick(catalog, topic, notes), topicSource: TOPIC_SOURCE.PANEL, homework, ...(schoolCoveredReason ? { schoolCoveredReason } : {}) })
+      ? onDone({ status, ...topicFromPick(catalog, topic, notes), topicSource: fromRecording && fromRecording === topic.lessonId ? COURSE_SOURCE.RECORDING : TOPIC_SOURCE.PANEL, difficulties, ...(fromDraft && notes.trim() === fromDraft.trim() ? { noteSource: 'draft' } : {}), homework, ...(schoolCoveredReason ? { schoolCoveredReason } : {}) })
       : onDone({ status, ...topicFromPick(null, {}, notes), topic: '', homework: null }));
     if (ok) { try { window.localStorage.removeItem(draftKey(item)); } catch { /* storage may be disabled */ } }
   };
@@ -210,10 +222,13 @@ export default function LessonPanel({ item, notice = '', history = [], catalog, 
           {!catalog ? <p className="lp-hint">{loadingLibrary ? 'Laen Õppevara teemasid…' : 'Teemad pole saadaval.'}</p> : (
             <>
               <TopicPicker catalog={catalog} value={topic} onChange={setPicked} />
+              {recorded ? <button type="button" className="lmark-course__rec" onClick={() => { setPicked({ level: recorded.lesson.level, module: recorded.lesson.moduleKey, lessonId: recorded.id }); setFromRecording(recorded.id); }}>{recorded.line} <span>Vali see</span></button> : null}
               <p className="lp-hint">{chosen || topic.module ? <>Õpilane ja lapsevanem näevad: <b>{topicLine(topicFromPick(catalog, topic))}</b></> : <>Teemata tund salvestub kui <b>„{INDIVIDUAL_TOPIC}”</b>.</>}{chosen || topic.level ? <> · <button type="button" className="link-button" onClick={() => setPicked({ level: '', module: '', lessonId: '' })}>Ilma teemata</button></> : null}</p>
             </>
           )}
+          {!notes.trim() ? <NoteDraft draft={assist.draft} onConfirm={(text) => { setNotes(text); setFromDraft(text); setNoteTried(false); }} /> : null}
           <div id={`lp-note-${item.occurrenceId}`}><LessonNoteField value={notes} onChange={setNotes} showError={noteTried} autoFocus={!draft?.notes && finePointer()} /></div>
+          <DifficultyChips value={difficulties} onChange={setHard} auto={hard ? [] : assist.difficulties} />
           {notes.trim() || picked || homework ? <p className="lp-hint lp-draft">Mustand on selles brauseris alles ka akna sulgemisel. Õpilane näeb märkust pärast „Tund toimus”.</p> : null}
           <HomeworkPicker library={library} value={homework} onChange={setHomework} />
           </>}

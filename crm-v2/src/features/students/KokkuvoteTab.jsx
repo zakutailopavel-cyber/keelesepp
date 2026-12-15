@@ -18,6 +18,9 @@ import { buildStudentSummary } from './studentSummary.js';
 import { buildBrainSummary } from './brainSummary.js';
 import { forSubject, itemsOfSubject, studentForSubject, summarySubject } from './kokkuvoteSubject.js';
 import BrainBlock from './BrainBlock.jsx';
+import DifficultyTrendCard from './DifficultyTrendCard.jsx';
+import { withStaffMarks } from '../calendar/lessonDifficulty.js';
+import { lessonStaffMarksService } from '../../services/firebase/lessonStaffMarks.js';
 import StudentPictureCard from '../learner/StudentPictureCard.jsx';
 import { studentPicture } from '../learner/studentPicture.js';
 import { occurrencesForDates, shiftDate, toIsoDate } from '../calendar/calendarView.js';
@@ -31,6 +34,8 @@ const kokkuvoteRepository = {
   stats: (studentId) => petsService.lessonStatsForStudents([studentId]),
   words: (studentId) => studentWordsService.listForStudent(studentId),
   presence: (studentId) => presenceService.forStudent(studentId),
+  // „Mis oli raske?” of his lessons: staff-only marks, never on the lesson record (services/firebase/lessonStaffMarks.js)
+  marks: (studentId) => lessonStaffMarksService.listForStudent(studentId),
   curriculum: () => libraryService.listCurriculum(),
   // Harjuta course items of his course; buildStudentSummary keeps only the lessons already held (coveredPool).
   // The course file loads only when this tab opens.
@@ -58,12 +63,13 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
     const settle = (fn) => Promise.resolve().then(fn).catch(() => null);
     const listAssignments = homeworkApi?.listWorksheetAssignmentsByStudentIds ? () => homeworkApi.listWorksheetAssignmentsByStudentIds([studentId]) : () => repository.assignments(studentId);
     const listRecordings = recordingApi?.listForStudent ? () => recordingApi.listForStudent({ studentId, user, isAdmin }) : () => repository.recordings({ studentId, user, isAdmin });
-    const [assignments, recordings, stats, words, presence, curriculum, items] = await Promise.all([
+    const [assignments, recordings, stats, words, presence, curriculum, items, marks] = await Promise.all([
       settle(listAssignments), settle(listRecordings), settle(() => repository.stats(studentId)), settle(() => repository.words(studentId)),
       settle(() => repository.presence?.(studentId)), settle(() => repository.curriculum?.()), settle(() => repository.courseItems?.(course)),
+      settle(() => repository.marks?.(studentId)),
     ]);
     return {
-      assignments: assignments || [], recordings: recordings || [], stats: stats || [], words: words || [],
+      assignments: assignments || [], recordings: recordings || [], stats: stats || [], words: words || [], marks: marks || [],
       practice: presence?.practice || null, hasAccount: typeof presence?.hasAccount === 'boolean' ? presence.hasAccount : null, curriculum: curriculum || [], items: items || [],
       partial: [assignments, recordings, stats, words].some((item) => item === null),
       loadedAt: Date.now(),
@@ -88,7 +94,7 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
     const brain = buildBrainSummary({ summary, student, lessons, assignments, recordings, words, practice, curriculum: state.data.curriculum, occurrences, isAdmin, hasAccount: state.data.hasAccount ?? null, now: at });
     // „Õpilase pilt” (owner OK 2026-12-11): staff only — this tab is shown to admins and teachers, never to families
     const picture = studentPicture({ recordings, lessons, assignments, practice, student, hasAccount: state.data.hasAccount ?? null, now: at });
-    return { summary: criteria === summary.criteria ? summary : { ...summary, criteria }, evidence, brain, recordings, picture };
+    return { summary: criteria === summary.criteria ? summary : { ...summary, criteria }, evidence, brain, recordings, picture, harjutaGrammar: practice?.grammar || null };
   }, [state.data, keep, student, card, subject, lessons, schedule, now, isAdmin]);
 
   if (!studentId) return null;
@@ -102,13 +108,14 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
   // a card with several subjects and „all” chosen: say which subject the summary is about
   const subjectNote = subject && !chosenSubject ? `Kokkuvõte: ${subject}. Teise aine kokkuvõtte jaoks vali aine üleval.` : '';
   const picture = <StudentPictureCard picture={view.picture} studentName={student?.name || ''} recordings={view.recordings} reviewService={recordingApi || lessonRecordingsService} now={now ?? state.data.loadedAt} />;
-  return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} brain={view.brain} subjectNote={subjectNote} picture={picture} />;
+  return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} brain={view.brain} subjectNote={subjectNote} picture={picture}
+    difficulties={<DifficultyTrendCard lessons={withStaffMarks(lessons, state.data.marks)} grammar={view.harjutaGrammar} recordings={view.recordings} studentId={studentId} />} />;
 }
 
 const copyText = async (text) => { try { await globalThis.navigator.clipboard.writeText(text); return true; } catch { return false; } };
 
 // the layout of the approved mockup; `summary` = buildStudentSummary() as is
-export function KokkuvoteView({ summary, evidence = '', partial = false, growth = null, brain = null, subjectNote = '', picture = null }) {
+export function KokkuvoteView({ summary, evidence = '', partial = false, growth = null, brain = null, subjectNote = '', picture = null, difficulties = null }) {
   const [open, setOpen] = useState('');
   const [allCriteria, setAllCriteria] = useState(false);
   const [copied, setCopied] = useState('');
@@ -151,6 +158,8 @@ export function KokkuvoteView({ summary, evidence = '', partial = false, growth 
       </div>
 
       {subjectNote ? <p className="form-hint kokkuvote__partial">{subjectNote}</p> : null}
+      {/* „Raskused · viimased 8 tundi” (owner 2026-12-13): the teacher's „Mis oli raske?” marks; nothing until one is made */}
+      {difficulties}
       {brain ? <BrainBlock brain={brain} evidence={evidence} criteria={criteriaCard} open={allCriteria} onToggle={() => setAllCriteria((v) => !v)} /> : (
       <div className={`kokkuvote-verdict is-${verdict.tone || 'none'}`}>
         <div className="kokkuvote-verdict__main">

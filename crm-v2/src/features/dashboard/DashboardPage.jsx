@@ -191,7 +191,7 @@ function CalmDashboard({ data, user, repositories, now }) {
   // the panels reuse the journal already read for the counts; only „Riskis õpilased” adds the words
   const unmarkedRepository = useMemo(() => ({
     lessons: async () => journal || [],
-    markHeld: repositories.unmarked?.markHeld || ((item, actor, { notes } = {}) => markHeldWithTopic(item, actor, { lessons: journal || [], notes })),
+    markHeld: repositories.unmarked?.markHeld || ((item, actor, { notes, fields } = {}) => markHeldWithTopic(item, actor, { lessons: journal || [], notes, fields })),
     ...(repositories.unmarked?.askNote ? { askNote: repositories.unmarked.askNote } : {}),
   }), [journal, repositories.unmarked]);
   // a teacher's daily „Märkimata tunnid” nudge (owner 2026-11-09): the „Märkimata tunnid” page's logic on the journal

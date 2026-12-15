@@ -38,6 +38,16 @@ function PetMoment({ pet, stage, kind, lang, title, children }) {
   </div>;
 }
 
+// „Koostatud sinu tundide järgi” (owner 2026-12-13): what today's sentences are made of, in one quiet line above the
+// lesson (studentPractice.practicePlan) — the last lesson held, the teacher's difficulty topics, own sentences, the rest
+export function PracticePlanLine({ rows = [] }) {
+  if (!rows || rows.length < 2) return null;
+  return <div className="pf-plan" aria-label="Tänane harjutus on koostatud sinu tundide järgi">
+    <span className="pf-plan__title">Koostatud sinu tundide järgi</span>
+    <ul>{rows.map((row) => <li key={row.key}><span>{row.label}</span><b>{row.count}</b></li>)}</ul>
+  </div>;
+}
+
 /**
  * The teacher's next task under the day's practice (owner + review 2026-11-11): not a step of the flow, one card with one
  * way in — the same task „Ülesanded” shows as „Järgmine samm” (plan.task from todaySteps). A word task opens its cards.
@@ -120,7 +130,7 @@ export default function PracticeFlow({
       setPractice({ loading: true, items: [] });
       Promise.resolve().then(() => loadPractice?.()).then((result) => {
         const items = result?.items || [];
-        setPractice({ loading: false, items, types: result?.types || [] });
+        setPractice({ loading: false, items, types: result?.types || [], plan: result?.plan || [] });
         if (!items.length) skipStep('sentences'); // nothing to practise after all
       }).catch((error) => setPractice({ loading: false, items: [], error: error?.message || 'Harjutust ei saanud avada.' }));
     }
@@ -202,6 +212,7 @@ export default function PracticeFlow({
         {practice?.loading ? <p className="form-hint" role="status">Teen sulle harjutuse valmis…</p>
           : practice?.error ? <div className="pf-actions"><p role="alert">{practice.error}</p><Button onClick={skip}>Edasi</Button></div>
             : practice?.items?.length ? <Suspense fallback={<p className="form-hint" role="status">Laen…</p>}>
+              <PracticePlanLine rows={practice.plan} />
               <PracticeLesson key={`sentences-${today.date}`} items={practice.items} lang={lang === 'en' ? 'en' : 'ru'} bare gain onStep={onLessonStep}
                 aside={pet?.kind && !pet.optedOut ? <PetFace pet={pet} stage={petStage} mood="happy" /> : null}
                 onExit={pause} onDone={() => afterStep('sentences')}

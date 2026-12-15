@@ -187,3 +187,10 @@
   .has-rails .hs__words { flex: none; }
   .has-rails .hs__run { margin: 0 0 10px; }
 }
+
+/* „Koostatud sinu tundide järgi” (PracticePlanLine, owner 2026-12-13) */
+.pf-plan { display: grid; gap: 6px; margin: 0 0 12px; padding: 10px 14px; border: 1.5px solid #e3e8ef;border:1.5px solid light-dark(#e3e8ef,#2c343d); border-radius: 14px; background: var(--surface, #fff); }
+.pf-plan__title { font-size: .78rem; font-weight: 700; color: var(--gray-500); }
+.pf-plan ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.pf-plan li { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-pill); background: #f3f5ff;background:light-dark(#f3f5ff,#161c36); padding: 4px 10px; font-size: .85rem; color: #14243a;color:light-dark(#14243a,#e3e9f2); }
+.pf-plan li b { color: #2a3fc0;color:light-dark(#2a3fc0,#93a6ff); }
