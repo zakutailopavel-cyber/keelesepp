@@ -14,6 +14,19 @@
 - clientErrors 7 päeva: 9× „word tap lookup failed: Keeletööriist ei vastanud õigel ajal.” 7 õpilaselt Live-tunnis. Server vastab `/own-word`-ile ~5 s jooksul, brauser ootab 8 s → need olid `languageApi` külmkäivitused.
 - `languageTools.checkOwnWord`: aegumise korral üks kordus 10 s ajapiiriga (server on siis soe); muid vigu ei korrata. Uus `languageTools.test.js` (2 testi). board + vocabulary + test 336/336, eslint 0.
 - Järgmine samm: nädala pärast clientErrors — kui ajaületusi jääb, kaaluda `languageApi` `minInstances: 1` (kulu, omaniku otsus).
+### 2026-12-15 — Live: õpilase oma „Lahku” ei ole enam veateade (haru `agent/live-lahku-teade`)
+
+- clientErrors 7 päeva: 11× „student room closed (route lost ?invitation)” 9 õpilaselt, 0× „student room restored”. Põhjus: õpilase oma nupp „Lahku tunniruumist” tühjendab aadressi meelega, aruanne pidas seda kaotatud ruumiks — päris kaotused olid valehäirete sees peidus.
+- `LiveClassroomPage.jsx`: aruannet ei saadeta, kui ruumist lahkuti oma nupuga (`leftByChoice`) ja aadressil pole `?invitation`. Test kontrollib (ilma paranduseta punane).
+- Kontrollid: LiveClassroomPage.test 16/16. Järgmine samm: nädala pärast vaadata clientErrors — kas „route lost” jääb alles (siis päris viga).
+### 2026-12-15 — „Salvesta Meet-tund”: Google Meeti tunni salvestus (haru `agent/meet-salvestus`)
+
+- Omaniku soov 2026-12-15 („А можно запись урока чтобы и в Гугл мит была?”, makett → „Да”). Tunnikaardil (kalender) tänase tunni juures teine nupp „Salvesta Meet-tund” kõrval „Salvesta tund klassis” — ainult arvutis Chrome'is/Edge'is (`canRecordMeet`: `getDisplayMedia`, mitte mobiil) ja õpilase nõusolekuga.
+- `classroomRecorder.startMeet`: `getDisplayMedia` (õpetaja valib Meeti vahelehe + „Jaga ka vahelehe heli”; video rada ei salvestata) + oma mikrofon (`MEET_MIC_AUDIO`, kajasummutusega). Kaks rada nagu Live-ruumis: `teacher` (mikrofon) ja `student` (Meeti vahelehe heli), 5-min failid `lessonRecordings/{id}/teacher_NNN.webm` / `student_NNN.webm`. Ilma vahelehe helita ei alga midagi (selge juhis). Jagamise lõpp / mikrofoni katkemine → hoiatus. Kaks helitugevuse riba ja „Meetist ei tule heli” 45 s vaikuse järel.
+- Dokument: `mode: 'meet'`, `tracks: ['teacher','student']`, id `class_<studentId>_<ms>`, `studentUid` tühi (õpilane ega vanem ei näe). Kooli Mac transkribeerib nagu Live-tunni (radade nimed samad); õpetaja hääleprofiil võtab ka Meeti `teacher` raja.
+- `firestore.rules`: `lessonRecordings` create lubab `mode == 'meet'` täpselt radadega `['teacher','student']` (muu nagu klassitunnil). Emulaatori test +3 kontrolli.
+- Kontrollid: vitest lesson-recording + calendar + services/firebase 788/788, eslint 0 viga, `npm run build` OK. Reeglid: rules-size-probe + prod deploy enne release'i (DEPLOY_LEDGER).
+- Piirang: Safari/telefon ei oska vahelehe heli jagada — seal nuppu pole. Järgmine samm: omanik proovib ühes Meeti tunnis ja vaatab, kas mõlemad hääled on tekstis.
 
 ### 2026-12-15 — Palk: juurdemakse ja ülemakse eraldi (haru `agent/palk-juurdemaks`)
 
