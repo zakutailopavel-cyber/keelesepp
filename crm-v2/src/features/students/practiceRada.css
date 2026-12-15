@@ -1,0 +1,100 @@
+/* „Harjuta” in the style „Rada” (owner's mockup 2026-12-14; PracticeFlow.jsx list view, StudentPracticePage.jsx).
+   Only the look of the tab's first screen: pills, the pet's blue block, the day's steps as a zigzag path, one button,
+   the teacher's task and the week. Brand colours only (2026-12-03): site blue #3859ff, black, white — dark outlines
+   with a shifted shadow. The run on the whole screen (.hs) and the grammar cards keep practiceFlow.css. */
+.rada-page {
+  --rd-blue: #3859ff; --rd-blue-text: #2f4fe8; --rd-line: #141416; --rd-shadow: #141416; --rd-paper: #fff; --rd-ink: #141416;
+  --rd-halo: color-mix(in srgb, #3859ff 26%, transparent); --rd-gift: #fff6dc; --rd-shift: clamp(26px, 11vw, 54px);
+}
+:root[data-theme="dark"] .rada-page { --rd-blue-text: #8fa2ff; --rd-line: #6f7383; --rd-shadow: #000; --rd-paper: #1c1c1e; --rd-ink: #ececf0; --rd-gift: #2a2413; }
+@media screen and (prefers-color-scheme: dark) { @supports (color: light-dark(#000, #fff)) {
+  :root:not([data-theme="light"]) .rada-page { --rd-blue-text: #8fa2ff; --rd-line: #6f7383; --rd-shadow: #000; --rd-paper: #1c1c1e; --rd-ink: #ececf0; --rd-gift: #2a2413; }
+} }
+
+.rada-page { gap: 20px; }
+.rada-main, .rada-side { gap: 18px; }
+@media (min-width: 1100px) {
+  .rada-page.pf-page { grid-template-columns: minmax(0, 560px) minmax(300px, 440px); justify-content: center; gap: 40px; }
+}
+
+/* 1. pills */
+.rada-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rada-pills li { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 2px solid var(--rd-line); border-radius: 999px; background: var(--rd-paper); color: var(--rd-ink); font-weight: 800; font-size: .95rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 2. the pet's blue block: PetLoop's own card (pet.css .pl--ask), repainted here only */
+.rada-pet .pl { grid-template-columns: clamp(96px, 30%, 150px) minmax(0, 1fr); gap: 10px 14px; align-items: center; padding: 16px; border: 2.5px solid var(--rd-line); border-radius: 26px; background: var(--rd-blue); box-shadow: 5px 6px 0 var(--rd-shadow); color: #fff; }
+.rada-pet .pl__art { grid-row: 1 / span 2; width: 100%; }
+.rada-pet .pl__head { align-items: center; color: #fff; }
+.rada-pet .pl__head span, .rada-pet .pl__head .pl__streak { color: rgba(255, 255, 255, .82); }
+.rada-pet .pl__head a, .rada-pet .pl__head a.pl__open { display: grid; place-items: center; width: 40px; height: 40px; min-height: 0; margin: -6px -4px -6px auto; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #fff; }
+.rada-pet .pl__head a.pl__open:hover { background: rgba(255, 255, 255, .16); }
+.rada-pet .pl__head a:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+.rada-pet .pl__news { color: #fff; }
+.rada-pet .pet-bubble { padding: 12px 14px; border: 2px solid var(--rd-line); border-radius: 18px; background: var(--rd-paper); box-shadow: none; }
+.rada-pet .pet-bubble::before { display: none; }
+.rada-pet .pet-bubble p { color: var(--rd-ink); font-family: inherit; font-size: 1.02rem; font-weight: 800; line-height: 1.3; }
+.rada-pet .pet-bubble small { color: var(--muted); font-size: .86rem; line-height: 1.35; }
+.rada-pet .pl__belly { grid-column: 2; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "bar bar" "label pct"; gap: 6px; color: #fff; font-size: .95rem; font-weight: 800; }
+.rada-pet .pl__belly span { grid-area: label; }
+.rada-pet .pl__belly b { grid-area: pct; justify-self: start; color: #fff; }
+.rada-pet .pl__belly-bar { grid-area: bar; height: 12px; background: rgba(255, 255, 255, .34); }
+.rada-pet .pl__belly-bar i, .rada-pet .pl__belly.is-full .pl__belly-bar i { min-width: 0; background: #fff; }
+.rada-pet .pl__surprise, .rada-pet .pl__reward { grid-column: 1 / -1; color: #fff; }
+
+/* 3. the day's path */
+.rada { gap: 14px; }
+.rada-eyebrow { display: block; margin: 0; color: var(--rd-blue-text); font-family: inherit; font-size: .8rem; font-weight: 800; line-height: 1.2; letter-spacing: .09em; text-transform: uppercase; }
+.rada__path { display: grid; gap: 14px; margin: 0; padding: 4px 0 2px; list-style: none; }
+.rada__path li { margin-left: calc(var(--rd-n, 0) * var(--rd-shift)); min-width: 0; }
+.rada__step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; padding: 4px; border: 0; border-radius: 22px; background: transparent; color: var(--rd-ink); font: inherit; text-align: left; }
+button.rada__step { cursor: pointer; }
+button.rada__step:focus-visible { outline: 3px solid var(--rd-halo); outline-offset: 2px; }
+.rada__node { display: grid; place-items: center; width: 68px; height: 68px; border: 2.5px solid var(--rd-line); border-radius: 50%; background: var(--rd-paper); box-shadow: 0 5px 0 var(--rd-shadow); color: var(--rd-ink); font-size: 1.6rem; line-height: 1; transition: transform .1s, box-shadow .1s; }
+button.rada__step:hover .rada__node { transform: translateY(-1px); }
+button.rada__step:active .rada__node { transform: translateY(4px); box-shadow: 0 1px 0 var(--rd-shadow); }
+.rada__aa { font: 800 1.45rem/1 Manrope, 'DM Sans', sans-serif; letter-spacing: -.02em; }
+.rada__path li.is-now .rada__node { width: 88px; height: 88px; box-shadow: 0 5px 0 var(--rd-shadow), 0 0 0 7px var(--rd-halo); }
+.rada__path li.is-now .rada__node svg { margin-left: 4px; }
+.rada__path li.is-now .rada__step { gap: 20px; padding-left: 8px; }
+.rada__path li.is-done .rada__node { background: var(--rd-blue); color: #fff; }
+.rada__path li.is-later .rada__node { border-style: dashed; }
+.rada__path li.is-gift .rada__node { background: var(--rd-gift); }
+.rada__path li.is-gift.is-done .rada__node { box-shadow: 0 5px 0 var(--rd-shadow), 0 0 0 7px var(--rd-halo); }
+.rada__text { display: grid; gap: 2px; min-width: 0; }
+.rada__text b { font-size: 1.08rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.rada__text small { color: var(--muted); font-size: .92rem; line-height: 1.35; }
+.rada__text em { color: var(--rd-blue-text); font-style: normal; font-weight: 800; }
+.rada__path li.is-done .rada__text b { color: var(--muted); }
+
+/* 4. the one button */
+.rada__actions { display: grid; gap: 12px; justify-items: start; }
+.rada-page .pf.rada .rada-start.rada-start { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 60px; margin: 0; padding: 0 20px; border: 2.5px solid var(--rd-line); border-radius: 20px; background: var(--rd-blue); box-shadow: 0 6px 0 var(--rd-shadow); color: #fff; font-size: 1.15rem; font-weight: 800; transition: transform .1s, box-shadow .1s, filter .15s; }
+.rada-page .pf.rada .rada-start.rada-start:hover { background: var(--rd-blue); filter: brightness(1.07); }
+.rada-page .pf.rada button.rada-start.rada-start:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--rd-shadow); }
+.rada-page .pf.rada .rada-start.rada-start:focus-visible { outline: 3px solid var(--rd-halo); outline-offset: 3px; }
+.rada-page .pf.rada .rada-start.rada-start.is-done { background: var(--rd-paper); box-shadow: 0 6px 0 var(--rd-blue); color: var(--rd-ink); }
+.rada-pillbtn { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 18px; border: 2px solid var(--rd-line); border-radius: 999px; background: var(--rd-paper); color: var(--rd-ink); font-weight: 800; font-size: .95rem; text-decoration: none; }
+.rada-pillbtn:hover { background: color-mix(in srgb, var(--rd-blue) 10%, var(--rd-paper)); }
+.rada-pillbtn:focus-visible { outline: 3px solid var(--rd-halo); outline-offset: 2px; }
+
+/* 5–6. the teacher's task and the week: white cards, dark outline, a blue shifted shadow */
+.rada-card { display: grid; gap: 6px; min-width: 0; padding: 18px; border: 2.5px solid var(--rd-line); border-radius: 22px; background: var(--rd-paper); box-shadow: 5px 6px 0 var(--rd-blue); color: var(--rd-ink); }
+.rada-card .rada-eyebrow span, .rada h2.rada-eyebrow span { font-weight: 800; }
+.rada-task b { font-size: 1.12rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.rada-task small { color: var(--muted); font-size: .92rem; }
+.rada-task__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.rada-week { gap: 14px; box-shadow: none; }
+.rada-week__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.rada-week__head b { font-size: 1.12rem; font-weight: 800; }
+.rada-week__head span { color: var(--muted); font-size: .92rem; font-variant-numeric: tabular-nums; }
+.rada-week .wk__dot { width: 38px; height: 38px; border: 2.5px solid var(--rd-line); background: var(--rd-paper); color: #fff; }
+.rada-week .wk li.is-done .wk__dot { background: var(--rd-blue); }
+.rada-week .wk li.is-today .wk__dot { border-color: var(--rd-blue); box-shadow: none; }
+.rada-week .wk li.is-today.is-done .wk__dot { border-color: var(--rd-line); box-shadow: 0 0 0 3px var(--rd-halo); }
+
+@media (max-width: 420px) {
+  .rada__node { width: 62px; height: 62px; }
+  .rada__path li.is-now .rada__node { width: 80px; height: 80px; }
+  .rada__path li.is-now .rada__step { gap: 14px; padding-left: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .rada__node, .rada-page .pf.rada .rada-start.rada-start { transition: none; } }
