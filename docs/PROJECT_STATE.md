@@ -9,6 +9,12 @@
 - Järgmine ohutu samm: kontrollija vaatab üle PR 1728, siis selle PR-i; omanik vaatab ekraanipildid.
 
 
+### 2026-12-15 — Transkribeerija: katkine 5-min fail ei nulli enam kogu tundi (haru `agent/transkriptsioon-katkine-fail`)
+
+- Leitud andmetest: 2 tundi `failed` (2026-10-19: 45 faili, 2026-12-08: 23 faili) ühe faili pärast, mida ffmpeg ei ava („invalid as first byte of an EBML number … End of file”).
+- `lib.isBrokenAudio(err)` (ffmpeg + EBML / Invalid data / Error opening input / End of file / moov atom). `transcribe`: selline fail jäetakse vahele (`skippedSegments`), muu viga nurjab nagu enne; kõik failid katki → `failed` nagu enne. `liveWork`: katkine fail märgitakse tehtuks (muidu proovitaks igal ringil uuesti ja hilisemad failid jääksid ootama).
+- Test `lib.test.js` +1 (14/14). Pärast merge'i: kooli Maci `~/KeeleSeppTranscriber/app` uuendada (varukoopiaga) ja 2 `failed` tundi tagasi `uploaded`.
+- Sama päeva leid (mitte koodiviga): 15.12 öösel jäi MacBook akuga 1 % juures magama kell 02:29 → 9 tundi ootab tekstita järgmise öö aknani 02–07. Mac peab öösel laadijas olema.
 ### 2026-12-15 — Sõna puudutus: üks kordus pärast aegumist (haru `agent/sona-kordus`)
 
 - clientErrors 7 päeva: 9× „word tap lookup failed: Keeletööriist ei vastanud õigel ajal.” 7 õpilaselt Live-tunnis. Server vastab `/own-word`-ile ~5 s jooksul, brauser ootab 8 s → need olid `languageApi` külmkäivitused.
