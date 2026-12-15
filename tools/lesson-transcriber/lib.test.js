@@ -178,3 +178,15 @@ test('night window: parse and check local hours', () => {
   assert.equal(parseHoursWindow('5-5'), null);
   assert.equal(inHoursWindow(at(15), null), true);
 });
+
+test('isBrokenAudio: an unreadable webm is skipped, other errors are not', () => {
+  const { isBrokenAudio } = require('./lib');
+  const ebml = new Error('Command failed: /opt/homebrew/bin/ffmpeg -y -loglevel error -i a.webm -ar 16000 a.wav\n[in#0 @ 0x1] 0x00 at pos 36 (0x24) invalid as first byte of an EBML number\nError opening input: End of file');
+  assert.equal(isBrokenAudio(ebml), true);
+  assert.equal(isBrokenAudio(new Error('Command failed: ffmpeg -i x.webm\nx.webm: Invalid data found when processing input')), true);
+  assert.equal(isBrokenAudio(new Error('Command failed: whisper-cli -m model.bin')), false);
+  assert.equal(isBrokenAudio(new Error('14 UNAVAILABLE: No connection established')), false);
+  assert.equal(isBrokenAudio(null), false);
+  assert.equal(isBrokenAudio(new Error('Command failed: ffmpeg -i a.webm\na.webm: Permission denied\nError opening input: End of file')), false);
+  assert.equal(isBrokenAudio(new Error('Command failed: ffmpeg -i a.webm\nError opening input: No such file or directory')), false);
+});

@@ -65,15 +65,17 @@ export const lessonRecordingsService = {
   // „Salvesta tund klassis” (owner 2026-12-11): a lesson in the classroom, recorded by the teacher's own device — one
   // track `room` (the Mac's transcriber separates the voices later). Tied to the calendar lesson like a Live invitation
   // (`scheduleId` + `occurrenceDate`). `studentUid` stays empty: the student and the parent never read it (rules).
-  async startClassroom({ student, lesson = {}, user, subject = '' }) {
+  // „Salvesta Meet-tund” (owner 2026-12-15): `mode: 'meet'` — the same document with two tracks, `teacher` (own
+  // microphone) and `student` (the Meet tab's sound), transcribed by the Mac like a Live lesson.
+  async startClassroom({ student, lesson = {}, user, subject = '', mode = 'classroom' }) {
     if (!student?.id) throw new Error('Õpilane puudub.');
     const { db } = requireFirebaseClient();
     const startedAt = new Date().toISOString();
     const id = classroomRecordingId(student.id);
     const occurrenceDate = /^\d{4}-\d{2}-\d{2}$/.test(lesson.occurrenceDate || '') ? lesson.occurrenceDate : '';
     const record = {
-      mode: 'classroom',
-      tracks: ['room'],
+      mode: mode === 'meet' ? 'meet' : 'classroom',
+      tracks: mode === 'meet' ? ['teacher', 'student'] : ['room'],
       teacherUid: user.uid,
       teacherName: user.displayName || '',
       studentId: student.id,

@@ -122,3 +122,51 @@ test("report rows: not answered first, answer as text", () => {
   ], new Map([["u_a", { answer: { choices: ["E"], other: "laupäev" }, answeredAt: "2026-10-22T09:00:00.000Z" }]]));
   assert.deepEqual(rows.map((row) => [row.key, row.answered, row.answerText]), [["u_b", false, ""], ["u_a", true, "E; Muu: laupäev"]]);
 });
+
+test("„Uudised”: an article id makes a „Loetud” news item and reaches the learner; a bad id is dropped", () => {
+  const news = base({ articleId: "jaanuar-2027", responseType: "question" });
+  assert.equal(news.articleId, "jaanuar-2027");
+  assert.equal(news.responseType, "read", "a news item is always read-only");
+  assert.equal(base({ articleId: "../x" }).articleId, "");
+  assert.equal(base().articleId, "");
+  const view = core.learnerView([{ announcement: news, target: { key: "u_stu1", kind: "student", studentId: "s1", studentName: "Mari" }, response: null }], "2026-10-21");
+  assert.equal(view.pending[0].announcement.articleId, "jaanuar-2027");
+  assert.equal(core.learnerView([{ announcement: base(), target: { key: "u_stu1", kind: "student" }, response: null }], "2026-10-21").pending[0].announcement.articleId, "");
+});
+
+test("„Tingimused 2027”: only the payer must consent; agree needs the tick and is final, a question may be followed by agree", () => {
+  const news = base({ articleId: "jaanuar-2027", consent: true, activeTo: "2026-12-31" });
+  assert.equal(news.consent, true);
+  assert.equal(base({ consent: true }).consent, false, "consent only on a news item");
+  const adult = { id: "s9", name: "Aare", active: true, linkedUserId: "stu9" };
+  // a child (card with a parent) reads as usual; the parent and an adult student without a parent account consent
+  assert.equal(core.targetsForCaller(news, { uid: "stu1", role: "student", cards: [mari] })[0].consent, false);
+  assert.equal(core.targetsForCaller(news, { uid: "par1", role: "parent", cards: [mari, juri] })[0].consent, true);
+  assert.equal(core.targetsForCaller(news, { uid: "stu9", role: "student", cards: [adult] })[0].consent, true);
+  assert.equal(core.targetsForCaller(base({ articleId: "jaanuar-2027" }), { uid: "par1", role: "parent", cards: [mari] })[0].consent, false);
+  const payer = { key: "p_par1", consent: true };
+  assert.throws(() => core.validateAnswer(news, {}, payer), /Vali vastus/);
+  assert.throws(() => core.validateAnswer(news, { consent: "agree" }, payer), /läbi lugenud/);
+  assert.deepEqual(core.validateAnswer(news, { consent: "agree", confirmed: true }, payer), { consent: "agree", terms: "jaanuar-2027" });
+  assert.throws(() => core.validateAnswer(news, { consent: "question", text: " " }, payer), /küsimus/);
+  assert.deepEqual(core.validateAnswer(news, { consent: "question", text: "Kas vend saab ka −10 %?" }, payer), { consent: "question", text: "Kas vend saab ka −10 %?", terms: "jaanuar-2027" });
+  assert.deepEqual(core.validateAnswer(news, {}, { key: "u_stu1", consent: false }), { acknowledged: true });
+  assert.equal(core.mayReplace(news, payer, { answer: { consent: "question" } }), true);
+  assert.equal(core.mayReplace({ ...news, allowChange: true }, payer, { answer: { consent: "agree" } }), false, "an agreement is final");
+  assert.equal(core.mayReplace(news, payer, { answer: { acknowledged: true } }), true, "read before consent was asked");
+  assert.throws(() => core.validateAnswer(news, { consent: "agree", confirmed: true }, { key: "u_stu1", consent: false }), /maksja/);
+  const before = core.learnerView([{ announcement: news, target: { key: "p_par1", kind: "parent", consent: true }, response: { answer: { acknowledged: true } } }], "2026-12-20");
+  assert.equal(before.pending.length, 1, "a plain read does not settle the payer's consent");
+  assert.equal(core.mayReplace(news, payer, { answer: { consent: "agree" } }), false);
+  assert.equal(core.mayReplace(news, { consent: false }, { answer: { acknowledged: true } }), false);
+  // the report: who must consent, what they answered
+  const users = new Map([["stu1", { role: "student" }], ["par1", { role: "parent", displayName: "Ema" }], ["stu9", { role: "student" }]]);
+  const targets = core.allTargets(news, [mari, adult], users);
+  assert.deepEqual(targets.map((t) => [t.key, t.consent]).sort(), [["p_par1", true], ["u_stu1", false], ["u_stu9", true]]);
+  const rows = core.reportRows(news, targets, new Map([["p_par1", { answer: { consent: "agree", terms: "jaanuar-2027" } }], ["u_stu9", { answer: { consent: "question", text: "Hind?" } }]]));
+  assert.deepEqual(rows.filter((r) => r.consent).map((r) => r.answerText).sort(), ["Küsimus: Hind?", "Nõustus"]);
+  // the learner gets the flag, never the audience
+  const view = core.learnerView([{ announcement: news, target: { key: "p_par1", kind: "parent", studentId: "", studentName: "Mari", consent: true }, response: null }], "2026-12-20");
+  assert.equal(view.pending[0].target.consent, true);
+  assert.equal(view.pending[0].announcement.consent, true);
+});

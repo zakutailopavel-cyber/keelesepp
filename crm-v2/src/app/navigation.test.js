@@ -19,4 +19,9 @@ describe('application navigation roles', () => {
     expect(navigationFor(['parent']).map((item) => item.label)).toEqual(['Minu pere', 'Ülesanded', 'Suhtlus', 'Tahvel']);
     expect(navigationFor(['parent', 'teacher'])).toBe(navigation);
   });
+  it('shows „Teated” in the menu to admins only, right after „Suhtlus”', () => {
+    const admin = navigationFor(['admin']).map((item) => item.to);
+    expect(admin.indexOf('/messages/teated')).toBe(admin.indexOf('/messages') + 1);
+    expect(navigation.find((item) => item.to === '/messages/teated')?.roles).toEqual(['admin']);
+  });
 });

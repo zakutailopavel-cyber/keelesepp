@@ -20,6 +20,8 @@ import '../../styles/index.css';
 //   /parent-lab.html?view=staff                    the student card's „Keeleoskus tasemele” as the admin sees it
 //   /parent-lab.html?view=student                  the student's own „Minu areng” (Artur)
 //   /parent-lab.html?view=report&lang=ru|et        the admin's „Kuu kokkuvõte vanemale” with the speech preview
+//   /parent-lab.html?ask=1                          the school collects times and the first child has none: the blue box
+//   (tabs: add #tunniplaan, #areng, #arved, #tahvlid, #teated)
 //   „Kõne” tab of the parent's page: the first child has a sent summary (November, Russian), the others too few lessons
 //   (PARENT_SPEECH_CHART = false: the first child shows the teacher's two texts; ?chart=1 = the chart version of the report)
 const params = new URLSearchParams(globalThis.location.search);
@@ -34,7 +36,14 @@ const speechService = { latestForStudents: async (ids) => {
     changes: chart ? speechChanges(sentSpeech, 'ru') : notesChanges({ better: 'Говорит смелее и более длинными предложениями, сам задаёт вопросы.', next: 'Порядок слов: после «Eile», «Siis» глагол идёт вторым. Тренируем на уроках и дома в Harjuta.' }) };
   return { studentId: ids[0], month: '2026-11', language: 'et', speech: { v: 1, month: '2026-11', thin: true, lessons: 3 }, changes: [], sentAt: '2026-12-09T10:42:00Z' };
 } };
-const repositories = { ...demoRepositories(data), speechService };
+// FICTIONAL places: one lesson in a room, one online (the „Tunniplaan” tab shows them)
+data.schedule.forEach((item, index) => { if (index === 0) item.roomName = 'Kabinet 2'; if (index === 1) item.online = true; });
+const asking = params.get('ask') === '1';
+const firstId = data.students[0]?.id;
+const labTimes = { slots: ['Mon-15', 'Mon-16', 'Tue-15', 'Tue-16', 'Wed-16', 'Thu-15', 'Thu-16', 'Fri-15', 'Fri-16', 'Fri-17'].flatMap((key) => [`${key}:00`, `${key}:30`]), preferred: ['Tue-16:00', 'Tue-16:30'], changedAt: '2026-12-03T10:00:00Z', changedByName: 'Jelena Petrova', weeks: {}, perWeek: { 'eesti-keel': 2 } };
+const availabilityService = { get: async (id) => (asking && id === firstId ? null : { studentId: id, ...labTimes }), save: async () => { throw new Error('Demo: ei salvesta.'); } };
+const announcementService = { mine: async () => ({ pending: asking ? [{ announcement: { id: 'demo-ajad', title: 'Jaanuari tunniplaan', responseType: 'availability', activeFrom: toIsoDate(), activeTo: '2026-12-20', publishedAt: `${toIsoDate()}T08:00:00Z` }, target: { key: `c_${firstId}`, kind: 'parent', studentId: firstId, studentName: data.students[0]?.name }, response: null, active: true }] : [], past: [] }) };
+const repositories = { ...demoRepositories(data), speechService, availabilityService, announcementService };
 const reportRepository = {
   words: async () => [], assignments: async () => [], homework: async () => [], summaries: async () => [],
   lessons: async () => ['2026-11-03', '2026-11-05', '2026-11-10', '2026-11-12', '2026-11-17', '2026-11-24', '2026-11-26'].map((date, i) => ({ date, status: 'Toimunud', topic: ['Ostud ja hinnad', 'Nädalavahetuse plaanid', 'Lihtminevik'][i % 3] })),
@@ -64,7 +73,7 @@ createRoot(document.getElementById('root')).render(
   : params.get('view') === 'student' ? studentPage
   : params.get('view') === 'staff'
     ? <main className="page-content" style={{ maxWidth: 900 }}><ProgressPointsCard student={data.students[0]} user={adminUser} isAdmin service={noWrites} loadSheets={async (id) => data.assignments.filter((item) => item.studentId === id)} className="" /></main>
-    : <MemoryRouter>
+    : <MemoryRouter initialEntries={[`/parent${globalThis.location.hash}`]}>
       <AuthContext.Provider value={{ user: parent }}>
         <main className="parent-lab"><ParentDashboardPage {...repositories} /></main>
       </AuthContext.Provider>

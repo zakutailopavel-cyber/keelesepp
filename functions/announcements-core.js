@@ -16,6 +16,14 @@ const QUESTION_MODES = ["text", "single", "multiple"];
 const STATUSES = ["draft", "published", "archived"];
 const MAX_OPTIONS = 12;
 const MAX_TEXT = 2000;
+// „Uudised” (owner 2026-12-13): an announcement with an article is a news item — a „Loetud” announcement whose long
+// text lives in the CRM code (crm-v2/src/features/announcements/articles); only its id is stored
+const ARTICLE_ID = /^[a-z0-9-]{1,64}$/;
+const articleIdOf = (value) => (ARTICLE_ID.test(clean(value, 64)) ? clean(value, 64) : "");
+// „Tingimused 2027” (owner 2026-12-15): a news item may ask the payer to agree to the new terms. Only the payer answers
+// (a parent, or a student whose card has no parent account); a child reads the news as usual. „Nõustun” needs the
+// „I have read” tick and is final; „Mul on küsimus” sends a text and may later be followed by „Nõustun”.
+const CONSENT_ANSWERS = ["agree", "question"];
 
 const clean = (value, max = 200) => String(value ?? "").trim().slice(0, max);
 const cleanList = (value, max, itemMax = 200) => (Array.isArray(value) ? value : [])
@@ -57,7 +65,9 @@ function normalizeAnnouncement(id, data = {}) {
     studentIds: cleanList(data.studentIds, 500, 128),
     activeFrom: isoDate(data.activeFrom),
     activeTo: isoDate(data.activeTo),
-    responseType: RESPONSE_TYPES.includes(data.responseType) ? data.responseType : "read",
+    responseType: articleIdOf(data.articleId) ? "read" : (RESPONSE_TYPES.includes(data.responseType) ? data.responseType : "read"),
+    articleId: articleIdOf(data.articleId),
+    consent: Boolean(articleIdOf(data.articleId)) && data.consent === true,
     question: normalizeQuestion(data.question),
     allowChange: data.allowChange === true,
     status: STATUSES.includes(data.status) ? data.status : "draft",
@@ -100,11 +110,12 @@ function targetsForCaller(announcement, { uid, role, cards = [], name = "" }) {
   const matched = cards.filter((card) => cardMatches(announcement, card)).sort(byName);
   if (!matched.length) return [];
   if (role === "student" && forStudents(announcement)) {
-    return [{ key: `u_${uid}`, kind: "student", uid, name, studentId: clean(matched[0].id, 128), studentName: clean(matched[0].name) }];
+    const payer = announcement.consent === true && matched.every((card) => !parentUidsOf(card).length);
+    return [{ key: `u_${uid}`, kind: "student", uid, name, studentId: clean(matched[0].id, 128), studentName: clean(matched[0].name), consent: payer }];
   }
   if (role === "parent" && forParents(announcement)) {
     if (announcement.responseType === "read") {
-      return [{ key: `p_${uid}`, kind: "parent", uid, name, studentId: "", studentName: matched.map((card) => clean(card.name)).filter(Boolean).join(", ") }];
+      return [{ key: `p_${uid}`, kind: "parent", uid, name, studentId: "", studentName: matched.map((card) => clean(card.name)).filter(Boolean).join(", "), consent: announcement.consent === true }];
     }
     return matched.map((card) => ({ key: `c_${clean(card.id, 128)}`, kind: "parent", uid, name, studentId: clean(card.id, 128), studentName: clean(card.name) }));
   }
@@ -125,7 +136,9 @@ function allTargets(announcement, students = [], users = new Map()) {
     if (forStudents(announcement)) {
       studentUidsOf(card).filter((uid) => userOk(uid, "student")).forEach((uid) => {
         const key = `u_${uid}`;
-        if (!targets.has(key)) targets.set(key, { key, kind: "student", uids: [uid], names: [userName(uid) || clean(card.name)], studentId, studentName: clean(card.name) });
+        if (!targets.has(key)) targets.set(key, { key, kind: "student", uids: [uid], names: [userName(uid) || clean(card.name)], studentId, studentName: clean(card.name), consent: announcement.consent === true && !parentUidsOf(card).length });
+        // the same account on a card with a parent: the parent is the payer
+        else if (parentUidsOf(card).length) targets.get(key).consent = false;
       });
     }
     if (forParents(announcement)) {
@@ -135,7 +148,7 @@ function allTargets(announcement, students = [], users = new Map()) {
           const key = `p_${uid}`;
           const current = targets.get(key);
           if (current) current.studentName = [current.studentName, clean(card.name)].filter(Boolean).join(", ");
-          else targets.set(key, { key, kind: "parent", uids: [uid], names: [userName(uid)], studentId: "", studentName: clean(card.name) });
+          else targets.set(key, { key, kind: "parent", uids: [uid], names: [userName(uid)], studentId: "", studentName: clean(card.name), consent: announcement.consent === true });
         });
       } else if (parents.length) {
         const key = `c_${studentId}`;
@@ -149,7 +162,20 @@ function allTargets(announcement, students = [], users = new Map()) {
 const responseId = (announcementId, key) => `${announcementId}__${key}`;
 
 // the learner's answer, checked against the announcement; returns what is stored
-function validateAnswer(announcement, answer = {}) {
+function validateAnswer(announcement, answer = {}, target = null) {
+  // an agreement from someone who is not (or no longer) the payer is refused, never stored as a plain „Loetud”
+  if (target?.consent !== true && answer?.consent !== undefined) throw statusError(409, "Nõusolekut annab maksja (lapsevanem). Värskendage lehte.");
+  if (target?.consent === true) {
+    const choice = clean(answer?.consent, 20);
+    if (!CONSENT_ANSWERS.includes(choice)) throw statusError(400, "Vali vastus.");
+    if (choice === "agree") {
+      if (answer?.confirmed !== true) throw statusError(400, "Märgi, et olete tingimused läbi lugenud.");
+      return { consent: "agree", terms: announcement.articleId };
+    }
+    const text = clean(answer?.text, MAX_TEXT);
+    if (!text) throw statusError(400, "Kirjutage oma küsimus.");
+    return { consent: "question", text, terms: announcement.articleId };
+  }
   if (announcement.responseType === "read") return { acknowledged: true };
   if (announcement.responseType === "availability") return { confirmed: true };
   const { mode, options, allowOther } = announcement.question;
@@ -167,6 +193,15 @@ function validateAnswer(announcement, answer = {}) {
   return { choices, other };
 }
 
+// a stored answer may be replaced when the administrator allowed it, or when a payer who asked a question now agrees
+// (or asks again); an agreement is final — only the administrator can change it
+function mayReplace(announcement, target, current) {
+  if (current?.answer?.consent === "agree") return false;
+  // a payer whose earlier answer was a question, or a plain „Loetud” from before consent was asked
+  if (target?.consent === true) return true;
+  return announcement.allowChange === true;
+}
+
 // „Sobivad ajad”: the times must be saved after the announcement was published (the gate saves them right before)
 function availabilitySnapshot(announcement, availability) {
   const slots = Array.isArray(availability?.slots) ? availability.slots.map((slot) => clean(slot, 12)).filter(Boolean).slice(0, 336) : [];
@@ -179,8 +214,8 @@ function availabilitySnapshot(announcement, availability) {
 
 // what a learner may see of an announcement: no audience lists, no other learners
 function publicAnnouncement(announcement) {
-  const { id, title, body, responseType, question, allowChange, activeFrom, activeTo, publishedAt } = announcement;
-  return { id, title, body, responseType, question, allowChange, activeFrom, activeTo, publishedAt };
+  const { id, title, body, responseType, articleId, question, allowChange, activeFrom, activeTo, publishedAt } = announcement;
+  return { id, title, body, responseType, articleId: articleId || "", consent: announcement.consent === true, question, allowChange, activeFrom, activeTo, publishedAt };
 }
 
 function publicResponse(response) {
@@ -203,8 +238,9 @@ const oldestFirst = (a, b) => a.announcement.activeFrom.localeCompare(b.announce
 function learnerView(entries = [], today) {
   const items = entries.filter(({ announcement }) => isVisible(announcement, today)).map(({ announcement, target, response }) => ({
     announcement: publicAnnouncement(announcement),
-    target: { key: target.key, studentId: target.studentId, studentName: target.studentName, kind: target.kind },
-    response: publicResponse(response),
+    target: { key: target.key, studentId: target.studentId, studentName: target.studentName, kind: target.kind, consent: target.consent === true },
+    // a payer's plain „Loetud” (from before consent was asked) is not an answer yet
+    response: publicResponse(target.consent === true && !response?.answer?.consent ? null : response),
     active: isActive(announcement, today),
   }));
   const pending = items.filter((item) => item.active && !item.response).sort(oldestFirst);
@@ -214,6 +250,8 @@ function learnerView(entries = [], today) {
 
 function answerText(announcement, response) {
   if (!response) return "";
+  if (response.answer?.consent === "agree") return "Nõustus";
+  if (response.answer?.consent === "question") return `Küsimus: ${clean(response.answer.text, MAX_TEXT)}`;
   if (announcement.responseType === "read") return "Loetud";
   if (announcement.responseType === "availability") return `${(response.slots || []).length / 2} h märgitud`;
   const answer = response.answer || {};
@@ -231,6 +269,7 @@ function reportRows(announcement, targets = [], responses = new Map()) {
       studentId: target.studentId,
       studentName: target.studentName,
       answered: Boolean(response),
+      consent: target.consent === true,
       answeredAt: iso(response?.answeredAt),
       updatedAt: iso(response?.updatedAt),
       answeredByName: clean(response?.answeredByName),
@@ -257,6 +296,7 @@ module.exports = {
   allTargets,
   responseId,
   validateAnswer,
+  mayReplace,
   availabilitySnapshot,
   publicAnnouncement,
   learnerView,
