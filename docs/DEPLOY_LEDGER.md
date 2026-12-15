@@ -56,6 +56,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| financeApi | 2026-12-15 18:36 UTC | `f77aa62` (main after #1733 #1744 #1727 #1737; runtime same as the 10444fd deploy, only `functions/package.json` test script changed — redeployed so the release gate matches main). Fresh `origin/main`, functions npm test 777/777, „Deploy complete” |
 | financeApi | 2026-12-15 17:04 UTC | `10444fd` (#1744 Kassa „− Maksin välja”: `cashLedger` type `payout`, `/cash/payout`, payouts in balances and `/cash/summary`; owner's „Все да” 2026-12-15). From the PR branch merged with `origin/main`, functions npm test 777/777, „Deploy complete” |
 | staffOperationsApi | 2026-12-15 09:14 UTC | `998d53e` (#1750 „Tingimused 2027”: payer's consent on news, report counts; owner's „Делай” 2026-12-15). From the PR branch merged with `origin/main`, functions npm test 768/768, „Deploy complete” |
 | all functions | 2026-12-14 ~18:5x UTC | `eb9bfae` (#1728 „Hinnakiri 2027”: `/price-list`, `/price-list/save`, price by `validFrom`/`priceHistory` on invoices and cash lessons, multi-course discount line; owner's „Да” 2026-12-14). PR branch merged with `origin/main` (functions on main were fully deployed at `482bd45`), `functions npm test` 767/767, „Deploy complete” |
