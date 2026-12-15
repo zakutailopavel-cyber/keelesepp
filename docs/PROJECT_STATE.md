@@ -9,6 +9,12 @@
 - Järgmine ohutu samm: kontrollija vaatab üle PR 1728, siis selle PR-i; omanik vaatab ekraanipildid.
 
 
+### 2026-12-15 — Sõna puudutus: üks kordus pärast aegumist (haru `agent/sona-kordus`)
+
+- clientErrors 7 päeva: 9× „word tap lookup failed: Keeletööriist ei vastanud õigel ajal.” 7 õpilaselt Live-tunnis. Server vastab `/own-word`-ile ~5 s jooksul, brauser ootab 8 s → need olid `languageApi` külmkäivitused.
+- `languageTools.checkOwnWord`: aegumise korral üks kordus 10 s ajapiiriga (server on siis soe); muid vigu ei korrata. Uus `languageTools.test.js` (2 testi). board + vocabulary + test 336/336, eslint 0.
+- Järgmine samm: nädala pärast clientErrors — kui ajaületusi jääb, kaaluda `languageApi` `minInstances: 1` (kulu, omaniku otsus).
+
 ### 2026-12-15 — Palk: juurdemakse ja ülemakse eraldi (haru `agent/palk-juurdemaks`)
 
 - `main` kontrollitud: 94cb7dd (2026-12-15).
