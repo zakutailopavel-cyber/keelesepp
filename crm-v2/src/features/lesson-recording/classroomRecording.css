@@ -22,3 +22,13 @@
 .crec-pill__stop { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #fff; color: #14243a; font-weight: 700; cursor: pointer; }
 .crec-pill__stop:disabled { opacity: .6; cursor: default; }
 .crec-pill__stop:focus-visible { outline: 3px solid #93b8f5; outline-offset: 2px; }
+
+/* „Salvesta Meet-tund” (owner 2026-12-15) */
+.crec__start--meet { margin-top: 6px; }
+.crec__meters { display: grid; gap: 6px; margin: 8px 0 2px; }
+.crec__meter { display: flex; align-items: center; gap: 10px; font-size: .82rem; }
+.crec__meter b { width: 8.5rem; font-weight: 600; }
+.crec__bar { flex: 1; height: 8px; border-radius: 99px; background: var(--border, #e6e9f2); overflow: hidden; }
+.crec__bar > span { display: block; height: 100%; background: var(--brand, #2547d0); transition: width .2s linear; }
+.crec__warn { display: flex; gap: 6px; align-items: flex-start; margin: 6px 0 0; font-size: .82rem; color: var(--danger-text); }
+.crec-pill__err { display: block; max-width: 22rem; font-size: .78rem; color: var(--danger-text); }

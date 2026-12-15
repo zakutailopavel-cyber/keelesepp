@@ -225,7 +225,7 @@ function SystemCards({ t }) {
   );
 }
 
-export default function Jaanuar2027({ lang = 'ru', preview = false, date = '2026-12-13', read = {}, onRead }) {
+export default function Jaanuar2027({ lang = 'ru', preview = false, date = '2026-12-13', read = {}, onRead, extra = null }) {
   useEffect(() => { loadNewsFonts(); }, []);
   const t = TEXT[lang] || TEXT.ru;
   const readDate = shortDate(read.at);
@@ -305,6 +305,7 @@ export default function Jaanuar2027({ lang = 'ru', preview = false, date = '2026
       </section>
 
       <div className="na-w na-end">
+        {extra}
         <div className="na-cta">
           <div className="na-av" aria-hidden="true">{t.contact.initial}</div>
           <div>
@@ -312,7 +313,7 @@ export default function Jaanuar2027({ lang = 'ru', preview = false, date = '2026
             <p>{t.contact.topics}</p>
             <p className="na-cta__ways"><a href={PHONE_LINK}>{PHONE}</a> · {t.contact.ways} · <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
           </div>
-          {preview ? <span className="na-btn na-btn--light is-done">{t.preview}</span> : (
+          {read.consent ? null : preview ? <span className="na-btn na-btn--light is-done">{t.preview}</span> : (
             <button type="button" className={`na-btn na-btn--light ${read.done ? 'is-done' : ''}`} disabled={read.done || read.busy || !read.available} onClick={onRead}>
               ✓ {read.done ? (readDate ? t.readAt(readDate) : t.read) : t.read}
             </button>

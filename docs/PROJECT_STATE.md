@@ -6,6 +6,93 @@
 - Mõju: Harjuta `plannedGrammar` (practice/engine/grammar.js) ei pea enam a2-037/038 ülesandeid umbisikuliseks ega a2-072 omi tingivaks; a2-037 jääb `infinitives` alla. Kursuse sisu, reeglid, functions ja andmed muutmata.
 - Kontrollid: `npx vitest run src/features/worksheet-generator/admin/course/grammarPlan.test.js src/features/practice` → 18 faili, 176 testi läbi; `npx vitest run src/features/worksheet-generator src/features/practice src/features/students src/features/learner src/features/library` → 184 faili läbi + 1 vahele; 1 test (`LessonWorksheetStudioPage.review.test.jsx`) kukkus koormuse all ajaliselt, eraldi käivitades 4/4 läbi (selle PR-iga seotud ei ole); eslint muudetud failidel → 0 viga.
 - Järgmine ohutu samm: sisuagent lisab A2 moodulisse 15 tingiva (sooviksin, kas te saaksite) ja teenuste tundi umbisikulise — siis plaan tagasi täita.
+## 2026-12-13 — Hinnakiri 2027: üleminekuekraan, PR 2/2 (agent/hinnad-uleminek)
+
+- Main kontrollitud: d3a9b6e (2026-12-13). Haru `agent/hinnad-uleminek`, draft-PR, virnas PR 1728 (`agent/hinnakiri-2027`) peal. Roll arendaja. Makett 3 omanikult OK. Ainult finants.
+- Tehtud: Rahandus → Seaded → „Üleminek” (ainult administraator): kõik aktiivsed kaardid, praegu → hinnakirja algusest, soodustus, muutus kuus (prognoos), kollased märked (tase puudu, maksja puudu, hüpe > 10 € / h, erihind põhjuseta), „Laadi Excel” (read + plaanide varukoopia), „Rakenda alates …” kinnitusega. Kirjeldus: `docs/ACCOUNTING.md` → „Üleminek vanadelt hindadelt”.
+- Failid: `crm-v2/src/features/finance/priceTransition.js`, `PriceTransitionPanel.jsx`, `priceTransition.css`, `services/firebase/priceTransition.js` (+ testid), `FinanceSettingsPage.jsx`, `financeSettingsNavigation.js`; labor `crm-v2/hinnad-lab.html`. `firestore.rules` ja functions muutmata.
+- Andmed: nupp kirjutab `studentRevenuePlans/{id}` valitud väljad (hind, `subjectPrices`, tingimused, `validFrom`, `priceHistory`) + `activityLog`; create ei tee, ei kustuta, vahepeal muudetud plaani ei kirjuta üle. **Productionis EI käivitatud** — vajutab omanik ise pärast ülevaatust ja varukoopiat.
+- Kontrollid: vt PR-i kirjeldus (vitest finance + students + teenused, eslint, Playwright 1200 + 390 `docs/review/hinnad-2027/uleminek-*`). `vite build` lokaalselt ei õnnestu samal põhjusel mis PR 1-s (puuduv `@huggingface/transformers` jagatud `node_modules`-is).
+- Riskid: (1) enne vajutamist peab PR 1 functions olema deploy'tud; (2) vajutus pärast 01.01 hinnastab jaanuari tunnid ümber alates 01.01; (3) eelvaade ei kontrolli ette, kas reegel lubab rea (nt vana plaan vigase väljaga) — selline rida annab „viga: …” ja teised lähevad edasi; (4) kaardi tase loetakse eelvaate hetkel, mitte transaktsioonis; (5) rida on kõik-või-mitte-midagi: üks aine ilma hinnakirja reata peatab kogu kaardi.
+- Järgmine ohutu samm: kontrollija vaatab üle PR 1728, siis selle PR-i; omanik vaatab ekraanipildid.
+
+
+### 2026-12-15 — Transkribeerija: katkine 5-min fail ei nulli enam kogu tundi (haru `agent/transkriptsioon-katkine-fail`)
+
+- Leitud andmetest: 2 tundi `failed` (2026-10-19: 45 faili, 2026-12-08: 23 faili) ühe faili pärast, mida ffmpeg ei ava („invalid as first byte of an EBML number … End of file”).
+- `lib.isBrokenAudio(err)` (ffmpeg + EBML / Invalid data / Error opening input / End of file / moov atom). `transcribe`: selline fail jäetakse vahele (`skippedSegments`), muu viga nurjab nagu enne; kõik failid katki → `failed` nagu enne. `liveWork`: katkine fail märgitakse tehtuks (muidu proovitaks igal ringil uuesti ja hilisemad failid jääksid ootama).
+- Test `lib.test.js` +1 (14/14). Pärast merge'i: kooli Maci `~/KeeleSeppTranscriber/app` uuendada (varukoopiaga) ja 2 `failed` tundi tagasi `uploaded`.
+- Sama päeva leid (mitte koodiviga): 15.12 öösel jäi MacBook akuga 1 % juures magama kell 02:29 → 9 tundi ootab tekstita järgmise öö aknani 02–07. Mac peab öösel laadijas olema.
+### 2026-12-15 — Sõna puudutus: üks kordus pärast aegumist (haru `agent/sona-kordus`)
+
+- clientErrors 7 päeva: 9× „word tap lookup failed: Keeletööriist ei vastanud õigel ajal.” 7 õpilaselt Live-tunnis. Server vastab `/own-word`-ile ~5 s jooksul, brauser ootab 8 s → need olid `languageApi` külmkäivitused.
+- `languageTools.checkOwnWord`: aegumise korral üks kordus 10 s ajapiiriga (server on siis soe); muid vigu ei korrata. Uus `languageTools.test.js` (2 testi). board + vocabulary + test 336/336, eslint 0.
+- Järgmine samm: nädala pärast clientErrors — kui ajaületusi jääb, kaaluda `languageApi` `minInstances: 1` (kulu, omaniku otsus).
+### 2026-12-15 — Live: õpilase oma „Lahku” ei ole enam veateade (haru `agent/live-lahku-teade`)
+
+- clientErrors 7 päeva: 11× „student room closed (route lost ?invitation)” 9 õpilaselt, 0× „student room restored”. Põhjus: õpilase oma nupp „Lahku tunniruumist” tühjendab aadressi meelega, aruanne pidas seda kaotatud ruumiks — päris kaotused olid valehäirete sees peidus.
+- `LiveClassroomPage.jsx`: aruannet ei saadeta, kui ruumist lahkuti oma nupuga (`leftByChoice`) ja aadressil pole `?invitation`. Test kontrollib (ilma paranduseta punane).
+- Kontrollid: LiveClassroomPage.test 16/16. Järgmine samm: nädala pärast vaadata clientErrors — kas „route lost” jääb alles (siis päris viga).
+### 2026-12-15 — „Salvesta Meet-tund”: Google Meeti tunni salvestus (haru `agent/meet-salvestus`)
+
+- Omaniku soov 2026-12-15 („А можно запись урока чтобы и в Гугл мит была?”, makett → „Да”). Tunnikaardil (kalender) tänase tunni juures teine nupp „Salvesta Meet-tund” kõrval „Salvesta tund klassis” — ainult arvutis Chrome'is/Edge'is (`canRecordMeet`: `getDisplayMedia`, mitte mobiil) ja õpilase nõusolekuga.
+- `classroomRecorder.startMeet`: `getDisplayMedia` (õpetaja valib Meeti vahelehe + „Jaga ka vahelehe heli”; video rada ei salvestata) + oma mikrofon (`MEET_MIC_AUDIO`, kajasummutusega). Kaks rada nagu Live-ruumis: `teacher` (mikrofon) ja `student` (Meeti vahelehe heli), 5-min failid `lessonRecordings/{id}/teacher_NNN.webm` / `student_NNN.webm`. Ilma vahelehe helita ei alga midagi (selge juhis). Jagamise lõpp / mikrofoni katkemine → hoiatus. Kaks helitugevuse riba ja „Meetist ei tule heli” 45 s vaikuse järel.
+- Dokument: `mode: 'meet'`, `tracks: ['teacher','student']`, id `class_<studentId>_<ms>`, `studentUid` tühi (õpilane ega vanem ei näe). Kooli Mac transkribeerib nagu Live-tunni (radade nimed samad); õpetaja hääleprofiil võtab ka Meeti `teacher` raja.
+- `firestore.rules`: `lessonRecordings` create lubab `mode == 'meet'` täpselt radadega `['teacher','student']` (muu nagu klassitunnil). Emulaatori test +3 kontrolli.
+- Kontrollid: vitest lesson-recording + calendar + services/firebase 788/788, eslint 0 viga, `npm run build` OK. Reeglid: rules-size-probe + prod deploy enne release'i (DEPLOY_LEDGER).
+- Piirang: Safari/telefon ei oska vahelehe heli jagada — seal nuppu pole. Järgmine samm: omanik proovib ühes Meeti tunnis ja vaatab, kas mõlemad hääled on tekstis.
+
+### 2026-12-15 — Palk: juurdemakse ja ülemakse eraldi (haru `agent/palk-juurdemaks`)
+
+- `main` kontrollitud: 94cb7dd (2026-12-15).
+- Eesmärk: auditi (2026-12-14) leid — kui õpetaja on märgitud makstuks ja tema arvestus hiljem muutub (või märgiti teine summa), kadus vahe kuu päisest: „Maksmata” arvestas ainult märketa ridu.
+- Tehtud: `features/payroll/payroll.js` — `payoutView` annab `paidGapCents` (+ juurde maksta, − üle makstud); `payoutTotals` annab lisaks `topUpCents/topUpCount` ja `overpaidCents/overpaidCount` (ka makstud märge õpetajale, kellel kuus rida enam pole). Vanad `paidCents`/`unpaidCents` ei muutu. `PayrollPage.jsx`: päises kaks lisakasti (ainult kui summa > 0), real „Juurde maksta X € / Üle makstud X €”. `payroll.css`: punane summa.
+- Andmeid ei muudetud, Firestore'i reegleid ega funktsioone ei puudutatud.
+- Kontrollid: `npx vitest run src/features/payroll` 18/18; eslint 0 viga. Teine arvamus: GPT-6.3 Astra (2 leidu, mõlemad parandatud).
+- Järgmine samm: omaniku „jah” → merge + release.
+
+
+### 2026-12-15 — Palk: „Üle makstud” ainult kindla aluse korral (haru `agent/palk-ulemakse-parandus`)
+
+- `main` kontrollitud: 175630b (2026-12-15).
+- Viga (PR 1748 järel, leidis omaniku teine assistent): kui tööaeg polnud kinnitatud ja makse märgiti tundide järgi, näitas rida ja päis „Üle makstud”; makstud märge ilma kuu reata ei jõudnud CSV-sse.
+- Tehtud: `payroll.js` — võrdlusalus = kinnitatud tööaeg, kinnitatud kirjete puudumisel tundide tasu; `gapSure` ainult kui alus > 0 ja ükski kirje ei oota kinnitamist; ainult siis „Juurde maksta / Üle makstud”. Reata makstud märge = `orphanPaidCents/Count` (eraldi kast „kontrolli”, mitte ülemakse) ja eraldi CSV rida. `PayrollPage.jsx`: tekstid, CSV nupp töötab ka ainult reata märgetega.
+- Kontrollid: payroll 19/19, eslint 0 viga; GPT-6.3 Astra 2 leidu parandatud. Andmeid ei muudetud.
+
+
+### 2026-12-15 — „Tingimused 2027”: maksja nõusolek uudise lõpus (haru `agent/tingimused-2027`)
+
+- `main` kontrollitud: 1d4e845 (2026-12-15). Omaniku makett 1–3 ja „Делай” 2026-12-15.
+- Uudisel (teade + `articleId`) uus väli `consent: true`. Vastab ainult maksja: vanem (`p_<uid>`) või õpilane, kelle kaardil pole vanema kontot (`u_<uid>`). Laps loeb nagu enne (avamine = loetud).
+- Maksja: artikli lõpus `ConsentBox` — „Nõustun” ainult linnukesega „olen läbi lugenud” (lõplik, `answer: { consent: 'agree', terms: '<artikli id>' }`), „Mul on küsimus” (`{ consent: 'question', text }`, hiljem saab veel nõustuda). Artikli avamine ei märgi maksjal loetuks. Aken „Loe ja nõustu / Hiljem” tuleb igal sisselogimisel kuni vastuseni või `activeTo`-ni. Kabinetti ei lukustata.
+- Admin: vormis linnuke „Küsi maksjalt nõusolekut”; „Vastused” — Nõustus / Küsimus / Ei ole vastanud + olek real; CSV vastuse tekst „Nõustus” / „Küsimus: …”.
+- Server: `functions/announcements-core.js` (`consent`, `targetsForCaller/allTargets` `consent` lipp, `validateAnswer(…, target)`, `mayReplace`), `announcements-service.js` (respond, report `consent` loendid). `firestore.rules` `announcementValid`: võti `consent` (bool). Suurus: release proovprojektis `rules-size-probe-c1939a` õnnestus (alla piiri).
+- Teine arvamus GPT-6.3 Astra: 5 leidu parandatud (nõusolek on lõplik ka allowChange korral; varasem „Loetud” ei sulge maksja nõusolekut; mitte-maksja nõusolek → 409; „ei vastanud” loend; lõppenud uudis ei ava akent).
+- Kontrollid: functions `npm test` 768/768; crm-v2 vitest announcements + services/firebase 53 faili / 330 testi (uus `Consent.test.jsx` 5); eslint 0 viga; `npm run build` OK. Emulaatori test (+2 kontrolli consent) → CI.
+- Deploy järjekord: `firestore:rules` + `functions:staffOperationsApi` → „Deploy complete” → DEPLOY_LEDGER → sait. Klient kirjutab `consent` ainult siis, kui linnuke on peal.
+- Järgmine samm: admin avaldab uudise „jaanuar-2027” linnukesega ja lõpuga 31.12.2026.
+
+## 2026-12-13 — Hinnakiri 2027 + mitme kursuse soodustus arvetes, PR 1/2 (agent/hinnakiri-2027)
+
+- Main kontrollitud: d3a9b6e (2026-12-13). Haru `agent/hinnakiri-2027`, draft-PR. Roll arendaja. Makett omanikult OK (2026-12-13). Ainult finants.
+- Tehtud: hinnakiri ühes kohas (`accountingSettings/priceList`, financeApi `/price-list`, `/price-list/save`; Rahandus → Seaded → Hinnakiri, ainult administraator); õpilase kaardil „Hinnakirjast” / „Erihind põhjusega” + maksja kursuste ja soodustuse plokk; arveldus loeb nüüd hinda kuupäeva järgi (`planAt`: `validFrom` + `priceHistory`); mitme kursuse soodustus eraldi arvereana (kuuarve, koondarve, tunnipakett, koondpakett), üks ümardus arve kohta. Kirjeldus: `docs/ACCOUNTING.md` → „Hinnakiri ja mitme kursuse soodustus”.
+- Failid: `functions/price-list-core.js` (+ test), `monthly-invoice-core.js`, `combined-invoice-core.js`, `lesson-tokens-core.js`, `manual-invoice-api.js`, `index.js`, `invoice-document.js`; `crm-v2/src/features/finance/` `priceList.js`, `priceTerms.js`, `usePriceList.js`, `PriceListSettings.jsx`, `priceList.css`, `monthlyBilling.js`, `tokenInvoiceRows.js`, `TokenInvoiceDialog.jsx`, `MonthlyInvoicePanel.jsx`, `FinanceSettingsPage.jsx`, `financeSettingsNavigation.js`; `features/students/` `BillingSettingsCard.jsx`, `BillingSettingsWithPricing.jsx`, `PayerCoursesNote.jsx`, `StudentProfilePage.jsx`, `studentFinancePanel.css`; `services/firebase/revenuePlans.js`, `financeApi.js`; labor `crm-v2/hinnakiri-lab.html`.
+- Andmed ja lepingud: uus dokument `accountingSettings/priceList` (tekib alles esimesel salvestamisel); arvel uus reatüüp `multi_course_discount` ja väljad `grossAmountCents`, `discountPercent`, `discountCourses`, `discountCents`; `priceHistory` kirjes nüüd ka `subjectPrices` ja tingimused. `firestore.rules` muutmata. Production-andmeid ei loetud ega kirjutatud.
+- Kontrollid: `cd functions && npm test` → 766/766; `npx vitest run src/features/finance src/features/students src/services/firebase/revenuePlans` → 117 faili, 874 testi läbi; eslint muudetud kaustadel → 0 viga (15 varasemat hoiatust); Playwright 1200 + 390 → `docs/review/hinnad-2027/` (ülevool 0, konsoolivigu 0); näidisarve PDF pildina. `npx vite build` selles tööpuus EI õnnestunud: jagatud `node_modules`-is puudub `@huggingface/transformers` (media-search, selle PR-iga seotud ei ole) — build'i kontrollib CI.
+- Riskid: (1) functions tuleb deploy'da ENNE saidi väljalaset, muidu Seaded → Hinnakiri annab vea ja eelvaade erineb arvest; (2) pärast deploy'd loetakse `validFrom`-i päriselt — kaart, mille hind on salvestatud tuleviku kuupäevaga, arveldatakse seni eelmise hinnaga (varem kohe uuega); (3) soodustus hakkab arvetele ilmuma alles siis, kui kaartidel on „Hinnakirjast” hind kehtivusega alates 01.01.2027 (üleminek, PR 2); (4) kaks samasisulist faili (server + brauser) — test valvab.
+- Käsitsi väravad: omaniku „jah” functions'i deploy'le → „Deploy complete” → sait → `docs/DEPLOY_LEDGER.md`.
+- Lõpetamata: üleminekuekraan (PR 2, `agent/hinnad-uleminek`); soodustus sularahamaksele ja automaatne hinnamuutus taseme muutumisel on teadlikult tegemata (omaniku otsus).
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle; omanik vaatab ekraanipildid ja näidisarve.
+## 2026-12-14 — „Harjuta” vahekaart stiilis „Rada” (agent/harjuta-rada)
+
+- Main kontrollitud: c0d85aa (2026-12-14). Haru `agent/harjuta-rada`, draft-PR (vt GitHub). Roll arendaja. Makett omaniku OK 2026-12-14 („ок, делай”): muutub AINULT `/student/harjuta`; avaleht, „Minu kursus” ja menüü jäävad (suletud PR 1734 ei ole kasutusel, koodi sealt ei võetud).
+- Tehtud (ainult vaade): pillid (päevi järjest · XP kokku · „täna X/N · ~M min”); lemmiku sinine plokk (sama `PetLoop` + `petRequest`, ainult CSS, jääb sammu ajal monteerituks); „Tänane rada · дорожка дня” — `plan.steps` siksakis sõlmedena (tehtud = sinine ✓, praegune = suur ▶ + „Alusta · ~N min”, ootel = ikoon, lõpus 🎁 „Päev tehtud”), klõps ootel sõlmel avab selle sammu (`begin(step)`), töötab iga sammude arvuga; üks nupp „Alusta tänast” / „Jätka” / „Tehtud · homme jälle”; õpetaja ülesande kaart uues stiilis; „See nädal” (`weekOf(learnDays)`). Laial ekraanil kaks veergu (rada | ülesanne, nädal, grammatika).
+- Ei muutunud: `nextStep.js`/`todaySteps`, XP, sõnad, grammatika (`GrammarOverview`, `GrammarRun`), kursus, `PetLoop.jsx`, terve ekraani jooks ja lõpuekraan (`PracticeSession.jsx`), andmed, rules, functions.
+- Failid: `crm-v2/src/features/students/PracticeFlow.jsx`, `StudentPracticePage.jsx`, `StudentPracticePage.test.jsx`, uus `practiceRada.css`; labor `crm-v2/harjuta-rada-lab.html` + `src/test/harjutaRadaLab/main.jsx` (väljamõeldud andmed, ainult dev); ekraanipildid `docs/review/harjuta-rada/` (16 tk + `shot.mjs`).
+- Kontrollid: `npx vitest run src/features/students src/features/pet` → 63 faili / 550 testi läbi (`StudentPracticePage.test.jsx` 12/12, +1 uus: klõps sõlmel); `npm run lint` → 0 viga (122 hoiatust, +1 = uus labor, sama hoiatus mis teistel laboritel); `npm run build` → OK. Kogu `npx vitest run` koormatud masinas: ajalõpud (timeout) Live'i, kalendri, töölehe-stuudio jt testides, mida see PR ei puuduta; samad failid eraldi käivitades läbi (178 faili / 1410 testi ja 113 faili / 932 testi) — lõplik sõna on CI-l. Playwright: 390 ja 1320 px, hele + tume, olekud 0/3, 1/3, kõik tehtud, ilma lemmikuta; horisontaalset kerimist ei ole.
+- Piirangud: kingi rida ütleb „kuni +30 XP” (päeva lagi `DAILY_XP_CAP`), mitte maketi „+30 XP”, sest XP sõltub õigetest vastustest; lemmiku plokis jäid nimi, tase ja link „Lemmik” lehele. Vanad `.pf-list` / `.pf-start` reeglid jäid `practiceFlow.css`-i (osa kasutab `WordTaskCard`).
+- Production'i ei loetud ega kirjutatud; deploy'd ei ole vaja (rules/functions ei muutu).
+- Järgmine ohutu samm: kontrollija vaatab PR-i üle, omanik vaatab ekraanipildid.
 
 ## 2026-12-13 — Turvauuendused: npm audit 0 nii crm-v2-s kui ka functions'is (agent/turva-uuendused)
 
@@ -13372,3 +13459,18 @@ required corners — see below why module 18 cannot close it).
 
 ### 2026-12-04 — Image search: OpenMoji icons dropped (agent/icons-no-openmoji)
 - OpenMoji is CC BY-SA (author must be shown) but a sheet prints no credit under an icon → set removed from `features/media-search/sources.js`; Fluent Emoji (MIT) and Noto (Apache 2.0) stay. Tests: media-search 14 passed. Secrets for the coming `stockImageSearch` function are named `PEXELS_API_KEY` and `UNSPLASH_ACCESS_KEY` (owner's script `~/.keelesepp-helpers/set-photo-keys.sh`).
+
+### 2026-12-14 · Õpetaja test ilma järjekorrata (agent/test-ilma-jarjekorrata)
+- Omanik 2026-12-14 („3”): õpetaja kontrolltest avaneb õpilasele kohe, „Järgmisena” lukku ei lähe ega võta „Praegu” kolmest kohast ühtegi.
+- `crm-v2/src/features/homework/sheetQueue.js`: `isAlwaysOpen(sheet)` = `worksheetAssignments.alwaysOpen === true`; selline leht on alati `current`-is, NOW_LIMIT loeb ainult teisi lehti. Test `sheetQueue.test.js`.
+- Andmed: TNMT grupi 8 grammatikatesti (B2/C1 100 küsimust) said `alwaysOpen: true` (production, ainult see väli).
+- Kontroll: `npx vitest run src/features/homework` 155/155.
+- Piirang: väli pannakse praegu skriptiga; liideses lülitit „Test (alati avatud)” veel ei ole.
+- Järgmine samm: omaniku „да” → ühenda ja väljasta; siis lüliti määramisaknasse (makett enne).
+
+### 2026-12-14 · Tahvel: tööleht ei lõigu iPadis ega telefonis (agent/tahvel-leht-laius-2)
+- Omaniku teade (Live tund): iPadis oli lehe vasak serv ~30 px ära, iPhone'is õpilasel leht suurendatud ja mõlemalt poolt lõigatud.
+- `boardModel.js`: `fitSheet` ei pane enam 320 px põrandat (kitsal ekraanil, kus videoplaadid jätaks < 320 px, võtab leht kogu laiuse); uus `keepSheetInside` — pärast ekraani suuruse muutust jääb kasutaja suum, aga mahtuv leht nihutatakse küljelt tagasi nähtavale.
+- `StudentBoard.jsx`: ekraani muutus pärast kasutaja kerimist → `keepSheetInside`; õpetaja vaate jälgimine töölehel: õpilane sobitab lehe oma laiusele, õpetajalt tuleb ainult rida (ülaserv), mitte õpetaja suum ja külgnihe.
+- Kontroll: `npx vitest run src/features/board src/features/live-classroom` 65 faili, 482/482; uus `sheetFit.test.js` (iPhone 390, iPad 1180 + videoplaat, nihke parandus, suumi säilimine). Seadmel kontrollimata.
+- Järgmine samm: omaniku „да” → ühenda; järgmises tunnis iPadis ja telefonis üle vaadata.

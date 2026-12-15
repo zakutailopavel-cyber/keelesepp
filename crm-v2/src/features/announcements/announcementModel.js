@@ -24,7 +24,7 @@ const lower = (value) => clean(value).toLocaleLowerCase('et');
 export function emptyForm(today) {
   return {
     title: '', body: '', audience: 'both', subjects: [], levels: [], studentIds: [],
-    activeFrom: today, activeTo: '', responseType: 'read', articleId: '',
+    activeFrom: today, activeTo: '', responseType: 'read', articleId: '', consent: false,
     question: { mode: 'single', options: ['', ''], allowOther: false }, allowChange: false,
   };
 }
@@ -32,7 +32,7 @@ export function emptyForm(today) {
 export function formOf(item) {
   return {
     title: item.title, body: item.body, audience: item.audience, subjects: [...item.subjects], levels: [...item.levels],
-    studentIds: [...item.studentIds], activeFrom: item.activeFrom, activeTo: item.activeTo, responseType: typeOf(item), articleId: item.articleId || '',
+    studentIds: [...item.studentIds], activeFrom: item.activeFrom, activeTo: item.activeTo, responseType: typeOf(item), articleId: item.articleId || '', consent: item.consent === true,
     question: item.responseType === 'question' ? { ...item.question, options: item.question.options.length ? [...item.question.options] : ['', ''] } : { mode: 'single', options: ['', ''], allowOther: false },
     allowChange: item.allowChange,
   };
@@ -93,6 +93,8 @@ export function availabilityText(slots = [], preferred = []) {
 
 export function answerText(type, row) {
   if (!row?.answered && !row?.answeredAt) return '';
+  if (row.answer?.consent === 'agree') return 'Nõustus';
+  if (row.answer?.consent === 'question') return `Küsimus: ${row.answer.text || ''}`;
   if (type === 'read') return 'Loetud';
   if (type === 'availability') return availabilityText(row.slots, row.preferred);
   const answer = row.answer || {};
