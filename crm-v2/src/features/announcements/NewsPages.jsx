@@ -6,6 +6,7 @@ import { EmptyState, LoadingState } from '../../components/ui/index.js';
 import { day } from './announcementModel.js';
 import { articleList, articleOf } from './articles/index.js';
 import { useNews } from './NewsContext.jsx';
+import ConsentBox from './ConsentBox.jsx';
 import './news.css';
 
 // „Uudised” (owner 2026-12-13). A student / parent sees only the news items the server sent to them (NewsContext);
@@ -29,7 +30,7 @@ function LangSwitch({ lang, onChange }) {
 export function NewsListPage() {
   const news = useNews();
   const rows = news.enabled
-    ? news.items.map((item) => ({ key: `${item.announcement.id}-${item.target.key}`, to: `/uudised/${encodeURIComponent(item.announcement.id)}`, title: item.announcement.title, date: item.announcement.activeFrom, unread: !item.response }))
+    ? news.items.map((item) => ({ key: `${item.announcement.id}-${item.target.key}`, to: `/uudised/${encodeURIComponent(item.announcement.id)}`, title: item.announcement.title, date: item.announcement.activeFrom, unread: !item.response, consent: Boolean(item.target?.consent) && item.response?.answer?.consent !== 'agree' }))
     : articleList().map((article) => ({ key: article.id, to: `/uudised/${article.id}`, title: `${article.title.et} · ${article.title.ru}`, date: article.date, unread: false, preview: true }));
   return (
     <div className="page-content news-list">
@@ -44,7 +45,7 @@ export function NewsListPage() {
           {rows.map((row) => (
             <li key={row.key}>
               <Link to={row.to} className={row.unread ? 'is-unread' : ''}>
-                <span><strong>{row.title}</strong><small>{dateOf(row.date)}{row.unread ? ' · lugemata · не прочитано' : ''}{row.preview ? ' · eelvaade' : ''}</small></span>
+                <span><strong>{row.title}</strong><small>{dateOf(row.date)}{row.consent ? ' · ootab nõusolekut · ждёт согласия' : row.unread ? ' · lugemata · не прочитано' : ''}{row.preview ? ' · eelvaade' : ''}</small></span>
                 {row.unread ? <b className="news-dot" aria-label="lugemata" /> : null}
                 <ChevronRight size={18} aria-hidden="true" />
               </Link>
@@ -122,8 +123,11 @@ export function NewsArticlePage() {
           lang={lang}
           preview={preview}
           date={item?.announcement.activeFrom || articleOf(articleId).date}
-          read={{ done: Boolean(item?.response), at: readAt, busy, failed, available: Boolean(item) }}
+          read={{ done: Boolean(item?.response), at: readAt, busy, failed, available: Boolean(item), consent: Boolean(item?.target?.consent) }}
           onRead={markRead}
+          extra={item?.target?.consent
+            ? <ConsentBox lang={lang} response={item.response} onAnswer={(value) => news.answer(item, value)} />
+            : (preview && articleOf(articleId)?.consent ? <ConsentBox lang={lang} preview /> : null)}
           viewer={user?.displayName || ''}
         />
       ) : null}

@@ -365,6 +365,13 @@ export const financeApi = {
   voidTeacherCash(entryId, reason = "") {
     return post("/cash/teacher-receipt", { action: "void", entryId, reason });
   },
+  // „Hinnakiri” (finance/priceList.js): read by the administrator and the bookkeeper, saved only by an administrator
+  priceList() {
+    return post("/price-list", {});
+  },
+  savePriceList(list) {
+    return post("/price-list/save", { save: { validFrom: list.validFrom, rates: list.rates, multiCourse: list.multiCourse } });
+  },
   cashReceiverSettings(save = null) {
     return post("/cash/settings", save ? { save } : {});
   },

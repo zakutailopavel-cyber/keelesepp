@@ -1,8 +1,8 @@
-import { Check, ChevronRight, GraduationCap, Languages, ListTodo, MessageSquareQuote, Play, SkipForward, Video } from 'lucide-react';
+import { Check, ChevronRight, GraduationCap, Languages, Play, SkipForward, Video } from 'lucide-react';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { lazyComponent } from '../../app/lazyComponent.js';
-import { Badge, Button, Card } from '../../components/ui/index.js';
+import { Button } from '../../components/ui/index.js';
 import FlashcardSession from '../vocabulary/FlashcardSession.jsx';
 import { dailyPlan, rateWord } from '../vocabulary/dailyReview.js';
 import { thanksLine } from '../pet/petLoop.js';
@@ -10,12 +10,17 @@ import { petReact } from '../pet/petEvents.js';
 import { DAILY_XP_CAP, weekOf } from '../practice/progress.js';
 import { ownWords, PRACTICE_PATH } from './nextStep.js';
 import { DayFinale, PetFace, SessionShell } from './PracticeSession.jsx';
+import WeekDots from './WeekDots.jsx';
 import './practiceFlow.css';
+import './practiceRada.css';
 
 // the practice lesson (tiles, drag and drop) loads when the sentences step starts, not with the page
 const PracticeLesson = lazyComponent(() => import('../practice/PracticeLesson.jsx'));
 
-const ICON = { words: Languages, sentences: MessageSquareQuote, course: GraduationCap };
+// a waiting step's sign in its circle (mockup „Rada” 2026-12-14): words, „Aa” for sentences and grammar, the course
+const ICON = { words: Languages, course: GraduationCap };
+// the zigzag: how far each circle stands from the left edge (in steps of --rd-shift), repeating for any number of steps
+const ZIGZAG = [0, 1, 2, 1];
 const skipKey = (date) => `ks-harjuta-skip-${date}`;
 const readSkipped = (date) => { try { return JSON.parse(globalThis.sessionStorage?.getItem(skipKey(date)) || '[]'); } catch { return []; } };
 const writeSkipped = (date, list) => { try { globalThis.sessionStorage?.setItem(skipKey(date), JSON.stringify(list)); } catch { /* private mode */ } };
@@ -40,20 +45,25 @@ function PetMoment({ pet, stage, kind, lang, title, children }) {
 export function TeacherTaskCard({ task, hidden = false }) {
   if (!task || hidden) return null;
   const words = task.to?.startsWith(PRACTICE_PATH);
-  return <Card className="pf pf-task" aria-label="Õpetaja ülesanne">
-    <div className="pf-task__row">
-      <span className="pf-list__icon">{words ? <Languages size={16} aria-hidden="true" /> : <ListTodo size={16} aria-hidden="true" />}</span>
-      <span className="pf-list__text">
-        <span className="eyebrow">Õpetaja ülesanne <span lang="ru">· задание учителя</span></span>
-        <b>{task.title}</b>
-        <small>{task.detail}</small>
-      </span>
+  return <section className="rada-card rada-task" aria-label="Õpetaja ülesanne">
+    <span className="rada-eyebrow">Õpetaja ülesanne <span lang="ru">· задание учителя</span></span>
+    <b>{task.title}</b>
+    <small>{task.detail}</small>
+    <div className="rada-task__actions">
+      <Link className="rada-pillbtn" to={task.to}>{words ? 'Ava kaardid' : task.started ? 'Jätka' : 'Ava ülesanne'} <ChevronRight size={16} aria-hidden="true" /></Link>
+      {task.count > 1 ? <Link className="rada-pillbtn" to="/homework">Kõik ülesanded ({task.count})</Link> : null}
     </div>
-    <div className="pf-actions">
-      <Link className="button button--secondary" to={task.to}>{words ? 'Ava kaardid' : task.started ? 'Jätka' : 'Ava ülesanne'} <ChevronRight size={16} aria-hidden="true" /></Link>
-      {task.count > 1 ? <Link className="button button--secondary" to="/homework">Kõik ülesanded ({task.count})</Link> : null}
-    </div>
-  </Card>;
+  </section>;
+}
+
+/** „See nädal” under the practice (mockup „Rada” 2026-12-14): the week's learning days; `week` = weekOf() (practice/progress.js). */
+export function WeekCard({ learnDays = [], today }) {
+  const week = weekOf(learnDays, today);
+  if (!week.days.length) return null;
+  return <section className="rada-card rada-week" aria-label="See nädal">
+    <div className="rada-week__head"><b>See nädal</b><span>{week.done} / {week.goal} päeva</span></div>
+    <WeekDots week={week} />
+  </section>;
 }
 
 /**
@@ -70,10 +80,12 @@ export function TeacherTaskCard({ task, hidden = false }) {
  *   words / wordsService  his words and the service that moves them on their schedule; readOnly = staff preview
  *   onReact(kind)  tells the pet card what just happened
  *   onGrammar(results, { kind, types })  the sentence lesson's first answers, stored per grammar point (owner 2026-12-01)
+ * The list view since 2026-12-14 (owner's mockup „Rada”, practiceRada.css): pills (streak, `totalXp`, today), `petSlot`
+ * (the page's pet card, kept mounted while a step runs), then the steps as a zigzag path that ends in the day's gift.
  */
 export default function PracticeFlow({
   plan, today, streak = 0, pet = null, petStage = 1, lang = 'et', language = '', words = [], wordsService, readOnly = false,
-  loadPractice, onTick, onReact, onGrammar, autoStart = false, onLeave, learnDays = [], reward = null, tomorrow = 0, thanks = null,
+  loadPractice, onTick, onReact, onGrammar, autoStart = false, onLeave, learnDays = [], reward = null, tomorrow = 0, thanks = null, totalXp = 0, petSlot = null,
 }) {
   const active = useMemo(() => plan.steps.filter((step) => step.state !== 'empty'), [plan]);
   const [mode, setMode] = useState('overview'); // overview | run | between | finale
@@ -160,26 +172,23 @@ export default function PracticeFlow({
   const progressNow = active.length ? Math.min(1, (doneCount + (step?.state === 'todo' && shownMode === 'run' ? live.part : 0)) / active.length) : 0;
   const pause = () => setMode('overview');
 
+  let overlay = null;
   if (shownMode === 'finale') {
-    return <DayFinale pet={pet} petStage={petStage} readOnly={readOnly} reward={reward} tomorrow={tomorrow}
+    overlay = <DayFinale pet={pet} petStage={petStage} readOnly={readOnly} reward={reward} tomorrow={tomorrow}
       thanks={thanks || thanksLine('finished', lang)} week={weekOf([...learnDays, today.date], today.date)}
       stats={{ xp: xpNow, streak, accuracy: seen.asked ? Math.round((seen.right / seen.asked) * 100) : null, words: seen.words, sentences: seen.sentences }}
       onDone={() => { setMode('overview'); onLeave?.(); }} />;
-  }
-
-  if (shownMode === 'between') {
+  } else if (shownMode === 'between') {
     const next = nextTodo(justDone);
-    return <SessionShell label="Harjuta" progress={progressNow} xp={xpNow} onClose={pause}>
+    overlay = <SessionShell label="Harjuta" progress={progressNow} xp={xpNow} onClose={pause}>
       <div className="hs__center">
         <PetMoment pet={pet} stage={petStage} kind={justDone} lang={lang}>
           <Button className="hs__next" onClick={goOn}>{next ? <>Edasi: {next.label} <ChevronRight size={16} aria-hidden="true" /></> : 'Lõpeta päev'}</Button>
         </PetMoment>
       </div>
     </SessionShell>;
-  }
-
-  if (shownMode === 'run' && step) {
-    return <SessionShell label={`Harjuta: ${step.label}`} progress={progressNow} xp={xpNow} run={live.run} onClose={pause}
+  } else if (shownMode === 'run' && step) {
+    overlay = <SessionShell label={`Harjuta: ${step.label}`} progress={progressNow} xp={xpNow} run={live.run} onClose={pause}
       pet={pet} petStage={petStage} steps={active} current={current}>
       {step.key === 'words' ? <div className="pf-step hs__words">
         {cards?.length ? <FlashcardSession key={`words-${today.date}`} cards={cards} language={language} hideProgress
@@ -219,34 +228,60 @@ export default function PracticeFlow({
     </SessionShell>;
   }
 
-  // overview: the day's steps and the one button
+  // the list: pills, the pet, the day's path and the one button. The pet card stays mounted under a running step (its
+  // one-time news and „glad you're back” last for the visit), so it is rendered in every mode.
   const left = todo.filter((item) => !skipped.includes(item.key));
-  const pct = active.length ? Math.round((doneCount / active.length) * 100) : 0;
-  return <Card className={`pf ${plan.finished ? 'is-finished' : ''}`} aria-label="Harjuta">
+  const minutes = Math.max(1, left.reduce((sum, item) => sum + item.minutes, 0));
+  const nowKey = left[0]?.key || '';
+  const hasPet = Boolean(pet?.kind && !pet.optedOut);
+  const allDone = plan.finished || (active.length > 0 && !todo.length);
+  const gift = allDone ? [`+${today.xp} XP`, hasPet ? `${pet.name} sai süüa` : ''] : [`kuni +${DAILY_XP_CAP} XP`, hasPet ? `${pet.name} saab süüa` : ''];
+  const list = overlay ? null : <section className={`pf rada ${allDone ? 'is-finished' : ''}`} aria-label="Harjuta">
     {plan.live ? <div className="pf-live" role="alert">
       <Video size={20} aria-hidden="true" />
       <div><strong>{plan.live.started ? 'Tund käib praegu' : `Tund algab kell ${plan.live.time}`}</strong><small>{[plan.live.teacher, `${plan.live.duration || 60} min`].filter(Boolean).join(' · ')}</small></div>
       <Link className="button button--primary" to="/live-classroom">Ava tund</Link>
     </div> : null}
-    <div className="section-heading pf-head">
-      <div><span className="eyebrow">Täna</span><h2>{plan.finished ? 'Kõik on tehtud!' : active.length ? `${doneCount} / ${active.length} sammu tehtud` : 'Täna pole midagi harjutada'}</h2></div>
-      {left.length ? <Badge tone="neutral">~{Math.max(1, left.reduce((sum, item) => sum + item.minutes, 0))} min</Badge> : null}
-    </div>
-    {active.length ? <div className="pf-meter" role="progressbar" aria-label="Tänane harjutus" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: `${pct}%` }} /></div> : null}
-    {active.length ? <ul className="pf-list">{active.map((item) => {
-      const Icon = ICON[item.key] || Check;
-      const later = item.state === 'todo' && skipped.includes(item.key);
-      return <li key={item.key} className={item.state === 'done' ? 'is-done' : ''}>
-        <span className="pf-list__icon">{item.state === 'done' ? <Check size={16} aria-hidden="true" /> : <Icon size={16} aria-hidden="true" />}</span>
-        <span className="pf-list__text"><b>{item.label}</b><small>{item.state === 'done' ? 'Tehtud' : later ? 'Hiljem' : item.detail}</small></span>
-        {item.state === 'done' ? <Badge tone="success">Tehtud</Badge> : later ? <Badge tone="neutral">Hiljem</Badge> : item.minutes ? <Badge tone="neutral">~{item.minutes} min</Badge> : <span />}
-      </li>;
-    })}</ul> : <p className="form-hint">Sõnu, lauseid ega ülesandeid täna ei oota. Kursusel saad alati edasi minna.</p>}
-    <div className="pf-actions">
-      {plan.finished || !todo.length ? <Link className="button button--secondary" to="/student/kursus">Vaata kursust <ChevronRight size={16} aria-hidden="true" /></Link>
-        : left.length ? <Button className="pf-start" onClick={() => begin(nextTodo())}><Play size={18} aria-hidden="true" /> {doneCount ? 'Jätka' : 'Alusta tänast'}</Button>
-          : <Button variant="secondary" onClick={() => { setSkipped([]); writeSkipped(today.date, []); begin(todo[0]); }}><Play size={18} aria-hidden="true" /> Tee ka edasilükatud</Button>}
+    <h2 className="rada-eyebrow">Tänane rada <span lang="ru">· дорожка дня</span></h2>
+    {active.length ? <ol className="rada__path">
+      {active.map((item, index) => {
+        const Icon = ICON[item.key];
+        const done = item.state === 'done';
+        const later = !done && skipped.includes(item.key);
+        const isNow = item.key === nowKey;
+        const sign = done ? <Check size={26} strokeWidth={3} aria-hidden="true" /> : isNow ? <Play size={30} fill="currentColor" aria-hidden="true" />
+          : Icon ? <Icon size={24} aria-hidden="true" /> : <span className="rada__aa" aria-hidden="true">Aa</span>;
+        const text = <span className="rada__text">
+          <b>{index + 1}. {item.label}</b>
+          <small>{done ? 'Tehtud' : later ? 'Hiljem' : isNow ? item.detail : [item.detail, item.minutes ? `~${item.minutes} min` : ''].filter(Boolean).join(' · ')}</small>
+          {isNow ? <em>Alusta{item.minutes ? ` · ~${item.minutes} min` : ''}</em> : null}
+        </span>;
+        const state = done ? 'is-done' : isNow ? 'is-now' : later ? 'is-later' : '';
+        return <li key={item.key} className={state} style={{ '--rd-n': ZIGZAG[index % ZIGZAG.length] }}>
+          {done ? <div className="rada__step"><span className="rada__node">{sign}</span>{text}</div>
+            : <button type="button" className="rada__step" onClick={() => begin(item)}><span className="rada__node">{sign}</span>{text}</button>}
+        </li>;
+      })}
+      <li className={`is-gift ${allDone ? 'is-done' : ''}`} style={{ '--rd-n': ZIGZAG[active.length % ZIGZAG.length] }}>
+        <div className="rada__step"><span className="rada__node" aria-hidden="true">🎁</span>
+          <span className="rada__text"><b>Päev tehtud</b><small>{gift.filter(Boolean).join(' · ')}</small></span></div>
+      </li>
+    </ol> : <p className="form-hint">Täna pole midagi harjutada: sõnu, lauseid ega ülesandeid ei oota. Kursusel saad alati edasi minna.</p>}
+    <div className="rada__actions">
+      {allDone ? <p className="rada-start is-done" role="status"><Check size={20} strokeWidth={3} aria-hidden="true" /> Tehtud · homme jälle</p>
+        : left.length ? <Button className="rada-start" onClick={() => begin(nextTodo())}><Play size={20} fill="currentColor" aria-hidden="true" /> {doneCount ? 'Jätka' : 'Alusta tänast'}</Button>
+          : todo.length ? <Button className="rada-start" onClick={() => { setSkipped([]); writeSkipped(today.date, []); begin(todo[0]); }}><Play size={20} fill="currentColor" aria-hidden="true" /> Tee ka edasilükatud</Button> : null}
+      {allDone || !todo.length ? <Link className="rada-pillbtn" to="/student/kursus">Vaata kursust <ChevronRight size={16} aria-hidden="true" /></Link> : null}
     </div>
     {readOnly ? <p className="form-hint">Vaade: siit ei salvestata midagi.</p> : null}
-  </Card>;
+  </section>;
+  return <>
+    {overlay ? null : <ul key="pills" className="rada-pills" aria-label="Täna">
+      <li aria-label={`${streak} ${streak === 1 ? 'päev' : 'päeva'} järjest`}><span aria-hidden="true">🔥</span> {streak}</li>
+      <li aria-label={`Kokku ${totalXp} XP`}><span aria-hidden="true">✦</span> {totalXp} XP</li>
+      {active.length ? <li>täna {doneCount}/{active.length}{allDone ? ' ✓' : left.length ? ` · ~${minutes} min` : ''}</li> : null}
+    </ul>}
+    {petSlot ? <div key="pet" className="rada-pet">{petSlot}</div> : null}
+    {overlay || list}
+  </>;
 }
