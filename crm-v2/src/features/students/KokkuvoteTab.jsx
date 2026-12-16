@@ -24,6 +24,9 @@ import { lessonStaffMarksService } from '../../services/firebase/lessonStaffMark
 import StudentPictureCard from '../learner/StudentPictureCard.jsx';
 import { studentPicture } from '../learner/studentPicture.js';
 import { occurrencesForDates, shiftDate, toIsoDate } from '../calendar/calendarView.js';
+import ProfiilTop from '../learner/ProfiilTop.jsx';
+import { subjectsOf } from './subjects.js';
+import { keeleprofiilView } from '../learner/keeleprofiilView.js';
 import './kokkuvote.css';
 
 // the same reads the card already makes („Areng”, „Õpilase pilt”, „Õpilase hinnang”); nothing is written.
@@ -94,7 +97,9 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
     const brain = buildBrainSummary({ summary, student, lessons, assignments, recordings, words, practice, curriculum: state.data.curriculum, occurrences, isAdmin, hasAccount: state.data.hasAccount ?? null, now: at });
     // „Õpilase pilt” (owner OK 2026-12-11): staff only — this tab is shown to admins and teachers, never to families
     const picture = studentPicture({ recordings, lessons, assignments, practice, student, hasAccount: state.data.hasAccount ?? null, now: at });
-    return { summary: criteria === summary.criteria ? summary : { ...summary, criteria }, evidence, brain, recordings, picture, harjutaGrammar: practice?.grammar || null };
+    // „Profiil” (owner OK 2026-12-16): one level (Keeleprofiil, Estonian L2 only) + skill tiles on top of this tab
+    const profile = (subject || subjectsOf(card)[0] || '') === 'Eesti keel' ? { data: { assignments, recordings, words, practice }, view: keeleprofiilView({ assignments, recordings, words, practice, now: at }), now: at } : null;
+    return { summary: criteria === summary.criteria ? summary : { ...summary, criteria }, evidence, brain, recordings, picture, profile, harjutaGrammar: practice?.grammar || null };
   }, [state.data, keep, student, card, subject, lessons, schedule, now, isAdmin]);
 
   if (!studentId) return null;
@@ -108,14 +113,17 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
   // a card with several subjects and „all” chosen: say which subject the summary is about
   const subjectNote = subject && !chosenSubject ? `Kokkuvõte: ${subject}. Teise aine kokkuvõtte jaoks vali aine üleval.` : '';
   const picture = <StudentPictureCard picture={view.picture} studentName={student?.name || ''} recordings={view.recordings} reviewService={recordingApi || lessonRecordingsService} now={now ?? state.data.loadedAt} />;
-  return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} brain={view.brain} subjectNote={subjectNote} picture={picture}
+  const top = view.profile ? <ProfiilTop view={view.profile.view} data={view.profile.data} now={view.profile.now} reviewService={recordingApi || lessonRecordingsService} name={student?.name || ''} /> : null;
+  return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} brain={view.brain} subjectNote={subjectNote} picture={picture} top={top}
     difficulties={<DifficultyTrendCard lessons={withStaffMarks(lessons, state.data.marks)} grammar={view.harjutaGrammar} recordings={view.recordings} studentId={studentId} />} />;
 }
 
 const copyText = async (text) => { try { await globalThis.navigator.clipboard.writeText(text); return true; } catch { return false; } };
 
 // the layout of the approved mockup; `summary` = buildStudentSummary() as is
-export function KokkuvoteView({ summary, evidence = '', partial = false, growth = null, brain = null, subjectNote = '', picture = null, difficulties = null }) {
+// `top` („Profiil”, owner OK 2026-12-16): the level + skill tiles; then the next steps, and everything else (criteria,
+// picture, typical errors, lessons, course path, speech growth) folds under „Rohkem”. Without `top` the old layout.
+export function KokkuvoteView({ summary, evidence = '', partial = false, growth = null, brain = null, subjectNote = '', picture = null, difficulties = null, top = null }) {
   const [open, setOpen] = useState('');
   const [allCriteria, setAllCriteria] = useState(false);
   const [copied, setCopied] = useState('');
@@ -149,28 +157,7 @@ export function KokkuvoteView({ summary, evidence = '', partial = false, growth 
       })}
     </Card>
   );
-  return (
-    <section className="kokkuvote" aria-label="Õpilase kokkuvõte">
-      {picture}
-      <div className="kokkuvote__actions">
-        <Button variant="secondary" onClick={() => { setCopied(''); setOpen('parent'); }}>Vanema aruanne</Button>
-        <Button variant="primary" onClick={() => setOpen('before')}>Enne tundi <ArrowRight size={16} /></Button>
-      </div>
-
-      {subjectNote ? <p className="form-hint kokkuvote__partial">{subjectNote}</p> : null}
-      {/* „Raskused · viimased 8 tundi” (owner 2026-12-13): the teacher's „Mis oli raske?” marks; nothing until one is made */}
-      {difficulties}
-      {brain ? <BrainBlock brain={brain} evidence={evidence} criteria={criteriaCard} open={allCriteria} onToggle={() => setAllCriteria((v) => !v)} /> : (
-      <div className={`kokkuvote-verdict is-${verdict.tone || 'none'}`}>
-        <div className="kokkuvote-verdict__main">
-          <p className="kokkuvote-verdict__big">{verdict.sentence}</p>
-          {evidence ? <p className="kokkuvote-verdict__evidence">{evidence}</p> : null}
-        </div>
-        {verdict.nextStep ? <div className="kokkuvote-verdict__next"><b>Järgmine samm</b>{verdict.nextStep}</div> : null}
-      </div>
-      )}
-      {partial ? <p className="form-hint kokkuvote__partial">Osa andmeid jäi laadimata — kokkuvõte põhineb sellel, mis laadis.</p> : null}
-
+  const grid = (
       <div className="kokkuvote__grid">
         {brain ? null : criteriaCard}
 
@@ -213,9 +200,9 @@ export function KokkuvoteView({ summary, evidence = '', partial = false, growth 
           <p className="kokkuvote-card__foot">Ainult juba toimunud tundidest, mitte ette.</p>
         </Card>
       </div>
-
-      {growth}
-
+  );
+  const modals = (
+    <>
       <Modal open={open === 'before'} title="Enne tundi" className="kokkuvote-modal" onClose={() => setOpen('')}>
         <p className="kokkuvote-before__sentence">{beforeLesson.sentence}</p>
         <h3>Kaks viga</h3>
@@ -230,6 +217,57 @@ export function KokkuvoteView({ summary, evidence = '', partial = false, growth 
         <p className="form-hint">Midagi ei saadeta automaatselt: kopeeri tekst ja saada see ise lapsevanemale.</p>
         {copied ? <p className="form-hint" role="status">{copied}</p> : null}
       </Modal>
+    </>
+  );
+  const actions = (
+    <div className="kokkuvote__actions">
+      <Button variant="secondary" onClick={() => { setCopied(''); setOpen('parent'); }}>Vanema aruanne</Button>
+      <Button variant="primary" onClick={() => setOpen('before')}>Enne tundi <ArrowRight size={16} /></Button>
+    </div>
+  );
+  if (top) {
+    return (
+      <section className="kokkuvote" aria-label="Õpilase profiil">
+        {subjectNote ? <p className="form-hint kokkuvote__partial">{subjectNote}</p> : null}
+        {top}
+        {actions}
+        {partial ? <p className="form-hint kokkuvote__partial">Osa andmeid jäi laadimata — pilt põhineb sellel, mis laadis.</p> : null}
+        {brain ? <BrainBlock brain={brain} evidence={evidence} hero={false} lamps={false} /> : null}
+        {difficulties}
+        <details className="pf-rest">
+          <summary>Rohkem: viis kriteeriumi, tüüpvead, viimased tunnid, kursuse tee</summary>
+          {picture}
+          {brain ? <BrainBlock brain={brain} evidence={evidence} criteria={criteriaCard} open={allCriteria} onToggle={() => setAllCriteria((v) => !v)} steps={false} /> : null}
+          {grid}
+          {growth}
+        </details>
+        {modals}
+      </section>
+    );
+  }
+  return (
+    <section className="kokkuvote" aria-label="Õpilase kokkuvõte">
+      {picture}
+      {actions}
+
+      {subjectNote ? <p className="form-hint kokkuvote__partial">{subjectNote}</p> : null}
+      {/* „Raskused · viimased 8 tundi” (owner 2026-12-13): the teacher's „Mis oli raske?” marks; nothing until one is made */}
+      {difficulties}
+      {brain ? <BrainBlock brain={brain} evidence={evidence} criteria={criteriaCard} open={allCriteria} onToggle={() => setAllCriteria((v) => !v)} /> : (
+      <div className={`kokkuvote-verdict is-${verdict.tone || 'none'}`}>
+        <div className="kokkuvote-verdict__main">
+          <p className="kokkuvote-verdict__big">{verdict.sentence}</p>
+          {evidence ? <p className="kokkuvote-verdict__evidence">{evidence}</p> : null}
+        </div>
+        {verdict.nextStep ? <div className="kokkuvote-verdict__next"><b>Järgmine samm</b>{verdict.nextStep}</div> : null}
+      </div>
+      )}
+      {partial ? <p className="form-hint kokkuvote__partial">Osa andmeid jäi laadimata — kokkuvõte põhineb sellel, mis laadis.</p> : null}
+
+      {grid}
+
+      {growth}
+      {modals}
     </section>
   );
 }

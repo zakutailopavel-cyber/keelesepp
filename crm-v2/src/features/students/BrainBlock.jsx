@@ -38,13 +38,15 @@ function Lamp({ lamp, onOpen, open }) {
 }
 
 /** brain: buildBrainSummary(); criteria: the old „Suured kriteeriumid” card, shown when a lamp is opened */
-export default function BrainBlock({ brain, evidence = '', criteria = null, open = false, onToggle = () => {} }) {
+// `hero` / `lamps` / `steps` false: „Profiil” shows its own level and skill tiles on top and the steps under them;
+// the lamps go under „Rohkem”
+export default function BrainBlock({ brain, evidence = '', criteria = null, open = false, onToggle = () => {}, hero: showHero = true, lamps: showLamps = true, steps: showSteps = true }) {
   const { hero, goal, lamps, steps, unknown, certainty, thin } = brain;
   // a thin picture has only the next lesson and the check (N4)
   const stepsTitle = steps.length === 3 ? 'Järgmised 3 sammu' : 'Järgmised sammud';
   return (
     <div className="brain">
-      <div className={`brain-hero${thin ? ' is-thin' : ''}${goal ? '' : ' no-goal'}`}>
+      {showHero ? <div className={`brain-hero${thin ? ' is-thin' : ''}${goal ? '' : ' no-goal'}`}>
         <div className="brain-hero__main">
           <p className="brain-hero__kicker">{hero.kicker}</p>
           <p className="brain-hero__big">{hero.sentence}</p>
@@ -63,9 +65,9 @@ export default function BrainBlock({ brain, evidence = '', criteria = null, open
             {goal.lines.map((line) => <p key={line} className="brain-goal__line">{line}</p>)}
           </div>
         ) : null}
-      </div>
+      </div> : null}
 
-      <section className="brain-sec" aria-label="Viis suurt kriteeriumi">
+      {showLamps ? <section className="brain-sec" aria-label="Viis suurt kriteeriumi">
         <h2>Viis suurt kriteeriumi</h2>
         <p className="brain-kick">väärtus · muutus 30 päevaga · millest see on arvutatud · kui kindel</p>
         <div className="brain-lamps">{lamps.map((lamp) => <Lamp key={lamp.key} lamp={lamp} open={open} onOpen={onToggle} />)}</div>
@@ -76,9 +78,9 @@ export default function BrainBlock({ brain, evidence = '', criteria = null, open
           <button type="button" className="brain-legend__more" onClick={onToggle} aria-expanded={open}>{open ? 'Peida 8 kriteeriumi' : 'Kõik 8 kriteeriumi'}</button>
         </div>
         {open ? criteria : null}
-      </section>
+      </section> : null}
 
-      <div className={`brain-grid${steps.length ? '' : ' is-single'}`}>
+      {showSteps ? <div className={`brain-grid${steps.length ? '' : ' is-single'}`}>
         {steps.length ? (
           <section className="brain-card" aria-label={stepsTitle}>
             <h2>{stepsTitle}</h2>
@@ -104,7 +106,7 @@ export default function BrainBlock({ brain, evidence = '', criteria = null, open
           {unknown.length ? <ul className="brain-miss">{unknown.map((u) => <li key={u.title}><i aria-hidden="true" /><span><b>{u.title}</b><span>{u.text}</span></span></li>)}</ul> : <p className="brain-empty">Kõigi viie kohta on andmeid.</p>}
           <div className="brain-relbox"><b>Kui kindel see pilt on?</b><p>{certainty}</p></div>
         </section>
-      </div>
+      </div> : null}
     </div>
   );
 }

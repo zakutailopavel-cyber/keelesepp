@@ -12,7 +12,7 @@ const DATE = (iso) => (iso ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice
 const num = (v, d = 1) => (Number.isFinite(v) ? String(Math.round(v * 10 ** d) / 10 ** d).replace('.', ',') : '—');
 const TREND = { better: ['↓ väheneb', 'is-good'], worse: ['↑ kasvab', 'is-bad'], same: ['→ sama', ''] };
 
-function Why({ why }) {
+export function Why({ why }) {
   return (
     <section className="skd-sec">
       <h3>Miks see tase{why.level ? <span className="skd-lv">{why.level}</span> : null}</h3>
@@ -31,7 +31,7 @@ function Why({ why }) {
   );
 }
 
-function Listen({ id, lesson, ms, player, listening, label }) {
+export function Listen({ id, lesson, ms, player, listening, label }) {
   if (!listening || !lesson || !canPlayAt(ms, playableSegments(lesson))) return null;
   const on = player.playingId === id;
   const play = () => (on ? player.stop() : player.play(playableSegments(lesson), ms, { id, track: 'student', lead: ERROR_LEAD_MS, length: ERROR_CLIP_MS }));
@@ -87,7 +87,7 @@ function TopicCard({ t, onShow }) {
   );
 }
 
-function ErrorList({ detail, lessons, player, listening, topic, setTopic }) {
+export function ErrorList({ detail, lessons, player, listening, topic, setTopic }) {
   const [lessonId, setLessonId] = useState('');
   const [page, setPage] = useState(1);
   const topics = detail.analysis.topics;
@@ -128,7 +128,7 @@ function ErrorList({ detail, lessons, player, listening, topic, setTopic }) {
   );
 }
 
-function LessonRows({ detail }) {
+export function LessonRows({ detail }) {
   if (!detail.rows?.length) return <section className="skd-sec"><h3>Tundide kaupa</h3><p className="skd-note">Salvestatud ja analüüsitud tunde pole.</p></section>;
   const grammar = detail.key !== 'raakimine';
   return (
@@ -149,7 +149,7 @@ function LessonRows({ detail }) {
   );
 }
 
-function Good({ detail, lessons, player, listening }) {
+export function Good({ detail, lessons, player, listening }) {
   return (
     <section className="skd-sec">
       <h3>Head laused <span className="skd-muted">{detail.good.length}</span></h3>
@@ -161,7 +161,7 @@ function Good({ detail, lessons, player, listening }) {
   );
 }
 
-function Texts({ detail }) {
+export function Texts({ detail }) {
   const [open, setOpen] = useState('');
   return (
     <section className="skd-sec">
@@ -180,7 +180,7 @@ function Texts({ detail }) {
   );
 }
 
-function Sheets({ detail }) {
+export function Sheets({ detail }) {
   const [open, setOpen] = useState('');
   return (
     <section className="skd-sec">
@@ -203,7 +203,7 @@ function Sheets({ detail }) {
   );
 }
 
-function Harjuta({ detail }) {
+export function Harjuta({ detail }) {
   if (detail.harjuta) {
     return (
       <section className="skd-sec">
