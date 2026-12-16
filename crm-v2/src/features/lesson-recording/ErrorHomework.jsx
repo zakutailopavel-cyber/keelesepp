@@ -43,7 +43,7 @@ export default function ErrorHomework({ analysis, recording, services = DEFAULT_
     try {
       let student = null;
       try { student = await services.students?.getById?.(recording.studentId); } catch { /* name and level are optional */ }
-      const result = await lib.sendErrorHomework({ rows: draft.rows, topicKey: draft.topicKey, recording, student, user, due, date: shortDate(recording.startedAt), services });
+      const result = await lib.sendErrorHomework({ rows: draft.rows, topicKey: draft.topicKey, ruleId: draft.ruleId, recording, student, user, due, date: shortDate(recording.startedAt), services });
       setSent(result);
       setDraft(null);
     } catch (failure) {
@@ -79,7 +79,7 @@ export default function ErrorHomework({ analysis, recording, services = DEFAULT_
       </li>)}</ol>
     </div> : null}
     {choices.length ? <div className="error-homework__group">
-      <h4>{draft.topicKey === 'order' ? 'Vali õige sõnajärg' : 'Vali õige vorm'} ({choices.length}){draft.topic ? ` · ${draft.topic}` : ''}</h4>
+      <h4>{draft.topicKey === 'order' ? 'Vali õige sõnajärg' : 'Vali õige vorm'} ({choices.length}){draft.rule || draft.topic ? ` · ${draft.rule || draft.topic}` : ''}</h4>
       <ol>{choices.map((row, i) => <li key={row.id} className="error-homework__row is-choice">
         <Input label="Ülesanne" value={row.q} maxLength={300} onChange={(event) => patch(row.id, { q: event.target.value })} />
         <Input label="Õige vastus" value={row.answer} maxLength={200} onChange={(event) => patch(row.id, { answer: event.target.value })} />

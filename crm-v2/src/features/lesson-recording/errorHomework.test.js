@@ -1,10 +1,10 @@
 import { vi } from 'vitest';
 import { checkDocument } from '../worksheet-studio/engine/registry.js';
 import { validateWorksheetDoc } from '../../services/firebase/worksheetDocs.js';
-import { applyErrorReview, errorKey } from './errorReview.js';
+import { TOPIC_LABEL, applyErrorReview, errorKey, errorRuleId } from './errorReview.js';
 import {
   GENERATED_MAX, GENERATED_MIN, OWN_MAX, TOTAL_MAX, buildErrorHomework, errorHomeworkDocument, generatedItems, ownRows,
-  rowProblem, sendErrorHomework, topTopic, wordDistance,
+  RULE_PRACTICE, rowProblem, sendErrorHomework, topRule, topTopic, wordDistance,
 } from './errorHomework.js';
 
 const e = (said, corrected, extra = {}) => ({ startMs: extra.startMs ?? 1000, said, corrected, kind: 'vorm', source: 'gec', ...extra });
@@ -184,5 +184,37 @@ describe('sendErrorHomework', () => {
     await expect(sendErrorHomework({ rows: [{ kind: 'fix', wrong: 'a b c', answer: 'a b d' }], recording: { id: 'x' }, user, services: fake.services })).rejects.toThrow('Õpilane puudub');
     expect(fake.save).not.toHaveBeenCalled();
     expect(fake.createFromLesson).not.toHaveBeenCalled();
+  });
+});
+
+describe('P1: the precise rule of the errors (owner 2026-12-16)', () => {
+  const tahan = { said: 'ma tahan ostma uue telefoni', corrected: 'ma tahan osta uue telefoni', kind: 'vorm', startMs: 1000 };
+  const tahan2 = { said: 'ta tahab sõitma Tartusse homme', corrected: 'ta tahab sõita Tartusse homme', kind: 'vorm', startMs: 2000 };
+  it('errorRuleId names the rule of a sure correction, none for an unsure one', () => {
+    expect(errorRuleId(tahan)).toBe('tahan-hakkan');
+    expect(errorRuleId({ ...tahan, unsure: true })).toBe('');
+    expect(errorRuleId({ said: 'x' })).toBe('');
+  });
+  it('a tahan + ma-vorm error gets tahan + da-vorm practice, not olema / lihtminevik', () => {
+    const draft = buildErrorHomework({ analysis: { errors: [tahan, tahan2] }, seed: 's' });
+    expect(draft.topicKey).toBe('verb');
+    expect(draft.ruleId).toBe('tahan-hakkan');
+    expect(draft.rule).toBeTruthy();
+    const generated = draft.rows.filter((r) => r.kind === 'choice');
+    expect(generated.length).toBeGreaterThanOrEqual(GENERATED_MIN);
+    expect(generated.every((r) => /(da|ta|a)$/.test(r.answer))).toBe(true);
+    const doc = errorHomeworkDocument({ rows: draft.rows, topicKey: draft.topicKey, ruleId: draft.ruleId });
+    expect(doc.meta.ruleId).toBe('tahan-hakkan');
+    expect(doc.meta.goals.g_topic).toBe(TOPIC_LABEL.verb);
+    expect(doc.blocks.find((b) => b.type === 'choice').data.instruction).toBe(draft.rule);
+  });
+  it('without a known rule the topic practice stays as before', () => {
+    expect(topRule([{ said: 'see on hea', corrected: 'see on hea', kind: 'vorm' }])).toBe('');
+    expect(generatedItems({ topicKey: 'cases', seed: 's' }).length).toBeGreaterThanOrEqual(GENERATED_MIN);
+  });
+  it('every mapped generator point gives items', () => {
+    for (const [rule, point] of Object.entries(RULE_PRACTICE)) {
+      expect(generatedItems({ ruleId: rule, seed: 's' }).length, `${rule} → ${point}`).toBeGreaterThanOrEqual(GENERATED_MIN);
+    }
   });
 });

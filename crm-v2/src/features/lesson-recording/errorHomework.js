@@ -10,7 +10,8 @@ import { createBlock } from '../worksheet-studio/engine/registry.js';
 import { newDocument } from '../worksheet-studio/engine/schema.js';
 import { generatePatternSentences } from '../worksheet-generator/patterns/engine.js';
 import { inflect, lexeme, lexemesWithTags, placeForms } from '../worksheet-generator/lexicon/index.js';
-import { TOPIC_LABEL, errorTopicKeys } from './errorReview.js';
+import { TOPIC_LABEL, errorRuleId, errorTopicKeys } from './errorReview.js';
+import { ruleById } from '../grammar-rules/rules.js';
 import { countableErrors, isUnsureError } from './countableErrors.js';
 
 export const OWN_MIN = 4;
@@ -90,6 +91,31 @@ export function topTopic(analysis = {}) {
   return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
 }
 
+// P1 (owner 2026-12-16): the practice follows the precise rule of the learner's errors, not only the coarse topic —
+// „tahan ostma → tahan osta” (topic „verb”) used to get olema + lihtminevik items; now it gets tahan + da-vorm items.
+// catalogue rule (grammar-rules/catalogue.js) → generator grammar point (worksheet-generator/patterns) or 'order'
+export const RULE_PRACTICE = {
+  'olema-olevik-eitus': 'olema-present', poorded: 'olema-present',
+  kohakaanded: 'local-cases', 'kohakaanded-sees': 'local-cases', 'kohakaanded-peal': 'surface-local', kohanimed: 'local-cases',
+  'kaskiv-koneviis': 'imperative', 'osastav-kogused': 'numeral-partitive', arvsonad: 'numeral-partitive',
+  modaalverbid: 'modal-verbs', meeldima: 'meeldima', vordlusaste: 'comparison', vordlemine: 'comparison',
+  lihtminevik: 'past-simple', 'lihtminevik-si': 'past-simple', 'lihtminevik-i': 'past-simple', 'eitus-minevikus': 'past-simple',
+  'tahan-hakkan': 'infinitive-want', 'ma-da-tegevusnimi': 'infinitive-want', tulevik: 'future-present',
+  omastav: 'genitive-possession', sihitis: 'partitive-object', uhildumine: 'adjective-agreement',
+  sonajarg: 'order', 'sonajarg-infostruktuur': 'order',
+};
+
+// the most frequent rule among the sure errors of the topic (any topic when none is given); '' when none is known
+export function topRule(errors = [], topicKey = '') {
+  const counts = {};
+  for (const e of countableErrors(errors)) {
+    if (topicKey && !errorTopicKeys(e).includes(topicKey)) continue;
+    const rule = errorRuleId(e);
+    if (rule) counts[rule] = (counts[rule] || 0) + 1;
+  }
+  return Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] || '';
+}
+
 // ── controlled items from the lexicon (no AI, no network) ──
 function seeded(seed) {
   let h = 2166136261;
@@ -147,23 +173,31 @@ function orderItems(count, random) {
   return out;
 }
 
-// items for one topic; [] when the generator has nothing for it (missing / extra / vocab)
-export function generatedItems({ topicKey = '', errors = [], count = GENERATED_MAX, seed = 'lesson' } = {}) {
+// the coarse topic's practice (before P1 the only one)
+function topicItems({ topicKey, text, count, seed, random }) {
+  if (topicKey === 'cases') return fromPatterns('local-cases', count, seed);
+  if (topicKey === 'order') return orderItems(count, random);
+  if (topicKey === 'verb') return [...fromPatterns('olema-present', Math.ceil(count / 2), seed), ...fromPatterns('past-simple', Math.floor(count / 2), seed)];
+  if (topicKey !== 'form') return [];
+  // the constructions the learner really missed come first: koos + kaasaütlev, palju + osastav
+  const koos = /\bkoos\b/.test(text);
+  const palju = /\b(palju|vähe|mitu)\b/.test(text);
+  let items = [];
+  if (koos && palju) items = [...koosItems(Math.ceil(count / 2), random), ...paljuItems(Math.floor(count / 2), random)];
+  else if (koos) items = koosItems(count, random);
+  else if (palju) items = paljuItems(count, random);
+  if (items.length < GENERATED_MIN) items = [...items, ...fromPatterns('partitive-object', count - items.length, seed)];
+  return items;
+}
+
+// items for one topic; [] when the generator has nothing for it (missing / extra / vocab). With a known rule
+// (`ruleId`, P1) the rule's own practice comes first; too few items → the topic's practice as before.
+export function generatedItems({ topicKey = '', ruleId = '', errors = [], count = GENERATED_MAX, seed = 'lesson' } = {}) {
   const random = seeded(`${seed}:${topicKey}`);
   const text = errors.map((e) => words(`${e.said} ${e.corrected}`).join(' ')).join(' ');
-  let items = [];
-  if (topicKey === 'cases') items = fromPatterns('local-cases', count, seed);
-  else if (topicKey === 'order') items = orderItems(count, random);
-  else if (topicKey === 'verb') items = [...fromPatterns('olema-present', Math.ceil(count / 2), seed), ...fromPatterns('past-simple', Math.floor(count / 2), seed)];
-  else if (topicKey === 'form') {
-    // the constructions the learner really missed come first: koos + kaasaütlev, palju + osastav
-    const koos = /\bkoos\b/.test(text);
-    const palju = /\b(palju|vähe|mitu)\b/.test(text);
-    if (koos && palju) items = [...koosItems(Math.ceil(count / 2), random), ...paljuItems(Math.floor(count / 2), random)];
-    else if (koos) items = koosItems(count, random);
-    else if (palju) items = paljuItems(count, random);
-    if (items.length < GENERATED_MIN) items = [...items, ...fromPatterns('partitive-object', count - items.length, seed)];
-  }
+  const practice = RULE_PRACTICE[ruleId];
+  let items = practice === 'order' ? orderItems(count, random) : practice ? fromPatterns(practice, count, seed) : [];
+  if (items.length < GENERATED_MIN) items = topicItems({ topicKey, text, count, seed, random });
   const answers = new Set();
   return items.filter((item) => !answers.has(item.answer) && answers.add(item.answer)).slice(0, count)
     .map((item, i) => ({ ...item, id: id('gen', i), topic: topicKey }));
@@ -175,11 +209,12 @@ export function buildErrorHomework({ analysis = {}, seed = 'lesson' } = {}) {
   const dismissed = Array.isArray(analysis?.dismissedErrors) ? analysis.dismissedErrors : [];
   const topicKey = topTopic(analysis);
   const usable = errors.filter((e) => !rowProblem(e));
-  let generated = generatedItems({ topicKey, errors: usable, seed });
+  const ruleId = topRule(errors, topicKey);
+  let generated = generatedItems({ topicKey, ruleId, errors: usable, seed });
   if (generated.length < GENERATED_MIN) generated = [];
   const own = ownRows({ errors, dismissed, topicKey, max: generated.length ? OWN_MAX : TOTAL_MAX });
   if (!own.length && !generated.length) return null;
-  return { topicKey, topic: TOPIC_LABEL[topicKey] || '', rows: [...own, ...generated] };
+  return { topicKey, topic: TOPIC_LABEL[topicKey] || '', ruleId, rule: ruleById(ruleId)?.title || '', rows: [...own, ...generated] };
 }
 
 const rowsOf = (rows, kind) => rows.filter((r) => r.kind === kind);
@@ -189,7 +224,8 @@ export const rowReady = (row) => (row.kind === 'fix' ? Boolean(String(row.wrong)
   : Boolean(String(row.q).trim() && String(row.answer).trim() && (row.wrong || []).filter((w) => String(w).trim()).length));
 
 // The worksheet the student gets: „Paranda lause” (errorfix) + „Vali õige …” (choice), both scored by the engine.
-export function errorHomeworkDocument({ rows = [], topicKey = '', studentName = '', date = '', level = '' } = {}) {
+export function errorHomeworkDocument({ rows = [], topicKey = '', ruleId = '', studentName = '', date = '', level = '' } = {}) {
+  const rule = ruleById(ruleId);
   const ready = rows.filter(rowReady);
   if (!ready.length) return null;
   const doc = newDocument();
@@ -206,13 +242,15 @@ export function errorHomeworkDocument({ rows = [], topicKey = '', studentName = 
   const choices = rowsOf(ready, 'choice');
   if (choices.length) {
     const block = createBlock('choice');
-    block.data = { ...block.data, title: topicKey === 'order' ? 'Vali õige sõnajärg.' : 'Vali õige vorm.', instruction: TOPIC_LABEL[topicKey] || '',
+    block.data = { ...block.data, title: topicKey === 'order' ? 'Vali õige sõnajärg.' : 'Vali õige vorm.', instruction: rule?.title || TOPIC_LABEL[topicKey] || '',
       questions: choices.map((r) => ({ q: String(r.q).trim(), options: choiceOptions({ ...r, wrong: r.wrong.map((w) => String(w).trim()).filter(Boolean) }) })) };
     block.goal = 'g_topic';
     goals.g_topic = TOPIC_LABEL[topicKey] || 'Harjutan tunni teemat';
     blocks.push(block);
   }
-  doc.meta = { ...doc.meta, title: `Kodutöö tunnist${date ? ` ${date}` : ''}`, subtitle: [studentName, TOPIC_LABEL[topicKey]].filter(Boolean).join(' · ') || 'Sinu vead tunnist', ...(level ? { level } : {}), goals };
+  // goals.g_topic stays the coarse topic label: skillDetail links „Kodutöö vigadest” sheets to a topic by it; the rule
+  // goes beside it (meta.ruleId) for the learner's rule card and later checks
+  doc.meta = { ...doc.meta, title: `Kodutöö tunnist${date ? ` ${date}` : ''}`, subtitle: [studentName, rule?.title || TOPIC_LABEL[topicKey]].filter(Boolean).join(' · ') || 'Sinu vead tunnist', ...(level ? { level } : {}), ...(rule ? { ruleId: rule.id } : {}), goals };
   doc.blocks = blocks;
   return doc;
 }
@@ -225,11 +263,11 @@ const SUBJECT = { en: 'Inglise keel', et: 'Eesti keel' };
 //      the assignment keeps `origin: 'lesson-errors'`, `sourceRecordingId`, `sourceInvitationId`;
 //   2. a homework task pointing at it (homework.createFromLesson, source 'lesson-errors', `recordingId`), which also
 //      gives the assignment its due date and is marked done when the sheet is submitted.
-export async function sendErrorHomework({ rows, topicKey = '', recording, student = null, user, due = '', date = '', services }) {
+export async function sendErrorHomework({ rows, topicKey = '', ruleId = '', recording, student = null, user, due = '', date = '', services }) {
   if (!recording?.studentId) throw new Error('Õpilane puudub.');
   if (!user?.uid) throw new Error('Logi uuesti sisse.');
   const learner = { id: recording.studentId, name: student?.name || recording.studentName || '', subject: student?.subject || SUBJECT[recording.language] || SUBJECT.et, level: student?.level || '' };
-  const document = errorHomeworkDocument({ rows, topicKey, studentName: learner.name, date, level: learner.level });
+  const document = errorHomeworkDocument({ rows, topicKey, ruleId, studentName: learner.name, date, level: learner.level });
   if (!document) throw new Error('Lisa vähemalt üks täidetud rida.');
   document.meta.subject = learner.subject;
   const saved = await services.worksheets.forStudent(learner).save({

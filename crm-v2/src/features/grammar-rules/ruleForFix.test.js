@@ -45,3 +45,29 @@ describe('ruleForFix', () => {
     expect(rule.scheme).toMatch(/\.png$/);
   });
 });
+
+describe('ruleForFix — false rules seen on lesson recordings (prod check 2026-12-16)', () => {
+  const id = (a, b) => ruleForFix(a, b)?.id || '';
+  it('another word or form is not a case', () => {
+    expect(id('Aga see on nii tähtega.', 'Aga see on nii tähtis.')).toBe('');
+    expect(id('Päris on.', 'Päriselt on.')).toBe('');
+    expect(id('Väga ammu töötada.', 'Väga ammu töötas.')).toBe('');
+    expect(id('Lillede uur lõhn.', 'Lille uur lõhn.')).toBe('');
+  });
+  it('a case swap on the same base still is one', () => {
+    expect(id('Ma olen siin Aafrikasse.', 'Ma olen siin Aafrikas.')).toMatch(/kohanimed|kohakaanded/);
+    expect(id('Muuseumi ei ole ainult vanu.', 'Muuseumis ei ole ainult vanu.')).toBe('kohakaanded');
+    expect(id('Ma elan linn.', 'Ma elan linnas.')).toBe('kohakaanded');
+    expect(id('Ma lähen sõbrale külla ema.', 'Ma lähen sõbrale külla emale.')).toBe('kohakaanded-peal');
+  });
+  it('a plural noun or a participle is not a verb person; a pronoun makes it one', () => {
+    expect(id('Eesti probleeme.', 'Eesti probleemid.')).toBe('');
+    expect(id('Te praegu olete suunud.', 'Te olete praegu suunatud.')).not.toBe('poorded');
+    expect(id('Sa saan aru.', 'Sa saad aru.')).toBe('poorded');
+    expect(id('Nad kasvab siin.', 'Nad kasvavad siin.')).toBe('poorded');
+  });
+  it('a negative sentence: the verb after „ei” is not the object; a partitive adding -a is not -ga/-ta', () => {
+    expect(id('Ei liiku.', 'Ei liigu.')).not.toBe('sihitis');
+    expect(id('Planeerida oma vaba aeg.', 'Planeerida oma vaba aega.')).not.toBe('ilmautlev-kaasautlev');
+  });
+});
