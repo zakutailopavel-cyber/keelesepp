@@ -20,6 +20,7 @@ import { LEVELS, levelPercent } from './levelPercent.js';
 import { receptiveLevels } from './receptiveLevel.js';
 import { receptiveBlocks, receptiveObservations } from './receptiveEvidence.js';
 import { ANCHORS as WRITING_ANCHORS, MIDS, MIN_TEXT_WORDS, textScore, writingLevel, writingTexts } from './writingLevel.js';
+import { freeTexts, sheetErrorItems } from './sheetErrors.js';
 
 export const DETAIL_SKILLS = ['kuulamine', 'lugemine', 'kirjutamine', 'raakimine', 'grammatika', 'sonavara'];
 export const DETAIL_LABEL = { kuulamine: 'Kuulamine', lugemine: 'Lugemine', kirjutamine: 'Kirjutamine', raakimine: 'Rääkimine', grammatika: 'Grammatika', sonavara: 'Sõnavara' };
@@ -361,7 +362,8 @@ export function skillDetail(key, { assignments = [], recordings = [], words: car
   }
   if (key === 'kirjutamine') {
     const writing = writingLevel(assignments, { at });
-    return { ...base, why: writingWhy(writing), texts: writingRows(assignments) };
+    // + the sheets (owner 2026-12-16, Profiil PR 2): the free written answers and the mistakes the learner WROTE
+    return { ...base, why: writingWhy(writing), texts: writingRows(assignments), free: freeTexts(assignments), sheetErrors: sheetErrorItems(assignments).filter((e) => e.typed) };
   }
   const lessons = lessonsOf(recordings);
   const all = errorItems(lessons);
@@ -378,7 +380,7 @@ export function skillDetail(key, { assignments = [], recordings = [], words: car
     const grammarRows = rows.map((l) => ({ ...l, count: errors.filter((e) => e.lessonId === l.id).length }));
     const why = speechWhy(speech, ['sub', 'cas', 'ten', 'err']);
     return { ...base, why: { ...why, level: null, note: `Grammatika taset eraldi ei arvutata: need arvud on kõne taseme osad. ${why.note}` }, rows: grammarRows, errors,
-      analysis: topicAnalysis(lessons, errors, { assignments, practice, keys: GRAMMAR_TOPICS }), harjuta };
+      analysis: topicAnalysis(lessons, errors, { assignments, practice, keys: GRAMMAR_TOPICS }), harjuta, sheetErrors: sheetErrorItems(assignments) };
   }
   // sõnavara
   const errors = all.filter((e) => e.topics.some((t) => VOCAB_TOPICS.includes(t)));

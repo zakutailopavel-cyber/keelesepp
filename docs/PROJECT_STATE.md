@@ -1,3 +1,12 @@
+## 2026-12-16 — „Profiil” PR 2/3: Kirjutamine ja Grammatika ka töölehtede vigadest (agent/profiil-kirjutamine)
+
+- Main kontrollitud: c941a3f (2026-12-15). Haru `agent/profiil-kirjutamine` (PR 1 haru `agent/profiil-one-tab` peal), draft-PR. Omanik 2026-12-16 („Делай”, kolm PR-i).
+- Tehtud: `learner/sheetErrors.js` (+ test) loeb tehtud eesti keele lehtede automaatkontrolli vead („kirjutas → õige”, reegli kaupa) ja vabad kirjalikud vastused; osaoskuse leht näitab neid Kirjutamises (kirjutatud vastused + „Kirjutamisülesanded töölehtedel” õpetaja tagasisidega) ja Grammatikas (kõik). Inglise lehed jäävad välja. Lab `?view=pilt` sai 2 väljamõeldud lehte. Leping: `docs/KEELEPROFIIL.md`.
+- Kontrollid: `vitest run src/features/students src/features/learner src/features/lesson-recording` → 105 faili, 843 testi läbi; eslint 0 viga; `vite build` õnnestus; Playwright 390 labis — konsoolivigu 0, horisontaalset kerimist 0. Prod-andmetel (ainult lugemine, 5 õpilast) kontrollitud rühmitust: ingliskeelsed vead enam ei segune.
+- Andmed/reeglid: midagi uut ei kirjutata; rules/functions muutmata.
+- Piirangud: reegli valik tuleb `ruleForFix`-ist (nt „lamp → lampi” läheb „-ga/-ta” alla, pikad lauseparandused „Sõnajärje” alla) — eraldi parandus.
+- Järgmine ohutu samm: PR 3 — lugemine küsimuste kaupa.
+
 ## 2026-12-16 — „Profiil”: Kokkuvõte + Keeleprofiil üheks vaheleheks, osaoskuse leht vigade ja tugevustega (agent/profiil-one-tab)
 
 - Main kontrollitud: c941a3f (2026-12-15). Haru `agent/profiil-one-tab`, draft-PR. Roll arendaja. Omanik 2026-12-16 („Делай” maketile): kaks vahelehte olid sisult samad ja vastuolulised (B1 · 60 % vs B1−), õpetaja ei näinud vigu ega tugevusi osaoskuse kaupa.
