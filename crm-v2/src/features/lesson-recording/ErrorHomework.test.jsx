@@ -37,7 +37,7 @@ describe('ErrorHomework', () => {
     fireEvent.click(screen.getByRole('button', { name: /Koosta kodutöö vigadest/ }));
     expect(await screen.findByText(/Õpilane ei näe seda enne/)).toBeInTheDocument();
     expect(screen.getByText(/Paranda lause \(4\)/)).toBeInTheDocument(); // the teacher's own line is not a row
-    expect(screen.getByText(/Vali õige vorm \(\d\) · Kohakäänded/)).toBeInTheDocument();
+    expect(screen.getByText(/Vali õige vorm \(\d\) · Kohanimede käänamine/)).toBeInTheDocument();
     expect(screen.getAllByLabelText('Õpilase lause').map((input) => input.value)).toContain('Ta elab Tartu ja töötab koolis.');
     expect(fake.save).not.toHaveBeenCalled();
     expect(fake.createFromLesson).not.toHaveBeenCalled();

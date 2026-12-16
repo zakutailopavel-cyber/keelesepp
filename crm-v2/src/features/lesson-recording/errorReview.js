@@ -8,6 +8,8 @@
 // worksheet. Dismissed errors are left out there and the topic counts (`focus`) are counted again without them —
 // and without the unsure ones („kontrolli salvestisest”, countableErrors.js), which stay in the list for the teacher.
 import { countableErrors, isUnsureError } from './countableErrors.js';
+import { ruleForFix } from '../grammar-rules/ruleForFix.js';
+import { isSmallRepair } from './correctionNoise.js';
 
 // a short stable id of one flagged error in its lesson (its time, what was said, the correction)
 export function errorKey(error = {}) {
@@ -57,6 +59,26 @@ function sameWord(w, x) {
 }
 const CASE_END = /(sse|kku|st|lt|le|ks|ga|ni|na|ta|s|l)$/;
 const VERB_END = /(ma|da|ta|n|b|d|me|te|vad|sin|sid|si|s)$/;
+// The catalogue rule of one sure correction (P1, owner 2026-12-16): ruleForFix reads what changed („ostma → osta”
+// after „tahan” → „tahan + da-vorm”). The topic keys above stay the coarse buckets every count uses; the rule is the
+// precise name the teacher sees and the homework practises. An unsure line (misheard) gets no rule.
+// Speech is noisy (ASR + model rewrites; prod check 2026-12-16: about half of the raw rule guesses on lesson errors
+// were wrong), so a rule is named only when (1) the correction is a small sure repair (isSmallRepair — the same test
+// that lets „õige” show) and (2) the rule belongs to the error's own coarse topic (a case rule for a case error, a
+// verb rule for a verb error, a word-order rule for a word-order error). Otherwise no rule: better none than a wrong one.
+const NOUN = ['kohakaanded', 'kohakaanded-sees', 'kohakaanded-peal', 'kohanimed', 'ilmautlev-kaasautlev', 'lyhike-sisseutlev', 'omastav',
+  'osastav-kogused', 'mitmuse-omastav', 'mitmuse-osastav', 'nimetav-mitmus', 'sihitis', 'rektsioon', 'uhildumine', 'neliteist-kaanet', 'arvsonad', 'astmevaheldus'];
+const VERB = ['poorded', 'olema-olevik-eitus', 'lihtminevik', 'lihtminevik-si', 'lihtminevik-i', 'eitus-minevikus', 'tingiv-koneviis', 'taisminevik',
+  'enneminevik', 'tahan-hakkan', 'ma-da-tegevusnimi', 'ma-tegevusnime-vormid', 'modaalverbid', 'kaskiv-koneviis', 'tulevik', 'umbisikuline',
+  'isikuline-umbisikuline', 'meeldima', 'des-vorm', 'olev-saav', 'ajavormid-tekstis'];
+const RULE_TOPICS = { cases: NOUN, form: NOUN, verb: VERB, order: ['sonajarg', 'sonajarg-infostruktuur'] };
+export function errorRuleId(e = {}) {
+  if (!e?.said || !e?.corrected || isUnsureError(e) || !isSmallRepair(e.said, e.corrected)) return '';
+  let id = '';
+  try { id = ruleForFix(e.said, e.corrected)?.id || ''; } catch { return ''; }
+  return id && errorTopicKeys(e).some((key) => RULE_TOPICS[key]?.includes(id)) ? id : '';
+}
+
 export function errorTopicKeys(e = {}) {
   const keys = new Set();
   const kind = String(e.kind || '');

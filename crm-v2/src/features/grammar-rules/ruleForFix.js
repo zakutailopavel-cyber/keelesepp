@@ -24,6 +24,12 @@ function sameWord(a, b) {
   return n >= 3 || (n >= 2 && Math.min(a.length, b.length) <= 4);
 }
 
+// the corrected word keeps the said word's base and only adds or swaps an ending of `end` letters (+1 for a stem vowel)
+const CASE_END = /(sse|st|s|le|lt|l|ga|ta|ni|na|ks)$/;
+// a case swap keeps the word's base: the said form is the start of the corrected one (Tartu → Tartus, poe → poest),
+// or one case ending replaces another on the same base (Aafrikasse → Aafrikas, riigil → riigis). „tähtega → tähtis”,
+// „päris → päriselt”, „töötada → töötas” are other words or forms, not a case (prod check of lesson errors 2026-12-16)
+const intact = (from, to, end, vowel = 1) => (to.startsWith(from) && to.length - from.length <= end + vowel) || (CASE_END.test(from) && stemOf(from, to) >= to.length - end);
 // the changed word pairs (said → corrected) by position in a word diff (LCS)
 function changes(said, corrected) {
   const a = plain(words(said));
@@ -51,6 +57,7 @@ const QUESTION = /^(kus|kuhu|kust|millal|miks|kuidas|kes|mis|mida|mille|kelle|mi
 const MA_VERBS = /^(hakka|hakkan|hakkad|hakkab|hakkame|hakkate|hakkavad|hakkasin|hakkas|pea|pean|pead|peab|peame|peate|peavad|pidin|pidi|lähe|lähen|lähed|läheb|läheme|lähete|lähevad|läksin|läks|tule|tulen|tuled|tuleb|tuleme|tulete|tulevad|tulin|tuli|mine|minge)$/;
 const MODALS = /^(saan|saad|saab|saame|saate|saavad|võin|võid|võib|võime|võite|võivad|tohin|tohid|tohib|tohime|tohite|tohivad|pean|pead|peab|peame|peate|peavad|ei)$/;
 const PERSON_END = /(n|d|b|me|te|vad)$/;
+const PRONOUN = /^(ma|mina|sa|sina|ta|tema|me|meie|te|teie|nad|nemad)$/;
 
 const ids = { match: ([id]) => ruleById(id) };
 
@@ -108,14 +115,21 @@ export function ruleForFix(said, corrected) {
     if (/(nud|nd)$/.test(to) && /^(oli|olid|olin)$/.test(before)) return 'enneminevik';
     if (/(nud|nd)$/.test(to) && /^(on|olen|oled|oleme|olete)$/.test(before)) return 'taisminevik';
     if ((/(sin|sid|sime|site)$/.test(to) && /(n|d|me|te)$/.test(from)) || (/s$/.test(to) && /b$/.test(from))) return 'lihtminevik';
-    if (NUMBERS.test(before) || QUANTITY.test(before)) return 'osastav-kogused';
-    if (hasA(/^ei$/) && hasB(/^ei$/)) return 'sihitis';
-    if (/(sse)$/.test(to)) return 'kohakaanded-sees';
-    if (/(le|lt)$/.test(to) && !/(le|lt)$/.test(from)) return 'kohakaanded-peal';
-    if (/(ga|ta)$/.test(to) && !/(ga|ta)$/.test(from) && /(ga|ta)$/.test(to)) return 'ilmautlev-kaasautlev';
+    if ((NUMBERS.test(before) || QUANTITY.test(before)) && !/ga$/.test(to)) return 'osastav-kogused';
+    // the object of a negative sentence: a noun after „ei …” (not the verb right after „ei”, not a case ending)
+    if (hasA(/^ei$/) && hasB(/^ei$/) && before !== 'ei' && !/(s|st|sse|le|l|lt|ga|ta|ni|na|ks)$/.test(to)) return 'sihitis';
+    // a case ending only when the word's base stays (Tartu → Tartus, kooli → koolis); „tähtega → tähtis”, „päris →
+    // päriselt” are other words, not a case (prod check of lesson errors 2026-12-16)
+    if (/(sse)$/.test(to) && intact(from, to, 3)) return 'kohakaanded-sees';
+    if (/(le|lt)$/.test(to) && !/(le|lt)$/.test(from) && intact(from, to, 2, 0)) return 'kohakaanded-peal';
+    // not a partitive that only adds -a („aeg → aega”)
+    if (/(ga|ta)$/.test(to) && !/(ga|ta)$/.test(from) && to !== `${from}a`) return 'ilmautlev-kaasautlev';
     if (/(na|ks)$/.test(to) && /^(töötab|töötan|töötad|sai|saab|saan|on|olin|oli|elasin)$/.test(before)) return 'olev-saav';
-    if (/(s|st)$/.test(to) && !/(s|st)$/.test(from)) return 'kohakaanded';
-    if (PERSON_END.test(to) && PERSON_END.test(from) && stemOf(from, to) >= 3) return 'poorded';
+    if (/(s|st)$/.test(to) && !/(s|st)$/.test(from) && intact(from, to, /st$/.test(to) ? 2 : 1)) return 'kohakaanded';
+    // a person ending only with a person word in the sentence (sa saad, nad kasvavad): a plural or partitive noun
+    // ending in -d / -id („probleemid”, „kodutöid”) and a participle („suunatud”) are not a verb's person
+    if (PERSON_END.test(to) && PERSON_END.test(from) && stemOf(from, to) >= 3 && !/(id|tud|dud|nud)$/.test(to)
+      && b.some((w) => PRONOUN.test(w))) return 'poorded';
     return null;
   });
   // agreement: two neighbouring words corrected to the same ending
