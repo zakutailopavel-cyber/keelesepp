@@ -1,3 +1,12 @@
+## 2026-12-16 — P1: täpne grammatikareegel tunnivigadele + kodutöö harjutused reegli järgi (agent/error-rule-p1)
+
+- Main kontrollitud: c941a3f (2026-12-15). Haru `agent/error-rule-p1`, draft-PR. Omanik 2026-12-16 („Делай” plaanile `docs/review/pedagogika-plaan.md`, ei ole repos): Astra pedagoogika ettepaneku 4-nädalase piloodi 1. samm.
+- Probleem: „tahan ostma → tahan osta” sai ainult üldteema „verb” ja „Koosta kodutöö vigadest” andis olema + lihtmineviku harjutused; täpne reegel (`ruleForFix`) tunnivigadele ei jõudnud.
+- Tehtud: `errorReview.errorRuleId` (reegel ainult väikesel kindlal parandusel ja ainult vea enda teema reeglina); `TranscriptView` näitab vea all „Reegel: …” (olemasolev `FixRule`); `errorHomework.topRule` + `RULE_PRACTICE` — generaatori harjutused reegli järgi, puudumisel nagu enne; lehe `meta.ruleId`, plokijuhis = reegel, `goals.g_topic` muutmata. `ruleForFix` täpsemaks: kääne ainult sama sõnatüve korral, isikulõpp ainult asesõnaga lauses (mitte -id/-tud/-nud), eituse sihitis mitte „ei” järel olev tegusõna, „aeg → aega” mitte -ga/-ta. Leping: `docs/LESSON_RECORDING.md` p 7.
+- Kontrollid: `npx vitest run` (kogu crm-v2) → 788 faili läbi / 1 vahele, 7088 testi läbi / 13 vahele; eslint 0 viga; `vite build` õnnestus. Prod (ainult lugemine, 60 viimast salvestist): 333 kindlat viga → 40 saab reegli, käsitsi vaadates peaaegu kõik õiged (enne piiranguid 101, umbes pooled valed).
+- Andmed/reeglid: midagi uut ei kirjutata (ainult saadetava lehe `meta.ruleId`); rules/functions muutmata, deploy'd pole vaja. `ruleForFix` muutus mõjutab ka „Minu vead”, tekstianalüüsi ja Kokkuvõtte tüüpvigu (vähem valesid reegleid).
+- Piirangud: reegli saab ~12 % kõnevigadest — ülejäänud jäävad üldteemaks (parem kui vale reegel). Mac'i `petPractice` (Harjuta) reeglit veel ei kasuta (P4).
+- Järgmine ohutu samm: P2+P3 makett (õpetaja „＋ Tähelepanek” ja eesmärk „Enne tundi”), omaniku „ok” järel ehitus.
 ## 2026-12-16 — „Profiil” PR 2/3: Kirjutamine ja Grammatika ka töölehtede vigadest (agent/profiil-kirjutamine)
 
 - Main kontrollitud: c941a3f (2026-12-15). Haru `agent/profiil-kirjutamine` (PR 1 haru `agent/profiil-one-tab` peal), draft-PR. Omanik 2026-12-16 („Делай”, kolm PR-i).

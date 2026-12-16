@@ -124,6 +124,14 @@ with local models (`tools/lesson-transcriber/analysis.js`: TartuNLP GEC for the 
    `origin: 'lesson-errors'`, `sourceRecordingId`, `sourceInvitationId`) and `homework.createFromLesson` (task „Tee
    tööleht „…””, `worksheetAssignmentId`, `source: 'lesson-errors'`, `recordingId`; the homework list shows „Tunni
    vigadest”). Scoring (errorfix + choice), review and the student's cabinet are unchanged. No rules change.
+   **Precise rule (P1, 2026-12-16):** `errorReview.errorRuleId(e)` names the catalogue rule of a lesson error
+   (`grammar-rules/ruleForFix`) only when the correction is a small sure repair (`isSmallRepair`), not unsure, and the
+   rule belongs to the error's coarse topic (case rule ↔ cases/form, verb rule ↔ verb, word-order rule ↔ order). The
+   transcript shows it under the error („Reegel: …” → rule card). The homework's generated items follow the topic's
+   most frequent rule (`errorHomework.topRule`, `RULE_PRACTICE` rule → generator point; too few items → the topic's
+   practice as before); the sheet gets `meta.ruleId` and the rule as the choice block's instruction, `goals.g_topic`
+   stays the topic label (skillDetail links by it). Prod check on the last 60 recordings (read only): 333 sure
+   errors, 40 get a rule, nearly all right (before the guards 101, about half wrong).
 
 Failed re-analysis (SYSTEM_MAP fix 9, 2026-12-10, `analysis.js` `failedAnalysisUpdate`): when a recording already has
 an analysis with a result (errors / summary / profile, e.g. of an older `ANALYSIS_VERSION`) and the new run fails, the

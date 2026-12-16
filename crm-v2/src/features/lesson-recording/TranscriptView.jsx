@@ -8,7 +8,8 @@ import { cardsFromErrors, focusTopics, homeworkFromAnalysis, parentNoteFromAnaly
 import { lessonSummariesService } from '../../services/firebase/lessonSummaries.js';
 import { Badge, Button, Card, EmptyState, Input, Modal, LoadingState } from '../../components/ui/index.js';
 import { RECORDING_STATUS, lessonRecordingsService } from '../../services/firebase/lessonRecordings.js';
-import { applyErrorReview, errorKey } from './errorReview.js';
+import { applyErrorReview, errorKey, errorRuleId } from './errorReview.js';
+import FixRule from '../grammar-rules/FixRule.jsx';
 import { ERROR_CLIP_MS, ERROR_LEAD_MS, canPlayAt, playableSegments, useClipPlayer } from './recordingAudio.js';
 import { lessonAnalysis, wordDiff } from './lessonTimeline.js';
 import { analysisStatus, useTranscriberStatus } from './transcriberStatus.js';
@@ -135,6 +136,8 @@ function LearnerErrors({ errors, dismissed = [], onDismiss = null, onRestore = n
             {on ? <Square size={11} aria-hidden="true" /> : <Play size={11} aria-hidden="true" />}{on ? 'Peata' : 'Kuula'}</button> : null}
           {unsure && onConfirm && asking !== key ? <button type="button" className="lesson-ai__notanerror" title="Kuulasin üle: see on õpilase viga" disabled={busy === key} onClick={() => act(key, () => onConfirm(e))}>Viga</button> : null}
           {onDismiss && asking !== key ? <button type="button" className="lesson-ai__notanerror" title="Mudel eksis: see ei ole õpilase viga" onClick={() => { setAsking(key); setReason(''); }}>Pole viga</button> : null}</span>
+        {/* the precise rule of a sure correction (P1, 2026-12-16): „Reegel: …” opens the rule card */}
+        <FixRule ruleId={errorRuleId(e)} />
         {asking === key ? <div className="lesson-ai__dismiss-form">
           <Input id={`dismiss-reason-${key}`} label="Põhjus (valikuline)" value={reason} maxLength={200} onChange={(event) => setReason(event.target.value)} placeholder="nt õige vorm, kõnetuvastuse viga" />
           <Button variant="secondary" loading={busy === key} onClick={() => act(key, () => onDismiss(e, reason))}>Kinnita „Pole viga”</Button>
