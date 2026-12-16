@@ -90,7 +90,7 @@ describe('LessonDetailModal: the lesson text', () => {
     expect(top.querySelector('[data-light="sheet"]')).toHaveClass('is-green');
     expect(top.querySelector('[data-light="goal"]')).toHaveTextContent('1 / 1');
     expect(screen.getByRole('region', { name: 'Korda järgmiseks tunniks' })).toHaveTextContent('pean + ma-vorm');
-    expect(screen.getByRole('link', { name: /Ava Kokkuvõte/ })).toHaveAttribute('href', '/students/s1?tab=summary');
+    expect(screen.getByRole('link', { name: /Ava Profiil/ })).toHaveAttribute('href', '/students/s1?tab=summary');
     // nothing is lost: the old blocks are folded below
     const folds = [...document.querySelectorAll('details.lesson-fold > summary b')].map((b) => b.textContent);
     expect(folds).toEqual(['Õpilase vead (1)', 'Arvud ja võrdlus', 'Tunni tekst']);

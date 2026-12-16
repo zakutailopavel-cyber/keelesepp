@@ -165,6 +165,35 @@ mis vaheleht juba laadis.
   kõige rohkemates tundides) ja „Mis paranes” (trend „väheneb”).
 - Lab: `/keeleprofiil-lab.html` (väljamõeldud Jaan Kask, klikk oskusel). Pildid: `docs/review/oskuse-koond/`.
 
+## Vaheleht „Profiil” (samm 6, omanik 2026-12-16 — PR 1 kolmest)
+
+Omanik 2026-12-16 („Делай” maketile `docs/review/profiil-maket`, ei ole repos): „Kokkuvõte” ja „Keeleprofiil” näitasid
+sama asja eri numbritega (nt B1 · 60 % vs B1−) ja vead olid peidus dialoogis tehnilise kirjaga („-∅ → -d”).
+
+- **Üks vaheleht „Profiil”** (`StudentProfilePage` tab id jääb `summary`; `?tab=keeleprofiil` avab sama). Ainult töötajad
+  (admin + oma õpetaja). Eesti keele kaardil: üleval **üks tase** (Keeleprofiili üldtase, Harno 4 osaoskust) + lause +
+  **6 osaoskuse plaati** (`learner/ProfiilTop.jsx`), igal peamine viga ja peamine tugevus (`skillHeadline`). Siis
+  „Vanema aruanne / Enne tundi”, „Järgmised 3 sammu” + „Mida veel ei tea” (BrainBlock `hero={false} lamps={false}`),
+  „Raskused”. Kõik muu (Õpilase pilt, Õpilase aju koos 5 lambiga ja 8 kriteeriumiga, Tüüpvead, Viimased tunnid, Kursuse
+  tee, Kõne areng) on kokkuklapitud plokis „Rohkem”. Teise aine (inglise keel) kaardil jääb vana „Kokkuvõte” paigutus.
+- **Osaoskuse leht** (`learner/SkillPage.jsx`, puhas mudel `learner/skillPage.js` + test): avaneb plaatide asemel (mitte
+  dialoogina), „‹” viib tagasi. Plokid: ✓ **Mis tuleb hästi välja** (käes olevad lävendid `why.rows ok`, vähenevad
+  veateemad, Harjuta punktid ≥ 80 %, 3 parimat lauset ▶-ga, iga tekst üks kord) · ✗ **Vead reegli kaupa** (kuni 5 teemat:
+  reegel lihtsas keeles `TOPIC_RULE` / `WRITING_RULE`, 2 näidet „ütles → õige” — kindel parandus eespool, sama lause üks
+  kord —, kuupäev, ▶, trend sõnadega) · lugemisel/kuulamisel valed vastused · **„Koosta tööleht nendest vigadest”**
+  (olemasolev `ErrorHomework` + `focusHomeworkSource` 3 esimese teemaga; midagi ei saadeta enne „Saada õpilasele”).
+  Täisnimekirjad (Kõik vead, Head laused, Kirjatööd, Lehed, Miks see tase + tunnid + Harjuta) — kokkuklapitud,
+  `SkillDetailPanel.jsx` osad (eksporditud). Leht on tumedas teemas hele leht (`data-theme-scope="light"`).
+- Andmeid juurde ei loeta ega kirjutata; reegleid/funktsioone ei muudetud.
+- **Töölehtede vead (PR 2, `learner/sheetErrors.js`):** valmis eesti keele lehtede (`meta.language` ≠ 'en', aine pole
+  muu keel) `errorLog` loetakse `describeAutoErrors` kaudu („kirjutas X, õige Y”) ja rühmitatakse `ruleForFix` reegli
+  järgi; reeglita viga saab ülesande reegli ainult siis, kui kõik selle ülesande loetavad vead said sama reegli, muidu
+  jääb ülesande pealkiri; sama nimega teemad liidetakse. Kirjutamine näitab ainult kirjutatud (mitte valitud) vastuseid
+  + „Kirjutamisülesanded töölehtedel” (plokid `writing`, `examwriting`, `guidedletter`, ≥ 3 sõna, õpetaja tagasiside);
+  Grammatika kõiki lehe vigu. Näide kannab silti „leht PP.KK”. Piirang: reegli valik on `ruleForFix`-i oma.
+- **Järgmine PR:** (3) lugemine küsimuste kaupa (fakt vs järeldus).
+- Lab: `/kokkuvote-lab.html?view=pilt` (väljamõeldud Mari). Pildid: `docs/review/profiil/`.
+
 ## Riskid
 
 - Vale täpsus: „75 %” paistab nagu eksamitulemus → kiri „hinnang, mitte eksam”, „esialgne”, 5 % samm.

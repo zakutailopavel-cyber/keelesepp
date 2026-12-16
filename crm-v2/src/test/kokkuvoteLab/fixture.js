@@ -78,3 +78,19 @@ export function kokkuvoteFixture(now = Date.parse('2026-12-08T12:00:00Z')) {
   const realRepository = { ...repository, curriculum: async () => [...curriculum, ...side], assignments: async () => [...assignments, englishSheet] };
   return { student, lessons, repository, emptyRepository, schedule, newLessons, newRepository, newStudent: { ...student, id: 'demo-new', name: 'Jaan Kask' }, realStudent, realLessons, realRepository, now };
 }
+
+// view=pilt: two FICTIONAL studio sheets with auto-check mistakes and a free written answer (Profiil → Kirjutamine /
+// Grammatika read them through sheetErrors.js)
+export function writingSheets(now = Date.parse('2026-12-08T12:00:00Z')) {
+  const at = (n) => new Date(now - n * DAY).toISOString();
+  const gaps = { id: 'g1', type: 'gaps', data: { title: 'Ma- või da-vorm', sentences: 'Ta saab mind [aidata].\nMa pean homme [minema].\nKas sa oskad [ujuda]?\nMul on vaja [lugeda].', showBank: 'no' } };
+  const past = { id: 'g2', type: 'gaps', data: { title: 'Lihtminevik', sentences: 'Eile ma [läksin] poodi.\nNad [sõid] kooki.\nMe [ärkasime] vara.', showBank: 'no' } };
+  const letter = { id: 'w1', type: 'writing', data: { title: 'Kiri sõbrale' } };
+  return [
+    { id: 'ws1', status: 'done', completedAt: at(3), title: 'Tervis 2', worksheetDoc: { blocks: [gaps, past, letter] },
+      answers: { w1: 'Tere Kati!\nEile ma olin arsti juures, sest mul oli kõht valus. Arst ütles, et pean jooma palju vett. Täna on parem. Kas sa tuled laupäeval minu juurde?\nMari' },
+      errorLog: [{ key: 'g1:0.0', answer: 'aitama' }, { key: 'g1:1.0', answer: 'minna' }, { key: 'g2:0.0', answer: 'lähen' }, { key: 'g2:2.0', answer: 'ärkame' }], teacherFeedback: 'Hea kiri! Vaata ma/da-vorm üle.' },
+    { id: 'ws2', status: 'done', completedAt: at(8), title: 'Töö 4', worksheetDoc: { blocks: [gaps, past] },
+      answers: {}, errorLog: [{ key: 'g1:2.0', answer: 'ujuma' }, { key: 'g2:1.0', answer: 'söövad' }] },
+  ];
+}

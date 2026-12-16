@@ -215,8 +215,10 @@ describe('student profile tabs and role access', () => {
 
     expect(await screen.findByText('Mari Maas')).toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: 'Finantsid' })).not.toBeInTheDocument();
-    // „Keeleprofiil” (owner 2026-12-10): everyone who opens the card, the teacher too
-    expect(screen.getByRole('tab', { name: 'Keeleprofiil' })).toBeInTheDocument();
+    // „Profiil” (owner OK 2026-12-16) = the former „Kokkuvõte” + „Keeleprofiil” in one tab, the teacher sees it too
+    expect(screen.getByRole('tab', { name: 'Profiil' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Keeleprofiil' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Kokkuvõte' })).toBeNull();
     // „Teekond sihttasemeni” is the administrator's (owner 2026-11-04)
     expect(screen.queryByRole('heading', { name: 'Teekond sihttasemeni' })).toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: 'Tunnid' }));

@@ -342,7 +342,7 @@ function SummaryCard({ report, studentId = '' }) {
         {r.tag ? <span className={`lesson-report__tag ${TAG_TONE[r.tag] || ''}`}>{r.tag}</span> : <span />}</li>
     ))}</ul>
     {report.typical ? <ul className="lesson-report__flow"><li>Tüüpvead: {report.typical.topic} nüüd <b>{report.typical.total}×</b> (selles tunnis +{report.typical.thisLesson})</li></ul> : null}
-    {report.studentId || studentId ? <Link className="button button--secondary lesson-report__open" to={`/students/${encodeURIComponent(report.studentId || studentId)}?tab=summary`}>Ava Kokkuvõte <ArrowRight size={15} aria-hidden="true" /></Link> : null}
+    {report.studentId || studentId ? <Link className="button button--secondary lesson-report__open" to={`/students/${encodeURIComponent(report.studentId || studentId)}?tab=summary`}>Ava Profiil <ArrowRight size={15} aria-hidden="true" /></Link> : null}
   </section>;
 }
 

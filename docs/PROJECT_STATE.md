@@ -7,6 +7,24 @@
 - Andmed/reeglid: midagi uut ei kirjutata (ainult saadetava lehe `meta.ruleId`); rules/functions muutmata, deploy'd pole vaja. `ruleForFix` muutus mõjutab ka „Minu vead”, tekstianalüüsi ja Kokkuvõtte tüüpvigu (vähem valesid reegleid).
 - Piirangud: reegli saab ~12 % kõnevigadest — ülejäänud jäävad üldteemaks (parem kui vale reegel). Mac'i `petPractice` (Harjuta) reeglit veel ei kasuta (P4).
 - Järgmine ohutu samm: P2+P3 makett (õpetaja „＋ Tähelepanek” ja eesmärk „Enne tundi”), omaniku „ok” järel ehitus.
+## 2026-12-16 — „Profiil” PR 2/3: Kirjutamine ja Grammatika ka töölehtede vigadest (agent/profiil-kirjutamine)
+
+- Main kontrollitud: c941a3f (2026-12-15). Haru `agent/profiil-kirjutamine` (PR 1 haru `agent/profiil-one-tab` peal), draft-PR. Omanik 2026-12-16 („Делай”, kolm PR-i).
+- Tehtud: `learner/sheetErrors.js` (+ test) loeb tehtud eesti keele lehtede automaatkontrolli vead („kirjutas → õige”, reegli kaupa) ja vabad kirjalikud vastused; osaoskuse leht näitab neid Kirjutamises (kirjutatud vastused + „Kirjutamisülesanded töölehtedel” õpetaja tagasisidega) ja Grammatikas (kõik). Inglise lehed jäävad välja. Lab `?view=pilt` sai 2 väljamõeldud lehte. Leping: `docs/KEELEPROFIIL.md`.
+- Kontrollid: `vitest run src/features/students src/features/learner src/features/lesson-recording` → 105 faili, 843 testi läbi; eslint 0 viga; `vite build` õnnestus; Playwright 390 labis — konsoolivigu 0, horisontaalset kerimist 0. Prod-andmetel (ainult lugemine, 5 õpilast) kontrollitud rühmitust: ingliskeelsed vead enam ei segune.
+- Andmed/reeglid: midagi uut ei kirjutata; rules/functions muutmata.
+- Piirangud: reegli valik tuleb `ruleForFix`-ist (nt „lamp → lampi” läheb „-ga/-ta” alla, pikad lauseparandused „Sõnajärje” alla) — eraldi parandus.
+- Järgmine ohutu samm: PR 3 — lugemine küsimuste kaupa.
+
+## 2026-12-16 — „Profiil”: Kokkuvõte + Keeleprofiil üheks vaheleheks, osaoskuse leht vigade ja tugevustega (agent/profiil-one-tab)
+
+- Main kontrollitud: c941a3f (2026-12-15). Haru `agent/profiil-one-tab`, draft-PR. Roll arendaja. Omanik 2026-12-16 („Делай” maketile): kaks vahelehte olid sisult samad ja vastuolulised (B1 · 60 % vs B1−), õpetaja ei näinud vigu ega tugevusi osaoskuse kaupa.
+- Tehtud (PR 1/3): vaheleht „Profiil” (id `summary`, `?tab=keeleprofiil` → sama); üks tase + 6 osaoskuse plaati; klikk avab osaoskuse lehe (✓ hästi, ✗ vead reegli kaupa 2 näitega ja ▶, valed vastused, „Koosta tööleht nendest vigadest”); ülejäänud Kokkuvõte plokis „Rohkem”. Leping: `docs/KEELEPROFIIL.md` „Vaheleht „Profiil””.
+- Failid: uued `crm-v2/src/features/learner/ProfiilTop.jsx`, `SkillPage.jsx`, `skillPage.js` (+ `skillPage.test.js`), `profiil.css`; muudetud `SkillDetailPanel.jsx` (osad eksporditud), `students/KokkuvoteTab.jsx`, `BrainBlock.jsx` (`hero`/`lamps`/`steps`), `StudentProfilePage.jsx`, lingisildid `TranscriptView.jsx`, `SpeechProfileBlock.jsx`; testid `KokkuvoteTab.test.jsx`, `StudentProfilePage.test.jsx`, `LessonDetailModal.test.jsx`.
+- Kontrollid: `npx vitest run` (kogu crm-v2) → 789 faili läbi / 1 vahele, 7086 testi läbi / 13 vahele; eslint muudetud failidel 0 viga; `vite build` õnnestus; Playwright 390 + 1200 labis (`/kokkuvote-lab.html?view=pilt`) — konsoolivigu 0, horisontaalset kerimist 0, pildid `docs/review/profiil/`.
+- Andmed/reeglid: midagi uut ei loeta ega kirjutata; `firestore.rules` / `functions` muutmata, deploy'd pole vaja. Õpilane ja vanem ei näe vahelehte (staffOnly).
+- Piirangud: päris kontoga sisselogitult ei proovitud (lab + testid); mitte-töötaja, kes varem nägi „Keeleprofiili” (kui selline roll kaarti avab), seda enam ei näe; kirjutamise ja lugemise lehed on õhukesed kuni PR 2 ja 3.
+- Järgmine ohutu samm: omanik vaatab pildid ja ütleb jah/ei; siis PR 2 (kirjutamine töölehtedest).
 
 ## 2026-12-14 — PR 1737: „Mis oli raske?” ainult töötajatele (agent/markimine-andmed)
 

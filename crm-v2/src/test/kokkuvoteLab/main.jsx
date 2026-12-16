@@ -5,7 +5,7 @@ import KokkuvoteTab from '../../features/students/KokkuvoteTab.jsx';
 import LearnerSnapshotCard from '../../features/learner/LearnerSnapshotCard.jsx';
 import '../../styles/index.css';
 import '../../features/students/studentProfileTabs.css';
-import { kokkuvoteFixture } from './fixture.js';
+import { kokkuvoteFixture, writingSheets } from './fixture.js';
 import { speechBoundaryRecordings, speechGrowthRecordings } from './speechGrowthFixture.js';
 
 // view=pilt: the growth lessons, the newest 5 with invented errors (word order, a case ending, a missing word) and audio
@@ -53,7 +53,7 @@ const base = fresh ? fx.newStudent : real ? fx.realStudent : fx.student;
 // &card=A1-B1: the card's level and target (N2: the scale to a target beyond the course step)
 const card = /^([ABC][12])-([ABC][12])$/.exec(params.get('card') || '');
 const student = params.get('target') === 'none' ? { ...base, level: '', targetLevel: '' } : card ? { ...base, level: card[1], targetLevel: card[2] } : base;
-const repository = pilt ? { ...fx.repository, recordings: async () => [...(await fx.repository.recordings()), ...pictureRecordings()] } : real ? fx.realRepository : fresh ? fx.newRepository : empty ? fx.emptyRepository : growth ? { ...fx.repository, recordings: async () => (params.get('score') ? speechBoundaryRecordings(Number(params.get('score'))) : [...(await fx.repository.recordings()), ...speechGrowthRecordings({ count })]) } : fx.repository;
+const repository = pilt ? { ...fx.repository, recordings: async () => [...(await fx.repository.recordings()), ...pictureRecordings()], assignments: async () => [...(await fx.repository.assignments()), ...writingSheets(fx.now)] } : real ? fx.realRepository : fresh ? fx.newRepository : empty ? fx.emptyRepository : growth ? { ...fx.repository, recordings: async () => (params.get('score') ? speechBoundaryRecordings(Number(params.get('score'))) : [...(await fx.repository.recordings()), ...speechGrowthRecordings({ count })]) } : fx.repository;
 
 const snapshotRepository = { words: fx.repository.words, assignments: fx.repository.assignments, homework: async () => [], lessons: async () => fx.lessons, presence: async () => ({ ...(await fx.repository.presence()), lastSeenAt: fx.now - 3 * 3600000 }) };
 if (params.get('view') === 'snapshot') {

@@ -1,0 +1,65 @@
+/* „Profiil” (owner OK 2026-12-16, docs/review/profiil-maket): the site's blue / black / white; green and red only for
+   „hästi” / „vead”. */
+.pf-top, .pf-page { --pf-blue: var(--green, #3859ff); --pf-blue-text: var(--green-text, #2a3fc0); --pf-blue-soft: var(--green-soft, #eef1ff); --pf-ink: var(--ink, #1c1c1e);
+  --pf-mut: var(--muted, #6b6f7b); --pf-line: var(--border-cool, #e4e7ec); --pf-surface: var(--surface, #fff); --pf-soft: var(--surface-soft, #f7f7f9);
+  --pf-good: var(--success-text, #067647); --pf-good-bg: var(--success-soft, #ecfdf3); --pf-bad: var(--danger-text, #b42318); --pf-bad-bg: var(--danger-soft, #fef3f2);
+  color: var(--pf-ink); display: grid; gap: 14px; min-width: 0; }
+.pf-hero { display: grid; gap: 8px; padding: 18px; border: 1px solid var(--pf-line); border-radius: 18px; background: var(--pf-surface); }
+.pf-hero__lv { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.pf-hero__lv b { font-size: 36px; line-height: 1; letter-spacing: -.02em; }
+.pf-hero__lv span { color: var(--pf-mut); font-size: 13px; }
+.pf-hero__bar { height: 8px; border-radius: 9px; background: var(--pf-line); overflow: hidden; }
+.pf-hero__bar i { display: block; height: 100%; background: var(--pf-blue); border-radius: 9px; }
+.pf-hero__ticks { display: grid; grid-template-columns: repeat(5, 1fr); color: var(--pf-mut); font-size: 11px; }
+.pf-hero__say { margin: 4px 0 0; font-size: 15px; }
+.pf-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.pf-tile { display: grid; gap: 3px; align-content: start; text-align: left; padding: 12px 14px; border: 1px solid var(--pf-line); border-radius: 14px;
+  background: var(--pf-surface); color: inherit; font: inherit; cursor: pointer; }
+.pf-tile:hover, .pf-tile:focus-visible { border-color: var(--pf-blue); background: var(--pf-blue-soft); outline: none; }
+.pf-tile.is-empty { border-style: dashed; }
+.pf-tile__name { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 14px; }
+.pf-tile__name svg { color: var(--pf-blue-text); }
+.pf-tile__lv { font-size: 22px; font-weight: 800; }
+.pf-tile__facts { color: var(--pf-mut); font-size: 12px; }
+.pf-tile__bad { color: var(--pf-bad); font-size: 12.5px; }
+.pf-tile__good { color: var(--pf-good); font-size: 12.5px; }
+.pf-hint { margin: 0; }
+.pf-page__head { display: flex; align-items: center; gap: 8px; }
+.pf-page__head h2 { margin: 0; font-size: 20px; }
+.pf-back { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--pf-line); border-radius: 50%; background: var(--pf-surface); color: var(--pf-blue-text); cursor: pointer; }
+.pf-lv { margin-left: auto; padding: 3px 12px; border-radius: 999px; background: var(--pf-blue); color: #fff; font-weight: 800; font-size: 13px; }
+.pf-box { border-radius: 14px; padding: 12px 14px; }
+.pf-box h3 { margin: 0 0 6px; font-size: 15px; }
+.pf-box ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.pf-box.is-good { background: var(--pf-good-bg); } .pf-box.is-good h3 { color: var(--pf-good); }
+.pf-box.is-bad { background: var(--pf-bad-bg); } .pf-box.is-bad h3 { color: var(--pf-bad); margin: 0; }
+.pf-box.is-bad ul { margin-top: 8px; }
+.pf-err { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--pf-line); border-radius: 14px; background: var(--pf-surface); }
+.pf-err__top { display: flex; justify-content: space-between; gap: 10px; }
+.pf-err__top span { color: var(--pf-mut); font-size: 12px; white-space: nowrap; }
+.pf-rule { margin: 0; padding: 6px 9px; border-radius: 8px; background: var(--pf-soft); font-size: 13px; }
+.pf-ex { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13.5px; }
+.pf-ex s { color: var(--pf-bad); }
+.pf-ex b { color: var(--pf-good); }
+.pf-ex i { color: var(--pf-mut); font-size: 12px; }
+.pf-chip { display: inline-block; padding: 0 7px; border: 1px solid var(--pf-blue); border-radius: 999px; color: var(--pf-blue-text); font-size: 11px; }
+.pf-trend { margin: 0; font-size: 12.5px; color: var(--pf-mut); }
+.pf-trend.is-good { color: var(--pf-good); } .pf-trend.is-bad { color: var(--pf-bad); }
+.pf-qs s { color: var(--pf-bad); }
+.pf-compose { display: grid; }
+.pf-more { justify-self: start; padding: 8px 14px; border: 1px solid var(--pf-ink); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.pf-fold { border-top: 1px solid var(--pf-line); padding-top: 10px; }
+.pf-fold > summary { cursor: pointer; font-weight: 700; margin-bottom: 8px; }
+.pf-rest { border: 1px solid var(--pf-line); border-radius: 16px; padding: 10px 14px; background: var(--pf-surface); }
+.pf-rest > summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.pf-rest[open] > summary { margin-bottom: 12px; }
+@media (max-width: 560px) { .pf-tiles { grid-template-columns: 1fr 1fr; } .pf-tile__lv { font-size: 18px; } .pf-err__top { flex-direction: column; gap: 2px; } }
+/* the skill page reuses the „Osaoskuse koond” parts (skillDetail.css, light colours): it stays a light sheet in the
+   dark theme too (data-theme-scope="light", as worksheets do) */
+.pf-page { padding: 18px; border: 1px solid var(--pf-line); border-radius: 18px; background: var(--pf-surface); }
+.pf-free { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pf-free li { border: 1px solid var(--pf-line); border-radius: 12px; padding: 10px 12px; }
+.pf-free__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 13px; }
+.pf-free__head span { color: var(--pf-mut); }
+.pf-free__text { margin: 6px 0 0; white-space: pre-wrap; font-size: 14px; }
+.pf-free__fb { margin: 6px 0 0; font-size: 13px; color: var(--pf-mut); }
