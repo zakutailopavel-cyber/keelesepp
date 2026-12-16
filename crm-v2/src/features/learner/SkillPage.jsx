@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import FixDiff from './FixDiff.jsx';
 import { ChevronLeft } from 'lucide-react';
 import ErrorHomework from '../lesson-recording/ErrorHomework.jsx';
 import { useClipPlayer } from '../lesson-recording/recordingAudio.js';
@@ -27,8 +28,7 @@ function GoalButton({ e, onGoal }) {
 function Example({ e, lessons, player, listening, onGoal = null }) {
   return (
     <div className="pf-ex">
-      <s>{e.said}</s>
-      {e.correct ? <><span aria-hidden="true">→</span><b>{e.correct}</b></> : <i>parandus pole kindel — kuula</i>}
+      {e.correct ? <FixDiff said={e.said} correct={e.correct} /> : <><s>{e.said}</s><i>parandus pole kindel — kuula</i></>}
       <span className="pf-chip" title={e.sheet || undefined}>{e.sheetId ? 'leht ' : ''}{DATE(e.date)}</span>
       <Listen id={e.id} lesson={lessons.get(e.lessonId)} ms={e.startMs} player={player} listening={listening && e.audio} label={e.said} />
       <GoalButton e={e} onGoal={onGoal} />
