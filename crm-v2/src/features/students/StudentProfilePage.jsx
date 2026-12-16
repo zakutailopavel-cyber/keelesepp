@@ -70,11 +70,9 @@ function SocialRow({ label, contact }) {
 
 const PROFILE_TABS = [
   { id: 'overview', label: 'Ülevaade' },
-  // „Kokkuvõte” (owner 2026-12-08): admin and teachers (a teacher only opens own learners; lessons and works are scoped)
-  { id: 'summary', label: 'Kokkuvõte', staffOnly: true },
-  // „Keeleprofiil” (owner 2026-12-10): everyone who can open the card; not the learner or the parent. Its „Osaoskuse
-  // koond” (a click on a skill, owner 2026-12-11) only for the admin and the learner's own teacher (`isStaff` here)
-  { id: 'keeleprofiil', label: 'Keeleprofiil' },
+  // „Profiil” (owner OK 2026-12-16): the former „Kokkuvõte” and „Keeleprofiil” in one tab — one level, six skill tiles,
+  // a skill page with its errors and strengths. Admin and teachers only (a teacher only opens own learners).
+  { id: 'summary', label: 'Profiil', staffOnly: true },
   { id: 'lessons', label: 'Tunnid' },
   { id: 'works', label: 'Tööd' },
   { id: 'plan', label: 'Õppeplaan' },
@@ -87,8 +85,8 @@ const PROFILE_TABS = [
 const StudentWorksPanel = lazyComponent(() => import('./StudentWorksPanel.jsx'));
 // „Kokkuvõte” loads its data and the course file only when the tab is opened
 const KokkuvoteTab = lazyComponent(() => import('./KokkuvoteTab.jsx'));
-// „Keeleprofiil” reads the works and recordings only when the tab is opened
-const KeeleprofiilTab = lazyComponent(() => import('../learner/KeeleprofiilTab.jsx'));
+// old links to „Keeleprofiil” (?tab=keeleprofiil) open „Profiil”
+const TAB_ALIAS = { keeleprofiil: 'summary' };
 
 export default function StudentProfilePage({ parentApi, directionsApi, studentApi = studentsService, lessonApi = lessonsService, invoiceApi = invoicesService, scheduleApi = scheduleService, groupApi = groupsService, planApi = revenuePlansService, assessmentApi = initialAssessmentsService, homeworkApi = homeworkService, recordingApi = lessonRecordingsService, studyPlanApi, accountApi, tokensApi, petApi, monologueApi, teacherApi, topicsApi, actor, learnerRepository, placementApi, reportApi, trashApi, estimateApi, progressApi, measureApi, mergeApi, studentId: shownId = '', embedded = false }) {
   // `embedded` (owner 2026-11-09): the card opens in the side drawer over any page (EntityDrawer.jsx) — it gets the id
@@ -161,7 +159,7 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
     if (fresh) setState((current) => ({ ...current, student: fresh }));
   };
   // a link inside the card (e.g. „Ava Kokkuvõte” in „Tunni analüüs”) changes `?tab=`: the open tab follows it
-  const tabParam = searchParams.get('tab');
+  const tabParam = TAB_ALIAS[searchParams.get('tab')] || searchParams.get('tab');
   useEffect(() => {
     if (tabParam && PROFILE_TABS.some((tab) => tab.id === tabParam)) setActiveTab(tabParam);
   }, [tabParam]);
@@ -279,9 +277,6 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
           <Suspense fallback={<Card><LoadingState label="Koostan kokkuvõtet…" /></Card>}><KokkuvoteTab student={student} lessons={subjectLessons} schedule={subjectSchedule} subject={chosen || (subjects.length === 1 ? subjects[0] : '')} user={currentUser} isAdmin={canAssignTeacher} keep={keepWork} homeworkApi={homeworkApi} recordingApi={recordingApi} /></Suspense>
         ) : null}
 
-        {activeTab === 'keeleprofiil' ? (
-          <Suspense fallback={<Card><LoadingState label="Koostan keeleprofiili…" /></Card>}><KeeleprofiilTab student={student} lessons={state.lessons} user={currentUser} isAdmin={canAssignTeacher} detail={isStaff} keep={keepWork} homeworkApi={homeworkApi} recordingApi={recordingApi} /></Suspense>
-        ) : null}
 
         {activeTab === 'lessons' ? (
           <StudentLessonsPanel

@@ -1,3 +1,13 @@
+## 2026-12-16 — „Profiil”: Kokkuvõte + Keeleprofiil üheks vaheleheks, osaoskuse leht vigade ja tugevustega (agent/profiil-one-tab)
+
+- Main kontrollitud: c941a3f (2026-12-15). Haru `agent/profiil-one-tab`, draft-PR. Roll arendaja. Omanik 2026-12-16 („Делай” maketile): kaks vahelehte olid sisult samad ja vastuolulised (B1 · 60 % vs B1−), õpetaja ei näinud vigu ega tugevusi osaoskuse kaupa.
+- Tehtud (PR 1/3): vaheleht „Profiil” (id `summary`, `?tab=keeleprofiil` → sama); üks tase + 6 osaoskuse plaati; klikk avab osaoskuse lehe (✓ hästi, ✗ vead reegli kaupa 2 näitega ja ▶, valed vastused, „Koosta tööleht nendest vigadest”); ülejäänud Kokkuvõte plokis „Rohkem”. Leping: `docs/KEELEPROFIIL.md` „Vaheleht „Profiil””.
+- Failid: uued `crm-v2/src/features/learner/ProfiilTop.jsx`, `SkillPage.jsx`, `skillPage.js` (+ `skillPage.test.js`), `profiil.css`; muudetud `SkillDetailPanel.jsx` (osad eksporditud), `students/KokkuvoteTab.jsx`, `BrainBlock.jsx` (`hero`/`lamps`/`steps`), `StudentProfilePage.jsx`, lingisildid `TranscriptView.jsx`, `SpeechProfileBlock.jsx`; testid `KokkuvoteTab.test.jsx`, `StudentProfilePage.test.jsx`, `LessonDetailModal.test.jsx`.
+- Kontrollid: `npx vitest run` (kogu crm-v2) → 789 faili läbi / 1 vahele, 7086 testi läbi / 13 vahele; eslint muudetud failidel 0 viga; `vite build` õnnestus; Playwright 390 + 1200 labis (`/kokkuvote-lab.html?view=pilt`) — konsoolivigu 0, horisontaalset kerimist 0, pildid `docs/review/profiil/`.
+- Andmed/reeglid: midagi uut ei loeta ega kirjutata; `firestore.rules` / `functions` muutmata, deploy'd pole vaja. Õpilane ja vanem ei näe vahelehte (staffOnly).
+- Piirangud: päris kontoga sisselogitult ei proovitud (lab + testid); mitte-töötaja, kes varem nägi „Keeleprofiili” (kui selline roll kaarti avab), seda enam ei näe; kirjutamise ja lugemise lehed on õhukesed kuni PR 2 ja 3.
+- Järgmine ohutu samm: omanik vaatab pildid ja ütleb jah/ei; siis PR 2 (kirjutamine töölehtedest).
+
 ## 2026-12-14 — PR 1737: „Mis oli raske?” ainult töötajatele (agent/markimine-andmed)
 
 - Main kontrollitud: c0d85aa (2026-12-14). Haru `agent/markimine-andmed`, draft-PR 1737 (alus `agent/markus-kohustuslik`, PR 1727). Roll arendaja. Omaniku reegel 2026-12-10: pere näeb ainult seda, mida me avame. See kirje **asendab** allpool oleva 13.12 kirje punktid „Uued väljad `lessons` kirjel”, „D. Reeglid” ja riski (1).

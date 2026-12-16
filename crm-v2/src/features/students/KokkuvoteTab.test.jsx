@@ -143,9 +143,19 @@ describe('KokkuvoteTab — a card with two subjects (B3, fictional learner)', ()
 
   it('„all” chosen → the main subject, said in a line; English sheet mistakes stay out', async () => {
     render(<KokkuvoteTab student={two} lessons={fx.lessons} schedule={fx.schedule} user={user} isAdmin repository={repository} now={fx.now} />);
-    await screen.findByText('Viis suurt kriteeriumi', {}, { timeout: 4000 });
+    // Estonian → „Profiil” (owner OK 2026-12-16): the level and skill tiles on top, the rest folded under „Rohkem”
+    await screen.findByText(/Vajuta osaoskusele/, {}, { timeout: 4000 });
     expect(screen.getByText(/^Kokkuvõte: Eesti keel\./)).toBeInTheDocument();
     expect(screen.queryByText(/negatives and questions/)).toBeNull();
+    expect(screen.getByText(/^Rohkem: /)).toBeInTheDocument();
+    for (const name of ['Kuulamine', 'Lugemine', 'Kirjutamine', 'Rääkimine', 'Grammatika', 'Sõnavara']) expect(screen.getByRole('button', { name: `${name}: ava kõik` })).toBeInTheDocument();
+  });
+  it('„Profiil”: a skill tile opens its page in place (✓ hästi, back to the tiles)', async () => {
+    render(<KokkuvoteTab student={two} lessons={fx.lessons} schedule={fx.schedule} user={user} isAdmin repository={repository} now={fx.now} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Rääkimine: ava kõik' }, { timeout: 4000 }));
+    expect(await screen.findByText('✓ Mis tuleb hästi välja', {}, { timeout: 4000 })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Tagasi profiili' }));
+    expect(await screen.findByText(/Vajuta osaoskusele/)).toBeInTheDocument();
   });
   it('Inglise keel chosen → its own sheet is in, Estonian sheets are out', async () => {
     render(<KokkuvoteTab student={two} lessons={[]} schedule={[]} subject="Inglise keel" user={user} isAdmin repository={repository} now={fx.now} />);
