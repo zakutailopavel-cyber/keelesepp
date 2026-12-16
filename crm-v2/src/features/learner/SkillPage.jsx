@@ -20,7 +20,7 @@ function Example({ e, lessons, player, listening }) {
     <div className="pf-ex">
       <s>{e.said}</s>
       {e.correct ? <><span aria-hidden="true">→</span><b>{e.correct}</b></> : <i>parandus pole kindel — kuula</i>}
-      <span className="pf-chip">{DATE(e.date)}</span>
+      <span className="pf-chip" title={e.sheet || undefined}>{e.sheetId ? 'leht ' : ''}{DATE(e.date)}</span>
       <Listen id={e.id} lesson={lessons.get(e.lessonId)} ms={e.startMs} player={player} listening={listening && e.audio} label={e.said} />
     </div>
   );
@@ -32,6 +32,7 @@ export default function SkillPage({ skill, data, now, onBack, reviewService = nu
   const { audioRef, ...player } = useClipPlayer(reviewService);
   const [topic, setTopic] = useState('');
   const [all, setAll] = useState(false);
+  const [openTopic, setOpenTopic] = useState('');
   const source = useMemo(() => (page?.topics.length && detail?.errors ? focusHomeworkSource(recordings, page.topics.slice(0, 3).map(({ key, count }) => ({ key, count }))) : null), [page, detail, recordings]);
   if (!detail || !page) return null;
   const listening = Boolean(reviewService?.audioUrl);
@@ -61,9 +62,10 @@ export default function SkillPage({ skill, data, now, onBack, reviewService = nu
         <div key={t.key} className="pf-err">
           <div className="pf-err__top"><b>{i + 1}. {t.topic}</b><span>{t.count}× · {t.where}</span></div>
           {t.rule ? <p className="pf-rule">{t.rule}</p> : null}
-          {t.examples.map((e) => <Example key={e.id} e={e} lessons={lessons} player={player} listening={listening} />)}
+          {(openTopic === t.key && t.all ? t.all : t.examples).map((e) => <Example key={e.id} e={e} lessons={lessons} player={player} listening={listening} />)}
           {t.trend ? <p className={`pf-trend ${t.trend.tone ? `is-${t.trend.tone}` : ''}`}>{t.trend.text}</p> : null}
-          {detail.errors && t.count > t.examples.length ? <button type="button" className="skd-link" onClick={() => showAll(t.key)}>Näita kõiki {t.count} →</button> : null}
+          {t.source === 'sheet' && t.count > t.examples.length ? <button type="button" className="skd-link" onClick={() => setOpenTopic(openTopic === t.key ? '' : t.key)}>{openTopic === t.key ? 'Peida' : `Näita kõiki ${t.count} →`}</button> : null}
+          {t.source !== 'sheet' && detail.errors && t.count > t.examples.length ? <button type="button" className="skd-link" onClick={() => showAll(t.key)}>Näita kõiki {t.count} →</button> : null}
         </div>
       ))}
       {detail.texts && !page.topics.length && detail.texts.length ? <p className="skd-note">Kirjatöödes vigu ei leitud.</p> : null}
@@ -80,7 +82,19 @@ export default function SkillPage({ skill, data, now, onBack, reviewService = nu
       {all && detail.errors ? <ErrorList detail={detail} lessons={lessons} player={player} listening={listening} topic={topic} setTopic={setTopic} /> : null}
       {detail.errors && !all ? <button type="button" className="pf-more" onClick={() => showAll('')}>Kõik vead ({detail.errors.length})</button> : null}
       {detail.good?.length > page.sentences.length ? <details className="pf-fold"><summary>Kõik head laused ({detail.good.length})</summary><Good detail={detail} lessons={lessons} player={player} listening={listening} /></details> : null}
-      {detail.texts ? <details className="pf-fold" open={!detail.texts.length ? undefined : true}><summary>Kirjatööd ({detail.texts.length})</summary><Texts detail={detail} /></details> : null}
+      {detail.free?.length ? (
+        <details className="pf-fold">
+          <summary>Kirjutamisülesanded töölehtedel ({detail.free.length})</summary>
+          <ul className="pf-free">{detail.free.map((f) => (
+            <li key={f.id}>
+              <div className="pf-free__head"><b>{f.sheet}</b><span>{f.task ? `${f.task} · ` : ''}{DATE(f.date)} · {f.words} sõna{f.done ? '' : ' · pooleli'}</span></div>
+              <p className="pf-free__text">{f.text}</p>
+              {f.feedback ? <p className="pf-free__fb"><b>Õpetaja:</b> {f.feedback}</p> : null}
+            </li>
+          ))}</ul>
+        </details>
+      ) : null}
+      {detail.texts && (detail.texts.length || !detail.free?.length) ? <details className="pf-fold" open={!detail.texts.length ? undefined : true}><summary>Kirjatööd ({detail.texts.length})</summary><Texts detail={detail} /></details> : null}
       {detail.sheets ? <details className="pf-fold"><summary>Iga leht ja küsimus ({detail.sheets.length})</summary><Sheets detail={detail} /></details> : null}
       <details className="pf-fold"><summary>Miks see tase</summary><Why why={detail.why} />{detail.errors ? <><LessonRows detail={detail} /><Harjuta detail={detail} /></> : null}</details>
       {player.failure ? <p className="form-error" role="alert">{player.failure}</p> : null}

@@ -57,3 +57,9 @@
 /* the skill page reuses the „Osaoskuse koond” parts (skillDetail.css, light colours): it stays a light sheet in the
    dark theme too (data-theme-scope="light", as worksheets do) */
 .pf-page { padding: 18px; border: 1px solid var(--pf-line); border-radius: 18px; background: var(--pf-surface); }
+.pf-free { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pf-free li { border: 1px solid var(--pf-line); border-radius: 12px; padding: 10px 12px; }
+.pf-free__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 13px; }
+.pf-free__head span { color: var(--pf-mut); }
+.pf-free__text { margin: 6px 0 0; white-space: pre-wrap; font-size: 14px; }
+.pf-free__fb { margin: 6px 0 0; font-size: 13px; color: var(--pf-mut); }

@@ -3,6 +3,8 @@
 // it fall) and can build a sheet from them. Pure: it only re-groups skillDetail() (skillDetail.js) — no new measure,
 // nothing is written. Staff only, like skillDetail.
 
+import { sheetTopics } from './sheetErrors.js';
+
 // the rule of an error topic of the lesson analysis (errorReview.js TOPIC_LABEL keys), said simply
 export const TOPIC_RULE = {
   order: 'Kui lause algab muu sõnaga (Minu arvates, Eile, Seal), tuleb tegusõna kohe teisele kohale: Eile läksin ma kinno.',
@@ -98,6 +100,13 @@ export function skillPage(detail) {
         where: `${c.texts} töös ${detail.texts.length}-st`, trend: null, examples: [] });
     }
   }
+  // mistakes on worksheets (Kirjutamine: the written ones, Grammatika: all), grouped by grammar rule
+  if (detail.sheetErrors?.length) {
+    const sheet = sheetTopics(detail.sheetErrors);
+    topics.push(...sheet);
+    topics.sort((a, b) => b.count - a.count);
+    topics.splice(TOPICS_SHOWN);
+  }
   if (detail.sheets) {
     const all = detail.sheets.flatMap((s) => s.questions.map((q) => ({ ...q, sheet: s.title, date: s.date, sheetId: s.id })));
     const right = all.filter((q) => q.ok).length;
@@ -108,8 +117,10 @@ export function skillPage(detail) {
   const seen = new Set();
   const sentences = (detail.good || []).slice().sort((a, b) => b.why.length - a.why.length || b.words - a.words)
     .filter((g) => { const k = g.text.toLocaleLowerCase('et'); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, GOOD_SHOWN);
-  return { key: detail.key, label: detail.label, level: why.level || '', source: why.note || '', good, sentences, topics, wrong,
-    counts: { errors: detail.errors?.length || 0, texts: detail.texts?.length || 0, sheets: detail.sheets?.length || 0 } };
+  const freeNote = detail.free?.length ? `Töölehtedel ${detail.free.length} kirjutamisülesannet (${detail.free.reduce((n, t) => n + t.words, 0)} sõna).` : '';
+  const sheetNote = detail.sheetErrors?.length ? `Töölehtede vead: ${detail.sheetErrors.length}.` : '';
+  return { key: detail.key, label: detail.label, level: why.level || '', source: [why.note || '', freeNote, sheetNote].filter(Boolean).join(' '), good, sentences, topics, wrong,
+    counts: { errors: (detail.errors?.length || 0) + (detail.sheetErrors?.length || 0), texts: detail.texts?.length || 0, sheets: detail.sheets?.length || 0, free: detail.free?.length || 0 } };
 }
 
 /** one tile line pair: { bad: '✗ …', good: '✓ …' } (either may be '') */

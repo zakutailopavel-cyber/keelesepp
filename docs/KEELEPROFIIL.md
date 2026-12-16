@@ -185,8 +185,13 @@ sama asja eri numbritega (nt B1 · 60 % vs B1−) ja vead olid peidus dialoogis 
   Täisnimekirjad (Kõik vead, Head laused, Kirjatööd, Lehed, Miks see tase + tunnid + Harjuta) — kokkuklapitud,
   `SkillDetailPanel.jsx` osad (eksporditud). Leht on tumedas teemas hele leht (`data-theme-scope="light"`).
 - Andmeid juurde ei loeta ega kirjutata; reegleid/funktsioone ei muudetud.
-- **Järgmised PR-id:** (2) kirjutamine ka töölehtede kirjutamisülesannetest ja lünkade vigadest (praegu ainult tekstid
-  ≥ 80 sõna); (3) lugemine küsimuste kaupa (fakt vs järeldus).
+- **Töölehtede vead (PR 2, `learner/sheetErrors.js`):** valmis eesti keele lehtede (`meta.language` ≠ 'en', aine pole
+  muu keel) `errorLog` loetakse `describeAutoErrors` kaudu („kirjutas X, õige Y”) ja rühmitatakse `ruleForFix` reegli
+  järgi; reeglita viga saab ülesande reegli ainult siis, kui kõik selle ülesande loetavad vead said sama reegli, muidu
+  jääb ülesande pealkiri; sama nimega teemad liidetakse. Kirjutamine näitab ainult kirjutatud (mitte valitud) vastuseid
+  + „Kirjutamisülesanded töölehtedel” (plokid `writing`, `examwriting`, `guidedletter`, ≥ 3 sõna, õpetaja tagasiside);
+  Grammatika kõiki lehe vigu. Näide kannab silti „leht PP.KK”. Piirang: reegli valik on `ruleForFix`-i oma.
+- **Järgmine PR:** (3) lugemine küsimuste kaupa (fakt vs järeldus).
 - Lab: `/kokkuvote-lab.html?view=pilt` (väljamõeldud Mari). Pildid: `docs/review/profiil/`.
 
 ## Riskid
