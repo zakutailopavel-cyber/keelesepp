@@ -43,6 +43,22 @@ function pictureRecordings() {
 //   /kokkuvote-lab.html?view=snapshot „Õpilase pilt” (LearnerSnapshotCard) of the same learner: Harjuta days (learnDays)
 const params = new URLSearchParams(globalThis.location.search);
 const fx = kokkuvoteFixture();
+// „Eesmärgid” (pilot P2–P5): an in-memory observations service with one FICTIONAL goal due today and one note
+const observationsLab = (() => {
+  let list = [
+    { id: 'g1', studentId: 'demo', skill: 'raakimine', said: 'Ma tahan ostma uue telefoni.', correct: 'Ma tahan osta uue telefoni.', ruleId: 'tahan-hakkan', ruleTitle: '',
+      context: 'Vaba kõne ostlemisest', source: 'recording', help: 'hint', goal: true, status: 'open', checks: [{ at: '2026-12-01T10:00:00Z', result: 'hint', byName: 'Õpetaja' }], nextCheck: '2026-12-08', createdAt: '2026-12-01T10:00:00Z' },
+    { id: 'g2', studentId: 'demo', skill: 'kirjutamine', said: 'Ma ei lõpetanud töö.', correct: 'Ma ei lõpetanud tööd.', ruleId: 'sihitis', goal: true, status: 'open', help: 'wrong', checks: [], nextCheck: '2026-12-10', createdAt: '2026-12-05T10:00:00Z' },
+  ];
+  const subs = new Set();
+  const push = () => subs.forEach((f) => f(list));
+  return {
+    subscribeForStudent: (id, onData) => { subs.add(onData); onData(list); return () => subs.delete(onData); },
+    add: async (r) => { list = [...list, { id: `n${list.length}`, ...r }]; push(); },
+    update: async (id, patch) => { list = list.map((o) => (o.id === id ? { ...o, ...patch } : o)); push(); },
+    remove: async (id) => { list = list.filter((o) => o.id !== id); push(); },
+  };
+})();
 const empty = params.get('view') === 'empty';
 const growth = params.get('view') === 'growth';
 const fresh = params.get('view') === 'new';
@@ -61,5 +77,5 @@ if (params.get('view') === 'snapshot') {
     <LearnerSnapshotCard studentId={fx.student.id} studentName={fx.student.name} repository={snapshotRepository} />
   </main></MemoryRouter>);
 } else createRoot(document.getElementById('root')).render(<MemoryRouter><main className="page-content" style={{ maxWidth: 1180 }}>
-  <KokkuvoteTab student={student} lessons={empty ? [] : fresh ? fx.newLessons : real ? fx.realLessons : fx.lessons} schedule={empty ? [] : fx.schedule} user={{ uid: 't', displayName: 'Õpetaja' }} isAdmin={params.get('role') !== 'teacher'} repository={repository} now={fx.now} />
+  <KokkuvoteTab student={student} lessons={empty ? [] : fresh ? fx.newLessons : real ? fx.realLessons : fx.lessons} schedule={empty ? [] : fx.schedule} user={{ uid: 't', displayName: 'Õpetaja' }} isAdmin={params.get('role') !== 'teacher'} repository={repository} now={fx.now} observationsApi={observationsLab} />
 </main></MemoryRouter>);

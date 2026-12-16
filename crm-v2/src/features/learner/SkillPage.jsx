@@ -15,18 +15,29 @@ import './profiil.css';
 
 const DATE = (iso) => (iso ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}` : '');
 
-function Example({ e, lessons, player, listening }) {
+// „＋ Eesmärgiks” (pilot P2): this mistake becomes a goal for the next lessons (GoalsBlock on „Profiil”)
+function GoalButton({ e, onGoal }) {
+  const [state, setState] = useState('');
+  if (!onGoal) return null;
+  if (state === 'done') return <span className="pf-chip is-goal">✓ eesmärk</span>;
+  const go = async () => { setState('busy'); try { await onGoal(e); setState('done'); } catch { setState('fail'); } };
+  return <button type="button" className="pf-goal-add" disabled={state === 'busy'} onClick={go} aria-label={`Tee eesmärgiks: ${e.said}`}>{state === 'fail' ? 'Ei õnnestunud — proovi uuesti' : '＋ Eesmärgiks'}</button>;
+}
+
+function Example({ e, lessons, player, listening, onGoal = null }) {
   return (
     <div className="pf-ex">
       <s>{e.said}</s>
       {e.correct ? <><span aria-hidden="true">→</span><b>{e.correct}</b></> : <i>parandus pole kindel — kuula</i>}
       <span className="pf-chip" title={e.sheet || undefined}>{e.sheetId ? 'leht ' : ''}{DATE(e.date)}</span>
       <Listen id={e.id} lesson={lessons.get(e.lessonId)} ms={e.startMs} player={player} listening={listening && e.audio} label={e.said} />
+      <GoalButton e={e} onGoal={onGoal} />
     </div>
   );
 }
 
-export default function SkillPage({ skill, data, now, onBack, reviewService = null, recordings = [] }) {
+export default function SkillPage({ skill, data, now, onBack, reviewService = null, recordings = [], onGoal = null }) {
+  const goal = onGoal ? (e) => onGoal(e, skill) : null;
   const detail = useMemo(() => (skill && data ? skillDetail(skill, data, { now }) : null), [skill, data, now]);
   const page = useMemo(() => skillPage(detail), [detail]);
   const { audioRef, ...player } = useClipPlayer(reviewService);
@@ -62,7 +73,7 @@ export default function SkillPage({ skill, data, now, onBack, reviewService = nu
         <div key={t.key} className="pf-err">
           <div className="pf-err__top"><b>{i + 1}. {t.topic}</b><span>{t.count}× · {t.where}</span></div>
           {t.rule ? <p className="pf-rule">{t.rule}</p> : null}
-          {(openTopic === t.key && t.all ? t.all : t.examples).map((e) => <Example key={e.id} e={e} lessons={lessons} player={player} listening={listening} />)}
+          {(openTopic === t.key && t.all ? t.all : t.examples).map((e) => <Example key={e.id} e={e} lessons={lessons} player={player} listening={listening} onGoal={goal} />)}
           {t.trend ? <p className={`pf-trend ${t.trend.tone ? `is-${t.trend.tone}` : ''}`}>{t.trend.text}</p> : null}
           {t.source === 'sheet' && t.count > t.examples.length ? <button type="button" className="skd-link" onClick={() => setOpenTopic(openTopic === t.key ? '' : t.key)}>{openTopic === t.key ? 'Peida' : `Näita kõiki ${t.count} →`}</button> : null}
           {t.source !== 'sheet' && detail.errors && t.count > t.examples.length ? <button type="button" className="skd-link" onClick={() => showAll(t.key)}>Näita kõiki {t.count} →</button> : null}

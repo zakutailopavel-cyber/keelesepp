@@ -1,0 +1,45 @@
+# Pedagoogika pilot: tund → kodutöö → Harjuta → kontroll nädala pärast
+
+Omanik 2026-12-16: Astra ettepanek („Как связать уроки, домашние задания и Harjuta”) → plaan (P1–P5) → „Делай все,
+не надо макетов, потом поправим”. Eesmärk: õpetaja ühe tähelepaneku otsus (viga kinnitatud, ise / vihjega, eesmärk
+järgmiseks tunniks, kontroll nädala pärast) salvestub ja seob etapid. Enne seda arvutasid kõik kokkuvõtted („Enne
+tundi”, „Õpilase pilt”, „Järgmised 3 sammu”) iga kord uuesti ja õpetaja otsust ei hoitud kuskil.
+
+## Osad
+
+| Samm | Mis | Kood |
+|---|---|---|
+| P1 | Täpne reegel tunniveale (ainult väike kindel parandus, reegel kuulub vea teemasse); kodutöö harjutused reegli järgi | `lesson-recording/errorReview.js` `errorRuleId`, `errorHomework.js` `topRule` / `RULE_PRACTICE`, `grammar-rules/ruleForFix.js` (PR 1758) |
+| P2 | „＋ Tähelepanek” (ilma salvestiseta) ja „＋ Eesmärgiks” osaoskuse lehe veal | `learner/GoalsBlock.jsx`, `learner/SkillPage.jsx`, `learner/observationModel.js` `newObservation` |
+| P3 | „Eesmärgid järgmiseks tunniks” Profiili üleval: 1–2 eesmärki, „Täna kontrolli”, küsimus uues olukorras; pärast tundi üks nupp (Ise / Vihjega / Veel vale / Polnud võimalust) | `GoalsBlock.jsx`, `goalsView`, `checkQuestion` |
+| P4 | „Koosta tööleht eesmärkidest”: õpilase enda lause + reegli harjutused (sama kodutöö-leht kui tunnivigadest); lehe tulemus näha eesmärgi juures (`sheetIds`) | `goalSheetSource`, `ErrorHomework.jsx` `onSent` |
+| P5 | Järgmine kontroll: Ise → 7 päeva, Vihjega → 3, Veel vale → 1, Polnud võimalust → jääb täna; „Oskab” = ise kahel päeval, vähemalt nädal vahet (hilisem kontroll) | `checkPatch`, `isMastered`, `NEXT_DAYS` |
+
+## Andmed
+
+`learnerObservations/{id}` (uus kogu): `studentId`, `skill`, `said`, `correct`, `ruleId`, `ruleTitle`, `context`,
+`source` (teacher / recording / sheet), `recordingId`, `help` (self / hint / wrong / na), `goal`, `status`
+(open / mastered), `checks[]` ({at, result, byName}, ≤ 20), `nextCheck` (YYYY-MM-DD), `sheetIds[]`, `createdByUid`,
+`createdByName`, `createdAt`, `updatedAt`.
+
+Reeglid (`firestore.rules`, `match /learnerObservations`): lugeda, luua, muuta, kustutada saavad ainult admin ja kaardi
+õpetajad (`staffCanAccessStudent`). **Õpilane ja vanem ei näe midagi** (omaniku reegel: pere näeb ainult seda, mille
+avame). Õpilane näeb ainult saadetud töölehte, nagu iga kodutöö.
+
+Reeglite suurus: kontrollitud tühjas proovi-projektis `rules-size-probe-c1939a` (vabastus õnnestus, alla 256 000 B).
+Production-reeglid vajavad deploy'd enne release'i (DEPLOY_LEDGER).
+
+## Piloot (4 nädalat)
+
+1 õpetaja, 5–8 õpilast B1–B2, teemad sihitis ja ma-/da-tegevusnimi. Mõõdame: tähelepaneku aeg ≤ 1 min, iga õpilane ≥ 2
+eesmärki nädalase kontrolliga, „ise” osakaal nädala pärast (algus ja lõpp, ilma lubatud protsendita), tagasi lükatud
+reeglite osakaal (> 30 % → reegleid parandada), õpetaja hinnang ettevalmistusele.
+
+Rollid: metoodik — reeglikaardid ja kontrollküsimused (`CHECK_QUESTIONS`), kas „vihjega” on edasiminek; õpetaja — 1–2
+tähelepanekut tunni järel, järgmisel tunnil üks nupp; arendus — P1–P5, testid.
+
+## Hiljem
+
+Viis astet (P2/P5 annavad vihjega / ise / hiljem kontrollitud; „spontaanne” = viga ei kordu vabas kõnes kahes tunnis);
+minieksam iga 4 nädala järel; olukordade pank („Kogu” eraldi tüüp); õpetaja analüütika ekraan (mitte palga jaoks);
+3–4 kokkuvõtte liitmine üheks.

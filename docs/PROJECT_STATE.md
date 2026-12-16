@@ -1,3 +1,12 @@
+## 2026-12-16 — Pedagoogika pilot P2–P5: õpetaja tähelepanekud, eesmärgid, tööleht eesmärkidest, kontroll nädala pärast (agent/observations-p2)
+
+- Main kontrollitud: c941a3f (2026-12-15). Haru `agent/observations-p2` (PR 1757 `agent/profiil-kirjutamine` peal + P1 `agent/error-rule-p1` liidetud), draft-PR. Omanik 2026-12-16: „Делай все, не надо макетов, потом поправим”.
+- Tehtud: uus kogu `learnerObservations` (ainult admin + kaardi õpetajad); Profiilis „Eesmärgid järgmiseks tunniks” (`learner/GoalsBlock.jsx`): „＋ Tähelepanek” (reegel leitakse parandusest, saab muuta), 1–2 eesmärki „Täna kontrolli” + küsimus uues olukorras, pärast tundi üks nupp (Ise / Vihjega / Veel vale / Polnud võimalust → järgmine kontroll 7 / 3 / 1 / 0 päeva), „Oskab” pärast kaht „ise” nädala vahega; osaoskuse lehe veal „＋ Eesmärgiks”; „Koosta tööleht eesmärkidest” (olemasolev kodutöö-leht, tulemus eesmärgi juures). Puhas mudel `learner/observationModel.js`. Leping: `docs/PEDAGOGY_PILOT.md`.
+- Kontrollid: `npx vitest run` (kogu crm-v2) → 792 faili läbi / 1 vahele, 7107 testi läbi / 13 vahele; eslint 0 viga; `vite build` õnnestus; Playwright 390 labis (väljamõeldud eesmärgid) — horisontaalset kerimist 0, konsoolivigu 0; `firestore.rules` vabastati tühjas proovi-projektis `rules-size-probe-c1939a` (suurus alla piiri).
+- **Käsitsi värav:** production `firestore.rules` deploy (uus `learnerObservations` plokk) enne release'i → DEPLOY_LEDGER rida → merge → release. Ilma deploy'ta plokk lihtsalt ei ilmu (lugemine keelatud → komponent peidab end), midagi ei murdu.
+- Piirangud: päris kontoga proovimata; eesmärgid ei jõua veel Harjuta SRS-i (tööleht on sild); õpilasele/vanemale ei näidata midagi.
+- Järgmine ohutu samm: omaniku jah → PR-id järjekorras 1756 → 1757 → 1758 → see; rules deploy enne viimase release'i.
+
 ## 2026-12-16 — „Profiil” PR 2/3: Kirjutamine ja Grammatika ka töölehtede vigadest (agent/profiil-kirjutamine)
 
 - Main kontrollitud: c941a3f (2026-12-15). Haru `agent/profiil-kirjutamine` (PR 1 haru `agent/profiil-one-tab` peal), draft-PR. Omanik 2026-12-16 („Делай”, kolm PR-i).

@@ -16,7 +16,7 @@ const shortDate = (iso) => (iso ? new Date(iso).toLocaleDateString('et-EE', { da
 const displayDate = (ymd) => (ymd ? new Date(`${ymd}T12:00:00`).toLocaleDateString('et-EE', { day: 'numeric', month: 'long' }) : '');
 
 // label: the start button's text („Õpilase pilt” calls it „Koosta tund nendest” on the errors of its 3 topics)
-export default function ErrorHomework({ analysis, recording, services = DEFAULT_SERVICES, now = new Date(), label = 'Koosta kodutöö vigadest' }) {
+export default function ErrorHomework({ analysis, recording, services = DEFAULT_SERVICES, now = new Date(), label = 'Koosta kodutöö vigadest', onSent = null }) {
   const user = useContext(AuthContext)?.user || null;
   const [draft, setDraft] = useState(null);
   const [empty, setEmpty] = useState(false);
@@ -45,6 +45,8 @@ export default function ErrorHomework({ analysis, recording, services = DEFAULT_
       try { student = await services.students?.getById?.(recording.studentId); } catch { /* name and level are optional */ }
       const result = await lib.sendErrorHomework({ rows: draft.rows, topicKey: draft.topicKey, ruleId: draft.ruleId, recording, student, user, due, date: shortDate(recording.startedAt), services });
       setSent(result);
+      // the goals block links the sheet to its goals; a failed link never hides that the sheet was sent
+      if (onSent) { try { await onSent(result); } catch { /* the sheet is sent; the link is optional */ } }
       setDraft(null);
     } catch (failure) {
       setError(failure?.message || 'Saatmine ei õnnestunud.');

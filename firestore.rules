@@ -1836,6 +1836,24 @@ service cloud.firestore {
       return (!('rule' in d) || (d.rule is map && d.rule.size() <= 4 && d.rule.id is string))
         && (!('gov' in d) || (d.gov is map && d.gov.size() <= 3));
     }
+    match /learnerObservations/{obsId} {
+      // the teacher's observations and goals (pedagogy pilot 2026-12-16, features/learner/observationModel.js): admin
+      // and the card's teachers only — never the learner or the family
+      function obsValid(d) {
+        return d.keys().hasOnly(['studentId', 'skill', 'said', 'correct', 'ruleId', 'ruleTitle', 'context', 'source', 'recordingId',
+            'help', 'goal', 'status', 'checks', 'nextCheck', 'createdByUid', 'createdByName', 'createdAt', 'updatedAt', 'sheetIds'])
+          && d.said is string && d.said.size() <= 300 && d.correct is string && d.correct.size() <= 300
+          && d.context is string && d.context.size() <= 300 && d.ruleId is string && d.ruleId.size() <= 60
+          && d.help in ['self', 'hint', 'wrong', 'na'] && d.goal is bool && d.status in ['open', 'mastered']
+          && d.checks is list && d.checks.size() <= 20 && d.nextCheck is string && d.nextCheck.size() <= 10
+          && d.get('sheetIds', []) is list && d.get('sheetIds', []).size() <= 20;
+      }
+      allow read, delete: if staffCanAccessStudent(resource.data.studentId);
+      allow create: if staffCanAccessStudent(request.resource.data.studentId) && obsValid(request.resource.data)
+        && request.resource.data.createdByUid == uid();
+      allow update: if staffCanAccessStudent(resource.data.studentId) && obsValid(request.resource.data)
+        && request.resource.data.studentId == resource.data.studentId && request.resource.data.createdByUid == resource.data.createdByUid;
+    }
     match /studentNotes/{noteId} {
       function studentNoteFieldsValid(data) {
         return data.text is string && data.text.size() <= 2000
