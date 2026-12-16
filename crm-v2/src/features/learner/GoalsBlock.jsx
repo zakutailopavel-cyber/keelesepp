@@ -2,6 +2,7 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 import { AuthContext } from '../../app/AuthContext.jsx';
 import ErrorHomework from '../lesson-recording/ErrorHomework.jsx';
 import FixRule from '../grammar-rules/FixRule.jsx';
+import FixDiff from './FixDiff.jsx';
 import { ruleForFix } from '../grammar-rules/ruleForFix.js';
 import { ruleById } from '../grammar-rules/rules.js';
 import { HELP, HELP_LABEL, SKILLS, checkPatch, checkQuestion, goalSheetSource, goalsView, newObservation, stepOf } from './observationModel.js';
@@ -56,7 +57,7 @@ function Goal({ o, due, sheets, onCheck, onDrop, onRemove }) {
         {due ? <span className="pf-chip is-due">Täna kontrolli</span> : o.nextCheck ? <span className="pf-chip">Kontroll {DATE(o.nextCheck)}</span> : null}
         <span className={`pf-step is-${step.key}`}>{step.text}</span>
       </div>
-      <div className="pf-ex">{o.correct ? <><s>{o.said}</s><span aria-hidden="true">→</span><b>{o.correct}</b></> : <b>{o.said}</b>}</div>
+      <div className="pf-ex"><FixDiff said={o.said} correct={o.correct} /></div>
       {o.ruleId ? <FixRule ruleId={o.ruleId} /> : null}
       {o.context ? <p className="pf-goal__ctx">{o.context}</p> : null}
       <p className="pf-goal__q"><b>Kontrolli uues olukorras:</b> {checkQuestion(o)}</p>

@@ -102,3 +102,7 @@
 .pf-obs-form input:not([type]), .pf-obs-form select, .pf-obs-form .fix-rule, .pf-obs-form .fix-rule__pick { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
 .pf-goal .pf-ex { flex-wrap: wrap; }
 .pf-link { border: 0; background: none; padding: 4px 0; color: var(--pf-blue-text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+/* one fix, only the changed words marked (FixDiff.jsx) */
+.pf-fix { font-size: 15px; line-height: 1.5; }
+.pf-fix s { color: var(--pf-bad); text-decoration-thickness: 2px; }
+.pf-fix b { color: var(--pf-good); font-weight: 700; }
