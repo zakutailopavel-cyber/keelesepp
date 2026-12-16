@@ -27,6 +27,11 @@ import { occurrencesForDates, shiftDate, toIsoDate } from '../calendar/calendarV
 import ProfiilTop from '../learner/ProfiilTop.jsx';
 import { subjectsOf } from './subjects.js';
 import { keeleprofiilView } from '../learner/keeleprofiilView.js';
+import GoalsBlock from '../learner/GoalsBlock.jsx';
+import { newObservation } from '../learner/observationModel.js';
+import { ruleForFix } from '../grammar-rules/ruleForFix.js';
+import { ruleById } from '../grammar-rules/rules.js';
+import { learnerObservationsService } from '../../services/firebase/learnerObservations.js';
 import './kokkuvote.css';
 
 // the same reads the card already makes („Areng”, „Õpilase pilt”, „Õpilase hinnang”); nothing is written.
@@ -53,7 +58,7 @@ const kokkuvoteRepository = {
 // the calendar weeks looked ahead for the next lesson and the next check
 const AHEAD_DAYS = 42;
 
-export default function KokkuvoteTab({ student: card, lessons: cardLessons = [], schedule: cardSchedule = [], subject: chosenSubject = '', user, isAdmin = false, keep = null, homeworkApi, recordingApi, repository = kokkuvoteRepository, now }) {
+export default function KokkuvoteTab({ student: card, lessons: cardLessons = [], schedule: cardSchedule = [], subject: chosenSubject = '', user, isAdmin = false, keep = null, homeworkApi, recordingApi, repository = kokkuvoteRepository, now, observationsApi = learnerObservationsService }) {
   const studentId = card?.id;
   // one subject at a time (kontrollija 2026-12-09, B3): the chosen one, or the main one of a card with several
   const subject = summarySubject(card, chosenSubject);
@@ -113,7 +118,17 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
   // a card with several subjects and „all” chosen: say which subject the summary is about
   const subjectNote = subject && !chosenSubject ? `Kokkuvõte: ${subject}. Teise aine kokkuvõtte jaoks vali aine üleval.` : '';
   const picture = <StudentPictureCard picture={view.picture} studentName={student?.name || ''} recordings={view.recordings} reviewService={recordingApi || lessonRecordingsService} now={now ?? state.data.loadedAt} />;
-  const top = view.profile ? <ProfiilTop view={view.profile.view} data={view.profile.data} now={view.profile.now} reviewService={recordingApi || lessonRecordingsService} name={student?.name || ''} /> : null;
+  // „＋ Eesmärgiks” on a skill page's mistake → a goal (pedagogy pilot P2): the rule of a sheet group, else of the fix
+  const onGoal = observationsApi ? (e, skill) => {
+    const ruleId = String(e.key || '').startsWith('rule:') ? e.key.slice(5) : (e.correct ? ruleForFix(e.said, e.correct)?.id || '' : '');
+    return observationsApi.add(newObservation({ studentId, skill, said: e.said, correct: e.correct || '', ruleId, ruleTitle: ruleById(ruleId)?.title || '',
+      context: e.sheet ? `Tööleht „${e.sheet}”` : e.date ? `Tund ${String(e.date).slice(0, 10)}` : '', source: e.sheetId ? 'sheet' : 'recording',
+      recordingId: e.lessonId || '', help: 'wrong', goal: true, user: user || {}, now: Date.now() }));
+  } : null;
+  const top = view.profile ? <>
+    <ProfiilTop view={view.profile.view} data={view.profile.data} now={view.profile.now} reviewService={recordingApi || lessonRecordingsService} name={student?.name || ''} onGoal={onGoal} />
+    <GoalsBlock studentId={studentId} studentName={student?.name || ''} service={observationsApi} assignments={view.profile.data.assignments} now={now ?? state.data.loadedAt} />
+  </> : null;
   return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} brain={view.brain} subjectNote={subjectNote} picture={picture} top={top}
     difficulties={<DifficultyTrendCard lessons={withStaffMarks(lessons, state.data.marks)} grammar={view.harjutaGrammar} recordings={view.recordings} studentId={studentId} />} />;
 }

@@ -26,14 +26,14 @@ function Tile({ skill, head, onOpen }) {
   );
 }
 
-export default function ProfiilTop({ view, data, now, reviewService = null, name = '' }) {
+export default function ProfiilTop({ view, data, now, reviewService = null, name = '', onGoal = null }) {
   const [open, setOpen] = useState('');
   const heads = useMemo(() => Object.fromEntries(DETAIL_SKILLS.map((key) => {
     try { return [key, skillHeadline(skillPage(skillDetail(key, data, { now })))]; } catch { return [key, { bad: '', good: '' }]; }
   })), [data, now]);
   if (!view) return null;
   if (open) {
-    return <Suspense fallback={<p className="form-hint">Laen…</p>}><SkillPage key={open} skill={open} data={data} now={now} onBack={() => setOpen('')} reviewService={reviewService} recordings={data.recordings} /></Suspense>;
+    return <Suspense fallback={<p className="form-hint">Laen…</p>}><SkillPage key={open} skill={open} data={data} now={now} onBack={() => setOpen('')} reviewService={reviewService} recordings={data.recordings} onGoal={onGoal} /></Suspense>;
   }
   const { overall } = view;
   const at = overall ? LEVELS.indexOf(overall.level) : -1;
