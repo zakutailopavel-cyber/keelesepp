@@ -1,3 +1,10 @@
+## 2026-12-16 — Profiil: parandusel ainult vale sõna läbi kriipsutatud (agent/fix-word-diff)
+
+- Main kontrollitud: 0c776d4 (2026-12-16, release #1756–#1759). Haru `agent/fix-word-diff`. Omanik 2026-12-16: „не все предложение неправильное а лишь одно слово, можно же только его зачеркивать”.
+- Tehtud: `learner/FixDiff.jsx` (sõnadiff `lessonTimeline.wordDiff` põhjal): eesmärgil ja osaoskuse lehe näites „Ma tahan ~~ostma~~ **osta** uue telefoni”; puuduv sõna ainult lisatud; sõnajärje parandusel kogu öeldud lause läbi kriipsutatud ja õiges lauses liigutatud sõna esile tõstetud.
+- Kontrollid: `vitest run src/features/learner src/features/students` läbi (+ `FixDiff.test.jsx` 3 testi); Playwright 390 labis, pildid `docs/review/profiil/8-…`, `9-…`.
+- Andmed/reeglid: ei muutunud. Järgmine ohutu samm: omaniku tagasiside päris kaardil.
+
 ## 2026-12-16 — Pedagoogika pilot P2–P5: õpetaja tähelepanekud, eesmärgid, tööleht eesmärkidest, kontroll nädala pärast (agent/observations-p2)
 
 - Main kontrollitud: c941a3f (2026-12-15). Haru `agent/observations-p2` (PR 1757 `agent/profiil-kirjutamine` peal + P1 `agent/error-rule-p1` liidetud), draft-PR. Omanik 2026-12-16: „Делай все, не надо макетов, потом поправим”.

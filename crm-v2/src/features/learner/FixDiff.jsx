@@ -15,8 +15,25 @@ export function fixRuns(said = '', correct = '') {
   return runs;
 }
 
+const key = (w) => w.toLocaleLowerCase('et').replace(/[.,!?;:…"„“”]+/g, '');
+const words = (s) => String(s || '').split(/\s+/).filter(Boolean);
+// the same words in another order (a word-order fix): marking words in place reads „teen ma ~~teen~~”, so the whole
+// said line is struck and the moved words are marked in the right one
+export const isReorder = (said, correct) => {
+  const a = words(said).map(key).sort().join(' ');
+  return a === words(correct).map(key).sort().join(' ') && words(said).map(key).join(' ') !== words(correct).map(key).join(' ');
+};
+
 export default function FixDiff({ said = '', correct = '' }) {
   if (!correct) return <span className="pf-fix">{said}</span>;
+  if (isReorder(said, correct)) {
+    const moved = new Set(wordDiff(said, correct).filter((t) => t.type === 'ins').map((t) => t.text));
+    return (
+      <span className="pf-fix" aria-label={`${said} → ${correct}`}>
+        <s>{said}</s> <span aria-hidden="true">→</span> {words(correct).map((w, i) => (moved.has(w) ? <b key={i}>{w} </b> : <span key={i}>{w} </span>))}
+      </span>
+    );
+  }
   return (
     <span className="pf-fix" aria-label={`${said} → ${correct}`}>
       {fixRuns(said, correct).map((r, i) => (r.type === 'same' ? <span key={i}>{r.text} </span> : (

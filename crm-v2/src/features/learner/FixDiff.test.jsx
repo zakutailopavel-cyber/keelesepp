@@ -18,3 +18,11 @@ describe('FixDiff (owner 2026-12-16: strike only the wrong word)', () => {
     expect(container.querySelector('s')).toBeNull();
   });
 });
+
+describe('FixDiff — word order', () => {
+  it('a reorder strikes the whole said line and marks the moved word in the right one', () => {
+    const { container } = render(<FixDiff said="Õhtuti ma teen kodutööd" correct="Õhtuti teen ma kodutööd" />);
+    expect([...container.querySelectorAll('s')].map((n) => n.textContent)).toEqual(['Õhtuti ma teen kodutööd']);
+    expect([...container.querySelectorAll('b')].map((n) => n.textContent.trim())).toEqual(['teen']);
+  });
+});
