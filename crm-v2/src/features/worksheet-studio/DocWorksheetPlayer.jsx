@@ -37,6 +37,7 @@ import { TimeTrackerClock, TimeTrackerLock, TimeTrackerStart } from './TimeTrack
 import { WrittenStyleContext } from './engine/writtenStyle.jsx';
 import { useSecondsLeft } from './engine/blocks/harno.jsx';
 import { useLearnerSheetLanguage } from './useLearnerSheetLanguage.js';
+import { selfStudyDoc, staffView } from './engine/roleCards.js';
 
 // A teacher's read-only look at a sheet: a click on a task opens its answers under it (never for a learner).
 function useTeacherKey(doc, enabled) {
@@ -124,7 +125,11 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   // A shared link's page (/l/<token>, /leht/<token>) gives the learner's copy of the sheet (`learnerCopy`, engine/
   // learnerSheet.js): it has no answers, so the server checks the hand-in and sends the marks (`serverCheck`) and, when
   // the sheet allows it, the full sheet to look back at (`reviewDoc`). The player then shows those, never its own check.
-  const serverMode = Boolean(assignment.learnerCopy);
+  // Staff opening a learner's copy (a V7 sheet with a pair task, engine/roleCards.js) read the full sheet and the roles
+  // from the staff-only key doc: they see both cards, the key and the marks, and set each pair task's card.
+  const [staffKey, setStaffKey] = useState(null);
+  const staffKeyRef = useRef(null);
+  const serverMode = Boolean(assignment.learnerCopy) && !staffKey;
   const [serverCheck, setServerCheck] = useState(serverMode ? assignment.serverCheck || null : null);
   const [fullSheet, setFullSheet] = useState(!serverMode || Boolean(assignment.reviewDoc));
   // the teacher may correct a task during the live lesson: the sheet follows the assignment document
@@ -280,11 +285,39 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
     return () => { clearTimeout(timer); clearTimeout(retryTimer.current); };
   }, [answers, review, repository, assignment.id, retry]);
 
+  const staffCopy = Boolean(assignment.learnerCopy) && isStaff && typeof repository.getAssignmentKey === 'function';
+  useEffect(() => {
+    if (!staffCopy) return undefined;
+    let live = true;
+    repository.getAssignmentKey(assignment.id).then((key) => {
+      const view = live ? staffView(assignment, key) : null;
+      if (!view) return;
+      staffKeyRef.current = key;
+      setStaffKey({ seed: key.seed, roles: view.roles });
+      setDoc(view.doc);
+      setAnswers(view.answers);
+      setFullSheet(true);
+    }).catch(() => {});
+    return () => { live = false; };
+  // (once per opened assignment: the key does not change while it is open, the roles are kept here)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [staffCopy, repository, assignment.id]);
+  const [roleBusy, setRoleBusy] = useState(false);
+  const setRole = useCallback(async (blockId, role) => {
+    setRoleBusy(true); setError('');
+    try {
+      const next = await repository.setAssignmentRole({ assignmentId: assignment.id, blockId, role });
+      setStaffKey((key) => ({ ...key, roles: next.roles }));
+    } catch (roleError) { setError(roleError.message || 'Rolli muutmine ebaõnnestus.'); }
+    finally { setRoleBusy(false); }
+  }, [repository, assignment.id]);
+
   // Live lesson: follow the task the teacher points at.
   useEffect(() => {
     if (typeof repository.subscribeWorksheetAssignment !== 'function') return undefined;
     return repository.subscribeWorksheetAssignment(assignment.id, (next) => {
-      if (next.worksheetDoc?.blocks) setDoc(next.worksheetDoc);
+      // (staff looking at a learner's copy keep the full sheet of the key doc)
+      if (next.worksheetDoc?.blocks && !staffKeyRef.current) setDoc(next.worksheetDoc);
       // submitted from another device or an old tab: this copy shows the submitted work and stops autosaving (U5)
       if (!review && next.status === 'done') adopt.current(next);
       // opened from an older copy (a list loaded before the last autosave): start from the stored answers, never
@@ -313,7 +346,10 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   }, [focusId, focusBig, board, flow]);
 
   // „Õpi ise”: the sheet in the learner's translation language (useLearnerSheetLanguage.js); other sheets as stored
-  const shownDoc = useLearnerSheetLanguage(doc, assignment);
+  const languageDoc = useLearnerSheetLanguage(doc, assignment);
+  // „Õpi ise” with a pair task: card A first, both cards once her own answer is written (roleCards.js)
+  const selfStudy = assignment.source === 'self_study' && !isStaff;
+  const shownDoc = useMemo(() => (selfStudy ? selfStudyDoc(languageDoc, answers) : languageDoc), [selfStudy, languageDoc, answers]);
   const stepped = useMemo(() => (review ? { doc: shownDoc, hidden: 0 } : stepView(shownDoc, liveStep)), [shownDoc, liveStep, review]);
   const shownMarks = useMemo(() => (review ? {} : shownResults(doc, answers, liveShown)), [doc, answers, liveShown, review]);
   const answerNotes = useMemo(() => {
@@ -328,7 +364,8 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
 
   const marks = useMemo(() => (review ? null : liveBlockMarks({ doc, focusId, ...liveMore })), [review, doc, focusId, liveMore]);
 
-  const transcripts = useMemo(() => ({ role: isStaff ? 'staff' : 'student', submitted, revealed: liveTranscripts, answersShown: liveShown }), [isStaff, submitted, liveTranscripts, liveShown]);
+  const roles = useMemo(() => (staffKey && typeof repository.setAssignmentRole === 'function' && !submitted ? { value: staffKey.roles, set: setRole, busy: roleBusy } : null), [staffKey, repository, submitted, setRole, roleBusy]);
+  const transcripts = useMemo(() => ({ role: isStaff ? 'staff' : 'student', submitted, revealed: liveTranscripts, answersShown: liveShown, roles }), [isStaff, submitted, liveTranscripts, liveShown, roles]);
 
   const saveDraft = async () => {
     setSavingDraft(true); setError('');
@@ -381,7 +418,7 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
       const errorLog = Object.entries(result.results).filter(([, v]) => v === 'bad').slice(0, 20)
         .map(([key]) => ({ key, answer: String(stored[key] ?? '') }));
       try {
-        const saved = await repository.submitWorksheet({ assignmentId: assignment.id, answers: stored, score: result.score, errorLog });
+        const saved = await repository.submitWorksheet({ assignmentId: assignment.id, answers: stored, score: result.score, errorLog, learnerCopy: serverMode });
         finishSubmit({ stored, result: serverMode ? { ...result, perGoal: saved?.check?.perGoal || {} } : result, errorLog: serverMode ? saved?.errorLog || [] : errorLog, saved });
       } catch (writeError) {
         // the write timed out but may still land: then the sheet is submitted after all

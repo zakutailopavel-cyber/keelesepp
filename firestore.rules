@@ -1514,7 +1514,18 @@ service cloud.firestore {
             'selfAssessment',
             'updatedAt'
           ])
+          // a learner's own copy (V7 pair tasks): only the server hands it in and scores it (/worksheet/submit)
+          && (resource.data.get('learnerCopy', 0) == 0
+            || (request.resource.data.get('status', '') != 'done'
+              && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['score', 'errorLog', 'completedAt'])))
         ));
+    }
+
+    // The full sheet of a learner's own copy (V7 pair tasks: the other role's card), its seed and the roles: staff only
+    match /worksheetAssignmentKeys/{assignmentId} {
+      allow read, delete: if staffCanAccessStudent(resource.data.studentId);
+      allow create: if staffCanAccessStudent(request.resource.data.get('studentId', ''));
+      allow update: if request.resource.data.studentId == resource.data.studentId && staffCanAccessStudent(resource.data.studentId);
     }
 
     // Personal Worksheet Studio drafts stay outside the shared curriculum library.

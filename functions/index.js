@@ -9280,6 +9280,14 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
       }
       return;
     }
+    // A learner's own copy of an assigned sheet (functions/worksheet-assignment.js, V7 pair tasks: her own role card
+    // only): the hand-in is checked here against the full sheet in the staff-only key doc
+    if (req.path === "/worksheet/submit") {
+      const decoded = await requireFirebaseUser(req);
+      const { submitAssignment } = require("./worksheet-assignment");
+      res.json(await submitAssignment({ db, decoded, assignmentId: req.body?.assignmentId, answers: req.body?.answers, bucketName: admin.storage().bucket().name }));
+      return;
+    }
     // „Link õpilasele” (functions/sheet-link.js, docs/SHEET_LINK.md): staff make / cancel the shared link of a course
     // lesson's published sheet and see it with its number of works …
     if (req.path.startsWith("/sheet-link/staff/")) {

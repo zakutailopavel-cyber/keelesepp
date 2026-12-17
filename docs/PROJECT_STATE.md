@@ -1,3 +1,11 @@
+## 2026-12-17 — V7 rollikaardid: õpilane saab ainult oma rolli kaardi (agent/v7-role-cards)
+
+- Main kontrollitud: 80ba09e (2026-12-17). Haru `agent/v7-role-cards` (alus PR 1764 `agent/v7-model-lesson`, 9446b7f), draft-PR.
+- Tehtud: `engine/roleCards.js` (õpilase koopia + töötajate võtmedokument, rolli muutmine, töötaja vaade, „Õpi ise” kaart B pärast oma vastust); `infogap` plokis õpetaja valik A / B / Mõlemad; Õppevara määramine ja ploki kopeerimine teevad infogap-lehest koopia + `worksheetAssignmentKeys/{id}`; `homeworkService.getAssignmentKey`, `setAssignmentRole`, koopia esitamine `POST /worksheet/submit` (`functions/worksheet-assignment.js`, kontroll serveris, seotud kodutöö „Tehtud”). Reeglid: `worksheetAssignmentKeys` ainult töötajad; koopiaga lehel õpilane ei kirjuta `status: done`, `score`, `errorLog`, `completedAt`. Migratsiooniskript `functions/tools/role-cards-backfill.js` (EI käivitatud). Leping: `docs/V7_BLOCKS.md` „Rollikaardid”.
+- Kontrollid: `functions npm test` 786/786; `vitest run src/features/worksheet-studio src/features/worksheet-generator src/features/homework src/services` 274 faili / 3399 testi läbi (13 vahele); emulaator `role-cards-rules`, `self-study`, `homework-rules` 3/3 läbi; eslint 0 viga; `vite build` ok; `sheet-kit.cjs` uuesti ehitatud. Reeglite kompileeritud suurus proovi projektis ≈ 249 400 B / 256 000 (main ≈ 248 500 B).
+- **Käsitsi värav (järjekord):** functions deploy (staffOperationsApi `/worksheet/submit`) + firestore rules deploy → DEPLOY_LEDGER → merge → release. Siis (omaniku loaga) migratsiooni kuivkäivitus, `--apply --backup`.
+- Lõpetamata: tunnis avamine serverist (`liveKey`); „Õpi ise” loeb avaldatud täislehte (PR-C). Järgmine ohutu samm: PR 1764 merge, siis selle haru rebase main'ile ja CI.
+
 ## 2026-12-17 — V7 näidistund „Millise korteri valiksid?” (agent/v7-model-lesson)
 
 - Main kontrollitud: 1658868 (2026-12-17). Haru `agent/v7-model-lesson`. Omaniku otsused V7 kohta: `docs/V7_PILOT.md`.

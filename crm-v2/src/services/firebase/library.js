@@ -7,6 +7,7 @@ import { publishedPhaseDoc } from '../../features/worksheet-studio/bookProgram.j
 import { REPEAT_CHOICE, RepeatAssignmentError, nextAttempt, openRepeats } from '../../features/homework/assignmentRepeats.js';
 import { hasTranslatableContent, sheetForLanguage } from '../../features/curriculum/translationLanguage.js';
 import { translationLanguageService } from './translationLanguage.js';
+import { assignmentCopy, hasRoleCards } from '../../features/worksheet-studio/engine/roleCards.js';
 
 // the students' worksheet assignments, read to find a sheet given again (assignmentRepeats.js). 5 cards a query, as
 // homework.js reads them (the rules check every card). A failed read finds nothing: the sheet is assigned as before.
@@ -271,6 +272,11 @@ export const libraryService = {
         const attempt = checkRepeats ? nextAttempt(existing, { studentId: student.id, ...sheetRef }) : 0;
         const numbered = attempt > 1 ? attempt : 0;
         const assignmentRef = doc(collection(db, 'worksheetAssignments'));
+        // a V7 sheet with a pair task (engine/roleCards.js): the learner gets her own copy (card A until the teacher
+        // sets her card); the full sheet stays in the staff-only key doc
+        const studentSheet = assignableDoc?.blocks?.length ? sheetOf(student) : null;
+        const roleCopy = studentSheet && hasRoleCards(studentSheet) ? assignmentCopy(studentSheet) : null;
+        if (roleCopy) batch.set(doc(db, 'worksheetAssignmentKeys', assignmentRef.id), { ...roleCopy.key, studentId: student.id, createdAt: now, createdBy: user.uid });
         created.push({ id: assignmentRef.id, studentId: student.id, studentName: student.name || '', ...(numbered ? { attempt: numbered } : {}) });
         batch.set(assignmentRef, {
           lessonId: item.sourceId,
@@ -288,7 +294,8 @@ export const libraryService = {
             meta: { title: item.title, subject: item.subject, level: item.level, topic: item.topic },
             blocks: [],
           },
-          ...(assignableDoc?.blocks?.length ? { worksheetDoc: sheetOf(student) } : {}),
+          ...(studentSheet ? { worksheetDoc: roleCopy ? roleCopy.copy : studentSheet } : {}),
+          ...(roleCopy ? { learnerCopy: 1, roles: roleCopy.key.roles } : {}),
           ...(translatable ? { translationLanguage: languageOf(student) } : {}),
           files: storedFiles(item.source.files || []),
           studentId: student.id,
