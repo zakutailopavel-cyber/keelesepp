@@ -21,7 +21,7 @@ export const EXPECTED = [
   'adsmatch', 'examlisten', 'examwriting', 'examrubric', 'coloring', 'counting', 'letterhunt', 'video',
   'mathtask',
   'email', 'ankeet', 'summary', 'letterparts',
-  'chat', 'decision', 'calc', 'criteria',
+  'chat', 'decision', 'infogap', 'calc', 'criteria',
 ];
 
 export const doc = (blocks) => ({ ...sampleDocument(), blocks });
@@ -245,6 +245,13 @@ export const CASES = {
       expect(card.querySelectorAll('.v7-option.on')).toHaveLength(2);
       expect(card.querySelector('.v7-why').value).toBe('Ma valin B, sest see on odavam kui A.');
     },
+  },
+  infogap: {
+    drive: (card, block, { wrong = false } = {}) => {
+      fireEvent.click(card().querySelectorAll('.v7-option')[0]);
+      if (!wrong) fireEvent.change(card().querySelector('.v7-gap-found'), { target: { value: 'Majas B algab remont.' } });
+    },
+    review: (card) => expect(card.querySelector('.v7-gap-found').value).toBe('Majas B algab remont.'),
   },
   calc: { right: (b) => (key) => { const hit = BLOCKS.calc.answers(b.data).find((a) => a.key === key); return hit ? hit.accept[0] : undefined; } },
   criteria: {

@@ -177,3 +177,14 @@
 .v7-twist-photo { width: 100%; max-height: 70mm; object-fit: cover; border-radius: 2mm; display: block; }
 .ws-narrow .v7-map figcaption, .ws-root .v7-map figcaption { font-size: 8.5pt; line-height: 1.35; }
 .ws-narrow .v7-map figcaption { font-size: 13px; }
+
+/* infogap: own role card only; A writes what they found out */
+.v7-gap { display: grid; gap: 2mm; }
+.v7-gap-note { margin: 0; color: var(--v7-muted); font-size: 9.5pt; }
+.v7-gap-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; }
+.v7-gap-card { border: .3mm solid var(--v7-line, #d6dbe6); border-left: 1.4mm solid var(--v7-blue); border-radius: 2mm; padding: 2mm 3mm; background: #fff; }
+.v7-gap-card.is-b { border-left-color: #0b1220; }
+.v7-gap-card b { font-size: 8pt; text-transform: uppercase; letter-spacing: .05em; }
+.v7-gap-card p { margin: 1mm 0 0; }
+.v7-listen-for { margin: 0 0 2mm; padding: 1.6mm 2.4mm; border-radius: 1.6mm; background: #eef3ff; font-size: 9.5pt; }
+@media (max-width: 600px) { .v7-gap-cards { grid-template-columns: 1fr; } }

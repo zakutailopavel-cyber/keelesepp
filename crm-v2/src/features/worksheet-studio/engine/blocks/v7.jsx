@@ -143,6 +143,7 @@ export const chat = {
           <span className="v7-avatar is-light" aria-hidden="true">{others[0]?.initials || initialsOf(others[0]?.name)}</span>
           <span><b>{others.map((p) => p.name).join(', ') || data.title}</b><small>{data.app || 'Sõnumid'}</small></span>
         </div>
+        {data.listenFor ? <p className="v7-listen-for"><b>Kuula ja leia:</b> <Md text={data.listenFor} /></p> : null}
         <ol className="v7-chat-list">
           {(data.messages || []).map((m, i) => {
             const mine = m.from === data.me;
@@ -408,6 +409,61 @@ export const twist = {
   ),
 };
 
+// ── infogap: two role cards, each learner sees only their own; A finds the fact out by asking ($role is bookkeeping) ──
+export const infogap = {
+  type: 'infogap', label: 'Infolünk A/B', group: G, icon: 'ArrowLeftRight', task: true, width: 'full', tone: 'white', hidden: true,
+  create: () => ({
+    title: 'Paaristöö: kumbki teab midagi.', instruction: 'Vali oma roll. Ära näita oma kaarti paarilisele.',
+    roleA: 'Küsi paarilise käest, kas ta on midagi uut kuulnud.', roleB: 'Sa tead uudist. Vasta ainult küsimustele.',
+    foundPrompt: 'Mida sa teada said?', printNote: 'Rollikaardi saad õpetajalt.',
+  }),
+  answerKeys: () => ['found'],
+  keyItems: () => [{ prompt: '', answer: 'avatud vastus' }],
+  View: ({ data, ctx }) => {
+    const [local, setLocal] = useState('');
+    const role = ctx.get('$role') || local;
+    const all = Boolean(ctx.staff || ctx.review);
+    const print = Boolean(ctx.print) || (!ctx.interactive && !ctx.review);
+    const live = ctx.interactive;
+    const found = ctx.get('found') || '';
+    const card = (id, text) => (
+      <section className={`v7-gap-card is-${id.toLowerCase()}`}><b>Roll {id}</b><p><Md text={text} /></p></section>
+    );
+    const foundBox = (
+      <>
+        <div className="v7-dec-label">{data.foundPrompt || 'Mida sa teada said?'}</div>
+        <textarea className="ws-ruled v7-why v7-gap-found" rows={3} readOnly={!live} tabIndex={live ? 0 : -1} value={found}
+          onChange={(e) => ctx.set('found', e.target.value)} aria-label={data.foundPrompt || 'Mida sa teada said?'} spellCheck={false} />
+      </>
+    );
+    if (print) return <div className="v7-gap">{data.instruction ? <p className="v7-gap-note">{data.printNote}</p> : null}{foundBox}</div>;
+    if (all) return <div className="v7-gap"><div className="v7-gap-cards">{card('A', data.roleA)}{card('B', data.roleB)}</div>{ctx.get('$role') ? <small className="v7-twist-staff">Õpilase roll: {ctx.get('$role')}</small> : null}{foundBox}</div>;
+    if (!role) {
+      return (
+        <div className="v7-gap">
+          <p className="v7-gap-note">{data.instruction}</p>
+          <div className="v7-options" role="radiogroup" aria-label="Minu roll">
+            {['A', 'B'].map((id) => (
+              <button key={id} type="button" role="radio" aria-checked="false" className="v7-option" onClick={() => { setLocal(id); ctx.set('$role', id); }}>
+                <span className="v7-option-box" aria-hidden="true">{id}</span><span>Olen {id}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
+    return <div className="v7-gap">{card(role, role === 'A' ? data.roleA : data.roleB)}{role === 'A' ? foundBox : null}</div>;
+  },
+  Editor: ({ data, set }) => (
+    <>
+      <Area label="Roll A" value={data.roleA} onChange={(roleA) => set({ roleA })} />
+      <Area label="Roll B" value={data.roleB} onChange={(roleB) => set({ roleB })} />
+      <Text label="A küsimus" value={data.foundPrompt} onChange={(foundPrompt) => set({ foundPrompt })} />
+      <Text label="Paberil" value={data.printNote} onChange={(printNote) => set({ printNote })} />
+    </>
+  ),
+};
+
 // ── calc: numbers from the sources, the learner's results scored exactly ──────────────────────────────────────────
 const calcKey = (ask, col) => `${ask.key}_${col}`;
 export const calc = {
@@ -507,4 +563,4 @@ export const criteria = {
   Editor: ({ data, set }) => <JsonField data={data} keys={['criteria']} set={set} />,
 };
 
-export const v7Blocks = { listings, chat, routemap, decision, hints, twist, calc, criteria };
+export const v7Blocks = { listings, chat, routemap, decision, hints, twist, infogap, calc, criteria };
