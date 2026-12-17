@@ -104,7 +104,10 @@ describe('StudentDashboardPage', () => {
     const pet = await screen.findByRole('region', { name: 'Okki' });
     const hero = container.querySelector('.sh-hero');
     // the left column starts with the next step (the open work under it is shown only on a wide screen)
-    expect([hero.querySelector('.sh-main').firstElementChild, hero.querySelector('.sh-side').firstElementChild].map((node) => node.getAttribute('aria-label'))).toEqual(['Järgmine samm', 'Okki']);
+    // Design 2.0 „B” (owner 2026-12-17): one card on top — the pet asks, the next step answers under it
+    const duo = hero.querySelector('.sh-main').firstElementChild;
+    expect(duo).toHaveClass('sh-duo');
+    expect([...duo.children].map((node) => node.getAttribute('aria-label'))).toEqual(['Okki', 'Järgmine samm']);
     // the request is the day's practice itself (3 due words), never a task of its own; the belly is not full yet
     await waitFor(() => expect(within(pet).getByText('Mul on kõht tühi. Korda minuga 3 sõna!')).toBeInTheDocument());
     const belly = within(pet).getByRole('meter', { name: 'Kõht' });
@@ -173,7 +176,9 @@ describe('StudentDashboardPage', () => {
     renderPage(data);
     expect(await screen.findByRole('link', { name: /Õpetaja vaatas üle: Minu pere/ })).toHaveAttribute('href', '/homework#vaadatud');
     expect(await screen.findByRole('link', { name: /Uus teade: Vaheaeg/ })).toHaveAttribute('href', '/student/areng#teated');
-    expect(screen.queryByText('Väga tubli!')).not.toBeInTheDocument();
+    // the teacher's comment is shown once, under the next step (Design 2.0 „B”), quoted as written — never twice
+    expect(screen.getAllByText('Väga tubli!')).toHaveLength(1);
+    expect(screen.getByText('Väga tubli!').closest('.sh-note')).not.toBeNull();
   });
 
   it('does not load the course or lesson stats on the first screen', async () => {
