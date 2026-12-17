@@ -1,3 +1,12 @@
+## 2026-12-18 — B2 V7 pilot, moodul 1 „Tagatisraha vaidlus” (agent/v7-b2-m01)
+
+- Main: `9f72754` (17.12). Kursuse kaart `docs/V7_B2_COURSE_MAP.md` (70 tundi: 12 moodulit × 5 + kaks proovieksami plokki; Astra parandused sees, kordusülevaatus koos mooduliga).
+- Uus `admin/course/b2v7/module01.js`: tunnid b2v7-001…005 (sihitise kääne; R3, R2a, L1, W1, S1). Üks juhtum, arvud ühest allikast (`v7Keys.js`: `days`, `sum`, `euro`, `estDate`); 001 kodus lähtediagnostika (R/L/W/S 25-st), 005 kaitse — Harno S1 töökoosolekul + W1 teises rollis.
+- `courseModules.b2v7.js` (moodul 1), `courseLoaders.js` (`PENDING_COURSES = []`), helid: `tools/v7-audio/clips.mjs` (+ `CLIPS_ONLY` filter `build.mjs`-is), `public/audio/b2v7-00{1,2,4,5}/`, eksami kuulamine `tools/listening-audio/build.mjs --only b2v7` → `listeningAudio.json`. `qualityBaseline.json`: vana disaini värav b2v7-module-01 baasjoonde (nagu b1v7).
+- Kontroll: iga tund `tools/v7-review/review.mjs` (ekraan / telefon / A4) + didakti ülevaatus pildi järgi, parandused sisse; vitest worksheet-generator — 2064 läbi, 3 aegumist koormuse all (eraldi käivitades rohelised).
+- Mootori soovid (UI agendile, ei ole selles PR-is): tühi viimane A4 lehekülg, väike tekst telefonis, jaama numeratsioon Otsusta lehel, `planning` kahes veerus trükis, valikuringid trükis, chat-ploki pealkiri, twist ei trükita, `chart` telefonis lõigatud, žanr „Poolametlik kiri” `WRITING_GENRES`-is.
+- Järgmine ohutu samm: Astra mooduli ülevaatus piltidega → tunnikirjed (`est-b2-v7-pilot`) ja avaldamine; siis moodul 2.
+
 ## 2026-12-17 — Uus kursus „B2 V7 pilot · B1 → B2” registreeritud (agent/v7-b2-setup)
 
 - Main: `8abc730` (17.12). Kursuse võti `b2v7`, curriculumId `est-b2-v7-pilot`, kaust `admin/course/b2v7/` (tühi).

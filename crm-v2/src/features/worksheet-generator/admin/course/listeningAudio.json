@@ -4129,6 +4129,11 @@
     "seconds": 42.4,
     "hash": "9df1669e09230fef5d2861c560c7e65d23bb6cc3"
   },
+  "b2v7-001:001_t_listen": {
+    "src": "/audio/b2v7-001/001_t_listen.mp3",
+    "seconds": 35.4,
+    "hash": "43aaa8551b1a10549cafb5cd91fcdb75e7797322"
+  },
   "est-c1-001:c1_001_p_news": {
     "src": "/audio/est-c1-001/c1_001_p_news.mp3",
     "seconds": 82.3,
