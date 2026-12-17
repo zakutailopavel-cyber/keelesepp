@@ -1,15 +1,18 @@
-# V7 pilot — „B1 V7 pilot · Iseseisev elu”
+# V7 pilot — „B1 V7 pilot · A2 → B1” (moodul 1 „Iseseisev elu”)
+
+> **V7 sissepääs on `docs/V7_LESSON_PLAYBOOK.md`.** See fail on lisa; kui see ütleb midagi muud kui PLAYBOOK, kehtib PLAYBOOK.
 
 Omaniku otsused 2026-12-17 (lühidalt, kogu metoodika: omaniku dokument „KeeleSepp V7 Methodology Visual Standard”):
 
 1. **Eraldi pakett.** Kursuse võti `b1v7` (`admin/course/courseModules.b1v7.js`, `b1v7/module01.js`). Olemasolevaid kursusi
-   ei muudeta; kedagi ei määrata automaatselt; töötajad näevad seda „Kursuse tootmises”. Avaldamine Õppevarasse ja
-   teiste kursuste ümbertegemine — ainult omaniku eraldi loaga, pärast edukat pilooti.
+   ei muudeta; kedagi ei määrata automaatselt; töötajad näevad seda „Kursuse tootmises”. ~~Avaldamine Õppevarasse ainult
+   omaniku eraldi loaga~~ — **AEGUNUD:** omanik lubas 17.12 avaldada valmis tunnid uue kuupäevaga (PLAYBOOK samm 12).
 2. **Õppija on kangelane.** Õppija enda tingimused ja otsused kanduvad tunnist tundi; püsivad kõrvaltegelased (Kadri —
    sõber, Artur — nõbu, üürileandjad Liis, Margus, Helen) toovad uudiseid, konflikte ja uusi tingimusi.
 3. **Piloodi viib läbi omanik ise**; õppijad valib ta pärast materjalidega tutvumist.
 4. **Värvid:** sinine / must / valge; funktsionaalsed värvid ainult grammatika, hoiatuste ja tagasiside jaoks.
-5. **Kõigepealt üks näidistund** (b1v7-002 „Millise korteri valiksid?”); ülejäänud neli tundi alles pärast omaniku heakskiitu.
+5. ~~Kõigepealt üks näidistund~~ — **AEGUNUD (17.12):** moodulid 1–3 (15 tundi) on valmis ja Õppevaras; omanik tühistas
+   17.12 õhtul uute moodulite pausi, kursusi kirjutatakse paralleelselt (PLAYBOOK samm 0).
 
 ## Tunni ülesehitus (V7)
 
@@ -40,10 +43,10 @@ Reeglid, mida iga V7 tund täidab:
 
 - Otsuse ülekanne järgmisse tundi on andmetes olemas (`carry`), aga platvorm ei näita seda veel ise järgmise tunni
   alguses — õpetaja palub õppijal oma valik ette lugeda.
-- Rollikaardid: õpilane saab ainult oma rolli kaardi (`docs/V7_BLOCKS.md` „Rollikaardid”, haru `agent/v7-role-cards`);
+- Rollikaardid: õpilane saab ainult oma rolli kaardi (`docs/V7_BLOCKS.md` „Rollikaardid”, ühendatud);
   õpetaja valib lehel A / B / Mõlemad. „Uudis” (`twist`) tunnis avamine serverist (`liveKey`) — eraldi PR.
 - Vana disaini (v3 jaamad) väravad ei sobi V7-le; leitud kõrvalekalded on `qualityBaseline.json`-is (`b1v7-module-01`).
-  V7 omad väravad (allikate sõltuvus, uudis, ülekanne) — eraldi PR.
+  V7 omad väravad: `course.test.js` „V7 gates” (PR 1774), `firestoreShape.test.js`, `tools/v7-review/review.mjs`.
 
 ## Viie tunni seosed (2026-12-17)
 

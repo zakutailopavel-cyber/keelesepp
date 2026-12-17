@@ -1,5 +1,7 @@
 # V7 piloot — õpetaja pakett (moodul „Iseseisev elu”, kursus `b1v7`)
 
+> **V7 sissepääs on `docs/V7_LESSON_PLAYBOOK.md`.** See fail on lisa; kui see ütleb midagi muud kui PLAYBOOK, kehtib PLAYBOOK.
+
 Kehtib 2026-12-17 seisuga. Tunnid `b1v7-001` … `b1v7-005`, 3 lehte igas tunnis: **Vali** (tund) · **Otsusta** (tund) · **Kodus**.
 Õpetaja leht (vene keeles) on iga tunni võtmes: minutiplaan, kaart B, uudis, vastused. Piloot on 5–8 B1 osalejat.
 
@@ -31,7 +33,7 @@ Otsus ei kandu süsteemis automaatselt järgmisse tundi: iga tund algab jaamaga 
 ### Rollid
 
 - **Individuaaltund:** õpetaja on partner (kaart B on ainult õpetaja vaates ja võtmes). Uudis loetakse ette pärast vahetust.
-- **Paar:** õpetaja annab ühele kaardi B **paberil** või näitab ekraanilt. Kuni rollide serveripõhine jagamine pole valmis (vt jaotis 4), ei tohi õpilastele saata õpetaja vaate linki.
+- **Paar:** õpetaja annab ühele kaardi B **paberil** või näitab ekraanilt. **AEGUNUD (17.12):** rollide jagamine on valmis — määratud lehel saab õpilane ainult oma kaardi, õpetaja valib lehel A / B / Mõlemad (`V7_BLOCKS.md` „Rollikaardid”). Õpetaja vaate linki õpilasele ikka ei saadeta.
 - **Grupp 3–4:** üks kaart B rühma kohta, rollid vahetuvad; vaatleja täidab vaatluslehe (jaotis 3).
 - **Üksi kodus:** kaardi B info on lehe „Kodus” abis (`printSteps`, prinditud „kokku murtud” kujul) — kasutada ainult kontrolliks pärast oma katset.
 

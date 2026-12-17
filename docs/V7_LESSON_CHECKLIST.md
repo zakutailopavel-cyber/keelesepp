@@ -1,0 +1,76 @@
+# V7 tunni enesekontroll (autor, enne retsensiooni)
+
+Kogutud retsensentide korduvatest märkustest (tunnid 1–5, moodulid 2–3, kaks „8/10” ringi, detsember 2026).
+Läbi enne, kui tund läheb retsensiooni. ✅ = kontrollib masin (test `course.test.js` „V7 gates”, `firestoreShape.test.js`
+või `tools/v7-review/review.mjs`); ülejäänu kontrollib autor. **Tööjärjekord ja „Valmis, kui …” tingimused:**
+`docs/V7_LESSON_PLAYBOOK.md`. Iga punkti päritolu (milline viga): `docs/V7_LESSONS_LEARNED.md`.
+
+Masinakontrolli piirid (Astra 17.12): `course.test.js` kontrollib ploki id **lõppu** (`_d_nolesson`, `_p_carry`) ja esimest
+leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel ega kas riba on pärast lõplikku vastust.
+✅ tähendab „masin püüab tavalise vea”, mitte „autor ei pea vaatama”.
+
+## Sisend ja seos eelmise tunniga
+
+1. **Meenuta: kõigepealt peast, siis võrdlus.** Juhis: „Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni
+   märkmetega.” Ära näita eelmise tunni plaani enne vastust.
+2. ✅ **Tund jäi vahele.** Igal tunnil peale 001 on plokk `NNN_d_nolesson` („Mul jäi eelmine tund vahele (tund N).”) või
+   `NNN_d_default` selge näitega, millega saab tunni teha.
+3. **Iga eelmise otsuse haru viib tehtava ülesandeni**, ka loobumine (näide: „E · ei võta lisatööd” → „Mul ei ole
+   vahetust”). Kontrolli **kõiki päris id-sid** (A/B/C, K/R/M, E, „ei tea veel”), mitte ainult tugevat vastust. Iga
+   ülemineku kohta kirjuta: kus õpilane fakti loob, kuhu ta selle kannab, kus seda kasutatakse. Kontrolli ka loobumist,
+   teist kanalit (SMS / e-post) ja vahelejäänud tundi kuni järgmise kaitseni.
+3a. **Meenutamise küsimus küsib ainult fakti, mis õpilase loos kindlasti on** (viga 009, 011, 015). Kui fakt võis tekkida
+   ainult küsimise peale (partneri kaart), on see eelmise tunni ribal või `nolesson` plokis.
+4. ✅ **Otsus lahkub paberil.** Otsusta lõpus riba `NNN_p_carry` „Minu otsus → järgmine tund” (pärast paaritööd ja uudist).
+   Kui otsus valmib alles kodus, ütle ribal, mida pärast kodutööd lisada.
+5. Õpilase varasemate otsuste automaatset ülekannet käsitsi ei ehita — see on salvestuskihi etapp (V7 samm 4).
+
+## Info ja võti
+
+6. ✅ **Uudis ei tule enne aega.** Twist ei ole esimesel lehel ega enne paaritööd. Uut infot ei avalda ka kaardid,
+   pealkirjad, fotoallkirjad, kriteeriumid ega võtme read, mida õpilane näeb enne uudist. Repliik, mida partner ütleb
+   ootamatult, on ainult partneri kaardil või õpetaja märkuses.
+7. **Üks võti kolmes kohas.** Õpilase leht (`answersAtHome`), õpetaja leht (`sources`, `hook`) ja `EXPLAIN` annavad
+   sama tulemuse. Arvuta summad üle kõigi variantide ja harude (A/B/C, allahindlusega ja ilma). **Uutes tundides tulevad
+   kõik võtme arvud `admin/course/v7Keys.js`-ist** (`branchTable` → `keyLine` / `calcRows`), mitte käsitsi. Kontrolli ka
+   `help`, kaarte ja skaalat; hinda võtme näidet enne ja pärast uudist, ka siis, kui sobiv otsus jääb samaks.
+8. **Kuupäevad ja kellaajad on ühemõttelised**: päev + kellaaeg („esmaspäeval kell 18.00”), mitte „samal päeval”.
+   Ajavahe arvutus peab tulema ühtemoodi igaühel. Piirjuht: „enne kella 12” — 11.59 jah, 12.00 ei (`v7Keys.before`).
+9. **Rolli kaart annab vastuse ainult küsimise peale** (nt number LT-42 ainult, kui küsiti kirjalikku kinnitust); võti
+   ütleb, mida arvestada, kui ei küsitud.
+
+## Tööväljad ja hindamine
+
+10. **`planning` = üks tekstiväli rea kohta.** Kaldkriips sildis ei tee veerge. Iga eraldi vastus („enne” / „pärast”,
+    jah / ei, iga päev) on eraldi rida. Eristada iseseisvat vastust ja mitme arvu kirjutamist etteantud vormis (anna
+    näidis „päevi / rent / kokku”). Kontrolli **täidetud** lehte telefonis ja A4-l.
+11a. **Uudis ei pea otsust muutma.** Kontrollitakse, kas õpilane mõistis tagajärge; põhjendatud „jään oma otsuse juurde”
+    saab täispunktid (viga 009, 015). Kui uudis teeb ühe variandi võimatuks, ütleb võti, mida siis arvestada.
+11. **Kriteeriumid annavad punkte iga põhjendatud otsuse eest** (ka ootamine, loobumine, edasilükkamine). 1 punkt
+    osalise tulemuse eest, kui on vähemalt üks tehtav samm.
+12. **Meditsiinis ja õiguses ei ole ebatäpsusi**: ravimi toimeaine, tõendi andja, tähtajad, riigilõiv — õppenäide
+    märgitud kui õppenäide; tõend ei ole sama mis aeg arsti juures.
+13. **Foto ainult funktsiooniga** (sellest loetakse midagi välja). Muul juhul tabel, ajajoon või skeem.
+15. **Avasta järjekord**: eesmärk → materjal rühmiti (kaart + linnaosade fotod faktidega, siis häälsõnumid kõrvuti) →
+    ülesanne ja selle kõrval Abi → suuline arutelu enne tabelit („Arutage paaris või õpetajaga …, siis kirjuta”).
+14. B1 juhis ≤ ~25 sõna; pikk loetelu → mitu lühikest küsimust. Kõne: lühike vahetus 30–60 s, lühendatud kõne ~90 s
+    (taimer sama vahemikuga), kaitse 120–240 s. Paaritööl `teach(...)` märkus üks-ühele tunniks.
+16. ✅ **Andmekuju:** massiivi massiivis ei ole (paar = `{ label, value }`) — `firestoreShape.test.js`.
+17. **Avasta algus:** enne esimest allikat on lühike juhis õpilase keeles (kellele ja miks). Avastamisega tunnis algab
+    vaatlusküsimusega, mis reeglit ette ei ütle.
+
+## Enne retsensiooni (kohustuslik, omanik 2026-12-17)
+
+- **Ekraanipildid igast lehest** (discover / practice / transfer) kolmes vaates: ekraan 1000 px (õpetaja), telefon 390 px
+  (õpilane), päris A4 trükk — `node tools/v7-review/review.mjs b1v7-NNN …` (✅ leiab horisontaalse kerimise, < 12 px
+  teksti, kattuvad sildid, trükki jäänud nupud, enne aega nähtava häälsõnumi teksti / uudise, peaaegu tühjad A4
+  leheküljed, konsoolivead). Autor vaatab iga pildi ise läbi enne saatmist.
+- Pildid lähevad retsensendile (`astra.sh -i`). Palve: läbi leht õpetajana tunni järjekorras — kas kõik ülesandeks vajalik
+  on selle kõrval, kas vastused või häälsõnumi tekst ei paista ette, kas sildid ei kattu, kas tund viib rääkimiseni.
+  „Visuaali” hinnet ilma piltideta ei arvestata.
+- Õppevarasse avaldatakse ainult pärast piltidega retsensiooni „принят: да”.
+- ✅ Abi (`hints`) nimetab ainult neid inimesi, kes on kõrvalolevas ülesandes; ✅ infogap'i rolli B numbrid ei ole rolli A
+  kaardil; häälsõnumi tekst on ekraanil peidus nupu „Näita teksti” taga (ka õpetajal; `engine/blocks/v7.test.jsx`).
+
+- `cd crm-v2 && npx vitest run src/features/worksheet-generator` — roheline (V7 väravad, kvaliteedibaas, st-opening).
+- `review.mjs` aruandes ei ole parandamata leide (või on iga leid PR-is põhjendatud).

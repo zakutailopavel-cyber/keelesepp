@@ -1,5 +1,7 @@
 # V7 blocks (pilot) — data contract
 
+> Entry point for V7 authors: `docs/V7_LESSON_PLAYBOOK.md`. Computed keys: `admin/course/v7Keys.js`.
+
 Methodology V7 (owner 2026-12-17): task-based lessons where the learner is the hero and every step feeds the next.
 These blocks live in `crm-v2/src/features/worksheet-studio/engine/blocks/v7.jsx`, are registered in
 `engine/registry.js` and are `hidden: true` (not in the constructor palette) until the owner approves the model lesson.
