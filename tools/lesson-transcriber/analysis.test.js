@@ -354,3 +354,13 @@ test('review 2026-12-10: sentences read aloud do not use up the sentence cap', (
   const out = learnerSentences([...read, own], 'et', null, { isRead: (t) => t.startsWith('Ma loen') });
   assert.deepEqual(out.map((s) => s.text), ['Mul on kaks vend.']);
 });
+
+test('ASR audit 2026-12-18: the Estonian part of a mixed phrase is judged only as „kontrolli”', () => {
+  const { learnerSentences } = require('./analysis');
+  const transcript = [
+    { speaker: 'student', startMs: 0, endMs: 1000, text: 'Не пьём молоко.', lang: 'ru' },
+    { speaker: 'student', startMs: 1, endMs: 2000, text: 'Ma ei joo piima.', lang: 'et', mixed: true },
+    { speaker: 'student', startMs: 9000, endMs: 10000, text: 'Ma elan Tartus.', lang: 'et' },
+  ];
+  assert.deepEqual(learnerSentences(transcript, 'et').map((s) => [s.text, s.unsure]), [['Ma ei joo piima.', true], ['Ma elan Tartus.', false]]);
+});

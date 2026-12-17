@@ -190,3 +190,55 @@ test('isBrokenAudio: an unreadable webm is skipped, other errors are not', () =>
   assert.equal(isBrokenAudio(new Error('Command failed: ffmpeg -i a.webm\na.webm: Permission denied\nError opening input: End of file')), false);
   assert.equal(isBrokenAudio(new Error('Command failed: ffmpeg -i a.webm\nError opening input: No such file or directory')), false);
 });
+
+test('ASR audit 2026-12-18: the learner\'s slow speech stays in longer chunks', () => {
+  const { groupChunks, STUDENT_CHUNKS } = require('./lib');
+  // an A1 learner: 1–2 s of speech with 1.5 s pauses — one chunk for the learner, four scraps with the default
+  const slow = [{ startMs: 0, endMs: 1500 }, { startMs: 3000, endMs: 4200 }, { startMs: 5700, endMs: 7500 }, { startMs: 9000, endMs: 10000 }];
+  assert.equal(groupChunks(slow, { padMs: 0 }).length, 4);
+  assert.deepEqual(groupChunks(slow, { padMs: 0, ...STUDENT_CHUNKS }), [{ startMs: 0, endMs: 10000 }]);
+  // still under whisper's 30 s window, and a long pause still cuts
+  assert.equal(groupChunks([{ startMs: 0, endMs: 20000 }, { startMs: 21000, endMs: 30000 }], { padMs: 0, ...STUDENT_CHUNKS }).length, 2);
+  assert.equal(groupChunks([{ startMs: 0, endMs: 1000 }, { startMs: 3500, endMs: 4000 }], { padMs: 0, ...STUDENT_CHUNKS }).length, 2);
+});
+
+test('ASR audit: words the second pass heard differently are unsure', () => {
+  const { unmatchedWords, markDisagreement } = require('./lib');
+  assert.deepEqual(unmatchedWords(['Ma', 'ei', 'jõu.'], ['Ma', 'ei', 'joo.']), [2]);
+  assert.deepEqual(unmatchedWords(['Ma', 'ei', 'joo', 'piima.'], ['ma', 'ei', 'joo', 'piima']), [], 'case and punctuation do not count');
+  assert.deepEqual(unmatchedWords(['a', 'b', 'c'], ['a', 'c']), [1], 'a word the second pass did not hear');
+  assert.deepEqual(unmatchedWords(['a', 'c'], ['a', 'b', 'c']), [], 'a word only the second pass heard marks nothing');
+  const lines = [{ text: 'Pärast lõunat', unsure: [0] }, { text: 'me ei saa küll.' }];
+  assert.deepEqual(markDisagreement(lines, 'Pärast lõunat me ei saanud.'), [
+    { text: 'Pärast lõunat', unsure: [0] },
+    { text: 'me ei saa küll.', unsure: [2, 3], asrCheck: 2 },
+  ]);
+  assert.deepEqual(markDisagreement(lines, 'Pärast lõunat me ei saa küll'), lines, 'the same text: nothing marked');
+});
+
+test('ASR audit: the Estonian part of a mixed phrase and invented English', () => {
+  const { estonianRuns, isLongEnglish, markEnglish, mergeDialogue, mixedCandidate } = require('./lib');
+  // only a doubtful Russian chunk is tried (the audit: clear Russian 0.98–1.0, the mixed ones 0.83 and 0.92)
+  assert.equal(mixedCandidate({ lang: 'ru', p: 0.83 }, 'Может на протяжении четырнадцати дней.'), true);
+  assert.equal(mixedCandidate({ lang: 'ru', p: 0.998 }, 'А я же могу нажимать?'), false);
+  assert.equal(mixedCandidate({ lang: 'ru', p: 0.99 }, 'Это Tartu.'), true);
+  const known = new Set(['ma', 'ei', 'joo', 'piima', 'see', 'on', 'neliteist', 'päeva', 'jooksul']);
+  const isKnown = (w) => known.has(w);
+  assert.deepEqual(estonianRuns('Ne pjom moloko. Ma ei joo piima.', isKnown), ['Ma ei joo piima.']);
+  assert.deepEqual(estonianRuns('Kaubast see on neliteist päeva jooksul', isKnown), ['see on neliteist päeva jooksul']);
+  assert.deepEqual(estonianRuns('see poist päeva', isKnown), ['see poist päeva'], 'one unknown word between known ones stays');
+  assert.deepEqual(estonianRuns('ma on see', isKnown), [], 'short words are not enough');
+  assert.deepEqual(estonianRuns('Ma ei joo.', isKnown), [], 'two words of 3+ letters are needed');
+  assert.deepEqual(estonianRuns('Может на протяжении', isKnown), []);
+  assert.equal(isLongEnglish("How many of the most found here to the one of the time? And then you can't be a little bit more."), true);
+  assert.equal(isLongEnglish('Ma käisin poes ja ostsin leiba.'), false);
+  assert.equal(isLongEnglish('I love it.'), false, 'short English is isEnglishNoise\'s');
+  assert.deepEqual(markEnglish({ text: 'And then you can be a little bit more' }).unsure, [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  // a mixed line keeps its mark and is never merged with a plain Estonian line
+  const merged = mergeDialogue([
+    { speaker: 'student', startMs: 0, endMs: 1000, text: 'Ma elan.', lang: 'et' },
+    { speaker: 'student', startMs: 1001, endMs: 2000, text: 'Ma ei joo piima.', lang: 'et', mixed: true },
+    { speaker: 'student', startMs: 2100, endMs: 3000, text: 'Aitäh.', lang: 'et', asrCheck: 1, unsure: [0] },
+  ]);
+  assert.deepEqual(merged.map((l) => [l.text, Boolean(l.mixed), l.asrCheck || 0]), [['Ma elan.', false, 0], ['Ma ei joo piima.', true, 0], ['Aitäh.', false, 1]]);
+});

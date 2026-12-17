@@ -55,6 +55,21 @@ transcribed it keeps the Mac awake (`caffeinate`). Re-run the script after `git 
   and hourly. Reading every finished recording in full each minute cost about 5 GB of Firestore download a day in
   October 2026 (Google Cloud bill 18,19 €).
 
+- **Weak learners (ASR audit fixes, owner 2026-12-18; `asrPipeline.js`, `lib.js`).** Only the learner's track in an
+  Estonian lesson; the teacher's track is unchanged. Each part can be switched off in the plist (`ASR_STUDENT_GROUPING`,
+  `ASR_SECOND_PASS`, `ASR_MIXED` = `off`). Details, numbers before/after and rollback: `docs/LESSON_RECORDING.md`
+  „Weak learners”.
+  1. *Grouping:* the learner's VAD segments are joined across pauses up to 1.8 s into chunks up to 28 s
+     (`STUDENT_CHUNKS`; the teacher keeps 1.2 s / 25 s), so slow A1/A2 speech is not cut into 1–2 s scraps.
+  2. *Second pass:* every Estonian chunk of the learner is decoded again with beam 8 (`-bs 8 -bo 8`); words the two runs
+     heard differently are added to the line's `unsure` (and counted in `asrCheck`). An error in a sentence with an unsure
+     word is „kontrolli salvestisest” (not counted, not in homework / Harjuta / the pet); `profile.py` (revision 3) leaves
+     an error whose evidence has an unsure word out of `errors` / `errorsPer100` and counts it in `asrDoubt`.
+  3. *Mixed phrases:* a learner's chunk that went to the Russian model is also decoded by TalTech's Estonian model; runs of
+     2+ known Estonian words (the level word lists A1–C1) are saved as an extra Estonian line `mixed: true` right after the
+     Russian line. Its errors are always „kontrolli”; it adds to the Estonian words, not again to all words. A long English
+     sentence (5+ words, mostly English) in an Estonian line gets all its words `unsure` (`english: true`).
+  The recording gets `asrChecks: { version, grouping, secondPass, mixedTried, mixedLines, mixedWords }` (numbers only).
 - Noise filter for the learner's errors (`gecNoise.js`, owner 2026-12-11, no AI): every correction (GEC and the
   teacher's recasts) must look like a small repair of what the learner said, or it is left out of `analysis.errors`, the
   topics and their „— N раз”. Dropped: interjections (≤ 3 words, mostly „no nii”, „okei”, „enne vaid”), more than half

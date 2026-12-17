@@ -68,6 +68,11 @@ function groupChunks(segments, { maxGapMs = 1200, maxMs = 25000, padMs = 200, to
   }
   return chunks.map((c) => ({ startMs: Math.max(0, c.startMs - padMs), endMs: Math.min(totalMs, c.endMs + padMs) }));
 }
+// The learner's track is grouped more loosely (owner 2026-12-18, ASR audit): an A1/A2 learner speaks slowly with pauses,
+// the default grouping cut his speech into 1–2 s scraps (median 1.8 s) and the Estonian model guessed every scrap
+// without context — the same sound cut differently gave 35–57 % other words. Pauses up to 1.8 s stay inside one chunk,
+// a chunk up to 28 s (whisper's window is 30 s).
+const STUDENT_CHUNKS = { maxGapMs: 1800, maxMs: 28000 };
 // „auto-detected language: ru (p = 0.97)” → { lang, p }
 function parseDetectedLanguage(output) {
   const m = /auto-detected language:\s*([a-z]{2,3})\s*\(p\s*=\s*([\d.]+)\)/i.exec(String(output || ''));
@@ -126,19 +131,120 @@ function mergeDialogue(lines, { joinGapMs = 1500 } = {}) {
   const out = [];
   for (const l of sorted) {
     const last = out[out.length - 1];
-    if (last && last.speaker === l.speaker && (last.lang || '') === (l.lang || '') && l.startMs - last.endMs <= joinGapMs) {
+    if (last && last.speaker === l.speaker && (last.lang || '') === (l.lang || '') && Boolean(last.mixed) === Boolean(l.mixed) && l.startMs - last.endMs <= joinGapMs) {
       const shift = last.text.split(' ').length;
       if (l.unsure?.length) last.unsure = [...(last.unsure || []), ...l.unsure.map((i) => i + shift)];
       last.text = `${last.text} ${l.text}`;
       last.endMs = Math.max(last.endMs, l.endMs);
+      if (l.asrCheck) last.asrCheck = (last.asrCheck || 0) + l.asrCheck;
+      if (l.english) last.english = true;
     } else out.push({ ...l, ...(l.unsure ? { unsure: [...l.unsure] } : {}) });
   }
   // repeated identical lines are a whisper loop, keep one
   return out.filter((l, i) => !(i > 0 && out[i - 1].speaker === l.speaker && out[i - 1].text === l.text))
-    .map(({ speaker, startMs, endMs, text, lang, unsure }) => ({
+    .map(({ speaker, startMs, endMs, text, lang, unsure, mixed, english, asrCheck }) => ({
       speaker, startMs: Math.round(startMs), endMs: Math.round(endMs), text,
       ...(lang ? { lang } : {}), ...(unsure?.length ? { unsure } : {}),
+      ...(mixed ? { mixed: true } : {}), ...(english ? { english: true } : {}), ...(asrCheck ? { asrCheck } : {}),
     }));
+}
+
+// ── how sure the learner's words are: a second pass (owner 2026-12-18, ASR audit) ──
+// whisper's token probability marked only ~20 % of the words where two runs of the Estonian model disagree. Every
+// Estonian chunk of the learner is transcribed twice (the second run with another beam); a word of the first run that
+// the second run did not hear the same way is marked unsure, so an error on it goes to „kontrolli salvestisest” and
+// stays out of the error count, homework, Harjuta, the pet and the speech profile.
+const normWord = (w) => String(w || '').toLocaleLowerCase('et').replace(/[^\p{L}\p{N}-]+/gu, '');
+// indexes of `a` (word list) that have no equal word in `b` on the cheapest alignment (substituted or missing)
+function unmatchedWords(a, b) {
+  const x = a.map(normWord);
+  const y = b.map(normWord).filter(Boolean);
+  const n = x.length;
+  const m = y.length;
+  const D = Array.from({ length: n + 1 }, (_, i) => { const row = new Array(m + 1).fill(0); row[0] = i; return row; });
+  for (let j = 0; j <= m; j += 1) D[0][j] = j;
+  for (let i = 1; i <= n; i += 1) {
+    for (let j = 1; j <= m; j += 1) {
+      const same = x[i - 1] === '' || x[i - 1] === y[j - 1];
+      D[i][j] = Math.min(D[i - 1][j] + (x[i - 1] === '' ? 0 : 1), D[i][j - 1] + 1, D[i - 1][j - 1] + (same ? 0 : 1));
+    }
+  }
+  const out = [];
+  let i = n;
+  let j = m;
+  while (i > 0) {
+    const same = x[i - 1] === '' || (j > 0 && x[i - 1] === y[j - 1]);
+    if (j > 0 && D[i][j] === D[i - 1][j - 1] + (same ? 0 : 1)) { if (!same) out.push(i - 1); i -= 1; j -= 1; }
+    else if (D[i][j] === D[i - 1][j] + (x[i - 1] === '' ? 0 : 1)) { if (x[i - 1] !== '') out.push(i - 1); i -= 1; }
+    else j -= 1;
+  }
+  return out.reverse();
+}
+// the lines of one chunk + the text of the second pass → the same lines, words the second pass heard differently added
+// to `unsure`; `asrCheck` = how many words of the line were marked by the comparison (for the numbers, not shown)
+function markDisagreement(lines, altText) {
+  const alt = String(altText || '').split(/\s+/).filter(Boolean);
+  const all = [];
+  lines.forEach((l, li) => String(l.text).split(' ').forEach((w, wi) => all.push({ li, wi, w })));
+  if (!all.length) return lines;
+  const diff = new Set(unmatchedWords(all.map((x) => x.w), alt));
+  return lines.map((l, li) => {
+    const marked = all.map((x, k) => (x.li === li && diff.has(k) ? x.wi : -1)).filter((k) => k >= 0);
+    if (!marked.length) return l;
+    const unsure = [...new Set([...(l.unsure || []), ...marked])].sort((p, q) => p - q);
+    return { ...l, unsure, asrCheck: marked.length };
+  });
+}
+
+// ── mixed phrases and invented English (owner 2026-12-18, ASR audit) ──
+// A learner's phrase with Russian and Estonian that went to the Russian model comes out all Russian (the Estonian is
+// translated: „Может на протяжении четырнадцати дней”) and the Estonian speech is lost. Such a chunk is also run
+// through the Estonian model; runs of real Estonian words (`isKnown`: the level word lists) in that text are kept as
+// an Estonian line with `mixed: true` (its errors are always „kontrolli”). One unknown word between known ones stays
+// (the learner's own wrong form); a run needs 3+ words, 2 of them known words of 3+ letters. The Estonian model
+// „translates” clear Russian too („А я же могу нажимать?” → „Teie, see on kui ma siin võtsin.”), so only a doubtful
+// Russian chunk is tried (`mixedCandidate`): detection under 0.95 (clear Russian is 0.98–1.0 in the audit set) or Latin
+// letters in the Russian text.
+const MIXED_RU_MAX = 0.95;
+function mixedCandidate(detected, ruText) {
+  return Boolean(detected && detected.lang === 'ru' && detected.p < MIXED_RU_MAX) || /[a-zõäöü]/i.test(String(ruText || ''));
+}
+const NOT_ET_LETTERS = /[cwxyqéèêëçãâàáíóúñ']/i;
+function estonianRuns(text, isKnown) {
+  const toks = String(text || '').split(/\s+/).filter(Boolean);
+  const runs = [];
+  let cur = [];
+  let long = 0;
+  let gap = 0;
+  const flush = () => {
+    while (cur.length && !isKnown(normWord(cur[cur.length - 1]))) cur.pop();
+    if (cur.length >= 3 && long >= 2) runs.push(cur.join(' '));
+    cur = []; long = 0; gap = 0;
+  };
+  for (const t of toks) {
+    const w = normWord(t);
+    if (!w) continue;
+    if (isKnown(w)) { cur.push(t); gap = 0; if (w.length >= 3) long += 1; continue; }
+    if (cur.length && gap === 0 && !NOT_ET_LETTERS.test(w) && /^[\p{L}-]+$/u.test(w) && !/[а-яё]/i.test(w)) { cur.push(t); gap = 1; continue; }
+    flush();
+  }
+  flush();
+  return runs;
+}
+// a long English sentence in an Estonian lesson (5+ words, mostly English words, no Estonian letters) is whisper's
+// invention on unclear speech („How many of the most found here to the one of the time?”): all its words are unsure
+const ENGLISH_MORE = new Set([...ENGLISH, 'how', 'many', 'most', 'found', 'one', 'time', 'then', "can't", 'cant', 'be', 'little', 'bit', 'more',
+  'have', 'has', 'with', 'for', 'not', 'was', 'were', 'they', 'he', 'she', 'can', 'will', 'would', 'could', 'should', 'there', 'their',
+  'about', 'from', 'out', 'up', 'if', 'when', 'like', 'some', 'people', 'think', 'want', 'get', 'got', 'say', 'said', 'see', 'come', 'make',
+  'in', 'on', 'at', 'by', 'or', 'no', 'as', 'who', 'why', 'where', 'years', 'ago', 'way', 'because', 'other', 'than', 'only', 'also']);
+function isLongEnglish(text) {
+  const list = String(text || '').toLowerCase().split(/\s+/).map((w) => w.replace(/^[^a-z']+|[^a-z']+$/g, '')).filter(Boolean);
+  if (list.length < 5 || /[õäöüšž]/i.test(text)) return false;
+  return list.filter((w) => ENGLISH_MORE.has(w)).length / list.length >= 0.5;
+}
+function markEnglish(line) {
+  if (!isLongEnglish(line.text)) return line;
+  return { ...line, unsure: line.text.split(' ').map((_, i) => i), english: true };
 }
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -217,4 +323,5 @@ function isBrokenAudio(err) {
 module.exports = {
   isBrokenAudio,
   parseHoursWindow, inHoursWindow,
+  STUDENT_CHUNKS, unmatchedWords, markDisagreement, estonianRuns, mixedCandidate, MIXED_RU_MAX, isLongEnglish, markEnglish, normWord,
   isEnglishNoise, tokenWords, UNSURE_P, collapseRepeats, parseVadSegments, groupChunks, parseDetectedLanguage, chooseLanguage, isStaleTranscribing, pickModel, cleanText, parseWhisperJson, mergeDialogue, isAudioExpired, isAbandoned, workerId, heartbeat };
