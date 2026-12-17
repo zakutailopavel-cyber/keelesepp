@@ -1,3 +1,12 @@
+## 2026-12-18 — Dokumentatsioon: transkriptsiooni audit, „süsteem kui vara” plaan, prod-andmete parandused (agent/docs-1218)
+
+- Main: värske origin/main 18.12. Ainult dokumentatsioon, koodi ei muudetud.
+- Uus `docs/ASR_ACCURACY_AUDIT_2026-12.md`: kuidas tunnisalvestus tekstiks muutub ja mida õpetaja näeb; 24 fragmendi korduskäivitus (B1 ≈ 9 %, A2 ≈ 35 %, A1 ≈ 57 % sõnu muutub); TalTech mudel õpilase vigu peaaegu ei „paranda”; riskid (lühikesed VAD-tükid, valevead, segakeelsed laused vene mudelis, õpetaja ei saa rida kuulata/parandada); top-5 parandust. Tõeline täpsus vajab inimmärgendust (kohalik kontrollileht, mitte repos).
+- Uus `docs/SYSTEM_AS_ASSET_PLAN.md`: omaniku strateegia „kooli vara on süsteem, mitte õpetajad”; augud, ühendatud plaan Astraga (etapid 0–10), maketid. Etapp 1 „Tund praegu” on main'is (PR 1785).
+- Prod-andmed 18.12 omaniku loal (skriptid `~/.keelesepp-helpers/`, varukoopiad enne kirjutamist): üks mitte-tunni salvestus (privaatne vestlus, õpilase rada puudus) kustutatud koos heli ja `petLessonStats`-iga; 9 õpilase kaardil parandatud tase/eesmärk/klass vastavalt tundide analüüsile (sh kursuse kirjete tase). Arved ja paketid puutumata. Taseme muutus mõjutab 2027 hinnarühma pakkumist.
+- Töös: ASR parandused 1–3 (agent/asr-weak-learners), „kavatsuste pank” vene „kuidas on…” lausetest (agent/intent-bank-doc, `docs/INTENT_BANK.md`).
+- Järgmine samm: omanik märgendab kontrollilehe → tõeline täpsus tasemete kaupa.
+
 ## 2026-12-17 — V7 B1 002–015 kolmas ring (agent/v7-quality-8, PR 1774)
 
 - Ühised parandused `b1v7/finish.js` (`finishV7`, kutsutakse iga mooduli lõpus): vastuste plokk „Kodus” lehe lõppu pealkirjaga „loe alles pärast tundi”, kriteerium „Uus info” üldise tekstiga, riba enne kriteeriume, planning ≥ 2 rida, „peast” meenutusele rida „mida parandasin”, häälsõnumile väli „Mida kuulsid?”, Abi trükis.
