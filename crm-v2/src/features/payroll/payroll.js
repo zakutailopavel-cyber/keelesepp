@@ -40,8 +40,8 @@ export function payrollTotals(rows = []) {
 // ── Väljamaksed (owner 2026-11-09: „one teacher-pay figure per month per teacher with a 'paid out' mark”) ──
 // The pay is the approved work-time pay above (summary.approvedPayCents): server-measured clock-in / clock-out,
 // approved by the administrator with the hourly rate snapshotted on each session — the audited basis of this page.
-// The school has one rate per teacher (`users.workHourlyRateCents`, € / h), no per-lesson rate, so the lessons given
-// (teachers/teacherLoad.js → businessReport withTeacherPay: the same rate × minutes of lessons given) are shown next to
+// The approved sessions carry one rate per teacher (`users.workHourlyRateCents`); the lessons given (teachers/teacherLoad.js
+// → businessReport withTeacherPay / lessonPayCents: group hours at `workGroupHourlyRateCents`) are shown next to
 // it as a check only; a gap of PAY_DIFF_WARN_CENTS or more is flagged, never silently replaced.
 // A mark lives in `teacherPayouts/{month}_{teacherUid}` (admin writes, admin + bookkeeper read, never deleted; an undo
 // sets status „cancelled” and the doc keeps an append-only `history`).
@@ -77,7 +77,8 @@ export function payoutView(rows = [], loadRows = null, payouts = []) {
       paidDiffers: Boolean(payout && payout.amountCents !== basisCents),
       // + = still to pay on top of the mark, − = paid too much; null without a mark
       paidGapCents: payout ? basisCents - Number(payout.amountCents || 0) : null,
-      gapSure: Boolean(payout && basisCents > 0 && !row.pendingCount),
+      // a running clock or an estimate from lessons (nothing approved) is not sure either (review 2026-12-17)
+      gapSure: Boolean(payout && basisCents > 0 && !row.pendingCount && !row.openCount && row.approvedCount > 0),
       pendingCount: row.pendingCount || 0,
     }];
   }));

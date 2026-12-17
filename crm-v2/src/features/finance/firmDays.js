@@ -6,7 +6,7 @@
 //   receipts not yet put on an invoice, and the owner's own „in” lines;
 // - costs: teacher pay of the lessons given that day (hourly rate × minutes, a group lesson once), the monthly fixed
 //   costs spread over the days, and the owner's own „out” lines.
-import { lessonFacts, teacherNames } from './businessReport.js';
+import { lessonFacts, lessonPayCents, teacherNames } from './businessReport.js';
 import { monthDates } from './monthlyBilling.js';
 
 const clean = (value) => String(value ?? '').trim();
@@ -90,9 +90,9 @@ export function firmDays({
   facts.filter((fact) => TEACHER_PAID.has(fact.state)).forEach((fact) => given.set(`${teacherOf(fact.teacher)}|${fact.occurrence}`, { ...fact, teacher: teacherOf(fact.teacher) }));
   let payCents = 0;
   given.forEach((fact) => {
-    const rate = fact.group ? (groupRates.get(fact.teacher) || rates.get(fact.teacher)) : rates.get(fact.teacher);
-    if (!rate) return;
-    const cents = Math.round((fact.minutes / 60) * rate);
+    const exact = lessonPayCents(fact, rates.get(fact.teacher), groupRates.get(fact.teacher));
+    if (exact === null) return;
+    const cents = Math.round(exact);
     payCents += cents;
     add(costs, fact.date, cents);
   });

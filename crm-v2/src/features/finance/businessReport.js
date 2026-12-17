@@ -137,6 +137,13 @@ const TEACHER_PAID = new Set(['held', 'unmarked', 'covered', 'absentCharged']);
  */
 // groupRateOf (owner 2026-12-02: „17 евро за час группового урока”): the staff account's `workGroupHourlyRateCents`;
 // none → a group hour is paid at the teacher's own rate. A group lesson counts once (one occurrence), not per child.
+// The one pay rule of a lesson (review 2026-12-17: the P&L paid group hours at the individual rate, the teacher table at the
+// group rate — 300 € and 340 € on one page). A group lesson at groupRate, else the rate; no rate for it → null (unknown).
+export function lessonPayCents({ minutes = 0, group = false } = {}, rate, groupRate) {
+  const at = group ? (groupRate || rate) : rate;
+  return at ? (minutes / 60) * at : null;
+}
+
 export function withTeacherPay(rows, facts, rateOf, groupRateOf = () => null) {
   return rows.map((row) => {
     const given = new Map();
@@ -146,10 +153,8 @@ export function withTeacherPay(rows, facts, rateOf, groupRateOf = () => null) {
     const groupMinutes = all.filter((item) => item.group).reduce((sum, item) => sum + item.minutes, 0);
     const rate = rateOf(row.name) || null;
     const groupRate = groupRateOf(row.name) || null;
-    const groupPaidAt = groupRate || rate;
-    const payCents = rate || (groupRate && groupMinutes === minutes)
-      ? Math.round(((minutes - groupMinutes) / 60) * (rate || 0) + (groupMinutes / 60) * (groupPaidAt || 0))
-      : null;
+    const parts = all.map((item) => lessonPayCents(item, rate, groupRate));
+    const payCents = (!rate && !groupRate) || parts.some((part) => part === null) ? null : Math.round(parts.reduce((sum, part) => sum + part, 0));
     return { ...row, hours: Math.round((minutes / 60) * 10) / 10, groupHours: Math.round((groupMinutes / 60) * 10) / 10, rateCents: rate, groupRateCents: groupRate, payCents, schoolCents: row.earnedCents - (payCents || 0) };
   });
 }
@@ -202,9 +207,9 @@ export function businessReport({ current, months = 1, today, students = [], plan
     quietStudents: gone.filter((id) => !isArchived(id) && nothingPlanned.has(id)).map(nameOf).sort((a, b) => a.localeCompare(b, 'et')),
     unpriced: unpriced.map(nameOf).sort((a, b) => a.localeCompare(b, 'et')),
     byTeacher,
-    pay: { payCents, schoolCents: now.earnedCents - payCents, unrated: byTeacher.filter((row) => !row.rateCents && row.tookPlace).map((row) => row.name) },
+    pay: { payCents, schoolCents: now.earnedCents - payCents, unrated: byTeacher.filter((row) => row.payCents === null && row.tookPlace).map((row) => row.name) },
     bySubject: groupBy(facts, 'subject'),
-    ...economics({ current, fromMonth, facts, args, teacherOf, rates, settings, students }),
+    ...economics({ current, fromMonth, facts, args, teacherOf, rates, groupRates, settings, students }),
   };
 }
 
@@ -226,7 +231,7 @@ export function normalizeBusinessSettings(data = {}) {
 const monthOf = (date) => date.slice(0, 7);
 const percent = (part, whole) => (whole ? Math.round((part / whole) * 100) : null);
 
-function economics({ current, fromMonth, facts, args, teacherOf, rates, settings, students }) {
+function economics({ current, fromMonth, facts, args, teacherOf, rates, groupRates = new Map(), settings, students }) {
   const config = normalizeBusinessSettings(settings);
   const fixedMonthCents = config.fixedCosts.reduce((sum, item) => sum + item.cents, 0);
   const owner = config.ownerTeacher ? teacherOf(config.ownerTeacher) : '';
@@ -235,14 +240,15 @@ function economics({ current, fromMonth, facts, args, teacherOf, rates, settings
   const payOf = (list, { planned = false } = {}) => {
     const given = new Map();
     list.filter((fact) => TEACHER_PAID.has(fact.state) || (planned && fact.state === 'planned')).forEach((fact) => given.set(`${fact.teacher}|${fact.occurrence}`, fact));
-    let payCents = 0; let minutes = 0; let ownerMinutes = 0;
+    let payCents = 0; let minutes = 0; let ownerMinutes = 0; let ownerStaffPay = 0;
     given.forEach((fact) => {
       minutes += fact.minutes;
-      if (fact.teacher === owner) ownerMinutes += fact.minutes;
-      const rate = rates.get(fact.teacher);
-      if (rate) payCents += (fact.minutes / 60) * rate;
+      const cents = lessonPayCents(fact, rates.get(fact.teacher), groupRates.get(fact.teacher)) || 0;
+      payCents += cents;
+      if (fact.teacher === owner) { ownerMinutes += fact.minutes; ownerStaffPay += cents; }
     });
-    return { payCents: Math.round(payCents), hours: minutes / 60, ownerHours: ownerMinutes / 60 };
+    // ownerStaffPayCents: the owner's own lessons at his staff rate, when his staff account has one — already in payCents
+    return { payCents: Math.round(payCents), hours: minutes / 60, ownerHours: ownerMinutes / 60, ownerStaffPayCents: Math.round(ownerStaffPay) };
   };
   const all = named(facts);
   const monthsList = [];
@@ -269,7 +275,7 @@ function economics({ current, fromMonth, facts, args, teacherOf, rates, settings
   const ownerFacts = owner ? all.filter((fact) => fact.teacher === owner) : [];
   const ownerEarned = sums(ownerFacts).earnedCents;
   const ownerPayCents = Math.round(pay.ownerHours * config.ownerRateCents);
-  const hiredFacts = all.filter((fact) => fact.teacher !== owner && rates.get(fact.teacher));
+  const hiredFacts = all.filter((fact) => fact.teacher !== owner && (rates.get(fact.teacher) || groupRates.get(fact.teacher)));
   const hired = payOf(hiredFacts);
   const hiredEarned = sums(hiredFacts).earnedCents;
   const marginPerHiredHour = hired.hours ? (hiredEarned - hired.payCents) / hired.hours : 0;
@@ -290,9 +296,10 @@ function economics({ current, fromMonth, facts, args, teacherOf, rates, settings
       share: percent(ownerEarned, total.earnedCents),
       rateCents: config.ownerRateCents,
       payAtRateCents: ownerPayCents,
-      profitAfterOwnerPayCents: config.ownerRateCents ? profitCents - ownerPayCents : null,
-      // what the school earns without the owner's own lessons
-      withoutOwnerCents: total.earnedCents - ownerEarned - pay.payCents - fixedCents,
+      // the owner's pay at his own rate instead of the staff rate already counted (review 2026-12-17: it was taken twice)
+      profitAfterOwnerPayCents: config.ownerRateCents ? profitCents + pay.ownerStaffPayCents - ownerPayCents : null,
+      // what the school earns without the owner's own lessons: neither their revenue nor their pay
+      withoutOwnerCents: total.earnedCents - ownerEarned - (pay.payCents - pay.ownerStaffPayCents) - fixedCents,
     } : null,
     breakEven: marginPerHiredHour > 0 && fixedMonthCents ? {
       marginPerHourCents: Math.round(marginPerHiredHour),
