@@ -89,7 +89,11 @@ const PAGE_CHECKS = ({ phone, print, learner }) => {
     // „Kuulad üks kord”: the learner's player must count the plays (v7 chat `plays`)
     found.replay = [...sheet.querySelectorAll('.v7-chat')].filter((c) => /üks kord/i.test(c.querySelector('.v7-listen-for')?.textContent || '')
       && [...c.querySelectorAll('.v7-voice')].some((v) => !v.querySelector('.v7-voice-left')))
-      .map((c) => ({ block: blockOf(c), text: textOf(c.querySelector('.v7-listen-for')).slice(0, 60) }));
+      .map((c) => ({ block: blockOf(c), text: textOf(c.querySelector('.v7-listen-for')).slice(0, 60) }))
+      // an exam listening whose task says „Kuula üks kord” must have the limited player, not a free one
+      .concat([...sheet.querySelectorAll('.ws-examlisten')].filter((x) => /(kuula|kuulad|kuulate)[^.]*üks kord/i.test(textOf(x.closest('.ws-card') || x))
+        && x.querySelector('audio') && !x.querySelector('.ws-audio.is-limited'))
+        .map((x) => ({ block: blockOf(x), text: 'examlisten: free player' })));
   }
   // leaf text elements
   const leaves = [...sheet.querySelectorAll('*')].filter((el) => {
