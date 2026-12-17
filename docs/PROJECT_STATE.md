@@ -1,3 +1,13 @@
+## 2026-12-18 — Teaduslik alus, mõõdikute spetsifikatsioon ja piloodi hindamise protokoll (agent/research-basis)
+
+- Main: 0b6033d (18.12). Ainult dokumentatsioon, koodi ei muudetud; tootmisandmeid ei loetud ega kirjutatud; viidete kontroll: Crossref, OpenLibrary, ISCA/ACL arhiiv ja ülesandes lubatud Firecrawl otsing.
+- Uus `docs/RESEARCH_BASIS.md`: 15 nõutud tööd (Tarone, Færch & Kasper, Dörnyei & Scott, Schmidt, Schmidt & Frota, Swain, Swain & Lapkin, Laufer & Nation, Skehan, Housen & Kuiken, Kormos & Dénes, Segalowitz, de Jong jt, Larsen-Freeman, de Bot jt) DOI/ISBN-iga; mis on tõestatud, kuidas kasutame, mille poolest erineme; sarnased projektid (Cucchiarini jt, DigiTala, SpeechRater, TalkMoves, eesti laste kõne ASR, TalTech häälduse hindamine); „mida me ei tea”. Tarone 1977 algallikat ei leitud — viidatakse Tarone 1980-le.
+- Uus `docs/MEASURES_SPEC.md`: sujuvus (kõnetempo, artikulatsioonitempo, foneerimisaeg, MLR, pausid lause sees/piiril, täidetud pausid, parandused), keerukus (MLU, alistus, MATTR/MTLD lemmadel, sõnavara profiil), korrektsus (vigu / 100 sõna, veatud osalaused katvusega `unsure` järgi); võrdlus `profile.py`-ga. Sujuvust standardi järgi praegu arvutada ei saa: sõnade aega ei salvestata, `collapseRepeats` ja `mergeDialogue` kaotavad kordused ja lühikesed pausid.
+- Uus `docs/PILOT_EVALUATION_PROTOCOL.md`: paaris grupid, T0 / T1 / T2 (4 nädalat hiljem), kaks pimehindajat (ICC ≥ 0,75), eelregistreeritud lävendid, nõusolekud (alaealistel vanem + laps), ainult töötajad näevad, valimi piirid (8 paari → ainult d ≥ 1,5). Seotud `PEDAGOGY_PILOT.md`, `V7_PILOT_PACK.md`, `SYSTEM_AS_ASSET_PLAN.md` etapp 6-ga.
+- Lingid: `ADAPTIVE_LESSON_SYSTEM.md` (uus lõik), `LESSON_RECORDING.md` („Informatiivsed mõõdikud”).
+- Kontroll: kõik DOI-d avati Crossrefis (köide, number, leheküljed klapivad); teste ei käivitatud (ainult docs).
+- Lõpetamata: punkt 5 (puuduvad mõõdikud `profile.py`-sse, haru `agent/caf-measures`) ootab, kuni `agent/asr-weak-learners` on main'is (18.12 polnud sellel PR-i).
+- Järgmine ohutu samm: pärast `agent/asr-weak-learners` liitmist lisada `profile.py`-sse MATTR, alistus osalause kohta ja veatud osalaused (`info`, kaaluta, sünteetilised testid), transkriberisse sõnade ajad.
 ## 2026-12-18 — Sõnavararatas: meetod ja makett (agent/vocab-wheel-doc)
 
 - Main: 0b6033d (18.12). Ainult dokumentatsioon, CRM-i koodi ei muudetud (liides alles pärast maketi „ok”).
