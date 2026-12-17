@@ -21,6 +21,7 @@
 // All places, prices and times are invented learning material („Õppematerjal”).
 import { B, teach } from '../blocks.js';
 import { branchTable, keyLine, calcRows, byBranch, euro, minutes, clock, before } from '../v7Keys.js';
+import { finishV7 } from './finish.js';
 
 const purpose = (b, text) => ({ ...b, data: { ...b.data, purpose: String(text || '').trim() } });
 const block = (id, type, tone, goal, data, width = 'full') => ({ id, type, width, span: width === 'full' ? 12 : 6, tone, goal, data });
@@ -135,7 +136,7 @@ const fit16 = purpose(teach(halfOf(B.planning('016_d_fit', 'Mis sobib meile mõl
 'Õpilane seob hinna, aja ja Kadri soovi; viimane rida valmistab ette kõne.');
 const fitHelp16 = help('016_d_help', [
   'Mis kell on Kadri Balti jaamas? Mitu minutit läheb sealt igasse kohta?',
-  'Helgi piletid: mis kellani tuleb need kassast kätte saada?',
+  'Kontserdi piletid (A): mis kellani tuleb need kassast kätte saada?',
   'Kadri ütles, et õhtu ei tohiks palju maksta. Mis on kõige odavam?',
 ], 'half');
 const first16 = purpose(block('016_d_first', 'decision', 'blue', 'g_use', {
@@ -764,7 +765,7 @@ const fit19 = purpose(teach(halfOf(B.planning('019_d_fit', 'Mis on meie hoovile 
 const fitHelp19 = help('019_d_help', [
   `Kas kõik ideed mahuvad ${euro(TALGUD.budget)} sisse?`,
   'Mis on hoovis praegu halvasti (pildi järgi)?',
-  'Margus tahab teada: mida teete ja mida ostate. Mida pead selleks naabrilt küsima?',
+  'Esimees tahab teada: mida teete ja mida ostate. Mida pead selleks naabrilt küsima?',
 ], 'half');
 const first19 = purpose(block('019_d_first', 'decision', 'blue', 'g_use', {
   title: 'Esimene mõte.',
@@ -1247,3 +1248,6 @@ export const EXPLAIN = {
 for (const lesson of Object.values(LESSONS)) {
   for (const phase of ['discover', 'practice', 'transfer']) (lesson[phase] || []).forEach((b) => { if (b.type === 'hints') b.data = { ...b.data, printSteps: true }; });
 }
+
+// sheet-level V7 rules (help on paper, answers last, the news not named early, carry before the self-check)
+finishV7(LESSONS);
