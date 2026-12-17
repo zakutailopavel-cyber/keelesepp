@@ -17,6 +17,7 @@
 // liveLessonInvitations.guestUrl of the Live guest link (functions/live-guest.js).
 
 const crypto = require("crypto");
+const { checkedView, fromLearner, gradeAnswers, learnerCopy, learnerSeed, reviewAllowed, toLearner } = require("./learner-sheet");
 
 const TOKEN_BYTES = 24;
 const LIFETIME_MS = 30 * 86_400_000;
@@ -103,7 +104,7 @@ const count = (value, max) => {
   return Number.isInteger(n) && n >= 0 && n <= max ? n : null;
 };
 
-// the player's automatic check (engine/registry.js checkDocument → score), only its known fields
+// the automatic check (engine/registry.js checkDocument → score, done on the server: learner-sheet.js), only its known fields
 function cleanScore(score) {
   if (score == null) return null;
   if (typeof score !== "object" || Array.isArray(score)) throw fail(400, "Tulemus ei ole õiges vormis.");
@@ -278,23 +279,27 @@ async function linkByToken(db, token, nowMs) {
   return { linkRef, link };
 }
 
+// the guest gets the learner's copy of the sheet (no answers; learner-sheet.js); her answers are checked here. The
+// copy's seed (the order of its tiles and options) comes from the link's own id, which the guest never receives.
+const seedOf = (link) => learnerSeed(link.linkId);
 const guestSheet = (link, sheet) => ({
   lessonTitle: link.lessonTitle,
   phase: link.phase,
   phaseLabel: link.phaseLabel || PHASE_LABELS[link.phase] || "",
   subject: link.subject,
   level: link.level,
-  worksheetDoc: sheet?.worksheetDoc || null,
+  worksheetDoc: learnerCopy(sheet?.worksheetDoc, seedOf(link)),
+  learnerCopy: true,
   expiresAt: millis(link.expiresAt),
 });
 
-const guestWork = (id, work) => ({
+// the work as the guest's page sees it: her answers in the copy's form (stored in the sheet's own form)
+const guestWork = (id, work, link, doc) => ({
   id,
   name: work.name,
   status: work.status === "done" ? "done" : "in_progress",
-  answers: work.answers || {},
+  answers: toLearner(doc, seedOf(link), work.answers),
   score: work.score || null,
-  errorLog: work.errorLog || [],
   completedAt: work.completedAt || "",
   selfAssessment: work.selfAssessment || null,
 });
@@ -309,16 +314,27 @@ async function openWork(db, link, workId, secret) {
   return { ref, work };
 }
 
+async function linkSheet(db, link) {
+  const sheetSnap = await db.collection("sheetLinkSheets").doc(link.linkId).get();
+  if (!sheetSnap.exists || !sheetSnap.data().worksheetDoc?.blocks?.length) throw fail(410, "Lehte ei leitud. Palu õpetajalt uus link.");
+  return sheetSnap.data();
+}
+
+// a handed-in work: with the server's marks (and the full sheet with its own wrong answers, see learner-sheet.js)
+const doneWork = (id, work, link, doc) => ({
+  ...guestWork(id, work, link, doc),
+  ...(work.status === "done" ? { ...checkedView(doc, seedOf(link), work.answers || {}), ...(reviewAllowed(doc) ? { errorLog: work.errorLog || [] } : {}) } : {}),
+});
+
 // the page /l/<token>: the sheet, and the work of this device when it has one
 async function openSheetLink({ db, token, workId = "", secret = "", nowMs = Date.now() }) {
   const { link } = await linkByToken(db, token, nowMs);
-  const sheetSnap = await db.collection("sheetLinkSheets").doc(link.linkId).get();
-  if (!sheetSnap.exists || !sheetSnap.data().worksheetDoc?.blocks?.length) throw fail(410, "Lehte ei leitud. Palu õpetajalt uus link.");
+  const sheet = await linkSheet(db, link);
   let work = null;
   if (workId) {
-    try { const opened = await openWork(db, link, workId, secret); work = guestWork(workId, opened.work); } catch { work = null; }
+    try { const opened = await openWork(db, link, workId, secret); work = doneWork(workId, opened.work, link, sheet.worksheetDoc); } catch { work = null; }
   }
-  return { sheet: guestSheet(link, sheetSnap.data()), work };
+  return { sheet: guestSheet(link, sheet), work };
 }
 
 // „Alusta”: a new work with the guest's name; the secret goes back once and stays on the device
@@ -358,7 +374,7 @@ async function startGuestWork({ db, FieldValue, token, name, nowMs = Date.now() 
       linkedAssignmentId: "",
     });
   });
-  return { workId: workRef.id, secret, work: guestWork(workRef.id, { name: cleanedName, status: "in_progress", answers: {} }) };
+  return { workId: workRef.id, secret, work: guestWork(workRef.id, { name: cleanedName, status: "in_progress", answers: {} }, link, null) };
 }
 
 function rateLimit(work, nowMs) {
@@ -372,29 +388,32 @@ function rateLimit(work, nowMs) {
 async function saveGuestWork({ db, token, workId, secret, answers, recordingPrefix = () => "", nowMs = Date.now() }) {
   const { link } = await linkByToken(db, token, nowMs);
   const { ref } = await openWork(db, link, workId, secret);
-  const clean = cleanAnswers(answers, { recordingPrefix: recordingPrefix(workId) });
+  const doc = (await linkSheet(db, link)).worksheetDoc;
+  const clean = fromLearner(doc, seedOf(link), cleanAnswers(answers, { recordingPrefix: recordingPrefix(workId) }));
   return db.runTransaction(async (tx) => {
     const current = (await tx.get(ref)).data();
-    if (current.status === "done") return { ...guestWork(workId, current), skipped: true };
+    if (current.status === "done") return { ...guestWork(workId, current, link, doc), skipped: true };
     tx.update(ref, { answers: clean, status: "in_progress", updatedAtMs: nowMs, ...rateLimit(current, nowMs) });
-    return { status: "in_progress", answers: clean };
+    return { status: "in_progress", answers: toLearner(doc, seedOf(link), clean) };
   });
 }
 
-// „Esita õpetajale”: the player's automatic check is stored with the answers; once only
-async function submitGuestWork({ db, token, workId, secret, answers, score, errorLog, recordingPrefix = () => "", nowMs = Date.now() }) {
+// „Esita õpetajale”: the answers are checked here against the full sheet (a score sent by the page is not used) and
+// stored with the result; once only. The answer goes back with the marks (and the full sheet, see learner-sheet.js).
+async function submitGuestWork({ db, token, workId, secret, answers, recordingPrefix = () => "", nowMs = Date.now() }) {
   const { link } = await linkByToken(db, token, nowMs);
   const { ref } = await openWork(db, link, workId, secret);
-  const clean = cleanAnswers(answers, { recordingPrefix: recordingPrefix(workId) });
-  const cleanedScore = cleanScore(score);
-  const log = cleanErrorLog(errorLog);
+  const doc = (await linkSheet(db, link)).worksheetDoc;
+  const clean = fromLearner(doc, seedOf(link), cleanAnswers(answers, { recordingPrefix: recordingPrefix(workId) }));
+  const grade = gradeAnswers(doc, clean);
+  const cleanedScore = cleanScore(grade.score);
+  const log = cleanErrorLog(grade.errorLog);
   return db.runTransaction(async (tx) => {
     const current = (await tx.get(ref)).data();
-    if (current.status === "done") return { ...guestWork(workId, current), alreadyDone: true };
+    if (current.status === "done") return { ...doneWork(workId, current, link, doc), alreadyDone: true };
     const completedAt = new Date(nowMs).toISOString();
-    const payload = { status: "done", answers: clean, score: cleanedScore, errorLog: log, completedAt, updatedAtMs: nowMs };
-    tx.update(ref, { ...payload, ...rateLimit(current, nowMs) });
-    return payload;
+    tx.update(ref, { status: "done", answers: clean, score: cleanedScore, errorLog: log, completedAt, updatedAtMs: nowMs, ...rateLimit(current, nowMs) });
+    return { status: "done", score: cleanedScore, completedAt, ...(reviewAllowed(doc) ? { errorLog: log } : {}), ...checkedView(doc, seedOf(link), clean, grade) };
   });
 }
 

@@ -74,6 +74,10 @@ export default function GuestSheetPage({ service = guestSheetService, store = gu
       level: sheet.level,
       topic: work.name,
       worksheetDoc: sheet.worksheetDoc,
+      // the server sends the learner's copy and checks the hand-in itself (DocWorksheetPlayer serverMode)
+      learnerCopy: Boolean(sheet.learnerCopy),
+      serverCheck: work.check || null,
+      reviewDoc: work.reviewDoc || null,
       status: work.status,
       answers: work.answers || {},
       score: work.score,

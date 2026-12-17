@@ -121,14 +121,20 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   // the text of a listening task: staff open it always; the learner (also a guest of the room) after checking it, or when
   // the teacher shows it in the lesson (transcript.js)
   const isStaff = !isStudent && Boolean(authUser?.roles?.some((role) => role === 'admin' || role === 'teacher'));
+  // A shared link's page (/l/<token>, /leht/<token>) gives the learner's copy of the sheet (`learnerCopy`, engine/
+  // learnerSheet.js): it has no answers, so the server checks the hand-in and sends the marks (`serverCheck`) and, when
+  // the sheet allows it, the full sheet to look back at (`reviewDoc`). The player then shows those, never its own check.
+  const serverMode = Boolean(assignment.learnerCopy);
+  const [serverCheck, setServerCheck] = useState(serverMode ? assignment.serverCheck || null : null);
+  const [fullSheet, setFullSheet] = useState(!serverMode || Boolean(assignment.reviewDoc));
   // the teacher may correct a task during the live lesson: the sheet follows the assignment document
-  const [doc, setDoc] = useState(assignment.worksheetDoc);
+  const [doc, setDoc] = useState((serverMode && assignment.reviewDoc) || assignment.worksheetDoc);
   // the device copy of the answers (localAnswers.js) when it is newer than the stored ones: saved again below
   const [start] = useState(() => startAnswers(assignment, { readOnly }));
   const [answers, setAnswers] = useState(start.answers);
   const [submitted, setSubmitted] = useState(assignment.status === 'done');
   // an old stored score that counted unanswered or unmatched tasks as wrong is shown checked again (storedScore.js)
-  const [score, setScore] = useState(() => effectiveScore({ score: assignment.score, worksheetDoc: assignment.worksheetDoc, answers: assignment.answers, status: assignment.status }).score);
+  const [score, setScore] = useState(() => (serverMode ? assignment.serverCheck?.score || assignment.score || null : effectiveScore({ score: assignment.score, worksheetDoc: assignment.worksheetDoc, answers: assignment.answers, status: assignment.status }).score));
   const [saving, setSaving] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
   const [draftSaved, setDraftSaved] = useState(false);
@@ -162,11 +168,12 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   // a teacher opening the learner's sheet read-only clicks a task to see its answers; a parent opening the child's
   // sheet read-only never gets the key (staff only)
   const teacherKey = useTeacherKey(doc, readOnly && isStaff);
-  const checked = useMemo(() => (submitted ? checkDocument(doc, answers) : null), [doc, answers, submitted]);
+  const checked = useMemo(() => (!submitted ? null : serverMode ? serverCheck : checkDocument(doc, answers)), [doc, answers, submitted, serverMode, serverCheck]);
   const progress = useMemo(() => answerProgress(doc, answers), [doc, answers]);
   // after hand-in the learner (and a parent) sees her mistakes with the right answer and why (engine/mistakes.js);
   // a teacher reading the sheet has the key on a click instead
-  const mistakes = useMemo(() => (checked && !(readOnly && isStaff) ? mistakesOf(doc, answers, checked.results) : null), [checked, readOnly, isStaff, doc, answers]);
+  // (a learner's copy without the full sheet back — a check lesson, an exam — has marks only: no right answers to show)
+  const mistakes = useMemo(() => (checked && fullSheet && !(readOnly && isStaff) ? mistakesOf(doc, answers, checked.results) : null), [checked, fullSheet, readOnly, isStaff, doc, answers]);
 
   const [focusId, setFocusId] = useState(assignment.liveFocus?.blockId || '');
   // „Näita suurelt mõlemale” (the teacher's block menu): the board zooms to the pointed task instead of only showing it
@@ -237,14 +244,21 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   // stop autosaving (Fable review U5)
   // (a ref: the autosave and the subscription below do not restart when the teacher corrects the sheet)
   const adopt = useRef(() => {});
+  // the server's check of a hand-in (shared links): its marks and score, and the full sheet when it came along
+  const adoptServerCheck = useCallback((stored) => {
+    setServerCheck(stored?.check || null);
+    setScore(stored?.check?.score || stored?.score || null);
+    if (stored?.reviewDoc?.blocks) { setDoc(stored.reviewDoc); setFullSheet(true); }
+  }, []);
   useLayoutEffect(() => {
     adopt.current = (stored) => {
       clearLocalAnswers(assignment.id);
       if (stored.answers && typeof stored.answers === 'object') setAnswers(stored.answers);
-      setScore(effectiveScore({ score: stored.score, worksheetDoc: doc, answers: stored.answers, status: 'done' }).score);
+      if (serverMode) adoptServerCheck(stored);
+      else setScore(effectiveScore({ score: stored.score, worksheetDoc: doc, answers: stored.answers, status: 'done' }).score);
       setSubmitted(true);
     };
-  }, [assignment.id, doc]);
+  }, [assignment.id, doc, serverMode, adoptServerCheck]);
   // every change is kept on the device too, so no network never loses the work
   useEffect(() => {
     if (!review && edited.current) saveLocalAnswers(assignment.id, answers);
@@ -339,10 +353,15 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
     if (isStudent && !readOnly) announcePractice({ kind: 'worksheet' }); // the day streak (Fable U2)
     // the student's wrong sentences come back as his review cards („Minu vead”, „Päeva 5 minutit”)
     if (isStudent && !readOnly) {
-      const cards = errorCards(doc, errorLog);
+      // (a learner's copy has no answers: the cards come from the full sheet, or not at all)
+      const cardDoc = serverMode ? saved?.reviewDoc : doc;
+      const cards = cardDoc ? errorCards(cardDoc, errorLog) : [];
       if (cards.length) Promise.resolve().then(() => (wordService || studentWordsService).addSheetErrors?.({ studentId: assignment.studentId, cards, user: authUser })).catch(() => {});
     }
-    setAnswers(stored); setScore(result.score); setSubmitted(true); setError(''); onSubmitted?.();
+    // (the server gives the answers back in the full sheet's own form when the full sheet comes with them)
+    setAnswers(serverMode && saved?.answers && typeof saved.answers === 'object' ? saved.answers : stored);
+    if (serverMode) adoptServerCheck(saved); else setScore(result.score);
+    setSubmitted(true); setError(''); onSubmitted?.();
     const goals = Object.entries(result.perGoal || {}).filter(([id, g]) => id !== '_none' && g.total > 0 && g.ok === g.total).length;
     petCelebrate({ xp: 15 + goals * 5, goals });
   };
@@ -357,12 +376,13 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
       // no network: say so at once (the answers are on this device), do not wait for the upload or the write
       if (browserOffline()) throw new Error(SUBMIT_OFFLINE_MESSAGE);
       const stored = await persistRecordings({ doc, answers: tracking.withLog(answers), assignment, repository });
-      const result = checkDocument(doc, stored);
+      // a learner's copy is checked on the server (it has no answers to check against here)
+      const result = serverMode ? { score: null, perGoal: {}, results: {} } : checkDocument(doc, stored);
       const errorLog = Object.entries(result.results).filter(([, v]) => v === 'bad').slice(0, 20)
         .map(([key]) => ({ key, answer: String(stored[key] ?? '') }));
       try {
         const saved = await repository.submitWorksheet({ assignmentId: assignment.id, answers: stored, score: result.score, errorLog });
-        finishSubmit({ stored, result, errorLog, saved });
+        finishSubmit({ stored, result: serverMode ? { ...result, perGoal: saved?.check?.perGoal || {} } : result, errorLog: serverMode ? saved?.errorLog || [] : errorLog, saved });
       } catch (writeError) {
         // the write timed out but may still land: then the sheet is submitted after all
         if (isOfflineError(writeError) && writeError.pending) writeError.pending.then((saved) => finishSubmit({ stored, result, errorLog, saved })).catch(() => {});
@@ -402,7 +422,7 @@ export default function DocWorksheetPlayer({ assignment, repository, readOnly = 
   const timeTracker = !trackOn ? null : tracking.started
     ? <TimeTrackerClock clock={tracking.clock} tasks={trackTasks} minutes={trackMinutes} pasteNote={tracking.pasteNote} done={doneTasks} />
     : <TimeTrackerStart tasks={trackTasks} minutes={trackMinutes} onStart={tracking.start} />;
-  const part = useMemo(() => (submitted && score ? partScore(doc, answers) : null), [submitted, score, doc, answers]);
+  const part = useMemo(() => (!submitted || !score ? null : serverMode ? serverCheck?.part || null : partScore(doc, answers)), [submitted, score, doc, answers, serverMode, serverCheck]);
 
   // whose screen: a student's sheet carries his name as a faint watermark and on copied text (staff see none)
   const mark = markLabel(useContext(AuthContext)?.user);
