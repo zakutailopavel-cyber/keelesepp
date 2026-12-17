@@ -63,7 +63,8 @@
 .v7-wave i { display: block; width: .7mm; border-radius: .4mm; background: #9db5e8; }
 .v7-voice-len { font-size: 8pt; color: var(--v7-muted); font-variant-numeric: tabular-nums; }
 .v7-script { border-left: .7mm solid var(--v7-blue); padding-left: 2mm; color: var(--v7-ink); font-size: 9pt !important; }
-.v7-script span { display: block; font-size: 7pt; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--v7-muted); }
+.v7-script span { display: block; font-size: 8pt; font-weight: 700; color: var(--v7-muted); }
+.v7-script-toggle { border: 1px solid var(--v7-blue); background: #fff; color: var(--v7-blue); border-radius: 999px; padding: .15rem .7rem; font-size: 8.5pt; font-weight: 600; cursor: pointer; }
 .v7-script-lock { font-size: 7.5pt; color: var(--v7-muted); }
 .v7-compose { background: #fff; border-top: .25mm solid var(--v7-rule); padding: 2.4mm 3mm 3mm; display: flex; flex-direction: column; gap: 1.4mm; }
 .v7-compose-prompt { font-size: 9pt; font-weight: 700; color: var(--v7-ink); }
@@ -217,3 +218,13 @@
 .v7-gap-roles .v7-option { padding: 1mm 3mm; }
 @media print { .v7-gap-roles { display: none; } }
 @media screen { .ws-narrow .ws-root .v7-gap-roles .v7-option { min-height: 44px; min-width: 44px; font-size: 15px; } .ws-narrow .ws-root .v7-gap-roles > span { font-size: 15px; } }
+
+/* phone: place names readable (≥ 12 px); the self-check as a list — each criterion, its levels one under another */
+.ws-narrow .v7-map-label { font-size: 3.6px; }
+@media (max-width: 600px) {
+  .v7-crit-row, .ws-narrow .v7-crit-row { grid-template-columns: minmax(0, 1fr); }
+  .v7-crit-row.is-head { display: none; }
+  .v7-crit-row > b { margin-top: 1.5mm; font-size: 15px; }
+  .v7-crit-cell { flex-direction: row; align-items: center; text-align: left; gap: 2.5mm; font-size: 15px; hyphens: manual; overflow-wrap: normal; word-break: normal; }
+  .v7-crit-score { flex: 0 0 auto; }
+}

@@ -1,3 +1,9 @@
+## 2026-12-17 — V7 B1 tund 001 „Avasta” järjekord (agent/v7-001-avasta)
+
+- Omaniku tähelepanek elavast tunnist: kaart ja häälsõnumid segamini, Abi rääkis ainult Marist, häälsõnumi tekst paistis kohe (suurtähtedega), kaardi sildid kattusid, ülesanne 2 ei viinud rääkimiseni.
+- Tehtud: eesmärk „Aita Maril ja Arturil valida elukoht …” enne materjali; kaart (sildid ei kattu, „Mustamäe mets” eemaldatud) → linnaosade fotod faktidega → Mari ja Arturi häälsõnumid → ülesanne 2 suulise aruteluga enne tabelit (+ „Mida küsiksin veel?”) → Abi mõlema kohta. Ülesanne 1 lõpeb paarilisele rääkimisega.
+- Häälsõnumi tekst (`chat`, `twist`, `engine/blocks/v7.jsx`): ekraanil alati nupu „Näita teksti” taga, ka õpetajal; õpilasel nupp alles pärast kuulamist; silt tavalises kirjas. Kehtib kõigile V7 tundidele.
+- Kontroll: vitest worksheet-generator + worksheet-studio/engine roheline; ekraanipildid 1000 px / 390 px / A4.
 ## 2026-12-17 — „Elav lemmik”: lemmik istub kaardi serval ja vaatab nuppu „Alusta” (agent/pet-alive-v3)
 
 - Main: c05940d. Omanik valis 17.12 variandi 3 (näidised `design2/pet/` jagatud kaustas). Värvid on lemmiku omad (`petArt.js` värve ei muudetud).

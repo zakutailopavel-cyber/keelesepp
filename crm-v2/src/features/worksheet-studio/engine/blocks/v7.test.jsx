@@ -97,16 +97,21 @@ describe('V7 blocks (docs/V7_BLOCKS.md)', () => {
     expect(card(paper, b).querySelector('.v7-twist-print')).not.toBeNull();
   });
 
-  it('chat: a voice message text opens only after it was played; staff see it; paper never prints it', () => {
+  it('chat: a voice message text opens on „Näita teksti” — for a learner only after playing; paper never prints it', () => {
     const b = { ...createBlock('chat') };
     b.data = { ...b.data, messages: [{ from: 'm', time: '10.15', audio: { src: '/audio/x.mp3', seconds: 18 }, transcript: 'Üür tuleb maksta viiendaks.' }] };
     const h = mount(b);
     expect(h.card().textContent).not.toContain('viiendaks');
     expect(h.card().querySelector('.v7-script-lock')).not.toBeNull();
     fireEvent(h.card().querySelector('audio'), new globalThis.Event('ended'));
+    expect(h.card().textContent).not.toContain('viiendaks');
+    fireEvent.click(h.card().querySelector('.v7-script-toggle'));
     expect(h.card().textContent).toContain('viiendaks');
     h.unmount();
+    // the teacher too sees the text only on request, so „Kuula ja leia” keeps its point in a live lesson
     const staff = mount(b, { transcripts: { role: 'staff' } });
+    expect(staff.card().textContent).not.toContain('viiendaks');
+    fireEvent.click(staff.card().querySelector('.v7-script-toggle'));
     expect(staff.card().textContent).toContain('viiendaks');
     staff.unmount();
     const paper = render(<Sheet doc={doc([b])} mode="print" />).container;

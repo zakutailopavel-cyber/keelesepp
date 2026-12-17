@@ -120,6 +120,16 @@ function VoicePill({ audio, print, onEnded }) {
   );
 }
 
+// the transcript of a voice message stays behind „Näita teksti” on screen — for the teacher too, so the „Kuula ja leia”
+// task keeps its point during the lesson; a learner gets the button only after listening
+function Transcript({ text, canOpen }) {
+  const [open, setOpen] = useState(false);
+  if (!text) return null;
+  if (!canOpen) return <small className="v7-script-lock">Tekst avaneb pärast kuulamist.</small>;
+  if (!open) return <button type="button" className="v7-script-toggle" onClick={() => setOpen(true)}>Näita teksti</button>;
+  return <p className="v7-script"><span>Häälsõnumi tekst</span><Md text={text} /></p>;
+}
+
 export const chat = {
   type: 'chat', label: 'Vestlus (sõnumid)', group: G, icon: 'MessagesSquare', task: false, width: 'full', tone: 'white', hidden: true,
   create: () => ({
@@ -152,7 +162,6 @@ export const chat = {
           {(data.messages || []).map((m, i) => {
             const mine = m.from === data.me;
             const who = people[m.from] || {};
-            const showScript = m.transcript && !print && (seeAll || played[i]);
             return (
               <li key={i} className={`v7-msg ${mine ? 'is-me' : 'is-them'}`}>
                 {!mine ? <span className="v7-avatar" aria-hidden="true">{who.initials || initialsOf(who.name)}</span> : null}
@@ -160,8 +169,7 @@ export const chat = {
                   {!mine && others.length > 1 ? <span className="v7-msg-who">{who.name}</span> : null}
                   {m.audio ? <VoicePill audio={m.audio} print={print} onEnded={() => setPlayed((p) => ({ ...p, [i]: true }))} /> : null}
                   {m.text ? <p><Md text={m.text} /></p> : null}
-                  {showScript ? <p className="v7-script"><span>Häälsõnumi tekst</span><Md text={m.transcript} /></p> : null}
-                  {m.audio && m.transcript && !print && !showScript ? <small className="v7-script-lock">Tekst avaneb pärast kuulamist.</small> : null}
+                  {m.transcript && !print ? <Transcript text={m.transcript} canOpen={seeAll || played[i] || !m.audio} /> : null}
                   {m.time ? <time>{m.time}</time> : null}
                 </div>
               </li>
@@ -171,7 +179,7 @@ export const chat = {
         {data.replyPrompt ? (
           <div className="v7-compose">
             <label className="v7-compose-prompt" htmlFor={undefined}><Md text={data.replyPrompt} /></label>
-            <textarea className="ws-ruled v7-compose-text" rows={3} readOnly={!ctx.interactive} tabIndex={ctx.interactive ? 0 : -1}
+            <textarea className="ws-ruled v7-compose-text" rows={Number(data.minWords) >= 40 ? 7 : 3} readOnly={!ctx.interactive} tabIndex={ctx.interactive ? 0 : -1}
               value={reply} onChange={(e) => ctx.set('reply', e.target.value)} aria-label="Sinu vastus" spellCheck={false} />
             {!print && Number(data.minWords) > 0 ? <span className={`v7-count ${count >= Number(data.minWords) ? 'is-ok-count' : ''}`}>{count} / {data.minWords}+ sõna</span> : null}
           </div>
@@ -232,9 +240,9 @@ export const routemap = {
             return (
               <g key={i} className={`v7-route is-${r.mode || 'bus'}`}>
                 <line x1={ax} y1={ay} x2={bx} y2={by} stroke="#1d4ed8" strokeWidth=".7" strokeLinecap="round" strokeDasharray={r.mode === 'walk' ? '1.2 1.2' : undefined} opacity=".85" />
-                <rect x={mx - 5.6} y={myy - 1.9} width="11.2" height="3.8" rx="1.9" fill="#fff" stroke="#1d4ed8" strokeWidth=".3" />
-                <Icon x={mx - 4.8} y={myy - 1.25} width="2.5" height="2.5" color="#1d4ed8" strokeWidth={2.2} />
-                <text x={mx + 1.7} y={myy + .8} textAnchor="middle" fontSize="2.2" fontWeight="700" fill="#0f172a">{r.minutes} min</text>
+                <rect x={mx - 6.8} y={myy - 2} width="13.6" height="4" rx="2" fill="#fff" stroke="#1d4ed8" strokeWidth=".3" />
+                <Icon x={mx - 5.9} y={myy - 1.25} width="2.5" height="2.5" color="#1d4ed8" strokeWidth={2.2} />
+                <text x={mx + 1.5} y={myy + .8} textAnchor="middle" fontSize="2.2" fontWeight="700" fill="#0f172a">{r.minutes} min</text>
               </g>
             );
           })}
@@ -248,7 +256,7 @@ export const routemap = {
                   ? <rect x={x - 2} y={y - 2} width="4" height="4" rx=".8" fill="#0f172a" />
                   : <circle cx={x} cy={y} r={home ? 2.1 : 1.3} fill={home ? '#2563eb' : '#94a3b8'} stroke="#fff" strokeWidth=".5" />}
                 {home || target ? <text x={x} y={y + .8} textAnchor="middle" fontSize="2.2" fontWeight="800" fill="#fff">{target ? '★' : p.id}</text> : null}
-                <text x={x} y={y + (y > MAP_H - 7 ? -3.2 : 4.6)} textAnchor="middle" fontSize="2.1" fontWeight={target ? 800 : 600} fill="#0f172a" paintOrder="stroke" stroke="#f7f9fc" strokeWidth=".8">{p.label}</text>
+                <text className="v7-map-label" x={x} y={y + (y > MAP_H - 7 ? -3.2 : 4.6)} textAnchor="middle" fontSize="2.1" fontWeight={target ? 800 : 600} fill="#0f172a" paintOrder="stroke" stroke="#f7f9fc" strokeWidth=".8">{p.label}</text>
               </g>
             );
           })}
@@ -401,7 +409,7 @@ export const twist = {
           {all ? <small className="v7-twist-staff">{openedAt ? 'Õpilane avas' : 'Õpilane pole veel avanud'}</small> : null}</div>
         {data.audio?.src ? <VoicePill audio={data.audio} onEnded={() => setHeard(true)} /> : null}
         {data.text ? <p><Md text={data.text} /></p> : null}
-        {data.transcript && (all || heard) ? <p className="v7-script"><span>Häälsõnumi tekst</span><Md text={data.transcript} /></p> : null}
+        {data.transcript ? <Transcript text={data.transcript} canOpen={all || heard || !data.audio?.src} /> : null}
       </div>
     );
   },

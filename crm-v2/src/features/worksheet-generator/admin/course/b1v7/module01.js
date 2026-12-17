@@ -297,16 +297,16 @@ const districtMap = block('001_d_map', 'routemap', 'white', 'g_read', {
   title: 'Kaks linnaosa.',
   caption: 'Aeg kaardi järgi, ilma ootamiseta. Kursus asub Vabaduse väljaku lähedal.',
   places: [
-    { id: 'K', label: 'Keelekursus', x: 76, y: 26, kind: 'target' },
-    { id: 'KL', label: 'Kesklinn', x: 90, y: 50, kind: 'home' },
-    { id: 'MU', label: 'Mustamäe', x: 30, y: 74, kind: 'home' },
-    { id: 'P', label: 'Mustamäe mets', x: 12, y: 46, kind: 'poi' },
+    { id: 'C', label: 'Keelekursus', x: 52, y: 30, kind: 'target' },
+    { id: 'K', label: 'Kesklinn', x: 86, y: 30, kind: 'home' },
+    { id: 'M', label: 'Mustamäe', x: 10, y: 48, kind: 'home' },
   ],
   routes: [
-    { from: 'KL', to: 'K', minutes: 10, mode: 'walk' },
-    { from: 'MU', to: 'K', minutes: 28, mode: 'bus', note: 'buss, otse' },
+    { from: 'K', to: 'C', minutes: 10, mode: 'walk' },
+    { from: 'M', to: 'C', minutes: 28, mode: 'bus', note: 'buss, otse' },
   ],
-}, 'half');
+}, 'full');
+// on paper the photos, both voice messages, task 2 and its help share one page
 const kesklinn = photo1('001_d_kesklinn', 'kesklinn.webp', 'Tänav kesklinnas õhtul: punane tramm, kohvikud, vanad majad, kaugel vanalinna torn.',
   'Kesklinn. Kursusele 10 min jalgsi. Ühetoaline korter umbes 480–520 € kuus. Tramm, poed ja kohvikud; õhtuti on lärmakas.', '3:2', 'half');
 const mustamae = photo1('001_d_mustamae', 'mustamae.webp', 'Paneelmajad, kased, mänguväljak ja bussipeatus Mustamäel.',
@@ -318,18 +318,23 @@ const voiceChat = (id, name, initials, audio, seconds, transcript, listenFor) =>
 }, 'half');
 const mariChat = voiceChat('001_d_mari', 'Mari', 'M', 'mari-1.mp3', 13, MARI_1, 'Mida Mari pärast tööd soovib? Mis on talle kodus eriti tähtis?');
 const arturChat = voiceChat('001_d_artur', 'Artur', 'A', 'artur-1.mp3', 12, ARTUR_1, 'Mis on Arturile tähtis? Mis teda ei sega?');
-const whoFits = purpose(B.planning('001_d_who', 'Kellele mis sobib?',
-  'Kumb linnaosa sobib Marile, kumb Arturile? Nimeta soov häälsõnumist, fakt kaardilt või fotolt ja mida on veel vaja teada saada.', ['Mari: …, sest …', 'Artur: …, sest …'], 1),
+const goal1 = block('001_d_goal', 'text', 'white', '', {
+  heading: 'Kaks linnaosa, kaks inimest',
+  text: 'Mari ja Artur on sinu kursusekaaslased, nemad otsivad ka kodu. Aita neil valida elukoht. Kas sama linnaosa võiks sobida mõlemale? Vaata kõigepealt linnaosi, siis kuula kahte häälsõnumit.',
+});
+
+const whoFits = purpose(teach({ ...B.planning('001_d_who', 'Kellele mis sobib?',
+  'Arutage paaris või õpetajaga: kellele mis sobib ja miks? Mõlemale võib sobida sama linnaosa. Siis kirjuta tabelisse.', ['Mari: …, sest …', 'Artur: …, sest …', 'Mida küsiksid veel Marilt või Arturilt?'], 1), width: 'half', span: 6 }, 'Один на один: обсуждаете вы с учеником. Mustamäe может подойти обоим; принимайте обоснованное условное решение («kui Mari jõuab töölt kiiresti…»).'),
   'Õpilane seob kuuldud soovid kaardi ja fotode faktidega — see on tema enda valiku proov.');
 const whoHelp = block('001_d_whohelp', 'hints', 'white', '', {
-  title: 'Abi, kui vaja.',
-  steps: ['Kuula uuesti: mis on Marile „eriti tähtis”?', 'Vaata fotode allkirju: kus on vaikne, kus on lärmakas?', 'Alusta nii: „Marile sobib …, sest seal on …”'],
+  title: 'Abi, kui vaja.', printSteps: true,
+  steps: ['Kuula uuesti: mida Mari pärast tööd soovib? Mis Arturit ei sega?', 'Vaata fotode allkirju: aeg kursusele, hind, vaikne või lärmakas?', 'Alusta nii: „Marile sobib …, sest seal on …”'],
 }, 'half');
 const notice1 = block('001_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Leia vahe.',
   lines: [
     '1) **Kus** sa elad? — Ma elan Mustamäe**l**. / kesklinna**s**',
-    '2) **Kuhu** sa kolid? — Ma kolin Mustamäe**le**. / kesklinna',
+    '2) **Kuhu** sa kolid? — Ma kolin Mustamäe**le**. / kesklinn**a**',
     '3) **Kust** sa sõidad? — Ma sõidan Mustamäe**lt** kursusele. / kesklinna**st**',
     'Millisele küsimusele vastab iga lõpp: -l, -le või -lt? Miks on kesklinnas, aga Mustamäel?',
   ].join('\n'),
@@ -345,8 +350,8 @@ const rule1 = block('001_d_rule', 'hints', 'white', '', {
 const mine1 = purpose(B.planning('001_d_mine', 'Minu laused.', 'Kirjuta kaks lauset oma kolimise kohta: kust sa kolid ja kuhu tahaksid kolida.', ['Ma kolin …-st / -lt …', 'Ma tahaksin kolida …-sse / -le, sest …'], 1),
   'Õpilane kasutab kus/kuhu/kust kohe oma loo kohta.');
 
-const firstThought = purpose(B.planning('001_d_first', 'Esimene mõte.',
-  'Ilma pikalt mõtlemata: mis on sulle uues kodus kõige tähtsam? Kirjuta kolm sõna või lühikest fraasi.', ['1', '2', '3'], 1),
+const firstThought = purpose(teach(B.planning('001_d_first', 'Esimene mõte.',
+  'Mis on sulle uues kodus kõige tähtsam? Kirjuta kolm sõna. Siis ütle paarilisele, mis on kõige tähtsam ja miks.', ['1', '2', '3'], 1), 'Один на один: ученик говорит вам; вы отвечаете, что важно вам, — без подсказок.'),
   'Õpilase enda esimesed soovid — tunni lõpus teeb ta neist mõõdetavad tingimused.');
 
 // sheet 2: questions, the pair interview, the advice, the twist, the own district, analysis, a new person, check
@@ -365,6 +370,10 @@ const interview = stage(purpose(teach({ ...B.speaking('001_p_interview', 'Interv
 'Infolünk: paarilise tingimused selguvad ainult küsides.'), 5, 30, 'Kasuta', 'advise');
 const partner = purpose(teach(B.planning('001_p_partner', 'Paarilise tingimused.', 'Pane kirja paarilise kolm tingimust. Kirjuta iga tingimuse kohta üks lause.', ['1', '2', '3'], 1), 'Один на один: ученик записывает ваши условия.'),
   'Õpilane talletab kuuldu: sellest sõltub soovitus.');
+// the districts' facts on the practice sheet too: the advice is made with them in front of the learner
+const myMoney1 = block('001_p_money', 'text', 'white', '', { heading: 'Sinu raha', text: 'Kolimiseks 1 500 € · teenid umbes 900 € kuus.' });
+const shortKesklinn = block('001_p_kesklinn', 'text', 'white', '', { heading: 'Kesklinn', text: '10 min jalgsi · 480–520 € kuus · õhtul lärmakas' }, 'half');
+const shortMustamae = block('001_p_mustamae', 'text', 'white', '', { heading: 'Mustamäe', text: '28 min bussiga · 390–420 €, tuba 300 € · vaikne' }, 'half');
 const advise = purpose(teach(block('001_p_advise', 'decision', 'blue', 'g_use', {
   title: 'Soovita paarilisele.',
   instruction: 'Millise linnaosa soovitad paarilisele? Ütle see talle ja kirjuta üles.',
@@ -379,7 +388,7 @@ const myFirst = purpose(teach(block('001_p_first', 'decision', 'blue', 'g_use', 
   instruction: 'Millise linnaosa valid endale? Kui palju raha tahad pärast kolimist alles jätta?',
   options: [{ id: 'K', label: 'K · Kesklinn' }, { id: 'M', label: 'M · Mustamäe' }],
   askBackup: false,
-  reasonPrompt: 'Kirjuta 2–3 lauset: miks see linnaosa ja mitu eurot jätad alles (esimene makse = üür + tagatisraha).',
+  reasonPrompt: 'Kirjuta 2–3 lauset: miks see linnaosa ja mitu eurot jätad alles (esimene makse = üür + tagatisraha; tagatisraha ≈ üks kuu üür).',
   minWords: 20,
   carry: '',
 }), 'После ответа прочитайте вслух: «Kallis, vabandust! Septembris ei saa me sulle 300 eurot anda. Kolimiseks on sul nüüd 1 200 eurot. Esimese kuu üür ja tagatisraha on võrdsed.» Ученик записывает новую сумму.'), 'Õpilase enda otsus enne uudist — pärast uudist on näha, kas see peab vastu.');
@@ -1088,13 +1097,14 @@ export const LESSONS = {
         text: 'Septembris algab sinu keelekursus Tallinna kesklinnas, hommikuti kell 9–12. Pärastlõunal õpid kodus ja teed veebis tööd: kuus teenid umbes **900 eurot**. Kolimiseks on sul **1 500 eurot**. Kus elada?',
       }, 'half'), 1, 7, 'Alusta'),
       firstThought,
-      stage(districtMap, 2, 15, 'Avasta'),
-      mariChat,
-      kesklinn,
+      stage(goal1, 2, 15, 'Avasta'),
+      districtMap,
+      { ...kesklinn, pageBreakBefore: true },
       mustamae,
+      mariChat,
       arturChat,
-      whoHelp,
       whoFits,
+      whoHelp,
       stage(notice1, 3, 8, 'Märka'),
       rule1,
       mine1,
@@ -1104,6 +1114,9 @@ export const LESSONS = {
       qHelp1,
       interview,
       partner,
+      myMoney1,
+      shortKesklinn,
+      shortMustamae,
       advise,
       myFirst,
       momTwist,
@@ -1327,3 +1340,8 @@ export const EXPLAIN = {
 
 // for the tests: the numbers the sheets and the key are built from
 export const V7_OFFERS = OFFERS;
+
+// on paper there is no „Abi 1/3” button: every help block of V7 prints its steps in small type under the task
+for (const lesson of Object.values(LESSONS)) {
+  for (const phase of ['discover', 'practice', 'transfer']) (lesson[phase] || []).forEach((b) => { if (b.type === 'hints') b.data = { ...b.data, printSteps: true }; });
+}
