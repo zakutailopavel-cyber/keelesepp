@@ -775,3 +775,6 @@ not overwritten, three attempts at most).
 
 See `tools/lesson-transcriber/README.md`: the owner saves the service account key, then runs
 `tools/lesson-transcriber/install-mac.sh` once (Homebrew tools, models ~3.2 GB, `npm install`, launchd agent).
+
+
+Vaata ka: [ASR_ACCURACY_AUDIT_2026-12.md](ASR_ACCURACY_AUDIT_2026-12.md) — täpsuse audit 12/2026.
