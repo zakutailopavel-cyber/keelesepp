@@ -1,3 +1,7 @@
+## 2026-12-17 — Õppevara: piloodikursus ei lähe põhikursuse moodulite vahele (agent/library-course-order)
+
+- Main: fac8408. Omanik nägi B1 all: V7 „Iseseisev elu” → vana B1 „Mina, pere ja suhted” → V7 „Tervis ja heaolu” (sama moodulinumber). `libraryModel.js` sortLibrary 'toc': tasemel enne põhikursus, siis piloodikursus (`curriculumId` sisaldab pilot/v7).
+- Kontroll: vitest src/features/library 56/56 (uus test segakursustega).
 ## 2026-12-17 — Design 2.0 „B”: õpilase avaleht (agent/design2-kabinet)
 
 - Main: f600261. Omanik kinnitas 17.12 kujunduse „kabinet B” (Astra soovitus). Sinised lemmikud tühistas omanik samal päeval („tahan elavamat lemmikut, värvid tagasi”) — `petArt.js` on nagu main'is. Prototüüp: `proto/design2` (ainult lokaalne).
