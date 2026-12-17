@@ -236,9 +236,9 @@ export const routemap = {
             return (
               <g key={i} className={`v7-route is-${r.mode || 'bus'}`}>
                 <line x1={ax} y1={ay} x2={bx} y2={by} stroke="#1d4ed8" strokeWidth=".7" strokeLinecap="round" strokeDasharray={r.mode === 'walk' ? '1.2 1.2' : undefined} opacity=".85" />
-                <rect x={mx - 5.6} y={myy - 1.9} width="11.2" height="3.8" rx="1.9" fill="#fff" stroke="#1d4ed8" strokeWidth=".3" />
-                <Icon x={mx - 4.8} y={myy - 1.25} width="2.5" height="2.5" color="#1d4ed8" strokeWidth={2.2} />
-                <text x={mx + 1.7} y={myy + .8} textAnchor="middle" fontSize="2.2" fontWeight="700" fill="#0f172a">{r.minutes} min</text>
+                <rect x={mx - 6.8} y={myy - 2} width="13.6" height="4" rx="2" fill="#fff" stroke="#1d4ed8" strokeWidth=".3" />
+                <Icon x={mx - 5.9} y={myy - 1.25} width="2.5" height="2.5" color="#1d4ed8" strokeWidth={2.2} />
+                <text x={mx + 1.5} y={myy + .8} textAnchor="middle" fontSize="2.2" fontWeight="700" fill="#0f172a">{r.minutes} min</text>
               </g>
             );
           })}
@@ -252,7 +252,7 @@ export const routemap = {
                   ? <rect x={x - 2} y={y - 2} width="4" height="4" rx=".8" fill="#0f172a" />
                   : <circle cx={x} cy={y} r={home ? 2.1 : 1.3} fill={home ? '#2563eb' : '#94a3b8'} stroke="#fff" strokeWidth=".5" />}
                 {home || target ? <text x={x} y={y + .8} textAnchor="middle" fontSize="2.2" fontWeight="800" fill="#fff">{target ? '★' : p.id}</text> : null}
-                <text x={x} y={y + (y > MAP_H - 7 ? -3.2 : 4.6)} textAnchor="middle" fontSize="2.1" fontWeight={target ? 800 : 600} fill="#0f172a" paintOrder="stroke" stroke="#f7f9fc" strokeWidth=".8">{p.label}</text>
+                <text className="v7-map-label" x={x} y={y + (y > MAP_H - 7 ? -3.2 : 4.6)} textAnchor="middle" fontSize="2.1" fontWeight={target ? 800 : 600} fill="#0f172a" paintOrder="stroke" stroke="#f7f9fc" strokeWidth=".8">{p.label}</text>
               </g>
             );
           })}
