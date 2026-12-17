@@ -5,6 +5,10 @@ import { Area, Text, Num } from '../../editor/fields.jsx';
 import { wordCount } from '../writtenStyle.jsx';
 import '../v7.css';
 
+// listings: a fact / cost is { label, value } (Firestore cannot store an array inside an array — an assignment with
+// [['Tube', '1']] failed to save); older data with [label, value] pairs still renders
+const pairOf = (entry) => (Array.isArray(entry) ? entry : [entry?.label, entry?.value]);
+
 // Methodology V7 blocks (owner 2026-12-17, docs/V7_BLOCKS.md): realistic sources (a rental portal, a messenger thread,
 // a route map), the learner's own decision carried to later lessons, help on request in steps, a twist that is opened
 // only when the step comes, a numeric calculation and a 0 / 1 / 2 / „pole andmeid” self-check. Hidden from the palette
@@ -43,7 +47,7 @@ export const listings = {
   create: () => ({
     title: 'Pakkumised', tag: 'Õppematerjal',
     items: [
-      { id: 'A', photo: null, price: 580, priceUnit: '€ / kuu', title: '1-toaline korter', address: 'Mustamäe, Tallinn', facts: [['Tube', '1'], ['Pind', '31 m²'], ['Korrus', '4/5']], costs: [['Kommunaalid', '≈ 90 €'], ['Tagatisraha', '580 €']], tags: ['möbleeritud'], text: 'Valgusküllane korter pargi lähedal.', contact: 'Maria', posted: '12.01.' },
+      { id: 'A', photo: null, price: 580, priceUnit: '€ / kuu', title: '1-toaline korter', address: 'Mustamäe, Tallinn', facts: [{ label: 'Tube', value: '1' }, { label: 'Pind', value: '31 m²' }, { label: 'Korrus', value: '4/5' }], costs: [{ label: 'Kommunaalid', value: '≈ 90 €' }, { label: 'Tagatisraha', value: '580 €' }], tags: ['möbleeritud'], text: 'Valgusküllane korter pargi lähedal.', contact: 'Maria', posted: '12.01.' },
     ],
   }),
   View: ({ data }) => (
@@ -63,10 +67,10 @@ export const listings = {
               <h5>{item.title}</h5>
               <p className="v7-address"><MapPin aria-hidden="true" />{item.address}</p>
               {item.facts?.length ? (
-                <dl className="v7-facts">{item.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+                <dl className="v7-facts">{item.facts.map(pairOf).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
               ) : null}
               {item.costs?.length ? (
-                <ul className="v7-costs">{item.costs.map(([label, value]) => <li key={label}><span>{label}</span><b>{value}</b></li>)}</ul>
+                <ul className="v7-costs">{item.costs.map(pairOf).map(([label, value]) => <li key={label}><span>{label}</span><b>{value}</b></li>)}</ul>
               ) : null}
               {item.tags?.length ? <div className="v7-chips">{item.tags.map((t) => <span key={t} className="v7-chip">{t}</span>)}</div> : null}
               {item.text ? <p className="v7-listing-text"><Md text={item.text} /></p> : null}

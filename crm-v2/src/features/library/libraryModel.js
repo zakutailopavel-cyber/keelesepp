@@ -272,9 +272,14 @@ export function searchLibrary(items, { query = '', level = '', module = '', type
   return results;
 }
 
+// two courses on one level (owner 2026-12-17: the B1 V7 pilot's module 2 stood between the main B1 course's modules
+// with the same numbers): a level's courses stay one block each — the main course first, pilot courses after it
+const courseRank = (item) => (/pilot|v7/i.test(item.curriculumId || '') ? 1 : 0);
+
 export function sortLibrary(results, sort = 'toc') {
   const list = [...results];
   const byToc = (a, b) => levelRank(a.item.level) - levelRank(b.item.level)
+    || courseRank(a.item) - courseRank(b.item)
     || (a.item.moduleNumber || 999) - (b.item.moduleNumber || 999)
     || a.item.moduleTitle.localeCompare(b.item.moduleTitle, 'et')
     || (a.item.lessonNumber || 999) - (b.item.lessonNumber || 999)

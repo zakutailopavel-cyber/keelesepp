@@ -4,6 +4,34 @@
 - Tehtud: eesmärk „Aita Maril ja Arturil valida elukoht …” enne materjali; kaart (sildid ei kattu, „Mustamäe mets” eemaldatud) → linnaosade fotod faktidega → Mari ja Arturi häälsõnumid → ülesanne 2 suulise aruteluga enne tabelit (+ „Mida küsiksin veel?”) → Abi mõlema kohta. Ülesanne 1 lõpeb paarilisele rääkimisega.
 - Häälsõnumi tekst (`chat`, `twist`, `engine/blocks/v7.jsx`): ekraanil alati nupu „Näita teksti” taga, ka õpetajal; õpilasel nupp alles pärast kuulamist; silt tavalises kirjas. Kehtib kõigile V7 tundidele.
 - Kontroll: vitest worksheet-generator + worksheet-studio/engine roheline; ekraanipildid 1000 px / 390 px / A4.
+## 2026-12-17 — Avalik sait: Design 2.0 „C” avaleht (agent/design2-site)
+
+- Main: 814bb73. Omanik kinnitas 17.12 „sait C” (Astra soovitus: lühike pealkiri A-st, proovi-ülesanne B-st). Sait ei ole git'iga seotud — avaldamine vercel CLI-ga (`.vercelignore` valge nimekiri, lisatud `site-demo.js`).
+- Avaleht ET + RU: valge kaart (Laki 11b ja veebis, pealkiri, „Koos inimestega, kes on lähedal”, nupud, „Esimene tund alates 25 €”), illustratsioonide kollaaž, must plokk „Meie õpetajad” ainult ainetega (nimesid ja fotosid pole), 30-sekundiline B1 ülesanne kohe esimese ekraani all (`#proovi-kohe`, ei saada midagi), pikem demo (`#proovi`, B1 samm koos „sest” näidetega) eraldi plokis. Hinnad: esimene tund alates 25 €, KKK ja vormi juures tasemed alates 1.01.2027 (25/30/35 €). Menüüs „Hinnad / Цены”; telefonis ET/RU alati nähtaval.
+- Failid: `index.html`, `ru/index.html`, `site.css`, `site-demo.js` (uus), `.vercelignore`.
+- Tagasivõtt: eelmine production-deploy `keelesepp-90j7z8n4r-…vercel.app` (`vercel rollback` / `vercel promote`); failide koopia omaniku jagatud kaustas.
+- Kontroll: Playwright ET/RU × 390/1440 — vigu ja horisontaalset kerimist pole.
+- Teadaolev: tulemuste plokis on endiselt „98 % soovitavad” (allikas kontrollimata); päris fotod puuduvad.
+- Järgmine ohutu samm: päris fotod (inimeste nõusolekuga) illustratsioonide asemele.
+
+## 2026-12-17 — Õppevara: piloodikursus ei lähe põhikursuse moodulite vahele (agent/library-course-order)
+
+- Main: fac8408. Omanik nägi B1 all: V7 „Iseseisev elu” → vana B1 „Mina, pere ja suhted” → V7 „Tervis ja heaolu” (sama moodulinumber). `libraryModel.js` sortLibrary 'toc': tasemel enne põhikursus, siis piloodikursus (`curriculumId` sisaldab pilot/v7).
+- Kontroll: vitest src/features/library 56/56 (uus test segakursustega).
+## 2026-12-17 — Design 2.0 „B”: õpilase avaleht (agent/design2-kabinet)
+
+- Main: f600261. Omanik kinnitas 17.12 kujunduse „kabinet B” (Astra soovitus). Sinised lemmikud tühistas omanik samal päeval („tahan elavamat lemmikut, värvid tagasi”) — `petArt.js` on nagu main'is. Prototüüp: `proto/design2` (ainult lokaalne).
+- Avaleht: lemmik ja järgmine samm on üks kaart (must kontuur, sinine 3D nupp „Alusta”, „5 sõna ja laused”); selle all õpetaja viimane kommentaar (14 päeva, ainult ülevaadatud tööst, sama tekst, mida õpilane näeb töö juures — uut infot ei avata). Plokk „Praegu õpid”: teema, eesmärk, „Tegid ära: … · õpetaja vaatas töö üle” — töö seotakse ainult ülesande id järgi (mitte pealkirja), õpetaja hinne on tähtsam kui protsent (2 + 80 % ei loe); V7 „Meenuta” vihje vahele jäänud tunni jaoks. Alanud tund: „Tund käib praegu · Sisene tundi”. Nädala tühjad päevad nähtava kontuuriga.
+- Failid: `features/students/{StudentDashboardPage.jsx,topicNow.js(+test),nextStep.js,studentHome.css,StudentDashboardPage.test.jsx}`, `test/tasksLab/main.jsx` (vaated `lemmik`, `&kind=`, `&tund=`, `&viga=`, `&v7=`).
+- Kontroll: vitest students + pet 65 faili / 563 testi läbi; Playwright 390/1440 (avaleht, tund käib, uus, viga, V7, Lemmik × 4 liiki): vigu ja horisontaalset kerimist pole.
+- Andmed, reeglid, functions: ei muutunud.
+- Järgmine ohutu samm: „elavam lemmik” (animatsioon, emotsioonid; omaniku värvid) eraldi ülesandena, enne näidis omanikule.
+## 2026-12-17 — Parandus: V7 tunni 2 lehte ei saanud õpilasele määrata (agent/v7-nested-arrays)
+
+- Main: fac8408. Viga: „Määra” → „Nested arrays are not supported” (b1v7-002 Avasta). Põhjus: kuulutuste `facts` / `costs` olid paarid `[['Tube','1']]`, Firestore ei salvesta massiivi massiivis. Nüüd `{ label, value }`; `v7.jsx` loeb mõlemat kuju.
+- Uus kontroll `admin/course/firestoreShape.test.js`: ükski kursuse leht ei tohi sisaldada massiivi massiivis (vana main'i peal kukub b1v7-002 peal, parandusega läbib).
+- Pärast väljalaset: b1v7-002 Avasta avaldatakse Õppevaras uuesti.
+- Kontroll: vitest worksheet-generator + worksheet-studio 2940 läbis (2 WorksheetStudioPage testi kukkusid koormuse all ajalõpuga, eraldi 24/24).
 
 ## 2026-12-17 — „Teated”: uute vastuste arv menüüs (agent/teated-new-answers)
 
