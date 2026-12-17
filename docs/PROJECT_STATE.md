@@ -1,3 +1,8 @@
+## 2026-12-18 — Kavatsuste panga markersõnad (agent/intent-markers)
+
+- `docs/INTENT_BANK.md`: uus jaotis „Markersõnad”. Kolm rühma (otsene „как будет / kuidas öelda”, unustamine / otsimine, kaudne kavatsus), välistused ja mida salvestada. Sagedused on panga esimesest proovist (216 kavatsust). Ainult dokumentatsioon.
+- Järgmine samm: tuvastamine Mac'i transkriberis nende markerite järgi (pärast ASR parandusi, agent/asr-weak-learners).
+
 ## 2026-12-18 — Teaduslik alus, mõõdikute spetsifikatsioon ja piloodi hindamise protokoll (agent/research-basis)
 
 - Main: 0b6033d (18.12). Ainult dokumentatsioon, koodi ei muudetud; tootmisandmeid ei loetud ega kirjutatud; viidete kontroll: Crossref, OpenLibrary, ISCA/ACL arhiiv ja ülesandes lubatud Firecrawl otsing.
