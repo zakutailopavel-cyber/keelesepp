@@ -564,6 +564,9 @@ Re-run: `python3 tools/speech-calibration/evkk.py download`, then
 
 ## Informatiivsed mõõdikud (kaalu pole) (2026-12-09)
 
+> Research basis and the standard CAF measures this profile lacks (fluency, MATTR, error-free clauses): `docs/RESEARCH_BASIS.md`,
+> `docs/MEASURES_SPEC.md`; evaluating the system against ordinary lessons: `docs/PILOT_EVALUATION_PROTOCOL.md`.
+
 Owner 2026-12-09 („yes” to the next step of the research arendaja 2026-12-09 23:04): `profile.py` now also records three
 measures that may separate B2 speech from B1+, **without any weight in the level**. They live in
 `analysis.profile.info`, are optional, and change nothing else:
