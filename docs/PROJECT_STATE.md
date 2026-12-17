@@ -1,3 +1,12 @@
+## 2026-12-18 — V7 A2→B1 moodul 5 „Mis juhtus?” — POOLELI, kursused pausil (agent/v7-b1-m05, draft-PR)
+
+- Main kontrollitud: 0b6033d (haru alus). Omanik pani kursused pausile (limiidid); töö peatati koordinaatori käsul.
+- Valmis (WIP): `admin/course/b1v7/module05.js` — tunnid 021–025 plokkidena (021 hilinemine hambaarstile, 022 kadunud kott, 023 veeleke Helgi juures, 024 W2a jutt „Päev, mil kõik läks valesti” Kadri intervjuuga, 025 kaitse „Ootamatu õhtu”: kuulamine, lugemine, kõne Mariga, W2a kodus). Õpetaja lehed TEACHER_PAGE_21…25, võtmed v7Keys-ist.
+- Puudu: faili lõpus `export const MODULE`, `export const LESSONS` (tundide kokkupanek mooduli 4 mustri järgi), `EXPLAIN`, `finishV7(LESSONS)`; registreerimine `courseModules.b1v7.js`-is; helid (`tools/v7-audio/clips.mjs`: kliinik-21, helgi-23; kuulamine 025_d_listen), pildid (022 cafe-chair, 023 ceiling, 024 gift-bag); qualityBaseline; review.mjs, didakt, Astra.
+- Kontrolle ei käivitatud (fail pole veel registreeritud; lint annab praegu kasutamata muutujaid).
+- Prod: midagi ei avaldatud.
+- Järgmine ohutu samm: pärast pausi lisa `LESSONS`/`MODULE`/`finishV7` (vt `b1v7/module04.js` lõppu), registreeri moodul ja käivita `npx vitest run src/features/worksheet-generator`.
+
 ## 2026-12-17 — V7 A2→B1 kursuse kaart + moodul 4 „Vaba aeg ja kokkulepped” (agent/v7-b1-m04)
 
 - Main: 8abc730. Omanik 17.12: V7-s ainult A2→B1 (`b1v7`, moodulid 4+) ja B1→B2. Töö PLAYBOOKi järgi.
