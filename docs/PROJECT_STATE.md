@@ -1,3 +1,13 @@
+## 2026-12-17 — V7 B1 tunnid 001–015 kvaliteedi lävele 8/10 (agent/v7-quality-8)
+
+- Main: 1f92963. Astra vastus „kuidas viia kõik 15 tundi 8/10-le” (sammud 1–3; samm 4 — automaatne ülekanne — on järgmine etapp).
+- Samm 1 (vastuolud): 004 omaniku kinnitus (A/B internet 15 €, C hinnas), remondi allahindlus Meenutas, eraldi rida „Oktoober: 820 € − kulud”; 006 kontrolltöö kolmapäeval kell 10, tõend olemas / ootan / ei saa; 007 korvid 4 „ainult sprei” ja 5 „küsin enne nõu”, Otsus-kriteerium lubab põhjendatud ootamist; 008 tagasivaade esmaspäeva hommikule, risk ja tegelik tasu eraldi, kursuse tähtaeg K 10.00 (15 €); 014 roleA küsib tegelikku vahet, EXPLAIN 4 / 11 päeva.
+- Samm 2 (ülekanne paberil): igal tunnil Otsusta lõpus riba `NNN_p_carry` „Minu otsus → järgmine tund”; Meenuta algab peast ja võrdleb ribaga; `NNN_d_nolesson` „Mul jäi eelmine tund vahele (tund N)” näitega (004, 006–010, 012–015; 003/005/002 olemasolevad ümber nimetatud). Paarisseosed: 005 → 006 (töö ja vahetus), 006 → 007 → 008 (tõend, apteek), 008 → 009 (uus sõiduaeg), 009 → 010 (treeningu lõpp, kuulaja küsimus „kell 22”), 011 → 012 (SMS / kättesaadavus), 012 → 013 (kinnitus, LT-42), 013 → 014 (pöördumise number PÖ-1407, kanal ilma Smart-ID-ta), 014 → 015 (moodulikaitse kahe seotud tingimusega, 5. kriteerium „Mooduli nõuanne”).
+- Samm 3 (pildid → tabelid): 005 nädal K/R, 006 ajajoon, 009 nädalaruudustik, 010 küsitluse diagramm (osa B paarilt), 011 „Eelmine pakk / Uus tellimus”, 012 võrdlustabel enne/pärast, 014 ajajoon, 015 aasta tabel + märked. Eemaldatud fotod: cafe, waiting, pool, sleep, courier, repair, bankoffice, router (failid jäid alles).
+- Failid: `admin/course/b1v7/module01.js`, `module02.js`, `module03.js`; docs/V7_PILOT_PACK.md, docs/V7_PILOT_RUN.md.
+- Kontroll: `npx vitest run src/features/worksheet-generator` 2051 passed / 13 skipped; eslint puhas; lehelabor 15 tundi × 3 lehte 390 px — horisontaalset kerimist ega konsoolivigu ei ole.
+- Järgmine samm: automaatne ülekanne salvestuskihis (Astra samm 4): kinnitatud väljade hetktõmmis õpilase, kursuse läbimise, tunni ja katse kaupa; „Võrdle oma vastusega” pärast iseseisvat vastust.
+
 ## 2026-12-17 — V7 õpetaja kaart „mooduli 1 viis otsust” (agent/v7-decisions-card)
 
 - Main: 2fc3888. Kuni `carry` on ainult silt, saab õpetaja tunni 5 plaanis (TEACHER_PAGE_5.notes) kaardi: tundide 1–5 otsused, mida võrrelda pärast seda, kui õpilane on need kaitsel peast öelnud; hinne 0/1/2. Tunni 6 plaanis (TEACHER_PAGE_6.notes) sild mooduli 1 juurde: töö ja aeg tunnist 5. Uusi UI komponente pole; õpilase lehed ei muutu.
