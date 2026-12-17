@@ -20,7 +20,7 @@
 // „tagasi helistama” → 028 (a return); „lähme / võiksime” → 036 (neighbours); „Lepime kokku, et …” → 039 (S1b).
 // All places, prices and times are invented learning material („Õppematerjal”).
 import { B, teach } from '../blocks.js';
-import { branchTable, keyLine, calcRows, byBranch, euro, minutes, clock, before } from '../v7Keys.js';
+import { branchTable, keyLine, byBranch, euro, minutes, clock, before } from '../v7Keys.js';
 import { finishV7 } from './finish.js';
 
 const purpose = (b, text) => ({ ...b, data: { ...b.data, purpose: String(text || '').trim() } });
