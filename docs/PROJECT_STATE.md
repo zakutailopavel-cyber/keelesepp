@@ -8,6 +8,23 @@
 - Kontroll: kõik DOI-d avati Crossrefis (köide, number, leheküljed klapivad); teste ei käivitatud (ainult docs).
 - Lõpetamata: punkt 5 (puuduvad mõõdikud `profile.py`-sse, haru `agent/caf-measures`) ootab, kuni `agent/asr-weak-learners` on main'is (18.12 polnud sellel PR-i).
 - Järgmine ohutu samm: pärast `agent/asr-weak-learners` liitmist lisada `profile.py`-sse MATTR, alistus osalause kohta ja veatud osalaused (`info`, kaaluta, sünteetilised testid), transkriberisse sõnade ajad.
+## 2026-12-18 — Sõnavararatas: meetod ja makett (agent/vocab-wheel-doc)
+
+- Main: 0b6033d (18.12). Ainult dokumentatsioon, CRM-i koodi ei muudetud (liides alles pärast maketi „ok”).
+- Uus `docs/VOCAB_WHEEL.md`: õpilase enda kõne sõnad rattana — 14 sektorit (Harno 15 eksamiteemat, kaks paari liidetud, + töö ja avalik elu), ringid A2/B1/B2/C1 + „nimekirjast väljas”; andmed (`lessonRecordings`, profiil v2 lugemise/korduse filter, `unsure` ei loeta, EKI etLex tasemed, teemaleksikon tuumikloendist + kursuse tunnisõnadest), mõõdikud, piirangud, kuidas siduda „Profiili”, „Õpilane 30 sekundiga”, tunniplaani ja Harjutaga (Harjuta kordab ainult läbitut), nähtavus ainult töötajatele.
+- Makett päris andmetel (3 õpilast koodidega, 15.10–17.12) kohalikus kaustas `Documents/Codex/2026-12-14/new-chat/vocab-wheel/`, mitte repos. Prod ainult lugemine; kirjutamist, deploy'd ja tasulisi kutseid ei olnud.
+- Kattuvus: tase 93–95 % lemmadest, teema 29–31 % lemmadest (48–56 % nimisõnadest; ülejäänud valdavalt üldsõnad). B2-taseme õpilast ≥ 5 analüüsitud tunniga polnud; kavatsuste pank polnud valmis.
+- Kontroll: ainult dokumentatsioon, teste ei käivitatud.
+- Järgmine ohutu samm: omanik vaatab maketi; „ok” korral andmekiht Macis (`learnerVocabWheel`, ainult töötajatele) eraldi PR-is.
+## 2026-12-18 — „Kavatsuste pank” samm 1: mida õpilane tahab öelda, aga ei oska (agent/intent-bank-doc)
+
+- Main: `e21d688` (18.12). Ainult dokumentatsioon; koodi, reegleid ega prod-andmeid ei muudetud. Prod ainult loeti (firebase-admin), tasulisi väliskutseid ei olnud.
+- Uus `docs/INTENT_BANK.md`: idee (vene „как будет…” ja vene lause eesti ülesandes = õpilase aktiivne vajadus), eraldamise ja klassifitseerimise meetod (selged päringud + kaudsed, konstruktsioonikoodid, CEFR vs õpilase tase, kindlus), täpsuse piirid (ASR audit), nähtavus ainult töötajatele, plaan: Mac `analysis.intents[]` → õpetaja kinnitus → soojendus (`warmup.js`) → Harjuta kaardid kinnitatud lausetest → „õpilane 30 sekundiga” → hiljem reaalajas. Näited sünteetilised.
+- Viited: `docs/LESSON_RECORDING.md`, `docs/ADAPTIVE_LESSON_SYSTEM.md`.
+- Tulemus (15.10–17.12, 252 tundi): 216 kavatsust 27 õpilasel; 55 % sõnavara, 16 % tegusõna vormid, 88 % õpilase taseme piires; õpetaja andis eesti variandi 50 % juhtudest. Kaudsed (vene keelele üleminek) — nõrk signaal (24 / 109). Privaatne aruanne nimedega on omaniku kaustas, mitte repos.
+- Kursusekandidaadid (V7-s veel ei ole): muutumist väljendavad tegusõnad, olmelised ühendverbid, … eest / kohta / asemel, sama … kui, „selleks, et”.
+- Kontroll: ainult Markdown; teste ei käivitatud (koodi pole).
+- Järgmine ohutu samm: omanikule makett „Tahab öelda, aga ei oska” õpetaja tunnianalüüsis (kinnita / muuda / pole vaja), alles siis Mac-i eraldamine `analysis.intents`-isse.
 
 ## 2026-12-17 — V7 A2→B1 kursuse kaart + moodul 4 „Vaba aeg ja kokkulepped” (agent/v7-b1-m04)
 
