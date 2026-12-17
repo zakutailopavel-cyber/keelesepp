@@ -6,7 +6,7 @@
 - Andmed: uusi välju, kogusid ega reegleid pole. Kell = olemasolev `liveLessonPlans/{roomKey}` (id, label, minutes, spentMs); sammude tekstid tulevad igal korral lehelt, ei salvestata. Kui toas on juba teine plaan, näitab „Praegu” nuppu „Kasuta tunni minutiplaani”.
 - Edasine sisuformaat on juba loetav: samm objektina `{ from, to | minutes, label, do, say, wait, then, silent: [...], error }` — siis ilmuvad „Ütle”, „Oota”, nupp „Õpilane vaikib” (redel) ja sammu tüüpviga. Praegustes V7 tundides neid välju veel pole (etapp 3/4 sisu).
 - Failid: `live-classroom/{teacherPlanSteps.js (+test), NowPanel.jsx (+test), nowPanel.css, LiveRoom.jsx, TeacherSidePanel.jsx, teacherPanelState.js, teacherSidePanel.css}` (vahekaardid kerivad külg-suunas, kehal `minmax(0, 1fr)`).
-- Kontroll: vitest live-classroom + worksheet-studio 1176/1178 (2 kukkunut — `WorksheetStudioPage`, `freeStudio` — on puutumata failides, vt PR); uued testid 15/15; eslint muudetud failides 0 viga; ekraanipildid 1440 ja 390 px testandmetega (väljamõeldud tunniplaan) — horisontaalset ülevoolu pole.
+- Kontroll: vitest live-classroom + worksheet-studio 1176/1178 (2 kukkunut — `WorksheetStudioPage`, `freeStudio` — on puutumata failides, vt PR); uued testid 13/13; eslint muudetud failides 0 viga; ekraanipildid 1440 ja 390 px testandmetega (väljamõeldud tunniplaan) — horisontaalset ülevoolu pole.
 - Tegemata (järgmine PR): reaktsiooninupud „vaikib / viga / sai kiiresti hakkama” sisuga redeliga ja üks eesmärgi märge olemasolevasse `learnerObservations`-isse (maketis 1 polnud eesmärgi märget; redeli sisu puudub tundides).
 - Järgmine ohutu samm: üks päris V7 tund testõpilasega läbi „Praegu” vahekaardi (uus õpetaja 5 min ettevalmistusega) ja märkused enne etappi 3.
 
