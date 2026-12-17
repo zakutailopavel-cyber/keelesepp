@@ -252,6 +252,9 @@
 .v7-voice-left { font-size: 8pt; color: var(--v7-muted); margin-left: 2mm; }
 .v7-voice-btn:disabled { opacity: .45; cursor: default; }
 .v7-chat-title { margin-bottom: 2mm; }
-.v7-gap-card.is-closed { display: grid; place-content: center; gap: 1mm; text-align: center; cursor: pointer; font: inherit; border-style: dashed; background: #fff; }
+.v7-gap-card.is-closed { display: grid; place-content: center; gap: 1mm; text-align: center; cursor: pointer; font: inherit; border: .3mm dashed var(--v7-line, #d6dbe6); background: #fff; }
 .v7-gap-card.is-closed small { color: var(--v7-muted); }
 @media print { .v7-gap-card.is-closed { display: none; } }
+.v7-voice:has(.v7-voice-left) { flex-wrap: wrap; }
+.v7-voice-len { white-space: nowrap; }
+.v7-voice .v7-voice-left { flex-basis: 100%; margin-left: 0; }

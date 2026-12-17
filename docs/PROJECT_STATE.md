@@ -7,10 +7,11 @@
 - Õpetaja ekraan: `twist` ja `infogap` kaart B on kinni, kuni õpetaja avab (tema klõps ei kirjutu õpilase vastusesse); kontrollitud lehel ja võtmes nähtav.
 - b2v7 soovid: `chat.title` nähtav; `WRITING_GENRES.poolametlik`; `MODULE.continueNumbers` (Otsusta jätkab Vali numbreid, `meta.taskStart`, `numberDoc`); valikuvastused `aria-pressed` (paberil ring/kast on õige, robot ei loe neid enam nuppudeks). `planning` 2 veerus jääb (kujundus).
 - `tools/v7-review/review.mjs`: uued `clipped`, `replay`; `emptyPage` loeb ka viimase lehe (keskmine < 15 %, viimane < 5 %). `docs/V7_LESSONS_LEARNED.md` read 16, 17, 23, 25–28; `docs/V7_BLOCKS.md`.
-- **PEATATUD 18.12 (omanik pani kursused pausile, limiitide säästmiseks). Draft-PR, ei ole ühendatud ega avaldatud.**
+- Omanik lubas 18.12 PR-i lõpetada (paus oli vahepeal).
 - Kontrollid enne peatamist: vitest worksheet-generator + worksheet-studio 2990/2990 roheline (enne `origin/main` 0b6033d ühendamist ja enne õpetaja ekraani muudatust); review.mjs b1v7-001…015 puhas (004 practice tühi leht = HMR-i taaslaadimine jooksu ajal, kordamata); b2v7-001…005 (PR 1784 haru proovina): väikest teksti, lõikamist ega korduskuulamist ei leitud. Pärast main-i ühendamist (016–020) ja õpetaja ekraani muudatust ei ole täisjooksu ega review'd lõpuni nähtud.
 - review.mjs b1v7-004, 016–020 (pärast main-i ühendamist ja õpetaja ekraani muudatust): kõik 18 lehte puhtad (004 2/3/1; 016 3/3/1; 017 3/3/1; 018 2/4/2; 019 2/3/1; 020 3/3/3).
 - vitest worksheet-generator + worksheet-studio pärast kõiki muudatusi: 3004 passed, 13 skipped, 0 failed.
+- didakt (üks ülevaatus, ekraanipildid telefon/A4/õpetaja ekraan): blokeerivaid probleeme ei ole; parandatud tema märgitud häälsõnumi kestus „0:19” telefonis (murdus veergu) ja kinnise kaardi B serv.
 - Pooleli: (1) —; (2) didakt'i ekraanipiltide ülevaatus; (3) CI roheline → chain3; (4) b1v7 001–020 uuesti avaldada värske kuupäevaga.
 - Piirangud: b2v7 `examListen` vaikimisi `plays = 2` — sisuagent kirjutab juhisesse „üks kord” või annab `plays`; `continueNumbers` lülitab sisse b2v7 moodul ise.
 - Järgmine ohutu samm: kui omanik paus lõpetab — käivitada `cd crm-v2 && npx vitest run src/features/worksheet-generator src/features/worksheet-studio` ja `node tools/v7-review/review.mjs b1v7-004 b1v7-016 … b1v7-020`, siis PR valmis.
