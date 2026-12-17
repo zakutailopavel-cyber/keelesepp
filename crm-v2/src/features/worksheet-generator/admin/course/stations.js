@@ -59,13 +59,13 @@ export function stationsOf(lesson) {
 // the teacher's page of a lesson (Russian is fine for the teacher): goal, stations with minutes and sheet, the core
 // 45-min path, one alternative, the short path, common errors
 const PHASE_LABEL = { discover: 'Avasta', practice: 'Harjuta', transfer: 'Kasuta' };
-export function teacherPage(lesson) {
+export function teacherPage(lesson, phaseLabels = null) {
   const page = lesson?.teacherPage;
   if (!page) return null;
   const list = stationsOf(lesson);
   const core = [...(page.core || [])];
   const stations = list.map((s) => ({
-    n: s.n, title: s.title, minutes: s.minutes, sheet: PHASE_LABEL[s.phase], phase: s.phase,
+    n: s.n, title: s.title, minutes: s.minutes, sheet: phaseLabels?.[s.phase] || PHASE_LABEL[s.phase], phase: s.phase,
     core: core.includes(s.n), alt: page.alt === s.n, final: s.final || '', needs: s.needs?.from || null,
     tasks: s.blocks.filter(isTask).map((b) => ({ id: b.id, type: b.type, purpose: b.data?.purpose || '', teacher: String(b.data?.teacher || '').trim() })),
   }));

@@ -1,0 +1,31 @@
+# V7 blocks (pilot) — data contract
+
+Methodology V7 (owner 2026-12-17): task-based lessons where the learner is the hero and every step feeds the next.
+These blocks live in `crm-v2/src/features/worksheet-studio/engine/blocks/v7.jsx`, are registered in
+`engine/registry.js` and are `hidden: true` (not in the constructor palette) until the owner approves the model lesson.
+They render in every host (homework player, live classroom, print, Õppevara preview) like any other block.
+
+All texts are Estonian (learner-facing). Brand palette: blue / black / white (+ functional colours for grammar,
+warnings and feedback only).
+
+| type | task | answer keys | data |
+|---|---|---|---|
+| `listings` | no | — | `{ title?, tag?, items: [{ id, photo: {src, alt}, price, priceUnit, title, address, facts: [[label, value]], costs: [[label, value]], tags: [string], text, contact, posted }] }` — realistic rental-portal cards; 3 columns ≥ 900 px, 1 column on phone, 3 small columns on A4 |
+| `chat` | no | `reply` (only when `replyPrompt`) | `{ title?, app?, people: [{ id, name, initials }], me, messages: [{ from, text, time, audio?: {src, seconds}, transcript? }], replyPrompt?, minWords? }` — messenger thread; a voice message shows a player and its duration; its transcript opens only after it was played (or always for staff / review); print: transcript is not printed (teacher reads) |
+| `routemap` | no | — | `{ title?, caption?, places: [{ id, label, x, y, kind: 'home'|'target'|'poi' }], routes: [{ from, to, minutes, mode: 'bus'|'tram'|'walk'|'train'|'bike', note? }] }` — SVG schematic, coordinates 0–100 |
+| `decision` | yes | `main`, `backup`, `why` | `{ title, instruction, options: [{ id, label }], askBackup, reasonPrompt, minWords, carry, carryLabel }` — choose one (and a backup), explain; `carry` names the decision for later lessons („Minu otsused”) |
+| `hints` | no | `$opened` (bookkeeping: number of steps opened; `$` = never an answer, metaKeys.js) | `{ title, steps: [string] }` — steps open one by one on request; the count is saved so the teacher sees how much help was needed; print: only the title line „Abi: küsi õpetajalt” |
+| `twist` | no | `$opened` (bookkeeping: ISO time it was opened) | `{ title, lockText, from, photo?: {src, alt}, audio?, text, transcript? }` — the photo shows at the top only once opened (and for staff / review) — sealed until the learner opens it; print: not printed (teacher card) |
+| `calc` | yes | `<askKey>_<col>` | `{ title, instruction, columns: [string], rows: [{ label, values: [number] }], ask: [{ key, label, answers: [number] }], unit }` — numeric answers, scored exactly |
+| `criteria` | yes | `c<i>` = '0'|'1'|'2'|'na' | `{ title, instruction, criteria: [{ name, d0, d1, d2 }] }` — 0/1/2 + „pole andmeid” (no evidence), never a score |
+
+Implementation notes:
+- `decision`, `criteria` use buttons (`.v7-option`, `.v7-crit-cell`, class `on` when chosen), not radio inputs, so a
+  printed sheet stays blank. In `decision` the main choice cannot also be the backup.
+- `calc` also has `answers(data)` (the right numbers for „Näita vastuseid” and the teacher's error list).
+- Staff (`transcripts.role === 'staff'`) and review see every hint step (with „Õpilane avas N / M”), the opened twist
+  and every voice-message text. On paper: twist card hidden, hints = one line, voice message = „🎧 häälsõnum (õpetaja mängib)”.
+- Answerable V7 blocks (`chat` with `replyPrompt`, `decision`, `calc`, `criteria`) have cases in `src/test/blockAnswerCases.jsx`.
+- Teacher key (`engine/answerKey.js` via `def.keyItems`): `calc` lists one line per asked row, e.g. „Esimene makse — A: 960 €,
+  B: 780 €, C: 600 €”; `decision` and `criteria` show „avatud vastus”.
+- `decision` drops a repeated letter at the start of an option label („A · Korter” → „Korter”, the letter is in the box).
