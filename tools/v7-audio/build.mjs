@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 // The voice messages of the V7 pilot lessons (docs/V7_PILOT.md): short one-voice clips (a friend's voice message) made
 // once with the free Estonian TTS of TartuNLP (Neurokõne, owner's OK 2026-11-09) and stored in crm-v2/public/audio.
 // Same sound format as tools/listening-audio (mono 22.05 kHz, 32 kbps, −16 LUFS). Run: node tools/v7-audio/build.mjs
@@ -37,7 +38,7 @@ for (const clip of CLIPS) {
   const parts = clip.text.match(/[^.!?]+[.!?]+/g).reduce((acc, s) => { const last = acc[acc.length - 1]; if (last && (last + s).length < 260) acc[acc.length - 1] = last + s; else acc.push(s.trim()); return acc; }, []);
   const files = [];
   for (const [i, text] of parts.entries()) {
-    const f = join(CACHE, `${clip.id}_${i}.wav`);
+    const f = join(CACHE, `${clip.id}_${createHash('sha1').update(`${clip.voice}|${clip.speed || 1}|${text.trim()}`).digest('hex').slice(0, 12)}.wav`); // keyed by the text: a changed sentence is spoken again
     if (!existsSync(f) || statSync(f).size < 1000) { await tts(text.trim(), clip.voice, clip.speed || 1, f); await sleep(1100); }
     files.push(f);
   }

@@ -97,7 +97,7 @@ const kadriChat = block('002_d_kadri', 'chat', 'white', 'g_read', {
   people: [{ id: 'kadri', name: 'Kadri', initials: 'K' }],
   messages: [
     { from: 'me', text: 'Tere, Kadri! Ma otsin Tallinnas kodu. Sa elasid ju Mustamäel? 🙂', time: '18:02' },
-    { from: 'kadri', text: '', time: '18:05', audio: { src: `${AUDIO}/kadri-1.mp3`, seconds: 22 }, transcript: KADRI_1 },
+    { from: 'kadri', text: '', time: '18:05', audio: { src: `${AUDIO}/kadri-1.mp3`, seconds: 20 }, transcript: KADRI_1 },
     { from: 'kadri', text: 'Kui on küsimusi, kirjuta! 👍', time: '18:05' },
   ],
 }, 'half');
@@ -503,7 +503,7 @@ const photo3 = (id, file, alt, caption, aspect = '3:2', width = 'full') => block
 const MARI_3 = 'Tere! Ma just helistasin ühele omanikule. Ma olin väga viisakas! Ma ütlesin: „Ma sooviksin tuba vaadata. Kas te saaksite öelda, kas kõrvalkulud on hinnas? Ja kas oleks võimalik maksta tagatisraha kahes osas?” Ta ütles, et kahes osas on võimalik. Aga ainult sellepärast, et ma küsisin!';
 const OWNER = {
   A: 'Tere, siin Liis, korter A. Kahjuks vabaneb korter alles viieteistkümnendal septembril. Kui te väga palute, võite kolida kümnendal. Internet ei ole hinnas, see maksab viisteist eurot kuus. Tagatisraha võib maksta kahes osas. Uued kardinad panen hea meelega, aga lemmikloomad ei ole lubatud.',
-  B: 'Tere, Margus siin, korter B. Korter on vaba alles viieteistkümnendast septembrist. Kui maksate kogu tagatisraha korraga, võite kolida esimesel. Internet maksab viisteist eurot kuus. Remont? Jah, oktoobris algab fassaadi remont. Remondi ajal võin üüri kolmkümmend eurot alla teha.',
+  B: 'Tere, Margus siin, korter B. Korter on vaba alles viieteistkümnendast septembrist. Kui maksate kogu tagatisraha korraga, võite kolida esimesel. Internet maksab viisteist eurot kuus. Remont? Jah, oktoobris algab fassaadi remont. Remondi ajal võin üüri kolmkümmend eurot alla teha. Kui kolite sisse viieteistkümnendal, võite maksta tagatisraha kahes osas. Võin teile anda ka lisavõtme.',
   C: 'Tere, Helen siin, tuba C. Tuba vabaneb alles viieteistkümnendal septembril, sest üks elanik jääb kauemaks. Internet on hinnas. Tagatisraha võib maksta kahes osas. Oma riiul külmkapis on võimalik, aga külalised pärast kella kümmet õhtul ei ole lubatud.',
 };
 const recall3 = purpose(B.planning('003_d_recall', 'Minu valik ja küsimused.',
@@ -512,6 +512,10 @@ const recall3 = purpose(B.planning('003_d_recall', 'Minu valik ja küsimused.',
 const noLesson2 = block('003_d_nolesson', 'hints', 'white', '', {
   title: 'Kui tundi 2 ei olnud.', printSteps: true,
   steps: ['Võta korter B (Mustamäe, 390 € + ~120 € kõrvalkulud) ja küsimused: 1) Millal saab sisse kolida? 2) Kas internet on hinnas? 3) Kas remont segab?'],
+});
+const myAd = block('003_d_myad', 'hints', 'white', '', {
+  title: 'Minu kuulutus (tund 2).', printSteps: true,
+  steps: ['A · Kesklinn: üür 480 €, kõrvalkulud ~100 €, tagatisraha 480 €. B · Mustamäe: üür 390 €, kõrvalkulud ~120 €, tagatisraha 390 €. C · tuba Mustamäel: üür 300 €, kõrvalkulud ~80 €, tagatisraha 300 €. Kuhu sa kolid? Kus sa seni elad?'],
 });
 const mariCall = block('003_d_mari', 'chat', 'white', 'g_read', {
   title: 'Mari helistas omanikule.', app: 'Sõnumid', me: 'me',
@@ -525,13 +529,13 @@ const notice3 = block('003_d_notice', 'notice', 'white', 'g_notice', {
     '1) **Andke** mulle teine võti.',
     '2) **Kas te saaksite** mulle teise võtme anda?',
     '3) **Kas oleks võimalik** saada teine võti? · **Ma sooviksin** teist võtit.',
-    'Kumb lause sobib omanikule, keda sa ei tunne? Mis on lausetes 2 ja 3 sõnas sama?',
+    'Millised palved sobivad vestluseks võõra korteriomanikuga? Mis on ühist vormidel „saaksite”, „oleks” ja „sooviksin”?',
   ].join('\n'),
 }, 'half');
 const rule3 = block('003_d_rule', 'hints', 'white', '', {
   title: 'Reegel, kui vaja.',
   steps: [
-    'Viisakas palve: tegusõna + **-ksi-**: saa**ksi**te, soovi**ksi**n, ole**ks**, oleks võimalik.',
+    'Viisakas palve: tegusõna + **-ks-**: saa**ks**ite, soovi**ks**in, ole**ks** (oleks võimalik).',
     'Mudel: **Kas te saaksite …?** + da-tegevusnimi (anda, öelda) · **Kas oleks võimalik …?** + da-tegevusnimi · **Ma sooviksin …**',
     'Vene keeles: *не могли бы вы … · можно ли было бы … · я хотел(а) бы …*',
   ],
@@ -591,16 +595,16 @@ const criteria3 = purpose(block('003_p_criteria', 'criteria', 'sky', '', {
 // sheet 3: the owners' voice answers (solo route + check), the written confirmation (→ lesson 4), Kadri asks
 const owners = block('003_t_owners', 'chat', 'white', 'g_read', {
   title: 'Omanikud vastasid.', app: 'Sõnumid', me: 'me',
-  listenFor: 'Kuula ainult oma korteri omanikku. Mis jäi sul tunnis küsimata?',
+  listenFor: 'Enne kuulamist: kirjuta tunni kokkuleppe juurde ✓, mida sa ise välja selgitasid. Kuula ainult oma korteri omanikku. Mis jäi sul tunnis küsimata?',
   people: [{ id: 'A', name: 'Liis (A)', initials: 'L' }, { id: 'B', name: 'Margus (B)', initials: 'M' }, { id: 'C', name: 'Helen (C)', initials: 'H' }],
   messages: [
     { from: 'A', text: 'Liis (korter A):', time: '19:01', audio: { src: `${AUDIO3}/liis.mp3`, seconds: 23 }, transcript: OWNER.A },
-    { from: 'B', text: 'Margus (korter B):', time: '19:03', audio: { src: `${AUDIO3}/margus.mp3`, seconds: 21 }, transcript: OWNER.B },
+    { from: 'B', text: 'Margus (korter B):', time: '19:03', audio: { src: `${AUDIO3}/margus.mp3`, seconds: 28 }, transcript: OWNER.B },
     { from: 'C', text: 'Helen (tuba C):', time: '19:05', audio: { src: `${AUDIO3}/helen.mp3`, seconds: 20 }, transcript: OWNER.C },
   ],
 });
 const confirm3 = purpose(teach(B.writing('003_t_confirm', 'Kirjalik kinnitus omanikule.',
-  'Kirjuta omanikule kinnitus 5–8 lausega: kolimise kuupäev, kogu hind kuus, kuidas maksad tagatisraha, kokkulepitud muudatus. Lõpus palu vastata, kui midagi on valesti.',
+  'Kirjuta omanikule kinnitus 5–8 lausega: kolimise kuupäev, kogu hind kuus, kuidas maksad tagatisraha, kokkulepitud muudatus. Mida sa ei teadnud, seda küsi kirjas. Lõpus palu vastata, kui midagi on valesti.',
   [5, 8], ['kinnitan', 'kuupäev', 'kuus', 'tagatisraha', 'palun'], 3), 'Один на один: проверьте 4 пункта договорённости; если ученик не спросил про интернет — отметьте: в начале урока 4 придёт уточнение.'),
 'Kinnitus on tunni 4 eelarve sisend.');
 const kadri3 = purpose(block('003_t_kadri', 'chat', 'white', 'g_use', {
@@ -637,7 +641,7 @@ const TEACHER_PAGE_3 = {
   sources: 'Все хозяева: квартира свободна только 15.09 (в объявлениях было 1.09 / C 25.08) — это неожиданность, ученик ищет решение. A (Liis): 10.09, если попросить; интернет 15 €; залог в 2 частях — да; шторы — да; животные — нет. Итого в месяц 480 + 100 + 15 = 595 €. B (Margus): 1.09, если весь залог сразу (тогда не в 2 частях — компромисс); интернет 15 €; ремонт фасада с октября, −30 € к аренде на время ремонта, если спросить; ключ — да. Итого 390 + 120 + 15 = 525 € (495 € в ремонт). C (Helen): раньше нельзя; интернет в цене; залог в 2 частях — да; полка в холодильнике — да; гости после 22 — нет. Итого 300 + 80 = 380 €. Хорошо: ученик нашёл решение по дате и узнал полную цену; что не спросил — хозяин не говорит.',
   groups: 'Пара: A — арендатор, B получает карточку хозяина квартиры, выбранной A (карточка — в ключе, вырежьте/покажите). Потом смена ролей с выбором второго. Один на один: вы — хозяин. Группа 3–4: один хозяин, два арендатора с разными квартирами, наблюдатель отмечает вежливые формы.',
   errors: [
-    '«Kas te saate anda» — грубовато; «Kas te saaksite anda …?» (+ da-инфинитив).',
+    '«Kas te saate anda …?» — правильно, но «Kas te saaksite anda …?» (+ da-инфинитив) звучит мягче с незнакомым хозяином.',
     '«Ma sooviksin vaatama» — после sooviksin: da-инфинитив или объект: soovin vaadata / sooviksin teist võtit.',
     '«Kas oleks võimalik ma kolin varem?» — Kas oleks võimalik kolida varem?',
     'Подтверждение без суммы или даты — просите «Mis kuupäeval? Kui palju kokku?»',
@@ -816,6 +820,7 @@ export const LESSONS = {
       }, 'half'), 1, 7, 'Meenuta'),
       recall3,
       noLesson2,
+      myAd,
       stage(mariCall, 2, 15, 'Avasta'),
       keysPhoto,
       stage(notice3, 3, 8, 'Märka'),
