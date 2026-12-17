@@ -1,3 +1,11 @@
+## 2026-12-18 — Sõnavararatas: meetod ja makett (agent/vocab-wheel-doc)
+
+- Main: 0b6033d (18.12). Ainult dokumentatsioon, CRM-i koodi ei muudetud (liides alles pärast maketi „ok”).
+- Uus `docs/VOCAB_WHEEL.md`: õpilase enda kõne sõnad rattana — 14 sektorit (Harno 15 eksamiteemat, kaks paari liidetud, + töö ja avalik elu), ringid A2/B1/B2/C1 + „nimekirjast väljas”; andmed (`lessonRecordings`, profiil v2 lugemise/korduse filter, `unsure` ei loeta, EKI etLex tasemed, teemaleksikon tuumikloendist + kursuse tunnisõnadest), mõõdikud, piirangud, kuidas siduda „Profiili”, „Õpilane 30 sekundiga”, tunniplaani ja Harjutaga (Harjuta kordab ainult läbitut), nähtavus ainult töötajatele.
+- Makett päris andmetel (3 õpilast koodidega, 15.10–17.12) kohalikus kaustas `Documents/Codex/2026-12-14/new-chat/vocab-wheel/`, mitte repos. Prod ainult lugemine; kirjutamist, deploy'd ja tasulisi kutseid ei olnud.
+- Kattuvus: tase 93–95 % lemmadest, teema 29–31 % lemmadest (48–56 % nimisõnadest; ülejäänud valdavalt üldsõnad). B2-taseme õpilast ≥ 5 analüüsitud tunniga polnud; kavatsuste pank polnud valmis.
+- Kontroll: ainult dokumentatsioon, teste ei käivitatud.
+- Järgmine ohutu samm: omanik vaatab maketi; „ok” korral andmekiht Macis (`learnerVocabWheel`, ainult töötajatele) eraldi PR-is.
 ## 2026-12-18 — „Kavatsuste pank” samm 1: mida õpilane tahab öelda, aga ei oska (agent/intent-bank-doc)
 
 - Main: `e21d688` (18.12). Ainult dokumentatsioon; koodi, reegleid ega prod-andmeid ei muudetud. Prod ainult loeti (firebase-admin), tasulisi väliskutseid ei olnud.
