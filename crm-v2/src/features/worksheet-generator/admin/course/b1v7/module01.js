@@ -831,6 +831,196 @@ const TEACHER_PAGE_4 = {
   ],
 };
 
+// ==== LESSON 5 „Töö otsimine” — the extra income lesson 4 asked for; the module's final defence: home + work =========
+// Input: „Pean lisaks teenima (€ kuus)” from lesson 4. Two offers: café 45 € × 4 = 180 €, library 18 € × 8 = 144 €.
+// The twist: the course adds a Thursday seminar 17–19 — the library's Thursday shifts are lost (4 × 18 = 72 €).
+// Output: the 2-minute defence of the whole plan (flat + budget + work); the partner changes one condition.
+const ART5 = '/textbook-art/b1v7/b1v7-005';
+const AUDIO5 = '/audio/b1v7-005';
+const photo5 = (id, file, alt, caption, aspect = '3:2', width = 'full') => block(id, 'image', 'white', '', { img: { src: `${ART5}/${file}` }, alt, caption, aspect, bubble: '' }, width);
+const JOBS = [
+  { id: 'K', name: 'Kohvik', pay: 45, times: 4, hours: 6, when: 'laupäeviti 10–16' },
+  { id: 'R', name: 'Raamatukogu', pay: 18, times: 8, hours: 3, when: 'teisipäeviti ja neljapäeviti 16–19' },
+];
+const ARTUR_5 = 'Tere! Kuulsin, et otsid tööd. Mina töötasin eelmisel aastal kohvikus. Raha oli hea ja jootraha ka, umbes kakskümmend eurot kuus. Aga laupäeval olin pärast vahetust nii väsinud, et õppida ei jaksanud. Raamatukogus on vaiksem, kuigi palk on väiksem. Mõtle, millal sa õpid!';
+const recall5 = purpose(B.planning('005_d_recall', 'Minu eelarve.',
+  'Kirjuta peast tunnist 4: kui palju jääb sul kuus alles ja kui palju pead lisaks teenima? Millal sul on vaba aega?', ['Jääb alles (€ kuus)', 'Pean lisaks teenima (€ kuus)', 'Vaba aeg (päevad, kellaajad)', 'Mida oskan hästi teha?'], 1),
+  'Tunni 4 summa on töövaliku mõõdupuu.');
+const noLesson4 = block('005_d_nolesson', 'hints', 'white', '', {
+  title: 'Kui tundi 4 ei olnud.', printSteps: true,
+  steps: ['Võta korter B: 820 eurost jääb alles 5 €. Tahad alles jätta 100 €. Pean lisaks teenima: umbes 100 € kuus. Kursus on hommikuti 9–12.'],
+});
+const adCafe = block('005_d_cafe', 'text', 'white', '', {
+  heading: 'Kohvik „Kaneel” otsib abilist',
+  text: 'Töö **laupäeviti 10–16**. Tasu **45 € vahetuse eest**. Vaja: sõbralik suhtlus, eesti keel, natuke inglise keelt. Kogemus ei ole vajalik — õpetame.',
+}, 'half');
+const adLib = block('005_d_lib', 'text', 'white', '', {
+  heading: 'Mustamäe raamatukogu otsib abilist',
+  text: 'Töö **teisipäeviti ja neljapäeviti 16–19**. Tasu **18 € korra eest**. Vaja: täpsus, rahulik iseloom, arvuti kasutamine. Raamatukogu on Mustamäe keskuses.',
+}, 'half');
+const arturJob = block('005_d_artur', 'chat', 'white', 'g_read', {
+  title: 'Artur saatis häälsõnumi.', app: 'Sõnumid', me: 'me',
+  listenFor: 'Mis oli kohvikus hea? Mis oli raske? Mida Artur sulle soovitab?',
+  people: [{ id: 'artur', name: 'Artur', initials: 'A' }],
+  messages: [{ from: 'artur', text: '', time: '18:40', audio: { src: `${AUDIO5}/artur-5.mp3`, seconds: 20 }, transcript: ARTUR_5 }],
+}, 'half');
+const jobsPhoto = photo5('005_d_jobs', 'jobs.webp', 'Kohviku teadetetahvlil on mitu tööpakkumist; käsi pildistab telefoniga üht kuulutust.', 'Kaks pakkumist, üks vaba aeg.', '4:3', 'half');
+const notice5 = block('005_d_notice', 'notice', 'white', 'g_notice', {
+  title: 'Leia vahe.',
+  lines: [
+    '1) Ma valin kohviku, **sest** seal teenin rohkem.',
+    '2) Kohvikus teenin rohkem, **seepärast** valin selle.',
+    '3) Ma valin kohviku, **kuigi** laupäeval olen väsinud.',
+    'Kus on põhjus ja kus tagajärg? Milline sõna ütleb: „see on probleem, aga ma valin ikkagi”?',
+  ].join('\n'),
+}, 'half');
+const rule5 = block('005_d_rule', 'hints', 'white', '', {
+  title: 'Reegel, kui vaja.',
+  steps: [
+    '**sest** + põhjus (miks?) · **seepärast / nii et** + tagajärg (mis siis?) · **kuigi** + vastuargument (aga ikkagi).',
+    'Pärast **seepärast** tuleb tegusõna kohe: seepärast **valin** ma selle.',
+    'Vene keeles: *потому что · поэтому · хотя*',
+  ],
+}, 'half');
+const mine5 = purpose(B.planning('005_d_mine', 'Minu laused.', 'Kirjuta kummagi töö kohta lause: kasuta sest, seepärast ja kuigi.', ['… sest …', '… seepärast …', '… kuigi …'], 1),
+  'Õpilane ehitab kohe oma argumendi kolme sidesõnaga.');
+
+const jobCalc = purpose(block('005_p_calc', 'calc', 'blue', 'g_use', {
+  title: 'Kumb töö annab rohkem?',
+  instruction: 'Arvuta mõlema töö tasu kuus, tunnid kuus ja tunnitasu.',
+  columns: JOBS.map((j) => j.name),
+  rows: [
+    { label: 'Tasu korra eest (€)', values: JOBS.map((j) => j.pay) },
+    { label: 'Korda kuus', values: JOBS.map((j) => j.times) },
+    { label: 'Tunde korraga', values: JOBS.map((j) => j.hours) },
+  ],
+  ask: [
+    { key: 'month', label: 'Tasu kuus (€)', answers: JOBS.map((j) => j.pay * j.times) },
+    { key: 'hours', label: 'Tunde kuus', answers: JOBS.map((j) => j.hours * j.times) },
+    { key: 'rate', label: 'Tunnitasu (€)', answers: JOBS.map((j) => Math.round((j.pay / j.hours) * 100) / 100) },
+  ],
+  unit: '€',
+}), 'Arvutus näitab, kumb töö katab tunni 4 vajaduse ja millise hinnaga (aeg).');
+const calcHelp5 = block('005_p_calchelp', 'hints', 'white', '', {
+  title: 'Abi, kui vaja.',
+  steps: ['Tasu kuus = tasu korra eest × korda kuus.', 'Tunnitasu = tasu korra eest : tunde korraga.', 'Kohvik: 45 × 4 = 180 €; 45 : 6 = 7,50 € tunnis.'],
+});
+const interview5 = stage(purpose(teach(block('005_p_interview', 'infogap', 'white', 'g_use', {
+  title: 'Tööintervjuu.',
+  instruction: 'Õpetaja annab ühele teist tööandja kaardi B. Ära näita oma kaarti. Individuaaltunnis on õpetaja tööandja. Siis vahetage rollid ja teine töökoht.',
+  roleA: 'Sa kandideerid tööle (kohvik või raamatukogu). Tutvusta end 3–4 lausega: mida oskad, millal saad töötada. Küsi: **mida töö sisaldab**, **millal vahetus lõpeb**, **kas tasu muutub**, **kas saab vahetusi muuta**. Kirjuta vastused üles.',
+  roleB: 'Sa oled tööandja. Küsi alguses: „Miks te tahate meie juures töötada?” ja „Millal te saate töötada?” Muud ütle **ainult siis, kui küsitakse**.\n\n**Kohvik „Kaneel”:** laupäeval vahetus sageli hiljem, kuni 17; jootraha umbes 20 € kuus; detsembris on vaja ka 2 pühapäeva (+90 €); vahetusi saab vahetada kolleegiga.\n\n**Raamatukogu:** vaiksel ajal võib õppida, kui töö on tehtud; tasu tõuseb 3 kuu pärast 20 € peale; neljapäeva saab vahetada ainult kolmapäeva vastu, kui keegi on vaba (praegu ei ole).',
+  foundPrompt: 'Kandidaat: mida sa intervjuul teada said? (aeg, raha, tingimused)',
+  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe tööandjate vastuseid 3. lehelt ja kirjuta need siia.',
+}), 'Один на один: ученик — кандидат, вы — работодатель по карточке B (в ключе). Детали — только в ответ на вопросы.'),
+'Infolünk: tingimused selguvad ainult küsides; neid on vaja uudise järel otsustamiseks.'), 5, 30, 'Kasuta', 'explain');
+const seminar = block('005_p_twist', 'twist', 'white', 'g_read', {
+  title: 'Uudis! Kursus kirjutas.',
+  lockText: 'Ava alles pärast intervjuud.',
+  from: 'Keelekursus',
+  text: '„Alates oktoobrist on **neljapäeviti kell 17–19** kohustuslik seminar.” Mis juhtub sinu tööplaaniga? Kui palju sa nüüd kuus teenid?',
+});
+const choice5 = purpose(block('005_p_choice', 'decision', 'blue', 'g_use', {
+  title: 'Minu valik.',
+  instruction: 'Arvesta uudisega ja tunni 4 summaga. Millise töö valid?',
+  options: [{ id: 'K', label: 'K · Kohvik' }, { id: 'R', label: 'R · Raamatukogu (ainult teisipäeval)' }, { id: 'M', label: 'M · Mõlemad / midagi muud' }],
+  askBackup: false,
+  reasonPrompt: 'Kirjuta 3–4 lauset: palju teenid kuus, kas see katab tunni 4 vajaduse, millal õpid. Kasuta sest, seepärast ja kuigi.',
+  minWords: 30,
+  carry: 'töö',
+  carryLabel: 'Minu töö → mooduli kaitse',
+}), 'Õpilane otsustab uue info järgi ja põhjendab summade ning ajaga.');
+const defence = purpose(teach({ ...B.speaking('005_p_defence', 'Minu plaan: kodu ja töö.',
+  'Räägi 2 minutit: millises korteris elad, palju maksad, kuidas raha jätkub ja millise töö valisid. Paariline (või õpetaja) muudab ühe tingimuse — kohanda plaani kohe.',
+  ['Kodu ja hind', 'Eelarve', 'Töö ja aeg', 'Muudetud tingimus'], [120, 180], ['Ma elan …, sest …', 'Kuigi …, …', 'Seepärast …']), inLesson: true },
+'Один на один: после 1 минуты измените одно условие (например: «Kohvik maksab nüüd 40 € vahetus» или «Üür tõuseb 30 €»); ученик перестраивает план.'),
+'Mooduli lõpp: õpilane kaitseb kogu plaani ja reageerib muutusele.');
+const analyse5 = stage(purpose(block('005_p_analyse', 'decision', 'blue', 'g_use', {
+  title: 'Kumb tutvustus veenab rohkem?',
+  instruction: 'Kaks inimest tahavad spordiklubis vabatahtlikuks treeneriks hakata. Kumb tutvustus on veenvam?',
+  options: [
+    { id: '1', label: '„Tere! Ma olen väga tubli ja mulle meeldib sport. Ma tahan teil töötada. Aitäh!”' },
+    { id: '2', label: '„Tere! Mängisin viis aastat korvpalli, seepärast tean, kuidas lapsi treenida. Saan tulla teisipäeviti ja reedeti, kuigi reedel alles kella 18-st.”' },
+  ],
+  askBackup: false,
+  reasonPrompt: 'Mis teeb tutvustuse veenvaks? Kirjuta oma tutvustusest üks sama konkreetne lause.',
+  minWords: 15,
+  carry: '',
+}), 'Õpilane näeb, mis teeb tutvustuse veenvaks (fakt, aeg, sidesõna) — teisel teemal.'), 6, 18, 'Analüüsi ja kontrolli');
+const IVAN = 'Sinu sõber Ivan õpib ülikoolis E–R kella 10–15. Talle pakutakse kahte tööd: pood õhtuti 18–22 (12 € tunnis, 3 õhtut nädalas) ja kuller nädalavahetusel (90 € päevas, 1 päev nädalas). Ivan tahab teenida 400 € kuus ja magada piisavalt.';
+const ivan = block('005_p_ivan', 'text', 'white', '', { heading: 'Uus olukord: Ivani töö', text: IVAN }, 'half');
+const ivanTalk = purpose({ ...B.speaking('005_p_ivan_talk', 'Nõusta Ivani.',
+  'Räägi 2 minutit, ilma paberita: kumb töö sobib Ivanile paremini ja miks? Kasuta sest, seepärast ja kuigi.',
+  ['Palju teenib?', 'Millal puhkab?', 'Mida soovitad?'], [120, 180]), inLesson: true, width: 'half', span: 6 },
+'Ülekanne tunnis: teine inimene, teised numbrid, ilma tabelita.');
+const criteria5 = purpose(block('005_p_criteria', 'criteria', 'sky', '', {
+  title: 'Kontrolli end.',
+  instruction: 'Märgi iga rea juures 0, 1 või 2. Kui seda tunnis ei olnud, vali „pole andmeid”.',
+  criteria: [
+    { name: 'Otsus', d0: 'Valikut ei ole.', d1: 'Valik on, aga ilma summade või ajata.', d2: 'Valik on põhjendatud summade, aja ja tunni 4 vajadusega.' },
+    { name: 'Uus info', d0: 'Ma ei arvestanud seminariga.', d1: 'Märkasin seminari, aga plaani ei muutnud.', d2: 'Arvutasin uue summa ja kohandasin plaani.' },
+    { name: 'Suhtlus', d0: 'Ei küsinud tööandjalt.', d1: 'Küsisin, aga ei täpsustanud.', d2: 'Küsisin täpsustavaid küsimusi ja kasutasin vastuseid oma valikus.' },
+    { name: 'Keel', d0: 'sest / seepärast / kuigi puuduvad.', d1: 'Üks või kaks sidesõna on õigesti.', d2: 'Kasutan õigesti sest, seepärast (+ tegusõna kohe) ja kuigi.' },
+  ],
+}), 'Õpilane hindab end samade kriteeriumide järgi nagu õpetaja.');
+
+const employers = block('005_t_employers', 'hints', 'white', '', {
+  title: 'Tööandjate vastused (iseseisvaks õppimiseks ja kontrolliks).', printSteps: true,
+  steps: [
+    'Kohvik: laupäeval vahetus sageli kuni 17; jootraha umbes 20 € kuus; detsembris ka 2 pühapäeva (+90 €); vahetusi saab vahetada kolleegiga.',
+    'Raamatukogu: vaiksel ajal võib õppida; tasu tõuseb 3 kuu pärast 20 € peale; neljapäeva saab vahetada ainult kolmapäeva vastu, kui keegi on vaba (praegu ei ole).',
+  ],
+});
+const apply5 = purpose(teach(B.writing('005_t_apply', 'Kiri tööandjale.',
+  'Kirjuta valitud tööandjale 6–8 lauset: kes sa oled, miks see töö sulle sobib, millal saad töötada (arvesta seminariga), üks küsimus. Kasuta sest, seepärast või kuigi.',
+  [6, 8], ['sest', 'seepärast', 'kuigi', 'saan töötada', 'Lugupidamisega'], 3),
+'Один на один: проверьте время (с учётом семинара), один вопрос и связки.'),
+'Kirjalik kandideerimine: sama sisu, ametlik register.');
+const kadri5 = purpose({ ...B.speaking('005_t_kadri', 'Häälsõnum Kadrile.',
+  'Kadri küsib: „Noh, kuidas sul nüüd läheb?” Salvesta 60–90-sekundiline vastus: kus elad, kuidas raha jätkub ja kus töötad.',
+  ['Kodu', 'Raha', 'Töö'], [60, 90], ['Ma elan …', 'Kuigi …', 'Seepärast …']) },
+'Mooduli kokkuvõte sõbrale: kõik viis tundi ühes sõnumis.');
+const vocab5 = block('005_t_vocab', 'vocab', 'cream', 'g_vocab', {
+  title: 'Tunni sõnad. Kordamiseks: eelarve, sissetulek, piisama.',
+  words: 'tööpakkumine, kandideerima, tööandja, vahetus, tasu, tunnitasu, jootraha, kogemus, intervjuu, seminar, sest, seepärast, kuigi',
+  columns: '2', review: ['eelarve', 'sissetulek', 'piisama'],
+}, 'half');
+const harjuta5 = block('005_t_harjuta', 'tip', 'white', '', {
+  title: 'Harjuta 10 minutit.',
+  text: 'Ava „Harjuta”: tänased sõnad ja sest / seepärast / kuigi. Harjutus kordab ainult seda, mida tunnis tegid.',
+});
+
+const TEACHER_PAGE_5 = {
+  goal: 'Подработка под сумму из урока 4: расчёт двух предложений, собеседование (инфолакуна), новость о семинаре по четвергам, выбор и 2-минутная защита всего плана модуля; связки sest / seepärast / kuigi.',
+  core: [2, 4, 5], alt: 3,
+  short: 'Если 45 минут: Meenuta → станция 4 (расчёт) → станция 5: собеседование → новость → «Minu valik» → защита 2 мин. Märka и анализ — дома.',
+  hook: 'Без подсказки: «Kui palju pead lisaks teenima ja millal sul on aega?» Ученик берёт сумму из урока 4 («Pean lisaks teenima»).',
+  plan: [
+    '0–7: Meenuta — сумма из урока 4 и свободное время (если урока 4 не было — «Kui tundi 4 ei olnud»: ~100 €).',
+    '7–22: Avasta — два объявления, голос Артура (задание до прослушивания): плюсы и минусы кафе, совет.',
+    '22–30: Märka — sest (причина) / seepärast (следствие, глагол сразу) / kuigi (уступка); правило и русский — по кнопке; три свои фразы.',
+    '30–42: Harjuta — расчёт: в месяц, часы, ставка (ключ ниже).',
+    '42–72: Kasuta — собеседование по карточке B (в ключе), смена ролей → новость: семинар по четвергам 17–19 → «Minu valik» → защита 2 мин, партнёр меняет одно условие.',
+    '72–80: Analüüsi — какое представление убедительнее (тема спортклуба) → своя конкретная фраза.',
+    '80–90: Kontrolli — Иван, 2 минуты без бумаги → самооценка. Дом: письмо работодателю, голосовое Кадри.',
+  ],
+  sources: 'Расчёт: кафе 45 × 4 = 180 €, 24 ч, 7,50 €/ч; библиотека 18 × 8 = 144 €, 24 ч, 6 €/ч. После новости библиотека только по вторникам: 4 × 18 = 72 € (12 ч) — чаще не покрывает ~100 €; кафе 180 € (+ ~20 € чаевых) покрывает, но суббота уходит. Оба выбора возможны: библиотека + экономия (урок 4) или + обмен четверга позже; кафе — если ученик объясняет, когда учится. Сильный ответ сравнивает сумму с потребностью урока 4 и время для учёбы. Иван: магазин 12 × 4 × 3 × 4 ≈ 576 €, 48 ч в месяц по вечерам; курьер 90 × 4 = 360 € (< 400) за 4 дня; сильный ответ замечает, что курьер не даёт 400 €, а магазин — поздние вечера.',
+  groups: 'Пара: A — кандидат, B — работодатель (карточка в ключе), потом смена ролей и второе место. Один на один: вы — работодатель, на защите меняете одно условие. Группа 3–4: два работодателя, кандидаты по кругу, наблюдатель отмечает sest/seepärast/kuigi.',
+  errors: [
+    '«Seepärast ma valin» — после seepärast глагол сразу: seepärast valin ma.',
+    '«Kuigi … , aga …» — с kuigi «aga» не нужно.',
+    '«Ma töötan laupäev» — laupäeval / laupäeviti.',
+    'Защита без чисел — просите «Palju sa teenid? Kas sellest piisab?»',
+  ],
+  notes: [
+    'Голос Артура (текст): «' + ARTUR_5 + '»',
+    'Карточка B (работодатели) — в ключе у «Tööintervjuu». Новость: «Alates oktoobrist on neljapäeviti kell 17–19 kohustuslik seminar.» — на бумаге прочитайте после собеседования.',
+    'Выход модуля: защита 2 мин («Minu plaan: kodu ja töö») — итоговая оценка модуля по четырём критериям.',
+    'Оценка 0/1/2 + «pole andmeid»: Otsus · Uus info · Suhtlus · Keel. «pole andmeid» — если этого в уроке не было, это не ноль.',
+    'В конце: одна цель в «Eesmärgid» (например, «seepärast + глагол») — уйдёт в Harjuta.',
+  ],
+};
+
 // ---- the teacher page (Russian for the teacher; on the teacher's view and print only) ---------------------------------
 const TEACHER_PAGE = {
   goal: 'Выбор жилья под свои условия: три источника, расчёт, пересмотр решения после новости, аргументация сравнениями. Выбор идёт в урок 3.',
@@ -1063,10 +1253,60 @@ export const LESSONS = {
       harjuta4,
     ],
   },
+  'b1v7-005': {
+    title: 'Töö otsimine',
+    canDo: 'Ma võrdlen kahte tööpakkumist, küsin tööandjalt tingimusi, kohandan plaani uue info järgi ja kaitsen oma plaani (kodu ja töö) kahe minutiga.',
+    phases: {
+      discover: { label: '1 Vali', slot: 1, subtitle: 'Sinu summa, kaks pakkumist ja Arturi nõuanne.' },
+      practice: { label: '2 Otsusta', slot: 2, subtitle: 'Arvuta, küsi tööandjalt ja kaitse oma plaani.' },
+      transfer: { label: '3 Kodus', slot: 3, subtitle: 'Kiri tööandjale ja häälsõnum Kadrile.' },
+    },
+    teacherPage: TEACHER_PAGE_5,
+    discover: [
+      jobsPhoto,
+      stage(block('005_d_situ', 'text', 'white', '', {
+        heading: 'Lisatöö',
+        text: 'Tunnis 4 arvutasid, kui palju pead **lisaks teenima**. Kursus on hommikuti, nii et pärastlõunal ja nädalavahetusel on aega. Täna valid töö.',
+      }, 'half'), 1, 7, 'Meenuta'),
+      recall5,
+      noLesson4,
+      stage(adCafe, 2, 15, 'Avasta'),
+      adLib,
+      arturJob,
+      photo5('005_d_cafe_img', 'cafe.webp', 'Väikese kohviku lett hommikul: kohvimasin, põll konksu otsas, tassid; klaasukse taga on vaikne lugemissaal.', 'Kohvik või raamatukogu?', '4:3', 'half'),
+      stage(notice5, 3, 8, 'Märka'),
+      rule5,
+      mine5,
+    ],
+    practice: [
+      stage(jobCalc, 4, 12, 'Harjuta'),
+      calcHelp5,
+      interview5,
+      seminar,
+      choice5,
+      defence,
+      analyse5,
+      ivan,
+      ivanTalk,
+      criteria5,
+    ],
+    transfer: [
+      employers,
+      apply5,
+      kadri5,
+      vocab5,
+      harjuta5,
+    ],
+  },
 };
 
 // the teacher's answer key: why each answer is right (engine/answerKey.js)
 export const EXPLAIN = {
+  '005_p_calc': [
+    `Tasu kuus = tasu korra eest × korda kuus: ${JOBS.map((j) => `${j.name} ${j.pay} × ${j.times} = ${j.pay * j.times} €`).join('; ')}.`,
+    `Tunde kuus = tunde korraga × korda kuus: ${JOBS.map((j) => `${j.name} ${j.hours * j.times}`).join('; ')}.`,
+    `Tunnitasu = tasu korra eest : tunde korraga: ${JOBS.map((j) => `${j.name} ${(j.pay / j.hours).toFixed(2).replace('.', ',')} €`).join('; ')}.`,
+  ],
   '004_p_budget': [
     `Kulud kokku = üür + kõrvalkulud + internet + 290 (toit 220, mobiil 20, muu 50): ${HOUSING.map((h) => `${h.id} ${h.rent} + ${h.extra} + ${h.net} + 290 = ${spent(h)} €`).join('; ')}.`,
     `Alles = ${INCOME} − kulud: ${HOUSING.map((h) => `${h.id} ${INCOME - spent(h)} €`).join('; ')}. 820 € juures: ${HOUSING.map((h) => `${h.id} ${LOW - spent(h)} €`).join('; ')}.`,
