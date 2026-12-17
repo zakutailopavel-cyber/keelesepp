@@ -203,8 +203,8 @@ const situ12 = block('012_d_situ', 'text', 'white', '', {
   heading: 'Mis juhtus?',
   text: [
     'Sa ostsid telefoni **14 kuud tagasi** poest, 399 €. Eelmisel nädalal kukkus telefon maha ja **ekraan läks katki**. Aga juba kaks kuud on **aku** halvasti töötanud: täis aku kestab 3 tundi.',
-    `**A · Pood (pretensioon):** kui pood kontrollib akut ja leiab tootmisvea, parandatakse aku tasuta; ekraan (kukkumine) 79 €. Parandus ${FIX[0].days} päeva. Telefonis ütles pood: „Garantii on üks aasta.”`,
-    'Pea meeles: kukkumise kahjustus ja tavaline kulumine ei ole tootmisviga.',
+    `**A · Pood (pretensioon):** kui pood kontrollib akut ja leiab tootmisvea, parandatakse aku tasuta; ekraani parandamine (purunes kukkumisel) 79 €. Parandus ${FIX[0].days} päeva. Telefonis ütles pood: „Garantii on üks aasta.”`,
+    'Pea meeles: kukkumisel tekkinud kahjustus ja tavaline kulumine ei ole tootmisviga.',
     `**B · Paranduskoda:** ekraan 89 € + aku 45 €. Parandus ${FIX[1].days} päeva.`,
     `**C · Uus telefon:** ${FIX[2].price} €, täna.`,
     `*${NOTE}*`,
@@ -247,9 +247,9 @@ const calc12 = purpose(block('012_p_calc', 'calc', 'blue', 'g_use', {
 const help12 = help('012_p_help', [`Asendustelefon = ${RENT} € × päevi.`, 'Kokku = hind + asendustelefon. A: 79 + 2 × 14.']);
 const store12 = stage(purpose(teach(block('012_p_store', 'infogap', 'white', 'g_use', {
   title: 'Räägi poes.',
-  instruction: 'Õpetaja annab ühele teist poe teenindaja kaardi B. Ära näita oma kaarti. Individuaaltunnis on õpetaja teenindaja. Seejärel vahetage rollid: teine tuleb sülearvutiga.',
+  instruction: 'Õpetaja annab ühele teist poe teenindaja kaardi B. Ära näita oma kaarti. Individuaaltunnis on õpetaja teenindaja. Seejärel vahetage rollid. Teine klient ostis 20 kuud tagasi kohvimasina, mis ei kuumuta enam vett.',
   roleA: 'Sa tuled telefoniga poodi. Kirjelda, **mis juhtus** ja **millal** (minevik). Nõua, et **akut** kontrollitaks ja see parandataks tasuta. Küsi: **kas saab kiiremini**, **kas on asendustelefon**, **mida on vaja kaasa võtta**. Lepi kokku hind ja aeg.',
-  roleB: 'Sa oled poe teenindaja. Alguses ütle: „Ekraan on katki, garantii ei kehti. Garantii on ka ainult üks aasta.” Muud ütle **ainult siis, kui küsitakse**.\n\n**Kaart B:** kui klient ütleb, et kahe aasta jooksul võib esitada pretensiooni, ja palub akut kontrollida, nõustu kontrolliga. Pood kontrollis seadet ja kinnitas akus tootmisvea: aku vahetatakse tasuta. Ekraan on kukkumise kahjustus — 79 €. Kui küsitakse kiiremat, ütle: osad on laos, parandus 10 päeva. Asendustelefon on tasuta — ainult kui küsitakse. Vaja on ostutšekki või pangaväljavõtet.\n\n**Rollivahetus (kohvimasin, 20 kuud, ei kuumuta vett):** pood võtab pretensiooni vastu ja kontrollib masinat 5 päeva. Kui on tootmisviga — parandus tasuta; kui on katlakivi (tavaline kulumine) — puhastus 20 €. Asendusmasinat ei ole.',
+  roleB: 'Sa oled poe teenindaja. Alguses ütle: „Ekraan on katki, garantii ei kehti. Garantii on ka ainult üks aasta.” Muud ütle **ainult siis, kui küsitakse**.\n\n**Kaart B:** kui klient ütleb, et kahe aasta jooksul võib esitada pretensiooni, ja palub akut kontrollida, nõustu kontrolliga. Pood kontrollis seadet ja kinnitas akus tootmisvea: aku vahetatakse tasuta. Ekraan purunes kukkumisel. Ekraani parandamine maksab 79 €. Kui küsitakse kiiremat, ütle: osad on laos, parandus 10 päeva. Asendustelefon on tasuta — ainult kui küsitakse. Vaja on ostutšekki või pangaväljavõtet.\n\n**Rollivahetus (kohvimasin, 20 kuud, ei kuumuta vett):** pood võtab pretensiooni vastu ja kontrollib masinat 5 päeva. Kui on tootmisviga — parandus tasuta; kui on katlakivi (tavaline kulumine) — puhastus 20 €. Asendusmasinat ei ole.',
   foundPrompt: 'Klient: milles kokku leppisite? (aku, ekraan, päevad, asendustelefon, mida tuua)',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe teenindaja vastuseid töölehelt „Kodus”.',
 }), 'Один на один: ученик — клиент, вы — продавец по карточке B (в ключе). Сначала отказывайте; уступайте только на аргумент «pretensioon 2 aasta jooksul» + просьбу проверить аккумулятор и на прямые вопросы.'),
@@ -290,7 +290,7 @@ const crit12 = criteria('012_p_criteria', [
 ]);
 const desk12 = answersAtHome('012_t_desk', 'Teenindaja vastused', [
   'Alguses: „Ekraan on katki, garantii ei kehti. Garantii on ainult üks aasta.”',
-  'Kui klient põhjendab (pretensioon kahe aasta jooksul) ja palub akut kontrollida: pood kinnitab akus tootmisvea, aku tasuta; ekraan (kukkumine) 79 €. Kiirem parandus: 10 päeva. Asendustelefon tasuta. Vaja ostutšekki või pangaväljavõtet.',
+  'Kui klient põhjendab (pretensioon kahe aasta jooksul) ja palub akut kontrollida: pood kinnitab akus tootmisvea, aku tasuta; ekraani parandamine (purunes kukkumisel) 79 €. Kiirem parandus: 10 päeva. Asendustelefon tasuta. Vaja ostutšekki või pangaväljavõtet.',
   'Uudis (loe pärast poodi): paranduskojas võtab parandus 10 päeva, mitte 2.',
   'Rollivahetus (kohvimasin): pretensioon vastu võetud, kontroll 5 päeva; tootmisviga — tasuta, katlakivi — puhastus 20 €; asendusmasinat ei ole.',
 ]);
@@ -315,10 +315,10 @@ const TEACHER_PAGE_12 = {
     '30–42: Harjuta — расчёт (ключ ниже).',
     '42–72: Kasuta — переговоры по карточке B (сначала отказ) → новость → «Minu otsus».',
     '72–80: Analüüsi — какая просьба в библиотеке убедительнее → своя фраза.',
-    '80–90: Kontrolli — ноутбук соседа, 2 минуты без бумаги → самооценка. Дом: письмо-подтверждение, голосовое Артуру.',
+    '80–90: Kontrolli — велосипед соседа, 2 минуты без бумаги → самооценка. Дом: письмо-подтверждение, голосовое Артуру.',
   ],
   sources: `Расчёт: подменный ${RENT} €/день; итого ${FIX.map((o) => `${o.name} ${fixTotal(o)} €`).join(', ')}. После переговоров: магазин 79 € (аккумулятор бесплатно после проверки — магазин подтвердил заводской дефект), 10 дней, подменный телефон бесплатно → 79 €. После новости мастерская: 134 + 2 × 10 = 154 €. Сильный ответ: A по договорённости, 79 €. Без аргумента «pretensioon 2 aasta jooksul» и просьбы проверить продавец не уступает. Важно: 2 года — срок для претензии, а не гарантия бесплатного ремонта; разбитый экран и обычный износ не дефект. Соседу (велосипед): подать претензию, чек/выписка, попросить проверку, спросить срок; если износ — платно. Правила упрощены (учебный пример).`,
-  groups: 'Пара: A — клиент, B — продавец (карточка в ключе), потом смена ролей: ноутбук. Один на один: вы — продавец. Группа 3–4: продавец + два клиента + наблюдатель отмечает прошедшие времена.',
+  groups: 'Пара: A — клиент, B — продавец (карточка в ключе), потом смена ролей: кофемашина. Один на один: вы — продавец. Группа 3–4: продавец + два клиента + наблюдатель отмечает прошедшие времена.',
   errors: [
     '«Ma olen ostnud telefoni 14 kuud tagasi» — с точным временем: ma ostsin.',
     '«Aku töötas kaks kuud halvasti» — если длится до сих пор: aku on … töötanud.',
@@ -355,7 +355,7 @@ const story13 = block('013_d_story', 'text', 'white', '', {
   text: [
     `14. märtsil sõitsid bussiga Tallinnast Riiga, pilet **${eur(TICKET)}** (piletinumber **LT-2291**). Buss väljus kell 8, aga Pärnu lähedal läks rikki. Asendusbuss jõudis Riiga **3 tundi hiljem**, kell 15.30.`,
     'Sa jäid maha kontserdist (pilet 45 €) ja sõitsid taksoga hotelli (18 €). Sul on piletinumber ja taksotšekk.',
-    '**Meie firma lisahüvitis:** kui buss jõuab kohale üle 2 tunni hiljem, maksame reisijale **50 %** piletihinnast. Kaebus tuleb esitada 3 kuu jooksul.',
+    '**Meie firma lisahüvitis:** kui buss jõuab kohale üle 2 tunni hiljem, maksame reisijale **50%** piletihinnast. Kaebus tuleb esitada 3 kuu jooksul.',
     `*${NOTE}*`,
   ].join('\n\n'),
 }, 'half');
@@ -400,7 +400,7 @@ const call13 = stage(purpose(teach(block('013_p_call', 'infogap', 'white', 'g_us
   title: 'Helista bussifirmasse.',
   instruction: 'Õpetaja annab ühele teist klienditeenindaja kaardi B. Ära näita oma kaarti. Individuaaltunnis on õpetaja klienditeenindaja. Seejärel vahetage rollid: teine helistab, sest buss väljus 40 minutit hiljem.',
   roleA: 'Sa helistad bussifirmasse. Kirjelda lühidalt, **mis juhtus** (minevik, kellaajad). Küsi: **mida hüvitatakse**, **kas takso hüvitatakse**, **kuidas kaebus esitada**, **kas saate veel midagi pakkuda**. Kirjuta vastused üles.',
-  roleB: 'Sa oled bussifirma klienditeenindaja. Küsi alguses piletinumbrit. Muud ütle **ainult siis, kui küsitakse**.\n\n**Kaart B:** firma lisahüvitis — üle 2 tunni hilinemise korral 50 % piletihinnast — ainult kirjaliku kaebusega 3 kuu jooksul (vorm kodulehel või e-kiri). Takso hüvitatakse tšekiga, sest firma ei korraldanud sõitu hotelli. Kontserdipiletit ei hüvitata. Kui klient küsib, kas saab veel midagi: 10 € sooduskood järgmiseks reisiks.\n\n**Rollivahetus (40 min hilinemine):** alla 2 tunni hüvitist ei ole; vabandus ja 5 € sooduskood ainult siis, kui klient küsib.',
+  roleB: 'Sa oled bussifirma klienditeenindaja. Küsi alguses piletinumbrit. Muud ütle **ainult siis, kui küsitakse**.\n\n**Kaart B:** firma lisahüvitis — üle 2 tunni hilinemise korral 50% piletihinnast — ainult kirjaliku kaebusega 3 kuu jooksul (vorm kodulehel või e-kiri). Takso hüvitatakse tšekiga, sest firma ei korraldanud sõitu hotelli. Kontserdipiletit ei hüvitata. Kui klient küsib, kas saab veel midagi: 10 € sooduskood järgmiseks reisiks.\n\n**Rollivahetus (40 min hilinemine):** alla 2 tunni hüvitist ei ole; vabandus ja 5 € sooduskood ainult siis, kui klient küsib.',
   foundPrompt: 'Reisija: mida sa teada said? (mis hüvitatakse, takso, kuidas esitada, mida veel)',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe klienditeenindaja vastuseid töölehelt „Kodus”.',
 }), 'Один на один: ученик — пассажир, вы — служба поддержки по карточке B (в ключе). Такси и ваучер — только если спросили.'),
@@ -440,7 +440,7 @@ const crit13 = criteria('013_p_criteria', [
   { name: 'Keel', d0: 'Kiri on mitteametlik.', d1: 'Ametlikku vormi on osaliselt (üks või kaks elementi).', d2: 'Vähemalt kolm ametliku kirja elementi on õiged (Lugupeetud, palun + -da, Lisan, Lugupidamisega).' },
 ]);
 const desk13 = answersAtHome('013_t_desk', 'Klienditeenindaja vastused', [
-  'Üle 2 tunni hilinemine: 50 % piletihinnast, ainult kirjaliku kaebusega 3 kuu jooksul. Takso hüvitatakse tšekiga. Kontserdipiletit ei hüvitata. Küsimise peale: 10 € sooduskood.',
+  'Üle 2 tunni hilinemine: 50% piletihinnast, ainult kirjaliku kaebusega 3 kuu jooksul. Takso hüvitatakse tšekiga. Kontserdipiletit ei hüvitata. Küsimise peale: 10 € sooduskood.',
   'Uudis (loe pärast kõnet): firma pakkus e-kirjas ainult 5 € sooduskoodi.',
   'Rollivahetus (40 min): alla 2 tunni hüvitist ei ole; küsimise peale vabandus ja 5 € kood.',
 ]);
@@ -467,7 +467,7 @@ const TEACHER_PAGE_13 = {
     '72–80: Analüüsi — какая жалоба отелю эффективнее → своя фраза.',
     '80–90: Kontrolli — чемодан подруги, 2 минуты без бумаги → самооценка. Дом: полная жалоба 8–10 предложений, голосовое другу (неофициально).',
   ],
-  sources: `Расчёт: потери ${LOSS.map((x) => `${x.label} ${x.v} €`).join(' + ')} = ${lossTotal} €; требования ${DEMANDS.map((d) => `${d.id} ${eur(d.sum)}`).join(', ')}. По карточке B реалистично B: 12,50 + 18 = 30,50 € (+ 10 € код, если спросил). C (концерт) по правилам не возмещается — принимать как стартовую позицию только с пониманием, что ответ будет отказ. Сильный ответ: факты с временем, ссылка на правило «üle 2 tunni → 50 %», чек такси, срок ответа. Подруга: авиакомпания, письменно, чеки, разумные расходы (упрощено).`,
+  sources: `Расчёт: потери ${LOSS.map((x) => `${x.label} ${x.v} €`).join(' + ')} = ${lossTotal} €; требования ${DEMANDS.map((d) => `${d.id} ${eur(d.sum)}`).join(', ')}. По карточке B реалистично B: 12,50 + 18 = 30,50 € (+ 10 € код, если спросил). C (концерт) по правилам не возмещается — принимать как стартовую позицию только с пониманием, что ответ будет отказ. Сильный ответ: факты с временем, ссылка на правило «üle 2 tunni → 50%», чек такси, срок ответа. Подруга: авиакомпания, письменно, чеки, разумные расходы (упрощено).`,
   groups: 'Пара: A — пассажир, B — служба поддержки (карточка в ключе), потом смена ролей: опоздание 40 минут. Один на один: вы — служба поддержки. Группа 3–4: служба + два пассажира + наблюдатель отмечает официальные формы.',
   errors: [
     '«Palun hüvitate» — palun hüvitada (-da).',
@@ -551,7 +551,7 @@ const info14 = stage(purpose(teach(block('014_p_info', 'infogap', 'white', 'g_us
   title: 'Helista infotelefonile.',
   instruction: 'Õpetaja annab ühele teist nõustaja kaardi B. Ära näita oma kaarti. Individuaaltunnis on õpetaja nõustaja. Seejärel vahetage rollid: teine küsib lapse passi kohta.',
   roleA: 'Sinu ID-kaart aegub 28 päeva pärast. Küsi: **millal on teeninduses vaba aeg**, **kas saab mujal kiiremini**, **mida teha 2 päeva ilma kaardita**, **kas foto sobib** (sinu foto on 8 kuud vana). Kirjuta vastused üles.',
-  roleB: 'Sa oled infotelefoni nõustaja. Küsi alguses, mis dokumendi kohta helistatakse. Muud ütle **ainult siis, kui küsitakse**.\n\n**Kaart B:** kesklinna teeninduses on esimene vaba aeg 9 päeva pärast, Mustamäel 2 päeva pärast. Foto peab olema kuni 6 kuud vana — 8 kuu vana ei sobi. Kui vana kaart aegub, saab e-teenuseid kasutada Smart-ID või mobiil-ID-ga; reisimiseks sobib kehtiv pass. Kaart saadakse kätte taotluses valitud väljastuskohast — vali see taotlust esitades.\n\n**Rollivahetus (8-aastase lapse esimene pass suvereisiks):** laps tuleb teenindusse kaasa koos vanemaga, foto ja sõrmejäljed tehakse kohapeal, riigilõiv 25 €, valmis 30 päeva pärast.',
+  roleB: 'Sa oled infotelefoni nõustaja. Küsi alguses, mis dokumendi kohta helistatakse. Muud ütle **ainult siis, kui küsitakse**.\n\n**Kaart B:** kesklinna teeninduses on esimene vaba aeg 9 päeva pärast, Mustamäel 2 päeva pärast. Foto peab olema kuni 6 kuud vana — 8 kuud vana foto ei sobi. Kui vana kaart aegub, saab e-teenuseid kasutada Smart-ID või mobiil-ID-ga; reisimiseks sobib kehtiv pass. Kaart saadakse kätte taotluses valitud väljastuskohast — vali see taotlust esitades.\n\n**Rollivahetus (8-aastase lapse esimene pass suvereisiks):** laps tuleb teenindusse kaasa koos vanemaga, foto tehakse kohapeal. Alla 12-aastane laps ei pea sõrmejälgi andma. riigilõiv 25 €, valmis 30 päeva pärast.',
   foundPrompt: 'Helistaja: mida sa teada said? (vaba aeg, foto, kuidas hakkama saada ilma kaardita)',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe nõustaja vastuseid töölehelt „Kodus”.',
 }), 'Один на один: ученик звонит, вы — консультант по карточке B (в ключе). Мустамяэ через 2 дня — только если спросили «mujal».'),
@@ -591,10 +591,10 @@ const crit14 = criteria('014_p_criteria', [
   { name: 'Keel', d0: 'Umbisikulised vormid puuduvad.', d1: 'Üks või kaks umbisikulist vormi on õiged.', d2: 'Vähemalt kolm umbisikulist vormi on õiged (esitatakse, makstakse, tehti).' },
 ]);
 const desk14 = answersAtHome('014_t_desk', 'Nõustaja vastused', [
-  'Kesklinna teeninduses vaba aeg 9 päeva pärast, Mustamäel 2 päeva pärast. Foto kuni 6 kuud vana — 8 kuu vana ei sobi.',
+  'Kesklinna teeninduses vaba aeg 9 päeva pärast, Mustamäel 2 päeva pärast. Foto kuni 6 kuud vana — 8 kuud vana foto ei sobi.',
   'Ilma kaardita: e-teenused Smart-ID või mobiil-ID-ga, reisimiseks kehtiv pass. Kaart saadakse kätte taotluses valitud väljastuskohast.',
   'Uudis (loe pärast kõnet): uus kolleeg palub selgitada sammud järjekorras.',
-  'Rollivahetus (8-aastase lapse esimene pass): laps tuleb kaasa koos vanemaga, foto ja sõrmejäljed kohapeal, riigilõiv 25 €, valmis 30 päeva pärast.',
+  'Rollivahetus (8-aastase lapse esimene pass): laps tuleb kaasa koos vanemaga, foto tehakse kohapeal, alla 12-aastane laps ei pea sõrmejälgi andma, riigilõiv 25 €, valmis 30 päeva pärast.',
 ]);
 const guide14 = purpose(teach(B.writing('014_t_guide', 'Juhend uuele kolleegile.',
   'Kirjuta kolleegile juhend 6–8 lausega: sammud järjekorras, hind, foto reegel, kus kaart kätte saada ja mida teha päevadel ilma kaardita. Kasuta umbisikulist vormi (esitatakse, makstakse, tehakse).',
