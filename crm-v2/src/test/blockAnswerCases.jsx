@@ -248,7 +248,6 @@ export const CASES = {
   },
   infogap: {
     drive: (card, block, { wrong = false } = {}) => {
-      fireEvent.click(card().querySelectorAll('.v7-option')[0]);
       if (!wrong) fireEvent.change(card().querySelector('.v7-gap-found'), { target: { value: 'Majas B algab remont.' } });
     },
     review: (card) => expect(card.querySelector('.v7-gap-found').value).toBe('Majas B algab remont.'),

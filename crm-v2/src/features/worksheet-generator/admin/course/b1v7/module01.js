@@ -126,7 +126,7 @@ const notice = block('002_d_notice', 'notice', 'white', 'g_notice', {
   lines: [
     '1) C on **odavam kui** B.',
     '2) C on **kõige odavam**.',
-    'Mitut pakkumist võrdleb lause 1? Aga lause 2? Leia kuulutustest ja kaardilt veel üks lause kummagi mustriga.',
+    'Mitut pakkumist võrdleb lause 1? Aga lause 2? Mis on vahe?',
   ].join('\n'),
 }, 'half');
 
@@ -134,11 +134,11 @@ const noticeRule = block('002_d_rule', 'hints', 'white', '', {
   title: 'Reegel, kui vaja.',
   steps: [
     '**Kahe** asja võrdlus: odav**am** **kui** …, kallim kui …, lähemal kui … — pärast „kui” sama kääne: *odavam kui B*.',
-    '**Kõigi** seast üks: **kõige** odav**am**, kõige lähemal. Ja: **võrreldes** A-**ga** on C 200 eurot odavam.',
+    '**Kõigi** seast üks: **kõige** odav**am**, kõige lähemal. Ja: **võrreldes** A-**ga** on C kuukulu 200 eurot väiksem.',
     'Vene keeles: *дешевле, чем · самый дешёвый · по сравнению с*',
   ],
 });
-const myExample = purpose(B.planning('002_d_mine', 'Minu lause.', 'Kirjuta üks lause oma põhivaliku kohta mõlema mustriga.', ['… kui …', 'kõige …'], 1), 'Õpilane kasutab mustrit kohe oma valiku kohta.');
+const myExample = purpose(B.planning('002_d_mine', 'Minu laused.', 'Koosta kuulutuste ja kaardi põhjal oma põhivaliku kohta kaks lauset. Kasuta kummaski eri võrdlusmustrit.', ['… kui …', 'kõige …'], 1), 'Õpilane kasutab mustrit kohe oma valiku kohta.');
 
 const vocab = block('002_d_vocab', 'vocab', 'cream', 'g_vocab', {
   title: 'Tunni sõnad. Kordamiseks: lähedal, kaugel, sobima.',
@@ -168,7 +168,7 @@ const calc = purpose(block('002_p_calc', 'calc', 'blue', 'g_use', {
 const helpCalc = block('002_p_calchelp', 'hints', 'white', '', {
   title: 'Abi, kui vaja.',
   steps: [
-    'Kas maksad tagatisraha iga kuu? Ei — ainult üks kord, kolimise päeval. Kõrvalkulud ei ole esimeses maksus.',
+    'Kas maksad tagatisraha iga kuu? Ei — ainult üks kord, kolimise päeval. Esimene makse ei sisalda kõrvalkulusid.',
     'Esimene makse = üür + tagatisraha. Kuukulu = üür + kõrvalkulud.',
     `Näide: A — ${OFFERS[0].rent} + ${OFFERS[0].deposit} = ${first(OFFERS[0])} €.`,
   ],
@@ -187,20 +187,20 @@ const defend = purpose(teach({ ...B.speaking('002_p_defend', 'Kaitse oma valikut
 
 const gap = purpose(teach(block('002_p_gap', 'infogap', 'white', 'g_use', {
   title: 'Paaristöö: kumbki teab midagi.',
-  instruction: 'Vali oma roll (õpetaja ütleb). Ära näita oma kaarti paarilisele. Üksi õppides oled A, õpetaja on B.',
+  instruction: 'Õpetaja annab ühele teist kaardi B. Ära näita oma kaarti paarilisele. Individuaaltunnis oled sina A ja õpetaja on B.',
   roleA: 'Sa lähed homme korterit vaatama. Helista oma sõbrale (paarilisele) ja küsi, kas ta teab midagi uut sinu valitud majade kohta. Küsi täpsustavaid küsimusi: **mis**, **millal**, **kui kaua**? Kirjuta üles, mida teada said.',
   roleB: 'Sa oled Kadri. Su tuttav elab Ehitajate teel, majas, kus on korter B. **Järgmisel kuul algab majas suur remont. See kestab vähemalt pool aastat. Tööpäeviti kella 8–17 on väga lärmakas.** Ütle alguses ainult: „Mul on üks uudis maja B kohta.” Ülejäänut ütle ainult siis, kui sõber küsib.',
-  foundPrompt: 'Roll A: mida sa teada said? Kirjuta 1–2 lauset.',
-  printNote: 'Rollikaardi saad õpetajalt (A või B). Ära näita seda paarilisele.',
+  foundPrompt: 'Kaart A: mida sa teada said? Kirjuta 1–2 lauset.',
+  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Pärast vahetage rollid: B räägib oma valikust.',
 }), 'Один на один: ученик — A, вы — B (Кадри); новость — только в ответ на вопросы.'), 'Infolünk: uus fakt tuleb paariliselt küsimise kaudu, mitte nupuvajutusega.');
 
 const twist = block('002_p_twist', 'twist', 'white', 'g_read', {
   title: 'Kontrolli: Kadri häälsõnum.',
-  lockText: 'Ava alles pärast paaristööd. Kas said kõik faktid kätte?',
+  lockText: 'Kuula ja võrdle oma märkmetega tunnist. Õppisid üksi ilma paarilise ja õpetajata? Siis kuula see enne lehte 2.',
   from: 'Kadri',
   photo: { src: `${ART}/twist.webp`, alt: 'Üheksakorruseline paneelmaja, osa fassaadist on tellingute ja võrguga kaetud.' },
   audio: { src: `${AUDIO}/twist.mp3`, seconds: 21 },
-  text: 'Kuula ja võrdle oma märkmetega. Mis jäi sul küsimata?',
+  text: 'Mis jäi sul tunnis küsimata? Kirjuta see Arturile vastates arvesse.',
   transcript: TWIST,
 });
 
@@ -219,8 +219,8 @@ const analyse = purpose(block('002_p_analyse', 'decision', 'blue', 'g_use', {
   title: 'Kumb põhjendus on tugevam?',
   instruction: 'Loe kaks põhjendust. Vali tugevam.',
   options: [
-    { id: '1', label: '„Valin toa C, sest see on odav.”' },
-    { id: '2', label: '„Valin toa C, sest see on 130 eurot kuus odavam kui korter B ja pärastlõunal on seal vaikne. Hommikul sõidan küll 35 minutit, aga bussis saan sõnu korrata.”' },
+    { id: '1', label: '„Valin korteri A, sest see on hea.”' },
+    { id: '2', label: '„Valin korteri A, sest kursusele jõuan 10 minutiga ja ei sõltu hommikustest bussidest. Kuukulu on küll 30 eurot üle minu piiri, aga sõidukulu ei ole.”' },
   ],
   askBackup: false,
   reasonPrompt: 'Mis on tugevas põhjenduses olemas? Paranda siis oma põhjendust: lisa üks fakt ja üks „küll …, aga …” lause.',
@@ -232,9 +232,9 @@ const criteria = purpose(block('002_p_criteria', 'criteria', 'sky', '', {
   title: 'Kontrolli end.',
   instruction: 'Märgi iga rea juures 0, 1 või 2. Kui seda tunnis ei olnud, vali „pole andmeid”.',
   criteria: [
-    { name: 'Otsus', d0: 'Valikut ei ole.', d1: 'Valik on, põhjendus on üldine.', d2: 'Valik vastab minu tingimustele ja ma nimetan, millest loobun.' },
+    { name: 'Otsus', d0: 'Valikut ei ole.', d1: 'Valik on, põhjendus on üldine.', d2: 'Põhjendan oma valikut ja selgitan, millest olen valmis loobuma.' },
     { name: 'Uus info', d0: 'Ma ei selgitanud oma valikut.', d1: 'Tõin välja olulise asjaolu, kuid ei selgitanud selle mõju.', d2: 'Selgitasin, kuidas saadud teave minu valikut mõjutas, ja põhjendasin lõplikku otsust.' },
-    { name: 'Suhtlus', d0: 'Ei küsinud ega vastanud.', d1: 'Rääkisin ja vastasin, aga ei küsinud täpsustavalt.', d2: 'Küsisin täpsustavaid küsimusi ja kasutasin paarilise vastust oma otsuses.' },
+    { name: 'Suhtlus', d0: 'Ei küsinud ega vastanud.', d1: 'Rääkisin ja vastasin, aga ei küsinud täpsustavalt.', d2: 'Küsisin täpsustavaid küsimusi (kaitsmisel ja paaristöös) ja kasutasin paarilise vastust meie ühises otsuses.' },
     { name: 'Keel', d0: 'Võrdlust ei ole.', d1: 'Üks õige võrdlus.', d2: 'Vähemalt kaks õiget võrdlust (… kui …, kõige …, võrreldes …-ga).' },
   ],
 }), 'Õpilane hindab end samade kriteeriumide järgi nagu õpetaja: 0/1/2 või „pole andmeid”.');
@@ -292,9 +292,9 @@ const TEACHER_PAGE = {
   plan: [
     '0–7: Meenuta — свои три условия по памяти; одна фраза: что важнее всего.',
     '7–22: Avasta — карта, голосовое Кадри, объявления A–C; перед голосовым Кадри — задание «Kuula ja leia» (утро B ~40, C ~35 мин; про тишину днём Кадри не знает) → первый выбор ДО подсказок: время утром, расход в месяц и риск для обоих вариантов.',
-    '22–30: Märka — две фразы «odavam kui» / «kõige odavam»: ученик сам называет разницу и находит по примеру в объявлениях; правило и русский — только по кнопке; своя фраза о выборе.',
+    '22–30: Märka — две фразы «odavam kui» / «kõige odavam»: ученик сам называет разницу; правило и русский — только по кнопке; две свои фразы о выборе по данным объявлений и карты.',
     '30–45: Harjuta — расчёт (ключ ниже) + 5 сравнительных предложений о своих двух вариантах.',
-    '45–72: Kasuta — защита 2 мин каждый + 2 вопроса партнёра + договорённость, какую квартиру смотреть первой → обмен A/B: у B карточка с новостью, A выясняет вопросами → голосовое Кадри для проверки → новое решение «Kui …, siis …».',
+    '45–72: Kasuta — защита 2 мин каждый + 2 вопроса партнёра + договорённость, какую квартиру смотреть первой → обмен A/B: вы даёте карточку B (ключ ниже) одному ученику, A выясняет вопросами; потом роли меняются → новое решение «Kui …, siis …». Голосовое Кадри — проверка дома (лист 3).',
     '72–80: Analüüsi — какое обоснование сильнее и почему (факт + условие + компромисс) → ученик улучшает своё.',
     '80–90: Uus olukord (Mari) 2 минуты без бумаги → самооценка 0/1/2/«pole andmeid». Дом: лист 3.',
   ],
@@ -346,6 +346,7 @@ export const LESSONS = {
         ['Tingimus 1', 'Tingimus 2', 'Tingimus 3'], 1), 'Не подсказывайте: условия — вход всего урока.'), 'Õpilase enda tingimused on kogu tunni sisend: nende järgi valib ta kodu.'),
       block('002_d_default', 'hints', 'white', '', {
         title: 'Kui tundi 1 ei olnud.',
+        printSteps: true,
         steps: ['Võta need kolm tingimust: 1) Kursusele jõuan kõige rohkem 30 minutiga. 2) Pärastlõunal on kodus vaikne. 3) Saan eluasemele kulutada kõige rohkem 550 eurot kuus.'],
       }),
       stage(routemap, 2, 15, 'Avasta'),
@@ -364,7 +365,6 @@ export const LESSONS = {
       compare,
       stage(defend, 5, 27, 'Kasuta', 'decide'),
       gap,
-      twist,
       change,
       stage(analyse, 6, 18, 'Analüüsi ja kontrolli'),
       mari,
@@ -372,6 +372,7 @@ export const LESSONS = {
       criteria,
     ],
     transfer: [
+      twist,
       dog,
       artur,
       questions,
@@ -385,9 +386,9 @@ export const LESSONS = {
 // the teacher's answer key: why each answer is right (engine/answerKey.js)
 export const EXPLAIN = {
   '002_p_calc': [
-    ...OFFERS.map((o) => `${o.id}: esimene makse ${o.rent} + ${o.deposit} = ${first(o)} €.`),
-    ...OFFERS.map((o) => `${o.id}: kuukulu ${o.rent} + ${o.extra} = ${month(o)} €.`),
-    ...OFFERS.map((o) => `${o.id}: alles ${BUDGET} − ${first(o)} = ${BUDGET - first(o)} €.`),
+    `Esimene makse = üür + tagatisraha: ${OFFERS.map((o) => `${o.id} ${o.rent} + ${o.deposit} = ${first(o)} €`).join('; ')}.`,
+    `Kuukulu = üür + kõrvalkulud: ${OFFERS.map((o) => `${o.id} ${o.rent} + ${o.extra} = ${month(o)} €`).join('; ')}.`,
+    `Alles = ${BUDGET} − esimene makse: ${OFFERS.map((o) => `${o.id} ${BUDGET} − ${first(o)} = ${BUDGET - first(o)} €`).join('; ')}.`,
   ],
 };
 

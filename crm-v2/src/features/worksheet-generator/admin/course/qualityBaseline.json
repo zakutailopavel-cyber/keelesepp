@@ -23,6 +23,24 @@
   "b1eksp-002|practice|neighbour",
   "b1eksp-002|practice|practice-sentence"
  ],
+ "b1v7-module-01": [
+  "*|*|harno-listening",
+  "*|*|harno-reading",
+  "b1v7-002|*|st-blocks",
+  "b1v7-002|*|st-teacher",
+  "b1v7-002|discover|st-minutes",
+  "b1v7-002|discover|st-stations",
+  "b1v7-002|practice|st-final",
+  "b1v7-002|practice|st-minutes",
+  "b1v7-002|practice|st-minutes",
+  "b1v7-002|transfer|st-stations",
+  "b1v7-002|transfer|st-stations",
+  "b1v7-002|transfer|st-stations",
+  "b1v7-002|transfer|st-stations",
+  "b1v7-002|transfer|st-stations",
+  "b1v7-002|transfer|st-stations",
+  "b1v7-002|transfer|st-stations"
+ ],
  "est-c1-module-02": [
   "est-c1-011|discover|did-reading-copy-c1_011_d_read",
   "est-c1-011|discover|didactic",
@@ -118,22 +136,5 @@
   "kaanded-006|transfer|did-sentence-avg",
   "kaanded-006|transfer|didactic",
   "kaanded-006|transfer|transfer-situation"
- ],
- "b1v7-module-01": [
-  "*|*|harno-listening",
-  "*|*|harno-reading",
-  "b1v7-002|*|st-blocks",
-  "b1v7-002|*|st-teacher",
-  "b1v7-002|discover|st-minutes",
-  "b1v7-002|discover|st-stations",
-  "b1v7-002|practice|st-final",
-  "b1v7-002|practice|st-minutes",
-  "b1v7-002|practice|st-minutes",
-  "b1v7-002|transfer|st-stations",
-  "b1v7-002|transfer|st-stations",
-  "b1v7-002|transfer|st-stations",
-  "b1v7-002|transfer|st-stations",
-  "b1v7-002|transfer|st-stations",
-  "b1v7-002|transfer|st-stations"
  ]
 }

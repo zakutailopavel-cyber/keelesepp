@@ -342,6 +342,9 @@ export const hints = {
     const saved = Number(ctx.get('$opened')) || 0;
     const opened = Math.max(saved, local);
     const all = Boolean(ctx.staff || ctx.review);
+    if ((ctx.print || (!ctx.interactive && !ctx.review)) && data.printSteps) {
+      return <div className="v7-hints is-print is-steps"><b>{data.title || 'Abi'}</b> {steps.map((x, i) => <span key={i}><Md text={x} /> </span>)}</div>;
+    }
     if (ctx.print || (!ctx.interactive && !ctx.review)) {
       return <div className="v7-hints is-print"><span>{`${String(data.title || 'Abi').replace(/[.:\s]+$/, '')}: küsi õpetajalt, kui jääd kinni.`}</span></div>;
     }
@@ -409,57 +412,40 @@ export const twist = {
   ),
 };
 
-// ── infogap: two role cards, each learner sees only their own; A finds the fact out by asking ($role is bookkeeping) ──
+// ── infogap: card A is on every learner's sheet; card B reaches one learner only from the teacher (key / teacher view) ──
 export const infogap = {
   type: 'infogap', label: 'Infolünk A/B', group: G, icon: 'ArrowLeftRight', task: true, width: 'full', tone: 'white', hidden: true,
   create: () => ({
-    title: 'Paaristöö: kumbki teab midagi.', instruction: 'Vali oma roll. Ära näita oma kaarti paarilisele.',
+    title: 'Paaristöö: kumbki teab midagi.', instruction: 'Õpetaja annab ühele teist kaardi B. Ära näita oma kaarti paarilisele.',
     roleA: 'Küsi paarilise käest, kas ta on midagi uut kuulnud.', roleB: 'Sa tead uudist. Vasta ainult küsimustele.',
-    foundPrompt: 'Mida sa teada said?', printNote: 'Rollikaardi saad õpetajalt.',
+    foundPrompt: 'Mida sa teada said?', noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks.',
   }),
   answerKeys: () => ['found'],
-  keyItems: () => [{ prompt: '', answer: 'avatud vastus' }],
+  // the key carries card B, so the teacher's print has it for handing out
+  keyItems: (data) => [{ prompt: 'Kaart B (anna ühele õpilasele)', answer: String(data.roleB || '') }, { prompt: 'Roll A kirjutab', answer: 'avatud vastus' }],
   View: ({ data, ctx }) => {
-    const [local, setLocal] = useState('');
-    const role = ctx.get('$role') || local;
     const all = Boolean(ctx.staff || ctx.review);
-    const print = Boolean(ctx.print) || (!ctx.interactive && !ctx.review);
     const live = ctx.interactive;
     const found = ctx.get('found') || '';
     const card = (id, text) => (
-      <section className={`v7-gap-card is-${id.toLowerCase()}`}><b>Roll {id}</b><p><Md text={text} /></p></section>
+      <section className={`v7-gap-card is-${id.toLowerCase()}`}><b>{id === 'A' ? 'Kaart A' : 'Kaart B · ainult õpetajalt'}</b><p><Md text={text} /></p></section>
     );
-    const foundBox = (
-      <>
+    return (
+      <div className="v7-gap">
+        {all ? <div className="v7-gap-cards">{card('A', data.roleA)}{card('B', data.roleB)}</div> : card('A', data.roleA)}
         <div className="v7-dec-label">{data.foundPrompt || 'Mida sa teada said?'}</div>
         <textarea className="ws-ruled v7-why v7-gap-found" rows={3} readOnly={!live} tabIndex={live ? 0 : -1} value={found}
           onChange={(e) => ctx.set('found', e.target.value)} aria-label={data.foundPrompt || 'Mida sa teada said?'} spellCheck={false} />
-      </>
+        {data.noteB && !all ? <small className="v7-gap-note">{data.noteB}</small> : null}
+      </div>
     );
-    if (print) return <div className="v7-gap">{data.instruction ? <p className="v7-gap-note">{data.printNote}</p> : null}{foundBox}</div>;
-    if (all) return <div className="v7-gap"><div className="v7-gap-cards">{card('A', data.roleA)}{card('B', data.roleB)}</div>{ctx.get('$role') ? <small className="v7-twist-staff">Õpilase roll: {ctx.get('$role')}</small> : null}{foundBox}</div>;
-    if (!role) {
-      return (
-        <div className="v7-gap">
-          <p className="v7-gap-note">{data.instruction}</p>
-          <div className="v7-options" role="radiogroup" aria-label="Minu roll">
-            {['A', 'B'].map((id) => (
-              <button key={id} type="button" role="radio" aria-checked="false" className="v7-option" onClick={() => { setLocal(id); ctx.set('$role', id); }}>
-                <span className="v7-option-box" aria-hidden="true">{id}</span><span>Olen {id}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      );
-    }
-    return <div className="v7-gap">{card(role, role === 'A' ? data.roleA : data.roleB)}{role === 'A' ? foundBox : null}</div>;
   },
   Editor: ({ data, set }) => (
     <>
-      <Area label="Roll A" value={data.roleA} onChange={(roleA) => set({ roleA })} />
-      <Area label="Roll B" value={data.roleB} onChange={(roleB) => set({ roleB })} />
+      <Area label="Kaart A (kõigil lehel)" value={data.roleA} onChange={(roleA) => set({ roleA })} />
+      <Area label="Kaart B (ainult õpetaja vaates ja võtmes)" value={data.roleB} onChange={(roleB) => set({ roleB })} />
       <Text label="A küsimus" value={data.foundPrompt} onChange={(foundPrompt) => set({ foundPrompt })} />
-      <Text label="Paberil" value={data.printNote} onChange={(printNote) => set({ printNote })} />
+      <Text label="Märkus kaardi B saajale" value={data.noteB} onChange={(noteB) => set({ noteB })} />
     </>
   ),
 };
@@ -486,7 +472,7 @@ export const calc = {
           <thead><tr><th scope="col" />{cols.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
           <tbody>
             {(data.rows || []).map((row) => (
-              <tr key={row.label}><th scope="row">{row.label}</th>{cols.map((c, i) => <td key={c}>{fmt(row.values?.[i], data.unit)}</td>)}</tr>
+              <tr key={row.label}><th scope="row">{row.label}</th>{cols.map((c, i) => <td key={c} data-col={c}>{fmt(row.values?.[i], data.unit)}</td>)}</tr>
             ))}
             {(data.ask || []).map((ask) => (
               <tr key={ask.key} className="v7-calc-ask"><th scope="row">{ask.label} = ?</th>
@@ -494,7 +480,7 @@ export const calc = {
                   const key = calcKey(ask, i);
                   const state = ctx.state(key);
                   return (
-                    <td key={c}>
+                    <td key={c} data-col={c}>
                       <span className="v7-calc-cell">
                         <input className={`ws-line v7-calc-in ${state ? 'is-' + state : ''}`} inputMode="decimal" value={ctx.get(key) || ''}
                           readOnly={!ctx.interactive} tabIndex={ctx.interactive ? 0 : -1} aria-label={`${ask.label}, ${c}`}

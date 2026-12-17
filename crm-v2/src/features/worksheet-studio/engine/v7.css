@@ -188,3 +188,17 @@
 .v7-gap-card p { margin: 1mm 0 0; }
 .v7-listen-for { margin: 0 0 2mm; padding: 1.6mm 2.4mm; border-radius: 1.6mm; background: #eef3ff; font-size: 9.5pt; }
 @media (max-width: 600px) { .v7-gap-cards { grid-template-columns: 1fr; } }
+
+/* calc on a phone: every row is a label over three cells, each cell names its offer (no squeezed label column) */
+@media (max-width: 600px) {
+  .v7-calc, .v7-calc tbody { display: block; }
+  .v7-calc thead { display: none; }
+  .v7-calc tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1mm 2mm; padding: 2mm 0; border-bottom: .25mm solid var(--v7-rule); }
+  .v7-calc tr > th { grid-column: 1 / -1; border: 0; padding: 0; background: transparent !important; }
+  .v7-calc td { border: 0; padding: 0; text-align: left; background: transparent !important; }
+  .v7-calc td::before { content: attr(data-col); display: block; font: 800 8pt var(--font-head); color: var(--v7-muted); }
+  .v7-calc-ask { background: var(--v7-blue-soft); border-radius: 1.6mm; padding: 2mm !important; margin-top: 1mm; }
+  .v7-calc-cell { justify-content: flex-start; }
+  .v7-calc-in, .ws-narrow .v7-calc-in { width: calc(100% - 5mm); max-width: 22mm; }
+}
+.v7-hints.is-print.is-steps { color: var(--v7-ink); border-style: solid; }
