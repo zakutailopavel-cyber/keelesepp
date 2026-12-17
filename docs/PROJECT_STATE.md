@@ -7,6 +7,12 @@
 - Kontroll: vitest students + pet 65 faili / 563 testi läbi; Playwright 390/1440 (avaleht, tund käib, uus, viga, V7, Lemmik × 4 liiki): vigu ja horisontaalset kerimist pole.
 - Andmed, reeglid, functions: ei muutunud.
 - Järgmine ohutu samm: lemmiku tuba samasse paletti (näidis omanikule).
+## 2026-12-17 — Parandus: V7 tunni 2 lehte ei saanud õpilasele määrata (agent/v7-nested-arrays)
+
+- Main: fac8408. Viga: „Määra” → „Nested arrays are not supported” (b1v7-002 Avasta). Põhjus: kuulutuste `facts` / `costs` olid paarid `[['Tube','1']]`, Firestore ei salvesta massiivi massiivis. Nüüd `{ label, value }`; `v7.jsx` loeb mõlemat kuju.
+- Uus kontroll `admin/course/firestoreShape.test.js`: ükski kursuse leht ei tohi sisaldada massiivi massiivis (vana main'i peal kukub b1v7-002 peal, parandusega läbib).
+- Pärast väljalaset: b1v7-002 Avasta avaldatakse Õppevaras uuesti.
+- Kontroll: vitest worksheet-generator + worksheet-studio 2940 läbis (2 WorksheetStudioPage testi kukkusid koormuse all ajalõpuga, eraldi 24/24).
 
 ## 2026-12-17 — „Teated”: uute vastuste arv menüüs (agent/teated-new-answers)
 
