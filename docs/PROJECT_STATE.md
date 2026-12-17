@@ -1,3 +1,15 @@
+## 2026-12-18 — „Tund praegu”, etapp 1: tunni samm, taimer ja „Valmis → edasi” Live Classroomis (agent/tund-praegu)
+
+- Main: `9f72754` (17.12). Omanik kinnitas makett 1 („Tund praegu”, `system-asset/1-tund-praegu.html`, PLAN.md etapp 1).
+- Õpetaja paneelis uus esimene vahekaart **„Praegu”** (telefonis „Tunniplaan” sahtli peal „Tund praegu”): sammude riba, „Samm 2 / 7 · tunnis 13 min”, „Plaanis 90 min · graafikus / N min maas”, must kaart praeguse sammuga (Tee / Ütle / Oota / Siis — ainult olemasolevad väljad), sammu taimer mm:ss / plaan koos ribaga, „Valmis → <järgmine> (N min)”, „Järgmisena”, „Aega jääb vähe?” (`teacherPage.short`), „Tunni tüüpvead” (`teacherPage.errors`). Õpilane paneeli ei näe.
+- Sammud ja minutid: tunni oma minutiplaan `meta.teacherPage.plan` (read „7–22: Avasta — …”); avatud lehe leht enne, siis toa teised lehed. Kalendri tunni pikkus ≠ plaani summa → sammud skaleeritakse tunni pikkusele. Plaanita tund: vahekaarti pole, kõik nagu enne (üldplaan 5/15/20/15/5).
+- Andmed: uusi välju, kogusid ega reegleid pole. Kell = olemasolev `liveLessonPlans/{roomKey}` (id, label, minutes, spentMs); sammude tekstid tulevad igal korral lehelt, ei salvestata. Kui toas on juba teine plaan, näitab „Praegu” nuppu „Kasuta tunni minutiplaani”.
+- Edasine sisuformaat on juba loetav: samm objektina `{ from, to | minutes, label, do, say, wait, then, silent: [...], error }` — siis ilmuvad „Ütle”, „Oota”, nupp „Õpilane vaikib” (redel) ja sammu tüüpviga. Praegustes V7 tundides neid välju veel pole (etapp 3/4 sisu).
+- Failid: `live-classroom/{teacherPlanSteps.js (+test), NowPanel.jsx (+test), nowPanel.css, LiveRoom.jsx, TeacherSidePanel.jsx, teacherPanelState.js, teacherSidePanel.css}` (vahekaardid kerivad külg-suunas, kehal `minmax(0, 1fr)`).
+- Kontroll: vitest live-classroom + worksheet-studio 1176/1178 (2 kukkunut — `WorksheetStudioPage`, `freeStudio` — on puutumata failides, vt PR); uued testid 15/15; eslint muudetud failides 0 viga; ekraanipildid 1440 ja 390 px testandmetega (väljamõeldud tunniplaan) — horisontaalset ülevoolu pole.
+- Tegemata (järgmine PR): reaktsiooninupud „vaikib / viga / sai kiiresti hakkama” sisuga redeliga ja üks eesmärgi märge olemasolevasse `learnerObservations`-isse (maketis 1 polnud eesmärgi märget; redeli sisu puudub tundides).
+- Järgmine ohutu samm: üks päris V7 tund testõpilasega läbi „Praegu” vahekaardi (uus õpetaja 5 min ettevalmistusega) ja märkused enne etappi 3.
+
 ## 2026-12-17 — Uus kursus „B2 V7 pilot · B1 → B2” registreeritud (agent/v7-b2-setup)
 
 - Main: `8abc730` (17.12). Kursuse võti `b2v7`, curriculumId `est-b2-v7-pilot`, kaust `admin/course/b2v7/` (tühi).
