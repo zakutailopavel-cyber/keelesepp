@@ -11,7 +11,7 @@ import { MATH_MODULES } from '../../worksheet-generator/admin/course/math/sheets
 // Every registered type that may hold answers, and what the learner's copy does with it. A new task type fails here
 // until learnerSheet.js has a rule for it (without one it is left out of the copy).
 const EXPECTED_KINDS = {
-  adsmatch: 'blank', ankeet: 'open', categorize: 'blank', choice: 'blank', clock: 'visible', cloze: 'blank', coloring: 'visible',
+  adsmatch: 'blank', ankeet: 'open', calc: 'blank', chat: 'open', criteria: 'open', decision: 'open', infogap: 'blank', categorize: 'blank', choice: 'blank', clock: 'visible', cloze: 'blank', coloring: 'visible',
   comic: 'open', counting: 'visible', crossword: 'blank', dialogue: 'blank', diagram: 'blank', dictation: 'blank', email: 'open',
   errorfix: 'blank', examlisten: 'blank', examrubric: 'open', examwriting: 'open', formtext: 'blank', gaps: 'blank',
   guidedletter: 'open', insertion: 'blank', letterhunt: 'visible', letterparts: 'blank', listening: 'blank',
@@ -254,3 +254,30 @@ describe(`the learner's copy of every course sheet (${ALL.length} sheets)`, () =
     expect(odd).toEqual([]);
   });
 });
+
+describe('V7 pair task: the learner gets her own card only', () => {
+  const doc = { id: 'ws_v7', meta: {}, blocks: [{ id: 'gap', type: 'infogap', data: { title: 'Paaristöö', roleA: 'Küsi hinda.', roleB: 'Hind on 500 €.', foundPrompt: 'Mida said teada?', noteB: 'B: jäta tühjaks.' } }] };
+  const data = (roles) => learnerSheet(doc, { seed: SEED, roles }).blocks[0].data;
+  it('role A (default): card A only', () => {
+    expect(data()).toMatchObject({ roleA: 'Küsi hinda.', myRole: 'A' });
+    expect(JSON.stringify(data())).not.toContain('500');
+  });
+  it('role B: card B only, shown as her card', () => {
+    expect(data({ gap: 'B' })).toMatchObject({ roleA: 'Hind on 500 €.', myRole: 'B' });
+    expect(JSON.stringify(data({ gap: 'B' }))).not.toContain('Küsi hinda');
+  });
+  it('both (teacher opened it, or self-study after her attempt): both cards', () => {
+    expect(data({ gap: 'both' })).toMatchObject({ roleA: 'Küsi hinda.', roleB: 'Hind on 500 €.', myRole: 'both' });
+  });
+  it('a role change is a fresh copy from the full sheet; the answer field stays', () => {
+    const a = learnerSheet(doc, { seed: SEED, roles: { gap: 'A' } });
+    const b = learnerSheet(doc, { seed: SEED, roles: { gap: 'B' } });
+    expect(b.roles).toEqual({ gap: 'B' });
+    expect(fieldKeys(a)).toEqual(fieldKeys(b));
+    expect(fieldKeys(a)).toEqual(fieldKeys(doc));
+  });
+  it('an unknown role falls back to A', () => {
+    expect(data({ gap: 'Z' }).myRole).toBe('A');
+  });
+});
+

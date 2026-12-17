@@ -202,3 +202,13 @@
   .v7-calc-in, .ws-narrow .v7-calc-in { width: calc(100% - 5mm); max-width: 22mm; }
 }
 .v7-hints.is-print.is-steps { color: var(--v7-ink); border-style: solid; }
+
+/* ---- V7 in the student's column on a phone (sheetFlow.css `.ws-narrow`; checked by e2e/layout: text 14 px+, targets 44 px) ---- */
+@media screen {
+  .ws-narrow .ws-root :is(.v7-listings, .v7-listing, .v7-chat, .v7-map, .v7-decision, .v7-hints, .v7-twist, .v7-gap, .v7-calc-wrap, .v7-criteria, .v7-listen-for)
+    :is(p, span, b, strong, em, dt, dd, li, label, time, th, td, a, h4, figcaption, div, button) { font-size: 15px; line-height: 1.4; }
+  .ws-narrow .ws-root :is(.v7-tag, .v7-chip, .v7-carry, .v7-count, .v7-dec-label, .v7-step-n, .v7-crit-score) { font-size: 14px; }
+  .ws-narrow .ws-root .v7-voice-btn { min-width: 44px; min-height: 44px; width: 44px; height: 44px; }
+  .ws-narrow .ws-root :is(.v7-option, .v7-options.is-small .v7-option, .v7-hint-btn, .v7-crit-cell, .v7-twist.is-sealed, .v7-contact-btn) { min-height: 44px; min-width: 44px; }
+  .ws-narrow .ws-root .v7-hint-btn { padding: 8px 16px; }
+}

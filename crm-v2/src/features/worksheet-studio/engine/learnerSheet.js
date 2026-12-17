@@ -148,6 +148,16 @@ function dealtGroups(groups) {
   }));
 }
 
+// V7 infogap: role 'A' (the default) or 'B' — that card only, as `roleA` (the card the block shows) with `myRole`;
+// 'both' — both cards (the teacher opened the other one, or a self-study learner after her own attempt)
+export const INFOGAP_ROLES = ['A', 'B', 'both'];
+export function infogapCard(d, role = 'A') {
+  const r = INFOGAP_ROLES.includes(role) ? role : 'A';
+  if (r === 'both') return { ...d, myRole: 'both' };
+  const own = r === 'B' ? d.roleB : d.roleA;
+  return { ...without(d, ['roleA', 'roleB']), roleA: own ?? '', myRole: r };
+}
+
 const field = (d, key, fn) => (key in d ? { [key]: fn(d[key]) } : {});
 const dropTranscript = (d, def) => (hasCheck(def, d) ? without(d, ['transcript']) : d);
 
@@ -213,6 +223,14 @@ const BLOCK_RULES = {
   ankeet: rule('open'),
   summary: rule('open'),
   letterparts: rule('blank', (d) => ({ ...d, ...field(d, 'rows', (list) => mapList(list, (r) => ({ ...r, part: '' }))) })),
+  // V7 (blocks/v7.jsx): a message thread with an optional reply; the voice messages' text opens after listening
+  chat: rule('open'),
+  decision: rule('open'),
+  criteria: rule('open'),
+  // the numbers to work out are not in the copy (the server checks against the full sheet)
+  calc: rule('blank', (d) => ({ ...d, ...field(d, 'ask', (list) => mapList(list, (a) => ({ ...a, answers: (Array.isArray(a.answers) ? a.answers : []).map(() => '') }))) })),
+  // a pair task: the learner gets her own card only (infogapCard below); the other card stays with the teacher
+  infogap: rule('blank', (d, { roles, block }) => infogapCard(d, roles?.[block.id])),
 };
 
 export const LEARNER_RULE_KIND = Object.freeze(Object.fromEntries(Object.entries(BLOCK_RULES).map(([type, r]) => [type, r.kind])));
@@ -245,14 +263,14 @@ function mapBlockAnswers(answers, blockId, maps, fn) {
 
 const seedOf = (doc, seed) => String(seed || doc?.id || '');
 
-function learnerBlock(block, seed) {
+function learnerBlock(block, seed, roles) {
   const def = BLOCKS[block?.type];
   if (!def) return null;
   const data = without(block.data && typeof block.data === 'object' ? block.data : {}, TEACHER_FIELDS);
   const known = BLOCK_RULES[block.type];
   if (!known) return answersMayLive(def) ? null : { ...block, data };
   const maps = optionMaps(block, seed);
-  const out = { ...block, data: known.project(data, { seed, block, def, maps }) };
+  const out = { ...block, data: known.project(data, { seed, block, def, maps, roles }) };
   // the solved example („Näide”) stays solved: its answers are shown to everyone (an option's number in the copy's order)
   if (block.opts?.example) {
     const example = exampleAnswers(block);
@@ -266,16 +284,16 @@ function learnerBlock(block, seed) {
   return out;
 }
 
-export function learnerSheet(doc, { seed = '' } = {}) {
+export function learnerSheet(doc, { seed = '', roles = null } = {}) {
   if (!doc || typeof doc !== 'object' || !Array.isArray(doc.blocks)) return doc;
   const source = plain(doc);
   const blocks = [];
   for (const block of source.blocks) {
     let out = null;
-    try { out = learnerBlock(block, seedOf(source, seed)); } catch { out = null; }
+    try { out = learnerBlock(block, seedOf(source, seed), roles); } catch { out = null; }
     if (out) blocks.push(out);
   }
-  return { ...source, meta: without(source.meta, META_TEACHER_FIELDS), blocks, learnerCopy: LEARNER_SHEET_VERSION };
+  return { ...source, meta: without(source.meta, META_TEACHER_FIELDS), blocks, learnerCopy: LEARNER_SHEET_VERSION, ...(roles && Object.keys(roles).length ? { roles: { ...roles } } : {}) };
 }
 
 export const isLearnerSheet = (doc) => Boolean(doc?.learnerCopy);

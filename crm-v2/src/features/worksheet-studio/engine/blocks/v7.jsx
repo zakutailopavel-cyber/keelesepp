@@ -422,21 +422,22 @@ export const infogap = {
   }),
   answerKeys: () => ['found'],
   // the key carries card B, so the teacher's print has it for handing out
-  keyItems: (data) => [{ prompt: 'Kaart B (anna ühele õpilasele)', answer: String(data.roleB || '') }, { prompt: 'Roll A kirjutab', answer: 'avatud vastus' }],
+  keyItems: (data) => (data.myRole ? [] : [{ prompt: 'Kaart B (anna ühele õpilasele)', answer: String(data.roleB || '') }, { prompt: 'Roll A kirjutab', answer: 'avatud vastus' }]),
   View: ({ data, ctx }) => {
     const all = Boolean(ctx.staff || ctx.review);
     const live = ctx.interactive;
     const found = ctx.get('found') || '';
     const card = (id, text) => (
-      <section className={`v7-gap-card is-${id.toLowerCase()}`}><b>{id === 'A' ? 'Kaart A' : 'Kaart B · ainult õpetajalt'}</b><p><Md text={text} /></p></section>
+      <section className={`v7-gap-card is-${id.toLowerCase()}`}><b>{id === 'A' ? 'Kaart A' : data.myRole === 'B' ? 'Kaart B · sinu roll' : 'Kaart B · ainult õpetajalt'}</b><p><Md text={text} /></p></section>
     );
     return (
       <div className="v7-gap">
-        {all ? <div className="v7-gap-cards">{card('A', data.roleA)}{card('B', data.roleB)}</div> : card('A', data.roleA)}
+        {/* a learner's copy (engine/learnerSheet.js) carries her own card as roleA with myRole; 'both' = both cards */}
+        {all || data.myRole === 'both' ? <div className="v7-gap-cards">{card('A', data.roleA)}{data.roleB ? card('B', data.roleB) : null}</div> : card(data.myRole === 'B' ? 'B' : 'A', data.roleA)}
         <div className="v7-dec-label">{data.foundPrompt || 'Mida sa teada said?'}</div>
         <textarea className="ws-ruled v7-why v7-gap-found" rows={3} readOnly={!live} tabIndex={live ? 0 : -1} value={found}
           onChange={(e) => ctx.set('found', e.target.value)} aria-label={data.foundPrompt || 'Mida sa teada said?'} spellCheck={false} />
-        {data.noteB && !all ? <small className="v7-gap-note">{data.noteB}</small> : null}
+        {data.noteB && !all && data.myRole !== 'A' && data.myRole !== 'both' ? <small className="v7-gap-note">{data.noteB}</small> : null}
       </div>
     );
   },
