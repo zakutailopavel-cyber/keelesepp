@@ -902,7 +902,6 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_13,
     discover: [
-      photo(L13, '013_d_hero', 'receipt.webp', 'Laual on tšekk, kõrvaklappide karp ja kõrvaklapid.', 'Tšekid alles hoida.'),
       stage(warm13, 1, 7, 'Meenuta'),
       missed13,
       stage(story13, 2, 15, 'Avasta'),
@@ -912,7 +911,7 @@ export const LESSONS = {
       mine13,
     ],
     practice: [stage(calc13, 4, 12, 'Harjuta'), help13, call13, twist13, demand13, carry('013', 'Tunni 14'), analyse13, bag13, bagTalk, crit13],
-    transfer: [desk13, letter13, voice13, vocab('013_t_vocab', 'kaebus, hilinemine, hüvitis, hüvitama, nõudma, piletinumber, tšekk, Lugupeetud, Pöördun Teie poole, palun hüvitada, lisan, Lugupidamisega, sooduskood', ['garantii', 'kokku leppima', 'ostutšekk']), harjuta('013_t_harjuta', 'ametliku kirja väljendid ja palun + -da')],
+    transfer: [desk13, { ...letter13, data: { ...letter13.data, lines: 16 } }, voice13, vocab('013_t_vocab', 'kaebus, hilinemine, hüvitis, hüvitama, nõudma, piletinumber, tšekk, Lugupeetud, Pöördun Teie poole, palun hüvitada, lisan, Lugupidamisega, sooduskood', ['garantii', 'kokku leppima', 'ostutšekk']), harjuta('013_t_harjuta', 'ametliku kirja väljendid ja palun + -da')],
   },
   'b1v7-014': {
     noGames: true,

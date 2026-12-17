@@ -117,6 +117,9 @@ const call6 = stage(purpose(teach(block('006_p_call', 'infogap', 'white', 'g_use
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe registraatori vastuseid töölehelt „Kodus”.',
 }), 'Один на один: ученик — пациент, вы — регистратор по карточке B (в ключе). «Ägeda haige aeg 14.30» — только если ученик описал симптомы.'),
 'Infolünk: tänane aeg selgub ainult siis, kui õpilane kirjeldab sümptomeid ja küsib.'), 5, 30, 'Kasuta', 'decide');
+const first6 = purpose(B.planning('006_p_first', 'Minu esialgne valik.',
+  'Enne uudist: kirjuta oma valik ja üks põhjus.', ['Valin: A / B / C', 'Sest: …'], 1),
+  'Esialgne valik jääb paberile, et pärast uudist oleks näha, mis muutus.');
 const twist6 = block('006_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Kursus kirjutas.',
   lockText: 'Ava alles pärast kõnet.',
@@ -585,6 +588,9 @@ const club9 = stage(purpose(teach(block('009_p_club', 'infogap', 'white', 'g_use
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe administraatori vastuseid töölehelt „Kodus”.',
 }), 'Один на один: ученик спрашивает, вы — администратор по карточке B (в ключе). Скидки — только если спросили.'),
 'Infolünk: õpilane küsib administraatorilt soodushindu ja aegu; need selguvad ainult küsides ja muudavad tema plaani.'), 5, 30, 'Kasuta', 'plan');
+const first9 = purpose(B.planning('009_p_first', 'Minu esialgne plaan.',
+  'Enne uudist: kirjuta, mida valid ja millal.', ['Valin: J / U / K', 'Millal? (päevad ja kell): …', 'Mitu minutit nädalas: …', 'Hind nelja nädalaga: … €'], 1),
+  'Esialgne plaan jääb paberile, et pärast uudist oleks näha, mis muutus.');
 const twist9 = block('009_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Arst helistas.',
   lockText: 'Ava alles pärast spordikeskust.',
@@ -689,10 +695,10 @@ const doc10 = block('010_d_doc', 'chat', 'white', 'g_read', {
   messages: [{ from: 'doc', text: '', time: '10:00', audio: voice(L10, 'unearst-10.mp3', 20), transcript: DOC_10 }],
 }, 'half');
 const missed10 = missed('010', 9, 'Näide: ujula kolmapäeval ja laupäeval kell 18 (kokku 90 min) ja rattasõit pühapäeval 60 min; 30 € kuus. Viimane treening lõpeb kell 19.');
-const chart10 = purpose(teach(B.planning('010_d_chart', 'Küsitluse diagramm (20 õpilast).',
+const chart10 = purpose(teach(B.planning('010_d_chart', 'Küsitluse tulemused (20 õpilast).',
   'Osa A on sinu käes. Osa B täidad paarilise sõnade järgi. Pärast uudist märgi, milliseid andmeid kasutad.',
   [`A · Uni: ${SLEEP.map((x) => `${x.label.toLowerCase()} ${x.n}`).join(' · ')}`, 'B · Ekraan õhtul üle 3 tunni: …', 'B · Kohv pärast kella 16: …', 'B · Õhtune jalutuskäik: …', 'Valitud näitaja ja arv'], 1), 'Один на один: часть B называете вы (карточка B в ключе), когда ученик спрашивает.'),
-  'Diagramm koondab mõlemad pooled: ettekandesse valitakse üks näitaja.');
+  'Tulemuste tabel koondab mõlemad pooled: ettekandesse valitakse üks näitaja.');
 const notice10 = block('010_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Leia vahe.',
   lines: [
@@ -850,7 +856,7 @@ export const LESSONS = {
       rule6,
       mine6,
     ],
-    practice: [stage(calc6, 4, 12, 'Harjuta'), help6, call6, times6, twist6, choice6, carry('006', 'Tunni 7'), analyse6, anna6, annaHelp, annaTalk, crit6],
+    practice: [stage(calc6, 4, 12, 'Harjuta'), help6, call6, times6, first6, twist6, choice6, carry('006', 'Tunni 7'), analyse6, { ...anna6, pageBreakBefore: true }, annaHelp, annaTalk, crit6],
     transfer: [desk6, mail6, voice6, vocab('006_t_vocab', 'palavik, kurk valutab, sümptom, perearst, registraator, vaba aeg, visiit, tõend, haigusleht, nõuandeliin, erakliinik, pean minema, tuleb helistada', ['tingimus', 'võimalus', 'kokku']), harjuta('006_t_harjuta', 'pean + -ma, tuleb + -da')],
   },
   'b1v7-007': {
@@ -925,7 +931,7 @@ export const LESSONS = {
       rule9,
       mine9,
     ],
-    practice: [stage(calc9, 4, 12, 'Harjuta'), help9, club9, grid9, twist9, week9, carry('009', 'Tunni 10'), analyse9, dad9, dadTalk, crit9],
+    practice: [stage(calc9, 4, 12, 'Harjuta'), help9, club9, grid9, first9, twist9, week9, carry('009', 'Tunni 10'), analyse9, dad9, dadTalk, crit9],
     transfer: [desk9, write9, voice9, vocab('009_t_vocab', 'liikumine, trenn, jõusaal, ujula, kaart, soodushind, algaja, treener, korda nädalas, hakkan käima, käin ujumas, põletik, plaan', ['tühistama', 'uus aeg', 'kokku leppima']), harjuta('009_t_harjuta', 'hakkan + -ma, käin + -mas')],
   },
   'b1v7-010': {

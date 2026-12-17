@@ -933,12 +933,20 @@ const calcHelp5 = block('005_p_calchelp', 'hints', 'white', '', {
   title: 'Abi, kui vaja.',
   steps: ['Tasu kuus = tasu korra eest × korda kuus.', 'Tunnitasu = tasu korra eest : tunde korraga.', 'Kohvik: 45 × 4 = 180 €; 45 : 6 = 7,50 € tunnis.'],
 });
+const first5 = purpose(block('005_p_first', 'decision', 'blue', 'g_use', {
+  title: 'Minu esialgne valik.',
+  instruction: 'Enne intervjuud: kumma töö valiksid praegu?',
+  options: [{ id: 'K', label: 'K · Kohvik' }, { id: 'R', label: 'R · Raamatukogu' }],
+  askBackup: false,
+  reasonPrompt: 'Üks põhjus:',
+  minWords: 3,
+}), 'Esialgne valik jääb kirja, et pärast intervjuud ja uudist oleks näha, mis muutus.');
 const interview5 = stage(purpose(teach(block('005_p_interview', 'infogap', 'white', 'g_use', {
   title: 'Tööintervjuu.',
-  instruction: 'Kõigepealt märgi: kumma töö valiksid praegu (K või R)? Õpetaja annab ühele teist tööandja kaardi B (üks töökoht korraga). Ära näita oma kaarti. Seejärel vahetage rollid ja rääkige teisest töökohast. Individuaaltunnis on õpetaja tööandja mõlemas voorus.',
+  instruction: 'Õpetaja annab ühele teist tööandja kaardi B (üks töökoht korraga). Ära näita oma kaarti. Seejärel vahetage rollid ja rääkige teisest töökohast. Individuaaltunnis on õpetaja tööandja mõlemas voorus.',
   roleA: 'Sa kandideerid tööle (kohvik või raamatukogu). Tutvusta end 3–4 lausega: mida oskad, millal saad töötada. Küsi: **mida töö sisaldab**, **millal vahetus lõpeb**, **kas tasu muutub** (ka lisatunni eest), **kas saab vahetusi muuta**. Kirjuta vastused üles.',
   roleB: 'Sa oled tööandja. Küsi alguses: „Miks te tahate meie juures töötada?” ja „Millal te saate töötada?” Muud ütle **ainult siis, kui küsitakse**.\n\n**Kaart B1 — kohvik „Kaneel”:** töö: klientide teenindamine ja kassa. Laupäeviti lõpeb vahetus sageli alles kell 17, lisatunni eest ei maksta; jootraha umbes 20 € kuus; detsembris on vaja ka 2 pühapäeva (+90 €); vahetusi saab vahetada kolleegiga.\n\n**Kaart B2 — raamatukogu:** töö: raamatute tagastamine ja riiulitesse panemine. Vaiksel ajal võib õppida, kui töö on tehtud; tasu tõuseb 3 kuu pärast 20 € peale; neljapäeva saab vahetada ainult kolmapäeva vastu, kui keegi on vaba (praegu ei ole).',
-  foundPrompt: 'Esialgne valik (K / R) ja mida sa intervjuul teada said? (töö, aeg, raha, tingimused)',
+  foundPrompt: 'Mida sa intervjuul teada said? (töö, aeg, raha, tingimused)',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe tööandjate vastuseid lehelt „Kodus” ja kirjuta need siia.',
 }), 'Один на один: ученик — кандидат, вы — работодатель по карточке B (в ключе). Детали — только в ответ на вопросы.'),
 'Infolünk: tingimused selguvad ainult küsides; neid on vaja uudise järel otsustamiseks.'), 5, 30, 'Kasuta', 'explain');
@@ -1325,6 +1333,7 @@ export const LESSONS = {
     practice: [
       stage(jobCalc, 4, 12, 'Harjuta'),
       calcHelp5,
+      first5,
       interview5,
       seminar,
       choice5,
