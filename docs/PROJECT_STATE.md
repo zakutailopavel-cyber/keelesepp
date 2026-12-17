@@ -1,3 +1,9 @@
+## 2026-12-17 — V7 kursuse nimi ilma esimese mooduli nimeta (agent/v7-course-title)
+
+- Main: e4b770d. Kursusel on nüüd 3 moodulit, seega nimi „B1 V7 pilot · Iseseisev elu” (1. mooduli nimi) → „B1 V7 pilot · A2 → B1”: `courseSheet.js` COURSES.b1v7.label ja production'is `curriculumLessons` b1v7-001…015 väli `curriculumTitle` (varukoopia enne, ainult see väli; `curriculumId` jääb `est-b1-v7-pilot`).
+- Kontroll: `npx vitest run src/features/worksheet-generator`.
+- Järgmine samm: abiskriptid `v7-lessons-create*.cjs` kasutavad juba uut nime.
+
 ## 2026-12-17 — V7 B1 moodul 3 „Teenused ja asjaajamine” (agent/v7-module-03)
 
 - Main kontrollitud: 482fc62 (2026-12-17). Haru `agent/v7-module-03`. Moodul 2 (PR 1769) on merge'itud, välja antud ja Õppevaras avaldatud (5 tundi, 15 lehte).
