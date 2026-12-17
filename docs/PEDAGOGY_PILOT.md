@@ -13,7 +13,7 @@ tundi”, „Õpilase pilt”, „Järgmised 3 sammu”) iga kord uuesti ja õpe
 | P2 | „＋ Tähelepanek” (ilma salvestiseta) ja „＋ Eesmärgiks” osaoskuse lehe veal | `learner/GoalsBlock.jsx`, `learner/SkillPage.jsx`, `learner/observationModel.js` `newObservation` |
 | P3 | „Eesmärgid järgmiseks tunniks” Profiili üleval: 1–2 eesmärki, „Täna kontrolli”, küsimus uues olukorras; pärast tundi üks nupp (Ise / Vihjega / Veel vale / Polnud võimalust) | `GoalsBlock.jsx`, `goalsView`, `checkQuestion` |
 | P4 | „Koosta tööleht eesmärkidest”: õpilase enda lause + reegli harjutused (sama kodutöö-leht kui tunnivigadest); lehe tulemus näha eesmärgi juures (`sheetIds`) | `goalSheetSource`, `ErrorHomework.jsx` `onSent` |
-| P5 | Järgmine kontroll: Ise → 7 päeva, Vihjega → 3, Veel vale → 1, Polnud võimalust → jääb täna; „Oskab” = ise kahel päeval, vähemalt nädal vahet (hilisem kontroll) | `checkPatch`, `isMastered`, `NEXT_DAYS` |
+| P5 | Järgmine kontroll: Ise → 7 päeva, Vihjega → 3, Veel vale → 1, Polnud võimalust → jääb täna; „Oskab” = ise kahel päeval, vahet vähemalt 6 päeva (nädal, üks päev varu, kui tund nihkub; omanik 2026-12-17). Üks märge tunni kohta: korduv vajutus muudab sama tunni märget (`lesson` = kutse id või `day:<kuupäev>` kaardil) | `checkPatch`, `isMastered`, `NEXT_DAYS` |
 
 ## Andmed
 
@@ -43,3 +43,11 @@ tähelepanekut tunni järel, järgmisel tunnil üks nupp; arendus — P1–P5, t
 Viis astet (P2/P5 annavad vihjega / ise / hiljem kontrollitud; „spontaanne” = viga ei kordu vabas kõnes kahes tunnis);
 minieksam iga 4 nädala järel; olukordade pank („Kogu” eraldi tüüp); õpetaja analüütika ekraan (mitte palga jaoks);
 3–4 kokkuvõtte liitmine üheks.
+
+## Eesmärgid tunniruumis (2026-12-17, ülevaate samm 2)
+
+- Õpetaja paneelis on vaheleht „Eesmärgid” (`learner/RoomGoals.jsx`, `live-classroom/teacherPanelState.js`): täna kontrollitavad eesmärgid, küsimus uues olukorras, neli nuppu ja „＋ Tähelepanek”. Tunniruumist lahkuma ei pea.
+- „Tunni lõpp” näitab samu eesmärke ja nuppe (`LessonEndPanel.jsx`).
+- Märge salvestub `checks[]` kirjena `lesson: <kutse id>` — topeltvajutus või uuesti saatmine pärast võrgukatkestust ei lisa teist märget (`checkPatch(…, { lesson })`, `lessonMark`).
+- Ainult individuaaltund (kutse `studentId`); grupiruum veel mitte. Õpilane eesmärke ei näe. Reegleid ei muudetud (`checks` on vaba loend).
+

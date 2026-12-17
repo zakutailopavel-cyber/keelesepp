@@ -5,7 +5,7 @@ import FixRule from '../grammar-rules/FixRule.jsx';
 import FixDiff from './FixDiff.jsx';
 import { ruleForFix } from '../grammar-rules/ruleForFix.js';
 import { ruleById } from '../grammar-rules/rules.js';
-import { HELP, HELP_LABEL, SKILLS, checkPatch, checkQuestion, goalSheetSource, goalsView, newObservation, stepOf } from './observationModel.js';
+import { HELP, HELP_LABEL, SKILLS, checkPatch, checkQuestion, dayLesson, goalSheetSource, goalsView, newObservation, stepOf } from './observationModel.js';
 
 // „Eesmärgid” (pedagogy pilot P2–P5, owner 2026-12-16): the teacher's observations and the 1–2 goals for the next
 // lessons on top of „Profiil”. Before the lesson: what to check and how (a question in a new situation). After it:
@@ -15,7 +15,7 @@ import { HELP, HELP_LABEL, SKILLS, checkPatch, checkQuestion, goalSheetSource, g
 const SKILL_LABEL = { raakimine: 'Rääkimine', kirjutamine: 'Kirjutamine', lugemine: 'Lugemine', kuulamine: 'Kuulamine', grammatika: 'Grammatika', sonavara: 'Sõnavara' };
 const DATE = (v) => { const [, m, d] = String(v || '').slice(0, 10).split('-'); return d ? `${d}.${m}` : ''; };
 
-function AddForm({ onSave, onCancel }) {
+export function AddForm({ onSave, onCancel }) {
   const [form, setForm] = useState({ skill: 'raakimine', said: '', correct: '', context: '', help: 'self', goal: true, ruleId: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -96,7 +96,7 @@ export default function GoalsBlock({ studentId, studentName = '', service, assig
   if (!service || failed) return null;
 
   const add = async (form) => { await service.add(newObservation({ ...form, studentId, user: user || {}, now })); setAdding(false); };
-  const check = (o, result) => service.update(o.id, checkPatch(o, result, { user: user || {}, now }));
+  const check = (o, result) => { const at = nowProp ?? Date.now(); return service.update(o.id, checkPatch(o, result, { user: user || {}, now: at, lesson: dayLesson(at) })); };
   const drop = (o) => service.update(o.id, { goal: false, updatedAt: new Date(now).toISOString() });
   const remove = (o) => (window.confirm?.('Kustutan selle tähelepaneku?') === false ? null : service.remove(o.id));
   const sent = (result) => Promise.all((source?.ids || []).map((id) => {

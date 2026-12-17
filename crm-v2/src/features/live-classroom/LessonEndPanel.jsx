@@ -10,6 +10,7 @@ import { localDay, lessonLinkFor, looseLessonKey } from './lessonLink.js';
 import { calendarStatusOf, markLabel } from './roomAttendance.js';
 import '../vocabulary/vocabulary.css';
 import LessonNoteField from '../calendar/LessonNoteField.jsx';
+import RoomGoals from '../learner/RoomGoals.jsx';
 import { isLessonNoteReady } from '../calendar/lessonNote.js';
 import { DifficultyChips } from '../calendar/MarkAssistParts.jsx';
 import { localDate } from '../../utils/localDate.js';
@@ -27,7 +28,7 @@ export default function LessonEndPanel({
   invitation, user, subject = '', startedAt = '', pages = [], sheets = [], ending = false, onEnd,
   lessonKey: linkedKey, saveHandoff = saveLessonHandoff, attendance = null,
   summaryService = lessonSummariesService, wordsService = studentWordsService, homeworkService = defaultHomework,
-  boardCopies = lessonCopiesService,
+  boardCopies = lessonCopiesService, goalsService = null,
 }) {
   const [note, setNote] = useState('');
   const [words, setWords] = useState([]);
@@ -125,6 +126,7 @@ export default function LessonEndPanel({
               : <button type="button" className="vw-btn" disabled={Boolean(giving) || busy || ending} onClick={() => giveSheet(sheet)}>Anna kodutööks</button>) : null}</li>;
         })}</ul>
       </> : null}
+      {invitation.studentId ? <><h3 className="vw-heading">Eesmärgid</h3><RoomGoals studentId={invitation.studentId} lesson={invitation.id} end {...(goalsService ? { service: goalsService } : {})} /></> : null}
       <h3 className="vw-heading">Uued sõnad ({words.length})</h3>
       {words.length ? <><p className="vw-muted">{words.map((item) => item.word).join(', ')}</p><p className="vw-muted">Õpilane leiab need Sõnavaras kaardipakina „Tund {new Date().toLocaleDateString('et-EE', { day: 'numeric', month: 'short' })}”.</p></> : <p className="vw-muted">Sõnu ei lisatud („Sõnad”).</p>}
       <h3 className="vw-heading">Kodutöö ({homework.length})</h3>

@@ -1,3 +1,12 @@
+## 2026-12-17 — Eesmärgid tunniruumis, üks märge tunni kohta (agent/goals-live-room)
+
+- Main kontrollitud: 2d48a12 (2026-12-17). Haru `agent/goals-live-room`. Ülevaate 2026-12-17 samm 2, omaniku „Делай”.
+- Tehtud: vaheleht „Eesmärgid” õpetaja paneelis (`learner/RoomGoals.jsx`, laisk laadimine `LiveRoom.jsx`-is), samad eesmärgid „Tunni lõpus” (`LessonEndPanel.jsx`); `checkPatch(…, { lesson })` asendab sama tunni märke (idempotentne), `lessonMark`, `dayLesson` (kaardil üks märge päevas); `GoalsBlock` `AddForm` eksporditud; labis `kokkuvote-lab.html?view=room`.
+- „Oskab” jääb 6 päeva vahega (nädal ühe päeva varuga) — `docs/PEDAGOGY_PILOT.md` parandatud.
+- Kontrollid: `vitest run src/features/learner src/features/live-classroom` 73 faili / 467 testi läbi (+ `RoomGoals.test.jsx`); eslint 0 viga; Playwright labis 0 konsooli viga, pildid `docs/review/profiil/10-…`, `11-…` (omaniku masinas).
+- Reeglid, andmeskeem: ei muutunud. Piirang: grupiruumis vahelehte pole.
+- Järgmine ohutu samm: eesmärgi lause Harjutasse („Sinu lause:” kaart).
+
 ## 2026-12-16 — Profiil: parandusel ainult vale sõna läbi kriipsutatud (agent/fix-word-diff)
 
 - Main kontrollitud: 0c776d4 (2026-12-16, release #1756–#1759). Haru `agent/fix-word-diff`. Omanik 2026-12-16: „не все предложение неправильное а лишь одно слово, можно же только его зачеркивать”.

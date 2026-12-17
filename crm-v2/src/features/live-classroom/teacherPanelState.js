@@ -1,4 +1,4 @@
-import { BookOpen, ClipboardCheck, Languages, ListChecks } from 'lucide-react';
+import { BookOpen, ClipboardCheck, Languages, ListChecks, Target } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
 // The state of the teacher's side panel in the lesson room (TeacherSidePanel.jsx): open / folded and the tab, kept in
@@ -8,6 +8,8 @@ export const PANEL_TABS = Object.freeze([
   { id: 'rules', label: 'Reeglid', icon: BookOpen },
   { id: 'plan', label: 'Plaan', icon: ListChecks },
   { id: 'homework', label: 'Kodutöö', icon: ClipboardCheck },
+  // the learner's goals and today's marks (review 2026-12-17): learner/RoomGoals.jsx
+  { id: 'goals', label: 'Eesmärgid', icon: Target },
 ]);
 const TAB_IDS = PANEL_TABS.map((tab) => tab.id);
 const STORE = 'keelesepp.liveTeacherPanel';
