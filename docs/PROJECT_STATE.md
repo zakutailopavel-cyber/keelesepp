@@ -1,3 +1,11 @@
+## 2026-12-17 — V7 B1 moodul 2 „Tervis ja heaolu” (agent/v7-module-02)
+
+- Main kontrollitud: 4fc6981 (2026-12-17). Haru `agent/v7-module-02`. Omaniku korraldus: B1 V7 moodulid 2 ja 3.
+- Tehtud: `admin/course/b1v7/module02.js` (moodul `b1v7-module-02`, tunnid `b1v7-006` „Ma jäin haigeks” (decide), `-007` „Apteegis” (explain), `-008` „Puudumine ja uued ajad” (negotiate), `-009` „Liikumine” (plan), `-010` „Tervisepäev” (present)), registreeritud `courseModules.b1v7.js`. Ühist süžeed ei ole, iga tund on eraldi olukord. Grammatika telg: -ma/-da pärast tegusõnu, juhendi ajamäärused, et/sest, hakkan/käin -ma/-mas, soovitan + -da / ära. 10 pilti `public/textbook-art/b1v7/b1v7-006…010/`, 5 häält `public/audio/b1v7-006…010/` (`tools/v7-audio/clips.mjs`). Rollivahetuse vastused on kaardil B ja lehel „Kodus”. Meditsiinilised andmed on lihtsustatud, õpilasel ja õpetajal märge „õppenäide, mitte meditsiiniline nõuanne”; 1220 hind sõltub paketist; 112 tunnused enne ülesannet.
+- Kontrollid: vitest worksheet-generator + pet + worksheet-studio 3053 läbi (13 vahele); Playwright sheet-lab 5 tundi, 0 viga, telefon 390 px ilma horisontaalse kerimiseta. `qualityBaseline.json`: ainult `b1v7-module-02` struktuursed V7 punktid (nagu moodul 1). Astra: 3 ringi, „принят: да” (c764d28).
+- Andmed, reeglid, functions: ei muutunud. Pärast merge'i: 5 tundi Õppevarasse (create-only) ja lehtede avaldamine.
+- Järgmine ohutu samm: moodul 3 „Teenused ja asjaajamine” (b1v7-011…015).
+
 ## 2026-12-17 — V7 rollikaardid: õpilane saab ainult oma rolli kaardi (agent/v7-role-cards)
 
 - Main kontrollitud: 80ba09e (2026-12-17). Haru `agent/v7-role-cards` (alus PR 1764 `agent/v7-model-lesson`, 9446b7f), draft-PR.
