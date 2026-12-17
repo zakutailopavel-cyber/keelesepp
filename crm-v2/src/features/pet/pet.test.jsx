@@ -120,7 +120,7 @@ describe('pet outfits', () => {
     fireEvent.click(within(wardrobe).getByRole('button', { name: 'Osta Taevas (5 tähte)' }));
     await waitFor(() => expect(repository.updateOutfit).toHaveBeenCalledWith(expect.objectContaining({ owned: ['bg-sky'], wearing: { bg: 'bg-sky' }, spentStars: 5 })));
     expect(await within(wardrobe).findByText('1 tähte')).toBeInTheDocument();
-    expect(container.querySelector('.pet-home__art').innerHTML).toContain('#dbeafe');
+    expect(container.querySelector('.pet-home__art').innerHTML).toContain('#eef1ff');
     await waitFor(() => expect(repository.publish).toHaveBeenLastCalledWith(expect.objectContaining({ pet: expect.objectContaining({ wearing: { bg: 'bg-sky' } }) })));
     fireEvent.click(within(wardrobe).getByRole('button', { name: 'Võta ära: Taevas' }));
     await waitFor(() => expect(repository.updateOutfit).toHaveBeenLastCalledWith(expect.objectContaining({ wearing: {} })));
@@ -147,7 +147,7 @@ describe('PetOverview (teacher, parent)', () => {
     expect(await screen.findByRole('heading', { name: 'Rebu' })).toBeInTheDocument();
     expect(screen.getByText(/1 päev järjest/)).toBeInTheDocument();
     expect(screen.getByText('1 õpitud sõna')).toBeInTheDocument();
-    expect(container.innerHTML).toContain('#f5b301');
+    expect(container.innerHTML).toContain('#3859ff');
   });
 
   it('grows from the same data as the student\'s own page: homework, submitted work and lesson stats too', async () => {

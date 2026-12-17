@@ -153,11 +153,11 @@ describe('petArt + petRoom with a condition', () => {
       expect(petSvg(kind, 'calm', 2, {}, 6)).toContain('class="tear"');
       const eight = petSvg(kind, 'calm', 2, {}, 8);
       expect(eight).toContain('m-happy');
-      expect(eight).toContain('fill="#2563eb"'); // bow tie
+      expect(eight).toContain('fill="#3859ff"'); // bow tie
       const nine = petSvg(kind, 'calm', 3, {}, 9);
       expect(nine).toContain('pet-glow');
       expect(nine).toContain('class="spark');
-      expect(nine).toContain('fill="#f5b301" stroke'); // crown
+      expect(nine).toContain('fill="#3859ff" stroke'); // crown
       expect(nine).toContain('särav');
     }
   });
@@ -172,7 +172,7 @@ describe('petArt + petRoom with a condition', () => {
 
   it('own clothes stay on: no bow tie over a medal, no crown over a hat', () => {
     const svg = petSvg('rebane', 'calm', 3, { neck: 'medal', hat: 'wizard' }, 9);
-    expect(svg).toContain('#6d28d9');
+    expect(svg).toContain('#2a45e0');
     expect(svg).not.toContain('l-15 -8');
   });
 

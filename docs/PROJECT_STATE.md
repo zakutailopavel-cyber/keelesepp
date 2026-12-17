@@ -1,3 +1,13 @@
+## 2026-12-17 — Design 2.0 „B”: õpilase avaleht ja sinised lemmikud (agent/design2-kabinet)
+
+- Main: f600261. Omanik kinnitas 17.12 kujunduse „kabinet B” (Astra soovitus) ja sinised lemmikud. Prototüüp: `proto/design2` (ainult lokaalne).
+- Avaleht: lemmik ja järgmine samm on üks kaart (must kontuur, sinine 3D nupp „Alusta”, „5 sõna ja laused”); selle all õpetaja viimane kommentaar (14 päeva, ainult ülevaadatud tööst, sama tekst, mida õpilane näeb töö juures — uut infot ei avata). Plokk „Praegu õpid”: teema, eesmärk, „Tegid ära: … · õpetaja vaatas töö üle” — töö seotakse ainult ülesande id järgi (mitte pealkirja), õpetaja hinne on tähtsam kui protsent (2 + 80 % ei loe); V7 „Meenuta” vihje vahele jäänud tunni jaoks. Alanud tund: „Tund käib praegu · Sisene tundi”. Nädala tühjad päevad nähtava kontuuriga.
+- Lemmikud (`petArt.js`): kõik 4 liiki ja aksessuaarid ainult sinine/must/valge/hall. Lemmiku tuba (`petRoom.js`) jäi endiseks.
+- Failid: `features/students/{StudentDashboardPage.jsx,topicNow.js(+test),nextStep.js,studentHome.css,StudentDashboardPage.test.jsx}`, `features/pet/{petArt.js,pet.test.jsx,petCondition.test.js}`, `test/tasksLab/main.jsx` (vaated `lemmik`, `&kind=`, `&tund=`, `&viga=`, `&v7=`).
+- Kontroll: vitest students + pet 65 faili / 563 testi läbi; Playwright 390/1440 (avaleht, tund käib, uus, viga, V7, Lemmik × 4 liiki): vigu ja horisontaalset kerimist pole.
+- Andmed, reeglid, functions: ei muutunud.
+- Järgmine ohutu samm: lemmiku tuba samasse paletti (näidis omanikule).
+
 ## 2026-12-17 — „Teated”: uute vastuste arv menüüs (agent/teated-new-answers)
 
 - Main: 2fc3888. Omaniku soov: nagu „Uued kontod”, nii ka „Teated” näitab punase numbriga uusi vastuseid (nõusolek, küsimus, küsimuse vastus, valitud ajad; pelk „Loetud” ei loe), mis tulid pärast seda, kui admin selle teate „Vastused” viimati avas. Kaardil nupul „Vastused +N”.
