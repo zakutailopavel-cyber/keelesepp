@@ -179,7 +179,7 @@ const compare = purpose(teach(B.writing('002_p_compare', 'Võrdle oma kahte vali
   [5, 8], ['odavam', 'kallim', 'lähemal', 'võrreldes', 'küll'], 3), 'Один на один: ученик пишет сам, вы читаете и задаёте один вопрос «Miks?».'), 'Võrdlus läheb kohe kasutusse: paarilisega räägid nende lausete põhjal.');
 
 const defend = purpose(teach({ ...B.speaking('002_p_defend', 'Kaitse oma valikut.',
-  'Rääkige paarikaupa (üksi õppides õpetajaga). Kumbki kaitseb oma valikut 2 minutit. Paariline küsib kaks küsimust. Siis leppige kokku, millist korterit lähete esimesena vaatama ja miks.',
+  'Rääkige paarides. Individuaaltunnis on sinu paariline õpetaja. Kumbki kaitseb oma valikut 2 minutit. Paariline küsib kaks küsimust. Siis leppige kokku, millist korterit lähete esimesena vaatama ja miks.',
   ['Mille sa valisid?', 'Miks see sobib sulle paremini kui teised?', 'Mis on selle pakkumise miinus?'], [120, 240],
   ['Minu arvates …, sest …', 'Võrreldes …-ga on …', 'Küll …, aga …', 'Kas sa mõtlesid ka sellele, et …?']), inLesson: true },
 'Один на один: вы — партнёр; выберите ДРУГОЙ вариант, чем ученик, и защищайте его. Задайте 2 вопроса «Miks …?», «Aga kui …?».'),
@@ -191,7 +191,7 @@ const gap = purpose(teach(block('002_p_gap', 'infogap', 'white', 'g_use', {
   roleA: 'Sa lähed homme korterit vaatama. Helista oma sõbrale (paarilisele) ja küsi, kas ta teab midagi uut sinu valitud majade kohta. Küsi täpsustavaid küsimusi: **mis**, **millal**, **kui kaua**? Kirjuta üles, mida teada said.',
   roleB: 'Sa oled Kadri. Su tuttav elab Ehitajate teel, majas, kus on korter B. **Järgmisel kuul algab majas suur remont. See kestab vähemalt pool aastat. Tööpäeviti kella 8–17 on väga lärmakas.** Ütle alguses ainult: „Mul on üks uudis maja B kohta.” Ülejäänut ütle ainult siis, kui sõber küsib.',
   foundPrompt: 'Kaart A: mida sa teada said? Kirjuta 1–2 lauset.',
-  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Pärast vahetage rollid: B räägib oma valikust.',
+  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Siis küsib B: „Kas see muudab sinu valikut?” Kinnitage või muutke koos oma ühist valikut. Kui õpid üksi, kuula nüüd Kadri häälsõnumit 3. lehelt, pane uudis kirja ja jätka 5. ülesandega.',
 }), 'Один на один: ученик — A, вы — B (Кадри); новость — только в ответ на вопросы.'), 'Infolünk: uus fakt tuleb paariliselt küsimise kaudu, mitte nupuvajutusega.');
 
 const twist = block('002_p_twist', 'twist', 'white', 'g_read', {
@@ -200,7 +200,7 @@ const twist = block('002_p_twist', 'twist', 'white', 'g_read', {
   from: 'Kadri',
   photo: { src: `${ART}/twist.webp`, alt: 'Üheksakorruseline paneelmaja, osa fassaadist on tellingute ja võrguga kaetud.' },
   audio: { src: `${AUDIO}/twist.mp3`, seconds: 21 },
-  text: 'Mis jäi sul tunnis küsimata? Kirjuta see Arturile vastates arvesse.',
+  text: 'Mis jäi sul tunnis küsimata? Võta seda Arturile vastates arvesse.',
   transcript: TWIST,
 });
 
@@ -217,10 +217,10 @@ const change = purpose(block('002_p_change', 'decision', 'blue', 'g_use', {
 
 const analyse = purpose(block('002_p_analyse', 'decision', 'blue', 'g_use', {
   title: 'Kumb põhjendus on tugevam?',
-  instruction: 'Loe kaks põhjendust. Vali tugevam.',
+  instruction: 'Sinu sõber valib keelekursuse aega. Loe tema kaks põhjendust. Vali tugevam.',
   options: [
-    { id: '1', label: '„Valin korteri A, sest see on hea.”' },
-    { id: '2', label: '„Valin korteri A, sest kursusele jõuan 10 minutiga ja ei sõltu hommikustest bussidest. Kuukulu on küll 30 eurot üle minu piiri, aga sõidukulu ei ole.”' },
+    { id: '1', label: '„Valin õhtuse kursuse, sest see on parem.”' },
+    { id: '2', label: '„Valin õhtuse kursuse, sest hommikul töötan kella 8–14 ja õhtul jõuan kursusele 20 minutiga. Õhtul olen küll väsinum, aga kursus on 40 eurot kuus odavam.”' },
   ],
   askBackup: false,
   reasonPrompt: 'Mis on tugevas põhjenduses olemas? Paranda siis oma põhjendust: lisa üks fakt ja üks „küll …, aga …” lause.',
