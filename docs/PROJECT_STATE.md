@@ -9,6 +9,26 @@
 - Käsitsi väravad (omaniku otsene „jah”): reeglite deploy (enne kompileeritud suurus proovi projektis, ~249,7 KB / 256 KB) → DEPLOY_LEDGER → `node vocab-wheel.js --write` → alles siis PR-i ühendamine ja release. Öine käivitus Macis on veel lisamata.
 - Astra ülevaade (18.12, kohalik `ASTRA_REVIEW.md` jagatud kaustas) → P0 parandused samas PR-is, dokument versioon 3: üks kuupäev tunni kohta (kaks tundi ühel päeval = 2), nädalatulbad ja kasvurida samadest teemasõnadest, värskus akna lõpust, 28-päevane soojendus enne kasvu, nimed („uut korduvat teemasõna”, „Õppematerjalides kohatud”, keskel aktiivsed teemasõnad, tasemed ja katvus „Täpsemalt” all), kavatsused „Kontrolli: …” kaaluga 1 kuni õpetaja kinnitab. P1 tegemata (VOCAB_WHEEL.md §7). Kontroll: vitest learner + students 660/660, eslint puhas, node 6/6, py 7/7; ekraanipildid päris B1 andmetel (ainult kohalik).
 - Järgmine ohutu samm: reeglite deploy (proovi projektis kompileerub, ≤ ~250 KB) omaniku otsese „jah” peale; seejärel kuivkäivitus kõigile ja `--write`.
+## 2026-12-18 — V7 lehe mootori parandused: telefon, A4, „kuula üks kord”, õpetaja ekraan (agent/v7-engine-fixes)
+
+- **Valmis 18.12:** PR 1791 ühendatud (main `eebc457`), release `7512e3d` edukas. CI `sheet-layout` leidis telefonis graafiku loendi 21–51 px laiuse ületuse — parandatud (tulbad kahanevad, väärtused murduvad), layout 46/46 roheline.
+- Õppevara: b1v7 001–020 (60 lehte) värskest main-ist: dry-run 19 erinevat, manualEditsOverwritten 0 → APPLY=1 → uuesti 60 same. Uus kuupäev on 19 muutunud lehel (vastuste lehevahetus, 002 ja 010 Avasta). Avaldusskript võrdleb nüüd ka `pageBreakBefore`-t.
+
+- Main: `0b6033d` (18.12). Ainult mootor, `b1v7/finish.js` ja kaks b1v7 paigutuse rida; prod-andmeid ei muudetud enne ühendamist.
+- Telefon: V7 plokkide `small` 13 px; marsruudikaart — suured tähed nõelte peal + kohtade loend kaardi all, minutid ainult marsruudiloendis (6–9,8 px sildid kadusid, „A · Tartu m” ei lõigu); `chart` (tulbad/joon) telefonis tulpade loendina `.ws-chart-list`, alates 560 px SVG.
+- A4: peidetud mõõtekoopia `.ws-measure` venitas trükki → tühi viimane leht (sheet.css print, kõrgus 0); vastuste plokk ei alusta enam sunnitud lehte (`finish.js`); 002 kuulutuste lehevahetus ja 010 Avasta dekoratiivne foto eemaldatud. Lehti: 001 2/3/1, 002 3/3/2, 005 2/3/1, 010 1/3/1.
+- Kuulamine: `chat` häälsõnum (`plays` või „üks kord” `listenFor`-is) ja `examlisten`, mille juhises „Kuula … üks kord”, mängivad õppijale ühe korra, pausita; õpetajal vabalt.
+- Õpetaja ekraan: `twist` ja `infogap` kaart B on kinni, kuni õpetaja avab (tema klõps ei kirjutu õpilase vastusesse); kontrollitud lehel ja võtmes nähtav.
+- b2v7 soovid: `chat.title` nähtav; `WRITING_GENRES.poolametlik`; `MODULE.continueNumbers` (Otsusta jätkab Vali numbreid, `meta.taskStart`, `numberDoc`); valikuvastused `aria-pressed` (paberil ring/kast on õige, robot ei loe neid enam nuppudeks). `planning` 2 veerus jääb (kujundus).
+- `tools/v7-review/review.mjs`: uued `clipped`, `replay`; `emptyPage` loeb ka viimase lehe (keskmine < 15 %, viimane < 5 %). `docs/V7_LESSONS_LEARNED.md` read 16, 17, 23, 25–28; `docs/V7_BLOCKS.md`.
+- Omanik lubas 18.12 PR-i lõpetada (paus oli vahepeal).
+- Kontrollid enne peatamist: vitest worksheet-generator + worksheet-studio 2990/2990 roheline (enne `origin/main` 0b6033d ühendamist ja enne õpetaja ekraani muudatust); review.mjs b1v7-001…015 puhas (004 practice tühi leht = HMR-i taaslaadimine jooksu ajal, kordamata); b2v7-001…005 (PR 1784 haru proovina): väikest teksti, lõikamist ega korduskuulamist ei leitud. Pärast main-i ühendamist (016–020) ja õpetaja ekraani muudatust ei ole täisjooksu ega review'd lõpuni nähtud.
+- review.mjs b1v7-004, 016–020 (pärast main-i ühendamist ja õpetaja ekraani muudatust): kõik 18 lehte puhtad (004 2/3/1; 016 3/3/1; 017 3/3/1; 018 2/4/2; 019 2/3/1; 020 3/3/3).
+- vitest worksheet-generator + worksheet-studio pärast kõiki muudatusi: 3004 passed, 13 skipped, 0 failed.
+- didakt (üks ülevaatus, ekraanipildid telefon/A4/õpetaja ekraan): blokeerivaid probleeme ei ole; parandatud tema märgitud häälsõnumi kestus „0:19” telefonis (murdus veergu) ja kinnise kaardi B serv.
+- Pooleli: (1) —; (2) didakt'i ekraanipiltide ülevaatus; (3) CI roheline → chain3; (4) b1v7 001–020 uuesti avaldada värske kuupäevaga.
+- Piirangud: b2v7 `examListen` vaikimisi `plays = 2` — sisuagent kirjutab juhisesse „üks kord” või annab `plays`; `continueNumbers` lülitab sisse b2v7 moodul ise.
+- Järgmine ohutu samm: kui omanik paus lõpetab — käivitada `cd crm-v2 && npx vitest run src/features/worksheet-generator src/features/worksheet-studio` ja `node tools/v7-review/review.mjs b1v7-004 b1v7-016 … b1v7-020`, siis PR valmis.
 
 ## 2026-12-18 — Kavatsuste panga markersõnad (agent/intent-markers)
 

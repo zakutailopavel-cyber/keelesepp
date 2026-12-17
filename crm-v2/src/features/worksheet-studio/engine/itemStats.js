@@ -8,7 +8,7 @@
 // given (assignment.worksheetDoc): the stored errorLog keeps only the first 20 mistakes and no right answers.
 // Privacy: a report holds only counts and course text. A learner's own answer is shown only when at least
 // `minStudents` different learners gave it, cut to `maxAnswer` characters; no names, ids or private sheets.
-import { BLOCKS, numberTasks, scoreDocument } from './registry.js';
+import { BLOCKS, numberDoc, scoreDocument } from './registry.js';
 import { answerKeyOf } from './answerKey.js';
 import { expectedAnswer, givenAnswer } from './errorText.js';
 import { itemFor } from './mistakes.js';
@@ -41,7 +41,7 @@ export function assignmentItems(doc, answers = {}) {
   if (!doc?.blocks?.length) return [];
   const { perBlock, skipped } = scoreDocument(doc, answers || {});
   const left = new Set(skipped.map((s) => s.id));
-  const nums = numberTasks(doc.blocks);
+  const nums = numberDoc(doc);
   const keyById = Object.fromEntries(answerKeyOf(doc).map((t) => [t.id, t]));
   const out = [];
   for (const block of doc.blocks) {
