@@ -19,6 +19,39 @@
 - Teine ring (retsensent „принят: нет”, 6 punkti): 005→006 loobumise haru („Mul ei ole vahetust”), 008 kalender ühemõtteline (hambaarst E 18.00, sõidutund T 7.30), uudised ei avaldu enne aega (010 kuulaja küsimus, 013 LT-42 ainult küsimise peale, 015 sõbra repliik ainult partnerile), 014 üks võti (2 / 4 / 11 päeva) + `014_p_again` uus kõne, sisendid 011–015 (`012_d_recall`, `014_d_recall`, `011_d_nolesson`), `planning` väljad eraldi ridadena, 009 võti 45 + 30 min.
 - Uus: `docs/V7_LESSON_CHECKLIST.md` (autori enesekontroll enne retsensiooni) ja V7 väravad `course.test.js`-is (vahelejäänud tunni plokk, riba `NNN_p_carry` pärast paaritööd ja uudist, twist mitte esimesel lehel ega enne infogap'i). Vitest 2066 passed / 13 skipped.
 - Järgmine samm: automaatne ülekanne salvestuskihis (Astra samm 4): kinnitatud väljade hetktõmmis õpilase, kursuse läbimise, tunni ja katse kaupa; „Võrdle oma vastusega” pärast iseseisvat vastust.
+## 2026-12-18 — „Tund praegu”, etapp 1: tunni samm, taimer ja „Valmis → edasi” Live Classroomis (agent/tund-praegu)
+
+- Main: `9f72754` (17.12). Omanik kinnitas makett 1 („Tund praegu”, `system-asset/1-tund-praegu.html`, PLAN.md etapp 1).
+- Õpetaja paneelis uus esimene vahekaart **„Praegu”** (telefonis „Tunniplaan” sahtli peal „Tund praegu”): sammude riba, „Samm 2 / 7 · tunnis 13 min”, „Plaanis 90 min · graafikus / N min maas”, must kaart praeguse sammuga (Tee / Ütle / Oota / Siis — ainult olemasolevad väljad), sammu taimer mm:ss / plaan koos ribaga, „Valmis → <järgmine> (N min)”, „Järgmisena”, „Aega jääb vähe?” (`teacherPage.short`), „Tunni tüüpvead” (`teacherPage.errors`). Õpilane paneeli ei näe.
+- Sammud ja minutid: tunni oma minutiplaan `meta.teacherPage.plan` (read „7–22: Avasta — …”); avatud lehe leht enne, siis toa teised lehed. Kalendri tunni pikkus ≠ plaani summa → sammud skaleeritakse tunni pikkusele. Plaanita tund: vahekaarti pole, kõik nagu enne (üldplaan 5/15/20/15/5).
+- Andmed: uusi välju, kogusid ega reegleid pole. Kell = olemasolev `liveLessonPlans/{roomKey}` (id, label, minutes, spentMs); sammude tekstid tulevad igal korral lehelt, ei salvestata. Kui toas on juba teine plaan, näitab „Praegu” nuppu „Kasuta tunni minutiplaani”.
+- Edasine sisuformaat on juba loetav: samm objektina `{ from, to | minutes, label, do, say, wait, then, silent: [...], error }` — siis ilmuvad „Ütle”, „Oota”, nupp „Õpilane vaikib” (redel) ja sammu tüüpviga. Praegustes V7 tundides neid välju veel pole (etapp 3/4 sisu).
+- Failid: `live-classroom/{teacherPlanSteps.js (+test), NowPanel.jsx (+test), nowPanel.css, LiveRoom.jsx, TeacherSidePanel.jsx, teacherPanelState.js, teacherSidePanel.css}` (vahekaardid kerivad külg-suunas, kehal `minmax(0, 1fr)`).
+- Kontroll: vitest live-classroom + worksheet-studio 1176/1178 (2 kukkunut — `WorksheetStudioPage`, `freeStudio` — on puutumata failides, vt PR); uued testid 13/13; eslint muudetud failides 0 viga; ekraanipildid 1440 ja 390 px testandmetega (väljamõeldud tunniplaan) — horisontaalset ülevoolu pole.
+- Tegemata (järgmine PR): reaktsiooninupud „vaikib / viga / sai kiiresti hakkama” sisuga redeliga ja üks eesmärgi märge olemasolevasse `learnerObservations`-isse (maketis 1 polnud eesmärgi märget; redeli sisu puudub tundides).
+- Järgmine ohutu samm: üks päris V7 tund testõpilasega läbi „Praegu” vahekaardi (uus õpetaja 5 min ettevalmistusega) ja märkused enne etappi 3.
+
+## 2026-12-17 — Uus kursus „B2 V7 pilot · B1 → B2” registreeritud (agent/v7-b2-setup)
+
+- Main: `8abc730` (17.12). Kursuse võti `b2v7`, curriculumId `est-b2-v7-pilot`, kaust `admin/course/b2v7/` (tühi).
+- Muudetud: `courseSheet.js` (COURSES.b2v7), `courseLoaders.js` (laadija + `PENDING_COURSES = ['b2v7']`), `registry.js`,
+  uus `courseModules.b2v7.js` (`MODULES = []`), `noDictation.test.js` (b2v7 ilma diktaadita).
+- Kontroll: `npx vitest run src/features/worksheet-generator/admin/course` — 1560 läbi.
+- Järgmine samm: kursuse kaart (moodulid, teemad, grammatikatelg) Astrale; siis moodul 1 eraldi PR-is, mis eemaldab
+  `b2v7` `PENDING_COURSES`-ist.
+
+## 2026-12-17 — V7 süsteem: PLAYBOOK, õppetunnid, pildikontroll, arvutatud võtmed (agent/v7-system)
+
+- Main: 69e142e. Omanik: „подгони всю систему под V7 … чтобы уроки делались максимально качественно и без глупых ошибок”; hiljem „teeme kõik” (paus tühistatud, 4 kursust paralleelselt).
+- `docs/V7_LESSON_PLAYBOOK.md` — **ainus sissepääs** V7 autorile (samm 0–13, iga samm „Valmis, kui …”, paralleelse töö reeglid, tehniline moodul); `AGENTS.md` viitab sellele.
+- `docs/V7_LESSON_CHECKLIST.md` (PR 1774 versioon + Astra märkused: kõik päris id-d, meenutatav fakt, uudis ei pea otsust muutma, piirjuhud, andmekuju, masinakontrolli piirid). PR 1774 võtab konflikti korral `main`-i versiooni.
+- `docs/V7_LESSONS_LEARNED.md` — 22 vea liiki 17.12-st (liik → reegel → kuidas püütakse → staatus) + protsess „uus liik = reegel + kontroll + näide”.
+- `docs/V7_SYSTEM_AUDIT.md` — 12 lõhet standardi ja koodi vahel (kõige suuremad: otsuste automaatne ülekanne puudub; telefonis kaardi sildid ~6 px ja abitekstid 10–11 px; tühjad A4 leheküljed).
+- `tools/v7-review/review.mjs` (+ `pdf2png.swift`): käivitab lehelabori, teeb ekraan 1000 / telefon 390 / päris A4 trükk (PDF + PNG) pildid ja leiab `hscroll`, `smallText`, `overlap`, `printUi`, `leak`, `emptyPage`, `console`. 001 + 005: 0 kerimist, 0 nuppu trükis, 0 lekkimist; 005 Vali A4 lk 2 13 %; väike tekst telefonis.
+- `admin/course/v7Keys.js` (+ 11 testi): summad, eelarve, puudujääk, eurod, kellaajad, nädala ajavahe, „enne kella 12”, kuupäevad, `branchTable` (iga haru × stsenaarium) → `keyLine` / `calcRows` / `byBranch`. Olemasolevatesse moodulitesse ei ehitatud.
+- Vanad V7 dokumendid: bänner „sissepääs on PLAYBOOK”, aegunud laused märgitud „AEGUNUD” (paus, Õppevara luba, rollikaardid paberil).
+- Kontroll: värske agent planeeris PLAYBOOKi järgi tunni b1v7-016 (ainult plaan); 19 lünka → parandatud PLAYBOOKis (tegelased ja hääled, kus fakt luuakse, „ei tea veel” variant, piltide stiil V7-s, arvud häälsõnumis sõnadega, plokkide kohad, tehniline moodul). vitest worksheet-generator — vt PR.
+- Järgmine ohutu samm: UI parandab auditi #2 (telefoni tekst ja kaardi sildid) pärast PR 1774 ühendamist.
 
 ## 2026-12-17 — V7 B1 tund 001 „Avasta” järjekord (agent/v7-001-avasta)
 
