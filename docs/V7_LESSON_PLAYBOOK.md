@@ -1,0 +1,264 @@
+# V7 tunni tegemise juhend (PLAYBOOK) — ainus sissepääs
+
+**Kellele:** igale inimesele või agendile, kes kirjutab, parandab või avaldab V7 tunde (kursus `b1v7`, hiljem teised V7
+kursused). Kehtib 2026-12-17 seisuga. See fail on **kohustuslik sissepääs** (`AGENTS.md`); teised V7 failid on tema
+lisad. Kui mõni teine fail ütleb teisiti, kehtib see fail, ja vastuolu tuleb parandada.
+
+**Miks see fail on:** 17.12 läks tund 001 tundi segase järjekorraga (kaart, foto, häälsõnum ja küsimus olid
+segamini), sest visuaali hinnati koodi järgi, mitte piltide järgi. Iga samm siin lõpeb kontrollitava tingimusega
+**„Valmis, kui …”**. Kui tingimus ei ole täidetud, järgmise sammu juurde ei minda.
+
+| Samm | Mida teed | Põhjalikum fail |
+|---|---|---|
+| 0 | Loe, kontrolli seisu, ava haru | see fail, `docs/PROJECT_STATE.md` |
+| 1 | Mooduli plaan: otsuste ahel, harud, andmed | `V7_PILOT.md` (moodul 1 näide) |
+| 2 | Tunni plaan lõpust alguseni | omaniku standard (allpool) |
+| 3 | Leht 1 „Vali” (Meenuta, Avasta, Märka) | `V7_BLOCKS.md` |
+| 4 | Leht 2 „Otsusta” (Harjuta, Kasuta, uudis, otsus, Analüüsi) | `V7_BLOCKS.md` |
+| 5 | Leht 3 „Kodus” (ülekanne ilma näidiseta) | — |
+| 6 | Võti kõigi harude jaoks | — |
+| 7 | Eesti keel B1 | `CEFR_A2_B1_LEARNING_STANDARD.md` |
+| 8 | Pildid ja heli | `TEXTBOOK_ART_BIBLE.md`, `LESSON_SCENE_STANDARD.md` |
+| 9 | Telefon, ekraan, A4, andmekuju | — |
+| 10 | Enesekontroll: kontrollnimekiri, testid, `review.mjs` | `V7_LESSON_CHECKLIST.md`, `V7_LESSONS_LEARNED.md` |
+| 11 | Retsensioon piltide järgi (didakt + Astra) | — |
+| 12 | Ühendamine ja avaldamine Õppevarasse uue kuupäevaga | `PROJECT_STATE.md` |
+| 13 | Uus vea liik → reegel + kontroll + näide | `V7_LESSONS_LEARNED.md` |
+
+---
+
+## 0. Enne alustamist
+
+1. Loe: see fail; `docs/V7_LESSON_CHECKLIST.md` (autori kontrollnimekiri, iga punkt on tulnud päris veast; kuni PR 1774
+   pole ühendatud, on see harus: `git show origin/agent/v7-quality-8:docs/V7_LESSON_CHECKLIST.md`);
+   `docs/V7_LESSONS_LEARNED.md` (vigade liigid ja kuidas neid püütakse); `docs/V7_BLOCKS.md` (plokkide andmeleping);
+   `docs/V7_PILOT.md` (mooduli 1 otsuste ahel). Omaniku metoodika ja visuaalne standard:
+   „KeeleSepp V7 Methodology Visual Standard” (omaniku dokument, vene keeles; olulisim on peatükkides 02–05, 09, 12
+   ja on selles failis kokku võetud).
+2. Kontrolli GitHubis värsket `main`-i ja avatud PR-e (`gh pr list`). Ära muuda faili, mida avatud PR parajasti muudab
+   (eriti `admin/course/b1v7/moduleNN.js`, `engine/blocks/v7.jsx`, `course.test.js`).
+3. **Uued moodulid on omaniku otsusel pausil (17.12).** Uut moodulit ei alustata ilma omaniku uue loata; parandused ja
+   piloodi ettevalmistus jätkuvad.
+4. Haru `agent/<lühike-nimi>` värskest `origin/main`-ist, eraldi worktree.
+
+**Valmis, kui:** oled lugenud viit faili; tead, millised failid on avatud PR-ides; sul on oma haru; uue mooduli puhul on
+sul omaniku luba kirjas (vestluses või `PROJECT_STATE.md`-s).
+
+## 1. Mooduli plaan: otsused, ülekanded, harud, andmed
+
+V7 põhimõte: **õppija on kangelane.** Tema otsus ühes tunnis on järgmise tunni sisend. Seepärast planeeritakse moodul
+enne tundi, mitte tund-tunni järel.
+
+1. Kirjuta mooduli tabel (vt `V7_PILOT.md` „Viie tunni seosed”):
+
+   | Tund | Sisend eelmisest | Kus õpilane loob fakti (ploki id) | Kinnine info (kaart B / uudis) | Väljund järgmisse (ploki id) | Kus järgmine tund seda kasutab (ploki id) |
+   |---|---|---|---|---|---|
+
+2. **Kõik harud.** Iga otsuse kõik variandid (päris id-d: A/B/C, K/R/M, E jne, ka „ei tea veel”, loobumine,
+   „ei võta lisatööd”) peavad viima tehtava ülesandeni järgmises tunnis. Näide vigast: tund 005 → 006 eeldas, et
+   õpilane võttis lisatöö; kes ei võtnud, sel polnud tunnis 006 „vahetust”, millest rääkida. Parandus: 006 küsib
+   „Kui sa ei tööta, kirjuta „Mul ei ole vahetust”” ja mõlemad harud annavad punkte.
+3. **Vahelejäänud tund.** Igal tunnil peale esimese on plokk `NNN_d_nolesson` („Kui tundi N ei olnud.”, `printSteps: true`)
+   valmis algandmetega, millega saab tunni teha.
+4. **Fakt, mida õpilasel ei pruugi olla, ei ole meenutamise küsimus.** Kui järgmine tund küsib „Millal on kaart valmis?”,
+   peab eelmine tund seda fakti õpilasele andma (kaardil, võtmes, ribal „Minu otsus → järgmine tund”).
+5. **Üks andmeallikas.** Hinnad, ajad, minutid, aadressid on moodulifaili alguses konstantides (näide `OFFERS` failis
+   `b1v7/module01.js`): kuulutus, kaart, arvutus ja võti loevad samast kohast. Arv ei tohi olla kirjutatud kahte kohta.
+6. Püsitegelased (moodul 1: Kadri — sõber, Artur — nõbu, üürileandjad Liis, Margus, Helen) toovad uudiseid. **Lugu
+   ainult kohati:** omanik ei taha kõike ühe tegelase loona (mälu „b1b2-less-story”).
+7. Automaatset otsuste ülekannet platvorm veel ei tee (`decision.carry` on silt, mitte andmete ülekanne). Kuni see on
+   nii, algab iga tund „Meenuta” jaamaga peast ja ribaga „Minu otsus → järgmine tund” eelmise tunni lõpus.
+
+**Valmis, kui:** tabel on täidetud iga tunni kohta; iga haru (ka loobumine ja vahelejäänud tund) on läbi mängitud ja
+viib tehtava ülesandeni; kõik arvud on konstantides; iga fakt, mida hiljem meenutatakse, on enne loodud.
+
+## 2. Tunni plaan lõpust alguseni
+
+1. **Alusta viimasest iseseisvast repliigist.** Mida õppija peab tunni lõpus ilma näidiseta suutma? Kontrollitav eesmärk
+   („soovitab kahest korterist ühe, põhjendab hinna ja sõiduajaga, küsib omanikult puuduvat infot”), mitte „läbida
+   tingiv kõneviis”. Keeleline fookus (nt `kust/kuhu/kus`, `kuigi`, `võiksime`) on teenistuses.
+2. **Neli küsimust õppija suuga** iga ülesande kohta: Mida ma teen? Millega töötan? Mis peab välja tulema? Kuidas ma
+   tean, et olen valmis?
+3. **Integratsiooni test:** sulge üks allikas (kuulutus, kaart, häälsõnum, partneri kaart). Kas õppija saab sama täieliku
+   vastuse? Kui jah — allikas on ülearune: tee sõltuvus päris või märgi allikas valikuliseks.
+4. **Ajaraam (90 min, õpetaja lehe jaamad):** Meenuta 7 · Avasta 15 · Märka 8 · Harjuta 12 · Kasuta 30 ·
+   Analüüsi + Kontrolli 18. 45 minuti tee on õpetaja lehel („Если 45 минут”). Ajapuuduse korral vähenda allikaid või
+   drilli, mitte iseseisvat katset ega kontrolli.
+5. **Kolm lehte:** 1 **Vali** (`discover`) · 2 **Otsusta** (`practice`) · 3 **Kodus** (`transfer`). Õpetaja leht
+   (`teacherPage`, vene keeles) on tunni võtmes: `hook`, `sources`, minutid, kaart B, uudis, vastused.
+
+**Valmis, kui:** tunni eesmärk on üks kontrollitav lause; iga ülesande neli vastust on kirjas õpetaja lehel
+(`purpose`); iga allika sulgemine muudab lahendust; minutid annavad kokku 90.
+
+## 3. Leht 1 „Vali”: Meenuta → Avasta → Märka
+
+**Meenuta (7 min).** Juhis: „Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega.” Eelmise
+tunni plaani ei näidata enne vastust. Kõrval `NNN_d_nolesson` (samm 1.3).
+
+**Avasta (15 min) — kindel järjekord** (viga 001, 17.12):
+1. **eesmärk** ühe lausega enne esimest allikat („Aita Maril ja Arturil valida elukoht. Kas sama linnaosa võiks sobida
+   mõlemale?”);
+2. **materjal rühmiti**: kaart + fotod faktidega koos; häälsõnumid kõrvuti, igaühe ees küsimus (`listenFor`);
+3. **ülesanne ja selle kõrval Abi** (`hints`); Abi nimetab ainult neid inimesi, kes on kõrvalolevas ülesandes;
+4. **suuline arutelu enne tabelit**: „Arutage paaris või õpetajaga …, siis kirjuta.”
+
+| Halb (001 enne 17.12) | Hea (001 pärast PR 1777) |
+|---|---|
+| kaart → Mari häälsõnum → foto → Artur → Abi → alles siis küsimus, kellele ja miks valime | eesmärk → kaart + fotod → kaks häälsõnumit kõrvuti, küsimused ees → ülesanne, Abi selle all → „Arutage, siis kirjuta” |
+| üks õige linnaosa kummalegi | „Mõlemad võivad valida Mustamäe”; võti aktsepteerib põhjendatud tingimuslikku otsust ja küsimust „Kus Mari töötab?” |
+
+**Märka (8 min).** Kõigepealt vaatlusküsimus kahe lausega („Kus on põhjus ja kus tagajärg?”), siis õpilase oma sõnastus;
+reegel ja vene keel ainult `hints` all („Reegel, kui vaja”). Ära anna mustrit, mis dikteerib lõpu („…-sse / -le” pärast
+näidet „kesklinna” — viga 001). Üks vastandus ploki kohta.
+
+**Valmis, kui:** õpilase ekraanil enne esimest allikat on loetav, kellele ja miks ta otsustab; iga häälsõnumi ees on
+küsimus; Abi on oma ülesande all ja räägib samadest inimestest; enne kirjutamist on suuline samm; Märka küsib enne
+reeglit.
+
+## 4. Leht 2 „Otsusta”: Harjuta → Kasuta → uudis → otsus → Analüüsi
+
+1. **Harjuta (12 min)** — arvutus (`calc`) või küsimused, mis valmistavad ette Kasuta. Juhis ütleb valemi ja mida arvesse
+   ei võeta („Arvesta praegu ainult üüri ja kõrvalkuludega”). Kui õpilane valib summa vahemikust, ütle, millise
+   („Vali hinnavahemikust üks üürisumma … Kasuta võrdluseks sama üürisummat.”).
+2. **Kasuta (30 min) — infolünk** (`infogap`): kaart A õpilasel, kaart B partneril või õpetajal. **Rolli B numbrid ei ole
+   rolli A kaardil.** Rolli kaart annab vastuse ainult küsimise peale; võti ütleb, mida arvestada, kui ei küsitud.
+   Paaritöö juurde `teach(...)` märkus individuaaltunniks (õpetaja mängib B-d).
+3. **Uudis** (`twist`) **ei tule enne aega**: mitte esimesel lehel, mitte enne paaritööd. Uut infot ei reeda ka pealkirjad,
+   fotoallkirjad, kriteeriumid ega võtme read, mida õpilane näeb enne uudist. Uudis ei **nõua** otsuse muutmist:
+   kontrollitakse, kas õpilane mõistis tagajärge; põhjendatud „jään oma otsuse juurde” saab täispunktid (viga 009, 015).
+4. **Otsus** (`decision`): põhi- ja varuvalik + põhjendus; `reasonPrompt` küsib asju, mis on igal harul olemas.
+5. **Riba „Minu otsus → järgmine tund”** (`NNN_p_carry`) pärast paaritööd ja uudist: mida õpilane kirjutab üles ja mida
+   järgmine tund küsib. Kui otsus valmib kodus, ütle ribal, mida pärast kodutööd lisada.
+6. **Analüüsi + Kontrolli (18 min)**: kaks lahendust teisel teemal võrdlemiseks; uus inimene 2 min ilma paberita;
+   kriteeriumid (`criteria`) 0/1/2 + „pole andmeid” (ei ole null). Kriteerium annab punkti **iga põhjendatud otsuse**
+   eest (ka ootamine, loobumine, edasilükkamine); 1 punkt osalise tulemuse eest, kui on vähemalt üks tehtav samm.
+7. Kõnelemise ajad: lühike vahetus 30–60 s; lühendatud kõne ~90 s (taimer sama vahemikuga); kaitse 120–240 s.
+
+**Valmis, kui:** A kaardil ei ole ühtegi B numbrit; uudis on pärast paaritööd ja seda ei reeda miski enne; iga haru
+saab kriteeriumides maksimumi, kui see on põhjendatud; riba on pärast paaritööd ja uudist.
+
+## 5. Leht 3 „Kodus”: ülekanne ilma näidiseta
+
+- Uus olukord, uus inimene (Oleg, Mari, Ivan …), sama oskus. Näidist ei ole.
+- Info, mida tunnis andis partner, on kodus `printSteps: true` abis („iseseisvaks õppimiseks ja kontrolliks”) — kasutada
+  pärast oma katset.
+- Kirjutamisülesanne: adressaat, eesmärk, sõnade arv, mida lisada (näide 001: „Vasta Kadrile 40–60 sõnaga. Kirjuta,
+  kuhu tahaksid kolida ja miks. Kui sa pole veel otsustanud, selgita, mille vahel valid …”). Ka „ei tea veel” peab olema
+  võimalik vastus.
+- Harjuta (äpp) kordab **ainult toimunud tundide** sõnu ja grammatikat, mitte ette (mälu „harjuta-review-only”).
+
+**Valmis, kui:** ülesanne on uues olukorras; seda saab teha ilma tunni partnerita; iga harust tulnud õpilane saab
+kirjutada ausa vastuse.
+
+## 6. Võti: üks tulemus kolmes kohas, kõik harud läbi arvutatud
+
+1. Võti on kolmes kohas ja annab sama tulemuse: õpilase leht (`answersAtHome`), õpetaja leht (`sources`, `hook`) ja
+   `EXPLAIN`. Arvud tulevad konstantidest (samm 1.5).
+2. **Arvuta iga haru ja iga variant läbi** (A/B/C, allahindlusega ja ilma, enne ja pärast uudist, vahelejäänud tunniga).
+   Kirjuta `sources`-i valem ja tulemus („A 480 + 100 + 15 = 595 €”).
+3. **Piirjuhud**: „enne kella 12” — kas 11.59 ja 12.00; kuupäeva arvestus esmaspäeva kell 8.00-st jne. (viga 008:
+   „hambaarst samal päeval” lubas 34 h asemel 10 h ja 20 € võis põhjendatult maha võtta).
+4. Avatud ülesandel ei ole üht õiget vastust: kriteeriumid, mitu lubatud lahendust ja üks vaieldav näide õpetajale.
+   Ära esita vaba vastust kui ühe võtmega küsimust.
+
+**Valmis, kui:** iga arv võtmes on tuletatav konstantidest; iga haru tulemus on `sources`-is kirjas; kolm kohta ütlevad
+sama; piirjuhud on lahendatud juhises endas.
+
+## 7. Eesti keel B1
+
+- Juhis ≤ ~25 sõna. Pikk loetelu → mitu lühikest küsimust (viga 012, 013).
+- **Kuupäev ja kellaaeg on ühemõttelised**: päev + kellaaeg („esmaspäeval kell 18.00”), mitte „samal päeval”, „hiljem”.
+- Sõnade täpsus: „valmis” ≠ „kätte” (015); tõend ≠ aeg arsti juures; ravimi toimeaine, tõendi andja, tähtajad, riigilõiv —
+  õppenäide märgitud kui õppenäide (`Õppematerjal`).
+- Tekstid on taseme jaoks kohandatud; fakte ei pea päriselt kontrollima (mälu „adapted-texts-no-fact-check”), aga
+  mooduli sees peavad nad olema järjekindlad.
+- Õpilase tekst eesti keeles; õpetaja leht vene keeles.
+
+**Valmis, kui:** ükski juhis ei ületa ~25 sõna ilma põhjuseta; igal ajal on päev ja kellaaeg; arvud ja nimed on kõigis
+plokkides samad.
+
+## 8. Pildid ja heli
+
+- Igal pildil on vastus küsimusele „Mida õpilane selle detaili tõttu teeb?” (tramm akna all = müra; ühisköök = jagamine).
+  Kui pildi võib ära võtta ilma tööd muutmata — võta ära või asenda tabeli, ajajoone või skeemiga.
+- Kontrollitavad arvud (hind, kellaaeg, number) on tekstina, mitte pildis. Väljamõeldud kuulutusel silt
+  „Õppematerjal: kuulutused on väljamõeldud.”
+- Stiil ja värvid: `docs/TEXTBOOK_ART_BIBLE.md`; **saidi värvid on sinine / must / valge** (omaniku otsus; omaniku
+  standardi roheline proovipalett `#135C55` V7-s ei kehti). Fotod `crm-v2/public/textbook-art/b1v7/<lessonId>/`,
+  päris inimesi ei ole.
+- Häälsõnumid: `tools/v7-audio/clips.mjs` + `build.mjs` (TartuNLP Neurokõne) → `crm-v2/public/audio/<lessonId>/`. Tekst
+  moodulifailis ja `clips.mjs`-is on sõna-sõnalt sama. Ekraanil on tekst nupu „Näita teksti” taga (ka õpetajal),
+  paberil ei trükita (õpetaja loeb).
+
+**Valmis, kui:** igal pildil on funktsioon kirjas (`alt` + õpetaja lehel); arvud on tekstina; heli tekst = moodulifaili
+tekst.
+
+## 9. Telefon, ekraan, A4 ja andmekuju
+
+- `planning`: **üks tekstiväli rea kohta.** Kaldkriips sildis ei tee veerge; iga eraldi vastus (enne/pärast, jah/ei, iga
+  päev) on eraldi rida (viga 009, 012).
+- Paberil: nupud, mängijad, XP, „Ava” kaardid ei trüki; Abi = üks rida; uudis on õpetaja kaart. Kirjutamiseks piisavalt
+  ridu (100–120 sõna ≈ 16–20 rida). Ei ole peaaegu tühje lehekülgi ega pooltühje ridu (001 Kodus, 005 Vali lk 2).
+- Telefonis 390 px: horisontaalset kerimist ei ole; tekst ≥ 12 px (standard: põhitekst ≥ 16 px); kaardi sildid peavad
+  olema loetavad (kaart joonistub `viewBox` 0–100 — sildid kahanevad, kontrolli pildilt).
+- **Firestore ei salvesta massiivi massiivis.** Paar = `{ label, value }`, mitte `[label, value]` (viga 002: „Nested
+  arrays are not supported” määramisel). Test `admin/course/firestoreShape.test.js`.
+
+**Valmis, kui:** `review.mjs` (samm 10) ei leia `hscroll`, `printUi`, `leak`, `emptyPage` ega `console` vigu ning oled iga
+`smallText` / `overlap` leiu pildilt üle vaadanud; `firestoreShape.test.js` on roheline.
+
+## 10. Enesekontroll
+
+1. Käi läbi `docs/V7_LESSON_CHECKLIST.md` (iga punkt; ✅ punktid kontrollib test, ülejäänud sina).
+2. Testid: `cd crm-v2 && npx vitest run src/features/worksheet-generator` — roheline (V7 väravad `course.test.js`-is,
+   kvaliteedibaas, `firestoreShape.test.js`). Uue V7 vea liigi puhul vt samm 13.
+3. **Pildid:** `node tools/v7-review/review.mjs b1v7-NNN [b1v7-MMM …]` (kaustas repo juur; vajab `cd e2e && npm ci` ja
+   Playwrighti Chromiumi; macOS-is teeb A4 piltideks `swift`). Teeb igast lehest: õpetaja ekraan 1000 px, õpilase
+   telefon 390 px, päris A4 trükk (PDF + iga lehekülg PNG-na), lõigud ≤ 2400 px, ja `report.md` / `report.json`.
+4. **Vaata iga pilt ise läbi** õpetajana tunni järjekorras: kas kõik vajalik on ülesande kõrval; kas vastused või
+   häälsõnumi tekst ei paista ette; kas sildid ei kattu; kas tund viib rääkimiseni.
+
+**Valmis, kui:** kontrollnimekiri on läbitud; testid rohelised; `review.mjs` aruandes ei ole parandamata leide (või iga
+leid on põhjendatud PR-i kirjelduses); oled iga pildi ise läbi vaadanud.
+
+## 11. Retsensioon piltide järgi
+
+- Retsensendid: **didakt** (agent) ja **Astra** (`~/.keelesepp-helpers/astra.sh -w --skip-git-repo-check -C <kaust>
+  --add-dir <repo> -i <pildid> -- "<palve>" < /dev/null` — `< /dev/null` on kohustuslik). Kui Astra ei ole 30 min
+  kättesaadav, piisab didaktist.
+- Saada **pildid** `review.mjs` kaustast, mitte ainult kood. „Visuaali” hinnet ilma piltideta ei arvestata.
+- Palve: „Läbi leht õpetajana tunni järjekorras. Hinda 0–10: metoodika, visuaal, eesti keel, V7, seotus. Iga hinde < 8
+  kohta täpne parandus. Kontrolli: kõik ülesandeks vajalik on kõrval; vastused / häälsõnumi tekst ei paista ette;
+  sildid ei kattu; tund viib rääkimiseni; iga haru on tehtav. Lõpus rida „принят: да/нет”.”
+- Lävi: iga kriteerium ≥ 8/10 ja „принят: да”. Iga parandus → uued pildid → uus ring.
+
+**Valmis, kui:** viimases ringis on iga kriteerium ≥ 8 ja „принят: да” vähemalt didaktilt (ja Astralt, kui ta oli
+kättesaadav); pildid ja otsus on PR-i kirjelduses või `CLAUDE_V7.md`-s viidatud.
+
+## 12. Ühendamine ja avaldamine
+
+1. PR (draft → valmis), lühike eestikeelne kirje `docs/PROJECT_STATE.md`-sse. Roheline CI → ühendamine ja release
+   (omaniku masinas `~/.keelesepp-helpers/chain/chain3.sh "PR:worktree"`).
+2. **Avaldamine Õppevarasse** (omaniku masinas, teenusvõti ainult `GOOGLE_APPLICATION_CREDENTIALS` kaudu, mitte kunagi
+   välja trükkida): värske `origin/main` → kursuse dump (`zz-dump.test.js` ajutiselt `crm-v2/src/`-is,
+   `COURSE=b1v7 OUT=<json> npx vitest run src/zz-dump.test.js`, siis kustutada) → `publish-b1-meta.cjs <json>` kuivkäivitus
+   → `APPLY=1` → uus kuivkäivitus näitab „same”. **Viimase muudatuse kuupäev uueneb** — õpetajad näevad, kus on uus
+   materjal. Uued tunnid: `v7-lessons-create*.cjs` (ainult loob, ei kirjuta üle). Need skriptid on omaniku masinas
+   (`~/.keelesepp-helpers/`), mitte repos; agent ilma selle masinata avaldada ei saa — kirjuta PR-i, mida avaldada.
+3. Avalda ainult pärast sammu 11 „принят: да”.
+
+**Valmis, kui:** PR on ühendatud ja release läbi; Õppevara kuivkäivitus näitab „same”; kuupäev on uus;
+`PROJECT_STATE.md`-s on kirje.
+
+## 13. Õppimise ring: iga uus vea liik saab reegli, kontrolli ja näite
+
+Kui retsensent, õpetaja või omanik leiab vea, mis **ei ole** veel `V7_LESSONS_LEARNED.md`-s:
+1. lisa rida `V7_LESSONS_LEARNED.md`-sse (liik → reegel → kuidas püütakse → staatus);
+2. lisa reegel `V7_LESSON_CHECKLIST.md`-sse (ja vajadusel siia samm);
+3. kui viga on masinaga leitav — test (`course.test.js` V7 väravad, `firestoreShape.test.js`) või `review.mjs` kontroll;
+   test peab **vana näite peal kukkuma** ja parandatu peal läbima;
+4. kui ei ole masinaga leitav — konkreetne käsitsi stsenaarium retsensendi palvesse (samm 11).
+
+Teeb see, kes vea parandab, samas PR-is.
+
+**Valmis, kui:** uuel vea liigil on rida, reegel ja kas test (kukub vana näite peal) või kirjutatud käsitsi stsenaarium.
