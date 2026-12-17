@@ -215,7 +215,7 @@ const recall12 = purpose(B.planning('012_d_recall', 'Minu teatekanal.',
   'Tunni 11 kanal on selle tunni küsimus: ilma telefonita ei pruugi see töötada.');
 const missed12 = missed('012', 11, 'Näide: valisid pakiautomaadi (A). Kood tuleb SMS-iga. Varuplaan: naaber võtab paki vastu.');
 const repair12 = purpose(B.planning('012_d_table', 'Minu võrdlus.',
-  'Täida kaks korda: enne poes rääkimist ja pärast kokkulepet ning uudist.', ['Variant · Päevi · Rent · Kokku (enne)', 'Variant · Päevi · Rent · Kokku (pärast)'], 1),
+  'Täida kaks korda: enne poes rääkimist ja pärast kokkulepet ning uudist.', ['Enne · A: päevi / rent / kokku', 'Enne · B: päevi / rent / kokku', 'Enne · C: päevi / rent / kokku', 'Pärast · A: päevi / rent / kokku', 'Pärast · B: päevi / rent / kokku', 'Pärast · C: päevi / rent / kokku'], 1),
   'Tabel näitab, mida läbirääkimine ja uudis kulus muutsid.');
 const situ12 = block('012_d_situ', 'text', 'white', '', {
   heading: 'Mis juhtus?',
