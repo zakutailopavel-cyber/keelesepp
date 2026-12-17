@@ -338,7 +338,7 @@ const rule1 = block('001_d_rule', 'hints', 'white', '', {
   title: 'Reegel, kui vaja.',
   steps: [
     '**kus?** -s / -l · **kuhu?** -sse (või lühike vorm) / -le · **kust?** -st / -lt.',
-    'Linnaosad ja kohad: kesklinna**s**, Kristiine**s** — aga Mustamä**el**, Lasnamä**el**, Nõmme**l** (mäe-, saare-nimed sageli -l).',
+    'Linnaosad ja kohad: kesklinna**s**, Kristiine**s** — aga Mustamäe**l**, Lasnamäe**l**, Nõmme**l** (mäe-, saare-nimed sageli -l).',
     'Vene keeles: *где · куда · откуда*',
   ],
 }, 'half');
@@ -374,7 +374,7 @@ const advise = purpose(teach(block('001_p_advise', 'decision', 'blue', 'g_use', 
   minWords: 20,
   carry: '',
 }), 'Один на один: ученик советует район вам.'), 'Soovitus põhineb paarilise tingimustel, mitte õpilase omadel.');
-const myFirst = purpose(block('001_p_first', 'decision', 'blue', 'g_use', {
+const myFirst = purpose(teach(block('001_p_first', 'decision', 'blue', 'g_use', {
   title: 'Minu esimene valik.',
   instruction: 'Millise linnaosa valid endale? Kui palju raha tahad pärast kolimist alles jätta?',
   options: [{ id: 'K', label: 'K · Kesklinn' }, { id: 'M', label: 'M · Mustamäe' }],
@@ -382,7 +382,7 @@ const myFirst = purpose(block('001_p_first', 'decision', 'blue', 'g_use', {
   reasonPrompt: 'Kirjuta 2–3 lauset: miks see linnaosa ja mitu eurot jätad alles (esimene makse = üür + tagatisraha).',
   minWords: 20,
   carry: '',
-}), 'Õpilase enda otsus enne uudist — pärast uudist on näha, kas see peab vastu.');
+}), 'После ответа прочитайте вслух: «Kallis, vabandust! Septembris ei saa me sulle 300 eurot anda. Kolimiseks on sul nüüd 1 200 eurot. Esimese kuu üür ja tagatisraha on võrdsed.» Ученик записывает новую сумму.'), 'Õpilase enda otsus enne uudist — pärast uudist on näha, kas see peab vastu.');
 const momTwist = block('001_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Ema kirjutas.',
   lockText: 'Ava alles pärast oma esimest valikut.',
@@ -473,9 +473,9 @@ const TEACHER_PAGE_1 = {
     '30–42: Harjuta — четыре вопроса партнёру с kus/kuhu/kust и «Mis on sulle tähtis?».',
     '42–72: Kasuta — интервью по 2 минуты и смена ролей → условия партнёра письменно → совет району → свой первый выбор + резерв → новость мамы (1 200 вместо 1 500 €) → остаток и решение «Kui …, siis …».',
     '72–80: Analüüsi — какое условие можно проверить (число + причина) → ученик улучшает одно своё.',
-    '80–90: Kontrolli — Олег, 2 минуты без бумаги → карточка «Minu kolm tingimust» → самооценка 0/1/2/«pole andmeid». Дом: лист 3 (письмо Кадри).',
+    '80–90: Kontrolli — Олег, 2 минуты без бумаги → карточка «Minu kolm tingimust» → самооценка 0/1/2/«pole andmeid». Дом: лист 3 (письмо Кадри + голосовое Мари).',
   ],
-  sources: 'Правильного района нет. Мари (после вечерней работы быстро домой, тихая комната): где она работает — неизвестно, это ученик должен назвать как «что ещё узнать»; тише — Mustamäe; засчитывается любой выбор с желанием из записи, фактом с карты/фото и открытым вопросом. Оба могут выбрать Mustamäe. Артур (собака, прогулки, длинная дорога не мешает): Mustamäe (лес, зелень). Свой выбор до новости: район + сколько оставить после переезда. Новость: 1 200 € вместо 1 500 €. Первый платёж (аренда + залог = аренда): Kesklinn 960–1 040 € → остаток 160–240 €; Mustamäe квартира 780–840 € → 360–420 €, комната от 600 € → 600 €. Если ученик хотел оставить 300 € — центр отпадает; если 150 € — центр остаётся. Засчитываются обе стратегии, если ученик сравнил остаток со своим резервом. Олег (дети в школе в Mustamäe, работа в центре до 22, без машины): Mustamäe — ради детей, минус — поздняя дорога домой; Kesklinn — дорога детей каждый день. Сильный ответ называет минус.',
+  sources: 'Правильного района нет. Мари (после вечерней работы быстро домой, тихая комната): где она работает — неизвестно, это ученик должен назвать как «что ещё узнать»; тише — Mustamäe; засчитывается любой выбор с желанием из записи, фактом с карты/фото и открытым вопросом. Оба могут выбрать Mustamäe. Артур (собака, прогулки, длинная дорога не мешает): Mustamäe (лес, зелень). Свой выбор до новости: район + сколько оставить после переезда. Новость: 1 200 € вместо 1 500 €. Первый платёж (аренда + залог = аренда): Kesklinn 960–1 040 € → остаток 160–240 €; Mustamäe квартира 780–840 € → 360–420 €, комната: при аренде от 300 € первый платёж от 600 €, остаётся не более 600 €. Если ученик хотел оставить 300 € — центр отпадает; если 150 € — центр остаётся. Засчитываются обе стратегии, если ученик сравнил остаток со своим резервом. Олег (дети в школе в Mustamäe, работа в центре до 22, без машины): Mustamäe — ради детей, минус — поздняя дорога домой; Kesklinn — дорога детей каждый день. Сильный ответ называет минус.',
   groups: 'Пара: интервью → смена ролей → взаимный совет. Один на один: вы — партнёр с другими условиями (работа в Ülemiste, кошка, ≤450 €), отвечаете только на вопросы. Группа 3–4: интервью по кругу, совет — тому, у кого взяли интервью.',
   errors: [
     '«Ma elan Mustamäes» — mäe-названия: Mustamäel / Mustamäele / Mustamäelt.',
