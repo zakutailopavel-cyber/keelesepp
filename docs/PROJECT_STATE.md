@@ -8,6 +8,15 @@
 - Kontroll: ainult Markdown; teste ei käivitatud (koodi pole).
 - Järgmine ohutu samm: omanikule makett „Tahab öelda, aga ei oska” õpetaja tunnianalüüsis (kinnita / muuda / pole vaja), alles siis Mac-i eraldamine `analysis.intents`-isse.
 
+## 2026-12-17 — V7 A2→B1 kursuse kaart + moodul 4 „Vaba aeg ja kokkulepped” (agent/v7-b1-m04)
+
+- Main: 8abc730. Omanik 17.12: V7-s ainult A2→B1 (`b1v7`, moodulid 4+) ja B1→B2. Töö PLAYBOOKi järgi.
+- `docs/V7_B1_COURSE_MAP.md` (0.2, Astra „принят: да”): 18 moodulit / 90 tundi, iga mooduli lõpu tegevus, grammatikatelg, Harno täisvorming, vana `b1` taaskasutus; proovieksamid 060 / 080 / 089 (≥ 60 / 75 / 80 %), 4 oskuse kontroll 020 ja 040.
+- `admin/course/b1v7/module04.js` (registreeritud `courseModules.b1v7.js`): 016 „Laupäeva õhtu” (negotiate), 017 „Uus huviring” (Harno L1 automaatvastaja + S2 kõne, negotiate), 018 „Ma ei saa tulla” (W1 teade 4 punktiga, explain), 019 „Hoovitalgud” (S1b kokkulepe, negotiate), 020 „Minu kuu plaan” (kaitse + 4 oskuse kontroll, plan). Kõik võtme arvud `v7Keys.branchTable`-ist; otsuste ahel mooduli päises.
+- Heli: 5 häälsõnumit `tools/v7-audio/clips.mjs` → `public/audio/b1v7-016…019/`; kuulamisülesanded 017_d_machine, 020_d_listen `tools/listening-audio`. Pildid: `b1v7-016/twist-train.webp`, `b1v7-019/yard.webp`.
+- Kontroll: vitest worksheet-generator 2067/2067; `review.mjs` 15 lehte (ainult teadaolevad: valikunupud trükis eksamiplokkides, 018 Kodus lk 2 = sõnad + häälsõnum); didakt (2 vooru) ja Astra 3 vooru → „Модуль 4 принят: да” (18.12; 016 9, 017 9, 018 9, 019 9, 020 8).
+- Mootori märkused (ei muudetud, ühised plokid): uudis ja kaart B on õpetaja 1000 px ekraanil kohe lahti; `twist` lockText telefonis 11,3 px; tühi viimane A4 lehekülg mõnel lehel.
+- Järgmine ohutu samm: luua tunnid `v7-lessons-create-mod.cjs`-ga ja avaldada Õppevarasse uue kuupäevaga; siis moodul 5 (021–025).
 ## 2026-12-18 — Dokumentatsioon: transkriptsiooni audit, „süsteem kui vara” plaan, prod-andmete parandused (agent/docs-1218)
 
 - Main: värske origin/main 18.12. Ainult dokumentatsioon, koodi ei muudetud.
