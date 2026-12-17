@@ -17,7 +17,7 @@ for (const id of lessons) for (const set of ['discover', 'practice', 'transfer']
   const p = await b.newPage({ viewport: { width: 1000, height: 1200 } });
   await p.goto(`http://localhost:${port}/sheet-lab.html?set=course:${id}:${set}&view=print`, { waitUntil: 'load' });
   await p.waitForSelector('.ws-page', { timeout: 30000 }); await p.waitForTimeout(2500);
-  await p.emulateMedia({ media: 'print' });
+  await p.emulateMedia({ media: 'print' }); await p.waitForTimeout(1500);
   // the lab's page background runs past the sheet: print only the sheet's own pages
   const pages = await p.evaluate(() => document.querySelectorAll('.ws-page').length);
   await p.pdf({ path: `${out}/${id}-${set}-a4.pdf`, format: 'A4', printBackground: true, preferCSSPageSize: true, pageRanges: `1-${pages}` });

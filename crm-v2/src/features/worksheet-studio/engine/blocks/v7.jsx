@@ -19,7 +19,9 @@ const toNumber = (value) => {
   const text = String(value ?? '').replace(',', '.').replace(/\s|€/g, '');
   return text === '' ? NaN : Number(text);
 };
-const fmt = (n, unit = '') => (n === undefined || n === null || n === '' ? '' : `${String(n).replace('.', ',')}${unit ? ` ${unit}` : ''}`);
+// euro amounts with cents always show two decimals: 6,90 €, not 6,9 €
+const money = (n, unit) => (unit === '€' && typeof n === 'number' && !Number.isInteger(n) ? n.toFixed(2) : String(n));
+const fmt = (n, unit = '') => (n === undefined || n === null || n === '' ? '' : `${money(n, unit).replace('.', ',')}${unit ? ` ${unit}` : ''}`);
 const withoutId = (label, id) => String(label || '').replace(new RegExp(`^${String(id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[·.:)\\-–]\\s*`), '');
 const initialsOf = (name = '') => String(name).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
@@ -142,7 +144,7 @@ export const chat = {
     ],
     replyPrompt: '', minWords: 0,
   }),
-  answerKeys: (data) => (data.replyPrompt ? ['reply'] : []),
+  answerKeys: (data) => [...(data.replyPrompt ? ['reply'] : []), ...(data.noteField && data.listenFor ? ['heard'] : [])],
   View: ({ data, ctx }) => {
     const [played, setPlayed] = useState({});
     const people = Object.fromEntries((data.people || []).map((p) => [p.id, p]));
@@ -176,6 +178,13 @@ export const chat = {
             );
           })}
         </ol>
+        {data.noteField && data.listenFor && !data.replyPrompt ? (
+          <div className="v7-compose">
+            <span className="v7-compose-prompt"><b>Mida kuulsid?</b> Vasta küsimustele lühidalt.</span>
+            <textarea className="ws-ruled v7-compose-text" rows={3} readOnly={!ctx.interactive} tabIndex={ctx.interactive ? 0 : -1}
+              value={ctx.get('heard') || ''} onChange={(e) => ctx.set('heard', e.target.value)} aria-label="Mida kuulsid?" spellCheck={false} />
+          </div>
+        ) : null}
         {data.replyPrompt ? (
           <div className="v7-compose">
             <label className="v7-compose-prompt" htmlFor={undefined}><Md text={data.replyPrompt} /></label>
@@ -389,28 +398,32 @@ export const twist = {
   View: ({ data, ctx }) => {
     const [local, setLocal] = useState(false);
     const [heard, setHeard] = useState(false);
-    if (ctx.print || (!ctx.interactive && !ctx.review)) return <div className="v7-twist-print" aria-hidden="true" />;
+    // on paper the teacher reads the news aloud at its moment; the learner writes it down here
+    const paper = ctx.print || (!ctx.interactive && !ctx.review);
+    // the paper stub is also rendered next to the screen card, so a browser print never shows the news text itself
+    const stub = <div className={`v7-twist-print${paper ? ' is-paper' : ''}`}><b>{data.title || 'Uudis!'}</b> Õpetaja loeb uudise ette. Kirjuta see siia:<span className="v7-twist-lines" aria-hidden="true" /></div>;
+    if (paper) return stub;
     const all = Boolean(ctx.staff || ctx.review);
     const openedAt = ctx.get('$opened');
     const open = all || local || Boolean(openedAt);
     if (!open) {
-      return (
-        <button type="button" className="v7-twist is-sealed" onClick={() => { setLocal(true); ctx.set('$opened', new Date().toISOString()); }}>
+      return (<>{stub}
+        <button type="button" className="v7-twist is-sealed v7-twist-screen" onClick={() => { setLocal(true); ctx.set('$opened', new Date().toISOString()); }}>
           <span className="v7-envelope" aria-hidden="true"><Mail /></span>
           <span><b>{data.title || 'Uudis!'}</b><small>{data.lockText}</small></span>
           <span className="v7-twist-cta">Ava</span>
-        </button>
+        </button></>
       );
     }
-    return (
-      <div className="v7-twist is-open">
+    return (<>{stub}
+      <div className="v7-twist is-open v7-twist-screen">
         {data.photo?.src ? <img className="v7-twist-photo" src={data.photo.src} alt={data.photo.alt || ''} loading="lazy" /> : null}
         <div className="v7-twist-head"><span className="v7-envelope" aria-hidden="true"><Mail /></span><b>{data.title || 'Uudis!'}</b>{data.from ? <small>{data.from}</small> : null}
           {all ? <small className="v7-twist-staff">{openedAt ? 'Õpilane avas' : 'Õpilane pole veel avanud'}</small> : null}</div>
         {data.audio?.src ? <VoicePill audio={data.audio} onEnded={() => setHeard(true)} /> : null}
         {data.text ? <p><Md text={data.text} /></p> : null}
         {data.transcript ? <Transcript text={data.transcript} canOpen={all || heard || !data.audio?.src} /> : null}
-      </div>
+      </div></>
     );
   },
   Editor: ({ data, set }) => (
