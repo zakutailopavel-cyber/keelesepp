@@ -35,6 +35,7 @@ võtme järgi kirjeldatud stsenaariumiga; **avatud** = süsteem ei kaitse veel.
 | 25 | **Teise lehe ülesanded algavad jälle 1-st** (b2v7 „Otsusta”, kui klass käib „Vali” ja „Otsusta” ühe jaamareana) | moodul valib: `MODULE.continueNumbers: true` → „Otsusta” jätkab „Vali” viimasest numbrist (`meta.taskStart`), ka vastuste võti ja vigade loend | `continueNumbers.test.js`; b1v7 jääb vaikimisi (tekstid viitavad oma lehe numbritele) | masin |
 | 26 | **Ringid / kastid trükis „nagu nupud”** (b2v7 `choice`, `truefalse`) | paberil on ring või kast märkimiseks — see on õige; robot luges neid nuppudeks | mootor: valikuvastused kannavad `aria-pressed` (ka ekraanilugeja jaoks), `printUi` jätab märkimiskastid vahele | masin |
 | 27 | **Vestluse pealkiri puudus** (`chat.title` ei olnud nähtav) | pealkiri seisab kasti kohal (`.v7-chat-title`) | `v7.test.jsx` | masin |
+| 28 | **Õpetaja ekraanil (1000 px, seinal) olid uudis ja kaart B kohe lahti** (b1v7 016–020) | õpetaja ekraan = klassi ekraan: uudis ja kaart B on kinni, kuni õpetaja need avab; õpetaja klõps ei ole õpilase vastus; kontrollitud lehel ja paberil (võti) on need nähtaval | `v7.test.jsx` (teacher screen); lukutekst telefonis 13 px (rida 17) | masin |
 
 ## Protsess (iga uus vea liik)
 

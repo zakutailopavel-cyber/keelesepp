@@ -1,3 +1,18 @@
+## 2026-12-18 — V7 lehe mootori parandused: telefon, A4, „kuula üks kord”, õpetaja ekraan (agent/v7-engine-fixes)
+
+- Main: `0b6033d` (18.12). Ainult mootor, `b1v7/finish.js` ja kaks b1v7 paigutuse rida; prod-andmeid ei muudetud enne ühendamist.
+- Telefon: V7 plokkide `small` 13 px; marsruudikaart — suured tähed nõelte peal + kohtade loend kaardi all, minutid ainult marsruudiloendis (6–9,8 px sildid kadusid, „A · Tartu m” ei lõigu); `chart` (tulbad/joon) telefonis tulpade loendina `.ws-chart-list`, alates 560 px SVG.
+- A4: peidetud mõõtekoopia `.ws-measure` venitas trükki → tühi viimane leht (sheet.css print, kõrgus 0); vastuste plokk ei alusta enam sunnitud lehte (`finish.js`); 002 kuulutuste lehevahetus ja 010 Avasta dekoratiivne foto eemaldatud. Lehti: 001 2/3/1, 002 3/3/2, 005 2/3/1, 010 1/3/1.
+- Kuulamine: `chat` häälsõnum (`plays` või „üks kord” `listenFor`-is) ja `examlisten`, mille juhises „Kuula … üks kord”, mängivad õppijale ühe korra, pausita; õpetajal vabalt.
+- Õpetaja ekraan: `twist` ja `infogap` kaart B on kinni, kuni õpetaja avab (tema klõps ei kirjutu õpilase vastusesse); kontrollitud lehel ja võtmes nähtav.
+- b2v7 soovid: `chat.title` nähtav; `WRITING_GENRES.poolametlik`; `MODULE.continueNumbers` (Otsusta jätkab Vali numbreid, `meta.taskStart`, `numberDoc`); valikuvastused `aria-pressed` (paberil ring/kast on õige, robot ei loe neid enam nuppudeks). `planning` 2 veerus jääb (kujundus).
+- `tools/v7-review/review.mjs`: uued `clipped`, `replay`; `emptyPage` loeb ka viimase lehe (keskmine < 15 %, viimane < 5 %). `docs/V7_LESSONS_LEARNED.md` read 16, 17, 23, 25–28; `docs/V7_BLOCKS.md`.
+- **PEATATUD 18.12 (omanik pani kursused pausile, limiitide säästmiseks). Draft-PR, ei ole ühendatud ega avaldatud.**
+- Kontrollid enne peatamist: vitest worksheet-generator + worksheet-studio 2990/2990 roheline (enne `origin/main` 0b6033d ühendamist ja enne õpetaja ekraani muudatust); review.mjs b1v7-001…015 puhas (004 practice tühi leht = HMR-i taaslaadimine jooksu ajal, kordamata); b2v7-001…005 (PR 1784 haru proovina): väikest teksti, lõikamist ega korduskuulamist ei leitud. Pärast main-i ühendamist (016–020) ja õpetaja ekraani muudatust ei ole täisjooksu ega review'd lõpuni nähtud.
+- Pooleli: (1) vitest täisjooks + review.mjs b1v7-004, 016–020; (2) didakt'i ekraanipiltide ülevaatus; (3) CI roheline → chain3; (4) b1v7 001–020 uuesti avaldada värske kuupäevaga.
+- Piirangud: b2v7 `examListen` vaikimisi `plays = 2` — sisuagent kirjutab juhisesse „üks kord” või annab `plays`; `continueNumbers` lülitab sisse b2v7 moodul ise.
+- Järgmine ohutu samm: kui omanik paus lõpetab — käivitada `cd crm-v2 && npx vitest run src/features/worksheet-generator src/features/worksheet-studio` ja `node tools/v7-review/review.mjs b1v7-004 b1v7-016 … b1v7-020`, siis PR valmis.
+
 ## 2026-12-18 — „Kavatsuste pank” samm 1: mida õpilane tahab öelda, aga ei oska (agent/intent-bank-doc)
 
 - Main: `e21d688` (18.12). Ainult dokumentatsioon; koodi, reegleid ega prod-andmeid ei muudetud. Prod ainult loeti (firebase-admin), tasulisi väliskutseid ei olnud.
