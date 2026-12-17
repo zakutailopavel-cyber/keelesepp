@@ -18,9 +18,34 @@ import { usePetMaterial } from './usePetMaterial.js';
 import './pet.css';
 
 // Art only in `home`; on the pet's own page PetCard draws the room around it and takes the mood through `onMood`.
-function Figure({ pet, mood, stage, jump }) {
+// „Elav lemmik” (owner 2026-12-17, variant 3): on the home card the face (`.pet-face`) turns to „Alusta”;
+// on a computer with a mouse it follows the pointer (a few px); phones, touch and „less motion” keep the look at the button
+function useEyesFollow(ref, on) {
+  useEffect(() => {
+    const node = ref.current;
+    if (!on || !node || typeof window === 'undefined' || !window.matchMedia) return undefined;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let frame = 0;
+    const move = (event) => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const box = node.getBoundingClientRect();
+        const dx = Math.max(-4, Math.min(4, (event.clientX - (box.left + box.width / 2)) / 45));
+        const dy = Math.max(-2, Math.min(4, (event.clientY - (box.top + box.height / 3)) / 45));
+        node.style.setProperty('--pl-lx', `${dx.toFixed(1)}px`);
+        node.style.setProperty('--pl-ly', `${dy.toFixed(1)}px`);
+      });
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    return () => { window.removeEventListener('pointermove', move); window.cancelAnimationFrame(frame); };
+  }, [ref, on]);
+}
+
+function Figure({ pet, mood, stage, jump, alive = false }) {
   const { bg: _bg, ...worn } = pet.wearing || {};
-  return <div className={`pl__art ${jump ? 'is-glad' : ''}`} dangerouslySetInnerHTML={{ __html: petSvg(pet.kind, mood, stage, seasonalWear(worn)) }} />;
+  const ref = useRef(null);
+  useEyesFollow(ref, alive);
+  return <div ref={ref} className={`pl__art ${alive ? 'pl__art--alive' : ''} ${jump ? 'is-glad' : ''}`} dangerouslySetInnerHTML={{ __html: petSvg(pet.kind, mood, stage, seasonalWear(worn)) }} />;
 }
 
 /**
@@ -107,7 +132,7 @@ export default function PetLoop({
 
   return (
     <section className={`pl pl--${variant}${asking ? ' pl--ask' : ''}`} aria-label={pet.name} data-tour="pet">
-      {variant === 'home' ? <Figure pet={pet} mood={mood} stage={progress.stage} jump={Boolean(reaction || news)} /> : null}
+      {variant === 'home' ? <Figure pet={pet} mood={mood} stage={progress.stage} jump={Boolean(reaction || news)} alive /> : null}
       <div className="pl__talk">
         <div className="pl__head">
           <strong>{pet.name}</strong><span>{petLevel(progress.xp)}. tase</span>

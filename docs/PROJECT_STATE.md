@@ -1,3 +1,11 @@
+## 2026-12-17 — „Elav lemmik”: lemmik istub kaardi serval ja vaatab nuppu „Alusta” (agent/pet-alive-v3)
+
+- Main: c05940d. Omanik valis 17.12 variandi 3 (näidised `design2/pet/` jagatud kaustas). Värvid on lemmiku omad (`petArt.js` värve ei muudetud).
+- Avalehe kaardil (`.sh-duo`): suur lemmik (telefonis 108–124 px, arvutis 150 px) istub paremal kaardi serval, ulatub järgmise sammu kohale (sammu ülaosas on vaba riba, nii et tekst ja nupp jäävad vabaks), kallutub nupu poole, avamisel piilub sisse; „Alusta” peale minnes kallutub rohkem. Nägu (`<g class="pet-face">`, kõigil 4 liigil, kõigis tujudes) vaatab nupu poole; arvutis hiirega järgib kursorit (`--pl-lx/--pl-ly`), telefonis ja „vähem liikumist” korral ei järgi. `prefers-reduced-motion`: animatsioone pole.
+- Failid: `features/pet/{PetLoop.jsx,petArt.js,pet.css,petAlive.test.js}`, `features/students/studentHome.css`.
+- Kontroll: vitest students + pet 564/564; eslint 0 viga; Playwright 4 liiki × 360/390/1440: vigu, horisontaalset kerimist ega lemmiku ja teksti/nupu kattumist pole.
+- Järgmine ohutu samm: sama poos „Harjuta” ja „Lemmik” lehel, kui omanik soovib.
+
 ## 2026-12-17 — Avalik sait: Design 2.0 „C” avaleht (agent/design2-site)
 
 - Main: 814bb73. Omanik kinnitas 17.12 „sait C” (Astra soovitus: lühike pealkiri A-st, proovi-ülesanne B-st). Sait ei ole git'iga seotud — avaldamine vercel CLI-ga (`.vercelignore` valge nimekiri, lisatud `site-demo.js`).

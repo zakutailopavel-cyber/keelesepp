@@ -356,3 +356,7 @@
 .pet .pet-glow { animation: pet-glow 3.6s ease-in-out infinite; }
 @keyframes pet-glow { 0%,100% { opacity: .75; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .pet-scene.is-flash::after, .pet-cond__news.is-up { animation: none; opacity: 0; } .pet-cond__news.is-up { opacity: 1; } }
+
+/* „Elav lemmik” (variant 3): the face turns to the button (down-left) or follows the mouse (--pl-lx/--pl-ly from PetLoop) */
+.pl__art--alive .pet-face { transform: translate(var(--pl-lx, -2.5px), var(--pl-ly, 3px)); transition: transform .25s ease-out; }
+@media (prefers-reduced-motion: reduce) { .pl__art--alive .pet-face { transition: none; } }

@@ -237,7 +237,7 @@ export function petSvg(kind, mood = 'calm', stage = 2, wearing = {}, condition =
       <ellipse cx="${cx - headR * 0.38}" cy="${headY - headR * 0.5}" rx="${headR * 0.3}" ry="${headR * 0.14}" fill="#fff" opacity=".35" transform="rotate(-28 ${cx - headR * 0.38} ${headY - headR * 0.5})"/>
       ${headExtra}
       ${c === 5 ? ruffle(s, cx, headTop, headR, bodyY, bodyRx) : ''}
-      ${faceSvg}${normal ? '' : conditionFace(c, mood, cx, faceY, headR)}
+      <g class="pet-face">${faceSvg}${normal ? '' : conditionFace(c, mood, cx, faceY, headR)}</g>
       ${item(stage, mood, cx, headTop, bodyY, worn)}
       ${accessories(worn, cx, headY, headR, headTop, faceY, bodyY, bodyRy)}
     </g></g>${normal ? '' : `</g>${near}</g>`}
@@ -245,4 +245,3 @@ export function petSvg(kind, mood = 'calm', stage = 2, wearing = {}, condition =
     ${c === 9 ? sparkles(cx, headTop, bodyY) : ''}
   </svg>`;
 }
-
