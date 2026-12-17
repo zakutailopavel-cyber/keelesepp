@@ -196,7 +196,7 @@ const gap = purpose(teach(block('002_p_gap', 'infogap', 'white', 'g_use', {
 
 const twist = block('002_p_twist', 'twist', 'white', 'g_read', {
   title: 'Kontrolli: Kadri häälsõnum.',
-  lockText: 'Kuula ja võrdle oma märkmetega tunnist. Õppisid üksi ilma paarilise ja õpetajata? Siis kuula see enne lehte 2.',
+  lockText: 'Kuula ja võrdle oma märkmetega tunnist. Õppisid üksi? Siis kuula sõnumit 2. lehe 4. ülesande juures.',
   from: 'Kadri',
   photo: { src: `${ART}/twist.webp`, alt: 'Üheksakorruseline paneelmaja, osa fassaadist on tellingute ja võrguga kaetud.' },
   audio: { src: `${AUDIO}/twist.mp3`, seconds: 21 },
