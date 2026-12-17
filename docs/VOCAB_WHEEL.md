@@ -1,0 +1,133 @@
+# Vocabulary wheel („Sõnavararatas”) — method and mockup
+
+Owner idea (2026-12-18): a heat map of the words a learner **says himself** in lessons, laid out as a wheel. Sectors =
+Harno exam topics, rings = word levels A2 → C1. Colour = how often and how recently the words were said. Untouched or
+thin sectors are worked on in advance, so that the exam does not bring a topic the learner has never spoken about.
+
+Status: **mockup only, no CRM code.** By the owner's rule a UI is built only after its mockup is shown and approved.
+Mockup and screenshots (real data, learners replaced by codes, local folder, not in this repository):
+`Documents/Codex/2026-12-14/new-chat/vocab-wheel/` (`index.html`, `wheel-*-1440.png`, `wheel-*-390.png`, scripts
+`build.py`, `sectors.py`, `make_html.py`).
+
+## 1. Sectors (14)
+
+Harno's level exams use **the same 15 topics at every level** (docs/HARNO_LEVEL_REQUIREMENTS.md). The wheel keeps them,
+merges two pairs that share almost all words and adds the work / public-life domain that B1–C1 exam tasks use:
+
+| Key | Sector | Harno topic |
+|---|---|---|
+| ISIK | Mina ja isikuandmed | isikuandmed |
+| SUHE | Pere ja suhted | suhted teiste inimestega |
+| KODU | Maja ja kodu | maja ja kodu |
+| YMB | Ümbrus ja kohad | ümbruskond + kohad |
+| PAEV | Igapäevaelu | igapäevaelu |
+| VABA | Vaba aeg ja kultuur | vaba aeg ja meelelahutus |
+| REIS | Reisimine | reisimine |
+| TERV | Tervis ja keha | tervis ja kehahooldus |
+| HARI | Haridus ja keel | haridus + keel |
+| OST | Ostud ja raha | sisseostude tegemine |
+| TEEN | Teenused | teenused |
+| TOIT | Söök ja jook | söök ja jook |
+| ILM | Ilm ja loodus | ilm |
+| TOO | Töö ja ühiskond | exam domains „töö” and „avalik elu” (B1–C1) |
+
+Rings from the centre: **A2** (A1 words are counted here), **B1**, **B2**, **C1**, and a thin outer band
+**„nimekirjast väljas”** (a word with no level). The centre shows the number of **general words** (olema, tegema, aeg,
+probleem …) — they carry no topic and are never put into a sector.
+
+## 2. Data
+
+- **Speech:** `lessonRecordings` (status `done`, `analysis.profile.version === 2`). Only the learner's own Estonian
+  lines (`speechProfile.js` `profileLines`), then the profile v2 filter of `profile.py` (`analyse_lines`): a sentence
+  read aloud from the lesson's worksheets (`lessonSources.js`) or repeated after the teacher is left out. Tokens:
+  Vabamorf lemma, parts of speech S / V / A / D, the speller knows the word, at least 2 letters.
+- **Unsure words:** a token whose surface form is in the line's `unsure` indexes is **not counted**; a lemma heard only
+  as unsure is listed apart in the sector („Ainult ebakindel tuvastus — ei loeta”).
+- **Level:** EKI etLex level vocabularies (CC BY, forms by Vabamorf, `didactics/levelForms.*.json`), the same lookup as
+  `profile.py` `word_level` (form, lemma, -mine noun → verb, compound of two listed parts).
+- **Topic:** lemma → sector lexicon built without AI and without paid calls:
+  1. a hand-made seed list per sector (about 40–80 dictionary forms each; an author's choice, not an official list);
+  2. the course lesson words (`crm-v2/src/features/vocabulary/lessonWords/*.json`) vote for the sector of their lesson;
+     the lesson's sector comes from its title, else its module title (roadmaps in `data/`), by ordered keyword rules;
+     a course word gets a sector only with ≥ 2 lessons of that sector, at most 2 sectors in all and a 60 % majority;
+  3. a stop list of general words never gets a sector; an adverb gets one only when the seed names it;
+  4. an unknown lemma: -mine noun → its verb, compound → its head of ≥ 4 letters (kõrgharidus → haridus).
+  Result: about 880 lemmas.
+- **Passive knowledge (outline, not speech):** lesson words of the learner's sheets that were opened in a lesson or done
+  at home (`worksheetAssignments` + `lessonWords`) and the learner's „Minu sõnad” (`studentWords`), minus the words he
+  already said. Shown as a dashed arc outside the sector and as dashed chips in the sector panel.
+- **„Wanted to say, could not”:** from the intent bank (`docs/INTENT_BANK.md`, branch agent/intent-bank-doc). It was
+  not ready on 2026-12-18, so the mockup only reserves the place.
+
+## 3. Measures
+
+Per word: number of lessons where it was said (not unsure), date of the last one, days since then.
+
+Per cell (sector × ring), shown as the blue tone:
+
+    weight(word)  = (0.5 + 0.5 · min(lessons, 3) / 3) · (1 if said ≤ 30 days ago else 0.6)
+    saturation    = Σ weight / max(10 for A2 or 5 above, 0.45 · lexicon words of the cell), capped at 1
+
+Dots inside the cell: one per word, size = 1 / 2–3 / 4+ lessons, filled = said in the last 30 days, hollow = older.
+
+Sector state: **puutumata** (no word, hatched), **õhuke** (< 5 words, or none in the last 30 days), else normal.
+**Next sector** = the sector with the lowest sum of weights.
+
+## 4. Mockup on real data (15.10–17.12.2026)
+
+Three learners with ≥ 15 analysed lessons each, codes only: **S-A2** (card level A2, course A2→B1), **S-B1** (B1→B2),
+**S-B1+** (B1→B2 with the richest speech). There was **no learner with card level B2** and ≥ 5 analysed lessons, so the
+third learner is the strongest B1 speaker.
+
+Classification coverage (distinct lemmas said, unsure excluded):
+
+| | lemmas | with a level | with a sector | nouns with a sector | unsure-only lemmas |
+|---|---|---|---|---|---|
+| S-A2 | 490 | 93 % | 31 % | 56 % | 51 |
+| S-B1 | 737 | 95 % | 29 % | 51 % | 141 |
+| S-B1+ | 898 | 93 % | 30 % | 48 % | 225 |
+
+About two thirds of the lemmas without a sector are general words by design (verbs, adverbs, abstract nouns). In a
+random sample of 50 nouns without a sector per learner, roughly 12–20 % were real topic words the lexicon lacks
+(tants, marsruut, laager, spaa) and about 10 % recogniser garbage or odd forms.
+
+What the wheels show (no sector is fully untouched for these three):
+
+- S-A2 — speech lives in daily life, school/language and places; **Mina ja isikuandmed (2 words)**, home, food,
+  shopping, services and work are thin; sectored words are 85 % A2.
+- S-B1 — strongest in daily life, school, work, services; **food (6), weather/nature (8), leisure (9)** are thin;
+  almost no B2 topic words (6).
+- S-B1+ — wide (travel 29, school 36, money 24) but **food (4), personal data (6), weather (10), health (11)** are thin;
+  B1 share is the highest (50 of 272 sectored words).
+
+## 5. Limits
+
+- **ASR at A1/A2:** the audit (docs/ASR_ACCURACY_AUDIT_2026-12.md) found 35–57 % of words change when the same A1/A2
+  audio is recognised again; only ~20 % of doubtful words carry `unsure`. For A1/A2 the mockup warns and treats words
+  said in one lesson only (small dots) as unconfirmed. Fluent B1 speech is mostly reliable (~9 %).
+- **Only lesson speech:** a topic the learner speaks about outside the lessons is invisible; a lesson where the
+  teacher chose the topic fills that sector. The wheel shows exposure in lessons, not knowledge.
+- **Lexicon is hand-made and thin above B1:** few B2/C1 cells have lexicon words, so their saturation is unstable; the
+  seed lists are an author's choice. The course lesson words were drafted by an AI agent and are not teacher-reviewed.
+- **One sector per lemma:** polysemous or cross-topic words (pank, puhkus, kolleeg) go to the sector with most votes.
+- **Level = word list level, not the learner's level:** a B1 word in a sector means the word is listed at B1 in etLex.
+- **Read-aloud filter is heuristic** (profile v2 thresholds); some read sentences may remain.
+
+## 6. How to build it in (after the owner's OK)
+
+1. **Data:** compute per learner, offline on the Mac after the lesson analysis (as `profile.py`): one small document
+   per learner and subject, e.g. `learnerVocabWheel/{studentId}` with `{ words: [{ lemma, sector, level, lessons,
+   last }], passive: {sector: count}, coverage, updatedAt }`. No sentences, only lemmas and counts. Rules: staff only
+   (admin + the card's teachers), never the student or parent (families see only what we open). The lexicon
+   (`sectors` + seed + rules) lives in the repository as data with tests, like `didactics/`.
+2. **„Profiil”:** a new skill page „Sõnavara” (or a block on the speaking page): the wheel, sector click → words said /
+   said long ago / known only passively / unsure. Teacher and admin.
+3. **„Õpilane 30 sekundiga”:** one line — „Õhuke teema: Söök ja jook (4 sõna, viimati 23.10)” — and the next sector.
+4. **Lesson plan:** the next sector is offered as a speaking task in the next lesson (a sheet of that Harno topic from
+   the learner's course, or a short role play), with the learner's passive words of that sector as the word bank.
+5. **Harjuta:** Harjuta repeats **only what was already taught**. It gets the passive words of a sector only after a
+   lesson of that topic was held; it never introduces a new sector ahead of the lessons.
+6. **Visibility:** staff only, like the speech profile. Showing it to learners or parents needs a separate owner decision.
+
+Before building: measure the lexicon on more learners, add the missing topic words found in the samples, and for A1/A2
+wait for the ASR fixes (docs/ASR_ACCURACY_AUDIT_2026-12.md, items 2–3).
