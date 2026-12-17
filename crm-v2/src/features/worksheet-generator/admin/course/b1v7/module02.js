@@ -101,7 +101,7 @@ const call6 = stage(purpose(teach(block('006_p_call', 'infogap', 'white', 'g_use
   roleA: 'Sa oled haige (palavik 38,5, kurk valutab). Ütle oma nimi ja sünniaeg (mõtle välja). Küsi: **millal saab arsti juurde**, **kas täna on võimalik**, **mida kaasa võtta**, **kas saab tõendi kursusele**. Kirjuta vastused üles.',
   roleB: 'Sa oled perearstikeskuse registraator. Küsi alguses nime ja sünniaega. Muud ütle **ainult siis, kui küsitakse**.\n\n**Kaart B:** tavaline vaba aeg on neljapäeval kell 9. **Ägeda haige aeg** on täna kell 14.30 — ainult siis, kui patsient kirjeldab sümptomeid (palavik üle 38). Kaasa ID-kaart. Tõendi kursusele kirjutab arst pärast visiiti. Arst võib ka tagasi helistada kell 12–13.\n\n**Rollivahetus (laps on haige):** lapsele on täna aeg kell 15.00 pereõe juures. Kaasa lapse ID-kaart või sünniaeg. Kui laps hingab raskelt või ei reageeri, helistage kohe 112.',
   foundPrompt: 'Patsient: mida sa teada said? (aeg, mida kaasa võtta, tõend)',
-  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe registraatori vastuseid 3. lehelt.',
+  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe registraatori vastuseid töölehelt „Kodus”.',
 }), 'Один на один: ученик — пациент, вы — регистратор по карточке B (в ключе). «Ägeda haige aeg 14.30» — только если ученик описал симптомы.'),
 'Infolünk: tänane aeg selgub ainult siis, kui õpilane kirjeldab sümptomeid ja küsib.'), 5, 30, 'Kasuta', 'decide');
 const twist6 = block('006_p_twist', 'twist', 'white', 'g_read', {
@@ -119,8 +119,8 @@ const choice6 = purpose(block('006_p_choice', 'decision', 'blue', 'g_use', {
   minWords: 30, carry: 'arst', carryLabel: 'Minu valik: kust abi',
 }), 'Õpilane otsustab raha, aja ja uue tingimuse (tõend) järgi.');
 const analyse6 = stage(purpose(block('006_p_analyse', 'decision', 'blue', 'g_use', {
-  title: 'Kumb kõne saab kiiremini aja?',
-  instruction: 'Kaks inimest helistavad hambaarstile. Kumb saab kiiremini aja ja miks?',
+  title: 'Kumb helistaja kirjeldab oma muret täpsemalt?',
+  instruction: 'Kaks inimest helistavad hambaarstile. Kumb kirjeldab oma muret täpsemalt ja miks on see registraatorile oluline?',
   options: [
     { id: '1', label: '„Tere, mul on hammas haige. Mida teha?”' },
     { id: '2', label: '„Tere! Mul valutab alates eilsest vasak alumine hammas, valu on tugev. Kas teil on täna või homme vaba aega?”' },
@@ -237,11 +237,11 @@ const mine7 = purpose(B.planning('007_d_mine', 'Minu juhend.', 'Kirjuta kolm lau
   'Õpilane kirjutab endale juhendi ajamääruste abil — kordamiseks ja apteegivestluseks.');
 const calc7 = purpose(block('007_p_calc', 'calc', 'blue', 'g_use', {
   title: 'Mitu päeva pakk kestab?',
-  instruction: 'Infolehel (õppenäide) on kirjas, kui palju päevas kõige rohkem tohib. Arvuta, mitu päeva iga pakk kestab ja palju see maksab päevas.',
+  instruction: 'Infolehel (õppenäide) on kirjas, kui palju päevas kõige rohkem tohib. Arvuta, kui kauaks pakist jätkub, kui kasutada iga päev suurimat lubatud kogust, ja palju see maksab päevas.',
   columns: MEDS.map((m) => m.name),
   rows: [
-    { label: 'Pakis', values: MEDS.map((m) => m.pack), unit: 'tk' },
-    { label: 'Päevas kõige rohkem (infoleht)', values: MEDS.map((m) => m.perDay), unit: 'tk' },
+    { label: 'Pakis (tabletti / pihustust)', values: MEDS.map((m) => m.pack), unit: '' },
+    { label: 'Päevas kõige rohkem (infoleht)', values: MEDS.map((m) => m.perDay), unit: '' },
     { label: 'Hind', values: MEDS.map((m) => m.price), unit: '€' },
   ],
   ask: [
@@ -257,7 +257,7 @@ const pharm7 = stage(purpose(teach(block('007_p_pharm', 'infogap', 'white', 'g_u
   roleA: 'Sul on palavik ja kurk valutab, raha on 15 €. Küsi: **mida soovitate**, **kuidas võtta**, **kas on odavamat**, **kas võib võtta koos teise rohuga**. Kirjuta vastused üles.',
   roleB: 'Sa oled apteeker. Küsi alguses: „Kas teil on allergiaid? Kas võtate praegu muud rohtu?” Muud ütle **ainult siis, kui küsitakse**.\n\n**Kaart B:** kurguspreil on odavam variant 5,90 €. Palavikutablette **ei tohi** võtta koos külmetusrohu pulbriga, sest pulbris on sama toimeaine. Imemistablettides on suhkur. Antibiootikumi müüakse ainult retseptiga.\n\n**Rollivahetus (rohi lapsele):** küsi lapse vanust ja kaalu. Lapsele on siirup; annus sõltub vanusest ja kaalust ning on infolehel. Täiskasvanu tablette lapsele ei anta.',
   foundPrompt: 'Ostja: mida sa teada said? (soovitus, odavam variant, mida ei tohi koos võtta)',
-  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe apteekri vastuseid 3. lehelt.',
+  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe apteekri vastuseid töölehelt „Kodus”.',
 }), 'Один на один: ученик — покупатель, вы — аптекарь по карточке B (в ключе). Дешевле спрей 5,90 € — только если спросили.'),
 'Infolünk: odavam variant ja keeld selguvad ainult küsides.'), 5, 30, 'Kasuta', 'explain');
 const twist7 = block('007_p_twist', 'twist', 'white', 'g_read', {
@@ -320,7 +320,7 @@ const TEACHER_PAGE_7 = {
     '22–30: Märka — enne/pärast + osastav, … korda päevas, iga … järel, … pärast; правило по кнопке; три свои фразы.',
     '30–42: Harjuta — расчёт (ключ ниже).',
     '42–72: Kasuta — аптека по карточке B → новость соседа → «Minu ost».',
-    '72–80: Analüüsi — какая инструкция понятнее родителю → своя точная фраза.',
+    '72–80: Analüüsi — какой вопрос родителя аптекарю даёт более безопасный ответ → свой точный вопрос.',
     '80–90: Kontrolli — Яан, 2 минуты без бумаги → самооценка. Дом: инструкция на холодильник, голосовое маме.',
   ],
   sources: `Расчёт: дней ${MEDS.map((m) => `${m.name} ${days(m)}`).join(', ')}; в день ${MEDS.map((m) => `${m.name} ${String(perDayPrice(m).toFixed(2)).replace('.', ',')} €`).join(', ')}. Покупка: 2,90 + 8,50 = 11,40 €; 2,90 + 5,90 = 8,80 € (дешёвый спрей — только если спросил); 2,90 + 6,20 = 9,10 €. Все укладываются в 15 €. Сосед: не делиться таблетками — в порошке может быть то же действующее вещество; спросить аптекаря о составе и дозе. Сильный ответ: отказ + причина + «küsi apteekrilt». Интервалы между приёмами не оценивать как разрешение. Яан: оцениваются вопросы аптекарю (≥ 3).`,
@@ -371,7 +371,7 @@ const notice8 = block('008_d_notice', 'notice', 'white', 'g_notice', {
     '1) Ma ei saa tulla, **sest** olen haige.',
     '2) Arst ütles, **et** pean kolm päeva kodus olema.',
     '3) Kas oleks võimalik, **et** tulen neljapäeval?',
-    'Mis tuleb pärast sõna „et”? Kumb lause annab edasi teise inimese sõnu?',
+    'Mis tuleb pärast sõna „et”? Milline lause annab edasi teise inimese sõnu?',
   ].join('\n'),
 }, 'half');
 const rule8 = block('008_d_rule', 'hints', 'white', '', {
@@ -387,9 +387,8 @@ const mine8 = purpose(B.planning('008_d_mine', 'Minu laused.', 'Kirjuta kolm lau
 const calc8 = purpose(block('008_p_calc', 'calc', 'blue', 'g_use', {
   title: 'Mis maksab, kui teatad kohe?',
   instruction: 'Praegu on esmaspäev kell 8. Arvuta, palju aega on jäänud ja palju maksab tühistamine enne läbirääkimisi. Reegel: autokool 24 h, hambaarst 12 h. Tõend on sul ainult kursuse jaoks.',
-  columns: APPS.map((a) => a.name),
+  columns: ['Autokool (T 7.30)', 'Hambaarst (E 18.00)', 'Kursus (K 10.00)'],
   rows: [
-    { label: 'Aeg', values: ['T 7.30', 'E 18.00', 'K 10.00'], unit: '' },
     { label: 'Tasu, kui hilja', values: APPS.map((a) => a.fee), unit: '€' },
   ],
   ask: [
@@ -405,7 +404,7 @@ const talk8 = stage(purpose(teach(block('008_p_talk', 'infogap', 'white', 'g_use
   roleA: 'Sa oled haige, sõidutund on homme 7.30. Ütle, **miks** ei saa tulla (sest …, arst ütles, et …). Küsi: **kas tasu peab maksma**, **millal on uus aeg**, **mida on vaja saata**. Paku ise uus aeg.',
   roleB: 'Sa oled sõiduõpetaja. Alguses ütle: „Reegel on 24 tundi, tasu on 35 €.” Muud ütle **ainult siis, kui küsitakse**.\n\n**Kaart B:** kui õpilane saadab arsti tõendi, tasu ei võeta. Kui ta pakub ise uue aja samal nädalal, tasu ei võeta ka ilma tõendita. Vabad ajad: neljapäev 16.00, laupäev 10.00. Järgmine vaba aeg pärast seda on kahe nädala pärast.\n\n**Rollivahetus (juuksur):** aeg on homme kell 16, tühistamine tasuta kuni 24 h enne. Vabad ajad: reede 15.00, laupäev 11.00.',
   foundPrompt: 'Õpilane: milles kokku leppisite? (tasu, uus aeg, mida saata)',
-  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe sõiduõpetaja vastuseid 3. lehelt.',
+  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe sõiduõpetaja vastuseid töölehelt „Kodus”.',
 }), 'Один на один: ученик — ученик автошколы, вы — инструктор по карточке B (в ключе). Без вежливой просьбы и своей даты — штраф остаётся.'),
 'Infolünk: tasust vabanemise tingimused selguvad ainult küsides ja ise pakkudes.'), 5, 30, 'Kasuta', 'negotiate');
 const twist8 = block('008_p_twist', 'twist', 'white', 'g_read', {
@@ -431,7 +430,7 @@ const analyse8 = stage(purpose(block('008_p_analyse', 'decision', 'blue', 'g_use
   ],
   askBackup: false, reasonPrompt: 'Mis teeb sõnumi viisakaks ja selgeks? Kirjuta oma sõnumist välja üks sama selge ja viisakas lause.', minWords: 15, carry: '',
 }), 'Õpilane näeb viisaka tühistamise osi (põhjus, palve, uus aeg) — teisel teemal.'), 6, 18, 'Analüüsi ja kontrolli');
-const maria8 = block('008_p_maria', 'text', 'white', '', { heading: 'Uus olukord: Maria nädal', text: 'Praegu on esmaspäev kell 17. Sõbranna Maria on haige. Tal on teisipäeval kell 16 juuksur (tühistamine tasuta kuni 24 h enne), tütrel teisipäeval kell 18 ujumistrenn (treener tahab teada täna kella 20-ks) ja reedel kell 19 sõbra sünnipäev. Ta küsib, mida teha.' }, 'half');
+const maria8 = block('008_p_maria', 'text', 'white', '', { heading: 'Uus olukord: Maria nädal', text: 'Praegu on esmaspäev kell 15. Sõbranna Maria on haige. Tal on teisipäeval kell 16 juuksur (tühistamine tasuta kuni 24 h enne), tütrel teisipäeval kell 18 ujumistrenn (treener tahab teada täna kella 20-ks) ja reedel kell 19 sõbra sünnipäev. Ta küsib, mida teha.' }, 'half');
 const mariaTalk = purpose({ ...B.speaking('008_p_maria_talk', 'Nõusta Mariat.',
   'Räägi 2 minutit, ilma paberita: mis järjekorras ta peab teatama, mida öelda ja kuidas uus aeg kokku leppida.',
   ['Kellele kõigepealt?', 'Mida öelda?', 'Uus aeg?'], [120, 180]), inLesson: true, width: 'half', span: 6 },
@@ -446,7 +445,7 @@ const desk8 = answersAtHome('008_t_desk', 'Sõiduõpetaja vastused', [
   'Reegel 24 tundi, tasu 35 €. Arsti tõendiga tasu ei võeta.',
   'Kui pakud ise uue aja samal nädalal, tasu ei võeta ka ilma tõendita. Vabad ajad: neljapäev 16.00, laupäev 10.00; järgmine vaba aeg kahe nädala pärast.',
   'Uudis (loe pärast kokkulepet): hambaarst ei võta haiguse korral tasu, kui tühistad täna enne kella 12.',
-  'Rollivahetus (juuksur): tühistamine tasuta kuni 24 h enne; vabad ajad reede 15.00, laupäev 11.00.',
+  'Rollivahetus (juuksur): aeg homme kell 16, tühistamine tasuta kuni 24 h enne; vabad ajad reede 15.00, laupäev 11.00.',
 ]);
 const mail8 = purpose(teach(B.writing('008_t_mail', 'Kiri hambaarstile.',
   'Kirjuta hambaravikabinetile 5–7 lauset: et oled haige, mida arst ütles, et tühistad aja ja millal sooviksid uut aega. Kasuta sest ja et.',
@@ -471,7 +470,7 @@ const TEACHER_PAGE_8 = {
     '72–80: Analüüsi — какое сообщение лучше (йога) → своя фраза.',
     '80–90: Kontrolli — Мария, 2 минуты без бумаги → самооценка. Дом: письмо стоматологу, голосовое другу.',
   ],
-  sources: `Расчёт: часов ${APPS.map((a) => `${a.name} ${String(a.left).replace('.', ',')}`).join(', ')}; штраф до переговоров ${APPS.map((a) => `${a.name} ${late(a)} €`).join(', ')} (риск 55 €; справка только для курса). После переговоров и новости — 0 € при выполнении условий. Автошкола: без штрафа со справкой или если ученик сам предлагает время на этой неделе (чт 16.00 / сб 10.00). Стоматолог после новости: до 12:00 без штрафа → сильный ответ: сначала стоматолог (осталось 20 мин), потом автошкола. Мария: парикмахер (24 ч, бесплатно), тренер — до вечера, день рождения — сообщение.`,
+  sources: `Расчёт: часов ${APPS.map((a) => `${a.name} ${String(a.left).replace('.', ',')}`).join(', ')}; штраф до переговоров ${APPS.map((a) => `${a.name} ${late(a)} €`).join(', ')} (риск 55 €; справка только для курса). После переговоров и новости — 0 € при выполнении условий. Автошкола: без штрафа со справкой или если ученик сам предлагает время на этой неделе (чт 16.00 / сб 10.00). Стоматолог после новости: до 12:00 без штрафа → сильный ответ: сначала стоматолог (осталось 20 мин), потом автошкола. Мария: сейчас пн 15:00 → до парикмахера (вт 16:00) 25 ч, отмена ещё бесплатна — сообщить сразу; тренеру ответить до 20:00; день рождения (пт 19) — сообщение.`,
   groups: 'Пара: A — ученик автошколы, B — инструктор (карточка в ключе), потом смена ролей: перенос парикмахера. Один на один: вы — инструктор. Группа 3–4: инструктор + два ученика + наблюдатель отмечает et/sest.',
   errors: [
     '«Arst ütles, et ma pean kodus olla» — pean olema (-ma).',
@@ -497,7 +496,7 @@ const weekMinutes = (s) => (s.times / 4) * s.minutes;
 const COACH_9 = 'Tere! Siin jooksuklubi treener. Me jookseme teisipäeviti ja neljapäeviti kell kuus õhtul pargis. Klubi on tasuta. Algajad jooksevad aeglaselt ja kõnnivad vahepeal. Talvel käime ka, ainult jääl ei jookse. Tule proovima!';
 const situ9 = block('009_d_situ', 'text', 'white', '', {
   heading: 'Arsti soovitus',
-  text: 'Pärast haigust ütles arst: **150 minutit liikumist nädalas** on tervisele hea. Sul on kuus kuni **40 €** spordi jaoks. Vali, kuidas liikuma hakkad.',
+  text: 'Pärast haigust ütles arst: **150 minutit liikumist nädalas** on tervisele hea. Sul on kuus kuni **40 €** spordi jaoks ja sul on keelekursuse õpilastõend. Vali, kuidas liikuma hakkad.',
 }, 'half');
 const recall9 = purpose(B.planning('009_d_recall', 'Minu nädal.',
   'Kirjuta: kuidas sa praegu liigud ja millal sul on vaba aega?', ['Praegu liigun …', 'Vaba aeg', 'Mis mulle meeldib?', 'Mis ei sobi?'], 1),
@@ -522,7 +521,7 @@ const notice9 = block('009_d_notice', 'notice', 'white', 'g_notice', {
   lines: [
     '1) Ma **hakkan** jõusaalis **käima**.',
     '2) Ma **käin** kaks korda nädalas **ujumas**.',
-    '3) Homme **lähen** pargis **jooksma**.',
+    '3) Homme **lähen** parki **jooksma**.',
     'Mis vormis on tegusõna pärast „hakkan”, „lähen” ja „käin”? Mis on teisiti?',
   ].join('\n'),
 }, 'half');
@@ -556,9 +555,9 @@ const club9 = stage(purpose(teach(block('009_p_club', 'infogap', 'white', 'g_use
   title: 'Küsi spordikeskusest.',
   instruction: 'Õpetaja annab ühele teist spordikeskuse administraatori kaardi B. Ära näita oma kaarti. Individuaaltunnis on õpetaja administraator. Seejärel vahetage rollid: teine küsib lapse trenni kohta.',
   roleA: 'Sa tahad hakata liikuma (150 min nädalas, kuni 40 € kuus). Küsi: **kas on soodushinda**, **kas esimene kord on tasuta**, **millal on vähem inimesi**, **kas suvel on lahti**. Kirjuta vastused üles.',
-  roleB: 'Sa oled spordikeskuse administraator (jõusaal ja ujula). Küsi alguses: „Mis spordiga tahate tegeleda?” Muud ütle **ainult siis, kui küsitakse**.\n\n**Kaart B:** õpilaspileti või kursusetõendiga jõusaal 29 € kuus. Esimene treening on tasuta. Ujulas on kolmapäeviti tudengipäev — 3 € korra eest (teistel päevadel 4,50 €). Hommikul 7–9 ja pärast 20 on vähem inimesi. Ujula on juulis suletud.\n\n**Rollivahetus (lapse trenn):** laste ujumistrenn teisipäeval ja neljapäeval kell 17, 25 € kuus, esimene trenn tasuta. Kaasa ujumismüts.',
+  roleB: 'Sa oled spordikeskuse administraator (jõusaal ja ujula). Küsi alguses: „Mis spordiga tahate tegeleda?” Muud ütle **ainult siis, kui küsitakse**.\n\n**Kaart B:** õpilaspileti või kursusetõendiga jõusaal 29 € kuus. Esimene treening on tasuta. Ujulas on kolmapäeviti tudengipäev: õpilaspileti või kursusetõendiga 3 € korra eest (teistel päevadel ja ilma tõendita 4,50 €). Hommikul 7–9 ja pärast 20 on vähem inimesi. Ujula on juulis suletud.\n\n**Rollivahetus (lapse trenn):** laste ujumistrenn teisipäeval ja neljapäeval kell 17, 25 € kuus, esimene trenn tasuta. Kaasa ujumismüts.',
   foundPrompt: 'Küsija: mida sa teada said? (soodushind, tasuta kord, aeg, suvi)',
-  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe administraatori vastuseid 3. lehelt.',
+  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe administraatori vastuseid töölehelt „Kodus”.',
 }), 'Один на один: ученик спрашивает, вы — администратор по карточке B (в ключе). Скидки — только если спросили.'),
 'Infolünk: õpilane küsib administraatorilt soodushindu ja aegu; need selguvad ainult küsides ja muudavad tema plaani.'), 5, 30, 'Kasuta', 'plan');
 const twist9 = block('009_p_twist', 'twist', 'white', 'g_read', {
@@ -597,7 +596,7 @@ const crit9 = criteria('009_p_criteria', [
 ]);
 const desk9 = answersAtHome('009_t_desk', 'Administraatori vastused', [
   'Õpilaspileti või kursusetõendiga jõusaal 29 € kuus. Esimene treening tasuta.',
-  'Ujulas kolmapäeviti tudengipäev — 3 € korra eest (teistel päevadel 4,50 €). Vähem inimesi 7–9 ja pärast 20. Ujula on juulis suletud.',
+  'Ujulas kolmapäeviti tudengipäev: õpilaspileti või kursusetõendiga 3 € korra eest (teistel päevadel ja ilma tõendita 4,50 €). Vähem inimesi 7–9 ja pärast 20. Ujula on juulis suletud.',
   'Rollivahetus (laps): laste ujumistrenn T ja N kell 17, 25 € kuus, esimene trenn tasuta, kaasa ujumismüts.',
   'Uudis (loe pärast spordikeskust): põlvepõletik — kaks kuud ära jookse ega hüppa; ujumine ja rattasõit sobivad.',
 ]);
@@ -624,7 +623,7 @@ const TEACHER_PAGE_9 = {
     '72–80: Analüüsi — какой план игры на гитаре реалистичнее → своя фраза.',
     '80–90: Kontrolli — папа, 2 минуты без бумаги → самооценка. Дом: план на месяц, голосовое другу.',
   ],
-  sources: `Расчёт: раз в месяц 8; цена ${SPORT.map((s) => `${s.name} ${s.month} €`).join(', ')} (бассейн: 8 × 4,50); минут в неделю ${SPORT.map((s) => `${s.name} ${weekMinutes(s)}`).join(', ')} — ни один вариант сам по себе не даёт 150. После скидок: зал 29 €; бассейн по средам 3 €, но сред в месяце только 4 → ср + сб = 4 × 3 + 4 × 4,50 = 30 €. Зал + бассейн по средам = 29 + 12 = 41 € > 40 — не проходит. После новости бег нельзя → рабочий план: бассейн ср + сб (90 мин) + 60 мин на своём велосипеде = 150 мин, 30 € (кроме июля: бассейн закрыт → велосипед/ходьба). Папа: ходьба 30 мин 5 раз (бесплатно) или бассейн по средам 4 × 3 = 12 €.`,
+  sources: `Расчёт: раз в месяц 8; цена ${SPORT.map((s) => `${s.name} ${s.month} €`).join(', ')} (бассейн: 8 × 4,50); минут в неделю ${SPORT.map((s) => `${s.name} ${weekMinutes(s)}`).join(', ')} — ни один вариант сам по себе не даёт 150. После скидок: зал 29 €; бассейн по средам 3 €, но сред в месяце только 4 → ср + сб = 4 × 3 + 4 × 4,50 = 30 € (у ученика есть удостоверение курса). Зал + бассейн по средам = 29 + 12 = 41 € > 40 — не проходит. После новости бег нельзя → рабочий план: бассейн ср + сб (90 мин) + 60 мин на своём велосипеде = 150 мин, 30 € (кроме июля: бассейн закрыт → велосипед/ходьба). Папа (не студент, льгот нет): ходьба 30 мин 5 раз (бесплатно) или бассейн раз в неделю 4 × 4,50 = 18 € ≤ 20 €. Скидка 3 € — только с удостоверением учащегося (у ученика есть).`,
   groups: 'Пара: A — спрашивает, B — администратор (карточка в ключе), потом смена ролей: тренировка для ребёнка. Один на один: вы — администратор. Группа 3–4: администратор + два клиента + наблюдатель отмечает -ma/-mas.',
   errors: [
     '«Ma käin ujuma» — käin ujumas (-mas).',
@@ -700,7 +699,7 @@ const survey10 = stage(purpose(teach(block('010_p_survey', 'infogap', 'white', '
   roleA: `Sinu pool küsitlusest: **uni** (vt arvutust: ${SLEEP.map((s) => `${s.label.toLowerCase()} ${s.n}`).join(', ')}). Unearsti nõuanne: magamistuba 18–20 kraadi. Küsi paariliselt: **ekraani ja kohvi numbrid** ning **mis nõuanne talle tundub kõige olulisem**. Kirjuta numbrid üles.`,
   roleB: 'Sinu pool küsitlusest: **ekraan ja kohv**. Ütle ainult siis, kui küsitakse.\n\n**Kaart B:** 12 õpilast 20-st vaatab õhtul telefoni üle 3 tunni. 8 õpilast joob kohvi pärast kella 16. 4 õpilast käib õhtul jalutamas. Unearsti nõuanne: ekraan välja tund aega enne und.',
   foundPrompt: 'Mida sa paariliselt teada said? (numbrid ja nõuanne)',
-  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe teist poolt 3. lehelt.',
+  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe teist poolt töölehelt „Kodus”.',
 }), 'Один на один: у вас вторая половина опроса (карточка B в ключе). Цифры — только на вопрос.'),
 'Infolünk: ettekande teine number selgub ainult küsides.'), 5, 30, 'Kasuta', 'present');
 const twist10 = block('010_p_twist', 'twist', 'white', 'g_read', {
@@ -751,7 +750,7 @@ const slide10 = purpose(teach(B.writing('010_t_slide', 'Minu slaid ja tekst.',
   'Kirjuta oma ettekande tekst 5–7 lausega: küsimus või number, nõuanne, põhjus, üks keeld (ära …), lõpp. Kirjuta ka slaidi pealkiri (kuni 6 sõna).',
   [5, 7], ['soovitan', 'on oluline', 'ära', '%'], 3),
 'Один на один: проверьте -da после soovitan / on oluline и форму запрета.'),
-'Õpilane kirjutab oma ettekande teksti ja slaidi pealkirja — need kasutab ta tervisepäeval.');
+'Õpilane kirjutab oma ettekande teksti ja slaidi pealkirja — neid kasutab ta tervisepäeval.');
 const voice10 = purpose({ ...B.speaking('010_t_voice', 'Häälsõnum kolleegile.',
   'Kolleeg töötab öövahetustes ja magab päeval halvasti. Salvesta 60–90-sekundiline sõnum: üks nõuanne, põhjus ja mida ta võiks juba täna proovida.',
   ['Nõuanne', 'Põhjus', 'Mida täna proovida?'], [60, 90], 'Ma soovitan … · On oluline … · Ära …') },
