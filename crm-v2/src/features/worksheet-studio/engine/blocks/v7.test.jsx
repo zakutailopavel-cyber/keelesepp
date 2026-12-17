@@ -192,4 +192,20 @@ describe('V7 blocks (docs/V7_BLOCKS.md)', () => {
     expect(places).toEqual(['A Mustamäe', '★ Keelekool']);
     expect(card(container, m).querySelectorAll('.v7-map-id')).toHaveLength(2);
   });
+
+  it('teacher screen: the news and card B stay closed until the teacher opens them; her click is no learner answer (V7 lessons 28)', () => {
+    const t = createBlock('twist');
+    const g = createBlock('infogap');
+    const answers = {};
+    const setAnswer = (k, v) => { answers[k] = v; };
+    const { container } = render(<Sheet doc={doc([t, g])} mode="interactive" answers={{}} setAnswer={setAnswer} transcripts={{ role: 'staff' }} />);
+    expect(card(container, t).querySelector('.v7-twist.is-sealed')).not.toBeNull();
+    expect(card(container, t).textContent).toMatch(/Õpilane pole veel avanud/);
+    expect(card(container, g).textContent).not.toContain(g.data.roleB);
+    fireEvent.click(card(container, t).querySelector('.v7-twist.is-sealed'));
+    expect(card(container, t).querySelector('.v7-twist.is-open')).not.toBeNull();
+    fireEvent.click(card(container, g).querySelector('.v7-gap-card.is-closed'));
+    expect(card(container, g).textContent).toContain(g.data.roleB);
+    expect(Object.keys(answers)).toEqual([]);
+  });
 });

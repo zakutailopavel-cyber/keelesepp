@@ -30,8 +30,11 @@ võtme järgi kirjeldatud stsenaariumiga; **avatud** = süsteem ei kaitse veel.
 | 20 | **Pikk loetelu B1 küsimusena** (012_p_deal, 013_p_demand) | 14 | käsi | käsi |
 | 21 | **Retsensendi „otsus” edastati omaniku otsusena** (paus) | — | omaniku otsused ainult omanikult; `CLAUDE_V7.md` kinnitus | käsi |
 | 22 | **Pildi- ja printimisskriptid olid repo väljas** (`zz_*.mjs`) — teine agent ei saanud korrata | PLAYBOOK samm 10 | `tools/v7-review/review.mjs` repos | lahendatud |
-| 23 | **„Kuulad üks kord” sai telefonis uuesti kuulata** (b2v7 diagnostika) | häälsõnum eksami moodi: `chat.plays` (või „üks kord” juhises → 1) | mootor: õppija mängija loeb kordi (`$playsN`), pausi ei ole, õpetajal piiranguta (`v7.test.jsx`); `review.mjs` `replay`. `examListen` puhul andke `plays = 1` (vaikimisi 2) | masin |
+| 23 | **„Kuulad üks kord” sai telefonis uuesti kuulata** (b2v7 diagnostika: `B.examListen` ilma `lockPlays`-ita andis vaba mängija) | juhis „Kuula üks kord” = õppija kuulab üks kord | mootor: `chat` (`data.plays` või „üks kord” `listenFor`-is) loeb kordi (`$playsN`), pausi ei ole; `examlisten`, mille juhises on „Kuula/Kuulad … üks kord”, saab piiratud mängija (`plays: 1, lockPlays`); õpetajal piiranguta (`v7.test.jsx`, `examMode.test.jsx`); `review.mjs` `replay` | masin |
 | 24 | **Sisu ja mootori tööjaotus**: kursuse autorid (b1v7 m4+, b2v7) ei muuda `v7.jsx` / CSS-i; mootori soovid → `CLAUDE_V7.md` „запросы к движку” → üks mootori PR | — | käsi | käsi |
+| 25 | **Teise lehe ülesanded algavad jälle 1-st** (b2v7 „Otsusta”, kui klass käib „Vali” ja „Otsusta” ühe jaamareana) | moodul valib: `MODULE.continueNumbers: true` → „Otsusta” jätkab „Vali” viimasest numbrist (`meta.taskStart`), ka vastuste võti ja vigade loend | `continueNumbers.test.js`; b1v7 jääb vaikimisi (tekstid viitavad oma lehe numbritele) | masin |
+| 26 | **Ringid / kastid trükis „nagu nupud”** (b2v7 `choice`, `truefalse`) | paberil on ring või kast märkimiseks — see on õige; robot luges neid nuppudeks | mootor: valikuvastused kannavad `aria-pressed` (ka ekraanilugeja jaoks), `printUi` jätab märkimiskastid vahele | masin |
+| 27 | **Vestluse pealkiri puudus** (`chat.title` ei olnud nähtav) | pealkiri seisab kasti kohal (`.v7-chat-title`) | `v7.test.jsx` | masin |
 
 ## Protsess (iga uus vea liik)
 
