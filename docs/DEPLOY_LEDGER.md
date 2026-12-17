@@ -57,6 +57,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| staffOperationsApi, sheetBuilderApi | 2026-12-17 11:31 UTC | `80ba09e` (main after #1764: V7 blocks in the learner copy, rebuilt sheet-kit `9446b7f`). From fresh main. |
 | staffOperationsApi, sheetBuilderApi | 2026-12-17 10:44 UTC | `f6746fc` (#1765 learner copy without answers for shared sheet links, server-side check; rebuilt sheet-kit; owner's „то что готово выгружай” 2026-12-17). From the PR branch, up to date with main `1658868`. |
 | financeApi | 2026-12-15 18:36 UTC | `f77aa62` (main after #1733 #1744 #1727 #1737; runtime same as the 10444fd deploy, only `functions/package.json` test script changed — redeployed so the release gate matches main). Fresh `origin/main`, functions npm test 777/777, „Deploy complete” |
 | financeApi | 2026-12-15 17:04 UTC | `10444fd` (#1744 Kassa „− Maksin välja”: `cashLedger` type `payout`, `/cash/payout`, payouts in balances and `/cash/summary`; owner's „Все да” 2026-12-15). From the PR branch merged with `origin/main`, functions npm test 777/777, „Deploy complete” |
