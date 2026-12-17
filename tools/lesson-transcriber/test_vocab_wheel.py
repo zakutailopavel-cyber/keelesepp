@@ -56,7 +56,8 @@ def test_weeks_and_active_words():
     assert arst['d'] == ['2026-11-02', '2026-11-10', '2026-11-11'] and arst['n'] == 3
     weeks = {x['week']: x for x in w['weeks']}
     assert weeks['2026-W45']['cells']['TERV']['A2'] == 1 and weeks['2026-W45']['newActive'] == 0
-    assert weeks['2026-W46']['newActive'] >= 1 and weeks['2026-W46']['newBySector'] == {'TERV': 1}
+    assert weeks['2026-W46']['newActive'] == 1 and weeks['2026-W46']['newBySector'] == {'TERV': 1}   # topic words only
+    assert weeks['2026-W46']['cells']['TERV']['A2'] == 1   # a word said in 2 lessons of one week counts once
     assert w['coverage']['activeSectored'] == 1
     assert 'detail' not in w
 
@@ -67,3 +68,10 @@ def test_detail_only_on_request():
     occ = next(x for x in w['detail'] if x['w'] == 'arst')['occ'][0]
     assert occ['lesson'] == 'rec1' and occ['ms'] == 0 and occ['date'] == '2026-12-01'
     assert w['intents'][0]['t'] == 61
+
+
+def test_two_lessons_on_one_day_are_two_lessons():
+    w = V.wheel({'lessons': [lesson('2026-12-01', 'Arst on hea.'), lesson('2026-12-01', 'Ma läksin arsti juurde.')]}, LEVELS)
+    arst = next(x for x in w['words'] if x['w'] == 'arst')
+    assert arst['d'] == ['2026-12-01', '2026-12-01'] and arst['n'] == 2
+    assert w['coverage']['activeSectored'] == 1 and w['weeks'][0]['newActive'] == 1

@@ -1,6 +1,6 @@
 // fictional learner only (public repo)
 import { describe, expect, it } from 'vitest';
-import { activeSince, growthLine, nextSectorLine, vocabWheelView, windowRange, wordWeight } from './vocabWheel.js';
+import { activeSince, growthLine, intentWeight, nextSectorLine, vocabWheelView, windowRange, wordWeight } from './vocabWheel.js';
 
 const DOC = {
   today: '2026-12-18', lessons: 6, from: '2026-10-20', to: '2026-12-15', general: 120,
@@ -32,7 +32,7 @@ describe('vocabWheelView', () => {
   it('an unmet intent pulls its sector forward as the next one', () => {
     expect(v.next.key).toBe('TOIT');
     expect(v.noTopicIntents).toBe(1);
-    expect(nextSectorLine(v)).toBe('Õhuke teema: Söök ja jook — pole sellest rääkinud, 1× ei leidnud sõna.');
+    expect(nextSectorLine(v)).toBe('Õhuke teema: Söök ja jook — pole sellest rääkinud, 1× kontrolli: ei leidnud sõna?.');
   });
   it('weights: more lessons and recent words weigh more', () => {
     expect(wordWeight({ n: 3, days: 1 })).toBe(1);
@@ -66,16 +66,49 @@ describe('time windows and active words', () => {
     expect(too.active.map((w) => w.w).sort()).toEqual(['palk', 'töö']);
     expect(too.grown.map((w) => w.w).sort()).toEqual(['palk', 'töö']);
     expect(last.sectors.find((s) => s.key === 'REIS').grown.map((w) => w.w)).toEqual(['buss']);
-    expect(growthLine(last)).toBe('+3 aktiivset sõna: Töö ja ühiskond +2, Reisimine +1.');
+    expect(growthLine(last)).toBe('+3 uut korduvat teemasõna: Töö ja ühiskond +2, Reisimine +1.');
     expect(last.sectors.find((s) => s.key === 'TOIT').intents).toEqual([]);
-    expect(last.weeks.map((w) => w.week)).toEqual(['2026-W49']);
+    // weekly bars = the same words as the growth line, one per calendar week of the window (the first one cut at its start)
+    expect(last.weeks.map((w) => `${w.start}:${w.newActive}`)).toEqual(['2026-11-21:0', '2026-11-23:1', '2026-11-30:1', '2026-12-07:0', '2026-12-14:1']);
+    expect(last.weeks.reduce((a, w) => a + w.newActive, 0)).toBe(last.grownTotal);
     const prev = vocabWheelView(doc, undefined, 'prev4');
     expect(prev.sectors.find((s) => s.key === 'TOO').words.map((w) => w.w).sort()).toEqual(['firma', 'töö']);
     expect(prev.sectors.find((s) => s.key === 'TOO').active).toEqual([]);
+    // recency is measured from the window's END: firma (01.11) is recent in the window ending 20.11
+    expect(prev.sectors.find((s) => s.key === 'TOO').recent.map((w) => w.w).sort()).toEqual(['firma', 'töö']);
     expect(growthLine(vocabWheelView(doc))).toBe('');
   });
   it('activeSince = the second lesson', () => {
     expect(activeSince(['2026-12-05', '2026-11-01', '2026-12-01'])).toBe('2026-12-01');
     expect(activeSince(['2026-12-05'])).toBe('');
+  });
+  it('two lessons on one day make a word active', () => {
+    expect(activeSince(['2026-12-05', '2026-12-05'])).toBe('2026-12-05');
+  });
+});
+
+describe('Astra review 2026-12-18: warm-up and intents to check', () => {
+  const doc = {
+    today: '2026-12-18', from: '2026-11-10',
+    words: [
+      { w: 'arst', s: 'TERV', l: 'A2', n: 2, last: '2026-11-25', d: ['2026-11-20', '2026-11-25'] },   // active in the warm-up
+      { w: 'palk', s: 'TOO', l: 'B1', n: 2, last: '2026-12-15', d: ['2026-12-10', '2026-12-15'] },
+      ...['buss', 'rong', 'pilet', 'reis', 'lend'].map((w) => ({ w, s: 'REIS', l: 'A2', n: 1, last: '2026-12-10', d: ['2026-12-10'] })),
+    ],
+    intents: [{ s: 'REIS', ru: 'x', et: 'y', date: '2026-12-01' }],
+  };
+  it('growth starts after the first 28 days of the series', () => {
+    const last = vocabWheelView(doc, undefined, 'last4');
+    expect(last.growFrom).toBe('2026-12-08');
+    expect(last.grownTotal).toBe(1);
+    expect(growthLine(last)).toBe('+1 uut korduvat teemasõna (alates 08.12): Töö ja ühiskond +1.');
+    expect(growthLine(vocabWheelView(doc, undefined, 'prev4'))).toBe('Kasvu veel ei näita: vaatluse esimesed 28 päeva (kuni 08.12) lähevad soojenduseks.');
+  });
+  it('an unconfirmed intent weighs 1, a confirmed one 3', () => {
+    expect(intentWeight({})).toBe(1);
+    expect(intentWeight({ confirmed: true })).toBe(3);
+  });
+  it('the centre counts active topic words of the window', () => {
+    expect(vocabWheelView(doc, undefined, 'last4').activeTopic).toBe(2);
   });
 });

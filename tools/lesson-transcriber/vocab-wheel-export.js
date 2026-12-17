@@ -40,7 +40,7 @@ function exportMarkdown({ studentId, from, to, lessons, wheel }) {
     }
     out.push('');
   }
-  out.push(`## Tahtis öelda, ei osanud — ${(wheel.intents || []).length}`, '');
+  out.push(`## Kontrolli: tahtis öelda, ei leidnud sõna? (pole kinnitatud) — ${(wheel.intents || []).length}`, '');
   for (const it of wheel.intents || []) {
     out.push(`- ${it.date}${Number.isFinite(it.t) ? ` ▶ ${mmss(it.t * 1000)}` : ''}${it.lesson ? ` \`${it.lesson}\`` : ''} · ${it.s ? SECTOR[it.s] : 'teemata'} · „${it.ru}” → ${it.et || '—'}${it.conf ? ` (${it.conf})` : ''}`);
   }

@@ -56,3 +56,6 @@
 .vw-weeks em { font-style: normal; font-size: 9.5px; color: var(--vw-mut); }
 .vw-weekbox { display: grid; gap: 4px; min-width: 0; }
 .vw-chip.is-active { box-shadow: inset 0 0 0 2px var(--vw-ink); }
+.vw-more { margin: 10px 0 4px; }
+.vw-more > summary { cursor: pointer; font-size: 13px; color: #555; }
+.vw-more[open] > summary { margin-bottom: 6px; }

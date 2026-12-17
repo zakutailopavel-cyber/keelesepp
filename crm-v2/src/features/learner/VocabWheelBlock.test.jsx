@@ -17,6 +17,8 @@ describe('VocabWheelBlock', () => {
     render(<VocabWheelBlock doc={DOC} level="B1" />);
     expect(screen.getByText('Järgmine sektor tunniplaani').nextSibling).toHaveTextContent('Söök ja jook');
     expect(screen.getByText('вкусно')).toBeInTheDocument();
+    expect(screen.getByText(/Kontrolli: tahtis öelda/)).toBeInTheDocument();
+    expect(screen.getByText('teemasõna')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Reisimine: 1 sõna' }));
     expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Reisimine');
     expect(screen.getByText('praam')).toBeInTheDocument();
@@ -24,11 +26,11 @@ describe('VocabWheelBlock', () => {
   });
   it('switches the time window and shows the growth line', () => {
     render(<VocabWheelBlock doc={DOC} level="B1" />);
-    expect(screen.getByText('Viimased 4 nädalat: +1 aktiivset sõna: Tervis ja keha +1.')).toBeInTheDocument();
+    expect(screen.getByText('Viimased 4 nädalat: +1 uut korduvat teemasõna (alates 29.11): Tervis ja keha +1.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Eelmised 4 nädalat' }));
     expect(screen.getByRole('button', { name: 'Reisimine: 1 sõna' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tervis ja keha: 1 sõna' })).toBeInTheDocument();
-    expect(screen.getByText('Uusi aktiivseid teemasõnu selles vahemikus pole.')).toBeInTheDocument();
+    expect(screen.getByText('Kasvu veel ei näita: vaatluse esimesed 28 päeva (kuni 29.11) lähevad soojenduseks.')).toBeInTheDocument();
   });
   it('renders nothing without a wheel', () => {
     const { container } = render(<VocabWheelBlock doc={null} />);

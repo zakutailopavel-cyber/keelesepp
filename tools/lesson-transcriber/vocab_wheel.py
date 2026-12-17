@@ -22,7 +22,7 @@ from pathlib import Path
 
 import profile as P
 
-VERSION = 2   # 2: per-word lesson dates `d`, weekly series `weeks`, active words (≥ 2 lessons)
+VERSION = 3   # 2: dates `d`, weeks, active words; 3: `d` = one date per lesson, weeks count topic words once a week
 HERE = Path(__file__).resolve().parent
 CONTENT = ('S', 'V', 'A', 'D')
 MAX_WORDS = 600         # sectored words kept in the document (the most used first); the rest only counted
@@ -93,30 +93,39 @@ def week_of(day):
 
 
 def active_since(dates):
-    """The date a word became ACTIVE (said on its own in a 2nd different lesson), or None."""
+    """The date a word became ACTIVE (said on its own in a 2nd different lesson), or None. `dates` holds one date per
+    lesson, so two lessons on the same day count as two (Astra 2026-12-18)."""
     ds = sorted(d for d in dates if d)
     return ds[1] if len(ds) >= 2 else None
 
 
 def weekly(said):
-    """The weekly series: per ISO week the distinct sectored words said that week by sector × ring, and the words that
-    became active that week (2nd lesson) — overall and by sector."""
+    """The weekly series: per ISO week the distinct sectored words said that week (each word once a week) by sector ×
+    ring, and the TOPIC words that became active that week (2nd lesson) — overall and by sector, the same base as the
+    growth line on the screen (docs/VOCAB_WHEEL.md)."""
+    def week(k, day):
+        return weeks.setdefault(k, {'week': k, 'start': day, 'said': 0, 'cells': {}, 'newActive': 0, 'newBySector': {}})
     weeks = {}
     for lem, v in said.items():
-        for d in v['dates']:
-            wk = weeks.setdefault(week_of(d), {'week': week_of(d), 'start': '', 'said': 0, 'cells': {}, 'newActive': 0, 'newBySector': {}})
-            wk['start'] = min(wk['start'] or d, d)
-            wk['said'] += 1
+        ds = lesson_dates(v)
+        for k in sorted({week_of(d) for d in ds if d}):
+            wk = week(k, min(d for d in ds if d and week_of(d) == k))
+            wk['start'] = min(wk['start'], min(d for d in ds if d and week_of(d) == k))
             if v['s']:
+                wk['said'] += 1
                 cell = wk['cells'].setdefault(v['s'], {})
                 cell[v['l']] = cell.get(v['l'], 0) + 1
-        a = active_since(v['dates'])
-        if a:
-            wk = weeks.setdefault(week_of(a), {'week': week_of(a), 'start': a, 'said': 0, 'cells': {}, 'newActive': 0, 'newBySector': {}})
+        a = active_since(ds)
+        if a and v['s']:
+            wk = week(week_of(a), a)
             wk['newActive'] += 1
-            if v['s']:
-                wk['newBySector'][v['s']] = wk['newBySector'].get(v['s'], 0) + 1
+            wk['newBySector'][v['s']] = wk['newBySector'].get(v['s'], 0) + 1
     return [weeks[k] for k in sorted(weeks)]
+
+
+def lesson_dates(v):
+    """One date per lesson the word was said in (a list: two lessons on one day → the date twice)."""
+    return sorted(v['ld'].values())
 
 
 def wheel(data, levels=None):
@@ -142,7 +151,7 @@ def wheel(data, levels=None):
                 cov['tokens'] += 1
                 cov['unsureTokens'] += is_unsure
                 w = words.setdefault(lem, {'s': sector_of(lem, t['pos']), 'l': level_of(t['low'], t['lemma'], levels),
-                                           'lessons': set(), 'dates': set(), 'last': '', 'occ': []})
+                                           'lessons': set(), 'ld': {}, 'last': '', 'occ': []})
                 if detail:
                     w['occ'].append({'date': les.get('date'), 'lesson': les.get('id', ''), 'ms': s['startMs'],
                                      'unsure': is_unsure, 'text': s['text'][:200]})
@@ -151,11 +160,11 @@ def wheel(data, levels=None):
                 cov['leveled'] += w['l'] != 'OUT'
                 cov['sectored'] += bool(w['s'])
                 w['lessons'].add(i)
-                w['dates'].add(les.get('date') or '')
+                w['ld'][i] = les.get('date') or ''
                 w['last'] = max(w['last'], les.get('date') or '')
     said = {k: v for k, v in words.items() if v['lessons']}
     sectored = sorted(((k, v) for k, v in said.items() if v['s']), key=lambda kv: (-len(kv[1]['lessons']), kv[0]))
-    out_words = [{'w': k, 's': v['s'], 'l': v['l'], 'n': len(v['lessons']), 'last': v['last'], 'd': sorted(v['dates'])}
+    out_words = [{'w': k, 's': v['s'], 'l': v['l'], 'n': len(v['lessons']), 'last': v['last'], 'd': lesson_dates(v)}
                  for k, v in sectored[:MAX_WORDS]]
     unsure_only = [{'w': k, 's': v['s']} for k, v in sorted(words.items()) if not v['lessons'] and v['s']][:MAX_UNSURE]
     passive = [{'w': w, 's': sector_of(w), 'src': src} for w, src in sorted((data.get('passive') or {}).items())
@@ -176,12 +185,12 @@ def wheel(data, levels=None):
         'unsure': unsure_only, 'passive': passive, 'intents': intents,
         'coverage': {**cov, 'lemmas': lemmas, 'lemmasLeveled': sum(1 for v in said.values() if v['l'] != 'OUT'),
                      'lemmasSectored': len(sectored), 'unsureOnly': sum(1 for v in words.values() if not v['lessons']),
-                     'active': sum(1 for v in said.values() if len(v['dates']) >= 2),
-                     'activeSectored': sum(1 for _, v in sectored if len(v['dates']) >= 2)},
+                     'active': sum(1 for v in said.values() if len(v['lessons']) >= 2),
+                     'activeSectored': sum(1 for _, v in sectored if len(v['lessons']) >= 2)},
         'weeks': weekly(said),
     }
     if detail:   # the owner's check export (vocab-wheel-export.js): every word with where it was said; never stored
-        result['detail'] = [{'w': k, 's': v['s'], 'l': v['l'], 'active': active_since(v['dates']), 'occ': v['occ']}
+        result['detail'] = [{'w': k, 's': v['s'], 'l': v['l'], 'active': active_since(lesson_dates(v)), 'occ': v['occ']}
                             for k, v in sorted(words.items())]
     return result
 

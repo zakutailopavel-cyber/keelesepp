@@ -4,7 +4,8 @@ import './vocabWheel.css';
 
 // „Sõnavararatas” on „Profiil” (owner OK 2026-12-18, mockup Documents/Codex/2026-12-14/new-chat/vocab-wheel,
 // docs/VOCAB_WHEEL.md): the words the learner says himself, by Harno topic (sector) and word level (ring); a click on a
-// sector lists its words, the words known only passively and what he wanted to say but could not. Staff only.
+// sector lists its words, the words met in his materials and what he may have wanted to say but could not (to check).
+// Staff only. Word levels and coverage sit under „Täpsemalt” (Astra review 2026-12-18).
 const R = { A2: [62, 150], B1: [150, 222], B2: [222, 272], C1: [272, 302] };
 const OUT = [306, 318];
 const pol = (r, a) => [r * Math.sin(a), -r * Math.cos(a)];
@@ -57,9 +58,10 @@ export function VocabWheel({ view, selected, onSelect, compact = false }) {
       })}
       {RINGS.map((lv) => <text key={lv} x="0" y={-(R[lv][0] + R[lv][1]) / 2 + 4} textAnchor="middle" className="vw-ring">{lv}</text>)}
       <circle r="58" fill="#fff" stroke="#111" strokeWidth="1.2" />
-      <text y="-8" textAnchor="middle" fontSize="22" fontWeight="700">{view.general}</text>
-      <text y="12" textAnchor="middle" className="vw-sub" fontSize="10.5">üldsõnad</text>
-      {view.noTopicIntents ? <text y="30" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#e5332a">{view.noTopicIntents} ▲ teemata</text> : null}
+      <text y="-8" textAnchor="middle" fontSize="22" fontWeight="700">{view.activeTopic}</text>
+      <text y="9" textAnchor="middle" className="vw-sub" fontSize="10">aktiivset</text>
+      <text y="21" textAnchor="middle" className="vw-sub" fontSize="10">teemasõna</text>
+      {view.noTopicIntents ? <text y="38" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#e5332a">{view.noTopicIntents} ▲ teemata</text> : null}
     </svg>
   );
 }
@@ -75,16 +77,20 @@ export function VocabWheelPanel({ view, selected }) {
   return (
     <div className="vw-panel">
       <h3>{b.name}</h3>
-      <p className="vw-mut">Harno teemaring: {b.harno} · {levels} · aktiivseid {b.active.length}{b.grown.length ? ` (+${b.grown.length} uut)` : ''}</p>
+      <p className="vw-mut">Harno teemaring: {b.harno} · aktiivseid {b.active.length}{b.grown.length ? ` (+${b.grown.length} uut korduvat)` : ''}</p>
       <h4>Ütleb (≤ {RECENT_DAYS} p) — {b.recent.length}</h4>
       <Chips items={b.recent} render={(w) => <span key={w.w} className={`vw-chip is-hot${w.active ? ' is-active' : ''}`}>{w.w}<em>{w.n}× · {DM(w.last)}</em></span>} />
       <h4>Ütles ammu (&gt; {RECENT_DAYS} p) — {b.old.length}</h4>
       <Chips items={b.old} render={(w) => <span key={w.w} className={`vw-chip is-old${w.active ? ' is-active' : ''}`}>{w.w}<em>{w.n}× · {DM(w.last)}</em></span>} />
-      <h4>Teab passiivselt, pole öelnud — {b.passive.length}</h4>
+      <h4>Õppematerjalides kohatud, pole öelnud — {b.passive.length}</h4>
       <Chips items={b.passive.slice(0, 40)} render={(p) => <span key={p.w} className="vw-chip is-pas">{p.w}<em>{p.src === 'harjuta' ? 'Harjuta' : 'leht'}</em></span>} />
-      <h4 className="vw-red">▲ Tahtis öelda, ei osanud — {b.intents.length}</h4>
+      <h4 className="vw-red">▲ Kontrolli: tahtis öelda, ei leidnud sõna? — {b.intents.length}</h4>
+      {b.intents.length ? <p className="vw-mut vw-small">Kõnetuvastuse ja mudeli oletus — õpetaja pole kinnitanud. Küsi tunnis üle.</p> : null}
       <Chips items={b.intents} empty="— selles sektoris pole" render={(it, j) => <span key={`${it.date}-${j}`} className={`vw-chip is-int${it.conf === 'low' ? ' is-low' : ''}`}>{it.ru}<em>→ {it.et || '—'} · {DM(it.date)}</em></span>} />
-      {b.unsure.length ? <><h4>Ainult „ebakindel” tuvastus — ei loeta</h4><Chips items={b.unsure} render={(u) => <span key={u.w} className="vw-chip is-uns">{u.w}</span>} /></> : null}
+      <details className="vw-more"><summary>Täpsemalt: sõnade tase</summary>
+        <p className="vw-mut">{levels}. Ringid seest välja A2 → C1 = sõna tase sõnaloendis, mitte õpilase tase.</p>
+        {b.unsure.length ? <><h4>Ainult „ebakindel” tuvastus — ei loeta</h4><Chips items={b.unsure} render={(u) => <span key={u.w} className="vw-chip is-uns">{u.w}</span>} /></> : null}
+      </details>
       <h4>Kõik sektorid</h4>
       <table className="vw-rank"><tbody>{[...view.sectors].sort((x, y) => y.score - x.score).map((s) => (
         <tr key={s.key} className={s.key === b.key ? 'is-sel' : ''}><td>{s.name}</td><td className="vw-rank__bar"><i style={{ width: `${(100 * s.score) / max}%` }} /></td>
@@ -109,7 +115,6 @@ export default function VocabWheelBlock({ doc, level = '', now }) {
   if (!view) return null;
   const grow = win === 'all' ? (last4 ? `Viimased 4 nädalat: ${growthLine(last4)}` : '') : growthLine(view);
   const weekMax = Math.max(1, ...view.weeks.map((w) => w.newActive || 0));
-  const activeAll = view.sectors.reduce((a, b) => a + b.active.length, 0);
   const c = view.coverage;
   const pct = (a) => `${Math.round((100 * (a || 0)) / Math.max(1, c.lemmas || 0))} %`;
   const weak = /^A[12]/.test(String(level));
@@ -124,19 +129,22 @@ export default function VocabWheelBlock({ doc, level = '', now }) {
       </div>
       {grow ? <p className="vw-grow">{grow}</p> : null}
       {view.weeks.length ? (
-        <div className="vw-weekbox"><small className="vw-mut">Uued aktiivsed sõnad nädalas</small>
-          <div className="vw-weeks" aria-label="Uued aktiivsed sõnad nädalas">
-            {view.weeks.map((w) => <span key={w.week} title={`${w.week} (${DM(w.start)}): +${w.newActive || 0}`}><i style={{ height: `${Math.round((100 * (w.newActive || 0)) / weekMax)}%` }} /><em>{DM(w.start)}</em></span>)}
+        <div className="vw-weekbox"><small className="vw-mut">Uued korduvad teemasõnad nädalas</small>
+          <div className="vw-weeks" aria-label="Uued korduvad teemasõnad nädalas">
+            {view.weeks.map((w) => <span key={w.week} title={`${DM(w.start)}: +${w.newActive || 0}`}><i style={{ height: `${Math.round((100 * (w.newActive || 0)) / weekMax)}%` }} /><em>{DM(w.start)}</em></span>)}
           </div>
         </div>
       ) : null}
       <div className="vw-next"><span>Järgmine sektor tunniplaani</span><b>{view.next.name}</b>
-        <small>{view.next.intents.length ? `${view.next.intents.length} korda tahtis öelda ja ei osanud; ` : ''}{view.next.words.length} sõna kõnes{view.next.passive.length ? `; ${view.next.passive.length} sõna teab lehtedelt / Harjutast → rääkimisülesanne nende sõnadega` : '; teema tuleb tunnis sisse tuua'}. Harjuta kordab ainult juba läbitud sõnu.</small></div>
+        <small>{view.next.intents.length ? `${view.next.intents.length}× kontrolli, kas tahtis öelda ja ei leidnud sõna; ` : ''}{view.next.words.length} sõna kõnes{view.next.passive.length ? `; ${view.next.passive.length} sõna oli lehtedel / Harjutas → rääkimisülesanne nende sõnadega` : '; teema tuleb tunnis sisse tuua'}. Harjuta kordab ainult juba läbitud sõnu.</small></div>
       <div className="vw-grid">
         <div className="vw-wheel">
           <VocabWheel view={view} selected={selected || view.next.key} onSelect={setSelected} compact={compact} />
-          <p className="vw-legend">Paks raam = aktiivne sõna (≥ 2 tundi) · Toon = küllastus (sõnad × tunnid × värskus) · ● öeldud ≤ {RECENT_DAYS} p · ○ ammu · täpi suurus = mitmes tunnis · katkendkaar = teab passiivselt · <span className="vw-red">▲ tahtis öelda, ei osanud</span> · triibud = puutumata</p>
-          <p className="vw-mut vw-small">Aktiivne sõna = öeldud ise vähemalt 2 eri tunnis: teemasõnu {activeAll}. Kokku {c.lemmas || 0} eri sõna · tasemega {pct(c.lemmasLeveled)} · teemaga {pct(c.lemmasSectored)}. Ette loetud ja järele korratud laused ning „ebakindlad” sõnad ei lähe arvesse.{weak ? ' A1/A2: kõnetuvastus on ebatäpne — usalda sõnu, mis on ≥ 2 tunnis.' : ''}</p>
+          <p className="vw-legend">Paks raam = aktiivne sõna (≥ 2 tundi) · Toon = küllastus (sõnad × tunnid × värskus) · ● öeldud ≤ {RECENT_DAYS} p · ○ ammu · täpi suurus = mitmes tunnis · katkendkaar = kohatud õppematerjalides · <span className="vw-red">▲ kontrolli: tahtis öelda?</span> · triibud = puutumata</p>
+          <p className="vw-mut vw-small">Aktiivne sõna = öeldud ise vähemalt 2 eri tunnis (see ei tähenda, et õppis selle just nüüd). Ette loetud ja järele korratud laused ning „ebakindlad” sõnad ei lähe arvesse.{weak ? ' A1/A2: kõnetuvastus on ebatäpne — usalda sõnu, mis on ≥ 2 tunnis.' : ''}</p>
+          <details className="vw-more"><summary>Täpsemalt: tuvastuse katvus</summary>
+            <p className="vw-mut vw-small">Leitud {c.lemmas || 0} eri sõna nende tundide salvestustes (mitte sõnavara suurus) · sõnaloendist leitud tase {pct(c.lemmasLeveled)} · teema {pct(c.lemmasSectored)}; ülejäänud on üldsõnad ({view.general}), teemata sõnad või tuvastusvead.</p>
+          </details>
         </div>
         <VocabWheelPanel view={view} selected={selected || view.next.key} />
       </div>
