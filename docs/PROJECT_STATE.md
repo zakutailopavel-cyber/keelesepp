@@ -1,3 +1,8 @@
+## 2026-12-17 — Õppevara: piloodikursus ei lähe põhikursuse moodulite vahele (agent/library-course-order)
+
+- Main: fac8408. Omanik nägi B1 all: V7 „Iseseisev elu” → vana B1 „Mina, pere ja suhted” → V7 „Tervis ja heaolu” (sama moodulinumber). `libraryModel.js` sortLibrary 'toc': tasemel enne põhikursus, siis piloodikursus (`curriculumId` sisaldab pilot/v7).
+- Kontroll: vitest src/features/library 56/56 (uus test segakursustega).
+
 ## 2026-12-17 — „Teated”: uute vastuste arv menüüs (agent/teated-new-answers)
 
 - Main: 2fc3888. Omaniku soov: nagu „Uued kontod”, nii ka „Teated” näitab punase numbriga uusi vastuseid (nõusolek, küsimus, küsimuse vastus, valitud ajad; pelk „Loetud” ei loe), mis tulid pärast seda, kui admin selle teate „Vastused” viimati avas. Kaardil nupul „Vastused +N”.
