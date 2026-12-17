@@ -22,8 +22,8 @@ const TITLE_FIELD = { text: 'heading' };
 // the decision travels on paper (Astra 2026-12-17): a carry strip at the end of „Otsusta”; the next lesson starts from
 // memory and then compares with this strip. A learner who missed the lesson takes the marked example in „Mul jäi eelmine
 // tund vahele”.
-const carry = (lesson, next) => purpose(B.planning(`${lesson}_p_carry`, 'Minu otsus → järgmine tund.',
-  `Kirjuta lühidalt ja hoia alles. ${next} alguses meenutad seda kõigepealt peast ja siis võrdled selle reaga.`,
+const carry = (lesson, next, hint = '') => purpose(B.planning(`${lesson}_p_carry`, 'Minu otsus → järgmine tund.',
+  `Kirjuta lühidalt ja hoia alles. ${hint ? `${hint} ` : ''}${next} alguses meenutad seda kõigepealt peast ja siis võrdled selle reaga.`,
   ['Minu otsus', 'Arv või aeg', 'Kokkulepe', 'Mis jäi lahtiseks?'], 1),
   'Otsus liigub paberil järgmisse tundi: alguses meenutab õpilane seda peast ja võrdleb siis kirjaga.');
 function stage(b, n, minutes, name, final = '') {
@@ -514,7 +514,7 @@ const OWNER = {
   C: 'Tere, Helen siin, tuba C. Tuba vabaneb alles viieteistkümnendal septembril, sest üks elanik jääb kauemaks. Internet on hinnas. Tagatisraha võib maksta kahes osas. Oma riiul külmkapis on võimalik, aga külalised pärast kella kümmet õhtul ei ole lubatud.',
 };
 const recall3 = purpose(B.planning('003_d_recall', 'Minu valik ja küsimused.',
-  'Kirjuta peast: millise korteri valisid tunnis 2 ja millised kolm küsimust omanikule kirjutasid?', ['Minu korter (A, B või C)', 'Küsimus 1', 'Küsimus 2', 'Küsimus 3'], 1),
+  'Millise korteri valisid tunnis 2 ja millised kolm küsimust omanikule kirjutasid? Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega.', ['Minu korter (A, B või C)', 'Küsimus 1', 'Küsimus 2', 'Küsimus 3'], 1),
   'Tunni 2 otsus ja küsimused on kogu kõne sisend.');
 const noLesson2 = block('003_d_nolesson', 'hints', 'white', '', {
   title: 'Mul jäi eelmine tund vahele (tund 2).', printSteps: true,
@@ -881,7 +881,7 @@ const arturJob = block('005_d_artur', 'chat', 'white', 'g_read', {
 const jobsPhoto = photo5('005_d_jobs', 'jobs.webp', 'Kohviku teadetetahvlil on mitu tööpakkumist; käsi pildistab telefoniga üht kuulutust.', 'Kaks pakkumist, üks vaba aeg.', '4:3', 'half');
 const week5 = purpose(B.planning('005_d_week', 'Minu nädal: K ja R.',
   'Kirjuta kummagi töö kohta: millal on vahetus, millal on kursus ja millal jõuad õppida. Pärast uudist kriipsuta läbi vahetus, mis langeb kokku, ja kirjuta, mitu tundi jääb.',
-  ['K · Vahetus / Kursus / Millal õpin?', 'R · Vahetus / Kursus / Millal õpin?'], 2),
+  ['K · vahetus ja kursus', 'K · millal õpin?', 'R · vahetused enne uudist', 'R · vahetused pärast uudist (tunde kuus)', 'R · millal õpin?'], 1),
   'Nädalaplaan näitab, kumb töö mahub kursuse kõrvale; uudise järel muudab õpilane seda ise.');
 const notice5 = block('005_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Leia vahe.',
@@ -943,13 +943,13 @@ const choice5 = purpose(block('005_p_choice', 'decision', 'blue', 'g_use', {
   instruction: 'Arvesta uudisega ja tunni 4 summaga. Millise töö valid?',
   options: [{ id: 'K', label: 'K · Kohvik' }, { id: 'R', label: 'R · Raamatukogu' }, { id: 'M', label: 'M · Mõlemad / midagi muud' }, { id: 'E', label: 'E · Ma ei võta praegu lisatööd (ainult kursus)' }],
   askBackup: false,
-  reasonPrompt: 'Kirjuta 3–4 lauset: palju teenid kuus (või miks ei võta tööd), kas see katab tunni 4 vajaduse, millal õpid ja millal on sinu järgmine vahetus. Kasuta sest, seepärast ja kuigi.',
+  reasonPrompt: 'Kirjuta 3–4 lauset: palju teenid kuus (või miks ei võta tööd), kas see katab tunni 4 vajaduse ja millal õpid. Kui valisid töö, lisa järgmise vahetuse päev ja kellaaeg. Kasuta sest, seepärast ja kuigi.',
   minWords: 30,
   carry: 'töö',
   carryLabel: 'Minu töö → mooduli kaitse',
 }), 'Õpilane otsustab uue info järgi ja põhjendab summade ning ajaga.');
 const defence = purpose(teach({ ...B.speaking('005_p_defence', 'Minu plaan: kodu ja töö.',
-  'Räägi 2 minutit: millises korteris elad (üks sinu tingimus tunnist 1 ja kokkulepe omanikuga), palju maksad, kuidas raha jätkub ja millise töö valisid. Paariline (või õpetaja) muudab ühe tingimuse: küsi täpsustav küsimus, ütle uus summa ja põhjenda, kas muudad oma plaani.',
+  'Räägi 2 minutit: millises korteris elad (üks sinu tingimus tunnist 1 ja kokkulepe omanikuga), palju maksad, kuidas raha jätkub, kas ja miks võtad lisatööd. Paariline (või õpetaja) muudab ühe tingimuse: küsi täpsustav küsimus, ütle uus summa ja põhjenda, kas muudad oma plaani.',
   ['Kodu: tingimus ja kokkulepe', 'Eelarve', 'Töö ja aeg', 'Muudetud tingimus: uus summa'], [120, 180], ['Ma elan …, sest …', 'Kuigi …, …', 'Seepärast …']), inLesson: true },
 'Один на один: после 1 минуты измените одно условие (например: «Kohvik maksab nüüd 40 € vahetuse eest» или «Üür tõuseb 30 €»); ученик перестраивает план.'),
 'Mooduli lõpp: õpilane kaitseb kogu plaani ja reageerib muutusele.');
@@ -1126,7 +1126,7 @@ export const LESSONS = {
       myFirst,
       momTwist,
       myDistrict,
-      carry('001', 'Tunni 2'),
+      carry('001', 'Tunni 2', 'Täienda riba pärast kodutööd: kolm tingimust lehelt „Kodus”.'),
       analyse1,
       oleg,
       olegTalk,
@@ -1153,7 +1153,7 @@ export const LESSONS = {
         text: 'Septembris algab sinu keelekursus Tallinna kesklinnas. Kursus toimub hommikuti kell 9–12. Pärastlõunal õpid kodus ja teed veebis tööd. Kolimiseks on sul **1 200 eurot**.',
       }, 'half'), 1, 7, 'Meenuta'),
       purpose(teach(B.planning('002_d_cond', 'Minu tingimused.',
-        'Kirjuta oma kolm tingimust tunnist 1 — ilma vihjeta. Kui tund 1 jäi vahele, vali kolm allolevast kastist.',
+        'Kirjuta oma kolm tingimust tunnist 1. Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega. Kui tund 1 jäi vahele, vali kolm allolevast kastist.',
         ['Tingimus 1', 'Tingimus 2', 'Tingimus 3'], 1), 'Не подсказывайте: условия — вход всего урока.'), 'Õpilase enda tingimused on kogu tunni sisend: nende järgi valib ta kodu.'),
       block('002_d_default', 'hints', 'white', '', {
         title: 'Mul jäi eelmine tund vahele (tund 1).',
@@ -1177,7 +1177,7 @@ export const LESSONS = {
       stage(defend, 5, 27, 'Kasuta', 'decide'),
       gap,
       change,
-      carry('002', 'Tunni 3'),
+      carry('002', 'Tunni 3', 'Täienda riba pärast kodutööd: küsimused omanikule.'),
       stage(analyse, 6, 18, 'Analüüsi ja kontrolli'),
       mari,
       exit,
@@ -1223,7 +1223,7 @@ export const LESSONS = {
       plan3Help,
       call,
       total3,
-      carry('003', 'Tunni 4'),
+      carry('003', 'Tunni 4', 'Lisa kõne kokkulepe ja kuusumma.'),
       analyse3,
       fix,
       fixTalk,

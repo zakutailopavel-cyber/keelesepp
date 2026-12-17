@@ -6,6 +6,8 @@
 - Samm 3 (pildid → tabelid): 005 nädal K/R, 006 ajajoon, 009 nädalaruudustik, 010 küsitluse diagramm (osa B paarilt), 011 „Eelmine pakk / Uus tellimus”, 012 võrdlustabel enne/pärast, 014 ajajoon, 015 aasta tabel + märked. Eemaldatud fotod: cafe, waiting, pool, sleep, courier, repair, bankoffice, router (failid jäid alles).
 - Failid: `admin/course/b1v7/module01.js`, `module02.js`, `module03.js`; docs/V7_PILOT_PACK.md, docs/V7_PILOT_RUN.md.
 - Kontroll: `npx vitest run src/features/worksheet-generator` 2051 passed / 13 skipped; eslint puhas; lehelabor 15 tundi × 3 lehte 390 px — horisontaalset kerimist ega konsoolivigu ei ole.
+- Teine ring (retsensent „принят: нет”, 6 punkti): 005→006 loobumise haru („Mul ei ole vahetust”), 008 kalender ühemõtteline (hambaarst E 18.00, sõidutund T 7.30), uudised ei avaldu enne aega (010 kuulaja küsimus, 013 LT-42 ainult küsimise peale, 015 sõbra repliik ainult partnerile), 014 üks võti (2 / 4 / 11 päeva) + `014_p_again` uus kõne, sisendid 011–015 (`012_d_recall`, `014_d_recall`, `011_d_nolesson`), `planning` väljad eraldi ridadena, 009 võti 45 + 30 min.
+- Uus: `docs/V7_LESSON_CHECKLIST.md` (autori enesekontroll enne retsensiooni) ja V7 väravad `course.test.js`-is (vahelejäänud tunni plokk, riba `NNN_p_carry` pärast paaritööd ja uudist, twist mitte esimesel lehel ega enne infogap'i). Vitest 2066 passed / 13 skipped.
 - Järgmine samm: automaatne ülekanne salvestuskihis (Astra samm 4): kinnitatud väljade hetktõmmis õpilase, kursuse läbimise, tunni ja katse kaupa; „Võrdle oma vastusega” pärast iseseisvat vastust.
 
 ## 2026-12-17 — V7 õpetaja kaart „mooduli 1 viis otsust” (agent/v7-decisions-card)

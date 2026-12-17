@@ -75,3 +75,23 @@ describe('exam-part headers name the course exam', () => {
     expect([...new Set(parts.filter(({ lessonId, b }) => !(spineA2.has(lessonId) && b.data.exam === 'A2')).map(({ b }) => b.data.exam))]).toEqual([level]);
   });
 });
+
+// V7 gates (docs/V7_LESSON_CHECKLIST.md): the checks of the author's checklist a machine can make. Every lesson after
+// the first starts with a „missed the lesson” example; the decision leaves on the carry strip „Minu otsus”; the news
+// (twist) never stands on the first sheet and never before the pair task (infogap) it changes.
+describe.each(COURSE_MODULES.filter((mod) => String(mod.MODULE.id).startsWith('b1v7-')).map((mod) => [mod.MODULE.id, mod]))('V7 gates %s', (_id, mod) => {
+  it.each(Object.entries(mod.LESSONS))('%s: missed-lesson example, carry strip, news after the pair task', (lessonId, lesson) => {
+    const n = lessonId.slice(-3);
+    const discover = lesson.discover || [];
+    const practice = lesson.practice || [];
+    const ids = practice.map((b) => b.id);
+    if (lessonId !== 'b1v7-001') expect(discover.some((b) => /_d_(nolesson|default)$/.test(b.id))).toBe(true);
+    expect(discover.some((b) => b.type === 'twist')).toBe(false);
+    const twist = practice.findIndex((b) => b.type === 'twist');
+    if (twist > -1) expect(twist).toBeGreaterThan(practice.findIndex((b) => b.type === 'infogap'));
+    const carry = ids.indexOf(`${n}_p_carry`);
+    expect(carry).toBeGreaterThan(-1);
+    // the strip records the final choice: it stands after the pair task and the news
+    expect(carry).toBeGreaterThan(Math.max(twist, practice.findIndex((b) => b.type === 'infogap')));
+  });
+});

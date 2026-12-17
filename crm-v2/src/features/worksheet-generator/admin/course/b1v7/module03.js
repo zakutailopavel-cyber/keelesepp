@@ -30,8 +30,8 @@ const help = (id, steps) => block(id, 'hints', 'white', '', { title: 'Abi, kui v
 const answersAtHome = (id, title, steps) => block(id, 'hints', 'white', '', { title: `${title} (iseseisvaks õppimiseks ja kontrolliks).`, printSteps: true, steps });
 // the decision travels on paper (Astra 2026-12-17): a carry strip at the end of „Otsusta”, the next lesson starts from
 // memory and then compares; a learner who missed the lesson takes the marked example in „Mul jäi eelmine tund vahele”
-const carry = (lesson, next) => purpose(B.planning(`${lesson}_p_carry`, 'Minu otsus → järgmine tund.',
-  `Kirjuta lühidalt ja hoia alles. ${next} alguses meenutad seda kõigepealt peast ja siis võrdled selle reaga.`,
+const carry = (lesson, next, hint = '') => purpose(B.planning(`${lesson}_p_carry`, 'Minu otsus → järgmine tund.',
+  `Kirjuta lühidalt ja hoia alles. ${hint ? `${hint} ` : ''}${next} alguses meenutad seda kõigepealt peast ja siis võrdled selle reaga.`,
   ['Minu otsus', 'Arv või aeg', 'Kokkulepe', 'Mis jäi lahtiseks?'], 1),
   'Otsus liigub paberil järgmisse tundi: alguses meenutab õpilane seda peast ja võrdleb siis kirjaga.');
 const missed = (lesson, prev, example) => block(`${lesson}_d_nolesson`, 'hints', 'white', '', { title: `Mul jäi eelmine tund vahele (tund ${prev}).`, printSteps: true, steps: [example] }, 'half');
@@ -48,8 +48,9 @@ const SHIP = [
 const shipTotal = (o) => Math.round((BOOTS + o.fee + 2 * o.ride) * 100) / 100;
 const COURIER_11 = 'Tere, siin kuller. Ma tulin täna kell kaks teie ukse juurde, aga kedagi ei olnud kodus. Ma helistasin ka, aga te ei vastanud. Pakk on nüüd meie terminalis. Helistage meile ja leppige kokku uus aeg või valige pakiautomaat.';
 const recall11 = purpose(B.planning('011_d_recall', 'Mida sa viimati tellisid?',
-  'Mõtle oma viimasele tellimusele internetist. Kirjuta lühidalt.', ['Mida tellisin?', 'Kuidas see tuli?', 'Mis läks hästi?', 'Mis läks halvasti?'], 1),
+  'Alusta tunnist 10: millal tahtsid ekraani välja lülitada? Kuidas saad pakiteate kätte, kui telefon on hääletu? Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega. Siis mõtle oma viimasele tellimusele.', ['Ekraan välja kell … · pakiteade hääletu telefoniga', 'Mida tellisin?', 'Kuidas see tuli?', 'Mis läks halvasti?'], 1),
   'Õpilane räägib oma päris kogemusest minevikus — tunni teema ja vorm tulevad tema enda loost.');
+const missed11 = missed('011', 10, 'Näide: „Pärast kella 21 ma telefoni ei vaata. Sõnumeid loen hommikul.”');
 const courier11 = block('011_d_courier', 'chat', 'white', 'g_read', {
   title: 'Eelmisel nädalal: kulleri häälsõnum.', app: 'Sõnumid', me: 'me',
   listenFor: 'Millal kuller tuli? Miks ta paki ära viis? Kus pakk nüüd on? Mida tuleb teha?',
@@ -209,6 +210,9 @@ const artur12 = block('012_d_artur', 'chat', 'white', 'g_read', {
   people: [{ id: 'artur', name: 'Artur', initials: 'A' }],
   messages: [{ from: 'artur', text: '', time: '18:22', audio: voice(L12, 'artur-12.mp3', 23), transcript: ARTUR_12 }],
 }, 'half');
+const recall12 = purpose(B.planning('012_d_recall', 'Minu teatekanal.',
+  'Kuidas pidid pakiteate saama? Kas see viis töötab remondi ajal? Mis on varuplaan? Vasta kõigepealt peast, siis võrdle tunni 11 ribaga.', ['Teatekanal tunnist 11', 'Kas töötab remondi ajal?', 'Varuplaan'], 1),
+  'Tunni 11 kanal on selle tunni küsimus: ilma telefonita ei pruugi see töötada.');
 const missed12 = missed('012', 11, 'Näide: valisid pakiautomaadi (A). Kood tuleb SMS-iga. Varuplaan: naaber võtab paki vastu.');
 const repair12 = purpose(B.planning('012_d_table', 'Minu võrdlus.',
   'Täida kaks korda: enne poes rääkimist ja pärast kokkulepet ning uudist.', ['Variant · Päevi · Rent · Kokku (enne)', 'Variant · Päevi · Rent · Kokku (pärast)'], 1),
@@ -279,7 +283,7 @@ const deal12 = purpose(block('012_p_deal', 'decision', 'blue', 'g_use', {
   instruction: 'Arvesta kokkuleppe ja uudisega. Mida teed?',
   options: FIX.map((o) => ({ id: o.id, label: `${o.id} · ${o.name}` })),
   askBackup: false,
-  reasonPrompt: 'Kirjuta 3–4 lauset: mida valid, palju maksad kokku, mitu päeva oled ilma oma telefonita, kuidas oled kättesaadav ja kuidas said kokkuleppe kinnituse. Kasuta lihtminevikku ja täisminevikku.',
+  reasonPrompt: 'Kirjuta 3–4 lauset: mida valid, palju maksad kokku, mitu päeva oled ilma oma telefonita, kas sinu tunni 11 teatekanal töötab remondi ajal (kuidas oled kättesaadav) ja kuidas said kokkuleppe kinnituse. Kasuta lihtminevikku ja täisminevikku.',
   minWords: 30, carry: 'telefon', carryLabel: 'Minu otsus: telefon',
 }), 'Õpilane arvutab kokkuleppe järgi uuesti ja otsustab.');
 const analyse12 = stage(purpose(block('012_p_analyse', 'decision', 'blue', 'g_use', {
@@ -360,7 +364,7 @@ const DEMANDS = [
 ];
 const BUS_13 = 'Lugupeetud reisijad! Meie buss on rikkis ja ei saa edasi sõita. Asendusbuss tuleb umbes kolme tunni pärast. Palun jääge bussi juurde. Vabandame ebamugavuste pärast. Hüvitise kohta saate infot meie kodulehelt.';
 const warm13 = purpose(teach({ ...B.speaking('013_d_warm', 'Millal sa olid teenusega rahulolematu?',
-  'Alusta tunnist 12: kuidas said kokkuleppe kinnituse? Siis räägi 30–60 sekundit oma kogemusest: mis juhtus ja mis oli tulemus?',
+  'Kuidas said tunnis 12 kokkuleppe kinnituse? Vasta peast, siis võrdle märkmetega. Räägi 30–60 sekundit oma kogemusest: mis juhtus, mis oli tulemus?',
   ['Kinnitus tunnist 12', 'Mis juhtus?', 'Mis oli tulemus?'], [30, 60]), inLesson: true, width: 'half', span: 6 },
 'Один на один: расскажите свой короткий случай в ответ.'),
 'Õpilane räägib oma kogemusest minevikus — see on kaebuse alus.');
@@ -431,7 +435,7 @@ const demand13 = purpose(block('013_p_demand', 'decision', 'blue', 'g_use', {
   instruction: 'Arvesta kõnega ja firma vastusega. Mida nõuad oma kirjalikus kaebuses?',
   options: DEMANDS.map((d) => ({ id: d.id, label: `${d.id} · ${d.label}` })),
   askBackup: false,
-  reasonPrompt: 'Kirjuta kaebuse põhiosa 4–5 lausega: mis juhtus (kellaajad, pilet LT-2291), mida nõuad ja miks (reegel), viide pöördumisele LT-42 või palve kinnituse saamiseks, mida lisad, kuidas tahad vastust ja mida teed, kui vastust ei tule.',
+  reasonPrompt: 'Kirjuta kaebuse põhiosa 4–5 lausega: mis juhtus (kellaajad, pilet LT-2291), mida nõuad ja miks (reegel), viide saadud pöördumisnumbrile või palve pöördumine kinnitada, mida lisad, kuidas tahad vastust ja mida teed, kui vastust ei tule.',
   minWords: 40, carry: 'kaebus', carryLabel: 'Minu nõue',
 }), 'Õpilane sõnastab realistliku nõude ametlikus registris ega lepi 5 € koodiga.');
 const analyse13 = stage(purpose(block('013_p_analyse', 'decision', 'blue', 'g_use', {
@@ -458,6 +462,7 @@ const desk13 = answersAtHome('013_t_desk', 'Klienditeenindaja vastused', [
   'Üle 2 tunni hilinemine: 50% piletihinnast, ainult kirjaliku kaebusega 3 kuu jooksul. Takso hüvitatakse tšekiga. Kontserdipiletit ei hüvitata. Küsimise peale: 10 € sooduskood.',
   'Uudis (loe pärast kõnet): firma pakkus e-kirjas ainult 5 € sooduskoodi.',
   'Rollivahetus (40 min): alla 2 tunni hüvitist ei ole; küsimise peale vabandus ja 5 € kood.',
+  'Kui küsisid kirjalikku kinnitust, said numbri LT-42.',
 ]);
 const letter13 = purpose(teach(B.writing('013_t_letter', 'Minu kaebus.',
   'Kirjuta bussifirmale ametlik kaebus 8–10 lausega: pöördumine, mis juhtus (kuupäev, kellaajad), nõue ja põhjus, lisad (piletinumber, tšekk), tähtaeg vastuseks, lõpetus.',
@@ -520,6 +525,9 @@ const ways14 = block('014_d_ways', 'text', 'white', '', {
     `*${NOTE}*`,
   ].join('\n\n'),
 }, 'half');
+const recall14 = purpose(B.planning('014_d_recall', 'Minu kaebuse kinnitus.',
+  'Kuidas palusid kaebusele kinnitust? Mida teed, kui vastust ei tule? Vasta kõigepealt peast, siis võrdle tunni 13 ribaga.', ['Kuidas palusin kinnitust?', 'Kui vastust ei tule, siis …'], 1),
+  'Tunni 13 võte (number, järgmine kontakt) läheb tänasesse kõnesse.');
 const missed14 = missed('014', 13, 'Näide: kaebuses nõudsid 30,50 €, pöördumise number on LT-42, vastust ootad e-kirjaga kahe nädala jooksul.');
 const timeline14 = purpose(B.planning('014_d_line', 'Minu ajajoon.',
   'Kirjuta kuupäevad või päevad. Pärast kõnet paranda, kui aeg muutub.', ['Täna', 'Taotlus (millal ja kus?)', 'Kaart aegub (28 päeva pärast)', 'Uus kaart valmis', 'Päevi ilma kaardita'], 1),
@@ -581,6 +589,7 @@ const twist14 = block('014_p_twist', 'twist', 'white', 'g_read', {
   from: 'Uus kolleeg',
   text: '„Minu ID-kaart aegub ka järgmisel kuul, aga ma ei saa eesti keeles kõigest aru. Pean taotluse olekut kontrollima, aga mul ei ole Smart-ID-d ega mobiil-ID-d. Kas sa selgitad mulle, mida teha ja mis järjekorras?”',
 });
+const again14 = block('014_p_again', 'tip', 'white', '', { title: 'Helista uuesti.', text: 'Küsi, kuidas saab kolleeg taotluse olekut kontrollida ilma Smart-ID ja mobiil-ID-ta. Küsi pöördumise numbrit ja lepi kokku järgmine kontakt — nagu tunnis 13.' });
 const steps14 = purpose(block('014_p_steps', 'decision', 'blue', 'g_use', {
   title: 'Minu tee ja minu selgitus.',
   instruction: 'Kumma tee valid sina? Seejärel selgita kolleegile sammud.',
@@ -612,7 +621,8 @@ const crit14 = criteria('014_p_criteria', [
 const desk14 = answersAtHome('014_t_desk', 'Nõustaja vastused', [
   'Kesklinna teeninduses vaba aeg 9 päeva pärast, Mustamäel 2 päeva pärast. Foto kuni 6 kuud vana — 8 kuud vana foto ei sobi.',
   'Ilma kaardita: e-teenused Smart-ID või mobiil-ID-ga, reisimiseks kehtiv pass. Kaart saadakse kätte taotluses valitud väljastuskohast.',
-  'Uudis (loe pärast kõnet): uus kolleeg palub selgitada sammud järjekorras.',
+  'Uudis (loe pärast kõnet): uus kolleeg palub selgitada sammud järjekorras; tal ei ole Smart-ID-d ega mobiil-ID-d.',
+  'Uus kõne: oleku kontroll infotelefonilt või teeninduses. Kui küsisid numbrit, said PÖ-1407.',
   'Rollivahetus (8-aastase lapse esimene pass): laps tuleb kaasa koos vanemaga, foto tehakse kohapeal, alla 12-aastane laps ei pea sõrmejälgi andma, riigilõiv 25 €, valmis 30 päeva pärast.',
 ]);
 const guide14 = purpose(teach(B.writing('014_t_guide', 'Juhend uuele kolleegile.',
@@ -638,7 +648,7 @@ const TEACHER_PAGE_14 = {
     '72–80: Analüüsi — какое объяснение пакомата яснее → свой шаг.',
     '80–90: Kontrolli — библиотечная карта соседу, 2 минуты без бумаги → самооценка. Дом: инструкция коллеге, голосовое Марте.',
   ],
-  sources: `Расчёт: ${WAYS.map((w) => `${w.name} ${w.fee} + ${w.extra} = ${wayTotal(w)} €, ${w.minutes} мин`).join('; ')}; без документа 30 − 28 = 2 дня при любом пути. Карточка B: фото 8 месяцев не подходит → E стоит 45 € (новое фото); в Мустамяэ через 2 дня; 2 дня без карты — Smart-ID / паспорт. Сроки окна без карты: E сегодня с новым фото (45 €) → 2 дня; T в Мустамяэ (через 2 дня, 43 €, фото на месте) → 4 дня; T в центре (через 9 дней) → 11 дней. Сильный ответ: E с новым фото или T в Мустамяэ, с порядком шагов и фактическим разрывом (2 / 4 / 11 дней). Коллега без Smart-ID и mobiil-ID: засчитывать смену канала (infotelefon или teenindus), просьбу о номере обращения (PÖ-1407) и подтверждение следующего контакта — приём из урока 13. Доступный способ связи и дату готовности карты — в полосу «Minu otsus» (вход урока 15). Правила и цены упрощены.`,
+  sources: `Расчёт: ${WAYS.map((w) => `${w.name} ${w.fee} + ${w.extra} = ${wayTotal(w)} €, ${w.minutes} мин`).join('; ')}. Карточка B: фото 8 месяцев не подходит → E стоит 45 € (новое фото); в Мустамяэ через 2 дня. Сроки окна без карты: E сегодня с новым фото (45 €) → 2 дня; T в Мустамяэ (через 2 дня, 43 €, фото на месте) → 4 дня; T в центре (через 9 дней) → 11 дней. Сильный ответ: E с новым фото или T в Мустамяэ, с порядком шагов и фактическим разрывом (2 / 4 / 11 дней). Коллега без Smart-ID и mobiil-ID: засчитывать смену канала (infotelefon или teenindus), просьбу о номере обращения (PÖ-1407) и подтверждение следующего контакта — приём из урока 13. Доступный способ связи и дату готовности карты — в полосу «Minu otsus» (вход урока 15). Правила и цены упрощены.`,
   groups: 'Пара: A — звонит, B — консультант (карточка в ключе), потом смена ролей: паспорт ребёнка. Один на один: вы — консультант и коллега. Группа 3–4: консультант + два звонящих + наблюдатель отмечает порядок шагов.',
   errors: [
     '«Taotlus esitab internetis» — taotlus esitatakse (-takse).',
@@ -666,11 +676,11 @@ const planPaid = (p) => Math.round(p.month * (12 - p.free) * 100) / 100;
 const planYear = (p) => Math.round((planPaid(p) + (p.home ? HOME_NET * 12 : 0)) * 100) / 100;
 const HELGI_15 = 'Tere, siin Helgi, sinu naaber. Mulle helistas mobiilifirma ja pakkus uut paketti. Ma ei saanud hästi aru. Praegu maksan telefoni eest kaksteist eurot ja kodu interneti eest kakskümmend viis. Kas sa saaksid mulle nõu anda? Ma ei taha liiga palju maksta.';
 const recall15 = purpose(B.planning('015_d_recall', 'Minu pakett.',
-  'Kirjuta oma telefoni ja interneti kohta.', ['Palju maksan kuus?', 'Mida kasutan kõige rohkem?', 'Kas mul on leping?', 'Mis mind häirib?'], 1),
+  'Alusta tunnist 14: millal saad uue kaardi kätte ja kuidas saad teate? Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega. Siis kirjuta oma telefoni ja interneti kohta.', ['Kaart valmis … · teade tuleb …', 'Palju maksan kuus?', 'Mida kasutan kõige rohkem?', 'Kas mul on leping?'], 1),
   'Õpilane kirjeldab oma paketti — tal on alus, millega Helgi olukorda võrrelda.');
-const missed15 = missed('015', 14, 'Näide: taotlesid teeninduses Mustamäel 2 päeva pärast; kaart valmis umbes 32 päeva pärast, teade tuleb SMS-iga.');
+const missed15 = missed('015', 14, 'Näide: esitad taotluse Mustamäel kahe päeva pärast. Uus kaart saab valmis umbes 32 päeva pärast, teade tuleb SMS-iga.');
 const year15 = purpose(B.planning('015_d_year', 'Pakettide aasta.',
-  'Kirjuta iga paketi kohta. Märkused täida pärast uudist.', ['A · Pakett / Koduinternet / Aasta kokku', 'B · Pakett / Koduinternet / Aasta kokku', 'C · Pakett / Koduinternet / Aasta kokku', 'Võrk aadressil: jah / ei · Paigaldus tasuta: jah / ei'], 1),
+  'Kirjuta iga paketi kohta. Märkused täida pärast uudist.', ['A · pakett / koduinternet / aasta kokku', 'B · pakett / koduinternet / aasta kokku', 'C · pakett / koduinternet / aasta kokku', 'Võrk aadressil: jah / ei', 'Paigaldus tasuta: jah / ei'], 1),
   'Tabel koondab aastase hinna; uudise järel muutuvad kaks märget.');
 const first15 = purpose(block('015_d_first', 'decision', 'blue', 'g_use', {
   title: 'Esimene mõte.',
@@ -761,17 +771,18 @@ const analyse15 = stage(purpose(block('015_p_analyse', 'decision', 'blue', 'g_us
   ],
   askBackup: false, reasonPrompt: 'Mis teeb nõuande heaks? Kirjuta oma soovitusest Helgile üks sama täpne lause.', minWords: 15, carry: '',
 }), 'Õpilane näeb, et hea nõuanne lähtub inimese vajadusest ja on pehme — teisel teemal.'), 6, 18, 'Analüüsi ja kontrolli');
-const module15 = block('015_p_module', 'text', 'white', '', { heading: 'Mooduli lõpp: minu asjaajamise nõuanded', text: 'Sõber kolib Eestisse. Tal on vaja: saada pakk kätte, parandada telefon, esitada kaebus, uuendada dokument ja valida telefonipakett. Vali kaks seotud asja oma otsuste järgi (näiteks pakk SMS-iga ja telefoni parandus või ID-kaardi ootamine ja paketi vahetus). Ühe minuti pärast ütleb sõber: „Mul ei ole enam ligipääsu sellele telefoninumbrile.”' }, 'half');
-const moduleTalk = purpose({ ...B.speaking('015_p_module_talk', 'Nõusta sõpra.',
-  'Räägi 2 minutit, ilma paberita: kaks asja, mida ta peaks tegema, sammud ja üks oluline küsimus, mida ta peaks esitama.',
+const module15 = block('015_p_module', 'text', 'white', '', { heading: 'Mooduli lõpp: minu asjaajamise nõuanded', text: 'Sõber kolib Eestisse. Tal on vaja: saada pakk kätte, parandada telefon, esitada kaebus, uuendada dokument ja valida telefonipakett. Vali kaks seotud asja oma otsuste järgi (näiteks pakk SMS-iga ja telefoni parandus või ID-kaardi ootamine ja paketi vahetus).' }, 'half');
+const moduleTalk = purpose(teach({ ...B.speaking('015_p_module_talk', 'Nõusta sõpra.',
+  'Räägi 2 minutit, ilma paberita: kaks asja ja sammud. Küsi sõbralt üks täpsustav küsimus. Kui olukord muutub, muuda üht sammu ja põhjenda.',
   ['Esimene asi', 'Teine asi', 'Mida küsida?'], [120, 180]), inLesson: true, width: 'half', span: 6 },
+'Партнёр или вы — друг. Свяжите два условия с решениями ученика (SMS из урока 11 и ремонт из 12 или ожидание карты из 14 и пакет). На 60-й секунде скажите: «Mul ei ole enam ligipääsu sellele telefoninumbrile.» У ученика этой реплики заранее нет.'),
 'Ülekanne tunnis: mooduli kokkuvõte uue inimesega, ilma tabelita.');
 const crit15 = criteria('015_p_criteria', [
   { name: 'Otsus', d0: 'Soovitust ei ole.', d1: 'Soovitus on, aga ilma hinna või põhjuseta.', d2: 'Soovitus on põhjendatud aastase hinna ja Helgi vajadustega.' },
   { name: 'Uus info', d0: 'Ma ei arvestanud kolimise ega firma uudisega.', d1: 'Arvestasin ühega neist.', d2: 'Arvestasin kolimist ja firma uudist ning ütlesin, mida firmalt küsida.' },
   { name: 'Suhtlus', d0: 'Ei küsinud Helgilt.', d1: 'Küsisin kasutuse kohta, aga mitte plaanide kohta.', d2: 'Enne soovituse andmist küsisin internetikasutuse, kolimise ja ruuteri kohta.' },
   { name: 'Keel', d0: '-ks- vormid puuduvad.', d1: 'Üks või kaks -ks- vormi on õiged.', d2: 'Vähemalt kolm -ks- vormi on õiged (sobiks, soovitaksin, oleksin, valiksin).' },
-  { name: 'Mooduli nõuanne', d0: 'Sõbrale ei olnud teostatavaid samme.', d1: 'Üks teostatav samm või ei muutnud plaani pärast sõbra uudist.', d2: 'Kaks teostatavat sammu, üks täpsustav küsimus ja ühe sammu muutmine pärast sõbra uudist.' },
+  { name: 'Mooduli nõuanne', d0: 'Sõbrale ei olnud teostatavaid samme.', d1: 'Vähemalt üks teostatav samm, aga midagi on puudu (küsimus või plaani muutmine).', d2: 'Kaks teostatavat sammu, üks täpsustav küsimus ja ühe sammu muutmine pärast sõbra uudist.' },
 ]);
 const desk15 = answersAtHome('015_t_desk', 'Helgi vastused', [
   'Vaatab iga päev telerit interneti kaudu (vaja kodu internetti). Videokõne lapselapsega igal õhtul, umbes 15 GB kuus.',
@@ -846,6 +857,7 @@ export const LESSONS = {
     discover: [
       photo(L11, '011_d_hero', 'parcel.webp', 'Pakiautomaadi kollased kapid kaubanduskeskuse seinal, käes telefon, üks kapp on lahti.', 'Kus on eelmise nädala pakk?'),
       stage(recall11, 1, 7, 'Meenuta'),
+      missed11,
       stage(courier11, 2, 15, 'Avasta'),
       options11,
       parcels11,
@@ -868,8 +880,9 @@ export const LESSONS = {
     teacherPage: TEACHER_PAGE_12,
     discover: [
       photo(L12, '012_d_hero', 'brokenphone.webp', 'Katkise ekraaniga nutitelefon köögilaual kohvitassi kõrval.', 'Ekraan läks katki.'),
-      stage(artur12, 1, 7, 'Meenuta'),
+      stage(recall12, 1, 7, 'Meenuta'),
       missed12,
+      artur12,
       stage(situ12, 2, 15, 'Avasta'),
       stage(notice12, 3, 8, 'Märka'),
       rule12,
@@ -913,15 +926,16 @@ export const LESSONS = {
     teacherPage: TEACHER_PAGE_14,
     discover: [
       photo(L14, '014_d_hero', 'idcard.webp', 'Käed hoiavad plastkaarti kaardilugeja kohal, taga sülearvuti.', 'Kaart aegub 4 nädala pärast.'),
-      stage(pick14, 1, 7, 'Meenuta'),
+      stage(recall14, 1, 7, 'Meenuta'),
       missed14,
+      pick14,
       stage(ways14, 2, 15, 'Avasta'),
       marta14,
       stage(notice14, 3, 8, 'Märka'),
       rule14,
       mine14,
     ],
-    practice: [stage(calc14, 4, 12, 'Harjuta'), help14, timeline14, info14, twist14, steps14, carry('014', 'Tunni 15'), analyse14, library14, libraryTalk, crit14],
+    practice: [stage(calc14, 4, 12, 'Harjuta'), help14, timeline14, info14, twist14, again14, steps14, carry('014', 'Tunni 15'), analyse14, library14, libraryTalk, crit14],
     transfer: [desk14, guide14, voice14, vocab('014_t_vocab', 'aeguma, taotlus, taotlema, riigilõiv, teenindus, broneerima, foto, väljastama, kehtiv, esitatakse, makstakse, tehti, kõigepealt', ['kaebus', 'hüvitis', 'Lugupidamisega']), harjuta('014_t_harjuta', 'umbisikuline -takse / -dakse ja -ti / -di')],
   },
   'b1v7-015': {

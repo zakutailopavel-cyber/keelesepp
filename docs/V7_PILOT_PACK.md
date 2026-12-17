@@ -15,7 +15,7 @@ Kehtib 2026-12-17 seisuga. Tunnid `b1v7-001` … `b1v7-005`, 3 lehte igas tunnis
 | 4 Minu esimene eelarve | eelarve, säästuplaan | partneri säästunipid; tulu langeb 900 → 820 € | vajalik lisateenistus → 5 |
 | 5 Töö otsimine | töö, 2 min kaitse | tööandja kaart B1/B2; seminar neljapäeviti | mooduli kaitse |
 
-Otsus ei kandu süsteemis automaatselt järgmisse tundi: iga tund algab jaamaga **Meenuta**, kus õpilane kirjutab eelmise otsuse peast. Kui tundi ei olnud, on lehel kast „Mul jäi eelmine tund vahele” valmis näitega. Otsusta lõpus on igal tunnil pabeririba „Minu otsus → järgmine tund” (Minu otsus · Arv või aeg · Kokkulepe · Mis jäi lahtiseks?), millega Meenuta võrdleb.
+Otsus ei kandu süsteemis automaatselt järgmisse tundi: iga tund (välja arvatud 001) algab jaamaga **Meenuta**: õpilane vastab kõigepealt peast ja võrdleb seejärel eelmise tunni märkmetega. Kui tundi ei olnud, on lehel kast „Mul jäi eelmine tund vahele” valmis näitega. Otsusta lõpus on igal tunnil pabeririba „Minu otsus → järgmine tund” (Minu otsus · Arv või aeg · Kokkulepe · Mis jäi lahtiseks?), millega Meenuta võrdleb.
 
 ### 90 minuti käik (sama kõigis tundides)
 
