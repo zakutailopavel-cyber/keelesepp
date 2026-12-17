@@ -10,6 +10,7 @@
 // Kasuta 30 · Analüüsi + Kontrolli 18 = 90 min; the third sheet „Kodus” is the transfer and the home task.
 // All prices, people and addresses are invented learning material („Õppematerjal”); the photos are generated, no real people.
 import { B, teach } from '../blocks.js';
+import { finishV7 } from './finish.js';
 
 const ART = '/textbook-art/b1v7/b1v7-002';
 const AUDIO = '/audio/b1v7-002';
@@ -19,6 +20,13 @@ const block = (id, type, tone, goal, data, width = 'full') => ({ id, type, width
 
 // a V7 stage: the station of the teacher page (its number and minutes) and the stage's name before the block's title
 const TITLE_FIELD = { text: 'heading' };
+// the decision travels on paper (Astra 2026-12-17): a carry strip at the end of „Otsusta”; the next lesson starts from
+// memory and then compares with this strip. A learner who missed the lesson takes the marked example in „Mul jäi eelmine
+// tund vahele”.
+const carry = (lesson, next, hint = '') => purpose(B.planning(`${lesson}_p_carry`, 'Minu otsus → järgmine tund.',
+  `Kirjuta lühidalt ja hoia alles. ${hint ? `${hint} ` : ''}${next} alguses meenutad seda peast ja võrdled selle reaga.`,
+  ['Minu otsus', 'Arv või aeg', 'Kokkulepe', 'Mis jäi lahtiseks?'], 1),
+  'Otsus liigub paberil järgmisse tundi: alguses meenutab õpilane seda peast ja võrdleb siis kirjaga.');
 function stage(b, n, minutes, name, final = '') {
   const field = TITLE_FIELD[b.type] || 'title';
   const title = String(b.data?.[field] || '').trim().replace(/[.]$/, '');
@@ -63,7 +71,7 @@ const OPTIONS = OFFERS.map((o) => ({ id: o.id, label: `${o.id} · ${o.title}` })
 
 const listings = block('002_d_ads', 'listings', 'white', 'g_read', {
   title: 'Pakkumised A–C.',
-  tag: 'Õppematerjal: kuulutused on väljamõeldud.',
+  tag: 'Väljamõeldud kuulutused',
   items: OFFERS.map((o) => ({
     id: o.id, photo: { src: `${ART}/${o.file}`, alt: o.alt }, price: o.rent, priceUnit: '€ / kuus', title: o.title, address: `Tallinn, ${o.address}`,
     facts: o.facts, costs: [{ label: 'Kõrvalkulud', value: `~${o.extra} € kuus` }, { label: 'Tagatisraha', value: `${o.deposit} € (üks kord)` }, { label: 'Vahendustasu', value: 'puudub' }],
@@ -191,12 +199,12 @@ const gap = purpose(teach(block('002_p_gap', 'infogap', 'white', 'g_use', {
   roleA: 'Sa lähed homme korterit vaatama. Helista oma sõbrale (paarilisele) ja küsi, kas ta teab midagi uut sinu valitud majade kohta. Küsi täpsustavaid küsimusi: **mis**, **millal**, **kui kaua**? Kirjuta üles, mida teada said.',
   roleB: 'Sa oled Kadri. Su tuttav elab Ehitajate teel, majas, kus on korter B. **Järgmisel kuul algab majas suur remont. See kestab vähemalt pool aastat. Tööpäeviti kella 8–17 on väga lärmakas.** Ütle alguses ainult: „Mul on üks uudis maja B kohta.” Ülejäänut ütle ainult siis, kui sõber küsib.',
   foundPrompt: 'Kaart A: mida sa teada said? Kirjuta 1–2 lauset.',
-  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Siis küsib B: „Kas see muudab sinu valikut?” Kinnitage või muutke koos oma ühist valikut. Kui õpid üksi, kuula nüüd Kadri häälsõnumit 3. lehelt, pane uudis kirja ja jätka 5. ülesandega.',
+  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Siis küsib B: „Kas see muudab sinu valikut?” Kinnitage või muutke koos oma ühist valikut. Kui õpid üksi, kuula nüüd Kadri häälsõnumit lehelt „Kodus”, pane uudis kirja ja jätka 5. ülesandega.',
 }), 'Один на один: ученик — A, вы — B (Кадри); новость — только в ответ на вопросы.'), 'Infolünk: uus fakt tuleb paariliselt küsimise kaudu, mitte nupuvajutusega.');
 
 const twist = block('002_p_twist', 'twist', 'white', 'g_read', {
   title: 'Kontrolli: Kadri häälsõnum.',
-  lockText: 'Kuula ja võrdle oma märkmetega tunnist. Õppisid üksi? Siis kuula sõnumit 2. lehe 4. ülesande juures.',
+  lockText: 'Kuula ja võrdle oma märkmetega tunnist. Õppisid üksi? Siis kuula seda sõnumit, kui jõuad lehe „Otsusta” 4. ülesandeni.',
   from: 'Kadri',
   photo: { src: `${ART}/twist.webp`, alt: 'Üheksakorruseline paneelmaja, osa fassaadist on tellingute ja võrguga kaetud.' },
   audio: { src: `${AUDIO}/twist.mp3`, seconds: 21 },
@@ -516,10 +524,10 @@ const OWNER = {
   C: 'Tere, Helen siin, tuba C. Tuba vabaneb alles viieteistkümnendal septembril, sest üks elanik jääb kauemaks. Internet on hinnas. Tagatisraha võib maksta kahes osas. Oma riiul külmkapis on võimalik, aga külalised pärast kella kümmet õhtul ei ole lubatud.',
 };
 const recall3 = purpose(B.planning('003_d_recall', 'Minu valik ja küsimused.',
-  'Kirjuta peast: millise korteri valisid tunnis 2 ja millised kolm küsimust omanikule kirjutasid?', ['Minu korter (A, B või C)', 'Küsimus 1', 'Küsimus 2', 'Küsimus 3'], 1),
+  'Millise korteri valisid tunnis 2 ja millised kolm küsimust omanikule kirjutasid? Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega.', ['Minu korter (A, B või C)', 'Küsimus 1', 'Küsimus 2', 'Küsimus 3'], 1),
   'Tunni 2 otsus ja küsimused on kogu kõne sisend.');
 const noLesson2 = block('003_d_nolesson', 'hints', 'white', '', {
-  title: 'Kui tundi 2 ei olnud.', printSteps: true,
+  title: 'Mul jäi eelmine tund vahele (tund 2).', printSteps: true,
   steps: ['Võta korter B (Mustamäe, 390 € + ~120 € kõrvalkulud) ja küsimused: 1) Millal saab sisse kolida? 2) Kas internet on hinnas? 3) Kas remont segab?'],
 });
 const myAd = block('003_d_myad', 'hints', 'white', '', {
@@ -567,7 +575,7 @@ const call = stage(purpose(teach(block('003_p_call', 'infogap', 'white', 'g_use'
   roleA: 'Sa oled üürnik. Helista oma valitud korteri omanikule. Lepi kokku **kuupäev**, saa teada **kogu hind kuus** ja palu **üht muudatust**. Kasuta oma plaani ja viisakaid küsimusi. Kirjuta kokkulepe üles.',
   roleB: 'Sa oled omanik. Küsi alguses: „Millist korterit te mõtlete — A, B või C?” Ütle kohe: korter vabaneb **alles 15. septembril**. Muud ütle **ainult siis, kui küsitakse**.\n\n**A · Liis:** kui palutakse, võib kolida 10. septembril. Internet ei ole hinnas: 15 € kuus. Tagatisraha kahes osas — jah. Uued kardinad — jah. Lemmikloom — ei.\n\n**B · Margus:** 1. septembril võib kolida, kui kogu tagatisraha makstakse korraga. Internet 15 € kuus. Tagatisraha kahes osas — jah, aga siis 15. septembril. Remont: fassaadi remont oktoobrist; remondi ajaks −30 € üürist, kui küsitakse. Lisavõti — jah.\n\n**C · Helen:** varem ei saa. Internet on hinnas. Tagatisraha kahes osas — jah. Oma riiul külmkapis — jah. Külalised pärast kella 22 — ei.',
   foundPrompt: 'Üürnik: mis te kokku leppisite? (kuupäev, hind kuus, tagatisraha, muudatus)',
-  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Pärast vahetage rollid. Kui õpid üksi, kuula omaniku häälsõnumit 3. lehelt ja kirjuta vastused siia.',
+  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Pärast vahetage rollid. Kui õpid üksi, kuula omaniku häälsõnumit lehelt „Kodus” ja kirjuta vastused siia.',
 }), 'Один на один: ученик — арендатор, вы — хозяин его квартиры по карточке B (в ключе). Сначала скажите только дату 15.09; остальное — лишь в ответ на вопросы.'),
 'Infolünk: omaniku tingimused selguvad ainult viisakalt küsides; kokkulepe on tunni 4 sisend.'), 5, 30, 'Kasuta', 'negotiate');
 const total3 = purpose(B.planning('003_p_total', 'Kogu hind kuus.', 'Arvuta oma korteri hind kuus pärast kõnet: üür + kõrvalkulud + internet (kui see ei ole hinnas).', ['Üür', 'Kõrvalkulud', 'Internet', 'Kokku kuus'], 1),
@@ -639,7 +647,7 @@ const TEACHER_PAGE_3 = {
   short: 'Если 45 минут: Meenuta → станция 5 (звонок по карточке B, смена ролей) → «Kogu hind kuus». Märka и подтверждение — дома.',
   hook: 'Без подсказки: «Millise korteri valisid ja miks?» Ученик пишет по памяти выбор и три вопроса из урока 2. Если вопросы Кадри остались без ответа — добавьте их сюда.',
   plan: [
-    '0–7: Meenuta — выбор квартиры и три вопроса по памяти (если урока 2 не было — «Kui tundi 2 ei olnud»).',
+    '0–7: Meenuta — выбор квартиры и три вопроса по памяти (если урока 2 не было — «Mul jäi eelmine tund vahele (tund 2)»).',
     '7–22: Avasta — голосовое Мари (задание «Kuula ja leia» до прослушивания): как она вежливо спросила и что получила, потому что спросила; фото ключей — цель звонка.',
     '22–30: Märka — «Andke» vs «Kas te saaksite / Kas oleks võimalik / Ma sooviksin»: ученик сам называет разницу и общее -ks-; правило и русский — по кнопке; свои три вопроса вежливо.',
     '30–42: Harjuta — план звонка: 4 цели и вежливый вопрос к каждой.',
@@ -658,7 +666,7 @@ const TEACHER_PAGE_3 = {
   notes: [
     'Голосовое Мари (текст): «' + MARI_3 + '»',
     'Карточка B (хозяева) — в ключе у задания «Kõne omanikule». Тексты голосовых хозяев (лист 3): A — «' + OWNER.A + '» B — «' + OWNER.B + '» C — «' + OWNER.C + '»',
-    'Если ученик не спросил про интернет (A/B) — в начале урока 4 придёт сообщение хозяина «Unustasin öelda: internet maksab 15 € kuus.»',
+    'В начале урока 4 хозяин подтверждает договорённость: A/B «Kinnitan meie kokkulepet. Internet maksab 15 € kuus.», C «Internet on üüri sees.»',
     'Оценка 0/1/2 + «pole andmeid»: Kokkulepe · Uus info · Suhtlus · Keel. «pole andmeid» — если этого в уроке не было, это не ноль.',
     'В конце: одна цель в «Eesmärgid» (например, «Kas te saaksite …?») — уйдёт в Harjuta.',
   ],
@@ -678,12 +686,19 @@ const HOUSING = OFFERS.map((o) => ({ id: o.id, rent: o.rent, extra: o.extra, net
 const spent = (h) => h.rent + h.extra + h.net + FIXED.reduce((a, [, v]) => a + v, 0);
 const KADRI_4 = 'Tere! Kuulsin, et sa teed eelarvet. Tubli! Mina kulutasin esimesel kuul liiga palju kohvikutes. Siis hakkasin kodus süüa tegema ja raha jäi alles. Aga ära loobu kõigest, mis sulle rõõmu teeb! Üks väike rõõm kuus peab jääma.';
 const recall4 = purpose(B.planning('004_d_recall', 'Minu kokkulepe.',
-  'Kirjuta oma kinnitusest (tund 3): korter, üür, kõrvalkulud ja kas internet on hinnas.', ['Korter', 'Üür', 'Kõrvalkulud', 'Internet (hinnas / … € kuus)'], 1),
+  'Kõigepealt peast, siis võrdle oma kinnitusega (tund 3) ja ribaga „Minu otsus”: korter, üür, kõrvalkulud, internet ja remondi allahindlus.', ['Korter', 'Üür', 'Kõrvalkulud', 'Internet (hinnas / … € kuus)', 'Kas said remondi ajaks allahindlust? Kui palju?'], 1),
   'Tunni 3 kokkulepe on eelarve sisend.');
+const missed4 = block('004_d_nolesson', 'hints', 'white', '', {
+  title: 'Mul jäi eelmine tund vahele (tund 3).', printSteps: true,
+  steps: ['Näide: korter B (Mustamäe), üür 390 €, kõrvalkulud 120 €, internet 15 € kuus. Remondi ajal (oktoober) on üür 30 € väiksem.'],
+}, 'half');
 const ownerNote = block('004_d_owner', 'chat', 'white', 'g_read', {
   title: 'Omanik kirjutab.', app: 'Sõnumid', me: 'me',
-  people: [{ id: 'o', name: 'Omanik (A või B)', initials: 'O' }],
-  messages: [{ from: 'o', text: 'Tere! Unustasin öelda: internet ei ole üüri sees, see maksab 15 € kuus. Vabandust!', time: '09:14' }],
+  people: [{ id: 'o', name: 'Omanik (A või B)', initials: 'O' }, { id: 'c', name: 'Omanik (C)', initials: 'C' }],
+  messages: [
+    { from: 'o', text: 'Tere! Kinnitan meie kokkulepet. Internet maksab 15 € kuus.', time: '09:14' },
+    { from: 'c', text: 'Tere! Kinnitan: internet on üüri sees.', time: '09:20' },
+  ],
 }, 'half');
 const budgetPhoto = photo4('004_d_hero', 'budget.webp', 'Köögilaual tšekid, kalkulaator, telefon pangarakendusega ja vihik tabeliga.', 'Esimene kuu uues kodus. Sissetulek: 900 € kuus.', '4:3', 'half');
 const kadriTips = block('004_d_kadri', 'chat', 'white', 'g_read', {
@@ -739,7 +754,7 @@ const cut = stage(purpose(teach(block('004_p_cut', 'infogap', 'white', 'g_use', 
   roleA: 'Sinu nipid (ütle neid paarilisele, kui ta küsib): **poe kliendikaart** −15 € kuus toidult · **lõuna kodus, mitte kohvikus** −40 € kuus toidult · **odavam mobiilipakett** −8 € kuus. Küsi paarilise nippe: **mis**, **kui palju**, **kellele sobib**? Kirjuta üles kõik nipid ja summad.',
   roleB: 'Sinu nipid (ütle neid ainult siis, kui küsitakse): **internet koos naabriga** −7 € kuus (ainult A ja B) · **raamatud raamatukogust** −10 € kuus muudest kuludest · **kasutatud riided ja mööbel** −20 € kuus muudest kuludest. Küsi ka paarilise nippe.',
   foundPrompt: 'Kõik nipid ja summad (enda ja paarilise omad):',
-  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja kirjuta siia paarilise nipid. Kui õpid üksi, vaata nippe 3. lehelt.',
+  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja kirjuta siia paarilise nipid. Kui õpid üksi, vaata nippe lehelt „Kodus”.',
 }), 'Один на один: ученик — A, вы — B (карточка в ключе). Говорите свои приёмы только в ответ на вопросы.'),
 'Infolünk: säästuvõimalused selguvad küsides; neid on vaja uudise järel.'), 5, 30, 'Kasuta', 'plan');
 const lowTwist = block('004_p_twist', 'twist', 'white', 'g_read', {
@@ -750,8 +765,8 @@ const lowTwist = block('004_p_twist', 'twist', 'white', 'g_read', {
 });
 const plan4 = purpose(block('004_p_plan', 'decision', 'blue', 'g_use', {
   title: 'Minu plaan.',
-  instruction: 'Uus sissetulek on ___ € kuus (kuula uudist). Kui palju raha sul kuu lõpus alles jääb? Kui palju sul puudu jääb? Millest loobud ja millest mitte?',
-  options: [{ id: 'S', label: 'S · Säästan (nipid)' }, { id: 'T', label: 'T · Teenin lisaks (tund 5)' }, { id: 'K', label: 'K · Mõlemad' }],
+  instruction: 'Uus sissetulek on ___ € kuus (vaata uudist). Kirjuta kõigepealt eraldi rida: „Oktoober: ___ € − minu tegelikud kulud = … €. Eesmärgini jääb puudu … €.” Internetti arvesta ainult üks kord. Millest loobud ja millest mitte?',
+  options: [{ id: 'S', label: 'S · Säästan (nipid)' }, { id: 'T', label: 'T · Teenin lisaks (tund 5)' }, { id: 'K', label: 'K · Mõlemad' }, { id: 'J', label: 'J · Jätan plaani samaks' }],
   askBackup: false,
   reasonPrompt: 'Kirjuta 3–4 lauset: kui palju jääb alles uuest sissetulekust, millised nipid valid (summad!), millest ei loobu ja miks. Kasuta „Kui …, siis …”.',
   minWords: 30,
@@ -770,7 +785,7 @@ const analyse4 = stage(purpose(block('004_p_analyse', 'decision', 'blue', 'g_use
   minWords: 15,
   carry: '',
 }), 'Õpilane näeb, mis teeb selgituse lihtsaks (number, lühike lause, mida see minule tähendab) — teisel teemal.'), 6, 18, 'Analüüsi ja kontrolli');
-const MARI_4 = 'Mari teenib haiglas 1 100 € kuus. Ta maksab toa eest 380 € ja kulutab toidule 250 €. Ta tahab kolme kuu pärast osta jalgratta, mis maksab 300 €. Igal kuul läheb ta kaks korda kontserdile (25 € korraga).';
+const MARI_4 = 'Mari teenib haiglas 950 € kuus. Ta maksab toa eest 380 € ja kulutab toidule 250 €, muud kulud on 150 €. Ta tahab kolme kuu pärast osta jalgratta, mis maksab 450 €. Igal kuul läheb ta kaks korda kontserdile (25 € korraga).';
 const mari4 = block('004_p_mari', 'text', 'white', '', { heading: 'Uus olukord: Mari raha', text: MARI_4 }, 'half');
 const mari4Talk = purpose({ ...B.speaking('004_p_mari_talk', 'Nõusta Marit.',
   'Kas Mari saab jalgratta kolme kuuga osta? Mida ta peaks muutma? Räägi 2 minutit, ilma paberita, lihtsate sõnadega.',
@@ -780,9 +795,9 @@ const criteria4 = purpose(block('004_p_criteria', 'criteria', 'sky', '', {
   title: 'Kontrolli end.',
   instruction: 'Märgi iga rea juures 0, 1 või 2. Kui seda tunnis ei olnud, vali „pole andmeid”.',
   criteria: [
-    { name: 'Arvutus', d0: 'Eelarvet ei ole.', d1: 'Eelarve on, aga üks summa on vale.', d2: 'Kulud ja jääk on õiged nii 900 kui ka 820 euro juures.' },
+    { name: 'Arvutus', d0: 'Eelarvet ei ole.', d1: 'Eelarve on, aga üks summa on vale.', d2: 'Kulud ja jääk on õiged nii 900 € kui ka uue summa juures.' },
     { name: 'Uus info', d0: 'Ma ei arvestanud väiksema sissetulekuga.', d1: 'Nimetasin uut summat, aga plaani ei muutnud.', d2: 'Muutsin plaani ja põhjendasin seda summadega.' },
-    { name: 'Suhtlus', d0: 'Ei küsinud nippe.', d1: 'Küsisin nippe, aga ei täpsustanud summat.', d2: 'Küsisin täpsustavaid küsimusi ja kasutasin paarilise nippe oma plaanis.' },
+    { name: 'Suhtlus', d0: 'Ei küsinud nippe.', d1: 'Küsisin nippe, aga ei täpsustanud summat.', d2: 'Küsisin täpsustavaid küsimusi ja põhjendasin, miks kasutan paarilise nippi või jätan selle kõrvale.' },
     { name: 'Keel', d0: 'kulutama / loobuma / piisama vormid puuduvad.', d1: 'Üks kuni kolm vormi neljast on õiged.', d2: 'Kasutan õigesti kulutama -le, loobuma -st, piisama -st, alles jääma kellele.' },
   ],
 }), 'Õpilane hindab end samade kriteeriumide järgi nagu õpetaja.');
@@ -813,7 +828,7 @@ const TEACHER_PAGE_4 = {
   goal: 'Первый бюджет по своей договорённости: расходы и остаток при 900 и 820 €, обмен способами экономии, простое объяснение; сколько надо доработать → урок 5.',
   core: [2, 4, 5], alt: 3,
   short: 'Если 45 минут: Meenuta → чтение двух объявлений → станция 4 (расчёт) → станция 5: обмен приёмами → новость 820 € → план. Märka и анализ — дома.',
-  hook: 'Без подсказки: «Kui palju maksad kuus kokku oma korteri eest?» Ученик берёт сумму из подтверждения (урок 3). Если A/B не спросили про интернет — покажите сообщение хозяина.',
+  hook: 'Без подсказки: «Kui palju maksad kuus kokku oma korteri eest?» Ученик называет сумму по памяти, потом сверяет с подтверждением (урок 3) и полосой «Minu otsus». Сообщение хозяина подтверждает интернет (A/B 15 €, C — в аренде).',
   plan: [
     '0–7: Meenuta — договорённость из урока 3: аренда, коммунальные, интернет; сообщение хозяина про интернет 15 € (A/B).',
     '7–22: Avasta — фото бюджета, голосовое Кадри (задание до прослушивания): на что тратила, что изменила, от чего не отказываться.',
@@ -823,7 +838,7 @@ const TEACHER_PAGE_4 = {
     '72–80: Analüüsi — какое объяснение проще (на теме телефона) → своя простая фраза о бюджете.',
     '80–90: Kontrolli — Мари и велосипед, 2 минуты без бумаги → самооценка. Дом: сколько доработать (→ урок 5), голосовое маме.',
   ],
-  sources: 'Расходы: A 480 + 100 + 15 + 220 + 20 + 50 = 885 € → остаток 15 €; B 390 + 120 + 15 + 290 = 815 € → 85 €; C 300 + 80 + 0 + 290 = 670 € → 230 €. При 820 €: A −65, B 5, C 150 €. Приёмы (вместе 100 €; интернет −7 только A/B): A нужно ≥ 65 €, чтобы выйти в ноль: например домашний обед + подержанные вещи + тариф = 68 € → остаётся 3 €, бесплатная «маленькая радость» сохраняется; сильный ответ — экономия + резерв через подработку (урок 5). B со скидкой 30 € на время ремонта (если договорился в уроке 3) при 820 € → 35 €; принимать с указанием месяца. B — почти ноль, нужен резерв. C — запас есть: сохранить план с аргументом после пересчёта = 2 по «Uus info»; мотивированный отказ от совета партнёра засчитывается в «Suhtlus». Мари: 1 100 − 380 − 250 − 50 (концерты) = 420 € до прочих трат; 300 € за 3 месяца = 100 €/мес — хватает, если прочие траты ≤ 320 €; сильный ответ спрашивает про прочие траты.',
+  sources: 'Расходы: A 480 + 100 + 15 + 220 + 20 + 50 = 885 € → остаток 15 €; B 390 + 120 + 15 + 290 = 815 € → 85 €; C 300 + 80 + 0 + 290 = 670 € → 230 €. При 820 € (до прочей экономии; интернет один раз): A −65 €, B +5 € или +35 € при согласованной скидке за ремонт (октябрь), C +150 €. Строка «Oktoober: 820 € − kulud = …» обязательна. Приёмы (вместе 100 €; интернет −7 только A/B): A нужно ≥ 65 €, чтобы выйти в ноль: например домашний обед + подержанные вещи + тариф = 68 € → остаётся 3 €, бесплатная «маленькая радость» сохраняется; сильный ответ — экономия + резерв через подработку (урок 5). B со скидкой 30 € на время ремонта (если договорился в уроке 3) при 820 € → 35 €; принимать с указанием месяца. B — почти ноль, нужен резерв. C — запас есть: сохранить план с аргументом после пересчёта = 2 по «Uus info»; мотивированный отказ от совета партнёра засчитывается в «Suhtlus». Мари: 950 − 380 − 250 − 150 − 50 (концерты) = 120 €/мес → за 3 месяца 360 €, до 450 € не хватает 90 € (30 €/мес): реальный выбор — один концерт в месяц (−25 €) и ещё 5 € экономии, или купить на месяц позже; сильный ответ называет, от чего отказаться, и считает.',
   groups: 'Пара: обмен приёмами по карточкам A/B → каждый пишет свой план. Один на один: ученик — A, вы — B. Группа 3–4: два с A, два с B, обмен по кругу.',
   errors: [
     '«Ma kulutan toitu 220» — kulutama millele?: toidule.',
@@ -853,10 +868,10 @@ const JOBS = [
 ];
 const ARTUR_5 = 'Tere! Kuulsin, et otsid tööd. Mina töötasin eelmisel aastal kohvikus. Raha oli hea ja jootraha ka, umbes kakskümmend eurot kuus. Aga laupäeval olin pärast vahetust nii väsinud, et õppida ei jaksanud. Raamatukogus on vaiksem, kuigi palk on väiksem. Mõtle, millal sa õpid!';
 const recall5 = purpose(B.planning('005_d_recall', 'Minu eelarve.',
-  'Kirjuta peast tunnist 4: kui palju jääb sul kuus alles ja kui palju pead lisaks teenima? Millal sul on vaba aega?', ['Jääb alles (€ kuus)', 'Pean lisaks teenima (€ kuus)', 'Vaba aeg (päevad, kellaajad)', 'Mida oskan hästi teha?'], 1),
+  'Kõigepealt peast, siis võrdle ribaga „Minu otsus” tunnist 4: oktoobri jääk, sinu eesmärk ja kui palju pead lisaks teenima. Millal sul on vaba aega?', ['Oktoobri jääk (€)', 'Minu eesmärk (€ alles kuus)', 'Pean lisaks teenima (€ kuus)', 'Vaba aeg (päevad, kellaajad)'], 1),
   'Tunni 4 summa on töövaliku mõõdupuu.');
 const noLesson4 = block('005_d_nolesson', 'hints', 'white', '', {
-  title: 'Kui tundi 4 ei olnud.', printSteps: true,
+  title: 'Mul jäi eelmine tund vahele (tund 4).', printSteps: true,
   steps: ['Võta korter B: 820 eurost jääb alles 5 €. Tahad alles jätta 100 €. Pean lisaks teenima: umbes 100 € kuus. Kursus on hommikuti 9–12.'],
 });
 const adCafe = block('005_d_cafe', 'text', 'white', '', {
@@ -874,6 +889,10 @@ const arturJob = block('005_d_artur', 'chat', 'white', 'g_read', {
   messages: [{ from: 'artur', text: '', time: '18:40', audio: { src: `${AUDIO5}/artur-5.mp3`, seconds: 20 }, transcript: ARTUR_5 }],
 }, 'half');
 const jobsPhoto = photo5('005_d_jobs', 'jobs.webp', 'Kohviku teadetetahvlil on mitu tööpakkumist; käsi pildistab telefoniga üht kuulutust.', 'Kaks pakkumist, üks vaba aeg.', '4:3', 'half');
+const week5 = purpose(B.planning('005_d_week', 'Minu nädal: K ja R.',
+  'K: L 10–16 · R: T ja N 16–19 · kursus E–R 9–12. Kirjuta kummagi töö kohta: millal on vahetus ja millal jõuad õppida.',
+  ['K · vahetus ja kursus', 'K · millal õpin?', 'R · vahetused ja kursus', 'R · millal õpin?'], 1),
+  'Nädalaplaan näitab, kumb töö mahub kursuse kõrvale; uudise järel muudab õpilane seda ise.');
 const notice5 = block('005_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Leia vahe.',
   lines: [
@@ -914,13 +933,21 @@ const calcHelp5 = block('005_p_calchelp', 'hints', 'white', '', {
   title: 'Abi, kui vaja.',
   steps: ['Tasu kuus = tasu korra eest × korda kuus.', 'Tunnitasu = tasu korra eest : tunde korraga.', 'Kohvik: 45 × 4 = 180 €; 45 : 6 = 7,50 € tunnis.'],
 });
+const first5 = purpose(block('005_p_first', 'decision', 'blue', 'g_use', {
+  title: 'Minu esialgne valik.',
+  instruction: 'Enne intervjuud: kumma töö valiksid praegu?',
+  options: [{ id: 'K', label: 'K · Kohvik' }, { id: 'R', label: 'R · Raamatukogu' }],
+  askBackup: false,
+  reasonPrompt: 'Üks põhjus:',
+  minWords: 3,
+}), 'Esialgne valik jääb kirja, et pärast intervjuud ja uudist oleks näha, mis muutus.');
 const interview5 = stage(purpose(teach(block('005_p_interview', 'infogap', 'white', 'g_use', {
   title: 'Tööintervjuu.',
-  instruction: 'Kõigepealt märgi: kumma töö valiksid praegu (K või R)? Õpetaja annab ühele teist tööandja kaardi B (üks töökoht korraga). Ära näita oma kaarti. Seejärel vahetage rollid ja rääkige teisest töökohast. Individuaaltunnis on õpetaja tööandja mõlemas voorus.',
+  instruction: 'Õpetaja annab ühele teist tööandja kaardi B (üks töökoht korraga). Ära näita oma kaarti. Seejärel vahetage rollid ja rääkige teisest töökohast. Individuaaltunnis on õpetaja tööandja mõlemas voorus.',
   roleA: 'Sa kandideerid tööle (kohvik või raamatukogu). Tutvusta end 3–4 lausega: mida oskad, millal saad töötada. Küsi: **mida töö sisaldab**, **millal vahetus lõpeb**, **kas tasu muutub** (ka lisatunni eest), **kas saab vahetusi muuta**. Kirjuta vastused üles.',
   roleB: 'Sa oled tööandja. Küsi alguses: „Miks te tahate meie juures töötada?” ja „Millal te saate töötada?” Muud ütle **ainult siis, kui küsitakse**.\n\n**Kaart B1 — kohvik „Kaneel”:** töö: klientide teenindamine ja kassa. Laupäeviti lõpeb vahetus sageli alles kell 17, lisatunni eest ei maksta; jootraha umbes 20 € kuus; detsembris on vaja ka 2 pühapäeva (+90 €); vahetusi saab vahetada kolleegiga.\n\n**Kaart B2 — raamatukogu:** töö: raamatute tagastamine ja riiulitesse panemine. Vaiksel ajal võib õppida, kui töö on tehtud; tasu tõuseb 3 kuu pärast 20 € peale; neljapäeva saab vahetada ainult kolmapäeva vastu, kui keegi on vaba (praegu ei ole).',
-  foundPrompt: 'Esialgne valik (K / R) ja mida sa intervjuul teada said? (töö, aeg, raha, tingimused)',
-  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe tööandjate vastuseid 3. lehelt ja kirjuta need siia.',
+  foundPrompt: 'Mida sa intervjuul teada said? (töö, aeg, raha, tingimused)',
+  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe tööandjate vastuseid lehelt „Kodus” ja kirjuta need siia.',
 }), 'Один на один: ученик — кандидат, вы — работодатель по карточке B (в ключе). Детали — только в ответ на вопросы.'),
 'Infolünk: tingimused selguvad ainult küsides; neid on vaja uudise järel otsustamiseks.'), 5, 30, 'Kasuta', 'explain');
 const seminar = block('005_p_twist', 'twist', 'white', 'g_read', {
@@ -931,16 +958,16 @@ const seminar = block('005_p_twist', 'twist', 'white', 'g_read', {
 });
 const choice5 = purpose(block('005_p_choice', 'decision', 'blue', 'g_use', {
   title: 'Minu valik.',
-  instruction: 'Arvesta uudisega ja tunni 4 summaga. Millise töö valid?',
-  options: [{ id: 'K', label: 'K · Kohvik' }, { id: 'R', label: 'R · Raamatukogu' }, { id: 'M', label: 'M · Mõlemad / midagi muud' }],
+  instruction: 'Arvesta uudisega ja tunni 4 summaga. Mitu R-i vahetust ja kui palju tasu jääb pärast uudist? Millise töö valid?',
+  options: [{ id: 'K', label: 'K · Kohvik' }, { id: 'R', label: 'R · Raamatukogu' }, { id: 'M', label: 'M · Mõlemad / midagi muud' }, { id: 'E', label: 'E · Ma ei võta praegu lisatööd (ainult kursus)' }],
   askBackup: false,
-  reasonPrompt: 'Kirjuta 3–4 lauset: palju teenid kuus, kas see katab tunni 4 vajaduse, millal õpid. Kasuta sest, seepärast ja kuigi.',
+  reasonPrompt: 'Kirjuta 3–4 lauset: palju teenid kuus (või miks ei võta tööd), kas see katab tunni 4 vajaduse ja millal õpid. Kui valisid töö, lisa järgmise vahetuse päev ja kellaaeg. Kasuta sest, seepärast ja kuigi.',
   minWords: 30,
   carry: 'töö',
   carryLabel: 'Minu töö → mooduli kaitse',
 }), 'Õpilane otsustab uue info järgi ja põhjendab summade ning ajaga.');
 const defence = purpose(teach({ ...B.speaking('005_p_defence', 'Minu plaan: kodu ja töö.',
-  'Räägi 2 minutit: millises korteris elad (üks sinu tingimus tunnist 1 ja kokkulepe omanikuga), palju maksad, kuidas raha jätkub ja millise töö valisid. Paariline (või õpetaja) muudab ühe tingimuse: küsi täpsustav küsimus, ütle uus summa ja põhjenda, kas muudad oma plaani.',
+  'Räägi 2 minutit: millises korteris elad (üks sinu tingimus tunnist 1 ja kokkulepe omanikuga), palju maksad, kuidas raha jätkub, kas ja miks võtad lisatööd. Paariline (või õpetaja) muudab ühe tingimuse: küsi täpsustav küsimus, ütle uus summa ja põhjenda, kas muudad oma plaani.',
   ['Kodu: tingimus ja kokkulepe', 'Eelarve', 'Töö ja aeg', 'Muudetud tingimus: uus summa'], [120, 180], ['Ma elan …, sest …', 'Kuigi …, …', 'Seepärast …']), inLesson: true },
 'Один на один: после 1 минуты измените одно условие (например: «Kohvik maksab nüüd 40 € vahetuse eest» или «Üür tõuseb 30 €»); ученик перестраивает план.'),
 'Mooduli lõpp: õpilane kaitseb kogu plaani ja reageerib muutusele.');
@@ -982,13 +1009,13 @@ const employers = block('005_t_employers', 'hints', 'white', '', {
   ],
 });
 const apply5 = purpose(teach(B.writing('005_t_apply', 'Kiri tööandjale.',
-  'Kirjuta valitud tööandjale 6–8 lauset: kes sa oled, miks see töö sulle sobib, millal saad töötada (arvesta seminariga), üks küsimus. Kasuta sest, seepärast või kuigi. Enne saatmist mõtle: millised isiklikud kulud jätad kirjast välja ja miks?',
+  'Kirjuta valitud tööandjale 6–8 lauset: kes sa oled, miks see töö sulle sobib, millal saad töötada (arvesta seminariga), üks küsimus. Kasuta sest, seepärast või kuigi. Kui valisid E, selgita, miks sa praegu tööle ei tule, ja küsi, kas saaksid hiljem kandideerida.',
   [6, 8], ['sest', 'seepärast', 'kuigi', 'saan töötada', 'Lugupidamisega'], 3),
 'Один на один: проверьте время (с учётом семинара), один вопрос и связки.'),
 'Kirjalik kandideerimine: sama sisu, ametlik register.');
 const kadri5 = purpose({ ...B.speaking('005_t_kadri', 'Häälsõnum Kadrile.',
-  'Kadri küsib: „Noh, kuidas sul nüüd läheb?” Salvesta 60–90-sekundiline vastus: kus elad, kuidas raha jätkub ja kus töötad.',
-  ['Kodu', 'Raha', 'Töö'], [60, 90], ['Ma elan …', 'Kuigi …', 'Seepärast …']) },
+  'Kadri küsib: „Noh, kuidas sul nüüd läheb?” Salvesta 60–90-sekundiline vastus: kus elad, kuidas raha jätkub, kas töötad ja miks.',
+  ['Kodu', 'Raha', 'Töö või õppimine'], [60, 90], ['Ma elan …', 'Kuigi …', 'Seepärast …']) },
 'Mooduli kokkuvõte sõbrale: kõik viis tundi ühes sõnumis.');
 const vocab5 = block('005_t_vocab', 'vocab', 'cream', 'g_vocab', {
   title: 'Tunni sõnad. Kordamiseks: eelarve, sissetulek, piisama.',
@@ -1006,7 +1033,7 @@ const TEACHER_PAGE_5 = {
   short: 'Если 45 минут: Meenuta → станция 4 (расчёт) → станция 5: собеседование → новость → «Minu valik» → защита 2 мин. Märka и анализ — дома.',
   hook: 'Без подсказки: «Kui palju pead lisaks teenima ja millal sul on aega?» Ученик берёт сумму из урока 4 («Pean lisaks teenima»).',
   plan: [
-    '0–7: Meenuta — сумма из урока 4 и свободное время (если урока 4 не было — «Kui tundi 4 ei olnud»: ~100 €).',
+    '0–7: Meenuta — сумма из урока 4 и свободное время (если урока 4 не было — «Mul jäi eelmine tund vahele (tund 4)»: ~100 €).',
     '7–22: Avasta — два объявления, голос Артура (задание до прослушивания): плюсы и минусы кафе, совет.',
     '22–30: Märka — sest (причина) / seepärast (следствие, глагол сразу) / kuigi (уступка); правило и русский — по кнопке; три свои фразы.',
     '30–42: Harjuta — расчёт: в месяц, часы, ставка (ключ ниже).',
@@ -1014,7 +1041,7 @@ const TEACHER_PAGE_5 = {
     '72–80: Analüüsi — какое представление убедительнее (тема спортклуба) → своя конкретная фраза.',
     '80–90: Kontrolli — Иван, 2 минуты без бумаги → самооценка. Дом: письмо работодателю, голосовое Кадри.',
   ],
-  sources: 'Расчёт: кафе 45 × 4 = 180 €, 24 ч, 7,50 €/ч; библиотека 18 × 8 = 144 €, 24 ч, 6 €/ч. После новости библиотека только по вторникам: 4 × 18 = 72 € (12 ч) — чаще не покрывает ~100 €; кафе 180 € (+ ~20 € чаевых) покрывает, но суббота уходит. Если все 4 субботы до 17 без доплаты — 28 ч, 6,43 €/ч без чаевых. Проверка B (цель 100 €): остаток 5 € → нужно 95 €; библиотека после семинара 5 + 72 = 77 € (не хватает 23 €); в месяц скидки 35 + 72 = 107 €. C: остаётся 150 € — принять и аргументированный отказ от работы. Оба выбора возможны: библиотека + экономия (урок 4) или + обмен четверга позже; кафе — если ученик объясняет, когда учится. Сильный ответ сравнивает сумму с потребностью урока 4 и время для учёбы. Иван: магазин 12 × 4 × 3 × 4 ≈ 576 €, 48 ч в месяц по вечерам; курьер 90 × 4 = 360 € (< 400) за 4 дня (пятый выход в месяце — 450 €); сильный ответ замечает, что курьер не даёт 400 €, а магазин — поздние вечера.',
+  sources: 'Расчёт: кафе 45 × 4 = 180 €, 24 ч, 7,50 €/ч; библиотека 18 × 8 = 144 €, 24 ч, 6 €/ч. После новости библиотека только по вторникам: 4 × 18 = 72 € (12 ч) — чаще не покрывает ~100 €; кафе 180 € (+ ~20 € чаевых) покрывает, но суббота уходит. Если все 4 субботы до 17 без доплаты — 28 ч, 6,43 €/ч без чаевых. Неделя (005_d_week): R до новости — вторник и четверг 16–19; после новости остаётся вторник: 4 смены за 4 недели, 72 €; K — суббота 10–16 (часто до 17). E (без работы) — нормальный выбор для C (остаётся 150 €). Проверка B (цель 100 €): остаток 5 € → нужно 95 €; библиотека после семинара 5 + 72 = 77 € (не хватает 23 €); в месяц скидки 35 + 72 = 107 €. C: остаётся 150 € — принять и аргументированный отказ от работы. Оба выбора возможны: библиотека + экономия (урок 4) или + обмен четверга позже; кафе — если ученик объясняет, когда учится. Сильный ответ сравнивает сумму с потребностью урока 4 и время для учёбы. Иван: магазин 12 × 4 × 3 × 4 ≈ 576 €, 48 ч в месяц по вечерам; курьер 90 × 4 = 360 € (< 400) за 4 дня (пятый выход в месяце — 450 €); сильный ответ замечает, что курьер не даёт 400 €, а магазин — поздние вечера.',
   groups: 'Пара: A — кандидат, B — работодатель (карточка в ключе), потом смена ролей и второе место. Один на один: вы — работодатель, на защите меняете одно условие. Группа 3–4: два работодателя, кандидаты по кругу, наблюдатель отмечает sest/seepärast/kuigi.',
   errors: [
     '«Seepärast ma valin» — после seepärast глагол сразу: seepärast valin ma.',
@@ -1028,7 +1055,7 @@ const TEACHER_PAGE_5 = {
     'Выход модуля: защита 2 мин («Minu plaan: kodu ja töö») — итоговая оценка модуля по четырём критериям.',
     'Оценка 0/1/2 + «pole andmeid»: Otsus · Uus info · Suhtlus · Keel. «pole andmeid» — если этого в уроке не было, это не ноль.',
     'В конце: одна цель в «Eesmärgid» (например, «seepärast + глагол») — уйдёт в Harjuta.',
-    'Карточка «пять решений модуля 1» — сверять ПОСЛЕ того, как ученик на защите назвал их по памяти (потом он открывает свои листы уроков 1–5 / «Minu otsused»). 1) Урок 1 — район K / M / ?, три своих условия, остаток после новости мамы. 2) Урок 2 — квартира и запасной вариант; учтена ли информация Кадри. 3) Урок 3 — договорённость с хозяином: дата, полная цена в месяц (üür + kõrvalkulud + internet), одна просьба, письменное подтверждение. 4) Урок 4 — план S / T / K: остаток или нехватка при новом доходе, приёмы экономии с суммами, «Pean lisaks teenima» (без урока 4 — около 100 €). 5) Урок 5 — работа K / R / M: сколько в месяц, покрывает ли сумму урока 4, когда учёба. Сверка по каждому: 0 — не помнит или противоречит листу; 1 — помнит выбор без числа или причины; 2 — выбор, число и причина совпадают с листом. Изменённое решение — не ошибка, если ученик объясняет, что изменилось. Пропущенный урок — решение из «Kui tundi N ei olnud».',
+    'Карточка «пять решений модуля 1» — сверять ПОСЛЕ того, как ученик на защите назвал их по памяти (потом он открывает свои листы уроков 1–5 / «Minu otsused»). 1) Урок 1 — район K / M / ?, три своих условия, остаток после новости мамы. 2) Урок 2 — квартира и запасной вариант; учтена ли информация Кадри. 3) Урок 3 — договорённость с хозяином: дата, полная цена в месяц (üür + kõrvalkulud + internet), одна просьба, письменное подтверждение. 4) Урок 4 — план S / T / K: остаток или нехватка при новом доходе, приёмы экономии с суммами, «Pean lisaks teenima» (без урока 4 — около 100 €). 5) Урок 5 — работа K / R / M: сколько в месяц, покрывает ли сумму урока 4, когда учёба. Сверка по каждому: 0 — не помнит или противоречит листу; 1 — помнит выбор без числа или причины; 2 — выбор, число и причина совпадают с листом. Изменённое решение — не ошибка, если ученик объясняет, что изменилось. Пропущенный урок — решение из «Mul jäi eelmine tund vahele (tund N)».',
   ],
 };
 
@@ -1037,7 +1064,7 @@ const TEACHER_PAGE = {
   goal: 'Выбор жилья под свои условия: три источника, расчёт, пересмотр решения после новости, аргументация сравнениями. Выбор идёт в урок 3.',
   core: [2, 4, 5], alt: 3,
   short: 'Если 45 минут: станция 2 (выбор) → станция 5: защита → обмен A/B (новость) → новое решение. Расчёт, Märka и анализ — дома.',
-  hook: 'Без подсказки: «Какие три условия ты записал в уроке 1?» Ученик называет их по памяти (если урока 1 не было — открывает «Kui tundi 1 ei olnud»). Не помогайте 1 минуту. Затем: «Kas jääd sama linnaosa juurde?» — после объявлений: «Milline pakkumine ei vasta sinu tingimustele?»',
+  hook: 'Без подсказки: «Какие три условия ты записал в уроке 1?» Ученик называет их по памяти (если урока 1 не было — открывает «Mul jäi eelmine tund vahele (tund 1)»). Не помогайте 1 минуту. Затем: «Kas jääd sama linnaosa juurde?» — после объявлений: «Milline pakkumine ei vasta sinu tingimustele?»',
   plan: [
     '0–7: Meenuta — свои три условия по памяти; одна фраза: что важнее всего.',
     '7–22: Avasta — карта, голосовое Кадри, объявления A–C; перед голосовым Кадри — задание «Kuula ja leia» (утро B ~40, C ~35 мин; про тишину днём Кадри не знает) → первый выбор ДО подсказок: время утром, расход в месяц и риск для обоих вариантов.',
@@ -1121,6 +1148,7 @@ export const LESSONS = {
       myFirst,
       momTwist,
       myDistrict,
+      carry('001', 'Tunni 2', 'Täienda riba pärast kodutööd: kolm tingimust lehelt „Kodus”.'),
       analyse1,
       oleg,
       olegTalk,
@@ -1147,16 +1175,16 @@ export const LESSONS = {
         text: 'Septembris algab sinu keelekursus Tallinna kesklinnas. Kursus toimub hommikuti kell 9–12. Pärastlõunal õpid kodus ja teed veebis tööd. Kolimiseks on sul **1 200 eurot**.',
       }, 'half'), 1, 7, 'Meenuta'),
       purpose(teach(B.planning('002_d_cond', 'Minu tingimused.',
-        'Kirjuta oma kolm tingimust tunnist 1 — ilma vihjeta. Kui tundi 1 ei olnud, vali kolm allolevast kastist.',
+        'Kirjuta oma kolm tingimust tunnist 1. Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega. Kui tund 1 jäi vahele, vali kolm allolevast kastist.',
         ['Tingimus 1', 'Tingimus 2', 'Tingimus 3'], 1), 'Не подсказывайте: условия — вход всего урока.'), 'Õpilase enda tingimused on kogu tunni sisend: nende järgi valib ta kodu.'),
       block('002_d_default', 'hints', 'white', '', {
-        title: 'Kui tundi 1 ei olnud.',
+        title: 'Mul jäi eelmine tund vahele (tund 1).',
         printSteps: true,
         steps: ['Võta need kolm tingimust: 1) Kursusele jõuan kõige rohkem 30 minutiga. 2) Pärastlõunal on kodus vaikne. 3) Saan eluasemele kulutada kõige rohkem 550 eurot kuus.'],
       }),
       stage(routemap, 2, 15, 'Avasta'),
       kadriChat,
-      listings,
+      { ...listings, pageBreakBefore: true },
       pick,
       helpPick,
       stage(notice, 3, 8, 'Märka'),
@@ -1167,12 +1195,13 @@ export const LESSONS = {
     practice: [
       stage(calc, 4, 15, 'Harjuta'),
       helpCalc,
-      compare,
       stage(defend, 5, 27, 'Kasuta', 'decide'),
+      compare,
       gap,
       change,
+      carry('002', 'Tunni 3', 'Täienda riba pärast kodutööd: küsimused omanikule.'),
       stage(analyse, 6, 18, 'Analüüsi ja kontrolli'),
-      mari,
+      { ...mari, pageBreakBefore: true },
       exit,
       criteria,
     ],
@@ -1216,6 +1245,7 @@ export const LESSONS = {
       plan3Help,
       call,
       total3,
+      carry('003', 'Tunni 4', 'Lisa kõne kokkulepe ja kuusumma.'),
       analyse3,
       fix,
       fixTalk,
@@ -1246,6 +1276,7 @@ export const LESSONS = {
         text: 'Sa elad uues kodus. Veebitööga teenid **900 eurot** kuus. Toit maksab umbes 220 €, mobiilside 20 €, muud kulud 50 €. Kas sellest piisab?',
       }, 'half'), 1, 7, 'Meenuta'),
       recall4,
+      missed4,
       ownerNote,
       stage(kadriTips, 2, 15, 'Avasta'),
       stage(notice4, 3, 8, 'Märka'),
@@ -1259,6 +1290,7 @@ export const LESSONS = {
       cut,
       lowTwist,
       plan4,
+      carry('004', 'Tunni 5', 'Pärast kodutööd lisa ribale oma eesmärk, jääk ja vajalik lisatulu.'),
       analyse4,
       mari4,
       mari4Talk,
@@ -1293,18 +1325,20 @@ export const LESSONS = {
       stage(adCafe, 2, 15, 'Avasta'),
       adLib,
       arturJob,
-      photo5('005_d_cafe_img', 'cafe.webp', 'Väikese kohviku lett hommikul: kohvimasin, põll konksu otsas, tassid; klaasukse taga on vaikne lugemissaal.', 'Kohvik või raamatukogu?', '4:3', 'half'),
       stage(notice5, 3, 8, 'Märka'),
       rule5,
       mine5,
+      week5,
     ],
     practice: [
       stage(jobCalc, 4, 12, 'Harjuta'),
       calcHelp5,
+      first5,
       interview5,
       seminar,
       choice5,
       defence,
+      carry('005', 'Tunni 6'),
       analyse5,
       ivan,
       ivanTalk,
@@ -1341,7 +1375,5 @@ export const EXPLAIN = {
 // for the tests: the numbers the sheets and the key are built from
 export const V7_OFFERS = OFFERS;
 
-// on paper there is no „Abi 1/3” button: every help block of V7 prints its steps in small type under the task
-for (const lesson of Object.values(LESSONS)) {
-  for (const phase of ['discover', 'practice', 'transfer']) (lesson[phase] || []).forEach((b) => { if (b.type === 'hints') b.data = { ...b.data, printSteps: true }; });
-}
+// sheet-level V7 rules (help on paper, answers last, the news not named early, carry before the self-check …)
+finishV7(LESSONS);

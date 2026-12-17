@@ -17,7 +17,7 @@ Skript: `e2e/v7-pilot-run.mjs` (`node v7-pilot-run.mjs <port>` kaustas `e2e`) (5
 | Telefon 390 px (kõik 5 tundi, 3 lehte) | `scrollWidth` 390 — horisontaalset kerimist ei ole |
 | A4 õpilasele (lehekülgi Vali / Otsusta / Kodus) | 1: 3/3/2 · 2: 3/3/2 · 3: 2/2/2 · 4: 2/3/1 · 5: 2/3/2 |
 | A4 õpetajale (leht + võti) | 3–4 lk tunni kohta |
-| Otsuse ülekanne järgmisse tundi | **süsteemis ei kandu** — tund algab „Meenuta” jaamaga (õpilane kirjutab peast); lehel on varuandmed „Kui tundi … ei olnud” |
+| Otsuse ülekanne järgmisse tundi | **süsteemis ei kandu** — tund algab „Meenuta” jaamaga (õpilane kirjutab peast); lehel on riba „Minu otsus → järgmine tund” ja näide „Mul jäi eelmine tund vahele” |
 
 ## Piirangud (mida see läbimäng ei tõesta)
 

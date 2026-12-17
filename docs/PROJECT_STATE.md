@@ -1,3 +1,24 @@
+## 2026-12-17 — V7 B1 002–015 kolmas ring (agent/v7-quality-8, PR 1774)
+
+- Ühised parandused `b1v7/finish.js` (`finishV7`, kutsutakse iga mooduli lõpus): vastuste plokk „Kodus” lehe lõppu pealkirjaga „loe alles pärast tundi”, kriteerium „Uus info” üldise tekstiga, riba enne kriteeriume, planning ≥ 2 rida, „peast” meenutusele rida „mida parandasin”, häälsõnumile väli „Mida kuulsid?”, Abi trükis.
+- Mootor: `twist` trükis alati tühi väli „Õpetaja loeb uudise ette. Kirjuta see siia:”, uudise kaart print-meedias peidus (enne oli kogu kaart trükis peidus); `chat.noteField`; planning paaritu viimane lahter täislaiusega.
+- Tunnid: 005/006/009 eraldi „esialgne valik” enne uudist; 004 summa 820 ei leki; 006 Anna olukord uuelt lehelt; 010 „Küsitluse tulemused”; 013 teemaväline foto eemaldatud, kirjale 16 rida; 011–015 tabelid enne/pärast uudist. Kvaliteedibaasist kadus 1 probleem (013 st-stations).
+- Kontroll: vitest worksheet-generator + worksheet-studio roheline; ekraanipildid `Documents/Codex/2026-12-14/new-chat/shots-v7r5`.
+- 18.12 neljas ring: `finishV7` parandas „Uus info” rea võtmes `criteria` (enne muudeti `rows`, mida moodulid ei kasuta) — 003/004/005/007/008/010/011/013 0/1 üldised, 2 tunnipõhine. 010: plaan enne uudist, uudis 4. ja 5. ülesande vahel, salvestaja näitab enne uudist ainult aega (`speaking.data.hideTarget`). A4: read kõigis lahtrites, „↪” trükis peidus, sentidega eurod (6,90 €), vastused „Kodus” eraldi lehel. Telefon: V7 pealkiri ei poolitu, silt eraldi real.
+- Retsensioon: didakt ja Astra võtsid vastu 003–006, 009, 011–015; lõppkontroll 002 (telefon), 007/008 (A4 lehti 2 — tühi 3. leht oli ekraanipildiskripti viga) ja 010 (Astra) käib.
+- Järgmine samm: pärast mõlema „принят: да” chain3 ja avaldamine 001–015 värske kuupäevaga.
+
+## 2026-12-17 — V7 B1 tunnid 001–015 kvaliteedi lävele 8/10 (agent/v7-quality-8)
+
+- Main: 1f92963. Astra vastus „kuidas viia kõik 15 tundi 8/10-le” (sammud 1–3; samm 4 — automaatne ülekanne — on järgmine etapp).
+- Samm 1 (vastuolud): 004 omaniku kinnitus (A/B internet 15 €, C hinnas), remondi allahindlus Meenutas, eraldi rida „Oktoober: 820 € − kulud”; 006 kontrolltöö kolmapäeval kell 10, tõend olemas / ootan / ei saa; 007 korvid 4 „ainult sprei” ja 5 „küsin enne nõu”, Otsus-kriteerium lubab põhjendatud ootamist; 008 tagasivaade esmaspäeva hommikule, risk ja tegelik tasu eraldi, kursuse tähtaeg K 10.00 (15 €); 014 roleA küsib tegelikku vahet, EXPLAIN 4 / 11 päeva.
+- Samm 2 (ülekanne paberil): igal tunnil Otsusta lõpus riba `NNN_p_carry` „Minu otsus → järgmine tund”; Meenuta algab peast ja võrdleb ribaga; `NNN_d_nolesson` „Mul jäi eelmine tund vahele (tund N)” näitega (004, 006–010, 012–015; 003/005/002 olemasolevad ümber nimetatud). Paarisseosed: 005 → 006 (töö ja vahetus), 006 → 007 → 008 (tõend, apteek), 008 → 009 (uus sõiduaeg), 009 → 010 (treeningu lõpp, kuulaja küsimus „kell 22”), 011 → 012 (SMS / kättesaadavus), 012 → 013 (kinnitus, LT-42), 013 → 014 (pöördumise number PÖ-1407, kanal ilma Smart-ID-ta), 014 → 015 (moodulikaitse kahe seotud tingimusega, 5. kriteerium „Mooduli nõuanne”).
+- Samm 3 (pildid → tabelid): 005 nädal K/R, 006 ajajoon, 009 nädalaruudustik, 010 küsitluse diagramm (osa B paarilt), 011 „Eelmine pakk / Uus tellimus”, 012 võrdlustabel enne/pärast, 014 ajajoon, 015 aasta tabel + märked. Eemaldatud fotod: cafe, waiting, pool, sleep, courier, repair, bankoffice, router (failid jäid alles).
+- Failid: `admin/course/b1v7/module01.js`, `module02.js`, `module03.js`; docs/V7_PILOT_PACK.md, docs/V7_PILOT_RUN.md.
+- Kontroll: `npx vitest run src/features/worksheet-generator` 2051 passed / 13 skipped; eslint puhas; lehelabor 15 tundi × 3 lehte 390 px — horisontaalset kerimist ega konsoolivigu ei ole.
+- Teine ring (retsensent „принят: нет”, 6 punkti): 005→006 loobumise haru („Mul ei ole vahetust”), 008 kalender ühemõtteline (hambaarst E 18.00, sõidutund T 7.30), uudised ei avaldu enne aega (010 kuulaja küsimus, 013 LT-42 ainult küsimise peale, 015 sõbra repliik ainult partnerile), 014 üks võti (2 / 4 / 11 päeva) + `014_p_again` uus kõne, sisendid 011–015 (`012_d_recall`, `014_d_recall`, `011_d_nolesson`), `planning` väljad eraldi ridadena, 009 võti 45 + 30 min.
+- Uus: `docs/V7_LESSON_CHECKLIST.md` (autori enesekontroll enne retsensiooni) ja V7 väravad `course.test.js`-is (vahelejäänud tunni plokk, riba `NNN_p_carry` pärast paaritööd ja uudist, twist mitte esimesel lehel ega enne infogap'i). Vitest 2066 passed / 13 skipped.
+- Järgmine samm: automaatne ülekanne salvestuskihis (Astra samm 4): kinnitatud väljade hetktõmmis õpilase, kursuse läbimise, tunni ja katse kaupa; „Võrdle oma vastusega” pärast iseseisvat vastust.
 ## 2026-12-18 — „Tund praegu”, etapp 1: tunni samm, taimer ja „Valmis → edasi” Live Classroomis (agent/tund-praegu)
 
 - Main: `9f72754` (17.12). Omanik kinnitas makett 1 („Tund praegu”, `system-asset/1-tund-praegu.html`, PLAN.md etapp 1).
