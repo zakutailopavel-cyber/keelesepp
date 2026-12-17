@@ -36,9 +36,21 @@ Läbi enne, kui tund läheb retsensiooni. ✅ = kontrollib test `course.test.js`
 12. **Meditsiinis ja õiguses ei ole ebatäpsusi**: ravimi toimeaine, tõendi andja, tähtajad, riigilõiv — õppenäide
     märgitud kui õppenäide; tõend ei ole sama mis aeg arsti juures.
 13. **Foto ainult funktsiooniga** (sellest loetakse midagi välja). Muul juhul tabel, ajajoon või skeem.
+15. **Avasta järjekord**: eesmärk → materjal rühmiti (kaart + linnaosade fotod faktidega, siis häälsõnumid kõrvuti) →
+    ülesanne ja selle kõrval Abi → suuline arutelu enne tabelit („Arutage paaris või õpetajaga …, siis kirjuta”).
 14. B1 juhis ≤ ~25 sõna; kõne 120–240 s; paaritööl `teach(...)` märkus üks-ühele tunniks.
 
-## Enne retsensiooni
+## Enne retsensiooni (kohustuslik, omanik 2026-12-17)
+
+- **Ekraanipildid igast lehest** (discover / practice / transfer) kolmes vaates: ekraan 1000 px (õpetaja), telefon 390 px
+  (õpilane), A4 — `node e2e/zz_v7shots.mjs <port> <kaust> b1v7-NNN …` (A4 teeb `zz_pdf5`). Autor vaatab iga pildi ise läbi
+  enne saatmist.
+- Pildid lähevad retsensendile (`astra.sh -i`). Palve: läbi leht õpetajana tunni järjekorras — kas kõik ülesandeks vajalik
+  on selle kõrval, kas vastused või häälsõnumi tekst ei paista ette, kas sildid ei kattu, kas tund viib rääkimiseni.
+  „Visuaali” hinnet ilma piltideta ei arvestata.
+- Õppevarasse avaldatakse ainult pärast piltidega retsensiooni „принят: да”.
+- ✅ Abi (`hints`) nimetab ainult neid inimesi, kes on kõrvalolevas ülesandes; ✅ infogap'i rolli B numbrid ei ole rolli A
+  kaardil; häälsõnumi tekst on ekraanil peidus nupu „Näita teksti” taga (ka õpetajal; `engine/blocks/v7.test.jsx`).
 
 - `cd crm-v2 && npx vitest run src/features/worksheet-generator` — roheline (V7 väravad, kvaliteedibaas, st-opening).
 - Lehelabor 390 px ja A4: horisontaalset kerimist ei ole, konsoolivigu ei ole.

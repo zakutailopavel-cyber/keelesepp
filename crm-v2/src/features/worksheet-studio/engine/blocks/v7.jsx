@@ -116,6 +116,16 @@ function VoicePill({ audio, print, onEnded }) {
   );
 }
 
+// the transcript of a voice message stays behind „Näita teksti” on screen — for the teacher too, so the „Kuula ja leia”
+// task keeps its point during the lesson; a learner gets the button only after listening
+function Transcript({ text, canOpen }) {
+  const [open, setOpen] = useState(false);
+  if (!text) return null;
+  if (!canOpen) return <small className="v7-script-lock">Tekst avaneb pärast kuulamist.</small>;
+  if (!open) return <button type="button" className="v7-script-toggle" onClick={() => setOpen(true)}>Näita teksti</button>;
+  return <p className="v7-script"><span>Häälsõnumi tekst</span><Md text={text} /></p>;
+}
+
 export const chat = {
   type: 'chat', label: 'Vestlus (sõnumid)', group: G, icon: 'MessagesSquare', task: false, width: 'full', tone: 'white', hidden: true,
   create: () => ({
@@ -148,7 +158,6 @@ export const chat = {
           {(data.messages || []).map((m, i) => {
             const mine = m.from === data.me;
             const who = people[m.from] || {};
-            const showScript = m.transcript && !print && (seeAll || played[i]);
             return (
               <li key={i} className={`v7-msg ${mine ? 'is-me' : 'is-them'}`}>
                 {!mine ? <span className="v7-avatar" aria-hidden="true">{who.initials || initialsOf(who.name)}</span> : null}
@@ -156,8 +165,7 @@ export const chat = {
                   {!mine && others.length > 1 ? <span className="v7-msg-who">{who.name}</span> : null}
                   {m.audio ? <VoicePill audio={m.audio} print={print} onEnded={() => setPlayed((p) => ({ ...p, [i]: true }))} /> : null}
                   {m.text ? <p><Md text={m.text} /></p> : null}
-                  {showScript ? <p className="v7-script"><span>Häälsõnumi tekst</span><Md text={m.transcript} /></p> : null}
-                  {m.audio && m.transcript && !print && !showScript ? <small className="v7-script-lock">Tekst avaneb pärast kuulamist.</small> : null}
+                  {m.transcript && !print ? <Transcript text={m.transcript} canOpen={seeAll || played[i] || !m.audio} /> : null}
                   {m.time ? <time>{m.time}</time> : null}
                 </div>
               </li>
@@ -397,7 +405,7 @@ export const twist = {
           {all ? <small className="v7-twist-staff">{openedAt ? 'Õpilane avas' : 'Õpilane pole veel avanud'}</small> : null}</div>
         {data.audio?.src ? <VoicePill audio={data.audio} onEnded={() => setHeard(true)} /> : null}
         {data.text ? <p><Md text={data.text} /></p> : null}
-        {data.transcript && (all || heard) ? <p className="v7-script"><span>Häälsõnumi tekst</span><Md text={data.transcript} /></p> : null}
+        {data.transcript ? <Transcript text={data.transcript} canOpen={all || heard || !data.audio?.src} /> : null}
       </div>
     );
   },
