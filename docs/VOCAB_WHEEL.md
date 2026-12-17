@@ -4,7 +4,8 @@ Owner idea (2026-12-18): a heat map of the words a learner **says himself** in l
 Harno exam topics, rings = word levels A2 → C1. Colour = how often and how recently the words were said. Untouched or
 thin sectors are worked on in advance, so that the exam does not bring a topic the learner has never spoken about.
 
-Status: **mockup only, no CRM code.** By the owner's rule a UI is built only after its mockup is shown and approved.
+Status: mockup approved by the owner on 2026-12-18 („Делай”); version 1 is built (section 7). Production use waits for
+the rules deploy and the first data run (both on the owner's explicit yes).
 Mockup and screenshots (real data, learners replaced by codes, local folder, not in this repository):
 `Documents/Codex/2026-12-14/new-chat/vocab-wheel/` (`index.html`, `wheel-*-1440.png`, `wheel-*-390.png`, scripts
 `build.py`, `sectors.py`, `make_html.py`).
@@ -56,8 +57,10 @@ probleem …) — they carry no topic and are never put into a sector.
 - **Passive knowledge (outline, not speech):** lesson words of the learner's sheets that were opened in a lesson or done
   at home (`worksheetAssignments` + `lessonWords`) and the learner's „Minu sõnad” (`studentWords`), minus the words he
   already said. Shown as a dashed arc outside the sector and as dashed chips in the sector panel.
-- **„Wanted to say, could not”:** from the intent bank (`docs/INTENT_BANK.md`, branch agent/intent-bank-doc). It was
-  not ready on 2026-12-18, so the mockup only reserves the place.
+- **„Wanted to say, could not”:** from the intent bank (`docs/INTENT_BANK.md`): the kept records of the learner, shown as
+  red triangles on the sector's outer band and listed in its panel. Sector = nouns and verbs of the teacher's answer
+  (weight 2) and of the model sentence (weight 1); no topic word → counted in the centre as „teemata”. In the mockup 36
+  of 46 records got a sector.
 
 ## 3. Measures
 
@@ -69,6 +72,18 @@ Per cell (sector × ring), shown as the blue tone:
     saturation    = Σ weight / max(10 for A2 or 5 above, 0.45 · lexicon words of the cell), capped at 1
 
 Dots inside the cell: one per word, size = 1 / 2–3 / 4+ lessons, filled = said in the last 30 days, hollow = older.
+
+**Active word** (owner 2026-12-18): a lemma the learner said on his own (not read, not repeated, not unsure) in at
+least **2 different lessons**. It becomes active on the date of its 2nd lesson. Active words are framed in the panel
+and counted per sector; growth is measured in active words.
+
+**Time windows** (owner 2026-12-18, „see the vocabulary grow”): every stored word carries its lesson dates `d`, so any
+window is computed on the screen: **viimased 4 nädalat** (today − 27 … today), **eelmised 4 nädalat** (today − 55 …
+today − 28) and **kogu aeg**. In a window a word counts only with a lesson inside it (n = its lessons inside, last =
+its last date inside); it is active when it has ≥ 2 lessons up to the window's end; it **grew** in the window when its
+2nd lesson falls inside. The growth line names the sectors: „+12 aktiivset sõna: Töö ja ühiskond +5, Reisimine +3 …”.
+Intents are filtered by their date. The stored weekly series `weeks` (ISO week → words said that week by sector ×
+ring, new active words overall and by sector) draws the bars „uued aktiivsed sõnad nädalas”.
 
 Sector state: **puutumata** (no word, hatched), **õhuke** (< 5 words, or none in the last 30 days), else normal.
 **Next sector** = the sector with the lowest sum of weights.
@@ -131,3 +146,70 @@ What the wheels show (no sector is fully untouched for these three):
 
 Before building: measure the lexicon on more learners, add the missing topic words found in the samples, and for A1/A2
 wait for the ASR fixes (docs/ASR_ACCURACY_AUDIT_2026-12.md, items 2–3).
+
+## 7. Version 1 (agent/vocab-wheel)
+
+**Data on the Mac** (`tools/lesson-transcriber/`):
+
+- `vocab-lexicon-build.py` → `vocabLexicon.json` (lemma → sector, general words, seeded words; ~850 lemmas). Run again
+  after editing the seed or when the course lesson words change.
+- `vocab_wheel.py` (EstNLTK venv, imports `profile.py`): stdin = lessons (learner lines with `unsure` forms + worksheet
+  texts), passive lemmas, intents → stdout `{wheel}`. Tests: `test_vocab_wheel.py` (fictional).
+- `vocab-wheel.js`: reads production (analysed Estonian lessons with profile v2 of the last 90 days, ≥ 3 per learner;
+  sources via `lessonSources.js`; `studentWords`; lesson words of opened / done sheets; `INTENT_BANK=<path>`
+  optional) and, only with `--write`, sets `learnerVocabWheel/{studentId}`. Dry run by default (counts only). One range
+  query on `startedAt`, no new index. Tests: `vocabWheel.test.js` (in `npm test`).
+
+**Document** `learnerVocabWheel/{studentId}` (version 3; `d` holds one date per lesson): `{ studentId, subject, version, engine, lexicon, from, to,
+lessons, today, words: [{ w, s, l, n, last, d: [lesson dates] }] (≤ 600 sectored lemmas), weeks: [{ week, start,
+said, cells: {sector: {ring: count}}, newActive, newBySector }], general (count), unsure: [{ w, s }] (≤ 80), passive:
+[{ w, s, src: leht|harjuta }] (≤ 300), intents: [{ s, ru, et, date, conf, cefr }] (≤ 60), coverage, updatedAt }`. No
+names, no sentences of the learner. Written only by the Admin SDK.
+
+**Rules:** `match /learnerVocabWheel/{studentId} { allow read: if staffCanAccessStudent(studentId); }` — admin and the
+card's teachers; no client writes; the learner and the family never read it.
+
+**CRM:**
+
+- `services/firebase/learnerVocabWheel.js` (`get`, any error → null), `features/learner/useVocabWheel.js`.
+- `features/learner/vocabWheel.js` (pure view model: sectors, rings, recent ≤ 30 days / old, states none / thin / ok,
+  next sector = lowest weight, an intent counting −1 unconfirmed / −3 confirmed, `nextSectorLine`). Cell tone = Σ word weights / 10 (A2)
+  or / 5 (B1–C1), capped at 1 (the mockup divided by the lexicon size of the cell; the document does not carry it).
+- `features/learner/VocabWheelBlock.jsx` + `vocabWheel.css`: on „Profiil” (`KokkuvoteTab`, after „Eesmärgid”), the
+  wheel, the next sector, the sector panel (said recently / long ago / passive / wanted to say / unsure only) and all
+  sectors; narrow screens get short labels. Nothing shows when there is no document.
+- Time switch „Viimased 4 nädalat / Eelmised 4 nädalat / Kogu aeg” (default „Kogu aeg”, then the growth line of the
+  last 4 weeks is shown), the growth line, the weekly bars and the active counts (`windowRange`, `activeSince`,
+  `growthLine` in `vocabWheel.js`). A version-1 document without dates shows only „Kogu aeg”.
+- „Enne tundi” (the 30-second card before a lesson) gets one line: „Õhuke teema: <sector> — …”.
+- Lab: `/kokkuvote-lab.html` shows the block on a fictional wheel (`src/test/kokkuvoteLab/vocabWheelFixture.js`).
+
+**Check on one learner** (the owner compares with what he remembers): `tools/lesson-transcriber/vocab-wheel-export.js
+--student <id> --from YYYY-MM-DD [--to …]` reads production only and writes ONE local Markdown file outside the
+repository (`~/KeeleSeppTranscriber/vocab-wheel-export/`): the lessons (date + recording id), per sector every word
+with its level, „aktiivne alates”, each place it was said (date ▶ minute:second in the recording, „ebakindel” marked)
+and the first sentence, the general words, and the intents with date ▶ time, recording, sector, meaning and the
+Estonian answer. With `INTENT_BANK=<path>` the intents are included. The file holds the learner's sentences: keep it
+local, do not commit it.
+
+**Astra review 2026-12-18 (P0 fixes, document version 3).** The review (local, not in the repository:
+`Documents/Codex/2026-12-14/new-chat/vocab-wheel/ASTRA_REVIEW.md`) was checked against the code; fixed:
+
+- `d` = one date per lesson (`lesson_dates`), so two lessons on one day are two lessons; „active” counts lessons.
+- Python `weeks`: each word once a week, `newActive` = topic words only (the same base as the growth line).
+- Screen bars are computed from the same words as the growth line (one bar per calendar week of the counted span,
+  zeros too, the first bar starts at the window start) — `doc.weeks` stays stored but the screen does not use it.
+- Recency (≤ 30 days, weight 0.6) is measured from the window's end, so „Eelmised 4 nädalat” is not darker by design.
+- Warm-up: growth counts only after the first 28 days of the stored series (`WARMUP_DAYS`); before that every word he
+  already knew turns „new” on its 2nd lesson. The line then reads „Kasvu veel ei näita …” or „(alates DD.MM)”.
+- Names: growth = „uut korduvat teemasõna” (first said in a 2nd lesson — not „learned”); passive → „Õppematerjalides
+  kohatud” (an opened sheet or a Harjuta card does not prove knowledge; all time, not per window); the centre shows the
+  active topic words of the window instead of the general-word count; word levels and coverage moved under
+  „Täpsemalt”; intents read „Kontrolli: tahtis öelda, ei leidnud sõna?” (a guess until a teacher confirms) and weigh 1
+  in the next-sector choice (3 once `confirmed` — no confirm button yet).
+- Not done (P1): topic lexicon and fixed phrases (kokku leppima, aru saama), Harno tasks with a teacher's result, one
+  intent badge per sector on phones, productive / receptive intents.
+
+**Order to go live** (memory „deploy before release”): rules deploy (`firebase deploy --only firestore:rules`, compiled
+size checked in the probe project first) → line in `docs/DEPLOY_LEDGER.md` → first run `node vocab-wheel.js` (dry run,
+then `--write`) → merge and release. Then a nightly run after the transcriber (to be added to the Mac schedule).

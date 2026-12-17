@@ -33,6 +33,10 @@ import { newObservation } from '../learner/observationModel.js';
 import { ruleForFix } from '../grammar-rules/ruleForFix.js';
 import { ruleById } from '../grammar-rules/rules.js';
 import { learnerObservationsService } from '../../services/firebase/learnerObservations.js';
+import { learnerVocabWheelService } from '../../services/firebase/learnerVocabWheel.js';
+import VocabWheelBlock from '../learner/VocabWheelBlock.jsx';
+import { useVocabWheel } from '../learner/useVocabWheel.js';
+import { nextSectorLine, vocabWheelView } from '../learner/vocabWheel.js';
 import './kokkuvote.css';
 
 // the same reads the card already makes („Areng”, „Õpilase pilt”, „Õpilase hinnang”); nothing is written.
@@ -59,7 +63,7 @@ const kokkuvoteRepository = {
 // the calendar weeks looked ahead for the next lesson and the next check
 const AHEAD_DAYS = 42;
 
-export default function KokkuvoteTab({ student: card, lessons: cardLessons = [], schedule: cardSchedule = [], subject: chosenSubject = '', user, isAdmin = false, keep = null, homeworkApi, recordingApi, repository = kokkuvoteRepository, now, observationsApi = learnerObservationsService, goalWordsApi = null }) {
+export default function KokkuvoteTab({ student: card, lessons: cardLessons = [], schedule: cardSchedule = [], subject: chosenSubject = '', user, isAdmin = false, keep = null, homeworkApi, recordingApi, repository = kokkuvoteRepository, now, observationsApi = learnerObservationsService, goalWordsApi = null, vocabWheelApi = learnerVocabWheelService }) {
   const studentId = card?.id;
   // one subject at a time (kontrollija 2026-12-09, B3): the chosen one, or the main one of a card with several
   const subject = summarySubject(card, chosenSubject);
@@ -108,6 +112,8 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
     return { summary: criteria === summary.criteria ? summary : { ...summary, criteria }, evidence, brain, recordings, picture, profile, harjutaGrammar: practice?.grammar || null };
   }, [state.data, keep, student, card, subject, lessons, schedule, now, isAdmin]);
 
+  // „Sõnavararatas” (owner OK 2026-12-18): the stored wheel; its next sector is also one line in „Enne tundi”
+  const wheelDoc = useVocabWheel(studentId, vocabWheelApi);
   if (!studentId) return null;
   if (!view) {
     if (state.error) return <Card><p className="form-hint">Andmeid ei saanud laadida. <button type="button" className="ls-link" onClick={state.reload}>Proovi uuesti</button></p></Card>;
@@ -126,11 +132,13 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
       context: e.sheet ? `Tööleht „${e.sheet}”` : e.date ? `Tund ${String(e.date).slice(0, 10)}` : '', source: e.sheetId ? 'sheet' : 'recording',
       recordingId: e.lessonId || '', help: 'wrong', goal: true, user: user || {}, now: Date.now() }), { user: user || {}, ...(goalWordsApi ? { wordsService: goalWordsApi } : {}) });
   } : null;
+  const vocabLine = wheelDoc ? nextSectorLine(vocabWheelView(wheelDoc, now ?? state.data?.loadedAt)) : '';
   const top = view.profile ? <>
     <ProfiilTop view={view.profile.view} data={view.profile.data} now={view.profile.now} reviewService={recordingApi || lessonRecordingsService} name={student?.name || ''} onGoal={onGoal} />
     <GoalsBlock studentId={studentId} studentName={student?.name || ''} service={observationsApi} assignments={view.profile.data.assignments} words={view.profile.data.words} {...(goalWordsApi ? { wordsService: goalWordsApi } : {})} now={now ?? state.data.loadedAt} />
+    <VocabWheelBlock doc={wheelDoc} level={student?.level || ''} now={now ?? state.data.loadedAt} />
   </> : null;
-  return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} brain={view.brain} subjectNote={subjectNote} picture={picture} top={top}
+  return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} brain={view.brain} subjectNote={subjectNote} picture={picture} top={top} vocabLine={vocabLine}
     difficulties={<DifficultyTrendCard lessons={withStaffMarks(lessons, state.data.marks)} grammar={view.harjutaGrammar} recordings={view.recordings} studentId={studentId} />} />;
 }
 
@@ -139,7 +147,7 @@ const copyText = async (text) => { try { await globalThis.navigator.clipboard.wr
 // the layout of the approved mockup; `summary` = buildStudentSummary() as is
 // `top` („Profiil”, owner OK 2026-12-16): the level + skill tiles; then the next steps, and everything else (criteria,
 // picture, typical errors, lessons, course path, speech growth) folds under „Rohkem”. Without `top` the old layout.
-export function KokkuvoteView({ summary, evidence = '', partial = false, growth = null, brain = null, subjectNote = '', picture = null, difficulties = null, top = null }) {
+export function KokkuvoteView({ summary, evidence = '', partial = false, growth = null, brain = null, subjectNote = '', picture = null, difficulties = null, top = null, vocabLine = '' }) {
   const [open, setOpen] = useState('');
   const [allCriteria, setAllCriteria] = useState(false);
   const [copied, setCopied] = useState('');
@@ -221,6 +229,7 @@ export function KokkuvoteView({ summary, evidence = '', partial = false, growth 
     <>
       <Modal open={open === 'before'} title="Enne tundi" className="kokkuvote-modal" onClose={() => setOpen('')}>
         <p className="kokkuvote-before__sentence">{beforeLesson.sentence}</p>
+        {vocabLine ? <p className="kokkuvote-before__vocab">{vocabLine}</p> : null}
         <h3>Kaks viga</h3>
         {beforeLesson.twoMistakes.length ? <ul>{beforeLesson.twoMistakes.map((line) => <li key={line}>{line}</li>)}</ul> : <p className="kokkuvote-card__empty">andmeid pole</p>}
         <h3>Korda</h3>
