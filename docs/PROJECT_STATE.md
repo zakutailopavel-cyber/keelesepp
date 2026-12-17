@@ -1,3 +1,11 @@
+## 2026-12-17 — V7 piloodi pakett, läbimäng ja prognoos (agent/v7-pilot-pack)
+
+- Main kontrollitud: 80ba09e (2026-12-17). Haru `agent/v7-pilot-pack`, draft-PR. Astra ülesanne (punktid 2–4), omaniku kinnitus 2026-12-17.
+- Tehtud: `docs/V7_PILOT_RUN.md` (5 tundi × 3 lehte, õpetaja + 2 õpilast sheet-labis, 0 viga; kaart B ainult õpetaja vaates; telefon 390 px; A4 lehekülgede arv; piirangud), `docs/V7_PILOT_PACK.md` (õpetaja juhend, sisend- ja võrdlusülesanne 7–14 päeva pärast koos võtmega, anonüümne vaatlusleht P1–P8, nimekiri „enne käivitamist”), `docs/V7_FORECAST.md` (~441 eesti keele tundi, ~1 h tunni kohta + 1,5 h moodul, kalender kuni 2027 aprillini, inglise keel eraldi), `e2e/v7-pilot-run.mjs`.
+- Andmed, reeglid, functions, kood: ei muutunud.
+- Piirangud: kaart B on õpilase dokumendis andmetena alles (rollide serveripõhine jagamine käsil); `carry` ei kanna otsust andmetena; tühjad A4 leheküljed tund 4 Otsusta lk 3, tund 5 Kodus lk 2; salvestamist CRM-is ei testitud (tootmisandmebaasi ei puudutatud).
+- Järgmine ohutu samm: Astra ülevaade (`CLAUDE_V7.md` „Пункты 2–4”), seejärel omanik valib 5–8 osalejat.
+
 ## 2026-12-17 — V7 näidistund „Millise korteri valiksid?” (agent/v7-model-lesson)
 
 - Main kontrollitud: 1658868 (2026-12-17). Haru `agent/v7-model-lesson`. Omaniku otsused V7 kohta: `docs/V7_PILOT.md`.
