@@ -99,3 +99,29 @@
 
 Связано: [LESSON_RECORDING.md](LESSON_RECORDING.md), [ADAPTIVE_LESSON_SYSTEM.md](ADAPTIVE_LESSON_SYSTEM.md),
 [ASR_ACCURACY_AUDIT_2026-12.md](ASR_ACCURACY_AUDIT_2026-12.md), [PRACTICE_ENGINE.md](PRACTICE_ENGINE.md).
+
+## Markersõnad (omaniku nõue 18.12.2026)
+
+Lause läheb panka, kui õpilase repliigis on mõni allolevatest markeritest. Sagedused on panga esimesest proovist: 216 kavatsust, 15.10–17.12.
+
+**1. Otsene küsimus „kuidas öelda” (kõige kindlam):**
+- vene: «как будет…» (88), «как сказать…» (62), «как это (по-эстонски)…» (32), «как правильно…», «как называется…», «как переводится…», «как пишется…», «что значит…», «что такое…»
+- eesti: «kuidas öelda…», «kuidas on eesti keeles…», «mis see eesti keeles on…», «mis see tähendab…», «mis sõna see on…»
+
+**2. Unustamine või sõna otsimine:**
+- vene: «забыл(а) (слово)…» (18), «не знаю, как…», «как там…», «как его…», «ну это… как…», «это когда…», «это слово…», «вот это…»
+- eesti: «ma ei mäleta…», «ma unustasin…», «ma ei tea, kuidas…»
+- Häälitsused («ээ», «эмм», «ну») lähevad arvesse ainult siis, kui nende järel tuleb vene sõna või fraas.
+
+**3. Kaudne kavatsus (vajab konteksti, usaldus madalam):**
+- õpetaja esitab eestikeelse küsimuse või ülesande ja õpilase vastus on täielikult vene keeles, ilma kõrvalteemata;
+- õpilane alustab eesti keeles ja vahetab lause keskel vene keele vastu;
+- vahetult pärast seda kordab õpetaja või õpilane sama mõtet eesti keeles: see on paar „tahtis öelda → eestikeelne vaste”.
+
+**Välistused (ei lähe panka):**
+- kõrvalteemad ja olme (telefon, tehnika, tasu, aeg), õpetaja vene keeles antud seletus;
+- „что значит…”, mis küsib tekstis nähtud sõna kohta. See on passiivne sõnavara ja läheb eraldi märkega «понимание», mitte «хочу сказать»;
+- ettelugemine ja õpetaja järel kordamine;
+- ASR-müra: lühikesed tükid alla 1 s, `unsure`-märgiga sõnad.
+
+**Mida salvestada:** marker, õpilase vene fraas (või selle tähendus), õpetaja eestikeelne vastus 30 s jooksul, aeg, tund. Kõik on nähtav ainult töötajatele.

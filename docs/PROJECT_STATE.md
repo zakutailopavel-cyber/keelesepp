@@ -16,6 +16,29 @@
 - Piirangud: b2v7 `examListen` vaikimisi `plays = 2` — sisuagent kirjutab juhisesse „üks kord” või annab `plays`; `continueNumbers` lülitab sisse b2v7 moodul ise.
 - Järgmine ohutu samm: kui omanik paus lõpetab — käivitada `cd crm-v2 && npx vitest run src/features/worksheet-generator src/features/worksheet-studio` ja `node tools/v7-review/review.mjs b1v7-004 b1v7-016 … b1v7-020`, siis PR valmis.
 
+## 2026-12-18 — Kavatsuste panga markersõnad (agent/intent-markers)
+
+- `docs/INTENT_BANK.md`: uus jaotis „Markersõnad”. Kolm rühma (otsene „как будет / kuidas öelda”, unustamine / otsimine, kaudne kavatsus), välistused ja mida salvestada. Sagedused on panga esimesest proovist (216 kavatsust). Ainult dokumentatsioon.
+- Järgmine samm: tuvastamine Mac'i transkriberis nende markerite järgi (pärast ASR parandusi, agent/asr-weak-learners).
+
+## 2026-12-18 — Teaduslik alus, mõõdikute spetsifikatsioon ja piloodi hindamise protokoll (agent/research-basis)
+
+- Main: 0b6033d (18.12). Ainult dokumentatsioon, koodi ei muudetud; tootmisandmeid ei loetud ega kirjutatud; viidete kontroll: Crossref, OpenLibrary, ISCA/ACL arhiiv ja ülesandes lubatud Firecrawl otsing.
+- Uus `docs/RESEARCH_BASIS.md`: 15 nõutud tööd (Tarone, Færch & Kasper, Dörnyei & Scott, Schmidt, Schmidt & Frota, Swain, Swain & Lapkin, Laufer & Nation, Skehan, Housen & Kuiken, Kormos & Dénes, Segalowitz, de Jong jt, Larsen-Freeman, de Bot jt) DOI/ISBN-iga; mis on tõestatud, kuidas kasutame, mille poolest erineme; sarnased projektid (Cucchiarini jt, DigiTala, SpeechRater, TalkMoves, eesti laste kõne ASR, TalTech häälduse hindamine); „mida me ei tea”. Tarone 1977 algallikat ei leitud — viidatakse Tarone 1980-le.
+- Uus `docs/MEASURES_SPEC.md`: sujuvus (kõnetempo, artikulatsioonitempo, foneerimisaeg, MLR, pausid lause sees/piiril, täidetud pausid, parandused), keerukus (MLU, alistus, MATTR/MTLD lemmadel, sõnavara profiil), korrektsus (vigu / 100 sõna, veatud osalaused katvusega `unsure` järgi); võrdlus `profile.py`-ga. Sujuvust standardi järgi praegu arvutada ei saa: sõnade aega ei salvestata, `collapseRepeats` ja `mergeDialogue` kaotavad kordused ja lühikesed pausid.
+- Uus `docs/PILOT_EVALUATION_PROTOCOL.md`: paaris grupid, T0 / T1 / T2 (4 nädalat hiljem), kaks pimehindajat (ICC ≥ 0,75), eelregistreeritud lävendid, nõusolekud (alaealistel vanem + laps), ainult töötajad näevad, valimi piirid (8 paari → ainult d ≥ 1,5). Seotud `PEDAGOGY_PILOT.md`, `V7_PILOT_PACK.md`, `SYSTEM_AS_ASSET_PLAN.md` etapp 6-ga.
+- Lingid: `ADAPTIVE_LESSON_SYSTEM.md` (uus lõik), `LESSON_RECORDING.md` („Informatiivsed mõõdikud”).
+- Kontroll: kõik DOI-d avati Crossrefis (köide, number, leheküljed klapivad); teste ei käivitatud (ainult docs).
+- Lõpetamata: punkt 5 (puuduvad mõõdikud `profile.py`-sse, haru `agent/caf-measures`) ootab, kuni `agent/asr-weak-learners` on main'is (18.12 polnud sellel PR-i).
+- Järgmine ohutu samm: pärast `agent/asr-weak-learners` liitmist lisada `profile.py`-sse MATTR, alistus osalause kohta ja veatud osalaused (`info`, kaaluta, sünteetilised testid), transkriberisse sõnade ajad.
+## 2026-12-18 — Sõnavararatas: meetod ja makett (agent/vocab-wheel-doc)
+
+- Main: 0b6033d (18.12). Ainult dokumentatsioon, CRM-i koodi ei muudetud (liides alles pärast maketi „ok”).
+- Uus `docs/VOCAB_WHEEL.md`: õpilase enda kõne sõnad rattana — 14 sektorit (Harno 15 eksamiteemat, kaks paari liidetud, + töö ja avalik elu), ringid A2/B1/B2/C1 + „nimekirjast väljas”; andmed (`lessonRecordings`, profiil v2 lugemise/korduse filter, `unsure` ei loeta, EKI etLex tasemed, teemaleksikon tuumikloendist + kursuse tunnisõnadest), mõõdikud, piirangud, kuidas siduda „Profiili”, „Õpilane 30 sekundiga”, tunniplaani ja Harjutaga (Harjuta kordab ainult läbitut), nähtavus ainult töötajatele.
+- Makett päris andmetel (3 õpilast koodidega, 15.10–17.12) kohalikus kaustas `Documents/Codex/2026-12-14/new-chat/vocab-wheel/`, mitte repos. Prod ainult lugemine; kirjutamist, deploy'd ja tasulisi kutseid ei olnud.
+- Kattuvus: tase 93–95 % lemmadest, teema 29–31 % lemmadest (48–56 % nimisõnadest; ülejäänud valdavalt üldsõnad). B2-taseme õpilast ≥ 5 analüüsitud tunniga polnud; kavatsuste pank polnud valmis.
+- Kontroll: ainult dokumentatsioon, teste ei käivitatud.
+- Järgmine ohutu samm: omanik vaatab maketi; „ok” korral andmekiht Macis (`learnerVocabWheel`, ainult töötajatele) eraldi PR-is.
 ## 2026-12-18 — „Kavatsuste pank” samm 1: mida õpilane tahab öelda, aga ei oska (agent/intent-bank-doc)
 
 - Main: `e21d688` (18.12). Ainult dokumentatsioon; koodi, reegleid ega prod-andmeid ei muudetud. Prod ainult loeti (firebase-admin), tasulisi väliskutseid ei olnud.

@@ -658,3 +658,11 @@ Viimase 4 märgitud tunni grammatikaraskuste kaalud (`practiceFocus.topics`, uue
 punktideks (`studentPractice.withDifficulties`). Laused tulevad ainult läbitud kursuse tundidest (`coveredPool`): raskus
 ei ava ühtegi teemat ette.
 
+
+## Teaduslik alus, mõõdikud ja piloodi hindamine (2026-12-18)
+
+Tunnisalvestuse analüüsi (kõneprofiil, „Kõne tase”, eesmärgid) teaduslik alus kontrollitud viidetega:
+`docs/RESEARCH_BASIS.md`. Standardsed sujuvuse, keerukuse ja korrektsuse mõõdikud (valem, andmed, miinimummaht, ASR-i
+mõju, näitamine) ja võrdlus sellega, mida `profile.py` juba arvutab: `docs/MEASURES_SPEC.md`. Ausa võrdluse protokoll
+„süsteem vs tavaline tund” (pimehindamine, eelregistreeritud lävendid, nõusolekud, valimi piirid):
+`docs/PILOT_EVALUATION_PROTOCOL.md`.
