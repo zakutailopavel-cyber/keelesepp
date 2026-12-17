@@ -1,3 +1,12 @@
+## 2026-12-17 — Uus kursus „B2 V7 pilot · B1 → B2” registreeritud (agent/v7-b2-setup)
+
+- Main: `8abc730` (17.12). Kursuse võti `b2v7`, curriculumId `est-b2-v7-pilot`, kaust `admin/course/b2v7/` (tühi).
+- Muudetud: `courseSheet.js` (COURSES.b2v7), `courseLoaders.js` (laadija + `PENDING_COURSES = ['b2v7']`), `registry.js`,
+  uus `courseModules.b2v7.js` (`MODULES = []`), `noDictation.test.js` (b2v7 ilma diktaadita).
+- Kontroll: `npx vitest run src/features/worksheet-generator/admin/course` — 1560 läbi.
+- Järgmine samm: kursuse kaart (moodulid, teemad, grammatikatelg) Astrale; siis moodul 1 eraldi PR-is, mis eemaldab
+  `b2v7` `PENDING_COURSES`-ist.
+
 ## 2026-12-17 — V7 süsteem: PLAYBOOK, õppetunnid, pildikontroll, arvutatud võtmed (agent/v7-system)
 
 - Main: 69e142e. Omanik: „подгони всю систему под V7 … чтобы уроки делались максимально качественно и без глупых ошибок”; hiljem „teeme kõik” (paus tühistatud, 4 kursust paralleelselt).
