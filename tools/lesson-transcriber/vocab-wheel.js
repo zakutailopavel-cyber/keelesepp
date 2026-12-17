@@ -13,6 +13,7 @@
 //     … node vocab-wheel.js --write
 //   Intent bank (optional): INTENT_BANK=/path/intents.json (records with sid, keep, intent_ru, et_teacher, et_model, date).
 //
+// Owner's check of one learner over a period: vocab-wheel-export.js (a local file, nothing written to the database).
 // Window: the analysed Estonian lessons (profile v2) of the last `--days` days (default 90); a learner needs at least
 // MIN_LESSONS of them. Run with code from a fresh origin/main (the lexicon and the lesson words come from the repository).
 const fs = require('node:fs');
@@ -71,7 +72,8 @@ function passiveLemmas(assignments = [], studentWords = [], lessonWords = {}) {
 function intentsFor(bank = [], studentId, from, to) {
   return (Array.isArray(bank) ? bank : []).filter((i) => i && i.sid === studentId && i.keep !== false
     && String(i.date || '') >= from && String(i.date || '') <= to)
-    .map((i) => ({ ru: i.intent_ru || '', teacher: i.et_teacher || '', model: i.et_model || '', date: i.date || '', conf: i.confidence || '', cefr: i.cefr || '' }));
+    .map((i) => ({ ru: i.intent_ru || '', teacher: i.et_teacher || '', model: i.et_model || '', date: i.date || '', conf: i.confidence || '', cefr: i.cefr || '',
+      lesson: i.rec || '', t: Number.isFinite(i.t) ? i.t : null }));
 }
 
 function runPython(python, input) {
@@ -93,6 +95,31 @@ function toDoc(studentId, wheel, now = new Date()) {
   return { studentId, subject: 'Eesti keel', ...wheel, updatedAt: now.toISOString() };
 }
 
+// the analysed Estonian lessons (profile v2) from `from` (inclusive) to `to` (inclusive), by learner
+async function lessonsByStudent(db, from, to, student = '') {
+  const q = db.collection('lessonRecordings').where('startedAt', '>=', from);
+  const byStudent = new Map();
+  for (const d of (await q.get()).docs) {
+    const r = { id: d.id, ...d.data() };
+    if ((student && r.studentId !== student) || String(r.startedAt).slice(0, 10) > to) continue;
+    if (r.status !== 'done' || !Array.isArray(r.transcript) || (r.language || 'et') !== 'et' || r.analysis?.profile?.version !== 2 || !r.studentId) continue;
+    if (!byStudent.has(r.studentId)) byStudent.set(r.studentId, []);
+    byStudent.get(r.studentId).push(r);
+  }
+  return byStudent;
+}
+
+// the input of vocab_wheel.py for one learner (detail: every word with its lesson and time, for the owner's check)
+async function learnerInput(db, studentId, recs, { to, bank = [], from = '', lessonWords = {}, detail = false }) {
+  const cache = new Map();
+  const lessons = [];
+  for (const r of recs) {
+    lessons.push({ id: r.id, date: String(r.startedAt).slice(0, 10), lines: wheelLines(r.transcript, 'et'), sources: await lessonSources(db, r, { cache }) });
+  }
+  const words = (await db.collection('studentWords').where('studentId', '==', studentId).get()).docs.map((d) => d.data());
+  return { today: to, detail, lessons, passive: passiveLemmas(cache.get(studentId) || [], words, lessonWords), intents: intentsFor(bank, studentId, from, to) };
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const admin = require('firebase-admin');
@@ -104,27 +131,11 @@ async function main() {
   const from = new Date(now.getTime() - args.days * DAY_MS).toISOString().slice(0, 10);
   const bank = process.env.INTENT_BANK && fs.existsSync(process.env.INTENT_BANK) ? JSON.parse(fs.readFileSync(process.env.INTENT_BANK, 'utf8')) : [];
   const lessonWords = loadLessonWords();
-  // one range query (no composite index); a single learner is filtered here
-  const q = db.collection('lessonRecordings').where('startedAt', '>=', from);
-  const byStudent = new Map();
-  for (const d of (await q.get()).docs) {
-    const r = { id: d.id, ...d.data() };
-    if ((args.student && r.studentId !== args.student) || r.status !== 'done' || !Array.isArray(r.transcript) || (r.language || 'et') !== 'et' || r.analysis?.profile?.version !== 2 || !r.studentId) continue;
-    if (!byStudent.has(r.studentId)) byStudent.set(r.studentId, []);
-    byStudent.get(r.studentId).push(r);
-  }
+  const byStudent = await lessonsByStudent(db, from, to, args.student);
   let written = 0;
   for (const [studentId, recs] of byStudent) {
     if (recs.length < MIN_LESSONS) continue;
-    const cache = new Map();
-    const lessons = [];
-    for (const r of recs) {
-      lessons.push({ date: String(r.startedAt).slice(0, 10), lines: wheelLines(r.transcript, 'et'),
-        sources: await lessonSources(db, r, { cache }) });
-    }
-    const words = (await db.collection('studentWords').where('studentId', '==', studentId).get()).docs.map((d) => d.data());
-    const passive = passiveLemmas(cache.get(studentId) || [], words, lessonWords);
-    const input = { today: to, lessons, passive, intents: intentsFor(bank, studentId, from, to) };
+    const input = await learnerInput(db, studentId, recs, { to, from, bank, lessonWords });
     let wheel;
     try { wheel = JSON.parse(await runPython(python, JSON.stringify(input))).wheel; } catch (err) { console.log(studentId.slice(0, 6), 'skipped', String(err.message).slice(0, 200)); continue; }
     const c = wheel.coverage;
@@ -136,4 +147,4 @@ async function main() {
 
 if (require.main === module) main().catch((err) => { console.error(err); process.exit(1); });
 
-module.exports = { parseArgs, wheelLines, passiveLemmas, intentsFor, toDoc, MIN_LESSONS };
+module.exports = { parseArgs, wheelLines, passiveLemmas, intentsFor, toDoc, lessonsByStudent, learnerInput, loadLessonWords, runPython, MIN_LESSONS };

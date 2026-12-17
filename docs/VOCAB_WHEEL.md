@@ -73,6 +73,18 @@ Per cell (sector × ring), shown as the blue tone:
 
 Dots inside the cell: one per word, size = 1 / 2–3 / 4+ lessons, filled = said in the last 30 days, hollow = older.
 
+**Active word** (owner 2026-12-18): a lemma the learner said on his own (not read, not repeated, not unsure) in at
+least **2 different lessons**. It becomes active on the date of its 2nd lesson. Active words are framed in the panel
+and counted per sector; growth is measured in active words.
+
+**Time windows** (owner 2026-12-18, „see the vocabulary grow”): every stored word carries its lesson dates `d`, so any
+window is computed on the screen: **viimased 4 nädalat** (today − 27 … today), **eelmised 4 nädalat** (today − 55 …
+today − 28) and **kogu aeg**. In a window a word counts only with a lesson inside it (n = its lessons inside, last =
+its last date inside); it is active when it has ≥ 2 lessons up to the window's end; it **grew** in the window when its
+2nd lesson falls inside. The growth line names the sectors: „+12 aktiivset sõna: Töö ja ühiskond +5, Reisimine +3 …”.
+Intents are filtered by their date. The stored weekly series `weeks` (ISO week → words said that week by sector ×
+ring, new active words overall and by sector) draws the bars „uued aktiivsed sõnad nädalas”.
+
 Sector state: **puutumata** (no word, hatched), **õhuke** (< 5 words, or none in the last 30 days), else normal.
 **Next sector** = the sector with the lowest sum of weights.
 
@@ -148,8 +160,9 @@ wait for the ASR fixes (docs/ASR_ACCURACY_AUDIT_2026-12.md, items 2–3).
   optional) and, only with `--write`, sets `learnerVocabWheel/{studentId}`. Dry run by default (counts only). One range
   query on `startedAt`, no new index. Tests: `vocabWheel.test.js` (in `npm test`).
 
-**Document** `learnerVocabWheel/{studentId}`: `{ studentId, subject, version, engine, lexicon, from, to, lessons, today,
-words: [{ w, s, l, n, last }] (≤ 600 sectored lemmas), general (count), unsure: [{ w, s }] (≤ 80), passive:
+**Document** `learnerVocabWheel/{studentId}` (version 2): `{ studentId, subject, version, engine, lexicon, from, to,
+lessons, today, words: [{ w, s, l, n, last, d: [lesson dates] }] (≤ 600 sectored lemmas), weeks: [{ week, start,
+said, cells: {sector: {ring: count}}, newActive, newBySector }], general (count), unsure: [{ w, s }] (≤ 80), passive:
 [{ w, s, src: leht|harjuta }] (≤ 300), intents: [{ s, ru, et, date, conf, cefr }] (≤ 60), coverage, updatedAt }`. No
 names, no sentences of the learner. Written only by the Admin SDK.
 
@@ -165,8 +178,19 @@ card's teachers; no client writes; the learner and the family never read it.
 - `features/learner/VocabWheelBlock.jsx` + `vocabWheel.css`: on „Profiil” (`KokkuvoteTab`, after „Eesmärgid”), the
   wheel, the next sector, the sector panel (said recently / long ago / passive / wanted to say / unsure only) and all
   sectors; narrow screens get short labels. Nothing shows when there is no document.
+- Time switch „Viimased 4 nädalat / Eelmised 4 nädalat / Kogu aeg” (default „Kogu aeg”, then the growth line of the
+  last 4 weeks is shown), the growth line, the weekly bars and the active counts (`windowRange`, `activeSince`,
+  `growthLine` in `vocabWheel.js`). A version-1 document without dates shows only „Kogu aeg”.
 - „Enne tundi” (the 30-second card before a lesson) gets one line: „Õhuke teema: <sector> — …”.
 - Lab: `/kokkuvote-lab.html` shows the block on a fictional wheel (`src/test/kokkuvoteLab/vocabWheelFixture.js`).
+
+**Check on one learner** (the owner compares with what he remembers): `tools/lesson-transcriber/vocab-wheel-export.js
+--student <id> --from YYYY-MM-DD [--to …]` reads production only and writes ONE local Markdown file outside the
+repository (`~/KeeleSeppTranscriber/vocab-wheel-export/`): the lessons (date + recording id), per sector every word
+with its level, „aktiivne alates”, each place it was said (date ▶ minute:second in the recording, „ebakindel” marked)
+and the first sentence, the general words, and the intents with date ▶ time, recording, sector, meaning and the
+Estonian answer. With `INTENT_BANK=<path>` the intents are included. The file holds the learner's sentences: keep it
+local, do not commit it.
 
 **Order to go live** (memory „deploy before release”): rules deploy (`firebase deploy --only firestore:rules`, compiled
 size checked in the probe project first) → line in `docs/DEPLOY_LEDGER.md` → first run `node vocab-wheel.js` (dry run,

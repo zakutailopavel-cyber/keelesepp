@@ -21,6 +21,32 @@ export const SECTORS = [
 export const RINGS = ['A2', 'B1', 'B2', 'C1'];
 export const RECENT_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
+// time windows (owner 2026-12-18: see the vocabulary grow): the last 4 weeks, the 4 weeks before, all the time
+export const WINDOWS = [
+  { key: 'last4', label: 'Viimased 4 nädalat' },
+  { key: 'prev4', label: 'Eelmised 4 nädalat' },
+  { key: 'all', label: 'Kogu aeg' },
+];
+const shiftDay = (day, days) => new Date(Date.parse(day) + days * DAY_MS).toISOString().slice(0, 10);
+
+// [from, to] of a window (both inclusive, YYYY-MM-DD); all = ['', today]
+export function windowRange(key, today) {
+  if (key === 'last4') return [shiftDay(today, -27), today];
+  if (key === 'prev4') return [shiftDay(today, -55), shiftDay(today, -28)];
+  return ['', today];
+}
+
+// an ACTIVE word: said on his own in at least 2 different lessons (up to the window's end); the date it became active
+export const activeSince = (dates = []) => { const d = [...dates].filter(Boolean).sort(); return d.length >= 2 ? d[1] : ''; };
+
+// a word as seen in a window: lessons and last date inside it, active by its lessons up to the window's end
+function inWindow(w, [from, to]) {
+  if (!Array.isArray(w.d)) return from ? null : { ...w, active: (w.n || 0) >= 2 };   // version 1 document: no dates
+  const upTo = w.d.filter((d) => d <= to);
+  const inside = upTo.filter((d) => d >= from);
+  if (!inside.length) return null;
+  return { ...w, n: inside.length, last: inside[inside.length - 1], active: upTo.length >= 2, activeSince: activeSince(upTo) };
+}
 
 const daysBetween = (from, to) => {
   const a = Date.parse(String(from || '').slice(0, 10)); const b = Date.parse(String(to || '').slice(0, 10));
@@ -36,25 +62,32 @@ export const wordWeight = (w) => (0.5 + 0.5 * Math.min(w.n || 0, 3) / 3) * (w.da
  * state: 'none' (no word), 'thin' (< 5 words or none in RECENT_DAYS), 'ok'. next = the sector most in need: lowest
  * score, an unmet intent counts as −3.
  */
-export function vocabWheelView(doc, now = new Date()) {
+export function vocabWheelView(doc, now = new Date(), windowKey = 'all') {
   if (!doc || !Array.isArray(doc.words)) return null;
   const today = (doc.today || now.toISOString()).slice(0, 10);
+  const range = windowRange(windowKey, today);
+  const inRange = (day) => String(day || '') >= range[0] && String(day || '') <= range[1];
   const by = Object.fromEntries(SECTORS.map((s) => [s.key, { ...s, words: [], passive: [], unsure: [], intents: [],
     cells: { A2: [], B1: [], B2: [], C1: [], OUT: [] } }]));
   for (const raw of doc.words) {
     const b = by[raw.s];
-    if (!b) continue;
-    const w = { ...raw, days: daysBetween(raw.last, today) };
+    const seen = b ? inWindow(raw, range) : null;
+    if (!seen) continue;
+    const w = { ...seen, days: daysBetween(seen.last, today) };
     b.words.push(w);
     (b.cells[w.l] || b.cells.OUT).push(w);
   }
   for (const p of doc.passive || []) if (by[p.s]) by[p.s].passive.push(p);
   for (const u of doc.unsure || []) if (by[u.s]) by[u.s].unsure.push(u);
-  for (const it of doc.intents || []) if (by[it.s]) by[it.s].intents.push(it);
+  const intents = (doc.intents || []).filter((it) => inRange(it.date));
+  for (const it of intents) if (by[it.s]) by[it.s].intents.push(it);
   const sectors = SECTORS.map((s) => {
     const b = by[s.key];
     b.words.sort((x, y) => y.n - x.n || String(y.last).localeCompare(String(x.last)) || x.w.localeCompare(y.w));
     b.recent = b.words.filter((w) => w.days <= RECENT_DAYS);
+    b.active = b.words.filter((w) => w.active);
+    // growth: words that became active inside the window (their 2nd lesson falls in it)
+    b.grown = b.words.filter((w) => w.activeSince && inRange(w.activeSince) && range[0]);
     b.old = b.words.filter((w) => w.days > RECENT_DAYS);
     b.sat = Object.fromEntries(Object.entries(b.cells).map(([lv, ws]) => [lv,
       Math.min(1, ws.reduce((a, w) => a + wordWeight(w), 0) / (lv === 'A2' ? 10 : 5))]));
@@ -64,10 +97,22 @@ export function vocabWheelView(doc, now = new Date()) {
     return b;
   });
   const next = [...sectors].sort((a, c) => (a.score - 3 * a.intents.length) - (c.score - 3 * c.intents.length))[0];
+  const growth = sectors.filter((b) => b.grown.length).map((b) => ({ key: b.key, name: b.name, count: b.grown.length }))
+    .sort((a, c) => c.count - a.count);
+  const weeks = (Array.isArray(doc.weeks) ? doc.weeks : []).filter((w) => !range[0] || (w.start >= shiftDay(range[0], -6) && w.start <= range[1]));
   return {
-    sectors, next, general: doc.general || 0, noTopicIntents: (doc.intents || []).filter((i) => !by[i.s]).length,
+    sectors, next, window: windowKey, range, growth, grownTotal: growth.reduce((a, g) => a + g.count, 0), weeks,
+    general: doc.general || 0, noTopicIntents: intents.filter((i) => !by[i.s]).length,
     coverage: doc.coverage || {}, lessons: doc.lessons || 0, from: doc.from || '', to: doc.to || '', updatedAt: doc.updatedAt || '',
   };
+}
+
+// „+12 sõna: Töö ja ühiskond +5, Reisimine +3 …” — the new active topic words of the window ('' for „kogu aeg”)
+export function growthLine(view, max = 3) {
+  if (!view || view.window === 'all') return '';
+  if (!view.grownTotal) return 'Uusi aktiivseid teemasõnu selles vahemikus pole.';
+  const parts = view.growth.slice(0, max).map((g) => `${g.name} +${g.count}`);
+  return `+${view.grownTotal} aktiivset sõna: ${parts.join(', ')}${view.growth.length > max ? ' …' : '.'}`;
 }
 
 // one line for „Enne tundi”: the sector to bring into the next lesson

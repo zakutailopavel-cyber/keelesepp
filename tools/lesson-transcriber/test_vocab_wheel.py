@@ -43,3 +43,27 @@ def test_passive_and_intents():
     w = V.wheel(data, LEVELS)
     assert w['passive'] == [{'w': 'kohver', 's': 'REIS', 'src': 'harjuta'}]   # said words and general words left out
     assert w['intents'][0]['s'] == 'REIS' and w['intents'][0]['et'] == 'Kohver.'
+
+
+def test_weeks_and_active_words():
+    data = {'lessons': [
+        lesson('2026-11-02', 'Arst on hea.'),            # ISO week 45
+        lesson('2026-11-10', 'Ma läksin arsti juurde.'),  # week 46: arst becomes active
+        lesson('2026-11-11', 'Ma läksin arsti juurde.'),  # same week, 3rd lesson
+    ]}
+    w = V.wheel(data, LEVELS)
+    arst = next(x for x in w['words'] if x['w'] == 'arst')
+    assert arst['d'] == ['2026-11-02', '2026-11-10', '2026-11-11'] and arst['n'] == 3
+    weeks = {x['week']: x for x in w['weeks']}
+    assert weeks['2026-W45']['cells']['TERV']['A2'] == 1 and weeks['2026-W45']['newActive'] == 0
+    assert weeks['2026-W46']['newActive'] >= 1 and weeks['2026-W46']['newBySector'] == {'TERV': 1}
+    assert w['coverage']['activeSectored'] == 1
+    assert 'detail' not in w
+
+
+def test_detail_only_on_request():
+    w = V.wheel({'detail': True, 'lessons': [dict(lesson('2026-12-01', 'Arst on hea.'), id='rec1')],
+                 'intents': [{'ru': 'x', 'teacher': 'Kohver.', 'date': '2026-12-01', 'lesson': 'rec1', 't': 61}]}, LEVELS)
+    occ = next(x for x in w['detail'] if x['w'] == 'arst')['occ'][0]
+    assert occ['lesson'] == 'rec1' and occ['ms'] == 0 and occ['date'] == '2026-12-01'
+    assert w['intents'][0]['t'] == 61

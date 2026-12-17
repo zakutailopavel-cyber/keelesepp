@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { RECENT_DAYS, RINGS, vocabWheelView } from './vocabWheel.js';
+import { RECENT_DAYS, RINGS, WINDOWS, growthLine, vocabWheelView } from './vocabWheel.js';
 import './vocabWheel.css';
 
 // „Sõnavararatas” on „Profiil” (owner OK 2026-12-18, mockup Documents/Codex/2026-12-14/new-chat/vocab-wheel,
@@ -75,11 +75,11 @@ export function VocabWheelPanel({ view, selected }) {
   return (
     <div className="vw-panel">
       <h3>{b.name}</h3>
-      <p className="vw-mut">Harno teemaring: {b.harno} · {levels}</p>
+      <p className="vw-mut">Harno teemaring: {b.harno} · {levels} · aktiivseid {b.active.length}{b.grown.length ? ` (+${b.grown.length} uut)` : ''}</p>
       <h4>Ütleb (≤ {RECENT_DAYS} p) — {b.recent.length}</h4>
-      <Chips items={b.recent} render={(w) => <span key={w.w} className="vw-chip is-hot">{w.w}<em>{w.n}× · {DM(w.last)}</em></span>} />
+      <Chips items={b.recent} render={(w) => <span key={w.w} className={`vw-chip is-hot${w.active ? ' is-active' : ''}`}>{w.w}<em>{w.n}× · {DM(w.last)}</em></span>} />
       <h4>Ütles ammu (&gt; {RECENT_DAYS} p) — {b.old.length}</h4>
-      <Chips items={b.old} render={(w) => <span key={w.w} className="vw-chip is-old">{w.w}<em>{w.n}× · {DM(w.last)}</em></span>} />
+      <Chips items={b.old} render={(w) => <span key={w.w} className={`vw-chip is-old${w.active ? ' is-active' : ''}`}>{w.w}<em>{w.n}× · {DM(w.last)}</em></span>} />
       <h4>Teab passiivselt, pole öelnud — {b.passive.length}</h4>
       <Chips items={b.passive.slice(0, 40)} render={(p) => <span key={p.w} className="vw-chip is-pas">{p.w}<em>{p.src === 'harjuta' ? 'Harjuta' : 'leht'}</em></span>} />
       <h4 className="vw-red">▲ Tahtis öelda, ei osanud — {b.intents.length}</h4>
@@ -88,7 +88,7 @@ export function VocabWheelPanel({ view, selected }) {
       <h4>Kõik sektorid</h4>
       <table className="vw-rank"><tbody>{[...view.sectors].sort((x, y) => y.score - x.score).map((s) => (
         <tr key={s.key} className={s.key === b.key ? 'is-sel' : ''}><td>{s.name}</td><td className="vw-rank__bar"><i style={{ width: `${(100 * s.score) / max}%` }} /></td>
-          <td className="vw-mut">{s.state === 'none' ? 'puutumata' : `${s.words.length} / ${s.recent.length} värsket`}{s.intents.length ? <b className="vw-red"> {s.intents.length}▲</b> : null}</td></tr>
+          <td className="vw-mut">{s.state === 'none' ? 'puutumata' : `${s.words.length} · ${s.active.length} aktiivset`}{s.grown.length ? <b> +{s.grown.length}</b> : null}{s.intents.length ? <b className="vw-red"> {s.intents.length}▲</b> : null}</td></tr>
       ))}</tbody></table>
     </div>
   );
@@ -96,6 +96,7 @@ export function VocabWheelPanel({ view, selected }) {
 
 export default function VocabWheelBlock({ doc, level = '', now }) {
   const [selected, setSelected] = useState('');
+  const [win, setWin] = useState('all');
   const [compact, setCompact] = useState(narrow);
   useEffect(() => {
     const mq = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 600px)');
@@ -103,21 +104,39 @@ export default function VocabWheelBlock({ doc, level = '', now }) {
     const on = () => setCompact(mq.matches); mq.addEventListener?.('change', on);
     return () => mq.removeEventListener?.('change', on);
   }, []);
-  const view = useMemo(() => vocabWheelView(doc, now), [doc, now]);
+  const view = useMemo(() => vocabWheelView(doc, now, win), [doc, now, win]);
+  const last4 = useMemo(() => (win === 'all' ? vocabWheelView(doc, now, 'last4') : null), [doc, now, win]);
   if (!view) return null;
+  const grow = win === 'all' ? (last4 ? `Viimased 4 nädalat: ${growthLine(last4)}` : '') : growthLine(view);
+  const weekMax = Math.max(1, ...view.weeks.map((w) => w.newActive || 0));
+  const activeAll = view.sectors.reduce((a, b) => a + b.active.length, 0);
   const c = view.coverage;
   const pct = (a) => `${Math.round((100 * (a || 0)) / Math.max(1, c.lemmas || 0))} %`;
   const weak = /^A[12]/.test(String(level));
   return (
     <section className="vw" aria-label="Sõnavararatas">
       <header className="vw-head"><h2>Sõnavararatas</h2><span className="vw-mut">õpilase enda kõne · {view.lessons} tundi {DM(view.from)}–{DM(view.to)} · ainult töötajatele</span></header>
+      <div className="vw-tools">
+        <div className="vw-switch" role="group" aria-label="Ajavahemik">{WINDOWS.map((w) => (
+          <button key={w.key} type="button" className={win === w.key ? 'is-on' : ''} aria-pressed={win === w.key} onClick={() => setWin(w.key)}>{w.label}</button>
+        ))}</div>
+        {win !== 'all' ? <span className="vw-mut">{DM(view.range[0])}–{DM(view.range[1])}</span> : null}
+      </div>
+      {grow ? <p className="vw-grow">{grow}</p> : null}
+      {view.weeks.length ? (
+        <div className="vw-weekbox"><small className="vw-mut">Uued aktiivsed sõnad nädalas</small>
+          <div className="vw-weeks" aria-label="Uued aktiivsed sõnad nädalas">
+            {view.weeks.map((w) => <span key={w.week} title={`${w.week} (${DM(w.start)}): +${w.newActive || 0}`}><i style={{ height: `${Math.round((100 * (w.newActive || 0)) / weekMax)}%` }} /><em>{DM(w.start)}</em></span>)}
+          </div>
+        </div>
+      ) : null}
       <div className="vw-next"><span>Järgmine sektor tunniplaani</span><b>{view.next.name}</b>
         <small>{view.next.intents.length ? `${view.next.intents.length} korda tahtis öelda ja ei osanud; ` : ''}{view.next.words.length} sõna kõnes{view.next.passive.length ? `; ${view.next.passive.length} sõna teab lehtedelt / Harjutast → rääkimisülesanne nende sõnadega` : '; teema tuleb tunnis sisse tuua'}. Harjuta kordab ainult juba läbitud sõnu.</small></div>
       <div className="vw-grid">
         <div className="vw-wheel">
           <VocabWheel view={view} selected={selected || view.next.key} onSelect={setSelected} compact={compact} />
-          <p className="vw-legend">Toon = küllastus (sõnad × tunnid × värskus) · ● öeldud ≤ {RECENT_DAYS} p · ○ ammu · täpi suurus = mitmes tunnis · katkendkaar = teab passiivselt · <span className="vw-red">▲ tahtis öelda, ei osanud</span> · triibud = puutumata</p>
-          <p className="vw-mut vw-small">{c.lemmas || 0} eri sõna · tasemega {pct(c.lemmasLeveled)} · teemaga {pct(c.lemmasSectored)}. Ette loetud ja järele korratud laused ning „ebakindlad” sõnad ei lähe arvesse.{weak ? ' A1/A2: kõnetuvastus on ebatäpne — usalda sõnu, mis on ≥ 2 tunnis.' : ''}</p>
+          <p className="vw-legend">Paks raam = aktiivne sõna (≥ 2 tundi) · Toon = küllastus (sõnad × tunnid × värskus) · ● öeldud ≤ {RECENT_DAYS} p · ○ ammu · täpi suurus = mitmes tunnis · katkendkaar = teab passiivselt · <span className="vw-red">▲ tahtis öelda, ei osanud</span> · triibud = puutumata</p>
+          <p className="vw-mut vw-small">Aktiivne sõna = öeldud ise vähemalt 2 eri tunnis: teemasõnu {activeAll}. Kokku {c.lemmas || 0} eri sõna · tasemega {pct(c.lemmasLeveled)} · teemaga {pct(c.lemmasSectored)}. Ette loetud ja järele korratud laused ning „ebakindlad” sõnad ei lähe arvesse.{weak ? ' A1/A2: kõnetuvastus on ebatäpne — usalda sõnu, mis on ≥ 2 tunnis.' : ''}</p>
         </div>
         <VocabWheelPanel view={view} selected={selected || view.next.key} />
       </div>
