@@ -41,7 +41,7 @@ export const COURSES = {
   b1eksp: { label: 'B1 eksperimentaalkursus · täiskasvanud ja noored', name: 'B1 eksperimentaalkursus', badge: 'KeeleSepp · B1 eksperimentaalkursus' },
   // „B1 V7 pilot” (owner 2026-12-17, docs/V7_PILOT.md): methodology V7 — the learner is the hero, decisions carry into the
   // next lessons; a separate pilot package, nobody is assigned. Staff see it in „Kursuse tootmine”.
-  b1v7: { label: 'B1 V7 pilot · Iseseisev elu', name: 'B1 V7 pilot', badge: 'KeeleSepp · B1 V7 pilot' },
+  b1v7: { label: 'B1 V7 pilot · A2 → B1', name: 'B1 V7 pilot', badge: 'KeeleSepp · B1 V7 pilot' },
   // mini-course „Käänded lauses” (owner 2026-11-28): six lessons on the noun cases for A2–B1, a supplement assigned by hand
   kaanded: { label: 'Käänded lauses · minikursus A2–B1', name: 'Käänded lauses', badge: 'KeeleSepp · minikursus' },
   b2: named('b2'),
