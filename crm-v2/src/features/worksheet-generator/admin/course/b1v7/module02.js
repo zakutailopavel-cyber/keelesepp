@@ -950,7 +950,6 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_10,
     discover: [
-      photo(L10, '010_d_hero', 'flipchart.webp', 'Hele klassiruum, flipchart’il lihtne kolme tulbaga diagramm, toolid poolringis.', 'Reedel on tervisepäev.'),
       stage(warm10, 1, 7, 'Meenuta'),
       missed10,
       situ10,

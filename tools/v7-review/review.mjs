@@ -15,6 +15,8 @@
 //   printUi     buttons, players, inputs-as-controls visible in print
 //   emptyPage   a printed page with almost nothing on it (< 15 % of the rows have print)
 //   leak        the learner's phone or the print shows a voice message's text or an opened „Uudis”
+//   clipped     a box on the phone hides part of its content sideways (a chart's last bar, a wide table)
+//   replay      a „Kuulad üks kord” voice message that the learner can play again on the phone
 //   console     console errors and page errors
 // The robot does not judge pedagogy: a clean report is the entry ticket to the human / Astra review, not the review.
 // If no --port is given it starts the lab itself (npx vite in crm-v2) and stops it at the end.
@@ -69,13 +71,25 @@ const PAGE_CHECKS = ({ phone, print, learner }) => {
   const sheet = document.querySelector('.ws-page')?.parentElement || document.body;
   const blockOf = (el) => el.closest('[data-block]')?.getAttribute('data-block') || '';
   const textOf = (el) => (el.innerText || el.textContent || '').trim().replace(/\s+/g, ' ');
-  const found = { hscroll: null, smallText: [], overlap: [], printUi: [], leak: [] };
+  const found = { hscroll: null, smallText: [], overlap: [], printUi: [], leak: [], clipped: [], replay: [] };
   if (phone) {
     const sw = document.documentElement.scrollWidth; const iw = window.innerWidth;
     if (sw > iw + 2) {
       const wide = [...sheet.querySelectorAll('*')].filter((el) => visible(el) && el.getBoundingClientRect().right > iw + 2).slice(0, 5).map((el) => ({ block: blockOf(el), tag: el.tagName.toLowerCase(), cls: String(el.className || '').slice(0, 60), right: Math.round(el.getBoundingClientRect().right) }));
       found.hscroll = { scrollWidth: sw, innerWidth: iw, wide };
     }
+  }
+  if (phone) {
+    // a box that cuts its content sideways: the page does not scroll, but a chart's last bar or a table column is hidden
+    found.clipped = [...sheet.querySelectorAll('*')].filter((el) => {
+      if (!visible(el) || el.closest('svg')) return false;
+      const ox = getComputedStyle(el).overflowX;
+      return ['auto', 'scroll', 'hidden', 'clip'].includes(ox) && el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 40;
+    }).slice(0, 10).map((el) => ({ block: blockOf(el), cls: String(el.className?.baseVal ?? el.className ?? '').slice(0, 60), hidden: el.scrollWidth - el.clientWidth }));
+    // „Kuulad üks kord”: the learner's player must count the plays (v7 chat `plays`)
+    found.replay = [...sheet.querySelectorAll('.v7-chat')].filter((c) => /üks kord/i.test(c.querySelector('.v7-listen-for')?.textContent || '')
+      && [...c.querySelectorAll('.v7-voice')].some((v) => !v.querySelector('.v7-voice-left')))
+      .map((c) => ({ block: blockOf(c), text: textOf(c.querySelector('.v7-listen-for')).slice(0, 60) }));
   }
   // leaf text elements
   const leaves = [...sheet.querySelectorAll('*')].filter((el) => {
@@ -186,10 +200,12 @@ try {
       } catch (e) { entry.issues.push({ kind: 'tool', note: `pdf2png failed (${String(e.message).slice(0, 80)}) — open the PDF by hand` }); }
       entry.files.a4 = pages.map((pg) => path.basename(pg.png));
       entry.a4Pages = pages.length;
-      // the lab's own background can add one trailing blank page after the sheet: a last page with no print is the lab
+      // every printed page counts, the last one too: a trailing blank page came from the hidden measuring copy
+      // (sheet.css print, fixed 2026-12-18) and is a real defect, not the lab
       for (const pg of pages) {
-        const lastBlank = pg.page === pages.length && pg.inkRows < 0.01;
-        if (!lastBlank && pg.inkRows < 0.15) entry.issues.push({ kind: 'emptyPage', page: pg.page, inkRows: pg.inkRows, note: `A4 page ${pg.page}: only ${Math.round(pg.inkRows * 100)} % of the rows have print` });
+        // a short last page that holds the last task is fine; a middle page under 15 % or a last page under 5 % is waste
+        const last = pg.page === pages.length && pages.length > 1;
+        if (pg.inkRows < (last ? 0.05 : 0.15)) entry.issues.push({ kind: 'emptyPage', page: pg.page, inkRows: pg.inkRows, note: `A4 page ${pg.page}: only ${Math.round(pg.inkRows * 100)} % of the rows have print` });
       }
       // findings
       const errs = [...new Set([...s.errors, ...p.errors, ...a.errors])];
@@ -201,6 +217,8 @@ try {
       const leaks = [...phoneFound.leak.map((l) => ({ ...l, view: 'phone' })), ...printFound.leak.map((l) => ({ ...l, view: 'print' }))];
       if (leaks.length) entry.issues.push({ kind: 'leak', items: leaks });
       if (printFound.printUi.length) entry.issues.push({ kind: 'printUi', items: printFound.printUi });
+      if (phoneFound.clipped.length) entry.issues.push({ kind: 'clipped', items: phoneFound.clipped });
+      if (phoneFound.replay.length) entry.issues.push({ kind: 'replay', items: phoneFound.replay });
     } catch (e) {
       entry.issues.push({ kind: 'failed', note: String(e.message || e).slice(0, 300) });
     }
@@ -221,6 +239,8 @@ const line = (i) => {
   if (i.kind === 'printUi') return `${i.items.length} control(s) visible in print, e.g. ${i.items[0].tag} „${i.items[0].text}” [${i.items[0].block}]`;
   if (i.kind === 'leak') return `${i.items.length} thing(s) the learner must not see yet, e.g. „${i.items[0].text}” [${i.items[0].block}, ${i.items[0].view}]`;
   if (i.kind === 'console') return `console: ${i.items[0]}`;
+  if (i.kind === 'clipped') return `${i.items.length} box(es) cut sideways on the phone, e.g. ${i.items[0].cls} hides ${i.items[0].hidden}px [${i.items[0].block}]`;
+  if (i.kind === 'replay') return `${i.items.length} „Kuulad üks kord” message(s) the learner can replay [${i.items[0].block}]`;
   return JSON.stringify(i);
 };
 const md = [`# V7 review — ${lessons.join(', ')}`, '', `Folder: ${out}`, '', '| Sheet | A4 pages | Findings |', '|---|---:|---|',

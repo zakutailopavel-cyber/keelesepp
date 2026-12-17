@@ -286,6 +286,8 @@
   /* 381.86 mm × .7776 = 296.9 mm: a hair under A4 so rounding never pushes the footer onto a new sheet */
   .ws-page { zoom: .7776; box-shadow: none; break-after: page; }
   .ws-page:last-child { break-after: auto; }
+  /* the hidden measuring copy is as tall as the whole sheet: in print it must not stretch the document by a blank page */
+  .ws-measure { height: 0 !important; overflow: hidden !important; }
   .mode-edit .ws-card { outline: none !important; }
 }
 
@@ -915,6 +917,11 @@ button.ws-pt { cursor: pointer; }
 .ws-chart { margin: 0; display: grid; gap: 2mm; break-inside: avoid; }
 /* on A4 the wrapper is nothing: only the phone's column scrolls a wide chart in it (sheetFlow.css) */
 .ws-chart-scroll { display: contents; }
+.ws-chart-list { display: none; list-style: none; margin: 0; padding: 0; flex-direction: column; gap: 10px; }
+.ws-chart-list li { display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.ws-chart-list-bar { display: flex; align-items: center; gap: 8px; }
+.ws-chart-list-bar i { display: block; height: 14px; border-radius: 3px; flex: none; max-width: 70%; }
+.ws-chart-list-bar em { font-style: normal; font-weight: 700; font-size: 15px; white-space: nowrap; }
 .ws-chart-title { font: 800 11pt var(--font-head); color: var(--ks-navy); }
 .ws-chart-svg { width: 100%; height: auto; max-height: 95mm; }
 .ws-chart-tick, .ws-chart-cat { font: 600 11px var(--font-body, sans-serif); fill: var(--ks-muted); }
