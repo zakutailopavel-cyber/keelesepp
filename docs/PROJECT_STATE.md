@@ -1,3 +1,11 @@
+## 2026-12-17 — V7 B1 moodul 3 „Teenused ja asjaajamine” (agent/v7-module-03)
+
+- Main kontrollitud: 482fc62 (2026-12-17). Haru `agent/v7-module-03`. Moodul 2 (PR 1769) on merge'itud, välja antud ja Õppevaras avaldatud (5 tundi, 15 lehte).
+- Tehtud: `admin/course/b1v7/module03.js` (moodul `b1v7-module-03`, tunnid `b1v7-011` „Pakk teel” (decide), `-012` „Telefon läks katki” (negotiate), `-013` „Buss jäi hiljaks” (complain), `-014` „ID-kaart aegub” (explain), `-015` „Uus pakett” (advise)), registreeritud `courseModules.b1v7.js`. Grammatika telg: lihtminevik ja eitus, lihtminevik vs täisminevik, ametlik kiri (palun + -da, Teie ühe adressaadi puhul), umbisikuline -takse/-dakse/-akse ja -ti/-di, tingiv -ks-. 9 pilti `public/textbook-art/b1v7/b1v7-011…015/`, 5 häält `public/audio/b1v7-011…015/`. Firmad, hinnad ja reeglid on välja mõeldud või lihtsustatud (märge õpilasel ja õpetajal); pretensioon ≠ tasuta parandus, kaart saadakse kätte valitud väljastuskohast.
+- Kontrollid: vitest worksheet-generator + pet + worksheet-studio 3056 läbi (13 vahele); Playwright sheet-lab 5 tundi, 0 viga. `qualityBaseline.json`: ainult `b1v7-module-03` struktuursed V7 punktid. Astra ülevaade: vt `ASTRA_V7.md` „Рецензия модуля 3”.
+- Andmed, reeglid, functions: ei muutunud. Pärast merge'i: 5 tundi Õppevarasse (create-only) ja lehtede avaldamine.
+- Järgmine ohutu samm: omanik vaatab moodulid 2–3 läbi; seejärel B1 V7 moodul 4.
+
 ## 2026-12-17 — V7 B1 moodul 2 „Tervis ja heaolu” (agent/v7-module-02)
 
 - Main kontrollitud: 4fc6981 (2026-12-17). Haru `agent/v7-module-02`. Omaniku korraldus: B1 V7 moodulid 2 ja 3.
