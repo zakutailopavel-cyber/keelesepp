@@ -62,7 +62,7 @@ ja omade argumentidega.
 
 | M | Tunnid | Pealkiri | Teemad | Tegevus | Grammatikatelg | Harno vormid (1–4) | Kaitse (tund 5) |
 |---|---|---|---|---|---|---|---|
-| 1 | 001–005 | Tagatisraha vaidlus | kodu, teenused, sisseostud | võrdle tõendeid: protokoll, fotod, sõnumid | **sihitise kääne** | R3, R2a, L1, W1 | S1: 1-min ülevaade haldusfirma töökoosolekul + W1 kiri üürileandjale |
+| 1 | 001–005 | Tagatisraha vaidlus | kodu, teenused, sisseostud | võrdle tõendeid: protokoll, fotod, sõnumid | **sihitise kääne** | R3, R2a, L1, W1 | S1: 1-min ülevaade haldusfirma töökoosolekul + W1 vastus üürnikule haldusfirma töötaja nimel |
 | 2 | 006–010 | Paindlik tööaeg | majandus, igapäevaelu | läbirääkimised: huvid, pakkumine, piir | **tingiv kõneviis** (ka minevik) | L2, R4, L4 | S2: tiimi ühine graafik + W1 kiri juhile |
 | 3 | 011–015 | Asutuse vastus | teenused, ühiskond | täpsusta reeglit ja kohustust | **umbisikuline tegumood** kõigis aegades | R4, R2b, L3 | S1: kolleegidele 1 min „mida asutus nõuab” + W1 poolametlik kiri juhile |
 | 4 | 016–020 | Järelmaks ja automaatne pikendus | sisseostud, majandus | hinda riski numbritega | **nominalisatsioon** (-mine, -us) | L3, W2a, R1 | S2: pere otsus (kas laen) + W2a taimeriga |
