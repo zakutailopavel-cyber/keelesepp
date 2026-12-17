@@ -75,3 +75,19 @@ describe('exam-part headers name the course exam', () => {
     expect([...new Set(parts.filter(({ lessonId, b }) => !(spineA2.has(lessonId) && b.data.exam === 'A2')).map(({ b }) => b.data.exam))]).toEqual([level]);
   });
 });
+
+// Regression of the live lesson 001 (owner, 2026-12-17): the learner reads whom and why the district is chosen
+// before the map; the districts, then both voice messages, then the task with its help next to it.
+describe('V7 lesson 001 Avasta order', () => {
+  it('goal → map → district photos → Mari and Artur → task → help', async () => {
+    const { LESSONS } = await import('./b1v7/module01.js');
+    const ids = LESSONS['b1v7-001'].discover.map((b) => b.id);
+    const order = ['001_d_goal', '001_d_map', '001_d_kesklinn', '001_d_mustamae', '001_d_mari', '001_d_artur', '001_d_who', '001_d_whohelp'].map((id) => ids.indexOf(id));
+    expect(order.every((i) => i > -1)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    const goal = LESSONS['b1v7-001'].discover[order[0]];
+    expect(goal.data.text).toMatch(/Mari.*Artur/);
+    const help = JSON.stringify(LESSONS['b1v7-001'].discover[order[7]].data);
+    expect(help).toContain('Mari'); expect(help).toContain('Artur');
+  });
+});
