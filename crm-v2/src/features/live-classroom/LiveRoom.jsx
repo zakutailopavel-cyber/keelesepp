@@ -39,6 +39,8 @@ import { fileKind } from './roomMaterials.js';
 import LessonPlanPanel, { LessonPlanPill } from './LessonPlanPanel.jsx';
 import { useLessonPlan } from './useLessonPlan.js';
 import { defaultPlanSteps } from './lessonPlan.js';
+import { roomTeacherPage, teacherPlanSteps } from './teacherPlanSteps.js';
+import NowPanel from './NowPanel.jsx';
 import { lessonTimingFor } from './lessonLink.js';
 import { attendanceMarks, plannedStartMs } from './roomAttendance.js';
 import FloatingWindow, { FloatingLayer } from './FloatingWindow.jsx';
@@ -314,7 +316,11 @@ export default function LiveRoom({
   // -- the teacher's lesson plan and the student's attendance (liveLessonPlans/{invitationId}, staff-only) --
   const timing = useMemo(() => (teacher ? lessonTimingFor(invitation.id) : null), [teacher, invitation.id]);
   const phaseKey = [...new Set(sheetList.map((item) => item.phase || item.worksheetDoc?.meta?.phase || '').filter(Boolean))].sort().join(',');
-  const defaultSteps = useMemo(() => defaultPlanSteps({ minutes: timing?.duration || 60, phases: phaseKey ? phaseKey.split(',') : [] }), [timing, phaseKey]);
+  // „Tund praegu”: a lesson with its own minute plan (meta.teacherPage of a V7 / stations sheet) gets those steps and
+  // minutes (scaled to the booked lesson); any other lesson keeps the general plan, exactly as before
+  const roomPage = useMemo(() => (teacher ? roomTeacherPage(sheet, sheetList) : null), [teacher, sheet, sheetList]);
+  const teacherPlan = useMemo(() => (roomPage ? teacherPlanSteps(roomPage, { lessonMinutes: timing?.duration || 0 }) : null), [roomPage, timing]);
+  const defaultSteps = useMemo(() => teacherPlan?.steps || defaultPlanSteps({ minutes: timing?.duration || 60, phases: phaseKey ? phaseKey.split(',') : [] }), [teacherPlan, timing, phaseKey]);
   const plannedMs = plannedStartMs(timing);
   const planState = useLessonPlan({
     roomKey: invitation.id, kind: 'lesson', user, enabled: teacher, defaultSteps,
@@ -496,8 +502,16 @@ export default function LiveRoom({
   const insetRight = wide && !showScreen ? rightInset(Object.values(layouts), (globalThis.innerWidth || 1280) - (sideOpen ? 352 : 0)) : 0;
   const observerVideo = watching.observers.some((item) => watching.streams?.[item.uid || item.id]?.getVideoTracks?.().length);
   // words, plan and homework live in the teacher's side panel when there is one
-  const inSide = (name) => sidePanel && ['words', 'plan', 'homework'].includes(name);
+  const inSide = (name) => sidePanel && ['now', 'words', 'plan', 'homework'].includes(name);
   const openPanel = (name) => { setMenu(''); if (inSide(name)) { side.show(name); setPanel(''); return; } setPanel(name); };
+  // a lesson with its own minute plan opens on „Praegu” once (the teacher's later choice of tab is kept)
+  const nowShown = useRef(false);
+  const hasNow = Boolean(teacherPlan);
+  useEffect(() => {
+    if (!hasNow || nowShown.current || !sideOpen) return;
+    nowShown.current = true;
+    if (side.tab === 'plan') side.show('now');
+  }, [hasNow, sideOpen, side]);
   const toggle = (name) => {
     setMenu('');
     if (inSide(name)) { if (side.open && side.tab === name) side.fold(); else { side.show(name); setPanel(''); } return; }
@@ -556,7 +570,7 @@ export default function LiveRoom({
           {remoteScreen.active ? <StageToggle view={stageView} onChange={setStageView} /> : null}
           <span className="lr-pill lr-timer" aria-label="Tunni kestus"><span>{clock(now - startedAt)}</span><Signal status={call.status} label={`Ühendus: ${call.statusLabel}`} /></span>
           {!teacher ? <RecordingIndicator invitation={invitation} user={user} {...(recordingService ? { service: recordingService } : {})} /> : null}
-          {teacher && !folded('plan') ? <LessonPlanPill clock={planState.clock} active={panel === 'plan'} onClick={() => toggle('plan')} /> : null}
+          {teacher && !folded('plan') ? <LessonPlanPill clock={planState.clock} active={panel === 'plan'} onClick={() => toggle(teacherPlan && sidePanel ? 'now' : 'plan')} /> : null}
           {!teacher && studentStep && roomChannelOpen ? <span className="lr-pill lr-plan-pill" role="status">Samm {studentStep.index + 1}/{studentStep.count}</span> : null}
           {call.hasLocalMedia ? <>
             <IconButton label={call.audioEnabled ? 'Lülita mikrofon välja' : 'Lülita mikrofon sisse'} active={!call.audioEnabled} onClick={call.toggleAudio}>{call.audioEnabled ? <Mic size={18} /> : <MicOff size={18} />}</IconButton>
@@ -730,6 +744,7 @@ export default function LiveRoom({
         </FloatingLayer>
 
         {sidePanel ? <TeacherSidePanel panel={side} badges={{ words: wordsShown ? 0 : newWords }} tabs={{
+          now: teacherPlan ? <NowPanel planState={planState} teacherPlan={teacherPlan} /> : null,
           words: <LessonWordsPanel studentId={invitation.studentId} invitationId={invitation.id} user={user} teacher since={lessonSince} seenAt={wordsSeenAt} lang={/inglise|english/i.test(subject) ? 'en' : 'et'} {...(wordsService ? { service: wordsService } : {})} />,
           rules: <TeacherRulesTab invitation={invitation} sheets={sheetList} lessons={guest ? [] : recent.lessons} loading={recent.loading} onWarmup={guest ? undefined : () => { setMenu(''); setPanel('warmup'); }} />,
           plan: <>
@@ -755,7 +770,7 @@ export default function LiveRoom({
           {panel === 'homework' && teacher && !sidePanel ? <Drawer title="Kodutöö" onClose={() => { setPanel(''); setAssignPage(null); }}><LessonHomeworkPanel key={assignPage?.id || 'homework'} invitation={invitation} user={user} boardPage={assignPage || (myPage ? { id: myPage, title: myPageTitle || 'Tahvlileht' } : null)} assignPage={Boolean(assignPage)} worksheet={sheet ? { id: sheet.id, title: worksheet?.title || 'Tööleht' } : null} sheets={homeworkSheets} {...(homeworkService ? { service: homeworkService } : {})} /></Drawer> : null}
           {panel === 'end' && teacher ? <Drawer title="Tunni lõpp" onClose={() => setPanel('')}><LessonEndPanel invitation={invitation} user={user} subject={subject} startedAt={new Date(startedAt).toISOString()} pages={pagesSeen} sheets={sheetList.map((item) => ({ id: item.id, title: sheetBoardTitle(item), status: item.status, completedAt: item.completedAt, lessonId: item.lessonId || '' }))} ending={ending} attendance={studentMark} onEnd={(info = {}) => onEndLesson({ confirmed: true, ...info })}
             {...(summaryService ? { summaryService } : {})} {...(wordsService ? { wordsService } : {})} {...(homeworkService ? { homeworkService } : {})} {...(boardCopies ? { boardCopies } : {})} /></Drawer> : null}
-          {panel === 'plan' && teacher && !sidePanel ? <Drawer title="Tunniplaan" onClose={() => setPanel('')}><LessonPlanPanel planState={planState} participants={participants} startMs={attendanceStart}
+          {panel === 'plan' && teacher && !sidePanel ? <Drawer title={teacherPlan ? 'Tund praegu' : 'Tunniplaan'} onClose={() => setPanel('')}>{teacherPlan ? <NowPanel planState={planState} teacherPlan={teacherPlan} /> : null}<LessonPlanPanel planState={planState} participants={participants} startMs={attendanceStart}
             attendanceNote="„Lõpeta tund” viib märke kalendrisse: Kohal / Hilines → Toimunud, Puudub → Puudus (ei teatanud). Hilinemise minutid jäävad tunniplaani." /></Drawer> : null}
           {panel === 'warmup' && teacher ? <Drawer title="Soojendus" onClose={() => setPanel('')}><WarmupPanel invitation={invitation} user={user} student={student} lessons={recent.lessons} loading={recent.loading} error={recent.error} {...((worksheetProps.library || library)?.assign ? { library: worksheetProps.library || library } : {})} {...(worksheetProps.homework ? { homework: worksheetProps.homework } : {})} onPlaced={() => { setPanel(''); setNotice('Soojendus on tahvlil.'); }} /></Drawer> : null}
           {panel === 'timer' && teacher ? <Drawer title="Taimer" onClose={() => setPanel('')}><CountdownControls timer={timer} /></Drawer> : null}
