@@ -19,7 +19,7 @@ const eur = (n) => `${Number(n).toFixed(2).replace('.', ',').replace(',00', '')}
 // the decision travels on paper (Astra 2026-12-17): a carry strip at the end of „Otsusta”, the next lesson starts from
 // memory and then compares; a learner who missed the lesson takes the marked example in „Mul jäi eelmine tund vahele”
 const carry = (lesson, next, hint = '') => purpose(B.planning(`${lesson}_p_carry`, 'Minu otsus → järgmine tund.',
-  `Kirjuta lühidalt ja hoia alles. ${hint ? `${hint} ` : ''}${next} alguses meenutad seda kõigepealt peast ja siis võrdled selle reaga.`,
+  `Kirjuta lühidalt ja hoia alles. ${hint ? `${hint} ` : ''}${next} alguses meenutad seda peast ja võrdled selle reaga.`,
   ['Minu otsus', 'Arv või aeg', 'Kokkulepe', 'Mis jäi lahtiseks?'], 1),
   'Otsus liigub paberil järgmisse tundi: alguses meenutab õpilane seda peast ja võrdleb siis kirjaga.');
 const missed = (lesson, prev, example) => block(`${lesson}_d_nolesson`, 'hints', 'white', '', { title: `Mul jäi eelmine tund vahele (tund ${prev}).`, printSteps: true, steps: [example] }, 'half');
@@ -374,7 +374,7 @@ const first8 = purpose(block('008_d_first', 'decision', 'blue', 'g_use', {
   askBackup: false, reasonPrompt: 'Üks lause: miks just see?', minWords: 5, carry: '',
 }), 'Esimene otsus enne reegleid: hiljem näeb õpilane, kas järjekord oli õige.');
 const recall8 = purpose(B.planning('008_d_recall', 'Mis on juba tehtud?',
-  'Kõigepealt peast, siis võrdle ribadega „Minu otsus” tundidest 5–7.', ['Tõend: olemas / ootan / ei saa', 'Kellele olen juba teatanud?', 'Mis jäi apteegis lahtiseks (tagasihelistamine)?'], 1),
+  'Kõigepealt peast, siis võrdle ribadega „Minu otsus” tundidest 5–7.', ['Tõend: olemas / ootan / ei saa', 'Kellele olen juba teatanud?', 'Mis jäi apteegis lahtiseks (tagasihelistamine)?', 'Vahetused või „Mul ei ole vahetusi”'], 1),
   'Tundide 6–7 tulemus on selle tunni algus: kõik ei alusta samast kohast.');
 const missed8 = missed('008', 7, 'Näide: tõend — ootan (arst kirjutab pärast visiiti). Apteegis ostsid tabletid ja odavama sprei (8,80 €). Töö juures ei ole veel teatanud.');
 const calPhoto8 = photo(L8, '008_d_calendar', 'calendar.webp', 'Käsi hoiab telefoni, ekraanil nädala kalender värviliste plokkidega.', 'Kolm aega, kolm päeva kodus.');
@@ -434,7 +434,7 @@ const twist8 = block('008_p_twist', 'twist', 'white', 'g_read', {
 });
 const plan8 = purpose(block('008_p_plan', 'decision', 'blue', 'g_use', {
   title: 'Minu järjekord.',
-  instruction: 'Arvesta kokkuleppe ja uudisega. Mida teed kõigepealt?',
+  instruction: 'Arvesta kokkuleppe ja uudisega. Kontrolli, et sõidutund ei kattuks töö ega seminariga. Mida teed kõigepealt?',
   options: APPS.map((a) => ({ id: a.id, label: `${a.id} · ${a.name}` })),
   askBackup: true,
   reasonPrompt: 'Kirjuta 3–4 lauset kahes osas. 1) Kellele teatasid juba? 2) Mida teed kell 11.40? Lisa: palju võid maksta (risk) ja palju maksad tegelikult, uus sõiduaeg (päev ja kell). Kasuta sest ja et.',
@@ -489,7 +489,7 @@ const TEACHER_PAGE_8 = {
     '72–80: Analüüsi — какое сообщение лучше (йога) → своя фраза.',
     '80–90: Kontrolli — Мария, 2 минуты без бумаги → самооценка. Дом: письмо стоматологу, голосовое другу.',
   ],
-  sources: `Расчёт: часов ${APPS.map((a) => `${a.name} ${String(a.left).replace('.', ',')}`).join(', ')}; штраф до переговоров ${APPS.map((a) => `${a.name} ${late(a)} €`).join(', ')} (риск 55 €; справка только для курса). Курс: без справки до среды 10.00 — 15 €. Риск оценивать отдельно от фактической платы: со справкой 55 € (35 + 20), без справки 70 € (35 + 20 + 15). После переговоров и новости — 0 € при выполнении условий. Если стоматолог уже предупреждён (урок 6/7), засчитать проверку отмены; если нет — успеть до 12. Перенос вождения на эту же неделю по инициативе ученика снимает 35 € даже без справки. Новый день и час вождения — в полосу «Minu otsus» (вход урока 9). Автошкола: без штрафа со справкой или если ученик сам предлагает время на этой неделе (чт 16.00 / сб 10.00). Стоматолог после новости: до 12:00 без штрафа → сильный ответ: сначала стоматолог (осталось 20 мин), потом автошкола. Мария: сейчас пн 15:00 → до парикмахера (вт 16:00) 25 ч, отмена ещё бесплатна — сообщить сразу; тренеру ответить до 20:00; день рождения (пт 19) — сообщение.`,
+  sources: `Расчёт: часов ${APPS.map((a) => `${a.name} ${String(a.left).replace('.', ',')}`).join(', ')}; штраф до переговоров ${APPS.map((a) => `${a.name} ${late(a)} €`).join(', ')} (риск 55 €; справка только для курса). Курс: без справки до среды 10.00 — 15 €. Риск оценивать отдельно от фактической платы: со справкой 55 € (35 + 20), без справки 70 € (35 + 20 + 15). После переговоров и новости — 0 € при выполнении условий. Если стоматолог уже предупреждён (урок 6/7), засчитать проверку отмены; если нет — успеть до 12. Перенос вождения на эту же неделю по инициативе ученика снимает 35 € даже без справки. Новый день и час вождения не должен совпадать со сменой (урок 5: у K суббота 10–16 — сб 10.00 не подходит) или семинаром: при совпадении — другая дата или согласованный обмен сменой. Новый день и час — в полосу «Minu otsus» (вход урока 9). Автошкола: без штрафа со справкой или если ученик сам предлагает время на этой неделе (чт 16.00 / сб 10.00). Стоматолог после новости: до 12:00 без штрафа → сильный ответ: сначала стоматолог (осталось 20 мин), потом автошкола. Мария: сейчас пн 15:00 → до парикмахера (вт 16:00) 25 ч, отмена ещё бесплатна — сообщить сразу; тренеру ответить до 20:00; день рождения (пт 19) — сообщение.`,
   groups: 'Пара: A — ученик автошколы, B — инструктор (карточка в ключе), потом смена ролей: перенос парикмахера. Один на один: вы — инструктор. Группа 3–4: инструктор + два ученика + наблюдатель отмечает et/sest.',
   errors: [
     '«Arst ütles, et ma pean kodus olla» — pean olema (-ma).',
@@ -518,7 +518,7 @@ const situ9 = block('009_d_situ', 'text', 'white', '', {
   text: 'Pärast haigust ütles arst: **150 minutit liikumist nädalas** on tervisele hea. Sul on kuus kuni **40 €** spordi jaoks ja sul on keelekursuse õpilastõend. Vali, kuidas liikuma hakkad.',
 }, 'half');
 const recall9 = purpose(B.planning('009_d_recall', 'Minu nädal.',
-  'Kanna sisse kinnised ajad: uus sõidutund tunnist 8 ja töövahetused tunnist 5. Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega. Siis kirjuta, kuidas praegu liigud.', ['Uus sõidutund (päev, kell)', 'Töövahetused', 'Praegu liigun …', 'Vaba aeg'], 1),
+  'Meenuta uut sõiduaega ja oma tööplaani. Kui sa ei tööta, kirjuta „Mul ei ole vahetusi”. Seejärel võrdle 8. ja 5. tunni märkmetega.', ['Uus sõidutund (päev, kell)', 'Töövahetused', 'Praegu liigun …', 'Vaba aeg'], 1),
   'Õpilase päris nädal on plaani alus.');
 const missed9 = missed('009', 8, 'Näide: uus sõidutund on laupäeval kell 10.00. Raamatukogu vahetus teisipäeval 16–19. Kursus E–R 9–12.');
 const grid9 = purpose(B.planning('009_d_grid', 'Minu nädal.',
@@ -614,7 +614,7 @@ const dadTalk = purpose({ ...B.speaking('009_p_dad_talk', 'Tee isale plaan.',
 'Ülekanne tunnis: teine inimene, teine eelarve.');
 const crit9 = criteria('009_p_criteria', [
   { name: 'Otsus', d0: 'Plaani ei ole.', d1: 'Plaan on, aga ilma päevade või minutiteta.', d2: 'Plaanis on päevad, kellaajad, 150 minutit ja hind.' },
-  { name: 'Uus info', d0: 'Ma ei arvestanud arsti uudisega.', d1: 'Märkasin, aga plaan jäi samaks.', d2: 'Muutsin plaani (ei jookse) ja minutid tulevad ikka täis.' },
+  { name: 'Uus info', d0: 'Ma ei arvestanud arsti uudisega.', d1: 'Märkasin piirangut, aga ei selgitanud selle mõju.', d2: 'Muutsin plaani või põhjendasin, miks see juba sobib. Kokku on vähemalt 150 minutit.' },
   { name: 'Suhtlus', d0: 'Ei küsinud administraatorilt.', d1: 'Küsisin, aga ei täpsustanud.', d2: 'Küsisin soodushinda ja aegu ning kasutasin neid plaanis.' },
   { name: 'Keel', d0: 'hakkan / käin vormid puuduvad.', d1: 'Üks või kaks vormi on õiged.', d2: 'Vähemalt kolm vormi on õiged: hakkan / lähen + -ma ja käin + -mas.' },
 ]);
@@ -647,7 +647,7 @@ const TEACHER_PAGE_9 = {
     '72–80: Analüüsi — какой план игры на гитаре реалистичнее → своя фраза.',
     '80–90: Kontrolli — папа, 2 минуты без бумаги → самооценка. Дом: план на месяц, голосовое другу.',
   ],
-  sources: `Расчёт: раз в месяц 8; цена ${SPORT.map((s) => `${s.name} ${s.month} €`).join(', ')} (бассейн: 8 × 4,50); минут в неделю ${SPORT.map((s) => `${s.name} ${weekMinutes(s)}`).join(', ')} — ни один вариант сам по себе не даёт 150. После скидок: зал 29 €; бассейн по средам 3 €, но сред в месяце только 4 → ср + сб = 4 × 3 + 4 × 4,50 = 30 € (у ученика есть удостоверение курса). Зал + бассейн по средам = 29 + 12 = 41 € > 40 — не проходит. После новости бег нельзя → рабочий план: бассейн ср + сб (90 мин) + 60 мин на своём велосипеде = 150 мин, 30 € (кроме июля: бассейн закрыт → велосипед/ходьба). Ключ к недельному плану: нет пересечений с вождением (урок 8) и сменами (урок 5), минимум 150 минут, максимум 40 € за 4 недели. Пример при свободных окнах: «K ja L 45 min ujumist + kummalgi päeval 30 min kõndi = 150 min nädalas, 30 € nelja nädala eest». Если в субботу в 10 вождение — бассейн в это время не засчитывать. Папа (не студент, льгот нет): ходьба 30 мин 5 раз (бесплатно) или бассейн раз в неделю 4 × 4,50 = 18 € ≤ 20 €. Скидка 3 € — только с удостоверением учащегося (у ученика есть).`,
+  sources: `Расчёт: раз в месяц 8; цена ${SPORT.map((s) => `${s.name} ${s.month} €`).join(', ')} (бассейн: 8 × 4,50); минут в неделю ${SPORT.map((s) => `${s.name} ${weekMinutes(s)}`).join(', ')} — ни один вариант сам по себе не даёт 150. После скидок: зал 29 €; бассейн по средам 3 €, но сред в месяце только 4 → ср + сб = 4 × 3 + 4 × 4,50 = 30 € (у ученика есть удостоверение курса). Зал + бассейн по средам = 29 + 12 = 41 € > 40 — не проходит. После новости бег нельзя → рабочий план: бассейн ср + сб (90 мин) + 60 мин на своём велосипеде = 150 мин, 30 € (кроме июля: бассейн закрыт → велосипед/ходьба). Ключ к недельному плану: нет пересечений с вождением (урок 8) и сменами (урок 5; E без работы — «Mul ei ole vahetusi», засчитывать), минимум 150 минут, максимум 40 € за 4 недели. Пример при свободных окнах: «K ja L 45 min ujumist + kummalgi päeval 30 min kõndi = 150 min nädalas, 30 € nelja nädala eest». Если в субботу в 10 вождение — бассейн в это время не засчитывать. Папа (не студент, льгот нет): ходьба 30 мин 5 раз (бесплатно) или бассейн раз в неделю 4 × 4,50 = 18 € ≤ 20 €. Скидка 3 € — только с удостоверением учащегося (у ученика есть).`,
   groups: 'Пара: A — спрашивает, B — администратор (карточка в ключе), потом смена ролей: тренировка для ребёнка. Один на один: вы — администратор. Группа 3–4: администратор + два клиента + наблюдатель отмечает -ma/-mas.',
   errors: [
     '«Ma käin ujuma» — käin ujumas (-mas).',
@@ -947,7 +947,7 @@ export const LESSONS = {
       rule10,
       mine10,
     ],
-    practice: [stage(calc10, 4, 12, 'Harjuta'), help10, chart10, survey10, twist10, tip10, talk10, carry('010', 'Tunni 11'), analyse10, evening10, eveningTalk, crit10],
+    practice: [stage(calc10, 4, 12, 'Harjuta'), help10, chart10, survey10, twist10, tip10, talk10, carry('010', 'Tunni 11', 'Kirjuta lõplik nõuanne ja näide oma õhtust.'), analyse10, evening10, eveningTalk, crit10],
     transfer: [desk10, slide10, voice10, vocab('010_t_vocab', 'uni, küsitlus, protsent, ekraan, harjumus, nõuanne, esinema, ettekanne, slaid, soovitan, on oluline, tasub, ära', ['liikumine', 'korda nädalas', 'plaan']), harjuta('010_t_harjuta', 'soovitan / on oluline + -da, ära + tüvi')],
   },
 };

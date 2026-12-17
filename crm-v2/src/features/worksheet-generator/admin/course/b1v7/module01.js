@@ -23,7 +23,7 @@ const TITLE_FIELD = { text: 'heading' };
 // memory and then compares with this strip. A learner who missed the lesson takes the marked example in „Mul jäi eelmine
 // tund vahele”.
 const carry = (lesson, next, hint = '') => purpose(B.planning(`${lesson}_p_carry`, 'Minu otsus → järgmine tund.',
-  `Kirjuta lühidalt ja hoia alles. ${hint ? `${hint} ` : ''}${next} alguses meenutad seda kõigepealt peast ja siis võrdled selle reaga.`,
+  `Kirjuta lühidalt ja hoia alles. ${hint ? `${hint} ` : ''}${next} alguses meenutad seda peast ja võrdled selle reaga.`,
   ['Minu otsus', 'Arv või aeg', 'Kokkulepe', 'Mis jäi lahtiseks?'], 1),
   'Otsus liigub paberil järgmisse tundi: alguses meenutab õpilane seda peast ja võrdleb siis kirjaga.');
 function stage(b, n, minutes, name, final = '') {
