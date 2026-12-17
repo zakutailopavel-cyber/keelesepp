@@ -1,5 +1,8 @@
 ## 2026-12-18 — V7 lehe mootori parandused: telefon, A4, „kuula üks kord”, õpetaja ekraan (agent/v7-engine-fixes)
 
+- **Valmis 18.12:** PR 1791 ühendatud (main `eebc457`), release `7512e3d` edukas. CI `sheet-layout` leidis telefonis graafiku loendi 21–51 px laiuse ületuse — parandatud (tulbad kahanevad, väärtused murduvad), layout 46/46 roheline.
+- Õppevara: b1v7 001–020 (60 lehte) värskest main-ist: dry-run 19 erinevat, manualEditsOverwritten 0 → APPLY=1 → uuesti 60 same. Uus kuupäev on 19 muutunud lehel (vastuste lehevahetus, 002 ja 010 Avasta). Avaldusskript võrdleb nüüd ka `pageBreakBefore`-t.
+
 - Main: `0b6033d` (18.12). Ainult mootor, `b1v7/finish.js` ja kaks b1v7 paigutuse rida; prod-andmeid ei muudetud enne ühendamist.
 - Telefon: V7 plokkide `small` 13 px; marsruudikaart — suured tähed nõelte peal + kohtade loend kaardi all, minutid ainult marsruudiloendis (6–9,8 px sildid kadusid, „A · Tartu m” ei lõigu); `chart` (tulbad/joon) telefonis tulpade loendina `.ws-chart-list`, alates 560 px SVG.
 - A4: peidetud mõõtekoopia `.ws-measure` venitas trükki → tühi viimane leht (sheet.css print, kõrgus 0); vastuste plokk ei alusta enam sunnitud lehte (`finish.js`); 002 kuulutuste lehevahetus ja 010 Avasta dekoratiivne foto eemaldatud. Lehti: 001 2/3/1, 002 3/3/2, 005 2/3/1, 010 1/3/1.
