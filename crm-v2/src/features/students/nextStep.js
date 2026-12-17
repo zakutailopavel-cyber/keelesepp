@@ -202,7 +202,7 @@ export function nextStep({ occurrences = [], homework = [], assignments = [], ta
   const soon = lessonNow(occurrences, now);
   if (soon) {
     const started = startOf(soon) <= now;
-    return { key: 'lesson', title: started ? 'Tund käib praegu' : `Tund algab kell ${soon.time}`, detail: lessonDetail(soon), button: 'Ava tund', to: '/live-classroom', lesson: soon };
+    return { key: 'lesson', title: started ? 'Tund käib praegu' : `Tund algab kell ${soon.time}`, detail: lessonDetail(soon), button: started ? 'Sisene tundi' : 'Ava tund', to: '/live-classroom', lesson: soon };
   }
   const queue = homeworkQueue({ homework, assignments, tasks, today });
   const work = queue.filter((task) => task.kind !== 'monologue');
