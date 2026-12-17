@@ -43,3 +43,15 @@ Reeglid, mida iga V7 tund täidab:
 - „Uudis” ja privaatsed rollikaardid: täielik turvaline peitmine tuleb koos õppija koopiaga ilma vastusteta (PR-id A–E).
 - Vana disaini (v3 jaamad) väravad ei sobi V7-le; leitud kõrvalekalded on `qualityBaseline.json`-is (`b1v7-module-01`).
   V7 omad väravad (allikate sõltuvus, uudis, ülekanne) — eraldi PR.
+
+## Viie tunni seosed (2026-12-17)
+
+| Tund | Sisend eelmisest | Õpilane selgitab ise | Väljund järgmisse |
+|---|---|---|---|
+| 1 Ma kolin Tallinnasse | — (Mari ja Arturi häälsõnumid, kaart, fotod) | paarilise tingimused küsides; ema uudis 1 500 → 1 200 € | „Minu kolm tingimust” → 2 (meenutab peast); kiri Kadrile → 2 (Kadri vastab häälega); „Minu linnaosa” |
+| 2 Millise korteri valiksid? | tingimused, linnaosa, Kadri vastus | remont majas B (kaart B paarilisel) | „Minu valik: korter” + 3 küsimust omanikule → 3 |
+| 3 Vestlus üürileandjaga | valitud korter, küsimused | omaniku kinnine kaart (15. kuupäev, tagatisraha kahes osas, internet 15 € A/B-s, C-s hinnas) | kirjalik kinnitus → 4; kui internetti ei küsinud, täpsustus tunni 4 alguses |
+| 4 Minu esimene eelarve | kinnitus, 900 € tulu, kulud | tulu langeb 80 € | eelarve ja vajalik lisateenistus → 5 |
+| 5 Töö otsimine | vajalik lisateenistus | neljapäeviti kursus 17–19 (kattub raamatukoguga) | 2 min kaitse: kodu + töö; paariline muudab ühe tingimuse |
+
+Kaks eri valikut tunnis 1 muudavad tundi 2: Kesklinn → A on lähemal, aga eelarve on piiril; Mustamäe → B/C, Kadri hommikubussid. Kaks eri valikut tunnis 2 muudavad tunni 3 kõnet (A: Liis, B: Margus — remont, C: Helen — ühiskorter).
