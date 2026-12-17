@@ -463,7 +463,7 @@ export const calc = {
   answers: (data) => (data.ask || []).flatMap((ask) => (data.columns || []).map((_, col) => ({ key: calcKey(ask, col), accept: [String(ask.answers?.[col] ?? '')] }))),
   score: (data, get) => (data.ask || []).flatMap((ask) => (data.columns || []).map((_, col) => ({ key: calcKey(ask, col), ok: toNumber(get(calcKey(ask, col))) === Number(ask.answers?.[col]) }))),
   // the teacher's key (engine/answerKey.js): one line per asked row, every column with its number
-  keyItems: (data) => (data.ask || []).map((ask) => ({ prompt: ask.label, answer: (data.columns || []).map((c, i) => `${c}: ${fmt(ask.answers?.[i], data.unit)}`).join(', ') })),
+  keyItems: (data) => (data.ask || []).map((ask) => ({ prompt: ask.label, answer: (data.columns || []).map((c, i) => `${c}: ${fmt(ask.answers?.[i], ask.unit ?? data.unit)}`).join(', ') })),
   View: ({ data, ctx }) => {
     const cols = data.columns || [];
     return (
@@ -472,7 +472,7 @@ export const calc = {
           <thead><tr><th scope="col" />{cols.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
           <tbody>
             {(data.rows || []).map((row) => (
-              <tr key={row.label}><th scope="row">{row.label}</th>{cols.map((c, i) => <td key={c} data-col={c}>{fmt(row.values?.[i], data.unit)}</td>)}</tr>
+              <tr key={row.label}><th scope="row">{row.label}</th>{cols.map((c, i) => <td key={c} data-col={c}>{fmt(row.values?.[i], row.unit ?? data.unit)}</td>)}</tr>
             ))}
             {(data.ask || []).map((ask) => (
               <tr key={ask.key} className="v7-calc-ask"><th scope="row">{ask.label} = ?</th>
@@ -485,7 +485,7 @@ export const calc = {
                         <input className={`ws-line v7-calc-in ${state ? 'is-' + state : ''}`} inputMode="decimal" value={ctx.get(key) || ''}
                           readOnly={!ctx.interactive} tabIndex={ctx.interactive ? 0 : -1} aria-label={`${ask.label}, ${c}`}
                           autoComplete="off" onChange={(e) => ctx.set(key, e.target.value)} />
-                        {data.unit ? <span className="v7-unit">{data.unit}</span> : null}
+                        {(ask.unit ?? data.unit) ? <span className="v7-unit">{ask.unit ?? data.unit}</span> : null}
                       </span>
                     </td>
                   );
