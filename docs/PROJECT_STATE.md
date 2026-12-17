@@ -1,3 +1,10 @@
+## 2026-12-18 — PAUS: B2 V7 moodul 1 pooleli (agent/v7-b2-m01, PR 1784 mustand)
+
+- Omanik peatas kursuste töö (limiidid). PR 1784 jääb mustandiks, ei ühendata; tunnikirjeid ega avaldamist prod'is ei tehtud.
+- Seis: tunnid b2v7-001…005 valmis, didakt läbi; Astra: kaart **vastu võetud**, moodul 3. ringis „ei” ainult ühel põhjusel — 005_t_listen lõigud 2–5 on 31–34 s, vaja 35–45 s. 005_t_read (251 sõna) ja L1 sisu on vastu võetud.
+- Viimane WIP-commit: `MODULE.audioSpeed: 0.87` (module01.js) + `tools/listening-audio/plan.mjs` kasutab `mod.MODULE.audioSpeed || speedFor(level)`; 003_p_answer reasonPrompt Astra sõnastuses. Helid on veel vana kiirusega (ümberehitus katkestati).
+- Jätkamine: `node tools/listening-audio/build.mjs --only b2v7 --force` → kontrolli `listeningAudio.json` kestusi (35–45 s) → `UPDATE_QUALITY_BASELINE=1 npx vitest run …/course.test.js` → review.mjs 005 → Astra „B2 modul 1 — neljas ring” → CI roheline → chain3 → tunnikirjed `~/.keelesepp-helpers/v7b2-lessons-create-mod.cjs` (MOD=1 MODTITLE='Tagatisraha vaidlus' OFFSET=0, kuivkäik tehtud) → dump COURSE=b2v7 + publish-b1-meta.cjs.
+
 ## 2026-12-18 — B2 V7 pilot, moodul 1 „Tagatisraha vaidlus” (agent/v7-b2-m01)
 
 - Main: `9f72754` (17.12). Kursuse kaart `docs/V7_B2_COURSE_MAP.md` (70 tundi: 12 moodulit × 5 + kaks proovieksami plokki; Astra parandused sees, kordusülevaatus koos mooduliga).

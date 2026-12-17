@@ -554,7 +554,7 @@ const answer3 = purpose(block('003_p_answer', 'decision', 'blue', 'g_use', {
     { id: 'D', label: 'D · Ei allkirjasta veel, küsin üürikomisjonist nõu' },
   ],
   askBackup: true,
-  reasonPrompt: 'Kirjuta 4–5 lauset: mis summa on sinu arvates õiglane ja miks, mida tähendab allkiri „rohkem nõudeid ei ole”, mida vastad ja mis on sinu piir või millise tõendita sa veel ei otsusta.',
+  reasonPrompt: 'Kirjuta 4–5 lauset: mis summa on sinu arvates õiglane ja miks või miks sa ei saa veel summat nimetada, mida tähendab allkiri „rohkem nõudeid ei ole”, mida vastad ja mis on sinu piir või millise tõendita sa veel ei otsusta.',
   minWords: 50, carry: 'vastus omanikule', carryLabel: 'Minu vastus omanikule → tund 4',
 }), 'Õpilane kaalub kiiret raha ja õiglast summat; iga põhjendatud otsus on lubatud.');
 const analyse3 = stage(purpose(block('003_p_analyse', 'decision', 'blue', 'g_use', {
@@ -974,6 +974,7 @@ const TEACHER_PAGE_5 = {
 };
 
 export const MODULE = {
+  audioSpeed: 0.87, // tools/listening-audio: TartuNLP reads fast; exam clips must last 35–45 s
   id: 'b2v7-module-01',
   course: 'b2v7',
   title: 'Tagatisraha vaidlus',
