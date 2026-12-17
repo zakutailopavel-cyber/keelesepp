@@ -1,3 +1,10 @@
+## 2026-12-17 — V7 õpetaja kaart „mooduli 1 viis otsust” (agent/v7-decisions-card)
+
+- Main: 2fc3888. Kuni `carry` on ainult silt, saab õpetaja tunni 5 plaanis (TEACHER_PAGE_5.notes) kaardi: tundide 1–5 otsused, mida võrrelda pärast seda, kui õpilane on need kaitsel peast öelnud; hinne 0/1/2. Tunni 6 plaanis (TEACHER_PAGE_6.notes) sild mooduli 1 juurde: töö ja aeg tunnist 5. Uusi UI komponente pole; õpilase lehed ei muutu.
+- Failid: `admin/course/b1v7/module01.js`, `module02.js`.
+- Kontroll: `npx vitest run src/features/worksheet-generator` — 2051 läbis, 13 vahele jäetud.
+- Järgmine samm: automaatne otsuste ülekanne (`carry` → järgmise tunni Meenuta).
+
 ## 2026-12-17 — V7 kursuse nimi ilma esimese mooduli nimeta (agent/v7-course-title)
 
 - Main: e4b770d. Kursusel on nüüd 3 moodulit, seega nimi „B1 V7 pilot · Iseseisev elu” (1. mooduli nimi) → „B1 V7 pilot · A2 → B1”: `courseSheet.js` COURSES.b1v7.label ja production'is `curriculumLessons` b1v7-001…015 väli `curriculumTitle` (varukoopia enne, ainult see väli; `curriculumId` jääb `est-b1-v7-pilot`).
