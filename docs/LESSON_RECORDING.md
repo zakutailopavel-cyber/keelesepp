@@ -778,3 +778,4 @@ See `tools/lesson-transcriber/README.md`: the owner saves the service account ke
 
 
 Vaata ka: [ASR_ACCURACY_AUDIT_2026-12.md](ASR_ACCURACY_AUDIT_2026-12.md) — täpsuse audit 12/2026.
+Vaata ka: [INTENT_BANK.md](INTENT_BANK.md) — „банк намерений”: русские «как будет…» и ответ учителя из расшифровки (метод, видимость только сотрудникам, план встраивания).
