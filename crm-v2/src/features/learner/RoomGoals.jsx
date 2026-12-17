@@ -4,6 +4,7 @@ import { learnerObservationsService } from '../../services/firebase/learnerObser
 import FixRule from '../grammar-rules/FixRule.jsx';
 import FixDiff from './FixDiff.jsx';
 import { AddForm } from './GoalsBlock.jsx';
+import { addGoal } from './goalPractice.js';
 import { HELP, HELP_LABEL, checkPatch, checkQuestion, goalsView, lessonMark, newObservation } from './observationModel.js';
 import './profiil.css';
 
@@ -12,7 +13,7 @@ import './profiil.css';
 // after it — alone / with a hint / still wrong / no chance — without leaving the room. `lesson` (the invitation id)
 // makes the tap idempotent: a second tap or a resend changes this lesson's mark (observationModel.checkPatch).
 // „＋ Tähelepanek” notes a new thing heard in the lesson, no recording needed. Staff only; the learner never sees it.
-export default function RoomGoals({ studentId, lesson, service = learnerObservationsService, end = false }) {
+export default function RoomGoals({ studentId, lesson, service = learnerObservationsService, wordsService = null, end = false }) {
   const user = useContext(AuthContext)?.user || null;
   const [list, setList] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -35,7 +36,7 @@ export default function RoomGoals({ studentId, lesson, service = learnerObservat
     setBusy(`${o.id}:${result}`);
     try { await service.update(o.id, checkPatch(o, result, { user: user || {}, now: Date.now(), lesson })); } finally { setBusy(''); }
   };
-  const add = async (form) => { await service.add(newObservation({ ...form, studentId, user: user || {}, now: Date.now() })); setAdding(false); };
+  const add = async (form) => { await addGoal(service, newObservation({ ...form, studentId, user: user || {}, now: Date.now() }), { user: user || {}, ...(wordsService ? { wordsService } : {}) }); setAdding(false); };
 
   return (
     <section className="pf-goals pf-goals--room" aria-label="Eesmärgid">

@@ -1,3 +1,10 @@
+## 2026-12-17 — Eesmärgi lause Harjutasse (agent/goal-to-harjuta)
+
+- Main kontrollitud: 2d48a12 (2026-12-17). Haru `agent/goal-to-harjuta` (alus `agent/goals-live-room`, PR 1762). Ülevaate 2026-12-17 samm 3, omaniku „Делай”.
+- Tehtud: `learner/goalPractice.js` (`goalCard`, `addGoal`, `practiceOf`); eesmärgi loomine kaardilt, profiilist ja tunniruumist lisab õpilasele „Sinu lause:” kaardi; eesmärgi kaart näitab Harjuta kordusi. Õpilane näeb ainult oma lauset ja õiget lauset.
+- Kontrollid: `vitest run src/features/learner src/features/students src/features/live-classroom` 126 faili / 915 testi läbi (+ `goalPractice.test.js`); eslint 0 viga.
+- Reeglid ei muutunud (õpetaja võis `studentWords` kaarte juba lisada). Järgmine ohutu samm: mitme kursuse soodustus aruannetes enne jaanuari aruandeid.
+
 ## 2026-12-17 — Eesmärgid tunniruumis, üks märge tunni kohta (agent/goals-live-room)
 
 - Main kontrollitud: 2d48a12 (2026-12-17). Haru `agent/goals-live-room`. Ülevaate 2026-12-17 samm 2, omaniku „Делай”.

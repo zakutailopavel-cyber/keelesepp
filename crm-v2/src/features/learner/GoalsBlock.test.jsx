@@ -44,3 +44,13 @@ describe('GoalsBlock (pilot P2–P5)', () => {
     return waitFor(() => expect(container.querySelector('.pf-goals')).toBeNull());
   });
 });
+
+describe('GoalsBlock — Harjuta practice of a goal (step 3)', () => {
+  it('shows how often the learner practised the goal’s sentence, and that the oral check decides', async () => {
+    const { render: r, screen: sc } = await import('@testing-library/react');
+    const { default: Block } = await import('./GoalsBlock.jsx');
+    const service = { subscribeForStudent: (_i, onData) => { onData([{ id: 'g1', studentId: 's1', said: 'Ma tahan ostma', correct: 'Ma tahan osta', goal: true, status: 'open', checks: [], nextCheck: '2026-12-20', createdAt: '2026-12-15' }]); return () => {}; } };
+    r(<Block studentId="s1" service={service} words={[{ word: 'Ma tahan osta', translation: 'Sinu lause: Ma tahan ostma', reviews: 4, reviewedAt: '2026-12-16T08:00:00Z' }]} now={Date.parse('2026-12-17T10:00:00Z')} />);
+    expect(sc.getByText(/Harjutas: 4 korda, viimati 16.12 · suuline kontroll otsustab/)).toBeTruthy();
+  });
+});
