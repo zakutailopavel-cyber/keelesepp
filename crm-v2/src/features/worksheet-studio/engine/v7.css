@@ -233,3 +233,7 @@
 .v7-twist-print b { color: var(--v7-blue); margin-right: 1mm; }
 @media screen { .v7-twist-print:not(.is-paper) { display: none; } }
 .v7-twist-lines { display: block; height: 14mm; background: repeating-linear-gradient(to bottom, transparent 0, transparent 6.75mm, var(--v7-rule) 6.75mm, var(--v7-rule) 7mm); }
+/* phone: the title keeps whole words; the tag goes to its own line under it */
+.ws-narrow .ws-root .v7-head { flex-wrap: wrap; }
+.ws-narrow .ws-root .v7-head h4 { hyphens: manual; overflow-wrap: normal; word-break: normal; flex: 1 1 100%; }
+.ws-narrow .ws-root .v7-head .v7-tag { flex: 0 0 auto; }

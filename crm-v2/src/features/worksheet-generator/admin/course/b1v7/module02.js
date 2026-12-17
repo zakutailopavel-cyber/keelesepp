@@ -264,7 +264,7 @@ const calc7 = purpose(block('007_p_calc', 'calc', 'blue', 'g_use', {
     { label: 'Hind', values: MEDS.map((m) => m.price), unit: '€' },
   ],
   ask: [
-    { key: 'days', label: 'Mitu päeva pakist jätkub?', answers: MEDS.map(days), unit: '' },
+    { key: 'days', label: 'Mitu päeva pakist jätkub', answers: MEDS.map(days), unit: '' },
     { key: 'day', label: 'Hind päevas (€)', answers: MEDS.map(perDayPrice), unit: '' },
   ],
   unit: '',
@@ -739,16 +739,16 @@ const survey10 = stage(purpose(teach(block('010_p_survey', 'infogap', 'white', '
 'Infolünk: ettekande teine number selgub ainult küsides.'), 5, 30, 'Kasuta', 'present');
 const twist10 = block('010_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Kursuse juht kirjutas.',
-  lockText: 'Ava alles pärast küsitlust.',
+  lockText: 'Ava alles siis, kui 4. ülesande plaan on kirjas.',
   from: 'Kursuse juht',
   text: '„Esinejaid on palju: igaüks saab **ainult 90 sekundit** ja **ühe arvulise näitaja küsitlusest**.” Mida jätad välja?',
 });
 const tip10 = purpose(teach(block('010_p_tip', 'decision', 'blue', 'g_use', {
   title: 'Minu nõuanne.',
-  instruction: 'Vali üks nõuanne ja üks number küsitlusest.',
+  instruction: 'Vali üks nõuanne ja kasuta mõlemat näitajat ülesandest 3.',
   options: [{ id: 'U', label: 'U · Uni 7–9 tundi' }, { id: 'E', label: 'E · Ekraan välja tund enne und' }, { id: 'K', label: 'K · Kohv mitte pärast kella 16' }],
   askBackup: false,
-  reasonPrompt: 'Kirjuta oma 2-minutilise ettekande plaan 3–4 lausega: algus küsimusega, number küsitlusest, nõuanne (soovitan / on oluline + -da), näide oma tunni 9 nädalaplaanist ja lõpp.',
+  reasonPrompt: 'Koosta 3–4 lausega kaheminutilise ettekande plaan. Alusta küsimusega, kasuta kaht küsitluse näitajat ja anna üks nõuanne (soovitan / on oluline + -da). Too näide 9. tunni nädalaplaanist ja lõpeta ettekanne.',
   minWords: 30, carry: 'nõuanne', carryLabel: 'Minu nõuanne tervisepäevaks',
 }), 'Один на один: вы — слушатель; спросите, почему именно этот совет.'), 'Õpilane valib, mis on rühmale kõige olulisem, ja lühendab.');
 const after10 = purpose(B.planning('010_p_after', 'Pärast uudist.',
@@ -759,6 +759,8 @@ const talk10 = purpose(teach({ ...B.speaking('010_p_talk', 'Minu ettekanne pära
   ['Algus: küsimus või number', 'Nõuanne ja põhjus', 'Vastus küsimusele'], [80, 100], 'Kas teadsite, et …? · Ma soovitan … · On oluline …'), inLesson: true },
 'Слушатель (партнёр или вы) после 60 секунд задаёт вопрос «Aga kui ma lõpetan töö alles kell 22?» — у ученика его нет заранее; ученик адаптирует совет и заканчивает в 90 с.'),
 'Ettekanne: number + nõuanne + reaktsioon küsimusele.');
+// the time limit comes with the news: until then the recorder shows only the clock
+talk10.data = { ...talk10.data, hideTarget: true };
 const analyse10 = stage(purpose(block('010_p_analyse', 'decision', 'blue', 'g_use', {
   title: 'Kumb algus haarab kuulajad?',
   instruction: 'Kaks õpilast räägivad vee joomisest. Kumb algus on parem ja miks?',
@@ -782,7 +784,7 @@ const crit10 = criteria('010_p_criteria', [
 const desk10 = answersAtHome('010_t_desk', 'Küsitluse teine pool', [
   '12 õpilast 20-st vaatab õhtul telefoni üle 3 tunni (60 %). 8 õpilast joob kohvi pärast kella 16 (40 %). 4 õpilast käib õhtul jalutamas.',
   'Unearsti nõuanne: ekraan välja tund aega enne und.',
-  'Uudis (loe pärast küsitlust): igaüks saab ainult 90 sekundit ja ühe arvulise näitaja küsitlusest.',
+  'Uudis (loe pärast 4. ülesande plaani kirjapanekut): igaüks saab ainult 90 sekundit ja ühe arvulise näitaja küsitlusest.',
 ]);
 const slide10 = purpose(teach(B.writing('010_t_slide', 'Minu slaid ja tekst.',
   'Kirjuta oma ettekande tekst 5–7 lausega: küsimus või number, nõuanne, põhjus, üks keeld (ära …), lõpp. Kirjuta ka slaidi pealkiri (kuni 6 sõna).',
@@ -796,14 +798,14 @@ const voice10 = purpose({ ...B.speaking('010_t_voice', 'Häälsõnum kolleegile.
 const TEACHER_PAGE_10 = {
   goal: 'Выступление 90 секунд на дне здоровья курса: голос врача сна, проценты из опроса группы, обмен половинами опроса (инфолакуна), новость «только 90 секунд и одна цифра», выбор совета и выступление; soovitan / on oluline / tasub + -da, ära + основа.',
   core: [2, 4, 5], alt: 3,
-  short: 'Если 45 минут: разминка → голос врача → станция 4 (проценты) → станция 5: обмен опросом → новость → «Minu nõuanne» → 90 секунд. Märka и анализ — дома.',
+  short: 'Если 45 минут: разминка → голос врача → станция 4 (проценты) → станция 5: обмен опросом → №3–4 план на две минуты с двумя показателями → новость → №5 оставить один показатель → №6 выступление 90 секунд. Märka и анализ — дома.',
   hook: 'Без подсказки: «Mitu tundi sa eile magasid? Mis sind segab?»',
   plan: [
     '0–7: Meenuta — разминка 30–60 секунд о своих привычках сна.',
     '7–22: Avasta — голос врача сна (задание до прослушивания), фото.',
     '22–30: Märka — soovitan / on oluline / tasub + -da, ära + основа; правило по кнопке; три свои фразы.',
     '30–42: Harjuta — проценты (ключ ниже).',
-    '42–72: Kasuta — обмен половинами опроса по карточке B → новость → «Minu nõuanne» → выступление 90 с с вопросом слушателя.',
+    '42–72: Kasuta — обмен данными → №3–4. Ученик записывает план на две минуты с двумя показателями → зачитайте новость → №5. Ученик оставляет один показатель и объясняет выбор → №6. Выступление 90 секунд с вопросом слушателя.',
     '72–80: Analüüsi — какое начало лучше (тема воды) → своя первая фраза.',
     '80–90: Kontrolli — вечерние слушатели курса, 2 минуты без образца, с возражением «Mul pole aega» → самооценка. Дом: текст и слайд, голосовое коллеге (ночные смены).',
   ],
@@ -817,7 +819,7 @@ const TEACHER_PAGE_10 = {
   ],
   notes: [
     'Голос врача сна (текст): «' + DOC_10 + '»',
-    'Карточка B (вторая половина опроса) — в ключе у «Pange küsitlus kokku». Новость — после обмена.',
+    'Карточка B (вторая половина опроса) — в ключе у «Pange küsitlus kokku». Зачитайте новость после записи плана в №4.',
     'Данные опроса выдуманы для урока; советы упрощены, не медицинская консультация.',
     'Оценка 0/1/2 + «pole andmeid»: Otsus · Uus info · Suhtlus · Keel.',
   ],

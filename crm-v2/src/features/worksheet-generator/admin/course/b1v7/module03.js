@@ -141,7 +141,7 @@ const analyse11 = stage(purpose(block('011_p_analyse', 'decision', 'blue', 'g_us
   ],
   askBackup: false, reasonPrompt: 'Mis teeb palve selgeks? Kirjuta oma palvest üks sama täpne lause.', minWords: 15, carry: '',
 }), 'Õpilane näeb selge palve osi (mis, millal, kuidas tagasi) — teisel teemal.'), 6, 18, 'Analüüsi ja kontrolli');
-const grandma11 = block('011_p_grandma', 'text', 'white', '', { heading: 'Uus olukord: vanaema pakk', text: 'Täna on kolmapäev. Naabri vanaema tahab saata Pärnusse lapselapsele sünnipäevakingi, see peab kohal olema laupäevaks. Ta ei kasuta nutitelefoni. **Postkontor** (maja kõrval): 2–3 tööpäeva, 5,90 €. **Kuller** tuleb koju järele: kohal järgmisel päeval, 9,90 €. **Pakiautomaat**: 1–2 tööpäeva, 4,50 €, saatja peab sisestama telefoninumbri ja saab koodi SMS-iga.' }, 'half');
+const grandma11 = block('011_p_grandma', 'text', 'white', '', { heading: 'Uus olukord: vanaema pakk', text: 'Täna on kolmapäev. Naabri vanaema tahab saata Pärnusse lapselapsele sünnipäevakingi, see peab kohal olema laupäevaks. Ta ei kasuta nutitelefoni. **Postkontor** (maja kõrval): 2–3 tööpäeva, 5,90 €. **Kuller** tuleb koju järele: kohal järgmisel päeval, 9,90 €. **Pakiautomaat**: 1–2 tööpäeva, 4,50 €, saatja peab sisestama telefoninumbri ja saab koodi SMS‑iga.' }, 'half');
 const grandmaTalk = purpose({ ...B.speaking('011_p_grandma_talk', 'Nõusta vanaema.',
   'Räägi 2 minutit, ilma paberita: mis viis sobib talle kõige paremini, mida ta peab tegema ja kas kink jõuab laupäevaks. Kui sa ei ole kindel, ütle, mida ta peaks enne küsima.',
   ['Mis viis?', 'Mida teha?', 'Millal kohal?'], [120, 180]), inLesson: true, width: 'half', span: 6 },
@@ -623,7 +623,7 @@ const libraryTalk = purpose({ ...B.speaking('014_p_library_talk', 'Selgita naabr
 'Ülekanne tunnis: teine asutus, teine inimene, ilma tabelita.');
 const crit14 = criteria('014_p_criteria', [
   { name: 'Otsus', d0: 'Teed ei ole valitud.', d1: 'Tee on valitud, aga ilma hinna või ajata.', d2: 'Tee on põhjendatud hinna, aja ja foto reegliga.' },
-  { name: 'Uus info', d0: 'Ma ei selgitanud kolleegile.', d1: 'Selgitasin, aga sammud ei olnud järjekorras.', d2: 'Selgitasin 4–5 sammu järjekorras, ka päevad ilma kaardita.' },
+  { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Selgitasin, aga sammud ei olnud järjekorras.', d2: 'Selgitasin 4–5 sammu järjekorras, ka päevad ilma kaardita.' },
   { name: 'Suhtlus', d0: 'Ei küsinud nõustajalt.', d1: 'Küsisin vaba aega, aga mitte foto või teise teeninduse kohta.', d2: 'Küsisin ja leidsin kiirema tee ning foto reegli.' },
   { name: 'Keel', d0: 'Umbisikulised vormid puuduvad.', d1: 'Üks või kaks umbisikulist vormi on õiged.', d2: 'Vähemalt kolm umbisikulist vormi on õiged (esitatakse, makstakse, tehti).' },
 ]);
