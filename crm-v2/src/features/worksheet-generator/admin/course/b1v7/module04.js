@@ -15,7 +15,7 @@
 // | 017 | 016: plaan; Kadri soovi kordab 017_d_kadri kõigile | 017_p_calc, 017_p_choice (D/L/K/R/O) | Eva kaart B (017_p_call): paar −20 %, laupäev, hiljemalt reedel; uudis 017_p_twist (Kadri teisipäeviti tööl) | 017_p_carry: ring, päev, hind | 018_d_recall, 018_d_evening |
 // | 018 | 017: ringi päev (D teisip., K neljap., R kolmap.; L ja O → Liisi sünnipäev neljap.) | 018_p_choice (R/A/M), 018_p_note | Mari kaart B (018_p_call): juhend hiljemalt pühapäeval, vastuteene veebruaris; uudis 018_p_twist (kaubik 20.30) | 018_p_carry: kuhu läksin, kes asendas, lubadus | 019_d_recall |
 // | 019 | 018: lubadus Marile (asendan veebruaris) | 019_p_calc, 019_p_deal, 019_p_choice (1–4) | Helgi kaart B (019_p_talk): alates 12-st, oma grill; uudis 019_p_twist (vihm 10–12) | 019_p_carry: kokkulepe, minu ülesanne ja kell | 020_d_recall, 020_d_month |
-// | 020 | kõik: ring, lubadus, talgud | 020_d_month, 020_p_calc, 020_p_choice (J/T/P/V), 020_p_plan | ringi kaart B (020_p_call): saal kinni 9.–22.02 / R: kohtumine neljapäeval; uudis 020_p_twist (30 €) | 020_p_carry: veebruari plaan | 021_d_recall |
+// | 020 | kõik: ring, lubadus, talgud | 020_d_month, 020_p_calc, 020_p_choice (J/T/P/R/V), 020_p_plan | ringi kaart B (020_p_call): saal kinni 9.–22.02 / R: kohtumine neljapäeval; uudis 020_p_twist (30 €) | 020_p_carry: veebruari plaan | 021_d_recall |
 // Expressions that return (course map §3): „hiljemalt”, „edasi lükkama” → 023 (explaining a delay); „kokku leppima”,
 // „tagasi helistama” → 028 (a return); „lähme / võiksime” → 036 (neighbours); „Lepime kokku, et …” → 039 (S1b).
 // All places, prices and times are invented learning material („Õppematerjal”).
@@ -526,12 +526,11 @@ const ARTUR = { start: '17.30', end: '21.00', late: '20.30', lateEnd: '23.00', w
 const MARI_B = { by: 'pühapäeval kell 20.00', back: 'veebruaris, kui ta ise ei saa', cake: 15 };
 // can I do both? from the end of my evening + the way to Artur, before and after the news (the van comes at 20.30)
 const ROWS18 = branchTable(EVENING, { enne: { start: ARTUR.start }, parast: { start: ARTUR.late } }, (e, s) => {
-  const saturday = e.day === 'laupäeval';
   const arrive = minutes(e.end) + ARTUR.way;
-  const late = saturday ? 0 : Math.max(0, arrive - minutes(s.start));
+  const late = Math.max(0, arrive - minutes(s.start));
   return { arrive, late, both: late === 0 ? 1 : 0 };
 });
-const lateLine = (scenario) => ROWS18.filter((r) => r.scenario === scenario).map((r) => `${r.branch}: ${r.both ? 'mõlemad sobivad' : `hilinen ${r.late} min`}`).join(', ');
+const lateLine = (scenario) => ROWS18.filter((r) => r.scenario === scenario).map((r) => `${r.branch === 'O' ? 'L/O (kui jään lõpuni)' : r.branch}: ${r.both ? 'mõlemad sobivad' : `hilinen ${r.late} min`}`).join(', ');
 
 const ARTUR_18 = 'Tšau, Artur siin! Ma kolin järgmisel nädalal uude korterisse. Kaubiku saan ainult sel õhtul, kella poole kuuest kuni üheksani õhtul. Kas sa saaksid appi tulla? Üksi ma diivanit kolmandale korrusele ei tõsta. Pitsa on minu poolt!';
 
@@ -542,7 +541,7 @@ const recall18 = purpose(B.planning('018_d_recall', 'Minu huviring.',
 const missed18 = missed('018', 17, `Näide: valisid keraamikaringi, ${EVENING.K.day} kell ${EVENING.K.start}–${EVENING.K.end}, ${euro(COURSES.K.month)} kuus (jaanuaris koos materjaliga ${euro(COURSES.K.month + COURSES.K.once)}). Kadri ei tule.`);
 const goal18 = block('018_d_goal', 'text', 'white', '', {
   heading: 'Kaks asja ühel õhtul',
-  text: 'Järgmisel nädalal on sinu ringi õhtul ka Arturi kolimine. Ringis on sel korral sinu kord: tood rühmale kohvi ja küpsised ning juhatad 10 minutit soojendust või arutelu. (Kui sul ringi sel õhtul ei ole, lubasid tuua Liisi sünnipäevale tordi.) Kuhu sa lähed? Kes sind asendab? Kuula kõigepealt Arturit.',
+  text: 'Järgmisel nädalal on sinu ringi õhtul ka Arturi kolimine. Ringis on sel korral sinu kord: tood rühmale kohvi ja küpsised ning juhatad 10 minutit soojendust või arutelu. (Kui sa ei valinud ringi või käid tantsimas laupäeviti: Liisi sünnipäev on neljapäeval kell 19.00–22.00 ja sa lubasid tuua tordi.) Kuhu sa lähed? Kes sind asendab? Kuula kõigepealt Arturit.',
 });
 const artur18 = voiceChat('018_d_artur', L18, 'Artur saatis häälsõnumi.', 'Artur', 'A', 'artur-18.mp3', 17, ARTUR_18,
   'Mida Artur teeb? Mis kell tal kaubik on? Miks ta just sind vajab?', '21:14');
@@ -550,18 +549,18 @@ const evening18 = block('018_d_evening', 'text', 'white', '', {
   heading: 'Minu õhtu',
   text: [
     `**Ring:** ${EVENING.D.what} ${EVENING.D.day} ${EVENING.D.start}–${EVENING.D.end} · ${EVENING.K.what} ${EVENING.K.day} ${EVENING.K.start}–${EVENING.K.end} · ${EVENING.R.what} ${EVENING.R.day} ${EVENING.R.start}–${EVENING.R.end}. Vaata oma märkmetest, milline on sinu oma.`,
-    `**Kui sa ringi ei valinud või käid tantsimas laupäeviti:** Arturi kolimine on ${EVENING.O.day}; samal õhtul kell ${EVENING.O.start} on sõbra Liisi sünnipäev, sa lubasid tuua tordi.`,
+    `**Kui sa ringi ei valinud või käid tantsimas laupäeviti:** Arturi kolimine on ${EVENING.O.day}; samal õhtul kell ${EVENING.O.start}–${EVENING.O.end} on sõbra Liisi sünnipäev, sa lubasid tuua tordi.`,
     `**Arturi juurde:** ${ARTUR.way} minutit.`,
     `*${NOTE}*`,
   ].join('\n\n'),
 }, 'half');
 const fit18 = purpose(teach(halfOf(B.planning('018_d_fit', 'Mida ma kaotan, mida võidan?',
-  'Arutage paaris või õpetajaga: mis juhtub, kui lähed ringi? Mis juhtub, kui lähed Arturi juurde? Siis kirjuta.',
-  ['Kui lähen ringi: …', 'Kui lähen Arturi juurde: …', 'Kes võiks mind asendada?'], 1)),
+  'Arutage paaris või õpetajaga: mis juhtub, kui lähed ringi (või Liisi sünnipäevale)? Mis juhtub, kui lähed Arturi juurde? Siis kirjuta.',
+  ['Kui lähen ringi / Liisi sünnipäevale: …', 'Kui lähen Arturi juurde: …', 'Kes võiks mind asendada?'], 1)),
 'Один на один: обсуждаете вы с учеником. Ученик видит, что в обоих случаях кто-то должен его заменить или он должен предупредить.'),
 'Õpilane näeb, et iga valik vajab asendajat ja teadet.');
 const fitHelp18 = help('018_d_help', [
-  'Mis kell lõpeb sinu ring? Mis kell algab Arturi kolimine?',
+  'Mis kell lõpeb sinu ring (või Liisi sünnipäev)? Mis kell algab Arturi kolimine?',
   'Kui sa ringi (või Liisi juurde) ei lähe: kes toob kohvi ja juhatab soojenduse või toob tordi?',
   'Kui sa Arturi juurde ei lähe: kes veel saaks aidata?',
 ], 'half');
@@ -602,7 +601,7 @@ const points18 = purpose(B.choice('018_p_points', 'Mis on puudu?',
 const call18 = stage(purpose(teach(block('018_p_call', 'infogap', 'white', 'g_use', {
   title: 'Küsi Marilt, kas ta saab sind asendada.',
   instruction: 'Õpetaja annab ühele teist Mari kaardi B. Ära näita oma kaarti. Individuaaltunnis on õpetaja Mari. Seejärel vahetage rollid: teine palub Olegil Arturit aidata.',
-  roleA: 'Helista Marile (ta käib samas ringis; kui sul ringi ei ole, läheb Mari ka Liisi sünnipäevale). Selgita, miks sa ei saa tulla. Küsi: **kas ta saaks kohvi tuua ja soojenduse juhatada (või tordi tuua)**, **mida ta selleks vajab**, **mis ajaks**, **mida ta sinult vastu tahab**. Leppige kokku ja korda kokkulepet.',
+  roleA: 'Helista Marile (ta käib samas ringis; kui käid tantsimas laupäeviti või ei valinud ringi, läheb Mari ka Liisi sünnipäevale). Selgita, miks sa ei saa tulla. Küsi: **kas ta saaks kohvi tuua ja soojenduse juhatada (või tordi tuua)**, **mida ta selleks vajab**, **mis ajaks**, **mida ta sinult vastu tahab**. Leppige kokku ja korda kokkulepet.',
   roleB: `Sa oled Mari. Ütle ainult seda, mida küsitakse.\n\n**Kaart B:** sa saad küll asendada. Aga soojenduse või arutelu juhatamiseks vajad juhendit: saada see hiljemalt **${MARI_B.by}**. Kohvi tood hea meelega, aga raha kohvi ja küpsiste eest (8 €) maksab sulle ringi kassa — palu, et õpilane teataks sellest ringi õpetajale. Kui helistaja palub tordi tuua: tood, aga tordi raha (${euro(MARI_B.cake)}) annab ta sulle hiljemalt sünnipäeva hommikul. Vastu tahad, et helistaja asendaks sind **${MARI_B.back}**.\n\n**Rollivahetus (Oleg ja Artur):** Oleg saab aidata alles kella 19-st. Tal on auto, aga ta ei saa raskeid asju tõsta (selg on haige). Ta küsib, mis korrusele kolitakse.`,
   foundPrompt: 'Mida sa Marilt teada said? (mida vajab, mis ajaks, mida tahab vastu)',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe Mari vastuseid töölehelt „Kodus”.',
@@ -623,13 +622,13 @@ const choice18 = purpose(block('018_p_choice', 'decision', 'blue', 'g_use', {
     { id: 'M', label: 'M · Teen mõlemat' },
   ],
   askBackup: true,
-  reasonPrompt: 'Kirjuta 2–3 lauset: kuhu lähed ja mis kell, kes sind asendab või kes aitab Arturit ja kellele pead kirjutama.',
+  reasonPrompt: 'Kirjuta 2–3 lauset: kuhu lähed ja mis kell, kes sind asendab või kes aitab Arturit ja kellele pead kirjutama. Kui teed mõlemat: kas palud Maril ikka asendada või ütled talle, et ei ole vaja? Kas sinu lubadus Marile jääb alles?',
   minWords: 25, carry: 'ohtu', carryLabel: 'Minu õhtu: kes asendab',
 }), 'Õpilane otsustab uue aja järgi; põhjendatud jäämine esimese valiku juurde on samuti hea.');
 const note18 = purpose(teach(B.examWriting('018_p_note', 'Kirjuta teade.',
-  'Kirjuta teade sellele, kelle juurde sa ei lähe (või kellele hilined). Umbes 50 sõna.', 'teade', {
+  'Kirjuta teade sellele, kelle juurde sa ei lähe (või kellele hilined). Kui jõuad mõlemasse kohta, kirjuta Arturile, miks nüüd jõuad ja mis kell tuled. Umbes 50 sõna.', 'teade', {
     situation: 'Sa ei saa (kõiki) lubadusi täita. Kirjuta ringi õpetajale, Liisile või Arturile. Kui teed mõlemat: kirjuta Arturile, miks nüüd jõuad, mis kell tuled, kes veel aitab ja kuidas sinuga ühendust saab.',
-    points: ['miks sa ei tule (või hilined)', 'millal see on', 'kes sind asendab või kes aitab', 'kuidas sinuga ühendust saab'],
+    points: ['miks sa ei tule, hilined või nüüd jõuad', 'millal see on (mis kell tuled)', 'kes sind asendab või aitab või miks asendajat pole vaja', 'kuidas sinuga ühendust saab'],
     words: [40, 60], opening: 'Tere!', closing: '',
   }), 'Harno W1: все 4 пункта должны быть. «M · mõlemat» пишет Артуру, во сколько придёт и кто поможет до этого. Сверьте условия Мари (до воскресенья 20.00, касса 8 €).'),
 'Harno kirjutamine 1: teade nelja punktiga, mis tuleb tunni otsusest.');
@@ -655,13 +654,13 @@ const crit18 = criteria('018_p_criteria', [
   { name: 'Otsus', d0: 'Otsust ei ole.', d1: 'Otsus on, aga asendajata või ajata.', d2: 'Otsus on põhjendatud ajaga ja kes asendab (ka „teen mõlemat”, kui selgitan, miks asendust pole vaja).' },
   { name: 'Uus info', d0: 'Ma ei arvestanud uue ajaga.', d1: 'Märkasin, aga ei arvutanud, kas jõuan.', d2: 'Arvutasin, kas jõuan, ja muutsin plaani või selgitasin, miks jään endise juurde.' },
   { name: 'Suhtlus', d0: 'Ei küsinud Marilt.', d1: 'Küsisin, aga ei leppinud tingimustes kokku.', d2: 'Küsisin tingimused (mis ajaks, mida vastu) ja kordasin kokkulepet.' },
-  { name: 'Keel', d0: 'Teates on 0–1 punkti neljast.', d1: 'Teates on 2–3 punkti.', d2: 'Teates on kõik 4 punkti ja „sest”, „asendab”, „helista” õigesti.' },
+  { name: 'Keel', d0: 'Teates on 0–1 punkti neljast.', d1: 'Teates on 2–3 punkti.', d2: 'Selgitasin põhjust, märkisin aja, kirjutasin, kes aitab või miks asendajat pole vaja, ja ütlesin, kuidas minuga ühendust saab (nt „Kirjuta mulle”).' },
 ]);
 const desk18 = answersAtHome('018_t_desk', 'Mari vastused', [
   `Mari saab asendada. Juhendi soojenduse või arutelu jaoks peab saatma hiljemalt ${MARI_B.by}. Tordi toob ta ka, raha (${euro(MARI_B.cake)}) hiljemalt sünnipäeva hommikul. Vastu: asenda Marit ${MARI_B.back}.`,
   'Kohvi ja küpsised (8 €) maksab ringi kassa — sellest tuleb ringi õpetajale teada anda.',
   `Uudis (loe pärast kõnet): kaubik tuleb kell ${ARTUR.late}, kolimine kuni ${ARTUR.lateEnd}.`,
-  `Kas jõuan mõlemale (ringi lõpp + ${ARTUR.way} min)? Pärast uudist: ${lateLine('parast')}. Liisi sünnipäevalt (O, L): kui lähed kell 20.10 ära, jõuad kell 20.30.`,
+  `Kas jõuan mõlemale (ringi lõpp + ${ARTUR.way} min)? Pärast uudist: ${lateLine('parast')}. L/O (Liisi sünnipäev kell 19.00–22.00): kui jääd lõpuni, jõuad kell 22.20 (hilined 110 min); kui lähed kell 20.10 ära, jõuad kell 20.30.`,
   'Rollivahetus (Oleg): saab aidata alles kella 19-st, tal on auto, aga ta ei tõsta raskeid asju; küsib, mis korrusele.',
 ]);
 const helgi18 = block('018_t_helgi', 'text', 'white', '', {
@@ -921,7 +920,7 @@ const L20 = 'b1v7-020';
 const GIFT = 4; // my share of the joint birthday present for Kadri in February, the same for every branch
 const FEB_LESS = 30; // the news: only 30 € for free time in February
 // the ring's card B: the hall is closed 9.–22. February (2 of 4 lessons); make-up in March or money back for 2 lessons
-const HALL = { closed: '9.–22. veebruarini', lost: 2, of: 4, makeup: 'märtsis laupäeviti kell 12.00–13.30' };
+const HALL = { closed: '9.–22. veebruarini', lost: 2, of: 4, makeup: 'märtsis pühapäeviti kell 12.00–13.30' };
 const FEB = {
   D: { month: COURSES.D.month },
   'D paar': { month: pairPrice(COURSES.D.month) },
@@ -1013,9 +1012,9 @@ const calcHelp20 = help('020_p_help', [`D: 36 + ${GIFT}.`, `Alles jääb: ${FREE
 const call20 = stage(purpose(teach(block('020_p_call', 'infogap', 'white', 'g_use', {
   title: 'Küsi oma ringist, mis veebruaris muutub.',
   instruction: 'Kõne 3–4 minutit. Õpetaja annab ühele teist ringi kaardi B. Ära näita oma kaarti. Individuaaltunnis on õpetaja ringi juht. Seejärel vahetage rollid.',
-  roleA: 'Helista oma ringi juhile (kui ootad veebruarini: tantsukooli). Ütle, kes sa oled. Küsi: **millised tunnid jäävad ära**, **kas need tehakse järele ja millal**, **kas võib raha tagasi saada**, **mis ajaks tuleb otsustada**. Korda lõpus kokkulepet.',
-  roleB: `Sa oled ringi juht. Ütle ainult seda, mida küsitakse.\n\n**Kaart B. Tasulised ringid (tants, keraamika):** ruum on remondis ${HALL.closed}: veebruaris jääb ära ${HALL.lost} tundi ${HALL.of}-st. Need tehakse järele ${HALL.makeup}. Kes järele tulla ei saa, saab nende ${HALL.lost} tunni raha tagasi (pool kuutasust). Otsus tuleb teatada hiljemalt 6. veebruaril. Uued (kes alles alustavad) võivad alustada 23. veebruaril ja maksavad veebruari eest poole hinnast.\n\n**Raamatukogu vastus (kui helistaja käib raamatuklubis):** klubi on tasuta. Raamatukogu on 24. ja 25. veebruaril kinni, seepärast on veebruari teine kohtumine erandina neljapäeval, 26. veebruaril, kell 18.00. Midagi ära ei jää.\n\n**Rollivahetus:** nüüd helistab Kadri. Tema küsib, kas saab veebruaris tulla laupäeviti. Vastus: jah, laupäeva segarühmas on 3 vaba kohta.`,
-  foundPrompt: 'Mida sa teada said? (mis jääb ära, järeletegemine, raha tagasi, mis ajaks otsustada)',
+  roleA: 'Helista oma ringi juhile (kui ootad veebruarini: tantsukooli). Ütle, kes sa oled. Küsi: **millised tunnid jäävad ära**, **kas need tehakse järele ja millal**, **kas võib raha tagasi saada**, **mis ajaks tuleb otsustada**. Raamatuklubi puhul küsi, millal on järgmine kohtumine, ja kinnita, kas tuled. Korda lõpus kokkulepet.',
+  roleB: `Sa oled ringi juht. Ütle ainult seda, mida küsitakse.\n\n**Kaart B. Tasulised ringid (tants, keraamika):** ruum on remondis ${HALL.closed}: veebruaris jääb ära ${HALL.lost} tundi ${HALL.of}-st. Need tehakse järele ${HALL.makeup}. Kes järele tulla ei saa, saab nende ${HALL.lost} tunni raha tagasi (pool kuutasust). Otsus tuleb teatada hiljemalt 6. veebruaril. Uued saavad liituda alates 23. veebruarist; esimene teisipäevane tund on 24. veebruaril kell 18.30. Veebruari eest maksavad nad poole hinnast.\n\n**Raamatukogu vastus (kui helistaja käib raamatuklubis):** klubi on tasuta. Raamatukogu on 24. ja 25. veebruaril kinni, seepärast on veebruari teine kohtumine erandina neljapäeval, 26. veebruaril, kell 18.00. Midagi ära ei jää.\n\n**Rollivahetus:** nüüd helistab Kadri. Tema küsib, kas saab veebruaris tulla laupäeviti. Vastus: jah, laupäeva segarühmas on 3 vaba kohta.`,
+  foundPrompt: 'Mida sa teada said? (mis jääb ära, järeletegemine, raha tagasi, mis ajaks otsustada; raamatuklubi: järgmise kohtumise aeg)',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe ringi vastuseid töölehelt „Kodus”.',
 }), 'Мини-S2: ученик уточняет условие. Отработка или деньги назад и срок 6 февраля — только если спросил.'),
 'Infolünk: kuu plaani muutus selgub ainult küsides.'), 5, 30, 'Kasuta', 'plan');
@@ -1026,7 +1025,7 @@ const twist20 = block('020_p_twist', 'twist', 'white', 'g_read', {
   text: `Sinu pangakonto: jaanuaris kulus 10 € rohkem. Veebruaris on vaba aja jaoks ainult **${euro(FEB_LESS)}**, mitte ${euro(FREE_MONTH)}. Kas sinu plaan muutub?`,
 });
 const plan20 = purpose(B.planning('020_p_plan', 'Minu uus veebruar.',
-  'Paranda oma mustandit. Üks rida, üks vastus.', ['Kulu veebruaris kokku', 'Alles jääb', 'Mida jätan ära või lükkan edasi?', 'Mis kuupäeval ja mis kell ma nüüd ringi lähen?', 'Kuidas täidan oma lubaduse Marile, kui ta abi vajab?'], 1),
+  'Paranda oma mustandit. Üks rida, üks vastus. Kui sa Mariga asendamises kokku ei leppinud, kirjuta: „Me ei leppinud asendamises kokku.”', ['Kulu veebruaris kokku', 'Alles jääb', 'Mida jätan ära või lükkan edasi?', 'Mis kuupäeval ja mis kell ma nüüd ringi lähen?', 'Kuidas täidan oma lubaduse Marile, kui ta abi vajab?'], 1),
   'Õpilane muudab kuu plaani ringi info ja raha uudise järgi.');
 const defence20 = stage(purpose(teach({ ...B.speaking('020_p_defence', 'Kaitse oma plaani.',
   'Räägi 2–4 minutit, ilma paberita: mida teed veebruaris, palju see maksab, mis muutus ja miks sa nii otsustasid. Siis vasta õpetaja kahele küsimusele.',
@@ -1047,11 +1046,11 @@ const choice20 = purpose(block('020_p_choice', 'decision', 'blue', 'g_use', {
     { id: 'J', label: 'J · Teen tunnid märtsis järele' },
     { id: 'T', label: 'T · Võtan 2 tunni raha tagasi' },
     { id: 'P', label: 'P · Teen pausi / alustan hiljem' },
-    { id: 'R', label: 'R · Jätkan raamatuklubis (26. veebruaril kell 18.00)' },
+    { id: 'R', label: 'R · Jätkan raamatuklubis' },
     { id: 'V', label: 'V · Vahetan ringi või aja' },
   ],
   askBackup: true,
-  reasonPrompt: 'Kirjuta 2–3 lauset: mida teed, palju maksad ja mis ajaks pead seda teatama.',
+  reasonPrompt: 'Kirjuta 2–3 lauset: mida teed, palju maksad ja mis ajaks pead seda teatama. Raamatuklubi: mis kuupäeval ja mis kell tuled?',
   minWords: 20, carry: 'veebruar', carryLabel: 'Minu veebruar: ring ja raha',
 }), 'Iga haru on tehtav: järeletegemine, raha tagasi, paus või vahetus.');
 const crit20 = criteria('020_p_criteria', [
@@ -1061,10 +1060,10 @@ const crit20 = criteria('020_p_criteria', [
   { name: 'Keel', d0: 'Kaitse ja teade on raskesti arusaadavad.', d1: 'Arusaadav, aga ajad või vormid on sageli valed.', d2: 'Arusaadav; ajad (-ti / -l, hiljemalt), pean / saan ja ära jätma / edasi lükkama õigesti.' },
 ]);
 const desk20 = answersAtHome('020_t_desk', 'Ringi vastused ja võti', [
-  `Ruum on remondis ${HALL.closed}: ära jääb ${HALL.lost} tundi ${HALL.of}-st. Järeletegemine ${HALL.makeup}, või raha tagasi (pool kuutasust). Otsus hiljemalt 6. veebruaril. Uued alustavad 23. veebruaril poole hinnaga. Raamatuklubi: tasuta, teine kohtumine erandina neljapäeval, 26. veebruaril; midagi ära ei jää.`,
+  `Ruum on remondis ${HALL.closed}: ära jääb ${HALL.lost} tundi ${HALL.of}-st. Järeletegemine ${HALL.makeup}, või raha tagasi (pool kuutasust). Otsus hiljemalt 6. veebruaril. Uued saavad liituda alates 23. veebruarist, esimene tund 24. veebruaril kell 18.30, poole hinnaga. Raamatuklubi: tasuta, teine kohtumine erandina neljapäeval, 26. veebruaril; midagi ära ei jää.`,
   'Uudis (loe pärast kõnet): veebruaris on vaba aja jaoks ainult 30 €.',
   `Kulu veebruaris (ringi kuutasu + kingitus ${euro(GIFT)}): ${keyLine(ROWS20, 'cost', { scenario: 'tavaline' })}; alles ${FREE_MONTH}-st: ${keyLine(ROWS20, 'left', { scenario: 'tavaline' })}.`,
-  `Pärast uudist (${FEB_LESS} €): alles ${keyLine(ROWS20, 'left', { scenario: 'uudis' })}. Tasulised ringid, kui võtad 2 tunni raha tagasi: kulu ${keyLine(PAID20, 'cost', { scenario: 'tagasi' })}, alles ${keyLine(PAID20, 'left', { scenario: 'tagasi' })}. Paus: kulu ainult kingitus ${euro(GIFT)}. O alustab tantsukoolis 23. veebruaril poole hinnaga: ${euro(COURSES.D.month / 2)} + ${euro(GIFT)} = ${euro(COURSES.D.month / 2 + GIFT)}.`,
+  `Pärast uudist (${FEB_LESS} €): alles ${keyLine(ROWS20, 'left', { scenario: 'uudis' })}. Tasulised ringid, kui võtad 2 tunni raha tagasi: kulu ${keyLine(PAID20, 'cost', { scenario: 'tagasi' })}, alles ${keyLine(PAID20, 'left', { scenario: 'tagasi' })}. Paus: kulu ainult kingitus ${euro(GIFT)}. O: alates 23. veebruarist saab liituda, esimene teisipäevane tund on 24. veebruaril kell 18.30, poole hinnaga: ${euro(COURSES.D.month / 2)} + ${euro(GIFT)} = ${euro(COURSES.D.month / 2 + GIFT)}.`,
   'Kuulamine: 1 neljapäeval · 2 õhtuti iga poole tunni tagant · 3 vahetusjalanõud · 4 vabariigi aastapäev · 5 veebruari viimasel laupäeval. Lugemine: Oleg B · Helgi A · Kadri C · Mari B · Artur A.',
 ]);
 const survey20 = purpose(teach(B.examWriting('020_t_survey', 'Küsimustik: tagasiside huviringile.',
@@ -1098,8 +1097,8 @@ const TEACHER_PAGE_20 = {
   sources: [
     'Аудирование: 1 neljapäeval · 2 õhtuti iga poole tunni tagant · 3 vahetusjalanõud · 4 vabariigi aastapäev · 5 veebruari viimasel laupäeval. Чтение: Oleg B · Helgi A · Kadri C · Mari B · Artur A.',
     `Расчёт (40 €): расход ${keyLine(ROWS20, 'cost', { scenario: 'tavaline' })}; остаток ${keyLine(ROWS20, 'left', { scenario: 'tavaline' })}.`,
-    `После новости (30 €): остаток ${keyLine(ROWS20, 'left', { scenario: 'uudis' })} — D и «L (laupäev)» уходят в минус. С возвратом денег за 2 урока (половина месячной платы): расход ${keyLine(ROWS20, 'cost', { scenario: 'tagasi' })}, остаток ${keyLine(ROWS20, 'left', { scenario: 'tagasi' })}.`,
-    `Все ветки: J (отработка в марте) — платит полностью, нужно что-то убрать или занять у себя из марта; T (деньги назад) — в плюсе; P (пауза) — ${euro(GIFT)} (только подарок); V (поменять: суббота вдвоём 24 €, R бесплатно). Срок 6 февраля: в этот день ещё можно, 7-го — поздно. O: может начать 23 февраля за полцены. Любое обоснованное решение — 2 в «Otsus».`,
+    `После новости (30 €): остаток ${keyLine(ROWS20, 'left', { scenario: 'uudis' })} — D и «L (laupäev)» уходят в минус. Платные кружки с возвратом денег за 2 урока (половина месячной платы): расход ${keyLine(PAID20, 'cost', { scenario: 'tagasi' })}, остаток ${keyLine(PAID20, 'left', { scenario: 'tagasi' })}. R: расход ${euro(GIFT)}, остаток ${euro(FEB_LESS - GIFT)}.`,
+    `Все ветки: J (отработка в марте) — платит полностью, нужно что-то убрать или занять у себя из марта; T (деньги назад) — в плюсе; P (пауза) — ${euro(GIFT)} (только подарок); V (поменять: суббота вдвоём 24 €, R бесплатно). Срок 6 февраля (только платные кружки): в этот день ещё можно, 7-го — поздно. Отработка — в марте по воскресеньям 12.00–13.30, с субботней группой L не пересекается. R: возврата и срока нет; 2 в «Suhtlus» — уточнил дату и время (четверг 26.02, 18.00) и подтвердил, что придёт. O: присоединиться можно с 23 февраля (понедельник), первое занятие — вторник 24.02 в 18.30, за полцены: 18 € + 4 € = 22 €; открытый урок 28.02 — бесплатно, без записи. Любое обоснованное решение — 2 в «Otsus».`,
     'Защита: оценивать по критериям; «Suhtlus» — по звонку. Заметка Кадри: 4 пункта (что, когда, почему, что предлагаю).',
   ].join('\n'),
   groups: 'Пара: A звонит, B — руководитель кружка (карточка в ключе), потом смена ролей: Кадри. Защита — по одному перед учителем/группой. Группа: остальные задают по одному вопросу.',
