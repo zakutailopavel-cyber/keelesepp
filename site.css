@@ -517,3 +517,100 @@ header .login.reg{font-weight:700;color:var(--blue,#1f4fd8)}
 /* ET ↔ RU switch is a link on index + lasteklubi (2026-12-13): keep the link padded inside the phone menu too */
 .mnav .mbot .lang a{padding:8px 12px}
 html[lang=ru] .hero h1{margin-bottom:38px}
+
+/* ===== Design 2.0 prototype (ASTRA Design 2.0 §2–3): calmer hero, visible ET/RU on phones, B1 demo, compact steps ===== */
+.cta .btn-line.try{box-shadow:none;border-width:2px}
+.hero h1{font-size:clamp(44px,5.4vw,72px);line-height:1.02}
+.lead{line-height:1.5}
+/* demo: B1 step */
+.replies .b1go{background:var(--blue);color:#fff;border-color:var(--blue)}
+.replies a{display:inline-flex;align-items:center;min-height:44px}
+.b1pick{display:flex;gap:6px;flex-wrap:wrap}
+.b1write{display:grid;gap:8px;width:100%}
+.b1write label{font-size:14px;font-weight:600;display:grid;gap:6px}
+.b1write textarea{font:inherit;font-size:15px;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;resize:vertical;min-height:72px}
+.b1write textarea:focus-visible,.b1write button:focus-visible,.replies button:focus-visible,.replies a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.b1write button{justify-self:start;min-height:44px;padding:0 18px}
+.b1err{color:#b42318;font-size:14px;font-weight:600}
+.b1check{display:grid;gap:6px;font-size:14px;width:100%;border-top:1px solid var(--line);padding-top:10px}
+.b1check ul{list-style:none;display:grid;gap:2px}.b1check li label{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}
+.b1check input{width:18px;height:18px;accent-color:var(--blue)}
+.b1ex{background:var(--blue-s);border-radius:12px;padding:8px 12px;font-size:15px}
+.b1check small{color:var(--muted);font-size:13px}
+.b1acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* booking: the three steps as one quiet line instead of a separate section */
+.steps3{list-style:none;counter-reset:s;display:flex;flex-wrap:wrap;gap:6px 18px;margin:-6px 0 20px;font-size:15px;color:var(--muted)}
+.steps3 li{counter-increment:s;display:flex;gap:8px;align-items:baseline}
+.steps3 li:before{content:counter(s);font-weight:800;color:var(--blue)}
+.steps3 b{color:var(--ink)}
+@media(max-width:960px){
+ /* the ET/RU switch stays visible next to the menu */
+ header .lang{display:flex;margin-left:auto;font-size:12px}header .lang a,header .lang span{padding:6px 9px}
+ header .login{margin-left:0}header .wa-h{display:none}
+ .hero{padding:20px 0 40px}
+ .hero h1{font-size:42px;margin:14px 0 12px}
+ .kicker{font-size:13px;padding:4px 12px 4px 6px}
+ .lead{font-size:17px;margin-bottom:20px}
+ .cta{gap:10px}.cta .btn{flex:1 1 100%;justify-content:center}
+ .cta .hand{display:none}
+ .first-note{margin-top:10px}
+ .trust{margin-top:24px;gap:16px}
+ .mbar{bottom:calc(12px + env(safe-area-inset-bottom))}
+ body.typing .mbar{transform:translateY(140%);opacity:0;pointer-events:none}
+}
+@media(max-width:430px){header .login{display:none!important}}
+@media(prefers-reduced-motion:reduce){.m{animation:none}}
+.chat .msgs{max-height:230px;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth}
+@media(max-width:960px){.chat .msgs{max-height:300px}}
+.b1write button[type=submit]{background:var(--blue);color:#fff;border-color:var(--ink)}
+.book .steps3{color:#e3e8ff}.book .steps3 b,.book .steps3 li:before{color:#fff}
+
+/* Design 2.0 r2: 44 px tap targets in the header on phones */
+@media(max-width:960px){header .lang a,header .lang span{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}.burger{min-width:44px;min-height:44px}}
+
+/* Design 2.0 „C” (owner 2026-12-17): the school and its people — white card, illustration collage, the teachers block, a 30-second task */
+.hero-c{padding:28px 0 36px;background:var(--paper)}
+.hero-c:before{display:none}
+.hero-c .wrap{grid-template-columns:1fr 1.05fr;gap:24px;align-items:stretch}
+.hc-copy{background:#fff;border:1px solid var(--line);border-radius:28px;padding:40px;display:flex;flex-direction:column;justify-content:center}
+.hc-copy .kicker{align-self:flex-start}
+.hc-kick{font-size:21px;font-weight:700;margin:6px 0 10px}
+.hc-copy .trust{margin-top:20px}
+.hc-photos{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr;gap:12px;min-height:520px}
+.hc-photos figure{margin:0;border-radius:24px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.hc-photos img{width:100%;height:100%;object-fit:cover;object-position:30% 50%}
+.hc-big{grid-row:span 2}
+.hc-teach{background:var(--ink);color:#fff;border-radius:24px;padding:20px;display:grid;gap:12px;align-content:center}
+.hc-teach h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#b4c1ff;margin:0}
+.hc-teach p{display:flex;gap:12px;align-items:center;margin:0}
+.hc-teach i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-style:normal;font-weight:800}
+.hc-teach b{display:block;font-size:15px}.hc-teach small{font-size:13px;color:#c9cbd3}
+.hc-try{margin-top:18px;background:#fff;border:2px solid var(--ink);border-radius:24px;padding:18px 20px;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;box-shadow:0 5px 0 var(--ink)}
+.hc-try__tag{grid-column:1;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.hc-try__q{grid-column:2;font-size:18px;font-weight:700;margin:0}
+.hc-try__opts{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.hc-opt{font:600 16px Onest,system-ui,sans-serif;min-height:48px;padding:10px 16px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--ink);cursor:pointer}
+.hc-opt:hover{background:var(--blue-s)}
+.hc-opt.is-ok{background:var(--blue);color:#fff}
+.hc-opt.is-no{background:var(--blue-s);text-decoration:line-through}
+.hc-opt:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.hc-try__say{grid-column:1/-1;margin:4px 0 0;min-height:1.4em;font-weight:600}
+.hc-try__more{grid-column:1/-1;justify-self:start;color:var(--blue);font-weight:700}
+.hc-demo{padding:28px 0 8px}
+.hc-demo .demo{max-width:620px;margin:0 auto}
+@media(max-width:960px){
+ .hero-c{padding:8px 0 20px}
+ .hero-c .wrap{grid-template-columns:1fr;gap:12px}
+ .hc-copy{padding:22px 18px;border-radius:22px}
+ .hc-kick{font-size:18px}
+ .hc-photos{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;min-height:0}
+ .hc-big{grid-column:span 2;grid-row:auto;aspect-ratio:16/10}
+ .hc-photos figure:not(.hc-big){aspect-ratio:1/1}
+ .hc-try{grid-template-columns:1fr}
+ .hc-try__tag,.hc-try__q{grid-column:1}
+ .hc-opt{flex:1 1 100%;text-align:left}
+}
+@media(prefers-reduced-motion:reduce){.hc-opt{transition:none}}
+#proovi-kohe,#proovi{scroll-margin-top:84px}
+@media(min-width:961px){.hero-c h1{font-size:clamp(44px,4.4vw,62px)}.hc-copy{padding:32px 36px}.hc-photos{min-height:0}.hc-teach small{line-height:1.35}.hc-teach{gap:10px;padding:18px}}
+.hero-c .wrap.hc-trywrap{display:block}

@@ -1,3 +1,13 @@
+## 2026-12-17 — Avalik sait: Design 2.0 „C” avaleht (agent/design2-site)
+
+- Main: 814bb73. Omanik kinnitas 17.12 „sait C” (Astra soovitus: lühike pealkiri A-st, proovi-ülesanne B-st). Sait ei ole git'iga seotud — avaldamine vercel CLI-ga (`.vercelignore` valge nimekiri, lisatud `site-demo.js`).
+- Avaleht ET + RU: valge kaart (Laki 11b ja veebis, pealkiri, „Koos inimestega, kes on lähedal”, nupud, „Esimene tund alates 25 €”), illustratsioonide kollaaž, must plokk „Meie õpetajad” ainult ainetega (nimesid ja fotosid pole), 30-sekundiline B1 ülesanne kohe esimese ekraani all (`#proovi-kohe`, ei saada midagi), pikem demo (`#proovi`, B1 samm koos „sest” näidetega) eraldi plokis. Hinnad: esimene tund alates 25 €, KKK ja vormi juures tasemed alates 1.01.2027 (25/30/35 €). Menüüs „Hinnad / Цены”; telefonis ET/RU alati nähtaval.
+- Failid: `index.html`, `ru/index.html`, `site.css`, `site-demo.js` (uus), `.vercelignore`.
+- Tagasivõtt: eelmine production-deploy `keelesepp-90j7z8n4r-…vercel.app` (`vercel rollback` / `vercel promote`); failide koopia omaniku jagatud kaustas.
+- Kontroll: Playwright ET/RU × 390/1440 — vigu ja horisontaalset kerimist pole.
+- Teadaolev: tulemuste plokis on endiselt „98 % soovitavad” (allikas kontrollimata); päris fotod puuduvad.
+- Järgmine ohutu samm: päris fotod (inimeste nõusolekuga) illustratsioonide asemele.
+
 ## 2026-12-17 — Õppevara: piloodikursus ei lähe põhikursuse moodulite vahele (agent/library-course-order)
 
 - Main: fac8408. Omanik nägi B1 all: V7 „Iseseisev elu” → vana B1 „Mina, pere ja suhted” → V7 „Tervis ja heaolu” (sama moodulinumber). `libraryModel.js` sortLibrary 'toc': tasemel enne põhikursus, siis piloodikursus (`curriculumId` sisaldab pilot/v7).
