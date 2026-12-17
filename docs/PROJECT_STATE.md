@@ -1,3 +1,13 @@
+## 2026-12-18 — Sõnavararatas v1: andmed Macis, „Profiil” ja „Enne tundi” (agent/vocab-wheel)
+
+- Main: 5ab389e (18.12). Omanik kiitis maketi heaks („Делай”, koordinaatori kaudu); punane kiht „tahtis öelda, ei osanud” kavatsuste pangast lisatud ka maketti.
+- Mac (`tools/lesson-transcriber/`): `vocab-lexicon-build.py` → `vocabLexicon.json` (~850 lemmat), `vocab_wheel.py` (EstNLTK, profiil v2 filter, `unsure` ei loeta), `vocab-wheel.js` (vaikimisi kuivkäivitus, `--write` kirjutab ainult `learnerVocabWheel/{studentId}`), testid `vocabWheel.test.js`, `test_vocab_wheel.py`.
+- Reeglid: uus `learnerVocabWheel/{studentId}` — loeb ainult admin ja kaardi õpetaja (`staffCanAccessStudent`), kliendi kirjutamist pole.
+- CRM: `VocabWheelBlock.jsx`, `vocabWheel.js`, `useVocabWheel.js`, `vocabWheel.css`, teenus `learnerVocabWheel.js`; „Profiil” (pärast „Eesmärgid”) ja üks rida „Enne tundi” aknas. Labor: `/kokkuvote-lab.html` väljamõeldud rattaga.
+- Kontroll: vitest students + learner 81 faili / 652 testi läbi; eslint muudetud failides puhas; node --test vocabWheel.test.js 5/5; test_vocab_wheel.py 4/4; prod kuivkäivitus ühe õpilasega (ainult lugemine): 15 tundi, tase 95 %, teema 29 %, 18 kavatsust; ekraanipildid 1440 ja 390 px laboris (horisontaalset ülevoolu ja konsoolivigu pole).
+- Käsitsi väravad (omaniku otsene „jah”): reeglite deploy (enne kompileeritud suurus proovi projektis, ~249,7 KB / 256 KB) → DEPLOY_LEDGER → `node vocab-wheel.js --write` → alles siis PR-i ühendamine ja release. Öine käivitus Macis on veel lisamata.
+- Järgmine ohutu samm: omanik kinnitab reeglite deploy; seejärel kuivkäivitus kõigile ja `--write`.
+
 ## 2026-12-18 — Sõnavararatas: meetod ja makett (agent/vocab-wheel-doc)
 
 - Main: 0b6033d (18.12). Ainult dokumentatsioon, CRM-i koodi ei muudetud (liides alles pärast maketi „ok”).

@@ -4,7 +4,8 @@ Owner idea (2026-12-18): a heat map of the words a learner **says himself** in l
 Harno exam topics, rings = word levels A2 → C1. Colour = how often and how recently the words were said. Untouched or
 thin sectors are worked on in advance, so that the exam does not bring a topic the learner has never spoken about.
 
-Status: **mockup only, no CRM code.** By the owner's rule a UI is built only after its mockup is shown and approved.
+Status: mockup approved by the owner on 2026-12-18 („Делай”); version 1 is built (section 7). Production use waits for
+the rules deploy and the first data run (both on the owner's explicit yes).
 Mockup and screenshots (real data, learners replaced by codes, local folder, not in this repository):
 `Documents/Codex/2026-12-14/new-chat/vocab-wheel/` (`index.html`, `wheel-*-1440.png`, `wheel-*-390.png`, scripts
 `build.py`, `sectors.py`, `make_html.py`).
@@ -56,8 +57,10 @@ probleem …) — they carry no topic and are never put into a sector.
 - **Passive knowledge (outline, not speech):** lesson words of the learner's sheets that were opened in a lesson or done
   at home (`worksheetAssignments` + `lessonWords`) and the learner's „Minu sõnad” (`studentWords`), minus the words he
   already said. Shown as a dashed arc outside the sector and as dashed chips in the sector panel.
-- **„Wanted to say, could not”:** from the intent bank (`docs/INTENT_BANK.md`, branch agent/intent-bank-doc). It was
-  not ready on 2026-12-18, so the mockup only reserves the place.
+- **„Wanted to say, could not”:** from the intent bank (`docs/INTENT_BANK.md`): the kept records of the learner, shown as
+  red triangles on the sector's outer band and listed in its panel. Sector = nouns and verbs of the teacher's answer
+  (weight 2) and of the model sentence (weight 1); no topic word → counted in the centre as „teemata”. In the mockup 36
+  of 46 records got a sector.
 
 ## 3. Measures
 
@@ -131,3 +134,40 @@ What the wheels show (no sector is fully untouched for these three):
 
 Before building: measure the lexicon on more learners, add the missing topic words found in the samples, and for A1/A2
 wait for the ASR fixes (docs/ASR_ACCURACY_AUDIT_2026-12.md, items 2–3).
+
+## 7. Version 1 (agent/vocab-wheel)
+
+**Data on the Mac** (`tools/lesson-transcriber/`):
+
+- `vocab-lexicon-build.py` → `vocabLexicon.json` (lemma → sector, general words, seeded words; ~850 lemmas). Run again
+  after editing the seed or when the course lesson words change.
+- `vocab_wheel.py` (EstNLTK venv, imports `profile.py`): stdin = lessons (learner lines with `unsure` forms + worksheet
+  texts), passive lemmas, intents → stdout `{wheel}`. Tests: `test_vocab_wheel.py` (fictional).
+- `vocab-wheel.js`: reads production (analysed Estonian lessons with profile v2 of the last 90 days, ≥ 3 per learner;
+  sources via `lessonSources.js`; `studentWords`; lesson words of opened / done sheets; `INTENT_BANK=<path>`
+  optional) and, only with `--write`, sets `learnerVocabWheel/{studentId}`. Dry run by default (counts only). One range
+  query on `startedAt`, no new index. Tests: `vocabWheel.test.js` (in `npm test`).
+
+**Document** `learnerVocabWheel/{studentId}`: `{ studentId, subject, version, engine, lexicon, from, to, lessons, today,
+words: [{ w, s, l, n, last }] (≤ 600 sectored lemmas), general (count), unsure: [{ w, s }] (≤ 80), passive:
+[{ w, s, src: leht|harjuta }] (≤ 300), intents: [{ s, ru, et, date, conf, cefr }] (≤ 60), coverage, updatedAt }`. No
+names, no sentences of the learner. Written only by the Admin SDK.
+
+**Rules:** `match /learnerVocabWheel/{studentId} { allow read: if staffCanAccessStudent(studentId); }` — admin and the
+card's teachers; no client writes; the learner and the family never read it.
+
+**CRM:**
+
+- `services/firebase/learnerVocabWheel.js` (`get`, any error → null), `features/learner/useVocabWheel.js`.
+- `features/learner/vocabWheel.js` (pure view model: sectors, rings, recent ≤ 30 days / old, states none / thin / ok,
+  next sector = lowest weight with an unmet intent counting −3, `nextSectorLine`). Cell tone = Σ word weights / 10 (A2)
+  or / 5 (B1–C1), capped at 1 (the mockup divided by the lexicon size of the cell; the document does not carry it).
+- `features/learner/VocabWheelBlock.jsx` + `vocabWheel.css`: on „Profiil” (`KokkuvoteTab`, after „Eesmärgid”), the
+  wheel, the next sector, the sector panel (said recently / long ago / passive / wanted to say / unsure only) and all
+  sectors; narrow screens get short labels. Nothing shows when there is no document.
+- „Enne tundi” (the 30-second card before a lesson) gets one line: „Õhuke teema: <sector> — …”.
+- Lab: `/kokkuvote-lab.html` shows the block on a fictional wheel (`src/test/kokkuvoteLab/vocabWheelFixture.js`).
+
+**Order to go live** (memory „deploy before release”): rules deploy (`firebase deploy --only firestore:rules`, compiled
+size checked in the probe project first) → line in `docs/DEPLOY_LEDGER.md` → first run `node vocab-wheel.js` (dry run,
+then `--write`) → merge and release. Then a nightly run after the transcriber (to be added to the Mac schedule).

@@ -1865,6 +1865,11 @@ service cloud.firestore {
       allow update: if staffCanAccessStudent(resource.data.studentId) && obsValid(request.resource.data)
         && request.resource.data.studentId == resource.data.studentId && request.resource.data.createdByUid == resource.data.createdByUid;
     }
+    match /learnerVocabWheel/{studentId} {
+      // the vocabulary wheel (docs/VOCAB_WHEEL.md): written only by the Mac transcriber (Admin SDK); admin and the
+      // card's teachers read it — never the learner or the family
+      allow read: if staffCanAccessStudent(studentId);
+    }
     match /studentNotes/{noteId} {
       function studentNoteFieldsValid(data) {
         return data.text is string && data.text.size() <= 2000
