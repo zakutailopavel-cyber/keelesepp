@@ -1,3 +1,54 @@
+## 2026-12-18 — Kavatsuste panga markersõnad (agent/intent-markers)
+
+- `docs/INTENT_BANK.md`: uus jaotis „Markersõnad”. Kolm rühma (otsene „как будет / kuidas öelda”, unustamine / otsimine, kaudne kavatsus), välistused ja mida salvestada. Sagedused on panga esimesest proovist (216 kavatsust). Ainult dokumentatsioon.
+- Järgmine samm: tuvastamine Mac'i transkriberis nende markerite järgi (pärast ASR parandusi, agent/asr-weak-learners).
+
+## 2026-12-18 — Teaduslik alus, mõõdikute spetsifikatsioon ja piloodi hindamise protokoll (agent/research-basis)
+
+- Main: 0b6033d (18.12). Ainult dokumentatsioon, koodi ei muudetud; tootmisandmeid ei loetud ega kirjutatud; viidete kontroll: Crossref, OpenLibrary, ISCA/ACL arhiiv ja ülesandes lubatud Firecrawl otsing.
+- Uus `docs/RESEARCH_BASIS.md`: 15 nõutud tööd (Tarone, Færch & Kasper, Dörnyei & Scott, Schmidt, Schmidt & Frota, Swain, Swain & Lapkin, Laufer & Nation, Skehan, Housen & Kuiken, Kormos & Dénes, Segalowitz, de Jong jt, Larsen-Freeman, de Bot jt) DOI/ISBN-iga; mis on tõestatud, kuidas kasutame, mille poolest erineme; sarnased projektid (Cucchiarini jt, DigiTala, SpeechRater, TalkMoves, eesti laste kõne ASR, TalTech häälduse hindamine); „mida me ei tea”. Tarone 1977 algallikat ei leitud — viidatakse Tarone 1980-le.
+- Uus `docs/MEASURES_SPEC.md`: sujuvus (kõnetempo, artikulatsioonitempo, foneerimisaeg, MLR, pausid lause sees/piiril, täidetud pausid, parandused), keerukus (MLU, alistus, MATTR/MTLD lemmadel, sõnavara profiil), korrektsus (vigu / 100 sõna, veatud osalaused katvusega `unsure` järgi); võrdlus `profile.py`-ga. Sujuvust standardi järgi praegu arvutada ei saa: sõnade aega ei salvestata, `collapseRepeats` ja `mergeDialogue` kaotavad kordused ja lühikesed pausid.
+- Uus `docs/PILOT_EVALUATION_PROTOCOL.md`: paaris grupid, T0 / T1 / T2 (4 nädalat hiljem), kaks pimehindajat (ICC ≥ 0,75), eelregistreeritud lävendid, nõusolekud (alaealistel vanem + laps), ainult töötajad näevad, valimi piirid (8 paari → ainult d ≥ 1,5). Seotud `PEDAGOGY_PILOT.md`, `V7_PILOT_PACK.md`, `SYSTEM_AS_ASSET_PLAN.md` etapp 6-ga.
+- Lingid: `ADAPTIVE_LESSON_SYSTEM.md` (uus lõik), `LESSON_RECORDING.md` („Informatiivsed mõõdikud”).
+- Kontroll: kõik DOI-d avati Crossrefis (köide, number, leheküljed klapivad); teste ei käivitatud (ainult docs).
+- Lõpetamata: punkt 5 (puuduvad mõõdikud `profile.py`-sse, haru `agent/caf-measures`) ootab, kuni `agent/asr-weak-learners` on main'is (18.12 polnud sellel PR-i).
+- Järgmine ohutu samm: pärast `agent/asr-weak-learners` liitmist lisada `profile.py`-sse MATTR, alistus osalause kohta ja veatud osalaused (`info`, kaaluta, sünteetilised testid), transkriberisse sõnade ajad.
+## 2026-12-18 — Sõnavararatas: meetod ja makett (agent/vocab-wheel-doc)
+
+- Main: 0b6033d (18.12). Ainult dokumentatsioon, CRM-i koodi ei muudetud (liides alles pärast maketi „ok”).
+- Uus `docs/VOCAB_WHEEL.md`: õpilase enda kõne sõnad rattana — 14 sektorit (Harno 15 eksamiteemat, kaks paari liidetud, + töö ja avalik elu), ringid A2/B1/B2/C1 + „nimekirjast väljas”; andmed (`lessonRecordings`, profiil v2 lugemise/korduse filter, `unsure` ei loeta, EKI etLex tasemed, teemaleksikon tuumikloendist + kursuse tunnisõnadest), mõõdikud, piirangud, kuidas siduda „Profiili”, „Õpilane 30 sekundiga”, tunniplaani ja Harjutaga (Harjuta kordab ainult läbitut), nähtavus ainult töötajatele.
+- Makett päris andmetel (3 õpilast koodidega, 15.10–17.12) kohalikus kaustas `Documents/Codex/2026-12-14/new-chat/vocab-wheel/`, mitte repos. Prod ainult lugemine; kirjutamist, deploy'd ja tasulisi kutseid ei olnud.
+- Kattuvus: tase 93–95 % lemmadest, teema 29–31 % lemmadest (48–56 % nimisõnadest; ülejäänud valdavalt üldsõnad). B2-taseme õpilast ≥ 5 analüüsitud tunniga polnud; kavatsuste pank polnud valmis.
+- Kontroll: ainult dokumentatsioon, teste ei käivitatud.
+- Järgmine ohutu samm: omanik vaatab maketi; „ok” korral andmekiht Macis (`learnerVocabWheel`, ainult töötajatele) eraldi PR-is.
+## 2026-12-18 — „Kavatsuste pank” samm 1: mida õpilane tahab öelda, aga ei oska (agent/intent-bank-doc)
+
+- Main: `e21d688` (18.12). Ainult dokumentatsioon; koodi, reegleid ega prod-andmeid ei muudetud. Prod ainult loeti (firebase-admin), tasulisi väliskutseid ei olnud.
+- Uus `docs/INTENT_BANK.md`: idee (vene „как будет…” ja vene lause eesti ülesandes = õpilase aktiivne vajadus), eraldamise ja klassifitseerimise meetod (selged päringud + kaudsed, konstruktsioonikoodid, CEFR vs õpilase tase, kindlus), täpsuse piirid (ASR audit), nähtavus ainult töötajatele, plaan: Mac `analysis.intents[]` → õpetaja kinnitus → soojendus (`warmup.js`) → Harjuta kaardid kinnitatud lausetest → „õpilane 30 sekundiga” → hiljem reaalajas. Näited sünteetilised.
+- Viited: `docs/LESSON_RECORDING.md`, `docs/ADAPTIVE_LESSON_SYSTEM.md`.
+- Tulemus (15.10–17.12, 252 tundi): 216 kavatsust 27 õpilasel; 55 % sõnavara, 16 % tegusõna vormid, 88 % õpilase taseme piires; õpetaja andis eesti variandi 50 % juhtudest. Kaudsed (vene keelele üleminek) — nõrk signaal (24 / 109). Privaatne aruanne nimedega on omaniku kaustas, mitte repos.
+- Kursusekandidaadid (V7-s veel ei ole): muutumist väljendavad tegusõnad, olmelised ühendverbid, … eest / kohta / asemel, sama … kui, „selleks, et”.
+- Kontroll: ainult Markdown; teste ei käivitatud (koodi pole).
+- Järgmine ohutu samm: omanikule makett „Tahab öelda, aga ei oska” õpetaja tunnianalüüsis (kinnita / muuda / pole vaja), alles siis Mac-i eraldamine `analysis.intents`-isse.
+
+## 2026-12-17 — V7 A2→B1 kursuse kaart + moodul 4 „Vaba aeg ja kokkulepped” (agent/v7-b1-m04)
+
+- Main: 8abc730. Omanik 17.12: V7-s ainult A2→B1 (`b1v7`, moodulid 4+) ja B1→B2. Töö PLAYBOOKi järgi.
+- `docs/V7_B1_COURSE_MAP.md` (0.2, Astra „принят: да”): 18 moodulit / 90 tundi, iga mooduli lõpu tegevus, grammatikatelg, Harno täisvorming, vana `b1` taaskasutus; proovieksamid 060 / 080 / 089 (≥ 60 / 75 / 80 %), 4 oskuse kontroll 020 ja 040.
+- `admin/course/b1v7/module04.js` (registreeritud `courseModules.b1v7.js`): 016 „Laupäeva õhtu” (negotiate), 017 „Uus huviring” (Harno L1 automaatvastaja + S2 kõne, negotiate), 018 „Ma ei saa tulla” (W1 teade 4 punktiga, explain), 019 „Hoovitalgud” (S1b kokkulepe, negotiate), 020 „Minu kuu plaan” (kaitse + 4 oskuse kontroll, plan). Kõik võtme arvud `v7Keys.branchTable`-ist; otsuste ahel mooduli päises.
+- Heli: 5 häälsõnumit `tools/v7-audio/clips.mjs` → `public/audio/b1v7-016…019/`; kuulamisülesanded 017_d_machine, 020_d_listen `tools/listening-audio`. Pildid: `b1v7-016/twist-train.webp`, `b1v7-019/yard.webp`.
+- Kontroll: vitest worksheet-generator 2067/2067; `review.mjs` 15 lehte (ainult teadaolevad: valikunupud trükis eksamiplokkides, 018 Kodus lk 2 = sõnad + häälsõnum); didakt (2 vooru) ja Astra 3 vooru → „Модуль 4 принят: да” (18.12; 016 9, 017 9, 018 9, 019 9, 020 8).
+- Mootori märkused (ei muudetud, ühised plokid): uudis ja kaart B on õpetaja 1000 px ekraanil kohe lahti; `twist` lockText telefonis 11,3 px; tühi viimane A4 lehekülg mõnel lehel.
+- Järgmine ohutu samm: luua tunnid `v7-lessons-create-mod.cjs`-ga ja avaldada Õppevarasse uue kuupäevaga; siis moodul 5 (021–025).
+## 2026-12-18 — Dokumentatsioon: transkriptsiooni audit, „süsteem kui vara” plaan, prod-andmete parandused (agent/docs-1218)
+
+- Main: värske origin/main 18.12. Ainult dokumentatsioon, koodi ei muudetud.
+- Uus `docs/ASR_ACCURACY_AUDIT_2026-12.md`: kuidas tunnisalvestus tekstiks muutub ja mida õpetaja näeb; 24 fragmendi korduskäivitus (B1 ≈ 9 %, A2 ≈ 35 %, A1 ≈ 57 % sõnu muutub); TalTech mudel õpilase vigu peaaegu ei „paranda”; riskid (lühikesed VAD-tükid, valevead, segakeelsed laused vene mudelis, õpetaja ei saa rida kuulata/parandada); top-5 parandust. Tõeline täpsus vajab inimmärgendust (kohalik kontrollileht, mitte repos).
+- Uus `docs/SYSTEM_AS_ASSET_PLAN.md`: omaniku strateegia „kooli vara on süsteem, mitte õpetajad”; augud, ühendatud plaan Astraga (etapid 0–10), maketid. Etapp 1 „Tund praegu” on main'is (PR 1785).
+- Prod-andmed 18.12 omaniku loal (skriptid `~/.keelesepp-helpers/`, varukoopiad enne kirjutamist): üks mitte-tunni salvestus (privaatne vestlus, õpilase rada puudus) kustutatud koos heli ja `petLessonStats`-iga; 9 õpilase kaardil parandatud tase/eesmärk/klass vastavalt tundide analüüsile (sh kursuse kirjete tase). Arved ja paketid puutumata. Taseme muutus mõjutab 2027 hinnarühma pakkumist.
+- Töös: ASR parandused 1–3 (agent/asr-weak-learners), „kavatsuste pank” vene „kuidas on…” lausetest (agent/intent-bank-doc, `docs/INTENT_BANK.md`).
+- Järgmine samm: omanik märgendab kontrollilehe → tõeline täpsus tasemete kaupa.
+
 ## 2026-12-17 — V7 B1 002–015 kolmas ring (agent/v7-quality-8, PR 1774)
 
 - Ühised parandused `b1v7/finish.js` (`finishV7`, kutsutakse iga mooduli lõpus): vastuste plokk „Kodus” lehe lõppu pealkirjaga „loe alles pärast tundi”, kriteerium „Uus info” üldise tekstiga, riba enne kriteeriume, planning ≥ 2 rida, „peast” meenutusele rida „mida parandasin”, häälsõnumile väli „Mida kuulsid?”, Abi trükis.

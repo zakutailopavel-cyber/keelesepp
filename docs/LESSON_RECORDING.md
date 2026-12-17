@@ -564,6 +564,9 @@ Re-run: `python3 tools/speech-calibration/evkk.py download`, then
 
 ## Informatiivsed mõõdikud (kaalu pole) (2026-12-09)
 
+> Research basis and the standard CAF measures this profile lacks (fluency, MATTR, error-free clauses): `docs/RESEARCH_BASIS.md`,
+> `docs/MEASURES_SPEC.md`; evaluating the system against ordinary lessons: `docs/PILOT_EVALUATION_PROTOCOL.md`.
+
 Owner 2026-12-09 („yes” to the next step of the research arendaja 2026-12-09 23:04): `profile.py` now also records three
 measures that may separate B2 speech from B1+, **without any weight in the level**. They live in
 `analysis.profile.info`, are optional, and change nothing else:
@@ -775,3 +778,7 @@ not overwritten, three attempts at most).
 
 See `tools/lesson-transcriber/README.md`: the owner saves the service account key, then runs
 `tools/lesson-transcriber/install-mac.sh` once (Homebrew tools, models ~3.2 GB, `npm install`, launchd agent).
+
+
+Vaata ka: [ASR_ACCURACY_AUDIT_2026-12.md](ASR_ACCURACY_AUDIT_2026-12.md) — täpsuse audit 12/2026.
+Vaata ka: [INTENT_BANK.md](INTENT_BANK.md) — „банк намерений”: русские «как будет…» и ответ учителя из расшифровки (метод, видимость только сотрудникам, план встраивания).
