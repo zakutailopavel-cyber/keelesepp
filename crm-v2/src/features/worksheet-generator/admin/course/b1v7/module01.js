@@ -31,7 +31,7 @@ const OFFERS = [
   {
     id: 'A', rent: 480, extra: 100, deposit: 480, minutes: 10, mode: 'walk',
     title: '1-toaline korter kesklinnas', address: 'Kesklinn, Tartu maantee',
-    facts: [['Tube', '1'], ['Pind', '31 m²'], ['Korrus', '3/5'], ['Vaba alates', '1. septembrist']],
+    facts: [{ label: 'Tube', value: '1' }, { label: 'Pind', value: '31 m²' }, { label: 'Korrus', value: '3/5' }, { label: 'Vaba alates', value: '1. septembrist' }],
     tags: ['Mööbliga', 'Lemmikloomad: ei', 'Akna all tramm'],
     text: 'Remonditud korter vanas majas. Suured aknad ja kõrged laed. Akna all sõidab tramm, poed ja kohvikud on kohe kõrval.',
     contact: 'Omanik Liis', posted: '2 päeva tagasi', file: 'a.webp',
@@ -40,7 +40,7 @@ const OFFERS = [
   {
     id: 'B', rent: 390, extra: 120, deposit: 390, minutes: 30, mode: 'bus',
     title: '2-toaline korter Mustamäel', address: 'Mustamäe, Ehitajate tee',
-    facts: [['Tube', '2'], ['Pind', '46 m²'], ['Korrus', '4/9, lift'], ['Vaba alates', '1. septembrist']],
+    facts: [{ label: 'Tube', value: '2' }, { label: 'Pind', value: '46 m²' }, { label: 'Korrus', value: '4/9, lift' }, { label: 'Vaba alates', value: '1. septembrist' }],
     tags: ['Rõduga', 'Lemmikloomad: lubatud', 'Mööbliga'],
     text: 'Soe ja valge korter rohelises kvartalis. Akna all kased, lähedal pood ja park. Bussipeatus on 3 minuti kaugusel.',
     contact: 'Omanik Margus', posted: 'eile', file: 'b.webp',
@@ -49,7 +49,7 @@ const OFFERS = [
   {
     id: 'C', rent: 300, extra: 80, deposit: 300, minutes: 25, mode: 'bus',
     title: 'Tuba ühiskorteris', address: 'Mustamäe, Sõpruse puiestee',
-    facts: [['Tuba', '14 m²'], ['Korrus', '2/5'], ['Elanikke', '3'], ['Vaba alates', '25. augustist']],
+    facts: [{ label: 'Tuba', value: '14 m²' }, { label: 'Korrus', value: '2/5' }, { label: 'Elanikke', value: '3' }, { label: 'Vaba alates', value: '25. augustist' }],
     tags: ['Köök ja vannituba ühised', 'Lemmikloomad: ei', 'Internet hinnas'],
     text: 'Korteris elab veel kaks tudengit. Päeval on kodus vaikne, sest naabrid on ülikoolis. Kööki ja vannituba jagate kolmekesi.',
     contact: 'Üürileandja Helen', posted: '5 päeva tagasi', file: 'c.webp',
@@ -66,7 +66,7 @@ const listings = block('002_d_ads', 'listings', 'white', 'g_read', {
   tag: 'Õppematerjal: kuulutused on väljamõeldud.',
   items: OFFERS.map((o) => ({
     id: o.id, photo: { src: `${ART}/${o.file}`, alt: o.alt }, price: o.rent, priceUnit: '€ / kuus', title: o.title, address: `Tallinn, ${o.address}`,
-    facts: o.facts, costs: [['Kõrvalkulud', `~${o.extra} € kuus`], ['Tagatisraha', `${o.deposit} € (üks kord)`], ['Vahendustasu', 'puudub']],
+    facts: o.facts, costs: [{ label: 'Kõrvalkulud', value: `~${o.extra} € kuus` }, { label: 'Tagatisraha', value: `${o.deposit} € (üks kord)` }, { label: 'Vahendustasu', value: 'puudub' }],
     tags: o.tags, text: o.text, contact: o.contact, posted: o.posted,
   })),
 });
