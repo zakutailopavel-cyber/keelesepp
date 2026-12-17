@@ -2,6 +2,14 @@
 
 - Main: fac8408. Omanik nägi B1 all: V7 „Iseseisev elu” → vana B1 „Mina, pere ja suhted” → V7 „Tervis ja heaolu” (sama moodulinumber). `libraryModel.js` sortLibrary 'toc': tasemel enne põhikursus, siis piloodikursus (`curriculumId` sisaldab pilot/v7).
 - Kontroll: vitest src/features/library 56/56 (uus test segakursustega).
+## 2026-12-17 — Design 2.0 „B”: õpilase avaleht (agent/design2-kabinet)
+
+- Main: f600261. Omanik kinnitas 17.12 kujunduse „kabinet B” (Astra soovitus). Sinised lemmikud tühistas omanik samal päeval („tahan elavamat lemmikut, värvid tagasi”) — `petArt.js` on nagu main'is. Prototüüp: `proto/design2` (ainult lokaalne).
+- Avaleht: lemmik ja järgmine samm on üks kaart (must kontuur, sinine 3D nupp „Alusta”, „5 sõna ja laused”); selle all õpetaja viimane kommentaar (14 päeva, ainult ülevaadatud tööst, sama tekst, mida õpilane näeb töö juures — uut infot ei avata). Plokk „Praegu õpid”: teema, eesmärk, „Tegid ära: … · õpetaja vaatas töö üle” — töö seotakse ainult ülesande id järgi (mitte pealkirja), õpetaja hinne on tähtsam kui protsent (2 + 80 % ei loe); V7 „Meenuta” vihje vahele jäänud tunni jaoks. Alanud tund: „Tund käib praegu · Sisene tundi”. Nädala tühjad päevad nähtava kontuuriga.
+- Failid: `features/students/{StudentDashboardPage.jsx,topicNow.js(+test),nextStep.js,studentHome.css,StudentDashboardPage.test.jsx}`, `test/tasksLab/main.jsx` (vaated `lemmik`, `&kind=`, `&tund=`, `&viga=`, `&v7=`).
+- Kontroll: vitest students + pet 65 faili / 563 testi läbi; Playwright 390/1440 (avaleht, tund käib, uus, viga, V7, Lemmik × 4 liiki): vigu ja horisontaalset kerimist pole.
+- Andmed, reeglid, functions: ei muutunud.
+- Järgmine ohutu samm: „elavam lemmik” (animatsioon, emotsioonid; omaniku värvid) eraldi ülesandena, enne näidis omanikule.
 ## 2026-12-17 — Parandus: V7 tunni 2 lehte ei saanud õpilasele määrata (agent/v7-nested-arrays)
 
 - Main: fac8408. Viga: „Määra” → „Nested arrays are not supported” (b1v7-002 Avasta). Põhjus: kuulutuste `facts` / `costs` olid paarid `[['Tube','1']]`, Firestore ei salvesta massiivi massiivis. Nüüd `{ label, value }`; `v7.jsx` loeb mõlemat kuju.
