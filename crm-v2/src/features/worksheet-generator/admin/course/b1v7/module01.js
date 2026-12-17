@@ -316,10 +316,10 @@ const voiceChat = (id, name, initials, audio, seconds, transcript, listenFor) =>
   people: [{ id: 'x', name, initials }],
   messages: [{ from: 'x', text: '', time: '19:40', audio: { src: `${AUDIO1}/${audio}`, seconds }, transcript }],
 }, 'half');
-const mariChat = voiceChat('001_d_mari', 'Mari', 'M', 'mari-1.mp3', 13, MARI_1, 'Mis on Marile tähtis? Mis teda ei sega?');
+const mariChat = voiceChat('001_d_mari', 'Mari', 'M', 'mari-1.mp3', 13, MARI_1, 'Mida Mari pärast tööd soovib? Mis on talle kodus eriti tähtis?');
 const arturChat = voiceChat('001_d_artur', 'Artur', 'A', 'artur-1.mp3', 12, ARTUR_1, 'Mis on Arturile tähtis? Mis teda ei sega?');
 const whoFits = purpose(B.planning('001_d_who', 'Kellele mis sobib?',
-  'Kumb linnaosa sobib Marile, kumb Arturile? Kirjuta linnaosa ja üks põhjus kaardilt või fotolt.', ['Mari: …, sest …', 'Artur: …, sest …'], 1),
+  'Kumb linnaosa sobib Marile, kumb Arturile? Nimeta soov häälsõnumist, fakt kaardilt või fotolt ja mida on veel vaja teada saada.', ['Mari: …, sest …', 'Artur: …, sest …'], 1),
   'Õpilane seob kuuldud soovid kaardi ja fotode faktidega — see on tema enda valiku proov.');
 const whoHelp = block('001_d_whohelp', 'hints', 'white', '', {
   title: 'Abi, kui vaja.',
@@ -328,10 +328,10 @@ const whoHelp = block('001_d_whohelp', 'hints', 'white', '', {
 const notice1 = block('001_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Leia vahe.',
   lines: [
-    '1) **Kus** sa elad? — Ma elan Mustamä**el**. / kesklinna**s**',
-    '2) **Kuhu** sa kolid? — Ma kolin Mustamä**ele**. / kesklinna',
-    '3) **Kust** sa sõidad? — Ma sõidan Mustamä**elt** kursusele. / kesklinna**st**',
-    'Mis küsimusele vastab -l, -le, -lt? Miks on kesklinnas, aga Mustamäel?',
+    '1) **Kus** sa elad? — Ma elan Mustamäe**l**. / kesklinna**s**',
+    '2) **Kuhu** sa kolid? — Ma kolin Mustamäe**le**. / kesklinna',
+    '3) **Kust** sa sõidad? — Ma sõidan Mustamäe**lt** kursusele. / kesklinna**st**',
+    'Millisele küsimusele vastab iga lõpp: -l, -le või -lt? Miks on kesklinnas, aga Mustamäel?',
   ].join('\n'),
 }, 'half');
 const rule1 = block('001_d_rule', 'hints', 'white', '', {
@@ -342,7 +342,7 @@ const rule1 = block('001_d_rule', 'hints', 'white', '', {
     'Vene keeles: *где · куда · откуда*',
   ],
 }, 'half');
-const mine1 = purpose(B.planning('001_d_mine', 'Minu laused.', 'Kirjuta kaks lauset oma kolimise kohta: kust sa kolid ja kuhu tahaksid kolida.', ['Ma kolin …-st / -lt …', 'Ma tahaksin elada …-s / -l, sest …'], 1),
+const mine1 = purpose(B.planning('001_d_mine', 'Minu laused.', 'Kirjuta kaks lauset oma kolimise kohta: kust sa kolid ja kuhu tahaksid kolida.', ['Ma kolin …-st / -lt …', 'Ma tahaksin kolida …-sse / -le, sest …'], 1),
   'Õpilane kasutab kus/kuhu/kust kohe oma loo kohta.');
 
 const firstThought = purpose(B.planning('001_d_first', 'Esimene mõte.',
@@ -355,37 +355,46 @@ const questions1 = purpose(teach(B.planning('001_p_questions', 'Küsimused paari
   ['Kus …?', 'Kuhu …?', 'Kust …?', 'Mis on sulle …?'], 1), 'Один на один: ученик пишет вопросы для вас.'), 'Õpilane valmistab ette oma küsimused paarilisele: nendega selgitab ta intervjuus välja paarilise tingimused.');
 const qHelp1 = block('001_p_qhelp', 'hints', 'white', '', {
   title: 'Abi, kui vaja.',
-  steps: ['Mõtle: töö, kursus, raha, vaikus, loomad, sõit.', 'Näide: „Kust sa hommikul tööle sõidad?”', '„Kui palju saad kuus üüri eest maksta?”'],
+  steps: ['Mõtle: töö, kursus, raha, vaikus, loomad, sõit.', 'Näide: „Kus sa praegu elad?”, „Kust sa hommikul tööle sõidad?”', '„Kui palju saad kuus üüri eest maksta?”, „Kui kaua võid sõita?”'],
 });
 const interview = stage(purpose(teach({ ...B.speaking('001_p_interview', 'Intervjueeri paarilist.',
-  'Rääkige paarides. Individuaaltunnis on sinu paariline õpetaja. Küsi paarilise kolm tingimust ja täpsusta: kui kaua? kui palju? miks? Siis vahetage.',
-  ['Kus sa praegu elad?', 'Mis on sulle kodus tähtis?', 'Kui kaua võid sõita?', 'Kui palju saad maksta?'], [120, 240],
+  'Rääkige paarides. Individuaaltunnis on sinu paariline õpetaja. Uuri välja, millised kolm tingimust on paarilisele tähtsad. Kasuta oma nelja küsimust ja esita täpsustavaid küsimusi. Seejärel vahetage rollid.',
+  ['Minu neli küsimust (ülesanne 1)', 'Täpsusta: kui kaua? kui palju? miks?'], [120, 240],
   ['Mulle on tähtis, et …', 'Kas see tähendab, et …?', 'Kui kaua …?', 'Miks see sulle tähtis on?']), inLesson: true },
 'Один на один: вы — партнёр с ДРУГИМИ условиями (работа в Ülemiste, кошка, ≤450 €). Отвечайте только на заданные вопросы.'),
 'Infolünk: paarilise tingimused selguvad ainult küsides.'), 5, 30, 'Kasuta', 'advise');
-const partner = purpose(teach(B.planning('001_p_partner', 'Paarilise tingimused.', 'Kirjuta paarilise kolm tingimust ühe lausega igaüks.', ['1', '2', '3'], 1), 'Один на один: ученик записывает ваши условия.'),
+const partner = purpose(teach(B.planning('001_p_partner', 'Paarilise tingimused.', 'Pane kirja paarilise kolm tingimust. Kirjuta iga tingimuse kohta üks lause.', ['1', '2', '3'], 1), 'Один на один: ученик записывает ваши условия.'),
   'Õpilane talletab kuuldu: sellest sõltub soovitus.');
 const advise = purpose(teach(block('001_p_advise', 'decision', 'blue', 'g_use', {
   title: 'Soovita paarilisele.',
   instruction: 'Millise linnaosa soovitad paarilisele? Ütle see talle ja kirjuta üles.',
   options: [{ id: 'K', label: 'K · Kesklinn' }, { id: 'M', label: 'M · Mustamäe' }],
   askBackup: false,
-  reasonPrompt: 'Kirjuta 2–3 lauset: mis sobib, mis ei sobi. Kasuta tema tingimusi.',
+  reasonPrompt: 'Kirjuta 2–3 lauset: mis sobib, mis ei sobi? Mis on lähedal ja mis jääb kaugele? Kasuta tema tingimusi.',
   minWords: 20,
   carry: '',
 }), 'Один на один: ученик советует район вам.'), 'Soovitus põhineb paarilise tingimustel, mitte õpilase omadel.');
+const myFirst = purpose(block('001_p_first', 'decision', 'blue', 'g_use', {
+  title: 'Minu esimene valik.',
+  instruction: 'Millise linnaosa valid endale? Kui palju raha tahad pärast kolimist alles jätta?',
+  options: [{ id: 'K', label: 'K · Kesklinn' }, { id: 'M', label: 'M · Mustamäe' }],
+  askBackup: false,
+  reasonPrompt: 'Kirjuta 2–3 lauset: miks see linnaosa ja mitu eurot jätad alles (esimene makse = üür + tagatisraha).',
+  minWords: 20,
+  carry: '',
+}), 'Õpilase enda otsus enne uudist — pärast uudist on näha, kas see peab vastu.');
 const momTwist = block('001_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Ema kirjutas.',
-  lockText: 'Ava alles pärast soovitust paarilisele.',
+  lockText: 'Ava alles pärast oma esimest valikut.',
   from: 'Ema',
-  text: '„Kallis, vabandust! Septembris ei saa me sulle 300 eurot anda. Kolimiseks on sul **1 200 €**, mitte 1 500 €.” Mõtle: kolimise päeval maksad esimese kuu üüri ja tagatisraha (umbes sama palju kui üür).',
+  text: '„Kallis, vabandust! Septembris ei saa me sulle 300 eurot anda.” Kolimiseks on sul nüüd **1 200 €**, mitte 1 500 €. Kolimise päeval maksad esimese kuu üüri ja tagatisraha (umbes sama palju kui üür).',
 });
 const myDistrict = purpose(block('001_p_district', 'decision', 'blue', 'g_use', {
   title: 'Minu linnaosa.',
-  instruction: 'Arvesta ema uudisega. Kuhu sina kolid?',
+  instruction: 'Arvesta ema uudisega. Paberil: kuula õpetajat ja kirjuta uus summa üles.',
   options: [{ id: 'K', label: 'K · Kesklinn' }, { id: 'M', label: 'M · Mustamäe' }, { id: '?', label: '? · Ei tea veel — vajan rohkem infot' }],
   askBackup: false,
-  reasonPrompt: 'Kirjuta 2–3 lauset: „Kui …, siis …”. Mis muutus pärast uudist?',
+  reasonPrompt: 'Kui palju jääb sul nüüd alles? Kas jääd oma valiku juurde või muudad seda? Miks? Kasuta „Kui …, siis …”.',
   minWords: 20,
   carry: 'linnaosa',
   carryLabel: 'Minu linnaosa → tund 2',
@@ -415,12 +424,12 @@ const criteria1 = purpose(block('001_p_criteria', 'criteria', 'sky', '', {
     { name: 'Tingimused', d0: 'Tingimusi ei ole.', d1: 'Tingimused on üldised („hea”, „odav”).', d2: 'Tingimusi saab kontrollida (aeg, raha, vaikus) ja igaühel on põhjus.' },
     { name: 'Uus info', d0: 'Ma ei arvestanud uudisega.', d1: 'Nimetasin uudist, aga ei selgitanud selle mõju.', d2: 'Selgitasin, kuidas uudis minu valikut mõjutas.' },
     { name: 'Suhtlus', d0: 'Ei küsinud ega vastanud.', d1: 'Küsisin, aga ei täpsustanud.', d2: 'Küsisin täpsustavaid küsimusi ja soovitasin paarilise tingimuste põhjal.' },
-    { name: 'Keel', d0: 'kus/kuhu/kust vormid on valed.', d1: 'Üks vorm on õige.', d2: 'Kasutan kus-, kuhu- ja kust-vormi õigesti (-s/-sse/-st, -l/-le/-lt).' },
+    { name: 'Keel', d0: 'kus/kuhu/kust vormid on valed.', d1: 'Üks või kaks vormi kolmest on õiged.', d2: 'Kasutan kus-, kuhu- ja kust-vormi õigesti (-s/-sse/-st, -l/-le/-lt).' },
   ],
 }), 'Õpilane hindab end samade kriteeriumide järgi nagu õpetaja.');
 
 // sheet 3: the final conditions card (lesson 2 asks for it from memory) and a message to Kadri (she answers in lesson 2)
-const conditions = purpose(B.planning('001_t_conditions', 'Minu kolm tingimust.',
+const conditions = purpose(B.planning('001_p_conditions', 'Minu kolm tingimust.',
   'Kirjuta oma kolm lõplikku tingimust: igaühes number või aeg ja põhjus („…, sest …”). Tunnis 2 pead neid meenutama ilma vihjeta.',
   ['Tingimus 1', 'Tingimus 2', 'Tingimus 3'], 1), 'Kaart „Minu kolm tingimust” on tunni 2 sisend.');
 const kadriFirst = purpose(block('001_t_kadri', 'chat', 'white', 'g_use', {
@@ -431,13 +440,17 @@ const kadriFirst = purpose(block('001_t_kadri', 'chat', 'white', 'g_use', {
     { from: 'kadri', text: 'Kuulsin, et kolid Tallinnasse! 🎉 Ma elasin kaks aastat Mustamäel ja tunnen kesklinna ka hästi.', time: '21:02' },
     { from: 'kadri', text: 'Kui on küsimusi, küsi julgelt!', time: '21:02' },
   ],
-  replyPrompt: 'Vasta Kadrile 40–60 sõnaga: kuhu sa kolid ja miks, mis on sulle tähtis ja kaks küsimust linnaosa kohta. Kadri vastab sulle tunnis 2.',
+  replyPrompt: 'Vasta Kadrile 40–60 sõnaga: kuhu sa kolid ja miks, sinu kolm tingimust (kaart „Minu kolm tingimust”) ja kaks küsimust linnaosa kohta. Kadri vastab sulle tunnis 2.',
   minWords: 40,
 }), 'Õpilase küsimused Kadrile — tunnis 2 vastab Kadri häälsõnumiga.');
 const kadriHelp = block('001_t_kadrihelp', 'hints', 'white', '', {
   title: 'Abi, kui vaja.',
   steps: ['Mida sa ei tea? Bussid hommikul, vaikus, poed, naabrid.', 'Küsimus: „Kas Mustamäel on …?”, „Kui kaua sõidab buss …?”'],
 });
+const mariVoice = purpose({ ...B.speaking('001_t_mari', 'Häälsõnum Marile.',
+  'Mari küsis: „Kas sa tead, kus Tallinnas on rahulik?” Salvesta talle vastus: kuhu soovitad kolida, miks ja mida ta peaks veel küsima.',
+  ['Kuhu?', 'Miks?', 'Mida veel küsida?'], [60, 120], ['Sulle sobiks …, sest …', 'Mustamäel / kesklinnas on …', 'Küsi ka, kas …']) },
+'Kodune ülekanne: sama küsimus, teine inimene — õpilane kasutab tunnis kuuldud fakte ja kus/kuhu/kust-vorme.');
 const harjuta1 = block('001_t_harjuta', 'tip', 'white', '', {
   title: 'Harjuta 10 minutit.',
   text: 'Ava „Harjuta”: tänased sõnad ja kus/kuhu/kust (Mustamäel, Mustamäele, Mustamäelt). Harjutus kordab ainult seda, mida tunnis tegid.',
@@ -458,11 +471,11 @@ const TEACHER_PAGE_1 = {
     '7–22: Avasta — карта двух районов, два фото с фактами, голосовые Мари и Артура (задание «Kuula ja leia» до прослушивания) → «Kellele mis sobib?».',
     '22–30: Märka — три пары «kus/kuhu/kust»: ученик сам называет разницу; правило и русский — по кнопке; две свои фразы.',
     '30–42: Harjuta — четыре вопроса партнёру с kus/kuhu/kust и «Mis on sulle tähtis?».',
-    '42–72: Kasuta — интервью по 2 минуты и смена ролей → условия партнёра письменно → совет району → новость от мамы (1 200 вместо 1 500 €) → свой район «Kui …, siis …».',
+    '42–72: Kasuta — интервью по 2 минуты и смена ролей → условия партнёра письменно → совет району → свой первый выбор + резерв → новость мамы (1 200 вместо 1 500 €) → остаток и решение «Kui …, siis …».',
     '72–80: Analüüsi — какое условие можно проверить (число + причина) → ученик улучшает одно своё.',
-    '80–90: Kontrolli — Олег, 2 минуты без бумаги → самооценка 0/1/2/«pole andmeid». Дом: лист 3.',
+    '80–90: Kontrolli — Олег, 2 минуты без бумаги → карточка «Minu kolm tingimust» → самооценка 0/1/2/«pole andmeid». Дом: лист 3 (письмо Кадри).',
   ],
-  sources: 'Правильного района нет. Мари (вечером домой быстро, тихая комната): быстрее — Kesklinn (10 мин пешком), тише — Mustamäe; засчитывается любой выбор, если назван компромисс. Артур (собака, прогулки, длинная дорога не мешает): Mustamäe (лес, зелень). Новость: на переезд 1 200 € — в Kesklinn первый платёж ~960–1 000 € (останется ~200 €), в Mustamäe ~780 € или комната ~600 €. Олег (дети в школе в Mustamäe, работа в центре до 22, без машины): Mustamäe — ради детей, минус — поздняя дорога домой; Kesklinn — дорога детей каждый день. Сильный ответ называет минус.',
+  sources: 'Правильного района нет. Мари (после вечерней работы быстро домой, тихая комната): где она работает — неизвестно, это ученик должен назвать как «что ещё узнать»; тише — Mustamäe; засчитывается любой выбор с желанием из записи, фактом с карты/фото и открытым вопросом. Оба могут выбрать Mustamäe. Артур (собака, прогулки, длинная дорога не мешает): Mustamäe (лес, зелень). Свой выбор до новости: район + сколько оставить после переезда. Новость: 1 200 € вместо 1 500 €. Первый платёж (аренда + залог = аренда): Kesklinn 960–1 040 € → остаток 160–240 €; Mustamäe квартира 780–840 € → 360–420 €, комната от 600 € → 600 €. Если ученик хотел оставить 300 € — центр отпадает; если 150 € — центр остаётся. Засчитываются обе стратегии, если ученик сравнил остаток со своим резервом. Олег (дети в школе в Mustamäe, работа в центре до 22, без машины): Mustamäe — ради детей, минус — поздняя дорога домой; Kesklinn — дорога детей каждый день. Сильный ответ называет минус.',
   groups: 'Пара: интервью → смена ролей → взаимный совет. Один на один: вы — партнёр с другими условиями (работа в Ülemiste, кошка, ≤450 €), отвечаете только на вопросы. Группа 3–4: интервью по кругу, совет — тому, у кого взяли интервью.',
   errors: [
     '«Ma elan Mustamäes» — mäe-названия: Mustamäel / Mustamäele / Mustamäelt.',
@@ -473,8 +486,8 @@ const TEACHER_PAGE_1 = {
   notes: [
     'Голосовое Мари (текст): «' + MARI_1 + '»',
     'Голосовое Артура (текст): «' + ARTUR_1 + '»',
-    'Новость (если ученик открыл раньше — ничего, но совет партнёру должен быть до неё): мама даёт 1 200 € вместо 1 500 €.',
-    'Выход урока: карточка «Minu kolm tingimust» (лист 3) — вход урока 2 без подсказки; письмо Кадри — в уроке 2 она отвечает голосом. Выбор района сохраняется («Minu linnaosa»).',
+    'Новость — прочитайте ПОСЛЕ «Minu esimene valik» (на бумаге её нет): «Kallis, vabandust! Septembris ei saa me sulle 300 eurot anda.» Kolimiseks on nüüd 1 200 €, mitte 1 500 €. Ученик записывает новую сумму.',
+    'Выход урока: карточка «Minu kolm tingimust» (лист 2, до самооценки) — вход урока 2 без подсказки; письмо Кадри — в уроке 2 она отвечает голосом. Выбор района сохраняется («Minu linnaosa»).',
     'Оценка 0/1/2 + «pole andmeid»: Tingimused · Uus info · Suhtlus · Keel. «pole andmeid» — если этого в уроке не было, это не ноль.',
     'В конце: одна цель в «Eesmärgid» (например, «Mustamäel / Mustamäele / Mustamäelt») — уйдёт в Harjuta.',
   ],
@@ -485,7 +498,7 @@ const TEACHER_PAGE = {
   goal: 'Выбор жилья под свои условия: три источника, расчёт, пересмотр решения после новости, аргументация сравнениями. Выбор идёт в урок 3.',
   core: [2, 4, 5], alt: 3,
   short: 'Если 45 минут: станция 2 (выбор) → станция 5: защита → обмен A/B (новость) → новое решение. Расчёт, Märka и анализ — дома.',
-  hook: 'Без подсказки: «Какие три условия ты записал в уроке 1?» Ученик называет их по памяти (если урока 1 не было — открывает «Kui tundi 1 ei olnud»). Не помогайте 1 минуту.',
+  hook: 'Без подсказки: «Какие три условия ты записал в уроке 1?» Ученик называет их по памяти (если урока 1 не было — открывает «Kui tundi 1 ei olnud»). Не помогайте 1 минуту. Затем: «Kas jääd sama linnaosa juurde?» — после объявлений: «Milline pakkumine ei vasta sinu tingimustele?»',
   plan: [
     '0–7: Meenuta — свои три условия по памяти; одна фраза: что важнее всего.',
     '7–22: Avasta — карта, голосовое Кадри, объявления A–C; перед голосовым Кадри — задание «Kuula ja leia» (утро B ~40, C ~35 мин; про тишину днём Кадри не знает) → первый выбор ДО подсказок: время утром, расход в месяц и риск для обоих вариантов.',
@@ -561,17 +574,19 @@ export const LESSONS = {
       interview,
       partner,
       advise,
+      myFirst,
       momTwist,
       myDistrict,
       analyse1,
       oleg,
       olegTalk,
+      conditions,
       criteria1,
     ],
     transfer: [
-      conditions,
       kadriFirst,
       kadriHelp,
+      mariVoice,
       vocab1,
       harjuta1,
     ],
