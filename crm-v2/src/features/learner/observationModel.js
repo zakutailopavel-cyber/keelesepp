@@ -39,11 +39,18 @@ export function newObservation({ studentId, skill = 'raakimine', said = '', corr
   };
 }
 
-/** a teacher's result after a lesson → the patch (checks, nextCheck, status, goal) */
-export function checkPatch(observation = {}, result = 'na', { user = {}, now = Date.now() } = {}) {
+/**
+ * a teacher's result after a lesson → the patch (checks, nextCheck, status, goal). `lesson`: the lesson the mark is for
+ * (the room's invitation, or `day:<date>` on the card) — a second tap or a resend after a dropped network replaces that
+ * lesson's mark instead of adding one (review 2026-12-17). The check keeps it as `lesson`.
+ */
+export function checkPatch(observation = {}, result = 'na', { user = {}, now = Date.now(), lesson = '' } = {}) {
   const r = HELP.includes(result) ? result : 'na';
   const at = new Date(now).toISOString();
-  const checks = [...(Array.isArray(observation.checks) ? observation.checks : []), { at, result: r, byName: String(user.displayName || user.email || 'Õpetaja').slice(0, 160) }].slice(-MAX_CHECKS);
+  const key = String(lesson || '').slice(0, 120);
+  const before = (Array.isArray(observation.checks) ? observation.checks : []).filter((c) => !key || c?.lesson !== key);
+  const mark = { at, result: r, byName: String(user.displayName || user.email || 'Õpetaja').slice(0, 160), ...(key ? { lesson: key } : {}) };
+  const checks = [...before, mark].slice(-MAX_CHECKS);
   const mastered = isMastered(checks);
   return {
     checks,
@@ -106,6 +113,11 @@ export const CHECK_QUESTIONS = {
   'osastav-kogused': 'Mida sa poest ostad? Mitu tükki?',
   meeldima: 'Mis sulle meeldib ja mis ei meeldi?',
 };
+/** this lesson's mark of a goal, or null */
+export const lessonMark = (o = {}, lesson = '') => (lesson ? (o.checks || []).find((c) => c?.lesson === lesson) || null : null);
+/** the card's own lesson key: one mark per goal and day */
+export const dayLesson = (now = Date.now()) => `day:${iso(now)}`;
+
 export const checkQuestion = (o = {}) => CHECK_QUESTIONS[o.ruleId] || 'Küsi uus küsimus, kus see vorm on vajalik.';
 
 /** the rows of a practice sheet from goals (P4): the learner's own sentence to fix + the rule's practice */

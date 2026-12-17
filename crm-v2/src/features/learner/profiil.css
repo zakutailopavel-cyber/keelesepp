@@ -106,3 +106,8 @@
 .pf-fix { font-size: 15px; line-height: 1.5; }
 .pf-fix s { color: var(--pf-bad); text-decoration-thickness: 2px; }
 .pf-fix b { color: var(--pf-good); font-weight: 700; }
+/* the goals in the lesson room (RoomGoals.jsx): narrow panel, this lesson's mark highlighted */
+.pf-goals--room { gap: 10px; }
+.pf-goals--room .pf-goal { padding: 12px; }
+.pf-goals--room .pf-goal__checks { gap: 6px; }
+.pf-obs-btn.is-on { background: var(--pf-blue); border-color: var(--pf-blue); color: #fff; }

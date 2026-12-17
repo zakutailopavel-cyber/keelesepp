@@ -1,5 +1,6 @@
 /* global URLSearchParams */
 import { createRoot } from 'react-dom/client';
+import RoomGoals from '../../features/learner/RoomGoals.jsx';
 import { MemoryRouter } from 'react-router-dom';
 import KokkuvoteTab from '../../features/students/KokkuvoteTab.jsx';
 import LearnerSnapshotCard from '../../features/learner/LearnerSnapshotCard.jsx';
@@ -72,7 +73,12 @@ const student = params.get('target') === 'none' ? { ...base, level: '', targetLe
 const repository = pilt ? { ...fx.repository, recordings: async () => [...(await fx.repository.recordings()), ...pictureRecordings()], assignments: async () => [...(await fx.repository.assignments()), ...writingSheets(fx.now)] } : real ? fx.realRepository : fresh ? fx.newRepository : empty ? fx.emptyRepository : growth ? { ...fx.repository, recordings: async () => (params.get('score') ? speechBoundaryRecordings(Number(params.get('score'))) : [...(await fx.repository.recordings()), ...speechGrowthRecordings({ count })]) } : fx.repository;
 
 const snapshotRepository = { words: fx.repository.words, assignments: fx.repository.assignments, homework: async () => [], lessons: async () => fx.lessons, presence: async () => ({ ...(await fx.repository.presence()), lastSeenAt: fx.now - 3 * 3600000 }) };
-if (params.get('view') === 'snapshot') {
+if (params.get('view') === 'room') {
+  // the goals tab of the lesson room's teacher panel (learner/RoomGoals.jsx), at the panel's width
+  createRoot(document.getElementById('root')).render(<MemoryRouter><aside style={{ width: 340, padding: 12 }}>
+    <RoomGoals studentId={fx.student.id} lesson="lab-lesson" service={observationsLab} end={params.get('end') === '1'} />
+  </aside></MemoryRouter>);
+} else if (params.get('view') === 'snapshot') {
   createRoot(document.getElementById('root')).render(<MemoryRouter><main className="page-content" style={{ maxWidth: 720 }}>
     <LearnerSnapshotCard studentId={fx.student.id} studentName={fx.student.name} repository={snapshotRepository} />
   </main></MemoryRouter>);

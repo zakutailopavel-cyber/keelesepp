@@ -1,3 +1,11 @@
+## 2026-12-17 — Eesmärgid tunniruumis, üks märge tunni kohta (agent/goals-live-room)
+
+- Main kontrollitud: 2d48a12 (2026-12-17). Haru `agent/goals-live-room`. Ülevaate 2026-12-17 samm 2, omaniku „Делай”.
+- Tehtud: vaheleht „Eesmärgid” õpetaja paneelis (`learner/RoomGoals.jsx`, laisk laadimine `LiveRoom.jsx`-is), samad eesmärgid „Tunni lõpus” (`LessonEndPanel.jsx`); `checkPatch(…, { lesson })` asendab sama tunni märke (idempotentne), `lessonMark`, `dayLesson` (kaardil üks märge päevas); `GoalsBlock` `AddForm` eksporditud; labis `kokkuvote-lab.html?view=room`.
+- „Oskab” jääb 6 päeva vahega (nädal ühe päeva varuga) — `docs/PEDAGOGY_PILOT.md` parandatud.
+- Kontrollid: `vitest run src/features/learner src/features/live-classroom` 73 faili / 467 testi läbi (+ `RoomGoals.test.jsx`); eslint 0 viga; Playwright labis 0 konsooli viga, pildid `docs/review/profiil/10-…`, `11-…` (omaniku masinas).
+- Reeglid, andmeskeem: ei muutunud. Piirang: grupiruumis vahelehte pole.
+- Järgmine ohutu samm: eesmärgi lause Harjutasse („Sinu lause:” kaart).
 ## 2026-12-17 — Rahavalemid: üks õpetaja tasu reegel (agent/finance-one-formula)
 
 - Main kontrollitud: 2d48a12 (2026-12-17). Haru `agent/finance-one-formula`. Allikas: ülevaade 2026-12-17 (`docs/review/obzor-2026-12-17-otvet.md` omaniku masinas), omaniku „Делай”.
