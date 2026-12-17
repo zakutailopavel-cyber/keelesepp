@@ -1071,6 +1071,7 @@ export const MODULE = {
 
 export const LESSONS = {
   'b1v7-001': {
+    noGames: true, // V7 pilot: no drills on the sheets by design; Harjuta for V7 comes separately
     title: 'Ma kolin Tallinnasse',
     phases: {
       discover: { label: '1 Vali', slot: 1, subtitle: 'Kaks linnaosa, kaks häälsõnumit ja sinu esimesed soovid.' },
@@ -1121,6 +1122,7 @@ export const LESSONS = {
     ],
   },
   'b1v7-002': {
+    noGames: true, // V7 pilot: no drills on the sheets by design; Harjuta for V7 comes separately
     title: 'Millise korteri valiksid?',
     canDo: 'Ma võrdlen kolme üüripakkumist oma tingimustega, arvutan kulud, muudan uue info põhjal oma otsust ja põhjendan valikut võrdluste abil.',
     teacherPage: TEACHER_PAGE,
@@ -1171,6 +1173,7 @@ export const LESSONS = {
     ],
   },
   'b1v7-003': {
+    noGames: true, // V7 pilot: no drills on the sheets by design; Harjuta for V7 comes separately
     title: 'Vestlus üürileandjaga',
     canDo: 'Ma helistan üürileandjale, lepin viisakalt kokku kuupäeva, kogu hinna ja ühe muudatuse ning kinnitan kokkuleppe kirjalikult.',
     phases: {
@@ -1213,6 +1216,7 @@ export const LESSONS = {
     ],
   },
   'b1v7-004': {
+    noGames: true, // V7 pilot: no drills on the sheets by design; Harjuta for V7 comes separately
     title: 'Minu esimene eelarve',
     canDo: 'Ma koostan oma kuu eelarve, arvutan, kui palju raha jääb alles, muudan plaani väiksema sissetuleku järgi ja selgitan seda lihtsalt.',
     phases: {
@@ -1255,6 +1259,7 @@ export const LESSONS = {
     ],
   },
   'b1v7-005': {
+    noGames: true, // V7 pilot: no drills on the sheets by design; Harjuta for V7 comes separately
     title: 'Töö otsimine',
     canDo: 'Ma võrdlen kahte tööpakkumist, küsin tööandjalt töötingimuste kohta, kohandan plaani uue info järgi ja kaitsen oma plaani (kodu ja töö) kahe minutiga.',
     phases: {
