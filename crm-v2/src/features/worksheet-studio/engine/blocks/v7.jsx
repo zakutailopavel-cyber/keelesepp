@@ -142,7 +142,7 @@ export const chat = {
     ],
     replyPrompt: '', minWords: 0,
   }),
-  answerKeys: (data) => (data.replyPrompt ? ['reply'] : []),
+  answerKeys: (data) => [...(data.replyPrompt ? ['reply'] : []), ...(data.noteField && data.listenFor ? ['heard'] : [])],
   View: ({ data, ctx }) => {
     const [played, setPlayed] = useState({});
     const people = Object.fromEntries((data.people || []).map((p) => [p.id, p]));
@@ -176,6 +176,13 @@ export const chat = {
             );
           })}
         </ol>
+        {data.noteField && data.listenFor && !data.replyPrompt ? (
+          <div className="v7-compose">
+            <span className="v7-compose-prompt"><b>Mida kuulsid?</b> Vasta küsimustele lühidalt.</span>
+            <textarea className="ws-ruled v7-compose-text" rows={3} readOnly={!ctx.interactive} tabIndex={ctx.interactive ? 0 : -1}
+              value={ctx.get('heard') || ''} onChange={(e) => ctx.set('heard', e.target.value)} aria-label="Mida kuulsid?" spellCheck={false} />
+          </div>
+        ) : null}
         {data.replyPrompt ? (
           <div className="v7-compose">
             <label className="v7-compose-prompt" htmlFor={undefined}><Md text={data.replyPrompt} /></label>
@@ -389,7 +396,8 @@ export const twist = {
   View: ({ data, ctx }) => {
     const [local, setLocal] = useState(false);
     const [heard, setHeard] = useState(false);
-    if (ctx.print || (!ctx.interactive && !ctx.review)) return <div className="v7-twist-print" aria-hidden="true" />;
+    // on paper the teacher reads the news aloud at its moment; the learner writes it down here
+    if (ctx.print || (!ctx.interactive && !ctx.review)) return <div className="v7-twist-print"><b>{data.title || 'Uudis!'}</b> Õpetaja loeb uudise ette. Kirjuta see siia:<span className="v7-twist-lines" aria-hidden="true" /></div>;
     const all = Boolean(ctx.staff || ctx.review);
     const openedAt = ctx.get('$opened');
     const open = all || local || Boolean(openedAt);

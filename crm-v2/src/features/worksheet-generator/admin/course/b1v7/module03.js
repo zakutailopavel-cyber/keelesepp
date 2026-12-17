@@ -7,6 +7,7 @@
 // umbisikuline -takse/-dakse) and polite advice with -ks-.
 // All companies, prices and rules are invented or simplified learning material, not legal or consumer advice.
 import { B, teach } from '../blocks.js';
+import { finishV7 } from './finish.js';
 
 const purpose = (b, text) => ({ ...b, data: { ...b.data, purpose: String(text || '').trim() } });
 const block = (id, type, tone, goal, data, width = 'full') => ({ id, type, width, span: width === 'full' ? 12 : 6, tone, goal, data });
@@ -57,8 +58,8 @@ const courier11 = block('011_d_courier', 'chat', 'white', 'g_read', {
   people: [{ id: 'courier', name: 'Kuller', initials: 'K' }],
   messages: [{ from: 'courier', text: '', time: '14:05', audio: voice(L11, 'kuller-11.mp3', 16), transcript: COURIER_11 }],
 }, 'half');
-const parcels11 = purpose(B.planning('011_d_parcels', 'Kaks pakki.',
-  'Täida pärast kulleri sõnumit ja pakkumisi.', ['Eelmine pakk · Kus? / Millal? / Kuidas kätte saan?', 'Uus tellimus · Kus? / Millal? / Kuidas kätte saan?'], 1),
+const parcels11 = purpose(teach(B.planning('011_d_parcels', 'Kaks pakki.',
+  'Arutage paaris 1 minut, siis täida.', ['Eelmine pakk: kus on ja kuidas kätte saan?', 'A · millal kätte? Kas sobib tööajaga 9–17?', 'B · millal kätte? Kas sobib tööajaga 9–17?', 'C · millal kätte? Kas sobib tööajaga 9–17?'], 1), 'Один на один: минуту обсуждаете с учеником, потом он пишет.'),
   'Õpilane eristab vana pakki (terminal) ja uut tellimust (valik A–C).');
 const options11 = block('011_d_options', 'text', 'white', '', {
   heading: 'Uus tellimus: talvesaapad',
@@ -215,14 +216,14 @@ const recall12 = purpose(B.planning('012_d_recall', 'Minu teatekanal.',
   'Tunni 11 kanal on selle tunni küsimus: ilma telefonita ei pruugi see töötada.');
 const missed12 = missed('012', 11, 'Näide: valisid pakiautomaadi (A). Kood tuleb SMS-iga. Varuplaan: naaber võtab paki vastu.');
 const repair12 = purpose(B.planning('012_d_table', 'Minu võrdlus.',
-  'Täida kaks korda: enne poes rääkimist ja pärast kokkulepet ning uudist.', ['Enne · A: päevi / rent / kokku', 'Enne · B: päevi / rent / kokku', 'Enne · C: päevi / rent / kokku', 'Pärast · A: päevi / rent / kokku', 'Pärast · B: päevi / rent / kokku', 'Pärast · C: päevi / rent / kokku'], 1),
+  'Täida kaks korda: enne poes rääkimist ja pärast kokkulepet ning uudist.', ['Enne · A (päevi · rent · kokku)', 'Pärast · A (päevi · rent · kokku)', 'Enne · B (päevi · rent · kokku)', 'Pärast · B (päevi · rent · kokku)', 'Enne · C (päevi · rent · kokku)', 'Pärast · C (päevi · rent · kokku)'], 1),
   'Tabel näitab, mida läbirääkimine ja uudis kulus muutsid.');
 const situ12 = block('012_d_situ', 'text', 'white', '', {
   heading: 'Mis juhtus?',
   text: [
     'Sa ostsid telefoni **14 kuud tagasi** poest, 399 €. Eelmisel nädalal kukkus telefon maha ja **ekraan läks katki**. Aga juba kaks kuud on **aku** halvasti töötanud: täis aku kestab 3 tundi.',
     `**A · Pood (pretensioon):** kui pood kontrollib akut ja leiab tootmisvea, parandatakse aku tasuta; ekraani parandamine (purunes kukkumisel) 79 €. Parandus ${FIX[0].days} päeva. Telefonis ütles pood: „Garantii on üks aasta.”`,
-    'Pea meeles: kukkumisel tekkinud kahjustus ja tavaline kulumine ei ole tootmisviga.',
+    'Pea meeles: kukkumisel tekkinud kahjustus ja tavaline kulumine ei ole tootmisviga. Pretensiooni võib esitada 2 aasta jooksul; poe garantii on eraldi asi.',
     `**B · Paranduskoda:** ekraan 89 € + aku 45 €. Parandus ${FIX[1].days} päeva.`,
     `**C · Uus telefon:** ${FIX[2].price} €, täna.`,
     `*${NOTE}*`,
@@ -405,7 +406,7 @@ const mine13 = purpose(B.planning('013_d_mine', 'Minu kaebuse algus.', 'Kirjuta 
 const calc13 = purpose(block('013_p_calc', 'calc', 'blue', 'g_use', {
   title: 'Mida võid nõuda?',
   instruction: 'Arvuta oma kulud kokku ja iga nõude summa.',
-  columns: DEMANDS.map((d) => d.id),
+  columns: ['A · Pool piletit', 'B · Pool piletit + takso', 'C · Kõik kulud'],
   rows: [
     { label: 'Piletihinnast tagasi', values: DEMANDS.map((d) => (d.id === 'C' ? TICKET : half)), unit: '€' },
     { label: 'Takso', values: DEMANDS.map((d) => (d.id === 'A' ? 0 : 18)), unit: '€' },
@@ -530,7 +531,7 @@ const recall14 = purpose(B.planning('014_d_recall', 'Minu kaebuse kinnitus.',
   'Tunni 13 võte (number, järgmine kontakt) läheb tänasesse kõnesse.');
 const missed14 = missed('014', 13, 'Näide: kaebuses nõudsid 30,50 €, pöördumise number on LT-42, vastust ootad e-kirjaga kahe nädala jooksul.');
 const timeline14 = purpose(B.planning('014_d_line', 'Minu ajajoon.',
-  'Kirjuta kuupäevad või päevad. Pärast kõnet paranda, kui aeg muutub.', ['Täna', 'Taotlus (millal ja kus?)', 'Kaart aegub (28 päeva pärast)', 'Uus kaart valmis', 'Päevi ilma kaardita'], 1),
+  'Kirjuta päevad enne kõnet. Pärast kõnet täida teine veerg.', ['Enne kõnet · taotlus (millal ja kus?)', 'Pärast kõnet · taotlus (millal ja kus?)', 'Enne kõnet · uus kaart valmis', 'Pärast kõnet · uus kaart valmis', 'Enne kõnet · päevi ilma kaardita', 'Pärast kõnet · päevi ilma kaardita'], 1),
   'Ajajoon näitab, et broneeritud aeg nihutab kogu tähtaega.');
 const marta14 = block('014_d_marta', 'chat', 'white', 'g_read', {
   title: 'Kolleeg Marta saatis häälsõnumi.', app: 'Sõnumid', me: 'me',
@@ -587,15 +588,14 @@ const twist14 = block('014_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Kolleeg küsib.',
   lockText: 'Ava alles pärast kõnet.',
   from: 'Uus kolleeg',
-  text: '„Minu ID-kaart aegub ka järgmisel kuul, aga ma ei saa eesti keeles kõigest aru. Pean taotluse olekut kontrollima, aga mul ei ole Smart-ID-d ega mobiil-ID-d. Kas sa selgitad mulle, mida teha ja mis järjekorras?”',
+  text: '„Minu ID-kaart aegub ka järgmisel kuul, aga ma ei saa eesti keeles kõigest aru. Pean taotluse olekut kontrollima, aga mul ei ole Smart-ID-d ega mobiil-ID-d. Kas sa selgitad mulle, mida teha ja mis järjekorras?” **Helista uuesti:** küsi, kuidas kolleeg saab olekut kontrollida ilma Smart-ID ja mobiil-ID-ta, kuidas saad teada, et kaart on valmis, küsi pöördumise numbrit ja lepi kokku järgmine kontakt.',
 });
-const again14 = block('014_p_again', 'tip', 'white', '', { title: 'Helista uuesti.', text: 'Küsi, kuidas saab kolleeg taotluse olekut kontrollida ilma Smart-ID ja mobiil-ID-ta. Küsi, kuidas saad teada, et kaart on valmis. Küsi pöördumise numbrit ja lepi kokku järgmine kontakt — nagu tunnis 13.' });
 const steps14 = purpose(block('014_p_steps', 'decision', 'blue', 'g_use', {
   title: 'Minu tee ja minu selgitus.',
-  instruction: 'Kumma tee valid sina? Seejärel selgita kolleegile sammud.',
+  instruction: 'Kumma tee valid sina? Kirjuta 4–5 sammu järjekorras ja arvesta uudisega.',
   options: WAYS.map((w) => ({ id: w.id, label: `${w.id} · ${w.name}` })),
   askBackup: false,
-  reasonPrompt: 'Kirjuta kolleegile 4–5 sammu järjekorras: valitud koht, mida maksta, mis fotoga, mitu päeva ollakse tegelikult ilma kaardita, kuidas olekut kontrollida ilma Smart-ID-ta (küsi pöördumise number) ja millal on järgmine kontakt.',
+  reasonPrompt: 'Kirjuta 4–5 sammu järjekorras: valitud koht, mida maksta, mis fotoga, mitu päeva oled tegelikult ilma kaardita, kuidas olekut kontrollida ja millal on järgmine kontakt. Arvesta uudisega.',
   minWords: 40, carry: 'id', carryLabel: 'Minu selgitus: ID-kaart',
 }), 'Õpilane valib oma tee ja selgitab sammud teisele inimesele selges järjekorras.');
 const analyse14 = stage(purpose(block('014_p_analyse', 'decision', 'blue', 'g_use', {
@@ -680,7 +680,7 @@ const recall15 = purpose(B.planning('015_d_recall', 'Minu pakett.',
   'Õpilane kirjeldab oma paketti — tal on alus, millega Helgi olukorda võrrelda.');
 const missed15 = missed('015', 14, 'Näide: esitad taotluse Mustamäel kahe päeva pärast. Uus kaart saab valmis umbes 32 päeva pärast, teade tuleb SMS-iga.');
 const year15 = purpose(B.planning('015_d_year', 'Pakettide aasta.',
-  'Kirjuta iga paketi kohta. Märkused täida pärast uudist.', ['A · pakett / koduinternet / aasta kokku', 'B · pakett / koduinternet / aasta kokku', 'C · pakett / koduinternet / aasta kokku', 'Võrk aadressil: jah / ei', 'Paigaldus tasuta: jah / ei'], 1),
+  'Kirjuta iga paketi kohta. Märkused täida pärast uudist.', ['A · aasta kokku', 'B · aasta kokku', 'C · aasta kokku', 'Pärast uudist: mis muutus?', 'Uus aasta kokku: … €'], 1),
   'Tabel koondab aastase hinna; uudise järel muutuvad kaks märget.');
 const first15 = purpose(block('015_d_first', 'decision', 'blue', 'g_use', {
   title: 'Esimene mõte.',
@@ -935,7 +935,7 @@ export const LESSONS = {
       rule14,
       mine14,
     ],
-    practice: [stage(calc14, 4, 12, 'Harjuta'), help14, timeline14, info14, twist14, again14, steps14, carry('014', 'Tunni 15', 'Millal on kaart valmis ja kuidas saad teate?'), analyse14, library14, libraryTalk, crit14],
+    practice: [stage(calc14, 4, 12, 'Harjuta'), help14, timeline14, info14, twist14, steps14, carry('014', 'Tunni 15', 'Millal on kaart valmis ja kuidas saad teate?'), analyse14, library14, libraryTalk, crit14],
     transfer: [desk14, guide14, voice14, vocab('014_t_vocab', 'aeguma, taotlus, taotlema, riigilõiv, teenindus, broneerima, foto, väljastama, kehtiv, esitatakse, makstakse, tehti, kõigepealt', ['kaebus', 'hüvitis', 'Lugupidamisega']), harjuta('014_t_harjuta', 'umbisikuline -takse / -dakse ja -ti / -di')],
   },
   'b1v7-015': {
@@ -952,8 +952,8 @@ export const LESSONS = {
       photo(L15, '015_d_hero', 'phoneplans.webp', 'Inimene istub seljaga laua taga ja võrdleb sülearvutis kolme paketikaarti.', 'Kolm paketti.'),
       stage(recall15, 1, 7, 'Meenuta'),
       missed15,
-      stage(first15, 2, 15, 'Avasta'),
-      plans15,
+      stage(plans15, 2, 15, 'Avasta'),
+      first15,
       helgi15,
       stage(notice15, 3, 8, 'Märka'),
       rule15,
@@ -991,7 +991,5 @@ export const EXPLAIN = {
   ],
 };
 
-// on paper there is no „Abi 1/3” button: every help block of V7 prints its steps in small type under the task
-for (const lesson of Object.values(LESSONS)) {
-  for (const phase of ['discover', 'practice', 'transfer']) (lesson[phase] || []).forEach((b) => { if (b.type === 'hints') b.data = { ...b.data, printSteps: true }; });
-}
+// sheet-level V7 rules (help on paper, answers last, the news not named early, carry before the self-check …)
+finishV7(LESSONS);

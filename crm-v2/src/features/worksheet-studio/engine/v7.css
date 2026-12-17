@@ -120,7 +120,6 @@
 .v7-envelope { width: 8mm; height: 8mm; border-radius: 50%; background: var(--v7-ink); color: #fff; display: grid; place-items: center; flex: none; }
 .v7-twist.is-open .v7-envelope { background: var(--v7-blue); }
 .v7-envelope svg { width: 4mm; height: 4mm; }
-.ws-card[data-type="twist"]:has(.v7-twist-print) { display: none !important; }
 
 /* calc */
 .v7-calc-wrap { overflow-x: auto; }
@@ -228,3 +227,8 @@
   .v7-crit-cell { flex-direction: row; align-items: center; text-align: left; gap: 2.5mm; font-size: 15px; hyphens: manual; overflow-wrap: normal; word-break: normal; }
   .v7-crit-score { flex: 0 0 auto; }
 }
+
+/* paper: the news is read aloud by the teacher; two lines to write it down */
+.v7-twist-print { font-size: 9pt; color: var(--v7-ink); border: .3mm dashed var(--v7-blue); border-radius: 2mm; padding: 2mm 3mm; }
+.v7-twist-print b { color: var(--v7-blue); margin-right: 1mm; }
+.v7-twist-lines { display: block; height: 14mm; background: repeating-linear-gradient(to bottom, transparent 0, transparent 6.75mm, var(--v7-rule) 6.75mm, var(--v7-rule) 7mm); }

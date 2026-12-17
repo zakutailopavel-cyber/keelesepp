@@ -362,6 +362,7 @@
 .ws-rolecards section > span { padding-top: 1.5mm; border-top: .2mm solid var(--ks-line); }
 .ws-planning { display: grid; grid-template-columns: 1fr 1fr; border: .3mm solid var(--ks-line); }
 .ws-planning label { display: grid; gap: 2mm; padding: 3mm; border: .2mm solid var(--ks-line); }
+.ws-planning label:last-child:nth-child(odd) { grid-column: 1 / -1; } /* no empty fourth cell */
 .ws-planning textarea, .ws-guidedletter textarea { width: 100%; resize: none; border: 0; border-radius: 0; background: repeating-linear-gradient(to bottom, transparent 0, transparent 7mm, var(--ks-line) 7mm, var(--ks-line) 7.25mm); font: 10.5pt/7mm var(--font-body); color: var(--ks-ink); }
 .ws-phrasebank { display: grid; grid-template-columns: repeat(2, 1fr); border: .3mm solid var(--ks-line); }
 .ws-phrasebank section { display: grid; gap: 1.5mm; padding: 3mm; border: .2mm solid var(--ks-line); }

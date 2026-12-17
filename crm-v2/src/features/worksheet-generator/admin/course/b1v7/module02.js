@@ -6,6 +6,7 @@
 // käin ujumas; soovitan magada) and time phrases of instructions (kolm korda päevas, pärast sööki).
 // All prices, people and places are invented learning material; health facts are simplified for learners (not advice).
 import { B, teach } from '../blocks.js';
+import { finishV7 } from './finish.js';
 
 const purpose = (b, text) => ({ ...b, data: { ...b.data, purpose: String(text || '').trim() } });
 const block = (id, type, tone, goal, data, width = 'full') => ({ id, type, width, span: width === 'full' ? 12 : 6, tone, goal, data });
@@ -83,7 +84,7 @@ const notice6 = block('006_d_notice', 'notice', 'white', 'g_notice', {
 const rule6 = block('006_d_rule', 'hints', 'white', '', {
   title: 'Reegel, kui vaja.',
   steps: [
-    '**pean, lähen, hakkan** + -ma: pean minema, lähen arsti juurde.',
+    '**pean, lähen, hakkan** + -ma: pean minema, lähen magama.',
     '**tuleb, võin, tahan, on vaja, ei saa** + -da: tuleb helistada, on vaja puhata.',
     'Vene keeles: *надо идти · нужно позвонить · можно принять*',
   ],
@@ -286,7 +287,7 @@ const buy7 = purpose(block('007_p_buy', 'decision', 'blue', 'g_use', {
   instruction: 'Sul on 15 €. Mida ostad? Kas su esimene mõte muutus?',
   options: [{ id: '1', label: '1 · Tabletid + kurgusprei' }, { id: '2', label: '2 · Tabletid + odavam sprei' }, { id: '3', label: '3 · Tabletid + imemistabletid' }, { id: '4', label: '4 · Ainult kurgusprei' }, { id: '5', label: '5 · Küsin enne ostmist nõu' }],
   askBackup: false,
-  reasonPrompt: 'Kirjuta 3–4 lauset: mida ostad või miks ootad, palju maksad ja palju jääb 15 eurost alles, mida pead veel täpsustama ja mida vastad toakaaslasele.',
+  reasonPrompt: 'Kirjuta 3–4 lauset: mida ostad või miks ootad, palju maksad ja palju jääb 15 eurost alles, mida pead veel täpsustama ja kuidas uus info sinu otsust muutis.',
   minWords: 30, carry: 'apteek', carryLabel: 'Minu ost apteegis',
 }), 'Õpilane otsustab raha ja apteekri info järgi ning selgitab keeldu.');
 const analyse7 = stage(purpose(block('007_p_analyse', 'decision', 'blue', 'g_use', {
@@ -416,7 +417,7 @@ const calc8 = purpose(block('008_p_calc', 'calc', 'blue', 'g_use', {
   ],
   unit: '',
 }), 'Arvutus näitab riski: kus läbirääkimine säästab raha.');
-const help8 = help('008_p_help', ['Autokool: E 8.00 → T 7.30 = 23,5 h. Alla 24 h → tasu.', 'Hambaarst: E 8.00 → E 18.00 = 10 h. Alla 12 h → tasu.', 'Kursus: tõendiga tasu ei ole.']);
+const help8 = help('008_p_help', ['Arvuta: praegu (E 8.00) → kokkulepitud aeg = mitu tundi?', 'Näide: E 8.00 → T 8.00 = 24 h.', 'Võrdle tingimusega: kas jääb alla piiri? Kas tõend muudab midagi?']);
 const talk8 = stage(purpose(teach(block('008_p_talk', 'infogap', 'white', 'g_use', {
   title: 'Lepi autokooliga kokku.',
   instruction: 'Õpetaja annab ühele teist sõiduõpetaja kaardi B. Ära näita oma kaarti. Individuaaltunnis on õpetaja sõiduõpetaja. Seejärel vahetage rollid: teine lükkab edasi juuksuri aja.',
@@ -434,10 +435,10 @@ const twist8 = block('008_p_twist', 'twist', 'white', 'g_read', {
 });
 const plan8 = purpose(block('008_p_plan', 'decision', 'blue', 'g_use', {
   title: 'Minu järjekord.',
-  instruction: 'Arvesta kokkuleppe ja uudisega. Kontrolli, et sõidutund ei kattuks töö ega seminariga. Mida teed kõigepealt?',
+  instruction: 'Arvesta kokkuleppe ja uudisega. Kontrolli, et sõidutund ei kattuks tööga. Mida teed kõigepealt?',
   options: APPS.map((a) => ({ id: a.id, label: `${a.id} · ${a.name}` })),
   askBackup: true,
-  reasonPrompt: 'Kirjuta 3–4 lauset kahes osas. 1) Kellele teatasid juba? 2) Mida teed kell 11.40? Lisa: palju võid maksta (risk) ja palju maksad tegelikult, uus sõiduaeg (päev ja kell). Kasuta sest ja et.',
+  reasonPrompt: 'Kirjuta 3–4 lauset kahes osas. 1) Kellele teatasid juba? 2) Mida muutsid pärast uudist? Lisa: palju võid maksta (risk) ja palju maksad tegelikult, uus sõiduaeg (päev ja kell). Kasuta sest ja et.',
   minWords: 30, carry: 'puudumine', carryLabel: 'Minu järjekord',
 }), 'Õpilane seab järjekorra aja ja raha järgi.');
 const analyse8 = stage(purpose(block('008_p_analyse', 'decision', 'blue', 'g_use', {
@@ -553,7 +554,7 @@ const rule9 = block('009_d_rule', 'hints', 'white', '', {
   title: 'Reegel, kui vaja.',
   steps: [
     '**hakkan / lähen** + -ma: hakkan käima, lähen jooksma.',
-    '**käin** + -mas (kus ma regulaarselt olen): käin ujumas, käin jooksmas.',
+    '**käin** + -mas (teen regulaarselt): käin ujumas, käin jooksmas. Mitte: ~~käin ujuma~~.',
     'Vene keeles: *начну ходить · хожу плавать · пойду бегать*',
   ],
 }, 'half');
@@ -741,10 +742,10 @@ const tip10 = purpose(teach(block('010_p_tip', 'decision', 'blue', 'g_use', {
   instruction: 'Vali üks nõuanne ja üks number. Arvesta uudisega.',
   options: [{ id: 'U', label: 'U · Uni 7–9 tundi' }, { id: 'E', label: 'E · Ekraan välja tund enne und' }, { id: 'K', label: 'K · Kohv mitte pärast kella 16' }],
   askBackup: false,
-  reasonPrompt: 'Kirjuta oma 90 sekundi plaan 3–4 lausega: algus küsimusega, üks number küsitlusest, nõuanne (soovitan / on oluline + -da), üks näide oma tunni 9 nädalaplaanist ja lõpp.',
+  reasonPrompt: 'Kirjuta oma ettekande plaan 3–4 lausega: algus küsimusega, number küsitlusest, nõuanne (soovitan / on oluline + -da), näide oma tunni 9 nädalaplaanist ja lõpp. Pärast uudist: mida jätad välja?',
   minWords: 30, carry: 'nõuanne', carryLabel: 'Minu nõuanne tervisepäevaks',
 }), 'Один на один: вы — слушатель; спросите, почему именно этот совет.'), 'Õpilane valib, mis on rühmale kõige olulisem, ja lühendab.');
-const talk10 = purpose(teach({ ...B.speaking('010_p_talk', 'Minu 90 sekundit.',
+const talk10 = purpose(teach({ ...B.speaking('010_p_talk', 'Minu ettekanne pärast uudist.',
   'Esine 90 sekundit: number, nõuanne, põhjus ja näide oma nädalast. Kuula küsimust ja kohanda nõuannet.',
   ['Algus: küsimus või number', 'Nõuanne ja põhjus', 'Vastus küsimusele'], [80, 100], 'Kas teadsite, et …? · Ma soovitan … · On oluline …'), inLesson: true },
 'Слушатель (партнёр или вы) после 60 секунд задаёт вопрос «Aga kui ma lõpetan töö alles kell 22?» — у ученика его нет заранее; ученик адаптирует совет и заканчивает в 90 с.'),
@@ -930,7 +931,7 @@ export const LESSONS = {
   'b1v7-010': {
     noGames: true,
     title: 'Tervisepäev',
-    canDo: 'Ma kogun ja arvutan küsitluse numbrid, vahetan infot paarilisega ja esitan 90 sekundiga ühe põhjendatud tervisenõuande ning vastan kuulaja küsimusele.',
+    canDo: 'Ma kogun ja arvutan küsitluse numbrid, vahetan infot paarilisega ja esitan lühikese põhjendatud tervisenõuande ning vastan kuulaja küsimusele.',
     phases: {
       discover: { label: '1 Vali', slot: 1, subtitle: 'Minu harjumus, unearsti nõuanne ja nõuande sõnad.' },
       practice: { label: '2 Otsusta', slot: 2, subtitle: 'Arvuta protsendid, pane küsitlus kokku ja esine.' },
@@ -947,7 +948,7 @@ export const LESSONS = {
       rule10,
       mine10,
     ],
-    practice: [stage(calc10, 4, 12, 'Harjuta'), help10, chart10, survey10, twist10, tip10, talk10, carry('010', 'Tunni 11', 'Kirjuta lõplik nõuanne ja näide oma õhtust.'), analyse10, evening10, eveningTalk, crit10],
+    practice: [stage(calc10, 4, 12, 'Harjuta'), help10, survey10, chart10, twist10, tip10, talk10, carry('010', 'Tunni 11', 'Kirjuta lõplik nõuanne ja näide oma õhtust.'), analyse10, evening10, eveningTalk, crit10],
     transfer: [desk10, slide10, voice10, vocab('010_t_vocab', 'uni, küsitlus, protsent, ekraan, harjumus, nõuanne, esinema, ettekanne, slaid, soovitan, on oluline, tasub, ära', ['liikumine', 'korda nädalas', 'plaan']), harjuta('010_t_harjuta', 'soovitan / on oluline + -da, ära + tüvi')],
   },
 };
@@ -976,7 +977,5 @@ export const EXPLAIN = {
   '010_p_calc': [`Protsent = õpilasi : ${ALL10} × 100: ${SLEEP.map((s) => `${s.label} ${s.n} : ${ALL10} × 100 = ${pct(s)} %`).join('; ')}.`],
 };
 
-// on paper there is no „Abi 1/3” button: every help block of V7 prints its steps in small type under the task
-for (const lesson of Object.values(LESSONS)) {
-  for (const phase of ['discover', 'practice', 'transfer']) (lesson[phase] || []).forEach((b) => { if (b.type === 'hints') b.data = { ...b.data, printSteps: true }; });
-}
+// sheet-level V7 rules (help on paper, answers last, the news not named early, carry before the self-check …)
+finishV7(LESSONS);
