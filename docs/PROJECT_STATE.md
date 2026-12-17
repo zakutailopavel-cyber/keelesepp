@@ -1,3 +1,11 @@
+## 2026-12-17 — „Teated”: uute vastuste arv menüüs (agent/teated-new-answers)
+
+- Main: 2fc3888. Omaniku soov: nagu „Uued kontod”, nii ka „Teated” näitab punase numbriga uusi vastuseid (nõusolek, küsimus, küsimuse vastus, valitud ajad; pelk „Loetud” ei loe), mis tulid pärast seda, kui admin selle teate „Vastused” viimati avas. Kaardil nupul „Vastused +N”.
+- Failid: `features/announcements/newAnswers.js` (+test), `useNewAnswers.js`, `services/firebase/announcementResponses.js` (admin loeb viimase 60 päeva vastuseid; reeglid ei muutunud), `AppShell.jsx`, `AnnouncementsAdminPage.jsx`, `announcements.css`.
+- Nähtu jäetakse meelde brauseris (localStorage), andmebaasi midagi uut ei kirjutata; uues brauseris algab loendur nullist.
+- Kontroll: vitest announcements + layout + app 139/139, eslint puhas.
+- Järgmine samm: kui vaja, et loendur oleks seadmete vahel ühine, viia „nähtud” kasutaja dokumenti (vajab reeglite muudatust).
+
 ## 2026-12-17 — V7 kursuse nimi ilma esimese mooduli nimeta (agent/v7-course-title)
 
 - Main: e4b770d. Kursusel on nüüd 3 moodulit, seega nimi „B1 V7 pilot · Iseseisev elu” (1. mooduli nimi) → „B1 V7 pilot · A2 → B1”: `courseSheet.js` COURSES.b1v7.label ja production'is `curriculumLessons` b1v7-001…015 väli `curriculumTitle` (varukoopia enne, ainult see väli; `curriculumId` jääb `est-b1-v7-pilot`).
