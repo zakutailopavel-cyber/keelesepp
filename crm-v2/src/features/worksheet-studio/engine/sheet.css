@@ -363,7 +363,7 @@
 .ws-planning { display: grid; grid-template-columns: 1fr 1fr; border: .3mm solid var(--ks-line); }
 .ws-planning label { display: grid; gap: 2mm; padding: 3mm; border: .2mm solid var(--ks-line); }
 .ws-planning label:last-child:nth-child(odd) { grid-column: 1 / -1; } /* no empty fourth cell */
-.ws-planning textarea, .ws-guidedletter textarea { width: 100%; resize: none; border: 0; border-radius: 0; background: repeating-linear-gradient(to bottom, transparent 0, transparent 7mm, var(--ks-line) 7mm, var(--ks-line) 7.25mm); font: 10.5pt/7mm var(--font-body); color: var(--ks-ink); }
+.ws-planning textarea, .ws-guidedletter textarea { width: 100%; resize: none; border: 0; border-radius: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; background: repeating-linear-gradient(to bottom, transparent 0, transparent 6.6mm, var(--ks-line) 6.6mm, var(--ks-line) 7mm); font: 10.5pt/7mm var(--font-body); color: var(--ks-ink); }
 .ws-phrasebank { display: grid; grid-template-columns: repeat(2, 1fr); border: .3mm solid var(--ks-line); }
 .ws-phrasebank section { display: grid; gap: 1.5mm; padding: 3mm; border: .2mm solid var(--ks-line); }
 .ws-phrasebank section b { color: var(--ks-navy); }
@@ -1148,7 +1148,7 @@ button.ws-pt { cursor: pointer; }
 .ws-root.theme-klassika .ws-taskcard-kind { display: inline-block; background: var(--tb-ink); color: #fff; padding: .6mm 2.2mm .4mm; letter-spacing: .8pt; font-family: var(--font-head); font-weight: 600; }
 .ws-root.theme-klassika .ws-speakcard-sit { font-family: var(--font-head); color: var(--tb-ink); }
 .ws-root.theme-klassika .ws-ruled { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 6.9mm, #a3adbb 6.9mm, #a3adbb 7.4mm); }
-.ws-root.theme-klassika :is(.ws-planning, .ws-guidedletter) textarea { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 7mm, #a3adbb 7mm, #a3adbb 7.25mm); }
+.ws-root.theme-klassika :is(.ws-planning, .ws-guidedletter) textarea { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 7mm, #a3adbb 6.6mm, #a3adbb 7mm); }
 .ws-root.theme-klassika .ws-pill { border-color: var(--tb-rule); }
 
 /* role cards, phrase bank, planning, rubrics: a navy frame, light rules inside, labels in the head font */

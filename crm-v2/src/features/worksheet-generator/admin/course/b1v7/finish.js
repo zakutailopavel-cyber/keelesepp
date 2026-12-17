@@ -3,7 +3,17 @@
 // and keeps its layout until it is reviewed again.
 const SKIP = new Set(['b1v7-001']);
 const ANSWERS = 'iseseisvaks õppimiseks ja kontrolliks';
-const NEWS_ROW = { name: 'Uus info', d0: 'Ma ei arvestanud uudisega.', d1: 'Märkasin uudist, aga plaan jäi samaks.', d2: 'Muutsin või kinnitasin otsust uudise järgi ja põhjendasin seda arvuga.' };
+// lessons whose own „Uus info” row named the news or its answer: generic 0/1, a lesson-specific 2
+const NEWS_D2 = {
+  '003': 'Pakkusin omaniku vastuse põhjal lahenduse ja põhjendasin seda.',
+  '004': 'Arvutasin jäägi uuesti ja põhjendasin summadega, miks muutsin plaani või jätsin selle samaks.',
+  '005': 'Arvutasin uue töötasu ja põhjendasin oma otsust.',
+  '007': 'Vastasin toakaaslasele, põhjendasin oma soovitust ja ütlesin, kellelt nõu küsida.',
+  '008': 'Selgitasin, millal ja kellele teatasin ning kuidas see tasu mõjutas.',
+  '010': 'Pidasin kinni uuest ajapiirist ja kasutasin küsitluse andmeid juhise järgi.',
+  '011': 'Selgitasin, miks esialgne tarneviis ikka sobib või miks valisin teise.',
+  '013': 'Võrdlesin firma pakkumist reegliga ja põhjendasin oma nõuet dokumentidega.',
+};
 
 export function finishV7(LESSONS) {
   for (const [id, lesson] of Object.entries(LESSONS)) {
@@ -16,11 +26,15 @@ export function finishV7(LESSONS) {
     const transfer = lesson.transfer || [];
     const answers = transfer.filter((b) => String(b.data?.title || '').includes(ANSWERS));
     if (answers.length) {
-      lesson.transfer = [...transfer.filter((b) => !answers.includes(b)), ...answers.map((b) => ({ ...b, data: { ...b.data, title: 'Vastused — loe alles pärast tundi (iseseisvaks õppimiseks ja kontrolliks).' } }))];
+      lesson.transfer = [...transfer.filter((b) => !answers.includes(b)), ...answers.map((b) => ({ ...b, pageBreakBefore: true, data: { ...b.data, title: 'Vastused — loe alles pärast tundi (iseseisvaks õppimiseks ja kontrolliks).' } }))];
     }
     // the self-check never names the news before it comes
     all.filter((b) => b.type === 'criteria').forEach((b) => {
-      b.data = { ...b.data, rows: (b.data.rows || []).map((r) => (r.name === 'Uus info' ? { ...r, ...NEWS_ROW } : r)) };
+      if (!NEWS_D2[n]) return;
+      const row = { d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: NEWS_D2[n] };
+      const fix = (rows) => rows.map((r) => (r.name === 'Uus info' ? { ...r, ...row } : r));
+      // the rows live under `criteria` (module helpers) or `rows`
+      for (const key of ['criteria', 'rows']) if (Array.isArray(b.data?.[key])) b.data = { ...b.data, [key]: fix(b.data[key]) };
     });
     // the carry strip is the last thing written before the self-check
     const practice = lesson.practice || [];

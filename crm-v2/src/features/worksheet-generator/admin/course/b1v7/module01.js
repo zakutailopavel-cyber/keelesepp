@@ -71,7 +71,7 @@ const OPTIONS = OFFERS.map((o) => ({ id: o.id, label: `${o.id} · ${o.title}` })
 
 const listings = block('002_d_ads', 'listings', 'white', 'g_read', {
   title: 'Pakkumised A–C.',
-  tag: 'Õppematerjal: kuulutused on väljamõeldud.',
+  tag: 'Väljamõeldud kuulutused',
   items: OFFERS.map((o) => ({
     id: o.id, photo: { src: `${ART}/${o.file}`, alt: o.alt }, price: o.rent, priceUnit: '€ / kuus', title: o.title, address: `Tallinn, ${o.address}`,
     facts: o.facts, costs: [{ label: 'Kõrvalkulud', value: `~${o.extra} € kuus` }, { label: 'Tagatisraha', value: `${o.deposit} € (üks kord)` }, { label: 'Vahendustasu', value: 'puudub' }],
@@ -766,7 +766,7 @@ const lowTwist = block('004_p_twist', 'twist', 'white', 'g_read', {
 const plan4 = purpose(block('004_p_plan', 'decision', 'blue', 'g_use', {
   title: 'Minu plaan.',
   instruction: 'Uus sissetulek on ___ € kuus (vaata uudist). Kirjuta kõigepealt eraldi rida: „Oktoober: ___ € − minu tegelikud kulud = … €. Eesmärgini jääb puudu … €.” Internetti arvesta ainult üks kord. Millest loobud ja millest mitte?',
-  options: [{ id: 'S', label: 'S · Säästan (nipid)' }, { id: 'T', label: 'T · Teenin lisaks (tund 5)' }, { id: 'K', label: 'K · Mõlemad' }],
+  options: [{ id: 'S', label: 'S · Säästan (nipid)' }, { id: 'T', label: 'T · Teenin lisaks (tund 5)' }, { id: 'K', label: 'K · Mõlemad' }, { id: 'J', label: 'J · Jätan plaani samaks' }],
   askBackup: false,
   reasonPrompt: 'Kirjuta 3–4 lauset: kui palju jääb alles uuest sissetulekust, millised nipid valid (summad!), millest ei loobu ja miks. Kasuta „Kui …, siis …”.',
   minWords: 30,
@@ -797,7 +797,7 @@ const criteria4 = purpose(block('004_p_criteria', 'criteria', 'sky', '', {
   criteria: [
     { name: 'Arvutus', d0: 'Eelarvet ei ole.', d1: 'Eelarve on, aga üks summa on vale.', d2: 'Kulud ja jääk on õiged nii 900 € kui ka uue summa juures.' },
     { name: 'Uus info', d0: 'Ma ei arvestanud väiksema sissetulekuga.', d1: 'Nimetasin uut summat, aga plaani ei muutnud.', d2: 'Muutsin plaani ja põhjendasin seda summadega.' },
-    { name: 'Suhtlus', d0: 'Ei küsinud nippe.', d1: 'Küsisin nippe, aga ei täpsustanud summat.', d2: 'Küsisin täpsustavaid küsimusi ja kasutasin paarilise nippe oma plaanis.' },
+    { name: 'Suhtlus', d0: 'Ei küsinud nippe.', d1: 'Küsisin nippe, aga ei täpsustanud summat.', d2: 'Küsisin täpsustavaid küsimusi ja põhjendasin, miks kasutan paarilise nippi või jätan selle kõrvale.' },
     { name: 'Keel', d0: 'kulutama / loobuma / piisama vormid puuduvad.', d1: 'Üks kuni kolm vormi neljast on õiged.', d2: 'Kasutan õigesti kulutama -le, loobuma -st, piisama -st, alles jääma kellele.' },
   ],
 }), 'Õpilane hindab end samade kriteeriumide järgi nagu õpetaja.');
@@ -1009,13 +1009,13 @@ const employers = block('005_t_employers', 'hints', 'white', '', {
   ],
 });
 const apply5 = purpose(teach(B.writing('005_t_apply', 'Kiri tööandjale.',
-  'Kirjuta valitud tööandjale 6–8 lauset: kes sa oled, miks see töö sulle sobib, millal saad töötada (arvesta seminariga), üks küsimus. Kasuta sest, seepärast või kuigi. Enne saatmist mõtle: millised isiklikud kulud jätad kirjast välja ja miks?',
+  'Kirjuta valitud tööandjale 6–8 lauset: kes sa oled, miks see töö sulle sobib, millal saad töötada (arvesta seminariga), üks küsimus. Kasuta sest, seepärast või kuigi. Kui valisid E, selgita, miks sa praegu tööle ei tule, ja küsi, kas saaksid hiljem kandideerida.',
   [6, 8], ['sest', 'seepärast', 'kuigi', 'saan töötada', 'Lugupidamisega'], 3),
 'Один на один: проверьте время (с учётом семинара), один вопрос и связки.'),
 'Kirjalik kandideerimine: sama sisu, ametlik register.');
 const kadri5 = purpose({ ...B.speaking('005_t_kadri', 'Häälsõnum Kadrile.',
-  'Kadri küsib: „Noh, kuidas sul nüüd läheb?” Salvesta 60–90-sekundiline vastus: kus elad, kuidas raha jätkub ja kus töötad.',
-  ['Kodu', 'Raha', 'Töö'], [60, 90], ['Ma elan …', 'Kuigi …', 'Seepärast …']) },
+  'Kadri küsib: „Noh, kuidas sul nüüd läheb?” Salvesta 60–90-sekundiline vastus: kus elad, kuidas raha jätkub, kas töötad ja miks.',
+  ['Kodu', 'Raha', 'Töö või õppimine'], [60, 90], ['Ma elan …', 'Kuigi …', 'Seepärast …']) },
 'Mooduli kokkuvõte sõbrale: kõik viis tundi ühes sõnumis.');
 const vocab5 = block('005_t_vocab', 'vocab', 'cream', 'g_vocab', {
   title: 'Tunni sõnad. Kordamiseks: eelarve, sissetulek, piisama.',
@@ -1184,7 +1184,7 @@ export const LESSONS = {
       }),
       stage(routemap, 2, 15, 'Avasta'),
       kadriChat,
-      listings,
+      { ...listings, pageBreakBefore: true },
       pick,
       helpPick,
       stage(notice, 3, 8, 'Märka'),
@@ -1201,7 +1201,7 @@ export const LESSONS = {
       change,
       carry('002', 'Tunni 3', 'Täienda riba pärast kodutööd: küsimused omanikule.'),
       stage(analyse, 6, 18, 'Analüüsi ja kontrolli'),
-      mari,
+      { ...mari, pageBreakBefore: true },
       exit,
       criteria,
     ],
@@ -1290,7 +1290,7 @@ export const LESSONS = {
       cut,
       lowTwist,
       plan4,
-      carry('004', 'Tunni 5'),
+      carry('004', 'Tunni 5', 'Pärast kodutööd lisa ribale oma eesmärk, jääk ja vajalik lisatulu.'),
       analyse4,
       mari4,
       mari4Talk,

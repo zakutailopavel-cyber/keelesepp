@@ -115,6 +115,9 @@ const shop11 = stage(purpose(teach(block('011_p_shop', 'infogap', 'white', 'g_us
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe klienditeenindaja vastuseid töölehelt „Kodus”.',
 }), 'Один на один: ученик — клиент, вы — служба поддержки по карточке B (в ключе). Бесплатная доставка и вечерний курьер — только если спросили.'),
 'Infolünk: soodsamad tingimused selguvad ainult küsides.'), 5, 30, 'Kasuta', 'decide');
+const first11 = purpose(B.planning('011_p_first', 'Enne uudist.',
+  'Kirjuta oma esialgne valik.', ['Valin … , sest …'], 2),
+  'Esialgne valik jääb paberile, et pärast uudist oleks näha, mis muutus.');
 const twist11 = block('011_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Ülemus kirjutas.',
   lockText: 'Ava alles pärast kõnet.',
@@ -126,7 +129,7 @@ const choice11 = purpose(block('011_p_choice', 'decision', 'blue', 'g_use', {
   instruction: 'Arvesta kõnega ja uudisega. Kuidas saapad sinuni jõuavad?',
   options: SHIP.map((o) => ({ id: o.id, label: `${o.id} · ${o.name}` })),
   askBackup: true,
-  reasonPrompt: 'Kirjuta 3–4 lauset: mida valid, palju maksad, millal saad saapad kätte, kuidas saad teate (SMS, kõne, e-kiri) ja mis on varuplaan. Mis juhtus eelmisel korral? Kasuta minevikku ja eitust.',
+  reasonPrompt: 'Kirjuta 3–4 lauset: mida valid, palju maksad, millal saad saapad kätte, kuidas saad teate (SMS, kõne, e-kiri) ja mis on varuplaan. Kas jäid oma valiku juurde või muutsid seda? Miks? Kasuta minevikku ja eitust.',
   minWords: 30, carry: 'pakk', carryLabel: 'Minu valik: tarne',
 }), 'Õpilane otsustab hinna, aja ja uue tingimuse (lähetus) järgi.');
 const analyse11 = stage(purpose(block('011_p_analyse', 'decision', 'blue', 'g_use', {
@@ -284,7 +287,7 @@ const deal12 = purpose(block('012_p_deal', 'decision', 'blue', 'g_use', {
   instruction: 'Arvesta kokkuleppe ja uudisega. Mida teed?',
   options: FIX.map((o) => ({ id: o.id, label: `${o.id} · ${o.name}` })),
   askBackup: false,
-  reasonPrompt: 'Kirjuta 3–4 lauset: mida valid, palju maksad kokku, mitu päeva oled ilma oma telefonita, kas sinu tunni 11 teatekanal töötab remondi ajal (kuidas oled kättesaadav) ja kuidas said kokkuleppe kinnituse. Kasuta lihtminevikku ja täisminevikku.',
+  reasonPrompt: 'Kirjuta 3–4 lauset: mida valid, palju maksad kokku, mitu päeva oled ilma oma telefonita, kas sinu tunni 11 teatekanal töötab remondi ajal (kuidas oled kättesaadav) ja kuidas palud pakkumist või kokkulepet kirjalikult kinnitada. Kasuta lihtminevikku ja täisminevikku.',
   minWords: 30, carry: 'telefon', carryLabel: 'Minu otsus: telefon',
 }), 'Õpilane arvutab kokkuleppe järgi uuesti ja otsustab.');
 const analyse12 = stage(purpose(block('012_p_analyse', 'decision', 'blue', 'g_use', {
@@ -314,7 +317,7 @@ const desk12 = answersAtHome('012_t_desk', 'Teenindaja vastused', [
   'Rollivahetus (kohvimasin): pretensioon vastu võetud, kontroll 5 päeva; tootmisviga — tasuta, katlakivi — puhastus 20 €; asendusmasinat ei ole.',
 ]);
 const mail12 = purpose(teach(B.writing('012_t_mail', 'Kokkuleppe kinnitus.',
-  'Kirjuta poele 5–7 lauset: mis juhtus, milles te kokku leppisite (hind, päevad, asendustelefon) ja palu kokkulepe kirjalikult kinnitada.',
+  'Kirjuta poele 5–7 lauset: mis juhtus, milles te kokku leppisite (hind, päevad, asendustelefon) ja palu kokkulepe kirjalikult kinnitada. Kui sa ei vali poe remonti, täna pakkumise eest ja selgita, miks sellest loobud. Palu vastust kirjalikult.',
   [5, 7], ['ostsin', 'on', 'leppisime kokku', 'Lugupidamisega'], 3),
 'Один на один: проверьте выбор lihtminevik / täisminevik и точность договорённости.'),
 'Õpilane kinnitab kokkuleppe kirjalikult — et poes ei oleks hiljem vaidlust.');
@@ -365,11 +368,11 @@ const DEMANDS = [
 ];
 const BUS_13 = 'Lugupeetud reisijad! Meie buss on rikkis ja ei saa edasi sõita. Asendusbuss tuleb umbes kolme tunni pärast. Palun jääge bussi juurde. Vabandame ebamugavuste pärast. Hüvitise kohta saate infot meie kodulehelt.';
 const warm13 = purpose(teach({ ...B.speaking('013_d_warm', 'Millal sa olid teenusega rahulolematu?',
-  'Kuidas said tunnis 12 kokkuleppe kinnituse? Vasta peast, siis võrdle märkmetega. Räägi 30–60 sekundit oma kogemusest: mis juhtus, mis oli tulemus?',
-  ['Kinnitus tunnist 12', 'Mis juhtus?', 'Mis oli tulemus?'], [30, 60]), inLesson: true, width: 'half', span: 6 },
+  'Kuidas palusid tunnis 12 kirjalikku kinnitust või vastust? Vasta peast, siis võrdle märkmetega. Räägi 30–60 sekundit oma kogemusest: mis juhtus, mis oli tulemus?',
+  ['Minu palve tunnist 12', 'Mis juhtus?', 'Mis oli tulemus?'], [30, 60]), inLesson: true, width: 'half', span: 6 },
 'Один на один: расскажите свой короткий случай в ответ.'),
 'Õpilane räägib oma kogemusest minevikus — see on kaebuse alus.');
-const missed13 = missed('013', 12, 'Näide: poes lepiti kokku 79 € ja asendustelefon; kinnituseks said tellimuse numbri e-kirjaga.');
+const missed13 = missed('013', 12, 'Näide: poes lepiti kokku 79 € ja asendustelefon; palusin poel pakkumise e-kirjaga kinnitada.');
 const story13 = block('013_d_story', 'text', 'white', '', {
   heading: 'Reis Riiga',
   text: [
@@ -425,6 +428,9 @@ const call13 = stage(purpose(teach(block('013_p_call', 'infogap', 'white', 'g_us
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe klienditeenindaja vastuseid töölehelt „Kodus”.',
 }), 'Один на один: ученик — пассажир, вы — служба поддержки по карточке B (в ключе). Такси и ваучер — только если спросили.'),
 'Infolünk: mis on tegelikult võimalik, selgub ainult küsides.'), 5, 30, 'Kasuta', 'complain');
+const claim13 = purpose(B.planning('013_p_claim', 'Pärast kõnet, enne e-kirja.',
+  'Kirjuta oma nõue.', ['Nõuan … €, sest …'], 2),
+  'Nõue jääb paberile enne firma vastust, et oleks näha, kas vastus muutis seda.');
 const twist13 = block('013_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Firma vastas e-kirjaga.',
   lockText: 'Ava alles pärast kõnet.',
@@ -436,7 +442,7 @@ const demand13 = purpose(block('013_p_demand', 'decision', 'blue', 'g_use', {
   instruction: 'Arvesta kõnega ja firma vastusega. Mida nõuad oma kirjalikus kaebuses?',
   options: DEMANDS.map((d) => ({ id: d.id, label: `${d.id} · ${d.label}` })),
   askBackup: false,
-  reasonPrompt: 'Kirjuta kaebuse põhiosa 4–5 lausega: mis juhtus (kellaajad, pilet LT-2291), mida nõuad ja miks (reegel), viide saadud pöördumisnumbrile või palve pöördumine kinnitada, mida lisad, kuidas tahad vastust ja mida teed, kui vastust ei tule.',
+  reasonPrompt: 'Kirjuta kaebuse põhiosa 4–5 lausega: mis juhtus (kellaajad, pilet LT-2291), mida nõuad ja miks (reegel), viide saadud pöördumisnumbrile või palve pöördumine kinnitada, mida lisad, kuidas tahad vastust ja mida teed, kui vastust ei tule. Kas firma vastus muutis sinu nõuet? Põhjenda.',
   minWords: 40, carry: 'kaebus', carryLabel: 'Minu nõue',
 }), 'Õpilane sõnastab realistliku nõude ametlikus registris ega lepi 5 € koodiga.');
 const analyse13 = stage(purpose(block('013_p_analyse', 'decision', 'blue', 'g_use', {
@@ -459,6 +465,9 @@ const crit13 = criteria('013_p_criteria', [
   { name: 'Suhtlus', d0: 'Ei küsinud klienditeenindajalt.', d1: 'Küsisin hüvitise kohta, aga mitte takso ega muu kohta.', d2: 'Küsisin taksot ja „mida veel” ning kasutasin vastuseid.' },
   { name: 'Keel', d0: 'Kiri on mitteametlik.', d1: 'Ametlikku vormi on osaliselt (üks või kaks elementi).', d2: 'Vähemalt kolm ametliku kirja elementi on õiged (Lugupeetud, palun + -da, Lisan, Lugupidamisega).' },
 ]);
+const check13 = purpose(B.planning('013_d_check', 'Pärast võrdlust.',
+  'Võrdle oma vastust märkmetega tunnist 12.', ['Mida parandasin või lisasin?'], 2),
+  'Meenutus jätab paberile jälje: mis oli peast õige, mis puudu.');
 const desk13 = answersAtHome('013_t_desk', 'Klienditeenindaja vastused', [
   'Üle 2 tunni hilinemine: 50% piletihinnast, ainult kirjaliku kaebusega 3 kuu jooksul. Takso hüvitatakse tšekiga. Kontserdipiletit ei hüvitata. Küsimise peale: 10 € sooduskood.',
   'Uudis (loe pärast kõnet): firma pakkus e-kirjas ainult 5 € sooduskoodi.',
@@ -676,7 +685,7 @@ const planPaid = (p) => Math.round(p.month * (12 - p.free) * 100) / 100;
 const planYear = (p) => Math.round((planPaid(p) + (p.home ? HOME_NET * 12 : 0)) * 100) / 100;
 const HELGI_15 = 'Tere, siin Helgi, sinu naaber. Mulle helistas mobiilifirma ja pakkus uut paketti. Ma ei saanud hästi aru. Praegu maksan telefoni eest kaksteist eurot ja kodu interneti eest kakskümmend viis. Kas sa saaksid mulle nõu anda? Ma ei taha liiga palju maksta.';
 const recall15 = purpose(B.planning('015_d_recall', 'Minu pakett.',
-  'Alusta tunnist 14: millal saad uue kaardi kätte ja kuidas saad teate? Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega. Siis kirjuta oma telefoni ja interneti kohta.', ['Kaart valmis … · teade tuleb …', 'Palju maksan kuus?', 'Mida kasutan kõige rohkem?', 'Kas mul on leping?'], 1),
+  'Alusta tunnist 14: millal on uus kaart valmis ja kuidas saad sellest teada? Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega. Siis kirjuta oma telefoni ja interneti kohta.', ['Kaart valmis … · teade tuleb …', 'Palju maksan kuus?', 'Mida kasutan kõige rohkem?', 'Kas mul on leping?'], 1),
   'Õpilane kirjeldab oma paketti — tal on alus, millega Helgi olukorda võrrelda.');
 const missed15 = missed('015', 14, 'Näide: esitad taotluse Mustamäel kahe päeva pärast. Uus kaart saab valmis umbes 32 päeva pärast, teade tuleb SMS-iga.');
 const year15 = purpose(B.planning('015_d_year', 'Pakettide aasta.',
@@ -865,7 +874,7 @@ export const LESSONS = {
       rule11,
       mine11,
     ],
-    practice: [stage(calc11, 4, 12, 'Harjuta'), help11, shop11, twist11, choice11, carry('011', 'Tunni 12'), analyse11, grandma11, grandmaTalk, crit11],
+    practice: [stage(calc11, 4, 12, 'Harjuta'), help11, shop11, first11, twist11, choice11, carry('011', 'Tunni 12'), analyse11, grandma11, grandmaTalk, crit11],
     transfer: [desk11, mail11, voice11, vocab('011_t_vocab', 'tellima, tellimus, tarne, pakiautomaat, kuller, kood, terminal, tagastama, klienditeenindus, kohale jõudma, ei olnud, ei vastanud, tasuta', ['võrdlema', 'kokku', 'valik']), harjuta('011_t_harjuta', 'lihtminevik ja eitus ei + -nud')],
   },
   'b1v7-012': {
@@ -903,6 +912,7 @@ export const LESSONS = {
     teacherPage: TEACHER_PAGE_13,
     discover: [
       stage(warm13, 1, 7, 'Meenuta'),
+      check13,
       missed13,
       stage(story13, 2, 15, 'Avasta'),
       bus13,
@@ -910,7 +920,7 @@ export const LESSONS = {
       rule13,
       mine13,
     ],
-    practice: [stage(calc13, 4, 12, 'Harjuta'), help13, call13, twist13, demand13, carry('013', 'Tunni 14'), analyse13, bag13, bagTalk, crit13],
+    practice: [stage(calc13, 4, 12, 'Harjuta'), help13, call13, claim13, twist13, demand13, carry('013', 'Tunni 14'), analyse13, bag13, bagTalk, crit13],
     transfer: [desk13, { ...letter13, data: { ...letter13.data, lines: 16 } }, voice13, vocab('013_t_vocab', 'kaebus, hilinemine, hüvitis, hüvitama, nõudma, piletinumber, tšekk, Lugupeetud, Pöördun Teie poole, palun hüvitada, lisan, Lugupidamisega, sooduskood', ['garantii', 'kokku leppima', 'ostutšekk']), harjuta('013_t_harjuta', 'ametliku kirja väljendid ja palun + -da')],
   },
   'b1v7-014': {

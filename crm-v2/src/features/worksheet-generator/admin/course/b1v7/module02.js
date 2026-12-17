@@ -238,7 +238,7 @@ const notice7 = block('007_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Leia vahe.',
   lines: [
     '1) Võtke tablett **pärast sööki**.',
-    '2) Kasutage preid **kolm korda päevas**.',
+    '2) Kasutage kurguspreid **kolm korda päevas**.',
     '3) Võtke tablett **iga kuue tunni järel**.',
     '4) Helistage **kolme päeva pärast**.',
     'Mis vormis on sõna pärast „pärast” ja „enne”? Kuidas ütled „в день”?',
@@ -255,17 +255,17 @@ const rule7 = block('007_d_rule', 'hints', 'white', '', {
 const mine7 = purpose(B.planning('007_d_mine', 'Minu juhend.', 'Kirjuta kolm lauset: kuidas sina oma rohtu võtad.', ['… korda päevas', 'enne / pärast …', '… pärast'], 1),
   'Õpilane kirjutab endale juhendi ajamääruste abil — kordamiseks ja apteegivestluseks.');
 const calc7 = purpose(block('007_p_calc', 'calc', 'blue', 'g_use', {
-  title: 'Mitu päeva pakk kestab?',
+  title: 'Mitu päeva pakk kestab? (T – palavikutabletid, S – kurgusprei, I – imemistabletid)',
   instruction: 'Infolehel (õppenäide) on kirjas, kui palju päevas kõige rohkem tohib. Arvuta, kui kauaks pakist jätkub, kui kasutada iga päev suurimat lubatud kogust, ja palju see maksab päevas.',
-  columns: MEDS.map((m) => m.name),
+  columns: MEDS.map((m) => m.id),
   rows: [
     { label: 'Pakis (tabletti / pihustust)', values: MEDS.map((m) => m.pack), unit: '' },
     { label: 'Päevas kõige rohkem (infoleht)', values: MEDS.map((m) => m.perDay), unit: '' },
     { label: 'Hind', values: MEDS.map((m) => m.price), unit: '€' },
   ],
   ask: [
-    { key: 'days', label: 'Pakk kestab', answers: MEDS.map(days), unit: 'päeva' },
-    { key: 'day', label: 'Hind päevas', answers: MEDS.map(perDayPrice), unit: '€' },
+    { key: 'days', label: 'Mitu päeva pakist jätkub?', answers: MEDS.map(days), unit: '' },
+    { key: 'day', label: 'Hind päevas (€)', answers: MEDS.map(perDayPrice), unit: '' },
   ],
   unit: '',
 }), 'Arvutus seob juhendi (korda päevas) ja raha.');
@@ -696,8 +696,8 @@ const doc10 = block('010_d_doc', 'chat', 'white', 'g_read', {
 }, 'half');
 const missed10 = missed('010', 9, 'Näide: ujula kolmapäeval ja laupäeval kell 18 (kokku 90 min) ja rattasõit pühapäeval 60 min; 30 € kuus. Viimane treening lõpeb kell 19.');
 const chart10 = purpose(teach(B.planning('010_d_chart', 'Küsitluse tulemused (20 õpilast).',
-  'Osa A on sinu käes. Osa B täidad paarilise sõnade järgi. Pärast uudist märgi, milliseid andmeid kasutad.',
-  [`A · Uni: ${SLEEP.map((x) => `${x.label.toLowerCase()} ${x.n}`).join(' · ')}`, 'B · Ekraan õhtul üle 3 tunni: …', 'B · Kohv pärast kella 16: …', 'B · Õhtune jalutuskäik: …', 'Valitud näitaja ja arv'], 1), 'Один на один: часть B называете вы (карточка B в ключе), когда ученик спрашивает.'),
+  'Osa A on sinu käes. Osa B täidad paarilise sõnade järgi.',
+  [`A · Uni: ${SLEEP.map((x) => `${x.label.toLowerCase()} ${x.n}`).join(' · ')}`, 'B · Ekraan õhtul üle 3 tunni: …', 'B · Kohv pärast kella 16: …', 'B · Õhtune jalutuskäik: …', 'Enne uudist – minu nõuanne ja kaks näitajat'], 1), 'Один на один: часть B называете вы (карточка B в ключе), когда ученик спрашивает.'),
   'Tulemuste tabel koondab mõlemad pooled: ettekandesse valitakse üks näitaja.');
 const notice10 = block('010_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Leia vahe.',
@@ -745,14 +745,17 @@ const twist10 = block('010_p_twist', 'twist', 'white', 'g_read', {
 });
 const tip10 = purpose(teach(block('010_p_tip', 'decision', 'blue', 'g_use', {
   title: 'Minu nõuanne.',
-  instruction: 'Vali üks nõuanne ja üks number. Arvesta uudisega.',
+  instruction: 'Vali üks nõuanne ja üks number küsitlusest.',
   options: [{ id: 'U', label: 'U · Uni 7–9 tundi' }, { id: 'E', label: 'E · Ekraan välja tund enne und' }, { id: 'K', label: 'K · Kohv mitte pärast kella 16' }],
   askBackup: false,
-  reasonPrompt: 'Kirjuta oma ettekande plaan 3–4 lausega: algus küsimusega, number küsitlusest, nõuanne (soovitan / on oluline + -da), näide oma tunni 9 nädalaplaanist ja lõpp. Pärast uudist: mida jätad välja?',
+  reasonPrompt: 'Kirjuta oma 2-minutilise ettekande plaan 3–4 lausega: algus küsimusega, number küsitlusest, nõuanne (soovitan / on oluline + -da), näide oma tunni 9 nädalaplaanist ja lõpp.',
   minWords: 30, carry: 'nõuanne', carryLabel: 'Minu nõuanne tervisepäevaks',
 }), 'Один на один: вы — слушатель; спросите, почему именно этот совет.'), 'Õpilane valib, mis on rühmale kõige olulisem, ja lühendab.');
+const after10 = purpose(B.planning('010_p_after', 'Pärast uudist.',
+  'Lühenda oma plaani.', ['Mida jätan välja?', 'Millise näitaja jätan alles ja miks?'], 2),
+  'Ülesanne näitab, mida uudis plaanis muutis.');
 const talk10 = purpose(teach({ ...B.speaking('010_p_talk', 'Minu ettekanne pärast uudist.',
-  'Esine 90 sekundit: number, nõuanne, põhjus ja näide oma nädalast. Kuula küsimust ja kohanda nõuannet.',
+  'Pea kinni kursuse juhi antud ajast: number, nõuanne, põhjus ja näide oma nädalast. Kuula küsimust ja kohanda nõuannet.',
   ['Algus: küsimus või number', 'Nõuanne ja põhjus', 'Vastus küsimusele'], [80, 100], 'Kas teadsite, et …? · Ma soovitan … · On oluline …'), inLesson: true },
 'Слушатель (партнёр или вы) после 60 секунд задаёт вопрос «Aga kui ma lõpetan töö alles kell 22?» — у ученика его нет заранее; ученик адаптирует совет и заканчивает в 90 с.'),
 'Ettekanne: number + nõuanne + reaktsioon küsimusele.');
@@ -954,7 +957,7 @@ export const LESSONS = {
       rule10,
       mine10,
     ],
-    practice: [stage(calc10, 4, 12, 'Harjuta'), help10, survey10, chart10, twist10, tip10, talk10, carry('010', 'Tunni 11', 'Kirjuta lõplik nõuanne ja näide oma õhtust.'), analyse10, evening10, eveningTalk, crit10],
+    practice: [stage(calc10, 4, 12, 'Harjuta'), help10, survey10, chart10, tip10, twist10, after10, talk10, carry('010', 'Tunni 11', 'Kirjuta lõplik nõuanne ja näide oma õhtust.'), analyse10, evening10, eveningTalk, crit10],
     transfer: [desk10, slide10, voice10, vocab('010_t_vocab', 'uni, küsitlus, protsent, ekraan, harjumus, nõuanne, esinema, ettekanne, slaid, soovitan, on oluline, tasub, ära', ['liikumine', 'korda nädalas', 'plaan']), harjuta('010_t_harjuta', 'soovitan / on oluline + -da, ära + tüvi')],
   },
 };

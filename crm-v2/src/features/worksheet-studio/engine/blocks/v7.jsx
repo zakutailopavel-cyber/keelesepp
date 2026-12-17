@@ -19,7 +19,9 @@ const toNumber = (value) => {
   const text = String(value ?? '').replace(',', '.').replace(/\s|€/g, '');
   return text === '' ? NaN : Number(text);
 };
-const fmt = (n, unit = '') => (n === undefined || n === null || n === '' ? '' : `${String(n).replace('.', ',')}${unit ? ` ${unit}` : ''}`);
+// euro amounts with cents always show two decimals: 6,90 €, not 6,9 €
+const money = (n, unit) => (unit === '€' && typeof n === 'number' && !Number.isInteger(n) ? n.toFixed(2) : String(n));
+const fmt = (n, unit = '') => (n === undefined || n === null || n === '' ? '' : `${money(n, unit).replace('.', ',')}${unit ? ` ${unit}` : ''}`);
 const withoutId = (label, id) => String(label || '').replace(new RegExp(`^${String(id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[·.:)\\-–]\\s*`), '');
 const initialsOf = (name = '') => String(name).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
