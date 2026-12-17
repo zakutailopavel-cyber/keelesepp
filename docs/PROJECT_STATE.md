@@ -2,6 +2,12 @@
 
 - Main: fac8408. Omanik nägi B1 all: V7 „Iseseisev elu” → vana B1 „Mina, pere ja suhted” → V7 „Tervis ja heaolu” (sama moodulinumber). `libraryModel.js` sortLibrary 'toc': tasemel enne põhikursus, siis piloodikursus (`curriculumId` sisaldab pilot/v7).
 - Kontroll: vitest src/features/library 56/56 (uus test segakursustega).
+## 2026-12-17 — Parandus: V7 tunni 2 lehte ei saanud õpilasele määrata (agent/v7-nested-arrays)
+
+- Main: fac8408. Viga: „Määra” → „Nested arrays are not supported” (b1v7-002 Avasta). Põhjus: kuulutuste `facts` / `costs` olid paarid `[['Tube','1']]`, Firestore ei salvesta massiivi massiivis. Nüüd `{ label, value }`; `v7.jsx` loeb mõlemat kuju.
+- Uus kontroll `admin/course/firestoreShape.test.js`: ükski kursuse leht ei tohi sisaldada massiivi massiivis (vana main'i peal kukub b1v7-002 peal, parandusega läbib).
+- Pärast väljalaset: b1v7-002 Avasta avaldatakse Õppevaras uuesti.
+- Kontroll: vitest worksheet-generator + worksheet-studio 2940 läbis (2 WorksheetStudioPage testi kukkusid koormuse all ajalõpuga, eraldi 24/24).
 
 ## 2026-12-17 — „Teated”: uute vastuste arv menüüs (agent/teated-new-answers)
 
