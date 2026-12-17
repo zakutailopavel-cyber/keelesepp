@@ -1,0 +1,5 @@
+// The modules of one course, in course order. „B1 V7 pilot” (course key b1v7, owner 2026-12-17, docs/V7_PILOT.md):
+// methodology V7, a separate pilot package next to „Eesti keel B1”; nobody is assigned, staff see it in „Kursuse tootmine”.
+import * as b1v7M01 from './b1v7/module01.js';
+
+export const MODULES = [b1v7M01];

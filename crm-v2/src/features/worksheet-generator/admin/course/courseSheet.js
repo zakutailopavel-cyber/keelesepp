@@ -39,6 +39,9 @@ export const COURSES = {
   // character (Markus); every lesson has two sheets — adult („Täiskasvanu”, phase discover) and school pupil („Laps”,
   // phase practice). Staff see it in „Kursuse tootmine”; nobody is assigned to it automatically.
   b1eksp: { label: 'B1 eksperimentaalkursus · täiskasvanud ja noored', name: 'B1 eksperimentaalkursus', badge: 'KeeleSepp · B1 eksperimentaalkursus' },
+  // „B1 V7 pilot” (owner 2026-12-17, docs/V7_PILOT.md): methodology V7 — the learner is the hero, decisions carry into the
+  // next lessons; a separate pilot package, nobody is assigned. Staff see it in „Kursuse tootmine”.
+  b1v7: { label: 'B1 V7 pilot · Iseseisev elu', name: 'B1 V7 pilot', badge: 'KeeleSepp · B1 V7 pilot' },
   // mini-course „Käänded lauses” (owner 2026-11-28): six lessons on the noun cases for A2–B1, a supplement assigned by hand
   kaanded: { label: 'Käänded lauses · minikursus A2–B1', name: 'Käänded lauses', badge: 'KeeleSepp · minikursus' },
   b2: named('b2'),
@@ -204,7 +207,7 @@ export function buildCourseSheet(mod, lessonId, phase) {
       // lesson template v3 (owner 2026-10-18, §11): 5–9 full tasks a sheet in a fixed lesson shape
       ...(template ? { template } : {}),
       // a station lesson's one teacher page (goal, stations with minutes, core 45-min path, alternative, short path, errors)
-      ...(stationLesson && lesson.teacherPage ? { teacherPage: teacherPage(lesson) } : {}),
+      ...(stationLesson && lesson.teacherPage ? { teacherPage: teacherPage(lesson, mod.MODULE.phaseLabels) } : {}),
       // the lesson's archetype and lead skills (docs/COURSE_FINAL_SHAPE_B1.md §4; blocks.js shape / withShapes): the
       // final-shape gates read them from the sheets
       ...(lesson.archetype ? { archetype: lesson.archetype } : {}),

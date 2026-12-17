@@ -1,3 +1,11 @@
+## 2026-12-17 — V7 näidistund „Millise korteri valiksid?” (agent/v7-model-lesson)
+
+- Main kontrollitud: 1658868 (2026-12-17). Haru `agent/v7-model-lesson`. Omaniku otsused V7 kohta: `docs/V7_PILOT.md`.
+- Tehtud: uus eraldi kursus `b1v7` („B1 V7 pilot”, moodul „Iseseisev elu”, tund `b1v7-002`, 3 lehte: Vali / Otsusta / Kodus) — olemasolevaid kursusi ei muudetud, kedagi ei määrata, ainult „Kursuse tootmine”. 8 uut plokki (`engine/blocks/v7.jsx`, `docs/V7_BLOCKS.md`, `hidden: true`): kuulutused, vestlus häälsõnumiga, marsruudikaart, otsus (ülekanne järgmisse tundi), sammhaaval abi (avatud sammude arv salvestub), uudis, arvutus, kriteeriumid 0/1/2/„pole andmeid”. Genereeritud fotod `public/textbook-art/b1v7/`, häälsõnumid Neurokõnega `tools/v7-audio` → `public/audio/b1v7-002/`. Õpetaja lehel jaama lehe nimi tuleb mooduli `phaseLabels`-ist; labis `view=teacher` (õpetaja leht + võti + leht).
+- Kontrollid: `vitest run src/features/worksheet-generator src/features/worksheet-studio src/test src/features/homework src/features/curriculum src/features/library` 242 faili, 3209 testi läbi (1 aeglane test kukkus koormuse all ajapiiri tõttu, eraldi 4/4 läbi); eslint 0 viga; `vite build` ok; Playwright labis 0 konsooli viga, telefon 390 px ilma horisontaalse kerimiseta.
+- Vana jaamadisaini väravad ei sobi V7-le: `qualityBaseline.json` `b1v7-module-01`. Andmed, reeglid, functions: ei muutunud. Avaldamine Õppevarasse — ainult omaniku loaga.
+- Järgmine ohutu samm: omaniku heakskiit näidistunnile, siis tunnid 1, 3, 4, 5.
+
 ## 2026-12-17 — Eesmärgi lause Harjutasse (agent/goal-to-harjuta)
 
 - Main kontrollitud: 2d48a12 (2026-12-17). Haru `agent/goal-to-harjuta` (alus `agent/goals-live-room`, PR 1762). Ülevaate 2026-12-17 samm 3, omaniku „Делай”.

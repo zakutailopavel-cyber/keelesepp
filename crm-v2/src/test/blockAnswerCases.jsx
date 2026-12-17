@@ -21,6 +21,7 @@ export const EXPECTED = [
   'adsmatch', 'examlisten', 'examwriting', 'examrubric', 'coloring', 'counting', 'letterhunt', 'video',
   'mathtask',
   'email', 'ankeet', 'summary', 'letterparts',
+  'chat', 'decision', 'calc', 'criteria',
 ];
 
 export const doc = (blocks) => ({ ...sampleDocument(), blocks });
@@ -230,6 +231,30 @@ export const CASES = {
       });
     },
     review: (card, block) => expect([...card.querySelectorAll('.ws-letterparts-answer')].map((x) => x.textContent)).toEqual(block.data.rows.map((r) => r.part)),
+  },
+  // V7 (blocks/v7.jsx): a reply in the thread, a decision with a backup, a calculation, the 0/1/2 self-check
+  chat: { data: { replyPrompt: 'Vasta Mariale: millal sa tuled?', minWords: 5 }, right: () => ({ reply: 'Tulen homme kell viis vaatama.' }) },
+  decision: {
+    drive: (card, block, { wrong = false } = {}) => {
+      const groups = () => [...card().querySelectorAll('.v7-options')];
+      fireEvent.click(groups()[0].querySelectorAll('.v7-option')[1]);
+      if (!wrong) fireEvent.click(groups()[1].querySelectorAll('.v7-option')[2]);
+      if (!wrong) fireEvent.change(card().querySelector('.v7-why'), { target: { value: 'Ma valin B, sest see on odavam kui A.' } });
+    },
+    review: (card) => {
+      expect(card.querySelectorAll('.v7-option.on')).toHaveLength(2);
+      expect(card.querySelector('.v7-why').value).toBe('Ma valin B, sest see on odavam kui A.');
+    },
+  },
+  calc: { right: (b) => (key) => { const hit = BLOCKS.calc.answers(b.data).find((a) => a.key === key); return hit ? hit.accept[0] : undefined; } },
+  criteria: {
+    drive: (card, block, { wrong = false } = {}) => {
+      [...card().querySelectorAll('.v7-crit-row:not(.is-head)')].forEach((row, i) => {
+        if (wrong && i > 0) return;
+        fireEvent.click(row.querySelectorAll('.v7-crit-cell')[i === 0 ? 2 : 3]);
+      });
+    },
+    review: (card, block) => expect(card.querySelectorAll('.v7-crit-cell.on')).toHaveLength(block.data.criteria.length),
   },
   comic: { right: () => (key) => `Jutumull ${key}` },
   guidedletter: { right: () => ({ text: 'Lugupeetud esindaja, kirjutan teile pargi pärast.' }) },
