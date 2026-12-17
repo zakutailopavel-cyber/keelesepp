@@ -83,3 +83,6 @@
 .announcement-report__consent > span { border: 1px solid var(--border); border-radius: 10px; padding: 4px 10px; display: grid; }
 .announcement-report__consent small { color: var(--muted); font-size: .72rem; }
 .announcement-report__consent b { font-size: 1.1rem; }
+
+/* „Vastused +N”: answers that came in since the admin last opened them (newAnswers.js) */
+.announcement-row__new { margin-left: 6px; min-width: 22px; height: 22px; padding: 0 7px; border-radius: var(--radius-pill); background: #e5484d; color: #fff; font: 800 12px/22px inherit; text-align: center; }

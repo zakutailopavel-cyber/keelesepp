@@ -218,3 +218,13 @@
 .v7-gap-roles .v7-option { padding: 1mm 3mm; }
 @media print { .v7-gap-roles { display: none; } }
 @media screen { .ws-narrow .ws-root .v7-gap-roles .v7-option { min-height: 44px; min-width: 44px; font-size: 15px; } .ws-narrow .ws-root .v7-gap-roles > span { font-size: 15px; } }
+
+/* phone: place names readable (≥ 12 px); the self-check as a list — each criterion, its levels one under another */
+.ws-narrow .v7-map-label { font-size: 3.6px; }
+@media (max-width: 600px) {
+  .v7-crit-row, .ws-narrow .v7-crit-row { grid-template-columns: minmax(0, 1fr); }
+  .v7-crit-row.is-head { display: none; }
+  .v7-crit-row > b { margin-top: 1.5mm; font-size: 15px; }
+  .v7-crit-cell { flex-direction: row; align-items: center; text-align: left; gap: 2.5mm; font-size: 15px; hyphens: manual; overflow-wrap: normal; word-break: normal; }
+  .v7-crit-score { flex: 0 0 auto; }
+}

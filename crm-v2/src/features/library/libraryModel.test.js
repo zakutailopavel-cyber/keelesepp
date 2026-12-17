@@ -77,6 +77,16 @@ describe('library search and table of contents', () => {
     expect(sections.map((s) => [s.label, s.results.length])).toEqual([['Igapäevaelu', 1], ['Toit ja teenindus', 2]]);
   });
 
+  it('keeps a pilot course after the main course of the same level, not between its modules', () => {
+    const mixed = buildLibraryItems([
+      { id: 'b1-m1', title: 'Tund 1', level: 'B1', curriculumId: 'est-b1', topic: '01. Igapäevaelu', roadmapLessonNumber: 1 },
+      { id: 'b1-m2', title: 'Tund 6', level: 'B1', curriculumId: 'est-b1', topic: '02. Mina, pere ja suhted', roadmapLessonNumber: 6 },
+      { id: 'v7-m1', title: 'Pilot 1', level: 'B1', curriculumId: 'est-b1-v7-pilot', topic: '01. Iseseisev elu', roadmapLessonNumber: 1 },
+      { id: 'v7-m2', title: 'Pilot 6', level: 'B1', curriculumId: 'est-b1-v7-pilot', topic: '02. Tervis ja heaolu', roadmapLessonNumber: 6 },
+    ], []);
+    expect(sortLibrary(searchLibrary(mixed), 'toc').map((r) => r.item.sourceId)).toEqual(['b1-m1', 'b1-m2', 'v7-m1', 'v7-m2']);
+  });
+
   it('needs every word, ranks title matches first and explains content matches', () => {
     const results = sortLibrary(searchLibrary(items, { query: 'partitiiv' }), 'relevance');
     expect(results.map((r) => r.item.sourceId)).toEqual(['b1-2', 'b1-1']);

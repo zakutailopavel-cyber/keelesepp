@@ -40,6 +40,7 @@ import { itemSubject, onlySubject, subjectsOf } from './subjects.js';
 import { dailyPlan } from '../vocabulary/dailyReview.js';
 import { feedbackSeenAt, homeNotes, homeSections, newFeedback, nextStep, ownWords, PRACTICE_PATH, todaySteps } from './nextStep.js';
 import WeekDots from './WeekDots.jsx';
+import { latestTeacherNote, topicNow } from './topicNow.js';
 import LessonSoonPrefetch from '../live-classroom/LessonSoonPrefetch.jsx';
 import './studentHome.css';
 import { StudentTranslationLanguage } from './TranslationLanguageCard.jsx';
@@ -225,6 +226,11 @@ export default function StudentDashboardPage({
   const hasPet = Boolean(pet?.kind && !pet.optedOut);
   const ask = hasPet ? petRequest({ plan, words, today, lang: langOf(chosen || main?.subject || ''), needs: petNeeds({ words, homework: state.data.homework, submissions, lessons: state.data.lessons, playedAt: pet.playedAt }) }) : null;
   const task = plan.task;
+  const topic = topicNow({ sheets: assignments, submissions });
+  const teacherNote = latestTeacherNote(submissions, today);
+  // a lesson that has already started is not „ahead”, but it is the one to show in the row (prototype fix)
+  const lessonShown = lessonAhead || (step.key === 'lesson' ? step.lesson : null);
+  const lessonNow = !lessonAhead && Boolean(lessonShown);
   const planOpen = step.to === '#tunniplaan' || Boolean(nextRequest);
 
   return <div className="page-content sh-page"><div className="sh">
@@ -235,6 +241,11 @@ export default function StudentDashboardPage({
     {/* the first screen (owner 2026-11-28, mockup 1): one big step, the pet's one request, the week; the rest is short */}
     <div className="sh-hero">
       <div className="sh-main">
+        {/* Design 2.0 „B” (owner 2026-12-17): the pet and the next step are one card — the pet asks, the button answers */}
+        <div className={`sh-duo${hasPet ? ' has-pet' : ''}`}>
+          {hasPet ? <PetLoop user={user} studentId={students[0].id} pet={pet} readOnly={Boolean(preview)} lessons={state.data.lessons} submissions={submissions} homework={state.data.homework} assignments={sheets} words={words} subject={chosen || students[0].subject || ''}
+          practiceXp={practice.xp} streak={streak} ask={ask} repository={petRepository} /> : null}
+          {offerPet ? <Link className="sh-pet" to="/student/lemmik"><i style={{ display: 'grid', placeItems: 'center' }}><PawPrint size={40} aria-hidden="true" /></i><span><strong>Vali endale sõber</strong><small>Õppesõber kasvab koos sinuga</small></span></Link> : null}
         {practiceNext ? <section className="sh-step sh-step--practice" aria-label="Järgmine samm">
           <small>Järgmine samm <span lang="ru">· следующий шаг</span></small>
           <strong>Tänane harjutus</strong>
@@ -250,15 +261,27 @@ export default function StudentDashboardPage({
           <span>{step.detail}</span>
           {step.to.startsWith('#') ? <a href={step.to}>{step.button} <ChevronRight size={17} aria-hidden="true" /></a> : <Link to={step.to}>{step.button} <ChevronRight size={17} aria-hidden="true" /></Link>}
         </section>}
+        {teacherNote ? <p className="sh-note"><MessageSquareText size={17} aria-hidden="true" /> <span><b>Õpetaja kommentaar</b> <small>· {teacherNote.title}</small><q>{teacherNote.text}</q></span></p> : null}
+        </div>
         <section className="sh-week" aria-label="See nädal">
           <header><h2>See nädal</h2><span>eesmärk: {week.goal} päeva · tehtud {week.done}</span></header>
           <WeekDots week={week} />
         </section>
+        <section className="sh-topic" aria-label="Minu teema">
+          {topic.current ? <>
+            <small>Praegu õpid <span lang="ru">· сейчас изучаешь</span></small>
+            <strong>{topic.current.title}</strong>
+            {topic.current.canDo ? <p><span>Eesmärk:</span> {topic.current.canDo}</p> : null}
+          </> : <>
+            <small>Minu teema <span lang="ru">· моя тема</span></small>
+            <p>Pärast esimest tundi näed siin oma teemat ja seda, mida juba oskad.</p>
+          </>}
+          {topic.proof ? <p className="sh-topic__proof"><Check size={16} aria-hidden="true" /> <span><b>Tegid ära:</b> {topic.proof.canDo} <small>· õpetaja vaatas töö üle</small></span></p>
+            : topic.current ? <p className="sh-topic__wait">Kui teed „Kasuta” lehe ja õpetaja vaatab selle üle, ilmub siia, mida juba oskad.</p> : null}
+          {topic.recall ? <p className="sh-topic__recall"><Link to="/homework">Meenuta oma otsust {topic.recall.lesson}. tunnist <ChevronRight size={15} aria-hidden="true" /></Link> <small>Jäi tund vahele? Ava eelmise tunni „Otsusta” leht, vali üks variant ja kirjuta: „Ma valisin …, sest …”.</small></p> : null}
+        </section>
       </div>
       <div className="sh-side">
-        {hasPet ? <PetLoop user={user} studentId={students[0].id} pet={pet} readOnly={Boolean(preview)} lessons={state.data.lessons} submissions={submissions} homework={state.data.homework} assignments={sheets} words={words} subject={chosen || students[0].subject || ''}
-          practiceXp={practice.xp} streak={streak} ask={ask} repository={petRepository} /> : null}
-        {offerPet ? <Link className="sh-pet" to="/student/lemmik"><i style={{ display: 'grid', placeItems: 'center' }}><PawPrint size={40} aria-hidden="true" /></i><span><strong>Vali endale sõber</strong><small>Õppesõber kasvab koos sinuga</small></span></Link> : null}
 
         {/* what the teacher gave and the next lesson: one short row each (nothing is lost: the rows open the same pages / lines) */}
         <section className="sh-rows" aria-label="Õpetaja ja tunnid">
@@ -270,12 +293,12 @@ export default function StudentDashboardPage({
           <details className="sh-plan" id="tunniplaan" open={planOpen || undefined}>
             <summary className="sh-row">
               <CalendarDays size={20} aria-hidden="true" />
-              <span><b>Järgmine tund</b> <small>· {lessonAhead ? <>{lessonWhen(lessonAhead, today)}{subjects.length > 1 ? ` · ${itemSubject(lessonAhead, studentOf(lessonAhead))}` : ''}</> : 'tunde ei ole plaanis'}</small></span>
+              <span><b>{lessonNow ? 'Tund' : 'Järgmine tund'}</b> <small>· {lessonNow ? 'käib praegu' : lessonAhead ? <>{lessonWhen(lessonAhead, today)}{subjects.length > 1 ? ` · ${itemSubject(lessonAhead, studentOf(lessonAhead))}` : ''}</> : 'tunde ei ole plaanis'}</small></span>
               <ChevronDown size={18} aria-hidden="true" />
             </summary>
             {lessonAhead && !preview ? <LessonSoonPrefetch lesson={lessonAhead} /> : null}
             <div className="sh-lesson">
-              <span>{lessonAhead
+              <span>{lessonNow ? <>Tund käib praegu{lessonShown.teacher ? ` · ${lessonShown.teacher}` : ''} · <Link to="/live-classroom">Sisene tundi</Link></> : lessonAhead
                 ? <>Järgmine tund: <strong>{lessonAhead.occurrenceDate === today ? 'täna' : dateLabel(lessonAhead.occurrenceDate)} {lessonAhead.time}</strong>{lessonAhead.teacher ? ` · ${lessonAhead.teacher}` : ''}</>
                 : 'Tunde ei ole plaanis'}</span>
               {lessonAhead && !preview ? (nextRequest?.status === 'pending' ? <p className="form-hint" role="status">{isAbsenceOnly(nextRequest) ? 'Teade, et sa ei tule, on õpetajale saadetud.' : 'Palve tund üle viia on saadetud. Tund jääb oma kohale, kuni õpetaja vastab.'} <button type="button" className="link-button" onClick={cancelRequest}>Võta palve tagasi</button></p>

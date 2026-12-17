@@ -10,6 +10,56 @@
 - Uus: `docs/V7_LESSON_CHECKLIST.md` (autori enesekontroll enne retsensiooni) ja V7 väravad `course.test.js`-is (vahelejäänud tunni plokk, riba `NNN_p_carry` pärast paaritööd ja uudist, twist mitte esimesel lehel ega enne infogap'i). Vitest 2066 passed / 13 skipped.
 - Järgmine samm: automaatne ülekanne salvestuskihis (Astra samm 4): kinnitatud väljade hetktõmmis õpilase, kursuse läbimise, tunni ja katse kaupa; „Võrdle oma vastusega” pärast iseseisvat vastust.
 
+## 2026-12-17 — V7 B1 tund 001 „Avasta” järjekord (agent/v7-001-avasta)
+
+- Omaniku tähelepanek elavast tunnist: kaart ja häälsõnumid segamini, Abi rääkis ainult Marist, häälsõnumi tekst paistis kohe (suurtähtedega), kaardi sildid kattusid, ülesanne 2 ei viinud rääkimiseni.
+- Tehtud: eesmärk „Aita Maril ja Arturil valida elukoht …” enne materjali; kaart (sildid ei kattu, „Mustamäe mets” eemaldatud) → linnaosade fotod faktidega → Mari ja Arturi häälsõnumid → ülesanne 2 suulise aruteluga enne tabelit (+ „Mida küsiksin veel?”) → Abi mõlema kohta. Ülesanne 1 lõpeb paarilisele rääkimisega.
+- Häälsõnumi tekst (`chat`, `twist`, `engine/blocks/v7.jsx`): ekraanil alati nupu „Näita teksti” taga, ka õpetajal; õpilasel nupp alles pärast kuulamist; silt tavalises kirjas. Kehtib kõigile V7 tundidele.
+- Kontroll: vitest worksheet-generator + worksheet-studio/engine roheline; ekraanipildid 1000 px / 390 px / A4.
+## 2026-12-17 — „Elav lemmik”: lemmik istub kaardi serval ja vaatab nuppu „Alusta” (agent/pet-alive-v3)
+
+- Main: c05940d. Omanik valis 17.12 variandi 3 (näidised `design2/pet/` jagatud kaustas). Värvid on lemmiku omad (`petArt.js` värve ei muudetud).
+- Avalehe kaardil (`.sh-duo`): suur lemmik (telefonis 108–124 px, arvutis 150 px) istub paremal kaardi serval, ulatub järgmise sammu kohale (sammu ülaosas on vaba riba, nii et tekst ja nupp jäävad vabaks), kallutub nupu poole, avamisel piilub sisse; „Alusta” peale minnes kallutub rohkem. Nägu (`<g class="pet-face">`, kõigil 4 liigil, kõigis tujudes) vaatab nupu poole; arvutis hiirega järgib kursorit (`--pl-lx/--pl-ly`), telefonis ja „vähem liikumist” korral ei järgi. `prefers-reduced-motion`: animatsioone pole.
+- Failid: `features/pet/{PetLoop.jsx,petArt.js,pet.css,petAlive.test.js}`, `features/students/studentHome.css`.
+- Kontroll: vitest students + pet 564/564; eslint 0 viga; Playwright 4 liiki × 360/390/1440: vigu, horisontaalset kerimist ega lemmiku ja teksti/nupu kattumist pole.
+- Järgmine ohutu samm: sama poos „Harjuta” ja „Lemmik” lehel, kui omanik soovib.
+
+## 2026-12-17 — Avalik sait: Design 2.0 „C” avaleht (agent/design2-site)
+
+- Main: 814bb73. Omanik kinnitas 17.12 „sait C” (Astra soovitus: lühike pealkiri A-st, proovi-ülesanne B-st). Sait ei ole git'iga seotud — avaldamine vercel CLI-ga (`.vercelignore` valge nimekiri, lisatud `site-demo.js`).
+- Avaleht ET + RU: valge kaart (Laki 11b ja veebis, pealkiri, „Koos inimestega, kes on lähedal”, nupud, „Esimene tund alates 25 €”), illustratsioonide kollaaž, must plokk „Meie õpetajad” ainult ainetega (nimesid ja fotosid pole), 30-sekundiline B1 ülesanne kohe esimese ekraani all (`#proovi-kohe`, ei saada midagi), pikem demo (`#proovi`, B1 samm koos „sest” näidetega) eraldi plokis. Hinnad: esimene tund alates 25 €, KKK ja vormi juures tasemed alates 1.01.2027 (25/30/35 €). Menüüs „Hinnad / Цены”; telefonis ET/RU alati nähtaval.
+- Failid: `index.html`, `ru/index.html`, `site.css`, `site-demo.js` (uus), `.vercelignore`.
+- Tagasivõtt: eelmine production-deploy `keelesepp-90j7z8n4r-…vercel.app` (`vercel rollback` / `vercel promote`); failide koopia omaniku jagatud kaustas.
+- Kontroll: Playwright ET/RU × 390/1440 — vigu ja horisontaalset kerimist pole.
+- Teadaolev: tulemuste plokis on endiselt „98 % soovitavad” (allikas kontrollimata); päris fotod puuduvad.
+- Järgmine ohutu samm: päris fotod (inimeste nõusolekuga) illustratsioonide asemele.
+
+## 2026-12-17 — Õppevara: piloodikursus ei lähe põhikursuse moodulite vahele (agent/library-course-order)
+
+- Main: fac8408. Omanik nägi B1 all: V7 „Iseseisev elu” → vana B1 „Mina, pere ja suhted” → V7 „Tervis ja heaolu” (sama moodulinumber). `libraryModel.js` sortLibrary 'toc': tasemel enne põhikursus, siis piloodikursus (`curriculumId` sisaldab pilot/v7).
+- Kontroll: vitest src/features/library 56/56 (uus test segakursustega).
+## 2026-12-17 — Design 2.0 „B”: õpilase avaleht (agent/design2-kabinet)
+
+- Main: f600261. Omanik kinnitas 17.12 kujunduse „kabinet B” (Astra soovitus). Sinised lemmikud tühistas omanik samal päeval („tahan elavamat lemmikut, värvid tagasi”) — `petArt.js` on nagu main'is. Prototüüp: `proto/design2` (ainult lokaalne).
+- Avaleht: lemmik ja järgmine samm on üks kaart (must kontuur, sinine 3D nupp „Alusta”, „5 sõna ja laused”); selle all õpetaja viimane kommentaar (14 päeva, ainult ülevaadatud tööst, sama tekst, mida õpilane näeb töö juures — uut infot ei avata). Plokk „Praegu õpid”: teema, eesmärk, „Tegid ära: … · õpetaja vaatas töö üle” — töö seotakse ainult ülesande id järgi (mitte pealkirja), õpetaja hinne on tähtsam kui protsent (2 + 80 % ei loe); V7 „Meenuta” vihje vahele jäänud tunni jaoks. Alanud tund: „Tund käib praegu · Sisene tundi”. Nädala tühjad päevad nähtava kontuuriga.
+- Failid: `features/students/{StudentDashboardPage.jsx,topicNow.js(+test),nextStep.js,studentHome.css,StudentDashboardPage.test.jsx}`, `test/tasksLab/main.jsx` (vaated `lemmik`, `&kind=`, `&tund=`, `&viga=`, `&v7=`).
+- Kontroll: vitest students + pet 65 faili / 563 testi läbi; Playwright 390/1440 (avaleht, tund käib, uus, viga, V7, Lemmik × 4 liiki): vigu ja horisontaalset kerimist pole.
+- Andmed, reeglid, functions: ei muutunud.
+- Järgmine ohutu samm: „elavam lemmik” (animatsioon, emotsioonid; omaniku värvid) eraldi ülesandena, enne näidis omanikule.
+## 2026-12-17 — Parandus: V7 tunni 2 lehte ei saanud õpilasele määrata (agent/v7-nested-arrays)
+
+- Main: fac8408. Viga: „Määra” → „Nested arrays are not supported” (b1v7-002 Avasta). Põhjus: kuulutuste `facts` / `costs` olid paarid `[['Tube','1']]`, Firestore ei salvesta massiivi massiivis. Nüüd `{ label, value }`; `v7.jsx` loeb mõlemat kuju.
+- Uus kontroll `admin/course/firestoreShape.test.js`: ükski kursuse leht ei tohi sisaldada massiivi massiivis (vana main'i peal kukub b1v7-002 peal, parandusega läbib).
+- Pärast väljalaset: b1v7-002 Avasta avaldatakse Õppevaras uuesti.
+- Kontroll: vitest worksheet-generator + worksheet-studio 2940 läbis (2 WorksheetStudioPage testi kukkusid koormuse all ajalõpuga, eraldi 24/24).
+
+## 2026-12-17 — „Teated”: uute vastuste arv menüüs (agent/teated-new-answers)
+
+- Main: 2fc3888. Omaniku soov: nagu „Uued kontod”, nii ka „Teated” näitab punase numbriga uusi vastuseid (nõusolek, küsimus, küsimuse vastus, valitud ajad; pelk „Loetud” ei loe), mis tulid pärast seda, kui admin selle teate „Vastused” viimati avas. Kaardil nupul „Vastused +N”.
+- Failid: `features/announcements/newAnswers.js` (+test), `useNewAnswers.js`, `services/firebase/announcementResponses.js` (admin loeb viimase 60 päeva vastuseid; reeglid ei muutunud), `AppShell.jsx`, `AnnouncementsAdminPage.jsx`, `announcements.css`.
+- Nähtu jäetakse meelde brauseris (localStorage), andmebaasi midagi uut ei kirjutata; uues brauseris algab loendur nullist.
+- Kontroll: vitest announcements + layout + app 139/139, eslint puhas.
+- Järgmine samm: kui vaja, et loendur oleks seadmete vahel ühine, viia „nähtud” kasutaja dokumenti (vajab reeglite muudatust).
 ## 2026-12-17 — V7 õpetaja kaart „mooduli 1 viis otsust” (agent/v7-decisions-card)
 
 - Main: 2fc3888. Kuni `carry` on ainult silt, saab õpetaja tunni 5 plaanis (TEACHER_PAGE_5.notes) kaardi: tundide 1–5 otsused, mida võrrelda pärast seda, kui õpilane on need kaitsel peast öelnud; hinne 0/1/2. Tunni 6 plaanis (TEACHER_PAGE_6.notes) sild mooduli 1 juurde: töö ja aeg tunnist 5. Uusi UI komponente pole; õpilase lehed ei muutu.

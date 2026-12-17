@@ -18,6 +18,7 @@ import { isLearnerAccount } from '../../features/announcements/announcementModel
 import MissingDataGate from '../../features/missing-data/MissingDataGate.jsx';
 import NewsNavItem from '../../features/announcements/NewsNavItem.jsx';
 import NewsPopup from '../../features/announcements/NewsPopup.jsx';
+import { useNewAnswers } from '../../features/announcements/useNewAnswers.js';
 import useSidebarRail from './useSidebarRail.js';
 import './appShell.css';
 
@@ -57,7 +58,7 @@ function initials(name) {
   return String(name || '?').split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
 }
 
-export default function AppShell({ approvals = accountApprovalsService, messages = messagesService, unmarked = unmarkedLessonsService, cashPending = cashPendingService, ownCard = ownStudentCardService, announcements, missingData }) {
+export default function AppShell({ approvals = accountApprovalsService, messages = messagesService, unmarked = unmarkedLessonsService, cashPending = cashPendingService, ownCard = ownStudentCardService, announcements, announcementAnswers, missingData }) {
   const [menuOpen, setMenuOpen] = useState(false);
   // desktop: full menu or an icon rail that slides out on hover / focus (useSidebarRail.js); phones keep the off-canvas menu
   const sidebar = useSidebarRail();
@@ -118,8 +119,10 @@ export default function AppShell({ approvals = accountApprovalsService, messages
     try { return unmarked.subscribeCount({ user, isAdmin: true }, setUnmarkedLessons); } catch { return undefined; }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the user object changes identity; uid is the key
   }, [unmarked, isAdmin, user.uid]);
-  const badges = { '/accounts': isAdmin ? pendingAccounts : 0, '/messages': isStaff ? unreadMessages : 0, '/calendar': isAdmin ? unmarkedLessons : 0, '/kassa': isAdmin ? cashToConfirm : 0, '/kassa/minu': teacherOnly ? cashToConfirm : 0 };
-  const badgeLabel = { '/messages': 'lugemata', '/calendar': 'märkimata tundi', '/kassa': 'ootab sinu kinnitust', '/kassa/minu': 'ootab sinu kinnitust' };
+  // „Teated”: answers (consent, question, times) that came in since the admin last opened that announcement's „Vastused”
+  const newAnswers = useNewAnswers(isAdmin, announcementAnswers);
+  const badges = { '/accounts': isAdmin ? pendingAccounts : 0, '/messages/teated': newAnswers.total, '/messages': isStaff ? unreadMessages : 0, '/calendar': isAdmin ? unmarkedLessons : 0, '/kassa': isAdmin ? cashToConfirm : 0, '/kassa/minu': teacherOnly ? cashToConfirm : 0 };
+  const badgeLabel = { '/messages': 'lugemata', '/messages/teated': 'uut vastust', '/calendar': 'märkimata tundi', '/kassa': 'ootab sinu kinnitust', '/kassa/minu': 'ootab sinu kinnitust' };
   const blockPreviewButtons = (event) => {
     if (!preview?.readOnly) return;
     // only closing a dialog is let through: it changes nothing, and a dialog that cannot be closed covers the page

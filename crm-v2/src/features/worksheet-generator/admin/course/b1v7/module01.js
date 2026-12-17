@@ -38,7 +38,7 @@ const OFFERS = [
   {
     id: 'A', rent: 480, extra: 100, deposit: 480, minutes: 10, mode: 'walk',
     title: '1-toaline korter kesklinnas', address: 'Kesklinn, Tartu maantee',
-    facts: [['Tube', '1'], ['Pind', '31 m²'], ['Korrus', '3/5'], ['Vaba alates', '1. septembrist']],
+    facts: [{ label: 'Tube', value: '1' }, { label: 'Pind', value: '31 m²' }, { label: 'Korrus', value: '3/5' }, { label: 'Vaba alates', value: '1. septembrist' }],
     tags: ['Mööbliga', 'Lemmikloomad: ei', 'Akna all tramm'],
     text: 'Remonditud korter vanas majas. Suured aknad ja kõrged laed. Akna all sõidab tramm, poed ja kohvikud on kohe kõrval.',
     contact: 'Omanik Liis', posted: '2 päeva tagasi', file: 'a.webp',
@@ -47,7 +47,7 @@ const OFFERS = [
   {
     id: 'B', rent: 390, extra: 120, deposit: 390, minutes: 30, mode: 'bus',
     title: '2-toaline korter Mustamäel', address: 'Mustamäe, Ehitajate tee',
-    facts: [['Tube', '2'], ['Pind', '46 m²'], ['Korrus', '4/9, lift'], ['Vaba alates', '1. septembrist']],
+    facts: [{ label: 'Tube', value: '2' }, { label: 'Pind', value: '46 m²' }, { label: 'Korrus', value: '4/9, lift' }, { label: 'Vaba alates', value: '1. septembrist' }],
     tags: ['Rõduga', 'Lemmikloomad: lubatud', 'Mööbliga'],
     text: 'Soe ja valge korter rohelises kvartalis. Akna all kased, lähedal pood ja park. Bussipeatus on 3 minuti kaugusel.',
     contact: 'Omanik Margus', posted: 'eile', file: 'b.webp',
@@ -56,7 +56,7 @@ const OFFERS = [
   {
     id: 'C', rent: 300, extra: 80, deposit: 300, minutes: 25, mode: 'bus',
     title: 'Tuba ühiskorteris', address: 'Mustamäe, Sõpruse puiestee',
-    facts: [['Tuba', '14 m²'], ['Korrus', '2/5'], ['Elanikke', '3'], ['Vaba alates', '25. augustist']],
+    facts: [{ label: 'Tuba', value: '14 m²' }, { label: 'Korrus', value: '2/5' }, { label: 'Elanikke', value: '3' }, { label: 'Vaba alates', value: '25. augustist' }],
     tags: ['Köök ja vannituba ühised', 'Lemmikloomad: ei', 'Internet hinnas'],
     text: 'Korteris elab veel kaks tudengit. Päeval on kodus vaikne, sest naabrid on ülikoolis. Kööki ja vannituba jagate kolmekesi.',
     contact: 'Üürileandja Helen', posted: '5 päeva tagasi', file: 'c.webp',
@@ -73,7 +73,7 @@ const listings = block('002_d_ads', 'listings', 'white', 'g_read', {
   tag: 'Õppematerjal: kuulutused on väljamõeldud.',
   items: OFFERS.map((o) => ({
     id: o.id, photo: { src: `${ART}/${o.file}`, alt: o.alt }, price: o.rent, priceUnit: '€ / kuus', title: o.title, address: `Tallinn, ${o.address}`,
-    facts: o.facts, costs: [['Kõrvalkulud', `~${o.extra} € kuus`], ['Tagatisraha', `${o.deposit} € (üks kord)`], ['Vahendustasu', 'puudub']],
+    facts: o.facts, costs: [{ label: 'Kõrvalkulud', value: `~${o.extra} € kuus` }, { label: 'Tagatisraha', value: `${o.deposit} € (üks kord)` }, { label: 'Vahendustasu', value: 'puudub' }],
     tags: o.tags, text: o.text, contact: o.contact, posted: o.posted,
   })),
 });
@@ -304,15 +304,16 @@ const districtMap = block('001_d_map', 'routemap', 'white', 'g_read', {
   title: 'Kaks linnaosa.',
   caption: 'Aeg kaardi järgi, ilma ootamiseta. Kursus asub Vabaduse väljaku lähedal.',
   places: [
-    { id: 'K', label: 'Keelekursus', x: 52, y: 30, kind: 'target' },
-    { id: 'KL', label: 'Kesklinn', x: 86, y: 30, kind: 'home' },
-    { id: 'MU', label: 'Mustamäe', x: 10, y: 48, kind: 'home' },
+    { id: 'C', label: 'Keelekursus', x: 52, y: 30, kind: 'target' },
+    { id: 'K', label: 'Kesklinn', x: 86, y: 30, kind: 'home' },
+    { id: 'M', label: 'Mustamäe', x: 10, y: 48, kind: 'home' },
   ],
   routes: [
-    { from: 'KL', to: 'K', minutes: 10, mode: 'walk' },
-    { from: 'MU', to: 'K', minutes: 28, mode: 'bus', note: 'buss, otse' },
+    { from: 'K', to: 'C', minutes: 10, mode: 'walk' },
+    { from: 'M', to: 'C', minutes: 28, mode: 'bus', note: 'buss, otse' },
   ],
 }, 'full');
+// on paper the photos, both voice messages, task 2 and its help share one page
 const kesklinn = photo1('001_d_kesklinn', 'kesklinn.webp', 'Tänav kesklinnas õhtul: punane tramm, kohvikud, vanad majad, kaugel vanalinna torn.',
   'Kesklinn. Kursusele 10 min jalgsi. Ühetoaline korter umbes 480–520 € kuus. Tramm, poed ja kohvikud; õhtuti on lärmakas.', '3:2', 'half');
 const mustamae = photo1('001_d_mustamae', 'mustamae.webp', 'Paneelmajad, kased, mänguväljak ja bussipeatus Mustamäel.',
@@ -326,20 +327,21 @@ const mariChat = voiceChat('001_d_mari', 'Mari', 'M', 'mari-1.mp3', 13, MARI_1, 
 const arturChat = voiceChat('001_d_artur', 'Artur', 'A', 'artur-1.mp3', 12, ARTUR_1, 'Mis on Arturile tähtis? Mis teda ei sega?');
 const goal1 = block('001_d_goal', 'text', 'white', '', {
   heading: 'Kaks linnaosa, kaks inimest',
-  text: 'Aita Maril ja Arturil valida elukoht. Kas sama linnaosa võiks sobida mõlemale? Vaata kõigepealt linnaosi, siis kuula kahte häälsõnumit.',
+  text: 'Mari ja Artur on sinu kursusekaaslased, nemad otsivad ka kodu. Aita neil valida elukoht. Kas sama linnaosa võiks sobida mõlemale? Vaata kõigepealt linnaosi, siis kuula kahte häälsõnumit.',
 });
+
 const whoFits = purpose(teach({ ...B.planning('001_d_who', 'Kellele mis sobib?',
-  'Arutage paaris või õpetajaga: kellele mis sobib ja miks? Mõlemale võib sobida sama linnaosa. Siis kirjuta tabelisse.', ['Mari: …, sest …', 'Artur: …, sest …', 'Mida küsiksin veel? (nt kui kiiresti Mari töölt koju jõuab)'], 1), width: 'half', span: 6 }, 'Один на один: обсуждаете вы с учеником. Mustamäe может подойти обоим; принимайте обоснованное условное решение («kui Mari jõuab töölt kiiresti…»).'),
+  'Arutage paaris või õpetajaga: kellele mis sobib ja miks? Mõlemale võib sobida sama linnaosa. Siis kirjuta tabelisse.', ['Mari: …, sest …', 'Artur: …, sest …', 'Mida küsiksid veel Marilt või Arturilt?'], 1), width: 'half', span: 6 }, 'Один на один: обсуждаете вы с учеником. Mustamäe может подойти обоим; принимайте обоснованное условное решение («kui Mari jõuab töölt kiiresti…»).'),
   'Õpilane seob kuuldud soovid kaardi ja fotode faktidega — see on tema enda valiku proov.');
 const whoHelp = block('001_d_whohelp', 'hints', 'white', '', {
-  title: 'Abi, kui vaja.',
+  title: 'Abi, kui vaja.', printSteps: true,
   steps: ['Kuula uuesti: mida Mari pärast tööd soovib? Mis Arturit ei sega?', 'Vaata fotode allkirju: aeg kursusele, hind, vaikne või lärmakas?', 'Alusta nii: „Marile sobib …, sest seal on …”'],
 }, 'half');
 const notice1 = block('001_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Leia vahe.',
   lines: [
     '1) **Kus** sa elad? — Ma elan Mustamäe**l**. / kesklinna**s**',
-    '2) **Kuhu** sa kolid? — Ma kolin Mustamäe**le**. / kesklinna',
+    '2) **Kuhu** sa kolid? — Ma kolin Mustamäe**le**. / kesklinn**a**',
     '3) **Kust** sa sõidad? — Ma sõidan Mustamäe**lt** kursusele. / kesklinna**st**',
     'Millisele küsimusele vastab iga lõpp: -l, -le või -lt? Miks on kesklinnas, aga Mustamäel?',
   ].join('\n'),
@@ -375,6 +377,10 @@ const interview = stage(purpose(teach({ ...B.speaking('001_p_interview', 'Interv
 'Infolünk: paarilise tingimused selguvad ainult küsides.'), 5, 30, 'Kasuta', 'advise');
 const partner = purpose(teach(B.planning('001_p_partner', 'Paarilise tingimused.', 'Pane kirja paarilise kolm tingimust. Kirjuta iga tingimuse kohta üks lause.', ['1', '2', '3'], 1), 'Один на один: ученик записывает ваши условия.'),
   'Õpilane talletab kuuldu: sellest sõltub soovitus.');
+// the districts' facts on the practice sheet too: the advice is made with them in front of the learner
+const myMoney1 = block('001_p_money', 'text', 'white', '', { heading: 'Sinu raha', text: 'Kolimiseks 1 500 € · teenid umbes 900 € kuus.' });
+const shortKesklinn = block('001_p_kesklinn', 'text', 'white', '', { heading: 'Kesklinn', text: '10 min jalgsi · 480–520 € kuus · õhtul lärmakas' }, 'half');
+const shortMustamae = block('001_p_mustamae', 'text', 'white', '', { heading: 'Mustamäe', text: '28 min bussiga · 390–420 €, tuba 300 € · vaikne' }, 'half');
 const advise = purpose(teach(block('001_p_advise', 'decision', 'blue', 'g_use', {
   title: 'Soovita paarilisele.',
   instruction: 'Millise linnaosa soovitad paarilisele? Ütle see talle ja kirjuta üles.',
@@ -389,7 +395,7 @@ const myFirst = purpose(teach(block('001_p_first', 'decision', 'blue', 'g_use', 
   instruction: 'Millise linnaosa valid endale? Kui palju raha tahad pärast kolimist alles jätta?',
   options: [{ id: 'K', label: 'K · Kesklinn' }, { id: 'M', label: 'M · Mustamäe' }],
   askBackup: false,
-  reasonPrompt: 'Kirjuta 2–3 lauset: miks see linnaosa ja mitu eurot jätad alles (esimene makse = üür + tagatisraha).',
+  reasonPrompt: 'Kirjuta 2–3 lauset: miks see linnaosa ja mitu eurot jätad alles (esimene makse = üür + tagatisraha; tagatisraha ≈ üks kuu üür).',
   minWords: 20,
   carry: '',
 }), 'После ответа прочитайте вслух: «Kallis, vabandust! Septembris ei saa me sulle 300 eurot anda. Kolimiseks on sul nüüd 1 200 eurot. Esimese kuu üür ja tagatisraha on võrdsed.» Ученик записывает новую сумму.'), 'Õpilase enda otsus enne uudist — pärast uudist on näha, kas see peab vastu.');
@@ -1111,7 +1117,7 @@ export const LESSONS = {
       firstThought,
       stage(goal1, 2, 15, 'Avasta'),
       districtMap,
-      kesklinn,
+      { ...kesklinn, pageBreakBefore: true },
       mustamae,
       mariChat,
       arturChat,
@@ -1126,6 +1132,9 @@ export const LESSONS = {
       qHelp1,
       interview,
       partner,
+      myMoney1,
+      shortKesklinn,
+      shortMustamae,
       advise,
       myFirst,
       momTwist,
@@ -1355,3 +1364,8 @@ export const EXPLAIN = {
 
 // for the tests: the numbers the sheets and the key are built from
 export const V7_OFFERS = OFFERS;
+
+// on paper there is no „Abi 1/3” button: every help block of V7 prints its steps in small type under the task
+for (const lesson of Object.values(LESSONS)) {
+  for (const phase of ['discover', 'practice', 'transfer']) (lesson[phase] || []).forEach((b) => { if (b.type === 'hints') b.data = { ...b.data, printSteps: true }; });
+}

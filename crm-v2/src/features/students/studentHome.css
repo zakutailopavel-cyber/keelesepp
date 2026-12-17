@@ -152,3 +152,69 @@
   .sh-main > .sh-week { order: 3; }
   .sh-side > .sh-rows { order: 4; }
 }
+
+/* ── Design 2.0 prototype (ASTRA Design 2.0 §2, §4): one blue action, blue week, the topic card ── */
+.sh-step a { background: #3859ff; color: #fff; }
+.sh-step a:hover { background: #2a45e0; }
+.sh-step a:focus-visible { outline-color: #a8b6ff; }
+.sh-top .sh-streak { background: #eef1ff; background: light-dark(#eef1ff, #1a1f3d); color: #2a45e0; color: light-dark(#2a45e0, #a8b6ff); }
+.sh .wk li.is-done .wk__dot { background: #3859ff; color: #fff; }
+.sh .wk li.is-today .wk__dot { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px #3859ff; }
+.sh .wk li.is-fresh .wk__dot { background: #2a45e0; }
+.sh-topic { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); }
+.sh-topic small { color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.sh-topic small span { font-weight: 400; letter-spacing: 0; text-transform: none; }
+.sh-topic strong { font-size: 1.1rem; line-height: 1.3; }
+.sh-topic p { margin: 0; font-size: .95rem; line-height: 1.5; }
+.sh-topic p > span:first-child { color: var(--muted); }
+.sh-topic__proof { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: var(--radius-lg); background: #eef1ff; background: light-dark(#eef1ff, #1a1f3d); }
+.sh-topic__proof svg { flex: none; margin-top: 3px; color: #3859ff; }
+.sh-topic__proof small { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: .85rem; }
+.sh-topic__wait { color: var(--muted); }
+.sh-topic__recall a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: #3859ff; color: light-dark(#3859ff, #a8b6ff); font-weight: 800; text-decoration: none; }
+.sh-topic__recall small { display: block; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: .85rem; }
+@media (max-width: 760px) {
+  .sh-main > .sh-topic { order: 3; }
+  .sh-row > span { white-space: normal; }
+}
+
+/* Design 2.0 r3 (Astra): the pet card on the home screen in the brand palette — blue bar and arrow, no warm gradient */
+.sh .pl--home { background: light-dark(#fff, #14161c); }
+.sh .pl__belly-bar i, .sh .pl__belly.is-full .pl__belly-bar i { background: var(--brand, #3859ff); }
+.sh .pl__open { color: var(--brand, #3859ff); }
+
+/* Design 2.0 „B” (owner 2026-12-17): pet + next step in one card with a black outline, blue 3D button */
+.sh-duo { display: grid; gap: 0; border: 2px solid light-dark(#121214, #c9d2ff); border-radius: 28px; background: light-dark(#fff, #14161c); box-shadow: 0 6px 0 light-dark(#121214, #3859ff); overflow: hidden; }
+.sh-duo > .pl { border: 0; border-radius: 0; background: light-dark(#eef1ff, #1a1f33); padding: 16px 18px 12px; }
+.sh-duo > .sh-pet { border: 0; border-radius: 0; }
+.sh-duo > .sh-step, .sh-duo > .sh-step.is-done { border: 0; border-radius: 0; background: transparent; color: light-dark(#121214, #fff); }
+.sh-duo > .sh-step small { opacity: 1; color: light-dark(#3859ff, #b4c1ff); }
+.sh-duo > .sh-step strong { font: 800 1.6rem/1.15 Manrope, 'DM Sans', sans-serif; letter-spacing: -.01em; }
+.sh-duo > .sh-step .sh-step__chips span { background: light-dark(#eef1ff, #232a45); color: light-dark(#121214, #fff); }
+.sh-duo > .sh-step a { justify-self: stretch; justify-content: center; min-height: 58px; margin-top: 12px; border-radius: 18px; background: #3859ff; color: #fff; font-size: 1.15rem; box-shadow: 0 5px 0 light-dark(#121214, #0b1240); }
+.sh-duo > .sh-step a:hover { background: #2a45e0; }
+.sh-duo > .sh-step a:active { transform: translateY(3px); box-shadow: 0 2px 0 light-dark(#121214, #0b1240); }
+.sh-duo > .sh-step a:focus-visible { outline: 3px solid light-dark(#121214, #fff); outline-offset: 3px; }
+.sh-note { display: flex; gap: 10px; align-items: flex-start; margin: 0 18px 18px; padding: 12px 14px; border-radius: 16px; background: light-dark(#eef1ff, #1a1f33); font-size: .92rem; }
+.sh-note svg { flex: none; margin-top: 2px; color: #3859ff; }
+.sh-note small { color: light-dark(#5f626c, #b4c1ff); }
+.sh-note q { display: block; margin-top: 2px; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .sh-duo > .sh-step a:active { transform: none; } }
+/* the empty days are visible on white (Astra 17.12: ~1.3:1 before) */
+.sh-week .wk li:not(.is-done):not(.is-today) .wk__dot { background: light-dark(#fff, #14161c); box-shadow: inset 0 0 0 2px light-dark(#6b6e78, #8a8d98); }
+
+/* „Elav lemmik” (owner 2026-12-17, variant 3): a big pet sits on the card's edge at the right, leans to „Alusta”
+   and peeks in when the page opens. The step below keeps a free strip on top, so the pet never covers text or the button. */
+.sh-duo > .pl--home { position: relative; z-index: 1; grid-template-columns: minmax(0, 1fr) 124px; column-gap: 8px; padding-bottom: 14px; }
+.sh-duo > .pl--home .pl__art { grid-column: 2; grid-row: 1 / span 2; align-self: end; width: 124px; margin-bottom: -50px; position: relative; z-index: 2; }
+.sh-duo > .pl--home .pl__talk { grid-column: 1; grid-row: 1; }
+.sh-duo > .pl--home .pl__belly { grid-column: 1; }
+.sh-duo > .pl--home .pl__art svg { transform-origin: 50% 100%; animation: sh-pet-peek .9s cubic-bezier(.3, 1.4, .5, 1) both, sh-pet-lean 5s ease-in-out .9s infinite; }
+.sh-duo > .pl--home + .sh-step { padding-top: 54px; }
+.sh-duo:has(.sh-step a:hover, .sh-step a:focus-visible) > .pl--home .pl__art svg { animation: sh-pet-reach .5s ease-out both; }
+@keyframes sh-pet-peek { from { transform: translateY(46px) rotate(-6deg); opacity: 0; } 60% { opacity: 1; } to { transform: rotate(-6deg); } }
+@keyframes sh-pet-lean { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(-2deg) translateY(-2px); } }
+@keyframes sh-pet-reach { to { transform: rotate(-12deg) translateX(-4px); } }
+@media (min-width: 961px) { .sh-duo > .pl--home { grid-template-columns: minmax(0, 1fr) 150px; } .sh-duo > .pl--home .pl__art { width: 150px; margin-bottom: -60px; } .sh-duo > .pl--home + .sh-step { padding-top: 64px; } }
+@media (max-width: 380px) { .sh-duo > .pl--home { grid-template-columns: minmax(0, 1fr) 108px; } .sh-duo > .pl--home .pl__art { width: 108px; margin-bottom: -44px; } .sh-duo > .pl--home + .sh-step { padding-top: 48px; } }
+@media (prefers-reduced-motion: reduce) { .sh-duo > .pl--home .pl__art svg, .sh-duo:has(.sh-step a:hover, .sh-step a:focus-visible) > .pl--home .pl__art svg { animation: none; transform: rotate(-6deg); } }

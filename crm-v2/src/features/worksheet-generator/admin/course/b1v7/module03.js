@@ -990,3 +990,8 @@ export const EXPLAIN = {
     `Kokku aastas (A ja B + kodu internet ${HOME_NET} × 12 = ${HOME_NET * 12} €): ${PLANS.map((p) => `${p.id} ${eur(planYear(p))}`).join('; ')}. Praegu: 444 €.`,
   ],
 };
+
+// on paper there is no „Abi 1/3” button: every help block of V7 prints its steps in small type under the task
+for (const lesson of Object.values(LESSONS)) {
+  for (const phase of ['discover', 'practice', 'transfer']) (lesson[phase] || []).forEach((b) => { if (b.type === 'hints') b.data = { ...b.data, printSteps: true }; });
+}

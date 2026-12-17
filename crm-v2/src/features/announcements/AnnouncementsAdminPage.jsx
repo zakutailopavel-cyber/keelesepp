@@ -9,6 +9,8 @@ import { studentsService } from '../../services/firebase/students.js';
 import AnnouncementForm from './AnnouncementForm.jsx';
 import AnnouncementText from './AnnouncementText.jsx';
 import { AUDIENCE_LABELS, STATUS_LABELS, STATUS_TONES, TYPE_LABELS, answerText, day, emptyForm, formOf, isNews, localToday, reportCsv, typeOf, when } from './announcementModel.js';
+import { markSeen } from './newAnswers.js';
+import { useNewAnswers } from './useNewAnswers.js';
 import './announcements.css';
 
 function downloadCsv(content, filename) {
@@ -61,7 +63,7 @@ function Report({ announcement, service, onClose }) {
 }
 
 // „Teated” (owner 2026-10-24): the administrator's announcements for students and parents (Suhtlus → Teated)
-export default function AnnouncementsAdminPage({ service = announcementsService, studentRepository = studentsService }) {
+export default function AnnouncementsAdminPage({ service = announcementsService, studentRepository = studentsService, answersService }) {
   const { user } = useAuth();
   const state = useAsyncData(async () => {
     const [items, students] = await Promise.all([
@@ -88,6 +90,7 @@ export default function AnnouncementsAdminPage({ service = announcementsService,
   };
 
   const items = state.data?.items || [];
+  const fresh = useNewAnswers(true, answersService);
   const groups = [['published', 'Avaldatud'], ['draft', 'Mustandid'], ['archived', 'Arhiiv']];
   return (
     <div className="page-content announcements-admin">
@@ -122,7 +125,7 @@ export default function AnnouncementsAdminPage({ service = announcementsService,
                     {isNews(item)
                       ? <Link className="button button--secondary" to={`/uudised/${item.articleId}`}>Eelvaade</Link>
                       : <Button variant="secondary" onClick={() => setPreview(item)}>Eelvaade</Button>}
-                    {item.status !== 'draft' ? <Button variant="secondary" onClick={() => setReport(item)}><Users size={15} /> Vastused</Button> : null}
+                    {item.status !== 'draft' ? <Button variant="secondary" onClick={() => { markSeen(item.id); setReport(item); }}><Users size={15} /> Vastused{fresh.byAnnouncement[item.id] ? <b className="announcement-row__new" aria-label={`${fresh.byAnnouncement[item.id]} uut vastust`}>+{fresh.byAnnouncement[item.id]}</b> : null}</Button> : null}
                     {item.status !== 'archived' ? <Button variant="secondary" onClick={() => setEditing({ item, form: formOf(item) })}><Pencil size={15} /> Muuda</Button> : null}
                     {item.status === 'draft' ? <Button loading={busy === item.id} onClick={() => setStatus(item, 'published')}><Send size={15} /> Avalda</Button> : null}
                     {item.status !== 'archived' ? <Button variant="secondary" loading={busy === item.id && item.status !== 'draft'} onClick={() => setStatus(item, 'archived')}><Archive size={15} /> Arhiveeri</Button> : null}
@@ -135,7 +138,7 @@ export default function AnnouncementsAdminPage({ service = announcementsService,
         );
       })}
       {editing ? <AnnouncementForm open initial={editing.form} editing={editing.item} students={state.data?.students || []} onCancel={() => setEditing(null)} onSave={save} /> : null}
-      {report ? <Report announcement={report} service={service} onClose={() => setReport(null)} /> : null}
+      {report ? <Report announcement={report} service={service} onClose={() => { markSeen(report.id); setReport(null); }} /> : null}
       {preview ? <Modal open className="modal--announcement" title={preview.title} onClose={() => setPreview(null)}>
         <AnnouncementText body={preview.body} />
         <p className="form-hint">{TYPE_LABELS[preview.responseType]}{preview.responseType === 'question' && preview.question.mode !== 'text' ? `: ${preview.question.options.join(' / ')}${preview.question.allowOther ? ' / Muu' : ''}` : ''}</p>

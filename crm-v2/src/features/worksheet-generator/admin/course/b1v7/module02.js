@@ -975,3 +975,8 @@ export const EXPLAIN = {
   ],
   '010_p_calc': [`Protsent = õpilasi : ${ALL10} × 100: ${SLEEP.map((s) => `${s.label} ${s.n} : ${ALL10} × 100 = ${pct(s)} %`).join('; ')}.`],
 };
+
+// on paper there is no „Abi 1/3” button: every help block of V7 prints its steps in small type under the task
+for (const lesson of Object.values(LESSONS)) {
+  for (const phase of ['discover', 'practice', 'transfer']) (lesson[phase] || []).forEach((b) => { if (b.type === 'hints') b.data = { ...b.data, printSteps: true }; });
+}
