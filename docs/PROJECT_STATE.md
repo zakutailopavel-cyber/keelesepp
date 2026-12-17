@@ -13,6 +13,17 @@
 - Kontrollid: `vitest run src/features/learner src/features/live-classroom` 73 faili / 467 testi läbi (+ `RoomGoals.test.jsx`); eslint 0 viga; Playwright labis 0 konsooli viga, pildid `docs/review/profiil/10-…`, `11-…` (omaniku masinas).
 - Reeglid, andmeskeem: ei muutunud. Piirang: grupiruumis vahelehte pole.
 - Järgmine ohutu samm: eesmärgi lause Harjutasse („Sinu lause:” kaart).
+## 2026-12-17 — Rahavalemid: üks õpetaja tasu reegel (agent/finance-one-formula)
+
+- Main kontrollitud: 2d48a12 (2026-12-17). Haru `agent/finance-one-formula`. Allikas: ülevaade 2026-12-17 (`docs/review/obzor-2026-12-17-otvet.md` omaniku masinas), omaniku „Делай”.
+- Tehtud:
+  - `finance/businessReport.js`: uus `lessonPayCents(fact, rate, groupRate)` — üks reegel. `withTeacherPay`, kasumiaruande `payOf` (kasum, prognoos, tasuvuspunkt, „ilma omanikuta”) ja `firmDays.js` kasutavad seda. Varem maksis kasumirida grupitunni õpetaja tavatasuga, tabel grupitasuga (näide 300 € vs 340 € ühel lehel).
+  - Ainult grupitasuga õpetaja: tasu arvestatakse, „määramata tasu” nimekirjas teda enam pole (`unrated` = `payCents === null`).
+  - Omanik, kellel on ka töötaja tunnitasu: „Ilma omaniku tundideta” ja „Kasum pärast omaniku tasu” ei arvesta tema tasu enam kaks korda (`ownerStaffPayCents`).
+  - `payroll/payroll.js` `gapSure`: avatud tööaeg või ainult tundide hinnang (midagi kinnitamata) ei anna enam kindlat „üle makstud / juurde maksta”.
+- Andmed, reeglid, functions: ei muutunud. Mitme kursuse soodustus (kehtib 2027-01-01) kalendriaruannetes — eraldi PR.
+- Kontrollid: `vitest run src/features/finance src/features/payroll src/features/teachers` 75 faili läbi (+ `businessReport.onePay.test.js`, payroll 2 testi); eslint 0 viga; build ok.
+- Järgmine ohutu samm: soodustus `lessonPrice`-is (aruanded alates jaanuarist), seejärel eesmärgid live-tunnis.
 
 ## 2026-12-16 — Profiil: parandusel ainult vale sõna läbi kriipsutatud (agent/fix-word-diff)
 
