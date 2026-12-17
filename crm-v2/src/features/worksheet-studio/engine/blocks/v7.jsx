@@ -397,28 +397,31 @@ export const twist = {
     const [local, setLocal] = useState(false);
     const [heard, setHeard] = useState(false);
     // on paper the teacher reads the news aloud at its moment; the learner writes it down here
-    if (ctx.print || (!ctx.interactive && !ctx.review)) return <div className="v7-twist-print"><b>{data.title || 'Uudis!'}</b> Õpetaja loeb uudise ette. Kirjuta see siia:<span className="v7-twist-lines" aria-hidden="true" /></div>;
+    const paper = ctx.print || (!ctx.interactive && !ctx.review);
+    // the paper stub is also rendered next to the screen card, so a browser print never shows the news text itself
+    const stub = <div className={`v7-twist-print${paper ? ' is-paper' : ''}`}><b>{data.title || 'Uudis!'}</b> Õpetaja loeb uudise ette. Kirjuta see siia:<span className="v7-twist-lines" aria-hidden="true" /></div>;
+    if (paper) return stub;
     const all = Boolean(ctx.staff || ctx.review);
     const openedAt = ctx.get('$opened');
     const open = all || local || Boolean(openedAt);
     if (!open) {
-      return (
-        <button type="button" className="v7-twist is-sealed" onClick={() => { setLocal(true); ctx.set('$opened', new Date().toISOString()); }}>
+      return (<>{stub}
+        <button type="button" className="v7-twist is-sealed v7-twist-screen" onClick={() => { setLocal(true); ctx.set('$opened', new Date().toISOString()); }}>
           <span className="v7-envelope" aria-hidden="true"><Mail /></span>
           <span><b>{data.title || 'Uudis!'}</b><small>{data.lockText}</small></span>
           <span className="v7-twist-cta">Ava</span>
-        </button>
+        </button></>
       );
     }
-    return (
-      <div className="v7-twist is-open">
+    return (<>{stub}
+      <div className="v7-twist is-open v7-twist-screen">
         {data.photo?.src ? <img className="v7-twist-photo" src={data.photo.src} alt={data.photo.alt || ''} loading="lazy" /> : null}
         <div className="v7-twist-head"><span className="v7-envelope" aria-hidden="true"><Mail /></span><b>{data.title || 'Uudis!'}</b>{data.from ? <small>{data.from}</small> : null}
           {all ? <small className="v7-twist-staff">{openedAt ? 'Õpilane avas' : 'Õpilane pole veel avanud'}</small> : null}</div>
         {data.audio?.src ? <VoicePill audio={data.audio} onEnded={() => setHeard(true)} /> : null}
         {data.text ? <p><Md text={data.text} /></p> : null}
         {data.transcript ? <Transcript text={data.transcript} canOpen={all || heard || !data.audio?.src} /> : null}
-      </div>
+      </div></>
     );
   },
   Editor: ({ data, set }) => (

@@ -172,7 +172,7 @@
   .v7-listings-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 3mm; }
   .v7-listing, .v7-bubble { box-shadow: none; }
   .v7-contact-btn, .v7-hint-btn, .v7-voice-btn { display: none !important; }
-  .ws-card[data-type="twist"] { display: none !important; }
+  .v7-twist-screen { display: none !important; }
 }
 .v7-twist-photo { width: 100%; max-height: 70mm; object-fit: cover; border-radius: 2mm; display: block; }
 .ws-narrow .v7-map figcaption, .ws-root .v7-map figcaption { font-size: 8.5pt; line-height: 1.35; }
@@ -231,4 +231,5 @@
 /* paper: the news is read aloud by the teacher; two lines to write it down */
 .v7-twist-print { font-size: 9pt; color: var(--v7-ink); border: .3mm dashed var(--v7-blue); border-radius: 2mm; padding: 2mm 3mm; }
 .v7-twist-print b { color: var(--v7-blue); margin-right: 1mm; }
+@media screen { .v7-twist-print:not(.is-paper) { display: none; } }
 .v7-twist-lines { display: block; height: 14mm; background: repeating-linear-gradient(to bottom, transparent 0, transparent 6.75mm, var(--v7-rule) 6.75mm, var(--v7-rule) 7mm); }
