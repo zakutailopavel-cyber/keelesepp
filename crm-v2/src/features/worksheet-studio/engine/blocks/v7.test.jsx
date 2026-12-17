@@ -163,4 +163,49 @@ describe('V7 blocks (docs/V7_BLOCKS.md)', () => {
     expect(key[1].items.map((it) => it.answer)).toEqual(['avatud vastus']);
     expect(key[2].items.map((it) => it.answer)).toEqual(['avatud vastus']);
   });
+
+  it('„Kuulad üks kord”: the learner plays the voice message once, no pause; the teacher freely (V7 lessons 23)', () => {
+    const b = createBlock('chat');
+    b.data = { ...b.data, listenFor: 'Kuulad üks kord. Mida Liina tegi?', messages: [{ from: 'm', text: '', time: '10.15', audio: { src: '/a.mp3', seconds: 18 } }] };
+    globalThis.HTMLMediaElement.prototype.play = function play() { return Promise.resolve(); };
+    globalThis.HTMLMediaElement.prototype.pause = function pause() {};
+    const h = mount(b);
+    const btn = () => h.card().querySelector('.v7-voice-btn');
+    expect(h.card().querySelector('.v7-voice-left').textContent).toMatch(/1 kord/);
+    fireEvent.click(btn());
+    expect(btn().disabled).toBe(true);
+    fireEvent.ended(h.card().querySelector('audio'));
+    expect(btn().disabled).toBe(true);
+    expect(h.card().querySelector('.v7-voice-left').textContent).toBe('Kuulatud');
+    h.unmount();
+    const staff = render(<Sheet doc={doc([b])} mode="interactive" transcripts={{ role: 'staff' }} />).container;
+    expect(card(staff, b).querySelector('.v7-voice-left')).toBeNull();
+  });
+
+  it('chat shows its title; the phone map lists the places and draws big letters (V7 lessons 17)', () => {
+    const c = createBlock('chat');
+    c.data = { ...c.data, title: 'Kadri saatis häälsõnumi.' };
+    const m = createBlock('routemap');
+    const { container } = render(<Sheet doc={doc([c, m])} mode="interactive" />);
+    expect(card(container, c).querySelector('.v7-head h4').textContent).toBe('Kadri saatis häälsõnumi.');
+    const places = [...card(container, m).querySelectorAll('.v7-map-places li')].map((li) => li.textContent);
+    expect(places).toEqual(['A Mustamäe', '★ Keelekool']);
+    expect(card(container, m).querySelectorAll('.v7-map-id')).toHaveLength(2);
+  });
+
+  it('teacher screen: the news and card B stay closed until the teacher opens them; her click is no learner answer (V7 lessons 28)', () => {
+    const t = createBlock('twist');
+    const g = createBlock('infogap');
+    const answers = {};
+    const setAnswer = (k, v) => { answers[k] = v; };
+    const { container } = render(<Sheet doc={doc([t, g])} mode="interactive" answers={{}} setAnswer={setAnswer} transcripts={{ role: 'staff' }} />);
+    expect(card(container, t).querySelector('.v7-twist.is-sealed')).not.toBeNull();
+    expect(card(container, t).textContent).toMatch(/Õpilane pole veel avanud/);
+    expect(card(container, g).textContent).not.toContain(g.data.roleB);
+    fireEvent.click(card(container, t).querySelector('.v7-twist.is-sealed'));
+    expect(card(container, t).querySelector('.v7-twist.is-open')).not.toBeNull();
+    fireEvent.click(card(container, g).querySelector('.v7-gap-card.is-closed'));
+    expect(card(container, g).textContent).toContain(g.data.roleB);
+    expect(Object.keys(answers)).toEqual([]);
+  });
 });

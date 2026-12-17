@@ -224,8 +224,9 @@
   .ws-narrow .ws-root .ws-dg-vz.is-m { order: 3; } .ws-narrow .ws-root .ws-dg-vt.is-b { order: 4; } .ws-narrow .ws-root .ws-dg-vz.is-b { order: 5; }
   .ws-narrow .ws-root .ws-dg-vz.is-m::before { content: 'Mõlemad'; display: block; font-weight: 700; color: var(--ks-muted); margin-bottom: 2px; }
   /* a chart with many bars keeps its words readable and scrolls inside its own box */
-  .ws-narrow .ws-root .ws-chart-scroll { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .ws-narrow .ws-root .ws-chart-svg { min-width: 460px; max-height: none; }
+  /* a bar / line chart becomes a list of bars on a phone: the SVG would cut its last bar or shrink its words (V7 lessons 17) */
+  .ws-narrow .ws-root .ws-chart:not(.is-pie) .ws-chart-scroll { display: none; }
+  .ws-narrow .ws-root .ws-chart:not(.is-pie) .ws-chart-list { display: flex; }
 
   /* ---- children's blocks ---- */
   .ws-narrow .ws-root .ws-coloring-side { order: -1; gap: 8px; }
@@ -272,6 +273,8 @@
     .ws-narrow .ws-root :is(.ws-pics, .ws-clocks) { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)) !important; }
     .ws-narrow .ws-root .ws-dg-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .ws-narrow .ws-root .ws-chart-svg { min-width: 0; }
+    .ws-narrow .ws-root .ws-chart:not(.is-pie) .ws-chart-scroll { display: contents; }
+    .ws-narrow .ws-root .ws-chart:not(.is-pie) .ws-chart-list { display: none; }
     .ws-narrow .ws-root .ws-wordstrip li { flex: 0 1 110px; }
     .ws-narrow .ws-root .ws-table:has(tbody tr:first-child td:nth-child(-n + 4):last-child) { display: table; }
     .ws-narrow .ws-root .ws-table:has(tbody tr:first-child td:nth-child(-n + 4):last-child) thead { display: table-header-group; }

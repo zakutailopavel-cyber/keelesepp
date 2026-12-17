@@ -1,4 +1,4 @@
-import { BLOCKS, numberTasks } from './registry.js';
+import { BLOCKS, numberDoc } from './registry.js';
 
 // The auto-check's error list („Automaatselt tuvastatud vead”) in words a teacher reads at a glance:
 // „Ülesanne 3 · Tingiv kõneviis — lause 1, lünk 1: õpilane kirjutas „õppin”, õige „õpiksin””. In a task with options the
@@ -37,7 +37,7 @@ export function givenAnswer(block, key, answer) {
 
 export function describeAutoErrors(worksheetDoc, errorLog = []) {
   const blocks = worksheetDoc?.blocks || [];
-  const numbers = numberTasks(blocks);
+  const numbers = numberDoc(worksheetDoc);
   return (errorLog || []).map((entry) => {
     const raw = String(entry?.key || '');
     const split = raw.indexOf(':');

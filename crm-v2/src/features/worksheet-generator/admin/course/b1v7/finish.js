@@ -26,7 +26,7 @@ export function finishV7(LESSONS) {
     const transfer = lesson.transfer || [];
     const answers = transfer.filter((b) => String(b.data?.title || '').includes(ANSWERS));
     if (answers.length) {
-      lesson.transfer = [...transfer.filter((b) => !answers.includes(b)), ...answers.map((b) => ({ ...b, pageBreakBefore: true, data: { ...b.data, title: 'Vastused — loe alles pärast tundi (iseseisvaks õppimiseks ja kontrolliks).' } }))];
+      lesson.transfer = [...transfer.filter((b) => !answers.includes(b)), ...answers.map((b) => ({ ...b, data: { ...b.data, title: 'Vastused — loe alles pärast tundi (iseseisvaks õppimiseks ja kontrolliks).' } }))];
     }
     // the self-check never names the news before it comes
     all.filter((b) => b.type === 'criteria').forEach((b) => {

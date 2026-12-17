@@ -2,6 +2,7 @@
 // the modules are in courseModules.<course>.js (docs/B1_B2_COURSE_PRODUCTION.md). A page that needs one course loads only
 // that course (courseLoaders.js); registry.js is the whole list together, for the tests, tools and all-course pages.
 import { withLessonArt } from '../../art/textbookArt.js';
+import { BLOCKS } from '../../../worksheet-studio/engine/registry.js';
 import { withWordStrips } from '../../art/wordStrips.js';
 import { withListeningAudio } from './listeningAudio.js';
 import { nativeStage } from '../../../worksheet-studio/didactics/levels.js';
@@ -159,6 +160,7 @@ function lessonDesign(mod, lesson) {
   if (mod.MODULE.design !== STATIONS_DESIGN) return { design: mod.MODULE.design, template: lesson.template || mod.MODULE.template };
   return lesson.assessment ? { design: 'v2', template: lesson.template || mod.MODULE.template } : { design: STATIONS_DESIGN, template: '' };
 }
+const taskCount = (blocks) => blocks.filter((b) => BLOCKS[b.type]?.task).length;
 export function buildCourseSheet(mod, lessonId, phase) {
   const lesson = mod.LESSONS[lessonId];
   if (!lesson?.[phase]) throw new Error(`${lessonId}: etappi ${phase} ei ole.`);
@@ -217,6 +219,8 @@ export function buildCourseSheet(mod, lessonId, phase) {
       ...(lesson.lead ? { lead: lesson.lead } : {}),
       // a supplement (extra homework sheets, not a roadmap module) is named, not numbered
       ...(mod.MODULE.supplement ? { supplement: true } : {}),
+      // `MODULE.continueNumbers` (b2v7): „Otsusta” goes on from the last task of „Vali” — one row of stations in class
+      ...(mod.MODULE.continueNumbers && phase === 'practice' && lesson.discover ? { taskStart: taskCount(buildCourseSheet(mod, lessonId, 'discover').blocks) } : {}),
       badge: `${course.badgeByLevel && mod.MODULE.level ? `KeeleSepp · ${mod.MODULE.level}` : course.badge} · ${mod.MODULE.supplement ? mod.MODULE.title : `moodul ${moduleNumber(mod)}`}`,
       slogan: 'Rohkem kui lihtsalt keel!',
       footer: { tagline: 'Targem suhtlus. Suurem maailm.', url: 'www.epkoolitus.ee' },
