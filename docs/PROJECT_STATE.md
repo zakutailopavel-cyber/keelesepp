@@ -1,3 +1,11 @@
+## 2026-12-17 — V7 B1 002–015 kolmas ring (agent/v7-quality-8, PR 1774)
+
+- Ühised parandused `b1v7/finish.js` (`finishV7`, kutsutakse iga mooduli lõpus): vastuste plokk „Kodus” lehe lõppu pealkirjaga „loe alles pärast tundi”, kriteerium „Uus info” üldise tekstiga, riba enne kriteeriume, planning ≥ 2 rida, „peast” meenutusele rida „mida parandasin”, häälsõnumile väli „Mida kuulsid?”, Abi trükis.
+- Mootor: `twist` trükis alati tühi väli „Õpetaja loeb uudise ette. Kirjuta see siia:”, uudise kaart print-meedias peidus (enne oli kogu kaart trükis peidus); `chat.noteField`; planning paaritu viimane lahter täislaiusega.
+- Tunnid: 005/006/009 eraldi „esialgne valik” enne uudist; 004 summa 820 ei leki; 006 Anna olukord uuelt lehelt; 010 „Küsitluse tulemused”; 013 teemaväline foto eemaldatud, kirjale 16 rida; 011–015 tabelid enne/pärast uudist. Kvaliteedibaasist kadus 1 probleem (013 st-stations).
+- Kontroll: vitest worksheet-generator + worksheet-studio roheline; ekraanipildid `Documents/Codex/2026-12-14/new-chat/shots-v7r5`.
+- Järgmine samm: didakt + Astra piltidega, siis chain3 ja avaldamine 001–015 värske kuupäevaga.
+
 ## 2026-12-17 — V7 B1 tunnid 001–015 kvaliteedi lävele 8/10 (agent/v7-quality-8)
 
 - Main: 1f92963. Astra vastus „kuidas viia kõik 15 tundi 8/10-le” (sammud 1–3; samm 4 — automaatne ülekanne — on järgmine etapp).

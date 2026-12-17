@@ -39,6 +39,11 @@ Läbi enne, kui tund läheb retsensiooni. ✅ = kontrollib test `course.test.js`
 15. **Avasta järjekord**: eesmärk → materjal rühmiti (kaart + linnaosade fotod faktidega, siis häälsõnumid kõrvuti) →
     ülesanne ja selle kõrval Abi → suuline arutelu enne tabelit („Arutage paaris või õpetajaga …, siis kirjuta”).
 14. B1 juhis ≤ ~25 sõna; kõne 120–240 s; paaritööl `teach(...)` märkus üks-ühele tunniks.
+16. **Esialgne valik enne uudist on paberil eraldi väljal** (nupud või „Valin: … / Sest: …”), et pärast uudist oleks
+    näha, mis muutus. Uudis (`twist`) on paberil alati „Õpetaja loeb uudise ette. Kirjuta see siia:” — uudise teksti
+    trükis ei ole (ka brauseri printimisel; `v7.css` peidab `.v7-twist-screen`).
+17. **Ühised parandused käivad `b1v7/finish.js`-is** (`finishV7`): vastuste plokk „Kodus” lehe lõpus, Abi trükis, riba
+    enne kriteeriume, „Uus info” kriteerium ilma uudist nimetamata, ≥ 2 rida, „Mida kuulsid?” väli häälsõnumi juurde.
 
 ## Enne retsensiooni (kohustuslik, omanik 2026-12-17)
 
