@@ -116,3 +116,19 @@ describe('payroll projections', () => {
     });
   });
 });
+
+describe('payouts — no sure overpayment from a running clock or a mere estimate (review 2026-12-17)', () => {
+  const mark = [{ teacherUid: 't1', status: 'paid', amountCents: 30000 }];
+  it('an open session keeps the gap unsure', () => {
+    const rows = payrollRows([{ id: 't1', name: 'Anna', workHourlyRateCents: 2000 }], [
+      { id: 'a', staffUid: 't1', status: 'closed', approvalStatus: 'approved', durationMinutes: 600, payAmountCents: 20000 },
+      { id: 'b', staffUid: 't1', status: 'open' },
+    ], []);
+    expect(payoutView(rows, null, mark).get('t1')).toMatchObject({ paidGapCents: -10000, gapSure: false });
+  });
+  it('nothing approved: the lessons estimate is a basis, not a sure one', () => {
+    const rows = payrollRows([{ id: 't1', name: 'Anna', workHourlyRateCents: 2000 }], [], []);
+    const view = payoutView(rows, [{ id: 't1', held: 10, hours: 10, pay: { rateCents: 2000, payCents: 20000 } }], mark);
+    expect(view.get('t1')).toMatchObject({ paidGapCents: -10000, gapSure: false });
+  });
+});
