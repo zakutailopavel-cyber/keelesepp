@@ -10,6 +10,7 @@ import { paperMeasured, paperWorkPayload } from '../../features/homework/paperWo
 import { fileToJpegBlob } from '../../features/worksheet-studio/engine/image.js';
 import { effectiveScore, loadScoreChecker, needsScoreCheck, scoreCheckerLoaded, scorePct } from '../../features/worksheet-studio/engine/storedScore.js';
 import { localDate } from '../../utils/localDate.js';
+import { assignmentCopy, hasRoleCards, withRole } from '../../features/worksheet-studio/engine/roleCards.js';
 import { duplicatedBlockDoc, movedBlockDoc, singleBlockDoc, toggledIds, withoutBlockAnswers } from '../../features/worksheet-studio/liveBlockOps.js';
 
 // Student-scoped reads (homework, worksheetAssignments, exerciseResults) are checked per student card by the rules
@@ -223,6 +224,25 @@ async function listCollectionByStudentIds(db, collectionName, studentIds, submis
   const docs = await docsByStudentIds(db, collectionName, studentIds);
   if (submissionKind === 'worksheet') await scoreRulesFor(docs.map((item) => item.data()), submissionScoreInput);
   return docs.map((item) => normalizeSubmission(item.id, item.data(), submissionKind));
+}
+
+// POST /worksheet/submit (functions/worksheet-assignment.js): the learner's own copy is checked on the server
+const defaultStaffOperationsUrl = 'https://us-central1-keelesepp-5136b.cloudfunctions.net/staffOperationsApi';
+async function submitLearnerCopy({ assignmentId, answers }) {
+  const { auth } = requireFirebaseClient();
+  if (!auth?.currentUser) throw new Error('Logi uuesti sisse.');
+  const base = String(import.meta.env.VITE_STAFF_OPERATIONS_API_URL || defaultStaffOperationsUrl).replace(/\/$/, '');
+  let response;
+  try {
+    response = await globalThis.fetch(`${base}/worksheet/submit`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${await auth.currentUser.getIdToken()}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ assignmentId, answers: answers || {} }),
+    });
+  } catch { throw new Error(SUBMIT_OFFLINE_MESSAGE); }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'Töölehe esitamine ebaõnnestus.');
+  return data;
 }
 
 export const homeworkService = {
@@ -676,8 +696,34 @@ export const homeworkService = {
   // prep_<student>: it lies on the next lesson's board, like a sheet put there while preparing). The same shape as the
   // library's „one task” (LibraryPage singleTaskItem: `block` + a sheet with that block only); the lesson's own copy and
   // its answers are not touched. Staff create worksheetAssignments under the existing rule.
+  // V7 pair tasks (engine/roleCards.js): the full sheet, the copy's seed and the roles of a learner's copy, staff only
+  async getAssignmentKey(assignmentId) {
+    if (!assignmentId) throw new Error('Töölehte ei leitud.');
+    const { db } = requireFirebaseClient();
+    const snapshot = await getDoc(doc(db, 'worksheetAssignmentKeys', assignmentId));
+    return snapshot.exists() ? snapshot.data() : null;
+  },
+  // the teacher sets the learner's card of one pair task (A, B, both): a fresh copy from the full sheet, answers kept
+  async setAssignmentRole({ assignmentId, blockId, role }) {
+    if (!assignmentId || !blockId) throw new Error('Paaristööd ei leitud.');
+    const { db } = requireFirebaseClient();
+    const ref = doc(db, 'worksheetAssignments', assignmentId);
+    const keyRef = doc(db, 'worksheetAssignmentKeys', assignmentId);
+    return runTransaction(db, async (transaction) => {
+      const [snapshot, keySnapshot] = await Promise.all([transaction.get(ref), transaction.get(keyRef)]);
+      if (!snapshot.exists() || !keySnapshot.exists()) throw new Error('Töölehte ei leitud.');
+      if (snapshot.data()?.status === 'done') throw new Error('Tööleht on juba esitatud.');
+      const { roles, copy } = withRole(keySnapshot.data(), blockId, role);
+      const now = new Date().toISOString();
+      transaction.update(ref, { worksheetDoc: copy, roles, rolesUpdatedAt: now });
+      transaction.update(keyRef, { roles, updatedAt: now });
+      return { roles };
+    });
+  },
   async copyWorksheetBlock({ source, blockId, dueDate = '', roomKey = '', invitationId = '', note = '', user }) {
-    const one = singleBlockDoc(source?.worksheetDoc, blockId);
+    // (a learner's copy: the task comes from the full sheet in the key doc)
+    const full = source?.learnerCopy ? (await homeworkService.getAssignmentKey(source.id))?.worksheetDoc : source?.worksheetDoc;
+    const one = singleBlockDoc(full, blockId);
     if (!source?.studentId || !one) throw new Error('Ülesannet ei leitud.');
     const { db } = requireFirebaseClient();
     const now = new Date().toISOString();
@@ -713,6 +759,16 @@ export const homeworkService = {
       copiedFrom: { assignmentId: source.id || '', blockId, invitationId: String(invitationId || '').slice(0, 200), at: now },
       ...(roomKey ? { liveRoomKey: roomKey, liveOpenedAt: now } : {}),
     };
+    if (hasRoleCards(one)) {
+      const reference = doc(collection(db, 'worksheetAssignments'));
+      const { copy, key } = assignmentCopy(one);
+      const stored = { ...value, worksheetDoc: copy, learnerCopy: 1, roles: key.roles };
+      const batch = writeBatch(db);
+      batch.set(reference, stored);
+      batch.set(doc(db, 'worksheetAssignmentKeys', reference.id), { ...key, studentId: source.studentId, createdAt: now, createdBy: user?.uid || '' });
+      await batch.commit();
+      return normalizeWorksheetAssignment(reference.id, stored);
+    }
     const reference = await addDoc(collection(db, 'worksheetAssignments'), value);
     return normalizeWorksheetAssignment(reference.id, value);
   },
@@ -840,8 +896,10 @@ export const homeworkService = {
   // „Esita tööleht”. A transaction: a sheet already submitted is not submitted again (a retry after a slow network, a
   // second device); the stored result comes back with `alreadyDone`. Without network the call fails after
   // WRITE_TIMEOUT_MS with a clear message (U4); the error's `pending` settles if the write still lands.
-  async submitWorksheet({ assignmentId, answers, score, errorLog }) {
+  async submitWorksheet({ assignmentId, answers, score, errorLog, learnerCopy = false }) {
     if (!assignmentId) throw new Error('Töölehte ei leitud.');
+    // a learner's own copy (a V7 sheet with a pair task, roleCards.js): checked on the server against the full sheet
+    if (learnerCopy) return submitLearnerCopy({ assignmentId, answers });
     const { db } = requireFirebaseClient();
     const ref = doc(db, 'worksheetAssignments', assignmentId);
     const completedAt = new Date().toISOString();

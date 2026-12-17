@@ -29,3 +29,20 @@ Implementation notes:
 - Teacher key (`engine/answerKey.js` via `def.keyItems`): `calc` lists one line per asked row, e.g. „Esimene makse — A: 960 €,
   B: 780 €, C: 600 €”; `decision` and `criteria` show „avatud vastus”.
 - `decision` drops a repeated letter at the start of an option label („A · Korter” → „Korter”, the letter is in the box).
+
+## Rollikaardid (`infogap`): õpilane saab ainult oma rolli kaardi
+
+- `engine/roleCards.js`. Kui määratud lehel on `infogap`, saab õpilane oma koopia (`assignment.learnerCopy: 1`,
+  `engine/learnerSheet.js` koos `roles`-iga): ainult oma kaart (`roleA` väljal, `myRole: 'A'|'B'`, kuulamise tekstid ja
+  A4 trükk samuti). Täisleht, koopia `seed` ja rollid on eraldi dokumendis `worksheetAssignmentKeys/{assignmentId}`
+  (ainult töötajad). Uus määramine: vaikimisi kaart A (`roles: { <blockId>: 'A' }`).
+- Õpetaja avab õpilase lehe → plokis „Õpilase kaart: A / B / Mõlemad” (`homeworkService.setAssignmentRole`, tehing:
+  koopia tehakse täislehest uuesti, vastused jäävad samaks, sest `seed` ei muutu). Individuaaltund: õpilasele A, õpetaja
+  mängib B (B on õpetaja vaates nähtav). Rolli saab muuta kuni lehe esitamiseni; uuesti avamisel näeb õpilane uut kaarti.
+- „Õpi ise” (`source: 'self_study'`, täisleht vastavalt reeglitele): mängija näitab enne kaarti A ja märget „Kaart B
+  avaneb, kui oled oma vastuse kirjutanud ja salvestanud”; kui `<blockId>:found` on täidetud, näidatakse mõlemat kaarti.
+- Esitamine: `POST /worksheet/submit` (staffOperationsApi, `functions/worksheet-assignment.js`) — kontroll serveris
+  täislehe järgi, tulemus ja `serverCheck`; täisleht (`reviewDoc`) tagasi ainult siis, kui leht seda lubab (mitte
+  kontrolltöö/eksam). Koopiaga lehel ei saa õpilane ise `status: 'done'`, `score`, `errorLog`, `completedAt` kirjutada.
+- Vanad avatud määramised: `functions/tools/role-cards-backfill.js` (vaikimisi kuivkäivitus; `--apply --backup` ainult
+  omaniku loaga, pärast functions + rules deploy'd).

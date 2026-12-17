@@ -438,6 +438,18 @@ export const infogap = {
         <textarea className="ws-ruled v7-why v7-gap-found" rows={3} readOnly={!live} tabIndex={live ? 0 : -1} value={found}
           onChange={(e) => ctx.set('found', e.target.value)} aria-label={data.foundPrompt || 'Mida sa teada said?'} spellCheck={false} />
         {data.noteB && !all && data.myRole !== 'A' && data.myRole !== 'both' ? <small className="v7-gap-note">{data.noteB}</small> : null}
+        {data.selfStudy && !all ? <small className="v7-gap-note">Kaart B avaneb, kui oled oma vastuse kirjutanud ja salvestanud.</small> : null}
+        {ctx.staff && ctx.role ? (
+          <div className="v7-gap-roles" role="radiogroup" aria-label="Õpilase kaart">
+            <span>Õpilase kaart:</span>
+            {['A', 'B', 'both'].map((r) => (
+              <button key={r} type="button" role="radio" aria-checked={ctx.role.value === r} disabled={ctx.role.busy}
+                className={`v7-option ${ctx.role.value === r ? 'on' : ''}`} onClick={() => ctx.role.set(r)}>
+                {r === 'both' ? 'Mõlemad' : r}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
     );
   },

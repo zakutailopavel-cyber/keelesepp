@@ -280,6 +280,9 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
     print: mode === 'print',
     // a teacher or admin looks (the player's role, the studio): the points of an exam rubric are theirs to give
     staff: transcripts?.role === 'staff',
+    // V7 pair tasks (roleCards.js): the teacher sets the learner's card of this task ({ value, set }), when the sheet is
+    // a learner's copy given out
+    role: transcripts?.roles ? { value: transcripts.roles.value?.[id] || 'A', set: (role) => transcripts.roles.set(id, role), busy: Boolean(transcripts.roles.busy) } : null,
     // answers are only shown to the learner (and in teacher review); print and edit stay blank
     get: (k) => (showAnswers ? answers[`${id}:${k}`] : undefined),
     set: (k, v) => setAnswer?.(`${id}:${k}`, v),

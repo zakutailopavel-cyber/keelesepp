@@ -40,7 +40,8 @@ Reeglid, mida iga V7 tund täidab:
 
 - Otsuse ülekanne järgmisse tundi on andmetes olemas (`carry`), aga platvorm ei näita seda veel ise järgmise tunni
   alguses — õpetaja palub õppijal oma valik ette lugeda.
-- „Uudis” ja privaatsed rollikaardid: täielik turvaline peitmine tuleb koos õppija koopiaga ilma vastusteta (PR-id A–E).
+- Rollikaardid: õpilane saab ainult oma rolli kaardi (`docs/V7_BLOCKS.md` „Rollikaardid”, haru `agent/v7-role-cards`);
+  õpetaja valib lehel A / B / Mõlemad. „Uudis” (`twist`) tunnis avamine serverist (`liveKey`) — eraldi PR.
 - Vana disaini (v3 jaamad) väravad ei sobi V7-le; leitud kõrvalekalded on `qualityBaseline.json`-is (`b1v7-module-01`).
   V7 omad väravad (allikate sõltuvus, uudis, ülekanne) — eraldi PR.
 
