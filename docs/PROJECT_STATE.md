@@ -6,6 +6,15 @@
 - Kattuvus: tase 93–95 % lemmadest, teema 29–31 % lemmadest (48–56 % nimisõnadest; ülejäänud valdavalt üldsõnad). B2-taseme õpilast ≥ 5 analüüsitud tunniga polnud; kavatsuste pank polnud valmis.
 - Kontroll: ainult dokumentatsioon, teste ei käivitatud.
 - Järgmine ohutu samm: omanik vaatab maketi; „ok” korral andmekiht Macis (`learnerVocabWheel`, ainult töötajatele) eraldi PR-is.
+## 2026-12-18 — „Kavatsuste pank” samm 1: mida õpilane tahab öelda, aga ei oska (agent/intent-bank-doc)
+
+- Main: `e21d688` (18.12). Ainult dokumentatsioon; koodi, reegleid ega prod-andmeid ei muudetud. Prod ainult loeti (firebase-admin), tasulisi väliskutseid ei olnud.
+- Uus `docs/INTENT_BANK.md`: idee (vene „как будет…” ja vene lause eesti ülesandes = õpilase aktiivne vajadus), eraldamise ja klassifitseerimise meetod (selged päringud + kaudsed, konstruktsioonikoodid, CEFR vs õpilase tase, kindlus), täpsuse piirid (ASR audit), nähtavus ainult töötajatele, plaan: Mac `analysis.intents[]` → õpetaja kinnitus → soojendus (`warmup.js`) → Harjuta kaardid kinnitatud lausetest → „õpilane 30 sekundiga” → hiljem reaalajas. Näited sünteetilised.
+- Viited: `docs/LESSON_RECORDING.md`, `docs/ADAPTIVE_LESSON_SYSTEM.md`.
+- Tulemus (15.10–17.12, 252 tundi): 216 kavatsust 27 õpilasel; 55 % sõnavara, 16 % tegusõna vormid, 88 % õpilase taseme piires; õpetaja andis eesti variandi 50 % juhtudest. Kaudsed (vene keelele üleminek) — nõrk signaal (24 / 109). Privaatne aruanne nimedega on omaniku kaustas, mitte repos.
+- Kursusekandidaadid (V7-s veel ei ole): muutumist väljendavad tegusõnad, olmelised ühendverbid, … eest / kohta / asemel, sama … kui, „selleks, et”.
+- Kontroll: ainult Markdown; teste ei käivitatud (koodi pole).
+- Järgmine ohutu samm: omanikule makett „Tahab öelda, aga ei oska” õpetaja tunnianalüüsis (kinnita / muuda / pole vaja), alles siis Mac-i eraldamine `analysis.intents`-isse.
 
 ## 2026-12-17 — V7 A2→B1 kursuse kaart + moodul 4 „Vaba aeg ja kokkulepped” (agent/v7-b1-m04)
 
