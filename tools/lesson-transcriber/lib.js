@@ -11,7 +11,11 @@ const JUNK = [
 
 // Whisper sometimes loops („ja, ja, ja, …”, „to be able to be able …”): a word or a group of up to 6 words repeated
 // three or more times in a row is kept once.
-function collapseRepeats(text) {
+// `collapseRepeatsCount` also says how many repeated units were taken out (MEASURES_SPEC F7: a learner's real
+// repetition „eestlase, eestlase, eestlase” is a fluency measure, so the count is kept on the line as `repeats`)
+function collapseRepeats(text) { return collapseRepeatsCount(text).text; }
+function collapseRepeatsCount(text) {
+  let repeats = 0;
   const words = String(text || '').split(/\s+/).filter(Boolean);
   const norm = (w) => w.toLocaleLowerCase().replace(/[.,!?;:…"„“”]+/g, '');
   const out = [];
@@ -24,11 +28,11 @@ function collapseRepeats(text) {
       if (!unit) continue;
       let times = 1;
       while (i + n * (times + 1) <= words.length && words.slice(i + n * times, i + n * (times + 1)).map(norm).join(' ') === unit) times += 1;
-      if (times >= 3) { out.push(...words.slice(i, i + n)); i += n * times; skipped = true; }
+      if (times >= 3) { out.push(...words.slice(i, i + n)); i += n * times; repeats += times - 1; skipped = true; }
     }
     if (!skipped) { out.push(words[i]); i += 1; }
   }
-  return out.join(' ');
+  return { text: out.join(' '), repeats };
 }
 
 // whisper invents short English sentences on unclear speech („I'm going to talk to you”, „I just love it”) and the
@@ -44,10 +48,11 @@ function isEnglishNoise(text, lang = 'et') {
   return list.filter((w) => ENGLISH.has(w)).length / list.length >= 0.5;
 }
 
-function cleanText(text) {
-  const t = collapseRepeats(String(text || '').replace(/\s+/g, ' ').trim());
-  if (!t || JUNK.some((re) => re.test(t))) return '';
-  return t;
+function cleanText(text) { return cleanTextInfo(text).text; }
+function cleanTextInfo(text) {
+  const { text: t, repeats } = collapseRepeatsCount(String(text || '').replace(/\s+/g, ' ').trim());
+  if (!t || JUNK.some((re) => re.test(t))) return { text: '', repeats: 0 };
+  return { text: t, repeats };
 }
 
 // ── languages per phrase ────────────────────────────────────────
@@ -57,6 +62,10 @@ function parseVadSegments(output) {
   return [...String(output || '').matchAll(/start\s*=\s*([\d.]+),\s*end\s*=\s*([\d.]+)/g)]
     .map((m) => ({ startMs: Math.round(Number(m[1]) * 10), endMs: Math.round(Number(m[2]) * 10) }))
     .filter((s) => s.endMs > s.startMs);
+}
+// the learner's speech intervals (MEASURES_SPEC F3) as one flat list [start0, end0, …] in lesson ms (no nested arrays)
+function flatIntervals(segments, offsetMs = 0) {
+  return segments.flatMap((s) => [Math.round(offsetMs + s.startMs), Math.round(offsetMs + s.endMs)]);
 }
 // speech close together becomes one chunk (one phrase or a few), at most `maxMs` long
 function groupChunks(segments, { maxGapMs = 1200, maxMs = 25000, padMs = 200, totalMs = Infinity } = {}) {
@@ -99,25 +108,40 @@ function tokenWords(tokens = []) {
     const text = String(t?.text || '');
     if (/^\[_.*\]$/.test(text.trim())) continue;
     const p = Number.isFinite(t?.p) ? t.p : 1;
-    if (!words.length || /^\s/.test(text)) words.push({ text: text.trim(), p });
-    else { const last = words[words.length - 1]; last.text += text; last.p = Math.min(last.p, p); }
+    const from = Number(t?.offsets?.from);
+    const to = Number(t?.offsets?.to);
+    if (!words.length || /^\s/.test(text)) words.push({ text: text.trim(), p, from, to });
+    else {
+      const last = words[words.length - 1];
+      last.text += text; last.p = Math.min(last.p, p);
+      if (Number.isFinite(to)) last.to = to;
+      if (!Number.isFinite(last.from)) last.from = from;
+    }
   }
   return words.filter((w) => w.text);
 }
 
 // whisper-cli -oj / -ojf output → lines with absolute time in the lesson; with token probabilities a line gets `unsure`:
 // indexes of its unsure words (in `text.split(' ')`), only when cleaning left the words as they were
-function parseWhisperJson(json, { speaker, offsetMs = 0 }) {
+// `wordTimes` (MEASURES_SPEC F1–F5, the learner's track): `wordMs` = the time of every word of `text.split(' ')` as one
+// flat list [start0, end0, start1, end1, …] in ms from the line's `startMs` (Firestore keeps no arrays in arrays, and
+// small numbers keep the document small); whisper's own token times (no DTW). Only when the words match the text.
+// `repeats`: how many repeated words / groups cleaning took out of the line.
+function parseWhisperJson(json, { speaker, offsetMs = 0, wordTimes = false }) {
   const items = Array.isArray(json?.transcription) ? json.transcription : [];
   return items.map((it) => {
-    const text = cleanText(it?.text);
+    const { text, repeats } = cleanTextInfo(it?.text);
     const line = { speaker, startMs: offsetMs + Number(it?.offsets?.from || 0), endMs: offsetMs + Number(it?.offsets?.to || 0), text };
+    if (repeats) line.repeats = repeats;
     if (Array.isArray(it?.tokens) && text) {
       const words = tokenWords(it.tokens).filter((w) => /[\p{L}\p{N}]/u.test(w.text));
       const said = text.split(' ');
       if (words.length === said.length) {
         const unsure = words.map((w, i) => (w.p < UNSURE_P ? i : -1)).filter((i) => i >= 0);
         if (unsure.length) line.unsure = unsure;
+        if (wordTimes && words.every((w) => Number.isFinite(w.from) && Number.isFinite(w.to))) {
+          line.wordMs = words.flatMap((w) => [Math.max(0, offsetMs + w.from - line.startMs), Math.max(0, offsetMs + w.to - line.startMs)]);
+        }
       }
     }
     return line;
@@ -134,18 +158,22 @@ function mergeDialogue(lines, { joinGapMs = 1500 } = {}) {
     if (last && last.speaker === l.speaker && (last.lang || '') === (l.lang || '') && Boolean(last.mixed) === Boolean(l.mixed) && l.startMs - last.endMs <= joinGapMs) {
       const shift = last.text.split(' ').length;
       if (l.unsure?.length) last.unsure = [...(last.unsure || []), ...l.unsure.map((i) => i + shift)];
-      last.text = `${last.text} ${l.text}`;
-      last.endMs = Math.max(last.endMs, l.endMs);
       if (l.asrCheck) last.asrCheck = (last.asrCheck || 0) + l.asrCheck;
       if (l.english) last.english = true;
-    } else out.push({ ...l, ...(l.unsure ? { unsure: [...l.unsure] } : {}) });
+      if (l.repeats) last.repeats = (last.repeats || 0) + l.repeats;
+      // word times go on only when both parts have them (else the list would not match the words)
+      last.wordMs = last.wordMs && l.wordMs ? [...last.wordMs, ...l.wordMs.map((ms) => ms + l.startMs - last.startMs)] : null;
+      last.text = `${last.text} ${l.text}`;
+      last.endMs = Math.max(last.endMs, l.endMs);
+    } else out.push({ ...l, ...(l.unsure ? { unsure: [...l.unsure] } : {}), ...(l.wordMs ? { wordMs: [...l.wordMs] } : {}) });
   }
   // repeated identical lines are a whisper loop, keep one
   return out.filter((l, i) => !(i > 0 && out[i - 1].speaker === l.speaker && out[i - 1].text === l.text))
-    .map(({ speaker, startMs, endMs, text, lang, unsure, mixed, english, asrCheck }) => ({
+    .map(({ speaker, startMs, endMs, text, lang, unsure, mixed, english, asrCheck, repeats, wordMs }) => ({
       speaker, startMs: Math.round(startMs), endMs: Math.round(endMs), text,
       ...(lang ? { lang } : {}), ...(unsure?.length ? { unsure } : {}),
       ...(mixed ? { mixed: true } : {}), ...(english ? { english: true } : {}), ...(asrCheck ? { asrCheck } : {}),
+      ...(repeats ? { repeats } : {}), ...(wordMs?.length ? { wordMs: wordMs.map((ms) => Math.round(ms)) } : {}),
     }));
 }
 
@@ -161,12 +189,15 @@ function unmatchedWords(a, b) {
   const y = b.map(normWord).filter(Boolean);
   const n = x.length;
   const m = y.length;
-  const D = Array.from({ length: n + 1 }, (_, i) => { const row = new Array(m + 1).fill(0); row[0] = i; return row; });
+  // a word without letters („–”) costs nothing to leave out
+  const del = (w) => (w === '' ? 0 : 1);
+  const D = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = 1; i <= n; i += 1) D[i][0] = D[i - 1][0] + del(x[i - 1]);
   for (let j = 0; j <= m; j += 1) D[0][j] = j;
   for (let i = 1; i <= n; i += 1) {
     for (let j = 1; j <= m; j += 1) {
       const same = x[i - 1] === '' || x[i - 1] === y[j - 1];
-      D[i][j] = Math.min(D[i - 1][j] + (x[i - 1] === '' ? 0 : 1), D[i][j - 1] + 1, D[i - 1][j - 1] + (same ? 0 : 1));
+      D[i][j] = Math.min(D[i - 1][j] + del(x[i - 1]), D[i][j - 1] + 1, D[i - 1][j - 1] + (same ? 0 : 1));
     }
   }
   const out = [];
@@ -175,7 +206,7 @@ function unmatchedWords(a, b) {
   while (i > 0) {
     const same = x[i - 1] === '' || (j > 0 && x[i - 1] === y[j - 1]);
     if (j > 0 && D[i][j] === D[i - 1][j - 1] + (same ? 0 : 1)) { if (!same) out.push(i - 1); i -= 1; j -= 1; }
-    else if (D[i][j] === D[i - 1][j] + (x[i - 1] === '' ? 0 : 1)) { if (x[i - 1] !== '') out.push(i - 1); i -= 1; }
+    else if (j === 0 || D[i][j] === D[i - 1][j] + del(x[i - 1])) { if (x[i - 1] !== '') out.push(i - 1); i -= 1; }
     else j -= 1;
   }
   return out.reverse();
@@ -245,6 +276,20 @@ function isLongEnglish(text) {
 function markEnglish(line) {
   if (!isLongEnglish(line.text)) return line;
   return { ...line, unsure: line.text.split(' ').map((_, i) => i), english: true };
+}
+
+// Firestore's document limit is 1 MiB; a 60-min lesson with 2 500 learner words was ~310 KB before word times, which
+// add ~10 bytes a word twice (rawLines + transcript). Above `budget` bytes (JSON of both) word times are dropped, first
+// from rawLines (the transcript keeps them), then from the transcript; the lines and their text never change.
+const WORD_TIMES_BUDGET = 700000;
+function fitWordTimes(rawLines, transcript = null, { budget = WORD_TIMES_BUDGET, log = () => {} } = {}) {
+  let raw = rawLines;
+  let tr = transcript || mergeDialogue(raw);
+  const size = () => JSON.stringify(raw).length + JSON.stringify(tr).length;
+  const strip = (lines) => lines.map(({ wordMs, ...rest }) => rest);
+  if (size() > budget) { raw = strip(raw); log('word times left out of rawLines (document size)'); }
+  if (size() > budget) { tr = strip(tr); log('word times left out of the transcript (document size)'); }
+  return { rawLines: raw, transcript: tr };
 }
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -321,6 +366,7 @@ function isBrokenAudio(err) {
 }
 
 module.exports = {
+  collapseRepeatsCount, cleanTextInfo, flatIntervals, fitWordTimes, WORD_TIMES_BUDGET,
   isBrokenAudio,
   parseHoursWindow, inHoursWindow,
   STUDENT_CHUNKS, unmatchedWords, markDisagreement, estonianRuns, mixedCandidate, MIXED_RU_MAX, isLongEnglish, markEnglish, normWord,

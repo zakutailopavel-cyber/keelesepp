@@ -242,3 +242,40 @@ test('ASR audit: the Estonian part of a mixed phrase and invented English', () =
   ]);
   assert.deepEqual(merged.map((l) => [l.text, Boolean(l.mixed), l.asrCheck || 0]), [['Ma elan.', false, 0], ['Ma ei joo piima.', true, 0], ['Aitäh.', false, 1]]);
 });
+
+test('MEASURES_SPEC §7: the learner\'s word times, collapsed repeats and VAD intervals', () => {
+  const { parseWhisperJson, mergeDialogue, collapseRepeatsCount, flatIntervals, fitWordTimes } = require('./lib');
+  const tok = (text, from, to, p = 0.9) => ({ text, offsets: { from, to }, p });
+  const json = { transcription: [{ offsets: { from: 20, to: 2000 }, text: ' Mul on kõik.', tokens: [tok('[_BEG_]', 0, 0), tok(' Mul', 20, 400), tok(' on', 600, 890), tok(' k', 900, 940), tok('õik', 940, 1620), tok('.', 1620, 1700)] }] };
+  const [line] = parseWhisperJson(json, { speaker: 'student', offsetMs: 10000, wordTimes: true });
+  assert.deepEqual(line, { speaker: 'student', startMs: 10020, endMs: 12000, text: 'Mul on kõik.', wordMs: [0, 380, 580, 870, 880, 1680] });
+  assert.equal(parseWhisperJson(json, { speaker: 'teacher', offsetMs: 0 })[0].wordMs, undefined, 'only when asked (the learner\'s track)');
+  assert.deepEqual(collapseRepeatsCount('eestlase eestlase eestlase eestlase ja'), { text: 'eestlase ja', repeats: 3 });
+  assert.equal(parseWhisperJson({ transcription: [{ offsets: { from: 0, to: 1 }, text: 'ja ja ja ja' }] }, { speaker: 'student' })[0].repeats, 3);
+  // merged lines: times shifted to the merged line's start; a part without times drops them (they would not match)
+  const merged = mergeDialogue([
+    { speaker: 'student', startMs: 1000, endMs: 2000, text: 'Ma elan', lang: 'et', wordMs: [0, 300, 400, 900], repeats: 1 },
+    { speaker: 'student', startMs: 2500, endMs: 3000, text: 'Tartus.', lang: 'et', wordMs: [0, 500] },
+  ]);
+  assert.deepEqual(merged, [{ speaker: 'student', startMs: 1000, endMs: 3000, text: 'Ma elan Tartus.', lang: 'et', repeats: 1, wordMs: [0, 300, 400, 900, 1500, 2000] }]);
+  assert.equal(mergeDialogue([{ ...merged[0], startMs: 0, endMs: 100 }, { speaker: 'student', startMs: 200, endMs: 300, text: 'Jah.', lang: 'et' }])[0].wordMs, undefined);
+  assert.deepEqual(flatIntervals([{ startMs: 100, endMs: 900 }, { startMs: 1500, endMs: 2000 }], 300000), [300100, 300900, 301500, 302000]);
+  // too big: word times go first from rawLines, then from the transcript
+  const raw = [{ speaker: 'student', startMs: 0, endMs: 1, text: 'a b', wordMs: [0, 1, 2, 3] }];
+  assert.deepEqual(fitWordTimes(raw).rawLines, raw);
+  const small = fitWordTimes(raw, null, { budget: 140 });
+  assert.equal(small.rawLines[0].wordMs, undefined);
+  assert.deepEqual(small.transcript[0].wordMs, [0, 1, 2, 3]);
+  assert.equal(fitWordTimes(raw, null, { budget: 10 }).transcript[0].wordMs, undefined);
+});
+
+test('unmatchedWords ends on words without letters (a dash, a lone comma)', () => {
+  const { unmatchedWords } = require('./lib');
+  assert.deepEqual(unmatchedWords(['–', 'Ma', '–', 'elan'], ['ma', 'elan']), []);
+  assert.deepEqual(unmatchedWords(['–', 'x'], []), [1]);
+  assert.deepEqual(unmatchedWords(['–', '–'], ['a']), []);
+  for (let k = 0; k < 200; k += 1) {
+    const pick = () => Array.from({ length: k % 7 }, (_, i) => ['–', 'a', 'b', ''][(k * 7 + i * 3) % 4]).filter((w) => w !== '');
+    assert.ok(Array.isArray(unmatchedWords(pick(), pick().reverse())));
+  }
+});

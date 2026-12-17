@@ -37,7 +37,8 @@ async function transcribeChunks(wav, chunks, { speaker: trackSpeaker, lessonLang
     const lang = chooseLanguage(detected, lessonLang, { ruMin: speaker === 'student' ? 0.8 : 0.5 });
     // -ojf: token probabilities, so words whisper was unsure of are marked in the transcript
     const json = await decode(piece, lang);
-    let got = parseWhisperJson(json, { speaker, offsetMs: offsetMs + chunk.startMs }).filter((line) => !isEnglishNoise(line.text, lang)).map((line) => ({ ...line, lang }));
+    // the learner's word times (MEASURES_SPEC F1–F5), not the teacher's: the document stays small
+    let got = parseWhisperJson(json, { speaker, offsetMs: offsetMs + chunk.startMs, wordTimes: speaker === 'student' }).filter((line) => !isEnglishNoise(line.text, lang)).map((line) => ({ ...line, lang }));
     if (learner && lang === 'et') {
       got = got.map(markEnglish);
       if (cfg.secondPass && got.length) {
