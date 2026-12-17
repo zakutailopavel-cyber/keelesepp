@@ -51,3 +51,9 @@ minieksam iga 4 nädala järel; olukordade pank („Kogu” eraldi tüüp); õpe
 - Märge salvestub `checks[]` kirjena `lesson: <kutse id>` — topeltvajutus või uuesti saatmine pärast võrgukatkestust ei lisa teist märget (`checkPatch(…, { lesson })`, `lessonMark`).
 - Ainult individuaaltund (kutse `studentId`); grupiruum veel mitte. Õpilane eesmärke ei näe. Reegleid ei muudetud (`checks` on vaba loend).
 
+## Eesmärgi lause Harjutas (2026-12-17, ülevaate samm 3)
+
+- Kui õpetaja teeb parandusest eesmärgi („＋ Eesmärgiks”, „＋ Tähelepanek” eesmärgina, tunniruumis), saab õpilane oma parandatud lause „Sinu lause:” kaardina (`learner/goalPractice.js` `addGoal` → `studentWordsService.addSheetErrors` → `practice/engine/ownSentences.js`). Topelt ei tule.
+- Õpilasele läheb ainult tema lause ja õige lause — mitte õpetaja märkus, reegli valik, samm ega kontrollid (omaniku „Делай” 2026-12-17 ülevaate „Решения” p 2 peale).
+- Eesmärgi kaardil: „Harjutas: N korda, viimati PP.KK · suuline kontroll otsustab” (`practiceOf`). Harjuta tulemus ei tee eesmärki omandatuks — ainult õpetaja hilisem suuline kontroll.
+

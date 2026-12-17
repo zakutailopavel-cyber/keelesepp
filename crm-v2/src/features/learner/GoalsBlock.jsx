@@ -3,6 +3,7 @@ import { AuthContext } from '../../app/AuthContext.jsx';
 import ErrorHomework from '../lesson-recording/ErrorHomework.jsx';
 import FixRule from '../grammar-rules/FixRule.jsx';
 import FixDiff from './FixDiff.jsx';
+import { addGoal, practiceOf } from './goalPractice.js';
 import { ruleForFix } from '../grammar-rules/ruleForFix.js';
 import { ruleById } from '../grammar-rules/rules.js';
 import { HELP, HELP_LABEL, SKILLS, checkPatch, checkQuestion, dayLesson, goalSheetSource, goalsView, newObservation, stepOf } from './observationModel.js';
@@ -45,9 +46,10 @@ export function AddForm({ onSave, onCancel }) {
   );
 }
 
-function Goal({ o, due, sheets, onCheck, onDrop, onRemove }) {
+function Goal({ o, due, sheets, words = [], onCheck, onDrop, onRemove }) {
   const [busy, setBusy] = useState('');
   const step = stepOf(o);
+  const practice = o.goal ? practiceOf(o, words) : null;
   const run = async (key, action) => { setBusy(key); try { await action(); } finally { setBusy(''); } };
   const results = sheets.filter((a) => (o.sheetIds || []).includes(a.id));
   return (
@@ -62,6 +64,7 @@ function Goal({ o, due, sheets, onCheck, onDrop, onRemove }) {
       {o.context ? <p className="pf-goal__ctx">{o.context}</p> : null}
       <p className="pf-goal__q"><b>Kontrolli uues olukorras:</b> {checkQuestion(o)}</p>
       {results.map((a) => <p key={a.id} className="pf-goal__ctx">Tööleht: {a.status === 'done' ? `${Number.isFinite(a.score?.pct) ? `${a.score.pct} %` : 'tehtud'}` : 'ootab'}</p>)}
+      {practice ? <p className="pf-goal__ctx">Harjutas: {practice.reviews ? `${practice.reviews} korda${practice.reviewedAt ? `, viimati ${DATE(practice.reviewedAt)}` : ''}` : 'lause on Harjutas, veel tegemata'} · suuline kontroll otsustab</p> : null}
       {(o.checks || []).length ? <p className="pf-goal__ctx">Varem: {o.checks.slice(-4).map((c) => `${DATE(c.at)} ${HELP_LABEL[c.result] || ''}`).join(' · ')}</p> : null}
       <div className="pf-goal__checks" role="group" aria-label={`Tunni tulemus: ${o.said}`}>
         <span>Pärast tundi:</span>
@@ -75,7 +78,7 @@ function Goal({ o, due, sheets, onCheck, onDrop, onRemove }) {
   );
 }
 
-export default function GoalsBlock({ studentId, studentName = '', service, assignments = [], now: nowProp }) {
+export default function GoalsBlock({ studentId, studentName = '', service, assignments = [], words = [], wordsService = null, now: nowProp }) {
   const user = useContext(AuthContext)?.user || null;
   const [mountedAt] = useState(() => Date.now());
   const now = nowProp ?? mountedAt;
@@ -95,7 +98,7 @@ export default function GoalsBlock({ studentId, studentName = '', service, assig
   }, [view, studentId, studentName, now]);
   if (!service || failed) return null;
 
-  const add = async (form) => { await service.add(newObservation({ ...form, studentId, user: user || {}, now })); setAdding(false); };
+  const add = async (form) => { await addGoal(service, newObservation({ ...form, studentId, user: user || {}, now }), { user: user || {}, ...(wordsService ? { wordsService } : {}) }); setAdding(false); };
   const check = (o, result) => { const at = nowProp ?? Date.now(); return service.update(o.id, checkPatch(o, result, { user: user || {}, now: at, lesson: dayLesson(at) })); };
   const drop = (o) => service.update(o.id, { goal: false, updatedAt: new Date(now).toISOString() });
   const remove = (o) => (window.confirm?.('Kustutan selle tähelepaneku?') === false ? null : service.remove(o.id));
@@ -113,7 +116,7 @@ export default function GoalsBlock({ studentId, studentName = '', service, assig
         <button type="button" className="pf-obs-btn is-main" onClick={() => setAdding((v) => !v)}>＋ Tähelepanek</button>
       </div>
       {adding ? <AddForm onSave={add} onCancel={() => setAdding(false)} /> : null}
-      {goals.length ? <ul className="pf-goal-list">{goals.map((o) => <Goal key={o.id} o={o} due={view.isDue(o)} sheets={assignments} onCheck={check} onDrop={drop} onRemove={remove} />)}</ul>
+      {goals.length ? <ul className="pf-goal-list">{goals.map((o) => <Goal key={o.id} o={o} due={view.isDue(o)} sheets={assignments} words={words} onCheck={check} onDrop={drop} onRemove={remove} />)}</ul>
         : !adding ? <p className="pf-goals__empty">Eesmärki pole. Vali osaoskuse lehelt viga („＋ Eesmärgiks”) või lisa tähelepanek tunnist.</p> : null}
       {view.moreGoals.length ? <button type="button" className="pf-link" onClick={() => setShowAll((v) => !v)}>{showAll ? 'Näita vähem' : `Veel ${view.moreGoals.length} eesmärki`}</button> : null}
       {dueOther.length ? <p className="pf-goals__empty">Kontrollida ka: {dueOther.map((o) => o.correct || o.said).slice(0, 3).join(' · ')}</p> : null}
@@ -122,7 +125,7 @@ export default function GoalsBlock({ studentId, studentName = '', service, assig
         <ul className="pf-goal-list">{view.mastered.map((o) => <li key={o.id} className="pf-goal is-done"><div className="pf-ex"><b>{o.correct || o.said}</b></div>{o.ruleTitle ? <p className="pf-goal__ctx">{o.ruleTitle}</p> : null}</li>)}</ul>
       </details> : null}
       {view.notes.length ? <details className="pf-fold"><summary>Muud tähelepanekud ({view.notes.length})</summary>
-        <ul className="pf-goal-list">{view.notes.map((o) => <Goal key={o.id} o={o} due={view.isDue(o)} sheets={assignments} onCheck={check} onDrop={drop} onRemove={remove} />)}</ul>
+        <ul className="pf-goal-list">{view.notes.map((o) => <Goal key={o.id} o={o} due={view.isDue(o)} sheets={assignments} words={words} onCheck={check} onDrop={drop} onRemove={remove} />)}</ul>
       </details> : null}
     </section>
   );
