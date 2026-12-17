@@ -920,8 +920,9 @@ button.ws-pt { cursor: pointer; }
 .ws-chart-list { display: none; list-style: none; margin: 0; padding: 0; flex-direction: column; gap: 10px; }
 .ws-chart-list li { display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
 .ws-chart-list-bar { display: flex; align-items: center; gap: 8px; }
-.ws-chart-list-bar i { display: block; height: 14px; border-radius: 3px; flex: none; max-width: 70%; }
-.ws-chart-list-bar em { font-style: normal; font-weight: 700; font-size: 15px; white-space: nowrap; }
+.ws-chart-list-bar { min-width: 0; }
+.ws-chart-list-bar i { display: block; height: 14px; border-radius: 3px; flex: 0 1 auto; min-width: 2px; max-width: 55%; }
+.ws-chart-list-bar em { font-style: normal; font-weight: 700; font-size: 15px; min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }
 .ws-chart-title { font: 800 11pt var(--font-head); color: var(--ks-navy); }
 .ws-chart-svg { width: 100%; height: auto; max-height: 95mm; }
 .ws-chart-tick, .ws-chart-cat { font: 600 11px var(--font-body, sans-serif); fill: var(--ks-muted); }
