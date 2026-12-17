@@ -1,3 +1,16 @@
+## 2026-12-17 — V7 süsteem: PLAYBOOK, õppetunnid, pildikontroll, arvutatud võtmed (agent/v7-system)
+
+- Main: 69e142e. Omanik: „подгони всю систему под V7 … чтобы уроки делались максимально качественно и без глупых ошибок”; hiljem „teeme kõik” (paus tühistatud, 4 kursust paralleelselt).
+- `docs/V7_LESSON_PLAYBOOK.md` — **ainus sissepääs** V7 autorile (samm 0–13, iga samm „Valmis, kui …”, paralleelse töö reeglid, tehniline moodul); `AGENTS.md` viitab sellele.
+- `docs/V7_LESSON_CHECKLIST.md` (PR 1774 versioon + Astra märkused: kõik päris id-d, meenutatav fakt, uudis ei pea otsust muutma, piirjuhud, andmekuju, masinakontrolli piirid). PR 1774 võtab konflikti korral `main`-i versiooni.
+- `docs/V7_LESSONS_LEARNED.md` — 22 vea liiki 17.12-st (liik → reegel → kuidas püütakse → staatus) + protsess „uus liik = reegel + kontroll + näide”.
+- `docs/V7_SYSTEM_AUDIT.md` — 12 lõhet standardi ja koodi vahel (kõige suuremad: otsuste automaatne ülekanne puudub; telefonis kaardi sildid ~6 px ja abitekstid 10–11 px; tühjad A4 leheküljed).
+- `tools/v7-review/review.mjs` (+ `pdf2png.swift`): käivitab lehelabori, teeb ekraan 1000 / telefon 390 / päris A4 trükk (PDF + PNG) pildid ja leiab `hscroll`, `smallText`, `overlap`, `printUi`, `leak`, `emptyPage`, `console`. 001 + 005: 0 kerimist, 0 nuppu trükis, 0 lekkimist; 005 Vali A4 lk 2 13 %; väike tekst telefonis.
+- `admin/course/v7Keys.js` (+ 11 testi): summad, eelarve, puudujääk, eurod, kellaajad, nädala ajavahe, „enne kella 12”, kuupäevad, `branchTable` (iga haru × stsenaarium) → `keyLine` / `calcRows` / `byBranch`. Olemasolevatesse moodulitesse ei ehitatud.
+- Vanad V7 dokumendid: bänner „sissepääs on PLAYBOOK”, aegunud laused märgitud „AEGUNUD” (paus, Õppevara luba, rollikaardid paberil).
+- Kontroll: värske agent planeeris PLAYBOOKi järgi tunni b1v7-016 (ainult plaan); 19 lünka → parandatud PLAYBOOKis (tegelased ja hääled, kus fakt luuakse, „ei tea veel” variant, piltide stiil V7-s, arvud häälsõnumis sõnadega, plokkide kohad, tehniline moodul). vitest worksheet-generator — vt PR.
+- Järgmine ohutu samm: UI parandab auditi #2 (telefoni tekst ja kaardi sildid) pärast PR 1774 ühendamist.
+
 ## 2026-12-17 — V7 B1 tund 001 „Avasta” järjekord (agent/v7-001-avasta)
 
 - Omaniku tähelepanek elavast tunnist: kaart ja häälsõnumid segamini, Abi rääkis ainult Marist, häälsõnumi tekst paistis kohe (suurtähtedega), kaardi sildid kattusid, ülesanne 2 ei viinud rääkimiseni.

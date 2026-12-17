@@ -1,5 +1,7 @@
 # Methodology v6 — A2, B1 and B2 („from 6.5 to 9”), 2026-11-25
 
+> **V7 (2026-12-17):** V7 kursused (`b1v7` jt) järgivad `docs/V7_LESSON_PLAYBOOK.md`-d; see V6 dokument kehtib vanadele kursustele.
+
 Normative for the Estonian courses A2 (`a2-*`), B1 (A2→B1, `a2b1-*`) and B2 (B1→B2, `b1b2-*`). **v6 extends v5; it does not
 replace it.** `METHODOLOGY_B1_B2_V5.md` and `METHODOLOGY_A2_V5.md` stay in force (lesson budget, one input, lengths,
 gates G1–G13). v6 adds what the independent audit of the v5 rewrite found missing (2026-11-25: B1 6.2, B2 6.7, A2 6.4 out

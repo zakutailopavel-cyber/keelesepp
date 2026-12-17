@@ -29,27 +29,33 @@ segamini), sest visuaali hinnati koodi järgi, mitte piltide järgi. Iga samm si
 
 ## 0. Enne alustamist
 
-1. Loe: see fail; `docs/V7_LESSON_CHECKLIST.md` (autori kontrollnimekiri, iga punkt on tulnud päris veast; kuni PR 1774
-   pole ühendatud, on see harus: `git show origin/agent/v7-quality-8:docs/V7_LESSON_CHECKLIST.md`);
+1. Loe: see fail; `docs/V7_LESSON_CHECKLIST.md` (autori kontrollnimekiri, iga punkt on tulnud päris veast);
    `docs/V7_LESSONS_LEARNED.md` (vigade liigid ja kuidas neid püütakse); `docs/V7_BLOCKS.md` (plokkide andmeleping);
    `docs/V7_PILOT.md` (mooduli 1 otsuste ahel). Omaniku metoodika ja visuaalne standard:
    „KeeleSepp V7 Methodology Visual Standard” (omaniku dokument, vene keeles; olulisim on peatükkides 02–05, 09, 12
    ja on selles failis kokku võetud).
 2. Kontrolli GitHubis värsket `main`-i ja avatud PR-e (`gh pr list`). Ära muuda faili, mida avatud PR parajasti muudab
    (eriti `admin/course/b1v7/moduleNN.js`, `engine/blocks/v7.jsx`, `course.test.js`).
-3. **Uued moodulid on omaniku otsusel pausil (17.12).** Uut moodulit ei alustata ilma omaniku uue loata; parandused ja
-   piloodi ettevalmistus jätkuvad.
+3. **Mida teha, otsustab omanik / koordinaator.** 17.12 hilisõhtul tühistas omanik uute moodulite pausi („teeme kõik”):
+   neli kursust kirjutatakse paralleelselt, Astra kontrollib iga mooduli tervikuna, võtmed arvutab programm
+   (`v7Keys.js`), piloot käib samal ajal. Kursuse, mooduli teema ja grammatikatelje saad ülesandest; kui neid ei ole,
+   küsi koordinaatorilt (`CLAUDE_V7.md`), ära vali ise. Mitme autori reeglid: jaotis „Paralleelne töö” lõpus.
 4. Haru `agent/<lühike-nimi>` värskest `origin/main`-ist, eraldi worktree.
+5. **Näidistunnid:** `b1v7/module01.js` (tund 001 pärast PR 1777 — Avasta järjekord; moodul 1 on läbiv lugu),
+   `module02.js` ja `module03.js` (iga tund eraldi elu-probleem, läbivat lugu ei ole). Kuni PR 1774 pole ühendatud, on
+   kõigi 15 tunni `_d_nolesson`, `_p_carry` ja abifunktsioonid `carry()` / `missed()` harus `origin/agent/v7-quality-8` —
+   võta näidis sealt.
 
-**Valmis, kui:** oled lugenud viit faili; tead, millised failid on avatud PR-ides; sul on oma haru; uue mooduli puhul on
-sul omaniku luba kirjas (vestluses või `PROJECT_STATE.md`-s).
+**Valmis, kui:** oled lugenud viit faili; tead, millised failid on avatud PR-ides; sul on oma haru; sul on kirjas kursus,
+mooduli teema ja grammatikatelg (ülesandest või koordinaatorilt).
 
 ## 1. Mooduli plaan: otsused, ülekanded, harud, andmed
 
 V7 põhimõte: **õppija on kangelane.** Tema otsus ühes tunnis on järgmise tunni sisend. Seepärast planeeritakse moodul
 enne tundi, mitte tund-tunni järel.
 
-1. Kirjuta mooduli tabel (vt `V7_PILOT.md` „Viie tunni seosed”):
+1. Kirjuta mooduli tabel moodulifaili päise kommentaari (ja lühidalt `V7_PILOT.md`-sse mooduli alla); näide
+   `V7_PILOT.md` „Viie tunni seosed”. Veerud:
 
    | Tund | Sisend eelmisest | Kus õpilane loob fakti (ploki id) | Kinnine info (kaart B / uudis) | Väljund järgmisse (ploki id) | Kus järgmine tund seda kasutab (ploki id) |
    |---|---|---|---|---|---|
@@ -64,8 +70,19 @@ enne tundi, mitte tund-tunni järel.
    peab eelmine tund seda fakti õpilasele andma (kaardil, võtmes, ribal „Minu otsus → järgmine tund”).
 5. **Üks andmeallikas.** Hinnad, ajad, minutid, aadressid on moodulifaili alguses konstantides (näide `OFFERS` failis
    `b1v7/module01.js`): kuulutus, kaart, arvutus ja võti loevad samast kohast. Arv ei tohi olla kirjutatud kahte kohta.
-6. Püsitegelased (moodul 1: Kadri — sõber, Artur — nõbu, üürileandjad Liis, Margus, Helen) toovad uudiseid. **Lugu
-   ainult kohati:** omanik ei taha kõike ühe tegelase loona (mälu „b1b2-less-story”).
+6. **Lugu ainult kohati** (omanik ei taha kõike ühe tegelase loona). Moodul 1 on läbiv lugu (kolimine → korter →
+   eelarve → töö); moodulid 2 ja 3 on viis eraldi elu-probleemi, õpilane on igaühe kangelane. Uus moodul valib ühe neist
+   kahest kujust ja kirjutab selle päisesse.
+   **Tegelased ja hääled** (Neurokõne, `tools/v7-audio/clips.mjs`): Kadri — sõber (`liivika`), Artur — nõbu (`meelis`),
+   Mari — kursusekaaslane (`mari`), üürileandjad Liis (`vesta`), Margus (`albert`), Helen (`kylli`); ühekordsed:
+   perearst, autokool, treener, unearst, kuller, Marta, Helgi — naaber (`kylli`). Kodus-ülekande inimesed: Oleg, Mari,
+   Ivan jt. Uus tegelane: nimi + roll + hääl mooduli päisesse. Õpiku kunstipiibli tegelased (Anna, Markus …) V7-s ei
+   esine.
+8. **Kui fakt tuleb ainult küsimise peale** (partneri kaart B), ei saa järgmine tund eeldada, et õpilasel see on: pane see
+   riba „Minu otsus → järgmine tund” juhisesse („Kirjuta üles, mida omanik ütles interneti kohta”) **ja** järgmise tunni
+   `nolesson` plokki vaikeväärtusena.
+9. **„Ei tea veel” / loobumine / edasilükkamine** on `decision`-i eraldi variant (oma id-ga), kui see on päris valik
+   (nt „E · ei võta lisatööd”, „L · lükkan edasi”); kui ei ole, aktsepteerib võti seda põhjenduses.
 7. Automaatset otsuste ülekannet platvorm veel ei tee (`decision.carry` on silt, mitte andmete ülekanne). Kuni see on
    nii, algab iga tund „Meenuta” jaamaga peast ja ribaga „Minu otsus → järgmine tund” eelmise tunni lõpus.
 
@@ -139,10 +156,12 @@ saab kriteeriumides maksimumi, kui see on põhjendatud; riba on pärast paaritö
 
 ## 5. Leht 3 „Kodus”: ülekanne ilma näidiseta
 
-- Uus olukord, uus inimene (Oleg, Mari, Ivan …), sama oskus. Näidist ei ole.
+- Uus olukord, sama oskus. Näidist ei ole. Inimene võib olla uus (Oleg, Ivan …) või tuttav (Helgi, Kadri), kui
+  **olukord** on uus.
 - Info, mida tunnis andis partner, on kodus `printSteps: true` abis („iseseisvaks õppimiseks ja kontrolliks”) — kasutada
   pärast oma katset.
-- Kirjutamisülesanne: adressaat, eesmärk, sõnade arv, mida lisada (näide 001: „Vasta Kadrile 40–60 sõnaga. Kirjuta,
+- Kirjutamisülesanne: adressaat, eesmärk, sõnade arv (`chat` `replyPrompt` + `minWords`; `B.writing` loeb lauseid —
+  siis kirjuta lausete arv), mida lisada (näide 001: „Vasta Kadrile 40–60 sõnaga. Kirjuta,
   kuhu tahaksid kolida ja miks. Kui sa pole veel otsustanud, selgita, mille vahel valid …”). Ka „ei tea veel” peab olema
   võimalik vastus.
 - Harjuta (äpp) kordab **ainult toimunud tundide** sõnu ja grammatikat, mitte ette (mälu „harjuta-review-only”).
@@ -152,13 +171,28 @@ kirjutada ausa vastuse.
 
 ## 6. Võti: üks tulemus kolmes kohas, kõik harud läbi arvutatud
 
-1. Võti on kolmes kohas ja annab sama tulemuse: õpilase leht (`answersAtHome`), õpetaja leht (`sources`, `hook`) ja
-   `EXPLAIN`. Arvud tulevad konstantidest (samm 1.5).
+1. Võti on kolmes kohas ja annab sama tulemuse: õpilase leht (`answersAtHome` — ka `calc` tulemused, kui lehel on
+   arvutus), õpetaja leht (`sources`, `hook`) ja `EXPLAIN` (on ainult `calc` plokkidel). Arvud tulevad konstantidest
+   (samm 1.5).
+1a. **Uutes tundides arvutab kõik võtme arvud `admin/course/v7Keys.js`** — käsitsi kirjutatud summat ei ole:
+   ```js
+   import { branchTable, keyLine, calcRows, byBranch, firstPayment, monthCost, budget, between, hours, euro } from '../v7Keys.js';
+   const ROWS = branchTable(OFFERS, { enne: { money: 1500 }, parast: { money: 1200 } },
+     (o, s) => ({ first: firstPayment(o), month: monthCost(o), left: s.money - firstPayment(o) }));
+   // calc ploki read ja vastused:   calcRows(ROWS, ['first', 'month'], { scenario: 'enne' })
+   // õpetaja leht / answersAtHome:  `Esimene makse — ${keyLine(ROWS, 'first', { scenario: 'enne' })}`
+   // aeg (008): hours(between({ day: 'esmaspäev', time: '8.00' }, { day: 'esmaspäev', time: '18.00' })) === 10
+   ```
+   `branchTable` arvutab **iga haru × iga stsenaariumi** (enne / pärast uudist, allahindlusega / ilma, vahelejäänud tund)
+   ja kukub, kui mõni arv puudub. `calc` hindab ainult arve: aeg kirjuta minutites või tundides (`hours()`), mitte
+   „7.30”. Olemasolevaid mooduleid 1–3 parandab teine agent; neisse `v7Keys` ei ehitata enne, kui neid nagunii muudetakse.
 2. **Arvuta iga haru ja iga variant läbi** (A/B/C, allahindlusega ja ilma, enne ja pärast uudist, vahelejäänud tunniga).
    Kirjuta `sources`-i valem ja tulemus („A 480 + 100 + 15 = 595 €”).
 3. **Piirjuhud**: „enne kella 12” — kas 11.59 ja 12.00; kuupäeva arvestus esmaspäeva kell 8.00-st jne. (viga 008:
    „hambaarst samal päeval” lubas 34 h asemel 10 h ja 20 € võis põhjendatult maha võtta).
-4. Avatud ülesandel ei ole üht õiget vastust: kriteeriumid, mitu lubatud lahendust ja üks vaieldav näide õpetajale.
+4. **Kui uudis teeb ühe variandi võimatuks**, ütleb võti, mida see haru teeb (uus plaan = täispunktid „Uus info”
+   kriteeriumis); kui uudis teeb **kõik** variandid võimatuks, on tund vale — muuda andmeid.
+5. Avatud ülesandel ei ole üht õiget vastust: kriteeriumid, mitu lubatud lahendust ja üks vaieldav näide õpetajale.
    Ära esita vaba vastust kui ühe võtmega küsimust.
 
 **Valmis, kui:** iga arv võtmes on tuletatav konstantidest; iga haru tulemus on `sources`-is kirjas; kolm kohta ütlevad
@@ -183,11 +217,17 @@ plokkides samad.
   Kui pildi võib ära võtta ilma tööd muutmata — võta ära või asenda tabeli, ajajoone või skeemiga.
 - Kontrollitavad arvud (hind, kellaaeg, number) on tekstina, mitte pildis. Väljamõeldud kuulutusel silt
   „Õppematerjal: kuulutused on väljamõeldud.”
-- Stiil ja värvid: `docs/TEXTBOOK_ART_BIBLE.md`; **saidi värvid on sinine / must / valge** (omaniku otsus; omaniku
-  standardi roheline proovipalett `#135C55` V7-s ei kehti). Fotod `crm-v2/public/textbook-art/b1v7/<lessonId>/`,
-  päris inimesi ei ole.
+- **V7 pildid on fotolaadsed genereeritud pildid** (omaniku V7 otsus; päris inimesi ei ole, nägusid ei ole teksti all,
+  arve pildis ei ole) — `TEXTBOOK_ART_BIBLE.md` joonistiil ja `LESSON_SCENE_STANDARD.md` palett kehtivad õpiku
+  illustratsioonidele, mitte V7 fotodele. Kaardid, skeemid, tabelid joonistab mootor (`routemap`, `calc`, `listings`)
+  saidi värvides **sinine / must / valge** (omaniku standardi roheline proovipalett `#135C55` V7-s ei kehti).
+  Failid `crm-v2/public/textbook-art/b1v7/<lessonId>/*.webp`.
+- **Pildi lähteülesanne** (AGENTS.md nõue) V7-s: moodulifailis pildi juures `alt` (mis on pildil, faktid ilma järelduseta)
+  + kommentaar `// brief: <kaader, detail, funktsioon>`; funktsioon ka õpetaja lehel (`purpose`).
 - Häälsõnumid: `tools/v7-audio/clips.mjs` + `build.mjs` (TartuNLP Neurokõne) → `crm-v2/public/audio/<lessonId>/`. Tekst
-  moodulifailis ja `clips.mjs`-is on sõna-sõnalt sama. Ekraanil on tekst nupu „Näita teksti” taga (ka õpetajal),
+  moodulifailis (`transcript`) ja `clips.mjs`-is on sõna-sõnalt sama. **Häälsõnumis on arvud sõnadega** („kell kuus
+  õhtul”, „viieteistkümnendal septembril”), sest nii loeb hääl; trükitud allikates (kuulutus, kaart, SMS) numbritega.
+  Mõlemad peavad olema ühemõttelised (päev + kellaaeg). Ekraanil on tekst nupu „Näita teksti” taga (ka õpetajal),
   paberil ei trükita (õpetaja loeb).
 
 **Valmis, kui:** igal pildil on funktsioon kirjas (`alt` + õpetaja lehel); arvud on tekstina; heli tekst = moodulifaili
@@ -199,6 +239,10 @@ tekst.
   päev) on eraldi rida (viga 009, 012).
 - Paberil: nupud, mängijad, XP, „Ava” kaardid ei trüki; Abi = üks rida; uudis on õpetaja kaart. Kirjutamiseks piisavalt
   ridu (100–120 sõna ≈ 16–20 rida). Ei ole peaaegu tühje lehekülgi ega pooltühje ridu (001 Kodus, 005 Vali lk 2).
+- Kus asub mis plokk: eesmärgi lause = `text` plokk `NNN_d_goal` (näide 001); suuline arutelu = juhis ülesande lõpus
+  („Arutage paaris …, siis kirjuta”) + `teach(...)` märkus; esimene kiire otsus = `decision` Vali lehel enne Märkat.
+- „Rolli B numbrid ei ole rolli A kaardil” tähendab: **kogu õpilase leht** enne paaritööd (A kaart, Abi, kriteeriumid,
+  pealkirjad) ei sisalda B kaardi arve; `course.test.js` kontrollib ainult `roleA` teksti.
 - Telefonis 390 px: horisontaalset kerimist ei ole; tekst ≥ 12 px (standard: põhitekst ≥ 16 px); kaardi sildid peavad
   olema loetavad (kaart joonistub `viewBox` 0–100 — sildid kahanevad, kontrolli pildilt).
 - **Firestore ei salvesta massiivi massiivis.** Paar = `{ label, value }`, mitte `[label, value]` (viga 002: „Nested
@@ -231,6 +275,8 @@ leid on põhjendatud PR-i kirjelduses); oled iga pildi ise läbi vaadanud.
   kohta täpne parandus. Kontrolli: kõik ülesandeks vajalik on kõrval; vastused / häälsõnumi tekst ei paista ette;
   sildid ei kattu; tund viib rääkimiseni; iga haru on tehtav. Lõpus rida „принят: да/нет”.”
 - Lävi: iga kriteerium ≥ 8/10 ja „принят: да”. Iga parandus → uued pildid → uus ring.
+- **Kes mida:** didakt vaatab iga tunni pildid kohe pärast tunni valmimist; **Astra kontrollib mooduli tervikuna** (kõik
+  5 tundi, sh harude ahel tunnist tundi), kui mooduli kõik tunnid on didaktilt „принят: да” (omanik 17.12).
 
 **Valmis, kui:** viimases ringis on iga kriteerium ≥ 8 ja „принят: да” vähemalt didaktilt (ja Astralt, kui ta oli
 kättesaadav); pildid ja otsus on PR-i kirjelduses või `CLAUDE_V7.md`-s viidatud.
@@ -241,7 +287,7 @@ kättesaadav); pildid ja otsus on PR-i kirjelduses või `CLAUDE_V7.md`-s viidatu
    (omaniku masinas `~/.keelesepp-helpers/chain/chain3.sh "PR:worktree"`).
 2. **Avaldamine Õppevarasse** (omaniku masinas, teenusvõti ainult `GOOGLE_APPLICATION_CREDENTIALS` kaudu, mitte kunagi
    välja trükkida): värske `origin/main` → kursuse dump (`zz-dump.test.js` ajutiselt `crm-v2/src/`-is,
-   `COURSE=b1v7 OUT=<json> npx vitest run src/zz-dump.test.js`, siis kustutada) → `publish-b1-meta.cjs <json>` kuivkäivitus
+   `COURSE=<kursus> OUT=<json> npx vitest run src/zz-dump.test.js`, siis kustutada) → `publish-b1-meta.cjs <json>` kuivkäivitus
    → `APPLY=1` → uus kuivkäivitus näitab „same”. **Viimase muudatuse kuupäev uueneb** — õpetajad näevad, kus on uus
    materjal. Uued tunnid: `v7-lessons-create*.cjs` (ainult loob, ei kirjuta üle). Need skriptid on omaniku masinas
    (`~/.keelesepp-helpers/`), mitte repos; agent ilma selle masinata avaldada ei saa — kirjuta PR-i, mida avaldada.
@@ -262,3 +308,31 @@ Kui retsensent, õpetaja või omanik leiab vea, mis **ei ole** veel `V7_LESSONS_
 Teeb see, kes vea parandab, samas PR-is.
 
 **Valmis, kui:** uuel vea liigil on rida, reegel ja kas test (kukub vana näite peal) või kirjutatud käsitsi stsenaarium.
+
+## Moodul tehniliselt
+
+- Fail `crm-v2/src/features/worksheet-generator/admin/course/<kursus>/moduleNN.js`; registreerimine
+  `courseModules.<kursus>.js` (`MODULES` massiivi lõppu). `MODULE` väljad: `id` (`<kursus>-module-NN`), `course`,
+  `title`, `level`, `design: 'v3-stations'` (mootori jaamade paigutus, V7 kasutab seda), `phaseLabels` / `phases`
+  (Vali / Otsusta / Kodus) — kopeeri `b1v7/module03.js`-ist. `LESSONS` (iga tund: kolm lehte + `teacherPage`), `EXPLAIN`.
+- Abifunktsioonid faili alguses (`purpose`, `block`, `stage`, `carry`, `missed`) — kopeeri näidismoodulist, ära muuda.
+- Tase: `b1v7` on A2 → B1 kursus, sihttase B1 kõigis moodulites; `CEFR_A2_B1_LEARNING_STANDARD.md` tundide numbrid
+  (A2 kursuse 100 tundi) `b1v7` numbritega ei kattu — kasuta selle B1 nõudeid. Grammatikatelg: üks mooduli kohta, mooduli
+  päises (näide `module02.js`: „Grammar axis of the module …”); Harjuta kordab ainult toimunud tundide sõnu.
+- `qualityBaseline.json`: vana disaini väravate teadaolevad kõrvalekalded V7 moodulitele; uus moodul lisab oma rea
+  ainult siis, kui test seda nõuab, ja kirjutab PR-i miks.
+
+## Paralleelne töö (mitu autorit korraga, omanik 17.12)
+
+1. **Igal kursusel omad failid:** `admin/course/<kursus>/`, oma `courseModules.<kursus>.js`, oma pildikaust
+   `crm-v2/public/textbook-art/<kursus>/` ja helikaust `crm-v2/public/audio/<lessonId>/`. Teise kursuse faile ei muudeta.
+2. **Ühiseid plokke tootmise ajal ei muudeta:** `engine/blocks/v7.jsx`, `engine/learnerSheet.js`, `engine/registry.js`,
+   CSS, `blocks.js`, `v7Keys.js`, `course.test.js` üldosa. Kui on vaja parandust või uut võimalust, kirjuta taotlus
+   `CLAUDE_V7.md`-sse (mis, miks, millises tunnis, näide) — UI agent teeb selle eraldi PR-is.
+3. **`qualityBaseline.json` ja `docs/PROJECT_STATE.md`** uuendatakse enne ühendamist värskelt `main`-ilt
+   (`git merge origin/main`); konflikti korral jäetakse **mõlemad** kirjed.
+4. **Ühendamine ainult `chain3`-ga, üks PR korraga** (CI → merge → release); järgmine PR teeb enne `git merge origin/main`.
+5. Õppevarasse avaldab iga autor ainult oma kursuse (`COURSE=<kursus>`), pärast oma PR-i release'i.
+
+**Valmis, kui:** PR muudab ainult oma kursuse faile (+ `PROJECT_STATE.md`, vajadusel `qualityBaseline.json`); ühiste failide
+vajadus on `CLAUDE_V7.md`-s taotlusena.

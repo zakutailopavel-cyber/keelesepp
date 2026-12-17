@@ -1,5 +1,7 @@
 # V7 prognoos (uuendatud 2026-12-17)
 
+> V7 piloodikursuste prognoos; tööjärjekord: `docs/V7_LESSON_PLAYBOOK.md`.
+
 Allikas: kursuste moodulid koodis (`admin/course/courseModules.*.js`, loendatud 2026-12-17) ja tänane tegelik aeg V7 mooduli 1 tundidel (`git log` harul `agent/v7-model-lesson`, Astra ülevaated `CLAUDE_V7.md` / `ASTRA_V7.md`).
 
 ## 1. Tänane mõõdetud tempo

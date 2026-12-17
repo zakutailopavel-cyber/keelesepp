@@ -26,6 +26,12 @@ See fail on kohustuslik lähtepunkt igale inimesele või AI-agendile, kes muudab
 Agent, kes loob õppetundide sisu (Avasta / Harjuta / Kasuta töölehed, sisupaketid, sõnavara), töötab ainult sisu
 tsoonis. Liides ja arhitektuur on teise agendi töö.
 
+**V7 tunnid (kursus `b1v7` ja teised V7 kursused): kohustuslik sissepääs on `docs/V7_LESSON_PLAYBOOK.md`** — samm-sammult
+teemast avaldamiseni, iga samm lõpeb „Valmis, kui …”. Enne V7 tundi loe ka `docs/V7_LESSON_CHECKLIST.md` ja
+`docs/V7_LESSONS_LEARNED.md`; võtme arvud tulevad `admin/course/v7Keys.js`-ist; enne retsensiooni käivita
+`node tools/v7-review/review.mjs <lessonId…>` ja saada retsensendile pildid, mitte koodi. Uus vea liik → rida
+`V7_LESSONS_LEARNED.md`-sse + kontroll + näide samas PR-is.
+
 Kohustuslik lugemine enne iga partiid, et töölehtede tase ei langeks:
 
 1. `docs/CEFR_A2_B1_LEARNING_STANDARD.md` — tasemete progressioon (levelStage), kolme faasi nõuded, sõnavara
