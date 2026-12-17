@@ -4,7 +4,9 @@
 - Mootor: `twist` trükis alati tühi väli „Õpetaja loeb uudise ette. Kirjuta see siia:”, uudise kaart print-meedias peidus (enne oli kogu kaart trükis peidus); `chat.noteField`; planning paaritu viimane lahter täislaiusega.
 - Tunnid: 005/006/009 eraldi „esialgne valik” enne uudist; 004 summa 820 ei leki; 006 Anna olukord uuelt lehelt; 010 „Küsitluse tulemused”; 013 teemaväline foto eemaldatud, kirjale 16 rida; 011–015 tabelid enne/pärast uudist. Kvaliteedibaasist kadus 1 probleem (013 st-stations).
 - Kontroll: vitest worksheet-generator + worksheet-studio roheline; ekraanipildid `Documents/Codex/2026-12-14/new-chat/shots-v7r5`.
-- Järgmine samm: didakt + Astra piltidega, siis chain3 ja avaldamine 001–015 värske kuupäevaga.
+- 18.12 neljas ring: `finishV7` parandas „Uus info” rea võtmes `criteria` (enne muudeti `rows`, mida moodulid ei kasuta) — 003/004/005/007/008/010/011/013 0/1 üldised, 2 tunnipõhine. 010: plaan enne uudist, uudis 4. ja 5. ülesande vahel, salvestaja näitab enne uudist ainult aega (`speaking.data.hideTarget`). A4: read kõigis lahtrites, „↪” trükis peidus, sentidega eurod (6,90 €), vastused „Kodus” eraldi lehel. Telefon: V7 pealkiri ei poolitu, silt eraldi real.
+- Retsensioon: didakt ja Astra võtsid vastu 003–006, 009, 011–015; lõppkontroll 002 (telefon), 007/008 (A4 lehti 2 — tühi 3. leht oli ekraanipildiskripti viga) ja 010 (Astra) käib.
+- Järgmine samm: pärast mõlema „принят: да” chain3 ja avaldamine 001–015 värske kuupäevaga.
 
 ## 2026-12-17 — V7 B1 tunnid 001–015 kvaliteedi lävele 8/10 (agent/v7-quality-8)
 
