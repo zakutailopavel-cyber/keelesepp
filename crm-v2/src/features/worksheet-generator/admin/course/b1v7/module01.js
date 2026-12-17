@@ -655,6 +655,182 @@ const TEACHER_PAGE_3 = {
   ],
 };
 
+// ==== LESSON 4 „Minu esimene eelarve” — the month after moving in: income 900 €, the agreed price from lesson 3 ========
+// Input: the confirmation of lesson 3 (price per month). Fixed costs of the standard: food 220, phone 20, other 50,
+// internet 15 € (A, B; in C included). The twist: income drops to 820 €. The exchange: two different saving cards.
+// Output → lesson 5: how much the learner must earn on top to keep the reserve he wants.
+const ART4 = '/textbook-art/b1v7/b1v7-004';
+const AUDIO4 = '/audio/b1v7-004';
+const photo4 = (id, file, alt, caption, aspect = '3:2', width = 'full') => block(id, 'image', 'white', '', { img: { src: `${ART4}/${file}` }, alt, caption, aspect, bubble: '' }, width);
+const INCOME = 900;
+const LOW = 820;
+const FIXED = [['Toit', 220], ['Mobiilside', 20], ['Muu (riided, hügieen, …)', 50]];
+const HOUSING = OFFERS.map((o) => ({ id: o.id, rent: o.rent, extra: o.extra, net: o.id === 'C' ? 0 : 15 }));
+const spent = (h) => h.rent + h.extra + h.net + FIXED.reduce((a, [, v]) => a + v, 0);
+const KADRI_4 = 'Tere! Kuulsin, et sa teed eelarvet. Tubli! Mina kulutasin esimesel kuul liiga palju kohvikutes. Siis hakkasin kodus süüa tegema ja raha jäi alles. Aga ära loobu kõigest, mis sulle rõõmu teeb! Üks väike rõõm kuus peab jääma.';
+const recall4 = purpose(B.planning('004_d_recall', 'Minu kokkulepe.',
+  'Kirjuta oma kinnitusest (tund 3): korter, üür, kõrvalkulud ja kas internet on hinnas.', ['Korter', 'Üür', 'Kõrvalkulud', 'Internet (hinnas / … € kuus)'], 1),
+  'Tunni 3 kokkulepe on eelarve sisend.');
+const ownerNote = block('004_d_owner', 'chat', 'white', 'g_read', {
+  title: 'Omanik kirjutab.', app: 'Sõnumid', me: 'me',
+  people: [{ id: 'o', name: 'Omanik (A või B)', initials: 'O' }],
+  messages: [{ from: 'o', text: 'Tere! Unustasin öelda: internet ei ole üüri sees, see maksab 15 € kuus. Vabandust!', time: '09:14' }],
+}, 'half');
+const budgetPhoto = photo4('004_d_hero', 'budget.webp', 'Köögilaual tšekid, kalkulaator, telefon pangarakendusega ja vihik tabeliga.', 'Esimene kuu uues kodus. Sissetulek: 900 € kuus.', '4:3', 'half');
+const kadriTips = block('004_d_kadri', 'chat', 'white', 'g_read', {
+  title: 'Kadri saatis häälsõnumi.', app: 'Sõnumid', me: 'me',
+  listenFor: 'Mille peale kulutas Kadri liiga palju? Mida ta muutis? Millest ei tohi tema arvates loobuda?',
+  people: [{ id: 'kadri', name: 'Kadri', initials: 'K' }],
+  messages: [{ from: 'kadri', text: '', time: '20:10', audio: { src: `${AUDIO4}/kadri-4.mp3`, seconds: 16 }, transcript: KADRI_4 }],
+}, 'half');
+const lunchPhoto = photo4('004_d_lunch', 'lunchbox.webp', 'Kaks karpi kodus tehtud toiduga, veepudel, seljakott ja sõidukaart.', 'Kadri nõuanne: kodus tehtud lõuna.', '4:3', 'half');
+const notice4 = block('004_d_notice', 'notice', 'white', 'g_notice', {
+  title: 'Leia vahe.',
+  lines: [
+    '1) Ma **kulutan** toidu**le** 220 eurot.',
+    '2) Mulle **jääb alles** 15 eurot. · 900 euro**st** ei **piisa**.',
+    '3) Ma **loobun** kohviku**st**.',
+    'Milline lõpp tuleb sõnade „kulutama”, „piisama” ja „loobuma” järel? Kellele jääb alles?',
+  ].join('\n'),
+}, 'half');
+const rule4 = block('004_d_rule', 'hints', 'white', '', {
+  title: 'Reegel, kui vaja.',
+  steps: [
+    'kulutama **millele?** -le: toidule, üürile · loobuma **millest?** -st: kohvikust, spordiklubist · piisama **millest?** -st: 900 eurost ei piisa.',
+    'alles jääma **kellele?** -le: **mulle** jääb alles 15 €, Marile jääb alles 50 €.',
+    'Vene keeles: *тратить на · отказаться от · хватать · оставаться (у меня остаётся)*',
+  ],
+}, 'half');
+const mine4 = purpose(B.planning('004_d_mine', 'Minu laused.', 'Kirjuta oma kuu kohta kolm lauset: kulutama, alles jääma, loobuma.', ['Ma kulutan …-le …', 'Mulle jääb alles …', 'Ma võiksin loobuda …-st'], 1),
+  'Õpilane kasutab tegusõnu ja nende käändeid kohe oma raha kohta.');
+
+const budgetCalc = purpose(block('004_p_budget', 'calc', 'blue', 'g_use', {
+  title: 'Kuu eelarve.',
+  instruction: `Sissetulek on ${INCOME} € kuus. Arvuta iga korteri kulud kokku ja raha, mis jääb kuu lõpus alles. Internet: A ja B 15 €, C-s hinnas.`,
+  columns: HOUSING.map((h) => h.id),
+  rows: [
+    { label: 'Üür', values: HOUSING.map((h) => h.rent) },
+    { label: 'Kõrvalkulud', values: HOUSING.map((h) => h.extra) },
+    { label: 'Internet', values: HOUSING.map((h) => h.net) },
+    ...FIXED.map(([label, v]) => ({ label, values: HOUSING.map(() => v) })),
+  ],
+  ask: [
+    { key: 'spent', label: 'Kulud kokku', answers: HOUSING.map(spent) },
+    { key: 'left', label: `Alles ${INCOME} eurost`, answers: HOUSING.map((h) => INCOME - spent(h)) },
+  ],
+  unit: '€',
+}), 'Arvutus näitab, kas sissetulekust piisab: see on uudise ja otsuse alus.');
+const budgetHelp = block('004_p_budgethelp', 'hints', 'white', '', {
+  title: 'Abi, kui vaja.',
+  steps: ['Liida kõik kuu kulud kokku (6 rida).', `Alles = ${INCOME} − kulud kokku.`, `Näide: C — ${HOUSING[2].rent} + ${HOUSING[2].extra} + 0 + 220 + 20 + 50 = ${spent(HOUSING[2])} €.`],
+});
+const cut = stage(purpose(teach(block('004_p_cut', 'infogap', 'white', 'g_use', {
+  title: 'Kuidas säästa? Kumbki teab kolme nippi.',
+  instruction: 'Õpetaja annab ühele teist kaardi B. Ära näita oma kaarti paarilisele. Individuaaltunnis on õpetaja B.',
+  roleA: 'Sinu nipid (ütle neid paarilisele, kui ta küsib): **poe kliendikaart** −15 € kuus toidult · **lõuna kodus, mitte kohvikus** −40 € kuus toidult · **odavam mobiilipakett** −8 € kuus. Küsi paarilise nippe: **mis**, **kui palju**, **kellele sobib**? Kirjuta üles kõik nipid ja summad.',
+  roleB: 'Sinu nipid (ütle neid ainult siis, kui küsitakse): **internet koos naabriga** −7 € kuus (ainult A ja B) · **raamatud raamatukogust** −10 € kuus muudest kuludest · **kasutatud riided ja mööbel** −20 € kuus muudest kuludest. Küsi ka paarilise nippe.',
+  foundPrompt: 'Kõik nipid ja summad (enda ja paarilise omad):',
+  noteB: 'Kui sul on kaart B, räägi kaardi järgi ja kirjuta siia paarilise nipid. Kui õpid üksi, vaata nippe 3. lehelt.',
+}), 'Один на один: ученик — A, вы — B (карточка в ключе). Говорите свои приёмы только в ответ на вопросы.'),
+'Infolünk: säästuvõimalused selguvad küsides; neid on vaja uudise järel.'), 5, 30, 'Kasuta', 'plan');
+const lowTwist = block('004_p_twist', 'twist', 'white', 'g_read', {
+  title: 'Uudis! Klient kirjutas.',
+  lockText: 'Ava alles pärast nippide vahetust.',
+  from: 'Veebitöö klient',
+  text: '„Tere! Järgmisest kuust on meil vähem tööd. Teie tasu on **820 €** kuus, mitte 900 €.” Kuidas su eelarve nüüd välja näeb?',
+});
+const plan4 = purpose(block('004_p_plan', 'decision', 'blue', 'g_use', {
+  title: 'Minu plaan.',
+  instruction: `Sissetulek on nüüd ${LOW} €. Mis jääb sul kuus alles? Millest loobud ja millest mitte? Paberil: kuula õpetajat ja kirjuta uus summa üles.`,
+  options: [{ id: 'S', label: 'S · Säästan (nipid)' }, { id: 'T', label: 'T · Teenin lisaks (tund 5)' }, { id: 'K', label: 'K · Mõlemad' }],
+  askBackup: false,
+  reasonPrompt: 'Kirjuta 3–4 lauset: palju jääb alles 820 eurost, millised nipid valid (summad!), millest ei loobu ja miks. Kasuta „Kui …, siis …”.',
+  minWords: 30,
+  carry: 'eelarve',
+  carryLabel: 'Minu eelarve → tund 5',
+}), 'Õpilase plaan uue sissetuleku järgi salvestub: tunnis 5 otsib ta lisateenistust.');
+const analyse4 = stage(purpose(block('004_p_analyse', 'decision', 'blue', 'g_use', {
+  title: 'Kumb selgitus on sõbrale parem?',
+  instruction: 'Sinu sõber valis uue telefonipaketi ja selgitab seda oma vanaemale. Kumb selgitus on lihtsam ja selgem?',
+  options: [
+    { id: '1', label: '„Võtsin paketi, kus andmemaht on piiramatu, aga kõneminutid on tariifi järgi ja roaming on eraldi.”' },
+    { id: '2', label: '„Uus pakett on 8 eurot odavam. Internetti saan kasutada nii palju, kui tahan. Helistan vähe, nii et see sobib mulle.”' },
+  ],
+  askBackup: false,
+  reasonPrompt: 'Mis teeb selgituse lihtsaks? Kirjuta oma eelarve kohta üks sama lihtne lause.',
+  minWords: 15,
+  carry: '',
+}), 'Õpilane näeb, mis teeb selgituse lihtsaks (number, lühike lause, mida see minule tähendab) — teisel teemal.'), 6, 18, 'Analüüsi ja kontrolli');
+const MARI_4 = 'Mari teenib haiglas 1 100 € kuus. Ta maksab toa eest 380 € ja kulutab toidule 250 €. Ta tahab kolme kuu pärast osta jalgratta, mis maksab 300 €. Igal kuul läheb ta kaks korda kontserdile (25 € korraga).';
+const mari4 = block('004_p_mari', 'text', 'white', '', { heading: 'Uus olukord: Mari raha', text: MARI_4 }, 'half');
+const mari4Talk = purpose({ ...B.speaking('004_p_mari_talk', 'Nõusta Marit.',
+  'Kas Mari saab jalgratta kolme kuuga osta? Mida ta peaks muutma? Räägi 2 minutit, ilma paberita, lihtsate sõnadega.',
+  ['Kas raha piisab?', 'Millest ta võiks loobuda?', 'Millest mitte?'], [120, 180]), inLesson: true, width: 'half', span: 6 },
+'Ülekanne tunnis: teine inimene, teised summad, ilma tabelita.');
+const criteria4 = purpose(block('004_p_criteria', 'criteria', 'sky', '', {
+  title: 'Kontrolli end.',
+  instruction: 'Märgi iga rea juures 0, 1 või 2. Kui seda tunnis ei olnud, vali „pole andmeid”.',
+  criteria: [
+    { name: 'Arvutus', d0: 'Eelarvet ei ole.', d1: 'Eelarve on, aga üks summa on vale.', d2: 'Kulud ja jääk on õiged nii 900 kui ka 820 euro juures.' },
+    { name: 'Uus info', d0: 'Ma ei arvestanud väiksema sissetulekuga.', d1: 'Nimetasin uut summat, aga plaani ei muutnud.', d2: 'Muutsin plaani ja põhjendasin seda summadega.' },
+    { name: 'Suhtlus', d0: 'Ei küsinud nippe.', d1: 'Küsisin nippe, aga ei täpsustanud summat.', d2: 'Küsisin täpsustavaid küsimusi ja kasutasin paarilise nippe oma plaanis.' },
+    { name: 'Keel', d0: 'kulutama / loobuma / piisama vormid puuduvad.', d1: 'Üks või kaks vormi on õiged.', d2: 'Kasutan õigesti kulutama -le, loobuma -st, piisama -st, alles jääma kellele.' },
+  ],
+}), 'Õpilane hindab end samade kriteeriumide järgi nagu õpetaja.');
+
+const tipsHome = block('004_t_tips', 'hints', 'white', '', {
+  title: 'Kõik kuus nippi (iseseisvaks õppimiseks ja kontrolliks).',
+  steps: ['Poe kliendikaart −15 € · lõuna kodus −40 € · odavam mobiilipakett −8 € · internet koos naabriga −7 € (A ja B) · raamatukogu −10 € · kasutatud riided ja mööbel −20 €.'],
+});
+const earn = purpose(B.planning('004_t_earn', 'Kui palju pean lisaks teenima?',
+  'Mitu eurot tahad kuu lõpus alles jätta (näiteks ootamatuteks kuludeks)? Kui palju jääb sul 820 eurost alles pärast valitud nippe? Kui palju pead lisaks teenima?',
+  ['Tahan alles jätta (€ kuus)', 'Jääb alles pärast nippe (€)', 'Pean lisaks teenima (€ kuus)'], 1),
+  'Summa „pean lisaks teenima” on tunni 5 sisend: tööpakkumiste võrdlus.');
+const parentsVoice = purpose({ ...B.speaking('004_t_voice', 'Häälsõnum emale.',
+  'Ema küsib: „Kuidas sa rahaga hakkama saad?” Salvesta 60–90-sekundiline vastus lihtsate sõnadega: palju kulutad, palju jääb alles, millest loobud ja mida teed edasi.',
+  ['Palju kulutad?', 'Palju jääb alles?', 'Mida teed edasi?'], [60, 90], ['Ma kulutan …-le …', 'Mulle jääb alles …', 'Ma loobun …-st, aga …']) },
+'Kodune ülekanne: sama eelarve, teine kuulaja — lihtne selgitus.');
+const harjuta4 = block('004_t_harjuta', 'tip', 'white', '', {
+  title: 'Harjuta 10 minutit.',
+  text: 'Ava „Harjuta”: tänased sõnad ja kulutama -le, loobuma -st, piisama -st, mulle jääb alles. Harjutus kordab ainult seda, mida tunnis tegid.',
+});
+const vocab4 = block('004_t_vocab', 'vocab', 'cream', 'g_vocab', {
+  title: 'Tunni sõnad. Kordamiseks: üür, kõrvalkulud, hinnas.',
+  words: 'eelarve, sissetulek, kulu, jääk, piisama, alles jääma, loobuma, kulutama, säästma, lisateenistus, kliendikaart, tasu',
+  columns: '2', review: ['üür', 'kõrvalkulud', 'hinnas'],
+}, 'half');
+
+const TEACHER_PAGE_4 = {
+  goal: 'Первый бюджет по своей договорённости: расходы и остаток при 900 и 820 €, обмен способами экономии, простое объяснение; сколько надо доработать → урок 5.',
+  core: [2, 4, 5], alt: 3,
+  short: 'Если 45 минут: Meenuta → станция 4 (расчёт) → станция 5: обмен приёмами → новость 820 € → план. Märka и анализ — дома.',
+  hook: 'Без подсказки: «Kui palju maksad kuus kokku oma korteri eest?» Ученик берёт сумму из подтверждения (урок 3). Если A/B не спросили про интернет — покажите сообщение хозяина.',
+  plan: [
+    '0–7: Meenuta — договорённость из урока 3: аренда, коммунальные, интернет; сообщение хозяина про интернет 15 € (A/B).',
+    '7–22: Avasta — фото бюджета, голосовое Кадри (задание до прослушивания): на что тратила, что изменила, от чего не отказываться.',
+    '22–30: Märka — kulutama -le, piisama/loobuma -st, kellele jääb alles: ученик сам называет падеж; правило и русский — по кнопке; три свои фразы.',
+    '30–42: Harjuta — бюджет на 900 € для A/B/C (ключ ниже).',
+    '42–72: Kasuta — обмен приёмами экономии (карточки A/B, B — в ключе) → новость: доход 820 € → «Minu plaan» с суммами.',
+    '72–80: Analüüsi — какое объяснение проще (на теме телефона) → своя простая фраза о бюджете.',
+    '80–90: Kontrolli — Мари и велосипед, 2 минуты без бумаги → самооценка. Дом: сколько доработать (→ урок 5), голосовое маме.',
+  ],
+  sources: 'Расходы: A 480 + 100 + 15 + 220 + 20 + 50 = 885 € → остаток 15 €; B 390 + 120 + 15 + 290 = 815 € → 85 €; C 300 + 80 + 0 + 290 = 670 € → 230 €. При 820 €: A −65, B 5, C 150 €. Приёмы (вместе 100 €; интернет −7 только A/B): A нужно ≥ 65 €, чтобы выйти в ноль — только экономией возможно, но без «маленькой радости» Кадри; сильный ответ — экономия + подработка (урок 5). B — почти ноль, нужен резерв. C — запас есть. Мари: 1 100 − 380 − 250 − 50 (концерты) = 420 € до прочих трат; 300 € за 3 месяца = 100 €/мес — хватает, если прочие траты ≤ 320 €; сильный ответ спрашивает про прочие траты.',
+  groups: 'Пара: обмен приёмами по карточкам A/B → каждый пишет свой план. Один на один: ученик — A, вы — B. Группа 3–4: два с A, два с B, обмен по кругу.',
+  errors: [
+    '«Ma kulutan toitu 220» — kulutama millele?: toidule.',
+    '«Ma loobun kohvik» — loobuma millest?: kohvikust.',
+    '«Ma jääb alles 15» — kellele?: mulle jääb alles 15 eurot.',
+    'Объяснение без чисел («raha on vähe») — просите сумму.',
+  ],
+  notes: [
+    'Голосовое Кадри (текст): «' + KADRI_4 + '»',
+    'Карточка B (приёмы) — в ключе у «Kuidas säästa?». Новость: «Järgmisest kuust on meil vähem tööd. Teie tasu on 820 € kuus, mitte 900 €.» — на бумаге прочитайте после обмена.',
+    'Выход: «Pean lisaks teenima (€ kuus)» (лист 3) — вход урока 5. План сохраняется («Minu eelarve»).',
+    'Оценка 0/1/2 + «pole andmeid»: Arvutus · Uus info · Suhtlus · Keel. «pole andmeid» — если этого в уроке не было, это не ноль.',
+    'В конце: одна цель в «Eesmärgid» (например, «loobuma + -st») — уйдёт в Harjuta.',
+  ],
+};
+
 // ---- the teacher page (Russian for the teacher; on the teacher's view and print only) ---------------------------------
 const TEACHER_PAGE = {
   goal: 'Выбор жилья под свои условия: три источника, расчёт, пересмотр решения после новости, аргументация сравнениями. Выбор идёт в урок 3.',
@@ -845,10 +1021,56 @@ export const LESSONS = {
       harjuta3,
     ],
   },
+  'b1v7-004': {
+    title: 'Minu esimene eelarve',
+    canDo: 'Ma koostan oma kuu eelarve, arvutan, kui palju raha jääb alles, muudan plaani väiksema sissetuleku järgi ja selgitan seda lihtsalt.',
+    phases: {
+      discover: { label: '1 Vali', slot: 1, subtitle: 'Sinu kokkulepe, Kadri nõuanne ja raha sõnad.' },
+      practice: { label: '2 Otsusta', slot: 2, subtitle: 'Arvuta eelarve, vaheta nippe ja tee plaan.' },
+      transfer: { label: '3 Kodus', slot: 3, subtitle: 'Palju pead lisaks teenima ja häälsõnum emale.' },
+    },
+    teacherPage: TEACHER_PAGE_4,
+    discover: [
+      budgetPhoto,
+      stage(block('004_d_situ', 'text', 'white', '', {
+        heading: 'Esimene kuu',
+        text: 'Sa elad uues kodus. Veebitööga teenid **900 eurot** kuus. Toit maksab umbes 220 €, mobiilside 20 €, muud kulud 50 €. Kas sellest piisab?',
+      }, 'half'), 1, 7, 'Meenuta'),
+      recall4,
+      ownerNote,
+      stage(kadriTips, 2, 15, 'Avasta'),
+      stage(notice4, 3, 8, 'Märka'),
+      lunchPhoto,
+      rule4,
+      mine4,
+    ],
+    practice: [
+      stage(budgetCalc, 4, 12, 'Harjuta'),
+      budgetHelp,
+      cut,
+      lowTwist,
+      plan4,
+      analyse4,
+      mari4,
+      mari4Talk,
+      criteria4,
+    ],
+    transfer: [
+      tipsHome,
+      earn,
+      parentsVoice,
+      vocab4,
+      harjuta4,
+    ],
+  },
 };
 
 // the teacher's answer key: why each answer is right (engine/answerKey.js)
 export const EXPLAIN = {
+  '004_p_budget': [
+    `Kulud kokku = üür + kõrvalkulud + internet + 290 (toit 220, mobiil 20, muu 50): ${HOUSING.map((h) => `${h.id} ${h.rent} + ${h.extra} + ${h.net} + 290 = ${spent(h)} €`).join('; ')}.`,
+    `Alles = ${INCOME} − kulud: ${HOUSING.map((h) => `${h.id} ${INCOME - spent(h)} €`).join('; ')}. 820 € juures: ${HOUSING.map((h) => `${h.id} ${LOW - spent(h)} €`).join('; ')}.`,
+  ],
   '002_p_calc': [
     `Esimene makse = üür + tagatisraha: ${OFFERS.map((o) => `${o.id} ${o.rent} + ${o.deposit} = ${first(o)} €`).join('; ')}.`,
     `Kuukulu = üür + kõrvalkulud: ${OFFERS.map((o) => `${o.id} ${o.rent} + ${o.extra} = ${month(o)} €`).join('; ')}.`,

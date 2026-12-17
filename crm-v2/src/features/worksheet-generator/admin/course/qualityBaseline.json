@@ -63,7 +63,19 @@
   "b1v7-003|transfer|st-stations",
   "b1v7-003|transfer|st-stations",
   "b1v7-003|transfer|st-stations",
-  "b1v7-003|transfer|st-stations"
+  "b1v7-003|transfer|st-stations",
+  "b1v7-004|*|st-blocks",
+  "b1v7-004|*|st-teacher",
+  "b1v7-004|discover|st-minutes",
+  "b1v7-004|discover|st-stations",
+  "b1v7-004|practice|st-final",
+  "b1v7-004|practice|st-minutes",
+  "b1v7-004|practice|st-minutes",
+  "b1v7-004|transfer|st-stations",
+  "b1v7-004|transfer|st-stations",
+  "b1v7-004|transfer|st-stations",
+  "b1v7-004|transfer|st-stations",
+  "b1v7-004|transfer|st-stations"
  ],
  "est-c1-module-02": [
   "est-c1-011|discover|did-reading-copy-c1_011_d_read",
