@@ -252,6 +252,9 @@ Only skills actually assessed should receive mastery values. Missing evidence is
 
 A separately validated projection boundary is required before adaptive evidence may update canonical mastery.
 
+Learner-voiced needs (2026-12-18): what the learner tried to say in Russian during recorded lessons („как будет…”) is a
+staff-only evidence source for vocabulary and grammar review, never a mastery value — see [INTENT_BANK.md](INTENT_BANK.md).
+
 ## Per-skill route recommendation
 
 `learningSessions.routeBySkill` is adaptive runtime state, not mastery.

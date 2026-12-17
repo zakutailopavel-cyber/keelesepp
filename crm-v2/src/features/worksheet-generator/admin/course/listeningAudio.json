@@ -4129,6 +4129,16 @@
     "seconds": 42.4,
     "hash": "9df1669e09230fef5d2861c560c7e65d23bb6cc3"
   },
+  "b1v7-017:017_d_machine": {
+    "src": "/audio/b1v7-017/017_d_machine.mp3",
+    "seconds": 27.5,
+    "hash": "ac778805b795fa0918fa1da17034fc815e43d177"
+  },
+  "b1v7-020:020_d_listen": {
+    "src": "/audio/b1v7-020/020_d_listen.mp3",
+    "seconds": 37.4,
+    "hash": "5d5b1ffe8495e70299cd7d087a507c160d8e068a"
+  },
   "est-c1-001:c1_001_p_news": {
     "src": "/audio/est-c1-001/c1_001_p_news.mp3",
     "seconds": 82.3,
