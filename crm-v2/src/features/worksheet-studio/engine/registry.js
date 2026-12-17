@@ -52,9 +52,12 @@ export const COLUMN_BLOCKS = new Set(['gaps', 'choice', 'truefalse', 'wordorder'
 export const SHUFFLE_BLOCKS = new Set(['choice', 'wordforms', 'errorfix']);
 
 // Answers of the first item when "Näide" is on: shown solved, never scored.
+// The learner's copy (learnerSheet.js) carries them as `exampleShown`: its own data has no answers to take them from.
 export function exampleAnswers(block) {
   const def = BLOCKS[block?.type];
-  return block?.opts?.example && def?.example ? def.example(block.data || {}) || {} : {};
+  if (!block?.opts?.example) return {};
+  if (block.exampleShown && typeof block.exampleShown === 'object') return block.exampleShown;
+  return def?.example ? def.example(block.data || {}) || {} : {};
 }
 
 // Numbering is derived, never stored: moving a task renumbers the sheet automatically.

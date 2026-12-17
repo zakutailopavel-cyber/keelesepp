@@ -9,6 +9,14 @@
 - Kontroll: vitest worksheet-generator + worksheet-studio 2917 läbi; Playwright sheet-lab 5 tundi, 0 viga, telefon 390 px ilma horisontaalse kerimiseta.
 - Lõpetamata: kaart B rollipõhiselt serverist (leak-plaan PR-B…E); V7 oma väravad vana jaamadisaini baasjoone asemel. Järgmine ohutu samm: omanik vaatab mooduli läbi ja otsustab, kas avada pilootõppijatele (avaldamine ainult tema loaga).
 - Järgmine ohutu samm: omaniku heakskiit näidistunnile, siis tunnid 1, 3, 4, 5.
+## 2026-12-17 — Jagatud lehe lingid: õppija koopia ilma vastusteta, kontroll serveris (agent/learner-sheet, PR A)
+
+- Main kontrollitud: 1658868 (2026-12-17). Haru `agent/learner-sheet`, draft-PR.
+- Tehtud: `engine/learnerSheet.js` (`learnerSheet`, `learnerAnswers`) — iga ülesandetüübi reegel, tundmatu tüüp jääb koopiast välja (fail-closed); valikvariandid koopia oma järjekorras, vastused tõlgitakse serveris lehe numeratsiooni. `sheetKit.js` ekspordib `learnerSheet`, `learnerAnswers`, `gradeSheet`; `functions/generated/sheet-kit.cjs` uuesti ehitatud. `functions/learner-sheet.js`; `/l/<token>` (sheet-link.js) ja `/leht/<token>` (worksheet-link.js) annavad koopia, kontrollivad esitatud vastused serveris (lehe saadetud tulemust ei kasutata) ja tagastavad märgid; täislehe ainult pärast esitamist ja mitte kontrolltöö/eksami lehel (`meta.assessment`, `meta.exam`). `DocWorksheetPlayer` (`assignment.learnerCopy`) näitab serveri märke.
+- Kontrollid: `vitest run src/features/worksheet-studio src/features/homework …/course/course.test.js src/features/sheet-link src/features/worksheet-link` 134 faili / 1442 testi läbi (1 vahele); `functions npm test` 780/780 läbi; eslint muudetud failides 0 viga; `vite build` ok.
+- Piirangud: seosta (`match`), pildi-seosta (`picmatch`) ja kuulamise seosta-vorm jäävad positsiooniliseks (eraldi PR). Andmeskeem ja `firestore.rules` ei muutunud, migratsiooni pole.
+- **Käsitsi värav:** functions deploy (sheet-link, worksheet-link, staffOperationsApi marsruudid) enne frontendi release'i → DEPLOY_LEDGER → merge → release.
+- Järgmine ohutu samm: omaniku OK → functions deploy → release.
 
 ## 2026-12-17 — Eesmärgi lause Harjutasse (agent/goal-to-harjuta)
 

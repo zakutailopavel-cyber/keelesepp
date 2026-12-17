@@ -50,7 +50,7 @@ const Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms }) };
 const FieldValue = { serverTimestamp: () => "SERVER_TIME" };
 const allowed = (origin) => origin === "https://crm.epkoolitus.ee";
 const NOW = Date.UTC(2026, 11, 6, 10, 0, 0);
-const worksheetDoc = { meta: { title: "Linnas", level: "A2" }, blocks: [{ id: "tf", type: "truefalse", data: {} }] };
+const worksheetDoc = { meta: { title: "Linnas", level: "A2" }, blocks: [{ id: "tf", type: "truefalse", data: { statements: [{ text: "Tallinn on pealinn.", answer: "true" }, { text: "Tartu on mere ääres.", answer: "false" }], teacher: "Küsi, miks." } }] };
 const teacher = { uid: "t1", name: "Õpetaja Test" };
 const base = { Timestamp, FieldValue, worksheetDoc, title: "Linnas", subject: "Eesti keel", level: "A2", lessonId: "lesson-1", phase: "practice", sheetKey: "lesson-1:practice", origin: "https://crm.epkoolitus.ee", originAllowed: allowed, nowMs: NOW };
 const tokenOf = (url) => url.split("/leht/")[1];
@@ -80,6 +80,11 @@ test("several children on one link: each device gets its own attempt; a name is 
   assert.equal(first.sheet.note, "Tee see läbi");
   assert.equal(first.sheet.studentFirstName, "");
   assert.ok(first.attempt.secret);
+  // the child's copy: the same task without its answers or the teacher's note
+  assert.equal(first.sheet.learnerCopy, true);
+  assert.deepEqual(first.sheet.worksheetDoc.blocks[0].data.statements, [{ text: "Tallinn on pealinn." }, { text: "Tartu on mere ääres." }]);
+  assert.doesNotMatch(JSON.stringify(first.sheet), /"answer"|Küsi, miks/);
+  assert.equal(first.attempt.check, undefined);
   const second = await wl.openWorksheetLink({ db, FieldValue, token, nowMs: NOW + 2000 });
   assert.notEqual(second.attempt.id, first.attempt.id);
   // the same device opens its own attempt again (no new secret)
@@ -94,9 +99,16 @@ test("several children on one link: each device gets its own attempt; a name is 
   await wl.saveWorksheetLinkAttempt({ ...own, answers: { "tf:0": "true", "tf:0:error": "x" }, childName: "", nowMs: NOW + 4000 });
   assert.deepEqual(db.store.get(`worksheetLinkAttempts/${first.attempt.id}`).answers, { "tf:0": "true" });
   await assert.rejects(wl.submitWorksheetLinkAttempt({ ...own, answers: {}, score: { correct: 0, total: 1 }, childName: "  ", nowMs: NOW + 5000 }), /Kirjuta oma nimi/);
-  const done = await wl.submitWorksheetLinkAttempt({ ...own, answers: { "tf:0": "true" }, score: { correct: 1, total: 2 }, childName: " Kati ", nowMs: NOW + 6000 });
+  // the score is the server's own check of the full sheet: a score sent by the page is not used
+  const done = await wl.submitWorksheetLinkAttempt({ ...own, answers: { "tf:0": "true" }, score: { correct: 2, total: 2 }, childName: " Kati ", nowMs: NOW + 6000 });
   assert.equal(done.status, "done");
-  assert.deepEqual(done.score, { correct: 1, total: 2, pct: 50 });
+  assert.deepEqual(done.score, { correct: 1, total: 2, pct: 50, perGoal: { _none: { ok: 1, total: 2 } } });
+  assert.deepEqual(done.check.results, { "tf:0": "ok", "tf:1": "bad" });
+  assert.deepEqual(done.errorLog, [{ key: "tf:1", answer: "" }]);
+  assert.deepEqual(done.reviewDoc, worksheetDoc);
+  const reopened = await wl.openWorksheetLink({ ...own, FieldValue, nowMs: NOW + 6500 });
+  assert.deepEqual(reopened.attempt.check.results, { "tf:0": "ok", "tf:1": "bad" });
+  assert.deepEqual(reopened.attempt.reviewDoc, worksheetDoc);
   // handed in once: a late autosave or a second submit changes nothing
   const late = await wl.saveWorksheetLinkAttempt({ ...own, answers: {}, nowMs: NOW + 7000 });
   assert.equal(late.skipped, true);
@@ -110,6 +122,7 @@ test("several children on one link: each device gets its own attempt; a name is 
 
   const view = await wl.worksheetLinkAttempts({ db, actor: teacher, linkId: link.id });
   assert.equal(view.link.attemptCount, 3);
+  assert.deepEqual(view.link.worksheetDoc, worksheetDoc); // the teacher's view keeps the full sheet
   assert.equal(view.attempts[0].childName, "Kati");
   assert.deepEqual(view.attempts[0].answers, { "tf:0": "true" });
   await assert.rejects(wl.worksheetLinkAttempts({ db, actor: { uid: "t2" }, linkId: link.id }), /lingi teinud õpetaja/);
@@ -153,13 +166,13 @@ test("a link for a card: only the card's teacher, an ordinary homework is writte
   assert.equal(opened.sheet.studentFirstName, "Mikk");
   assert.equal(opened.attempt.childName, "Mikk Test");
   const own = { db, token, attemptId: opened.attempt.id, secret: opened.attempt.secret };
-  await wl.saveWorksheetLinkAttempt({ ...own, answers: { a: "1" }, nowMs: NOW + 1000 });
+  await wl.saveWorksheetLinkAttempt({ ...own, answers: { "tf:0": "true" }, nowMs: NOW + 1000 });
   assert.equal(db.store.get(`worksheetAssignments/${link.assignmentId}`).status, "in_progress");
-  await wl.submitWorksheetLinkAttempt({ ...own, answers: { a: "1" }, score: { correct: 1, total: 1 }, childName: "", nowMs: NOW + 2000 });
+  await wl.submitWorksheetLinkAttempt({ ...own, answers: { "tf:0": "true", "tf:1": "false" }, score: { correct: 0, total: 9 }, childName: "", nowMs: NOW + 2000 });
   const submitted = db.store.get(`worksheetAssignments/${link.assignmentId}`);
   assert.equal(submitted.status, "done");
   assert.equal(submitted.seenByTeacher, false);
-  assert.deepEqual(submitted.score, { correct: 1, total: 1, pct: 100 });
+  assert.deepEqual(submitted.score, { correct: 2, total: 2, pct: 100, perGoal: { _none: { ok: 2, total: 2 } } });
   assert.equal(db.store.get(`worksheetLinkAttempts/${opened.attempt.id}`).assignmentId, link.assignmentId);
   assert.equal(db.store.get(`worksheetLinkAttempts/${opened.attempt.id}`).childName, "Mikk Test");
 });
@@ -193,6 +206,50 @@ test("a spoken answer: stored under the attempt, only its own url is kept in the
   const ctx = { db, token, attemptId: other.attempt.id, secret: other.attempt.secret, bucket, blockId: "sp", contentType: "audio/webm", data };
   for (let i = 0; i < 10; i += 1) await wl.uploadWorksheetLinkRecording({ ...ctx, nowMs: NOW + 7000 + i });
   await assert.rejects(wl.uploadWorksheetLinkRecording({ ...ctx, nowMs: NOW + 7100 }), (e) => e.status === 429);
+});
+
+test("a check lesson or an exam sheet: marks and score after the hand-in, never the full sheet", async () => {
+  for (const meta of [{ title: "Kontroll", assessment: true }, { title: "Eksam", exam: "E9" }]) {
+    const db = fakeDb();
+    const link = await wl.createWorksheetLink({ db, ...base, worksheetDoc: { ...worksheetDoc, meta }, actor: teacher });
+    const token = tokenOf(link.url);
+    const opened = await wl.openWorksheetLink({ db, FieldValue, token, nowMs: NOW });
+    const own = { db, token, attemptId: opened.attempt.id, secret: opened.attempt.secret };
+    const done = await wl.submitWorksheetLinkAttempt({ ...own, answers: { "tf:0": "false" }, childName: "Mari", nowMs: NOW + 1000 });
+    assert.deepEqual(done.check.results, { "tf:0": "bad", "tf:1": "bad" });
+    assert.equal(done.reviewDoc, undefined);
+    assert.doesNotMatch(JSON.stringify(done), /statements|pealinn/);
+    const reopened = await wl.openWorksheetLink({ ...own, FieldValue, nowMs: NOW + 2000 });
+    assert.equal(reopened.attempt.reviewDoc, undefined);
+    assert.doesNotMatch(JSON.stringify(reopened.attempt), /statements|pealinn/);
+    assert.doesNotMatch(JSON.stringify(reopened.sheet), /"answer"/);
+  }
+});
+
+test("an option task: the child picks in the copy's order, the answer is stored and checked in the sheet's own", async () => {
+  const db = fakeDb();
+  const choiceDoc = { meta: { title: "Valik" }, blocks: [{ id: "c", type: "choice", data: { questions: [{ q: "Kus on Tallinn?", options: "*Eestis\nLätis\nSoomes\nRootsis" }] } }] };
+  const link = await wl.createWorksheetLink({ db, ...base, worksheetDoc: choiceDoc, actor: teacher });
+  const token = tokenOf(link.url);
+  const opened = await wl.openWorksheetLink({ db, FieldValue, token, nowMs: NOW });
+  const shown = opened.sheet.worksheetDoc.blocks[0].data.questions[0].options.split("\n");
+  assert.doesNotMatch(opened.sheet.worksheetDoc.blocks[0].data.questions[0].options, /\*/);
+  assert.deepEqual([...shown].sort(), ["Eestis", "Lätis", "Rootsis", "Soomes"]);
+  const right = shown.indexOf("Eestis");
+  const wrong = shown.indexOf("Soomes");
+  const own = { db, token, attemptId: opened.attempt.id, secret: opened.attempt.secret };
+  // a draft: stored in the sheet's own numbering, given back in the copy's
+  const draft = await wl.saveWorksheetLinkAttempt({ ...own, answers: { "c:0": wrong }, nowMs: NOW + 1000 });
+  assert.deepEqual(draft.answers, { "c:0": wrong });
+  assert.deepEqual(db.store.get(`worksheetLinkAttempts/${own.attemptId}`).answers, { "c:0": 2 });
+  const again = await wl.openWorksheetLink({ ...own, FieldValue, nowMs: NOW + 1500 });
+  assert.deepEqual(again.attempt.answers, { "c:0": wrong });
+  const done = await wl.submitWorksheetLinkAttempt({ ...own, answers: { "c:0": right }, childName: "Mari", nowMs: NOW + 2000 });
+  assert.deepEqual(done.check.results, { "c:0": "ok" });
+  assert.deepEqual(db.store.get(`worksheetLinkAttempts/${own.attemptId}`).answers, { "c:0": 0 });
+  // with the full sheet back, the answers come in its own numbering
+  assert.deepEqual(done.reviewDoc, choiceDoc);
+  assert.deepEqual(done.answers, { "c:0": 0 });
 });
 
 test("the Tallinn date of a moment", () => {

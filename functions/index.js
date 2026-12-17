@@ -9308,7 +9308,7 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
       if (action === "open") res.json(await sheetLink.openSheetLink(work));
       else if (action === "start") res.json(await sheetLink.startGuestWork({ db, FieldValue: admin.firestore.FieldValue, token: body.token, name: body.name }));
       else if (action === "save") res.json(await sheetLink.saveGuestWork({ ...work, answers: body.answers, recordingPrefix }));
-      else if (action === "submit") res.json(await sheetLink.submitGuestWork({ ...work, answers: body.answers, score: body.score, errorLog: body.errorLog, recordingPrefix }));
+      else if (action === "submit") res.json(await sheetLink.submitGuestWork({ ...work, answers: body.answers, recordingPrefix }));
       else if (action === "assess") res.json(await sheetLink.assessGuestWork({ ...work, difficulty: body.difficulty, comment: body.comment }));
       else if (action === "recording") res.json(await sheetLink.uploadGuestRecording({ ...work, bucket: bucket(), blockId: body.blockId, contentType: body.contentType, data: body.data }));
       else res.status(404).json({ error: "Not found" });
@@ -9348,7 +9348,7 @@ exports.staffOperationsApi = functions.runWith({ secrets: ["SMTP_PASS"], timeout
       const action = req.path.slice("/worksheet-link/guest/".length);
       if (action === "open") res.json(await worksheetLink.openWorksheetLink({ ...attempt, FieldValue: admin.firestore.FieldValue }));
       else if (action === "save") res.json(await worksheetLink.saveWorksheetLinkAttempt({ ...attempt, answers: body.answers, childName: body.childName, recordingPrefix }));
-      else if (action === "submit") res.json(await worksheetLink.submitWorksheetLinkAttempt({ ...attempt, answers: body.answers, score: body.score, errorLog: body.errorLog, childName: body.childName, recordingPrefix }));
+      else if (action === "submit") res.json(await worksheetLink.submitWorksheetLinkAttempt({ ...attempt, answers: body.answers, childName: body.childName, recordingPrefix }));
       else if (action === "assess") res.json(await worksheetLink.assessWorksheetLinkAttempt({ ...attempt, difficulty: body.difficulty, comment: body.comment }));
       else if (action === "recording") res.json(await worksheetLink.uploadWorksheetLinkRecording({ ...attempt, bucket: bucket(), blockId: body.blockId, contentType: body.contentType, data: body.data }));
       else res.status(404).json({ error: "Not found" });

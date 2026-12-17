@@ -37,7 +37,7 @@ function itemsOf(block) {
     case 'choice':
       return (d.questions || []).map((q) => ({ prompt: q.q, answer: lines(q.options).find((o) => o.startsWith('*'))?.slice(1).trim() || '' }));
     case 'truefalse':
-      return (d.statements || []).map((s) => ({ prompt: s.text, answer: s.answer === 'true' ? 'Õige' : 'Vale' }));
+      return (d.statements || []).map((s) => ({ prompt: s.text, answer: s.answer === 'true' ? 'Õige' : s.answer === 'false' ? 'Vale' : '' }));
     case 'match':
       return (d.pairs || []).map((p) => ({ prompt: p.left, answer: p.right }));
     case 'errorfix':

@@ -1,11 +1,14 @@
 // The worksheet constructor for outside authors (the ChatGPT connector, functions/sheet-builder-api.js): the block
 // catalogue with a filled example of every block, the same checks as the constructor (quality.js) and a normaliser that
-// gives a hand-written sheet the ids, widths and tones the editor needs. Bundled into functions/generated/sheet-kit.cjs
+// gives a hand-written sheet the ids, widths and tones the editor needs; for the shared sheet links also the learner's
+// copy and the server-side check (end of file). Bundled into functions/generated/sheet-kit.cjs
 // by `npm run build:sheet-kit` (crm-v2) — rebuild after changing blocks or checks; sheetKit.test.js fails when stale.
 import { BLOCKS, checkDocument } from './engine/registry.js';
 import { SCHEMA, TONES, newDocument } from './engine/schema.js';
 import { sampleDocument } from './engine/sample.js';
 import { analyzeWorksheet } from './quality.js';
+import { learnerAnswers, learnerSheet } from './engine/learnerSheet.js';
+import { partScore } from './engine/examMode.js';
 
 export const KIT_SCHEMA = SCHEMA;
 export const MAX_BLOCKS = 80;
@@ -76,4 +79,19 @@ export function checkSheet(doc) {
   try { checkDocument(doc, {}); } catch (error) { errors.push(`Mõni plokk ei ole loetav: ${error.message}`); }
   const issues = (quality.issues || []).map(({ level, code, text }) => ({ level, code, text }));
   return { ready: !errors.length && !issues.some((issue) => issue.level === 'error'), errors, issues, minutes: quality.minutes || 0 };
+}
+
+// ---- shared sheet links (functions/sheet-link.js, functions/worksheet-link.js): the learner gets a copy without
+// answers (engine/learnerSheet.js); her answers are checked here, on the server, against the full sheet
+export { learnerAnswers, learnerSheet };
+
+// { results, perGoal, speak, score, part, errorLog } — the player's own check (registry.js checkDocument), the exam
+// part's points (examMode.js) and the first wrong answers as the player logged them
+export function gradeSheet(doc, answers = {}) {
+  const { results, perGoal, speak, score } = checkDocument(doc, answers || {});
+  const errorLog = Object.entries(results).filter(([, mark]) => mark === 'bad').slice(0, 20)
+    .map(([key]) => ({ key, answer: String(answers?.[key] ?? '') }));
+  let part = null;
+  try { part = partScore(doc, answers || {}); } catch { part = null; }
+  return plain({ results, perGoal, speak, score, part, errorLog });
 }

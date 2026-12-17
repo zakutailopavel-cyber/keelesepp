@@ -95,7 +95,8 @@ export const choice = {
         // options are mixed by default (the source often lists the right one first); the same order on screen and
         // on paper; `keepOrder` (inspector) shows them as written
         const shown = ctx.keepOrder ? o : seededShuffle(o, `${id}:${qi + (ctx.start || 0)}`);
-        const multi = o.filter((x) => x.correct).length > 1;
+        // the learner's copy (learnerSheet.js) has no marks: `multi` keeps the checkboxes of a several-answer question
+        const multi = q.multi === true || o.filter((x) => x.correct).length > 1;
         return (
           <li key={qi}>
             <div className="ws-q"><Md text={q.q} /></div>
@@ -166,7 +167,7 @@ export const truefalse = {
       ))}
     </div>
   ),
-  answers: (data) => (data.statements || []).map((s, i) => ({ key: `${i}`, accept: [s.answer === 'true' ? 'Õige' : 'Vale'] })),
+  answers: (data) => (data.statements || []).map((s, i) => ({ key: `${i}`, accept: [s.answer === 'true' ? 'Õige' : s.answer === 'false' ? 'Vale' : ''] })),
   answerText: (data, key, value) => ({ true: 'Õige', false: 'Vale' })[value] || '',
   score: (data, get) => (data.statements || []).map((s, i) => ({ key: `${i}`, ok: get(`${i}`) === s.answer })),
   example: (data) => (data.statements?.[0] ? { 0: data.statements[0].answer } : {}),
