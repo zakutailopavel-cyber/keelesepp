@@ -1,3 +1,12 @@
+## 2026-12-17 — Jagatud lehe lingid: õppija koopia ilma vastusteta, kontroll serveris (agent/learner-sheet, PR A)
+
+- Main kontrollitud: 1658868 (2026-12-17). Haru `agent/learner-sheet`, draft-PR.
+- Tehtud: `engine/learnerSheet.js` (`learnerSheet`, `learnerAnswers`) — iga ülesandetüübi reegel, tundmatu tüüp jääb koopiast välja (fail-closed); valikvariandid koopia oma järjekorras, vastused tõlgitakse serveris lehe numeratsiooni. `sheetKit.js` ekspordib `learnerSheet`, `learnerAnswers`, `gradeSheet`; `functions/generated/sheet-kit.cjs` uuesti ehitatud. `functions/learner-sheet.js`; `/l/<token>` (sheet-link.js) ja `/leht/<token>` (worksheet-link.js) annavad koopia, kontrollivad esitatud vastused serveris (lehe saadetud tulemust ei kasutata) ja tagastavad märgid; täislehe ainult pärast esitamist ja mitte kontrolltöö/eksami lehel (`meta.assessment`, `meta.exam`). `DocWorksheetPlayer` (`assignment.learnerCopy`) näitab serveri märke.
+- Kontrollid: `vitest run src/features/worksheet-studio src/features/homework …/course/course.test.js src/features/sheet-link src/features/worksheet-link` 134 faili / 1442 testi läbi (1 vahele); `functions npm test` 780/780 läbi; eslint muudetud failides 0 viga; `vite build` ok.
+- Piirangud: seosta (`match`), pildi-seosta (`picmatch`) ja kuulamise seosta-vorm jäävad positsiooniliseks (eraldi PR). Andmeskeem ja `firestore.rules` ei muutunud, migratsiooni pole.
+- **Käsitsi värav:** functions deploy (sheet-link, worksheet-link, staffOperationsApi marsruudid) enne frontendi release'i → DEPLOY_LEDGER → merge → release.
+- Järgmine ohutu samm: omaniku OK → functions deploy → release.
+
 ## 2026-12-17 — Eesmärgi lause Harjutasse (agent/goal-to-harjuta)
 
 - Main kontrollitud: 2d48a12 (2026-12-17). Haru `agent/goal-to-harjuta` (alus `agent/goals-live-room`, PR 1762). Ülevaate 2026-12-17 samm 3, omaniku „Делай”.

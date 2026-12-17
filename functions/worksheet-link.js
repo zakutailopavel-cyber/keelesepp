@@ -15,6 +15,7 @@
 const crypto = require("crypto");
 const { cleanAnswers, cleanErrorLog, cleanName, cleanScore, newToken, sha256, validTokenShape } = require("./sheet-link");
 const { teacherMayInvite } = require("./live-guest");
+const { checkedView, fromLearner, gradeAnswers, learnerCopy, learnerSeed, reviewAllowed, toLearner } = require("./learner-sheet");
 
 const DAY_MS = 86_400_000;
 const LIFETIME_DAYS = [1, 3, 7, 14];
@@ -264,25 +265,36 @@ async function openAttempt(db, linkId, attemptId, secret) {
   return { ref, attempt };
 }
 
-const childSheet = (link) => ({
+// the child gets the learner's copy of the sheet (no answers; learner-sheet.js); her answers are checked here. The seed
+// comes from values the child never receives (the link id alone is the hash of her token).
+const seedOf = (linkId, link) => learnerSeed(linkId, link.teacherUid, link.createdAtMs);
+const childSheet = (linkId, link) => ({
   title: link.title || "Tööleht",
   subject: link.subject || "",
   level: link.level || "",
   note: link.note || "",
-  worksheetDoc: link.worksheetDoc,
+  worksheetDoc: learnerCopy(link.worksheetDoc, seedOf(linkId, link)),
+  learnerCopy: true,
   expiresAt: millis(link.expiresAt),
   // a link made for a card: the child is greeted by first name and writes no name
   studentFirstName: link.studentId ? firstName(link.studentName) : "",
 });
 
-const childAttempt = (id, attempt) => ({
+// the attempt as the child's page sees it: her answers in the copy's form (stored in the sheet's own form)
+const childAttempt = (id, attempt, linkId, link) => ({
   id,
   childName: attempt.childName || "",
   status: attempt.status === "done" ? "done" : "in_progress",
-  answers: attempt.answers || {},
+  answers: toLearner(link?.worksheetDoc, link ? seedOf(linkId, link) : "", attempt.answers),
   score: attempt.score || null,
   submittedAt: attempt.submittedAt || "",
   selfAssessment: attempt.selfAssessment || null,
+});
+
+// a handed-in attempt: with the server's marks (and the full sheet, see learner-sheet.js)
+const doneAttempt = (id, attempt, linkId, link) => ({
+  ...childAttempt(id, attempt, linkId, link),
+  ...(attempt.status === "done" ? checkedView(link.worksheetDoc, seedOf(linkId, link), attempt.answers || {}) : {}),
 });
 
 // /leht/<token>: the sheet and this device's attempt — a new one on the first open (its secret goes back once).
@@ -293,7 +305,7 @@ async function openWorksheetLink({ db, FieldValue, token, attemptId = "", secret
   if (attemptId) {
     try {
       const { attempt } = await openAttempt(db, linkId, attemptId, secret);
-      if (!expired || attempt.status === "done") return { sheet: childSheet(link), attempt: childAttempt(attemptId, attempt) };
+      if (!expired || attempt.status === "done") return { sheet: childSheet(linkId, link), attempt: doneAttempt(attemptId, attempt, linkId, link) };
     } catch { /* an attempt of an older link or a cleared one: a new attempt below */ }
   }
   if (expired) throw fail(410, "Link on aegunud. Palu õpetajalt uus link.");
@@ -328,7 +340,7 @@ async function openWorksheetLink({ db, FieldValue, token, attemptId = "", secret
       saveWindowCount: 0,
     });
   });
-  return { sheet: childSheet(link), attempt: { ...childAttempt(attemptRef.id, { childName, status: "in_progress", answers: {} }), secret: newSecret } };
+  return { sheet: childSheet(linkId, link), attempt: { ...childAttempt(attemptRef.id, { childName, status: "in_progress", answers: {} }), secret: newSecret } };
 }
 
 function rateLimit(attempt, nowMs) {
@@ -345,35 +357,37 @@ const optionalName = (name) => (cleanText(name, 61) ? cleanName(name) : "");
 async function saveWorksheetLinkAttempt({ db, token, attemptId, secret, answers, childName, recordingPrefix = () => "", nowMs = Date.now() }) {
   const { ref: linkRef, link } = await linkByToken(db, token, nowMs);
   const { ref } = await openAttempt(db, linkRef.id, attemptId, secret);
-  const clean = cleanAnswers(answers, { recordingPrefix: recordingPrefix(attemptId) });
+  const clean = fromLearner(link.worksheetDoc, seedOf(linkRef.id, link), cleanAnswers(answers, { recordingPrefix: recordingPrefix(attemptId) }));
   const name = link.studentId ? "" : optionalName(childName);
   const assignmentRef = link.assignmentId ? db.collection("worksheetAssignments").doc(link.assignmentId) : null;
   return db.runTransaction(async (tx) => {
     const current = (await tx.get(ref)).data();
     const assignment = assignmentRef ? await tx.get(assignmentRef) : null;
-    if (current.status === "done") return { ...childAttempt(attemptId, current), skipped: true };
+    if (current.status === "done") return { ...childAttempt(attemptId, current, linkRef.id, link), skipped: true };
     tx.update(ref, { answers: clean, updatedAtMs: nowMs, ...(name ? { childName: name } : {}), ...rateLimit(current, nowMs) });
     if (assignment?.exists && assignment.data().status !== "done") tx.update(assignmentRef, { status: "in_progress", answers: clean, updatedAt: new Date(nowMs).toISOString() });
-    return { status: "in_progress", answers: clean };
+    return { status: "in_progress", answers: toLearner(link.worksheetDoc, seedOf(linkRef.id, link), clean) };
   });
 }
 
-// „Esita vastused”: the player's automatic check is stored with the answers, once. The teacher's bell shows it
+// „Esita vastused”: the answers are checked here against the full sheet (a score sent by the page is not used) and
+// stored with the result, once; the marks (and the full sheet, see learner-sheet.js) go back. The teacher's bell shows it
 // (`unseen`); on a card's link the first hand-in also submits the card's homework like the student cabinet does
 // (crm-v2 homework.js submitWorksheet: status 'done', completedAt, seenByTeacher false).
-async function submitWorksheetLinkAttempt({ db, token, attemptId, secret, answers, score, errorLog, childName, recordingPrefix = () => "", nowMs = Date.now() }) {
+async function submitWorksheetLinkAttempt({ db, token, attemptId, secret, answers, childName, recordingPrefix = () => "", nowMs = Date.now() }) {
   const { ref: linkRef, link } = await linkByToken(db, token, nowMs);
   const { ref } = await openAttempt(db, linkRef.id, attemptId, secret);
   const name = link.studentId ? cleanText(link.studentName, 60) || "Õpilane" : cleanName(childName);
-  const clean = cleanAnswers(answers, { recordingPrefix: recordingPrefix(attemptId) });
-  const cleanedScore = cleanScore(score);
-  const log = cleanErrorLog(errorLog);
+  const clean = fromLearner(link.worksheetDoc, seedOf(linkRef.id, link), cleanAnswers(answers, { recordingPrefix: recordingPrefix(attemptId) }));
+  const grade = gradeAnswers(link.worksheetDoc, clean);
+  const cleanedScore = cleanScore(grade.score);
+  const log = cleanErrorLog(grade.errorLog);
   const assignmentRef = link.assignmentId ? db.collection("worksheetAssignments").doc(link.assignmentId) : null;
   return db.runTransaction(async (tx) => {
     const current = (await tx.get(ref)).data();
     const assignment = assignmentRef ? await tx.get(assignmentRef) : null;
     const linkNow = (await tx.get(linkRef)).data();
-    if (current.status === "done") return { ...childAttempt(attemptId, current), alreadyDone: true };
+    if (current.status === "done") return { ...doneAttempt(attemptId, current, linkRef.id, link), alreadyDone: true };
     const submittedAt = new Date(nowMs).toISOString();
     const toCard = Boolean(assignment?.exists) && assignment.data().status !== "done";
     tx.update(ref, {
@@ -384,7 +398,10 @@ async function submitWorksheetLinkAttempt({ db, token, attemptId, secret, answer
     if (toCard) {
       tx.update(assignmentRef, { status: "done", answers: clean, score: cleanedScore, errorLog: log, completedAt: submittedAt, seenByTeacher: false, updatedAt: submittedAt, submittedViaLink: true });
     }
-    return { status: "done", answers: clean, score: cleanedScore, errorLog: log, completedAt: submittedAt, childName: name };
+    return {
+      status: "done", score: cleanedScore, completedAt: submittedAt, childName: name,
+      ...(reviewAllowed(link.worksheetDoc) ? { errorLog: log } : {}), ...checkedView(link.worksheetDoc, seedOf(linkRef.id, link), clean, grade),
+    };
   });
 }
 

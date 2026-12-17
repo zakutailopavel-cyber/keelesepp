@@ -90,9 +90,10 @@ export const wordsearch = {
 // a real crossword: words cross on a grid (crosswordLayout.js), numbered clues „Paremale” / „Alla” below; a shared cell
 // writes both words' answers; on paper the empty grid with the numbers
 function CrosswordView({ data, ctx }) {
-  const layout = useMemo(() => crosswordLayout(data.rows), [data.rows]);
+  // the learner's copy (learnerSheet.js) brings the grid without its letters
+  const layout = useMemo(() => data.grid || crosswordLayout(data.rows), [data.grid, data.rows]);
   const rows = data.rows || [];
-  const lengthOf = (i) => crosswordWord(rows[i]?.answer).length;
+  const lengthOf = (i) => layout.words.find((w) => w.i === i)?.length ?? crosswordWord(rows[i]?.answer).length;
   const letterAt = (cell) => { const { i, k } = cell.refs[0]; return (String(ctx.get(String(i)) || '')[k] || '').trim(); };
   const stateOf = (cell) => {
     const states = cell.refs.map(({ i }) => ctx.state(String(i))).filter(Boolean);

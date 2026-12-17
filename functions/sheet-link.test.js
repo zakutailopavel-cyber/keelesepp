@@ -54,7 +54,9 @@ const Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms }) };
 const FieldValue = { serverTimestamp: () => "SERVER_TIME" };
 const allowed = (origin) => origin === "https://crm.epkoolitus.ee";
 const NOW = Date.UTC(2026, 10, 29, 12, 0, 0);
-const SHEET = { meta: { title: "Kuulamine" }, blocks: [{ id: "b1", type: "listening", data: { src: "/audio/b1/m01.mp3" } }, { id: "b2", type: "gaps", data: {} }] };
+const SHEET = { meta: { title: "Kuulamine" }, blocks: [{ id: "b1", type: "listening", data: { src: "/audio/b1/m01.mp3" } }, { id: "b2", type: "gaps", goal: "g1", data: { sentences: "Ta [läheb] kooli.\nMa [lähen] koju.", teacher: "Räägi enne." } }] };
+// what the guest receives: the same tasks without the answers and the teacher's note
+const LEARNER_GAPS = "Ta [] kooli.\nMa [] koju.";
 const teacher = { uid: "t1", name: "Õpetaja Mari", isAdmin: false };
 const admin = { uid: "a1", name: "Admin", isAdmin: true };
 
@@ -114,7 +116,10 @@ test("the guest opens the sheet with a name; the secret is returned once and onl
   assert.equal(work.secretHash, sheetLink.sha256(secret));
   assert.ok(!JSON.stringify(work).includes(secret));
   const opened = await sheetLink.openSheetLink({ db, token, workId, secret, nowMs: NOW });
-  assert.deepEqual(opened.sheet.worksheetDoc, SHEET);
+  assert.equal(opened.sheet.learnerCopy, true);
+  assert.equal(opened.sheet.worksheetDoc.blocks[1].data.sentences, LEARNER_GAPS);
+  assert.doesNotMatch(JSON.stringify(opened.sheet), /läheb|lähen|Räägi enne/);
+  assert.equal(opened.work.check, undefined);
   assert.equal(opened.sheet.phaseLabel, "Harjuta");
   assert.equal(opened.work.id, workId);
   // without the secret the sheet opens, the work does not
@@ -165,20 +170,28 @@ test("another work's secret, or a work of another link, gives no write", async (
   assert.deepEqual(db.store.get(`guestSheetWorks/${a.workId}`).answers, {});
 });
 
-test("submit stores the automatic check once; afterwards the work is read-only", async () => {
+test("submit checks the answers on the server against the full sheet, once; afterwards the work is read-only", async () => {
   const db = world();
   const { token, workId, secret } = await started(db);
-  const result = await sheetLink.submitGuestWork({ db, token, workId, secret, nowMs: NOW, answers: { "b2:0": "läheb" },
-    score: { correct: 3, total: 4, pct: 99, perGoal: { g1: { ok: 1, total: 2 }, bad: { ok: 5, total: 1 } }, evil: "x" }, errorLog: [{ key: "b2:1", answer: "lähen" }] });
+  // a score and an error list sent by the page are not used
+  const result = await sheetLink.submitGuestWork({ db, token, workId, secret, nowMs: NOW, answers: { "b2:0.0": "läheb", "b2:1.0": "lähe" },
+    score: { correct: 2, total: 2, pct: 100 }, errorLog: [] });
   assert.equal(result.status, "done");
   const work = db.store.get(`guestSheetWorks/${workId}`);
-  assert.deepEqual(work.score, { correct: 3, total: 4, pct: 75, perGoal: { g1: { ok: 1, total: 2 } } });
-  assert.deepEqual(work.errorLog, [{ key: "b2:1", answer: "lähen" }]);
+  assert.deepEqual(work.score, { correct: 1, total: 2, pct: 50, perGoal: { g1: { ok: 1, total: 2 } }, skippedBlocks: ["b1"] });
+  assert.deepEqual(work.errorLog, [{ key: "b2:1.0", answer: "lähe" }]);
+  // the page gets the marks and, after the hand-in, the full sheet
+  assert.deepEqual(result.check.results, { "b2:0.0": "ok", "b2:1.0": "bad" });
+  assert.deepEqual(result.check.score, work.score);
+  assert.deepEqual(result.reviewDoc, SHEET);
+  const reopened = await sheetLink.openSheetLink({ db, token, workId, secret, nowMs: NOW });
+  assert.deepEqual(reopened.work.check.results, { "b2:0.0": "ok", "b2:1.0": "bad" });
+  assert.deepEqual(reopened.work.reviewDoc, SHEET);
   const again = await sheetLink.submitGuestWork({ db, token, workId, secret, nowMs: NOW, answers: {}, score: { correct: 4, total: 4 } });
   assert.equal(again.alreadyDone, true);
   const late = await sheetLink.saveGuestWork({ db, token, workId, secret, nowMs: NOW, answers: { x: "new" } });
   assert.equal(late.skipped, true);
-  assert.deepEqual(db.store.get(`guestSheetWorks/${workId}`).answers, { "b2:0": "läheb" });
+  assert.deepEqual(db.store.get(`guestSheetWorks/${workId}`).answers, { "b2:0.0": "läheb", "b2:1.0": "lähe" });
   await assert.rejects(sheetLink.submitGuestWork({ db, token, workId: "w2", secret, nowMs: NOW, answers: {}, score: { correct: 5, total: 4 } }), (e) => e.status === 400 || e.status === 403);
   assert.throws(() => sheetLink.cleanScore({ correct: 5, total: 4 }), /Tulemus/);
   const assessed = await sheetLink.assessGuestWork({ db, token, workId, secret, difficulty: 3, comment: "ok", nowMs: NOW });
@@ -204,7 +217,7 @@ test("the teacher sees the works of the lesson with name, status and percent", a
   const db = world();
   const { token, workId, secret } = await started(db);
   await sheetLink.startGuestWork({ db, FieldValue, token, name: "Pooleli", nowMs: NOW + 5 });
-  await sheetLink.submitGuestWork({ db, token, workId, secret, answers: {}, score: { correct: 1, total: 2 }, nowMs: NOW });
+  await sheetLink.submitGuestWork({ db, token, workId, secret, answers: { "b2:0.0": "läheb" }, nowMs: NOW });
   const status = await sheetLink.sheetLinkStatus({ db, lessonId: "L1", nowMs: NOW });
   assert.equal(status.links.length, 1);
   assert.equal(status.links[0].phase, "practice");
@@ -256,8 +269,21 @@ test("a course's own sheet name travels with the link to the guest page", async 
   assert.equal(link.phaseLabel, "Laps");
   const opened = await sheetLink.openSheetLink({ db, token: tokenOf(link.url), nowMs: NOW });
   assert.equal(opened.sheet.phaseLabel, "Laps");
-  assert.deepEqual(opened.sheet.worksheetDoc, SHEET);
+  assert.equal(opened.sheet.worksheetDoc.blocks[1].data.sentences, LEARNER_GAPS);
   assert.equal(opened.work, null);
+});
+
+test("a check lesson's sheet: marks and score after the hand-in, never the full sheet", async () => {
+  const db = world();
+  db.store.set("curriculumLessons/L1/worksheets/practice", { publishedWorksheetDoc: { ...SHEET, meta: { title: "Kontroll", assessment: true } }, publishedWorksheetDocVersion: 4 });
+  const { token, workId, secret } = await started(db);
+  const result = await sheetLink.submitGuestWork({ db, token, workId, secret, nowMs: NOW, answers: { "b2:0.0": "läks" } });
+  assert.deepEqual(result.check.results, { "b2:0.0": "bad", "b2:1.0": "bad" });
+  assert.equal(result.reviewDoc, undefined);
+  assert.doesNotMatch(JSON.stringify(result), /läheb|lähen/);
+  const reopened = await sheetLink.openSheetLink({ db, token, workId, secret, nowMs: NOW });
+  assert.equal(reopened.work.reviewDoc, undefined);
+  assert.doesNotMatch(JSON.stringify(reopened), /läheb|lähen/);
 });
 
 test("staffOperationsApi: the staff actions need a staff sign-in first; the guest actions never log the body", () => {

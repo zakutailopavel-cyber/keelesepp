@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
 import { AuthContext } from '../../app/AuthContext.jsx';
 import { SCHEMA } from '../worksheet-studio/engine/schema.js';
+import { learnerSheet } from '../worksheet-studio/engine/learnerSheet.js';
 import WorksheetLinkPage from './WorksheetLinkPage.jsx';
 
 globalThis.ResizeObserver = globalThis.ResizeObserver || class { observe() {} disconnect() {} };
@@ -84,6 +85,37 @@ describe('WorksheetLinkPage /leht/:token', () => {
     await waitFor(() => expect(container.querySelector('.ws-page')).not.toBeNull(), { timeout: 8000 });
     expect(screen.getByText('Tere, Mikk!')).toBeInTheDocument();
     expect(screen.queryByLabelText('Sinu nimi')).toBeNull();
+  });
+
+  it('a learner copy from the server: the page shows the server\'s marks, sends no score of its own, and shows the full sheet only when it comes back', async () => {
+    const copy = learnerSheet(worksheetDoc, { seed: 'x' });
+    expect(JSON.stringify(copy)).not.toMatch(/"answer"/);
+    const check = { results: { 'tf:0': 'ok', 'tf:1': 'bad' }, perGoal: { _none: { ok: 1, total: 2 } }, speak: [], score: { correct: 1, total: 2, pct: 50 }, part: null };
+    const { repository, container } = setup({ sheetOverride: { worksheetDoc: copy, learnerCopy: true } });
+    repository.submitWorksheet.mockImplementation(async ({ answers }) => ({ status: 'done', answers, score: check.score, check, reviewDoc: worksheetDoc }));
+    await waitFor(() => expect(container.querySelector('.ws-page')).not.toBeNull(), { timeout: 8000 });
+    // the learner's copy checked by itself would count nothing right; the server's check is what shows
+    const [, firstFalse, , secondFalse] = [...container.querySelectorAll('.ws-page .ws-tfbox')];
+    fireEvent.click(firstFalse);
+    fireEvent.click(secondFalse);
+    fireEvent.change(screen.getByLabelText('Sinu nimi'), { target: { value: 'Kati' } });
+    fireEvent.click(screen.getByRole('button', { name: /Esita vastused/ }));
+    await waitFor(() => expect(repository.submitWorksheet).toHaveBeenCalledTimes(1));
+    expect(repository.submitWorksheet.mock.calls[0][0]).toMatchObject({ answers: { 'tf:0': 'false', 'tf:1': 'false' }, score: null, errorLog: [] });
+    expect(await screen.findByText(/50% · 1\/2 õiget/)).toBeInTheDocument();
+    expect(container.querySelectorAll('.ws-page .is-ok').length).toBe(1);
+    expect(container.querySelectorAll('.ws-page .is-bad').length).toBe(1);
+  });
+
+  it('a handed-in check lesson reopens with the server\'s marks only (no full sheet)', async () => {
+    const copy = learnerSheet(worksheetDoc, { seed: 'x' });
+    const check = { results: { 'tf:0': 'bad', 'tf:1': 'ok' }, perGoal: {}, speak: [], score: { correct: 1, total: 2, pct: 50 }, part: null };
+    const store = memoryStore({ token: TOKEN, attemptId: 'a1', secret: 's3cret' });
+    const { container } = setup({ store, sheetOverride: { worksheetDoc: copy, learnerCopy: true }, attempt: { id: 'a1', childName: 'Kati', status: 'done', answers: { 'tf:0': 'true', 'tf:1': 'true' }, score: check.score, check } });
+    await waitFor(() => expect(container.querySelector('.ws-page')).not.toBeNull(), { timeout: 8000 });
+    expect(screen.getByText(/50% · 1\/2 õiget/)).toBeInTheDocument();
+    expect(container.querySelectorAll('.ws-page .is-ok').length).toBe(1);
+    expect(container.textContent).not.toMatch(/Õige vastus/);
   });
 
   it('an expired link shows the server message', async () => {
