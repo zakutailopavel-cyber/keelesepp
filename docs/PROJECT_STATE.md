@@ -5,6 +5,12 @@
 - Nähtu jäetakse meelde brauseris (localStorage), andmebaasi midagi uut ei kirjutata; uues brauseris algab loendur nullist.
 - Kontroll: vitest announcements + layout + app 139/139, eslint puhas.
 - Järgmine samm: kui vaja, et loendur oleks seadmete vahel ühine, viia „nähtud” kasutaja dokumenti (vajab reeglite muudatust).
+## 2026-12-17 — V7 õpetaja kaart „mooduli 1 viis otsust” (agent/v7-decisions-card)
+
+- Main: 2fc3888. Kuni `carry` on ainult silt, saab õpetaja tunni 5 plaanis (TEACHER_PAGE_5.notes) kaardi: tundide 1–5 otsused, mida võrrelda pärast seda, kui õpilane on need kaitsel peast öelnud; hinne 0/1/2. Tunni 6 plaanis (TEACHER_PAGE_6.notes) sild mooduli 1 juurde: töö ja aeg tunnist 5. Uusi UI komponente pole; õpilase lehed ei muutu.
+- Failid: `admin/course/b1v7/module01.js`, `module02.js`.
+- Kontroll: `npx vitest run src/features/worksheet-generator` — 2051 läbis, 13 vahele jäetud.
+- Järgmine samm: automaatne otsuste ülekanne (`carry` → järgmise tunni Meenuta).
 
 ## 2026-12-17 — V7 kursuse nimi ilma esimese mooduli nimeta (agent/v7-course-title)
 
