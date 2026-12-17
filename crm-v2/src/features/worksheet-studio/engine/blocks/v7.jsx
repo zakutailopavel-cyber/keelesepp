@@ -175,7 +175,7 @@ export const chat = {
         {data.replyPrompt ? (
           <div className="v7-compose">
             <label className="v7-compose-prompt" htmlFor={undefined}><Md text={data.replyPrompt} /></label>
-            <textarea className="ws-ruled v7-compose-text" rows={3} readOnly={!ctx.interactive} tabIndex={ctx.interactive ? 0 : -1}
+            <textarea className="ws-ruled v7-compose-text" rows={Number(data.minWords) >= 40 ? 7 : 3} readOnly={!ctx.interactive} tabIndex={ctx.interactive ? 0 : -1}
               value={reply} onChange={(e) => ctx.set('reply', e.target.value)} aria-label="Sinu vastus" spellCheck={false} />
             {!print && Number(data.minWords) > 0 ? <span className={`v7-count ${count >= Number(data.minWords) ? 'is-ok-count' : ''}`}>{count} / {data.minWords}+ sõna</span> : null}
           </div>
