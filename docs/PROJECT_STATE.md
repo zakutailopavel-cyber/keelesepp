@@ -9,6 +9,17 @@
 - Piirangud: A1 pausid on enamasti > 2 s, rühmitamine teda ei aita; auditi näide 1 („Ma ei jõu”) jääb loetuks; sõnade ajad ilma DTW-ta; tõelist täpsust saab mõõta alles inimmärgendusega. Vanu tunde ei arvutata ümber (omaniku otsus).
 - Paigaldus ja tagasivõtt: `docs/LESSON_RECORDING.md` „Weak learners”.
 - Järgmine ohutu samm: pärast esimest ööd vaadata `asrChecks` ja logi; siis omanik/õpetaja märgendab auditi 24 fragmenti, et mõõta päris täpsust enne/pärast.
+
+## 2026-12-18 — Sõnavararatas: öine värskendus (agent/vocab-nightly-docs)
+
+- **Main:** `d1090d5`, 18.12.2026. PR-id #1792 ja #1795 on mainis ja productionis; reeglid on deployitud (DEPLOY_LEDGER).
+- **Tehtud:**
+  - Macis töötab launchd-töö `ee.keelesepp.vocabwheel` iga päev kell 07:20. Värske `origin/main` → `vocab-wheel.js --write`.
+  - 18.12 käivitusega kirjutati 25 ratast.
+- **Dokumentatsioon:** `docs/VOCAB_WHEEL.md` §9.
+- **Piirang:** kavatsuste pank on staatiline koopia (`~/KeeleSeppTranscriber/intent-bank.json`). Uued „kuidas öelda” juhtumid ei lisandu automaatselt.
+- **Järgmine samm:** kavatsuste panga öine uuendamine transkriptsioonidest.
+
 ## 2026-12-18 — Sõnavararatas v2: õpetaja kinnitab raskused, Harno ülesanded, püsiväljendid (agent/vocab-wheel-astra)
 
 - Main: eb69c38 (18.12, #1792 liidetud; reeglid deploy'tud ja 25 ratast kirjutatud koordinaatori poolt). Omanik: „Делай как Астра сказал”.
