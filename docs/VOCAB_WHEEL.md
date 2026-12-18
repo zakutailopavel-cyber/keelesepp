@@ -213,3 +213,41 @@ local, do not commit it.
 **Order to go live** (memory „deploy before release”): rules deploy (`firebase deploy --only firestore:rules`, compiled
 size checked in the probe project first) → line in `docs/DEPLOY_LEDGER.md` → first run `node vocab-wheel.js` (dry run,
 then `--write`) → merge and release. Then a nightly run after the transcriber (to be added to the Mac schedule).
+
+## 8. Version 2 — the teacher's loop (Astra review, owner „Делай как Астра сказал”, 2026-12-18)
+
+**Main screen** (`VocabWheelBlock.jsx`): the period and amount of speech (lessons, own sentences), the time switch and
+growth line, two recommendations („Kinnista” = the topic with the heaviest open difficulty, „Uuri” = a diagnostic
+talk on the thinnest other topic, `recommendations` in `vocabWheelCare.js`), a ready Harno-style speaking task for the
+first one with the teacher's mark, „Raskused” (the 3 newest open difficulties) and the wheel with the topic panel
+(said recently / long ago, the topic's difficulties, the topic's task). Under „Täpsemalt”: weekly bars, words met in
+materials, word levels, all topics. Admin only: coverage %, general words, unsure tokens, scores. Phones: one red
+badge with the count per topic instead of triangles.
+
+**Difficulties** (intents from the bank): a guess until the teacher answers. „Õige” (with the full sentence),
+„Muuda” (the teacher's sentence) or „Pole vaja”; „Tahtis öelda / Ei saanud aru” sets the skill (rääkimine /
+kuulamine). Stored as a `learnerObservations` record, `ruleId: 'vw-i:<intent id>'`, `said: ''`, `correct` = the
+sentence, `context` = „Tahtis öelda: <meaning> (date)”, `source: 'recording'`. Confirmed = a goal (`goal: true`): it shows
+in „Eesmärgid” and is checked and mastered there as usual; „Pole vaja” = `goal: false`, hidden from the goals block
+(`goalsView`) and from the wheel. State (`intentState`): check (weight 1) → confirmed (3) → closed (0) only when the
+goal is mastered by the teacher's later checks in „Eesmärgid”. A topic word of the sentence that he later says himself
+(not said before the intent) is only a hint („Ütles hiljem ise …”), never a close (Astra review 2). „Õige” after
+„Muuda” keeps the teacher's sentence. The ready task of „Kinnista” is built on the difficulty itself (`needTask`: a
+role play in which he must say that sentence, or for „Ei saanud aru” a check of understanding); the topic's Harno task
+stays in the topic panel. Recommendations count „ei leidnud sõna” and „ei saanud aru” apart (the bank itself does not
+say which one — the teacher chooses). Phones: the count badge sits inside the sector, clear of the labels.
+
+**Harno tasks** (`HARNO_TASKS`, one per topic, B1, oral formats: phone call, role play, questions, agreement,
+interview): the teacher marks „Sai hakkama / Abiga / Ei saanud”; one `learnerObservations` record per topic,
+`ruleId: 'vw-t:<SECTOR>'`, `goal: false`, each mark a check (`checkPatch`, one per day). Hidden from the goals block.
+
+**No rules change**: both fit the existing `learnerObservations` validation (staff of the card only).
+
+**Data job (document version 4)**: fixed phrases are counted as one word when the particle and the verb are in the same
+own sentence (`PHRASES` in `vocab-lexicon-build.py`: kokku leppima, aru saama, ühendust võtma, hakkama saama, osa
+võtma …, each with a topic and level); `SEED_UPPER` adds B2/C1 topic words (lexicon ~1000 lemmas); intents carry a
+stable `id`, `et` = the teacher's answer when it is a sentence (≥ 3 words), else the model sentence, and `word` = the
+teacher's short answer. The CRM needs `id` to confirm an intent: the next `--write` run fills it.
+
+Still open: productive vs receptive from the bank itself (the teacher sets it), validation of the topic lexicon on a
+learner sample, a confirm step in the live classroom.

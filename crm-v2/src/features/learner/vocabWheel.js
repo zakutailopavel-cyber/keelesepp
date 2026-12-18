@@ -2,6 +2,8 @@
 // `learnerVocabWheel/{studentId}` (tools/lesson-transcriber/vocab_wheel.py). Sectors = Harno exam topics, rings = word
 // levels. Nothing here reads or writes the database.
 
+import { stateWeight } from './vocabWheelCare.js';
+
 export const SECTORS = [
   { key: 'ISIK', name: 'Mina ja isikuandmed', harno: 'isikuandmed' },
   { key: 'SUHE', name: 'Pere ja suhted', harno: 'suhted teiste inimestega' },
@@ -71,7 +73,9 @@ export const wordWeight = (w) => (0.5 + 0.5 * Math.min(w.n || 0, 3) / 3) * (w.da
  * state: 'none' (no word), 'thin' (< 5 words or none in RECENT_DAYS), 'ok'. next = the sector most in need: lowest
  * score, an intent counts −1 (unconfirmed, „kontrolli”) or −3 (confirmed by a teacher).
  */
-export function vocabWheelView(doc, now = new Date(), windowKey = 'all') {
+export function vocabWheelView(doc, now = new Date(), windowKey = 'all', { states = null } = {}) {
+  // `states` (vocabWheelCare.intentStates): the teacher's answers — set-aside intents disappear, closed ones weigh 0
+  const weightOf = (it) => (states ? stateWeight(states[it.id]) : intentWeight(it));
   if (!doc || !Array.isArray(doc.words)) return null;
   const today = (doc.today || now.toISOString()).slice(0, 10);
   const range = windowRange(windowKey, today);
@@ -91,7 +95,7 @@ export function vocabWheelView(doc, now = new Date(), windowKey = 'all') {
   }
   for (const p of doc.passive || []) if (by[p.s]) by[p.s].passive.push(p);
   for (const u of doc.unsure || []) if (by[u.s]) by[u.s].unsure.push(u);
-  const intents = (doc.intents || []).filter((it) => inRange(it.date));
+  const intents = (doc.intents || []).filter((it) => inRange(it.date) && states?.[it.id]?.state !== 'dismissed');
   for (const it of intents) if (by[it.s]) by[it.s].intents.push(it);
   const sectors = SECTORS.map((s) => {
     const b = by[s.key];
@@ -108,7 +112,7 @@ export function vocabWheelView(doc, now = new Date(), windowKey = 'all') {
     b.state = !b.words.length ? 'none' : b.words.length < 5 || !b.recent.length ? 'thin' : 'ok';
     return b;
   });
-  const need = (b) => b.score - b.intents.reduce((a, it) => a + intentWeight(it), 0);
+  const need = (b) => b.score - b.intents.reduce((a, it) => a + weightOf(it), 0);
   const next = [...sectors].sort((a, c) => need(a) - need(c))[0];
   const growth = sectors.filter((b) => b.grown.length).map((b) => ({ key: b.key, name: b.name, count: b.grown.length }))
     .sort((a, c) => c.count - a.count);
