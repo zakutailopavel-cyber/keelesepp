@@ -21,8 +21,8 @@ olnud”, „olukord oli uus”), valikuline lause ja „Oli kaart piisav?” (j
 | Tunniruum → „Eesmärgid” ja „Tunni lõpp” | asendaja | Kui eesmärke lugeda ei saa (asendaja pole kaardi õpetaja), näitab sama kaarti (kutse `scheduleId` + `occurrenceDate`) |
 
 Asendaja määramine on olemas: admin, kalender → tund → „Asendab” (`planSubstitute`, sarja tunnist tekib eraldi
-kirje asendaja `teacherUid`-ga). Uut mehhanismi ei tehtud. „Järgmine tund” plokk tuleb uue Profiili PR-iga; seni on
-kaart eraldi plokk eesmärkide all.
+kirje asendaja `teacherUid`-ga). Uut mehhanismi ei tehtud. Uue Profiili PR-ist (`agent/profiil-next-lesson`) alates on
+kaart Profiili ülemises plokis „Järgmine tund” (eesmärkide kõrval).
 
 ## Andmed
 
