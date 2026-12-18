@@ -11,6 +11,17 @@
 - **Käsitsi väravad (järjekord!):** 1) functions deploy (`syncStaffUids*`); 2) koordinaator: backfill `APPLY=1` värskest `origin/main`-ist, siis dry run uuesti → 0 uuendada; 3) `firestore:rules` deploy; 4) release. Reeglid enne backfilli = õpetajad ei näe peresid.
 - **Piirangud:** trigeri viga ainult logitakse (backfilli dry run näitab triivi); iga `users` kirjutus käivitab `syncStaffUidsFromUser` (enamasti kohe lõpetab). Õpetaja ei näe enam nime järgi „soovitatud” sidumata vanemaid.
 - **Järgmine ohutu samm:** omanik vaatab PR-i; koordinaator teeb väravad 1–4.
+## 2026-12-18 — Täpsus: õpetaja parandused kui tõde + nõrga õppija laused ei kao (agent/asr-corrections)
+
+- **Main:** `dc53e08` (18.12.2026). Haru `agent/asr-corrections`, PR vt GitHub. Alus: ASR-auditi punkt 1 (omanik: „veel täpsem”).
+- **Tehtud (andmed/taust):** uus kogu `transcriptCorrections/{recordingId}_{lineIdx}` (algne + parandatud rida, kes, millal, tase, kõneleja) — **ilma `firestore.rules` reeglita**: kompileeritud reeglid oleksid 256 782 B > 256 000 B (mõõdetud rules-size-probe-c1939a, 18.12), seega kogu on praegu ainult Admin SDK jaoks (klient ei loe ega kirjuta). UI ajal kirjutab õpetaja funktsiooni kaudu (kontroll: salvestuse õpetaja või admin). Kooli Mac võtab analüüsis parandatud teksti (`accuracy.js applyCorrections`, `index.js`). Skript `tools/lesson-transcriber/accuracy-report.js` (ainult lugemine): WER/CER taseme, õpetaja (pseudonüüm T-A…) ja kõneleja kaupa ning vale vea määr „Pole viga”/„Viga” märkidest. CRM-i abifunktsioon `transcriptCorrection.js` (dokument täpselt reeglite järgi; UI veel pole).
+- **Analüüs:** 60 lause piir → 200; lause, kus 2+ sõna pole EKI loendis (nõrk õppija), ei kao enam, vaid läheb „kontrolli salvestisest” alla (kui tundmatuid ≤ pool). `ANALYSIS_VERSION` muutmata — vanu tunde uuesti ei analüüsita.
+- **UI:** ainult makett (▶ iga rea juures, ✎ paranda, „Pole viga”, admini „Täpsus” plokk), omaniku jagatud kaustas `accuracy/` (telefon + arvuti). Ehitamine pärast omaniku OK-d.
+- **Failid:** `tools/lesson-transcriber/{accuracy.js, accuracy-report.js, accuracy.test.js, analysis.js, analysis.test.js, index.js, package.json}`, `crm-v2/src/features/lesson-recording/{transcriptCorrection.js, transcriptCorrection.test.js}`, `docs/LESSON_RECORDING.md` („Täpsus”, „Data and rules”).
+- **Kontroll:** `tools/lesson-transcriber` `npm test` 153/153; `crm-v2 npx vitest run src/features/lesson-recording` 33 faili / 231 testi; reeglite muudatus eemaldati (suuruse piir).
+- **Käsitsi väravad:** deploy'd pole vaja; kooli Maci koodi uuendus (`index.js`, `analysis.js`, `accuracy.js`) omaniku/koordinaatori poolt. Prod'i ei kirjutatud, deploy'd pole.
+- **Piirangud:** parandus ei käivita juba analüüsitud tunni uut analüüsi; A1/A2 tundides võib „kontrolli” vigu rohkem tulla.
+- **Järgmine ohutu samm:** omanik vaatab maketi; OK korral UI (▶ rida, ✎ paranda, admini „Täpsus”) eraldi PR-is.
 ## 2026-12-18 — Üleandmiskaart: „▶ Kuula viimast katset (20 s)” asendajale (agent/handover-audio)
 
 - **Main:** `dc53e08` (18.12.2026). Haru `agent/handover-audio`, PR vt GitHub. Omaniku otsus 18.12: asendaja tohib kaardil kuulata ~20 s õpilase viimasest kõnekatsest.

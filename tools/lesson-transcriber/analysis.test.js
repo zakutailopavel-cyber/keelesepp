@@ -364,3 +364,18 @@ test('ASR audit 2026-12-18: the Estonian part of a mixed phrase is judged only a
   ];
   assert.deepEqual(learnerSentences(transcript, 'et').map((s) => [s.text, s.unsure]), [['Ma ei joo piima.', true], ['Ma elan Tartus.', false]]);
 });
+
+test('ASR audit 2026-12-18: weak learners\' sentences (2+ unknown words) go to „kontrolli”, not away; cap 200', () => {
+  const { vocabularyCheck, MAX_SENTENCES } = require('./analysis');
+  const forms = { A1: new Set(['ma', 'lähen', 'poodi', 'ja', 'ostan', 'leiba']) };
+  assert.equal(MAX_SENTENCES, 200);
+  assert.equal(vocabularyCheck('Ma lähen poodi.', forms), 'ok');
+  assert.equal(vocabularyCheck('Ma lähen poodi ja ostan leibu.', forms), 'ok');
+  assert.equal(vocabularyCheck('Ma lähän poodi ja ostan leibu.', forms), 'unsure');
+  assert.equal(vocabularyCheck('Tolge pisud lähen.', forms), 'no');
+  const line = (text, startMs = 0) => ({ speaker: 'student', startMs, text, lang: 'et' });
+  const out = learnerSentences([line('Ma lähän poodi ja ostan leibu.'), line('Tolge pisud lähen.', 1000), line('Ma lähen poodi.', 2000)], 'et', forms);
+  assert.deepEqual(out.map((s) => [s.text, s.unsure]), [['Ma lähän poodi ja ostan leibu.', true], ['Ma lähen poodi.', false]]);
+  const many = Array.from({ length: 150 }, (_, i) => line(`Ma lähen poodi number ${i}.`, i * 60000));
+  assert.equal(learnerSentences(many).length, 150);
+});
