@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import FixDiff from './FixDiff.jsx';
+import HandoverClip from './HandoverClip.jsx';
 import { DONT_TEXT, ENOUGH_LABEL, NO_RESULT, RESULT_LABEL, resultText } from './handoverCard.js';
 import { HELP_LABEL } from './observationModel.js';
 import './handover.css';
 
 // „Üleandmiskaart” as the substitute reads it (mockup 2, owner OK 2026-12-18): what to check, the last attempt, the new
 // situation to say, the hints allowed, then one tap. `onResult` absent = a preview („Vaata, nagu asendaja näeb”).
-// No level, recording or other goals: the card carries only this one goal (docs/HANDOVER_CARD.md).
-export default function HandoverCardView({ card, onResult = null, onEnough = null, author = '' }) {
+// No level or other goals: the card carries only this one goal (docs/HANDOVER_CARD.md). With `cardId` (a saved card)
+// „▶ Kuula viimast katset (20 s)” plays the learner's last ~20 s (HandoverClip.jsx; the server checks the card).
+export default function HandoverCardView({ card, onResult = null, onEnough = null, author = '', cardId = '', clipService = undefined }) {
   const [form, setForm] = useState({ noModel: false, newSituation: false, said: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -32,9 +34,10 @@ export default function HandoverCardView({ card, onResult = null, onEnough = nul
         <p className="hc-goal">{card.goal?.ruleTitle || card.situation?.expect || card.goal?.correct}</p>
         {card.goal?.correct ? <p className="hc-sub">Õige: „{card.goal.correct}”</p> : null}
       </div>
-      {last.said ? <div className="hc-step"><span className="hc-step__n">2 · Viimati{last.date ? ` (${last.date.slice(8, 10)}.${last.date.slice(5, 7)})` : ''}</span>
-        <div className="hc-quote"><FixDiff said={last.said} correct={last.correct} /></div>
-        {last.help ? <p className="hc-sub">Tulemus: {RESULT_LABEL[last.help] || HELP_LABEL[last.help]}. Salvestis jääb oma õpetajale.</p> : null}
+      {last.said || cardId ? <div className="hc-step"><span className="hc-step__n">2 · Viimati{last.date ? ` (${last.date.slice(8, 10)}.${last.date.slice(5, 7)})` : ''}</span>
+        {last.said ? <div className="hc-quote"><FixDiff said={last.said} correct={last.correct} /></div> : null}
+        {last.said && last.help ? <p className="hc-sub">Tulemus: {RESULT_LABEL[last.help] || HELP_LABEL[last.help]}.</p> : null}
+        {cardId ? <HandoverClip cardId={cardId} {...(clipService !== undefined ? { service: clipService } : {})} /> : null}
       </div> : null}
       <div className="hc-step"><span className="hc-step__n">3 · Uus olukord — ütle seda</span>
         <div className="hc-situ"><p className="hc-situ__say">{card.situation?.prompt}</p>

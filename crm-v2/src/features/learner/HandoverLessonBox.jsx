@@ -10,7 +10,7 @@ import './handover.css';
 // The substitute (the lesson's teacher, `forTeacherUid`) reads the card and taps the result; the admin and the
 // card's own teacher see its state and a link to „Profiil”, where it is made. The card is opened by its id only
 // (lesson + date) — the rules check that the lesson is still the substitute's. Nothing shows for other lessons.
-export default function HandoverLessonBox({ scheduleId, date, studentId = '', isSubstitute = false, canManage = false, service = handoverCardsService, viewer = null }) {
+export default function HandoverLessonBox({ scheduleId, date, studentId = '', isSubstitute = false, canManage = false, service = handoverCardsService, viewer = null, clipService = undefined }) {
   const auth = useContext(AuthContext)?.user || null;
   const user = viewer || auth;
   const id = scheduleId && date ? cardIdFor(scheduleId, date) : '';
@@ -25,7 +25,7 @@ export default function HandoverLessonBox({ scheduleId, date, studentId = '', is
   const mine = Boolean(card && user?.uid && card.forTeacherUid === user.uid && card.status === 'confirmed');
   if (mine || (isSubstitute && card)) {
     const save = async (patch) => { await service.update(id, { ...patch, updatedAt: new Date().toISOString() }); setCard((c) => ({ ...c, ...patch })); };
-    return <HandoverCardView card={card} author={card.createdByName || ''}
+    return <HandoverCardView card={card} author={card.createdByName || ''} cardId={id} clipService={clipService}
       onResult={(input) => save({ result: resultOf({ ...input, user: user || {}, now: Date.now() }) })}
       onEnough={(enough) => save({ enough })} />;
   }
