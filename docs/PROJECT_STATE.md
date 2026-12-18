@@ -1,3 +1,9 @@
+## 2026-12-18 — Sõnavararatas: meelespea õpetajale (agent/vocab-wheel-guide)
+
+- Main: 5060bbd (18.12; #1795 ja öine ümberarvutus prodis). Uus `docs/VOCAB_WHEEL_TEACHER_GUIDE.md` (eesti + vene: kus, mida tähendab, nupud, ülesanne ja märge, 2 minutit enne tundi, mida ratas EI tähenda, uueneb iga hommik), ekraanipildid väljamõeldud õpilasega `docs/screenshots/vocab-wheel/`; labori fikstuuri kavatsustel `id` ja täislause (nupud nähtavad). A4 PDF jagatud kaustas (`vocab-wheel/MEMO.pdf`), õpetajatele saadab omanik ise.
+- Kontroll: PDF vaadatud pildina (2 lk A4). Koodi loogikat ei muudetud.
+- Järgmine ohutu samm: omanik jagab meelespea õpetajatele; tagasiside järgi täiendada.
+
 ## 2026-12-18 — Kavatsuste pank: öine täiendus transkriptsioonidest (agent/intent-bank-nightly)
 
 - **Main:** `cc8ae36` (18.12.2026). Omanik: „Да, настрой”.
