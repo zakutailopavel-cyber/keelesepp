@@ -46,8 +46,19 @@ export function AddForm({ onSave, onCancel }) {
   );
 }
 
+// the pilot's two conditions of a delayed check, ticked by the teacher after the attempt (Astra 2026-12-18)
+export function ConditionTicks({ value, onChange }) {
+  return (
+    <div className="pf-goal__ticks">
+      <label><input type="checkbox" checked={value.noModel} onChange={(e) => onChange({ ...value, noModel: e.target.checked })} /> näidist enne katset ei olnud</label>
+      <label><input type="checkbox" checked={value.newSituation} onChange={(e) => onChange({ ...value, newSituation: e.target.checked })} /> olukord oli uus</label>
+    </div>
+  );
+}
+
 function Goal({ o, due, sheets, words = [], onCheck, onDrop, onRemove }) {
   const [busy, setBusy] = useState('');
+  const [cond, setCond] = useState({ noModel: false, newSituation: false });
   const step = stepOf(o);
   const practice = o.goal ? practiceOf(o, words) : null;
   const run = async (key, action) => { setBusy(key); try { await action(); } finally { setBusy(''); } };
@@ -68,8 +79,9 @@ function Goal({ o, due, sheets, words = [], onCheck, onDrop, onRemove }) {
       {(o.checks || []).length ? <p className="pf-goal__ctx">Varem: {o.checks.slice(-4).map((c) => `${DATE(c.at)} ${HELP_LABEL[c.result] || ''}`).join(' · ')}</p> : null}
       <div className="pf-goal__checks" role="group" aria-label={`Tunni tulemus: ${o.said}`}>
         <span>Pärast tundi:</span>
-        {HELP.map((h) => <button key={h} type="button" className={`pf-obs-btn is-${h}`} disabled={Boolean(busy)} onClick={() => run(h, () => onCheck(o, h))}>{HELP_LABEL[h]}</button>)}
+        {HELP.map((h) => <button key={h} type="button" className={`pf-obs-btn is-${h}`} disabled={Boolean(busy)} onClick={() => run(h, () => onCheck(o, h, cond))}>{HELP_LABEL[h]}</button>)}
       </div>
+      {due ? <ConditionTicks value={cond} onChange={setCond} /> : null}
       <div className="pf-goal__more">
         {o.goal ? <button type="button" className="pf-link" onClick={() => run('drop', () => onDrop(o))}>Pole enam eesmärk</button> : null}
         <button type="button" className="pf-link" onClick={() => run('rm', () => onRemove(o))}>Kustuta</button>
@@ -99,7 +111,7 @@ export default function GoalsBlock({ studentId, studentName = '', service, assig
   if (!service || failed) return null;
 
   const add = async (form) => { await addGoal(service, newObservation({ ...form, studentId, user: user || {}, now }), { user: user || {}, ...(wordsService ? { wordsService } : {}) }); setAdding(false); };
-  const check = (o, result) => { const at = nowProp ?? Date.now(); return service.update(o.id, checkPatch(o, result, { user: user || {}, now: at, lesson: dayLesson(at) })); };
+  const check = (o, result, conditions = null) => { const at = nowProp ?? Date.now(); return service.update(o.id, checkPatch(o, result, { user: user || {}, now: at, lesson: dayLesson(at), conditions })); };
   const drop = (o) => service.update(o.id, { goal: false, updatedAt: new Date(now).toISOString() });
   const remove = (o) => (window.confirm?.('Kustutan selle tähelepaneku?') === false ? null : service.remove(o.id));
   const sent = (result) => Promise.all((source?.ids || []).map((id) => {

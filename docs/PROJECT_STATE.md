@@ -1,3 +1,35 @@
+## 2026-12-18 — Piloot ja pimehindamine CRM-is (agent/pilot-blind-rating)
+
+- **Main:** `5084d16` (18.12.2026). Haru `agent/pilot-blind-rating` (virnas: #1810 → #1811 → see), draft-PR vt GitHub. Omanik: maketid 3–4 „делай”.
+- **Tehtud:** admini leht `/piloot` (õpilased ja 1–2 eesmärki, üks hilisem proov 6.–9. päeval, kokkuvõte: Sai ise / vahele jäänud / vormi ei kõlanud / asendus vs oma õpetaja / kas kaart piisas); kaks linnukest „näidiseta” ja „uus olukord” Profiilis ja tunniruumis „Täna kontrolli” eesmärgil; pimehindamine: admin teeb komplekti ≤ 10 vastust + klipid, hindaja leht `/pimehindamine`, avamine, kokkulangevus (% ja κ) A–B ning tunni õpetaja vs kumbki hindaja. Detailid `docs/PEDAGOGY_PILOT.md` („Piloot ja pimehindamine CRM-is”), protokollis uus jagu 7a.
+- **Andmed ja reeglid:** uued kogud `pilots`, `ratingKeys` (admin), `ratingSets` (+ `clips`, `ratings`); märkel uued vabad väljad `noModel`, `newSituation` (`checks` on vaba loend, reegel muutmata). `firestore.rules` 3 uut `match`-i.
+- **Failid:** `crm-v2/src/features/pilot/{PilotPage.jsx, RatingAdmin.jsx, BlindRatingPage.jsx, pilot.css, PilotPage.test.jsx}`, `features/learner/{pilotSummary.js, blindRating.js, pilotSummary.test.js, observationModel.js, GoalsBlock.jsx, RoomGoals.jsx, profiil.css}`, `services/firebase/pilots.js`, `app/{routes.jsx, accessPolicy.js}`, `firestore.rules`, `functions/pilot-rating-rules-emulator.integration.js` (+ `test:emulator`), `docs/{PEDAGOGY_PILOT.md, PILOT_EVALUATION_PROTOCOL.md}`.
+- **Kontroll:** kogu crm-v2 `npx vitest run` 817 faili / 7327 testi rohelised (1 fail / 13 testi vahele); eslint 0 viga; emulaator pilot-rating + handover-cards 2/2; reeglid (kõik kolm PR-i koos) kompileeruvad proovi-projektis `rules-size-probe-c1939a` (release õnnestus → alla 256 000 B). Brauseris pole vaadatud.
+- **Käsitsi väravad:** reeglite deploy enne release'i (koordinaator); klippide lõikamine ja hindajate nõusolek — omanik (protokoll jagu 8).
+- **Piirangud:** klipi lõikab admin ise (≤ ~30 s, kuni ~650 KB); menüüs linki pole (aadressid `/piloot`, `/pimehindamine`); vahele jäänud = aken möödas ilma märketa (ära jäänud tunde ei eristata).
+- **Järgmine ohutu samm:** reeglite deploy, siis piloot 1 õpilasega läbi proovida (eesmärk → 7. päeva märge → kokkuvõte).
+
+## 2026-12-18 — Profiil: „Järgmine tund” ülal, ratas kokku, sammud „Rohkem” alla (agent/profiil-next-lesson)
+
+- **Main:** `5084d16` (18.12.2026). Haru `agent/profiil-next-lesson` (virnas `agent/handover-card` peal, PR #1810), draft-PR vt GitHub. Omanik: maketid „подходят, делай все три” (makett 5).
+- **Tehtud:** `KokkuvoteTab` Profiili järjekord: (1) „Järgmine tund” = eesmärgid täna kontrolliks (GoalsBlock) + „Too tundi · sõnad” (ratta järgmine teema, `nextSectorLine`) + Üleandmiskaart; (2) tase ja 6 plaati (ProfiilTop); (3) Sõnavararatas kokkuvolditud `<details>` all, Kõne sujuvus; (4) „Rohkem” all nüüd ka „Järgmised sammud” (BrainBlock) ja „Raskused”. Nupp „Enne tundi” Profiilis kadus (sisu on ülemises plokis); „Vanema aruanne” jäi. Vana paigutus (mitte-eesti aine) muutmata.
+- **Andmed/reeglid:** ei muutunud.
+- **Failid:** `crm-v2/src/features/students/{KokkuvoteTab.jsx, KokkuvoteTab.test.jsx}`, `crm-v2/src/features/learner/profiil.css`, `docs/HANDOVER_CARD.md`.
+- **Kontroll:** `npx vitest run src/features/students src/features/learner src/features/lesson-recording` rohelised (students 53 faili / 448 testi); eslint 0 viga. Brauseris pole vaadatud (Mac koormatud).
+- **Piirangud:** ratas on kokku volditud, lühikest 5 sektori riba (makett 5) veel pole — „Too tundi” rida annab järgmise teema. „Kaks viga” Profiilis enam ei näidata (vead on plaatidel ja osaoskuse lehel).
+- **Järgmine ohutu samm:** vaadata Profiili 1440 / 390 px testõpilasel pärast #1810 reeglite deploy't.
+
+## 2026-12-18 — Üleandmiskaart: üks eesmärk asendusõpetajale (agent/handover-card)
+
+- **Main:** `5084d16` (18.12.2026). Haru `agent/handover-card`, draft-PR vt GitHub. Omanik kiitis maketid 1–2 heaks („да, карточка подходит, делай”); alus Astra arvustus 18.12 (samm 1).
+- **Tehtud:** Profiilis plokk „Üleandmiskaart” tulevate asendustundide jaoks (mustand eesmärgist, õpetaja parandab ja kinnitab, eelvaade); asendaja näeb kaarti kalendri tunni paneelis ja tunniruumi „Eesmärgid”/„Tunni lõpp” all, vajutab tulemuse (Sai ise / Abiga / Ei saanud veel / Vormi ei kõlanud / Polnud võimalust + 2 linnukest + „Oli kaart piisav?”); tulemus läheb eesmärgile märkena `handover:<id>` asendaja aja ja nimega. Admin näeb kalendris olekut ja linki Profiili.
+- **Andmed ja reeglid:** uus kogu `handoverCards/{scheduleId}_{date}`; `firestore.rules` `match /handoverCards` (kaardi töötajad kõik; asendaja loeb ainult kinnitatud, aegumata kaarti, kui kalendri kirje on endiselt tema, ja muudab ainult `result`/`enough`). Õpilane/vanem ei näe. Täielikult `docs/HANDOVER_CARD.md`.
+- **Failid:** `crm-v2/src/features/learner/{handoverCard.js, HandoverBlock.jsx, HandoverCardView.jsx, HandoverLessonBox.jsx, handover.css, RoomGoals.jsx}` + testid, `services/firebase/handoverCards.js`, `students/KokkuvoteTab.jsx`, `calendar/CalendarPage.jsx` (üks plokk paneelis), `live-classroom/{LiveRoom.jsx, LessonEndPanel.jsx}` (kaks props'i), `firestore.rules`, `functions/handover-cards-rules-emulator.integration.js` (+ `test:emulator` nimekiri), `docs/{HANDOVER_CARD.md, PEDAGOGY_PILOT.md}`.
+- **Kontroll:** `npx vitest run src/features/learner src/features/students src/features/calendar src/features/live-classroom` rohelised (learner+students 86 faili / 694 testi); eslint muudetud failides 0 viga; emulaator `handover-cards-rules-emulator` 1/1 (openjdk 21); reeglid kompileeruvad proovi-projektis `rules-size-probe-c1939a` (release õnnestus = alla 256 000 B; täpset suurust tööriist ei mõõtnud — täide jooksis enne vastu lähteteksti piiri). Brauseris pole vaadatud.
+- **Käsitsi värav:** reeglite deploy **enne** release'i (koordinaator/omanik) → `DEPLOY_LEDGER.md`. Kuni selleni plokk näitab „Kaarti pole”, salvestus annab vea, asendaja ei näe midagi.
+- **Piirangud:** kaardi õpetaja näeb asendustundi Profiilis ainult siis, kui loeb seda kalendri kirjet (tavaliselt koostab admin); ratas ja „как будет…” veel kaardis pole; grupitund ei; tulemus jõuab eesmärgile alles siis, kui töötaja Profiili avab.
+- **Järgmine ohutu samm:** reeglite deploy, siis üks asendustund Test Õpilasega (kaart → kalender → vajutus → Profiil näitab märget).
+
 ## 2026-12-18 — Astra kiirparandused: ratta teema valik, sujuvuse nooled, „Vali samm käsitsi” (agent/astra-quickfix-1218)
 
 - **Main:** `8016315` (18.12.2026). Haru `agent/astra-quickfix-1218`, PR vt GitHub. Alus: Astra arvustus 18.12 (väljaspool repot), enne seminari 19.12. Kõik kolm märkust kontrolliti koodis ja leidsid kinnitust.

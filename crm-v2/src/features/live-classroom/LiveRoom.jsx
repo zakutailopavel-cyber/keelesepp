@@ -755,7 +755,7 @@ export default function LiveRoom({
             {/* the open worksheet's teacher page, goals and tasks (LiveWorksheetView puts them here) */}
             <section className="lr-tpanel-sec lr-tpanel-sheet" ref={setPlanSlot} aria-label="Tööleht" />
           </>,
-          goals: <RoomGoals studentId={guest ? '' : invitation.studentId} lesson={invitation.id} />,
+          goals: <RoomGoals studentId={guest ? '' : invitation.studentId} lesson={invitation.id} scheduleId={invitation.scheduleId || ''} date={invitation.occurrenceDate || ''} />,
           homework: <LessonHomeworkPanel key={assignPage?.id || 'homework'} invitation={invitation} user={user} boardPage={assignPage || (myPage ? { id: myPage, title: myPageTitle || 'Tahvlileht' } : null)} assignPage={Boolean(assignPage)} worksheet={sheet ? { id: sheet.id, title: worksheet?.title || 'Tööleht' } : null} sheets={homeworkSheets} {...(homeworkService ? { service: homeworkService } : {})} />,
         }} /> : null}
         <aside className={`lr-side ${panel ? 'has-drawer' : ''}`} aria-label="Paneelid">
