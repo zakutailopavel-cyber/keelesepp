@@ -60,6 +60,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
+| financeApi | 2026-12-18 16:10 UTC | `39398cd` (main after #1812 #1814; runtime same as before, only `functions/package.json` test script and two emulator tests changed — redeployed so the release gate matches main). Fresh `origin/main`, „Deploy complete”. |
 | staffOperationsApi, sheetBuilderApi | 2026-12-17 11:40 UTC | `97737e1` (#1766 `/worksheet/submit`, role cards per learner; rebuilt sheet-kit). From the PR branch merged with main `529c06b`. |
 | staffOperationsApi, sheetBuilderApi | 2026-12-17 11:31 UTC | `80ba09e` (main after #1764: V7 blocks in the learner copy, rebuilt sheet-kit `9446b7f`). From fresh main. |
 | staffOperationsApi, sheetBuilderApi | 2026-12-17 10:44 UTC | `f6746fc` (#1765 learner copy without answers for shared sheet links, server-side check; rebuilt sheet-kit; owner's „то что готово выгружай” 2026-12-17). From the PR branch, up to date with main `1658868`. |
