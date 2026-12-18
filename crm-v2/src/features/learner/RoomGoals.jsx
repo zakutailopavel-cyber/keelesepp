@@ -3,6 +3,7 @@ import { AuthContext } from '../../app/AuthContext.jsx';
 import { learnerObservationsService } from '../../services/firebase/learnerObservations.js';
 import FixRule from '../grammar-rules/FixRule.jsx';
 import FixDiff from './FixDiff.jsx';
+import HandoverLessonBox from './HandoverLessonBox.jsx';
 import { AddForm } from './GoalsBlock.jsx';
 import { addGoal } from './goalPractice.js';
 import { HELP, HELP_LABEL, checkPatch, checkQuestion, goalsView, lessonMark, newObservation } from './observationModel.js';
@@ -13,7 +14,9 @@ import './profiil.css';
 // after it — alone / with a hint / still wrong / no chance — without leaving the room. `lesson` (the invitation id)
 // makes the tap idempotent: a second tap or a resend changes this lesson's mark (observationModel.checkPatch).
 // „＋ Tähelepanek” notes a new thing heard in the lesson, no recording needed. Staff only; the learner never sees it.
-export default function RoomGoals({ studentId, lesson, service = learnerObservationsService, wordsService = null, end = false }) {
+// A substitute does not read the learner's goals: the lesson's „Üleandmiskaart” (scheduleId + date of the invitation)
+// stands in for them (docs/HANDOVER_CARD.md).
+export default function RoomGoals({ studentId, lesson, service = learnerObservationsService, wordsService = null, end = false, scheduleId = '', date = '', handoverService = undefined }) {
   const user = useContext(AuthContext)?.user || null;
   const [list, setList] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -26,7 +29,7 @@ export default function RoomGoals({ studentId, lesson, service = learnerObservat
   }, [service, studentId]);
   const view = useMemo(() => goalsView(list || [], { now: mountedAt }), [list, mountedAt]);
   if (!studentId) return <p className="vw-muted">Eesmärgid on individuaaltunnis.</p>;
-  if (failed) return <p className="vw-muted">Eesmärke ei saanud lugeda (ainult kaardi õpetaja ja administraator).</p>;
+  if (failed) return <>{scheduleId && date ? <HandoverLessonBox scheduleId={scheduleId} date={date} isSubstitute {...(handoverService ? { service: handoverService } : {})} /> : null}<p className="vw-muted">Õpilase eesmärke näevad kaardi õpetaja ja administraator.{scheduleId ? ' Asendustunnis on siin üleandmiskaart, kui see on kinnitatud.' : ''}</p></>;
   if (!list) return <p className="vw-muted">Laen eesmärke…</p>;
 
   const goals = [...view.goals, ...view.moreGoals];

@@ -57,3 +57,7 @@ minieksam iga 4 nädala järel; olukordade pank („Kogu” eraldi tüüp); õpe
 - Õpilasele läheb ainult tema lause ja õige lause — mitte õpetaja märkus, reegli valik, samm ega kontrollid (omaniku „Делай” 2026-12-17 ülevaate „Решения” p 2 peale).
 - Eesmärgi kaardil: „Harjutas: N korda, viimati PP.KK · suuline kontroll otsustab” (`practiceOf`). Harjuta tulemus ei tee eesmärki omandatuks — ainult õpetaja hilisem suuline kontroll.
 
+
+## Üleandmiskaart (2026-12-18)
+
+- Asendustunniks üks eesmärk asendajale: viimane katse, vihjed, uus olukord, üks vajutus. Asendaja loeb ainult seda kaarti; tulemus tuleb eesmärgile märkena `handover:<id>` (asendaja aja ja nimega). Täielikult: `docs/HANDOVER_CARD.md`.

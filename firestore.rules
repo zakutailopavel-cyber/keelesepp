@@ -1865,6 +1865,28 @@ service cloud.firestore {
       allow update: if staffCanAccessStudent(resource.data.studentId) && obsValid(request.resource.data)
         && request.resource.data.studentId == resource.data.studentId && request.resource.data.createdByUid == resource.data.createdByUid;
     }
+    match /handoverCards/{cardId} {
+      // „Üleandmiskaart” (docs/HANDOVER_CARD.md): admin + the card's teachers; the substitute of that lesson reads a
+      // confirmed card until expiresAt while the schedule entry is still theirs, and writes only the result. Never the
+      // learner or the family.
+      function hcSub(d) {
+        return isTeacher() && d.forTeacherUid == uid() && d.status == 'confirmed' && request.time < d.expiresAt
+          && get(/databases/$(database)/documents/schedule/$(d.scheduleId)).data.get('teacherUid', '') == uid();
+      }
+      function hcValid(d) {
+        return d.keys().hasOnly(['studentId', 'scheduleId', 'date', 'forTeacherUid', 'forTeacherName', 'observationId', 'goal', 'last',
+            'hints', 'situation', 'status', 'expiresAt', 'result', 'enough', 'syncedAt', 'createdByUid', 'createdByName', 'createdAt', 'updatedAt'])
+          && cardId == d.scheduleId + '_' + d.date && d.status in ['draft', 'confirmed'] && d.expiresAt is timestamp
+          && d.hints is list && d.hints.size() <= 3 && d.goal is map && d.situation is map;
+      }
+      allow read: if staffCanAccessStudent(resource.data.studentId) || hcSub(resource.data);
+      allow create: if staffCanAccessStudent(request.resource.data.studentId) && hcValid(request.resource.data);
+      allow update: if (staffCanAccessStudent(resource.data.studentId) && hcValid(request.resource.data)
+          && request.resource.data.studentId == resource.data.studentId)
+        || (hcSub(resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['result', 'enough', 'updatedAt'])
+          && request.resource.data.result.byUid == uid());
+      allow delete: if staffCanAccessStudent(resource.data.studentId);
+    }
     match /learnerVocabWheel/{studentId} {
       // the vocabulary wheel (docs/VOCAB_WHEEL.md): written only by the Mac transcriber (Admin SDK); admin and the
       // card's teachers read it — never the learner or the family

@@ -28,6 +28,8 @@ import ProfiilTop from '../learner/ProfiilTop.jsx';
 import { subjectsOf } from './subjects.js';
 import { keeleprofiilView } from '../learner/keeleprofiilView.js';
 import GoalsBlock from '../learner/GoalsBlock.jsx';
+import HandoverBlock from '../learner/HandoverBlock.jsx';
+import { handoverCardsService } from '../../services/firebase/handoverCards.js';
 import { addGoal } from '../learner/goalPractice.js';
 import { newObservation } from '../learner/observationModel.js';
 import { ruleForFix } from '../grammar-rules/ruleForFix.js';
@@ -64,7 +66,7 @@ const kokkuvoteRepository = {
 // the calendar weeks looked ahead for the next lesson and the next check
 const AHEAD_DAYS = 42;
 
-export default function KokkuvoteTab({ student: card, lessons: cardLessons = [], schedule: cardSchedule = [], subject: chosenSubject = '', user, isAdmin = false, keep = null, homeworkApi, recordingApi, repository = kokkuvoteRepository, now, observationsApi = learnerObservationsService, goalWordsApi = null, vocabWheelApi = learnerVocabWheelService }) {
+export default function KokkuvoteTab({ student: card, lessons: cardLessons = [], schedule: cardSchedule = [], subject: chosenSubject = '', user, isAdmin = false, keep = null, homeworkApi, recordingApi, repository = kokkuvoteRepository, now, observationsApi = learnerObservationsService, goalWordsApi = null, vocabWheelApi = learnerVocabWheelService, handoverApi = handoverCardsService }) {
   const studentId = card?.id;
   // one subject at a time (kontrollija 2026-12-09, B3): the chosen one, or the main one of a card with several
   const subject = summarySubject(card, chosenSubject);
@@ -115,6 +117,14 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
 
   // „Sõnavararatas” (owner OK 2026-12-18): the stored wheel; its next sector is also one line in „Enne tundi”
   const wheelDoc = useVocabWheel(studentId, vocabWheelApi);
+  // „Üleandmiskaart” (owner OK 2026-12-18): the learner's substitute lessons in the weeks ahead
+  const loadedAt = state.data?.loadedAt;
+  const ahead = useMemo(() => {
+    const at = now ?? loadedAt;
+    if (!Array.isArray(schedule) || !schedule.length || !at) return [];
+    const start = toIsoDate(new Date(at));
+    return occurrencesForDates(schedule.filter((e) => e && e.substituteFor), Array.from({ length: AHEAD_DAYS }, (_, i) => shiftDate(start, i)));
+  }, [schedule, now, loadedAt]);
   if (!studentId) return null;
   if (!view) {
     if (state.error) return <Card><p className="form-hint">Andmeid ei saanud laadida. <button type="button" className="ls-link" onClick={state.reload}>Proovi uuesti</button></p></Card>;
@@ -137,6 +147,7 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
   const top = view.profile ? <>
     <ProfiilTop view={view.profile.view} data={view.profile.data} now={view.profile.now} reviewService={recordingApi || lessonRecordingsService} name={student?.name || ''} onGoal={onGoal} />
     <GoalsBlock studentId={studentId} studentName={student?.name || ''} service={observationsApi} assignments={view.profile.data.assignments} words={view.profile.data.words} {...(goalWordsApi ? { wordsService: goalWordsApi } : {})} now={now ?? state.data.loadedAt} />
+    <HandoverBlock studentId={studentId} occurrences={ahead} service={handoverApi} observationsService={observationsApi} now={now ?? state.data.loadedAt} />
     <VocabWheelBlock doc={wheelDoc} level={student?.level || ''} now={now ?? state.data.loadedAt} observationsApi={observationsApi} studentId={studentId} user={user} isAdmin={isAdmin} />
     {/* „Kõne sujuvus” (owner 2026-12-18): from the recordings read above; numbers for the admin only */}
     <FluencyBlock recordings={view.recordings} level={student?.level || ''} isAdmin={isAdmin} now={now ?? state.data.loadedAt} />

@@ -1,3 +1,14 @@
+## 2026-12-18 — Üleandmiskaart: üks eesmärk asendusõpetajale (agent/handover-card)
+
+- **Main:** `5084d16` (18.12.2026). Haru `agent/handover-card`, draft-PR vt GitHub. Omanik kiitis maketid 1–2 heaks („да, карточка подходит, делай”); alus Astra arvustus 18.12 (samm 1).
+- **Tehtud:** Profiilis plokk „Üleandmiskaart” tulevate asendustundide jaoks (mustand eesmärgist, õpetaja parandab ja kinnitab, eelvaade); asendaja näeb kaarti kalendri tunni paneelis ja tunniruumi „Eesmärgid”/„Tunni lõpp” all, vajutab tulemuse (Sai ise / Abiga / Ei saanud veel / Vormi ei kõlanud / Polnud võimalust + 2 linnukest + „Oli kaart piisav?”); tulemus läheb eesmärgile märkena `handover:<id>` asendaja aja ja nimega. Admin näeb kalendris olekut ja linki Profiili.
+- **Andmed ja reeglid:** uus kogu `handoverCards/{scheduleId}_{date}`; `firestore.rules` `match /handoverCards` (kaardi töötajad kõik; asendaja loeb ainult kinnitatud, aegumata kaarti, kui kalendri kirje on endiselt tema, ja muudab ainult `result`/`enough`). Õpilane/vanem ei näe. Täielikult `docs/HANDOVER_CARD.md`.
+- **Failid:** `crm-v2/src/features/learner/{handoverCard.js, HandoverBlock.jsx, HandoverCardView.jsx, HandoverLessonBox.jsx, handover.css, RoomGoals.jsx}` + testid, `services/firebase/handoverCards.js`, `students/KokkuvoteTab.jsx`, `calendar/CalendarPage.jsx` (üks plokk paneelis), `live-classroom/{LiveRoom.jsx, LessonEndPanel.jsx}` (kaks props'i), `firestore.rules`, `functions/handover-cards-rules-emulator.integration.js` (+ `test:emulator` nimekiri), `docs/{HANDOVER_CARD.md, PEDAGOGY_PILOT.md}`.
+- **Kontroll:** `npx vitest run src/features/learner src/features/students src/features/calendar src/features/live-classroom` rohelised (learner+students 86 faili / 694 testi); eslint muudetud failides 0 viga; emulaator `handover-cards-rules-emulator` 1/1 (openjdk 21); reeglid kompileeruvad proovi-projektis `rules-size-probe-c1939a` (release õnnestus = alla 256 000 B; täpset suurust tööriist ei mõõtnud — täide jooksis enne vastu lähteteksti piiri). Brauseris pole vaadatud.
+- **Käsitsi värav:** reeglite deploy **enne** release'i (koordinaator/omanik) → `DEPLOY_LEDGER.md`. Kuni selleni plokk näitab „Kaarti pole”, salvestus annab vea, asendaja ei näe midagi.
+- **Piirangud:** kaardi õpetaja näeb asendustundi Profiilis ainult siis, kui loeb seda kalendri kirjet (tavaliselt koostab admin); ratas ja „как будет…” veel kaardis pole; grupitund ei; tulemus jõuab eesmärgile alles siis, kui töötaja Profiili avab.
+- **Järgmine ohutu samm:** reeglite deploy, siis üks asendustund Test Õpilasega (kaart → kalender → vajutus → Profiil näitab märget).
+
 ## 2026-12-18 — Astra kiirparandused: ratta teema valik, sujuvuse nooled, „Vali samm käsitsi” (agent/astra-quickfix-1218)
 
 - **Main:** `8016315` (18.12.2026). Haru `agent/astra-quickfix-1218`, PR vt GitHub. Alus: Astra arvustus 18.12 (väljaspool repot), enne seminari 19.12. Kõik kolm märkust kontrolliti koodis ja leidsid kinnitust.
