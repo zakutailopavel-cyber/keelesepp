@@ -691,7 +691,7 @@ track, the CRM, rules and functions do not. Old lessons are not re-transcribed (
 
 The recording gets `asrChecks: { version: 1, grouping, secondPass, secondPassCut, mixedTried, mixedLines, mixedWords }`.
 
-**Fluency data for `docs/MEASURES_SPEC.md` §7** (same PR, new optional fields, nothing reads them yet):
+**Fluency data for `docs/MEASURES_SPEC.md` §7** (same PR, new optional fields, read by `fluency.py` since 2026-12-18, `analysis.profile.fluency`, see `docs/MEASURES_SPEC.md` §9):
 - learner line `wordMs`: the time of every word of `text.split(' ')` as a **flat** list `[start0, end0, start1, …]` in
   ms from the line's `startMs` (Firestore stores no arrays inside arrays; small numbers keep the document small); from
   whisper's token offsets (`-ojf`, no DTW); only when the words match the text (92 % of learner lines in the test);

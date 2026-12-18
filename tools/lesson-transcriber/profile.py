@@ -60,6 +60,9 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 from estnltk import Text
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # fluency.py next to this file (also when loaded by path)
+from fluency import errors_by_sentence, fluency_measures  # noqa: E402
 from estnltk.vabamorf.morf import Vabamorf, spellcheck
 
 VERSION = 2
@@ -415,7 +418,7 @@ def sellest_reason(clauses):
     return None
 
 
-def analyse_sentence(sent, is_question, sheet=None, prev=''):
+def analyse_sentence(sent, is_question, sheet=None, prev='', with_clauses=False):
     toks = tokens_of(sent)
     words = [t for t in toks if t['pos'] != 'Z']
     found = []   # (kind, evidence)
@@ -590,7 +593,7 @@ def analyse_sentence(sent, is_question, sheet=None, prev=''):
         if k not in seen:
             seen.add(k)
             uniq.append((k, ev))
-    return words, uniq, uses, hints
+    return (words, uniq, uses, hints, cls) if with_clauses else (words, uniq, uses, hints)
 
 
 def sentences(text):
@@ -652,7 +655,7 @@ def analyse_lines(lines, sources=None):
     sheet = sheet_vocabulary(sources)
     out = []
     turn, count, last_prev = None, 0, object()
-    for line in lines:
+    for li, line in enumerate(lines):
         text = str(line.get('text') or '').strip()
         if not text:
             continue
@@ -667,14 +670,20 @@ def analyse_lines(lines, sources=None):
         prev = source_grams([line.get('prev')]) if line.get('prev') else None
         # revision 3: the line's words the recogniser was not sure of (speechProfile.js `doubt`)
         doubt = {w for x in (line.get('doubt') or []) for w in norm_words(x)}
+        w0 = 0   # the sentence's first word in the line's `text.split()` (fluency: the line's `wordMs`)
         for s in sentences(text):
+            n = len(s.split())
             overlap = max(read_overlap(s, grams), read_overlap(s, prev) if prev else 0.0)
             fuzzy = overlap < READ_OVERLAP and read_fuzzy(s, src_stems) >= READ_FUZZY
-            words, found, uses, hints = analyse_sentence(s, is_question_sentence(s), sheet, line.get('prev') or '')
+            question = is_question_sentence(s)
+            words, found, uses, hints, cls = analyse_sentence(s, question, sheet, line.get('prev') or '', with_clauses=True)
             if words:
                 out.append({'text': s, 'startMs': line.get('startMs'), 'words': words, 'found': found, 'uses': uses,
                             'hints': hints, 'read': overlap >= READ_OVERLAP or fuzzy, 'fuzzy': fuzzy, 'turn': turn,
-                            'doubt': doubt})
+                            'doubt': doubt, 'line': li, 'w0': w0, 'w1': w0 + n, 'question': question,
+                            'clauses': [{'opener': c['opener'], 'lows': [t['low'] for t in c['toks']],
+                                         'lemmas': [t['lemma'] for t in c['toks'] if t.get('known', True)]} for c in cls]})
+            w0 += n
     return out
 
 
@@ -845,6 +854,9 @@ def lesson_profile(lines, word_levels=None, sources=None):
         # revision 2, for the teacher only (no weight in the level): hints and the places the learner kept trying a form
         'hints': hints,
         'learningPoints': learning_points(sents, sheet_vocabulary(sources)),
+        # 2026-12-18 (docs/MEASURES_SPEC.md): standard CAF measures — pauses, mean length of run, articulation rate
+        # (from the line's word times `wordMs`), MATTR, error-free clauses, subordinate clauses; no weight in the level
+        'fluency': fluency_measures(lines, sents, errors_by_sentence(sents)),
     }
 
 
