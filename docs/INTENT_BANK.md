@@ -196,3 +196,7 @@ gemma4 kõigile kirjetele enne ja GEC pärast (vahetamine iga kirje järel võtt
 ASR-rida («после парас кахском и таста эля мисс») ei anna ükski mudel õigeks. Automaatse kirje `ok` ei tähenda „õpilasele
 valmis” — enne „Kinnista” vaatab õpetaja (Astra soovitus: „Kinnista” ainult kinnitatud kirjetest, oletused „Kontrolli” alla,
 `vocabWheelCare.js`, teise agendi töö). gemma4 vastused kõiguvad jooksust jooksu (temperatuur 0,2): sama 50 peal ±2 kirjet.
+
+**Pank pärast `--refresh` (18.12):** 217 kirjet, `quality: ok` 169, `check` 48. 216 käsitsi kirjest sai `check` 47, kuigi
+käsitsi fraasid on hinnangu järgi 98 % kasutatavad: tähenduse kontroll (4-täheline tüvi tagasitõlkes) ei tunne sünonüüme
+(„ehitis” → „здание”, intent „строение”). `check` = „vaata üle”, mitte „vale”.
