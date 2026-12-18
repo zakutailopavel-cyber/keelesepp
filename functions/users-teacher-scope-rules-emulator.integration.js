@@ -78,6 +78,14 @@ test("a teacher reads staff and the own students' families in users, nothing els
   await db().doc(`students/${s}-own`).set({ name: "Own", teacherUid: teacher.uid, parentUid: parent.uid, linkedUserId: learner.uid });
   await db().doc(`students/${s}-own2`).set({ name: "Own two", teacherUids: [teacher.uid], linkedParentIds: [shared.uid] });
   await db().doc(`students/${s}-foreign`).set({ name: "Foreign", teacherUid: otherTeacher.uid, linkedParentIds: [shared.uid, stranger.uid] });
+  // the sync triggers (syncStaffUidsFrom*) run on these writes and recompute staffUids from the cards: wait until they settle
+  const want = { [parent.uid]: [teacher.uid], [learner.uid]: [teacher.uid], [shared.uid]: [otherTeacher.uid, teacher.uid], [stranger.uid]: [otherTeacher.uid] };
+  for (let i = 0; i < 60; i += 1) {
+    const docs = await Promise.all(Object.keys(want).map((id) => db().doc(`users/${id}`).get()));
+    const settled = docs.every((d) => { const got = d.get("staffUids") || []; return want[d.id].every((u) => got.includes(u)) && got.length === want[d.id].length; });
+    if (settled) break;
+    await new Promise((r) => setTimeout(r, 250));
+  }
 
   // teacher: own students' family accounts, staff, the own account
   assert.equal(await read(teacher.token, `users/${parent.uid}`), 200, "parent of an own student");
