@@ -63,11 +63,15 @@ export function useLessonPlan({ roomKey, kind = 'lesson', user, enabled = true, 
  * показываться именно то, что учитель сейчас выделил”): a new highlight whose plan step can be told (stepForFocus)
  * moves the running clock to that step exactly like a click on the step. The highlight present when the room opens is
  * taken as already handled; nothing switches before the clock runs, after the plan is done, or when the room holds a
- * different plan than the lesson's minute plan.
+ * different plan than the lesson's minute plan. → { pickByHand }: the newest highlight could not be told to a step and
+ * the teacher has not changed the step since — „Praegu” shows „Vali samm käsitsi”.
  */
 export function useFollowFocus({ planState, teacherPlan, page, sheets, same, enabled = true }) {
   const focus = useMemo(() => roomFocus(sheets), [sheets]);
   const seen = useRef(null);
+  // a new highlight whose step cannot be told (typical of V7 sheets): the step index it was made at, so „Praegu” can
+  // show „Vali samm käsitsi” until the step changes (Astra 2026-12-18); the teacher's own choice is never overridden
+  const [unmatchedAt, setUnmatchedAt] = useState(-1);
   const key = focus?.key || '';
   const stateRef = useRef(planState);
   useEffect(() => { stateRef.current = planState; });
@@ -82,7 +86,10 @@ export function useFollowFocus({ planState, teacherPlan, page, sheets, same, ena
     const { plan, clock, save } = stateRef.current;
     if (!enabled || !focus || !same || !clock.started || clock.done) return;
     const index = stepForFocus(teacherPlan, page, focus.sheet, focus.blockId);
+    setUnmatchedAt(index < 0 ? clock.index : -1);
     if (index < 0 || index === clock.index) return;
     save(goToStep(plan, index, Date.now()));
   }, [key, focus, sheets, enabled, same, teacherPlan, page]);
+  const { clock } = planState;
+  return { pickByHand: unmatchedAt >= 0 && clock.started && !clock.done && clock.index === unmatchedAt };
 }

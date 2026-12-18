@@ -173,7 +173,7 @@ card's teachers; no client writes; the learner and the family never read it.
 
 - `services/firebase/learnerVocabWheel.js` (`get`, any error → null), `features/learner/useVocabWheel.js`.
 - `features/learner/vocabWheel.js` (pure view model: sectors, rings, recent ≤ 30 days / old, states none / thin / ok,
-  next sector = lowest weight, an intent counting −1 unconfirmed / −3 confirmed, `nextSectorLine`). Cell tone = Σ word weights / 10 (A2)
+  next sector = lowest weight, a confirmed intent counting −3, an unconfirmed one 0 (since 2026-12-18), `nextSectorLine`). Cell tone = Σ word weights / 10 (A2)
   or / 5 (B1–C1), capped at 1 (the mockup divided by the lexicon size of the cell; the document does not carry it).
 - `features/learner/VocabWheelBlock.jsx` + `vocabWheel.css`: on „Profiil” (`KokkuvoteTab`, after „Eesmärgid”), the
   wheel, the next sector, the sector panel (said recently / long ago / passive / wanted to say / unsure only) and all
@@ -205,8 +205,8 @@ local, do not commit it.
 - Names: growth = „uut korduvat teemasõna” (first said in a 2nd lesson — not „learned”); passive → „Õppematerjalides
   kohatud” (an opened sheet or a Harjuta card does not prove knowledge; all time, not per window); the centre shows the
   active topic words of the window instead of the general-word count; word levels and coverage moved under
-  „Täpsemalt”; intents read „Kontrolli: tahtis öelda, ei leidnud sõna?” (a guess until a teacher confirms) and weigh 1
-  in the next-sector choice (3 once `confirmed` — no confirm button yet).
+  „Täpsemalt”; intents read „Kontrolli: tahtis öelda, ei leidnud sõna?” (a guess until a teacher confirms) and weigh 0
+  in the next-sector choice since 2026-12-18 (3 once confirmed) — see §8.
 - Not done (P1): topic lexicon and fixed phrases (kokku leppima, aru saama), Harno tasks with a teacher's result, one
   intent badge per sector on phones, productive / receptive intents.
 
@@ -217,7 +217,8 @@ then `--write`) → merge and release. Then a nightly run after the transcriber 
 ## 8. Version 2 — the teacher's loop (Astra review, owner „Делай как Астра сказал”, 2026-12-18)
 
 **Main screen** (`VocabWheelBlock.jsx`): the period and amount of speech (lessons, own sentences), the time switch and
-growth line, two recommendations („Kinnista” = the topic with the heaviest open difficulty, „Uuri” = a diagnostic
+growth line, two recommendations („Kinnista” = the topic with the most confirmed difficulties, else the thinnest topic
+by the words, „Uuri” = a diagnostic
 talk on the thinnest other topic, `recommendations` in `vocabWheelCare.js`), a ready Harno-style speaking task for the
 first one with the teacher's mark, „Raskused” (the 3 newest open difficulties) and the wheel with the topic panel
 (said recently / long ago, the topic's difficulties, the topic's task). Under „Täpsemalt”: weekly bars, words met in
@@ -229,7 +230,7 @@ badge with the count per topic instead of triangles.
 kuulamine). Stored as a `learnerObservations` record, `ruleId: 'vw-i:<intent id>'`, `said: ''`, `correct` = the
 sentence, `context` = „Tahtis öelda: <meaning> (date)”, `source: 'recording'`. Confirmed = a goal (`goal: true`): it shows
 in „Eesmärgid” and is checked and mastered there as usual; „Pole vaja” = `goal: false`, hidden from the goals block
-(`goalsView`) and from the wheel. State (`intentState`): check (weight 1) → confirmed (3) → closed (0) only when the
+(`goalsView`) and from the wheel. State (`intentState`): check (weight 0, only „Raskused — kinnita …”) → confirmed (3) → closed (0) only when the
 goal is mastered by the teacher's later checks in „Eesmärgid”. A topic word of the sentence that he later says himself
 (not said before the intent) is only a hint („Ütles hiljem ise …”), never a close (Astra review 2). „Õige” after
 „Muuda” keeps the teacher's sentence. The ready task of „Kinnista” is built on the difficulty itself (`needTask`: a
@@ -261,3 +262,16 @@ Ratas arvutatakse iga päev automaatselt pärast transkribeerija öist akent.
 - Kavatsuste pank: `~/KeeleSeppTranscriber/intent-bank.json` (mitte `~/Documents` — launchd-protsess küsiks seal macOS-i juurdepääsuluba ja jääks seisma). Alates 18.12.2026 täiendab skript enne ratast panka samast worktree'st: `intent-bank-extract.js --bank $INTENT_BANK --days 14 --write` (ainult lisab uute tundide kirjeid, varukoopia enne kirjutamist, gemma4 → `et_model`; vt `docs/INTENT_BANK.md` „Öine täiendus”). Selle viga ratast ei peata (`|| echo`).
 - Logi: `~/KeeleSeppTranscriber/vocab-wheel.log`. Esimene käivitus 18.12.2026 07:31: kirjutatud 25 ratast.
 - Peatamine: `launchctl bootout gui/$(id -u)/ee.keelesepp.vocabwheel`.
+
+## 10. Astra quick fix (2026-12-18, `agent/astra-quickfix-1218`)
+
+- **Guesses do not choose the topic.** Astra: four unconfirmed guesses in one topic (4 × 1) outweighed one confirmed
+  need in another (3). Now `stateWeight` / `intentWeight` = 3 for a confirmed intent and 0 for everything else, so
+  „Kinnista”, its ready task and the next topic (`vocabWheelView.next`, `nextSectorLine`) are chosen first among
+  confirmed needs and then by the words. A guess shows only in „Raskused — kinnita või jäta kõrvale” (Kontrolli) and in
+  the topic panel; the wheel's red triangles stay (open, not filled).
+- **Window sizes on the growth line.** `vocab_wheel.py` writes `lessonDates` (one date per lesson, sorted; no new
+  version number — older documents simply lack it). `vocabWheelView` adds `growDays` (calendar days of the counted span
+  after the warm-up) and `growLessons` (lessons in it, `null` without `lessonDates`). Under the growth line:
+  „Arvestatud: viimased 4 näd. N tundi, D päeva · eelmised 4 näd. … ” (`spansLine`; „soojendus” while a window is
+  still in the warm-up). Growth of two windows is comparable only when these are similar.

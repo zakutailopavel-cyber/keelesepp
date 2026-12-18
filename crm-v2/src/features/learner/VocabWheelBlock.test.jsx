@@ -5,6 +5,7 @@ import VocabWheelBlock from './VocabWheelBlock.jsx';
 
 const DOC = {
   today: '2026-12-18', lessons: 5, from: '2026-11-01', to: '2026-12-15', general: 80,
+  lessonDates: ['2026-11-01', '2026-11-10', '2026-11-20', '2026-12-01', '2026-12-15'],
   words: [{ w: 'arst', s: 'TERV', l: 'A2', n: 3, last: '2026-12-15', d: ['2026-11-20', '2026-12-01', '2026-12-15'] }, { w: 'buss', s: 'REIS', l: 'A2', n: 1, last: '2026-11-01', d: ['2026-11-01'] }],
   weeks: [{ week: '2026-W49', start: '2026-11-30', newActive: 1, newBySector: { TERV: 1 } }],
   passive: [{ w: 'praam', s: 'REIS', src: 'harjuta' }],
@@ -13,12 +14,13 @@ const DOC = {
 };
 
 describe('VocabWheelBlock', () => {
-  it('recommends the topic with the difficulty, gives its task and opens another topic on click', () => {
+  it('an unconfirmed difficulty stays in „Kontrolli”, „Kinnista” follows the words; opens another topic on click', () => {
     render(<VocabWheelBlock doc={DOC} level="B1" />);
-    expect(screen.getByText('Kinnista').nextSibling).toHaveTextContent('Söök ja jook');
+    expect(screen.getByText('Kinnista').nextSibling).toHaveTextContent('Mina ja isikuandmed');
     expect(screen.getByText('Uuri')).toBeInTheDocument();
     expect(screen.getAllByText('вкусно').length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Oled restoranis/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Raskused — kinnita või jäta kõrvale/)).toBeInTheDocument();
+    expect(screen.queryByText(/Oled restoranis/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Reisimine: 1 sõna' }));
     expect(screen.getByRole('heading', { level: 3, name: 'Reisimine' })).toBeInTheDocument();
     expect(screen.getByText('praam')).toBeInTheDocument();
@@ -33,12 +35,13 @@ describe('VocabWheelBlock', () => {
     expect(added[0]).toMatchObject({ studentId: 's1', ruleId: 'vw-i:i1', goal: true, correct: 'See on väga maitsev.', skill: 'raakimine', createdByUid: 't1' });
     fireEvent.click(screen.getAllByRole('button', { name: 'Abiga' })[0]);
     await waitFor(() => expect(added).toHaveLength(2));
-    expect(added[1]).toMatchObject({ ruleId: 'vw-t:TOIT', goal: false, help: 'hint' });
+    expect(added[1]).toMatchObject({ ruleId: 'vw-t:ISIK', goal: false, help: 'hint' });
     expect(added[1].checks[0].result).toBe('hint');
   });
   it('switches the time window and shows the growth line', () => {
     render(<VocabWheelBlock doc={DOC} level="B1" />);
     expect(screen.getByText('Viimased 4 nädalat: +1 uut korduvat teemasõna (alates 29.11): Tervis ja keha +1.')).toBeInTheDocument();
+    expect(screen.getByText('Arvestatud: viimased 4 näd. 2 tundi, 20 päeva · eelmised 4 näd. soojendus.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Eelmised 4 nädalat' }));
     expect(screen.getByRole('button', { name: 'Reisimine: 1 sõna' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tervis ja keha: 1 sõna' })).toBeInTheDocument();

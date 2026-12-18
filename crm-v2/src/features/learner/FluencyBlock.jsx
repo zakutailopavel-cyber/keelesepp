@@ -6,10 +6,12 @@ import './fluency.css';
 // last 4 weeks against the 4 before. Teachers see words; the numbers and the technical measures only the admin. Staff
 // only (this tab is never shown to the learner or the family).
 const ARROW = { 1: '↑', '-1': '↓', 0: '→' };
+// an arrow only when both windows hold ≥ 2 lessons with the measure; else „vähe andmeid” (fluencyView MIN_LESSONS)
 
 function Tile({ m, isAdmin }) {
   const { trend } = m;
-  const tone = trend.dir === null || trend.dir === 0 ? 'is-flat' : trend.good ? 'is-good' : 'is-bad';
+  // no good/bad colour: a change is described, not graded (Astra 2026-12-18)
+  const tone = 'is-flat';
   return (
     <div className={`fl-tile ${tone}`}>
       <div className="fl-tile__name">{m.label}</div>
@@ -18,6 +20,7 @@ function Tile({ m, isAdmin }) {
         {trend.dir === null ? <span className="fl-none">{trend.text}</span>
           : <><b aria-hidden="true">{ARROW[trend.dir]}</b><span>{trend.text}</span></>}
       </div>
+      {m.cover ? <div className="fl-tile__plain">hinnatud {m.cover.judged} osalauset {m.cover.clauses}-st (viimased 4 näd.)</div> : null}
       {isAdmin ? <div className="fl-tile__num">{fmt(m.now, m.digits)} {m.unit} <i>eelmised 4 näd: {fmt(m.prev, m.digits)}</i></div> : null}
     </div>
   );
@@ -41,7 +44,7 @@ export function FluencyCard({ view, isAdmin = false }) {
       </div>
       {view.lowLevel ? <p className="fl-warn">A1–A2: kõnetuvastus kuuleb algaja kõnet halvemini — vaata suunda, mitte täpset väärtust.</p> : null}
       <div className="fl-grid">{view.measures.map((m) => <Tile key={m.key} m={m} isAdmin={isAdmin} />)}</div>
-      <p className="fl-mut fl-small">Ainult õpilase enda kõne (ette loetud ja järele korratud laused ei loe). Kui kõnet on tunnis vähe, seda tundi ei arvestata. Hinnang, mitte eksam.</p>
+      <p className="fl-mut fl-small">Ainult õpilase enda kõne (ette loetud ja järele korratud laused ei loe). Kui kõnet on tunnis vähe, seda tundi ei arvestata. Nool näitab muutust, mitte hinnet: aeglasem vastus raskemale ülesandele võib olla edu. Nool tuleb, kui mõlemas perioodis on vähemalt 2 tundi. Hinnang, mitte eksam.</p>
       {isAdmin ? (
         <div className="fl-admin">
           <button type="button" className="fl-link" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Peida tehnilised näitajad' : 'Tehnilised näitajad (admin)'}</button>

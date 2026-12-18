@@ -13,9 +13,10 @@ const ROWS = [['do', 'Tee'], ['say', 'Ütle'], ['wait', 'Oota'], ['then', 'Siis'
 const short = (value, max = 110) => (value.length > max ? `${value.slice(0, max - 1).trimEnd()}…` : value);
 
 /**
- * `planState` from useLessonPlan; `teacherPlan` from teacherPlanSteps (non-null — the tab is shown only then).
+ * `planState` from useLessonPlan; `teacherPlan` from teacherPlanSteps (non-null — the tab is shown only then);
+ * `pickByHand` (useFollowFocus): the highlighted task has no step of its own → a small „Vali samm käsitsi” hint.
  */
-export default function NowPanel({ planState, teacherPlan }) {
+export default function NowPanel({ planState, teacherPlan, pickByHand = false }) {
   const { plan, clock, save, now, error } = planState;
   const [open, setOpen] = useState('');
   const same = samePlan(plan.steps, teacherPlan.steps);
@@ -83,6 +84,7 @@ export default function NowPanel({ planState, teacherPlan }) {
       {errors.length ? <button type="button" className={`lr-now__aid ${open === 'errors' ? 'is-open' : ''}`} aria-expanded={open === 'errors'} onClick={() => toggle('errors')}>{detail.error ? 'Tüüpviga' : 'Tunni tüüpvead'}</button> : null}
     </div> : null}
 
+    {step && pickByHand ? <p className="lr-now__muted lr-now__pad" role="status">Esile tõstetud ülesandel pole plaanis kindlat sammu. Vali samm käsitsi.</p> : null}
     {step && !clock.started && planState.waiting ? <p className="lr-now__muted lr-now__wait-hint" role="status">Kell käivitub, kui õpilane liitub.</p> : null}
     {step ? <button type="button" className="lr-now__go" onClick={clock.started ? advance : () => save(startPlan(plan, Date.now()))}>
       {!clock.started ? `Alusta tundi · ${step.label} (${step.minutes} min)` : following ? `Valmis → ${following.label} (${following.minutes} min)` : 'Valmis → plaan tehtud'}
