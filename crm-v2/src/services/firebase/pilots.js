@@ -1,4 +1,4 @@
-import { addDoc, collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
 import { requireFirebaseClient } from './client.js';
 
 // The pilot (docs/PEDAGOGY_PILOT.md „Piloot”) and its blind rating („Pimehindamine”). Staff only:
@@ -58,6 +58,22 @@ export const ratingSetsService = {
   async saveRating(setId, uid, { marks, doneAt = '' }) {
     const { db } = requireFirebaseClient();
     await setDoc(doc(db, 'ratingSets', setId, 'ratings', uid), { marks, doneAt, updatedAt: new Date().toISOString() });
+  },
+  // the clips' codes of a set (admin), for the deletion count
+  async clipCodes(setId) {
+    const { db } = requireFirebaseClient();
+    return (await getDocs(collection(db, 'ratingSets', setId, 'clips'))).docs.map((d) => d.id);
+  },
+  // after the pilot (owner 2026-12-18): the learners' voices go; ratings and the summary stay
+  async removeClips(setId, codes) {
+    const { db } = requireFirebaseClient();
+    await Promise.all(codes.map((code) => deleteDoc(doc(db, 'ratingSets', setId, 'clips', code))));
+  },
+  // is this staff member a rater of any set (the menu item „Pimehindamine”)
+  async isRater(uid) {
+    if (!uid) return false;
+    const { db } = requireFirebaseClient();
+    return !(await getDocs(query(collection(db, 'ratingSets'), where('raterUids', 'array-contains', uid)))).empty;
   },
   async reveal(setId) {
     const { db } = requireFirebaseClient();

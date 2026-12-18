@@ -25,3 +25,10 @@ describe('application navigation roles', () => {
     expect(navigation.find((item) => item.to === '/messages/teated')?.roles).toEqual(['admin']);
   });
 });
+
+describe('pilot menu (owner 2026-12-18)', () => {
+  it('„Piloot” is for admins; „Pimehindamine” for staff behind the rater flag', () => {
+    expect(navigation.find((item) => item.to === '/piloot')?.roles).toEqual(['admin']);
+    expect(navigation.find((item) => item.to === '/pimehindamine')).toMatchObject({ onlyWith: 'rater' });
+  });
+});

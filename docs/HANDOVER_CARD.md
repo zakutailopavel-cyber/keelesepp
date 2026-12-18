@@ -58,3 +58,9 @@ Profiilis plokk näitab „Kaarti pole” ja salvestamine annab vea; asendaja ei
 - Banki „как будет…” ja ratta teemat kaart veel ei pane (bank pole CRM-is; ratas: lisada pärast uue Profiili PR-i).
 - Grupitund: ei.
 - Sünkroon käib kliendis (funktsiooni pole): kuni admin / õpetaja Profiili ei ava, on tulemus ainult kaardil.
+
+## Seos piloodiga
+
+Asendustunni tulemus läheb piloodi kokkuvõttesse (`/piloot`, „Asendustunnis”, „kaart piisas”). Pimehindamise klipid
+(õpilase hääl) kustutatakse pärast pilooti — vt `docs/PEDAGOGY_PILOT.md` ja `docs/PILOT_EVALUATION_PROTOCOL.md` §7a.
+Üleandmiskaardis endas heli pole.

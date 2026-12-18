@@ -1,4 +1,4 @@
-import { Award, Bell, ClipboardCheck, Landmark, Dumbbell, BookOpen, BookOpenCheck, PawPrint, SpellCheck, CalendarDays, CircleDollarSign, GraduationCap, HandCoins, HeartHandshake, Inbox, Languages, Layers3, TrendingUp, LayoutDashboard, LibraryBig, ListTodo, Megaphone, MessageSquareText, PenLine, Settings, Trash2, UserRoundCog, UserRoundPlus, Users, Video, Wallet } from 'lucide-react';
+import { Award, FlaskConical, Headphones, Bell, ClipboardCheck, Landmark, Dumbbell, BookOpen, BookOpenCheck, PawPrint, SpellCheck, CalendarDays, CircleDollarSign, GraduationCap, HandCoins, HeartHandshake, Inbox, Languages, Layers3, TrendingUp, LayoutDashboard, LibraryBig, ListTodo, Megaphone, MessageSquareText, PenLine, Settings, Trash2, UserRoundCog, UserRoundPlus, Users, Video, Wallet } from 'lucide-react';
 import { ACCESS } from './accessPolicy.js';
 
 // Grouped so the menu stays short on a laptop screen: own pages first, then teaching, people, communication and money.
@@ -13,6 +13,9 @@ export const navigation = [
   { to: '/library', label: 'Õppevara', icon: LibraryBig, roles: ACCESS.STAFF, group: 'Õppetöö' },
   { to: '/board', label: 'Tahvel', icon: PenLine, roles: ACCESS.BOARD, group: 'Õppetöö' },
   { to: '/tasks', label: 'Ülesanded', icon: ListTodo, roles: ACCESS.STAFF, group: 'Õppetöö' },
+  // the pedagogy pilot (owner 2026-12-18): admin only; „Pimehindamine” also for a teacher who is a rater of a set
+  { to: '/piloot', label: 'Piloot', icon: FlaskConical, roles: ACCESS.ADMIN, group: 'Õppetöö' },
+  { to: '/pimehindamine', label: 'Pimehindamine', icon: Headphones, roles: ACCESS.STAFF, group: 'Õppetöö', onlyWith: 'rater' },
   { to: '/students', label: 'Õpilased', icon: Users, roles: ACCESS.STAFF, group: 'Inimesed' },
   { to: '/parents', label: 'Lapsevanemad', icon: HeartHandshake, roles: ACCESS.STAFF, group: 'Inimesed' },
   { to: '/groups', label: 'Grupid', icon: Layers3, roles: ACCESS.STAFF, group: 'Inimesed' },

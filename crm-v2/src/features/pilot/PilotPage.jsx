@@ -8,6 +8,8 @@ import { teachersService } from '../../services/firebase/teachers.js';
 import { goalsView } from '../learner/observationModel.js';
 import { RESULT_LABEL } from '../learner/handoverCard.js';
 import { MIN_FOR_PCT, WINDOW, newPilot, pilotSummary } from '../learner/pilotSummary.js';
+import { askConfirm } from '../../components/ui/ConfirmHost.jsx';
+import { clipsQuestion } from '../learner/blindRating.js';
 import RatingAdmin from './RatingAdmin.jsx';
 import './pilot.css';
 
@@ -19,7 +21,7 @@ const STATE = { waiting: 'ootab akent', due: 'kontrolli nüüd', checked: '', no
 const MAX_GOALS = 2;
 const short = (date) => (date ? `${date.slice(8, 10)}.${date.slice(5, 7)}` : '');
 
-export default function PilotPage({ services = { pilots: pilotsService, students: studentsService, observations: learnerObservationsService, cards: handoverCardsService, teachers: teachersService, ratings: ratingSetsService } }) {
+export default function PilotPage({ confirm = askConfirm, services = { pilots: pilotsService, students: studentsService, observations: learnerObservationsService, cards: handoverCardsService, teachers: teachersService, ratings: ratingSetsService } }) {
   const user = useContext(AuthContext)?.user || null;
   const [now] = useState(() => Date.now());
   const [pilot, setPilot] = useState(undefined);
@@ -76,11 +78,25 @@ export default function PilotPage({ services = { pilots: pilotsService, students
     save({ goalIds: on ? pilot.goalIds.filter((g) => g !== o.id) : [...(pilot.goalIds || []), o.id] });
   };
   const pct = (v) => (v == null ? '' : ` · ${v} %`);
+  // „Lõpeta piloot” (owner 2026-12-18): every rating set's clips are deleted after one question; ratings and the summary stay
+  const finish = async () => {
+    setError('');
+    try {
+      const sets = await services.ratings.list();
+      const all = await Promise.all(sets.map(async (set) => ({ id: set.id, codes: await services.ratings.clipCodes(set.id) })));
+      const n = all.reduce((sum, x) => sum + x.codes.length, 0);
+      if (!(await confirm(`Lõpetan piloodi. ${n ? clipsQuestion(n) : 'Klippe pole.'}`, { danger: Boolean(n), confirmLabel: 'Lõpeta', title: 'Lõpeta piloot' }))) return;
+      await Promise.all(all.map((x) => (x.codes.length ? services.ratings.removeClips(x.id, x.codes) : null)));
+      await save({ status: 'done', endedAt: new Date().toISOString() });
+      setPilot(null);
+    } catch { setError('Pilooti ei saanud lõpetada.'); }
+  };
   return (
     <section className="page-content pi-page" aria-label="Piloot">
       <header className="pi-head">
         <div><h1>Piloot: kas õpilane saab ise hakkama?</h1>
           <p className="pi-muted">{short(pilot.startDate)}–{short(pilot.endDate)} · {ids.length} õpilast · {chosen.length} eesmärki · kontroll {WINDOW.from}.–{WINDOW.to}. päeval</p></div>
+        <button type="button" className="pi-btn" onClick={finish}>Lõpeta piloot</button>
       </header>
       {error ? <p className="pi-error" role="alert">{error}</p> : null}
       <div className="pi-tiles">
