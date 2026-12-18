@@ -8,6 +8,16 @@
 - **Järgmine ohutu samm:** nädala pärast vaadata lisandunud `source: "auto"` kirjeid ja õpetajate „Pole vaja” osakaalu; vajadusel markereid kitsendada.
 
 
+
+## 2026-12-18 — Avaleht: vestlusdemo 30-sekundilise ülesande kõrvale (agent/site-chat-right)
+
+- **Mis muutus:** omaniku palvel on vestlusdemo „Proovi kohe” tagasi. Nüüd ilma pildi ja kleebiseta, paremal pool `#proovi-kohe` ülesannet (`.hc-trywrap` grid, 360 px).
+  - Telefonis on demo ülesande all.
+  - Kehtib nii ET kui RU avalehel (`index.html`, `ru/index.html`).
+  - RU lehelt eemaldati ka vana `hc-demo` plokk ja link sellele.
+- **Kontroll:** kohalik server, 1400 px ja 375 px. Konsoolis vigu pole. Vestlus töötab: nimi → küsimus → vastusevariandid. Horisontaalset kerimist pole.
+- **Avaldamine:** Vercel CLI.
+
 ## 2026-12-18 — Avaleht: dubleeriv demoplokk eemaldatud (agent/site-drop-demo)
 
 - **Mis muutus:** omaniku palvel eemaldati avalehelt (`index.html`) plokk `hc-demo` (vestlusdemo „Proovi kohe” + kleebis „A1 → B1”).
