@@ -1,3 +1,13 @@
+## 2026-12-18 — Profiil: „Järgmine tund” ülal, ratas kokku, sammud „Rohkem” alla (agent/profiil-next-lesson)
+
+- **Main:** `5084d16` (18.12.2026). Haru `agent/profiil-next-lesson` (virnas `agent/handover-card` peal, PR #1810), draft-PR vt GitHub. Omanik: maketid „подходят, делай все три” (makett 5).
+- **Tehtud:** `KokkuvoteTab` Profiili järjekord: (1) „Järgmine tund” = eesmärgid täna kontrolliks (GoalsBlock) + „Too tundi · sõnad” (ratta järgmine teema, `nextSectorLine`) + Üleandmiskaart; (2) tase ja 6 plaati (ProfiilTop); (3) Sõnavararatas kokkuvolditud `<details>` all, Kõne sujuvus; (4) „Rohkem” all nüüd ka „Järgmised sammud” (BrainBlock) ja „Raskused”. Nupp „Enne tundi” Profiilis kadus (sisu on ülemises plokis); „Vanema aruanne” jäi. Vana paigutus (mitte-eesti aine) muutmata.
+- **Andmed/reeglid:** ei muutunud.
+- **Failid:** `crm-v2/src/features/students/{KokkuvoteTab.jsx, KokkuvoteTab.test.jsx}`, `crm-v2/src/features/learner/profiil.css`, `docs/HANDOVER_CARD.md`.
+- **Kontroll:** `npx vitest run src/features/students src/features/learner src/features/lesson-recording` rohelised (students 53 faili / 448 testi); eslint 0 viga. Brauseris pole vaadatud (Mac koormatud).
+- **Piirangud:** ratas on kokku volditud, lühikest 5 sektori riba (makett 5) veel pole — „Too tundi” rida annab järgmise teema. „Kaks viga” Profiilis enam ei näidata (vead on plaatidel ja osaoskuse lehel).
+- **Järgmine ohutu samm:** vaadata Profiili 1440 / 390 px testõpilasel pärast #1810 reeglite deploy't.
+
 ## 2026-12-18 — Üleandmiskaart: üks eesmärk asendusõpetajale (agent/handover-card)
 
 - **Main:** `5084d16` (18.12.2026). Haru `agent/handover-card`, draft-PR vt GitHub. Omanik kiitis maketid 1–2 heaks („да, карточка подходит, делай”); alus Astra arvustus 18.12 (samm 1).

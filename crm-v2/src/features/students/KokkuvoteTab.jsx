@@ -144,11 +144,25 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
       recordingId: e.lessonId || '', help: 'wrong', goal: true, user: user || {}, now: Date.now() }), { user: user || {}, ...(goalWordsApi ? { wordsService: goalWordsApi } : {}) });
   } : null;
   const vocabLine = wheelDoc ? nextSectorLine(vocabWheelView(wheelDoc, now ?? state.data?.loadedAt)) : '';
+  // „Profiil” order (owner OK 2026-12-18, mockup 5): 1 „Järgmine tund” (goals to check + the wheel's next topic +
+  // the handover card) — this replaces the „Enne tundi” button; 2 „Kus ta on” (level + skill tiles); 3 what he says
+  // himself (wheel folded to one line, fluency); next steps, difficulties and the rest under „Rohkem”.
   const top = view.profile ? <>
+    <section className="pf-next" aria-label="Järgmine tund">
+      <div className="pf-next__head"><h2>Järgmine tund</h2><span>mida kontrollida ja mida tundi tuua</span></div>
+      <div className="pf-next__grid">
+        <GoalsBlock studentId={studentId} studentName={student?.name || ''} service={observationsApi} assignments={view.profile.data.assignments} words={view.profile.data.words} {...(goalWordsApi ? { wordsService: goalWordsApi } : {})} now={now ?? state.data.loadedAt} />
+        <div className="pf-next__aside">
+          {vocabLine ? <div className="pf-next__tile"><span className="pf-next__eyebrow">Too tundi · sõnad</span><p>{vocabLine}</p></div> : null}
+          <HandoverBlock studentId={studentId} occurrences={ahead} service={handoverApi} observationsService={observationsApi} now={now ?? state.data.loadedAt} />
+        </div>
+      </div>
+    </section>
     <ProfiilTop view={view.profile.view} data={view.profile.data} now={view.profile.now} reviewService={recordingApi || lessonRecordingsService} name={student?.name || ''} onGoal={onGoal} />
-    <GoalsBlock studentId={studentId} studentName={student?.name || ''} service={observationsApi} assignments={view.profile.data.assignments} words={view.profile.data.words} {...(goalWordsApi ? { wordsService: goalWordsApi } : {})} now={now ?? state.data.loadedAt} />
-    <HandoverBlock studentId={studentId} occurrences={ahead} service={handoverApi} observationsService={observationsApi} now={now ?? state.data.loadedAt} />
-    <VocabWheelBlock doc={wheelDoc} level={student?.level || ''} now={now ?? state.data.loadedAt} observationsApi={observationsApi} studentId={studentId} user={user} isAdmin={isAdmin} />
+    <details className="pf-wheel-fold">
+      <summary>Sõnavararatas — kaart kuuldust, kõik teemad</summary>
+      <VocabWheelBlock doc={wheelDoc} level={student?.level || ''} now={now ?? state.data.loadedAt} observationsApi={observationsApi} studentId={studentId} user={user} isAdmin={isAdmin} />
+    </details>
     {/* „Kõne sujuvus” (owner 2026-12-18): from the recordings read above; numbers for the admin only */}
     <FluencyBlock recordings={view.recordings} level={student?.level || ''} isAdmin={isAdmin} now={now ?? state.data.loadedAt} />
   </> : null;
@@ -268,13 +282,13 @@ export function KokkuvoteView({ summary, evidence = '', partial = false, growth 
     return (
       <section className="kokkuvote" aria-label="Õpilase profiil">
         {subjectNote ? <p className="form-hint kokkuvote__partial">{subjectNote}</p> : null}
+        <div className="kokkuvote__actions"><Button variant="secondary" onClick={() => { setCopied(''); setOpen('parent'); }}>Vanema aruanne</Button></div>
         {top}
-        {actions}
         {partial ? <p className="form-hint kokkuvote__partial">Osa andmeid jäi laadimata — pilt põhineb sellel, mis laadis.</p> : null}
-        {brain ? <BrainBlock brain={brain} evidence={evidence} hero={false} lamps={false} /> : null}
-        {difficulties}
         <details className="pf-rest">
-          <summary>Rohkem: viis kriteeriumi, tüüpvead, viimased tunnid, kursuse tee</summary>
+          <summary>Rohkem: järgmised sammud, raskused, viis kriteeriumi, tüüpvead, viimased tunnid, kursuse tee</summary>
+          {brain ? <BrainBlock brain={brain} evidence={evidence} hero={false} lamps={false} /> : null}
+          {difficulties}
           {picture}
           {brain ? <BrainBlock brain={brain} evidence={evidence} criteria={criteriaCard} open={allCriteria} onToggle={() => setAllCriteria((v) => !v)} steps={false} /> : null}
           {grid}

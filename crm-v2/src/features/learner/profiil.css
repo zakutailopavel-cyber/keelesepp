@@ -1,6 +1,6 @@
 /* „Profiil” (owner OK 2026-12-16, docs/review/profiil-maket): the site's blue / black / white; green and red only for
    „hästi” / „vead”. */
-.pf-top, .pf-page, .pf-goals { --pf-blue: var(--green, #3859ff); --pf-blue-text: var(--green-text, #2a3fc0); --pf-blue-soft: var(--green-soft, #eef1ff); --pf-ink: var(--ink, #1c1c1e);
+.pf-top, .pf-page, .pf-goals, .pf-next, .pf-wheel-fold { --pf-blue: var(--green, #3859ff); --pf-blue-text: var(--green-text, #2a3fc0); --pf-blue-soft: var(--green-soft, #eef1ff); --pf-ink: var(--ink, #1c1c1e);
   --pf-mut: var(--muted, #6b6f7b); --pf-line: var(--border-cool, #e4e7ec); --pf-surface: var(--surface, #fff); --pf-soft: var(--surface-soft, #f7f7f9);
   --pf-good: var(--success-text, #067647); --pf-good-bg: var(--success-soft, #ecfdf3); --pf-bad: var(--danger-text, #b42318); --pf-bad-bg: var(--danger-soft, #fef3f2);
   color: var(--pf-ink); display: grid; gap: 14px; min-width: 0; }
@@ -111,3 +111,19 @@
 .pf-goals--room .pf-goal { padding: 12px; }
 .pf-goals--room .pf-goal__checks { gap: 6px; }
 .pf-obs-btn.is-on { background: var(--pf-blue); border-color: var(--pf-blue); color: #fff; }
+
+/* „Järgmine tund” on top of „Profiil” (owner OK 2026-12-18, mockup 5): goals to check + what to bring + the handover card */
+.pf-next { border: 2px solid var(--pf-blue); border-radius: 18px; padding: 14px; background: var(--pf-surface); }
+.pf-next__head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.pf-next__head h2 { margin: 0; font-size: 18px; }
+.pf-next__head span { color: var(--pf-mut); font-size: 13px; }
+.pf-next__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.pf-next__grid > .pf-goals { border: 0; padding: 0; }
+.pf-next__aside { display: grid; gap: 10px; min-width: 0; }
+.pf-next__tile { border: 1px solid var(--pf-line); border-radius: 14px; padding: 12px; }
+.pf-next__tile p { margin: 4px 0 0; font-size: 14px; }
+.pf-next__eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--pf-mut); }
+.pf-wheel-fold { border: 1px solid var(--pf-line); border-radius: 16px; padding: 10px 14px; background: var(--pf-surface); display: block; }
+.pf-wheel-fold > summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.pf-wheel-fold[open] > summary { margin-bottom: 12px; }
+@media (max-width: 760px) { .pf-next__grid { grid-template-columns: 1fr; } }
