@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { MARK_LABEL, MAX_CLIP_CHARS, MAX_ITEMS, agreement, buildRatingSet, disagreements } from '../learner/blindRating.js';
+import { removeClips } from './ratingClips.js';
 import { checkQuestion } from '../learner/observationModel.js';
 
 // „Pimehindamine” for the admin (mockup 4, right side): make a set of ≤ 10 probed answers with a short clip each
 // (the admin cuts ≤ 30 s — the question and the answer — and uploads it here; it stays in Firestore, no Storage),
 // pick two raters, wait for both, reveal, then talk about the differences. The key (learner, goal, the lesson
-// teacher's own mark) never leaves the admin. Nothing is sent to anyone: the admin tells the raters the page /pimehindamine.
+// teacher's own mark) never leaves the admin. After the pilot the clips are deleted (owner 2026-12-18): „Kustuta klipid”
+// here or „Lõpeta piloot” on the page; the ratings and the summary stay. Nothing is sent to anyone: the admin tells the raters the page /pimehindamine.
 const readFile = (file) => new Promise((resolve, reject) => { const r = new globalThis.FileReader(); r.onload = () => resolve(String(r.result || '')); r.onerror = reject; r.readAsDataURL(file); });
 
 function SetResult({ set, service }) {
@@ -29,7 +31,8 @@ function SetResult({ set, service }) {
   return (
     <div className="pi-set">
       <div className="pi-set__head"><b>{set.title}</b><span className="pi-muted">valmis {done} / 2 hindajat · {status === 'revealed' ? 'avatud' : 'pime'}</span>
-        {status === 'open' && done === 2 ? <button type="button" className="pi-btn" onClick={async () => { await service.reveal(set.id); setStatus('revealed'); }}>Ava hinnangud</button> : null}</div>
+        {status === 'open' && done === 2 ? <button type="button" className="pi-btn" onClick={async () => { await service.reveal(set.id); setStatus('revealed'); }}>Ava hinnangud</button> : null}
+        {status === 'revealed' ? <button type="button" className="pi-link" onClick={() => removeClips(service, set.id)}>Kustuta klipid</button> : null}</div>
       <div className="pi-tiles is-three">
         <div className="pi-tile is-blue"><span>Hindaja A = B</span><b>{fmt(ab)}</b><small>„Ei saa hinnata” välja: {ab.unrated}</small></div>
         <div className="pi-tile"><span>Tunni õpetaja = A</span><b>{fmt(ta)}</b></div>

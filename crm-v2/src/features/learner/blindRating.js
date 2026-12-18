@@ -55,3 +55,6 @@ export function agreement(a = {}, b = {}, codes = []) {
 
 /** the codes where the two raters differ (both rated something) */
 export const disagreements = (a = {}, b = {}, codes = []) => codes.filter((c) => a[c] && b[c] && a[c] !== b[c]);
+
+/** the words of the deletion question (owner 2026-12-18: clips go after the pilot, ratings stay) */
+export const clipsQuestion = (n) => `Kustutan ${n} ${n === 1 ? 'klipi' : 'klippi'} jäädavalt. Hinnangud ja kokkuvõte jäävad alles.`;

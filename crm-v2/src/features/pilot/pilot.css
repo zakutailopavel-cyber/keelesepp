@@ -54,3 +54,4 @@
 .pi-mark.is-on { background: var(--pi-blue); border-color: var(--pi-blue); color: #fff; }
 .pi-mark.is-on small { color: #dfe4ff; }
 @media (max-width: 760px) { .pi-tiles, .pi-tiles.is-three { grid-template-columns: 1fr 1fr; } }
+.pi-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }

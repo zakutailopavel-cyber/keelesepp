@@ -60,3 +60,25 @@ describe('BlindRatingPage', () => {
     await waitFor(() => expect(service.saveRating).toHaveBeenCalledWith('set1', 'r1', { marks: { 'V-01': 'hint' }, doneAt: '' }));
   });
 });
+
+describe('clips go after the pilot (owner 2026-12-18)', () => {
+  it('„Lõpeta piloot” asks with the number and deletes every set’s clips; ratings stay', async () => {
+    const ratings = { list: async () => [{ id: 's1', items: [] }, { id: 's2', items: [] }], clipCodes: async (id) => (id === 's1' ? ['V-01', 'V-02'] : ['V-01']),
+      removeClips: vi.fn(async () => {}), ratings: async () => [], key: async () => null };
+    const s = services({ ratings });
+    const confirm = vi.fn(async () => true);
+    render(<PilotPage services={s} confirm={confirm} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Lõpeta piloot' }));
+    await waitFor(() => expect(ratings.removeClips).toHaveBeenCalledTimes(2));
+    expect(confirm.mock.calls[0][0]).toMatch(/Kustutan 3 klippi jäädavalt/);
+    expect(s.pilots.update).toHaveBeenCalledWith('p1', expect.objectContaining({ status: 'done' }));
+  });
+
+  it('nothing is deleted when the admin cancels', async () => {
+    const service = { clipCodes: async () => ['V-01'], removeClips: vi.fn() };
+    const { removeClips } = await import('./ratingClips.js');
+    expect(await removeClips(service, 's1', async () => false)).toBe(0);
+    expect(service.removeClips).not.toHaveBeenCalled();
+    expect(await removeClips(service, 's1', async (text) => text === 'Kustutan 1 klipi jäädavalt. Hinnangud ja kokkuvõte jäävad alles.')).toBe(1);
+  });
+});
