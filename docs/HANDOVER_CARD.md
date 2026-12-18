@@ -31,7 +31,7 @@ kaart Profiili ülemises plokis „Järgmine tund” (eesmärkide kõrval).
 last{date, said, correct, help}, hints[≤3], situation{prompt, expect}, status (draft|confirmed), expiresAt (timestamp:
 tunnipäev + 2 ööpäeva UTC), result{help, reason, noModel, newSituation, said, at, byUid, byName} | null, enough,
 syncedAt, createdByUid, createdByName, createdAt, updatedAt`. Salvestise id-d ega aega kaardis **ei ole** (Astra:
-Firestore annab dokumendi tervikuna) — ▶ jääb oma õpetajale eesmärgi kaudu.
+Firestore annab dokumendi tervikuna); heli tuleb funktsiooni kaudu, vt „Heli asendajale”.
 
 Tulemus eesmärgile: kui admin või kaardi õpetaja avab Profiili, `handoverCheckPatch` lisab eesmärgi `checks[]`-i ühe
 märke `lesson: handover:<id>`, `by: substitute`, **asendaja enda aja ja nimega**; teist korda ei lisa. Järgmine
@@ -52,6 +52,31 @@ Emulaatori test: `functions/handover-cards-rules-emulator.integration.js` (`npm 
 Reeglid vajavad **deploy'd enne release'i** (omanik / koordinaator), kirje `DEPLOY_LEDGER.md`-sse. Kuni deploy'ni:
 Profiilis plokk näitab „Kaarti pole” ja salvestamine annab vea; asendaja ei näe midagi.
 
+## Heli asendajale — „▶ Kuula viimast katset (20 s)” (omanik 18.12.2026)
+
+- **Mis:** õpilase **viimased ~20 s kõnet** tema viimases salvestatud tunnis, **ainult õpilase hääl** (Live/Meet: õpilase
+  rada; klassitund: `room` rada, ainult read, mille kõnelejaks eraldus `student`; kui `speakerConfidence` on `low`/`none`,
+  klippi ei tehta). Read lõpust tagasi: õpilase rida,
+  tunni keel (mitte `ru`/`english`), ≥ 3 sõna; sõnade ajad (`wordMs`) kitsendavad tükki; tükid liidetakse üheks failiks
+  (16 kHz mono AAC, ~60–90 KB). See on viimane kõnekatse, **mitte** tingimata eesmärgi lause (eesmärgil pole ajatemplit).
+- **Kus lõigatakse:** kooli Mac, `tools/lesson-transcriber/studentClip.js` (+ `clipWork` `index.js`-is): pärast tunni
+  transkriptsiooni ja kord tunnis, iga õpilase uuemad tunnid ilma klipita, ≤ 3 korraga. Fail
+  `lessonRecordings/{recordingId}/student-clip.m4a`, salvestisel `studentClip { path, ms, fromMs, toMs, pieces, at, version }`
+  või `{ none: true }` (õpilase kõnet liiga vähe / viga). Vanad tunnid (≤ 60 päeva) lõigatakse samamoodi tagantjärele.
+- **Kuidas jõuab kaardile:** `functions/handover-clip-api.js` (`handoverClipApi`, POST `{ cardId }` + ID-token). Funktsioon
+  kontrollib **iga kord** (`handover-clip-core.js mayHear`, sama mis `firestore.rules hcSub`): admin / kaardi õpetajad
+  alati; asendaja ainult siis, kui kaart on `confirmed`, `forTeacherUid == uid`, `now < expiresAt` ja
+  `schedule/{scheduleId}.teacherUid == uid`. Siis võtab õpilase uusima salvestise, millel on `studentClip.path` ja heli pole
+  kustutatud, ning **saadab faili ise** (`audio/mp4`, `Cache-Control: private, no-store`); püsilinki ega signed URL-i ei
+  anta, `storage.rules`-i ei muudetud. Klipi puudumisel 204 → kaardil „Salvestust pole”.
+- **Kaardil:** `HandoverClip.jsx` samm 2 „Viimati” all; heli laaditakse alles nupule vajutades (blob, vabastatakse lehelt
+  lahkudes). Ka admin/oma õpetaja eelvaates („Vaata, nagu asendaja näeb”, salvestatud kaart). Õpilane ja vanem ei näe
+  (funktsioon lubab ainult admin/õpetaja kontosid).
+- **Säilitamine:** klipp on tunni heli kaustas → 60 päeva kustutus (`deleteOldAudio`, `audioDeletedAt`) võtab ka selle;
+  funktsioon ei anna üle 60 päeva vana ega kustutatud heli.
+- **Deploy enne release'i:** functions (`handoverClipApi`) ja Maci transkribeerija taaskäivitus uue koodiga
+  (`install-mac.sh` pärast `git pull`). Enne seda nupp annab vea / „Salvestust pole”. Reegleid ei muudetud.
+
 ## Piirangud
 
 - Kaardi õpetaja näeb asendustundi Profiilis ainult siis, kui ta loeb seda kalendri kirjet; tavaliselt koostab kaardi admin.
@@ -63,4 +88,4 @@ Profiilis plokk näitab „Kaarti pole” ja salvestamine annab vea; asendaja ei
 
 Asendustunni tulemus läheb piloodi kokkuvõttesse (`/piloot`, „Asendustunnis”, „kaart piisas”). Pimehindamise klipid
 (õpilase hääl) kustutatakse pärast pilooti — vt `docs/PEDAGOGY_PILOT.md` ja `docs/PILOT_EVALUATION_PROTOCOL.md` §7a.
-Üleandmiskaardis endas heli pole.
+Üleandmiskaardi heli (20 s) on eraldi klipp tunni heli kaustas ja kustub 60 päevaga (vt „Heli asendajale”).

@@ -54,7 +54,7 @@ function Editor({ draft, goals, onSave, onCancel }) {
         <button type="button" className="hc-btn is-main" disabled={Boolean(busy)} onClick={() => save('confirmed')}>Kinnita kaart</button>
         <button type="button" className="hc-btn is-quiet" onClick={onCancel}>Loobu</button>
       </div>
-      {preview ? <HandoverCardView card={card} /> : null}
+      {preview ? <HandoverCardView card={card} cardId={card.id || ''} /> : null}
     </div>
   );
 }
