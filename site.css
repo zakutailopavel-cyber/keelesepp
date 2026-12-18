@@ -615,7 +615,7 @@ html[lang=ru] .hero h1{margin-bottom:38px}
 @media(min-width:961px){.hero-c h1{font-size:clamp(44px,4.4vw,62px)}.hc-copy{padding:32px 36px}.hc-photos{min-height:0}.hc-teach small{line-height:1.35}.hc-teach{gap:10px;padding:18px}}
 .hero-c .wrap.hc-trywrap{display:block}
 
-/* 2026-12-18: chat demo sits to the right of the 30-second task (owner) */
-.hero-c .wrap.hc-trywrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
-.hc-chat{position:relative;right:auto;bottom:auto;width:auto;margin:18px 0 0;box-shadow:0 5px 0 var(--ink)}
-@media(max-width:960px){.hero-c .wrap.hc-trywrap{grid-template-columns:1fr;gap:0}.hc-chat{margin:14px 0 0}}
+/* 2026-12-18: chat demo in the hero, in place of the small picture and the teachers card (owner) */
+.hc-photos .hc-chat{position:relative;right:auto;bottom:auto;width:auto;margin:0;grid-row:span 2;display:flex;flex-direction:column;box-shadow:8px 8px 0 var(--blue)}
+.hc-photos .hc-chat .msgs{flex:1;max-height:none;min-height:180px}
+@media(max-width:960px){.hc-photos .hc-chat{grid-column:span 2;grid-row:auto;margin:0 8px 8px 0}.hc-photos .hc-chat .msgs{max-height:300px}}

@@ -9,6 +9,16 @@
 
 
 
+
+## 2026-12-18 — Avaleht: vestlusdemo hero paremasse veergu (agent/site-chat-hero)
+
+- **Muudatus (omaniku täpsustus):** vestlusdemo „Proovi kohe” asendab hero paremas veerus väikese pildi ja kaardi „Meie õpetajad”. `.hc-photos .hc-chat` võtab mõlemad read.
+  - 30-sekundiline ülesanne on jälle kogu laiuses.
+  - Muudetud nii ET kui RU leht.
+  - Telefonis on demo suure pildi all.
+- **Kontroll:** 1400 px ja 375 px; vigu ei ole; horisontaalset kerimist ei ole.
+- **Avaldamine:** Vercel CLI.
+
 ## 2026-12-18 — Avaleht: vestlusdemo 30-sekundilise ülesande kõrvale (agent/site-chat-right)
 
 - **Mis muutus:** omaniku palvel on vestlusdemo „Proovi kohe” tagasi. Nüüd ilma pildi ja kleebiseta, paremal pool `#proovi-kohe` ülesannet (`.hc-trywrap` grid, 360 px).
