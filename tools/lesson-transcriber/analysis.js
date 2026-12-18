@@ -24,7 +24,9 @@
 //    topics counted from the errors (word order, cases after a verb, verb forms…) and „raske” starts with them, so
 //    the advice is about this learner's real errors, not general words (owner 2026-10-11)
 const ANALYSIS_VERSION = 7;
-const MAX_SENTENCES = 60;
+// 2026-12-18 (ASR audit): 60 cut a long B1 lesson after ~40 minutes (5 of 105 lessons); 200 covers a 90-minute lesson.
+// The GEC model is local (one call ≈ 1–2 s at night), the second look reads the errors, not the sentences.
+const MAX_SENTENCES = 200;
 const MAX_TRANSCRIPT_CHARS = 60000;
 
 const CYRILLIC = /[а-яё]/i;
@@ -54,13 +56,19 @@ function isFormList(text) {
 // at least two words, at most MAX_SENTENCES; `unsure` when the line had words the transcriber was unsure of
 // with the EKI level vocabularies (`forms`): misheard Estonian has several words that do not exist („Ja tolge need
 // pisud”); a learner's real error usually has one („Olulik näitaja”), so at most one unknown word is allowed
-function knownEnough(text, forms) {
-  if (!forms) return true;
+// 2026-12-18 (ASR audit): two or more unknown words is also how a weak learner (A1/A2) speaks, so dropping those
+// sentences hid exactly the weakest learners' errors. Now: ≤ 1 unknown word → 'ok'; more, but at most half of the
+// words → 'unsure' (judged, the error goes to „kontrolli salvestisest”, not counted, not in homework/Harjuta);
+// more than half unknown → 'no' (mostly words that do not exist: the recogniser's guess, not judged).
+function vocabularyCheck(text, forms) {
+  if (!forms) return 'ok';
   const list = letterWords(text).filter((w) => w.length > 1);
-  if (!list.length) return false;
+  if (!list.length) return 'no';
   const unknown = list.filter((w) => !wordLevel(w, forms)).length;
-  return unknown <= 1 && unknown / list.length <= 0.5;
+  if (unknown / list.length > 0.5) return 'no';
+  return unknown <= 1 ? 'ok' : 'unsure';
 }
+const knownEnough = (text, forms) => vocabularyCheck(text, forms) === 'ok';
 
 // word overlap of two sentences (0…1, of the shorter one), for echoes and self-corrections
 const bag = (s) => plain(s).split(' ').filter(Boolean);
@@ -118,10 +126,12 @@ function rawLearnerSentences(transcript = [], lang = 'et', forms = null, isRead 
       const text = sentence.trim();
       if (words(text).length < 2 || CYRILLIC.test(text) || !/\p{L}/u.test(text)) continue;
       if (unsure > 1 && unsure / words(text).length > UNSURE_SHARE) continue;
-      if (lang === 'et' && (!looksEstonian(text) || isFormList(text) || !knownEnough(text, forms))) continue;
+      const vocab = lang === 'et' ? vocabularyCheck(text, forms) : 'ok';
+      if (lang === 'et' && (!looksEstonian(text) || isFormList(text) || vocab === 'no')) continue;
       if (isRead && isRead(text)) continue;
       // the Estonian part of a mixed phrase (lib.js estonianRuns, 2026-12-18) is a second model's reading: always „kontrolli”
-      out.push({ startMs: line.startMs, text, unsure: unsure > 0 || line.mixed === true });
+      // a teacher-corrected line (transcriptCorrections, accuracy.js applyCorrections) is ground truth: never „kontrolli”
+      out.push({ startMs: line.startMs, text, unsure: line.corrected === true ? false : (unsure > 0 || line.mixed === true || vocab === 'unsure') });
       if (out.length >= MAX_SENTENCES * 2) return out;
     }
   }
@@ -737,6 +747,6 @@ function applyReview(errors = [], reviewed = [], verdicts = new Map()) {
   return { errors: kept, dropped, doubtful };
 }
 
-module.exports = { reviewPrompt, parseReview, applyReview,
+module.exports = { reviewPrompt, vocabularyCheck, knownEnough, MAX_SENTENCES, parseReview, applyReview,
   FEEDBACK_MIN, feedbackPair, dismissedPairs, isDismissed,
   looksEstonian, isFormList, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, petPractice, practiceProblem, changedSpan, visibleFrom, errorKey, TOPIC_RULE, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, recastHolds, isCorrection, judgeCorrection, errorKind, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, summaryComplete, askSummary, jsonOf, jsonRequest, needsAnalysis, failedAnalysisUpdate };
