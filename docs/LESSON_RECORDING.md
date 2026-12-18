@@ -781,7 +781,7 @@ viga” / „Viga” 0 times in a month. The loop:
 1. **Correct a line** (CRM UI — **mockup only**, waits for the owner's OK: ▶ plays one transcript line, ✎ edits it,
    „Rida oli müra” empties it; mockup in the owner's shared folder `accuracy/`). The document is
    `transcriptCorrections/{recordingId}_{lineIdx}` (`lineIdx` = index in that part's own `transcript` array), built by
-   `crm-v2/src/features/lesson-recording/transcriptCorrection.js correctionEntry` exactly as the rules accept it.
+   `crm-v2/src/features/lesson-recording/transcriptCorrection.js correctionEntry` (for the future function that writes it).
 2. **The analysis uses it** (`tools/lesson-transcriber/accuracy.js applyCorrections`, `index.js lessonCorrections`):
    when a lesson is analysed, the Mac reads its parts' corrections (one `in` query) and puts the corrected text in place
    of the recogniser's — only while the stored line still has the text that was corrected (a re-transcription changes
@@ -821,11 +821,10 @@ viga” / „Viga” 0 times in a month. The loop:
   `errorReview` (map, ≤ 300 keys), in any status.
 - `transcriptCorrections/{recordingId}_{lineIdx}` (2026-12-18, „Täpsus”): `{ recordingId, lineIdx (int 0…5000),
   startMs, speaker ('' | student | teacher), lang ('' | et | ru | en), original (≤ 2000), corrected (≤ 2000, '' = noise),
-  level (≤ 10), teacherUid, byUid, byName, at, undoneAt? }`. Rules: the recording must exist and `teacherUid` must be
-  its teacher; create/update by staff with their own `byUid`, a teacher only for own recordings (admin any); the id must
-  be `recordingId + '_' + lineIdx`; read by admins and by the teacher whose `teacherUid` it is (query by `teacherUid`);
-  undo = `undoneAt`, delete admin only; students and parents no access. Read by the Mac (analysis) and
-  `accuracy-report.js`. Tests: `functions/lesson-recording-emulator.integration.js` („transcriptCorrections”).
+  level (≤ 10), teacherUid, byUid, byName, at, undoneAt? }`. No client rule: firestore.rules is at the compiled-size limit (with a rule it measured 256 782 B > 256 000 B in
+  rules-size-probe-c1939a, 2026-12-18), so the collection is Admin SDK only; the line-edit UI will write through a
+  staff function that checks: the recording's teacher or an admin, own `byUid`, id = `recordingId + '_' + lineIdx`.
+  Students and parents never. Read by the Mac (analysis) and `accuracy-report.js`.
 - `analyzerFeedback/{recordingId}_{key}`: `{ said, corrected, kind, source, reason, lang, recordingId, byUid, byName,
   at }`, written in the same batch as the mark; created by the recording's teacher or an admin with their own uid;
   read by admins only (and the worker); deleted on undo (author, the recording's teacher or an admin; deleting a

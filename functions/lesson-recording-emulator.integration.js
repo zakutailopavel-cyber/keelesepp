@@ -248,42 +248,6 @@ test('„Pole viga”: the recording teacher or an admin marks errors; the Mac c
   assert.equal(await del(teacher, 'inv-pv_1_enone'), 200, 'undo of a copy already gone');
 });
 
-// Transcript line corrections (ASR audit 2026-12-18): staff only, the recording's teacher or an admin, own uid,
-// id = {recordingId}_{lineIdx}, teacherUid = the recording's teacher; a teacher reads only their lessons' corrections.
-test('transcriptCorrections: the recording teacher or an admin corrects a line; students and other teachers cannot', async () => {
-  if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT });
-  const db = admin.firestore();
-  const teacher = await account('teacher');
-  const other = await account('teacher');
-  const boss = await account('admin');
-  const learner = await account('student');
-  const parent = await account('parent');
-  await db.doc('lessonRecordings/inv-tc_1').set({ invitationId: 'inv-tc', teacherUid: teacher.uid, studentId: 'st-tc', studentUid: learner.uid, status: 'done', transcript: [{ speaker: 'student', text: 'Ma lähen pood.' }] });
-  const fix = (who, extra = {}) => ({ recordingId: 'inv-tc_1', lineIdx: 0, startMs: 1200, speaker: 'student', lang: 'et', original: 'Ma lähen pood.', corrected: 'Ma lähen poodi.', level: 'A2', teacherUid: teacher.uid, byUid: who.uid, byName: 'Kati', at: '2026-12-18T10:00:00Z', ...extra });
-  const put = async (who, id, data) => (await fetch(`${base}/transcriptCorrections?documentId=${encodeURIComponent(id)}`, { method: 'POST', headers: { Authorization: `Bearer ${who.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fields(data) }) })).status;
-  const upd = async (who, id, data) => (await fetch(`${base}/transcriptCorrections/${id}`, { method: 'PATCH', headers: { Authorization: `Bearer ${who.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: fields(data) }) })).status;
-  const get = async (who, id) => (await fetch(`${base}/transcriptCorrections/${id}`, { headers: { Authorization: `Bearer ${who.token}` } })).status;
-  const del = async (who, id) => (await fetch(`${base}/transcriptCorrections/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${who.token}` } })).status;
-  assert.equal(await put(teacher, 'inv-tc_1_0', fix(teacher)), 200, 'the recording teacher');
-  assert.equal(await put(teacher, 'inv-tc_1_1', fix(teacher)), 403, 'the id is {recordingId}_{lineIdx}');
-  assert.equal(await put(teacher, 'inv-tc_1_2', fix(teacher, { lineIdx: 2, corrected: '' })), 200, 'an empty correction: the line was noise');
-  assert.equal(await put(other, 'inv-tc_1_3', fix(other, { lineIdx: 3 })), 403, 'not another teacher');
-  assert.equal(await put(other, 'inv-tc_1_4', fix(other, { lineIdx: 4, teacherUid: other.uid })), 403, 'not by claiming to be the teacher');
-  assert.equal(await put(teacher, 'inv-tc_1_5', fix(other, { lineIdx: 5 })), 403, 'own uid only');
-  assert.equal(await put(learner, 'inv-tc_1_6', fix(learner, { lineIdx: 6 })), 403, 'not the student');
-  assert.equal(await put(parent, 'inv-tc_1_7', fix(parent, { lineIdx: 7 })), 403, 'not a parent');
-  assert.equal(await put(teacher, 'inv-tc_1_8', fix(teacher, { lineIdx: 8, audio: 'x' })), 403, 'no other fields');
-  assert.equal(await put(teacher, 'nope_1_0', fix(teacher, { recordingId: 'nope_1' })), 403, 'the recording must exist');
-  assert.equal(await put(boss, 'inv-tc_1_9', fix(boss, { lineIdx: 9 })), 200, 'an admin');
-  assert.equal(await upd(teacher, 'inv-tc_1_0', fix(teacher, { undoneAt: '2026-12-18T11:00:00Z' })), 200, 'undo keeps the document');
-  assert.equal(await get(teacher, 'inv-tc_1_0'), 200, 'the teacher reads own lesson\'s corrections');
-  assert.equal(await get(other, 'inv-tc_1_0'), 403);
-  assert.equal(await get(learner, 'inv-tc_1_0'), 403);
-  assert.equal(await get(boss, 'inv-tc_1_0'), 200);
-  assert.equal(await del(teacher, 'inv-tc_1_0'), 403, 'only an admin deletes');
-  assert.equal(await del(boss, 'inv-tc_1_0'), 200);
-});
-
 // „Harjutusse lähevad” (owner 2026-12-09): the admin or the lesson's teacher turns a sentence off/on in `hidden`;
 // the value is { byUid: own uid, at: serverTimestamp() }, nothing else in the document changes, ≤ 10 keys.
 test('petLessonStats: only the lesson teacher or an admin changes `hidden`, nothing else', async () => {

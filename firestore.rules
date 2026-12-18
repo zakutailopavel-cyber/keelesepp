@@ -1712,43 +1712,6 @@ service cloud.firestore {
       allow delete: if isAdmin() || (isStaff() && (resource == null || resource.data.byUid == uid() || teachesRecording(resource.data.recordingId)));
     }
 
-    match /transcriptCorrections/{correctionId} {
-      // A teacher's correction of one transcript line (ASR audit 2026-12-18, docs/LESSON_RECORDING.md „Täpsus”):
-      // id `{recordingId}_{lineIdx}`; `original` is the recogniser's text, `corrected` the teacher's (empty = the line
-      // was noise). Ground truth for the analysis (the Mac reads it with the Admin SDK) and for the accuracy report.
-      // Staff only: the recording's teacher or an admin writes with their own uid; `teacherUid` must be the recording's
-      // teacher, so a teacher reads (and queries by teacherUid) only their own lessons' corrections. An undo sets
-      // `undoneAt` (the correction stays for the audit); only an admin deletes. Students and parents have no access.
-      function recordingTeacher(recordingId) {
-        return get(/databases/$(database)/documents/lessonRecordings/$(recordingId)).data.teacherUid;
-      }
-      function transcriptCorrectionValid(data) {
-        return data.keys().hasOnly(['recordingId', 'lineIdx', 'startMs', 'speaker', 'lang', 'original', 'corrected', 'level', 'teacherUid', 'byUid', 'byName', 'at', 'undoneAt'])
-          && data.keys().hasAll(['recordingId', 'lineIdx', 'original', 'corrected', 'teacherUid', 'byUid', 'at'])
-          && data.byUid == uid()
-          && data.recordingId is string && data.recordingId.size() > 0 && data.recordingId.size() <= 200
-          && data.lineIdx is int && data.lineIdx >= 0 && data.lineIdx <= 5000
-          && correctionId == data.recordingId + '_' + string(data.lineIdx)
-          && data.original is string && data.original.size() <= 2000
-          && data.corrected is string && data.corrected.size() <= 2000
-          && data.get('startMs', 0) is number
-          && data.get('speaker', '') in ['', 'student', 'teacher']
-          && data.get('lang', '') in ['', 'et', 'ru', 'en']
-          && data.get('level', '') is string && data.get('level', '').size() <= 10
-          && data.get('byName', '') is string && data.get('byName', '').size() <= 160
-          && data.at is string && data.at.size() <= 40
-          && data.get('undoneAt', '') is string && data.get('undoneAt', '').size() <= 40
-          && exists(/databases/$(database)/documents/lessonRecordings/$(data.recordingId))
-          && data.teacherUid == recordingTeacher(data.recordingId);
-      }
-
-      allow read: if isAdmin() || (isStaff() && resource.data.teacherUid == uid());
-      allow create, update: if isStaff()
-        && transcriptCorrectionValid(request.resource.data)
-        && (isAdmin() || request.resource.data.teacherUid == uid());
-      allow delete: if isAdmin();
-    }
-
     match /lessonMoments/{momentId} {
       // „Hetk” (Live Classroom, owner 2026-11-04): the teacher's marks of moments in a lesson, with the offset in the
       // running recording (`atMs`, null without one) and the clock time. The lesson's teacher (the invitation's
