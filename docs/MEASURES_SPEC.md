@@ -165,8 +165,11 @@ fluencyView.js`) берёт `analysis.profile.fluency` из уже прочит�
 
 **Что видит учитель.** Блок «Kõne sujuvus» под «Sõnavararatas»: 4 плитки — Kõnetempo (`artRate`), Ilma peatumata
 (`mlr`), Peatub lause keskel (`midPer100`, меньше — лучше), Laused ilma veata (`efc`); у каждой подпись без терминов и
-стрелка со словами («räägib kiiremini», «peatub harvem», «sama», «vähe andmeid»). Хорошая сторона — синяя плитка,
-плохая — чёрная рамка, без красного. Числа и остальные меры (`speechRate`, `endPer100`, `pauseMeanMs`, `mattr`,
+стрелка со словами («muutus: räägib kiiremini», «muutus: peatub harvem», «sama», «vähe andmeid»). С 2026-12-18
+(Astra) плитки нейтральные, без «хорошо/плохо»: более медленный ответ на сложную задачу может быть успехом. Стрелка
+только если в каждом из двух окон ≥ 2 уроков с этой мерой (`MIN_LESSONS`), иначе «vähe andmeid». Под «Laused ilma
+veata» — охват: «hinnatud N osalauset M-st (viimased 4 näd.)» (сумма `judged` / `clauses` уроков окна с `efc`), потому
+что клаузы с неуверенным словом ASR не оцениваются и «ошибок не найдено» без охвата вводит в заблуждение. Числа и остальные меры (`speechRate`, `endPer100`, `pauseMeanMs`, `mattr`,
 `subShare`, `coverage`, недели) — только админу. A1/A2: предупреждение, что смотреть направление, а не значение.
 Ученик и семья блок не видят.
 

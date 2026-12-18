@@ -28,6 +28,7 @@ def test_counts_lessons_last_date_and_unsure():
     assert by['haigla']['l'] == 'A2'
     assert 'pilet' not in by and {'w': 'pilet', 's': 'REIS'} in w['unsure']
     assert w['lessons'] == 2 and w['from'] == '2026-11-01' and w['to'] == '2026-12-10'
+    assert w['lessonDates'] == ['2026-11-01', '2026-12-10']
 
 
 def test_read_aloud_sentence_is_left_out():

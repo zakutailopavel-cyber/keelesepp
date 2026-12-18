@@ -61,8 +61,8 @@ const daysBetween = (from, to) => {
 export const WARMUP_DAYS = 28;
 const mondayOf = (day) => { const t = new Date(`${day}T00:00:00Z`); return shiftDay(day, -((t.getUTCDay() + 6) % 7)); };
 // an intent from the bank is a guess (speech recognition + a model) until a teacher confirms it: unconfirmed ones only
-// ask the teacher to check and weigh 1 in the next-sector choice, confirmed ones 3
-export const intentWeight = (it) => (it?.confirmed ? 3 : 1);
+// ask the teacher to check („Kontrolli”) and weigh 0 in the next-sector choice, confirmed ones 3 (Astra 2026-12-18)
+export const intentWeight = (it) => (it?.confirmed ? 3 : 0);
 
 // one word's weight: more lessons count more (up to 3), a word not said for RECENT_DAYS before the window's end counts 0.6
 export const wordWeight = (w) => (0.5 + 0.5 * Math.min(w.n || 0, 3) / 3) * (w.days <= RECENT_DAYS ? 1 : 0.6);
@@ -71,7 +71,7 @@ export const wordWeight = (w) => (0.5 + 0.5 * Math.min(w.n || 0, 3) / 3) * (w.da
  * doc → { sectors: [{ key, name, harno, words, old, recent, passive, unsure, intents, cells: {A2…C1, OUT}, sat: {…},
  * score, last, state }], next, general, noTopicIntents, coverage, lessons, from, to } or null without words.
  * state: 'none' (no word), 'thin' (< 5 words or none in RECENT_DAYS), 'ok'. next = the sector most in need: lowest
- * score, an intent counts −1 (unconfirmed, „kontrolli”) or −3 (confirmed by a teacher).
+ * score, a confirmed intent counts −3; an unconfirmed one („kontrolli”) does not move the choice.
  */
 export function vocabWheelView(doc, now = new Date(), windowKey = 'all', { states = null } = {}) {
   // `states` (vocabWheelCare.intentStates): the teacher's answers — set-aside intents disappear, closed ones weigh 0
@@ -114,6 +114,9 @@ export function vocabWheelView(doc, now = new Date(), windowKey = 'all', { state
   });
   const need = (b) => b.score - b.intents.reduce((a, it) => a + weightOf(it), 0);
   const next = [...sectors].sort((a, c) => need(a) - need(c))[0];
+  // what the counted span holds: lessons (document v4 `lessonDates`, one date per lesson) and calendar days
+  const growDays = growFrom && growFrom <= range[1] ? daysBetween(growFrom, range[1]) + 1 : 0;
+  const growLessons = Array.isArray(doc.lessonDates) && growDays ? doc.lessonDates.filter((d) => inGrowth(String(d).slice(0, 10))).length : null;
   const growth = sectors.filter((b) => b.grown.length).map((b) => ({ key: b.key, name: b.name, count: b.grown.length }))
     .sort((a, c) => c.count - a.count);
   // weekly bars from the same words as the growth line: one bar per calendar week of the counted span (zeros too)
@@ -125,7 +128,7 @@ export function vocabWheelView(doc, now = new Date(), windowKey = 'all', { state
   }
   return {
     sectors, next, window: windowKey, range, growth, grownTotal: growth.reduce((a, g) => a + g.count, 0), weeks,
-    growFrom, growthOpen: Boolean(growFrom) && growFrom <= range[1],
+    growFrom, growthOpen: Boolean(growFrom) && growFrom <= range[1], growDays, growLessons,
     activeTopic: sectors.reduce((a, b) => a + b.active.length, 0),
     general: doc.general || 0, noTopicIntents: intents.filter((i) => !by[i.s]).length,
     coverage: doc.coverage || {}, lessons: doc.lessons || 0, from: doc.from || '', to: doc.to || '', updatedAt: doc.updatedAt || '',
@@ -142,6 +145,19 @@ export function growthLine(view, max = 3) {
   if (!view.grownTotal) return `Uusi korduvaid teemasõnu selles vahemikus pole${from}.`;
   const parts = view.growth.slice(0, max).map((g) => `${g.name} +${g.count}`);
   return `+${view.grownTotal} uut korduvat teemasõna${from}: ${parts.join(', ')}${view.growth.length > max ? ' …' : '.'}`;
+}
+
+// „5 tundi, 22 päeva” — what a window's growth was counted over (after the warm-up); lessons only from v4 documents
+export function spanText(view) {
+  if (!view?.growthOpen) return 'soojendus';
+  const n = view.growLessons;
+  return `${n === null || n === undefined ? '' : `${n} ${n === 1 ? 'tund' : 'tundi'}, `}${view.growDays} ${view.growDays === 1 ? 'päev' : 'päeva'}`;
+}
+
+/** „Arvestatud: viimased 4 näd. 5 tundi, 22 päeva · eelmised 4 näd. 3 tundi, 28 päeva.” — both windows of the comparison */
+export function spansLine(last4, prev4) {
+  if (!last4 || !prev4) return '';
+  return `Arvestatud: viimased 4 näd. ${spanText(last4)} · eelmised 4 näd. ${spanText(prev4)}.`;
 }
 
 // one line for „Enne tundi”: the sector to bring into the next lesson

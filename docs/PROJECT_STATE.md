@@ -1,3 +1,14 @@
+## 2026-12-18 — Astra kiirparandused: ratta teema valik, sujuvuse nooled, „Vali samm käsitsi” (agent/astra-quickfix-1218)
+
+- **Main:** `8016315` (18.12.2026). Haru `agent/astra-quickfix-1218`, PR vt GitHub. Alus: Astra arvustus 18.12 (väljaspool repot), enne seminari 19.12. Kõik kolm märkust kontrolliti koodis ja leidsid kinnitust.
+- **Sõnavararatas:** kinnitamata oletus kaalub teema valikul 0 (enne 1), kinnitatud 3 (`stateWeight`, `intentWeight`) — neli oletust ühes teemas ei kaalu enam üles üht kinnitatud vajadust teises. „Kinnista” ja järgmine teema valitakse kinnitatud vajaduste, siis sõnade järgi; oletus on ainult plokis „Raskused — kinnita või jäta kõrvale”. Kasvurea all: „Arvestatud: viimased 4 näd. N tundi, D päeva · eelmised 4 näd. …” (`spansLine`). `vocab_wheel.py` kirjutab dokumenti `lessonDates` (üks kuupäev tunni kohta); vanas dokumendis seda pole → näidatakse ainult päevi kuni öise värskenduseni.
+- **Kõne sujuvus:** nool ainult siis, kui mõlemas aknas on näitajaga ≥ 2 tundi (`MIN_LESSONS`), muidu „vähe andmeid”; silt „muutus: …”, plaatidel pole enam hea/halb tooni; „Laused ilma veata” all katvus „hinnatud N osalauset M-st”. `fluency.py` ei muutunud (`judged` / `clauses` olid juba olemas).
+- **Praegu:** `useFollowFocus` tagastab `{ pickByHand }`: kui esile tõstetud ülesandel pole üheselt sammu (`stepForFocus` = −1, tüüpiline V7), jääb samm paigale ja „Praegu” näitab „… Vali samm käsitsi.” kuni samm vahetub. `stepForFocus` ise oli juba ühene (mitu vastet → −1), seda ei muudetud.
+- **Failid:** `crm-v2/src/features/learner/{vocabWheel.js, vocabWheelCare.js, VocabWheelBlock.jsx, fluencyView.js, FluencyBlock.jsx}` + testid, `live-classroom/{useLessonPlan.js, NowPanel.jsx, LiveRoom.jsx, liveTimerJoin.test.jsx}`, `tools/lesson-transcriber/{vocab_wheel.py, test_vocab_wheel.py}`, `docs/VOCAB_WHEEL.md` §10, `docs/MEASURES_SPEC.md` §9, `ARCHITECTURE.md`. Uusi kollektsioone ega Firestore'i reegleid pole (`learnerVocabWheel` kirjutab ainult Admin SDK).
+- **Kontroll:** `npx vitest run src/features/learner src/features/live-classroom` 525/525; eslint muudetud failides 0 viga/hoiatust; `test_vocab_wheel.py` 8/8 (venv-i pythoniga, pytest puudub). Brauseris pole vaadatud.
+- **Piirangud:** sujuvuse nooli on praegu vähe (aegadega tunde alles 19.12-st) — enamasti „vähe andmeid”, see on õige. Grupitoas „Praegu” vahekaarti pole.
+- **Järgmine ohutu samm:** pärast liitmist öine ratta käivitus üks kord (`launchctl kickstart … ee.keelesepp.vocabwheel`), siis vaadata, et kasvurea all on tunnid ja päevad.
+
 ## 2026-12-18 — Tunni kell käivitub õpilase liitumisel, „Praegu” järgib esile tõstetud ülesannet (agent/live-timer-join)
 
 - **Main:** `1350e7b` (18.12.2026). Haru `agent/live-timer-join`, PR vt allpool. Omaniku kaebus: „таймер странно работает, считает все задания разом … правильнее запускать, когда ученик подключился”; lisaks: „пункт должен показываться именно то, что учитель сейчас выделил”.

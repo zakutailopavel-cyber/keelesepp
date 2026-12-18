@@ -23,7 +23,7 @@ from pathlib import Path
 import profile as P
 
 VERSION = 4   # 4: fixed phrases as words, intents carry a stable `id`, the full sentence `et` and the short `word`;
-# 2: dates `d`, weeks, active words; 3: `d` = one date per lesson, weeks count topic words once a week
+# (+ `lessonDates` 2026-12-18, one per lesson, for the window counts) 2: dates `d`, weeks, active words; 3: `d` = one date per lesson, weeks count topic words once a week
 HERE = Path(__file__).resolve().parent
 CONTENT = ('S', 'V', 'A', 'D')
 MAX_WORDS = 600         # sectored words kept in the document (the most used first); the rest only counted
@@ -214,6 +214,7 @@ def wheel(data, levels=None):
     result = {
         'version': VERSION, 'engine': P.ENGINE, 'lexicon': len(lexicon()['lex']),
         'from': min(dates) if dates else None, 'to': max(dates) if dates else None, 'lessons': len(lessons),
+        'lessonDates': sorted(str(d)[:10] for d in dates),   # one per lesson: the screen counts lessons per window
         'today': today.isoformat(),
         'words': out_words, 'general': sum(1 for v in said.values() if not v['s']),
         'unsure': unsure_only, 'passive': passive, 'intents': intents,

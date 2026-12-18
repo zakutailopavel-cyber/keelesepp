@@ -144,7 +144,8 @@ Soojendus/Avasta/Harjuta/Kasuta/Kokkuvõte scaled to the calendar lesson length 
 timer derived from `startedAt` / `stepStartedAt` / `spentMs` (no per-second writes; the teacher's page starts it once by itself
 when the first student is in the room — 1:1 `call.peerOnline`, group a fresh presence heartbeat — `useLessonPlan studentHere`;
 „Praegu” moves to the step of the task highlighted on the board, `worksheetAssignments.liveFocus` → station → plan line,
-`useFollowFocus` / `stepForFocus`), `attendance.<studentId>`
+`useFollowFocus` / `stepForFocus`; no step or more than one → the step stays and „Praegu” shows „Vali samm käsitsi”
+until the step changes — `pickByHand`), `attendance.<studentId>`
 (`roomAttendance.js`: present / late + minutes / absent, prefilled from the invitation's `respondedAt`). A 1:1 room
 started from the calendar hands its mark through `lessonHandoff.js` to the calendar's `completeFromSchedule`
 (Kohal/Hilines → `Toimunud`, Puudub → `Puudus_eta`); group rooms are not linked to calendar groups, so their marks stay

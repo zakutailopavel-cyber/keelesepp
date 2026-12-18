@@ -86,8 +86,12 @@ export function intentStates(doc, observations = []) {
   return Object.fromEntries((doc?.intents || []).filter((i) => i?.id).map((i) => [i.id, intentState(i, observations, doc.words)]));
 }
 
-/** the weight of an intent in the next-sector choice: a guess 1, confirmed 3, set aside or closed 0 */
-export const stateWeight = (s) => ({ check: 1, confirmed: 3 }[s?.state || 'check'] ?? 0);
+/**
+ * the weight of an intent in the topic choice („Kinnista”, the next topic): only a teacher-confirmed need counts (3);
+ * a guess (nobody confirmed it), a set-aside or a closed one weighs 0 — a guess is shown only in „Kontrolli”
+ * (Astra 2026-12-18: four guesses in one topic must not outweigh one confirmed need in another)
+ */
+export const stateWeight = (s) => (s?.state === 'confirmed' ? 3 : 0);
 
 /**
  * a teacher's answer to an intent → { add } (new record) or { update: [id, patch] }.
@@ -130,8 +134,8 @@ export function taskLast(observations = [], key = '') {
 }
 
 /**
- * the two recommendations of the main screen (Astra): 1) „Kinnista” — the topic with the heaviest open need (confirmed
- * intents 3, guesses 1; else the view's next topic); 2) „Uuri” — a diagnostic talk on the thinnest other topic.
+ * the two recommendations of the main screen (Astra): 1) „Kinnista” — the topic with the most confirmed needs (guesses
+ * do not count; else the view's next topic, chosen by the words); 2) „Uuri” — a diagnostic talk on the thinnest other topic.
  */
 export function recommendations(view, states = {}) {
   if (!view) return [];
@@ -141,13 +145,12 @@ export function recommendations(view, states = {}) {
   const probe = [...view.sectors].filter((b) => b.key !== first.key).sort((a, b) => a.score - b.score)[0];
   const open = first.intents.filter((it) => stateWeight(states[it.id]) > 0);
   const und = open.filter((it) => intentKind(states[it.id]) === 'understand').length;
-  const conf = open.filter((it) => states[it.id]?.state === 'confirmed').length;
   const parts = [open.length - und ? `${open.length - und}× ei leidnud sõna` : '', und ? `${und}× ei saanud aru` : ''].filter(Boolean);
-  // the need to work on first: a confirmed one before a guess, the newest first
-  const top = [...open].sort((a, b) => stateWeight(states[b.id]) - stateWeight(states[a.id]) || String(b.date).localeCompare(String(a.date)))[0] || null;
+  // the confirmed need to work on first: the newest
+  const top = [...open].sort((a, b) => String(b.date).localeCompare(String(a.date)))[0] || null;
   return [
     { kind: 'need', label: 'Kinnista', sector: first, need: top,
-      why: open.length ? `${parts.join(', ')} (${conf} kinnitatud)` : `${first.words.length} sõna kõnes, kõige õhem teema` },
+      why: open.length ? `${parts.join(', ')} (kinnitatud)` : `${first.words.length} sõna kõnes, kõige õhem teema` },
     ...(probe ? [{ kind: 'probe', label: 'Uuri', sector: probe,
       why: probe.words.length ? `${probe.words.length} sõna, aktiivseid ${probe.active.length} — diagnostiline vestlus: kui vabalt ta sellest räägib?` : 'pole sellest rääkinud — diagnostiline vestlus' }] : []),
   ];

@@ -29,10 +29,13 @@ describe('vocabWheelView', () => {
     expect(by.TERV.state).toBe('thin');
     expect(by.ISIK.state).toBe('none');
   });
-  it('an unmet intent pulls its sector forward as the next one', () => {
-    expect(v.next.key).toBe('TOIT');
+  it('an unconfirmed intent does not move the next topic; a confirmed one pulls its sector forward', () => {
+    expect(v.next.key).toBe('ISIK');
     expect(v.noTopicIntents).toBe(1);
-    expect(nextSectorLine(v)).toBe('Õhuke teema: Söök ja jook — pole sellest rääkinud, 1× kontrolli: ei leidnud sõna?.');
+    expect(nextSectorLine(v)).toBe('Õhuke teema: Mina ja isikuandmed — pole sellest rääkinud.');
+    const sure = vocabWheelView({ ...DOC, intents: [{ ...DOC.intents[0], confirmed: true }] });
+    expect(sure.next.key).toBe('TOIT');
+    expect(nextSectorLine(sure)).toBe('Õhuke teema: Söök ja jook — pole sellest rääkinud, 1× kontrolli: ei leidnud sõna?.');
   });
   it('weights: more lessons and recent words weigh more', () => {
     expect(wordWeight({ n: 3, days: 1 })).toBe(1);
@@ -104,8 +107,8 @@ describe('Astra review 2026-12-18: warm-up and intents to check', () => {
     expect(growthLine(last)).toBe('+1 uut korduvat teemasõna (alates 08.12): Töö ja ühiskond +1.');
     expect(growthLine(vocabWheelView(doc, undefined, 'prev4'))).toBe('Kasvu veel ei näita: vaatluse esimesed 28 päeva (kuni 08.12) lähevad soojenduseks.');
   });
-  it('an unconfirmed intent weighs 1, a confirmed one 3', () => {
-    expect(intentWeight({})).toBe(1);
+  it('an unconfirmed intent weighs 0 (only „Kontrolli”), a confirmed one 3', () => {
+    expect(intentWeight({})).toBe(0);
     expect(intentWeight({ confirmed: true })).toBe(3);
   });
   it('the centre counts active topic words of the window', () => {

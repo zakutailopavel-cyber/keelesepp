@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { RECENT_DAYS, RINGS, WINDOWS, growthLine, vocabWheelView } from './vocabWheel.js';
+import { RECENT_DAYS, RINGS, WINDOWS, growthLine, spansLine, vocabWheelView } from './vocabWheel.js';
 import { HARNO_TASKS, KIND, TASK_RESULTS, intentAction, intentStates, needTask, recommendations, taskAction, taskLast } from './vocabWheelCare.js';
 import './vocabWheel.css';
 
@@ -195,9 +195,11 @@ export default function VocabWheelBlock({ doc, level = '', now, observationsApi 
   }, []);
   const states = useMemo(() => intentStates(doc, observations), [doc, observations]);
   const view = useMemo(() => vocabWheelView(doc, now, win, { states }), [doc, now, win, states]);
-  const last4 = useMemo(() => (win === 'all' ? vocabWheelView(doc, now, 'last4', { states }) : null), [doc, now, win, states]);
+  const last4 = useMemo(() => vocabWheelView(doc, now, 'last4', { states }), [doc, now, states]);
+  const prev4 = useMemo(() => vocabWheelView(doc, now, 'prev4', { states }), [doc, now, states]);
   if (!view) return null;
   const grow = win === 'all' ? (last4 ? `Viimased 4 nädalat: ${growthLine(last4)}` : '') : growthLine(view);
+  const spans = spansLine(last4, prev4);
   const weekMax = Math.max(1, ...view.weeks.map((w) => w.newActive || 0));
   const c = view.coverage;
   const pct = (a) => `${Math.round((100 * (a || 0)) / Math.max(1, c.lemmas || 0))} %`;
@@ -216,7 +218,7 @@ export default function VocabWheelBlock({ doc, level = '', now, observationsApi 
         ))}</div>
         {win !== 'all' ? <span className="vw-mut">{DM(view.range[0])}–{DM(view.range[1])}</span> : null}
       </div>
-      {grow ? <p className="vw-grow">{grow}</p> : null}
+      {grow ? <p className="vw-grow">{grow}{spans ? <small className="vw-mut"> {spans}</small> : null}</p> : null}
       <div className="vw-recs">{recs.map((r) => (
         <button key={r.kind} type="button" className={`vw-rec is-${r.kind}`} onClick={() => setSelected(r.sector.key)}>
           <span>{r.label}</span><b>{r.sector.name}</b><small>{r.why}</small>

@@ -6,15 +6,16 @@
 const DAY = 24 * 60 * 60 * 1000;
 export const WINDOW_DAYS = 28;
 
-// the four measures the teacher sees; `better` = which direction is good; `weight` = what a lesson's value weighs
+// the four measures the teacher sees; `weight` = what a lesson's value weighs; up/down = a neutral description of the
+// change (Astra 2026-12-18: slower speech on a harder task may be a success — the screen shows „muutus”, not a grade)
 export const MEASURES = [
-  { key: 'artRate', label: 'Kõnetempo', plain: 'kui kiiresti räägib, kui räägib', better: 1, weight: 'speechSec', unit: 'silpi/s', digits: 1,
+  { key: 'artRate', label: 'Kõnetempo', plain: 'kui kiiresti räägib, kui räägib', weight: 'speechSec', unit: 'silpi/s', digits: 1,
     up: 'räägib kiiremini', down: 'räägib aeglasemalt' },
-  { key: 'mlr', label: 'Ilma peatumata', plain: 'kui pikalt räägib järjest, ilma pausita', better: 1, weight: 'runs', unit: 'silpi lõigus', digits: 1,
+  { key: 'mlr', label: 'Ilma peatumata', plain: 'kui pikalt räägib järjest, ilma pausita', weight: 'runs', unit: 'silpi lõigus', digits: 1,
     up: 'pikemad lõigud järjest', down: 'lühemad lõigud' },
-  { key: 'midPer100', label: 'Peatub lause keskel', plain: 'pausid poole lause pealt (otsib sõna või vormi)', better: -1, weight: 'syllables', unit: '/ 100 silpi', digits: 1,
+  { key: 'midPer100', label: 'Peatub lause keskel', plain: 'pausid poole lause pealt (otsib sõna või vormi)', weight: 'syllables', unit: '/ 100 silpi', digits: 1,
     up: 'peatub sagedamini', down: 'peatub harvem' },
-  { key: 'efc', label: 'Laused ilma veata', plain: 'osalaused, kus vigu ei leitud', better: 1, weight: 'judged', unit: '%', digits: 0,
+  { key: 'efc', label: 'Laused ilma veata', plain: 'osalaused, kus vigu ei leitud', weight: 'judged', unit: '%', digits: 0,
     up: 'rohkem veata lauseid', down: 'vähem veata lauseid' },
 ];
 // admins only: the technical rest (docs/MEASURES_SPEC.md)
@@ -29,6 +30,8 @@ export const ADMIN_MEASURES = [
 const LOW_LEVELS = ['A1', 'A2'];
 // a change smaller than this share of the earlier value is „sama”
 const SAME = 0.05;
+// an arrow only when each window holds at least this many lessons with the measure (Astra 2026-12-18)
+export const MIN_LESSONS = 2;
 
 const dayOf = (iso) => String(iso || '').slice(0, 10);
 
@@ -76,11 +79,18 @@ export function fluencyWeeks(lessons) {
 }
 
 function trend(m, now, prev) {
-  if (!now || !prev) return { dir: null, text: now ? 'võrdlust veel pole' : 'vähe andmeid' };
+  if (!now || !prev || now.lessons < MIN_LESSONS || prev.lessons < MIN_LESSONS) return { dir: null, text: 'vähe andmeid' };
   const d = now.value - prev.value;
-  if (Math.abs(d) <= SAME * Math.max(Math.abs(prev.value), 1e-9)) return { dir: 0, good: null, text: 'sama' };
+  if (Math.abs(d) <= SAME * Math.max(Math.abs(prev.value), 1e-9)) return { dir: 0, text: 'sama' };
   const dir = d > 0 ? 1 : -1;
-  return { dir, good: dir === m.better, text: dir > 0 ? m.up : m.down };
+  return { dir, text: `muutus: ${dir > 0 ? m.up : m.down}` };
+}
+
+/** the clauses judged / all clauses of a window („Laused ilma veata” is counted only over judged clauses) */
+function judgedOf(lessons) {
+  let judged = 0; let clauses = 0;
+  for (const { f } of lessons) { judged += Number(f?.judged) || 0; clauses += Number(f?.clauses) || 0; }
+  return { judged, clauses };
 }
 
 /**
@@ -96,7 +106,9 @@ export function fluencyView(recordings, { now = Date.now(), level = '' } = {}) {
   const row = (m) => {
     const a = weightedMean(recent, m.key, m.weight);
     const b = weightedMean(before, m.key, m.weight);
-    return { ...m, now: a ? round(a.value, m.digits) : null, prev: b ? round(b.value, m.digits) : null, lessons: a?.lessons || 0, trend: trend(m, a, b) };
+    const out = { ...m, now: a ? round(a.value, m.digits) : null, prev: b ? round(b.value, m.digits) : null, lessons: a?.lessons || 0, prevLessons: b?.lessons || 0, trend: trend(m, a, b) };
+    if (m.key === 'efc') out.cover = judgedOf(recent.filter((x) => Number.isFinite(x.f?.efc)));
+    return out;
   };
   const timed = lessons.filter((x) => Number(x.f.timedLines) > 0).length;
   return {

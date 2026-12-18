@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
 import NowPanel from './NowPanel.jsx';
 import { emptyPlan, goToStep, planClock, startPlan, stepState } from './lessonPlan.js';
@@ -38,8 +38,8 @@ const teacherPlan = teacherPlanSteps(PAGE);
 
 function Room({ service, here, sheets = [] }) {
   const planState = useLessonPlan({ roomKey: 'inv-1', user: { uid: 't1' }, defaultSteps: teacherPlan.steps, studentHere: here, service });
-  useFollowFocus({ planState, teacherPlan, page: PAGE, sheets, same: true });
-  return <NowPanel planState={planState} teacherPlan={teacherPlan} />;
+  const { pickByHand } = useFollowFocus({ planState, teacherPlan, page: PAGE, sheets, same: true });
+  return <NowPanel planState={planState} teacherPlan={teacherPlan} pickByHand={pickByHand} />;
 }
 
 describe('the cause: a jump ahead painted every step in between as done', () => {
@@ -102,8 +102,16 @@ describe('„Praegu” follows the highlighted task', () => {
     await waitFor(() => expect(service.save).toHaveBeenCalledTimes(1));
     expect(service.saved[0].current).toBe(1);
     expect(await screen.findByRole('region', { name: 'Praegu: пункт 2' })).toBeInTheDocument();
+    expect(screen.queryByText(/Vali samm käsitsi/)).toBeNull();
+    // a task without a step of its own (typical of V7): stay on the step, ask the teacher to pick it by hand
     rerender(<Room service={service} here sheets={sheet('x9', '2026-12-18T10:02:00Z')} />);
     await act(async () => {});
     expect(service.save).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('status')).toHaveTextContent('Vali samm käsitsi');
+    // the teacher's own choice is kept and the hint goes away
+    fireEvent.click(screen.getByRole('button', { name: /^пункт 3/ }));
+    await waitFor(() => expect(service.saved.at(-1).current).toBe(2));
+    expect(await screen.findByRole('region', { name: 'Praegu: пункт 3' })).toBeInTheDocument();
+    expect(screen.queryByText(/Vali samm käsitsi/)).toBeNull();
   });
 });

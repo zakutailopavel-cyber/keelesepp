@@ -22,8 +22,8 @@ describe('intent states', () => {
     expect(needTask(IT, { record: rec({ correct: 'Kas teil on vabu kohti?' }) }).text).toContain('„Kas teil on vabu kohti?”');
     expect(needTask(IT, { record: rec({ skill: 'kuulamine' }) }).format).toBe('Kuulamine');
   });
-  it('weights: a guess 1, confirmed 3, set aside or closed 0; set-aside ones leave the wheel', () => {
-    expect([undefined, { state: 'confirmed' }, { state: 'dismissed' }, { state: 'closed' }].map(stateWeight)).toEqual([1, 3, 0, 0]);
+  it('weights: a guess 0, confirmed 3, set aside or closed 0; set-aside ones leave the wheel', () => {
+    expect([undefined, { state: 'check' }, { state: 'confirmed' }, { state: 'dismissed' }, { state: 'closed' }].map(stateWeight)).toEqual([0, 0, 3, 0, 0]);
     const doc = { today: '2026-12-18', words: [], intents: [IT] };
     const states = intentStates(doc, [rec({ goal: false })]);
     expect(vocabWheelView(doc, undefined, 'all', { states }).sectors.find((s) => s.key === 'TERV').intents).toEqual([]);
@@ -62,9 +62,24 @@ describe('recommendations', () => {
     const states = intentStates(doc, [rec()]);
     const r = recommendations(vocabWheelView(doc, undefined, 'all', { states }), states);
     expect(r.map((x) => [x.label, x.sector.key])).toEqual([['Kinnista', 'TERV'], ['Uuri', 'ISIK']]);
-    expect(r[0].why).toBe('1× ei leidnud sõna (1 kinnitatud)');
+    expect(r[0].why).toBe('1× ei leidnud sõna (kinnitatud)');
     expect(r[0].need.id).toBe('a1');
     const und = intentStates(doc, [rec({ skill: 'kuulamine' })]);
-    expect(recommendations(vocabWheelView(doc, undefined, 'all', { states: und }), und)[0].why).toBe('1× ei saanud aru (1 kinnitatud)');
+    expect(recommendations(vocabWheelView(doc, undefined, 'all', { states: und }), und)[0].why).toBe('1× ei saanud aru (kinnitatud)');
+  });
+  it('four guesses in one topic do not outweigh one confirmed need in another (Astra 2026-12-18)', () => {
+    const guesses = [1, 2, 3, 4].map((i) => ({ ...IT, id: `g${i}`, s: 'REIS' }));
+    const doc = { today: '2026-12-18', words: [], intents: [IT, ...guesses] };
+    const states = intentStates(doc, [rec()]);
+    const view = vocabWheelView(doc, undefined, 'all', { states });
+    expect(view.next.key).toBe('TERV');
+    const r = recommendations(view, states);
+    expect(r[0].sector.key).toBe('TERV');
+    expect(r[0].need.id).toBe('a1');
+    // guesses only: „Kinnista” falls back to the words (the thinnest topic), no guess becomes its need
+    const none = intentStates(doc, []);
+    const r2 = recommendations(vocabWheelView(doc, undefined, 'all', { states: none }), none);
+    expect(r2[0].sector.key).toBe('ISIK');
+    expect(r2[0].need).toBeNull();
   });
 });

@@ -19,25 +19,36 @@ describe('fluencyView', () => {
     expect(weightedMean([{ f: F({ artRate: null }) }], 'artRate', 'speechSec')).toBeNull();
   });
 
-  it('compares the last 4 weeks with the 4 before; fewer mid-clause pauses is good', () => {
+  it('compares the last 4 weeks with the 4 before (≥ 2 lessons each); the label is a neutral „muutus”', () => {
     const view = fluencyView([
       rec('p1', '2026-11-20', F({ artRate: 2.5, midPer100: 9, efc: 50 })),
+      rec('p2', '2026-11-25', F({ artRate: 2.5, midPer100: 9, efc: 50 })),
       rec('n1', '2026-12-20', F({ artRate: 3.0, midPer100: 6, efc: 51 })),
+      rec('n2', '2026-12-22', F({ artRate: 3.0, midPer100: 6, efc: 51 })),
     ], { now: NOW, level: 'B1' });
     const by = Object.fromEntries(view.measures.map((m) => [m.key, m]));
-    expect(by.artRate.trend).toMatchObject({ dir: 1, good: true, text: 'räägib kiiremini' });
-    expect(by.midPer100.trend).toMatchObject({ dir: -1, good: true, text: 'peatub harvem' });
+    expect(by.artRate.trend).toEqual({ dir: 1, text: 'muutus: räägib kiiremini' });
+    expect(by.midPer100.trend).toEqual({ dir: -1, text: 'muutus: peatub harvem' });
     expect(by.efc.trend).toMatchObject({ dir: 0, text: 'sama' });   // 50 → 51 is within 5 %
+    expect(by.efc.cover).toEqual({ judged: 80, clauses: 100 });     // „Laused ilma veata” with its coverage
     expect(view.lowLevel).toBe(false);
-    expect([view.recent, view.before]).toEqual([1, 1]);
+    expect([view.recent, view.before]).toEqual([2, 2]);
   });
 
-  it('says „vähe andmeid” / „võrdlust veel pole” instead of a zero', () => {
+  it('one lesson in a window is not enough for an arrow', () => {
+    const view = fluencyView([
+      rec('p1', '2026-11-20', F({ artRate: 2 })),
+      rec('n1', '2026-12-20', F({ artRate: 3 })), rec('n2', '2026-12-22', F({ artRate: 3 })),
+    ], { now: NOW });
+    expect(view.measures[0].trend).toEqual({ dir: null, text: 'vähe andmeid' });
+  });
+
+  it('says „vähe andmeid” instead of a zero', () => {
     const view = fluencyView([rec('n1', '2026-12-20', F({ mlr: null }))], { now: NOW, level: 'A2' });
     const by = Object.fromEntries(view.measures.map((m) => [m.key, m]));
     expect(by.mlr.now).toBeNull();
     expect(by.mlr.trend.text).toBe('vähe andmeid');
-    expect(by.artRate.trend.text).toBe('võrdlust veel pole');
+    expect(by.artRate.trend.text).toBe('vähe andmeid');
     expect(view.lowLevel).toBe(true);
   });
 
