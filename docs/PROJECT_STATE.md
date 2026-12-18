@@ -1,3 +1,12 @@
+## 2026-12-18 — Õpetajate seminar 19.12: kava ja materjalid (agent/teacher-seminar-outline)
+
+- **Main:** `6668a99` (18.12.2026). Haru `agent/teacher-seminar-outline`. Omanik: seminar õpetajatele „Kooli vara on süsteem” (ET + RU), toon „tugi, mitte kontroll”.
+- **Tehtud:** uus `docs/TEACHER_SEMINAR_OUTLINE.md` (18 slaidi ja minutid, kolm palvet õpetajatele, reeglid materjalidele, KKK teemad, avatud otsused). Slaidid ET/RU (HTML → PDF), stsenaarium vene keeles eesti fraasidega ja KKK ET/RU on kohalikud failid omaniku jagatud kaustas `seminar/` — repos neid pole; andmed väljamõeldud, ekraanipildid testõpilase / laboriga.
+- **Muudetud:** ainult `docs/TEACHER_SEMINAR_OUTLINE.md` ja see kirje. Koodi, reegleid, andmeid ei muudetud; kellelegi midagi ei saadetud.
+- **Kontroll:** kõik 18 slaidi mõlemas keeles vaadatud pildina (1280×720); Onest laaditud; slaidi piiridest üle ei lähe. Numbrid ja väited KKK-s on võetud dokumentidest (LESSON_RECORDING, VOCAB_WHEEL*, INTENT_BANK, MEASURES_SPEC §9, ASR audit, RESEARCH_BASIS, TEACHER_QUALITY §7).
+- **Avatud (omanik):** õpetaja tundide nädalaaruande teavitus (TEACHER_QUALITY §7) on saatmata; „Praegu” / „Enne tundi” kohustuslikkus ja nõusoleku puudumine; õpetaja vihjed on vene keeles.
+- **Järgmine ohutu samm:** pärast seminari lisada küsimused, millele vastust polnud, `TEACHER_SEMINAR_OUTLINE.md` KKK teemadesse ja omaniku otsused vastavatesse dokumentidesse.
+
 ## 2026-12-18 — Kõne sujuvus: CAF-mõõdikud tunniprofiilis ja „Profiil” plokk (agent/caf-measures)
 
 - **Main:** `5060bbd` (18.12.2026). Omanik: „Делай беглость речи” (MEASURES_SPEC §7 andmed on transkribeerijas olemas).
