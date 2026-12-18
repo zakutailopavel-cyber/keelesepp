@@ -79,4 +79,15 @@ describe('TrainingPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('lõpu kuupäev');
     expect(repository.create).not.toHaveBeenCalled();
   });
+
+  it('„Tulemused” opens the state exam results with the lesson hours read through the course repository', async () => {
+    const certificates = { list: vi.fn().mockResolvedValue([]) };
+    const repository = { list: vi.fn(async () => [finished]), lessonsOf: vi.fn(async () => []) };
+    render(<TrainingPage repository={repository} studentsRepository={{ readList: async () => ({ items: [] }) }} groupsRepository={{ list: async () => [] }} certificatesRepository={certificates} today="2026-12-18" />);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Tulemused' }));
+    expect(await screen.findByRole('button', { name: /Ekspordi Töötukassale/ }, { timeout: 4000 })).toBeInTheDocument();
+    expect(certificates.list).toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: /Uus kursus/ })).toBeNull();
+    expect(screen.getByText('Olga')).toBeInTheDocument();
+  });
 });

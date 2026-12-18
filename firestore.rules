@@ -3059,6 +3059,10 @@ service cloud.firestore {
     match /trainingCourses/{courseId} {
       allow read, create, update: if isAdmin();
     }
+    // state exam certificates of learners (docs/STUDENT_CERTIFICATES.md): admin only, fields validated by the service
+    match /studentCertificates/{certId} {
+      allow read, create, update: if isAdmin();
+    }
     match /plannerBatches/{batchId} {
       allow read: if isAdmin();
       allow create: if isAdmin()

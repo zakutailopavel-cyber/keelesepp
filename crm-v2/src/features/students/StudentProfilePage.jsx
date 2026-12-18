@@ -79,16 +79,19 @@ const PROFILE_TABS = [
   { id: 'learning', label: 'Areng' },
   { id: 'assessment', label: 'Esmane hindamine' },
   { id: 'finance', label: 'Finantsid', financeOnly: true },
+  // „Tunnistused” (owner 2026-12-18): state exam certificates (PDF), administrator only — not shown to anyone else
+  { id: 'certificates', label: 'Tunnistused', adminOnly: true },
 ];
 
 // the works tab opens the sheet viewer: downloaded when the tab is opened, not with every card
 const StudentWorksPanel = lazyComponent(() => import('./StudentWorksPanel.jsx'));
 // „Kokkuvõte” loads its data and the course file only when the tab is opened
 const KokkuvoteTab = lazyComponent(() => import('./KokkuvoteTab.jsx'));
+const CertificatesTab = lazyComponent(() => import('../certificates/CertificatesTab.jsx'));
 // old links to „Keeleprofiil” (?tab=keeleprofiil) open „Profiil”
 const TAB_ALIAS = { keeleprofiil: 'summary' };
 
-export default function StudentProfilePage({ parentApi, directionsApi, studentApi = studentsService, lessonApi = lessonsService, invoiceApi = invoicesService, scheduleApi = scheduleService, groupApi = groupsService, planApi = revenuePlansService, assessmentApi = initialAssessmentsService, homeworkApi = homeworkService, recordingApi = lessonRecordingsService, studyPlanApi, accountApi, tokensApi, petApi, monologueApi, teacherApi, topicsApi, actor, learnerRepository, placementApi, reportApi, trashApi, estimateApi, progressApi, measureApi, mergeApi, studentId: shownId = '', embedded = false }) {
+export default function StudentProfilePage({ parentApi, directionsApi, studentApi = studentsService, lessonApi = lessonsService, invoiceApi = invoicesService, scheduleApi = scheduleService, groupApi = groupsService, planApi = revenuePlansService, assessmentApi = initialAssessmentsService, homeworkApi = homeworkService, recordingApi = lessonRecordingsService, studyPlanApi, accountApi, tokensApi, petApi, monologueApi, teacherApi, topicsApi, actor, learnerRepository, placementApi, reportApi, trashApi, estimateApi, progressApi, measureApi, mergeApi, certificatesApi, studentId: shownId = '', embedded = false }) {
   // `embedded` (owner 2026-11-09): the card opens in the side drawer over any page (EntityDrawer.jsx) — it gets the id
   // as a prop and keeps its tabs in its own state, so the page under the drawer keeps its address and filters
   const params = useParams();
@@ -164,10 +167,10 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
     if (tabParam && PROFILE_TABS.some((tab) => tab.id === tabParam)) setActiveTab(tabParam);
   }, [tabParam]);
   useEffect(() => {
-    if ((!canViewFinance && activeTab === 'finance') || (!isStaff && activeTab === 'summary')) setActiveTab('overview');
-  }, [activeTab, canViewFinance, isStaff]);
+    if ((!canViewFinance && activeTab === 'finance') || (!isStaff && activeTab === 'summary') || (!canAssignTeacher && activeTab === 'certificates')) setActiveTab('overview');
+  }, [activeTab, canViewFinance, isStaff, canAssignTeacher]);
 
-  const visibleTabs = PROFILE_TABS.filter((tab) => (!tab.financeOnly || canViewFinance) && (!tab.staffOnly || isStaff));
+  const visibleTabs = PROFILE_TABS.filter((tab) => (!tab.financeOnly || canViewFinance) && (!tab.staffOnly || isStaff) && (!tab.adminOnly || canAssignTeacher));
 
   if (state.loading) return <div className="page-content"><Card><LoadingState label="Laen õpilase profiili…" /></Card></div>;
   if (state.error) return <div className="page-content"><Card><ErrorState message={state.error.message} onRetry={load} /></Card></div>;
@@ -321,6 +324,8 @@ export default function StudentProfilePage({ parentApi, directionsApi, studentAp
         {/* „Paigutustest” (owner 2026-10-23): a 15-minute test with an automatic level suggestion */}
         {activeTab === 'assessment' ? <PlacementCard student={student} user={currentUser} {...(placementApi ? { repository: placementApi } : {})} /> : null}
         {activeTab === 'assessment' ? <InitialAssessmentPanel student={student} user={currentUser} service={assessmentApi} /> : null}
+
+        {activeTab === 'certificates' && canAssignTeacher ? <Suspense fallback={<Card><LoadingState label="Laen tunnistusi…" /></Card>}><CertificatesTab student={student} user={currentUser} {...(certificatesApi ? { repository: certificatesApi } : {})} /></Suspense> : null}
 
         {activeTab === 'finance' && canViewFinance ? <>
           <BillingSettingsCard student={student} plan={state.plan} canEdit={canAssignTeacher} studentApi={studentApi} planApi={planApi}

@@ -490,6 +490,12 @@ test and the numbered certificate or statement. Attendance can be read from the 
 The yearly EHIS activity indicators are computed in the browser from the finished courses of the chosen year and are
 never written back. Records are archived, not deleted. Contract: `docs/TRAINING_COURSES.md`.
 
+The tab „Tulemused” on the same page and the admin-only student card tab „Tunnistused” keep learners' state exam
+certificates: `studentCertificates/{id}` (admin only, fields validated by the service, archived not deleted) and the
+PDF in Storage `student-certificates/{studentId}/` (admin only, PDF ≤ 10 MB, read with `getBlob`, no lasting link).
+No personal identification code is stored. The Töötukassa and licence exports (PDF summary + ZIP of consented
+certificate PDFs) are built in the admin's browser. Contract: `docs/STUDENT_CERTIFICATES.md`.
+
 ### Staff operations
 
 Teacher-facing navigation is task-oriented. `haldus.html` is the daily start surface and keeps the common

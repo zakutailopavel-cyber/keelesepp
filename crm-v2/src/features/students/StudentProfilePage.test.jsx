@@ -190,6 +190,25 @@ describe('student profile tabs and role access', () => {
     expect(screen.getAllByText(moneyText('0,00 €'))).toHaveLength(3);
   });
 
+  it('„Tunnistused” is an administrator-only tab: a teacher does not see it, the admin opens the certificates', async () => {
+    renderProfile({ actor: { uid: 't1', roles: ['teacher'], displayName: 'Pavel' } });
+    await screen.findByRole('heading', { name: 'Mari Maas' }, { timeout: 4000 });
+    expect(screen.queryByRole('tab', { name: 'Tunnistused' })).toBeNull();
+  });
+
+  it('the administrator opens „Tunnistused” and the certificates of the card are read', async () => {
+    const certificatesApi = { listForStudent: vi.fn().mockResolvedValue([]) };
+    render(
+      <MemoryRouter initialEntries={['/students/s1?tab=certificates']}>
+        <Routes>
+          <Route path="/students/:studentId" element={<StudentProfilePage studentApi={{ getById: vi.fn().mockResolvedValue({ id: 's1', name: 'Mari Maas', teacher: 'Pavel', active: true, skillMap: {} }) }} lessonApi={{ listByStudent: vi.fn().mockResolvedValue([]) }} invoiceApi={{ listByStudent: vi.fn().mockResolvedValue([]) }} scheduleApi={{ listByStudent: vi.fn().mockResolvedValue([]) }} certificatesApi={certificatesApi} actor={{ uid: 'a1', roles: ['admin'], displayName: 'Admin' }} />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('heading', { name: 'Riigieksamite tunnistused' }, { timeout: 4000 })).toBeInTheDocument();
+    expect(certificatesApi.listForStudent).toHaveBeenCalledWith('s1');
+  });
+
   it('an admin sees „Teekond sihttasemeni” on the overview', async () => {
     renderProfile();
     expect(await screen.findByRole('heading', { name: 'Teekond sihttasemeni' }, { timeout: 4000 })).toBeInTheDocument();
