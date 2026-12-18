@@ -231,7 +231,7 @@ relay only with `?tund=<invitationId>` of an accepted room) and screen sharing. 
 signed-in, approved student (not a guest, not a preview) saves only the summary on the own account:
 `users/{uid}.deviceCheck { at: ISO string, status: 'ok'|'warn'|'fail', issues: ≤ 12 codes, browser: ≤ 40 chars }`.
 `firestore.rules` `validDeviceCheck` accepts exactly the codes of `deviceCheckModel.js` `ISSUE_CODES` (a unit test
-compares both lists) through `safeSelfUserFields`; staff read it (users read `isStaff()`). The teacher sees
+compares both lists) through `safeSelfUserFields`; the admin and the card's teacher read it (see „Firestore ownership” → `users`). The teacher sees
 `DeviceCheckNotice` in the calendar lesson panel (planned lessons) and in the 1:1 room until the call connects:
 „fail” / „warn” with the issues in Estonian, or „Õpilane pole seadet kontrollinud” when there is no result and the
 student has no closed live lesson with this teacher (admin: with anyone). Emulator test:
@@ -980,6 +980,19 @@ inside the open window (`role="alert"`), not behind it.
 
 ## Firestore ownership
 
+- `users` read (2026-12-18, narrowed): own account; the administrator every account; a **teacher** only staff accounts
+  (`role` admin / teacher — `teachersService.list` queries `where('role', 'in', ['admin', 'teacher'])`) and the accounts
+  whose `staffUids` has his uid. `users/{uid}.staffUids` = the sorted `teacherUid` + `teacherUids` of every card linked to
+  the account (card fields `linkedUserId`, `studentUid`, `linkedUserIds`, `linkedParentId`, `parentUid`, `guardianUid`,
+  `linkedParentIds`, the card id itself, and the account's own `linkedStudentIds`; `functions/staff-uids-core.js`).
+  Written only by the server: triggers `syncStaffUidsFromStudent` (a card write that changes its linked accounts or
+  teachers) and `syncStaffUidsFromUser` (an account write that changes `linkedStudentIds`), plus the one-time
+  `scripts/backfill-staff-uids.cjs` (dry run by default, `APPLY=1` writes after a JSON backup). Clients cannot write it
+  (`safeSelfUserFields` / `safeSelfUserCreate` do not list it). A failed trigger only logs; re-running the backfill
+  dry run shows drift. Several accounts are read with `services/firebase/userDocs.js` `readUserDocs` (a `documentId()
+  in` batch ≤ 30; refused → one by one, refused ones left out). „Lapsevanemad” for a teacher reads
+  `parentsService.listForStudents(ownCards)`, never the whole collection; `parentsService.list()` is admin only.
+  Tests: `functions/users-teacher-scope-rules-emulator.integration.js`, `functions/staff-uids-core.test.js`.
 - `curriculumLessons`, `exercises` — staff-authored learning sources.
 - `studyDirections` — the school's study directions; admin writes (no delete), staff and finance read.
 - `plannerBatches` — one record per „Kinnita ajakava” of the calendar's Planeerija `{ createdAt (server time), createdBy, lessonIds[], studentIds[], status: 'confirmed' }`; admin creates once and reads, nobody updates or deletes from the app (the server's schedule e-mail reads it). The created `schedule` entries carry `source: 'planner'` and `plannerBatchId`.

@@ -418,7 +418,11 @@ service cloud.firestore {
 
       // A waiting account may read its own profile (to show "waiting for approval"), nothing else; disabled ones not even that.
       // a new account reads its profile before it exists (registration): that read is allowed, not an evaluation error
-      allow read: if (request.auth != null && uid() == userId && (resource == null || resource.data.get('disabled', false) != true)) || isStaff();
+      // Staff: the administrator reads every account. A teacher reads staff accounts (role admin / teacher) and the
+      // student / parent accounts whose staffUids (server-written: functions/staff-uids-core.js) has his uid. 2026-12-18.
+      allow read: if (request.auth != null && uid() == userId && (resource == null || resource.data.get('disabled', false) != true))
+        || isAdmin()
+        || (isTeacher() && (resource.data.role in ['admin', 'teacher'] || uid() in resource.data.get('staffUids', [])));
       allow create: if signedIn()
         && uid() == userId
         && safeSelfUserCreate();
@@ -427,46 +431,6 @@ service cloud.firestore {
     }
 
     match /students/{studentId} {
-      function changesStudentTariffSource() {
-        return request.resource.data.diff(resource.data).affectedKeys().hasAny([
-          'latestTariffAssignmentId',
-          'latestTariffId',
-          'latestTariffName',
-          'latestTariffUnitPriceCents',
-          'latestTariffUnitPrice',
-          'latestTariffEffectiveFrom',
-          'tariffUpdatedAt'
-        ]);
-      }
-
-      function changesStudentOwnership() {
-        return request.resource.data.diff(resource.data).affectedKeys().hasAny([
-          'teacher',
-          'linkedUserId',
-          'studentUid',
-          'linkedUserIds',
-          'linkedParentId',
-          'parentUid',
-          'guardianUid',
-          'linkedParentIds'
-        ]);
-      }
-
-      // the trash fields of a student / teacher card (functions/card-trash.js): administrator only
-      function changesCardTrash() {
-        return request.resource.data.diff(resource.data).affectedKeys().hasAny([
-          'deletedAt',
-          'deletedBy',
-          'purgeAfter',
-          'trashState',
-          'purgeBlocked',
-          'purgeBlockedAt',
-          'purgedAt',
-          'anonymised',
-          'restoredFromTrashAt'
-        ]);
-      }
-
       // List queries must be provable from the candidate document itself. Calling
       // ownsStudent(studentId) here performs a get() and makes an otherwise safe
       // `where('linkedUserId', '==', uid)` query fail as permission-denied.
@@ -474,22 +438,22 @@ service cloud.firestore {
       // Student and parent onboarding is performed by the protected server
       // bootstrap so an old cached browser cannot create duplicate cards.
       allow create: if isAdmin() || teacherCanCreate(request.resource.data);
+      // the tariff source fields are written by the server only (functions), never by a browser
       allow update: if (
-          isAdmin()
-          && !changesStudentTariffSource()
-        )
-        || (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+            'latestTariffAssignmentId', 'latestTariffId', 'latestTariffName', 'latestTariffUnitPriceCents',
+            'latestTariffUnitPrice', 'latestTariffEffectiveFrom', 'tariffUpdatedAt'])
+          && (isAdmin() || (
           teacherCanUpdate(resource.data, request.resource.data)
-          && !changesStudentOwnership()
-          && !changesStudentTariffSource()
-          // „Prügikast” (2026-11-03): only the administrator (through staffOperationsApi) puts a card in the trash or
-          // takes it out; a teacher does not change a card that is in the trash or was purged
-          && !changesCardTrash()
           && resource.data.get('deletedAt', null) == null
-          // the student's Facebook / Instagram contact and the parent's e-mails (they link a parent's account to the
-          // child, owner 2026-12-01) are kept by the admin
-          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['facebook', 'instagram', 'testStudent', 'parentEmail', 'guardianEmail', 'parentContacts'])
-        )
+          // one list: the card's owners and accounts; the trash fields („Prügikast” 2026-11-03: only the administrator,
+          // through staffOperationsApi, puts a card in the trash or takes it out); the student's Facebook / Instagram
+          // contact and the parent's e-mails (they link a parent's account to the child, owner 2026-12-01)
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+            'teacher', 'linkedUserId', 'studentUid', 'linkedUserIds', 'linkedParentId', 'parentUid', 'guardianUid', 'linkedParentIds',
+            'deletedAt', 'deletedBy', 'purgeAfter', 'trashState', 'purgeBlocked', 'purgeBlockedAt', 'purgedAt', 'anonymised', 'restoredFromTrashAt',
+            'facebook', 'instagram', 'testStudent', 'parentEmail', 'guardianEmail', 'parentContacts'])
+        )))
         || (
           ownsStudent(studentId)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([

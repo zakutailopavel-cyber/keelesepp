@@ -14130,6 +14130,31 @@ exports.syncLessonTokens = functions.firestore
     return null;
   });
 
+// users/{uid}.staffUids (2026-12-18, staff-uids-core.js): the teachers of every card linked to the account; the rules
+// let a teacher read a student / parent account only through it. A card write that changes its linked accounts or
+// teachers, and an account write that changes linkedStudentIds, recompute the lists of the accounts involved.
+exports.syncStaffUidsFromStudent = functions.firestore
+  .document("students/{studentId}")
+  .onWrite(async (change, context) => {
+    try {
+      await require("./staff-uids").onStudentWrite(db, context.params.studentId, change.before.exists ? change.before.data() : null, change.after.exists ? change.after.data() : null);
+    } catch (error) {
+      console.error("staffUids sync (student) failed", context.params.studentId, error.message);
+    }
+    return null;
+  });
+
+exports.syncStaffUidsFromUser = functions.firestore
+  .document("users/{userId}")
+  .onWrite(async (change, context) => {
+    try {
+      await require("./staff-uids").onUserWrite(db, context.params.userId, change.before.exists ? change.before.data() : null, change.after.exists ? change.after.data() : null);
+    } catch (error) {
+      console.error("staffUids sync (user) failed", context.params.userId, error.message);
+    }
+    return null;
+  });
+
 exports.syncGroupToGoogleCalendar = functions.firestore
   .document("groups/{groupId}")
   .onWrite(async (change, context) => {
