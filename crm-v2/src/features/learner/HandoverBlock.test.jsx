@@ -50,10 +50,13 @@ describe('HandoverLessonBox', () => {
 
   it('lets the substitute read the card and tap the result', async () => {
     const service = { get: vi.fn(async () => card), update: vi.fn(async () => {}) };
-    render(<HandoverLessonBox scheduleId="a" date="2030-01-10" service={service} viewer={{ uid: 't2', displayName: 'Õpetaja 2' }} isSubstitute />);
+    const clipService = { fetch: vi.fn(async () => ({ none: true })), release: vi.fn() };
+    render(<HandoverLessonBox scheduleId="a" date="2030-01-10" service={service} viewer={{ uid: 't2', displayName: 'Õpetaja 2' }} isSubstitute clipService={clipService} />);
     expect(await screen.findByText('Helista registratuuri.')).toBeTruthy();
     expect(service.get).toHaveBeenCalledWith('a_2030-01-10');
-    expect(screen.queryByText(/Salvestis/)).toBeTruthy();
+    // the clip is not loaded until the tap
+    expect(screen.getByRole('button', { name: '▶ Kuula viimast katset (20 s)' })).toBeTruthy();
+    expect(clipService.fetch).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: /Sai ise/ }));
     await waitFor(() => expect(service.update).toHaveBeenCalled());
     expect(service.update.mock.calls[0][1].result).toMatchObject({ help: 'self', byUid: 't2', byName: 'Õpetaja 2' });

@@ -21,6 +21,7 @@ const { gecGuard } = require('./gecGuard');
 const { gecNoise } = require('./gecNoise');
 const diarize = require('./diarize');
 const { teacherProfile } = require('./teacherVoice');
+const studentClip = require('./studentClip');
 
 const run = promisify(execFile);
 const env = (k, d) => process.env[k] || d;
@@ -284,6 +285,60 @@ async function deleteOldAudio() {
       await bucket.deleteFiles({ prefix: `lessonRecordings/${d.id}/` });
       await d.ref.update({ audioDeletedAt: new Date().toISOString() });
       log('audio deleted', d.id);
+    }
+  }
+}
+
+// ── „▶ Kuula viimast katset (20 s)” on the handover card (studentClip.js, docs/HANDOVER_CARD.md „Heli asendajale”) ──
+// For each learner's newest transcribed lessons without a clip: the learner's last ~20 s of speech, learner's voice
+// only, cut into `lessonRecordings/{id}/student-clip.m4a` (deleted with the lesson's audio after 60 days). A few
+// short fields are read for the scan; the full document only for the lessons cut. At most 3 per run.
+let clipScanDue = true;
+async function clipWork() {
+  const snap = await db.collection('lessonRecordings').where('status', '==', 'done')
+    .select('status', 'studentId', 'startedAt', 'endedAt', 'audioDeletedAt', 'studentClip').get();
+  const byStudent = new Map();
+  for (const d of snap.docs) {
+    const r = { id: d.id, ref: d.ref, ...d.data() };
+    if (!r.studentId) continue;
+    if (!byStudent.has(r.studentId)) byStudent.set(r.studentId, []);
+    byStudent.get(r.studentId).push(r);
+  }
+  const todo = [];
+  for (const list of byStudent.values()) {
+    list.sort((a, b) => String(b.startedAt || '').localeCompare(String(a.startedAt || '')));
+    // only lessons newer than the learner's newest clip matter
+    for (const r of list) { if (r.studentClip?.path) break; if (studentClip.needsClip(r)) todo.push(r); }
+  }
+  todo.sort((a, b) => String(b.startedAt || '').localeCompare(String(a.startedAt || '')));
+  for (const r of todo.slice(0, 3)) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), `ks-clip-${r.id}-`));
+    try {
+      const full = (await r.ref.get()).data() || {};
+      const plan = studentClip.planStudentClip(full);
+      if (!plan) { await r.ref.update({ studentClip: { none: true, at: new Date().toISOString() } }); log('clip: no learner speech', r.id); continue; }
+      const sources = {};
+      const parts = [];
+      for (const [i, piece] of plan.pieces.entries()) {
+        if (!sources[piece.path]) {
+          sources[piece.path] = path.join(dir, `src-${Object.keys(sources).length}${path.extname(piece.path) || '.webm'}`);
+          await bucket.file(piece.path).download({ destination: sources[piece.path] });
+        }
+        const out = path.join(dir, `piece-${i}.wav`);
+        await run(FFMPEG, ['-y', '-loglevel', 'error', '-ss', piece.fromSec.toFixed(3), '-i', sources[piece.path], '-t', (piece.toSec - piece.fromSec).toFixed(3), '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', out]);
+        parts.push(out);
+      }
+      const clip = path.join(dir, 'clip.m4a');
+      await run(FFMPEG, studentClip.concatArgs(parts, clip));
+      const dest = `lessonRecordings/${r.id}/${studentClip.CLIP_PATH}`;
+      await bucket.upload(clip, { destination: dest, metadata: { contentType: 'audio/mp4', cacheControl: 'private, max-age=0' } });
+      await r.ref.update({ studentClip: { path: dest, ms: plan.ms, fromMs: plan.fromMs, toMs: plan.toMs, pieces: plan.pieces.length, at: new Date().toISOString(), version: 1 } });
+      log('clip cut', r.id, `${Math.round(plan.ms / 1000)} s`);
+    } catch (err) {
+      log('clip error', r.id, err.message);
+      await r.ref.update({ studentClip: { none: true, error: String(err.message || err).slice(0, 200), at: new Date().toISOString() } }).catch(() => {});
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
     }
   }
 }
@@ -716,11 +771,15 @@ async function writingWork() {
 
 async function tick() {
   await handOverAbandoned();
-  for (const rec of await claim()) { await transcribe(rec); analysisScanAt = 0; }
+  for (const rec of await claim()) { await transcribe(rec); analysisScanAt = 0; clipScanDue = true; }
   try { await monologueWork(new Date().getMinutes() < 2); } catch (err) { log('monologue tick error', err.message); }
   // only when no lesson waits for its text: one analysis per tick
   try { await analyzeNext(); } catch (err) { log('analysis tick error', err.message); }
   const hourly = new Date().getMinutes() < 2;
+  if (hourly || clipScanDue) {
+    clipScanDue = false;
+    try { await clipWork(); } catch (err) { log('clip tick error', err.message); }
+  }
   if (hourly || !petStatsChecked) {
     petStatsChecked = true;
     try { await backfillPetStats(); } catch (err) { log('pet stats error', err.message); }

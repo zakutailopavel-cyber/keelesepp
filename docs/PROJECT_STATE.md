@@ -9,6 +9,16 @@
 - **Käsitsi väravad:** deploy'd pole vaja; kooli Maci koodi uuendus (`index.js`, `analysis.js`, `accuracy.js`) omaniku/koordinaatori poolt. Prod'i ei kirjutatud, deploy'd pole.
 - **Piirangud:** parandus ei käivita juba analüüsitud tunni uut analüüsi; A1/A2 tundides võib „kontrolli” vigu rohkem tulla.
 - **Järgmine ohutu samm:** omanik vaatab maketi; OK korral UI (▶ rida, ✎ paranda, admini „Täpsus”) eraldi PR-is.
+## 2026-12-18 — Üleandmiskaart: „▶ Kuula viimast katset (20 s)” asendajale (agent/handover-audio)
+
+- **Main:** `dc53e08` (18.12.2026). Haru `agent/handover-audio`, PR vt GitHub. Omaniku otsus 18.12: asendaja tohib kaardil kuulata ~20 s õpilase viimasest kõnekatsest.
+- **Tehtud:** kooli Mac lõikab pärast transkriptsiooni (ja kord tunnis tagantjärele, ≤ 60 päeva) õpilase viimased ~20 s kõnet, ainult õpilase hääl → `lessonRecordings/{id}/student-clip.m4a` + `studentClip` salvestisel. Uus HTTP-funktsioon `handoverClipApi` kontrollib iga kord kaarti (admin / kaardi õpetajad; asendaja ainult kinnitatud, aegumata kaardil, kui kalendri kirje on tema oma) ja saadab klipi ise (`private, no-store`, püsilinki pole). Kaardil samm 2 all nupp „▶ Kuula viimast katset (20 s)”, klipi puudumisel „Salvestust pole”. Üksikasjad `docs/HANDOVER_CARD.md` „Heli asendajale”.
+- **Andmed/reeglid:** `firestore.rules` ja `storage.rules` muutmata. Uus väli `lessonRecordings.studentClip` (kirjutab ainult Admin SDK), uus Storage fail salvestise kaustas (60 päeva kustutus võtab ka selle).
+- **Failid:** `tools/lesson-transcriber/{studentClip.js, studentClip.test.js, index.js, package.json, README.md}`, `functions/{handover-clip-core.js, handover-clip-core.test.js, handover-clip-api.js, main.js}`, `crm-v2/src/services/firebase/handoverClip.js`, `crm-v2/src/features/learner/{HandoverClip.jsx, HandoverClip.test.jsx, HandoverCardView.jsx, HandoverLessonBox.jsx, HandoverBlock.jsx, HandoverBlock.test.jsx, handover.css}`, `docs/HANDOVER_CARD.md`.
+- **Kontroll:** `npx vitest run src/features/learner src/features/students src/features/calendar src/features/live-classroom src/services` 227 faili / 1624 testi rohelised; eslint muudetud failides 0 viga; `npm run build` läbi; transkribeerija `npm test` 154/154; functions `node --test` 791/791; ffmpeg lõikamine + liitmine proovitud kohapeal sünteetilise helifailiga (15 s, 62 KB m4a). Brauseris ega päris tunniga pole vaadatud; prodi ei kirjutatud ega loetud.
+- **Käsitsi väravad:** enne release'i **functions deploy** (`handoverClipApi`) → `DEPLOY_LEDGER.md` rida; Maci transkribeerija taaskäivitus uue koodiga (`install-mac.sh` pärast `git pull`). Reeglite deploy'd pole vaja.
+- **Piirangud:** klipp = õpilase viimane kõne viimases salvestatud tunnis, mitte tingimata eesmärgi lause; klassitunnis ainult siis, kui hääled eraldusid kindlalt (`speakerConfidence` `low`/`none` → klippi ei tehta); tunnid ilma salvestiseta → „Salvestust pole”.
+- **Järgmine ohutu samm:** functions deploy + Maci taaskäivitus, siis Test Õpilase kaardil vajutada nuppu (admin eelvaade ja asendaja konto).
 
 ## 2026-12-18 — Piloot menüüs, klipid kustutatakse pärast pilooti (agent/pilot-menu-clips)
 
