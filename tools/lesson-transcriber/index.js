@@ -8,6 +8,7 @@ const { execFile, spawn } = require('node:child_process');
 const { promisify } = require('node:util');
 const admin = require('firebase-admin');
 const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, recastHolds, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, askSummary, jsonOf, jsonRequest, needsAnalysis, failedAnalysisUpdate } = require('./analysis');
+const { applyCorrections } = require('./accuracy');
 const { isBrokenAudio, parseHoursWindow, inHoursWindow, mergeDialogue, isAudioExpired, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, STUDENT_CHUNKS, withParts, normWord, flatIntervals, fitWordTimes } = require('./lib');
 const { transcribeChunks } = require('./asrPipeline');
 const { createMonologueWorker } = require('./monologue');
@@ -454,6 +455,19 @@ async function backfillPetStats() {
   }
 }
 
+// Teachers' corrected transcript lines of one lesson (transcriptCorrections, ≤ 30 parts per `in` query). Read only when
+// a lesson is really analysed; a failed read analyses the recogniser's text as before.
+async function lessonCorrections(ids = []) {
+  if (!ids.length) return [];
+  try {
+    const snap = await db.collection('transcriptCorrections').where('recordingId', 'in', ids.slice(0, 30)).get();
+    return snap.docs.map((d) => d.data());
+  } catch (err) {
+    log('transcript corrections error', err.message);
+    return [];
+  }
+}
+
 // Teachers' „Pole viga” marks (analyzerFeedback): read in one query only when a lesson is really analysed, then kept
 // for an hour — never on the idle minute loop (reads cost money). A failed read analyses without the filter.
 const FEEDBACK_TTL_MS = 60 * 60 * 1000;
@@ -493,7 +507,9 @@ async function analyzeNext() {
     if (partsFinished(group)) { rec = candidate; parts = group; break; }
   }
   if (!rec) return;
-  const transcript = joinedTranscript(parts);
+  // the teachers' line corrections (transcriptCorrections, accuracy.js): their text is ground truth for the analysis
+  const corrections = await lessonCorrections(parts.map((p) => p.id));
+  const transcript = joinedTranscript(corrections.length ? parts.map((p) => ({ ...p, transcript: applyCorrections(p.id, p.transcript || [], corrections) })) : parts);
   const ids = parts.map((p) => p.id);
   current = { state: 'analyzing', recordingId: rec.id, recordingIds: ids, detail: 'alustan' };
   await beat();

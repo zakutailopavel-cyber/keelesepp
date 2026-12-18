@@ -825,6 +825,41 @@ keeps `node_modules`, `models`, `didactics` inside the backup only if they were 
 three files back instead: `cp app-backup-20261218-bankbrain/{analysis.js,gecNoise.js,index.js} app/`), then
 `launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`. Code: revert the PR.
 
+## Täpsus: teacher corrections as ground truth (2026-12-18, PR „asr-corrections”)
+
+Basis: the ASR audit's item 1 (owner wants the system „even more accurate”). Without a human reference the real
+accuracy cannot be measured (the audit measured only disagreement between readings), and teachers had pressed „Pole
+viga” / „Viga” 0 times in a month. The loop:
+
+1. **Correct a line** (CRM UI — **mockup only**, waits for the owner's OK: ▶ plays one transcript line, ✎ edits it,
+   „Rida oli müra” empties it; mockup in the owner's shared folder `accuracy/`). The document is
+   `transcriptCorrections/{recordingId}_{lineIdx}` (`lineIdx` = index in that part's own `transcript` array), built by
+   `crm-v2/src/features/lesson-recording/transcriptCorrection.js correctionEntry` (for the future function that writes it).
+2. **The analysis uses it** (`tools/lesson-transcriber/accuracy.js applyCorrections`, `index.js lessonCorrections`):
+   when a lesson is analysed, the Mac reads its parts' corrections (one `in` query) and puts the corrected text in place
+   of the recogniser's — only while the stored line still has the text that was corrected (a re-transcription changes
+   the lines; then the old correction is ignored). A corrected line has no unsure words and `corrected: true`, its
+   sentences are never „kontrolli”. An empty correction removes the line. A correction does **not** re-trigger the
+   analysis of an already analysed lesson yet (next step: a „Analüüsi uuesti” request, or bump on correction).
+3. **Measure** (`tools/lesson-transcriber/accuracy-report.js`, read-only, Admin SDK, pseudonyms T-A…, no sentences):
+   WER/CER per level (the correction's `level`), per teacher (recording's `teacherUid` → pseudonym), per speaker; the
+   false-error rate = „Pole viga” / („Pole viga” + „Viga”) of decided errors, and „Pole viga” share of all shown errors
+   (a floor) from `lessonRecordings.errorReview`. `--since YYYY-MM-DD` (default 60 days = the audio's lifetime),
+   `--json <file>` saves locally; `--write` is refused. WER = word edit distance (punctuation and capitals ignored) /
+   words of the teacher's text; CER the same on characters.
+4. **Later:** the pairs (line audio window + corrected text) are the training set for a TalTech LoRA fine-tune
+   (audit item 5) — collect 200–300 corrected learner lines first. Audio is deleted after 60 days: the fine-tune must
+   cut its clips before that.
+
+**Weak learners' sentences no longer disappear** (same PR, `analysis.js`):
+- `MAX_SENTENCES` 60 → **200** (60 cut long B1 lessons after ~40 min: 5 of 105 lessons). GEC is local, ≈ 1–2 s a
+  sentence at night; the second look (gemma) reads errors, not sentences.
+- `vocabularyCheck`: a sentence with 2+ words outside the EKI level lists (how A1/A2 learners speak) was dropped; now,
+  if at most half of its words are unknown, it is judged and its error is **„kontrolli salvestisest”** (unsure: not
+  counted, not in homework / Harjuta / pet). More than half unknown → still dropped (mostly words that do not exist).
+- `ANALYSIS_VERSION` is unchanged on purpose: old lessons are not re-analysed (owner decision if wanted).
+- Risk: more „kontrolli” lines in the teacher's error list for A1/A2 lessons; the gemma second look still drops noise.
+
 ## Data and rules
 
 - `lessonRecordings/{invitationId}_{ms}`: `invitationId, teacherUid, teacherName, studentId, studentUid, studentName,
@@ -837,6 +872,12 @@ three files back instead: `cp app-backup-20261218-bankbrain/{analysis.js,gecNois
   `undoneAt, undoneByUid, undoneByName` (the mark is kept for the audit; a new „Pole viga” overwrites it). Kept outside
   `analysis`, so a new analysis does not wipe it. Rule: the recording's teacher or an admin may change only
   `errorReview` (map, ≤ 300 keys), in any status.
+- `transcriptCorrections/{recordingId}_{lineIdx}` (2026-12-18, „Täpsus”): `{ recordingId, lineIdx (int 0…5000),
+  startMs, speaker ('' | student | teacher), lang ('' | et | ru | en), original (≤ 2000), corrected (≤ 2000, '' = noise),
+  level (≤ 10), teacherUid, byUid, byName, at, undoneAt? }`. No client rule: firestore.rules is at the compiled-size limit (with a rule it measured 256 782 B > 256 000 B in
+  rules-size-probe-c1939a, 2026-12-18), so the collection is Admin SDK only; the line-edit UI will write through a
+  staff function that checks: the recording's teacher or an admin, own `byUid`, id = `recordingId + '_' + lineIdx`.
+  Students and parents never. Read by the Mac (analysis) and `accuracy-report.js`.
 - `analyzerFeedback/{recordingId}_{key}`: `{ said, corrected, kind, source, reason, lang, recordingId, byUid, byName,
   at }`, written in the same batch as the mark; created by the recording's teacher or an admin with their own uid;
   read by admins only (and the worker); deleted on undo (author, the recording's teacher or an admin; deleting a
