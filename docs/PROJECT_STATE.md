@@ -1,3 +1,13 @@
+## 2026-12-18 — Piloot menüüs, klipid kustutatakse pärast pilooti (agent/pilot-menu-clips)
+
+- **Main:** `d337795` (18.12.2026, #1810–#1812 liidetud, reeglid deploy'tud koordinaatori poolt). Haru `agent/pilot-menu-clips`, PR vt GitHub. Omaniku otsused 18.12: menüüpunktid; klipid kustutada pärast pilooti.
+- **Tehtud:** menüü „Õppetöö”: „Piloot” (admin), „Pimehindamine” (admin + õpetaja, kes on mõne komplekti `raterUids`-is; `ratingSetsService.isRater`, AppShell lipp `rater`). `/piloot`: „Lõpeta piloot” küsib „Kustutan N klippi jäädavalt” ja kustutab kõigi komplektide `clips`, piloot → `status: done`; komplekti juures „Kustuta klipid” pärast avamist. Hinnangud, võti ja kokkuvõte jäävad.
+- **Andmed/reeglid:** reegleid ei muudetud (admin tohib clips kustutada juba #1812 reeglitega). Uued väljad `pilots.endedAt`, `status: done`.
+- **Failid:** `crm-v2/src/app/navigation.js` (+test), `components/layout/AppShell.jsx`, `features/pilot/{PilotPage.jsx, RatingAdmin.jsx, ratingClips.js, pilot.css, PilotPage.test.jsx}`, `features/learner/blindRating.js`, `services/firebase/pilots.js`, `docs/{PILOT_EVALUATION_PROTOCOL.md, PEDAGOGY_PILOT.md, HANDOVER_CARD.md}`.
+- **Kontroll:** kogu crm-v2 `npx vitest run` 817 faili / 7330 testi rohelised (13 vahele); eslint muudetud failides 0 viga/hoiatust. Brauseris pole vaadatud.
+- **Ootel (omanik):** 20 s heli asendajale; kes on hindajad — midagi ei tehtud.
+- **Järgmine ohutu samm:** piloot 1 õpilasega läbi proovida; pärast pilooti „Lõpeta piloot”.
+
 ## 2026-12-18 — Piloot ja pimehindamine CRM-is (agent/pilot-blind-rating)
 
 - **Main:** `5084d16` (18.12.2026). Haru `agent/pilot-blind-rating` (virnas: #1810 → #1811 → see), draft-PR vt GitHub. Omanik: maketid 3–4 „делай”.
