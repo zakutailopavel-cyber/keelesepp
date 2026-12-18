@@ -61,3 +61,10 @@ minieksam iga 4 nädala järel; olukordade pank („Kogu” eraldi tüüp); õpe
 ## Üleandmiskaart (2026-12-18)
 
 - Asendustunniks üks eesmärk asendajale: viimane katse, vihjed, uus olukord, üks vajutus. Asendaja loeb ainult seda kaarti; tulemus tuleb eesmärgile märkena `handover:<id>` (asendaja aja ja nimega). Täielikult: `docs/HANDOVER_CARD.md`.
+
+## Piloot ja pimehindamine CRM-is (2026-12-18)
+
+- **`/piloot`** (ainult admin, `features/pilot/PilotPage.jsx`): piloot `pilots/{id}` (õpilased ≤ 8, eesmärgid ≤ 2 õpilase kohta). Üks hilisem proov eesmärgi kohta: esimene märge 6.–9. päeval pärast eesmärgi seadmist (`pilotSummary.js` `WINDOW`). Kokkuvõte: „Sai ise” kontrollitutest, vahele jäänud planeeritutest, „vormi ei kõlanud” eraldi, asendustund vs oma õpetaja, kas üleandmiskaart piisas, kinnitamata kaardid. Protsendid alles alates 10 proovist.
+- **Kaks linnukest** (Profiil ja tunniruum, ainult „Täna kontrolli” eesmärgil): „näidist enne katset ei olnud”, „olukord oli uus” → märkel `noModel` / `newSituation` (`checkPatch(…, { conditions })`).
+- **Pimehindamine**: admin teeb komplekti ≤ 10 kontrollitud vastusest, lisab igale ≤ 30 s heliklipi (laeb ise üles; hoitakse Firestore'is `ratingSets/{id}/clips/{code}`), valib kaks hindajat. Hindaja avab `/pimehindamine`: koodid, olukord, eesmärk, klipp; Sai ise / Abiga / Ei saanud veel / Ei saa hinnata. Võti (õpilane, eesmärk, tunni õpetaja märge) `ratingKeys/{id}` — ainult admin. Pärast mõlema „Valmis” admin avab: kokkulangevus A–B ja tunni õpetaja vs kumbki hindaja (% ja κ), lahknevuste tabel.
+- **Reeglid:** `pilots`, `ratingKeys` — admin; `ratingSets` — admin kirjutab, kaks hindajat loevad; `ratings/{uid}` — hindaja oma, kuni komplekt on avatud; teise oma alles pärast avamist. Emulaator `functions/pilot-rating-rules-emulator.integration.js`. Õpilane ja vanem ei näe midagi. Kellelegi ei saadeta midagi: admin ütleb hindajatele lehe aadressi ise.

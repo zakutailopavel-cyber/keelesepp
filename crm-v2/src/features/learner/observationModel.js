@@ -44,12 +44,15 @@ export function newObservation({ studentId, skill = 'raakimine', said = '', corr
  * (the room's invitation, or `day:<date>` on the card) — a second tap or a resend after a dropped network replaces that
  * lesson's mark instead of adding one (review 2026-12-17). The check keeps it as `lesson`.
  */
-export function checkPatch(observation = {}, result = 'na', { user = {}, now = Date.now(), lesson = '' } = {}) {
+// `conditions` (pilot, owner OK 2026-12-18): the teacher confirms after the attempt that no model was shown before it
+// and that the situation was new — kept on the mark only when ticked (docs/PEDAGOGY_PILOT.md „Piloot”).
+export function checkPatch(observation = {}, result = 'na', { user = {}, now = Date.now(), lesson = '', conditions = null } = {}) {
   const r = HELP.includes(result) ? result : 'na';
   const at = new Date(now).toISOString();
   const key = String(lesson || '').slice(0, 120);
   const before = (Array.isArray(observation.checks) ? observation.checks : []).filter((c) => !key || c?.lesson !== key);
-  const mark = { at, result: r, byName: String(user.displayName || user.email || 'Õpetaja').slice(0, 160), ...(key ? { lesson: key } : {}) };
+  const cond = conditions ? Object.fromEntries(['noModel', 'newSituation'].filter((k) => conditions[k]).map((k) => [k, true])) : {};
+  const mark = { at, result: r, byName: String(user.displayName || user.email || 'Õpetaja').slice(0, 160), ...(key ? { lesson: key } : {}), ...cond };
   const checks = [...before, mark].slice(-MAX_CHECKS);
   const mastered = isMastered(checks);
   return {

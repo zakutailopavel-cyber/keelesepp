@@ -31,6 +31,9 @@ const UnmarkedLessonsPage = lazyComponent(() => import('../features/calendar/Unm
 const FinanceWorkspacePage = lazyComponent(() => import('../features/finance/FinanceWorkspacePage.jsx'));
 const FinanceMonthPage = lazyComponent(() => import('../features/finance/FinanceMonthPage.jsx'));
 const MonthReconciliationPage = lazyComponent(() => import('../features/finance/MonthReconciliationPage.jsx'));
+// the pedagogy pilot and its blind rating (docs/PEDAGOGY_PILOT.md „Piloot”)
+const PilotPage = lazyComponent(() => import('../features/pilot/PilotPage.jsx'));
+const BlindRatingPage = lazyComponent(() => import('../features/pilot/BlindRatingPage.jsx'));
 const FirmMonthPage = lazyComponent(() => import('../features/finance/FirmMonthPage.jsx'));
 const FinanceSettingsPage = lazyComponent(() => import('../features/finance/FinanceSettingsPage.jsx'));
 const AccountingPage = lazyComponent(() => import('../features/accounting/AccountingPage.jsx'));
@@ -133,6 +136,8 @@ export default function AppRoutes() {
             <Route path="uuendused" element={staffPage(<WhatsNewPage />)} />
             <Route path="students" element={staffPage(<StudentsPage />)} />
             <Route path="students/:studentId" element={staffPage(<StudentProfilePage />)} />
+            {/* „Pimehindamine”: a rater's blind marks (the rules let only the set's two raters in) */}
+            <Route path="pimehindamine" element={staffPage(<BlindRatingPage />)} />
             <Route path="students/:studentId/worksheets/:lessonId" element={generatorPage(<StudentWorksheetStudioPage />)} />
             <Route path="calendar" element={staffPage(<CalendarPage />)} />
             <Route path="calendar/markimata" element={staffPage(<UnmarkedLessonsPage />)} />
@@ -226,6 +231,7 @@ export default function AppRoutes() {
             <Route path="finance/inf3" element={staffPage(<Inf3Page />)} />
             <Route path="kuu-vordlus" element={staffPage(<MonthReconciliationPage />)} />
             <Route path="firma-kuu" element={staffPage(<FirmMonthPage />)} />
+            <Route path="piloot" element={staffPage(<PilotPage />)} />
           </Route>
         </Route>
       </Route>

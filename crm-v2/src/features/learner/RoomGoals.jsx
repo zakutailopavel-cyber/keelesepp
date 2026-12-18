@@ -4,7 +4,7 @@ import { learnerObservationsService } from '../../services/firebase/learnerObser
 import FixRule from '../grammar-rules/FixRule.jsx';
 import FixDiff from './FixDiff.jsx';
 import HandoverLessonBox from './HandoverLessonBox.jsx';
-import { AddForm } from './GoalsBlock.jsx';
+import { AddForm, ConditionTicks } from './GoalsBlock.jsx';
 import { addGoal } from './goalPractice.js';
 import { HELP, HELP_LABEL, checkPatch, checkQuestion, goalsView, lessonMark, newObservation } from './observationModel.js';
 import './profiil.css';
@@ -22,6 +22,7 @@ export default function RoomGoals({ studentId, lesson, service = learnerObservat
   const [failed, setFailed] = useState(false);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState('');
+  const [conds, setConds] = useState({});
   const [mountedAt] = useState(() => Date.now());
   useEffect(() => {
     if (!studentId || !service) return undefined;
@@ -37,7 +38,7 @@ export default function RoomGoals({ studentId, lesson, service = learnerObservat
   const shown = [...goals, ...extra];
   const mark = async (o, result) => {
     setBusy(`${o.id}:${result}`);
-    try { await service.update(o.id, checkPatch(o, result, { user: user || {}, now: Date.now(), lesson })); } finally { setBusy(''); }
+    try { await service.update(o.id, checkPatch(o, result, { user: user || {}, now: Date.now(), lesson, conditions: conds[o.id] || null })); } finally { setBusy(''); }
   };
   const add = async (form) => { await addGoal(service, newObservation({ ...form, studentId, user: user || {}, now: Date.now() }), { user: user || {}, ...(wordsService ? { wordsService } : {}) }); setAdding(false); };
 
@@ -59,6 +60,7 @@ export default function RoomGoals({ studentId, lesson, service = learnerObservat
               {HELP.map((h) => <button key={h} type="button" aria-pressed={today?.result === h} className={`pf-obs-btn is-${h}${today?.result === h ? ' is-on' : ''}`}
                 disabled={Boolean(busy)} onClick={() => mark(o, h)}>{today?.result === h ? '✓ ' : ''}{HELP_LABEL[h]}</button>)}
             </div>
+            {view.isDue(o) ? <ConditionTicks value={conds[o.id] || { noModel: false, newSituation: false }} onChange={(v) => setConds((c) => ({ ...c, [o.id]: v }))} /> : null}
           </li>
         );
       })}</ul> : <p className="pf-goals__empty">Eesmärke pole. Lisa, mida tunnis kuulsid — see jääb õpilase profiili.</p>}

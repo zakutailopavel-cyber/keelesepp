@@ -1,3 +1,14 @@
+## 2026-12-18 — Piloot ja pimehindamine CRM-is (agent/pilot-blind-rating)
+
+- **Main:** `5084d16` (18.12.2026). Haru `agent/pilot-blind-rating` (virnas: #1810 → #1811 → see), draft-PR vt GitHub. Omanik: maketid 3–4 „делай”.
+- **Tehtud:** admini leht `/piloot` (õpilased ja 1–2 eesmärki, üks hilisem proov 6.–9. päeval, kokkuvõte: Sai ise / vahele jäänud / vormi ei kõlanud / asendus vs oma õpetaja / kas kaart piisas); kaks linnukest „näidiseta” ja „uus olukord” Profiilis ja tunniruumis „Täna kontrolli” eesmärgil; pimehindamine: admin teeb komplekti ≤ 10 vastust + klipid, hindaja leht `/pimehindamine`, avamine, kokkulangevus (% ja κ) A–B ning tunni õpetaja vs kumbki hindaja. Detailid `docs/PEDAGOGY_PILOT.md` („Piloot ja pimehindamine CRM-is”), protokollis uus jagu 7a.
+- **Andmed ja reeglid:** uued kogud `pilots`, `ratingKeys` (admin), `ratingSets` (+ `clips`, `ratings`); märkel uued vabad väljad `noModel`, `newSituation` (`checks` on vaba loend, reegel muutmata). `firestore.rules` 3 uut `match`-i.
+- **Failid:** `crm-v2/src/features/pilot/{PilotPage.jsx, RatingAdmin.jsx, BlindRatingPage.jsx, pilot.css, PilotPage.test.jsx}`, `features/learner/{pilotSummary.js, blindRating.js, pilotSummary.test.js, observationModel.js, GoalsBlock.jsx, RoomGoals.jsx, profiil.css}`, `services/firebase/pilots.js`, `app/{routes.jsx, accessPolicy.js}`, `firestore.rules`, `functions/pilot-rating-rules-emulator.integration.js` (+ `test:emulator`), `docs/{PEDAGOGY_PILOT.md, PILOT_EVALUATION_PROTOCOL.md}`.
+- **Kontroll:** kogu crm-v2 `npx vitest run` 817 faili / 7327 testi rohelised (1 fail / 13 testi vahele); eslint 0 viga; emulaator pilot-rating + handover-cards 2/2; reeglid (kõik kolm PR-i koos) kompileeruvad proovi-projektis `rules-size-probe-c1939a` (release õnnestus → alla 256 000 B). Brauseris pole vaadatud.
+- **Käsitsi väravad:** reeglite deploy enne release'i (koordinaator); klippide lõikamine ja hindajate nõusolek — omanik (protokoll jagu 8).
+- **Piirangud:** klipi lõikab admin ise (≤ ~30 s, kuni ~650 KB); menüüs linki pole (aadressid `/piloot`, `/pimehindamine`); vahele jäänud = aken möödas ilma märketa (ära jäänud tunde ei eristata).
+- **Järgmine ohutu samm:** reeglite deploy, siis piloot 1 õpilasega läbi proovida (eesmärk → 7. päeva märge → kokkuvõte).
+
 ## 2026-12-18 — Profiil: „Järgmine tund” ülal, ratas kokku, sammud „Rohkem” alla (agent/profiil-next-lesson)
 
 - **Main:** `5084d16` (18.12.2026). Haru `agent/profiil-next-lesson` (virnas `agent/handover-card` peal, PR #1810), draft-PR vt GitHub. Omanik: maketid „подходят, делай все три” (makett 5).
