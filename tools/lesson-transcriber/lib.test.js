@@ -210,10 +210,34 @@ test('ASR audit: words the second pass heard differently are unsure', () => {
   assert.deepEqual(unmatchedWords(['a', 'c'], ['a', 'b', 'c']), [], 'a word only the second pass heard marks nothing');
   const lines = [{ text: 'Pärast lõunat', unsure: [0] }, { text: 'me ei saa küll.' }];
   assert.deepEqual(markDisagreement(lines, 'Pärast lõunat me ei saanud.'), [
-    { text: 'Pärast lõunat', unsure: [0] },
-    { text: 'me ei saa küll.', unsure: [2, 3], asrCheck: 2 },
+    { text: 'Pärast lõunat', unsure: [0], asr2: true },
+    { text: 'me ei saa küll.', unsure: [2, 3], asrCheck: 2, asr2: true, asrDel: [2] },
   ]);
-  assert.deepEqual(markDisagreement(lines, 'Pärast lõunat me ei saa küll'), lines, 'the same text: nothing marked');
+  assert.deepEqual(markDisagreement(lines, 'Pärast lõunat me ei saa küll'), lines.map((l) => ({ ...l, asr2: true })), 'the same text: nothing marked, but read twice');
+});
+
+test('level gate: the second reading also says which words were lost or extra (AUTO_LABEL 2026-12-18)', () => {
+  const { alignWords, markDisagreement, mergeDialogue } = require('./lib');
+  // a lost first word: only the second reading heard „Mul”
+  assert.deepEqual(alignWords(['On', 'kõik', 'korras.'], ['Mul', 'on', 'kõik', 'korras']), { sub: [], del: [], ins: [0] });
+  // a substitution and an extra word at the end („Ma ei jõu” vs „Ma ei joo piima”)
+  assert.deepEqual(alignWords(['Ma', 'ei', 'jõu.'], ['Ma', 'ei', 'joo', 'piima']), { sub: [2], del: [], ins: [2] }, 'one word read differently, one extra inside the sentence');
+  assert.deepEqual(alignWords(['a', 'b', 'c'], ['a', 'c']), { sub: [], del: [1], ins: [] });
+  // an extra word between two lines goes to the later line; after the last word, to the last line
+  const two = markDisagreement([{ text: 'Kus tuli minu päev.' }, { text: 'On kõik korras.' }], 'Kus tuli minu päev mul on kõik korras jah');
+  assert.deepEqual(two[0], { text: 'Kus tuli minu päev.', asr2: true });
+  assert.deepEqual(two[1], { text: 'On kõik korras.', asr2: true, asrIns: [0, 3] });
+  // merging lines shifts the indexes like `unsure`; read twice only when both parts were
+  const merged = mergeDialogue([
+    { speaker: 'student', startMs: 0, endMs: 1000, text: 'Ma elan.', lang: 'et', asr2: true, asrDel: [1] },
+    { speaker: 'student', startMs: 1100, endMs: 2000, text: 'On kõik korras.', lang: 'et', asr2: true, asrIns: [0] },
+  ]);
+  assert.deepEqual(merged[0], { speaker: 'student', startMs: 0, endMs: 2000, text: 'Ma elan. On kõik korras.', lang: 'et', asr2: true, asrDel: [1], asrIns: [2] });
+  const half = mergeDialogue([
+    { speaker: 'student', startMs: 0, endMs: 1000, text: 'Ma elan.', lang: 'et', asr2: true },
+    { speaker: 'student', startMs: 1100, endMs: 2000, text: 'On kõik korras.', lang: 'et' },
+  ]);
+  assert.equal(half[0].asr2, undefined);
 });
 
 test('ASR audit: the Estonian part of a mixed phrase and invented English', () => {

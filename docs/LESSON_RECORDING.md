@@ -729,6 +729,59 @@ the busiest night). A human-labelled set (the audit's review page) is still need
 `cd ~/KeeleSeppTranscriber && rm -rf app && mv app-backup-<date>-asr app && launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`.
 Code: revert the PR.
 
+## Level gate: what is counted and what is „kontrolli” (2026-12-18, PR „asr-level-gate”)
+
+Basis: the machine-labelled ASR audit (AUTO_LABEL 18.12: 24 learner windows, every window read by 6 recogniser
+variants and voted word by word; an estimate, not a human label). Word accuracy of the saved text on the learner's
+Estonian:
+
+| learner | accuracy (estimate) | range | wrong words whisper marked „unsure” |
+|---|---|---|---|
+| A1 | ~36 % | 20–77 % | |
+| A2 | ~58 % | 46–82 % | |
+| B1, fluent | ~89 % | 84–95 % | 4 of 14 |
+| B1 speaking mostly Russian (Estonian fragments) | ~10 % | 0–47 % | |
+| all learners | ~63 % | 52–84 % | 37 of 117 (32 %) |
+| teacher (B1 lessons / A1–A2 lessons) | ~83 % / ~70 % | | |
+
+Of the 19 errors the analysis showed in those windows, ~8 were confirmed by all variants, 7 looked like recogniser
+errors, 4 were disputed. Two of the 7 were **counted** („Ma ei jõu” → „jõua”, „lahkeks” → „lahkelt”), and one lost
+word („Mul” in „Mul on kõik korras”) made a false word-order error.
+
+**Counting rules** (`tools/lesson-transcriber/asrGate.js`, run in `index.js` after the noise filter, before the GEC
+guard; nothing is dropped — an error that fails a rule gets `unsure: true` + `asrGate: <reason>`, i.e. „kontrolli
+salvestisest”: shown to the teacher, not counted, not in homework / Harjuta / the pet):
+
+1. **Weak learner** — the student card's `level` is A0/A1/A2 (first CEFR level in it, „A2→B1” = A2), or under half of
+   the learner's words in the lesson were Estonian, or the line is a mixed phrase (`mixed: true`): an error counts only
+   when **both readings agree on the words involved** (the words the correction changed or moved; the whole sentence
+   when it only added a word): read twice, none of them read differently or lost, no extra word right before / after
+   one of them. A transcript without a second reading (`ASR_SECOND_PASS=off`, transcribed before this PR) → not
+   counted for a weak learner. Reason: `nõrk tase: kaks lugemist ei ühti` / `nõrk tase: teist lugemist pole`.
+2. **Word order** (kind `sõnajärg`), every level: not counted when the two readings differ in word count for the
+   sentence (a dropped word moves the others). Reason: `sõnajärg: lugemistes eri arv sõnu (sõna kadunud?)`.
+3. **Ending only** (every changed word is another form of the same word, `jõu → jõua`), every level: not counted when
+   the readings disagree on the changed word. Reason: `ainult lõpp: kaks lugemist ei ühti`.
+
+A line the teacher corrected in the CRM (`corrected: true`) is ground truth and is not gated. An error already
+`unsure` is left alone. Old lessons are **not** re-analysed (`ANALYSIS_VERSION` stays 7; a new version would re-run
+every old lesson).
+
+**New transcript line fields** (`lib.js markDisagreement`, learner's Estonian lines with the second pass): `asr2: true`
+(read twice), `asrDel` (word indexes the second reading did not hear), `asrIns` (word indexes before which only the
+second reading heard a word; an extra word between two lines goes to the later line). `mergeDialogue` shifts them like
+`unsure`; a merged line is `asr2` only when both parts were. New analysis field `analysis.asrGate { checked, marked,
+weak, share, level, reasons }`. The level is read (read only) from `students/{studentId}.level`.
+
+**Effect on the audit set** (simulation: the saved text vs one other variant as the „second reading”; the 6 errors
+that were counted): with the VAD-chunk variant counted 6 → 3 (both false ones and one disputed out, the 3 kept are all
+confirmed); with the greedy variant also 6 → 3; with the slowed-audio variant 6 → 1 (2 confirmed real errors also go to
+„kontrolli”). The 13 that were already „kontrolli” stay so. **Limit:** our own second reading is the same TalTech
+model on the same sound; where both readings hear the same wrong word (the earlier PR found „jõu” in both), no rule can
+see it — then only listening helps. The rules make the count stricter for A1/A2: fewer counted errors, more „kontrolli”.
+
+Rollback: revert the PR (no data migration; the new line fields are ignored by older code).
+
 ## Brain check: style and teacher „recasts” are not the learner's errors (2026-12-18, PR „bank-brain-1218”)
 
 Basis: 10 recent analysed B1 lessons (14–17.12; the school had no B2 learner lesson in the window), prod read only;

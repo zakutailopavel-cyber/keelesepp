@@ -165,21 +165,26 @@ function mergeDialogue(lines, { joinGapMs = 1500 } = {}) {
       const shift = last.text.split(' ').length;
       if (l.unsure?.length) last.unsure = [...(last.unsure || []), ...l.unsure.map((i) => i + shift)];
       if (l.asrCheck) last.asrCheck = (last.asrCheck || 0) + l.asrCheck;
+      // read twice only when both parts were; the word indexes move on like `unsure`
+      last.asr2 = Boolean(last.asr2 && l.asr2);
+      if (l.asrDel?.length) last.asrDel = [...(last.asrDel || []), ...l.asrDel.map((i) => i + shift)];
+      if (l.asrIns?.length) last.asrIns = [...(last.asrIns || []), ...l.asrIns.map((i) => i + shift)];
       if (l.english) last.english = true;
       if (l.repeats) last.repeats = (last.repeats || 0) + l.repeats;
       // word times go on only when both parts have them (else the list would not match the words)
       last.wordMs = last.wordMs && l.wordMs ? [...last.wordMs, ...l.wordMs.map((ms) => ms + l.startMs - last.startMs)] : null;
       last.text = `${last.text} ${l.text}`;
       last.endMs = Math.max(last.endMs, l.endMs);
-    } else out.push({ ...l, ...(l.unsure ? { unsure: [...l.unsure] } : {}), ...(l.wordMs ? { wordMs: [...l.wordMs] } : {}) });
+    } else out.push({ ...l, ...(l.unsure ? { unsure: [...l.unsure] } : {}), ...(l.wordMs ? { wordMs: [...l.wordMs] } : {}), ...(l.asrDel ? { asrDel: [...l.asrDel] } : {}), ...(l.asrIns ? { asrIns: [...l.asrIns] } : {}) });
   }
   // repeated identical lines are a whisper loop, keep one
   return out.filter((l, i) => !(i > 0 && out[i - 1].speaker === l.speaker && out[i - 1].text === l.text))
-    .map(({ speaker, startMs, endMs, text, lang, unsure, mixed, english, asrCheck, repeats, wordMs }) => ({
+    .map(({ speaker, startMs, endMs, text, lang, unsure, mixed, english, asrCheck, repeats, wordMs, asr2, asrDel, asrIns }) => ({
       speaker, startMs: Math.round(startMs), endMs: Math.round(endMs), text,
       ...(lang ? { lang } : {}), ...(unsure?.length ? { unsure } : {}),
       ...(mixed ? { mixed: true } : {}), ...(english ? { english: true } : {}), ...(asrCheck ? { asrCheck } : {}),
       ...(repeats ? { repeats } : {}), ...(wordMs?.length ? { wordMs: wordMs.map((ms) => Math.round(ms)) } : {}),
+      ...(asr2 ? { asr2: true } : {}), ...(asrDel?.length ? { asrDel } : {}), ...(asrIns?.length ? { asrIns } : {}),
     }));
 }
 
@@ -217,19 +222,58 @@ function unmatchedWords(a, b) {
   }
   return out.reverse();
 }
+// the same alignment, in more detail (level gate, owner 2026-12-18): `del` = indexes of `a` the second pass did not
+// hear at all, `ins` = for every word only the second pass heard, the index of `a` it stands before (a.length = after
+// the last word). „On kõik korras” vs „Mul on kõik korras” → ins [0]: a word the first pass lost.
+function alignWords(a, b) {
+  const x = a.map(normWord);
+  const y = b.map(normWord).filter(Boolean);
+  const n = x.length;
+  const m = y.length;
+  const del = (w) => (w === '' ? 0 : 1);
+  const D = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = 1; i <= n; i += 1) D[i][0] = D[i - 1][0] + del(x[i - 1]);
+  for (let j = 0; j <= m; j += 1) D[0][j] = j;
+  for (let i = 1; i <= n; i += 1) {
+    for (let j = 1; j <= m; j += 1) {
+      const same = x[i - 1] === '' || x[i - 1] === y[j - 1];
+      D[i][j] = Math.min(D[i - 1][j] + del(x[i - 1]), D[i][j - 1] + 1, D[i - 1][j - 1] + (same ? 0 : 1));
+    }
+  }
+  const out = { sub: [], del: [], ins: [] };
+  let i = n;
+  let j = m;
+  while (i > 0 || j > 0) {
+    const same = i > 0 && (x[i - 1] === '' || (j > 0 && x[i - 1] === y[j - 1]));
+    if (i > 0 && j > 0 && D[i][j] === D[i - 1][j - 1] + (same ? 0 : 1)) { if (!same) out.sub.push(i - 1); i -= 1; j -= 1; }
+    else if (i > 0 && (j === 0 || D[i][j] === D[i - 1][j] + del(x[i - 1]))) { if (x[i - 1] !== '') out.del.push(i - 1); i -= 1; }
+    else { out.ins.push(i); j -= 1; }
+  }
+  return { sub: out.sub.reverse(), del: out.del.reverse(), ins: out.ins.reverse() };
+}
 // the lines of one chunk + the text of the second pass → the same lines, words the second pass heard differently added
-// to `unsure`; `asrCheck` = how many words of the line were marked by the comparison (for the numbers, not shown)
+// to `unsure`; `asrCheck` = how many words of the line were marked by the comparison (for the numbers, not shown).
+// Level gate (2026-12-18): every line also gets `asr2: true` (it was read twice, so „both passes agree” can be told
+// from „no second reading”), `asrDel` = its words the second pass did not hear at all and `asrIns` = word indexes before
+// which the second pass heard an extra word (analysis/asrGate.js: a word count that differs = a likely dropped word).
+// An extra word between two lines goes to the later line (index 0); after the last word, to the last line (its length).
 function markDisagreement(lines, altText) {
   const alt = String(altText || '').split(/\s+/).filter(Boolean);
   const all = [];
   lines.forEach((l, li) => String(l.text).split(' ').forEach((w, wi) => all.push({ li, wi, w })));
   if (!all.length) return lines;
   const diff = new Set(unmatchedWords(all.map((x) => x.w), alt));
+  const ops = alignWords(all.map((x) => x.w), alt);
+  const dels = new Set(ops.del);
+  const at = (k) => (k < all.length ? all[k] : { li: all[all.length - 1].li, wi: all[all.length - 1].wi + 1 });
   return lines.map((l, li) => {
     const marked = all.map((x, k) => (x.li === li && diff.has(k) ? x.wi : -1)).filter((k) => k >= 0);
-    if (!marked.length) return l;
+    const asrDel = all.map((x, k) => (x.li === li && dels.has(k) ? x.wi : -1)).filter((k) => k >= 0);
+    const asrIns = ops.ins.map(at).filter((p) => p.li === li).map((p) => p.wi);
+    const gate = { asr2: true, ...(asrDel.length ? { asrDel } : {}), ...(asrIns.length ? { asrIns } : {}) };
+    if (!marked.length) return { ...l, ...gate };
     const unsure = [...new Set([...(l.unsure || []), ...marked])].sort((p, q) => p - q);
-    return { ...l, unsure, asrCheck: marked.length };
+    return { ...l, unsure, asrCheck: marked.length, ...gate };
   });
 }
 
@@ -375,5 +419,5 @@ module.exports = {
   withParts, collapseRepeatsCount, cleanTextInfo, flatIntervals, fitWordTimes, WORD_TIMES_BUDGET,
   isBrokenAudio,
   parseHoursWindow, inHoursWindow,
-  STUDENT_CHUNKS, unmatchedWords, markDisagreement, estonianRuns, mixedCandidate, MIXED_RU_MAX, isLongEnglish, markEnglish, normWord,
+  STUDENT_CHUNKS, unmatchedWords, alignWords, markDisagreement, estonianRuns, mixedCandidate, MIXED_RU_MAX, isLongEnglish, markEnglish, normWord,
   isEnglishNoise, tokenWords, UNSURE_P, collapseRepeats, parseVadSegments, groupChunks, parseDetectedLanguage, chooseLanguage, isStaleTranscribing, pickModel, cleanText, parseWhisperJson, mergeDialogue, isAudioExpired, isAbandoned, workerId, heartbeat };
