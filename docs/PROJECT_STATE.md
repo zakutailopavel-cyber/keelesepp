@@ -1,3 +1,12 @@
+## 2026-12-18 — Kavatsuste pank: öine täiendus transkriptsioonidest (agent/intent-bank-nightly)
+
+- **Main:** `cc8ae36` (18.12.2026). Omanik: „Да, настрой”.
+- **Tehtud:** uus `tools/lesson-transcriber/intent-bank-extract.js` (+ `intentBankExtract.test.js`, `package.json` ja CI rida): markerid `docs/INTENT_BANK.md` „Markersõnad” järgi → kohalik `intent-bank.json` (ainult lisab, stabiilne id rec+t, ±10 s duplikaate ei tule, varukoopia). Production ainult loetakse; Firestore'i ei kirjutata. Mac: `~/KeeleSeppTranscriber/vocab-wheel-nightly.sh` kutsub selle enne ratast, viga ratast ei peata.
+- **Täpsus vs käsitsi pank (30 päeva, 134 tundi):** otsesed markerid täpsus 69 %, saagis 97 % (kõigi käsitsi kirjete suhtes 88 %). Kaudsed vaikimisi väljas (täpsus 21 %).
+- **Kontroll:** `node --test intentBankExtract.test.js` 9/9; kuivkäivitus 14 päeva: 1 uus kirje (tunnid kuni 16.12 on käsitsi läbi vaadatud ja jäetakse vahele).
+- **Piirangud:** gemma4 `et_model` on ettepanek (õpetaja kinnitab rattas); ASR-i vead jäävad; pank on üks kohalik fail Macis.
+- **Järgmine ohutu samm:** nädala pärast vaadata lisandunud `source: "auto"` kirjeid ja õpetajate „Pole vaja” osakaalu; vajadusel markereid kitsendada.
+
 ## 2026-12-18 — Transkribeerija: nõrgad õppijad + sujuvuse andmed (agent/asr-weak-learners)
 
 - Main: `cc8939b` (18.12). Alus: ASR-audit (`docs/ASR_ACCURACY_AUDIT_2026-12.md`), omanik kinnitas 3 parandust; lisaks MEASURES_SPEC §7 andmed.

@@ -125,3 +125,30 @@ Lause läheb panka, kui õpilase repliigis on mõni allolevatest markeritest. Sa
 - ASR-müra: lühikesed tükid alla 1 s, `unsure`-märgiga sõnad.
 
 **Mida salvestada:** marker, õpilase vene fraas (või selle tähendus), õpetaja eestikeelne vastus 30 s jooksul, aeg, tund. Kõik on nähtav ainult töötajatele.
+
+## Öine täiendus (agent/intent-bank-nightly, 18.12.2026)
+
+Skript `tools/lesson-transcriber/intent-bank-extract.js` täiendab kohalikku panka (`~/KeeleSeppTranscriber/intent-bank.json`,
+sama fail, mida loeb ratas `INTENT_BANK`) iga öö enne ratast (`docs/VOCAB_WHEEL.md` §9). Production'it ainult **loeb**
+(`lessonRecordings` staatusega `done`, keel `et`; `students.level`), Firestore'i ei kirjuta.
+
+- **Otsing:** õpilase rida, milles on marker ülaltoodud loendist (rühmad 1 ja 2). Rühm 2 („забыл”, „не знаю, как”) läheb arvesse
+  ainult siis, kui lähedal (≤ 12–16 märki) on „как / сказать / будет / слово / называ”; eesti „ma unustasin / ma ei mäleta”
+  ainult lühikeses reas (≤ 6 sõna). Välistused: olme ja tehnika, „на русском / по-русски” (otsib vene sõna), „Как это?” ilma
+  jätkuta. Kandidaadid ≤ 12 s vahega liidetakse.
+- **Kirje:** `intent_ru` = sõnad pärast markerit (täitesõnad maha), kui neid pole — sõnad enne markerit või õpilase naaberrida;
+  `et_teacher` = õpetaja esimene eestikeelne rida (≤ 12 sõna) 20 s jooksul, muidu `null`; `et_model`, `construction`, `type`,
+  `cefr` — kohalik gemma4 (Ollama, nagu `analysis.js`), mudeli puudumisel `null`; mudeli `keep: false` (müra, olme) jätab kirje
+  failis alles, aga ratas seda ei näita. `confidence`: rühm 1 + õpetaja vastus `high` (A1/A2 `medium`), muidu `medium`, ilma
+  tähenduseta `low`. Lisaväljad: `source: "auto"`, `marker`, `raw`, `rec`, `t` (sekundid).
+- **„Mis see tähendab”** (`что значит / что такое / как переводится / mis tähendab`) → `need: "receptive"`, `keep: false`.
+- **Kaudsed** (vene vastus eesti küsimusele) on vaikimisi **väljas** (`--implicit` lülitab sisse): täpsus 21 %.
+- **Stabiilne id:** `A` + sha1(`rec|t`) 10 märki. Kirje, mille tund ja aeg (±10 s) on pangas juba olemas, jäetakse vahele.
+- **Käsitsi kirjeid ei muudeta:** uued lisatakse lõppu. Tunde kuni viimase käsitsi kirje kuupäevani (praegu 16.12) ei lisata —
+  need on käsitsi läbi vaadatud ja tagasi lükatud kandidaate failis pole.
+- **Varukoopia:** enne igat kirjutamist `<pank>.bak-<aeg>`, alles 14 viimast; kirjutamine ajutise faili ja ümbernimetamisega.
+
+**Täpsus (kuivkäivitus `--eval --days 30 --until 2026-12-17 --no-model`, 134 tundi 17.11–17.12, 114 käsitsi kirjet):**
+otsesed markerid — leitud 144, käsitsi kirjetega kattub 100: **täpsus 69 %**, **saagis 97 %** otseste käsitsi kirjete suhtes
+(88 % kõigi, sh kaudsete suhtes). Vale-positiivsed on peamiselt „как сказать” keset juttu ja vene sõna otsimine; osa neist
+lõikab ära mudeli `keep: false`. Käsitsi pank sisaldab ainult kinnitatud kirjeid, seega täpsus on alampiir.

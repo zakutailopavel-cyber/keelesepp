@@ -258,6 +258,6 @@ Ratas arvutatakse iga päev automaatselt pärast transkribeerija öist akent.
 
 - launchd-töö `ee.keelesepp.vocabwheel` (`~/Library/LaunchAgents/ee.keelesepp.vocabwheel.plist`), iga päev kell **07:20**.
 - Skript `~/KeeleSeppTranscriber/vocab-wheel-nightly.sh`: värskendab eraldi worktree `/Users/pavel/kp-vocab-nightly` → `origin/main` (detached), käivitab sealt `tools/lesson-transcriber/vocab-wheel.js --write`. Kirjutab ainult `learnerVocabWheel/{studentId}`.
-- Kavatsuste pank: `~/KeeleSeppTranscriber/intent-bank.json` (koopia kohalikust analüüsist; mitte `~/Documents` — launchd-protsess küsiks seal macOS-i juurdepääsuluba ja jääks seisma). Pank ise öösel ei uuene.
+- Kavatsuste pank: `~/KeeleSeppTranscriber/intent-bank.json` (mitte `~/Documents` — launchd-protsess küsiks seal macOS-i juurdepääsuluba ja jääks seisma). Alates 18.12.2026 täiendab skript enne ratast panka samast worktree'st: `intent-bank-extract.js --bank $INTENT_BANK --days 14 --write` (ainult lisab uute tundide kirjeid, varukoopia enne kirjutamist, gemma4 → `et_model`; vt `docs/INTENT_BANK.md` „Öine täiendus”). Selle viga ratast ei peata (`|| echo`).
 - Logi: `~/KeeleSeppTranscriber/vocab-wheel.log`. Esimene käivitus 18.12.2026 07:31: kirjutatud 25 ratast.
 - Peatamine: `launchctl bootout gui/$(id -u)/ee.keelesepp.vocabwheel`.
