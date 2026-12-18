@@ -7,6 +7,20 @@
 - **Piirangud:** sõnade ajad on whisperi tokenite ajad ilma DTW-ta (59 % rea sisestest vahedest = 0) → tempo ja MLR pigem üle hinnatud; võrrelda ainult õpilast iseendaga. A1 õppijal on sageli < 60 s sidusat kõnet → `null`.
 - **Öine töö:** `~/KeeleSeppTranscriber/vocab-wheel-nightly.sh` → `fluency-backfill.js --write --days 3` (viga ei peata ratast).
 - **Järgmine ohutu samm:** 2 nädala pärast vaadata, mitmel tunnil on `artRate`/`mlr` olemas ja kas nooled on õpetaja hinnanguga kooskõlas; siis DTW kontroll auditi 24 fragmendil.
+## 2026-12-18 — Sõnavararatas: meelespea õpetajale (agent/vocab-wheel-guide)
+
+- Main: 5060bbd (18.12; #1795 ja öine ümberarvutus prodis). Uus `docs/VOCAB_WHEEL_TEACHER_GUIDE.md` (eesti + vene: kus, mida tähendab, nupud, ülesanne ja märge, 2 minutit enne tundi, mida ratas EI tähenda, uueneb iga hommik), ekraanipildid väljamõeldud õpilasega `docs/screenshots/vocab-wheel/`; labori fikstuuri kavatsustel `id` ja täislause (nupud nähtavad). A4 PDF jagatud kaustas (`vocab-wheel/MEMO.pdf`), õpetajatele saadab omanik ise.
+- Kontroll: PDF vaadatud pildina (2 lk A4). Koodi loogikat ei muudetud.
+- Järgmine ohutu samm: omanik jagab meelespea õpetajatele; tagasiside järgi täiendada.
+## 2026-12-18 — Avalik sait: audit ja väikesed parandused (agent/site-polish)
+
+- **Main:** värske `origin/main` pärast #1802/#1803 (18.12.2026).
+- **Eesmärk:** omanik: sait peab olema ilus ja ilma liigsete plokkideta. Kõik 16 avalikku lehte (ET + `/ru/`, `/ru/lasteklubi`) üle vaadatud 1440 ja 390 px juures.
+- **Automaatne kontroll (live):** horisontaalset kerimist 390 px juures pole, konsoolivigu ja 4xx/5xx vastuseid pole, katkisi linke ega ankruid pole, RU lehtedel eesti teksti ega ET lehtedel vene teksti pole. Hinnad (25/30/35 €, −10/−20 %) ja aadress Laki 11b on õiged.
+- **Parandatud:** `site.css` — „Uus” märk ei kata enam laste vestlusklubi kaardi pealkirja (390 px); hinnakaardil „/ 60 min” ei murdu enam kaheks reaks. `kursused.html` — „Grupp või üks-ühele?” individuaalõppe hind oli „25 €”, nüüd „25–35 €, hind taseme järgi” (sama mis hinnatabelis).
+- **Ei muudetud (omaniku otsus):** `meist.html` jaotis „Õpetajad” on ainult pealkiri ja lause ilma õpetajakaartideta; „Veebitund” kaardil on paigutusmakett („ühine tahvel / õpetaja / sina”), mitte pilt; kaart on joonistatud ruudustik; klassipildil on vana laimiroheline. Alamlehtedel viib RU alati `/ru/` avalehele (vene alamlehti pole). Kalkulaator kursustel arvutab „A2 → B1” 25 €/h järgi.
+- **Kontrollid:** playwright-audit enne (live) ja pärast (kohalik server), ekraanipildid väljaspool repot.
+- **Järgmine ohutu samm:** omanik otsustab „Õpetajad” jaotise ja „Veebitund” maketi saatuse.
 
 ## 2026-12-18 — Kavatsuste pank: öine täiendus transkriptsioonidest (agent/intent-bank-nightly)
 
@@ -17,6 +31,26 @@
 - **Piirangud:** gemma4 `et_model` on ettepanek (õpetaja kinnitab rattas); ASR-i vead jäävad; pank on üks kohalik fail Macis.
 - **Järgmine ohutu samm:** nädala pärast vaadata lisandunud `source: "auto"` kirjeid ja õpetajate „Pole vaja” osakaalu; vajadusel markereid kitsendada.
 
+
+
+
+## 2026-12-18 — Avaleht: vestlusdemo hero paremasse veergu (agent/site-chat-hero)
+
+- **Muudatus (omaniku täpsustus):** vestlusdemo „Proovi kohe” asendab hero paremas veerus väikese pildi ja kaardi „Meie õpetajad”. `.hc-photos .hc-chat` võtab mõlemad read.
+  - 30-sekundiline ülesanne on jälle kogu laiuses.
+  - Muudetud nii ET kui RU leht.
+  - Telefonis on demo suure pildi all.
+- **Kontroll:** 1400 px ja 375 px; vigu ei ole; horisontaalset kerimist ei ole.
+- **Avaldamine:** Vercel CLI.
+
+## 2026-12-18 — Avaleht: vestlusdemo 30-sekundilise ülesande kõrvale (agent/site-chat-right)
+
+- **Mis muutus:** omaniku palvel on vestlusdemo „Proovi kohe” tagasi. Nüüd ilma pildi ja kleebiseta, paremal pool `#proovi-kohe` ülesannet (`.hc-trywrap` grid, 360 px).
+  - Telefonis on demo ülesande all.
+  - Kehtib nii ET kui RU avalehel (`index.html`, `ru/index.html`).
+  - RU lehelt eemaldati ka vana `hc-demo` plokk ja link sellele.
+- **Kontroll:** kohalik server, 1400 px ja 375 px. Konsoolis vigu pole. Vestlus töötab: nimi → küsimus → vastusevariandid. Horisontaalset kerimist pole.
+- **Avaldamine:** Vercel CLI.
 
 ## 2026-12-18 — Avaleht: dubleeriv demoplokk eemaldatud (agent/site-drop-demo)
 
