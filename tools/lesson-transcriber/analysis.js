@@ -120,7 +120,8 @@ function rawLearnerSentences(transcript = [], lang = 'et', forms = null, isRead 
       if (unsure > 1 && unsure / words(text).length > UNSURE_SHARE) continue;
       if (lang === 'et' && (!looksEstonian(text) || isFormList(text) || !knownEnough(text, forms))) continue;
       if (isRead && isRead(text)) continue;
-      out.push({ startMs: line.startMs, text, unsure: unsure > 0 });
+      // the Estonian part of a mixed phrase (lib.js estonianRuns, 2026-12-18) is a second model's reading: always „kontrolli”
+      out.push({ startMs: line.startMs, text, unsure: unsure > 0 || line.mixed === true });
       if (out.length >= MAX_SENTENCES * 2) return out;
     }
   }
@@ -555,7 +556,10 @@ function learnerSpeech(transcript = [], lang = 'et') {
   const said = transcript.filter((l) => l.speaker === 'student');
   const count = (lines) => lines.reduce((n, l) => n + words(l.text).length, 0);
   const inLang = said.filter((l) => (l.lang ? l.lang === lang : !CYRILLIC.test(l.text)) && (lang !== 'et' || looksEstonian(l.text)));
-  return { words: count(said), langWords: count(inLang) };
+  // a mixed phrase's Estonian part (2026-12-18) is a second reading of a Russian line's audio: in the Estonian words,
+  // not again in all words
+  const all = count(said.filter((l) => !l.mixed));
+  return { words: all, langWords: Math.min(all, count(inLang)) };
 }
 
 function petLessonStats({ parts = [], transcript = [], errors = [], lang = 'et' }) {

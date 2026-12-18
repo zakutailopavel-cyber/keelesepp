@@ -1,3 +1,14 @@
+## 2026-12-18 — Transkribeerija: nõrgad õppijad + sujuvuse andmed (agent/asr-weak-learners)
+
+- Main: `cc8939b` (18.12). Alus: ASR-audit (`docs/ASR_ACCURACY_AUDIT_2026-12.md`), omanik kinnitas 3 parandust; lisaks MEASURES_SPEC §7 andmed.
+- Muudetud ainult `tools/lesson-transcriber` (`lib.js`, uus `asrPipeline.js` + test, `index.js`, `analysis.js`, `speechProfile.js`, `profile.py` revision 3, testid, README), CI rida (`asrPipeline.test.js`), `docs/LESSON_RECORDING.md` „Weak learners”, `docs/MEASURES_SPEC.md` §7. CRM, reeglid, funktsioonid muutmata.
+- Õppija rada: (1) VAD-lõigud liidetakse pausini 2 s, tükk ≤ 28 s; (2) teine lugemine teisiti lõigatult (peenemad osad ükshaaval, üks osa → beam 8) — erinevalt kuuldud sõnad `unsure` → viga „kontrolli”, profiilis `asrDoubt` ja mitte `errorsPer100`-s; (3) kahtlane vene tükk (p < 0,95 või ladina tähed) loetakse ka TalTechiga, eesti osa rida `mixed: true` (alati „kontrolli”); pikk inglise lause → kõik sõnad `unsure`. Lülitid plistis `ASR_STUDENT_GROUPING` / `ASR_SECOND_PASS` / `ASR_MIXED` = `off`.
+- Uued valikulised väljad: rea `wordMs` (lame loend), `repeats`, `english`, `asrCheck`, `mixed`; salvestisel `studentVad`, `asrChecks`. Suuruse piir `fitWordTimes` 700 KB.
+- Enne → pärast auditi komplektil (130 min õppija heli + 24 klippi): ebakindlaks märgitud eesti sõnu 15 % → 24 %; GEC loetud vead 16 → 14, „kontrolli” 32 → 25; profiili vead A1/A2/B1 6/6/29 → 4/2/16; segafraasidest tagasi 32 eesti sõna; teksti stabiilsus ei paranenud (A1/A2/B1 57/35/29 % → 62/34/36 %, väike komplekt); aeg 8,5 → 9,7 s heliminuti kohta (+14 %).
+- Kontroll: `npm test` 115/115, `pytest test_profile.py` 33/33.
+- Piirangud: A1 pausid on enamasti > 2 s, rühmitamine teda ei aita; auditi näide 1 („Ma ei jõu”) jääb loetuks; sõnade ajad ilma DTW-ta; tõelist täpsust saab mõõta alles inimmärgendusega. Vanu tunde ei arvutata ümber (omaniku otsus).
+- Paigaldus ja tagasivõtt: `docs/LESSON_RECORDING.md` „Weak learners”.
+- Järgmine ohutu samm: pärast esimest ööd vaadata `asrChecks` ja logi; siis omanik/õpetaja märgendab auditi 24 fragmenti, et mõõta päris täpsust enne/pärast.
 ## 2026-12-18 — Sõnavararatas v2: õpetaja kinnitab raskused, Harno ülesanded, püsiväljendid (agent/vocab-wheel-astra)
 
 - Main: eb69c38 (18.12, #1792 liidetud; reeglid deploy'tud ja 25 ratast kirjutatud koordinaatori poolt). Omanik: „Делай как Астра сказал”.

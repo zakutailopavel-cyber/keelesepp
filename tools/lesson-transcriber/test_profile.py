@@ -436,3 +436,19 @@ def test_r2_missing_copula_in_one_clause_of_a_longer_sentence():
 def test_r2_gec_guard_keeps_a_long_correction_with_real_errors_next_to_a_guess():
     v = guard('Nad otsivad koht, kus saavad peidama ja tundma rõõmupidu.', 'Nad otsivad kohta, kus saavad peituda ja tunda rõõmupidustust.')
     assert v['verdict'] == 'check'
+
+
+def test_r3_an_error_on_a_word_the_recogniser_was_not_sure_of_is_not_counted():
+    # ASR audit 2026-12-18: „ma palus” may be the learner's error or the recogniser's — with „palus” unsure (two runs
+    # heard it differently) the error goes out of the count and only `asrDoubt` shows it
+    sure = sp.lesson_profile(lines_of(OWN + ['Ma palus teda.']))
+    assert sure['errorCount'] >= 1 and sure['asrDoubt']['errors'] == 0
+    lines = lines_of(OWN + ['Ma palus teda.'])
+    lines[-1]['doubt'] = ['palus']
+    doubt = sp.lesson_profile(lines)
+    assert doubt['errorCount'] == sure['errorCount'] - 1
+    assert doubt['asrDoubt'] == {'errors': 1, 'words': 1}
+    assert doubt['words'] == sure['words']
+    # a doubtful word elsewhere in the sentence does not hide the error
+    lines[-1]['doubt'] = ['teda']
+    assert sp.lesson_profile(lines)['errorCount'] == sure['errorCount']

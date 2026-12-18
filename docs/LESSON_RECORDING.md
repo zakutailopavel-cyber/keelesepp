@@ -663,6 +663,72 @@ takes longer). Thresholds 0.6 → 0.8 → 0.9: 11–14 → 2–6 clusters, accur
 Limits: a real classroom has room echo, one laptop microphone and maybe several learners — the simulation is two clean
 headset tracks; check the first real kontaktitund by ear.
 
+## Weak learners: ASR audit fixes (2026-12-18, PR „asr-weak-learners”)
+
+Basis: the ASR audit 17–18.12 (24 fragments, 4 lessons A1/A2/B1/B1, `docs/ASR_ACCURACY_AUDIT_2026-12.md`). Owner approved
+three fixes; all in `tools/lesson-transcriber` (`lib.js`, new `asrPipeline.js`, `index.js`, `analysis.js`,
+`speechProfile.js`, `profile.py` revision 3). Only the **learner's track** of an Estonian lesson changes; the teacher's
+track, the CRM, rules and functions do not. Old lessons are not re-transcribed (separate owner decision).
+
+1. **Grouping** (`STUDENT_CHUNKS`): the learner's VAD segments are joined across pauses ≤ 2 s into chunks ≤ 28 s
+   (teacher: 1.2 s / 25 s as before). Plist switch `ASR_STUDENT_GROUPING=off`.
+2. **Second pass** (`asrPipeline.js`, `lib.js withParts / markDisagreement`): every Estonian chunk of the learner is read
+   again *cut differently* — its finer parts (the old 1.2 s grouping) one by one; a chunk of one part is read with beam 8.
+   Words of the first reading that the second did not hear the same way go into the line's `unsure` (+ `asrCheck` =
+   their number). An error in a sentence with an unsure word was already „kontrolli salvestisest” (not counted, not in
+   homework / Harjuta / pet); a sentence with more than a third of its words unsure is not judged at all (as before).
+   `profile.py` revision 3: an error whose evidence contains an unsure word is left out of `errors`, `errorCount`,
+   `errorsPer100` and the map, and counted in `profile.asrDoubt {errors, words}` (`speechProfile.js` sends `doubt`).
+   Switch `ASR_SECOND_PASS=off`.
+3. **Mixed phrases** (`lib.js mixedCandidate / estonianRuns`): a learner chunk the Russian model took is also read by the
+   TalTech Estonian model, but only when the Russian is doubtful (detection p < 0.95, or Latin letters in the Russian
+   text — the audit's clear Russian was 0.98–1.0, its mixed phrases 0.83 / 0.92; trying every Russian chunk made
+   TalTech „translate” clear Russian into fluent invented Estonian). Runs of ≥ 3 words with ≥ 2 known Estonian words of
+   3+ letters (level lists A1–C1) become an extra line `{lang: 'et', mixed: true}` right after the Russian one; its
+   sentences are always „kontrolli”; `learnerSpeech` counts it in Estonian words, not again in all words; monologues
+   (the student reads them) leave it out. A long English sentence (5+ words, mostly English) in an Estonian line gets
+   all words `unsure` and `english: true`. Switch `ASR_MIXED=off`.
+
+The recording gets `asrChecks: { version: 1, grouping, secondPass, secondPassCut, mixedTried, mixedLines, mixedWords }`.
+
+**Fluency data for `docs/MEASURES_SPEC.md` §7** (same PR, new optional fields, nothing reads them yet):
+- learner line `wordMs`: the time of every word of `text.split(' ')` as a **flat** list `[start0, end0, start1, …]` in
+  ms from the line's `startMs` (Firestore stores no arrays inside arrays; small numbers keep the document small); from
+  whisper's token offsets (`-ojf`, no DTW); only when the words match the text (92 % of learner lines in the test);
+  merged lines join their lists, a part without times drops them for the whole line;
+- line `repeats`: how many repeated words / groups `collapseRepeats` took out;
+- recording `studentVad`: the learner's raw VAD intervals, flat `[start, end, …]` in lesson ms (live parts appended);
+- size: ~10 bytes a word in `rawLines` and `transcript`; the longest audit lesson (2 500 learner words) was 310 KB. If
+  `rawLines` + `transcript` JSON exceed 700 KB, `fitWordTimes` drops `wordMs` first from `rawLines`, then from the
+  transcript (logged). No subcollection needed so far.
+
+**Before → after on the audit set** (26 learner 5-min files = 130 min, and the 24 clips; local only, nothing written;
+scripts in the audit's scratch folder, not in the repo):
+
+| | before | after |
+|---|---|---|
+| same sound cut differently (5-min file ↔ clip), words that differ: A1 / A2 / B1 / all | 57 / 35 / 29 / 36 % | 62 / 34 / 36 / 41 % |
+| difference from TalTech on the whole fragment (context reading): A1 / A2 / B1 | 58 / 38 / 10 % | 58 / 27 / 15 % |
+| median learner chunk | 1.8 s | 2.4 s |
+| learner's Estonian words marked unsure: A1 / A2 / B1 / all | 11 / 16 / 16 / 15 % | 23 / 26 / 24 / 24 % |
+| GEC errors (recasts + llammas-gec + noise + guard, no AI second look): all / counted / „kontrolli” | 48 / 16 / 32 | 39 / 14 / 25 |
+| speech profile errors counted (before = revision 2, which ignored unsure words): A1 / A2 / B1 | 6 / 6 / 29 | 4 / 2 / 16 |
+| Estonian words brought back from mixed phrases | 0 | 32 (4 lines, incl. the audit's example 5) |
+| long invented English marked unsure | 0 | 2 lines (incl. example 4) |
+| learner track processing time (seconds per audio minute) | 8.5 | 9.7 (+14 %) |
+
+Honest reading: the grouping **did not** make the text itself more stable on this small set (100–300 words per level is
+within noise); an A1 learner's pauses are mostly longer than 2 s (median 4.5 s — the teacher speaks between), so a pause
+rule cannot help him. The gain is in marking: unsure words up from 15 % to 24 %, so fewer misheard words feed the counts
+— profile errors from 41 to 22, GEC counted from 16 to 14. The audit's example 1 („Ma ei jõu” → „jõua”) is still
+counted: both readings heard „jõu”. A whole lesson costs about +1 min of transcription (the window 02–07 used ≤ 2 h on
+the busiest night). A human-labelled set (the audit's review page) is still needed for real accuracy.
+
+**Rollback** (Mac): `ASR_STUDENT_GROUPING` / `ASR_SECOND_PASS` / `ASR_MIXED` = `off` in the plist and
+`launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`; or the whole copy:
+`cd ~/KeeleSeppTranscriber && rm -rf app && mv app-backup-<date>-asr app && launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`.
+Code: revert the PR.
+
 ## Data and rules
 
 - `lessonRecordings/{invitationId}_{ms}`: `invitationId, teacherUid, teacherName, studentId, studentUid, studentName,
