@@ -83,7 +83,10 @@ export function stepOf(observation = {}) {
  */
 export function goalsView(observations = [], { now = Date.now() } = {}) {
   const today = iso(now);
-  const list = (Array.isArray(observations) ? observations : []).filter((o) => o && o.studentId);
+  // the vocabulary wheel's own records stay on the wheel: Harno task marks (`vw-t:`) and intents the teacher set aside
+  // (`vw-i:` without goal); a confirmed intent is a goal like any other (features/learner/vocabWheelCare.js)
+  const list = (Array.isArray(observations) ? observations : []).filter((o) => o && o.studentId
+    && !String(o.ruleId || '').startsWith('vw-t:') && !(String(o.ruleId || '').startsWith('vw-i:') && !o.goal && o.status !== 'mastered'));
   const open = list.filter((o) => o.status !== 'mastered');
   const isDue = (o) => Boolean(o.nextCheck) && o.nextCheck <= today;
   const byDue = (a, b) => (a.nextCheck || '9').localeCompare(b.nextCheck || '9') || String(b.createdAt).localeCompare(String(a.createdAt));
@@ -118,7 +121,8 @@ export const lessonMark = (o = {}, lesson = '') => (lesson ? (o.checks || []).fi
 /** the card's own lesson key: one mark per goal and day */
 export const dayLesson = (now = Date.now()) => `day:${iso(now)}`;
 
-export const checkQuestion = (o = {}) => CHECK_QUESTIONS[o.ruleId] || 'Küsi uus küsimus, kus see vorm on vajalik.';
+export const checkQuestion = (o = {}) => CHECK_QUESTIONS[o.ruleId]
+  || (String(o.ruleId || '').startsWith('vw-i:') ? 'Loo olukord, kus ta peab selle ise ütlema (rollimäng, telefonikõne).' : 'Küsi uus küsimus, kus see vorm on vajalik.');
 
 /** the rows of a practice sheet from goals (P4): the learner's own sentence to fix + the rule's practice */
 export function goalSheetSource(goals = []) {
