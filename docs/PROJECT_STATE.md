@@ -1,3 +1,47 @@
+## 2026-12-18 — Transkribeerija: nõrgad õppijad + sujuvuse andmed (agent/asr-weak-learners)
+
+- Main: `cc8939b` (18.12). Alus: ASR-audit (`docs/ASR_ACCURACY_AUDIT_2026-12.md`), omanik kinnitas 3 parandust; lisaks MEASURES_SPEC §7 andmed.
+- Muudetud ainult `tools/lesson-transcriber` (`lib.js`, uus `asrPipeline.js` + test, `index.js`, `analysis.js`, `speechProfile.js`, `profile.py` revision 3, testid, README), CI rida (`asrPipeline.test.js`), `docs/LESSON_RECORDING.md` „Weak learners”, `docs/MEASURES_SPEC.md` §7. CRM, reeglid, funktsioonid muutmata.
+- Õppija rada: (1) VAD-lõigud liidetakse pausini 2 s, tükk ≤ 28 s; (2) teine lugemine teisiti lõigatult (peenemad osad ükshaaval, üks osa → beam 8) — erinevalt kuuldud sõnad `unsure` → viga „kontrolli”, profiilis `asrDoubt` ja mitte `errorsPer100`-s; (3) kahtlane vene tükk (p < 0,95 või ladina tähed) loetakse ka TalTechiga, eesti osa rida `mixed: true` (alati „kontrolli”); pikk inglise lause → kõik sõnad `unsure`. Lülitid plistis `ASR_STUDENT_GROUPING` / `ASR_SECOND_PASS` / `ASR_MIXED` = `off`.
+- Uued valikulised väljad: rea `wordMs` (lame loend), `repeats`, `english`, `asrCheck`, `mixed`; salvestisel `studentVad`, `asrChecks`. Suuruse piir `fitWordTimes` 700 KB.
+- Enne → pärast auditi komplektil (130 min õppija heli + 24 klippi): ebakindlaks märgitud eesti sõnu 15 % → 24 %; GEC loetud vead 16 → 14, „kontrolli” 32 → 25; profiili vead A1/A2/B1 6/6/29 → 4/2/16; segafraasidest tagasi 32 eesti sõna; teksti stabiilsus ei paranenud (A1/A2/B1 57/35/29 % → 62/34/36 %, väike komplekt); aeg 8,5 → 9,7 s heliminuti kohta (+14 %).
+- Kontroll: `npm test` 115/115, `pytest test_profile.py` 33/33.
+- Piirangud: A1 pausid on enamasti > 2 s, rühmitamine teda ei aita; auditi näide 1 („Ma ei jõu”) jääb loetuks; sõnade ajad ilma DTW-ta; tõelist täpsust saab mõõta alles inimmärgendusega. Vanu tunde ei arvutata ümber (omaniku otsus).
+- Paigaldus ja tagasivõtt: `docs/LESSON_RECORDING.md` „Weak learners”.
+- Järgmine ohutu samm: pärast esimest ööd vaadata `asrChecks` ja logi; siis omanik/õpetaja märgendab auditi 24 fragmenti, et mõõta päris täpsust enne/pärast.
+
+## 2026-12-18 — Sõnavararatas v1: andmed Macis, „Profiil” ja „Enne tundi” (agent/vocab-wheel)
+
+- Main: 5ab389e (18.12). Omanik kiitis maketi heaks („Делай”, koordinaatori kaudu); punane kiht „tahtis öelda, ei osanud” kavatsuste pangast lisatud ka maketti.
+- Mac (`tools/lesson-transcriber/`): `vocab-lexicon-build.py` → `vocabLexicon.json` (~850 lemmat), `vocab_wheel.py` (EstNLTK, profiil v2 filter, `unsure` ei loeta), `vocab-wheel.js` (vaikimisi kuivkäivitus, `--write` kirjutab ainult `learnerVocabWheel/{studentId}`), testid `vocabWheel.test.js`, `test_vocab_wheel.py`.
+- Reeglid: uus `learnerVocabWheel/{studentId}` — loeb ainult admin ja kaardi õpetaja (`staffCanAccessStudent`), kliendi kirjutamist pole.
+- CRM: `VocabWheelBlock.jsx`, `vocabWheel.js`, `useVocabWheel.js`, `vocabWheel.css`, teenus `learnerVocabWheel.js`; „Profiil” (pärast „Eesmärgid”) ja üks rida „Enne tundi” aknas. Labor: `/kokkuvote-lab.html` väljamõeldud rattaga.
+- Ajavahemikud (omanik 18.12): sõnal on tunnikuupäevad `d`, iganädalane rida `weeks`; „aktiivne sõna” = ise öeldud ≥ 2 eri tunnis; ekraanil lüliti „Viimased 4 nädalat / Eelmised 4 nädalat / Kogu aeg”, kasvurida („+12 aktiivset sõna: Töö ja ühiskond +5 …”) ja nädalatulbad. Kontrollskript `vocab-wheel-export.js` (üks õpilane, periood → kohalik Markdown väljaspool repot: sõnad, sektorid, tunnid ja ajatemplid, kavatsused ajatempliga); proovitud prodi lugemisega ühel õpilasel.
+- Kontroll: vitest students + learner 81 faili / 656 testi läbi; eslint muudetud failides puhas; node --test vocabWheel.test.js 6/6; test_vocab_wheel.py 6/6; prod kuivkäivitus ühe õpilasega (ainult lugemine): 15 tundi, tase 95 %, teema 29 %, 18 kavatsust; ekraanipildid 1440 ja 390 px laboris (horisontaalset ülevoolu ja konsoolivigu pole).
+- Käsitsi väravad (omaniku otsene „jah”): reeglite deploy (enne kompileeritud suurus proovi projektis, ~249,7 KB / 256 KB) → DEPLOY_LEDGER → `node vocab-wheel.js --write` → alles siis PR-i ühendamine ja release. Öine käivitus Macis on veel lisamata.
+- Astra ülevaade (18.12, kohalik `ASTRA_REVIEW.md` jagatud kaustas) → P0 parandused samas PR-is, dokument versioon 3: üks kuupäev tunni kohta (kaks tundi ühel päeval = 2), nädalatulbad ja kasvurida samadest teemasõnadest, värskus akna lõpust, 28-päevane soojendus enne kasvu, nimed („uut korduvat teemasõna”, „Õppematerjalides kohatud”, keskel aktiivsed teemasõnad, tasemed ja katvus „Täpsemalt” all), kavatsused „Kontrolli: …” kaaluga 1 kuni õpetaja kinnitab. P1 tegemata (VOCAB_WHEEL.md §7). Kontroll: vitest learner + students 660/660, eslint puhas, node 6/6, py 7/7; ekraanipildid päris B1 andmetel (ainult kohalik).
+- Järgmine ohutu samm: reeglite deploy (proovi projektis kompileerub, ≤ ~250 KB) omaniku otsese „jah” peale; seejärel kuivkäivitus kõigile ja `--write`.
+## 2026-12-18 — V7 lehe mootori parandused: telefon, A4, „kuula üks kord”, õpetaja ekraan (agent/v7-engine-fixes)
+
+- **Valmis 18.12:** PR 1791 ühendatud (main `eebc457`), release `7512e3d` edukas. CI `sheet-layout` leidis telefonis graafiku loendi 21–51 px laiuse ületuse — parandatud (tulbad kahanevad, väärtused murduvad), layout 46/46 roheline.
+- Õppevara: b1v7 001–020 (60 lehte) värskest main-ist: dry-run 19 erinevat, manualEditsOverwritten 0 → APPLY=1 → uuesti 60 same. Uus kuupäev on 19 muutunud lehel (vastuste lehevahetus, 002 ja 010 Avasta). Avaldusskript võrdleb nüüd ka `pageBreakBefore`-t.
+
+- Main: `0b6033d` (18.12). Ainult mootor, `b1v7/finish.js` ja kaks b1v7 paigutuse rida; prod-andmeid ei muudetud enne ühendamist.
+- Telefon: V7 plokkide `small` 13 px; marsruudikaart — suured tähed nõelte peal + kohtade loend kaardi all, minutid ainult marsruudiloendis (6–9,8 px sildid kadusid, „A · Tartu m” ei lõigu); `chart` (tulbad/joon) telefonis tulpade loendina `.ws-chart-list`, alates 560 px SVG.
+- A4: peidetud mõõtekoopia `.ws-measure` venitas trükki → tühi viimane leht (sheet.css print, kõrgus 0); vastuste plokk ei alusta enam sunnitud lehte (`finish.js`); 002 kuulutuste lehevahetus ja 010 Avasta dekoratiivne foto eemaldatud. Lehti: 001 2/3/1, 002 3/3/2, 005 2/3/1, 010 1/3/1.
+- Kuulamine: `chat` häälsõnum (`plays` või „üks kord” `listenFor`-is) ja `examlisten`, mille juhises „Kuula … üks kord”, mängivad õppijale ühe korra, pausita; õpetajal vabalt.
+- Õpetaja ekraan: `twist` ja `infogap` kaart B on kinni, kuni õpetaja avab (tema klõps ei kirjutu õpilase vastusesse); kontrollitud lehel ja võtmes nähtav.
+- b2v7 soovid: `chat.title` nähtav; `WRITING_GENRES.poolametlik`; `MODULE.continueNumbers` (Otsusta jätkab Vali numbreid, `meta.taskStart`, `numberDoc`); valikuvastused `aria-pressed` (paberil ring/kast on õige, robot ei loe neid enam nuppudeks). `planning` 2 veerus jääb (kujundus).
+- `tools/v7-review/review.mjs`: uued `clipped`, `replay`; `emptyPage` loeb ka viimase lehe (keskmine < 15 %, viimane < 5 %). `docs/V7_LESSONS_LEARNED.md` read 16, 17, 23, 25–28; `docs/V7_BLOCKS.md`.
+- Omanik lubas 18.12 PR-i lõpetada (paus oli vahepeal).
+- Kontrollid enne peatamist: vitest worksheet-generator + worksheet-studio 2990/2990 roheline (enne `origin/main` 0b6033d ühendamist ja enne õpetaja ekraani muudatust); review.mjs b1v7-001…015 puhas (004 practice tühi leht = HMR-i taaslaadimine jooksu ajal, kordamata); b2v7-001…005 (PR 1784 haru proovina): väikest teksti, lõikamist ega korduskuulamist ei leitud. Pärast main-i ühendamist (016–020) ja õpetaja ekraani muudatust ei ole täisjooksu ega review'd lõpuni nähtud.
+- review.mjs b1v7-004, 016–020 (pärast main-i ühendamist ja õpetaja ekraani muudatust): kõik 18 lehte puhtad (004 2/3/1; 016 3/3/1; 017 3/3/1; 018 2/4/2; 019 2/3/1; 020 3/3/3).
+- vitest worksheet-generator + worksheet-studio pärast kõiki muudatusi: 3004 passed, 13 skipped, 0 failed.
+- didakt (üks ülevaatus, ekraanipildid telefon/A4/õpetaja ekraan): blokeerivaid probleeme ei ole; parandatud tema märgitud häälsõnumi kestus „0:19” telefonis (murdus veergu) ja kinnise kaardi B serv.
+- Pooleli: (1) —; (2) didakt'i ekraanipiltide ülevaatus; (3) CI roheline → chain3; (4) b1v7 001–020 uuesti avaldada värske kuupäevaga.
+- Piirangud: b2v7 `examListen` vaikimisi `plays = 2` — sisuagent kirjutab juhisesse „üks kord” või annab `plays`; `continueNumbers` lülitab sisse b2v7 moodul ise.
+- Järgmine ohutu samm: kui omanik paus lõpetab — käivitada `cd crm-v2 && npx vitest run src/features/worksheet-generator src/features/worksheet-studio` ja `node tools/v7-review/review.mjs b1v7-004 b1v7-016 … b1v7-020`, siis PR valmis.
+
 ## 2026-12-18 — Kavatsuste panga markersõnad (agent/intent-markers)
 
 - `docs/INTENT_BANK.md`: uus jaotis „Markersõnad”. Kolm rühma (otsene „как будет / kuidas öelda”, unustamine / otsimine, kaudne kavatsus), välistused ja mida salvestada. Sagedused on panga esimesest proovist (216 kavatsust). Ainult dokumentatsioon.

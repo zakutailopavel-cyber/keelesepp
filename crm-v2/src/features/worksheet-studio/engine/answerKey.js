@@ -3,7 +3,7 @@
 // the block as data.explain, one line per item in the order the key lists them (course files: B.why(block, lines)).
 // Pure: doc → [{ id, title, instruction, items: [{ n, prompt, answer, why }] }]. Shown to teachers only (studio
 // „Õpetaja võti”); the student's player never renders it.
-import { BLOCKS, numberTasks } from './registry.js';
+import { BLOCKS, numberDoc } from './registry.js';
 import { groupItems } from './schema.js';
 import { LISTEN_MODES } from './blocks/harno.jsx';
 
@@ -86,7 +86,7 @@ function taskKey(b, num) {
 
 export function answerKeyOf(doc) {
   const blocks = doc?.blocks || [];
-  const nums = numberTasks(blocks);
+  const nums = numberDoc(doc);
   return blocks.filter((b) => BLOCKS[b.type]?.task).map((b) => taskKey(b, nums[b.id])).filter((t) => t.items.length || t.note || t.transcript);
 }
 
@@ -96,7 +96,7 @@ export function blockAnswerKey(doc, blockId) {
   const blocks = doc?.blocks || [];
   const block = blocks.find((b) => b.id === blockId);
   if (!block || !BLOCKS[block.type]?.task) return null;
-  return taskKey(block, numberTasks(blocks)[block.id]);
+  return taskKey(block, numberDoc(doc)[block.id]);
 }
 
 // how many items of a task have an explanation (quality check for course files)

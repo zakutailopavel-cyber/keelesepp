@@ -279,3 +279,13 @@ test('unmatchedWords ends on words without letters (a dash, a lone comma)', () =
     assert.ok(Array.isArray(unmatchedWords(pick(), pick().reverse())));
   }
 });
+
+test('withParts: the finer default chunks inside each learner chunk', () => {
+  const { withParts, groupChunks, STUDENT_CHUNKS } = require('./lib');
+  const speech = [{ startMs: 0, endMs: 1500 }, { startMs: 3000, endMs: 4200 }, { startMs: 9000, endMs: 10000 }];
+  const got = withParts(groupChunks(speech, { padMs: 0, ...STUDENT_CHUNKS }), groupChunks(speech, { padMs: 0 }));
+  assert.deepEqual(got, [
+    { startMs: 0, endMs: 4200, parts: [{ startMs: 0, endMs: 1500 }, { startMs: 3000, endMs: 4200 }] },
+    { startMs: 9000, endMs: 10000, parts: [{ startMs: 9000, endMs: 10000 }] },
+  ]);
+});

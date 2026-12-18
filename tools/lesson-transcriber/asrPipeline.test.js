@@ -13,8 +13,12 @@ function fakeRun(plan) {
     calls.push(args.join(' '));
     if (bin === 'ffmpeg') return { stdout: '' };
     const piece = args[args.indexOf('-f') + 1];
-    const index = Number(/\.(\d+)\.wav$/.exec(piece)[1]);
-    const p = plan[index];
+    const [, index, part] = /\.(\d+)(?:\.p(\d+))?\.wav$/.exec(piece);
+    const p = plan[Number(index)];
+    if (part !== undefined) {
+      fs.writeFileSync(`${args[args.indexOf('-of') + 1]}.json`, JSON.stringify({ transcription: [{ offsets: { from: 0, to: 500 }, text: p.parts[Number(part)] }] }));
+      return { stdout: '' };
+    }
     if (args.includes('-dl')) return { stdout: '', stderr: `auto-detected language: ${p.det} (p = ${p.p})` };
     const lang = args[args.indexOf('-l') + 1];
     const text = args.includes('-bs') ? p.alt : lang === 'ru' ? p.ru : p.et;
@@ -52,5 +56,20 @@ test('the learner\'s Estonian chunk is run twice and a mixed chunk gets its Esto
   await transcribeChunks(wav, chunks, { speaker: 'student', lessonLang: 'et' }, { ...cfg, run: off.run, secondPass: false, mixed: false, stats: {} });
   assert.equal(off.calls.filter((c) => c.includes('-ojf')).length, 2);
   assert.ok(calls.filter((c) => c.includes('-ojf')).length === 4);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a chunk of several finer parts is read again part by part: words heard differently are unsure', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'asr-'));
+  const wav = path.join(dir, 'student_001.wav');
+  const plan = [{ det: 'et', p: 0.9, et: 'Pärast lõunat me ei saa küll.', parts: ['Pärast lõunat', 'me ei saanud.'] }];
+  const { run, calls } = fakeRun(plan);
+  const stats = {};
+  const cfg = { run, whisper: 'whisper', ffmpeg: 'ffmpeg', threads: '2', generalModel: 'turbo', modelFor: () => 'taltech', isKnownEt: null, secondPass: true, mixed: true, stats };
+  const chunks = [{ startMs: 0, endMs: 6000, parts: [{ startMs: 0, endMs: 2000 }, { startMs: 4000, endMs: 6000 }] }];
+  const [line] = await transcribeChunks(wav, chunks, { speaker: 'student', lessonLang: 'et' }, cfg);
+  assert.deepEqual(line.unsure, [4, 5]);
+  assert.deepEqual(stats, { secondPassCut: 1, secondPass: 1 });
+  assert.equal(calls.filter((c) => c.includes('-bs')).length, 0, 'no beam pass when the parts were read');
   fs.rmSync(dir, { recursive: true, force: true });
 });

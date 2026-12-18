@@ -10,7 +10,7 @@
 // „i,a,b,f” — i = window number since „Alusta”, a = active seconds in it (0–10), b = index of the task in `t`
 // (-1 none), f = flags: p = paste/drop blocked, j = a large text appeared at once, h = the page was left.
 
-import { BLOCKS, numberTasks } from './registry.js';
+import { BLOCKS, numberDoc } from './registry.js';
 import { isMetaKey } from './metaKeys.js';
 
 export const TIME_KEY = 'sheet:$time';
@@ -41,7 +41,7 @@ export const hasWritingTask = (doc) => (doc?.blocks || []).some((b) => WRITING_T
 // the numbered tasks of the sheet: { id, num, title, writing, minutes } (minutes = the block's suggested time, 0 = none)
 export function sheetTasks(doc) {
   const blocks = doc?.blocks || [];
-  const nums = numberTasks(blocks);
+  const nums = numberDoc(doc);
   return blocks.filter((b) => BLOCKS[b.type]?.task).map((b) => ({
     id: b.id,
     num: nums[b.id],

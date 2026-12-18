@@ -97,7 +97,9 @@ export const listings = {
 };
 
 // ── chat: a messenger thread with voice messages ──────────────────────────────────────────────────────────────────
-function VoicePill({ audio, print, onEnded }) {
+// `limit` = { left, onStart } — an exam-like message („Kuulad üks kord”): the learner plays it `plays` times, no pause;
+// staff and a checked sheet get no limit
+function VoicePill({ audio, print, onEnded, limit = null }) {
   const ref = useRef(null);
   const [playing, setPlaying] = useState(false);
   const seconds = Math.round(Number(audio?.seconds) || 0);
@@ -107,16 +109,22 @@ function VoicePill({ audio, print, onEnded }) {
     const el = ref.current;
     if (!el) return;
     try {
-      if (el.paused) { const p = el.play(); if (p?.catch) p.catch(() => {}); setPlaying(true); } else { el.pause(); setPlaying(false); }
+      if (el.paused) {
+        if (limit && limit.left <= 0) return;
+        if (limit) { el.currentTime = 0; limit.onStart(); }
+        const p = el.play(); if (p?.catch) p.catch(() => {}); setPlaying(true);
+      } else if (!limit) { el.pause(); setPlaying(false); }
     } catch { setPlaying(false); }
   };
+  const spent = Boolean(limit) && limit.left <= 0 && !playing;
   return (
     <span className="v7-voice">
-      <button type="button" className="v7-voice-btn" onClick={toggle} aria-label={playing ? 'Peata häälsõnum' : 'Kuula häälsõnumit'}>
+      <button type="button" className="v7-voice-btn" onClick={toggle} disabled={spent || (Boolean(limit) && playing)} aria-label={spent ? 'Häälsõnum on kuulatud' : playing ? 'Peata häälsõnum' : 'Kuula häälsõnumit'}>
         {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
       </button>
       <span className="v7-wave" aria-hidden="true">{[5, 9, 6, 11, 7, 12, 8, 5, 10, 6, 9, 4, 8, 11, 6].map((h, i) => <i key={i} style={{ height: `${h}px` }} />)}</span>
       <span className="v7-voice-len">{length}</span>
+      {limit ? <small className="v7-voice-left">{spent ? 'Kuulatud' : `Kuulata saab veel ${limit.left} ${limit.left === 1 ? 'kord' : 'korda'}`}</small> : null}
       {audio?.src ? <audio ref={ref} preload="metadata" src={audio.src} onEnded={() => { setPlaying(false); onEnded?.(); }} onPause={() => setPlaying(false)} /> : null}
     </span>
   );
@@ -153,7 +161,12 @@ export const chat = {
     const seeAll = Boolean(ctx.staff || ctx.review);
     const reply = ctx.get('reply') || '';
     const count = wordCount(reply);
+    // „Kuulad üks kord” (exam practice): data.plays, or 1 when the task says so; the learner only, counted in the answers
+    const plays = Number(data.plays) || (/üks kord/i.test(data.listenFor || '') ? 1 : 0);
+    const limitFor = (i) => (plays && ctx.interactive && !seeAll ? { left: Math.max(0, plays - (Number(ctx.get(`$plays${i}`)) || 0)), onStart: () => ctx.set(`$plays${i}`, (Number(ctx.get(`$plays${i}`)) || 0) + 1) } : null);
     return (
+      <>
+      {data.title ? <div className="v7-head v7-chat-title"><h4>{data.title}</h4></div> : null}
       <div className="v7-chat">
         <div className="v7-chat-bar">
           <span className="v7-avatar is-light" aria-hidden="true">{others[0]?.initials || initialsOf(others[0]?.name)}</span>
@@ -169,7 +182,7 @@ export const chat = {
                 {!mine ? <span className="v7-avatar" aria-hidden="true">{who.initials || initialsOf(who.name)}</span> : null}
                 <div className="v7-bubble">
                   {!mine && others.length > 1 ? <span className="v7-msg-who">{who.name}</span> : null}
-                  {m.audio ? <VoicePill audio={m.audio} print={print} onEnded={() => setPlayed((p) => ({ ...p, [i]: true }))} /> : null}
+                  {m.audio ? <VoicePill audio={m.audio} print={print} limit={limitFor(i)} onEnded={() => setPlayed((p) => ({ ...p, [i]: true }))} /> : null}
                   {m.text ? <p><Md text={m.text} /></p> : null}
                   {m.transcript && !print ? <Transcript text={m.transcript} canOpen={seeAll || played[i] || !m.audio} /> : null}
                   {m.time ? <time>{m.time}</time> : null}
@@ -194,6 +207,7 @@ export const chat = {
           </div>
         ) : null}
       </div>
+      </>
     );
   },
   Editor: ({ data, set }) => (
@@ -264,12 +278,17 @@ export const routemap = {
                 {target
                   ? <rect x={x - 2} y={y - 2} width="4" height="4" rx=".8" fill="#0f172a" />
                   : <circle cx={x} cy={y} r={home ? 2.1 : 1.3} fill={home ? '#2563eb' : '#94a3b8'} stroke="#fff" strokeWidth=".5" />}
-                {home || target ? <text x={x} y={y + .8} textAnchor="middle" fontSize="2.2" fontWeight="800" fill="#fff">{target ? '★' : p.id}</text> : null}
+                {home || target ? <text className="v7-pin-id" x={x} y={y + .8} textAnchor="middle" fontSize="2.2" fontWeight="800" fill="#fff">{target ? '★' : p.id}</text> : null}
+                {/* phone: only the letter, big; the names go to the list under the map */}
+                <text className="v7-map-id" x={x} y={y - 3} textAnchor="middle" fontSize="4.8" fontWeight="800" fill="#0f172a" paintOrder="stroke" stroke="#f7f9fc" strokeWidth="1">{target ? '★' : p.id}</text>
                 <text className="v7-map-label" x={x} y={y + (y > MAP_H - 7 ? -3.2 : 4.6)} textAnchor="middle" fontSize="2.1" fontWeight={target ? 800 : 600} fill="#0f172a" paintOrder="stroke" stroke="#f7f9fc" strokeWidth=".8">{p.label}</text>
               </g>
             );
           })}
         </svg>
+        <ul className="v7-map-places">
+          {(data.places || []).map((p) => <li key={p.id}><b>{p.kind === 'target' ? '★' : p.id}</b> {String(p.label || '').replace(new RegExp(`^${p.id}(?:\\s*[·.:-]\\s*|\\s+)`), '') || p.id}</li>)}
+        </ul>
         <ul className="v7-map-legend">
           {(data.routes || []).map((r, i) => {
             const { Icon, label: how } = MODES[r.mode] || MODES.bus;
@@ -403,14 +422,17 @@ export const twist = {
     // the paper stub is also rendered next to the screen card, so a browser print never shows the news text itself
     const stub = <div className={`v7-twist-print${paper ? ' is-paper' : ''}`}><b>{data.title || 'Uudis!'}</b> Õpetaja loeb uudise ette. Kirjuta see siia:<span className="v7-twist-lines" aria-hidden="true" /></div>;
     if (paper) return stub;
+    // the teacher's screen is often on the wall: the news stays sealed there too until the teacher opens it (her own
+    // click opens only her view, it is no learner's answer); a checked sheet shows it open
     const all = Boolean(ctx.staff || ctx.review);
     const openedAt = ctx.get('$opened');
-    const open = all || local || Boolean(openedAt);
+    const open = ctx.review || local || (!ctx.staff && Boolean(openedAt));
+    const status = ctx.staff ? <small className="v7-twist-staff">{openedAt ? 'Õpilane avas' : 'Õpilane pole veel avanud'}</small> : null;
     if (!open) {
       return (<>{stub}
-        <button type="button" className="v7-twist is-sealed v7-twist-screen" onClick={() => { setLocal(true); ctx.set('$opened', new Date().toISOString()); }}>
+        <button type="button" className="v7-twist is-sealed v7-twist-screen" onClick={() => { setLocal(true); if (!ctx.staff) ctx.set('$opened', new Date().toISOString()); }}>
           <span className="v7-envelope" aria-hidden="true"><Mail /></span>
-          <span><b>{data.title || 'Uudis!'}</b><small>{data.lockText}</small></span>
+          <span><b>{data.title || 'Uudis!'}</b><small>{data.lockText}</small>{status}</span>
           <span className="v7-twist-cta">Ava</span>
         </button></>
       );
@@ -419,7 +441,7 @@ export const twist = {
       <div className="v7-twist is-open v7-twist-screen">
         {data.photo?.src ? <img className="v7-twist-photo" src={data.photo.src} alt={data.photo.alt || ''} loading="lazy" /> : null}
         <div className="v7-twist-head"><span className="v7-envelope" aria-hidden="true"><Mail /></span><b>{data.title || 'Uudis!'}</b>{data.from ? <small>{data.from}</small> : null}
-          {all ? <small className="v7-twist-staff">{openedAt ? 'Õpilane avas' : 'Õpilane pole veel avanud'}</small> : null}</div>
+          {status}</div>
         {data.audio?.src ? <VoicePill audio={data.audio} onEnded={() => setHeard(true)} /> : null}
         {data.text ? <p><Md text={data.text} /></p> : null}
         {data.transcript ? <Transcript text={data.transcript} canOpen={all || heard || !data.audio?.src} /> : null}
@@ -451,6 +473,9 @@ export const infogap = {
   View: ({ data, ctx }) => {
     const all = Boolean(ctx.staff || ctx.review);
     const live = ctx.interactive;
+    // card B on the teacher's (projected) screen stays closed until she opens it; a checked sheet shows it
+    const [showB, setShowB] = useState(false);
+    const bOpen = ctx.review || showB || ctx.print || !live;
     const found = ctx.get('found') || '';
     const card = (id, text) => (
       <section className={`v7-gap-card is-${id.toLowerCase()}`}><b>{id === 'A' ? 'Kaart A' : data.myRole === 'B' ? 'Kaart B · sinu roll' : 'Kaart B · ainult õpetajalt'}</b><p><Md text={text} /></p></section>
@@ -458,7 +483,8 @@ export const infogap = {
     return (
       <div className="v7-gap">
         {/* a learner's copy (engine/learnerSheet.js) carries her own card as roleA with myRole; 'both' = both cards */}
-        {all || data.myRole === 'both' ? <div className="v7-gap-cards">{card('A', data.roleA)}{data.roleB ? card('B', data.roleB) : null}</div> : card(data.myRole === 'B' ? 'B' : 'A', data.roleA)}
+        {all || data.myRole === 'both' ? <div className="v7-gap-cards">{card('A', data.roleA)}{data.roleB ? (bOpen || data.myRole === 'both' ? card('B', data.roleB)
+          : <button type="button" className="v7-gap-card is-b is-closed" onClick={() => setShowB(true)}><b>Kaart B · ainult õpetajalt</b><small>Näita kaarti B</small></button>) : null}</div> : card(data.myRole === 'B' ? 'B' : 'A', data.roleA)}
         <div className="v7-dec-label">{data.foundPrompt || 'Mida sa teada said?'}</div>
         <textarea className="ws-ruled v7-why v7-gap-found" rows={3} readOnly={!live} tabIndex={live ? 0 : -1} value={found}
           onChange={(e) => ctx.set('found', e.target.value)} aria-label={data.foundPrompt || 'Mida sa teada said?'} spellCheck={false} />

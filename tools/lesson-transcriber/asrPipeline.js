@@ -2,8 +2,8 @@
 // The chunks of one track segment → transcript lines (used by index.js; the commands are passed in, so the ASR audit
 // set can run the same code). Per chunk: language detection (general model), then the chunk in its language
 // (Estonian → TalTech's verbatim model). For the learner (owner 2026-12-18, ASR audit):
-//   - an Estonian chunk is run a second time with another beam; words the two runs heard differently are `unsure`
-//     (lib.js markDisagreement) — `secondPass`;
+//   - an Estonian chunk is read a second time cut differently (its finer VAD parts one by one, `chunk.parts`, lib.js
+//     withParts; one part: beam 8); words the two readings heard differently are `unsure` (markDisagreement) — `secondPass`;
 //   - a doubtful Russian chunk (detection < 0.95 or Latin letters, lib.js mixedCandidate) is also run through the
 //     Estonian model, and runs of real Estonian words are kept as an extra Estonian line `mixed: true` (estonianRuns);
 //   - a long English sentence in an Estonian lesson gets all its words `unsure` (lib.js markEnglish).
@@ -42,7 +42,23 @@ async function transcribeChunks(wav, chunks, { speaker: trackSpeaker, lessonLang
     if (learner && lang === 'et') {
       got = got.map(markEnglish);
       if (cfg.secondPass && got.length) {
-        const alt = rawText(await decode(piece, 'et', ALT_ARGS, '.alt'));
+        // the second reading cuts the sound differently: the chunk's finer parts (the default grouping, as before
+        // 2026-12-18) one by one — the audit's main source of unstable words; a chunk of one part: another beam
+        const parts = Array.isArray(chunk.parts) ? chunk.parts.filter((p) => p.endMs - p.startMs >= 400) : [];
+        let alt = '';
+        if (parts.length >= 2) {
+          const texts = [];
+          for (const [k, p] of parts.entries()) {
+            const sub = `${src}.${index}.p${k}.wav`;
+            await run(ffmpeg, ['-y', '-loglevel', 'error', '-ss', String(p.startMs / 1000), '-t', String((p.endMs - p.startMs) / 1000), '-i', wav, '-c', 'copy', sub]);
+            texts.push(rawText(await decode(sub, 'et', [], '.alt')));
+            fs.rmSync(sub, { force: true });
+          }
+          alt = texts.join(' ');
+          stats.secondPassCut = (stats.secondPassCut || 0) + 1;
+        } else {
+          alt = rawText(await decode(piece, 'et', ALT_ARGS, '.alt'));
+        }
         got = markDisagreement(got, alt);
         stats.secondPass = (stats.secondPass || 0) + 1;
       }

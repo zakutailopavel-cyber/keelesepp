@@ -79,9 +79,15 @@ function groupChunks(segments, { maxGapMs = 1200, maxMs = 25000, padMs = 200, to
 }
 // The learner's track is grouped more loosely (owner 2026-12-18, ASR audit): an A1/A2 learner speaks slowly with pauses,
 // the default grouping cut his speech into 1–2 s scraps (median 1.8 s) and the Estonian model guessed every scrap
-// without context — the same sound cut differently gave 35–57 % other words. Pauses up to 1.8 s stay inside one chunk,
+// without context — the same sound cut differently gave 35–57 % other words. Pauses up to 2 s stay inside one chunk,
 // a chunk up to 28 s (whisper's window is 30 s).
-const STUDENT_CHUNKS = { maxGapMs: 1800, maxMs: 28000 };
+const STUDENT_CHUNKS = { maxGapMs: 2000, maxMs: 28000 };
+// the learner's chunks with their finer parts (the default grouping inside each chunk): the second pass reads the parts
+// one by one, so the same sound is heard cut in another way (asrPipeline.js)
+function withParts(coarse, fine) {
+  return coarse.map((c) => ({ ...c, parts: fine.filter((f) => f.startMs < c.endMs && f.endMs > c.startMs)
+    .map((f) => ({ startMs: Math.max(c.startMs, f.startMs), endMs: Math.min(c.endMs, f.endMs) })) }));
+}
 // „auto-detected language: ru (p = 0.97)” → { lang, p }
 function parseDetectedLanguage(output) {
   const m = /auto-detected language:\s*([a-z]{2,3})\s*\(p\s*=\s*([\d.]+)\)/i.exec(String(output || ''));
@@ -366,7 +372,7 @@ function isBrokenAudio(err) {
 }
 
 module.exports = {
-  collapseRepeatsCount, cleanTextInfo, flatIntervals, fitWordTimes, WORD_TIMES_BUDGET,
+  withParts, collapseRepeatsCount, cleanTextInfo, flatIntervals, fitWordTimes, WORD_TIMES_BUDGET,
   isBrokenAudio,
   parseHoursWindow, inHoursWindow,
   STUDENT_CHUNKS, unmatchedWords, markDisagreement, estonianRuns, mixedCandidate, MIXED_RU_MAX, isLongEnglish, markEnglish, normWord,

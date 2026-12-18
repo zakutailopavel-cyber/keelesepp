@@ -8,7 +8,7 @@ const { execFile, spawn } = require('node:child_process');
 const { promisify } = require('node:util');
 const admin = require('firebase-admin');
 const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, askSummary, jsonOf, jsonRequest, needsAnalysis, failedAnalysisUpdate } = require('./analysis');
-const { isBrokenAudio, parseHoursWindow, inHoursWindow, mergeDialogue, isAudioExpired, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, STUDENT_CHUNKS, normWord, flatIntervals, fitWordTimes } = require('./lib');
+const { isBrokenAudio, parseHoursWindow, inHoursWindow, mergeDialogue, isAudioExpired, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, STUDENT_CHUNKS, withParts, normWord, flatIntervals, fitWordTimes } = require('./lib');
 const { transcribeChunks } = require('./asrPipeline');
 const { createMonologueWorker } = require('./monologue');
 const { speechProfile } = require('./speechProfile');
@@ -158,7 +158,10 @@ async function transcribeSegment(seg, lessonLang, dir, { rec = null, notes = nul
     const { stdout } = await run(VAD_BIN, ['-vm', VAD_MODEL, '-f', wav], { maxBuffer: 16 * 1024 * 1024 });
     if (vad && seg.track === 'student') vad.push(...flatIntervals(parseVadSegments(stdout), seg.startMs || 0));
     // the learner's slow speech is not cut into 1–2 s scraps (lib.js STUDENT_CHUNKS, ASR audit 2026-12-18)
-    chunks = groupChunks(parseVadSegments(stdout), { totalMs, ...(seg.track === 'student' && STUDENT_GROUPING ? STUDENT_CHUNKS : {}) });
+    const speech = parseVadSegments(stdout);
+    chunks = seg.track === 'student' && STUDENT_GROUPING
+      ? withParts(groupChunks(speech, { totalMs, ...STUDENT_CHUNKS }), groupChunks(speech, { totalMs }))
+      : groupChunks(speech, { totalMs });
   }
   if (seg.track === 'room') {
     const room = await roomChunks(wav, totalMs, seg, rec, chunks);
@@ -236,7 +239,7 @@ async function transcribe(rec) {
       ...(skipped.length ? { skippedSegments: admin.firestore.FieldValue.arrayUnion(...skipped) } : {}),
       status: 'done', transcript, transcribedAt: new Date().toISOString(),
       // the learner's ASR checks (2026-12-18): chunks run twice, mixed phrases tried / with Estonian kept (numbers only)
-      asrChecks: { version: 1, grouping: STUDENT_GROUPING, secondPass: asrStats.secondPass || 0, mixedTried: asrStats.mixedTried || 0, mixedLines: asrStats.mixedLines || 0, mixedWords: asrStats.mixedWords || 0 },
+      asrChecks: { version: 1, grouping: STUDENT_GROUPING, secondPass: asrStats.secondPass || 0, secondPassCut: asrStats.secondPassCut || 0, mixedTried: asrStats.mixedTried || 0, mixedLines: asrStats.mixedLines || 0, mixedWords: asrStats.mixedWords || 0 },
       transcriptModel: path.basename(modelFor(rec.language || 'et')), transcribeSeconds: Math.round((Date.now() - started) / 1000), error: admin.firestore.FieldValue.delete(),
     });
     log('done', rec.id, `${transcript.length} lines`);

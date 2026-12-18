@@ -59,16 +59,19 @@ transcribed it keeps the Mac awake (`caffeinate`). Re-run the script after `git 
   Estonian lesson; the teacher's track is unchanged. Each part can be switched off in the plist (`ASR_STUDENT_GROUPING`,
   `ASR_SECOND_PASS`, `ASR_MIXED` = `off`). Details, numbers before/after and rollback: `docs/LESSON_RECORDING.md`
   „Weak learners”.
-  1. *Grouping:* the learner's VAD segments are joined across pauses up to 1.8 s into chunks up to 28 s
+  1. *Grouping:* the learner's VAD segments are joined across pauses up to 2 s into chunks up to 28 s
      (`STUDENT_CHUNKS`; the teacher keeps 1.2 s / 25 s), so slow A1/A2 speech is not cut into 1–2 s scraps.
-  2. *Second pass:* every Estonian chunk of the learner is decoded again with beam 8 (`-bs 8 -bo 8`); words the two runs
+  2. *Second pass:* every Estonian chunk of the learner is decoded again cut differently (its finer 1.2 s parts one by
+     one; a single-part chunk with beam 8); words the two runs
      heard differently are added to the line's `unsure` (and counted in `asrCheck`). An error in a sentence with an unsure
      word is „kontrolli salvestisest” (not counted, not in homework / Harjuta / the pet); `profile.py` (revision 3) leaves
      an error whose evidence has an unsure word out of `errors` / `errorsPer100` and counts it in `asrDoubt`.
-  3. *Mixed phrases:* a learner's chunk that went to the Russian model is also decoded by TalTech's Estonian model; runs of
-     2+ known Estonian words (the level word lists A1–C1) are saved as an extra Estonian line `mixed: true` right after the
+  3. *Mixed phrases:* a learner's chunk that went to the Russian model with doubt (p < 0.95 or Latin letters) is also
+     decoded by TalTech's Estonian model; runs of 3+ words with 2+ known Estonian words of 3+ letters (the level word lists A1–C1) are saved as an extra Estonian line `mixed: true` right after the
      Russian line. Its errors are always „kontrolli”; it adds to the Estonian words, not again to all words. A long English
      sentence (5+ words, mostly English) in an Estonian line gets all its words `unsure` (`english: true`).
+  4. *Fluency data (MEASURES_SPEC §7):* learner lines get `wordMs` (flat word times from the line start) and `repeats`;
+     the recording gets `studentVad` (flat VAD intervals); word times are dropped if the document would pass 700 KB.
   The recording gets `asrChecks: { version, grouping, secondPass, mixedTried, mixedLines, mixedWords }` (numbers only).
 - Noise filter for the learner's errors (`gecNoise.js`, owner 2026-12-11, no AI): every correction (GEC and the
   teacher's recasts) must look like a small repair of what the learner said, or it is left out of `analysis.errors`, the

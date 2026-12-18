@@ -13,7 +13,7 @@ warnings and feedback only).
 | type | task | answer keys | data |
 |---|---|---|---|
 | `listings` | no | — | `{ title?, tag?, items: [{ id, photo: {src, alt}, price, priceUnit, title, address, facts: [[label, value]], costs: [[label, value]], tags: [string], text, contact, posted }] }` — realistic rental-portal cards; 3 columns ≥ 900 px, 1 column on phone, 3 small columns on A4 |
-| `chat` | no | `reply` (only when `replyPrompt`) | `{ title?, app?, people: [{ id, name, initials }], me, messages: [{ from, text, time, audio?: {src, seconds}, transcript? }], replyPrompt?, minWords? }` — messenger thread; a voice message shows a player and its duration; its transcript opens only after it was played (or always for staff / review); print: transcript is not printed (teacher reads) |
+| `chat` | no | `reply` (only when `replyPrompt`) | `{ title?, app?, people: [{ id, name, initials }], me, messages: [{ from, text, time, audio?: {src, seconds}, transcript? }], replyPrompt?, minWords?, plays? }` — messenger thread; `title` stands above the thread; `plays` (or „üks kord” in `listenFor`) = the learner plays each voice message that many times, no pause (staff freely); a voice message shows a player and its duration; its transcript opens only after it was played (or always for staff / review); print: transcript is not printed (teacher reads) |
 | `routemap` | no | — | `{ title?, caption?, places: [{ id, label, x, y, kind: 'home'|'target'|'poi' }], routes: [{ from, to, minutes, mode: 'bus'|'tram'|'walk'|'train'|'bike', note? }] }` — SVG schematic, coordinates 0–100 |
 | `decision` | yes | `main`, `backup`, `why` | `{ title, instruction, options: [{ id, label }], askBackup, reasonPrompt, minWords, carry, carryLabel }` — choose one (and a backup), explain; `carry` names the decision for later lessons („Minu otsused”) |
 | `hints` | no | `$opened` (bookkeeping: number of steps opened; `$` = never an answer, metaKeys.js) | `{ title, steps: [string] }` — steps open one by one on request; the count is saved so the teacher sees how much help was needed; print: only the title line „Abi: küsi õpetajalt” |
@@ -48,3 +48,10 @@ Implementation notes:
   kontrolltöö/eksam). Koopiaga lehel ei saa õpilane ise `status: 'done'`, `score`, `errorLog`, `completedAt` kirjutada.
 - Vanad avatud määramised: `functions/tools/role-cards-backfill.js` (vaikimisi kuivkäivitus; `--apply --backup` ainult
   omaniku loaga, pärast functions + rules deploy'd).
+
+## Phone layout (2026-12-18)
+
+- `routemap` on a phone: the pins carry big letters (`.v7-map-id`), the place names are a list under the map (`.v7-map-places`), the minutes are only in the route list — no SVG label under 12 px.
+- Every `small` inside a V7 block is 13 px on a phone.
+- `chart` (bars / line) on a phone is a list of bars with values (`.ws-chart-list`); from 560 px the SVG returns.
+- `MODULE.continueNumbers: true`: the practice sheet numbers on from the discover sheet (`meta.taskStart`).

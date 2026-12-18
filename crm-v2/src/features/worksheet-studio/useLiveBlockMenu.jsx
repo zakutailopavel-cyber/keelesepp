@@ -4,7 +4,7 @@ import { askConfirm } from '../../components/ui/ConfirmHost.jsx';
 import { BoardBookmarkContext } from '../board/bookmarkContext.js';
 import { playEstonian } from '../vocabulary/wordAudio.js';
 import Sheet from './engine/Sheet.jsx';
-import { checkDocument, numberTasks } from './engine/registry.js';
+import { checkDocument, numberDoc } from './engine/registry.js';
 import { errorCards } from './engine/errorCards.js';
 import { rightAnswers } from './engine/liveLesson.js';
 import LiveBlockMenu from './LiveBlockMenu.jsx';
@@ -61,7 +61,7 @@ export function useLiveBlockMenu({ enabled, assignment, repository, user, step, 
   const [result, setResult] = useState('');
   const [toast, setToast] = useState('');
   const [printing, setPrinting] = useState('');
-  const nums = useMemo(() => numberTasks(doc?.blocks || []), [doc]);
+  const nums = useMemo(() => numberDoc(doc), [doc]);
   const close = useCallback(() => { setMenu(null); setNote(''); setResult(''); }, []);
 
   const open = useCallback((element, x, y) => {

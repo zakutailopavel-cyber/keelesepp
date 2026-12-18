@@ -61,10 +61,13 @@ export function exampleAnswers(block) {
 }
 
 // Numbering is derived, never stored: moving a task renumbers the sheet automatically.
-export function numberTasks(blocks) {
-  let n = 0;
+// `start`: a lesson whose second sheet goes on from the first (doc.meta.taskStart, MODULE.continueNumbers) — the class
+// works through „Vali” and „Otsusta” as one row of stations, so „Otsusta” starts at 4, not again at 1
+export function numberTasks(blocks, start = 0) {
+  let n = Number(start) || 0;
   return Object.fromEntries(blocks.map((b) => [b.id, BLOCKS[b.type]?.task ? ++n : null]));
 }
+export const numberDoc = (doc) => numberTasks(doc?.blocks || [], doc?.meta?.taskStart);
 
 // Score every scorable block; returns per-block and per-goal summaries (evidence for the learner profile).
 // A block with no answer at all was done in the lesson (orally, on paper) or left for the teacher: it is not scored,

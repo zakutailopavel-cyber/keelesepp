@@ -237,3 +237,24 @@
 .ws-narrow .ws-root .v7-head { flex-wrap: wrap; }
 .ws-narrow .ws-root .v7-head h4 { hyphens: manual; overflow-wrap: normal; word-break: normal; flex: 1 1 100%; }
 .ws-narrow .ws-root .v7-head .v7-tag { flex: 0 0 auto; }
+
+/* ---- phone fixes 2026-12-18 (docs/V7_LESSONS_LEARNED.md 17): no learner text under 12 px ----
+   the map on a phone: big letters on the pins, names in a list under the map, minutes only in the route list */
+.v7-map-id, .v7-map-places { display: none; }
+@media screen {
+  .ws-narrow .ws-root :is(.v7-map-label, .v7-pin-id), .ws-narrow .ws-root .v7-route :is(rect, text, svg) { display: none; }
+  .ws-narrow .ws-root .v7-map-id { display: inline; }
+  .ws-narrow .ws-root .v7-map-places { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 8px 0 0; padding: 0; }
+  .ws-narrow .ws-root .v7-map-places li { font-size: 15px; }
+  /* small print inside V7 blocks (lock texts, app names, „Lisatud eile”, plays left) */
+  .ws-narrow .ws-root :is(.v7-listings, .v7-listing, .v7-chat, .v7-map, .v7-decision, .v7-hints, .v7-twist, .v7-gap, .v7-calc-wrap, .v7-criteria, .v7-listen-for, .v7-voice) small { font-size: 13px; line-height: 1.35; }
+}
+.v7-voice-left { font-size: 8pt; color: var(--v7-muted); margin-left: 2mm; }
+.v7-voice-btn:disabled { opacity: .45; cursor: default; }
+.v7-chat-title { margin-bottom: 2mm; }
+.v7-gap-card.is-closed { display: grid; place-content: center; gap: 1mm; text-align: center; cursor: pointer; font: inherit; border: .3mm dashed var(--v7-line, #d6dbe6); background: #fff; }
+.v7-gap-card.is-closed small { color: var(--v7-muted); }
+@media print { .v7-gap-card.is-closed { display: none; } }
+.v7-voice:has(.v7-voice-left) { flex-wrap: wrap; }
+.v7-voice-len { white-space: nowrap; }
+.v7-voice .v7-voice-left { flex-basis: 100%; margin-left: 0; }
