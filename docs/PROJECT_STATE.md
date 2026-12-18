@@ -1,3 +1,12 @@
+## 2026-12-18 — Kõne sujuvus: CAF-mõõdikud tunniprofiilis ja „Profiil” plokk (agent/caf-measures)
+
+- **Main:** `5060bbd` (18.12.2026). Omanik: „Делай беглость речи” (MEASURES_SPEC §7 andmed on transkribeerijas olemas).
+- **Tehtud:** uus `tools/lesson-transcriber/fluency.py` (+ `test_fluency.py`), `profile.py` annab `fluency` (pausid osalause keskel/lõpus, MLR, artikulatsioonitempo, MATTR, veata osalaused ilma „kontrolli” vigadeta, kõrvallaused; vähe andmeid → `null`), `speechProfile.js` annab profiilile rea `wordMs`. Uus `fluency-backfill.js` (+ test): kuivkäivitus vaikimisi, `--write` kirjutab ainult `analysis.profile.fluency` tehingus, varukoopia `~/KeeleSeppTranscriber/fluency-backfill/`. CRM: `features/learner/fluencyView.js` (nädalad, viimased 4 vs eelmised 4 nädalat) ja `FluencyBlock.jsx` „Kõne sujuvus” „Profiili” Sõnavararatta all: 4 näitajat noolega, õpetajale sõnad, numbrid ja tehnilised mõõdikud ainult adminile, A1/A2 hoiatus.
+- **Andmed ja reeglid:** uut kollektsiooni ega Firestore'i reeglit pole; nädalakokkuvõte arvutatakse ekraanil juba loetud `lessonRecordings` kirjetest (staff-only). Õpilane ja pere plokki ei näe.
+- **Kontroll:** `pytest test_fluency.py test_profile.py` 46/46; `node --test fluencyBackfill.test.js speechProfile.test.js` 14/14; `vitest src/features/learner src/features/students` 677/677. Kuivkäivitus 199 tundi (120 päeva): `efc` 115 tunnil, `mattr` 162, `subShare` 173; sõnade aegadega tunde veel 0.
+- **Piirangud:** sõnade ajad on whisperi tokenite ajad ilma DTW-ta (59 % rea sisestest vahedest = 0) → tempo ja MLR pigem üle hinnatud; võrrelda ainult õpilast iseendaga. A1 õppijal on sageli < 60 s sidusat kõnet → `null`.
+- **Öine töö:** `~/KeeleSeppTranscriber/vocab-wheel-nightly.sh` → `fluency-backfill.js --write --days 3` (viga ei peata ratast).
+- **Järgmine ohutu samm:** 2 nädala pärast vaadata, mitmel tunnil on `artRate`/`mlr` olemas ja kas nooled on õpetaja hinnanguga kooskõlas; siis DTW kontroll auditi 24 fragmendil.
 ## 2026-12-18 — Sõnavararatas: meelespea õpetajale (agent/vocab-wheel-guide)
 
 - Main: 5060bbd (18.12; #1795 ja öine ümberarvutus prodis). Uus `docs/VOCAB_WHEEL_TEACHER_GUIDE.md` (eesti + vene: kus, mida tähendab, nupud, ülesanne ja märge, 2 minutit enne tundi, mida ratas EI tähenda, uueneb iga hommik), ekraanipildid väljamõeldud õpilasega `docs/screenshots/vocab-wheel/`; labori fikstuuri kavatsustel `id` ja täislause (nupud nähtavad). A4 PDF jagatud kaustas (`vocab-wheel/MEMO.pdf`), õpetajatele saadab omanik ise.

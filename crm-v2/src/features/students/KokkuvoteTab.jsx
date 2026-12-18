@@ -35,6 +35,7 @@ import { ruleById } from '../grammar-rules/rules.js';
 import { learnerObservationsService } from '../../services/firebase/learnerObservations.js';
 import { learnerVocabWheelService } from '../../services/firebase/learnerVocabWheel.js';
 import VocabWheelBlock from '../learner/VocabWheelBlock.jsx';
+import FluencyBlock from '../learner/FluencyBlock.jsx';
 import { useVocabWheel } from '../learner/useVocabWheel.js';
 import { nextSectorLine, vocabWheelView } from '../learner/vocabWheel.js';
 import './kokkuvote.css';
@@ -137,6 +138,8 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
     <ProfiilTop view={view.profile.view} data={view.profile.data} now={view.profile.now} reviewService={recordingApi || lessonRecordingsService} name={student?.name || ''} onGoal={onGoal} />
     <GoalsBlock studentId={studentId} studentName={student?.name || ''} service={observationsApi} assignments={view.profile.data.assignments} words={view.profile.data.words} {...(goalWordsApi ? { wordsService: goalWordsApi } : {})} now={now ?? state.data.loadedAt} />
     <VocabWheelBlock doc={wheelDoc} level={student?.level || ''} now={now ?? state.data.loadedAt} observationsApi={observationsApi} studentId={studentId} user={user} isAdmin={isAdmin} />
+    {/* „Kõne sujuvus” (owner 2026-12-18): from the recordings read above; numbers for the admin only */}
+    <FluencyBlock recordings={view.recordings} level={student?.level || ''} isAdmin={isAdmin} now={now ?? state.data.loadedAt} />
   </> : null;
   return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} brain={view.brain} subjectNote={subjectNote} picture={picture} top={top} vocabLine={vocabLine}
     difficulties={<DifficultyTrendCard lessons={withStaffMarks(lessons, state.data.marks)} grammar={view.harjutaGrammar} recordings={view.recordings} studentId={studentId} />} />;
