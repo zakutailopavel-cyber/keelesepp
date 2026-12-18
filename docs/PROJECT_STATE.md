@@ -9,6 +9,13 @@
 - Piirangud: A1 pausid on enamasti > 2 s, rühmitamine teda ei aita; auditi näide 1 („Ma ei jõu”) jääb loetuks; sõnade ajad ilma DTW-ta; tõelist täpsust saab mõõta alles inimmärgendusega. Vanu tunde ei arvutata ümber (omaniku otsus).
 - Paigaldus ja tagasivõtt: `docs/LESSON_RECORDING.md` „Weak learners”.
 - Järgmine ohutu samm: pärast esimest ööd vaadata `asrChecks` ja logi; siis omanik/õpetaja märgendab auditi 24 fragmenti, et mõõta päris täpsust enne/pärast.
+## 2026-12-18 — Sõnavararatas v2: õpetaja kinnitab raskused, Harno ülesanded, püsiväljendid (agent/vocab-wheel-astra)
+
+- Main: eb69c38 (18.12, #1792 liidetud; reeglid deploy'tud ja 25 ratast kirjutatud koordinaatori poolt). Omanik: „Делай как Астра сказал”.
+- CRM: `vocabWheelCare.js` (kavatsuse olek kontrolli → kinnitatud → suletud, „Õige / Muuda / Pole vaja”, „Tahtis öelda / Ei saanud aru”, Harno ülesanne teema kohta + märge „Sai hakkama / Abiga / Ei saanud”, 2 soovitust); `VocabWheelBlock.jsx` uus põhivaade (soovitused, valmis ülesanne, raskused, ratas; ülejäänu „Täpsemalt”, tehnilised numbrid ainult adminile, telefonis üks märk arvuga); `observationModel.goalsView` jätab rattakirjed (`vw-t:`, kõrvale jäetud `vw-i:`) eesmärkidest välja. Salvestus olemasolevas `learnerObservations`-is — reegleid muuta pole vaja.
+- Mac: dokument v4 — püsiväljendid ühe sõnana (`PHRASES`), B2/C1 teemasõnad (`SEED_UPPER`, sõnastik ~1000 lemmat), kavatsustel `id`, täislause `et`, õpetaja lühivastus `word`. Kinnitamiseks on vaja `id`-d → vaja uut `node vocab-wheel.js --write` käivitust pärast liitmist.
+- Kontroll: vitest learner + students 667/667 (uus `vocabWheelCare.test.js`), eslint vigadeta, node 6/6, py 8/8; ekraanipildid päris B1 andmetel 1440/390 (ülevoolu ja konsoolivigu pole, ainult kohalik); Astra teine ülevaade `ASTRA_REVIEW_2.md` jagatud kaustas → parandatud kõik 5: sõna ei sulge raskust (ainult vihje, sulgeb õpetaja kontroll), „Õige” ei kirjuta parandust üle, valmis ülesanne raskuse lause põhjal (`needTask`), soovitus eristab „ei leidnud sõna / ei saanud aru”, telefonis märk sektori sees. Pärast neid parandusi vitest 668/668.
+- Järgmine ohutu samm: liita PR, seejärel `node vocab-wheel.js` kuivkäivitus ja `--write` (koordinaator), et kavatsustel oleks `id`.
 
 ## 2026-12-18 — Sõnavararatas v1: andmed Macis, „Profiil” ja „Enne tundi” (agent/vocab-wheel)
 

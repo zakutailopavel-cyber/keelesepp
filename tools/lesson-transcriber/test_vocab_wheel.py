@@ -42,7 +42,7 @@ def test_passive_and_intents():
             'intents': [{'ru': 'чемодан', 'teacher': 'Kohver.', 'model': 'Mu kohver on suur.', 'date': '2026-12-01', 'conf': 'high'}]}
     w = V.wheel(data, LEVELS)
     assert w['passive'] == [{'w': 'kohver', 's': 'REIS', 'src': 'harjuta'}]   # said words and general words left out
-    assert w['intents'][0]['s'] == 'REIS' and w['intents'][0]['et'] == 'Kohver.'
+    assert w['intents'][0]['s'] == 'REIS' and w['intents'][0]['et'] == 'Mu kohver on suur.' and w['intents'][0]['word'] == 'Kohver.'
 
 
 def test_weeks_and_active_words():
@@ -56,9 +56,9 @@ def test_weeks_and_active_words():
     assert arst['d'] == ['2026-11-02', '2026-11-10', '2026-11-11'] and arst['n'] == 3
     weeks = {x['week']: x for x in w['weeks']}
     assert weeks['2026-W45']['cells']['TERV']['A2'] == 1 and weeks['2026-W45']['newActive'] == 0
-    assert weeks['2026-W46']['newActive'] == 1 and weeks['2026-W46']['newBySector'] == {'TERV': 1}   # topic words only
-    assert weeks['2026-W46']['cells']['TERV']['A2'] == 1   # a word said in 2 lessons of one week counts once
-    assert w['coverage']['activeSectored'] == 1
+    assert weeks['2026-W46']['newActive'] == 2 and weeks['2026-W46']['newBySector'] == {'TERV': 2}   # arst + „arsti juurde minema”
+    assert weeks['2026-W46']['cells']['TERV']['A2'] == 2   # each word once although said in 2 lessons of the week
+    assert w['coverage']['activeSectored'] == 2
     assert 'detail' not in w
 
 
@@ -75,3 +75,12 @@ def test_two_lessons_on_one_day_are_two_lessons():
     arst = next(x for x in w['words'] if x['w'] == 'arst')
     assert arst['d'] == ['2026-12-01', '2026-12-01'] and arst['n'] == 2
     assert w['coverage']['activeSectored'] == 1 and w['weeks'][0]['newActive'] == 1
+
+
+def test_fixed_phrases_and_full_intent_sentence():
+    w = V.wheel({'lessons': [lesson('2026-12-01', 'Me leppisime kokku.'), lesson('2026-12-03', 'Ma ei saanud aru.')],
+                 'intents': [{'ru': 'есть ли места', 'teacher': 'Nimistu.', 'model': 'Kas nimistus on vabu kohti?', 'date': '2026-12-01'}]}, LEVELS)
+    names = {x['w']: x for x in w['words']}
+    assert names['kokku leppima']['s'] == 'TEEN' and names['aru saama']['s'] == 'HARI'
+    it = w['intents'][0]
+    assert it['et'] == 'Kas nimistus on vabu kohti?' and it['word'] == 'Nimistu.' and len(it['id']) == 12

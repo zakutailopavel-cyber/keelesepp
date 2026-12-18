@@ -22,7 +22,8 @@ from pathlib import Path
 
 import profile as P
 
-VERSION = 3   # 2: dates `d`, weeks, active words; 3: `d` = one date per lesson, weeks count topic words once a week
+VERSION = 4   # 4: fixed phrases as words, intents carry a stable `id`, the full sentence `et` and the short `word`;
+# 2: dates `d`, weeks, active words; 3: `d` = one date per lesson, weeks count topic words once a week
 HERE = Path(__file__).resolve().parent
 CONTENT = ('S', 'V', 'A', 'D')
 MAX_WORDS = 600         # sectored words kept in the document (the most used first); the rest only counted
@@ -38,7 +39,8 @@ def lexicon():
     global _LEX
     if _LEX is None:
         d = json.loads((HERE / 'vocabLexicon.json').read_text(encoding='utf-8'))
-        _LEX = {'lex': d['lex'], 'general': set(d['general']), 'seeded': set(d['seeded']), 'sectors': d['sectors']}
+        _LEX = {'lex': d['lex'], 'general': set(d['general']), 'seeded': set(d['seeded']), 'sectors': d['sectors'],
+                'phrases': d.get('phrases') or {}}
     return _LEX
 
 
@@ -85,6 +87,29 @@ def intent_sector(texts):
                 if sec:
                     votes[sec] = votes.get(sec, 0) + weight
     return max(votes, key=lambda k: (votes[k], k)) if votes else None
+
+
+def phrases_in(words):
+    """The fixed phrases of one own sentence (kokku leppima, aru saama …): the particle form and the verb lemma both in
+    it, the particle not marked unsure. → [(name, sector, level)]"""
+    lows = {t['low'] for t in words}
+    verbs = {norm_lemma(t['lemma']) for t in words if t['pos'] == 'V'}
+    return [(name, sec, lv) for name, (parts, verb, sec, lv) in lexicon()['phrases'].items()
+            if verb in verbs and any(p in lows for p in parts)]
+
+
+def intent_id(it):
+    """A stable id of an intent (the CRM links the teacher's confirmation to it): sector-free hash of meaning + date."""
+    import hashlib
+    raw = f"{it.get('date') or ''}|{it.get('ru') or ''}|{it.get('teacher') or ''}"
+    return hashlib.sha1(raw.encode('utf-8')).hexdigest()[:12]
+
+
+def full_phrase(teacher, model):
+    """The Estonian to show: the teacher's answer when it is a sentence (≥ 3 words), else the model sentence, else the
+    teacher's word (Astra: „Nimistu.” alone does not solve the task)."""
+    t = str(teacher or '').strip(); m = str(model or '').strip()
+    return t if len(t.split()) >= 3 or not m else m
 
 
 def week_of(day):
@@ -143,6 +168,14 @@ def wheel(data, levels=None):
                 continue
             cov['ownSentences'] += 1
             uns = unsure.get(s['startMs'], set())
+            for name, sec, lv in phrases_in([t for t in s['words'] if t['low'] not in uns]):
+                w = words.setdefault(name, {'s': sec, 'l': lv, 'lessons': set(), 'ld': {}, 'last': '', 'occ': []})
+                if detail:
+                    w['occ'].append({'date': les.get('date'), 'lesson': les.get('id', ''), 'ms': s['startMs'],
+                                     'unsure': False, 'text': s['text'][:200]})
+                w['lessons'].add(i)
+                w['ld'][i] = les.get('date') or ''
+                w['last'] = max(w['last'], les.get('date') or '')
             for t in s['words']:
                 if t['pos'] not in CONTENT or not t['known'] or len(t['low']) < 2:
                     continue
@@ -172,7 +205,8 @@ def wheel(data, levels=None):
     intents = []
     for it in (data.get('intents') or [])[:MAX_INTENTS]:
         sec = it.get('sector') or intent_sector([(it.get('teacher'), 2), (it.get('model'), 1)])
-        intents.append({'s': sec, 'ru': str(it.get('ru') or '')[:120], 'et': str(it.get('teacher') or it.get('model') or '')[:160],
+        intents.append({'id': intent_id(it), 's': sec, 'ru': str(it.get('ru') or '')[:120],
+                        'et': full_phrase(it.get('teacher'), it.get('model'))[:160], 'word': str(it.get('teacher') or '')[:80],
                         'date': str(it.get('date') or '')[:10], 'conf': it.get('conf') or '', 'cefr': it.get('cefr') or '',
                         **({'lesson': it.get('lesson') or '', 't': it.get('t')} if detail else {})})
     dates = [l.get('date') for l in lessons if l.get('date')]

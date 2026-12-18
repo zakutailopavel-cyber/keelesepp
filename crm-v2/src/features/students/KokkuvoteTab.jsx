@@ -136,7 +136,7 @@ export default function KokkuvoteTab({ student: card, lessons: cardLessons = [],
   const top = view.profile ? <>
     <ProfiilTop view={view.profile.view} data={view.profile.data} now={view.profile.now} reviewService={recordingApi || lessonRecordingsService} name={student?.name || ''} onGoal={onGoal} />
     <GoalsBlock studentId={studentId} studentName={student?.name || ''} service={observationsApi} assignments={view.profile.data.assignments} words={view.profile.data.words} {...(goalWordsApi ? { wordsService: goalWordsApi } : {})} now={now ?? state.data.loadedAt} />
-    <VocabWheelBlock doc={wheelDoc} level={student?.level || ''} now={now ?? state.data.loadedAt} />
+    <VocabWheelBlock doc={wheelDoc} level={student?.level || ''} now={now ?? state.data.loadedAt} observationsApi={observationsApi} studentId={studentId} user={user} isAdmin={isAdmin} />
   </> : null;
   return <KokkuvoteView summary={view.summary} evidence={view.evidence} partial={state.data.partial} growth={growth} brain={view.brain} subjectNote={subjectNote} picture={picture} top={top} vocabLine={vocabLine}
     difficulties={<DifficultyTrendCard lessons={withStaffMarks(lessons, state.data.marks)} grammar={view.harjutaGrammar} recordings={view.recordings} studentId={studentId} />} />;

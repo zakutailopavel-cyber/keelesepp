@@ -113,6 +113,65 @@ SEED = {
         'uudis ajaleht teadus tehnoloogia arvuti tehisintellekt majandus maks ettevõtja ettevõtlus tööturg palgatõus karjäär',
 }
 
+# topic words above B1 (Astra review 2026-12-18: the upper rings were nearly empty for lack of lexicon), Harno B2/C1
+# topics; seeded like the rest (weight 3)
+SEED_UPPER = {
+ 'ISIK': 'identiteet päritolu kodakondsus elulookirjeldus iseloomuomadus enesehinnang isiksus väärtushinnang',
+ 'SUHE': 'põlvkond vanemlus kasvatus kasvatama suhtumine lugupidamine usaldus sallivus ühiskonnagrupp üksindus '
+         'lähedane kogukond suhtlemisoskus kooselu lahutus',
+ 'KODU': 'kinnisvara laen kodulaen eluase eluasemeturg üürileping energiatõhusus kõrvalkulud renoveerima ühistu '
+         'korteriühistu sisekujundus',
+ 'YMB': 'linnaplaneerimine infrastruktuur äärelinn maapiirkond rahvastik elanik elukeskkond turvalisus heakord '
+        'kohalik omavalitsus',
+ 'PAEV': 'ajajuhtimine prioriteet tasakaal harjumuspärane kohustus tähtaeg',
+ 'VABA': 'kultuuripärand traditsioon kirjandus luule romaan lavastus etendus näitleja helilooja meelelahutus '
+         'vabatahtlik kultuuriüritus loometöö muuseumikülastus',
+ 'REIS': 'rändama ränne turismindus reisikindlustus sihtkoht kohalik elanik kultuurierinevus rahvusvaheline '
+         'piiriületus jätkusuutlik',
+ 'TERV': 'tervishoid ennetus ravikindlustus haigekassa vaimne tervis depressioon läbipõlemine sõltuvus vaktsiin '
+         'vaktsineerimine eluviis immuunsus taastusravi',
+ 'HARI': 'õppekava elukestev õpe täiendkoolitus kõrgkoolilõpetaja magistrikraad doktorikraad uurimistöö kraad '
+         'riigieksam lõputöö stipendium haridussüsteem keeleoskus mitmekeelsus',
+ 'OST': 'tarbimisharjumus laenama laen intress inflatsioon hinnatõus kulutus investeering säästud e-pood '
+        'internetiost tarbijakaitse',
+ 'TEEN': 'avalik teenus e-riik digiallkiri id-kaart riigiportaal pöördumine menetlus taotlema volikiri '
+         'kindlustusjuhtum lepingutingimus',
+ 'TOIT': 'toitumisharjumus tasakaalustatud mahetoit taimetoitlane vegan toiduainetööstus toidukultuur '
+         'rahvustoit toiduraiskamine',
+ 'ILM': 'kliimamuutus globaalne soojenemine keskkonnakaitse loodushoid saastatus süsinik taastuvenergia '
+        'elurikkus metsaraie jäätmed',
+ 'TOO': 'tööhõive tööturg kvalifikatsioon spetsialist ametikoht palgaläbirääkimine ametiühing majanduskasv '
+        'ettevõtlusvabadus demokraatia kodanikuühiskond valitsus parlament riigikogu seadusandlus maksusüsteem '
+        'globaliseerumine digitaliseerimine automatiseerimine ebavõrdsus sotsiaalne',
+}
+for _k, _w in SEED_UPPER.items():
+    SEED[_k] = SEED[_k] + ' ' + _w
+
+# fixed phrases (particle verbs and noun + verb, Astra review 2026-12-18): counted as ONE word when the particle form
+# and the verb lemma are in the same own sentence. name → [particle surface forms, verb lemma, sector, level]
+PHRASES = {
+    'aru saama': [['aru'], 'saama', 'HARI', 'A2'],
+    'kokku leppima': [['kokku'], 'leppima', 'TEEN', 'B1'],
+    'ühendust võtma': [['ühendust'], 'võtma', 'TEEN', 'B1'],
+    'hakkama saama': [['hakkama'], 'saama', 'PAEV', 'B1'],
+    'osa võtma': [['osa'], 'võtma', 'VABA', 'B1'],
+    'vastu võtma': [['vastu'], 'võtma', 'TOO', 'B1'],
+    'läbi viima': [['läbi'], 'viima', 'TOO', 'B2'],
+    'ette valmistama': [['ette'], 'valmistama', 'HARI', 'B1'],
+    'tähele panema': [['tähele'], 'panema', 'HARI', 'B1'],
+    'huvi tundma': [['huvi'], 'tundma', 'VABA', 'B1'],
+    'tööle võtma': [['tööle'], 'võtma', 'TOO', 'B1'],
+    'arvesse võtma': [['arvesse'], 'võtma', 'TOO', 'B2'],
+    'järele mõtlema': [['järele'], 'mõtlema', 'HARI', 'B1'],
+    'aega broneerima': [['aega', 'aja'], 'broneerima', 'TEEN', 'A2'],
+    'arsti juurde minema': [['arsti'], 'minema', 'TERV', 'A2'],
+    'raha säästma': [['raha'], 'säästma', 'OST', 'B1'],
+    'otsust tegema': [['otsust', 'otsuse'], 'tegema', 'TOO', 'B1'],
+    'muret tundma': [['muret'], 'tundma', 'SUHE', 'B1'],
+    'nõu andma': [['nõu'], 'andma', 'SUHE', 'B1'],
+    'sõna pidama': [['sõna'], 'pidama', 'SUHE', 'B2'],
+}
+
 # general vocabulary: frequent words that carry no topic (they stay in the wheel's centre, never in a sector)
 GENERAL = set('''olema saama tegema minema tulema tahtma pidama võima paluma tänama ütlema rääkima arvama käima nägema
 vaatama leidma võtma panema andma aitama hakkama alustama küsima vastama teadma mõtlema kasutama oskama soovima vajama
@@ -157,7 +216,7 @@ def build():
         elif n >= 2 and len(course_sectors[w]) <= 2 and n >= 0.6 * sum(c.values()):
             lex[w] = top
     return {'version': 1, 'sectors': [{'key': k, 'name': n, 'harno': h} for k, n, h in SECTORS],
-            'general': sorted(GENERAL), 'seeded': sorted(seeded), 'lex': lex}
+            'general': sorted(GENERAL), 'seeded': sorted(seeded), 'lex': lex, 'phrases': PHRASES}
 
 
 KEYS = [k for k, _, _ in SECTORS]
