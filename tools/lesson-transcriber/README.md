@@ -49,6 +49,9 @@ transcribed it keeps the Mac awake (`caffeinate`). Re-run the script after `git 
   lesson language (`et`, or `en` for English learners); both tracks are merged into one dialogue → `done`.
   Errors → `failed` with the message.
 - About once an hour: audio of `done`/`failed` recordings older than 60 days is deleted (`audioDeletedAt`).
+- After a transcription and about once an hour: the learner's last ~20 s of speech (learner's voice only) is cut into
+  `lessonRecordings/{id}/student-clip.m4a` + `studentClip` on the recording, for the handover card
+  (`studentClip.js`, docs/HANDOVER_CARD.md „Heli asendajale”); deleted with the lesson's audio after 60 days.
 - Finished recordings are looked through for the lesson analysis at most every 5 minutes (`ANALYSIS_SCAN_SECONDS`,
   right away after a transcription or an analysis), and only a few short fields are read; a full document (with its
   transcript) is loaded only for a recording that still needs work. Pet numbers for old lessons are backfilled at start
