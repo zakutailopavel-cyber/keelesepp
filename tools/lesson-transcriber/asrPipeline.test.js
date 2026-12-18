@@ -42,7 +42,7 @@ test('the learner\'s Estonian chunk is run twice and a mixed chunk gets its Esto
   const chunks = [{ startMs: 0, endMs: 2000 }, { startMs: 5000, endMs: 8000 }];
   const lines = await transcribeChunks(wav, chunks, { speaker: 'student', lessonLang: 'et', offsetMs: 1000 }, cfg);
   assert.deepEqual(lines, [
-    { speaker: 'student', startMs: 1000, endMs: 2000, text: 'Ma ei jõu.', lang: 'et', unsure: [2], asrCheck: 1 },
+    { speaker: 'student', startMs: 1000, endMs: 2000, text: 'Ma ei jõu.', lang: 'et', unsure: [2], asrCheck: 1, asr2: true },
     { speaker: 'student', startMs: 6000, endMs: 7000, text: 'Не пьём молоко.', lang: 'ru' },
     { speaker: 'student', startMs: 6001, endMs: 9000, text: 'Ma ei joo piima.', lang: 'et', mixed: true },
   ]);

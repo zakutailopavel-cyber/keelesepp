@@ -19,6 +19,7 @@ const { postJson } = require('./httpJson');
 const { readMatcher } = require('./readAloud');
 const { gecGuard } = require('./gecGuard');
 const { gecNoise } = require('./gecNoise');
+const { asrGate } = require('./asrGate');
 const diarize = require('./diarize');
 const { teacherProfile } = require('./teacherVoice');
 const studentClip = require('./studentClip');
@@ -547,6 +548,11 @@ async function analyzeNext() {
     const cleaned = gecNoise(errors, { known: forms ? (w) => Boolean(wordLevel(w, forms)) : null });
     errors.splice(0, errors.length, ...cleaned.errors);
     const noise = { ...cleaned.noise, dropped: [...recastDropped, ...cleaned.noise.dropped] };
+    // level gate (2026-12-18, asrGate.js): a weak learner's error counts only when both ASR readings agree; a word-order
+    // error with a lost word and an ending-only error the readings disagree on → „kontrolli” at every level
+    const level = parts[0].studentId ? (await db.collection('students').doc(parts[0].studentId).get().catch(() => null))?.data()?.level || '' : '';
+    const gated = (rec.language || 'et') === 'et' ? asrGate(errors, transcript, { level }) : null;
+    if (gated) errors.splice(0, errors.length, ...gated.errors);
     // GEC guard (2026-12-10): corrections that teach something wrong out, doubtful ones „kontrolli”, worksheet words kept
     let guard = null;
     if (hasGec) {
@@ -589,7 +595,7 @@ async function analyzeNext() {
     const analyzedAt = new Date().toISOString();
     const [first, ...rest] = parts;
     await first.ref.update({ analysis: {
-      version: ANALYSIS_VERSION, parts: parts.map((p) => p.id), errors, ...(summary ? { summary } : {}), ...(review ? { review } : {}), ...(guard ? { guard } : {}), ...(noise.checked ? { noise } : {}), ...(profile ? { profile } : {}),
+      version: ANALYSIS_VERSION, parts: parts.map((p) => p.id), errors, ...(summary ? { summary } : {}), ...(review ? { review } : {}), ...(guard ? { guard } : {}), ...(noise.checked ? { noise } : {}), ...(gated?.gate.checked ? { asrGate: gated.gate } : {}), ...(profile ? { profile } : {}),
       // „учебная точка” (2026-12-10): the learner kept trying forms of one word — for the teacher, no weight anywhere
       ...(profile && Array.isArray(profile.learningPoints) && profile.learningPoints.length ? { learningPoints: profile.learningPoints } : {}),
       focus: errorTopics(errors).map(({ key, topic, count, teacher, examples }) => ({ key, topic, count, teacher, examples })),
