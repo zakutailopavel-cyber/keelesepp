@@ -1,3 +1,14 @@
+## 2026-12-18 — Tunni kell käivitub õpilase liitumisel, „Praegu” järgib esile tõstetud ülesannet (agent/live-timer-join)
+
+- **Main:** `1350e7b` (18.12.2026). Haru `agent/live-timer-join`, PR vt allpool. Omaniku kaebus: „таймер странно работает, считает все задания разом … правильнее запускать, когда ученик подключился”; lisaks: „пункт должен показываться именно то, что учитель сейчас выделил”.
+- **Põhjus:** (1) kell ei käivitunud kunagi ise — õpetaja vajutas „Alusta tundi” tavaliselt enne õpilast, ootamine läks esimese sammu ja „tunnis … min” sisse; (2) sammu peale hüppamisel (riba või „Plaan”) värviti kõik vahepealsed sammud „tehtud” roheliseks, kuigi neile aega ei kulunud („kõik ülesanded korraga”); (3) „Praegu” ei teadnud, millist ülesannet õpetaja laual esile tõstis.
+- **Tehtud:** `useLessonPlan({ studentHere })` — kui kell ei käi, käivitab õpetaja leht selle üks kord õpilase tuleku hetkel (1:1 `call.peerOnline`, grupp: liikme kohalolu värske südamelöögiga < 90 s); taaskühendus ei nulli; käiv plaan jääb puutumata; „Alusta tundi” / „Alusta” jäävad. Ootamise ajal „Kell käivitub, kui õpilane liitub.” `stepState()` — aja kuluta möödutud samm = „vahele jäetud” (kriipsjoon), mitte „tehtud”. `useFollowFocus` + `stepForFocus` / `roomFocus` (`teacherPlanSteps.js`): uus esiletõst (`worksheetAssignments.liveFocus`, kollane raam) → ülesande jaam (`teacherPage.stations[].tasks` või lehe `data.station.n`) → plaani rida „станция N / пункт N / Jaam N” → `goToStep`. Varu: lehe faas (Avasta/Harjuta/Kasuta) ↔ täpselt üks sama nimega samm. Kui seost pole või seoseid on mitu, ei vahetata midagi; ruumi avamisel olemas olnud esiletõst ei vaheta; enne kella käivitumist ja teise plaani korral ei vahetata.
+- **Andmed:** uusi välju ega reegleid pole (kirjutatakse olemasolevad `startedAt` / `stepStartedAt` / `current` / `spentMs`). Kohalolu (`attendance`, `respondedAt`) puutumata.
+- **Failid:** `live-classroom/{lessonPlan.js, useLessonPlan.js, teacherPlanSteps.js, NowPanel.jsx, LessonPlanPanel.jsx, LiveRoom.jsx, GroupRoom.jsx, nowPanel.css, liveRoom.css}`, uus test `liveTimerJoin.test.jsx`, `ARCHITECTURE.md`.
+- **Kontroll:** `npx vitest run src/features/live-classroom` 51 faili / 293 testi rohelised; eslint muudetud failides 0 viga. Päris tunnis brauseris pole kontrollitud.
+- **Piirangud:** esiletõstu seos on kindel jaamadega tundides (v3/v4/v5 „станция/пункт N”); V7 plaanides on sammud nimedega (Meenuta/Avasta/Märka/…) — seal töötab ainult faasi varu ja sageli ei vahetata. Grupitoas „Praegu” vahekaarti pole (ainult autostart).
+- **Järgmine ohutu samm:** üks tund testõpilasega: kell käivitub liitumisel, kollane raam vahetab „Praegu” sammu.
+
 ## 2026-12-18 — Õpetajate seminar: elav CRM-i näitamine slaidide asemel (agent/teacher-seminar-live)
 
 - **Main:** `8c17424` (18.12.2026, #1806 liidetud). Omanik muutis formaati: slaide pole, näitab CRM-i elavalt oma õpilase näitel; demoõpilast ei looda.

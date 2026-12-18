@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { askConfirm } from '../../components/ui/ConfirmHost.jsx';
-import { clockLabel, goToStep, nextStep, startPlan } from './lessonPlan.js';
+import { clockLabel, goToStep, nextStep, startPlan, stepState } from './lessonPlan.js';
 import { samePlan, scheduleState } from './teacherPlanSteps.js';
 import './nowPanel.css';
 
@@ -46,10 +46,10 @@ export default function NowPanel({ planState, teacherPlan }) {
 
     <ol className="lr-now__strip" aria-label="Tunni sammud">
       {steps.map((item, i) => {
-        const state = clock.started && (clock.done || i < index) ? 'is-done' : !clock.done && i === index ? 'is-now' : '';
-        return <li key={item.id} className={state} style={{ flexGrow: item.minutes }}>
-          <button type="button" disabled={!clock.started || (i === index && !clock.done)} title={`${item.label} · ${item.minutes} min`}
-            aria-label={`${item.label}, ${item.minutes} min${state === 'is-now' ? ' (praegu)' : ''}`} onClick={() => { setOpen(''); save(goToStep(plan, i, now)); }}>
+        const state = stepState(plan, clock, i) || (!clock.started && i === index ? 'now' : '');
+        return <li key={item.id} className={state ? `is-${state}` : ''} style={{ flexGrow: item.minutes }}>
+          <button type="button" disabled={!clock.started || (i === index && !clock.done)} title={`${item.label} · ${item.minutes} min${state === 'skipped' ? ' · vahele jäetud' : ''}`}
+            aria-label={`${item.label}, ${item.minutes} min${state === 'now' ? ' (praegu)' : state === 'skipped' ? ' (vahele jäetud)' : ''}`} onClick={() => { setOpen(''); save(goToStep(plan, i, now)); }}>
             {item.label}
           </button>
         </li>;
@@ -83,6 +83,7 @@ export default function NowPanel({ planState, teacherPlan }) {
       {errors.length ? <button type="button" className={`lr-now__aid ${open === 'errors' ? 'is-open' : ''}`} aria-expanded={open === 'errors'} onClick={() => toggle('errors')}>{detail.error ? 'Tüüpviga' : 'Tunni tüüpvead'}</button> : null}
     </div> : null}
 
+    {step && !clock.started && planState.waiting ? <p className="lr-now__muted lr-now__wait-hint" role="status">Kell käivitub, kui õpilane liitub.</p> : null}
     {step ? <button type="button" className="lr-now__go" onClick={clock.started ? advance : () => save(startPlan(plan, Date.now()))}>
       {!clock.started ? `Alusta tundi · ${step.label} (${step.minutes} min)` : following ? `Valmis → ${following.label} (${following.minutes} min)` : 'Valmis → plaan tehtud'}
     </button> : null}
