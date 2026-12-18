@@ -1,3 +1,15 @@
+## 2026-12-18 — Õpetaja loeb `users`-ist ainult oma õpilaste peresid (agent/parents-scope)
+
+- **Main:** `dc53e08` (18.12.2026, pärast #1816). Haru `agent/parents-scope`, PR vt GitHub. Alus: menüüaudit 18.12 (leid 1).
+- **Tehtud:** „Lapsevanemad” õpetajale ei loe enam kogu `users`-kogu: `parentsService.listForStudents(oma kaardid)` loeb ainult oma kaartide seotud vanemaid (`parentIdsOf`). Uus `services/firebase/userDocs.js` `readUserDocs` (partii `documentId() in` ≤ 30; keeldumisel ükshaaval, keelatud jäävad välja) — kasutavad `parentsService.listByIds` ja `presenceService.readForStudents`. Admin näeb endiselt kõiki.
+- **Reeglid:** `match /users` lugemine: oma konto; admin kõik; õpetaja ainult personal (`role` admin/teacher) ja kontod, mille `linkedStudentIds[0]` või `[1]` on tema õpilase kaart (`staffCanAccessStudent`). `students` update: kolm „changes…” funktsiooni liidetud üheks väljaloendiks (sisu sama), et kompileeritud suurus ei kasvaks. Leping `ARCHITECTURE.md` „Firestore ownership”.
+- **Failid:** `firestore.rules`, `crm-v2/src/services/firebase/{userDocs.js, userDocs.test.js, parents.js, presence.js}`, `crm-v2/src/features/parents/{ParentsPage.jsx, ParentsPage.test.jsx, ParentAccountCard.test.jsx}`, `functions/{users-teacher-scope-rules-emulator.integration.js (uus, + test:emulator), device-check-emulator.integration.js, package.json}`, `ARCHITECTURE.md`.
+- **Kontrollitud ekraanid (grep `'users'` crm-v2-s):** Lapsevanemad, õpilase kaart (vanemad, Profiil/presence, seadme kontroll), avaleht/riskis õpilased (presence), kalender ja tunniruum (seadme kontroll, õpetajate nimekiri), õpetajate nimekiri/valikud (`role in`), oma konto/lemmik/seaded. Vestlus, üleandmine, piloot `users`-i ei loe.
+- **Kontroll:** emulaator kogu `npm run test:emulator` 195 testi: 194 rohelist + 1 (device-check) parandatud ja uuesti roheline; uus test 2/2. `npx vitest run` services/firebase, parents, students, learner, dashboard, retention rohelised (üks juhuslik ajalõpp TranslationLanguageCard eraldi roheline); `npm run build` õnnestus. Suurus proovi-projektis `rules-size-probe-c1939a` (60 täitematch'iga): main 263 997 B → uus 263 818 B (−179 B); ilma täiteta „Deploy complete”.
+- **Käsitsi värav:** `firestore:rules` deploy **enne** release'i (`DEPLOY_LEDGER.md`). Enne deploy't soovitav: kontrollida (ainult lugedes), kas mõnel kaardiga seotud vanema/õpilase kontol puudub `linkedStudentIds` — selline konto kaob õpetaja „Lapsevanemad”-st ja presence'ist.
+- **Piirangud:** kontrollitakse ainult kaks esimest `linkedStudentIds`-i (rohkem `get()`-e ületab reeglite piiri 10); vanem, kelle oma kaart on 3. kohal, ei paista õpetajale. Õpetaja ei näe enam nime järgi „soovitatud” sidumata vanemaid.
+- **Järgmine ohutu samm:** omanik vaatab PR-i; koordinaator deploy'b reeglid, siis release.
+
 ## 2026-12-18 — Piloot menüüs, klipid kustutatakse pärast pilooti (agent/pilot-menu-clips)
 
 - **Main:** `d337795` (18.12.2026, #1810–#1812 liidetud, reeglid deploy'tud koordinaatori poolt). Haru `agent/pilot-menu-clips`, PR vt GitHub. Omaniku otsused 18.12: menüüpunktid; klipid kustutada pärast pilooti.

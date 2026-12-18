@@ -1,5 +1,6 @@
-import { collection, doc, documentId, getDoc, getDocs, onSnapshot, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
 import { requireFirebaseClient } from './client.js';
+import { readUserDocs } from './userDocs.js';
 import { shareInFlight } from './shareInFlight.js';
 import { nextPracticeToday, practiceDaysOf } from '../../features/practice/progress.js';
 import { recordResults } from '../../features/practice/grammarStats.js';
@@ -141,14 +142,14 @@ export const presenceService = {
     const uids = [...byUid.keys()];
     if (!uids.length) return new Map();
     const { db } = requireFirebaseClient();
-    const chunks = Array.from({ length: Math.ceil(uids.length / 30) }, (_, index) => uids.slice(index * 30, index * 30 + 30));
-    const snapshots = await Promise.all(chunks.map((chunk) => getDocs(query(collection(db, 'users'), where(documentId(), 'in', chunk)))));
+    // an account the rules do not let this teacher read (not linked to the card by linkedStudentIds) is left out
+    const accounts = await readUserDocs(db, uids);
     const result = new Map();
-    snapshots.forEach((snapshot) => snapshot.docs.forEach((account) => {
+    accounts.forEach((account) => {
       const data = account.data();
       const entry = { lastSeenAt: millis(data.lastSeenAt), practice: data.practice || null };
       (byUid.get(account.id) || []).forEach((studentId) => result.set(studentId, entry));
-    }));
+    });
     return result;
   },
   // what the teacher sees: the student's own account (linkedUserId / studentUid / the first linked account)
