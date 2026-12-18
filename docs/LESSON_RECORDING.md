@@ -729,6 +729,49 @@ the busiest night). A human-labelled set (the audit's review page) is still need
 `cd ~/KeeleSeppTranscriber && rm -rf app && mv app-backup-<date>-asr app && launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`.
 Code: revert the PR.
 
+## Brain check: style and teacher „recasts” are not the learner's errors (2026-12-18, PR „bank-brain-1218”)
+
+Basis: 10 recent analysed B1 lessons (14–17.12; the school had no B2 learner lesson in the window), prod read only;
+158 errors in `analysis.errors` labelled by hand (methodist): **R** real learner error, **F** the learner's sentence was
+fine (GEC style), **N** recogniser noise / fragment, **T** a teacher „recast” that was not one. Labels and scripts are
+local (scratch), not in the repo (real lesson text).
+
+Rules (all in `tools/lesson-transcriber`, no model except the GEC call for recasts):
+1. **Style, not an error** (`gecNoise.js styleOnly`, drop): a long / short form of one word (`temal → tal`, `nemad → nad`,
+   `kõigil → kõikidel`, `oleksid → oleks`); **word order only**, except the verb-second inversion after a fronted
+   adverbial („Esmaspäeval ma mängisin” → „… mängisin ma” stays a real error; „Näiteks nad võiksid…”, „Mis on tähtis
+   teise inimese jaoks?” no longer count); **only words taken out** when the learner repeated a word („annad, annad”).
+2. **One line repeating a sentence = one error** (`gecNoise` drops the same `startMs + said + corrected` twice).
+3. **Teacher recast must hold in GEC** (`analysis.js recastHolds`, `index.js`): the words the teacher „changed” must
+   survive the GEC model run on the teacher's sentence; else dropped into `analysis.noise.dropped` (`source: teacher`).
+   Caught: „lugeb raamatuid” → „lugemine raamatuid”, „kättesaadavad” → „kätesse”.
+4. **Short line with a word in no level vocabulary** (`gecNoise(…, { known })`, ≤ 3 words): kept for the teacher but
+   `unsure` (not counted): „Teedab väga.”, „Hobse taga.”, „Teistad läksid.”.
+
+**Before → after on the 158** (counted = not `unsure`, what feeds percentages, topics, homework, Harjuta, pet):
+
+| | before | after |
+|---|---|---|
+| shown errors (R / F / N / T) | 158 (52 / 30 / 73 / 3) | 137 (52 / 16 / 69 / 0) |
+| counted errors | 76 | 56 |
+| counted: real / false (F+T) / noise | 30 / 18 / 28 | 29 / 7 / 20 |
+| precision of counted errors | 39 % | 52 % |
+| real errors dropped | — | 0 (1 real „koeru” moved to „kontrolli”) |
+
+**Still open (needs labelled data, not rules):** (a) recogniser noise is the biggest group (69 shown, 20 counted): a
+misheard sentence that happens to be a plausible Estonian form cannot be told from a learner error without the audio;
+(b) **missed errors**: the noise filter drops some real ones (about 10 of the 110 dropped in these lessons, e.g. „ta ei
+saa mõtta” → „mõelda”, „pojad on vaja” → „poegi”): its „swap” rule sees a content-word swap; (c) **wrong speaker**: a few
+counted „errors” are the teacher's line or a task text read aloud on the learner's track („Kas sa tegid kodutööd
+valmis?”, „Kui soovid, võid vastust muuta”) — needs diarization labels; (d) GEC rewrites of correct sentences that are
+not order / variant / repetition („Ei unusta olulist asja” → „… olulist”, „pidin kohvi keetma” → „keeta”) — 7 left.
+The audit review page (`docs/ASR_ACCURACY_AUDIT_2026-12.md`) is the place to label them.
+
+**Rollback:** the copy `~/KeeleSeppTranscriber/app-backup-20261218-bankbrain` (`rm -rf app && mv app-backup-… app`
+keeps `node_modules`, `models`, `didactics` inside the backup only if they were there — they were not copied, so move the
+three files back instead: `cp app-backup-20261218-bankbrain/{analysis.js,gecNoise.js,index.js} app/`), then
+`launchctl kickstart -k gui/$(id -u)/ee.keelesepp.transcriber`. Code: revert the PR.
+
 ## Data and rules
 
 - `lessonRecordings/{invitationId}_{ms}`: `invitationId, teacherUid, teacherName, studentId, studentUid, studentName,

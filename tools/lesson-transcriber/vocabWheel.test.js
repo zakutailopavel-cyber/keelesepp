@@ -37,6 +37,12 @@ test('intentsFor: the learner, kept, in the window', () => {
   assert.equal(out.length, 1);
   assert.equal(out[0].teacher, 'Kohver.');
   assert.equal('student' in out[0], false);
+  // an auto record whose teacher answer was not taken: the checked phrase only, with its quality
+  const auto = intentsFor([{ sid: 'a', keep: true, date: '2026-12-02', source: 'auto', intent_ru: 'поздно', et_teacher: 'Tere, kuidas läheb.',
+    et_model: 'On juba hilja.', et_source: 'tartunlp', quality: 'ok' }], 'a', '2026-10-01', '2026-12-18');
+  assert.equal(auto[0].teacher, '');
+  assert.equal(auto[0].model, 'On juba hilja.');
+  assert.equal(auto[0].quality, 'ok');
 });
 
 test('toDoc: no names, the subject and the time', () => {

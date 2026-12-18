@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node index.js",
     "once": "node index.js --once",
-    "test": "node --test lib.test.js asrPipeline.test.js analysis.test.js monologue.test.js speechProfile.test.js lessonSources.test.js profileBackfill.test.js httpJson.test.js readAloud.test.js gecGuard.test.js gecNoise.test.js writingProfiles.test.js diarize.test.js teacherVoice.test.js vocabWheel.test.js intentBankExtract.test.js fluencyBackfill.test.js",
+    "test": "node --test lib.test.js asrPipeline.test.js analysis.test.js monologue.test.js speechProfile.test.js lessonSources.test.js profileBackfill.test.js httpJson.test.js readAloud.test.js gecGuard.test.js gecNoise.test.js writingProfiles.test.js diarize.test.js teacherVoice.test.js vocabWheel.test.js intentBankExtract.test.js intentPhrase.test.js fluencyBackfill.test.js",
     "models": "sh models/download.sh"
   },
   "engines": {

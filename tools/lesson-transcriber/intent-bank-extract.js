@@ -53,7 +53,10 @@ const MARKERS = [
 // off-topic, logistics, technique, money, time; the learner reading or repeating is checked by the line's language
 const EXCLUDE = /на\s+русском|по[- ]русски|не\s+слышно|плохо\s+слыш|повтори|микрофон|камер|интернет|звук|связь|телефон|зарядк|оплат|деньг|заплат|счет\b|расписан|перенес|во\s+сколько|домашк|домашн\w+\s+задан|zoom|ссылк/;
 // a word left over at the start/end of the wanted phrase
-const FILLER = /^(?:ну|а|и|вот|типа|это|как|там|же|просто|короче|значит|по[- ]эстонски|на\s+эстонском|ээ+|эм+|мм+|кстати|да|нет|я|мне)\b[\s,.…-]*/;
+// (\b does not work for Cyrillic in JS: until 18.12 these fillers were never stripped — NW ends the word instead)
+const FILLER = new RegExp(`^(?:ну|а|и|вот|типа|это|как|там|же|просто|короче|значит|по[- ]эстонски|на\\s+эстонском|ээ+|эм+|мм+|кстати|да|нет|я|мне|как\\s+бы|допустим)${NW}[\\s,.…-]*`);
+// a tail that is not the wanted phrase: „… или”, „… можно так сказать”, „… или как сказать”, „… как бы”
+const TAIL = new RegExp(`(?:[\\s,.…-]*(?:или(?:\\s+как(?:\\s+(?:это\\s+)?(?:сказать|будет))?)?|можно\\s+так\\s+сказать|как\\s+бы|типа|ну|просто|да))+$`);
 
 function markerOf(text) {
   const t = norm(text);
@@ -68,7 +71,9 @@ function markerOf(text) {
 function stripFillers(s) {
   let t = norm(s).replace(/^[\s,.…?!:;-]+|[\s,.…?!:;-]+$/g, '');
   for (let i = 0; i < 6; i += 1) { const n = t.replace(FILLER, ''); if (n === t) break; t = n; }
-  return t.replace(/[\s,.…?!:;-]+$/g, '').replace(/\s*,?\s*(?:я\s+)?(?:забыл[аи]?|не\s+знаю|не\s+помню)$/, '').trim();
+  t = t.replace(/[\s,.…?!:;»«"-]+$/g, '').replace(/\s*,?\s*(?:я\s+)?(?:забыл[аи]?|не\s+знаю|не\s+помню)$/, '').trim();
+  for (let i = 0; i < 4; i += 1) { const n = t.replace(TAIL, '').replace(/[\s,.…?!:;»«"-]+$/g, '').trim(); if (n === t) break; t = n; }
+  return t;
 }
 
 // what the learner wanted to say: the words after the marker; when there are none, the words before it (up to 8),
@@ -136,6 +141,10 @@ function extractFromLesson(rec, { level = '', implicit = true } = {}) {
     const nextMine = lines.slice(i + 1).find((x) => x.speaker === 'student' && x.startMs - l.startMs <= 8000);
     const intent = hit ? intentText(l, hit, prevMine, nextMine) : stripFillers(l.text).slice(0, 120);
     const etTeacher = teacherAnswer(lines, i);
+    // what was said just before (≤ 20 s, both speakers): the model reads the meaning from it when the line itself is
+    // only „как это сказать?” (kept in the local file, staff-only like the rest of the bank)
+    const ctx = lines.slice(Math.max(0, i - 3), i).filter((x) => l.startMs - x.startMs <= 20000)
+      .map((x) => `${x.speaker === 'teacher' ? 'T' : 'S'}: ${String(x.text).trim()}`).join(' | ').slice(-300);
     const t = Math.floor(l.startMs / 1000);
     const last = out[out.length - 1];
     if (last && (t - last.t) * 1000 <= MERGE_MS) {   // one place: keep the first, fill what it lacks
@@ -153,7 +162,7 @@ function extractFromLesson(rec, { level = '', implicit = true } = {}) {
     if (hit && !intent) confidence = 'low';
     out.push({ id: intentId(rec.id, t), keep: !hit || hit.need !== 'receptive', need: hit ? hit.need : 'productive', intent_ru: intent, function: null, construction: null,
       type: null, et_teacher: etTeacher, et_model: null, cefr: null, vs_level: null, confidence, sid: rec.studentId || '', level: level || null,
-      date, kind: hit ? 'explicit' : 'implicit', marker: hit ? hit.marker : null, raw: String(l.text).trim().slice(0, 240), rec: rec.id, t,
+      date, kind: hit ? 'explicit' : 'implicit', marker: hit ? hit.marker : null, raw: String(l.text).trim().slice(0, 240), ctx, rec: rec.id, t,
       source: 'auto' });
   }
   return out;
@@ -187,11 +196,10 @@ function evaluate(found, manual) {
     precision: found.length ? tp / found.length : 0, recall: manual.length ? covered / manual.length : 0 };
 }
 
-// ── local model (gemma4 via Ollama, as analysis.js / index.js): an Estonian model sentence at the learner's level ──
-const CODES = 'LEX, LEX_VERB, MEELDIMA, MUL_ON, PEAN_DA, MODAL_DA, MA_INF, PAST_SIN, PERFECT, NEG, COND_KS, COND_UNREAL, '
-  + 'OLEKS_PIDANUD, KUI_REAL, SEST_KUNA, SEEPARAST, ET_CLAUSE, RELATIVE, QUESTION, OBJECT_CASE, NUM_PARTITIVE, INNER_CASES, '
-  + 'OUTER_CASES, GA_TA, TRANS_ESS, ROLE_FOR, COMPARATIVE, TIME_EXPR, IMPERS, PARTICIPLE, VERB_GOV, PHRASAL, IMPERATIVE, '
-  + 'DISCOURSE, POLITE, NUMBERS, DES_GERUND, MODAL_ADV, INDIRECT, IDIOM';
+// ── the Estonian phrase: teacher → TartuNLP + GEC → gemma4, with `quality` (intentPhrase.js, docs/INTENT_BANK.md
+// „Fraasi allikas ja kvaliteet”). Before 18.12 gemma4 alone wrote et_model with the prompt below (kept for comparison:
+// node intent-bank-extract.js … --old-model).
+const CODES = require('./intentPhrase').CODES;
 function modelPrompt(c) {
   return [
     `Sa oled eesti keele õpetaja. Õpilane (tase ${c.level || 'teadmata'}) tahtis tunnis midagi öelda, aga ei osanud ja ütles vene keeles:`,
@@ -218,20 +226,49 @@ function applyModel(c, data) {
   return out;
 }
 
-async function withModel(candidates, { url, model, log = () => {} }) {
-  const { jsonOf, jsonRequest } = require('./analysis');
+// the real clients: local Ollama (gemma4 + llammas-gec) and TartuNLP's public translator (text only, no audio)
+function phraseClients({ url, model, translator = true }) {
+  const { jsonOf, jsonRequest, GEC_PROMPT } = require('./analysis');
   const { postJson } = require('./httpJson');
-  let calls = 0; let fails = 0;
+  const { tartuClient, ollamaClients } = require('./intentPhrase');
+  return { ...ollamaClients({ postJson, url, model, GEC_PROMPT, jsonOf, jsonRequest }), ...(translator ? tartuClient({ postJson }) : {}) };
+}
+
+// candidates → enriched; the model or the translator down: the chain goes on with what answers (et_model may stay null)
+// Two passes, because Ollama keeps one big model in memory: switching gemma4 ↔ llammas-gec for every record took
+// ~2 min a record; first gemma4 for all, then the rest of the chain (GEC, TartuNLP) with the model's answers cached.
+async function withModel(candidates, { clients = {}, log = () => {}, enrich = require('./intentPhrase').enrich, strictPrompt = require('./intentPhrase').strictPrompt }) {
   const until = Date.now() + MODEL_BUDGET_MS;
+  const n = Math.min(candidates.length, MAX_MODEL_CALLS);
+  const answers = [];
+  let fails = 0;
+  for (let i = 0; i < n; i += 1) {
+    if (!clients.generate || fails >= 3 || Date.now() > until) { answers.push(null); continue; }   // the model is down: no answers
+    try { answers.push(await clients.generate(strictPrompt(candidates[i]))); } catch (err) { fails += 1; log(`model: ${String(err.message).slice(0, 80)}`); answers.push(null); }
+  }
   const out = [];
-  for (const c of candidates) {
-    if (calls >= MAX_MODEL_CALLS || fails >= 3 || Date.now() > until) { out.push(c); continue; }   // the model is down: the rest keep et_model null
-    calls += 1;
-    try {
-      const res = await postJson(`${url}/api/generate`, { stream: false, ...jsonRequest(model, { prompt: modelPrompt(c) }) }, { timeoutMs: 120000 });
-      if (!res.ok) throw new Error(`Ollama ${res.status}`);
-      out.push(applyModel(c, jsonOf((await res.json()).response || '')));
-    } catch (err) { fails += 1; log(`model: ${String(err.message).slice(0, 80)}`); out.push(c); }
+  for (const [i, c] of candidates.entries()) {
+    if (i >= n || Date.now() > until + MODEL_BUDGET_MS) { out.push({ ...c, quality: c.quality || 'check' }); continue; }
+    try { out.push(await enrich(c, { ...clients, generate: async () => answers[i] })); } catch (err) { log(`phrase: ${String(err.message).slice(0, 80)}`); out.push({ ...c, quality: 'check' }); }
+  }
+  return out;
+}
+
+// --refresh: the phrase of the bank's own records again. Auto records get a new et_model / et_source / quality;
+// hand-made records keep their text (a person wrote it) and only get `quality` from the same checks (GEC, back-translation).
+async function refreshBank(bank, clients, { log = () => {} } = {}) {
+  const { checkPhrase } = require('./intentPhrase');
+  const autos = bank.filter((b) => b && b.source === 'auto');
+  const done = await withModel(autos.map((b) => ({ ...b, intent_ru: b.intent_ru_rule || b.intent_ru })), { clients, log });
+  const byId = new Map(done.map((e, i) => [autos[i], { ...e, intent_ru_rule: autos[i].intent_ru_rule || autos[i].intent_ru }]));
+  const out = [];
+  for (const b of bank) {
+    if (!b || typeof b !== 'object') { out.push(b); continue; }
+    if (byId.has(b)) out.push(byId.get(b));
+    else if (b.et_model) {
+      const r = await checkPhrase(b.et_model, b.intent_ru || '', b.level, clients).catch(() => null);
+      out.push({ ...b, et_source: b.et_source || 'manual', quality: r ? r.quality : 'check', quality_why: r ? r.why : ['none'] });
+    } else out.push({ ...b, quality: 'check', quality_why: ['none'] });
   }
   return out;
 }
@@ -239,7 +276,7 @@ async function withModel(candidates, { url, model, log = () => {} }) {
 function parseArgs(argv) {
   const get = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
   return { bank: get('--bank') || process.env.INTENT_BANK || '', write: argv.includes('--write'), eval: argv.includes('--eval'),
-    model: !argv.includes('--no-model'), implicit: argv.includes('--implicit'), days: Number(get('--days')) || 14, until: get('--until') || '' };
+    model: !argv.includes('--no-model'), refresh: argv.includes('--refresh'), translator: !argv.includes('--no-translator'), implicit: argv.includes('--implicit'), days: Number(get('--days')) || 14, until: get('--until') || '' };
 }
 
 function backupAndWrite(file, bank, now = new Date()) {
@@ -260,6 +297,14 @@ async function main() {
   if (!args.bank) throw new Error('--bank <file> or INTENT_BANK is needed');
   const bank = fs.existsSync(args.bank) ? JSON.parse(fs.readFileSync(args.bank, 'utf8')) : [];
   if (!Array.isArray(bank)) throw new Error('the bank is not a JSON list');
+  const clientsOf = () => phraseClients({ url: process.env.OLLAMA_URL || 'http://127.0.0.1:11434', model: process.env.INTENT_MODEL || 'gemma4:26b-a4b', translator: args.translator });
+  if (args.refresh) {   // no production read: only the local file
+    const next = await refreshBank(bank, clientsOf(), { log: console.log });
+    const q = (l) => `ok ${l.filter((b) => b && b.quality === 'ok').length} · check ${l.filter((b) => b && b.quality === 'check').length}`;
+    console.log(`refresh ${next.length} records: ${q(next)} (auto: ${q(next.filter((b) => b && b.source === 'auto'))})`);
+    if (args.write) { backupAndWrite(args.bank, next); console.log('written', path.basename(args.bank)); } else console.log('dry run: nothing written (--write to save)');
+    return;
+  }
   const admin = require('firebase-admin');
   admin.initializeApp({ credential: admin.credential.applicationDefault() });
   const db = admin.firestore();
@@ -293,13 +338,13 @@ async function main() {
   const until = reviewedUntil(bank);
   const { added } = mergeBank(bank, found.filter((c) => c.date > until));
   if (until) console.log(`hand review covers lessons up to ${until}: older ones are skipped`);
-  const enriched = args.model ? await withModel(added, { url: process.env.OLLAMA_URL || 'http://127.0.0.1:11434', model: process.env.INTENT_MODEL || 'gemma4:26b-a4b', log: console.log }) : added;
+  const enriched = args.model ? (await withModel(added.map((c) => ({ ...c, intent_ru_rule: c.intent_ru })), { clients: clientsOf(), log: console.log })) : added;
   const next = mergeBank(bank, enriched).bank;
-  console.log(`new ${enriched.length} (kept ${enriched.filter((c) => c.keep !== false).length}, et_model ${enriched.filter((c) => c.et_model).length}) · bank ${bank.length} → ${next.length}`);
+  console.log(`new ${enriched.length} (kept ${enriched.filter((c) => c.keep !== false).length}, et_model ${enriched.filter((c) => c.et_model).length}, quality ok ${enriched.filter((c) => c.quality === 'ok').length}) · bank ${bank.length} → ${next.length}`);
   if (args.write && enriched.length) { backupAndWrite(args.bank, next); console.log('written', path.basename(args.bank)); } else if (!args.write) console.log('dry run: nothing written (--write to save)');
 }
 
 if (require.main === module) main().catch((err) => { console.error(String(err && err.message || err)); process.exit(1); });
 
 module.exports = { markerOf, intentText, stripFillers, teacherAnswer, implicitAt, extractFromLesson, intentId, inBank, mergeBank, evaluate,
-  modelPrompt, applyModel, parseArgs, reviewedUntil, backupAndWrite, MATCH_S };
+  modelPrompt, applyModel, withModel, refreshBank, phraseClients, parseArgs, reviewedUntil, backupAndWrite, MATCH_S };

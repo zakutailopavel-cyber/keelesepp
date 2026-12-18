@@ -7,7 +7,7 @@ const path = require('node:path');
 const { execFile, spawn } = require('node:child_process');
 const { promisify } = require('node:util');
 const admin = require('firebase-admin');
-const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, askSummary, jsonOf, jsonRequest, needsAnalysis, failedAnalysisUpdate } = require('./analysis');
+const { reviewPrompt, parseReview, applyReview, dismissedPairs, isDismissed, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, recastHolds, isCorrection, judgeCorrection, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, askSummary, jsonOf, jsonRequest, needsAnalysis, failedAnalysisUpdate } = require('./analysis');
 const { isBrokenAudio, parseHoursWindow, inHoursWindow, mergeDialogue, isAudioExpired, isAbandoned, isStaleTranscribing, pickModel, workerId, heartbeat, parseVadSegments, groupChunks, STUDENT_CHUNKS, withParts, normWord, flatIntervals, fitWordTimes } = require('./lib');
 const { transcribeChunks } = require('./asrPipeline');
 const { createMonologueWorker } = require('./monologue');
@@ -446,7 +446,17 @@ async function analyzeNext() {
     // the teacher's recasts first (the most reliable errors); their sentences are not sent to the GEC model
     const forms = (await loadDidactics().catch(() => null))?.forms || null;
     const dismissed = await dismissedFeedback();
-    const recasts = teacherRecasts(transcript, rec.language || 'et', forms);
+    let recasts = teacherRecasts(transcript, rec.language || 'et', forms);
+    // a recast holds only when GEC keeps the teacher's changed words (analysis.js recastHolds, 18.12.2026)
+    const recastDropped = [];
+    if (hasGec) {
+      const held = [];
+      for (const e of recasts) {
+        const out = (await ollama({ model: GEC_MODEL, prompt: GEC_PROMPT(e.corrected), raw: true, options: { temperature: 0, num_predict: 200, stop: ['\n', '###'] } }, 60 * 1000).catch(() => '')).trim();
+        if (recastHolds(e, out)) held.push(e); else recastDropped.push({ said: e.said, corrected: e.corrected, source: 'teacher', why: `õpetaja „parandus” ei pea GEC-is: ${out}`.slice(0, 200) });
+      }
+      recasts = held;
+    }
     const recast = new Set(recasts.map((e) => e.said));
     const errors = recasts.filter((e) => !isDismissed(dismissed, e.said, e.corrected));
     // the lesson's worksheet texts (profile v2) — also for GEC: a sentence read aloud from them is not the learner's error
@@ -463,9 +473,9 @@ async function analyzeNext() {
     }
     // noise filter (owner 2026-12-11, gecNoise.js): a „correction” that is another sentence (misheard speech, the
     // teacher's next line taken as a recast, an interjection) is not the learner's error and is not counted anywhere
-    const cleaned = gecNoise(errors);
+    const cleaned = gecNoise(errors, { known: forms ? (w) => Boolean(wordLevel(w, forms)) : null });
     errors.splice(0, errors.length, ...cleaned.errors);
-    const noise = cleaned.noise;
+    const noise = { ...cleaned.noise, dropped: [...recastDropped, ...cleaned.noise.dropped] };
     // GEC guard (2026-12-10): corrections that teach something wrong out, doubtful ones „kontrolli”, worksheet words kept
     let guard = null;
     if (hasGec) {

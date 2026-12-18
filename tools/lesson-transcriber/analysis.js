@@ -205,6 +205,17 @@ function teacherRecasts(transcript = [], lang = 'et', forms = null) {
   return out;
 }
 
+// A teacher's „recast” holds only when the words the teacher changed survive the GEC model (brain check 18.12.2026):
+// misheard teacher speech or a teacher explaining a word („Ta lihtsalt pärast lugemine raamatuid” for the learner's
+// correct „… loeb raamatuid”, „kättesaadavad” → „kätesse”) made a correct sentence the learner's error. gecOut = the GEC
+// model's answer for e.corrected; '' (no model) keeps the recast.
+function recastHolds(e, gecOut) {
+  if (!gecOut || !isCorrection(e.corrected, gecOut)) return true;
+  const said = bag(e.said); const fixed = bag(gecOut);
+  const changed = bag(e.corrected).filter((w) => !said.includes(w));
+  return changed.every((w) => fixed.includes(w));
+}
+
 // ── error topics for the teacher (counted, with examples) ──
 const CASE_END = /(sse|kku|st|lt|le|ks|ga|ni|na|ta|s|l)$/;
 const VERB_END = /(ma|da|ta|n|b|d|me|te|vad|sin|sid|si|s)$/;
@@ -728,4 +739,4 @@ function applyReview(errors = [], reviewed = [], verdicts = new Map()) {
 
 module.exports = { reviewPrompt, parseReview, applyReview,
   FEEDBACK_MIN, feedbackPair, dismissedPairs, isDismissed,
-  looksEstonian, isFormList, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, petPractice, practiceProblem, changedSpan, visibleFrom, errorKey, TOPIC_RULE, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, isCorrection, judgeCorrection, errorKind, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, summaryComplete, askSummary, jsonOf, jsonRequest, needsAnalysis, failedAnalysisUpdate };
+  looksEstonian, isFormList, learnerSpeech, ekiEvaluate, summarizeEvaluation, sentencesOf, ekiGrammar, loadDidactics, wordLevel, hardWords, wordsOf, readingPrompt, parseReading, simplifyPrompt, petLessonStats, petPractice, practiceProblem, changedSpan, visibleFrom, errorKey, TOPIC_RULE, sentencesPrompt, parseSentences, withoutGap, lessonParts, joinedTranscript, partsFinished, ANALYSIS_VERSION, learnerSentences, recastHolds, isCorrection, judgeCorrection, errorKind, teacherRecasts, errorTopics, withFocus, GEC_PROMPT, summaryPrompt, parseSummary, summaryComplete, askSummary, jsonOf, jsonRequest, needsAnalysis, failedAnalysisUpdate };
