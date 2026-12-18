@@ -1,3 +1,10 @@
+## 2026-12-18 — Õpetajate seminar: elav CRM-i näitamine slaidide asemel (agent/teacher-seminar-live)
+
+- **Main:** `8c17424` (18.12.2026, #1806 liidetud). Omanik muutis formaati: slaide pole, näitab CRM-i elavalt oma õpilase näitel; demoõpilast ei looda.
+- **Muudetud:** `docs/TEACHER_SEMINAR_OUTLINE.md` (ekraanide järjekord ja teed, näiteõpilase valiku reegel, varuplaan, avatud otsused). Stsenaarium, spikker, KKK ja varupildid väljaspool repot. Prodi ainult loeti (testõpilase andmed, näiteõpilase valik); midagi ei kirjutatud ega saadetud.
+- **Kontroll:** spikker (A4, 1 lk) ja varupildid vaadatud pildina; varupildid tehtud laboritest värskel main-il (väljamõeldud andmed).
+- **Järgmine ohutu samm:** pärast seminari lisada vastuseta küsimused KKK teemadesse ja omaniku otsused vastavatesse dokumentidesse.
+
 ## 2026-12-18 — Õpetajate seminar 19.12: kava ja materjalid (agent/teacher-seminar-outline)
 
 - **Main:** `6668a99` (18.12.2026). Haru `agent/teacher-seminar-outline`. Omanik: seminar õpetajatele „Kooli vara on süsteem” (ET + RU), toon „tugi, mitte kontroll”.
