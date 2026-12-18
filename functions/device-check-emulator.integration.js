@@ -76,11 +76,11 @@ test('device check: own account, small known shape, readable by staff', async ()
   ];
   for (const value of bad) assert.equal(await patch(student, student.uid, { deviceCheck: value }), 403, JSON.stringify(value));
 
-  // the teacher of the student's card reads the account (the teacher's warning; since 2026-12-18 only an account linked
-  // by users.linkedStudentIds to an own card); another teacher and another student do not
+  // the teacher of the student's card reads the account (the teacher's warning; since 2026-12-18 only
+  // through users.staffUids, which the syncStaffUids* triggers fill from the card links); another teacher and student do not
   const card = `device-card-${student.uid}`;
   await admin.firestore().doc(`students/${card}`).set({ name: 'Mari', teacherUid: teacher.uid, linkedUserId: student.uid });
-  await admin.firestore().doc(`users/${student.uid}`).set({ linkedStudentIds: [card] }, { merge: true });
+  await admin.firestore().doc(`users/${student.uid}`).set({ linkedStudentIds: [card], staffUids: [teacher.uid] }, { merge: true });
   const otherTeacher = await account('teacher');
   assert.equal(await read(teacher, student.uid), 200);
   assert.equal(await read(otherTeacher, student.uid), 403);

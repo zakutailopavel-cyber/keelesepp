@@ -1,7 +1,8 @@
 "use strict";
 
 // „Lapsevanemad” for a teacher (2026-12-18): the administrator reads every users account; a teacher reads staff accounts,
-// the own account and the student / parent accounts linked (users.linkedStudentIds, first 2) to the own students' cards.
+// the own account and the student / parent accounts whose staffUids (server-written, staff-uids-core.js) has his uid.
+// With the functions emulator running, the syncStaffUids* triggers fill staffUids from the card links themselves.
 // Parents and students keep reading only the own account. Also the students update rule (one merged field list).
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -69,21 +70,18 @@ test("a teacher reads staff and the own students' families in users, nothing els
   const boss = await account(`${s}-admin@example.com`, { role: "admin" });
   const teacher = await account(`${s}-teacher@example.com`, { role: "teacher" });
   const otherTeacher = await account(`${s}-teacher2@example.com`, { role: "teacher" });
-  await db().doc(`students/${s}-own`).set({ name: "Own", teacherUid: teacher.uid, teacherUids: [teacher.uid] });
-  await db().doc(`students/${s}-own3`).set({ name: "Own third", teacherUids: [teacher.uid] });
-  await db().doc(`students/${s}-foreign`).set({ name: "Foreign", teacherUid: otherTeacher.uid });
-  const parent = await account(`${s}-parent@example.com`, { role: "parent", linkedStudentIds: [`${s}-own`] });
-  const parentSecond = await account(`${s}-parent2@example.com`, { role: "parent", linkedStudentIds: [`${s}-foreign`, `${s}-own3`] });
-  const parentThird = await account(`${s}-parent3@example.com`, { role: "parent", linkedStudentIds: [`${s}-foreign`, "nope", `${s}-own3`] });
-  const learner = await account(`${s}-learner@example.com`, { role: "student", linkedStudentIds: [`${s}-own`] });
-  const stranger = await account(`${s}-stranger@example.com`, { role: "parent", linkedStudentIds: [`${s}-foreign`] });
+  const parent = await account(`${s}-parent@example.com`, { role: "parent", staffUids: [teacher.uid] });
+  const learner = await account(`${s}-learner@example.com`, { role: "student", linkedStudentIds: [`${s}-own`], staffUids: [teacher.uid] });
+  const shared = await account(`${s}-shared@example.com`, { role: "parent", staffUids: [otherTeacher.uid, teacher.uid] });
+  const stranger = await account(`${s}-stranger@example.com`, { role: "parent", staffUids: [otherTeacher.uid] });
   const loose = await account(`${s}-loose@example.com`, { role: "parent" });
+  await db().doc(`students/${s}-own`).set({ name: "Own", teacherUid: teacher.uid, parentUid: parent.uid, linkedUserId: learner.uid });
+  await db().doc(`students/${s}-own2`).set({ name: "Own two", teacherUids: [teacher.uid], linkedParentIds: [shared.uid] });
+  await db().doc(`students/${s}-foreign`).set({ name: "Foreign", teacherUid: otherTeacher.uid, linkedParentIds: [shared.uid, stranger.uid] });
 
   // teacher: own students' family accounts, staff, the own account
   assert.equal(await read(teacher.token, `users/${parent.uid}`), 200, "parent of an own student");
-  assert.equal(await read(teacher.token, `users/${parentSecond.uid}`), 200, "own card second in linkedStudentIds");
-  // only the first two linked cards are checked (each check costs get() calls; the rules limit is 10)
-  assert.equal(await read(teacher.token, `users/${parentThird.uid}`), 403, "own card third in linkedStudentIds");
+  assert.equal(await read(teacher.token, `users/${shared.uid}`), 200, "parent of an own and a foreign card");
   assert.equal(await read(teacher.token, `users/${learner.uid}`), 200, "student account of an own card");
   assert.equal(await read(teacher.token, `users/${otherTeacher.uid}`), 200, "another teacher");
   assert.equal(await read(teacher.token, `users/${boss.uid}`), 200, "an administrator");
@@ -91,6 +89,9 @@ test("a teacher reads staff and the own students' families in users, nothing els
   // teacher: nobody else
   assert.equal(await read(teacher.token, `users/${stranger.uid}`), 403, "parent of another teacher's student");
   assert.equal(await read(teacher.token, `users/${loose.uid}`), 403, "parent with no linked card");
+  // a client never writes staffUids, not even on the own account
+  assert.equal(await patch(stranger.token, `users/${stranger.uid}`, { staffUids: [teacher.uid] }), 403, "own staffUids");
+  assert.equal(await patch(teacher.token, `users/${stranger.uid}`, { staffUids: [teacher.uid] }), 403, "teacher writes staffUids");
   assert.equal(await read(teacher.token, `users/${s}-missing`), 403, "a missing account");
   assert.equal(await runQuery(teacher.token), 403, "the whole users collection");
   assert.equal(await runQuery(teacher.token, { fieldFilter: { field: { fieldPath: "role" }, op: "IN", value: { arrayValue: { values: [{ stringValue: "admin" }, { stringValue: "teacher" }] } } } }), 200, "the staff list (teachersService.list)");
@@ -99,6 +100,14 @@ test("a teacher reads staff and the own students' families in users, nothing els
   // the client's batch read (crm-v2 services/firebase/userDocs.js): all own → one query; one foreign id → refused, read one by one
   assert.equal(await runQuery(teacher.token, byIds([parent.uid, learner.uid])), 200, "batch of own families");
   assert.equal(await runQuery(teacher.token, byIds([parent.uid, stranger.uid])), 403, "batch with a foreign account");
+
+  // a new account cannot create its profile with staffUids
+  const fresh = await auth("signUp", `${s}-fresh@example.com`);
+  const created = await fetch(`${BASE()}/users?documentId=${tokenUid(fresh)}`, {
+    method: "POST", headers: { Authorization: `Bearer ${fresh}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: { role: value("parent"), displayName: value("Uus"), email: value(`${s}-fresh@example.com`), createdAt: value("2026-12-18"), approvalStatus: value("pending"), staffUids: value([teacher.uid]) } }),
+  });
+  assert.equal(created.status, 403, "create with staffUids");
 
   // admin: everything
   assert.equal(await read(boss.token, `users/${stranger.uid}`), 200);
@@ -129,4 +138,47 @@ test("students update: one field list for the teacher, tariff fields for nobody 
   assert.equal(await patch(teacher.token, `students/${s}-trashed`, { level: "B1" }), 403, "a card in the trash");
   assert.equal(await patch(boss.token, card, { linkedParentId: "p", level: "B1" }), 200, "admin links a parent");
   assert.equal(await patch(boss.token, card, { latestTariffId: "t" }), 403, "tariff source is the server's");
+});
+
+async function functionsEmulatorRunning() {
+  const hub = process.env.FIREBASE_EMULATOR_HUB;
+  if (!hub) return false;
+  try { return Boolean((await (await fetch(`http://${hub}/emulators`)).json()).functions); } catch { return false; }
+}
+async function waitFor(check, ms = 20000) {
+  const end = Date.now() + ms;
+  for (;;) {
+    const value = await check();
+    if (value || Date.now() > end) return value;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  }
+}
+const staffOf = async (uid) => ((await db().doc(`users/${uid}`).get()).data() || {}).staffUids;
+const same = (left, right) => JSON.stringify([...(left || [])].sort()) === JSON.stringify([...right].sort());
+
+test("syncStaffUids triggers keep users.staffUids equal to the teachers of the linked cards", async (t) => {
+  requireSafeEmulatorEnvironment();
+  if (!(await functionsEmulatorRunning())) { t.skip("functions emulator not running"); return; }
+  const s = `uts3-${Date.now()}`;
+  const parent = `${s}-parent`;
+  const learner = `${s}-learner`;
+  await db().doc(`users/${parent}`).set({ role: "parent", displayName: "P" });
+  await db().doc(`users/${learner}`).set({ role: "student", displayName: "S" });
+  // a card links the parent (card side only) and the learner
+  await db().doc(`students/${s}-c1`).set({ name: "C1", teacherUid: "t-a", linkedParentIds: [parent], linkedUserId: learner });
+  assert.ok(await waitFor(async () => same(await staffOf(parent), ["t-a"])), "parent gets the card teacher");
+  assert.ok(await waitFor(async () => same(await staffOf(learner), ["t-a"])), "learner gets the card teacher");
+  // the teacher changes
+  await db().doc(`students/${s}-c1`).update({ teacherUid: "t-b", teacherUids: ["t-b", "t-c"] });
+  assert.ok(await waitFor(async () => same(await staffOf(parent), ["t-b", "t-c"])), "teacher change follows");
+  // a second card linked from the account side (users.linkedStudentIds)
+  await db().doc(`students/${s}-c2`).set({ name: "C2", teacherUid: "t-d" });
+  await db().doc(`users/${parent}`).set({ linkedStudentIds: [`${s}-c2`] }, { merge: true });
+  assert.ok(await waitFor(async () => same(await staffOf(parent), ["t-b", "t-c", "t-d"])), "linkedStudentIds card added");
+  // unlinking the parent from the first card
+  await db().doc(`students/${s}-c1`).update({ linkedParentIds: [] });
+  assert.ok(await waitFor(async () => same(await staffOf(parent), ["t-d"])), "unlinked card's teachers removed");
+  // other card fields do not touch the account
+  await db().doc(`students/${s}-c1`).update({ level: "A2" });
+  assert.ok(same(await staffOf(learner), ["t-b", "t-c"]));
 });

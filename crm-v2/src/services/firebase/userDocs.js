@@ -1,7 +1,7 @@
 import { collection, doc, documentId, getDoc, getDocs, query, where } from 'firebase/firestore';
 
 // Several `users` documents by id (ARCHITECTURE.md „Firestore ownership” → users). The administrator reads every account; a teacher
-// reads staff accounts and the accounts linked (users.linkedStudentIds) to the own students' cards. A batch query
+// reads staff accounts and the accounts whose users.staffUids (server-written) has his uid. A batch query
 // (`documentId() in`, ≤ 30 ids) is tried first; when the rules refuse it (one account in the batch is not the
 // teacher's), each id is read alone and the refused ones are left out. Returns the document snapshots that exist.
 export async function readUserDocs(db, ids = []) {

@@ -981,14 +981,18 @@ inside the open window (`role="alert"`), not behind it.
 ## Firestore ownership
 
 - `users` read (2026-12-18, narrowed): own account; the administrator every account; a **teacher** only staff accounts
-  (`role` admin / teacher — `teachersService.list` queries `where('role', 'in', ['admin', 'teacher'])`) and the student /
-  parent accounts whose `linkedStudentIds[0]` or `[1]` is a card of the own students (`staffCanAccessStudent`). Only two
-  ids are checked: each check costs `get()` calls and a third one exceeds the rules' limit of 10. Several accounts are read
-  with `services/firebase/userDocs.js` `readUserDocs` (a `documentId() in` batch ≤ 30; refused → one by one, refused ones
-  left out). „Lapsevanemad” for a teacher reads `parentsService.listForStudents(ownCards)`, never the whole collection;
-  `parentsService.list()` (every account) is for the administrator only. An account linked only from the card side
-  (`students.linkedParentIds` without `users.linkedStudentIds`) is not visible to the teacher. Test:
-  `functions/users-teacher-scope-rules-emulator.integration.js`.
+  (`role` admin / teacher — `teachersService.list` queries `where('role', 'in', ['admin', 'teacher'])`) and the accounts
+  whose `staffUids` has his uid. `users/{uid}.staffUids` = the sorted `teacherUid` + `teacherUids` of every card linked to
+  the account (card fields `linkedUserId`, `studentUid`, `linkedUserIds`, `linkedParentId`, `parentUid`, `guardianUid`,
+  `linkedParentIds`, the card id itself, and the account's own `linkedStudentIds`; `functions/staff-uids-core.js`).
+  Written only by the server: triggers `syncStaffUidsFromStudent` (a card write that changes its linked accounts or
+  teachers) and `syncStaffUidsFromUser` (an account write that changes `linkedStudentIds`), plus the one-time
+  `scripts/backfill-staff-uids.cjs` (dry run by default, `APPLY=1` writes after a JSON backup). Clients cannot write it
+  (`safeSelfUserFields` / `safeSelfUserCreate` do not list it). A failed trigger only logs; re-running the backfill
+  dry run shows drift. Several accounts are read with `services/firebase/userDocs.js` `readUserDocs` (a `documentId()
+  in` batch ≤ 30; refused → one by one, refused ones left out). „Lapsevanemad” for a teacher reads
+  `parentsService.listForStudents(ownCards)`, never the whole collection; `parentsService.list()` is admin only.
+  Tests: `functions/users-teacher-scope-rules-emulator.integration.js`, `functions/staff-uids-core.test.js`.
 - `curriculumLessons`, `exercises` — staff-authored learning sources.
 - `studyDirections` — the school's study directions; admin writes (no delete), staff and finance read.
 - `plannerBatches` — one record per „Kinnita ajakava” of the calendar's Planeerija `{ createdAt (server time), createdBy, lessonIds[], studentIds[], status: 'confirmed' }`; admin creates once and reads, nobody updates or deletes from the app (the server's schedule e-mail reads it). The created `schedule` entries carry `source: 'planner'` and `plannerBatchId`.

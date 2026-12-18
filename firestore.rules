@@ -419,12 +419,10 @@ service cloud.firestore {
       // A waiting account may read its own profile (to show "waiting for approval"), nothing else; disabled ones not even that.
       // a new account reads its profile before it exists (registration): that read is allowed, not an evaluation error
       // Staff: the administrator reads every account. A teacher reads staff accounts (role admin / teacher) and the
-      // student / parent accounts linked (users.linkedStudentIds, first 2: more get() calls hit the rules limit) to a card of the own students
-      // (staffCanAccessStudent); a missing field or index is an evaluation error = not that branch. Owner 2026-12-18.
+      // student / parent accounts whose staffUids (server-written: functions/staff-uids-core.js) has his uid. 2026-12-18.
       allow read: if (request.auth != null && uid() == userId && (resource == null || resource.data.get('disabled', false) != true))
         || isAdmin()
-        || (isTeacher() && (resource.data.role in ['admin', 'teacher'] || staffCanAccessStudent(resource.data.linkedStudentIds[0])
-          || staffCanAccessStudent(resource.data.linkedStudentIds[1])));
+        || (isTeacher() && (resource.data.role in ['admin', 'teacher'] || uid() in resource.data.get('staffUids', [])));
       allow create: if signedIn()
         && uid() == userId
         && safeSelfUserCreate();

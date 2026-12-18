@@ -142,7 +142,7 @@ export const presenceService = {
     const uids = [...byUid.keys()];
     if (!uids.length) return new Map();
     const { db } = requireFirebaseClient();
-    // an account the rules do not let this teacher read (not linked to the card by linkedStudentIds) is left out
+    // an account the rules do not let this teacher read (his uid not in users.staffUids) is left out
     const accounts = await readUserDocs(db, uids);
     const result = new Map();
     accounts.forEach((account) => {
