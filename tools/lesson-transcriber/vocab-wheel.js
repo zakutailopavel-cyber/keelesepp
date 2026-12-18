@@ -72,7 +72,10 @@ function passiveLemmas(assignments = [], studentWords = [], lessonWords = {}) {
 function intentsFor(bank = [], studentId, from, to) {
   return (Array.isArray(bank) ? bank : []).filter((i) => i && i.sid === studentId && i.keep !== false
     && String(i.date || '') >= from && String(i.date || '') <= to)
-    .map((i) => ({ ru: i.intent_ru || '', teacher: i.et_teacher || '', model: i.et_model || '', date: i.date || '', conf: i.confidence || '', cefr: i.cefr || '',
+    // an auto record whose teacher answer the phrase check did not take (another topic or misheard, intentPhrase.js):
+    // the wheel shows the checked phrase, not that answer; `quality` „check” = a teacher looks first
+    .map((i) => ({ ru: i.intent_ru || '', teacher: i.source === 'auto' && ['tartunlp', 'gemma4'].includes(i.et_source) ? '' : (i.et_teacher || ''),
+      model: i.et_model || '', quality: i.quality || '', date: i.date || '', conf: i.confidence || '', cefr: i.cefr || '',
       lesson: i.rec || '', t: Number.isFinite(i.t) ? i.t : null }));
 }
 

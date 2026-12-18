@@ -152,3 +152,47 @@ sama fail, mida loeb ratas `INTENT_BANK`) iga öö enne ratast (`docs/VOCAB_WHEE
 otsesed markerid — leitud 144, käsitsi kirjetega kattub 100: **täpsus 69 %**, **saagis 97 %** otseste käsitsi kirjete suhtes
 (88 % kõigi, sh kaudsete suhtes). Vale-positiivsed on peamiselt „как сказать” keset juttu ja vene sõna otsimine; osa neist
 lõikab ära mudeli `keep: false`. Käsitsi pank sisaldab ainult kinnitatud kirjeid, seega täpsus on alampiir.
+
+## Fraasi allikas ja kvaliteet (agent/bank-brain-1218, 18.12.2026)
+
+Astra ülevaade (18.12): pank leiab kavatsused hästi, aga eestikeelse fraasi `et_model` kvaliteeti keegi ei kontrollinud
+(gemma4: «See on hiljem.» sõnale «поздно»). Nüüd valib `tools/lesson-transcriber/intentPhrase.js` fraasi kolmest allikast:
+
+1. **Õpetaja vastus** `et_teacher` — kui see on eestikeelne, ≤ 10 sõna ja **samast asjast**: selle sõnad kohtuvad kavatsuse
+   masintõlkega või selle tagasitõlge kohtub kavatsusega (sõnatüvi 4 tähte). Muidu (teine teema, moonutatud) jäetakse vahele.
+2. **TartuNLP masintõlge** (`api.tartunlp.ai/translation/v2`, tasuta avalik API, ainult tekst, heli mitte) ru → et,
+   kontrollitud kohaliku GEC-iga (`llammas-gec`, ≥ 3 sõna; sõna või kaks GEC ainult nimetavasse paneks) ja **tagasitõlkega**
+   et → ru (peab kavatsusega kohtuma).
+3. **gemma4 range viibaga** (`strictPrompt`): õpilase tase, sõnapiir (A1 5 … C1 12), kolm näidet, ainult JSON; samad kontrollid.
+
+Tõlgitakse gemma `meaning_ru` (mida õpilane tahtis öelda, ≤ 8 sõna), kui see jääb õpilase rea lähedale (jagab sõnatüve
+repliigiga) ega ole ise küsimus „как сказать”; muidu markeri järel olevad sõnad. Mudel näeb ka 20 s enne olnut (`ctx`).
+
+**Uued väljad:** `et_source` (`teacher | tartunlp | gemma4 | manual`), `quality` (`ok | check`), `quality_why` (`gec` — GEC
+muutis, `meaning` — tähendus ei tulnud tagasi, `long`, `meta` — fraas on ise küsimus, `no-back`, `none`), `ctx`,
+`intent_ru_rule` (reegli leitud sõnad). `ok` = kontrollid läbitud; `check` = õpetaja vaatab enne. Käsitsi kirjete teksti ei
+muudeta, neile lisatakse ainult `quality` samade kontrollidega. Ratas (`vocab-wheel.js intentsFor`) saab `quality`; kui
+automaatkirje fraas ei tulnud õpetaja vastusest, ei näita ratas seda (kõrvalist) õpetaja vastust.
+
+**Parandus:** täitesõnad («ну», «типа», «нет нет», «как бы») ei kadunud kunagi, sest `\b` ei tööta JS-is kirillitsaga;
+nüüd töötavad, ja saba «… или», «можно так сказать» lõigatakse ära.
+
+**Käsud:** öine täiendus nagu enne (`--write`, gemma4 + GEC + TartuNLP); `--refresh --write` arvutab panga fraasid ja
+`quality` uuesti (varukoopia enne); `--no-translator` ilma TartuNLP-ta. Ollama hoiab mälus ühte suurt mudelit, seega käib
+gemma4 kõigile kirjetele enne ja GEC pärast (vahetamine iga kirje järel võttis ~2 min kirje kohta).
+
+**Mõõtmine (50 viimast kirjet 09.–17.12, hinnang metoodikuna, käsitsi):**
+
+| | enne | pärast |
+|---|---|---|
+| pank nagu failis (49 käsitsi + 1 automaatne): fraas kasutatav | 49/50 (98 %) | — (käsitsi teksti ei muudeta) |
+| automaatne tee (ASR-reast): kavatsus õigesti mõistetud / osaliselt / vale / leidmata | 17 / 18 / 11 / 4 | 22 / 12 / 12 / 4 |
+| automaatne tee: fraas kasutatav (õige tähendus, grammatika, tase) | 11/50 (22 %) | 17/50 (34 %) |
+| õige kavatsuse korral (käsitsi `intent_ru`): fraas kasutatav | 22/50 (44 %) | 35/50 (70 %) |
+| õige kavatsuse korral: `ok` → kasutatav / `check` → kasutatav | — | 33/43 (77 %) / 2/7 |
+| automaatne tee: `ok` → kasutatav / `check` → kasutatav | — | 13/27 (48 %) / 5/19 |
+
+**Ausalt:** fraasi tegemine paranes selgelt (44 → 70 %), aga automaatse kirje pudelikael on kavatsus ise: moonutatud vene
+ASR-rida («после парас кахском и таста эля мисс») ei anna ükski mudel õigeks. Automaatse kirje `ok` ei tähenda „õpilasele
+valmis” — enne „Kinnista” vaatab õpetaja (Astra soovitus: „Kinnista” ainult kinnitatud kirjetest, oletused „Kontrolli” alla,
+`vocabWheelCare.js`, teise agendi töö). gemma4 vastused kõiguvad jooksust jooksu (temperatuur 0,2): sama 50 peal ±2 kirjet.

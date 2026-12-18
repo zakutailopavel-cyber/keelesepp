@@ -50,6 +50,16 @@
 - **Kontroll:** `npx vitest run src/features/learner src/features/live-classroom` 525/525; eslint muudetud failides 0 viga/hoiatust; `test_vocab_wheel.py` 8/8 (venv-i pythoniga, pytest puudub). Brauseris pole vaadatud.
 - **Piirangud:** sujuvuse nooli on praegu vähe (aegadega tunde alles 19.12-st) — enamasti „vähe andmeid”, see on õige. Grupitoas „Praegu” vahekaarti pole.
 - **Järgmine ohutu samm:** pärast liitmist öine ratta käivitus üks kord (`launchctl kickstart … ee.keelesepp.vocabwheel`), siis vaadata, et kasvurea all on tunnid ja päevad.
+## 2026-12-18 — Kavatsuste pank ja tunnianalüüs („aju”): fraasi kontroll ja valevead välja (agent/bank-brain-1218)
+
+- **Main:** `d337795` (18.12.2026). Haru `agent/bank-brain-1218`, PR #1813. Omanik: „улучшаем … банк и мозг”; alus Astra ülevaade 18.12 (samm 4).
+- **Pank:** uus `tools/lesson-transcriber/intentPhrase.js` — `et_model` allikas järjekorras õpetaja vastus (kui samast asjast) → TartuNLP tõlge + GEC + tagasitõlge → gemma4 range viibaga; uued väljad `et_source`, `quality: ok|check`, `quality_why`, `ctx`, `intent_ru_rule`. `intent-bank-extract.js`: täitesõnade viga (`\b` kirillitsaga) parandatud, kaks läbimist (gemma4, siis GEC), `--refresh`. `vocab-wheel.js intentsFor` annab `quality`. Mõõdud: `docs/INTENT_BANK.md` „Fraasi allikas ja kvaliteet” (õige kavatsuse korral kasutatav fraas 44 → 70 %, automaatne tee 22 → 34 %).
+- **Aju:** `gecNoise.js` — variant (`temal/tal`), ainult sõnajärg (V2 inversioon jääb veaks), kordus, sama lause kaks korda ei ole viga; lühike rida sõnastikuvälise sõnaga → `unsure`. `analysis.js recastHolds` + `index.js`: õpetaja „parandus” peab GEC-is püsima. 10 B1 tundi, 158 viga käsitsi: loetud vigade täpsus 39 → 52 %, valevead 18 → 7, päris vigu ei kadunud (`docs/LESSON_RECORDING.md` „Brain check”).
+- **Andmed ja reeglid:** Firestore'i ei kirjutatud, reegleid ega CRM-i ei muudetud; prodi ainult loeti (10 + 15 tundi). Pank on kohalik fail (varukoopia enne kirjutamist). Väline kutse: ainult tasuta TartuNLP tõlge (lühikesed vene/eesti fraasid, heli mitte).
+- **Kontroll:** `npm test` (lesson-transcriber) 147/147; mõõtmise skriptid ja sildid kohalikud (päris tunnitekst, repos ei ole).
+- **Piirangud:** automaatkirje kavatsus moonutatud ASR-reast on endiselt pudelikael (õige 44 %); `ok` ei tähenda „õpilasele valmis”. Aju: ASR-müra (20 loetud viga 56-st), osa päris vigu kukub müra filtrisse, vale kõneleja — vajavad käsitsi märgistust (ASR auditi leht).
+- **Väljas:** Maci transkribeerija kood (`analysis.js`, `gecNoise.js`, `index.js`) — vt PR; öine pank jookseb `~/kp-vocab-nightly` (origin/main) kaudu pärast liitmist.
+- **Järgmine ohutu samm:** `vocabWheelCare.js` (teine agent): „Kinnista” ainult `source != auto` või `quality: ok` + õpetaja kinnitus; automaatsed „Kontrolli” alla.
 
 ## 2026-12-18 — Tunni kell käivitub õpilase liitumisel, „Praegu” järgib esile tõstetud ülesannet (agent/live-timer-join)
 

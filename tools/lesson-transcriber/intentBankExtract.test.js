@@ -108,7 +108,7 @@ test('applyModel: a safe shape; a model that says „not an intent” turns keep
 });
 
 test('parseArgs and backupAndWrite: a backup first, the file replaced whole', () => {
-  assert.deepEqual(x.parseArgs(['--bank', 'b.json', '--write', '--days', '7']), { bank: 'b.json', write: true, eval: false, model: true, implicit: false, days: 7, until: '' });
+  assert.deepEqual(x.parseArgs(['--bank', 'b.json', '--write', '--days', '7']), { bank: 'b.json', write: true, eval: false, model: true, refresh: false, translator: true, implicit: false, days: 7, until: '' });
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ib-'));
   const file = path.join(dir, 'bank.json');
   fs.writeFileSync(file, '[{"id":"I001"}]');
