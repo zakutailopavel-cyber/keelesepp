@@ -3,6 +3,15 @@
 - Main: 5060bbd (18.12; #1795 ja öine ümberarvutus prodis). Uus `docs/VOCAB_WHEEL_TEACHER_GUIDE.md` (eesti + vene: kus, mida tähendab, nupud, ülesanne ja märge, 2 minutit enne tundi, mida ratas EI tähenda, uueneb iga hommik), ekraanipildid väljamõeldud õpilasega `docs/screenshots/vocab-wheel/`; labori fikstuuri kavatsustel `id` ja täislause (nupud nähtavad). A4 PDF jagatud kaustas (`vocab-wheel/MEMO.pdf`), õpetajatele saadab omanik ise.
 - Kontroll: PDF vaadatud pildina (2 lk A4). Koodi loogikat ei muudetud.
 - Järgmine ohutu samm: omanik jagab meelespea õpetajatele; tagasiside järgi täiendada.
+## 2026-12-18 — Avalik sait: audit ja väikesed parandused (agent/site-polish)
+
+- **Main:** värske `origin/main` pärast #1802/#1803 (18.12.2026).
+- **Eesmärk:** omanik: sait peab olema ilus ja ilma liigsete plokkideta. Kõik 16 avalikku lehte (ET + `/ru/`, `/ru/lasteklubi`) üle vaadatud 1440 ja 390 px juures.
+- **Automaatne kontroll (live):** horisontaalset kerimist 390 px juures pole, konsoolivigu ja 4xx/5xx vastuseid pole, katkisi linke ega ankruid pole, RU lehtedel eesti teksti ega ET lehtedel vene teksti pole. Hinnad (25/30/35 €, −10/−20 %) ja aadress Laki 11b on õiged.
+- **Parandatud:** `site.css` — „Uus” märk ei kata enam laste vestlusklubi kaardi pealkirja (390 px); hinnakaardil „/ 60 min” ei murdu enam kaheks reaks. `kursused.html` — „Grupp või üks-ühele?” individuaalõppe hind oli „25 €”, nüüd „25–35 €, hind taseme järgi” (sama mis hinnatabelis).
+- **Ei muudetud (omaniku otsus):** `meist.html` jaotis „Õpetajad” on ainult pealkiri ja lause ilma õpetajakaartideta; „Veebitund” kaardil on paigutusmakett („ühine tahvel / õpetaja / sina”), mitte pilt; kaart on joonistatud ruudustik; klassipildil on vana laimiroheline. Alamlehtedel viib RU alati `/ru/` avalehele (vene alamlehti pole). Kalkulaator kursustel arvutab „A2 → B1” 25 €/h järgi.
+- **Kontrollid:** playwright-audit enne (live) ja pärast (kohalik server), ekraanipildid väljaspool repot.
+- **Järgmine ohutu samm:** omanik otsustab „Õpetajad” jaotise ja „Veebitund” maketi saatuse.
 
 ## 2026-12-18 — Kavatsuste pank: öine täiendus transkriptsioonidest (agent/intent-bank-nightly)
 
