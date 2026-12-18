@@ -141,7 +141,10 @@ Fixed notes (toasts, page error, device warning outside the stack) use `--lr-sta
 Lesson plan + in-room attendance (teacher only, 1:1 and group): `liveLessonPlans/{roomKey}` (roomKey = invitation id
 or group room id; staff-only rules, only the room's teacher writes). Steps with minutes (`lessonPlan.js`, default
 Soojendus/Avasta/Harjuta/Kasuta/Kokkuvõte scaled to the calendar lesson length remembered by `rememberLessonTiming`),
-timer derived from `startedAt` / `stepStartedAt` / `spentMs` (no per-second writes), `attendance.<studentId>`
+timer derived from `startedAt` / `stepStartedAt` / `spentMs` (no per-second writes; the teacher's page starts it once by itself
+when the first student is in the room — 1:1 `call.peerOnline`, group a fresh presence heartbeat — `useLessonPlan studentHere`;
+„Praegu” moves to the step of the task highlighted on the board, `worksheetAssignments.liveFocus` → station → plan line,
+`useFollowFocus` / `stepForFocus`), `attendance.<studentId>`
 (`roomAttendance.js`: present / late + minutes / absent, prefilled from the invitation's `respondedAt`). A 1:1 room
 started from the calendar hands its mark through `lessonHandoff.js` to the calendar's `completeFromSchedule`
 (Kohal/Hilines → `Toimunud`, Puudub → `Puudus_eta`); group rooms are not linked to calendar groups, so their marks stay

@@ -37,9 +37,9 @@ import { lessonWordsOf } from '../vocabulary/wordsModel.js';
 import { homeworkService as firebaseHomework } from '../../services/firebase/homework.js';
 import { fileKind } from './roomMaterials.js';
 import LessonPlanPanel, { LessonPlanPill } from './LessonPlanPanel.jsx';
-import { useLessonPlan } from './useLessonPlan.js';
+import { useFollowFocus, useLessonPlan } from './useLessonPlan.js';
 import { defaultPlanSteps } from './lessonPlan.js';
-import { roomTeacherPage, teacherPlanSteps } from './teacherPlanSteps.js';
+import { roomTeacherPage, samePlan, teacherPlanSteps } from './teacherPlanSteps.js';
 import NowPanel from './NowPanel.jsx';
 import { lessonTimingFor } from './lessonLink.js';
 import { attendanceMarks, plannedStartMs } from './roomAttendance.js';
@@ -324,8 +324,10 @@ export default function LiveRoom({
   const plannedMs = plannedStartMs(timing);
   const planState = useLessonPlan({
     roomKey: invitation.id, kind: 'lesson', user, enabled: teacher, defaultSteps,
-    plannedStart: plannedMs ? new Date(plannedMs).toISOString() : '', ...(planService ? { service: planService } : {}),
+    plannedStart: plannedMs ? new Date(plannedMs).toISOString() : '', studentHere: Boolean(call.peerOnline), ...(planService ? { service: planService } : {}),
   });
+  // „Praegu” follows the task the teacher highlights on the board (liveFocus) to its step of the minute plan
+  useFollowFocus({ planState, teacherPlan, page: roomPage, sheets: sheetList, same: Boolean(teacherPlan) && samePlan(planState.plan.steps, teacherPlan.steps), enabled: teacher });
   const participants = useMemo(() => [{ studentId: invitation.studentId, name: invitation.studentName, joinedAt: invitation.respondedAt, online: call.peerOnline }],
     [invitation.studentId, invitation.studentName, invitation.respondedAt, call.peerOnline]);
   const attendanceStart = plannedMs || timestampMillis(invitation.createdAt) || startedAt;

@@ -1,13 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { liveLessonPlansService } from '../../services/firebase/liveLessonPlans.js';
-import { emptyPlan, normalizeSteps, planClock } from './lessonPlan.js';
+import { emptyPlan, goToStep, normalizeSteps, planClock, startPlan } from './lessonPlan.js';
+import { roomFocus, stepForFocus } from './teacherPlanSteps.js';
 
 /**
  * The teacher's lesson plan and attendance of a room (1:1 and group). The stored plan (`liveLessonPlans/{roomKey}`)
  * wins; before the teacher starts or edits it the default agenda is shown and nothing is written. The clock ticks
  * locally (once a second) from the stored timestamps.
+ * `studentHere`: a student is in the room now (1:1 — the peer is online; group — any member online). The clock starts by
+ * itself once, at the moment the first student came in, when nobody started it yet (owner 2026-12-18: „таймер …
+ * правильнее запускать прямо, когда ученик подключился”). Reconnects never restart it; „Alusta tundi” still works.
  */
-export function useLessonPlan({ roomKey, kind = 'lesson', user, enabled = true, defaultSteps, plannedStart = '', service = liveLessonPlansService }) {
+export function useLessonPlan({ roomKey, kind = 'lesson', user, enabled = true, defaultSteps, plannedStart = '', studentHere = false, service = liveLessonPlansService }) {
   const [stored, setStored] = useState(null);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
@@ -36,6 +40,49 @@ export function useLessonPlan({ roomKey, kind = 'lesson', user, enabled = true, 
     setStored((current) => ({ ...(current || {}), ...value }));
     try { await service.save(roomKey, value, user); } catch (failure) { setError(failure?.message || 'Tunniplaani ei saanud salvestada.'); }
   };
-  return { plan, stored: Boolean(stored), loaded, error, now, clock: planClock(plan, now), save };
+  // the moment a student first came into the room (this page's view of it); the start is written once, after the stored
+  // plan has loaded (so a plan already running elsewhere is never overwritten)
+  const joinedAt = useRef(0);
+  const autoStarted = useRef(false);
+  const saveRef = useRef(save);
+  const planRef = useRef(plan);
+  useEffect(() => { saveRef.current = save; planRef.current = plan; });
+  useEffect(() => {
+    if (studentHere && !joinedAt.current) joinedAt.current = Date.now();
+    if (!enabled || !loaded || error || running || autoStarted.current || !studentHere) return;
+    autoStarted.current = true;
+    saveRef.current(startPlan(planRef.current, joinedAt.current));
+  }, [enabled, loaded, error, running, studentHere]);
+  // once the clock runs (by hand or by itself) the automatic start is spent for this room
+  useEffect(() => { if (running) autoStarted.current = true; }, [running]);
+  return { plan, stored: Boolean(stored), loaded, error, now, clock: planClock(plan, now), save, waiting: enabled && !running && !studentHere };
 }
 
+/**
+ * „Praegu” follows the task the teacher highlights on the board (the yellow frame, owner 2026-12-18: „пункт должен
+ * показываться именно то, что учитель сейчас выделил”): a new highlight whose plan step can be told (stepForFocus)
+ * moves the running clock to that step exactly like a click on the step. The highlight present when the room opens is
+ * taken as already handled; nothing switches before the clock runs, after the plan is done, or when the room holds a
+ * different plan than the lesson's minute plan.
+ */
+export function useFollowFocus({ planState, teacherPlan, page, sheets, same, enabled = true }) {
+  const focus = useMemo(() => roomFocus(sheets), [sheets]);
+  const seen = useRef(null);
+  const key = focus?.key || '';
+  const stateRef = useRef(planState);
+  useEffect(() => { stateRef.current = planState; });
+  useEffect(() => {
+    if (seen.current === null) {
+      if (!sheets?.length) return;
+      seen.current = key;
+      return;
+    }
+    if (key === seen.current) return;
+    seen.current = key;
+    const { plan, clock, save } = stateRef.current;
+    if (!enabled || !focus || !same || !clock.started || clock.done) return;
+    const index = stepForFocus(teacherPlan, page, focus.sheet, focus.blockId);
+    if (index < 0 || index === clock.index) return;
+    save(goToStep(plan, index, Date.now()));
+  }, [key, focus, sheets, enabled, same, teacherPlan, page]);
+}

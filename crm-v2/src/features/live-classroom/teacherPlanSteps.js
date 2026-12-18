@@ -20,13 +20,20 @@ function splitLabel(body) {
   return { label: words.slice(0, 2).join(' ').replace(/[,.;:]+$/, ''), rest: body };
 }
 
+// „станция 2 — …”, „пункт 1 — …”, „Jaam 3 · …”: the station of the sheet a plan line is about (first mention only)
+const STATION_REF = /(?:станци[яиюейь]*|пункт[а-я]*|jaam|station)\s*(\d{1,2})(?!\d)/iu;
+const stationRef = (body) => {
+  const match = text(body).match(STATION_REF);
+  return match ? Number(match[1]) : 0;
+};
+
 function lineStep(line) {
   const match = text(line).match(PLAN_LINE);
   if (!match) return null;
   const minutes = Number(match[2]) - Number(match[1]);
   if (!(minutes > 0)) return null;
   const { label, rest } = splitLabel(match[3].trim());
-  return { label, minutes, detail: { do: rest } };
+  return { label, minutes, station: stationRef(match[3]), detail: { do: rest } };
 }
 
 function objectStep(item) {
@@ -38,6 +45,7 @@ function objectStep(item) {
   return {
     label,
     minutes,
+    station: Number(item.station) > 0 ? Number(item.station) : stationRef(label),
     detail: { do: text(item.do), say: text(item.say), wait: text(item.wait), then: text(item.then), silent: list(item.silent), error: text(item.error) },
   };
 }
@@ -65,6 +73,8 @@ export function teacherPlanSteps(page, { lessonMinutes = 0 } = {}) {
   return {
     steps,
     details: Object.fromEntries(parsed.map((step, index) => [own[index].id, clean(step.detail)])),
+    // step id → the station number of the sheet it is about (0 = not known); used to follow the highlighted task
+    stations: Object.fromEntries(parsed.map((step, index) => [own[index].id, step.station || 0])),
     planMinutes,
     lessonMinutes: scaled ? booked : planMinutes,
     scaled,
@@ -98,4 +108,57 @@ export function scheduleState(steps = [], clock = {}) {
   const plannedEnd = steps.slice(0, clock.index + 1).reduce((sum, step) => sum + step.minutes, 0) * 60_000;
   const behindMin = Math.floor(Math.max(0, (clock.totalMs || 0) - plannedEnd) / 60_000);
   return { totalMin, behindMin };
+}
+
+const PHASE_LABEL = { discover: 'Avasta', practice: 'Harjuta', transfer: 'Kasuta' };
+
+// The station number of a block: from the teacher page's station list (stations.js teacherPage: stations[].tasks ids),
+// else the last block before it on its sheet that opens a station (`data.station.n`). 0 = not known.
+function blockStation(page, sheet, blockId) {
+  for (const station of Array.isArray(page?.stations) ? page.stations : []) {
+    if ((station?.tasks || []).some((task) => task?.id === blockId) && Number(station.n) > 0) return Number(station.n);
+  }
+  let current = 0;
+  for (const block of sheet?.worksheetDoc?.blocks || []) {
+    if (Number(block?.data?.station?.n) > 0) current = Number(block.data.station.n);
+    if (block?.id === blockId) return current;
+  }
+  return 0;
+}
+
+/**
+ * The task the teacher highlighted on the board (the yellow frame, worksheetAssignments.liveFocus { blockId, at }):
+ * the newest highlight of the room's sheets → { key, sheet, blockId } or null.
+ */
+export function roomFocus(sheets = []) {
+  let best = null;
+  for (const sheet of Array.isArray(sheets) ? sheets : []) {
+    const focus = sheet?.liveFocus;
+    if (!focus?.blockId) continue;
+    const at = Date.parse(String(focus.at || '')) || 0;
+    if (!best || at > best.at) best = { at, sheet, blockId: focus.blockId };
+  }
+  return best ? { key: `${best.sheet.id || ''}:${best.blockId}:${best.at}`, sheet: best.sheet, blockId: best.blockId } : null;
+}
+
+/**
+ * The index of the plan step a highlighted task belongs to, or -1 when it cannot be told (then nothing switches).
+ * 1) the task's station number (block data / teacher page) ↔ the step whose plan line names that station
+ *    („станция 2”, „пункт 2”, „Jaam 2”); 2) else the sheet's phase (Avasta / Harjuta / Kasuta) ↔ the one step with that
+ *    name. More than one matching step → -1.
+ */
+export function stepForFocus(teacherPlan, page, sheet, blockId) {
+  if (!teacherPlan || !sheet || !blockId) return -1;
+  const steps = teacherPlan.steps || [];
+  const only = (test) => {
+    const hits = steps.map((step, index) => (test(step) ? index : -1)).filter((index) => index >= 0);
+    return hits.length === 1 ? hits[0] : -1;
+  };
+  const station = blockStation(page, sheet, blockId);
+  if (station) {
+    const index = only((step) => teacherPlan.stations?.[step.id] === station);
+    if (index >= 0) return index;
+  }
+  const label = PHASE_LABEL[sheet.phase || sheet.worksheetDoc?.meta?.phase || ''];
+  return label ? only((step) => step.label.toLowerCase() === label.toLowerCase()) : -1;
 }
