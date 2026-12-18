@@ -45,14 +45,15 @@ export const intentRecord = (observations = [], intent = {}) =>
 
 /**
  * where an intent stands: 'check' (a guess, nobody confirmed), 'confirmed' (a goal), 'dismissed' (not needed),
- * 'closed' (confirmed, and he later said a topic word of the sentence himself in a lesson, or the goal is mastered).
- * → { state, record, closedBy: { w, date } | null }
+ * 'closed' (the goal is mastered by the teacher's later checks in „Eesmärgid”). A topic word of the sentence that he
+ * said himself after the confirmation is only a hint for the teacher (`heard`), never a close (Astra review 2).
+ * → { state, record, heard: { w, date } | null }
  */
 export function intentState(intent = {}, observations = [], words = []) {
   const record = intentRecord(observations, intent);
-  if (!record) return { state: 'check', record: null, closedBy: null };
-  if (record.status === 'mastered') return { state: 'closed', record, closedBy: null };
-  if (!record.goal) return { state: 'dismissed', record, closedBy: null };
+  if (!record) return { state: 'check', record: null, heard: null };
+  if (record.status === 'mastered') return { state: 'closed', record, heard: null };
+  if (!record.goal) return { state: 'dismissed', record, heard: null };
   const since = DAY(record.createdAt);
   const toks = tokens(record.correct);
   for (const w of words || []) {
@@ -64,9 +65,20 @@ export function intentState(intent = {}, observations = [], words = []) {
     if (!said) continue;
     const hit = lemma.includes(' ') ? toks.some((t) => lemma.split(' ').some((p) => p.length >= 4 && t.startsWith(p.slice(0, -2))))
       : toks.some((t) => t.startsWith(lemma.length > 5 ? lemma.slice(0, -2) : lemma));
-    if (hit) return { state: 'closed', record, closedBy: { w: w.w, date: said } };
+    if (hit) return { state: 'confirmed', record, heard: { w: w.w, date: said } };
   }
-  return { state: 'confirmed', record, closedBy: null };
+  return { state: 'confirmed', record, heard: null };
+}
+
+/** „say” or „understand” of an intent: the teacher's choice when confirmed, else „say” */
+export const intentKind = (st) => (st?.record?.skill === 'kuulamine' ? 'understand' : 'say');
+
+/** the ready speaking task for a difficulty: a situation in which he must say (or understand) that sentence */
+export function needTask(intent = {}, st = null) {
+  const sentence = st?.record?.correct || intent.et || '';
+  return intentKind(st) === 'understand'
+    ? { format: 'Kuulamine', text: `Ütle talle ise lause „${sentence}” uues olukorras ja kontrolli küsimusega, kas ta sai aru (ta ei saanud varem aru: ${intent.ru}).` }
+    : { format: 'Rollimäng', text: `Loo olukord, kus ta peab ise ütlema: „${sentence}” (varem ei leidnud sõnu: ${intent.ru}). Ära ütle lauset ette — anna olukord ja oota.` };
 }
 
 /** id → state for all intents of a wheel document */
@@ -128,9 +140,14 @@ export function recommendations(view, states = {}) {
   const first = withNeed[0] || view.next;
   const probe = [...view.sectors].filter((b) => b.key !== first.key).sort((a, b) => a.score - b.score)[0];
   const open = first.intents.filter((it) => stateWeight(states[it.id]) > 0);
+  const und = open.filter((it) => intentKind(states[it.id]) === 'understand').length;
+  const conf = open.filter((it) => states[it.id]?.state === 'confirmed').length;
+  const parts = [open.length - und ? `${open.length - und}× ei leidnud sõna` : '', und ? `${und}× ei saanud aru` : ''].filter(Boolean);
+  // the need to work on first: a confirmed one before a guess, the newest first
+  const top = [...open].sort((a, b) => stateWeight(states[b.id]) - stateWeight(states[a.id]) || String(b.date).localeCompare(String(a.date)))[0] || null;
   return [
-    { kind: 'need', label: 'Kinnista', sector: first,
-      why: open.length ? `${open.length}× ei leidnud sõna (${open.filter((it) => states[it.id]?.state === 'confirmed').length} kinnitatud)` : `${first.words.length} sõna kõnes, kõige õhem teema` },
+    { kind: 'need', label: 'Kinnista', sector: first, need: top,
+      why: open.length ? `${parts.join(', ')} (${conf} kinnitatud)` : `${first.words.length} sõna kõnes, kõige õhem teema` },
     ...(probe ? [{ kind: 'probe', label: 'Uuri', sector: probe,
       why: probe.words.length ? `${probe.words.length} sõna, aktiivseid ${probe.active.length} — diagnostiline vestlus: kui vabalt ta sellest räägib?` : 'pole sellest rääkinud — diagnostiline vestlus' }] : []),
   ];

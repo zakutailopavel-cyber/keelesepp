@@ -1,22 +1,26 @@
 // fictional learner only (public repo)
 import { describe, expect, it } from 'vitest';
 import { goalsView } from './observationModel.js';
-import { intentAction, intentState, intentStates, recommendations, stateWeight, taskAction, taskLast } from './vocabWheelCare.js';
+import { intentAction, intentState, intentStates, needTask, recommendations, stateWeight, taskAction, taskLast } from './vocabWheelCare.js';
 import { vocabWheelView } from './vocabWheel.js';
 
 const IT = { id: 'a1', s: 'TERV', ru: 'есть ли места у врача', et: 'Kas perearsti nimistus on vabu kohti?', date: '2026-12-06' };
 const rec = (o) => ({ id: 'o1', studentId: 's1', ruleId: 'vw-i:a1', goal: true, status: 'open', correct: IT.et, createdAt: '2026-12-08T10:00:00Z', checks: [], ...o });
 
 describe('intent states', () => {
-  it('check → confirmed → closed when he later says a topic word of the sentence himself', () => {
+  it('check → confirmed (a later topic word is only a hint) → closed when the goal is mastered', () => {
     expect(intentState(IT, [], []).state).toBe('check');
     expect(intentState(IT, [rec()], []).state).toBe('confirmed');
     const words = [{ w: 'nimistu', s: 'TERV', d: ['2026-12-12'] }];
-    expect(intentState(IT, [rec()], words)).toMatchObject({ state: 'closed', closedBy: { w: 'nimistu', date: '2026-12-12' } });
-    // a word he already used before the intent does not close it
-    expect(intentState(IT, [rec()], [{ w: 'perearst', d: ['2026-11-01', '2026-12-12'] }]).state).toBe('confirmed');
+    expect(intentState(IT, [rec()], words)).toMatchObject({ state: 'confirmed', heard: { w: 'nimistu', date: '2026-12-12' } });
+    // a word he already used before the intent is no hint
+    expect(intentState(IT, [rec()], [{ w: 'perearst', d: ['2026-11-01', '2026-12-12'] }]).heard).toBeNull();
     expect(intentState(IT, [rec({ goal: false })], words).state).toBe('dismissed');
     expect(intentState(IT, [rec({ status: 'mastered', goal: false })], []).state).toBe('closed');
+  });
+  it('the ready task asks for the very sentence he could not say (or checks understanding)', () => {
+    expect(needTask(IT, { record: rec({ correct: 'Kas teil on vabu kohti?' }) }).text).toContain('„Kas teil on vabu kohti?”');
+    expect(needTask(IT, { record: rec({ skill: 'kuulamine' }) }).format).toBe('Kuulamine');
   });
   it('weights: a guess 1, confirmed 3, set aside or closed 0; set-aside ones leave the wheel', () => {
     expect([undefined, { state: 'confirmed' }, { state: 'dismissed' }, { state: 'closed' }].map(stateWeight)).toEqual([1, 3, 0, 0]);
@@ -59,5 +63,8 @@ describe('recommendations', () => {
     const r = recommendations(vocabWheelView(doc, undefined, 'all', { states }), states);
     expect(r.map((x) => [x.label, x.sector.key])).toEqual([['Kinnista', 'TERV'], ['Uuri', 'ISIK']]);
     expect(r[0].why).toBe('1× ei leidnud sõna (1 kinnitatud)');
+    expect(r[0].need.id).toBe('a1');
+    const und = intentStates(doc, [rec({ skill: 'kuulamine' })]);
+    expect(recommendations(vocabWheelView(doc, undefined, 'all', { states: und }), und)[0].why).toBe('1× ei saanud aru (1 kinnitatud)');
   });
 });

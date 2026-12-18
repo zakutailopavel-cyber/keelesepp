@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { RECENT_DAYS, RINGS, WINDOWS, growthLine, vocabWheelView } from './vocabWheel.js';
-import { HARNO_TASKS, KIND, TASK_RESULTS, intentAction, intentStates, recommendations, taskAction, taskLast } from './vocabWheelCare.js';
+import { HARNO_TASKS, KIND, TASK_RESULTS, intentAction, intentStates, needTask, recommendations, taskAction, taskLast } from './vocabWheelCare.js';
 import './vocabWheel.css';
 
 // „Sõnavararatas” on „Profiil” (owner OK 2026-12-18, mockup Documents/Codex/2026-12-14/new-chat/vocab-wheel,
@@ -51,8 +51,8 @@ export function VocabWheel({ view, selected, onSelect, compact = false, states =
               const open = b.intents.filter((it) => !['closed', 'dismissed'].includes(states?.[it.id]?.state));
               if (!open.length) return null;
               if (compact) {   // phones: one badge with the count per topic (Astra review)
-                const [x, y] = pol(312, am);
-                return <g className="vw-badge"><circle cx={x} cy={y} r="17" fill="#e5332a" /><text x={x} y={y + 1} textAnchor="middle" dominantBaseline="middle" fontSize="19" fontWeight="700" fill="#fff">{open.length}</text></g>;
+                const [x, y] = pol(286, am);   // inside the sector, clear of the labels (Astra review 2)
+                return <g className="vw-badge"><circle cx={x} cy={y} r="17" fill="#e5332a" stroke="#fff" strokeWidth="2" /><text x={x} y={y + 1} textAnchor="middle" dominantBaseline="middle" fontSize="19" fontWeight="700" fill="#fff">{open.length}</text></g>;
               }
               return open.map((it, j) => {
                 const [x, y] = pol(312, a0 + ((a1 - a0) * (j + 1)) / (open.length + 1)); const s = 9;
@@ -81,7 +81,7 @@ function Chips({ items, empty = '—', render }) {
   return items.length ? <div className="vw-chips">{items.map(render)}</div> : <p className="vw-empty">{empty}</p>;
 }
 
-const STATE_LABEL = { check: 'kontrolli', confirmed: 'kinnitatud', closed: 'suletud' };
+const STATE_LABEL = { check: 'kontrolli', confirmed: 'kinnitatud', closed: 'omandatud' };
 
 // one difficulty: what he wanted to say (or did not understand) and the full Estonian sentence; the teacher answers
 // „Õige” / „Muuda” / „Pole vaja” and chooses „tahtis öelda” or „ei saanud aru”
@@ -91,15 +91,16 @@ export function IntentItem({ it, st, sectorName = '', onAnswer }) {
   const [kind, setKind] = useState(st?.record?.skill === 'kuulamine' ? 'understand' : 'say');
   const [busy, setBusy] = useState(false);
   const state = st?.state || 'check';
-  const send = async (action, correct = it.et) => {
+  const sentence = st?.record?.correct || it.et;
+  const send = async (action, correct = sentence) => {   // „Õige” keeps a teacher's earlier edit (Astra review 2)
     if (!onAnswer) return;
     setBusy(true);
     try { await onAnswer({ intent: it, sectorName, action, correct, kind }); setEdit(false); } finally { setBusy(false); }
   };
-  const sentence = st?.record?.correct || it.et;
   return (
     <li className={`vw-int is-${state}`}>
-      <div className="vw-int__top"><span className="vw-int__ru">{it.ru}</span><span className={`vw-int__state is-${state}`}>{STATE_LABEL[state]}{st?.closedBy ? `: ütles ise „${st.closedBy.w}” ${DM(st.closedBy.date)}` : ''}</span></div>
+      <div className="vw-int__top"><span className="vw-int__ru">{it.ru}</span><span className={`vw-int__state is-${state}`}>{STATE_LABEL[state]}</span></div>
+      {st?.heard ? <p className="vw-int__heard">Ütles hiljem ise „{st.heard.w}” ({DM(st.heard.date)}) — kontrolli tunnis ja märgi „Eesmärgid” all.</p> : null}
       {edit ? (
         <div className="vw-int__edit">
           <input aria-label="Eestikeelne lause" value={text} maxLength={300} onChange={(e) => setText(e.target.value)} />
@@ -122,8 +123,8 @@ export function IntentItem({ it, st, sectorName = '', onAnswer }) {
 }
 
 // the ready Harno-style speaking task of a topic and the teacher's mark after it
-export function TaskCard({ sector, last, onMark, title = 'Rääkimisülesanne' }) {
-  const t = HARNO_TASKS[sector.key];
+export function TaskCard({ sector, last, onMark, title = 'Rääkimisülesanne', task = null }) {
+  const t = task || HARNO_TASKS[sector.key];
   const [busy, setBusy] = useState(false);
   if (!t) return null;
   const mark = async (r) => { if (!onMark) return; setBusy(true); try { await onMark(sector, r); } finally { setBusy(false); } };
@@ -221,10 +222,11 @@ export default function VocabWheelBlock({ doc, level = '', now, observationsApi 
           <span>{r.label}</span><b>{r.sector.name}</b><small>{r.why}</small>
         </button>
       ))}</div>
-      {recs[0] ? <TaskCard sector={recs[0].sector} last={taskLast(observations, recs[0].sector.key)} onMark={onMark} title="Valmis ülesanne järgmiseks tunniks" /> : null}
+      {recs[0] ? <TaskCard sector={recs[0].sector} last={taskLast(observations, recs[0].sector.key)} onMark={onMark} title="Valmis ülesanne järgmiseks tunniks"
+        task={recs[0].need ? needTask(recs[0].need, states[recs[0].need.id]) : null} /> : null}
       {open.length ? (
         <div className="vw-diff"><h3>Raskused — kinnita või jäta kõrvale ({open.length})</h3>
-          <p className="vw-mut vw-small">Kõnetuvastuse ja mudeli oletus: õpilane tahtis midagi öelda ega leidnud sõna. Kinnitatud raskus saab eesmärgiks (vaata „Eesmärgid”) ja suletakse, kui ta ütleb selle hiljem ise.</p>
+          <p className="vw-mut vw-small">Kõnetuvastuse ja mudeli oletus: õpilane tahtis midagi öelda ega leidnud sõna. Kinnitatud raskus saab eesmärgiks („Eesmärgid”); see suletakse sinu hilisema kontrolliga seal.</p>
           <ul className="vw-ints">{open.slice(0, 3).map(({ it, b }, j) => <IntentItem key={it.id || j} it={it} st={states[it.id]} sectorName={b.name} onAnswer={it.id ? onAnswer : null} />)}</ul>
           {open.length > 3 ? <p className="vw-mut vw-small">Veel {open.length - 3} — vali teema rattal.</p> : null}
         </div>

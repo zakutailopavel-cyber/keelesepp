@@ -229,9 +229,13 @@ badge with the count per topic instead of triangles.
 kuulamine). Stored as a `learnerObservations` record, `ruleId: 'vw-i:<intent id>'`, `said: ''`, `correct` = the
 sentence, `context` = „Tahtis öelda: <meaning> (date)”, `source: 'recording'`. Confirmed = a goal (`goal: true`): it shows
 in „Eesmärgid” and is checked and mastered there as usual; „Pole vaja” = `goal: false`, hidden from the goals block
-(`goalsView`) and from the wheel. State (`intentState`): check (weight 1) → confirmed (3) → closed (0) when the goal is
-mastered or he later says himself a topic word of the sentence that he had not said before the intent (shown with
-the word and date) — display only, nothing is written automatically.
+(`goalsView`) and from the wheel. State (`intentState`): check (weight 1) → confirmed (3) → closed (0) only when the
+goal is mastered by the teacher's later checks in „Eesmärgid”. A topic word of the sentence that he later says himself
+(not said before the intent) is only a hint („Ütles hiljem ise …”), never a close (Astra review 2). „Õige” after
+„Muuda” keeps the teacher's sentence. The ready task of „Kinnista” is built on the difficulty itself (`needTask`: a
+role play in which he must say that sentence, or for „Ei saanud aru” a check of understanding); the topic's Harno task
+stays in the topic panel. Recommendations count „ei leidnud sõna” and „ei saanud aru” apart (the bank itself does not
+say which one — the teacher chooses). Phones: the count badge sits inside the sector, clear of the labels.
 
 **Harno tasks** (`HARNO_TASKS`, one per topic, B1, oral formats: phone call, role play, questions, agreement,
 interview): the teacher marks „Sai hakkama / Abiga / Ei saanud”; one `learnerObservations` record per topic,
