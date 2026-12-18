@@ -7,6 +7,16 @@
 - **Piirangud:** gemma4 `et_model` on ettepanek (õpetaja kinnitab rattas); ASR-i vead jäävad; pank on üks kohalik fail Macis.
 - **Järgmine ohutu samm:** nädala pärast vaadata lisandunud `source: "auto"` kirjeid ja õpetajate „Pole vaja” osakaalu; vajadusel markereid kitsendada.
 
+
+## 2026-12-18 — Avaleht: dubleeriv demoplokk eemaldatud (agent/site-drop-demo)
+
+- **Mis muutus:** omaniku palvel eemaldati avalehelt (`index.html`) plokk `hc-demo` (vestlusdemo „Proovi kohe” + kleebis „A1 → B1”).
+  - Põhjus: see kordas kohe kohal olevat 30-sekundilist ülesannet `#proovi-kohe`.
+  - Eemaldati ka link „Terve ülesanne vastusega →”, mis viitas eemaldatud plokile.
+  - Vestlusdemo skript on nüüd kaitstud tingimusega `if (#msgs)`.
+- **Kontroll:** kohalik server; vigu konsoolis pole; ülesanne `#proovi-kohe` töötab. Vaadatud laiusel 1400 px.
+- **Avaldamine:** www avaldatakse Vercel CLI-ga (git-ühendust ei ole).
+
 ## 2026-12-18 — Transkribeerija: nõrgad õppijad + sujuvuse andmed (agent/asr-weak-learners)
 
 - Main: `cc8939b` (18.12). Alus: ASR-audit (`docs/ASR_ACCURACY_AUDIT_2026-12.md`), omanik kinnitas 3 parandust; lisaks MEASURES_SPEC §7 andmed.
