@@ -1,3 +1,13 @@
+## 2026-12-19 — V7 ülesannete järjekord: otsuse riba on Otsusta viimane ülesanne (agent/v7-order-gate)
+
+- **Main:** `2698260` (19.12.2026). **Haru:** `agent/v7-order-gate`, PR vt allpool.
+- **Miks:** omanik alustab 20.12 pilooti oma õpilastega; b1v7-001 „Ma kolin Tallinnasse” lehel Otsusta oli riba „Minu otsus → järgmine tund” keskel (enne analüüsi, Olegi ja „Minu kolm tingimust”) ning vihje saatis lehele „Kodus”, kuigi tingimused kirjutatakse samal lehel.
+- **Tehtud:** b1v7-001 riba viidud viimaseks enne „Kontrolli end”, vihje viitab ülesandele „Minu kolm tingimust”; b2v7 001–005 ja 011–015 riba viidud analüüsi ja uue olukorra järele. Uus värav `course.test.js` „V7 order” kõigile V7 kursustele (b1v7, b2v7): pärast `_p_carry` ainult `_p_criteria`.
+- **Failid:** `admin/course/b1v7/module01.js`, `b2v7/module01.js`, `b2v7/module03.js`, `course.test.js`, `docs/V7_LESSONS_LEARNED.md`, `docs/V7_LESSON_CHECKLIST.md` p 4.
+- **Kontroll:** `npx vitest run src/features/worksheet-generator` — 98 faili läbi, 1 vahele; 2183 testi läbi, 13 vahele, 0 kukkus. `review.mjs` b1v7-001 ja b2v7-001 Otsusta: 0 leidu, pildid vaadatud (järjekord õige).
+- **Piirangud:** b1v7-001 Otsusta A4-l jääb „Kontrolli end” üksi 4. lehele, kuni PR 1828 (tihedam paigutus) on ühendatud. b2v7 moodul 2 (PR 1827) ja töös olevad moodulid peavad värava läbima pärast `origin/main` ühendamist.
+- **Järgmine ohutu samm:** ühendada see PR enne PR 1827-t; siis avaldada b1v7 ja b2v7 uuesti Õppevaras värske kuupäevaga.
+
 ## 2026-12-19 — B2 V7 pilot, moodul 3 „Asutuse vastus” (agent/v7-b2-m03, draft-PR #1826)
 
 - **Teine ring (19.12, koordinaatori palve):** `origin/main` ühendatud (PR 1784 ühendatud; `courseModules.b2v7.js` = M01, M03 — moodulit 2 main'is veel ei ole). `review.mjs` 15 lehte: 0 leidu. Didakt (üks ring piltide järgi): 011–014 „нет” ainult kuupäevade käände pärast (`enne 30. september` → `estDate(..., { case: 't' })`, `1. märtsist kuni 31. maini`, `kuni 18. veebruarini`, `hiljemalt 18. oktoobril`), 015 „да” tingimusega (neutraalsed `015_p_keep` variandid, žanr `poolametlik`) — kõik parandatud; lisaks 013 kodus tegeliku osalemise tunnid, 015 kodus vastused kolleegi küsimustele, lühemad arvutuse sildid. Vitest worksheet-generator: **2117 läbi, 0 kukub**, 13 vahele jäetud (98 faili). PR märgitud valmis ülevaatuseks.

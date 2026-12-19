@@ -1148,11 +1148,11 @@ export const LESSONS = {
       myFirst,
       momTwist,
       myDistrict,
-      carry('001', 'Tunni 2', 'Täienda riba pärast kodutööd: kolm tingimust lehelt „Kodus”.'),
       analyse1,
       oleg,
       olegTalk,
       conditions,
+      carry('001', 'Tunni 2', 'Kirjuta ribale oma valik ja kõige tähtsam tingimus ülesandest „Minu kolm tingimust”.'),
       criteria1,
     ],
     transfer: [
