@@ -23,7 +23,7 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
    teist kanalit (SMS / e-post) ja vahelejäänud tundi kuni järgmise kaitseni.
 3a. **Meenutamise küsimus küsib ainult fakti, mis õpilase loos kindlasti on** (viga 009, 011, 015). Kui fakt võis tekkida
    ainult küsimise peale (partneri kaart), on see eelmise tunni ribal või `nolesson` plokis.
-4. ✅ **Otsus lahkub paberil.** Otsusta lõpus riba `NNN_p_carry` „Minu otsus → järgmine tund” (pärast paaritööd ja uudist).
+4. ✅ **Otsus lahkub paberil.** Otsusta lõpus riba `NNN_p_carry` „Minu otsus → järgmine tund” (pärast paaritööd ja uudist). Riba on Otsusta **viimane ülesanne**: analüüs, uus olukord ja lõplikud tingimused tulevad enne riba, pärast riba ainult „Kontrolli end” (masin: „V7 order”). Riba vihje viitab ülesandele samal lehel, mitte teisele lehele.
    Kui otsus valmib alles kodus, ütle ribal, mida pärast kodutööd lisada.
 4a. **Riba ja `nolesson` kannavad kaardi B fakti.** Kui järgmine tund vajab fakti, mida õpilane sai ainult küsides
    (kaart B), on ribal selle jaoks eraldi väli („Mida sain Tiinalt teada?”) ja järgmise tunni `nolesson` annab sama

@@ -1,3 +1,13 @@
+## 2026-12-19 — V7 ülesannete järjekord: otsuse riba on Otsusta viimane ülesanne (agent/v7-order-gate)
+
+- **Main:** `2698260` (19.12.2026). **Haru:** `agent/v7-order-gate`, PR vt allpool.
+- **Miks:** omanik alustab 20.12 pilooti oma õpilastega; b1v7-001 „Ma kolin Tallinnasse” lehel Otsusta oli riba „Minu otsus → järgmine tund” keskel (enne analüüsi, Olegi ja „Minu kolm tingimust”) ning vihje saatis lehele „Kodus”, kuigi tingimused kirjutatakse samal lehel.
+- **Tehtud:** b1v7-001 riba viidud viimaseks enne „Kontrolli end”, vihje viitab ülesandele „Minu kolm tingimust”; b2v7 001–005 ja 011–015 riba viidud analüüsi ja uue olukorra järele. Uus värav `course.test.js` „V7 order” kõigile V7 kursustele (b1v7, b2v7): pärast `_p_carry` ainult `_p_criteria`.
+- **Failid:** `admin/course/b1v7/module01.js`, `b2v7/module01.js`, `b2v7/module03.js`, `course.test.js`, `docs/V7_LESSONS_LEARNED.md`, `docs/V7_LESSON_CHECKLIST.md` p 4.
+- **Kontroll:** `npx vitest run src/features/worksheet-generator` — 98 faili läbi, 1 vahele; 2183 testi läbi, 13 vahele, 0 kukkus. `review.mjs` b1v7-001 ja b2v7-001 Otsusta: 0 leidu, pildid vaadatud (järjekord õige).
+- **Piirangud:** b1v7-001 Otsusta A4-l jääb „Kontrolli end” üksi 4. lehele, kuni PR 1828 (tihedam paigutus) on ühendatud. b2v7 moodul 2 (PR 1827) ja töös olevad moodulid peavad värava läbima pärast `origin/main` ühendamist.
+- **Järgmine ohutu samm:** ühendada see PR enne PR 1827-t; siis avaldada b1v7 ja b2v7 uuesti Õppevaras värske kuupäevaga.
+
 ## 2026-12-19 — b1v7 moodul 7 „Teel” (tunnid 031–035) V7 järgi (agent/v7-b1-m07)
 
 - **Main:** `cd23c86` (18.12.2026, haru alus); enne PR-i ühendatud `origin/main` `aa86651` (19.12.2026). Haru `agent/v7-b1-m07`, draft-PR vt GitHub. Ülesanne: koordinaator 19.12 (6 paralleelset V7 autorit), rida 7 failis `V7_B1_COURSE_MAP.md`.
