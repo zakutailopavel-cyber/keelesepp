@@ -550,7 +550,8 @@ function contentFor(type, data = {}, { siteAddress = "" } = {}) {
       vars: { pealkiri: clean(data.title, 160) },
       rows: { et: [...studentRows.et], ru: [...studentRows.ru] },
       blockTitle: clean(data.title, 160),
-      block: clean(data.body, 5000),
+      // the e-mail may carry its own fuller text (announcementEmails/<id>.body, staff-only), else the in-app body
+      block: clean(data.emailBody || data.body, 5000),
       buttonPath: "/",
     };
   }
