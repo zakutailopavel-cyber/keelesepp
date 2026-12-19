@@ -166,7 +166,8 @@ function youngLesson(program, lesson, index) {
   const last = lesson.trace[lesson.trace.length - 1];
   const order = orderHome && lesson.phrases?.length ? B.wordorder(`${id}_t_order`, 'Pane sõnad järjekorda.', 'Loe sõnad ja pane lause kokku.', lesson.phrases.filter((p) => p.split(' ').length >= 3).slice(0, lesson.orderCount || 3).map((p) => p.replace(/[„”]/g, '')), 'full', 'g_use') : null;
   const homeTrace = tracing(`${id}_t_trace`, [[last[0], Math.min(6, last[1] + 2)]], 'Kirjuta kodus järele.');
-  const transfer = [
+  // `homeOral` (owner 2026-12-20: speak more, print less): the home page is the parents' note and one drawing to talk about
+  const transfer = lesson.homeOral ? [parentsNote(`${id}_t_parents`, lesson), drawBox(`${id}_t_draw`, lesson.homeDraw, lesson.homeDrawMm || 150)] : [
     parentsNote(`${id}_t_parents`, lesson),
     coloring(`${id}_t_color`, [lesson.color2 || lesson.color[0], []], { free: true, ...(lesson.color2How ? { instruction: lesson.color2How } : lesson.comic ? { instruction: 'Värvi pilt ilusaks ja ütle eesti keeles, kes või mis see on.' } : {}) }),
     // the party lesson: the certificate instead of the home writing (one full page)

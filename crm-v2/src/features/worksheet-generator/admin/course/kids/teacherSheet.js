@@ -37,6 +37,8 @@ export function teacherRun(lesson, parts) {
     hook: run?.hook || '',
     prepare: run?.prepare || [],
     after: run?.after || [],
+    // what the teacher says about the home part, when it differs from the parents' note on the sheets
+    home: run?.home || '',
     snack: run?.snack || [],
     snackText: parts.snack || '',
     part1: range(run ? run.part1 : fromPlan(parts.part1)),

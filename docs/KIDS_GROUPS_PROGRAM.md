@@ -20,7 +20,8 @@ Club sheet 1 now opens with „Tunni sõnad” and „Raskemad sõnad” side by
 `storyAndTasks` (the comic and the two written tasks), `homeLetter` (a home letter on sheet 2; „Ma oskan” then comes
 before the home part), `planLines`; 5–6 / 6–7 `wordList`, `homeCount`, `homeDraw`, `draw1` + `drawInGame` (the drawing is
 the first half of the game, no step of its own), `second` (the second small task even with a board game),
-`practiceDraw` („if there is time, or at home”, no minutes), `color2How`. New kids picture `gingerbread` (piparkook);
+`practiceDraw` („if there is time, or at home”, no minutes), `color2How`, `homeOral` (the home page = the parents' note + one drawing to talk about), run `home` (the home line of the teacher sheet).
+Owner 2026-12-20 (evening): speaking first, print as little as possible — at most one printed page per child a lesson (plus a short speaking home page for the preschool), shared card sets for the teacher, everything else shown on the screen; the run says per step what is on the screen („экран: leht N · lk N · ülesanne N”). New kids picture `gingerbread` (piparkook);
 the butterfly colouring has five numbered regions.
 
 ## Eelkool pühapäeviti (5–6-aastased) — 2 × 45 min söögipausiga, Eelkool 5–6 a

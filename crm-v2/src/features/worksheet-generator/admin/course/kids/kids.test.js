@@ -29,7 +29,8 @@ describe('children’s courses 5–6, 6–7, 8–9 and the speaking club 10–12
     expect(KIDS_PROGRAMS.map((p) => p.lessons.length)).toEqual([12, 12, 12, 20]);
     KIDS_MODULES.forEach((mod) => {
       expect(Object.keys(mod.LESSONS)).toHaveLength(mod.MODULE.id.startsWith('k11') ? 20 : 12);
-      Object.values(mod.LESSONS).forEach((lesson) => ['discover', 'practice', 'transfer'].forEach((p) => expect(lesson[p].length, `${lesson.title} ${p}`).toBeGreaterThanOrEqual(3)));
+      // a speaking-first home page (`homeOral`, owner 2026-12-20) has two blocks: the parents' note and one drawing to talk about
+      Object.values(mod.LESSONS).forEach((lesson) => ['discover', 'practice', 'transfer'].forEach((p) => expect(lesson[p].length, `${lesson.title} ${p}`).toBeGreaterThanOrEqual(p === 'transfer' && lesson.transfer.length === 2 && lesson.transfer[1].id.endsWith('_t_draw') ? 2 : 3)));
     });
   });
 

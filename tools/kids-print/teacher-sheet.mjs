@@ -46,7 +46,7 @@ function page(id) {
   const sheets = key === 'k11' ? ['leht 1 „1. osa · 45 min”', 'leht 2 „2. osa · 45 min”', 'leht 3 „3. Kaardid · prindi enne tundi”'] : ['leht 1 „1. osa · 45 min”', 'leht 2 „2. osa · 45 min”', 'leht 3 „Kodus vanemaga”'];
   return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Õpetajale · ${esc(id)} ${esc(lesson.title)}</title><style>
 @page { size: A4; margin: 9mm 10mm 9mm; }
-* { box-sizing: border-box; } body { font: 9.6pt/1.28 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #111; margin: 0; }
+* { box-sizing: border-box; } body { font: 9.3pt/1.26 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #111; margin: 0; }
 header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #2f54eb; padding-bottom: 5px; margin-bottom: 7px; }
 h1 { font-size: 17pt; margin: 0; } .badge { color: #2f54eb; font-weight: 700; font-size: 9.5pt; text-transform: uppercase; letter-spacing: .04em; }
 .meta { text-align: right; font-size: 9pt; color: #444; } .goal { margin: 4px 0 6px; } .hook { background: #eef2ff; border-left: 4px solid #2f54eb; padding: 5px 8px; margin: 6px 0; }
@@ -69,7 +69,7 @@ ${run.prepare.length ? `<div class="box"><h3>Enne tundi · до урока</h3><
 <div class="snack"><b>Söögipaus · перекус 10–15 мин — говорим только по-эстонски</b>${run.snack.length ? `<ul>${run.snack.map(([et, ru]) => `<li>${ru ? `<b>${esc(et)}</b> — ${esc(ru)}` : esc(et)}</li>`).join('')}</ul>` : ` ${esc(run.snackText)}`}</div>
 <h2>2. osa · ${PART} min</h2><table>${rows(run.part2)}</table>
 ${run.after.length ? `<div class="box"><h3>Если останется время · после урока</h3><ul>${run.after.map((x) => `<li>${md(x)}</li>`).join('')}</ul></div>` : ''}
-<footer>Домой: записка «Vanemale · Родителям» на листе ${key === 'k11' ? 2 : 3} — объяснить родителям в конце урока.</footer>
+<footer>${run.home ? esc(run.home) : `Домой: записка «Vanemale · Родителям» на листе ${key === 'k11' ? 2 : 3} — объяснить родителям в конце урока.`}</footer>
 </body></html>`;
 }
 
