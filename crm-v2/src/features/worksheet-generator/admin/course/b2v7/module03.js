@@ -105,13 +105,13 @@ const COURSES = [
   { id: 'B', label: 'laupäevakursus', start: '2027-02-06', perWeek: 3.5, when: 'laupäeviti kell 10.00–13.30' },
 ];
 const COURSE_PRICE = 320;
-const SHORT_13 = { M: 'Märts', K: 'Mai', A: 'õhtu', B: 'laupäev' };
+const SHORT_13 = { M: 'Märts', K: 'Mai', A: 'õhtu', B: 'laup.' };
 const VARIANTS_13 = Object.fromEntries(['M', 'K'].flatMap((e) => COURSES.map((c) => [`${SHORT_13[e]} · ${SHORT_13[c.id]}`, { exam: examBy(e), course: c }])));
 const HOURS_ROWS = branchTable(VARIANTS_13, null, ({ exam, course }) => {
   const weeks = Math.ceil(days(course.start, exam.date) / 7); // sessions strictly before the exam day
   return { perWeek: course.perWeek, weeks, course: sum(weeks * course.perWeek), self: sum(HOURS_GOAL, -weeks * course.perWeek) };
 });
-if (byBranch(HOURS_ROWS, 'course')['Märts · õhtu'] !== 21 || byBranch(HOURS_ROWS, 'course')['Mai · laupäev'] !== 52.5) throw new Error('module03: course hours changed — fix the texts');
+if (byBranch(HOURS_ROWS, 'course')['Märts · õhtu'] !== 21 || byBranch(HOURS_ROWS, 'course')['Mai · laup.'] !== 52.5) throw new Error('module03: course hours changed — fix the texts');
 const STUDY_IN_WORK = 2; // card B 013: Kristi cannot promise 2 h a week in work time — only the head of department
 const NOTICE_WEEKS = 2; // card B 013: the exam day is a paid day off if the date is told 2 weeks ahead
 const PAID_UNTIL = '2027-06-30'; // news 013: the company pays the course only for an exam before 30.06
@@ -194,7 +194,7 @@ const table1 = purpose(teach(B.planning('011_d_table', 'Kuulujutt või reegel?',
 const help1 = help('011_d_help', [
   'Otsi kirjast sõnu „vallandama”, „trahv”, „hind”. Kui neid ei ole, on vastus „kirjas ei ole”.',
   'Kes vastutab? Vaata lauset „Nõude täitmise eest vastutab …”.',
-  'Rasmus räägib töötajast. Kirja viimane lõik räägib tööandjast. Kas see on sama?',
+  'Rasmus räägib töötajast. Lõik „Kuni selle ajani …” räägib tööandjast. Kas see on sama?',
 ]);
 const notice1 = block('011_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Leia vahe.',
@@ -231,7 +231,7 @@ const call1 = stage(purpose(teach(block('011_p_call', 'infogap', 'white', 'g_use
   title: 'Helista Keeleameti nõustamistelefonile.',
   instruction: 'Õpetaja annab ühele teist nõustaja kaardi B. Ära näita oma kaarti. Individuaaltunnis on nõustaja õpetaja. Seejärel vahetage rollid.',
   roleA: 'Sa oled klienditeenindaja, kellel ei ole B2 tunnistust. **Sinu eesmärk:** saada teada, mis juhtub sinuga, mitte ainult firmaga. Mõtle ise välja vähemalt neli küsimust: kas sind võidakse trahvida või vallandada, mida tegevuskavas sinu kohta kirjutatakse, kas eksam maksab ja mis saab, kui eksam ei õnnestu. Kirjuta vastused üles.\n\n**Rollivahetus:** nüüd oled sina nõustaja. Helistab kohviku omanik, kelle ettekirjutuse tähtaeg möödus eile. Sinu kaart: tähtaega võidakse pikendada üks kord, kui omanik saadab kirjaliku taotluse koos põhjusega. Vasta ainult sellele, mida küsitakse.',
-  roleB: `Sa oled Keeleameti nõustaja. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Töötajat ei trahvita: nõude eest vastutab tööandja. Keeleamet ei nõua kedagi vallandada; tööandja võib anda töötajale ajutiselt töö, kus kliendiga ei suhelda. Tegevuskavas märgitakse iga töötaja kohta kursus või iseõpe ja eksami kuupäev — eksamile registreerimine on hea samm. Riigi tasemeeksam on tasuta. Kui eksam ei õnnestu, võib seda korrata. Kui tööandja teatab sellest enne ${estDate(LEVEL_DUE)} ja töötaja on uuele eksamile registreeritud, antakse tavaliselt kuni **${EXTRA_MONTHS} kuud** lisaaega.\n\n**Rollivahetus:** nüüd oled sina kohviku omanik. Keeleamet tegi sulle ettekirjutuse, tähtaeg möödus eile. Küsi, mida sa nüüd teha saad.`,
+  roleB: `Sa oled Keeleameti nõustaja. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Töötajat ei trahvita: nõude eest vastutab tööandja. Keeleamet ei nõua kedagi vallandada; tööandja võib anda töötajale ajutiselt töö, kus kliendiga ei suhelda. Tegevuskavas märgitakse iga töötaja kohta kursus või iseõpe ja eksami kuupäev — eksamile registreerimine on hea samm. Riigi tasemeeksam on tasuta. Kui eksam ei õnnestu, võib seda korrata. Kui tööandja teatab sellest enne ${estDate(LEVEL_DUE, { case: 't' })} ja töötaja on uuele eksamile registreeritud, antakse tavaliselt kuni **${EXTRA_MONTHS} kuud** lisaaega.\n\n**Rollivahetus:** nüüd oled sina kohviku omanik. Keeleamet tegi sulle ettekirjutuse, tähtaeg möödus eile. Küsi, mida sa nüüd teha saad.`,
   foundPrompt: 'Klienditeenindaja: mida sa nõustajalt teada said?',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe nõustaja vastuseid töölehelt „Kodus”.',
 }), 'Один на один: вы — консультант по карточке B (в ключе). Факты — только на вопрос; если ученик не спросил «а если экзамен не сдам?», спросите в конце «Kas tahate veel midagi teada?».'),
@@ -276,7 +276,7 @@ const crit1 = criteria('011_p_criteria', [
   { name: 'Keel', d0: 'Umbisikulisi vorme ei olnud või need olid valed.', d1: 'Osa vorme on õiged.', d2: 'Kasutasin õigesti olevikku ja lihtminevikku, ka eituses (ei teenindatud).' },
 ]);
 const desk1 = answersAtHome('011_t_desk', 'Nõustaja vastused, uudis ja võti', [
-  `Nõustaja (kaart B): töötajat ei trahvita, vastutab tööandja. Keeleamet ei nõua vallandamist; ajutiselt võib anda töö, kus kliendiga ei suhelda. Tegevuskavas: kursus või iseõpe ja eksami kuupäev. Tasemeeksam on tasuta. Kui eksam ei õnnestu, tööandja teatab sellest enne ${estDate(LEVEL_DUE)} ja töötaja on uuele eksamile registreeritud, antakse tavaliselt kuni ${EXTRA_MONTHS} kuud lisaaega.`,
+  `Nõustaja (kaart B): töötajat ei trahvita, vastutab tööandja. Keeleamet ei nõua vallandamist; ajutiselt võib anda töö, kus kliendiga ei suhelda. Tegevuskavas: kursus või iseõpe ja eksami kuupäev. Tasemeeksam on tasuta. Kui eksam ei õnnestu, tööandja teatab sellest enne ${estDate(LEVEL_DUE, { case: 't' })} ja töötaja on uuele eksamile registreeritud, antakse tavaliselt kuni ${EXTRA_MONTHS} kuud lisaaega.`,
   `Uudis (personaliosakond): eksamivalik tuleb teatada ${estDate(HR_DUE, { case: 'ks' })} — see on varem kui tegevuskava tähtaeg (${estDate(PLAN_DUE)}). Firma maksab ühe kursuse.`,
   'Lühivastused: 1 3. detsembril · 2 eesti keeles · 3 kuuega · 4 neljal · 5 B2 · 6 tööandja · 7 tegevuskava · 8 ettekirjutus.',
   'Kes teeb? tööandja · tööandja · töötaja (koos tööandjaga) · tööandja · Keeleamet · Keeleamet.',
@@ -328,7 +328,7 @@ const recall2 = purpose(B.planning('012_d_recall', 'Mis oli sinu esimene samm?',
 const missed2 = missed('012', 11, `Keeleameti kiri: tööandja esitab tegevuskava ${estDate(PLAN_DUE, { case: 'ks' })}, B2 tunnistus on vaja ${estDate(LEVEL_DUE, { case: 'ks' })}. Töötajat ei trahvita ega pea vallandama; tasemeeksam on tasuta. Personaliosakond tahab eksamivalikut teada ${estDate(HR_DUE, { case: 'ks' })}, firma maksab ühe kursuse. Näide: „Minu esimene samm: registreerun eksamile, aga enne küsin, millise kursuse firma maksab.”`);
 const goal2 = block('012_d_goal', 'text', 'white', '', {
   heading: 'Millisele eksamile?',
-  text: `Personaliosakond tahab **${estDate(HR_DUE, { case: 'ks' })}** teada, millisele eksamile sa registreerud. Loe eksamikeskuse juhendit ja kuula infotelefoni. Leia, millised eksamid jõuavad enne **${estDate(LEVEL_DUE)}** ja mis kuupäevaks pead registreeruma.`,
+  text: `Personaliosakond tahab **${estDate(HR_DUE, { case: 'ks' })}** teada, millisele eksamile sa registreerud. Loe eksamikeskuse juhendit ja kuula infotelefoni. Leia, millised eksamid jõuavad enne **${estDate(LEVEL_DUE, { case: 't' })}** ja mis kuupäevaks pead registreeruma.`,
 });
 const GUIDE_12 = [
   'Eesti keele tasemeeksamid toimuvad mitu korda aastas Tallinnas, Tartus ja Narvas. Eksamile registreeritakse eksamite infosüsteemis. [[Selleks on vaja ID-kaarti, mobiil-ID-d või Smart-ID-d.]] Kes ei saa ise registreeruda, võib helistada eksamikeskusesse ja paluda abi.',
@@ -452,7 +452,7 @@ const crit2 = criteria('012_p_criteria', [
 const desk2 = answersAtHome('012_t_desk', 'Teenindaja vastused, uudis ja võti', [
   `Teenindaja (kaart B): märtsis Tallinnas veel ${SEATS_LEFT} vaba kohta, Tartus ja Narvas palju; mais kohti kõigis linnades. Kirjalik osa 9.00–14.00, rääkimine samal päeval või pühapäeval. Kaasa isikut tõendav dokument. Haiguse korral tühista ja saada arstitõend viie päeva jooksul. Kui ei tule ilma põhjuseta, maksab järgmine eksam ${NO_SHOW} €.`,
   `Uudis (Kristi): ${estDate(EXAMS[0].date, { case: 'l' })} on firmas kampaania; märtsi eksamiks tuleb leida asendaja või Kristiga kokku leppida.`,
-  `Arvutus (täna ${estDate(DAY[12])}): päevi registreerimise lõpuni — ${EXAMS.map((e) => `${e.label}: ${byBranch(EXAM_ROWS, 'toReg')[e.id]}`).join(', ')}. Päevi eksamist 30. septembrini — ${EXAMS.map((e) => `${e.label}: ${byBranch(EXAM_ROWS, 'toDue')[e.id]}`).join(', ')}. Septembri tulemus tuleb hiljemalt ${estDate(resultBy('S'))} — see ei pruugi jõuda 30. septembriks.`,
+  `Arvutus (täna ${estDate(DAY[12])}): päevi registreerimise lõpuni — ${EXAMS.map((e) => `${e.label}: ${byBranch(EXAM_ROWS, 'toReg')[e.id]}`).join(', ')}. Päevi eksamist 30. septembrini — ${EXAMS.map((e) => `${e.label}: ${byBranch(EXAM_ROWS, 'toDue')[e.id]}`).join(', ')}. Septembri tulemus tuleb hiljemalt ${estDate(resultBy('S'), { case: 'l' })} — see ei pruugi jõuda 30. septembriks.`,
   `Infotelefon: tulemused ${RESULT_DAYS} päeva jooksul · tunnistus on digitaalne · tühista hiljemalt 7 päeva enne eksamit · rääkimine võib olla ka järgmisel päeval.`,
   'Lausepank: 1 ID-kaarti … · 2 Hiljem saabunud … · 3 Kui avaldus on esitatud … · 4 Kui inimene jääb … · 5 Ilma dokumendita … · 6 Kolm esimest osa … · 7 Tunnistus on digitaalne … · 8 Ka korduseksam … Üle jääb: sõnaraamat.',
 ]);
@@ -518,7 +518,7 @@ const RADIO_13 = [
 const recall3 = purpose(B.planning('013_d_recall', 'Mis on sinu eksamiplaan?',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 12 ribaga „Minu otsus”.', ['Minu valik (A–D)', 'Eksami kuupäev ja koht või „veel ei tea”', 'Registreerimise tähtaeg või mis kuupäevaks otsustan'], 1),
 'Õpilane toob oma eksamiplaani peast — täna arvutab ta, kui palju aega on õppimiseks, ja räägib tööandjaga.');
-const missed3 = missed('013', 12, `B2 eksamid: ${EXAMS.map((e) => `${e.label} (registreerimine kuni ${estDate(regClose(e.id))})`).join(', ')}. Tulemus tuleb ${RESULT_DAYS} päeva jooksul, nii et septembri eksami tulemus ei pruugi 30. septembriks jõuda. Näide: „Valisin mai eksami Tallinnas, sest märtsis on tööl kampaania. Pean registreeruma ${estDate(regClose('K'), { case: 'ks' })}.” Kui sa pole veel valinud, arvuta tunnis mõlemad variandid.`);
+const missed3 = missed('013', 12, `B2 eksamid: ${EXAMS.map((e) => `${e.label} (registreerimine kuni ${estDate(regClose(e.id), { case: 'ni' })})`).join(', ')}. Tulemus tuleb ${RESULT_DAYS} päeva jooksul, nii et septembri eksami tulemus ei pruugi 30. septembriks jõuda. Näide: „Valisin mai eksami Tallinnas, sest märtsis on tööl kampaania. Pean registreeruma ${estDate(regClose('K'), { case: 'ks' })}.” Kui sa pole veel valinud, arvuta tunnis mõlemad variandid.`);
 const goal3 = block('013_d_goal', 'text', 'white', '', {
   heading: 'Mida peab tööandja tegema?',
   text: 'Sul on vaja aega õppimiseks. Mida tööandja **peab** tegema ja mida ta **võib** teha vabatahtlikult? Kuula raadiosaadet, siis vaata, milliseid kursusi firma pakub. Täna räägid tiimijuhi Kristiga.',
@@ -601,7 +601,7 @@ const twist3 = block('013_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Uus sõnum.',
   lockText: 'Ava alles pärast kõnet Kristiga.',
   from: `${BOSS}, osakonnajuhataja`,
-  text: `„Firma maksab keelekursuse ainult siis, kui töötaja on registreerunud eksamile, mis toimub **enne ${estDate(PAID_UNTIL)}**, ja saadab tunnistuse koopia kahe nädala jooksul pärast tulemust.” Mida see sinu plaanile tähendab?`,
+  text: `„Firma maksab keelekursuse ainult siis, kui töötaja on registreerunud eksamile, mis toimub **enne ${estDate(PAID_UNTIL, { case: 't' })}**, ja saadab tunnistuse koopia kahe nädala jooksul pärast tulemust.” Mida see sinu plaanile tähendab?`,
 });
 const ask3 = purpose(block('013_p_ask', 'decision', 'blue', 'g_use', {
   title: 'Mida palud tööandjalt?',
@@ -637,9 +637,10 @@ const crit3 = criteria('013_p_criteria', [
   { name: 'Keel', d0: 'Tingivaid umbisikulisi vorme ei olnud.', d1: 'Osa vorme on õiged.', d2: 'Kasutasin õigesti -taks/-daks ja oleks + -tud, ka eituses.' },
 ]);
 const desk3 = answersAtHome('013_t_desk', 'Kristi vastused, uudis ja võti', [
-  `Kristi (kaart B): õhtune vahetus 12.00–20.00 teisipäeviti ja neljapäeviti; neljapäeva saab vahetada Rasmusega, teisipäeva mitte; laupäeviti töötad igal teisel nädalal. Eksamipäev on tasuline vaba päev, kui teatad kuupäeva ${NOTICE_WEEKS} nädalat ette. Tööajast õppimise (nt ${STUDY_IN_WORK} tundi nädalas) otsustab osakonnajuhataja ${BOSS}: kirjuta talle põhjendatud kiri.`,
-  `Uudis (juhataja): firma maksab kursuse ainult siis, kui eksam on enne ${estDate(PAID_UNTIL)} ja tunnistuse koopia tuleb kahe nädala jooksul pärast tulemust.`,
+  `Kristi (kaart B): õhtune vahetus 12.00–20.00 teisipäeviti ja neljapäeviti; neljapäeva saab vahetada Rasmusega, teisipäeva mitte; laupäeviti töötad igal teisel nädalal. Eksamipäev on tasuline vaba päev, kui teatad kuupäeva ${NOTICE_WEEKS} nädalat ette. Tööajast õppimise (nt ${STUDY_IN_WORK} tundi nädalas) otsustab osakonnajuhataja ${BOSS}: kirjuta talle põhjendatud kiri. 20. märtsil (kampaania) saad vaba päeva ainult siis, kui leiad asendaja.`,
+  `Uudis (juhataja): firma maksab kursuse ainult siis, kui eksam on enne ${estDate(PAID_UNTIL, { case: 't' })} ja tunnistuse koopia tuleb kahe nädala jooksul pärast tulemust.`,
   `Arvutus: kursusel kokku — ${Object.keys(VARIANTS_13).map((k) => `${k}: ${String(byBranch(HOURS_ROWS, 'course')[k]).replace('.', ',')} h`).join('; ')}. Iseseisvalt veel — ${Object.keys(VARIANTS_13).map((k) => `${k}: ${String(byBranch(HOURS_ROWS, 'self')[k]).replace('.', ',')} h`).join('; ')}.`,
+  `Tegelik osalemine: õhtukursusel, kui teisipäeva ei saa vahetada (ainult neljapäevad) — ${HOURS_ROWS.filter((r) => r.branch.endsWith('õhtu')).map((r) => `${r.branch} ${String(r.course / 2).replace('.', ',')} h`).join(', ')}; laupäevakursusel, kui töötad igal teisel laupäeval — ${HOURS_ROWS.filter((r) => r.branch.endsWith('laup.')).map((r) => `${r.branch} ${String(Math.ceil(r.weeks / 2) * 3.5).replace('.', ',')} h`).join(', ')}. Iga aus ümberarvutus sobib.`,
   `Raadio: 1 tööandja · 2 trahvi · 3 vabatahtlikult · 4 riigi programmide · 5 õppepuhkust · 6 keskmist töötasu · 7 ${HOURS_GOAL} tundi · 8 pool tundi · 9 kasu · 10 põhjendust.`,
 ]);
 const rasmus3 = purpose(B.writing('013_t_rasmus', 'Sõnum Rasmusele.',
@@ -664,7 +665,7 @@ const TEACHER_PAGE_3 = {
     '72–80: Analüüsi — какая просьба об учёбе по первой помощи убедительнее.',
     '80–90: Kontrolli — Тийна и ремонт труб, 2 минуты без бумаги → самооценка.',
   ],
-  sources: `L3: 1 tööandja · 2 trahvi · 3 vabatahtlikult · 4 riigi programmide · 5 õppepuhkust · 6 keskmist töötasu · 7 ${HOURS_GOAL} tundi · 8 pool tundi · 9 kasu · 10 põhjendust. Расчёт (недели = занятия строго до дня экзамена; курс A с ${estDate(COURSES[0].start)}, курс B с ${estDate(COURSES[1].start)}): ${HOURS_ROWS.map((r) => `${r.branch}: ${String(r.perWeek).replace('.', ',')} × ${r.weeks} = ${String(r.course).replace('.', ',')} ч, самостоятельно ${String(r.self).replace('.', ',')} ч`).join('; ')}. Сентябрь не считаем (не успевает к 30.09). Карточка B (Кристи): поздние смены вт и чт 12–20 → вечерний курс конфликтует; обмен только четверга с Расмусом; суббота работает через неделю (субботний курс — пропуски через раз, договариваться); экзамен — оплачиваемый выходной, если дата за ${NOTICE_WEEKS} недели; учёба ${STUDY_IN_WORK} ч/нед в рабочее время — решает ${BOSS}, нужно письмо. Реальная посещаемость (полная — в расчёте): A без решения по вторникам — вдвое меньше (${HOURS_ROWS.filter((r) => r.branch.endsWith('õhtu')).map((r) => `${r.branch} ${String(r.course / 2).replace('.', ',')} ч`).join(', ')}); B при работе через субботу — ${HOURS_ROWS.filter((r) => r.branch.endsWith('laupäev')).map((r) => `${r.branch} ${String(Math.ceil(r.weeks / 2) * 3.5).replace('.', ',')} ч`).join(', ')}; засчитывайте любой честный пересчёт. Новость: курс оплачивается только при экзамене до ${estDate(PAID_UNTIL)} и копии сертификата в течение двух недель после результата → март/май подходят; D из урока 12 должен зарегистрироваться (май — до ${estDate(regClose('K'))}). Все варианты A–D допустимы при обосновании: A — нужен ещё вторник (обмен невозможен → просить ${BOSS}); B — вариант без конфликта по будням, но через субботу работа; C — сильный, если есть аргументы (часы, польза, замена) — письмо в уроке 15; D — допустимо, но курс не оплатят, нужны ≥ ${HOURS_GOAL} ч самостоятельно. Тийна: обязаны — питьевая вода, перерывы ≤ 6 ч; не обязаны — гостиница; можно спросить помощь при особых потребностях.`,
+  sources: `L3: 1 tööandja · 2 trahvi · 3 vabatahtlikult · 4 riigi programmide · 5 õppepuhkust · 6 keskmist töötasu · 7 ${HOURS_GOAL} tundi · 8 pool tundi · 9 kasu · 10 põhjendust. Расчёт (недели = занятия строго до дня экзамена; курс A с ${estDate(COURSES[0].start)}, курс B с ${estDate(COURSES[1].start)}): ${HOURS_ROWS.map((r) => `${r.branch}: ${String(r.perWeek).replace('.', ',')} × ${r.weeks} = ${String(r.course).replace('.', ',')} ч, самостоятельно ${String(r.self).replace('.', ',')} ч`).join('; ')}. Сентябрь не считаем (не успевает к 30.09). Карточка B (Кристи): поздние смены вт и чт 12–20 → вечерний курс конфликтует; обмен только четверга с Расмусом; суббота работает через неделю (субботний курс — пропуски через раз, договариваться); экзамен — оплачиваемый выходной, если дата за ${NOTICE_WEEKS} недели; учёба ${STUDY_IN_WORK} ч/нед в рабочее время — решает ${BOSS}, нужно письмо. Реальная посещаемость (полная — в расчёте): A без решения по вторникам — вдвое меньше (${HOURS_ROWS.filter((r) => r.branch.endsWith('õhtu')).map((r) => `${r.branch} ${String(r.course / 2).replace('.', ',')} ч`).join(', ')}); B при работе через субботу — ${HOURS_ROWS.filter((r) => r.branch.endsWith('laup.')).map((r) => `${r.branch} ${String(Math.ceil(r.weeks / 2) * 3.5).replace('.', ',')} ч`).join(', ')}; засчитывайте любой честный пересчёт. Новость: курс оплачивается только при экзамене до ${estDate(PAID_UNTIL)} и копии сертификата в течение двух недель после результата → март/май подходят; D из урока 12 должен зарегистрироваться (май — до ${estDate(regClose('K'))}). Все варианты A–D допустимы при обосновании: A — нужен ещё вторник (обмен невозможен → просить ${BOSS}); B — вариант без конфликта по будням, но через субботу работа; C — сильный, если есть аргументы (часы, польза, замена) — письмо в уроке 15; D — допустимо, но курс не оплатят, нужны ≥ ${HOURS_GOAL} ч самостоятельно. Тийна: обязаны — питьевая вода, перерывы ≤ 6 ч; не обязаны — гостиница; можно спросить помощь при особых потребностях.`,
   groups: 'Пара: A — работник, B — Кристи (карточка в ключе), затем смена ролей (пятница, тренировка ребёнка). Один на один: вы — Кристи. Группа 3–4: Кристи + работник + наблюдатель отмечает, предложил ли работник своё решение.',
   errors: [
     '«Kursus maksaks kinni» — makstaks (umbisikuline), maksaks = он бы заплатил.',
@@ -694,7 +695,7 @@ const FAQ_14 = [
 const recall4 = purpose(B.planning('014_d_recall', 'Mida sa tööandjalt palusid?',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 13 ribaga „Minu otsus”.', ['Minu valik (A–D)', 'Mida Kristi lubas ja mida mitte?', 'Kellele pean kirjutama?'], 1),
 'Õpilane toob oma palve peast — täna aitab ta Kristil teha tiimi ülevaate.');
-const missed4 = missed('014', 13, `Raadio: keelenõude eest vastutab tööandja, kursuse maksmine on vabatahtlik; B1-st B2-ni umbes ${HOURS_GOAL} tundi. Kristi: neljapäeva saab vahetada Rasmusega, eksamipäev on tasuline vaba päev (${NOTICE_WEEKS} nädalat ette teatades), tööajast õppimise otsustab osakonnajuhataja ${BOSS}. Juhataja: kursus makstakse, kui eksam on enne ${estDate(PAID_UNTIL)} ja tunnistuse koopia tuleb kahe nädala jooksul pärast tulemust. Näide: „Palun laupäevakursust ja vaba eksamipäeva 22. mail; iga teise laupäeva vahetan kolleegiga.”`);
+const missed4 = missed('014', 13, `Raadio: keelenõude eest vastutab tööandja, kursuse maksmine on vabatahtlik; B1-st B2-ni umbes ${HOURS_GOAL} tundi. Kristi: neljapäeva saab vahetada Rasmusega, eksamipäev on tasuline vaba päev (${NOTICE_WEEKS} nädalat ette teatades), tööajast õppimise otsustab osakonnajuhataja ${BOSS}. Juhataja: kursus makstakse, kui eksam on enne ${estDate(PAID_UNTIL, { case: 't' })} ja tunnistuse koopia tuleb kahe nädala jooksul pärast tulemust. Näide: „Palun laupäevakursust ja vaba eksamipäeva 22. mail; iga teise laupäeva vahetan kolleegiga.”`);
 const goal4 = block('014_d_goal', 'text', 'white', '', {
   heading: 'Keda nõue puudutab?',
   text: `Kristi palub sinu abi: sa oled teemat kõige rohkem uurinud. Reedel, **${estDate(HR_DUE, { case: 'l' })}**, on tiimi koosolek ja **${estDate(PLAN_DUE, { case: 'ks' })}** läheb tegevuskava Keeleametile. Selgita välja, keda nõue puudutab ja millist taset keegi vajab. Kuula Kristit, siis loe Keeleameti küsimusi ja vastuseid.`,
@@ -766,7 +767,7 @@ const twist4 = block('014_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Uus sõnum.',
   lockText: 'Ava alles pärast kõnet personaliosakonnaga.',
   from: 'Kristi, tiimijuht',
-  text: `„Märtsist maini on telefonil üks inimene puudu. Mõtlen, et Olga võiks **${estDate(COVER.from)} kuni ${estDate(COVER.to)}** telefonil asendada. Kas see on reegli järgi lubatud? Mida sa soovitad?”`,
+  text: `„Märtsist maini on telefonil üks inimene puudu. Mõtlen, et Olga võiks **${estDate(COVER.from, { case: 'st' })} kuni ${estDate(COVER.to, { case: 'ni' })}** telefonil asendada. Kas see on reegli järgi lubatud? Mida sa soovitad?”`,
 });
 const olga4 = purpose(block('014_p_olga', 'decision', 'blue', 'g_use', {
   title: 'Mida soovitad Kristile?',
@@ -803,7 +804,7 @@ const crit4 = criteria('014_p_criteria', [
 const desk4 = answersAtHome('014_t_desk', 'Personalijuhi vastused, uudis ja võti', [
   `Personalijuht (kaart B): ${COLLEAGUES.map((c) => `${c.id} — ${c.doc}`).join('; ')}; sina — B1 tunnistus.`,
   `Tiimi ülevaade reegli järgi: ${COLLEAGUES.map((c) => `${c.id} — ${c.need}`).join('; ')}; mina — B2, vajan eksamit.`,
-  `Uudis (Kristi): Olga asendaks telefonil ${estDate(COVER.from)} – ${estDate(COVER.to)}. Reegel: kliendiga suhtlemisel kehtib B2; ajutise asenduse kohta otsustatakse eraldi.`,
+  `Uudis (Kristi): Olga asendaks telefonil ${estDate(COVER.from, { case: 'st' })} ${estDate(COVER.to, { case: 'ni' })}. Reegel: kliendiga suhtlemisel kehtib B2; ajutise asenduse kohta otsustatakse eraldi.`,
   'Lühivastused: 1 B2 · 2 B1 · 3 lõputunnistuse · 4 samast päevast · 5 eraldi · 6 tööandja · 7 tähtajatult · 8 tasuta. Kes vajab mida: B2 · B1 · B2 · B1 · ei pea · B2.',
 ]);
 const overview4 = purpose(B.writing('014_t_overview', 'Ülevaade Kristile.',
@@ -850,7 +851,7 @@ const KRISTI_15 = 'Tere! Reedel kell kümme on koosolek. Palun räägi alguses u
 const recall5 = purpose(B.planning('015_d_recall', 'Mida sa koosolekul ütled?',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 14 ribaga.', ['Kes vajab B2? Kes ei pea keeletunnistust esitama?', 'Minu soovitus Olga kohta', 'Minu enda plaan (eksam, kursus, palve)'], 1),
 'Õpilane võtab mooduli kokku — täna räägib ta sellest kolleegidele.');
-const missed5 = missed('015', 14, `Keeleamet: kliendiga suhtlejalt nõutakse B2, teistelt B1; eesti keeles hariduse saanud esitavad lõputunnistuse. Tööandja esitab tegevuskava ${estDate(PLAN_DUE, { case: 'ks' })}, tunnistused ${estDate(LEVEL_DUE, { case: 'ks' })}. Töötajat ei trahvita. Tiimis vajavad B2 eksamit Sergei, Jelena ja mina; Rasmus ei pea keeletunnistust esitama (esitab lõputunnistuse), Olgal on B1. Kristi tahab, et Olga asendaks telefonil ${estDate(COVER.from)} – ${estDate(COVER.to)}; reegli järgi otsustatakse ajutise asenduse puhul eraldi. Näide soovitusest: „Küsime enne Keeleametilt kirjalikult.” Näide plaanist: „Mina teen eksami 22. mail, laupäevakursus.”`);
+const missed5 = missed('015', 14, `Keeleamet: kliendiga suhtlejalt nõutakse B2, teistelt B1; eesti keeles hariduse saanud esitavad lõputunnistuse. Tööandja esitab tegevuskava ${estDate(PLAN_DUE, { case: 'ks' })}, tunnistused ${estDate(LEVEL_DUE, { case: 'ks' })}. Töötajat ei trahvita. Tiimis vajavad B2 eksamit Sergei, Jelena ja mina; Rasmus ei pea keeletunnistust esitama (esitab lõputunnistuse), Olgal on B1. Kristi tahab, et Olga asendaks telefonil ${estDate(COVER.from, { case: 'st' })} ${estDate(COVER.to, { case: 'ni' })}; reegli järgi otsustatakse ajutise asenduse puhul eraldi. Näide soovitusest: „Küsime enne Keeleametilt kirjalikult.” Näide plaanist: „Mina teen eksami 22. mail, laupäevakursus.”`);
 const goal5 = block('015_d_goal', 'text', 'white', '', {
   heading: 'Sinu sõnavõtt tiimi koosolekul',
   text: `Reedel, **${estDate(HR_DUE, { case: 'l' })}**, on tiimi koosolek. Kristi palub sul rääkida **üks minut**: mida Keeleamet nõuab, kellelt ja mis kuupäevaks. Kolleegid on mures ja küsivad. Kuula Kristi sõnumit ja vaata tiimi andmeid.`,
@@ -916,12 +917,12 @@ const keep5 = purpose(block('015_p_keep', 'decision', 'blue', 'g_use', {
   title: 'Mida ütled 30 sekundiga?',
   instruction: 'Arvesta uue infoga (paberil loeb õpetaja uudise ette). Mis on sinu lisa tuum?',
   options: [
-    { id: 'A', label: 'A · Mis muutub Olga jaoks' },
-    { id: 'B', label: 'B · Mis muutub eksamiplaanides' },
-    { id: 'C', label: 'C · Mõlemad lühidalt, ilma näideteta' },
+    { id: 'A', label: 'A · Üks peamine muutus ja mida see tiimile tähendab' },
+    { id: 'B', label: 'B · Kogu uus info lühidalt, ilma näideteta' },
+    { id: 'C', label: 'C · Mis muutub ja mis jääb samaks' },
   ],
   askBackup: false,
-  reasonPrompt: 'Kirjuta oma 30-sekundiline lisa (3–4 lauset) ja ütle see siis valjusti. Kas sinu soovitus Olga kohta muutus? Miks?',
+  reasonPrompt: 'Kirjuta oma 30-sekundiline lisa (3–4 lauset) ja ütle see siis valjusti. Kas sinu soovitus tunnist 14 muutus? Miks?',
   minWords: 40, carry: 'kokkuvõte', carryLabel: 'Mooduli kokkuvõte → moodul 4',
 }), 'Õpilane annab asutuse vastuse täpselt ja lühidalt edasi — Harno S1 „esile tõsta olulist”.');
 const carry5 = purpose(B.planning('015_p_carry', 'Mooduli 3 kokkuvõte → moodul 4.', 'Kirjuta lühidalt ja hoia alles. Mooduli 4 alguses võrdled seda oma uue plaaniga.',
@@ -930,7 +931,7 @@ const analyse5 = stage(purpose(block('015_p_analyse', 'decision', 'blue', 'g_use
   title: 'Kumb sõnavõtt on parem?',
   instruction: 'Kaks kolleegi rääkisid koosolekul lifti remondist. Kumb sõnavõtt vastab paremini eksami kriteeriumidele?',
   options: [
-    { id: '1', label: '„Liftiga on jälle mingi jama. Keegi ei tea täpselt, mis toimub. Ma arvan, et kaste peab nüüd trepist tassima ja see on väga ebaõiglane, sest meil on raske töö. Aitäh.”' },
+    { id: '1', label: '„Liftiga on jälle mingi jama. Keegi ei tea täpselt, mis toimub. Ma arvan, et kaste tuleb nüüd trepist tassida ja see on väga ebaõiglane, sest meil on raske töö. Aitäh.”' },
     { id: '2', label: '„Tahaksin selgitada lifti remonti. Lift suletakse 1.–14. märtsini. Raskeid saadetisi tuuakse sel ajal kaubaliftiga, mis broneeritakse administraatori kaudu päev ette. Minu ettepanek: paneme broneeringud ühisesse kalendrisse. Nii ei jää ükski saadetis ukse taha.”' },
   ],
   askBackup: false, reasonPrompt: 'Mis on teises sõnavõtus olemas (ülesehitus, kes, mis kuupäevaks, ettepanek)? Mida parandad oma sõnavõtus?', minWords: 20, carry: '',
@@ -945,8 +946,9 @@ const desk5 = answersAtHome('015_t_desk', 'Kolleegi küsimused, asutuse vastus j
   'Kolleegi küsimused (kaart B): „Olen eesti keelt rääkinud juba kakskümmend aastat. Miks peab minu keeleoskust kontrollima?” · „Mis saab, kui eksam ei õnnestu — kas siis vallandatakse?” · „Kes maksab, kui pean eksamit kordama?”',
   `Asutuse vastus (uudis): ajutine asendus on lubatud kuni ${COVER_LIMIT} kuud, kui klient saab soovi korral eesti keeles vastuse kolleegilt. 18. septembri eksamile registreerunud esitavad tunnistuse ${estDate(SEPT_DUE, { case: 'ks' })}.`,
   'Paranda ise: 1) tehti / on tehtud · 2) Tunnistust ei esitatud · 3) registreeriti · 4) makstaks.',
+  `Võimalikud vastused kolleegile: 1) Kes õppis eesti õppekeelega koolis, esitab lõputunnistuse; teistel kontrollitakse, sest nõue kehtib ametikohale. 2) Ei — registreerud uuele eksamile, tööandja teatab sellest ja tavaliselt antakse lisaaega. 3) Korduseksam on tasuta, kui eelmisel korral osalesid; ilma põhjuseta puudumisel ${NO_SHOW} €.`,
 ]);
-const letter5 = purpose(B.examWriting('015_t_letter', 'Kirjutamine: kiri osakonnajuhatajale.', 'Kirjuta ilma näidiseta, umbes 140 sõna.', 'kiri', {
+const letter5 = purpose(B.examWriting('015_t_letter', 'Kirjutamine: kiri osakonnajuhatajale.', 'Kirjuta ilma näidiseta, umbes 140 sõna.', 'poolametlik', {
   situation: `Kristi soovitas sul kirjutada osakonnajuhataja Marika Lepale. Sa vajad eksamiks valmistumiseks tööandja tuge (vaata oma otsust tunnis 13). Kui otsustasid õppida ise, palu ainult vaba eksamipäeva.`,
   points: ['kirjuta, miks pöördud', 'selgita oma eksamiplaani (kuupäev või millal otsustad)', 'esita oma palve ja põhjenda, mis kasu on sellest firmale', 'paku, kuidas sinu vahetused kaetakse'],
   words: [120, 160], opening: 'Lugupeetud proua Lepp!', closing: 'Lugupidamisega',
@@ -1008,7 +1010,7 @@ const listen5 = purpose(B.listening('015_t_listen', 'Kuulamine: raadio „Rahako
 const module5 = purpose(B.planning('015_t_module', 'Mooduli 3 lõpp: sinu hinded.', 'Õpetaja paneb igale osale punktid 25-st. Võrdle neid eelmise mooduli kaitsega. Siht on igas osas vähemalt 20 punkti 25-st. Kui saad vähem, aruta vead õpetajaga läbi ja proovi uut ülesannet.',
   ['Lugemine: täna … / 25 (eelmine kaitse … / 25)', 'Kuulamine: täna … / 25 (eelmine kaitse … / 25)', 'Kirjutamine: täna … / 25 (eelmine kaitse … / 25)', 'Rääkimine: täna … / 25 (eelmine kaitse … / 25)', 'Kus läks paremini kui eelmisel korral?', 'Mida proovin uuesti?'], 1), 'Õpilane näeb oma edenemist eksami skaalal.');
 const questions5 = purpose(B.planning('015_t_questions', 'Kui õppisid üksi: vasta kolleegi küsimustele.', 'Ava all „Kolleegi küsimused” ja vasta igale küsimusele 2–3 lausega.', ['Küsimus 1', 'Küsimus 2', 'Küsimus 3'], 1), 'Üksi õppija vastab kolleegi küsimustele kirjalikult.');
-const vocab5 = vocab('015_t_vocab', 'sõnavõtt, koosolek, kolleeg, nõuab (kellelt mida), puudutab, tähtaeg, ettepanek, ettepanekut tegema, mure, rahustama, selgitama, osakonnajuhataja, lühidalt, kokkuvõttes', ['tegevuskava', 'tunnistus', 'asendus']);
+const vocab5 = vocab('015_t_vocab', 'sõnavõtt, koosolek, kolleeg, tähtaeg, ettepanek, ettepanekut tegema, mure, rahustama, selgitama, osakonnajuhataja, lühidalt, kokkuvõttes', ['tegevuskava', 'tunnistus', 'asendus']);
 const TEACHER_PAGE_5 = {
   goal: 'Защита модуля: Harno S1 — минутное выступление на собрании команды «что требует учреждение» (кто, что, к какому сроку, что это значит для команды, предложение), вопрос коллеги Расмуса по карточке B, ответ учреждения и 30-секундное дополнение; дома W1 письмо руководителю отдела со своей просьбой, новый S1, R4 и L3 на новом материале. Повтор: umbisikuline tegumood во всех временах.',
   core: [2, 5], alt: 4,
