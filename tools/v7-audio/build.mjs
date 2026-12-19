@@ -33,7 +33,9 @@ async function tts(text, speaker, speed, file) {
 
 mkdirSync(CACHE, { recursive: true });
 const out = {};
-for (const clip of CLIPS) {
+// CLIPS_ONLY=<prefix> builds only the clips whose src starts with /audio/<prefix> (one course or lesson at a time)
+const ONLY = process.env.CLIPS_ONLY || '';
+for (const clip of CLIPS.filter((c) => !ONLY || c.src.startsWith(`/audio/${ONLY}`))) {
   // one request per sentence group (< 280 characters), joined with short pauses
   const parts = clip.text.match(/[^.!?]+[.!?]+/g).reduce((acc, s) => { const last = acc[acc.length - 1]; if (last && (last + s).length < 260) acc[acc.length - 1] = last + s; else acc.push(s.trim()); return acc; }, []);
   const files = [];
