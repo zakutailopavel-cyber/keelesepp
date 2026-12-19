@@ -22,13 +22,20 @@
 //
 // Five lessons' links (PLAYBOOK step 1):
 // | Tund | Input from the previous lesson | Where the learner creates the fact | Closed info (card B / news) | Output to the next | Used in the next |
-// | 006 | 005_p_carry (ettepanek) | 006_d_people (seisukoht ↔ huvi), 006_p_count | Rasmus card B (006_p_rasmus): late not on Mon/Wed only; news 006_p_twist: Kaia wants Tue/Thu late | 006_p_choice + 006_p_carry (my interest, who fits, what to ask Kristi) | 007_d_recall, 007_d_known |
+// | 006 | module 1 carry strip (ettepanek) | 006_d_people (seisukoht ↔ huvi), 006_p_count | Rasmus card B (006_p_rasmus): late not on Mon/Wed only; news 006_p_twist: Kaia wants Tue/Thu late | 006_p_choice + 006_p_carry (my interest, who fits, what to ask Kristi) | 007_d_recall, 007_d_known |
 // | 007 | 006 choice; all known wishes repeated in 007_d_known | 007_p_calc (three offers), 007_p_offer | Kristi card B (007_p_kristi): ≥ 4 lates each, in writing by 20.01, trial Feb–Apr; news 007_p_twist: Rasmus only Feb–Mar | 007_p_carry (offer, partner, period, Kristi's conditions) | 008_d_recall |
 // | 008 | offer + Rasmus Feb–Mar | 008_p_calc (fallbacks April–May = my limit) | Rasmus card B (008_p_rasmus): April if I take his Fridays, May never; news 008_p_twist: Thursday lessons recorded | 008_p_final + 008_p_carry (agreement, LIMIT → module 12) | 009_d_recall |
 // | 009 | agreement | 009_p_count (problem days of the team) | Toomas card B (009_p_toomas): Fri 17.00, ≤ 6 lates, fixed rotation; news 009_p_twist: the team makes the March schedule, 4–6 lates each | 009_p_how + 009_p_carry | 010_d_recall |
 // | 010 | how to make the schedule | 010_p_grid (joint schedule) | argument cards A/B (010_p_s2); news 010_p_twist: one late shift on Fridays from March | 010_p_carry (module summary) | module 3; limit → module 12 |
-// Branches: every option (an exception, a swap with Rasmus, Kaia, „ask first”, refusing a condition, the fallback) leads
-// to a doable task in the next lesson; a missed lesson has its own example (NNN_d_nolesson).
+// Decisions and branches (PLAYBOOK 1.2–1.3, 1.9): every id leads to a doable task in the next lesson.
+// | Decision (block) | A | B | C | D | Missed lesson (default) |
+// | 006_p_choice | exception → 007_p_calc A shows it breaks Kristi's minimum (007_p_kristi card B) | swap with Rasmus → 007_p_calc B | a colleague (Kaia) → 007_p_calc C | ask Kristi first → 007_p_kristi | 007_d_nolesson + 007_d_known: all wishes and the draft |
+// | 007_p_offer | swap as long as Rasmus can → 008_p_calc (fallback April–May) | offer him more → 008_p_rasmus card B (his Fridays) | Kaia + Kristi → 008_p_calc column 3 | weigh the fallback first → 008_p_calc | 008_d_nolesson: Kristi's conditions + Rasmus Feb–Mar |
+// | 008_p_final | swap on his terms + fallback → 009_t_reply | swap Feb–Mar + online group | swap + Kaia + unpaid hours | refuse, ask Kristi → 009_p_toomas, 009_p_count (draft column) | 009_d_nolesson: swap + online group + limit |
+// | 009_p_how | fixed rotation → 010_p_s2 card A | wishes → 010_p_s2 card B | pair swaps → 010_p_s2 (own argument) | discuss at a meeting → 010_p_s2 is that meeting | 010_d_nolesson: all wishes + Kristi's rules |
+// | 010_p_final | rotation | wishes | mix | — (3 options) | — (module end); every branch writes 010_t_letter |
+// Learners without a swap (008 C/D) count the problem days in 009_p_count from the draft column; nothing in 009–010
+// needs a swap to be done.
 import { B, teach } from '../blocks.js';
 import { sum, euro, estDate, branchTable, keyLine, calcRows, byBranch, hours, between } from '../v7Keys.js';
 
@@ -623,7 +630,7 @@ const calcHelp8 = help('008_p_calchelp', [
 const rasmus8 = stage(purpose(teach(block('008_p_rasmus', 'infogap', 'white', 'g_use', {
   title: 'Läbirääkimine Rasmusega.',
   instruction: 'Õpetaja annab ühele teist Rasmuse kaardi B. Ära näita oma kaarti. Individuaaltunnis on Rasmus õpetaja. Seejärel vahetage rollid.',
-  roleA: 'Sa oled töötaja. Sinu varuvariant on arvutuses kirjas. **Sinu eesmärk:** saada teada, mida Rasmus aprillis ja mais saab teha ja mida ta vastu tahaks. Võrdle tema pakkumist oma varuvariandiga. Ära nõustu kohe — ütle, mida sa veel arvesse võtad. Kirjuta kokkulepe või „kokkulepet ei tulnud” üles.\n\n**Rollivahetus:** nüüd oled sina Kaia. Sa tahad rohkem hiliseid vahetusi, aga mitte üle seitsme kahe nädala jooksul,. Vasta ainult sellele, mida küsitakse.',
+  roleA: 'Sa oled töötaja. Sinu varuvariant on arvutuses kirjas. **Sinu eesmärk:** saada teada, mida Rasmus aprillis ja mais saab teha ja mida ta vastu tahaks. Võrdle tema pakkumist oma varuvariandiga. Ära nõustu kohe — ütle, mida sa veel arvesse võtad. Kirjuta kokkulepe või „kokkulepet ei tulnud” üles.\n\n**Rollivahetus:** nüüd oled sina Kaia. Sa tahad rohkem hiliseid vahetusi, aga mitte üle seitsme kahe nädala jooksul. Vasta ainult sellele, mida küsitakse.',
   roleB: `Sa oled Rasmus. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Naise graafik selgus. **Aprillis** saad teisipäeviti ja neljapäeviti hilja jääda — aga ainult siis, kui töötaja võtab aprillis sinu **reedesed** hilised vahetused (tahad reede õhtuti perega olla). **Mais** ei saa sa mingil juhul: naine on mais õhtuti koolitusel. Kui töötaja ütleb, et tal on odavam varuvariant, ära solvu: ütle, et saad aru. Kokkulepe peab olema kirjalik, sest Kristi nõuab seda.\n\n**Rollivahetus:** nüüd oled sina töötaja. Küsi Kaialt, kas ta võtaks sinu reedeseid hiliseid vahetusi ja mitu ta kõige rohkem võtaks.`,
   foundPrompt: 'Mida Rasmus pakkus ja milleni jõudsite?',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe Rasmuse vastuseid töölehelt „Kodus”.',
@@ -637,15 +644,15 @@ const twist8 = block('008_p_twist', 'twist', 'white', 'g_read', {
 });
 const recalc8 = purpose(block('008_p_recalc', 'calc', 'blue', 'g_use', {
   title: 'Arvuta uuesti pärast uudist.',
-  instruction: 'Nüüd lähevad arvesse ainult teisipäevad. Arvuta uuesti, kui palju iga võimalus maksab.',
+  instruction: 'Ava enne uudis. Kirjuta uudise järgi, mitu hilist kursusepäeva jääb, ja arvuta uuesti.',
   columns: Object.values(FALLBACKS).map((f) => f.label),
   rows: [
-    { label: 'Hiline vahetus teisipäeval', values: calcRows(ROWS8, ['lateDays'], { scenario: 'parast' }).map((r) => r.values[0]) },
     { label: 'Neist katab Kaia', values: calcRows(ROWS8, ['kaia'], { scenario: 'parast' }).map((r) => r.values[0]) },
     { label: 'Palgata tunde päevas', values: calcRows(ROWS8, ['perDay'], { scenario: 'parast' }).map((r) => r.values[0]) },
     { label: 'Ühekordne tasu (€)', values: calcRows(ROWS8, ['fee'], { scenario: 'parast' }).map((r) => r.values[0]) },
   ],
   ask: [
+    { key: 'lateDays', label: 'Hilisi kursusepäevi pärast uudist', answers: Object.values(R8('lateDays', 'parast')) },
     { key: 'unpaid', label: 'Palgata tunde kokku', answers: Object.values(R8('unpaid', 'parast')) },
     { key: 'cost', label: 'Kulu kokku (€)', answers: Object.values(R8('cost', 'parast')) },
   ],
@@ -697,7 +704,7 @@ const vocab8 = vocab('008_t_vocab', 'piir, varuvariant, palgata puhkus, ühekord
 const desk8 = answersAtHome('008_t_desk', 'Rasmuse vastused, kursuse uudis ja arvutuse võti', [
   'Rasmus (kaart B): aprillis võib teisipäeviti ja neljapäeviti hilja jääda, kui sina võtad aprillis tema reedesed hilised vahetused; mais mitte mingil juhul (naine on koolitusel); kokkulepe kirjalikult.',
   'Kursus (uudis): alates aprillist neljapäevased tunnid ka salvestusena (tasuta); teisipäeviti tuleb kohal olla.',
-  `Arvutus enne uudist: palgata tunde — ${keyLine(ROWS8, 'unpaid', { scenario: 'enne', format: String })}; kulu — ${keyLine(ROWS8, 'cost', { scenario: 'enne' })}. Pärast uudist: palgata tunde — ${keyLine(ROWS8, 'unpaid', { scenario: 'parast', format: String })}; kulu — ${keyLine(ROWS8, 'cost', { scenario: 'parast' })}. Varuvariant on mõlemal juhul veebirühm (${euro(LIMIT)}).`,
+  `Arvutus enne uudist: palgata tunde — ${keyLine(ROWS8, 'unpaid', { scenario: 'enne', format: String })}; kulu — ${keyLine(ROWS8, 'cost', { scenario: 'enne' })}. Pärast uudist (ainult teisipäevad, ${SCEN8.parast.lateDays} hilist päeva): palgata tunde — ${keyLine(ROWS8, 'unpaid', { scenario: 'parast', format: String })}; kulu — ${keyLine(ROWS8, 'cost', { scenario: 'parast' })}. Varuvariant on mõlemal juhul veebirühm (${euro(LIMIT)}).`,
   'Raadio: õige 1, 4, 5, 7, 8; vale 2, 3, 6.',
 ]);
 const TEACHER_PAGE_8 = {
@@ -1156,7 +1163,7 @@ export const EXPLAIN = {
     `C · Kaia saab võtta ainult 1T (1N ja 2T on ta juba hilises) → ${R7('after').C} hilist, probleemipäevi jääb ${R7('left').C}.`,
   ],
   '008_p_recalc': [
-    `Pärast uudist ainult teisipäevad: ${ROWS8.filter((r) => r.scenario === 'parast').map((r) => `${FALLBACKS[r.branch].label} ${r.unpaid} h → ${euro(r.cost)}`).join('; ')}. Odavaim on endiselt ${euro(LIMIT)}.`,
+    `Pärast uudist ainult teisipäevad (${SCEN8.parast.lateDays} hilist päeva): ${ROWS8.filter((r) => r.scenario === 'parast').map((r) => `${FALLBACKS[r.branch].label} ${r.unpaid} h → ${euro(r.cost)}`).join('; ')}. Odavaim on endiselt ${euro(LIMIT)}.`,
   ],
   '008_p_calc': [
     `Palgata tunnid = (hilised kursusepäevad − Kaia päevad) × ${LEAVE_HOURS}: ${ROWS8.filter((r) => r.scenario === 'enne').map((r) => `${FALLBACKS[r.branch].label} ${r.unpaid}`).join('; ')}.`,
