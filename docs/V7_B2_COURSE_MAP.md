@@ -93,7 +93,11 @@ Kõik 15 Harno teemat on vähemalt ühe mooduli põhiteema või kõrvalteema (`i
 ## 5. Seosed tunnist tundi (V7)
 
 Iga mooduli 5 tunni tabel (sisend → õpilase loodud fakt → kinnine info → väljund järgmisse) on **moodulifaili päises**
-(PLAYBOOK samm 1). Moodulite vahel: moodul 1 tõendite tabel → moodul 6 (allika usaldusväärsus); moodul 2 läbirääkimise
+(PLAYBOOK samm 1). **Näidis: `admin/course/b2v7/module01.js` päis** — kaks tabelit: (1) tunnid, kuus veergu, igas lahtris
+päris ploki id; (2) otsused ja harud: iga `decision` ploki iga id (A/B/C/D) + vahelejäänud tund → kus järgmine tund
+sellega töötab. Kõik summad ja kuupäevad on konstandid (`DEPOSIT`, `CLAIMS`, `OFFER_3`, `PAY_MORE` …), ka kaardil B.
+`b2v7/header.test.js` kontrollib, et päises nimetatud id-d on moodulis olemas. Kuulamise kiirus: `MODULE.audioSpeed`
+(m1: 0.87, et L1 klipid oleksid 35–45 s); `MODULE.continueNumbers: true` (Vali ja Otsusta üks jaamarida). Moodulite vahel: moodul 1 tõendite tabel → moodul 6 (allika usaldusväärsus); moodul 2 läbirääkimise
 piir → moodul 12; moodul 4 eelarve → moodul 10 projekti eelarve; moodul 7 kaardid A/B → moodul 12 linnaga läbirääkimine.
 
 ## 6. Järjekord ja tempo

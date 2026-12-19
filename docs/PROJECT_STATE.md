@@ -9,11 +9,32 @@
 - **Järgmine ohutu samm:** pärast PR 1784 ühendamist teha selles harus `git merge origin/main` ja Astra kordusring mooduli 3 piltidega.
 
 ## 2026-12-18 — PAUS: B2 V7 moodul 1 pooleli (agent/v7-b2-m01, PR 1784 mustand)
+## 2026-12-19 — Külgmenüü: pika nimega kasutajal ei lõigata „Logi välja” nuppu ära (agent/sidebar-long-name)
 
-- Omanik peatas kursuste töö (limiidid). PR 1784 jääb mustandiks, ei ühendata; tunnikirjeid ega avaldamist prod'is ei tehtud.
-- Seis: tunnid b2v7-001…005 valmis, didakt läbi; Astra: kaart **vastu võetud**, moodul 3. ringis „ei” ainult ühel põhjusel — 005_t_listen lõigud 2–5 on 31–34 s, vaja 35–45 s. 005_t_read (251 sõna) ja L1 sisu on vastu võetud.
-- Viimane WIP-commit: `MODULE.audioSpeed: 0.87` (module01.js) + `tools/listening-audio/plan.mjs` kasutab `mod.MODULE.audioSpeed || speedFor(level)`; 003_p_answer reasonPrompt Astra sõnastuses. Helid on veel vana kiirusega (ümberehitus katkestati).
-- Jätkamine: `node tools/listening-audio/build.mjs --only b2v7 --force` → kontrolli `listeningAudio.json` kestusi (35–45 s) → `UPDATE_QUALITY_BASELINE=1 npx vitest run …/course.test.js` → review.mjs 005 → Astra „B2 modul 1 — neljas ring” → CI roheline → chain3 → tunnikirjed `~/.keelesepp-helpers/v7b2-lessons-create-mod.cjs` (MOD=1 MODTITLE='Tagatisraha vaidlus' OFFSET=0, kuivkäik tehtud) → dump COURSE=b2v7 + publish-b1-meta.cjs.
+- **Main:** `cd23c86` (19.12.2026). Haru `agent/sidebar-long-name`, PR vt GitHub. Leitud kogu saidi rollipõhisel läbikäigul kohalikus emulaatoris (6 rolli, 96 lehte × laud/telefon).
+- **Viga:** `.sidebar-footer` on grid; selle laps `.profile-chip` sai `min-width: auto` (= sisu laius), nii et pikk nimi (nt 21 märki) venitas rea 248 → 287 px ja „Logi välja” jäi menüü servast välja.
+- **Tehtud:** `crm-v2/src/components/layout/appShell.css` — `.sidebar-footer > .profile-chip { min-width: 0; }`; nimi lüheneb nüüd kolmikpunktiga (juba olemas `text-overflow: ellipsis`).
+- **Kontroll:** emulaator, pika nimega roll: rea laius 248 px, nupp nähtav; lühikese nimega muutust pole. `npx vitest run src/components/layout` vt PR-i. Deploy'd pole vaja (CSS).
+- **Järgmine ohutu samm:** liita pärast rohelist CI-d.
+
+## 2026-12-19 — Tunniruum: paneel („Ülesanded”, „Materjalid”, „Vestlus”, „Soojendus”, „Tunni lõpp”) ei jää õpetaja külgpaneeli alla (agent/live-drawer-beside-tpanel)
+
+- **Main:** `cd23c86` (19.12.2026). Haru `agent/live-drawer-beside-tpanel`, PR vt GitHub. Leitud õpetajate õppevideo salvestamisel kohalikus emulaatoris (e2e seed, Pavel Õpetaja + Anna Õpilane).
+- **Viga:** laual (≥ 761 px), kui õpetaja külgpaneel (`.lr-tpanel`, z-index 5, paremal) on lahti, avanes `.lr-side.has-drawer` (z-index 4) täpselt selle all — nupp „Ülesanded” jm ei näidanud midagi (Playwright: klikki püüdis `.lr-tpanel`).
+- **Tehtud:** `crm-v2/src/features/live-classroom/liveRoom.css` üks reegel: `.lr-body--float.is-tpanel-open > .lr-side.has-drawer { z-index: 6; top: 56px; right: calc(var(--lr-tpanel-w) + 14px); }` — paneel avaneb külgpaneelist vasakul (mõlemad nähtavad) ja tahvli lehtede riba alt. Külgpaneelita / telefonis muutust pole.
+- **Kontroll:** kohalik emulaator + Playwright 1920×1080: „Ülesanded” (Järgmine tund), „Soojendus”, „Tunni lõpp” nähtavad külgpaneeli kõrval (kuvatõmmised omaniku kaustas, mitte repos); `npx vitest run src/features/live-classroom` vt PR-i.
+- **Piirangud:** paneel katab tahvli parema osa ja videoaknad, kuni see on lahti (nagu varem ilma külgpaneelita). Deploy'd pole vaja (ainult CSS, tuleb release'iga).
+- **Järgmine ohutu samm:** liita pärast rohelist CI-d ja kontrollida päris tunnis, et „Ülesanded” avaneb külgpaneeli kõrval.
+
+## 2026-12-19 — B2 V7 moodul 1 „Tagatisraha vaidlus” jätkatud (agent/v7-b2-m01, PR 1784 mustand)
+
+- **Main:** `cd23c86` (18.12.2026) liidetud harusse (konfliktid `qualityBaseline.json`, `tools/v7-audio/clips.mjs`, `listeningAudio.json` — mõlemad kirjed jäetud). Omanik jätkas V7 tootmist 19.12 (6 agenti); see haru omab kursuse karkassi (`courseModules.b2v7.js`, `PENDING_COURSES = []`), moodulid 2 ja 3 lisavad ainult oma rea.
+- **Tehtud:** eksami kuulamine ümber ehitatud (`MODULE.audioSpeed: 0.87`): 005_t_listen lõigud 42,7 / 37,8 / 36,8 / 36,6 / 37,7 s (siht 35–45 s; lõik 4 + üks lause), 001_t_listen 39,9 s, 002_d_advisor 40,7 s. `MODULE.continueNumbers: true` (LESSONS_LEARNED 25). Astra 4. ring („нет”: V7 7,5, seotus 7,5) + didakti kontroll („нет”, 7–8) — kõik nende leiud parandatud: päises kaks tabelit (tunnid päris ploki id-dega; otsused ja harud A–D + vahelejäänud tund), ribad `001/002/003_p_carry` küsivad kaardi B fakte eraldi väljal ja järgmise tunni `_d_recall` loeb neid, `002/004_d_nolesson` sammudena koos tõenditega (004 näide nimetab akti ja veeavariid → 560 €), Tiina kaardi „sinu elutoa” → „üürikorteri elutoa”, kaardi B ja õpetaja lehe summad/kuupäevad konstantidest (`INSURANCE`, `OVEN_PAID`, `PAY_OFFER`, `NEW_TENANT`, `PAY_MORE` …), „(paberil kuuled seda õpetajalt)” (listeningAudio test), eesti keele pisiparandused (004_d_tf väide 5, 003_p_letter juhis, 005_p_keep pealkiri).
+- **Uus kontroll:** `admin/course/b2v7/header.test.js` — iga b2v7 mooduli päises nimetatud ploki id on moodulis olemas (kukub `002_p_calc` peal). Docs: `V7_LESSONS_LEARNED.md` rida 29, `V7_LESSON_CHECKLIST.md` 4a, `V7_B2_COURSE_MAP.md` §5 (mooduli 1 päis = näidis, audioSpeed, continueNumbers).
+- **Failid:** `admin/course/b2v7/{module01.js, header.test.js}`, `listeningAudio.json`, `public/audio/b2v7-00{1,2,5}/*.mp3`, `qualityBaseline.json` (merge), `tools/v7-audio/clips.mjs` (merge), docs ülal + see kirje.
+- **Kontroll:** `npx vitest run src/features/worksheet-generator` — 98 faili läbi, 1 vahele jäetud; 2113 testi läbi, 13 vahele jäetud, 0 viga; `review.mjs` 15 lehte — 0 leidu (004 Kodus ühekordne tühja lehe leid oli HMR-i artefakt, kordus puhas); pildid vaadatud (Otsusta numbrid jätkuvad 4, 5, 6; riba väljad A4-l).
+- **Piirangud:** Astra jooksis üks kord (4. ring, „нет”); parandused kontrollis didakt ja autor, Astra „да” puudub — enne ühendamist on vaja koordinaatori otsust (5. ring või vastuvõtt). `tools/listening-audio` ei käivitu enam puhta node'iga (`courseSheet.js` impordib `.jsx` registry) — taotlus `CLAUDE_V7.md` (9); ajutine lahendus oli oma esbuild-loader. Avatud mootoritaotlus 7: žanr `poolametlik` `WRITING_GENRES`-is. Tunnikirjeid ega Õppevara avaldamist ei tehtud.
+- **Järgmine ohutu samm:** koordinaator otsustab Astra 5. ringi (ainult harude ahel ja ribad) või vastuvõtu; siis PR 1784 „ready”, chain3 ja tunnikirjed `est-b2-v7-pilot` omaniku masinas.
 
 ## 2026-12-18 — B2 V7 pilot, moodul 1 „Tagatisraha vaidlus” (agent/v7-b2-m01)
 
