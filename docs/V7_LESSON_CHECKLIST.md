@@ -90,6 +90,7 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
 17. **Avasta algus:** enne esimest allikat on lühike juhis õpilase keeles (kellele ja miks). Avastamisega tunnis algab
     vaatlusküsimusega, mis reeglit ette ei ütle.
 
+18. **Abi ei anna vastust ega vale skeemi.** `calc` Abi näide arvutab veergu, mida ülesanne ei küsi (või näitab ainult valemit); Märka pealkiri ja read ei sisalda teise grammatikateema vorme (nt -takse rõhu teemas), sest mootor lisab nende järgi skeemi (LESSONS_LEARNED 37–38). Analüüsi `decision` `reasonPrompt` ei nimeta õiget varianti („teise”), vaid küsib „Miks valisid just selle?” (39).
 18. **Haru vaikeväärtus ei lähe hiljem vastuollu** (LESSONS_LEARNED 37): kui tund ütleb „kui sa ei valinud, siis …” või
     `nolesson` annab näite, kontrolli mooduli järgmisi tunde — sama inimene või fakt ei tohi seal olla teistsugune.
 19. **Uudis, mis nõuab arvutust, saab kirjutamise koha** (`reasonPrompt`: „pärast uudist: … €”); „Uus info” kriteeriumi

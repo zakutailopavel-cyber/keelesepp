@@ -4,5 +4,6 @@
 import * as b2v7M01 from './b2v7/module01.js';
 import * as b2v7M02 from './b2v7/module02.js';
 import * as b2v7M03 from './b2v7/module03.js';
+import * as b2v7M05 from './b2v7/module05.js'; // module 5 (b2v7-021–025); module 4 is added by its own PR before it
 
-export const MODULES = [b2v7M01, b2v7M02, b2v7M03];
+export const MODULES = [b2v7M01, b2v7M02, b2v7M03, b2v7M05];
