@@ -1094,7 +1094,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_6,
     discover: [stage(recall6, 1, 7, 'Meenuta'), missed6, first6, stage(goal6, 2, 15, 'Avasta'), mail6, draft6, chat6, radio6, people6, help6, stage(notice6, 3, 8, 'Märka'), rule6, mine6],
-    practice: [stage(count6, 4, 12, 'Harjuta'), countHelp6, gridBlock('006_p_grid', 'Graafiku mustand', DRAFT), rasmus6, twist6, choice6, carry('006', 'Tunni 7', 'Kirjuta üles ka see, mida Rasmus ütles oma päevade kohta.', ['Minu valik (A–D)', 'Minu huvi', 'Rasmuse päevad ja huvi', 'Mida pean Kristilt küsima?']), analyse6, newCase6, newCaseTalk6, crit6],
+    practice: [stage(count6, 4, 12, 'Harjuta'), countHelp6, gridBlock('006_p_grid', 'Graafiku mustand', DRAFT), rasmus6, twist6, choice6, analyse6, newCase6, newCaseTalk6, carry('006', 'Tunni 7', 'Kirjuta üles ka see, mida Rasmus ütles oma päevade kohta.', ['Minu valik (A–D)', 'Minu huvi', 'Rasmuse päevad ja huvi', 'Mida pean Kristilt küsima?']), crit6],
     transfer: [mail6Home, voice6, vocab6, harjuta('006_t_harjuta', 'tingiv kõneviis viisakas palves'), desk6],
   },
   [L7]: {
@@ -1108,7 +1108,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_7,
     discover: [stage(recall7, 1, 7, 'Meenuta'), missed7, stage(goal7, 2, 15, 'Avasta'), known7, article7, help7, stage(notice7, 3, 8, 'Märka'), rule7, mine7],
-    practice: [stage(calc7, 4, 12, 'Harjuta'), calcHelp7, gridBlock('007_p_grid', 'Graafiku mustand', DRAFT), kristi7, twist7, offer7, carry('007', 'Tunni 8', 'Kirjuta üles Kristi tingimused ja Rasmuse vastus.', ['Minu pakkumine (A–D)', 'Kristi tingimused ja tähtaeg', 'Kellega ja mis ajani?', 'Mis jääb veel lahtiseks?']), analyse7, newCase7, newCaseTalk7, crit7],
+    practice: [stage(calc7, 4, 12, 'Harjuta'), calcHelp7, gridBlock('007_p_grid', 'Graafiku mustand', DRAFT), kristi7, twist7, offer7, analyse7, newCase7, newCaseTalk7, carry('007', 'Tunni 8', 'Kirjuta üles Kristi tingimused ja Rasmuse vastus.', ['Minu pakkumine (A–D)', 'Kristi tingimused ja tähtaeg', 'Kellega ja mis ajani?', 'Mis jääb veel lahtiseks?']), crit7],
     transfer: [msg7, voice7, vocab7, harjuta('007_t_harjuta', 'tingiv kõneviis pakkumises ja tingimuses'), desk7],
   },
   [L8]: {
@@ -1122,7 +1122,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_8,
     discover: [stage(recall8, 1, 7, 'Meenuta'), missed8, stage(goal8, 2, 15, 'Avasta'), show8, options8, stage(notice8, 3, 8, 'Märka'), rule8, mine8],
-    practice: [stage(calc8, 4, 12, 'Harjuta'), calcHelp8, rasmus8, twist8, recalc8, final8, carry('008', 'Tunni 9', 'Hoia see riba alles: oma piiri juurde tuled tagasi moodulis 12.', ['Minu kokkulepe (A–D)', 'Minu varuvariant ja selle hind', 'Minu piir: millega ma ei nõustu?', 'Mida oleksin teinud teisiti?']), analyse8, newCase8, newCaseTalk8, crit8],
+    practice: [stage(calc8, 4, 12, 'Harjuta'), calcHelp8, rasmus8, twist8, recalc8, final8, analyse8, newCase8, newCaseTalk8, carry('008', 'Tunni 9', 'Hoia see riba alles: oma piiri juurde tuled tagasi moodulis 12.', ['Minu kokkulepe (A–D)', 'Minu varuvariant ja selle hind', 'Minu piir: millega ma ei nõustu?', 'Mida oleksin teinud teisiti?']), crit8],
     transfer: [confirm8, voice8, vocab8, harjuta('008_t_harjuta', 'tingiva kõneviisi minevik'), desk8],
   },
   [L9]: {
@@ -1136,7 +1136,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_9,
     discover: [stage(recall9, 1, 7, 'Meenuta'), missed9, stage(goal9, 2, 15, 'Avasta'), toomas9, facts9, fair9, help9, stage(notice9, 3, 8, 'Märka'), rule9, mine9],
-    practice: [stage(count9, 4, 12, 'Harjuta'), countHelp9, gridBlock('009_p_grid1', 'Mustand', DRAFT), gridBlock('009_p_grid2', 'Mustand + vahetus Sina ↔ Rasmus', SWAP), toomasTalk9, twist9, how9, carry('009', 'Tunni 10', '', ['Minu viis (A–D)', 'Kelle probleemi see lahendab?', 'Mida Toomas vajab?', 'Mida pakun ise?']), analyse9, newCase9, newCaseTalk9, crit9],
+    practice: [stage(count9, 4, 12, 'Harjuta'), countHelp9, gridBlock('009_p_grid1', 'Mustand', DRAFT), gridBlock('009_p_grid2', 'Mustand + vahetus Sina ↔ Rasmus', SWAP), toomasTalk9, twist9, how9, analyse9, newCase9, newCaseTalk9, carry('009', 'Tunni 10', '', ['Minu viis (A–D)', 'Kelle probleemi see lahendab?', 'Mida Toomas vajab?', 'Mida pakun ise?']), crit9],
     transfer: [reply9, voice9, vocab9, harjuta('009_t_harjuta', 'tingiv olevik ja minevik'), desk9],
   },
   [L10]: {
@@ -1150,7 +1150,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_10,
     discover: [stage(recall10, 1, 7, 'Meenuta'), missed10, stage(goal10, 2, 15, 'Avasta'), kristi10, facts10, examiner10, stage(notice10, 3, 8, 'Märka'), rule10],
-    practice: [prep10, s2, { ...facts10, id: '010_p_facts', data: { ...facts10.data, heading: 'Soovid ja reeglid (vaata graafikut tehes)' } }, grid10, twist10, final10, carry10, analyse10, crit10],
+    practice: [prep10, s2, { ...facts10, id: '010_p_facts', data: { ...facts10.data, heading: 'Soovid ja reeglid (vaata graafikut tehes)' } }, grid10, twist10, final10, analyse10, carry10, crit10],
     transfer: [letter10, read10, listen10, module10, alone10, vocab10, harjuta('010_t_harjuta', 'kogu mooduli tingiv kõneviis'), desk10],
   },
 };
