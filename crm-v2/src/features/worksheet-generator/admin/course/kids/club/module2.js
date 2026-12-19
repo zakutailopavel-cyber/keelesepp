@@ -73,11 +73,50 @@ export const MODULE_2 = {
     // ---------- 6 Talv ja jõulud (about 21 December) ----------
     {
       title: 'Talv ja jõulud', ru: 'Зима, Рождество и Новый год',
+      // 2026-12-20: Kriksu's comic under the dialogue and then the two written tasks (page 2 of sheet 1 was half empty)
+      story: ['Kriksu ootab jõule.', 'Loe koomiksit rollides. Viimases pildis räägid sina: vasta Kriksule, kirjuta jutumulli ja ütle valjusti.', [
+        ['kriksu-happy', 'Kriksu', 'Vaata, ma panin sussi aknale! Päkapikk toob mulle kommi.'],
+        ['girl', 'Mia', 'Kas koer saab ka kommi? Mida sa jõuludeks soovid?'],
+        ['kriksu-think', 'Kriksu', 'Ma soovin uut palli, sest minu vana pall on katki. Aga sina? Mida sina jõuludeks soovid ja miks?'],
+        ['child', 'Sina', ''],
+      ]],
+      storyAndTasks: true, planLines: 2,
+      // the teacher's sheet (kids/teacherSheet.js; owner 2026-11-29): what to do and say, where it is on the sheets
+      run: {
+        hook: 'Учитель входит в шапке Деда Мороза (или с мешком): «Tere! Mina olen jõuluvana. Mida sa jõuludeks soovid?» (Привет! Я Дед Мороз. Что ты хочешь на Рождество?) — каждый отвечает одним словом, сегодня научимся отвечать полным предложением.',
+        prepare: [
+          'Лист 1 и лист 2 — на каждого ребёнка (с двух сторон). Лист 3 — один раз, разрезать до урока: карточки вопросов (ülesanne 1), «Raskemad sõnad» (2), открытки и salm (3), карточки A/B «Pühad kahes peres» (6) — один комплект на пару, ролевые карточки «Jõuluvana külas» (7).',
+          'Мешок или шапка; три бумажки-подарка для jõuluvana: uisud, raamat, kelk; таймер на 1 минуту; музыка для «Kujud»; к перекусу — пряники (piparkoogid), если можно.',
+        ],
+        part1: [
+          { min: 5, name: 'Tere-ring', where: 'устно', do: 'Круг: каждый отвечает и задаёт вопрос соседу. Два вопроса прошлой встречи («Riided ja ilm»).', say: [['Tere! Kuidas läheb?', 'Привет! Как дела?'], ['Mis ilm täna on?', 'Какая сегодня погода?'], ['Mida sa täna selga panid?', 'Что ты сегодня надел?']] },
+          { min: 7, name: 'Tunni sõnad', where: 'leht 1 · lk 1 «Tunni sõnad» + leht 3 · lk 2 · ülesanne 5 (sõnakaardid)', do: 'Показываем карточку с картинкой, дети называют слово хором, потом по одному; потом слово в предложении. Jõuluvana, päkapikk, kelgutama, uisutama — карточки «Veel sõnu» (leht 3 · lk 1 · ülesanne 4).', say: [['Mis see on?', 'Что это?'], ['See on kuusk.', 'Это ёлка.'], ['Mida sa talvel teed? — Ma kelgutan.', 'Что ты делаешь зимой? — Катаюсь на санках.']] },
+          { min: 5, name: 'Raskemad sõnad', where: 'leht 1 · lk 1 «Raskemad sõnad» + leht 3 · lk 1 · ülesanne 2', do: 'Учитель объясняет слово по-эстонски, не называя его; дети угадывают. Затем ребёнок берёт карточку и объясняет сам. Каждый говорит одно предложение со сложным словом. Слабым — только «Tunni sõnad».', say: [['Seda teeme enne jõule: paneme kuusele kaunistused. Mis sõna see on?', 'Это мы делаем перед Рождеством: вешаем на ёлку украшения. Что это за слово? (ehtima)'], ['Ütle lause selle sõnaga.', 'Скажи предложение с этим словом.']] },
+          { min: 10, name: 'Игра «Мешок желаний»', where: 'устно, формы подарков на доске', do: 'Мешок идёт по кругу. Первый: «Ma soovin jõuludeks uut telefoni.» Следующий пересказывает соседа и говорит о себе. Второй круг — без доски и с «sest». Третий — желающие называют желания всех.', say: [['Ma soovin jõuludeks uut raamatut / uusi uiske / kelku.', 'Я хочу на Рождество новую книгу / новые коньки / санки.'], ['Anna soovib telefoni. Mina soovin kelku, sest mulle meeldib kelgutada.', 'Анна хочет телефон. Я хочу санки, потому что люблю кататься на санках.'], ['Häid jõule!', 'Счастливого Рождества!']] },
+          { min: 6, name: 'Räägime nii + Lauseehitaja', where: 'leht 1 · lk 1 (рамка «Räägime nii»)', do: 'Учитель спрашивает по рамке, дети отвечают по образцу. Потом в парах: каждый говорит по предложению с каждым образцом (siis / sest / aga).', say: [['Mida te jõulude ajal teete? — Me ehime kuuse ja sööme koos.', 'Что вы делаете на Рождество? — Мы наряжаем ёлку и едим вместе.'], ['Kõigepealt me ehime kuuse, siis me sööme.', 'Сначала мы наряжаем ёлку, потом едим.']] },
+          { min: 3, name: 'Движение «Külm – kuum»', where: 'устно', do: 'Один выходит, группа прячет карточку слова; ищет, группа подсказывает. Нашёл — называет слово и говорит с ним предложение.', say: [['Külm! Soe! Kuum!', 'Холодно! Тепло! Горячо!']] },
+          { min: 9, name: 'Paaristöö «Pühad kahes peres»', where: 'leht 3 · lk 2 · ülesanne 6 (карточки A/B) → leht 1 · lk 1 · ülesanne 1 (таблица)', do: 'Пары, карточки друг другу не показывать. A спрашивает 4 вопроса, пишет ответы в таблицу коротко; потом спрашивает B. В конце 2–3 ребёнка рассказывают о партнёре.', say: [['Mida teie pere tähistab? Kus te tähistate?', 'Что празднует ваша семья? Где вы празднуете?'], ['Tema pere tähistab uut aastat kodus.', 'Его/её семья празднует Новый год дома.']] },
+        ],
+        snack: [['Head isu!', 'Приятного аппетита!'], ['Kas sa tahad piparkooki? — Jah, palun! / Ei, aitäh.', 'Хочешь пряник? — Да, пожалуйста! / Нет, спасибо.'], ['Mulle maitseb … · Mulle ei maitse …', 'Мне нравится … · Мне не нравится …'], ['Head isu ja häid pühi!', 'Приятного аппетита и хороших праздников!'], ['За столом: карточки вопросов (leht 3 · lk 1 · ülesanne 1) — тянем карточку и спрашиваем соседа.', '']],
+        part2: [
+          { min: 8, name: 'Leia keegi, kes … (бинго)', where: 'leht 2 · lk 1 · ülesanne 1', do: 'Учитель показывает, как из строки сделать вопрос. Дети ходят и спрашивают; кто первым собрал 4 имени — «Bingo!» и читает 4 ответа полными предложениями.', say: [['Kas sa oskad uisutada? — Jah, oskan. / Ei, ma ei oska.', 'Ты умеешь кататься на коньках? — Да, умею. / Нет, не умею.'], ['Mia oskab uisutada.', 'Миа умеет кататься на коньках.']] },
+          { min: 5, name: 'Kriksu koomiks rollides', where: 'leht 1 · lk 2 · ülesanne 3', do: 'Учитель читает за Kriksu, дети — за Mia; в последней картинке каждый отвечает Kriksu вслух («Ma soovin …, sest …») и пишет ответ в облачко.', say: [['Mida sina jõuludeks soovid ja miks?', 'Что ты хочешь на Рождество и почему?'], ['Ma soovin …, sest …', 'Я хочу …, потому что …']] },
+          { min: 3, name: 'Движение «Kujud»', where: 'устно', do: 'Под музыку двигаемся; музыка стоп — учитель называет слово урока (lumememm, kuusk, uisutama …), все замирают и изображают его.', say: [['Kujud! Lumememm!', 'Фигуры! Снеговик!']] },
+          { min: 14, name: 'Rollid «Jõuluvana külas»', where: 'leht 3 · lk 1 · ülesanne 3 (salm) + leht 3 · lk 2 · ülesanne 7 (rollid)', do: 'Сначала все хором 2–3 раза читают salm (2 мин). Учитель — jõuluvana с мешком (uisud, raamat, kelk): каждый подходит, говорит salm и просит подарок; если его нет — jõuluvana предлагает другой (6 мин). Потом пары играют по ролевым карточкам A/B (6 мин).', say: [['Tere, laps! Mis su nimi on? Mida sa jõuludeks soovid?', 'Привет, ребёнок! Как тебя зовут? Что ты хочешь на Рождество?'], ['Telefoni mul ei ole. Mul on kotis kelk. Kas sa tahad kelku?', 'Телефона у меня нет. У меня в мешке санки. Хочешь санки?'], ['Suur aitäh! Häid jõule!', 'Большое спасибо! Счастливого Рождества!']] },
+          { min: 13, name: 'Minu minut в парах', where: 'leht 2 · lk 1 · ülesanne 2', do: 'План — 4 минуты: каждый дописывает строки 2–3 словами. Потом говорит около минуты партнёру (таймер), партнёр задаёт 1 вопрос, меняются. Перед группой — только желающие.', say: [['Räägi umbes üks minut. Vaata plaani, aga ära loe.', 'Говори около минуты. Смотри в план, но не читай.'], ['Talvel meeldib mulle …, sest …', 'Зимой мне нравится …, потому что …']] },
+          { min: 2, name: 'Ma oskan + домой', where: 'leht 2 · lk 2 · ülesanne 5; домой: ülesanne 3 и 4, «Vanemale»', do: 'Каждый отмечает, что умеет. Домой: кроссворд (ülesanne 3) и письмо jõuluvana (ülesanne 4) — что успеют; записка родителям на листе 2.', say: [['Häid jõule ja head uut aastat! Head aega!', 'Счастливого Рождества и Нового года! До свидания!']] },
+        ],
+        after: [
+          'Если останется время (или домой): leht 1 · lk 1 · ülesanne 2 — диалог (читаем в ролях, вписываем слова); leht 1 · lk 2 · ülesanne 4 и 5 — пропуски и порядок слов, каждое предложение вслух.',
+          'Запасные игры без письма: «Seleta sõna» (карточки «Raskemad sõnad»), «Kuum tool» (один отвечает на вопросы группы и добавляет «sest …»). Встреча 7 после каникул начинается с вопроса «Mida sa jõuludeks said?» (Что тебе подарили на Рождество?).',
+        ],
+      },
+      homeLetter: ['Kodus: kiri jõuluvanale.', 'Kirjuta jõuluvanale 4–5 lauset: kes sa oled, mida sulle talvel meeldib teha, mida sa soovid ja miks. Loe kiri kodus valjusti ette.', 'Kallis jõuluvana!', 'Sinu …', [25, 45]],
       can: 'Laps räägib talvest, jõuludest ja uuest aastast oma peres, soovib häid pühi ja ütleb, mida ta soovib.',
       focus: 'Häid jõule! · Mida sa jõuludeks soovid? — Ma soovin uut …',
       words: [
         ['talv', 'зима', 'snowflake'], ['lumememm', 'снеговик', 'snowman'], ['kuusk', 'ёлка', 'christmastree'], ['täht', 'звезда', 'star'],
-        ['kingitus', 'подарок', 'gift'], ['piparkook', 'имбирное печенье', 'cookie'], ['müts', 'шапка', 'hat'], ['kindad', 'варежки, перчатки', 'mittens'],
+        ['kingitus', 'подарок', 'gift'], ['piparkook', 'имбирное печенье', 'gingerbread'], ['müts', 'шапка', 'hat'], ['kindad', 'варежки, перчатки', 'mittens'],
         ['jõuluvana', 'Дед Мороз, Санта'], ['päkapikk', 'гномик, помощник Деда Мороза'], ['kelgutama', 'кататься на санках'], ['uisutama', 'кататься на коньках'],
       ],
       words2: [
@@ -208,7 +247,7 @@ export const MODULE_2 = {
       words: [
         ['talv', 'зима', 'snowflake'], ['lumememm', 'снеговик', 'snowman'], ['kuusk', 'ёлка', 'christmastree'], ['täht', 'звезда', 'star'],
         ['jope', 'куртка', 'jacket'], ['müts', 'шапка', 'hat'], ['kindad', 'варежки, перчатки', 'mittens'], ['kingitus', 'подарок', 'gift'],
-        ['raamat', 'книга', 'book'], ['kook', 'торт', 'cake'], ['piparkook', 'имбирное печенье', 'cookie'], ['õhupall', 'воздушный шар', 'balloons'],
+        ['raamat', 'книга', 'book'], ['kook', 'торт', 'cake'], ['piparkook', 'имбирное печенье', 'gingerbread'], ['õhupall', 'воздушный шар', 'balloons'],
       ],
       words2: [
         ['korraldama', 'организовывать'], ['esinema', 'выступать'], ['kaunistama', 'украшать'], ['pakkuma', 'предлагать'],

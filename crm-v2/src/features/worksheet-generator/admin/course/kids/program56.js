@@ -47,7 +47,7 @@ export const PROGRAM_56 = {
     {
       title: 'Numbrid 1–10', ru: 'Числа 1–10',
       ask: '«Mitu on?» — «Kolm.» (пальцы, кубики, предметы; 6–10 — на пальцах)',
-      comic: ["Kriksu loeb palle.", "Õpetaja loeb. Viimases pildis räägid sina: ütle Kriksule „Mul on … sõrme.” Joonista oma käsi.", [["kriksu-happy", "Kriksu", "Mul on palju palle!"], ["boy", "Mark", "Mitu palli sul on?"], ["kriksu-think", "Kriksu", "Üks, kaks, kolm … Aga mitu sõrme sul on?"], ["child", "Sina", ""]]],
+      comic: ["Kriksu loeb palle.", "Õpetaja loeb. Viimases pildis räägid sina: ütle Kriksule „Mul on … sõrme.” ja näita sõrmi.", [["kriksu-happy", "Kriksu", "Mul on palju palle!"], ["boy", "Mark", "Mitu palli sul on?"], ["kriksu-think", "Kriksu", "Üks, kaks, kolm … Aga mitu sõrme sul on?"], ["child", "Sina", ""]]],
       board: ["Numbrimäng.", ["Loe koos õpetajaga: üks, kaks, kolm!", "Hüppa 3 korda!", "Näita 5 sõrme!", "Kriksu leidis 2 konti! Mine 2 ruutu edasi.", "Plaksuta 4 korda!", "Mitu last on klassis?", "Ütle: „Mul on viis sõrme.”", "Kriksu jäi magama. Jää üks kord vahele.", "Loe kümneni!", "Mitu silma sul on?", "Kükita 2 korda!", "Näita 6 sõrme!", "Kriksu ütleb: „Tubli!” Mine 1 ruut edasi."]],
       can: 'Laps loeb kümneni ja ütleb, mitu asja on pildil.',
       words: [['üks', ''], ['kaks', ''], ['kolm', ''], ['neli', ''], ['viis', ''], ['kuus', ''], ['seitse', ''], ['kaheksa', ''], ['üheksa', ''], ['kümme', '']],
@@ -57,7 +57,40 @@ export const PROGRAM_56 = {
       // owner 2026-11-28: the whole Sunday is one topic, wider
       game2: '«Loeme kõike»: считаем всё вокруг — «Mitu tooli on? Mitu last on? Mitu akent on?»; ребёнок считает вслух и показывает пальцем, группа повторяет число. Потом «Kriksu tahab …»: учитель говорит «Kriksu tahab viis klotsi!» — ребёнок отсчитывает кубики: «Üks, kaks, kolm, neli, viis!».',
       move: 'Прыгаем столько раз, сколько называет учитель: «Hüppa kolm korda!».',
-      intro: [['🍎', 1], ['🍌', 2], ['🍓', 3], ['🥕', 4], ['⭐', 5]], introIn: 'practice', wordColumns: '4', letter: 'K',
+      intro: [['🍎', 1], ['🍌', 2], ['🍓', 3], ['🥕', 4], ['⭐', 5]], introIn: 'discover', letter: 'K',
+      // the numbers have no pictures: the word list shows the digit next to the word (2026-12-20)
+      wordList: ['1 · üks', '2 · kaks', '3 · kolm', '4 · neli', '5 · viis', '6 · kuus', '7 · seitse', '8 · kaheksa', '9 · üheksa', '10 · kümme'], wordColumns: '5',
+      draw: ['Joonista nii palju.', 'Kriksu tahab: joonista 3 palli ja 5 tähte. Loe valjusti: „Üks, kaks, kolm …”'], drawMm: 195,
+      homeCount: ['Loenda kodus koos vanemaga. Ütle number eesti keeles.', [['🥄', 3], ['🧸', 5], ['👟', 4], ['🍪', 7]]],
+      // the teacher's sheet (kids/teacherSheet.js; owner 2026-11-29)
+      run: {
+        hook: 'Учитель приносит коробку с мячиками или кубиками и медленно считает вслух: «Üks, kaks, kolm … Mitu on?» (Один, два, три … Сколько?) — дети показывают число на пальцах.',
+        prepare: [
+          'Лист 1 и лист 2 — на каждого ребёнка (с двух сторон), лист 3 — домой.',
+          'Кубик и фишки для «Numbrimäng» (лист 2), 10 кубиков / мячиков / игрушек для счёта, игрушка-собачка Kriksu (если есть), карандаши: kollane, roheline, must.',
+        ],
+        part1: [
+          { min: 7, name: 'Круг и стишок', where: 'leht 1 · lk 1 «Laul ja luuletus»', do: 'Круг, каждый говорит «Tere! Mina olen …». Стишок урока с движениями: на каждое число разгибаем палец, на «hopsti!» прыгаем.', say: [['Tere! Mina olen …', 'Привет! Я …'], ['Üks ja kaks, kolm ja neli, viis sõrme on mu käel.', 'Один и два, три и четыре, пять пальцев на моей руке.']] },
+          { min: 5, name: 'Повторение «Värvid»', where: 'устно, предметы в классе', do: 'Kriksu (игрушка или картинка) спрашивает цвета прошлого урока; каждый отвечает хотя бы раз, хвалим.', say: [['Mis värvi see on? — See on punane.', 'Какого это цвета? — Это красный.'], ['Tubli!', 'Молодец!']] },
+          { min: 7, name: 'Kriksu loeb palle', where: 'leht 1 · lk 1 · ülesanne 1', do: 'Учитель показывает картинки и читает за Kriksu и Марка; в последней картинке каждый ребёнок говорит Kriksu, сколько у него пальцев, и показывает их. Все хором повторяют.', say: [['Mitu palli sul on?', 'Сколько у тебя мячей?'], ['Mul on viis sõrme.', 'У меня пять пальцев.']] },
+          { min: 10, name: 'Новые слова 1–10', where: 'leht 1 · lk 1 «Tunni sõnad»', do: 'Учитель показывает число на пальцах и кубиками, называет 3 раза; дети повторяют хором и по одному. 6–10 — на двух руках. Второй круг — вразбивку.', say: [['Mitu on? — Kolm.', 'Сколько? — Три.'], ['Näita viis sõrme!', 'Покажи пять пальцев!']] },
+          { min: 5, name: 'Loenda ja näita 1–5', where: 'leht 1 · lk 1 · ülesanne 2', do: 'Считаем картинки хором и пальцем, называем число; цифру пишет учитель или ребёнок (как умеет).', say: [['Loeme koos: üks, kaks …', 'Считаем вместе: один, два …'], ['Mitu õuna on? — Üks.', 'Сколько яблок? — Одно.']] },
+          { min: 6, name: 'Игра «Mitu?»', where: 'на ковре, без бумаги', do: 'Учитель показывает число на пальцах или кубиках, дети хором называют его; потом ведущим становится ребёнок.', say: [['Mitu sõrme? — Kuus!', 'Сколько пальцев? — Шесть!']] },
+          { min: 5, name: 'Итог 1-й части', where: 'устно', do: 'Каждый называет одно число, хвалим. Идём мыть руки.', say: [['Peseme käed!', 'Моем руки!']] },
+        ],
+        snack: [['Head isu!', 'Приятного аппетита!'], ['Aitäh!', 'Спасибо!'], ['Veel, palun!', 'Ещё, пожалуйста! (новая фраза)'], ['Mitu küpsist sul on? — Kaks.', 'Сколько у тебя печенья? — Два.']],
+        part2: [
+          { min: 5, name: 'Подвижная минутка', where: 'устно', do: 'Прыгаем столько раз, сколько называет учитель; потом называет ребёнок.', say: [['Hüppa kolm korda!', 'Прыгни три раза!'], ['Plaksuta neli korda!', 'Хлопни четыре раза!']] },
+          { min: 8, name: 'Lauamäng «Numbrimäng»', where: 'leht 2 · lk 1 (поле START → FINIŠ)', do: 'Все за одним полем, кубик и фишки. Учитель читает клетку, ребёнок говорит или делает; все хором повторяют. Клетки с Kriksu — сюрприз.', say: [['Viska täringut!', 'Брось кубик!'], ['Mine kolm ruutu edasi.', 'Иди на три клетки вперёд.']] },
+          { min: 4, name: 'Loenda ja näita 6–10', where: 'leht 2 · lk 1 · ülesanne 1', do: 'Считаем картинки хором, показываем пальцами, называем число по-эстонски.', say: [['Mitu kala on? — Kuus.', 'Сколько рыбок? — Шесть.']] },
+          { min: 6, name: 'Värvi numbrite järgi', where: 'leht 2 · lk 1 · ülesanne 2', do: 'Смотрим на цифру, называем цвет и красим бабочку. Не дольше 8 минут — кто не успел, докрасит дома.', say: [['Number üks on kollane.', 'Номер один — жёлтый.'], ['Mis värvi on number kaks?', 'Какого цвета номер два?']] },
+          { min: 9, name: 'Игра «Loeme kõike»', where: 'на ковре, без бумаги', do: 'Считаем всё вокруг: стулья, детей, окна; ребёнок считает вслух и показывает пальцем. Потом «Kriksu tahab …»: ребёнок отсчитывает кубики.', say: [['Mitu tooli on?', 'Сколько стульев?'], ['Kriksu tahab viis klotsi!', 'Kriksu хочет пять кубиков!']] },
+          { min: 4, name: 'Kirjuta numbrid järele', where: 'leht 2 · lk 2 · ülesanne 3', do: 'Сначала пальцем в воздухе, потом по пунктиру. На уроке — строки 1 и 2, строка 3 — если останется время или дома.', say: [['Kirjuta number üks.', 'Напиши цифру один.']] },
+          { min: 4, name: 'Joonista nii palju', where: 'leht 2 · lk 2 (рамка «Joonista nii palju»)', do: 'Kriksu просит: нарисовать 3 мяча и 5 звёзд; ребёнок считает вслух то, что нарисовал.', say: [['Joonista kolm palli!', 'Нарисуй три мяча!'], ['Üks, kaks, kolm — tubli!', 'Один, два, три — молодец!']] },
+          { min: 5, name: 'Итог', where: 'лист 3 — домой', do: 'Каждый называет 2 числа и говорит «Head aega!»; наклейка в карточку Kriksu. Раздать лист 3 «Kodus vanemaga» и коротко объяснить родителям (раскраска, «3», счёт дома, фото семьи на следующий урок).', say: [['Head aega!', 'До свидания!']] },
+        ],
+        after: ['Следующий урок — «Minu pere»: напомнить родителям принести фото семьи (или нарисовать семью).'],
+      },
       color: ['butterfly', ['kollane', 'roheline', 'must']], color2: 'star',
       trace: [['1', 8], ['2', 8], ['3', 8]], traceTitle: 'Kirjuta numbrid järele.',
       task: { type: 'counting', items: [['🐟', 6], ['🎈', 8], ['⭐', 7], ['🌸', 10]] },
@@ -66,19 +99,50 @@ export const PROGRAM_56 = {
     {
       title: 'Minu pere', ru: 'Моя семья',
       ask: '«Kes see on?» — «See on minu ema.»',
-      comic: ["Kriksu pere.", "Õpetaja loeb. Viimases pildis räägid sina: joonista oma pere, näita Kriksule ja ütle „See on minu …”.", [["kriksu-wave", "Kriksu", "See on minu ema. See on minu isa."], ["girl", "Mia", "Kes see väike on?"], ["kriksu-happy", "Kriksu", "See on minu vend! Aga kes see on?"], ["child", "Sina", ""]]],
+      comic: ["Kriksu pere.", "Õpetaja loeb. Viimases pildis räägid sina: näita Kriksule oma pere pilti ja ütle „See on minu …”.", [["kriksu-wave", "Kriksu", "See on minu ema. See on minu isa."], ["girl", "Mia", "Kes see väike on?"], ["kriksu-happy", "Kriksu", "See on minu vend! Aga kes see on?"], ["child", "Sina", ""]]],
       board: ["Peremäng.", ["Ütle: „ema” ja „isa”.", "Ütle: „See on minu ema.”", "Näita, kui suur on isa!", "Kriksu läks vanaema juurde! Mine 2 ruutu edasi.", "Ütle: „Mul on vend.” või „Mul on õde.”", "Näita kätega, kuidas beebi magab!", "Ütle: „vanaisa”.", "Kriksu mängib vennaga. Jää üks kord vahele.", "Küsi naabrilt: „Kes see on?”", "Lehvita ja ütle: „Tere, vanaema!”", "Mitu inimest on sinu peres?", "Ütle: „See on minu vanaisa.”", "Kriksu ütleb: „Tubli!” Mine 1 ruut edasi."]],
       can: 'Laps nimetab pereliikmeid ja ütleb: „See on minu ema.”',
       words: [['ema', 'mother'], ['isa', 'father'], ['vend', ''], ['õde', ''], ['vanaema', 'grandmother'], ['vanaisa', 'grandfather'], ['beebi', 'baby']],
       phrases: ['See on minu ema.', 'Mul on vend.', 'Kes see on?'],
       chant: ['Ema, isa, vend ja õde,', 'vanaema, vanaisa ka.', 'See on minu pere,', 'kõik on minuga koos!'],
-      game: '«Семейный альбом»: дети показывают фото семьи (если принесли) или свой рисунок семьи из облачка комикса (лист 1) и говорят «See on minu …». Учитель спрашивает «Kes see on?», остальные хором повторяют ответ.',
+      game: '«Семейный альбом»: сначала каждый 3–4 минуты рисует свою семью в рамке «Minu pere» на листе 1 (кто принёс фото — может показывать фото). Потом дети показывают рисунок или фото и говорят «See on minu …». Учитель спрашивает «Kes see on?», остальные хором повторяют ответ.',
       // owner 2026-11-28: the whole Sunday is one topic, wider
       game2: '«Kes on kodus?»: строим «дом» из стульев; дети тянут карточки (ema, isa, vend, õde, vanaema, vanaisa, beebi) и садятся в дом. Учитель стучит: «Kes on kodus?» — ребёнок выходит: «Mina olen vanaema!», группа: «Tere, vanaema!». Потом считаем и сравниваем: «Mitu inimest on peres?» — «suur pere» и «väike pere».',
       move: '«Пальчиковая семья»: каждый палец — член семьи; говорим и сгибаем пальцы: «See on ema, see on isa, see on vend, see on õde, see on beebi.»',
       color: ['mother', ['punane', 'pruun', '']], color2: 'grandfather',
       trace: [['E', 6], ['I', 8], ['A', 6]],
       task: { type: 'counting', items: [['👩', 1], ['👨', 1], ['👧', 2], ['👦', 3]] },
+      // 2026-12-20: the family drawing in part 1 is the first half of the game «Семейный альбом»; a letter hunt next to the counting
+      draw1: ['Minu pere.', 'Joonista oma pere. Näita pilti ja ütle: „See on minu ema. See on minu …”'], draw1Mm: 60, drawInGame: true, second: true,
+      practiceDraw: ['Kes on kodus? (kui jääb aega — või kodus)', 'Joonista maja ja kõik, kes sinu peres täna kodus on. Ütle: „Kodus on ema ja …”'], practiceDrawMm: 105,
+      homeDraw: ['Joonista vanaema ja vanaisa.', 'Joonista kodus vanaema ja vanaisa. Näita pilti ja ütle: „See on minu vanaema. See on minu vanaisa.”'],
+      // the teacher's sheet (kids/teacherSheet.js; owner 2026-11-29)
+      run: {
+        hook: 'Учитель показывает фото своей семьи (или картинку): «See on minu pere. See on minu ema.» (Это моя семья. Это моя мама.) — дети показывают свои фото, если принесли.',
+        prepare: [
+          'Лист 1 и лист 2 — на каждого ребёнка (с двух сторон), лист 3 — домой.',
+          'Кубик и фишки для «Peremäng» (лист 2), стулья для «дома» в игре «Kes on kodus?», карточки ema, isa, vend, õde, vanaema, vanaisa, beebi (можно картинки с листа 1), карандаши: punane, pruun.',
+        ],
+        part1: [
+          { min: 7, name: 'Круг и стишок', where: 'leht 1 · lk 1 «Laul ja luuletus»', do: 'Круг, «Tere! Mina olen …». Стишок урока с движениями (на каждое слово семьи загибаем палец).', say: [['Ema, isa, vend ja õde, vanaema, vanaisa ka.', 'Мама, папа, брат и сестра, бабушка и дедушка тоже.']] },
+          { min: 5, name: 'Повторение «Numbrid»', where: 'устно, кубики', do: 'Kriksu спрашивает числа прошлого урока; каждый отвечает хотя бы раз.', say: [['Mitu on? — Neli.', 'Сколько? — Четыре.']] },
+          { min: 7, name: 'Kriksu pere', where: 'leht 1 · lk 1 · ülesanne 1', do: 'Учитель читает за Kriksu и Миу; в последней картинке каждый показывает фото или говорит «See on minu …». Все хором повторяют.', say: [['Kes see on?', 'Кто это?'], ['See on minu vend.', 'Это мой брат.']] },
+          { min: 12, name: 'Tunni sõnad', where: 'leht 1 · lk 1 · ülesanne 2', do: 'Учитель показывает картинку и называет 3 раза; дети повторяют и показывают пальцем. Vend и õde — без картинки: показываем на детях группы или жестом.', say: [['Kes see on? — See on vanaema.', 'Кто это? — Это бабушка.'], ['Mul on vend. Mul on õde.', 'У меня есть брат. У меня есть сестра.']] },
+          { min: 9, name: 'Игра «Семейный альбом»', where: 'leht 1 · lk 1 (рамка «Minu pere»)', do: '3–4 минуты: каждый рисует свою семью в рамке (у кого фото — может показывать фото). Потом каждый показывает рисунок и говорит, кто это; группа хором повторяет.', say: [['Joonista oma pere.', 'Нарисуй свою семью.'], ['See on minu ema. See on minu isa.', 'Это моя мама. Это мой папа.']] },
+          { min: 5, name: 'Итог 1-й части', where: 'устно', do: 'Каждый называет одного члена семьи, хвалим. Идём мыть руки.', say: [['Peseme käed!', 'Моем руки!']] },
+        ],
+        snack: [['Head isu!', 'Приятного аппетита!'], ['Aitäh!', 'Спасибо!'], ['Veel, palun!', 'Ещё, пожалуйста!']],
+        part2: [
+          { min: 5, name: 'Подвижная минутка «Пальчиковая семья»', where: 'устно', do: 'Каждый палец — член семьи; говорим и сгибаем пальцы.', say: [['See on ema, see on isa, see on vend, see on õde, see on beebi.', 'Это мама, это папа, это брат, это сестра, это малыш.']] },
+          { min: 8, name: 'Lauamäng «Peremäng»', where: 'leht 2 · lk 1 (поле START → FINIŠ)', do: 'Все за одним полем, кубик и фишки. Учитель читает клетку, ребёнок говорит или показывает; все хором повторяют.', say: [['Viska täringut!', 'Брось кубик!'], ['Mitu inimest on sinu peres?', 'Сколько человек в твоей семье?']] },
+          { min: 4, name: 'Ühenda sõna ja pilt', where: 'leht 2 · lk 1 · ülesanne 1', do: 'Учитель называет слово — ребёнок показывает картинку; букву картинки пишет учитель.', say: [['Näita vanaisa!', 'Покажи дедушку!']] },
+          { min: 6, name: 'Värvi numbrite järgi', where: 'leht 2 · lk 1 · ülesanne 2', do: 'Красим маму: 1 — punane (платье), 2 — pruun (волосы); называем цвета. Не дольше 8 минут.', say: [['Ema kleit on punane.', 'Мамино платье красное.']] },
+          { min: 9, name: 'Игра «Kes on kodus?»', where: 'на ковре, без бумаги', do: 'Дом из стульев; дети тянут карточки и садятся в дом. Учитель стучит: «Kes on kodus?» — ребёнок выходит: «Mina olen vanaema!», группа: «Tere, vanaema!». Потом считаем: suur pere / väike pere.', say: [['Kop-kop! Kes on kodus?', 'Тук-тук! Кто дома?'], ['Tere, vanaema!', 'Здравствуй, бабушка!']] },
+          { min: 8, name: 'Kirjuta järele · Loenda · Leia täht E', where: 'leht 2 · lk 2 · ülesanne 3, 4, 5', do: 'Прописи E и I (строка A — дома); потом считаем людей на картинках (ülesanne 4) и обводим все E (ülesanne 5), каждый раз говорим звук.', say: [['Mitu last on? — Kolm.', 'Сколько детей? — Трое.'], ['Leia täht E!', 'Найди букву E!']] },
+          { min: 5, name: 'Итог', where: 'лист 3 — домой', do: 'Каждый называет 2 слова темы и говорит «Head aega!»; наклейка в карточку Kriksu. Раздать лист 3 и объяснить родителям (раскраска, «A», рисунок бабушки и дедушки, любимая игрушка на следующий урок).', say: [['Head aega!', 'До свидания!']] },
+        ],
+        after: ['Если останется время (или домой): leht 2 · lk 2, рамка «Kes on kodus?» — рисуем дом и тех, кто сегодня дома.', 'Следующий урок — «Mänguasjad»: попросить принести любимую игрушку.'],
+      },
       home: 'Попросить ребёнка показать фото семьи и назвать: «See on minu ema / isa …». Принести на следующий урок любимую игрушку.',
     },
     {

@@ -90,7 +90,7 @@ export const COLORING_PICTURES = {
   butterfly: {
     label: 'Liblikas', words: ['liblikas', 'tiib'],
     regions: [
-      { name: 'ülemised tiivad', at: [88, 92], shapes: [P('M146 140 C110 60 40 40 40 100 C40 150 100 160 146 150 Z'), P('M154 140 C190 60 260 40 260 100 C260 150 200 160 154 150 Z')] },
+      { name: 'ülemised tiivad', at: [104, 128], shapes: [P('M146 140 C110 60 40 40 40 100 C40 150 100 160 146 150 Z'), P('M154 140 C190 60 260 40 260 100 C260 150 200 160 154 150 Z')] },
       { name: 'alumised tiivad', at: [100, 205], shapes: [P('M146 155 C100 160 60 200 85 235 C110 262 140 220 146 170 Z'), P('M154 155 C200 160 240 200 215 235 C190 262 160 220 154 170 Z')] },
       { name: 'keha', at: [150, 248], shapes: [['e', 150, 160, 9, 70]] },
     ],
