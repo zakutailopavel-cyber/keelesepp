@@ -23,7 +23,7 @@ const printDir = opt('print', '');
 const only = opt('only', '');
 
 const data = await import(pathToFileURL(path.join(REPO, 'crm-v2/src/features/worksheet-generator/admin/course/kids/speaking/jan2027.js')).href);
-const { SPEAKING_PROGRAMS, PICTURE_BRIEFS, GROUPS, SLOT, clockPlan } = data;
+const { SPEAKING_PROGRAMS, PICTURE_BRIEFS, GROUPS, SLOT, WAVE_AT, clockPlan } = data;
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const src = (img) => pathToFileURL(path.join(PUBLIC, img.src)).href;
@@ -109,12 +109,15 @@ h2 .how { font-weight: 400; font-size: 10pt; color: #555; margin-left: 1.5mm; }
 .foot { font-size: 7pt; color: #999; display: flex; justify-content: space-between; flex: none; margin-top: -1.5mm; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; flex: none; }
 .box { border: 0.6mm solid #1E1E1E; border-radius: 4mm; padding: 2.5mm 4mm; }
-.find { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm 4mm; }
+.find { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8mm 4mm; }
 .find .it { border: 0.5mm solid #1E1E1E; border-radius: 3mm; padding: 1.3mm 3mm 1.6mm; display: grid; grid-template-columns: 8mm 1fr; column-gap: 2.5mm; align-items: center; }
 .find .num { width: 7.5mm; height: 7.5mm; border-radius: 50%; background: #fff; border: 0.6mm solid #1E1E1E; color: #1E1E1E; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 11pt; grid-row: span 2; }
 .find .tx { font-size: 14pt; }
 .find .nm { display: flex; align-items: flex-end; gap: 2mm; font-size: 8pt; color: #888; margin-top: 1.2mm; }
 .find .nm i { flex: 1; border-bottom: 0.4mm solid #1E1E1E; height: 4mm; }
+.find .yn { flex: none; border: 0.4mm solid #1E1E1E; border-radius: 3mm; padding: 0 2mm; font-size: 10pt; color: #1E1E1E; }
+.dlg.sm { font-size: 11pt; line-height: 1.12; } .dlg.sm div { margin: 0.7mm 0; } .dlg.sm span.b { padding: 0.4mm 2mm; }
+.dlg .br { display: block; margin: 1.6mm 0 0.4mm; } .dlg .br span { background: #1E1E1E; color: #fff; border-radius: 2mm; padding: 0.2mm 2mm; font-size: 9.5pt; font-weight: 700; }
 .dlg { font-size: 14pt; line-height: 1.2; }
 .dlg div { display: flex; gap: 2mm; align-items: center; margin: 1.3mm 0; }
 .dlg b { flex: none; width: 6mm; }
@@ -175,8 +178,12 @@ function section(sec, program) {
     case 'drawbox': return `<div class="task grow">${head(sec.n, sec.title, sec.how)}<div class="drawbox">${bubble({ text: sec.bubble }, '')}<img src="${src(sec.img)}" alt=""></div></div>`;
     case 'interview': return `<div class="task">${head(sec.n, sec.title, sec.how)}<table class="iv">${sec.rows.map((q) => `<tr><td class="q">${esc(q)}</td><td class="a">vastus</td></tr>`).join('')}</table><div style="font-size:14pt;margin-top:2mm">Minu paariline: <span style="display:inline-block;width:60mm;border-bottom:0.4mm solid #1E1E1E"></span></div></div>`;
     case 'drawplan': return `<div class="task grow">${head(sec.n, sec.title, sec.how)}<div class="dp"><div class="drawbox"></div><div class="box plan">${sec.plan.map((r) => `<div class="r"><div class="ic">${r.img ? `<img src="${src(r.img)}" alt="">` : r.n}</div><div class="tx">${esc(r.text)}</div><div class="ln"></div><div class="ln"></div></div>`).join('')}${(sec.bank || []).map(([k, v]) => `<div class="wb"><b>${esc(k)}</b> ${esc(v)}</div>`).join('')}<div style="font-size:9.5pt;color:#555;margin-top:2.5mm">20 секунд. Слушатель задаёт 1 вопрос: «Kas sulle meeldis?»</div></div></div></div>`;
-    case 'find': return `<div class="task">${head(sec.n, sec.title, sec.how)}<div class="find">${sec.rows.map(([n, t]) => `<div class="it"><div class="num">${n}</div><div class="tx">… ${esc(t)}</div><div class="nm">nimi <i></i></div></div>`).join('')}</div></div>`;
-    case 'dialog': return `<div class="box">${head(sec.n, sec.title)}<div class="dlg">${sec.lines.map(([who, t, b]) => `<div><b>${who}:</b>${b ? `<span class="b">${esc(t)}</span>` : `<span>${esc(t)}</span>`}</div>`).join('')}</div></div>`;
+    case 'find': return `<div class="task">${head(sec.n, sec.title, sec.how)}<div class="find">${sec.rows.map(([n, t]) => `<div class="it"><div class="num">${n}</div><div class="tx">${sec.answers ? '' : '… '}${esc(t)}</div><div class="nm">nimi <i></i>${sec.answers ? '<span class="yn">jah</span><span class="yn">ei</span>' : ''}</div></div>`).join('')}</div></div>`;
+    case 'dialog': {
+      const lines = (ls) => ls.map(([who, t, b]) => `<div><b>${who}:</b>${b ? `<span class="b">${esc(t)}</span>` : `<span>${esc(t)}</span>`}</div>`).join('');
+      const body = sec.branches ? sec.branches.map((br, i) => `<div class="br"><span>${i + 1} · ${esc(br.label)}</span></div>${lines(br.lines)}`).join('') : lines(sec.lines);
+      return `<div class="box">${head(sec.n, sec.title)}<div class="dlg${sec.branches ? ' sm' : ''}">${body}</div></div>`;
+    }
     case 'plan': return `<div class="box plan">${head(sec.n, sec.title)}${sec.items.map((r, i) => `<div class="r"><div class="ic${r.cross ? ' x' : ''}">${r.img ? `<img src="${src(r.img)}" alt="">` : '→'}</div><div class="tx">${i === 1 ? '…, ' : ''}${esc(r.text)} …</div><div class="ln"></div></div>`).join('')}${sec.bank ? `<div class="wb" style="margin-top:1.5mm">${esc(sec.bank)}</div>` : ''}</div>`;
     case 'row': return `<div class="row2">${sec.items.map((s) => section(s, program)).join('')}</div>`;
     case 'bag': return `<div class="task">${head(sec.n, sec.title, sec.how)}<div class="bag">${sec.items.map((it) => `<div class="it"><img src="${src(it.img)}" alt=""><div class="w">${esc(it.a)}</div><div class="ck"><span>on</span><span>ei ole</span></div></div>`).join('')}<div class="it free"><b style="font-size:14pt;margin-top:3mm">Mis veel?</b><i></i><i></i><div class="ck"><span>on</span><span>ei ole</span></div></div></div></div>`;
@@ -201,7 +208,7 @@ function childPage(program, lesson) {
 // ───────────── teacher sheet (2 × A4) + kit ─────────────
 const TEACHER_CSS = `${BASE}
 @page { size: A4; margin: 0; }
-.t { width: 210mm; height: 297mm; padding: 7mm 8mm 6mm; display: flex; flex-direction: column; gap: 1.8mm; font-size: 8.6pt; line-height: 1.26; }
+.t { width: 210mm; height: 297mm; padding: 7mm 8mm 6mm; display: flex; flex-direction: column; gap: 1.6mm; font-size: 8.1pt; line-height: 1.2; }
 .t > * { flex-shrink: 0; }
 .t .top { display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 0.9mm solid #1E1E1E; padding-bottom: 1.4mm; }
 .t .top h1 { margin: 0; font-size: 16pt; line-height: 1.05; }
@@ -221,8 +228,8 @@ const TEACHER_CSS = `${BASE}
 .lines { display: flex; gap: 2mm; align-items: flex-end; } .lines i { flex: 1; border-bottom: 0.3mm solid #1E1E1E; height: 3.6mm; }
 table.run { width: 100%; border-collapse: collapse; table-layout: fixed; }
 table.run th { background: #1E1E1E; color: #fff; text-align: left; padding: 0.8mm 1.3mm; font-size: 7.2pt; font-weight: 700; }
-table.run td { border-bottom: 0.25mm solid #BBB; padding: 0.9mm 1.3mm; vertical-align: top; }
-table.run col.k { width: 20mm; } table.run col.w { width: 75mm; } table.run col.e { width: 15mm; }
+table.run td { border-bottom: 0.25mm solid #BBB; padding: 0.7mm 1.3mm; vertical-align: top; }
+table.run col.k { width: 19mm; } table.run col.w { width: 84mm; } table.run col.e { width: 13mm; }
 table.run td.k { white-space: nowrap; font-weight: 700; }
 table.run td.k small { display: block; font-weight: 400; color: #555; }
 table.run td.w .nm { font-weight: 700; }
@@ -233,6 +240,9 @@ table.run td.s div { margin-bottom: 0.3mm; }
 tr.part td { background: #E4EEFF; font-weight: 700; font-size: 8.4pt; border-bottom: 0.4mm solid #1E1E1E; }
 tr.buf td { background: #FAFAFA; }
 tr.snack td { background: #F1F1F1; }
+table.run td.s .fit { font-size: 7.1pt; color: #1d4fa8; margin-top: 0.3mm; line-height: 1.18; }
+table.run td.w .g.wv { border-color: #1E1E1E; color: #1E1E1E; }
+table.run td.w .ask { margin-top: 0.4mm; font-size: 8.4pt; } table.run td.w .ask span { font-weight: 700; }
 tr.if td { border-bottom: 0.4mm solid #1E1E1E; font-size: 8pt; }
 tr.if b { color: #1d4fa8; }
 .ft { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.8mm; margin-top: auto; }
@@ -259,12 +269,15 @@ function teacherPages(program, lesson) {
   const plan = clockPlan(lesson);
   const seg = (kind) => plan.filter((p) => p.kind === kind);
   const span = (kind) => { const s = seg(kind); return `${s[0].from}–${s[s.length - 1].to}`; };
-  const row = (p) => `<tr><td class="k">${p.from}–${p.to}<small>${p.min} min</small></td><td class="w"><span class="nm">${esc(p.step.name)}</span>${p.step.bank ? ` <small style="color:#888">#${p.step.bank}</small>` : ''}${groupTag(p.step.group)}<div>${esc(p.step.do)}</div></td><td class="e">${whereCell(p.step)}</td><td class="s">${sayCell(p.step.say)}</td></tr>`;
+  const fitLine = (s) => (s.fit ? `<div class="fit"><b>Вмещает:</b> ${esc(s.fit.cap)}. <b>Больше:</b> ${esc(s.fit.big)}</div>` : '');
+  const waveTag = (s) => (s.wave ? `<span class="g wv">${esc(WAVE_AT)} руки · речь не обязательна</span>` : '');
+  const row = (p) => `<tr><td class="k">${p.from}–${p.to}<small>${p.min} min</small></td><td class="w"><span class="nm">${esc(p.step.name)}</span>${p.step.bank ? ` <small style="color:#888">#${p.step.bank}</small>` : ''}${groupTag(p.step.group)}${waveTag(p.step)}<div>${esc(p.step.do)}</div></td><td class="e">${whereCell(p.step)}</td><td class="s">${sayCell(p.step.say)}${fitLine(p.step)}</td></tr>`;
   const ifRow = (x) => `<tr class="if"><td class="k">±</td><td colspan="3"><b>Kui aega jääb:</b> ${esc(x.more)}<br><b>Kui aega ei jätku:</b> ${esc(x.less)}</td></tr>`;
-  const buf = (kind, label) => { const p = seg(kind)[0]; const s = p.step; return `<tr class="${kind === 'snack' ? 'snack' : 'buf'}"><td class="k">${p.from}–${p.to}<small>${p.min} min</small></td><td class="w"><span class="nm">${label}</span><div>${esc(s.do)}</div></td><td class="e">${s.screen ? `ekraan ${s.screen}` : '—'}</td><td class="s">${sayCell(s.say)}</td></tr>`; };
+  const askLine = (s) => (s.ask ? `<div class="ask"><b>Просьба каждого:</b> <span lang="et">${esc(s.ask[0])}</span> — ${esc(s.ask[1])}</div>` : '');
+  const buf = (kind, label) => { const p = seg(kind)[0]; const s = p.step; return `<tr class="${kind === 'snack' ? 'snack' : 'buf'}"><td class="k">${p.from}–${p.to}<small>${p.min} min</small></td><td class="w"><span class="nm">${label}</span><div>${esc(s.do)}</div>${askLine(s)}</td><td class="e">${s.screen ? `ekraan ${s.screen}` : '—'}</td><td class="s">${sayCell(s.say)}</td></tr>`; };
   const TH = '<colgroup><col class="k"><col class="w"><col class="e"><col class="s"></colgroup><tr><th>Kell · мин</th><th>Что делаем (как стоят дети)</th><th>Экран · лист</th><th>Говорим: ET — RU</th></tr>';
   const head = (side) => `<div class="top"><div><div class="badge">Õpetaja leht · ${esc(program.group)} · ${esc(lesson.id)} · детям не раздавать</div><h1>${esc(lesson.title)} <span>· ${esc(lesson.ru)}</span></h1></div><div class="meta">${esc(lesson.date)} · ${esc(lesson.form)}<br>сторона ${side} из 2</div></div>`;
-  const tl = (now) => `<div class="tl">${[['arrival', 'Tulek', ''], ['part1', '1. osa', 'p'], ['snack', 'Söögipaus', 's'], ['part2', '2. osa', 'p'], ['goodbye', 'Head aega', '']].map(([k, label, cls]) => { const s = seg(k); const min = s.reduce((n, x) => n + x.min, 0); return `<div class="${cls}${now.includes(k) ? ' now' : ''}" style="flex:${Math.max(min, 17)}"><b>${label}</b>${span(k)} · ${min} min</div>`; }).join('')}</div>`;
+  const tl = (now) => `<div class="tl">${[['arrival', 'Tulek', ''], ['part1', '1. osa', 'p'], ['snack', 'Söögipaus', 's'], ['part2', '2. osa', 'p'], ['goodbye', 'Head aega', '']].map(([k, label, cls]) => { const s = seg(k); const min = s.reduce((n, x) => n + x.min, 0); return `<div class="${cls}${now.includes(k) ? ' now' : ''}" style="flex:${Math.max(min, 21)}"><b>${label}</b>${span(k)} · ${min} min</div>`; }).join('')}</div>`;
   const goals = program.young
     ? `<p><b>5–6 лет:</b> ${esc(lesson.targets.young.replace(/^5–6 лет — /, ''))}</p><p><b>7–8 лет:</b> ${esc(lesson.targets.old.replace(/^7–8 лет — /, ''))}</p>`
     : `<p>${esc(lesson.can)}</p>`;
@@ -295,7 +308,7 @@ function teacherPages(program, lesson) {
     <div class="bx"><h3>Домой</h3>${esc(lesson.home)} Уголок «Kodus räägi» — на листе ребёнка.</div>
     <div class="bx"><h3>После занятия · 3 мин</h3>Дети недели: 1 понимает · 2 отвечает с опорой · 3 говорит сам + одна фраза ребёнка дословно.<div class="lines"><i></i></div><div class="lines"><i></i></div></div>
   </div>
-  <div class="tfoot"><span>KeeleSepp lastele · räägime! · ${esc(lesson.id)}</span><span>Astra: pending</span></div>
+  <div class="tfoot"><span>KeeleSepp lastele · räägime! · ${esc(lesson.id)}</span><span>Astra 20.12 · правки внесены</span></div>
 </section>`;
   return page1 + page2 + lesson.kit.map((k) => kitPage(program, lesson, k)).join('');
 }
@@ -303,7 +316,7 @@ function teacherPages(program, lesson) {
 function kitPage(program, lesson, k) {
   const body = k.ab
     ? `<div class="ab">${['A', 'B'].map((side) => { const [who, plan] = k.ab[side]; const days = k.ab.days; return `<div><h2>${side} · Sina oled ${esc(who)}</h2><div style="font-size:10pt;margin-bottom:2mm">Ära näita oma kaarti! Paariline küsib: <b>„Mis tunnid sul esmaspäeval on?”</b> — vasta kaardi järgi.</div><table><tr><th></th><th>1. tund</th><th>2. tund</th><th>3. tund</th></tr>${days.map((d, i) => `<tr><th>${esc(d)}</th>${plan[i].map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table><div style="font-size:10pt">Paarilise tunnid kirjuta oma lehele (ülesanne 3). Lõpus: <b>„Mis tunnid on teil mõlemal esmaspäeval?”</b></div></div>`; }).join('')}</div>`
-    : `<div class="cards" style="grid-template-columns: repeat(${k.cols}, 1fr)">${k.cards.map((c) => `<div><img src="${src(c.img)}" alt=""><span>${esc(c.say)}</span></div>`).join('')}</div>`;
+    : `<div class="cards" style="grid-template-columns: repeat(${k.cols}, 1fr)">${k.cards.map((c) => `<div style="position:relative">${c.set ? `<b style="position:absolute;top:2mm;left:3mm;font-size:11pt;color:#1d4fa8">${esc(c.set)}</b>` : ''}<img src="${src(c.img)}" alt=""><span>${esc(c.say)}</span></div>`).join('')}</div>`;
   return `<section class="page kit"><div><div style="font-size:8pt;font-weight:700;color:#1d4fa8;letter-spacing:.5pt;text-transform:uppercase">Komplekt · ${esc(program.group)} · ${esc(lesson.id)} · ${esc(lesson.date)}</div><h1>${esc(k.title)}</h1><div class="how">${esc(k.how)}</div></div>${body}</section>`;
 }
 
@@ -335,7 +348,9 @@ const SCREEN_CSS = `${BASE}
 .sp .ic img { width: 17mm; }
 .sp .ic.x:after { content: ""; position: absolute; left: 1mm; right: 1mm; top: 50%; border-top: 1mm solid #1E1E1E; transform: rotate(-35deg); }
 .sd { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4mm; font-size: 30pt; padding-left: 8mm; }
-.sd div { display: flex; gap: 5mm; } .sd b { width: 12mm; color: #1d4fa8; }
+.sd div { display: flex; gap: 5mm; } .sd b { width: 12mm; color: #1d4fa8; flex: none; }
+.sdb { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; } .sdb .sd { font-size: 26pt; padding-left: 0; border: 0.6mm solid #1E1E1E; border-radius: 5mm; padding: 4mm 5mm; justify-content: flex-start; gap: 3mm; }
+.sdb .bl { background: #1E1E1E; color: #fff; border-radius: 3mm; padding: 1mm 4mm; font-weight: 700; align-self: flex-start; font-size: 18pt; }
 .st { flex: 1; display: flex; align-items: center; justify-content: center; }
 .st table { border-collapse: collapse; font-size: 28pt; } .st td, .st th { border: 0.5mm solid #1E1E1E; padding: 2.5mm 10mm; } .st th { background: #E4EEFF; }
 .sw { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; align-content: center; }
@@ -355,7 +370,8 @@ function screenPage(program, lesson, s, idx) {
   }
   if (s.kind === 'questions') body = `<div class="sq">${s.items.map((q) => `<div>${esc(q)}</div>`).join('')}${s.answers ? `<div class="ans">${s.answers.map(esc).join('<br>')}</div>` : ''}</div>`;
   if (s.kind === 'plan') body = `<div class="sp">${s.items.map((r) => `<div class="r"><div class="ic${r.cross ? ' x' : ''}">${r.img ? `<img src="${src(r.img)}" alt="">` : (r.n || '→')}</div>${esc(r.text)}</div>`).join('')}</div>`;
-  if (s.kind === 'dialog') body = `<div class="sd">${s.lines.map(([w, t]) => `<div><b>${w}</b>${esc(t)}</div>`).join('')}</div>`;
+  if (s.kind === 'dialog' && s.branches) body = `<div class="sdb">${s.branches.map((br, i) => `<div class="sd"><div class="bl">${i + 1} · ${esc(br.label)}</div>${br.lines.map(([w, t]) => `<div><b>${w}</b>${esc(t)}</div>`).join('')}</div>`).join('')}</div>`;
+  else if (s.kind === 'dialog') body = `<div class="sd">${s.lines.map(([w, t]) => `<div><b>${w}</b>${esc(t)}</div>`).join('')}</div>`;
   if (s.kind === 'table') body = `<div class="st"><table><tr>${s.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${s.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
   if (s.kind === 'words') body = `<div class="sw" style="grid-template-columns: repeat(${s.numbered ? 3 : 4}, 1fr)">${s.items.map((w, i) => `<div>${s.numbered ? `<b style="color:#5B93EE;margin-right:4mm">${i + 1}</b>` : ''}${esc(w)}</div>`).join('')}</div>`;
   return `<section class="page scr"><div class="hd"><span><b>Ekraan ${esc(s.id)}</b> · ${esc(program.group)} · ${esc(lesson.date)} · ${esc(lesson.title)}</span><span>KeeleSepp lastele</span></div><h1>${esc(s.title)}</h1><div class="body">${body}</div></section>`;

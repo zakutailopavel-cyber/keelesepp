@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GROUPS, PICTURE_BRIEFS, SLOT, SLOT_TOTAL, SPEAKING_PROGRAMS, clockPlan, partMinutes, toRun } from './jan2027.js';
+import { GROUPS, PICTURE_BRIEFS, SLOT, SLOT_TOTAL, SPEAKING_PROGRAMS, WAVE_AT, clockPlan, partMinutes, toRun } from './jan2027.js';
 import { teacherRun, partMinutes as enginePartMinutes } from '../teacherSheet.js';
 
 const PUBLIC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../../../../public');
@@ -102,5 +102,49 @@ describe('kids speaking programme, January 2027 (ks58, ks811)', () => {
       expect(enginePartMinutes(run.part1), lesson.id).toBe(45);
       expect(enginePartMinutes(run.part2), lesson.id).toBe(45);
     });
+  });
+  it('Astra 20.12: obligatory speech before 10:47 — the one step running at 10:47 is the hand-washing wave', () => {
+    const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+    lessons.forEach(({ lesson }) => {
+      const at = toMin(WAVE_AT);
+      const p1 = clockPlan(lesson).filter((p) => p.kind === 'part1');
+      const running = p1.filter((p) => toMin(p.from) <= at && at < toMin(p.to));
+      expect(running.length, lesson.id).toBe(1);
+      expect(running[0].step.wave, `${lesson.id} ${running[0].step.name}`).toBe(true);
+      expect(steps(lesson).filter((s) => s.wave).length, lesson.id).toBe(1);
+    });
+  });
+
+  it('Astra 20.12: every turn-taking / performance step says how many children it holds and what to do with a big group', () => {
+    const turnTaking = (s) => [13, 24, 25, 30, 32, 33].includes(s.bank) || /^Lõpp|^Teeme ise|^Telefonis|^Kool tagurpidi|^Reportaaž|^Memo|pood$/.test(s.name);
+    lessons.forEach(({ lesson }) => {
+      const tt = steps(lesson).filter(turnTaking);
+      expect(tt.length, lesson.id).toBeGreaterThan(2);
+      tt.forEach((s) => expect(Boolean(s.fit?.cap && s.fit?.big), `${lesson.id} ${s.name}`).toBe(true));
+    });
+  });
+
+  it('Astra 20.12: at the snack every child makes one request on the topic of the day', () => {
+    lessons.forEach(({ lesson }) => {
+      const [et, ru] = lesson.snack.ask || [];
+      expect(Boolean(et && ru), lesson.id).toBe(true);
+    });
+  });
+
+  it('Astra 20.12 Estonian: 24.01 (5–8) has one „klots” only; 17.01 (8–11) asks full „Kas sa …?” questions and the call has two branches', () => {
+    const [, ks58b, ks58c] = SPEAKING_PROGRAMS[0].lessons;
+    const [ks811a, ks811b] = SPEAKING_PROGRAMS[1].lessons;
+    expect(JSON.stringify(ks58c)).not.toMatch(/klotsid|klotse|blocks\.svg/);
+    expect(JSON.stringify(ks58c)).toMatch(/klots\.svg/);
+    const find = ks811b.child.sections.find((s) => s.type === 'find');
+    expect(find.rows).toHaveLength(6);
+    find.rows.forEach(([, q]) => expect(q).toMatch(/^Kas sa .+\?$/));
+    const dialog = ks811b.child.sections.flatMap((s) => (s.type === 'row' ? s.items : [s])).find((s) => s.type === 'dialog');
+    expect(dialog.branches.map((b) => b.label)).toEqual(['Jah', 'Ei']);
+    expect(ks811b.screens.find((s) => s.id === 'E2').branches).toBe(dialog.branches);
+    // 10.01 (8–11): singular „sõber” in the word bank, neutral word order in the retelling
+    expect(JSON.stringify(ks811a)).not.toMatch(/sõbrad|Vaheajal ta käis/);
+    // 17.01 (5–8): the 16 details are split 8 + 8 between the two „Teeme ise” stages
+    expect(ks58b.prepare.make).toMatch(/I = .*\(8\); II = .*\(8\)/);
   });
 });
