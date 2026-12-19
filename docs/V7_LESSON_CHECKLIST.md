@@ -23,7 +23,7 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
    teist kanalit (SMS / e-post) ja vahelejäänud tundi kuni järgmise kaitseni.
 3a. **Meenutamise küsimus küsib ainult fakti, mis õpilase loos kindlasti on** (viga 009, 011, 015). Kui fakt võis tekkida
    ainult küsimise peale (partneri kaart), on see eelmise tunni ribal või `nolesson` plokis.
-4. ✅ **Otsus lahkub paberil.** Otsusta lõpus riba `NNN_p_carry` „Minu otsus → järgmine tund” (pärast paaritööd ja uudist).
+4. ✅ **Otsus lahkub paberil.** Otsusta lõpus riba `NNN_p_carry` „Minu otsus → järgmine tund” (pärast paaritööd ja uudist). Riba on Otsusta **viimane ülesanne**: analüüs, uus olukord ja lõplikud tingimused tulevad enne riba, pärast riba ainult „Kontrolli end” (masin: „V7 order”). Riba vihje viitab ülesandele samal lehel, mitte teisele lehele.
    Kui otsus valmib alles kodus, ütle ribal, mida pärast kodutööd lisada.
 4a. **Riba ja `nolesson` kannavad kaardi B fakti.** Kui järgmine tund vajab fakti, mida õpilane sai ainult küsides
    (kaart B), on ribal selle jaoks eraldi väli („Mida sain Tiinalt teada?”) ja järgmise tunni `nolesson` annab sama
@@ -34,6 +34,8 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
 ## Info ja võti
 
 6. ✅ **Uudis ei tule enne aega.** Twist ei ole esimesel lehel ega enne paaritööd. Uut infot ei avalda ka kaardid,
+   pealkirjad, fotoallkirjad, kriteeriumid ega võtme read, mida õpilane näeb enne uudist. Ka **Märka ja Reegli näitelaused** ei
+   kasuta kaardi B ega uudise fakte (viga 033, 035 — `V7_LESSONS_LEARNED.md` 30). Repliik, mida partner ütleb
    pealkirjad, fotoallkirjad, kriteeriumid ega võtme read, mida õpilane näeb enne uudist. Ka `decision` variandid (nt kaardi B vabad ajad, uudise pakkumine) ja uudise pealkiri (`twist.title` trükib kohe) on neutraalsed: „Uudis! Uus sõnum.”, „Uus võimalus (kirjuta, kes)” (LESSONS_LEARNED 30). Repliik, mida partner ütleb
    ootamatult, on ainult partneri kaardil või õpetaja märkuses.
    Ka `decision`-i variandid, `instruction`, `reasonPrompt` ja kriteeriumid on lehel nähtavad enne uudise avamist: nimeta
