@@ -82,6 +82,8 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
 17. **Avasta algus:** enne esimest allikat on lühike juhis õpilase keeles (kellele ja miks). Avastamisega tunnis algab
     vaatlusküsimusega, mis reeglit ette ei ütle.
 
+18. **Abi ei anna vastust ega vale skeemi.** `calc` Abi näide arvutab veergu, mida ülesanne ei küsi (või näitab ainult valemit); Märka pealkiri ja read ei sisalda teise grammatikateema vorme (nt -takse rõhu teemas), sest mootor lisab nende järgi skeemi (LESSONS_LEARNED 37–38).
+
 ## Enne retsensiooni (kohustuslik, omanik 2026-12-17)
 
 - **Ekraanipildid igast lehest** (discover / practice / transfer) kolmes vaates: ekraan 1000 px (õpetaja), telefon 390 px

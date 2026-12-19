@@ -224,7 +224,7 @@ const calc1 = purpose(block('021_p_calc', 'calc', 'blue', 'g_use', {
   ],
   unit: '€',
 }), 'Õpilane muudab väsimuse rahaks — see on argument, mida juhatus kuulab.');
-const calcHelp1 = help('021_p_calchelp', [`Artikli 3. lõik: üks haiguspäev maksab umbes ${SICK_COST} €.`, `Näide: ${CALC_MONTHS[0].ot} × ${OT_RATE} = ${costOf('otCost', CALC_MONTHS[0].label)}.`, 'Liida pärast kuu kaks summat kokku: nii palju maksab väsimus ühes kuus.']);
+const calcHelp1 = help('021_p_calchelp', [`Artikli 3. lõik: üks haiguspäev maksab umbes ${SICK_COST} €.`, `Näide oktoobri kohta: ${WINTER[0].ot} × ${OT_RATE} = ${sum(WINTER[0].ot * OT_RATE)}.`, 'Liida pärast kuu kaks summat kokku: nii palju maksab väsimus ühes kuus.']);
 const hr1 = stage(purpose(teach(block('021_p_hr', 'infogap', 'white', 'g_use', {
   title: 'Helista personaliosakonda.',
   instruction: 'Õpetaja annab ühele teist personalispetsialisti kaardi B. Ära näita oma kaarti. Individuaaltunnis on personalispetsialist õpetaja. Seejärel vahetage rollid.',
@@ -361,7 +361,7 @@ const mari2 = block('022_d_mari', 'chat', 'white', 'g_read', {
 }, 'half');
 const pros2 = purpose(teach(B.planning('022_d_pros', 'Poolt ja vastu.',
   'Arutage paaris või õpetajaga iga võimalust: mis on hea, mis on risk? Kasuta artiklit ja Mari sõnumit. Siis kirjuta.',
-  ['A: hea … / risk …', 'B: hea … / risk …', 'C: hea … / risk …', 'Mida pean finantsjuhilt küsima?'], 2),
+  ['A · Mis on hea?', 'A · Mis on risk?', 'B · Mis on hea?', 'B · Mis on risk?', 'C · Mis on hea?', 'C · Mis on risk?', 'Mida pean finantsjuhilt küsima?'], 1),
 'Один на один: обсуждаете вы. Сильный ответ: A — надолго, но медленно; B — быстро, но дорого и после договора всё вернётся (Мари); C — бесплатно, но Кристи оптимистичнее статьи (половина против трети). Вопрос финансисту: сколько длится наём, когда придёт агентство.'),
 'Õpilane kaalub iga võimalust kahest allikast — see on tema ettepaneku põhjendus.');
 const help2 = help('022_d_help', ['Mida ütleb artikkel uue inimese palkamise kohta? Kui kiire see on?', 'Mis juhtus apteegis pärast kolme kuud?', 'Artikli IT-firma: kolmandiku võrra vähem. Kristi hinnang C kohta: kui palju vähem?']);
@@ -532,7 +532,7 @@ const radio3 = purpose(teach(B.examListen('023_d_radio', 'Kuulamine: raadio „R
 ], 'g_read', 2), 'Один на один: первый раз ученик слушает, второй — отмечает и проверяет. Потом спросите: «Mida ütleb arst juhile, kes arvab, et talvel on alati raske?» — это ответ на новость урока 21.'),
 'Harno L2: intervjuu kaks korda, viis valikküsimust — õpilane saab eksperdi argumendid oma sõnavõtuks.');
 const notice3 = block('023_d_notice', 'notice', 'white', 'g_notice', {
-  title: 'Mida rõhutatakse?',
+  title: 'Leia rõhk.',
   lines: [
     '1) Probleem on ületunnid. — **Just** ületunnid on probleem.',
     '2) Meil on puudu aega, mitte raha. — **Mitte** raha, **vaid** aeg on meil puudu.',
@@ -1082,7 +1082,7 @@ export const LESSONS = {
     teacherPage: TEACHER_PAGE_5,
     discover: [stage(recall5, 1, 7, 'Meenuta'), missed5, stage(goal5, 2, 15, 'Avasta'), kristi5, stats5, card5, plan5, help5, stage(notice5, 3, 8, 'Märka'), rule5],
     practice: [try5, talk5, talkRec5, twist5, keep5, analyse5, carry5, crit5],
-    transfer: [essay5, speak5, read5, listen5, module5, questions5, vocab5, harjuta('025_t_harjuta', 'kogu mooduli sõnajärg, rõhk ja sidusvahendid'), desk5],
+    transfer: [speak5, read5, listen5, essay5, module5, questions5, vocab5, harjuta('025_t_harjuta', 'kogu mooduli sõnajärg, rõhk ja sidusvahendid'), desk5],
   },
 };
 

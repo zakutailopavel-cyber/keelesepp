@@ -51,6 +51,8 @@ võtme järgi kirjeldatud stsenaariumiga; **avatud** = süsteem ei kaitse veel.
 | 36 | **V7 väravad ainult b1v7-le** — b2v7 moodulid läksid kontrollita (b2v7 m3 taotlus) | — | `course.test.js` „V7 gates cover every V7 course” (b1v7 + b2v7, kursuse esimene tund vabastatud) | masin |
 | 34 | **Otsuse riba oli Otsusta keskel** (b1v7-001 pilootunnis: riba enne „Analüüsi”, „Uus olukord” ja „Minu kolm tingimust”, vihje saatis lehele „Kodus”; b2v7 001–005, 011–015: riba enne analüüsi ja uut olukorda) | 4 | `course.test.js` „V7 order”: pärast `_p_carry` tuleb ainult `_p_criteria` (kõik V7 kursused) | masin |
 | 34 | **Kaardi B fakt Märka või Reegli näitelauses** (b1v7 033_d_notice „Kadri … Põltsamaal pool tundi”, 035_d_notice / 035_d_rule „Anu on laadal müümas, kell 13 bussijaamas” — Vali lehel enne kõnet) | 6 (ka Märka ja Reegel) | käsi: retsensendi palves „võrdle Märka ja Reegli lauseid kaardi B ja uudise faktidega”; `course.test.js` kontrollib ainult `roleA` numbreid (üldosa, muudab UI agent) | käsi |
+| 37 | **Arvutuse Abi näide andis lahtri vastuse** (b2v7 021_p_calchelp WIP: „Näide: 140 × 18 = 2520” = novembri vastus samas `calc` plokis) | 18 (CHECKLIST) | käsi: Abi näide on veerul/kuul, mida `calc` ei küsi (021: oktoober), või ainult valem | käsi |
+| 38 | **Märka pealkiri käivitas vale grammatikaskeemi** (b2v7 023_d_notice „Mida rõhutatakse?” — sõna -takse tõttu tuli rõhu teemale skeem „Umbisikuline tegumood”, telefonis 10 px) | 18 (CHECKLIST) | `review.mjs` `smallText` leidis; Märka pealkirjas ja ridades ei ole teise grammatikateema vorme, mida pole vaja (023: „Leia rõhk.”) | masin (osaliselt) + käsi |
 
 ## Protsess (iga uus vea liik)
 
