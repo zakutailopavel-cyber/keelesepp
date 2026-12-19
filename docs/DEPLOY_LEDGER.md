@@ -63,7 +63,7 @@ Full deploy of all functions 2026-11-09 15:39 from main **(inferred)** `a80a749`
 
 | Function | Last deployed | Commit |
 | --- | --- | --- |
-| learnerEmailsTick | 2026-12-19 21:30 UTC | `b3dabaa` (#1841 announcement e-mail may carry its own text from `announcementEmails/<id>`). From the PR branch merged with `origin/main`, „Deploy complete”. |
+| learnerEmailsTick | 2026-12-19 20:55 UTC | `b3dabaa` (#1841 announcement e-mail may carry its own text from `announcementEmails/<id>`). From the PR branch merged with `origin/main`, „Deploy complete”. |
 | syncStaffUidsFromStudent, syncStaffUidsFromUser | 2026-12-18 20:50 UTC | `7ca0c09` (#1819 new triggers keeping `users.staffUids` in sync with the cards). From the PR branch merged with `origin/main`, „Deploy complete”. |
 | handoverClipApi | 2026-12-18 UTC | `be50cd6` (#1818 new function: the learner's last ~20 s of speech for the handover card; admin + the card's teachers, the substitute only while the confirmed card is theirs; streamed, no rule change; owner's „Может слушать” 2026-12-18). From the PR branch up to date with `origin/main`, „Deploy complete”. |
 | financeApi | 2026-12-18 16:10 UTC | `39398cd` (main after #1812 #1814; runtime same as before, only `functions/package.json` test script and two emulator tests changed — redeployed so the release gate matches main). Fresh `origin/main`, „Deploy complete”. |
