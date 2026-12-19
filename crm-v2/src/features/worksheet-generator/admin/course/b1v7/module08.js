@@ -503,7 +503,7 @@ const KADRI_38 = 'Tšau! Minu naaber remontis eelmisel aastal vannituba. Alguses
 
 const recall38 = purpose(B.planning('038_d_recall', 'Minu hääl.',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega.',
-  ['Kuidas ma hääletasin ja palju maksan?', 'Mida ma Helgile soovitasin? Alusta: Margus ütles, et …', 'Mis jäi lahtiseks?'], 1),
+  ['Kuidas ma hääletasin ja palju maksan?', 'Mida ma Helgile soovitasin? (Ma soovitasin, et … · Margus ütles, et …)', 'Mis jäi lahtiseks?'], 1),
   'Tunni 37 otsus ja kaudne kõne on soojendus.');
 const missed38 = missed('038', 37, `Näide: hääletasin poolt ja maksan osadena, ${euro(byBranch(ROWS37, 'month', { scenario: 'poolt' }).O)} kuus. Margus ütles, et kui enamus on poolt, maksavad kõik. Helgile ütlesin, et ka tema võib maksta osadena.`);
 const goal38 = block('038_d_goal', 'text', 'white', '', {
