@@ -44,6 +44,13 @@ import { B, teach } from '../blocks.js';
 import { sum, euro, days, estDate, branchTable, byBranch } from '../v7Keys.js';
 
 const purpose = (b, text) => ({ ...b, data: { ...b.data, purpose: String(text || '').trim() } });
+// the right option (marked * by B.choice / B.examListen) stands where `places` says, so the key is not always one letter
+const placeRight = (b, places) => ({ ...b, opts: { ...(b.opts || {}), keepOrder: true }, data: { ...b.data,
+  questions: b.data.questions.map((q, i) => {
+    const [right, ...wrong] = String(q.options).split('\n');
+    wrong.splice(places[i % places.length], 0, right);
+    return { ...q, options: wrong.join('\n') };
+  }) } });
 const block = (id, type, tone, goal, data, width = 'full') => ({ id, type, width, span: width === 'full' ? 12 : 6, tone, goal, data });
 const TITLE_FIELD = { text: 'heading' };
 function stage(b, n, minutes, name, final = '') {
@@ -184,13 +191,13 @@ const LISTEN_26 = [
   'Tiiu: Tere, kallid! Mina olen Tiiu ja see on minu hommikurutiin. Kõigepealt klaas sooja vett, siis kümme minutit joogat ja siis minu lemmik — Kaitse pluss shot. Ma ei ole sel talvel kordagi haige olnud! Koodiga TIIU10 saate e-poest kümme protsenti soodsamalt. Kirjutage kommentaaridesse, milline on teie hommikurutiin. Parimale kommentaarile saadan kingituseks kasti shotte. Kallistused ja ilusat päeva!',
   'Kalle: Minu arvates on superfood lihtsalt kallis mood. Inimesed maksavad ilusa pakendi eest. Marjapulber maksab kümme korda rohkem kui külmutatud mustikad.\nAnne: Hinna osas olen sinuga nõus. Aga mõnele inimesele aitab see harjumust muuta. Kui oled pulbri eest maksnud, siis sa ka sööd seda.\nKalle: Võib-olla. Aga siis on asi harjumuses, mitte pulbris.\nAnne: Selles oleme nõus. Ja harjumuse jaoks ei pea alati kõige kallimat purki ostma.',
 ];
-const radioBase1 = B.examListen('026_d_radio', 'Kuulamine: viis lühikest lõiku raadiost ja internetist.', 'Loe iga kord küsimus ja vastusevariandid läbi. Kuula lõiku üks kord, nagu eksamil, ja vali õige vastus.', 'choice', LISTEN_26.join('\n'), [
+const radioBase1 = placeRight(B.examListen('026_d_radio', 'Kuulamine: viis lühikest lõiku raadiost ja internetist.', 'Loe iga kord küsimus ja vastusevariandid läbi. Kuula lõiku üks kord, nagu eksamil, ja vali õige vastus.', 'choice', LISTEN_26.join('\n'), [
   ['Kui kaua soovitab reklaam jooki juua?', 'kakskümmend päeva järjest', 'üks nädal iga päev', 'ainult haiguse ajal'],
   ['Mis oli ameti järgi kõige sagedasem viga?', 'lubadus, et toode ravib või ennetab haigusi', 'liiga kõrge hind', 'puuduv koostis pakendil'],
   ['Mida soovitab perearst küsida?', 'kellel, kui paljudel ja millega võrreldes mõju uuriti', 'kus toodet kõige odavamalt müüakse', 'kas toode on looduslik'],
   ['Mis näitab, et Tiiu postitus võib olla reklaam?', 'tal on sooduskood', 'ta joob hommikul vett', 'ta teeb joogat'],
   ['Milles Kalle ja Anne on nõus?', 'et marjapulber on kallis ja tähtis on harjumus', 'et pulber ravib haigusi', 'et harjumus ei ole tähtis'],
-], 'g_read', 1);
+], 'g_read', 1), [2, 0, 1, 0, 2]);
 const radio1 = purpose(teach({ ...radioBase1, data: { ...radioBase1.data, lockPlays: true, questions: radioBase1.data.questions.map((q, i) => ({ ...q, script: LISTEN_26[i] })) } },
   'Один на один: каждый фрагмент — один раз, перед ним 10 секунд на вопрос. Фрагмент 1 даёт длину курса (20 дней) — она нужна в расчёте; фрагмент 3 — три вопроса к любому исследованию, они нужны в таблице.'),
 'Harno L1: viis lühikest lõiku üks kord — kuuri pikkus läheb arvutusse, perearsti kolm küsimust tabelisse.');
@@ -237,7 +244,7 @@ const calc1 = purpose(block('026_p_calc', 'calc', 'blue', 'g_use', {
   columns: [`Tervisenädal`, 'Kuur raadio järgi'],
   rows: [
     { label: 'Inimesi', values: [STAFF, STAFF], unit: '' },
-    { label: 'Hind ühe pudeli eest, €', values: [SHOT, SHOT], unit: '' },
+    { label: 'Hind ühe pudeli eest', values: [SHOT, SHOT], unit: '€' },
   ],
   ask: [
     { key: 'days', label: 'Päevi', answers: [shotBy('days').week, shotBy('days').kuur], unit: '' },
@@ -386,7 +393,7 @@ const article2 = block('027_d_article', 'text', 'white', '', {
   heading: 'Kas toit võib lubada tervist? (ajaleheartikkel)',
   text: [...ARTICLE_27, `*${NOTE}*`].join('\n\n'),
 });
-const read2 = purpose(teach(B.choice('027_d_read', 'Vali õige vastus.', 'Loe artiklit. Vali igale küsimusele õige vastus. Tee üksi umbes 12 minutit.', [
+const read2 = purpose(teach(placeRight(B.choice('027_d_read', 'Vali õige vastus.', 'Loe artiklit. Vali igale küsimusele õige vastus. Tee üksi umbes 12 minutit.', [
   ['Mida artikkel tahab teada saada?', 'kas tervisetooted teevad inimesed tervemaks', 'milline shot on kõige odavam', 'kui palju pered toidule kulutavad'],
   ['Mis on Orgi sõnul usaldusväärse uuringu tunnus?', 'osalejad jagatakse juhuslikult ja üks rühm saab platseebot', 'uuringus on palju rahulolevaid kliente', 'uuringu teeb toote tootja'],
   ['Mida näitas ülikooli uuring?', 'rühmade vahe oli väga väike', 'ingver vähendas haiguspäevi poole võrra', 'ingver oli kahjulik'],
@@ -394,7 +401,7 @@ const read2 = purpose(teach(B.choice('027_d_read', 'Vali õige vastus.', 'Loe ar
   ['Millal võib Tamme sõnul kirjutada, et C-vitamiin aitab kaasa immuunsüsteemi talitlusele?', 'kui joogis on piisavalt C-vitamiini', 'alati, kui toode on looduslik', 'kui toode ravib külmetust'],
   ['Miks on märkimata mõjuturundus probleem?', 'lugeja usaldab soovitust rohkem, kui peaks', 'see on firmale liiga kallis', 'mõjurid ei tunne toodet'],
   ['Mida soovitavad kõik kolm asjatundjat?', 'lugeda väikest kirja', 'mitte kunagi shotte osta', 'kaevata iga reklaami peale'],
-]), 'Один на один: ученик работает сам 12 минут (Harno R1, 7 вопросов по 3 варианта). Потом спросите: «Kes artiklis on reklaami poolt ja kes vastu?» — разные точки зрения — суть R1.'),
+]), [1, 0, 2, 2, 0, 1, 0]), 'Один на один: ученик работает сам 12 минут (Harno R1, 7 вопросов по 3 варианта). Потом спросите: «Kes artiklis on reklaami poolt ja kes vastu?» — разные точки зрения — суть R1.'),
 'Harno R1: probleemartikkel eri vaatenurkadega — artikli kriteeriumid (platseebo, juhuslik jaotus) lähevad kokkuvõtte kontrolli.');
 const gaps2 = purpose(teach(B.planning('027_d_gaps', 'Mida kokkuvõte ei ütle?',
   `Arutage paaris või õpetajaga: mida on artikli järgi ${FIRM} kokkuvõttes puudu? Siis kirjuta.`,
@@ -641,7 +648,7 @@ const calc3 = purpose(block('028_p_calc', 'calc', 'blue', 'g_use', {
   instruction: `Arvuta pakkumiste järgi iga variandi hind ${STAFF} töötajale ja inimese kohta.`,
   columns: OFFER_ROWS.map((r) => r.branch),
   rows: [
-    { label: 'Ühiku hind, €', values: [SHOT, SHOT, FRUIT_BOX, TALK], unit: '' },
+    { label: 'Ühiku hind', values: [SHOT, SHOT, FRUIT_BOX, TALK], unit: '€' },
     { label: 'Päevi', values: [WEEK_DAYS, COURSE_DAYS, WEEK_DAYS, 1], unit: '' },
   ],
   ask: [
@@ -1077,13 +1084,13 @@ const LISTEN_30 = [
   'Diktor: Uus Kaerakraps — kaerajook, mis on tehtud Eesti kaerast! Ilma piimata, ilma lisatud suhkruta ja täis head energiat. Sobib kohvi sisse, pudrule ja smuutisse. Toitumisteadlaste lemmik! Nüüd kõigis suuremates poodides kahe euro ja üheksakümne sendi eest. Proovi juba täna ja anna oma kehale see, mida ta väärib! Kaerakraps — hommik algab kaerast. Küsi ka meie uut šokolaadimaitselist jooki, mis on lastele eriti meeldinud.',
   'Toomas: Mina arvan, et mõjurid peaksid alati ütlema, kui neile makstakse.\nEva: Nõus. Aga vastutus on ka platvormil, mitte ainult mõjuril.\nToomas: Platvorm ei jõua kõike kontrollida.\nEva: Siis peaks seadus olema selgem. Praegu ei tea pooled mõjurid reegleid.\nToomas: Selles oled ilmselt õiges. Ka mina ei teadnud neid enne tänast saadet.\nEva: Vaat see ongi probleem. Kui isegi meie ei tea, kuidas peaks laps teadma? Koolis võiks sellest rohkem rääkida.',
 ];
-const listenBase5 = B.examListen('030_t_listen', 'Kuulamine: viis lühikest lõiku.', 'Tee ilma abita. Loe iga kord küsimus ja vastusevariandid läbi. Kuula lõiku üks kord ja vali õige vastus.', 'choice', LISTEN_30.join('\n'), [
+const listenBase5 = placeRight(B.examListen('030_t_listen', 'Kuulamine: viis lühikest lõiku.', 'Tee ilma abita. Loe iga kord küsimus ja vastusevariandid läbi. Kuula lõiku üks kord ja vali õige vastus.', 'choice', LISTEN_30.join('\n'), [
   ['Millal on salatid soodsamad?', 'alates kella viiest kliendikaardiga', 'terve päeva kõigile', 'ainult hommikul'],
   ['Miks on toidutootjad maksu vastu?', 'inimesed ostaksid jooke naaberriigist', 'maks on liiga väike', 'lapsed ei joo magusaid jooke'],
   ['Mida soovitab Merike?', 'arvutada, kui palju terves pakis on', 'osta ainult väikseid pakke', 'mitte kunagi krõpse süüa'],
   ['Milline väide reklaamis on kontrollimata?', 'et see on toitumisteadlaste lemmik', 'et selles ei ole piima', 'et see sobib kohvi sisse'],
   ['Mida arvab Eva?', 'ka platvorm peab vastutama', 'mõjurid ei pea midagi ütlema', 'seadus on piisavalt selge'],
-], 'g_read', 1);
+], 'g_read', 1), [1, 2, 0, 1, 0]);
 const listen5 = purpose({ ...listenBase5, data: { ...listenBase5.data, lockPlays: true, questions: listenBase5.data.questions.map((q, i) => ({ ...q, script: LISTEN_30[i] })) } },
 'Mooduli lõpp (L1, uued lõigud, üks kuulamine): kuulamise hinne 25-st.');
 const module5 = purpose(B.planning('030_t_module', 'Mooduli 6 lõpp: sinu hinded.', 'Õpetaja paneb igale osale punktid 25-st. Võrdle neid eelmise kaitsega. Siht on igas osas vähemalt 20 punkti. Kui saad vähem, aruta vead õpetajaga läbi ja proovi uut ülesannet.',
