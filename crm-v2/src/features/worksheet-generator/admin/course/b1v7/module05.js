@@ -557,7 +557,7 @@ const mine23 = purpose(B.planning('023_d_mine', 'Minu laused.', 'Kirjuta kolm la
   'Need laused kasutab õpilane vestluses Helgiga.');
 const calc23 = purpose(block('023_p_calc', 'calc', 'blue', 'g_use', {
   title: 'Kui palju maksab lae parandus?',
-  instruction: `K: minu kodukindlustuse lepingus on omavastutus ${euro(REPAIR.K.base)}, pärast kahju kallineb kindlustus ${euro(REPAIR.K.extra)}. I: firma SMS. Arvuta kokku.`,
+  instruction: `K: minu kodukindlustuse lepingus on omavastutus ${euro(REPAIR.K.base)}, pärast kahju kallineb kindlustus ${euro(REPAIR.K.extra)}. I: vaata firma SMS-i („Mida ma kodus nägin”).`,
   columns: CALC23,
   rows: [
     { label: 'K: omavastutus · I: firma töö', values: CALC23.map((id) => REPAIR[id].base), unit: '€' },
@@ -904,7 +904,7 @@ const FIX25 = [
   ['Ärge avama saali ust, kui etendus juba käib!', 'Ärge avage saali ust, kui etendus juba käib!'],
   ['Mari, ära muretsege, ma tulen vaheajal saali!', 'Mari, ära muretse, ma tulen vaheajal saali!'],
 ];
-const fix25 = purpose(teach(B.errorfix('025_d_fix', 'Paranda viga.', 'Igas lauses on üks viga. Kirjuta lause õigesti. Kontrolli: minevik, eitus, järjekorra sõna, keeld.', FIX25, 'half'),
+const fix25 = purpose(teach(B.errorfix('025_d_fix', 'Paranda viga.', 'Igas lauses on üks viga. Kirjuta lause õigesti. Kontrolli: minevik, eitus, järjekorra sõna, keeld.', FIX25),
   'Самопроверка оси модуля перед защитой: ei + -nud, ostsin, pärast seda, ärge + -ge, ära + 2-е лицо ед. ч. Если ошибается — правило из урока 21 устно.'),
 'Mooduli grammatikatelg: õpilane leiab ise vead, mida kaitses ja kodusel jutul vältida.');
 const first25 = purpose(block('025_d_first', 'decision', 'blue', 'g_use', {
@@ -1056,7 +1056,7 @@ export const LESSONS = {
     title: 'Kadunud kott',
     canDo: 'Ma leian faktidest, kus asi kaduma läks, kirjeldan seda leiubüroos täpselt (millal, kus, mis), küsin, kuidas selle kätte saan, ja panen oma sammud järjekorda.',
     phases: {
-      discover: { label: '1 Vali', slot: 1, subtitle: 'Minu õhtu telefonis: kus kott jäi?' },
+      discover: { label: '1 Vali', slot: 1, subtitle: 'Minu õhtu telefonis: kuhu kott jäi?' },
       practice: { label: '2 Otsusta', slot: 2, subtitle: 'Arvuta, helista leiubüroosse ja pane sammud järjekorda.' },
       transfer: { label: '3 Kodus', slot: 3, subtitle: 'Kaotusteade ja häälsõnum Marile.' },
     },
@@ -1117,7 +1117,7 @@ export const LESSONS = {
     teacherPage: TEACHER_PAGE_25,
     discover: [
       stage(recall25, 1, 7, 'Meenuta'), missed25,
-      stage(goal25, 2, 15, 'Avasta'), listen25, read25, order25, first25,
+      stage(goal25, 2, 15, 'Avasta'), listen25, read25, order25, halfOf(first25),
       stage(fix25, 3, 8, 'Märka'),
     ],
     practice: [stage(calc25, 4, 12, 'Harjuta'), calcHelp25, call25, twist25, choice25, carry25, defence25, crit25],
