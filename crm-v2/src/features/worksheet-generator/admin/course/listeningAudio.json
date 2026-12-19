@@ -4703,5 +4703,15 @@
     "src": "/audio/est-c1-100/c1_100_d_l3.mp3",
     "seconds": 222.9,
     "hash": "d358bbafd52d6dfff4492e1ccff795ba374d9466"
+  },
+  "b2v7-016:016_d_radio": {
+    "src": "/audio/b2v7-016/016_d_radio.mp3",
+    "seconds": 198.8,
+    "hash": "036740b9133e0b08ce6f9951ead0cc275c5f00ee"
+  },
+  "b2v7-020:020_t_listen": {
+    "src": "/audio/b2v7-020/020_t_listen.mp3",
+    "seconds": 198.5,
+    "hash": "c12a6d8532505b0627de668640655556e8a1136e"
   }
 }
