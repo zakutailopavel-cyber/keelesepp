@@ -1,3 +1,12 @@
+## 2026-12-19 — Print: otsuse riba ja „Kontrolli end” jäävad kokku (agent/v7-strip-with-selfcheck)
+
+- **Main:** origin/main 19.12.2026 õhtu (pärast PR 1828). **Haru:** `agent/v7-strip-with-selfcheck`.
+- **Miks:** pärast PR 1828 trükkis A4 ikka „Kontrolli end” üksi viimasele lehele (b1v7 036–039, b2v7 011–014, 021–024 — kolm sisuagenti teatasid).
+- **Tehtud:** `worksheet-studio/engine/examMode.js` `keepsWithNext`: üksik `planning`-rida, mille järel on `criteria`, läheb sellega samale lehele (nagu sõnariba oma ülesandega). Test `examPolish.test.jsx`.
+- **Kontroll:** `npx vitest run src/features/worksheet-studio/engine` — 55 faili, 483 testi läbi. `review.mjs` b1v7-001, b2v7-007, 011, 012 Otsusta: 0 leidu; pildid vaadatud — riba ja enesekontroll on viimasel lehel koos.
+- **Piirang:** eelmise lehe alla võib jääda tühi koht, kus riba enne oli (parem kui üksik enesekontroll).
+- **Järgmine ohutu samm:** ühendada; siis V7 kursused uuesti avaldada.
+
 ## 2026-12-19 — b1v7 moodul 10 „Töö” (tunnid 046–050) V7 järgi (agent/v7-b1-m10)
 
 - **Main:** `84203ef` (19.12.2026, sh PR 1829 „V7 order” värav, moodul 7) liidetud. Haru `agent/v7-b1-m10`, PR vt GitHub. Ülesanne: koordinaator 19.12, rida 10 failis `V7_B1_COURSE_MAP.md`.
