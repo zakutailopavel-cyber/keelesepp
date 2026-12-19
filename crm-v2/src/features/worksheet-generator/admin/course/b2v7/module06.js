@@ -1128,12 +1128,12 @@ const TEACHER_PAGE_5 = {
   ],
 };
 
-export // initial choice before the news (CHECKLIST 16): on paper it shows what the news changed
+// initial choice before the news (CHECKLIST 16): on paper it shows what the news changed
 const before = (n) => purpose(B.planning(`${n}_p_before`, 'Enne uudist.',
   'Kirjuta oma esialgne valik kohe pärast kõnet: mida soovitaksid ja miks?', ['Valin … , sest …'], 2),
 'Esialgne valik jääb paberile, et pärast uudist oleks näha, mis muutus.');
 
-const MODULE = {
+export const MODULE = {
   audioSpeed: 0.87, // tools/listening-audio: TartuNLP reads fast; L1 clips 35–45 s (as modules 1 and 3)
   id: 'b2v7-module-06',
   course: 'b2v7',
