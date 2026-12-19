@@ -226,6 +226,8 @@ export function buildCourseSheet(mod, lessonId, phase) {
       ...(template ? { template } : {}),
       // a station lesson's one teacher page (goal, stations with minutes, core 45-min path, alternative, short path, errors)
       ...(stationLesson && lesson.teacherPage ? { teacherPage: teacherPage(lesson, mod.MODULE.phaseLabels) } : {}),
+      // the children's Sunday lessons (kids/teacherSheet.js): the teacher's sheet, built with the lesson (owner 2026-11-29)
+      ...(!stationLesson && lesson.teacherSheet ? { teacherPage: lesson.teacherSheet } : {}),
       // the lesson's archetype and lead skills (docs/COURSE_FINAL_SHAPE_B1.md §4; blocks.js shape / withShapes): the
       // final-shape gates read them from the sheets
       ...(lesson.archetype ? { archetype: lesson.archetype } : {}),
