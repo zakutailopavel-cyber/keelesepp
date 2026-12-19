@@ -108,7 +108,7 @@ export function ListenTranscript({ id, type, data, ctx, lang = 'et' }) {
   if (!t?.role || !id || ctx?.start || !hasTranscript(type, data)) return null;
   const L = TRANSCRIPT_TEXT[lang] || TRANSCRIPT_TEXT.et;
   const revealed = t.revealed.has(id);
-  const access = transcriptAccess({ role: t.role, check: t.checks.has(id), submitted: t.submitted, revealed, answersShown: t.answersShown.has(id), audioEnded: t.ended(id) });
+  const access = transcriptAccess({ role: t.role, check: t.checks.has(id), locked: Boolean(data.lockPlays), submitted: t.submitted, revealed, answersShown: t.answersShown.has(id), audioEnded: t.ended(id) });
   const live = t.role === 'staff' && typeof t.onLive === 'function';
   if (!access.can) return null;
   const open = t.isOpen(id);

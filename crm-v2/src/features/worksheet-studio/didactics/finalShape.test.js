@@ -30,6 +30,7 @@ describe('task catalogue', () => {
     expect(defaultTaskId({ type: 'examlisten', data: { mode: 'truefalse' } })).toBe('L05');
     expect(defaultTaskId({ type: 'speakcard', data: { mode: 'phone' } })).toBe('S04');
     expect(defaultTaskId({ type: 'guidedletter', data: { maxWords: 60 } })).toBe('W02');
+    expect(defaultTaskId({ type: 'examwriting', data: { genre: 'poolametlik' } })).toBe('W13'); // Harno B2 semi-formal letter (b2v7)
     expect(defaultTaskId({ type: 'tip', data: { review: true } })).toBe('G12');
     expect(taskIdOf({ type: 'reading', tag: { task: 'R13' } })).toBe('R13');
     expect(taskLevelOf({ type: 'reading' })).toBe(2);

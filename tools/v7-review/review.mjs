@@ -3,6 +3,9 @@
 //
 //   node tools/v7-review/review.mjs b1v7-001 b1v7-005 [--port 5391] [--out <dir>] [--phases discover,practice,transfer]
 //
+// Without --out each run gets its own folder .v7-review/<time>-<first lesson>-<pid>, so parallel agents never write into
+// one folder; with --out give a folder named after your module (e.g. …/b1v7-m07-rev1), never a shared „rev1”.
+//
 // For every lesson × sheet it makes, in the sheet lab (crm-v2/sheet-lab.html, local only, no database):
 //   <id>-<phase>-screen-N.png   the teacher's screen, 1000 px wide, cut into ≤ 2400 px slices (for Astra / didakt)
 //   <id>-<phase>-phone-N.png    the learner's phone, 390 px wide, cut into slices
@@ -30,9 +33,10 @@ const REPO = path.resolve(HERE, '../..');
 const argv = process.argv.slice(2);
 const opt = (name, fallback) => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv.splice(i, 2)[1] : fallback; };
 let port = opt('port', '');
-const out = path.resolve(opt('out', path.join(REPO, '.v7-review', new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-'))));
+const outArg = opt('out', '');
 const phases = opt('phases', 'discover,practice,transfer').split(',');
 const lessons = argv.filter((a) => !a.startsWith('--'));
+const out = path.resolve(outArg || path.join(REPO, '.v7-review', `${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}-${lessons[0] || 'x'}-${process.pid}`));
 if (!lessons.length) { console.error('usage: node tools/v7-review/review.mjs <lessonId…> [--port N] [--out dir] [--phases a,b]'); process.exit(2); }
 
 // Playwright: the e2e package's copy (cd e2e && npm ci), or PLAYWRIGHT=<path to playwright/index.mjs>
@@ -188,20 +192,29 @@ try {
       const phoneFound = await p.page.evaluate(PAGE_CHECKS, { phone: true, print: false, learner: true });
       entry.files.phone = await sliced(p.page, `${base}-phone`);
       await p.page.close();
-      // real print: print media, A4
-      const a = await openSheet(browser, labUrl(id, phase, '&view=print'), { width: 1000, height: 1200 }, 1);
-      await a.page.emulateMedia({ media: 'print' });
-      await a.page.waitForTimeout(500);
-      const printFound = await a.page.evaluate(PAGE_CHECKS, { phone: false, print: true });
+      // real print: print media, A4. A lab page that mounted twice („createRoot() on a container that has already been
+      // passed”, b1v7 025 discover 2026-12-19) can print an empty first page: then the sheet is printed once more
       const pdf = `${base}-a4.pdf`;
-      await a.page.pdf({ path: pdf, format: 'A4', printBackground: true, preferCSSPageSize: true });
-      await a.page.close();
-      entry.files.a4pdf = path.basename(pdf);
+      let printFound = null;
+      let printErrors = [];
       let pages = [];
-      try {
-        const lines = execFileSync('swift', [path.join(HERE, 'pdf2png.swift'), pdf, `${base}-a4`, '110'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-        pages = lines.trim().split('\n').filter(Boolean).map((l) => JSON.parse(l));
-      } catch (e) { entry.issues.push({ kind: 'tool', note: `pdf2png failed (${String(e.message).slice(0, 80)}) — open the PDF by hand` }); }
+      for (let attempt = 1; attempt <= 2; attempt += 1) {
+        const a = await openSheet(browser, labUrl(id, phase, '&view=print'), { width: 1000, height: 1200 }, 1);
+        await a.page.emulateMedia({ media: 'print' });
+        await a.page.waitForTimeout(500);
+        printFound = await a.page.evaluate(PAGE_CHECKS, { phone: false, print: true });
+        await a.page.pdf({ path: pdf, format: 'A4', printBackground: true, preferCSSPageSize: true });
+        await a.page.close();
+        printErrors = a.errors;
+        pages = [];
+        try {
+          const lines = execFileSync('swift', [path.join(HERE, 'pdf2png.swift'), pdf, `${base}-a4`, '110'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+          pages = lines.trim().split('\n').filter(Boolean).map((l) => JSON.parse(l));
+        } catch (e) { entry.issues.push({ kind: 'tool', note: `pdf2png failed (${String(e.message).slice(0, 80)}) — open the PDF by hand` }); break; }
+        if (!(pages[0]?.inkRows < 0.02) || attempt === 2) break;
+        log(id, phase, 'A4 page 1 came out empty — printing again');
+      }
+      entry.files.a4pdf = path.basename(pdf);
       entry.files.a4 = pages.map((pg) => path.basename(pg.png));
       entry.a4Pages = pages.length;
       // every printed page counts, the last one too: a trailing blank page came from the hidden measuring copy
@@ -212,7 +225,7 @@ try {
         if (pg.inkRows < (last ? 0.05 : 0.15)) entry.issues.push({ kind: 'emptyPage', page: pg.page, inkRows: pg.inkRows, note: `A4 page ${pg.page}: only ${Math.round(pg.inkRows * 100)} % of the rows have print` });
       }
       // findings
-      const errs = [...new Set([...s.errors, ...p.errors, ...a.errors])];
+      const errs = [...new Set([...s.errors, ...p.errors, ...printErrors])];
       if (errs.length) entry.issues.push({ kind: 'console', items: errs.slice(0, 10) });
       if (phoneFound.hscroll) entry.issues.push({ kind: 'hscroll', ...phoneFound.hscroll });
       if (phoneFound.smallText.length) entry.issues.push({ kind: 'smallText', items: phoneFound.smallText });
