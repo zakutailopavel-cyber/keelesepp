@@ -9,7 +9,7 @@ import { WrittenMeta, useWrittenStyle, wordCount, wordGoal, wordsPart } from '..
 // Speaking, writing and self-assessment: open tasks. The system measures what it can (duration,
 // sentence count, required words) and leaves the judgement to the teacher.
 
-export function Recorder({ ctx, target }) {
+export function Recorder({ ctx, target, hideTarget = false }) {
   const [rec, setRec] = useState(null);
   const [secs, setSecs] = useState(0);
   const timer = useRef(null);
@@ -43,7 +43,7 @@ export function Recorder({ ctx, target }) {
   return (
     <div className="ws-rec">
       <button type="button" className={`ws-recbtn ${rec ? 'on' : ''}`} onClick={() => (rec ? rec.stop() : start())}>{rec ? '■ Lõpeta' : url ? '● Salvesta uuesti' : '● Salvesta'}</button>
-      <span className={`ws-pill ${inRange ? 'ok' : ''}`}>{fmt(shown)} / eesmärk {fmt(target[0])}–{fmt(target[1])}</span>
+      <span className={`ws-pill ${inRange && !hideTarget ? 'ok' : ''}`}>{hideTarget ? fmt(shown) : `${fmt(shown)} / eesmärk ${fmt(target[0])}–${fmt(target[1])}`}</span>
       {url && !rec && <audio controls src={url} />}
       {ctx.get('error') && <span className="ws-pill warn">{ctx.get('error')}</span>}
     </div>
@@ -59,7 +59,7 @@ export const speaking = {
         <ul className="ws-bullets">{String(data.questions || '').split('\n').filter(Boolean).map((q, i) => <li key={i}><Md text={q} /></li>)}</ul>
         {data.tipTitle && <div className="ws-tip"><Speech /><div><b>{data.tipTitle}</b><br />{String(data.tipText || '').split('\n').map((x) => x.trim()).filter(Boolean).join(' · ')}</div></div>}
         {/* a part of a task split over pages (pageSplit.js): the recorder is drawn once, under the last questions */}
-        {ctx.interactive && !data.noRecorder && <Recorder ctx={ctx} target={[Number(data.minSec) || 60, Number(data.maxSec) || 120]} />}
+        {ctx.interactive && !data.noRecorder && <Recorder ctx={ctx} target={[Number(data.minSec) || 60, Number(data.maxSec) || 120]} hideTarget={Boolean(data.hideTarget)} />}
         {ctx.review && !data.noRecorder && (ctx.get('audioUrl') ? <div className="ws-rec"><audio controls src={ctx.get('audioUrl')} /><span className="ws-pill">{ctx.get('seconds') || 0} s</span></div> : <div className="ws-hint">Salvestus puudub.</div>)}
       </div>
       {data.img?.src && <Photo img={data.img} aspect={data.aspect} alt="">{data.bubble && <div className="ws-bubble">{data.bubble}</div>}</Photo>}

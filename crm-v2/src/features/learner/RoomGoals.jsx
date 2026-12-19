@@ -3,7 +3,8 @@ import { AuthContext } from '../../app/AuthContext.jsx';
 import { learnerObservationsService } from '../../services/firebase/learnerObservations.js';
 import FixRule from '../grammar-rules/FixRule.jsx';
 import FixDiff from './FixDiff.jsx';
-import { AddForm } from './GoalsBlock.jsx';
+import HandoverLessonBox from './HandoverLessonBox.jsx';
+import { AddForm, ConditionTicks } from './GoalsBlock.jsx';
 import { addGoal } from './goalPractice.js';
 import { HELP, HELP_LABEL, checkPatch, checkQuestion, goalsView, lessonMark, newObservation } from './observationModel.js';
 import './profiil.css';
@@ -13,12 +14,15 @@ import './profiil.css';
 // after it — alone / with a hint / still wrong / no chance — without leaving the room. `lesson` (the invitation id)
 // makes the tap idempotent: a second tap or a resend changes this lesson's mark (observationModel.checkPatch).
 // „＋ Tähelepanek” notes a new thing heard in the lesson, no recording needed. Staff only; the learner never sees it.
-export default function RoomGoals({ studentId, lesson, service = learnerObservationsService, wordsService = null, end = false }) {
+// A substitute does not read the learner's goals: the lesson's „Üleandmiskaart” (scheduleId + date of the invitation)
+// stands in for them (docs/HANDOVER_CARD.md).
+export default function RoomGoals({ studentId, lesson, service = learnerObservationsService, wordsService = null, end = false, scheduleId = '', date = '', handoverService = undefined }) {
   const user = useContext(AuthContext)?.user || null;
   const [list, setList] = useState(null);
   const [failed, setFailed] = useState(false);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState('');
+  const [conds, setConds] = useState({});
   const [mountedAt] = useState(() => Date.now());
   useEffect(() => {
     if (!studentId || !service) return undefined;
@@ -26,7 +30,7 @@ export default function RoomGoals({ studentId, lesson, service = learnerObservat
   }, [service, studentId]);
   const view = useMemo(() => goalsView(list || [], { now: mountedAt }), [list, mountedAt]);
   if (!studentId) return <p className="vw-muted">Eesmärgid on individuaaltunnis.</p>;
-  if (failed) return <p className="vw-muted">Eesmärke ei saanud lugeda (ainult kaardi õpetaja ja administraator).</p>;
+  if (failed) return <>{scheduleId && date ? <HandoverLessonBox scheduleId={scheduleId} date={date} isSubstitute {...(handoverService ? { service: handoverService } : {})} /> : null}<p className="vw-muted">Õpilase eesmärke näevad kaardi õpetaja ja administraator.{scheduleId ? ' Asendustunnis on siin üleandmiskaart, kui see on kinnitatud.' : ''}</p></>;
   if (!list) return <p className="vw-muted">Laen eesmärke…</p>;
 
   const goals = [...view.goals, ...view.moreGoals];
@@ -34,7 +38,7 @@ export default function RoomGoals({ studentId, lesson, service = learnerObservat
   const shown = [...goals, ...extra];
   const mark = async (o, result) => {
     setBusy(`${o.id}:${result}`);
-    try { await service.update(o.id, checkPatch(o, result, { user: user || {}, now: Date.now(), lesson })); } finally { setBusy(''); }
+    try { await service.update(o.id, checkPatch(o, result, { user: user || {}, now: Date.now(), lesson, conditions: conds[o.id] || null })); } finally { setBusy(''); }
   };
   const add = async (form) => { await addGoal(service, newObservation({ ...form, studentId, user: user || {}, now: Date.now() }), { user: user || {}, ...(wordsService ? { wordsService } : {}) }); setAdding(false); };
 
@@ -56,6 +60,7 @@ export default function RoomGoals({ studentId, lesson, service = learnerObservat
               {HELP.map((h) => <button key={h} type="button" aria-pressed={today?.result === h} className={`pf-obs-btn is-${h}${today?.result === h ? ' is-on' : ''}`}
                 disabled={Boolean(busy)} onClick={() => mark(o, h)}>{today?.result === h ? '✓ ' : ''}{HELP_LABEL[h]}</button>)}
             </div>
+            {view.isDue(o) ? <ConditionTicks value={conds[o.id] || { noModel: false, newSituation: false }} onChange={(v) => setConds((c) => ({ ...c, [o.id]: v }))} /> : null}
           </li>
         );
       })}</ul> : <p className="pf-goals__empty">Eesmärke pole. Lisa, mida tunnis kuulsid — see jääb õpilase profiili.</p>}

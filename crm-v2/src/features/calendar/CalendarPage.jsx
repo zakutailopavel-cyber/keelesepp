@@ -53,6 +53,7 @@ import CellStatusMenu from './CellStatusMenu.jsx';
 import RoomsDialog from './RoomsDialog.jsx';
 import { assignRoom, mergedBookings, roomChoices, roomConflict } from './roomModel.js';
 import LessonPanel from './LessonPanel.jsx';
+import HandoverLessonBox from '../learner/HandoverLessonBox.jsx';
 import { fixMarkError, fixOccurrenceMark, markOccurrence, schoolCoveredError } from './lessonActions.js';
 import { useEntityChanged } from '../../components/entityDrawer/useEntityChanged.js';
 import AdminNoteBox from './AdminNoteBox.jsx';
@@ -1205,6 +1206,9 @@ export default function CalendarPage({ markingRepository = unmarkedLessonsServic
               })}
             </div>
           ) : null}
+          {/* „Üleandmiskaart” (docs/HANDOVER_CARD.md): the substitute reads and marks it, the admin sees its state */}
+          {!panelItem.isGroup && panelItem.substituteFor ? <HandoverLessonBox key={`hc-${panelItem.occurrenceId}`} scheduleId={panelItem.id} date={panelItem.occurrenceDate} studentId={panelItem.studentId} viewer={user}
+            isSubstitute={Boolean(user?.uid) && panelItem.teacherUid === user.uid} canManage={isAdmin} /> : null}
           <AdminNoteBox key={`note-${panelItem.occurrenceId}`} item={panelItem} notes={notesFor(notesState.data || [], panelItem)} canEdit={isAdmin} onSave={(value) => saveAdminNote(panelItem, value)} />
         </LessonPanel>
       ) : null}

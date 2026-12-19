@@ -1,7 +1,7 @@
 import { askConfirm } from '../../components/ui/ConfirmHost.jsx';
 import { ListChecks } from 'lucide-react';
 import { useState } from 'react';
-import { clockLabel, goToStep, MAX_STEPS, nextStep, normalizeSteps, startPlan } from './lessonPlan.js';
+import { clockLabel, goToStep, MAX_STEPS, nextStep, normalizeSteps, startPlan, stepState } from './lessonPlan.js';
 import { ATTENDANCE_LABEL, attendanceMarks, markLabel, markValue } from './roomAttendance.js';
 
 // The pill in the top bar: the current step and its time (red when over), or „Tunniplaan”.
@@ -60,16 +60,17 @@ export default function LessonPlanPanel({ planState, participants = [], startMs 
       setEditing(false);
       save({ ...plan, steps, current: clock.started ? Math.min(plan.current, steps.length) : 0 });
     }} /> : <>
-      <p className="lr-plan__total" role="status">{clock.started ? <>Tund {clockLabel(clock.totalMs)} / {plannedMin} min{clock.started && !clock.done ? ` · samm ${clock.index + 1}/${clock.count}` : ''}</> : `Plaan ${plannedMin} min — kell käivitub nupust „Alusta”.`}</p>
+      <p className="lr-plan__total" role="status">{clock.started ? <>Tund {clockLabel(clock.totalMs)} / {plannedMin} min{clock.started && !clock.done ? ` · samm ${clock.index + 1}/${clock.count}` : ''}</> : planState.waiting ? `Plaan ${plannedMin} min — kell käivitub, kui õpilane liitub (või nupust „Alusta”).` : `Plaan ${plannedMin} min — kell käivitub nupust „Alusta”.`}</p>
       <ol className="lr-plan__steps">
         {plan.steps.map((step, index) => {
           const current = clock.started && !clock.done && index === clock.index;
           const spent = current ? clock.stepMs : step.spentMs;
-          const state = current ? 'is-current' : clock.started && (clock.done || index < clock.index) ? 'is-done' : '';
+          const shown = stepState(plan, clock, index);
+          const state = current ? 'is-current' : shown === 'done' ? 'is-done' : shown === 'skipped' ? 'is-skipped' : '';
           return <li key={step.id} className={`${state} ${current && clock.over ? 'is-over' : ''}`}>
             <button type="button" className="lr-plan__step" disabled={!clock.started || current} onClick={() => save(goToStep(plan, index, now))} aria-label={`${step.label}, ${step.minutes} min${current ? ' (praegu)' : ''}`}>
               <span>{step.label}</span>
-              <small>{spent ? `${clockLabel(spent)} / ` : ''}{step.minutes} min{current && clock.over ? ' · aeg läbi' : ''}</small>
+              <small>{spent ? `${clockLabel(spent)} / ` : ''}{step.minutes} min{current && clock.over ? ' · aeg läbi' : ''}{state === 'is-skipped' ? ' · vahele jäetud' : ''}</small>
             </button>
           </li>;
         })}

@@ -354,3 +354,28 @@ test('review 2026-12-10: sentences read aloud do not use up the sentence cap', (
   const out = learnerSentences([...read, own], 'et', null, { isRead: (t) => t.startsWith('Ma loen') });
   assert.deepEqual(out.map((s) => s.text), ['Mul on kaks vend.']);
 });
+
+test('ASR audit 2026-12-18: the Estonian part of a mixed phrase is judged only as „kontrolli”', () => {
+  const { learnerSentences } = require('./analysis');
+  const transcript = [
+    { speaker: 'student', startMs: 0, endMs: 1000, text: 'Не пьём молоко.', lang: 'ru' },
+    { speaker: 'student', startMs: 1, endMs: 2000, text: 'Ma ei joo piima.', lang: 'et', mixed: true },
+    { speaker: 'student', startMs: 9000, endMs: 10000, text: 'Ma elan Tartus.', lang: 'et' },
+  ];
+  assert.deepEqual(learnerSentences(transcript, 'et').map((s) => [s.text, s.unsure]), [['Ma ei joo piima.', true], ['Ma elan Tartus.', false]]);
+});
+
+test('ASR audit 2026-12-18: weak learners\' sentences (2+ unknown words) go to „kontrolli”, not away; cap 200', () => {
+  const { vocabularyCheck, MAX_SENTENCES } = require('./analysis');
+  const forms = { A1: new Set(['ma', 'lähen', 'poodi', 'ja', 'ostan', 'leiba']) };
+  assert.equal(MAX_SENTENCES, 200);
+  assert.equal(vocabularyCheck('Ma lähen poodi.', forms), 'ok');
+  assert.equal(vocabularyCheck('Ma lähen poodi ja ostan leibu.', forms), 'ok');
+  assert.equal(vocabularyCheck('Ma lähän poodi ja ostan leibu.', forms), 'unsure');
+  assert.equal(vocabularyCheck('Tolge pisud lähen.', forms), 'no');
+  const line = (text, startMs = 0) => ({ speaker: 'student', startMs, text, lang: 'et' });
+  const out = learnerSentences([line('Ma lähän poodi ja ostan leibu.'), line('Tolge pisud lähen.', 1000), line('Ma lähen poodi.', 2000)], 'et', forms);
+  assert.deepEqual(out.map((s) => [s.text, s.unsure]), [['Ma lähän poodi ja ostan leibu.', true], ['Ma lähen poodi.', false]]);
+  const many = Array.from({ length: 150 }, (_, i) => line(`Ma lähen poodi number ${i}.`, i * 60000));
+  assert.equal(learnerSentences(many).length, 150);
+});

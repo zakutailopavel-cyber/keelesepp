@@ -3,7 +3,7 @@
 // why (data.explain, a math part's worked solution). Nothing new reaches her device: the whole sheet with its answers is
 // already her copy (transcript.js); the teacher's key view stays staff-only.
 // Pure: (doc, answers, results) → { tasks: [{ id, num, title, wrong: [{ key, prompt, given, right, why }] }], points }.
-import { BLOCKS, numberTasks } from './registry.js';
+import { BLOCKS, numberDoc } from './registry.js';
 import { answerKeyOf } from './answerKey.js';
 import { expectedAnswer, givenAnswer } from './errorText.js';
 
@@ -39,7 +39,7 @@ function mathPoints(doc, results) {
 
 export function mistakesOf(doc, answers = {}, results = {}) {
   if (!doc?.blocks) return { tasks: [], points: null };
-  const nums = numberTasks(doc.blocks);
+  const nums = numberDoc(doc);
   const keyById = Object.fromEntries(answerKeyOf(doc).map((t) => [t.id, t]));
   const tasks = [];
   for (const block of doc.blocks) {
