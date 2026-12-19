@@ -62,6 +62,8 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
 6b. **Ka tööväljade sildid ei reeda uudist** (LESSONS_LEARNED 37): `reasonPrompt`, „Uus info” kriteerium, riba väljad ja uudise järel olev ülesanne on paberil nähtavad enne uudise avamist — „mida uus info muudab”, mitte uudise arv või nimi. Analüüsi ja „Uus olukord” näide ei anna sama lehe ülesande vastust (38).
 9. **Rolli kaart annab vastuse ainult küsimise peale** (nt number LT-42 ainult, kui küsiti kirjalikku kinnitust); võti
    ütleb, mida arvestada, kui ei küsitud.
+9b. **Rollivahetuse faktid ei ole kaardil A** (viga 69): paberil näevad kaarti A mõlemad. Rollivahetuses vastaja faktid on
+    õpetaja väikesel kaardil (`teach(...)` märkus), kaardil A ainult „Õpetaja annab sulle väikese kaardi”.
 
 ## Tööväljad ja hindamine
 
@@ -117,3 +119,6 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
 - `cd crm-v2 && npx vitest run src/features/worksheet-generator` — roheline (V7 väravad, kvaliteedibaas, st-opening).
 - Lehelabor 390 px ja A4: horisontaalset kerimist ei ole, konsoolivigu ei ole.
 - `review.mjs` aruandes ei ole parandamata leide (või on iga leid PR-is põhjendatud).
+- **Hinnatava kodutöö võti ei ole õpilase lehel** (viga 71): kaitse- ja proovitunni R/L/W/S vastused ainult õpetaja lehel.
+- **L1 klipp 35–45 s** (viga 72): kontrolli `listeningAudio.json` `seconds` pärast ehitust; ~80–95 sõna klipi kohta.
+- **Allmärkus ülaindeksiga (¹)**, mitte `\*` (viga 70): tekstiplokk trükib kaldkriipsu.

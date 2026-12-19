@@ -6,5 +6,6 @@ import * as b2v7M02 from './b2v7/module02.js';
 import * as b2v7M03 from './b2v7/module03.js';
 import * as b2v7M04 from './b2v7/module04.js';
 import * as b2v7M05 from './b2v7/module05.js';
+import * as b2v7M06 from './b2v7/module06.js';
 
-export const MODULES = [b2v7M01, b2v7M02, b2v7M03, b2v7M04, b2v7M05];
+export const MODULES = [b2v7M01, b2v7M02, b2v7M03, b2v7M04, b2v7M05, b2v7M06];
