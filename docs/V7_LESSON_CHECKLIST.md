@@ -36,6 +36,7 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
 6. ✅ **Uudis ei tule enne aega.** Twist ei ole esimesel lehel ega enne paaritööd. Uut infot ei avalda ka kaardid,
    pealkirjad, fotoallkirjad, kriteeriumid ega võtme read, mida õpilane näeb enne uudist. Ka **Märka ja Reegli näitelaused** ei
    kasuta kaardi B ega uudise fakte (viga 033, 035 — `V7_LESSONS_LEARNED.md` 30). Repliik, mida partner ütleb
+   pealkirjad, fotoallkirjad, kriteeriumid ega võtme read, mida õpilane näeb enne uudist. Ka `decision` variandid (nt kaardi B vabad ajad, uudise pakkumine) ja uudise pealkiri (`twist.title` trükib kohe) on neutraalsed: „Uudis! Uus sõnum.”, „Uus võimalus (kirjuta, kes)” (LESSONS_LEARNED 30). Repliik, mida partner ütleb
    ootamatult, on ainult partneri kaardil või õpetaja märkuses.
 7. **Üks võti kolmes kohas.** Õpilase leht (`answersAtHome`), õpetaja leht (`sources`, `hook`) ja `EXPLAIN` annavad
    sama tulemuse. Arvuta summad üle kõigi variantide ja harude (A/B/C, allahindlusega ja ilma).
@@ -46,6 +47,7 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
    `help`, kaarte ja skaalat; hinda võtme näidet enne ja pärast uudist, ka siis, kui sobiv otsus jääb samaks.
 8. **Kuupäevad ja kellaajad on ühemõttelised**: päev + kellaaeg („esmaspäeval kell 18.00”), mitte „samal päeval”.
    Ajavahe arvutus peab tulema ühtemoodi igaühel. Piirjuht: „enne kella 12” — 11.59 jah, 12.00 ei (`v7Keys.before`).
+6a. **Ka otsuse variandid ja rolli A küsimused ei reeda kaarti B ega uudist** (viga 029): `decision`-i sildid on nähtavad enne paaritööd — „Vahetan M-suuruse vastu”, mitte „Vahetan halli M vastu”. Ükski allikas enne uudist ei tee varianti juba võimatuks (030: „nägin sind jopega” = jope kantud). Raha alati kahe kohaga (`euro()`), võtmes „saan tagasi” ja „maksan” eraldi.
 9. **Rolli kaart annab vastuse ainult küsimise peale** (nt number LT-42 ainult, kui küsiti kirjalikku kinnitust); võti
    ütleb, mida arvestada, kui ei küsitud.
 
