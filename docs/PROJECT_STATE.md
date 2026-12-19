@@ -1,3 +1,14 @@
+## 2026-12-20 — Kursus „Õpetaja pedagoogika” (`ped`), moodul 1 (agent/pedagoogika-kursus)
+
+- **Main:** `5e61f39` (20.12.2026). **Haru:** `agent/pedagoogika-kursus`, draft-PR (vt GitHub).
+- **Eesmärk (omanik):** magistritaseme pedagoogikakursus ET2 õpetajale, kogu ulatuses eesti keeles; programm `docs/PEDAGOOGIKA_KURSUS.md` (10 moodulit × 6 tundi + eksam, 60 EAP-ekv., võrreldud TÜ 205621, TLÜ 145117/261634, kutsestandard „Õpetaja, tase 7” v12).
+- **Tehtud:** `admin/course/ped/` (pedBlocks.js, module01.js, m01/ped001–ped007.js, ped.test.js), `courseModules.ped.js`; registreeritud `registry.js`, `courseLoaders.js`, `courseSheet.js` (COURSES.ped, meta.audience); `quality.js` jätab `meta.audience 'teacher'` lehed õppija-normidest välja; `curriculum/pedCurriculum.js` (+test) — Õppevara kirjed (tase „Õpetaja pedagoogika”); `self-study/selfStudyModel.js` — `PRIVATE_COURSES` + kaardi väli `extraCourses` (+ testid `courseChoice.test.js`).
+- **Leping:** privaatset kursust näeb „Minu kursuses” ainult kaart, mille `extraCourses` sisaldab `'Õpetaja pedagoogika'`; teised kaardid ei näe seda ühegi reegli kaudu.
+- **Kontroll:** `npx vitest run src/features/worksheet-generator src/features/curriculum src/features/self-study` — 179 faili läbi, 1 vahele; 3035 testi läbi (koos library ja students), 0 viga; eslint muudetud failidel 0 viga; `tools/v7-review/review.mjs ped-001 ped-007` — paigutusvigu pole (v.a eksami essee 2. A4 leht on ainult jooned).
+- **Piirangud:** sisu ei ole keeletoimetaja üle vaadanud; allikad on reaalsed, kuid lehekülgi tasub lugemisel kontrollida. Avaldamata.
+- **Lõpetamata:** moodulid 2–10; Õppevara kirjete loomise skript (create-only, nagu tools/kaanded-publish).
+- **Järgmine ohutu samm:** omanik vaatab PR-i; pärast ühendamist „Kursuse tootmine” → `ped` → „Avalda tund” ja kaardile `extraCourses: ['Õpetaja pedagoogika']`.
+
 ## 2026-12-19 — Teate e-kiri võib kanda oma pikemat teksti (agent/announcement-email-body)
 
 - **Main:** origin/main 19.12.2026 õhtu. **Haru:** `agent/announcement-email-body`.

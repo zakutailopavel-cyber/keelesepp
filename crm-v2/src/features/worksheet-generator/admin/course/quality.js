@@ -246,6 +246,9 @@ export const isSupplement = (sheets) => Object.values(sheets).some((lesson) => O
 
 // a module: { [lessonId]: { practice: doc, transfer: doc, … } } → [{ lessonId, phase, code, text }]
 export function moduleProblems(sheets) {
+  // a course for the teacher himself (meta.audience 'teacher': „Õpetaja pedagoogika”, ped/) is no language-learner sheet:
+  // the level norms, Harno formats and lesson shapes below do not judge it — its own gates are ped/ped.test.js
+  if (Object.values(sheets).some((lesson) => Object.values(lesson).some((doc) => doc?.meta?.audience === 'teacher'))) return [];
   const out = [];
   for (const lessonId of Object.keys(sheets)) {
     for (const [phase, doc] of Object.entries(sheets[lessonId])) sheetProblems(doc).forEach((p) => out.push({ lessonId, phase, ...p }));
