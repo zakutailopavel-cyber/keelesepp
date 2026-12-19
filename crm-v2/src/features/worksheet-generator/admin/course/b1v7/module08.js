@@ -95,7 +95,7 @@ const HELGI_36 = 'Tere, siin Helgi, korterist viis. Kas sa kuulsid ka reede öö
 
 const recall36 = purpose(B.planning('036_d_recall', 'Eelmise mooduli lõpp.',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega.',
-  ['Mis oli naabri Helgi reisiplaan, mida ma tegin?', 'Mis muutis plaani ja milles ma Anuga kokku leppisin?', 'Üks lause: mis mind kodus või naabruses vahel häirib?'], 1),
+  ['Mis oli naabri Helgi reisiplaan, mida ma tegin?', 'Mis muutus või jäi samaks ja milles ma Anuga kokku leppisin?', 'Üks lause: mis mind kodus või naabruses vahel häirib?'], 1),
   'Tunni 35 otsus (035_p_carry: Helgi plaan, kokkulepe Anuga) on soojendus; viimane rida viib tänasele teemale (naabrid).');
 const missed36 = missed('036', 35, 'Näide: tegin naabrile Helgile plaani bussiga Viljandisse. Maanteel juhtus õnnetus ja bussid hilinesid tund aega. Anuga leppisin kokku, et ta ootab ema bussijaamas. Mind häirib, kui naaber teeb öösel lärmi.');
 const goal36 = block('036_d_goal', 'text', 'white', '', {
@@ -156,11 +156,11 @@ const polite36 = purpose(B.transformation('036_p_polite', 'Järsust lausest viis
     ['Vii prügikott ukse tagant ära!', 'kas sa saaksid', 'Kas sa saaksid prügikoti ukse tagant ära viia?|Kas sa saaksid viia prügikoti ukse tagant ära?'],
     ['Ma tahan laupäeval puhata.', 'tahaksin', 'Ma tahaksin laupäeval puhata.|Laupäeval tahaksin ma puhata.'],
     ['Koputa enne kella 22!', 'oleks tore, kui', 'Oleks tore, kui sa koputaksid enne kella 22.|Oleks tore, kui sa koputaksid enne kella kümmet.'],
-    ['Tõsta kõlarid põrandalt ära!', 'kas sa võiksid', 'Kas sa võiksid kõlarid põrandalt ära tõsta?|Kas sa võiksid tõsta kõlarid põrandalt ära?'],
+    ['Pane trepikoja uks kinni!', 'kas sa võiksid', 'Kas sa võiksid trepikoja ukse kinni panna?|Kas sa võiksid panna trepikoja ukse kinni?'],
     ['Ütle mulle peost ette!', 'kas te saaksite', 'Kas te saaksite mulle peost ette öelda?|Kas te saaksite peost mulle ette öelda?'],
     ['Me tahame reedel vaikust.', 'tahaksime', 'Me tahaksime reedel vaikust.|Reedel tahaksime me vaikust.'],
   ]), 'Õpilane harjutab vorme, mida kohe vestluses vajab.');
-const politeHelp36 = help('036_p_help', ['Kas sa saaksid + -da tegevusnimi: viia, tõsta, öelda.', 'Oleks tore, kui sa …-ksid: koputaksid, ütleksid.', 'Ma tahan → ma tahaksin; me tahame → me tahaksime.']);
+const politeHelp36 = help('036_p_help', ['Kas sa saaksid + -da tegevusnimi: viia, panna, öelda.', 'Oleks tore, kui sa …-ksid: koputaksid, ütleksid.', 'Ma tahan → ma tahaksin; me tahame → me tahaksime.']);
 const call36 = stage(purpose(teach(block('036_p_call', 'infogap', 'white', 'g_use', {
   title: 'Naaber tuleb su ukse taha.',
   instruction: 'Naaber kuulis Helgilt ja koputab ise su uksele. Õpetaja annab ühele teist kaardi B. Ära näita oma kaarti. Individuaaltunnis on õpetaja naaber. Siis vahetage rollid (Oleg, vt ülesanne 5).',
@@ -227,22 +227,22 @@ const note36 = purpose(teach(halfOf(B.examWriting('036_t_note', 'Teade majagrupp
   })), 'W1: все 4 пункта; просьба в tingiv (kas saaksite, oleks tore, kui …); предложение взамен (hoov, mänguväljak).'),
 'Ülekanne kodus: uus inimene, kirjalik palve, ilma näidiseta.');
 const voice36 = purpose(halfOf(B.speaking('036_t_voice', 'Häälsõnum Helgile.',
-  'Helgi küsib: „Kas sa rääkisid naabriga?” Salvesta 60–90-sekundiline vastus: mida Rasmus ütles, milles leppisite kokku ja mida vastasid Rasmuse uuele sõnumile.',
+  'Helgi küsib: „Kas sa rääkisid naabriga?” Salvesta 60–90-sekundiline vastus: mida Rasmus ütles, milles leppisite kokku ja mida vastasid uuele sõnumile.',
   ['Mida Rasmus ütles?', 'Milles leppisime kokku?', 'Mida vastasin?'], [60, 90], 'Rasmus ütles, et … · Me leppisime kokku, et … · Ma vastasin, et …')),
 'Iga haru saab ausalt vastata, ka „me ei leppinud kokku, sest …”; kaudne kõne valmistab ette tunni 37.');
 const TEACHER_PAGE_36 = {
   goal: 'Вежливо попросить нового соседа сверху (Расмус, кв. 11) не шуметь ночью: правила дома, голосовое Хельги, вежливые формы (tingiv), разговор по карточке B, новость (вечеринка до 1.00), ответ соседу и полоса «Minu otsus».',
   core: [2, 4, 5], alt: 3,
-  short: 'Если 45 минут: Meenuta → цель, правила, голосовое → станция 4 (вежливые формы) → станция 5: разговор → новость → «Minu vastus» + полоса. Märka — подсказкой; анализ и Олег — дома.',
+  short: 'Если 45 минут: Meenuta → цель, правила, голосовое → станция 4 (вежливые формы) → станция 5: разговор → новость → «Minu otsus» + полоса. Märka — подсказкой; анализ и Олег — дома.',
   hook: 'Без подсказки: «Mis sind naabrite juures kõige rohkem häirib?»',
   plan: [
     '0–7: Meenuta — конец модуля 7 по памяти, потом сверка; что мешает дома.',
     '7–22: Avasta — цель → правила дома → голосовое Хельги → плюсы/минусы способов (K/S/Ü/O) → первый выбор.',
     '22–30: Märka — резкое ↔ вежливое (-ks-), вежливый отказ; правило по кнопке; три своих фразы соседу.',
     '30–42: Harjuta — 6 трансформаций (ключ в «Näita vastuseid»).',
-    '42–72: Kasuta — сосед приходит сам (все ветки сходятся) → карточка B → новость → «Minu vastus» с запасным → полоса.',
+    '42–72: Kasuta — сосед приходит сам (все ветки сходятся) → карточка B → новость → «Minu otsus» с запасным.',
     '72–80: Analüüsi — какой отказ лучше.',
-    '80–90: Kontrolli — Олег, 2 минуты без бумаги → самооценка. Дом: объявление за Лийну (W1), голосовое Хельги.',
+    '80–90: Kontrolli — Олег, 2 минуты без бумаги → полоса «Minu otsus → järgmine tund» → самооценка. Дом: объявление за Лийну (W1), голосовое Хельги.',
   ],
   sources: [
     `Карточка B: по пятницам до ${RASMUS_B.friday}; раз в месяц до ${RASMUS_B.monthly}, предупреждает ${RASMUS_B.warn} в чате дома; колонки с пола на полку, ковёр; репетиции ${RASMUS_B.band} — отказ («kahjuks ei saa, aga võiksime vaiksemalt»).`,
@@ -393,7 +393,7 @@ const choice37 = purpose(block('037_p_choice', 'decision', 'blue', 'g_use', {
   reasonPrompt: 'Kirjuta 3–4 lauset: kuidas hääletad, palju ja kuidas maksad ning mida ütled Helgile (Margus ütles, et …).',
   minWords: 30, carry: 'koosolek', carryLabel: 'Minu hääl: trepikoja remont',
 }), 'Iga hääl on põhjendatult võimalik; ka „ei hääleta veel”, kui õpilane ütleb, mida ta enne pühapäeva kella 20.00 teada tahab.');
-const carry37 = carryF('037', 'Tunni 38', 'Kirjuta summa täpselt.', ['Kuidas hääletasin (või millal hääletan)?', 'Palju maksan ja kuidas?', 'Mida ma Helgile soovitasin?', 'Mis jäi lahtiseks?']);
+const carry37 = carryF('037', 'Tunni 38', 'Kirjuta summa täpselt.', ['Kuidas hääletasin (või millal hääletan)?', 'Palju maksan ja kuidas?', 'Mida ma Helgile soovitasin?', 'Mida Margus ütles maksmise kohta?']);
 const analyse37 = stage(purpose(block('037_p_analyse', 'decision', 'blue', 'g_use', {
   title: 'Kumb edasiandmine on parem?',
   instruction: 'Kaks naabrit räägivad koosolekust edasi. Kumb aitab kuulajat rohkem ja miks?',
@@ -413,7 +413,7 @@ const igorTalk37 = purpose(teach({ ...B.speaking('037_p_igor_talk', 'Räägi Igo
 'Вы — Игорь; на 60-й секунде: «Aga mina tahtsin ka juulis puhata!» — ученик советует, что делать. Считайте ütles, et / küsis, kas и смену лица (ma → ta).'),
 'Ülekanne tunnis: teine koosolek, sama oskus — teiste sõnad edasi.');
 const crit37 = criteria('037_p_criteria', [
-  { name: 'Otsus', d0: 'Häält ei ole.', d1: 'Hääl on, aga ilma summa või põhjuseta.', d2: 'Hääl on põhjendatud summa, reeglite ja naabritega.' },
+  { name: 'Otsus', d0: 'Ma ei teinud otsust.', d1: 'Hääl on, aga ilma summa või põhjuseta.', d2: 'Põhjendasin oma häält või selgitasin, mida pean enne hääletamist teada saama.' },
   { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: 'Vastasin uuele sõnumile ja pakkusin võimaliku lahenduse.' },
   { name: 'Suhtlus', d0: 'Ei küsinud esimehelt.', d1: 'Küsisin üht-kaht asja.', d2: 'Küsisin häälte, maksmise ja aja kohta ning kontrollisin, kas sain õigesti aru.' },
   { name: 'Keel', d0: 'Teiste sõnad on otse või segaselt.', d1: 'Mõni lause on kaudses kõnes.', d2: 'Kaudne kõne õigesti (ütles, et; küsis, kas; ma → ta, mul → tal).' },
@@ -449,9 +449,9 @@ const TEACHER_PAGE_37 = {
     '7–22: Avasta — цель → голосовое Маргуса → протокол → обсуждение «кто за, кто против» → первый выбор.',
     '22–30: Märka — прямая ↔ косвенная речь, смена лица; правило по кнопке; «Kes mida ütles?» письменно.',
     '30–42: Harjuta — доля квартиры (ключ ниже).',
-    '42–72: Kasuta — звонок Маргусу по карточке B → новость (Хельги) → сообщение Хельги → «Minu hääl» с запасным → полоса.',
+    '42–72: Kasuta — звонок Маргусу по карточке B → новость (Хельги) → сообщение Хельги → «Minu hääl» с запасным.',
     '72–80: Analüüsi — какой пересказ лучше.',
-    '80–90: Kontrolli — Игорь, 2 минуты без бумаги → самооценка. Дом: письмо Кадри, голосовое Маргусу.',
+    '80–90: Kontrolli — Игорь, 2 минуты без бумаги → полоса «Minu otsus → järgmine tund» → самооценка. Дом: письмо Кадри, голосовое Маргусу.',
   ],
   sources: [
     `Расчёт: доля ${REPAIR37.total} : ${HOUSE.flats} = ${euro(SHARE37)}; итого ${keyLine(pick(ROWS37, CALC37), 'total', { scenario: 'poolt' })}; платёж ${keyLine(pick(ROWS37, CALC37), 'month', { scenario: 'poolt' })}.`,
@@ -503,7 +503,7 @@ const KADRI_38 = 'Tšau! Minu naaber remontis eelmisel aastal vannituba. Alguses
 
 const recall38 = purpose(B.planning('038_d_recall', 'Minu hääl.',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega.',
-  ['Kuidas ma hääletasin ja palju maksan?', 'Mida ma Helgile soovitasin? (Ma soovitasin, et … · Margus ütles, et …)', 'Mis jäi lahtiseks?'], 1),
+  ['Kuidas ma hääletasin või miks ma veel ei hääletanud? Kui palju pean maksma, kui remont tuleb?', 'Mida ma Helgile soovitasin? (Ma soovitasin, et …)', 'Mida Margus ütles maksmise kohta? (Margus ütles, et …)'], 1),
   'Tunni 37 otsus ja kaudne kõne on soojendus.');
 const missed38 = missed('038', 37, `Näide: hääletasin poolt ja maksan osadena, ${euro(byBranch(ROWS37, 'month', { scenario: 'poolt' }).O)} kuus. Margus ütles, et kui enamus on poolt, maksavad kõik. Helgile ütlesin, et ka tema võib maksta osadena.`);
 const goal38 = block('038_d_goal', 'text', 'white', '', {
@@ -588,9 +588,9 @@ const choice38 = purpose(block('038_p_choice', 'decision', 'blue', 'g_use', {
   minWords: 30, carry: 'remont', carryLabel: 'Minu e-tunnid remondi ajal',
 }), 'Iga koht on põhjendatult võimalik; kodus jäämine on hea, kui kokkulepe on olemas.');
 const sms38 = purpose(B.planning('038_p_sms', 'Sõnum Sandrile.', 'Kinnita kokkulepe kirjalikult. Kolm lühikest lauset.',
-  ['Milles me kokku leppisime?', 'Mida sa ei saa / millest keeldusid?', 'Aitäh ja üks palve'], 1),
+  ['Milles me kokku leppisime? Kui ei leppinud, siis miks?', 'Mida sa ei saa / millest keeldusid?', 'Aitäh ja üks palve'], 1),
 'Kirjalik kinnitus — mooduli lõpu oskus (kirjalik kokkulepe).');
-const carry38 = carryF('038', 'Tunni 39', 'Kirjuta ka, mida Sander ütles.', ['Milles leppisime Sandriga kokku?', 'Mida Sander ütles? (Sander ütles, et …)', 'Kus ma õpin ja palju see maksab?', 'Mis jäi lahtiseks?']);
+const carry38 = carryF('038', 'Tunni 39', 'Kirjuta ka, mida Sander ütles.', ['Milles leppisime Sandriga kokku? Kui ei leppinud, siis miks?', 'Mida Sander ütles? (Sander ütles, et …)', 'Kus ma õpin ja palju see maksab?', 'Mis jäi lahtiseks?']);
 const analyse38 = stage(purpose(block('038_p_analyse', 'decision', 'blue', 'g_use', {
   title: 'Kumb teade on parem?',
   instruction: 'Kaks naabrit panevad trepikotta teate. Kumb teade aitab naabreid rohkem ja miks?',
@@ -611,7 +611,7 @@ const liinaTalk38 = purpose(teach({ ...B.speaking('038_p_liina_talk', 'Keeldu Li
 'Ülekanne tunnis: teine suhe (üürileandja), sama oskus — viisakas keeldumine.');
 const crit38 = criteria('038_p_criteria', [
   { name: 'Otsus', d0: 'Kohta ei ole valitud.', d1: 'Koht on, aga ilma päevade või summata.', d2: 'Koht on põhjendatud päevade, summa ja kokkuleppega.' },
-  { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: 'Arvestasin lisanädalaga ja ütlesin, kas mu plaan muutub.' },
+  { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: 'Arvestasin uue infoga ja selgitasin, kas ja miks mu plaan muutub.' },
   { name: 'Suhtlus', d0: 'Ei küsinud naabrilt.', d1: 'Küsisin, aga keeldumise järel ei küsinud muud võimalust.', d2: 'Küsisin müra aja kohta, kuulasin keeldumist ja leidsime asendusvõimaluse.' },
   { name: 'Keel', d0: 'Keeldumine on järsk; eitus valesti.', d1: 'Osa vorme õigesti.', d2: 'Eitus + osastav (ei näinud teadet) ja viisakas keeldumine õigesti.' },
 ]);
@@ -643,9 +643,9 @@ const TEACHER_PAGE_38 = {
     '7–22: Avasta — цель → объявление и цены мест → голосовое Кадри → плюсы/минусы мест → первый выбор.',
     '22–30: Märka — ei näinud teadet (osastav), три части вежливого отказа; правило по кнопке.',
     '30–42: Harjuta — расчёт (ключ ниже).',
-    '42–72: Kasuta — разговор с Сандером по карточке B → новость → «Kus ma õpin?» → сообщение Сандеру → полоса.',
+    '42–72: Kasuta — разговор с Сандером по карточке B → новость → «Kus ma õpin?» → сообщение Сандеру.',
     '72–80: Analüüsi — какое объявление лучше.',
-    '80–90: Kontrolli — Лийна отказывает арендодателю, 2 минуты → самооценка. Дом: своё объявление о ремонте (W1), голосовое Кадри.',
+    '80–90: Kontrolli — Лийна отказывает арендодателю, 2 минуты → полоса «Minu otsus → järgmine tund» → самооценка. Дом: своё объявление о ремонте (W1), голосовое Кадри.',
   ],
   sources: [
     `E-tunnid во время ремонта: вт/чт 18., 20., 25., 27. мая, 1., 3. июня = ${LESSONS38.during}; новость добавляет 8. и 10. июня.`,
@@ -714,7 +714,7 @@ const ideas39 = purpose(block('039_d_ideas', 'text', 'white', '', {
 }, 'half'), 'Kuus ideed ja hinnad (Harno S1b ideekaardi kuju); hinnad on arvutuse alus.');
 const fit39 = purpose(teach((B.planning('039_d_fit', 'Kellele mis sobib?',
   'Arutage paaris või õpetajaga. Kes hoovi kasutavad ja mida nad vajavad? Siis kirjuta.',
-  ['Lapsed (laste …)', 'Vanemad inimesed', 'Rattaga sõitjad (rataste …)', 'Mida ma Helgilt küsin?'], 1)),
+  ['Lapsed (laste …)', 'Vanemad inimesed', 'Rattaga sõitjad (rataste …)', 'Mida ma ise kõige rohkem tahan?', 'Mida ma Helgilt küsin?'], 1)),
 'Один на один: обсуждаете, кто пользуется двором. Ученик сам называет свои желания (велосипед, гриль) и думает, что может быть важно пожилой соседке.'),
 'Õpilane seob ideed inimestega; viimane rida valmistab ette vestluse.');
 const fitHelp39 = help('039_d_help', [
@@ -794,10 +794,10 @@ const choice39 = purpose(block('039_p_choice', 'decision', 'blue', 'g_use', {
   minWords: 30, carry: 'hoov', carryLabel: 'Meie hoovi kokkulepe',
 }), 'Iga haru on põhjendatult võimalik; ka „ei jõudnud kokkuleppele”, kui on kaks ettepanekut ja põhjused.');
 const deal39 = purpose(B.planning('039_p_deal', 'Meie kirjalik kokkulepe Margusele.',
-  'Kirjuta kokkulepe nii, et Margus saab aru. Üks rida, üks vastus.',
+  'Kirjuta kokkulepe nii, et Margus saab aru. Kui kokkulepet ei tulnud: kaks lahendust, hinnad ja järgmine samm.',
   ['Mida ostame?', 'Palju see maksab ja palju jääb alles?', 'Kes mida teeb ja mis ajaks?', 'Millest loobusime ja miks?'], 1),
 'Mooduli lõpu tegevus: kirjalik kokkulepe naabriga.');
-const carry39 = carryF('039', 'Tunni 40', 'Kirjuta summa ja tähtaeg täpselt.', ['Mida me ostame?', 'Palju maksab, palju jääb alles?', 'Kes mida teeb edasi?', 'Mida Helgi ütles? (Helgi ütles, et …)']);
+const carry39 = carryF('039', 'Tunni 40', 'Kirjuta summa ja tähtaeg täpselt.', ['Mida ostame või millised kaks lahendust pakkusime?', 'Palju maksab, palju jääb alles?', 'Kes mida teeb edasi?', 'Mida Helgi ütles? (Helgi ütles, et …)']);
 const s1b39 = stage(purpose(teach(B.ideaCard('039_p_s1b', 'Harno: leppige kokku.',
   'Uus olukord. Rääkige paaris 3–4 minutit. Pakkuge, põhjendage, keelduge viisakalt ja jõudke ühe otsuseni.',
   'Teie keelekursus lõpeb. Kursusel on 10 õppijat ja lõpupeoks 100 €. Kõik peavad saama tulla, ka need, kes töötavad õhtuti.',
@@ -806,7 +806,7 @@ const s1b39 = stage(purpose(teach(B.ideaCard('039_p_s1b', 'Harno: leppige kokku.
 'Формат Harno S1b: оценивайте предложение + причина, вежливый отказ, итоговая договорённость. Один на один: вы — партнёр, который сначала против всего.'),
 'Harno S1b vorming uues olukorras: kokkuleppe oskus ilma kaardita.'), 6, 18, 'Analüüsi ja kontrolli');
 const crit39 = criteria('039_p_criteria', [
-  { name: 'Otsus', d0: 'Kokkulepet ega ettepanekut ei ole.', d1: 'Kokkulepe on, aga ilma summa või põhjuseta.', d2: 'Kokkulepe mahub eelarvesse ja on põhjendatud mõlema naabri vajadustega.' },
+  { name: 'Otsus', d0: 'Kokkulepet ega ettepanekut ei ole.', d1: 'Kokkulepe on, aga ilma summa või põhjuseta.', d2: 'Kokkulepe mahub eelarvesse ja on põhjendatud mõlema naabri vajadustega (või pakkusin kaks põhjendatud lahendust eelarve piires).' },
   { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: 'Ütlesin, kas kokkulepe muutub, ja kes teeb mida.' },
   { name: 'Suhtlus', d0: 'Rääkisin ainult oma soovidest.', d1: 'Küsisin naabri soove, aga ei pakkunud kompromissi.', d2: 'Küsisin, kuulasin keeldumist ja pakkusin kompromissi.' },
   { name: 'Keel', d0: 'Vormid takistavad arusaamist.', d1: 'Mõned vormid õigesti.', d2: 'Ettepanekud tingivas ja mitmuse omastav õigesti (laste, rataste, elanike).' },
@@ -836,15 +836,15 @@ const voice39 = purpose(halfOf(B.speaking('039_t_voice', 'Häälsõnum Helgile.'
 const TEACHER_PAGE_39 = {
   goal: 'Harno S1b по сути: ученик и соседка Хельги договариваются, на что потратить 400 € для двора (6 идей), записывают письменную договорённость председателю; новость — город даёт скамейку бесплатно. Грамматика: мн. ч. родительный (laste, rataste, elanike).',
   core: [2, 5, 6], alt: 4,
-  short: 'Если 45 минут: Meenuta → цель, голосовое, идеи → станция 5: разговор с Хельги → новость → «Meie kokkulepe» + письменная договорённость + полоса → S1b. Märka и расчёт — дома.',
+  short: 'Если 45 минут: Meenuta → цель, голосовое, идеи → станция 5: разговор с Хельги → новость → «Meie kokkulepe» + письменная договорённость → S1b → полоса. Märka и расчёт — дома.',
   hook: 'Без подсказки: «Mida sinu maja hoovis on? Mida seal puudu on?»',
   plan: [
     '0–7: Meenuta — договорённость с Сандером по памяти, потом сверка.',
     '7–22: Avasta — цель → голосовое Маргуса → 6 идей с ценами → кто пользуется двором → первый выбор.',
     '22–30: Märka — ед. ↔ мн. ч. родительный (-te/-de, elanike); правило по кнопке; два своих предложения.',
     '30–42: Harjuta — 4 образцовых плана (ключ ниже).',
-    '42–72: Kasuta — договорённость с Хельги по карточке B → новость → «Meie kokkulepe» → письменная договорённость Маргусу → полоса.',
-    '72–90: Analüüsi ja kontrolli — S1b в новой ситуации (выпускной курса, 100 €) → самооценка. Дом: объявление за Ивана (W1), голосовое Хельги.',
+    '42–72: Kasuta — договорённость с Хельги по карточке B → новость → «Meie kokkulepe» → письменная договорённость Маргусу.',
+    '72–90: Analüüsi ja kontrolli — S1b в новой ситуации (выпускной курса, 100 €) → полоса «Minu otsus → järgmine tund» → самооценка. Дом: объявление за Ивана (W1), голосовое Хельги.',
   ],
   sources: [
     `Образцовые планы: ${CALC39.map((id) => `${id} = ${PLANS39[id].items.map((k) => IDEAS39[k][0]).join(' + ')}`).join('; ')}. Итого ${keyLine(ROWS39, 'total', { scenario: 'hind' })}; остаток ${keyLine(ROWS39, 'left', { scenario: 'hind' })}.`,
@@ -879,7 +879,7 @@ const ANNOUNCE_40 = [
 
 const recall40 = purpose(B.planning('040_d_recall', 'Meie hoovi kokkulepe.',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega.',
-  ['Mida me Helgiga hoovi jaoks kokku leppisime (või miks ei leppinud)?', 'Palju see maksab?', 'Mida Helgi ütles? (Helgi ütles, et …)'], 1),
+  ['Mida me Helgiga hoovi jaoks kokku leppisime (või miks ei leppinud)?', 'Kui palju maksab kokkulepitud lahendus või kumbki ettepanek?', 'Mida Helgi ütles? (Helgi ütles, et …)'], 1),
   'Tunni 39 kokkulepe on mooduli kontrolli soojendus.');
 const missed40 = missed('040', 39, 'Näide: Helgi ütles, et tal on vaja pinki ja valgust. Leppisime kokku: pink (linnalt tasuta, taotluse kirjutan mina), valgustus 200 € ja laste liivakast 150 €. Alles jääb 50 €.');
 const goal40 = block('040_d_goal', 'text', 'white', '', {
@@ -954,8 +954,8 @@ const rule40 = block('040_d_rule', 'hints', 'white', '', {
 }, 'half');
 const forms40 = purpose(B.transformation('040_p_forms', 'Mooduli vormid.',
   'Muuda lause antud sõnadega. Igas reas on üks mooduli vorm.', [
-    ['Ülo: „Ma suitsetan ainult rõdul.”', 'Ülo ütles, et', 'Ülo ütles, et ta suitsetab ainult rõdul.'],
-    ['Maie: „Meil ei ole rõdul tooli.”', 'Maie ütles, et', 'Maie ütles, et neil ei ole rõdul tooli.'],
+    ['Jaan: „Ma töötan ainult kodus.”', 'Jaan ütles, et', 'Jaan ütles, et ta töötab ainult kodus.'],
+    ['Tiina: „Meil ei ole autot.”', 'Tiina ütles, et', 'Tiina ütles, et neil ei ole autot.'],
     ['Rasmus küsis Helgilt: „Kas te kuulete mu muusikat?”', 'Rasmus küsis, kas', 'Rasmus küsis, kas Helgi kuuleb tema muusikat.|Rasmus küsis Helgilt, kas ta kuuleb tema muusikat.'],
     ['Too mulle võti!', 'kas sa saaksid', 'Kas sa saaksid mulle võtme tuua?|Kas sa saaksid tuua mulle võtme?'],
     ['Ma tahan, et sa lõpetad kell 23.', 'oleks tore, kui', 'Oleks tore, kui sa lõpetaksid kell 23.|Oleks tore, kui sa lõpetaksid kella 23-ks.'],
@@ -963,7 +963,11 @@ const forms40 = purpose(B.transformation('040_p_forms', 'Mooduli vormid.',
     ['lapsed + liivakast', 'mitmuse omastav', 'laste liivakast'],
     ['elanikud + arvamus', 'mitmuse omastav', 'elanike arvamus'],
   ]), 'Mooduli kontroll, grammatika (A2 vorm): tingiv palve, kaudne kõne, mitmuse omastav.');
-const formsHelp40 = help('040_p_help', ['Kaudne kõne: ma → ta, meil → neil, mu → tema.', 'Kas sa saaksid + -da (tuua).', 'Mitmuse omastav: naabrite, laste, elanike.']);
+// the printed keys of the check come from the tasks themselves, so they cannot drift from the sheet
+const KEY40_LISTEN = listen40.data.questions.map((q, n) => `${n + 1} ${q.options.split('\n').find((o) => o.startsWith('*')).slice(1)}`).join(' · ');
+const KEY40_READ = read40.data.situations.map((x, n) => `${n + 1} ${x.answer}`).join(' · ');
+const KEY40_FORMS = forms40.data.rows.map((x, n) => `${n + 1} ${x.answer.split('|')[0]}`).join(' · ');
+const formsHelp40 = help('040_p_help', ['Kaudne kõne: ma → ta, meil → neil, mu → tema.', 'Kas sa saaksid + -da (tuua).', 'Mitmuse omastav: mõtle küsimusele „kelle?”. Näide: sõber → sõprade.']);
 const call40 = stage(purpose(teach(block('040_p_call', 'infogap', 'white', 'g_use', {
   title: 'Räägi alumise naabriga.',
   instruction: 'Vestlus 4–5 minutit. Õpetaja annab ühele teist kaardi B. Ära näita oma kaarti. Individuaaltunnis on õpetaja Ülo. Siis vahetage rollid.',
@@ -1011,8 +1015,8 @@ const crit40 = criteria('040_p_criteria', [
 const desk40 = answersAtHome('040_t_desk', 'Naabri vastused ja võti', [
   `Ülo: suitsetab ${ULO_B.years} aastat; rõdul, sest naine ei luba toas; ei teadnud, et suits läheb üles. Suitsetamist jätta ei saa. Pärast kella ${ULO_B.yardFrom} läheb hoovi, õhtuti suitsetab rõdu teises otsas. Tema palve: pane öösel aken kinni.`,
   'Uudis (loe pärast vestlust): Ülo tuleb öövahetusest koju kell 6 hommikul ja suitsetab siis rõdul.',
-  'Kuulamine: 1 teisipäeval kella üheksast kolmeni · 2 vett ette varuda · 3 istutatakse lilli ja värvitakse pinke · 4 kindad · 5 neljapäeviti. Lugemine: Tiina D · Jaan C · Helgi B · Rasmuse sõber A · Sander E.',
-  'Vormid: Ülo ütles, et ta suitsetab ainult rõdul. · Maie ütles, et neil ei ole rõdul tooli. · Rasmus küsis, kas Helgi kuuleb tema muusikat. · Kas sa saaksid akna kinni panna? · Oleks tore, kui sa lõpetaksid kell 23. · naabrite koosolek · laste liivakast · elanike arvamus.',
+  `Kuulamine: ${KEY40_LISTEN}. Lugemine: ${KEY40_READ}.`,
+  `Vormid: ${KEY40_FORMS}.`,
   'Rollivahetus: lapsed lähevad magama kell 21.',
 ]);
 const message40 = purpose(teach(B.examWriting('040_t_message', 'Teata esimehele.',
@@ -1029,18 +1033,18 @@ const voice40 = purpose({ ...B.speaking('040_t_voice', 'Häälsõnum Kadrile.',
 const TEACHER_PAGE_40 = {
   goal: 'Проверка модуля 8 по четырём навыкам и защита: аудирование (3 объявления дома), чтение (объявления ↔ ситуации), грамматика модуля (tingiv, ütles et, мн. ч. родительный), разговор с соседом снизу Юло (курит на балконе) по карточке B, новость (ночные смены — курит в 6 утра), письменная договорённость, устная защита 2–4 мин, сообщение председателю (W1).',
   core: [2, 5, 6], alt: 4,
-  short: 'Если 45 минут: Meenuta → аудирование и чтение → станция 5: разговор → новость → «Minu otsus» + письменная договорённость → защита. Märka и формы — дома.',
+  short: 'Если 45 минут: Meenuta → аудирование и чтение → станция 5: разговор → новость → «Minu otsus» + письменная договорённость → защита → полоса. Märka и формы — дома.',
   hook: 'Без подсказки: «Mis on hea naaber?»',
   plan: [
     '0–7: Meenuta — договорённость по двору (урок 39) по памяти, потом сверка.',
     '7–22: Avasta — цель → 3 объявления (2 раза) → чтение объявлений → что можно просить у Юло → первый выбор.',
     '22–30: Märka — повтор модуля: просьба, пересказ, мн. ч. родительный, отказ.',
     '30–42: Harjuta — 8 форм (ключ в «Näita vastuseid» и в Kodus).',
-    '42–72: Kasuta — разговор с Юло по карточке B → новость (Майе) → «Minu otsus» → письменная договорённость → полоса.',
-    '72–90: Analüüsi ja kontrolli — защита 2–4 мин + два вопроса → самооценка. Дом: сообщение Маргусу (W1), голосовое Кадри.',
+    '42–72: Kasuta — разговор с Юло по карточке B → новость (Майе) → «Minu otsus» → письменная договорённость.',
+    '72–90: Analüüsi ja kontrolli — защита 2–4 мин + два вопроса → полоса «Minu otsus → järgmine tund» → самооценка. Дом: сообщение Маргусу (W1), голосовое Кадри.',
   ],
   sources: [
-    'Аудирование: 1 во вторник с 9 до 15 · 2 запасти воду · 3 сажают цветы и красят скамейки · 4 перчатки · 5 по четвергам. Чтение: Тийна D · Яан C · Хельги B · друг Расмуса A · Сандер E.',
+    `Аудирование: ${KEY40_LISTEN}. Чтение: ${KEY40_READ}. Формы: ${KEY40_FORMS}.`,
     `Карточка B: курит ${ULO_B.years} лет; на балконе — жена не разрешает дома; не знал про дым наверх; бросить не может (отказ); после ${ULO_B.yardFrom} — во двор, вечером — в другом конце балкона; встречная просьба: закрывать окно ночью.`,
     'Все ветки после новости (6 утра): K — оставить как есть (2 в «Uus info», если объяснил, почему 6 утра не мешает, например, окно ночью закрыто по просьбе Юло); L — договориться снова (например, утром во дворе или в другом конце балкона); A — сам что-то меняет (закрывает окно, спит в другой комнате, фильтр); Ü — пишет председателю: 2 только если объяснил, почему разговора недостаточно (по правилам дома курить на балконе не запрещено). Любое обоснованное решение — 2 в «Otsus».',
     'Защита: по критериям; «Suhtlus» — по разговору. Сообщение Маргусу: 4 пункта.',

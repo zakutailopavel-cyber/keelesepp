@@ -55,6 +55,7 @@ võtme järgi kirjeldatud stsenaariumiga; **avatud** = süsteem ei kaitse veel.
 | 38 | **Uudise sisu paistis planeerimise, riba ja kodutöö küsimustest** (b1v7 040_p_deal „Mis saab hommikuti?”, 040_p_choice „mida Maie ütles … mis saab hommikuti”, 039_p_deal / 039_p_carry / 039_t_voice „Kes kirjutab taotluse?” — kõik trükis enne uudist) | 6 (laiendus: ka `planning` küsimused, riba väljad, „Kodus” ülesanded) | käsi: loe A4 Otsusta lehte ülevalt alla ja küsi iga välja juures „kas see on uudises?”; neutraalne „Mis muutus uue info pärast?” | käsi |
 | 39 | **Abi vastas kuulamise küsimusele ja seisis teise ülesande kõrval** (b1v7 036_d_help „kui muusika lõpeb kell 1.30” = `listenFor` „Mis kell see lõppes?”; 038_d_help „müra oli alguses suurem”; poollaiune Abi läks A4-l häälsõnumi alla) | 15 | käsi: Abi täislaiuses kohe oma ülesande all; Abi ei korda `listenFor` vastust | käsi |
 | 40 | **Kaart A ei andnud partneri nime, aga väli küsis „Rasmus ütles, et …”** (b1v7 036_p_call esimene versioon) | 9 | käsi: rolli A kaart annab nime, kui leht seda hiljem kasutab | käsi |
+| 41 | **Käsitsi kirjutatud vastuste rida jäi drilli muudatusest maha** (b1v7 040_t_desk „Kas sa saaksid akna kinni panna?”, kui drill oli juba „Too mulle võti!”; Astra 19.12) | 7 | uutes tundides kuulamise, lugemise ja vormide võti tuletatakse ploki andmetest (`040`: `KEY40_LISTEN`, `KEY40_READ`, `KEY40_FORMS`), mitte ei kirjutata käsitsi | masin (moodul 8) / käsi |
 
 ## Protsess (iga uus vea liik)
 

@@ -55,6 +55,7 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
 6b. **Märka ja Reegli näitelaused ei ole sama tunni drilli ega kirjutamisülesande vastused** ega kaardi B laused
    (LESSONS_LEARNED 37). Ka `planning` küsimused, riba väljad ja „Kodus” ülesanded, mis trükis on enne uudist, ei nimeta
    uudise sisu ega saatjat (38): „Mis muutus uue info pärast?”.
+6d. **Kontrolli vastuste read (kuulamine, lugemine, vormid) tulevad ploki andmetest**, mitte käsitsi (LESSONS_LEARNED 41).
 6c. **Abi seisab täislaiuses kohe oma ülesande all** ega vasta kõrvaloleva häälsõnumi `listenFor` küsimusele (39).
    Rolli A kaart annab partneri nime, kui väli või riba seda küsib („Rasmus ütles, et …”, 40).
 9. **Rolli kaart annab vastuse ainult küsimise peale** (nt number LT-42 ainult, kui küsiti kirjalikku kinnitust); võti

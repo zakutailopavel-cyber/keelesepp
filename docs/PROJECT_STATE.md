@@ -1,3 +1,13 @@
+## 2026-12-19 — b1v7 moodul 8 „Naabrid ja kompromiss” (tunnid 036–040) V7 järgi (agent/v7-b1-m08)
+
+- **Main:** `84203ef` (19.12.2026, sh moodul 7 ja PR 1827–1829) liidetud. **Haru:** `agent/v7-b1-m08`, PR vt GitHub.
+- **Tehtud:** uus `admin/course/b1v7/module08.js`: viis eraldi naabriprobleemi ühes majas (Kase 12, õpilane korteris 7): 036 muusika öösel (tingiv palve, viisakas keeldumine), 037 koosolek ilma minuta (kaudne kõne, hääletus, osa 120 € / osadena 6 × 21 €), 038 remont seina taga (eitus + osastav, keeldumine, kompromiss), 039 hoovi raha 400 € (Harno S1b + kirjalik kokkulepe, mitmuse omastav), 040 suits rõdult (4 oskuse kontroll: kuulamine, lugemine, vormid, kaitse, W1 teade). Päises otsuste ahel kõigi harudega; 036 võtab 035_p_carry (Helgi plaan, kokkulepe Anuga). Kõik võtme arvud `v7Keys`-ist (`branchTable`, `keyLine`, `byBranch`, `sum`, `minutes`, `hours`).
+- **Failid:** `b1v7/module08.js` (uus), `courseModules.b1v7.js` (+1 rida), `qualityBaseline.json` (+`b1v7-module-08`: vana disaini väravad nagu moodulitel 4–7, 040 Avasta lühikesed kuulamise valikud), `listeningAudio.json` (+040_d_listen), `tools/v7-audio/clips.mjs` (+4: helgi-36 `kylli`, margus-37 ja margus-39 `albert`, kadri-38 `liivika`), `crm-v2/public/audio/b1v7-036…040/`. Pilte ei ole (tabelid ja tekstid on materjal).
+- **Kontroll:** `npx vitest run src/features/worksheet-generator` — admin/course 1757 läbi, 13 vahele, 0 viga (täiskäivitusel 3 UI testi kukkusid koormuse tõttu, eraldi käivitatult 10/10 läbi); eslint `module08.js` 0 viga. `review.mjs` 036–040: ainus leid „Kontrolli end üksi A4 lk 3” (036–038 Otsusta, mootori taotlus `CLAUDE_V7.md`). Didakt 2 ringi → kõik 5 „принят: да”. Astra: vt PR.
+- **Uued vea liigid:** `V7_LESSONS_LEARNED.md` 37–40 (Märka = drilli vastused; uudis planeerimise / riba / kodutöö küsimustes; Abi vastas `listenFor` küsimusele; kaart A ilma partneri nimeta), `V7_LESSON_CHECKLIST.md` 6b–6c.
+- **Piirangud:** heli tehtud tasuta TartuNLP-ga; `tools/listening-audio/build.mjs` vajas jsx-laadurit (esbuild register-hook, repos ei ole — taotlus `CLAUDE_V7.md`). Õppevarasse ei avaldatud, deploy'd ei olnud.
+- **Järgmine ohutu samm:** koordinaator vaatab PR-i ja ühendab (chain3); siis avaldada b1v7 Õppevaras uue kuupäevaga.
+
 ## 2026-12-19 — V7 mootori taotlused (CLAUDE_V7.md 18.–19.12): väravad kõigile V7 kursustele, eksami kuulamise tekst, A4 paigutus, tööriistad (agent/v7-engine-requests)
 
 - **Main:** `3ff1c9a` (19.12.2026, sh b1v7 moodulid 5–6) liidetud. Haru `agent/v7-engine-requests`, PR vt GitHub. Omanik 19.12: „Делай сразу”. Kursuse mooduleid ei muudetud.
