@@ -103,7 +103,7 @@ export async function listeningPlan() {
           const level = lesson.level || mod.MODULE.level;
           const item = (key, src, text, clip = false) => {
             const hash = sha1(text);
-            return { key, src, course: mod.MODULE.course, lessonId, phase, blockId: block.id, level, speed: speedFor(level), hash, segments: segmentsOf(text, parseInt(hash.slice(0, 6), 16), { clip }) };
+            return { key, src, course: mod.MODULE.course, lessonId, phase, blockId: block.id, level, speed: mod.MODULE.audioSpeed || speedFor(level), hash, segments: segmentsOf(text, parseInt(hash.slice(0, 6), 16), { clip }) };
           };
           // short clips (e-exam 1.3): questions[i].script → one file per clip, none for the whole block
           const clips = clipScripts(block);

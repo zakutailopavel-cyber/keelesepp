@@ -25,6 +25,10 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
    ainult küsimise peale (partneri kaart), on see eelmise tunni ribal või `nolesson` plokis.
 4. ✅ **Otsus lahkub paberil.** Otsusta lõpus riba `NNN_p_carry` „Minu otsus → järgmine tund” (pärast paaritööd ja uudist).
    Kui otsus valmib alles kodus, ütle ribal, mida pärast kodutööd lisada.
+4a. **Riba ja `nolesson` kannavad kaardi B fakti.** Kui järgmine tund vajab fakti, mida õpilane sai ainult küsides
+   (kaart B), on ribal selle jaoks eraldi väli („Mida sain Tiinalt teada?”) ja järgmise tunni `nolesson` annab sama
+   fakti koos tõenditega. Proovi: mängi järgmine tund läbi ainult riba ja `nolesson` põhjal. Mooduli päises on ainult
+   päris ploki id-d (b2v7: ✅ `b2v7/header.test.js`). Näide: `b2v7/module01.js` päis.
 5. Õpilase varasemate otsuste automaatset ülekannet käsitsi ei ehita — see on salvestuskihi etapp (V7 samm 4).
 
 ## Info ja võti
