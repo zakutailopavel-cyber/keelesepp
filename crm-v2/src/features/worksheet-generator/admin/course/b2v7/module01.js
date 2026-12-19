@@ -1036,7 +1036,7 @@ export const LESSONS = {
       rule1,
       mine1,
     ],
-    practice: [stage(calc1, 4, 12, 'Harjuta'), calcHelp1, tiina1, twist1, position1, carry('001', 'Tunni 2', 'Mida ütles Tiina veeavarii, kindlustuse ja ahju kohta? Mida ei küsinud, pane viimasele reale.', ['Minu valik (A–D)', 'Summa või „veel lahtine”', 'Mida sain Tiinalt teada?', 'Mida pean veel küsima?']), analyse1, newCase1, newCaseTalk1, crit1],
+    practice: [stage(calc1, 4, 12, 'Harjuta'), calcHelp1, tiina1, twist1, position1, analyse1, newCase1, newCaseTalk1, carry('001', 'Tunni 2', 'Mida ütles Tiina veeavarii, kindlustuse ja ahju kohta? Mida ei küsinud, pane viimasele reale.', ['Minu valik (A–D)', 'Summa või „veel lahtine”', 'Mida sain Tiinalt teada?', 'Mida pean veel küsima?']), crit1],
     transfer: [startTip1, startRead1, startListen1, startWrite1, startSpeak1, vocab1, harjuta('001_t_harjuta', 'täis- ja osasihitis'), desk1],
   },
   [L2]: {
@@ -1062,7 +1062,7 @@ export const LESSONS = {
       rule2,
       mine2,
     ],
-    practice: [stage(check2, 4, 12, 'Harjuta'), checkHelp2, advisor2, call2, twist2, points2, carry('002', 'Tunni 3', 'Mida omanik kinnitas, millest loobus ja mida pakkus? Mida fotod tõendavad?', ['Minu valik ja põhjendus', 'Millise summaga nõustun või miks ma veel ei otsusta?', 'Mida omanik kinnitas, millest loobus, mida pakkus?', 'Mida tõendavad fotod ja hinnapakkumine?']), analyse2, newCase2, newCaseTalk2, crit2],
+    practice: [stage(check2, 4, 12, 'Harjuta'), checkHelp2, advisor2, call2, twist2, points2, analyse2, newCase2, newCaseTalk2, carry('002', 'Tunni 3', 'Mida omanik kinnitas, millest loobus ja mida pakkus? Mida fotod tõendavad?', ['Minu valik ja põhjendus', 'Millise summaga nõustun või miks ma veel ei otsusta?', 'Mida omanik kinnitas, millest loobus, mida pakkus?', 'Mida tõendavad fotod ja hinnapakkumine?']), crit2],
     transfer: [tiinaMsg2, voice2, vocab2, harjuta('002_t_harjuta', 'sihitis käskivas kõneviisis, arvu järel ja eituses'), desk2],
   },
   [L3]: {
@@ -1076,7 +1076,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_3,
     discover: [stage(recall3, 1, 7, 'Meenuta'), missed3, stage(goal3, 2, 15, 'Avasta'), letters3, parts3, help3, stage(notice3, 3, 8, 'Märka'), rule3, mine3],
-    practice: [stage(cloze3, 4, 12, 'Harjuta'), clozeHelp3, letter3, read3, twist3, answer3, carry('003', 'Tunni 4', '', ['Mida omanik pakkus ja mida ta allkirja eest nõudis?', 'Minu vastus (A–D)', 'Minu piir ja miks just see', 'Mis jäi lahtiseks?']), analyse3, newCase3, newCaseTalk3, crit3],
+    practice: [stage(cloze3, 4, 12, 'Harjuta'), clozeHelp3, letter3, read3, twist3, answer3, analyse3, newCase3, newCaseTalk3, carry('003', 'Tunni 4', '', ['Mida omanik pakkus ja mida ta allkirja eest nõudis?', 'Minu vastus (A–D)', 'Minu piir ja miks just see', 'Mis jäi lahtiseks?']), crit3],
     transfer: [rasmus3, voice3, vocab3, harjuta('003_t_harjuta', 'tegusõnad, mis tahavad alati osasihitist (ootama, vajama)'), desk3],
   },
   [L4]: {
@@ -1090,7 +1090,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_4,
     discover: [stage(recall4, 1, 7, 'Meenuta'), missed4, stage(goal4, 2, 15, 'Avasta'), article4, tf4, liina4, liinaNote4, stage(notice4, 3, 8, 'Märka'), rule4, mine4],
-    practice: [stage(calc4, 4, 12, 'Harjuta'), calcHelp4, deal4, twist4, final4, carry('004', 'Tunni 5', '', ['Minu valik (A–D)', 'Kokkulepitud või nõutav summa', 'Makse- või vastamistähtaeg', 'Mida teen, kui vastust ei tule?']), analyse4, newCase4, newCaseTalk4, crit4],
+    practice: [stage(calc4, 4, 12, 'Harjuta'), calcHelp4, deal4, twist4, final4, analyse4, newCase4, newCaseTalk4, carry('004', 'Tunni 5', '', ['Minu valik (A–D)', 'Kokkulepitud või nõutav summa', 'Makse- või vastamistähtaeg', 'Mida teen, kui vastust ei tule?']), crit4],
     transfer: [confirm4, voice4, vocab4, harjuta('004_t_harjuta', 'sihitis tegevusnime ja eitusega'), desk4],
   },
   [L5]: {
@@ -1104,7 +1104,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_5,
     discover: [stage(recall5, 1, 7, 'Meenuta'), missed5, stage(goal5, 2, 15, 'Avasta'), kristi5, stats5, card5, plan5, help5, stage(notice5, 3, 8, 'Märka'), rule5],
-    practice: [stage(purpose(teach(B.planning('005_p_try', 'Proovi paaris.', 'Räägi paarilisele 1 minut oma märkmete järgi (taimer). Paariline ütleb ühe asja, mis oli hea, ja ühe, mida parandada. Kirjuta parandus üles.', ['Mis oli hea?', 'Mida parandan?'], 1), 'Один на один: таймер 60 секунд; одна похвала, одна правка.'), 'Proovisõnavõtt enne päris sõnavõttu: üks parandus.'), 4, 12, 'Harjuta'), talk5, talkRec5, twist5, keep5, purpose(B.planning('005_p_carry', 'Mooduli 1 kokkuvõte → moodul 2.', 'Kirjuta lühidalt ja hoia alles. Mooduli 2 alguses võrdled seda oma uue sõnavõtuga.', ['Minu ettepanek ühe lausega', 'Arv, mis seda toetab', 'Mida jätsin 30 sekundist välja?', 'Mida teen järgmisel korral paremini?'], 1), 'Mooduli kokkuvõte liigub järgmisse moodulisse.'), analyse5, crit5],
+    practice: [stage(purpose(teach(B.planning('005_p_try', 'Proovi paaris.', 'Räägi paarilisele 1 minut oma märkmete järgi (taimer). Paariline ütleb ühe asja, mis oli hea, ja ühe, mida parandada. Kirjuta parandus üles.', ['Mis oli hea?', 'Mida parandan?'], 1), 'Один на один: таймер 60 секунд; одна похвала, одна правка.'), 'Proovisõnavõtt enne päris sõnavõttu: üks parandus.'), 4, 12, 'Harjuta'), talk5, talkRec5, twist5, keep5, analyse5, purpose(B.planning('005_p_carry', 'Mooduli 1 kokkuvõte → moodul 2.', 'Kirjuta lühidalt ja hoia alles. Mooduli 2 alguses võrdled seda oma uue sõnavõtuga.', ['Minu ettepanek ühe lausega', 'Arv, mis seda toetab', 'Mida jätsin 30 sekundist välja?', 'Mida teen järgmisel korral paremini?'], 1), 'Mooduli kokkuvõte liigub järgmisse moodulisse.'), crit5],
     transfer: [reply5, speak5, read5, listen0, listen5, module5, purpose(B.planning('005_t_questions', 'Kui õppisid üksi: vasta kolleegi küsimustele.', 'Ava all „Kolleegi küsimused” ja vasta igale küsimusele 2–3 lausega.', ['Küsimus 1', 'Küsimus 2', 'Küsimus 3'], 1), 'Üksi õppija vastab kolleegi küsimustele kirjalikult.'), vocab5, harjuta('005_t_harjuta', 'kogu mooduli sihitis'), desk5],
   },
 };

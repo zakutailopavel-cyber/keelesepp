@@ -4144,6 +4144,26 @@
     "seconds": 39.5,
     "hash": "a6d454dcc5601549b8b12cf1722494cd9997c48d"
   },
+  "b1v7-032:032_d_announce": {
+    "src": "/audio/b1v7-032/032_d_announce.mp3",
+    "seconds": 57.7,
+    "hash": "0e6614d37a00f0a6e9143dfb807b6cd7cadec20e"
+  },
+  "b1v7-033:033_p_radio": {
+    "src": "/audio/b1v7-033/033_p_radio.mp3",
+    "seconds": 71.2,
+    "hash": "91ccbabfee316122e8d9011e6c7be745c4ff3df0"
+  },
+  "b1v7-034:034_d_call": {
+    "src": "/audio/b1v7-034/034_d_call.mp3",
+    "seconds": 185.8,
+    "hash": "f2237c935959adfc1048248470f40579b9ca185f"
+  },
+  "b1v7-035:035_d_listen": {
+    "src": "/audio/b1v7-035/035_d_listen.mp3",
+    "seconds": 45.1,
+    "hash": "26fb7680a38499ccd7fe77c7df587c9a7e21a1bb"
+  },
   "b2v7-001:001_t_listen": {
     "src": "/audio/b2v7-001/001_t_listen.mp3",
     "seconds": 39.9,
