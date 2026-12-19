@@ -152,6 +152,9 @@ export const canStack = (row, mode = 'print') => mode !== 'edit' && Array.isArra
 // A picture (an `image` block, alone or beside a tip) that misses the page by a little is drawn smaller rather than
 // moved on and leaving the page bottom empty: down to this share of its width (its height follows its aspect).
 export const MIN_PIC_SCALE = 0.7;
+// packPages `fit` on paper: gaps of a squeezed page (mm) and the smallest zoom of a row kept on its page (6 % smaller is
+// not seen on paper; more would make the small print of a self-check table too small)
+export const PRINT_FIT = { tightGap: 1.5, minZoom: 0.94 };
 export const canShrink = (row, mode = 'print') => mode !== 'edit' && Array.isArray(row)
   && row.filter((b) => b.type === 'image').length === 1 && !row.some((b) => b.minHeightMm);
 // a member of a stacked row drawn on its own line
@@ -183,20 +186,35 @@ export const shiftKey = (key, from) => (from ? String(key).replace(/^\d+/, (n) =
  * A page entry is a row index, { row, from, to } for a part of a split row, { row, scale } for a row with a smaller
  * picture, or { row, member, from?, to? } for a
  * block of a stacked row (from/to when that block is split as well).
- * Returns { pages, tall } — tall[p] when a page holds more than it can (one unsplittable very tall row).
+ * fit: { tightGap, minZoom } (the printed sheet, Sheet.jsx; off in the constructor) — a whole row that misses the page
+ * by a little stays on it: the page's gaps shrink to `tightGap` (tight[p]) and, when that is not enough, the row is
+ * drawn a little smaller ({ row, zoom }, zoom ≥ minZoom). 2026-12-19: b1v7 018 „Harjuta” printed its self-check
+ * („Kontrolli end”, 110 mm) alone on page 4 because page 3 had 102 mm free; b1v7 002 „Avasta” left a third of page 1
+ * empty for a row 6 mm too tall.
+ * Returns { pages, tall, tight } — tall[p] when a page holds more than it can (one unsplittable very tall row);
+ * tight[p] when its gaps were shrunk.
  */
-export function packPages(rows, { firstCap, nextCap, gap = 0 }) {
+export function packPages(rows, { firstCap, nextCap, gap = 0, fit = null }) {
   const pages = [[]];
   const tall = [];
+  const tight = [];
   let used = 0;
   const cap = () => (pages.length === 1 ? firstCap : nextCap);
   const newPage = () => { pages.push([]); used = 0; };
   const isEmpty = () => pages[pages.length - 1].length === 0;
   const worthFilling = (room) => room >= MIN_FREE_MM && room >= cap() * MIN_FREE_SHARE;
+  const gapNow = () => (tight[pages.length - 1] ? Math.min(gap, fit.tightGap) : gap);
   const put = (entry, h) => {
     pages[pages.length - 1].push(entry);
-    used += h + gap;
-    if (used - gap > cap()) tall[pages.length - 1] = true;
+    used += h + gapNow();
+    if (used - gapNow() > cap()) tall[pages.length - 1] = true;
+  };
+  // a whole row that misses the current page by a little: tighter gaps, then a zoom ≥ minZoom (null: it does not fit)
+  const squeeze = (h) => {
+    if (!fit || isEmpty()) return null;
+    const freed = tight[pages.length - 1] ? 0 : pages[pages.length - 1].length * Math.max(0, gap - Math.min(gap, fit.tightGap));
+    const zoom = Math.min(1, (cap() - (used - freed)) / h);
+    return zoom >= fit.minZoom ? { freed, zoom } : null;
   };
   const minOf = (s) => s?.min || MIN_ITEMS;
   // items [from, to) may stand as a part: enough items, or tall enough
@@ -258,6 +276,16 @@ export function packPages(rows, { firstCap, nextCap, gap = 0 }) {
       if (!whole && !part) newPage();
     }
     const room = cap() - used;
+    // misses by a little: kept whole on this page (before splitting, stacking or shrinking a picture). Not a word strip,
+    // which goes with its task (keepWithNext above)
+    const fits = row.h <= room;
+    const sq = !fits && !row.keepWithNext ? squeeze(row.h) : null;
+    if (sq) {
+      tight[pages.length - 1] = true;
+      used -= sq.freed;
+      put(sq.zoom < 1 ? { row: index, zoom: Math.floor(sq.zoom * 1000) / 1000 } : index, row.h * sq.zoom);
+      return;
+    }
     if (row.stack?.length > 1 && !isEmpty() && row.h > room && worthFilling(room) && firstPart(row.stack[0]) <= room) {
       row.stack.forEach((member, k) => place(member, (from, to) => (from === undefined ? { row: index, member: k } : { row: index, member: k, from, to })));
       return;
@@ -269,5 +297,5 @@ export function packPages(rows, { firstCap, nextCap, gap = 0 }) {
     }
     place(row, (from, to) => (from === undefined ? index : { row: index, from, to }));
   });
-  return { pages, tall };
+  return { pages, tall, tight };
 }
