@@ -14,11 +14,11 @@
 //
 // Five lessons' links (PLAYBOOK step 1):
 // | Tund | Input from the previous lesson | Where the learner creates the fact | Closed info (card B / news) | Output to the next | Used in the next |
-// | 001 | — (landlord's e-mail, handover act, lease 7.3, own chat) | 001_d_table (claim → evidence → my view) | Tiina: leak in July, insurance paid the landlord; news: fridge shelf +25 €, „nothing before January” | 001_p_position + carry (what I accept, what I dispute, sum) | 002_d_recall |
-// | 002 | position, evidence | 002_p_check (rule → my case), 002_p_calc (deadline) | Peeter on the phone: nail holes, offer; news: own move-out photos | 002_p_points + carry (points of the letter) | 003_d_recall |
-// | 003 | points of the letter | 003_p_letter (W1 ≈ 140 words) | Peeter reads the letter (card B); news: 500 € if signed by Friday | 003_p_answer + carry | 004_d_recall |
-// | 004 | Peeter's offer, own answer | 004_p_calc (three ways), 004_p_deal | Peeter's limit (card B); news: the new tenant | 004_p_final + carry (agreement) | 005_d_recall |
-// | 005 | the agreement | 005_p_talk (S1 1 min) | colleague's question (card B) | — (module end) | module 2 |
+// | 001 | — (landlord's e-mail, handover act, lease 7.3, own chat) | 001_d_table (claim → evidence → my view), 001_p_calc, 001_p_tiina | 001_p_tiina card B: July leak, insurance paid the landlord, oven cleaning price; 001_p_twist: fridge shelf +25 €, „nothing before January” | 001_p_position + 001_p_carry (choice, sum, what Tiina said) | 002_d_recall, 002_p_check, 002_p_call |
+// | 002 | position, evidence, Tiina's facts | 002_p_check (rule → my case), 002_p_call | 002_p_call card B: Peeter's answers and compromise; 002_p_twist: own move-out photos + painter's quote | 002_p_points + 002_p_carry (what Peeter confirmed / offered, what the photos prove) | 003_d_recall, 003_p_letter |
+// | 003 | points of the letter and evidence | 003_p_letter (W1 ≈ 140 words), 003_p_read | 003_p_read card B: Peeter reacts point by point; 003_p_twist: 500 € if signed by Friday | 003_p_answer + 003_p_carry (offer and its condition, my answer, my limit) | 004_d_recall, 004_p_deal |
+// | 004 | answer to the offer, own limit | 004_p_calc (three ways), 004_p_deal | 004_p_deal card B: Peeter's limit and pay dates; 004_p_twist: Tiina — the landlord tells the new tenant the walls are „freshly painted” (only holes filled) | 004_p_final + 004_p_carry + 004_t_confirm (W1 per branch) | 005_d_recall, 005_d_plan |
+// | 005 | result of the dispute or the open question | 005_p_talk + 005_p_talkrec (S1 1 min), 005_p_keep | 005_p_talk card B: colleague's question; 005_p_twist: Kristi — 30 seconds only | 005_p_carry (my proposal) | module 2 recall (id fixed when module 2 is written) |
 //
 // Decisions and branches (PLAYBOOK 1.2–1.3, 1.9): every id leads to a doable task in the next lesson.
 // | Decision (block) | A | B | C | D | Missed lesson (default) |
@@ -92,7 +92,7 @@ const L1 = 'b2v7-001';
 const LIINA_1 = 'Tere! Sain su sõnumi. Mul oli eelmisel aastal täpselt sama lugu. Omanik tahtis kogu tagatisraha endale jätta, sest seinad olevat vanad. Aga leping ütles selgelt: tavapärase kulumise eest üürnik ei maksa. Ma palusin igale nõudele arvet või hinnapakkumist ja saatsin üleandmise akti koopia. Kahe nädala pärast sain peaaegu kõik tagasi. Nii et ära nõustu ühegi nõudega, enne kui oled tõendid üle vaadanud.';
 const JAAN_1 = 'Tere hommikust, siin „Rahakott”. Täna räägime üürikorterist välja kolimisest. Üürnike liidu andmetel jääb igal aastal umbes iga viies üürnik osast tagatisrahast ilma. Sageli ei ole põhjus kahju, vaid see, et üleandmise akti ei tehtud. Seepärast soovitame: tehke ülevaatus koos omanikuga, pildistage iga tuba ja kirjutage akti ka vanad vead. Fotod hoidke alles vähemalt aasta. Ja veel: kui omanik raha ei tagasta, pöörduge kõigepealt kirjalikult tema poole. Alles siis, kui ta ei vasta kahe nädala jooksul, tasub minna üürikomisjoni.';
 const first1 = purpose(teach(B.planning('001_d_first', 'Esimene mõte.',
-  'Kas sul on olnud raha pärast vaidlus? Kirjuta kaks märksõna. Siis räägi paarilisele minut: mis juhtus ja kuidas see lõppes.', ['Mis juhtus?', 'Kuidas see lõppes?'], 1),
+  'Kas sul on kunagi olnud vaidlus raha pärast? Kirjuta kaks märksõna. Siis räägi paarilisele minut: mis juhtus ja kuidas see lõppes.', ['Mis juhtus?', 'Kuidas see lõppes?'], 1),
 'Один на один: ученик рассказывает вам минуту; ответьте своим коротким случаем (ремонт, возврат товара). Это и разговор, и тихая диагностика устной речи (S0).'),
 'Õpilase enda kogemus — tunni lõpus kaitseb ta oma seisukohta tõenditega.');
 const goal1 = block('001_d_goal', 'text', 'white', '', {
@@ -192,7 +192,7 @@ const tiina1 = stage(purpose(teach(block('001_p_tiina', 'infogap', 'white', 'g_u
   title: 'Helista naabrile Tiinale.',
   instruction: 'Tiina on korteriühistu esimees. Ühele teist annab õpetaja Tiina kaardi B. Ära näita oma kaarti. Individuaaltunnis on Tiina õpetaja. Seejärel vahetage rollid.',
   roleA: 'Sa oled üürnik. Selgita lühidalt, mida omanik nõuab. **Sinu eesmärk:** saada teada, kas seina kahju eest on juba makstud ja kui palju maksab ahju puhastus. Mõtle ise välja vähemalt neli küsimust ja kirjuta vastused üles.\n\n**Rollivahetus:** nüüd oled sina Tiina. Tiina teab: ühistu peseb kord aastas akende välisküljed ise; see sisaldub haldustasus. Vasta ainult sellele, mida küsitakse.',
-  roleB: 'Sa oled Tiina, korteriühistu esimees. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Juulis (15.07) uputas ülemise korteri pesumasin sinu elutoa: lagi ja sein said kahjustada. Ühistu kindlustus maksis kahju eest omanikule **350 €**. Sein ei ole pärast seda värvitud — omanik ütles, et teeb selle hiljem ise. Koristusfirma „Läige” puhastab ahju **30 €** eest.\n\n**Rollivahetus:** nüüd oled sina teine üürnik. Omanik nõuab sinult 90 € akende pesemise eest. Küsi Tiinalt, kes aknaid peseb ja kas see on juba makstud.',
+  roleB: `Sa oled Tiina, korteriühistu esimees. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Juulis (15.07) uputas ülemise korteri pesumasin sinu elutoa: lagi ja sein said kahjustada. Ühistu kindlustus maksis kahju eest omanikule **${euro(INSURANCE)}**. Sein ei ole pärast seda värvitud — omanik ütles, et teeb selle hiljem ise. Koristusfirma „Läige” puhastab ahju **${euro(CLAIMS[0].fair)}** eest.\n\n**Rollivahetus:** nüüd oled sina teine üürnik. Omanik nõuab sinult 90 € akende pesemise eest. Küsi Tiinalt, kes aknaid peseb ja kas see on juba makstud.`,
   foundPrompt: 'Üürnik: mida sa Tiinalt teada said?',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe Tiina vastuseid töölehelt „Kodus”.',
 }), 'Один на один: вы — Тийна по карточке B (в ключе). Выдавайте факты только на вопрос; если ученик не спросил про страховку, спросите в конце «Kas tahad veel midagi teada?».'),
@@ -237,7 +237,7 @@ const crit1 = criteria('001_p_criteria', [
   { name: 'Keel', d0: 'Sihitise vormid on valed.', d1: 'Osa sihitisi on õiged.', d2: 'Kasutasin õigesti täis- ja osasihitist, ka eituses (ei saatnud arvet).' },
 ]);
 const desk1 = answersAtHome('001_t_desk', 'Tiina vastused ja omaniku uus kiri', [
-  'Tiina: juulis (15.07) uputas ülemise korteri pesumasin elutoa, kahjustada said lagi ja sein. Ühistu kindlustus maksis omanikule 350 €. Sein ei ole pärast seda värvitud. Ahju puhastus firmas „Läige” maksab 30 €.',
+  `Tiina: juulis (15.07) uputas ülemise korteri pesumasin elutoa, kahjustada said lagi ja sein. Ühistu kindlustus maksis omanikule ${euro(INSURANCE)}. Sein ei ole pärast seda värvitud. Ahju puhastus firmas „Läige” maksab ${euro(CLAIMS[0].fair)}.`,
   `Omaniku uus kiri (loe pärast kõnet): külmkapi riiul on mõranenud, lisab ${euro(SHELF.claim)}; „enne jaanuari ei kanna midagi üle”. Lepingu 7.3 järgi tuleb tagatisraha tagastada ${RETURN_DAYS} päeva jooksul — hiljemalt ${estDate(DEADLINE, { case: 'ks' })}.`,
 ]);
 const startTip1 = block('001_t_start', 'tip', 'white', '', {
@@ -310,7 +310,7 @@ const KOMISJON_2 = 'Tere, olete helistanud üürikomisjoni infotelefonile. Avald
 const recall2 = purpose(B.planning('002_d_recall', 'Mida sa eelmises tunnis otsustasid?',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 1 ribaga „Minu otsus”.', ['Minu valik (A–D) ja summa või „veel lahtine”', 'Millistele tõenditele toetun?', 'Mis jäi lahtiseks?'], 1),
 'Õpilane toob oma otsuse peast tundi — sellega kontrollib ta täna reegleid.');
-const missed2 = missed('002', 1, `Omanik jättis ${euro(DEPOSIT)}-st kinni ${euro(claimed)}: ${CLAIMS.map((c) => `${c.name.toLowerCase()} ${euro(c.claim)}`).join(', ')}; hiljem lisas nõude „${SHELF.name.toLowerCase()} ${euro(SHELF.claim)}”. Näide: „Nõustun ahju puhastusega (${euro(CLAIMS[0].fair)}) ja raamaturiiuliga (${euro(CLAIMS[2].fair)}). Seinte värvimist ja vaipa vaidlustan, sest plekk on aktis ja juulis oli veeavarii. Omanik peab raha tagastama ${estDate(DEADLINE, { case: 'ks' })}.”`);
+const missed2 = missed('002', 1, `Omanik jättis ${euro(DEPOSIT)}-st kinni ${euro(claimed)}: ${CLAIMS.map((c) => `${c.name.toLowerCase()} ${euro(c.claim)}`).join(', ')}; hiljem lisas nõude „${SHELF.name.toLowerCase()} ${euro(SHELF.claim)}”. Tõendid: üleandmise aktis (2023) on plekk vaibal juba kirjas; juulis oli veeavarii ja Tiina sõnul maksis ühistu kindlustus omanikule ${euro(INSURANCE)}; ahju puhastus firmas maksab ${euro(CLAIMS[0].fair)}. Lepingu punkt 7.3: iga nõude kohta arve või hinnapakkumine, raha tagasi ${estDate(DEADLINE, { case: 'ks' })}. Näide: „Nõustun ahju puhastusega (${euro(CLAIMS[0].fair)}) ja raamaturiiuliga (${euro(CLAIMS[2].fair)}). Seinte värvimist ja vaipa vaidlustan, sest plekk on aktis ja juulis oli veeavarii. Omanik peab raha tagastama ${estDate(DEADLINE, { case: 'ks' })}.”`);
 const goal2 = block('002_d_goal', 'text', 'white', '', {
   heading: 'Enne kui kirjutad, kontrolli reegleid',
   text: 'Sa tahad omanikule kirjutada, aga kas sinu seisukoht peab vastu? Loe üürnike liidu juhendit ja leia, milline lõik vastab igale olukorrale. Siis kuula üürikomisjoni infotelefoni.',
@@ -379,7 +379,7 @@ const call2 = stage(purpose(teach(block('002_p_call', 'infogap', 'white', 'g_use
   title: 'Helista omanikule Peeter Saarele.',
   instruction: 'Õpetaja annab ühele teist omaniku kaardi B. Ära näita oma kaarti. Individuaaltunnis on omanik õpetaja. Seejärel vahetage rollid.',
   roleA: 'Sa oled üürnik. **Sinu eesmärk:** saada teada, mida omanik suudab oma nõuete kohta tõestada, ja leppida kokku, millal ta raha tagastab. Küsi arveid. Kui omanik pakub kompromissi, ära nõustu kohe: ütle, et vastad kirjalikult.\n\n**Rollivahetus:** nüüd oled sina omanik. Sinu üürnik kolis välja ja sa jätsid tagatisrahast kinni 50 € katkise laualambi eest. Sul on poe tšekk (50 €) ja foto. Raha kannad üle reedel. Vasta ainult sellele, mida küsitakse.',
-  roleB: 'Sa oled omanik Peeter Saar. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Koristus: ahi oli rasvane, maksid koristusfirmale **60 €**, arvet veel ei ole („saadan hiljem”). Seinad: elutoa seinas on pildinaelte augud, seepärast tuleb seinad üle värvida. Vaip: aktist sa ei mäleta midagi; kui üürnik akti näitab, loobud vaibast. Raamaturiiul: jah, 45 €. Veeavarii: kui üürnik seda nimetab, tunnistad, et kindlustus maksis sulle 350 €, aga ütled, et naelaaugud on ikkagi üürniku süü. Külmkapi riiul: mõra on, uus riiul maksab 25 €, poe tšekk on olemas. Tähtaeg: tahad maksta pärast uue üürniku tulekut; kui üürnik nimetab lepingu punkti 7.3, lubad vaidlustamata osa üle kanda 30. detsembriks.\n\n**Kompromiss (paku ise lõpus):** Kui üürnik pole akti näidanud, paku, et loobud vaiba eest raha nõudmast, kui ta tasub poole värvimiskuludest. Kui oled sellest nõudest juba loobunud, paku, et vähendad värvimisnõuet 140 euroni, kui üürnik nõustub ahju puhastamise eest maksma 60 eurot.\n\n**Rollivahetus:** nüüd oled sina üürnik. Omanik jättis sinu tagatisrahast kinni 50 € laualambi eest. Küsi, millega ta seda tõestab ja millal ülejäänud raha tuleb.',
+  roleB: `Sa oled omanik Peeter Saar. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Koristus: ahi oli rasvane, maksid koristusfirmale **${euro(OVEN_PAID)}**, arvet veel ei ole („saadan hiljem”). Seinad: elutoa seinas on pildinaelte augud, seepärast tuleb seinad üle värvida. Vaip: aktist sa ei mäleta midagi; kui üürnik akti näitab, loobud vaibast. Raamaturiiul: jah, ${euro(CLAIMS[2].claim)}. Veeavarii: kui üürnik seda nimetab, tunnistad, et kindlustus maksis sulle ${euro(INSURANCE)}, aga ütled, et naelaaugud on ikkagi üürniku süü. Külmkapi riiul: mõra on, uus riiul maksab ${euro(SHELF.claim)}, poe tšekk on olemas. Tähtaeg: tahad maksta pärast uue üürniku tulekut; kui üürnik nimetab lepingu punkti 7.3, lubad vaidlustamata osa üle kanda ${estDate(DEADLINE, { case: 'ks' })}.\n\n**Kompromiss (paku ise lõpus):** Kui üürnik pole akti näidanud, paku, et loobud vaiba eest raha nõudmast, kui ta tasub poole värvimiskuludest. Kui oled sellest nõudest juba loobunud, paku, et vähendad värvimisnõuet ${CLAIMS[1].claim / 2} euroni, kui üürnik nõustub ahju puhastamise eest maksma ${OVEN_PAID} eurot.\n\n**Rollivahetus:** nüüd oled sina üürnik. Omanik jättis sinu tagatisrahast kinni 50 € laualambi eest. Küsi, millega ta seda tõestab ja millal ülejäänud raha tuleb.`,
   foundPrompt: 'Üürnik: mida sa omanikult teada said?',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe omaniku vastuseid töölehelt „Kodus”.',
 }), 'Один на один: вы — хозяин по карточке B (в ключе). Не уступайте, пока ученик не назовёт абзац / пункт договора. Компромисс предложите сами в конце.'),
@@ -534,7 +534,7 @@ const cloze3 = purpose(block('003_p_cloze', 'cloze', 'cream', 'g_read', {
   ].join('\n\n'),
 }), 'Lühendatud R3 enne kirja kirjutamist: 12 lünka, 4 varianti.');
 const clozeHelp3 = help('003_p_clozehelp', ['„Pöördun Teie poole seoses millega?”', '„Palun …” järel on käskiv kõneviis: palun selgitage.', '„ootama” tahab osastavat: ootan vastust.']);
-const letter3 = purpose(B.examWriting('003_p_letter', 'Kiri Peeter Saarele.', 'Kirjuta ilma näidiseta, umbes 140 sõna. Kasuta oma kirja punkte (riba tunnist 2).', 'poolametlik', {
+const letter3 = purpose(B.examWriting('003_p_letter', 'Kiri Peeter Saarele.', 'Kirjuta oma kiri iseseisvalt, umbes 140 sõna. Kasuta oma kirja punkte (riba tunnist 2); ära kopeeri näidiskirja lauseid.', 'poolametlik', {
   situation: 'Omanik on jätnud tagatisrahast kinni rohkem, kui tõendid lubavad. Kirjuta talle poolametlik kiri. Kui otsustasid tunnis 2 kõigega nõustuda, kinnita summa ja palu raha tähtajaks tagasi.',
   points: ['kirjuta, miks pöördud', 'selgita, kas nõustud kõigi nõuetega, mõnega neist või mitte ühegagi või vajad veel tõendeid', 'põhjenda oma vastust ja nimeta summa, kui saad selle juba välja arvutada', 'palu raha tagastada ja nimeta tähtaeg'],
   words: [120, 160], opening: 'Lugupeetud härra Saar!', closing: 'Lugupidamisega',
@@ -543,7 +543,7 @@ const read3 = stage(purpose(teach(block('003_p_read', 'infogap', 'white', 'g_use
   title: 'Omanik loeb sinu kirja.',
   instruction: 'Vahetage kirjad. Õpetaja annab ühele teist omaniku kaardi B. Omanik loeb kirja ja vastab suuliselt. Individuaaltunnis on omanik õpetaja. Seejärel vahetage rollid.',
   roleA: 'Sa oled kirja kirjutaja. Kuula, mida omanik su kirjast arvab. **Sinu eesmärk:** saada teada, millised nõuded ta tühistab ja miks. Kui ta mõnega ei nõustu, küsi, mis tõend teda veenaks. Kirjuta tema vastused üles.\n\n**Rollivahetus:** nüüd loed sina paarilise kirja omanikuna. Ütle, mis on kirjas veenev ja mis mitte.',
-  roleB: 'Sa oled omanik Peeter Saar. Loe kirja ja vasta **selle järgi, mis kirjas on**.\n\n**Kaart B:** Kui kirjas on üleandmise akt → loobud vaibast. Kui kirjas on veeavarii ja kindlustus → loobud värvimisest, aga aukude 40 € jääb. Kui kirjas on tähtaeg ja lepingu punkt 7.3 → lubad raha selleks kuupäevaks. Kui tähtaega ei ole → ütled: „Maksan, kui jõuan.” Kui kirjas palutakse arveid → saadad ainult raamaturiiuli ja külmkapi riiuli tšeki, muu kohta ütled: „Arvet ei ole.” Kui kirjas on ahju puhastuse hinnapakkumine 30 € → nõustud 30 €-ga, muidu jääd 60 € juurde. Kui kiri on ebaviisakas → ütled, et ei vasta enne, kui toon muutub. Lõpus ütle: „Ma mõtlen ja vastan kirjalikult.”\n\n**Rollivahetus:** nüüd oled sina kirja kirjutaja ja paariline loeb sinu kirja omanikuna.',
+  roleB: `Sa oled omanik Peeter Saar. Loe kirja ja vasta **selle järgi, mis kirjas on**.\n\n**Kaart B:** Kui kirjas on üleandmise akt → loobud vaibast. Kui kirjas on veeavarii ja kindlustus → loobud värvimisest, aga aukude ${euro(HOLES.fill)} jääb. Kui kirjas on tähtaeg ja lepingu punkt 7.3 → lubad raha selleks kuupäevaks. Kui tähtaega ei ole → ütled: „Maksan, kui jõuan.” Kui kirjas palutakse arveid → saadad ainult raamaturiiuli ja külmkapi riiuli tšeki, muu kohta ütled: „Arvet ei ole.” Kui kirjas on ahju puhastuse hinnapakkumine ${euro(CLAIMS[0].fair)} → nõustud ${euro(CLAIMS[0].fair)}-ga, muidu jääd ${euro(OVEN_PAID)} juurde. Kui kiri on ebaviisakas → ütled, et ei vasta enne, kui toon muutub. Lõpus ütle: „Ma mõtlen ja vastan kirjalikult.”\n\n**Rollivahetus:** nüüd oled sina kirja kirjutaja ja paariline loeb sinu kirja omanikuna.`,
   foundPrompt: 'Kirjutaja: mida omanik su kirjast arvas?',
   noteB: 'Kui sul on kaart B, vasta kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe omaniku reageeringuid töölehelt „Kodus” ja kontrolli oma kirja nende järgi.',
 }), 'Один на один: вы — хозяин, читаете письмо вслух и реагируете строго по карточке B. Так ученик видит, какой пункт письма «сработал».'),
@@ -588,7 +588,7 @@ const crit3 = criteria('003_p_criteria', [
   { name: 'Keel', d0: 'Sihitise vormid on valed.', d1: 'Osa vorme on õiged.', d2: 'Sihitis on õige, ka „ootan vastust”, „vajan arvet”.' },
 ]);
 const desk3 = answersAtHome('003_t_desk', 'Omaniku reageeringud ja pakkumine', [
-  'Omanik loeb kirja: akt → loobub vaibast; veeavarii ja kindlustus → loobub värvimisest, aukude 40 € jääb; tähtaeg + punkt 7.3 → lubab maksta selleks kuupäevaks; tähtaega ei ole → „Maksan, kui jõuan”; arveid palutakse → saadab ainult raamaturiiuli ja külmkapi riiuli tšeki, muu kohta „Arvet ei ole”; ahju hinnapakkumine 30 € → nõustub 30 €-ga, muidu 60 €; ebaviisakas toon → ei vasta.',
+  `Omanik loeb kirja: akt → loobub vaibast; veeavarii ja kindlustus → loobub värvimisest, aukude ${euro(HOLES.fill)} jääb; tähtaeg + punkt 7.3 → lubab maksta selleks kuupäevaks; tähtaega ei ole → „Maksan, kui jõuan”; arveid palutakse → saadab ainult raamaturiiuli ja külmkapi riiuli tšeki, muu kohta „Arvet ei ole”; ahju hinnapakkumine ${euro(CLAIMS[0].fair)} → nõustub ${euro(CLAIMS[0].fair)}-ga, muidu ${euro(OVEN_PAID)}; ebaviisakas toon → ei vasta.`,
   `Pakkumine (uudis): ${euro(OFFER_3)}, kui allkirjastad reedeks, et rohkem nõudeid ei ole. Tõendite järgi oleks õiglane ${euro(back(FAIR_2))}.`,
   'Lünkade õiged vastused: seoses, vastavalt, kätte saanud, hüvitama, sest, koopia, hiljemalt, nõus, selgitage, leiame, Ootan, vastust.',
 ]);
@@ -640,7 +640,7 @@ const PAY_OFFER = '2026-12-19'; // Peeter pays the 500 € offer two days after 
 const NEW_TENANT = '2026-12-20'; // card B: the new tenant moves in
 const PAY_MORE = '2026-12-23'; // card B: a larger agreed sum comes later
 const WAYS_4 = [
-  { id: 'A', label: 'Võtan 500 € vastu', money: OFFER_3, until: PAY_OFFER, when: 'kaks päeva pärast allkirja' },
+  { id: 'A', label: `Võtan ${euro(OFFER_3)} vastu`, money: OFFER_3, until: PAY_OFFER, when: 'kaks päeva pärast allkirja' },
   { id: 'B', label: 'Läbirääkimine', money: back(FAIR_2), until: DEADLINE, when: 'hiljemalt minu kirja tähtajaks' },
   { id: 'C', label: 'Üürikomisjon', money: back(FAIR_2), until: '2027-02-17', when: 'artikli järgi umbes kahe kuu pärast' },
 ];
@@ -650,7 +650,7 @@ const LIINA_4 = 'Tere! Ma käisin eelmisel aastal üürikomisjonis. Avaldus oli 
 const recall4 = purpose(B.planning('004_d_recall', 'Mida sa omanikule vastasid?',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 3 ribaga. Kui valisid tunnis 3 A: kinnitus ei ole veel allkirjastatud (reede on homme). Täna kontrollid, kas see oli parim tee.', ['Minu vastus (A, B, C või D)', 'Mis on minu piir või millise tõendita ma veel ei otsusta?', 'Mis jäi lahtiseks?'], 1),
 'Õpilane toob oma vastuse ja piiri peast — täna peab ta läbirääkimisi.');
-const missed4 = missed('004', 3, `Omanik pakkus ${euro(OFFER_3)}, kui allkirjastad reedeks kinnituse, et sul ei ole rohkem nõudeid. Tõendite järgi oleks õiglane ${euro(back(FAIR_2))}. Näide: „Ma ei allkirjasta veel. Teen vastupakkumise: ${euro(back(FAIR_2))}, sest värvimist ei ole vaja.”`);
+const missed4 = missed('004', 3, `Omanik pakkus ${euro(OFFER_3)}, kui allkirjastad reedeks kinnituse, et sul ei ole rohkem nõudeid. Tõendid: üleandmise akt näitab, et plekk oli vaibal juba enne sind; juulis oli veeavarii ja kindlustus maksis omanikule ${euro(INSURANCE)}; maalri hinnapakkumine naelaaukudele on ${euro(HOLES.fill)}. Põhjendatud kulud kokku ${euro(FAIR_2)}, seega oleks õiglane ${euro(back(FAIR_2))}. Näide: „Ma ei allkirjasta veel. Teen tõendite põhjal vastupakkumise: ${euro(back(FAIR_2))}, sest värvimist ei ole vaja, ja palun kindlat maksekuupäeva.”`);
 const goal4 = block('004_d_goal', 'text', 'white', '', {
   heading: 'Kolm teed',
   text: `Omanik pakub **${euro(OFFER_3)}**. Kas võtta pakkumine vastu, pidada läbirääkimisi või minna üürikomisjoni? Loe artiklit ja kuula Liina kogemust. Siis otsusta, milline tee sulle sobib.`,
@@ -667,7 +667,7 @@ const tf4 = purpose(teach(B.truefalse('004_d_tf', 'Õige või vale?', 'Loe artik
   ['Komisjonis peab olema advokaat.', false],
   ['Otsus tuleb alati kahe nädala jooksul.', false],
   ['Üürnik kaotab sageli siis, kui tal ei ole tõendeid.', true],
-  ['Omanik võidab vaidluse kergemini, kui tal on arved.', true],
+  ['Omanik kaotab vaidluse sageli siis, kui ta nõuab raha ilma arveteta.', true],
   ['Artikli järgi ei tasu kunagi kokku leppida, kui õigus on sinu poolel.', false],
 ], 'full'), 'Один на один: после отметок спросите «Mis on artikli järgi sinu suurim risk?»'),
 'Õpilane hindab üürikomisjoni teed artikli faktide järgi.');
@@ -717,7 +717,7 @@ const deal4 = stage(purpose(teach(block('004_p_deal', 'infogap', 'white', 'g_use
   title: 'Läbirääkimine omanikuga.',
   instruction: 'Õpetaja annab ühele teist omaniku kaardi B. Ära näita oma kaarti. Individuaaltunnis on omanik õpetaja. Seejärel vahetage rollid.',
   roleA: `Sa oled üürnik. Omanik pakub ${euro(OFFER_3)}. **Sinu eesmärk:** saada õiglane summa ja kindel kuupäev. Otsusta enne, mis on sinu piir. Põhjenda tõenditega ja küsi, mis on omanikule tähtis. Kirjuta kokkulepe üles.\n\n**Rollivahetus:** teine korter, tagatisraha 800 €. Nüüd oled sina omanik. Sinu piir: tagastad kõige rohkem 650 € ja tahad maksta kahes osas. Vasta ainult sellele, mida küsitakse.`,
-  roleB: `Sa oled omanik Peeter Saar. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Uus üürnik kolib sisse ${estDate(NEW_TENANT, { case: 'l' })} ja sa tahad asja enne seda lõpetada. Kõige rohkem tagastad **${euro(back(FAIR_2))}**, kui üürnik nimetab veeavarii ja akti. Kui ta seda ei tee, jääd ${euro(OFFER_3)} juurde. Algse 500 € pakkumise korral maksad ${estDate(PAY_OFFER, { case: 'l' })}, suurema summa saad üle kanda ${estDate(PAY_MORE, { case: 'l' })}. Allkirja „rohkem nõudeid ei ole” tahad igal juhul.\n\n**Rollivahetus:** teine korter, tagatisraha 800 €. Nüüd oled sina üürnik. Omanik pakub 600 €, sest korter oli tolmune, aga arvet tal ei ole. Sina tahad 750 € ja kindlat kuupäeva.`,
+  roleB: `Sa oled omanik Peeter Saar. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Uus üürnik kolib sisse ${estDate(NEW_TENANT, { case: 'l' })} ja sa tahad asja enne seda lõpetada. Kõige rohkem tagastad **${euro(back(FAIR_2))}**, kui üürnik nimetab veeavarii ja akti. Kui ta seda ei tee, jääd ${euro(OFFER_3)} juurde. Algse ${euro(OFFER_3)} pakkumise korral maksad ${estDate(PAY_OFFER, { case: 'l' })}, suurema summa saad üle kanda ${estDate(PAY_MORE, { case: 'l' })}. Allkirja „rohkem nõudeid ei ole” tahad igal juhul.\n\n**Rollivahetus:** teine korter, tagatisraha 800 €. Nüüd oled sina üürnik. Omanik pakub 600 €, sest korter oli tolmune, aga arvet tal ei ole. Sina tahad 750 € ja kindlat kuupäeva.`,
   foundPrompt: 'Üürnik: milleni jõudsite?',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe omaniku piiri töölehelt „Kodus”.',
 }), 'Один на один: вы — хозяин. Уступайте до суммы карточки только если ученик называет протечку и акт; дату 23.12 — только на вопрос.'),
@@ -879,7 +879,7 @@ const twist5 = block('005_p_twist', 'twist', 'white', 'g_read', {
   text: '„Koosolek on lühem, sul on ainult **30 sekundit**. Ja juhataja tahab kuulda ühte konkreetset ettepanekut, mida saab teha jaanuaris.” Mida jätad välja?',
 });
 const keep5 = purpose(block('005_p_keep', 'decision', 'blue', 'g_use', {
-  title: 'Mida jätad 30 sekundisse?',
+  title: 'Mida jätad 30-sekundilisse sõnavõttu?',
   instruction: 'Arvesta Kristi sõnumiga (paberil kuuled seda õpetajalt). Mis on sinu sõnavõtu tuum?',
   options: [
     { id: 'A', label: 'A · Arv + ettepanek (ilma näiteta)' },
@@ -1027,7 +1027,7 @@ export const LESSONS = {
       rule1,
       mine1,
     ],
-    practice: [stage(calc1, 4, 12, 'Harjuta'), calcHelp1, tiina1, twist1, position1, carry('001', 'Tunni 2', '', ['Minu valik (A–D)', 'Summa või „veel lahtine”', 'Minu tõendid', 'Mida pean veel küsima?']), analyse1, newCase1, newCaseTalk1, crit1],
+    practice: [stage(calc1, 4, 12, 'Harjuta'), calcHelp1, tiina1, twist1, position1, carry('001', 'Tunni 2', 'Kirjuta üles, mida Tiina ütles veeavarii, kindlustuse ja ahju puhastuse kohta; mida ei küsinud, sinna kirjuta „ei tea veel”.', ['Minu valik (A–D)', 'Summa või „veel lahtine”', 'Mida sain Tiinalt teada?', 'Mida pean veel küsima?']), analyse1, newCase1, newCaseTalk1, crit1],
     transfer: [startTip1, startRead1, startListen1, startWrite1, startSpeak1, vocab1, harjuta('001_t_harjuta', 'täis- ja osasihitis'), desk1],
   },
   [L2]: {
@@ -1053,7 +1053,7 @@ export const LESSONS = {
       rule2,
       mine2,
     ],
-    practice: [stage(check2, 4, 12, 'Harjuta'), checkHelp2, advisor2, call2, twist2, points2, carry('002', 'Tunni 3', 'Lisa pärast kodutööd, mida Liinale häälsõnumis rääkisid.', ['Minu valik ja põhjendus', 'Millise summaga nõustun või miks ma veel ei otsusta?', 'Mida palun saata?', 'Mis kuupäevaks?']), analyse2, newCase2, newCaseTalk2, crit2],
+    practice: [stage(check2, 4, 12, 'Harjuta'), checkHelp2, advisor2, call2, twist2, points2, carry('002', 'Tunni 3', 'Kirjuta, millest omanik loobus, mida pakkus ja mida fotod näitavad. Pärast kodutööd lisa, mida Liinale rääkisid.', ['Minu valik ja põhjendus', 'Millise summaga nõustun või miks ma veel ei otsusta?', 'Mida omanik kinnitas või pakkus?', 'Mida tõendavad fotod ja hinnapakkumine?', 'Mida palun saata ja mis kuupäevaks?']), analyse2, newCase2, newCaseTalk2, crit2],
     transfer: [tiinaMsg2, voice2, vocab2, harjuta('002_t_harjuta', 'sihitis käskivas kõneviisis, arvu järel ja eituses'), desk2],
   },
   [L3]: {
@@ -1067,7 +1067,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_3,
     discover: [stage(recall3, 1, 7, 'Meenuta'), missed3, stage(goal3, 2, 15, 'Avasta'), letters3, parts3, help3, stage(notice3, 3, 8, 'Märka'), rule3, mine3],
-    practice: [stage(cloze3, 4, 12, 'Harjuta'), clozeHelp3, letter3, read3, twist3, answer3, carry('003', 'Tunni 4', '', ['Minu vastus (A–D)', 'Minu piir', 'Miks just see piir?', 'Mis jäi lahtiseks?']), analyse3, newCase3, newCaseTalk3, crit3],
+    practice: [stage(cloze3, 4, 12, 'Harjuta'), clozeHelp3, letter3, read3, twist3, answer3, carry('003', 'Tunni 4', '', ['Mida omanik pakkus ja mida ta allkirja eest nõudis?', 'Minu vastus (A–D)', 'Minu piir ja miks just see', 'Mis jäi lahtiseks?']), analyse3, newCase3, newCaseTalk3, crit3],
     transfer: [rasmus3, voice3, vocab3, harjuta('003_t_harjuta', 'tegusõnad, mis tahavad alati osasihitist (ootama, vajama)'), desk3],
   },
   [L4]: {
