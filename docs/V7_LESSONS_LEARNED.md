@@ -36,6 +36,7 @@ võtme järgi kirjeldatud stsenaariumiga; **avatud** = süsteem ei kaitse veel.
 | 26 | **Ringid / kastid trükis „nagu nupud”** (b2v7 `choice`, `truefalse`) | paberil on ring või kast märkimiseks — see on õige; robot luges neid nuppudeks | mootor: valikuvastused kannavad `aria-pressed` (ka ekraanilugeja jaoks), `printUi` jätab märkimiskastid vahele | masin |
 | 27 | **Vestluse pealkiri puudus** (`chat.title` ei olnud nähtav) | pealkiri seisab kasti kohal (`.v7-chat-title`) | `v7.test.jsx` | masin |
 | 28 | **Õpetaja ekraanil (1000 px, seinal) olid uudis ja kaart B kohe lahti** (b1v7 016–020) | õpetaja ekraan = klassi ekraan: uudis ja kaart B on kinni, kuni õpetaja need avab; õpetaja klõps ei ole õpilase vastus; kontrollitud lehel ja paberil (võti) on need nähtaval | `v7.test.jsx` (teacher screen); lukutekst telefonis 13 px (rida 17) | masin |
+| 29 | **Kaardi B fakt Märka või Reegli näitelauses** (b1v7 033_d_notice „Kadri … Põltsamaal pool tundi”, 035_d_notice / 035_d_rule „Anu on laadal müümas, kell 13 bussijaamas” — Vali lehel enne kõnet) | 6 (ka Märka ja Reegel) | käsi: retsensendi palves „võrdle Märka ja Reegli lauseid kaardi B ja uudise faktidega”; `course.test.js` kontrollib ainult `roleA` numbreid (üldosa, muudab UI agent) | käsi |
 
 ## Protsess (iga uus vea liik)
 

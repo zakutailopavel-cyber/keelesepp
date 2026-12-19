@@ -26,7 +26,7 @@
 // | 032 | 031: reis; Kadri soovi kordab 032_d_kadri kõigile | 032_d_announce (minu teadaanne), 032_p_sms, 032_p_choice (T/V/O) | Kadri kaart B (032_p_call): isa Elvas, tort pagariärist bussijaama vastas kuni 14.00, Toomas; uudis 032_p_twist (aku 3 %) | 032_p_carry: kus ja mis kell olin, sõnum, tort, tagasisõidu plaan | 033_d_recall |
 // | 033 | 032: laupäev Tartus; Kadri pakkumist (auto 17.00) kordab 033_d_kadri kõigile | 033_p_radio (teetööd +15 min), 033_p_arrive, 033_p_choice (K/R/B/H) | Kadri kaart B (033_p_call): Põltsamaa 30 min, 5 €, peale bussijaama eest; uudis 033_p_twist (Mäo suletud kella 20.00-ni) | 033_p_carry: millega, mis kell kohal, mis muutus | 034_d_recall |
 // | 034 | 033: tee koju | 034_d_call (L3), 034_p_choice (1/2/3/L/O), 034_p_msg | Mari kaart B (034_p_call): töölt 14.00, ratas, sõbranna kuni 23.00, 25 €; uudis 034_p_twist (praamid kuni 19.00) | 034_p_carry: soovitus Marile | 035_d_recall |
-// | 035 | 034: soovitus Marile | 035_d_listen (teadaanded), 035_p_calc, 035_p_choice (R/B/K), 035_p_plan, 035_p_defence | Anu kaart B (035_p_call): laadal 9–12.45, bussijaamas 13.00, pühapäeval viib Helgi autoga koju; uudis 035_p_twist (maanteel õnnetus, bussid +60 min) | 035_p_carry: Helgi plaan, mida lubasin | 036_d_recall (moodul 8, naabrid) |
+// | 035 | 034: soovitus Marile | 035_d_listen (teadaanded), 035_p_calc, 035_p_choice (R/B/K), 035_p_plan, 035_p_defence | Anu kaart B (035_p_call): laadal 9–12.45, bussijaamas 13.00, pühapäeval viib Helgi autoga koju; uudis 035_p_twist (maanteel õnnetus, bussid +60 min) | 035_p_carry: Helgi plaan, kokkulepe Anuga | 036_d_recall (moodul 8, naabrid) |
 // Expressions that return (course map §3): „väljub … -st, saabub … -sse” → 046 (töö: teekond tööle), 053 (linn);
 // „olen …-mas / lähen …-ma” → 036 (naabrid: „olin poes käimas”); oli + -nud → 067 (Minu lugu); module 4's „hiljemalt”,
 // „kokku leppima” come back in 031–032; module 5's „ära unusta” in 034–035.
@@ -97,9 +97,9 @@ const row31 = (branch, scenario = 'enne') => ROWS31.find((r) => r.branch === bra
 
 const KADRI_31 = 'Tere! Mul on suur palve. Minu ema saab laupäeval, kaheksateistkümnendal aprillil, kuuskümmend aastat vanaks. Pidu on kell kolm päeval Tartus, Emajõe kohvikus. Ema tahaks sind väga näha! Mina olen Tartus juba reedest. Vaata, millega sa tuled, ja helista mulle. Siis räägime täpsemalt!';
 
-const recall31 = purpose(B.planning('031_d_recall', 'Minu viimane kokkulepe poega.',
+const recall31 = purpose(B.planning('031_d_recall', 'Minu viimane kokkulepe kauplusega.',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega.',
-  ['Mida ma tagastasin või vahetasin?', 'Milles me poega kokku leppisime?', 'Mis jäi lahtiseks?'], 1),
+  ['Mida ma tagastasin või vahetasin?', 'Milles me kauplusega kokku leppisime?', 'Mis jäi lahtiseks?'], 1),
   'Mooduli 6 kokkulepe on meenutamise soojendus; tänane teema on uus (reis), aga „kokku leppima” tuleb kõnes tagasi.');
 const missed31 = missed('031', 30, 'Näide: tagastasid poodi talvesaapad, sest need olid väikesed. Leppisite kokku, et pood kannab raha kolme päeva jooksul sinu kontole tagasi.');
 const goal31 = block('031_d_goal', 'text', 'white', '', {
@@ -157,7 +157,7 @@ const notice31 = block('031_d_notice', 'notice', 'white', 'g_notice', {
     '2) Kas ma pean **Tapal ümber istuma**?',
     '3) Buss **saabub Tartu bussijaama** kell 13.00.',
     '4) Kadri **ootab** mind **raudteejaamas**.',
-    'Milline sõna vastab küsimusele kust?, milline kus?, milline kuhu? Millised tegusõnad käivad iga küsimusega?',
+    'Milline sõna vastab küsimusele „kust?”, milline „kus?”, milline „kuhu?”? Millised tegusõnad käivad iga küsimusega?',
   ].join('\n'),
 }, 'half');
 const rule31 = block('031_d_rule', 'hints', 'white', '', {
@@ -166,7 +166,7 @@ const rule31 = block('031_d_rule', 'hints', 'white', '', {
     '**Kust?** -st / -lt: väljub Balti jaama**st**, lahkub Tapa**lt**. Tegusõnad: väljuma, lahkuma, tulema.',
     '**Kus?** -s / -l: istub Tapa**l** ümber, ootab jaama**s**. Tegusõnad: ümber istuma, peatuma, ootama.',
     '**Kuhu?** -sse / -le või lühike vorm: saabub Tartu**sse**, jõuab **jaama**, sõidab Tapa**le**.',
-    'Vene keeles: *отправляется с вокзала · пересесть в Тапа · прибывает в Тарту*',
+    'Vene keeles: *отправляется с вокзала · пересесть в Тапе · прибывает в Тарту*',
   ],
 }, 'half');
 const mine31 = purpose(B.planning('031_d_mine', 'Minu teekond.', 'Kirjuta kolm lauset oma sõidu kohta: kust väljud, kus istud ümber (või miks ei pea), kuhu ja mis kell jõuad.', ['Ma väljun …', 'Ma istun ümber … / Ma ei pea ümber istuma, sest …', 'Ma jõuan …'], 1),
@@ -198,11 +198,11 @@ const call31 = stage(purpose(teach(block('031_p_call', 'infogap', 'white', 'g_us
 // brief: reused photo of lesson 016 — a platform, a train standing still, workers in vests on the track; no clock, no
 // numbers. Function: the works on the line are concrete — the learner says why the train passengers change to a bus.
 const twist31 = block('031_p_twist', 'twist', 'white', 'g_read', {
-  title: 'Uudis! Elroni teade.',
+  title: 'Uudis! Uus teade.',
   lockText: 'Ava alles pärast kõnet Kadriga.',
   from: 'Elron',
   photo: { src: `/textbook-art/b1v7/${L31}/twist-works.webp`, alt: 'Perroon: rong seisab, rööbastel töötavad mehed helkurvestides.' },
-  text: `„Laupäeval, 18. aprillil on Tapa ja Tartu vahel teetööd. Rongid sõidavad Tallinnast **ainult Tapani**. Tapal istuge ümber asendusbussi, mis sõidab **Tartu bussijaama**. Sõit kestab **${WORKS.extra} minutit kauem**.” Kas see puudutab sind? Kui jah, mis kell ja kuhu sa nüüd jõuad?`,
+  text: `Elron teatab: „Laupäeval, 18. aprillil on Tapa ja Tartu vahel teetööd. Rongid sõidavad Tallinnast **ainult Tapani**. Tapal istuge ümber asendusbussi, mis sõidab **Tartu bussijaama**. Sõit kestab **${WORKS.extra} minutit kauem**.” Kas see puudutab sind? Kui jah, mis kell ja kuhu sa nüüd jõuad?`,
 });
 const choice31 = purpose(block('031_p_choice', 'decision', 'blue', 'g_use', {
   title: 'Minu sõit Tartusse.',
@@ -316,11 +316,11 @@ const recall32 = purpose(B.planning('032_d_recall', 'Minu sõit Tartusse.',
 const missed32 = missed('032', 31, `Näide: sõidad bussiga. Buss väljub laupäeval kell ${THERE.B.dep} Tallinna bussijaamast ja saabub kell ${THERE.B.arr} Tartu bussijaama. Kohvik on bussijaamast ${WALK.bussijaam} minuti kaugusel. Kadri palus tulla kella ${KADRI_B.help}-ks laudu katma.`);
 const goal32 = block('032_d_goal', 'text', 'white', '', {
   heading: 'Teel Tartusse',
-  text: 'Täna on laupäev, oled teel Tartusse. Kuula nelja teadaannet: milline neist puudutab sind ja mis muutub? Siis loe Kadri sõnumeid, helista talle ja leppige kokku, kus ja mis kell kohtute.',
+  text: 'Täna on laupäev, oled teel Tartusse. (Kui sõitsid juba reedel, oled Ropkas ja lähed kohvikusse jalgsi.) Kuula nelja teadaannet: milline neist puudutab sind ja mis muutub? Siis loe Kadri sõnumeid, helista talle ja leppige kokku, kus ja mis kell kohtute.',
 });
 const listen32 = purpose(B.examListen('032_d_announce', 'Neli teadaannet.',
   'Kuula kaks korda. Vali õige vastus.', 'choice', ANNOUNCE_32, [
-    ['Kust väljub täna rong Tartusse?', 'teiselt perroonilt', 'esimeselt perroonilt', 'Tapalt'],
+    ['Kust väljub täna rong Tartusse?', 'teiselt perroonilt', 'esimeselt perroonilt', 'kolmandalt perroonilt'],
     ['Kuhu saabub asendusbuss?', 'Tartu bussijaama', 'Tartu raudteejaama', 'Tapale'],
     ['Kui palju hilineb buss Tartusse?', 'umbes 20 minutit', 'umbes 10 minutit', 'umbes 30 minutit'],
     ['Kus tuleb bussi oodata?', 'kuuendal platvormil', 'teisel perroonil', 'bussijaama kassas'],
@@ -401,7 +401,7 @@ const call32 = stage(purpose(teach(block('032_p_call', 'infogap', 'white', 'g_us
 }), 'Один на один: вы — Кадри по карточке B. Папа в Элва, торт в пекарне напротив автовокзала до 14.00, Тоомас — только если спросил «Kas saan midagi tuua?».'),
 'Infolünk: tort ja pagariäri kellaaeg selguvad ainult küsides; õpilane ütleb, kus ta on ja mida teeb (-mas).'), 5, 30, 'Kasuta', 'explain');
 const twist32 = block('032_p_twist', 'twist', 'white', 'g_read', {
-  title: 'Uudis! Sinu telefon.',
+  title: 'Uudis! Uus olukord.',
   lockText: 'Ava alles pärast kõnet Kadriga.',
   from: 'Telefon',
   text: '**Aku 3 %.** Telefon lülitub kohe välja ja laadijat sul ei ole. Saad Kadrile saata **ainult ühe sõnumi**. Kadri peab sellest teada saama: kus sa oled, mis kell ja kuhu sa jõuad ning kas tood tordi.',
@@ -579,9 +579,9 @@ const notice33 = block('033_d_notice', 'notice', 'white', 'g_notice', {
   lines: [
     '1) Ma jõuan **Tallinna kella üheksaks**.',
     '2) Ma olen **Tallinnas kell üheksa**.',
-    '3) Kadri sõidab **vanaema juurde Põltsamaale** ja on **seal pool tundi**.',
+    '3) Toomas sõidab **sõbra juurde Elvasse** ja on **seal tund aega**.',
     '4) Buss **väljub bussijaamast** ja **peatub Mäo juures**.',
-    'Mis vahe on lausetel 1 ja 2? Leia igast lausest kust?, kus? või kuhu? vorm.',
+    'Mis vahe on lausetel 1 ja 2? Leia igast lausest vorm, mis vastab küsimusele „kust?”, „kus?” või „kuhu?”.',
   ].join('\n'),
 }, 'half');
 const rule33 = block('033_d_rule', 'hints', 'white', '', {
@@ -621,10 +621,10 @@ const call33 = stage(purpose(teach(block('033_p_call', 'infogap', 'white', 'g_us
 }), 'Один на один: вы — Кадри по карточке B. Остановка в Пыльтсамаа на 30 минут и сбор у дома в Ропка — только если спросил «Mis asi sul teel on?» / «Kust sa sõidad?».'),
 'Infolünk: Kadri peatus muudab kohalejõudmise aega; see selgub ainult küsides.'), 5, 30, 'Kasuta', 'negotiate');
 const twist33 = block('033_p_twist', 'twist', 'white', 'g_read', {
-  title: `Uudis! Raadio kell ${JAM.news}.`,
+  title: 'Uudis! Uus teade.',
   lockText: 'Ava alles pärast kõnet Kadriga.',
   from: 'Raadio',
-  text: `„Liiklusõnnetus Mäo lähedal. Tallinna–Tartu maantee on suletud **kella ${JAM.until}-ni**. Ümbersõitu ei ole.” Kas see puudutab sind? Mis kell sa nüüd Tallinnas oled? Kui sa ei ole veel teel, võid valida ka teise võimaluse.`,
+  text: `Raadio kell ${JAM.news}: „Liiklusõnnetus Mäo lähedal. Tallinna–Tartu maantee on suletud **kella ${JAM.until}-ni**. Ümbersõitu ei ole.” Kas see puudutab sind? Mis kell sa nüüd Tallinnas oled? Kui sa ei ole veel teel, võid valida ka teise võimaluse.`,
 });
 const choice33 = purpose(block('033_p_choice', 'decision', 'blue', 'g_use', {
   title: 'Minu tagasisõit.',
@@ -663,10 +663,10 @@ const crit33 = criteria('033_p_criteria', [
   { name: 'Suhtlus', d0: 'Ei küsinud Kadrilt.', d1: 'Küsisin aja, aga mitte peatuse kohta.', d2: 'Küsisin aja, koha ja peatuse kohta; ütlesin viisakalt jah või ei.' },
   { name: 'Keel', d0: 'Kohavorme ja aegu ei ole.', d1: 'Osaliselt õiged.', d2: 'Kust / kus / kuhu ja „kella …-ks” õigesti (jõuan Tallinna kella üheksaks).' },
 ]);
-const desk33 = answersAtHome('033_t_desk', 'Kadri vastused ja võti', [
-  `Kadri sõidab kell ${BACK.K.dep} Ropkast (bussijaamast linnabussiga 10 minutit). Teel viib ta vanaema Põltsamaale ja jääb sinna ${KADRI_33.stop} minutiks. Kütus ${euro(KADRI_33.fuel)}. Tallinnas viib ta sind koju.`,
+const desk33 = answersAtHome('033_t_desk', 'Kaardi B vastused ja võti', [
+  `Auto väljub kell ${BACK.K.dep} Ropkast (bussijaamast linnabussiga 10 minutit). Teel viiakse vanaema Põltsamaale ja jäädakse sinna ${KADRI_33.stop} minutiks. Kütus ${euro(KADRI_33.fuel)}. Tallinnas viiakse sind koju.`,
   'Raadio: 1 õige · 2 vale (15 min) · 3 vale · 4 õige · 5 vale · 6 õige · 7 õige · 8 vale.',
-  `Tallinnas sõiduplaani järgi: ${timeLine('plaan', ['K', 'R', 'B', 'H'])}. Teetöödega: ${timeLine('raadio', ['K', 'R', 'B', 'H'])}. Kadri peatusega (K): ${arr33('K', 'kaart')}.`,
+  `Tallinnas sõiduplaani järgi: ${timeLine('plaan', ['K', 'R', 'B', 'H'])}. Teetöödega: ${timeLine('raadio', ['K', 'R', 'B', 'H'])}. Autoga koos Põltsamaa peatusega (K): ${arr33('K', 'kaart')}.`,
   `Uudis (loe pärast kõnet): maantee on Mäo juures suletud kella ${JAM.until}-ni. Siis: K ${arr33('K', 'uudis')}, B ${arr33('B', 'uudis')}, rong ${BACK.R.dep} ${arr33('R', 'uudis')}, rong ${BACK['R 18.10'].dep} ${arr33('R 18.10', 'uudis')}; H ei muutu (${arr33('H', 'uudis')}, tööl umbes ${at(arr33('H', 'uudis'), WORK.walk)}).`,
 ]);
 const reply33 = block('033_t_reply', 'chat', 'white', 'g_read', {
@@ -816,7 +816,7 @@ const notice34 = block('034_d_notice', 'notice', 'white', 'g_notice', {
     '1) Kui ma sadamasse **jõudsin**, **oli** praam juba **lahkunud**.',
     '2) Ma **olin** pileti juba **ostnud**.',
     '3) Keegi **polnud** mulle **öelnud**, et tuleb varem tulla.',
-    'Mis juhtus enne: Mari jõudis sadamasse või praam lahkus? Millest sa seda näed?',
+    'Mis juhtus enne: Mari („ma”) jõudis sadamasse või praam lahkus? Millest sa seda näed?',
   ].join('\n'),
 }, 'half');
 const rule34 = block('034_d_rule', 'hints', 'white', '', {
@@ -851,10 +851,10 @@ const call34 = stage(purpose(teach(block('034_p_call', 'infogap', 'white', 'g_us
 'Infolünk: kas reedene buss on võimalik, selgub ainult Mari käest küsides.'), 5, 30, 'Kasuta', 'advise');
 // no photo: the warning's text carries the news (the time of the last ferry is checked against the bus at Virtsu)
 const twist34 = block('034_p_twist', 'twist', 'white', 'g_read', {
-  title: 'Uudis! Tormihoiatus.',
+  title: 'Uudis! Uus teade.',
   lockText: 'Ava alles pärast kõnet Mariga.',
   from: 'Ilmateenistus',
-  text: `„Reede õhtul on Lääne-Eesti rannikul tugev tuul. Virtsu–Kuivastu praamid sõidavad reedel **ainult kella ${STORM.lastFerry}-ni**. Hilisemad reisid jäävad ära. Laupäeval sõidavad praamid jälle sõiduplaani järgi.” Mis see Mari reisile tähendab?`,
+  text: `Ilmateenistuse tormihoiatus: „Reede õhtul on Lääne-Eesti rannikul tugev tuul. Virtsu–Kuivastu praamid sõidavad reedel **ainult kella ${STORM.lastFerry}-ni**. Hilisemad reisid jäävad ära. Laupäeval sõidavad praamid jälle sõiduplaani järgi.” Mis see Mari reisile tähendab?`,
 });
 const choice34 = purpose(block('034_p_choice', 'decision', 'blue', 'g_use', {
   title: 'Minu soovitus Marile.',
@@ -867,8 +867,8 @@ const choice34 = purpose(block('034_p_choice', 'decision', 'blue', 'g_use', {
     { id: 'O', label: 'O · Mari lükkab reisi edasi' },
   ],
   askBackup: true,
-  reasonPrompt: 'Kirjuta 3–4 lauset: kust ja mis kell Mari sõidab, mis kell ta Kuressaarde jõuab, mis saab rattast ja kuidas tormihoiatus seda mõjutab.',
-  minWords: 30, carry: 'mari', carryLabel: 'Minu soovitus Marile',
+  reasonPrompt: 'Üks-kaks lauset: miks just see? Kuidas tormihoiatus sinu valikut mõjutas?',
+  minWords: 12, carry: 'mari', carryLabel: 'Minu soovitus Marile',
 }), 'Iga põhjendatud soovitus on hea: varem töölt, laupäev või edasilükkamine; uudis teeb kaks reedest bussi võimatuks.');
 const msg34 = purpose(B.planning('034_p_msg', 'Sõnum Marile.',
   'Kirjuta Marile 3–4 lauset: mis bussiga ja kust ta sõidab, kuhu ja mis kell jõuab, mida pileti ja rattaga arvestada.',
@@ -1027,24 +1027,24 @@ const notice35 = block('035_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Leia vahe.',
   lines: [
     '1) Helgi sõidab **Tallinnast Viljandisse** ja istub **Türil** ümber.',
-    '2) Anu on laadal käsitööd **müümas**, kell 13 tuleb ta **bussijaama** emale vastu.',
+    '2) Anu on poes kooki **ostmas**, pärast läheb ta **koju** sünnipäeva ette valmistama.',
     '3) Kui Helgi jaama jõudis, **oli** buss juba **läinud**.',
     '4) **Ärge unustage** sularaha! Olge bussijaamas **hiljemalt** kell 9.45.',
-    'Leia kust?, kus?, kuhu? vormid. Mis juhtus lauses 3 enne? Mida soovitab lause 4?',
+    'Leia vormid, mis vastavad küsimustele „kust?”, „kus?” ja „kuhu?”. Mis juhtus lauses 3 enne? Mida soovitab lause 4?',
   ].join('\n'),
 }, 'half');
 const rule35 = block('035_d_rule', 'hints', 'white', '', {
   title: 'Reegel, kui vaja.',
   steps: [
     '**Kust? kus? kuhu?** Tallinna**st** · Türi**l** · Viljandi**sse** / bussijaama.',
-    '**-mas / -ma / -mast:** on müü**mas** (kus?), läheb vastu / müü**ma** (kuhu?), tuleb laadalt müü**mast** (kust?).',
+    '**-mas / -ma / -mast:** on poes ost**mas** (kus?), läheb kooki ost**ma** (kuhu?), tuleb poest ost**mast** (kust?).',
     '**oli + -nud** = juhtus enne (ainult ära tunda). **Ärge unustage**, **hiljemalt** — moodulitest 4 ja 5.',
     'Vene keeles: *из Таллинна · в Тюри · в Вильянди · автобус уже ушёл · не забудьте · не позднее*',
   ],
 }, 'half');
 const calc35 = purpose(block('035_p_calc', 'calc', 'blue', 'g_use', {
   title: 'Palju Helgi reis maksab?',
-  instruction: `Arvesta teadaannetega: rong + asendusbuss jõuab nüüd bussijaama, sinna taksot vaja ei ole. Tagasi pühapäeval rongiga = pilet + takso raudteejaama. Alles jääb = ${HELGI.budget} € − kokku.`,
+  instruction: `Rong + asendusbuss jõuab nüüd bussijaama: taksot pole vaja. Tagasi rongiga: pilet + takso. Alles jääb = ${HELGI.budget} € − kokku.`,
   columns: CALC35,
   rows: [
     { label: 'Viljandisse', values: CALC35.map((id) => VILJ[id].price), unit: '€' },
@@ -1067,10 +1067,10 @@ const call35 = stage(purpose(teach(block('035_p_call', 'infogap', 'white', 'g_us
 }), 'Мини-S2: ученик звонит дочери Хельги. «Встречу в 13.00 на автовокзале», «на ж/д вокзал не могу» и «в воскресенье отвезу маму сама» — только если спросил.'),
 'Infolünk: kus Helgit oodatakse ja kuidas ta koju saab, selgub ainult küsides.'), 5, 30, 'Kasuta', 'plan');
 const twist35 = block('035_p_twist', 'twist', 'white', 'g_read', {
-  title: 'Uudis! Helgi helistab laupäeva hommikul.',
+  title: 'Uudis! Uus sõnum.',
   lockText: 'Ava alles pärast kõnet Anuga.',
   from: 'Helgi',
-  text: `„Raadio ütles, et Tallinna–Viljandi maanteel Rapla lähedal oli öösel liiklusõnnetus. Tallinnast väljuvad bussid hilinevad täna **umbes tund aega**. Rongi ja Türi asendusbussi see ei puuduta.” Kas Helgi plaan muutub? Mis kell ta nüüd Viljandis on?`,
+  text: `Helgi helistab laupäeva hommikul: „Raadio ütles, et Tallinna–Viljandi maanteel Rapla lähedal oli öösel liiklusõnnetus. Tallinnast väljuvad bussid hilinevad täna **umbes tund aega**. Rongi ja Türi asendusbussi see ei puuduta.” Kas Helgi plaan muutub? Mis kell ta nüüd Viljandis on?`,
 });
 const choice35 = purpose(block('035_p_choice', 'decision', 'blue', 'g_use', {
   title: 'Helgi plaan.',
@@ -1214,7 +1214,7 @@ export const LESSONS = {
       stage(notice33, 3, 8, 'Märka'), rule33, mine33,
     ],
     practice: [stage(radio33, 4, 12, 'Harjuta'), arrive33, arriveHelp33, call33, twist33, choice33, carryF('033', 'Tunni 34', 'Kirjuta kellaaeg täpselt.', ['Millega ja mis kell sõitsin', 'Mis kell jõudsin Tallinna', 'Mis muutus raadio või uudise tõttu', 'Kellele ma teatasin (Kadri, ülemus)']), analyse33, ivan33, ivanTalk33, crit33],
-    transfer: [desk33, voice33, vocab('033_t_vocab', 'tagasisõit, maantee, teetööd, foor, liiklusõnnetus, suletud, ümbersõit, lörts, libe, kütus, peatus, kella üheksaks, juurde, juures', ['teadaanne', 'hilinema', 'ootamas']), harjuta('033_t_harjuta', 'kella …-ks / kell …, juurde / juures / juurest'), reply33],
+    transfer: [desk33, reply33, voice33, vocab('033_t_vocab', 'tagasisõit, maantee, teetööd, foor, liiklusõnnetus, suletud, ümbersõit, lörts, libe, kütus, peatus, kella üheksaks, juurde, juures', ['teadaanne', 'hilinema', 'ootamas']), harjuta('033_t_harjuta', 'kella …-ks / kell …, juurde / juures / juurest')],
   },
   [L34]: {
     noGames: true,
@@ -1249,7 +1249,7 @@ export const LESSONS = {
       stage(goal35, 2, 15, 'Avasta'), helgi35, options35, listen35, draft35, draftHelp35, first35,
       stage(notice35, 3, 8, 'Märka'), rule35,
     ],
-    practice: [stage(calc35, 4, 12, 'Harjuta'), calcHelp35, call35, twist35, choice35, plan35, carryF('035', 'Mooduli 8', 'Kirjuta ka, mida Helgile lubasid.', ['Helgi plaan: millega, kust ja mis kell', 'Kuhu ja mis kell ta jõuab, kes ootab', 'Palju reis maksab', 'Mida ma Helgile lubasin']), defence35, crit35],
+    practice: [stage(calc35, 4, 12, 'Harjuta'), calcHelp35, call35, twist35, choice35, plan35, carryF('035', 'Mooduli 8', 'Kirjuta ka, milles Anuga kokku leppisid.', ['Helgi plaan: millega, kust ja mis kell', 'Kuhu ja mis kell ta jõuab, kes ootab', 'Palju reis maksab', 'Milles ma Anuga kokku leppisin']), defence35, crit35],
     transfer: [desk35, message35, voice35, vocab('035_t_vocab', 'laat, käsitöö, sularaha, kassa, jaamahoone, põlv, takso, pensionär, kringel, kaitsma, põhjendama, varuplaan', ['praam', 'tormihoiatus', 'oli lahkunud']), harjuta('035_t_harjuta', 'mooduli 7 sõnad ja vormid (kust / kus / kuhu, -mas / -ma / -mast)')],
   },
 };
