@@ -53,6 +53,12 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
 8. **Kuupäevad ja kellaajad on ühemõttelised**: päev + kellaaeg („esmaspäeval kell 18.00”), mitte „samal päeval”.
    Ajavahe arvutus peab tulema ühtemoodi igaühel. Piirjuht: „enne kella 12” — 11.59 jah, 12.00 ei (`v7Keys.before`).
 6a. **Ka otsuse variandid ja rolli A küsimused ei reeda kaarti B ega uudist** (viga 029): `decision`-i sildid on nähtavad enne paaritööd — „Vahetan M-suuruse vastu”, mitte „Vahetan halli M vastu”. Ükski allikas enne uudist ei tee varianti juba võimatuks (030: „nägin sind jopega” = jope kantud). Raha alati kahe kohaga (`euro()`), võtmes „saan tagasi” ja „maksan” eraldi.
+6b. **Märka ja Reegli näitelaused ei ole sama tunni drilli ega kirjutamisülesande vastused** ega kaardi B laused
+   (LESSONS_LEARNED 37). Ka `planning` küsimused, riba väljad ja „Kodus” ülesanded, mis trükis on enne uudist, ei nimeta
+   uudise sisu ega saatjat (38): „Mis muutus uue info pärast?”.
+6d. **Kontrolli vastuste read (kuulamine, lugemine, vormid) tulevad ploki andmetest**, mitte käsitsi (LESSONS_LEARNED 41).
+6c. **Abi seisab täislaiuses kohe oma ülesande all** ega vasta kõrvaloleva häälsõnumi `listenFor` küsimusele (39).
+   Rolli A kaart annab partneri nime, kui väli või riba seda küsib („Rasmus ütles, et …”, 40).
 6b. **Ka tööväljade sildid ei reeda uudist** (LESSONS_LEARNED 37): `reasonPrompt`, „Uus info” kriteerium, riba väljad ja uudise järel olev ülesanne on paberil nähtavad enne uudise avamist — „mida uus info muudab”, mitte uudise arv või nimi. Analüüsi ja „Uus olukord” näide ei anna sama lehe ülesande vastust (38).
 9. **Rolli kaart annab vastuse ainult küsimise peale** (nt number LT-42 ainult, kui küsiti kirjalikku kinnitust); võti
    ütleb, mida arvestada, kui ei küsitud.
@@ -83,6 +89,11 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
 16. ✅ **Andmekuju:** massiivi massiivis ei ole (paar = `{ label, value }`) — `firestoreShape.test.js`.
 17. **Avasta algus:** enne esimest allikat on lühike juhis õpilase keeles (kellele ja miks). Avastamisega tunnis algab
     vaatlusküsimusega, mis reeglit ette ei ütle.
+
+18. **Haru vaikeväärtus ei lähe hiljem vastuollu** (LESSONS_LEARNED 37): kui tund ütleb „kui sa ei valinud, siis …” või
+    `nolesson` annab näite, kontrolli mooduli järgmisi tunde — sama inimene või fakt ei tohi seal olla teistsugune.
+19. **Uudis, mis nõuab arvutust, saab kirjutamise koha** (`reasonPrompt`: „pärast uudist: … €”); „Uus info” kriteeriumi
+    read ütlevad „uus info”, mitte uudise sisu (LESSONS_LEARNED 38).
 
 ## Enne retsensiooni (kohustuslik, omanik 2026-12-17)
 

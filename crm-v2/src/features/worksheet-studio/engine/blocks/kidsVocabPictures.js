@@ -8,7 +8,7 @@ export const VOCAB_PICTURES = {
     label: 'Ema', words: ['ema'],
     regions: [
       { name: 'kleit', at: [150, 230], shapes: [P('M112 160 L188 160 L215 285 L85 285 Z')] },
-      { name: 'juuksed', at: [150, 40], shapes: [P('M98 100 C90 40 210 40 202 100 L212 175 L190 175 L186 110 L114 110 L110 175 L88 175 Z')] },
+      { name: 'juuksed', at: [99, 150], shapes: [P('M98 100 C90 40 210 40 202 100 L212 175 L190 175 L186 110 L114 110 L110 175 L88 175 Z')] },
       { name: 'nägu', at: [150, 112], shapes: [['c', 150, 106, 38]] },
     ],
     lines: [eye(136, 100), eye(164, 100), 'M138 122 C145 130 155 130 162 122'],
@@ -187,6 +187,20 @@ export const VOCAB_PICTURES = {
     label: 'Küpsis', words: ['küpsis'],
     regions: [{ name: 'küpsis', at: [150, 236], shapes: [['c', 150, 150, 100]] }],
     lines: [eye(110, 110, 9), eye(180, 120, 9), eye(140, 170, 9), eye(200, 190, 9), eye(110, 200, 9)],
+  },
+  // piparkook — a gingerbread man (club k11-006: a round cookie is küpsis, not piparkook)
+  gingerbread: {
+    label: 'Piparkook', words: ['piparkook'],
+    regions: [{
+      name: 'piparkook', at: [150, 200],
+      shapes: [P('M150 30 C178 30 196 50 196 76 C196 92 189 104 178 112 L236 124 C258 128 258 160 236 162 L190 158 L196 214 L224 262 C234 282 206 292 196 274 L150 222 L104 274 C94 292 66 282 76 262 L104 214 L110 158 L64 162 C42 160 42 128 64 124 L122 112 C111 104 104 92 104 76 C104 50 122 30 150 30 Z')],
+    }],
+    lines: [
+      eye(136, 70, 6), eye(164, 70, 6), 'M134 92 C142 102 158 102 166 92',
+      eye(150, 138, 6), eye(150, 166, 6), eye(150, 194, 6),
+      'M70 136 L80 150 M84 136 L94 150', 'M206 136 L216 150 M220 136 L230 150',
+      'M90 264 L104 270', 'M196 270 L210 264',
+    ],
   },
   pear: {
     label: 'Pirn', words: ['pirn'],
