@@ -553,7 +553,7 @@ const answers48 = stage(purpose(teach(B.speaking('048_p_answers', 'Vasta näiteg
   ['Rääkige endast.', 'Mille eest te eelmisel töökohal vastutasite?', 'Mis on teie nõrk külg?', 'Miks te tahate saada just selleks töötajaks?'], [120, 240]),
 'Harno B1 rääkimine 1 (küsimustele vastamine): väide + näide + seos. Пары: один спрашивает, другой отвечает, потом смена. Отмечайте -na/-ks, eest, kes/mis.'),
 'Harno S1a: õpilane harjutab vastust väite, näite ja seosega enne päris vestlust.'), 4, 12, 'Harjuta');
-const answersHelp48 = help('048_p_help', ['Väide: Olen … · Näide: Näiteks eelmisel aastal … · Seos: Seepärast sobin …', 'Nõrk külg: ütle ausalt ja lisa, mida sa selle heaks teed.', 'Viimane küsimus: kasuta -ks (saada teenindajaks).']);
+const answersHelp48 = help('048_p_help', ['Väide: Olen … · Näide: Näiteks eelmisel aastal … · Seos: Seepärast sobin …', 'Nõrk külg: ütle ausalt, mida sa selle heaks teed. Viimane küsimus: -ks (saada teenindajaks).']);
 const call48 = stage(purpose(teach(block('048_p_call', 'infogap', 'white', 'g_use', {
   title: 'Töövestlus.',
   instruction: 'Vestlus 4–5 minutit. Õpetaja annab ühele teist personalijuhi kaardi B. Individuaaltunnis on õpetaja personalijuht. Siis vahetage rollid.',
@@ -569,19 +569,17 @@ const twist48 = block('048_p_twist', 'twist', 'white', 'g_read', {
   from: 'Firma',
   text: `„Tere! Pakume teile tööd. Katseajal (${TRIAL48.months} kuud) on tunnitasu ${euro(TRIAL48.minus)} väiksem kui kuulutuses. Pärast katseaega maksame kuulutuse järgi. Palun vastake esmaspäevaks.” Arvuta oma palk katseajal. Kas see sobib sulle?`,
 });
-const sum48 = purpose(halfOf(B.planning('048_p_sum', 'Minu arvutus pärast uut infot.', `Arvuta oma töö palk kuus uue infoga (${WEEKS} nädalat). Kirjuta arvutus ja vastus.`,
-  ['Tunnid nädalas ja tunnitasu (kuulutuse järgi)', 'Arvutus uue infoga', `Palk kuus: kas vähemalt ${euro(ME.target)}?`], 1)),
-'Õpilane arvutab oma haru palga pärast uudist; andmed on kõrval abis.');
 const sumHelp48 = help('048_p_sumhelp', [
+  `Palk kuus = tunnid nädalas × tunnitasu × ${WEEKS}. Kuulutuste andmed:`,
   ...CALC46.map((id) => { const j = JOBS46[id]; return `${id} · ${j.job}: ${num(byBranch(ROWS46, 'week', { scenario: 'kuulutus' })[id])} h nädalas, ${euro(j.rate)} tunnis.`; }),
   `Kui firma ütles tunnis 46 midagi juurde (jootraha, pikemad hommikud), arvesta ka seda.`,
-], 'half');
+]);
 const choice48 = purpose(block('048_p_choice', 'decision', 'blue', 'g_use', {
   title: 'Minu vastus.',
   instruction: 'Arvesta vestluse ja uue infoga. Mida sa vastad?',
   options: Object.entries(OFFER48).map(([id, o]) => ({ id, label: o.label })),
-  askBackup: true,
-  reasonPrompt: 'Kirjuta 3–4 lauset: mida vastad, mida uus info muudab ja miks see vastus on sulle parim. Kasuta üht kes- või mis-lauset.',
+  askBackup: false,
+  reasonPrompt: 'Kirjuta 3–4 lauset: mida vastad, sinu arvutus uue infoga ja miks see vastus on sulle parim. Kasuta üht kes- või mis-lauset.',
   minWords: 30, carry: 'pakkumine', carryLabel: 'Minu vastus pakkumisele',
 }), 'Õpilane arvutab palga katseajal ja vastab; iga põhjendatud vastus sobib, ka viisakas keeldumine.');
 const carry48 = carryF('048', 'Tunni 49', 'Kui palusid mõtlemisaega, kirjuta, millal vastad.', ['Mida vastasin pakkumisele?', 'Minu arvutus pärast uut infot', 'Millal alustan (või miks mitte)?', 'Mida küsisin personalijuhilt?']);
@@ -1125,7 +1123,7 @@ export const LESSONS = {
       stage(goal48, 2, 15, 'Avasta'), invite48, artur48, fit48, fitHelp48, first48,
       stage(notice48, 3, 8, 'Märka'), rule48, mine48,
     ],
-    practice: [answers48, answersHelp48, call48, twist48, sum48, sumHelp48, choice48, carry48, analyse48, ivan48, ivanTalk48, crit48],
+    practice: [answers48, answersHelp48, call48, twist48, sumHelp48, choice48, carry48, analyse48, ivan48, ivanTalk48, crit48],
     transfer: [desk48, mail48, voice48, vocab('048_t_vocab', 'töövestlus, kandidaat, personalijuht, tugev külg, nõrk külg, näide, katseaeg, väljaõpe, kolleeg, pakkumine, keelduma, mõtlemisaeg', ['küsimustik', 'soovitaja', 'vastutama']), harjuta('048_t_harjuta', 'kes / mis-laused ja -na / -ks')],
   },
   [L49]: {
