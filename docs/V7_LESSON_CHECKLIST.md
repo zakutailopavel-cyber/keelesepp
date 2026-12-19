@@ -84,6 +84,11 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
 17. **Avasta algus:** enne esimest allikat on lühike juhis õpilase keeles (kellele ja miks). Avastamisega tunnis algab
     vaatlusküsimusega, mis reeglit ette ei ütle.
 
+18. **Haru vaikeväärtus ei lähe hiljem vastuollu** (LESSONS_LEARNED 37): kui tund ütleb „kui sa ei valinud, siis …” või
+    `nolesson` annab näite, kontrolli mooduli järgmisi tunde — sama inimene või fakt ei tohi seal olla teistsugune.
+19. **Uudis, mis nõuab arvutust, saab kirjutamise koha** (`reasonPrompt`: „pärast uudist: … €”); „Uus info” kriteeriumi
+    read ütlevad „uus info”, mitte uudise sisu (LESSONS_LEARNED 38).
+
 ## Enne retsensiooni (kohustuslik, omanik 2026-12-17)
 
 - **Ekraanipildid igast lehest** (discover / practice / transfer) kolmes vaates: ekraan 1000 px (õpetaja), telefon 390 px
