@@ -285,6 +285,18 @@
     .ws-narrow .ws-root .ws-table:has(tbody tr:first-child td:nth-child(-n + 4):last-child) th { padding: 6px 8px; }
   }
 
+  /* a table of text only (a price list, 5 columns × 9 rows, b1v7 module 6): on a column of 700 px+ (the teacher's
+     1000 px screen) it is a normal grid, not a card per row; on a phone it stays cards */
+  @container wsflow (min-width: 700px) {
+    .ws-narrow .ws-root .ws-table.is-static { display: table; }
+    .ws-narrow .ws-root .ws-table.is-static thead { display: table-header-group; }
+    .ws-narrow .ws-root .ws-table.is-static tbody { display: table-row-group; }
+    .ws-narrow .ws-root .ws-table.is-static tr { display: table-row; padding: 0; margin: 0; border: 0; border-radius: 0; background: transparent; }
+    .ws-narrow .ws-root .ws-table.is-static td { display: table-cell; width: auto; padding: 6px 8px; border-top: 1px solid rgba(23, 58, 99, .1); }
+    .ws-narrow .ws-root .ws-table.is-static td::before { display: none; }
+    .ws-narrow .ws-root .ws-table.is-static th { padding: 6px 8px; }
+  }
+
   /* ---- the line that stays on top: how far, and whether it is saved ---- */
   .ws-flow-bar { position: sticky; top: 0; z-index: 8; display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 4px 12px; background: #fff; border-bottom: 1px solid #e4e7ec; font: 700 15px/1.2 'DM Sans', system-ui, sans-serif; color: #173a63; }
   .ws-flow-bar > b { flex: none; font-variant-numeric: tabular-nums; }

@@ -42,6 +42,11 @@ describe('transcript model', () => {
     expect(transcriptAccess({ role: 'student', check: true, revealed: true })).toEqual({ can: true, why: 'teacher' });
     expect(transcriptAccess({ role: 'student', check: false })).toEqual({ can: false, why: 'listen-first' });
     expect(transcriptAccess({ role: 'student', check: false, audioEnded: true })).toEqual({ can: true, why: 'listened' });
+    // an exam recording heard a set number of times (lockPlays): playing it is never enough
+    expect(transcriptAccess({ role: 'student', check: false, locked: true, audioEnded: true })).toEqual({ can: false, why: 'check-first' });
+    expect(transcriptAccess({ role: 'student', check: false, locked: true, submitted: true })).toEqual({ can: true, why: 'checked' });
+    expect(transcriptAccess({ role: 'student', check: false, locked: true, revealed: true })).toEqual({ can: true, why: 'teacher' });
+    expect(transcriptAccess({ role: 'staff', check: false, locked: true }).can).toBe(true);
   });
 });
 
@@ -97,6 +102,23 @@ describe('listening task: the text', () => {
     fireEvent.ended(document.querySelector('.ws-page audio'));
     fireEvent.click(showButton());
     expect(region()).toHaveTextContent('Tore! Ma tulen ka.');
+  });
+
+  // b1v7 034_d_call (Harno L3, 2026-12-19): an exam recording heard twice (lockPlays) — no „Näita teksti” for the
+  // learner while answering, not after the plays either; the teacher keeps it
+  it('the learner: an exam recording (lockPlays) opens its text only on the checked sheet', () => {
+    for (const extra of [{}, { sentences: '' }]) {
+      const exam = docOf(listening('X', { plays: 2, lockPlays: true, ...extra }));
+      const { unmount, rerender } = render(<Sheet doc={exam} mode="interactive" answers={{}} transcripts={{ role: 'student' }} />);
+      expect(showButton()).toBeNull();
+      document.querySelectorAll('.ws-page audio').forEach((a) => { fireEvent.play(a); fireEvent.ended(a); });
+      expect(showButton()).toBeNull();
+      rerender(<Sheet doc={exam} mode="review" answers={{}} transcripts={{ role: 'student', submitted: true }} />);
+      expect(showButton()).not.toBeNull();
+      rerender(<Sheet doc={exam} mode="interactive" answers={{}} transcripts={{ role: 'staff' }} />);
+      expect(showButton()).not.toBeNull();
+      unmount();
+    }
   });
 
   it('the exam listening task works the same way', () => {
