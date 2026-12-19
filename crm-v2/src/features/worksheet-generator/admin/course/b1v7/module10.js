@@ -111,7 +111,7 @@ const recall46 = purpose(B.planning('046_d_recall', 'Minu valik eelmises mooduli
 const missed46 = missed('046', 45, 'Näide: valisin õhtuse arvutikursuse, sest päeval ei ole mul aega. Kirjutasin sõbrale, et kursus algab märtsis. Ma oskan hästi inimestega suhelda.');
 const goal46 = block('046_d_goal', 'text', 'white', '', {
   heading: 'Osalise ajaga töö',
-  text: `Sa elad ${ME.home} ja õpid eesti keelt ${ME.course}. Sa otsid tööd umbes 20 tunniks nädalas ja tahad teenida vähemalt **${euro(ME.target)} kuus** (enne makse). Vali, millisele kuulutusele kandideerid. Loe kõigepealt kuulutusi, siis kuula Kadrit.`,
+  text: `Sa elad ${ME.home} ja õpid eesti keelt ${ME.course}. Sa otsid tööd umbes 20 tunniks nädalas ja tahad teenida vähemalt **${euro(ME.target)} kuus** (enne makse). Vali, millisele töökohale kandideerid. Loe kõigepealt kuulutusi, siis kuula Kadrit.`,
 });
 // brief: no photo — three ads as text; the learner reads hours, wage and the way to work, a picture would add nothing
 const ads46 = purpose(block('046_d_ads', 'text', 'white', '', {
@@ -135,7 +135,7 @@ const fitHelp46 = help('046_d_help', [
 ], 'half');
 const first46 = purpose(block('046_d_first', 'decision', 'blue', 'g_use', {
   title: 'Esimene mõte.',
-  instruction: 'Millisele kuulutusele sa kandideeriksid? (Hiljem võid muuta.)',
+  instruction: 'Millisele töökohale sa kandideeriksid? (Hiljem võid muuta.)',
   options: CALC46.map((id) => ({ id, label: `${id} · ${JOBS46[id].job[0].toUpperCase()}${JOBS46[id].job.slice(1)}` })),
   askBackup: false, reasonPrompt: 'Üks lause: miks?', minWords: 5, carry: '',
 }), 'Kiire esimene otsus enne arvutust ja firma infot.');
@@ -195,13 +195,13 @@ const twist46 = block('046_p_twist', 'twist', 'white', 'g_read', {
 });
 const choice46 = purpose(block('046_p_choice', 'decision', 'blue', 'g_use', {
   title: 'Minu otsus.',
-  instruction: 'Arvesta kõne ja uue infoga. Millisele kuulutusele sa kandideerid?',
+  instruction: 'Arvesta kõne ja uue infoga. Millisele töökohale sa kandideerid?',
   options: [...CALC46.map((id) => ({ id, label: `${id} · ${JOBS46[id].job[0].toUpperCase()}${JOBS46[id].job.slice(1)}` })), { id: 'E', label: 'E · Ei kandideeri praegu' }],
   askBackup: true,
   reasonPrompt: 'Kirjuta 3–4 lauset: kuhu kandideerid (või miks mitte), mitu tundi ja palju teenid ning kuidas see sobib kursusega. Kasuta -na ja -ks.',
   minWords: 30, carry: 'töö', carryLabel: 'Minu otsus: töö',
 }), 'Õpilane otsustab tundide, raha, sõidu ja kursuse järgi; ka „ei kandideeri praegu” on põhjendatud valik.');
-const carry46 = carryF('046', 'Tunni 47', 'Kui sa ei kandideeri, kirjuta, milline töö oleks sulle kõige parem.', ['Kuhu kandideerin (A, B, C) või miks mitte praegu?', 'Kellena töötaksin? Mitu tundi nädalas, palju kuus?', 'Mida firma telefonis ütles?', 'Mis jäi lahtiseks?']);
+const carry46 = carryF('046', 'Tunni 47', 'Kui sa ei kandideeri, kirjuta, milline töö oleks sulle kõige parem.', ['Kuhu helistasin ja mida firma ütles?', 'Millise töö lõpuks valisin (A, B, C) või miks mitte praegu?', 'Kellena? Tunnid nädalas, tunnitasu, palk kuus', 'Mis jäi lahtiseks?']);
 const analyse46 = stage(purpose(block('046_p_analyse', 'decision', 'blue', 'g_use', {
   title: 'Kumb kõne algus on parem?',
   instruction: 'Kaks inimest helistavad firmale. Kumb algus aitab paremini ja miks?',
@@ -350,7 +350,7 @@ const mine47 = purpose(B.planning('047_d_mine', 'Minu kogemus.', 'Kirjuta kaks l
   ['Töötasin …-na …', 'Vastutasin / hoolitsesin … eest.'], 1),
 'Õpilane ühendab mooduli kaks vormi; neid lauseid kasutab ta küsimustikus ja vestlusel.');
 const form47 = stage(purpose(teach(B.examWriting('047_p_form', 'Kandidaadi küsimustik.', 'Vasta lühidalt. Küsimustele „Miks?” vasta sest-lausega.', 'kusimustik', {
-  situation: 'Firma, kuhu sa kandideerid, palub enne vestlust täita küsimustiku. Kui sa ei kandideeri, täida see töö jaoks, mis sulle kõige rohkem sobib.',
+  situation: 'Firma, kuhu sa kandideerid, palub enne vestlust täita küsimustiku. Kui sa ei kandideeri, täida see töö jaoks, mis sulle kõige rohkem sobib. Küsimusele 9 täienda vastust pärast kõnet.',
   questions: [
     'Millisele töökohale te kandideerite?',
     'Miks see töö teile sobib?',
@@ -370,7 +370,7 @@ const call47 = stage(purpose(teach(block('047_p_call', 'infogap', 'white', 'g_us
   title: 'Helista Marinale.',
   instruction: 'Õpetaja annab ühele teist Marina kaardi B. Ära näita oma kaarti. Individuaaltunnis on õpetaja Marina. Siis vahetage rollid.',
   roleA: 'Helista oma endisele juhatajale Marinale. Tervita ja ütle, kuhu kandideerid. Küsi: **kas ta on nõus olema soovitaja**, **mida ta sinu tööst ütleks**, **kuidas ja millal teda kätte saab**. Lõpus täna.',
-  roleB: `Sa oled Marina, toidupoe Kodupood juhataja. Ütle ainult seda, mida küsitakse.\n\n**Kaart B:** sa oled nõus. Sa ütleksid, et see inimene oli täpne ja sõbralik ning õppis kassa kiiresti selgeks. Viimasel aastal vastutas ta ka ${MARINA_B.also}. Sa oled puhkusel ${estDate(MARINA_B.off, { case: 'st' })} kuni ${estDate(MARINA_B.back, { case: 'ni' })}: siis sa telefonile ei vasta, aga e-kirjadele vastad õhtuti. Palun saada sulle kuulutus.\n\n**Rollivahetus:** nüüd helistab Oleg, kes töötas Kodupoes laotöötajana. Ta palub sind soovitajaks. Vastus: oled nõus, sa ütleksid, et ta vastutas kaubaautode eest.`,
+  roleB: `Sa oled Marina, toidupoe Kodupood juhataja. Ütle ainult seda, mida küsitakse.\n\n**Kaart B:** sa oled nõus. Sa ütleksid, et see inimene oli täpne ja sõbralik ning õppis kassa kiiresti selgeks. Viimasel aastal vastutas ta ka ${MARINA_B.also}. Sa oled puhkusel ${estDate(MARINA_B.off, { case: 'st' })} kuni ${estDate(MARINA_B.back, { case: 'ni' })}: siis sa telefonile ei vasta, aga e-kirjadele vastad õhtuti. Palu, et helistaja saadaks sulle töökuulutuse. Sinu e-post: marina@kodupood.example.\n\n**Rollivahetus:** nüüd helistab Oleg, kes töötas Kodupoes laotöötajana. Ta palub sind soovitajaks. Vastus: oled nõus, sa ütleksid, et ta vastutas kaubaautode eest.`,
   foundPrompt: 'Mida sa Marinalt teada said? (nõus või ei, mida ta ütleks, kuidas teda kätte saab)',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe Marina vastuseid töölehelt „Kodus”.',
 }), 'Один на один: вы — Марина. Отпуск 16.–29.03 и «только e-mail» — только если спросил «как и когда связаться». Следите за вежливой формой: «Kas te oleksite nõus …?»'),
@@ -389,7 +389,7 @@ const choice47 = purpose(block('047_p_choice', 'decision', 'blue', 'g_use', {
   reasonPrompt: 'Kirjuta 3–4 lauset: kelle nimetad, mida ta sinu kohta ütleks ja kuidas firma teda kätte saab. Kasuta „eest” või -na.',
   minWords: 30, carry: 'soovitaja', carryLabel: 'Minu soovitaja',
 }), 'Õpilane kaalub, kes teab tema tööst ja kas teda saab kätte; iga põhjendatud valik sobib.');
-const carry47 = carryF('047', 'Tunni 48', 'Kirjuta ka üks küsimustiku vastus, mida tahad vestlusel öelda.', ['Kes on minu soovitaja (või millal nimetan)?', 'Kuidas firma teda kätte saab?', 'Mida ta minu tööst ütleks?', 'Üks vastus küsimustikust']);
+const carry47 = carryF('047', 'Tunni 48', 'Kirjuta ka üks küsimustiku vastus, mida tahad vestlusel öelda.', ['Kes on minu soovitaja? (H: keda kavatsen küsida ja kuidas tema nõusoleku saan)', 'Kuidas firma teda kätte saab?', 'Minu töö: kellena, tunnid nädalas, tunnitasu, lisatasu', 'Üks vastus küsimustikust']);
 const analyse47 = stage(purpose(block('047_p_analyse', 'decision', 'blue', 'g_use', {
   title: 'Kumb vastus on parem?',
   instruction: 'Kaks inimest vastasid küsimusele „Miks soovite meie juures töötada?”. Kumb vastus on parem ja miks?',
@@ -422,7 +422,7 @@ const desk47 = answersAtHome('047_t_desk', 'Marina vastused ja võti', [
 ]);
 const mail47 = purpose(teach(halfOf(B.examWriting('047_t_mail', 'Kiri soovitajale.',
   'Kirjuta oma soovitajale umbes 50 sõna.', 'teade', {
-    situation: 'Sa nimetasid soovitaja. Nüüd kirjutad talle.',
+    situation: 'Sa nimetasid soovitaja või tahad kedagi nimetada. Nüüd kirjutad talle.',
     points: ['kuhu sa kandideerid', 'mida sa palud', 'millal firma võib ühendust võtta', 'aitäh ja kuidas sind kätte saab'],
     words: [40, 60], opening: 'Tere!', closing: '',
   })), 'W1 teade: все 4 пункта, одна вежливая форма (Kas te oleksite nõus …?), -na или eest. Ветка H пишет тому, кого собирается назвать.'),
@@ -492,9 +492,9 @@ const ARTUR_48 = 'Tšau! Kuulsin, et sul on töövestlus. Mina käisin eelmisel 
 
 const recall48 = purpose(B.planning('048_d_recall', 'Minu küsimustik ja soovitaja.',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega.',
-  ['Kes on minu soovitaja (või millal nimetan)?', 'Kuidas firma teda kätte saab?', 'Üks vastus minu küsimustikust'], 1),
+  ['Kes on minu soovitaja (või keda kavatsen nimetada)?', 'Minu töö: tunnid nädalas ja tunnitasu', 'Üks vastus minu küsimustikust'], 1),
   'Tunni 47 küsimustik ja soovitaja on vestluse alus; iga haru (ka „nimetan hiljem”) saab vastata.');
-const missed48 = missed('048', 47, 'Näide: minu soovitaja on endine juhataja Marina. Ta on puhkusel, nii et firma kirjutab talle e-kirja. Küsimustikus kirjutasin: „Töötasin poolteist aastat müüjana ja vastutasin kassa eest.”');
+const missed48 = missed('048', 47, 'Näide: kandideerin hotelli administraatoriks, 20 tundi nädalas, 10,50 € tunnis. Minu soovitaja on endine juhataja Marina. Ta on puhkusel, nii et firma kirjutab talle e-kirja. Küsimustikus kirjutasin: „Töötasin poolteist aastat müüjana ja vastutasin kassa eest.”');
 const goal48 = block('048_d_goal', 'text', 'white', '', {
   heading: 'Töövestlus',
   text: `Firma kutsus sind vestlusele: **${INTERVIEW48.day} kell ${INTERVIEW48.time}**, umbes ${INTERVIEW48.minutes} minutit. Kui sa ei kandideerinud, tee proovivestlus töö jaoks, mille kohta täitsid küsimustiku. Valmista vastused ette, vasta näitega ja küsi ise ka. Loe kõigepealt kutset, siis kuula Arturit.`,
@@ -569,6 +569,13 @@ const twist48 = block('048_p_twist', 'twist', 'white', 'g_read', {
   from: 'Firma',
   text: `„Tere! Pakume teile tööd. Katseajal (${TRIAL48.months} kuud) on tunnitasu ${euro(TRIAL48.minus)} väiksem kui kuulutuses. Pärast katseaega maksame kuulutuse järgi. Palun vastake esmaspäevaks.” Arvuta oma palk katseajal. Kas see sobib sulle?`,
 });
+const sum48 = purpose(halfOf(B.planning('048_p_sum', 'Minu arvutus pärast uut infot.', `Arvuta oma töö palk kuus uue infoga (${WEEKS} nädalat). Kirjuta arvutus ja vastus.`,
+  ['Tunnid nädalas ja tunnitasu (kuulutuse järgi)', 'Arvutus uue infoga', `Palk kuus: kas vähemalt ${euro(ME.target)}?`], 1)),
+'Õpilane arvutab oma haru palga pärast uudist; andmed on kõrval abis.');
+const sumHelp48 = help('048_p_sumhelp', [
+  ...CALC46.map((id) => { const j = JOBS46[id]; return `${id} · ${j.job}: ${num(byBranch(ROWS46, 'week', { scenario: 'kuulutus' })[id])} h nädalas, ${euro(j.rate)} tunnis.`; }),
+  `Kui firma ütles tunnis 46 midagi juurde (jootraha, pikemad hommikud), arvesta ka seda.`,
+], 'half');
 const choice48 = purpose(block('048_p_choice', 'decision', 'blue', 'g_use', {
   title: 'Minu vastus.',
   instruction: 'Arvesta vestluse ja uue infoga. Mida sa vastad?',
@@ -577,7 +584,7 @@ const choice48 = purpose(block('048_p_choice', 'decision', 'blue', 'g_use', {
   reasonPrompt: 'Kirjuta 3–4 lauset: mida vastad, mida uus info muudab ja miks see vastus on sulle parim. Kasuta üht kes- või mis-lauset.',
   minWords: 30, carry: 'pakkumine', carryLabel: 'Minu vastus pakkumisele',
 }), 'Õpilane arvutab palga katseajal ja vastab; iga põhjendatud vastus sobib, ka viisakas keeldumine.');
-const carry48 = carryF('048', 'Tunni 49', 'Kui palusid mõtlemisaega, kirjuta, millal vastad.', ['Mida vastasin pakkumisele?', 'Mis muutus pärast uut infot?', 'Millal alustan (või miks mitte)?', 'Mida küsisin personalijuhilt?']);
+const carry48 = carryF('048', 'Tunni 49', 'Kui palusid mõtlemisaega, kirjuta, millal vastad.', ['Mida vastasin pakkumisele?', 'Minu arvutus pärast uut infot', 'Millal alustan (või miks mitte)?', 'Mida küsisin personalijuhilt?']);
 const analyse48 = stage(purpose(block('048_p_analyse', 'decision', 'blue', 'g_use', {
   title: 'Kumb vastus on parem?',
   instruction: 'Kaks kandidaati vastasid küsimusele „Mis on teie nõrk külg?”. Kumb vastus on parem ja miks?',
@@ -611,7 +618,7 @@ const desk48 = answersAtHome('048_t_desk', 'Personalijuhi vastused ja võti', [
 const mail48 = purpose(teach(halfOf(B.examWriting('048_t_mail', 'Vastus firmale.',
   'Vasta firmale umbes 50 sõnaga.', 'teade', {
     situation: 'Firma pakkus sulle tööd ja palus vastata esmaspäevaks.',
-    points: ['aitäh vestluse eest', 'sinu vastus pakkumisele', 'üks küsimus või tingimus', 'millal alustad või millal vastad lõplikult'],
+    points: ['aitäh vestluse eest', 'sinu vastus pakkumisele', 'üks küsimus, tingimus või keeldumise põhjus', 'millal alustad (või hea soov, kui keeldud)'],
     words: [40, 60], opening: 'Tere!', closing: '',
   })), 'W1 teade: 4 пункта; вежливая форма (Kas oleks võimalik …?). Отказ тоже: aitäh + причина + пожелание.'),
 'Ülekanne kodus: õpilane vastab pakkumisele kirjalikult nelja punktiga; iga haru saab vastata.');
@@ -629,7 +636,7 @@ const TEACHER_PAGE_48 = {
     '7–22: Avasta — цель → приглашение → голосовое Артура → 3 вопроса + примеры → первый выбор (сильная сторона).',
     '22–30: Märka — kes (человек) / mis (вещь), запятая; два предложения о себе.',
     '30–42: Harjuta — 4 вопроса S1a по 30–60 с в парах.',
-    '42–72: Kasuta — собеседование по карточке B → новость → ответ с запасным → полоса.',
+    '42–72: Kasuta — собеседование по карточке B → новость → расчёт своей зарплаты (данные объявлений в подсказке рядом) → ответ с запасным → полоса.',
     '72–80: Analüüsi — какой ответ о слабой стороне лучше.',
     '80–90: Kontrolli — Иван, 2 минуты без бумаги → самооценка. Дом: ответ фирме (W1 teade), голосовое Артуру.',
   ],
@@ -670,10 +677,10 @@ const CHANNEL49 = {
   E: { label: 'E · Kirjutan e-kirja' },
   S: { label: 'S · Saadan SMS-i' },
   L: { label: 'L · Jätan kirjaliku sõnumi lauale' },
-  H: { label: 'H · Helistan kliendile ise tagasi' },
+  H: { label: 'H · Helistan kliendile tagasi ja annan sõnumi edasi' },
 };
 const RAIVO_49 = 'Tere, siin Raivo. Ma elan Mustamäel. Mul on vaja tavalist koristust, umbes kolm tundi. Kas teil oleks aega neljapäeval kell kümme hommikul? Helistage mulle tagasi, aga mitte enne kella kolme. Aitäh!';
-const HELGI_49 = 'Tere, siin Helgi Lasnamäelt. Te pesite mul eelmisel kevadel aknaid. Nüüd oleks jälle vaja: kaheksa akent ja kaks tundi tavalist koristust. Järgmine teisipäev sobib, kell ükskõik mis. Mina olen alati kodus.';
+const HELGI_49 = 'Tere, siin Helgi Lasnamäelt. Te pesite mul eelmisel kevadel aknaid. Nüüd oleks jälle vaja: kaheksa akent ja kaks tundi tavalist koristust. Järgmine teisipäev sobib, kellaaeg pole oluline. Mina olen alati kodus.';
 const EVE_49 = 'Tere, Eve siin. Me kolime Saue majja ja seal on vaja suurpuhastust, enne kui mööbel tuleb. Ma arvan, et neli tundi. Kas laupäeval kell üheksa sobiks? Saue on küll Tallinnast väljas. Palun helistage mulle täna pärast kella kahte.';
 
 const recall49 = purpose(B.planning('049_d_recall', 'Minu vastus pakkumisele.',
@@ -710,7 +717,7 @@ const machine49 = block('049_d_machine', 'chat', 'white', 'g_read', {
 const fit49 = purpose(teach(halfOf(B.planning('049_d_fit', 'Kolm sõnumit.',
   'Arutage paaris või õpetajaga, mida kuulsite. Siis kirjuta: kellele tuleb vastata täna, kellele hiljem, ja miks.',
   ['Täna: Raivo, Helgi või Eve? Miks?', 'Hiljem: kes ja miks?', 'Mida ma ei kuulnud ja pean üle küsima?'], 1)),
-'Один на один: прослушать каждое сообщение (по два раза, если нужно). Раиво — 3 ч обычной уборки, чт 10.00, звонить после 15.00; Хельги — 8 окон + 2 ч, следующий вторник; Эве — генеральная 4 ч, Сауэ, сб 9.00, звонить сегодня после 14.00.'),
+'Один на один: прослушать каждое сообщение (по два раза, если нужно). Раиво — 3 ч обычной уборки, чт 10.00, звонить с 15.00 (не раньше трёх); Хельги — 8 окон + 2 ч, следующий вторник; Эве — генеральная 4 ч, Сауэ, сб 9.00, звонить сегодня после 14.00.'),
 'Õpilane seab kuuldud sõnumid aja järgi järjekorda; see on edasiandmise alus.');
 const fitHelp49 = help('049_d_help', [
   'Kes helistas? Kirjuta nimi ja linnaosa või linn.',
@@ -728,7 +735,7 @@ const notice49 = block('049_d_notice', 'notice', 'white', 'g_notice', {
   lines: [
     '1) Helistas mees, **kes** elab Mustamäel.',
     '2) Helistas Helgi, **kellele** me eelmisel kevadel aknaid pesime.',
-    '3) Eve soovib suurpuhastust, **mis** võtab neli tundi. · Ta ütles aja, **mida** ma ei kuulnud.',
+    '3) Klient soovib koristust, **mis** kestab terve päeva. · Ta ütles aja, **mida** ma ei kuulnud.',
     'Miks on vahel „kes”, vahel „kellele”? Miks on vahel „mis”, vahel „mida”? Mis küsimusele vastab iga sõna kõrvallauses?',
   ].join('\n'),
 }, 'half');
@@ -770,7 +777,7 @@ const twist49 = block('049_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Uus sõnum.',
   lockText: 'Ava alles pärast kõnet.',
   from: 'Kadri',
-  text: 'SMS: „Arst saatis mind analüüse tegema, ma ei jõua täna kontorisse tagasi. Anna palun kõik sõnumid edasi firma juhatajale Evelinile. Ta on kontoris homme kell 8.00. Tema e-posti aadress on lauas paberil.” Kuidas sa sõnumid edasi annad?',
+  text: 'SMS: „Arst saatis mind analüüse tegema, ma ei jõua täna kontorisse tagasi. Anna palun kõik sõnumid edasi firma juhatajale Evelinile. Ta on kontoris homme kell 8.00. Tema e-post ja telefon on lauas paberil.” Kuidas sa sõnumid edasi annad?',
 });
 const choice49 = purpose(block('049_p_choice', 'decision', 'blue', 'g_use', {
   title: 'Kuidas annan sõnumid edasi?',
@@ -805,7 +812,7 @@ const desk49 = answersAtHome('049_t_desk', 'Kliendi vastused ja võti', [
   `Jaan Lepik: koristaja pidi tulema ${JAAN_B.was}; siis ei saa (arst). Sobib ${JAAN_B.fits}. Uksekood ${JAAN_B.code}. Helistada täna kuni ${JAAN_B.callBy}.`,
   'Uudis (loe pärast kõnet): Kadri ei tule tagasi; sõnumid juhatajale Evelinile, kes on kontoris homme kell 8.00.',
   `Hinnad: ${keyLine(ROWS49, 'total')} (R = Raivo, H = Helgi, E = Eve).`,
-  'Automaatvastaja: Raivo — Mustamäe, tavakoristus 3 h, neljapäeval kell 10.00, helistada pärast 15.00. Helgi — Lasnamäe, 8 akent + 2 h, järgmisel teisipäeval. Eve — Saue, suurpuhastus 4 h, laupäeval kell 9.00, helistada täna pärast 14.00.',
+  'Automaatvastaja: Raivo — Mustamäe, tavakoristus 3 h, neljapäeval kell 10.00, helistada alates kella 15.00-st. Helgi — Lasnamäe, 8 akent + 2 h, järgmisel teisipäeval. Eve — Saue, suurpuhastus 4 h, laupäeval kell 9.00, helistada täna pärast 14.00.',
   'Rollivahetus (Oleg): küsib tööd koristajana, räägib vene ja eesti keelt, saab töötada hommikuti.',
 ]);
 const mail49 = purpose(teach(halfOf(B.examWriting('049_t_mail', 'Sõnum Evelinile.',
@@ -836,7 +843,7 @@ const TEACHER_PAGE_49 = {
   sources: [
     `Цены: ${keyLine(ROWS49, 'total')} (R — 3 × ${PRICES49.tava}; H — 8 × ${PRICES49.aken} + 2 × ${PRICES49.tava}; E — 4 × ${PRICES49.suur} + ${PRICES49.linnast}).`,
     `Яан (карточка B): уборка была ${JAAN_B.was}; не может (врач); подходит ${JAAN_B.fits}; код ${JAAN_B.code}; звонить сегодня до ${JAAN_B.callBy}.`,
-    'Новость: Кадри не вернётся; всё — Эвелин, она в офисе завтра в 8.00, e-mail на столе. Срочно только Яан (уборка завтра в 9.00!) и Эве (звонить сегодня после 14.00 — ученик в офисе до 12.00). Ветки: E — e-mail Эвелин сегодня (она прочтёт в 8.00 — успевает до 9.00); S — SMS Кадри (она у врача; не решает проблему без Эвелин) — нормально, если объяснил; L — записка на столе: Эвелин увидит в 8.00, но e-mail надёжнее; H — перезвонить Яану: можно сказать «сообщение передано, ответ завтра до 9.00», но не обещать новое время. Любая обоснованная ветка = 2 в «Otsus»/«Uus info».',
+    'Новость: Кадри не вернётся; всё — Эвелин, она в офисе завтра в 8.00, e-mail на столе. Срочно только Яан (уборка завтра в 9.00!) и Эве (звонить сегодня после 14.00 — ученик в офисе до 12.00). Ветки: E — e-mail Эвелин сегодня (она прочтёт в 8.00 — успевает до 9.00); S — SMS Кадри (она у врача; не решает проблему без Эвелин) — нормально, если объяснил; L — записка на столе: Эвелин увидит в 8.00, но e-mail надёжнее; H — перезвонить Яану: можно сказать «сообщение передано, ответ завтра до 9.00», но не обещать новое время, и всё равно передать сообщение Эвелин (иначе максимум 1 в «Uus info»). Любая обоснованная ветка = 2 в «Otsus»/«Uus info».',
     'Смена ролей (Олег): хочет работать уборщиком, говорит по-русски и по-эстонски, утром.',
   ].join('\n'),
   groups: 'Пара: A — в офисе, B — клиент (карточка в ключе), потом смена ролей: Олег. Группа: три «клиента» звонят по очереди, остальные записывают.',
@@ -960,7 +967,7 @@ const call50 = stage(purpose(teach(block('050_p_call', 'infogap', 'white', 'g_us
   title: 'Vestlus Signega.',
   instruction: 'Vestlus 4–5 minutit. Õpetaja annab ühele teist Signe kaardi B. Individuaaltunnis on õpetaja Signe. Siis vahetage rollid.',
   roleA: 'Sa oled kandidaat. Vasta igale küsimusele näitega. Küsi ise: **kui pikk on katseaeg**, **mille eest administraator vastutab**, **mis saab, kui õhtul on kursus**. Lõpus ütle, kumb vahetus sobib, ja täna.',
-  roleB: `Sa oled Signe, spordikeskuse Tuul personalijuht. Küsi järjest:\n1) Kellena olete varem töötanud?\n2) Mille eest te seal vastutasite?\n3) Miks soovite saada just administraatoriks?\n4) Mida teete, kui klient on vihane?\n5) Kumb vahetus teile sobib? Miks?\n\n**Kaart B** (ütle ainult küsimise peale): katseaeg on ${SIGNE_B.trial} kuud. Administraator vastutab ${SIGNE_B.duty}. Kui õhtul on kursus, võib kaks õhtut nädalas asendada laupäeva vahetusega kell ${SIGNE_B.satFrom}–${SIGNE_B.satTo}.\n\n**Rollivahetus:** nüüd on kandidaat Liina, kes kandideerib treeneriks. Küsi samu küsimusi.`,
+  roleB: `Sa oled Signe, spordikeskuse Tuul personalijuht. Küsi järjest:\n1) Kellena olete varem töötanud?\n2) Mille eest te seal vastutasite?\n3) Miks soovite saada just administraatoriks?\n4) Mida teete, kui klient on vihane?\n5) Kumb vahetus teile sobib? Miks?\n\n**Kaart B** (ütle ainult küsimise peale): katseaeg on ${SIGNE_B.trial} kuud. Administraator vastutab ${SIGNE_B.duty}. Kui õhtul on kursus, võib kaks õhtut nädalas asendada laupäeva vahetusega kell ${SIGNE_B.satFrom}–${SIGNE_B.satTo}.\n\n**Rollivahetus:** nüüd on kandidaat Liina, kes kandideerib treeneriks. Küsi samu küsimusi, 3. küsimus: Miks soovite saada treeneriks?`,
   foundPrompt: 'Mida sa Signelt teada said? (katseaeg, vastutus, kursuse õhtud)',
   noteB: 'Kui sul on kaart B, küsi ja vasta kaardi järgi ning jäta see väli tühjaks. Kui õpid üksi, loe vastuseid töölehelt „Kodus”.',
 }), 'Защита: S1a в роли. Вы — Сигне, 5 вопросов, не помогаете. Замена двух вечеров субботой 9–17 и «vastutab kassa ja broneeringute eest» — только если спросил.'),
@@ -998,7 +1005,7 @@ const desk50 = answersAtHome('050_t_desk', 'Signe vastused ja võti', [
   `Kuulutuse järgi: tunde nädalas ${hLine(ROWS50, 'week', { scenario: 'kuulutus' })}; kuus ${keyLine(ROWS50, 'month', { scenario: 'kuulutus' })}; bussis ${minLine(ROWS50, 'ride', { scenario: 'kuulutus' })} (H = hommik, O = õhtu). Õhtu laupäevaga: ${num(byBranch(ROWS50, 'week', { scenario: 'kaart' }).O)} h, ${euro(byBranch(ROWS50, 'month', { scenario: 'kaart' }).O)} kuus, bussis ${duration(byBranch(ROWS50, 'ride', { scenario: 'kaart' }).O)}.`,
 ]);
 const form50 = purpose(teach(halfOf(B.examWriting('050_t_form', 'Spordikeskuse küsimustik.', 'Vasta lühidalt. Küsimustele „Miks?” vasta sest-lausega.', 'kusimustik', {
-  situation: 'Spordikeskus Tuul palub uutel töötajatel enne esimest tööpäeva täita küsimustiku.',
+  situation: 'Spordikeskus Tuul palub uutel töötajatel enne esimest tööpäeva täita küsimustiku. Kui sa seda tööd ei võtnud, täida küsimustik harjutuseks.',
   questions: [
     'Mis on teie nimi ja kellena hakkate meil töötama?',
     'Kellena olete varem töötanud?',
@@ -1118,7 +1125,7 @@ export const LESSONS = {
       stage(goal48, 2, 15, 'Avasta'), invite48, artur48, fit48, fitHelp48, first48,
       stage(notice48, 3, 8, 'Märka'), rule48, mine48,
     ],
-    practice: [answers48, answersHelp48, call48, twist48, choice48, carry48, analyse48, ivan48, ivanTalk48, crit48],
+    practice: [answers48, answersHelp48, call48, twist48, sum48, sumHelp48, choice48, carry48, analyse48, ivan48, ivanTalk48, crit48],
     transfer: [desk48, mail48, voice48, vocab('048_t_vocab', 'töövestlus, kandidaat, personalijuht, tugev külg, nõrk külg, näide, katseaeg, väljaõpe, kolleeg, pakkumine, keelduma, mõtlemisaeg', ['küsimustik', 'soovitaja', 'vastutama']), harjuta('048_t_harjuta', 'kes / mis-laused ja -na / -ks')],
   },
   [L49]: {
