@@ -36,6 +36,8 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
 6. ✅ **Uudis ei tule enne aega.** Twist ei ole esimesel lehel ega enne paaritööd. Uut infot ei avalda ka kaardid,
    pealkirjad, fotoallkirjad, kriteeriumid ega võtme read, mida õpilane näeb enne uudist. Repliik, mida partner ütleb
    ootamatult, on ainult partneri kaardil või õpetaja märkuses.
+   Ka **plokid pärast uudist** (otsuse valikud, uus arvutus) on ekraanil nähtavad enne selle avamist: valikud on neutraalsed,
+   uudise arv on õpilase vastus, mitte rida (viga 30, b2v7 008).
 7. **Üks võti kolmes kohas.** Õpilase leht (`answersAtHome`), õpetaja leht (`sources`, `hook`) ja `EXPLAIN` annavad
    sama tulemuse. Arvuta summad üle kõigi variantide ja harude (A/B/C, allahindlusega ja ilma).
 8. **Kuupäevad ja kellaajad on ühemõttelised**: päev + kellaaeg („esmaspäeval kell 18.00”), mitte „samal päeval”.

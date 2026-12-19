@@ -294,7 +294,7 @@ const choice6 = purpose(block('006_p_choice', 'decision', 'blue', 'g_use', {
   instruction: 'Arvesta Rasmuse vastuseid ja Kaia sõnumit (paberil loeb õpetaja selle ette). Mida sa kõigepealt teed?',
   options: [
     { id: 'A', label: 'A · Palun Kristilt erandit: teisipäeviti ja neljapäeviti alati varajane vahetus' },
-    { id: 'B', label: 'B · Pakun Rasmusele vahetust: minu teisipäevad ja neljapäevad tema esmaspäevade ja kolmapäevade vastu' },
+    { id: 'B', label: 'B · Pakun Rasmusele vahetust päevadel, mis meile mõlemale sobivad' },
     { id: 'C', label: 'C · Otsin kolleegi, kes võtaks minu hilised vahetused teisipäeval ja neljapäeval' },
     { id: 'D', label: 'D · Ei otsusta veel: küsin enne Kristilt, mis on lubatud' },
   ],
@@ -318,7 +318,7 @@ const newCaseTalk6 = purpose({ ...B.speaking('006_p_newcase_talk', 'Anna Liinale
 'Ülekanne tunnis: teine inimene ja teine olukord, sama oskus — seisukoht, huvi, pakkumine.');
 const crit6 = criteria('006_p_criteria', [
   { name: 'Huvi', d0: 'Ma ei eristanud seisukohta ja huvi.', d1: 'Leidsin ühe inimese huvi.', d2: 'Leidsin enda, Kristi ja Rasmuse huvi või ütlesin, mida pean veel küsima.' },
-  { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: 'Selgitasin, kas Kaia sõnum muudab minu plaani, ja põhjendasin.' },
+  { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: 'Selgitasin, kas uus info muudab minu plaani, ja põhjendasin.' },
   { name: 'Suhtlus', d0: 'Ma ei küsinud Rasmuselt põhjust.', d1: 'Küsisin põhjust, aga mitte päevi.', d2: 'Küsisin põhjust ja päevi ning kirjutasin vastused üles.' },
   { name: 'Keel', d0: 'Ma ei kasutanud tingivat kõneviisi.', d1: 'Kasutasin ühte vormi.', d2: 'Palusin viisakalt: tahaksin, saaksite, oleks hea, kui …' },
 ]);
@@ -470,7 +470,7 @@ const offer7 = purpose(block('007_p_offer', 'decision', 'blue', 'g_use', {
     { id: 'D', label: 'D · Ei kinnita veel midagi: kaalun enne, mis on minu varuvariant' },
   ],
   askBackup: true,
-  reasonPrompt: `Kirjuta 4–5 lauset: mida pakud, kellele ja mis ajaks, kuidas see arvestab Kristi tingimustega (kirjalik kinnitus, tähtaeg) ja mida teed aprillist. Kasuta „Kui …, siis …” tingivas kõneviisis.`,
+  reasonPrompt: 'Kirjuta 4–5 lauset: mida pakud, kellele ja mis ajaks, kuidas arvestad Kristi tingimustega ning mida teed siis, kui kokkulepe ei kata kogu kursust. Kasuta tingivat kõneviisi.',
   minWords: 50, carry: 'pakkumine', carryLabel: 'Minu pakkumine → tund 8',
 }), 'Õpilane teeb konkreetse pakkumise juhi tingimuste piires; iga põhjendatud variant on lubatud.');
 const analyse7 = stage(purpose(block('007_p_analyse', 'decision', 'blue', 'g_use', {
@@ -489,7 +489,7 @@ const newCaseTalk7 = purpose({ ...B.speaking('007_p_newcase_talk', 'Aita Ivanil 
 'Ülekanne tunnis: teine töö, sama oskus — pakkumine, mis arvestab teise poole huviga.');
 const crit7 = criteria('007_p_criteria', [
   { name: 'Pakkumine', d0: 'Ma ainult nõudsin.', d1: 'Pakkusin, aga üldiselt.', d2: 'Pakkusin konkreetsed päevad ja seda, mida annan vastu.' },
-  { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: 'Selgitasin, mida teen aprillist, ja põhjendasin.' },
+  { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: 'Selgitasin, kuidas uus info minu pakkumist mõjutab, ja põhjendasin oma otsust.' },
   { name: 'Suhtlus', d0: 'Ma ei küsinud Kristi tingimusi.', d1: 'Küsisin, aga ei kirjutanud tähtaega üles.', d2: 'Teadsin, millega Kristi ei nõustu, ning kirjutasin tingimused ja tähtaja üles.' },
   { name: 'Keel', d0: 'Ma ei kasutanud tingivat kõneviisi.', d1: 'Kasutasin tingivat ainult pealauses.', d2: 'Kasutasin „Kui ma saaksin …, teeksin …” ja „Ma oleksin nõus …”.' },
 ]);
@@ -527,7 +527,7 @@ const TEACHER_PAGE_7 = {
   groups: 'Пара: A — работник, B — Кристи (карточка в ключе), затем смена (домашний день по пятницам). Один на один: вы — Кристи. Группа 3–4: Кристи + работник + наблюдатель отмечает конкретность (дни, срок, что даю взамен).',
   errors: [
     '«Kui sa võtaksid minu teisipäeva, ma võtan sinu esmaspäeva» — … võtaksin ma (предложение: обе части в условном).',
-    '«Ma oleks nõus» — ma oleksin nõus.',
+    '«Ma oleksin nõus, kui sa võtad» (предложение) — … kui sa võtaksid (обе части в условном; «ma oleks» — допустимая краткая форма).',
     '«Kui ma saaksin lahkuma» — kui ma saaksin lahkuda (saama + da).',
     'Предложение без срока — спросите «Mis ajast ja mis ajani?»',
   ],
@@ -608,7 +608,7 @@ const mine8 = purpose(B.planning('008_d_mine', 'Minu laused.', 'Kirjuta kolm lau
 'Õpilane sõnastab tagantjärele tarkuse ja oma piiri.');
 const calc8 = purpose(block('008_p_calc', 'calc', 'blue', 'g_use', {
   title: 'Mis maksab mulle kõige vähem?',
-  instruction: `Arvuta iga võimaluse kohta aprilli ja mai jaoks: mitu tundi jääb palgata ja palju see kokku maksab. Tunnitasu ${euro(WAGE)}.`,
+  instruction: `Mustandi järgi oled aprillis ja mais hilises vahetuses ${SCEN8.parast.lateDays} teisipäeval ja ${SCEN8.enne.lateDays - SCEN8.parast.lateDays} neljapäeval; Kaia saab üle võtta ${KAIA_COVERS} teisipäeva. Arvuta iga võimaluse kohta: mitu tundi jääb palgata ja palju see maksab. Tunnitasu ${euro(WAGE)}.`,
   columns: Object.values(FALLBACKS).map((f) => f.label),
   rows: [
     { label: 'Hiline vahetus kursusepäeval', values: calcRows(ROWS8, ['lateDays'], { scenario: 'enne' }).map((r) => r.values[0]) },
@@ -795,7 +795,7 @@ const count9 = purpose(B.table('009_p_count', 'Leia probleemipäevad.',
   'Inimene, Mustandis, Pärast vahetust Sina ↔ Rasmus',
   [...COUNT9.map((r) => `${PEOPLE[r.id].name} | [${r.draft}] | [${r.swap}]`), `Kokku | [${sum(COUNT9.map((r) => r.draft))}] | [${sum(COUNT9.map((r) => r.swap))}]`]),
 'Õpilane näeb: kahe inimese vahetus aitab, aga tiimil jääb probleeme — see viib ühise graafikuni.');
-const countHelp9 = help('009_p_counthelp', ['Kaia probleem on varajane vahetus teisipäeval või neljapäeval: kas tema nimi on neil päevadel puudu?', 'Toomas: vaata reedeid. Rasmus: vaata esmaspäevi ja kolmapäevi.', 'Pärast vahetust on sinul probleemipäevi 0.']);
+const countHelp9 = help('009_p_counthelp', ['Kaia probleem on varajane vahetus teisipäeval või neljapäeval: kas tema nimi on neil päevadel puudu?', 'Toomas: vaata reedeid. Rasmus: vaata esmaspäevi ja kolmapäevi.', 'Kontrolli, kas sinu nimi on pärast vahetust veel teisipäeval või neljapäeval hilises vahetuses.']);
 const toomasTalk9 = stage(purpose(teach(block('009_p_toomas', 'infogap', 'white', 'g_use', {
   title: 'Räägi Toomasega.',
   instruction: 'Õpetaja annab ühele teist Toomase kaardi B. Ära näita oma kaarti. Individuaaltunnis on Toomas õpetaja. Seejärel vahetage rollid.',
@@ -812,7 +812,7 @@ const twist9 = block('009_p_twist', 'twist', 'white', 'g_read', {
   text: `„Märtsi graafiku teete **ise, kogu tiim koos**, ja saadate mulle ${estDate(MARCH_BY, { case: 'ks' })}. Reeglid: iga päev kaks inimest hilises vahetuses; igaühel **${KRISTI_MIN}–${TEAM_MAX}** hilist vahetust kahe nädala jooksul. Kahe inimese vahetused jäävad kehtima katseaja lõpuni.” Kuidas teeksite graafiku?`,
 });
 const how9 = purpose(block('009_p_how', 'decision', 'blue', 'g_use', {
-  title: 'Kuidas teeme märtsi graafiku?',
+  title: 'Kuidas edasi?',
   instruction: 'Arvesta Toomase vastuseid ja Kristi sõnumit (paberil loeb õpetaja selle ette). Mida pakud tiimile?',
   options: [
     { id: 'A', label: 'A · Kindel rotatsioon: kõigile võrdselt hilisi, päevad korduvad iga kahe nädala järel' },
@@ -840,7 +840,7 @@ const newCaseTalk9 = purpose({ ...B.speaking('009_p_newcase_talk', 'Kuidas oluko
 'Ülekanne tunnis: teised inimesed, sama oskus — õiglus, vabandus, ühine kokkulepe.');
 const crit9 = criteria('009_p_criteria', [
   { name: 'Tiim', d0: 'Ma ei mõelnud teistele.', d1: 'Leidsin ühe kolleegi probleemi.', d2: 'Leidsin kõigi probleemipäevad ja ütlesin, kelle omad jäid alles.' },
-  { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: 'Pakkusin graafiku tegemise viisi Kristi reeglite piires ja põhjendasin.' },
+  { name: 'Uus info', d0: 'Ma ei arvestanud uue infoga.', d1: 'Märkasin uut infot, aga ei selgitanud selle mõju.', d2: 'Selgitasin, kuidas uus info mõjutab minu ettepanekut, ja põhjendasin.' },
   { name: 'Suhtlus', d0: 'Ma kaitsesin end või ei vastanud.', d1: 'Vabandasin, aga ei pakkunud midagi.', d2: 'Tunnistasin, vabandasin ja pakkusin lahenduse.' },
   { name: 'Keel', d0: 'Ajavormid olid segamini.', d1: 'Osa vorme oli õige.', d2: 'Eristasin: peaksime (edasi) ja oleksime pidanud (minevik).' },
 ]);
@@ -901,7 +901,7 @@ const goal10 = block('010_d_goal', 'text', 'white', '', {
 });
 const kristi10 = block('010_d_kristi', 'chat', 'white', 'g_read', {
   title: 'Kristi häälsõnum.', app: 'Töö', me: 'me',
-  listenFor: 'Kuulad üks kord. Mis on tähtaeg? Millised on reeglid? Mis on Kristile kõige tähtsam?',
+  listenFor: 'Kuulad üks kord. Mida Kristi palub teil teha? Mis on talle kõige tähtsam?',
   people: [{ id: 'k', name: 'Kristi, tiimijuht', initials: 'K' }],
   messages: [{ from: 'k', text: '', time: '10.05', audio: voice(L10, 'kristi-10.mp3', 25), transcript: KRISTI_10 }],
 }, 'half');
@@ -921,8 +921,8 @@ const notice10 = block('010_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Paranda ise.',
   lines: [
     '1) Ma tahaksin, et sa **vahetad** minuga.',
-    '2) Kui ma oleksin teadnud, ma **oleks küsinud**.',
-    '3) Kas te **saaks** mulle vastata?',
+    '2) Kui ma **teaksin** varem, oleksin ma küsinud.',
+    '3) Kas te **saaksid** mulle vastata?',
     '4) Oleks hea, kui me **teeme** graafiku koos.',
     'Mis on igas lauses valesti? Millise reegli järgi?',
   ].join('\n'),
@@ -932,7 +932,8 @@ const rule10 = block('010_d_rule', 'hints', 'white', '', {
   steps: [
     'Pärast „tahaksin, et” ja „oleks hea, kui” on tingiv kõneviis.',
     'Te-vorm: -ksite.',
-    'Tingiv minevik: oleksin / oleksid / oleks + -nud.',
+    'Tingiv minevik: oleksin / oleksid / oleks + -nud — ka kui-lauses, kui räägime minevikust.',
+    'Tingivas kõneviisis võib kasutada ka lühivormi: ma küsiks, te saaks. Siin harjutame pikki vorme.',
   ],
 }, 'half');
 const prep10 = stage(purpose(teach(B.planning('010_p_prep', 'Minu argumendid (5 minutit).',
@@ -967,7 +968,7 @@ const final10 = purpose(block('010_p_final', 'decision', 'blue', 'g_use', {
     { id: 'C', label: 'C · Segu: kindel põhi, igal kuul üks soovide ring' },
   ],
   askBackup: false,
-  reasonPrompt: 'Kirjuta 4–5 lauset: mida reede muudatus teie graafikus muutis, kellel on nüüd mitu hilist vahetust, miks see on õiglane ja mida oleksite teinud teisiti, kui oleksite seda varem teadnud.',
+  reasonPrompt: 'Kirjuta 4–5 lauset: kuidas uus info teie graafikut mõjutab, mitu hilist vahetust igaühel nüüd on, miks see on õiglane ja mida oleksite varem teisiti teinud.',
   minWords: 50, carry: 'tiimi ettepanek', carryLabel: 'Meie ettepanek → kiri Kristile',
 }), 'Paar kaitseb ühist otsust; iga põhjendatud viis on lubatud.');
 const carry10 = purpose(B.planning('010_p_carry', 'Mooduli 2 kokkuvõte → moodul 3.',
@@ -1032,7 +1033,7 @@ const alone10 = purpose(B.planning('010_t_alone', 'Kui õppisid üksi: sinu ette
 'Üksi õppija teeb S2 arutelu kirjalikult.');
 const vocab10 = vocab('010_t_vocab', 'arutelu, argument, vastuväide, vastu vaidlema, reageerima (millele), ühine seisukoht, kompromiss, võrdsus, ette planeerima, statistika, kaugtöö, kodupäev', ['seisukoht', 'piir', 'katseaeg']);
 const desk10 = answersAtHome('010_t_desk', 'Argumendikaardid, Kristi sõnum ja näidisgraafik', [
-  `Kaart A: kindel rotatsioon, kõigil ${LATES_EACH} hilist, kordub iga kahe nädala järel. Kaart B: soovide järgi, Kaia kuni 6 hilist, teised vähem. Paranda ise: 1) vahetaksid · 2) oleksin küsinud · 3) saaksite · 4) teeksime.`,
+  `Kaart A: kindel rotatsioon, kõigil ${LATES_EACH} hilist, kordub iga kahe nädala järel. Kaart B: soovide järgi, Kaia kuni 6 hilist, teised vähem. Paranda ise: 1) vahetaksid · 2) kui ma oleksin varem teadnud · 3) saaksite (või lühivorm saaks) · 4) teeksime.`,
   'Kristi (uudis): alates märtsist piisab reedel ühest inimesest hilises vahetuses.',
   `Üks võimalik graafik ilma probleemipäevadeta (kõigil ${LATES_EACH} hilist): ${gridText(TEAM).replace(/\n\n/g, ' ')}. Pärast uudist näiteks: 1. nädala reede ainult Rasmus, 2. nädala reede ainult Kaia → ${IDS.map((id) => `${PEOPLE[id].name} ${lates(TEAM_FRI, id)}`).join(', ')}.`,
   'Lugemise lünkade järjekord: 1 „Palk jäi samaks …”, 2 „Ta kartis …”, 3 „Kolmandaks kuuks …”, 4 „Talle lubati …”, 5 „Kliendid ei olnud …”, 6 „Kui midagi ei toimi …”. Üle jääb: „… esimese kuu järel lõpetada.” Kuulamine: 1 iga neljas · 2 sõidult säästetud aeg · 3 kelle käest küsida · 4 juhi tuju · 5 üks kodupäev ja kokkuvõte.',
@@ -1055,8 +1056,8 @@ const TEACHER_PAGE_10 = {
   groups: 'Пара: A — карточка A, B — карточка B; 8–10 минут, затем график. Один на один: вы — партнёр с карточкой B. Группа 3–4: две пары по очереди, остальные оценивают по критериям S2.',
   errors: [
     '«Ma tahaksin, et sa vahetad» — … et sa vahetaksid.',
-    '«Ma oleks küsinud» — ma oleksin küsinud.',
-    '«Kas te saaks» — kas te saaksite.',
+    '«Kui ma teaksin varem, oleksin küsinud» — kui ma oleksin varem teadnud (прошлое → условное прошедшее и в kui-части).',
+    '«Kas te saaksid» — kas te saaksite (краткие формы «ma oleks», «te saaks» нормативны; тренируем полные).',
     'Не реагирует на партнёра — спросите «Mida sa vastad tema argumendile?»',
   ],
   notes: [
@@ -1108,7 +1109,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_7,
     discover: [stage(recall7, 1, 7, 'Meenuta'), missed7, stage(goal7, 2, 15, 'Avasta'), known7, article7, help7, stage(notice7, 3, 8, 'Märka'), rule7, mine7],
-    practice: [stage(calc7, 4, 12, 'Harjuta'), calcHelp7, gridBlock('007_p_grid', 'Graafiku mustand', DRAFT), kristi7, twist7, offer7, carry('007', 'Tunni 8', 'Kirjuta üles Kristi tingimused ja Rasmuse vastus.', ['Minu pakkumine (A–D)', 'Kristi tingimused ja tähtaeg', 'Kellega ja mis ajani?', 'Mis jääb aprillist lahtiseks?']), analyse7, newCase7, newCaseTalk7, crit7],
+    practice: [stage(calc7, 4, 12, 'Harjuta'), calcHelp7, gridBlock('007_p_grid', 'Graafiku mustand', DRAFT), kristi7, twist7, offer7, carry('007', 'Tunni 8', 'Kirjuta üles Kristi tingimused ja Rasmuse vastus.', ['Minu pakkumine (A–D)', 'Kristi tingimused ja tähtaeg', 'Kellega ja mis ajani?', 'Mis jääb veel lahtiseks?']), analyse7, newCase7, newCaseTalk7, crit7],
     transfer: [msg7, voice7, vocab7, harjuta('007_t_harjuta', 'tingiv kõneviis pakkumises ja tingimuses'), desk7],
   },
   [L8]: {
