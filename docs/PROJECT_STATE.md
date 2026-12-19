@@ -1,3 +1,11 @@
+## 2026-12-19 — Külgmenüü: pika nimega kasutajal ei lõigata „Logi välja” nuppu ära (agent/sidebar-long-name)
+
+- **Main:** `cd23c86` (19.12.2026). Haru `agent/sidebar-long-name`, PR vt GitHub. Leitud kogu saidi rollipõhisel läbikäigul kohalikus emulaatoris (6 rolli, 96 lehte × laud/telefon).
+- **Viga:** `.sidebar-footer` on grid; selle laps `.profile-chip` sai `min-width: auto` (= sisu laius), nii et pikk nimi (nt 21 märki) venitas rea 248 → 287 px ja „Logi välja” jäi menüü servast välja.
+- **Tehtud:** `crm-v2/src/components/layout/appShell.css` — `.sidebar-footer > .profile-chip { min-width: 0; }`; nimi lüheneb nüüd kolmikpunktiga (juba olemas `text-overflow: ellipsis`).
+- **Kontroll:** emulaator, pika nimega roll: rea laius 248 px, nupp nähtav; lühikese nimega muutust pole. `npx vitest run src/components/layout` vt PR-i. Deploy'd pole vaja (CSS).
+- **Järgmine ohutu samm:** liita pärast rohelist CI-d.
+
 ## 2026-12-19 — Tunniruum: paneel („Ülesanded”, „Materjalid”, „Vestlus”, „Soojendus”, „Tunni lõpp”) ei jää õpetaja külgpaneeli alla (agent/live-drawer-beside-tpanel)
 
 - **Main:** `cd23c86` (19.12.2026). Haru `agent/live-drawer-beside-tpanel`, PR vt GitHub. Leitud õpetajate õppevideo salvestamisel kohalikus emulaatoris (e2e seed, Pavel Õpetaja + Anna Õpilane).
