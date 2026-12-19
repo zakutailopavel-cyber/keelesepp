@@ -1,5 +1,5 @@
 import { keepsWithNext } from './examMode.js';
-import { canShrink, canSplit, canStack, packPages, shiftKey, sliceBlock } from './pageSplit.js';
+import { PRINT_FIT, canShrink, canSplit, canStack, packPages, shiftKey, sliceBlock } from './pageSplit.js';
 
 // a row of n items, each `step` mm tall, under a head of `head` mm
 const listRow = (n, { head = 20, step = 10, tail = 4 } = {}) => {
@@ -145,5 +145,32 @@ describe('page split', () => {
     expect(packPages([{ h: 40 }, pic, { h: 25 }], { firstCap: 100, nextCap: 100 }).pages).toEqual([[0], [1, 2]]);
     // the task's first part fits under the picture: both stay
     expect(packPages([{ h: 10 }, { h: 30, keepWithNext: true }, listRow(10)], { firstCap: 100, nextCap: 100 }).pages[0]).toEqual([0, 1, { row: 2, from: 0, to: 3 }]);
+  });
+});
+
+// b1v7 018 „Harjuta” (2026-12-19): the self-check (110 mm) printed alone on page 4, page 3 had 102 mm free (here 108 mm); b1v7 002
+// „Avasta”: a row 6 mm too tall left a third of page 1 empty. On paper a row that misses by a little stays.
+describe('page split: a row that misses the page by a little (PRINT_FIT)', () => {
+  const opts = { firstCap: 338, nextCap: 338, gap: 4 };
+  const rows018 = [{ h: 83 }, { h: 58 }, { h: 83 }, { h: 108 }];
+  it('without fit (the constructor) the self-check goes alone onto the next page', () => {
+    expect(packPages(rows018, opts).pages).toEqual([[0, 1, 2], [3]]);
+  });
+  it('tighter gaps keep it on the page; the page is marked tight', () => {
+    const out = packPages(rows018, { ...opts, fit: PRINT_FIT });
+    expect(out.pages).toEqual([[0, 1, 2, 3]]);
+    expect(out.tight).toEqual([true]);
+  });
+  it('a few mm more: the row is drawn a little smaller, never below minZoom', () => {
+    const out = packPages([{ h: 98 }, { h: 83 }, { h: 14 }, { h: 117 }], { firstCap: 311, nextCap: 338, gap: 4, fit: PRINT_FIT });
+    expect(out.pages[0][3]).toEqual({ row: 3, zoom: expect.any(Number) });
+    expect(out.pages[0][3].zoom).toBeGreaterThanOrEqual(PRINT_FIT.minZoom);
+    expect(out.pages[0][3].zoom).toBeLessThan(1);
+    // 20 % too tall: it moves on as before
+    expect(packPages([{ h: 200 }, { h: 160 }], { firstCap: 338, nextCap: 338, gap: 4, fit: PRINT_FIT }).pages).toEqual([[0], [1]]);
+  });
+  it('a word strip still goes with its task, not squeezed alone', () => {
+    const out = packPages([{ h: 300 }, { h: 40, keepWithNext: true }, { h: 60 }], { ...opts, fit: PRINT_FIT });
+    expect(out.pages).toEqual([[0], [1, 2]]);
   });
 });

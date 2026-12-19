@@ -30,6 +30,8 @@
 .ws-page-measure { height: auto; overflow: visible; box-shadow: none; }
 .ws-page *, .ws-measure * { box-sizing: border-box; }
 .ws-flow { display: flex; flex-direction: column; gap: 4mm; }
+/* a page that keeps a row missing it by a little (pageSplit.js PRINT_FIT): smaller gaps between its rows */
+.ws-root .ws-page.is-tight > .ws-flow { gap: 1.5mm; }
 .ws-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4mm; align-items: stretch; }
 /* a picture drawn smaller so its row still fits the page (pageSplit.js canShrink); its height follows the aspect */
 .ws-row.is-pic-fit > .ws-card[data-type="image"] .ws-photo { width: calc(var(--ws-pic-scale, 1) * 100%); margin-inline: auto; }
