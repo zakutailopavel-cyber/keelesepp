@@ -724,7 +724,7 @@ const kristiTalk4 = stage(purpose(teach(block('024_p_kristi', 'infogap', 'white'
   instruction: 'Õpetaja annab ühele teist Kristi kaardi B. Ära näita oma kaarti. Individuaaltunnis on Kristi õpetaja. Seejärel vahetage rollid.',
   roleA: 'Sa räägid koosolekul tiimi eest. **Sinu eesmärk:** saada teada, mida juhatus kindlasti kuulda tahab ja mida Kristi toetab. Tutvusta oma kava lühidalt. Küsi, mida juhatus küsib, millise ettepaneku Kristi heaks kiidab ja mida ta ise koosolekul teeb. Kirjuta vastused üles.\n\n**Rollivahetus:** nüüd oled sina tiimijuht. Töötaja tahab koosolekul pakkuda uut kohvimasinat. Sinu kaart: sa toetad, kui ta ütleb hinna ja selle, kes masinat hooldab. Vasta ainult sellele, mida küsitakse.',
   roleB: `Sa oled tiimijuht Kristi. Vasta **ainult sellele, mida küsitakse**.\n\n**Kaart B:** Juhatus tahab kuulda nelja asja: probleem ühe lausega, **üks** meede, mis see kuus maksab ja **kuidas ${TRIAL_MONTHS} kuu pärast mõõdame**, kas meede töötas. Püsivat muudatust juhatus kohe heaks ei kiida — ainult **${TRIAL_MONTHS}-kuulise katse**. Sina toetad ettepanekut, kui kulu on kuni **${money(KRISTI_LIMIT)} kuus**. Neljapäevast töönädalat sa ei toeta. Koosolekul vastutad sina selle eest, et katse reeglitest peetakse kinni, ja vastad graafiku küsimustele.\n\n**Rollivahetus:** nüüd oled sina töötaja. Sa tahad koosolekul pakkuda uut kohvimasinat. Küsi, kas tiimijuht toetab ja mis tingimusel.`,
-  foundPrompt: 'Sõnavõtja: mida juhatus kuulda tahab ja mida Kristi toetab?',
+  foundPrompt: 'Märkmed: mida juhatus kuulda tahab ja mida Kristi toetab?',
   noteB: 'Kui sul on kaart B, räägi kaardi järgi ja jäta see väli tühjaks. Kui õpid üksi, loe Kristi vastuseid töölehelt „Kodus”.',
 }), 'Один на один: вы — Кристи по карточке B. Предел 3 000 € и «только проба» — только на вопрос. Если ученик предлагает полное агентство (3 520 €), не решайте за него — спросите «Mis see kuus maksab?».'),
 'Infolünk: juhatuse ootused ja Kristi piir selguvad ainult küsides; sellest sõltub sõnavõtu kuju.'), 5, 30, 'Kasuta', 'decide');
@@ -850,8 +850,9 @@ const plan5 = purpose(teach(B.planning('025_d_plan', 'Minu märkmed (2 minutit).
 'Harno S1 ettevalmistus: ülesehitus, mitte etteloetav tekst.');
 const help5 = help('025_d_help', ['Sissejuhatus: „Tahaksin lühidalt tutvustada klienditeeninduse ettepanekut.”', `Arv: „Võrreldes eelmise talvega teeme kaks korda rohkem ületunde.”`, 'Lõpp: „Just seepärast palume …”']);
 const notice5 = block('025_d_notice', 'notice', 'white', 'g_notice', {
-  title: 'Paranda ise.',
+  title: 'Paranda ise: need neli lauset on valed.',
   lines: [
+    'Tegusõna ei ole teisel kohal. Paranda.',
     '1) Novembris ületunnid **kasvasid** kiiresti.',
     '2) Seetõttu inimesed **on** väsinud.',
     '3) Esiteks see **on** odavam kui ületunnid.',
@@ -874,7 +875,7 @@ const talk5 = stage(purpose(teach(block('025_p_talk', 'infogap', 'white', 'g_use
   instruction: 'Räägi 1 minut oma märkmete järgi. Õpetaja annab ühele teist juhatuse liikme kaardi B. Juhatuse liige esitab ühe küsimuse, sina vastad. Seejärel vahetage rollid.',
   roleA: 'Sa oled sõnavõtja. Räägi 1 minut: probleem, meede, kulu, kuidas mõõdate ja kõige tugevam argument lõpus. Kuula küsimust ja vasta lühidalt, kuni pool minutit. Kui sa ei tea, ütle, kuidas saad teada.\n\n**Rollivahetus:** nüüd oled sina juhatuse liige. Kuula paarilise sõnavõttu suvepuhkuste plaanist ja küsi üks küsimus: mis saab, kui kõik tahavad puhata samal ajal?',
   roleB: `Sa oled juhatuse liige. Kuula sõnavõttu. Seejärel esita **üks** küsimus kaardilt, mis sobib kõige paremini:\n\n**Kaart B:** „Kui palju see meie firmale kuus maksab — täpselt?” · „Kuidas te ${TRIAL_MONTHS} kuu pärast teate, et see töötas?” · „Miks peaksime aitama just teie tiimi, kui raske on kõigil?”\n\n**Rollivahetus:** nüüd oled sina sõnavõtja. Teema: suvepuhkuste plaan. Faktid: soovid tuleb esitada aprilli lõpuks; korraga võib puhata kuni kolm inimest; juulis eelistatakse lastega töötajaid. Mõtle 1 minut ja räägi 1 minut: mida otsustati, kellele see kehtib ja mis kuupäevaks.`,
-  foundPrompt: 'Sõnavõtja: mida juhatuse liige küsis ja mida sa vastasid?',
+  foundPrompt: 'Märkmed: mida juhatuse liige küsis ja mida sa vastasid?',
   noteB: 'Kui sul on kaart B, küsi kaardilt ja jäta see väli tühjaks. Kui õpid üksi, salvesta sõnavõtt ja vasta kõigile kolmele küsimusele töölehelt „Kodus”.',
 }), 'Один на один: засеките 60 секунд; затем задайте ОДИН вопрос с карточки B (тот, на который у ученика нет готового ответа). Сильные ответы: цена — точная сумма из расчёта (мера + оставшиеся сверхурочные) и сравнение с нынешними 2 880 €; измерение — сверхурочные, больничные, ожидание клиента до и после; «почему вы» — у нас 2 пустых места с октября и ожидание выросло втрое.'),
 'Harno S1: 1-minutiline sõnavõtt ja vastus juhatuse liikme küsimusele.'), 5, 30, 'Kasuta', 'decide');
@@ -917,7 +918,7 @@ const crit5 = criteria('025_p_criteria', [
 ]);
 const desk5 = answersAtHome('025_t_desk', 'Juhatuse küsimused, otsus ja võti', [
   `Juhatuse liikme küsimused (kaart B): „Kui palju see meie firmale kuus maksab — täpselt?” · „Kuidas te ${TRIAL_MONTHS} kuu pärast teate, et see töötas?” · „Miks peaksime aitama just teie tiimi, kui raske on kõigil?”`,
-  `Võimalikud vastused: 1) kuu kogukulu meetmega (${Object.keys(OPTIONS).map((id) => `${id}: ${money(opt('total')[id])}`).join(', ')}) võrreldes praegusega (${money(NOW_COST)}). 2) võrdleme ${estDate(TRIAL.to, { case: 'l' })} ületunde, haiguspäevi ja kliendi ooteaega veebruariga. 3) meil on oktoobrist ${VACANT} kohta täitmata, ületunde ja haiguspäevi on palju rohkem kui eelmisel talvel ning klient ootab ${waitText(WAIT.now)}.`,
+  `Võimalikud vastused: 1) kuu kogukulu meetmega võrreldes praegusega (${money(NOW_COST)}): A ${money(opt('total').A)} (alates aprillist), C ${money(opt('total').C)}, agentuuri töötaja osalise ajaga ${money(AGENCY_RATE * PART_TIME)} + ${OT_NOW - PART_TIME} ületundi = ${money(sum(AGENCY_RATE * PART_TIME, (OT_NOW - PART_TIME) * OT_RATE))}, kombinatsioon — liida osad kokku; täiskohaga agentuuri töötaja ${money(opt('total').B)} on üle Kristi piiri (${money(KRISTI_LIMIT)}). 2) võrdleme ${estDate(TRIAL.to, { case: 'l' })} ületunde, haiguspäevi ja kliendi ooteaega veebruariga. 3) meil on oktoobrist ${VACANT} kohta täitmata, ületunde ja haiguspäevi on palju rohkem kui eelmisel talvel ning klient ootab ${waitText(WAIT.now)}.`,
   `Juhatuse otsus (uudis): katse ${estDate(TRIAL.from)} – ${estDate(TRIAL.to)}; värbamispaus lõpeb; ${estDate(TRIAL.to, { case: 'l' })} esitatakse ületunnid, haiguspäevad ja ooteaeg.`,
   'Paranda ise: 1) Novembris kasvasid ületunnid · 2) Seetõttu on inimesed väsinud · 3) Esiteks on see odavam · 4) Samas ei saa me enne aprilli …',
   'Lünktekst (kodus): 1 võib · 2 Seetõttu · 3 Esiteks · 4 aitab · 5 seevastu · 6 käisid · 7 kellel · 8 piisa · 9 näitavad · 10 Kokkuvõttes · 11 kuid · 12 seda.',
