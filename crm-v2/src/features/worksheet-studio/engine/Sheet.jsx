@@ -22,7 +22,7 @@ import { courseBadge } from '../../curriculum/courseNames.js';
 // Tiptap is loaded only when a teacher opens a text for formatting (students never download it)
 const RichInlineEditor = lazyComponent(() => import('./RichInlineEditor.jsx'));
 import { PAPER, themeClass, themedTone } from './look.js';
-import { SPLITTABLE, canShrink, canSplit, canStack, itemCount, minItemsOf, packPages, shiftKey, sliceBlock, stackedBlock } from './pageSplit.js';
+import { PRINT_FIT, SPLITTABLE, canShrink, canSplit, canStack, itemCount, minItemsOf, packPages, shiftKey, sliceBlock, stackedBlock } from './pageSplit.js';
 import { focusNextField } from '../sheetFlow.js';
 import { answerFontClass, useAnswerFont } from '../answerFont.js';
 import { TranscriptContext, hasCheck, hasTranscript } from './transcript.js';
@@ -420,6 +420,8 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
   const [pages, setPages] = useState([rows.map((_, i) => i)]);
   // pages whose content is taller than A4 (one very long reading): they grow instead of clipping the text
   const [tallPages, setTallPages] = useState([]);
+  // pages whose gaps were shrunk so that a row missing by a little stays on them (pageSplit.js PRINT_FIT)
+  const [tightPages, setTightPages] = useState([]);
   useLayoutEffect(() => {
     // a continuous page needs no measuring (shownPages below)
     if (continuous) return undefined;
@@ -428,7 +430,7 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
     const run = () => {
       const mm = el.offsetWidth / 270;
       // cannot measure (hidden tab, test DOM): show everything on one page instead of dropping rows
-      if (!mm) { setPages([rows.map((_, i) => i)]); setTallPages([]); return; }
+      if (!mm) { setPages([rows.map((_, i) => i)]); setTallPages([]); setTightPages([]); return; }
       const headH = el.querySelector('.ws-measure-head').offsetHeight / mm;
       const rowEls = [...el.querySelectorAll('.ws-measure-row')];
       const gap = gapOf(doc.meta);
@@ -486,9 +488,11 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
         const split = splitOf(block, SPLITTABLE[block.type].stacked ? el.querySelector(`.ws-measure-stack[data-row="${i}"]`) : r);
         return split ? { ...row, split } : row;
       });
-      const { pages: out, tall } = packPages(measured, { firstCap, nextCap, gap });
+      // the constructor keeps every row at its size (a squeezed row would move under the editing pointer)
+      const { pages: out, tall, tight } = packPages(measured, { firstCap, nextCap, gap, fit: mode === 'edit' ? null : PRINT_FIT });
       setPages(out);
       setTallPages(tall);
+      setTightPages(tight);
     };
     run();
     document.fonts?.ready.then(run);
@@ -500,6 +504,7 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
   // the continuous screen page: every row on one page that grows with its tasks
   const shownPages = useMemo(() => (continuous ? [rows.map((_, i) => i)] : pages), [continuous, rows, pages]);
   const shownTall = continuous ? [true] : tallPages;
+  const shownTight = continuous ? [] : tightPages;
   useLayoutEffect(() => { onPageCount?.(shownPages.length); }, [shownPages.length, onPageCount]);
 
   // Edit mode: double-click a text on the sheet to change it in place (Enter or click away saves, Esc cancels).
@@ -590,8 +595,8 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
   const editProps = mode === 'edit' ? { onPointerDownCapture: notePointer, onClickCapture: tapToEdit, onDoubleClick: editInline } : {};
 
   // scale: a row drawn with its picture smaller to fit the page (pageSplit.js canShrink)
-  const rowView = (row, key, measuring = false, part = null, scale = 0) => (
-    <div className={`ws-row${scale ? ' is-pic-fit' : ''}`} key={key} style={scale ? { '--ws-pic-scale': scale } : undefined}>
+  const rowView = (row, key, measuring = false, part = null, scale = 0, zoom = 0) => (
+    <div className={`ws-row${scale ? ' is-pic-fit' : ''}${zoom ? ' is-zoom-fit' : ''}`} key={key} style={scale ? { '--ws-pic-scale': scale } : zoom ? { zoom } : undefined}>
       {row.map((b, i) => { const C = dnd && mode === 'edit' && !measuring ? DndCard : Card; return <C key={`${b.id}:${rev}`} block={b} num={nums[b.id]} mode={mode} ctx={ctx} theme={doc.meta.theme || ''} selected={!measuring && selectedId === b.id} hovered={!measuring && hoverId === b.id} onHover={mode === 'edit' && !measuring ? setHoverId : undefined} dropHint={dropHint?.id === b.id ? dropHint.side : ''} onSelect={onSelect} focused={focusId === b.id} onPick={onPick} onResize={onResize} onAddItem={onAddItem} onMarks={onMarks} note={blockNotes?.[b.id] || null} pop={measuring ? null : popFor(b.id)} badge={blockBadges?.[b.id] || null} extraClass={blockClasses?.[b.id] || ''} toolbar={!measuring && (selectedId === b.id || hoverId === b.id) && renderToolbar ? renderToolbar(b) : null} barSide={i === 0 ? 'left' : 'right'} onInsertAfter={onInsertAfter} flow={flow} joinedBefore={i > 0 && Boolean(b.joined)} joinedAbove={i === 0 && Boolean(b.joined)} joinedAfter={Boolean(row[i + 1]?.joined)} part={part} entity={!measuring} points={showPoints && pts?.perBlock[b.id] ? pts.perBlock[b.id] : null} />; })}
     </div>
   );
@@ -602,6 +607,7 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
     const row = rows[e.row];
     if (!row) return null;
     if (e.scale) return rowView(row, e.row, false, null, e.scale);
+    if (e.zoom) return rowView(row, e.row, false, null, 0, e.zoom);
     if (e.member === undefined) return rowView(row, `${e.row}:${e.from}`, false, e);
     const block = row[e.member];
     return block && rowView([stackedBlock(block)], `${e.row}.${e.member}:${e.from ?? ''}`, false, e.from === undefined ? null : e);
@@ -641,7 +647,7 @@ export default function Sheet({ doc, mode = 'interactive', answers = {}, setAnsw
         {rows.map((row, i) => (canStack(row, mode) ? row.map((b, k) => <div className="ws-measure-member" data-row={i} data-member={k} key={`m${i}:${k}`}>{rowView([stackedBlock(b)], `m${i}:${k}`, true)}</div>) : null))}
       </div></div>}
       {shownPages.map((idxs, p) => (
-        <div className={`ws-page${shownTall[p] ? ' is-tall' : ''}${continuous ? ' is-continuous' : ''}`} key={p}>
+        <div className={`ws-page${shownTall[p] ? ' is-tall' : ''}${shownTight[p] ? ' is-tight' : ''}${continuous ? ' is-continuous' : ''}`} key={p}>
           {p === 0
             ? <>{running ? <RunHead meta={doc.meta} running={running} /> : null}{lead}<Header key={`head:${rev}`} meta={doc.meta} points={headPoints} /></>
             : <RunHead meta={doc.meta} running={running} />}

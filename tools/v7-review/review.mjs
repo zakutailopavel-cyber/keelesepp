@@ -17,6 +17,7 @@
 //   overlap     two short labels on top of each other (map labels, badges, tags)
 //   printUi     buttons, players, inputs-as-controls visible in print
 //   emptyPage   a printed page with almost nothing on it (< 15 % of the rows have print)
+//   aloneSelfCheck  the self-check („Kontrolli end”, criteria / selfcheck) stands alone on the last printed page
 //   leak        the learner's phone or the print shows a voice message's text or an opened „Uudis”
 //   clipped     a box on the phone hides part of its content sideways (a chart's last bar, a wide table)
 //   replay      a „Kuulad üks kord” voice message that the learner can play again on the phone
@@ -75,7 +76,7 @@ const PAGE_CHECKS = ({ phone, print, learner }) => {
   const sheet = document.querySelector('.ws-page')?.parentElement || document.body;
   const blockOf = (el) => el.closest('[data-block]')?.getAttribute('data-block') || '';
   const textOf = (el) => (el.innerText || el.textContent || '').trim().replace(/\s+/g, ' ');
-  const found = { hscroll: null, smallText: [], overlap: [], printUi: [], leak: [], clipped: [], replay: [] };
+  const found = { hscroll: null, smallText: [], overlap: [], printUi: [], leak: [], clipped: [], replay: [], aloneSelfCheck: null };
   if (phone) {
     const sw = document.documentElement.scrollWidth; const iw = window.innerWidth;
     if (sw > iw + 2) {
@@ -144,6 +145,12 @@ const PAGE_CHECKS = ({ phone, print, learner }) => {
     const ui = [...sheet.querySelectorAll('button, audio, video, input[type="range"], [role="button"]')]
       .filter((el) => visible(el) && !['radio', 'checkbox', 'switch'].includes(el.getAttribute('role')) && !el.hasAttribute('aria-checked') && !el.hasAttribute('aria-pressed'));
     found.printUi = ui.slice(0, 25).map((el) => ({ block: blockOf(el), tag: el.tagName.toLowerCase(), text: textOf(el).slice(0, 40) }));
+    // the self-check alone on the last page (b1v7 018 „Harjuta” before 2026-12-19): a page printed for one small table
+    const printed = [...document.querySelectorAll('.ws-page')].filter((pg) => !pg.closest('.ws-measure'));
+    const lastCards = printed.length > 1 ? [...printed[printed.length - 1].querySelectorAll('.ws-flow .ws-card')] : [];
+    if (lastCards.length && lastCards.every((c) => ['criteria', 'selfcheck'].includes(c.dataset.type))) {
+      found.aloneSelfCheck = { page: printed.length, block: blockOf(lastCards[0]) };
+    }
   }
   return found;
 };
@@ -234,6 +241,7 @@ try {
       const leaks = [...phoneFound.leak.map((l) => ({ ...l, view: 'phone' })), ...printFound.leak.map((l) => ({ ...l, view: 'print' }))];
       if (leaks.length) entry.issues.push({ kind: 'leak', items: leaks });
       if (printFound.printUi.length) entry.issues.push({ kind: 'printUi', items: printFound.printUi });
+      if (printFound.aloneSelfCheck) entry.issues.push({ kind: 'aloneSelfCheck', ...printFound.aloneSelfCheck });
       if (phoneFound.clipped.length) entry.issues.push({ kind: 'clipped', items: phoneFound.clipped });
       if (phoneFound.replay.length) entry.issues.push({ kind: 'replay', items: phoneFound.replay });
     } catch (e) {
@@ -256,6 +264,7 @@ const line = (i) => {
   if (i.kind === 'printUi') return `${i.items.length} control(s) visible in print, e.g. ${i.items[0].tag} „${i.items[0].text}” [${i.items[0].block}]`;
   if (i.kind === 'leak') return `${i.items.length} thing(s) the learner must not see yet, e.g. „${i.items[0].text}” [${i.items[0].block}, ${i.items[0].view}]`;
   if (i.kind === 'console') return `console: ${i.items[0]}`;
+  if (i.kind === 'aloneSelfCheck') return `the self-check stands alone on the last A4 page ${i.page} [${i.block}]`;
   if (i.kind === 'clipped') return `${i.items.length} box(es) cut sideways on the phone, e.g. ${i.items[0].cls} hides ${i.items[0].hidden}px [${i.items[0].block}]`;
   if (i.kind === 'replay') return `${i.items.length} „Kuulad üks kord” message(s) the learner can replay [${i.items[0].block}]`;
   return JSON.stringify(i);

@@ -219,7 +219,8 @@
 @media screen { .ws-narrow .ws-root .v7-gap-roles .v7-option { min-height: 44px; min-width: 44px; font-size: 15px; } .ws-narrow .ws-root .v7-gap-roles > span { font-size: 15px; } }
 
 /* phone: place names readable (≥ 12 px); the self-check as a list — each criterion, its levels one under another */
-.ws-narrow .v7-map-label { font-size: 3.6px; }
+/* a map of 480 px+ in the column (teacher's screen): names on the map ≈ 12–22 px (viewBox 0–100); narrower = phone form below */
+.ws-narrow .v7-map-label { font-size: 2.6px; }
 @media (max-width: 600px) {
   .v7-crit-row, .ws-narrow .v7-crit-row { grid-template-columns: minmax(0, 1fr); }
   .v7-crit-row.is-head { display: none; }

@@ -82,7 +82,7 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
   enne saatmist.
   (õpilane), päris A4 trükk — `node tools/v7-review/review.mjs b1v7-NNN …` (✅ leiab horisontaalse kerimise, < 12 px
   teksti, kattuvad sildid, trükki jäänud nupud, enne aega nähtava häälsõnumi teksti / uudise, peaaegu tühjad A4
-  leheküljed, konsoolivead). Autor vaatab iga pildi ise läbi enne saatmist.
+  leheküljed, üksi viimasele lehele jäänud enesekontrolli (`aloneSelfCheck`), konsoolivead). Autor vaatab iga pildi ise läbi enne saatmist.
 - Pildid lähevad retsensendile (`astra.sh -i`). Palve: läbi leht õpetajana tunni järjekorras — kas kõik ülesandeks vajalik
   on selle kõrval, kas vastused või häälsõnumi tekst ei paista ette, kas sildid ei kattu, kas tund viib rääkimiseni.
   „Visuaali” hinnet ilma piltideta ei arvestata.
