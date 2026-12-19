@@ -1,3 +1,12 @@
+## 2026-12-19 — Teate e-kiri võib kanda oma pikemat teksti (agent/announcement-email-body)
+
+- **Main:** origin/main 19.12.2026 õhtu. **Haru:** `agent/announcement-email-body`.
+- **Miks (omanik):** jaanuari 2027 uudis jõudis ainult KeeleSeppa; omanik soovis selle ühekordselt saata ka e-postiga ja nii, et peamised punktid (hinnad, soodustus, maksmine, puudumised) oleksid kirjas endas.
+- **Tehtud:** `functions/learner-email-service.js` loeb teate kirjale valikulise teksti `announcementEmails/<announcementId>.body` (ainult admin SDK; reegleid ei muudetud — klient seda kogu ei loe); `learner-email-core.js` kasutab `emailBody` olemasolul teate keha asemel. Test `learner-email-core.test.js`.
+- **Kontroll:** `node --test learner-email-core.test.js` — 17/17 läbi.
+- **Väljalase:** vajab `firebase deploy --only functions:learnerEmailsTick` + rida `DEPLOY_LEDGER.md`-s. Saatmine: `emailSettings/learner.types.announcement` sisse ainult ühe saatmise ajaks, siis välja.
+- **Järgmine ohutu samm:** admini vormi väli „E-kirja tekst” (praegu kirjutatakse dokument skriptiga).
+
 ## 2026-12-19 — B2 V7 moodul 6 „Reklaam ja tervisealased väited” (b2v7-026–030, agent/v7-b2-m06)
 
 - **Main:** `a266932` (19.12.2026, sisaldab b2v7 moodulid 1–3, PR 1828 mootori parandused ja PR 1829 järjekorra värava). Haru `agent/v7-b2-m06`, PR #1837 (ready).
