@@ -8,7 +8,7 @@
 // 20 Kaitse: pere otsus (Harno S2 + W2a taimeriga).
 // Grammar axis of the module: nominalisation (-mine, -us). 016 verb → -mine in contract language (maksmine,
 // hilinemine; „hilinemise korral”, „enne ostmist”); 017 -mine (process) vs -us (result / thing: pikendamine — pikendus,
-// tellimine — tellimus); 018 nominal style of a data summary („järelmaksu kasutamine on kasvanud”); 019 back again: the
+// tellimine — tellimus); 018 nominal style of a data summary („järelmaksu kasutamine on noorte seas sagedasem”); 019 back again: the
 // bank's nominal sentence → a plain „kui …” sentence for the mother; 020 „Paranda ise”.
 // Harno B2 formats in lessons 1–4: L3 (016, radio interview, 10 gaps), R1 (017, 500–600-word problem article, 7 MC
 // with 3 options), W2a (018, survey chart → summary + own comment, at home; 018_p_analyse compares two summaries).
@@ -403,7 +403,7 @@ const ARTICLE_17 = [
   'Automaatne pikendamine ei ole iseenesest halb. Kui teenust kasutatakse iga päev, säästab see aega ja närve: muusika ei katke ja kindlustus ei lõpe ootamatult. Probleem tekib siis, kui mugavusest saab harjumus maksta asjade eest, mida me ei märka. „Kõige kallim tellimus on see, mille olemasolu oled unustanud,” ütleb üks tarbijanõustaja. Kõige parem on teha otsus teadlikult: kas ma tõesti tahan seda teenust ka järgmisel aastal?',
 ];
 const recall2 = purpose(B.planning('017_d_recall', 'Kuidas sa pesumasina eest maksad?',
-  'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 16 ribaga „Minu otsus”.', ['Minu viis (A–D)', 'Kui palju maksan kuus?', 'Kui palju maksan kokku?', 'Millal on esimene makse?'], 1),
+  'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 16 ribaga „Minu otsus”.', ['Minu viis (A–E)', 'Kui palju maksan kuus?', 'Kui palju maksan kokku?', 'Millal on esimene makse?'], 1),
 'Õpilane toob oma maksmise viisi peast — täna vaatab ta, mis veel igal kuul kontolt läheb.');
 const missed2 = missed('017', 16, `Pesumasin ${euro(PRICE)}: A kohe; B järelmaks 12 kuud (kokku ${euro(payBy('total').B)}, ${euro(payBy('month').B)} kuus, krediidi kulukuse määr ${comma(KKM_B)} %, maksepäeva saab üks kord muuta); C kolm osa à ${euro(PAY.C.part)}; D kasutatud masin ${euro(USED)}. Aprillist tuleb palk 10. kuupäeval. E: kui ootad, ei maksa sa praegu midagi ja säästud on alles (${euro(SAVINGS)}). Näide: „Võtsin järelmaksu ja muutsin maksepäeva ${LATE.moveTo}. kuupäevale.”`);
 const goal2 = block('017_d_goal', 'text', 'white', '', {
@@ -629,7 +629,7 @@ const rule3 = block('018_d_rule', 'hints', 'white', '', {
   steps: [
     '**Nominaalstiil:** tegevusest saab lause alus: noored kasutavad järelmaksu → järelmaksu **kasutamine** on noorte seas sagedasem.',
     'Tegija läheb omastavasse või ära: vanemad säästavad → **vanemate** säästmine; sihitis jääb ette omastavasse: järelmaksu kasutamine.',
-    'Kokkuvõtte sõnad: olema sagedasem või tavalisem, moodustama (… protsenti), võrreldes (millega); aja jooksul: kasvama, vähenema.',
+    'Kokkuvõtte sõnad: olema sagedasem või tavalisem, moodustama (… protsenti), võrreldes (millega), seevastu.',
     'Vene keeles: *рассрочкой чаще пользуются молодые · платить из сбережений привычнее старшим*',
   ],
 }, 'half');
@@ -717,14 +717,14 @@ const summary3 = purpose(B.examWriting('018_t_summary', 'Kirjutamine 2: kokkuvõ
 }), 'Harno W2a: andmete kokkuvõte + oma kommentaar, ilma näidiseta — esimene kord moodulis, kaitses taimeriga.');
 const vocab3 = vocab('018_t_vocab', 'eelarve, sissetulek, netopalk, püsikulud, vaba raha, puudujääk, ootamatu kulu, säästud, puhver, kõikuma, võrreldes (millega), seevastu, sagedasem, moodustama, elama üle oma võimete, toetama (keda)', ['tellimus', 'osamakse', 'kogusumma']);
 const TEACHER_PAGE_3 = {
-  goal: 'Выдержит ли бюджет: ученик считает свободные деньги в апреле по своей ветке урока 16 и подпискам урока 17, сценарий «доход −20 %», читает опрос (данные для W2a), говорит с братом Кайдо (закрытая карточка: машина мамы, её доход и сбережения, вклад Кайдо) и решает, чем может помочь маме после новости о «предодобренном кредите». Грамматика: номинальный стиль сводки (järelmaksu kasutamine on kasvanud).',
+  goal: 'Выдержит ли бюджет: ученик считает свободные деньги в апреле по своей ветке урока 16 и подпискам урока 17, сценарий «доход −20 %», читает опрос (данные для W2a), говорит с братом Кайдо (закрытая карточка: машина мамы, её доход и сбережения, вклад Кайдо) и решает, чем может помочь маме после новости о «предодобренном кредите». Грамматика: номинальный стиль сводки (järelmaksu kasutamine on noorte seas sagedasem).',
   core: [2, 5], alt: 4,
   short: 'Если 45 минут: Meenuta → голос Кайдо → бюджет + диаграмма (станция 2) → «Mida joonis näitab?» → расчёт → разговор с Кайдо → новость → «Kuidas ma aitan?». Märka и Analüüsi — дома (W2a тоже дома).',
   hook: 'Без подсказки: «Kui sul tuleks homme ootamatu 500-eurone kulu, kust sa raha võtaksid?»',
   plan: [
     '0–7: Meenuta — подписки из урока 17 по памяти, потом полоса; сумма в месяц.',
     '7–22: Avasta — цель → голосовое Кайдо (один раз) → бюджет → диаграмма опроса → обсуждение → три строки «Mida joonis näitab?».',
-    '22–30: Märka — laenavad / laenamine, kasutavad / kasutamine on kasvanud; правило по кнопке; три свои фразы о диаграмме.',
+    '22–30: Märka — laenavad / laenamine, kasutavad / kasutamine on noorte seas sagedasem; правило по кнопке; три свои фразы о диаграмме.',
     '30–42: Harjuta — расчёт свободных денег по веткам + «Minu arvud» (своя ветка, подписки, −20 %).',
     '42–72: Kasuta — разговор с Кайдо по карточке B → новость (SMS мамы) → «Kuidas ma aitan?» → полоса.',
     '72–80: Analüüsi — какая сводка по диаграмме ближе к W2a.',
@@ -956,7 +956,7 @@ const notice5 = block('020_d_notice', 'notice', 'white', 'g_notice', {
     '1) **Hilinemisel korral** tuleb maksta viivist.',
     '2) Mul on kolm **tellimist**, mida ma ei kasuta.',
     '3) Enne **laenu võtmine** arvuta kogusumma.',
-    '4) **Järelmaks kasutamine** on noorte seas kasvanud.',
+    '4) **Järelmaks kasutamine** on viimastel aastatel kasvanud.',
     'Mis on igas lauses valesti? Millise reegli järgi?',
   ].join('\n'),
 }, 'half');
@@ -964,7 +964,7 @@ const rule5 = block('020_d_rule', 'hints', 'white', '', {
   title: 'Reegel, kui vaja.',
   steps: [
     'Küsi iga lause kohta: kas see on tegevus (-mine) või asi (-us)? Mis kääne nõuab sõna ees või järel (korral → omastav, enne → osastav)? Kas sihitis on ees omastavas (järelmaksu kasutamine)?',
-    'Kogu mooduli vormid: maksmine · maksmise korral · enne maksmist · pärast maksmist · pikendamine — pikendus · tellimine — tellimus · laenu võtmine on kasvanud.',
+    'Kogu mooduli vormid: maksmine · maksmise korral · enne maksmist · pärast maksmist · pikendamine — pikendus · tellimine — tellimus · järelmaksu kasutamine on kasvanud.',
   ],
 }, 'half');
 const prep5 = stage(purpose(teach(B.planning('020_p_prep', 'Minu argumendid (5 minutit).',
@@ -991,7 +991,7 @@ const twist5 = block('020_p_twist', 'twist', 'white', 'g_read', {
 });
 const final5 = purpose(block('020_p_final', 'decision', 'blue', 'g_use', {
   title: 'Meie lõplik otsus.',
-  instruction: 'Arvesta uue infoga (paberil loeb õpetaja selle ette). Arvuta, kui palju jääb puudu täna ja kolme kuu pärast, ja selgita, kust raha tuleb. Mis on teie ühine otsus?',
+  instruction: 'Arvesta uue infoga (paberil loeb õpetaja selle ette). Arvuta, kui palju raha on vaja ja millal, ja selgita, kust raha tuleb. Mis on teie ühine otsus?',
   options: [
     { id: 'A', label: 'A · Ema võtab laenu' },
     { id: 'B', label: 'B · Ilma laenuta' },
@@ -1130,6 +1130,10 @@ const TEACHER_PAGE_5 = {
   ],
 };
 
+const heard3 = purpose({ ...B.planning('018_d_heard', 'Mida kuulsid?', 'Kirjuta pärast kuulamist lühidalt.', ['Mida Kaido palub?'], 1), width: 'half', span: 6 }, 'Õpilane kirjutab pärast ühte kuulamist häälsõnumi küsimuste vastused üles, et kasutada neid järgmises ülesandes.');
+const heard4 = purpose({ ...B.planning('019_d_heard', 'Mida kuulsid?', 'Kirjuta pärast kuulamist lühidalt.', ['Miks ema vajab autot?', 'Mida ta palub ja mis kuupäevaks?'], 1), width: 'half', span: 6 }, 'Õpilane kirjutab pärast ühte kuulamist häälsõnumi küsimuste vastused üles, et kasutada neid järgmises ülesandes.');
+const heard5 = purpose({ ...B.planning('020_d_heard', 'Mida kuulsid?', 'Kirjuta pärast kuulamist lühidalt.', ['Millal pere otsustab?', 'Mida ema meilt tahab?'], 1), width: 'half', span: 6 }, 'Õpilane kirjutab pärast ühte kuulamist häälsõnumi küsimuste vastused üles, et kasutada neid järgmises ülesandes.');
+
 export const MODULE = {
   continueNumbers: true, // class runs „Vali” and „Otsusta” as one row of stations: task numbers go on (LESSONS_LEARNED 25)
   audioSpeed: 0.87, // tools/listening-audio: TartuNLP reads fast; exam recordings must be calm (as modules 1–3)
@@ -1158,7 +1162,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_1,
     discover: [stage(recall1, 1, 7, 'Meenuta'), missed1, stage(goal1, 2, 15, 'Avasta'), radio1, offer1, compare1, help1, stage(notice1, 3, 8, 'Märka'), rule1, mine1],
-    practice: [stage(calc1, 4, 12, 'Harjuta'), calcHelp1, call1, first('016', 'Arvutuse ja nõustaja vastuste järgi'), twist1, choice1, analyse1, newCase1, newCaseTalk1, carry('016', 'Tunni 17', 'Võta arvud ülesandest „Kui palju iga viis maksab?” ja otsus ülesandest „Kuidas ma maksan?”.', ['Minu viis (A–E)', 'Kokku maksan (€)', 'Maksan kuus (€; 0, kui ei maksa)', 'Esimese makse kuupäev', 'Minu palgapäev aprillist', 'Mida sain nõustajalt teada?']), crit1],
+    practice: [stage(calc1, 4, 12, 'Harjuta'), calcHelp1, call1, first('016', 'Arvutuse ja nõustaja vastuste järgi'), twist1, choice1, analyse1, newCase1, newCaseTalk1, carry('016', 'Tunni 17', 'Võta arvud ülesandest „Kui palju iga viis maksab?” ja otsus ülesandest „Kuidas ma maksan?”.', ['Minu viis (A–E)', 'Kokku maksan (€)', 'Maksan kuus (€; 0, kui ei maksa)', 'Esimese makse kuupäev', 'Minu palgapäev (uue info järgi)', 'Mida sain nõustajalt teada?']), crit1],
     transfer: [liina1, voice1, vocab1, harjuta('016_t_harjuta', '-mine sõnad (maksmine, hilinemise korral, enne ostmist)'), desk1],
   },
   [L2]: {
@@ -1172,7 +1176,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_2,
     discover: [stage(recall2, 1, 7, 'Meenuta'), missed2, stage(goal2, 2, 15, 'Avasta'), read2, read2b, quiz2, statement2, list2, help2, stage(notice2, 3, 8, 'Märka'), rule2, mine2],
-    practice: [stage(calc2, 4, 12, 'Harjuta'), calcHelp2, call2, first('017', 'Arvutuse ja teenindaja vastuste järgi'), twist2, choice2, analyse2, newCase2, newCaseTalk2, carry('017', 'Tunni 18', 'Lähtu ülesandest „Mida teen oma tellimustega?” ja teenindaja vastustest.', ['Minu valik (A–D)', 'Tellimuste kulu aprillis (€)', 'Ühekordne makse märtsis (Lugemisnurk, €) või 0', 'Mis kuupäevaks pean tegutsema?', 'Mida sain teenindajalt teada?']), crit2],
+    practice: [stage(calc2, 4, 12, 'Harjuta'), calcHelp2, call2, first('017', 'Arvutuse ja teenindaja vastuste järgi'), twist2, choice2, analyse2, newCase2, newCaseTalk2, carry('017', 'Tunni 18', 'Lähtu ülesandest „Mida teen oma tellimustega?” ja teenindaja vastustest.', ['Minu valik (A–D)', 'Tellimuste kulu aprillis (€)', 'Ühekordne makse uue info järgi (€) või 0', 'Mis kuupäevaks pean tegutsema?', 'Mida sain teenindajalt teada?']), crit2],
     transfer: [cancel2, voice2, vocab2, harjuta('017_t_harjuta', '-mine ja -us (pikendamine — pikendus, tellimine — tellimus)'), desk2],
   },
   [L3]: {
@@ -1185,7 +1189,7 @@ export const LESSONS = {
       transfer: { label: '3 Kodus', slot: 3, subtitle: 'Kokkuvõte andmetest (W2a).' },
     },
     teacherPage: TEACHER_PAGE_3,
-    discover: [stage(recall3, 1, 7, 'Meenuta'), missed3, stage(goal3, 2, 15, 'Avasta'), kaido3, budget3, chart3, chartTask3, help3, stage(notice3, 3, 8, 'Märka'), rule3, mine3],
+    discover: [stage(recall3, 1, 7, 'Meenuta'), missed3, stage(goal3, 2, 15, 'Avasta'), kaido3, heard3, budget3, chart3, chartTask3, help3, stage(notice3, 3, 8, 'Märka'), rule3, mine3],
     practice: [stage(calc3, 4, 12, 'Harjuta'), myCalc3, kaidoTalk3, first('018', 'Oma arvude ja Kaido vastuste järgi'), twist3, help3b, analyse3, newCase3, newCaseTalk3, carry('018', 'Tunni 19', 'Võta otsus ülesandest „Kuidas ma aitan?” ja ema numbrid vestlusest Kaidoga. Hoia riba alles ka mooduli 10 jaoks.', ['Minu valik (A–D)', 'Minu igakuine abi (€, võib olla 0)', 'Minu ühekordne abi (€, võib olla 0)', 'Minu vaba raha kuus (€)', 'Ema netopalk (€)', 'Ema säästud (€)', 'Kaido annab kuus (€)']), crit3],
     transfer: [chartHome3, vocab3, harjuta('018_t_harjuta', 'nominaalstiil (järelmaksu kasutamine on noorte seas sagedasem)'), summary3, desk3],
   },
@@ -1199,7 +1203,7 @@ export const LESSONS = {
       transfer: { label: '3 Kodus', slot: 3, subtitle: 'Sõnum emale ja häälsõnum Kaidole.' },
     },
     teacherPage: TEACHER_PAGE_4,
-    discover: [stage(recall4, 1, 7, 'Meenuta'), missed4, stage(goal4, 2, 15, 'Avasta'), mother4, offers4, weigh4, help4, stage(notice4, 3, 8, 'Märka'), rule4, mine4],
+    discover: [stage(recall4, 1, 7, 'Meenuta'), missed4, stage(goal4, 2, 15, 'Avasta'), mother4, heard4, offers4, weigh4, help4, stage(notice4, 3, 8, 'Märka'), rule4, mine4],
     practice: [stage(calc4, 4, 12, 'Harjuta'), calcHelp4, bank4, first('019', 'Arvutuse ja nõustaja vastuste järgi'), twist4, advice4, analyse4, newCase4, newCaseTalk4, carry('019', 'Tunni 20', 'Võta soovitus ülesandest „Mida ma emale soovitan?” ja nõustaja vastused kulude ja vastutuse kohta.', ['Minu soovitus (A–D)', 'Igakuine kogukulu (€)', 'Osakaal ema palgast uue info järgi (%)', 'Ühekordne puudujääk (€) ja minu panus (€)', 'Suurim risk', 'Mida sain nõustajalt teada?']), crit4],
     transfer: [sms4, voice4, vocab4, harjuta('019_t_harjuta', 'nominaalstiil → kui- ja et-laused'), desk4],
   },
@@ -1213,7 +1217,7 @@ export const LESSONS = {
       transfer: { label: '3 Kodus', slot: 3, subtitle: 'Kokkuvõte taimeriga, lugemine ja kuulamine.' },
     },
     teacherPage: TEACHER_PAGE_5,
-    discover: [stage(recall5, 1, 7, 'Meenuta'), missed5, stage(goal5, 2, 15, 'Avasta'), kaido5, facts5, examiner5, stage(notice5, 3, 8, 'Märka'), rule5],
+    discover: [stage(recall5, 1, 7, 'Meenuta'), missed5, stage(goal5, 2, 15, 'Avasta'), kaido5, heard5, facts5, examiner5, stage(notice5, 3, 8, 'Märka'), rule5],
     practice: [prep5, s2, talkRec5, twist5, final5, analyse5, carry5, crit5],
     transfer: [wpart5, chart5, summary5, article5, read5, listen5, module5, alone5, vocab5, harjuta('020_t_harjuta', 'kogu mooduli -mine ja -us sõnad'), desk5],
   },
