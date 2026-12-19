@@ -9,11 +9,19 @@
 //
 // Decision chain (PLAYBOOK step 1):
 // | Tund | Sisend eelmisest | Kus õpilane loob fakti | Kinnine info | Väljund järgmisse | Kus järgmine kasutab |
-// | 021 | 020_p_carry (veebruari plaan) | 021_d_order (mis juhtus), 021_p_calc, 021_p_choice (T/N/E) | registratuuri kaart B (021_p_call): tasu ei võeta bussiteatega; uudis 021_p_twist (koosolek 11–12) | 021_p_carry: uus aeg, tasu | 022_d_recall |
-// | 022 | 021: uus aeg, mida registratuuris ütlesin | 022_d_order (kus kott oli), 022_p_calc, 022_p_choice (K/R) | leiubüroo kaart B (022_p_call): kott leitud, ilma rahakotita, passiga või volikirjaga; uudis 022_p_twist (kaardiga prooviti maksta) | 022_p_carry: mida tegin esimesena, kes toob koti | 023_d_recall |
-// | 023 | 022: sammude järjekord | 023_d_order, 023_p_calc, 023_p_choice (K/I/P) | kindlustuse kaart B (023_p_call): soodustus kaob, dokumendid, 3 päeva; uudis 023_p_twist (Helgi poeg värvib 120 €) | 023_p_carry: kuidas maksan, mida Helgile ütlesin | 024_d_recall |
-// | 024 | 023: minu selgitus Helgile (järjekord) | 024_p_events (millised sündmused), 024_p_story | Kadri kaart B (024_p_swap): teine pool päevast; uudis 024_p_twist (kingitus jäi kohvikusse) | 024_p_carry: pealkiri, 5 sündmust, lõpp | 025_d_recall |
-// | 025 | kõik: järjekord, selgitus, jutt | 025_p_calc, 025_p_choice (P/K/O), 025_p_story | Mari kaart B (025_p_call); uudis 025_p_twist (Mari palve) | 025_p_carry | 026_d_recall |
+// | 021 | 020_p_carry (veebruari plaan) | 021_d_order (mis juhtus), 021_p_calc, 021_p_choice (T/N/E) | registratuuri kaart B (021_p_call): tasu ei võeta bussiteatega; uudis 021_p_twist (koosolek 11–12) | 021_p_carry: järjekord, uus aeg, tasu, mida ülemusele | 022_d_recall |
+// | 022 | 021: hommiku järjekord, uus aeg, tasu | 022_d_order (kus kott jäi), 022_p_calc, 022_p_choice (P/K/T) | leiubüroo kaart B (022_p_call): kott leitud, ilma rahakotita, passiga või volikirjaga; uudis 022_p_twist (kaardiga prooviti maksta) | 022_p_carry: sammud, pass/volikiri, summa | 023_d_recall |
+// | 023 | 022: sammude järjekord | 023_d_order, 023_p_calc, 023_p_choice (K/I/P) | kindlustuse kaart B (023_p_call): omavastutus, torumehe akt, 3 päeva, 3 nädalat; uudis 023_p_twist (Helgi poeg värvib 120 + 45 €) | 023_p_carry: kes parandab, summa, millal, mida Helgile ütlesin | 024_d_recall |
+// | 024 | 023: minu selgitus Helgile (järjekord) | 024_d_first, 024_p_choice (A/H/T algus), 024_p_story | Kadri kaart B (024_p_call): mis juhtus piltide vahel; uudis 024_p_twist (kohviku omanik tõi koti) | 024_p_carry: pealkiri, 5 sündmust, kõrgpunkt, lõpp | 025_d_recall (+ kodune oma lugu 024_t_own) |
+// | 025 | kõik: järjekord, selgitus, jutt | 025_d_order, 025_p_calc, 025_p_choice (P/K/O) | Mari kaart B (025_p_call): monoloog 2. vaatuses, pühapäeval teine näitleja; uudis 025_p_twist (pühapäev välja müüdud + palve kirjutada lugu) | 025_p_carry: otsus, summa, lubadus Marile | 026_d_recall (moodul 6) |
+// Branches: 021 T (täna 11.40 — koosolek jääb ära või aeg muutub), N (neljapäev 8.00 — jõuab tööle 8.45), E (esmaspäev 15.30 —
+// lahkub töölt varem); fee paid or not (asked „mida näidata”) — the strip keeps both, 022 recall asks only what the strip has.
+// 022 P/K/T: every order is fine before the news; after it the card is blocked first; the bag comes with a passport or a
+// friend with a proxy (Mari, home voice message) — 023 asks only „mida tegin kõigepealt, kuidas sain koti kätte”.
+// 023 K/I/P: P is the news option, its label is neutral („Uus võimalus”); every branch writes who repairs and the sum.
+// 024: every opening (A/H/T) leads to the same four-part plan; a learner who did not ask „kus kingitus jäi” has a gap that
+// the news closes. 025 K (Sunday) becomes impossible after the news — a new plan gets full points („Uus info”).
+// Missed lesson: every lesson has NNN_d_nolesson with a full example of the previous lesson's strip.
 // Expressions that return (course map §3): „ära unusta / ärge …” → 033 (travel notices); „kõigepealt, siis, lõpuks” →
 // 044 (a letter about a course); lihtminevik + eitus → 067 (Minu lugu).
 // Characters and voices (tools/v7-audio/clips.mjs): the clinic's registrar (one-off, vesta), Helgi — neighbour (kylli),
@@ -79,7 +87,7 @@ const ROWS21 = branchTable(WAYS, null, (w) => {
 });
 const start21 = (id) => clock(minutes(BUS.planned) + WAYS[id].wait);
 const CALC21 = Object.keys(WAYS);
-const SLOTS = { T: { when: 'täna kell 11.40' }, N: { when: 'neljapäeval kell 8.00' }, E: { when: 'esmaspäeval kell 15.30' } };
+const SLOTS = { T: { when: 'täna kell 11.40', label: 'Veel täna' }, N: { when: 'neljapäeval kell 8.00', label: 'Sel nädalal' }, E: { when: 'esmaspäeval kell 15.30', label: 'Järgmisel nädalal' } };
 const WORK = { meeting: '11.00–12.00', thursdayFrom: '9.00', way: 15, visit: 30 };
 
 const CLINIC_21 = 'Tere, siin hambakliinik Naeratus. Teie aeg oli täna kell üheksa. Te ei tulnud õigeks ajaks. Meie reegel on selline: kui patsient hilineb üle viieteistkümne minuti, jääb visiit ära ja me võtame tasu kakskümmend viis eurot. Palun tulge registratuuri ja rääkige, mis juhtus.';
@@ -105,7 +113,7 @@ const phone21 = block('021_d_phone', 'text', 'white', '', {
   ].join('\n\n'),
 }, 'half');
 const clinic21 = voiceChat('021_d_clinic', L21, 'Kliinik helistas, sa ei vastanud.', 'Kliinik', 'K', 'kliinik-21.mp3', 21, CLINIC_21,
-  'Mis kell oli sinu aeg? Mis juhtub, kui hilined üle 15 minuti? Mida kliinik palub?', '9.18');
+  'Mis kell oli sinu aeg? Mis on kliiniku reegel hilinemise kohta? Mida kliinik palub?', '9.18');
 const order21 = purpose(teach(halfOf(B.planning('021_d_order', 'Mis juhtus?',
   'Arutage paaris või õpetajaga ja pange hommik järjekorda. Kirjuta iga rea kohta üks lause minevikus.',
   ['Kõigepealt …', 'Siis …', 'Pärast seda …', 'Lõpuks …', 'Mis ei olnud minu süü? Mis oli?'], 1)),
@@ -149,7 +157,7 @@ const mine21 = purpose(B.planning('021_d_mine', 'Minu laused.', 'Kirjuta kolm la
   'Õpilane valmistab ette kolm oma lauset registratuurile: mis juhtus, mis ei olnud tema süü ja mida ta palub.');
 const calc21 = purpose(block('021_p_calc', 'calc', 'blue', 'g_use', {
   title: 'Mis oleks olnud parem?',
-  instruction: `Hilinemine = ootamine + teel − ${minutes(APPT) - minutes(BUS.planned)} min. Kokku = sõit + tasu (kui hilined üle ${LIMIT} minuti). Bussis on mul kuukaart.`,
+  instruction: `A — järgmine buss, B — takso, C — jalgsi. Hilinemine = ootamine + teel − ${minutes(APPT) - minutes(BUS.planned)} min. Kokku = sõit + tasu (üle ${LIMIT} min hilinemisel).`,
   columns: CALC21,
   rows: [
     { label: `Ootan (min pärast ${BUS.planned})`, values: CALC21.map((id) => WAYS[id].wait) },
@@ -173,7 +181,7 @@ const call21 = stage(purpose(teach(block('021_p_call', 'infogap', 'white', 'g_us
 }), 'Один на один: ученик объясняет по порядку, вы — регистратура по карточке B. «Tasu ei võeta, kui näitate teadet» — только если спросил, что показать.'),
 'Infolünk: tasu ja vabad ajad selguvad ainult küsides; selgitus peab olema järjekorras.'), 5, 30, 'Kasuta', 'explain');
 const twist21 = block('021_p_twist', 'twist', 'white', 'g_read', {
-  title: 'Uudis! Ülemus kirjutas.',
+  title: 'Uudis! Uus sõnum.',
   lockText: 'Ava alles pärast kõnet registratuuriga.',
   from: 'Ülemus',
   text: `„Täna kell ${WORK.meeting} on tähtis koosolek, palun tule kindlasti. Neljapäeval algab tööpäev kell ${WORK.thursdayFrom}.” Kliinikust tööle on ${WORK.way} minutit. Kas sinu uus aeg sobib?`,
@@ -181,12 +189,13 @@ const twist21 = block('021_p_twist', 'twist', 'white', 'g_read', {
 const choice21 = purpose(block('021_p_choice', 'decision', 'blue', 'g_use', {
   title: 'Minu uus aeg.',
   instruction: 'Arvesta kõne ja uudisega. Mille valid?',
-  options: Object.entries(SLOTS).map(([id, s]) => ({ id, label: `${id} · ${s.when[0].toUpperCase()}${s.when.slice(1)}` })),
+  // the slots are card B's facts: the options name only the week, the learner writes the day and time
+  options: Object.entries(SLOTS).map(([id, s]) => ({ id, label: `${id} · ${s.label}` })),
   askBackup: true,
-  reasonPrompt: 'Kirjuta 3–4 lauset: mis aja valisid, kas maksad tasu ja miks, ning mida pead tööl ütlema.',
+  reasonPrompt: 'Kirjuta 3–4 lauset: mis päeva ja kellaaja valisid, kas maksad tasu ja miks, ning mida pead tööl ütlema.',
   minWords: 30, carry: 'hambaarst', carryLabel: 'Minu uus aeg ja tasu',
 }), 'Õpilane valib aja töö ja visiidi pikkuse järgi; iga põhjendatud aeg on hea.');
-const carry21 = carryF('021', 'Tunni 22', 'Viimase rea lisa pärast kodutööd.', ['Mis juhtus? (kõigepealt, siis, lõpuks)', 'Minu uus aeg', 'Tasu: kas maksan ja miks?', 'Mida ütlen ülemusele koosoleku kohta?']);
+const carry21 = carryF('021', 'Tunni 22', 'Viimase rea lisa pärast kodutööd.', ['Mis juhtus? (kõigepealt, siis, lõpuks)', 'Minu uus aeg', 'Tasu: kas maksan ja miks?', 'Mida ütlen tööl?']);
 const analyse21 = stage(purpose(block('021_p_analyse', 'decision', 'blue', 'g_use', {
   title: 'Kumb selgitus on parem?',
   instruction: 'Kaks inimest jäid tööle hiljaks. Kumb selgitus on parem ja miks?',
@@ -299,7 +308,7 @@ const trail22 = block('022_d_trail', 'text', 'white', '', {
     '**17.55** · Töö juures: kirjutasin Marile „Lähen poodi, siis kohvikusse.”',
     '**18.12** · Toidupood Kask: makstud **pangakaardiga** 12,40 €.',
     '**18.35** · Kohvik Kaneel: makstud **telefoniga** 4,20 €. (Kott oli tooli peal.)',
-    '**19.05** · Trammipilet kaardiga, tramm nr 4, sõit 20 minutit.',
+    '**19.05** · Trammipilet: makstud **pangakaardiga**, tramm nr 4, sõit 20 minutit.',
     '**19.30** · Uksekoodi panin sisse telefoniga, võtmeid ei olnud vaja.',
     `*${NOTE}*`,
   ].join('\n\n'),
@@ -372,7 +381,7 @@ const call22 = stage(purpose(teach(block('022_p_call', 'infogap', 'white', 'g_us
 }), 'Один на один: вы — бюро находок по карточке B. Сумку «находите» только после описания (цвет, что внутри). Кошелька нет — пусть ученик сам решит, что это значит.'),
 'Infolünk: koti olek selgub ainult küsides; kirjeldus peab olema täpne.'), 5, 30, 'Kasuta', 'explain');
 const twist22 = block('022_p_twist', 'twist', 'white', 'g_read', {
-  title: 'Uudis! Pank saatis SMS-i.',
+  title: 'Uudis! Uus SMS.',
   lockText: 'Ava alles pärast kõnet leiubürooga.',
   from: 'Pank',
   text: '„Teie kaardiga prooviti kell 20.05 maksta 2 korda (36,90 € ja 52,00 €). Maksed lükati tagasi: vale PIN. Kui see ei olnud teie, blokeerige kaart kohe: 6 310 310.” Mida sa nüüd teed kõigepealt? Kes peab veel teadma?',
@@ -484,7 +493,7 @@ const recall23 = purpose(B.planning('023_d_recall', 'Kadunud kott.',
 const missed23 = missed('023', 22, 'Näide: kõigepealt blokeerisin kaardi, siis helistasin leiubüroosse, lõpuks läksin passiga kotile järele. Rahakott jäi kadunuks, ID-kaardi tellin uuesti.');
 const goal23 = block('023_d_goal', 'text', 'white', '', {
   heading: 'Vesi naabri laes',
-  text: 'On pühapäeva õhtu. Tulid nädalavahetuselt Tartust koju. Telefonis on naabri Helgi häälsõnum ja uksel tema kiri. Pead aru saama, mis juhtus, selgitama seda Helgile järjekorras ja otsustama, kes lae parandab.',
+  text: 'On pühapäeva õhtu. Tulid nädalavahetuselt Tartust koju. Telefonis on alumise korruse naabri Helgi häälsõnum. Pead aru saama, mis juhtus, selgitama seda Helgile järjekorras ja otsustama, kes lae parandab.',
 });
 const helgi23 = voiceChat('023_d_helgi', L23, 'Helgi saatis häälsõnumi.', 'Helgi', 'H', 'helgi-23.mp3', 22, HELGI_23,
   'Millal vesi tilkuma hakkas? Mis laega juhtus? Mida Helgi pidi edasi lükkama?', 'L 9.14');
@@ -756,7 +765,7 @@ const story24 = purpose(teach(B.examWriting('024_p_story', 'Kirjuta Kadri lugu.'
   words: STORY_WORDS,
 }), 'W2a (12 p): содержание 4 пункта, порядок и связки, минувшее время и отрицание, словарь. Проверьте, что история соответствует заголовку и есть конец (из новости).'),
 'Harno kirjutamine 2 (jutt etteantud pealkirjaga): tunni lõpptoode.');
-const carry24 = carryF('024', 'Tunni 25', 'Kirjuta oma loo plaan.', ['Minu pealkiri', 'Viis sündmust', 'Kõige hullem hetk', 'Lõpp']);
+const carry24 = carryF('024', 'Tunni 25', 'Kirjuta Kadri loo plaan. Pärast kodutööd lisa üks rida oma loo kohta.', ['Algus (A, H või T)', 'Viis sündmust', 'Kõige hullem hetk ja lõpp', 'Minu oma lugu: mis juhtus?']);
 const analyse24 = stage(purpose(block('024_p_analyse', 'decision', 'blue', 'g_use', {
   title: 'Kumb lõpp on parem?',
   instruction: 'Kaks lõppu samale loole. Kumb on parem ja miks?',
@@ -789,6 +798,8 @@ const voice24 = purpose(halfOf(B.speaking('024_t_voice', 'Häälsõnum Kadrile.'
   'Salvesta 60–90-sekundiline sõnum Kadrile: et lugu on valmis, millest see algab, mis on lõpp ja üks küsimus (kas ta on lõpuga nõus?).',
   ['Lugu valmis', 'Algus ja lõpp', 'Küsimus'], [60, 90], 'Ma alustasin … · Lõpus … · Kas sa oled nõus …?')),
 'Õpilane räägib Kadrile oma loo alguse ja lõpu ning küsib, kas ta on lõpuga nõus: suuline kokkuvõte kirjutatud jutust.');
+// 90–110 words need 16–20 lines on paper (PLAYBOOK step 9); the exam card's default is 13
+for (const b of [story24, own24]) b.data = { ...b.data, lines: 17 };
 const TEACHER_PAGE_24 = {
   goal: 'Harno W2a: рассказ по заголовку ~100 слов. Модель Артура → «Mis on puudu?» → интервью Кадри (карточка B) → новость → история Кадри в классе, своя дома.',
   core: [2, 4, 5], alt: 3,
@@ -843,23 +854,25 @@ const TRAIN_25 = [
   'Teater Valgus teatab: tänase etenduse algus on kell seitse. Hilinejad pääsevad saali alles vaheajal, kell kakskümmend viisteist. Palun lülitage telefonid välja.',
 ].join('\n\n');
 
+const LISTEN25 = [
+  ['Rong peatub Keilas tehnilise rikke tõttu.', true],
+  ['Rong jätkab sõitu umbes 14 minuti pärast.', false],
+  ['Reisijad peavad rongist lahkuma.', false],
+  ['Buss number 12 sõidab täna nagu tavaliselt.', false],
+  ['Asendusbuss väljub jaama eest.', true],
+  [`Hilinejad pääsevad saali vaheajal kell ${PLAY.pause}.`, true],
+];
 const recall25 = purpose(B.planning('025_d_recall', 'Minu lugu.',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega.',
-  ['Mis on minu loo pealkiri?', 'Mis oli kõige hullem hetk?', 'Kuidas lugu lõpeb?'], 1),
-  'Õpilane jutustab oma loo (tund 24) peast: mooduli kaitse algab tema enda jutustusega.');
-const missed25 = missed('025', 24, 'Näide: Kadri lugu algas halvimast hetkest peol. Viis sündmust: kohv, vihm, arvuti, raamat, kohvik. Lõpp: kohviku omanik tõi koti peole.');
+  ['Kuidas Kadri lugu algas? Mis oli kõige hullem hetk?', 'Kuidas Kadri lugu lõppes?', 'Mis juhtus minu oma loos?'], 1),
+  'Õpilane jutustab Kadri loo ja oma loo (tund 24) peast: mooduli kaitse algab tema enda jutustusega.');
+const missed25 = missed('025', 24, 'Näide: Kadri lugu algas halvimast hetkest peol. Viis sündmust: kohv, vihm, arvuti, raamat, kohvik. Lõpp: kohviku omanik tõi koti peole. Minu lugu: jäin rongist maha ja jõudsin intervjuule hiljaks.');
 const goal25 = block('025_d_goal', 'text', 'white', '', {
   heading: 'Ootamatu õhtu',
   text: `Reede õhtu. Mari mängib harrastusteatris esietendusel, algus kell ${PLAY.start}. Sinu pilet maksis ${euro(TICKET)}. Sõidad Keilast rongiga, aga kõik läheb teisiti. Kuula teateid, loe teatri reegleid, arvuta, räägi Mariga ja otsusta.`,
 });
 const listen25 = purpose(B.examListen('025_d_listen', 'Kuula kolme teadet.',
-  'Kuula kaks korda. Vali õige vastus.', 'choice', TRAIN_25, [
-    ['Miks rong peatub?', 'tehnilise rikke tõttu', 'ilma tõttu', 'sest rong on täis'],
-    ['Kui palju hiljem rong sõitu jätkab?', 'umbes 40 minutit', 'umbes 14 minutit', 'umbes 4 minutit'],
-    ['Mida reisijad teha ei tohi?', 'rongist lahkuda', 'telefoni kasutada', 'piletit osta'],
-    ['Kust väljub asendusbuss?', 'jaama eest', 'teatri eest', 'bussijaamast'],
-    ['Millal pääsevad hilinejad saali?', 'vaheajal kell 20.15', 'kell seitse', 'pärast etendust'],
-  ]), 'Mooduli kontroll, kuulamine (B1 lühiteated): kolm teadet loovad olukorra.');
+  'Kuula kaks korda. Kas lause on õige või vale?', 'truefalse', TRAIN_25, LISTEN25), 'Mooduli kontroll, kuulamine (B1 lühiteated): kolm teadet loovad olukorra.');
 const read25 = purpose(B.adsmatch('025_d_read', 'Loe teatri teateid.',
   'Kes peab mida lugema? Vali igale olukorrale sobiv teade (üks teade võib sobida mitmele).', [
     ['Saali reeglid', [`Hilinejad pääsevad saali ainult vaheajal (${PLAY.pause}). Ärge avage ust etenduse ajal.`]],
@@ -945,7 +958,7 @@ const desk25 = answersAtHome('025_t_desk', 'Mari vastused ja võtmed', [
   'Uudis (loe pärast kõnet): pühapäev on välja müüdud; Mari palub lugu „Ootamatu õhtu”, ~100 sõna, hiljemalt esmaspäeval.',
   `Arvutus: ${keyLine(ROWS25, 'total')}. Ootamine (${PLAY.arrive} → ${PLAY.pause}): ${WAIT25} minutit.`,
   `Paranda viga: ${FIX25.map(([, right]) => right).join(' · ')}`,
-  'Kuulamine: tehnilise rikke tõttu · umbes 40 minutit · rongist lahkuda · jaama eest · vaheajal kell 20.15.',
+  `Kuulamine: ${LISTEN25.map(([, ok]) => (ok ? 'õige' : 'vale')).join(' · ')}.`,
   'Lugemine: A · B · C · B · C.',
   'Rollivahetus (sünnipäev): sõber on pisut pahane, kook on alles, pidu kuni kella 23-ni.',
 ]);
@@ -959,13 +972,14 @@ const voice25 = purpose(halfOf(B.speaking('025_t_voice', 'Häälsõnum Kadrile.'
   'Salvesta 60–90-sekundiline sõnum Kadrile: mis reede õhtul juhtus, mida sa otsustasid ja üks nõuanne (ära …), kui ta läheb teatrisse.',
   ['Mis juhtus?', 'Otsus', 'Nõuanne'], [60, 90], 'Kõigepealt … · Lõpuks … · Ära …')),
 'Õpilane jutustab Kadrile reede õhtu järjekorras ja annab ühe keelu kujul nõuande: mooduli kordamine suuliselt.');
+story25.data = { ...story25.data, lines: 17 };
 const TEACHER_PAGE_25 = {
   goal: 'Защита модуля 5 без модели: опоздание на премьеру Мари — аудирование, чтение, расчёт, звонок Мари (карточка B), новость, решение, защита; дома рассказ W2a.',
   core: [2, 5, 6], alt: 4,
   short: 'Если 45 минут: Meenuta → аудирование → «Mis juhtus?» → станция 5: звонок Мари → новость → решение → защита 2 минуты. Чтение и расчёт — дома.',
   hook: 'Без подсказки: «Kas sa oled kunagi kuhugi tähtsasse kohta hiljaks jäänud?»',
   plan: [
-    '0–7: Meenuta — свой рассказ урока 24 по памяти.',
+    '0–7: Meenuta — история Кадри и свой рассказ урока 24 по памяти, потом сверка с полосой.',
     '7–22: Avasta — цель → аудирование (3 объявления) → чтение (правила театра) → «Mis juhtus?» → первый выбор.',
     '22–30: Märka — «Paranda viga» (5 фраз: ei + -nud, ostsin, pärast seda, ärge avage, ära muretse).',
     '30–42: Harjuta — расчёт (ключ ниже).',
@@ -973,7 +987,7 @@ const TEACHER_PAGE_25 = {
     '72–90: Analüüsi ja kontrolli — защита 2–4 минуты + 2 вопроса → самооценка. Дом: рассказ «Ootamatu õhtu», голосовое Кадри.',
   ],
   sources: [
-    'Аудирование: tehnilise rikke tõttu · ~40 мин · не выходить из поезда · от вокзала · в антракт 20.15.',
+    `Аудирование (õige/vale): ${LISTEN25.map(([, ok]) => (ok ? 'õige' : 'vale')).join(' · ')} (поломка; ~40 мин, не 14; не выходить; автобус 12 не идёт; замена от вокзала; в зал в антракт ${PLAY.pause}).`,
     'Чтение: A · B · C · B · C. Обменять билет нельзя (меньше 24 ч) → в K нужен новый билет.',
     `Расчёт: ${keyLine(ROWS25, 'total')}; ожидание ${PLAY.arrive} → ${PLAY.pause} = ${WAIT25} мин.`,
     `Paranda viga: ${FIX25.map(([, right]) => right).join(' · ')}`,
