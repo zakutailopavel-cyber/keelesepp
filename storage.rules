@@ -253,6 +253,19 @@ service firebase.storage {
       allow update, delete: if false;
     }
 
+    // a learner's state exam certificate (docs/STUDENT_CERTIFICATES.md): administrator only, a PDF up to 10 MB, never
+    // replaced in place (a new file gets a new name); the CRM reads it with getBlob, no download link is handed out
+    match /student-certificates/{studentId}/{fileName} {
+      allow read, delete: if accountingAdmin();
+      allow create: if accountingAdmin()
+        && resource == null
+        && request.resource.size > 0
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf'
+        && fileName.matches('^[A-Za-z0-9_-]+[.]pdf$');
+      allow update: if false;
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

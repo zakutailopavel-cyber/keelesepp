@@ -28,7 +28,13 @@ function profileLines(transcript = [], lang = 'et') {
     if (l.speaker === 'teacher' && String(l.text || '').trim()) { prev = String(l.text).trim().slice(0, MAX_PREV); turn += 1; continue; }
     if (l.speaker !== 'student' || !String(l.text || '').trim()) continue;
     if (!((l.lang ? l.lang === 'et' : !CYRILLIC.test(l.text)) && looksEstonian(l.text))) continue;
-    out.push({ text: String(l.text).trim(), startMs: Number.isFinite(l.startMs) ? l.startMs : null, ...(prev ? { prev } : {}), turn });
+    // words the recogniser was not sure of (token probability or the second pass disagreed, 2026-12-18): an error found
+    // on them is not counted in the profile (profile.py `asrDoubt`); a mixed phrase's Estonian part is all doubtful
+    const said = String(l.text).split(' ');
+    const doubt = l.mixed === true ? said : (Array.isArray(l.unsure) ? l.unsure : []).map((i) => said[i]).filter(Boolean);
+    out.push({ text: String(l.text).trim(), startMs: Number.isFinite(l.startMs) ? l.startMs : null, ...(prev ? { prev } : {}), turn, ...(doubt.length ? { doubt } : {}),
+      // fluency (profile.py → fluency.py): the word times of the line, flat [start, end, …] in ms from its startMs
+      ...(Array.isArray(l.wordMs) && l.wordMs.length ? { wordMs: l.wordMs } : {}) });
     if (out.length >= MAX_LINES) break;
   }
   return out;

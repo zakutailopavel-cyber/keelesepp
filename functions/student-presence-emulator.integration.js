@@ -88,11 +88,19 @@ test('„Täna” progress: steps and XP within the day cap, never backwards', a
   assert.equal(await patch(learner, learner.uid, 'practice', enc({ today: { date: before, day: dayOf(before), done: [], xp: 30 }, xp: 48, learnDays: [date] })), 403);
 });
 
-test('staff read many accounts at once (the students list), a student cannot', async () => {
+test('staff read many of their own students\' accounts at once (the students list), a student cannot', async () => {
   if (!admin.apps.length) admin.initializeApp({ projectId: PROJECT });
   const teacher = await account('teacher');
   const a = await account('student');
   const b = await account('student');
+  // a teacher lists only the own students' accounts (users.staffUids, kept by the syncStaffUids triggers from the card)
+  const card = `presence-card-${Date.now()}`;
+  await admin.firestore().doc(`students/${card}`).set({ name: 'Card', teacherUid: teacher.uid, linkedUserIds: [a.uid, b.uid] });
+  for (let i = 0; i < 60; i += 1) {
+    const docs = await Promise.all([a, b].map((x) => admin.firestore().doc(`users/${x.uid}`).get()));
+    if (docs.every((d) => (d.get('staffUids') || []).includes(teacher.uid))) break;
+    await new Promise((r) => setTimeout(r, 250));
+  }
   const list = (who) => fetch(`${base}:runQuery`, {
     method: 'POST', headers: { Authorization: `Bearer ${who.token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'users' }], where: { fieldFilter: { field: { fieldPath: '__name__' }, op: 'IN', value: { arrayValue: { values: [a, b].map((x) => ({ referenceValue: `projects/${PROJECT}/databases/(default)/documents/users/${x.uid}` })) } } } } } }),

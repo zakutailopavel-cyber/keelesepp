@@ -190,3 +190,126 @@ test('isBrokenAudio: an unreadable webm is skipped, other errors are not', () =>
   assert.equal(isBrokenAudio(new Error('Command failed: ffmpeg -i a.webm\na.webm: Permission denied\nError opening input: End of file')), false);
   assert.equal(isBrokenAudio(new Error('Command failed: ffmpeg -i a.webm\nError opening input: No such file or directory')), false);
 });
+
+test('ASR audit 2026-12-18: the learner\'s slow speech stays in longer chunks', () => {
+  const { groupChunks, STUDENT_CHUNKS } = require('./lib');
+  // an A1 learner: 1–2 s of speech with 1.5 s pauses — one chunk for the learner, four scraps with the default
+  const slow = [{ startMs: 0, endMs: 1500 }, { startMs: 3000, endMs: 4200 }, { startMs: 5700, endMs: 7500 }, { startMs: 9000, endMs: 10000 }];
+  assert.equal(groupChunks(slow, { padMs: 0 }).length, 4);
+  assert.deepEqual(groupChunks(slow, { padMs: 0, ...STUDENT_CHUNKS }), [{ startMs: 0, endMs: 10000 }]);
+  // still under whisper's 30 s window, and a long pause still cuts
+  assert.equal(groupChunks([{ startMs: 0, endMs: 20000 }, { startMs: 21000, endMs: 30000 }], { padMs: 0, ...STUDENT_CHUNKS }).length, 2);
+  assert.equal(groupChunks([{ startMs: 0, endMs: 1000 }, { startMs: 3500, endMs: 4000 }], { padMs: 0, ...STUDENT_CHUNKS }).length, 2);
+});
+
+test('ASR audit: words the second pass heard differently are unsure', () => {
+  const { unmatchedWords, markDisagreement } = require('./lib');
+  assert.deepEqual(unmatchedWords(['Ma', 'ei', 'jõu.'], ['Ma', 'ei', 'joo.']), [2]);
+  assert.deepEqual(unmatchedWords(['Ma', 'ei', 'joo', 'piima.'], ['ma', 'ei', 'joo', 'piima']), [], 'case and punctuation do not count');
+  assert.deepEqual(unmatchedWords(['a', 'b', 'c'], ['a', 'c']), [1], 'a word the second pass did not hear');
+  assert.deepEqual(unmatchedWords(['a', 'c'], ['a', 'b', 'c']), [], 'a word only the second pass heard marks nothing');
+  const lines = [{ text: 'Pärast lõunat', unsure: [0] }, { text: 'me ei saa küll.' }];
+  assert.deepEqual(markDisagreement(lines, 'Pärast lõunat me ei saanud.'), [
+    { text: 'Pärast lõunat', unsure: [0], asr2: true },
+    { text: 'me ei saa küll.', unsure: [2, 3], asrCheck: 2, asr2: true, asrDel: [2] },
+  ]);
+  assert.deepEqual(markDisagreement(lines, 'Pärast lõunat me ei saa küll'), lines.map((l) => ({ ...l, asr2: true })), 'the same text: nothing marked, but read twice');
+});
+
+test('level gate: the second reading also says which words were lost or extra (AUTO_LABEL 2026-12-18)', () => {
+  const { alignWords, markDisagreement, mergeDialogue } = require('./lib');
+  // a lost first word: only the second reading heard „Mul”
+  assert.deepEqual(alignWords(['On', 'kõik', 'korras.'], ['Mul', 'on', 'kõik', 'korras']), { sub: [], del: [], ins: [0] });
+  // a substitution and an extra word at the end („Ma ei jõu” vs „Ma ei joo piima”)
+  assert.deepEqual(alignWords(['Ma', 'ei', 'jõu.'], ['Ma', 'ei', 'joo', 'piima']), { sub: [2], del: [], ins: [2] }, 'one word read differently, one extra inside the sentence');
+  assert.deepEqual(alignWords(['a', 'b', 'c'], ['a', 'c']), { sub: [], del: [1], ins: [] });
+  // an extra word between two lines goes to the later line; after the last word, to the last line
+  const two = markDisagreement([{ text: 'Kus tuli minu päev.' }, { text: 'On kõik korras.' }], 'Kus tuli minu päev mul on kõik korras jah');
+  assert.deepEqual(two[0], { text: 'Kus tuli minu päev.', asr2: true });
+  assert.deepEqual(two[1], { text: 'On kõik korras.', asr2: true, asrIns: [0, 3] });
+  // merging lines shifts the indexes like `unsure`; read twice only when both parts were
+  const merged = mergeDialogue([
+    { speaker: 'student', startMs: 0, endMs: 1000, text: 'Ma elan.', lang: 'et', asr2: true, asrDel: [1] },
+    { speaker: 'student', startMs: 1100, endMs: 2000, text: 'On kõik korras.', lang: 'et', asr2: true, asrIns: [0] },
+  ]);
+  assert.deepEqual(merged[0], { speaker: 'student', startMs: 0, endMs: 2000, text: 'Ma elan. On kõik korras.', lang: 'et', asr2: true, asrDel: [1], asrIns: [2] });
+  const half = mergeDialogue([
+    { speaker: 'student', startMs: 0, endMs: 1000, text: 'Ma elan.', lang: 'et', asr2: true },
+    { speaker: 'student', startMs: 1100, endMs: 2000, text: 'On kõik korras.', lang: 'et' },
+  ]);
+  assert.equal(half[0].asr2, undefined);
+});
+
+test('ASR audit: the Estonian part of a mixed phrase and invented English', () => {
+  const { estonianRuns, isLongEnglish, markEnglish, mergeDialogue, mixedCandidate } = require('./lib');
+  // only a doubtful Russian chunk is tried (the audit: clear Russian 0.98–1.0, the mixed ones 0.83 and 0.92)
+  assert.equal(mixedCandidate({ lang: 'ru', p: 0.83 }, 'Может на протяжении четырнадцати дней.'), true);
+  assert.equal(mixedCandidate({ lang: 'ru', p: 0.998 }, 'А я же могу нажимать?'), false);
+  assert.equal(mixedCandidate({ lang: 'ru', p: 0.99 }, 'Это Tartu.'), true);
+  const known = new Set(['ma', 'ei', 'joo', 'piima', 'see', 'on', 'neliteist', 'päeva', 'jooksul']);
+  const isKnown = (w) => known.has(w);
+  assert.deepEqual(estonianRuns('Ne pjom moloko. Ma ei joo piima.', isKnown), ['Ma ei joo piima.']);
+  assert.deepEqual(estonianRuns('Kaubast see on neliteist päeva jooksul', isKnown), ['see on neliteist päeva jooksul']);
+  assert.deepEqual(estonianRuns('see poist päeva', isKnown), ['see poist päeva'], 'one unknown word between known ones stays');
+  assert.deepEqual(estonianRuns('ma on see', isKnown), [], 'short words are not enough');
+  assert.deepEqual(estonianRuns('Ma ei joo.', isKnown), [], 'two words of 3+ letters are needed');
+  assert.deepEqual(estonianRuns('Может на протяжении', isKnown), []);
+  assert.equal(isLongEnglish("How many of the most found here to the one of the time? And then you can't be a little bit more."), true);
+  assert.equal(isLongEnglish('Ma käisin poes ja ostsin leiba.'), false);
+  assert.equal(isLongEnglish('I love it.'), false, 'short English is isEnglishNoise\'s');
+  assert.deepEqual(markEnglish({ text: 'And then you can be a little bit more' }).unsure, [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  // a mixed line keeps its mark and is never merged with a plain Estonian line
+  const merged = mergeDialogue([
+    { speaker: 'student', startMs: 0, endMs: 1000, text: 'Ma elan.', lang: 'et' },
+    { speaker: 'student', startMs: 1001, endMs: 2000, text: 'Ma ei joo piima.', lang: 'et', mixed: true },
+    { speaker: 'student', startMs: 2100, endMs: 3000, text: 'Aitäh.', lang: 'et', asrCheck: 1, unsure: [0] },
+  ]);
+  assert.deepEqual(merged.map((l) => [l.text, Boolean(l.mixed), l.asrCheck || 0]), [['Ma elan.', false, 0], ['Ma ei joo piima.', true, 0], ['Aitäh.', false, 1]]);
+});
+
+test('MEASURES_SPEC §7: the learner\'s word times, collapsed repeats and VAD intervals', () => {
+  const { parseWhisperJson, mergeDialogue, collapseRepeatsCount, flatIntervals, fitWordTimes } = require('./lib');
+  const tok = (text, from, to, p = 0.9) => ({ text, offsets: { from, to }, p });
+  const json = { transcription: [{ offsets: { from: 20, to: 2000 }, text: ' Mul on kõik.', tokens: [tok('[_BEG_]', 0, 0), tok(' Mul', 20, 400), tok(' on', 600, 890), tok(' k', 900, 940), tok('õik', 940, 1620), tok('.', 1620, 1700)] }] };
+  const [line] = parseWhisperJson(json, { speaker: 'student', offsetMs: 10000, wordTimes: true });
+  assert.deepEqual(line, { speaker: 'student', startMs: 10020, endMs: 12000, text: 'Mul on kõik.', wordMs: [0, 380, 580, 870, 880, 1680] });
+  assert.equal(parseWhisperJson(json, { speaker: 'teacher', offsetMs: 0 })[0].wordMs, undefined, 'only when asked (the learner\'s track)');
+  assert.deepEqual(collapseRepeatsCount('eestlase eestlase eestlase eestlase ja'), { text: 'eestlase ja', repeats: 3 });
+  assert.equal(parseWhisperJson({ transcription: [{ offsets: { from: 0, to: 1 }, text: 'ja ja ja ja' }] }, { speaker: 'student' })[0].repeats, 3);
+  // merged lines: times shifted to the merged line's start; a part without times drops them (they would not match)
+  const merged = mergeDialogue([
+    { speaker: 'student', startMs: 1000, endMs: 2000, text: 'Ma elan', lang: 'et', wordMs: [0, 300, 400, 900], repeats: 1 },
+    { speaker: 'student', startMs: 2500, endMs: 3000, text: 'Tartus.', lang: 'et', wordMs: [0, 500] },
+  ]);
+  assert.deepEqual(merged, [{ speaker: 'student', startMs: 1000, endMs: 3000, text: 'Ma elan Tartus.', lang: 'et', repeats: 1, wordMs: [0, 300, 400, 900, 1500, 2000] }]);
+  assert.equal(mergeDialogue([{ ...merged[0], startMs: 0, endMs: 100 }, { speaker: 'student', startMs: 200, endMs: 300, text: 'Jah.', lang: 'et' }])[0].wordMs, undefined);
+  assert.deepEqual(flatIntervals([{ startMs: 100, endMs: 900 }, { startMs: 1500, endMs: 2000 }], 300000), [300100, 300900, 301500, 302000]);
+  // too big: word times go first from rawLines, then from the transcript
+  const raw = [{ speaker: 'student', startMs: 0, endMs: 1, text: 'a b', wordMs: [0, 1, 2, 3] }];
+  assert.deepEqual(fitWordTimes(raw).rawLines, raw);
+  const small = fitWordTimes(raw, null, { budget: 140 });
+  assert.equal(small.rawLines[0].wordMs, undefined);
+  assert.deepEqual(small.transcript[0].wordMs, [0, 1, 2, 3]);
+  assert.equal(fitWordTimes(raw, null, { budget: 10 }).transcript[0].wordMs, undefined);
+});
+
+test('unmatchedWords ends on words without letters (a dash, a lone comma)', () => {
+  const { unmatchedWords } = require('./lib');
+  assert.deepEqual(unmatchedWords(['–', 'Ma', '–', 'elan'], ['ma', 'elan']), []);
+  assert.deepEqual(unmatchedWords(['–', 'x'], []), [1]);
+  assert.deepEqual(unmatchedWords(['–', '–'], ['a']), []);
+  for (let k = 0; k < 200; k += 1) {
+    const pick = () => Array.from({ length: k % 7 }, (_, i) => ['–', 'a', 'b', ''][(k * 7 + i * 3) % 4]).filter((w) => w !== '');
+    assert.ok(Array.isArray(unmatchedWords(pick(), pick().reverse())));
+  }
+});
+
+test('withParts: the finer default chunks inside each learner chunk', () => {
+  const { withParts, groupChunks, STUDENT_CHUNKS } = require('./lib');
+  const speech = [{ startMs: 0, endMs: 1500 }, { startMs: 3000, endMs: 4200 }, { startMs: 9000, endMs: 10000 }];
+  const got = withParts(groupChunks(speech, { padMs: 0, ...STUDENT_CHUNKS }), groupChunks(speech, { padMs: 0 }));
+  assert.deepEqual(got, [
+    { startMs: 0, endMs: 4200, parts: [{ startMs: 0, endMs: 1500 }, { startMs: 3000, endMs: 4200 }] },
+    { startMs: 9000, endMs: 10000, parts: [{ startMs: 9000, endMs: 10000 }] },
+  ]);
+});

@@ -1,0 +1,29 @@
+/* „Kõne sujuvus” (owner 2026-12-18): site blue / black / white only, as „Sõnavararatas”. */
+.fl { --fl-blue: var(--green, #3859ff); --fl-ink: var(--ink, #1c1c1e); --fl-mut: var(--muted, #6b6f7b); --fl-line: var(--border-cool, #e4e7ec);
+  --fl-soft: var(--green-soft, #eef1ff);
+  display: grid; gap: 12px; padding: 16px; border: 1px solid var(--fl-line); border-radius: 18px; background: var(--surface, #fff); color: var(--fl-ink); min-width: 0; }
+.fl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.fl-head h2 { margin: 0; font-size: 18px; }
+.fl-mut { color: var(--fl-mut); font-size: 12.5px; margin: 0; }
+.fl-small { font-size: 12px; }
+.fl-warn { margin: 0; padding: 8px 12px; border-radius: 12px; border: 1px dashed var(--fl-ink); font-size: 12.5px; }
+.fl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.fl-tile { display: grid; gap: 4px; align-content: start; padding: 12px; border-radius: 14px; border: 1px solid var(--fl-line); background: #fff; min-width: 0; }
+.fl-tile__name { font-weight: 700; font-size: 14.5px; }
+.fl-tile__plain { color: var(--fl-mut); font-size: 12px; line-height: 1.35; }
+.fl-tile__trend { display: flex; align-items: baseline; gap: 6px; font-size: 13.5px; margin-top: 4px; }
+.fl-tile__trend b { font-size: 20px; line-height: 1; }
+.fl-tile.is-good { background: var(--fl-blue); border-color: var(--fl-blue); color: #fff; }
+.fl-tile.is-good .fl-tile__plain, .fl-tile.is-good .fl-tile__num i { color: rgba(255, 255, 255, .82); }
+.fl-tile.is-bad { border: 1.5px solid var(--fl-ink); }
+.fl-tile.is-flat { background: var(--fl-soft); border-color: var(--fl-soft); }
+.fl-tile__num { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.fl-tile__num i { display: block; font-style: normal; color: var(--fl-mut); font-size: 11.5px; }
+.fl-none { color: var(--fl-mut); font-size: 12.5px; }
+.fl-admin { display: grid; gap: 8px; }
+.fl-link { justify-self: start; background: none; border: 0; padding: 0; color: var(--fl-blue); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; }
+.fl-table { border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; width: 100%; max-width: 640px; }
+.fl-table th, .fl-table td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--fl-line); }
+.fl-table th { color: var(--fl-mut); font-weight: 600; }
+@media (max-width: 900px) { .fl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .fl-grid { grid-template-columns: minmax(0, 1fr); } .fl-table { font-size: 11.5px; } }

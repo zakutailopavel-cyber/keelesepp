@@ -8,6 +8,8 @@ export const WRITING_GENRES = {
   letter: 'Letter', report: 'Report', essay: 'Essay',
   // the 9th-grade e-exam (docs/EXAM_9KL_E_EKSAM.md §3): W2 is a summary of a chart or an argument
   kokkuvote: 'Kokkuvõte', arutlus: 'Arutlus',
+  // Harno B2: the semi-formal letter (to a landlord, a manager, an office) — b2v7 module 1
+  poolametlik: 'Poolametlik kiri',
 };
 // Harno does not publish its internal per-criterion split for B1; these criteria are our inference (documented in
 // COURSE_FINAL_SHAPE_B1.md §2.4) and keep a module exam on the same raw scale as the real exam.

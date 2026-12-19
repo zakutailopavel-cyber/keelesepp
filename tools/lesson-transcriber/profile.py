@@ -60,6 +60,9 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 from estnltk import Text
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # fluency.py next to this file (also when loaded by path)
+from fluency import errors_by_sentence, fluency_measures  # noqa: E402
 from estnltk.vabamorf.morf import Vabamorf, spellcheck
 
 VERSION = 2
@@ -84,7 +87,8 @@ STEM = 5                # letters of a word kept for the fuzzy match (case endin
 FUZZY_STOP = {'ja', 'on', 'et', 'ma', 'sa', 'see', 'kui', 'ei', 'ka', 'ta', 'mis', 'kes', 'aga', 'või', 'oma', 'siis', 'seda',
               'selle', 'nii', 'nad', 'me', 'te', 'mina', 'sina', 'tema', 'kas', 'veel', 'väga', 'ole', 'olen', 'oli', 'okei',
               'jah', 'noh', 'mhm', 'no', 'siin', 'seal'}
-REVISION = 2            # 1: fuzzy read-aloud, V2 attribute, tuleb + da, map (2026-12-10); 2: methodist's review (below)
+REVISION = 3            # 1: fuzzy read-aloud, V2 attribute, tuleb + da, map (2026-12-10); 2: methodist's review (below)
+#                         3: ASR audit (2026-12-18): an error on a word the recogniser was not sure of is not counted
 LONG_TURN_WORDS = 20    # info.longTurnShare: a turn of at least this many own words is a long turn
 # info.b2Connectors: connectors that grow only from B2 on (EVKK medians per 100 words: A2 0, B1 0, B2 0.4, C1 0.8)
 INFO_CONNECTORS = {'seega', 'sellegipoolest', 'kuigi', 'samas', 'ometi', 'seetõttu', 'siiski', 'pealegi', 'niisiis',
@@ -414,7 +418,7 @@ def sellest_reason(clauses):
     return None
 
 
-def analyse_sentence(sent, is_question, sheet=None, prev=''):
+def analyse_sentence(sent, is_question, sheet=None, prev='', with_clauses=False):
     toks = tokens_of(sent)
     words = [t for t in toks if t['pos'] != 'Z']
     found = []   # (kind, evidence)
@@ -589,7 +593,7 @@ def analyse_sentence(sent, is_question, sheet=None, prev=''):
         if k not in seen:
             seen.add(k)
             uniq.append((k, ev))
-    return words, uniq, uses, hints
+    return (words, uniq, uses, hints, cls) if with_clauses else (words, uniq, uses, hints)
 
 
 def sentences(text):
@@ -651,7 +655,7 @@ def analyse_lines(lines, sources=None):
     sheet = sheet_vocabulary(sources)
     out = []
     turn, count, last_prev = None, 0, object()
-    for line in lines:
+    for li, line in enumerate(lines):
         text = str(line.get('text') or '').strip()
         if not text:
             continue
@@ -664,13 +668,22 @@ def analyse_lines(lines, sources=None):
             turn = ('prev', count)
         last_prev = line.get('prev')
         prev = source_grams([line.get('prev')]) if line.get('prev') else None
+        # revision 3: the line's words the recogniser was not sure of (speechProfile.js `doubt`)
+        doubt = {w for x in (line.get('doubt') or []) for w in norm_words(x)}
+        w0 = 0   # the sentence's first word in the line's `text.split()` (fluency: the line's `wordMs`)
         for s in sentences(text):
+            n = len(s.split())
             overlap = max(read_overlap(s, grams), read_overlap(s, prev) if prev else 0.0)
             fuzzy = overlap < READ_OVERLAP and read_fuzzy(s, src_stems) >= READ_FUZZY
-            words, found, uses, hints = analyse_sentence(s, is_question_sentence(s), sheet, line.get('prev') or '')
+            question = is_question_sentence(s)
+            words, found, uses, hints, cls = analyse_sentence(s, question, sheet, line.get('prev') or '', with_clauses=True)
             if words:
                 out.append({'text': s, 'startMs': line.get('startMs'), 'words': words, 'found': found, 'uses': uses,
-                            'hints': hints, 'read': overlap >= READ_OVERLAP or fuzzy, 'fuzzy': fuzzy, 'turn': turn})
+                            'hints': hints, 'read': overlap >= READ_OVERLAP or fuzzy, 'fuzzy': fuzzy, 'turn': turn,
+                            'doubt': doubt, 'line': li, 'w0': w0, 'w1': w0 + n, 'question': question,
+                            'clauses': [{'opener': c['opener'], 'lows': [t['low'] for t in c['toks']],
+                                         'lemmas': [t['lemma'] for t in c['toks'] if t.get('known', True)]} for c in cls]})
+            w0 += n
     return out
 
 
@@ -764,7 +777,13 @@ def lesson_profile(lines, word_levels=None, sources=None):
     uses = Counter()
     for s in sents:
         uses += s['uses']
-    errors = [{'kind': k, 'evidence': ev, 'said': s['text'], 'startMs': s['startMs']} for s in sents for k, ev in s['found']]
+    # revision 3 (ASR audit 2026-12-18): an error whose evidence has a word the recogniser was not sure of is likely
+    # the recogniser's, not the learner's — not counted (errors, errorsPer100, the map), only counted in `asrDoubt`
+    errors, doubtful = [], []
+    for s in sents:
+        for k, ev in s['found']:
+            e = {'kind': k, 'evidence': ev, 'said': s['text'], 'startMs': s['startMs']}
+            (doubtful if s.get('doubt') and set(norm_words(ev)) & s['doubt'] else errors).append(e)
     hints = [{'kind': k, 'label': 'keskvõrre ilma võrdluseta (kui …?)', 'evidence': clip(ev), 'said': clip(s['text']),
               'startMs': s['startMs']} for s in sents for k, ev in s.get('hints', [])][:MAX_EXAMPLES * 2]
     error_kinds = Counter(e['kind'] for e in errors)
@@ -827,6 +846,7 @@ def lesson_profile(lines, word_levels=None, sources=None):
                        'levels': {k: levels[k] for k in LEVELS + ['—'] if levels.get(k)},
                        'aboveA1': round(100 * above / leveled, 1) if leveled else None},
         'errors': by_kind, 'errorCount': len(errors), 'errorsPer100': round(100 * len(errors) / max(1, len(words_all)), 1),
+        'asrDoubt': {'errors': len(doubtful), 'words': sum(1 for s in sents for t in s['words'] if t['low'] in (s.get('doubt') or ()))},
         'map': construction_map(uses, error_kinds),
         'examples': examples,
         # informative only (owner 2026-12-09): no weight in the level, the version stays 2 (see the module docstring)
@@ -834,6 +854,9 @@ def lesson_profile(lines, word_levels=None, sources=None):
         # revision 2, for the teacher only (no weight in the level): hints and the places the learner kept trying a form
         'hints': hints,
         'learningPoints': learning_points(sents, sheet_vocabulary(sources)),
+        # 2026-12-18 (docs/MEASURES_SPEC.md): standard CAF measures — pauses, mean length of run, articulation rate
+        # (from the line's word times `wordMs`), MATTR, error-free clauses, subordinate clauses; no weight in the level
+        'fluency': fluency_measures(lines, sents, errors_by_sentence(sents)),
     }
 
 

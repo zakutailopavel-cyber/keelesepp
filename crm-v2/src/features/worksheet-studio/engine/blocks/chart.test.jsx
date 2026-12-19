@@ -31,4 +31,14 @@ describe('chart (data diagram for a Harno C1 summary)', () => {
     rerender(<Sheet doc={doc([line])} mode="print" />);
     expect(container.querySelectorAll('.ws-root > .ws-page .ws-chart-svg polyline')).toHaveLength(3);
   });
+
+  it('has a list of bars for the phone: every category and value, none cut off (V7 lessons 17)', () => {
+    const bar = createBlock('chart');
+    const { container } = render(<Sheet doc={doc([bar])} mode="interactive" />);
+    const list = container.querySelector('.ws-root > .ws-page .ws-chart-list');
+    expect(list).not.toBeNull();
+    const rows = chartRows(bar.data);
+    expect(list.querySelectorAll('li')).toHaveLength(rows.length);
+    expect(list.querySelectorAll('.ws-chart-list-bar')).toHaveLength(rows.flatMap((r) => r.values.filter((v) => v != null)).length);
+  });
 });

@@ -158,20 +158,86 @@ function judgeNoise(said, corrected) {
   if (content.length) return { verdict: 'unsure', why: `sõna vahetus ${content[0].from} → ${content[0].to}, kontrolli` };
   const heard = d.pairs.filter((p) => p.kind === 'heard');
   if (heard.length) return { verdict: 'unsure', why: `tõenäoliselt valesti kuuldud: ${heard.map((p) => `${p.from} → ${p.to}`).join(', ')}` };
+  const style = styleOnly(d);
+  if (style) return { verdict: 'drop', why: style };
   return { verdict: 'keep', why: '' };
 }
 
+// ── style, not an error (brain check 18.12.2026, 10 B1 lessons, docs/LESSON_RECORDING.md „Aju kontroll”) ──
+// The GEC model rewrites correct spoken Estonian into its favourite written form. Three kinds were counted as the
+// learner's errors although the learner said nothing wrong:
+//   variant — a long / short form of one word (temal → tal, nemad → nad, kõigil → kõikidel, oleksid → oleks);
+//   order   — only the word order moved („Mis on tähtis teise inimese jaoks?” → „… jaoks tähtis?”, „Näiteks nad
+//             võiksid…” → „Näiteks võiksid nad…”), except the verb-second inversion after a fronted adverbial, which is a
+//             real B1 error („Esmaspäeval ma mängisin” → „Esmaspäeval mängisin ma”);
+//   repeat  — only words taken out, and the learner had repeated a word („mida sa annad, annad seda” → „mida sa annad”):
+//             a hesitation, not grammar.
+const VARIANTS = [['ma', 'mina'], ['mul', 'minul'], ['mulle', 'minule'], ['sa', 'sina'], ['sul', 'sinul'], ['sulle', 'sinule'],
+  ['ta', 'tema'], ['tal', 'temal'], ['talle', 'temale'], ['me', 'meie'], ['te', 'teie'], ['nad', 'nemad'], ['neil', 'nendel'],
+  ['neile', 'nendele'], ['kõigil', 'kõikidel'], ['kõigile', 'kõikidele'], ['kõigi', 'kõikide'], ['kõigis', 'kõikides'],
+  ['kõigist', 'kõikidest'], ['kõigega', 'kõikidega']];
+const VARIANT_OF = new Map(VARIANTS.flatMap(([a, b]) => [[a, b], [b, a]]));
+// the conditional's 3rd person plural: „nad oleksid” = „nad oleks” in speech (not „oleksin” → „oleks”: another person)
+const isVariant = (a, b) => VARIANT_OF.get(a) === b || (a.endsWith('ksid') && b === a.slice(0, -2)) || (b.endsWith('ksid') && a === b.slice(0, -2));
+// these do not make the next word a verb-second inversion: conjunctions, question words, discourse words
+const NO_INVERSION = new Set(['ja', 'aga', 'ning', 'või', 'sest', 'et', 'kui', 'no', 'noh', 'nii', 'näiteks', 'nagu', 'kas', 'mis',
+  'kes', 'kus', 'kuhu', 'kust', 'millal', 'miks', 'kuidas', 'mida', 'milline', 'millised', 'kelle', 'tere', 'jah', 'okei', 'vaid',
+  'ehk', 'ka', 'ju']);
+const PRONOUNS = new Set(['ma', 'mina', 'sa', 'sina', 'ta', 'tema', 'me', 'meie', 'te', 'teie', 'nad', 'nemad', 'see', 'need']);
+const PARTICLES = new Set(['ka', 'ju', 'veel', 'juba', 'ikka', 'nüüd', 'praegu', 'küll', 'isegi', 'ainult', 'siis', 'seal', 'siin']);
+// verb-second: the first word stays, the second word is new and was further back (a verb moved forward)
+function inversion(A, B) {
+  if (A.length < 3 || A[0] !== B[0] || NO_INVERSION.has(A[0]) || A[1] === B[1]) return false;
+  const k = A.indexOf(B[1]);
+  return k >= 2 && !PRONOUNS.has(B[1]) && !PARTICLES.has(B[1]);
+}
+// the learner's hesitation: a word (or two) said twice in a row
+function hasRepeat(A) {
+  for (let i = 0; i + 1 < A.length; i += 1) {
+    if (A[i] === A[i + 1]) return true;
+    if (i + 3 < A.length && A[i] === A[i + 2] && A[i + 1] === A[i + 3]) return true;
+  }
+  return false;
+}
+function styleOnly(d) {
+  const { A, B } = d;
+  const noOther = !d.swapped.length && !d.loose && d.pairs.every((p) => p.kind === 'form');
+  if (noOther && d.pairs.length && d.pairs.every((p) => isVariant(p.from, p.to))) return `variant (${d.pairs.map((p) => `${p.from} ~ ${p.to}`).join(', ')}), mitte viga`;
+  if (!d.pairs.length && !d.swapped.length && !d.loose && A.join(' ') !== B.join(' ') && !inversion(A, B)) return 'ainult sõnajärg, mitte viga';
+  if (!d.pairs.length && !d.swapped.length && d.loose && B.length < A.length && hasRepeat(A)) return 'kordus (kõhklus), mitte viga';
+  return '';
+}
+
+// a short line (≤ 3 words) whose changed word is in no level vocabulary („Teedab väga.” → „Teeb väga.”, „Hobse taga.”):
+// mostly misheard speech, so it is kept for the teacher but marked unsure (not counted). known(word) → true when the
+// word is in the EKI level forms; without it (no didactics on the Mac) nothing changes. Brain check 18.12.2026: 5 of 6
+// such errors were recogniser noise, 1 a real learner form („koeru”) — that one stays visible as „kontrolli”.
+const SHORT_UNKNOWN = 3;
+function unknownShort(said, corrected, known) {
+  if (typeof known !== 'function') return '';
+  const A = plain(said); const B = plain(corrected);
+  if (A.length > SHORT_UNKNOWN) return '';
+  const gone = A.filter((w) => !B.includes(w) && w.length > 2 && !known(w));
+  return gone.length ? `lühike lõik, sõna pole sõnastikus (${gone.join(', ')}), kontrolli` : '';
+}
+
 // all corrections of a lesson (GEC and the teacher's recasts): { errors, noise: { checked, dropped, marked } }
-function gecNoise(errors = []) {
+function gecNoise(errors = [], { known = null } = {}) {
   const list = Array.isArray(errors) ? errors : [];
   const out = []; const dropped = []; let marked = 0; let checked = 0;
+  const seen = new Set();
   for (const e of list) {
     if (!e || !e.said || !e.corrected) { out.push(e); continue; }
+    // one line that repeats a sentence („Muuseumis on kaks püssi näitust. Muuseumis on kaks püssi näitust.”) is one error
+    const key = `${e.startMs}|${e.said}|${e.corrected}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
     checked += 1;
     const v = judgeNoise(e.said, e.corrected);
     if (v.verdict === 'drop') { dropped.push({ said: e.said, corrected: e.corrected, source: e.source || 'gec', why: v.why }); continue; }
-    if (v.verdict === 'unsure') {
-      out.push(e.unsure ? e : { ...e, unsure: true, guard: e.guard || v.why });
+    const unknown = v.verdict === 'keep' ? unknownShort(e.said, e.corrected, known) : '';
+    if (v.verdict === 'unsure' || unknown) {
+      out.push(e.unsure ? e : { ...e, unsure: true, guard: e.guard || v.why || unknown });
       marked += 1; continue;
     }
     out.push(e);
@@ -179,4 +245,4 @@ function gecNoise(errors = []) {
   return { errors: out, noise: { checked, dropped, marked } };
 }
 
-module.exports = { gecNoise, judgeNoise, sameStem, closeSound };
+module.exports = { gecNoise, judgeNoise, sameStem, closeSound, styleOnly, isVariant, inversion };

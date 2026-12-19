@@ -312,3 +312,6 @@ After the notice in §7 is sent. Not a grading meeting: same rules for every tea
 - Success: 2 of 3 skills at the target, or each closed at least half of the gap. Not reached → one 20-min one-to-one
   talk with a clip, new technique, measure again in 2 weeks. Never pay or contract decisions from the report (§7).
 - Self-check card after each lesson (30 s): goal said? learner spoke Estonian ≥ 10 min? summary at the end?
+
+
+Vaata ka: [SYSTEM_AS_ASSET_PLAN.md](SYSTEM_AS_ASSET_PLAN.md) — „kooli vara on süsteem” plaan (12/2026).
