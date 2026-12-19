@@ -25,12 +25,16 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
    ainult küsimise peale (partneri kaart), on see eelmise tunni ribal või `nolesson` plokis.
 4. ✅ **Otsus lahkub paberil.** Otsusta lõpus riba `NNN_p_carry` „Minu otsus → järgmine tund” (pärast paaritööd ja uudist).
    Kui otsus valmib alles kodus, ütle ribal, mida pärast kodutööd lisada.
+4a. **Riba ja `nolesson` kannavad kaardi B fakti.** Kui järgmine tund vajab fakti, mida õpilane sai ainult küsides
+   (kaart B), on ribal selle jaoks eraldi väli („Mida sain Tiinalt teada?”) ja järgmise tunni `nolesson` annab sama
+   fakti koos tõenditega. Proovi: mängi järgmine tund läbi ainult riba ja `nolesson` põhjal. Mooduli päises on ainult
+   päris ploki id-d (b2v7: ✅ `b2v7/header.test.js`). Näide: `b2v7/module01.js` päis.
 5. Õpilase varasemate otsuste automaatset ülekannet käsitsi ei ehita — see on salvestuskihi etapp (V7 samm 4).
 
 ## Info ja võti
 
 6. ✅ **Uudis ei tule enne aega.** Twist ei ole esimesel lehel ega enne paaritööd. Uut infot ei avalda ka kaardid,
-   pealkirjad, fotoallkirjad, kriteeriumid ega võtme read, mida õpilane näeb enne uudist. Repliik, mida partner ütleb
+   pealkirjad, fotoallkirjad, kriteeriumid ega võtme read, mida õpilane näeb enne uudist. Ka `decision` variandid (nt kaardi B vabad ajad, uudise pakkumine) ja uudise pealkiri (`twist.title` trükib kohe) on neutraalsed: „Uudis! Uus sõnum.”, „Uus võimalus (kirjuta, kes)” (LESSONS_LEARNED 30). Repliik, mida partner ütleb
    ootamatult, on ainult partneri kaardil või õpetaja märkuses.
 7. **Üks võti kolmes kohas.** Õpilase leht (`answersAtHome`), õpetaja leht (`sources`, `hook`) ja `EXPLAIN` annavad
    sama tulemuse. Arvuta summad üle kõigi variantide ja harude (A/B/C, allahindlusega ja ilma).
