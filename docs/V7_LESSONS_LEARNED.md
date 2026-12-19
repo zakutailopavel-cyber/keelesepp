@@ -36,6 +36,7 @@ võtme järgi kirjeldatud stsenaariumiga; **avatud** = süsteem ei kaitse veel.
 | 26 | **Ringid / kastid trükis „nagu nupud”** (b2v7 `choice`, `truefalse`) | paberil on ring või kast märkimiseks — see on õige; robot luges neid nuppudeks | mootor: valikuvastused kannavad `aria-pressed` (ka ekraanilugeja jaoks), `printUi` jätab märkimiskastid vahele | masin |
 | 27 | **Vestluse pealkiri puudus** (`chat.title` ei olnud nähtav) | pealkiri seisab kasti kohal (`.v7-chat-title`) | `v7.test.jsx` | masin |
 | 28 | **Õpetaja ekraanil (1000 px, seinal) olid uudis ja kaart B kohe lahti** (b1v7 016–020) | õpetaja ekraan = klassi ekraan: uudis ja kaart B on kinni, kuni õpetaja need avab; õpetaja klõps ei ole õpilase vastus; kontrollitud lehel ja paberil (võti) on need nähtaval | `v7.test.jsx` (teacher screen); lukutekst telefonis 13 px (rida 17) | masin |
+| 29 | **Mooduli päis nimetas olematut plokki ja riba kaotas kaardi B fakti** (b2v7 m1: `002_p_calc` päises, `001_p_carry` ei küsinud Tiina infot, `004_d_nolesson` ilma tõenditeta, millega läbirääkimisel 560 € saab) | päise tabelis ainult päris ploki id-d; riba küsib eraldi väljaga, mida partner (kaart B) ütles; `nolesson` annab samad tõendid, mida järgmine paaritöö nõuab | `b2v7/header.test.js` (iga päises nimetatud id on moodulis; kukub `002_p_calc` peal); riba ja `nolesson` — käsi (Astra stsenaarium: „mängi järgmine tund läbi ainult riba ja `nolesson` põhjal”) | masin (päis) / käsi |
 
 ## Protsess (iga uus vea liik)
 
