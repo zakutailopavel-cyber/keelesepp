@@ -21,6 +21,7 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
    vahetust”). Kontrolli **kõiki päris id-sid** (A/B/C, K/R/M, E, „ei tea veel”), mitte ainult tugevat vastust. Iga
    ülemineku kohta kirjuta: kus õpilane fakti loob, kuhu ta selle kannab, kus seda kasutatakse. Kontrolli ka loobumist,
    teist kanalit (SMS / e-post) ja vahelejäänud tundi kuni järgmise kaitseni.
+2a. **`nolesson` näide on ühest stsenaariumist** (LESSONS_LEARNED 38): arvud `byBranch(…, { scenario })` kaudu; ära sega kuulutuse ja kaardi B arve.
 3a. **Meenutamise küsimus küsib ainult fakti, mis õpilase loos kindlasti on** (viga 009, 011, 015). Kui fakt võis tekkida
    ainult küsimise peale (partneri kaart), on see eelmise tunni ribal või `nolesson` plokis.
 4. ✅ **Otsus lahkub paberil.** Otsusta lõpus riba `NNN_p_carry` „Minu otsus → järgmine tund” (pärast paaritööd ja uudist). Riba on Otsusta **viimane ülesanne**: analüüs, uus olukord ja lõplikud tingimused tulevad enne riba, pärast riba ainult „Kontrolli end” (masin: „V7 order”). Riba vihje viitab ülesandele samal lehel, mitte teisele lehele.
@@ -58,6 +59,7 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
 6d. **Kontrolli vastuste read (kuulamine, lugemine, vormid) tulevad ploki andmetest**, mitte käsitsi (LESSONS_LEARNED 41).
 6c. **Abi seisab täislaiuses kohe oma ülesande all** ega vasta kõrvaloleva häälsõnumi `listenFor` küsimusele (39).
    Rolli A kaart annab partneri nime, kui väli või riba seda küsib („Rasmus ütles, et …”, 40).
+6b. **Ka tööväljade sildid ei reeda uudist** (LESSONS_LEARNED 37): `reasonPrompt`, „Uus info” kriteerium, riba väljad ja uudise järel olev ülesanne on paberil nähtavad enne uudise avamist — „mida uus info muudab”, mitte uudise arv või nimi. Analüüsi ja „Uus olukord” näide ei anna sama lehe ülesande vastust (38).
 9. **Rolli kaart annab vastuse ainult küsimise peale** (nt number LT-42 ainult, kui küsiti kirjalikku kinnitust); võti
    ütleb, mida arvestada, kui ei küsitud.
 
@@ -87,6 +89,11 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
 16. ✅ **Andmekuju:** massiivi massiivis ei ole (paar = `{ label, value }`) — `firestoreShape.test.js`.
 17. **Avasta algus:** enne esimest allikat on lühike juhis õpilase keeles (kellele ja miks). Avastamisega tunnis algab
     vaatlusküsimusega, mis reeglit ette ei ütle.
+
+18. **Haru vaikeväärtus ei lähe hiljem vastuollu** (LESSONS_LEARNED 37): kui tund ütleb „kui sa ei valinud, siis …” või
+    `nolesson` annab näite, kontrolli mooduli järgmisi tunde — sama inimene või fakt ei tohi seal olla teistsugune.
+19. **Uudis, mis nõuab arvutust, saab kirjutamise koha** (`reasonPrompt`: „pärast uudist: … €”); „Uus info” kriteeriumi
+    read ütlevad „uus info”, mitte uudise sisu (LESSONS_LEARNED 38).
 
 ## Enne retsensiooni (kohustuslik, omanik 2026-12-17)
 
