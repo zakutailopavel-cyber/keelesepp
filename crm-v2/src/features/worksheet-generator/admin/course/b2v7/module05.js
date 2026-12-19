@@ -261,7 +261,7 @@ const analyse1 = stage(purpose(block('021_p_analyse', 'decision', 'blue', 'g_use
     { id: '1', label: '„Laos on kogu aeg külm ja kõik on haiged. See on lihtsalt jube, tehke midagi!”' },
     { id: '2', label: '„Detsembris oli laos hommikuti 12 kraadi, novembris 17. Haiguspäevi oli detsembris 14, novembris 6. Palun kontrollige kütet enne veebruari.”' },
   ],
-  askBackup: false, reasonPrompt: 'Mis teeb teise sõnumi veenvaks (arvud, võrdlus, palve)? Kirjuta meie tiimi kohta üks sama täpne lause.', minWords: 20, carry: '',
+  askBackup: false, reasonPrompt: 'Miks valisid just selle sõnumi? Kirjuta meie tiimi kohta üks sama täpne lause.', minWords: 20, carry: '',
 }), 'Õpilane näeb veenva kaebuse osi (arv, võrdlus, palve) — teisel teemal.'), 6, 18, 'Analüüsi ja kontrolli');
 const newCase1 = block('021_p_newcase', 'text', 'white', '', { heading: 'Uus olukord: Liina lasteaias', text: 'Sinu sõber Liina töötab lasteaias. Tema rühmas on **24 last** ja kaks õpetajat; abiõpetaja lahkus jaanuaris ja uut ei ole. Detsembris oli Liina kaks päeva haige, veebruaris kuus päeva. Liina: „Ma olen nii väsinud, aga ma ei tea, mida juhatajale öelda.”' }, 'half');
 const newCaseTalk1 = purpose({ ...B.speaking('021_p_newcase_talk', 'Aita Liinat.',
@@ -438,7 +438,7 @@ const analyse2 = stage(purpose(block('022_p_analyse', 'decision', 'blue', 'g_use
     { id: '1', label: '„Teeme midagi lärmiga, näiteks ostame kõigile kõrvaklapid või ehitame seinad või midagi muud.”' },
     { id: '2', label: '„Pakun kaks vaikset tundi päevas, kella 9–11. See ei maksa midagi. Kui kuu pärast on lärm ikka probleem, ostame kõrvaklapid, umbes 60 € inimese kohta.”' },
   ],
-  askBackup: false, reasonPrompt: 'Mis teeb teise ettepaneku selgeks (üks meede, hind, järgmine samm)? Kirjuta oma ettepaneku kohta üks sama selge lause.', minWords: 20, carry: '',
+  askBackup: false, reasonPrompt: 'Miks on sinu valitud ettepanek selgem? Kirjuta oma ettepaneku kohta üks sama selge lause.', minWords: 20, carry: '',
 }), 'Õpilane näeb selge ettepaneku osi — teisel teemal.'), 6, 18, 'Analüüsi ja kontrolli');
 const newCase2 = block('022_p_newcase', 'text', 'white', '', { heading: 'Uus olukord: Ivani kohvik', text: 'Ivan juhib väikest kohvikut. Kaks kokka on haiged ja nädalavahetusel on pikk järjekord. Ivani võimalused: ajutine kokk agentuurist (**25 € tunnis**), lühem menüü (ei maksa midagi) või kohvik suletakse pühapäeviti (kaob osa käibest). Ivan: „Mida sa soovitad?”' }, 'half');
 const newCaseTalk2 = purpose({ ...B.speaking('022_p_newcase_talk', 'Soovita Ivanile.',
@@ -596,7 +596,7 @@ const analyse3 = stage(purpose(block('023_p_analyse', 'decision', 'blue', 'g_use
     { id: '1', label: '„See ei ole tõsi. Sa lihtsalt ei usalda inimesi ja kardad muutusi.”' },
     { id: '2', label: '„Ma mõistan seda muret. Just seepärast pakume kodupäeva kuu aja jooksul katseks ja vaatame, kas tehtud kõnede arv muutub. Kui see langeb, lõpetame.”' },
   ],
-  askBackup: false, reasonPrompt: 'Mis teeb teise vastuse veenvaks (nõustumine, rõhk, katse, mõõdik)? Kirjuta oma vastuse kohta üks sama lause.', minWords: 20, carry: '',
+  askBackup: false, reasonPrompt: 'Mis teeb sinu valitud vastuse veenvaks? Kirjuta oma vastuväitele üks sama veenev vastus.', minWords: 20, carry: '',
 }), 'Õpilane näeb hea vastuse osi — teisel teemal.'), 6, 18, 'Analüüsi ja kontrolli');
 const newCase3 = block('023_p_newcase', 'text', 'white', '', { heading: 'Uus olukord: korteriühistu koosolek', text: 'Sinu naaber Tiina pakub ühistu koosolekul, et hoovi pandaks videokaamerad (**1 200 €**). Naaber Olev ütleb vastu: „Raha raiskamine! Meil pole kunagi midagi varastatud.” Tiina palub: „Aita mul talle vastata.”' }, 'half');
 const newCaseTalk3 = purpose({ ...B.speaking('023_p_newcase_talk', 'Vasta Olevile.',
@@ -664,10 +664,10 @@ const MODEL_24 = [
 const recall4 = purpose(B.planning('024_d_recall', 'Mida sa vastasid vastuväitele?',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 23 ribaga „Minu otsus”.', ['Minu ettepanek praegu', 'Kõige tugevam vastuväide', 'Minu vastus (üks arv)'], 1),
 'Õpilane toob oma ettepaneku ja vastuse peast — täna paneb ta argumendid järjekorda.');
-const missed4 = missed('024', 23, `Raadio (töötervishoiuarst): ülekoormus paistab unehäirete ja vigadena; ohtlik on kuid järjest ilma taastumiseta; ühekordsed üritused ei aita; muudatust tasub proovida kindla aja jooksul ja enne leppida kokku, mida mõõdetakse. Rasmuse vastuväited: vaba koht — värbamine võtab kuid; agentuur — eelmisel talvel ${AGENCY_COMPLAINTS} kliendikaebust; koosolekuvabad hommikud — tiim B loobus kolme nädala pärast; kombinatsioon — ei tea, mis aitas. Ta on nõus, kui on katse kindla lõpuga ja keegi vastutab. Küsitlus: ${SURVEY.overtime} inimest ${SURVEY.all}-st nimetab ületunde, ${SURVEY.ready} on valmis proovima. Näide: „Just seepärast pakume kahekuulist katset ja Kristi vastutab, et reeglist peetakse kinni.”`);
+const missed4 = missed('024', 23, `Raadio (töötervishoiuarst): ülekoormus paistab unehäirete ja vigadena; ohtlik on kuid järjest ilma taastumiseta; ühekordsed üritused ei aita; muudatust tasub proovida kindla aja jooksul ja enne leppida kokku, mida mõõdetakse. Rasmuse vastuväited: vaba koht — värbamine võtab kuid; agentuur — eelmisel talvel ${AGENCY_COMPLAINTS} kliendikaebust; koosolekuvabad hommikud — tiim B loobus kolme nädala pärast; kombinatsioon — ei tea, mis aitas. Ta on nõus, kui on katse kindla lõpuga ja keegi vastutab. Küsitlus: ${SURVEY.overtime} inimest ${SURVEY.all}-st nimetab ületunde, ${SURVEY.ready} on valmis proovima. Näide: „Just seepärast pakume kahekuulist katset ja Kristi vastutab, et reeglist peetakse kinni.” Näide meetmest: „Pakun koosolekuvabu hommikuid. Alles jääb ${opt('left').C} ületundi kuus, mis maksavad ${money(opt('total').C)}.”`);
 const goal4 = block('024_d_goal', 'text', 'white', '', {
   heading: 'Mis on kõige tugevam argument?',
-  text: `Kristi palub, et **sina** räägiksid juhatuse koosolekul meie tiimi eest. Ühes minutis on ruumi ainult ühele peamisele argumendile. Kuula Kristi sõnumit, siis vaata, kuidas on üles ehitatud hea arutlus, ja pane oma argumendid järjekorda.`,
+  text: `Reedel toimub juhatuse koosolek. Kuula Kristi sõnumit ja selgita välja, mida ta sinult ootab. Ühes minutis on ruumi ainult ühele peamisele argumendile. Siis vaata, kuidas on üles ehitatud hea arutlus, ja pane oma argumendid järjekorda.`,
 });
 const kristi4 = block('024_d_kristi', 'chat', 'white', 'g_read', {
   title: 'Kristi häälsõnum.', app: 'Töö', me: 'me',
@@ -712,7 +712,7 @@ const link4 = purpose(teach(B.gaps('024_p_link', 'Seo minu sõnavõtu laused.',
     'Ületunnid ei ole ainult väsitavad. [Pealegi] on need firmale kallid.',
     'Uue inimese palkamine võtab aega. [Samas] on see pikemas plaanis odavam.',
     '[Esiteks] väheneksid ületunnid. [Teiseks] väheneksid haiguspäevad.',
-    '[Kokkuvõttes] pakume kahekuulist katset.',
+    '[Kokkuvõttes] pakume ajutist lahendust.',
   ], ['seetõttu', 'pealegi', 'samas', 'esiteks', 'teiseks', 'kokkuvõttes', 'näiteks', 'vastupidi'], 'full', 'g_use'),
 'Один на один: ученик заполняет сам; потом прочитайте текст вслух целиком — это скелет его минуты. Лишние: näiteks, vastupidi.'),
 'Õpilane seob sõnavõtu laused sidusvahenditega — sellest saab tema 1-minutilise kõne kava.');
@@ -753,7 +753,7 @@ const analyse4 = stage(purpose(block('024_p_analyse', 'decision', 'blue', 'g_use
     { id: '1', label: '„Koolilõuna on tasuta. Paljud lapsed ei söö. Toit ei maitse. Raha läheb raisku. Lapsed ostavad poest saiakesi. Koolilõuna on tähtis.”' },
     { id: '2', label: '„Koolilõuna on Eestis tasuta. Samas ei söö paljud lapsed seda, sest toit ei maitse neile. Seetõttu läheb osa rahast raisku ja lapsed ostavad hoopis saiakesi. Just seepärast tuleks küsida ka laste arvamust.”' },
   ],
-  askBackup: false, reasonPrompt: 'Millised sõnad seovad teise lõigu laused (samas, sest, seetõttu, just)? Paranda üks oma kava lause samamoodi.', minWords: 20, carry: '',
+  askBackup: false, reasonPrompt: 'Millised sõnad seovad sinu valitud lõigu lauseid? Paranda üks oma kava lause samamoodi.', minWords: 20, carry: '',
 }), 'Õpilane näeb sidususe vahet — teisel teemal.'), 6, 18, 'Analüüsi ja kontrolli');
 const newCase4 = block('024_p_newcase', 'text', 'white', '', { heading: 'Uus olukord: Liina küsib nõu', text: 'Liina mees töötab firmas, mis kaalub neljapäevast töönädalat: neli päeva kümme tundi, palk jääb samaks. Liina: „Kas see on meile hea mõte? Meil on kolm last ja lasteaed on lahti kella kuueni.” Ta palub sinu arvamust.' }, 'half');
 const newCaseTalk4 = purpose({ ...B.speaking('024_p_newcase_talk', 'Arutle Liinaga.',
@@ -769,7 +769,7 @@ const crit4 = criteria('024_p_criteria', [
 const desk4 = answersAtHome('024_t_desk', 'Kristi vastused, uudis ja võti', [
   `Kristi (kaart B): juhatus tahab kuulda probleemi ühe lausega, ühte meedet, kulu kuus ja seda, kuidas ${TRIAL_MONTHS} kuu pärast mõõdetakse. Ainult ${TRIAL_MONTHS}-kuuline katse. Kristi toetab kulu kuni ${money(KRISTI_LIMIT)} kuus; neljapäevast töönädalat ei toeta. Ta vastutab reeglite eest ja vastab graafiku küsimustele.`,
   `Uudis: klient ootas veebruaris telefonil ${waitText(WAIT.now)}, eelmisel aastal ${waitText(WAIT.last)}. Juhatusele on ooteaeg kõige tähtsam.`,
-  `Kui pakud täiskohaga agentuuri töötajat (${money(opt('cost').B)}), on see üle Kristi piiri: ${PART_TIME} tundi kuus maksaks ${money(AGENCY_RATE * PART_TIME)}.`,
+  `Kui pakud täiskohaga agentuuri töötajat (${money(opt('cost').B)}), on meetme kulu üle Kristi piiri. ${PART_TIME} töötundi kuus maksab ${money(AGENCY_RATE * PART_TIME)}; koos ${OT_NOW - PART_TIME} allesjäänud ületunniga on kogukulu ${money(sum(AGENCY_RATE * PART_TIME, (OT_NOW - PART_TIME) * OT_RATE))}. Agentuuri leping on vähemalt ${AGENCY_MIN_MONTHS} kuud, katse ${TRIAL_MONTHS} kuud: ütle, mis saab kolmandal kuul.`,
   'Lüngad: Seetõttu · Pealegi · Samas · Esiteks · Teiseks · Kokkuvõttes (üle jäävad: näiteks, vastupidi).',
 ]);
 const note4 = purpose(B.writing('024_t_note', 'Sõnavõtu mustand.',
@@ -794,7 +794,7 @@ const TEACHER_PAGE_4 = {
     '72–80: Analüüsi — какой абзац о школьном обеде связнее.',
     '80–90: Kontrolli — Лийна и 4-дневная неделя, 2 минуты без бумаги → самооценка.',
   ],
-  sources: `Структура образца: позиция «Minu arvates küll, kuid ainult teatud tingimustel» → «Ühelt poolt … Pealegi …» (время, меньше помех) → «Teiselt poolt … Näiteks …» (общение, тартуская фирма) → «Kokkuvõttes … seevastu … Just nii …». Пропуски: Seetõttu · Pealegi · Samas · Esiteks · Teiseks · Kokkuvõttes (лишние: näiteks, vastupidi). Карточка B (Кристи): правление хочет 4 вещи — проблема одной фразой, одна мера, стоимость в месяц, как измерим через ${TRIAL_MONTHS} месяца; только проба ${TRIAL_MONTHS} месяца; Кристи поддерживает до ${KRISTI_LIMIT} € в месяц, не поддерживает 4-дневную неделю; отвечает за соблюдение правил. Для веток: A (вакансия) ${opt('cost').A} € — в пределе, но только с апреля; B (полное агентство) ${opt('cost').B} € — выше предела → ${PART_TIME} ч × ${AGENCY_RATE} = ${AGENCY_RATE * PART_TIME} € или комбинация, или обоснованная просьба выше предела; C 0 € — в пределе. Новость: ожидание ${waitText(WAIT.now)} против ${waitText(WAIT.last)} год назад; правлению важнее всего. Все варианты допустимы при обосновании: A — здоровье (больничные ${WINTER[3].sick} против ${WINTER[3].sickLast}); B — деньги (${money(NOW_COST)} в месяц, «экономия» на пустых местах съедена); C — время ожидания клиентов (новость) или своё; сильнее всего — связать с клиентами, т.к. это язык правления. Мера измерения: сверхурочные, больничные, ожидание клиента. Лийна: «за» — длинные выходные; «против» — 10-часовой день и детский сад до 18; вывод — подходит не всем, проба или выбор.`,
+  sources: `Структура образца: позиция «Minu arvates küll, kuid ainult teatud tingimustel» → «Ühelt poolt … Pealegi …» (время, меньше помех) → «Teiselt poolt … Näiteks …» (общение, тартуская фирма) → «Kokkuvõttes … seevastu … Just nii …». Пропуски: Seetõttu · Pealegi · Samas · Esiteks · Teiseks · Kokkuvõttes (лишние: näiteks, vastupidi). Карточка B (Кристи): правление хочет 4 вещи — проблема одной фразой, одна мера, стоимость в месяц, как измерим через ${TRIAL_MONTHS} месяца; только проба ${TRIAL_MONTHS} месяца; Кристи поддерживает до ${KRISTI_LIMIT} € в месяц, не поддерживает 4-дневную неделю; отвечает за соблюдение правил. Для веток: A (вакансия) ${opt('cost').A} € — в пределе, но только с апреля; B (полное агентство) ${opt('cost').B} € — выше предела → ${PART_TIME} ч × ${AGENCY_RATE} = ${AGENCY_RATE * PART_TIME} € (мера в пределе; общий расход с ${OT_NOW - PART_TIME} ч сверхурочных = ${sum(AGENCY_RATE * PART_TIME, (OT_NOW - PART_TIME) * OT_RATE)} €) или комбинация, или обоснованная просьба выше предела; договор агентства ≥ ${AGENCY_MIN_MONTHS} мес., а проба ${TRIAL_MONTHS} — ученик должен сказать, что будет в 3-й месяц; C 0 € — в пределе. Новость: ожидание ${waitText(WAIT.now)} против ${waitText(WAIT.last)} год назад; правлению важнее всего. Все варианты допустимы при обосновании: A — здоровье (больничные ${WINTER[3].sick} против ${WINTER[3].sickLast}); B — деньги (${money(NOW_COST)} в месяц, «экономия» на пустых местах съедена); C — время ожидания клиентов (новость) или своё; сильнее всего — связать с клиентами, т.к. это язык правления. Мера измерения: сверхурочные, больничные, ожидание клиента. Лийна: «за» — длинные выходные; «против» — 10-часовой день и детский сад до 18; вывод — подходит не всем, проба или выбор.`,
   groups: 'Пара: A — выступающий, B — Кристи (карточка в ключе), затем смена ролей (кофемашина). Один на один: вы — Кристи. Группа 3–4: Кристи + выступающий + наблюдатель проверяет, стоит ли сильнейший аргумент в конце.',
   errors: [
     '«Kokkuvõttes me pakume» — Kokkuvõttes pakume (или Kokkuvõttes pakume me …).',
@@ -816,7 +816,7 @@ const KRISTI_25 = 'Tere! Homme kell kümme on juhatuse koosolek. Meie tiim on ko
 const recall5 = purpose(B.planning('025_d_recall', 'Mida sa koosolekul ütled?',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust tunni 24 ribaga.', ['Probleem ühe lausega', 'Meede ja kulu kuus', 'Peamine argument ja kuidas mõõdame'], 1),
 'Õpilane võtab mooduli kokku — täna räägib ta juhatusele.');
-const missed5 = missed('025', 24, `Kristi: juhatus tahab kuulda probleemi ühe lausega, ühte meedet, kulu kuus ja seda, kuidas ${TRIAL_MONTHS} kuu pärast mõõdetakse; ainult ${TRIAL_MONTHS}-kuuline katse; Kristi toetab kulu kuni ${money(KRISTI_LIMIT)} kuus ja vastutab reeglite eest. Andmed: ületunde ${OT_NOW} tundi kuus (eelmisel talvel ${WINTER[4].otLast}–${WINTER[2].otLast}), ületunnid maksavad ${money(NOW_COST)} kuus; klient ootab telefonil ${waitText(WAIT.now)} (eelmisel aastal ${waitText(WAIT.last)}). Näide: „Pakume kahekuulist katset: koosolekuvabad hommikud kohe ja vaba koha täitmine aprillist. Mõõdame ületunde ja klientide ooteaega.”`);
+const missed5 = missed('025', 24, `Kristi: juhatus tahab kuulda probleemi ühe lausega, ühte meedet, kulu kuus ja seda, kuidas ${TRIAL_MONTHS} kuu pärast mõõdetakse; ainult ${TRIAL_MONTHS}-kuuline katse; Kristi toetab kulu kuni ${money(KRISTI_LIMIT)} kuus ja vastutab reeglite eest. Andmed: ületunde ${OT_NOW} tundi kuus (eelmisel talvel ${WINTER[4].otLast}–${WINTER[2].otLast}), ületunnid maksavad ${money(NOW_COST)} kuus; klient ootab telefonil ${waitText(WAIT.now)} (eelmisel aastal ${waitText(WAIT.last)}). Näide: „Pakume kaheks kuuks koosolekuvabu hommikuid. Kogukulu on ${money(opt('total').C)} kuus. Mõõdame ületunde ja klientide ooteaega.”`);
 const goal5 = block('025_d_goal', 'text', 'white', '', {
   heading: 'Sinu sõnavõtt juhatuse koosolekul',
   text: `Reedel, **${estDate(MEETING, { case: 'l' })}**, räägid juhatuse koosolekul tiimi eest **üks minut**: mis on probleem, mida pakume, mis see maksab ja kuidas mõõdame tulemust. Pärast sõnavõttu esitab juhatuse liige küsimuse. Kuula Kristi sõnumit ja vaata andmeid.`,
@@ -830,7 +830,7 @@ const kristi5 = block('025_d_kristi', 'chat', 'white', 'g_read', {
 const stats5 = block('025_d_stats', 'text', 'white', '', {
   heading: 'Meie tiim veebruaris: see aasta ja eelmine aasta',
   text: [
-    `**Ületunnid:** ${WINTER[4].ot} tundi (eelmisel aastal ${WINTER[4].otLast}) — maksavad praegu umbes ${money(NOW_COST)} kuus.`,
+    `**Ületunnid:** veebruaris ${WINTER[4].ot} tundi (eelmisel aastal ${WINTER[4].otLast}), kulu ${money(sum(WINTER[4].ot * OT_RATE))}. Viimase kolme kuu keskmine kulu oli ${money(NOW_COST)} kuus.`,
     `**Haiguspäevad:** ${WINTER[4].sick} (eelmisel aastal ${WINTER[4].sickLast}).`,
     `**Kliendi ooteaeg telefonil:** ${waitText(WAIT.now)} (eelmisel aastal ${waitText(WAIT.last)}).`,
     `*${NOTE}*`,
@@ -856,7 +856,7 @@ const notice5 = block('025_d_notice', 'notice', 'white', 'g_notice', {
     '2) Seetõttu inimesed **on** väsinud.',
     '3) Esiteks see **on** odavam kui ületunnid.',
     '4) Samas me **ei saa** enne aprilli uut inimest võtta.',
-    'Mis on igas lauses valesti? Millise reegli järgi?',
+    'Muuda lauseid nii, et tegusõna oleks teisel kohal. Kuidas muutub rõhk?',
   ].join('\n'),
 }, 'half');
 const rule5 = block('025_d_rule', 'hints', 'white', '', {
@@ -907,7 +907,7 @@ const analyse5 = stage(purpose(block('025_p_analyse', 'decision', 'blue', 'g_use
     { id: '1', label: '„Me istume kogu aeg ja see on halb. Kõigil valutab selg. Võiks midagi teha, näiteks võimelda või midagi. Ma arvan, et see oleks tore. Aitäh.”' },
     { id: '2', label: '„Tahaksin pakkuda liikumispause. Eelmisel kuul oli seljavalu tõttu haiguslehel kolm kolleegi. Pakun kaks pausi päevas, kell 11 ja 15, viis minutit. See ei maksa midagi. Kahe kuu pärast vaatame, kas haiguspäevi on vähem. Just väikesed harjumused hoiavad tervist.”' },
   ],
-  askBackup: false, reasonPrompt: 'Mis on teises sõnavõtus olemas (probleem, arv, meede, kulu, mõõdik, tugev lõpp)? Mida parandad oma sõnavõtus?', minWords: 20, carry: '',
+  askBackup: false, reasonPrompt: 'Millistele kriteeriumidele vastab sinu valitud sõnavõtt? Mida parandad oma sõnavõtus?', minWords: 20, carry: '',
 }), 'Õpilane hindab sõnavõttu eksami kriteeriumide järgi ja parandab enda oma.'), 6, 18, 'Analüüsi ja kontrolli');
 const crit5 = criteria('025_p_criteria', [
   { name: 'Ülesehitus', d0: 'Sõnavõtul ei olnud algust ega lõppu.', d1: 'Oli probleem või meede, aga mitte kõik osad.', d2: 'Sissejuhatus, probleem, meede, kulu, mõõdik ja tugev lõpp.' },

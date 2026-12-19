@@ -82,7 +82,7 @@ leitud paari / uudist; ta ei kontrolli, kas iga uudis on oma paaritöö järel e
 17. **Avasta algus:** enne esimest allikat on lühike juhis õpilase keeles (kellele ja miks). Avastamisega tunnis algab
     vaatlusküsimusega, mis reeglit ette ei ütle.
 
-18. **Abi ei anna vastust ega vale skeemi.** `calc` Abi näide arvutab veergu, mida ülesanne ei küsi (või näitab ainult valemit); Märka pealkiri ja read ei sisalda teise grammatikateema vorme (nt -takse rõhu teemas), sest mootor lisab nende järgi skeemi (LESSONS_LEARNED 37–38).
+18. **Abi ei anna vastust ega vale skeemi.** `calc` Abi näide arvutab veergu, mida ülesanne ei küsi (või näitab ainult valemit); Märka pealkiri ja read ei sisalda teise grammatikateema vorme (nt -takse rõhu teemas), sest mootor lisab nende järgi skeemi (LESSONS_LEARNED 37–38). Analüüsi `decision` `reasonPrompt` ei nimeta õiget varianti („teise”), vaid küsib „Miks valisid just selle?” (39).
 
 ## Enne retsensiooni (kohustuslik, omanik 2026-12-17)
 
