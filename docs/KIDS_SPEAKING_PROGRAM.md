@@ -701,3 +701,29 @@ räägi» 30 сек · (5) пересказ 4 кадров · (6) прошлое
 - **Astra: pending (no credits)** — 19.12.2026 Codex/Astra ответила «workspace is out of credits». Оценка Astra
   (речь, возраст, разнообразие, прогрессия, выполнимость для одного учителя на 6–10 детей, визуал макета; цель ≥ 8)
   будет добавлена сюда, когда кредиты появятся.
+
+---
+
+## 11. Jaanuari tunnid koodis (19.12.2026, `agent/kids-speaking-jan`)
+
+Первые три воскресенья (10.01, 17.01, 24.01.2027) обеих групп готовы к печати. Где лежат и как с ними работать:
+
+- **Данные:** `crm-v2/src/features/worksheet-generator/admin/course/kids/speaking/jan2027.js` — новые программы
+  `ks58` («Eelkoolikesed 5–8 · Räägime», занятия `ks58-001…003`) и `ks811` («Pühapäeviti 8–11 · Räägime»,
+  `ks811-001…003`). Старые k56/k67/k89/k11 не тронуты. В каждом занятии: шаги 1. osa / 2. osa (минуты, как стоят
+  дети, что делаем по-русски, фразы ET — RU, экран E1…, задание листа ül N), перекус, приход и уход, «kui aega jääb /
+  ei jätku», лист ребёнка (`child`), экраны (`screens`), комплект (`kit`), брифы недостающих картинок (`PICTURE_BRIEFS`).
+- **Время:** 10:00–12:00 = 5 (приход) + 45 + 20 (söögipaus, руки двумя волнами) + 45 + 5 (уход) — считает
+  `clockPlan()`; тест `jan2027.test.js` проверяет 45 + 45 и 120.
+- **Печать:** `node tools/kids-print/speaking-jan.mjs --print <папка>` → на каждое воскресенье и группу
+  `…-PRINDI-igale-lapsele.pdf` (1 A4), `…-OPETAJA.pdf` (2 стр. + комплект), `…-EKRAANIL.pdf` (16:9) и общий
+  `KOIK-6-tundi.pdf`. Без базы данных и сети.
+- **Картинки:** только существующие `kids-art` (+ новая `beachball.svg`); недостающие — рамка «Pilt tuleb»,
+  брифы в `docs/review/kids-program/picture-briefs-jan.md`. После генерации заменить `ph` на `img` в данных и
+  перерендерить.
+- **Как опубликовать в Õppevara (следующий шаг, отдельный PR, только с «да» владельца):** добавить в
+  `kids/sheets.js` построитель `speakingLesson` (лист ребёнка → блоки движка: `comic`/`profiles`/`text`/`table`;
+  лист 1 = страница ребёнка, лист 2 = экраны, лист 3 = комплект) и `teacherSheet: teacherSheet({ run: toRun(lesson) }, {})`,
+  зарегистрировать `moduleOf(KS58, …)` и `moduleOf(KS811, …)` в `KIDS_MODULES`, а программы — в
+  `curriculum/kidsCurriculum.js` `KIDS_COURSES`; поправить ожидания `kids.test.js` (число программ); затем
+  опубликовать курс целиком в Õppevara. Пока этого нет, учитель печатает PDF.
