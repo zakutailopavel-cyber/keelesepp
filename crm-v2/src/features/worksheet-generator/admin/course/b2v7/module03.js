@@ -1069,7 +1069,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_1,
     discover: [stage(recall1, 1, 7, 'Meenuta'), missed1, stage(goal1, 2, 15, 'Avasta'), team1, mari1, letter1, read1, table1, help1, stage(notice1, 3, 8, 'Märka'), rule1, mine1],
-    practice: [stage(who1, 4, 12, 'Harjuta'), whoHelp1, call1, twist1, first1, carry('011', 'Tunni 12', '', ['Minu esimene samm (A–D)', 'Tähtajad, mida tean', 'Kes peab mida tegema?', 'Mida pean veel küsima?']), analyse1, newCase1, newCaseTalk1, crit1],
+    practice: [stage(who1, 4, 12, 'Harjuta'), whoHelp1, call1, twist1, first1, analyse1, newCase1, newCaseTalk1, carry('011', 'Tunni 12', '', ['Minu esimene samm (A–D)', 'Tähtajad, mida tean', 'Kes peab mida tegema?', 'Mida pean veel küsima?']), crit1],
     transfer: [chatFix1, voice1, vocab1, harjuta('011_t_harjuta', 'umbisikuline tegumood olevikus ja lihtminevikus'), desk1],
   },
   [L2]: {
@@ -1083,7 +1083,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_2,
     discover: [stage(recall2, 1, 7, 'Meenuta'), missed2, stage(goal2, 2, 15, 'Avasta'), guide2, dates2, info2, infoNote2, stage(notice2, 3, 8, 'Märka'), rule2, mine2],
-    practice: [stage(calc2, 4, 12, 'Harjuta'), calcHelp2, call2, twist2, plan2, carry('012', 'Tunni 13', '', ['Minu valik (A–D)', 'Eksami kuupäev ja koht või „veel ei tea”', 'Registreerimise tähtaeg või mis kuupäevaks otsustan (D)', 'Mis jäi lahtiseks?']), analyse2, newCase2, newCaseTalk2, crit2],
+    practice: [stage(calc2, 4, 12, 'Harjuta'), calcHelp2, call2, twist2, plan2, analyse2, newCase2, newCaseTalk2, carry('012', 'Tunni 13', '', ['Minu valik (A–D)', 'Eksami kuupäev ja koht või „veel ei tea”', 'Registreerimise tähtaeg või mis kuupäevaks otsustan (D)', 'Mis jäi lahtiseks?']), crit2],
     transfer: [hrMail2, voice2, vocab2, harjuta('012_t_harjuta', 'umbisikuline täis- ja enneminevik (on / oli + -tud)'), desk2],
   },
   [L3]: {
@@ -1097,7 +1097,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_3,
     discover: [stage(recall3, 1, 7, 'Meenuta'), missed3, stage(goal3, 2, 15, 'Avasta'), radio3, ads3, duty3, help3, stage(notice3, 3, 8, 'Märka'), rule3, mine3],
-    practice: [stage(calc3, 4, 12, 'Harjuta'), calcHelp3, talk3, twist3, ask3, carry('013', 'Tunni 14', 'Kirjuta üles ka see, mida Kristi lubas ja kellele pead kirjutama.', ['Minu palve (A–D)', 'Mitu tundi jõuan enne eksamit õppida?', 'Mida Kristi lubas ja mida mitte?', 'Kellele kirjutan ja mis kuupäevaks?']), analyse3, newCase3, newCaseTalk3, crit3],
+    practice: [stage(calc3, 4, 12, 'Harjuta'), calcHelp3, talk3, twist3, ask3, analyse3, newCase3, newCaseTalk3, carry('013', 'Tunni 14', 'Kirjuta üles ka see, mida Kristi lubas ja kellele pead kirjutama.', ['Minu palve (A–D)', 'Mitu tundi jõuan enne eksamit õppida?', 'Mida Kristi lubas ja mida mitte?', 'Kellele kirjutan ja mis kuupäevaks?']), crit3],
     transfer: [rasmus3, voice3, vocab3, harjuta('013_t_harjuta', 'umbisikuline tingiv kõneviis (-taks, oleks + -tud)'), desk3],
   },
   [L4]: {
@@ -1111,7 +1111,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_4,
     discover: [stage(recall4, 1, 7, 'Meenuta'), missed4, stage(goal4, 2, 15, 'Avasta'), kristi4, faq4, read4, stage(notice4, 3, 8, 'Märka'), rule4, mine4],
-    practice: [stage(sort4, 4, 12, 'Harjuta'), sortHelp4, hr4, team4, twist4, olga4, carry('014', 'Tunni 15', '', ['Kes vajab B2? Kes ei pea keeletunnistust esitama?', 'Minu soovitus Olga kohta', 'Minu enda plaan (eksam, palve)', 'Mida ütlen koosolekul esimesena?']), analyse4, newCase4, newCaseTalk4, crit4],
+    practice: [stage(sort4, 4, 12, 'Harjuta'), sortHelp4, hr4, team4, twist4, olga4, analyse4, newCase4, newCaseTalk4, carry('014', 'Tunni 15', '', ['Kes vajab B2? Kes ei pea keeletunnistust esitama?', 'Minu soovitus Olga kohta', 'Minu enda plaan (eksam, palve)', 'Mida ütlen koosolekul esimesena?']), crit4],
     transfer: [overview4, rehearse4, vocab4, harjuta('014_t_harjuta', 'nõudma kellelt mida; reeglist juhend'), desk4],
   },
   [L5]: {
@@ -1125,7 +1125,7 @@ export const LESSONS = {
     },
     teacherPage: TEACHER_PAGE_5,
     discover: [stage(recall5, 1, 7, 'Meenuta'), missed5, stage(goal5, 2, 15, 'Avasta'), kristi5, stats5, card5, plan5, help5, stage(notice5, 3, 8, 'Märka'), rule5],
-    practice: [try5, talk5, talkRec5, twist5, keep5, carry5, analyse5, crit5],
+    practice: [try5, talk5, talkRec5, twist5, keep5, analyse5, carry5, crit5],
     transfer: [letter5, speak5, read5, listen5, module5, questions5, vocab5, harjuta('015_t_harjuta', 'kogu mooduli umbisikuline tegumood'), desk5],
   },
 };

@@ -86,14 +86,19 @@ describe('V7 blocks (docs/V7_BLOCKS.md)', () => {
   });
 
   it('twist is sealed until opened, stamps the time, and is not printed', () => {
-    const b = createBlock('twist');
+    // the title may tell the news (b1v7 module 5: „Uudis! Pank saatis SMS-i.”): sealed and on paper only „Uudis!”
+    const b = { ...createBlock('twist') };
+    b.data = { ...b.data, title: 'Uudis! Pank saatis SMS-i.' };
     const h = mount(b);
     expect(h.card().textContent).not.toContain('remont');
+    expect(h.card().textContent).not.toContain('Pank saatis');
     fireEvent.click(h.card().querySelector('.v7-twist.is-sealed'));
     expect(h.card().textContent).toContain('remont');
+    expect(h.card().querySelector('.v7-twist.is-open').textContent).toContain('Pank saatis');
     expect(String(h.store.answers[`${b.id}:$opened`])).toMatch(/^\d{4}-\d\d-\d\dT/);
     const paper = render(<Sheet doc={doc([b])} mode="print" />).container;
     expect(card(paper, b).textContent).not.toContain('remont');
+    expect(card(paper, b).textContent).not.toContain('Pank saatis');
     expect(card(paper, b).querySelector('.v7-twist-print')).not.toBeNull();
   });
 
@@ -207,5 +212,13 @@ describe('V7 blocks (docs/V7_BLOCKS.md)', () => {
     fireEvent.click(card(container, g).querySelector('.v7-gap-card.is-closed'));
     expect(card(container, g).textContent).toContain(g.data.roleB);
     expect(Object.keys(answers)).toEqual([]);
+  });
+
+  it('infogap: a blank line in a card starts a new paragraph (the role swap stands apart)', () => {
+    const g = { ...createBlock('infogap') };
+    g.data = { ...g.data, roleA: 'Sa oled üürnik.\n\n**Rollivahetus:** nüüd oled sina omanik.' };
+    const { container } = render(<Sheet doc={doc([g])} mode="print" />);
+    const paras = card(container, g).querySelectorAll('.v7-gap-card.is-a p');
+    expect([...paras].map((p) => p.textContent)).toEqual(['Sa oled üürnik.', 'Rollivahetus: nüüd oled sina omanik.']);
   });
 });
