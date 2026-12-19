@@ -4159,6 +4159,46 @@
     "seconds": 45.1,
     "hash": "26fb7680a38499ccd7fe77c7df587c9a7e21a1bb"
   },
+  "b2v7-001:001_t_listen": {
+    "src": "/audio/b2v7-001/001_t_listen.mp3",
+    "seconds": 39.9,
+    "hash": "43aaa8551b1a10549cafb5cd91fcdb75e7797322"
+  },
+  "b2v7-002:002_d_advisor": {
+    "src": "/audio/b2v7-002/002_d_advisor.mp3",
+    "seconds": 40.7,
+    "hash": "5113e67c39b3cdf63b40facfbac2249c8967afbc"
+  },
+  "b2v7-005:005_t_listen#0": {
+    "src": "/audio/b2v7-005/005_t_listen_0.mp3",
+    "seconds": 42.7,
+    "hash": "814d7a1662d5d44d08344704358d7df6aeb22e77"
+  },
+  "b2v7-005:005_t_listen#1": {
+    "src": "/audio/b2v7-005/005_t_listen_1.mp3",
+    "seconds": 37.8,
+    "hash": "66c178eddfc4412981a3c7c214e247a77362745c"
+  },
+  "b2v7-005:005_t_listen#2": {
+    "src": "/audio/b2v7-005/005_t_listen_2.mp3",
+    "seconds": 36.8,
+    "hash": "90f138fe3d1e2ca3544c93a25eb656b50c6ef938"
+  },
+  "b2v7-005:005_t_listen#3": {
+    "src": "/audio/b2v7-005/005_t_listen_3.mp3",
+    "seconds": 36.6,
+    "hash": "4f77b2c2c2260b0d1ac083d4323d2486eac956d4"
+  },
+  "b2v7-005:005_t_listen#4": {
+    "src": "/audio/b2v7-005/005_t_listen_4.mp3",
+    "seconds": 37.7,
+    "hash": "75624c465df5077104b900e935194982d04e6b88"
+  },
+  "b2v7-005:005_t_listen0": {
+    "src": "/audio/b2v7-005/005_t_listen0.mp3",
+    "seconds": 22.4,
+    "hash": "e68bd8f7adad87adeba13e412b86ee6baa1bb32b"
+  },
   "est-c1-001:c1_001_p_news": {
     "src": "/audio/est-c1-001/c1_001_p_news.mp3",
     "seconds": 82.3,
