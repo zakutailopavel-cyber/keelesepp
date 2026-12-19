@@ -197,7 +197,7 @@ const twist26 = block('026_p_twist', 'twist', 'white', 'g_read', {
   title: 'Uudis! Artur kirjutas.',
   lockText: 'Ava alles pärast kõnet Arturiga.',
   from: 'Artur',
-  text: '„Naaber Helgi tuleb ka ja võtab lapselapse kaasa. Meid on nüüd kümme! Osta palun veel üks kilo kartuleid ja üks karp mune. Rohkem raha mul kahjuks ei ole.” Arvuta oma poe summa uuesti (hinnad on lehel 1). Kas raha jätkub? Kas plaan muutub?',
+  text: `„Naaber Helgi tuleb ka ja võtab lapselapse kaasa. Meid on nüüd kümme! Osta palun veel üks kilo kartuleid ja üks karp mune. Rohkem raha mul kahjuks ei ole.” Arvuta oma poe summa uuesti. Kas raha jätkub? Kas plaan muutub?\n\n${['kartulid', 'munad', 'tomatid', 'vorstid', 'mahl'].map((k) => `${ITEMS26[k][0]} (${ITEMS26[k][1]}): K ${euro(ITEMS26[k][2])} · S ${euro(ITEMS26[k][3])} · E ${euro(ITEMS26[k][4])}`).join('\n')}`,
 });
 const choice26 = purpose(block('026_p_choice', 'decision', 'blue', 'g_use', {
   title: 'Minu ost.',
@@ -249,7 +249,7 @@ const reply26 = purpose(teach(halfOf(B.writing('026_t_reply', 'Vasta Liinale.',
 'Проверьте kogus + osastav (kaks kilo banaane, kuus pudelit vett, kaks tahvlit šokolaadi) и сумму ≤ 20 €.'),
 'Ülekanne kodus: uus inimene, uus nimekiri, ilma näidiseta.');
 const voice26 = purpose(halfOf(B.speaking('026_t_voice', 'Häälsõnum Arturile.',
-  'Laupäeva hommik. Artur küsib: „Kas said kõik ostetud?” Salvesta 60–90-sekundiline vastus: mida ostsid, kui palju, palju jäi raha alles ja mida ei saanud.',
+  'Laupäeval kell 17.00. Artur küsib: „Kas said kõik ostetud?” Salvesta 60–90-sekundiline vastus: mida ostsid, kui palju, palju jäi raha alles ja mida ei saanud.',
   ['Mida ostsin?', 'Palju jäi alles?', 'Mida ei saanud?'], [60, 90], 'Ostsin kaks kilo … · Alles jäi … · Kahjuks ei saanud …')),
 'Iga haru saab ausalt vastata: ka „raha ei jätkunud, sest …”.');
 const TEACHER_PAGE_26 = {
@@ -310,7 +310,7 @@ const CALC27 = ['A', 'B', 'C'];
 const ARTUR_27 = 'Tšau! Aitäh abi eest, pidu oli väga tore! Aga kümme inimest ja ainult kaks tooli — pooled külalised istusid põrandal. Mul on mööbli jaoks sada kakskümmend eurot. Vaja on lauda ja vähemalt nelja tooli. Autot mul ei ole. Järgmisel laupäeval tulevad jälle külalised, nii et mööbel peaks reedeks kohal olema. Kas sa aitaksid mul kuulutustest midagi leida?';
 const ADS27 = [
   ['Müüa söögilaud ja 4 tooli', ['Kasutatud, heas korras. Laud 120 × 80 cm. Hind 80 €. Järele tulla Nõmmelt. Helista Toomasele.']],
-  ['Taaskasutuspood „Teine Ring”', ['Lauad alates 45 €, toolid 15 € tükk. Transport Tallinnas 15 €. Tagastus 7 päeva jooksul tšekiga.']],
+  ['Taaskasutuspood „Teine Ring”', ['Söögilaud 45 €, toolid 15 € tükk. Transport Tallinnas 15 €. Tagastus 7 päeva jooksul tšekiga.']],
   ['E-pood Kodumööbel', ['Söögitoa komplekt: laud 110 × 70 cm + 4 tooli, 149 €. Sel nädalal −20 %. Tasuta kohaletoomine 3–5 tööpäevaga. 14 päeva tagastusõigus.']],
   ['Annan ära lasteriideid', ['Tasuta, 2–4-aastasele lapsele. Järele tulla Kalamajja, õhtuti.']],
   ['Ostan vanu raamatuid ja plaate', ['Maksan kohe sularahas, tulen ise järele.']],
@@ -365,7 +365,7 @@ const notice27 = block('027_d_notice', 'notice', 'white', 'g_notice', {
 const rule27 = block('027_d_rule', 'hints', 'white', '', {
   title: 'Reegel, kui vaja.',
   steps: [
-    'Arv ei ole teada (palju, mõni, kuulutuses) → **mitmuse osastav**: toole, laudu, raamatuid, riideid, taldrikuid.',
+    'Arv ei ole teada (palju, vähe, kuulutuses) → **mitmuse osastav**: toole, laudu, raamatuid, riideid, taldrikuid.',
     'Arv on teada → arv + **ainsuse** osastav: neli tooli, kaks lauda.',
     'Sagedased vormid: tool → toole · laud → laudu · raamat → raamatuid · riie → riideid · king → kingi · saabas → saapaid · õun → õunu.',
     'Vene keeles: *продаю стулья (сколько-то) · продаю четыре стула*',
@@ -414,7 +414,7 @@ const choice27 = purpose(block('027_p_choice', 'decision', 'blue', 'g_use', {
   reasonPrompt: 'Kirjuta 3–4 lauset: mida Artur ostab, palju see kokku maksab, millal mööbel kohal on ja kas seda saab tagasi viia.',
   minWords: 30, carry: 'mööbel', carryLabel: 'Minu soovitus: mööbel',
 }), 'Õpilane kaalub hinda, aega ja tagastamise võimalust; ootamine on samuti põhjendatud valik.');
-const carry27 = carryF('027', 'Tunni 28', 'Kirjuta kindlasti, kas mööblit saab tagasi viia.', ['Mida Artur ostab ja kust?', 'Hind kokku', 'Kas saab tagasi viia? Mis ajani?', 'Mis jäi lahtiseks?']);
+const carry27 = carryF('027', 'Tunni 28', 'Kirjuta kindlasti, kas mööblit saab tagasi viia. Kui ootad, kirjuta, millal otsustad ja mida pead veel uurima.', ['Mida Artur ostab ja kust?', 'Hind kokku', 'Kas saab tagasi viia? Mis ajani?', 'Mis jäi lahtiseks?']);
 const analyse27 = stage(purpose(block('027_p_analyse', 'decision', 'blue', 'g_use', {
   title: 'Kumb kuulutus on parem?',
   instruction: 'Kaks inimest müüvad jalgratast. Kumb kuulutus aitab ostjat rohkem ja miks?',
@@ -473,7 +473,7 @@ const TEACHER_PAGE_27 = {
     'R1: Helgi E · Mari D · Kadri F · Oleg C · Ivan A; лишнее объявление B.',
     `Расчёт: цена ${keyLine(pick(ROWS27, CALC27), 'price', { scenario: 'kuulutus' })}; итого ${keyLine(pick(ROWS27, CALC27), 'total', { scenario: 'kuulutus' })}; остаток из ${BUDGET27} €: ${keyLine(pick(ROWS27, CALC27), 'left', { scenario: 'kuulutus' })}. A с карточкой B (решить сегодня ${TOOMAS_B.today} € + привезёт ${TOOMAS_B.bring} €): ${euro(byBranch(ROWS27, 'total', { scenario: 'kaart' }).A)}, остаток ${euro(byBranch(ROWS27, 'left', { scenario: 'kaart' }).A)}.`,
     'Сроки: сегодня понедельник, мебель нужна к пятнице. A — Томас привезёт в четверг 19.00 (если спросил) или такси-фургон. B — транспорт 15 € (день договорить). C — 3–5 рабочих дней: заказ в понедельник → четверг, пятница или следующий понедельник — риск не успеть.',
-    'Новость: размер кухни известен только в пятницу вечером. A — вернуть нельзя (частное лицо): сильный ответ — «приеду посмотреть в среду, но решение только после замера» или купить на свой риск с объяснением; B — вернуть 7 дней с чеком; C — 14 дней (стол 110 × 70 меньше, чем A 120 × 80). O — ждать до пятницы: в субботу гости сидят на полу, но риска нет. Любая обоснованная ветка = 2 в «Otsus» и «Uus info».',
+    'Новость: размер кухни известен только в пятницу вечером. A — вернуть нельзя (частное лицо): сильный ответ — «приеду посмотреть в среду, но решение только после замера» или купить на свой риск с объяснением; B — вернуть 7 дней с чеком; C — 14 дней (стол 110 × 70 меньше, чем A 120 × 80). O — ждать до пятницы: в субботу гости сидят на полу, но риска нет. Ветка O в 028 (recall): «pole veel ostnud» + бюджет 120 € и что ещё узнать — полный ответ. Любая обоснованная ветка = 2 в «Otsus» и «Uus info».',
     'Смена ролей (Мари): велосипед 5 лет, новые тормоза, 90 €, замок, назад не берёт. Олег: частный продавец не обязан брать назад, магазин — 14 дней при покупке в интернете; проверить телефон, спросить чек и коробку.',
   ].join('\n'),
   groups: 'Пара: A звонит, B — Томас (карточка в ключе), потом смена ролей: Мари продаёт велосипед. Группа: два покупателя по очереди торгуются с одним продавцом.',
@@ -519,7 +519,7 @@ const MARI_28 = 'Tere! Kuulsin, et su uued saapad on liiga suured. Mina tagastas
 
 const recall28 = purpose(B.planning('028_d_recall', 'Arturi mööbel.',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega.',
-  ['Mida Artur ostab (või ootab)?', 'Palju see maksab?', 'Kas mööbli saab tagasi viia? Mis ajani?'], 1),
+  ['Mida Artur ostab (või miks ootab)?', 'Palju see maksab? (Kui ootab: mis on eelarve?)', 'Kas mööbli saab tagasi viia? Mis ajani?'], 1),
   'Tunni 27 tagastamise tingimused (eraisik ei võta tagasi, pood 7 või 14 päeva) on tänase tunni sisend.');
 const missed28 = missed('028', 27, 'Näide: soovitasin Arturile e-poe komplekti (119,20 €). Selle saab 14 päeva jooksul tagasi saata. Eraisik Toomas mööblit tagasi ei võta.');
 const goal28 = block('028_d_goal', 'text', 'white', '', {
@@ -615,7 +615,7 @@ const choice28 = purpose(block('028_p_choice', 'decision', 'blue', 'g_use', {
   reasonPrompt: 'Arvuta pärast uudist uuesti. Kirjuta 3–4 lauset: mida teed ja kus (pakiautomaat või pood), palju saad tagasi või maksad ja mis kuupäevaks.',
   minWords: 30, carry: 'saapad', carryLabel: 'Minu otsus: saapad',
 }), 'Õpilane otsustab raha, aja ja tingimuste järgi; uudis muudab, kes maksab, aga ei nõua uut otsust.');
-const carry28 = carryF('028', 'Tunni 29', 'Kirjuta kuupäev täpselt.', ['Mida ma saabastega teen?', 'Palju saan tagasi või maksan?', 'Kokkulepe ja kuupäev', 'Mis jäi lahtiseks?']);
+const carry28 = carryF('028', 'Tunni 29', 'Kirjuta kuupäev täpselt. Kui jätad saapad endale, kirjuta, miks.', ['Mida ma saabastega teen?', 'Palju saan tagasi või maksan?', 'Kokkulepe ja kuupäev', 'Mis jäi lahtiseks?']);
 const analyse28 = stage(purpose(block('028_p_analyse', 'decision', 'blue', 'g_use', {
   title: 'Kumb kiri töötab paremini?',
   instruction: 'Kaks klienti kirjutavad e-poele. Kumb saab kiiremini abi ja miks?',
@@ -626,8 +626,8 @@ const analyse28 = stage(purpose(block('028_p_analyse', 'decision', 'blue', 'g_us
   askBackup: false, reasonPrompt: 'Mis peab kirjas olema? Kirjuta neli asja ja üks lause eitusega.', minWords: 15, carry: '',
 }), 'Õpilane näeb hea kaebuse osi (millal, mis on valesti, mida ei teinud, palve, kontakt) — teisel juhul.'), 6, 18, 'Analüüsi ja kontrolli');
 const helgi28 = block('028_p_helgi', 'text', 'white', '', {
-  heading: 'Uus olukord: Helgi tellis vale lambi',
-  text: `Naaber Helgi: „Tellisin internetist valge laualambi, aga tuli hall. Ma ei ole seda veel lahti võtnud. Ma ei tea, kuidas seda tagasi saata. Mida ma tegema peaksin?”\n\n*${NOTE}*`,
+  heading: 'Uus olukord: Helgi sai vale lambi',
+  text: `Naaber Helgi: „Tellisin internetist valge laualambi ja sain selle eile, 16. märtsil, kätte. Aga tuli hall! Pood annab 14 päeva tagastamiseks. Ma ei ole lampi veel lahti võtnud. Ma ei tea, kuidas seda tagasi saata. Mida ma tegema peaksin?”\n\n*${NOTE}*`,
 }, 'half');
 const helgiTalk28 = purpose(teach({ ...B.speaking('028_p_helgi_talk', 'Nõusta Helgit.',
   'Räägi 2 minutit, ilma paberita: kellele helistada, mida öelda, kes maksab ja mis kuupäevaks. Kasuta üht eitavat lauset.',
@@ -649,7 +649,7 @@ const desk28 = answersAtHome('028_t_desk', 'Teenindaja vastused ja võti', [
 ]);
 const mail28 = purpose(teach(halfOf(B.examWriting('028_t_mail', 'Kiri e-poele.',
   'Kirjuta e-poele, umbes 50 sõna. Kinnita, milles kokku leppisite.', 'teade', {
-    situation: 'Sa rääkisid klienditeenindusega telefonis. Nüüd kinnitad kokkulepet kirjalikult.',
+    situation: 'Sa rääkisid klienditeenindusega telefonis. Nüüd kinnitad kokkulepet kirjalikult. Kui jätad saapad endale, kirjuta, et sa neid ei tagasta.',
     points: ['mida ja millal said', 'mida sa saabastega teed', 'kus ja mis kuupäevaks', 'kuidas sinuga ühendust saab'],
     words: [40, 60], opening: 'Tere!', closing: '',
   })), 'W1: все 4 пункта; минимум один отрицательный глагол с osastav (ma ei ole saapaid kandnud). Ученик «J» пишет, что оставляет обувь и благодарит.'),
@@ -715,9 +715,9 @@ const KADRI_29 = 'Palju õnne veel kord! Kui kampsun ei sobi, vaheta see julgelt
 
 const recall29 = purpose(B.planning('029_d_recall', 'Minu saapad.',
   'Vasta kõigepealt peast. Seejärel võrdle oma vastust eelmise tunni märkmetega.',
-  ['Mida ma saabastega tegin?', 'Palju sain tagasi või maksin?', 'Üks lause eitusega (ma ei …)'], 1),
+  ['Mida ma saabastega tegin?', 'Milles kokku leppisime ja mis kuupäevaks?', 'Palju sain tagasi või maksin?', 'Üks lause eitusega (ma ei …)'], 1),
   'Tunni 28 kokkulepe ja eitus + osastav on tänase tunni sisend.');
-const missed29 = missed('029', 28, 'Näide: tagastasin saapad poes Ülemiste keskuses tasuta ja sain tagasi 82,89 €. Ma ei kandnud saapaid õues.');
+const missed29 = missed('029', 28, 'Näide: leppisin kokku, et viin saapad hiljemalt 29. märtsil poodi Ülemiste keskuses. Tagastus on seal tasuta, saan tagasi 82,89 €. Ma ei kandnud saapaid õues.');
 const goal29 = block('029_d_goal', 'text', 'white', '', {
   heading: 'Kingitus, mis ei sobi',
   text: 'Kadri kinkis sulle sünnipäevaks musta kampsuni. See on ilus, aga liiga väike: suurus S, sinu suurus on M. Tšekki ei ole. Otsusta, mida teed, ja lepi poes kokku. Loe kõigepealt poe reegleid, siis kuula Kadrit.',
@@ -969,7 +969,7 @@ const notice30 = block('030_d_notice', 'notice', 'white', 'g_notice', {
   title: 'Mooduli vormid.',
   lines: [
     '1) Ostsin **jope**. · Ma **ei ole jopet** õues kandnud.',
-    '2) Kas teil on **seda jopet** L-suuruses? · Mul **ei ole silti**.',
+    '2) Kas teil on **seda jopet** L-suuruses? · Mul **ei ole aega** oodata.',
     '3) Kaks **eurot** · viisteist **eurot** · palju **kliente** · kilo **õunu**.',
     'Leia igast reast põhjus, miks sõna on osastavas või mitte. Kirjuta oma kaitsest üks lause iga rea kohta.',
   ].join('\n'),
@@ -979,13 +979,13 @@ const rule30 = block('030_d_rule', 'hints', 'white', '', {
   steps: [
     'Kogus ja arv (2, 15, palju, kilo) + osastav: viisteist eurot, palju kliente.',
     'Täissihitis = tulemus: ostsin jope. Osasihitis = protsess või eitus: ei ole jopet kandnud.',
-    'Mul on + nimetav; mul ei ole + osastav: mul ei ole silti.',
+    'Mul on + nimetav; mul ei ole + osastav: mul ei ole aega.',
     'Tagasi moodulitest 4–5: hiljemalt, tagasi helistama, kokku leppima; kõigepealt, siis, lõpuks.',
   ],
 }, 'half');
 const calc30 = purpose(block('030_p_calc', 'calc', 'blue', 'g_use', {
   title: 'Palju jope mulle lõpuks maksab?',
-  instruction: `T: e-poe hind + kohaletoomine. H: poe hind − hinnavahe. V ja J: poe hind. Säästan = ${num(JACKET.price)} € − jope maksab.`,
+  instruction: `T: e-poe hind + kohaletoomine. H: poe hind − hinnavahe (kinkekaart). V ja J: poe hind. Säästan = ${num(JACKET.price)} € − jope maksab.`,
   columns: CALC30,
   rows: [
     { label: 'Hind poes', values: CALC30.map(() => JACKET.price), unit: '€' },
@@ -1018,7 +1018,7 @@ const choice30 = purpose(block('030_p_choice', 'decision', 'blue', 'g_use', {
   instruction: 'Arvesta vestluse ja uudisega. Mida sa teed?',
   options: Object.entries(CHOICES30).map(([id, c]) => ({ id, label: `${id} · ${c.name}` })),
   askBackup: true,
-  reasonPrompt: 'Kirjuta 3–4 lauset: mida teed, palju jope sulle maksab, millal ja miks see on parim.',
+  reasonPrompt: 'Kirjuta 3–4 lauset: mida teed, palju jope sulle maksab, millal ja miks see on parim. Kui mõni variant ei ole enam võimalik, selgita, miks.',
   minWords: 30, carry: 'jope', carryLabel: 'Minu kokkulepe: jope',
 }), 'Uudis teeb T võimatuks (silt); H, V ja J jäävad. Võti ütleb, mida T-haru teeb.');
 const carry30 = carryF('030', 'Mooduli 7', 'Kirjuta ka, kas pead poodi veel minema.', ['Minu kokkulepe', 'Palju jope maksab', 'Millal ja kus?', 'Mis jäi lahtiseks?']);
@@ -1036,7 +1036,7 @@ const crit30 = criteria('030_p_criteria', [
 const desk30 = answersAtHome('030_t_desk', 'Juhataja vastused ja võti', [
   `Juhataja: hinnavahe ${euro(DIFF30)} ${MANAGER_B.diffAs} (kui küsid). Lukk on vigane → vahetus kohe (suurus ${MANAGER_B.size} on laos) või parandus ${MANAGER_B.repairDays} päevaga. Raha tagasi ainult kandmata ja sildiga.`,
   'Uudis (loe pärast vestlust): hinnasilt on ära lõigatud → tagastus raha eest ei ole võimalik; vahetus (vigane lukk) ja hinnavahe on.',
-  `Jope maksab: ${keyLine(ROWS30, 'cost')}; säästan: ${keyLine(ROWS30, 'save')}. Hinnagarantii kuni ${estDate(guaranteeEnd)}.`,
+  `Jope maksab: ${keyLine(ROWS30, 'cost')}; säästan: ${keyLine(ROWS30, 'save')} (H: maksid ${euro(JACKET.price)}, saad ${euro(DIFF30)} kinkekaardi; jope maksab ${euro(byBranch(ROWS30, 'cost').H)}, kui kasutad kinkekaardi). Hinnagarantii kuni ${estDate(guaranteeEnd)}.`,
   'Lugemine: Oleg E · Helgi C · Mari B · Liina F · Ivan D. Üle jääb A.',
 ]);
 const mail30 = purpose(teach(halfOf(B.examWriting('030_t_mail', 'Kiri poele.',
@@ -1065,7 +1065,7 @@ const TEACHER_PAGE_30 = {
   ],
   sources: [
     'R1: Oleg E · Helgi C · Mari B · Liina F · Ivan D; лишнее A. Порог модуля: 4 из 5.',
-    `Расчёт: куртка мне стоит ${keyLine(ROWS30, 'cost')}; экономия ${keyLine(ROWS30, 'save')}. Разница ${euro(DIFF30)}; гарантия цены ${GUARANTEE_DAYS} дней: куплено ${estDate(BOUGHT30)} → до ${estDate(guaranteeEnd)} (сегодня ${estDate(TODAY30)}, ${days(TODAY30, guaranteeEnd)} дней осталось).`,
+    `H: заплачено 69,90 €, разница 15 € — подарочной картой, поэтому «54,90 €» — только если карта будет использована. Расчёт: куртка мне стоит ${keyLine(ROWS30, 'cost')}; экономия ${keyLine(ROWS30, 'save')}. Разница ${euro(DIFF30)}; гарантия цены ${GUARANTEE_DAYS} дней: куплено ${estDate(BOUGHT30)} → до ${estDate(guaranteeEnd)} (сегодня ${estDate(TODAY30)}, ${days(TODAY30, guaranteeEnd)} дней осталось).`,
     `Новость (ярлык срезан): T невозможно — вернуть за деньги нельзя. T-ветка: новый план H или V (2 в «Uus info», если объяснил). H — разница ${euro(DIFF30)} подарочной картой (только если спросил «как»; если думал, что деньгами, — уточнить) + обмен из-за замка: куртка стоит ${euro(byBranch(ROWS30, 'cost').H)}. V — обмен по дефекту, без ярлыка тоже можно (2 года). J — обосновать (замок можно починить бесплатно за ${MANAGER_B.repairDays} дней). Любая обоснованная ветка = 2 в «Otsus».`,
     'Защита: по критериям; проверить ≥ 2 элемента м4–м5 (järjestus, lihtminevik, hiljemalt, kokku leppima). Письмо: 4 пункта.',
   ].join('\n'),
